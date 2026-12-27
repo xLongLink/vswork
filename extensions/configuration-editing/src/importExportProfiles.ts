@@ -14,14 +14,13 @@ type GitHubApi = {
 type AuthenticationApi = Pick<typeof vscode.authentication, 'getSession'>;
 
 export class GitHubGistProfileContentHandler implements vscode.ProfileContentHandler {
-
 	readonly name = vscode.l10n.t('GitHub');
 	readonly description = vscode.l10n.t('gist');
 
 	constructor(
 		private readonly github: GitHubApi = internalGitHub,
-		private readonly authentication: AuthenticationApi = vscode.authentication,
-	) { }
+		private readonly authentication: AuthenticationApi = vscode.authentication
+	) {}
 
 	async saveProfile(name: string, content: string, token?: vscode.CancellationToken): Promise<{ readonly id: string; readonly link: vscode.Uri } | null> {
 		this.throwIfCancelled(token);
@@ -30,10 +29,13 @@ export class GitHubGistProfileContentHandler implements vscode.ProfileContentHan
 		const client = await this.github.getClient(session.id, token);
 		try {
 			this.throwIfCancelled(token);
-			const gist = await client.gists.create({
-				public: false,
-				files: { [name]: { content } }
-			}, token);
+			const gist = await client.gists.create(
+				{
+					public: false,
+					files: { [name]: { content } }
+				},
+				token
+			);
 			if (gist.id && gist.htmlUrl) {
 				return { id: gist.id, link: gist.htmlUrl };
 			}
@@ -73,7 +75,6 @@ export class GitHubGistProfileContentHandler implements vscode.ProfileContentHan
 			throw new vscode.CancellationError();
 		}
 	}
-
 }
 
 export function registerGitHubGistProfileContentHandler(): vscode.Disposable {

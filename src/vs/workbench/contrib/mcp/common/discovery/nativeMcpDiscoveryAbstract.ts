@@ -22,12 +22,17 @@ import { ExternalDiscoverySource, discoverySourceLabel, isDiscoverySourceEnabled
 import { IMcpRegistry } from '../mcpRegistryTypes.js';
 import { McpCollectionDefinition, McpCollectionProvenance, McpCollectionSortOrder, McpServerDefinition, McpServerTrust } from '../mcpTypes.js';
 import { IMcpDiscovery } from './mcpDiscovery.js';
-import { ClaudeDesktopMpcDiscoveryAdapter, CopilotMpcDiscoveryAdapter, CursorDesktopMpcDiscoveryAdapter, NativeMpcDiscoveryAdapter, WindsurfDesktopMpcDiscoveryAdapter } from './nativeMcpDiscoveryAdapters.js';
+import {
+	ClaudeDesktopMpcDiscoveryAdapter,
+	CopilotMpcDiscoveryAdapter,
+	CursorDesktopMpcDiscoveryAdapter,
+	NativeMpcDiscoveryAdapter,
+	WindsurfDesktopMpcDiscoveryAdapter
+} from './nativeMcpDiscoveryAdapters.js';
 
 export type WritableMcpCollectionDefinition = McpCollectionDefinition & { serverDefinitions: ISettableObservable<readonly McpServerDefinition[]> };
 
 export abstract class FilesystemMcpDiscovery extends Disposable implements IMcpDiscovery {
-
 	readonly fromGallery: boolean = false;
 
 	protected readonly _fsDiscoveryEnabled: IObservable<boolean | Partial<Record<ExternalDiscoverySource, boolean>> | undefined>;
@@ -35,7 +40,7 @@ export abstract class FilesystemMcpDiscovery extends Disposable implements IMcpD
 	constructor(
 		@IConfigurationService configurationService: IConfigurationService,
 		@IFileService private readonly _fileService: IFileService,
-		@IMcpRegistry private readonly _mcpRegistry: IMcpRegistry,
+		@IMcpRegistry private readonly _mcpRegistry: IMcpRegistry
 	) {
 		super();
 
@@ -50,7 +55,7 @@ export abstract class FilesystemMcpDiscovery extends Disposable implements IMcpD
 		file: URI,
 		collection: WritableMcpCollectionDefinition,
 		discoverySource: ExternalDiscoverySource,
-		adaptFile: (contents: VSBuffer) => Promise<McpServerDefinition[] | undefined>,
+		adaptFile: (contents: VSBuffer) => Promise<McpServerDefinition[] | undefined>
 	): IDisposable {
 		const store = new DisposableStore();
 		const collectionRegistration = store.add(new MutableDisposable());
@@ -58,7 +63,7 @@ export abstract class FilesystemMcpDiscovery extends Disposable implements IMcpD
 			let definitions: McpServerDefinition[] = [];
 			try {
 				const contents = await this._fileService.readFile(file);
-				definitions = await adaptFile(contents.value) || [];
+				definitions = (await adaptFile(contents.value)) || [];
 			} catch {
 				// ignored
 			}
@@ -72,17 +77,19 @@ export abstract class FilesystemMcpDiscovery extends Disposable implements IMcpD
 			}
 		};
 
-		store.add(autorun(reader => {
-			if (!this._isDiscoveryEnabled(reader, discoverySource)) {
-				collectionRegistration.clear();
-				return;
-			}
+		store.add(
+			autorun(reader => {
+				if (!this._isDiscoveryEnabled(reader, discoverySource)) {
+					collectionRegistration.clear();
+					return;
+				}
 
-			const throttler = reader.store.add(new RunOnceScheduler(updateFile, 500));
-			const watcher = reader.store.add(this._fileService.createWatcher(file, { recursive: false, excludes: [] }));
-			reader.store.add(watcher.onDidChange(() => throttler.schedule()));
-			updateFile();
-		}));
+				const throttler = reader.store.add(new RunOnceScheduler(updateFile, 500));
+				const watcher = reader.store.add(this._fileService.createWatcher(file, { recursive: false, excludes: [] }));
+				reader.store.add(watcher.onDidChange(() => throttler.schedule()));
+				updateFile();
+			})
+		);
 
 		return store;
 	}
@@ -104,7 +111,7 @@ export abstract class NativeFilesystemMcpDiscovery extends FilesystemMcpDiscover
 		@IFileService fileService: IFileService,
 		@IInstantiationService instantiationService: IInstantiationService,
 		@IMcpRegistry mcpRegistry: IMcpRegistry,
-		@IConfigurationService configurationService: IConfigurationService,
+		@IConfigurationService configurationService: IConfigurationService
 	) {
 		super(configurationService, fileService, mcpRegistry);
 		if (remoteAuthority) {
@@ -115,7 +122,7 @@ export abstract class NativeFilesystemMcpDiscovery extends FilesystemMcpDiscover
 			instantiationService.createInstance(ClaudeDesktopMpcDiscoveryAdapter, remoteAuthority),
 			instantiationService.createInstance(CopilotMpcDiscoveryAdapter, remoteAuthority),
 			instantiationService.createInstance(CursorDesktopMpcDiscoveryAdapter, remoteAuthority),
-			instantiationService.createInstance(WindsurfDesktopMpcDiscoveryAdapter, remoteAuthority),
+			instantiationService.createInstance(WindsurfDesktopMpcDiscoveryAdapter, remoteAuthority)
 		];
 	}
 
@@ -129,7 +136,7 @@ export abstract class NativeFilesystemMcpDiscovery extends FilesystemMcpDiscover
 			homedir: URI.revive(detailsDto.homedir),
 			copilotHome: detailsDto.copilotHome ? URI.revive(detailsDto.copilotHome) : undefined,
 			xdgHome: detailsDto.xdgHome ? URI.revive(detailsDto.xdgHome) : undefined,
-			winAppData: detailsDto.winAppData ? URI.revive(detailsDto.winAppData) : undefined,
+			winAppData: detailsDto.winAppData ? URI.revive(detailsDto.winAppData) : undefined
 		};
 
 		for (const adapter of this.adapters) {
@@ -150,8 +157,8 @@ export abstract class NativeFilesystemMcpDiscovery extends FilesystemMcpDiscover
 				serverDefinitions: observableValue<readonly McpServerDefinition[]>(this, []),
 				order: adapter.order + (adapter.remoteAuthority ? McpCollectionSortOrder.RemoteBoost : 0),
 				presentation: {
-					origin: file,
-				},
+					origin: file
+				}
 			};
 
 			this._register(this.watchFile(file, collection, adapter.discoverySource, contents => adapter.adaptFile(contents, details)));

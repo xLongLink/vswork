@@ -30,7 +30,12 @@ import { NullHoverService } from '../../../../../../../platform/hover/test/brows
 import { ILabelService } from '../../../../../../../platform/label/common/label.js';
 import { TestFileService, workbenchInstantiationService } from '../../../../../../test/browser/workbenchTestServices.js';
 import { DEFAULT_LABELS_CONTAINER, ResourceLabels } from '../../../../../../browser/labels.js';
-import { BrowserViewAttachmentWidget, DefaultChatAttachmentWidget, ImageAttachmentWidget, PasteAttachmentWidget } from '../../../../browser/attachments/chatAttachmentWidgets.js';
+import {
+	BrowserViewAttachmentWidget,
+	DefaultChatAttachmentWidget,
+	ImageAttachmentWidget,
+	PasteAttachmentWidget
+} from '../../../../browser/attachments/chatAttachmentWidgets.js';
 import { IBrowserViewWorkbenchService } from '../../../../../browserView/common/browserView.js';
 import { getGitHubIssueOrPullRequestAttachments } from '../../../../browser/widget/input/editor/chatPasteProviders.js';
 import { GitHubResourceDetailsResolver, LazyGitHubResourceState } from '../../../../../github/browser/githubResourceDetails.js';
@@ -43,7 +48,13 @@ import { IContextMenuService } from '../../../../../../../platform/contextview/b
 import { IOpenerService, OpenOptions } from '../../../../../../../platform/opener/common/opener.js';
 import { IWebWorkerService } from '../../../../../../../platform/webWorker/browser/webWorkerService.js';
 import { ChatAttachmentsContentPart } from '../../../../browser/widget/chatContentParts/chatAttachmentsContentPart.js';
-import { AgentHostCompletionReferenceKind, IChatRequestVariableEntry, OmittedState, toAgentHostCompletionVariableEntry, toPasteVariableEntry } from '../../../../common/attachments/chatVariableEntries.js';
+import {
+	AgentHostCompletionReferenceKind,
+	IChatRequestVariableEntry,
+	OmittedState,
+	toAgentHostCompletionVariableEntry,
+	toPasteVariableEntry
+} from '../../../../common/attachments/chatVariableEntries.js';
 import { ILanguageModelChatMetadata, ILanguageModelsService } from '../../../../common/languageModels.js';
 import '../../../../browser/widget/media/chat.css';
 import '../../../../browser/widget/input/editor/media/chatInlineAttachments.css';
@@ -67,92 +78,133 @@ suite('ChatAttachmentsContentPart', () => {
 	suite('Browser attachments', () => {
 		for (const supportsDeletion of [true, false]) {
 			test(`labels a closed browser page on creation (supportsDeletion: ${supportsDeletion})`, () => {
-				instantiationService.stub(IBrowserViewWorkbenchService, upcastPartial<IBrowserViewWorkbenchService>({
-					getKnownBrowserViews: () => new Map(),
-					onDidChangeBrowserViews: Event.None,
-					onDidChangeSharingAvailable: Event.None,
-				}));
+				instantiationService.stub(
+					IBrowserViewWorkbenchService,
+					upcastPartial<IBrowserViewWorkbenchService>({
+						getKnownBrowserViews: () => new Map(),
+						onDidChangeBrowserViews: Event.None,
+						onDidChangeSharingAvailable: Event.None
+					})
+				);
 				const labels = disposables.add(instantiationService.createInstance(ResourceLabels, DEFAULT_LABELS_CONTAINER));
-				const widget = disposables.add(instantiationService.createInstance(BrowserViewAttachmentWidget, {
-					kind: 'browserView',
-					id: 'closed-browser',
-					browserId: 'closed-browser',
-					name: 'Example page',
-					value: URI.from({ scheme: Schemas.vscodeBrowser, path: '/closed-browser' }),
-				}, undefined, { shouldFocusClearButton: false, supportsDeletion }, dom.$('div'), labels));
+				const widget = disposables.add(
+					instantiationService.createInstance(
+						BrowserViewAttachmentWidget,
+						{
+							kind: 'browserView',
+							id: 'closed-browser',
+							browserId: 'closed-browser',
+							name: 'Example page',
+							value: URI.from({ scheme: Schemas.vscodeBrowser, path: '/closed-browser' })
+						},
+						undefined,
+						{ shouldFocusClearButton: false, supportsDeletion },
+						dom.$('div'),
+						labels
+					)
+				);
 
-				assert.deepStrictEqual({
-					name: widget.element.querySelector('.label-name')?.textContent,
-					warning: widget.element.classList.contains('warning'),
-					ariaLabel: widget.element.ariaLabel,
-				}, {
-					name: 'Example page',
-					warning: true,
-					ariaLabel: `Browser page unavailable, Example page${supportsDeletion ? ' (Delete)' : ''}`,
-				});
+				assert.deepStrictEqual(
+					{
+						name: widget.element.querySelector('.label-name')?.textContent,
+						warning: widget.element.classList.contains('warning'),
+						ariaLabel: widget.element.ariaLabel
+					},
+					{
+						name: 'Example page',
+						warning: true,
+						ariaLabel: `Browser page unavailable, Example page${supportsDeletion ? ' (Delete)' : ''}`
+					}
+				);
 			});
 		}
 	});
 
 	suite('GitHub attachment previews', () => {
 		for (const delay of [500, 700]) {
-			test(`pointer previews use the configured ${delay}ms delay and replace the previous reference`, () => runWithFakedTimers({ useFakeTimers: true }, async () => {
-				const fixture = dom.append(document.body, dom.$('div'));
-				disposables.add(toDisposable(() => fixture.remove()));
-				instantiationService.stub(IConfigurationService, new TestConfigurationService({ 'workbench.hover.delay': delay }));
-				instantiationService.stub(ILayoutService, {
-					activeContainer: fixture,
-					mainContainer: fixture,
-					getContainer: () => fixture,
-					onDidLayoutContainer: Event.None,
-				});
-				const hoverService = disposables.add(instantiationService.createInstance(HoverService));
-				disposables.add(toDisposable(() => hoverService.hideHover(true)));
-				instantiationService.stub(IHoverService, hoverService);
-				// Fake time starts inside the delegate's instant-hover grace period.
-				await timeout(1000);
-				const hoverDelegate = disposables.add(instantiationService.createInstance(WorkbenchHoverDelegate, 'element', { instantHover: true }, {}));
-				const previews = [dom.$('div', undefined, 'First reference'), dom.$('div', undefined, 'Second reference')];
-				const createHover = sinon.stub(GitHubResourceDetailsResolver.prototype, 'createHover').callsFake((_identity, options) => ({
-					hover: { content: () => dom.$('div', undefined, 'Keyboard details') },
-					pillHover: { element: () => previews[options.target.number - 1], contentOwnsPadding: true },
-					prefetch: () => { },
+			test(`pointer previews use the configured ${delay}ms delay and replace the previous reference`, () =>
+				runWithFakedTimers({ useFakeTimers: true }, async () => {
+					const fixture = dom.append(document.body, dom.$('div'));
+					disposables.add(toDisposable(() => fixture.remove()));
+					instantiationService.stub(IConfigurationService, new TestConfigurationService({ 'workbench.hover.delay': delay }));
+					instantiationService.stub(ILayoutService, {
+						activeContainer: fixture,
+						mainContainer: fixture,
+						getContainer: () => fixture,
+						onDidLayoutContainer: Event.None
+					});
+					const hoverService = disposables.add(instantiationService.createInstance(HoverService));
+					disposables.add(toDisposable(() => hoverService.hideHover(true)));
+					instantiationService.stub(IHoverService, hoverService);
+					// Fake time starts inside the delegate's instant-hover grace period.
+					await timeout(1000);
+					const hoverDelegate = disposables.add(instantiationService.createInstance(WorkbenchHoverDelegate, 'element', { instantHover: true }, {}));
+					const previews = [dom.$('div', undefined, 'First reference'), dom.$('div', undefined, 'Second reference')];
+					const createHover = sinon.stub(GitHubResourceDetailsResolver.prototype, 'createHover').callsFake((_identity, options) => ({
+						hover: { content: () => dom.$('div', undefined, 'Keyboard details') },
+						pillHover: { element: () => previews[options.target.number - 1], contentOwnsPadding: true },
+						prefetch: () => {}
+					}));
+					const labels = disposables.add(instantiationService.createInstance(ResourceLabels, DEFAULT_LABELS_CONTAINER));
+					const widgets = [1, 2].map(number =>
+						disposables.add(
+							instantiationService.createInstance(
+								DefaultChatAttachmentWidget,
+								undefined,
+								undefined,
+								getGitHubIssueOrPullRequestAttachments(`https://github.com/microsoft/vscode/issues/${number}`)[0],
+								undefined,
+								undefined,
+								{ shouldFocusClearButton: false, supportsDeletion: true, hoverDelegate },
+								dom.append(fixture, dom.$('.chat-inline-attachment')),
+								labels
+							)
+						)
+					);
+					widgets[0].element.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
+					await timeout(delay - 1);
+					const beforeDeadline = previews[0].isConnected;
+					const resolvedBeforeDeadline = createHover.callCount;
+					await timeout(1);
+					const firstShown = previews[0].isConnected;
+					const contentOwnsPadding = !!previews[0].closest('.managed-hover-content-owns-padding');
+					widgets[0].element.dispatchEvent(new MouseEvent('mouseleave'));
+					widgets[1].element.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
+					await timeout(0);
+					const secondShownForPointer = previews[1].isConnected;
+					widgets[1].element.dispatchEvent(new MouseEvent('mouseleave'));
+					const focusedElement = dom.getActiveElement();
+					widgets[0].previewHover?.show(false);
+					await timeout(0);
+					const keyboardShown = previews[0].isConnected;
+					const keyboardPreservedFocus = dom.getActiveElement() === focusedElement;
+					widgets[1].element.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
+					await timeout(0);
+					assert.deepStrictEqual(
+						{
+							beforeDeadline,
+							resolvedBeforeDeadline,
+							firstShown,
+							contentOwnsPadding,
+							secondShownForPointer,
+							keyboardShown,
+							keyboardPreservedFocus,
+							firstDismissed: !previews[0].isConnected,
+							secondShown: previews[1].isConnected
+						},
+						{
+							beforeDeadline: false,
+							resolvedBeforeDeadline: 0,
+							firstShown: true,
+							contentOwnsPadding: true,
+							secondShownForPointer: true,
+							keyboardShown: true,
+							keyboardPreservedFocus: true,
+							firstDismissed: true,
+							secondShown: true
+						}
+					);
 				}));
-				const labels = disposables.add(instantiationService.createInstance(ResourceLabels, DEFAULT_LABELS_CONTAINER));
-				const widgets = [1, 2].map(number => disposables.add(instantiationService.createInstance(DefaultChatAttachmentWidget,
-					undefined, undefined, getGitHubIssueOrPullRequestAttachments(`https://github.com/microsoft/vscode/issues/${number}`)[0], undefined, undefined,
-					{ shouldFocusClearButton: false, supportsDeletion: true, hoverDelegate }, dom.append(fixture, dom.$('.chat-inline-attachment')), labels)));
-				widgets[0].element.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
-				await timeout(delay - 1);
-				const beforeDeadline = previews[0].isConnected;
-				const resolvedBeforeDeadline = createHover.callCount;
-				await timeout(1);
-				const firstShown = previews[0].isConnected;
-				const contentOwnsPadding = !!previews[0].closest('.managed-hover-content-owns-padding');
-				widgets[0].element.dispatchEvent(new MouseEvent('mouseleave'));
-				widgets[1].element.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
-				await timeout(0);
-				const secondShownForPointer = previews[1].isConnected;
-				widgets[1].element.dispatchEvent(new MouseEvent('mouseleave'));
-				const focusedElement = dom.getActiveElement();
-				widgets[0].previewHover?.show(false);
-				await timeout(0);
-				const keyboardShown = previews[0].isConnected;
-				const keyboardPreservedFocus = dom.getActiveElement() === focusedElement;
-				widgets[1].element.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
-				await timeout(0);
-				assert.deepStrictEqual({
-					beforeDeadline,
-					resolvedBeforeDeadline,
-					firstShown,
-					contentOwnsPadding,
-					secondShownForPointer,
-					keyboardShown,
-					keyboardPreservedFocus,
-					firstDismissed: !previews[0].isConnected,
-					secondShown: previews[1].isConnected,
-				}, { beforeDeadline: false, resolvedBeforeDeadline: 0, firstShown: true, contentOwnsPadding: true, secondShownForPointer: true, keyboardShown: true, keyboardPreservedFocus: true, firstDismissed: true, secondShown: true });
-			}));
 		}
 
 		test('keeps the shared resolver cache across attachment widget recreation', async () => {
@@ -163,7 +215,7 @@ suite('ChatAttachmentsContentPart', () => {
 				body: 'Real details',
 				state: 'open',
 				author: { login: 'octocat' },
-				createdAt: '2026-11-03T00:00:00Z',
+				createdAt: '2026-11-03T00:00:00Z'
 			};
 			sinon.stub(resolver, 'getIssueState').returns(state);
 			sinon.stub(resolver, 'isFresh').callsFake(() => state.get().status === 'resolved');
@@ -173,9 +225,20 @@ suite('ChatAttachmentsContentPart', () => {
 			});
 			const labels = disposables.add(instantiationService.createInstance(ResourceLabels, DEFAULT_LABELS_CONTAINER));
 			const attachment = getGitHubIssueOrPullRequestAttachments('https://github.com/microsoft/vscode/issues/123')[0];
-			const createWidget = () => disposables.add(instantiationService.createInstance(DefaultChatAttachmentWidget,
-				undefined, undefined, attachment, undefined, undefined,
-				{ shouldFocusClearButton: false, supportsDeletion: true, gitHubResourceDetailsResolver: resolver }, dom.$('.chat-inline-attachment'), labels));
+			const createWidget = () =>
+				disposables.add(
+					instantiationService.createInstance(
+						DefaultChatAttachmentWidget,
+						undefined,
+						undefined,
+						attachment,
+						undefined,
+						undefined,
+						{ shouldFocusClearButton: false, supportsDeletion: true, gitHubResourceDetailsResolver: resolver },
+						dom.$('.chat-inline-attachment'),
+						labels
+					)
+				);
 			const first = createWidget();
 			const loading = first.getPreviewHoverContent();
 			const firstFallback = loading?.textContent;
@@ -191,28 +254,34 @@ suite('ChatAttachmentsContentPart', () => {
 					assert.ok(isManagedHoverTooltipHTMLElement(resolved));
 					pointerContent = Promise.resolve(resolved.element(CancellationToken.None));
 					return NullHoverService.setupManagedHover(delegate, target, content);
-				},
+				}
 			});
 			const pointerWidget = createWidget();
 			const pointer = await pointerContent;
-			assert.deepStrictEqual({
-				firstFallback,
-				resolvedTitle: cached?.querySelector('.sessions-issue-hover-title')?.textContent?.replace(/\s+/g, ' ').trim(),
-				requests: resolve.callCount,
-				independentViews: pointer !== cached,
-				pointerTitle: pointer?.querySelector('.sessions-issue-hover-title')?.textContent?.replace(/\s+/g, ' ').trim(),
-			}, { firstFallback: 'Issue #123', resolvedTitle: 'Cached issue #123', requests: 1, independentViews: true, pointerTitle: 'Cached issue #123' });
+			assert.deepStrictEqual(
+				{
+					firstFallback,
+					resolvedTitle: cached?.querySelector('.sessions-issue-hover-title')?.textContent?.replace(/\s+/g, ' ').trim(),
+					requests: resolve.callCount,
+					independentViews: pointer !== cached,
+					pointerTitle: pointer?.querySelector('.sessions-issue-hover-title')?.textContent?.replace(/\s+/g, ' ').trim()
+				},
+				{ firstFallback: 'Issue #123', resolvedTitle: 'Cached issue #123', requests: 1, independentViews: true, pointerTitle: 'Cached issue #123' }
+			);
 			pointerWidget.dispose();
 		});
 
-		for (const [path, kind] of [['issues', 'issue'], ['pull', 'pullRequest']] as const) {
+		for (const [path, kind] of [
+			['issues', 'issue'],
+			['pull', 'pullRequest']
+		] as const) {
 			test(`provides the lazy ${kind} preview only to inline attachments`, async () => {
 				const preview = dom.$('div', undefined, 'Preview title and status');
 				const render = sinon.spy(() => preview);
 				const createHover = sinon.stub(GitHubResourceDetailsResolver.prototype, 'createHover').returns({
 					hover: { content: render },
 					pillHover: { element: render },
-					prefetch: () => assert.fail('Attachments must not prefetch details'),
+					prefetch: () => assert.fail('Attachments must not prefetch details')
 				});
 				let pointerRegistrations = 0;
 				instantiationService.stub(IHoverService, {
@@ -220,56 +289,93 @@ suite('ChatAttachmentsContentPart', () => {
 					setupManagedHover: (delegate, target, content) => {
 						pointerRegistrations++;
 						return NullHoverService.setupManagedHover(delegate, target, content);
-					},
+					}
 				});
 				const labels = disposables.add(instantiationService.createInstance(ResourceLabels, DEFAULT_LABELS_CONTAINER));
 				const attachment = getGitHubIssueOrPullRequestAttachments(`https://github.com/microsoft/vscode/${path}/123`)[0];
 				const copied: string[] = [];
 				const opened: { resource: string; options: OpenOptions | undefined }[] = [];
-				instantiationService.stub(IClipboardService, upcastPartial<IClipboardService>({ writeText: async text => { copied.push(text); } }));
-				instantiationService.stub(IOpenerService, upcastPartial<IOpenerService>({
-					open: async (resource, options?: OpenOptions) => {
-						opened.push({ resource: resource.toString(), options });
-						return true;
+				instantiationService.stub(
+					IClipboardService,
+					upcastPartial<IClipboardService>({
+						writeText: async text => {
+							copied.push(text);
+						}
+					})
+				);
+				instantiationService.stub(
+					IOpenerService,
+					upcastPartial<IOpenerService>({
+						open: async (resource, options?: OpenOptions) => {
+							opened.push({ resource: resource.toString(), options });
+							return true;
+						}
+					})
+				);
+				const widget = disposables.add(
+					instantiationService.createInstance(
+						DefaultChatAttachmentWidget,
+						undefined,
+						undefined,
+						attachment,
+						undefined,
+						undefined,
+						{ shouldFocusClearButton: false, supportsDeletion: true },
+						dom.$('.chat-inline-attachment'),
+						labels
+					)
+				);
+				assert.deepStrictEqual(
+					{
+						createdAtRest: createHover.callCount,
+						renderedAtRest: render.callCount,
+						label: widget.label.element.textContent?.trim(),
+						pointerRegistrations
 					},
-				}));
-				const widget = disposables.add(instantiationService.createInstance(DefaultChatAttachmentWidget,
-					undefined, undefined, attachment, undefined, undefined,
-					{ shouldFocusClearButton: false, supportsDeletion: true }, dom.$('.chat-inline-attachment'), labels));
-				assert.deepStrictEqual({
-					createdAtRest: createHover.callCount,
-					renderedAtRest: render.callCount,
-					label: widget.label.element.textContent?.trim(),
-					pointerRegistrations,
-				}, {
-					createdAtRest: 0,
-					renderedAtRest: 0,
-					label: 'microsoft/vscode#123',
-					pointerRegistrations: 1,
-				});
+					{
+						createdAtRest: 0,
+						renderedAtRest: 0,
+						label: 'microsoft/vscode#123',
+						pointerRegistrations: 1
+					}
+				);
 				const keyboardContent = widget.getPreviewHoverContent();
-				assert.deepStrictEqual({
-					kind: createHover.firstCall.args[1].kind,
-					target: createHover.firstCall.args[1].target,
-					keyboardContent,
-					supportsPreview: widget.supportsPreview,
-				}, {
-					kind,
-					target: { owner: 'microsoft', repo: 'vscode', number: 123 },
-					keyboardContent: preview,
-					supportsPreview: true,
-				});
+				assert.deepStrictEqual(
+					{
+						kind: createHover.firstCall.args[1].kind,
+						target: createHover.firstCall.args[1].target,
+						keyboardContent,
+						supportsPreview: widget.supportsPreview
+					},
+					{
+						kind,
+						target: { owner: 'microsoft', repo: 'vscode', number: 123 },
+						keyboardContent: preview,
+						supportsPreview: true
+					}
+				);
 				createHover.lastCall.args[1].onDidClickBaseBranch('main');
 				createHover.lastCall.args[1].onDidClickHeadBranch('feature/preview');
 				createHover.lastCall.args[1].onDidClickReference();
-				assert.deepStrictEqual({ copied, opened }, {
-					copied: ['main', 'feature/preview'],
-					opened: [{ resource: `https://github.com/microsoft/vscode/${path}/123`, options: { openExternal: true, allowContributedOpeners: true, fromUserGesture: true } }],
-				});
+				assert.deepStrictEqual(
+					{ copied, opened },
+					{
+						copied: ['main', 'feature/preview'],
+						opened: [
+							{
+								resource: `https://github.com/microsoft/vscode/${path}/123`,
+								options: { openExternal: true, allowContributedOpeners: true, fromUserGesture: true }
+							}
+						]
+					}
+				);
 				opened.length = 0;
 				widget.element.click();
 				await timeout(0);
-				assert.deepStrictEqual(opened.map(item => ({ resource: item.resource, allowContributedOpeners: item.options?.allowContributedOpeners })), [{ resource: `https://github.com/microsoft/vscode/${path}/123`, allowContributedOpeners: true }]);
+				assert.deepStrictEqual(
+					opened.map(item => ({ resource: item.resource, allowContributedOpeners: item.options?.allowContributedOpeners })),
+					[{ resource: `https://github.com/microsoft/vscode/${path}/123`, allowContributedOpeners: true }]
+				);
 				widget.dispose();
 			});
 
@@ -280,21 +386,34 @@ suite('ChatAttachmentsContentPart', () => {
 					...NullHoverService,
 					setupDelayedHover: () => {
 						tooltipRegistrations++;
-						return toDisposable(() => { });
-					},
+						return toDisposable(() => {});
+					}
 				});
 				const labels = disposables.add(instantiationService.createInstance(ResourceLabels, DEFAULT_LABELS_CONTAINER));
 				const attachment = getGitHubIssueOrPullRequestAttachments(`https://github.com/microsoft/vscode/${path}/123`)[0];
 				assert.ok(attachment.kind === 'generic');
-				const widget = disposables.add(instantiationService.createInstance(DefaultChatAttachmentWidget,
-					undefined, undefined, { ...attachment, tooltip: new MarkdownString('Existing reference tooltip') }, undefined, undefined,
-					{ shouldFocusClearButton: false, supportsDeletion: true }, dom.$('div'), labels));
-				assert.deepStrictEqual({
-					supportsPreview: widget.supportsPreview,
-					preview: widget.getPreviewHoverContent(),
-					enrichmentCalls: createHover.callCount,
-					tooltipRegistrations,
-				}, { supportsPreview: false, preview: undefined, enrichmentCalls: 0, tooltipRegistrations: 1 });
+				const widget = disposables.add(
+					instantiationService.createInstance(
+						DefaultChatAttachmentWidget,
+						undefined,
+						undefined,
+						{ ...attachment, tooltip: new MarkdownString('Existing reference tooltip') },
+						undefined,
+						undefined,
+						{ shouldFocusClearButton: false, supportsDeletion: true },
+						dom.$('div'),
+						labels
+					)
+				);
+				assert.deepStrictEqual(
+					{
+						supportsPreview: widget.supportsPreview,
+						preview: widget.getPreviewHoverContent(),
+						enrichmentCalls: createHover.callCount,
+						tooltipRegistrations
+					},
+					{ supportsPreview: false, preview: undefined, enrichmentCalls: 0, tooltipRegistrations: 1 }
+				);
 			});
 		}
 
@@ -304,20 +423,33 @@ suite('ChatAttachmentsContentPart', () => {
 			'github-context:https://github.com/microsoft/vscode/pull/not-a-number',
 			'github-context:https://github.com/microsoft/vscode/discussions/123',
 			'github-context:https://example.com/microsoft/vscode/pull/123',
-			'github-context:https://example.com/artifact/123',
+			'github-context:https://example.com/artifact/123'
 		]) {
 			test(`does not preview an unsupported reference: ${id}`, () => {
 				const createHover = sinon.stub(GitHubResourceDetailsResolver.prototype, 'createHover');
 				const labels = disposables.add(instantiationService.createInstance(ResourceLabels, DEFAULT_LABELS_CONTAINER));
-				const widget = disposables.add(instantiationService.createInstance(DefaultChatAttachmentWidget,
-					undefined, undefined, { kind: 'generic', id, name: 'Reference', value: id }, undefined, undefined,
-					{ shouldFocusClearButton: false, supportsDeletion: true }, dom.$('.chat-inline-attachment'), labels));
-				assert.deepStrictEqual({
-					supportsPreview: widget.supportsPreview,
-					preview: widget.getPreviewHoverContent(),
-					popup: widget.element.getAttribute('aria-haspopup'),
-					requested: createHover.callCount,
-				}, { supportsPreview: false, preview: undefined, popup: null, requested: 0 });
+				const widget = disposables.add(
+					instantiationService.createInstance(
+						DefaultChatAttachmentWidget,
+						undefined,
+						undefined,
+						{ kind: 'generic', id, name: 'Reference', value: id },
+						undefined,
+						undefined,
+						{ shouldFocusClearButton: false, supportsDeletion: true },
+						dom.$('.chat-inline-attachment'),
+						labels
+					)
+				);
+				assert.deepStrictEqual(
+					{
+						supportsPreview: widget.supportsPreview,
+						preview: widget.getPreviewHoverContent(),
+						popup: widget.element.getAttribute('aria-haspopup'),
+						requested: createHover.callCount
+					},
+					{ supportsPreview: false, preview: undefined, popup: null, requested: 0 }
+				);
 			});
 		}
 
@@ -329,34 +461,51 @@ suite('ChatAttachmentsContentPart', () => {
 			const hide = sinon.spy();
 			instantiationService.stub(IHoverService, {
 				...NullHoverService,
-				setupManagedHover: (delegate, target, content) => ({ ...NullHoverService.setupManagedHover(delegate, target, content), hide }),
+				setupManagedHover: (delegate, target, content) => ({ ...NullHoverService.setupManagedHover(delegate, target, content), hide })
 			});
 			const createHover = sinon.stub(GitHubResourceDetailsResolver.prototype, 'createHover');
-			createHover.onFirstCall().returns({ hover: { content: () => oldContent }, pillHover: { element: () => oldContent }, prefetch: () => { } });
-			createHover.onSecondCall().returns({ hover: { content: () => freshContent }, pillHover: { element: () => freshContent }, prefetch: () => { } });
+			createHover.onFirstCall().returns({ hover: { content: () => oldContent }, pillHover: { element: () => oldContent }, prefetch: () => {} });
+			createHover.onSecondCall().returns({ hover: { content: () => freshContent }, pillHover: { element: () => freshContent }, prefetch: () => {} });
 			const labels = disposables.add(instantiationService.createInstance(ResourceLabels, DEFAULT_LABELS_CONTAINER));
-			const widget = disposables.add(instantiationService.createInstance(DefaultChatAttachmentWidget,
-				undefined, undefined, getGitHubIssueOrPullRequestAttachments('https://github.com/microsoft/vscode/pull/123')[0], undefined, undefined,
-				{ shouldFocusClearButton: false, supportsDeletion: true }, dom.$('.chat-inline-attachment'), labels));
+			const widget = disposables.add(
+				instantiationService.createInstance(
+					DefaultChatAttachmentWidget,
+					undefined,
+					undefined,
+					getGitHubIssueOrPullRequestAttachments('https://github.com/microsoft/vscode/pull/123')[0],
+					undefined,
+					undefined,
+					{ shouldFocusClearButton: false, supportsDeletion: true },
+					dom.$('.chat-inline-attachment'),
+					labels
+				)
+			);
 			widget.getPreviewHoverContent();
 			let invalidated = 0;
-			disposables.add(widget.onDidChangePreview(() => {
-				invalidated++;
-			}));
+			disposables.add(
+				widget.onDidChangePreview(() => {
+					invalidated++;
+				})
+			);
 			changed.fire();
-			assert.deepStrictEqual({
-				freshContent: widget.getPreviewHoverContent() === freshContent,
-				invalidated,
-				hidden: hide.calledOnce,
-			}, { freshContent: true, invalidated: 1, hidden: true });
+			assert.deepStrictEqual(
+				{
+					freshContent: widget.getPreviewHoverContent() === freshContent,
+					invalidated,
+					hidden: hide.calledOnce
+				},
+				{ freshContent: true, invalidated: 1, hidden: true }
+			);
 		});
-
 	});
 
 	test('a GitHub attachment that is shortened to fit shortens its repository and keeps its number', () => {
 		const fixture = dom.append(mainWindow.document.body, dom.$('.interactive-session'));
 		disposables.add(toDisposable(() => fixture.remove()));
-		const container = dom.append(dom.append(dom.append(fixture, dom.$('.monaco-editor')), dom.$('.chat-inline-attachment')), dom.$('.chat-attached-context'));
+		const container = dom.append(
+			dom.append(dom.append(fixture, dom.$('.monaco-editor')), dom.$('.chat-inline-attachment')),
+			dom.$('.chat-attached-context')
+		);
 		const labels = disposables.add(instantiationService.createInstance(ResourceLabels, DEFAULT_LABELS_CONTAINER));
 		const options = { shouldFocusClearButton: false, supportsDeletion: true };
 		const link = 'https://github.com/microsoft/vscode-internalbacklog-of-a-repository-with-a-long-name/issues/10823';
@@ -364,8 +513,10 @@ suite('ChatAttachmentsContentPart', () => {
 		// An issue attached with the Issue/PR picker of the Agents window, rather than by pasting its link.
 		const picked = toPasteVariableEntry(pasted.name, `GitHub context: ${link}`, { id: pasted.id, icon: pasted.icon });
 		const widgets = [
-			disposables.add(instantiationService.createInstance(DefaultChatAttachmentWidget, undefined, undefined, pasted, undefined, undefined, options, container, labels)),
-			disposables.add(instantiationService.createInstance(PasteAttachmentWidget, picked, undefined, options, container, labels)),
+			disposables.add(
+				instantiationService.createInstance(DefaultChatAttachmentWidget, undefined, undefined, pasted, undefined, undefined, options, container, labels)
+			),
+			disposables.add(instantiationService.createInstance(PasteAttachmentWidget, picked, undefined, options, container, labels))
 		];
 
 		const shortened = {
@@ -373,19 +524,22 @@ suite('ChatAttachmentsContentPart', () => {
 			number: '#10823',
 			repositoryIsShortened: true,
 			numberIsShortened: false,
-			numberIsInPill: true,
+			numberIsInPill: true
 		};
-		assert.deepStrictEqual(widgets.map(widget => {
-			const repository = widget.element.querySelector<HTMLElement>('.monaco-highlighted-label');
-			const number = widget.element.querySelector<HTMLElement>('.monaco-icon-suffix-container');
-			return {
-				label: widget.label.element.textContent?.trim(),
-				number: number?.textContent,
-				repositoryIsShortened: !!repository && repository.scrollWidth > repository.clientWidth,
-				numberIsShortened: !!number && number.scrollWidth > number.clientWidth,
-				numberIsInPill: !!number && number.getBoundingClientRect().right <= widget.element.getBoundingClientRect().right,
-			};
-		}), [shortened, shortened]);
+		assert.deepStrictEqual(
+			widgets.map(widget => {
+				const repository = widget.element.querySelector<HTMLElement>('.monaco-highlighted-label');
+				const number = widget.element.querySelector<HTMLElement>('.monaco-icon-suffix-container');
+				return {
+					label: widget.label.element.textContent?.trim(),
+					number: number?.textContent,
+					repositoryIsShortened: !!repository && repository.scrollWidth > repository.clientWidth,
+					numberIsShortened: !!number && number.scrollWidth > number.clientWidth,
+					numberIsInPill: !!number && number.getBoundingClientRect().right <= widget.element.getBoundingClientRect().right
+				};
+			}),
+			[shortened, shortened]
+		);
 	});
 
 	function createFileEntry(name: string, uri?: URI): IChatRequestVariableEntry {
@@ -416,19 +570,21 @@ suite('ChatAttachmentsContentPart', () => {
 			getLanguageModelIds: () => models.map(model => model.identifier),
 			lookupLanguageModel: identifier => {
 				const model = models.find(model => model.identifier === identifier);
-				return model ? {
-					extension: new ExtensionIdentifier('test.extension'),
-					id: model.id,
-					vendor: model.vendor,
-					name: model.id,
-					version: '1',
-					family: model.id,
-					maxInputTokens: 1000,
-					maxOutputTokens: 1000,
-					isDefaultForLocation: {},
-					capabilities: { vision: model.vision },
-				} satisfies ILanguageModelChatMetadata : undefined;
-			},
+				return model
+					? ({
+							extension: new ExtensionIdentifier('test.extension'),
+							id: model.id,
+							vendor: model.vendor,
+							name: model.id,
+							version: '1',
+							family: model.id,
+							maxInputTokens: 1000,
+							maxOutputTokens: 1000,
+							isDefaultForLocation: {},
+							capabilities: { vision: model.vision }
+						} satisfies ILanguageModelChatMetadata)
+					: undefined;
+			}
 		} as ILanguageModelsService);
 	}
 
@@ -442,7 +598,7 @@ suite('ChatAttachmentsContentPart', () => {
 					imageHoverContents.push(options.content);
 				}
 				return Disposable.None;
-			},
+			}
 		});
 		return imageHoverContents;
 	}
@@ -460,17 +616,19 @@ suite('ChatAttachmentsContentPart', () => {
 			activeContainer: fixture,
 			mainContainer: fixture,
 			getContainer: () => fixture,
-			onDidLayoutContainer: Event.None,
+			onDidLayoutContainer: Event.None
 		});
 		const hoverService = disposables.add(instantiationService.createInstance(HoverService));
 		disposables.add(toDisposable(() => hoverService.hideHover(true)));
 		instantiationService.stub(IHoverService, hoverService);
 
 		const imageData = decodeBase64('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR4nGNgYAAAAAMAASsJTYQAAAAASUVORK5CYII=').buffer;
-		const part = disposables.add(instantiationService.createInstance(
-			ChatAttachmentsContentPart,
-			{ variables: [createImageEntry('image.png', imageData)], sessionResource: undefined }
-		));
+		const part = disposables.add(
+			instantiationService.createInstance(ChatAttachmentsContentPart, {
+				variables: [createImageEntry('image.png', imageData)],
+				sessionResource: undefined
+			})
+		);
 		dom.append(fixture, part.domNode!);
 		const attachment = part.domNode!.querySelector<HTMLElement>('.image-attachment')!;
 		attachment.dispatchEvent(new mainWindow.MouseEvent('mouseover', { bubbles: true }));
@@ -499,49 +657,53 @@ suite('ChatAttachmentsContentPart', () => {
 		assert.ok(ordinaryHover);
 		const ordinarySurface = fixture.querySelector<HTMLElement>('.monaco-hover.workbench-hover');
 		assert.ok(ordinarySurface);
-		assert.deepStrictEqual({
-			themes,
-			clipsContent,
-			hasImage,
-			updatedCorners,
-			ordinaryRadius: mainWindow.getComputedStyle(ordinarySurface).borderRadius,
-		}, {
-			themes: Array.from({ length: 4 }, () => ['8px', '8px', '8px', '8px']),
-			clipsContent: true,
-			hasImage: true,
-			updatedCorners: ['12px', '12px', '12px', '12px'],
-			ordinaryRadius: '3px',
-		});
+		assert.deepStrictEqual(
+			{
+				themes,
+				clipsContent,
+				hasImage,
+				updatedCorners,
+				ordinaryRadius: mainWindow.getComputedStyle(ordinarySurface).borderRadius
+			},
+			{
+				themes: Array.from({ length: 4 }, () => ['8px', '8px', '8px', '8px']),
+				clipsContent: true,
+				hasImage: true,
+				updatedCorners: ['12px', '12px', '12px', '12px'],
+				ordinaryRadius: '3px'
+			}
+		);
 	});
 
 	test('should keep the image preview in thumbnail hovers by default', () => {
 		const imageHoverContents = captureImageHovers();
 
-		disposables.add(instantiationService.createInstance(
-			ChatAttachmentsContentPart,
-			{ variables: [createImageEntry('image.png', new Uint8Array([0x89, 0x50, 0x4E, 0x47]))], sessionResource: undefined }
-		));
+		disposables.add(
+			instantiationService.createInstance(ChatAttachmentsContentPart, {
+				variables: [createImageEntry('image.png', new Uint8Array([0x89, 0x50, 0x4e, 0x47]))],
+				sessionResource: undefined
+			})
+		);
 
-		assert.deepStrictEqual({
-			imageHovers: imageHoverContents.length,
-			imageHoverPreviews: imageHoverContents.reduce((count, content) => count + content.querySelectorAll('.chat-attached-context-image').length, 0),
-		}, {
-			imageHovers: 1,
-			imageHoverPreviews: 1,
-		});
+		assert.deepStrictEqual(
+			{
+				imageHovers: imageHoverContents.length,
+				imageHoverPreviews: imageHoverContents.reduce((count, content) => count + content.querySelectorAll('.chat-attached-context-image').length, 0)
+			},
+			{
+				imageHovers: 1,
+				imageHoverPreviews: 1
+			}
+		);
 	});
 
 	suite('updateVariables', () => {
 		test('should update variables and re-render', () => {
-			const initialVariables: IChatRequestVariableEntry[] = [
-				createFileEntry('file1.ts'),
-				createFileEntry('file2.ts')
-			];
+			const initialVariables: IChatRequestVariableEntry[] = [createFileEntry('file1.ts'), createFileEntry('file2.ts')];
 
-			const part = store.add(instantiationService.createInstance(
-				ChatAttachmentsContentPart,
-				{ variables: initialVariables, sessionResource: undefined }
-			));
+			const part = store.add(
+				instantiationService.createInstance(ChatAttachmentsContentPart, { variables: initialVariables, sessionResource: undefined })
+			);
 
 			mainWindow.document.body.appendChild(part.domNode!);
 			disposables.add(toDisposable(() => part.domNode?.remove()));
@@ -551,11 +713,7 @@ suite('ChatAttachmentsContentPart', () => {
 			assert.strictEqual(initialAttachments.length, 2, 'Should have 2 initial attachments');
 
 			// Update with new variables
-			const newVariables: IChatRequestVariableEntry[] = [
-				createFileEntry('file1.ts'),
-				createFileEntry('file2.ts'),
-				createFileEntry('file3.ts')
-			];
+			const newVariables: IChatRequestVariableEntry[] = [createFileEntry('file1.ts'), createFileEntry('file2.ts'), createFileEntry('file3.ts')];
 
 			part.updateVariables(newVariables);
 
@@ -565,14 +723,11 @@ suite('ChatAttachmentsContentPart', () => {
 		});
 
 		test('should handle updating from file to image', () => {
-			const initialVariables: IChatRequestVariableEntry[] = [
-				createFileEntry('image.png')
-			];
+			const initialVariables: IChatRequestVariableEntry[] = [createFileEntry('image.png')];
 
-			const part = store.add(instantiationService.createInstance(
-				ChatAttachmentsContentPart,
-				{ variables: initialVariables, sessionResource: undefined }
-			));
+			const part = store.add(
+				instantiationService.createInstance(ChatAttachmentsContentPart, { variables: initialVariables, sessionResource: undefined })
+			);
 
 			mainWindow.document.body.appendChild(part.domNode!);
 			disposables.add(toDisposable(() => part.domNode?.remove()));
@@ -581,10 +736,8 @@ suite('ChatAttachmentsContentPart', () => {
 			assert.strictEqual(part.domNode!.querySelectorAll('.chat-attached-context-attachment').length, 1);
 
 			// Update with image entry (simulating lazy load completion)
-			const imageBuffer = new Uint8Array([0x89, 0x50, 0x4E, 0x47]); // PNG header
-			const newVariables: IChatRequestVariableEntry[] = [
-				createImageEntry('image.png', imageBuffer)
-			];
+			const imageBuffer = new Uint8Array([0x89, 0x50, 0x4e, 0x47]); // PNG header
+			const newVariables: IChatRequestVariableEntry[] = [createImageEntry('image.png', imageBuffer)];
 
 			part.updateVariables(newVariables);
 
@@ -595,26 +748,22 @@ suite('ChatAttachmentsContentPart', () => {
 		});
 
 		test('should preserve contextMenuHandler after update', () => {
-			const initialVariables: IChatRequestVariableEntry[] = [
-				createFileEntry('file1.ts')
-			];
+			const initialVariables: IChatRequestVariableEntry[] = [createFileEntry('file1.ts')];
 
-			const part = store.add(instantiationService.createInstance(
-				ChatAttachmentsContentPart,
-				{ variables: initialVariables, sessionResource: undefined }
-			));
+			const part = store.add(
+				instantiationService.createInstance(ChatAttachmentsContentPart, { variables: initialVariables, sessionResource: undefined })
+			);
 
-			const handler = () => { /* handler logic */ };
+			const handler = () => {
+				/* handler logic */
+			};
 			part.contextMenuHandler = handler;
 
 			mainWindow.document.body.appendChild(part.domNode!);
 			disposables.add(toDisposable(() => part.domNode?.remove()));
 
 			// Update with new variables
-			const newVariables: IChatRequestVariableEntry[] = [
-				createFileEntry('file1.ts'),
-				createFileEntry('file2.ts')
-			];
+			const newVariables: IChatRequestVariableEntry[] = [createFileEntry('file1.ts'), createFileEntry('file2.ts')];
 
 			part.updateVariables(newVariables);
 
@@ -623,14 +772,11 @@ suite('ChatAttachmentsContentPart', () => {
 		});
 
 		test('should handle empty variables array', () => {
-			const initialVariables: IChatRequestVariableEntry[] = [
-				createFileEntry('file1.ts')
-			];
+			const initialVariables: IChatRequestVariableEntry[] = [createFileEntry('file1.ts')];
 
-			const part = store.add(instantiationService.createInstance(
-				ChatAttachmentsContentPart,
-				{ variables: initialVariables, sessionResource: undefined }
-			));
+			const part = store.add(
+				instantiationService.createInstance(ChatAttachmentsContentPart, { variables: initialVariables, sessionResource: undefined })
+			);
 
 			mainWindow.document.body.appendChild(part.domNode!);
 			disposables.add(toDisposable(() => part.domNode?.remove()));
@@ -646,15 +792,9 @@ suite('ChatAttachmentsContentPart', () => {
 		});
 
 		test('should handle updating same variables (no-op)', () => {
-			const variables: IChatRequestVariableEntry[] = [
-				createFileEntry('file1.ts'),
-				createFileEntry('file2.ts')
-			];
+			const variables: IChatRequestVariableEntry[] = [createFileEntry('file1.ts'), createFileEntry('file2.ts')];
 
-			const part = store.add(instantiationService.createInstance(
-				ChatAttachmentsContentPart,
-				{ variables, sessionResource: undefined }
-			));
+			const part = store.add(instantiationService.createInstance(ChatAttachmentsContentPart, { variables, sessionResource: undefined }));
 
 			mainWindow.document.body.appendChild(part.domNode!);
 			disposables.add(toDisposable(() => part.domNode?.remove()));
@@ -670,15 +810,9 @@ suite('ChatAttachmentsContentPart', () => {
 
 	suite('basic rendering', () => {
 		test('should render file attachments', () => {
-			const variables: IChatRequestVariableEntry[] = [
-				createFileEntry('file1.ts'),
-				createFileEntry('file2.ts')
-			];
+			const variables: IChatRequestVariableEntry[] = [createFileEntry('file1.ts'), createFileEntry('file2.ts')];
 
-			const part = store.add(instantiationService.createInstance(
-				ChatAttachmentsContentPart,
-				{ variables, sessionResource: undefined }
-			));
+			const part = store.add(instantiationService.createInstance(ChatAttachmentsContentPart, { variables, sessionResource: undefined }));
 
 			mainWindow.document.body.appendChild(part.domNode!);
 			disposables.add(toDisposable(() => part.domNode?.remove()));
@@ -691,13 +825,15 @@ suite('ChatAttachmentsContentPart', () => {
 			const variables: IChatRequestVariableEntry[] = [
 				createFileEntry('file1.ts'),
 				toAgentHostCompletionVariableEntry(AgentHostCompletionReferenceKind.Command, '/rename', 'rename', undefined),
-				toAgentHostCompletionVariableEntry(AgentHostCompletionReferenceKind.Skill, '/agent-host-docs', 'file:///skills/agent-host-docs/SKILL.md', undefined),
+				toAgentHostCompletionVariableEntry(
+					AgentHostCompletionReferenceKind.Skill,
+					'/agent-host-docs',
+					'file:///skills/agent-host-docs/SKILL.md',
+					undefined
+				)
 			];
 
-			const part = store.add(instantiationService.createInstance(
-				ChatAttachmentsContentPart,
-				{ variables, sessionResource: undefined }
-			));
+			const part = store.add(instantiationService.createInstance(ChatAttachmentsContentPart, { variables, sessionResource: undefined }));
 
 			mainWindow.document.body.appendChild(part.domNode!);
 			disposables.add(toDisposable(() => part.domNode?.remove()));
@@ -710,14 +846,16 @@ suite('ChatAttachmentsContentPart', () => {
 			const variables: IChatRequestVariableEntry[] = [
 				createFileEntry('file1.ts'),
 				toAgentHostCompletionVariableEntry(AgentHostCompletionReferenceKind.Command, '/rename', 'rename', undefined),
-				toAgentHostCompletionVariableEntry(AgentHostCompletionReferenceKind.Skill, '/agent-host-docs', 'file:///skills/agent-host-docs/SKILL.md', undefined),
-				createFileEntry('file2.ts'),
+				toAgentHostCompletionVariableEntry(
+					AgentHostCompletionReferenceKind.Skill,
+					'/agent-host-docs',
+					'file:///skills/agent-host-docs/SKILL.md',
+					undefined
+				),
+				createFileEntry('file2.ts')
 			];
 
-			const part = store.add(instantiationService.createInstance(
-				ChatAttachmentsContentPart,
-				{ variables, sessionResource: undefined, limit: 1 }
-			));
+			const part = store.add(instantiationService.createInstance(ChatAttachmentsContentPart, { variables, sessionResource: undefined, limit: 1 }));
 
 			mainWindow.document.body.appendChild(part.domNode!);
 			disposables.add(toDisposable(() => part.domNode?.remove()));
@@ -729,10 +867,7 @@ suite('ChatAttachmentsContentPart', () => {
 		test('should have chat-attached-context class on domNode', () => {
 			const variables: IChatRequestVariableEntry[] = [createFileEntry('file.ts')];
 
-			const part = store.add(instantiationService.createInstance(
-				ChatAttachmentsContentPart,
-				{ variables, sessionResource: undefined }
-			));
+			const part = store.add(instantiationService.createInstance(ChatAttachmentsContentPart, { variables, sessionResource: undefined }));
 
 			assert.ok(part.domNode!.classList.contains('chat-attached-context'), 'Should have chat-attached-context class');
 		});
@@ -741,25 +876,32 @@ suite('ChatAttachmentsContentPart', () => {
 			setModels([
 				{ identifier: 'copilot/auto', id: 'auto', vendor: 'copilot', vision: false },
 				{ identifier: 'other/test-non-vision', id: 'test-non-vision', vendor: 'other', vision: true },
-				{ identifier: 'copilot/test-non-vision', id: 'test-non-vision', vendor: 'copilot', vision: false },
+				{ identifier: 'copilot/test-non-vision', id: 'test-non-vision', vendor: 'copilot', vision: false }
 			]);
 			const image = createImageEntry('image.png', new Uint8Array([1, 2, 3]));
 
-			const part = store.add(instantiationService.createInstance(
-				ChatAttachmentsContentPart,
-				{ variables: [image], sessionResource: undefined, modelId: 'copilot/auto', resolvedModelId: 'test-non-vision' }
-			));
+			const part = store.add(
+				instantiationService.createInstance(ChatAttachmentsContentPart, {
+					variables: [image],
+					sessionResource: undefined,
+					modelId: 'copilot/auto',
+					resolvedModelId: 'test-non-vision'
+				})
+			);
 
 			const attachment = part.domNode!.querySelector<HTMLElement>('.image-attachment');
-			assert.deepStrictEqual({
-				omittedState: image.omittedState,
-				ariaLabel: attachment?.ariaLabel,
-				isWarning: attachment?.classList.contains('warning'),
-			}, {
-				omittedState: undefined,
-				ariaLabel: 'Image not sent because test-non-vision does not support images: image.png',
-				isWarning: true,
-			});
+			assert.deepStrictEqual(
+				{
+					omittedState: image.omittedState,
+					ariaLabel: attachment?.ariaLabel,
+					isWarning: attachment?.classList.contains('warning')
+				},
+				{
+					omittedState: undefined,
+					ariaLabel: 'Image not sent because test-non-vision does not support images: image.png',
+					isWarning: true
+				}
+			);
 		});
 
 		test('should not warn about images attached to Copilot Fusion', () => {
@@ -767,25 +909,27 @@ suite('ChatAttachmentsContentPart', () => {
 			const image = createImageEntry('image.png', new Uint8Array([1, 2, 3]));
 			const imageHoverContents = captureImageHovers();
 
-			const part = store.add(instantiationService.createInstance(
-				ChatAttachmentsContentPart,
-				{ variables: [image], sessionResource: undefined, modelId: 'copilot/auto' }
-			));
+			const part = store.add(
+				instantiationService.createInstance(ChatAttachmentsContentPart, { variables: [image], sessionResource: undefined, modelId: 'copilot/auto' })
+			);
 
 			const attachment = part.domNode!.querySelector<HTMLElement>('.image-attachment');
-			assert.deepStrictEqual({
-				omittedState: image.omittedState,
-				ariaLabel: attachment?.ariaLabel,
-				isWarning: attachment?.classList.contains('warning'),
-				hasWarningIcon: !!attachment?.querySelector('.codicon-warning'),
-				hoverText: imageHoverContents.map(content => content.textContent),
-			}, {
-				omittedState: undefined,
-				ariaLabel: 'Attached image, image.png',
-				isWarning: false,
-				hasWarningIcon: false,
-				hoverText: [instantiationService.get(ILabelService).getUriLabel(URI.file('/test/image.png'))],
-			});
+			assert.deepStrictEqual(
+				{
+					omittedState: image.omittedState,
+					ariaLabel: attachment?.ariaLabel,
+					isWarning: attachment?.classList.contains('warning'),
+					hasWarningIcon: !!attachment?.querySelector('.codicon-warning'),
+					hoverText: imageHoverContents.map(content => content.textContent)
+				},
+				{
+					omittedState: undefined,
+					ariaLabel: 'Attached image, image.png',
+					isWarning: false,
+					hasWarningIcon: false,
+					hoverText: [instantiationService.get(ILabelService).getUriLabel(URI.file('/test/image.png'))]
+				}
+			);
 		});
 
 		test('should not show a stale omission for Copilot Fusion when editing', () => {
@@ -802,7 +946,7 @@ suite('ChatAttachmentsContentPart', () => {
 					maxOutputTokens: 1000,
 					isDefaultForLocation: {},
 					capabilities: { vision: false },
-					autoModelFusion: true,
+					autoModelFusion: true
 				}
 			} satisfies { identifier: string; metadata: ILanguageModelChatMetadata };
 			setModels([{ identifier: fusionModel.identifier, id: fusionModel.metadata.id, vendor: fusionModel.metadata.vendor, vision: false }]);
@@ -810,42 +954,56 @@ suite('ChatAttachmentsContentPart', () => {
 			image.omittedState = OmittedState.Full;
 			const imageHoverContents = captureImageHovers();
 			const contextResourceLabels = disposables.add(instantiationService.createInstance(ResourceLabels, DEFAULT_LABELS_CONTAINER));
-			const widget = disposables.add(instantiationService.createInstance(
-				ImageAttachmentWidget,
-				undefined,
-				image,
-				fusionModel,
-				{ shouldFocusClearButton: false, supportsDeletion: true, isCurrentInput: true },
-				dom.$('div'),
-				contextResourceLabels
-			));
+			const widget = disposables.add(
+				instantiationService.createInstance(
+					ImageAttachmentWidget,
+					undefined,
+					image,
+					fusionModel,
+					{ shouldFocusClearButton: false, supportsDeletion: true, isCurrentInput: true },
+					dom.$('div'),
+					contextResourceLabels
+				)
+			);
 
-			assert.deepStrictEqual({
-				ariaLabel: widget.element.ariaLabel,
-				isWarning: widget.element.classList.contains('warning'),
-				hasWarningIcon: !!widget.element.querySelector('.codicon-warning-compact'),
-				hoverText: imageHoverContents.map(content => content.textContent),
-			}, {
-				ariaLabel: 'Attached image, image.png (Delete)',
-				isWarning: false,
-				hasWarningIcon: false,
-				hoverText: [instantiationService.get(ILabelService).getUriLabel(URI.file('/test/image.png'))],
-			});
+			assert.deepStrictEqual(
+				{
+					ariaLabel: widget.element.ariaLabel,
+					isWarning: widget.element.classList.contains('warning'),
+					hasWarningIcon: !!widget.element.querySelector('.codicon-warning-compact'),
+					hoverText: imageHoverContents.map(content => content.textContent)
+				},
+				{
+					ariaLabel: 'Attached image, image.png (Delete)',
+					isWarning: false,
+					hasWarningIcon: false,
+					hoverText: [instantiationService.get(ILabelService).getUriLabel(URI.file('/test/image.png'))]
+				}
+			);
 		});
 
 		test('should mark up an image of the input right away, also from its Mark Up button, and say so', () => {
 			const imageHoverContents = captureImageHovers();
 			const contextResourceLabels = disposables.add(instantiationService.createInstance(ResourceLabels, DEFAULT_LABELS_CONTAINER));
 			let markUps = 0;
-			const widget = disposables.add(instantiationService.createInstance(
-				ImageAttachmentWidget,
-				undefined,
-				{ kind: 'image', id: 'screenshot', name: 'Screenshot', value: new Uint8Array([0x89, 0x50, 0x4E, 0x47]), mimeType: 'image/png' },
-				undefined,
-				{ shouldFocusClearButton: false, supportsDeletion: true, isCurrentInput: true, markUp: async () => { markUps++; } },
-				dom.$('div'),
-				contextResourceLabels
-			));
+			const widget = disposables.add(
+				instantiationService.createInstance(
+					ImageAttachmentWidget,
+					undefined,
+					{ kind: 'image', id: 'screenshot', name: 'Screenshot', value: new Uint8Array([0x89, 0x50, 0x4e, 0x47]), mimeType: 'image/png' },
+					undefined,
+					{
+						shouldFocusClearButton: false,
+						supportsDeletion: true,
+						isCurrentInput: true,
+						markUp: async () => {
+							markUps++;
+						}
+					},
+					dom.$('div'),
+					contextResourceLabels
+				)
+			);
 			widget.element.click();
 			widget.element.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', keyCode: 13, bubbles: true, cancelable: true }));
 			const markUpButton = widget.element.querySelector<HTMLElement>('.chat-attached-context-mark-up-button');
@@ -853,17 +1011,20 @@ suite('ChatAttachmentsContentPart', () => {
 			// A double click on the button does not also open the pill.
 			markUpButton?.dispatchEvent(new MouseEvent('dblclick', { bubbles: true, cancelable: true }));
 
-			assert.deepStrictEqual({
-				markUps,
-				ariaLabel: widget.element.ariaLabel,
-				hoverText: imageHoverContents.map(content => content.textContent),
-				markUpButton: { icon: markUpButton?.classList.contains('codicon-edit-compact'), tabIndex: markUpButton?.tabIndex },
-			}, {
-				markUps: 3,
-				ariaLabel: 'Attached image, Screenshot. Press Enter to mark it up. (Delete)',
-				hoverText: ['Click to mark up this image.'],
-				markUpButton: { icon: true, tabIndex: -1 },
-			});
+			assert.deepStrictEqual(
+				{
+					markUps,
+					ariaLabel: widget.element.ariaLabel,
+					hoverText: imageHoverContents.map(content => content.textContent),
+					markUpButton: { icon: markUpButton?.classList.contains('codicon-edit-compact'), tabIndex: markUpButton?.tabIndex }
+				},
+				{
+					markUps: 3,
+					ariaLabel: 'Attached image, Screenshot. Press Enter to mark it up. (Delete)',
+					hoverText: ['Click to mark up this image.'],
+					markUpButton: { icon: true, tabIndex: -1 }
+				}
+			);
 		});
 
 		suite('images that are rendered again', () => {
@@ -879,12 +1040,17 @@ suite('ChatAttachmentsContentPart', () => {
 				canvas.width = width;
 				canvas.height = height;
 				const bytes = decodeBase64(canvas.toDataURL('image/png').split(',')[1]);
-				instantiationService.stub(IFileService, disposables.add(new class extends TestFileService {
-					override async readFile(resource: URI) {
-						await heldReads.shift();
-						return { ...await super.readFile(resource), value: bytes };
-					}
-				}()));
+				instantiationService.stub(
+					IFileService,
+					disposables.add(
+						new (class extends TestFileService {
+							override async readFile(resource: URI) {
+								await heldReads.shift();
+								return { ...(await super.readFile(resource)), value: bytes };
+							}
+						})()
+					)
+				);
 				return {
 					kind: 'image',
 					id: resource.toString(),
@@ -897,7 +1063,9 @@ suite('ChatAttachmentsContentPart', () => {
 			}
 
 			function render(image: IChatRequestVariableEntry): ChatAttachmentsContentPart {
-				const part = disposables.add(instantiationService.createInstance(ChatAttachmentsContentPart, { variables: [image], sessionResource: undefined }));
+				const part = disposables.add(
+					instantiationService.createInstance(ChatAttachmentsContentPart, { variables: [image], sessionResource: undefined })
+				);
 				mainWindow.document.body.appendChild(part.domNode!);
 				disposables.add(toDisposable(() => part.domNode?.remove()));
 				return part;
@@ -908,17 +1076,19 @@ suite('ChatAttachmentsContentPart', () => {
 			}
 
 			async function waitForThumbnail(part: ChatAttachmentsContentPart): Promise<HTMLImageElement> {
-				const image = thumbnail(part) ?? await new Promise<HTMLImageElement>(resolve => {
-					const observer = new MutationObserver(() => {
-						const image = thumbnail(part);
-						if (image) {
-							observer.disconnect();
-							resolve(image);
-						}
-					});
-					observer.observe(part.domNode!, { childList: true, subtree: true });
-					disposables.add(toDisposable(() => observer.disconnect()));
-				});
+				const image =
+					thumbnail(part) ??
+					(await new Promise<HTMLImageElement>(resolve => {
+						const observer = new MutationObserver(() => {
+							const image = thumbnail(part);
+							if (image) {
+								observer.disconnect();
+								resolve(image);
+							}
+						});
+						observer.observe(part.domNode!, { childList: true, subtree: true });
+						disposables.add(toDisposable(() => observer.disconnect()));
+					}));
 				await image.decode();
 				return image;
 			}
@@ -937,30 +1107,41 @@ suite('ChatAttachmentsContentPart', () => {
 					await timeout(0);
 					const afterBytesLoaded = thumbnail(second)?.src;
 
-					assert.deepStrictEqual({
-						atOnce: atOnce === url,
-						afterBytesLoaded: afterBytesLoaded === url,
-						width: (await waitForThumbnail(second)).naturalWidth,
-					}, {
-						atOnce: true,
-						afterBytesLoaded: true,
-						width: 16,
-					});
+					assert.deepStrictEqual(
+						{
+							atOnce: atOnce === url,
+							afterBytesLoaded: afterBytesLoaded === url,
+							width: (await waitForThumbnail(second)).naturalWidth
+						},
+						{
+							atOnce: true,
+							afterBytesLoaded: true,
+							width: 16
+						}
+					);
 				});
 			}
 
 			test('should copy the image, not the thumbnail shown for it, while its bytes load', async () => {
 				const menus: Parameters<IContextMenuService['showContextMenu']>[0][] = [];
-				instantiationService.stub(IContextMenuService, upcastPartial<IContextMenuService>({
-					showContextMenu: delegate => { menus.push(delegate); }
-				}));
+				instantiationService.stub(
+					IContextMenuService,
+					upcastPartial<IContextMenuService>({
+						showContextMenu: delegate => {
+							menus.push(delegate);
+						}
+					})
+				);
 				const clipboard = new TestClipboardService();
 				instantiationService.stub(IClipboardService, clipboard);
-				instantiationService.stub(IWebWorkerService, new class extends mock<IWebWorkerService>() {
-					override createWorkerClient(): never {
-						throw new Error('No worker in this test');
-					}
-				}());
+				instantiationService.stub(
+					IWebWorkerService,
+					new (class extends mock<IWebWorkerService>() {
+						override createWorkerClient(): never {
+							throw new Error('No worker in this test');
+						}
+					})()
+				);
 				const imageHoverContents = captureImageHovers();
 				// Wider than a thumbnail, which tells a copy of the image from a copy of its thumbnail.
 				const image = createImage(URI.file('/test/copied-while-loading.png'), 1024, 16, true);
@@ -974,9 +1155,14 @@ suite('ChatAttachmentsContentPart', () => {
 				heldReads.push(pendingBytes.p);
 				const second = render(image);
 				const shownWidth = (await waitForThumbnail(second)).naturalWidth;
-				imageHoverContents.at(-1)!.querySelector('img')!.dispatchEvent(new mainWindow.MouseEvent('contextmenu', { bubbles: true, cancelable: true }));
+				imageHoverContents
+					.at(-1)!
+					.querySelector('img')!
+					.dispatchEvent(new mainWindow.MouseEvent('contextmenu', { bubbles: true, cancelable: true }));
 				await timeout(0);
-				await menus.at(-1)!.getActions!().find(action => action.id === 'workbench.action.chat.copyImage')!.run();
+				await menus.at(-1)!.getActions!()
+					.find(action => action.id === 'workbench.action.chat.copyImage')!
+					.run();
 				const copied = await createImageBitmap(new Blob([clipboard.writtenImage as Uint8Array<ArrayBuffer>]));
 				disposables.add(toDisposable(() => copied.close()));
 
@@ -987,10 +1173,7 @@ suite('ChatAttachmentsContentPart', () => {
 		suite('hydrated image attachments', () => {
 			async function renderImageAndCollectReads(image: IChatRequestVariableEntry): Promise<string[]> {
 				const fileService = instantiationService.get(IFileService) as TestFileService;
-				const part = store.add(instantiationService.createInstance(
-					ChatAttachmentsContentPart,
-					{ variables: [image], sessionResource: undefined }
-				));
+				const part = store.add(instantiationService.createInstance(ChatAttachmentsContentPart, { variables: [image], sessionResource: undefined }));
 
 				mainWindow.document.body.appendChild(part.domNode!);
 				disposables.add(toDisposable(() => part.domNode?.remove()));
@@ -1022,7 +1205,7 @@ suite('ChatAttachmentsContentPart', () => {
 					kind: 'image',
 					id: 'inline-image',
 					name: 'inline-image.png',
-					value: new Uint8Array([0x89, 0x50, 0x4E, 0x47]),
+					value: new Uint8Array([0x89, 0x50, 0x4e, 0x47]),
 					mimeType: 'image/png',
 					isURL: false,
 					references: [{ kind: 'reference', reference: resource }]
@@ -1037,33 +1220,38 @@ suite('ChatAttachmentsContentPart', () => {
 				mainWindow.document.body.appendChild(container);
 				disposables.add(toDisposable(() => container.remove()));
 				const contextResourceLabels = disposables.add(instantiationService.createInstance(ResourceLabels, DEFAULT_LABELS_CONTAINER));
-				const widget = disposables.add(instantiationService.createInstance(
-					ImageAttachmentWidget,
-					resource,
-					{
-						kind: 'image',
-						id: 'hydrated-image-with-delete',
-						name: 'pasted-image.png',
-						value: resource,
-						mimeType: 'image/png',
-						isURL: true,
-						references: [{ kind: 'reference', reference: resource }]
-					},
-					undefined,
-					{ shouldFocusClearButton: false, supportsDeletion: true },
-					container,
-					contextResourceLabels
-				));
+				const widget = disposables.add(
+					instantiationService.createInstance(
+						ImageAttachmentWidget,
+						resource,
+						{
+							kind: 'image',
+							id: 'hydrated-image-with-delete',
+							name: 'pasted-image.png',
+							value: resource,
+							mimeType: 'image/png',
+							isURL: true,
+							references: [{ kind: 'reference', reference: resource }]
+						},
+						undefined,
+						{ shouldFocusClearButton: false, supportsDeletion: true },
+						container,
+						contextResourceLabels
+					)
+				);
 
 				await new Promise<void>(resolve => setTimeout(resolve, 0));
 
-				assert.deepStrictEqual({
-					ariaLabel: widget.element.ariaLabel,
-					clearButtonClass: widget.element.querySelector('.monaco-button')?.className,
-				}, {
-					ariaLabel: 'Attached image, pasted-image.png (Delete)',
-					clearButtonClass: 'monaco-button codicon codicon-close-compact',
-				});
+				assert.deepStrictEqual(
+					{
+						ariaLabel: widget.element.ariaLabel,
+						clearButtonClass: widget.element.querySelector('.monaco-button')?.className
+					},
+					{
+						ariaLabel: 'Attached image, pasted-image.png (Delete)',
+						clearButtonClass: 'monaco-button codicon codicon-close-compact'
+					}
+				);
 			});
 		});
 	});

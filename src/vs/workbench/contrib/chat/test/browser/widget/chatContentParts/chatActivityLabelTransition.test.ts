@@ -16,7 +16,9 @@ import { registerTestIframe } from '../../../../../../../base/test/browser/testW
 suite('ChatActivityLabelTransition', () => {
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 
-	function createLabel(options: { readonly motionReduced?: () => boolean; readonly onDidChangeReducedMotion?: Event<void>; readonly targetDocument?: Document } = {}) {
+	function createLabel(
+		options: { readonly motionReduced?: () => boolean; readonly onDidChangeReducedMotion?: Event<void>; readonly targetDocument?: Document } = {}
+	) {
 		const targetDocument = options.targetDocument ?? mainWindow.document;
 		const container = targetDocument.createElement('div');
 		container.classList.add('monaco-enable-motion');
@@ -28,21 +30,29 @@ suite('ChatActivityLabelTransition', () => {
 		let target = 'Reading';
 		const shown: string[] = [];
 		const didShowTarget = store.add(new Emitter<string>());
-		const transition = store.add(new ChatActivityLabelTransition({
-			getElement: () => label,
-			shouldAnimate: () => label.textContent !== target,
-			showTarget: () => {
-				if (label.textContent !== target) {
-					label.textContent = target;
-					shown.push(target);
-					didShowTarget.fire(target);
-				}
-			},
-		}, new class extends TestAccessibilityService {
-			override onDidChangeReducedMotion = options.onDidChangeReducedMotion ?? Event.None;
-			override isMotionReduced(): boolean { return options.motionReduced?.() ?? false; }
-		}));
-		const wipe = () => label.classList.contains('chat-activity-label-wipe-out') ? 'out' : label.classList.contains('chat-activity-label-wipe-in') ? 'in' : undefined;
+		const transition = store.add(
+			new ChatActivityLabelTransition(
+				{
+					getElement: () => label,
+					shouldAnimate: () => label.textContent !== target,
+					showTarget: () => {
+						if (label.textContent !== target) {
+							label.textContent = target;
+							shown.push(target);
+							didShowTarget.fire(target);
+						}
+					}
+				},
+				new (class extends TestAccessibilityService {
+					override onDidChangeReducedMotion = options.onDidChangeReducedMotion ?? Event.None;
+					override isMotionReduced(): boolean {
+						return options.motionReduced?.() ?? false;
+					}
+				})()
+			)
+		);
+		const wipe = () =>
+			label.classList.contains('chat-activity-label-wipe-out') ? 'out' : label.classList.contains('chat-activity-label-wipe-in') ? 'in' : undefined;
 		return {
 			label,
 			shown,
@@ -55,7 +65,7 @@ suite('ChatActivityLabelTransition', () => {
 			state: () => ({ text: label.textContent, wipe: wipe() }),
 			endWipe(): void {
 				label.dispatchEvent(new AnimationEvent(EventType.ANIMATION_END, { animationName: `chat-activity-label-wipe-${wipe()}` }));
-			},
+			}
 		};
 	}
 
@@ -72,13 +82,16 @@ suite('ChatActivityLabelTransition', () => {
 		endWipe();
 		endWipe();
 
-		assert.deepStrictEqual({ leaving, arriving, catchingUp, settled: state(), shown }, {
-			leaving: { text: 'Reading', wipe: 'out' },
-			arriving: { text: 'Editing', wipe: 'in' },
-			catchingUp: { text: 'Editing', wipe: 'out' },
-			settled: { text: 'Running tests', wipe: undefined },
-			shown: ['Editing', 'Running tests'],
-		});
+		assert.deepStrictEqual(
+			{ leaving, arriving, catchingUp, settled: state(), shown },
+			{
+				leaving: { text: 'Reading', wipe: 'out' },
+				arriving: { text: 'Editing', wipe: 'in' },
+				catchingUp: { text: 'Editing', wipe: 'out' },
+				settled: { text: 'Running tests', wipe: undefined },
+				shown: ['Editing', 'Running tests']
+			}
+		);
 	});
 
 	test('subscribes to reduced motion only while an animation is running', () => {
@@ -92,9 +105,15 @@ suite('ChatActivityLabelTransition', () => {
 		endWipe();
 		endWipe();
 
-		assert.deepStrictEqual({ idle, unchanged, animating, settled: changed.hasListeners() }, {
-			idle: false, unchanged: false, animating: true, settled: false,
-		});
+		assert.deepStrictEqual(
+			{ idle, unchanged, animating, settled: changed.hasListeners() },
+			{
+				idle: false,
+				unchanged: false,
+				animating: true,
+				settled: false
+			}
+		);
 	});
 
 	test('swaps at once when motion is reduced or the wipe is finished early', () => {
@@ -104,10 +123,13 @@ suite('ChatActivityLabelTransition', () => {
 		live.request('Searching');
 		live.transition.finish();
 
-		assert.deepStrictEqual({ reduced: reduced.state(), finished: live.state() }, {
-			reduced: { text: 'Searching', wipe: undefined },
-			finished: { text: 'Searching', wipe: undefined },
-		});
+		assert.deepStrictEqual(
+			{ reduced: reduced.state(), finished: live.state() },
+			{
+				reduced: { text: 'Searching', wipe: undefined },
+				finished: { text: 'Searching', wipe: undefined }
+			}
+		);
 	});
 
 	test('finishes a wipe when motion becomes reduced, and ignores animation events once stopped', () => {
@@ -124,11 +146,14 @@ suite('ChatActivityLabelTransition', () => {
 		transition.stop();
 		label.dispatchEvent(new AnimationEvent(EventType.ANIMATION_END, { animationName: 'chat-activity-label-wipe-out' }));
 
-		assert.deepStrictEqual({ leaving, reduced, stopped: state() }, {
-			leaving: { text: 'Reading', wipe: 'out' },
-			reduced: { text: 'Searching', wipe: undefined },
-			stopped: { text: 'Searching', wipe: undefined },
-		});
+		assert.deepStrictEqual(
+			{ leaving, reduced, stopped: state() },
+			{
+				leaving: { text: 'Reading', wipe: 'out' },
+				reduced: { text: 'Searching', wipe: undefined },
+				stopped: { text: 'Searching', wipe: undefined }
+			}
+		);
 	});
 
 	test('keeps inline code legible while a label shimmers in', () => {
@@ -138,15 +163,18 @@ suite('ChatActivityLabelTransition', () => {
 		const code = label.appendChild($('code', undefined, 'formatDuration'));
 		const codeStyle = mainWindow.getComputedStyle(code);
 
-		assert.deepStrictEqual({
-			wipingIn: label.classList.contains('chat-activity-label-wipe-in'),
-			labelFill: mainWindow.getComputedStyle(label).webkitTextFillColor,
-			codeFillMatchesColor: codeStyle.webkitTextFillColor === codeStyle.color,
-		}, {
-			wipingIn: true,
-			labelFill: 'rgba(0, 0, 0, 0)',
-			codeFillMatchesColor: true,
-		});
+		assert.deepStrictEqual(
+			{
+				wipingIn: label.classList.contains('chat-activity-label-wipe-in'),
+				labelFill: mainWindow.getComputedStyle(label).webkitTextFillColor,
+				codeFillMatchesColor: codeStyle.webkitTextFillColor === codeStyle.color
+			},
+			{
+				wipingIn: true,
+				labelFill: 'rgba(0, 0, 0, 0)',
+				codeFillMatchesColor: true
+			}
+		);
 	});
 
 	test('wipes labels in auxiliary windows, whose animations come from another realm', () => {
@@ -156,7 +184,8 @@ suite('ChatActivityLabelTransition', () => {
 		store.add(registerTestIframe(frame));
 		const frameDocument = frame.contentDocument!;
 		const style = frameDocument.createElement('style');
-		style.textContent = '.monaco-enable-motion .chat-activity-label-wipe-out { animation: chat-activity-label-wipe-out 220ms forwards; } @keyframes chat-activity-label-wipe-out { to { opacity: 0; } }';
+		style.textContent =
+			'.monaco-enable-motion .chat-activity-label-wipe-out { animation: chat-activity-label-wipe-out 220ms forwards; } @keyframes chat-activity-label-wipe-out { to { opacity: 0; } }';
 		frameDocument.head.appendChild(style);
 		const { request, state } = createLabel({ targetDocument: frameDocument });
 		request('Searching');
@@ -175,10 +204,13 @@ suite('ChatActivityLabelTransition', () => {
 		const settled = state();
 		request('Editing');
 
-		assert.deepStrictEqual({ leaving, settled, next: state() }, {
-			leaving: { text: 'Reading', wipe: 'out' },
-			settled: { text: 'Searching', wipe: undefined },
-			next: { text: 'Editing', wipe: undefined },
-		});
+		assert.deepStrictEqual(
+			{ leaving, settled, next: state() },
+			{
+				leaving: { text: 'Reading', wipe: 'out' },
+				settled: { text: 'Searching', wipe: undefined },
+				next: { text: 'Editing', wipe: undefined }
+			}
+		);
 	});
 });

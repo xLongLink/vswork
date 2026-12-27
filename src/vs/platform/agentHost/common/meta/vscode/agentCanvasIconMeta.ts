@@ -41,9 +41,7 @@ export function toCanvasIconDataUri(png: Uint8Array): string {
  * header declares a non-empty image of at most {@link MAX_CANVAS_ICON_PIXELS}. Any host can send one, so clients check it.
  */
 export function isCanvasIconDataUri(value: unknown): value is string {
-	if (typeof value !== 'string'
-		|| value.length > MAX_CANVAS_ICON_DATA_URI_LENGTH
-		|| !value.startsWith(pngDataUriPrefix + pngSignatureBase64)) {
+	if (typeof value !== 'string' || value.length > MAX_CANVAS_ICON_DATA_URI_LENGTH || !value.startsWith(pngDataUriPrefix + pngSignatureBase64)) {
 		return false;
 	}
 	const payload = value.slice(pngDataUriPrefix.length);

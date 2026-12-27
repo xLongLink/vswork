@@ -19,7 +19,7 @@ export class NodeCommandLinePresenter implements ICommandLinePresenter {
 			return {
 				commandLine: extractedNode,
 				language: 'javascript',
-				languageDisplayName: 'Node.js',
+				languageDisplayName: 'Node.js'
 			};
 		}
 		return undefined;

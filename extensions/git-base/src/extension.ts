@@ -14,9 +14,7 @@ export function activate(context: ExtensionContext): GitBaseExtensionImpl {
 	context.subscriptions.push(registerAPICommands(apiImpl));
 
 	// Register folding provider for git-commit language
-	context.subscriptions.push(
-		languages.registerFoldingRangeProvider('git-commit', new GitCommitFoldingProvider())
-	);
+	context.subscriptions.push(languages.registerFoldingRangeProvider('git-commit', new GitCommitFoldingProvider()));
 
 	return apiImpl;
 }

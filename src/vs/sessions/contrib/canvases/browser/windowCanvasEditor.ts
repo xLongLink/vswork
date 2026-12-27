@@ -24,7 +24,7 @@ export class WindowCanvasEditor extends EditorPane {
 		@ITelemetryService telemetryService: ITelemetryService,
 		@IThemeService themeService: IThemeService,
 		@IStorageService storageService: IStorageService,
-		@IWindowCanvasService private readonly canvasService: IWindowCanvasService,
+		@IWindowCanvasService private readonly canvasService: IWindowCanvasService
 	) {
 		super(WindowCanvasInput.EDITOR_ID, group, telemetryService, themeService, storageService);
 	}
@@ -33,7 +33,12 @@ export class WindowCanvasEditor extends EditorPane {
 		this.container = parent.appendChild($('.window-canvas-editor'));
 	}
 
-	override async setInput(input: WindowCanvasInput, options: IEditorOptions | undefined, context: IEditorOpenContext, token: CancellationToken): Promise<void> {
+	override async setInput(
+		input: WindowCanvasInput,
+		options: IEditorOptions | undefined,
+		context: IEditorOpenContext,
+		token: CancellationToken
+	): Promise<void> {
 		this.detach();
 		await super.setInput(input, options, context, token);
 		if (token.isCancellationRequested) {

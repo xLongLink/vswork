@@ -15,7 +15,7 @@ export const enum ExtensionRecommendationReason {
 	WorkspaceConfig,
 	DynamicWorkspace,
 	Experimental,
-	Application,
+	Application
 }
 
 export interface IExtensionRecommendationReason {
@@ -59,5 +59,3 @@ export interface IExtensionIgnoredRecommendationsService {
 	readonly globalIgnoredRecommendations: string[];
 	toggleGlobalIgnoredRecommendation(extensionId: string, ignore: boolean): void;
 }
-
-

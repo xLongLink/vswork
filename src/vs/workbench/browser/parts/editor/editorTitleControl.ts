@@ -7,7 +7,15 @@ import './media/editortitlecontrol.css';
 import { Dimension, clearNode } from '../../../../base/browser/dom.js';
 import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
 import { IThemeService, Themable } from '../../../../platform/theme/common/themeService.js';
-import { IEditorGroupMenuIds, IEditorGroupsView, IEditorGroupTitleHeight, IEditorGroupView, IEditorGroupViewOptions, IEditorPartsView, IInternalEditorOpenOptions } from './editor.js';
+import {
+	IEditorGroupMenuIds,
+	IEditorGroupsView,
+	IEditorGroupTitleHeight,
+	IEditorGroupView,
+	IEditorGroupViewOptions,
+	IEditorPartsView,
+	IInternalEditorOpenOptions
+} from './editor.js';
 import { IEditorTabsControl } from './editorTabsControl.js';
 import { MultiEditorTabsControl } from './multiEditorTabsControl.js';
 import { SingleEditorTabsControl } from './singleEditorTabsControl.js';
@@ -20,7 +28,6 @@ import { NoEditorTabsControl } from './noEditorTabsControl.js';
 import { EditorHeaderControl } from './editorHeaderControl.js';
 
 export interface IEditorTitleControlDimensions {
-
 	/**
 	 * The size of the parent container the title control is layed out in.
 	 */
@@ -34,7 +41,6 @@ export interface IEditorTitleControlDimensions {
 }
 
 export class EditorTitleControl extends Themable {
-
 	private editorTabsControl: IEditorTabsControl;
 	private readonly editorTabsControlDisposable = this._register(new DisposableStore());
 
@@ -76,12 +82,31 @@ export class EditorTitleControl extends Themable {
 				break;
 		}
 
-		const control = this.instantiationService.createInstance(tabsControlType, this.parent, this.editorPartsView, this.groupsView, this.groupView, this.model, this.menuIds, this.showHeader, this.useModernUITabs);
+		const control = this.instantiationService.createInstance(
+			tabsControlType,
+			this.parent,
+			this.editorPartsView,
+			this.groupsView,
+			this.groupView,
+			this.model,
+			this.menuIds,
+			this.showHeader,
+			this.useModernUITabs
+		);
 		return this.editorTabsControlDisposable.add(control);
 	}
 
 	private createHeaderControl(): EditorHeaderControl {
-		const control = this.instantiationService.createInstance(EditorHeaderControl, this.parent, this.groupView, this.groupsView, this.menuIds, this.showHeader, this.reserveHeaderSpace, this.showHeaderFor);
+		const control = this.instantiationService.createInstance(
+			EditorHeaderControl,
+			this.parent,
+			this.groupView,
+			this.groupsView,
+			this.menuIds,
+			this.showHeader,
+			this.reserveHeaderSpace,
+			this.showHeaderFor
+		);
 		this.headerControlDisposable.value = control;
 		return control;
 	}
@@ -169,7 +194,6 @@ export class EditorTitleControl extends Themable {
 	}
 
 	updateOptions(oldOptions: IEditorPartOptions, newOptions: IEditorPartOptions): void {
-
 		// Update editor tabs control if options changed
 		if (
 			oldOptions.showTabs !== newOptions.showTabs ||
@@ -192,7 +216,6 @@ export class EditorTitleControl extends Themable {
 	}
 
 	layout(dimensions: IEditorTitleControlDimensions, headerWidth = dimensions.container.width, headerLeft = 0): Dimension {
-
 		// Layout tabs control
 		this.editorTabsControl.layout(dimensions);
 

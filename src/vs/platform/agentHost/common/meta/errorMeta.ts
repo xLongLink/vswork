@@ -17,14 +17,14 @@ export interface IAgentErrorTelemetryMeta {
 export type ErrorDetail =
 	| { readonly kind: 'fetch'; readonly value: Record<string, unknown> }
 	| {
-		readonly kind: 'diagnostic';
-		readonly errorCode?: string;
-		readonly statusCode?: number;
-		readonly url?: string;
-		readonly providerCallId?: string;
-		readonly serviceRequestId?: string;
-		readonly eligibleForAutoSwitch?: boolean;
-	};
+			readonly kind: 'diagnostic';
+			readonly errorCode?: string;
+			readonly statusCode?: number;
+			readonly url?: string;
+			readonly providerCallId?: string;
+			readonly serviceRequestId?: string;
+			readonly eligibleForAutoSwitch?: boolean;
+	  };
 
 export function readErrorDetail(error: Pick<ErrorInfo, '_meta'>): ErrorDetail | undefined {
 	const value = readForwardedChatError(error);

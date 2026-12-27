@@ -23,7 +23,11 @@ type TunnelServiceOperationClassification = {
 	owner: 'connor4312';
 	comment: 'Correlates a tunnel service operation with management and relay requests.';
 	tunnelSessionId: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; comment: 'The originating VS Code telemetry session ID.' };
-	operationId: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; comment: 'A random ID shared by requests belonging to this tunnel operation.' };
+	operationId: {
+		classification: 'SystemMetaData';
+		purpose: 'PerformanceAndHealth';
+		comment: 'A random ID shared by requests belonging to this tunnel operation.';
+	};
 	operation: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; comment: 'The kind of tunnel operation.' };
 };
 
@@ -33,7 +37,7 @@ export function createTunnelServiceCorrelation(telemetryService: ITelemetryServi
 		telemetryService.publicLog2<TunnelServiceOperationEvent, TunnelServiceOperationClassification>('tunnelServiceOperation', {
 			tunnelSessionId: correlation.sessionId,
 			operationId: correlation.operationId,
-			operation,
+			operation
 		});
 	}
 	return correlation;
@@ -44,6 +48,8 @@ export function tunnelServiceHeaders(correlation: ITunnelServiceCorrelation): Re
 	return {
 		'X-Tunnels-VSCode-Session-Id': correlation.sessionId,
 		'X-Tunnels-VSCode-Client-Operation-Id': correlation.operationId,
-		get 'X-Tunnels-VSCode-Client-Request-Id'() { return generateUuid(); },
+		get 'X-Tunnels-VSCode-Client-Request-Id'() {
+			return generateUuid();
+		}
 	};
 }

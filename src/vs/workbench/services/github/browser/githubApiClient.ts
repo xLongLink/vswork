@@ -30,7 +30,7 @@ export class GitHubApiClient extends Disposable {
 
 	constructor(
 		@IWorkbenchGitHubService private readonly _gitHubService: IWorkbenchGitHubService,
-		@IDefaultAccountService private readonly _defaultAccountService: IDefaultAccountService,
+		@IDefaultAccountService private readonly _defaultAccountService: IDefaultAccountService
 	) {
 		super();
 		this._register(_gitHubService.onDidChangeDefaultClient(() => this.reset()));
@@ -44,7 +44,7 @@ export class GitHubApiClient extends Disposable {
 
 	async authenticate(scopes: readonly string[], token: CancellationToken): Promise<void> {
 		try {
-			await this.withClient(async () => { }, token);
+			await this.withClient(async () => {}, token);
 			return;
 		} catch (error) {
 			if (!(error instanceof GitHubRequestError) || error.kind !== 'authentication') {
@@ -57,23 +57,26 @@ export class GitHubApiClient extends Disposable {
 			}
 			const account = await raceCancellationError(this._defaultAccountService.signIn({ additionalScopes: scopes }), token);
 			if (!account) {
-				throw new GitHubRequestError(localize('githubSignInRequired', "Sign in to GitHub with repository access."), 'authentication');
+				throw new GitHubRequestError(localize('githubSignInRequired', 'Sign in to GitHub with repository access.'), 'authentication');
 			}
 		} catch (error) {
-			if (error === 'Cancelled' || error instanceof Error && error.message === 'Cancelled') {
+			if (error === 'Cancelled' || (error instanceof Error && error.message === 'Cancelled')) {
 				throw new CancellationError();
 			}
 			throw error;
 		}
-		await this.withClient(async () => { }, token);
+		await this.withClient(async () => {}, token);
 	}
 
-	async withClient<T>(task: (client: IGitHubAccountClient, cancellationToken: CancellationToken) => Promise<T>, token: CancellationToken = CancellationToken.None): Promise<T> {
+	async withClient<T>(
+		task: (client: IGitHubAccountClient, cancellationToken: CancellationToken) => Promise<T>,
+		token: CancellationToken = CancellationToken.None
+	): Promise<T> {
 		const lifetime = new DisposableStore();
 		const cancellationToken = CancellationToken.any([this._clientToken, token], lifetime);
 		try {
 			CancellationToken.throwIfCanceled(cancellationToken);
-			const pending = this._client ??= this.acquireClient(this._clientToken);
+			const pending = (this._client ??= this.acquireClient(this._clientToken));
 			const client = await raceCancellationError(pending, cancellationToken);
 			const result = await task(client, cancellationToken);
 			CancellationToken.throwIfCanceled(cancellationToken);
@@ -113,5 +116,4 @@ export class GitHubApiClient extends Disposable {
 		this._clientToken = cancelOnDispose(this._clientStore);
 		this._onDidChange.fire();
 	}
-
 }

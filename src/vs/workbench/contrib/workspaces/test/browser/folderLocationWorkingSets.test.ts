@@ -31,11 +31,20 @@ import { IUntitledTextEditorService } from '../../../../services/untitled/common
 import { IResolvedWorkingCopyBackup, IWorkingCopyBackupService } from '../../../../services/workingCopy/common/workingCopyBackup.js';
 import { IWorkingCopyBackupMeta, IWorkingCopyIdentifier } from '../../../../services/workingCopy/common/workingCopy.js';
 import { IWorkingCopyService } from '../../../../services/workingCopy/common/workingCopyService.js';
-import { createEditorParts, TestFileEditorInput, TestWorkingCopyBackupService, workbenchInstantiationService } from '../../../../test/browser/workbenchTestServices.js';
-import { FOLDER_LOCATION_MAX_WORKING_SETS, FOLDER_LOCATION_WORKING_SET_NAME_PREFIX, FOLDER_LOCATION_WORKING_SETS_STORAGE_KEY, FolderLocationWorkingSetsContribution } from '../../browser/folderLocationWorkingSets.js';
+import {
+	createEditorParts,
+	TestFileEditorInput,
+	TestWorkingCopyBackupService,
+	workbenchInstantiationService
+} from '../../../../test/browser/workbenchTestServices.js';
+import {
+	FOLDER_LOCATION_MAX_WORKING_SETS,
+	FOLDER_LOCATION_WORKING_SET_NAME_PREFIX,
+	FOLDER_LOCATION_WORKING_SETS_STORAGE_KEY,
+	FolderLocationWorkingSetsContribution
+} from '../../browser/folderLocationWorkingSets.js';
 
 suite('FolderLocationWorkingSetsContribution', () => {
-
 	const ds = ensureNoDisposablesAreLeakedInTestSuite();
 
 	const primary = URI.file('/work/project');
@@ -65,7 +74,13 @@ suite('FolderLocationWorkingSetsContribution', () => {
 		}
 	}
 
-	function createFixture(options?: { area?: EditorArea; storage?: InMemoryStorageService; folder?: URI; otherFolders?: URI[]; whenRestored?: Promise<void> }) {
+	function createFixture(options?: {
+		area?: EditorArea;
+		storage?: InMemoryStorageService;
+		folder?: URI;
+		otherFolders?: URI[];
+		whenRestored?: Promise<void>;
+	}) {
 		const errors: string[] = [];
 		const infos: string[] = [];
 		const onDidChangeCurrentLocation = ds.add(new Emitter<{ readonly reason: 'user' | 'programmatic' }>());
@@ -78,13 +93,32 @@ suite('FolderLocationWorkingSetsContribution', () => {
 		const editorGroupsService = {
 			whenRestored: options?.whenRestored ?? Promise.resolve(),
 			parts: [
-				{ get groups() { return [{ count: area.content ? 1 : 0, editors: area.editors.map(editor => ({ resource: editor.resource, isDirty: () => !!editor.dirty, isSaving: () => false })) }]; } },
-				{ get groups() { return [{ count: area.auxiliaryEditors, editors: [] }]; } },
+				{
+					get groups() {
+						return [
+							{
+								count: area.content ? 1 : 0,
+								editors: area.editors.map(editor => ({ resource: editor.resource, isDirty: () => !!editor.dirty, isSaving: () => false }))
+							}
+						];
+					}
+				},
+				{
+					get groups() {
+						return [{ count: area.auxiliaryEditors, editors: [] }];
+					}
+				},
 				{ isTransient: true, groups: [{ count: 5, editors: [] }] }
 			],
-			saveWorkingSet: (name: string): IEditorWorkingSet => { const id = `set-${++area.counter}`; area.sets.set(id, { name, content: area.content }); return { id, name }; },
+			saveWorkingSet: (name: string): IEditorWorkingSet => {
+				const id = `set-${++area.counter}`;
+				area.sets.set(id, { name, content: area.content });
+				return { id, name };
+			},
 			getWorkingSets: () => [...area.sets].map(([id, set]) => ({ id, name: set.name })),
-			deleteWorkingSet: (ws: IEditorWorkingSet) => { area.sets.delete(ws.id); },
+			deleteWorkingSet: (ws: IEditorWorkingSet) => {
+				area.sets.delete(ws.id);
+			},
 			applyWorkingSet: async (ws: IEditorWorkingSet | 'empty', applyOptions?: { preserveFocus?: boolean }) => {
 				assert.strictEqual(applyOptions?.preserveFocus, true);
 				await area.gate;
@@ -102,24 +136,63 @@ suite('FolderLocationWorkingSetsContribution', () => {
 			}
 		} as unknown as IEditorGroupsService;
 
-		const contribution = ds.add(new FolderLocationWorkingSetsContribution(
-			{ onDidChangeLocation: onDidChangeCurrentLocation.event, onDidChangeCanSetLocation: Event.None, canSetLocation: () => otherFolders.length === 0 } as unknown as IWorkspaceFolderLocationService,
-			{ getWorkspace: () => new Workspace('id', [folderUri, ...otherFolders].map((uri, index) => new WorkspaceFolder({ uri, name: `folder-${index}`, index })), false, null, () => false) } as unknown as IWorkspaceContextService,
-			editorGroupsService,
-			storage as unknown as IStorageService,
-			{ asCanonicalUri: (uri: URI) => uri, extUri: extUriIgnorePathCase } as unknown as IUriIdentityService,
-			{ error: (message: string) => errors.push(message), info: (message: string) => infos.push(message), trace: () => { } } as unknown as ILogService,
-			{ getBackups: async () => { await area.backupsGate; return area.backups; } } as unknown as IWorkingCopyBackupService,
-			{ onDidChangeDirty: onDidChangeDirty.event, onDidUnregister: Event.None } as unknown as IWorkingCopyService,
-			{ onDidEditorsChange: Event.None } as unknown as IEditorService
-		));
+		const contribution = ds.add(
+			new FolderLocationWorkingSetsContribution(
+				{
+					onDidChangeLocation: onDidChangeCurrentLocation.event,
+					onDidChangeCanSetLocation: Event.None,
+					canSetLocation: () => otherFolders.length === 0
+				} as unknown as IWorkspaceFolderLocationService,
+				{
+					getWorkspace: () =>
+						new Workspace(
+							'id',
+							[folderUri, ...otherFolders].map((uri, index) => new WorkspaceFolder({ uri, name: `folder-${index}`, index })),
+							false,
+							null,
+							() => false
+						)
+				} as unknown as IWorkspaceContextService,
+				editorGroupsService,
+				storage as unknown as IStorageService,
+				{ asCanonicalUri: (uri: URI) => uri, extUri: extUriIgnorePathCase } as unknown as IUriIdentityService,
+				{ error: (message: string) => errors.push(message), info: (message: string) => infos.push(message), trace: () => {} } as unknown as ILogService,
+				{
+					getBackups: async () => {
+						await area.backupsGate;
+						return area.backups;
+					}
+				} as unknown as IWorkingCopyBackupService,
+				{ onDidChangeDirty: onDidChangeDirty.event, onDidUnregister: Event.None } as unknown as IWorkingCopyService,
+				{ onDidEditorsChange: Event.None } as unknown as IEditorService
+			)
+		);
 
 		return {
-			area, errors, infos, storage, contribution,
-			switchTo(uri: URI, reason: 'user' | 'programmatic' = 'programmatic') { folderUri = uri; onDidChangeCurrentLocation.fire({ reason }); },
-			restoreBackup(resource: URI) { area.editors = area.editors.map(editor => editor.resource.toString() === resource.toString() ? { ...editor, dirty: true } : editor); onDidChangeDirty.fire({ resource }); },
-			holdApply() { let release!: () => void; area.gate = new Promise<void>(resolve => release = resolve); return () => { area.gate = undefined; release(); }; },
-			stored() { return JSON.parse(storage.get(FOLDER_LOCATION_WORKING_SETS_STORAGE_KEY, StorageScope.WORKSPACE)!); }
+			area,
+			errors,
+			infos,
+			storage,
+			contribution,
+			switchTo(uri: URI, reason: 'user' | 'programmatic' = 'programmatic') {
+				folderUri = uri;
+				onDidChangeCurrentLocation.fire({ reason });
+			},
+			restoreBackup(resource: URI) {
+				area.editors = area.editors.map(editor => (editor.resource.toString() === resource.toString() ? { ...editor, dirty: true } : editor));
+				onDidChangeDirty.fire({ resource });
+			},
+			holdApply() {
+				let release!: () => void;
+				area.gate = new Promise<void>(resolve => (release = resolve));
+				return () => {
+					area.gate = undefined;
+					release();
+				};
+			},
+			stored() {
+				return JSON.parse(storage.get(FOLDER_LOCATION_WORKING_SETS_STORAGE_KEY, StorageScope.WORKSPACE)!);
+			}
 		};
 	}
 
@@ -142,12 +215,15 @@ suite('FolderLocationWorkingSetsContribution', () => {
 		fixture.switchTo(alternate);
 		await settle();
 
-		assert.deepStrictEqual({ firstVisit, backAtPrimary, backAtAlternate: fixture.area.content, saved: fixture.area.saved() }, {
-			firstVisit: '',
-			backAtPrimary: 'P1',
-			backAtAlternate: 'A1',
-			saved: { [prefix + a]: 'A1', [prefix + p]: 'P2' }
-		});
+		assert.deepStrictEqual(
+			{ firstVisit, backAtPrimary, backAtAlternate: fixture.area.content, saved: fixture.area.saved() },
+			{
+				firstVisit: '',
+				backAtPrimary: 'P1',
+				backAtAlternate: 'A1',
+				saved: { [prefix + a]: 'A1', [prefix + p]: 'P2' }
+			}
+		);
 	});
 
 	test('an empty editor area saves nothing', async () => {
@@ -233,12 +309,16 @@ suite('FolderLocationWorkingSetsContribution', () => {
 			fixture.switchTo(alternate);
 			await settle();
 
-			assert.deepStrictEqual({ afterFailure, content: fixture.area.content, saved: fixture.area.saved(), owner: fixture.stored().owner }, {
-				afterFailure: { content: '', saved: { [prefix + p]: 'P1', [prefix + a]: 'A1' }, owner: p, errors: 1 },
-				content: 'A1',
-				saved: { [prefix + p]: 'P1', [prefix + a]: 'A1' },
-				owner: a
-			}, `${failure}`);
+			assert.deepStrictEqual(
+				{ afterFailure, content: fixture.area.content, saved: fixture.area.saved(), owner: fixture.stored().owner },
+				{
+					afterFailure: { content: '', saved: { [prefix + p]: 'P1', [prefix + a]: 'A1' }, owner: p, errors: 1 },
+					content: 'A1',
+					saved: { [prefix + p]: 'P1', [prefix + a]: 'A1' },
+					owner: a
+				},
+				`${failure}`
+			);
 		}
 	});
 
@@ -260,11 +340,14 @@ suite('FolderLocationWorkingSetsContribution', () => {
 		fixture.switchTo(alternate);
 		await settle();
 
-		assert.deepStrictEqual({ kept, replaced: fixture.area.saved(), content: fixture.area.content }, {
-			kept: { [prefix + p]: 'P1', [prefix + a]: 'A1' },
-			replaced: { [prefix + p]: 'P2', [prefix + a]: 'A1' },
-			content: 'A1'
-		});
+		assert.deepStrictEqual(
+			{ kept, replaced: fixture.area.saved(), content: fixture.area.content },
+			{
+				kept: { [prefix + p]: 'P1', [prefix + a]: 'A1' },
+				replaced: { [prefix + p]: 'P2', [prefix + a]: 'A1' },
+				content: 'A1'
+			}
+		);
 	});
 
 	test('a partially applied working set never replaces the saved one of the owner, also after a restart', async () => {
@@ -291,12 +374,16 @@ suite('FolderLocationWorkingSetsContribution', () => {
 			fixture.switchTo(alternate);
 			await settle();
 
-			assert.deepStrictEqual({ afterFailure, afterNextSwitch, content: area.content, saved: area.saved() }, {
-				afterFailure: { content: 'PARTIAL', saved: { [prefix + p]: 'P1', [prefix + a]: 'A1' } },
-				afterNextSwitch: { content: '', saved: { [prefix + p]: 'P1', [prefix + a]: 'A1' } },
-				content: 'A1',
-				saved: { [prefix + p]: 'P1', [prefix + a]: 'A1' }
-			}, `${failure}`);
+			assert.deepStrictEqual(
+				{ afterFailure, afterNextSwitch, content: area.content, saved: area.saved() },
+				{
+					afterFailure: { content: 'PARTIAL', saved: { [prefix + p]: 'P1', [prefix + a]: 'A1' } },
+					afterNextSwitch: { content: '', saved: { [prefix + p]: 'P1', [prefix + a]: 'A1' } },
+					content: 'A1',
+					saved: { [prefix + p]: 'P1', [prefix + a]: 'A1' }
+				},
+				`${failure}`
+			);
 		}
 	});
 
@@ -340,10 +427,14 @@ suite('FolderLocationWorkingSetsContribution', () => {
 			fixture.switchTo(URI.file('/work/other'));
 			await settle();
 
-			assert.deepStrictEqual({ afterFailure, afterNextSwitch: fixture.area.saved() }, {
-				afterFailure: { content: 'P1', saved: { [prefix + a]: 'A1', [prefix + p]: 'P1' }, errors: 2, owner: p },
-				afterNextSwitch: { [prefix + a]: 'A1', [prefix + p]: 'P1' }
-			}, `${failure}`);
+			assert.deepStrictEqual(
+				{ afterFailure, afterNextSwitch: fixture.area.saved() },
+				{
+					afterFailure: { content: 'P1', saved: { [prefix + a]: 'A1', [prefix + p]: 'P1' }, errors: 2, owner: p },
+					afterNextSwitch: { [prefix + a]: 'A1', [prefix + p]: 'P1' }
+				},
+				`${failure}`
+			);
 		}
 	});
 
@@ -359,7 +450,10 @@ suite('FolderLocationWorkingSetsContribution', () => {
 		release();
 		await settle();
 
-		assert.deepStrictEqual({ content: fixture.area.content, owner: fixture.stored().owner, errors: fixture.errors }, { content: 'P1', owner: p, errors: [] });
+		assert.deepStrictEqual(
+			{ content: fixture.area.content, owner: fixture.stored().owner, errors: fixture.errors },
+			{ content: 'P1', owner: p, errors: [] }
+		);
 	});
 
 	test('a window that starts at another location than the one it was closed at swaps the editors of the last session out', async () => {
@@ -377,11 +471,14 @@ suite('FolderLocationWorkingSetsContribution', () => {
 		restarted.switchTo(alternate);
 		await settle();
 
-		assert.deepStrictEqual({ afterStartup, content: restarted.area.content, saved: restarted.area.saved() }, {
-			afterStartup: { content: 'P1', saved: { [prefix + a]: 'A1', [prefix + p]: 'P1' }, owner: p },
-			content: 'A1',
-			saved: { [prefix + a]: 'A1', [prefix + p]: 'P1' }
-		});
+		assert.deepStrictEqual(
+			{ afterStartup, content: restarted.area.content, saved: restarted.area.saved() },
+			{
+				afterStartup: { content: 'P1', saved: { [prefix + a]: 'A1', [prefix + p]: 'P1' }, owner: p },
+				content: 'A1',
+				saved: { [prefix + a]: 'A1', [prefix + p]: 'P1' }
+			}
+		);
 	});
 
 	test('a window that starts at the location it was closed at keeps its editors', async () => {
@@ -439,7 +536,7 @@ suite('FolderLocationWorkingSetsContribution', () => {
 
 	test('nothing is switched before the editors are restored, also not a location change that comes in meanwhile', async () => {
 		let restored!: () => void;
-		const fixture = createFixture({ whenRestored: new Promise<void>(resolve => restored = resolve) });
+		const fixture = createFixture({ whenRestored: new Promise<void>(resolve => (restored = resolve)) });
 		fixture.area.content = 'P';
 		fixture.switchTo(alternate);
 		await settle();
@@ -448,17 +545,24 @@ suite('FolderLocationWorkingSetsContribution', () => {
 		restored();
 		await settle();
 
-		assert.deepStrictEqual({ beforeRestored, content: fixture.area.content, saved: fixture.area.saved() }, {
-			beforeRestored: { content: 'P', saved: {} },
-			content: '',
-			saved: { [prefix + p]: 'P' }
-		});
+		assert.deepStrictEqual(
+			{ beforeRestored, content: fixture.area.content, saved: fixture.area.saved() },
+			{
+				beforeRestored: { content: 'P', saved: {} },
+				content: '',
+				saved: { [prefix + p]: 'P' }
+			}
+		);
 	});
 
 	test('a switch is deferred while an editor that would close has a backup that is not restored yet, and happens once it is', async () => {
 		const untitled = URI.from({ scheme: 'untitled', path: 'Untitled-1' });
 		const results: Record<string, string> = {};
-		for (const [name, editor, backup] of [['unrestored backup', { resource: untitled }, true], ['dirty editor', { resource: untitled, dirty: true }, true], ['no backup', { resource: untitled }, false]] as const) {
+		for (const [name, editor, backup] of [
+			['unrestored backup', { resource: untitled }, true],
+			['dirty editor', { resource: untitled, dirty: true }, true],
+			['no backup', { resource: untitled }, false]
+		] as const) {
 			const fixture = createFixture();
 			fixture.area.content = 'P';
 			fixture.area.editors = [editor];
@@ -488,7 +592,7 @@ suite('FolderLocationWorkingSetsContribution', () => {
 		await settle();
 
 		let release!: () => void;
-		fixture.area.backupsGate = new Promise<void>(resolve => release = resolve);
+		fixture.area.backupsGate = new Promise<void>(resolve => (release = resolve));
 		fixture.switchTo(alternate);
 		await settle();
 		fixture.restoreBackup(untitled);
@@ -502,7 +606,16 @@ suite('FolderLocationWorkingSetsContribution', () => {
 		const storage = ds.add(new InMemoryStorageService());
 		const area = new EditorArea();
 		area.sets.set('legacy', { name: prefix + 'file:///work/Project-Alt', content: 'A1' });
-		storage.store(FOLDER_LOCATION_WORKING_SETS_STORAGE_KEY, JSON.stringify({ version: 1, owner: 'file:///work/Project', entries: [{ key: 'file:///work/Project-Alt', workingSet: { id: 'legacy', name: prefix + 'file:///work/Project-Alt' } }] }), StorageScope.WORKSPACE, StorageTarget.MACHINE);
+		storage.store(
+			FOLDER_LOCATION_WORKING_SETS_STORAGE_KEY,
+			JSON.stringify({
+				version: 1,
+				owner: 'file:///work/Project',
+				entries: [{ key: 'file:///work/Project-Alt', workingSet: { id: 'legacy', name: prefix + 'file:///work/Project-Alt' } }]
+			}),
+			StorageScope.WORKSPACE,
+			StorageTarget.MACHINE
+		);
 		area.content = 'P1';
 
 		const fixture = createFixture({ area, storage, folder: primary });
@@ -528,11 +641,18 @@ suite('FolderLocationWorkingSetsContribution', () => {
 		multiRoot.switchTo(URI.file('/work/third'));
 		await settle();
 
-		assert.deepStrictEqual({ content: multiRoot.area.content, saved: multiRoot.area.saved(), unchanged: multiRoot.storage.get(FOLDER_LOCATION_WORKING_SETS_STORAGE_KEY, StorageScope.WORKSPACE) === stored }, {
-			content: 'M',
-			saved: { [prefix + p]: 'P1' },
-			unchanged: true
-		});
+		assert.deepStrictEqual(
+			{
+				content: multiRoot.area.content,
+				saved: multiRoot.area.saved(),
+				unchanged: multiRoot.storage.get(FOLDER_LOCATION_WORKING_SETS_STORAGE_KEY, StorageScope.WORKSPACE) === stored
+			},
+			{
+				content: 'M',
+				saved: { [prefix + p]: 'P1' },
+				unchanged: true
+			}
+		);
 	});
 
 	test('the editor area is stored as partial while a working set is applied, so that a restart during the apply restores the saved working set of the owner', async () => {
@@ -555,17 +675,19 @@ suite('FolderLocationWorkingSetsContribution', () => {
 		const restarted = createFixture({ area: first.area, storage: first.storage, folder: primary });
 		await settle();
 
-		assert.deepStrictEqual({ duringApply, content: restarted.area.content, saved: restarted.area.saved(), partial: restarted.stored().partial }, {
-			duringApply: { partial: true, owner: p },
-			content: 'P1',
-			saved: { [prefix + p]: 'P1', [prefix + a]: 'A1' },
-			partial: undefined
-		});
+		assert.deepStrictEqual(
+			{ duringApply, content: restarted.area.content, saved: restarted.area.saved(), partial: restarted.stored().partial },
+			{
+				duringApply: { partial: true, owner: p },
+				content: 'P1',
+				saved: { [prefix + p]: 'P1', [prefix + a]: 'A1' },
+				partial: undefined
+			}
+		);
 	});
 });
 
 suite('FolderLocationWorkingSetsContribution with the editor parts', () => {
-
 	const alternateKey = URI.file('/work/project-alt').toString();
 
 	const disposables = new DisposableStore();
@@ -605,9 +727,22 @@ suite('FolderLocationWorkingSetsContribution with the editor parts', () => {
 	 */
 	async function createWorkbench() {
 		const backupService = disposables.add(new HeldWorkingCopyBackupService());
-		const instantiationService = workbenchInstantiationService({ contextKeyService: instantiationService => instantiationService.createInstance(MockScopableContextKeyService), workingCopyBackupService: () => backupService }, disposables);
+		const instantiationService = workbenchInstantiationService(
+			{
+				contextKeyService: instantiationService => instantiationService.createInstance(MockScopableContextKeyService),
+				workingCopyBackupService: () => backupService
+			},
+			disposables
+		);
 		instantiationService.invokeFunction(accessor => Registry.as<IEditorFactoryRegistry>(EditorExtensions.EditorFactory).start(accessor));
-		instantiationService.stub(IAuxiliaryWindowService, new class extends mock<IAuxiliaryWindowService>() { override getWindow() { return undefined; } }());
+		instantiationService.stub(
+			IAuxiliaryWindowService,
+			new (class extends mock<IAuxiliaryWindowService>() {
+				override getWindow() {
+					return undefined;
+				}
+			})()
+		);
 		const parts = await createEditorParts(instantiationService, disposables);
 		instantiationService.stub(IEditorGroupsService, parts);
 		const editorService = disposables.add(instantiationService.createInstance(EditorService, undefined));
@@ -622,17 +757,29 @@ suite('FolderLocationWorkingSetsContribution with the editor parts', () => {
 		const startAtPrimary = () => {
 			let folder = URI.file('/work/project');
 			const onDidChangeLocation = disposables.add(new Emitter<{ readonly reason: 'user' | 'programmatic' }>());
-			disposables.add(instantiationService.invokeFunction(accessor => new FolderLocationWorkingSetsContribution(
-				{ onDidChangeLocation: onDidChangeLocation.event, onDidChangeCanSetLocation: Event.None, canSetLocation: () => true } as unknown as IWorkspaceFolderLocationService,
-				{ getWorkspace: () => new Workspace('id', [new WorkspaceFolder({ uri: folder, name: 'project', index: 0 })], false, null, () => false) } as unknown as IWorkspaceContextService,
-				parts,
-				storage,
-				accessor.get(IUriIdentityService),
-				accessor.get(ILogService),
-				backupService,
-				accessor.get(IWorkingCopyService),
-				editorService
-			)));
+			disposables.add(
+				instantiationService.invokeFunction(
+					accessor =>
+						new FolderLocationWorkingSetsContribution(
+							{
+								onDidChangeLocation: onDidChangeLocation.event,
+								onDidChangeCanSetLocation: Event.None,
+								canSetLocation: () => true
+							} as unknown as IWorkspaceFolderLocationService,
+							{
+								getWorkspace: () =>
+									new Workspace('id', [new WorkspaceFolder({ uri: folder, name: 'project', index: 0 })], false, null, () => false)
+							} as unknown as IWorkspaceContextService,
+							parts,
+							storage,
+							accessor.get(IUriIdentityService),
+							accessor.get(ILogService),
+							backupService,
+							accessor.get(IWorkingCopyService),
+							editorService
+						)
+				)
+			);
 			return () => {
 				folder = URI.file('/work/project-alt');
 				onDidChangeLocation.fire({ reason: 'programmatic' });
@@ -650,13 +797,16 @@ suite('FolderLocationWorkingSetsContribution with the editor parts', () => {
 		const identifier = { resource: model.resource, typeId: model.typeId };
 		await backupService.backup(identifier, bufferToReadable(VSBuffer.fromString('backed up')));
 		let release!: () => void;
-		backupService.gate = new Promise<void>(resolve => release = resolve);
+		backupService.gate = new Promise<void>(resolve => (release = resolve));
 		const untitled = disposables.add(instantiationService.createInstance(UntitledTextEditorInput, model));
 		const active = disposables.add(new TestFileEditorInput(URI.file('/work/project/active.txt'), 'testTypeId'));
 		const file = disposables.add(new TestFileEditorInput(URI.file('/work/project/file.txt'), 'testTypeId'));
-		const inactive = tab === 'diff' ? disposables.add(instantiationService.createInstance(DiffEditorInput, undefined, undefined, file, untitled, undefined))
-			: tab === 'diffOriginal' ? disposables.add(instantiationService.createInstance(DiffEditorInput, undefined, undefined, untitled, file, undefined))
-				: untitled;
+		const inactive =
+			tab === 'diff'
+				? disposables.add(instantiationService.createInstance(DiffEditorInput, undefined, undefined, file, untitled, undefined))
+				: tab === 'diffOriginal'
+					? disposables.add(instantiationService.createInstance(DiffEditorInput, undefined, undefined, untitled, file, undefined))
+					: untitled;
 		const group = parts.testMainPart.activeGroup;
 		await group.openEditor(active, { pinned: true });
 		await group.openEditor(inactive, { pinned: true, inactive: true });
@@ -665,12 +815,23 @@ suite('FolderLocationWorkingSetsContribution with the editor parts', () => {
 
 		const switchToAlternate = startAtPrimary();
 
-		const editors = () => group.getEditors(EditorsOrder.SEQUENTIAL).map(editor => editor === inactive ? tab : editor === active ? 'active' : 'other');
+		const editors = () => group.getEditors(EditorsOrder.SEQUENTIAL).map(editor => (editor === inactive ? tab : editor === active ? 'active' : 'other'));
 		// The entering location only becomes the owner once its editors are applied
-		const switched = Event.toPromise(Event.filter(storage.onDidChangeValue(StorageScope.WORKSPACE, FOLDER_LOCATION_WORKING_SETS_STORAGE_KEY, disposables), () => JSON.parse(storage.get(FOLDER_LOCATION_WORKING_SETS_STORAGE_KEY, StorageScope.WORKSPACE)!).owner === alternateKey), disposables);
+		const switched = Event.toPromise(
+			Event.filter(
+				storage.onDidChangeValue(StorageScope.WORKSPACE, FOLDER_LOCATION_WORKING_SETS_STORAGE_KEY, disposables),
+				() => JSON.parse(storage.get(FOLDER_LOCATION_WORKING_SETS_STORAGE_KEY, StorageScope.WORKSPACE)!).owner === alternateKey
+			),
+			disposables
+		);
 		switchToAlternate();
 		await timeout(50);
-		const whileRestoring = { editors: editors(), disposed: untitled.isDisposed(), dirty: untitled.isDirty(), backup: backupService.hasBackupSync(identifier) };
+		const whileRestoring = {
+			editors: editors(),
+			disposed: untitled.isDisposed(),
+			dirty: untitled.isDirty(),
+			backup: backupService.hasBackupSync(identifier)
+		};
 
 		release();
 		if (tab === 'diffOriginal') {
@@ -684,7 +845,15 @@ suite('FolderLocationWorkingSetsContribution with the editor parts', () => {
 			await switched;
 		}
 
-		return { whileRestoring, editors: editors(), disposed: untitled.isDisposed(), dirty: untitled.isDirty(), content: model.textEditorModel?.getValue(), backup: backupService.hasBackupSync(identifier), owner: owner() };
+		return {
+			whileRestoring,
+			editors: editors(),
+			disposed: untitled.isDisposed(),
+			dirty: untitled.isDirty(),
+			content: model.textEditorModel?.getValue(),
+			backup: backupService.hasBackupSync(identifier),
+			owner: owner()
+		};
 	}
 
 	test('an inactive untitled editor whose backup is still being restored is neither closed nor discarded by a switch, and travels along once it is restored', async () => {
@@ -713,7 +882,9 @@ suite('FolderLocationWorkingSetsContribution with the editor parts', () => {
 
 	test('an inactive diff editor whose original side is dirty keeps a switch deferred, since closing the diff would dispose it', async () => {
 		const { instantiationService, parts, owner, startAtPrimary } = await createWorkbench();
-		const model = disposables.add(instantiationService.invokeFunction(accessor => accessor.get(IUntitledTextEditorService)).create({ initialValue: 'unsaved' }));
+		const model = disposables.add(
+			instantiationService.invokeFunction(accessor => accessor.get(IUntitledTextEditorService)).create({ initialValue: 'unsaved' })
+		);
 		const untitled = disposables.add(instantiationService.createInstance(UntitledTextEditorInput, model));
 		await untitled.resolve();
 		const active = disposables.add(new TestFileEditorInput(URI.file('/work/project/active.txt'), 'testTypeId'));
@@ -727,9 +898,24 @@ suite('FolderLocationWorkingSetsContribution with the editor parts', () => {
 		startAtPrimary()();
 		await timeout(50);
 
-		assert.deepStrictEqual({ editors: group.count, diffDirty: diff.isDirty(), disposed: untitled.isDisposed(), dirty: untitled.isDirty(), content: model.textEditorModel?.getValue(), owner: owner() }, {
-			editors: 2, diffDirty: false, disposed: false, dirty: true, content: 'unsaved', owner: undefined
-		});
+		assert.deepStrictEqual(
+			{
+				editors: group.count,
+				diffDirty: diff.isDirty(),
+				disposed: untitled.isDisposed(),
+				dirty: untitled.isDirty(),
+				content: model.textEditorModel?.getValue(),
+				owner: owner()
+			},
+			{
+				editors: 2,
+				diffDirty: false,
+				disposed: false,
+				dirty: true,
+				content: 'unsaved',
+				owner: undefined
+			}
+		);
 	});
 
 	test('a switch deferred by a closing diff editor whose dirty modified side is saving proceeds when the save fails, and the diff travels along', async () => {
@@ -744,7 +930,13 @@ suite('FolderLocationWorkingSetsContribution with the editor parts', () => {
 		await group.openEditor(diff, { pinned: true, inactive: true });
 		await parts.whenRestored;
 
-		const switched = Event.toPromise(Event.filter(storage.onDidChangeValue(StorageScope.WORKSPACE, FOLDER_LOCATION_WORKING_SETS_STORAGE_KEY, disposables), () => owner() === alternateKey), disposables);
+		const switched = Event.toPromise(
+			Event.filter(
+				storage.onDidChangeValue(StorageScope.WORKSPACE, FOLDER_LOCATION_WORKING_SETS_STORAGE_KEY, disposables),
+				() => owner() === alternateKey
+			),
+			disposables
+		);
 		startAtPrimary()();
 		await timeout(50);
 		const whileSaving = { editors: group.count, owner: owner() };
@@ -752,13 +944,22 @@ suite('FolderLocationWorkingSetsContribution with the editor parts', () => {
 		modified.failSave();
 		await switched;
 
-		assert.deepStrictEqual({ whileSaving, editors: group.getEditors(EditorsOrder.SEQUENTIAL).map(editor => editor === diff ? 'diff' : 'other'), dirty: modified.isDirty(), disposed: [diff.isDisposed(), modified.isDisposed()], owner: owner() }, {
-			whileSaving: { editors: 2, owner: undefined },
-			editors: ['diff'],
-			dirty: true,
-			disposed: [false, false],
-			owner: alternateKey
-		});
+		assert.deepStrictEqual(
+			{
+				whileSaving,
+				editors: group.getEditors(EditorsOrder.SEQUENTIAL).map(editor => (editor === diff ? 'diff' : 'other')),
+				dirty: modified.isDirty(),
+				disposed: [diff.isDisposed(), modified.isDisposed()],
+				owner: owner()
+			},
+			{
+				whileSaving: { editors: 2, owner: undefined },
+				editors: ['diff'],
+				dirty: true,
+				disposed: [false, false],
+				owner: alternateKey
+			}
+		);
 	});
 
 	test('an inactive diff editor whose modified side is an untitled editor with a backup that is still being restored is not closed by a switch, and travels along once it is restored', async () => {

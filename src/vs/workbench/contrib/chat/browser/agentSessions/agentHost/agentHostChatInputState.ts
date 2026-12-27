@@ -17,7 +17,12 @@ import { CommandsRegistry } from '../../../../../../platform/commands/common/com
 import type { AgentChatInputState } from '../../../../../../platform/agentHost/common/meta/agentHostChatInputState.js';
 import type { ErrorInfo } from '../../../../../../platform/agentHost/common/state/sessionState.js';
 import { IChatSessionsService } from '../../../common/chatSessionsService.js';
-import { ChatInputNotificationActionKind, ChatInputNotificationSeverity, type IChatInputNotification, IChatInputNotificationService } from '../../widget/input/chatInputNotificationService.js';
+import {
+	ChatInputNotificationActionKind,
+	ChatInputNotificationSeverity,
+	type IChatInputNotification,
+	IChatInputNotificationService
+} from '../../widget/input/chatInputNotificationService.js';
 
 export const RETRY_CHAT_PREPARATION_COMMAND = 'workbench.action.chat.retryPreparation';
 
@@ -27,7 +32,10 @@ CommandsRegistry.registerCommand(RETRY_CHAT_PREPARATION_COMMAND, async (accessor
 });
 
 export function codexWriterLockMessage(): string {
-	return localize('agentHost.codexWriterLock', "This conversation is in use by another Codex app. Let any running task finish, then quit the app holding it open, such as ChatGPT, or exit the Codex CLI session.");
+	return localize(
+		'agentHost.codexWriterLock',
+		'This conversation is in use by another Codex app. Let any running task finish, then quit the app holding it open, such as ChatGPT, or exit the Codex CLI session.'
+	);
 }
 
 /** Keeps chat preparation failures out of the transcript and preserves the unsent draft. */
@@ -44,7 +52,7 @@ export class AgentHostChatInputState extends Disposable {
 		private readonly _sessionResource: URI,
 		private readonly _state: IObservable<AgentChatInputState | undefined>,
 		private readonly _refresh: () => Promise<void>,
-		@IChatInputNotificationService private readonly _notifications: IChatInputNotificationService,
+		@IChatInputNotificationService private readonly _notifications: IChatInputNotificationService
 	) {
 		super();
 		const retryError = derived(this, reader => {
@@ -64,7 +72,7 @@ export class AgentHostChatInputState extends Disposable {
 			this._pending = Promise.resolve().then(async () => {
 				try {
 					if (!this._store.isDisposed) {
-						status(localize('agentHost.checkingConversation', "Checking whether this conversation is available…"));
+						status(localize('agentHost.checkingConversation', 'Checking whether this conversation is available…'));
 						await this._refresh();
 						this._retryError.set(undefined, undefined);
 					}
@@ -101,24 +109,44 @@ export class AgentHostChatInputState extends Disposable {
 			telemetryId: 'agentHost.chatInput',
 			severity: ChatInputNotificationSeverity.Error,
 			icon: locked || checking ? Codicon.lock : undefined,
-			message: checking ? localize('agentHost.checkingConversationTitle', "Checking Conversation") : locked ? localize('agentHost.conversationInUse', "This chat is open in another app") : localize('agentHost.conversationUnavailable', "Conversation Unavailable"),
+			message: checking
+				? localize('agentHost.checkingConversationTitle', 'Checking Conversation')
+				: locked
+					? localize('agentHost.conversationInUse', 'This chat is open in another app')
+					: localize('agentHost.conversationUnavailable', 'Conversation Unavailable'),
 			description: checking
-				? localize('agentHost.checkingConversation', "Checking whether this conversation is available…")
-				: locked ? new MarkdownString()
-					.appendMarkdown(escapeMarkdownSyntaxTokens(localize('agentHost.codexWriterLockExplanation', "The other app has locked this chat. It must release the lock before you can continue here.")))
-					.appendMarkdown('  \n')
-					.appendMarkdown(escapeMarkdownSyntaxTokens(localize('agentHost.codexWriterLockRetry', "Quit the other app (e.g. ChatGPT, Codex CLI), then retry.")))
+				? localize('agentHost.checkingConversation', 'Checking whether this conversation is available…')
+				: locked
+					? new MarkdownString()
+							.appendMarkdown(
+								escapeMarkdownSyntaxTokens(
+									localize(
+										'agentHost.codexWriterLockExplanation',
+										'The other app has locked this chat. It must release the lock before you can continue here.'
+									)
+								)
+							)
+							.appendMarkdown('  \n')
+							.appendMarkdown(
+								escapeMarkdownSyntaxTokens(
+									localize('agentHost.codexWriterLockRetry', 'Quit the other app (e.g. ChatGPT, Codex CLI), then retry.')
+								)
+							)
 					: localize('agentHost.prepareChatFailed', "Couldn't prepare this conversation. Select Retry to try again. {0}", error?.message ?? ''),
-			actions: checking ? [] : [{
-				kind: ChatInputNotificationActionKind.Command,
-				label: localize('agentHost.retryPreparation', "Retry"),
-				commandId: RETRY_CHAT_PREPARATION_COMMAND,
-				commandArgs: [this._sessionResource],
-				keepOpen: true,
-			}],
+			actions: checking
+				? []
+				: [
+						{
+							kind: ChatInputNotificationActionKind.Command,
+							label: localize('agentHost.retryPreparation', 'Retry'),
+							commandId: RETRY_CHAT_PREPARATION_COMMAND,
+							commandArgs: [this._sessionResource],
+							keepOpen: true
+						}
+					],
 			dismissible: false,
 			autoDismissOnMessage: false,
-			sessionResources: [this._sessionResource],
+			sessionResources: [this._sessionResource]
 		};
 		// An unchanged result must not rebuild the banner and move keyboard focus.
 		if (!equals(this._notification, notification)) {

@@ -18,16 +18,14 @@ export class CspAlerter {
 
 	readonly #settingsManager: SettingsManager;
 
-	constructor(
-		settingsManager: SettingsManager,
-	) {
+	constructor(settingsManager: SettingsManager) {
 		this.#settingsManager = settingsManager;
 
 		document.addEventListener('securitypolicyviolation', () => {
 			this.#onCspWarning();
 		});
 
-		window.addEventListener('message', (event) => {
+		window.addEventListener('message', event => {
 			if (event?.data?.name === 'vscode-did-block-svg') {
 				this.#onCspWarning();
 			}

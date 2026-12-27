@@ -51,8 +51,7 @@ function initializeGitBaseExtension(githubService: GitHubService): Disposable {
 			const gitBaseAPI = gitBaseExtension.getAPI(1);
 
 			disposables.add(gitBaseAPI.registerRemoteSourceProvider(new GithubRemoteSourceProvider(githubService)));
-		}
-		catch (err) {
+		} catch (err) {
 			console.error('Could not initialize GitHub extension');
 			console.warn(err);
 		}
@@ -88,37 +87,43 @@ function setGitHubContext(gitAPI: API, disposables: DisposableStore) {
 	}
 }
 
-function initializeGitExtension(context: ExtensionContext, githubService: GitHubService, telemetryReporter: TelemetryReporter, logger: LogOutputChannel): Disposable {
+function initializeGitExtension(
+	context: ExtensionContext,
+	githubService: GitHubService,
+	telemetryReporter: TelemetryReporter,
+	logger: LogOutputChannel
+): Disposable {
 	const disposables = new DisposableStore();
 
 	let gitExtension = extensions.getExtension<GitExtension>('vscode.git');
 
 	const initialize = () => {
-		gitExtension!.activate()
-			.then(extension => {
-				const onDidChangeGitExtensionEnablement = (enabled: boolean) => {
-					if (enabled) {
-						const gitAPI = extension.getAPI(1);
+		gitExtension!.activate().then(extension => {
+			const onDidChangeGitExtensionEnablement = (enabled: boolean) => {
+				if (enabled) {
+					const gitAPI = extension.getAPI(1);
 
-						disposables.add(registerCommands(gitAPI, githubService));
-						disposables.add(new GithubCredentialProviderManager(gitAPI));
-						disposables.add(new GitHubBranchProtectionProviderManager(gitAPI, context.globalState, githubService, logger, telemetryReporter));
-						disposables.add(gitAPI.registerPushErrorHandler(new GithubPushErrorHandler(telemetryReporter, githubService)));
-						disposables.add(gitAPI.registerRemoteSourcePublisher(new GithubRemoteSourcePublisher(gitAPI, githubService)));
-						disposables.add(gitAPI.registerSourceControlHistoryItemDetailsProvider(new GitHubSourceControlHistoryItemDetailsProvider(gitAPI, githubService, logger)));
-						disposables.add(new GitHubCanonicalUriProvider(gitAPI));
-						disposables.add(new VscodeDevShareProvider(gitAPI));
-						setGitHubContext(gitAPI, disposables);
+					disposables.add(registerCommands(gitAPI, githubService));
+					disposables.add(new GithubCredentialProviderManager(gitAPI));
+					disposables.add(new GitHubBranchProtectionProviderManager(gitAPI, context.globalState, githubService, logger, telemetryReporter));
+					disposables.add(gitAPI.registerPushErrorHandler(new GithubPushErrorHandler(telemetryReporter, githubService)));
+					disposables.add(gitAPI.registerRemoteSourcePublisher(new GithubRemoteSourcePublisher(gitAPI, githubService)));
+					disposables.add(
+						gitAPI.registerSourceControlHistoryItemDetailsProvider(new GitHubSourceControlHistoryItemDetailsProvider(gitAPI, githubService, logger))
+					);
+					disposables.add(new GitHubCanonicalUriProvider(gitAPI));
+					disposables.add(new VscodeDevShareProvider(gitAPI));
+					setGitHubContext(gitAPI, disposables);
 
-						commands.executeCommand('setContext', 'git-base.gitEnabled', true);
-					} else {
-						disposables.dispose();
-					}
-				};
+					commands.executeCommand('setContext', 'git-base.gitEnabled', true);
+				} else {
+					disposables.dispose();
+				}
+			};
 
-				disposables.add(extension.onDidChangeEnablement(onDidChangeGitExtensionEnablement));
-				onDidChangeGitExtensionEnablement(extension.enabled);
-			});
+			disposables.add(extension.onDidChangeEnablement(onDidChangeGitExtensionEnablement));
+			onDidChangeGitExtensionEnablement(extension.enabled);
+		});
 	};
 
 	if (gitExtension) {

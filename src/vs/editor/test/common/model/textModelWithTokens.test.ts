@@ -33,7 +33,6 @@ function createTextModelWithBrackets(disposables: DisposableStore, text: string,
 }
 
 suite('TextModelWithTokens', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	function testBrackets(contents: string[], brackets: CharacterPair[]): void {
@@ -43,10 +42,11 @@ suite('TextModelWithTokens', () => {
 		const languageConfigurationService = instantiationService.get(ILanguageConfigurationService);
 		const languageService = instantiationService.get(ILanguageService);
 		disposables.add(languageService.registerLanguage({ id: languageId }));
-		disposables.add(languageConfigurationService.register(languageId, {
-			brackets: brackets
-		}));
-
+		disposables.add(
+			languageConfigurationService.register(languageId, {
+				brackets: brackets
+			})
+		);
 
 		function toRelaxedFoundBracket(a: IFoundBracket | null) {
 			if (!a) {
@@ -54,7 +54,7 @@ suite('TextModelWithTokens', () => {
 			}
 			return {
 				range: a.range.toString(),
-				info: a.bracketInfo,
+				info: a.bracketInfo
 			};
 		}
 
@@ -62,7 +62,7 @@ suite('TextModelWithTokens', () => {
 		const charIsOpenBracket: { [char: string]: boolean } = {};
 		const openForChar: { [char: string]: string } = {};
 		const closeForChar: { [char: string]: string } = {};
-		brackets.forEach((b) => {
+		brackets.forEach(b => {
 			charIsBracket[b[0]] = true;
 			charIsBracket[b[1]] = true;
 
@@ -101,7 +101,6 @@ suite('TextModelWithTokens', () => {
 				const lineText = contents[lineNumber - 1];
 
 				for (let column = lineText.length + 1; column >= 1; column--) {
-
 					if (currentExpectedBracket) {
 						if (lineNumber === currentExpectedBracket.range.startLineNumber && column < currentExpectedBracket.range.endColumn) {
 							expectedBracketIndex--;
@@ -114,7 +113,11 @@ suite('TextModelWithTokens', () => {
 						column: column
 					});
 
-					assert.deepStrictEqual(toRelaxedFoundBracket(actual), toRelaxedFoundBracket(currentExpectedBracket), 'findPrevBracket of ' + lineNumber + ', ' + column);
+					assert.deepStrictEqual(
+						toRelaxedFoundBracket(actual),
+						toRelaxedFoundBracket(currentExpectedBracket),
+						'findPrevBracket of ' + lineNumber + ', ' + column
+					);
 				}
 			}
 		}
@@ -127,7 +130,6 @@ suite('TextModelWithTokens', () => {
 				const lineText = contents[lineNumber - 1];
 
 				for (let column = 1; column <= lineText.length + 1; column++) {
-
 					if (currentExpectedBracket) {
 						if (lineNumber === currentExpectedBracket.range.startLineNumber && column > currentExpectedBracket.range.startColumn) {
 							expectedBracketIndex++;
@@ -140,7 +142,11 @@ suite('TextModelWithTokens', () => {
 						column: column
 					});
 
-					assert.deepStrictEqual(toRelaxedFoundBracket(actual), toRelaxedFoundBracket(currentExpectedBracket), 'findNextBracket of ' + lineNumber + ', ' + column);
+					assert.deepStrictEqual(
+						toRelaxedFoundBracket(actual),
+						toRelaxedFoundBracket(currentExpectedBracket),
+						'findNextBracket of ' + lineNumber + ', ' + column
+					);
 				}
 			}
 		}
@@ -149,13 +155,14 @@ suite('TextModelWithTokens', () => {
 	}
 
 	test('brackets1', () => {
-		testBrackets([
-			'if (a == 3) { return (7 * (a + 5)); }'
-		], [
-			['{', '}'],
-			['[', ']'],
-			['(', ')']
-		]);
+		testBrackets(
+			['if (a == 3) { return (7 * (a + 5)); }'],
+			[
+				['{', '}'],
+				['[', ']'],
+				['(', ')']
+			]
+		);
 	});
 });
 
@@ -172,7 +179,6 @@ function assertIsBracket(model: TextModel, testPosition: Position, expected: [Ra
 }
 
 suite('TextModelWithTokens - bracket matching', () => {
-
 	const languageId = 'bracketMode1';
 	let disposables: DisposableStore;
 	let instantiationService: TestInstantiationService;
@@ -185,13 +191,15 @@ suite('TextModelWithTokens - bracket matching', () => {
 		languageConfigurationService = instantiationService.get(ILanguageConfigurationService);
 		languageService = instantiationService.get(ILanguageService);
 		disposables.add(languageService.registerLanguage({ id: languageId }));
-		disposables.add(languageConfigurationService.register(languageId, {
-			brackets: [
-				['{', '}'],
-				['[', ']'],
-				['(', ')'],
-			]
-		}));
+		disposables.add(
+			languageConfigurationService.register(languageId, {
+				brackets: [
+					['{', '}'],
+					['[', ']'],
+					['(', ')']
+				]
+			})
+		);
 	});
 
 	teardown(() => {
@@ -201,9 +209,7 @@ suite('TextModelWithTokens - bracket matching', () => {
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('bracket matching 1', () => {
-		const text =
-			')]}{[(' + '\n' +
-			')]}{[(';
+		const text = ')]}{[(' + '\n' + ')]}{[(';
 		const model = disposables.add(instantiateTextModel(instantiationService, text, languageId));
 
 		assertIsNotBracket(model, 1, 1);
@@ -224,12 +230,7 @@ suite('TextModelWithTokens - bracket matching', () => {
 	});
 
 	test('bracket matching 2', () => {
-		const text =
-			'var bar = {' + '\n' +
-			'foo: {' + '\n' +
-			'}, bar: {hallo: [{' + '\n' +
-			'}, {' + '\n' +
-			'}]}}';
+		const text = 'var bar = {' + '\n' + 'foo: {' + '\n' + '}, bar: {hallo: [{' + '\n' + '}, {' + '\n' + '}]}}';
 		const model = disposables.add(instantiateTextModel(instantiationService, text, languageId));
 
 		const brackets: [Position, Range, Range][] = [
@@ -256,7 +257,7 @@ suite('TextModelWithTokens - bracket matching', () => {
 			[new Position(5, 2), new Range(5, 2, 5, 3), new Range(3, 17, 3, 18)],
 			[new Position(5, 3), new Range(5, 3, 5, 4), new Range(3, 9, 3, 10)],
 			[new Position(5, 4), new Range(5, 4, 5, 5), new Range(1, 11, 1, 12)],
-			[new Position(5, 5), new Range(5, 4, 5, 5), new Range(1, 11, 1, 12)],
+			[new Position(5, 5), new Range(5, 4, 5, 5), new Range(1, 11, 1, 12)]
 		];
 
 		const isABracket: { [lineNumber: number]: { [col: number]: boolean } } = { 1: {}, 2: {}, 3: {}, 4: {}, 5: {} };
@@ -279,7 +280,6 @@ suite('TextModelWithTokens - bracket matching', () => {
 });
 
 suite('TextModelWithTokens 2', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('bracket matching 3', () => {
@@ -296,7 +296,7 @@ suite('TextModelWithTokens 2', () => {
 			'        if then',
 			'        end ifa;',
 			'    end loop;',
-			'end;',
+			'end;'
 		].join('\n');
 
 		const disposables = new DisposableStore();
@@ -325,17 +325,12 @@ suite('TextModelWithTokens 2', () => {
 	});
 
 	test('bracket matching 4', () => {
-		const text = [
-			'recordbegin',
-			'  simplerecordbegin',
-			'  endrecord',
-			'endrecord',
-		].join('\n');
+		const text = ['recordbegin', '  simplerecordbegin', '  endrecord', 'endrecord'].join('\n');
 
 		const disposables = new DisposableStore();
 		const model = createTextModelWithBrackets(disposables, text, [
 			['recordbegin', 'endrecord'],
-			['simplerecordbegin', 'endrecord'],
+			['simplerecordbegin', 'endrecord']
 		]);
 
 		// <recordbegin> ... <endrecord> is matched
@@ -364,16 +359,16 @@ suite('TextModelWithTokens 2', () => {
 		const encodedMode1 = languageIdCodec.encodeLanguageId(mode1);
 		const encodedMode2 = languageIdCodec.encodeLanguageId(mode2);
 
-		const otherMetadata1 = (
-			(encodedMode1 << MetadataConsts.LANGUAGEID_OFFSET)
-			| (StandardTokenType.Other << MetadataConsts.TOKEN_TYPE_OFFSET)
-			| (MetadataConsts.BALANCED_BRACKETS_MASK)
-		) >>> 0;
-		const otherMetadata2 = (
-			(encodedMode2 << MetadataConsts.LANGUAGEID_OFFSET)
-			| (StandardTokenType.Other << MetadataConsts.TOKEN_TYPE_OFFSET)
-			| (MetadataConsts.BALANCED_BRACKETS_MASK)
-		) >>> 0;
+		const otherMetadata1 =
+			((encodedMode1 << MetadataConsts.LANGUAGEID_OFFSET) |
+				(StandardTokenType.Other << MetadataConsts.TOKEN_TYPE_OFFSET) |
+				MetadataConsts.BALANCED_BRACKETS_MASK) >>>
+			0;
+		const otherMetadata2 =
+			((encodedMode2 << MetadataConsts.LANGUAGEID_OFFSET) |
+				(StandardTokenType.Other << MetadataConsts.TOKEN_TYPE_OFFSET) |
+				MetadataConsts.BALANCED_BRACKETS_MASK) >>>
+			0;
 
 		const tokenizationSupport: ITokenizationSupport = {
 			getInitialState: () => NullState,
@@ -382,38 +377,56 @@ suite('TextModelWithTokens 2', () => {
 				switch (line) {
 					case 'function f() {': {
 						const tokens = new Uint32Array([
-							0, otherMetadata1,
-							8, otherMetadata1,
-							9, otherMetadata1,
-							10, otherMetadata1,
-							11, otherMetadata1,
-							12, otherMetadata1,
-							13, otherMetadata1,
+							0,
+							otherMetadata1,
+							8,
+							otherMetadata1,
+							9,
+							otherMetadata1,
+							10,
+							otherMetadata1,
+							11,
+							otherMetadata1,
+							12,
+							otherMetadata1,
+							13,
+							otherMetadata1
 						]);
 						return new EncodedTokenizationResult(tokens, [], state);
 					}
 					case '  return <p>{true}</p>;': {
 						const tokens = new Uint32Array([
-							0, otherMetadata1,
-							2, otherMetadata1,
-							8, otherMetadata1,
-							9, otherMetadata2,
-							10, otherMetadata2,
-							11, otherMetadata2,
-							12, otherMetadata2,
-							13, otherMetadata1,
-							17, otherMetadata2,
-							18, otherMetadata2,
-							20, otherMetadata2,
-							21, otherMetadata2,
-							22, otherMetadata2,
+							0,
+							otherMetadata1,
+							2,
+							otherMetadata1,
+							8,
+							otherMetadata1,
+							9,
+							otherMetadata2,
+							10,
+							otherMetadata2,
+							11,
+							otherMetadata2,
+							12,
+							otherMetadata2,
+							13,
+							otherMetadata1,
+							17,
+							otherMetadata2,
+							18,
+							otherMetadata2,
+							20,
+							otherMetadata2,
+							21,
+							otherMetadata2,
+							22,
+							otherMetadata2
 						]);
 						return new EncodedTokenizationResult(tokens, [], state);
 					}
 					case '}': {
-						const tokens = new Uint32Array([
-							0, otherMetadata1
-						]);
+						const tokens = new Uint32Array([0, otherMetadata1]);
 						return new EncodedTokenizationResult(tokens, [], state);
 					}
 				}
@@ -422,39 +435,32 @@ suite('TextModelWithTokens 2', () => {
 		};
 
 		disposables.add(TokenizationRegistry.register(mode1, tokenizationSupport));
-		disposables.add(languageConfigurationService.register(mode1, {
-			brackets: [
-				['{', '}'],
-				['[', ']'],
-				['(', ')']
-			],
-		}));
-		disposables.add(languageConfigurationService.register(mode2, {
-			brackets: [
-				['{', '}'],
-				['[', ']'],
-				['(', ')']
-			],
-		}));
+		disposables.add(
+			languageConfigurationService.register(mode1, {
+				brackets: [
+					['{', '}'],
+					['[', ']'],
+					['(', ')']
+				]
+			})
+		);
+		disposables.add(
+			languageConfigurationService.register(mode2, {
+				brackets: [
+					['{', '}'],
+					['[', ']'],
+					['(', ')']
+				]
+			})
+		);
 
-		const model = disposables.add(instantiateTextModel(
-			instantiationService,
-			[
-				'function f() {',
-				'  return <p>{true}</p>;',
-				'}',
-			].join('\n'),
-			mode1
-		));
+		const model = disposables.add(instantiateTextModel(instantiationService, ['function f() {', '  return <p>{true}</p>;', '}'].join('\n'), mode1));
 
 		model.tokenization.forceTokenization(1);
 		model.tokenization.forceTokenization(2);
 		model.tokenization.forceTokenization(3);
 
-		assert.deepStrictEqual(
-			model.bracketPairs.matchBracket(new Position(2, 14)),
-			[new Range(2, 13, 2, 14), new Range(2, 18, 2, 19)]
-		);
+		assert.deepStrictEqual(model.bracketPairs.matchBracket(new Position(2, 14)), [new Range(2, 13, 2, 14), new Range(2, 18, 2, 19)]);
 
 		disposables.dispose();
 	});
@@ -469,14 +475,8 @@ suite('TextModelWithTokens 2', () => {
 
 		const encodedMode = languageIdCodec.encodeLanguageId(mode);
 
-		const otherMetadata = (
-			(encodedMode << MetadataConsts.LANGUAGEID_OFFSET)
-			| (StandardTokenType.Other << MetadataConsts.TOKEN_TYPE_OFFSET)
-		) >>> 0;
-		const stringMetadata = (
-			(encodedMode << MetadataConsts.LANGUAGEID_OFFSET)
-			| (StandardTokenType.String << MetadataConsts.TOKEN_TYPE_OFFSET)
-		) >>> 0;
+		const otherMetadata = ((encodedMode << MetadataConsts.LANGUAGEID_OFFSET) | (StandardTokenType.Other << MetadataConsts.TOKEN_TYPE_OFFSET)) >>> 0;
+		const stringMetadata = ((encodedMode << MetadataConsts.LANGUAGEID_OFFSET) | (StandardTokenType.String << MetadataConsts.TOKEN_TYPE_OFFSET)) >>> 0;
 
 		const tokenizationSupport: ITokenizationSupport = {
 			getInitialState: () => NullState,
@@ -484,25 +484,15 @@ suite('TextModelWithTokens 2', () => {
 			tokenizeEncoded: (line, hasEOL, state) => {
 				switch (line) {
 					case 'function hello() {': {
-						const tokens = new Uint32Array([
-							0, otherMetadata
-						]);
+						const tokens = new Uint32Array([0, otherMetadata]);
 						return new EncodedTokenizationResult(tokens, [], state);
 					}
 					case '    console.log(`${100}`);': {
-						const tokens = new Uint32Array([
-							0, otherMetadata,
-							16, stringMetadata,
-							19, otherMetadata,
-							22, stringMetadata,
-							24, otherMetadata,
-						]);
+						const tokens = new Uint32Array([0, otherMetadata, 16, stringMetadata, 19, otherMetadata, 22, stringMetadata, 24, otherMetadata]);
 						return new EncodedTokenizationResult(tokens, [], state);
 					}
 					case '}': {
-						const tokens = new Uint32Array([
-							0, otherMetadata
-						]);
+						const tokens = new Uint32Array([0, otherMetadata]);
 						return new EncodedTokenizationResult(tokens, [], state);
 					}
 				}
@@ -511,23 +501,17 @@ suite('TextModelWithTokens 2', () => {
 		};
 
 		disposables.add(TokenizationRegistry.register(mode, tokenizationSupport));
-		disposables.add(languageConfigurationService.register(mode, {
-			brackets: [
-				['{', '}'],
-				['[', ']'],
-				['(', ')']
-			],
-		}));
+		disposables.add(
+			languageConfigurationService.register(mode, {
+				brackets: [
+					['{', '}'],
+					['[', ']'],
+					['(', ')']
+				]
+			})
+		);
 
-		const model = disposables.add(instantiateTextModel(
-			instantiationService,
-			[
-				'function hello() {',
-				'    console.log(`${100}`);',
-				'}'
-			].join('\n'),
-			mode
-		));
+		const model = disposables.add(instantiateTextModel(instantiationService, ['function hello() {', '    console.log(`${100}`);', '}'].join('\n'), mode));
 
 		model.tokenization.forceTokenization(1);
 		model.tokenization.forceTokenization(2);
@@ -540,12 +524,10 @@ suite('TextModelWithTokens 2', () => {
 	});
 });
 
-
 suite('TextModelWithTokens regression tests', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
-	test('microsoft/monaco-editor#122: Unhandled Exception: TypeError: Unable to get property \'replace\' of undefined or null reference', () => {
+	test(`microsoft/monaco-editor#122: Unhandled Exception: TypeError: Unable to get property 'replace' of undefined or null reference`, () => {
 		function assertViewLineTokens(model: TextModel, lineNumber: number, forceTokenization: boolean, expected: TestLineToken[]): void {
 			if (forceTokenization) {
 				model.tokenization.forceTokenization(lineNumber);
@@ -582,9 +564,7 @@ suite('TextModelWithTokens regression tests', () => {
 				const myId = ++_tokenId;
 				const tokens = new Uint32Array(2);
 				tokens[0] = 0;
-				tokens[1] = (
-					myId << MetadataConsts.FOREGROUND_OFFSET
-				) >>> 0;
+				tokens[1] = (myId << MetadataConsts.FOREGROUND_OFFSET) >>> 0;
 				return new EncodedTokenizationResult(tokens, [], state);
 			}
 		};
@@ -612,30 +592,16 @@ suite('TextModelWithTokens regression tests', () => {
 		registration2.dispose();
 
 		function createViewLineToken(endIndex: number, foreground: number): TestLineToken {
-			const metadata = (
-				(foreground << MetadataConsts.FOREGROUND_OFFSET)
-			) >>> 0;
+			const metadata = (foreground << MetadataConsts.FOREGROUND_OFFSET) >>> 0;
 			return new TestLineToken(endIndex, metadata);
 		}
 	});
 
-
-	test('microsoft/monaco-editor#133: Error: Cannot read property \'modeId\' of undefined', () => {
-
+	test(`microsoft/monaco-editor#133: Error: Cannot read property 'modeId' of undefined`, () => {
 		const disposables = new DisposableStore();
 		const model = createTextModelWithBrackets(
 			disposables,
-			[
-				'Imports System',
-				'Imports System.Collections.Generic',
-				'',
-				'Module m1',
-				'',
-				'\tSub Main()',
-				'\tEnd Sub',
-				'',
-				'End Module',
-			].join('\n'),
+			['Imports System', 'Imports System.Collections.Generic', '', 'Module m1', '', '\tSub Main()', '\tEnd Sub', '', 'End Module'].join('\n'),
 			[
 				['module', 'end module'],
 				['sub', 'end sub']
@@ -649,21 +615,11 @@ suite('TextModelWithTokens regression tests', () => {
 	});
 
 	test('issue #11856: Bracket matching does not work as expected if the opening brace symbol is contained in the closing brace symbol', () => {
-
 		const disposables = new DisposableStore();
-		const model = createTextModelWithBrackets(
-			disposables,
-			[
-				'sequence "outer"',
-				'     sequence "inner"',
-				'     endsequence',
-				'endsequence',
-			].join('\n'),
-			[
-				['sequence', 'endsequence'],
-				['feature', 'endfeature']
-			]
-		);
+		const model = createTextModelWithBrackets(disposables, ['sequence "outer"', '     sequence "inner"', '     endsequence', 'endsequence'].join('\n'), [
+			['sequence', 'endsequence'],
+			['feature', 'endfeature']
+		]);
 
 		const actual = model.bracketPairs.matchBracket(new Position(3, 9));
 		assert.deepStrictEqual(actual, [new Range(2, 6, 2, 14), new Range(3, 6, 3, 17)]);
@@ -691,9 +647,7 @@ suite('TextModelWithTokens regression tests', () => {
 			tokenizeEncoded: (line, hasEOL, state) => {
 				const tokens = new Uint32Array(2);
 				tokens[0] = 0;
-				tokens[1] = (
-					encodedInnerMode << MetadataConsts.LANGUAGEID_OFFSET
-				) >>> 0;
+				tokens[1] = (encodedInnerMode << MetadataConsts.LANGUAGEID_OFFSET) >>> 0;
 				return new EncodedTokenizationResult(tokens, [], state);
 			}
 		};
@@ -710,7 +664,6 @@ suite('TextModelWithTokens regression tests', () => {
 });
 
 suite('TextModel.getLineIndentGuide', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	function assertIndentGuides(lines: [number, number, number, number, string][], indentSize: number): void {
@@ -729,7 +682,13 @@ suite('TextModel.getLineIndentGuide', () => {
 		const actual: [number, number, number, number, string][] = [];
 		for (let line = 1; line <= model.getLineCount(); line++) {
 			const activeIndentGuide = model.guides.getActiveIndentGuide(line, 1, model.getLineCount());
-			actual[line - 1] = [actualIndents[line - 1], activeIndentGuide.startLineNumber, activeIndentGuide.endLineNumber, activeIndentGuide.indent, model.getLineContent(line)];
+			actual[line - 1] = [
+				actualIndents[line - 1],
+				activeIndentGuide.startLineNumber,
+				activeIndentGuide.endLineNumber,
+				activeIndentGuide.indent,
+				model.getLineContent(line)
+			];
 		}
 
 		assert.deepStrictEqual(actual, lines);
@@ -738,176 +697,217 @@ suite('TextModel.getLineIndentGuide', () => {
 	}
 
 	test('getLineIndentGuide one level 2', () => {
-		assertIndentGuides([
-			[0, 2, 4, 1, 'A'],
-			[1, 2, 4, 1, '  A'],
-			[1, 2, 4, 1, '  A'],
-			[1, 2, 4, 1, '  A'],
-		], 2);
+		assertIndentGuides(
+			[
+				[0, 2, 4, 1, 'A'],
+				[1, 2, 4, 1, '  A'],
+				[1, 2, 4, 1, '  A'],
+				[1, 2, 4, 1, '  A']
+			],
+			2
+		);
 	});
 
 	test('getLineIndentGuide two levels', () => {
-		assertIndentGuides([
-			[0, 2, 5, 1, 'A'],
-			[1, 2, 5, 1, '  A'],
-			[1, 4, 5, 2, '  A'],
-			[2, 4, 5, 2, '    A'],
-			[2, 4, 5, 2, '    A'],
-		], 2);
+		assertIndentGuides(
+			[
+				[0, 2, 5, 1, 'A'],
+				[1, 2, 5, 1, '  A'],
+				[1, 4, 5, 2, '  A'],
+				[2, 4, 5, 2, '    A'],
+				[2, 4, 5, 2, '    A']
+			],
+			2
+		);
 	});
 
 	test('getLineIndentGuide three levels', () => {
-		assertIndentGuides([
-			[0, 2, 4, 1, 'A'],
-			[1, 3, 4, 2, '  A'],
-			[2, 4, 4, 3, '    A'],
-			[3, 4, 4, 3, '      A'],
-			[0, 5, 5, 0, 'A'],
-		], 2);
+		assertIndentGuides(
+			[
+				[0, 2, 4, 1, 'A'],
+				[1, 3, 4, 2, '  A'],
+				[2, 4, 4, 3, '    A'],
+				[3, 4, 4, 3, '      A'],
+				[0, 5, 5, 0, 'A']
+			],
+			2
+		);
 	});
 
 	test('getLineIndentGuide decreasing indent', () => {
-		assertIndentGuides([
-			[2, 1, 1, 2, '    A'],
-			[1, 1, 1, 2, '  A'],
-			[0, 1, 2, 1, 'A'],
-		], 2);
+		assertIndentGuides(
+			[
+				[2, 1, 1, 2, '    A'],
+				[1, 1, 1, 2, '  A'],
+				[0, 1, 2, 1, 'A']
+			],
+			2
+		);
 	});
 
 	test('getLineIndentGuide Java', () => {
-		assertIndentGuides([
-			/* 1*/[0, 2, 9, 1, 'class A {'],
-			/* 2*/[1, 3, 4, 2, '  void foo() {'],
-			/* 3*/[2, 3, 4, 2, '    console.log(1);'],
-			/* 4*/[2, 3, 4, 2, '    console.log(2);'],
-			/* 5*/[1, 3, 4, 2, '  }'],
-			/* 6*/[1, 2, 9, 1, ''],
-			/* 7*/[1, 8, 8, 2, '  void bar() {'],
-			/* 8*/[2, 8, 8, 2, '    console.log(3);'],
-			/* 9*/[1, 8, 8, 2, '  }'],
-			/*10*/[0, 2, 9, 1, '}'],
-			/*11*/[0, 12, 12, 1, 'interface B {'],
-			/*12*/[1, 12, 12, 1, '  void bar();'],
-			/*13*/[0, 12, 12, 1, '}'],
-		], 2);
+		assertIndentGuides(
+			[
+				/* 1*/ [0, 2, 9, 1, 'class A {'],
+				/* 2*/ [1, 3, 4, 2, '  void foo() {'],
+				/* 3*/ [2, 3, 4, 2, '    console.log(1);'],
+				/* 4*/ [2, 3, 4, 2, '    console.log(2);'],
+				/* 5*/ [1, 3, 4, 2, '  }'],
+				/* 6*/ [1, 2, 9, 1, ''],
+				/* 7*/ [1, 8, 8, 2, '  void bar() {'],
+				/* 8*/ [2, 8, 8, 2, '    console.log(3);'],
+				/* 9*/ [1, 8, 8, 2, '  }'],
+				/*10*/ [0, 2, 9, 1, '}'],
+				/*11*/ [0, 12, 12, 1, 'interface B {'],
+				/*12*/ [1, 12, 12, 1, '  void bar();'],
+				/*13*/ [0, 12, 12, 1, '}']
+			],
+			2
+		);
 	});
 
 	test('getLineIndentGuide Javadoc', () => {
-		assertIndentGuides([
-			[0, 2, 3, 1, '/**'],
-			[1, 2, 3, 1, ' * Comment'],
-			[1, 2, 3, 1, ' */'],
-			[0, 5, 6, 1, 'class A {'],
-			[1, 5, 6, 1, '  void foo() {'],
-			[1, 5, 6, 1, '  }'],
-			[0, 5, 6, 1, '}'],
-		], 2);
+		assertIndentGuides(
+			[
+				[0, 2, 3, 1, '/**'],
+				[1, 2, 3, 1, ' * Comment'],
+				[1, 2, 3, 1, ' */'],
+				[0, 5, 6, 1, 'class A {'],
+				[1, 5, 6, 1, '  void foo() {'],
+				[1, 5, 6, 1, '  }'],
+				[0, 5, 6, 1, '}']
+			],
+			2
+		);
 	});
 
 	test('getLineIndentGuide Whitespace', () => {
-		assertIndentGuides([
-			[0, 2, 7, 1, 'class A {'],
-			[1, 2, 7, 1, ''],
-			[1, 4, 5, 2, '  void foo() {'],
-			[2, 4, 5, 2, '    '],
-			[2, 4, 5, 2, '    return 1;'],
-			[1, 4, 5, 2, '  }'],
-			[1, 2, 7, 1, '      '],
-			[0, 2, 7, 1, '}']
-		], 2);
+		assertIndentGuides(
+			[
+				[0, 2, 7, 1, 'class A {'],
+				[1, 2, 7, 1, ''],
+				[1, 4, 5, 2, '  void foo() {'],
+				[2, 4, 5, 2, '    '],
+				[2, 4, 5, 2, '    return 1;'],
+				[1, 4, 5, 2, '  }'],
+				[1, 2, 7, 1, '      '],
+				[0, 2, 7, 1, '}']
+			],
+			2
+		);
 	});
 
 	test('getLineIndentGuide Tabs', () => {
-		assertIndentGuides([
-			[0, 2, 7, 1, 'class A {'],
-			[1, 2, 7, 1, '\t\t'],
-			[1, 4, 5, 2, '\tvoid foo() {'],
-			[2, 4, 5, 2, '\t \t//hello'],
-			[2, 4, 5, 2, '\t    return 2;'],
-			[1, 4, 5, 2, '  \t}'],
-			[1, 2, 7, 1, '      '],
-			[0, 2, 7, 1, '}']
-		], 4);
+		assertIndentGuides(
+			[
+				[0, 2, 7, 1, 'class A {'],
+				[1, 2, 7, 1, '\t\t'],
+				[1, 4, 5, 2, '\tvoid foo() {'],
+				[2, 4, 5, 2, '\t \t//hello'],
+				[2, 4, 5, 2, '\t    return 2;'],
+				[1, 4, 5, 2, '  \t}'],
+				[1, 2, 7, 1, '      '],
+				[0, 2, 7, 1, '}']
+			],
+			4
+		);
 	});
 
 	test('getLineIndentGuide checker.ts', () => {
-		assertIndentGuides([
-			/* 1*/[0, 1, 1, 0, '/// <reference path="binder.ts"/>'],
-			/* 2*/[0, 2, 2, 0, ''],
-			/* 3*/[0, 3, 3, 0, '/* @internal */'],
-			/* 4*/[0, 5, 16, 1, 'namespace ts {'],
-			/* 5*/[1, 5, 16, 1, '    let nextSymbolId = 1;'],
-			/* 6*/[1, 5, 16, 1, '    let nextNodeId = 1;'],
-			/* 7*/[1, 5, 16, 1, '    let nextMergeId = 1;'],
-			/* 8*/[1, 5, 16, 1, '    let nextFlowId = 1;'],
-			/* 9*/[1, 5, 16, 1, ''],
-			/*10*/[1, 11, 15, 2, '    export function getNodeId(node: Node): number {'],
-			/*11*/[2, 12, 13, 3, '        if (!node.id) {'],
-			/*12*/[3, 12, 13, 3, '            node.id = nextNodeId;'],
-			/*13*/[3, 12, 13, 3, '            nextNodeId++;'],
-			/*14*/[2, 12, 13, 3, '        }'],
-			/*15*/[2, 11, 15, 2, '        return node.id;'],
-			/*16*/[1, 11, 15, 2, '    }'],
-			/*17*/[0, 5, 16, 1, '}']
-		], 4);
+		assertIndentGuides(
+			[
+				/* 1*/ [0, 1, 1, 0, '/// <reference path="binder.ts"/>'],
+				/* 2*/ [0, 2, 2, 0, ''],
+				/* 3*/ [0, 3, 3, 0, '/* @internal */'],
+				/* 4*/ [0, 5, 16, 1, 'namespace ts {'],
+				/* 5*/ [1, 5, 16, 1, '    let nextSymbolId = 1;'],
+				/* 6*/ [1, 5, 16, 1, '    let nextNodeId = 1;'],
+				/* 7*/ [1, 5, 16, 1, '    let nextMergeId = 1;'],
+				/* 8*/ [1, 5, 16, 1, '    let nextFlowId = 1;'],
+				/* 9*/ [1, 5, 16, 1, ''],
+				/*10*/ [1, 11, 15, 2, '    export function getNodeId(node: Node): number {'],
+				/*11*/ [2, 12, 13, 3, '        if (!node.id) {'],
+				/*12*/ [3, 12, 13, 3, '            node.id = nextNodeId;'],
+				/*13*/ [3, 12, 13, 3, '            nextNodeId++;'],
+				/*14*/ [2, 12, 13, 3, '        }'],
+				/*15*/ [2, 11, 15, 2, '        return node.id;'],
+				/*16*/ [1, 11, 15, 2, '    }'],
+				/*17*/ [0, 5, 16, 1, '}']
+			],
+			4
+		);
 	});
 
 	test('issue #8425 - Missing indentation lines for first level indentation', () => {
-		assertIndentGuides([
-			[1, 2, 3, 2, '\tindent1'],
-			[2, 2, 3, 2, '\t\tindent2'],
-			[2, 2, 3, 2, '\t\tindent2'],
-			[1, 2, 3, 2, '\tindent1']
-		], 4);
+		assertIndentGuides(
+			[
+				[1, 2, 3, 2, '\tindent1'],
+				[2, 2, 3, 2, '\t\tindent2'],
+				[2, 2, 3, 2, '\t\tindent2'],
+				[1, 2, 3, 2, '\tindent1']
+			],
+			4
+		);
 	});
 
 	test('issue #8952 - Indentation guide lines going through text on .yml file', () => {
-		assertIndentGuides([
-			[0, 2, 5, 1, 'properties:'],
-			[1, 3, 5, 2, '    emailAddress:'],
-			[2, 3, 5, 2, '        - bla'],
-			[2, 5, 5, 3, '        - length:'],
-			[3, 5, 5, 3, '            max: 255'],
-			[0, 6, 6, 0, 'getters:']
-		], 4);
+		assertIndentGuides(
+			[
+				[0, 2, 5, 1, 'properties:'],
+				[1, 3, 5, 2, '    emailAddress:'],
+				[2, 3, 5, 2, '        - bla'],
+				[2, 5, 5, 3, '        - length:'],
+				[3, 5, 5, 3, '            max: 255'],
+				[0, 6, 6, 0, 'getters:']
+			],
+			4
+		);
 	});
 
 	test('issue #11892 - Indent guides look funny', () => {
-		assertIndentGuides([
-			[0, 2, 7, 1, 'function test(base) {'],
-			[1, 3, 6, 2, '\tswitch (base) {'],
-			[2, 4, 4, 3, '\t\tcase 1:'],
-			[3, 4, 4, 3, '\t\t\treturn 1;'],
-			[2, 6, 6, 3, '\t\tcase 2:'],
-			[3, 6, 6, 3, '\t\t\treturn 2;'],
-			[1, 2, 7, 1, '\t}'],
-			[0, 2, 7, 1, '}']
-		], 4);
+		assertIndentGuides(
+			[
+				[0, 2, 7, 1, 'function test(base) {'],
+				[1, 3, 6, 2, '\tswitch (base) {'],
+				[2, 4, 4, 3, '\t\tcase 1:'],
+				[3, 4, 4, 3, '\t\t\treturn 1;'],
+				[2, 6, 6, 3, '\t\tcase 2:'],
+				[3, 6, 6, 3, '\t\t\treturn 2;'],
+				[1, 2, 7, 1, '\t}'],
+				[0, 2, 7, 1, '}']
+			],
+			4
+		);
 	});
 
 	test('issue #12398 - Problem in indent guidelines', () => {
-		assertIndentGuides([
-			[2, 2, 2, 3, '\t\t.bla'],
-			[3, 2, 2, 3, '\t\t\tlabel(for)'],
-			[0, 3, 3, 0, 'include script']
-		], 4);
+		assertIndentGuides(
+			[
+				[2, 2, 2, 3, '\t\t.bla'],
+				[3, 2, 2, 3, '\t\t\tlabel(for)'],
+				[0, 3, 3, 0, 'include script']
+			],
+			4
+		);
 	});
 
 	test('issue #49173', () => {
-		const model = createTextModel([
-			'class A {',
-			'	public m1(): void {',
-			'	}',
-			'	public m2(): void {',
-			'	}',
-			'	public m3(): void {',
-			'	}',
-			'	public m4(): void {',
-			'	}',
-			'	public m5(): void {',
-			'	}',
-			'}',
-		].join('\n'));
+		const model = createTextModel(
+			[
+				'class A {',
+				'	public m1(): void {',
+				'	}',
+				'	public m2(): void {',
+				'	}',
+				'	public m3(): void {',
+				'	}',
+				'	public m4(): void {',
+				'	}',
+				'	public m5(): void {',
+				'	}',
+				'}'
+			].join('\n')
+		);
 
 		const actual = model.guides.getActiveIndentGuide(2, 4, 9);
 		assert.deepStrictEqual(actual, { startLineNumber: 2, endLineNumber: 9, indent: 1 });
@@ -915,34 +915,46 @@ suite('TextModel.getLineIndentGuide', () => {
 	});
 
 	test('tweaks - no active', () => {
-		assertIndentGuides([
-			[0, 1, 1, 0, 'A'],
-			[0, 2, 2, 0, 'A']
-		], 2);
+		assertIndentGuides(
+			[
+				[0, 1, 1, 0, 'A'],
+				[0, 2, 2, 0, 'A']
+			],
+			2
+		);
 	});
 
 	test('tweaks - inside scope', () => {
-		assertIndentGuides([
-			[0, 2, 2, 1, 'A'],
-			[1, 2, 2, 1, '  A']
-		], 2);
+		assertIndentGuides(
+			[
+				[0, 2, 2, 1, 'A'],
+				[1, 2, 2, 1, '  A']
+			],
+			2
+		);
 	});
 
 	test('tweaks - scope start', () => {
-		assertIndentGuides([
-			[0, 2, 2, 1, 'A'],
-			[1, 2, 2, 1, '  A'],
-			[0, 2, 2, 1, 'A']
-		], 2);
+		assertIndentGuides(
+			[
+				[0, 2, 2, 1, 'A'],
+				[1, 2, 2, 1, '  A'],
+				[0, 2, 2, 1, 'A']
+			],
+			2
+		);
 	});
 
 	test('tweaks - empty line', () => {
-		assertIndentGuides([
-			[0, 2, 4, 1, 'A'],
-			[1, 2, 4, 1, '  A'],
-			[1, 2, 4, 1, ''],
-			[1, 2, 4, 1, '  A'],
-			[0, 2, 4, 1, 'A']
-		], 2);
+		assertIndentGuides(
+			[
+				[0, 2, 4, 1, 'A'],
+				[1, 2, 4, 1, '  A'],
+				[1, 2, 4, 1, ''],
+				[1, 2, 4, 1, '  A'],
+				[0, 2, 4, 1, 'A']
+			],
+			2
+		);
 	});
 });

@@ -30,7 +30,7 @@ class ViewAllChangesAction extends Action2 {
 			id: ViewAllChangesAction.ID,
 			title: localize2('agentSessions.changes', 'Changes'),
 			icon: Codicon.diffMultiple,
-			f1: false,
+			f1: false
 		});
 	}
 
@@ -57,7 +57,6 @@ class ViewAllChangesAction extends Action2 {
 }
 registerAction2(ViewAllChangesAction);
 
-
 /**
  * Remembers the changes pill shown for each visible session so it can be rendered
  * optimistically the next time that session is opened, before the provider has
@@ -66,28 +65,26 @@ registerAction2(ViewAllChangesAction);
  * drops its entry instead of keeping a stale pill.
  */
 class SessionChangesStatsCacheContribution extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.sessions.changesStatsCache';
 
-	constructor(
-		@ISessionsService sessionsService: ISessionsService,
-		@ISessionChangesStatsCache changesStatsCache: ISessionChangesStatsCache,
-	) {
+	constructor(@ISessionsService sessionsService: ISessionsService, @ISessionChangesStatsCache changesStatsCache: ISessionChangesStatsCache) {
 		super();
 
-		this._register(autorun(reader => {
-			for (const session of readPaneSessions(sessionsService.slotPanes, reader)) {
-				// While the worktree is pending the reported changes belong to the
-				// checkout the session was started from, not to the session.
-				if (session.worktreePending?.read(reader)) {
-					continue;
+		this._register(
+			autorun(reader => {
+				for (const session of readPaneSessions(sessionsService.slotPanes, reader)) {
+					// While the worktree is pending the reported changes belong to the
+					// checkout the session was started from, not to the session.
+					if (session.worktreePending?.read(reader)) {
+						continue;
+					}
+					const stats = readSessionChangesStats(session, reader);
+					if (stats) {
+						changesStatsCache.set(session.sessionId, stats);
+					}
 				}
-				const stats = readSessionChangesStats(session, reader);
-				if (stats) {
-					changesStatsCache.set(session.sessionId, stats);
-				}
-			}
-		}));
+			})
+		);
 	}
 }
 
@@ -108,12 +105,9 @@ class SessionChangesStatsCacheContribution extends Disposable implements IWorkbe
  * can resolve its contents during workbench restore.
  */
 class ChangesMultiDiffSourceResolverContribution extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.sessions.changesMultiDiffSourceResolver';
 
-	constructor(
-		@IInstantiationService instantiationService: IInstantiationService,
-	) {
+	constructor(@IInstantiationService instantiationService: IInstantiationService) {
 		super();
 		this._register(instantiationService.createInstance(ChangesMultiDiffSourceResolver));
 	}

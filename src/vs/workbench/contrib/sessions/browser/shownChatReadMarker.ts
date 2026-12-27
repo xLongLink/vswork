@@ -16,14 +16,13 @@ import { ISessionsManagementService } from '../common/sessionsManagement.js';
  * unread until its next turn ends; once another chat showed, showing it again marks it read.
  */
 export class ShownChatReadMarker {
-
 	private _previousChat: URI | undefined;
 	private _lastReadRequest: { readonly chat: URI; readonly version: number | undefined } | undefined;
 
 	constructor(
 		private readonly _sessionsManagementService: ISessionsManagementService,
-		private readonly _extUri: IExtUri,
-	) { }
+		private readonly _extUri: IExtUri
+	) {}
 
 	/** Nothing shows: the chat that shows next marks read as a newly shown one. */
 	reset(): void {
@@ -54,9 +53,7 @@ export class ShownChatReadMarker {
 		}
 		const version = (chat.lastTurnEnd?.read(reader) ?? chat.updatedAt.read(reader))?.getTime();
 		// Deduplicate stale read-state echoes without suppressing the next completed turn in the shown chat.
-		if (this._lastReadRequest
-			&& this._extUri.isEqual(this._lastReadRequest.chat, chat.resource)
-			&& this._lastReadRequest.version === version) {
+		if (this._lastReadRequest && this._extUri.isEqual(this._lastReadRequest.chat, chat.resource) && this._lastReadRequest.version === version) {
 			return;
 		}
 		const readRequest = { chat: chat.resource, version };
@@ -64,15 +61,18 @@ export class ShownChatReadMarker {
 		const accepted = this._extUri.isEqual(chat.resource, mainChat.resource)
 			? this._sessionsManagementService.markRead(session, { preserveExplicitUnread: !chatChanged })
 			: this._sessionsManagementService.markChatRead(session, chat, { preserveExplicitUnread: !chatChanged });
-		accepted.then(result => {
-			if (result === false && this._lastReadRequest === readRequest) {
-				this._lastReadRequest = undefined;
+		accepted.then(
+			result => {
+				if (result === false && this._lastReadRequest === readRequest) {
+					this._lastReadRequest = undefined;
+				}
+			},
+			error => {
+				if (this._lastReadRequest === readRequest) {
+					this._lastReadRequest = undefined;
+				}
+				onUnexpectedError(error);
 			}
-		}, error => {
-			if (this._lastReadRequest === readRequest) {
-				this._lastReadRequest = undefined;
-			}
-			onUnexpectedError(error);
-		});
+		);
 	}
 }

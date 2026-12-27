@@ -11,10 +11,13 @@ const presentations = new SequencerByKey<Window>();
 
 /** Serializes presentations within a window without sharing their scheduling or persistence. */
 export function runWithOnboardingPresentation<T>(targetWindow: Window, token: CancellationToken, run: () => Promise<T>): Promise<T> {
-	return raceCancellationError(presentations.queue(targetWindow, () => {
-		if (token.isCancellationRequested) {
-			throw new CancellationError();
-		}
-		return run();
-	}), token);
+	return raceCancellationError(
+		presentations.queue(targetWindow, () => {
+			if (token.isCancellationRequested) {
+				throw new CancellationError();
+			}
+			return run();
+		}),
+		token
+	);
 }

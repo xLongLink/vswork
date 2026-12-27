@@ -12,7 +12,7 @@ import { mountMermaidEditor, type MermaidStringEdit } from './mermaidEditorView'
 const fixtureInputSchema = z.object({
 	theme: z.enum(['dark', 'light']).default('dark'),
 	readOnly: z.boolean().default(true),
-	showSource: z.boolean().default(false),
+	showSource: z.boolean().default(false)
 });
 
 const THEME_VARS = {
@@ -30,7 +30,7 @@ const THEME_VARS = {
 		'--vscode-toolbar-hoverBackground': 'rgba(184, 184, 184, 0.31)',
 		'--vscode-errorForeground': '#f85149',
 		'--vscode-font-family': 'system-ui, -apple-system, Segoe UI, sans-serif',
-		colorScheme: 'light',
+		colorScheme: 'light'
 	},
 	dark: {
 		'--vscode-editor-background': '#1f1f1f',
@@ -46,8 +46,8 @@ const THEME_VARS = {
 		'--vscode-toolbar-hoverBackground': 'rgba(90, 93, 94, 0.31)',
 		'--vscode-errorForeground': '#f85149',
 		'--vscode-font-family': 'system-ui, -apple-system, Segoe UI, sans-serif',
-		colorScheme: 'dark',
-	},
+		colorScheme: 'dark'
+	}
 } as const;
 
 function applyEdits(text: string, edits: readonly MermaidStringEdit[]): string {
@@ -70,7 +70,7 @@ function createMermaidFixture(options: MermaidFixtureOptions) {
 	const schema = z.object({
 		theme: z.enum(['dark', 'light']).default('dark'),
 		readOnly: z.boolean().default(options.defaultReadOnly),
-		showSource: z.boolean().default(options.defaultShowSource ?? false),
+		showSource: z.boolean().default(options.defaultShowSource ?? false)
 	});
 
 	return defineFixture({
@@ -144,7 +144,7 @@ function createMermaidFixture(options: MermaidFixtureOptions) {
 				root: diagramHost,
 				extensionConfig: {
 					...defaultExtensionConfig,
-					interactiveEditing: !options.defaultReadOnly,
+					interactiveEditing: !options.defaultReadOnly
 				},
 				observeThemeHead: false,
 				client: {
@@ -168,8 +168,8 @@ function createMermaidFixture(options: MermaidFixtureOptions) {
 							listener();
 						}
 					},
-					reportSize: () => { },
-				},
+					reportSize: () => {}
+				}
 			});
 			addDisposable(mounted);
 
@@ -183,11 +183,11 @@ function createMermaidFixture(options: MermaidFixtureOptions) {
 			addDisposable({
 				dispose: () => {
 					sourceArea.removeEventListener('input', onSourceInput);
-				},
+				}
 			});
 
 			return { ready: mounted.ready };
-		},
+		}
 	});
 }
 
@@ -196,7 +196,7 @@ const FLOWCHART_BASIC = [
 	'  Source[Markdown Source] --> Parse[Parse AST]',
 	'  Parse -->|valid| Render[Render SVG]',
 	'  Parse -.->|error| Error[Show Error]',
-	'',
+	''
 ].join('\n');
 
 const FLOWCHART_SUBGRAPHS = [
@@ -207,7 +207,7 @@ const FLOWCHART_SUBGRAPHS = [
 	'    Ast -->|StringEdit| Sync[WebEditorClient]',
 	'  end',
 	'  Sync ==> Doc[Markdown Document]',
-	'',
+	''
 ].join('\n');
 
 const SEQUENCE_DIAGRAM = [
@@ -216,46 +216,49 @@ const SEQUENCE_DIAGRAM = [
 	'  participant Editor',
 	'  User->>Editor: Double-click node',
 	'  Editor-->>User: Inline label input',
-	'',
+	''
 ].join('\n');
 
 const INVALID_DIAGRAM = 'not a valid mermaid diagram\n';
 
-export default defineFixtureGroup({
-	path: 'mermaid/editor',
-	inputSchema: fixtureInputSchema,
-	expectedVisualDescriptions: 'Mermaid code block editor fixtures covering read-only and edit modes.',
-}, {
-	'Read-only: Basic flowchart': createMermaidFixture({
-		source: FLOWCHART_BASIC,
-		defaultReadOnly: true,
-		description: 'Read-only left-to-right flowchart rendered identically to baseline.',
-	}),
-	'Read-only: Flowchart with subgraph': createMermaidFixture({
-		source: FLOWCHART_SUBGRAPHS,
-		defaultReadOnly: true,
-		description: 'Read-only top-down flowchart with a subgraph rendered identically to baseline.',
-	}),
-	'Read-only: Sequence diagram': createMermaidFixture({
-		source: SEQUENCE_DIAGRAM,
-		defaultReadOnly: true,
-		description: 'Read-only sequence diagram rendered identically to baseline.',
-	}),
-	'Read-only: Syntax error': createMermaidFixture({
-		source: INVALID_DIAGRAM,
-		defaultReadOnly: true,
-		description: 'Read-only invalid diagram showing the Mermaid error message.',
-	}),
-	'Edit mode: Basic flowchart': createMermaidFixture({
-		source: FLOWCHART_BASIC,
-		defaultReadOnly: false,
-		defaultShowSource: true,
-		description: 'Edit-mode left-to-right flowchart with live Mermaid source textarea.',
-	}),
-	'Edit mode: Flowchart with subgraph': createMermaidFixture({
-		source: FLOWCHART_SUBGRAPHS,
-		defaultReadOnly: false,
-		defaultShowSource: true,
-		description: 'Edit-mode top-down flowchart with subgraph and live Mermaid source textarea.',
-	}),
-});
+export default defineFixtureGroup(
+	{
+		path: 'mermaid/editor',
+		inputSchema: fixtureInputSchema,
+		expectedVisualDescriptions: 'Mermaid code block editor fixtures covering read-only and edit modes.'
+	},
+	{
+		'Read-only: Basic flowchart': createMermaidFixture({
+			source: FLOWCHART_BASIC,
+			defaultReadOnly: true,
+			description: 'Read-only left-to-right flowchart rendered identically to baseline.'
+		}),
+		'Read-only: Flowchart with subgraph': createMermaidFixture({
+			source: FLOWCHART_SUBGRAPHS,
+			defaultReadOnly: true,
+			description: 'Read-only top-down flowchart with a subgraph rendered identically to baseline.'
+		}),
+		'Read-only: Sequence diagram': createMermaidFixture({
+			source: SEQUENCE_DIAGRAM,
+			defaultReadOnly: true,
+			description: 'Read-only sequence diagram rendered identically to baseline.'
+		}),
+		'Read-only: Syntax error': createMermaidFixture({
+			source: INVALID_DIAGRAM,
+			defaultReadOnly: true,
+			description: 'Read-only invalid diagram showing the Mermaid error message.'
+		}),
+		'Edit mode: Basic flowchart': createMermaidFixture({
+			source: FLOWCHART_BASIC,
+			defaultReadOnly: false,
+			defaultShowSource: true,
+			description: 'Edit-mode left-to-right flowchart with live Mermaid source textarea.'
+		}),
+		'Edit mode: Flowchart with subgraph': createMermaidFixture({
+			source: FLOWCHART_SUBGRAPHS,
+			defaultReadOnly: false,
+			defaultShowSource: true,
+			description: 'Edit-mode top-down flowchart with subgraph and live Mermaid source textarea.'
+		})
+	}
+);

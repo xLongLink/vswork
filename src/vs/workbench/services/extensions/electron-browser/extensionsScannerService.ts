@@ -6,7 +6,7 @@
 import { URI } from '../../../../base/common/uri.js';
 import { INativeEnvironmentService } from '../../../../platform/environment/common/environment.js';
 import { IExtensionsProfileScannerService } from '../../../../platform/extensionManagement/common/extensionsProfileScannerService.js';
-import { IExtensionsScannerService, NativeExtensionsScannerService, } from '../../../../platform/extensionManagement/common/extensionsScannerService.js';
+import { IExtensionsScannerService, NativeExtensionsScannerService } from '../../../../platform/extensionManagement/common/extensionsScannerService.js';
 import { IFileService } from '../../../../platform/files/common/files.js';
 import { InstantiationType, registerSingleton } from '../../../../platform/instantiation/common/extensions.js';
 import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
@@ -17,7 +17,6 @@ import { IUserDataProfilesService } from '../../../../platform/userDataProfile/c
 import { IUserDataProfileService } from '../../userDataProfile/common/userDataProfile.js';
 
 export class ExtensionsScannerService extends NativeExtensionsScannerService implements IExtensionsScannerService {
-
 	constructor(
 		@IUserDataProfileService userDataProfileService: IUserDataProfileService,
 		@IUserDataProfilesService userDataProfilesService: IUserDataProfilesService,
@@ -27,16 +26,23 @@ export class ExtensionsScannerService extends NativeExtensionsScannerService imp
 		@INativeEnvironmentService environmentService: INativeEnvironmentService,
 		@IProductService productService: IProductService,
 		@IUriIdentityService uriIdentityService: IUriIdentityService,
-		@IInstantiationService instantiationService: IInstantiationService,
+		@IInstantiationService instantiationService: IInstantiationService
 	) {
 		super(
 			URI.file(environmentService.builtinExtensionsPath),
 			URI.file(environmentService.extensionsPath),
 			environmentService.userHome,
 			userDataProfileService.currentProfile,
-			userDataProfilesService, extensionsProfileScannerService, fileService, logService, environmentService, productService, uriIdentityService, instantiationService);
+			userDataProfilesService,
+			extensionsProfileScannerService,
+			fileService,
+			logService,
+			environmentService,
+			productService,
+			uriIdentityService,
+			instantiationService
+		);
 	}
-
 }
 
 registerSingleton(IExtensionsScannerService, ExtensionsScannerService, InstantiationType.Delayed);

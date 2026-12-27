@@ -13,7 +13,16 @@ import { mock, upcastPartial } from '../../../../../base/test/common/mock.js';
 import { runWithFakedTimers } from '../../../../../base/test/common/timeTravelScheduler.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
 import { IAutomationDescriptor, IAutomationRun } from '../../../../../workbench/contrib/chat/common/automations/automation.js';
-import { AutomationCatalogueState, AutomationMutationGuard, AutomationUnavailableError, AutomationUnavailableReasonCode, IAutomationRefreshOptions, ICreateAutomationOptions, IUpdateAutomationOptions, serializeAutomationEditableState } from '../../../../../workbench/contrib/chat/common/automations/automationService.js';
+import {
+	AutomationCatalogueState,
+	AutomationMutationGuard,
+	AutomationUnavailableError,
+	AutomationUnavailableReasonCode,
+	IAutomationRefreshOptions,
+	ICreateAutomationOptions,
+	IUpdateAutomationOptions,
+	serializeAutomationEditableState
+} from '../../../../../workbench/contrib/chat/common/automations/automationService.js';
 import { IAgentHostSessionsProvider } from '../../../../../workbench/contrib/sessions/common/agentHostSessionsProvider.js';
 import { ISessionsProvidersChangeEvent, ISessionsProvidersService } from '../../../../../workbench/contrib/sessions/browser/sessionsProvidersService.js';
 import { ISessionsProvider, ISessionsProviderAutomations } from '../../../../../workbench/contrib/sessions/common/sessionsProvider.js';
@@ -29,7 +38,7 @@ function automation(providerId: string): IAutomationDescriptor {
 		enabled: true,
 		createdAt: '2026-01-01T00:00:00.000Z',
 		updatedAt: '2026-01-01T00:00:00.000Z',
-		nextRunAt: '2026-01-02T09:00:00.000Z',
+		nextRunAt: '2026-01-02T09:00:00.000Z'
 	};
 }
 
@@ -64,17 +73,31 @@ class TestAuthority extends mock<ISessionsProviderAutomations>() {
 		return derived(reader => this.runs.read(reader).filter(run => run.automationId === id));
 	}
 
-	override canRunAutomation(id: string): boolean { return this.canCreateAutomation.get() && !!this.getAutomation(id); }
-	override canUpdateAutomation(id: string): boolean { return this.canRunAutomation(id); }
-	override canDeleteAutomation(id: string): boolean { return this.canRunAutomation(id); }
-	override getAutomationHistoryName(id: string): string | undefined { return this.retainedHistory.has(id) ? 'Deleted review' : undefined; }
-	override getAutomationHistoryState(id: string) { return this.retainedHistory.get(id); }
-	override canDeleteAutomationHistory(id: string): boolean { return this.retainedHistory.has(id); }
+	override canRunAutomation(id: string): boolean {
+		return this.canCreateAutomation.get() && !!this.getAutomation(id);
+	}
+	override canUpdateAutomation(id: string): boolean {
+		return this.canRunAutomation(id);
+	}
+	override canDeleteAutomation(id: string): boolean {
+		return this.canRunAutomation(id);
+	}
+	override getAutomationHistoryName(id: string): string | undefined {
+		return this.retainedHistory.has(id) ? 'Deleted review' : undefined;
+	}
+	override getAutomationHistoryState(id: string) {
+		return this.retainedHistory.get(id);
+	}
+	override canDeleteAutomationHistory(id: string): boolean {
+		return this.retainedHistory.has(id);
+	}
 	override async deleteAutomationHistory(id: string): Promise<void> {
 		this.calls.push('deleteHistory');
 		this.retainedHistory.delete(id);
 	}
-	override getActiveRunFor(id: string) { return this.runs.get().find(run => run.automationId === id && run.status === 'running'); }
+	override getActiveRunFor(id: string) {
+		return this.runs.get().find(run => run.automationId === id && run.status === 'running');
+	}
 
 	override async createAutomation(options: ICreateAutomationOptions, guard?: AutomationMutationGuard) {
 		guard?.();
@@ -117,7 +140,7 @@ suite('ProviderAutomationService', () => {
 		const providerService = upcastPartial<ISessionsProvidersService>({
 			onDidChangeProviders: changed.event,
 			getProviders: () => providers,
-			getProvider: <T extends ISessionsProvider>(id: string) => providers.find(provider => provider.id === id) as T | undefined,
+			getProvider: <T extends ISessionsProvider>(id: string) => providers.find(provider => provider.id === id) as T | undefined
 		});
 		return {
 			service: disposables.add(new ProviderAutomationService(initialProvidersSettled, providerService)),
@@ -129,7 +152,7 @@ suite('ProviderAutomationService', () => {
 			removeProvider: (provider: ISessionsProvider) => {
 				providers = providers.filter(candidate => candidate !== provider);
 				changed.fire({ added: [], removed: [provider] });
-			},
+			}
 		};
 	}
 
@@ -152,8 +175,10 @@ suite('ProviderAutomationService', () => {
 		disposables.add(autorun(reader => states.push(service.historyState.read(reader))));
 		cloud.historyState.set('loading', undefined);
 		cloud.historyState.set('error', undefined);
-		assert.deepStrictEqual({ states, catalogue: service.catalogueState.get(), canRun: service.canRunAutomation('cloud-automation') },
-			{ states: ['ready', 'loading', 'error'], catalogue: 'ready', canRun: true });
+		assert.deepStrictEqual(
+			{ states, catalogue: service.catalogueState.get(), canRun: service.canRunAutomation('cloud-automation') },
+			{ states: ['ready', 'loading', 'error'], catalogue: 'ready', canRun: true }
+		);
 		cloud.enabled.set(false, undefined);
 		assert.strictEqual(service.historyState.get(), 'ready');
 	});
@@ -190,24 +215,30 @@ suite('ProviderAutomationService', () => {
 		const choices = [{ id: 'plugin', label: 'Plugin', selected: true, outdated: false }];
 		const requests: { providerId: string | undefined; existingId: string | undefined; token: CancellationToken }[] = [];
 		const remoteProvider = upcastPartial<ISessionsProvider>({
-			id: remote.providerId, label: remote.providerId,
+			id: remote.providerId,
+			label: remote.providerId,
 			automations: upcastPartial<ISessionsProviderAutomations>({
 				getCustomizationChoices: async (target, existingId, token) => {
 					requests.push({ providerId: target.providerId, existingId, token });
 					return choices;
-				},
-			}),
+				}
+			})
 		});
 		const { service } = setup([provider(local), remoteProvider]);
-		assert.deepStrictEqual({
-			remote: await service.getCustomizationChoices(automation('remote').target, 'local-automation', CancellationToken.None),
-			unsupported: await service.getCustomizationChoices(automation('local').target, undefined, CancellationToken.None),
-			missing: await service.getCustomizationChoices(automation('missing').target, undefined, CancellationToken.None),
-			requests,
-		}, {
-			remote: choices, unsupported: undefined, missing: undefined,
-			requests: [{ providerId: 'remote', existingId: 'local-automation', token: CancellationToken.None }],
-		});
+		assert.deepStrictEqual(
+			{
+				remote: await service.getCustomizationChoices(automation('remote').target, 'local-automation', CancellationToken.None),
+				unsupported: await service.getCustomizationChoices(automation('local').target, undefined, CancellationToken.None),
+				missing: await service.getCustomizationChoices(automation('missing').target, undefined, CancellationToken.None),
+				requests
+			},
+			{
+				remote: choices,
+				unsupported: undefined,
+				missing: undefined,
+				requests: [{ providerId: 'remote', existingId: 'local-automation', token: CancellationToken.None }]
+			}
+		);
 	});
 
 	test('aggregates availability while retaining independent multi-host operations', async () => {
@@ -216,21 +247,24 @@ suite('ProviderAutomationService', () => {
 		remote.catalogueState.set('unavailable', undefined);
 		const { service } = setup([provider(local), provider(remote)]);
 		await service.createAutomation(automation('local'));
-		assert.deepStrictEqual({
-			state: service.catalogueState.get(),
-			available: service.availableProviders.get(),
-			unavailable: service.unavailableProviders.get(),
-			local: service.canRunAutomation('local-automation'),
-			remote: service.canRunAutomation('remote-automation'),
-			calls: [local.calls, remote.calls],
-		}, {
-			state: 'unavailable',
-			available: [{ id: 'local', label: 'local' }],
-			unavailable: [{ id: 'remote', label: 'remote' }],
-			local: true,
-			remote: false,
-			calls: [['create'], []],
-		});
+		assert.deepStrictEqual(
+			{
+				state: service.catalogueState.get(),
+				available: service.availableProviders.get(),
+				unavailable: service.unavailableProviders.get(),
+				local: service.canRunAutomation('local-automation'),
+				remote: service.canRunAutomation('remote-automation'),
+				calls: [local.calls, remote.calls]
+			},
+			{
+				state: 'unavailable',
+				available: [{ id: 'local', label: 'local' }],
+				unavailable: [{ id: 'remote', label: 'remote' }],
+				local: true,
+				remote: false,
+				calls: [['create'], []]
+			}
+		);
 	});
 
 	test('hidden offline environments do not affect catalogue availability and reappear when visible', () => {
@@ -239,75 +273,112 @@ suite('ProviderAutomationService', () => {
 		remote.catalogueState.set('unavailable', undefined);
 		remote.unavailableReasonCode.set('disconnected', undefined);
 		const visibility = observableValue('visibility', false);
-		const { service } = setup([provider(local), upcastPartial<IAgentHostSessionsProvider>({
-			...provider(remote),
-			isVisibleInEnvironmentPicker: visibility,
-		})]);
+		const { service } = setup([
+			provider(local),
+			upcastPartial<IAgentHostSessionsProvider>({
+				...provider(remote),
+				isVisibleInEnvironmentPicker: visibility
+			})
+		]);
 		const states: { catalogue: AutomationCatalogueState; unavailable: string[] }[] = [];
-		disposables.add(autorun(reader => states.push({
-			catalogue: service.catalogueState.read(reader),
-			unavailable: service.unavailableProviders.read(reader).map(provider => provider.id),
-		})));
+		disposables.add(
+			autorun(reader =>
+				states.push({
+					catalogue: service.catalogueState.read(reader),
+					unavailable: service.unavailableProviders.read(reader).map(provider => provider.id)
+				})
+			)
+		);
 		visibility.set(true, undefined);
 		visibility.set(false, undefined);
 		assert.deepStrictEqual(states, [
 			{ catalogue: 'ready', unavailable: [] },
 			{ catalogue: 'unavailable', unavailable: [remote.providerId] },
-			{ catalogue: 'ready', unavailable: [] },
+			{ catalogue: 'ready', unavailable: [] }
 		]);
 	});
 
 	test('environment visibility filters all catalogue aggregates without withdrawing explicit command routes', async () => {
 		const host = new TestAuthority('agenthost-environment');
-		const run: IAutomationRun = { id: 'run', automationId: `${host.providerId}-automation`, status: 'running', trigger: 'manual', startedAt: '2026-01-02T00:00:00Z' };
+		const run: IAutomationRun = {
+			id: 'run',
+			automationId: `${host.providerId}-automation`,
+			status: 'running',
+			trigger: 'manual',
+			startedAt: '2026-01-02T00:00:00Z'
+		};
 		host.runs.set([run], undefined);
 		host.historyState.set('error', undefined);
 		host.isRefreshing.set(true, undefined);
 		const visibility = observableValue('visibility', true);
-		const { service } = setup([upcastPartial<IAgentHostSessionsProvider>({
-			...provider(host),
-			isVisibleInEnvironmentPicker: visibility,
-		})]);
+		const { service } = setup([
+			upcastPartial<IAgentHostSessionsProvider>({
+				...provider(host),
+				isVisibleInEnvironmentPicker: visibility
+			})
+		]);
 		const states: object[] = [];
-		disposables.add(autorun(reader => states.push({
-			catalogue: service.catalogueState.read(reader),
-			available: service.availableProviders.read(reader).map(provider => provider.id),
-			automations: service.automations.read(reader).map(automation => automation.id),
-			runs: service.runs.read(reader).map(run => run.id),
-			history: service.historyState.read(reader),
-			refreshing: service.isRefreshing.read(reader),
-		})));
+		disposables.add(
+			autorun(reader =>
+				states.push({
+					catalogue: service.catalogueState.read(reader),
+					available: service.availableProviders.read(reader).map(provider => provider.id),
+					automations: service.automations.read(reader).map(automation => automation.id),
+					runs: service.runs.read(reader).map(run => run.id),
+					history: service.historyState.read(reader),
+					refreshing: service.isRefreshing.read(reader)
+				})
+			)
+		);
 		visibility.set(false, undefined);
 		await service.refresh();
 		await service.updateAutomation(run.automationId, { name: 'Changed' });
-		assert.deepStrictEqual({ states, refreshes: host.refreshOptions, calls: host.calls, automation: service.getAutomation(run.automationId) }, {
-			states: [
-				{ catalogue: 'ready', available: [host.providerId], automations: [run.automationId], runs: [run.id], history: 'error', refreshing: true },
-				{ catalogue: 'unavailable', available: [], automations: [], runs: [], history: 'ready', refreshing: false },
-			],
-			refreshes: [],
-			calls: ['update'],
-			automation: automation(host.providerId),
-		});
+		assert.deepStrictEqual(
+			{ states, refreshes: host.refreshOptions, calls: host.calls, automation: service.getAutomation(run.automationId) },
+			{
+				states: [
+					{ catalogue: 'ready', available: [host.providerId], automations: [run.automationId], runs: [run.id], history: 'error', refreshing: true },
+					{ catalogue: 'unavailable', available: [], automations: [], runs: [], history: 'ready', refreshing: false }
+				],
+				refreshes: [],
+				calls: ['update'],
+				automation: automation(host.providerId)
+			}
+		);
 	});
 
 	test('hiding an available host only removes it from creation choices, not its catalogue, runs or refresh', async () => {
 		const host = new TestAuthority('agenthost-ssh');
-		const run: IAutomationRun = { id: 'run', automationId: `${host.providerId}-automation`, status: 'running', trigger: 'manual', startedAt: '2026-01-02T00:00:00Z' };
+		const run: IAutomationRun = {
+			id: 'run',
+			automationId: `${host.providerId}-automation`,
+			status: 'running',
+			trigger: 'manual',
+			startedAt: '2026-01-02T00:00:00Z'
+		};
 		host.runs.set([run], undefined);
 		host.historyState.set('error', undefined);
 		host.isRefreshing.set(true, undefined);
 		const visibility = observableValue('visibility', true);
 		const availability = observableValue('availability', true);
-		const { service } = setup([upcastPartial<IAgentHostSessionsProvider>({
-			...provider(host), isVisibleInEnvironmentPicker: visibility, isAvailableInEnvironmentPicker: availability,
-		})]);
+		const { service } = setup([
+			upcastPartial<IAgentHostSessionsProvider>({
+				...provider(host),
+				isVisibleInEnvironmentPicker: visibility,
+				isAvailableInEnvironmentPicker: availability
+			})
+		]);
 		const snapshot = () => ({
-			catalogue: service.catalogueState.get(), choices: service.availableProviders.get().map(provider => provider.id),
+			catalogue: service.catalogueState.get(),
+			choices: service.availableProviders.get().map(provider => provider.id),
 			automations: service.automations.get().map(automation => automation.id),
-			runs: service.runsFor(run.automationId).get().map(run => run.id),
-			history: service.historyState.get(), refreshing: service.isRefreshing.get(),
-			unavailable: service.unavailableProviders.get().map(provider => provider.id),
+			runs: service
+				.runsFor(run.automationId)
+				.get()
+				.map(run => run.id),
+			history: service.historyState.get(),
+			refreshing: service.isRefreshing.get(),
+			unavailable: service.unavailableProviders.get().map(provider => provider.id)
 		});
 		const shown = snapshot();
 		visibility.set(false, undefined);
@@ -319,12 +390,41 @@ suite('ProviderAutomationService', () => {
 		const disconnected = snapshot();
 		host.catalogueState.set('ready', undefined);
 		visibility.set(true, undefined);
-		assert.deepStrictEqual({ shown, hidden, disconnected, restored: snapshot(), refreshes: host.refreshOptions, calls: host.calls }, {
-			shown: { catalogue: 'ready', choices: [host.providerId], automations: [run.automationId], runs: [run.id], history: 'error', refreshing: true, unavailable: [] },
-			hidden: { catalogue: 'ready', choices: [], automations: [run.automationId], runs: [run.id], history: 'error', refreshing: true, unavailable: [] },
-			disconnected: { catalogue: 'unavailable', choices: [], automations: [run.automationId], runs: [run.id], history: 'error', refreshing: true, unavailable: [host.providerId] },
-			restored: shown, refreshes: [undefined], calls: ['update', 'run'],
-		});
+		assert.deepStrictEqual(
+			{ shown, hidden, disconnected, restored: snapshot(), refreshes: host.refreshOptions, calls: host.calls },
+			{
+				shown: {
+					catalogue: 'ready',
+					choices: [host.providerId],
+					automations: [run.automationId],
+					runs: [run.id],
+					history: 'error',
+					refreshing: true,
+					unavailable: []
+				},
+				hidden: {
+					catalogue: 'ready',
+					choices: [],
+					automations: [run.automationId],
+					runs: [run.id],
+					history: 'error',
+					refreshing: true,
+					unavailable: []
+				},
+				disconnected: {
+					catalogue: 'unavailable',
+					choices: [],
+					automations: [run.automationId],
+					runs: [run.id],
+					history: 'error',
+					refreshing: true,
+					unavailable: [host.providerId]
+				},
+				restored: shown,
+				refreshes: [undefined],
+				calls: ['update', 'run']
+			}
+		);
 		availability.set(false, undefined);
 		assert.deepStrictEqual({ automations: service.automations.get(), runs: service.runs.get() }, { automations: [], runs: [] });
 	});
@@ -334,17 +434,20 @@ suite('ProviderAutomationService', () => {
 		const environment = new TestAuthority('agenthost-github-environment');
 		environment.catalogueState.set('unavailable', undefined);
 		const { service } = setup([provider(local), { ...provider(environment), supportsWorkspaceSelection: false }]);
-		assert.deepStrictEqual({
-			catalogue: service.catalogueState.get(),
-			unavailable: service.unavailableProviders.get(),
-			available: service.availableProviders.get(),
-			automations: service.automations.get(),
-		}, {
-			catalogue: 'ready',
-			unavailable: [],
-			available: [{ id: local.providerId, label: local.providerId }],
-			automations: [automation(local.providerId)],
-		});
+		assert.deepStrictEqual(
+			{
+				catalogue: service.catalogueState.get(),
+				unavailable: service.unavailableProviders.get(),
+				available: service.availableProviders.get(),
+				automations: service.automations.get()
+			},
+			{
+				catalogue: 'ready',
+				unavailable: [],
+				available: [{ id: local.providerId, label: local.providerId }],
+				automations: [automation(local.providerId)]
+			}
+		);
 	});
 
 	test('provider registration and capability changes update creation availability', () => {
@@ -364,20 +467,33 @@ suite('ProviderAutomationService', () => {
 		remote.catalogueState.set('unavailable', undefined);
 		remote.historyState.set('error', undefined);
 		remote.isRefreshing.set(true, undefined);
-		remote.runs.set([{
-			id: 'remote-run', automationId: 'remote-automation', status: 'running', trigger: 'manual', startedAt: '2026-01-02T00:00:00Z',
-		}], undefined);
+		remote.runs.set(
+			[
+				{
+					id: 'remote-run',
+					automationId: 'remote-automation',
+					status: 'running',
+					trigger: 'manual',
+					startedAt: '2026-01-02T00:00:00Z'
+				}
+			],
+			undefined
+		);
 		const remoteProvider = provider(remote);
 		const states: object[] = [];
-		disposables.add(autorun(reader => states.push({
-			catalogue: service.catalogueState.read(reader),
-			available: service.availableProviders.read(reader).map(provider => provider.id),
-			unavailable: service.unavailableProviders.read(reader).map(provider => provider.id),
-			automations: service.automations.read(reader).map(automation => automation.id),
-			runs: service.runs.read(reader).map(run => run.id),
-			history: service.historyState.read(reader),
-			refreshing: service.isRefreshing.read(reader),
-		})));
+		disposables.add(
+			autorun(reader =>
+				states.push({
+					catalogue: service.catalogueState.read(reader),
+					available: service.availableProviders.read(reader).map(provider => provider.id),
+					unavailable: service.unavailableProviders.read(reader).map(provider => provider.id),
+					automations: service.automations.read(reader).map(automation => automation.id),
+					runs: service.runs.read(reader).map(run => run.id),
+					history: service.historyState.read(reader),
+					refreshing: service.isRefreshing.read(reader)
+				})
+			)
+		);
 		addProvider(local);
 		addProvider(remoteProvider);
 		removeProvider(remoteProvider);
@@ -385,9 +501,17 @@ suite('ProviderAutomationService', () => {
 		assert.deepStrictEqual(states, [
 			{ catalogue: 'unavailable', available: [], unavailable: [], automations: [], runs: [], history: 'ready', refreshing: false },
 			{ catalogue: 'ready', available: ['local'], unavailable: [], automations: ['local-automation'], runs: [], history: 'ready', refreshing: false },
-			{ catalogue: 'unavailable', available: ['local'], unavailable: ['remote'], automations: ['local-automation', 'remote-automation'], runs: ['remote-run'], history: 'error', refreshing: true },
+			{
+				catalogue: 'unavailable',
+				available: ['local'],
+				unavailable: ['remote'],
+				automations: ['local-automation', 'remote-automation'],
+				runs: ['remote-run'],
+				history: 'error',
+				refreshing: true
+			},
 			{ catalogue: 'ready', available: ['local'], unavailable: [], automations: ['local-automation'], runs: [], history: 'ready', refreshing: false },
-			{ catalogue: 'unavailable', available: [], unavailable: [], automations: [], runs: [], history: 'ready', refreshing: false },
+			{ catalogue: 'unavailable', available: [], unavailable: [], automations: [], runs: [], history: 'ready', refreshing: false }
 		]);
 	});
 
@@ -401,13 +525,24 @@ suite('ProviderAutomationService', () => {
 		assert.throws(() => service.createAutomation(automation('cloud')), AutomationUnavailableError);
 		assert.throws(() => service.runAutomation('cloud-automation'), AutomationUnavailableError);
 		await service.createAutomation(automation('local'));
-		assert.deepStrictEqual({
-			catalogues, cloud: service.getAutomation('cloud-automation'), available: service.availableProviders.get(),
-			canCreate: service.canCreateAutomation('cloud'), canRun: service.canRunAutomation('cloud-automation'), calls: [local.calls, cloud.calls],
-		}, {
-			catalogues: [['local-automation', 'cloud-automation'], ['local-automation']], cloud: undefined, available: [{ id: 'local', label: 'local' }],
-			canCreate: false, canRun: false, calls: [['create'], []],
-		});
+		assert.deepStrictEqual(
+			{
+				catalogues,
+				cloud: service.getAutomation('cloud-automation'),
+				available: service.availableProviders.get(),
+				canCreate: service.canCreateAutomation('cloud'),
+				canRun: service.canRunAutomation('cloud-automation'),
+				calls: [local.calls, cloud.calls]
+			},
+			{
+				catalogues: [['local-automation', 'cloud-automation'], ['local-automation']],
+				cloud: undefined,
+				available: [{ id: 'local', label: 'local' }],
+				canCreate: false,
+				canRun: false,
+				calls: [['create'], []]
+			}
+		);
 	});
 
 	test('preserves incompatible host upgrade guidance in the unavailable catalogue', () => {
@@ -416,9 +551,14 @@ suite('ProviderAutomationService', () => {
 		host.unavailableReason.set('Update the remote Agent Host.', undefined);
 		host.unavailableReasonCode.set('incompatible', undefined);
 		const { service } = setup([provider(host)]);
-		assert.deepStrictEqual(service.unavailableProviders.get(), [{
-			id: 'remote', label: 'remote', unavailableReason: 'Update the remote Agent Host.', unavailableReasonCode: 'incompatible',
-		}]);
+		assert.deepStrictEqual(service.unavailableProviders.get(), [
+			{
+				id: 'remote',
+				label: 'remote',
+				unavailableReason: 'Update the remote Agent Host.',
+				unavailableReasonCode: 'incompatible'
+			}
+		]);
 	});
 
 	test('updates reason codes independently and excludes initializing providers', () => {
@@ -454,7 +594,14 @@ suite('ProviderAutomationService', () => {
 		const { service } = setup([provider(disconnected), upcastPartial<ISessionsProvider>({ id: 'non-ahp', label: 'Non-AHP' })]);
 		for (const id of [undefined, 'missing', 'non-ahp', 'disconnected']) {
 			const options = automation(id ?? 'missing');
-			assert.throws(() => service.createAutomation({ ...options, target: { kind: 'workspace', folderUri: URI.file('/workspace'), providerId: id, isolation: { kind: 'default' } } }), AutomationUnavailableError);
+			assert.throws(
+				() =>
+					service.createAutomation({
+						...options,
+						target: { kind: 'workspace', folderUri: URI.file('/workspace'), providerId: id, isolation: { kind: 'default' } }
+					}),
+				AutomationUnavailableError
+			);
 		}
 		assert.deepStrictEqual(disconnected.calls, []);
 	});
@@ -463,14 +610,25 @@ suite('ProviderAutomationService', () => {
 		const local = new TestAuthority('local');
 		const remote = new TestAuthority('remote');
 		const { service } = setup([provider(local), provider(remote)]);
-		const run: IAutomationRun = { id: 'remote-run', automationId: 'remote-automation', status: 'running', trigger: 'manual', startedAt: '2026-01-02T00:00:00Z' };
+		const run: IAutomationRun = {
+			id: 'remote-run',
+			automationId: 'remote-automation',
+			status: 'running',
+			trigger: 'manual',
+			startedAt: '2026-01-02T00:00:00Z'
+		};
 		remote.runs.set([run], undefined);
 		await service.updateAutomation('remote-automation', { name: 'Changed' });
 		const result = await service.runAutomation('remote-automation');
 		await service.deleteAutomation('remote-automation');
-		assert.deepStrictEqual({ result, history: service.runsFor('remote-automation').get(), calls: [local.calls, remote.calls] }, {
-			result: { kind: 'alreadyRunning', run }, history: [run], calls: [[], ['update', 'run', 'delete']],
-		});
+		assert.deepStrictEqual(
+			{ result, history: service.runsFor('remote-automation').get(), calls: [local.calls, remote.calls] },
+			{
+				result: { kind: 'alreadyRunning', run },
+				history: [run],
+				calls: [[], ['update', 'run', 'delete']]
+			}
+		);
 	});
 
 	test('routes retained history deletion and retry only to the owning host', async () => {
@@ -482,13 +640,16 @@ suite('ProviderAutomationService', () => {
 
 		await service.deleteAutomationHistory('remote-automation');
 
-		assert.deepStrictEqual({
-			state: service.getAutomationHistoryState('remote-automation'),
-			calls: [local.calls, remote.calls],
-		}, {
-			state: undefined,
-			calls: [[], ['deleteHistory']],
-		});
+		assert.deepStrictEqual(
+			{
+				state: service.getAutomationHistoryState('remote-automation'),
+				calls: [local.calls, remote.calls]
+			},
+			{
+				state: undefined,
+				calls: [[], ['deleteHistory']]
+			}
+		);
 	});
 
 	test('rejects cross-host retargeting before ordinary or guarded mutation', async () => {
@@ -519,12 +680,18 @@ suite('ProviderAutomationService', () => {
 		assert.deepStrictEqual({ result, calls: local.calls }, { result: { kind: 'updated', automation: { ...current, target } }, calls: ['update'] });
 	});
 
-	test('window startup and elapsed schedules never dispatch runs', () => runWithFakedTimers({ useFakeTimers: true }, async () => {
-		const local = new TestAuthority('local');
-		const { service } = setup([provider(local)]);
-		await timeout(24 * 60 * 60 * 1000);
-		assert.deepStrictEqual({ calls: local.calls, runs: service.runs.get(), definitions: service.automations.get() }, {
-			calls: [], runs: [], definitions: [automation('local')],
-		});
-	}));
+	test('window startup and elapsed schedules never dispatch runs', () =>
+		runWithFakedTimers({ useFakeTimers: true }, async () => {
+			const local = new TestAuthority('local');
+			const { service } = setup([provider(local)]);
+			await timeout(24 * 60 * 60 * 1000);
+			assert.deepStrictEqual(
+				{ calls: local.calls, runs: service.runs.get(), definitions: service.automations.get() },
+				{
+					calls: [],
+					runs: [],
+					definitions: [automation('local')]
+				}
+			);
+		}));
 });

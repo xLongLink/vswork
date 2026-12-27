@@ -11,7 +11,39 @@ import { VSBuffer } from '../../../base/common/buffer.js';
 import { Schemas } from '../../../base/common/network.js';
 import { BrowserViewCaptureGate } from '../common/browserViewCaptureGate.js';
 import { BrowserViewDevToolsDockSide, composeDevToolsScreenshot } from '../common/browserViewCompositor.js';
-import { IBrowserViewAudience, IBrowserViewBounds, IBrowserViewDevToolsStateEvent, IBrowserViewFocusEvent, IBrowserViewKeyDownEvent, IBrowserViewState, IBrowserViewNavigationEvent, IBrowserViewLoadingEvent, IBrowserViewLoadError, IBrowserViewTitleChangeEvent, IBrowserViewFaviconChangeEvent, IBrowserViewCaptureScreenshotOptions, IBrowserViewFindInPageOptions, IBrowserViewFindInPageResult, IBrowserViewVisibilityEvent, browserViewIsolatedWorldId, browserZoomFactors, browserZoomDefaultIndex, IBrowserViewOwner, IBrowserViewEditorOpenOptions, IBrowserViewPermissionRequestEvent, equalsBrowserViewAudience, isBrowserViewAssociatedResourceNavigation, remoteUrlToFileUrl, matchesBrowserViewAudience, IBrowserViewHost, BrowserViewPresentation, getBrowserViewPopupAction, BROWSER_REMOTE_FILE_SCHEMES, getBrowserViewPathComparer, getBrowserViewAuthenticationOrigin } from '../common/browserView.js';
+import {
+	IBrowserViewAudience,
+	IBrowserViewBounds,
+	IBrowserViewDevToolsStateEvent,
+	IBrowserViewFocusEvent,
+	IBrowserViewKeyDownEvent,
+	IBrowserViewState,
+	IBrowserViewNavigationEvent,
+	IBrowserViewLoadingEvent,
+	IBrowserViewLoadError,
+	IBrowserViewTitleChangeEvent,
+	IBrowserViewFaviconChangeEvent,
+	IBrowserViewCaptureScreenshotOptions,
+	IBrowserViewFindInPageOptions,
+	IBrowserViewFindInPageResult,
+	IBrowserViewVisibilityEvent,
+	browserViewIsolatedWorldId,
+	browserZoomFactors,
+	browserZoomDefaultIndex,
+	IBrowserViewOwner,
+	IBrowserViewEditorOpenOptions,
+	IBrowserViewPermissionRequestEvent,
+	equalsBrowserViewAudience,
+	isBrowserViewAssociatedResourceNavigation,
+	remoteUrlToFileUrl,
+	matchesBrowserViewAudience,
+	IBrowserViewHost,
+	BrowserViewPresentation,
+	getBrowserViewPopupAction,
+	BROWSER_REMOTE_FILE_SCHEMES,
+	getBrowserViewPathComparer,
+	getBrowserViewAuthenticationOrigin
+} from '../common/browserView.js';
 import { BrowserViewEmulator } from './browserViewEmulator.js';
 import { BrowserViewInspector } from './browserViewInspector.js';
 import { IWindowsMainService } from '../../windows/electron-main/windows.js';
@@ -125,7 +157,6 @@ export class BrowserView extends Disposable {
 	private readonly _onDidClose = this._register(new Emitter<void>());
 	readonly onDidClose: Event<void> = this._onDidClose.event;
 
-
 	private readonly _onDidRequestPermission = this._register(new Emitter<IBrowserViewPermissionRequestEvent>());
 	readonly onDidRequestPermission: Event<IBrowserViewPermissionRequestEvent> = this._onDidRequestPermission.event;
 
@@ -146,13 +177,18 @@ export class BrowserView extends Disposable {
 		owner: IBrowserViewOwner,
 		public readonly associatedResource: URI | undefined,
 		public readonly session: BrowserSession,
-		private readonly _createChildView: (owner: IBrowserViewOwner, url: string, electronOptions: Electron.WebContentsViewConstructorOptions | undefined, editorOptions: IBrowserViewEditorOpenOptions) => BrowserView,
+		private readonly _createChildView: (
+			owner: IBrowserViewOwner,
+			url: string,
+			electronOptions: Electron.WebContentsViewConstructorOptions | undefined,
+			editorOptions: IBrowserViewEditorOpenOptions
+		) => BrowserView,
 		openContextMenu: (view: BrowserView, params: Electron.ContextMenuParams) => void,
 		options: Electron.WebContentsViewConstructorOptions | undefined,
 		@IWindowsMainService private readonly windowsMainService: IWindowsMainService,
 		@IAuxiliaryWindowsMainService private readonly auxiliaryWindowsMainService: IAuxiliaryWindowsMainService,
 		@ILogService private readonly logService: ILogService,
-		@ITelemetryService private readonly telemetryService: ITelemetryService,
+		@ITelemetryService private readonly telemetryService: ITelemetryService
 	) {
 		super();
 		this._owner = owner;
@@ -201,19 +237,27 @@ export class BrowserView extends Disposable {
 			throw new Error(`Window with ID ${host.windowId} not found`);
 		}
 		this._register(this._ownerWindow.onDidClose(() => this.dispose()));
-		this._register(this._ownerWindow.onWillLoad((e) => {
-			if (e.reason === LoadReason.LOAD) {
-				this.dispose(); // Dispose when switching workspaces.
-			} else if (e.reason === LoadReason.RELOAD) {
-				this.setVisible(false); // Hide when reloading.
-			}
-		}));
+		this._register(
+			this._ownerWindow.onWillLoad(e => {
+				if (e.reason === LoadReason.LOAD) {
+					this.dispose(); // Dispose when switching workspaces.
+				} else if (e.reason === LoadReason.RELOAD) {
+					this.setVisible(false); // Hide when reloading.
+				}
+			})
+		);
 
 		this._view.setVisible(false);
 		this._ownerWindow.win?.contentView.addChildView(this._view);
 
-		this._view.webContents.setWindowOpenHandler((details) => {
-			const { action, consumeUserGesture } = getBrowserViewPopupAction(this.presentation, details.url, this.hasRecentUserGesture(), this.session.network !== undefined, !this._ownerWindow.config?.isSessionsWindow);
+		this._view.webContents.setWindowOpenHandler(details => {
+			const { action, consumeUserGesture } = getBrowserViewPopupAction(
+				this.presentation,
+				details.url,
+				this.hasRecentUserGesture(),
+				this.session.network !== undefined,
+				!this._ownerWindow.config?.isSessionsWindow
+			);
 			if (action !== 'integrated') {
 				if (consumeUserGesture) {
 					this._lastUserGestureTimestamp = -Infinity;
@@ -225,10 +269,14 @@ export class BrowserView extends Disposable {
 			}
 			const location = (() => {
 				switch (details.disposition) {
-					case 'background-tab': return NewPageLocation.Background;
-					case 'foreground-tab': return NewPageLocation.Foreground;
-					case 'new-window': return NewPageLocation.NewWindow;
-					default: return undefined;
+					case 'background-tab':
+						return NewPageLocation.Background;
+					case 'foreground-tab':
+						return NewPageLocation.Foreground;
+					case 'new-window':
+						return NewPageLocation.NewWindow;
+					default:
+						return undefined;
 				}
 			})();
 
@@ -239,22 +287,27 @@ export class BrowserView extends Disposable {
 
 			return {
 				action: 'allow',
-				createWindow: (options) => {
-					logBrowserOpen(this.telemetryService, (() => {
-						switch (location) {
-							case NewPageLocation.NewWindow: return 'browserLinkNewWindow';
-							case NewPageLocation.Background: return 'browserLinkBackground';
-							case NewPageLocation.Foreground: return 'browserLinkForeground';
-						}
-					})());
+				createWindow: options => {
+					logBrowserOpen(
+						this.telemetryService,
+						(() => {
+							switch (location) {
+								case NewPageLocation.NewWindow:
+									return 'browserLinkNewWindow';
+								case NewPageLocation.Background:
+									return 'browserLinkBackground';
+								case NewPageLocation.Foreground:
+									return 'browserLinkForeground';
+							}
+						})()
+					);
 
 					const childView = this._createChildView(this.owner, details.url, options, {
 						pinned: true,
 						background: location === NewPageLocation.Background,
 						parentViewId: id,
-						auxiliaryWindow: location === NewPageLocation.NewWindow
-							? { x: options.x, y: options.y, width: options.width, height: options.height }
-							: undefined,
+						auxiliaryWindow:
+							location === NewPageLocation.NewWindow ? { x: options.x, y: options.y, width: options.width, height: options.height } : undefined
 					});
 
 					// Return the webContents so Electron can complete the window.open() call
@@ -279,31 +332,39 @@ export class BrowserView extends Disposable {
 		this.emulator = this._register(new BrowserViewEmulator(this, this.logService));
 		this.inspector = this._register(new BrowserViewInspector(this));
 
-		this._register(this.session.permissions.onDidRequestPermission(e => {
-			if (e.webContents === this.webContents && !this._isDisposed) {
-				e.claim();
-				this._onDidRequestPermission.fire(e.request);
-			}
-		}));
-		this._register(this.session.permissions.onDidRequestDevice(e => {
-			if (e.webContents === this.webContents && !this._isDisposed) {
-				e.claim();
-				this._onDidRequestPermission.fire({
-					origin: e.origin,
-					category: PermissionCategory.Devices,
-					device: {
-						requestId: e.requestId,
-						deviceType: e.deviceType,
-						devices: e.devices,
-					},
-				});
-			}
-		}));
-		this._register(this.session.permissions.onDidChange(() => {
-			this._onDidChangePermissions.fire(this.session.permissions.serialize());
-		}));
+		this._register(
+			this.session.permissions.onDidRequestPermission(e => {
+				if (e.webContents === this.webContents && !this._isDisposed) {
+					e.claim();
+					this._onDidRequestPermission.fire(e.request);
+				}
+			})
+		);
+		this._register(
+			this.session.permissions.onDidRequestDevice(e => {
+				if (e.webContents === this.webContents && !this._isDisposed) {
+					e.claim();
+					this._onDidRequestPermission.fire({
+						origin: e.origin,
+						category: PermissionCategory.Devices,
+						device: {
+							requestId: e.requestId,
+							deviceType: e.deviceType,
+							devices: e.devices
+						}
+					});
+				}
+			})
+		);
+		this._register(
+			this.session.permissions.onDidChange(() => {
+				this._onDidChangePermissions.fire(this.session.permissions.serialize());
+			})
+		);
 
-		this._reportedFocus = new BrowserViewReportedFocus(this._view.webContents.isFocused(), !!this._hostWindow?.isFocused(), focused => this._onDidChangeFocus.fire({ focused }));
+		this._reportedFocus = new BrowserViewReportedFocus(this._view.webContents.isFocused(), !!this._hostWindow?.isFocused(), focused =>
+			this._onDidChangeFocus.fire({ focused })
+		);
 		this._trackHostWindowFocus();
 		this.setupEventListeners();
 	}
@@ -320,10 +381,12 @@ export class BrowserView extends Disposable {
 		const onBlur = () => this._reportedFocus.setWindowFocused(false);
 		win.on('focus', onFocus);
 		win.on('blur', onBlur);
-		store.add(toDisposable(() => {
-			win.off('focus', onFocus);
-			win.off('blur', onBlur);
-		}));
+		store.add(
+			toDisposable(() => {
+				win.off('focus', onFocus);
+				win.off('blur', onBlur);
+			})
+		);
 		this._hostWindowFocusListeners.value = store;
 		this._reportedFocus.setWindowFocused(win.isFocused());
 	}
@@ -346,24 +409,27 @@ export class BrowserView extends Disposable {
 			// try each url in order until one works
 			for (const url of favicons) {
 				if (!this._faviconRequestCache.has(url)) {
-					this._faviconRequestCache.set(url, (async () => {
-						if (url.startsWith('data:image/')) {
-							return url;
-						}
-						const response = await webContents.session.fetch(url, {
-							cache: 'force-cache'
-						});
-						if (!response.ok) {
-							throw new Error(`Failed to fetch favicon: ${response.status} ${response.statusText}`);
-						}
-						const type = await response.headers.get('content-type');
-						if (!type?.startsWith('image/')) {
-							throw new Error(`Favicon is not an image: ${type}`);
-						}
-						const buffer = await response.arrayBuffer();
+					this._faviconRequestCache.set(
+						url,
+						(async () => {
+							if (url.startsWith('data:image/')) {
+								return url;
+							}
+							const response = await webContents.session.fetch(url, {
+								cache: 'force-cache'
+							});
+							if (!response.ok) {
+								throw new Error(`Failed to fetch favicon: ${response.status} ${response.statusText}`);
+							}
+							const type = await response.headers.get('content-type');
+							if (!type?.startsWith('image/')) {
+								throw new Error(`Favicon is not an image: ${type}`);
+							}
+							const buffer = await response.arrayBuffer();
 
-						return `data:${type};base64,${Buffer.from(buffer).toString('base64')}`;
-					})());
+							return `data:${type};base64,${Buffer.from(buffer).toString('base64')}`;
+						})()
+					);
 				}
 
 				try {
@@ -383,7 +449,7 @@ export class BrowserView extends Disposable {
 				this._currentHistoryHandle?.update({ favicon: null });
 			}
 		});
-		webContents.on('will-navigate', (event) => {
+		webContents.on('will-navigate', event => {
 			if (this._redirectPinnedNavigation(event.url)) {
 				event.preventDefault();
 				return;
@@ -562,9 +628,7 @@ export class BrowserView extends Disposable {
 				return;
 			}
 
-			const pageIsAvailable = this._view.getVisible()
-				&& !webContents.isCrashed()
-				&& !this.debugger.isPaused;
+			const pageIsAvailable = this._view.getVisible() && !webContents.isCrashed() && !this.debugger.isPaused;
 			if (pageIsAvailable) {
 				return;
 			}
@@ -606,7 +670,7 @@ export class BrowserView extends Disposable {
 		// For now, always prevent sites from blocking unload.
 		// In the future we may want to show a dialog to ask the user,
 		// with heavy restrictions regarding interaction and repeated prompts.
-		webContents.on('will-prevent-unload', (e) => {
+		webContents.on('will-prevent-unload', e => {
 			e.preventDefault();
 		});
 
@@ -621,7 +685,7 @@ export class BrowserView extends Disposable {
 		});
 
 		// Capture console messages for sharing with chat
-		this._view.webContents.on('console-message', (event) => {
+		this._view.webContents.on('console-message', event => {
 			this._consoleLogs.push(`[${event.level}] ${event.message}`);
 			if (this._consoleLogs.length > BrowserView.MAX_CONSOLE_LOG_ENTRIES) {
 				this._consoleLogs.splice(0, this._consoleLogs.length - BrowserView.MAX_CONSOLE_LOG_ENTRIES);
@@ -677,12 +741,7 @@ export class BrowserView extends Disposable {
 
 		const userInitiated = this._explicitNavigationPending;
 		this._explicitNavigationPending = false;
-		this._currentHistoryHandle = this.session.history.add(
-			url,
-			webContents.getTitle(),
-			this._favicon.value,
-			userInitiated,
-		);
+		this._currentHistoryHandle = this.session.history.add(url, webContents.getTitle(), this._favicon.value, userInitiated);
 	}
 
 	get owner(): IBrowserViewOwner {
@@ -739,21 +798,34 @@ export class BrowserView extends Disposable {
 		contents.ipc.on('vscode:browserView:dialogProbe', event => {
 			event.returnValue = this._dialogProbeToken;
 		});
-		(contents as NodeJS.EventEmitter).on('-run-dialog', (info: { frame: Electron.WebFrameMain; dialogType: 'alert' | 'confirm' | 'prompt'; messageText: string; defaultPromptText?: string }, callback: (accept: boolean, text: string) => void) => {
-			if (info.dialogType === 'confirm' && info.messageText === this._dialogProbeToken) {
-				callback(true, '');
-				return;
-			}
-			void this.debugger.enableFrameEvents().catch(error => this.logService.error('Failed to watch browser dialog frame', error));
-			const isValid = () => !info.frame.isDestroyed() && !info.frame.detached;
-			this.dialogs.request({
-				type: info.dialogType, origin: getPermissionOrigin(info.frame.url, info.frame.origin), message: info.messageText, defaultPrompt: info.defaultPromptText,
-			}, response => {
-				if (isValid()) {
-					callback(response.accept, response.promptText ?? '');
+		(contents as NodeJS.EventEmitter).on(
+			'-run-dialog',
+			(
+				info: { frame: Electron.WebFrameMain; dialogType: 'alert' | 'confirm' | 'prompt'; messageText: string; defaultPromptText?: string },
+				callback: (accept: boolean, text: string) => void
+			) => {
+				if (info.dialogType === 'confirm' && info.messageText === this._dialogProbeToken) {
+					callback(true, '');
+					return;
 				}
-			}, isValid);
-		});
+				void this.debugger.enableFrameEvents().catch(error => this.logService.error('Failed to watch browser dialog frame', error));
+				const isValid = () => !info.frame.isDestroyed() && !info.frame.detached;
+				this.dialogs.request(
+					{
+						type: info.dialogType,
+						origin: getPermissionOrigin(info.frame.url, info.frame.origin),
+						message: info.messageText,
+						defaultPrompt: info.defaultPromptText
+					},
+					response => {
+						if (isValid()) {
+							callback(response.accept, response.promptText ?? '');
+						}
+					},
+					isValid
+				);
+			}
+		);
 		(contents as NodeJS.EventEmitter).on('-cancel-dialogs', () => this.dialogs.settleJavaScriptDialogs());
 		// CDP reports detachment before Electron marks the WebFrameMain as disposed.
 		const cancelDetachedDialogs = this._register(new RunOnceScheduler(() => this.dialogs.cancelInvalid(), 0));
@@ -765,24 +837,32 @@ export class BrowserView extends Disposable {
 				return;
 			}
 			void this.debugger.enableFrameEvents().catch(error => this.logService.error('Failed to watch browser dialog frame', error));
-			this.dialogs.request({ type: 'prompt', origin: getPermissionOrigin(frame.url, frame.origin), message, defaultPrompt }, response => {
-				event.returnValue = response.accept ? response.promptText ?? '' : null;
-			}, () => !frame.isDestroyed() && !frame.detached);
+			this.dialogs.request(
+				{ type: 'prompt', origin: getPermissionOrigin(frame.url, frame.origin), message, defaultPrompt },
+				response => {
+					event.returnValue = response.accept ? (response.promptText ?? '') : null;
+				},
+				() => !frame.isDestroyed() && !frame.detached
+			);
 		});
-		this._register(this.debugger.registerCommandInterceptor((method, params, session) => {
-			if (session?.targetId !== this.debugger.targetId) {
-				return undefined;
-			}
-			if (method === 'Page.handleJavaScriptDialog') {
-				const pending = this.dialogs.pendingDialog;
-				if (!pending || pending.type === 'login') {
+		this._register(
+			this.debugger.registerCommandInterceptor((method, params, session) => {
+				if (session?.targetId !== this.debugger.targetId) {
 					return undefined;
 				}
-				const response = params as { accept: boolean; promptText?: string };
-				return this.dialogs.respond(pending.requestId, response) ? Promise.resolve({}) : Promise.reject(new Error('The dialog is no longer pending'));
-			}
-			return undefined;
-		}));
+				if (method === 'Page.handleJavaScriptDialog') {
+					const pending = this.dialogs.pendingDialog;
+					if (!pending || pending.type === 'login') {
+						return undefined;
+					}
+					const response = params as { accept: boolean; promptText?: string };
+					return this.dialogs.respond(pending.requestId, response)
+						? Promise.resolve({})
+						: Promise.reject(new Error('The dialog is no longer pending'));
+				}
+				return undefined;
+			})
+		);
 	}
 
 	get audiences(): readonly IBrowserViewAudience[] {
@@ -814,7 +894,10 @@ export class BrowserView extends Disposable {
 	}
 
 	setAudiences(audiences: readonly IBrowserViewAudience[]): void {
-		if (audiences.length === this._audiences.length && audiences.every(audience => this._audiences.some(candidate => equalsBrowserViewAudience(candidate, audience)))) {
+		if (
+			audiences.length === this._audiences.length &&
+			audiences.every(audience => this._audiences.some(candidate => equalsBrowserViewAudience(candidate, audience)))
+		) {
 			return;
 		}
 
@@ -935,7 +1018,15 @@ export class BrowserView extends Disposable {
 	}
 
 	private _redirectPinnedNavigation(url: string): boolean {
-		if (!this.associatedResource || isBrowserViewAssociatedResourceNavigation(this.associatedResource, url, this.session.network, getBrowserViewPathComparer(this.session.isPathCaseSensitive))) {
+		if (
+			!this.associatedResource ||
+			isBrowserViewAssociatedResourceNavigation(
+				this.associatedResource,
+				url,
+				this.session.network,
+				getBrowserViewPathComparer(this.session.isPathCaseSensitive)
+			)
+		) {
 			return false;
 		}
 
@@ -1080,7 +1171,7 @@ export class BrowserView extends Disposable {
 		}
 		try {
 			// The frontend marks its dock side on <body>; it has none while undocked.
-			const { dockSide, pageOrigin } = await devTools.executeJavaScript(`(() => {
+			const { dockSide, pageOrigin } = (await devTools.executeJavaScript(`(() => {
 				const dockSide = ['left', 'right', 'bottom'].find(side => document.body.classList.contains(side)) ?? 'undocked';
 				// DeviceModeView hosts the InspectedPagePlaceholder as its direct child.
 				const pageRect = document.querySelector('.device-mode-view > .vbox')?.getBoundingClientRect();
@@ -1089,7 +1180,7 @@ export class BrowserView extends Disposable {
 					y: Math.round(pageRect.y * devicePixelRatio)
 				};
 				return { dockSide, pageOrigin };
-			})()`) as { dockSide: BrowserViewDevToolsDockSide | 'undocked'; pageOrigin?: { x: number; y: number } };
+			})()`)) as { dockSide: BrowserViewDevToolsDockSide | 'undocked'; pageOrigin?: { x: number; y: number } };
 			if (dockSide === 'undocked') {
 				return pageImage;
 			}
@@ -1105,7 +1196,10 @@ export class BrowserView extends Disposable {
 				dockSide,
 				pageOrigin
 			);
-			return nativeImage.createFromBitmap(Buffer.from(composed.data.buffer, composed.data.byteOffset, composed.data.byteLength), { width: composed.width, height: composed.height });
+			return nativeImage.createFromBitmap(Buffer.from(composed.data.buffer, composed.data.byteOffset, composed.data.byteLength), {
+				width: composed.width,
+				height: composed.height
+			});
 		} catch (error) {
 			this.logService.warn('Failed to capture DevTools for browser view screenshot', error);
 			return pageImage;
@@ -1114,7 +1208,7 @@ export class BrowserView extends Disposable {
 
 	// Capture a screenshot of the full scrollable document (beyond the viewport) via CDP.
 	private async _captureFullPageScreenshot(format: 'jpeg' | 'png', quality: number): Promise<VSBuffer> {
-		const metrics = await this.debugger.sendCommand('Page.getLayoutMetrics') as { cssContentSize?: { width: number; height: number } };
+		const metrics = (await this.debugger.sendCommand('Page.getLayoutMetrics')) as { cssContentSize?: { width: number; height: number } };
 		// Size in CSS pixels
 		const size = metrics.cssContentSize;
 		if (!size) {
@@ -1136,7 +1230,7 @@ export class BrowserView extends Disposable {
 		const maxClipDimension = BrowserView.MAX_FULL_PAGE_SCREENSHOT_DIMENSION / Math.max(devicePixelRatio, 1);
 		const scale = Math.min(1, maxClipDimension / Math.max(clipWidth, clipHeight));
 		try {
-			const result = await this.debugger.sendCommand('Page.captureScreenshot', {
+			const result = (await this.debugger.sendCommand('Page.captureScreenshot', {
 				format,
 				...(format === 'jpeg' ? { quality } : {}),
 				captureBeyondViewport: true,
@@ -1148,7 +1242,7 @@ export class BrowserView extends Disposable {
 				//   clipped by that amount (this also happens when no clip parameter is provided; ideally it should be fixed upstream
 				//   in Chromium).
 				clip: { x: 0, y: 0, width: clipWidth, height: clipHeight, scale }
-			}) as { data: string };
+			})) as { data: string };
 			return VSBuffer.wrap(Buffer.from(result.data, 'base64'));
 		} finally {
 			// `Page.captureScreenshot` with `captureBeyondViewport` resets and
@@ -1221,7 +1315,9 @@ export class BrowserView extends Disposable {
 		}
 		try {
 			// Uses our preloaded contextBridge-exposed API.
-			return await this._view.webContents.executeJavaScriptInIsolatedWorld(browserViewIsolatedWorldId, [{ code: 'window.browserViewAPI?.getSelectedText?.() ?? ""' }]);
+			return await this._view.webContents.executeJavaScriptInIsolatedWorld(browserViewIsolatedWorldId, [
+				{ code: 'window.browserViewAPI?.getSelectedText?.() ?? ""' }
+			]);
 		} catch {
 			return '';
 		}

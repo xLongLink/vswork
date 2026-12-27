@@ -52,9 +52,8 @@ export class InsertCodeBlockOperation {
 		@ILanguageService private readonly languageService: ILanguageService,
 		@IDialogService private readonly dialogService: IDialogService,
 		@IAiEditTelemetryService private readonly aiEditTelemetryService: IAiEditTelemetryService,
-		@IChatSessionsService private readonly chatSessionsService: IChatSessionsService,
-	) {
-	}
+		@IChatSessionsService private readonly chatSessionsService: IChatSessionsService
+	) {}
 
 	public async run(context: ICodeBlockActionContext) {
 		let inserted = false;
@@ -66,7 +65,12 @@ export class InsertCodeBlockOperation {
 			if (activeNotebookEditor) {
 				inserted = await this.handleNotebookEditor(activeNotebookEditor, context);
 			} else {
-				this.notify(localize('insertCodeBlock.noActiveEditor', "To insert the code block, open a code editor or notebook editor and set the cursor at the location where to insert the code block."));
+				this.notify(
+					localize(
+						'insertCodeBlock.noActiveEditor',
+						'To insert the code block, open a code editor or notebook editor and set the cursor at the location where to insert the code block.'
+					)
+				);
 			}
 		}
 
@@ -79,7 +83,7 @@ export class InsertCodeBlockOperation {
 				totalCharacters: context.code.length,
 				totalLines: context.code.split('\n').length,
 				languageId: context.languageId,
-				modelId: request?.modelId ?? '',
+				modelId: request?.modelId ?? ''
 			});
 
 			const codeBlockInfo = context.element.model.codeBlockInfos?.at(context.codeBlockIndex);
@@ -98,14 +102,14 @@ export class InsertCodeBlockOperation {
 				sourceRequestId: requestId,
 				...getChatSessionTelemetryIds(context.element.sessionResource),
 				isAgentHostSession: isAgentHostSessionResource(context.element.sessionResource),
-				provider: getAgentHostProviderForTelemetry(getChatSessionType(context.element.sessionResource), this.chatSessionsService),
+				provider: getAgentHostProviderForTelemetry(getChatSessionType(context.element.sessionResource), this.chatSessionsService)
 			});
 		}
 	}
 
 	private async handleNotebookEditor(notebookEditor: IActiveNotebookEditor, codeBlockContext: ICodeBlockActionContext): Promise<boolean> {
 		if (notebookEditor.isReadOnly) {
-			this.notify(localize('insertCodeBlock.readonlyNotebook', "Cannot insert the code block to read-only notebook editor."));
+			this.notify(localize('insertCodeBlock.readonlyNotebook', 'Cannot insert the code block to read-only notebook editor.'));
 			return false;
 		}
 		const focusRange = notebookEditor.getFocus();
@@ -116,7 +120,7 @@ export class InsertCodeBlockOperation {
 	private async handleTextEditor(codeEditor: IActiveCodeEditor, codeBlockContext: ICodeBlockActionContext): Promise<boolean> {
 		const activeModel = codeEditor.getModel();
 		if (isReadOnly(activeModel, this.textFileService)) {
-			this.notify(localize('insertCodeBlock.readonly', "Cannot insert the code block to read-only code editor."));
+			this.notify(localize('insertCodeBlock.readonly', 'Cannot insert the code block to read-only code editor.'));
 			return false;
 		}
 
@@ -125,7 +129,10 @@ export class InsertCodeBlockOperation {
 
 		const edits = [new ResourceTextEdit(activeModel.uri, { range, text })];
 		const result = await this.bulkEditService.apply(edits);
-		this.codeEditorService.listCodeEditors().find(editor => isEqual(editor.getModel()?.uri, activeModel.uri))?.focus();
+		this.codeEditorService
+			.listCodeEditors()
+			.find(editor => isEqual(editor.getModel()?.uri, activeModel.uri))
+			?.focus();
 		return result.isApplied;
 	}
 
@@ -138,7 +145,6 @@ export class InsertCodeBlockOperation {
 type IComputeEditsResult = { readonly editsProposed: boolean; readonly codeMapper?: string };
 
 export class ApplyCodeBlockOperation {
-
 	constructor(
 		@IEditorService private readonly editorService: IEditorService,
 		@ITextFileService private readonly textFileService: ITextFileService,
@@ -151,9 +157,8 @@ export class ApplyCodeBlockOperation {
 		@IQuickInputService private readonly quickInputService: IQuickInputService,
 		@ILabelService private readonly labelService: ILabelService,
 		@IInstantiationService private readonly instantiationService: IInstantiationService,
-		@INotebookService private readonly notebookService: INotebookService,
-	) {
-	}
+		@INotebookService private readonly notebookService: INotebookService
+	) {}
 
 	public async run(context: ICodeBlockActionContext): Promise<void> {
 		let activeEditorControl = getEditableActiveCodeEditor(this.editorService);
@@ -172,7 +177,7 @@ export class ApplyCodeBlockOperation {
 					this.tryToRevealCodeBlock(codeEditor, context.code);
 					activeEditorControl = codeEditor;
 				} else {
-					this.notify(localize('applyCodeBlock.errorOpeningFile', "Failed to open {0} in a code editor.", codemapperUri.toString()));
+					this.notify(localize('applyCodeBlock.errorOpeningFile', 'Failed to open {0} in a code editor.', codemapperUri.toString()));
 					return;
 				}
 			} catch (e) {
@@ -199,7 +204,7 @@ export class ApplyCodeBlockOperation {
 			if (activeNotebookEditor) {
 				result = await this.handleNotebookEditor(activeNotebookEditor, context.chatSessionResource, context.code);
 			} else {
-				this.notify(localize('applyCodeBlock.noActiveEditor', "To apply this code block, open a code or notebook editor."));
+				this.notify(localize('applyCodeBlock.noActiveEditor', 'To apply this code block, open a code or notebook editor.'));
 			}
 		}
 
@@ -214,18 +219,27 @@ export class ApplyCodeBlockOperation {
 				editsProposed: !!result?.editsProposed,
 				totalLines: context.code.split('\n').length,
 				modelId: request?.modelId ?? '',
-				languageId: context.languageId,
+				languageId: context.languageId
 			});
 		}
 	}
 
 	private async evaluateURIToUse(resource: URI | undefined, activeEditorControl: IActiveCodeEditor | undefined): Promise<URI | undefined> {
-		if (resource && await this.fileService.exists(resource)) {
+		if (resource && (await this.fileService.exists(resource))) {
 			return resource;
 		}
 
-		const activeEditorOption = activeEditorControl?.getModel().uri ? { label: localize('activeEditor', "Active editor '{0}'", this.labelService.getUriLabel(activeEditorControl.getModel().uri, { relative: true })), id: 'activeEditor' } : undefined;
-		const untitledEditorOption = { label: localize('newUntitledFile', "New untitled editor"), id: 'newUntitledFile' };
+		const activeEditorOption = activeEditorControl?.getModel().uri
+			? {
+					label: localize(
+						'activeEditor',
+						"Active editor '{0}'",
+						this.labelService.getUriLabel(activeEditorControl.getModel().uri, { relative: true })
+					),
+					id: 'activeEditor'
+				}
+			: undefined;
+		const untitledEditorOption = { label: localize('newUntitledFile', 'New untitled editor'), id: 'newUntitledFile' };
 
 		const options = [];
 		if (resource) {
@@ -243,7 +257,10 @@ export class ApplyCodeBlockOperation {
 			options.push(untitledEditorOption);
 		}
 
-		const selected = options.length > 1 ? await this.quickInputService.pick(options, { placeHolder: localize('selectOption', "Select where to apply the code block") }) : options[0];
+		const selected =
+			options.length > 1
+				? await this.quickInputService.pick(options, { placeHolder: localize('selectOption', 'Select where to apply the code block') })
+				: options[0];
 		if (selected) {
 			switch (selected.id) {
 				case 'createFile':
@@ -251,7 +268,7 @@ export class ApplyCodeBlockOperation {
 						try {
 							await this.fileService.writeFile(resource, VSBuffer.fromString(''));
 						} catch (error) {
-							this.notify(localize('applyCodeBlock.fileWriteError', "Failed to create file: {0}", error.message));
+							this.notify(localize('applyCodeBlock.fileWriteError', 'Failed to create file: {0}', error.message));
 							return URI.from({ scheme: 'untitled', path: resource.path });
 						}
 					}
@@ -265,16 +282,20 @@ export class ApplyCodeBlockOperation {
 		return undefined;
 	}
 
-	private async handleNotebookEditor(notebookEditor: IActiveNotebookEditor, chatSessionResource: URI | undefined, code: string): Promise<IComputeEditsResult | undefined> {
+	private async handleNotebookEditor(
+		notebookEditor: IActiveNotebookEditor,
+		chatSessionResource: URI | undefined,
+		code: string
+	): Promise<IComputeEditsResult | undefined> {
 		if (notebookEditor.isReadOnly) {
-			this.notify(localize('applyCodeBlock.readonlyNotebook', "Cannot apply code block to read-only notebook editor."));
+			this.notify(localize('applyCodeBlock.readonlyNotebook', 'Cannot apply code block to read-only notebook editor.'));
 			return undefined;
 		}
 		const uri = notebookEditor.textModel.uri;
 		const codeBlock = { code, resource: uri, markdownBeforeBlock: undefined };
 		const codeMapper = this.codeMapperService.providers[0]?.displayName;
 		if (!codeMapper) {
-			this.notify(localize('applyCodeBlock.noCodeMapper', "No code mapper available."));
+			this.notify(localize('applyCodeBlock.noCodeMapper', 'No code mapper available.'));
 			return undefined;
 		}
 		let editsProposed = false;
@@ -283,7 +304,7 @@ export class ApplyCodeBlockOperation {
 			const iterable = await this.progressService.withProgress<AsyncIterable<[URI, TextEdit[]] | ICellEditOperation[]>>(
 				{ location: ProgressLocation.Notification, delay: 500, sticky: true, cancellable: true },
 				async progress => {
-					progress.report({ message: localize('applyCodeBlock.progress', "Applying code block using {0}...", codeMapper) });
+					progress.report({ message: localize('applyCodeBlock.progress', 'Applying code block using {0}...', codeMapper) });
 					const editsIterable = this.getNotebookEdits(codeBlock, chatSessionResource, cancellationTokenSource.token);
 					return await this.waitForFirstElement(editsIterable);
 				},
@@ -292,7 +313,7 @@ export class ApplyCodeBlockOperation {
 			editsProposed = await this.applyNotebookEditsWithInlinePreview(iterable, uri, cancellationTokenSource);
 		} catch (e) {
 			if (!isCancellationError(e)) {
-				this.notify(localize('applyCodeBlock.error', "Failed to apply code block: {0}", e.message));
+				this.notify(localize('applyCodeBlock.error', 'Failed to apply code block: {0}', e.message));
 			}
 		} finally {
 			cancellationTokenSource.dispose();
@@ -304,10 +325,15 @@ export class ApplyCodeBlockOperation {
 		};
 	}
 
-	private async handleTextEditor(codeEditor: IActiveCodeEditor, chatSessionResource: URI | undefined, code: string, applyCodeBlockSuggestionId: EditSuggestionId | undefined): Promise<IComputeEditsResult | undefined> {
+	private async handleTextEditor(
+		codeEditor: IActiveCodeEditor,
+		chatSessionResource: URI | undefined,
+		code: string,
+		applyCodeBlockSuggestionId: EditSuggestionId | undefined
+	): Promise<IComputeEditsResult | undefined> {
 		const activeModel = codeEditor.getModel();
 		if (isReadOnly(activeModel, this.textFileService)) {
-			this.notify(localize('applyCodeBlock.readonly', "Cannot apply code block to read-only file."));
+			this.notify(localize('applyCodeBlock.readonly', 'Cannot apply code block to read-only file.'));
 			return undefined;
 		}
 
@@ -315,7 +341,7 @@ export class ApplyCodeBlockOperation {
 
 		const codeMapper = this.codeMapperService.providers[0]?.displayName;
 		if (!codeMapper) {
-			this.notify(localize('applyCodeBlock.noCodeMapper', "No code mapper available."));
+			this.notify(localize('applyCodeBlock.noCodeMapper', 'No code mapper available.'));
 			return undefined;
 		}
 		let editsProposed = false;
@@ -324,7 +350,7 @@ export class ApplyCodeBlockOperation {
 			const iterable = await this.progressService.withProgress<AsyncIterable<TextEdit[]>>(
 				{ location: ProgressLocation.Notification, delay: 500, sticky: true, cancellable: true },
 				async progress => {
-					progress.report({ message: localize('applyCodeBlock.progress', "Applying code block using {0}...", codeMapper) });
+					progress.report({ message: localize('applyCodeBlock.progress', 'Applying code block using {0}...', codeMapper) });
 					const editsIterable = this.getTextEdits(codeBlock, chatSessionResource, cancellationTokenSource.token);
 					return await this.waitForFirstElement(editsIterable);
 				},
@@ -333,7 +359,7 @@ export class ApplyCodeBlockOperation {
 			editsProposed = await this.applyWithInlinePreview(iterable, codeEditor, cancellationTokenSource, applyCodeBlockSuggestionId);
 		} catch (e) {
 			if (!isCancellationError(e)) {
-				this.notify(localize('applyCodeBlock.error', "Failed to apply code block: {0}", e.message));
+				this.notify(localize('applyCodeBlock.error', 'Failed to apply code block: {0}', e.message));
 			}
 		} finally {
 			cancellationTokenSource.dispose();
@@ -349,7 +375,7 @@ export class ApplyCodeBlockOperation {
 		return new AsyncIterableProducer<TextEdit[]>(async executor => {
 			const request: ICodeMapperRequest = {
 				codeBlocks: [codeBlock],
-				chatSessionResource,
+				chatSessionResource
 			};
 			const response: ICodeMapperResponse = {
 				textEdit: (target: URI, edit: TextEdit[]) => {
@@ -357,7 +383,7 @@ export class ApplyCodeBlockOperation {
 				},
 				notebookEdit(_resource, _edit) {
 					//
-				},
+				}
 			};
 			const result = await this.codeMapperService.mapCode(request, response, token);
 			if (result?.errorMessage) {
@@ -366,7 +392,11 @@ export class ApplyCodeBlockOperation {
 		});
 	}
 
-	private getNotebookEdits(codeBlock: ICodeMapperCodeBlock, chatSessionResource: URI | undefined, token: CancellationToken): AsyncIterable<[URI, TextEdit[]] | ICellEditOperation[]> {
+	private getNotebookEdits(
+		codeBlock: ICodeMapperCodeBlock,
+		chatSessionResource: URI | undefined,
+		token: CancellationToken
+	): AsyncIterable<[URI, TextEdit[]] | ICellEditOperation[]> {
 		return new AsyncIterableProducer<[URI, TextEdit[]] | ICellEditOperation[]>(async executor => {
 			const request: ICodeMapperRequest = {
 				codeBlocks: [codeBlock],
@@ -379,7 +409,7 @@ export class ApplyCodeBlockOperation {
 				},
 				notebookEdit(_resource, edit) {
 					executor.emitOne(edit);
-				},
+				}
 			};
 			const result = await this.codeMapperService.mapCode(request, response, token);
 			if (result?.errorMessage) {
@@ -410,11 +440,20 @@ export class ApplyCodeBlockOperation {
 		};
 	}
 
-	private async applyWithInlinePreview(edits: AsyncIterable<TextEdit[]>, codeEditor: IActiveCodeEditor, tokenSource: CancellationTokenSource, applyCodeBlockSuggestionId: EditSuggestionId | undefined): Promise<boolean> {
+	private async applyWithInlinePreview(
+		edits: AsyncIterable<TextEdit[]>,
+		codeEditor: IActiveCodeEditor,
+		tokenSource: CancellationTokenSource,
+		applyCodeBlockSuggestionId: EditSuggestionId | undefined
+	): Promise<boolean> {
 		return this.instantiationService.invokeFunction(reviewEdits, codeEditor, edits, tokenSource.token, applyCodeBlockSuggestionId);
 	}
 
-	private async applyNotebookEditsWithInlinePreview(edits: AsyncIterable<[URI, TextEdit[]] | ICellEditOperation[]>, uri: URI, tokenSource: CancellationTokenSource): Promise<boolean> {
+	private async applyNotebookEditsWithInlinePreview(
+		edits: AsyncIterable<[URI, TextEdit[]] | ICellEditOperation[]>,
+		uri: URI,
+		tokenSource: CancellationTokenSource
+	): Promise<boolean> {
 		return this.instantiationService.invokeFunction(reviewNotebookEdits, uri, edits, tokenSource.token);
 	}
 
@@ -432,7 +471,6 @@ export class ApplyCodeBlockOperation {
 		//this.notificationService.notify({ severity: Severity.Info, message });
 		this.dialogService.info(message);
 	}
-
 }
 
 function notifyUserAction(chatService: IChatService, context: ICodeBlockActionContext, action: ChatUserAction) {
@@ -500,7 +538,8 @@ function reindent(codeBlockContent: string, model: ITextModel, seletionStartLine
 
 	// find the smallest indent level in the code block
 	const newContentIndentLevel = indents.reduce<number>((min, indent, index) => {
-		if (indent.length !== newContent[index].length) { // ignore empty lines
+		if (indent.length !== newContent[index].length) {
+			// ignore empty lines
 			return Math.min(indent.level, min);
 		}
 		return min;

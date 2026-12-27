@@ -14,7 +14,12 @@ import { ContextKeyExpr } from '../../../../../../platform/contextkey/common/con
 import { ServicesAccessor } from '../../../../../../platform/instantiation/common/instantiation.js';
 import { Registry } from '../../../../../../platform/registry/common/platform.js';
 import { ActiveEditorContext } from '../../../../../common/contextkeys.js';
-import { INotebookCellToolbarActionContext, INotebookCommandContext, NotebookMultiCellAction, NOTEBOOK_ACTIONS_CATEGORY } from '../../controller/coreActions.js';
+import {
+	INotebookCellToolbarActionContext,
+	INotebookCommandContext,
+	NotebookMultiCellAction,
+	NOTEBOOK_ACTIONS_CATEGORY
+} from '../../controller/coreActions.js';
 import { IBaseCellEditorOptions, ICellViewModel } from '../../notebookBrowser.js';
 import { NOTEBOOK_CELL_LINE_NUMBERS, NOTEBOOK_EDITOR_FOCUSED } from '../../../common/notebookContextKeys.js';
 import { CellContentPart } from '../cellPart.js';
@@ -30,7 +35,7 @@ import { IEditorViewBackgrounds } from '../../../../../../editor/common/config/e
  */
 export const cellEditorViewBackgrounds: IEditorViewBackgrounds = {
 	content: 'notebook.cellEditorBackground',
-	gutter: 'notebook.cellEditorBackground',
+	gutter: 'notebook.cellEditorBackground'
 };
 
 //todo@Yoyokrazy implenets is needed or not?
@@ -80,12 +85,15 @@ export class CellEditorOptions extends CellContentPart implements ITextModelUpda
 	constructor(
 		private readonly base: IBaseCellEditorOptions,
 		readonly notebookOptions: NotebookOptions,
-		readonly configurationService: IConfigurationService) {
+		readonly configurationService: IConfigurationService
+	) {
 		super();
 
-		this._register(base.onDidChange(() => {
-			this._recomputeOptions();
-		}));
+		this._register(
+			base.onDidChange(() => {
+				this._recomputeOptions();
+			})
+		);
 
 		this._value = this._computeEditorOptions();
 	}
@@ -154,7 +162,7 @@ export class CellEditorOptions extends CellContentPart implements ITextModelUpda
 
 		return {
 			...value,
-			...overrides,
+			...overrides
 		};
 	}
 
@@ -198,91 +206,97 @@ Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Configuration).regis
 			type: 'string',
 			enum: ['off', 'on'],
 			default: 'off',
-			markdownDescription: localize('notebook.lineNumbers', "Controls the display of line numbers in the cell editor.")
+			markdownDescription: localize('notebook.lineNumbers', 'Controls the display of line numbers in the cell editor.')
 		}
 	}
 });
 
-registerAction2(class ToggleLineNumberAction extends Action2 {
-	constructor() {
-		super({
-			id: 'notebook.toggleLineNumbers',
-			title: localize2('notebook.toggleLineNumbers', 'Toggle Notebook Line Numbers'),
-			shortTitle: localize2('notebook.toggleLineNumbers.short', 'Line Numbers'),
-			precondition: NOTEBOOK_EDITOR_FOCUSED,
-			menu: [
-				{
-					id: MenuId.NotebookToolbar,
-					group: 'notebookLayout',
-					order: 2,
-					when: ContextKeyExpr.equals('config.notebook.globalToolbar', true)
-				}],
-			category: NOTEBOOK_ACTIONS_CATEGORY,
-			f1: true,
-			toggled: {
-				condition: ContextKeyExpr.notEquals('config.notebook.lineNumbers', 'off'),
-				title: localize('notebook.showLineNumbers', "Line Numbers"),
-			}
-		});
-	}
-
-	async run(accessor: ServicesAccessor): Promise<void> {
-		const configurationService = accessor.get(IConfigurationService);
-		const renderLiNumbers = configurationService.getValue<'on' | 'off'>('notebook.lineNumbers') === 'on';
-
-		if (renderLiNumbers) {
-			configurationService.updateValue('notebook.lineNumbers', 'off');
-		} else {
-			configurationService.updateValue('notebook.lineNumbers', 'on');
-		}
-	}
-});
-
-registerAction2(class ToggleActiveLineNumberAction extends NotebookMultiCellAction {
-	constructor() {
-		super({
-			id: 'notebook.cell.toggleLineNumbers',
-			title: localize('notebook.cell.toggleLineNumbers.title', "Show Cell Line Numbers"),
-			precondition: ActiveEditorContext.isEqualTo(NOTEBOOK_EDITOR_ID),
-			menu: [{
-				id: MenuId.NotebookCellTitle,
-				group: 'View',
-				order: 1
-			}],
-			toggled: ContextKeyExpr.or(
-				NOTEBOOK_CELL_LINE_NUMBERS.isEqualTo('on'),
-				ContextKeyExpr.and(NOTEBOOK_CELL_LINE_NUMBERS.isEqualTo('inherit'), ContextKeyExpr.equals('config.notebook.lineNumbers', 'on'))
-			)
-		});
-	}
-
-	async runWithContext(accessor: ServicesAccessor, context: INotebookCommandContext | INotebookCellToolbarActionContext): Promise<void> {
-		if (context.ui) {
-			this.updateCell(accessor.get(IConfigurationService), context.cell);
-		} else {
-			const configurationService = accessor.get(IConfigurationService);
-			context.selectedCells.forEach(cell => {
-				this.updateCell(configurationService, cell);
+registerAction2(
+	class ToggleLineNumberAction extends Action2 {
+		constructor() {
+			super({
+				id: 'notebook.toggleLineNumbers',
+				title: localize2('notebook.toggleLineNumbers', 'Toggle Notebook Line Numbers'),
+				shortTitle: localize2('notebook.toggleLineNumbers.short', 'Line Numbers'),
+				precondition: NOTEBOOK_EDITOR_FOCUSED,
+				menu: [
+					{
+						id: MenuId.NotebookToolbar,
+						group: 'notebookLayout',
+						order: 2,
+						when: ContextKeyExpr.equals('config.notebook.globalToolbar', true)
+					}
+				],
+				category: NOTEBOOK_ACTIONS_CATEGORY,
+				f1: true,
+				toggled: {
+					condition: ContextKeyExpr.notEquals('config.notebook.lineNumbers', 'off'),
+					title: localize('notebook.showLineNumbers', 'Line Numbers')
+				}
 			});
 		}
+
+		async run(accessor: ServicesAccessor): Promise<void> {
+			const configurationService = accessor.get(IConfigurationService);
+			const renderLiNumbers = configurationService.getValue<'on' | 'off'>('notebook.lineNumbers') === 'on';
+
+			if (renderLiNumbers) {
+				configurationService.updateValue('notebook.lineNumbers', 'off');
+			} else {
+				configurationService.updateValue('notebook.lineNumbers', 'on');
+			}
+		}
 	}
+);
 
-	private updateCell(configurationService: IConfigurationService, cell: ICellViewModel) {
-		const renderLineNumbers = configurationService.getValue<'on' | 'off'>('notebook.lineNumbers') === 'on';
-		const cellLineNumbers = cell.lineNumbers;
-		// 'on', 'inherit' 	-> 'on'
-		// 'on', 'off'		-> 'off'
-		// 'on', 'on'		-> 'on'
-		// 'off', 'inherit'	-> 'off'
-		// 'off', 'off'		-> 'off'
-		// 'off', 'on'		-> 'on'
-		const currentLineNumberIsOn = cellLineNumbers === 'on' || (cellLineNumbers === 'inherit' && renderLineNumbers);
-
-		if (currentLineNumberIsOn) {
-			cell.lineNumbers = 'off';
-		} else {
-			cell.lineNumbers = 'on';
+registerAction2(
+	class ToggleActiveLineNumberAction extends NotebookMultiCellAction {
+		constructor() {
+			super({
+				id: 'notebook.cell.toggleLineNumbers',
+				title: localize('notebook.cell.toggleLineNumbers.title', 'Show Cell Line Numbers'),
+				precondition: ActiveEditorContext.isEqualTo(NOTEBOOK_EDITOR_ID),
+				menu: [
+					{
+						id: MenuId.NotebookCellTitle,
+						group: 'View',
+						order: 1
+					}
+				],
+				toggled: ContextKeyExpr.or(
+					NOTEBOOK_CELL_LINE_NUMBERS.isEqualTo('on'),
+					ContextKeyExpr.and(NOTEBOOK_CELL_LINE_NUMBERS.isEqualTo('inherit'), ContextKeyExpr.equals('config.notebook.lineNumbers', 'on'))
+				)
+			});
 		}
 
+		async runWithContext(accessor: ServicesAccessor, context: INotebookCommandContext | INotebookCellToolbarActionContext): Promise<void> {
+			if (context.ui) {
+				this.updateCell(accessor.get(IConfigurationService), context.cell);
+			} else {
+				const configurationService = accessor.get(IConfigurationService);
+				context.selectedCells.forEach(cell => {
+					this.updateCell(configurationService, cell);
+				});
+			}
+		}
+
+		private updateCell(configurationService: IConfigurationService, cell: ICellViewModel) {
+			const renderLineNumbers = configurationService.getValue<'on' | 'off'>('notebook.lineNumbers') === 'on';
+			const cellLineNumbers = cell.lineNumbers;
+			// 'on', 'inherit' 	-> 'on'
+			// 'on', 'off'		-> 'off'
+			// 'on', 'on'		-> 'on'
+			// 'off', 'inherit'	-> 'off'
+			// 'off', 'off'		-> 'off'
+			// 'off', 'on'		-> 'on'
+			const currentLineNumberIsOn = cellLineNumbers === 'on' || (cellLineNumbers === 'inherit' && renderLineNumbers);
+
+			if (currentLineNumberIsOn) {
+				cell.lineNumbers = 'off';
+			} else {
+				cell.lineNumbers = 'on';
+			}
+		}
 	}
-});
+);

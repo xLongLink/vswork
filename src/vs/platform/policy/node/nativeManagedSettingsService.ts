@@ -22,11 +22,10 @@ export type NativePolicyWatcherFactory = (
 	productName: string,
 	policies: Record<string, { type: 'string' | 'number' | 'boolean' }>,
 	onDidChange: (update: Record<string, PolicyValue | undefined>) => void,
-	options?: INativePolicyWatcherOptions,
+	options?: INativePolicyWatcherOptions
 ) => Watcher;
 
 export class NativeManagedSettingsService extends Disposable implements INativeManagedSettingsService {
-
 	readonly _serviceBrand: undefined;
 
 	private readonly throttler = this._register(new Throttler());
@@ -47,7 +46,7 @@ export class NativeManagedSettingsService extends Disposable implements INativeM
 		@ILogService private readonly logService: ILogService,
 		private readonly productName: string,
 		private readonly watcherOptions?: INativePolicyWatcherOptions,
-		private readonly watcherFactory?: NativePolicyWatcherFactory,
+		private readonly watcherFactory?: NativePolicyWatcherFactory
 	) {
 		super();
 	}
@@ -60,7 +59,7 @@ export class NativeManagedSettingsService extends Disposable implements INativeM
 	async updatePolicyDefinitions(policyDefinitions: IStringDictionary<PolicyDefinition>): Promise<ManagedSettingsData> {
 		const managedSettings = {
 			...collectManagedSettingsDefinitions(policyDefinitions),
-			...MANAGED_SETTINGS_CONTROL_DEFINITIONS,
+			...MANAGED_SETTINGS_CONTROL_DEFINITIONS
 		};
 
 		if (equals(this.watchedSettings, managedSettings)) {
@@ -109,7 +108,9 @@ export class NativeManagedSettingsService extends Disposable implements INativeM
 
 	private async updateWatcher(): Promise<void> {
 		const managedSettingDefinitions = this.getManagedSettingDefinitions();
-		this.logService.trace(`NativeManagedSettingsService#updateWatcher - Found ${Object.keys(managedSettingDefinitions).length} managed-settings definitions`);
+		this.logService.trace(
+			`NativeManagedSettingsService#updateWatcher - Found ${Object.keys(managedSettingDefinitions).length} managed-settings definitions`
+		);
 		if (Object.keys(managedSettingDefinitions).length === 0) {
 			this.watcher.clear();
 			const hadManagedSettings = this.managedSettingsValues.size > 0;
@@ -120,19 +121,29 @@ export class NativeManagedSettingsService extends Disposable implements INativeM
 			return;
 		}
 
-		const { createWatcher } = this.watcherFactory ? { createWatcher: this.watcherFactory } : (await import('@vscode/policy-watcher') as { createWatcher: NativePolicyWatcherFactory });
-		await this.throttler.queue(() => new Promise<void>((c, e) => {
-			try {
-				this.logService.trace(`Creating native managed-settings watcher for productName ${this.productName}`);
-				this.watcher.value = createWatcher(this.productName, managedSettingDefinitions, update => {
-					this._onDidManagedSettingsChange(update as Record<string, PolicyValue | undefined>);
-					c();
-				}, this.watcherOptions);
-			} catch (err) {
-				this.logService.error(`NativeManagedSettingsService#updateWatcher - Error creating watcher:`, err);
-				e(err);
-			}
-		}));
+		const { createWatcher } = this.watcherFactory
+			? { createWatcher: this.watcherFactory }
+			: ((await import('@vscode/policy-watcher')) as { createWatcher: NativePolicyWatcherFactory });
+		await this.throttler.queue(
+			() =>
+				new Promise<void>((c, e) => {
+					try {
+						this.logService.trace(`Creating native managed-settings watcher for productName ${this.productName}`);
+						this.watcher.value = createWatcher(
+							this.productName,
+							managedSettingDefinitions,
+							update => {
+								this._onDidManagedSettingsChange(update as Record<string, PolicyValue | undefined>);
+								c();
+							},
+							this.watcherOptions
+						);
+					} catch (err) {
+						this.logService.error(`NativeManagedSettingsService#updateWatcher - Error creating watcher:`, err);
+						e(err);
+					}
+				})
+		);
 	}
 
 	/**

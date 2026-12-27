@@ -22,7 +22,6 @@ import { IChatWindowLook } from './chatWindow.js';
  * window's services and look, and closed with the window.
  */
 export class ChatWindowPartFactory extends Disposable implements IPartGridPartFactory {
-
 	private counter = 0;
 	private readonly parts = this._register(new DisposableMap<IContentPart>());
 
@@ -31,15 +30,17 @@ export class ChatWindowPartFactory extends Disposable implements IPartGridPartFa
 		private readonly services: ServiceCollection,
 		private readonly look: IChatWindowLook,
 		private readonly closesWithWindow: (editor: EditorInput) => boolean,
-		@IEditorGroupsService private readonly editorGroupsService: IEditorGroupsService,
+		@IEditorGroupsService private readonly editorGroupsService: IEditorGroupsService
 	) {
 		super();
 		// Its parts close as the window unloads before the window lets go of the factory, which ends their own bindings
-		this._register(Event.once(window.onUnload)(() => {
-			for (const part of [...this.parts.keys()]) {
-				part.forceClose();
-			}
-		}));
+		this._register(
+			Event.once(window.onUnload)(() => {
+				for (const part of [...this.parts.keys()]) {
+					part.forceClose();
+				}
+			})
+		);
 	}
 
 	createPart(): { readonly id: string; readonly part: IContentPart } {
@@ -51,16 +52,16 @@ export class ChatWindowPartFactory extends Disposable implements IPartGridPartFa
 		const part = this.editorGroupsService.createEditorPart({
 			container,
 			// Named apart from the window's main part, "Editor", and from each other, such as in announcements and Move Editor to Part
-			label: localize('chatWindow.part', "Editor {0}", number + 1),
+			label: localize('chatWindow.part', 'Editor {0}', number + 1),
 			services: this.services,
-			groupViewOptions: this.look.mainPartGroupViewOptions,
+			groupViewOptions: this.look.mainPartGroupViewOptions
 		});
 
 		const disposables = new DisposableStore();
 		const mainPartOptions = this.look.mainPartOptions;
 		if (mainPartOptions) {
 			const enforced = disposables.add(new MutableDisposable());
-			disposables.add(autorun(reader => enforced.value = part.enforcePartOptions(mainPartOptions.read(reader))));
+			disposables.add(autorun(reader => (enforced.value = part.enforcePartOptions(mainPartOptions.read(reader)))));
 		}
 
 		// Closes with the window, unless it closed first

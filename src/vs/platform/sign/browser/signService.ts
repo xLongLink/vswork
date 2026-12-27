@@ -47,7 +47,7 @@ export class SignService extends AbstractSignService implements ISignService {
 			return {
 				createNewMessage: arg => v.createNewMessage(arg),
 				validate: arg => v.validate(arg),
-				dispose: () => v.free(),
+				dispose: () => v.free()
 			};
 		});
 	}
@@ -66,12 +66,16 @@ export class SignService extends AbstractSignService implements ISignService {
 
 				// todo@connor4312: there seems to be a bug(?) in vscode-loader with
 				// require() not resolving in web once the script loads, so check manually
-				checkInterval.cancelAndSet(() => {
-					if (typeof vsda_web !== 'undefined') {
-						resolve();
-					}
-				}, 50, mainWindow);
-			}).finally(() => checkInterval.dispose()),
+				checkInterval.cancelAndSet(
+					() => {
+						if (typeof vsda_web !== 'undefined') {
+							resolve();
+						}
+					},
+					50,
+					mainWindow
+				);
+			}).finally(() => checkInterval.dispose())
 		]);
 
 		const keyBytes = new TextEncoder().encode(this.productService.serverLicense?.join('\n') || '');

@@ -14,24 +14,18 @@ export class TestEnablementModel implements IEnablementModel {
 	readProfileEnabled(_key: string): boolean {
 		return true;
 	}
-	remove(_key: string): void { }
-	setEnabled(_key: string, _state: ContributionEnablementState): void { }
+	remove(_key: string): void {}
+	setEnabled(_key: string, _state: ContributionEnablementState): void {}
 }
 
 export class TestMcpService implements IMcpService {
 	declare readonly _serviceBrand: undefined;
 	public servers = observableValue<readonly IMcpServer[]>(this, []);
 	public readonly enablementModel: IEnablementModel = new TestEnablementModel();
-	resetCaches(): void {
+	resetCaches(): void {}
+	resetTrust(): void {}
 
-	}
-	resetTrust(): void {
-
-	}
-
-	cancelAutostart(): void {
-
-	}
+	cancelAutostart(): void {}
 
 	autostart() {
 		return observableValue<IAutostartResult>(this, { working: false, starting: [], serversRequiringInteraction: [] });

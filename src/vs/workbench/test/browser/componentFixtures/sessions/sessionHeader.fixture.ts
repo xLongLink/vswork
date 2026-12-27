@@ -35,17 +35,17 @@ interface IMockSessionOptions {
 function createMockSession(options: IMockSessionOptions): ITestSessionWithChat {
 	const capabilities: ISessionCapabilities = {
 		supportsMultipleChats: false,
-		supportsRename: options.supportsRename ?? true,
+		supportsRename: options.supportsRename ?? true
 	};
-	const chat = new class extends mock<IChat>() {
+	const chat = new (class extends mock<IChat>() {
 		override readonly resource = URI.parse(`vscode-chat://chat/${Math.random().toString(36).slice(2)}`);
 		override readonly title: IObservable<string> = constObservable(options.title);
 		override readonly status: IObservable<SessionStatus> = constObservable(options.status ?? SessionStatus.Completed);
 		override readonly isRead: IObservable<boolean> = constObservable(true);
 		override readonly capabilities = constObservable({ canRename: options.supportsRename ?? true, canArchive: false, canDelete: false });
-	}();
+	})();
 
-	return new class extends mock<ITestSessionWithChat>() {
+	return new (class extends mock<ITestSessionWithChat>() {
 		override readonly sessionId = `local:${options.title}`;
 		override readonly resource = URI.parse(`vscode-session://session/${Math.random().toString(36).slice(2)}`);
 		override readonly capabilities = constObservable(capabilities);
@@ -57,11 +57,11 @@ function createMockSession(options: IMockSessionOptions): ITestSessionWithChat {
 		override readonly mainChat: IObservable<IChat> = constObservable(chat);
 		override readonly activeChat: IObservable<IChat> = constObservable(chat);
 		override readonly icon = Codicon.account;
-	}();
+	})();
 }
 
 function createMockListModelService(): ISessionsListModelService {
-	return new class extends mock<ISessionsListModelService>() {
+	return new (class extends mock<ISessionsListModelService>() {
 		override readonly onDidChange = Event.None;
 
 		override getStatusIcon(status: SessionStatus, _isRead: boolean, isArchived: boolean, completedStateIcon?: ThemeIcon): ThemeIcon {
@@ -79,7 +79,7 @@ function createMockListModelService(): ISessionsListModelService {
 					return completedStateIcon ?? { ...Codicon.circleSmallFilled, color: themeColorFromId('agentSessionReadIndicator.foreground') };
 			}
 		}
-	}();
+	})();
 }
 
 /** A chat service whose model of the session's chat has worked for 2m 43s and waits for a confirmation, which keeps that time still. */
@@ -88,13 +88,15 @@ function createChatServiceWithRunningResponse(session: ITestSessionWithChat): IC
 		isIncomplete: constObservable(true),
 		confirmationAdjustedTimestamp: constObservable(1000),
 		isPendingConfirmation: constObservable({ startedWaitingAt: 164_000 }),
-		usageObs: constObservable({ kind: 'usage', promptTokens: 18_000, completionTokens: 310, latestModelCall: { duration: 5000 } }),
+		usageObs: constObservable({ kind: 'usage', promptTokens: 18_000, completionTokens: 310, latestModelCall: { duration: 5000 } })
 	});
 	const chatService = new MockChatService();
-	chatService.addSession(upcastPartial<IChatModel>({
-		sessionResource: session.mainChat.get().resource,
-		lastRequestObs: constObservable(upcastPartial<IChatRequestModel>({ response })),
-	}));
+	chatService.addSession(
+		upcastPartial<IChatModel>({
+			sessionResource: session.mainChat.get().resource,
+			lastRequestObs: constObservable(upcastPartial<IChatRequestModel>({ response }))
+		})
+	);
 	return chatService;
 }
 
@@ -107,11 +109,14 @@ function renderHeader(ctx: ComponentFixtureContext, session: ITestSessionWithCha
 			registerWorkbenchServices(reg);
 			reg.defineInstance(IChatService, responseStats ? createChatServiceWithRunningResponse(session) : new MockChatService());
 			reg.defineInstance(ISessionsListModelService, createMockListModelService());
-			reg.defineInstance(ISessionsManagementService, new class extends mock<ISessionsManagementService>() {
-				override readonly onDidChangeSessions = Event.None;
-				override async renameChat() { }
-			}());
-		},
+			reg.defineInstance(
+				ISessionsManagementService,
+				new (class extends mock<ISessionsManagementService>() {
+					override readonly onDidChangeSessions = Event.None;
+					override async renameChat() {}
+				})()
+			);
+		}
 	});
 
 	if (responseStats) {
@@ -138,53 +143,84 @@ function renderHeader(ctx: ComponentFixtureContext, session: ITestSessionWithCha
 	}
 
 	const header = disposableStore.add(instantiationService.createInstance(SessionHeader));
-	header.setSession(testPaneContentOf(session, () => { }));
+	header.setSession(testPaneContentOf(session, () => {}));
 	headerHost.appendChild(header.element);
 	if (hovered) {
 		header.element.querySelector<HTMLElement>('.chat-composite-bar-session-title')?.classList.add('hovered');
 	}
 }
 
-export default defineThemedFixtureGroup({ path: 'sessions/' }, {
-	SessionHeader_Default: defineComponentFixture({
-		render: ctx => renderHeader(ctx, createMockSession({ title: 'Fix login bug' })),
-	}),
-	SessionHeader_Background: defineComponentFixture({
-		render: ctx => renderHeader(ctx, createMockSession({ title: 'Fix login bug' }), true),
-	}),
-	SessionHeader_InProgress: defineComponentFixture({
-		render: ctx => renderHeader(ctx, createMockSession({
-			title: 'Investigate flaky test',
-			status: SessionStatus.InProgress,
-		})),
-	}),
-	SessionHeader_NeedsInput: defineComponentFixture({
-		render: ctx => renderHeader(ctx, createMockSession({
-			title: 'Update documentation',
-			status: SessionStatus.NeedsInput,
-		})),
-	}),
-	SessionHeader_LongTitle: defineComponentFixture({
-		render: ctx => renderHeader(ctx, createMockSession({
-			title: 'Investigate and fix the flaky integration test in the notebook editor viewport rendering pipeline',
-		})),
-	}),
-	SessionHeader_Hover: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		additionalThemes: ['darkHighContrast', 'lightHighContrast'],
-		expectedVisualDescriptions: ['The pointer is over the editable chat title. In high contrast themes, a dashed active-contrast boundary surrounds the title without outlining the full header.'],
-		render: ctx => renderHeader(ctx, createMockSession({ title: 'Unclear message' }), false, true),
-	}),
-	SessionHeader_ResponseStats: defineComponentFixture({
-		render: ctx => renderHeader(ctx, createMockSession({
-			title: 'Investigate flaky test',
-			status: SessionStatus.InProgress,
-		}), false, false, true),
-	}),
-	SessionHeader_ResponseStatsLongTitle: defineComponentFixture({
-		render: ctx => renderHeader(ctx, createMockSession({
-			title: 'Investigate and fix the flaky integration test in the notebook editor viewport rendering pipeline',
-			status: SessionStatus.InProgress,
-		}), false, false, true),
-	}),
-});
+export default defineThemedFixtureGroup(
+	{ path: 'sessions/' },
+	{
+		SessionHeader_Default: defineComponentFixture({
+			render: ctx => renderHeader(ctx, createMockSession({ title: 'Fix login bug' }))
+		}),
+		SessionHeader_Background: defineComponentFixture({
+			render: ctx => renderHeader(ctx, createMockSession({ title: 'Fix login bug' }), true)
+		}),
+		SessionHeader_InProgress: defineComponentFixture({
+			render: ctx =>
+				renderHeader(
+					ctx,
+					createMockSession({
+						title: 'Investigate flaky test',
+						status: SessionStatus.InProgress
+					})
+				)
+		}),
+		SessionHeader_NeedsInput: defineComponentFixture({
+			render: ctx =>
+				renderHeader(
+					ctx,
+					createMockSession({
+						title: 'Update documentation',
+						status: SessionStatus.NeedsInput
+					})
+				)
+		}),
+		SessionHeader_LongTitle: defineComponentFixture({
+			render: ctx =>
+				renderHeader(
+					ctx,
+					createMockSession({
+						title: 'Investigate and fix the flaky integration test in the notebook editor viewport rendering pipeline'
+					})
+				)
+		}),
+		SessionHeader_Hover: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			additionalThemes: ['darkHighContrast', 'lightHighContrast'],
+			expectedVisualDescriptions: [
+				'The pointer is over the editable chat title. In high contrast themes, a dashed active-contrast boundary surrounds the title without outlining the full header.'
+			],
+			render: ctx => renderHeader(ctx, createMockSession({ title: 'Unclear message' }), false, true)
+		}),
+		SessionHeader_ResponseStats: defineComponentFixture({
+			render: ctx =>
+				renderHeader(
+					ctx,
+					createMockSession({
+						title: 'Investigate flaky test',
+						status: SessionStatus.InProgress
+					}),
+					false,
+					false,
+					true
+				)
+		}),
+		SessionHeader_ResponseStatsLongTitle: defineComponentFixture({
+			render: ctx =>
+				renderHeader(
+					ctx,
+					createMockSession({
+						title: 'Investigate and fix the flaky integration test in the notebook editor viewport rendering pipeline',
+						status: SessionStatus.InProgress
+					}),
+					false,
+					false,
+					true
+				)
+		})
+	}
+);

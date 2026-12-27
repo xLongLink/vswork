@@ -18,7 +18,6 @@ import { TokenInfo, TokenizedDocument } from './tokenizer.test.js';
 import { createModelServices, instantiateTextModel } from '../../testTextModel.js';
 
 suite('Bracket Pair Colorizer - getBracketPairsInRange', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	function createTextModelWithColorizedBracketPairs(store: DisposableStore, text: string): TextModel {
@@ -26,26 +25,26 @@ suite('Bracket Pair Colorizer - getBracketPairsInRange', () => {
 		const instantiationService = createModelServices(store);
 		const languageConfigurationService = instantiationService.get(ILanguageConfigurationService);
 		const languageService = instantiationService.get(ILanguageService);
-		store.add(languageService.registerLanguage({
-			id: languageId,
-		}));
+		store.add(
+			languageService.registerLanguage({
+				id: languageId
+			})
+		);
 
 		const encodedMode1 = languageService.languageIdCodec.encodeLanguageId(languageId);
-		const document = new TokenizedDocument([
-			new TokenInfo(text, encodedMode1, StandardTokenType.Other, true)
-		]);
+		const document = new TokenizedDocument([new TokenInfo(text, encodedMode1, StandardTokenType.Other, true)]);
 		store.add(TokenizationRegistry.register(languageId, document.getTokenizationSupport()));
 
-		store.add(languageConfigurationService.register(languageId, {
-			brackets: [
-				['<', '>']
-			],
-			colorizedBracketPairs: [
-				['{', '}'],
-				['[', ']'],
-				['(', ')'],
-			]
-		}));
+		store.add(
+			languageConfigurationService.register(languageId, {
+				brackets: [['<', '>']],
+				colorizedBracketPairs: [
+					['{', '}'],
+					['[', ']'],
+					['(', ')']
+				]
+			})
+		);
 		const textModel = store.add(instantiateTextModel(instantiationService, text, languageId));
 		return textModel;
 	}
@@ -55,32 +54,26 @@ suite('Bracket Pair Colorizer - getBracketPairsInRange', () => {
 			const doc = new AnnotatedDocument(`{ ( [] ¹ ) [ ² { } ] () } []`);
 			const model = createTextModelWithColorizedBracketPairs(store, doc.text);
 			model.tokenization.getLineTokens(1).getLanguageId(0);
-			assert.deepStrictEqual(
-				model.bracketPairs
-					.getBracketPairsInRange(doc.range(1, 2))
-					.map(bracketPairToJSON)
-					.toArray(),
-				[
-					{
-						level: 0,
-						range: '[1,1 -> 1,2]',
-						openRange: '[1,1 -> 1,2]',
-						closeRange: '[1,23 -> 1,24]',
-					},
-					{
-						level: 1,
-						range: '[1,3 -> 1,4]',
-						openRange: '[1,3 -> 1,4]',
-						closeRange: '[1,9 -> 1,10]',
-					},
-					{
-						level: 1,
-						range: '[1,11 -> 1,12]',
-						openRange: '[1,11 -> 1,12]',
-						closeRange: '[1,18 -> 1,19]',
-					},
-				]
-			);
+			assert.deepStrictEqual(model.bracketPairs.getBracketPairsInRange(doc.range(1, 2)).map(bracketPairToJSON).toArray(), [
+				{
+					level: 0,
+					range: '[1,1 -> 1,2]',
+					openRange: '[1,1 -> 1,2]',
+					closeRange: '[1,23 -> 1,24]'
+				},
+				{
+					level: 1,
+					range: '[1,3 -> 1,4]',
+					openRange: '[1,3 -> 1,4]',
+					closeRange: '[1,9 -> 1,10]'
+				},
+				{
+					level: 1,
+					range: '[1,11 -> 1,12]',
+					openRange: '[1,11 -> 1,12]',
+					closeRange: '[1,18 -> 1,19]'
+				}
+			]);
 		});
 	});
 
@@ -88,26 +81,20 @@ suite('Bracket Pair Colorizer - getBracketPairsInRange', () => {
 		disposeOnReturn(store => {
 			const doc = new AnnotatedDocument(`{ ( [] ¹ ²) [  { } ] () } []`);
 			const model = createTextModelWithColorizedBracketPairs(store, doc.text);
-			assert.deepStrictEqual(
-				model.bracketPairs
-					.getBracketPairsInRange(doc.range(1, 2))
-					.map(bracketPairToJSON)
-					.toArray(),
-				[
-					{
-						level: 0,
-						range: '[1,1 -> 1,2]',
-						openRange: '[1,1 -> 1,2]',
-						closeRange: '[1,23 -> 1,24]',
-					},
-					{
-						level: 1,
-						range: '[1,3 -> 1,4]',
-						openRange: '[1,3 -> 1,4]',
-						closeRange: '[1,9 -> 1,10]',
-					},
-				]
-			);
+			assert.deepStrictEqual(model.bracketPairs.getBracketPairsInRange(doc.range(1, 2)).map(bracketPairToJSON).toArray(), [
+				{
+					level: 0,
+					range: '[1,1 -> 1,2]',
+					openRange: '[1,1 -> 1,2]',
+					closeRange: '[1,23 -> 1,24]'
+				},
+				{
+					level: 1,
+					range: '[1,3 -> 1,4]',
+					openRange: '[1,3 -> 1,4]',
+					closeRange: '[1,9 -> 1,10]'
+				}
+			]);
 		});
 	});
 
@@ -115,13 +102,7 @@ suite('Bracket Pair Colorizer - getBracketPairsInRange', () => {
 		disposeOnReturn(store => {
 			const doc = new AnnotatedDocument(`¹ ² { ( [] ) [  { } ] () } []`);
 			const model = createTextModelWithColorizedBracketPairs(store, doc.text);
-			assert.deepStrictEqual(
-				model.bracketPairs
-					.getBracketPairsInRange(doc.range(1, 2))
-					.map(bracketPairToJSON)
-					.toArray(),
-				[]
-			);
+			assert.deepStrictEqual(model.bracketPairs.getBracketPairsInRange(doc.range(1, 2)).map(bracketPairToJSON).toArray(), []);
 		});
 	});
 
@@ -132,20 +113,25 @@ suite('Bracket Pair Colorizer - getBracketPairsInRange', () => {
 			const languageConfigurationService = instantiationService.get(ILanguageConfigurationService);
 			const languageService = instantiationService.get(ILanguageService);
 			store.add(languageService.registerLanguage({ id: languageId }));
-			store.add(languageConfigurationService.register(languageId, {
-				brackets: [
-					['{', '}'],
-					['[', ']'],
-				]
-			}));
+			store.add(
+				languageConfigurationService.register(languageId, {
+					brackets: [
+						['{', '}'],
+						['[', ']']
+					]
+				})
+			);
 			const model = store.add(instantiateTextModel(instantiationService, '} text }', languageId));
 
-			assert.deepStrictEqual([
-				model.bracketPairs.hasUnmatchedClosingBracketAfter(new Position(1, 1), '{'),
-				model.bracketPairs.hasUnmatchedClosingBracketAfter(new Position(1, 2), '{'),
-				model.bracketPairs.hasUnmatchedClosingBracketAfter(new Position(1, 9), '{'),
-				model.bracketPairs.hasUnmatchedClosingBracketAfter(new Position(1, 1), '['),
-			], [true, true, false, false]);
+			assert.deepStrictEqual(
+				[
+					model.bracketPairs.hasUnmatchedClosingBracketAfter(new Position(1, 1), '{'),
+					model.bracketPairs.hasUnmatchedClosingBracketAfter(new Position(1, 2), '{'),
+					model.bracketPairs.hasUnmatchedClosingBracketAfter(new Position(1, 9), '{'),
+					model.bracketPairs.hasUnmatchedClosingBracketAfter(new Position(1, 1), '[')
+				],
+				[true, true, false, false]
+			);
 		});
 	});
 
@@ -156,22 +142,26 @@ suite('Bracket Pair Colorizer - getBracketPairsInRange', () => {
 			const languageConfigurationService = instantiationService.get(ILanguageConfigurationService);
 			const languageService = instantiationService.get(ILanguageService);
 			store.add(languageService.registerLanguage({ id: languageId }));
-			store.add(languageConfigurationService.register(languageId, {
-				brackets: [['{', '}']]
-			}));
+			store.add(
+				languageConfigurationService.register(languageId, {
+					brackets: [['{', '}']]
+				})
+			);
 
 			const encodedLanguageId = languageService.languageIdCodec.encodeLanguageId(languageId);
 			const document = new TokenizedDocument([
 				new TokenInfo('"}"', encodedLanguageId, StandardTokenType.String, true),
-				new TokenInfo('}', encodedLanguageId, StandardTokenType.Other, true),
+				new TokenInfo('}', encodedLanguageId, StandardTokenType.Other, true)
 			]);
-			store.add(TokenizationRegistry.register(languageId, {
-				...document.getTokenizationSupport(),
-				createBackgroundTokenizer: () => ({
-					dispose: () => { },
-					requestTokens: () => { },
-				}),
-			}));
+			store.add(
+				TokenizationRegistry.register(languageId, {
+					...document.getTokenizationSupport(),
+					createBackgroundTokenizer: () => ({
+						dispose: () => {},
+						requestTokens: () => {}
+					})
+				})
+			);
 			const model = store.add(instantiateTextModel(instantiationService, document.getText(), languageId));
 
 			model.bracketPairs.getBracketsInRange(model.getFullModelRange()).toArray();
@@ -179,11 +169,10 @@ suite('Bracket Pair Colorizer - getBracketPairsInRange', () => {
 			model.tokenization.forceTokenization(model.getLineCount());
 			const afterTokenization = model.bracketPairs.hasUnmatchedClosingBracketAfter(new Position(1, 1), '{');
 			model.setValue(`x${document.getText()}`);
-			assert.deepStrictEqual([
-				beforeTokenization,
-				afterTokenization,
-				model.bracketPairs.hasUnmatchedClosingBracketAfter(new Position(1, 1), '{'),
-			], [false, true, false]);
+			assert.deepStrictEqual(
+				[beforeTokenization, afterTokenization, model.bracketPairs.hasUnmatchedClosingBracketAfter(new Position(1, 1), '{')],
+				[false, true, false]
+			);
 		});
 	});
 
@@ -196,28 +185,35 @@ suite('Bracket Pair Colorizer - getBracketPairsInRange', () => {
 			const languageService = instantiationService.get(ILanguageService);
 			store.add(languageService.registerLanguage({ id: outerLanguageId }));
 			store.add(languageService.registerLanguage({ id: innerLanguageId }));
-			store.add(languageConfigurationService.register(outerLanguageId, {
-				brackets: [['{', '}']]
-			}));
-			store.add(languageConfigurationService.register(innerLanguageId, {
-				brackets: [['{', '}']]
-			}));
+			store.add(
+				languageConfigurationService.register(outerLanguageId, {
+					brackets: [['{', '}']]
+				})
+			);
+			store.add(
+				languageConfigurationService.register(innerLanguageId, {
+					brackets: [['{', '}']]
+				})
+			);
 
 			const encodedOuterLanguageId = languageService.languageIdCodec.encodeLanguageId(outerLanguageId);
 			const encodedInnerLanguageId = languageService.languageIdCodec.encodeLanguageId(innerLanguageId);
 			const document = new TokenizedDocument([
 				new TokenInfo('x', encodedOuterLanguageId, StandardTokenType.Other, true),
-				new TokenInfo('}', encodedInnerLanguageId, StandardTokenType.Other, true),
+				new TokenInfo('}', encodedInnerLanguageId, StandardTokenType.Other, true)
 			]);
 			store.add(TokenizationRegistry.register(outerLanguageId, document.getTokenizationSupport()));
 			const model = store.add(instantiateTextModel(instantiationService, document.getText(), outerLanguageId));
 			model.tokenization.forceTokenization(model.getLineCount());
 			model.bracketPairs.getBracketsInRange(model.getFullModelRange()).toArray();
 
-			assert.deepStrictEqual([
-				model.bracketPairs.hasUnmatchedClosingBracketAfter(new Position(1, 1), '{'),
-				model.bracketPairs.hasUnmatchedClosingBracketAfter(new Position(1, 2), '{'),
-			], [false, true]);
+			assert.deepStrictEqual(
+				[
+					model.bracketPairs.hasUnmatchedClosingBracketAfter(new Position(1, 1), '{'),
+					model.bracketPairs.hasUnmatchedClosingBracketAfter(new Position(1, 2), '{')
+				],
+				[false, true]
+			);
 		});
 	});
 
@@ -225,56 +221,50 @@ suite('Bracket Pair Colorizer - getBracketPairsInRange', () => {
 		disposeOnReturn(store => {
 			const doc = new AnnotatedDocument(`¹ { ( [] ) [  { } ] () } [] ²`);
 			const model = createTextModelWithColorizedBracketPairs(store, doc.text);
-			assert.deepStrictEqual(
-				model.bracketPairs
-					.getBracketPairsInRange(doc.range(1, 2))
-					.map(bracketPairToJSON)
-					.toArray(),
-				[
-					{
-						level: 0,
-						range: '[1,2 -> 1,3]',
-						openRange: '[1,2 -> 1,3]',
-						closeRange: '[1,23 -> 1,24]',
-					},
-					{
-						level: 1,
-						range: '[1,4 -> 1,5]',
-						openRange: '[1,4 -> 1,5]',
-						closeRange: '[1,9 -> 1,10]',
-					},
-					{
-						level: 2,
-						range: '[1,6 -> 1,7]',
-						openRange: '[1,6 -> 1,7]',
-						closeRange: '[1,7 -> 1,8]',
-					},
-					{
-						level: 1,
-						range: '[1,11 -> 1,12]',
-						openRange: '[1,11 -> 1,12]',
-						closeRange: '[1,18 -> 1,19]',
-					},
-					{
-						level: 2,
-						range: '[1,14 -> 1,15]',
-						openRange: '[1,14 -> 1,15]',
-						closeRange: '[1,16 -> 1,17]',
-					},
-					{
-						level: 1,
-						range: '[1,20 -> 1,21]',
-						openRange: '[1,20 -> 1,21]',
-						closeRange: '[1,21 -> 1,22]',
-					},
-					{
-						level: 0,
-						range: '[1,25 -> 1,26]',
-						openRange: '[1,25 -> 1,26]',
-						closeRange: '[1,26 -> 1,27]',
-					},
-				]
-			);
+			assert.deepStrictEqual(model.bracketPairs.getBracketPairsInRange(doc.range(1, 2)).map(bracketPairToJSON).toArray(), [
+				{
+					level: 0,
+					range: '[1,2 -> 1,3]',
+					openRange: '[1,2 -> 1,3]',
+					closeRange: '[1,23 -> 1,24]'
+				},
+				{
+					level: 1,
+					range: '[1,4 -> 1,5]',
+					openRange: '[1,4 -> 1,5]',
+					closeRange: '[1,9 -> 1,10]'
+				},
+				{
+					level: 2,
+					range: '[1,6 -> 1,7]',
+					openRange: '[1,6 -> 1,7]',
+					closeRange: '[1,7 -> 1,8]'
+				},
+				{
+					level: 1,
+					range: '[1,11 -> 1,12]',
+					openRange: '[1,11 -> 1,12]',
+					closeRange: '[1,18 -> 1,19]'
+				},
+				{
+					level: 2,
+					range: '[1,14 -> 1,15]',
+					openRange: '[1,14 -> 1,15]',
+					closeRange: '[1,16 -> 1,17]'
+				},
+				{
+					level: 1,
+					range: '[1,20 -> 1,21]',
+					openRange: '[1,20 -> 1,21]',
+					closeRange: '[1,21 -> 1,22]'
+				},
+				{
+					level: 0,
+					range: '[1,25 -> 1,26]',
+					openRange: '[1,25 -> 1,26]',
+					closeRange: '[1,26 -> 1,27]'
+				}
+			]);
 		});
 	});
 
@@ -357,7 +347,7 @@ suite('Bracket Pair Colorizer - getBracketPairsInRange', () => {
 						level: 0,
 						levelEqualBracketType: 0,
 						range: '[1,29 -> 1,30]'
-					},
+					}
 				]
 			);
 		});
@@ -376,17 +366,17 @@ suite('Bracket Pair Colorizer - getBracketPairsInRange', () => {
 					{
 						level: 0,
 						isInvalid: true,
-						range: '[1,2 -> 1,3]',
+						range: '[1,2 -> 1,3]'
 					},
 					{
 						level: 1,
 						isInvalid: false,
-						range: '[1,4 -> 1,5]',
+						range: '[1,4 -> 1,5]'
 					},
 					{
 						level: 1,
 						isInvalid: false,
-						range: '[1,5 -> 1,6]',
+						range: '[1,5 -> 1,6]'
 					},
 					{
 						level: 0,
@@ -397,7 +387,6 @@ suite('Bracket Pair Colorizer - getBracketPairsInRange', () => {
 			);
 		});
 	});
-
 
 	test('colorizedBracketsVSBrackets', () => {
 		disposeOnReturn(store => {
@@ -412,43 +401,43 @@ suite('Bracket Pair Colorizer - getBracketPairsInRange', () => {
 					{
 						level: 0,
 						levelEqualBracketType: 0,
-						range: '[1,2 -> 1,3]',
+						range: '[1,2 -> 1,3]'
 					},
 					{
 						level: 0,
 						levelEqualBracketType: 0,
-						range: '[1,3 -> 1,4]',
+						range: '[1,3 -> 1,4]'
 					},
 					{
 						level: 0,
 						levelEqualBracketType: 0,
-						range: '[1,5 -> 1,6]',
+						range: '[1,5 -> 1,6]'
 					},
 					{
 						level: 1,
 						levelEqualBracketType: 0,
-						range: '[1,7 -> 1,8]',
+						range: '[1,7 -> 1,8]'
 					},
 					{
 						level: 1,
 						levelEqualBracketType: 0,
-						range: '[1,8 -> 1,9]',
+						range: '[1,8 -> 1,9]'
 					},
 					{
 						level: 0,
 						levelEqualBracketType: 0,
-						range: '[1,10 -> 1,11]',
+						range: '[1,10 -> 1,11]'
 					},
 					{
 						level: 0,
 						levelEqualBracketType: 0,
-						range: '[1,13 -> 1,14]',
+						range: '[1,13 -> 1,14]'
 					},
 					{
 						level: -1,
 						levelEqualBracketType: 0,
-						range: '[1,15 -> 1,16]',
-					},
+						range: '[1,15 -> 1,16]'
+					}
 				]
 			);
 
@@ -461,63 +450,63 @@ suite('Bracket Pair Colorizer - getBracketPairsInRange', () => {
 					{
 						level: 0,
 						levelEqualBracketType: 0,
-						range: '[1,2 -> 1,3]',
+						range: '[1,2 -> 1,3]'
 					},
 					{
 						level: 0,
 						levelEqualBracketType: 0,
-						range: '[1,3 -> 1,4]',
+						range: '[1,3 -> 1,4]'
 					},
 					{
 						level: 0,
 						levelEqualBracketType: 0,
-						range: '[1,5 -> 1,6]',
+						range: '[1,5 -> 1,6]'
 					},
 					{
 						level: 1,
 						levelEqualBracketType: 0,
-						range: '[1,6 -> 1,7]',
+						range: '[1,6 -> 1,7]'
 					},
 					{
 						level: 2,
 						levelEqualBracketType: 0,
-						range: '[1,7 -> 1,8]',
+						range: '[1,7 -> 1,8]'
 					},
 					{
 						level: 2,
 						levelEqualBracketType: 0,
-						range: '[1,8 -> 1,9]',
+						range: '[1,8 -> 1,9]'
 					},
 					{
 						level: 1,
 						levelEqualBracketType: 0,
-						range: '[1,9 -> 1,10]',
+						range: '[1,9 -> 1,10]'
 					},
 					{
 						level: 0,
 						levelEqualBracketType: 0,
-						range: '[1,10 -> 1,11]',
+						range: '[1,10 -> 1,11]'
 					},
 					{
 						level: 0,
 						levelEqualBracketType: 0,
-						range: '[1,12 -> 1,13]',
+						range: '[1,12 -> 1,13]'
 					},
 					{
 						level: 1,
 						levelEqualBracketType: 0,
-						range: '[1,13 -> 1,14]',
+						range: '[1,13 -> 1,14]'
 					},
 					{
 						level: 0,
 						levelEqualBracketType: 0,
-						range: '[1,14 -> 1,15]',
+						range: '[1,14 -> 1,15]'
 					},
 					{
 						level: -1,
 						levelEqualBracketType: 0,
-						range: '[1,15 -> 1,16]',
-					},
+						range: '[1,15 -> 1,16]'
+					}
 				]
 			);
 		});
@@ -529,7 +518,7 @@ function bracketPairToJSON(pair: BracketPairInfo): unknown {
 		level: pair.nestingLevel,
 		range: pair.openingBracketRange.toString(),
 		openRange: pair.openingBracketRange.toString(),
-		closeRange: pair.closingBracketRange?.toString() || null,
+		closeRange: pair.closingBracketRange?.toString() || null
 	};
 }
 

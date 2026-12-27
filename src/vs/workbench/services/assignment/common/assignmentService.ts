@@ -14,10 +14,22 @@ import { ITelemetryData } from '../../../../base/common/actions.js';
 import { InstantiationType, registerSingleton } from '../../../../platform/instantiation/common/extensions.js';
 import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
 import { IProductService } from '../../../../platform/product/common/productService.js';
-import { ASSIGNMENT_REFETCH_INTERVAL, ASSIGNMENT_STORAGE_KEY, AssignmentFilterProvider, IAssignmentService, TargetPopulation, VSCodeCoreAssignmentsFilterProvider, WindowKind } from '../../../../platform/assignment/common/assignment.js';
+import {
+	ASSIGNMENT_REFETCH_INTERVAL,
+	ASSIGNMENT_STORAGE_KEY,
+	AssignmentFilterProvider,
+	IAssignmentService,
+	TargetPopulation,
+	VSCodeCoreAssignmentsFilterProvider,
+	WindowKind
+} from '../../../../platform/assignment/common/assignment.js';
 import { Registry } from '../../../../platform/registry/common/platform.js';
 import { workbenchConfigurationNodeBase } from '../../../common/configuration.js';
-import { IConfigurationRegistry, Extensions as ConfigurationExtensions, ConfigurationScope } from '../../../../platform/configuration/common/configurationRegistry.js';
+import {
+	IConfigurationRegistry,
+	Extensions as ConfigurationExtensions,
+	ConfigurationScope
+} from '../../../../platform/configuration/common/configurationRegistry.js';
 import { IWorkbenchEnvironmentService } from '../../environment/common/environmentService.js';
 import { resolveAmdNodeModulePath } from '../../../../amdX.js';
 import { asJson, IRequestService } from '../../../../platform/request/common/request.js';
@@ -58,7 +70,7 @@ const ASSIGNMENTS_SCOPE_PREFIX = '/vscode/';
 const SIGNED_OUT_ASSIGNMENTS_ENDPOINTS = [
 	'https://exp.enterprise.githubcopilot.com/api/v1/assignments',
 	'https://exp.business.githubcopilot.com/api/v1/assignments',
-	'https://exp.individual.githubcopilot.com/api/v1/assignments',
+	'https://exp.individual.githubcopilot.com/api/v1/assignments'
 ];
 const SIGNED_OUT_ASSIGNMENTS_TIMEOUT = 5_000;
 const SIGNED_OUT_ASSIGNMENTS_STAGGER = 1_000;
@@ -102,7 +114,10 @@ export interface ITreatmentWithAssignment<T extends string | number | boolean> {
 	readonly hasAssignment: Promise<boolean>;
 }
 
-export async function resolveTreatmentWithAssignment<T extends string | number | boolean>(override: T | undefined, readAssignment: () => Promise<T | undefined>): Promise<ITreatmentWithAssignment<T>> {
+export async function resolveTreatmentWithAssignment<T extends string | number | boolean>(
+	override: T | undefined,
+	readAssignment: () => Promise<T | undefined>
+): Promise<ITreatmentWithAssignment<T>> {
 	if (override !== undefined) {
 		return { value: override, hasAssignment: readAssignment().then(value => value !== undefined) };
 	}
@@ -111,7 +126,6 @@ export async function resolveTreatmentWithAssignment<T extends string | number |
 }
 
 class MementoKeyValueStorage implements IKeyValueStorage {
-
 	private readonly mementoObj: Record<string, unknown>;
 
 	constructor(private readonly memento: Memento<Record<string, unknown>>) {
@@ -119,7 +133,7 @@ class MementoKeyValueStorage implements IKeyValueStorage {
 	}
 
 	async getValue<T>(key: string, defaultValue?: T | undefined): Promise<T | undefined> {
-		const value = await this.mementoObj[key] as T | undefined;
+		const value = (await this.mementoObj[key]) as T | undefined;
 
 		return value || defaultValue;
 	}
@@ -131,7 +145,6 @@ class MementoKeyValueStorage implements IKeyValueStorage {
 }
 
 class WorkbenchAssignmentServiceTelemetry extends Disposable implements IExperimentationTelemetry {
-
 	private readonly _onDidUpdateAssignmentContext = this._register(new Emitter<void>());
 	readonly onDidUpdateAssignmentContext = this._onDidUpdateAssignmentContext.event;
 
@@ -151,11 +164,13 @@ class WorkbenchAssignmentServiceTelemetry extends Disposable implements IExperim
 		super();
 
 		// Re-apply the filters whenever a filter is added or changes its exclusion decisions.
-		this._register(this.contextFilter.onDidChange(() => {
-			if (this._previousAssignmentContext) {
-				this._setAssignmentContext(this._previousAssignmentContext);
-			}
-		}));
+		this._register(
+			this.contextFilter.onDidChange(() => {
+				if (this._previousAssignmentContext) {
+					this._setAssignmentContext(this._previousAssignmentContext);
+				}
+			})
+		);
 	}
 
 	private _setAssignmentContext(value: string): void {
@@ -254,7 +269,6 @@ class WorkbenchAssignmentServiceTelemetry extends Disposable implements IExperim
 }
 
 export class WorkbenchAssignmentService extends Disposable implements IAssignmentService {
-
 	declare readonly _serviceBrand: undefined;
 
 	private tasClient: Promise<TASClient> | undefined;
@@ -292,7 +306,7 @@ export class WorkbenchAssignmentService extends Disposable implements IAssignmen
 		@IInstantiationService private readonly instantiationService: IInstantiationService,
 		@IDefaultAccountService private readonly defaultAccountService: IDefaultAccountService,
 		@IRequestService private readonly requestService: IRequestService,
-		@ILogService private readonly logService: ILogService,
+		@ILogService private readonly logService: ILogService
 	) {
 		super();
 
@@ -302,36 +316,43 @@ export class WorkbenchAssignmentService extends Disposable implements IAssignmen
 			this.tasClient = this.setupTASClient();
 
 			this._register(this.defaultAccountService.onDidChangeDefaultAccount(() => this.recreateTasClientIfAccountChanged()));
-			this.defaultAccountService.getDefaultAccount().then(() => {
-				if (!this._store.isDisposed) {
-					this.accountInitialized = true;
-					const client = this.tasClient;
-					this.recreateTasClientIfAccountChanged();
-					if (client === this.tasClient && this.defaultAccountService.currentDefaultAccount && !this.assignmentsEndpoint) {
-						this.logMissingAssignmentsEndpoint();
+			this.defaultAccountService.getDefaultAccount().then(
+				() => {
+					if (!this._store.isDisposed) {
+						this.accountInitialized = true;
+						const client = this.tasClient;
+						this.recreateTasClientIfAccountChanged();
+						if (client === this.tasClient && this.defaultAccountService.currentDefaultAccount && !this.assignmentsEndpoint) {
+							this.logMissingAssignmentsEndpoint();
+						}
+					}
+				},
+				error => {
+					if (!this._store.isDisposed) {
+						this.logService.error('WorkbenchAssignmentService: Failed to initialize account routing', error);
 					}
 				}
-			}, error => {
-				if (!this._store.isDisposed) {
-					this.logService.error('WorkbenchAssignmentService: Failed to initialize account routing', error);
-				}
-			});
+			);
 
 			// Revoke the final client's wrappers before disposing it.
-			this._register(toDisposable(() => {
-				this.revokeCurrentSetup?.();
-				WorkbenchAssignmentService.disposeTasClient(this.tasClient);
-			}));
+			this._register(
+				toDisposable(() => {
+					this.revokeCurrentSetup?.();
+					WorkbenchAssignmentService.disposeTasClient(this.tasClient);
+				})
+			);
 		}
 
 		this.contextFilter = this._register(new AssignmentContextFilter(storageService));
 		this.telemetry = this._register(new WorkbenchAssignmentServiceTelemetry(telemetryService, productService, this.contextFilter));
 		this._register(this.telemetry.onDidUpdateAssignmentContext(() => this._onDidRefetchAssignments.fire()));
-		this._register(this.configurationService.onDidChangeConfiguration(e => {
-			if (e.affectsConfiguration('experiments.override')) {
-				this._onDidRefetchAssignments.fire();
-			}
-		}));
+		this._register(
+			this.configurationService.onDidChangeConfiguration(e => {
+				if (e.affectsConfiguration('experiments.override')) {
+					this._onDidRefetchAssignments.fire();
+				}
+			})
+		);
 
 		this.keyValueStorage = new MementoKeyValueStorage(new Memento<Record<string, unknown>>('experiment.service.memento', storageService));
 
@@ -434,29 +455,41 @@ export class WorkbenchAssignmentService extends Disposable implements IAssignmen
 		const next = this.getAssignmentsEndpoint();
 		const account = this.defaultAccountService.currentDefaultAccount;
 		// Without a new endpoint no account identity is sent, so only an endpoint change matters.
-		const accountChanged = (next !== undefined || this.assignmentsEndpoint !== undefined)
-			&& (account?.sessionId !== this.assignmentsAccount?.sessionId || account?.authenticationProvider.id !== this.assignmentsAccount?.authenticationProvider.id);
+		const accountChanged =
+			(next !== undefined || this.assignmentsEndpoint !== undefined) &&
+			(account?.sessionId !== this.assignmentsAccount?.sessionId ||
+				account?.authenticationProvider.id !== this.assignmentsAccount?.authenticationProvider.id);
 		if (next !== this.assignmentsEndpoint || accountChanged) {
 			this.tasClient = this.setupTASClient();
 		}
 	}
 
-	private readonly assignmentsFetch = async (url: string, init: { method: 'POST'; headers: Record<string, string>; body: string }, token = CancellationToken.None): Promise<{ status: number; json(): Promise<unknown> }> => {
-		const context = await this.requestService.request({
-			type: init.method,
-			url,
-			data: init.body,
-			headers: init.headers,
-			disableCache: true,
-			callSite: 'assignmentService.assignments',
-		}, token);
+	private readonly assignmentsFetch = async (
+		url: string,
+		init: { method: 'POST'; headers: Record<string, string>; body: string },
+		token = CancellationToken.None
+	): Promise<{ status: number; json(): Promise<unknown> }> => {
+		const context = await this.requestService.request(
+			{
+				type: init.method,
+				url,
+				data: init.body,
+				headers: init.headers,
+				disableCache: true,
+				callSite: 'assignmentService.assignments'
+			},
+			token
+		);
 		return {
 			status: context.res.statusCode ?? 0,
-			json: async () => (await asJson(context)) ?? {},
+			json: async () => (await asJson(context)) ?? {}
 		};
 	};
 
-	private async fetchSignedOutAssignments(init: Parameters<typeof this.assignmentsFetch>[1], isRevoked: () => boolean): Promise<{ status: number; json(): Promise<unknown> }> {
+	private async fetchSignedOutAssignments(
+		init: Parameters<typeof this.assignmentsFetch>[1],
+		isRevoked: () => boolean
+	): Promise<{ status: number; json(): Promise<unknown> }> {
 		const preferred = this.signedOutAssignmentsEndpoint;
 		const endpoints = preferred
 			? [preferred, ...SIGNED_OUT_ASSIGNMENTS_ENDPOINTS.filter(endpoint => endpoint !== preferred)]
@@ -488,9 +521,13 @@ export class WorkbenchAssignmentService extends Disposable implements IAssignmen
 					throw new Error(`TAS returned HTTP ${response.status}`);
 				}
 				const data = await response.json();
-				const fields = isObject(data) ? data as Record<string, unknown> : undefined;
-				if (!fields || !isObject(fields.featureVariables) || typeof fields.assignmentContext !== 'string'
-					|| !Object.values(fields.featureVariables).every(value => typeof value === 'string')) {
+				const fields = isObject(data) ? (data as Record<string, unknown>) : undefined;
+				if (
+					!fields ||
+					!isObject(fields.featureVariables) ||
+					typeof fields.assignmentContext !== 'string' ||
+					!Object.values(fields.featureVariables).every(value => typeof value === 'string')
+				) {
 					throw new Error('Invalid TAS assignments response');
 				}
 				if (result.isSettled) {
@@ -519,15 +556,23 @@ export class WorkbenchAssignmentService extends Disposable implements IAssignmen
 				}
 			}
 		};
-		const scheduler = disposables.add(new RunOnceScheduler(() => { void launchNext(); }, SIGNED_OUT_ASSIGNMENTS_STAGGER));
-		disposableTimeout(() => {
-			this.logService.warn('WorkbenchAssignmentService: Signed-out TAS discovery timed out');
-			// An unresponsive remembered host never fails over, so rediscover with hedging next time.
-			if (preferred && this.signedOutAssignmentsEndpoint === preferred) {
-				this.signedOutAssignmentsEndpoint = undefined;
-			}
-			result.error(new Error('Signed-out TAS discovery timed out'));
-		}, SIGNED_OUT_ASSIGNMENTS_TIMEOUT, disposables);
+		const scheduler = disposables.add(
+			new RunOnceScheduler(() => {
+				void launchNext();
+			}, SIGNED_OUT_ASSIGNMENTS_STAGGER)
+		);
+		disposableTimeout(
+			() => {
+				this.logService.warn('WorkbenchAssignmentService: Signed-out TAS discovery timed out');
+				// An unresponsive remembered host never fails over, so rediscover with hedging next time.
+				if (preferred && this.signedOutAssignmentsEndpoint === preferred) {
+					this.signedOutAssignmentsEndpoint = undefined;
+				}
+				result.error(new Error('Signed-out TAS discovery timed out'));
+			},
+			SIGNED_OUT_ASSIGNMENTS_TIMEOUT,
+			disposables
+		);
 		try {
 			void launchNext();
 			return await result.p;
@@ -555,7 +600,9 @@ export class WorkbenchAssignmentService extends Disposable implements IAssignmen
 		WorkbenchAssignmentService.disposeTasClient(this.tasClient);
 
 		let revoked = false;
-		this.revokeCurrentSetup = () => { revoked = true; };
+		this.revokeCurrentSetup = () => {
+			revoked = true;
+		};
 
 		// Reference the shared memento/telemetry/fetch lazily (at call time): they are assigned in
 		// the constructor body after the initial setupTASClient() call has already started.
@@ -569,7 +616,7 @@ export class WorkbenchAssignmentService extends Disposable implements IAssignmen
 				if (!revoked) {
 					service.keyValueStorage.setValue<T>(key, value);
 				}
-			},
+			}
 		};
 
 		const telemetry: IExperimentationTelemetry = {
@@ -582,12 +629,15 @@ export class WorkbenchAssignmentService extends Disposable implements IAssignmen
 				if (!revoked) {
 					service.telemetry.postEvent(eventName, props);
 				}
-			},
+			}
 		};
 
-		const targetPopulation = this.productService.quality === 'stable' ?
-			TargetPopulation.Public : (this.productService.quality === 'exploration' ?
-				TargetPopulation.Exploration : TargetPopulation.Insiders);
+		const targetPopulation =
+			this.productService.quality === 'stable'
+				? TargetPopulation.Public
+				: this.productService.quality === 'exploration'
+					? TargetPopulation.Exploration
+					: TargetPopulation.Insiders;
 
 		const filterProvider = new AssignmentFilterProvider(
 			this.productService.version,
@@ -624,7 +674,7 @@ export class WorkbenchAssignmentService extends Disposable implements IAssignmen
 		const assignmentsFilterProviders: IExperimentationFilterProvider[] = [
 			coreAssignmentsFilterProvider,
 			githubAssignmentsFilterProvider,
-			{ getFilters: () => extensionsFilterProvider.getAssignmentsFilters() },
+			{ getFilters: () => extensionsFilterProvider.getAssignmentsFilters() }
 		];
 
 		const tasConfig = this.productService.tasConfig!;
@@ -632,7 +682,7 @@ export class WorkbenchAssignmentService extends Disposable implements IAssignmen
 		// tas-client ships as pure ESM; load it via a runtime-resolved URL so bundlers do not
 		// rewrite the import (mirrors how the editor loads the `@vscode/diff` module).
 		const tasClientUrl = resolveAmdNodeModulePath('tas-client', 'dist/tas-client.min.js');
-		const tasClientModule = await import(/* webpackIgnore: true */ /* @vite-ignore */ `${tasClientUrl}`) as typeof import('tas-client');
+		const tasClientModule = (await import(/* webpackIgnore: true */ /* @vite-ignore */ `${tasClientUrl}`)) as typeof import('tas-client');
 
 		// Measure the client-side latency of the first network call to the
 		// Treatment Assignment Service. The fetch is triggered by constructing
@@ -657,20 +707,22 @@ export class WorkbenchAssignmentService extends Disposable implements IAssignmen
 				return signedOut ? service.fetchSignedOutAssignments(init, () => revoked) : service.assignmentsFetch(url, init);
 			},
 			// TAS polling only updates persistent storage after treatments have been consumed.
-			refetchInterval: 0,
+			refetchInterval: 0
 		});
 
 		await tasClient.initializePromise;
-		tasClient.initialFetch.then(() => {
-			if (this._store.isDisposed || generation !== this.setupGeneration) {
-				return; // superseded by a newer setup
-			}
-			this.networkInitialized = true;
-			this.logFetchLatency('initial', fetchStopWatch.elapsed());
-			if (!this.refetchPromise) {
-				this.refetchScheduler.schedule();
-			}
-		}).catch(() => undefined);
+		tasClient.initialFetch
+			.then(() => {
+				if (this._store.isDisposed || generation !== this.setupGeneration) {
+					return; // superseded by a newer setup
+				}
+				this.networkInitialized = true;
+				this.logFetchLatency('initial', fetchStopWatch.elapsed());
+				if (!this.refetchPromise) {
+					this.refetchScheduler.schedule();
+				}
+			})
+			.catch(() => undefined);
 
 		return tasClient;
 	}
@@ -685,7 +737,12 @@ export class WorkbenchAssignmentService extends Disposable implements IAssignmen
 			owner: 'sbatten';
 			comment: 'Measures the client-side latency of fetching treatment assignments from the experiment service (TAS)';
 			fetchType: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; comment: 'Whether this was the initial fetch or a refetch' };
-			durationMs: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; isMeasurement: true; comment: 'Time in milliseconds the fetch took to complete' };
+			durationMs: {
+				classification: 'SystemMetaData';
+				purpose: 'PerformanceAndHealth';
+				isMeasurement: true;
+				comment: 'Time in milliseconds the fetch took to complete';
+			};
 		};
 
 		this.telemetryService.publicLog2<TASClientFetchLatencyData, TASClientFetchLatencyClassification>('tasClientFetchLatency', {
@@ -764,7 +821,7 @@ registry.registerConfiguration({
 	'properties': {
 		'workbench.enableExperiments': {
 			'type': 'boolean',
-			'description': localize('workbench.enableExperiments', "Fetches experiments to run from a Microsoft online service."),
+			'description': localize('workbench.enableExperiments', 'Fetches experiments to run from a Microsoft online service.'),
 			'default': true,
 			'scope': ConfigurationScope.APPLICATION,
 			'restricted': true,

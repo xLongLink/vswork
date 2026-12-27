@@ -35,7 +35,7 @@ export function isChatModelIdle(model: IChatModel): boolean {
 		requestNeedsInput: !!model.requestNeedsInput.get(),
 		pendingRequestCount: model.getPendingRequests().length,
 		lastResponseIsCanceled: !!response?.isCanceled,
-		lastResponseHasError: !!response?.result?.errorDetails,
+		lastResponseHasError: !!response?.result?.errorDetails
 	});
 }
 
@@ -49,7 +49,7 @@ export function observeChatModelIsIdle(model: IChatModel): IObservable<boolean> 
 			requestNeedsInput: !!model.requestNeedsInput.read(reader),
 			pendingRequestCount: pendingRequestCount.read(reader),
 			lastResponseIsCanceled: !!response?.isCanceled,
-			lastResponseHasError: !!response?.result?.errorDetails,
+			lastResponseHasError: !!response?.result?.errorDetails
 		});
 	});
 }

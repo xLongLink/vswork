@@ -26,15 +26,29 @@ import { IRemoteAgentService } from '../../../services/remote/common/remoteAgent
 import { IMcpSandboxConfiguration, McpServerType } from '../../../../platform/mcp/common/mcpPlatformTypes.js';
 import { IMcpPotentialSandboxBlock, McpServerDefinition, McpServerLaunch, McpServerTransportStdio, McpServerTransportType } from './mcpTypes.js';
 
-
 export const IMcpSandboxService = createDecorator<IMcpSandboxService>('mcpSandboxService');
 
 export interface IMcpSandboxService {
 	readonly _serviceBrand: undefined;
-	launchInSandboxIfEnabled(serverDef: McpServerDefinition, launch: McpServerLaunch, remoteAuthority: string | undefined, configTarget: ConfigurationTarget): Promise<McpServerLaunch>;
+	launchInSandboxIfEnabled(
+		serverDef: McpServerDefinition,
+		launch: McpServerLaunch,
+		remoteAuthority: string | undefined,
+		configTarget: ConfigurationTarget
+	): Promise<McpServerLaunch>;
 	isEnabled(serverDef: McpServerDefinition, serverLabel?: string): Promise<boolean>;
-	getSandboxConfigSuggestionMessage(serverLabel: string, potentialBlocks: readonly IMcpPotentialSandboxBlock[], existingSandboxConfig?: IMcpSandboxConfiguration): SandboxConfigSuggestionResult | undefined;
-	applySandboxConfigSuggestion(serverDef: McpServerDefinition, mcpResource: URI, configTarget: ConfigurationTarget, potentialBlocks: readonly IMcpPotentialSandboxBlock[], suggestedSandboxConfig?: IMcpSandboxConfiguration): Promise<boolean>;
+	getSandboxConfigSuggestionMessage(
+		serverLabel: string,
+		potentialBlocks: readonly IMcpPotentialSandboxBlock[],
+		existingSandboxConfig?: IMcpSandboxConfiguration
+	): SandboxConfigSuggestionResult | undefined;
+	applySandboxConfigSuggestion(
+		serverDef: McpServerDefinition,
+		mcpResource: URI,
+		configTarget: ConfigurationTarget,
+		potentialBlocks: readonly IMcpPotentialSandboxBlock[],
+		suggestedSandboxConfig?: IMcpSandboxConfiguration
+	): Promise<boolean>;
 }
 
 type SandboxConfigSuggestions = {
@@ -66,7 +80,12 @@ export function mcpDefaultCwdToFsPath(resource: URI, os: OperatingSystem): strin
 	return value;
 }
 
-export function resolveMcpServerSandboxWorkingDirectory(cwd: string | undefined, defaultCwd: URI | undefined, userHome: URI | undefined, os: OperatingSystem): string | undefined {
+export function resolveMcpServerSandboxWorkingDirectory(
+	cwd: string | undefined,
+	defaultCwd: URI | undefined,
+	userHome: URI | undefined,
+	os: OperatingSystem
+): string | undefined {
 	const targetDefaultCwd = defaultCwd ? mcpDefaultCwdToFsPath(defaultCwd, os) : undefined;
 	if (!cwd) {
 		return targetDefaultCwd;
@@ -91,7 +110,7 @@ export class McpSandboxService extends Disposable implements IMcpSandboxService 
 		@ILogService private readonly _logService: ILogService,
 		@IMcpResourceScannerService private readonly _mcpResourceScannerService: IMcpResourceScannerService,
 		@IRemoteAgentService private readonly _remoteAgentService: IRemoteAgentService,
-		@IProductService private readonly _productService: IProductService,
+		@IProductService private readonly _productService: IProductService
 	) {
 		super();
 		this._remoteEnvDetailsPromise = this._remoteAgentService.getEnvironment();
@@ -105,7 +124,12 @@ export class McpSandboxService extends Disposable implements IMcpSandboxService 
 		return !!serverDef.sandboxEnabled;
 	}
 
-	public async launchInSandboxIfEnabled(serverDef: McpServerDefinition, launch: McpServerLaunch, remoteAuthority: string | undefined, configTarget: ConfigurationTarget): Promise<McpServerLaunch> {
+	public async launchInSandboxIfEnabled(
+		serverDef: McpServerDefinition,
+		launch: McpServerLaunch,
+		remoteAuthority: string | undefined,
+		configTarget: ConfigurationTarget
+	): Promise<McpServerLaunch> {
 		if (launch.type !== McpServerTransportType.Stdio) {
 			return launch;
 		}
@@ -115,7 +139,7 @@ export class McpSandboxService extends Disposable implements IMcpSandboxService 
 				launch.cwd,
 				serverDef.defaultCwd,
 				await this._getUserHome(remoteAuthority),
-				await this._getOperatingSystem(remoteAuthority),
+				await this._getOperatingSystem(remoteAuthority)
 			);
 			const launchDetails = await this._resolveSandboxLaunchDetails(serverDef.label, remoteAuthority, launch.sandbox, launchCwd);
 			const quotedCommand = this._quoteShellArgument(launch.command);
@@ -129,7 +153,7 @@ export class McpSandboxService extends Disposable implements IMcpSandboxService 
 						command: launchDetails.execPath,
 						args: [launchDetails.srtPath, ...sandboxArgs],
 						env: sandboxEnv,
-						type: McpServerTransportType.Stdio,
+						type: McpServerTransportType.Stdio
 					};
 				} else {
 					return {
@@ -137,19 +161,25 @@ export class McpSandboxService extends Disposable implements IMcpSandboxService 
 						command: launchDetails.srtPath,
 						args: sandboxArgs,
 						env: sandboxEnv,
-						type: McpServerTransportType.Stdio,
+						type: McpServerTransportType.Stdio
 					};
 				}
 			}
 			if (!launchDetails.execPath) {
 				this._logService.warn('McpSandboxService: execPath is unavailable, launching without sandbox runtime wrapper');
 			}
-			this._logService.debug(`McpSandboxService: launch details for server ${serverDef.label} - command: ${launch.command}, args: ${launch.args.join(' ')}`);
+			this._logService.debug(
+				`McpSandboxService: launch details for server ${serverDef.label} - command: ${launch.command}, args: ${launch.args.join(' ')}`
+			);
 		}
 		return launch;
 	}
 
-	public getSandboxConfigSuggestionMessage(serverLabel: string, potentialBlocks: readonly IMcpPotentialSandboxBlock[], existingSandboxConfig?: IMcpSandboxConfiguration): SandboxConfigSuggestionResult | undefined {
+	public getSandboxConfigSuggestionMessage(
+		serverLabel: string,
+		potentialBlocks: readonly IMcpPotentialSandboxBlock[],
+		existingSandboxConfig?: IMcpSandboxConfiguration
+	): SandboxConfigSuggestionResult | undefined {
 		const suggestions = this._getSandboxConfigSuggestions(potentialBlocks, existingSandboxConfig);
 		if (!suggestions) {
 			return undefined;
@@ -180,73 +210,92 @@ export class McpSandboxService extends Disposable implements IMcpSandboxService 
 		return {
 			message: localize(
 				'mcpSandboxSuggestion.message',
-				"The MCP server {0} reported potential sandbox blocks. VS Code found possible sandbox configuration updates:\n{1}",
+				'The MCP server {0} reported potential sandbox blocks. VS Code found possible sandbox configuration updates:\n{1}',
 				serverLabel,
 				suggestionLines.join('\n')
 			),
-			sandboxConfig,
+			sandboxConfig
 		};
 	}
 
-	public async applySandboxConfigSuggestion(serverDef: McpServerDefinition, mcpResource: URI, configTarget: ConfigurationTarget, potentialBlocks: readonly IMcpPotentialSandboxBlock[], suggestedSandboxConfig?: IMcpSandboxConfiguration): Promise<boolean> {
+	public async applySandboxConfigSuggestion(
+		serverDef: McpServerDefinition,
+		mcpResource: URI,
+		configTarget: ConfigurationTarget,
+		potentialBlocks: readonly IMcpPotentialSandboxBlock[],
+		suggestedSandboxConfig?: IMcpSandboxConfiguration
+	): Promise<boolean> {
 		const scanTarget = this._toMcpResourceTarget(configTarget);
 		let didChange = false;
 
-		await this._mcpResourceScannerService.updateSandboxConfig(data => {
-			const server = data.servers?.[serverDef.label];
-			if (!server || server.type !== McpServerType.LOCAL) {
-				throw new Error(localize('mcpSandboxSuggestion.serverUnavailable', "The stdio MCP server {0} is no longer available in this configuration.", serverDef.label));
-			}
-			const existingSandbox = server.sandbox;
-			const suggestedAllowedDomains = suggestedSandboxConfig?.network?.allowedDomains ?? [];
-			const suggestedAllowWrite = suggestedSandboxConfig?.filesystem?.allowWrite ?? [];
-
-			const currentAllowedDomains = new Set(existingSandbox?.network?.allowedDomains ?? []);
-			for (const domain of suggestedAllowedDomains) {
-				if (domain && !currentAllowedDomains.has(domain)) {
-					currentAllowedDomains.add(domain);
-					didChange = true;
+		await this._mcpResourceScannerService.updateSandboxConfig(
+			data => {
+				const server = data.servers?.[serverDef.label];
+				if (!server || server.type !== McpServerType.LOCAL) {
+					throw new Error(
+						localize(
+							'mcpSandboxSuggestion.serverUnavailable',
+							'The stdio MCP server {0} is no longer available in this configuration.',
+							serverDef.label
+						)
+					);
 				}
-			}
+				const existingSandbox = server.sandbox;
+				const suggestedAllowedDomains = suggestedSandboxConfig?.network?.allowedDomains ?? [];
+				const suggestedAllowWrite = suggestedSandboxConfig?.filesystem?.allowWrite ?? [];
 
-			const currentAllowWrite = new Set(existingSandbox?.filesystem?.allowWrite ?? []);
-			for (const path of suggestedAllowWrite) {
-				if (path && !currentAllowWrite.has(path)) {
-					currentAllowWrite.add(path);
-					didChange = true;
+				const currentAllowedDomains = new Set(existingSandbox?.network?.allowedDomains ?? []);
+				for (const domain of suggestedAllowedDomains) {
+					if (domain && !currentAllowedDomains.has(domain)) {
+						currentAllowedDomains.add(domain);
+						didChange = true;
+					}
 				}
-			}
 
-			if (!didChange) {
-				return data;
-			}
+				const currentAllowWrite = new Set(existingSandbox?.filesystem?.allowWrite ?? []);
+				for (const path of suggestedAllowWrite) {
+					if (path && !currentAllowWrite.has(path)) {
+						currentAllowWrite.add(path);
+						didChange = true;
+					}
+				}
 
-			const nextSandboxConfig: IMcpSandboxConfiguration = { ...existingSandbox };
-			if (currentAllowedDomains.size > 0) {
-				nextSandboxConfig.network = {
-					...existingSandbox?.network,
-					allowedDomains: [...currentAllowedDomains]
+				if (!didChange) {
+					return data;
+				}
+
+				const nextSandboxConfig: IMcpSandboxConfiguration = { ...existingSandbox };
+				if (currentAllowedDomains.size > 0) {
+					nextSandboxConfig.network = {
+						...existingSandbox?.network,
+						allowedDomains: [...currentAllowedDomains]
+					};
+				}
+				if (currentAllowWrite.size > 0) {
+					nextSandboxConfig.filesystem = {
+						...existingSandbox?.filesystem,
+						allowWrite: [...currentAllowWrite]
+					};
+				}
+				return {
+					...data,
+					servers: {
+						...data.servers,
+						[serverDef.label]: { ...server, sandbox: nextSandboxConfig }
+					}
 				};
-			}
-			if (currentAllowWrite.size > 0) {
-				nextSandboxConfig.filesystem = {
-					...existingSandbox?.filesystem,
-					allowWrite: [...currentAllowWrite],
-				};
-			}
-			return {
-				...data,
-				servers: {
-					...data.servers,
-					[serverDef.label]: { ...server, sandbox: nextSandboxConfig },
-				},
-			};
-		}, mcpResource, scanTarget);
+			},
+			mcpResource,
+			scanTarget
+		);
 
 		return didChange;
 	}
 
-	private _getSandboxConfigSuggestions(potentialBlocks: readonly IMcpPotentialSandboxBlock[], existingSandboxConfig?: IMcpSandboxConfiguration): SandboxConfigSuggestions | undefined {
+	private _getSandboxConfigSuggestions(
+		potentialBlocks: readonly IMcpPotentialSandboxBlock[],
+		existingSandboxConfig?: IMcpSandboxConfiguration
+	): SandboxConfigSuggestions | undefined {
 		if (!potentialBlocks.length) {
 			return undefined;
 		}
@@ -272,7 +321,7 @@ export class McpSandboxService extends Disposable implements IMcpSandboxService 
 
 		return {
 			allowWrite: [...allowWrite],
-			allowedDomains: [...allowedDomains],
+			allowedDomains: [...allowedDomains]
 		};
 	}
 
@@ -291,7 +340,12 @@ export class McpSandboxService extends Disposable implements IMcpSandboxService 
 		}
 	}
 
-	private async _resolveSandboxLaunchDetails(serverName: string, remoteAuthority?: string, sandboxConfig?: IMcpSandboxConfiguration, launchCwd?: string): Promise<SandboxLaunchDetails> {
+	private async _resolveSandboxLaunchDetails(
+		serverName: string,
+		remoteAuthority?: string,
+		sandboxConfig?: IMcpSandboxConfiguration,
+		launchCwd?: string
+	): Promise<SandboxLaunchDetails> {
 		const os = await this._getOperatingSystem(remoteAuthority);
 		if (os === OperatingSystem.Windows) {
 			return { execPath: undefined, srtPath: undefined, rgPath: undefined, sandboxConfigPath: undefined, tempDir: undefined };
@@ -318,7 +372,12 @@ export class McpSandboxService extends Disposable implements IMcpSandboxService 
 		return undefined; // Use Electron executable as the default exec path for local development, which will run the sandbox runtime wrapper with Electron in node mode. For remote, we need to specify the node executable to ensure it runs with Node.js.
 	}
 
-	private async _getSandboxEnvVariables(baseEnv: McpServerTransportStdio['env'], tempDir: URI | undefined, rgPath: string | undefined, remoteAuthority?: string): Promise<McpServerTransportStdio['env']> {
+	private async _getSandboxEnvVariables(
+		baseEnv: McpServerTransportStdio['env'],
+		tempDir: URI | undefined,
+		rgPath: string | undefined,
+		remoteAuthority?: string
+	): Promise<McpServerTransportStdio['env']> {
 		let env: McpServerTransportStdio['env'] = { ...baseEnv };
 		if (tempDir) {
 			env = { ...env, TMPDIR: tempDir.path, SRT_DEBUG: 'true', NODE_USE_ENV_PROXY: '1' };
@@ -397,7 +456,7 @@ export class McpSandboxService extends Disposable implements IMcpSandboxService 
 			throw new Error('Cannot create MCP sandbox settings because no user home is available');
 		}
 		const dataFolderName = remoteEnv
-			? this._productService.serverDataFolderName ?? this._productService.dataFolderName
+			? (this._productService.serverDataFolderName ?? this._productService.dataFolderName)
 			: this._productService.dataFolderName;
 		const workbenchEnv = this._environmentService as IEnvironmentService & { window?: { id?: number } };
 		return getSandboxTempDir(userHome, dataFolderName, workbenchEnv.window?.id);
@@ -432,21 +491,18 @@ export class McpSandboxService extends Disposable implements IMcpSandboxService 
 			...sandboxConfig,
 			network: {
 				allowedDomains: [...mergedAllowedDomains],
-				deniedDomains: sandboxConfig?.network?.deniedDomains ?? [],
+				deniedDomains: sandboxConfig?.network?.deniedDomains ?? []
 			},
 			filesystem: {
 				allowWrite: [...mergedAllowWrite],
 				denyRead: sandboxConfig?.filesystem?.denyRead ?? [],
-				denyWrite: sandboxConfig?.filesystem?.denyWrite ?? [],
-			},
+				denyWrite: sandboxConfig?.filesystem?.denyWrite ?? []
+			}
 		};
 	}
 
 	private _getDefaultAllowWrite(directories?: string[]): readonly string[] {
-		return [
-			...this._defaultAllowWritePaths,
-			...(directories ?? []).map(directory => directory.trim()).filter(Boolean),
-		];
+		return [...this._defaultAllowWritePaths, ...(directories ?? []).map(directory => directory.trim()).filter(Boolean)];
 	}
 
 	private _pathJoin = (os: OperatingSystem, ...segments: string[]) => {
@@ -462,5 +518,4 @@ export class McpSandboxService extends Disposable implements IMcpSandboxService 
 	private _quoteShellArgument(value: string): string {
 		return `'${value.replace(/'/g, `'\\''`)}'`;
 	}
-
 }

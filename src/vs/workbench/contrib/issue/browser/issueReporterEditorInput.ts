@@ -17,10 +17,9 @@ import { Codicon } from '../../../../base/common/codicons.js';
 import { registerIcon } from '../../../../platform/theme/common/iconRegistry.js';
 import { ThemeIcon } from '../../../../base/common/themables.js';
 
-const issueReporterIcon = registerIcon('issue-reporter', Codicon.report, localize('issueReporterIcon', "Icon for the issue reporter editor."));
+const issueReporterIcon = registerIcon('issue-reporter', Codicon.report, localize('issueReporterIcon', 'Icon for the issue reporter editor.'));
 
 export class IssueReporterEditorInput extends EditorInput {
-
 	static readonly ID = 'workbench.input.issueReporter';
 	static readonly RESOURCE = URI.from({ scheme: 'vscode-issue-reporter', path: 'reporter' });
 
@@ -98,7 +97,7 @@ export class IssueReporterEditorInput extends EditorInput {
 
 	set savedAttachments(attachments: readonly IssueReporterAttachment<IScreenshot>[] | undefined) {
 		this.attachments = attachments;
-		const paths = new Set(attachments?.flatMap(attachment => attachment.kind === 'file' ? [attachment.file.filePath] : []));
+		const paths = new Set(attachments?.flatMap(attachment => (attachment.kind === 'file' ? [attachment.file.filePath] : [])));
 		for (const path of this.importedFiles.keys()) {
 			if (!paths.has(path)) {
 				this.importedFiles.deleteAndDispose(path);
@@ -121,7 +120,7 @@ export class IssueReporterEditorInput extends EditorInput {
 		data: IssueReporterData | undefined,
 		/** Chosen when the report opens, so the report keeps it when it moves or the setting changes. */
 		readonly layout: IssueReporterLayout = 'detailed',
-		@IDialogService private readonly dialogService: IDialogService,
+		@IDialogService private readonly dialogService: IDialogService
 	) {
 		super();
 		this.data = data;
@@ -130,24 +129,27 @@ export class IssueReporterEditorInput extends EditorInput {
 		this.initialDescription = data?.issueBody ?? '';
 		this.descriptionInput.value = this.initialDescription;
 		this._register(toDisposable(() => this.submissionCancellation.dispose(true)));
-		this._register(addDisposableListener(this.descriptionInput, EventType.INPUT, () => {
-			if (this.data) {
-				this.data.issueBody = this.descriptionInput.value;
-			}
-		}));
+		this._register(
+			addDisposableListener(this.descriptionInput, EventType.INPUT, () => {
+				if (this.data) {
+					this.data.issueBody = this.descriptionInput.value;
+				}
+			})
+		);
 		this._register(toDisposable(() => this.descriptionInput.remove()));
 
 		this.closeHandler = {
-			showConfirm: () => this.hasUserInputFn?.() ?? (this.hasContentChanges || !!this.savedAttachments?.some(attachment => attachment !== this.automaticScreenshot)),
+			showConfirm: () =>
+				this.hasUserInputFn?.() ?? (this.hasContentChanges || !!this.savedAttachments?.some(attachment => attachment !== this.automaticScreenshot)),
 			confirm: async () => {
 				const { confirmed } = await this.dialogService.confirm({
-					message: localize('discardIssue', "Discard issue report?"),
-					detail: localize('discardIssueDetail', "Your issue report has unsaved changes that will be lost."),
-					primaryButton: localize('discard', "Discard"),
-					type: 'warning',
+					message: localize('discardIssue', 'Discard issue report?'),
+					detail: localize('discardIssueDetail', 'Your issue report has unsaved changes that will be lost.'),
+					primaryButton: localize('discard', 'Discard'),
+					type: 'warning'
 				});
 				return confirmed ? ConfirmResult.DONT_SAVE : ConfirmResult.CANCEL;
-			},
+			}
 		};
 	}
 
@@ -164,7 +166,7 @@ export class IssueReporterEditorInput extends EditorInput {
 	}
 
 	override getName(): string {
-		return localize('issueReporterEditorInputName', "Report Issue");
+		return localize('issueReporterEditorInputName', 'Report Issue');
 	}
 
 	override getIcon(): ThemeIcon | undefined {
@@ -185,7 +187,7 @@ export class IssueReporterEditorInput extends EditorInput {
 
 	override canMoveToNewWindow(_sourceGroup: GroupIdentifier): true | string {
 		return this.hasPendingOperationsFn?.()
-			? localize('waitBeforeMovingReporter', "Wait for attachments and captures to finish before moving the issue reporter.")
+			? localize('waitBeforeMovingReporter', 'Wait for attachments and captures to finish before moving the issue reporter.')
 			: true;
 	}
 }

@@ -19,7 +19,6 @@ import { IEnvironmentService } from '../../environment/common/environment.js';
 import { toErrorMessage } from '../../../base/common/errorMessage.js';
 
 export class DiskFileSystemProviderChannel extends AbstractDiskFileSystemProviderChannel<unknown> {
-
 	constructor(
 		provider: DiskFileSystemProvider,
 		logService: ILogService,
@@ -48,7 +47,12 @@ export class DiskFileSystemProviderChannel extends AbstractDiskFileSystemProvide
 		try {
 			await shell.trashItem(filePath);
 		} catch (error) {
-			throw createFileSystemProviderError(isWindows ? localize('binFailed', "Failed to move '{0}' to the recycle bin ({1})", basename(filePath), toErrorMessage(error)) : localize('trashFailed', "Failed to move '{0}' to the trash ({1})", basename(filePath), toErrorMessage(error)), FileSystemProviderErrorCode.Unknown);
+			throw createFileSystemProviderError(
+				isWindows
+					? localize('binFailed', "Failed to move '{0}' to the recycle bin ({1})", basename(filePath), toErrorMessage(error))
+					: localize('trashFailed', "Failed to move '{0}' to the trash ({1})", basename(filePath), toErrorMessage(error)),
+				FileSystemProviderErrorCode.Unknown
+			);
 		}
 	}
 
@@ -61,14 +65,15 @@ export class DiskFileSystemProviderChannel extends AbstractDiskFileSystemProvide
 	}
 
 	//#endregion
-
 }
 
 class SessionFileWatcher extends AbstractSessionFileWatcher {
-
 	override watch(req: number, resource: URI, opts: IWatchOptions): IDisposable {
 		if (opts.recursive) {
-			throw createFileSystemProviderError('Recursive file watching is not supported from main process for performance reasons.', FileSystemProviderErrorCode.Unavailable);
+			throw createFileSystemProviderError(
+				'Recursive file watching is not supported from main process for performance reasons.',
+				FileSystemProviderErrorCode.Unavailable
+			);
 		}
 
 		return super.watch(req, resource, opts);

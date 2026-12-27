@@ -16,18 +16,21 @@ suite('SCM repository visibility context keys', () => {
 	const disposables = ensureNoDisposablesAreLeakedInTestSuite();
 
 	function repository(providerId: string): ISCMRepository {
-		const provider = new class extends mock<ISCMProvider>() {
+		const provider = new (class extends mock<ISCMProvider>() {
 			override readonly id = providerId;
-		}();
-		return new class extends mock<ISCMRepository>() {
+		})();
+		return new (class extends mock<ISCMRepository>() {
 			override readonly provider = provider;
-		}();
+		})();
 	}
 
 	test('does not register metadata for per-repository context keys', () => {
 		const key = ContextKeys.RepositoryVisibility(repository('visibility-metadata-test'));
 
-		assert.strictEqual([...RawContextKey.all()].some(info => info.key === key.key), false);
+		assert.strictEqual(
+			[...RawContextKey.all()].some(info => info.key === key.key),
+			false
+		);
 	});
 
 	test('removes a repository visibility key when its owner resets it', () => {

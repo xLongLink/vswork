@@ -32,10 +32,10 @@ export const CustomizationMarketplaceMediaType = {
 	McpServer: 'application/mcp-server+json',
 	ClaudePlugin: 'application/vnd.anthropic.claude-plugin+json',
 	CopilotPlugin: 'application/vnd.github.copilot-plugin',
-	CursorPlugin: 'application/vnd.cursor.cursor-plugin+json',
+	CursorPlugin: 'application/vnd.cursor.cursor-plugin+json'
 } as const;
 
-export type CustomizationMarketplaceMediaType = typeof CustomizationMarketplaceMediaType[keyof typeof CustomizationMarketplaceMediaType];
+export type CustomizationMarketplaceMediaType = (typeof CustomizationMarketplaceMediaType)[keyof typeof CustomizationMarketplaceMediaType];
 
 export interface ICustomizationMarketplaceThemedIcon {
 	readonly light: URI;
@@ -50,7 +50,7 @@ export function getCustomizationMarketplaceIconUri(icon: CustomizationMarketplac
 
 export function isCustomizationMarketplaceIconEqual(
 	first: CustomizationMarketplaceIcon | undefined,
-	second: CustomizationMarketplaceIcon | undefined,
+	second: CustomizationMarketplaceIcon | undefined
 ): boolean {
 	if (first === undefined || second === undefined) {
 		return first === second;
@@ -65,9 +65,30 @@ export function isCustomizationMarketplaceIconEqual(
 export type CustomizationMarketplaceInstallation =
 	| { readonly kind: 'skill'; readonly repository: string; readonly ref: string; readonly path: string }
 	| { readonly kind: 'plugin'; readonly repository: string; readonly ref: string; readonly path: string }
-	| { readonly kind: 'configuredPlugin'; readonly name?: string; readonly marketplace?: string; readonly marketplaceId?: string; readonly marketplaceSource?: string }
-	| { readonly kind: 'providerPlugin'; readonly name: string; readonly marketplace: string; readonly marketplaceSource?: string; readonly providerManaged?: boolean }
-	| { readonly kind: 'providerCatalog'; readonly resourceKind: 'skill' | 'mcp' | 'plugin'; readonly selectionId: string; readonly catalogIdentity?: string; readonly itemUrl?: string; readonly repository?: string; readonly path?: string; readonly installable?: boolean }
+	| {
+			readonly kind: 'configuredPlugin';
+			readonly name?: string;
+			readonly marketplace?: string;
+			readonly marketplaceId?: string;
+			readonly marketplaceSource?: string;
+	  }
+	| {
+			readonly kind: 'providerPlugin';
+			readonly name: string;
+			readonly marketplace: string;
+			readonly marketplaceSource?: string;
+			readonly providerManaged?: boolean;
+	  }
+	| {
+			readonly kind: 'providerCatalog';
+			readonly resourceKind: 'skill' | 'mcp' | 'plugin';
+			readonly selectionId: string;
+			readonly catalogIdentity?: string;
+			readonly itemUrl?: string;
+			readonly repository?: string;
+			readonly path?: string;
+			readonly installable?: boolean;
+	  }
 	| { readonly kind: 'mcp'; readonly name: string; readonly version: string }
 	| { readonly kind: 'mcpGallery'; readonly name: string; readonly registry: 'custom' | 'default'; readonly registryUrl: string; readonly cardUrl?: string }
 	| { readonly kind: 'copilotConnector'; readonly name: string };
@@ -225,10 +246,14 @@ export interface ICustomizationMarketplaceSourceRecoveryAction {
 }
 
 export const enum CustomizationMarketplaceRecoveryGroup {
-	GitHubDefaultAccount = 'githubDefaultAccount',
+	GitHubDefaultAccount = 'githubDefaultAccount'
 }
 
-export function createLazyCustomizationMarketplaceProvider(id: string, createProvider: () => ICustomizationMarketplaceProvider, sourceId = id): ICustomizationMarketplaceProvider {
+export function createLazyCustomizationMarketplaceProvider(
+	id: string,
+	createProvider: () => ICustomizationMarketplaceProvider,
+	sourceId = id
+): ICustomizationMarketplaceProvider {
 	const provider = new Lazy(createProvider);
 	return {
 		id,
@@ -242,7 +267,7 @@ export function createLazyCustomizationMarketplaceProvider(id: string, createPro
 				throw new Error(`Marketplace provider '${id}' has an unexpected identifier '${instance.id}'.`);
 			}
 			return instance.query(options, token);
-		},
+		}
 	};
 }
 
@@ -264,9 +289,17 @@ export interface ICustomizationMarketplaceService {
 	readonly allSources?: readonly ICustomizationMarketplaceSourceInfo[];
 	/** Fires when non-configuration inputs change source availability, contents, or query identity. */
 	readonly onDidChangeSources?: Event<ICustomizationMarketplaceSourcesChangeEvent>;
-	query(options: ICustomizationMarketplaceQuery, token: CancellationToken, onProgress?: CustomizationMarketplaceQueryProgressCallback): Promise<ICustomizationMarketplacePage>;
+	query(
+		options: ICustomizationMarketplaceQuery,
+		token: CancellationToken,
+		onProgress?: CustomizationMarketplaceQueryProgressCallback
+	): Promise<ICustomizationMarketplacePage>;
 	/** Optional ordered editorial sections for queryless Browse. */
-	getBrowseSections?(options: Pick<ICustomizationMarketplaceQuery, 'sourceIds'>, token: CancellationToken, onProgress?: (progress: ICustomizationMarketplaceBrowseSectionsProgress) => void): Promise<ICustomizationMarketplaceBrowseSections | undefined>;
+	getBrowseSections?(
+		options: Pick<ICustomizationMarketplaceQuery, 'sourceIds'>,
+		token: CancellationToken,
+		onProgress?: (progress: ICustomizationMarketplaceBrowseSectionsProgress) => void
+	): Promise<ICustomizationMarketplaceBrowseSections | undefined>;
 	/** Optional renderer-owned recovery; not part of the catalog transport. */
 	getSourceRecoveryAction?(sourceId: string): ICustomizationMarketplaceSourceRecoveryAction | undefined;
 	/**
@@ -278,7 +311,11 @@ export interface ICustomizationMarketplaceService {
 }
 
 export interface ICustomizationMarketplaceQueryService {
-	query(options: ICustomizationMarketplaceRequest, token: CancellationToken, onProgress?: CustomizationMarketplaceQueryProgressCallback): Promise<ICustomizationMarketplacePage>;
+	query(
+		options: ICustomizationMarketplaceRequest,
+		token: CancellationToken,
+		onProgress?: CustomizationMarketplaceQueryProgressCallback
+	): Promise<ICustomizationMarketplacePage>;
 }
 
 interface IMarketplaceSourceState {
@@ -311,17 +348,16 @@ function selectMarketplaceItem(
 	states: readonly IMarketplaceSourceState[],
 	sources: readonly ICustomizationMarketplaceProvider[],
 	query: string,
-	initialSourceIndex: number,
+	initialSourceIndex: number
 ): { readonly item: ICustomizationMarketplaceResource; readonly nextSourceIndex: number } | undefined {
 	let selected = -1;
 	for (let offset = 0; offset < states.length; offset++) {
 		const index = (initialSourceIndex + offset) % states.length;
 		const candidate = states[index].items[0];
 		const current = selected < 0 ? undefined : states[selected].items[0];
-		const score = query ? candidate?.score ?? 0 : 0;
-		const currentScore = query ? current?.score ?? 0 : 0;
-		if (candidate && (!current || score > currentScore ||
-			(score === currentScore && (candidate.priority ?? 0) > (current.priority ?? 0)))) {
+		const score = query ? (candidate?.score ?? 0) : 0;
+		const currentScore = query ? (current?.score ?? 0) : 0;
+		if (candidate && (!current || score > currentScore || (score === currentScore && (candidate.priority ?? 0) > (current.priority ?? 0)))) {
 			selected = index;
 		}
 	}
@@ -331,7 +367,7 @@ function selectMarketplaceItem(
 	const { priority: _priority, ...item } = states[selected].items.shift()!;
 	return {
 		item: { ...item, sourceId: sources[selected].sourceId ?? sources[selected].id },
-		nextSourceIndex: (selected + 1) % states.length,
+		nextSourceIndex: (selected + 1) % states.length
 	};
 }
 
@@ -340,7 +376,7 @@ function createMarketplacePage(
 	sources: readonly ICustomizationMarketplaceProvider[],
 	query: string,
 	pageSize: number,
-	initialSourceIndex: number,
+	initialSourceIndex: number
 ): { readonly page: ICustomizationMarketplacePage; readonly nextSourceIndex: number } {
 	const items: ICustomizationMarketplaceResource[] = [];
 	let nextSourceIndex = initialSourceIndex;
@@ -368,27 +404,30 @@ function createMarketplacePage(
 	return {
 		page: {
 			items,
-			total: !sourceErrors.length && states.every(state => state.total !== undefined) ? states.reduce((total, state) => total + state.total!, 0) : undefined,
-			...(sourceErrors.length ? { sourceErrors } : {}),
+			total:
+				!sourceErrors.length && states.every(state => state.total !== undefined) ? states.reduce((total, state) => total + state.total!, 0) : undefined,
+			...(sourceErrors.length ? { sourceErrors } : {})
 		},
-		nextSourceIndex,
+		nextSourceIndex
 	};
 }
 
 export class CustomizationMarketplaceService implements ICustomizationMarketplaceQueryService {
-
 	private readonly continuations = new LRUCache<string, IMarketplaceContinuation>(maxContinuations);
 	private readonly browseCache = new LRUCache<string, IMarketplaceBrowseCacheEntry>(maxBrowseCacheEntries);
 	private readonly prioritizedProviderIndexes: ReadonlyMap<string, number>;
 
 	constructor(
 		private readonly sources: readonly ICustomizationMarketplaceProvider[],
-		prioritizedProviderIds: readonly string[] = [],
+		prioritizedProviderIds: readonly string[] = []
 	) {
 		if (sources.some(source => !source.id || source.sourceId === '') || new Set(sources.map(source => source.id)).size !== sources.length) {
 			throw new Error('Marketplace sources must have unique, nonempty identifiers.');
 		}
-		if (new Set(prioritizedProviderIds).size !== prioritizedProviderIds.length || prioritizedProviderIds.some(id => !sources.some(source => source.id === id))) {
+		if (
+			new Set(prioritizedProviderIds).size !== prioritizedProviderIds.length ||
+			prioritizedProviderIds.some(id => !sources.some(source => source.id === id))
+		) {
 			throw new Error('Prioritized marketplace providers must have unique registered identifiers.');
 		}
 		this.prioritizedProviderIndexes = new Map(prioritizedProviderIds.map((id, index) => [id, index]));
@@ -409,7 +448,11 @@ export class CustomizationMarketplaceService implements ICustomizationMarketplac
 		}
 	}
 
-	async query(options: ICustomizationMarketplaceRequest, token: CancellationToken, onProgress?: CustomizationMarketplaceQueryProgressCallback): Promise<ICustomizationMarketplacePage> {
+	async query(
+		options: ICustomizationMarketplaceRequest,
+		token: CancellationToken,
+		onProgress?: CustomizationMarketplaceQueryProgressCallback
+	): Promise<ICustomizationMarketplacePage> {
 		if (token.isCancellationRequested || options.sourceIds.length === 0) {
 			throw new CancellationError();
 		}
@@ -417,18 +460,24 @@ export class CustomizationMarketplaceService implements ICustomizationMarketplac
 		const sources = this.sources.filter(source => requestedSourceIds.has(source.sourceId ?? source.id));
 		const providerQueryIndexes = sources
 			.map((_, index) => index)
-			.sort((first, second) =>
-				(this.prioritizedProviderIndexes.get(sources[first].id) ?? Number.MAX_SAFE_INTEGER) -
-				(this.prioritizedProviderIndexes.get(sources[second].id) ?? Number.MAX_SAFE_INTEGER) ||
-				first - second);
+			.sort(
+				(first, second) =>
+					(this.prioritizedProviderIndexes.get(sources[first].id) ?? Number.MAX_SAFE_INTEGER) -
+						(this.prioritizedProviderIndexes.get(sources[second].id) ?? Number.MAX_SAFE_INTEGER) || first - second
+			);
 		const selectedSourceIds = new Set(sources.map(source => source.sourceId ?? source.id));
 		const query = options.query?.trim() ?? '';
 		const requestedPageSize = options.pageSize ?? defaultPageSize;
-		if (requestedSourceIds.size !== options.sourceIds.length || selectedSourceIds.size !== requestedSourceIds.size ||
+		if (
+			requestedSourceIds.size !== options.sourceIds.length ||
+			selectedSourceIds.size !== requestedSourceIds.size ||
 			[...requestedSourceIds].some(sourceId => !selectedSourceIds.has(sourceId)) ||
-			query.length > maxQueryLength || !Number.isSafeInteger(requestedPageSize) || requestedPageSize <= 0 ||
-			(options.mediaType !== undefined && !Object.values(CustomizationMarketplaceMediaType).includes(options.mediaType))) {
-			throw new Error(localize('customizationMarketplace.invalidQuery', "The marketplace query is invalid."));
+			query.length > maxQueryLength ||
+			!Number.isSafeInteger(requestedPageSize) ||
+			requestedPageSize <= 0 ||
+			(options.mediaType !== undefined && !Object.values(CustomizationMarketplaceMediaType).includes(options.mediaType))
+		) {
+			throw new Error(localize('customizationMarketplace.invalidQuery', 'The marketplace query is invalid.'));
 		}
 		const pageSize = Math.min(requestedPageSize, maxPageSize);
 		for (const [key, value] of [...this.continuations]) {
@@ -437,18 +486,23 @@ export class CustomizationMarketplaceService implements ICustomizationMarketplac
 			}
 		}
 		const continuation = options.cursor && this.continuations.get(options.cursor.token);
-		if (options.cursor && (!continuation || continuation.query !== query || continuation.mediaType !== options.mediaType || continuation.pageSize !== pageSize ||
-			continuation.sourceIds.length !== sources.length || continuation.sourceIds.some((id, index) => id !== sources[index].id) ||
-			continuation.states.some(state => state.cacheToken?.isCancellationRequested))) {
-			throw new Error(localize('customizationMarketplace.invalidCursor', "The marketplace page is invalid. Start a new search."));
+		if (
+			options.cursor &&
+			(!continuation ||
+				continuation.query !== query ||
+				continuation.mediaType !== options.mediaType ||
+				continuation.pageSize !== pageSize ||
+				continuation.sourceIds.length !== sources.length ||
+				continuation.sourceIds.some((id, index) => id !== sources[index].id) ||
+				continuation.states.some(state => state.cacheToken?.isCancellationRequested))
+		) {
+			throw new Error(localize('customizationMarketplace.invalidCursor', 'The marketplace page is invalid. Start a new search.'));
 		}
 		const states: IMarketplaceSourceState[] = continuation
 			? continuation.states.map(state => ({ ...state, items: [...state.items] }))
 			: sources.map(() => ({ items: [], exhausted: false, lastScore: maxRelevanceScore, lastPriority: maxFeedPriority }));
 		let nextSourceIndex = continuation?.nextSourceIndex ?? 0;
-		const browseCacheKeys = !continuation && !query
-			? sources.map(source => JSON.stringify([source.id, options.mediaType ?? null, pageSize]))
-			: undefined;
+		const browseCacheKeys = !continuation && !query ? sources.map(source => JSON.stringify([source.id, options.mediaType ?? null, pageSize])) : undefined;
 		const cachedPages = browseCacheKeys?.map(key => {
 			const cached = this.browseCache.get(key);
 			if (!cached || cached.expiresAt <= Date.now() || cached.page.cacheToken?.isCancellationRequested) {
@@ -461,32 +515,36 @@ export class CustomizationMarketplaceService implements ICustomizationMarketplac
 		});
 		const completedProviderIndexes = new Set<number>();
 		const sourceIds = [...new Set(sources.map(source => source.sourceId ?? source.id))];
-		const cachedSourceIds = sourceIds.filter(sourceId => sources.every((source, index) =>
-			(source.sourceId ?? source.id) !== sourceId || cachedPages?.[index] !== undefined));
+		const cachedSourceIds = sourceIds.filter(sourceId =>
+			sources.every((source, index) => (source.sourceId ?? source.id) !== sourceId || cachedPages?.[index] !== undefined)
+		);
 		const emitProgress = () => {
 			if (!onProgress || token.isCancellationRequested) {
 				return;
 			}
 			const previewStates = states.map((state, index): IMarketplaceSourceState => {
 				const page = completedProviderIndexes.has(index) ? undefined : cachedPages?.[index];
-				return page ? {
-					cursor: page.nextCursor,
-					total: page.total,
-					items: [...page.items],
-					cacheToken: page.cacheToken,
-					error: page.error ?? page.warning,
-					exhausted: true,
-					lastScore: maxRelevanceScore,
-					lastPriority: maxFeedPriority,
-				} : { ...state, items: [...state.items] };
+				return page
+					? {
+							cursor: page.nextCursor,
+							total: page.total,
+							items: [...page.items],
+							cacheToken: page.cacheToken,
+							error: page.error ?? page.warning,
+							exhausted: true,
+							lastScore: maxRelevanceScore,
+							lastPriority: maxFeedPriority
+						}
+					: { ...state, items: [...state.items] };
 			});
-			const completedSourceIds = sourceIds.filter(sourceId => sources.every((source, index) =>
-				(source.sourceId ?? source.id) !== sourceId || completedProviderIndexes.has(index)));
+			const completedSourceIds = sourceIds.filter(sourceId =>
+				sources.every((source, index) => (source.sourceId ?? source.id) !== sourceId || completedProviderIndexes.has(index))
+			);
 			onProgress({
 				page: createMarketplacePage(previewStates, sources, query, pageSize, nextSourceIndex).page,
 				completedSourceIds,
 				cachedSourceIds,
-				totalSourceCount: sourceIds.length,
+				totalSourceCount: sourceIds.length
 			});
 		};
 		if (cachedSourceIds.length) {
@@ -497,66 +555,103 @@ export class CustomizationMarketplaceService implements ICustomizationMarketplac
 		try {
 			const items: ICustomizationMarketplaceResource[] = [];
 			while (items.length < pageSize) {
-				await raceCancellationError(Promise.all(providerQueryIndexes.map(async index => {
-					const state = states[index];
-					if (state.items.length || state.exhausted) {
-						return;
-					}
-					const isInitialPage = state.cursor === undefined;
-					let page: ICustomizationMarketplaceSourcePage;
-					try {
-						page = await sources[index].query({ query, mediaType: options.mediaType, pageSize, cursor: state.cursor }, cancellation.token);
-					} catch (error) {
-						if (isCancellationError(error) || cancellation.token.isCancellationRequested) {
-							throw new CancellationError();
-						}
-						state.error = getErrorMessage(error);
-						state.exhausted = true;
-						completedProviderIndexes.add(index);
-						emitProgress();
-						return;
-					}
-					if (state.cacheToken?.isCancellationRequested || page.cacheToken?.isCancellationRequested ||
-						(state.cursor !== undefined && state.cacheToken !== page.cacheToken)) {
-						throw new Error(localize('customizationMarketplace.invalidCursor', "The marketplace page is invalid. Start a new search."));
-					}
-					if (page.items.length > pageSize ||
-						(page.total !== undefined && (!Number.isSafeInteger(page.total) || page.total < page.items.length)) ||
-						(page.nextCursor !== undefined && (!page.nextCursor || page.nextCursor === state.cursor || !page.items.length))) {
-						throw new Error(localize('customizationMarketplace.invalidSourcePage', "The marketplace source '{0}' returned an invalid page.", sources[index].id));
-					}
-					let lastScore = state.lastScore;
-					let lastPriority = state.lastPriority;
-					for (const item of page.items) {
-						const score = item.score ?? 0;
-						const priority = item.priority ?? 0;
-						if ((item.score !== undefined && !Number.isFinite(item.score)) || score < 0 || score > maxRelevanceScore || (query && score > lastScore)) {
-							throw new Error(localize('customizationMarketplace.invalidSourceScore', "The marketplace source '{0}' returned invalid relevance ordering.", sources[index].id));
-						}
-						if (!Number.isSafeInteger(priority) || priority < 0 || priority > maxFeedPriority ||
-							(query ? score === lastScore && priority > lastPriority : priority > lastPriority)) {
-							throw new Error(localize('customizationMarketplace.invalidSourcePriority', "The marketplace source '{0}' returned invalid priority ordering.", sources[index].id));
-						}
-						lastScore = score;
-						lastPriority = priority;
-					}
-					state.items = [...page.items];
-					state.cacheToken = page.cacheToken;
-					state.cursor = page.nextCursor;
-					state.total = page.total;
-					state.error = page.error ?? state.error ?? page.warning;
-					state.exhausted = page.error !== undefined || page.nextCursor === undefined;
-					state.lastScore = lastScore;
-					state.lastPriority = lastPriority;
-					if (browseCacheKeys && isInitialPage && page.error === undefined && !page.cacheToken?.isCancellationRequested) {
-						this.browseCache.set(browseCacheKeys[index], { page, expiresAt: Date.now() + browseCacheLifetimeMs });
-					}
-					completedProviderIndexes.add(index);
-					emitProgress();
-				})), cancellation.token);
+				await raceCancellationError(
+					Promise.all(
+						providerQueryIndexes.map(async index => {
+							const state = states[index];
+							if (state.items.length || state.exhausted) {
+								return;
+							}
+							const isInitialPage = state.cursor === undefined;
+							let page: ICustomizationMarketplaceSourcePage;
+							try {
+								page = await sources[index].query({ query, mediaType: options.mediaType, pageSize, cursor: state.cursor }, cancellation.token);
+							} catch (error) {
+								if (isCancellationError(error) || cancellation.token.isCancellationRequested) {
+									throw new CancellationError();
+								}
+								state.error = getErrorMessage(error);
+								state.exhausted = true;
+								completedProviderIndexes.add(index);
+								emitProgress();
+								return;
+							}
+							if (
+								state.cacheToken?.isCancellationRequested ||
+								page.cacheToken?.isCancellationRequested ||
+								(state.cursor !== undefined && state.cacheToken !== page.cacheToken)
+							) {
+								throw new Error(localize('customizationMarketplace.invalidCursor', 'The marketplace page is invalid. Start a new search.'));
+							}
+							if (
+								page.items.length > pageSize ||
+								(page.total !== undefined && (!Number.isSafeInteger(page.total) || page.total < page.items.length)) ||
+								(page.nextCursor !== undefined && (!page.nextCursor || page.nextCursor === state.cursor || !page.items.length))
+							) {
+								throw new Error(
+									localize(
+										'customizationMarketplace.invalidSourcePage',
+										"The marketplace source '{0}' returned an invalid page.",
+										sources[index].id
+									)
+								);
+							}
+							let lastScore = state.lastScore;
+							let lastPriority = state.lastPriority;
+							for (const item of page.items) {
+								const score = item.score ?? 0;
+								const priority = item.priority ?? 0;
+								if (
+									(item.score !== undefined && !Number.isFinite(item.score)) ||
+									score < 0 ||
+									score > maxRelevanceScore ||
+									(query && score > lastScore)
+								) {
+									throw new Error(
+										localize(
+											'customizationMarketplace.invalidSourceScore',
+											"The marketplace source '{0}' returned invalid relevance ordering.",
+											sources[index].id
+										)
+									);
+								}
+								if (
+									!Number.isSafeInteger(priority) ||
+									priority < 0 ||
+									priority > maxFeedPriority ||
+									(query ? score === lastScore && priority > lastPriority : priority > lastPriority)
+								) {
+									throw new Error(
+										localize(
+											'customizationMarketplace.invalidSourcePriority',
+											"The marketplace source '{0}' returned invalid priority ordering.",
+											sources[index].id
+										)
+									);
+								}
+								lastScore = score;
+								lastPriority = priority;
+							}
+							state.items = [...page.items];
+							state.cacheToken = page.cacheToken;
+							state.cursor = page.nextCursor;
+							state.total = page.total;
+							state.error = page.error ?? state.error ?? page.warning;
+							state.exhausted = page.error !== undefined || page.nextCursor === undefined;
+							state.lastScore = lastScore;
+							state.lastPriority = lastPriority;
+							if (browseCacheKeys && isInitialPage && page.error === undefined && !page.cacheToken?.isCancellationRequested) {
+								this.browseCache.set(browseCacheKeys[index], { page, expiresAt: Date.now() + browseCacheLifetimeMs });
+							}
+							completedProviderIndexes.add(index);
+							emitProgress();
+						})
+					),
+					cancellation.token
+				);
 
 				if (states.some(state => state.cacheToken?.isCancellationRequested)) {
-					throw new Error(localize('customizationMarketplace.invalidCursor', "The marketplace page is invalid. Start a new search."));
+					throw new Error(localize('customizationMarketplace.invalidCursor', 'The marketplace page is invalid. Start a new search.'));
 				}
 				const selected = selectMarketplaceItem(states, sources, query, nextSourceIndex);
 				if (!selected) {
@@ -569,16 +664,27 @@ export class CustomizationMarketplaceService implements ICustomizationMarketplac
 			if (states.some(state => state.items.length || !state.exhausted)) {
 				nextCursor = { token: generateUuid() };
 				this.continuations.set(nextCursor.token, {
-					query, mediaType: options.mediaType, pageSize, sourceIds: sources.map(source => source.id),
-					states, nextSourceIndex, expiresAt: Date.now() + continuationLifetimeMs,
+					query,
+					mediaType: options.mediaType,
+					pageSize,
+					sourceIds: sources.map(source => source.id),
+					states,
+					nextSourceIndex,
+					expiresAt: Date.now() + continuationLifetimeMs
 				});
 			}
-			const finalPage = createMarketplacePage(states.map(state => ({ ...state, items: [] })), sources, query, 0, nextSourceIndex).page;
+			const finalPage = createMarketplacePage(
+				states.map(state => ({ ...state, items: [] })),
+				sources,
+				query,
+				0,
+				nextSourceIndex
+			).page;
 			return {
 				items,
 				total: finalPage.total,
 				nextCursor,
-				...(finalPage.sourceErrors ? { sourceErrors: finalPage.sourceErrors } : {}),
+				...(finalPage.sourceErrors ? { sourceErrors: finalPage.sourceErrors } : {})
 			};
 		} finally {
 			cancellation.cancel();

@@ -78,7 +78,7 @@ export class ChatToolConfirmationCarouselPart extends Disposable {
 		private readonly revealSubagent?: RevealSubagentCallback,
 		private readonly initialRevealSubagentLabel?: string,
 		private readonly initialSubAgentInvocationId?: string,
-		private readonly initialSubagentTitle?: string,
+		private readonly initialSubagentTitle?: string
 	) {
 		super();
 
@@ -86,20 +86,20 @@ export class ChatToolConfirmationCarouselPart extends Disposable {
 			dom.h('.chat-tool-carousel-overlay@overlay', [
 				dom.h('.chat-tool-carousel-title-group@titleGroup', [
 					dom.h('span.chat-tool-carousel-collapsed-title@collapsedTitle'),
-					dom.h('button.chat-tool-carousel-agent-label@agentLabel'),
+					dom.h('button.chat-tool-carousel-agent-label@agentLabel')
 				]),
 				dom.h(`.chat-tool-carousel-overlay-actions.${CHAT_CARD_HEADER_ACTIONS_CLASS}@overlayActions`, [
 					dom.h('.chat-tool-carousel-step-indicator@stepIndicator'),
-					dom.h('.chat-tool-carousel-nav-arrows@navArrows'),
-				]),
+					dom.h('.chat-tool-carousel-nav-arrows@navArrows')
+				])
 			]),
-			dom.h('.chat-tool-carousel-content@content'),
+			dom.h('.chat-tool-carousel-content@content')
 		]);
 
 		this.domNode = elements.root;
 		this.domNode.tabIndex = -1;
 		this.domNode.setAttribute('role', 'group');
-		this.domNode.setAttribute('aria-label', localize('toolConfirmationCarousel', "Tool confirmation carousel"));
+		this.domNode.setAttribute('aria-label', localize('toolConfirmationCarousel', 'Tool confirmation carousel'));
 		this.collapsedTitle = elements.collapsedTitle;
 		this.agentLabel = elements.agentLabel;
 		this.contentContainer = elements.content;
@@ -107,12 +107,14 @@ export class ChatToolConfirmationCarouselPart extends Disposable {
 		this.stepIndicator = elements.stepIndicator;
 		this.activeContentDisposables = this._register(new DisposableStore());
 		this.updateContentExpansionStateScheduler = this._register(new dom.AnimationFrameScheduler(this.domNode, () => this.updateContentExpansionState()));
-		this.contentResizeObserver = this._register(new dom.DisposableResizeObserver('ChatToolConfirmationCarouselPart.contentExpansion', () => this.updateContentExpansionStateScheduler.schedule()));
+		this.contentResizeObserver = this._register(
+			new dom.DisposableResizeObserver('ChatToolConfirmationCarouselPart.contentExpansion', () => this.updateContentExpansionStateScheduler.schedule())
+		);
 		this._register(this.contentResizeObserver.observe(this.contentContainer));
 
 		this.allowAllButton = this._register(new Button(elements.overlayActions, { ...defaultButtonStyles, small: true }));
 		this.allowAllButton.element.classList.add('chat-tool-carousel-allow-all-button');
-		this.allowAllButton.label = localize('allowAll', "Allow All");
+		this.allowAllButton.label = localize('allowAll', 'Allow All');
 		this._register(this.allowAllButton.onDidClick(() => this.allowAll()));
 
 		this.expandContentButton = this._register(new Button(elements.overlayActions, { ...chatCardButtonStyles, secondary: true, supportIcons: true }));
@@ -125,37 +127,41 @@ export class ChatToolConfirmationCarouselPart extends Disposable {
 		this.dismissButton = this._register(new Button(elements.overlayActions, { ...chatCardButtonStyles, secondary: true, supportIcons: true }));
 		this.dismissButton.element.classList.add('chat-card-icon-button', 'chat-tool-carousel-dismiss-button');
 		this.dismissButton.label = `$(${Codicon.closeSmall.id})`;
-		const dismissButtonLabel = this.items.length === 1
-			? localize('skip', "Skip")
-			: localize('skipAll', "Skip All");
+		const dismissButtonLabel = this.items.length === 1 ? localize('skip', 'Skip') : localize('skipAll', 'Skip All');
 		this.dismissButton.element.setAttribute('aria-label', dismissButtonLabel);
 		this.dismissButton.element.title = dismissButtonLabel;
 		this._register(this.dismissButton.onDidClick(() => this.skipAll()));
 
-		this.prevButton = this._register(new Button(elements.navArrows, {
-			...chatCardButtonStyles,
-			secondary: true,
-			supportIcons: true,
-		}));
+		this.prevButton = this._register(
+			new Button(elements.navArrows, {
+				...chatCardButtonStyles,
+				secondary: true,
+				supportIcons: true
+			})
+		);
 		this.prevButton.element.classList.add('chat-card-icon-button', 'chat-card-icon-button-strong', 'chat-tool-carousel-nav-arrow');
 		this.prevButton.label = `$(${Codicon.chevronLeft.id})`;
-		this.prevButton.element.setAttribute('aria-label', localize('previous', "Previous"));
+		this.prevButton.element.setAttribute('aria-label', localize('previous', 'Previous'));
 		this._register(this.prevButton.onDidClick(() => this.navigateRelative(-1)));
 
-		this.nextButton = this._register(new Button(elements.navArrows, {
-			...chatCardButtonStyles,
-			secondary: true,
-			supportIcons: true,
-		}));
+		this.nextButton = this._register(
+			new Button(elements.navArrows, {
+				...chatCardButtonStyles,
+				secondary: true,
+				supportIcons: true
+			})
+		);
 		this.nextButton.element.classList.add('chat-card-icon-button', 'chat-card-icon-button-strong', 'chat-tool-carousel-nav-arrow');
 		this.nextButton.label = `$(${Codicon.chevronRight.id})`;
-		this.nextButton.element.setAttribute('aria-label', localize('next', "Next"));
+		this.nextButton.element.setAttribute('aria-label', localize('next', 'Next'));
 		this._register(this.nextButton.onDidClick(() => this.navigateRelative(1)));
 
-		this._register(dom.addDisposableListener(this.agentLabel, 'click', e => {
-			e.preventDefault();
-			this.revealActiveSubagent();
-		}));
+		this._register(
+			dom.addDisposableListener(this.agentLabel, 'click', e => {
+				e.preventDefault();
+				this.revealActiveSubagent();
+			})
+		);
 
 		this._register(dom.addDisposableListener(this.domNode, 'keydown', e => this.onKeydown(e)));
 
@@ -193,7 +199,15 @@ export class ChatToolConfirmationCarouselPart extends Disposable {
 		return this.toolCallIds.has(toolCallId);
 	}
 
-	addToolInvocation(tool: IChatToolInvocation, subAgentInvocationId?: string, subagentTitle?: string, revealSubagent?: RevealSubagentCallback, revealSubagentLabel?: string, toolPart?: ChatToolInvocationPart, toolPartFactory: ToolInvocationPartFactory = this.toolPartFactory): void {
+	addToolInvocation(
+		tool: IChatToolInvocation,
+		subAgentInvocationId?: string,
+		subagentTitle?: string,
+		revealSubagent?: RevealSubagentCallback,
+		revealSubagentLabel?: string,
+		toolPart?: ChatToolInvocationPart,
+		toolPartFactory: ToolInvocationPartFactory = this.toolPartFactory
+	): void {
 		if (this.toolCallIds.has(tool.toolCallId)) {
 			const existing = this.items.find(item => item.toolCallId === tool.toolCallId);
 			if (existing && toolPart && !existing.toolPart) {
@@ -216,19 +230,21 @@ export class ChatToolConfirmationCarouselPart extends Disposable {
 			revealSubagentLabel,
 			toolPartFactory,
 			ownsToolPart: !toolPart,
-			toolPart,
+			toolPart
 		};
 		this.items.push(item);
 		if (toolPart) {
 			this.watchExternalToolPart(item, toolPart);
 		}
 
-		disposables.add(autorun(reader => {
-			const currentState = tool.state.read(reader);
-			if (currentState.type !== IChatToolInvocation.StateKind.WaitingForConfirmation) {
-				this.removeItem(tool.toolCallId);
-			}
-		}));
+		disposables.add(
+			autorun(reader => {
+				const currentState = tool.state.read(reader);
+				if (currentState.type !== IChatToolInvocation.StateKind.WaitingForConfirmation) {
+					this.removeItem(tool.toolCallId);
+				}
+			})
+		);
 
 		this.updateUI();
 
@@ -262,7 +278,7 @@ export class ChatToolConfirmationCarouselPart extends Disposable {
 
 	private watchExternalToolPart(item: ICarouselToolItem, toolPart: ChatToolInvocationPart): void {
 		let isItemAlive = true;
-		item.disposables.add(toDisposable(() => isItemAlive = false));
+		item.disposables.add(toDisposable(() => (isItemAlive = false)));
 
 		const externalPartDisposeWatcher = new MutableDisposable();
 		externalPartDisposeWatcher.value = toDisposable(() => {
@@ -385,7 +401,9 @@ export class ChatToolConfirmationCarouselPart extends Disposable {
 			return false;
 		}
 
-		return !!target.closest('.monaco-editor, .interactive-result-editor, .chat-confirmation-widget-message, input, textarea, select, [contenteditable="true"]');
+		return !!target.closest(
+			'.monaco-editor, .interactive-result-editor, .chat-confirmation-widget-message, input, textarea, select, [contenteditable="true"]'
+		);
 	}
 
 	private focusActiveContent(): void {
@@ -401,7 +419,7 @@ export class ChatToolConfirmationCarouselPart extends Disposable {
 		if (item?.subagentTitle) {
 			this.agentLabel.textContent = `\u2014 ${item.subagentTitle}`;
 			this.agentLabel.disabled = !item.subAgentInvocationId || !item.revealSubagent;
-			this.agentLabel.title = item.revealSubagentLabel ?? localize('scrollToSubagent', "Scroll to {0}", item.subagentTitle);
+			this.agentLabel.title = item.revealSubagentLabel ?? localize('scrollToSubagent', 'Scroll to {0}', item.subagentTitle);
 			this.agentLabel.setAttribute('aria-label', this.agentLabel.title);
 			dom.show(this.agentLabel);
 		} else {
@@ -422,9 +440,7 @@ export class ChatToolConfirmationCarouselPart extends Disposable {
 		dom.setVisibility(multi, this.allowAllButton.element);
 		dom.setVisibility(this.canExpandContent, this.expandContentButton.element);
 
-		this.allowAllButton.label = multi
-			? localize('allowAll', "Allow All")
-			: localize('allow', "Allow");
+		this.allowAllButton.label = multi ? localize('allowAll', 'Allow All') : localize('allow', 'Allow');
 		this.updateExpandContentButton();
 	}
 
@@ -487,12 +503,8 @@ export class ChatToolConfirmationCarouselPart extends Disposable {
 
 	private updateExpandContentButton(): void {
 		const expanded = this.canExpandContent && this._isContentExpanded;
-		const label = expanded
-			? localize('restoreConfirmationSize', "Restore Confirmation Size")
-			: localize('expandConfirmationUp', "Expand Confirmation Up");
-		this.expandContentButton.label = expanded
-			? `$(${Codicon.screenNormal.id})`
-			: `$(${Codicon.screenFull.id})`;
+		const label = expanded ? localize('restoreConfirmationSize', 'Restore Confirmation Size') : localize('expandConfirmationUp', 'Expand Confirmation Up');
+		this.expandContentButton.label = expanded ? `$(${Codicon.screenNormal.id})` : `$(${Codicon.screenFull.id})`;
 		this.expandContentButton.element.setAttribute('aria-label', label);
 		this.expandContentButton.element.setAttribute('aria-expanded', String(expanded));
 		this.expandContentButton.setTitle(label);

@@ -14,7 +14,6 @@ import { ILogService } from '../../../../platform/log/common/log.js';
 import { CancellationToken } from '../../../../base/common/cancellation.js';
 
 export class ExtensionActivationProgress implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.extensionActivationProgress';
 
 	private readonly _listener: IDisposable;
@@ -22,13 +21,12 @@ export class ExtensionActivationProgress implements IWorkbenchContribution {
 	constructor(
 		@IExtensionService extensionService: IExtensionService,
 		@IProgressService progressService: IProgressService,
-		@ILogService logService: ILogService,
+		@ILogService logService: ILogService
 	) {
-
 		const options = {
 			location: ProgressLocation.Window,
 			telemetry: NotificationTelemetryId.ExtensionsActivation,
-			title: localize('activation', "Activating Extensions...")
+			title: localize('activation', 'Activating Extensions...')
 		};
 
 		let deferred: DeferredPromise<any> | undefined;

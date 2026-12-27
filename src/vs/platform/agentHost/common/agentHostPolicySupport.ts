@@ -194,7 +194,7 @@ export const agentHostPolicySupport: Readonly<Record<string, IAgentHostPolicySup
 
 	CopilotReviewAgent: { status: 'notApplicable' },
 	CopilotReviewSelection: { status: 'notApplicable' },
-	CopilotNextEditSuggestions: { status: 'notApplicable' },
+	CopilotNextEditSuggestions: { status: 'notApplicable' }
 
 	// #endregion
 };

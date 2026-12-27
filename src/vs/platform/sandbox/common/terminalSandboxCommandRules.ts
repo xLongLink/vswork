@@ -21,7 +21,11 @@ export interface ITerminalSandboxCommandRule<T> {
 	readonly when?: (command: ITerminalSandboxCommand) => boolean;
 }
 
-export function matchesTerminalSandboxCommandRule<T>(command: ITerminalSandboxCommand, rule: ITerminalSandboxCommandRule<T>, context?: ITerminalSandboxCommandRuleContext): boolean {
+export function matchesTerminalSandboxCommandRule<T>(
+	command: ITerminalSandboxCommand,
+	rule: ITerminalSandboxCommandRule<T>,
+	context?: ITerminalSandboxCommandRuleContext
+): boolean {
 	if (!rule.keywords.includes(command.keyword.toLowerCase())) {
 		return false;
 	}

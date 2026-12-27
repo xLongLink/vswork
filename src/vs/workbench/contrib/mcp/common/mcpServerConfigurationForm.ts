@@ -6,7 +6,12 @@
 import { Mutable } from '../../../../base/common/types.js';
 import { localize } from '../../../../nls.js';
 import { getCopilotGlobalMcpConfigurationError } from '../../../../platform/mcp/common/mcpCopilotGlobalConfiguration.js';
-import { IMcpRemoteServerConfiguration, IMcpServerConfiguration, IMcpStdioServerConfiguration, McpServerType } from '../../../../platform/mcp/common/mcpPlatformTypes.js';
+import {
+	IMcpRemoteServerConfiguration,
+	IMcpServerConfiguration,
+	IMcpStdioServerConfiguration,
+	McpServerType
+} from '../../../../platform/mcp/common/mcpPlatformTypes.js';
 import { getEditedMcpServerConfiguration } from '../../../../platform/mcp/common/mcpResourceScannerService.js';
 import { getWorkspaceRootMcpConfigurationError, McpResourceFormat } from '../../../../platform/mcp/common/mcpWorkspaceConfiguration.js';
 
@@ -17,7 +22,7 @@ import { getWorkspaceRootMcpConfigurationError, McpResourceFormat } from '../../
 export const enum McpServerFormKind {
 	Stdio = 'stdio',
 	Http = 'http',
-	Sse = 'sse',
+	Sse = 'sse'
 }
 
 export interface IMcpServerFormKeyValue {
@@ -85,7 +90,12 @@ export function getMcpServerFormCapabilities(format: McpResourceFormat): IMcpSer
  * {@link format}, if it cannot. Only the edit is checked, so properties already in the file that
  * the format does not support never block saving.
  */
-export function getMcpServerFormatError(name: string, previous: IMcpServerConfiguration, config: IMcpServerConfiguration, format: McpResourceFormat): string | undefined {
+export function getMcpServerFormatError(
+	name: string,
+	previous: IMcpServerConfiguration,
+	config: IMcpServerConfiguration,
+	format: McpResourceFormat
+): string | undefined {
 	const edited = getEditedMcpServerConfiguration(previous, config);
 	switch (format) {
 		case McpResourceFormat.WorkspaceRoot:
@@ -106,14 +116,14 @@ export function toMcpServerFormState(config: IMcpServerConfiguration): IMcpServe
 			args: formatMcpServerArgs(config.args),
 			cwd: config.cwd ?? '',
 			envFile: config.envFile ?? '',
-			env: Object.entries(config.env ?? {}).map(([name, value]) => ({ name, value: value === null ? '' : String(value), origin: name })),
+			env: Object.entries(config.env ?? {}).map(([name, value]) => ({ name, value: value === null ? '' : String(value), origin: name }))
 		};
 	}
 	return {
 		...empty,
 		kind: config.transport === 'sse' ? McpServerFormKind.Sse : McpServerFormKind.Http,
 		url: config.url ?? '',
-		headers: Object.entries(config.headers ?? {}).map(([name, value]) => ({ name, value, origin: name })),
+		headers: Object.entries(config.headers ?? {}).map(([name, value]) => ({ name, value, origin: name }))
 	};
 }
 
@@ -144,10 +154,10 @@ export function parseMcpServerArgs(value: string): { readonly args: string[]; re
 		try {
 			parsed = JSON.parse(trimmed);
 		} catch {
-			return { args: [], error: localize('mcpForm.args.invalidJson', "Arguments must be a valid JSON array of strings.") };
+			return { args: [], error: localize('mcpForm.args.invalidJson', 'Arguments must be a valid JSON array of strings.') };
 		}
 		if (!Array.isArray(parsed) || parsed.some(arg => typeof arg !== 'string')) {
-			return { args: [], error: localize('mcpForm.args.invalidJson', "Arguments must be a valid JSON array of strings.") };
+			return { args: [], error: localize('mcpForm.args.invalidJson', 'Arguments must be a valid JSON array of strings.') };
 		}
 		return { args: parsed };
 	}
@@ -158,18 +168,18 @@ export function validateMcpServerFormState(state: IMcpServerFormState): IMcpServ
 	const result: IMcpServerFormValidation = {};
 	if (state.kind === McpServerFormKind.Stdio) {
 		if (!state.command.trim()) {
-			result.command = localize('mcpForm.command.required', "A command is required.");
+			result.command = localize('mcpForm.command.required', 'A command is required.');
 		}
 		result.args = parseMcpServerArgs(state.args).error;
-		result.env = validateKeyValues(state.env, localize('mcpForm.env.label', "environment variable"));
+		result.env = validateKeyValues(state.env, localize('mcpForm.env.label', 'environment variable'));
 	} else {
 		const url = state.url.trim();
 		if (!url) {
-			result.url = localize('mcpForm.url.required', "A URL is required.");
+			result.url = localize('mcpForm.url.required', 'A URL is required.');
 		} else if (!/^https?:\/\/.+/i.test(url) && !url.includes('${')) {
 			result.url = localize('mcpForm.url.invalid', "The URL must start with 'http://' or 'https://'.");
 		}
-		result.headers = validateKeyValues(state.headers, localize('mcpForm.headers.label', "header"));
+		result.headers = validateKeyValues(state.headers, localize('mcpForm.headers.label', 'header'));
 	}
 	for (const key of Object.keys(result) as (keyof IMcpServerFormValidation)[]) {
 		if (result[key] === undefined) {
@@ -186,7 +196,11 @@ export function validateMcpServerFormState(state: IMcpServerFormState): IMcpServ
  * renamed or changed keep the user's edit; all other rows take the file's current entry, and entries
  * the file added are appended. Rows taken from the file are copies, so {@link remote} is not shared.
  */
-export function mergeMcpServerFormKeyValues(base: readonly IMcpServerFormKeyValue[], local: readonly IMcpServerFormKeyValue[], remote: readonly IMcpServerFormKeyValue[]): IMcpServerFormKeyValue[] {
+export function mergeMcpServerFormKeyValues(
+	base: readonly IMcpServerFormKeyValue[],
+	local: readonly IMcpServerFormKeyValue[],
+	remote: readonly IMcpServerFormKeyValue[]
+): IMcpServerFormKeyValue[] {
 	const baseByName = new Map(base.map(entry => [entry.name, entry]));
 	const remoteByName = new Map(remote.map(entry => [entry.name, entry]));
 	const merged: IMcpServerFormKeyValue[] = [];
@@ -225,7 +239,7 @@ function validateKeyValues(entries: readonly IMcpServerFormKeyValue[], kind: str
 		const name = entry.name.trim();
 		if (!name) {
 			if (entry.value) {
-				return localize('mcpForm.keyValue.missingName', "Every {0} with a value needs a name.", kind);
+				return localize('mcpForm.keyValue.missingName', 'Every {0} with a value needs a name.', kind);
 			}
 			continue;
 		}
@@ -266,7 +280,7 @@ export function toMcpServerConfiguration(state: IMcpServerFormState, original: I
 			args: args.length ? args : undefined,
 			cwd: state.cwd.trim() || undefined,
 			envFile: state.envFile.trim() || undefined,
-			env: Object.keys(env).length ? env : undefined,
+			env: Object.keys(env).length ? env : undefined
 		};
 		return removeUndefined(result);
 	}
@@ -284,8 +298,8 @@ export function toMcpServerConfiguration(state: IMcpServerFormState, original: I
 		...base,
 		type: McpServerType.REMOTE,
 		url: state.url.trim(),
-		transport: state.kind === McpServerFormKind.Sse ? 'sse' : (originalTransport === 'http' ? 'http' : undefined),
-		headers: Object.keys(headers).length ? headers : undefined,
+		transport: state.kind === McpServerFormKind.Sse ? 'sse' : originalTransport === 'http' ? 'http' : undefined,
+		headers: Object.keys(headers).length ? headers : undefined
 	};
 	return removeUndefined(result);
 }

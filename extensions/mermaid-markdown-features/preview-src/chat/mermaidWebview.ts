@@ -319,8 +319,8 @@ export class PanZoomHandler {
 		const containerRect = this.container.getBoundingClientRect();
 		this.scale = this.getScaleToFitContainer(svgSize, containerRect) ?? 1;
 		this.fitScale = this.scale;
-		this.translateX = (containerRect.width - (svgSize.width * this.scale)) / 2;
-		this.translateY = (containerRect.height - (svgSize.height * this.scale)) / 2;
+		this.translateX = (containerRect.width - svgSize.width * this.scale) / 2;
+		this.translateY = (containerRect.height - svgSize.height * this.scale) / 2;
 
 		this.applyTransform();
 	}
@@ -330,8 +330,8 @@ export class PanZoomHandler {
 			return;
 		}
 
-		const availableWidth = Math.max(1, containerRect.width - (this.fitPadding * 2));
-		const availableHeight = Math.max(1, containerRect.height - (this.fitPadding * 2));
+		const availableWidth = Math.max(1, containerRect.width - this.fitPadding * 2);
+		const availableHeight = Math.max(1, containerRect.height - this.fitPadding * 2);
 		const scale = Math.min(1, availableWidth / svgSize.width, availableHeight / svgSize.height);
 		return Number.isFinite(scale) && scale > 0 ? scale : undefined;
 	}
@@ -397,11 +397,7 @@ interface PersistedState {
 /**
  * Re-renders the mermaid diagram when theme changes
  */
-async function rerenderMermaidDiagram(
-	diagramElement: HTMLElement,
-	diagramText: string,
-	themeTracker: VsCodeMermaidThemeTracker,
-): Promise<void> {
+async function rerenderMermaidDiagram(diagramElement: HTMLElement, diagramText: string, themeTracker: VsCodeMermaidThemeTracker): Promise<void> {
 	diagramElement.textContent = diagramText;
 	delete diagramElement.dataset.processed;
 
@@ -428,7 +424,7 @@ export async function initializeMermaidWebview(vscode: VsCodeApi, options?: PanZ
 	const diagramText = diagram.textContent ?? '';
 	const themeTracker = new VsCodeMermaidThemeTracker();
 	const state: LocalState = {
-		mermaidSource: diagramText,
+		mermaidSource: diagramText
 	};
 
 	// Save the mermaid source in the webview state

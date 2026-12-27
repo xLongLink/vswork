@@ -29,17 +29,21 @@ interface ICodiconActivationTestHarness {
 }
 
 suite('Sessions Chat Surface', () => {
-
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 
 	function createSurface(initial: ISessionsChatBackground | undefined) {
 		const onDidChangeBackground = store.add(new Emitter<void>());
 		let background = initial;
 		const instantiationService = store.add(new TestInstantiationService());
-		instantiationService.stub(ISessionsChatBackgroundService, new class extends mock<ISessionsChatBackgroundService>() {
-			override readonly onDidChangeBackground = onDidChangeBackground.event;
-			override getBackground() { return background; }
-		}());
+		instantiationService.stub(
+			ISessionsChatBackgroundService,
+			new (class extends mock<ISessionsChatBackgroundService>() {
+				override readonly onDidChangeBackground = onDidChangeBackground.event;
+				override getBackground() {
+					return background;
+				}
+			})()
+		);
 		instantiationService.stub(IAccessibilityService, new TestAccessibilityService());
 		instantiationService.stub(ITelemetryService, NullTelemetryService);
 		const element = $('.host');
@@ -48,7 +52,7 @@ suite('Sessions Chat Surface', () => {
 			surface: element.classList.contains(SESSIONS_CHAT_SURFACE_CLASS),
 			hasBackground: element.classList.contains('has-chat-background'),
 			layer: element.querySelector<HTMLElement>(':scope > .sessions-chat-background')?.hidden === false,
-			celebrates: !!element.querySelector(':scope > .sessions-chat-codicon-hit-target'),
+			celebrates: !!element.querySelector(':scope > .sessions-chat-codicon-hit-target')
 		});
 		const setBackground = (value: ISessionsChatBackground | undefined) => {
 			background = value;
@@ -66,12 +70,15 @@ suite('Sessions Chat Surface', () => {
 		const cleared = read();
 		surface.dispose();
 
-		assert.deepStrictEqual({ none, codicons, cleared, disposed: read() }, {
-			none: { surface: true, hasBackground: false, layer: false, celebrates: true },
-			codicons: { surface: true, hasBackground: true, layer: true, celebrates: true },
-			cleared: { surface: true, hasBackground: false, layer: false, celebrates: true },
-			disposed: { surface: false, hasBackground: false, layer: false, celebrates: false },
-		});
+		assert.deepStrictEqual(
+			{ none, codicons, cleared, disposed: read() },
+			{
+				none: { surface: true, hasBackground: false, layer: false, celebrates: true },
+				codicons: { surface: true, hasBackground: true, layer: true, celebrates: true },
+				cleared: { surface: true, hasBackground: false, layer: false, celebrates: true },
+				disposed: { surface: false, hasBackground: false, layer: false, celebrates: false }
+			}
+		);
 	});
 
 	test('the confetti button of a surface outside the Sessions part, such as the chat of a chat window, has its hit area', () => {
@@ -82,7 +89,12 @@ suite('Sessions Chat Surface', () => {
 		workbench.appendChild(element);
 		const hitTarget = element.querySelector<HTMLElement>(':scope > .sessions-chat-codicon-hit-target')!;
 		const style = mainWindow.getComputedStyle(hitTarget);
-		const hitArea = { inSessionsPart: !!element.closest('.part.sessionspart'), zIndex: style.zIndex, pointerEvents: style.pointerEvents, translated: style.transform !== 'none' };
+		const hitArea = {
+			inSessionsPart: !!element.closest('.part.sessionspart'),
+			zIndex: style.zIndex,
+			pointerEvents: style.pointerEvents,
+			translated: style.transform !== 'none'
+		};
 		surface.dispose();
 
 		assert.deepStrictEqual(hitArea, { inSessionsPart: false, zIndex: '3', pointerEvents: 'auto', translated: true });
@@ -94,19 +106,25 @@ suite('Sessions Chat Surface', () => {
 		const host: ICodiconActivationTestHarness = {
 			accessibilityService: {
 				isMotionReduced: () => true,
-				status: message => statuses.push(message),
+				status: message => statuses.push(message)
 			},
 			telemetryService: {
-				publicLog2: (name, data) => telemetryEvents.push({ name, data }),
-			},
+				publicLog2: (name, data) => telemetryEvents.push({ name, data })
+			}
 		};
-		const activateCodicon = Reflect.get(SessionsChatSurface.prototype, 'activateCodicon') as (this: ICodiconActivationTestHarness, element: HTMLElement) => void;
+		const activateCodicon = Reflect.get(SessionsChatSurface.prototype, 'activateCodicon') as (
+			this: ICodiconActivationTestHarness,
+			element: HTMLElement
+		) => void;
 
 		activateCodicon.call(host, document.createElement('span'));
 
-		assert.deepStrictEqual({ statuses, telemetryEvents }, {
-			statuses: ['Confetti!'],
-			telemetryEvents: [{ name: 'vscodeAgents.codiconBackground/confetti', data: {} }],
-		});
+		assert.deepStrictEqual(
+			{ statuses, telemetryEvents },
+			{
+				statuses: ['Confetti!'],
+				telemetryEvents: [{ name: 'vscodeAgents.codiconBackground/confetti', data: {} }]
+			}
+		);
 	});
 });

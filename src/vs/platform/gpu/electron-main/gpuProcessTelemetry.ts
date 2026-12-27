@@ -11,7 +11,6 @@ import { ITelemetryService } from '../../telemetry/common/telemetry.js';
 import { IGPUProcessMainService } from './gpuProcessMainService.js';
 
 export class GPUProcessTelemetry extends Disposable {
-
 	constructor(
 		private readonly getGPULogMessages: () => readonly IGPULogMessage[],
 		@IGPUProcessMainService gpuProcessMainService: IGPUProcessMainService,
@@ -19,15 +18,22 @@ export class GPUProcessTelemetry extends Disposable {
 	) {
 		super();
 
-		const gpuInfoUpdate = Event.filter<undefined, GPUFeatureStatus>(gpuProcessMainService.onDidUpdateFeatureStatus, (status): status is GPUFeatureStatus => status !== undefined, this._store);
-		const isGraphiteEnabled = (status: (GPUFeatureStatus & { skia_graphite?: string }) | undefined) => status?.skia_graphite === 'enabled' || status?.skia_graphite === 'enabled_on';
+		const gpuInfoUpdate = Event.filter<undefined, GPUFeatureStatus>(
+			gpuProcessMainService.onDidUpdateFeatureStatus,
+			(status): status is GPUFeatureStatus => status !== undefined,
+			this._store
+		);
+		const isGraphiteEnabled = (status: (GPUFeatureStatus & { skia_graphite?: string }) | undefined) =>
+			status?.skia_graphite === 'enabled' || status?.skia_graphite === 'enabled_on';
 		const registerCrashListener = () => {
 			const pendingGpuInfoListener = this._register(new MutableDisposable());
-			this._register(gpuProcessMainService.onDidExitProcess(({ reason }) => {
-				if (reason === 'crashed') {
-					pendingGpuInfoListener.value = Event.once(gpuInfoUpdate)(status => this.reportFallback(status));
-				}
-			}));
+			this._register(
+				gpuProcessMainService.onDidExitProcess(({ reason }) => {
+					if (reason === 'crashed') {
+						pendingGpuInfoListener.value = Event.once(gpuInfoUpdate)(status => this.reportFallback(status));
+					}
+				})
+			);
 		};
 		if (isGraphiteEnabled(gpuProcessMainService.featureStatus)) {
 			registerCrashListener();
@@ -42,14 +48,20 @@ export class GPUProcessTelemetry extends Disposable {
 			return;
 		}
 
-		const gpuLogMessages = this.getGPULogMessages().slice(-10).map(log => log.message);
+		const gpuLogMessages = this.getGPULogMessages()
+			.slice(-10)
+			.map(log => log.message);
 		type GpuCrashEvent = {
 			readonly gpuFeatureStatus: string;
 			readonly gpuLogMessages: string;
 		};
 		type GpuCrashClassification = {
 			gpuFeatureStatus: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; comment: 'Current GPU feature status.' };
-			gpuLogMessages: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; comment: 'Last 10 GPU log messages collected after the crash and GPU process restart.' };
+			gpuLogMessages: {
+				classification: 'SystemMetaData';
+				purpose: 'PerformanceAndHealth';
+				comment: 'Last 10 GPU log messages collected after the crash and GPU process restart.';
+			};
 			owner: 'deepak1556';
 			comment: 'Tracks GPU process crashes that would result in fallback mode.';
 		};

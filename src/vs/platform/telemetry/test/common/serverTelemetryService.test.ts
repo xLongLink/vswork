@@ -17,23 +17,23 @@ suite('ServerTelemetryService', () => {
 	const productService: IProductService = { _serviceBrand: undefined, ...product };
 
 	test('exposes and preserves the most restrictive injected telemetry level', async () => {
-		const service = disposables.add(new ServerTelemetryService(
-			{ appenders: [NullAppender] },
-			TelemetryLevel.ERROR,
-			new TestConfigurationService(),
-			productService,
-		));
+		const service = disposables.add(
+			new ServerTelemetryService({ appenders: [NullAppender] }, TelemetryLevel.ERROR, new TestConfigurationService(), productService)
+		);
 
 		const initialLevel = service.telemetryLevel;
 		await service.updateInjectedTelemetryLevel(TelemetryLevel.NONE);
 		await service.updateInjectedTelemetryLevel(TelemetryLevel.USAGE);
 
-		assert.deepStrictEqual({
-			initialLevel,
-			finalLevel: service.telemetryLevel,
-		}, {
-			initialLevel: TelemetryLevel.ERROR,
-			finalLevel: TelemetryLevel.NONE,
-		});
+		assert.deepStrictEqual(
+			{
+				initialLevel,
+				finalLevel: service.telemetryLevel
+			},
+			{
+				initialLevel: TelemetryLevel.ERROR,
+				finalLevel: TelemetryLevel.NONE
+			}
+		);
 	});
 });

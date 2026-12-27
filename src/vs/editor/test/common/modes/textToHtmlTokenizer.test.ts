@@ -16,7 +16,6 @@ import { createModelServices } from '../testTextModel.js';
 import { TestInstantiationService } from '../../../../platform/instantiation/test/common/instantiationServiceMock.js';
 
 suite('Editor Modes - textToHtmlTokenizer', () => {
-
 	let disposables: DisposableStore;
 	let instantiationService: TestInstantiationService;
 
@@ -32,7 +31,7 @@ suite('Editor Modes - textToHtmlTokenizer', () => {
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	function toStr(pieces: { className: string; text: string }[]): string {
-		const resultArr = pieces.map((t) => `<span class="${t.className}">${t.text}</span>`);
+		const resultArr = pieces.map(t => `<span class="${t.className}">${t.text}</span>`);
 		return resultArr.join('');
 	}
 
@@ -47,7 +46,7 @@ suite('Editor Modes - textToHtmlTokenizer', () => {
 			{ className: 'mtk7', text: '..' },
 			{ className: 'mtk9', text: 'def' },
 			{ className: 'mtk7', text: '...' },
-			{ className: 'mtk9', text: 'gh' },
+			{ className: 'mtk9', text: 'gh' }
 		];
 		const expectedStr = `<div class="monaco-tokenized-source">${toStr(expected)}</div>`;
 
@@ -65,7 +64,7 @@ suite('Editor Modes - textToHtmlTokenizer', () => {
 			{ className: 'mtk7', text: '..' },
 			{ className: 'mtk9', text: 'def' },
 			{ className: 'mtk7', text: '...' },
-			{ className: 'mtk9', text: 'gh' },
+			{ className: 'mtk9', text: 'gh' }
 		];
 		const expected2 = [
 			{ className: 'mtk7', text: '.' },
@@ -73,7 +72,7 @@ suite('Editor Modes - textToHtmlTokenizer', () => {
 			{ className: 'mtk7', text: '..' },
 			{ className: 'mtk9', text: 'def' },
 			{ className: 'mtk7', text: '...' },
-			{ className: 'mtk9', text: 'gh' },
+			{ className: 'mtk9', text: 'gh' }
 		];
 		const expectedStr1 = toStr(expected1);
 		const expectedStr2 = toStr(expected2);
@@ -85,38 +84,11 @@ suite('Editor Modes - textToHtmlTokenizer', () => {
 	test('tokenizeLineToHTML', () => {
 		const text = 'Ciao hello world!';
 		const lineTokens = new TestLineTokens([
-			new TestLineToken(
-				4,
-				(
-					(3 << MetadataConsts.FOREGROUND_OFFSET)
-					| ((FontStyle.Bold | FontStyle.Italic) << MetadataConsts.FONT_STYLE_OFFSET)
-				) >>> 0
-			),
-			new TestLineToken(
-				5,
-				(
-					(1 << MetadataConsts.FOREGROUND_OFFSET)
-				) >>> 0
-			),
-			new TestLineToken(
-				10,
-				(
-					(4 << MetadataConsts.FOREGROUND_OFFSET)
-				) >>> 0
-			),
-			new TestLineToken(
-				11,
-				(
-					(1 << MetadataConsts.FOREGROUND_OFFSET)
-				) >>> 0
-			),
-			new TestLineToken(
-				17,
-				(
-					(5 << MetadataConsts.FOREGROUND_OFFSET)
-					| ((FontStyle.Underline) << MetadataConsts.FONT_STYLE_OFFSET)
-				) >>> 0
-			)
+			new TestLineToken(4, ((3 << MetadataConsts.FOREGROUND_OFFSET) | ((FontStyle.Bold | FontStyle.Italic) << MetadataConsts.FONT_STYLE_OFFSET)) >>> 0),
+			new TestLineToken(5, (1 << MetadataConsts.FOREGROUND_OFFSET) >>> 0),
+			new TestLineToken(10, (4 << MetadataConsts.FOREGROUND_OFFSET) >>> 0),
+			new TestLineToken(11, (1 << MetadataConsts.FOREGROUND_OFFSET) >>> 0),
+			new TestLineToken(17, ((5 << MetadataConsts.FOREGROUND_OFFSET) | (FontStyle.Underline << MetadataConsts.FONT_STYLE_OFFSET)) >>> 0)
 		]);
 		const colorMap = [null!, '#000000', '#ffffff', '#ff0000', '#00ff00', '#0000ff'];
 
@@ -183,73 +155,28 @@ suite('Editor Modes - textToHtmlTokenizer', () => {
 
 		assert.strictEqual(
 			tokenizeLineToHTML(text, lineTokens, colorMap, 5, 11, 4, true),
-			[
-				'<div>',
-				'<span style="color: #00ff00;">hello</span>',
-				'<span style="color: #000000;"> </span>',
-				'</div>'
-			].join('')
+			['<div>', '<span style="color: #00ff00;">hello</span>', '<span style="color: #000000;"> </span>', '</div>'].join('')
 		);
 
 		assert.strictEqual(
 			tokenizeLineToHTML(text, lineTokens, colorMap, 5, 10, 4, true),
-			[
-				'<div>',
-				'<span style="color: #00ff00;">hello</span>',
-				'</div>'
-			].join('')
+			['<div>', '<span style="color: #00ff00;">hello</span>', '</div>'].join('')
 		);
 
 		assert.strictEqual(
 			tokenizeLineToHTML(text, lineTokens, colorMap, 6, 9, 4, true),
-			[
-				'<div>',
-				'<span style="color: #00ff00;">ell</span>',
-				'</div>'
-			].join('')
+			['<div>', '<span style="color: #00ff00;">ell</span>', '</div>'].join('')
 		);
 	});
 	test('tokenizeLineToHTML handle spaces #35954', () => {
 		const text = '  Ciao   hello world!';
 		const lineTokens = new TestLineTokens([
-			new TestLineToken(
-				2,
-				(
-					(1 << MetadataConsts.FOREGROUND_OFFSET)
-				) >>> 0
-			),
-			new TestLineToken(
-				6,
-				(
-					(3 << MetadataConsts.FOREGROUND_OFFSET)
-					| ((FontStyle.Bold | FontStyle.Italic) << MetadataConsts.FONT_STYLE_OFFSET)
-				) >>> 0
-			),
-			new TestLineToken(
-				9,
-				(
-					(1 << MetadataConsts.FOREGROUND_OFFSET)
-				) >>> 0
-			),
-			new TestLineToken(
-				14,
-				(
-					(4 << MetadataConsts.FOREGROUND_OFFSET)
-				) >>> 0
-			),
-			new TestLineToken(
-				15,
-				(
-					(1 << MetadataConsts.FOREGROUND_OFFSET)
-				) >>> 0
-			),
-			new TestLineToken(
-				21,
-				(
-					(5 << MetadataConsts.FOREGROUND_OFFSET)
-					| ((FontStyle.Underline) << MetadataConsts.FONT_STYLE_OFFSET)
-				) >>> 0
-			)
+			new TestLineToken(2, (1 << MetadataConsts.FOREGROUND_OFFSET) >>> 0),
+			new TestLineToken(6, ((3 << MetadataConsts.FOREGROUND_OFFSET) | ((FontStyle.Bold | FontStyle.Italic) << MetadataConsts.FONT_STYLE_OFFSET)) >>> 0),
+			new TestLineToken(9, (1 << MetadataConsts.FOREGROUND_OFFSET) >>> 0),
+			new TestLineToken(14, (4 << MetadataConsts.FOREGROUND_OFFSET) >>> 0),
+			new TestLineToken(15, (1 << MetadataConsts.FOREGROUND_OFFSET) >>> 0),
+			new TestLineToken(21, ((5 << MetadataConsts.FOREGROUND_OFFSET) | (FontStyle.Underline << MetadataConsts.FONT_STYLE_OFFSET)) >>> 0)
 		]);
 		const colorMap = [null!, '#000000', '#ffffff', '#ff0000', '#00ff00', '#0000ff'];
 
@@ -307,30 +234,10 @@ suite('Editor Modes - textToHtmlTokenizer', () => {
 		//   The old code thinks it's at column 2, but it's actually at column 5
 		const text = '\ta\tb';
 		const lineTokens = new TestLineTokens([
-			new TestLineToken(
-				1,
-				(
-					(1 << MetadataConsts.FOREGROUND_OFFSET)
-				) >>> 0
-			),
-			new TestLineToken(
-				2,
-				(
-					(3 << MetadataConsts.FOREGROUND_OFFSET)
-				) >>> 0
-			),
-			new TestLineToken(
-				3,
-				(
-					(1 << MetadataConsts.FOREGROUND_OFFSET)
-				) >>> 0
-			),
-			new TestLineToken(
-				4,
-				(
-					(4 << MetadataConsts.FOREGROUND_OFFSET)
-				) >>> 0
-			)
+			new TestLineToken(1, (1 << MetadataConsts.FOREGROUND_OFFSET) >>> 0),
+			new TestLineToken(2, (3 << MetadataConsts.FOREGROUND_OFFSET) >>> 0),
+			new TestLineToken(3, (1 << MetadataConsts.FOREGROUND_OFFSET) >>> 0),
+			new TestLineToken(4, (4 << MetadataConsts.FOREGROUND_OFFSET) >>> 0)
 		]);
 
 		// First, verify the full line works correctly
@@ -339,8 +246,8 @@ suite('Editor Modes - textToHtmlTokenizer', () => {
 			[
 				'<div>',
 				'<span style="color: #000000;">&#160; &#160; </span>', // First tab: 4 spaces
-				'<span style="color: #ff0000;">a</span>',               // 'a' at column 4
-				'<span style="color: #000000;"> &#160; </span>',       // Second tab: 3 spaces (column 5 to 8)
+				'<span style="color: #ff0000;">a</span>', // 'a' at column 4
+				'<span style="color: #000000;"> &#160; </span>', // Second tab: 3 spaces (column 5 to 8)
 				'<span style="color: #00ff00;">b</span>',
 				'</div>'
 			].join('')
@@ -360,41 +267,37 @@ suite('Editor Modes - textToHtmlTokenizer', () => {
 			].join('')
 		);
 	});
-
 });
 
 class Mode extends Disposable {
-
 	public readonly languageId = 'textToHtmlTokenizerMode';
 
-	constructor(
-		@ILanguageService languageService: ILanguageService
-	) {
+	constructor(@ILanguageService languageService: ILanguageService) {
 		super();
 		this._register(languageService.registerLanguage({ id: this.languageId }));
-		this._register(TokenizationRegistry.register(this.languageId, {
-			getInitialState: (): IState => null!,
-			tokenize: undefined!,
-			tokenizeEncoded: (line: string, hasEOL: boolean, state: IState): EncodedTokenizationResult => {
-				const tokensArr: number[] = [];
-				let prevColor = -1 as ColorId;
-				for (let i = 0; i < line.length; i++) {
-					const colorId = (line.charAt(i) === '.' ? 7 : 9) as ColorId;
-					if (prevColor !== colorId) {
-						tokensArr.push(i);
-						tokensArr.push((
-							colorId << MetadataConsts.FOREGROUND_OFFSET
-						) >>> 0);
+		this._register(
+			TokenizationRegistry.register(this.languageId, {
+				getInitialState: (): IState => null!,
+				tokenize: undefined!,
+				tokenizeEncoded: (line: string, hasEOL: boolean, state: IState): EncodedTokenizationResult => {
+					const tokensArr: number[] = [];
+					let prevColor = -1 as ColorId;
+					for (let i = 0; i < line.length; i++) {
+						const colorId = (line.charAt(i) === '.' ? 7 : 9) as ColorId;
+						if (prevColor !== colorId) {
+							tokensArr.push(i);
+							tokensArr.push((colorId << MetadataConsts.FOREGROUND_OFFSET) >>> 0);
+						}
+						prevColor = colorId;
 					}
-					prevColor = colorId;
-				}
 
-				const tokens = new Uint32Array(tokensArr.length);
-				for (let i = 0; i < tokens.length; i++) {
-					tokens[i] = tokensArr[i];
+					const tokens = new Uint32Array(tokensArr.length);
+					for (let i = 0; i < tokens.length; i++) {
+						tokens[i] = tokensArr[i];
+					}
+					return new EncodedTokenizationResult(tokens, [], null!);
 				}
-				return new EncodedTokenizationResult(tokens, [], null!);
-			}
-		}));
+			})
+		);
 	}
 }

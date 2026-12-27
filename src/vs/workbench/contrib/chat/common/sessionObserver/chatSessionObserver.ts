@@ -43,7 +43,11 @@ export interface IChatInputSuggestion {
  * per-question answers, the picks go to whichever question has an option of that label, and the words only
  * to a carousel of one question, since they can't be told apart.
  */
-export function suggestedAnswerForQuestion(answer: IChatInputSuggestion['answer'], index: number, count: number): IChatInputSuggestionQuestionAnswer | undefined {
+export function suggestedAnswerForQuestion(
+	answer: IChatInputSuggestion['answer'],
+	index: number,
+	count: number
+): IChatInputSuggestionQuestionAnswer | undefined {
 	if (!answer) {
 		return undefined;
 	}

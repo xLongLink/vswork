@@ -10,11 +10,7 @@ import { IProductService } from '../../../../platform/product/common/productServ
 import { IRemoteAgentService } from '../../remote/common/remoteAgentService.js';
 
 class WebExtensionGalleryManifestService extends ExtensionGalleryManifestService implements IExtensionGalleryManifestService {
-
-	constructor(
-		@IProductService productService: IProductService,
-		@IRemoteAgentService remoteAgentService: IRemoteAgentService,
-	) {
+	constructor(@IProductService productService: IProductService, @IRemoteAgentService remoteAgentService: IRemoteAgentService) {
 		super(productService);
 		const remoteConnection = remoteAgentService.getConnection();
 		if (remoteConnection) {
@@ -25,7 +21,6 @@ class WebExtensionGalleryManifestService extends ExtensionGalleryManifestService
 			});
 		}
 	}
-
 }
 
 registerSingleton(IExtensionGalleryManifestService, WebExtensionGalleryManifestService, InstantiationType.Delayed);

@@ -20,10 +20,14 @@ import { TestThemeService } from '../../../../../platform/theme/test/common/test
 import { ISession, SessionStatus } from '../../../../../workbench/services/sessions/common/session.js';
 import { ISessionsChangeEvent, ISessionsManagementService } from '../../../../../workbench/contrib/sessions/common/sessionsManagement.js';
 import { BlockedSessions } from '../../../../../workbench/contrib/sessions/browser/blockedSessions.js';
-import { SESSIONS_APPLICATION_BADGE_OPTIONS_DEFAULT, SESSIONS_APPLICATION_BADGE_OPTIONS_SETTING, SESSIONS_APPLICATION_BADGE_SETTING, SessionsApplicationBadge } from '../../electron-browser/sessionsApplicationBadge.js';
+import {
+	SESSIONS_APPLICATION_BADGE_OPTIONS_DEFAULT,
+	SESSIONS_APPLICATION_BADGE_OPTIONS_SETTING,
+	SESSIONS_APPLICATION_BADGE_SETTING,
+	SessionsApplicationBadge
+} from '../../electron-browser/sessionsApplicationBadge.js';
 
 class TestSessionsManagementService extends mock<ISessionsManagementService>() {
-
 	private readonly _onDidChangeSessions = new Emitter<ISessionsChangeEvent>();
 	override readonly onDidChangeSessions = this._onDidChangeSessions.event;
 
@@ -43,7 +47,6 @@ class TestSessionsManagementService extends mock<ISessionsManagementService>() {
 }
 
 class TestNativeHostService extends mock<INativeHostService>() {
-
 	readonly badges: (IApplicationBadge | undefined)[] = [];
 
 	override async setApplicationBadge(badge: IApplicationBadge | undefined): Promise<void> {
@@ -52,7 +55,6 @@ class TestNativeHostService extends mock<INativeHostService>() {
 }
 
 class TestBlockedSessions extends mock<BlockedSessions>() {
-
 	private readonly _failingCISessions = observableValue<readonly ISession[]>('failingCISessions', []);
 	override readonly failingCISessions = this._failingCISessions;
 
@@ -60,7 +62,7 @@ class TestBlockedSessions extends mock<BlockedSessions>() {
 		this._failingCISessions.set(sessions, undefined);
 	}
 
-	override dispose(): void { }
+	override dispose(): void {}
 }
 
 function createSession(id: string, state: { status?: SessionStatus; isRead?: boolean; isArchived?: boolean }) {
@@ -68,13 +70,13 @@ function createSession(id: string, state: { status?: SessionStatus; isRead?: boo
 	const isRead = observableValue(`isRead-${id}`, state.isRead ?? true);
 	const isArchived = observableValue(`isArchived-${id}`, state.isArchived ?? false);
 
-	const session = new class extends mock<ISession>() {
+	const session = new (class extends mock<ISession>() {
 		override readonly sessionId = id;
 		override readonly resource = URI.parse(`test:///${id}`);
 		override readonly status = status;
 		override readonly isRead = isRead;
 		override readonly isArchived = isArchived;
-	};
+	})();
 
 	return { session, status, isRead, isArchived };
 }
@@ -98,10 +100,13 @@ suite('SessionsApplicationBadge', () => {
 	}
 
 	function createBadge(sessions: ISession[], enabled = true, options: Partial<typeof SESSIONS_APPLICATION_BADGE_OPTIONS_DEFAULT> = {}) {
-		return createBadgeWithConfiguration(sessions, new TestConfigurationService({
-			[SESSIONS_APPLICATION_BADGE_SETTING]: enabled,
-			[SESSIONS_APPLICATION_BADGE_OPTIONS_SETTING]: { ...SESSIONS_APPLICATION_BADGE_OPTIONS_DEFAULT, ...options },
-		}));
+		return createBadgeWithConfiguration(
+			sessions,
+			new TestConfigurationService({
+				[SESSIONS_APPLICATION_BADGE_SETTING]: enabled,
+				[SESSIONS_APPLICATION_BADGE_OPTIONS_SETTING]: { ...SESSIONS_APPLICATION_BADGE_OPTIONS_DEFAULT, ...options }
+			})
+		);
 	}
 
 	function badgeCounts(nativeHost: TestNativeHostService): (number | undefined)[] {
@@ -114,18 +119,21 @@ suite('SessionsApplicationBadge', () => {
 		const failingCI = createSession('failing-ci', {});
 		const { nativeHost, blockedSessions } = createBadgeWithConfiguration(
 			[needsInput.session, unread.session, failingCI.session],
-			new TestConfigurationService({ [SESSIONS_APPLICATION_BADGE_SETTING]: true }),
+			new TestConfigurationService({ [SESSIONS_APPLICATION_BADGE_SETTING]: true })
 		);
 
 		blockedSessions.setFailingCISessions([failingCI.session]);
 
-		assert.deepStrictEqual({
-			defaults: SESSIONS_APPLICATION_BADGE_OPTIONS_DEFAULT,
-			counts: badgeCounts(nativeHost),
-		}, {
-			defaults: { inputNeeded: true, unread: false, ciFailing: false },
-			counts: [1],
-		});
+		assert.deepStrictEqual(
+			{
+				defaults: SESSIONS_APPLICATION_BADGE_OPTIONS_DEFAULT,
+				counts: badgeCounts(nativeHost)
+			},
+			{
+				defaults: { inputNeeded: true, unread: false, ciFailing: false },
+				counts: [1]
+			}
+		);
 	});
 
 	for (const { options, expectedCount } of [
@@ -136,7 +144,7 @@ suite('SessionsApplicationBadge', () => {
 		{ options: { inputNeeded: true, unread: true, ciFailing: false }, expectedCount: 6 },
 		{ options: { inputNeeded: true, unread: false, ciFailing: true }, expectedCount: 6 },
 		{ options: { inputNeeded: false, unread: true, ciFailing: true }, expectedCount: 6 },
-		{ options: { inputNeeded: true, unread: true, ciFailing: true }, expectedCount: 7 },
+		{ options: { inputNeeded: true, unread: true, ciFailing: true }, expectedCount: 7 }
 	]) {
 		test(`counts each matching session once with ${JSON.stringify(options)}`, () => {
 			const needsInput = createSession('needs-input', { status: SessionStatus.NeedsInput });
@@ -146,46 +154,61 @@ suite('SessionsApplicationBadge', () => {
 			const needsInputFailingCI = createSession('needs-input-failing-ci', { status: SessionStatus.NeedsInput });
 			const unreadNeedsInputFailingCI = createSession('unread-needs-input-failing-ci', { status: SessionStatus.NeedsInput, isRead: false });
 			const archivedFailingCI = createSession('archived-failing-ci', { isArchived: true });
-			const { nativeHost, blockedSessions } = createBadge([
-				needsInput.session,
-				unreadNeedsInput.session,
+			const { nativeHost, blockedSessions } = createBadge(
+				[
+					needsInput.session,
+					unreadNeedsInput.session,
+					failingCI.session,
+					unreadFailingCI.session,
+					needsInputFailingCI.session,
+					unreadNeedsInputFailingCI.session,
+					archivedFailingCI.session,
+					createSession('unread', { isRead: false }).session,
+					createSession('archived-input', { status: SessionStatus.NeedsInput, isRead: false, isArchived: true }).session,
+					createSession('archived-unread', { isRead: false, isArchived: true }).session,
+					createSession('in-progress-unread', { status: SessionStatus.InProgress, isRead: false }).session,
+					createSession('idle', {}).session
+				],
+				true,
+				options
+			);
+
+			blockedSessions.setFailingCISessions([
 				failingCI.session,
 				unreadFailingCI.session,
 				needsInputFailingCI.session,
 				unreadNeedsInputFailingCI.session,
-				archivedFailingCI.session,
-				createSession('unread', { isRead: false }).session,
-				createSession('archived-input', { status: SessionStatus.NeedsInput, isRead: false, isArchived: true }).session,
-				createSession('archived-unread', { isRead: false, isArchived: true }).session,
-				createSession('in-progress-unread', { status: SessionStatus.InProgress, isRead: false }).session,
-				createSession('idle', {}).session,
-			], true, options);
-
-			blockedSessions.setFailingCISessions([failingCI.session, unreadFailingCI.session, needsInputFailingCI.session, unreadNeedsInputFailingCI.session, archivedFailingCI.session]);
+				archivedFailingCI.session
+			]);
 
 			assert.strictEqual(nativeHost.badges.at(-1)?.count ?? 0, expectedCount);
 		});
 	}
 
 	test('counts unread and needs-input sessions, ignoring archived, in-progress unread, and idle ones', () => {
-		const { nativeHost } = createBadge([
-			createSession('unread', { isRead: false }).session,
-			createSession('needs-input', { status: SessionStatus.NeedsInput }).session,
-			createSession('unread-and-needs-input', { isRead: false, status: SessionStatus.NeedsInput }).session,
-			createSession('in-progress-unread', { isRead: false, status: SessionStatus.InProgress }).session,
-			createSession('archived-unread', { isRead: false, isArchived: true }).session,
-			createSession('archived-needs-input', { status: SessionStatus.NeedsInput, isArchived: true }).session,
-			createSession('idle', {}).session,
-		], true, { unread: true });
+		const { nativeHost } = createBadge(
+			[
+				createSession('unread', { isRead: false }).session,
+				createSession('needs-input', { status: SessionStatus.NeedsInput }).session,
+				createSession('unread-and-needs-input', { isRead: false, status: SessionStatus.NeedsInput }).session,
+				createSession('in-progress-unread', { isRead: false, status: SessionStatus.InProgress }).session,
+				createSession('archived-unread', { isRead: false, isArchived: true }).session,
+				createSession('archived-needs-input', { status: SessionStatus.NeedsInput, isArchived: true }).session,
+				createSession('idle', {}).session
+			],
+			true,
+			{ unread: true }
+		);
 
-		assert.deepStrictEqual(nativeHost.badges.map(badge => ({
-			count: badge?.count,
-			description: badge?.description,
-			// Only Windows needs an image, the other platforms render the count
-			isPng: badge?.iconDataURL?.startsWith('data:image/png;base64,') ?? false
-		})), [
-			{ count: 3, description: '3 sessions need your attention', isPng: isWindows }
-		]);
+		assert.deepStrictEqual(
+			nativeHost.badges.map(badge => ({
+				count: badge?.count,
+				description: badge?.description,
+				// Only Windows needs an image, the other platforms render the count
+				isPng: badge?.iconDataURL?.startsWith('data:image/png;base64,') ?? false
+			})),
+			[{ count: 3, description: '3 sessions need your attention', isPng: isWindows }]
+		);
 	});
 
 	test('counts a read session with failing CI', () => {
@@ -194,9 +217,10 @@ suite('SessionsApplicationBadge', () => {
 
 		blockedSessions.setFailingCISessions([failingCI.session]);
 
-		assert.deepStrictEqual(nativeHost.badges.map(badge => ({ count: badge?.count, description: badge?.description })), [
-			{ count: 1, description: '1 session needs your attention' }
-		]);
+		assert.deepStrictEqual(
+			nativeHost.badges.map(badge => ({ count: badge?.count, description: badge?.description })),
+			[{ count: 1, description: '1 session needs your attention' }]
+		);
 	});
 
 	test('shows the badge by default when the setting value is unavailable', () => {
@@ -214,7 +238,7 @@ suite('SessionsApplicationBadge', () => {
 			createSession('needs-input', { status: SessionStatus.NeedsInput }).session,
 			createSession('unread-1', { isRead: false }).session,
 			createSession('unread-2', { isRead: false }).session,
-			...failingCI,
+			...failingCI
 		]);
 		blockedSessions.setFailingCISessions(failingCI);
 
@@ -223,12 +247,16 @@ suite('SessionsApplicationBadge', () => {
 			{ inputNeeded: false, unread: false, ciFailing: true },
 			{ inputNeeded: true, unread: true, ciFailing: true },
 			{ inputNeeded: false, unread: false, ciFailing: false },
-			undefined,
+			undefined
 		]) {
 			await configuration.setUserConfiguration(SESSIONS_APPLICATION_BADGE_OPTIONS_SETTING, options);
-			configuration.onDidChangeConfigurationEmitter.fire(new class extends mock<IConfigurationChangeEvent>() {
-				override affectsConfiguration(section: string) { return section === SESSIONS_APPLICATION_BADGE_OPTIONS_SETTING; }
-			});
+			configuration.onDidChangeConfigurationEmitter.fire(
+				new (class extends mock<IConfigurationChangeEvent>() {
+					override affectsConfiguration(section: string) {
+						return section === SESSIONS_APPLICATION_BADGE_OPTIONS_SETTING;
+					}
+				})()
+			);
 		}
 
 		assert.deepStrictEqual(badgeCounts(nativeHost), [1, 2, 3, 6, undefined, 1]);
@@ -239,17 +267,24 @@ suite('SessionsApplicationBadge', () => {
 
 		for (const enabled of [true, false]) {
 			await configuration.setUserConfiguration(SESSIONS_APPLICATION_BADGE_SETTING, enabled);
-			configuration.onDidChangeConfigurationEmitter.fire(new class extends mock<IConfigurationChangeEvent>() {
-				override affectsConfiguration(section: string) { return section === SESSIONS_APPLICATION_BADGE_SETTING; }
-			});
+			configuration.onDidChangeConfigurationEmitter.fire(
+				new (class extends mock<IConfigurationChangeEvent>() {
+					override affectsConfiguration(section: string) {
+						return section === SESSIONS_APPLICATION_BADGE_SETTING;
+					}
+				})()
+			);
 		}
 
 		// No badge is pushed while disabled, so a second Agents window cannot
 		// clear the application wide badge of the first one on startup.
-		assert.deepStrictEqual(nativeHost.badges.map(badge => ({ count: badge?.count, description: badge?.description })), [
-			{ count: 1, description: '1 session needs your attention' },
-			{ count: undefined, description: undefined },
-		]);
+		assert.deepStrictEqual(
+			nativeHost.badges.map(badge => ({ count: badge?.count, description: badge?.description })),
+			[
+				{ count: 1, description: '1 session needs your attention' },
+				{ count: undefined, description: undefined }
+			]
+		);
 	});
 
 	test('reports experiment eligibility independently of badge visibility', () => {
@@ -260,13 +295,16 @@ suite('SessionsApplicationBadge', () => {
 		session.status.set(SessionStatus.InProgress, undefined);
 		session.status.set(SessionStatus.NeedsInput, undefined);
 
-		assert.deepStrictEqual({
-			badges: badgeCounts(nativeHost),
-			triggers: telemetryService.triggers,
-		}, {
-			badges: [],
-			triggers: ['config.sessions.showApplicationBadge'],
-		});
+		assert.deepStrictEqual(
+			{
+				badges: badgeCounts(nativeHost),
+				triggers: telemetryService.triggers
+			},
+			{
+				badges: [],
+				triggers: ['config.sessions.showApplicationBadge']
+			}
+		);
 	});
 
 	test('follows input-needed status changes with the default options', () => {

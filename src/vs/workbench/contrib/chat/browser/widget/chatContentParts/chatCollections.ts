@@ -25,15 +25,15 @@ export class ResourcePool<T extends IDisposable> implements IDisposable {
 	private readonly pool: T[] = [];
 	private _trimTimer: ReturnType<typeof setTimeout> | undefined;
 
-	private _inUse = new Set<T>;
+	private _inUse = new Set<T>();
 	public get inUse(): ReadonlySet<T> {
 		return this._inUse;
 	}
 
 	constructor(
 		private readonly _itemFactory: () => T,
-		private readonly _options?: IResourcePoolOptions,
-	) { }
+		private readonly _options?: IResourcePoolOptions
+	) {}
 
 	get(): T {
 		if (this.pool.length > 0) {
@@ -126,8 +126,8 @@ export class KeyedResourcePool<T extends IDisposable> implements IDisposable {
 
 	constructor(
 		private readonly _itemFactory: () => T,
-		private readonly _options?: IResourcePoolOptions,
-	) { }
+		private readonly _options?: IResourcePoolOptions
+	) {}
 
 	get(key: string): T {
 		const candidates = this._keyToItems.get(key);

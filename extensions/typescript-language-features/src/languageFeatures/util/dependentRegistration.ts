@@ -14,7 +14,7 @@ export class Condition extends Disposable {
 
 	constructor(
 		private readonly getValue: () => boolean,
-		onUpdate: (handler: () => void) => void,
+		onUpdate: (handler: () => void) => void
 	) {
 		super();
 		this._value = this.getValue();
@@ -28,7 +28,9 @@ export class Condition extends Disposable {
 		});
 	}
 
-	public get value(): boolean { return this._value; }
+	public get value(): boolean {
+		return this._value;
+	}
 
 	private readonly _onDidChange = this._register(new vscode.EventEmitter<void>());
 	public readonly onDidChange = this._onDidChange.event;
@@ -80,14 +82,8 @@ export function conditionalRegistration(
 	return new ConditionalRegistration(conditions, doRegister, elseDoRegister);
 }
 
-export function requireMinVersion(
-	client: ITypeScriptServiceClient,
-	minVersion: API,
-) {
-	return new Condition(
-		() => client.apiVersion.gte(minVersion),
-		client.onTsServerStarted
-	);
+export function requireMinVersion(client: ITypeScriptServiceClient, minVersion: API) {
+	return new Condition(() => client.apiVersion.gte(minVersion), client.onTsServerStarted);
 }
 
 /**
@@ -95,46 +91,22 @@ export function requireMinVersion(
  *
  * Does not check the value, only that it has been modified from the default.
  */
-export function requireHasModifiedUnifiedConfig(
-	configValue: string,
-	fallbackSection: string,
-) {
-	return new Condition(
-		() => hasModifiedUnifiedConfig(configValue, { fallbackSection }),
-		vscode.workspace.onDidChangeConfiguration
-	);
+export function requireHasModifiedUnifiedConfig(configValue: string, fallbackSection: string) {
+	return new Condition(() => hasModifiedUnifiedConfig(configValue, { fallbackSection }), vscode.workspace.onDidChangeConfiguration);
 }
 
-export function requireGlobalUnifiedConfig(
-	configValue: string,
-	options: ReadUnifiedConfigOptions
-) {
-	return new Condition(
-		() => {
-			return !!readUnifiedConfig(configValue, undefined, options);
-		},
-		vscode.workspace.onDidChangeConfiguration
-	);
+export function requireGlobalUnifiedConfig(configValue: string, options: ReadUnifiedConfigOptions) {
+	return new Condition(() => {
+		return !!readUnifiedConfig(configValue, undefined, options);
+	}, vscode.workspace.onDidChangeConfiguration);
 }
 
-export function requireSomeCapability(
-	client: ITypeScriptServiceClient,
-	...capabilities: readonly ClientCapability[]
-) {
-	return new Condition(
-		() => capabilities.some(requiredCapability => client.capabilities.has(requiredCapability)),
-		client.onDidChangeCapabilities
-	);
+export function requireSomeCapability(client: ITypeScriptServiceClient, ...capabilities: readonly ClientCapability[]) {
+	return new Condition(() => capabilities.some(requiredCapability => client.capabilities.has(requiredCapability)), client.onDidChangeCapabilities);
 }
 
-export function requireHasVsCodeExtension(
-	extensionIds: readonly string[]
-) {
-	return new Condition(
-		() => {
-			return extensionIds.some(extensionId => vscode.extensions.getExtension(extensionId));
-		},
-		vscode.extensions.onDidChange
-	);
+export function requireHasVsCodeExtension(extensionIds: readonly string[]) {
+	return new Condition(() => {
+		return extensionIds.some(extensionId => vscode.extensions.getExtension(extensionId));
+	}, vscode.extensions.onDidChange);
 }
-

@@ -21,13 +21,18 @@ suite('CanvasCommands', () => {
 			providerId: 'local/copilotcli',
 			session: URI.parse('ahp-session:/42'),
 			chat: URI.parse('ahp-session:/42/chats/main'),
-			canvas: URI.parse('agent-host-canvas:/preview'),
+			canvas: URI.parse('agent-host-canvas:/preview')
 		};
 		const revealed: ICanvasReference[] = [];
 		const instantiationService = store.add(new TestInstantiationService());
-		instantiationService.stub(ICanvasService, upcastPartial<ICanvasService>({
-			revealCanvas: async canvas => { revealed.push(canvas); },
-		}));
+		instantiationService.stub(
+			ICanvasService,
+			upcastPartial<ICanvasService>({
+				revealCanvas: async canvas => {
+					revealed.push(canvas);
+				}
+			})
+		);
 		store.add(registerCanvasCommands());
 		const command = CommandsRegistry.getCommand(REVEAL_CANVAS_COMMAND_ID);
 		assert.ok(command);

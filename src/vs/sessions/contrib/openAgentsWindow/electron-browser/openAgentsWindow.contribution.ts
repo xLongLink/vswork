@@ -11,8 +11,15 @@ import { ILogService } from '../../../../platform/log/common/log.js';
 import { INativeHostService } from '../../../../platform/native/common/native.js';
 import { INotificationService, Severity } from '../../../../platform/notification/common/notification.js';
 import { IWorkbenchContribution, registerWorkbenchContribution2, WorkbenchPhase } from '../../../../workbench/common/contributions.js';
-import { AGENTS_LAUNCHER_COMMAND_ID, ATTACH_APP_WINDOW_SCREENSHOT_COMMAND_ID, OPEN_AGENTS_WINDOW_COMMAND_ID } from '../../../../workbench/contrib/chat/common/constants.js';
-import { ISystemWideKeybindingCandidate, selectSystemWideKeybindings } from '../../../../workbench/contrib/keybindings/electron-browser/systemWideKeybindings.js';
+import {
+	AGENTS_LAUNCHER_COMMAND_ID,
+	ATTACH_APP_WINDOW_SCREENSHOT_COMMAND_ID,
+	OPEN_AGENTS_WINDOW_COMMAND_ID
+} from '../../../../workbench/contrib/chat/common/constants.js';
+import {
+	ISystemWideKeybindingCandidate,
+	selectSystemWideKeybindings
+} from '../../../../workbench/contrib/keybindings/electron-browser/systemWideKeybindings.js';
 import { SystemWideKeybindingsSynchronizer } from '../../../../workbench/contrib/keybindings/electron-browser/systemWideKeybindingsSynchronizer.js';
 
 /**
@@ -24,7 +31,6 @@ function isOwnedCommand(commandId: string): boolean {
 }
 
 export class OpenAgentsWindowSystemWideKeybindingContribution extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.openAgentsWindowSystemWideKeybinding';
 
 	constructor(
@@ -32,28 +38,40 @@ export class OpenAgentsWindowSystemWideKeybindingContribution extends Disposable
 		@INativeHostService private readonly nativeHostService: INativeHostService,
 		@INotificationService private readonly notificationService: INotificationService,
 		@ILogService private readonly logService: ILogService,
-		@IContextKeyService private readonly contextKeyService: IContextKeyService,
+		@IContextKeyService private readonly contextKeyService: IContextKeyService
 	) {
 		super();
 
-		this._register(new SystemWideKeybindingsSynchronizer({
-			getCandidates: () => this.collectCandidates(),
-			onRegistrationFailuresChanged: failed => this.reportFailures(failed),
-			logLabel: 'OpenAgentsWindowSystemWideKeybinding',
-			syncImmediately: true,
-		}, this.keybindingService, this.nativeHostService, this.logService, this.contextKeyService));
+		this._register(
+			new SystemWideKeybindingsSynchronizer(
+				{
+					getCandidates: () => this.collectCandidates(),
+					onRegistrationFailuresChanged: failed => this.reportFailures(failed),
+					logLabel: 'OpenAgentsWindowSystemWideKeybinding',
+					syncImmediately: true
+				},
+				this.keybindingService,
+				this.nativeHostService,
+				this.logService,
+				this.contextKeyService
+			)
+		);
 	}
 
 	private collectCandidates(): ISystemWideKeybindingCandidate[] {
 		const { candidates, unsupported, duplicates } = selectSystemWideKeybindings(this.keybindingService.getKeybindings(), this.contextKeyService);
 		for (const rejection of unsupported) {
 			if (isOwnedCommand(rejection.commandId)) {
-				this.logService.warn(`[OpenAgentsWindowSystemWideKeybinding] '${rejection.userSettingsLabel}' cannot be registered as a system-wide shortcut (only single key combinations are supported).`);
+				this.logService.warn(
+					`[OpenAgentsWindowSystemWideKeybinding] '${rejection.userSettingsLabel}' cannot be registered as a system-wide shortcut (only single key combinations are supported).`
+				);
 			}
 		}
 		for (const rejection of duplicates) {
 			if (isOwnedCommand(rejection.commandId)) {
-				this.logService.warn(`[OpenAgentsWindowSystemWideKeybinding] duplicate system-wide accelerator for '${rejection.userSettingsLabel}', keeping the first binding.`);
+				this.logService.warn(
+					`[OpenAgentsWindowSystemWideKeybinding] duplicate system-wide accelerator for '${rejection.userSettingsLabel}', keeping the first binding.`
+				);
 			}
 		}
 		return candidates.filter(candidate => isOwnedCommand(candidate.commandId));
@@ -66,7 +84,11 @@ export class OpenAgentsWindowSystemWideKeybindingContribution extends Disposable
 
 		this.notificationService.notify({
 			severity: Severity.Warning,
-			message: nls.localize('openAgentsWindowSystemWideKeybinding.registrationFailed', "Some system-wide keybindings could not be registered ({0}); the key combination may already be taken by the operating system or another application.", failed.join(', ')),
+			message: nls.localize(
+				'openAgentsWindowSystemWideKeybinding.registrationFailed',
+				'Some system-wide keybindings could not be registered ({0}); the key combination may already be taken by the operating system or another application.',
+				failed.join(', ')
+			)
 		});
 	}
 }
@@ -74,5 +96,5 @@ export class OpenAgentsWindowSystemWideKeybindingContribution extends Disposable
 registerWorkbenchContribution2(
 	OpenAgentsWindowSystemWideKeybindingContribution.ID,
 	OpenAgentsWindowSystemWideKeybindingContribution,
-	WorkbenchPhase.AfterRestored,
+	WorkbenchPhase.AfterRestored
 );

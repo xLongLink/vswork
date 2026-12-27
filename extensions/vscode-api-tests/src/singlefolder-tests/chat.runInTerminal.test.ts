@@ -21,6 +21,12 @@ function extractTextContent(result: vscode.LanguageModelToolResult): string {
 
 (vscode.env.uiKind === vscode.UIKind.Web ? suite.skip : suite)('chat - run_in_terminal', () => {
 
+	suiteSetup(function () {
+		if (!vscode.workspace.getConfiguration('chat.tools.global').has('autoApprove')) {
+			this.skip();
+		}
+	});
+
 	let disposables: vscode.Disposable[] = [];
 	let originalShellIntegrationEnabled: boolean | undefined;
 	let windowsUseConptyDll: boolean | undefined;

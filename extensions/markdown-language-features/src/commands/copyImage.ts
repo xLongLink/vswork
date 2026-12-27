@@ -12,9 +12,7 @@ export class CopyImageCommand implements Command {
 
 	readonly #webviewManager: MarkdownPreviewManager;
 
-	public constructor(
-		webviewManager: MarkdownPreviewManager,
-	) {
+	public constructor(webviewManager: MarkdownPreviewManager) {
 		this.#webviewManager = webviewManager;
 	}
 

@@ -63,7 +63,7 @@ export function getClosestPreviousNodes(cursor: TreeSitter.TreeCursor, tree: Tre
 
 	const startingNode = cursor.currentNode;
 	do {
-		if (findPrev.currentNode.previousSibling && ((findPrev.currentNode.endIndex - findPrev.currentNode.startIndex) !== 0)) {
+		if (findPrev.currentNode.previousSibling && findPrev.currentNode.endIndex - findPrev.currentNode.startIndex !== 0) {
 			findPrev.gotoPreviousSibling();
 		} else {
 			while (!findPrev.currentNode.previousSibling && findPrev.currentNode.parent) {
@@ -71,12 +71,13 @@ export function getClosestPreviousNodes(cursor: TreeSitter.TreeCursor, tree: Tre
 			}
 			findPrev.gotoPreviousSibling();
 		}
-	} while ((findPrev.currentNode.endIndex > startingNode.startIndex)
-	&& (findPrev.currentNode.parent || findPrev.currentNode.previousSibling)
+	} while (
+		findPrev.currentNode.endIndex > startingNode.startIndex &&
+		(findPrev.currentNode.parent || findPrev.currentNode.previousSibling) &&
+		findPrev.currentNode.id !== startingNode.id
+	);
 
-		&& (findPrev.currentNode.id !== startingNode.id));
-
-	if ((findPrev.currentNode.id !== startingNode.id) && findPrev.currentNode.endIndex <= startingNode.startIndex) {
+	if (findPrev.currentNode.id !== startingNode.id && findPrev.currentNode.endIndex <= startingNode.startIndex) {
 		return findPrev.currentNode;
 	} else {
 		return undefined;

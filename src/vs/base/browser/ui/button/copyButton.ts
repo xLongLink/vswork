@@ -21,24 +21,30 @@ export interface ICopyButtonOptions extends IButtonOptions {
  * Supply the clipboard operation; styling, hover delegates and keyboard behavior follow Button.
  */
 export class CopyButton extends Button {
-
 	private readonly feedback: CopyFeedback;
 
-	constructor(container: HTMLElement, private readonly copyOptions: ICopyButtonOptions) {
-		const title = typeof copyOptions.title === 'string' ? copyOptions.title : localize('copyButton.copy', "Copy");
+	constructor(
+		container: HTMLElement,
+		private readonly copyOptions: ICopyButtonOptions
+	) {
+		const title = typeof copyOptions.title === 'string' ? copyOptions.title : localize('copyButton.copy', 'Copy');
 		super(container, { ...copyOptions, title, ariaLabel: copyOptions.ariaLabel ?? title });
 
 		this.icon = Codicon.copy;
-		this.feedback = this._register(new CopyFeedback(copied => {
-			this.icon = copied ? Codicon.check : Codicon.copy;
-			this.setTitle(copied ? localize('copyButton.copied', "Copied") : title);
-			this.setAriaLabel(copied ? localize('copyButton.copied', "Copied") : copyOptions.ariaLabel ?? title);
-		}, copyOptions.copiedStatusMessage));
+		this.feedback = this._register(
+			new CopyFeedback(copied => {
+				this.icon = copied ? Codicon.check : Codicon.copy;
+				this.setTitle(copied ? localize('copyButton.copied', 'Copied') : title);
+				this.setAriaLabel(copied ? localize('copyButton.copied', 'Copied') : (copyOptions.ariaLabel ?? title));
+			}, copyOptions.copiedStatusMessage)
+		);
 
-		this._register(this.onDidClick(event => {
-			EventHelper.stop(event, true);
-			this.copy().catch(onUnexpectedError);
-		}));
+		this._register(
+			this.onDidClick(event => {
+				EventHelper.stop(event, true);
+				this.copy().catch(onUnexpectedError);
+			})
+		);
 	}
 
 	/** Copies and shows feedback on success, propagating errors to the caller. */

@@ -9,7 +9,23 @@ import { isMarkdownString } from '../../../../base/common/htmlContent.js';
 import { InstantiationType, registerSingleton } from '../../../../platform/instantiation/common/extensions.js';
 import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
 import { Emitter } from '../../../../base/common/event.js';
-import { IUserDataProfileImportExportService, PROFILE_FILTER, PROFILE_EXTENSION, IUserDataProfileContentHandler, IUserDataProfileService, IProfileResourceTreeItem, PROFILES_CATEGORY, IUserDataProfileManagementService, ISaveProfileResult, IProfileImportOptions, PROFILE_URL_AUTHORITY, toUserDataProfileUri, IUserDataProfileCreateOptions, isProfileURL, PROFILE_URL_AUTHORITY_PREFIX } from '../common/userDataProfile.js';
+import {
+	IUserDataProfileImportExportService,
+	PROFILE_FILTER,
+	PROFILE_EXTENSION,
+	IUserDataProfileContentHandler,
+	IUserDataProfileService,
+	IProfileResourceTreeItem,
+	PROFILES_CATEGORY,
+	IUserDataProfileManagementService,
+	ISaveProfileResult,
+	IProfileImportOptions,
+	PROFILE_URL_AUTHORITY,
+	toUserDataProfileUri,
+	IUserDataProfileCreateOptions,
+	isProfileURL,
+	PROFILE_URL_AUTHORITY_PREFIX
+} from '../common/userDataProfile.js';
 import { Disposable, DisposableStore, IDisposable, toDisposable } from '../../../../base/common/lifecycle.js';
 import { IDialogService, IFileDialogService, IPromptButton } from '../../../../platform/dialogs/common/dialogs.js';
 import { IUriIdentityService } from '../../../../platform/uriIdentity/common/uriIdentity.js';
@@ -17,7 +33,13 @@ import { ITextFileService } from '../../textfile/common/textfiles.js';
 import { IFileService } from '../../../../platform/files/common/files.js';
 import { URI } from '../../../../base/common/uri.js';
 import { ITreeItem, ITreeViewDataProvider } from '../../../common/views.js';
-import { IUserDataProfile, IUserDataProfileOptions, IUserDataProfilesService, ProfileResourceType, ProfileResourceTypeFlags } from '../../../../platform/userDataProfile/common/userDataProfile.js';
+import {
+	IUserDataProfile,
+	IUserDataProfileOptions,
+	IUserDataProfilesService,
+	ProfileResourceType,
+	ProfileResourceTypeFlags
+} from '../../../../platform/userDataProfile/common/userDataProfile.js';
 import { SettingsResource, SettingsResourceTreeItem } from './settingsResource.js';
 import { KeybindingsResource, KeybindingsResourceTreeItem } from './keybindingsResource.js';
 import { SnippetsResource, SnippetsResourceTreeItem } from './snippetsResource.js';
@@ -55,16 +77,19 @@ interface IUserDataProfileTemplate {
 function isUserDataProfileTemplate(thing: unknown): thing is IUserDataProfileTemplate {
 	const candidate = thing as IUserDataProfileTemplate | undefined;
 
-	return !!(candidate && typeof candidate === 'object'
-		&& (candidate.name && typeof candidate.name === 'string')
-		&& (isUndefined(candidate.icon) || typeof candidate.icon === 'string')
-		&& (isUndefined(candidate.settings) || typeof candidate.settings === 'string')
-		&& (isUndefined(candidate.globalState) || typeof candidate.globalState === 'string')
-		&& (isUndefined(candidate.extensions) || typeof candidate.extensions === 'string'));
+	return !!(
+		candidate &&
+		typeof candidate === 'object' &&
+		candidate.name &&
+		typeof candidate.name === 'string' &&
+		(isUndefined(candidate.icon) || typeof candidate.icon === 'string') &&
+		(isUndefined(candidate.settings) || typeof candidate.settings === 'string') &&
+		(isUndefined(candidate.globalState) || typeof candidate.globalState === 'string') &&
+		(isUndefined(candidate.extensions) || typeof candidate.extensions === 'string')
+	);
 }
 
 export class UserDataProfileImportExportService extends Disposable implements IUserDataProfileImportExportService {
-
 	readonly _serviceBrand: undefined;
 
 	private profileContentHandlers = new Map<string, IUserDataProfileContentHandler>();
@@ -84,10 +109,13 @@ export class UserDataProfileImportExportService extends Disposable implements IU
 		@IOpenerService private readonly openerService: IOpenerService,
 		@IRequestService private readonly requestService: IRequestService,
 		@IProductService private readonly productService: IProductService,
-		@IUriIdentityService private readonly uriIdentityService: IUriIdentityService,
+		@IUriIdentityService private readonly uriIdentityService: IUriIdentityService
 	) {
 		super();
-		this.registerProfileContentHandler(Schemas.file, this.fileUserDataProfileContentHandler = instantiationService.createInstance(FileUserDataProfileContentHandler));
+		this.registerProfileContentHandler(
+			Schemas.file,
+			(this.fileUserDataProfileContentHandler = instantiationService.createInstance(FileUserDataProfileContentHandler))
+		);
 	}
 
 	registerProfileContentHandler(id: string, profileContentHandler: IUserDataProfileContentHandler): IDisposable {
@@ -107,114 +135,145 @@ export class UserDataProfileImportExportService extends Disposable implements IU
 		let creationPromise: CancelablePromise<void>;
 		disposables.add(token.onCancellationRequested(() => creationPromise.cancel()));
 		let profile: IUserDataProfile | undefined;
-		return this.progressService.withProgress({
-			location: ProgressLocation.Notification,
-			delay: 500,
-			sticky: true,
-			cancellable: true,
-		}, async progress => {
-			const reportProgress = (message: string) => progress.report({ message: localize('create from profile', "Create Profile: {0}", message) });
-			creationPromise = createCancelablePromise(async token => {
-				const userDataProfilesExportState = disposables.add(this.instantiationService.createInstance(UserDataProfileExportState, from, { ...options?.resourceTypeFlags, extensions: false }));
-				const profileTemplate = await userDataProfilesExportState.getProfileTemplate(options.name ?? from.name, options?.icon);
-				profile = await this.getProfileToImport({ ...profileTemplate, name: options.name ?? profileTemplate.name }, !!options.transient, options);
-				if (!profile) {
-					return;
-				}
-				if (token.isCancellationRequested) {
-					return;
-				}
-				await this.applyProfileTemplate(profileTemplate, profile, options, reportProgress, token);
-			});
-			try {
-				await creationPromise;
-				if (profile && (options?.resourceTypeFlags?.extensions ?? true)) {
-					reportProgress(localize('installing extensions', "Installing Extensions..."));
-					await this.instantiationService.createInstance(ExtensionsResource).copy(from, profile, false);
-				}
-			} catch (error) {
-				if (profile) {
-					await this.userDataProfilesService.removeProfile(profile);
-					profile = undefined;
-				}
-			}
-			return profile;
-
-		}, () => creationPromise.cancel()).finally(() => disposables.dispose());
+		return this.progressService
+			.withProgress(
+				{
+					location: ProgressLocation.Notification,
+					delay: 500,
+					sticky: true,
+					cancellable: true
+				},
+				async progress => {
+					const reportProgress = (message: string) => progress.report({ message: localize('create from profile', 'Create Profile: {0}', message) });
+					creationPromise = createCancelablePromise(async token => {
+						const userDataProfilesExportState = disposables.add(
+							this.instantiationService.createInstance(UserDataProfileExportState, from, { ...options?.resourceTypeFlags, extensions: false })
+						);
+						const profileTemplate = await userDataProfilesExportState.getProfileTemplate(options.name ?? from.name, options?.icon);
+						profile = await this.getProfileToImport(
+							{ ...profileTemplate, name: options.name ?? profileTemplate.name },
+							!!options.transient,
+							options
+						);
+						if (!profile) {
+							return;
+						}
+						if (token.isCancellationRequested) {
+							return;
+						}
+						await this.applyProfileTemplate(profileTemplate, profile, options, reportProgress, token);
+					});
+					try {
+						await creationPromise;
+						if (profile && (options?.resourceTypeFlags?.extensions ?? true)) {
+							reportProgress(localize('installing extensions', 'Installing Extensions...'));
+							await this.instantiationService.createInstance(ExtensionsResource).copy(from, profile, false);
+						}
+					} catch (error) {
+						if (profile) {
+							await this.userDataProfilesService.removeProfile(profile);
+							profile = undefined;
+						}
+					}
+					return profile;
+				},
+				() => creationPromise.cancel()
+			)
+			.finally(() => disposables.dispose());
 	}
 
-	async createProfileFromTemplate(profileTemplate: IUserDataProfileTemplate, options: IUserDataProfileCreateOptions, token: CancellationToken): Promise<IUserDataProfile | undefined> {
+	async createProfileFromTemplate(
+		profileTemplate: IUserDataProfileTemplate,
+		options: IUserDataProfileCreateOptions,
+		token: CancellationToken
+	): Promise<IUserDataProfile | undefined> {
 		const disposables = new DisposableStore();
 		let creationPromise: CancelablePromise<void>;
 		disposables.add(token.onCancellationRequested(() => creationPromise.cancel()));
 		let profile: IUserDataProfile | undefined;
-		return this.progressService.withProgress({
-			location: ProgressLocation.Notification,
-			delay: 500,
-			sticky: true,
-			cancellable: true,
-		}, async progress => {
-			const reportProgress = (message: string) => progress.report({ message: localize('create from profile', "Create Profile: {0}", message) });
-			creationPromise = createCancelablePromise(async token => {
-				profile = await this.getProfileToImport({ ...profileTemplate, name: options.name ?? profileTemplate.name }, !!options.transient, options);
-				if (!profile) {
-					return;
-				}
-				if (token.isCancellationRequested) {
-					return;
-				}
-				await this.applyProfileTemplate(profileTemplate, profile, options, reportProgress, token);
-			});
-			try {
-				await creationPromise;
-			} catch (error) {
-				if (profile) {
-					await this.userDataProfilesService.removeProfile(profile);
-					profile = undefined;
-				}
-			}
-			return profile;
-		}, () => creationPromise.cancel()).finally(() => disposables.dispose());
+		return this.progressService
+			.withProgress(
+				{
+					location: ProgressLocation.Notification,
+					delay: 500,
+					sticky: true,
+					cancellable: true
+				},
+				async progress => {
+					const reportProgress = (message: string) => progress.report({ message: localize('create from profile', 'Create Profile: {0}', message) });
+					creationPromise = createCancelablePromise(async token => {
+						profile = await this.getProfileToImport(
+							{ ...profileTemplate, name: options.name ?? profileTemplate.name },
+							!!options.transient,
+							options
+						);
+						if (!profile) {
+							return;
+						}
+						if (token.isCancellationRequested) {
+							return;
+						}
+						await this.applyProfileTemplate(profileTemplate, profile, options, reportProgress, token);
+					});
+					try {
+						await creationPromise;
+					} catch (error) {
+						if (profile) {
+							await this.userDataProfilesService.removeProfile(profile);
+							profile = undefined;
+						}
+					}
+					return profile;
+				},
+				() => creationPromise.cancel()
+			)
+			.finally(() => disposables.dispose());
 	}
 
-	private async applyProfileTemplate(profileTemplate: IUserDataProfileTemplate, profile: IUserDataProfile, options: IUserDataProfileCreateOptions, reportProgress: (message: string) => void, token: CancellationToken): Promise<void> {
+	private async applyProfileTemplate(
+		profileTemplate: IUserDataProfileTemplate,
+		profile: IUserDataProfile,
+		options: IUserDataProfileCreateOptions,
+		reportProgress: (message: string) => void,
+		token: CancellationToken
+	): Promise<void> {
 		if (profileTemplate.settings && (options.resourceTypeFlags?.settings ?? true) && !profile.useDefaultFlags?.settings) {
-			reportProgress(localize('creating settings', "Creating Settings..."));
+			reportProgress(localize('creating settings', 'Creating Settings...'));
 			await this.instantiationService.createInstance(SettingsResource).apply(profileTemplate.settings, profile);
 		}
 		if (token.isCancellationRequested) {
 			return;
 		}
 		if (profileTemplate.keybindings && (options.resourceTypeFlags?.keybindings ?? true) && !profile.useDefaultFlags?.keybindings) {
-			reportProgress(localize('create keybindings', "Creating Keyboard Shortcuts..."));
+			reportProgress(localize('create keybindings', 'Creating Keyboard Shortcuts...'));
 			await this.instantiationService.createInstance(KeybindingsResource).apply(profileTemplate.keybindings, profile);
 		}
 		if (token.isCancellationRequested) {
 			return;
 		}
 		if (profileTemplate.tasks && (options.resourceTypeFlags?.tasks ?? true) && !profile.useDefaultFlags?.tasks) {
-			reportProgress(localize('create tasks', "Creating Tasks..."));
+			reportProgress(localize('create tasks', 'Creating Tasks...'));
 			await this.instantiationService.createInstance(TasksResource).apply(profileTemplate.tasks, profile);
 		}
 		if (token.isCancellationRequested) {
 			return;
 		}
 		if (profileTemplate.snippets && (options.resourceTypeFlags?.snippets ?? true) && !profile.useDefaultFlags?.snippets) {
-			reportProgress(localize('create snippets', "Creating Snippets..."));
+			reportProgress(localize('create snippets', 'Creating Snippets...'));
 			await this.instantiationService.createInstance(SnippetsResource).apply(profileTemplate.snippets, profile);
 		}
 		if (token.isCancellationRequested) {
 			return;
 		}
 		if (profileTemplate.globalState && !profile.useDefaultFlags?.globalState) {
-			reportProgress(localize('applying global state', "Applying UI State..."));
+			reportProgress(localize('applying global state', 'Applying UI State...'));
 			await this.instantiationService.createInstance(GlobalStateResource).apply(profileTemplate.globalState, profile);
 		}
 		if (token.isCancellationRequested) {
 			return;
 		}
 		if (profileTemplate.extensions && (options.resourceTypeFlags?.extensions ?? true) && !profile.useDefaultFlags?.extensions) {
-			reportProgress(localize('installing extensions', "Installing Extensions..."));
+			reportProgress(localize('installing extensions', 'Installing Extensions...'));
 			await this.instantiationService.createInstance(ExtensionsResource).apply(profileTemplate.extensions, profile, reportProgress, token);
 		}
 	}
@@ -230,24 +289,38 @@ export class UserDataProfileImportExportService extends Disposable implements IU
 	}
 
 	async createTroubleshootProfile(): Promise<void> {
-		const userDataProfilesExportState = this.instantiationService.createInstance(UserDataProfileExportState, this.userDataProfileService.currentProfile, undefined);
+		const userDataProfilesExportState = this.instantiationService.createInstance(
+			UserDataProfileExportState,
+			this.userDataProfileService.currentProfile,
+			undefined
+		);
 		try {
-			const profileTemplate = await userDataProfilesExportState.getProfileTemplate(localize('troubleshoot issue', "Troubleshoot Issue"), undefined);
-			await this.progressService.withProgress({
-				location: ProgressLocation.Notification,
-				delay: 1000,
-				sticky: true,
-			}, async progress => {
-				const reportProgress = (message: string) => progress.report({ message: localize('troubleshoot profile progress', "Setting up Troubleshoot Profile: {0}", message) });
-				const profile = await this.doCreateProfile(profileTemplate, true, false, { useDefaultFlags: this.userDataProfileService.currentProfile.useDefaultFlags }, reportProgress);
-				if (profile) {
-					reportProgress(localize('progress extensions', "Applying Extensions..."));
-					await this.instantiationService.createInstance(ExtensionsResource).copy(this.userDataProfileService.currentProfile, profile, true);
+			const profileTemplate = await userDataProfilesExportState.getProfileTemplate(localize('troubleshoot issue', 'Troubleshoot Issue'), undefined);
+			await this.progressService.withProgress(
+				{
+					location: ProgressLocation.Notification,
+					delay: 1000,
+					sticky: true
+				},
+				async progress => {
+					const reportProgress = (message: string) =>
+						progress.report({ message: localize('troubleshoot profile progress', 'Setting up Troubleshoot Profile: {0}', message) });
+					const profile = await this.doCreateProfile(
+						profileTemplate,
+						true,
+						false,
+						{ useDefaultFlags: this.userDataProfileService.currentProfile.useDefaultFlags },
+						reportProgress
+					);
+					if (profile) {
+						reportProgress(localize('progress extensions', 'Applying Extensions...'));
+						await this.instantiationService.createInstance(ExtensionsResource).copy(this.userDataProfileService.currentProfile, profile, true);
 
-					reportProgress(localize('switching profile', "Switching Profile..."));
-					await this.userDataProfileManagementService.switchProfile(profile);
+						reportProgress(localize('switching profile', 'Switching Profile...'));
+						await this.userDataProfileManagementService.switchProfile(profile);
+					}
 				}
-			});
+			);
 		} finally {
 			userDataProfilesExportState.dispose();
 		}
@@ -262,55 +335,60 @@ export class UserDataProfileImportExportService extends Disposable implements IU
 		const disposables = new DisposableStore();
 
 		try {
-			await this.progressService.withProgress({
-				location,
-				title: localize('profiles.exporting', "{0}: Exporting...", PROFILES_CATEGORY.value),
-			}, async progress => {
-				const id = await this.pickProfileContentHandler(profile.name);
-				if (!id) {
-					return;
-				}
-				const profileContentHandler = this.profileContentHandlers.get(id);
-				if (!profileContentHandler) {
-					return;
-				}
-				const saveResult = await profileContentHandler.saveProfile(profile.name.replace('/', '-'), JSON.stringify(profile), CancellationToken.None);
-				if (!saveResult) {
-					return;
-				}
-				const message = localize('export success', "Profile '{0}' was exported successfully.", profile.name);
-				if (profileContentHandler.extensionId) {
-					const buttons: IPromptButton<void>[] = [];
-					const link = this.productService.webUrl ? `${this.productService.webUrl}/${PROFILE_URL_AUTHORITY}/${id}/${saveResult.id}` : toUserDataProfileUri(`/${id}/${saveResult.id}`, this.productService).toString();
-					buttons.push({
-						label: localize({ key: 'copy', comment: ['&& denotes a mnemonic'] }, "&&Copy Link"),
-						run: () => this.clipboardService.writeText(link)
-					});
-					if (this.productService.webUrl) {
+			await this.progressService.withProgress(
+				{
+					location,
+					title: localize('profiles.exporting', '{0}: Exporting...', PROFILES_CATEGORY.value)
+				},
+				async progress => {
+					const id = await this.pickProfileContentHandler(profile.name);
+					if (!id) {
+						return;
+					}
+					const profileContentHandler = this.profileContentHandlers.get(id);
+					if (!profileContentHandler) {
+						return;
+					}
+					const saveResult = await profileContentHandler.saveProfile(profile.name.replace('/', '-'), JSON.stringify(profile), CancellationToken.None);
+					if (!saveResult) {
+						return;
+					}
+					const message = localize('export success', "Profile '{0}' was exported successfully.", profile.name);
+					if (profileContentHandler.extensionId) {
+						const buttons: IPromptButton<void>[] = [];
+						const link = this.productService.webUrl
+							? `${this.productService.webUrl}/${PROFILE_URL_AUTHORITY}/${id}/${saveResult.id}`
+							: toUserDataProfileUri(`/${id}/${saveResult.id}`, this.productService).toString();
 						buttons.push({
-							label: localize({ key: 'open', comment: ['&& denotes a mnemonic'] }, "&&Open Link"),
-							run: async () => {
-								await this.openerService.open(link);
-							}
+							label: localize({ key: 'copy', comment: ['&& denotes a mnemonic'] }, '&&Copy Link'),
+							run: () => this.clipboardService.writeText(link)
+						});
+						if (this.productService.webUrl) {
+							buttons.push({
+								label: localize({ key: 'open', comment: ['&& denotes a mnemonic'] }, '&&Open Link'),
+								run: async () => {
+									await this.openerService.open(link);
+								}
+							});
+						} else {
+							buttons.push({
+								label: localize({ key: 'open in', comment: ['&& denotes a mnemonic'] }, '&&Open in {0}', profileContentHandler.name),
+								run: async () => {
+									await this.openerService.open(saveResult.link.toString());
+								}
+							});
+						}
+						await this.dialogService.prompt({
+							type: Severity.Info,
+							message,
+							buttons,
+							cancelButton: localize('close', 'Close')
 						});
 					} else {
-						buttons.push({
-							label: localize({ key: 'open in', comment: ['&& denotes a mnemonic'] }, "&&Open in {0}", profileContentHandler.name),
-							run: async () => {
-								await this.openerService.open(saveResult.link.toString());
-							}
-						});
+						await this.dialogService.info(message);
 					}
-					await this.dialogService.prompt({
-						type: Severity.Info,
-						message,
-						buttons,
-						cancelButton: localize('close', "Close")
-					});
-				} else {
-					await this.dialogService.info(message);
 				}
-			});
+			);
 		} finally {
 			disposables.dispose();
 		}
@@ -327,7 +405,7 @@ export class UserDataProfileImportExportService extends Disposable implements IU
 		try {
 			profileTemplate = JSON.parse(profileContent);
 		} catch (error) {
-			throw new Error(localize('invalid profile content', "This profile is not valid."));
+			throw new Error(localize('invalid profile content', 'This profile is not valid.'));
 		}
 
 		if (!isUserDataProfileTemplate(profileTemplate)) {
@@ -369,34 +447,40 @@ export class UserDataProfileImportExportService extends Disposable implements IU
 		return profileTemplate;
 	}
 
-	private async doCreateProfile(profileTemplate: IUserDataProfileTemplate, temporaryProfile: boolean, extensions: boolean, options: IUserDataProfileOptions | undefined, progress: (message: string) => void): Promise<IUserDataProfile | undefined> {
+	private async doCreateProfile(
+		profileTemplate: IUserDataProfileTemplate,
+		temporaryProfile: boolean,
+		extensions: boolean,
+		options: IUserDataProfileOptions | undefined,
+		progress: (message: string) => void
+	): Promise<IUserDataProfile | undefined> {
 		const profile = await this.getProfileToImport(profileTemplate, temporaryProfile, options);
 		if (!profile) {
 			return undefined;
 		}
 
 		if (profileTemplate.settings && !profile.useDefaultFlags?.settings) {
-			progress(localize('progress settings', "Applying Settings..."));
+			progress(localize('progress settings', 'Applying Settings...'));
 			await this.instantiationService.createInstance(SettingsResource).apply(profileTemplate.settings, profile);
 		}
 		if (profileTemplate.keybindings && !profile.useDefaultFlags?.keybindings) {
-			progress(localize('progress keybindings', "Applying Keyboard Shortcuts..."));
+			progress(localize('progress keybindings', 'Applying Keyboard Shortcuts...'));
 			await this.instantiationService.createInstance(KeybindingsResource).apply(profileTemplate.keybindings, profile);
 		}
 		if (profileTemplate.tasks && !profile.useDefaultFlags?.tasks) {
-			progress(localize('progress tasks', "Applying Tasks..."));
+			progress(localize('progress tasks', 'Applying Tasks...'));
 			await this.instantiationService.createInstance(TasksResource).apply(profileTemplate.tasks, profile);
 		}
 		if (profileTemplate.snippets && !profile.useDefaultFlags?.snippets) {
-			progress(localize('progress snippets', "Applying Snippets..."));
+			progress(localize('progress snippets', 'Applying Snippets...'));
 			await this.instantiationService.createInstance(SnippetsResource).apply(profileTemplate.snippets, profile);
 		}
 		if (profileTemplate.globalState && !profile.useDefaultFlags?.globalState) {
-			progress(localize('progress global state', "Applying State..."));
+			progress(localize('progress global state', 'Applying State...'));
 			await this.instantiationService.createInstance(GlobalStateResource).apply(profileTemplate.globalState, profile);
 		}
 		if (profileTemplate.extensions && extensions && !profile.useDefaultFlags?.extensions) {
-			progress(localize('progress extensions', "Applying Extensions..."));
+			progress(localize('progress extensions', 'Applying Extensions...'));
 			await this.instantiationService.createInstance(ExtensionsResource).apply(profileTemplate.extensions, profile);
 		}
 
@@ -432,7 +516,10 @@ export class UserDataProfileImportExportService extends Disposable implements IU
 			}
 		}
 
-		const context = await this.requestService.request({ type: 'GET', url: resource.toString(true), callSite: 'userDataProfileImportExportService.resolveContent' }, CancellationToken.None);
+		const context = await this.requestService.request(
+			{ type: 'GET', url: resource.toString(true), callSite: 'userDataProfileImportExportService.resolveContent' },
+			CancellationToken.None
+		);
 		if (context.res.statusCode === 200) {
 			return await asText(context);
 		} else {
@@ -450,25 +537,31 @@ export class UserDataProfileImportExportService extends Disposable implements IU
 		for (const [id, profileContentHandler] of this.profileContentHandlers) {
 			options.push({ id, label: profileContentHandler.name, description: profileContentHandler.description });
 		}
-		const result = await this.quickInputService.pick(options.reverse(),
-			{
-				title: localize('select profile content handler', "Export '{0}' profile as...", name),
-				hideInput: true
-			});
+		const result = await this.quickInputService.pick(options.reverse(), {
+			title: localize('select profile content handler', "Export '{0}' profile as...", name),
+			hideInput: true
+		});
 		return result?.id;
 	}
 
-	private async getProfileToImport(profileTemplate: IUserDataProfileTemplate, temp: boolean, options: IUserDataProfileOptions | undefined): Promise<IUserDataProfile | undefined> {
+	private async getProfileToImport(
+		profileTemplate: IUserDataProfileTemplate,
+		temp: boolean,
+		options: IUserDataProfileOptions | undefined
+	): Promise<IUserDataProfile | undefined> {
 		const profileName = profileTemplate.name;
 		const profile = this.userDataProfilesService.profiles.find(p => p.name === profileName);
 		if (profile) {
 			if (temp) {
-				return this.userDataProfilesService.createNamedProfile(`${profileName} ${this.getProfileNameIndex(profileName)}`, { ...options, transient: temp });
+				return this.userDataProfilesService.createNamedProfile(`${profileName} ${this.getProfileNameIndex(profileName)}`, {
+					...options,
+					transient: temp
+				});
 			}
 			const { confirmed } = await this.dialogService.confirm({
 				type: Severity.Info,
 				message: localize('profile already exists', "Profile with name '{0}' already exists. Do you want to replace its contents?", profileName),
-				primaryButton: localize({ key: 'overwrite', comment: ['&& denotes a mnemonic'] }, "&&Replace")
+				primaryButton: localize({ key: 'overwrite', comment: ['&& denotes a mnemonic'] }, '&&Replace')
 			});
 			if (!confirmed) {
 				return undefined;
@@ -489,27 +582,25 @@ export class UserDataProfileImportExportService extends Disposable implements IU
 		}
 		return nameIndex + 1;
 	}
-
 }
 
 class FileUserDataProfileContentHandler implements IUserDataProfileContentHandler {
-
-	readonly name = localize('local', "Local");
-	readonly description = localize('file', "file");
+	readonly name = localize('local', 'Local');
+	readonly description = localize('file', 'file');
 
 	constructor(
 		@IFileDialogService private readonly fileDialogService: IFileDialogService,
 		@IUriIdentityService private readonly uriIdentityService: IUriIdentityService,
 		@IFileService private readonly fileService: IFileService,
 		@IProductService private readonly productService: IProductService,
-		@ITextFileService private readonly textFileService: ITextFileService,
-	) { }
+		@ITextFileService private readonly textFileService: ITextFileService
+	) {}
 
 	async saveProfile(name: string, content: string, token: CancellationToken): Promise<ISaveProfileResult | null> {
 		const link = await this.fileDialogService.showSaveDialog({
-			title: localize('export profile dialog', "Save Profile"),
+			title: localize('export profile dialog', 'Save Profile'),
 			filters: PROFILE_FILTER,
-			defaultUri: this.uriIdentityService.extUri.joinPath(await this.fileDialogService.defaultFilePath(), `${name}.${PROFILE_EXTENSION}`),
+			defaultUri: this.uriIdentityService.extUri.joinPath(await this.fileDialogService.defaultFilePath(), `${name}.${PROFILE_EXTENSION}`)
 		});
 		if (!link) {
 			return null;
@@ -519,7 +610,12 @@ class FileUserDataProfileContentHandler implements IUserDataProfileContentHandle
 	}
 
 	async canHandle(uri: URI): Promise<boolean> {
-		return uri.scheme !== Schemas.http && uri.scheme !== Schemas.https && uri.scheme !== this.productService.urlProtocol && await this.fileService.canHandleResource(uri);
+		return (
+			uri.scheme !== Schemas.http &&
+			uri.scheme !== Schemas.https &&
+			uri.scheme !== this.productService.urlProtocol &&
+			(await this.fileService.canHandleResource(uri))
+		);
 	}
 
 	async readProfile(uri: URI, token: CancellationToken): Promise<string | null> {
@@ -535,24 +631,20 @@ class FileUserDataProfileContentHandler implements IUserDataProfileContentHandle
 			canSelectFiles: true,
 			canSelectMany: false,
 			filters: PROFILE_FILTER,
-			title: localize('select profile', "Select Profile"),
+			title: localize('select profile', 'Select Profile')
 		});
 		return profileLocation ? profileLocation[0] : null;
 	}
-
 }
 
 const USER_DATA_PROFILE_EXPORT_SCHEME = 'userdataprofileexport';
 const USER_DATA_PROFILE_EXPORT_PREVIEW_SCHEME = 'userdataprofileexportpreview';
 
 abstract class UserDataProfileImportExportState extends Disposable implements ITreeViewDataProvider {
-
 	private readonly _onDidChangeRoots = this._register(new Emitter<void>());
 	readonly onDidChangeRoots = this._onDidChangeRoots.event;
 
-	constructor(
-		@IQuickInputService protected readonly quickInputService: IQuickInputService,
-	) {
+	constructor(@IQuickInputService protected readonly quickInputService: IQuickInputService) {
 		super();
 	}
 
@@ -584,13 +676,13 @@ abstract class UserDataProfileImportExportState extends Disposable implements IT
 					const labelText = isMarkdownString(root.label.label) ? root.label.label.value : root.label.label;
 					root.checkbox = {
 						isChecked: !root.isFromDefaultProfile(),
-						tooltip: localize('select', "Select {0}", labelText),
+						tooltip: localize('select', 'Select {0}', labelText),
 						accessibilityInformation: {
-							label: localize('select', "Select {0}", labelText),
+							label: localize('select', 'Select {0}', labelText)
 						}
 					};
 					if (root.isFromDefaultProfile()) {
-						root.description = localize('from default', "From Default Profile");
+						root.description = localize('from default', 'From Default Profile');
 					}
 				}
 				return this.roots;
@@ -656,7 +748,6 @@ abstract class UserDataProfileImportExportState extends Disposable implements IT
 }
 
 class UserDataProfileExportState extends UserDataProfileImportExportState {
-
 	private readonly disposables = this._register(new DisposableStore());
 
 	constructor(
@@ -718,8 +809,14 @@ class UserDataProfileExportState extends UserDataProfileImportExportState {
 		}
 
 		if (this.exportFlags?.globalState ?? true) {
-			const globalStateResource = joinPath(exportPreviewProfle.globalStorageHome, 'globalState.json').with({ scheme: USER_DATA_PROFILE_EXPORT_PREVIEW_SCHEME });
-			const globalStateResourceTreeItem = this.instantiationService.createInstance(GlobalStateResourceExportTreeItem, exportPreviewProfle, globalStateResource);
+			const globalStateResource = joinPath(exportPreviewProfle.globalStorageHome, 'globalState.json').with({
+				scheme: USER_DATA_PROFILE_EXPORT_PREVIEW_SCHEME
+			});
+			const globalStateResourceTreeItem = this.instantiationService.createInstance(
+				GlobalStateResourceExportTreeItem,
+				exportPreviewProfle,
+				globalStateResource
+			);
 			const content = await globalStateResourceTreeItem.getContent();
 			if (content) {
 				await this.fileService.writeFile(globalStateResource, VSBuffer.fromString(JSON.stringify(JSON.parse(content), null, '\t')));
@@ -766,14 +863,14 @@ class UserDataProfileExportState extends UserDataProfileImportExportState {
 		let name: string | undefined = this.profile.name;
 		if (this.profile.isDefault) {
 			name = await this.quickInputService.input({
-				placeHolder: localize('export profile name', "Name the profile"),
-				title: localize('export profile title', "Export Profile"),
+				placeHolder: localize('export profile name', 'Name the profile'),
+				title: localize('export profile title', 'Export Profile'),
 				async validateInput(input) {
 					if (!input.trim()) {
-						return localize('profile name required', "Profile name must be provided.");
+						return localize('profile name required', 'Profile name must be provided.');
 					}
 					return undefined;
-				},
+				}
 			});
 			if (!name) {
 				return null;
@@ -782,7 +879,6 @@ class UserDataProfileExportState extends UserDataProfileImportExportState {
 
 		return super.getProfileTemplate(name, this.profile.icon);
 	}
-
 }
 
 registerSingleton(IUserDataProfileImportExportService, UserDataProfileImportExportService, InstantiationType.Delayed);

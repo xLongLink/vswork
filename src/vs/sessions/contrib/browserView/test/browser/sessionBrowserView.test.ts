@@ -18,7 +18,12 @@ import { IThemeService } from '../../../../../platform/theme/common/themeService
 import { NullTelemetryService } from '../../../../../platform/telemetry/common/telemetryUtils.js';
 import { IEditorWillOpenEvent } from '../../../../../workbench/common/editor.js';
 import { BrowserEditorInput } from '../../../../../workbench/contrib/browserView/common/browserEditorInput.js';
-import { IBrowserViewContextualFilter, IBrowserViewModel, IBrowserViewOpenHandler, IBrowserViewWorkbenchService } from '../../../../../workbench/contrib/browserView/common/browserView.js';
+import {
+	IBrowserViewContextualFilter,
+	IBrowserViewModel,
+	IBrowserViewOpenHandler,
+	IBrowserViewWorkbenchService
+} from '../../../../../workbench/contrib/browserView/common/browserView.js';
 import { getSessionChatOfResource, ISessionsManagementService } from '../../../../../workbench/contrib/sessions/common/sessionsManagement.js';
 import { IEditorGroup, IEditorGroupsService } from '../../../../../workbench/services/editor/common/editorGroupsService.js';
 import { IEditorService } from '../../../../../workbench/services/editor/common/editorService.js';
@@ -41,7 +46,7 @@ suite('SessionBrowserViewController', () => {
 			status: constObservable(SessionStatus.Completed),
 			mainChat: constObservable(mainChat),
 			chats: constObservable([mainChat, peer, subagent]),
-			isArchived,
+			isArchived
 		});
 		return { ...session, isArchived };
 	}
@@ -58,47 +63,73 @@ suite('SessionBrowserViewController', () => {
 		const onDidAddGroup = store.add(new Emitter<IEditorGroup>());
 		const editorGroupsService = upcastPartial<IEditorGroupsService>({
 			onDidAddGroup: onDidAddGroup.event,
-			getGroup: id => id === mainGroup.id ? mainGroup : id === chatWindowGroup.id ? chatWindowGroup : undefined,
+			getGroup: id => (id === mainGroup.id ? mainGroup : id === chatWindowGroup.id ? chatWindowGroup : undefined)
 		});
 		const { sessionHostService } = stubSessionHosts(instantiationService, store, {
 			session: mainSession.map(session => session && { session, chat: session.mainChat.get() }),
-			editorGroupsService,
+			editorGroupsService
 		});
-		store.add(sessionHostService.registerHost(upcastPartial<ISessionHost>({
-			windowId: constObservable(chatWindowGroup.windowId),
-			session: chatWindowSession,
-		})));
-		instantiationService.stub(IFocusedSessionHostService, upcastPartial<IFocusedSessionHostService>({
-			focusedHost: constObservable(upcastPartial<ISessionHost>({ session: focusedSession })),
-		}));
+		store.add(
+			sessionHostService.registerHost(
+				upcastPartial<ISessionHost>({
+					windowId: constObservable(chatWindowGroup.windowId),
+					session: chatWindowSession
+				})
+			)
+		);
+		instantiationService.stub(
+			IFocusedSessionHostService,
+			upcastPartial<IFocusedSessionHostService>({
+				focusedHost: constObservable(upcastPartial<ISessionHost>({ session: focusedSession }))
+			})
+		);
 		const onWillOpenEditor = store.add(new Emitter<IEditorWillOpenEvent>());
 		instantiationService.stub(IEditorService, upcastPartial<IEditorService>({ onWillOpenEditor: onWillOpenEditor.event }));
 		instantiationService.stub(IEditorGroupsService, editorGroupsService);
 		const sessions = [first, second];
-		instantiationService.stub(ISessionsManagementService, upcastPartial<ISessionsManagementService>({
-			onDidChangeSessions: Event.None,
-			getSessionForChatResource: resource => {
-				for (const session of sessions) {
-					const chat = getSessionChatOfResource(session, resource, extUri);
-					if (chat) {
-						return { session, chat };
+		instantiationService.stub(
+			ISessionsManagementService,
+			upcastPartial<ISessionsManagementService>({
+				onDidChangeSessions: Event.None,
+				getSessionForChatResource: resource => {
+					for (const session of sessions) {
+						const chat = getSessionChatOfResource(session, resource, extUri);
+						if (chat) {
+							return { session, chat };
+						}
 					}
-				}
-				return undefined;
-			},
-			getSession: resource => sessions.find(session => isEqual(session.resource, resource)),
-		}));
+					return undefined;
+				},
+				getSession: resource => sessions.find(session => isEqual(session.resource, resource))
+			})
+		);
 		let handler: IBrowserViewOpenHandler | undefined;
 		let filter: IBrowserViewContextualFilter | undefined;
 		const browserService = upcastPartial<IBrowserViewWorkbenchService>({
-			registerOpenHandler: value => { handler = value; return Disposable.None; },
-			registerContextualFilter: value => { filter = value; return Disposable.None; },
+			registerOpenHandler: value => {
+				handler = value;
+				return Disposable.None;
+			},
+			registerContextualFilter: value => {
+				filter = value;
+				return Disposable.None;
+			}
 		});
 		instantiationService.stub(IBrowserViewWorkbenchService, browserService);
 		store.add(instantiationService.createInstance(SessionBrowserViewController));
 
 		function input(owner?: IBrowserViewOwner) {
-			const input = store.add(new BrowserEditorInput({ id: 'page' }, async () => { throw new Error('Not needed'); }, upcastPartial<IThemeService>({}), NullTelemetryService, browserService));
+			const input = store.add(
+				new BrowserEditorInput(
+					{ id: 'page' },
+					async () => {
+						throw new Error('Not needed');
+					},
+					upcastPartial<IThemeService>({}),
+					NullTelemetryService,
+					browserService
+				)
+			);
 			if (owner) {
 				input.model = upcastPartial<IBrowserViewModel>({
 					owner,
@@ -108,13 +139,25 @@ suite('SessionBrowserViewController', () => {
 					onDidChangeFavicon: Event.None,
 					onDidChangeLoadingState: Event.None,
 					onDidNavigate: Event.None,
-					dispose: () => { },
+					dispose: () => {}
 				});
 			}
 			return input;
 		}
 
-		return { first, second, mainSession, focusedSession, chatWindowSession, chatWindowGroup, onWillOpenEditor, onDidAddGroup, handler: handler!, filter: filter!, input };
+		return {
+			first,
+			second,
+			mainSession,
+			focusedSession,
+			chatWindowSession,
+			chatWindowGroup,
+			onWillOpenEditor,
+			onDidAddGroup,
+			handler: handler!,
+			filter: filter!,
+			input
+		};
 	}
 
 	test('only automatically opens agent pages owned by the main window active session', () => {
@@ -127,14 +170,24 @@ suite('SessionBrowserViewController', () => {
 		focusedSession.set(second, undefined);
 		const otherWindowFocused = shouldOpen(first.mainChat.get().resource.toString());
 		mainSession.set(undefined, undefined);
-		assert.deepStrictEqual({
-			activeChats, inactivePane, unknownOwner, otherWindowFocused,
-			noActiveSession: shouldOpen(first.mainChat.get().resource.toString()),
-			userOpen: handler.shouldOpenEditor(page, { type: 'user' }, {}),
-		}, {
-			activeChats: [true, true, true], inactivePane: false, unknownOwner: false, otherWindowFocused: true,
-			noActiveSession: false, userOpen: true,
-		});
+		assert.deepStrictEqual(
+			{
+				activeChats,
+				inactivePane,
+				unknownOwner,
+				otherWindowFocused,
+				noActiveSession: shouldOpen(first.mainChat.get().resource.toString()),
+				userOpen: handler.shouldOpenEditor(page, { type: 'user' }, {})
+			},
+			{
+				activeChats: [true, true, true],
+				inactivePane: false,
+				unknownOwner: false,
+				otherWindowFocused: true,
+				noActiveSession: false,
+				userOpen: true
+			}
+		);
 	});
 
 	test('filters contextual pages by the focused chat window unless a session is explicit', () => {
@@ -150,13 +203,24 @@ suite('SessionBrowserViewController', () => {
 		mainSession.set(second, undefined);
 		const afterMainChange = changes;
 		focusedSession.set(first, undefined);
-		assert.deepStrictEqual({
-			inChatWindow, explicitContext, afterFocusChange, afterMainChange, changes,
-			afterSwitch: [filter.include(firstPage, {}), filter.include(secondPage, {})],
-		}, {
-			inChatWindow: [false, true], explicitContext: [true, false], afterFocusChange: 1, afterMainChange: 1, changes: 2,
-			afterSwitch: [true, false],
-		});
+		assert.deepStrictEqual(
+			{
+				inChatWindow,
+				explicitContext,
+				afterFocusChange,
+				afterMainChange,
+				changes,
+				afterSwitch: [filter.include(firstPage, {}), filter.include(secondPage, {})]
+			},
+			{
+				inChatWindow: [false, true],
+				explicitContext: [true, false],
+				afterFocusChange: 1,
+				afterMainChange: 1,
+				changes: 2,
+				afterSwitch: [true, false]
+			}
+		);
 	});
 
 	test('keeps an explicitly opened agent page alive for its owner, not the active session', () => {
@@ -170,9 +234,14 @@ suite('SessionBrowserViewController', () => {
 		second.isArchived.set(true, undefined);
 		const afterOtherArchived = page.isDisposed();
 		first.isArchived.set(true, undefined);
-		assert.deepStrictEqual({ afterSwap, afterOtherArchived, afterOwnerArchived: page.isDisposed() }, {
-			afterSwap: false, afterOtherArchived: false, afterOwnerArchived: true,
-		});
+		assert.deepStrictEqual(
+			{ afterSwap, afterOtherArchived, afterOwnerArchived: page.isDisposed() },
+			{
+				afterSwap: false,
+				afterOtherArchived: false,
+				afterOwnerArchived: true
+			}
+		);
 	});
 
 	test('does not adopt an unknown agent page into the active session lifecycle', () => {
@@ -191,9 +260,13 @@ suite('SessionBrowserViewController', () => {
 		second.isArchived.set(true, undefined);
 		const afterOtherArchived = page.isDisposed();
 		first.isArchived.set(true, undefined);
-		assert.deepStrictEqual({ afterOtherArchived, afterOwnerArchived: page.isDisposed() }, {
-			afterOtherArchived: false, afterOwnerArchived: true,
-		});
+		assert.deepStrictEqual(
+			{ afterOtherArchived, afterOwnerArchived: page.isDisposed() },
+			{
+				afterOtherArchived: false,
+				afterOwnerArchived: true
+			}
+		);
 	});
 
 	for (const restored of [false, true]) {
@@ -208,9 +281,13 @@ suite('SessionBrowserViewController', () => {
 			first.isArchived.set(true, undefined);
 			const afterMainArchived = page.isDisposed();
 			second.isArchived.set(true, undefined);
-			assert.deepStrictEqual({ afterMainArchived, afterOwnerArchived: page.isDisposed() }, {
-				afterMainArchived: false, afterOwnerArchived: true,
-			});
+			assert.deepStrictEqual(
+				{ afterMainArchived, afterOwnerArchived: page.isDisposed() },
+				{
+					afterMainArchived: false,
+					afterOwnerArchived: true
+				}
+			);
 		});
 
 		test(`uses the ${restored ? 'restored' : 'opening'} chat window host to veto disposal during a session swap`, () => {
@@ -226,9 +303,13 @@ suite('SessionBrowserViewController', () => {
 			const afterSwap = page.isDisposed();
 			chatWindowSession.set(second, undefined);
 			page.dispose();
-			assert.deepStrictEqual({ afterSwap, afterOwnerClose: page.isDisposed() }, {
-				afterSwap: false, afterOwnerClose: true,
-			});
+			assert.deepStrictEqual(
+				{ afterSwap, afterOwnerClose: page.isDisposed() },
+				{
+					afterSwap: false,
+					afterOwnerClose: true
+				}
+			);
 		});
 	}
 });

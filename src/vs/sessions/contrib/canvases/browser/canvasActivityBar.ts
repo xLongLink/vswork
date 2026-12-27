@@ -10,5 +10,5 @@ import { SessionCanvasActivityBarToggledContext } from '../common/sessionCanvas.
 
 export const CanvasActivityBarToggledContext = ContextKeyExpr.or(
 	SessionCanvasActivityBarToggledContext,
-	ContextKeyExpr.and(MainEditorAreaVisibleContext, ActiveEditorContext.isEqualTo(WindowCanvasInput.EDITOR_ID)),
+	ContextKeyExpr.and(MainEditorAreaVisibleContext, ActiveEditorContext.isEqualTo(WindowCanvasInput.EDITOR_ID))
 )!;

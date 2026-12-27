@@ -14,7 +14,6 @@ import TelemetryReporter from '@vscode/extension-telemetry';
 const ConfigurationSectionName = 'merge-conflict';
 
 export default class ServiceWrapper implements vscode.Disposable {
-
 	private services: vscode.Disposable[] = [];
 	private telemetryReporter: TelemetryReporter;
 
@@ -25,7 +24,6 @@ export default class ServiceWrapper implements vscode.Disposable {
 	}
 
 	begin() {
-
 		const configuration = this.createExtensionConfiguration();
 		const documentTracker = new DocumentTracker(this.telemetryReporter);
 
@@ -34,7 +32,7 @@ export default class ServiceWrapper implements vscode.Disposable {
 			new CommandHandler(documentTracker),
 			new CodeLensProvider(documentTracker),
 			new ContentProvider(this.context),
-			new Decorator(this.context, documentTracker),
+			new Decorator(this.context, documentTracker)
 		);
 
 		this.services.forEach((service: any) => {

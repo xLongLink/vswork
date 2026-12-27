@@ -74,7 +74,7 @@ export function parsePullRequestUrl(value: string): IParsedPullRequestUrl | unde
 		repo: match.groups.repo,
 		number,
 		// Enterprise Cloud credentials report the API subdomain rather than the web host.
-		apiHost: new URL(deriveGitHubEndpoints(`${url.protocol}//${host}`).apiBaseUri).host.toLowerCase(),
+		apiHost: new URL(deriveGitHubEndpoints(`${url.protocol}//${host}`).apiBaseUri).host.toLowerCase()
 	};
 }
 

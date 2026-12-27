@@ -4,7 +4,14 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { Emitter } from '../../../../../base/common/event.js';
-import { IStorage, IStorageDatabase, IStorageItemsChangeEvent, IUpdateRequest, Storage, StorageHint } from '../../../../../base/parts/storage/common/storage.js';
+import {
+	IStorage,
+	IStorageDatabase,
+	IStorageItemsChangeEvent,
+	IUpdateRequest,
+	Storage,
+	StorageHint
+} from '../../../../../base/parts/storage/common/storage.js';
 import { InMemoryStorageService, StorageScope } from '../../../../../platform/storage/common/storage.js';
 import { IUserDataProfile, toUserDataProfile } from '../../../../../platform/userDataProfile/common/userDataProfile.js';
 import { URI } from '../../../../../base/common/uri.js';
@@ -40,13 +47,13 @@ class WindowApplicationStorageDatabase implements IStorageDatabase {
 			if (other !== this) {
 				other._onDidChangeItemsExternal.fire({
 					changed: request.insert ? new Map(request.insert) : undefined,
-					deleted: request.delete ? new Set(request.delete) : undefined,
+					deleted: request.delete ? new Set(request.delete) : undefined
 				});
 			}
 		}
 	}
 
-	async optimize(): Promise<void> { }
+	async optimize(): Promise<void> {}
 
 	async close(): Promise<void> {
 		this._shared.windows.delete(this);
@@ -64,7 +71,10 @@ class WindowApplicationStorageDatabase implements IStorageDatabase {
 export class TestWindowStorageService extends InMemoryStorageService {
 	private readonly _sharedApplicationStorage: Storage;
 
-	constructor(shared: SharedApplicationStorageDatabase, private readonly _options?: { useApplicationStorageForProfile?: boolean }) {
+	constructor(
+		shared: SharedApplicationStorageDatabase,
+		private readonly _options?: { useApplicationStorageForProfile?: boolean }
+	) {
 		super();
 		this._sharedApplicationStorage = this._register(new Storage(new WindowApplicationStorageDatabase(shared), { hint: StorageHint.STORAGE_IN_MEMORY }));
 		this._register(this._sharedApplicationStorage.onDidChangeStorage(e => this.emitDidChangeValue(StorageScope.APPLICATION, e)));
@@ -87,12 +97,18 @@ export class TestWindowStorageService extends InMemoryStorageService {
 }
 
 export function createTestProfile(id: string, options?: { isDefault?: boolean; useDefaultGlobalState?: boolean }): IUserDataProfile {
-	const profile = toUserDataProfile(id, id, URI.file(`/profiles/${id}`), URI.file('/cache'), options?.useDefaultGlobalState ? { useDefaultFlags: { globalState: true } } : undefined);
+	const profile = toUserDataProfile(
+		id,
+		id,
+		URI.file(`/profiles/${id}`),
+		URI.file('/cache'),
+		options?.useDefaultGlobalState ? { useDefaultFlags: { globalState: true } } : undefined
+	);
 	return options?.isDefault ? { ...profile, isDefault: true } : profile;
 }
 
 export function createTestProfileService(profile: IUserDataProfile): IUserDataProfileService {
-	return new class extends TestUserDataProfileService {
+	return new (class extends TestUserDataProfileService {
 		override readonly currentProfile = profile;
-	}();
+	})();
 }

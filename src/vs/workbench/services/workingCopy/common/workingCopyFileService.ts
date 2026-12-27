@@ -26,7 +26,6 @@ import { IStoredFileWorkingCopy, IStoredFileWorkingCopyModel } from './storedFil
 export const IWorkingCopyFileService = createDecorator<IWorkingCopyFileService>('workingCopyFileService');
 
 export interface SourceTargetPair {
-
 	/**
 	 * The source resource that is defined for move operations.
 	 */
@@ -39,7 +38,6 @@ export interface SourceTargetPair {
 }
 
 export interface IFileOperationUndoRedoInfo {
-
 	/**
 	 * Id of the undo group that the file operation belongs to.
 	 */
@@ -52,7 +50,6 @@ export interface IFileOperationUndoRedoInfo {
 }
 
 export interface WorkingCopyFileEvent extends IWaitUntil {
-
 	/**
 	 * An identifier to correlate the operation through the
 	 * different event types (before, after, error).
@@ -71,7 +68,6 @@ export interface WorkingCopyFileEvent extends IWaitUntil {
 }
 
 export interface IWorkingCopyFileOperationParticipant {
-
 	/**
 	 * Participate in a file operation of working copies. Allows to
 	 * change the working copies before they are being saved to disk.
@@ -101,7 +97,6 @@ export interface IStoredFileWorkingCopySaveParticipantContext {
 }
 
 export interface IStoredFileWorkingCopySaveParticipant {
-
 	/**
 	 * The ordinal number which determines the order of participation.
 	 * Lower values mean to participant sooner
@@ -140,7 +135,7 @@ export interface IMoveOperation {
 	overwrite?: boolean;
 }
 
-export interface ICopyOperation extends IMoveOperation { }
+export interface ICopyOperation extends IMoveOperation {}
 
 /**
  * Rejection of a cancelled move or copy. Operations run in order, so the
@@ -148,7 +143,6 @@ export interface ICopyOperation extends IMoveOperation { }
  * before the cancellation.
  */
 export class WorkingCopyFileOperationCancellationError extends CancellationError {
-
 	constructor(readonly completed: readonly IFileStatWithMetadata[]) {
 		super();
 	}
@@ -168,7 +162,6 @@ type WorkingCopyProvider = (resourceOrFolder: URI) => IWorkingCopy[];
  * operation to perform additional work.
  */
 export interface IWorkingCopyFileService {
-
 	readonly _serviceBrand: undefined;
 
 	//#region Events
@@ -199,7 +192,6 @@ export interface IWorkingCopyFileService {
 
 	//#endregion
 
-
 	//#region File operation participants
 
 	/**
@@ -208,7 +200,6 @@ export interface IWorkingCopyFileService {
 	addFileOperationParticipant(participant: IWorkingCopyFileOperationParticipant): IDisposable;
 
 	//#endregion
-
 
 	//#region Stored File Working Copy save participants
 
@@ -225,10 +216,14 @@ export interface IWorkingCopyFileService {
 	/**
 	 * Runs all available save participants for stored file working copies.
 	 */
-	runSaveParticipants(workingCopy: IStoredFileWorkingCopy<IStoredFileWorkingCopyModel>, context: IStoredFileWorkingCopySaveParticipantContext, progress: IProgress<IProgressStep>, token: CancellationToken): Promise<void>;
+	runSaveParticipants(
+		workingCopy: IStoredFileWorkingCopy<IStoredFileWorkingCopyModel>,
+		context: IStoredFileWorkingCopySaveParticipantContext,
+		progress: IProgress<IProgressStep>,
+		token: CancellationToken
+	): Promise<void>;
 
 	//#endregion
-
 
 	//#region File operations
 
@@ -288,7 +283,6 @@ export interface IWorkingCopyFileService {
 
 	//#endregion
 
-
 	//#region Path related
 
 	/**
@@ -309,7 +303,6 @@ export interface IWorkingCopyFileService {
 }
 
 export class WorkingCopyFileService extends Disposable implements IWorkingCopyFileService {
-
 	declare readonly _serviceBrand: undefined;
 
 	//#region Events
@@ -339,20 +332,21 @@ export class WorkingCopyFileService extends Disposable implements IWorkingCopyFi
 		this.saveParticipants = this._register(instantiationService.createInstance(StoredFileWorkingCopySaveParticipant));
 
 		// register a default working copy provider that uses the working copy service
-		this._register(this.registerWorkingCopyProvider(resource => {
-			return this.workingCopyService.workingCopies.filter(workingCopy => {
-				if (this.fileService.hasProvider(resource)) {
-					// only check for parents if the resource can be handled
-					// by the file system where we then assume a folder like
-					// path structure
-					return this.uriIdentityService.extUri.isEqualOrParent(workingCopy.resource, resource);
-				}
+		this._register(
+			this.registerWorkingCopyProvider(resource => {
+				return this.workingCopyService.workingCopies.filter(workingCopy => {
+					if (this.fileService.hasProvider(resource)) {
+						// only check for parents if the resource can be handled
+						// by the file system where we then assume a folder like
+						// path structure
+						return this.uriIdentityService.extUri.isEqualOrParent(workingCopy.resource, resource);
+					}
 
-				return this.uriIdentityService.extUri.isEqual(workingCopy.resource, resource);
-			});
-		}));
+					return this.uriIdentityService.extUri.isEqual(workingCopy.resource, resource);
+				});
+			})
+		);
 	}
-
 
 	//#region File operations
 
@@ -364,14 +358,21 @@ export class WorkingCopyFileService extends Disposable implements IWorkingCopyFi
 		return this.doCreateFileOrFolder(operations, false, token, undoInfo);
 	}
 
-	async doCreateFileOrFolder(operations: (ICreateFileOperation | ICreateOperation)[], isFile: boolean, token: CancellationToken, undoInfo?: IFileOperationUndoRedoInfo): Promise<IFileStatWithMetadata[]> {
+	async doCreateFileOrFolder(
+		operations: (ICreateFileOperation | ICreateOperation)[],
+		isFile: boolean,
+		token: CancellationToken,
+		undoInfo?: IFileOperationUndoRedoInfo
+	): Promise<IFileStatWithMetadata[]> {
 		if (operations.length === 0) {
 			return [];
 		}
 
 		// validate create operation before starting
 		if (isFile) {
-			const validateCreates = await Promises.settled(operations.map(operation => this.fileService.canCreateFile(operation.resource, { overwrite: operation.overwrite })));
+			const validateCreates = await Promises.settled(
+				operations.map(operation => this.fileService.canCreateFile(operation.resource, { overwrite: operation.overwrite }))
+			);
 			const error = validateCreates.find(validateCreate => validateCreate instanceof Error);
 			if (error instanceof Error) {
 				throw error;
@@ -384,26 +385,38 @@ export class WorkingCopyFileService extends Disposable implements IWorkingCopyFi
 
 		// before events
 		const event = { correlationId: this.correlationIds++, operation: FileOperation.CREATE, files };
-		await this._onWillRunWorkingCopyFileOperation.fireAsync(event, CancellationToken.None /* intentional: we currently only forward cancellation to participants */);
+		await this._onWillRunWorkingCopyFileOperation.fireAsync(
+			event,
+			CancellationToken.None /* intentional: we currently only forward cancellation to participants */
+		);
 
 		// now actually create on disk
 		let stats: IFileStatWithMetadata[];
 		try {
 			if (isFile) {
-				stats = await Promises.settled(operations.map(operation => this.fileService.createFile(operation.resource, (operation as ICreateFileOperation).contents, { overwrite: operation.overwrite })));
+				stats = await Promises.settled(
+					operations.map(operation =>
+						this.fileService.createFile(operation.resource, (operation as ICreateFileOperation).contents, { overwrite: operation.overwrite })
+					)
+				);
 			} else {
 				stats = await Promises.settled(operations.map(operation => this.fileService.createFolder(operation.resource)));
 			}
 		} catch (error) {
-
 			// error event
-			await this._onDidFailWorkingCopyFileOperation.fireAsync(event, CancellationToken.None /* intentional: we currently only forward cancellation to participants */);
+			await this._onDidFailWorkingCopyFileOperation.fireAsync(
+				event,
+				CancellationToken.None /* intentional: we currently only forward cancellation to participants */
+			);
 
 			throw error;
 		}
 
 		// after event
-		await this._onDidRunWorkingCopyFileOperation.fireAsync(event, CancellationToken.None /* intentional: we currently only forward cancellation to participants */);
+		await this._onDidRunWorkingCopyFileOperation.fireAsync(
+			event,
+			CancellationToken.None /* intentional: we currently only forward cancellation to participants */
+		);
 
 		return stats;
 	}
@@ -416,11 +429,19 @@ export class WorkingCopyFileService extends Disposable implements IWorkingCopyFi
 		return this.doMoveOrCopy(operations, false, token, undoInfo);
 	}
 
-	private async doMoveOrCopy(operations: IMoveOperation[] | ICopyOperation[], move: boolean, token: CancellationToken, undoInfo?: IFileOperationUndoRedoInfo): Promise<IFileStatWithMetadata[]> {
+	private async doMoveOrCopy(
+		operations: IMoveOperation[] | ICopyOperation[],
+		move: boolean,
+		token: CancellationToken,
+		undoInfo?: IFileOperationUndoRedoInfo
+	): Promise<IFileStatWithMetadata[]> {
 		const stats: IFileStatWithMetadata[] = [];
 
 		// validate move/copy operation before starting
-		for (const { file: { source, target }, overwrite } of operations) {
+		for (const {
+			file: { source, target },
+			overwrite
+		} of operations) {
 			const validateMoveOrCopy = await (move ? this.fileService.canMove(source, target, overwrite) : this.fileService.canCopy(source, target, overwrite));
 			if (validateMoveOrCopy instanceof Error) {
 				throw validateMoveOrCopy;
@@ -433,10 +454,16 @@ export class WorkingCopyFileService extends Disposable implements IWorkingCopyFi
 
 		// before event
 		const event = { correlationId: this.correlationIds++, operation: move ? FileOperation.MOVE : FileOperation.COPY, files };
-		await this._onWillRunWorkingCopyFileOperation.fireAsync(event, CancellationToken.None /* intentional: we currently only forward cancellation to participants */);
+		await this._onWillRunWorkingCopyFileOperation.fireAsync(
+			event,
+			CancellationToken.None /* intentional: we currently only forward cancellation to participants */
+		);
 
 		try {
-			for (const { file: { source, target }, overwrite } of operations) {
+			for (const {
+				file: { source, target },
+				overwrite
+			} of operations) {
 				if (token.isCancellationRequested) {
 					throw new CancellationError();
 				}
@@ -446,7 +473,7 @@ export class WorkingCopyFileService extends Disposable implements IWorkingCopyFi
 				// - move: revert both source and target (if any)
 				// - copy: revert target (if any)
 				if (!this.uriIdentityService.extUri.isEqual(source, target)) {
-					const dirtyWorkingCopies = (move ? [...this.getDirty(source), ...this.getDirty(target)] : this.getDirty(target));
+					const dirtyWorkingCopies = move ? [...this.getDirty(source), ...this.getDirty(target)] : this.getDirty(target);
 					await Promises.settled(dirtyWorkingCopies.map(dirtyWorkingCopy => dirtyWorkingCopy.revert({ soft: true })));
 				}
 
@@ -458,9 +485,11 @@ export class WorkingCopyFileService extends Disposable implements IWorkingCopyFi
 				}
 			}
 		} catch (error) {
-
 			// error event
-			await this._onDidFailWorkingCopyFileOperation.fireAsync(event, CancellationToken.None /* intentional: we currently only forward cancellation to participants */);
+			await this._onDidFailWorkingCopyFileOperation.fireAsync(
+				event,
+				CancellationToken.None /* intentional: we currently only forward cancellation to participants */
+			);
 
 			if (token.isCancellationRequested) {
 				throw new WorkingCopyFileOperationCancellationError(stats);
@@ -470,13 +499,15 @@ export class WorkingCopyFileService extends Disposable implements IWorkingCopyFi
 		}
 
 		// after event
-		await this._onDidRunWorkingCopyFileOperation.fireAsync(event, CancellationToken.None /* intentional: we currently only forward cancellation to participants */);
+		await this._onDidRunWorkingCopyFileOperation.fireAsync(
+			event,
+			CancellationToken.None /* intentional: we currently only forward cancellation to participants */
+		);
 
 		return stats;
 	}
 
 	async delete(operations: IDeleteOperation[], token: CancellationToken, undoInfo?: IFileOperationUndoRedoInfo): Promise<void> {
-
 		// validate delete operation before starting
 		for (const operation of operations) {
 			const validateDelete = await this.fileService.canDelete(operation.resource, { recursive: operation.recursive, useTrash: operation.useTrash });
@@ -491,7 +522,10 @@ export class WorkingCopyFileService extends Disposable implements IWorkingCopyFi
 
 		// before events
 		const event = { correlationId: this.correlationIds++, operation: FileOperation.DELETE, files };
-		await this._onWillRunWorkingCopyFileOperation.fireAsync(event, CancellationToken.None /* intentional: we currently only forward cancellation to participants */);
+		await this._onWillRunWorkingCopyFileOperation.fireAsync(
+			event,
+			CancellationToken.None /* intentional: we currently only forward cancellation to participants */
+		);
 
 		// check for any existing dirty working copies for the resource
 		// and do a soft revert before deleting to be able to close
@@ -507,19 +541,23 @@ export class WorkingCopyFileService extends Disposable implements IWorkingCopyFi
 				await this.fileService.del(operation.resource, { recursive: operation.recursive, useTrash: operation.useTrash });
 			}
 		} catch (error) {
-
 			// error event
-			await this._onDidFailWorkingCopyFileOperation.fireAsync(event, CancellationToken.None /* intentional: we currently only forward cancellation to participants */);
+			await this._onDidFailWorkingCopyFileOperation.fireAsync(
+				event,
+				CancellationToken.None /* intentional: we currently only forward cancellation to participants */
+			);
 
 			throw error;
 		}
 
 		// after event
-		await this._onDidRunWorkingCopyFileOperation.fireAsync(event, CancellationToken.None /* intentional: we currently only forward cancellation to participants */);
+		await this._onDidRunWorkingCopyFileOperation.fireAsync(
+			event,
+			CancellationToken.None /* intentional: we currently only forward cancellation to participants */
+		);
 	}
 
 	//#endregion
-
 
 	//#region File operation participants
 
@@ -529,7 +567,12 @@ export class WorkingCopyFileService extends Disposable implements IWorkingCopyFi
 		return this.fileOperationParticipants.addFileOperationParticipant(participant);
 	}
 
-	private runFileOperationParticipants(files: SourceTargetPair[], operation: FileOperation, undoInfo: IFileOperationUndoRedoInfo | undefined, token: CancellationToken): Promise<void> {
+	private runFileOperationParticipants(
+		files: SourceTargetPair[],
+		operation: FileOperation,
+		undoInfo: IFileOperationUndoRedoInfo | undefined,
+		token: CancellationToken
+	): Promise<void> {
 		return this.fileOperationParticipants.participate(files, operation, undoInfo, token);
 	}
 
@@ -539,18 +582,24 @@ export class WorkingCopyFileService extends Disposable implements IWorkingCopyFi
 
 	private readonly saveParticipants: StoredFileWorkingCopySaveParticipant;
 
-	get hasSaveParticipants(): boolean { return this.saveParticipants.length > 0; }
+	get hasSaveParticipants(): boolean {
+		return this.saveParticipants.length > 0;
+	}
 
 	addSaveParticipant(participant: IStoredFileWorkingCopySaveParticipant): IDisposable {
 		return this.saveParticipants.addSaveParticipant(participant);
 	}
 
-	runSaveParticipants(workingCopy: IStoredFileWorkingCopy<IStoredFileWorkingCopyModel>, context: IStoredFileWorkingCopySaveParticipantContext, progress: IProgress<IProgressStep>, token: CancellationToken): Promise<void> {
+	runSaveParticipants(
+		workingCopy: IStoredFileWorkingCopy<IStoredFileWorkingCopyModel>,
+		context: IStoredFileWorkingCopySaveParticipantContext,
+		progress: IProgress<IProgressStep>,
+		token: CancellationToken
+	): Promise<void> {
 		return this.saveParticipants.participate(workingCopy, context, progress, token);
 	}
 
 	//#endregion
-
 
 	//#region Path related
 

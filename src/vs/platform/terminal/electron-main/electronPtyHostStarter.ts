@@ -22,7 +22,6 @@ import { IConfigurationService } from '../../configuration/common/configuration.
 import { Schemas } from '../../../base/common/network.js';
 
 export class ElectronPtyHostStarter extends Disposable implements IPtyHostStarter {
-
 	private utilityProcess: UtilityProcess | undefined = undefined;
 
 	private readonly _onRequestConnection = this._register(new Emitter<void>());
@@ -42,19 +41,18 @@ export class ElectronPtyHostStarter extends Disposable implements IPtyHostStarte
 		this._register(this._lifecycleMainService.onWillShutdown(() => this._onWillShutdown.fire()));
 		// Listen for new windows to establish connection directly to pty host
 		validatedIpcMain.on('vscode:createPtyHostMessageChannel', (e, nonce) => this._onWindowConnection(e, nonce));
-		this._register(toDisposable(() => {
-			validatedIpcMain.removeHandler('vscode:createPtyHostMessageChannel');
-		}));
+		this._register(
+			toDisposable(() => {
+				validatedIpcMain.removeHandler('vscode:createPtyHostMessageChannel');
+			})
+		);
 	}
 
 	start(): IPtyHostConnection {
 		this.utilityProcess = new UtilityProcess(this._logService, NullTelemetryService, this._lifecycleMainService);
 
 		const inspectParams = parsePtyHostDebugPort(this._environmentMainService.args, this._environmentMainService.isBuilt);
-		const execArgv = inspectParams.port ? [
-			'--nolazy',
-			`--inspect${inspectParams.break ? '-brk' : ''}=${inspectParams.port}`
-		] : undefined;
+		const execArgv = inspectParams.port ? ['--nolazy', `--inspect${inspectParams.break ? '-brk' : ''}=${inspectParams.port}`] : undefined;
 
 		this.utilityProcess.start({
 			type: 'ptyHost',
@@ -70,11 +68,13 @@ export class ElectronPtyHostStarter extends Disposable implements IPtyHostStarte
 
 		const store = new DisposableStore();
 		store.add(client);
-		store.add(toDisposable(() => {
-			this.utilityProcess?.kill();
-			this.utilityProcess?.dispose();
-			this.utilityProcess = undefined;
-		}));
+		store.add(
+			toDisposable(() => {
+				this.utilityProcess?.kill();
+				this.utilityProcess?.dispose();
+				this.utilityProcess = undefined;
+			})
+		);
 
 		return {
 			client,
@@ -92,7 +92,7 @@ export class ElectronPtyHostStarter extends Disposable implements IPtyHostStarte
 			VSCODE_VERBOSE_LOGGING: 'true', // transmit console logs from server to client,
 			VSCODE_RECONNECT_GRACE_TIME: String(this._reconnectConstants.graceTime),
 			VSCODE_RECONNECT_SHORT_GRACE_TIME: String(this._reconnectConstants.shortGraceTime),
-			VSCODE_RECONNECT_SCROLLBACK: String(this._reconnectConstants.scrollback),
+			VSCODE_RECONNECT_SCROLLBACK: String(this._reconnectConstants.scrollback)
 		};
 		const simulatedLatency = this._configurationService.getValue(TerminalSettingId.DeveloperPtyHostLatency);
 		if (simulatedLatency && isNumber(simulatedLatency)) {

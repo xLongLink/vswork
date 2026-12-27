@@ -33,12 +33,7 @@ suite('AskQuestionsTool - convertCarouselAnswers', () => {
 	let tool: TestableAskQuestionsTool;
 
 	setup(() => {
-		tool = store.add(new TestableAskQuestionsTool(
-			null! as IChatService,
-			NullTelemetryService,
-			new NullLogService(),
-			new TestConfigurationService()
-		));
+		tool = store.add(new TestableAskQuestionsTool(null! as IChatService, NullTelemetryService, new NullLogService(), new TestConfigurationService()));
 	});
 
 	teardown(() => {
@@ -73,9 +68,7 @@ suite('AskQuestionsTool - convertCarouselAnswers', () => {
 	});
 
 	test('handles array answers for multi-select', () => {
-		const questions: IQuestion[] = [
-			{ header: 'Features', question: 'Pick features', multiSelect: true, options: [{ label: 'A' }, { label: 'B' }] }
-		];
+		const questions: IQuestion[] = [{ header: 'Features', question: 'Pick features', multiSelect: true, options: [{ label: 'A' }, { label: 'B' }] }];
 
 		const result = tool.testConvertCarouselAnswers(questions, { Features: { selectedValues: ['A', 'B'] } });
 
@@ -98,9 +91,7 @@ suite('AskQuestionsTool - convertCarouselAnswers', () => {
 	});
 
 	test('handles selectedValues object answers', () => {
-		const questions: IQuestion[] = [
-			{ header: 'Options', question: 'Pick options', multiSelect: true, options: [{ label: 'X' }, { label: 'Y' }] }
-		];
+		const questions: IQuestion[] = [{ header: 'Options', question: 'Pick options', multiSelect: true, options: [{ label: 'X' }, { label: 'Y' }] }];
 
 		const result = tool.testConvertCarouselAnswers(questions, { Options: { selectedValues: ['X'] } });
 
@@ -108,9 +99,7 @@ suite('AskQuestionsTool - convertCarouselAnswers', () => {
 	});
 
 	test('handles freeformValue with no selection', () => {
-		const questions: IQuestion[] = [
-			{ header: 'Choice', question: 'Pick or write', options: [{ label: 'A' }, { label: 'B' }], allowFreeformInput: true }
-		];
+		const questions: IQuestion[] = [{ header: 'Choice', question: 'Pick or write', options: [{ label: 'A' }, { label: 'B' }], allowFreeformInput: true }];
 
 		const result = tool.testConvertCarouselAnswers(questions, { Choice: { freeformValue: 'Custom' } });
 
@@ -118,9 +107,7 @@ suite('AskQuestionsTool - convertCarouselAnswers', () => {
 	});
 
 	test('marks unknown formats as skipped', () => {
-		const questions: IQuestion[] = [
-			{ header: 'Odd', question: 'Unknown' }
-		];
+		const questions: IQuestion[] = [{ header: 'Odd', question: 'Unknown' }];
 
 		const result = tool.testConvertCarouselAnswers(questions, { Odd: 42 as unknown as object });
 
@@ -148,9 +135,7 @@ suite('AskQuestionsTool - convertCarouselAnswers', () => {
 	});
 
 	test('is case-sensitive when matching options', () => {
-		const questions: IQuestion[] = [
-			{ header: 'Case', question: 'Pick', options: [{ label: 'Yes' }, { label: 'No' }] }
-		];
+		const questions: IQuestion[] = [{ header: 'Case', question: 'Pick', options: [{ label: 'Yes' }, { label: 'No' }] }];
 
 		const result = tool.testConvertCarouselAnswers(questions, { Case: 'yes' });
 
@@ -168,32 +153,32 @@ suite('AskQuestionsTool - invoke', () => {
 			message: { text: '' },
 			modeInfo: undefined,
 			response: undefined,
-			terminalExecutionId: undefined,
+			terminalExecutionId: undefined
 		};
 		const chatService = {
 			getSession: () => ({
-				getRequests: () => [request],
+				getRequests: () => [request]
 			}),
 			appendProgress: (_request: unknown, progress: ChatQuestionCarouselData) => {
 				appendedCarousel = progress;
 			},
-			onDidReceiveQuestionCarouselAnswer: Event.None,
+			onDidReceiveQuestionCarouselAnswer: Event.None
 		} as unknown as IChatService;
-		const tool = store.add(new AskQuestionsTool(
-			chatService,
-			NullTelemetryService,
-			new NullLogService(),
-			new TestConfigurationService()
-		));
+		const tool = store.add(new AskQuestionsTool(chatService, NullTelemetryService, new NullLogService(), new TestConfigurationService()));
 		const tokenSource = new CancellationTokenSource();
 
-		const invokePromise = tool.invoke({
-			parameters: {
-				questions: [{ header: 'Theme', question: 'What is your favorite theme in VS Code?' }],
-			},
-			context: { sessionResource: URI.parse('test://session') },
-			chatRequestId: 'request-1',
-		} as never, undefined as never, { report: () => { } }, tokenSource.token);
+		const invokePromise = tool.invoke(
+			{
+				parameters: {
+					questions: [{ header: 'Theme', question: 'What is your favorite theme in VS Code?' }]
+				},
+				context: { sessionResource: URI.parse('test://session') },
+				chatRequestId: 'request-1'
+			} as never,
+			undefined as never,
+			{ report: () => {} },
+			tokenSource.token
+		);
 
 		assert.ok(appendedCarousel, 'expected question carousel to be appended before cancellation');
 		tokenSource.cancel();
@@ -217,52 +202,52 @@ suite('AskQuestionsTool - invoke', () => {
 			message: { text: '' },
 			modeInfo: undefined,
 			response: undefined,
-			terminalExecutionId: undefined,
+			terminalExecutionId: undefined
 		};
 		const chatService = {
 			getSession: () => ({
-				getRequests: () => [request],
+				getRequests: () => [request]
 			}),
 			appendProgress: (_request: unknown, progress: ChatQuestionCarouselData) => {
 				appendedCarousel = progress;
 			},
-			onDidReceiveQuestionCarouselAnswer: onDidReceiveQuestionCarouselAnswer.event,
+			onDidReceiveQuestionCarouselAnswer: onDidReceiveQuestionCarouselAnswer.event
 		} as unknown as IChatService;
-		const tool = store.add(new AskQuestionsTool(
-			chatService,
-			NullTelemetryService,
-			new NullLogService(),
-			new TestConfigurationService()
-		));
-		const invokePromise = tool.invoke({
-			callId: 'tool-call',
-			chatStreamToolCallId: 'remote-tool-call',
-			parameters: {
-				questions: [{ header: 'Color', question: 'What is your favorite color?', options: [{ label: 'Blue' }, { label: 'Red' }] }],
-			},
-			context: { sessionResource: URI.parse('test://session') },
-			chatRequestId: 'request-1',
-			toolId: 'vscode_askQuestions',
-		} as never, undefined as never, { report: () => { } }, CancellationToken.None);
+		const tool = store.add(new AskQuestionsTool(chatService, NullTelemetryService, new NullLogService(), new TestConfigurationService()));
+		const invokePromise = tool.invoke(
+			{
+				callId: 'tool-call',
+				chatStreamToolCallId: 'remote-tool-call',
+				parameters: {
+					questions: [{ header: 'Color', question: 'What is your favorite color?', options: [{ label: 'Blue' }, { label: 'Red' }] }]
+				},
+				context: { sessionResource: URI.parse('test://session') },
+				chatRequestId: 'request-1',
+				toolId: 'vscode_askQuestions'
+			} as never,
+			undefined as never,
+			{ report: () => {} },
+			CancellationToken.None
+		);
 
 		assert.ok(appendedCarousel, 'expected question carousel to be appended before external answer');
 		onDidReceiveQuestionCarouselAnswer.fire({
 			requestId: 'ignored',
 			resolveId: 'remote-tool-call',
 			answers: {
-				'remote-tool-call:0': { selectedValue: 'Blue' },
-			},
+				'remote-tool-call:0': { selectedValue: 'Blue' }
+			}
 		});
 
 		const result = await invokePromise;
 		assert.deepStrictEqual(JSON.parse(String(result.content[0].value)), {
 			answers: {
-				Color: { selected: ['Blue'], freeText: null, skipped: false },
-			},
+				Color: { selected: ['Blue'], freeText: null, skipped: false }
+			}
 		});
 		assert.strictEqual(appendedCarousel.isUsed, true);
 		assert.deepStrictEqual(appendedCarousel.data, {
-			'remote-tool-call:0': { selectedValue: 'Blue' },
+			'remote-tool-call:0': { selectedValue: 'Blue' }
 		});
 	});
 });
@@ -272,12 +257,7 @@ suite('AskQuestionsTool - prepareToolInvocation validation', () => {
 	let tool: AskQuestionsTool;
 
 	setup(() => {
-		tool = store.add(new AskQuestionsTool(
-			null! as IChatService,
-			NullTelemetryService,
-			new NullLogService(),
-			new TestConfigurationService()
-		));
+		tool = store.add(new AskQuestionsTool(null! as IChatService, NullTelemetryService, new NullLogService(), new TestConfigurationService()));
 	});
 
 	function makeContext(questions: IQuestion[]) {
@@ -285,37 +265,35 @@ suite('AskQuestionsTool - prepareToolInvocation validation', () => {
 			parameters: { questions },
 			toolCallId: 'test-call',
 			chatRequestId: 'request-1',
-			chatSessionResource: URI.parse('test://session'),
+			chatSessionResource: URI.parse('test://session')
 		};
 	}
 
 	test('rejects single option without freeform input', async () => {
 		await assert.rejects(
-			tool.prepareToolInvocation(makeContext([
-				{ header: 'Q1', question: 'Pick one', options: [{ label: 'Only option' }] }
-			]), CancellationToken.None),
+			tool.prepareToolInvocation(makeContext([{ header: 'Q1', question: 'Pick one', options: [{ label: 'Only option' }] }]), CancellationToken.None),
 			/must have at least two options/
 		);
 	});
 
 	test('allows single option with freeform input', async () => {
-		const result = await tool.prepareToolInvocation(makeContext([
-			{ header: 'Q1', question: 'Pick one', options: [{ label: 'Only option' }], allowFreeformInput: true }
-		]), CancellationToken.None);
+		const result = await tool.prepareToolInvocation(
+			makeContext([{ header: 'Q1', question: 'Pick one', options: [{ label: 'Only option' }], allowFreeformInput: true }]),
+			CancellationToken.None
+		);
 		assert.ok(result);
 	});
 
 	test('allows two or more options without freeform input', async () => {
-		const result = await tool.prepareToolInvocation(makeContext([
-			{ header: 'Q1', question: 'Pick one', options: [{ label: 'A' }, { label: 'B' }] }
-		]), CancellationToken.None);
+		const result = await tool.prepareToolInvocation(
+			makeContext([{ header: 'Q1', question: 'Pick one', options: [{ label: 'A' }, { label: 'B' }] }]),
+			CancellationToken.None
+		);
 		assert.ok(result);
 	});
 
 	test('allows no options (free text)', async () => {
-		const result = await tool.prepareToolInvocation(makeContext([
-			{ header: 'Q1', question: 'Type something' }
-		]), CancellationToken.None);
+		const result = await tool.prepareToolInvocation(makeContext([{ header: 'Q1', question: 'Type something' }]), CancellationToken.None);
 		assert.ok(result);
 	});
 });

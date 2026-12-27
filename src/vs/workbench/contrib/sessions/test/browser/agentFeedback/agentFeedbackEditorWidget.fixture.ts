@@ -19,7 +19,14 @@ import { IAgentFeedbackService } from '../../../browser/agentFeedback.js';
 import { AgentFeedbackKind, AgentFeedbackState, IAgentFeedback } from '../../../browser/agentFeedbackModel.js';
 import { AgentFeedbackEditorWidget } from '../../../browser/agentFeedback/agentFeedbackEditorWidget.js';
 import { AgentFeedbackEditorWidgetContribution } from '../../../browser/agentFeedback/agentFeedbackEditorWidgetContribution.js';
-import { ComponentFixtureContext, createEditorServices, createTextModel, defineComponentFixture, defineThemedFixtureGroup, registerWorkbenchServices } from '../../../../../test/browser/componentFixtures/fixtureUtils.js';
+import {
+	ComponentFixtureContext,
+	createEditorServices,
+	createTextModel,
+	defineComponentFixture,
+	defineThemedFixtureGroup,
+	registerWorkbenchServices
+} from '../../../../../test/browser/componentFixtures/fixtureUtils.js';
 import { ICodeReviewService, ICodeReviewSuggestion } from '../../../browser/codeReviewService.js';
 import { createMockCodeReviewService } from '../../../../../test/browser/componentFixtures/sessions/mockCodeReviewService.js';
 import { ISessionEditorComment, SessionEditorCommentSource } from '../../../browser/agentFeedback/sessionEditorComments.js';
@@ -28,15 +35,15 @@ import { ISession, ISessionFileChange } from '../../../../../services/sessions/c
 
 const sessionResource = URI.parse('vscode-agent-session://fixture/session-1');
 const fileResource = URI.parse('inmemory://model/agent-feedback-widget.ts');
-const defaultAccountService = new class extends mock<IDefaultAccountService>() {
+const defaultAccountService = new (class extends mock<IDefaultAccountService>() {
 	override readonly onDidChangeDefaultAccount = Event.None;
 	override readonly currentDefaultAccount = {
 		accountName: 'username',
 		authenticationProvider: { id: 'github', name: 'GitHub', enterprise: false },
 		sessionId: 'fixture',
-		enterprise: false,
+		enterprise: false
 	};
-}();
+})();
 
 const sampleCode = [
 	'function alpha() {',
@@ -53,7 +60,7 @@ const sampleCode = [
 	'function gamma() {',
 	'\tconst done = true;',
 	'\treturn done;',
-	'}',
+	'}'
 ].join('\n');
 
 const longSampleCode = Array.from({ length: 100 }, (_, i) => {
@@ -85,11 +92,18 @@ function createRange(startLineNumber: number, endLineNumber: number = startLineN
 		startLineNumber,
 		startColumn: 1,
 		endLineNumber,
-		endColumn: 1,
+		endColumn: 1
 	};
 }
 
-function createFeedbackComment(id: string, text: string, startLineNumber: number, endLineNumber: number = startLineNumber, suggestion?: ICodeReviewSuggestion, replies?: readonly string[]): ISessionEditorComment {
+function createFeedbackComment(
+	id: string,
+	text: string,
+	startLineNumber: number,
+	endLineNumber: number = startLineNumber,
+	suggestion?: ICodeReviewSuggestion,
+	replies?: readonly string[]
+): ISessionEditorComment {
 	return {
 		id: `agentFeedback:${id}`,
 		sourceId: id,
@@ -101,7 +115,7 @@ function createFeedbackComment(id: string, text: string, startLineNumber: number
 		text,
 		suggestion,
 		canConvertToAgentFeedback: false,
-		replies: replies?.map(text => ({ text, author: 'user' as const })),
+		replies: replies?.map(text => ({ text, author: 'user' as const }))
 	};
 }
 
@@ -116,12 +130,12 @@ function createPRReviewComment(id: string, text: string, startLineNumber: number
 		resourceUri: fileResource,
 		range: createRange(startLineNumber, endLineNumber),
 		sessionResource,
-		canConvertToAgentFeedback: true,
+		canConvertToAgentFeedback: true
 	};
 }
 
 function createMockAgentFeedbackService(): IAgentFeedbackService {
-	return new class extends mock<IAgentFeedbackService>() {
+	return new (class extends mock<IAgentFeedbackService>() {
 		override readonly onDidChangeFeedback = Event.None;
 		override readonly onDidChangeFeedbackVisibility = Event.None;
 		override readonly onDidChangeNavigation = Event.None;
@@ -131,7 +145,9 @@ function createMockAgentFeedbackService(): IAgentFeedbackService {
 		override readonly onDidConvertFeedback = Event.None;
 		override readonly onDidAddReply = Event.None;
 		override readonly onDidSubmitFeedback = Event.None;
-		override isAgentHostSession(): boolean { return false; }
+		override isAgentHostSession(): boolean {
+			return false;
+		}
 
 		override getVisibleResolvedFeedbackIds(): ReadonlySet<string> {
 			return new Set();
@@ -141,9 +157,9 @@ function createMockAgentFeedbackService(): IAgentFeedbackService {
 			throw new Error('Not implemented for fixture');
 		}
 
-		override removeFeedback(): void { }
+		override removeFeedback(): void {}
 
-		override addReply(): void { }
+		override addReply(): void {}
 
 		override getFeedback(): readonly IAgentFeedback[] {
 			return [];
@@ -157,7 +173,7 @@ function createMockAgentFeedbackService(): IAgentFeedbackService {
 			return undefined;
 		}
 
-		override async revealFeedback(): Promise<void> { }
+		override async revealFeedback(): Promise<void> {}
 
 		override getNextFeedback(): IAgentFeedback | undefined {
 			return undefined;
@@ -171,12 +187,12 @@ function createMockAgentFeedbackService(): IAgentFeedbackService {
 			return undefined;
 		}
 
-		override setNavigationAnchor(): void { }
+		override setNavigationAnchor(): void {}
 
-		override clearFeedback(): void { }
+		override clearFeedback(): void {}
 
-		override async addFeedbackAndSubmit(): Promise<void> { }
-	}();
+		override async addFeedbackAndSubmit(): Promise<void> {}
+	})();
 }
 
 function ensureTokenColorMap(): void {
@@ -194,7 +210,7 @@ function ensureTokenColorMap(): void {
 		Color.fromHex('#c586c0'),
 		Color.fromHex('#569cd6'),
 		Color.fromHex('#dcdcaa'),
-		Color.fromHex('#f44747'),
+		Color.fromHex('#f44747')
 	];
 
 	TokenizationRegistry.setColorMap(colorMap);
@@ -223,37 +239,35 @@ function renderWidget(context: ComponentFixtureContext, options: IFixtureOptions
 			reg.defineInstance(IAgentFeedbackService, agentFeedbackService);
 			reg.defineInstance(ICodeReviewService, codeReviewService);
 			reg.define(IMarkdownRendererService, MarkdownRendererService);
-		},
+		}
 	});
 	const model = scopedDisposables.add(createTextModel(instantiationService, options.code ?? sampleCode, fileResource, 'typescript'));
 
 	const editorOptions: ICodeEditorWidgetOptions = {
-		contributions: [],
+		contributions: []
 	};
 
-	const editor = scopedDisposables.add(instantiationService.createInstance(
-		CodeEditorWidget,
-		context.container,
-		{
-			automaticLayout: true,
-			lineNumbers: 'on',
-			minimap: { enabled: false },
-			scrollBeyondLastLine: false,
-			fontSize: 13,
-			lineHeight: 20,
-		},
-		editorOptions
-	));
+	const editor = scopedDisposables.add(
+		instantiationService.createInstance(
+			CodeEditorWidget,
+			context.container,
+			{
+				automaticLayout: true,
+				lineNumbers: 'on',
+				minimap: { enabled: false },
+				scrollBeyondLastLine: false,
+				fontSize: 13,
+				lineHeight: 20
+			},
+			editorOptions
+		)
+	);
 
 	editor.setModel(model);
 
-	const widget = scopedDisposables.add(instantiationService.createInstance(
-		AgentFeedbackEditorWidget,
-		editor,
-		options.commentItems,
-		sessionResource,
-		undefined,
-	));
+	const widget = scopedDisposables.add(
+		instantiationService.createInstance(AgentFeedbackEditorWidget, editor, options.commentItems, sessionResource, undefined)
+	);
 
 	widget.layout(options.commentItems[0].range.startLineNumber);
 
@@ -299,16 +313,18 @@ function renderViaContribution(context: ComponentFixtureContext, code: string, c
 		suggestion: comment.suggestion,
 		kind: comment.kind,
 		replies: comment.replies,
-		state: comment.state ?? AgentFeedbackState.Accepted,
+		state: comment.state ?? AgentFeedbackState.Accepted
 	}));
 
-	const agentFeedbackService = new class extends mock<IAgentFeedbackService>() {
+	const agentFeedbackService = new (class extends mock<IAgentFeedbackService>() {
 		override readonly onDidChangeFeedback = Event.None;
 		override readonly onDidChangeFeedbackVisibility = Event.None;
 		override readonly onDidChangeNavigation = Event.None;
 		override readonly onDidChangeFeedbackScope = Event.None;
 		override readonly onDidRevealSessionComment = Event.None;
-		override isAgentHostSession(): boolean { return false; }
+		override isAgentHostSession(): boolean {
+			return false;
+		}
 
 		override getVisibleResolvedFeedbackIds(): ReadonlySet<string> {
 			return new Set();
@@ -316,7 +332,7 @@ function renderViaContribution(context: ComponentFixtureContext, code: string, c
 
 		override getSessionForFile(resourceUri: URI): ISession | undefined {
 			// eslint-disable-next-line local/code-no-dangerous-type-assertions
-			return resourceUri.toString() === fileResource.toString() ? { resource: sessionResource } as ISession : undefined;
+			return resourceUri.toString() === fileResource.toString() ? ({ resource: sessionResource } as ISession) : undefined;
 		}
 
 		override getChatChanges(): readonly ISessionFileChange[] {
@@ -334,13 +350,13 @@ function renderViaContribution(context: ComponentFixtureContext, code: string, c
 		override getNavigationBearing() {
 			return { activeIdx: -1, totalCount: feedback.length };
 		}
-	}();
+	})();
 
-	const sessionsManagementService = new class extends mock<ISessionsManagementService>() {
+	const sessionsManagementService = new (class extends mock<ISessionsManagementService>() {
 		override getSession(): ISession | undefined {
 			return undefined;
 		}
-	}();
+	})();
 
 	const codeReviewService = createMockCodeReviewService();
 	const instantiationService = createEditorServices(scopedDisposables, {
@@ -352,23 +368,25 @@ function renderViaContribution(context: ComponentFixtureContext, code: string, c
 			reg.defineInstance(ISessionsManagementService, sessionsManagementService);
 			reg.defineInstance(ICodeReviewService, codeReviewService);
 			reg.define(IMarkdownRendererService, MarkdownRendererService);
-		},
+		}
 	});
 	const model = scopedDisposables.add(createTextModel(instantiationService, code, fileResource, 'typescript'));
 
-	const editor = scopedDisposables.add(instantiationService.createInstance(
-		CodeEditorWidget,
-		context.container,
-		{
-			automaticLayout: true,
-			lineNumbers: 'on',
-			minimap: { enabled: false },
-			scrollBeyondLastLine: false,
-			fontSize: 13,
-			lineHeight: 20,
-		},
-		{ contributions: [] }
-	));
+	const editor = scopedDisposables.add(
+		instantiationService.createInstance(
+			CodeEditorWidget,
+			context.container,
+			{
+				automaticLayout: true,
+				lineNumbers: 'on',
+				minimap: { enabled: false },
+				scrollBeyondLastLine: false,
+				fontSize: 13,
+				lineHeight: 20
+			},
+			{ contributions: [] }
+		)
+	);
 
 	editor.setModel(model);
 
@@ -377,334 +395,363 @@ function renderViaContribution(context: ComponentFixtureContext, code: string, c
 	scopedDisposables.add(instantiationService.createInstance(AgentFeedbackEditorWidgetContribution, editor));
 }
 
-const singleFeedback = [
-	createFeedbackComment('f-1', 'Prefer a clearer variable name on this line.', 2),
-];
+const singleFeedback = [createFeedbackComment('f-1', 'Prefer a clearer variable name on this line.', 2)];
 
 const groupedFeedback = [
 	createFeedbackComment('f-1', 'Prefer a clearer variable name on this line.', 2),
 	createFeedbackComment('f-2', 'This return statement can be simplified.', 3),
-	createFeedbackComment('f-3', 'Consider documenting why this branch is needed.', 6, 8),
+	createFeedbackComment('f-3', 'Consider documenting why this branch is needed.', 6, 8)
 ];
 
 const reviewOnly = [
 	createFeedbackComment('r-1', 'Handle the null case before returning here.', 7),
-	createFeedbackComment('r-2', 'This branch needs a stronger explanation.', 8),
+	createFeedbackComment('r-2', 'This branch needs a stronger explanation.', 8)
 ];
 
 const mixedComments = [
 	createFeedbackComment('f-1', 'Prefer a clearer variable name on this line.', 2),
 	createFeedbackComment('r-1', 'This should be extracted into a helper.', 3),
-	createFeedbackComment('f-2', 'Consider renaming this for readability.', 4),
+	createFeedbackComment('f-2', 'Consider renaming this for readability.', 4)
 ];
 
 const reviewSuggestion: ICodeReviewSuggestion = {
-	edits: [
-		{ range: createRange(8), oldText: '\tconst third = second + 1;', newText: '\tconst third = second + computeOffset();' },
-	],
+	edits: [{ range: createRange(8), oldText: '\tconst third = second + 1;', newText: '\tconst third = second + computeOffset();' }]
 };
 
 const suggestionMix = [
 	createFeedbackComment('r-3', 'Prefer using the helper so the intent is explicit.', 8, 8, reviewSuggestion),
-	createFeedbackComment('f-3', 'Keep the helper name aligned with the domain concept.', 9),
+	createFeedbackComment('f-3', 'Keep the helper name aligned with the domain concept.', 9)
 ];
 
 const prReviewOnly = [
 	createPRReviewComment('pr-1', 'This variable should be renamed to match our naming conventions.', 2),
-	createPRReviewComment('pr-2', 'Please add error handling for the edge case when second is zero.', 7, 8),
+	createPRReviewComment('pr-2', 'Please add error handling for the edge case when second is zero.', 7, 8)
 ];
 
 const threadedFeedback = [
-	createFeedbackComment(
-		'f-thread',
-		'Consider extracting this into a helper function.',
-		7,
-		7,
-		undefined,
-		[
-			'I agree, and we should also unit test the helper.',
-			'Make sure the helper name matches the domain concept.',
-		],
-	),
+	createFeedbackComment('f-thread', 'Consider extracting this into a helper function.', 7, 7, undefined, [
+		'I agree, and we should also unit test the helper.',
+		'Make sure the helper name matches the domain concept.'
+	])
 ];
 
 const allSourcesMixed = [
 	createFeedbackComment('f-1', 'Prefer a clearer variable name on this line.', 2),
 	createPRReviewComment('pr-1', 'Our style guide says to use descriptive names here.', 3),
 	createFeedbackComment('r-1', 'This should be extracted into a helper.', 6),
-	createPRReviewComment('pr-2', 'This logic duplicates what we have in utils.ts — consider reusing.', 8, 9),
+	createPRReviewComment('pr-2', 'This logic duplicates what we have in utils.ts — consider reusing.', 8, 9)
 ];
 
 const longFileFeedback = [
 	createFeedbackComment('lf-1', 'Consider validating this input before using it.', 5),
-	createFeedbackComment('lf-2', 'This computation is duplicated further down — extract a helper.', 20),
+	createFeedbackComment('lf-2', 'This computation is duplicated further down — extract a helper.', 20)
 ];
 
-const proposalText = 'The PR title/description says this is meant to improve sash-handle visibility, but this change reduces the dot size and brings the dots closer together via box-shadow in the vertical/horizontal rules. If the intent is stronger visibility, please confirm this direction or consider increasing these values instead.';
-const codeBehindComment = sampleCode.replace('const first = 1;', 'const first = "The editor content continues underneath the floating comment card so its frosted background remains visible.";');
+const proposalText =
+	'The PR title/description says this is meant to improve sash-handle visibility, but this change reduces the dot size and brings the dots closer together via box-shadow in the vertical/horizontal rules. If the intent is stronger visibility, please confirm this direction or consider increasing these values instead.';
+const codeBehindComment = sampleCode.replace(
+	'const first = 1;',
+	'const first = "The editor content continues underneath the floating comment card so its frosted background remains visible.";'
+);
 
 function createDesignComment(kind: AgentFeedbackKind, state: AgentFeedbackState, author?: string): ISessionEditorComment {
 	return { ...createFeedbackComment('design', proposalText, 2), kind, state, author };
 }
 
-export default defineThemedFixtureGroup({ path: 'sessions/agentFeedback/' }, {
-	OversizedCommentStack: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		deferPaint: true,
-		virtualTime: { enabled: false },
-		render: context => renderWidget(context, {
-			code: longSampleCode,
-			commentItems: Array.from({ length: 10 }, (_, index) => createFeedbackComment(`stack-${index}`, `Comment ${index + 1}: Keep every comment reachable within the editor.`, 2)),
+export default defineThemedFixtureGroup(
+	{ path: 'sessions/agentFeedback/' },
+	{
+		OversizedCommentStack: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			deferPaint: true,
+			virtualTime: { enabled: false },
+			render: context =>
+				renderWidget(context, {
+					code: longSampleCode,
+					commentItems: Array.from({ length: 10 }, (_, index) =>
+						createFeedbackComment(`stack-${index}`, `Comment ${index + 1}: Keep every comment reachable within the editor.`, 2)
+					)
+				})
 		}),
-	}),
 
-	FrostedHumanComment: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		deferPaint: true,
-		additionalThemes: ['darkHighContrast', 'lightHighContrast'],
-		render: context => renderWidget(context, {
-			code: codeBehindComment,
-			frostedGlass: true,
-			commentItems: [createFeedbackComment('frosted-human', 'This is a short comment', 2)],
+		FrostedHumanComment: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			deferPaint: true,
+			additionalThemes: ['darkHighContrast', 'lightHighContrast'],
+			render: context =>
+				renderWidget(context, {
+					code: codeBehindComment,
+					frostedGlass: true,
+					commentItems: [createFeedbackComment('frosted-human', 'This is a short comment', 2)]
+				})
 		}),
-	}),
 
-	FrostedPRComment: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		deferPaint: true,
-		additionalThemes: ['darkHighContrast', 'lightHighContrast'],
-		render: context => renderWidget(context, {
-			code: codeBehindComment,
-			frostedGlass: true,
-			expanded: true,
-			commentItems: [createDesignComment(AgentFeedbackKind.PRReview, AgentFeedbackState.Created, 'copilot-pull-request-reviewer[bot]')],
+		FrostedPRComment: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			deferPaint: true,
+			additionalThemes: ['darkHighContrast', 'lightHighContrast'],
+			render: context =>
+				renderWidget(context, {
+					code: codeBehindComment,
+					frostedGlass: true,
+					expanded: true,
+					commentItems: [createDesignComment(AgentFeedbackKind.PRReview, AgentFeedbackState.Created, 'copilot-pull-request-reviewer[bot]')]
+				})
 		}),
-	}),
 
-	ShortHumanComment: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		additionalThemes: ['darkModern', 'darkHighContrast', 'lightHighContrast'],
-		render: context => renderWidget(context, {
-			commentItems: [createFeedbackComment('short', 'This is a short comment', 2)],
+		ShortHumanComment: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			additionalThemes: ['darkModern', 'darkHighContrast', 'lightHighContrast'],
+			render: context =>
+				renderWidget(context, {
+					commentItems: [createFeedbackComment('short', 'This is a short comment', 2)]
+				})
 		}),
-	}),
 
-	CollapsedHumanComment: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		render: context => renderWidget(context, {
-			commentItems: [createDesignComment(AgentFeedbackKind.UserReview, AgentFeedbackState.Accepted)],
+		CollapsedHumanComment: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			render: context =>
+				renderWidget(context, {
+					commentItems: [createDesignComment(AgentFeedbackKind.UserReview, AgentFeedbackState.Accepted)]
+				})
 		}),
-	}),
 
-	ExpandedHumanComment: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		render: context => renderWidget(context, {
-			commentItems: [createDesignComment(AgentFeedbackKind.UserReview, AgentFeedbackState.Accepted)],
-			expanded: true,
+		ExpandedHumanComment: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			render: context =>
+				renderWidget(context, {
+					commentItems: [createDesignComment(AgentFeedbackKind.UserReview, AgentFeedbackState.Accepted)],
+					expanded: true
+				})
 		}),
-	}),
 
-	CollapsedAgentComment: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		render: context => renderWidget(context, {
-			commentItems: [createDesignComment(AgentFeedbackKind.AgentReview, AgentFeedbackState.Accepted)],
+		CollapsedAgentComment: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			render: context =>
+				renderWidget(context, {
+					commentItems: [createDesignComment(AgentFeedbackKind.AgentReview, AgentFeedbackState.Accepted)]
+				})
 		}),
-	}),
 
-	ExpandedAgentComment: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		render: context => renderWidget(context, {
-			commentItems: [createDesignComment(AgentFeedbackKind.AgentReview, AgentFeedbackState.Accepted)],
-			expanded: true,
+		ExpandedAgentComment: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			render: context =>
+				renderWidget(context, {
+					commentItems: [createDesignComment(AgentFeedbackKind.AgentReview, AgentFeedbackState.Accepted)],
+					expanded: true
+				})
 		}),
-	}),
 
-	CollapsedPRCopilotComment: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		render: context => renderWidget(context, {
-			commentItems: [createDesignComment(AgentFeedbackKind.PRReview, AgentFeedbackState.Created, 'copilot-pull-request-reviewer[bot]')],
+		CollapsedPRCopilotComment: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			render: context =>
+				renderWidget(context, {
+					commentItems: [createDesignComment(AgentFeedbackKind.PRReview, AgentFeedbackState.Created, 'copilot-pull-request-reviewer[bot]')]
+				})
 		}),
-	}),
 
-	ExpandedPRCopilotComment: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		additionalThemes: ['darkModern', 'darkHighContrast', 'lightHighContrast'],
-		render: context => renderWidget(context, {
-			commentItems: [createDesignComment(AgentFeedbackKind.PRReview, AgentFeedbackState.Created, 'copilot-pull-request-reviewer[bot]')],
-			expanded: true,
+		ExpandedPRCopilotComment: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			additionalThemes: ['darkModern', 'darkHighContrast', 'lightHighContrast'],
+			render: context =>
+				renderWidget(context, {
+					commentItems: [createDesignComment(AgentFeedbackKind.PRReview, AgentFeedbackState.Created, 'copilot-pull-request-reviewer[bot]')],
+					expanded: true
+				})
 		}),
-	}),
 
-	AcceptedPRCopilotComment: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		render: context => renderWidget(context, {
-			commentItems: [createDesignComment(AgentFeedbackKind.PRReview, AgentFeedbackState.Accepted, 'copilot-pull-request-reviewer[bot]')],
-			expanded: true,
+		AcceptedPRCopilotComment: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			render: context =>
+				renderWidget(context, {
+					commentItems: [createDesignComment(AgentFeedbackKind.PRReview, AgentFeedbackState.Accepted, 'copilot-pull-request-reviewer[bot]')],
+					expanded: true
+				})
 		}),
-	}),
 
-	InvestigatingPRCopilotComment: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		render: context => renderWidget(context, {
-			commentItems: [createDesignComment(AgentFeedbackKind.PRReview, AgentFeedbackState.Submitted, 'copilot-pull-request-reviewer[bot]')],
-			expanded: true,
+		InvestigatingPRCopilotComment: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			render: context =>
+				renderWidget(context, {
+					commentItems: [createDesignComment(AgentFeedbackKind.PRReview, AgentFeedbackState.Submitted, 'copilot-pull-request-reviewer[bot]')],
+					expanded: true
+				})
 		}),
-	}),
 
-	CollapsedPRHumanComment: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		render: context => renderWidget(context, {
-			commentItems: [createDesignComment(AgentFeedbackKind.PRReview, AgentFeedbackState.Created, 'reviewer')],
+		CollapsedPRHumanComment: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			render: context =>
+				renderWidget(context, {
+					commentItems: [createDesignComment(AgentFeedbackKind.PRReview, AgentFeedbackState.Created, 'reviewer')]
+				})
 		}),
-	}),
 
-	ExpandedPRHumanComment: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		render: context => renderWidget(context, {
-			commentItems: [createDesignComment(AgentFeedbackKind.PRReview, AgentFeedbackState.Created, 'reviewer')],
-			expanded: true,
+		ExpandedPRHumanComment: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			render: context =>
+				renderWidget(context, {
+					commentItems: [createDesignComment(AgentFeedbackKind.PRReview, AgentFeedbackState.Created, 'reviewer')],
+					expanded: true
+				})
 		}),
-	}),
 
-	AcceptedPRHumanComment: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		render: context => renderWidget(context, {
-			commentItems: [createDesignComment(AgentFeedbackKind.PRReview, AgentFeedbackState.Accepted, 'reviewer')],
-			expanded: true,
+		AcceptedPRHumanComment: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			render: context =>
+				renderWidget(context, {
+					commentItems: [createDesignComment(AgentFeedbackKind.PRReview, AgentFeedbackState.Accepted, 'reviewer')],
+					expanded: true
+				})
 		}),
-	}),
 
-	InvestigatingHumanComment: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		render: context => renderWidget(context, {
-			commentItems: [createDesignComment(AgentFeedbackKind.UserReview, AgentFeedbackState.Submitted)],
-			expanded: true,
+		InvestigatingHumanComment: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			render: context =>
+				renderWidget(context, {
+					commentItems: [createDesignComment(AgentFeedbackKind.UserReview, AgentFeedbackState.Submitted)],
+					expanded: true
+				})
 		}),
-	}),
 
-	NarrowPRComment: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		render: context => renderWidget(context, {
-			width: 360,
-			commentItems: [createDesignComment(AgentFeedbackKind.PRReview, AgentFeedbackState.Accepted, 'reviewer-with-a-long-username')],
+		NarrowPRComment: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			render: context =>
+				renderWidget(context, {
+					width: 360,
+					commentItems: [createDesignComment(AgentFeedbackKind.PRReview, AgentFeedbackState.Accepted, 'reviewer-with-a-long-username')]
+				})
 		}),
-	}),
 
-	CollapsedSingleComment: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		render: context => renderWidget(context, {
-			commentItems: singleFeedback,
+		CollapsedSingleComment: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			render: context =>
+				renderWidget(context, {
+					commentItems: singleFeedback
+				})
 		}),
-	}),
 
-	ExpandedSingleComment: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		render: context => renderWidget(context, {
-			commentItems: singleFeedback,
-			expanded: true,
+		ExpandedSingleComment: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			render: context =>
+				renderWidget(context, {
+					commentItems: singleFeedback,
+					expanded: true
+				})
 		}),
-	}),
 
-	CollapsedMultiComment: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		render: context => renderWidget(context, {
-			commentItems: groupedFeedback,
+		CollapsedMultiComment: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			render: context =>
+				renderWidget(context, {
+					commentItems: groupedFeedback
+				})
 		}),
-	}),
 
-	ExpandedMultiComment: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		render: context => renderWidget(context, {
-			commentItems: groupedFeedback,
-			expanded: true,
+		ExpandedMultiComment: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			render: context =>
+				renderWidget(context, {
+					commentItems: groupedFeedback,
+					expanded: true
+				})
 		}),
-	}),
 
-	ExpandedFocusedFeedback: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		render: context => renderWidget(context, {
-			commentItems: groupedFeedback,
-			expanded: true,
-			focusedCommentId: 'agentFeedback:f-2',
+		ExpandedFocusedFeedback: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			render: context =>
+				renderWidget(context, {
+					commentItems: groupedFeedback,
+					expanded: true,
+					focusedCommentId: 'agentFeedback:f-2'
+				})
 		}),
-	}),
 
-	ExpandedReviewOnly: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		render: context => renderWidget(context, {
-			commentItems: reviewOnly,
-			expanded: true,
+		ExpandedReviewOnly: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			render: context =>
+				renderWidget(context, {
+					commentItems: reviewOnly,
+					expanded: true
+				})
 		}),
-	}),
 
-	ExpandedMixedComments: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		render: context => renderWidget(context, {
-			commentItems: mixedComments,
-			expanded: true,
+		ExpandedMixedComments: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			render: context =>
+				renderWidget(context, {
+					commentItems: mixedComments,
+					expanded: true
+				})
 		}),
-	}),
 
-	ExpandedFocusedReviewComment: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		render: context => renderWidget(context, {
-			commentItems: mixedComments,
-			expanded: true,
-			focusedCommentId: 'agentFeedback:r-1',
+		ExpandedFocusedReviewComment: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			render: context =>
+				renderWidget(context, {
+					commentItems: mixedComments,
+					expanded: true,
+					focusedCommentId: 'agentFeedback:r-1'
+				})
 		}),
-	}),
 
-	ExpandedReviewSuggestion: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		render: context => renderWidget(context, {
-			commentItems: suggestionMix,
-			expanded: true,
+		ExpandedReviewSuggestion: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			render: context =>
+				renderWidget(context, {
+					commentItems: suggestionMix,
+					expanded: true
+				})
 		}),
-	}),
 
-	ExpandedPRReviewOnly: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		render: context => renderWidget(context, {
-			commentItems: prReviewOnly,
-			expanded: true,
+		ExpandedPRReviewOnly: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			render: context =>
+				renderWidget(context, {
+					commentItems: prReviewOnly,
+					expanded: true
+				})
 		}),
-	}),
 
-	ExpandedAllSourcesMixed: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		render: context => renderWidget(context, {
-			commentItems: allSourcesMixed,
-			expanded: true,
+		ExpandedAllSourcesMixed: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			render: context =>
+				renderWidget(context, {
+					commentItems: allSourcesMixed,
+					expanded: true
+				})
 		}),
-	}),
 
-	ExpandedFocusedPRReview: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		render: context => renderWidget(context, {
-			commentItems: allSourcesMixed,
-			expanded: true,
-			focusedCommentId: 'prReview:pr-2',
+		ExpandedFocusedPRReview: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			render: context =>
+				renderWidget(context, {
+					commentItems: allSourcesMixed,
+					expanded: true,
+					focusedCommentId: 'prReview:pr-2'
+				})
 		}),
-	}),
 
-	ExpandedThreadedFeedback: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		render: context => renderWidget(context, {
-			commentItems: threadedFeedback,
-			expanded: true,
+		ExpandedThreadedFeedback: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			render: context =>
+				renderWidget(context, {
+					commentItems: threadedFeedback,
+					expanded: true
+				})
 		}),
-	}),
 
-	HiddenWidget: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		render: context => renderWidget(context, {
-			commentItems: mixedComments,
-			hidden: true,
+		HiddenWidget: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			render: context =>
+				renderWidget(context, {
+					commentItems: mixedComments,
+					hidden: true
+				})
 		}),
-	}),
 
-	LongFileTwoComments: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		render: context => renderViaContribution(context, longSampleCode, longFileFeedback),
-	}),
-});
+		LongFileTwoComments: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			render: context => renderViaContribution(context, longSampleCode, longFileFeedback)
+		})
+	}
+);

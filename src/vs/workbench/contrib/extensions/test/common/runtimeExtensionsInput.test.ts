@@ -14,14 +14,17 @@ suite('RuntimeExtensionsInput', () => {
 	test('requires modal presentation', () => {
 		const input = store.add(RuntimeExtensionsInput.instance);
 
-		assert.deepStrictEqual({
-			readonly: input.hasCapability(EditorInputCapabilities.Readonly),
-			singleton: input.hasCapability(EditorInputCapabilities.Singleton),
-			requiresModal: input.hasCapability(EditorInputCapabilities.RequiresModal),
-		}, {
-			readonly: true,
-			singleton: true,
-			requiresModal: true,
-		});
+		assert.deepStrictEqual(
+			{
+				readonly: input.hasCapability(EditorInputCapabilities.Readonly),
+				singleton: input.hasCapability(EditorInputCapabilities.Singleton),
+				requiresModal: input.hasCapability(EditorInputCapabilities.RequiresModal)
+			},
+			{
+				readonly: true,
+				singleton: true,
+				requiresModal: true
+			}
+		);
 	});
 });

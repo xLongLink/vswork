@@ -64,12 +64,14 @@ function renderMermaidElement(
 	mermaidContainer: HTMLElement,
 	usedIds: Set<string>,
 	writeOut: (mermaidContainer: HTMLElement, content: string, isError: boolean) => void,
-	signal: AbortSignal,
-): {
-	containerId: string;
-	contentHash: string;
-	p: Promise<void>;
-} | undefined {
+	signal: AbortSignal
+):
+	| {
+			containerId: string;
+			contentHash: string;
+			p: Promise<void>;
+	  }
+	| undefined {
 	const source = (mermaidContainer.textContent ?? '').trim();
 	if (!source) {
 		return;
@@ -83,7 +85,7 @@ function renderMermaidElement(
 	mermaidContainer.dataset.vscodeContext = JSON.stringify({
 		webviewSection: 'mermaid',
 		mermaidSource: source,
-		preventDefaultContextMenuItems: true,
+		preventDefaultContextMenuItems: true
 	});
 	mermaidContainer.innerHTML = '';
 
@@ -123,7 +125,7 @@ function renderMermaidElement(
 export async function renderMermaidBlocksInElement(
 	root: HTMLElement,
 	writeOut: (mermaidContainer: HTMLElement, content: string, contentHash: string, isError: boolean) => void,
-	signal: AbortSignal,
+	signal: AbortSignal
 ): Promise<void> {
 	// Track used IDs for this render pass
 	const usedIds = new Set<string>();
@@ -141,9 +143,14 @@ export async function renderMermaidBlocksInElement(
 	// We need to generate all the container ids sync, but then do the actual rendering async
 	const renderPromises: Array<Promise<void>> = [];
 	for (const mermaidContainer of root.querySelectorAll<HTMLElement>('.mermaid')) {
-		const result = renderMermaidElement(mermaidContainer, usedIds, (container, content, isError) => {
-			writeOut(container, content, result!.contentHash, isError);
-		}, signal);
+		const result = renderMermaidElement(
+			mermaidContainer,
+			usedIds,
+			(container, content, isError) => {
+				writeOut(container, content, result!.contentHash, isError);
+			},
+			signal
+		);
 		if (result) {
 			renderPromises.push(result.p);
 		}
@@ -166,7 +173,7 @@ export const defaultExtensionConfig: MermaidExtensionConfig = {
 	showControls: ShowControlsMode.OnHoverOrFocus,
 	resizable: true,
 	maxHeight: '',
-	interactiveEditing: false,
+	interactiveEditing: false
 };
 
 export function loadExtensionConfig(): MermaidExtensionConfig {
@@ -183,10 +190,7 @@ export function loadExtensionConfig(): MermaidExtensionConfig {
 	}
 }
 
-export function buildMermaidConfig(
-	extensionConfig: MermaidExtensionConfig,
-	vsCodeThemeTracker: VsCodeMermaidThemeTracker,
-): MermaidConfig {
+export function buildMermaidConfig(extensionConfig: MermaidExtensionConfig, vsCodeThemeTracker: VsCodeMermaidThemeTracker): MermaidConfig {
 	return {
 		startOnLoad: false,
 		look: 'classic',
@@ -202,7 +206,7 @@ export function buildMermaidConfig(
 		requirement: { layout: 'dagre' },
 		usecase: { layout: 'dagre' },
 		agentflow: { layout: 'dagre' },
-		...vsCodeThemeTracker.resolveMermaidTheme(extensionConfig),
+		...vsCodeThemeTracker.resolveMermaidTheme(extensionConfig)
 	};
 }
 
@@ -214,7 +218,7 @@ function hashString(str: string): string {
 	let hash = 0;
 	for (let i = 0; i < str.length; i++) {
 		const char = str.charCodeAt(i);
-		hash = ((hash << 5) - hash) + char;
+		hash = (hash << 5) - hash + char;
 		hash = hash & hash; // Convert to 32bit integer
 	}
 	// Convert to hex and ensure positive

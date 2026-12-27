@@ -73,7 +73,7 @@ import product from '../../../../platform/product/common/product.js';
 import { CHAT_SETUP_SUPPORT_ANONYMOUS_ACTION_ID } from '../../chat/browser/actions/chatActions.js';
 
 export const SCMInputContextKeys = {
-	SCMInputHasValidationMessage: new RawContextKey<boolean>('scmInputHasValidationMessage', false),
+	SCMInputHasValidationMessage: new RawContextKey<boolean>('scmInputHasValidationMessage', false)
 };
 
 const enum SCMInputWidgetCommandId {
@@ -86,9 +86,10 @@ const enum SCMInputWidgetStorageKey {
 }
 
 class SCMInputWidgetActionRunner extends ActionRunner {
-
 	private readonly _runningActions = new Set<IAction>();
-	public get runningActions(): Set<IAction> { return this._runningActions; }
+	public get runningActions(): Set<IAction> {
+		return this._runningActions;
+	}
 
 	private _cts: CancellationTokenSource | undefined;
 
@@ -128,23 +129,24 @@ class SCMInputWidgetActionRunner extends ActionRunner {
 
 			// Save last action
 			if (this._runningActions.size === 0) {
-				const actionId = action.id === SCMInputWidgetCommandId.SetupAction
-					? product.defaultChatAgent?.generateCommitMessageCommand ?? action.id
-					: action.id;
+				const actionId =
+					action.id === SCMInputWidgetCommandId.SetupAction ? (product.defaultChatAgent?.generateCommitMessageCommand ?? action.id) : action.id;
 				this.storageService.store(SCMInputWidgetStorageKey.LastActionId, actionId, StorageScope.PROFILE, StorageTarget.USER);
 			}
 		}
 	}
-
 }
 
 class SCMInputWidgetToolbar extends WorkbenchToolBar {
-
 	private _dropdownActions: IAction[] = [];
-	get dropdownActions(): IAction[] { return this._dropdownActions; }
+	get dropdownActions(): IAction[] {
+		return this._dropdownActions;
+	}
 
 	private _dropdownAction: IAction;
-	get dropdownAction(): IAction { return this._dropdownAction; }
+	get dropdownAction(): IAction {
+		return this._dropdownAction;
+	}
 
 	private _cancelAction: IAction;
 
@@ -162,20 +164,25 @@ class SCMInputWidgetToolbar extends WorkbenchToolBar {
 		@ICommandService commandService: ICommandService,
 		@IKeybindingService keybindingService: IKeybindingService,
 		@IStorageService private readonly storageService: IStorageService,
-		@ITelemetryService telemetryService: ITelemetryService,
+		@ITelemetryService telemetryService: ITelemetryService
 	) {
 		super(container, options, menuService, contextKeyService, contextMenuService, keybindingService, commandService, telemetryService);
 
-		this._dropdownAction = this._register(new Action(
-			'scmInputMoreActions',
-			localize('scmInputMoreActions', "More Actions..."),
-			'codicon-chevron-down'));
+		this._dropdownAction = this._register(new Action('scmInputMoreActions', localize('scmInputMoreActions', 'More Actions...'), 'codicon-chevron-down'));
 
-		this._cancelAction = new MenuItemAction({
-			id: SCMInputWidgetCommandId.CancelAction,
-			title: localize('scmInputCancelAction', "Cancel"),
-			icon: Codicon.stopCircle,
-		}, undefined, undefined, undefined, undefined, contextKeyService, commandService);
+		this._cancelAction = new MenuItemAction(
+			{
+				id: SCMInputWidgetCommandId.CancelAction,
+				title: localize('scmInputCancelAction', 'Cancel'),
+				icon: Codicon.stopCircle
+			},
+			undefined,
+			undefined,
+			undefined,
+			undefined,
+			contextKeyService,
+			commandService
+		);
 	}
 
 	public setInput(input: ISCMInput): void {
@@ -220,27 +227,32 @@ class SCMInputWidgetToolbar extends WorkbenchToolBar {
 
 		this._disposables.value.add(menu.onDidChange(() => updateToolbar()));
 		this._disposables.value.add(input.repository.provider.onDidChangeResources(() => updateToolbar()));
-		this._disposables.value.add(this.storageService.onDidChangeValue(StorageScope.PROFILE, SCMInputWidgetStorageKey.LastActionId, this._disposables.value)(() => updateToolbar()));
+		this._disposables.value.add(
+			this.storageService.onDidChangeValue(StorageScope.PROFILE, SCMInputWidgetStorageKey.LastActionId, this._disposables.value)(() => updateToolbar())
+		);
 
 		this.actionRunner = this._disposables.value.add(new SCMInputWidgetActionRunner(input, this.storageService));
-		this._disposables.value.add(this.actionRunner.onWillRun(e => {
-			if ((this.actionRunner as SCMInputWidgetActionRunner).runningActions.size === 0) {
-				super.setActions([this._cancelAction], []);
-				this._onDidChange.fire();
-			}
-		}));
-		this._disposables.value.add(this.actionRunner.onDidRun(e => {
-			if ((this.actionRunner as SCMInputWidgetActionRunner).runningActions.size === 0) {
-				updateToolbar();
-			}
-		}));
+		this._disposables.value.add(
+			this.actionRunner.onWillRun(e => {
+				if ((this.actionRunner as SCMInputWidgetActionRunner).runningActions.size === 0) {
+					super.setActions([this._cancelAction], []);
+					this._onDidChange.fire();
+				}
+			})
+		);
+		this._disposables.value.add(
+			this.actionRunner.onDidRun(e => {
+				if ((this.actionRunner as SCMInputWidgetActionRunner).runningActions.size === 0) {
+					updateToolbar();
+				}
+			})
+		);
 
 		updateToolbar();
 	}
 }
 
 class SCMInputWidgetEditorOptions {
-
 	private readonly _onDidChange = new Emitter<void>();
 	readonly onDidChange = this._onDidChange.event;
 
@@ -250,12 +262,13 @@ class SCMInputWidgetEditorOptions {
 
 	constructor(
 		private readonly overflowWidgetsDomNode: HTMLElement,
-		private readonly configurationService: IConfigurationService) {
-
+		private readonly configurationService: IConfigurationService
+	) {
 		const onDidChangeConfiguration = Event.filter(
 			this.configurationService.onDidChangeConfiguration,
 			e => {
-				return e.affectsConfiguration('editor.accessibilitySupport') ||
+				return (
+					e.affectsConfiguration('editor.accessibilitySupport') ||
 					e.affectsConfiguration('editor.cursorBlinking') ||
 					e.affectsConfiguration('editor.cursorStyle') ||
 					e.affectsConfiguration('editor.cursorWidth') ||
@@ -266,7 +279,8 @@ class SCMInputWidgetEditorOptions {
 					e.affectsConfiguration('editor.wordWrap') ||
 					e.affectsConfiguration('editor.wordSegmenterLocales') ||
 					e.affectsConfiguration('scm.inputFontFamily') ||
-					e.affectsConfiguration('scm.inputFontSize');
+					e.affectsConfiguration('scm.inputFontSize')
+				);
 			},
 			this._disposables
 		);
@@ -291,7 +305,7 @@ class SCMInputWidgetEditorOptions {
 				vertical: 'hidden'
 			},
 			wrappingIndent: 'none',
-			wrappingStrategy: 'advanced',
+			wrappingStrategy: 'advanced'
 		};
 	}
 
@@ -307,7 +321,19 @@ class SCMInputWidgetEditorOptions {
 		const emptySelectionClipboard = this.configurationService.getValue<boolean>('editor.emptySelectionClipboard') === true;
 		const roundedSelection = this.configurationService.getValue<boolean>('editor.roundedSelection') === true;
 
-		return { ...this._getEditorLanguageConfiguration(), accessibilitySupport, cursorBlinking, cursorStyle, cursorWidth, fontFamily, fontSize, lineHeight, emptySelectionClipboard, roundedSelection, wordSegmenterLocales };
+		return {
+			...this._getEditorLanguageConfiguration(),
+			accessibilitySupport,
+			cursorBlinking,
+			cursorStyle,
+			cursorWidth,
+			fontFamily,
+			fontSize,
+			lineHeight,
+			emptySelectionClipboard,
+			roundedSelection,
+			wordSegmenterLocales
+		};
 	}
 
 	private _getEditorFontFamily(): string {
@@ -348,11 +374,9 @@ class SCMInputWidgetEditorOptions {
 		this._disposables.dispose();
 		this._onDidChange.dispose();
 	}
-
 }
 
 export class SCMInputWidget {
-
 	private static readonly ValidationTimeouts: { [severity: number]: number } = {
 		[InputValidationType.Information]: 5000,
 		[InputValidationType.Warning]: 8000,
@@ -411,7 +435,7 @@ export class SCMInputWidget {
 		this.inputEditor.setModel(textModel);
 
 		// The source control was removed, so its pending validation must not run on the disposed text model
-		this.repositoryDisposables.add(textModel.onWillDispose(() => this.input = undefined));
+		this.repositoryDisposables.add(textModel.onWillDispose(() => (this.input = undefined)));
 
 		if (this.configurationService.getValue('editor.wordBasedSuggestions', { resource: textModel.uri }) !== 'off') {
 			this.configurationService.updateValue('editor.wordBasedSuggestions', 'off', { resource: textModel.uri }, ConfigurationTarget.MEMORY);
@@ -438,35 +462,40 @@ export class SCMInputWidget {
 
 		// Keep model in sync with API
 		textModel.setValue(input.value);
-		this.repositoryDisposables.add(input.onDidChange(({ value, reason }) => {
-			const currentValue = textModel.getValue();
-			if (value === currentValue) { // circuit breaker
-				return;
-			}
+		this.repositoryDisposables.add(
+			input.onDidChange(({ value, reason }) => {
+				const currentValue = textModel.getValue();
+				if (value === currentValue) {
+					// circuit breaker
+					return;
+				}
 
-			textModel.pushStackElement();
-			textModel.pushEditOperations(null, [EditOperation.replaceMove(textModel.getFullModelRange(), value)], () => []);
+				textModel.pushStackElement();
+				textModel.pushEditOperations(null, [EditOperation.replaceMove(textModel.getFullModelRange(), value)], () => []);
 
-			const position = reason === SCMInputChangeReason.HistoryPrevious
-				? textModel.getFullModelRange().getStartPosition()
-				: textModel.getFullModelRange().getEndPosition();
-			this.inputEditor.setPosition(position);
-			this.inputEditor.revealPositionInCenterIfOutsideViewport(position);
-		}));
+				const position =
+					reason === SCMInputChangeReason.HistoryPrevious
+						? textModel.getFullModelRange().getStartPosition()
+						: textModel.getFullModelRange().getEndPosition();
+				this.inputEditor.setPosition(position);
+				this.inputEditor.revealPositionInCenterIfOutsideViewport(position);
+			})
+		);
 		this.repositoryDisposables.add(input.onDidChangeFocus(() => this.focus()));
-		this.repositoryDisposables.add(input.onDidChangeValidationMessage((e) => this.setValidation(e, { focus: true, timeout: true })));
-		this.repositoryDisposables.add(input.onDidChangeValidateInput((e) => triggerValidation()));
+		this.repositoryDisposables.add(input.onDidChangeValidationMessage(e => this.setValidation(e, { focus: true, timeout: true })));
+		this.repositoryDisposables.add(input.onDidChangeValidateInput(e => triggerValidation()));
 		this.repositoryDisposables.add(input.onDidClearValidation(() => this.clearValidation()));
 
 		// Keep API in sync with model and validate
-		this.repositoryDisposables.add(textModel.onDidChangeContent(() => {
-			input.setValue(textModel.getValue(), true);
-			triggerValidation();
-		}));
+		this.repositoryDisposables.add(
+			textModel.onDidChangeContent(() => {
+				input.setValue(textModel.getValue(), true);
+				triggerValidation();
+			})
+		);
 
 		// Aria label & placeholder text
-		const accessibilityVerbosityConfig = observableConfigValue(
-			AccessibilityVerbositySettingId.SourceControl, true, this.configurationService);
+		const accessibilityVerbosityConfig = observableConfigValue(AccessibilityVerbositySettingId.SourceControl, true, this.configurationService);
 
 		const getAriaLabel = (placeholder: string, verbosity?: boolean) => {
 			verbosity = verbosity ?? accessibilityVerbosityConfig.get();
@@ -477,13 +506,13 @@ export class SCMInputWidget {
 
 			const kbLabel = this.keybindingService.lookupKeybinding(AccessibilityCommandId.OpenAccessibilityHelp)?.getLabel();
 			return kbLabel
-				? localize('scmInput.accessibilityHelp', "{0}, Use {1} to open Source Control Accessibility Help.", placeholder, kbLabel)
-				: localize('scmInput.accessibilityHelpNoKb', "{0}, Run the Open Accessibility Help command for more information.", placeholder);
+				? localize('scmInput.accessibilityHelp', '{0}, Use {1} to open Source Control Accessibility Help.', placeholder, kbLabel)
+				: localize('scmInput.accessibilityHelpNoKb', '{0}, Run the Open Accessibility Help command for more information.', placeholder);
 		};
 
 		const getPlaceholderText = (): string => {
 			const binding = this.keybindingService.lookupKeybinding('scm.acceptInput');
-			const label = binding ? binding.getLabel() : (platform.isMacintosh ? 'Cmd+Enter' : 'Ctrl+Enter');
+			const label = binding ? binding.getLabel() : platform.isMacintosh ? 'Cmd+Enter' : 'Ctrl+Enter';
 			return format(input.placeholder, label);
 		};
 
@@ -497,32 +526,36 @@ export class SCMInputWidget {
 		this.repositoryDisposables.add(input.onDidChangePlaceholder(updatePlaceholderText));
 		this.repositoryDisposables.add(this.keybindingService.onDidUpdateKeybindings(updatePlaceholderText));
 
-		this.repositoryDisposables.add(runOnChange(accessibilityVerbosityConfig, verbosity => {
-			const placeholder = getPlaceholderText();
-			const ariaLabel = getAriaLabel(placeholder, verbosity);
+		this.repositoryDisposables.add(
+			runOnChange(accessibilityVerbosityConfig, verbosity => {
+				const placeholder = getPlaceholderText();
+				const ariaLabel = getAriaLabel(placeholder, verbosity);
 
-			this.inputEditor.updateOptions({ ariaLabel });
-		}));
+				this.inputEditor.updateOptions({ ariaLabel });
+			})
+		);
 
 		updatePlaceholderText();
 
 		// Update input template
 		let commitTemplate = '';
-		this.repositoryDisposables.add(autorun(reader => {
-			if (!input.visible) {
-				return;
-			}
+		this.repositoryDisposables.add(
+			autorun(reader => {
+				if (!input.visible) {
+					return;
+				}
 
-			const oldCommitTemplate = commitTemplate;
-			commitTemplate = input.repository.provider.commitTemplate.read(reader);
+				const oldCommitTemplate = commitTemplate;
+				commitTemplate = input.repository.provider.commitTemplate.read(reader);
 
-			const value = textModel.getValue();
-			if (value && value !== oldCommitTemplate) {
-				return;
-			}
+				const value = textModel.getValue();
+				if (value && value !== oldCommitTemplate) {
+					return;
+				}
 
-			textModel.setValue(commitTemplate);
-		}));
+				textModel.setValue(commitTemplate);
+			})
+		);
 
 		// Update input enablement
 		const updateEnablement = (enabled: boolean) => {
@@ -578,7 +611,7 @@ export class SCMInputWidget {
 		@IContextViewService private readonly contextViewService: IContextViewService,
 		@IOpenerService private readonly openerService: IOpenerService,
 		@IAccessibilityService private readonly accessibilityService: IAccessibilityService,
-		@IMarkdownRendererService private readonly markdownRendererService: IMarkdownRendererService,
+		@IMarkdownRendererService private readonly markdownRendererService: IMarkdownRendererService
 	) {
 		this.element = append(container, $('.scm-editor'));
 		this.editorContainer = append(this.element, $('.scm-editor-container'));
@@ -622,45 +655,59 @@ export class SCMInputWidget {
 		this.inputEditor = instantiationService2.createInstance(CodeEditorWidget, this.editorContainer, editorConstructionOptions, codeEditorWidgetOptions);
 		this.disposables.add(this.inputEditor);
 
-		this.disposables.add(this.inputEditor.onDidFocusEditorText(() => {
-			if (this.input?.repository) {
-				this.scmViewService.focus(this.input.repository);
-			}
-
-			this.element.classList.add('synthetic-focus');
-			this.renderValidation();
-		}));
-		this.disposables.add(this.inputEditor.onDidBlurEditorText(() => {
-			this.element.classList.remove('synthetic-focus');
-
-			setTimeout(() => {
-				if (!this.validation || !this.validationHasFocus) {
-					this.clearValidation();
+		this.disposables.add(
+			this.inputEditor.onDidFocusEditorText(() => {
+				if (this.input?.repository) {
+					this.scmViewService.focus(this.input.repository);
 				}
-			}, 0);
-		}));
 
-		this.disposables.add(this.inputEditor.onDidBlurEditorWidget(() => {
-			CopyPasteController.get(this.inputEditor)?.clearWidgets();
-			DropIntoEditorController.get(this.inputEditor)?.clearWidgets();
-		}));
+				this.element.classList.add('synthetic-focus');
+				this.renderValidation();
+			})
+		);
+		this.disposables.add(
+			this.inputEditor.onDidBlurEditorText(() => {
+				this.element.classList.remove('synthetic-focus');
+
+				setTimeout(() => {
+					if (!this.validation || !this.validationHasFocus) {
+						this.clearValidation();
+					}
+				}, 0);
+			})
+		);
+
+		this.disposables.add(
+			this.inputEditor.onDidBlurEditorWidget(() => {
+				CopyPasteController.get(this.inputEditor)?.clearWidgets();
+				DropIntoEditorController.get(this.inputEditor)?.clearWidgets();
+			})
+		);
 
 		const firstLineKey = this.contextKeyService.createKey<boolean>('scmInputIsInFirstPosition', false);
 		const lastLineKey = this.contextKeyService.createKey<boolean>('scmInputIsInLastPosition', false);
 
-		this.disposables.add(this.inputEditor.onDidChangeCursorPosition(({ position }) => {
-			const viewModel = this.inputEditor._getViewModel()!;
-			const lastLineNumber = viewModel.getLineCount();
-			const lastLineCol = viewModel.getLineLength(lastLineNumber) + 1;
-			const viewPosition = viewModel.coordinatesConverter.convertModelPositionToViewPosition(position);
-			firstLineKey.set(viewPosition.lineNumber === 1 && viewPosition.column === 1);
-			lastLineKey.set(viewPosition.lineNumber === lastLineNumber && viewPosition.column === lastLineCol);
-		}));
-		this.disposables.add(this.inputEditor.onDidScrollChange(e => {
-			this.toolbarContainer.classList.toggle('scroll-decoration', e.scrollTop > 0);
-		}));
+		this.disposables.add(
+			this.inputEditor.onDidChangeCursorPosition(({ position }) => {
+				const viewModel = this.inputEditor._getViewModel()!;
+				const lastLineNumber = viewModel.getLineCount();
+				const lastLineCol = viewModel.getLineLength(lastLineNumber) + 1;
+				const viewPosition = viewModel.coordinatesConverter.convertModelPositionToViewPosition(position);
+				firstLineKey.set(viewPosition.lineNumber === 1 && viewPosition.column === 1);
+				lastLineKey.set(viewPosition.lineNumber === lastLineNumber && viewPosition.column === lastLineCol);
+			})
+		);
+		this.disposables.add(
+			this.inputEditor.onDidScrollChange(e => {
+				this.toolbarContainer.classList.toggle('scroll-decoration', e.scrollTop > 0);
+			})
+		);
 
-		Event.filter(this.configurationService.onDidChangeConfiguration, e => e.affectsConfiguration('scm.showInputActionButton'))(() => this.layout(), this, this.disposables);
+		Event.filter(this.configurationService.onDidChangeConfiguration, e => e.affectsConfiguration('scm.showInputActionButton'))(
+			() => this.layout(),
+			this,
+			this.disposables
+		);
 
 		this.onDidChangeContentHeight = Event.signal(Event.filter(this.inputEditor.onDidContentSizeChange, e => e.contentHeightChanged, this.disposables));
 
@@ -668,7 +715,14 @@ export class SCMInputWidget {
 		this.toolbar = instantiationService2.createInstance(SCMInputWidgetToolbar, this.toolbarContainer, {
 			actionViewItemProvider: (action, options) => {
 				if (action instanceof MenuItemAction && this.toolbar.dropdownActions.length > 1) {
-					return instantiationService.createInstance(DropdownWithPrimaryActionViewItem, action, this.toolbar.dropdownAction, this.toolbar.dropdownActions, '', { actionRunner: this.toolbar.actionRunner, hoverDelegate: options.hoverDelegate });
+					return instantiationService.createInstance(
+						DropdownWithPrimaryActionViewItem,
+						action,
+						this.toolbar.dropdownAction,
+						this.toolbar.dropdownActions,
+						'',
+						{ actionRunner: this.toolbar.actionRunner, hoverDelegate: options.hoverDelegate }
+					);
 				}
 
 				return createActionViewItem(instantiationService, action, options);
@@ -683,12 +737,18 @@ export class SCMInputWidget {
 
 		const layoutScheduler = this.disposables.add(new AnimationFrameScheduler(this.element, () => this.layout()));
 		let width: number | undefined;
-		const resizeObserver = this.disposables.add(new DisposableResizeObserver('SCMInputWidget', () => {
-			if (width !== this.element.clientWidth) {
-				width = this.element.clientWidth;
-				layoutScheduler.schedule();
-			}
-		}, getWindow(this.element)));
+		const resizeObserver = this.disposables.add(
+			new DisposableResizeObserver(
+				'SCMInputWidget',
+				() => {
+					if (width !== this.element.clientWidth) {
+						width = this.element.clientWidth;
+						layoutScheduler.schedule();
+					}
+				},
+				getWindow(this.element)
+			)
+		);
 		this.disposables.add(resizeObserver.observe(this.element));
 	}
 
@@ -783,12 +843,14 @@ export class SCMInputWidget {
 					const tracker = trackFocus(element);
 					disposables.add(tracker);
 					disposables.add(tracker.onDidFocus(() => (this.validationHasFocus = true)));
-					disposables.add(tracker.onDidBlur(() => {
-						this.validationHasFocus = false;
-						this.element.style.borderBottomLeftRadius = '2px';
-						this.element.style.borderBottomRightRadius = '2px';
-						this.contextViewService.hideContextView();
-					}));
+					disposables.add(
+						tracker.onDidBlur(() => {
+							this.validationHasFocus = false;
+							this.element.style.borderBottomLeftRadius = '2px';
+							this.element.style.borderBottomRightRadius = '2px';
+							this.contextViewService.hideContextView();
+						})
+					);
 
 					const renderedMarkdown = this.markdownRendererService.render(message, {
 						actionHandler: (link, mdStr) => {
@@ -796,18 +858,24 @@ export class SCMInputWidget {
 							this.element.style.borderBottomLeftRadius = '2px';
 							this.element.style.borderBottomRightRadius = '2px';
 							this.contextViewService.hideContextView();
-						},
+						}
 					});
 					disposables.add(renderedMarkdown);
 					element.appendChild(renderedMarkdown.element);
 				}
 				const actionsContainer = append(validationContainer, $('.scm-editor-validation-actions'));
 				const actionbar = new ActionBar(actionsContainer);
-				const action = new Action('scmInputWidget.validationMessage.close', localize('label.close', "Close"), ThemeIcon.asClassName(Codicon.close), true, () => {
-					this.contextViewService.hideContextView();
-					this.element.style.borderBottomLeftRadius = '2px';
-					this.element.style.borderBottomRightRadius = '2px';
-				});
+				const action = new Action(
+					'scmInputWidget.validationMessage.close',
+					localize('label.close', 'Close'),
+					ThemeIcon.asClassName(Codicon.close),
+					true,
+					() => {
+						this.contextViewService.hideContextView();
+						this.element.style.borderBottomLeftRadius = '2px';
+						this.element.style.borderBottomRightRadius = '2px';
+					}
+				);
 				disposables.add(actionbar);
 				actionbar.push(action, { icon: true, label: false });
 
@@ -829,9 +897,7 @@ export class SCMInputWidget {
 			return 0;
 		}
 
-		return this.toolbar.dropdownActions.length === 0 ?
-			26 /* 22px action + 4px margin */ :
-			39 /* 35px action + 4px margin */;
+		return this.toolbar.dropdownActions.length === 0 ? 26 /* 22px action + 4px margin */ : 39; /* 35px action + 4px margin */
 	}
 
 	clearValidation(): void {
@@ -850,40 +916,42 @@ export class SCMInputWidget {
 	}
 }
 
-registerAction2(class extends Action2 {
-	constructor() {
-		super({
-			id: SCMInputWidgetCommandId.SetupAction,
-			title: localize('scmInputGenerateCommitMessage', "Generate Commit Message"),
-			icon: Codicon.sparkle,
-			f1: false,
-			menu: {
-				id: MenuId.SCMInputBox,
-				when: ContextKeyExpr.and(
-					ChatContextKeys.Setup.hidden.negate(),
-					ChatContextKeys.Setup.disabledInWorkspace.negate(),
-					ChatContextKeys.Setup.completed.negate(),
-					ContextKeyExpr.equals('scmProvider', 'git')
-				)
+registerAction2(
+	class extends Action2 {
+		constructor() {
+			super({
+				id: SCMInputWidgetCommandId.SetupAction,
+				title: localize('scmInputGenerateCommitMessage', 'Generate Commit Message'),
+				icon: Codicon.sparkle,
+				f1: false,
+				menu: {
+					id: MenuId.SCMInputBox,
+					when: ContextKeyExpr.and(
+						ChatContextKeys.Setup.hidden.negate(),
+						ChatContextKeys.Setup.disabledInWorkspace.negate(),
+						ChatContextKeys.Setup.completed.negate(),
+						ContextKeyExpr.equals('scmProvider', 'git')
+					)
+				}
+			});
+		}
+
+		override async run(accessor: ServicesAccessor, ...args: unknown[]): Promise<void> {
+			const commandService = accessor.get(ICommandService);
+
+			const result = await commandService.executeCommand(CHAT_SETUP_SUPPORT_ANONYMOUS_ACTION_ID, { telemetrySource: 'scm' });
+			if (!result) {
+				return;
 			}
-		});
-	}
 
-	override async run(accessor: ServicesAccessor, ...args: unknown[]): Promise<void> {
-		const commandService = accessor.get(ICommandService);
+			const command = product.defaultChatAgent?.generateCommitMessageCommand;
+			if (!command) {
+				return;
+			}
 
-		const result = await commandService.executeCommand(CHAT_SETUP_SUPPORT_ANONYMOUS_ACTION_ID, { telemetrySource: 'scm' });
-		if (!result) {
-			return;
+			await commandService.executeCommand(command, ...args);
 		}
-
-		const command = product.defaultChatAgent?.generateCommitMessageCommand;
-		if (!command) {
-			return;
-		}
-
-		await commandService.executeCommand(command, ...args);
 	}
-});
+);
 
 setupSimpleEditorSelectionStyling('.scm-view .scm-editor-container');

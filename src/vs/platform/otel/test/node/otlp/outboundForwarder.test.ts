@@ -12,27 +12,36 @@ import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/tes
 import { AbstractLogger, ILogService, LogLevel } from '../../../../log/common/log.js';
 import { ICompletedSpanData, SpanStatusCode } from '../../../common/spanData.js';
 import { IDecodeResult } from '../../../node/otlp/otlpJsonDecode.js';
-import {
-	CompositeForwarder,
-	ConsoleForwarder,
-	FileForwarder,
-	OtlpHttpForwarder,
-	resolveOtlpTracesEndpoint,
-} from '../../../node/otlp/outboundForwarder.js';
+import { CompositeForwarder, ConsoleForwarder, FileForwarder, OtlpHttpForwarder, resolveOtlpTracesEndpoint } from '../../../node/otlp/outboundForwarder.js';
 
 class CapturingLogger extends AbstractLogger implements ILogService {
 	declare readonly _serviceBrand: undefined;
 	public readonly messages: { level: string; msg: string }[] = [];
-	constructor() { super(); this.setLevel(LogLevel.Trace); }
+	constructor() {
+		super();
+		this.setLevel(LogLevel.Trace);
+	}
 	log(level: LogLevel, message: string): void {
 		this.messages.push({ level: LogLevel[level], msg: message });
 	}
-	trace(m: string) { this.log(LogLevel.Trace, m); }
-	debug(m: string) { this.log(LogLevel.Debug, m); }
-	info(m: string) { this.log(LogLevel.Info, m); }
-	warn(m: string) { this.log(LogLevel.Warning, m); }
-	error(m: string) { this.log(LogLevel.Error, m); }
-	flush() { /* noop */ }
+	trace(m: string) {
+		this.log(LogLevel.Trace, m);
+	}
+	debug(m: string) {
+		this.log(LogLevel.Debug, m);
+	}
+	info(m: string) {
+		this.log(LogLevel.Info, m);
+	}
+	warn(m: string) {
+		this.log(LogLevel.Warning, m);
+	}
+	error(m: string) {
+		this.log(LogLevel.Error, m);
+	}
+	flush() {
+		/* noop */
+	}
 }
 
 function makeSpan(name: string, spanId: string, attrs: Record<string, string | number | boolean | string[]> = {}): ICompletedSpanData {
@@ -44,7 +53,7 @@ function makeSpan(name: string, spanId: string, attrs: Record<string, string | n
 		endTime: 1_700_000_000_500,
 		status: { code: SpanStatusCode.OK },
 		attributes: attrs,
-		events: [],
+		events: []
 	};
 }
 
@@ -69,7 +78,7 @@ async function startFakeUpstream(behavior: 'ok' | 'fail' = 'ok'): Promise<IFakeU
 				body: Buffer.concat(chunks),
 				contentType: (req.headers['content-type'] ?? '').toString(),
 				auth: req.headers.authorization?.toString(),
-				path: req.url ?? '',
+				path: req.url ?? ''
 			});
 			if (behavior === 'ok') {
 				res.statusCode = 200;
@@ -89,7 +98,11 @@ async function startFakeUpstream(behavior: 'ok' | 'fail' = 'ok'): Promise<IFakeU
 	return {
 		port,
 		received,
-		dispose: () => new Promise<void>(resolve => { server.closeAllConnections(); server.close(() => resolve()); }),
+		dispose: () =>
+			new Promise<void>(resolve => {
+				server.closeAllConnections();
+				server.close(() => resolve());
+			})
 	};
 }
 
@@ -99,10 +112,15 @@ suite('platform/otel - outboundForwarder', () => {
 	test('OtlpHttpForwarder re-POSTs raw body with custom headers', async () => {
 		const upstream = await startFakeUpstream();
 		const logger = store.add(new CapturingLogger());
-		const fwd = store.add(new OtlpHttpForwarder({
-			endpoint: `http://127.0.0.1:${upstream.port}/v1/traces`,
-			headers: { 'authorization': 'Bearer test-token' },
-		}, logger));
+		const fwd = store.add(
+			new OtlpHttpForwarder(
+				{
+					endpoint: `http://127.0.0.1:${upstream.port}/v1/traces`,
+					headers: { 'authorization': 'Bearer test-token' }
+				},
+				logger
+			)
+		);
 
 		const body = Buffer.from('{"resourceSpans":[]}', 'utf8');
 		fwd.forwardRaw(body, 'application/json');
@@ -123,39 +141,45 @@ suite('platform/otel - outboundForwarder', () => {
 			captured = { input, init };
 			return new Response(undefined, { status: 200 });
 		};
-		const fwd = store.add(new OtlpHttpForwarder({
-			endpoint: 'https://collector.example.com/v1/traces',
-			headers: { authorization: 'Bearer test-token' },
-		}, logger, fetchFn));
+		const fwd = store.add(
+			new OtlpHttpForwarder(
+				{
+					endpoint: 'https://collector.example.com/v1/traces',
+					headers: { authorization: 'Bearer test-token' }
+				},
+				logger,
+				fetchFn
+			)
+		);
 		const body = Buffer.from([0, 1, 2, 255]);
 
 		fwd.forwardRaw(body, 'application/x-protobuf');
 		await fwd.flush();
 
-		deepStrictEqual({
-			url: captured?.input,
-			method: captured?.init?.method,
-			contentType: new Headers(captured?.init?.headers).get('content-type'),
-			contentLength: new Headers(captured?.init?.headers).get('content-length'),
-			authorization: new Headers(captured?.init?.headers).get('authorization'),
-			body: [...new Uint8Array(captured?.init?.body as ArrayBuffer)],
-		}, {
-			url: 'https://collector.example.com/v1/traces',
-			method: 'POST',
-			contentType: 'application/x-protobuf',
-			contentLength: '4',
-			authorization: 'Bearer test-token',
-			body: [0, 1, 2, 255],
-		});
+		deepStrictEqual(
+			{
+				url: captured?.input,
+				method: captured?.init?.method,
+				contentType: new Headers(captured?.init?.headers).get('content-type'),
+				contentLength: new Headers(captured?.init?.headers).get('content-length'),
+				authorization: new Headers(captured?.init?.headers).get('authorization'),
+				body: [...new Uint8Array(captured?.init?.body as ArrayBuffer)]
+			},
+			{
+				url: 'https://collector.example.com/v1/traces',
+				method: 'POST',
+				contentType: 'application/x-protobuf',
+				contentLength: '4',
+				authorization: 'Bearer test-token',
+				body: [0, 1, 2, 255]
+			}
+		);
 	});
 
 	test('OtlpHttpForwarder logs warning on upstream 500 and does not throw', async () => {
 		const upstream = await startFakeUpstream('fail');
 		const logger = store.add(new CapturingLogger());
-		const fwd = store.add(new OtlpHttpForwarder(
-			{ endpoint: `http://127.0.0.1:${upstream.port}/v1/traces` },
-			logger,
-		));
+		const fwd = store.add(new OtlpHttpForwarder({ endpoint: `http://127.0.0.1:${upstream.port}/v1/traces` }, logger));
 		fwd.forwardRaw(Buffer.from('{}'), 'application/json');
 		await fwd.flush();
 		await upstream.dispose();
@@ -165,9 +189,14 @@ suite('platform/otel - outboundForwarder', () => {
 	test('OtlpHttpForwarder auto-appends /v1/traces to a bare base endpoint', async () => {
 		const upstream = await startFakeUpstream();
 		const logger = store.add(new CapturingLogger());
-		const fwd = store.add(new OtlpHttpForwarder({
-			endpoint: `http://127.0.0.1:${upstream.port}`,
-		}, logger));
+		const fwd = store.add(
+			new OtlpHttpForwarder(
+				{
+					endpoint: `http://127.0.0.1:${upstream.port}`
+				},
+				logger
+			)
+		);
 
 		fwd.forwardRaw(Buffer.from('{}'), 'application/json');
 		await fwd.flush();
@@ -197,7 +226,10 @@ suite('platform/otel - outboundForwarder', () => {
 		await fs.unlink(path);
 		const lines = content.split('\n').filter(l => l.length > 0);
 		strictEqual(lines.length, 3);
-		deepStrictEqual(lines.map(l => JSON.parse(l).name), ['a', 'b', 'c']);
+		deepStrictEqual(
+			lines.map(l => JSON.parse(l).name),
+			['a', 'b', 'c']
+		);
 	});
 
 	test('FileForwarder creates missing nested parents and appends successive batches in order', async () => {
@@ -211,7 +243,10 @@ suite('platform/otel - outboundForwarder', () => {
 			await fwd.flush();
 
 			const lines = (await fs.readFile(path, 'utf8')).split('\n').filter(l => l.length > 0);
-			deepStrictEqual(lines.map(line => JSON.parse(line).name), ['a', 'b', 'c']);
+			deepStrictEqual(
+				lines.map(line => JSON.parse(line).name),
+				['a', 'b', 'c']
+			);
 		} finally {
 			await fs.rm(directory, { recursive: true, force: true });
 		}
@@ -231,30 +266,36 @@ suite('platform/otel - outboundForwarder', () => {
 			await fwd.flush();
 
 			const diagnostics = logger.messages.filter(message => message.level === 'Warning').map(message => message.msg);
-			deepStrictEqual({
-				count: diagnostics.length,
-				operation: diagnostics[0]?.match(/\bfile (\S+) failed\b/)?.[1],
-				hasCode: diagnostics.some(message => /(?:^|[ (])code=(?!unknown(?:[, )]|$))[^\s,()]+(?=[, )]|$)/.test(message)),
-				hasSyscall: diagnostics.some(message => /(?:^|[ (])syscall=/.test(message)),
-				exposesPath: diagnostics.some(message => message.includes(path)),
-				exposesSentinel: diagnostics.some(message => message.includes('synthetic-customer-user')),
-				exposesRawMessage: diagnostics.some(message => message.includes('not a directory')),
-			}, {
-				count: 1,
-				operation: 'mkdir',
-				hasCode: true,
-				hasSyscall: false,
-				exposesPath: false,
-				exposesSentinel: false,
-				exposesRawMessage: false,
-			});
+			deepStrictEqual(
+				{
+					count: diagnostics.length,
+					operation: diagnostics[0]?.match(/\bfile (\S+) failed\b/)?.[1],
+					hasCode: diagnostics.some(message => /(?:^|[ (])code=(?!unknown(?:[, )]|$))[^\s,()]+(?=[, )]|$)/.test(message)),
+					hasSyscall: diagnostics.some(message => /(?:^|[ (])syscall=/.test(message)),
+					exposesPath: diagnostics.some(message => message.includes(path)),
+					exposesSentinel: diagnostics.some(message => message.includes('synthetic-customer-user')),
+					exposesRawMessage: diagnostics.some(message => message.includes('not a directory'))
+				},
+				{
+					count: 1,
+					operation: 'mkdir',
+					hasCode: true,
+					hasSyscall: false,
+					exposesPath: false,
+					exposesSentinel: false,
+					exposesRawMessage: false
+				}
+			);
 
 			await fs.unlink(blockingParent);
 			fwd.forwardSpans(makeResult([makeSpan('recovered', '2222222222222222')]));
 			await fwd.flush();
 
 			const lines = (await fs.readFile(path, 'utf8')).split('\n').filter(l => l.length > 0);
-			deepStrictEqual(lines.map(line => JSON.parse(line).name), ['recovered']);
+			deepStrictEqual(
+				lines.map(line => JSON.parse(line).name),
+				['recovered']
+			);
 		} finally {
 			await fs.rm(directory, { recursive: true, force: true });
 		}
@@ -265,7 +306,7 @@ suite('platform/otel - outboundForwarder', () => {
 		try {
 			for (const [name, options] of [
 				['default', { filePath: join(directory, 'default', 'spans.jsonl') }],
-				['false', { filePath: join(directory, 'false', 'spans.jsonl'), createParentDirectories: false }],
+				['false', { filePath: join(directory, 'false', 'spans.jsonl'), createParentDirectories: false }]
 			] as const) {
 				const logger = store.add(new CapturingLogger());
 				const fwd = store.add(new FileForwarder(options, logger));
@@ -273,23 +314,26 @@ suite('platform/otel - outboundForwarder', () => {
 				await fwd.flush();
 
 				const diagnostics = logger.messages.filter(message => message.level === 'Warning').map(message => message.msg);
-				deepStrictEqual({
-					count: diagnostics.length,
-					operation: diagnostics[0]?.match(/\bfile (\S+) failed\b/)?.[1],
-					hasCode: diagnostics.some(message => /(?:^|[ (])code=(?!unknown(?:[, )]|$))[^\s,()]+(?=[, )]|$)/.test(message)),
-					hasSyscall: diagnostics.some(message => /(?:^|[ (])syscall=/.test(message)),
-					exposesPath: diagnostics.some(message => message.includes(options.filePath)),
-					exposesSentinel: diagnostics.some(message => message.includes('vscode-otel-forwarder-')),
-					exposesRawMessage: diagnostics.some(message => message.includes('no such file')),
-				}, {
-					count: 1,
-					operation: 'append',
-					hasCode: true,
-					hasSyscall: false,
-					exposesPath: false,
-					exposesSentinel: false,
-					exposesRawMessage: false,
-				});
+				deepStrictEqual(
+					{
+						count: diagnostics.length,
+						operation: diagnostics[0]?.match(/\bfile (\S+) failed\b/)?.[1],
+						hasCode: diagnostics.some(message => /(?:^|[ (])code=(?!unknown(?:[, )]|$))[^\s,()]+(?=[, )]|$)/.test(message)),
+						hasSyscall: diagnostics.some(message => /(?:^|[ (])syscall=/.test(message)),
+						exposesPath: diagnostics.some(message => message.includes(options.filePath)),
+						exposesSentinel: diagnostics.some(message => message.includes('vscode-otel-forwarder-')),
+						exposesRawMessage: diagnostics.some(message => message.includes('no such file'))
+					},
+					{
+						count: 1,
+						operation: 'append',
+						hasCode: true,
+						hasSyscall: false,
+						exposesPath: false,
+						exposesSentinel: false,
+						exposesRawMessage: false
+					}
+				);
 				await rejects(fs.access(options.filePath), { code: 'ENOENT' });
 				await rejects(fs.access(join(directory, name)), { code: 'ENOENT' });
 			}
@@ -308,7 +352,10 @@ suite('platform/otel - outboundForwarder', () => {
 			await fwd.flush();
 
 			const lines = (await fs.readFile(path, 'utf8')).split('\n').filter(l => l.length > 0);
-			deepStrictEqual(lines.map(line => JSON.parse(line).name), ['existing', 'appended']);
+			deepStrictEqual(
+				lines.map(line => JSON.parse(line).name),
+				['existing', 'appended']
+			);
 		} finally {
 			await fs.rm(directory, { recursive: true, force: true });
 		}
@@ -319,15 +366,18 @@ suite('platform/otel - outboundForwarder', () => {
 		const fwd = store.add(new FileForwarder({ filePath: path }, store.add(new CapturingLogger())));
 		fwd.forwardSpans(makeResult([]));
 		await fwd.flush();
-		await fs.access(path).then(() => fs.unlink(path)).catch(() => undefined);
+		await fs
+			.access(path)
+			.then(() => fs.unlink(path))
+			.catch(() => undefined);
 	});
 
 	test('ConsoleForwarder logs one info per span', () => {
 		const logger = store.add(new CapturingLogger());
 		const fwd = store.add(new ConsoleForwarder(logger));
-		fwd.forwardSpans(makeResult([
-			makeSpan('invoke_agent copilot', '1111111111111111', { 'gen_ai.operation.name': 'invoke_agent', 'gen_ai.request.model': 'gpt-4o' }),
-		]));
+		fwd.forwardSpans(
+			makeResult([makeSpan('invoke_agent copilot', '1111111111111111', { 'gen_ai.operation.name': 'invoke_agent', 'gen_ai.request.model': 'gpt-4o' })])
+		);
 		const info = logger.messages.filter(m => m.level === 'Info');
 		strictEqual(info.length, 1);
 		ok(info[0].msg.includes('invoke_agent copilot'));
@@ -339,10 +389,18 @@ suite('platform/otel - outboundForwarder', () => {
 	test('CompositeForwarder fans out forwardRaw and forwardSpans', async () => {
 		const calls: string[] = [];
 		const child = (name: string) => ({
-			forwardRaw: () => { calls.push(`${name}.raw`); },
-			forwardSpans: () => { calls.push(`${name}.spans`); },
-			flush: async () => { calls.push(`${name}.flush`); },
-			dispose: () => { calls.push(`${name}.dispose`); },
+			forwardRaw: () => {
+				calls.push(`${name}.raw`);
+			},
+			forwardSpans: () => {
+				calls.push(`${name}.spans`);
+			},
+			flush: async () => {
+				calls.push(`${name}.flush`);
+			},
+			dispose: () => {
+				calls.push(`${name}.dispose`);
+			}
 		});
 
 		const a = child('a');
@@ -352,11 +410,7 @@ suite('platform/otel - outboundForwarder', () => {
 		composite.forwardSpans(makeResult([]));
 		await composite.flush();
 
-		deepStrictEqual(calls, [
-			'a.raw', 'b.raw',
-			'a.spans', 'b.spans',
-			'a.flush', 'b.flush',
-		]);
+		deepStrictEqual(calls, ['a.raw', 'b.raw', 'a.spans', 'b.spans', 'a.flush', 'b.flush']);
 		// dispose happens via store teardown
 	});
 });

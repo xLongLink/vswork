@@ -27,10 +27,7 @@ export interface IHoverDelegate2 {
 	 * @param groupId The group ID of the hover. If the group ID is the same as the currently shown
 	 * hover, the hover will be shown immediately, skipping the delay.
 	 */
-	showDelayedHover(
-		options: IHoverOptions,
-		lifecycleOptions: Pick<IHoverLifecycleOptions, 'groupId'>,
-	): IHoverWidget | undefined;
+	showDelayedHover(options: IHoverOptions, lifecycleOptions: Pick<IHoverLifecycleOptions, 'groupId'>): IHoverWidget | undefined;
 
 	/**
 	 * A simple wrapper around showDelayedHover that includes listening to events on the
@@ -49,7 +46,7 @@ export interface IHoverDelegate2 {
 	setupDelayedHover(
 		target: HTMLElement,
 		hoverOptions: (() => IDelayedHoverOptions) | IDelayedHoverOptions,
-		lifecycleOptions?: IHoverLifecycleOptions,
+		lifecycleOptions?: IHoverLifecycleOptions
 	): IDisposable;
 
 	/**
@@ -72,7 +69,7 @@ export interface IHoverDelegate2 {
 	setupDelayedHoverAtMouse(
 		target: HTMLElement,
 		hoverOptions: (() => IDelayedHoverAtMouseOptions) | IDelayedHoverAtMouseOptions,
-		lifecycleOptions?: IHoverLifecycleOptions,
+		lifecycleOptions?: IHoverLifecycleOptions
 	): IDisposable;
 
 	/**
@@ -96,10 +93,7 @@ export interface IHoverDelegate2 {
 	 * });
 	 * ```
 	 */
-	showInstantHover(
-		options: IHoverOptions,
-		focus?: boolean
-	): IHoverWidget | undefined;
+	showInstantHover(options: IHoverOptions, focus?: boolean): IHoverWidget | undefined;
 
 	/**
 	 * Hides the hover if it was visible. This call will be ignored if the hover is currently
@@ -129,7 +123,12 @@ export interface IHoverDelegate2 {
 	 * @deprecated Use {@link setupDelayedHover} or {@link setupDelayedHoverAtMouse} instead where
 	 * possible.
 	 */
-	setupManagedHover(hoverDelegate: IHoverDelegate, targetElement: HTMLElement, content: IManagedHoverContentOrFactory, options?: IManagedHoverOptions): IManagedHover;
+	setupManagedHover(
+		hoverDelegate: IHoverDelegate,
+		targetElement: HTMLElement,
+		content: IManagedHoverContentOrFactory,
+		options?: IManagedHoverOptions
+	): IManagedHover;
 
 	/**
 	 * Shows the hover for the given element if one has been setup.
@@ -157,7 +156,7 @@ export const enum HoverStyle {
 	/**
 	 * The hover is anchored to the bottom right of the cursor's location.
 	 */
-	Mouse = 2,
+	Mouse = 2
 }
 
 export interface IHoverOptions {

@@ -26,37 +26,36 @@ export function isTeamProvidedVisible(team: boolean | undefined, organizationMan
 
 /** The tag text shown for a plugin or marketplace the user's GitHub Team provides. */
 export function getTeamProvidedLabel(): string {
-	return localize('teamProvidedLabel', "Managed by your GitHub Team");
+	return localize('teamProvidedLabel', 'Managed by your GitHub Team');
 }
 
 /** The quick pick description for a marketplace the user's GitHub Team provides. */
 export function getTeamProvidedMarketplaceDescription(): string {
-	return localize('teamProvidedMarketplaceDescription', "Managed by GitHub Team");
+	return localize('teamProvidedMarketplaceDescription', 'Managed by GitHub Team');
 }
 
 /** Explains that a plugin is assigned by the user's GitHub Team without restricting it. */
 export function getTeamProvidedPluginTooltip(): string {
-	return localize('teamProvidedPluginTooltip', "Assigned by your GitHub Team. You can still enable or disable it.");
+	return localize('teamProvidedPluginTooltip', 'Assigned by your GitHub Team. You can still enable or disable it.');
 }
 
 /** Explains that a marketplace is provided by the user's GitHub Team. */
 export function getTeamProvidedMarketplaceTooltip(): string {
-	return localize('teamProvidedMarketplaceTooltip', "Provided by your GitHub Team.");
+	return localize('teamProvidedMarketplaceTooltip', 'Provided by your GitHub Team.');
 }
 
 /** Appends the Team label to a marketplace name where a tag can't be shown, such as a menu item. */
 export function getTeamProvidedMarketplaceName(name: string): string {
-	return localize('teamProvidedMarketplaceName', "{0} (Managed by GitHub Team)", name);
+	return localize('teamProvidedMarketplaceName', '{0} (Managed by GitHub Team)', name);
 }
 
 /** Appends the Team explanation to a plugin row's accessible label, so screen readers hear what the tag shows. */
 export function withTeamProvidedPluginAriaLabel(label: string, teamProvided: boolean): string {
-	return teamProvided ? localize('teamProvidedAriaLabel', "{0}. {1}", label, getTeamProvidedPluginTooltip()) : label;
+	return teamProvided ? localize('teamProvidedAriaLabel', '{0}. {1}', label, getTeamProvidedPluginTooltip()) : label;
 }
 
 /** The "Managed by your GitHub Team" tag shown next to the name of a plugin or marketplace the user's GitHub Team provides. */
 export class TeamProvidedTag extends Disposable {
-
 	private readonly element: HTMLElement;
 	private tooltip = '';
 
@@ -65,7 +64,9 @@ export class TeamProvidedTag extends Disposable {
 		this.element = DOM.append(container, $('.inline-badge.team-provided-tag'));
 		DOM.append(this.element, $(`span${ThemeIcon.asCSSSelector(Codicon.shield)}`, { 'aria-hidden': 'true' }));
 		DOM.append(this.element, $('span')).textContent = getTeamProvidedLabel();
-		this._register(hoverService.setupDelayedHover(this.element, () => ({ content: this.tooltip, style: HoverStyle.Pointer }), teamProvidedHoverLifecycleOptions));
+		this._register(
+			hoverService.setupDelayedHover(this.element, () => ({ content: this.tooltip, style: HoverStyle.Pointer }), teamProvidedHoverLifecycleOptions)
+		);
 		this.update(undefined);
 	}
 

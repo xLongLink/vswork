@@ -23,7 +23,10 @@ export interface ISessionGridSlot {
 }
 
 /** A one-time change of the grid's geometry, delivered with its panes; a `reordered` swap's panes already give them swapped. */
-export type SessionGridRequest = { readonly type: 'arrange' | 'even' } | { readonly type: 'swap'; readonly first: string; readonly second: string; readonly reordered: boolean } | { readonly type: 'restore'; readonly grid: ISerializedGrid };
+export type SessionGridRequest =
+	| { readonly type: 'arrange' | 'even' }
+	| { readonly type: 'swap'; readonly first: string; readonly second: string; readonly reordered: boolean }
+	| { readonly type: 'restore'; readonly grid: ISerializedGrid };
 
 /**
  * A session view hosted by the Sessions part, as seen by services and actions.
@@ -69,7 +72,12 @@ export interface ISessionView {
 	 * {@link ISelectWorkspaceOptions.expectedSelectionId}.
 	 */
 	getWorkspaceSelectionId(): number | undefined;
-	applyDraft(draft: IAgentsWindowDraft, folderUri: URI | undefined, options: ISelectWorkspaceOptions, token: CancellationToken): Promise<WorkspaceSelectionResult>;
+	applyDraft(
+		draft: IAgentsWindowDraft,
+		folderUri: URI | undefined,
+		options: ISelectWorkspaceOptions,
+		token: CancellationToken
+	): Promise<WorkspaceSelectionResult>;
 	selectNoWorkspace(options?: ISelectNoWorkspaceOptions): WorkspaceSelectionResult;
 	/** Starts in the environment of a provider's sessions, as choosing it in the Environment picker does. */
 	selectEnvironment(providerId: string): WorkspaceSelectionResult;
@@ -115,7 +123,12 @@ export interface ISessionsPartService {
 	 * visible sessions or active session change. The part is a passive renderer:
 	 * it does not observe the model itself.
 	 */
-	updatePanes(panes: readonly ISessionGridPane[], activePane: ISessionGridPane | undefined, slots?: readonly ISessionGridSlot[], request?: SessionGridRequest): void;
+	updatePanes(
+		panes: readonly ISessionGridPane[],
+		activePane: ISessionGridPane | undefined,
+		slots?: readonly ISessionGridSlot[],
+		request?: SessionGridRequest
+	): void;
 
 	getGridLayout(): ISerializedGrid | undefined;
 	/** The pane at `index` in visual grid order (`-1` for the last), including the new-session slot's, or `undefined` if absent. */

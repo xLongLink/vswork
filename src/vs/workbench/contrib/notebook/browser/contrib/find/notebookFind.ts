@@ -13,7 +13,15 @@ import { ICodeEditorService } from '../../../../../../editor/browser/services/co
 import { EditorOption } from '../../../../../../editor/common/config/editorOptions.js';
 import { EditorContextKeys } from '../../../../../../editor/common/editorContextKeys.js';
 import { ITextModel } from '../../../../../../editor/common/model.js';
-import { FindStartFocusAction, getSelectionSearchString, IFindStartOptions, NextMatchFindAction, PreviousMatchFindAction, StartFindAction, StartFindReplaceAction } from '../../../../../../editor/contrib/find/browser/findController.js';
+import {
+	FindStartFocusAction,
+	getSelectionSearchString,
+	IFindStartOptions,
+	NextMatchFindAction,
+	PreviousMatchFindAction,
+	StartFindAction,
+	StartFindReplaceAction
+} from '../../../../../../editor/contrib/find/browser/findController.js';
 import { localize2 } from '../../../../../../nls.js';
 import { Action2, registerAction2 } from '../../../../../../platform/actions/common/actions.js';
 
@@ -31,58 +39,66 @@ import { CONTEXT_FIND_WIDGET_VISIBLE } from '../../../../../../editor/contrib/fi
 
 registerNotebookContribution(NotebookFindContrib.id, NotebookFindContrib);
 
-registerAction2(class extends Action2 {
-	constructor() {
-		super({
-			id: 'notebook.hideFind',
-			title: localize2('notebookActions.hideFind', 'Hide Find in Notebook'),
-			keybinding: {
-				when: ContextKeyExpr.and(NOTEBOOK_EDITOR_FOCUSED, CONTEXT_FIND_WIDGET_VISIBLE),
-				primary: KeyCode.Escape,
-				weight: KeybindingWeight.EditorContrib + 5
-			}
-		});
-	}
-
-	async run(accessor: ServicesAccessor): Promise<void> {
-		const editorService = accessor.get(IEditorService);
-		const editor = getNotebookEditorFromEditorPane(editorService.activeEditorPane);
-
-		if (!editor) {
-			return;
+registerAction2(
+	class extends Action2 {
+		constructor() {
+			super({
+				id: 'notebook.hideFind',
+				title: localize2('notebookActions.hideFind', 'Hide Find in Notebook'),
+				keybinding: {
+					when: ContextKeyExpr.and(NOTEBOOK_EDITOR_FOCUSED, CONTEXT_FIND_WIDGET_VISIBLE),
+					primary: KeyCode.Escape,
+					weight: KeybindingWeight.EditorContrib + 5
+				}
+			});
 		}
 
-		const controller = editor.getContribution<NotebookFindContrib>(NotebookFindContrib.id);
-		controller.hide();
-		editor.focus();
-	}
-});
+		async run(accessor: ServicesAccessor): Promise<void> {
+			const editorService = accessor.get(IEditorService);
+			const editor = getNotebookEditorFromEditorPane(editorService.activeEditorPane);
 
-registerAction2(class extends NotebookMultiCellAction {
-	constructor() {
-		super({
-			id: 'notebook.find',
-			title: localize2('notebookActions.findInNotebook', 'Find in Notebook'),
-			keybinding: {
-				when: ContextKeyExpr.and(NOTEBOOK_EDITOR_FOCUSED, ContextKeyExpr.or(NOTEBOOK_IS_ACTIVE_EDITOR, INTERACTIVE_WINDOW_IS_ACTIVE_EDITOR), EditorContextKeys.focus.toNegated()),
-				primary: KeyCode.KeyF | KeyMod.CtrlCmd,
-				weight: KeybindingWeight.WorkbenchContrib
+			if (!editor) {
+				return;
 			}
-		});
+
+			const controller = editor.getContribution<NotebookFindContrib>(NotebookFindContrib.id);
+			controller.hide();
+			editor.focus();
+		}
 	}
+);
 
-	async runWithContext(accessor: ServicesAccessor, context: INotebookCommandContext): Promise<void> {
-		const editorService = accessor.get(IEditorService);
-		const editor = getNotebookEditorFromEditorPane(editorService.activeEditorPane);
-
-		if (!editor) {
-			return;
+registerAction2(
+	class extends NotebookMultiCellAction {
+		constructor() {
+			super({
+				id: 'notebook.find',
+				title: localize2('notebookActions.findInNotebook', 'Find in Notebook'),
+				keybinding: {
+					when: ContextKeyExpr.and(
+						NOTEBOOK_EDITOR_FOCUSED,
+						ContextKeyExpr.or(NOTEBOOK_IS_ACTIVE_EDITOR, INTERACTIVE_WINDOW_IS_ACTIVE_EDITOR),
+						EditorContextKeys.focus.toNegated()
+					),
+					primary: KeyCode.KeyF | KeyMod.CtrlCmd,
+					weight: KeybindingWeight.WorkbenchContrib
+				}
+			});
 		}
 
-		const controller = editor.getContribution<NotebookFindContrib>(NotebookFindContrib.id);
-		controller.show(undefined, { findScope: { findScopeType: NotebookFindScopeType.None } });
+		async runWithContext(accessor: ServicesAccessor, context: INotebookCommandContext): Promise<void> {
+			const editorService = accessor.get(IEditorService);
+			const editor = getNotebookEditorFromEditorPane(editorService.activeEditorPane);
+
+			if (!editor) {
+				return;
+			}
+
+			const controller = editor.getContribution<NotebookFindContrib>(NotebookFindContrib.id);
+			controller.show(undefined, { findScope: { findScopeType: NotebookFindScopeType.None } });
+		}
 	}
-});
+);
 
 function notebookContainsTextModel(uri: URI, textModel: ITextModel) {
 	if (textModel.uri.scheme === Schemas.vscodeNotebookCell) {
@@ -141,7 +157,12 @@ function isNotebookEditorValidForSearch(accessor: ServicesAccessor, editor: INot
 	return true;
 }
 
-function openFindWidget(controller: NotebookFindContrib | undefined, editor: INotebookEditor | undefined, codeEditor: ICodeEditor | undefined, focusWidget: boolean = true) {
+function openFindWidget(
+	controller: NotebookFindContrib | undefined,
+	editor: INotebookEditor | undefined,
+	codeEditor: ICodeEditor | undefined,
+	focusWidget: boolean = true
+) {
 	if (!editor || !codeEditor || !controller) {
 		return false;
 	}
@@ -273,47 +294,44 @@ PreviousMatchFindAction.addImplementation(100, (accessor: ServicesAccessor, code
 
 // Widget-focused keybindings - these handle F3/Shift+F3 when the notebook find widget has focus
 // This follows the same pattern as the text editor which has separate keybindings for widget focus
-registerAction2(class extends Action2 {
-	constructor() {
-		super({
-			id: 'notebook.findNext.fromWidget',
-			title: localize2('notebook.findNext.fromWidget', 'Find Next'),
-			keybinding: {
-				when: ContextKeyExpr.and(
-					NOTEBOOK_EDITOR_FOCUSED,
-					CONTEXT_FIND_WIDGET_VISIBLE
-				),
-				primary: KeyCode.F3,
-				mac: { primary: KeyMod.CtrlCmd | KeyCode.KeyG, secondary: [KeyCode.F3] },
-				weight: KeybindingWeight.WorkbenchContrib + 1
-			}
-		});
-	}
+registerAction2(
+	class extends Action2 {
+		constructor() {
+			super({
+				id: 'notebook.findNext.fromWidget',
+				title: localize2('notebook.findNext.fromWidget', 'Find Next'),
+				keybinding: {
+					when: ContextKeyExpr.and(NOTEBOOK_EDITOR_FOCUSED, CONTEXT_FIND_WIDGET_VISIBLE),
+					primary: KeyCode.F3,
+					mac: { primary: KeyMod.CtrlCmd | KeyCode.KeyG, secondary: [KeyCode.F3] },
+					weight: KeybindingWeight.WorkbenchContrib + 1
+				}
+			});
+		}
 
-	async run(accessor: ServicesAccessor): Promise<void> {
-		return runFind(accessor, true);
+		async run(accessor: ServicesAccessor): Promise<void> {
+			return runFind(accessor, true);
+		}
 	}
-});
+);
 
-registerAction2(class extends Action2 {
-	constructor() {
-		super({
-			id: 'notebook.findPrevious.fromWidget',
-			title: localize2('notebook.findPrevious.fromWidget', 'Find Previous'),
-			keybinding: {
-				when: ContextKeyExpr.and(
-					NOTEBOOK_EDITOR_FOCUSED,
-					CONTEXT_FIND_WIDGET_VISIBLE
-				),
-				primary: KeyMod.Shift | KeyCode.F3,
-				mac: { primary: KeyMod.CtrlCmd | KeyMod.Shift | KeyCode.KeyG, secondary: [KeyMod.Shift | KeyCode.F3] },
-				weight: KeybindingWeight.WorkbenchContrib + 1
-			}
-		});
+registerAction2(
+	class extends Action2 {
+		constructor() {
+			super({
+				id: 'notebook.findPrevious.fromWidget',
+				title: localize2('notebook.findPrevious.fromWidget', 'Find Previous'),
+				keybinding: {
+					when: ContextKeyExpr.and(NOTEBOOK_EDITOR_FOCUSED, CONTEXT_FIND_WIDGET_VISIBLE),
+					primary: KeyMod.Shift | KeyCode.F3,
+					mac: { primary: KeyMod.CtrlCmd | KeyMod.Shift | KeyCode.KeyG, secondary: [KeyMod.Shift | KeyCode.F3] },
+					weight: KeybindingWeight.WorkbenchContrib + 1
+				}
+			});
+		}
+
+		async run(accessor: ServicesAccessor): Promise<void> {
+			return runFind(accessor, false);
+		}
 	}
-
-	async run(accessor: ServicesAccessor): Promise<void> {
-		return runFind(accessor, false);
-	}
-});
-
+);

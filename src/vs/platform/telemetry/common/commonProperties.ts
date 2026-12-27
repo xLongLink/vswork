@@ -27,7 +27,7 @@ export function resolveCommonProperties(
 	devDeviceId: string | undefined,
 	isInternalTelemetry: boolean,
 	releaseDate: string | undefined,
-	product?: string,
+	product?: string
 ): ICommonProperties {
 	const result: ICommonProperties = Object.create(null);
 

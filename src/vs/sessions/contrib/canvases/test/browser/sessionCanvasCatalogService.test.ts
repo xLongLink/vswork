@@ -18,7 +18,6 @@ function ids(canvases: readonly ISessionCanvasDefinition[]): string[] {
 }
 
 suite('SessionCanvasCatalogService', () => {
-
 	const disposables = ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('remembers the listed canvas types that can start a session across restarts, replacing them with each listing', () => {
@@ -29,16 +28,19 @@ suite('SessionCanvasCatalogService', () => {
 			canvas('board', { displayName: 'Board' }),
 			canvas('needs-input', { requiresInput: true }),
 			canvas('project-only', { extensionSource: 'project' }),
-			canvas('agenda', { extensionId: 'plugin-ext', extensionSource: 'plugin', displayName: 'Agenda' }),
+			canvas('agenda', { extensionId: 'plugin-ext', extensionSource: 'plugin', displayName: 'Agenda' })
 		]);
 		const listed = ids(catalog.entries.get());
 		catalog.replace([canvas('board', { displayName: 'Board v2' })]);
 		const restored = disposables.add(new SessionCanvasCatalogService(storage));
 
-		assert.deepStrictEqual({ initial, listed, afterRestart: ids(restored.entries.get()) }, {
-			initial: [],
-			listed: ['plugin-ext/agenda:Agenda', 'ext/board:Board'],
-			afterRestart: ['ext/board:Board v2'],
-		});
+		assert.deepStrictEqual(
+			{ initial, listed, afterRestart: ids(restored.entries.get()) },
+			{
+				initial: [],
+				listed: ['plugin-ext/agenda:Agenda', 'ext/board:Board'],
+				afterRestart: ['ext/board:Board v2']
+			}
+		);
 	});
 });

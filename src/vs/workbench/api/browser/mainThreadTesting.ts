@@ -19,69 +19,104 @@ import { ITestProfileService } from '../../contrib/testing/common/testProfileSer
 import { LiveTestResult } from '../../contrib/testing/common/testResult.js';
 import { ITestResultService } from '../../contrib/testing/common/testResultService.js';
 import { IMainThreadTestController, ITestService } from '../../contrib/testing/common/testService.js';
-import { CoverageDetails, ExtensionRunTestsRequest, IFileCoverage, ITestItem, ITestMessage, ITestRunProfile, ITestRunTask, ResolvedTestRunRequest, TestControllerCapability, TestResultState, TestRunProfileBitset, TestsDiffOp } from '../../contrib/testing/common/testTypes.js';
+import {
+	CoverageDetails,
+	ExtensionRunTestsRequest,
+	IFileCoverage,
+	ITestItem,
+	ITestMessage,
+	ITestRunProfile,
+	ITestRunTask,
+	ResolvedTestRunRequest,
+	TestControllerCapability,
+	TestResultState,
+	TestRunProfileBitset,
+	TestsDiffOp
+} from '../../contrib/testing/common/testTypes.js';
 import { SerializableObjectWithBuffers } from '../../services/extensions/common/proxyIdentifier.js';
 import { IExtHostContext, extHostNamedCustomer } from '../../services/extensions/common/extHostCustomers.js';
-import { ExtHostContext, ExtHostTestingShape, ILocationDto, ITestControllerPatch, MainContext, MainThreadTestingShape, TestRunUpdate } from '../common/extHost.protocol.js';
+import {
+	ExtHostContext,
+	ExtHostTestingShape,
+	ILocationDto,
+	ITestControllerPatch,
+	MainContext,
+	MainThreadTestingShape,
+	TestRunUpdate
+} from '../common/extHost.protocol.js';
 
 @extHostNamedCustomer(MainContext.MainThreadTesting)
 export class MainThreadTesting extends Disposable implements MainThreadTestingShape {
 	private readonly proxy: ExtHostTestingShape;
 	private readonly diffListener = this._register(new MutableDisposable());
-	private readonly testProviderRegistrations = new Map<string, {
-		instance: IMainThreadTestController;
-		label: ISettableObservable<string>;
-		capabilities: ISettableObservable<TestControllerCapability>;
-		disposable: IDisposable;
-	}>();
+	private readonly testProviderRegistrations = new Map<
+		string,
+		{
+			instance: IMainThreadTestController;
+			label: ISettableObservable<string>;
+			capabilities: ISettableObservable<TestControllerCapability>;
+			disposable: IDisposable;
+		}
+	>();
 
 	constructor(
 		extHostContext: IExtHostContext,
 		@IUriIdentityService private readonly uriIdentityService: IUriIdentityService,
 		@ITestService private readonly testService: ITestService,
 		@ITestProfileService private readonly testProfiles: ITestProfileService,
-		@ITestResultService private readonly resultService: ITestResultService,
+		@ITestResultService private readonly resultService: ITestResultService
 	) {
 		super();
 		this.proxy = extHostContext.getProxy(ExtHostContext.ExtHostTesting);
 
-		this._register(this.testService.registerExtHost({
-			provideTestFollowups: (req, token) => this.proxy.$provideTestFollowups(req, token),
-			executeTestFollowup: id => this.proxy.$executeTestFollowup(id),
-			disposeTestFollowups: ids => this.proxy.$disposeTestFollowups(ids),
-			getTestsRelatedToCode: (uri, position, token) => this.proxy.$getTestsRelatedToCode(uri, position, token),
-		}));
+		this._register(
+			this.testService.registerExtHost({
+				provideTestFollowups: (req, token) => this.proxy.$provideTestFollowups(req, token),
+				executeTestFollowup: id => this.proxy.$executeTestFollowup(id),
+				disposeTestFollowups: ids => this.proxy.$disposeTestFollowups(ids),
+				getTestsRelatedToCode: (uri, position, token) => this.proxy.$getTestsRelatedToCode(uri, position, token)
+			})
+		);
 
-		this._register(this.testService.onDidCancelTestRun(({ runId, taskId }) => {
-			this.proxy.$cancelExtensionTestRun(runId, taskId);
-		}));
+		this._register(
+			this.testService.onDidCancelTestRun(({ runId, taskId }) => {
+				this.proxy.$cancelExtensionTestRun(runId, taskId);
+			})
+		);
 
-		this._register(Event.debounce(testProfiles.onDidChange, (_last, e) => e)(() => {
-			const obj: Record</* controller id */string, /* profile id */ number[]> = {};
-			for (const group of [TestRunProfileBitset.Run, TestRunProfileBitset.Debug, TestRunProfileBitset.Coverage]) {
-				for (const profile of this.testProfiles.getGroupDefaultProfiles(group)) {
-					obj[profile.controllerId] ??= [];
-					obj[profile.controllerId].push(profile.profileId);
-				}
-			}
-
-			this.proxy.$setDefaultRunProfiles(obj);
-		}));
-
-		this._register(resultService.onResultsChanged(evt => {
-			if ('completed' in evt) {
-				const serialized = evt.completed.toJSONWithMessages();
-				if (serialized) {
-					this.proxy.$publishTestResults([serialized]);
-				}
-			} else if ('removed' in evt) {
-				evt.removed.forEach(r => {
-					if (r instanceof LiveTestResult) {
-						this.proxy.$disposeRun(r.id);
+		this._register(
+			Event.debounce(
+				testProfiles.onDidChange,
+				(_last, e) => e
+			)(() => {
+				const obj: Record</* controller id */ string, /* profile id */ number[]> = {};
+				for (const group of [TestRunProfileBitset.Run, TestRunProfileBitset.Debug, TestRunProfileBitset.Coverage]) {
+					for (const profile of this.testProfiles.getGroupDefaultProfiles(group)) {
+						obj[profile.controllerId] ??= [];
+						obj[profile.controllerId].push(profile.profileId);
 					}
-				});
-			}
-		}));
+				}
+
+				this.proxy.$setDefaultRunProfiles(obj);
+			})
+		);
+
+		this._register(
+			resultService.onResultsChanged(evt => {
+				if ('completed' in evt) {
+					const serialized = evt.completed.toJSONWithMessages();
+					if (serialized) {
+						this.proxy.$publishTestResults([serialized]);
+					}
+				} else if ('removed' in evt) {
+					evt.removed.forEach(r => {
+						if (r instanceof LiveTestResult) {
+							this.proxy.$disposeRun(r.id);
+						}
+					});
+				}
+			})
+		);
 	}
 
 	/**
@@ -145,7 +180,13 @@ export class MainThreadTesting extends Disposable implements MainThreadTestingSh
 						this.$appendTestMessagesInRun(runId, update.taskId, update.testId, update.messages);
 						break;
 					case 'output':
-						this.$appendOutputToRun(runId, update.taskId, typeof update.output === 'string' ? VSBuffer.fromString(update.output) : update.output, update.location, update.testId);
+						this.$appendOutputToRun(
+							runId,
+							update.taskId,
+							typeof update.output === 'string' ? VSBuffer.fromString(update.output) : update.output,
+							update.location,
+							update.testId
+						);
 						break;
 				}
 			} catch (error) {
@@ -155,8 +196,12 @@ export class MainThreadTesting extends Disposable implements MainThreadTestingSh
 	}
 
 	$addTestsToRun(controllerId: string, runId: string, tests: ITestItem.Serialized[]): void {
-		this.withLiveRun(runId, r => r.addTestChainToRun(controllerId,
-			tests.map(t => ITestItem.deserialize(this.uriIdentityService, t))));
+		this.withLiveRun(runId, r =>
+			r.addTestChainToRun(
+				controllerId,
+				tests.map(t => ITestItem.deserialize(this.uriIdentityService, t))
+			)
+		);
 	}
 
 	/**
@@ -175,8 +220,8 @@ export class MainThreadTesting extends Disposable implements MainThreadTestingSh
 				let value = task.coverage.read(undefined);
 				if (!value) {
 					value = new TestCoverage(run, taskId, this.uriIdentityService, {
-						getCoverageDetails: (id, testId, token) => this.proxy.$getCoverageDetails(id, testId, token)
-							.then(r => r.map(CoverageDetails.deserialize)),
+						getCoverageDetails: (id, testId, token) =>
+							this.proxy.$getCoverageDetails(id, testId, token).then(r => r.map(CoverageDetails.deserialize))
 					});
 					value.append(deserialized, tx);
 					(task.coverage as ISettableObservable<TestCoverage>).set(value, tx);
@@ -234,7 +279,6 @@ export class MainThreadTesting extends Disposable implements MainThreadTestingSh
 		this.withLiveRun(runId, r => r.appendOutput(output, taskId, location, testId));
 	}
 
-
 	/**
 	 * @inheritdoc
 	 */
@@ -264,12 +308,13 @@ export class MainThreadTesting extends Disposable implements MainThreadTestingSh
 			runTests: (reqs, token) => this.proxy.$runControllerTests(reqs, token),
 			startContinuousRun: (reqs, token) => this.proxy.$startContinuousRun(reqs, token),
 			expandTest: (testId, levels) => this.proxy.$expandTest(testId, isFinite(levels) ? levels : -1),
-			getRelatedCode: (testId, token) => this.proxy.$getCodeRelatedToTest(testId, token).then(locations =>
-				locations.map(l => ({
-					uri: URI.revive(l.uri),
-					range: Range.lift(l.range)
-				})),
-			),
+			getRelatedCode: (testId, token) =>
+				this.proxy.$getCodeRelatedToTest(testId, token).then(locations =>
+					locations.map(l => ({
+						uri: URI.revive(l.uri),
+						range: Range.lift(l.range)
+					}))
+				)
 		};
 
 		disposable.add(toDisposable(() => this.testProfiles.removeProfile(controllerId)));
@@ -301,7 +346,6 @@ export class MainThreadTesting extends Disposable implements MainThreadTestingSh
 				controller.capabilities.set(patch.capabilities, tx);
 			}
 		});
-
 	}
 
 	/**
@@ -331,8 +375,10 @@ export class MainThreadTesting extends Disposable implements MainThreadTestingSh
 	 * @inheritdoc
 	 */
 	public $publishDiff(controllerId: string, diff: TestsDiffOp.Serialized[]): void {
-		this.testService.publishDiff(controllerId,
-			diff.map(d => TestsDiffOp.deserialize(this.uriIdentityService, d)));
+		this.testService.publishDiff(
+			controllerId,
+			diff.map(d => TestsDiffOp.deserialize(this.uriIdentityService, d))
+		);
 	}
 
 	/**
@@ -347,11 +393,7 @@ export class MainThreadTesting extends Disposable implements MainThreadTestingSh
 	 * @inheritdoc
 	 */
 	public async $getCoverageDetails(resultId: string, taskIndex: number, uri: UriComponents, token: CancellationToken): Promise<CoverageDetails.Serialized[]> {
-		const details = await this.resultService.getResult(resultId)
-			?.tasks[taskIndex]
-			?.coverage.get()
-			?.getUri(URI.from(uri))
-			?.details(token);
+		const details = await this.resultService.getResult(resultId)?.tasks[taskIndex]?.coverage.get()?.getUri(URI.from(uri))?.details(token);
 
 		// Return empty if nothing. Some failure is always possible here because
 		// results might be cleared in the meantime.

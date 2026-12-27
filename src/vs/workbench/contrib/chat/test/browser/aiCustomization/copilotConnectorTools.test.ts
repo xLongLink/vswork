@@ -12,7 +12,12 @@ import { observableValue } from '../../../../../../base/common/observable.js';
 import { URI } from '../../../../../../base/common/uri.js';
 import { mock, upcastPartial } from '../../../../../../base/test/common/mock.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
-import { ConfigurationTarget, IConfigurationOverrides, IConfigurationService, IConfigurationValue } from '../../../../../../platform/configuration/common/configuration.js';
+import {
+	ConfigurationTarget,
+	IConfigurationOverrides,
+	IConfigurationService,
+	IConfigurationValue
+} from '../../../../../../platform/configuration/common/configuration.js';
 import { TestConfigurationService } from '../../../../../../platform/configuration/test/common/testConfigurationService.js';
 import { CustomizationMarketplaceConfiguration } from '../../../../../../platform/customizationMarketplace/common/customizationMarketplaceSources.js';
 import { TestInstantiationService } from '../../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
@@ -33,8 +38,24 @@ import { ILanguageModelToolsService, IPreparedToolInvocation, IToolData, IToolIm
 
 type IAgentHostMcpServer = ReturnType<IAgentHostCustomizationService['getMcpServers']>[number];
 
-function connector(name: string, displayName: string, connectionStatus: CopilotConnectorConnectionStatus, description = `${displayName} for Copilot`): ICopilotConnector {
-	return { name, displayName, description, connectionStatus, tags: [], keywords: [], capabilities: [], representativeQueries: [], scopes: [], mcpServers: [] };
+function connector(
+	name: string,
+	displayName: string,
+	connectionStatus: CopilotConnectorConnectionStatus,
+	description = `${displayName} for Copilot`
+): ICopilotConnector {
+	return {
+		name,
+		displayName,
+		description,
+		connectionStatus,
+		tags: [],
+		keywords: [],
+		capabilities: [],
+		representativeQueries: [],
+		scopes: [],
+		mcpServers: []
+	};
 }
 
 class TestConnectorsService extends mock<ICopilotConnectorsService>() {
@@ -86,17 +107,20 @@ class TestCustomizationService extends mock<IAgentHostCustomizationService>() {
 }
 
 function connectorMcpServer(connectorName: string, status: McpServerStatus, authenticating = false): IAgentHostMcpServer {
-	return new class extends mock<IAgentHostMcpServer>() {
+	return new (class extends mock<IAgentHostMcpServer>() {
 		override readonly connectorName = connectorName;
 		override readonly enabled = true;
 		override readonly status = status;
 		override readonly authenticating = authenticating;
-	};
+	})();
 }
 
 /** Reports the connectors setting as managed by policy when `policyValue` is set. */
 class PolicyConfigurationService extends TestConfigurationService {
-	constructor(private readonly policyValue: boolean | undefined, connectorsEnabled = policyValue ?? true) {
+	constructor(
+		private readonly policyValue: boolean | undefined,
+		connectorsEnabled = policyValue ?? true
+	) {
 		super({ [CustomizationMarketplaceConfiguration.CopilotConnectorsEnabled]: connectorsEnabled });
 	}
 
@@ -109,19 +133,26 @@ class PolicyConfigurationService extends TestConfigurationService {
 }
 
 function chatServiceWithPermissionLevel(permissionLevel: ChatPermissionLevel | undefined): IChatService {
-	const request = new class extends mock<IChatRequestModel>() {
-		override readonly modeInfo = { kind: undefined, isBuiltin: true, modeInstructions: undefined, telemetryModeId: undefined, applyCodeBlockSuggestionId: undefined, permissionLevel };
-	};
-	const model = new class extends mock<IChatModel>() {
+	const request = new (class extends mock<IChatRequestModel>() {
+		override readonly modeInfo = {
+			kind: undefined,
+			isBuiltin: true,
+			modeInstructions: undefined,
+			telemetryModeId: undefined,
+			applyCodeBlockSuggestionId: undefined,
+			permissionLevel
+		};
+	})();
+	const model = new (class extends mock<IChatModel>() {
 		override getRequests(): IChatRequestModel[] {
 			return [request];
 		}
-	};
-	return new class extends mock<IChatService>() {
+	})();
+	return new (class extends mock<IChatService>() {
 		override getSession(): IChatModel {
 			return model;
 		}
-	};
+	})();
 }
 
 /**
@@ -130,28 +161,34 @@ function chatServiceWithPermissionLevel(permissionLevel: ChatPermissionLevel | u
  */
 function chatWidgetServiceWithLivePermissionLevel(permissionLevel: ChatPermissionLevel | undefined, otherChat = false): IChatWidgetService {
 	const widget = upcastPartial<IChatWidget>({
-		input: upcastPartial<IChatWidget['input']>({ currentModeInfo: upcastPartial<IChatWidget['input']['currentModeInfo']>({ permissionLevel }) }),
+		input: upcastPartial<IChatWidget['input']>({ currentModeInfo: upcastPartial<IChatWidget['input']['currentModeInfo']>({ permissionLevel }) })
 	});
-	return new class extends mock<IChatWidgetService>() {
+	return new (class extends mock<IChatWidgetService>() {
 		override readonly lastFocusedWidget = widget;
 		override getWidgetBySessionResource(): IChatWidget | undefined {
 			return otherChat ? undefined : widget;
 		}
-	};
+	})();
 }
 
 /** A chat whose last request stays in progress until `endTurn`, recording the requests sent to it. */
 function chatServiceWithActiveTurn(options: { readonly canceled: boolean }) {
 	const isIncomplete = observableValue('isIncomplete', true);
-	const sent: { readonly message: string; readonly isSystemInitiated?: boolean; readonly label?: string; readonly modelId?: string; readonly queue?: ChatRequestQueueKind }[] = [];
-	const request = new class extends mock<IChatRequestModel>() {
+	const sent: {
+		readonly message: string;
+		readonly isSystemInitiated?: boolean;
+		readonly label?: string;
+		readonly modelId?: string;
+		readonly queue?: ChatRequestQueueKind;
+	}[] = [];
+	const request = new (class extends mock<IChatRequestModel>() {
 		override readonly modelId = 'claude-sonnet';
-		override readonly response = new class extends mock<IChatResponseModel>() {
+		override readonly response = new (class extends mock<IChatResponseModel>() {
 			override readonly isIncomplete = isIncomplete;
 			override readonly isCanceled = options.canceled;
-		};
-	};
-	const model = new class extends mock<IChatModel>() {
+		})();
+	})();
+	const model = new (class extends mock<IChatModel>() {
 		override readonly lastRequest = request;
 		override readonly onDidDispose = Event.None;
 		override getRequests(): IChatRequestModel[] {
@@ -160,16 +197,22 @@ function chatServiceWithActiveTurn(options: { readonly canceled: boolean }) {
 		override getPendingRequests() {
 			return [];
 		}
-	};
-	const chatService = new class extends mock<IChatService>() {
+	})();
+	const chatService = new (class extends mock<IChatService>() {
 		override getSession(): IChatModel {
 			return model;
 		}
 		override async sendRequest(_resource: URI, message: string, sendOptions?: IChatSendRequestOptions): Promise<ChatSendResult> {
-			sent.push({ message, isSystemInitiated: sendOptions?.isSystemInitiated, label: sendOptions?.systemInitiatedLabel, modelId: sendOptions?.userSelectedModelId, queue: sendOptions?.queue });
+			sent.push({
+				message,
+				isSystemInitiated: sendOptions?.isSystemInitiated,
+				label: sendOptions?.systemInitiatedLabel,
+				modelId: sendOptions?.userSelectedModelId,
+				queue: sendOptions?.queue
+			});
 			return { kind: 'rejected', reason: 'test' };
 		}
-	};
+	})();
 	return { chatService, sent, endTurn: () => isIncomplete.set(false, undefined) };
 }
 
@@ -186,24 +229,49 @@ suite('CopilotConnectorTools', () => {
 		connector('githubcopilotlinearmcp', 'Linear', 'pending'),
 		connector('githubcopilotfigmamcp', 'Figma', 'error'),
 		connector('githubcopilotmicrosoftlearnmcp', 'Microsoft Learn Docs', 'not_connected'),
-		connector('githubcopilotmicrosoftlearnsamplesmcp', 'Microsoft Learn Samples', 'not_connected'),
+		connector('githubcopilotmicrosoftlearnsamplesmcp', 'Microsoft Learn Samples', 'not_connected')
 	];
 
-	function createFixture(options: { readonly catalog?: readonly ICopilotConnector[]; readonly policyValue?: boolean; readonly permissionLevel?: ChatPermissionLevel; readonly livePermissionLevel?: ChatPermissionLevel; readonly otherChatPermissionLevel?: ChatPermissionLevel; readonly chatService?: IChatService } = {}) {
+	function createFixture(
+		options: {
+			readonly catalog?: readonly ICopilotConnector[];
+			readonly policyValue?: boolean;
+			readonly permissionLevel?: ChatPermissionLevel;
+			readonly livePermissionLevel?: ChatPermissionLevel;
+			readonly otherChatPermissionLevel?: ChatPermissionLevel;
+			readonly chatService?: IChatService;
+		} = {}
+	) {
 		const connectors = new TestConnectorsService(options.catalog ?? catalog);
 		const configuration = new PolicyConfigurationService(options.policyValue);
 		const suggestions = disposables.add(new CopilotConnectorSuggestionService(disposables.add(new InMemoryStorageService())));
 		const customization = new TestCustomizationService();
 		const list = new ListConnectorsTool(connectors, suggestions, configuration, customization);
-		const chatWidgetService = options.otherChatPermissionLevel !== undefined
-			? chatWidgetServiceWithLivePermissionLevel(options.otherChatPermissionLevel, true)
-			: chatWidgetServiceWithLivePermissionLevel(options.livePermissionLevel);
+		const chatWidgetService =
+			options.otherChatPermissionLevel !== undefined
+				? chatWidgetServiceWithLivePermissionLevel(options.otherChatPermissionLevel, true)
+				: chatWidgetServiceWithLivePermissionLevel(options.livePermissionLevel);
 		const telemetry = new RecordingTelemetryService();
-		const suggest = disposables.add(new SuggestConnectorTool(connectors, suggestions, configuration, options.chatService ?? chatServiceWithPermissionLevel(options.permissionLevel), chatWidgetService, telemetry, customization));
+		const suggest = disposables.add(
+			new SuggestConnectorTool(
+				connectors,
+				suggestions,
+				configuration,
+				options.chatService ?? chatServiceWithPermissionLevel(options.permissionLevel),
+				chatWidgetService,
+				telemetry,
+				customization
+			)
+		);
 		let callId = 0;
 
 		const listConnectors = async (parameters: Record<string, unknown> = {}, inChat = chat) => {
-			const result = await list.invoke({ callId: 'list', toolId: CopilotConnectorToolId.List, parameters, context: { sessionResource: inChat }, originatingChatResource: inChat }, async () => 0, { report() { } }, CancellationToken.None);
+			const result = await list.invoke(
+				{ callId: 'list', toolId: CopilotConnectorToolId.List, parameters, context: { sessionResource: inChat }, originatingChatResource: inChat },
+				async () => 0,
+				{ report() {} },
+				CancellationToken.None
+			);
 			return JSON.parse(textOf(result));
 		};
 
@@ -212,15 +280,20 @@ suite('CopilotConnectorTools', () => {
 
 		/** Invokes a prepared call with the user's `button` on its card, forwarding the card's data like the tools service. */
 		const invoke = async (parameters: Record<string, unknown>, toolCallId: string, prepared: IPreparedToolInvocation, button?: string, inChat = chat) => {
-			const result = await suggest.invoke({
-				callId: toolCallId,
-				toolId: CopilotConnectorToolId.Suggest,
-				parameters,
-				context: { sessionResource: inChat },
-				originatingChatResource: inChat,
-				toolSpecificData: prepared.toolSpecificData,
-				selectedCustomButton: prepared.confirmationMessages ? button : undefined,
-			}, async () => 0, { report() { } }, CancellationToken.None);
+			const result = await suggest.invoke(
+				{
+					callId: toolCallId,
+					toolId: CopilotConnectorToolId.Suggest,
+					parameters,
+					context: { sessionResource: inChat },
+					originatingChatResource: inChat,
+					toolSpecificData: prepared.toolSpecificData,
+					selectedCustomButton: prepared.confirmationMessages ? button : undefined
+				},
+				async () => 0,
+				{ report() {} },
+				CancellationToken.None
+			);
 			return JSON.parse(textOf(result));
 		};
 
@@ -235,10 +308,10 @@ suite('CopilotConnectorTools', () => {
 					title: confirmation.title,
 					message: typeof confirmation.message === 'string' ? confirmation.message : confirmation.message?.value,
 					options: confirmation.customOptions?.map(option => `${option.id}:${option.kind}`),
-					connector: prepared.toolSpecificData,
+					connector: prepared.toolSpecificData
 				},
 				outcome,
-				...(reason ? { reason } : {}),
+				...(reason ? { reason } : {})
 			};
 		};
 
@@ -255,74 +328,107 @@ suite('CopilotConnectorTools', () => {
 		await fixture.suggestConnector({ connector: 'Notion', reason: 'I can save these notes to Notion.' }, 'dontSuggestAgain');
 		await fixture.suggestConnector({ connector: 'Figma', reason: 'I can read the design.' }, 'notNow');
 
-		assert.deepStrictEqual({
-			all: (await fixture.listConnectors()).connectors.map((c: { name: string; connection: string; canSuggest: boolean; cannotSuggestReason?: string }) => [c.name, c.connection, c.canSuggest, c.cannotSuggestReason]),
-			subagentChat: (await fixture.listConnectors({}, subagentChat)).connectors.map((c: { name: string; canSuggest: boolean }) => [c.name, c.canSuggest]),
-			otherSession: (await fixture.listConnectors({}, otherSession)).connectors.map((c: { name: string; canSuggest: boolean }) => [c.name, c.canSuggest]),
-			query: (await fixture.listConnectors({ query: 'EMAIL calendar' })).connectors.map((c: { name: string }) => c.name),
-		}, {
-			all: [
-				['githubcopilotslackmcp', 'not_connected', true, undefined],
-				['workiqmcp', 'connected', false, 'connected'],
-				['githubcopilotnotionmcp', 'not_connected', false, 'declinedByUser'],
-				['githubcopilotlinearmcp', 'pending', false, 'connectionPending'],
-				['githubcopilotfigmamcp', 'error', false, 'alreadySuggested'],
-				['githubcopilotmicrosoftlearnmcp', 'not_connected', true, undefined],
-				['githubcopilotmicrosoftlearnsamplesmcp', 'not_connected', true, undefined],
-			],
-			subagentChat: [
-				['githubcopilotslackmcp', true],
-				['workiqmcp', false],
-				['githubcopilotnotionmcp', false],
-				['githubcopilotlinearmcp', false],
-				['githubcopilotfigmamcp', false],
-				['githubcopilotmicrosoftlearnmcp', true],
-				['githubcopilotmicrosoftlearnsamplesmcp', true],
-			],
-			otherSession: [
-				['githubcopilotslackmcp', true],
-				['workiqmcp', false],
-				['githubcopilotnotionmcp', false],
-				['githubcopilotlinearmcp', false],
-				['githubcopilotfigmamcp', true],
-				['githubcopilotmicrosoftlearnmcp', true],
-				['githubcopilotmicrosoftlearnsamplesmcp', true],
-			],
-			query: ['workiqmcp'],
-		});
+		assert.deepStrictEqual(
+			{
+				all: (await fixture.listConnectors()).connectors.map(
+					(c: { name: string; connection: string; canSuggest: boolean; cannotSuggestReason?: string }) => [
+						c.name,
+						c.connection,
+						c.canSuggest,
+						c.cannotSuggestReason
+					]
+				),
+				subagentChat: (await fixture.listConnectors({}, subagentChat)).connectors.map((c: { name: string; canSuggest: boolean }) => [
+					c.name,
+					c.canSuggest
+				]),
+				otherSession: (await fixture.listConnectors({}, otherSession)).connectors.map((c: { name: string; canSuggest: boolean }) => [
+					c.name,
+					c.canSuggest
+				]),
+				query: (await fixture.listConnectors({ query: 'EMAIL calendar' })).connectors.map((c: { name: string }) => c.name)
+			},
+			{
+				all: [
+					['githubcopilotslackmcp', 'not_connected', true, undefined],
+					['workiqmcp', 'connected', false, 'connected'],
+					['githubcopilotnotionmcp', 'not_connected', false, 'declinedByUser'],
+					['githubcopilotlinearmcp', 'pending', false, 'connectionPending'],
+					['githubcopilotfigmamcp', 'error', false, 'alreadySuggested'],
+					['githubcopilotmicrosoftlearnmcp', 'not_connected', true, undefined],
+					['githubcopilotmicrosoftlearnsamplesmcp', 'not_connected', true, undefined]
+				],
+				subagentChat: [
+					['githubcopilotslackmcp', true],
+					['workiqmcp', false],
+					['githubcopilotnotionmcp', false],
+					['githubcopilotlinearmcp', false],
+					['githubcopilotfigmamcp', false],
+					['githubcopilotmicrosoftlearnmcp', true],
+					['githubcopilotmicrosoftlearnsamplesmcp', true]
+				],
+				otherSession: [
+					['githubcopilotslackmcp', true],
+					['workiqmcp', false],
+					['githubcopilotnotionmcp', false],
+					['githubcopilotlinearmcp', false],
+					['githubcopilotfigmamcp', true],
+					['githubcopilotmicrosoftlearnmcp', true],
+					['githubcopilotmicrosoftlearnsamplesmcp', true]
+				],
+				query: ['workiqmcp']
+			}
+		);
 	});
 
-	test('shows a card with the agent\'s reason and reports the user\'s choice', async () => {
+	test(`shows a card with the agent's reason and reports the user's choice`, async () => {
 		const fixture = createFixture();
 		const reason = 'I can send this *summary* to Alex on Slack for you.';
 
-		assert.deepStrictEqual({
-			connect: await fixture.suggestConnector({ connector: 'githubcopilotslackmcp', reason }, 'connect'),
-			notNow: await fixture.suggestConnector({ connector: 'notion', reason: 'I can save the notes.' }, 'notNow'),
-			reconnect: (await fixture.suggestConnector({ connector: 'Figma', reason: 'I can read the design.' }, 'dontSuggestAgain')).card?.title,
-			connectCalls: fixture.connectors.connectCalls,
-		}, {
-			connect: {
-				card: {
-					title: 'Connect Slack?',
-					message: 'I can send this \\*summary\\* to Alex on Slack for you\\.',
-					options: ['connect:approve', 'notNow:deny', 'dontSuggestAgain:deny'],
-					connector: { kind: 'connectorSuggestion', name: 'githubcopilotslackmcp', displayName: 'Slack', description: 'Search and send Slack messages.', icon: slackIcon, reason },
-				},
-				outcome: 'connected',
+		assert.deepStrictEqual(
+			{
+				connect: await fixture.suggestConnector({ connector: 'githubcopilotslackmcp', reason }, 'connect'),
+				notNow: await fixture.suggestConnector({ connector: 'notion', reason: 'I can save the notes.' }, 'notNow'),
+				reconnect: (await fixture.suggestConnector({ connector: 'Figma', reason: 'I can read the design.' }, 'dontSuggestAgain')).card?.title,
+				connectCalls: fixture.connectors.connectCalls
 			},
-			notNow: {
-				card: {
-					title: 'Connect Notion?',
-					message: 'I can save the notes\\.',
-					options: ['connect:approve', 'notNow:deny', 'dontSuggestAgain:deny'],
-					connector: { kind: 'connectorSuggestion', name: 'githubcopilotnotionmcp', displayName: 'Notion', description: 'Notion for Copilot', icon: undefined, reason: 'I can save the notes.' },
+			{
+				connect: {
+					card: {
+						title: 'Connect Slack?',
+						message: 'I can send this \\*summary\\* to Alex on Slack for you\\.',
+						options: ['connect:approve', 'notNow:deny', 'dontSuggestAgain:deny'],
+						connector: {
+							kind: 'connectorSuggestion',
+							name: 'githubcopilotslackmcp',
+							displayName: 'Slack',
+							description: 'Search and send Slack messages.',
+							icon: slackIcon,
+							reason
+						}
+					},
+					outcome: 'connected'
 				},
-				outcome: 'notNow',
-			},
-			reconnect: 'Reconnect Figma?',
-			connectCalls: ['githubcopilotslackmcp'],
-		});
+				notNow: {
+					card: {
+						title: 'Connect Notion?',
+						message: 'I can save the notes\\.',
+						options: ['connect:approve', 'notNow:deny', 'dontSuggestAgain:deny'],
+						connector: {
+							kind: 'connectorSuggestion',
+							name: 'githubcopilotnotionmcp',
+							displayName: 'Notion',
+							description: 'Notion for Copilot',
+							icon: undefined,
+							reason: 'I can save the notes.'
+						}
+					},
+					outcome: 'notNow'
+				},
+				reconnect: 'Reconnect Figma?',
+				connectCalls: ['githubcopilotslackmcp']
+			}
+		);
 	});
 
 	test('shows one card when sibling agents suggest the same connector at once', async () => {
@@ -331,10 +437,13 @@ suite('CopilotConnectorTools', () => {
 
 		const prepared = await Promise.all([fixture.prepare(parameters, 'agent'), fixture.prepare(parameters, 'subagent', subagentChat)]);
 
-		assert.deepStrictEqual(prepared.map(p => p.confirmationMessages?.title), ['Connect Slack?', undefined]);
+		assert.deepStrictEqual(
+			prepared.map(p => p.confirmationMessages?.title),
+			['Connect Slack?', undefined]
+		);
 	});
 
-	test('applies the user\'s choice to the connector a card offered after its cached decision was evicted', async () => {
+	test(`applies the user's choice to the connector a card offered after its cached decision was evicted`, async () => {
 		const fixture = createFixture();
 		const parameters = { connector: 'Slack', reason: 'I can post it.' };
 		const prepared = await fixture.prepare(parameters, 'card');
@@ -351,10 +460,7 @@ suite('CopilotConnectorTools', () => {
 		const fixture = createFixture();
 		fixture.connectors.connectError = new Error('Authorization for Slack was declined.');
 
-		assert.deepStrictEqual(
-			(await fixture.suggestConnector({ connector: 'Slack', reason: 'I can post it.' }, 'connect')).outcome,
-			'connectFailed',
-		);
+		assert.deepStrictEqual((await fixture.suggestConnector({ connector: 'Slack', reason: 'I can post it.' }, 'connect')).outcome, 'connectFailed');
 	});
 
 	test('matches shortened or differently written connector names', async () => {
@@ -364,19 +470,22 @@ suite('CopilotConnectorTools', () => {
 			return card?.title ?? (outcome === 'notShown' ? reason : outcome);
 		};
 
-		assert.deepStrictEqual({
-			differentlyWritten: await match('microsoft-learn docs'),
-			uniquePrefix: await match('Line'),
-			withoutSpaces: await match('workiq'),
-			ambiguousPrefix: await match('Microsoft Learn'),
-			shortPrefix: await match('Not'),
-		}, {
-			differentlyWritten: 'Connect Microsoft Learn Docs?',
-			uniquePrefix: 'connectionPending',
-			withoutSpaces: 'connected',
-			ambiguousPrefix: 'ambiguousConnector',
-			shortPrefix: 'unknownConnector',
-		});
+		assert.deepStrictEqual(
+			{
+				differentlyWritten: await match('microsoft-learn docs'),
+				uniquePrefix: await match('Line'),
+				withoutSpaces: await match('workiq'),
+				ambiguousPrefix: await match('Microsoft Learn'),
+				shortPrefix: await match('Not')
+			},
+			{
+				differentlyWritten: 'Connect Microsoft Learn Docs?',
+				uniquePrefix: 'connectionPending',
+				withoutSpaces: 'connected',
+				ambiguousPrefix: 'ambiguousConnector',
+				shortPrefix: 'unknownConnector'
+			}
+		);
 	});
 
 	test('matches a display name regardless of case only when it names one connector', async () => {
@@ -388,22 +497,26 @@ suite('CopilotConnectorTools', () => {
 			return prepared.toolSpecificData?.kind === 'connectorSuggestion' ? prepared.toolSpecificData.name : { outcome, reason, message };
 		};
 
-		assert.deepStrictEqual({
-			uniqueDisplayName: await suggest('NOTION', 'notion'),
-			sharedDisplayName: await suggest('slack', 'slack'),
-			catalogName: await suggest('partnerslackmcp', 'partner'),
-		}, {
-			uniqueDisplayName: 'githubcopilotnotionmcp',
-			sharedDisplayName: {
-				outcome: 'notShown',
-				reason: 'ambiguousConnector',
-				message: '"slack" matches several connectors: githubcopilotslackmcp (Slack), partnerslackmcp (Slack). Call suggestConnector again with the name of the one that helps.',
+		assert.deepStrictEqual(
+			{
+				uniqueDisplayName: await suggest('NOTION', 'notion'),
+				sharedDisplayName: await suggest('slack', 'slack'),
+				catalogName: await suggest('partnerslackmcp', 'partner')
 			},
-			catalogName: 'partnerslackmcp',
-		});
+			{
+				uniqueDisplayName: 'githubcopilotnotionmcp',
+				sharedDisplayName: {
+					outcome: 'notShown',
+					reason: 'ambiguousConnector',
+					message:
+						'"slack" matches several connectors: githubcopilotslackmcp (Slack), partnerslackmcp (Slack). Call suggestConnector again with the name of the one that helps.'
+				},
+				catalogName: 'partnerslackmcp'
+			}
+		);
 	});
 
-	test('records each shown suggestion once: the user\'s choice and how long it took, or dismissed when the card got no choice', async () => {
+	test(`records each shown suggestion once: the user's choice and how long it took, or dismissed when the card got no choice`, async () => {
 		const chatWithTurn = chatServiceWithActiveTurn({ canceled: false });
 		const fixture = createFixture({ chatService: chatWithTurn.chatService });
 		const parameters = (connector: string) => ({ connector, reason: 'I can help with this.' });
@@ -416,15 +529,39 @@ suite('CopilotConnectorTools', () => {
 		chatWithTurn.endTurn();
 		await timeout(0);
 
-		assert.deepStrictEqual(fixture.telemetry.events.map(event => {
-			const { choiceMs, durationMs, ...rest } = event as { choiceMs: number; durationMs: number };
-			return { ...rest, hasDuration: durationMs >= 0, choiceMs: choiceMs >= 0 ? 'measured' : choiceMs };
-		}), [
-			{ outcome: 'notNow', notShownReason: undefined, connector: 'githubcopilotslackmcp', connectionStatus: 'not_connected', hasDuration: true, choiceMs: 'measured' },
-			{ outcome: 'notShown', notShownReason: 'connected', connector: 'workiqmcp', connectionStatus: 'connected', hasDuration: true, choiceMs: -1 },
-			{ outcome: 'dismissed', notShownReason: undefined, connector: 'githubcopilotnotionmcp', connectionStatus: 'not_connected', hasDuration: true, choiceMs: -1 },
-			{ outcome: 'dismissed', notShownReason: undefined, connector: 'githubcopilotfigmamcp', connectionStatus: 'error', hasDuration: true, choiceMs: -1 },
-		]);
+		assert.deepStrictEqual(
+			fixture.telemetry.events.map(event => {
+				const { choiceMs, durationMs, ...rest } = event as { choiceMs: number; durationMs: number };
+				return { ...rest, hasDuration: durationMs >= 0, choiceMs: choiceMs >= 0 ? 'measured' : choiceMs };
+			}),
+			[
+				{
+					outcome: 'notNow',
+					notShownReason: undefined,
+					connector: 'githubcopilotslackmcp',
+					connectionStatus: 'not_connected',
+					hasDuration: true,
+					choiceMs: 'measured'
+				},
+				{ outcome: 'notShown', notShownReason: 'connected', connector: 'workiqmcp', connectionStatus: 'connected', hasDuration: true, choiceMs: -1 },
+				{
+					outcome: 'dismissed',
+					notShownReason: undefined,
+					connector: 'githubcopilotnotionmcp',
+					connectionStatus: 'not_connected',
+					hasDuration: true,
+					choiceMs: -1
+				},
+				{
+					outcome: 'dismissed',
+					notShownReason: undefined,
+					connector: 'githubcopilotfigmamcp',
+					connectionStatus: 'error',
+					hasDuration: true,
+					choiceMs: -1
+				}
+			]
+		);
 	});
 
 	test('continues the conversation with a notice once the turn that connected a connector ends', async () => {
@@ -438,78 +575,110 @@ suite('CopilotConnectorTools', () => {
 			return { outcome, sentDuringTurn, sentAfterTurn: chat.sent };
 		};
 
-		assert.deepStrictEqual({
-			completed: await connect(false),
-			stoppedByUser: await connect(true),
-		}, {
-			completed: {
-				outcome: 'connected',
-				sentDuringTurn: 0,
-				sentAfterTurn: [{
-					message: '<system_notification>\nSlack is now connected. If you have its tools now, continue with the previous request. Otherwise tell the user that its tools aren\'t available yet.\n</system_notification>',
-					isSystemInitiated: true,
-					label: 'Slack is now connected',
-					modelId: 'claude-sonnet',
-					queue: ChatRequestQueueKind.Queued,
-				}],
+		assert.deepStrictEqual(
+			{
+				completed: await connect(false),
+				stoppedByUser: await connect(true)
 			},
-			stoppedByUser: { outcome: 'connected', sentDuringTurn: 0, sentAfterTurn: [] },
-		});
+			{
+				completed: {
+					outcome: 'connected',
+					sentDuringTurn: 0,
+					sentAfterTurn: [
+						{
+							message: `<system_notification>\nSlack is now connected. If you have its tools now, continue with the previous request. Otherwise tell the user that its tools aren't available yet.\n</system_notification>`,
+							isSystemInitiated: true,
+							label: 'Slack is now connected',
+							modelId: 'claude-sonnet',
+							queue: ChatRequestQueueKind.Queued
+						}
+					]
+				},
+				stoppedByUser: { outcome: 'connected', sentDuringTurn: 0, sentAfterTurn: [] }
+			}
+		);
 	});
 
 	test('shows a card only when the connector can be suggested', async () => {
 		const fixture = createFixture();
 		await fixture.suggestConnector({ connector: 'Slack', reason: 'I can post it.' }, 'notNow');
 
-		assert.deepStrictEqual({
-			connected: await fixture.suggestConnector({ connector: 'Work IQ', reason: 'I can read your email.' }),
-			pending: await fixture.suggestConnector({ connector: 'Linear', reason: 'I can file the issue.' }),
-			alreadySuggested: await fixture.suggestConnector({ connector: 'Slack', reason: 'I can post it.' }, undefined, subagentChat),
-			unknown: await fixture.suggestConnector({ connector: 'Gmail', reason: 'I can read your email.' }),
-			missingReason: await fixture.suggestConnector({ connector: 'Notion', reason: ' ' }),
-			autopilot: await createFixture({ permissionLevel: ChatPermissionLevel.Autopilot }).suggestConnector({ connector: 'Notion', reason: 'I can save the notes.' }),
-			switchedToAutopilot: await createFixture({ livePermissionLevel: ChatPermissionLevel.Autopilot }).suggestConnector({ connector: 'Notion', reason: 'I can save the notes.' }),
-			otherChatInAutopilot: (await createFixture({ otherChatPermissionLevel: ChatPermissionLevel.Autopilot }).suggestConnector({ connector: 'Notion', reason: 'I can save the notes.' }, 'notNow')).outcome,
-			policy: await createFixture({ policyValue: false }).suggestConnector({ connector: 'Notion', reason: 'I can save the notes.' }),
-		}, {
-			connected: { card: undefined, outcome: 'notShown', reason: 'connected' },
-			pending: { card: undefined, outcome: 'notShown', reason: 'connectionPending' },
-			alreadySuggested: { card: undefined, outcome: 'notShown', reason: 'alreadySuggested' },
-			unknown: { card: undefined, outcome: 'notShown', reason: 'unknownConnector' },
-			missingReason: { card: undefined, outcome: 'notShown', reason: 'missingReason' },
-			autopilot: { card: undefined, outcome: 'notShown', reason: 'autopilot' },
-			switchedToAutopilot: { card: undefined, outcome: 'notShown', reason: 'autopilot' },
-			otherChatInAutopilot: 'notNow',
-			policy: { card: undefined, outcome: 'notShown', reason: 'disabledByPolicy' },
-		});
+		assert.deepStrictEqual(
+			{
+				connected: await fixture.suggestConnector({ connector: 'Work IQ', reason: 'I can read your email.' }),
+				pending: await fixture.suggestConnector({ connector: 'Linear', reason: 'I can file the issue.' }),
+				alreadySuggested: await fixture.suggestConnector({ connector: 'Slack', reason: 'I can post it.' }, undefined, subagentChat),
+				unknown: await fixture.suggestConnector({ connector: 'Gmail', reason: 'I can read your email.' }),
+				missingReason: await fixture.suggestConnector({ connector: 'Notion', reason: ' ' }),
+				autopilot: await createFixture({ permissionLevel: ChatPermissionLevel.Autopilot }).suggestConnector({
+					connector: 'Notion',
+					reason: 'I can save the notes.'
+				}),
+				switchedToAutopilot: await createFixture({ livePermissionLevel: ChatPermissionLevel.Autopilot }).suggestConnector({
+					connector: 'Notion',
+					reason: 'I can save the notes.'
+				}),
+				otherChatInAutopilot: (
+					await createFixture({ otherChatPermissionLevel: ChatPermissionLevel.Autopilot }).suggestConnector(
+						{ connector: 'Notion', reason: 'I can save the notes.' },
+						'notNow'
+					)
+				).outcome,
+				policy: await createFixture({ policyValue: false }).suggestConnector({ connector: 'Notion', reason: 'I can save the notes.' })
+			},
+			{
+				connected: { card: undefined, outcome: 'notShown', reason: 'connected' },
+				pending: { card: undefined, outcome: 'notShown', reason: 'connectionPending' },
+				alreadySuggested: { card: undefined, outcome: 'notShown', reason: 'alreadySuggested' },
+				unknown: { card: undefined, outcome: 'notShown', reason: 'unknownConnector' },
+				missingReason: { card: undefined, outcome: 'notShown', reason: 'missingReason' },
+				autopilot: { card: undefined, outcome: 'notShown', reason: 'autopilot' },
+				switchedToAutopilot: { card: undefined, outcome: 'notShown', reason: 'autopilot' },
+				otherChatInAutopilot: 'notNow',
+				policy: { card: undefined, outcome: 'notShown', reason: 'disabledByPolicy' }
+			}
+		);
 	});
 
 	test('tells the agent which connected connectors wait for the user to authenticate them in the session', async () => {
 		const fixture = createFixture();
-		fixture.customization.servers.set(chat.toString(), [connectorMcpServer('workiqmcp', McpServerStatus.AuthRequired), connectorMcpServer('githubcopilotslackmcp', McpServerStatus.AuthRequired)]);
+		fixture.customization.servers.set(chat.toString(), [
+			connectorMcpServer('workiqmcp', McpServerStatus.AuthRequired),
+			connectorMcpServer('githubcopilotslackmcp', McpServerStatus.AuthRequired)
+		]);
 		fixture.customization.servers.set(otherSession.toString(), [connectorMcpServer('workiqmcp', McpServerStatus.AuthRequired, true)]);
 		const listWorkIq = async (inChat: URI) => {
 			const { message, connectors } = await fixture.listConnectors({ query: 'workiqmcp' }, inChat);
 			return { message, workIq: connectors[0] };
 		};
-		const workIq = { name: 'workiqmcp', displayName: 'Work IQ', description: 'Read and draft Microsoft 365 email and calendar.', connection: 'connected', canSuggest: false };
+		const workIq = {
+			name: 'workiqmcp',
+			displayName: 'Work IQ',
+			description: 'Read and draft Microsoft 365 email and calendar.',
+			connection: 'connected',
+			canSuggest: false
+		};
 
-		assert.deepStrictEqual({
-			chat: await listWorkIq(chat),
-			subagentChat: (await listWorkIq(subagentChat)).workIq.cannotSuggestReason,
-			alreadyAuthenticating: await listWorkIq(otherSession),
-			notConnected: (await fixture.listConnectors({ query: 'slack' })).connectors[0].authenticationRequired,
-			suggest: await fixture.suggestConnector({ connector: 'Work IQ', reason: 'I can read your email.' }),
-		}, {
-			chat: {
-				message: 'Connectors with authenticationRequired are connected, but their tools are unavailable until the user authenticates them with the Authenticate button that chat shows for them.',
-				workIq: { ...workIq, authenticationRequired: true, cannotSuggestReason: 'authenticationRequired' },
+		assert.deepStrictEqual(
+			{
+				chat: await listWorkIq(chat),
+				subagentChat: (await listWorkIq(subagentChat)).workIq.cannotSuggestReason,
+				alreadyAuthenticating: await listWorkIq(otherSession),
+				notConnected: (await fixture.listConnectors({ query: 'slack' })).connectors[0].authenticationRequired,
+				suggest: await fixture.suggestConnector({ connector: 'Work IQ', reason: 'I can read your email.' })
 			},
-			subagentChat: 'authenticationRequired',
-			alreadyAuthenticating: { message: undefined, workIq: { ...workIq, cannotSuggestReason: 'connected' } },
-			notConnected: undefined,
-			suggest: { card: undefined, outcome: 'notShown', reason: 'authenticationRequired' },
-		});
+			{
+				chat: {
+					message:
+						'Connectors with authenticationRequired are connected, but their tools are unavailable until the user authenticates them with the Authenticate button that chat shows for them.',
+					workIq: { ...workIq, authenticationRequired: true, cannotSuggestReason: 'authenticationRequired' }
+				},
+				subagentChat: 'authenticationRequired',
+				alreadyAuthenticating: { message: undefined, workIq: { ...workIq, cannotSuggestReason: 'connected' } },
+				notConnected: undefined,
+				suggest: { card: undefined, outcome: 'notShown', reason: 'authenticationRequired' }
+			}
+		);
 	});
 
 	/** Creates the contribution, with a way to turn suggestions on or off, and the tools it registers. */
@@ -517,17 +686,20 @@ suite('CopilotConnectorTools', () => {
 		const configuration = new PolicyConfigurationService(options.policyValue, options.connectors);
 		disposables.add(toDisposable(() => configuration.onDidChangeConfigurationEmitter.dispose()));
 		const tools = new Map<string, IToolImpl>();
-		const toolsService = new class extends mock<ILanguageModelToolsService>() {
+		const toolsService = new (class extends mock<ILanguageModelToolsService>() {
 			override registerTool(data: IToolData, impl: IToolImpl) {
 				tools.set(data.id, impl);
 				return toDisposable(() => tools.delete(data.id));
 			}
-		};
+		})();
 		const telemetry = new RecordingTelemetryService();
 		const instantiationService = disposables.add(new TestInstantiationService());
 		instantiationService.stub(IConfigurationService, configuration);
 		instantiationService.stub(ICopilotConnectorsService, new TestConnectorsService(catalog));
-		instantiationService.stub(ICopilotConnectorSuggestionService, disposables.add(new CopilotConnectorSuggestionService(disposables.add(new InMemoryStorageService()))));
+		instantiationService.stub(
+			ICopilotConnectorSuggestionService,
+			disposables.add(new CopilotConnectorSuggestionService(disposables.add(new InMemoryStorageService())))
+		);
 		instantiationService.stub(IChatService, chatServiceWithPermissionLevel(undefined));
 		instantiationService.stub(IChatWidgetService, chatWidgetServiceWithLivePermissionLevel(undefined));
 		instantiationService.stub(ITelemetryService, telemetry);
@@ -541,7 +713,7 @@ suite('CopilotConnectorTools', () => {
 				source: ConfigurationTarget.USER,
 				affectedKeys: new Set([key]),
 				change: { keys: [key], overrides: [] },
-				affectsConfiguration: section => section === key,
+				affectsConfiguration: section => section === key
 			});
 		};
 		return { tools, telemetry, setSuggestions };
@@ -556,40 +728,49 @@ suite('CopilotConnectorTools', () => {
 		};
 
 		const both = [CopilotConnectorToolId.List, CopilotConnectorToolId.Suggest];
-		assert.deepStrictEqual({
-			enabled: registered({ suggestions: true, connectors: true }),
-			suggestionsDisabled: registered({ suggestions: false, connectors: true }),
-			connectorsDisabled: registered({ suggestions: true, connectors: false }),
-			connectorsDisabledByPolicy: registered({ suggestions: true, connectors: false, policyValue: false }),
-		}, {
-			enabled: { before: [], after: both },
-			suggestionsDisabled: { before: [], after: [] },
-			connectorsDisabled: { before: [], after: [] },
-			connectorsDisabledByPolicy: { before: [], after: both },
-		});
+		assert.deepStrictEqual(
+			{
+				enabled: registered({ suggestions: true, connectors: true }),
+				suggestionsDisabled: registered({ suggestions: false, connectors: true }),
+				connectorsDisabled: registered({ suggestions: true, connectors: false }),
+				connectorsDisabledByPolicy: registered({ suggestions: true, connectors: false, policyValue: false })
+			},
+			{
+				enabled: { before: [], after: both },
+				suggestionsDisabled: { before: [], after: [] },
+				connectorsDisabled: { before: [], after: [] },
+				connectorsDisabledByPolicy: { before: [], after: both }
+			}
+		);
 	});
 
 	test('records a waiting suggestion as dismissed when suggestions are turned off', async () => {
 		const contribution = createContribution({ connectors: true });
 		contribution.setSuggestions(true);
-		const prepared = await contribution.tools.get(CopilotConnectorToolId.Suggest)?.prepareToolInvocation?.({
-			parameters: { connector: 'Slack', reason: 'I can post it.' },
-			toolCallId: 'waiting',
-			chatSessionResource: chat,
-			originatingChatResource: chat,
-		}, CancellationToken.None);
+		const prepared = await contribution.tools.get(CopilotConnectorToolId.Suggest)?.prepareToolInvocation?.(
+			{
+				parameters: { connector: 'Slack', reason: 'I can post it.' },
+				toolCallId: 'waiting',
+				chatSessionResource: chat,
+				originatingChatResource: chat
+			},
+			CancellationToken.None
+		);
 		const shownTitle = prepared?.confirmationMessages?.title;
 		contribution.setSuggestions(false);
 
-		assert.deepStrictEqual({
-			shownTitle,
-			events: contribution.telemetry.events.map(event => {
-				const { outcome, connector, choiceMs } = event as { outcome: string; connector: string; choiceMs: number };
-				return { outcome, connector, choiceMs };
-			}),
-		}, {
-			shownTitle: 'Connect Slack?',
-			events: [{ outcome: 'dismissed', connector: 'githubcopilotslackmcp', choiceMs: -1 }],
-		});
+		assert.deepStrictEqual(
+			{
+				shownTitle,
+				events: contribution.telemetry.events.map(event => {
+					const { outcome, connector, choiceMs } = event as { outcome: string; connector: string; choiceMs: number };
+					return { outcome, connector, choiceMs };
+				})
+			},
+			{
+				shownTitle: 'Connect Slack?',
+				events: [{ outcome: 'dismissed', connector: 'githubcopilotslackmcp', choiceMs: -1 }]
+			}
+		);
 	});
 });

@@ -10,22 +10,26 @@ import { URI } from '../../../../base/common/uri.js';
 import { ILogService } from '../../../../platform/log/common/log.js';
 import { IStorageService, StorageScope, StorageTarget } from '../../../../platform/storage/common/storage.js';
 
-export type SessionRecencyEntry = {
-	readonly kind: 'session';
-	readonly sessionResource: URI;
-	readonly chatResource: URI | undefined;
-} | {
-	readonly kind: 'newSession';
-	readonly draftId?: string;
-} | {
-	readonly kind: 'canvas';
-	readonly id: string;
-} | {
-	readonly kind: 'customView';
-	readonly id: string;
-	/** What the view showed in this opening, when it shows one of several items. */
-	readonly state?: string;
-};
+export type SessionRecencyEntry =
+	| {
+			readonly kind: 'session';
+			readonly sessionResource: URI;
+			readonly chatResource: URI | undefined;
+	  }
+	| {
+			readonly kind: 'newSession';
+			readonly draftId?: string;
+	  }
+	| {
+			readonly kind: 'canvas';
+			readonly id: string;
+	  }
+	| {
+			readonly kind: 'customView';
+			readonly id: string;
+			/** What the view showed in this opening, when it shows one of several items. */
+			readonly state?: string;
+	  };
 
 interface ISerializedRecencyEntry {
 	readonly session: string;
@@ -50,7 +54,6 @@ export function getRecencyEntryKey(entry: SessionRecencyEntry): string {
  * Session/chat entries persist across reloads; singleton view entries are window-local.
  */
 export class SessionsRecencyHistory extends Disposable {
-
 	private static readonly STORAGE_KEY = 'agentSessions.recencyHistory';
 	private static readonly MAX_SESSION_ENTRIES = 50;
 
@@ -70,7 +73,7 @@ export class SessionsRecencyHistory extends Disposable {
 
 	constructor(
 		private readonly _storageService: IStorageService,
-		private readonly _logService: ILogService,
+		private readonly _logService: ILogService
 	) {
 		super();
 
@@ -144,7 +147,7 @@ export class SessionsRecencyHistory extends Disposable {
 				.map(e => ({
 					kind: 'session',
 					sessionResource: URI.parse(e.session),
-					chatResource: e.chat ? URI.parse(e.chat) : undefined,
+					chatResource: e.chat ? URI.parse(e.chat) : undefined
 				}));
 		} catch (error) {
 			this._logService.warn('[SessionsRecencyHistory] failed to parse persisted recency history', error);
@@ -157,7 +160,7 @@ export class SessionsRecencyHistory extends Disposable {
 			.filter(e => e.kind === 'session')
 			.map(e => ({
 				session: e.sessionResource.toString(),
-				chat: e.chatResource?.toString(),
+				chat: e.chatResource?.toString()
 			}));
 		if (serialized.length === 0) {
 			this._storageService.remove(SessionsRecencyHistory.STORAGE_KEY, StorageScope.WORKSPACE);

@@ -11,7 +11,6 @@ import { createDecorator } from '../../instantiation/common/instantiation.js';
 export const IAuxiliaryWindowsMainService = createDecorator<IAuxiliaryWindowsMainService>('auxiliaryWindowsMainService');
 
 export interface IAuxiliaryWindowsMainService {
-
 	readonly _serviceBrand: undefined;
 
 	readonly onDidMaximizeWindow: Event<IAuxiliaryWindow>;

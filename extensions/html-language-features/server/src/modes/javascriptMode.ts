@@ -5,10 +5,38 @@
 
 import { LanguageModelCache, getLanguageModelCache } from '../languageModelCache.js';
 import {
-	SymbolInformation, SymbolKind, CompletionItem, Location, SignatureHelp, SignatureInformation, ParameterInformation,
-	Definition, TextEdit, TextDocument, Diagnostic, DiagnosticSeverity, Range, CompletionItemKind, Hover,
-	DocumentHighlight, DocumentHighlightKind, CompletionList, Position, FormattingOptions, FoldingRange, FoldingRangeKind, SelectionRange,
-	LanguageMode, Settings, SemanticTokenData, Workspace, DocumentContext, CompletionItemData, isCompletionItemData, FILE_PROTOCOL, DocumentUri
+	SymbolInformation,
+	SymbolKind,
+	CompletionItem,
+	Location,
+	SignatureHelp,
+	SignatureInformation,
+	ParameterInformation,
+	Definition,
+	TextEdit,
+	TextDocument,
+	Diagnostic,
+	DiagnosticSeverity,
+	Range,
+	CompletionItemKind,
+	Hover,
+	DocumentHighlight,
+	DocumentHighlightKind,
+	CompletionList,
+	Position,
+	FormattingOptions,
+	FoldingRange,
+	FoldingRangeKind,
+	SelectionRange,
+	LanguageMode,
+	Settings,
+	SemanticTokenData,
+	Workspace,
+	DocumentContext,
+	CompletionItemData,
+	isCompletionItemData,
+	FILE_PROTOCOL,
+	DocumentUri
 } from './languageModes.js';
 import { MarkupKind } from 'vscode-languageserver';
 import { getWordAtText, isWhitespaceOnly, repeat } from '../utils/strings.js';
@@ -20,14 +48,22 @@ import { getSemanticTokens, getSemanticTokenLegend } from './javascriptSemanticT
 const JS_WORD_REGEX = /(-?\d*\.\d\w*)|([^\`\~\!\@\#\%\^\&\*\(\)\-\=\+\[\{\]\}\\\|\;\:\'\"\,\.\<\>\/\?\s]+)/g;
 
 function getLanguageServiceHost(scriptKind: ts.ScriptKind) {
-	const compilerOptions: ts.CompilerOptions = { allowNonTsExtensions: true, allowJs: true, lib: ['lib.es2020.full.d.ts'], target: ts.ScriptTarget.Latest, module: ts.ModuleKind.ESNext, moduleResolution: ts.ModuleResolutionKind.Classic, experimentalDecorators: false };
+	const compilerOptions: ts.CompilerOptions = {
+		allowNonTsExtensions: true,
+		allowJs: true,
+		lib: ['lib.es2020.full.d.ts'],
+		target: ts.ScriptTarget.Latest,
+		module: ts.ModuleKind.ESNext,
+		moduleResolution: ts.ModuleResolutionKind.Classic,
+		experimentalDecorators: false
+	};
 
 	let currentTextDocument = TextDocument.create('init', 'javascript', 1, '');
 	const jsLanguageService = import(/* webpackChunkName: "javascriptLibs" */ './javascriptLibs.js').then(libs => {
 		const host: ts.LanguageServiceHost = {
 			getCompilationSettings: () => compilerOptions,
 			getScriptFileNames: () => [currentTextDocument.uri, 'jquery'],
-			getScriptKind: (fileName) => {
+			getScriptKind: fileName => {
 				if (fileName === currentTextDocument.uri) {
 					return scriptKind;
 				}
@@ -75,12 +111,11 @@ function getLanguageServiceHost(scriptKind: ts.ScriptKind) {
 					return false;
 				}
 				return true;
-
 			}
 		};
 		return {
 			service: ts.createLanguageService(host),
-			loadLibrary: libs.loadLibrary,
+			loadLibrary: libs.loadLibrary
 		};
 	});
 	return {
@@ -101,11 +136,15 @@ function getLanguageServiceHost(scriptKind: ts.ScriptKind) {
 }
 
 const ignoredErrors = [
-	1108,  /* A_return_statement_can_only_be_used_within_a_function_body_1108 */
-	2792, /* Cannot_find_module_0_Did_you_mean_to_set_the_moduleResolution_option_to_node_or_to_add_aliases_to_the_paths_option */
+	1108 /* A_return_statement_can_only_be_used_within_a_function_body_1108 */,
+	2792 /* Cannot_find_module_0_Did_you_mean_to_set_the_moduleResolution_option_to_node_or_to_add_aliases_to_the_paths_option */
 ];
 
-export function getJavaScriptMode(documentRegions: LanguageModelCache<HTMLDocumentRegions>, languageId: 'javascript' | 'typescript', workspace: Workspace): LanguageMode {
+export function getJavaScriptMode(
+	documentRegions: LanguageModelCache<HTMLDocumentRegions>,
+	languageId: 'javascript' | 'typescript',
+	workspace: Workspace
+): LanguageMode {
 	const jsDocuments = getLanguageModelCache<TextDocument>(10, 60, document => documentRegions.get(document).getEmbeddedDocument(languageId));
 
 	const host = getLanguageServiceHost(languageId === 'javascript' ? ts.ScriptKind.JS : ts.ScriptKind.TS);
@@ -131,14 +170,19 @@ export function getJavaScriptMode(documentRegions: LanguageModelCache<HTMLDocume
 				const languageService = await host.getLanguageService(jsDocument);
 				const syntaxDiagnostics: ts.Diagnostic[] = languageService.getSyntacticDiagnostics(jsDocument.uri);
 				const semanticDiagnostics = languageService.getSemanticDiagnostics(jsDocument.uri);
-				diagnostics.push(...syntaxDiagnostics.concat(semanticDiagnostics).filter(d => !ignoredErrors.includes(d.code)).map((diag: ts.Diagnostic): Diagnostic => {
-					return {
-						range: convertRange(jsDocument, diag),
-						severity: DiagnosticSeverity.Error,
-						source: languageId,
-						message: ts.flattenDiagnosticMessageText(diag.messageText, '\n')
-					};
-				}));
+				diagnostics.push(
+					...syntaxDiagnostics
+						.concat(semanticDiagnostics)
+						.filter(d => !ignoredErrors.includes(d.code))
+						.map((diag: ts.Diagnostic): Diagnostic => {
+							return {
+								range: convertRange(jsDocument, diag),
+								severity: DiagnosticSeverity.Error,
+								source: languageId,
+								message: ts.flattenDiagnosticMessageText(diag.messageText, '\n')
+							};
+						})
+				);
 			}
 			return diagnostics;
 		},
@@ -146,7 +190,10 @@ export function getJavaScriptMode(documentRegions: LanguageModelCache<HTMLDocume
 			const jsDocument = jsDocuments.get(document);
 			const jsLanguageService = await host.getLanguageService(jsDocument);
 			const offset = jsDocument.offsetAt(position);
-			const completions = jsLanguageService.getCompletionsAtPosition(jsDocument.uri, offset, { includeExternalModuleExports: false, includeInsertTextCompletions: false });
+			const completions = jsLanguageService.getCompletionsAtPosition(jsDocument.uri, offset, {
+				includeExternalModuleExports: false,
+				includeInsertTextCompletions: false
+			});
 			if (!completions) {
 				return { isIncomplete: false, items: [] };
 			}
@@ -154,7 +201,8 @@ export function getJavaScriptMode(documentRegions: LanguageModelCache<HTMLDocume
 			return {
 				isIncomplete: false,
 				items: completions.entries.map(entry => {
-					const data: CompletionItemData = { // data used for resolving item details (see 'doResolve')
+					const data: CompletionItemData = {
+						// data used for resolving item details (see 'doResolve')
 						languageId,
 						uri: document.uri,
 						offset: offset
@@ -175,7 +223,15 @@ export function getJavaScriptMode(documentRegions: LanguageModelCache<HTMLDocume
 			if (isCompletionItemData(item.data)) {
 				const jsDocument = jsDocuments.get(document);
 				const jsLanguageService = await host.getLanguageService(jsDocument);
-				const details = jsLanguageService.getCompletionEntryDetails(jsDocument.uri, item.data.offset, item.label, undefined, undefined, undefined, undefined);
+				const details = jsLanguageService.getCompletionEntryDetails(
+					jsDocument.uri,
+					item.data.offset,
+					item.label,
+					undefined,
+					undefined,
+					undefined,
+					undefined
+				);
 				if (details) {
 					item.detail = ts.displayPartsToString(details.displayParts);
 					item.documentation = ts.displayPartsToString(details.documentation);
@@ -224,7 +280,6 @@ export function getJavaScriptMode(documentRegions: LanguageModelCache<HTMLDocume
 					signatures: []
 				};
 				signHelp.items.forEach(item => {
-
 					const signature: SignatureInformation = {
 						label: '',
 						documentation: undefined,
@@ -265,12 +320,12 @@ export function getJavaScriptMode(documentRegions: LanguageModelCache<HTMLDocume
 			renameInfos?.map(renameInfo => {
 				edits.push({
 					range: convertRange(jsDocument, renameInfo.textSpan),
-					newText: newName,
+					newText: newName
 				});
 			});
 
 			return {
-				changes: { [document.uri]: edits },
+				changes: { [document.uri]: edits }
 			};
 		},
 		async findDocumentHighlight(document: TextDocument, position: Position): Promise<DocumentHighlight[]> {
@@ -317,7 +372,6 @@ export function getJavaScriptMode(documentRegions: LanguageModelCache<HTMLDocume
 							collectSymbols(child, containerLabel);
 						}
 					}
-
 				};
 
 				items.forEach(item => collectSymbols(item));
@@ -330,25 +384,29 @@ export function getJavaScriptMode(documentRegions: LanguageModelCache<HTMLDocume
 			const jsLanguageService = await host.getLanguageService(jsDocument);
 			const definition = jsLanguageService.getDefinitionAtPosition(jsDocument.uri, jsDocument.offsetAt(position));
 			if (definition) {
-				return (await Promise.all(definition.map(async d => {
-					if (d.fileName === jsDocument.uri) {
-						return {
-							uri: document.uri,
-							range: convertRange(jsDocument, d.textSpan)
-						};
-					} else {
-						const libUri = libParentUri + d.fileName;
-						const content = await host.loadLibrary(d.fileName);
-						if (!content) {
-							return undefined;
-						}
-						const libDocument = TextDocument.create(libUri, languageId, 1, content);
-						return {
-							uri: libUri,
-							range: convertRange(libDocument, d.textSpan)
-						};
-					}
-				}))).filter(d => !!d);
+				return (
+					await Promise.all(
+						definition.map(async d => {
+							if (d.fileName === jsDocument.uri) {
+								return {
+									uri: document.uri,
+									range: convertRange(jsDocument, d.textSpan)
+								};
+							} else {
+								const libUri = libParentUri + d.fileName;
+								const content = await host.loadLibrary(d.fileName);
+								if (!content) {
+									return undefined;
+								}
+								const libDocument = TextDocument.create(libUri, languageId, 1, content);
+								return {
+									uri: libUri,
+									range: convertRange(libDocument, d.textSpan)
+								};
+							}
+						})
+					)
+				).filter(d => !!d);
 			}
 			return null;
 		},
@@ -357,12 +415,14 @@ export function getJavaScriptMode(documentRegions: LanguageModelCache<HTMLDocume
 			const jsLanguageService = await host.getLanguageService(jsDocument);
 			const references = jsLanguageService.getReferencesAtPosition(jsDocument.uri, jsDocument.offsetAt(position));
 			if (references) {
-				return references.filter(d => d.fileName === jsDocument.uri).map(d => {
-					return {
-						uri: document.uri,
-						range: convertRange(jsDocument, d.textSpan)
-					};
-				});
+				return references
+					.filter(d => d.fileName === jsDocument.uri)
+					.map(d => {
+						return {
+							uri: document.uri,
+							range: convertRange(jsDocument, d.textSpan)
+						};
+					});
 			}
 			return [];
 		},
@@ -387,7 +447,10 @@ export function getJavaScriptMode(documentRegions: LanguageModelCache<HTMLDocume
 			const start = jsDocument.offsetAt(range.start);
 			let end = jsDocument.offsetAt(range.end);
 			let lastLineRange = null;
-			if (range.end.line > range.start.line && (range.end.character === 0 || isWhitespaceOnly(jsDocument.getText().substr(end - range.end.character, range.end.character)))) {
+			if (
+				range.end.line > range.start.line &&
+				(range.end.character === 0 || isWhitespaceOnly(jsDocument.getText().substr(end - range.end.character, range.end.character)))
+			) {
 				end -= range.end.character;
 				lastLineRange = Range.create(Position.create(range.end.line, 0), range.end);
 			}
@@ -455,7 +518,6 @@ export function getJavaScriptMode(documentRegions: LanguageModelCache<HTMLDocume
 		}
 	};
 }
-
 
 function tagToMarkdown(tag: ts.JSDocTagInfo): string {
 	const text = ts.displayPartsToString(tag.text);
@@ -600,29 +662,52 @@ const enum Kind {
 
 function convertSymbolKind(kind: string): SymbolKind {
 	switch (kind) {
-		case Kind.module: return SymbolKind.Module;
-		case Kind.class: return SymbolKind.Class;
-		case Kind.enum: return SymbolKind.Enum;
-		case Kind.enumMember: return SymbolKind.EnumMember;
-		case Kind.interface: return SymbolKind.Interface;
-		case Kind.indexSignature: return SymbolKind.Method;
-		case Kind.callSignature: return SymbolKind.Method;
-		case Kind.method: return SymbolKind.Method;
-		case Kind.memberVariable: return SymbolKind.Property;
-		case Kind.memberGetAccessor: return SymbolKind.Property;
-		case Kind.memberSetAccessor: return SymbolKind.Property;
-		case Kind.variable: return SymbolKind.Variable;
-		case Kind.let: return SymbolKind.Variable;
-		case Kind.const: return SymbolKind.Variable;
-		case Kind.localVariable: return SymbolKind.Variable;
-		case Kind.alias: return SymbolKind.Variable;
-		case Kind.function: return SymbolKind.Function;
-		case Kind.localFunction: return SymbolKind.Function;
-		case Kind.constructSignature: return SymbolKind.Constructor;
-		case Kind.constructorImplementation: return SymbolKind.Constructor;
-		case Kind.typeParameter: return SymbolKind.TypeParameter;
-		case Kind.string: return SymbolKind.String;
-		default: return SymbolKind.Variable;
+		case Kind.module:
+			return SymbolKind.Module;
+		case Kind.class:
+			return SymbolKind.Class;
+		case Kind.enum:
+			return SymbolKind.Enum;
+		case Kind.enumMember:
+			return SymbolKind.EnumMember;
+		case Kind.interface:
+			return SymbolKind.Interface;
+		case Kind.indexSignature:
+			return SymbolKind.Method;
+		case Kind.callSignature:
+			return SymbolKind.Method;
+		case Kind.method:
+			return SymbolKind.Method;
+		case Kind.memberVariable:
+			return SymbolKind.Property;
+		case Kind.memberGetAccessor:
+			return SymbolKind.Property;
+		case Kind.memberSetAccessor:
+			return SymbolKind.Property;
+		case Kind.variable:
+			return SymbolKind.Variable;
+		case Kind.let:
+			return SymbolKind.Variable;
+		case Kind.const:
+			return SymbolKind.Variable;
+		case Kind.localVariable:
+			return SymbolKind.Variable;
+		case Kind.alias:
+			return SymbolKind.Variable;
+		case Kind.function:
+			return SymbolKind.Function;
+		case Kind.localFunction:
+			return SymbolKind.Function;
+		case Kind.constructSignature:
+			return SymbolKind.Constructor;
+		case Kind.constructorImplementation:
+			return SymbolKind.Constructor;
+		case Kind.typeParameter:
+			return SymbolKind.TypeParameter;
+		case Kind.string:
+			return SymbolKind.String;
+		default:
+			return SymbolKind.Variable;
 	}
 }
 
@@ -641,12 +726,20 @@ function convertOptions(options: FormattingOptions, formatSettings: any, initial
 		insertSpaceAfterKeywordsInControlFlowStatements: Boolean(!formatSettings || formatSettings.insertSpaceAfterKeywordsInControlFlowStatements),
 		insertSpaceAfterFunctionKeywordForAnonymousFunctions: Boolean(!formatSettings || formatSettings.insertSpaceAfterFunctionKeywordForAnonymousFunctions),
 		insertSpaceBeforeFunctionParenthesis: Boolean(formatSettings && formatSettings.insertSpaceBeforeFunctionParenthesis),
-		insertSpaceAfterOpeningAndBeforeClosingNonemptyParenthesis: Boolean(formatSettings && formatSettings.insertSpaceAfterOpeningAndBeforeClosingNonemptyParenthesis),
-		insertSpaceAfterOpeningAndBeforeClosingNonemptyBrackets: Boolean(formatSettings && formatSettings.insertSpaceAfterOpeningAndBeforeClosingNonemptyBrackets),
+		insertSpaceAfterOpeningAndBeforeClosingNonemptyParenthesis: Boolean(
+			formatSettings && formatSettings.insertSpaceAfterOpeningAndBeforeClosingNonemptyParenthesis
+		),
+		insertSpaceAfterOpeningAndBeforeClosingNonemptyBrackets: Boolean(
+			formatSettings && formatSettings.insertSpaceAfterOpeningAndBeforeClosingNonemptyBrackets
+		),
 		insertSpaceAfterOpeningAndBeforeClosingNonemptyBraces: Boolean(formatSettings && formatSettings.insertSpaceAfterOpeningAndBeforeClosingNonemptyBraces),
 		insertSpaceAfterOpeningAndBeforeClosingEmptyBraces: Boolean(!formatSettings || formatSettings.insertSpaceAfterOpeningAndBeforeClosingEmptyBraces),
-		insertSpaceAfterOpeningAndBeforeClosingTemplateStringBraces: Boolean(formatSettings && formatSettings.insertSpaceAfterOpeningAndBeforeClosingTemplateStringBraces),
-		insertSpaceAfterOpeningAndBeforeClosingJsxExpressionBraces: Boolean(formatSettings && formatSettings.insertSpaceAfterOpeningAndBeforeClosingJsxExpressionBraces),
+		insertSpaceAfterOpeningAndBeforeClosingTemplateStringBraces: Boolean(
+			formatSettings && formatSettings.insertSpaceAfterOpeningAndBeforeClosingTemplateStringBraces
+		),
+		insertSpaceAfterOpeningAndBeforeClosingJsxExpressionBraces: Boolean(
+			formatSettings && formatSettings.insertSpaceAfterOpeningAndBeforeClosingJsxExpressionBraces
+		),
 		insertSpaceAfterTypeAssertion: Boolean(formatSettings && formatSettings.insertSpaceAfterTypeAssertion),
 		placeOpenBraceOnNewLineForControlBlocks: Boolean(formatSettings && formatSettings.placeOpenBraceOnNewLineForFunctions),
 		placeOpenBraceOnNewLineForFunctions: Boolean(formatSettings && formatSettings.placeOpenBraceOnNewLineForControlBlocks),

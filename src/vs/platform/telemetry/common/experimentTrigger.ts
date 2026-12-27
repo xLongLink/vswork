@@ -4,7 +4,12 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { IConfigurationService, isConfigured } from '../../configuration/common/configuration.js';
-import { Extensions, getConfigurationExperimentName, getConfigurationKeyExperimentName, IConfigurationRegistry } from '../../configuration/common/configurationRegistry.js';
+import {
+	Extensions,
+	getConfigurationExperimentName,
+	getConfigurationKeyExperimentName,
+	IConfigurationRegistry
+} from '../../configuration/common/configurationRegistry.js';
 import { Registry } from '../../registry/common/platform.js';
 import { ITelemetryService } from './telemetry.js';
 
@@ -15,7 +20,11 @@ type ExperimentTriggerEvent = {
 type ExperimentTriggerClassification = {
 	owner: 'benibenj';
 	comment: 'Marks the moment an experiment-controlled feature decides between its control and treatment behavior. Logged in every experiment arm, at most once per window for each treatment, so triggered scorecards can be limited to users who reached that moment.';
-	treatmentName: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The experiment treatment whose control and treatment behavior diverge at this point, for example config.<setting id> for an experiment-controlled setting.' };
+	treatmentName: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'The experiment treatment whose control and treatment behavior diverge at this point, for example config.<setting id> for an experiment-controlled setting.';
+	};
 };
 
 const loggedTreatments = new WeakMap<ITelemetryService, Set<string>>();
@@ -61,7 +70,11 @@ export function logSettingExperimentTrigger(telemetryService: ITelemetryService,
  * configured the setting. Their value then overrides the one the experiment assigns, so the experiment doesn't change
  * what they see.
  */
-export function logUnconfiguredSettingExperimentTrigger(telemetryService: ITelemetryService, configurationService: IConfigurationService, settingId: string): void {
+export function logUnconfiguredSettingExperimentTrigger(
+	telemetryService: ITelemetryService,
+	configurationService: IConfigurationService,
+	settingId: string
+): void {
 	if (!isConfigured(configurationService.inspect(settingId))) {
 		logSettingExperimentTrigger(telemetryService, settingId);
 	}

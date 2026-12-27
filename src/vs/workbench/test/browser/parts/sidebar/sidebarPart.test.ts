@@ -35,7 +35,6 @@ class TestViewDescriptorService extends mock<IViewDescriptorService>() {
 }
 
 suite('SidebarPart', () => {
-
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('moves the primary side bar class to the inward boundary sash', () => {
@@ -51,10 +50,11 @@ suite('SidebarPart', () => {
 		const leftSashElement = container.children.item(0);
 		const rightSashElement = container.children.item(1);
 		const states: boolean[][] = [];
-		const captureState = () => states.push([
-			leftSashElement?.classList.contains('primary-sidebar-sash') ?? false,
-			rightSashElement?.classList.contains('primary-sidebar-sash') ?? false,
-		]);
+		const captureState = () =>
+			states.push([
+				leftSashElement?.classList.contains('primary-sidebar-sash') ?? false,
+				rightSashElement?.classList.contains('primary-sidebar-sash') ?? false
+			]);
 
 		part.setBoundarySashes({ left: leftSash, right: rightSash });
 		captureState();
@@ -69,7 +69,7 @@ suite('SidebarPart', () => {
 		assert.deepStrictEqual(states, [
 			[false, true],
 			[true, false],
-			[false, false],
+			[false, false]
 		]);
 	});
 });

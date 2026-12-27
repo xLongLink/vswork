@@ -30,10 +30,7 @@ export function isCompletionsEnabled(configurationService: IConfigurationService
 		return false;
 	}
 
-	return isCompletionsEnabledFromObject(
-		configurationService.getValue<Record<string, boolean>>(settingName),
-		modeId
-	);
+	return isCompletionsEnabledFromObject(configurationService.getValue<Record<string, boolean>>(settingName), modeId);
 }
 
 /**
@@ -44,17 +41,18 @@ export function isCompletionsEnabled(configurationService: IConfigurationService
  * @param modeId The language ID to check. Defaults to '*' which checks the global setting.
  * @returns `true` if completions are enabled for the language, `false` otherwise.
  */
-export function isCompletionsEnabledWithTextResourceConfig(configurationService: ITextResourceConfigurationService, resource: URI, modeId: string = '*'): boolean {
+export function isCompletionsEnabledWithTextResourceConfig(
+	configurationService: ITextResourceConfigurationService,
+	resource: URI,
+	modeId: string = '*'
+): boolean {
 	const settingName = getCompletionsEnablementSettingName();
 	if (!settingName) {
 		return false;
 	}
 
 	// Pass undefined as resource to get the global setting
-	return isCompletionsEnabledFromObject(
-		configurationService.getValue<Record<string, boolean>>(resource, settingName),
-		modeId
-	);
+	return isCompletionsEnabledFromObject(configurationService.getValue<Record<string, boolean>>(resource, settingName), modeId);
 }
 
 /**

@@ -37,21 +37,27 @@ suite('Mobile configuration defaults', () => {
 			const requested: string[] = [];
 			const processed = new DeferredPromise<void>();
 			const assignments = store.add(new ExperimentalSettingsService());
-			contribution = store.add(new ConfigurationDefaultOverridesContribution(
-				upcastPartial<IWorkbenchAssignmentService>({
-					onDidRefetchAssignments: Event.None,
-					getTreatmentWithAssignment: async <T extends string | number | boolean>(name: string): Promise<ITreatmentWithAssignment<T>> => {
-						requested.push(name);
-						const assigned = keys.some(key => name === `config.${key}`);
-						return { value: assigned ? true as T : undefined, hasAssignment: Promise.resolve(assigned) };
-					},
-				}),
-				upcastPartial<IExtensionService>({ whenInstalledExtensionsRegistered: async () => true }),
-				upcastPartial<WorkspaceService>({ reloadConfiguration: async () => { await processed.complete(); } }),
-				upcastPartial<IWorkbenchEnvironmentService>({ isSessionsWindow: true }),
-				logService,
-				assignments,
-			));
+			contribution = store.add(
+				new ConfigurationDefaultOverridesContribution(
+					upcastPartial<IWorkbenchAssignmentService>({
+						onDidRefetchAssignments: Event.None,
+						getTreatmentWithAssignment: async <T extends string | number | boolean>(name: string): Promise<ITreatmentWithAssignment<T>> => {
+							requested.push(name);
+							const assigned = keys.some(key => name === `config.${key}`);
+							return { value: assigned ? (true as T) : undefined, hasAssignment: Promise.resolve(assigned) };
+						}
+					}),
+					upcastPartial<IExtensionService>({ whenInstalledExtensionsRegistered: async () => true }),
+					upcastPartial<WorkspaceService>({
+						reloadConfiguration: async () => {
+							await processed.complete();
+						}
+					}),
+					upcastPartial<IWorkbenchEnvironmentService>({ isSessionsWindow: true }),
+					logService,
+					assignments
+				)
+			);
 			await processed.p;
 			const defaults = await store.add(new DefaultConfiguration(logService)).initialize();
 			const empty = ConfigurationModel.createEmptyModel(logService);
@@ -60,23 +66,29 @@ suite('Mobile configuration defaults', () => {
 				user.setValue(key, true);
 			}
 			const configuration = new Configuration(defaults, empty, empty, user, empty, empty, new ResourceMap(), empty, new ResourceMap(), logService);
-			assert.deepStrictEqual({
-				mobileDefaults: keys.map(key => defaults.getValue(key)),
-				experimentRequests: requested.filter(name => keys.some(key => name === `config.${key}`)),
-				assigned: keys.map(key => assignments.hasAssignment(key)),
-				explicitValues: keys.map(key => configuration.getValue(key, {}, undefined)),
-				cacheDefaults: mobileConfigurationDefaults.donotCache,
-			}, {
-				mobileDefaults: [false],
-				experimentRequests: [],
-				assigned: [false],
-				explicitValues: [true],
-				cacheDefaults: true,
-			});
+			assert.deepStrictEqual(
+				{
+					mobileDefaults: keys.map(key => defaults.getValue(key)),
+					experimentRequests: requested.filter(name => keys.some(key => name === `config.${key}`)),
+					assigned: keys.map(key => assignments.hasAssignment(key)),
+					explicitValues: keys.map(key => configuration.getValue(key, {}, undefined)),
+					cacheDefaults: mobileConfigurationDefaults.donotCache
+				},
+				{
+					mobileDefaults: [false],
+					experimentRequests: [],
+					assigned: [false],
+					explicitValues: [true],
+					cacheDefaults: true
+				}
+			);
 		} finally {
 			contribution?.dispose();
 			registry.deregisterDefaultConfigurations([mobileConfigurationDefaults]);
 		}
-		assert.deepStrictEqual(keys.map(key => registry.getConfigurationProperties()[key].default), before);
+		assert.deepStrictEqual(
+			keys.map(key => registry.getConfigurationProperties()[key].default),
+			before
+		);
 	});
 });

@@ -18,7 +18,6 @@ import { ISessionsManagementService } from '../common/sessionsManagement.js';
  * window, and in an editor window while it is in Agents mode; other editor windows keep the default labels.
  */
 export class SessionsWorkspaceFolderLabelService implements IWorkspaceFolderLabelService {
-
 	declare readonly _serviceBrand: undefined;
 
 	constructor(
@@ -26,8 +25,8 @@ export class SessionsWorkspaceFolderLabelService implements IWorkspaceFolderLabe
 		@ISessionsManagementService private readonly sessionsManagementService: ISessionsManagementService,
 		@IUriIdentityService private readonly uriIdentityService: IUriIdentityService,
 		@ILabelService private readonly labelService: ILabelService,
-		@IWorkspaceContextService private readonly workspaceContextService: IWorkspaceContextService,
-	) { }
+		@IWorkspaceContextService private readonly workspaceContextService: IWorkspaceContextService
+	) {}
 
 	getWorkspaceFolderLabel(workspaceFolder: IWorkspaceFolder, verbose?: boolean): string | undefined {
 		if (this.workspaceContextService.getWorkbenchMode() !== WorkbenchMode.Agents) {
@@ -35,8 +34,10 @@ export class SessionsWorkspaceFolderLabelService implements IWorkspaceFolderLabe
 		}
 
 		const workspace = this._focusedSessionHostService.focusedHost.get().chat.get()?.workspace.get();
-		const folder = workspace?.folders.find(folder => this.isWorkspaceFolder(folder, workspaceFolder))
-			?? this.sessionsManagementService.getSessions()
+		const folder =
+			workspace?.folders.find(folder => this.isWorkspaceFolder(folder, workspaceFolder)) ??
+			this.sessionsManagementService
+				.getSessions()
 				.flatMap(session => session.workspace.get()?.folders ?? [])
 				.find(folder => this.isWorkspaceFolder(folder, workspaceFolder));
 		if (folder) {

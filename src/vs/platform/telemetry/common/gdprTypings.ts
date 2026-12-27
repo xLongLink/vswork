@@ -26,7 +26,11 @@ export type ClassifiedEvent<T extends IGDPRPropertyWithoutMetadata> = {
 	[k in keyof T]: unknown;
 };
 
-export type StrictPropertyChecker<TEvent, TClassification, TError> = keyof TEvent extends keyof OmitMetadata<TClassification> ? keyof OmitMetadata<TClassification> extends keyof TEvent ? TEvent : TError : TError;
+export type StrictPropertyChecker<TEvent, TClassification, TError> = keyof TEvent extends keyof OmitMetadata<TClassification>
+	? keyof OmitMetadata<TClassification> extends keyof TEvent
+		? TEvent
+		: TError
+	: TError;
 
 export type StrictPropertyCheckError = { error: 'Type of classified event does not match event properties' };
 

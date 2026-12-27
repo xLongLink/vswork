@@ -21,7 +21,10 @@ import { SessionComparisonService } from '../../../../workbench/contrib/sessions
 import { ISessionSectionOrderService, SessionSectionOrderService } from '../../../../workbench/services/sessions/browser/sessionSectionOrderService.js';
 import { ISessionOpenTelemetryService, SessionOpenTelemetryService } from '../../../../workbench/contrib/sessions/browser/sessionOpenTelemetryService.js';
 import { ISessionsProvidersService, SessionsProvidersService } from '../../../../workbench/contrib/sessions/browser/sessionsProvidersService.js';
-import { ISessionsRecentWorkspacesService, SessionsRecentWorkspacesService } from '../../../../workbench/contrib/sessions/browser/sessionsRecentWorkspacesService.js';
+import {
+	ISessionsRecentWorkspacesService,
+	SessionsRecentWorkspacesService
+} from '../../../../workbench/contrib/sessions/browser/sessionsRecentWorkspacesService.js';
 import { ISessionWorkspacesService } from '../../../../workbench/services/sessions/common/sessionWorkspaces.js';
 import { SessionWorkspacesService } from '../../../../workbench/contrib/sessions/browser/sessionWorkspacesService.js';
 import { ISessionsManagementService } from '../../../../workbench/contrib/sessions/common/sessionsManagement.js';

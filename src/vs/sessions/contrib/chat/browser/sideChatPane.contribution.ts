@@ -10,7 +10,18 @@ import { isCancellationError, onUnexpectedError } from '../../../../base/common/
 import { Emitter } from '../../../../base/common/event.js';
 import { Disposable, DisposableStore, IDisposable, toDisposable } from '../../../../base/common/lifecycle.js';
 import { ResourceMap } from '../../../../base/common/map.js';
-import { autorun, constObservable, derived, IObservable, IReader, observableFromEvent, observableSignalFromEvent, observableValue, runOnChange, waitForState } from '../../../../base/common/observable.js';
+import {
+	autorun,
+	constObservable,
+	derived,
+	IObservable,
+	IReader,
+	observableFromEvent,
+	observableSignalFromEvent,
+	observableValue,
+	runOnChange,
+	waitForState
+} from '../../../../base/common/observable.js';
 import { extUri, isEqual } from '../../../../base/common/resources.js';
 import { URI } from '../../../../base/common/uri.js';
 import { localize } from '../../../../nls.js';
@@ -21,7 +32,13 @@ import { ILogService } from '../../../../platform/log/common/log.js';
 import { IStorageService, StorageScope, StorageTarget } from '../../../../platform/storage/common/storage.js';
 import { IWorkbenchContribution, registerWorkbenchContribution2, WorkbenchPhase } from '../../../../workbench/common/contributions.js';
 import { EditorCloseContext } from '../../../../workbench/common/editor.js';
-import { ChatEditorInput, getChatEditorInputDetails, ISessionChatViewHost, registerSessionChatViewEditor, registerSessionChatViewHost } from '../../../../workbench/contrib/sessions/browser/chatEditor/chatEditor.js';
+import {
+	ChatEditorInput,
+	getChatEditorInputDetails,
+	ISessionChatViewHost,
+	registerSessionChatViewEditor,
+	registerSessionChatViewHost
+} from '../../../../workbench/contrib/sessions/browser/chatEditor/chatEditor.js';
 import { ChatEditorContent } from '../../../../workbench/contrib/sessions/browser/chatEditor/chatEditorContent.js';
 import { isChatWindowChatGone } from '../../../../workbench/contrib/sessions/browser/chatEditor/sessionChatOpening.js';
 import { ISessionViewHostOptions } from '../../../../workbench/contrib/sessions/browser/parts/chatView.js';
@@ -47,7 +64,7 @@ import { ActiveSideChatTabContext } from '../../../common/agentsWindowContextKey
 const SIDE_CHAT_HOST_OPTIONS: ISessionViewHostOptions = {
 	showHeader: false,
 	showActivityBar: false,
-	input: { showPills: true },
+	input: { showPills: true }
 };
 
 /** The side chats each owner of the side pane's editors shows, by owner key; see {@link ownerKeyOf}. */
@@ -76,7 +93,6 @@ function sideChatNeedsAttention(chat: IChat, reader: IReader): boolean {
 
 /** One side chat that the side pane shows as a tab: its editor, which shows the chat of the provider's session. */
 export class SideChatTab extends Disposable implements ISessionChatViewHost {
-
 	readonly input: ChatEditorInput;
 	readonly content: IObservable<ISessionPaneContent | undefined>;
 	readonly window = constObservable(undefined);
@@ -101,7 +117,7 @@ export class SideChatTab extends Disposable implements ISessionChatViewHost {
 		@ISessionsManagementService private readonly _sessionsManagementService: ISessionsManagementService,
 		@ISessionsListModelService sessionsListModelService: ISessionsListModelService,
 		@ISessionAgentMergeService sessionAgentMergeService: ISessionAgentMergeService,
-		@IWorkbenchLayoutService layoutService: IWorkbenchLayoutService,
+		@IWorkbenchLayoutService layoutService: IWorkbenchLayoutService
 	) {
 		super();
 		this.input = this._register(new ChatEditorInput(chatResource));
@@ -118,54 +134,71 @@ export class SideChatTab extends Disposable implements ISessionChatViewHost {
 				chat: constObservable(shown.chat),
 				state: {
 					sticky: constObservable(false),
-					tabs: { openChats: chats, closedChats: constObservable([]), lastClosedChat: undefined, visibleChatTabs: chats, shouldShowChatTabs: constObservable(false) },
-					isDetached: true,
+					tabs: {
+						openChats: chats,
+						closedChats: constObservable([]),
+						lastClosedChat: undefined,
+						visibleChatTabs: chats,
+						shouldShowChatTabs: constObservable(false)
+					},
+					isDetached: true
 				},
 				close: () => {
 					if (!this._store.isDisposed && this._shown.get() === shown) {
 						close();
 					}
-				},
+				}
 			} satisfies ISessionPaneContent;
 		});
 
-		const title = derived(this, reader => this._shown.read(reader)?.chat.title.read(reader) || localize('sideChatPane.untitled', "Side Chat"));
+		const title = derived(this, reader => this._shown.read(reader)?.chat.title.read(reader) || localize('sideChatPane.untitled', 'Side Chat'));
 		this._register(autorun(reader => this.input.setName(title.read(reader))));
-		this._register(autorun(reader => {
-			const shown = this._shown.read(reader);
-			if (!shown) {
-				this.input.setDetails(undefined);
-				return;
-			}
-			const details = getChatEditorInputDetails(shown.session, shown.chat, title.read(reader), reader, sessionsListModelService,
-				() => sessionAgentMergeService.getConfigurationObservable(shown.session, shown.chat));
-			this.input.setDetails(sideChatNeedsAttention(shown.chat, reader) ? details : { ...details, icon: Codicon.commentDiscussion });
-		}));
+		this._register(
+			autorun(reader => {
+				const shown = this._shown.read(reader);
+				if (!shown) {
+					this.input.setDetails(undefined);
+					return;
+				}
+				const details = getChatEditorInputDetails(shown.session, shown.chat, title.read(reader), reader, sessionsListModelService, () =>
+					sessionAgentMergeService.getConfigurationObservable(shown.session, shown.chat)
+				);
+				this.input.setDetails(sideChatNeedsAttention(shown.chat, reader) ? details : { ...details, icon: Codicon.commentDiscussion });
+			})
+		);
 
 		// It is read once its tab shows while the side pane shows its editors, not while it is hidden or shows only Details.
-		const editorPartVisible = observableFromEvent(this, layoutService.onDidChangePartVisibility, () => layoutService.isVisible(Parts.EDITOR_PART, mainWindow));
+		const editorPartVisible = observableFromEvent(this, layoutService.onDidChangePartVisibility, () =>
+			layoutService.isVisible(Parts.EDITOR_PART, mainWindow)
+		);
 		const readMarker = new ShownChatReadMarker(_sessionsManagementService, extUri);
-		this._register(autorun(reader => {
-			const shown = this._shown.read(reader);
-			if (!shown) {
-				readMarker.reset();
-				return;
-			}
-			const visible = editorPartVisible.read(reader) && !!this._view.read(reader)?.visible.read(reader);
-			readMarker.update(shown.session, visible ? shown.chat : undefined, reader);
-		}));
+		this._register(
+			autorun(reader => {
+				const shown = this._shown.read(reader);
+				if (!shown) {
+					readMarker.reset();
+					return;
+				}
+				const visible = editorPartVisible.read(reader) && !!this._view.read(reader)?.visible.read(reader);
+				readMarker.update(shown.session, visible ? shown.chat : undefined, reader);
+			})
+		);
 
 		const sessionsChanged = observableSignalFromEvent(this, _sessionsManagementService.onDidChangeSessions);
-		this._register(autorun(reader => {
-			sessionsChanged.read(reader);
-			this._update(reader);
-		}));
-		this._register(_sessionsManagementService.onDidChangeSessions(event => {
-			const known = this._knownSession;
-			if (known && event.removed.some(session => extUri.isEqual(session.resource, known.resource))) {
-				this._end();
-			}
-		}));
+		this._register(
+			autorun(reader => {
+				sessionsChanged.read(reader);
+				this._update(reader);
+			})
+		);
+		this._register(
+			_sessionsManagementService.onDidChangeSessions(event => {
+				const known = this._knownSession;
+				if (known && event.removed.some(session => extUri.isEqual(session.resource, known.resource))) {
+					this._end();
+				}
+			})
+		);
 	}
 
 	private _update(reader: IReader): void {
@@ -228,7 +261,6 @@ export class SideChatTab extends Disposable implements ISessionChatViewHost {
  * of the grid) has its own side chats, which show while the side pane shows its editors and are restored after a reload.
  */
 export class SideChatPaneContribution extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'sessions.contrib.sideChatPane';
 
 	private readonly _tabs = new ResourceMap<{ readonly tab: SideChatTab; readonly store: DisposableStore }>();
@@ -267,7 +299,7 @@ export class SideChatPaneContribution extends Disposable implements IWorkbenchCo
 		@IInstantiationService private readonly _instantiationService: IInstantiationService,
 		@IStorageService private readonly _storageService: IStorageService,
 		@ILogService private readonly _logService: ILogService,
-		@IContextKeyService contextKeyService: IContextKeyService,
+		@IContextKeyService contextKeyService: IContextKeyService
 	) {
 		super();
 		this._owners = this._loadOwners();
@@ -281,60 +313,70 @@ export class SideChatPaneContribution extends Disposable implements IWorkbenchCo
 			openBeside: (chat, _reference, options) => this._reveal(chat, options?.preserveFocus),
 			close: async chat => {
 				const entry = this._tabs.get(chat);
-				if (!entry || !await this._closeTab(entry.tab, false)) {
+				if (!entry || !(await this._closeTab(entry.tab, false))) {
 					return undefined;
 				}
 				return { restore: () => this._reveal(chat, true) };
-			},
+			}
 		};
 		this._register(_chatHostOpenerService.register(this._opener));
 
-		this._register(_editorService.onDidCloseEditor(event => {
-			if (event.context === EditorCloseContext.MOVE) {
-				return;
-			}
-			for (const [chat, entry] of this._tabs) {
-				if (entry.tab.input === event.editor) {
-					this._disposeTab(chat);
-					const owner = this._shownOwner.get();
-					if (owner && this._isUserClose()) {
-						this._forget(chat, owner);
-					}
+		this._register(
+			_editorService.onDidCloseEditor(event => {
+				if (event.context === EditorCloseContext.MOVE) {
 					return;
 				}
-			}
-		}));
+				for (const [chat, entry] of this._tabs) {
+					if (entry.tab.input === event.editor) {
+						this._disposeTab(chat);
+						const owner = this._shownOwner.get();
+						if (owner && this._isUserClose()) {
+							this._forget(chat, owner);
+						}
+						return;
+					}
+				}
+			})
+		);
 		this._activeSideChatTab = ActiveSideChatTabContext.bindTo(contextKeyService);
-		this._register(_editorService.onDidActiveEditorChange(() => {
-			this._onDidChangeActiveEditor();
-			this._updateActiveSideChatTab();
-		}));
+		this._register(
+			_editorService.onDidActiveEditorChange(() => {
+				this._onDidChangeActiveEditor();
+				this._updateActiveSideChatTab();
+			})
+		);
 
-		this._register(autorun(reader => {
-			if (this._placementService.inSidePane.read(reader)) {
-				this._restoreShownOwner();
-			} else {
-				this._closeAllTabs();
-			}
-		}));
+		this._register(
+			autorun(reader => {
+				if (this._placementService.inSidePane.read(reader)) {
+					this._restoreShownOwner();
+				} else {
+					this._closeAllTabs();
+				}
+			})
+		);
 		const inSidePaneContext = ChatContextKeys.sideChatsInSidePane.bindTo(contextKeyService);
 		this._register(autorun(reader => inSidePaneContext.set(this._placementService.inSidePane.read(reader))));
-		this._register(runOnChange(_workingSetService.restoreState, state => {
-			if (state.restoring) {
-				this._captureShownOwner();
-			} else {
-				this._showOwner(state.owner);
-			}
-		}));
+		this._register(
+			runOnChange(_workingSetService.restoreState, state => {
+				if (state.restoring) {
+					this._captureShownOwner();
+				} else {
+					this._showOwner(state.owner);
+				}
+			})
+		);
 		const sessionsChanged = observableSignalFromEvent(this, _sessionsManagementService.onDidChangeSessions);
-		this._register(autorun(reader => {
-			sessionsChanged.read(reader);
-			const owner = this._shownOwner.read(reader);
-			if (owner) {
-				this._sessionsManagementService.getSession(owner.sessionResource)?.chats.read(reader);
-				this._openOwnerSideChats();
-			}
-		}));
+		this._register(
+			autorun(reader => {
+				sessionsChanged.read(reader);
+				const owner = this._shownOwner.read(reader);
+				if (owner) {
+					this._sessionsManagementService.getSession(owner.sessionResource)?.chats.read(reader);
+					this._openOwnerSideChats();
+				}
+			})
+		);
 		this._register(_storageService.onWillSaveState(() => this._saveOwners()));
 
 		const initial = _workingSetService.restoreState.get();
@@ -348,9 +390,14 @@ export class SideChatPaneContribution extends Disposable implements IWorkbenchCo
 			return false;
 		}
 		const found = this._sessionsManagementService.getSessionForChatResource(chat);
-		return !!found && isSideChat(found.chat) && !found.chat.isArchived.get() && !found.session.isArchived.get()
+		return (
+			!!found &&
+			isSideChat(found.chat) &&
+			!found.chat.isArchived.get() &&
+			!found.session.isArchived.get() &&
 			// A side chat that a detached pane of the grid shows stays there.
-			&& !this._sessionsService.panes.get().some(pane => pane.kind === SessionGridPaneKind.Detached && extUri.isEqual(pane.chat.get()?.resource, chat));
+			!this._sessionsService.panes.get().some(pane => pane.kind === SessionGridPaneKind.Detached && extUri.isEqual(pane.chat.get()?.resource, chat))
+		);
 	}
 
 	/** Shows `chat` as a tab of the side pane, beside its source chat where another surface, such as a chat window, shows that. */
@@ -364,7 +411,7 @@ export class SideChatPaneContribution extends Disposable implements IWorkbenchCo
 		}
 
 		const requestedOwner = this._workingSetService.restoreState.get().owner;
-		if (!await this._whenWorkingSetSettled()) {
+		if (!(await this._whenWorkingSetSettled())) {
 			return;
 		}
 		const owner = this._workingSetService.restoreState.get().owner;
@@ -405,7 +452,10 @@ export class SideChatPaneContribution extends Disposable implements IWorkbenchCo
 	 * Opens the tab of `chat` in the side pane, or reveals it in the group that shows it; `inactive` opens it behind the
 	 * active editor, and `order` among the tabs of the side chats it lists rather than beside the active editor.
 	 */
-	private async _openTab(chat: URI, options: { readonly preserveFocus: boolean; readonly inactive: boolean; readonly order?: readonly string[] }): Promise<void> {
+	private async _openTab(
+		chat: URI,
+		options: { readonly preserveFocus: boolean; readonly inactive: boolean; readonly order?: readonly string[] }
+	): Promise<void> {
 		// An open that waited may continue after side chats stopped showing in the side pane.
 		if (!this._placementService.inSidePane.get()) {
 			return;
@@ -415,14 +465,16 @@ export class SideChatPaneContribution extends Disposable implements IWorkbenchCo
 			const store = new DisposableStore();
 			const tab = store.add(this._instantiationService.createInstance(SideChatTab, chat, () => void this._closeTab(tab, false).catch(onUnexpectedError)));
 			tab.input.setMoveRestriction({
-				reason: localize('sideChatPane.moveRestriction', "Side chats stay in the side panel."),
-				canMoveTo: group => this._editorGroupsService.mainPart.groups.some(candidate => candidate.id === group),
+				reason: localize('sideChatPane.moveRestriction', 'Side chats stay in the side panel.'),
+				canMoveTo: group => this._editorGroupsService.mainPart.groups.some(candidate => candidate.id === group)
 			});
 			store.add(this._workingSetService.registerEditorToRetain(tab.input));
-			store.add(tab.onDidEnd(() => {
-				this._forget(chat);
-				void this._closeTab(tab, true).catch(onUnexpectedError);
-			}));
+			store.add(
+				tab.onDidEnd(() => {
+					this._forget(chat);
+					void this._closeTab(tab, true).catch(onUnexpectedError);
+				})
+			);
 			entry = { tab, store };
 			this._tabs.set(chat, entry);
 		}
@@ -433,14 +485,18 @@ export class SideChatPaneContribution extends Disposable implements IWorkbenchCo
 		const input = entry.tab.input;
 		const shownIn = this._editorGroupsService.mainPart.groups.find(candidate => candidate.contains(input));
 		const group = shownIn ?? this._editorGroupsService.mainPart.activeGroup;
-		await this._editorService.openEditor(input, {
-			pinned: true,
-			revealIfOpened: true,
-			preserveFocus: options.preserveFocus,
-			inactive: options.inactive,
-			activation: options.inactive ? EditorActivation.PRESERVE : undefined,
-			index: options.order && !shownIn ? this._indexInOrder(options.order, chat, group) : undefined,
-		}, group);
+		await this._editorService.openEditor(
+			input,
+			{
+				pinned: true,
+				revealIfOpened: true,
+				preserveFocus: options.preserveFocus,
+				inactive: options.inactive,
+				activation: options.inactive ? EditorActivation.PRESERVE : undefined,
+				index: options.order && !shownIn ? this._indexInOrder(options.order, chat, group) : undefined
+			},
+			group
+		);
 	}
 
 	/** Where `chat` goes among the tabs of `group` to keep `order`: before the tab of the next side chat in `order`, else last. */
@@ -542,7 +598,9 @@ export class SideChatPaneContribution extends Disposable implements IWorkbenchCo
 		if (!record) {
 			return;
 		}
-		const toOpen = record.open.map(chat => URI.parse(chat)).filter(chat => !this._tabs.has(chat) && !this._chatHostOpenerService.getOpenerOf(chat) && this._claimsChat(chat));
+		const toOpen = record.open
+			.map(chat => URI.parse(chat))
+			.filter(chat => !this._tabs.has(chat) && !this._chatHostOpenerService.getOpenerOf(chat) && this._claimsChat(chat));
 		if (!toOpen.length) {
 			return;
 		}
@@ -563,7 +621,11 @@ export class SideChatPaneContribution extends Disposable implements IWorkbenchCo
 						return;
 					}
 					if (this._claimsChat(chat)) {
-						await this._openTab(chat, { preserveFocus: true, inactive: opening.userChose || revealActive || !isEqual(chat, active), order: record.open });
+						await this._openTab(chat, {
+							preserveFocus: true,
+							inactive: opening.userChose || revealActive || !isEqual(chat, active),
+							order: record.open
+						});
 					}
 				}
 			} finally {
@@ -578,7 +640,9 @@ export class SideChatPaneContribution extends Disposable implements IWorkbenchCo
 			}
 		};
 		this._openingForOwner.add(opening);
-		open().catch(error => this._logService.error('[SideChatPane] Restoring side chats failed', error)).finally(() => this._openingForOwner.delete(opening));
+		open()
+			.catch(error => this._logService.error('[SideChatPane] Restoring side chats failed', error))
+			.finally(() => this._openingForOwner.delete(opening));
 	}
 
 	/** Remembers what the side pane shows of the shown owner, once, before the editors of another owner show. */
@@ -612,7 +676,7 @@ export class SideChatPaneContribution extends Disposable implements IWorkbenchCo
 		};
 		const shownInOrder = record.open.filter(chat => indexOf(chat) >= 0).sort((a, b) => indexOf(a) - indexOf(b));
 		let next = 0;
-		const open = record.open.map(chat => indexOf(chat) >= 0 ? shownInOrder[next++] : chat);
+		const open = record.open.map(chat => (indexOf(chat) >= 0 ? shownInOrder[next++] : chat));
 		if (active !== record.active || revealed !== !!record.revealed || open.some((chat, index) => chat !== record.open[index])) {
 			this._owners.set(key, { ...record, open, active, revealed });
 		}
@@ -657,7 +721,7 @@ export class SideChatPaneContribution extends Disposable implements IWorkbenchCo
 		const key = ownerKeyOf(owner);
 		const record = this._owners.get(key);
 		const resource = chat.toString();
-		const open = record?.open.includes(resource) ? record.open : [...record?.open ?? [], resource];
+		const open = record?.open.includes(resource) ? record.open : [...(record?.open ?? []), resource];
 		this._owners.set(key, { open, active: active ? resource : record?.active, revealed: record?.revealed });
 	}
 
@@ -688,7 +752,11 @@ export class SideChatPaneContribution extends Disposable implements IWorkbenchCo
 		const stored = this._storageService.getObject<Record<string, IOwnerSideChats>>(OPEN_SIDE_CHATS_STORAGE_KEY, StorageScope.WORKSPACE);
 		for (const [key, record] of Object.entries(stored ?? {})) {
 			if (Array.isArray(record?.open) && record.open.every(chat => typeof chat === 'string')) {
-				owners.set(key, { open: record.open, active: typeof record.active === 'string' ? record.active : undefined, revealed: record.revealed === true });
+				owners.set(key, {
+					open: record.open,
+					active: typeof record.active === 'string' ? record.active : undefined,
+					revealed: record.revealed === true
+				});
 			}
 		}
 		return owners;
@@ -699,7 +767,12 @@ export class SideChatPaneContribution extends Disposable implements IWorkbenchCo
 			this._recordShownOwner();
 		}
 		if (this._owners.size) {
-			this._storageService.store(OPEN_SIDE_CHATS_STORAGE_KEY, JSON.stringify(Object.fromEntries(this._owners)), StorageScope.WORKSPACE, StorageTarget.MACHINE);
+			this._storageService.store(
+				OPEN_SIDE_CHATS_STORAGE_KEY,
+				JSON.stringify(Object.fromEntries(this._owners)),
+				StorageScope.WORKSPACE,
+				StorageTarget.MACHINE
+			);
 		} else {
 			this._storageService.remove(OPEN_SIDE_CHATS_STORAGE_KEY, StorageScope.WORKSPACE);
 		}

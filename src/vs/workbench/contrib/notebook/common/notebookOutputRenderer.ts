@@ -8,7 +8,14 @@ import { Iterable } from '../../../../base/common/iterator.js';
 import { joinPath } from '../../../../base/common/resources.js';
 import { URI } from '../../../../base/common/uri.js';
 import { ExtensionIdentifier, IExtensionDescription } from '../../../../platform/extensions/common/extensions.js';
-import { INotebookRendererInfo, ContributedNotebookRendererEntrypoint, NotebookRendererMatch, RendererMessagingSpec, NotebookRendererEntrypoint, INotebookStaticPreloadInfo } from './notebookCommon.js';
+import {
+	INotebookRendererInfo,
+	ContributedNotebookRendererEntrypoint,
+	NotebookRendererMatch,
+	RendererMessagingSpec,
+	NotebookRendererEntrypoint,
+	INotebookStaticPreloadInfo
+} from './notebookCommon.js';
 
 class DependencyList {
 	private readonly value: ReadonlySet<string>;
@@ -28,7 +35,6 @@ class DependencyList {
 }
 
 export class NotebookOutputRendererInfo implements INotebookRendererInfo {
-
 	readonly id: string;
 	readonly entrypoint: NotebookRendererEntrypoint;
 	readonly displayName: string;
@@ -100,18 +106,15 @@ export class NotebookOutputRendererInfo implements INotebookRendererInfo {
 		}
 
 		if (this.hardDependencies.defined) {
-			return this.hardDependencies.matches(kernelProvides)
-				? NotebookRendererMatch.WithHardKernelDependency
-				: NotebookRendererMatch.Never;
+			return this.hardDependencies.matches(kernelProvides) ? NotebookRendererMatch.WithHardKernelDependency : NotebookRendererMatch.Never;
 		}
 
-		return this.optionalDependencies.matches(kernelProvides)
-			? NotebookRendererMatch.WithOptionalKernelDependency
-			: NotebookRendererMatch.Pure;
+		return this.optionalDependencies.matches(kernelProvides) ? NotebookRendererMatch.WithOptionalKernelDependency : NotebookRendererMatch.Pure;
 	}
 
 	private matchesMimeTypeOnly(mimeType: string) {
-		if (this.entrypoint.extends) { // We're extending another renderer
+		if (this.entrypoint.extends) {
+			// We're extending another renderer
 			return false;
 		}
 
@@ -120,7 +123,6 @@ export class NotebookOutputRendererInfo implements INotebookRendererInfo {
 }
 
 export class NotebookStaticPreloadInfo implements INotebookStaticPreloadInfo {
-
 	readonly type: string;
 	readonly entrypoint: URI;
 	readonly extensionLocation: URI;

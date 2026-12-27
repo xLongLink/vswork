@@ -15,21 +15,25 @@ export function handleVetos(vetos: (boolean | Promise<boolean>)[], onError: (err
 	let lazyValue = false;
 
 	for (const valueOrPromise of vetos) {
-
 		// veto, done
 		if (valueOrPromise === true) {
 			return Promise.resolve(true);
 		}
 
 		if (isThenable(valueOrPromise)) {
-			promises.push(valueOrPromise.then(value => {
-				if (value) {
-					lazyValue = true; // veto, done
-				}
-			}, err => {
-				onError(err); // error, treated like a veto, done
-				lazyValue = true;
-			}));
+			promises.push(
+				valueOrPromise.then(
+					value => {
+						if (value) {
+							lazyValue = true; // veto, done
+						}
+					},
+					err => {
+						onError(err); // error, treated like a veto, done
+						lazyValue = true;
+					}
+				)
+			);
 		}
 	}
 

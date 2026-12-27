@@ -15,11 +15,17 @@ suite('SessionsListNotice', () => {
 		document.body.appendChild(list);
 		disposables.add(toDisposable(() => list.remove()));
 		const actions: string[] = [];
-		const notice = disposables.add(new SessionsListNotice({
-			description: 'A session suggestion', label: 'Continue', disableLabel: 'Don\'t Show Again',
-			run: () => actions.push('continue'), disable: () => actions.push('disable'), dismiss: () => actions.push('dismiss'),
-			focusSessionsList: () => list.focus(),
-		}));
+		const notice = disposables.add(
+			new SessionsListNotice({
+				description: 'A session suggestion',
+				label: 'Continue',
+				disableLabel: `Don't Show Again`,
+				run: () => actions.push('continue'),
+				disable: () => actions.push('disable'),
+				dismiss: () => actions.push('dismiss'),
+				focusSessionsList: () => list.focus()
+			})
+		);
 		document.body.appendChild(notice.domNode);
 		disposables.add(toDisposable(() => notice.domNode.remove()));
 		const buttons = [...notice.domNode.querySelectorAll<HTMLElement>('[role="button"], button')];
@@ -34,15 +40,24 @@ suite('SessionsListNotice', () => {
 			assert.strictEqual(document.activeElement, list);
 		}
 		buttons.find(button => button.textContent === 'Continue')!.click();
-		buttons.find(button => button.textContent === 'Don\'t Show Again')!.click();
-		assert.deepStrictEqual({
-			actions, focusReturned: document.activeElement === list,
-			role: notice.domNode.getAttribute('role'), label: notice.domNode.getAttribute('aria-label'),
-			dismissLabel: buttons[0].getAttribute('aria-label'),
-			keyboardAccessible: buttons.length === 3 && buttons.every(button => button.tabIndex === 0),
-		}, {
-			actions: ['dismiss', 'dismiss', 'dismiss', 'dismiss', 'dismiss', 'continue', 'disable'], focusReturned: true,
-			role: 'region', label: 'Continue', dismissLabel: 'Dismiss Suggestion', keyboardAccessible: true,
-		});
+		buttons.find(button => button.textContent === `Don't Show Again`)!.click();
+		assert.deepStrictEqual(
+			{
+				actions,
+				focusReturned: document.activeElement === list,
+				role: notice.domNode.getAttribute('role'),
+				label: notice.domNode.getAttribute('aria-label'),
+				dismissLabel: buttons[0].getAttribute('aria-label'),
+				keyboardAccessible: buttons.length === 3 && buttons.every(button => button.tabIndex === 0)
+			},
+			{
+				actions: ['dismiss', 'dismiss', 'dismiss', 'dismiss', 'dismiss', 'continue', 'disable'],
+				focusReturned: true,
+				role: 'region',
+				label: 'Continue',
+				dismissLabel: 'Dismiss Suggestion',
+				keyboardAccessible: true
+			}
+		);
 	});
 });

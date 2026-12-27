@@ -4,7 +4,6 @@
  *--------------------------------------------------------------------------------------------*/
 
 declare module 'vscode' {
-
 	/**
 	 * Controls when a task should be run.
 	 */
@@ -22,7 +21,7 @@ declare module 'vscode' {
 		/**
 		 * The task runs when an Agent Session worktree is created.
 		 */
-		WorktreeCreated = 3,
+		WorktreeCreated = 3
 	}
 
 	export interface RunOptions {

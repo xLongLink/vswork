@@ -6,7 +6,13 @@
 import * as nls from '../../../../nls.js';
 import * as types from '../../../../base/common/types.js';
 import { Registry } from '../../../../platform/registry/common/platform.js';
-import { IConfigurationRegistry, Extensions as ConfigurationExtensions, IConfigurationPropertySchema, IConfigurationNode, ConfigurationScope } from '../../../../platform/configuration/common/configurationRegistry.js';
+import {
+	IConfigurationRegistry,
+	Extensions as ConfigurationExtensions,
+	IConfigurationPropertySchema,
+	IConfigurationNode,
+	ConfigurationScope
+} from '../../../../platform/configuration/common/configurationRegistry.js';
 
 import { IJSONSchema } from '../../../../base/common/jsonSchema.js';
 import { textmateColorsSchemaId, textmateColorGroupSchemaId } from './colorThemeSchema.js';
@@ -14,7 +20,17 @@ import { workbenchColorsSchemaId } from '../../../../platform/theme/common/color
 import { sizeCustomizationsSchemaId } from '../../../../platform/theme/common/sizeRegistry.js';
 import { SIZE_CUSTOMIZATIONS_SETTING } from '../../../../platform/theme/common/sizeService.js';
 import { tokenStylingSchemaId } from '../../../../platform/theme/common/tokenClassificationRegistry.js';
-import { ThemeSettings, IWorkbenchColorTheme, IWorkbenchFileIconTheme, IColorCustomizations, ITokenColorCustomizations, IWorkbenchProductIconTheme, ISemanticTokenColorCustomizations, ThemeSettingTarget, ThemeSettingDefaults } from './workbenchThemeService.js';
+import {
+	ThemeSettings,
+	IWorkbenchColorTheme,
+	IWorkbenchFileIconTheme,
+	IColorCustomizations,
+	ITokenColorCustomizations,
+	IWorkbenchProductIconTheme,
+	ISemanticTokenColorCustomizations,
+	ThemeSettingTarget,
+	ThemeSettingDefaults
+} from './workbenchThemeService.js';
 import { IConfigurationService, ConfigurationTarget } from '../../../../platform/configuration/common/configuration.js';
 import { isWeb } from '../../../../base/common/platform.js';
 import { ColorScheme } from '../../../../platform/theme/common/theme.js';
@@ -36,71 +52,97 @@ export const COLOR_THEME_CONFIGURATION_SETTINGS_TAG = 'colorThemeConfiguration';
 
 const colorThemeSettingSchema: IConfigurationPropertySchema = {
 	type: 'string',
-	markdownDescription: nls.localize({ key: 'colorTheme', comment: ['{0} will become a link to another setting.'] }, "Specifies the color theme used in the workbench when {0} is not enabled.", formatSettingAsLink(ThemeSettings.DETECT_COLOR_SCHEME)),
+	markdownDescription: nls.localize(
+		{ key: 'colorTheme', comment: ['{0} will become a link to another setting.'] },
+		'Specifies the color theme used in the workbench when {0} is not enabled.',
+		formatSettingAsLink(ThemeSettings.DETECT_COLOR_SCHEME)
+	),
 	default: isWeb ? ThemeSettingDefaults.COLOR_THEME_LIGHT : ThemeSettingDefaults.COLOR_THEME_DARK,
 	tags: [COLOR_THEME_CONFIGURATION_SETTINGS_TAG],
 	enum: colorThemeSettingEnum,
 	enumDescriptions: colorThemeSettingEnumDescriptions,
 	enumItemLabels: colorThemeSettingEnumItemLabels,
-	errorMessage: nls.localize('colorThemeError', "Theme is unknown or not installed."),
+	errorMessage: nls.localize('colorThemeError', 'Theme is unknown or not installed.')
 };
 const preferredDarkThemeSettingSchema: IConfigurationPropertySchema = {
 	type: 'string', //
-	markdownDescription: nls.localize({ key: 'preferredDarkColorTheme', comment: ['{0} will become a link to another setting.'] }, 'Specifies the color theme when system color mode is dark and {0} is enabled.', formatSettingAsLink(ThemeSettings.DETECT_COLOR_SCHEME)),
+	markdownDescription: nls.localize(
+		{ key: 'preferredDarkColorTheme', comment: ['{0} will become a link to another setting.'] },
+		'Specifies the color theme when system color mode is dark and {0} is enabled.',
+		formatSettingAsLink(ThemeSettings.DETECT_COLOR_SCHEME)
+	),
 	default: ThemeSettingDefaults.COLOR_THEME_DARK,
 	tags: [COLOR_THEME_CONFIGURATION_SETTINGS_TAG],
 	enum: colorThemeSettingEnum,
 	enumDescriptions: colorThemeSettingEnumDescriptions,
 	enumItemLabels: colorThemeSettingEnumItemLabels,
-	errorMessage: nls.localize('colorThemeError', "Theme is unknown or not installed."),
+	errorMessage: nls.localize('colorThemeError', 'Theme is unknown or not installed.')
 };
 const preferredLightThemeSettingSchema: IConfigurationPropertySchema = {
 	type: 'string',
-	markdownDescription: nls.localize({ key: 'preferredLightColorTheme', comment: ['{0} will become a link to another setting.'] }, 'Specifies the color theme when system color mode is light and {0} is enabled.', formatSettingAsLink(ThemeSettings.DETECT_COLOR_SCHEME)),
+	markdownDescription: nls.localize(
+		{ key: 'preferredLightColorTheme', comment: ['{0} will become a link to another setting.'] },
+		'Specifies the color theme when system color mode is light and {0} is enabled.',
+		formatSettingAsLink(ThemeSettings.DETECT_COLOR_SCHEME)
+	),
 	default: ThemeSettingDefaults.COLOR_THEME_LIGHT,
 	tags: [COLOR_THEME_CONFIGURATION_SETTINGS_TAG],
 	enum: colorThemeSettingEnum,
 	enumDescriptions: colorThemeSettingEnumDescriptions,
 	enumItemLabels: colorThemeSettingEnumItemLabels,
-	errorMessage: nls.localize('colorThemeError', "Theme is unknown or not installed."),
+	errorMessage: nls.localize('colorThemeError', 'Theme is unknown or not installed.')
 };
 const preferredHCDarkThemeSettingSchema: IConfigurationPropertySchema = {
 	type: 'string',
-	markdownDescription: nls.localize({ key: 'preferredHCDarkColorTheme', comment: ['{0} will become a link to another setting.'] }, 'Specifies the color theme when in high contrast dark mode and {0} is enabled.', formatSettingAsLink(ThemeSettings.DETECT_HC)),
+	markdownDescription: nls.localize(
+		{ key: 'preferredHCDarkColorTheme', comment: ['{0} will become a link to another setting.'] },
+		'Specifies the color theme when in high contrast dark mode and {0} is enabled.',
+		formatSettingAsLink(ThemeSettings.DETECT_HC)
+	),
 	default: ThemeSettingDefaults.COLOR_THEME_HC_DARK,
 	tags: [COLOR_THEME_CONFIGURATION_SETTINGS_TAG],
 	enum: colorThemeSettingEnum,
 	enumDescriptions: colorThemeSettingEnumDescriptions,
 	enumItemLabels: colorThemeSettingEnumItemLabels,
-	errorMessage: nls.localize('colorThemeError', "Theme is unknown or not installed."),
+	errorMessage: nls.localize('colorThemeError', 'Theme is unknown or not installed.')
 };
 const preferredHCLightThemeSettingSchema: IConfigurationPropertySchema = {
 	type: 'string',
-	markdownDescription: nls.localize({ key: 'preferredHCLightColorTheme', comment: ['{0} will become a link to another setting.'] }, 'Specifies the color theme when in high contrast light mode and {0} is enabled.', formatSettingAsLink(ThemeSettings.DETECT_HC)),
+	markdownDescription: nls.localize(
+		{ key: 'preferredHCLightColorTheme', comment: ['{0} will become a link to another setting.'] },
+		'Specifies the color theme when in high contrast light mode and {0} is enabled.',
+		formatSettingAsLink(ThemeSettings.DETECT_HC)
+	),
 	default: ThemeSettingDefaults.COLOR_THEME_HC_LIGHT,
 	tags: [COLOR_THEME_CONFIGURATION_SETTINGS_TAG],
 	enum: colorThemeSettingEnum,
 	enumDescriptions: colorThemeSettingEnumDescriptions,
 	enumItemLabels: colorThemeSettingEnumItemLabels,
-	errorMessage: nls.localize('colorThemeError', "Theme is unknown or not installed."),
+	errorMessage: nls.localize('colorThemeError', 'Theme is unknown or not installed.')
 };
 const detectColorSchemeSettingSchema: IConfigurationPropertySchema = {
 	type: 'boolean',
-	markdownDescription: nls.localize({ key: 'detectColorScheme', comment: ['{0} and {1} will become links to other settings.'] }, 'If enabled, will automatically select a color theme based on the system color mode. If the system color mode is dark, {0} is used, else {1}.', formatSettingAsLink(ThemeSettings.PREFERRED_DARK_THEME), formatSettingAsLink(ThemeSettings.PREFERRED_LIGHT_THEME)),
+	markdownDescription: nls.localize(
+		{ key: 'detectColorScheme', comment: ['{0} and {1} will become links to other settings.'] },
+		'If enabled, will automatically select a color theme based on the system color mode. If the system color mode is dark, {0} is used, else {1}.',
+		formatSettingAsLink(ThemeSettings.PREFERRED_DARK_THEME),
+		formatSettingAsLink(ThemeSettings.PREFERRED_LIGHT_THEME)
+	),
 	default: false,
 	...(isWeb ? { agentsWindow: { default: true } } : {}),
-	tags: [COLOR_THEME_CONFIGURATION_SETTINGS_TAG],
+	tags: [COLOR_THEME_CONFIGURATION_SETTINGS_TAG]
 };
 
 const colorCustomizationsSchema: IConfigurationPropertySchema = {
 	type: 'object',
-	description: nls.localize('workbenchColors', "Overrides colors from the currently selected color theme."),
+	description: nls.localize('workbenchColors', 'Overrides colors from the currently selected color theme.'),
 	allOf: [{ $ref: workbenchColorsSchemaId }],
 	default: {},
-	defaultSnippets: [{
-		body: {
+	defaultSnippets: [
+		{
+			body: {}
 		}
-	}]
+	]
 };
 const fileIconThemeSettingSchema: IConfigurationPropertySchema = {
 	type: ['string', 'null'],
@@ -109,24 +151,29 @@ const fileIconThemeSettingSchema: IConfigurationPropertySchema = {
 	enum: [null],
 	enumItemLabels: [nls.localize('noIconThemeLabel', 'None')],
 	enumDescriptions: [nls.localize('noIconThemeDesc', 'No file icons')],
-	errorMessage: nls.localize('iconThemeError', "File icon theme is unknown or not installed.")
+	errorMessage: nls.localize('iconThemeError', 'File icon theme is unknown or not installed.')
 };
 const productIconThemeSettingSchema: IConfigurationPropertySchema = {
 	type: ['string', 'null'],
 	default: ThemeSettingDefaults.PRODUCT_ICON_THEME,
-	description: nls.localize('productIconTheme', "Specifies the product icon theme used."),
+	description: nls.localize('productIconTheme', 'Specifies the product icon theme used.'),
 	enum: [ThemeSettingDefaults.PRODUCT_ICON_THEME],
 	enumItemLabels: [nls.localize('defaultProductIconThemeLabel', 'Default')],
 	enumDescriptions: [nls.localize('defaultProductIconThemeDesc', 'Default')],
-	errorMessage: nls.localize('productIconThemeError', "Product icon theme is unknown or not installed.")
+	errorMessage: nls.localize('productIconThemeError', 'Product icon theme is unknown or not installed.')
 };
 
 const detectHCSchemeSettingSchema: IConfigurationPropertySchema = {
 	type: 'boolean',
 	default: true,
-	markdownDescription: nls.localize({ key: 'autoDetectHighContrast', comment: ['{0} and {1} will become links to other settings.'] }, "If enabled, will automatically change to high contrast theme if the OS is using a high contrast theme. The high contrast theme to use is specified by {0} and {1}.", formatSettingAsLink(ThemeSettings.PREFERRED_HC_DARK_THEME), formatSettingAsLink(ThemeSettings.PREFERRED_HC_LIGHT_THEME)),
+	markdownDescription: nls.localize(
+		{ key: 'autoDetectHighContrast', comment: ['{0} and {1} will become links to other settings.'] },
+		'If enabled, will automatically change to high contrast theme if the OS is using a high contrast theme. The high contrast theme to use is specified by {0} and {1}.',
+		formatSettingAsLink(ThemeSettings.PREFERRED_HC_DARK_THEME),
+		formatSettingAsLink(ThemeSettings.PREFERRED_HC_LIGHT_THEME)
+	),
 	scope: ConfigurationScope.APPLICATION,
-	tags: [COLOR_THEME_CONFIGURATION_SETTINGS_TAG],
+	tags: [COLOR_THEME_CONFIGURATION_SETTINGS_TAG]
 };
 
 const themeSettingsConfiguration: IConfigurationNode = {
@@ -145,7 +192,10 @@ const themeSettingsConfiguration: IConfigurationNode = {
 			type: 'object',
 			default: {},
 			allOf: [{ $ref: sizeCustomizationsSchemaId }],
-			description: nls.localize('sizeCustomizations', "Customizes panel corners and inter-panel spacing in pixels. Use panels.cornerRadius (0-8) for shared panel corners, with individual area overrides. Use panels.spacing (0-16) for panel gaps. Agents window panels also support agentsWindow overrides. Compact layouts remain gapless, and joined edges remain square. Controls, pop-ups, native operating system surfaces, and window-edge gutters are unchanged."),
+			description: nls.localize(
+				'sizeCustomizations',
+				'Customizes panel corners and inter-panel spacing in pixels. Use panels.cornerRadius (0-8) for shared panel corners, with individual area overrides. Use panels.spacing (0-16) for panel gaps. Agents window panels also support agentsWindow overrides. Compact layouts remain gapless, and joined edges remain square. Controls, pop-ups, native operating system surfaces, and window-edge gutters are unchanged.'
+			)
 		},
 		[ThemeSettings.PRODUCT_ICON_THEME]: productIconThemeSettingSchema
 	}
@@ -158,7 +208,7 @@ const themeSettingsWindowConfiguration: IConfigurationNode = {
 	type: 'object',
 	properties: {
 		[ThemeSettings.DETECT_HC]: detectHCSchemeSettingSchema,
-		[ThemeSettings.DETECT_COLOR_SCHEME]: detectColorSchemeSettingSchema,
+		[ThemeSettings.DETECT_COLOR_SCHEME]: detectColorSchemeSettingSchema
 	}
 };
 configurationRegistry.registerConfiguration(themeSettingsWindowConfiguration);
@@ -175,21 +225,28 @@ const themeSpecificSettingKey = '^\\[[^\\]]*(\\]\\s*\\[[^\\]]*)*\\]$';
 const tokenColorSchema: IJSONSchema = {
 	type: 'object',
 	properties: {
-		comments: tokenGroupSettings(nls.localize('editorColors.comments', "Sets the colors and styles for comments")),
-		strings: tokenGroupSettings(nls.localize('editorColors.strings', "Sets the colors and styles for strings literals.")),
-		keywords: tokenGroupSettings(nls.localize('editorColors.keywords', "Sets the colors and styles for keywords.")),
-		numbers: tokenGroupSettings(nls.localize('editorColors.numbers', "Sets the colors and styles for number literals.")),
-		types: tokenGroupSettings(nls.localize('editorColors.types', "Sets the colors and styles for type declarations and references.")),
-		functions: tokenGroupSettings(nls.localize('editorColors.functions', "Sets the colors and styles for functions declarations and references.")),
-		variables: tokenGroupSettings(nls.localize('editorColors.variables', "Sets the colors and styles for variables declarations and references.")),
+		comments: tokenGroupSettings(nls.localize('editorColors.comments', 'Sets the colors and styles for comments')),
+		strings: tokenGroupSettings(nls.localize('editorColors.strings', 'Sets the colors and styles for strings literals.')),
+		keywords: tokenGroupSettings(nls.localize('editorColors.keywords', 'Sets the colors and styles for keywords.')),
+		numbers: tokenGroupSettings(nls.localize('editorColors.numbers', 'Sets the colors and styles for number literals.')),
+		types: tokenGroupSettings(nls.localize('editorColors.types', 'Sets the colors and styles for type declarations and references.')),
+		functions: tokenGroupSettings(nls.localize('editorColors.functions', 'Sets the colors and styles for functions declarations and references.')),
+		variables: tokenGroupSettings(nls.localize('editorColors.variables', 'Sets the colors and styles for variables declarations and references.')),
 		textMateRules: {
 			description: nls.localize('editorColors.textMateRules', 'Sets colors and styles using textmate theming rules (advanced).'),
 			$ref: textmateColorsSchemaId
 		},
 		semanticHighlighting: {
 			description: nls.localize('editorColors.semanticHighlighting', 'Whether semantic highlighting should be enabled for this theme.'),
-			deprecationMessage: nls.localize('editorColors.semanticHighlighting.deprecationMessage', 'Use `enabled` in `editor.semanticTokenColorCustomizations` setting instead.'),
-			markdownDeprecationMessage: nls.localize({ key: 'editorColors.semanticHighlighting.deprecationMessageMarkdown', comment: ['{0} will become a link to another setting.'] }, 'Use `enabled` in {0} setting instead.', formatSettingAsLink('editor.semanticTokenColorCustomizations')),
+			deprecationMessage: nls.localize(
+				'editorColors.semanticHighlighting.deprecationMessage',
+				'Use `enabled` in `editor.semanticTokenColorCustomizations` setting instead.'
+			),
+			markdownDeprecationMessage: nls.localize(
+				{ key: 'editorColors.semanticHighlighting.deprecationMessageMarkdown', comment: ['{0} will become a link to another setting.'] },
+				'Use `enabled` in {0} setting instead.',
+				formatSettingAsLink('editor.semanticTokenColorCustomizations')
+			),
 			type: 'boolean'
 		}
 	},
@@ -197,7 +254,7 @@ const tokenColorSchema: IJSONSchema = {
 };
 
 const tokenColorCustomizationSchema: IConfigurationPropertySchema = {
-	description: nls.localize('editorColors', "Overrides editor syntax colors and font style from the currently selected color theme."),
+	description: nls.localize('editorColors', 'Overrides editor syntax colors and font style from the currently selected color theme.'),
 	default: {},
 	allOf: [{ ...tokenColorSchema, patternProperties: { '^\\[': {} } }]
 };
@@ -220,7 +277,7 @@ const semanticTokenColorSchema: IJSONSchema = {
 };
 
 const semanticTokenColorCustomizationSchema: IConfigurationPropertySchema = {
-	description: nls.localize('semanticTokenColors', "Overrides editor semantic token color and styles from the currently selected color theme."),
+	description: nls.localize('semanticTokenColors', 'Overrides editor semantic token color and styles from the currently selected color theme.'),
 	default: {},
 	allOf: [{ ...semanticTokenColorSchema, patternProperties: { '^\\[': {} } }]
 };
@@ -292,8 +349,10 @@ const colorSchemeToPreferred = {
 };
 
 export class ThemeConfiguration {
-	constructor(private configurationService: IConfigurationService, private hostColorService: IHostColorSchemeService) {
-	}
+	constructor(
+		private configurationService: IConfigurationService,
+		private hostColorService: IHostColorSchemeService
+	) {}
 
 	public get colorTheme(): string {
 		return this.configurationService.getValue<string>(this.getColorThemeSettingId());
@@ -427,7 +486,11 @@ export class ThemeConfiguration {
 				}
 				value = undefined; // remove configuration from user settings
 			}
-		} else if (settingsTarget === ConfigurationTarget.WORKSPACE || settingsTarget === ConfigurationTarget.WORKSPACE_FOLDER || settingsTarget === ConfigurationTarget.USER_REMOTE) {
+		} else if (
+			settingsTarget === ConfigurationTarget.WORKSPACE ||
+			settingsTarget === ConfigurationTarget.WORKSPACE_FOLDER ||
+			settingsTarget === ConfigurationTarget.USER_REMOTE
+		) {
 			if (value === settings.value) {
 				return Promise.resolve(undefined); // nothing to do
 			}

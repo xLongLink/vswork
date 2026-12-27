@@ -24,7 +24,7 @@ export class NativeWebContentExtractorService extends Disposable implements IWeb
 
 	constructor(
 		@ILogService private readonly _logger: ILogService,
-		@IAgentNetworkFilterService private readonly _agentNetworkFilterService: IAgentNetworkFilterService,
+		@IAgentNetworkFilterService private readonly _agentNetworkFilterService: IAgentNetworkFilterService
 	) {
 		super();
 		this._register(this._agentNetworkFilterService.onDidChange(() => this._webContentsCache.clear()));
@@ -36,7 +36,7 @@ export class NativeWebContentExtractorService extends Disposable implements IWeb
 			return Promise.resolve([]);
 		}
 		this._logger.info(`Extracting content from ${uris.length} URIs`);
-		return Promise.all(uris.map((uri) => this._limiter.queue(() => this.doExtract(uri, options))));
+		return Promise.all(uris.map(uri => this._limiter.queue(() => this.doExtract(uri, options))));
 	}
 
 	async doExtract(uri: URI, options: IWebContentExtractorOptions | undefined): Promise<WebContentExtractResult> {
@@ -47,12 +47,13 @@ export class NativeWebContentExtractorService extends Disposable implements IWeb
 		}
 
 		const loader = new WebPageLoader(
-			(options) => new BrowserWindow(options),
+			options => new BrowserWindow(options),
 			this._logger,
 			uri,
 			options,
-			(uri) => isURLDomainTrusted(uri, options?.trustedDomains || []),
-			this._agentNetworkFilterService);
+			uri => isURLDomainTrusted(uri, options?.trustedDomains || []),
+			this._agentNetworkFilterService
+		);
 
 		try {
 			const result = await loader.load();

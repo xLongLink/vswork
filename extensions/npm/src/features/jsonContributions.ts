@@ -8,8 +8,20 @@ import { PackageJSONContribution } from './packageJSONContribution';
 import { XHRRequest } from 'request-light';
 
 import {
-	CompletionItem, CompletionItemProvider, CompletionList, TextDocument, Position, Hover, HoverProvider,
-	CancellationToken, Range, DocumentSelector, languages, Disposable, Uri, MarkdownString
+	CompletionItem,
+	CompletionItemProvider,
+	CompletionList,
+	TextDocument,
+	Position,
+	Hover,
+	HoverProvider,
+	CancellationToken,
+	Range,
+	DocumentSelector,
+	languages,
+	Disposable,
+	Uri,
+	MarkdownString
 } from 'vscode';
 
 export interface ISuggestionsCollector {
@@ -22,7 +34,14 @@ export interface ISuggestionsCollector {
 export interface IJSONContribution {
 	getDocumentSelector(): DocumentSelector;
 	getInfoContribution(resourceUri: Uri, location: Location): Thenable<MarkdownString[] | null> | null;
-	collectPropertySuggestions(resourceUri: Uri, location: Location, currentWord: string, addValue: boolean, isLast: boolean, result: ISuggestionsCollector): Thenable<any> | null;
+	collectPropertySuggestions(
+		resourceUri: Uri,
+		location: Location,
+		currentWord: string,
+		addValue: boolean,
+		isLast: boolean,
+		result: ISuggestionsCollector
+	): Thenable<any> | null;
 	collectValueSuggestions(resourceUri: Uri, location: Location, result: ISuggestionsCollector): Thenable<any> | null;
 	collectDefaultSuggestions(resourceUri: Uri, result: ISuggestionsCollector): Thenable<any>;
 	resolveSuggestion?(resourceUri: Uri | undefined, item: CompletionItem): Thenable<CompletionItem | null> | null;
@@ -40,9 +59,7 @@ export function addJSONProviders(xhr: XHRRequest, npmCommandPath: string | undef
 }
 
 export class JSONHoverProvider implements HoverProvider {
-
-	constructor(private jsonContribution: IJSONContribution) {
-	}
+	constructor(private jsonContribution: IJSONContribution) {}
 
 	public provideHover(document: TextDocument, position: Position, _token: CancellationToken): Thenable<Hover> | null {
 		const offset = document.offsetAt(position);
@@ -69,11 +86,9 @@ export class JSONHoverProvider implements HoverProvider {
 }
 
 export class JSONCompletionItemProvider implements CompletionItemProvider {
-
 	private lastResource: Uri | undefined;
 
-	constructor(private jsonContribution: IJSONContribution) {
-	}
+	constructor(private jsonContribution: IJSONContribution) {}
 
 	public resolveCompletionItem(item: CompletionItem, _token: CancellationToken): Thenable<CompletionItem | null> {
 		if (this.jsonContribution.resolveSuggestion) {
@@ -88,7 +103,6 @@ export class JSONCompletionItemProvider implements CompletionItemProvider {
 	public provideCompletionItems(document: TextDocument, position: Position, _token: CancellationToken): Thenable<CompletionList | null> | null {
 		this.lastResource = document.uri;
 
-
 		const currentWord = this.getCurrentWord(document, position);
 		let overwriteRange: Range;
 
@@ -99,7 +113,12 @@ export class JSONCompletionItemProvider implements CompletionItemProvider {
 		const location = getLocation(document.getText(), offset);
 
 		const node = location.previousNode;
-		if (node && node.offset <= offset && offset <= node.offset + node.length && (node.type === 'property' || node.type === 'string' || node.type === 'number' || node.type === 'boolean' || node.type === 'null')) {
+		if (
+			node &&
+			node.offset <= offset &&
+			offset <= node.offset + node.length &&
+			(node.type === 'property' || node.type === 'string' || node.type === 'number' || node.type === 'boolean' || node.type === 'null')
+		) {
 			overwriteRange = new Range(document.positionAt(node.offset), document.positionAt(node.offset + node.length));
 		} else {
 			overwriteRange = new Range(document.positionAt(offset - currentWord.length), position);
@@ -108,16 +127,14 @@ export class JSONCompletionItemProvider implements CompletionItemProvider {
 		const proposed: { [key: string]: boolean } = {};
 		const collector: ISuggestionsCollector = {
 			add: (suggestion: CompletionItem) => {
-				const key = typeof suggestion.label === 'string'
-					? suggestion.label
-					: suggestion.label.label;
+				const key = typeof suggestion.label === 'string' ? suggestion.label : suggestion.label.label;
 				if (!proposed[key]) {
 					proposed[key] = true;
 					suggestion.range = { replacing: overwriteRange, inserting: new Range(overwriteRange.start, overwriteRange.start) };
 					items.push(suggestion);
 				}
 			},
-			setAsIncomplete: () => isIncomplete = true,
+			setAsIncomplete: () => (isIncomplete = true),
 			error: (message: string) => console.error(message),
 			log: (message: string) => console.log(message)
 		};
@@ -168,7 +185,6 @@ export class JSONCompletionItemProvider implements CompletionItemProvider {
 		scanner.setPosition(offset);
 		return scanner.scan() === SyntaxKind.ColonToken;
 	}
-
 }
 
 export const xhrDisabled = () => Promise.reject({ responseText: 'Use of online resources is disabled.' });

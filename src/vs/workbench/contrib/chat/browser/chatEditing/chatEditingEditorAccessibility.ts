@@ -11,7 +11,6 @@ import { IEditorService } from '../../../../services/editor/common/editorService
 import { findChatEditingSessionEntry, IChatEditingService } from '../../common/editing/chatEditingService.js';
 
 export class ChatEditingEditorAccessibility implements IWorkbenchContribution {
-
 	static readonly ID = 'chat.edits.accessibilty';
 
 	private readonly _store = new DisposableStore();
@@ -21,21 +20,21 @@ export class ChatEditingEditorAccessibility implements IWorkbenchContribution {
 		@IEditorService editorService: IEditorService,
 		@IAccessibilitySignalService accessibilityService: IAccessibilitySignalService
 	) {
-
 		const activeUri = observableFromEvent(this, editorService.onDidActiveEditorChange, () => editorService.activeEditorPane?.input?.resource);
 
-		this._store.add(autorun(r => {
+		this._store.add(
+			autorun(r => {
+				const editor = activeUri.read(r);
+				if (!editor) {
+					return;
+				}
 
-			const editor = activeUri.read(r);
-			if (!editor) {
-				return;
-			}
-
-			const entry = findChatEditingSessionEntry(chatEditingService.editingSessionsObs.read(r), editor, r);
-			if (entry) {
-				accessibilityService.playSignal(AccessibilitySignal.chatEditModifiedFile);
-			}
-		}));
+				const entry = findChatEditingSessionEntry(chatEditingService.editingSessionsObs.read(r), editor, r);
+				if (entry) {
+					accessibilityService.playSignal(AccessibilitySignal.chatEditModifiedFile);
+				}
+			})
+		);
 	}
 
 	dispose(): void {

@@ -25,7 +25,14 @@ import { IChatEntitlementService } from '../../../../../services/chat/common/cha
 import { IChatSessionsService } from '../../../common/chatSessionsService.js';
 import { ILanguageModelsService } from '../../../common/languageModels.js';
 import { ACTION_ID_NEW_CHAT } from '../../actions/chatActions.js';
-import { AgentSessionProviders, AgentSessionTarget, getAgentCanContinueIn, getAgentSessionProvider, isAgentHostTarget, isFirstPartyAgentSessionProvider } from '../../agentSessions/agentSessions.js';
+import {
+	AgentSessionProviders,
+	AgentSessionTarget,
+	getAgentCanContinueIn,
+	getAgentSessionProvider,
+	isAgentHostTarget,
+	isFirstPartyAgentSessionProvider
+} from '../../agentSessions/agentSessions.js';
 import { ISessionTypePickerDelegate } from '../../chat.js';
 import { IChatHarnessSwitchFeedbackSurveyService } from '../../feedbackSurvey/chatHarnessSwitchFeedbackSurveyService.js';
 import { IChatInputPickerOptions } from './chatInputPickerActionItem.js';
@@ -38,7 +45,6 @@ import { ILocalChatAvailabilityService } from '../../../common/localChatAvailabi
  * This picker allows switching to remote execution providers when the session is not empty.
  */
 export class DelegationSessionPickerActionItem extends SessionTypePickerActionItem {
-
 	constructor(
 		action: MenuItemAction,
 		chatSessionPosition: 'sidebar' | 'editor',
@@ -61,9 +67,31 @@ export class DelegationSessionPickerActionItem extends SessionTypePickerActionIt
 		@IChatHarnessSwitchFeedbackSurveyService harnessSwitchFeedbackSurveyService: IChatHarnessSwitchFeedbackSurveyService,
 		@ISCMService private readonly scmService: ISCMService,
 		@IManagedSettingsService managedSettingsService: IManagedSettingsService,
-		@ILocalChatAvailabilityService localChatAvailabilityService: ILocalChatAvailabilityService,
+		@ILocalChatAvailabilityService localChatAvailabilityService: ILocalChatAvailabilityService
 	) {
-		super(action, chatSessionPosition, delegate, pickerOptions, inputUri, actionWidgetService, keybindingService, contextKeyService, chatSessionsService, commandService, openerService, telemetryService, chatEntitlementService, languageModelsService, configurationService, storageService, workspaceContextService, agentHostEnablementService, harnessSwitchFeedbackSurveyService, managedSettingsService, localChatAvailabilityService);
+		super(
+			action,
+			chatSessionPosition,
+			delegate,
+			pickerOptions,
+			inputUri,
+			actionWidgetService,
+			keybindingService,
+			contextKeyService,
+			chatSessionsService,
+			commandService,
+			openerService,
+			telemetryService,
+			chatEntitlementService,
+			languageModelsService,
+			configurationService,
+			storageService,
+			workspaceContextService,
+			agentHostEnablementService,
+			harnessSwitchFeedbackSurveyService,
+			managedSettingsService,
+			localChatAvailabilityService
+		);
 	}
 
 	protected override _run(sessionTypeItem: ISessionTypeItem): void {
@@ -145,9 +173,9 @@ export class DelegationSessionPickerActionItem extends SessionTypePickerActionIt
 
 	protected override _getSessionCategory(sessionTypeItem: ISessionTypeItem) {
 		if (isFirstPartyAgentSessionProvider(sessionTypeItem.type)) {
-			return { label: localize('continueIn', "Continue In"), order: 1, showHeader: true };
+			return { label: localize('continueIn', 'Continue In'), order: 1, showHeader: true };
 		}
-		return { label: localize('continueInThirdParty', "Continue In (Third Party)"), order: 2, showHeader: false };
+		return { label: localize('continueInThirdParty', 'Continue In (Third Party)'), order: 2, showHeader: false };
 	}
 
 	protected override _getSessionDescription(sessionTypeItem: ISessionTypeItem): string | undefined {
@@ -158,7 +186,7 @@ export class DelegationSessionPickerActionItem extends SessionTypePickerActionIt
 		const learnMoreUrl = 'https://aka.ms/vscode-agent-handoff';
 		return {
 			id: 'workbench.action.chat.agentOverview.learnMoreHandOff',
-			label: localize('chat.learnMoreAgentHandOff', "Learn about agent handoff..."),
+			label: localize('chat.learnMoreAgentHandOff', 'Learn about agent handoff...'),
 			tooltip: learnMoreUrl,
 			class: undefined,
 			enabled: true,
@@ -172,20 +200,22 @@ export class DelegationSessionPickerActionItem extends SessionTypePickerActionIt
 		if (this._isSessionsWindow) {
 			return [];
 		}
-		return [{
-			id: 'newChatSession',
-			class: undefined,
-			label: localize('chat.newChatSession', "New Chat Session"),
-			tooltip: '',
-			hover: { content: '' },
-			checked: false,
-			icon: Codicon.plus,
-			enabled: true,
-			category: { label: localize('chat.newChatSession.category', "New Chat Session"), order: 0, showHeader: false },
-			description: this.keybindingService.lookupKeybinding(ACTION_ID_NEW_CHAT)?.getLabel() || undefined,
-			run: async () => {
-				this.commandService.executeCommand(ACTION_ID_NEW_CHAT, this.chatSessionPosition);
-			},
-		}];
+		return [
+			{
+				id: 'newChatSession',
+				class: undefined,
+				label: localize('chat.newChatSession', 'New Chat Session'),
+				tooltip: '',
+				hover: { content: '' },
+				checked: false,
+				icon: Codicon.plus,
+				enabled: true,
+				category: { label: localize('chat.newChatSession.category', 'New Chat Session'), order: 0, showHeader: false },
+				description: this.keybindingService.lookupKeybinding(ACTION_ID_NEW_CHAT)?.getLabel() || undefined,
+				run: async () => {
+					this.commandService.executeCommand(ACTION_ID_NEW_CHAT, this.chatSessionPosition);
+				}
+			}
+		];
 	}
 }

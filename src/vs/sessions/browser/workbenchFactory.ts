@@ -19,13 +19,23 @@ export function getSessionsWorkbenchLayout(viewportWidth: number, platform = { i
 }
 
 /** Entry-owned workbench construction, sharing the browser bootstrap. */
-export type SessionsWorkbenchFactory = (parent: HTMLElement, options: IWorkbenchOptions | undefined, serviceCollection: ServiceCollection, logService: ILogService) => Workbench;
+export type SessionsWorkbenchFactory = (
+	parent: HTMLElement,
+	options: IWorkbenchOptions | undefined,
+	serviceCollection: ServiceCollection,
+	logService: ILogService
+) => Workbench;
 
 /**
  * Creates the Agents window workbench. Non-phone windows always use the
  * desktop variant; phones use the dedicated mobile workbench.
  */
-export function createSessionsWorkbench(parent: HTMLElement, options: IWorkbenchOptions | undefined, serviceCollection: ServiceCollection, logService: ILogService): Workbench {
+export function createSessionsWorkbench(
+	parent: HTMLElement,
+	options: IWorkbenchOptions | undefined,
+	serviceCollection: ServiceCollection,
+	logService: ILogService
+): Workbench {
 	const layout = getSessionsWorkbenchLayout(getClientArea(mainWindow.document.body).width);
 	const workbenchOptions = { ...options, connectNotificationsActivityBar };
 	return layout === AgentWorkbenchLayout.Mobile

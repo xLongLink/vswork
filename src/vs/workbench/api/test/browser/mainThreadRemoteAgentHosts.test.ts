@@ -22,7 +22,7 @@ suite('MainThreadRemoteAgentHosts', () => {
 		const extension = { ...nullExtensionDescription, displayName: 'Job Runner' };
 		const registrations = [
 			extHost.registerRemoteAgentHost(extension, { name: 'Proxied', address: 'ws://proxy.example:8445/http://backend.example:8080/agent?tkn=secret' }),
-			extHost.registerRemoteAgentHost(extension, { name: 'Loopback', address: 'ws://[::1]' }),
+			extHost.registerRemoteAgentHost(extension, { name: 'Loopback', address: 'ws://[::1]' })
 		];
 		const registered = registry.hosts.get().map(({ name, address, connectionToken }) => ({ name, address, connectionToken }));
 		const fromDto = (address: string) => {
@@ -38,13 +38,16 @@ suite('MainThreadRemoteAgentHosts', () => {
 			registration.dispose();
 		}
 
-		assert.deepStrictEqual({ registered, rejected, remaining: registry.hosts.get() }, {
-			registered: [
-				{ name: 'Proxied', address: 'proxy.example:8445/http://backend.example:8080/agent', connectionToken: 'secret' },
-				{ name: 'Loopback', address: '[::1]', connectionToken: undefined },
-			],
-			rejected: ['rejected', 'rejected'],
-			remaining: [],
-		});
+		assert.deepStrictEqual(
+			{ registered, rejected, remaining: registry.hosts.get() },
+			{
+				registered: [
+					{ name: 'Proxied', address: 'proxy.example:8445/http://backend.example:8080/agent', connectionToken: 'secret' },
+					{ name: 'Loopback', address: '[::1]', connectionToken: undefined }
+				],
+				rejected: ['rejected', 'rejected'],
+				remaining: []
+			}
+		);
 	});
 });

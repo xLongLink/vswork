@@ -20,7 +20,6 @@ const $ = DOM.$;
 
 /** Phone-only actions for the sessions list. */
 export class MobileSessionFilterChips extends Disposable {
-
 	private readonly container: HTMLElement;
 	/**
 	 * Inner horizontally scrollable region that hosts the "Sort" chip. The "Find" chip lives OUTSIDE
@@ -46,13 +45,13 @@ export class MobileSessionFilterChips extends Disposable {
 
 	constructor(
 		parent: HTMLElement,
-		@IInstantiationService private readonly instantiationService: IInstantiationService,
+		@IInstantiationService private readonly instantiationService: IInstantiationService
 	) {
 		super();
 
 		this.container = DOM.append(parent, $('.mobile-session-filter-chips'));
 		this.container.setAttribute('role', 'toolbar');
-		this.container.setAttribute('aria-label', localize('sessionListActions', "Session list actions"));
+		this.container.setAttribute('aria-label', localize('sessionListActions', 'Session list actions'));
 
 		this.scrollContainer = DOM.append(this.container, $('.mobile-session-filter-chips-scroll'));
 
@@ -73,9 +72,11 @@ export class MobileSessionFilterChips extends Disposable {
 
 		this.createSortGroupChip();
 		const actions = DOM.append(this.scrollContainer, $('.mobile-session-list-actions'));
-		this.chipDisposables.add(this.instantiationService.createInstance(MenuWorkbenchToolBar, actions, Menus.MobileSessionsListActions, {
-			hiddenItemStrategy: HiddenItemStrategy.NoHide,
-		}));
+		this.chipDisposables.add(
+			this.instantiationService.createInstance(MenuWorkbenchToolBar, actions, Menus.MobileSessionsListActions, {
+				hiddenItemStrategy: HiddenItemStrategy.NoHide
+			})
+		);
 		this.createFindChip();
 	}
 
@@ -83,38 +84,44 @@ export class MobileSessionFilterChips extends Disposable {
 		const chip = DOM.append(this.scrollContainer, $('.mobile-session-filter-chip.mobile-session-filter-chip-action'));
 		chip.setAttribute('role', 'button');
 		chip.setAttribute('tabindex', '0');
-		chip.setAttribute('aria-label', localize('sortGroupAriaLabel', "Sort and group options"));
+		chip.setAttribute('aria-label', localize('sortGroupAriaLabel', 'Sort and group options'));
 
 		const icon = DOM.append(chip, $('span.chip-icon'));
 		icon.classList.add(...ThemeIcon.asClassNameArray(Codicon.listFilter));
 
 		const label = DOM.append(chip, $('span.chip-label'));
-		label.textContent = localize('sortGroup', "Sort");
+		label.textContent = localize('sortGroup', 'Sort');
 
 		const fire = () => this._onDidRequestSortGroup.fire(chip);
 
 		this.chipDisposables.add(Gesture.addTarget(chip));
-		this.chipDisposables.add(DOM.addDisposableListener(chip, EventType.CLICK, (e) => {
-			e.preventDefault();
-			fire();
-		}));
-		this.chipDisposables.add(DOM.addDisposableListener(chip, TouchEventType.Tap, () => {
-			fire();
-		}));
-
-		this.chipDisposables.add(DOM.addDisposableListener(chip, EventType.KEY_DOWN, (e: KeyboardEvent) => {
-			if (e.key === 'Enter' || e.key === ' ') {
+		this.chipDisposables.add(
+			DOM.addDisposableListener(chip, EventType.CLICK, e => {
 				e.preventDefault();
 				fire();
-			}
-		}));
+			})
+		);
+		this.chipDisposables.add(
+			DOM.addDisposableListener(chip, TouchEventType.Tap, () => {
+				fire();
+			})
+		);
+
+		this.chipDisposables.add(
+			DOM.addDisposableListener(chip, EventType.KEY_DOWN, (e: KeyboardEvent) => {
+				if (e.key === 'Enter' || e.key === ' ') {
+					e.preventDefault();
+					fire();
+				}
+			})
+		);
 	}
 
 	private createFindChip(): void {
 		const chip = DOM.append(this.container, $('.mobile-session-filter-chip.mobile-session-filter-chip-action.icon-only'));
 		chip.setAttribute('role', 'button');
 		chip.setAttribute('tabindex', '0');
-		chip.setAttribute('aria-label', localize('findAriaLabel', "Find session"));
+		chip.setAttribute('aria-label', localize('findAriaLabel', 'Find session'));
 
 		const icon = DOM.append(chip, $('span.chip-icon'));
 		icon.classList.add(...ThemeIcon.asClassNameArray(Codicon.search));
@@ -122,20 +129,26 @@ export class MobileSessionFilterChips extends Disposable {
 		const fire = () => this._onDidRequestFind.fire();
 
 		this.chipDisposables.add(Gesture.addTarget(chip));
-		this.chipDisposables.add(DOM.addDisposableListener(chip, EventType.CLICK, (e) => {
-			e.preventDefault();
-			fire();
-		}));
-		this.chipDisposables.add(DOM.addDisposableListener(chip, TouchEventType.Tap, () => {
-			fire();
-		}));
-
-		this.chipDisposables.add(DOM.addDisposableListener(chip, EventType.KEY_DOWN, (e: KeyboardEvent) => {
-			if (e.key === 'Enter' || e.key === ' ') {
+		this.chipDisposables.add(
+			DOM.addDisposableListener(chip, EventType.CLICK, e => {
 				e.preventDefault();
 				fire();
-			}
-		}));
+			})
+		);
+		this.chipDisposables.add(
+			DOM.addDisposableListener(chip, TouchEventType.Tap, () => {
+				fire();
+			})
+		);
+
+		this.chipDisposables.add(
+			DOM.addDisposableListener(chip, EventType.KEY_DOWN, (e: KeyboardEvent) => {
+				if (e.key === 'Enter' || e.key === ' ') {
+					e.preventDefault();
+					fire();
+				}
+			})
+		);
 	}
 
 	get element(): HTMLElement {

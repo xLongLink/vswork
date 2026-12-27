@@ -25,14 +25,17 @@ function render(context: ComponentFixtureContext, checked: boolean, width = 320)
 	}
 }
 
-export default defineThemedFixtureGroup({ path: 'sessions/permissionPickerList' }, {
-	SandboxToggleOff: defineComponentFixture({
-		render: context => render(context, false),
-	}),
-	SandboxToggleOn: defineComponentFixture({
-		render: context => render(context, true),
-	}),
-	SandboxToggleNarrow: defineComponentFixture({
-		render: context => render(context, false, 255),
-	}),
-});
+export default defineThemedFixtureGroup(
+	{ path: 'sessions/permissionPickerList' },
+	{
+		SandboxToggleOff: defineComponentFixture({
+			render: context => render(context, false)
+		}),
+		SandboxToggleOn: defineComponentFixture({
+			render: context => render(context, true)
+		}),
+		SandboxToggleNarrow: defineComponentFixture({
+			render: context => render(context, false, 255)
+		})
+	}
+);

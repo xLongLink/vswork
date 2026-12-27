@@ -48,10 +48,12 @@ async function createStorageService(): Promise<[DisposableStore, BrowserStorageS
 		promptsHome: joinPath(inMemoryExtraProfileRoot, 'promptsHome'),
 		extensionsResource: joinPath(inMemoryExtraProfileRoot, 'extensionsResource'),
 		cacheHome: joinPath(inMemoryExtraProfileRoot, 'cache'),
-		agentPluginsHome: joinPath(inMemoryExtraProfileRoot, 'agentPluginsHome'),
+		agentPluginsHome: joinPath(inMemoryExtraProfileRoot, 'agentPluginsHome')
 	};
 
-	const storageService = disposables.add(new BrowserStorageService({ id: 'workspace-storage-test' }, disposables.add(new UserDataProfileService(inMemoryExtraProfile)), logService));
+	const storageService = disposables.add(
+		new BrowserStorageService({ id: 'workspace-storage-test' }, disposables.add(new UserDataProfileService(inMemoryExtraProfile)), logService)
+	);
 
 	await storageService.initialize();
 
@@ -95,7 +97,8 @@ flakySuite('StorageService (browser specific)', () => {
 		disposables.clear();
 	});
 
-	test.skip('clear', () => { // slow test and also only ever being used as a developer action
+	test.skip('clear', () => {
+		// slow test and also only ever being used as a developer action
 		return runWithFakedTimers({ useFakeTimers: true }, async () => {
 			storageService.store('bar', 'foo', StorageScope.APPLICATION, StorageTarget.MACHINE);
 			storageService.store('bar', 3, StorageScope.APPLICATION, StorageTarget.USER);
@@ -121,36 +124,46 @@ flakySuite('StorageService (browser specific)', () => {
 		const before = await storageService.getApplicationStorageValue('key');
 		const result = await storageService.compareAndSwapApplicationStorage('key', 'first', 'second');
 
-		deepStrictEqual({
-			before,
-			result,
-			serviceValue: storageService.get('key', StorageScope.APPLICATION),
-		}, {
-			before: 'first',
-			result: { swapped: true, currentValue: 'second' },
-			serviceValue: 'second',
-		});
+		deepStrictEqual(
+			{
+				before,
+				result,
+				serviceValue: storageService.get('key', StorageScope.APPLICATION)
+			},
+			{
+				before: 'first',
+				result: { swapped: true, currentValue: 'second' },
+				serviceValue: 'second'
+			}
+		);
 	});
 	test('application-shared compare-and-swap stays machine-local and publishes the new value', async () => {
 		const result = await storageService.compareAndSwapApplicationSharedValue('shared-claim', undefined, 'owner');
 		const rejected = await storageService.compareAndSwapApplicationSharedValue('shared-claim', undefined, 'other');
-		deepStrictEqual({
-			result, rejected,
-			value: await storageService.readApplicationSharedValue('shared-claim'),
-			cached: storageService.get('shared-claim', StorageScope.APPLICATION_SHARED),
-			machine: storageService.keys(StorageScope.APPLICATION_SHARED, StorageTarget.MACHINE).includes('shared-claim'),
-			synced: storageService.keys(StorageScope.APPLICATION_SHARED, StorageTarget.USER).includes('shared-claim'),
-		}, {
-			result: { swapped: true, currentValue: 'owner' }, rejected: { swapped: false, currentValue: 'owner' },
-			value: 'owner', cached: 'owner', machine: true, synced: false,
-		});
+		deepStrictEqual(
+			{
+				result,
+				rejected,
+				value: await storageService.readApplicationSharedValue('shared-claim'),
+				cached: storageService.get('shared-claim', StorageScope.APPLICATION_SHARED),
+				machine: storageService.keys(StorageScope.APPLICATION_SHARED, StorageTarget.MACHINE).includes('shared-claim'),
+				synced: storageService.keys(StorageScope.APPLICATION_SHARED, StorageTarget.USER).includes('shared-claim')
+			},
+			{
+				result: { swapped: true, currentValue: 'owner' },
+				rejected: { swapped: false, currentValue: 'owner' },
+				value: 'owner',
+				cached: 'owner',
+				machine: true,
+				synced: false
+			}
+		);
 	});
 
 	ensureNoDisposablesAreLeakedInTestSuite();
 });
 
 flakySuite('IndexDBStorageDatabase (browser)', () => {
-
 	const id = 'workspace-storage-db-test';
 	const logService = new NullLogService();
 
@@ -251,42 +264,58 @@ flakySuite('IndexDBStorageDatabase (browser)', () => {
 
 	test('compareAndSwap', async () => {
 		const database = disposables.add(await IndexedDBStorageDatabase.create({ id }, logService));
-		await database.updateItems({ insert: new Map([['key', 'first'], ['unrelated', 'sentinel']]) });
+		await database.updateItems({
+			insert: new Map([
+				['key', 'first'],
+				['unrelated', 'sentinel']
+			])
+		});
 
 		const rejected = await database.compareAndSwap('key', 'stale', 'second');
 		const accepted = await database.compareAndSwap('key', 'first', 'second');
 		const items = await database.getItems();
 		const value = await database.getValue('key');
 
-		deepStrictEqual({
-			rejected,
-			accepted,
-			value,
-			unrelated: items.get('unrelated'),
-		}, {
-			rejected: { swapped: false, currentValue: 'first' },
-			accepted: { swapped: true, currentValue: 'second' },
-			value: 'second',
-			unrelated: 'sentinel',
-		});
+		deepStrictEqual(
+			{
+				rejected,
+				accepted,
+				value,
+				unrelated: items.get('unrelated')
+			},
+			{
+				rejected: { swapped: false, currentValue: 'first' },
+				accepted: { swapped: true, currentValue: 'second' },
+				value: 'second',
+				unrelated: 'sentinel'
+			}
+		);
 	});
 
 	test('compareAndSwap rejects after close without modifying stored values', async () => {
 		const database = disposables.add(await IndexedDBStorageDatabase.create({ id }, logService));
-		await database.updateItems({ insert: new Map([['key', 'first'], ['unrelated', 'sentinel']]) });
+		await database.updateItems({
+			insert: new Map([
+				['key', 'first'],
+				['unrelated', 'sentinel']
+			])
+		});
 		await database.close();
 
 		await rejects(database.compareAndSwap('key', 'first', 'second'));
 
 		const reopened = disposables.add(await IndexedDBStorageDatabase.create({ id }, logService));
 		const items = await reopened.getItems();
-		deepStrictEqual({
-			value: items.get('key'),
-			unrelated: items.get('unrelated'),
-		}, {
-			value: 'first',
-			unrelated: 'sentinel',
-		});
+		deepStrictEqual(
+			{
+				value: items.get('key'),
+				unrelated: items.get('unrelated')
+			},
+			{
+				value: 'first',
+				unrelated: 'sentinel'
+			}
+		);
 	});
 
 	test('compareAndSwap is atomic across database connections', async () => {
@@ -294,25 +323,25 @@ flakySuite('IndexDBStorageDatabase (browser)', () => {
 		const databaseB = disposables.add(await IndexedDBStorageDatabase.create({ id }, logService));
 		await databaseA.updateItems({ insert: new Map([['key', 'first']]) });
 
-		const results = await Promise.all([
-			databaseA.compareAndSwap('key', 'first', 'second'),
-			databaseB.compareAndSwap('key', 'first', 'third'),
-		]);
+		const results = await Promise.all([databaseA.compareAndSwap('key', 'first', 'second'), databaseB.compareAndSwap('key', 'first', 'third')]);
 		const finalValue = (await databaseA.getItems()).get('key');
 		const winner = results.find(result => result.swapped);
 		const loser = results.find(result => !result.swapped);
 
-		deepStrictEqual({
-			swappedCount: results.filter(result => result.swapped).length,
-			finalValue,
-			winnerValue: winner?.currentValue,
-			loserValue: loser?.currentValue,
-		}, {
-			swappedCount: 1,
-			finalValue: winner?.currentValue,
-			winnerValue: winner?.currentValue,
-			loserValue: winner?.currentValue,
-		});
+		deepStrictEqual(
+			{
+				swappedCount: results.filter(result => result.swapped).length,
+				finalValue,
+				winnerValue: winner?.currentValue,
+				loserValue: loser?.currentValue
+			},
+			{
+				swappedCount: 1,
+				finalValue: winner?.currentValue,
+				winnerValue: winner?.currentValue,
+				loserValue: winner?.currentValue
+			}
+		);
 	});
 
 	test('Clear', async () => {

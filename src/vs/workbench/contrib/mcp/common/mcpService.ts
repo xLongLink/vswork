@@ -20,13 +20,23 @@ import { CollisionEnablementModel, EnablementModel, isContributionEnabled } from
 import { McpCollisionBehavior, mcpServerCollisionBehaviorSection } from './mcpConfiguration.js';
 import { IMcpRegistry } from './mcpRegistryTypes.js';
 import { McpPrefixGenerator, McpServer, McpServerMetadataCache } from './mcpServer.js';
-import { IAutostartResult, IMcpServer, IMcpService, McpCollectionDefinition, McpConnectionState, McpDefinitionReference, McpServerCacheState, McpServerDefinition, McpStartServerInteraction, UserInteractionRequiredError } from './mcpTypes.js';
+import {
+	IAutostartResult,
+	IMcpServer,
+	IMcpService,
+	McpCollectionDefinition,
+	McpConnectionState,
+	McpDefinitionReference,
+	McpServerCacheState,
+	McpServerDefinition,
+	McpStartServerInteraction,
+	UserInteractionRequiredError
+} from './mcpTypes.js';
 import { startServerAndWaitForLiveTools } from './mcpTypesUtils.js';
 
 type IMcpServerRec = { object: IMcpServer };
 
 export class McpService extends Disposable implements IMcpService {
-
 	declare _serviceBrand: undefined;
 
 	private readonly _currentAutoStarts = new Set<CancellationTokenSource>();
@@ -35,7 +45,9 @@ export class McpService extends Disposable implements IMcpService {
 
 	private readonly _prefixGenerator = new McpPrefixGenerator();
 
-	public get lazyCollectionState() { return this._mcpRegistry.lazyCollectionState; }
+	public get lazyCollectionState() {
+		return this._mcpRegistry.lazyCollectionState;
+	}
 
 	public readonly enablementModel: McpCollisionEnablementModel;
 
@@ -48,7 +60,7 @@ export class McpService extends Disposable implements IMcpService {
 		@ILogService private readonly _logService: ILogService,
 		@IConfigurationService private readonly configurationService: IConfigurationService,
 		@IStorageService storageService: IStorageService,
-		@IUserDataProfileService userDataProfileService: IUserDataProfileService,
+		@IUserDataProfileService userDataProfileService: IUserDataProfileService
 	) {
 		super();
 
@@ -64,12 +76,14 @@ export class McpService extends Disposable implements IMcpService {
 
 		// Throttle changes so that if a collection is changed, or a server is
 		// unregistered/registered, we don't stop servers unnecessarily.
-		this._register(autorun(reader => {
-			for (const collection of this._mcpRegistry.collections.read(reader)) {
-				collection.serverDefinitions.read(reader);
-			}
-			updateThrottle.schedule(500);
-		}));
+		this._register(
+			autorun(reader => {
+				for (const collection of this._mcpRegistry.collections.read(reader)) {
+					collection.serverDefinitions.read(reader);
+				}
+				updateThrottle.schedule(500);
+			})
+		);
 	}
 
 	public cancelAutostart(): void {
@@ -89,12 +103,16 @@ export class McpService extends Disposable implements IMcpService {
 
 		const cts = store.add(new CancellationTokenSource(_token));
 		this._currentAutoStarts.add(cts);
-		store.add(toDisposable(() => {
-			this._currentAutoStarts.delete(cts);
-		}));
-		store.add(cts.token.onCancellationRequested(() => {
-			state.set(IAutostartResult.Empty, undefined);
-		}));
+		store.add(
+			toDisposable(() => {
+				this._currentAutoStarts.delete(cts);
+			})
+		);
+		store.add(
+			cts.token.onCancellationRequested(() => {
+				state.set(IAutostartResult.Empty, undefined);
+			})
+		);
 
 		this._autostart(autoStartConfig, state, cts.token)
 			.catch(err => {
@@ -114,19 +132,20 @@ export class McpService extends Disposable implements IMcpService {
 		}
 
 		// don't try re-running errored servers or disabled servers
-		const candidates = this.servers.get().filter(s =>
-			s.connectionState.get().state !== McpConnectionState.Kind.Error
-			&& isContributionEnabled(s.enablement.get())
-		);
+		const candidates = this.servers
+			.get()
+			.filter(s => s.connectionState.get().state !== McpConnectionState.Kind.Error && isContributionEnabled(s.enablement.get()));
 
 		let todo = new Set<IMcpServer>();
 		if (autoStartConfig === McpAutoStartValue.OnlyNew) {
 			todo = new Set(candidates.filter(s => s.cacheState.get() === McpServerCacheState.Unknown));
 		} else if (autoStartConfig === McpAutoStartValue.NewAndOutdated) {
-			todo = new Set(candidates.filter(s => {
-				const c = s.cacheState.get();
-				return c === McpServerCacheState.Unknown || c === McpServerCacheState.Outdated;
-			}));
+			todo = new Set(
+				candidates.filter(s => {
+					const c = s.cacheState.get();
+					return c === McpServerCacheState.Unknown || c === McpServerCacheState.Outdated;
+				})
+			);
 		}
 
 		if (!todo.size) {
@@ -137,28 +156,34 @@ export class McpService extends Disposable implements IMcpService {
 		const interaction = new McpStartServerInteraction();
 		const requiringInteraction: (McpDefinitionReference & { errorMessage?: string })[] = [];
 
-		const update = () => state.set({
-			working: todo.size > 0,
-			starting: [...todo].map(t => t.definition),
-			serversRequiringInteraction: requiringInteraction,
-		}, undefined);
+		const update = () =>
+			state.set(
+				{
+					working: todo.size > 0,
+					starting: [...todo].map(t => t.definition),
+					serversRequiringInteraction: requiringInteraction
+				},
+				undefined
+			);
 
 		update();
 
-		await Promise.all([...todo].map(async (server, i) => {
-			try {
-				await startServerAndWaitForLiveTools(server, { interaction, errorOnUserInteraction: true }, token);
-			} catch (error) {
-				if (error instanceof UserInteractionRequiredError) {
-					requiringInteraction.push({ id: server.definition.id, label: server.definition.label, errorMessage: error.message });
+		await Promise.all(
+			[...todo].map(async (server, i) => {
+				try {
+					await startServerAndWaitForLiveTools(server, { interaction, errorOnUserInteraction: true }, token);
+				} catch (error) {
+					if (error instanceof UserInteractionRequiredError) {
+						requiringInteraction.push({ id: server.definition.id, label: server.definition.label, errorMessage: error.message });
+					}
+				} finally {
+					todo.delete(server);
+					if (!token.isCancellationRequested) {
+						update();
+					}
 				}
-			} finally {
-				todo.delete(server);
-				if (!token.isCancellationRequested) {
-					update();
-				}
-			}
-		}));
+			})
+		);
 	}
 
 	public resetCaches(): void {
@@ -221,7 +246,7 @@ export class McpService extends Disposable implements IMcpService {
 				!!def.collectionDefinition.lazy,
 				def.collectionDefinition.scope === StorageScope.WORKSPACE ? this.workspaceCache : this.userCache,
 				this._prefixGenerator,
-				this.enablementModel,
+				this.enablementModel
 			);
 
 			nextServers.push({ object });
@@ -256,17 +281,12 @@ function defsEqual(server: IMcpServer, def: { serverDefinition: McpServerDefinit
  * When collision behavior is `suffix`, delegates everything unchanged.
  */
 export class McpCollisionEnablementModel extends CollisionEnablementModel {
-
 	/**
 	 * For each server definition ID, the list of all definition IDs that share
 	 * the same (case-insensitive) label, in priority order (lowest collection
 	 * order first). Empty when collision behavior is `suffix`.
 	 */
-	constructor(
-		base: EnablementModel,
-		registry: IMcpRegistry,
-		collisionBehavior: IObservable<McpCollisionBehavior>,
-	) {
+	constructor(base: EnablementModel, registry: IMcpRegistry, collisionBehavior: IObservable<McpCollisionBehavior>) {
 		const collisionGroups = derived(reader => {
 			if (collisionBehavior.read(reader) !== McpCollisionBehavior.Disable) {
 				return new Map<string, string[]>();

@@ -49,16 +49,15 @@ class StandaloneLayoutService implements ILayoutService {
 		return this.activeContainer;
 	}
 
-	whenContainerStylesLoaded() { return undefined; }
+	whenContainerStylesLoaded() {
+		return undefined;
+	}
 
 	focus(): void {
 		this._codeEditorService.getFocusedCodeEditor()?.focus();
 	}
 
-	constructor(
-		@ICodeEditorService private _codeEditorService: ICodeEditorService
-	) { }
-
+	constructor(@ICodeEditorService private _codeEditorService: ICodeEditorService) {}
 }
 
 export class EditorScopedLayoutService extends StandaloneLayoutService {
@@ -67,7 +66,7 @@ export class EditorScopedLayoutService extends StandaloneLayoutService {
 	}
 	constructor(
 		private _container: HTMLElement,
-		@ICodeEditorService codeEditorService: ICodeEditorService,
+		@ICodeEditorService codeEditorService: ICodeEditorService
 	) {
 		super(codeEditorService);
 	}

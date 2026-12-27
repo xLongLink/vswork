@@ -3,7 +3,20 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { $, addDisposableListener, append, DisposableResizeObserver, EventHelper, EventType, getActiveElement, getDomNodePagePosition, getWindow, isAncestorOfActiveElement, isHTMLElement, scheduleAtNextAnimationFrame } from '../../../../../base/browser/dom.js';
+import {
+	$,
+	addDisposableListener,
+	append,
+	DisposableResizeObserver,
+	EventHelper,
+	EventType,
+	getActiveElement,
+	getDomNodePagePosition,
+	getWindow,
+	isAncestorOfActiveElement,
+	isHTMLElement,
+	scheduleAtNextAnimationFrame
+} from '../../../../../base/browser/dom.js';
 import { StandardKeyboardEvent } from '../../../../../base/browser/keyboardEvent.js';
 import { AnchorAlignment } from '../../../../../base/browser/ui/contextview/contextview.js';
 import { KeyCode } from '../../../../../base/common/keyCodes.js';
@@ -59,49 +72,66 @@ export class ArtifactDetailsContextView extends Disposable implements IArtifactD
 		@IHoverService private readonly hoverService: IHoverService,
 		@IChatEntitlementService private readonly entitlementService: IChatEntitlementService,
 		@IConfigurationService configurationService: IConfigurationService,
-		@IKeybindingService keybindingService: IKeybindingService,
+		@IKeybindingService keybindingService: IKeybindingService
 	) {
 		super();
 		const scopedContext = this._register(contextKeyService.createScoped(this.element));
 		artifactDetailsFocused.bindTo(scopedContext).set(true);
 		this.scopedInstantiationService = this._register(instantiationService.createChild(new ServiceCollection([IContextKeyService, scopedContext])));
 		controllers.set(this.element, this);
-		this._register(toDisposable(() => {
-			this.close(false);
-			controllers.delete(this.element);
-		}));
-		this._register(autorun(reader => {
-			if (entitlementService.sentimentObs.read(reader).hidden) {
+		this._register(
+			toDisposable(() => {
 				this.close(false);
-			}
-		}));
+				controllers.delete(this.element);
+			})
+		);
+		this._register(
+			autorun(reader => {
+				if (entitlementService.sentimentObs.read(reader).hidden) {
+					this.close(false);
+				}
+			})
+		);
 		const updateHint = () => {
 			const binding = keybindingService.lookupKeybinding('editor.action.accessibilityHelp')?.getAriaLabel();
-			this.element.setAttribute('aria-description', configurationService.getValue<boolean>(AccessibilityVerbositySettingId.Chat) && binding
-				? localize('artifactDetailsHelpHint', "Use {0} for artifact details accessibility help.", binding) : '');
+			this.element.setAttribute(
+				'aria-description',
+				configurationService.getValue<boolean>(AccessibilityVerbositySettingId.Chat) && binding
+					? localize('artifactDetailsHelpHint', 'Use {0} for artifact details accessibility help.', binding)
+					: ''
+			);
 		};
 		updateHint();
-		this._register(configurationService.onDidChangeConfiguration(event => {
-			if (event.affectsConfiguration(AccessibilityVerbositySettingId.Chat)) {
-				updateHint();
-			}
-		}));
-		this._register(keybindingService.onDidUpdateKeybindings(updateHint));
-		this._register(addDisposableListener(this.element, EventType.KEY_DOWN, event => {
-			const keyboard = new StandardKeyboardEvent(event);
-			if (keyboard.equals(KeyCode.Escape)) {
-				EventHelper.stop(event, true);
-				this.close(true);
-			} else if (keyboard.keyCode === KeyCode.Tab) {
-				const elements = this.panel.value?.tabbableElements ?? [];
-				const active = getActiveElement();
-				const index = isHTMLElement(active) ? elements.indexOf(active) : -1;
-				if (elements.length && (active === this.panel.value?.element || (keyboard.shiftKey ? index === 0 : index === elements.length - 1))) {
-					EventHelper.stop(event, true);
-					elements[keyboard.shiftKey ? elements.length - 1 : 0].focus();
+		this._register(
+			configurationService.onDidChangeConfiguration(event => {
+				if (event.affectsConfiguration(AccessibilityVerbositySettingId.Chat)) {
+					updateHint();
 				}
-			}
-		}, true));
+			})
+		);
+		this._register(keybindingService.onDidUpdateKeybindings(updateHint));
+		this._register(
+			addDisposableListener(
+				this.element,
+				EventType.KEY_DOWN,
+				event => {
+					const keyboard = new StandardKeyboardEvent(event);
+					if (keyboard.equals(KeyCode.Escape)) {
+						EventHelper.stop(event, true);
+						this.close(true);
+					} else if (keyboard.keyCode === KeyCode.Tab) {
+						const elements = this.panel.value?.tabbableElements ?? [];
+						const active = getActiveElement();
+						const index = isHTMLElement(active) ? elements.indexOf(active) : -1;
+						if (elements.length && (active === this.panel.value?.element || (keyboard.shiftKey ? index === 0 : index === elements.length - 1))) {
+							EventHelper.stop(event, true);
+							elements[keyboard.shiftKey ? elements.length - 1 : 0].focus();
+						}
+					}
+				},
+				true
+			)
+		);
 	}
 
 	toggle(presentation: ArtifactIntegrationPresentation, target?: HTMLElement, selection?: ArtifactDetailsSelection, sectionId?: string): void {
@@ -114,8 +144,12 @@ export class ArtifactDetailsContextView extends Disposable implements IArtifactD
 		}
 		if (!target) {
 			const active = getActiveElement();
-			target = !isHTMLElement(active) || !active.isConnected || active === active.ownerDocument.body ? this.getPills()
-				: this.element.contains(active) ? this.target ?? this.getPills() : active;
+			target =
+				!isHTMLElement(active) || !active.isConnected || active === active.ownerDocument.body
+					? this.getPills()
+					: this.element.contains(active)
+						? (this.target ?? this.getPills())
+						: active;
 		}
 		this.hoverService.hideHover(true);
 		this.target = target;
@@ -124,7 +158,13 @@ export class ArtifactDetailsContextView extends Disposable implements IArtifactD
 		if (this.selected.get() !== presentation) {
 			this.panel.clear();
 			this.model.value = this.scopedInstantiationService.createInstance(ArtifactDetailsModel, presentation, () => this.close(false));
-			this.panel.value = this.scopedInstantiationService.createInstance(ArtifactDetailsPanel, this.model.value.data, restoreFocus => this.close(restoreFocus), () => this.scheduleLayout(), getWindow(target));
+			this.panel.value = this.scopedInstantiationService.createInstance(
+				ArtifactDetailsPanel,
+				this.model.value.data,
+				restoreFocus => this.close(restoreFocus),
+				() => this.scheduleLayout(),
+				getWindow(target)
+			);
 			append(this.element, this.panel.value.element);
 			this.element.setAttribute('aria-labelledby', this.panel.value.title.id);
 		}
@@ -173,48 +213,58 @@ export class ArtifactDetailsContextView extends Disposable implements IArtifactD
 		const pills = this.getPills();
 		const input = this.getInput() ?? pills;
 		const targetWindow = getWindow(input);
-		this.view = this.contextViewService.showContextView({
-			anchorPosition: AnchorPosition.ABOVE,
-			anchorAlignment: AnchorAlignment.LEFT,
-			// Context views start at 2575; Quick Input must remain above this panel at 2550.
-			layer: -50,
-			canRelayout: true,
-			getAnchor: () => {
-				const anchor = getDomNodePagePosition(input);
-				return { x: anchor.left, y: getDomNodePagePosition(pills).top - gap, width: anchor.width, height: 1 };
-			},
-			render: container => {
-				append(container, this.element);
-				const store = new DisposableStore();
-				this.visibleStore.value = store;
-				const observer = store.add(new DisposableResizeObserver('ArtifactDetailsAnchor', () => this.scheduleLayout(), targetWindow));
-				store.add(observer.observe(input));
-				store.add(observer.observe(pills));
-				store.add(addDisposableListener(targetWindow.document, 'pointerdown', event => this.onOutsideClick(event), true));
-				store.add(addDisposableListener(targetWindow.document, EventType.SCROLL, event => {
-					if (!event.composedPath().includes(this.element)) {
-						this.scheduleLayout();
+		this.view = this.contextViewService.showContextView(
+			{
+				anchorPosition: AnchorPosition.ABOVE,
+				anchorAlignment: AnchorAlignment.LEFT,
+				// Context views start at 2575; Quick Input must remain above this panel at 2550.
+				layer: -50,
+				canRelayout: true,
+				getAnchor: () => {
+					const anchor = getDomNodePagePosition(input);
+					return { x: anchor.left, y: getDomNodePagePosition(pills).top - gap, width: anchor.width, height: 1 };
+				},
+				render: container => {
+					append(container, this.element);
+					const store = new DisposableStore();
+					this.visibleStore.value = store;
+					const observer = store.add(new DisposableResizeObserver('ArtifactDetailsAnchor', () => this.scheduleLayout(), targetWindow));
+					store.add(observer.observe(input));
+					store.add(observer.observe(pills));
+					store.add(addDisposableListener(targetWindow.document, 'pointerdown', event => this.onOutsideClick(event), true));
+					store.add(
+						addDisposableListener(
+							targetWindow.document,
+							EventType.SCROLL,
+							event => {
+								if (!event.composedPath().includes(this.element)) {
+									this.scheduleLayout();
+								}
+							},
+							true
+						)
+					);
+					store.add(addDisposableListener(targetWindow, EventType.RESIZE, () => this.scheduleLayout()));
+					this.layout();
+					return toDisposable(() => this.element.remove());
+				},
+				onDOMEvent: event => {
+					if (event instanceof targetWindow.MouseEvent && event.type === EventType.CLICK) {
+						this.onOutsideClick(event);
 					}
-				}, true));
-				store.add(addDisposableListener(targetWindow, EventType.RESIZE, () => this.scheduleLayout()));
-				this.layout();
-				return toDisposable(() => this.element.remove());
-			},
-			onDOMEvent: event => {
-				if (event instanceof targetWindow.MouseEvent && event.type === EventType.CLICK) {
-					this.onOutsideClick(event);
+				},
+				layout: () => this.layout(),
+				onHide: () => {
+					this.view = undefined;
+					this.visibleStore.clear();
+					this.pendingLayout.clear();
+					if (!this.suspended) {
+						this.clear();
+					}
 				}
 			},
-			layout: () => this.layout(),
-			onHide: () => {
-				this.view = undefined;
-				this.visibleStore.clear();
-				this.pendingLayout.clear();
-				if (!this.suspended) {
-					this.clear();
-				}
-			},
-		}, this.layoutService.getContainer(targetWindow));
+			this.layoutService.getContainer(targetWindow)
+		);
 	}
 
 	private onOutsideClick(event: MouseEvent): void {
@@ -291,7 +341,9 @@ export class ArtifactDetailsContextView extends Disposable implements IArtifactD
 		let opened = false;
 		let returning = false;
 		const provider = new AccessibleContentProvider(
-			AccessibleViewProviderId.ArtifactDetails, { type, language: 'plaintext' }, () => content,
+			AccessibleViewProviderId.ArtifactDetails,
+			{ type, language: 'plaintext' },
+			() => content,
 			() => {
 				returning = true;
 				// Accessible View hides its context view after calling onClose.
@@ -304,7 +356,10 @@ export class ArtifactDetailsContextView extends Disposable implements IArtifactD
 				});
 			},
 			AccessibilityVerbositySettingId.Chat,
-			() => { opened = true; this.suspended = true; },
+			() => {
+				opened = true;
+				this.suspended = true;
+			}
 		);
 		provider.onDispose = () => {
 			if (opened && !returning && this.selected.get() === selected) {
@@ -317,17 +372,51 @@ export class ArtifactDetailsContextView extends Disposable implements IArtifactD
 
 function artifactDetailsHelp(): string {
 	return [
-		localize('artifactDetailsHelp.overview', "Artifact details show the full resource title and state icon, its description, tabbed state lists, actions, Autopilot, and Activities. Activate the linked title to open the resource. General actions such as Copy Link are icon buttons in the header, before Close; their accessible names and hovers give the full action label."),
-		localize('artifactDetailsHelp.description', "Descriptions show at most three lines. The Accessible View includes the full description. When a provider supplies more information about a list, use Tab to reach its information icon and Enter or Space to read the hover."),
-		localize('artifactDetailsHelp.controls', "Use Tab and Shift+Tab to move between controls. Buttons below the state lists run actions once. Enabled actions come first in provider order, and the first action is primary. List rows show a single line; their full text and state remain available to screen readers and in hovers. Use Space to change an Autopilot switch. A rule with several modes, such as Merge Automatically When Ready, shows them as radio buttons instead, one of which is Off; Left and Right Arrow move between them without selecting, and Enter or Space selects one. Enabling a rule grants permission for future automatic runs; it can run immediately if its condition already holds. Turning it off prevents new runs, but does not cancel work already started."),
-		localize('artifactDetailsHelp.focus', "A temporarily unavailable switch moves focus to its explanation, then back when available, unless you move focus elsewhere. Enabled automation remains available to turn off."),
-		localize('artifactDetailsHelp.dismiss', "Escape or Close returns focus to the invoking pill. Clicking outside, including in the chat input, dismisses details without moving focus back. A pill's main part opens its resource. The status section that shows the details is expanded; activating it again closes them and returns focus to the pill. Activating another status section, including another artifact's, keeps the details open, makes that section the expanded one, and selects and focuses the corresponding list, or focuses its action; an artifact without status sections offers a Details section instead. Opening an artifact group's list hides a member's details until you activate a status section in it; the list focuses that member, marks its expanded section, and activating that section closes the details."),
-		localize('artifactDetailsHelp.view', "Open the Accessible View{0} to read the full description and current lists as text. The chat accessibility verbosity setting controls the help hint.", '<keybinding:editor.action.accessibleView>'),
-		localize('artifactDetailsHelp.autopilot', "Toggle All Autopilot Rules applies only to its provider's currently available rules. Its switch is on while at least one rule is on, and the enabled count describes partial enablement. Enabling a group saves immediately, and rules with several modes use the mode last selected for them. Disabling a group revokes all enabled rules without enabling unavailable ones."),
-		localize('artifactDetailsHelp.tabs', "State lists start collapsed. Clicking a state-list tab, or pressing Enter or Space on it, expands its list; activating the expanded tab again collapses all lists. While a list is expanded, Left and Right Arrow, Home, and End select another state-list tab and keep keyboard focus on the full tab; while all lists are collapsed, they only move focus between tabs. Clicking a tab moves focus to the first item in its list. Tab moves through the information buttons beside each tab label and into the expanded list. Enter or Space on an information button shows that list's details without selecting its tab. The list area keeps its height when you change tabs. Use arrow keys in a list and Enter to open its selected item. A pill's status section expands and focuses its list. Autopilot is collapsed by default; its heading expands or collapses its rules, and its separate switch enables all available rules or turns them off. Expanded tabs and Autopilot expansion choices are remembered when reopening the artifact."),
-		localize('artifactDetailsHelp.itemActions', "Some list rows offer actions for that item, such as rerunning a failed check or resolving a review comment. They appear at the end of a row when it is hovered or focused. From the list, press Tab to reach the focused row's actions, Left and Right Arrow to move between them, and Enter or Space to run one. Shift+Tab returns to the list. Item actions run immediately and keep the details open; their row shows progress until they finish, and failures are reported. The Accessible View names each item's actions."),
-		localize('artifactDetailsHelp.automationPill', "Artifacts with enabled Autopilot rules have a trailing pill section with an Autopilot icon and the number of enabled rules. Select it to open and focus Autopilot, or select it again while it is expanded to close the details. This count includes saved enabled rules even when new enablement is temporarily unavailable."),
-		localize('artifactDetailsHelp.activities', "Activities appears below Autopilot when an artifact has activity. It starts collapsed. Its heading shows the number of loaded activities, which increases when Earlier Activities loads older history. Use Enter or Space on its heading to expand it, then arrow keys to read the newest activity first. Scrolling past either end of the list scrolls the surrounding panel. Only rows with a chat destination respond to clicking or Enter; they reveal the related message. Other rows are informational. Pending actions offer Cancel Action, and uncertain outcomes offer Reconcile Outcome. The Accessible View includes the activity count and text."),
+		localize(
+			'artifactDetailsHelp.overview',
+			'Artifact details show the full resource title and state icon, its description, tabbed state lists, actions, Autopilot, and Activities. Activate the linked title to open the resource. General actions such as Copy Link are icon buttons in the header, before Close; their accessible names and hovers give the full action label.'
+		),
+		localize(
+			'artifactDetailsHelp.description',
+			'Descriptions show at most three lines. The Accessible View includes the full description. When a provider supplies more information about a list, use Tab to reach its information icon and Enter or Space to read the hover.'
+		),
+		localize(
+			'artifactDetailsHelp.controls',
+			'Use Tab and Shift+Tab to move between controls. Buttons below the state lists run actions once. Enabled actions come first in provider order, and the first action is primary. List rows show a single line; their full text and state remain available to screen readers and in hovers. Use Space to change an Autopilot switch. A rule with several modes, such as Merge Automatically When Ready, shows them as radio buttons instead, one of which is Off; Left and Right Arrow move between them without selecting, and Enter or Space selects one. Enabling a rule grants permission for future automatic runs; it can run immediately if its condition already holds. Turning it off prevents new runs, but does not cancel work already started.'
+		),
+		localize(
+			'artifactDetailsHelp.focus',
+			'A temporarily unavailable switch moves focus to its explanation, then back when available, unless you move focus elsewhere. Enabled automation remains available to turn off.'
+		),
+		localize(
+			'artifactDetailsHelp.dismiss',
+			"Escape or Close returns focus to the invoking pill. Clicking outside, including in the chat input, dismisses details without moving focus back. A pill's main part opens its resource. The status section that shows the details is expanded; activating it again closes them and returns focus to the pill. Activating another status section, including another artifact's, keeps the details open, makes that section the expanded one, and selects and focuses the corresponding list, or focuses its action; an artifact without status sections offers a Details section instead. Opening an artifact group's list hides a member's details until you activate a status section in it; the list focuses that member, marks its expanded section, and activating that section closes the details."
+		),
+		localize(
+			'artifactDetailsHelp.view',
+			'Open the Accessible View{0} to read the full description and current lists as text. The chat accessibility verbosity setting controls the help hint.',
+			'<keybinding:editor.action.accessibleView>'
+		),
+		localize(
+			'artifactDetailsHelp.autopilot',
+			"Toggle All Autopilot Rules applies only to its provider's currently available rules. Its switch is on while at least one rule is on, and the enabled count describes partial enablement. Enabling a group saves immediately, and rules with several modes use the mode last selected for them. Disabling a group revokes all enabled rules without enabling unavailable ones."
+		),
+		localize(
+			'artifactDetailsHelp.tabs',
+			"State lists start collapsed. Clicking a state-list tab, or pressing Enter or Space on it, expands its list; activating the expanded tab again collapses all lists. While a list is expanded, Left and Right Arrow, Home, and End select another state-list tab and keep keyboard focus on the full tab; while all lists are collapsed, they only move focus between tabs. Clicking a tab moves focus to the first item in its list. Tab moves through the information buttons beside each tab label and into the expanded list. Enter or Space on an information button shows that list's details without selecting its tab. The list area keeps its height when you change tabs. Use arrow keys in a list and Enter to open its selected item. A pill's status section expands and focuses its list. Autopilot is collapsed by default; its heading expands or collapses its rules, and its separate switch enables all available rules or turns them off. Expanded tabs and Autopilot expansion choices are remembered when reopening the artifact."
+		),
+		localize(
+			'artifactDetailsHelp.itemActions',
+			"Some list rows offer actions for that item, such as rerunning a failed check or resolving a review comment. They appear at the end of a row when it is hovered or focused. From the list, press Tab to reach the focused row's actions, Left and Right Arrow to move between them, and Enter or Space to run one. Shift+Tab returns to the list. Item actions run immediately and keep the details open; their row shows progress until they finish, and failures are reported. The Accessible View names each item's actions."
+		),
+		localize(
+			'artifactDetailsHelp.automationPill',
+			'Artifacts with enabled Autopilot rules have a trailing pill section with an Autopilot icon and the number of enabled rules. Select it to open and focus Autopilot, or select it again while it is expanded to close the details. This count includes saved enabled rules even when new enablement is temporarily unavailable.'
+		),
+		localize(
+			'artifactDetailsHelp.activities',
+			'Activities appears below Autopilot when an artifact has activity. It starts collapsed. Its heading shows the number of loaded activities, which increases when Earlier Activities loads older history. Use Enter or Space on its heading to expand it, then arrow keys to read the newest activity first. Scrolling past either end of the list scrolls the surrounding panel. Only rows with a chat destination respond to clicking or Enter; they reveal the related message. Other rows are informational. Pending actions offer Cancel Action, and uncertain outcomes offer Reconcile Outcome. The Accessible View includes the activity count and text.'
+		)
 	].join('\n\n');
 }
 

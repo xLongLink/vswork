@@ -53,23 +53,64 @@ import { IChatTipService } from '../../../browser/chatTipService.js';
 import { ChatSuggestedRequestService } from '../../../browser/sessionObserver/chatSuggestedRequestService.js';
 import { ChatUserInteraction, ChatUserInteractionTimingResult, IChatUserInteractionOptions } from '../../../browser/chatUserInteractionTelemetry.js';
 import { ILanguageModelsService } from '../../../common/languageModels.js';
-import { acceptAndAwaitSentRequest, ChatWidget, computeChatSessionStateIndicatorState, getImmediateSilentSlashCommandPart, IChatWidgetRequestAcceptedEvent, layoutChatWidgetForInputHeight, saveAllBeforeChatSend, shouldShowChatTip, shouldShowChatWelcome, shouldUnlockChatPetQueueOrSteeringMessage, shouldUnlockChatPetRequestRevision } from '../../../browser/widget/chatWidget.js';
+import {
+	acceptAndAwaitSentRequest,
+	ChatWidget,
+	computeChatSessionStateIndicatorState,
+	getImmediateSilentSlashCommandPart,
+	IChatWidgetRequestAcceptedEvent,
+	layoutChatWidgetForInputHeight,
+	saveAllBeforeChatSend,
+	shouldShowChatTip,
+	shouldShowChatWelcome,
+	shouldUnlockChatPetQueueOrSteeringMessage,
+	shouldUnlockChatPetRequestRevision
+} from '../../../browser/widget/chatWidget.js';
 import { IChatListItemTemplate } from '../../../browser/widget/chatListRenderer.js';
-import { ChatViewPaneTarget, IChatAcceptInputOptions, IChatListItemRendererOptions, IChatScrollAnchor, IChatWidget, IChatWidgetService, IChatWidgetViewModelChangeEvent, IChatWidgetViewOptions } from '../../../browser/chat.js';
+import {
+	ChatViewPaneTarget,
+	IChatAcceptInputOptions,
+	IChatListItemRendererOptions,
+	IChatScrollAnchor,
+	IChatWidget,
+	IChatWidgetService,
+	IChatWidgetViewModelChangeEvent,
+	IChatWidgetViewOptions
+} from '../../../browser/chat.js';
 import { ChatInputPart } from '../../../browser/widget/input/chatInputPart.js';
 import { ChatRequestVariableSet, ChatSessionReferenceVariableId } from '../../../common/attachments/chatVariableEntries.js';
 import { ChatOpenDiagnosticsService } from '../../../common/chatOpenDiagnosticsService.js';
 import { clearChatMarks } from '../../../common/chatPerf.js';
 import { CloudSandboxSessionTrace } from '../../../common/cloudSandboxSessionTrace.js';
-import { ChatRequestQueueKind, ChatSendResult, ChatSendResultSent, IChatSendRequestData, IChatSendRequestOptions, IChatService } from '../../../common/chatService/chatService.js';
+import {
+	ChatRequestQueueKind,
+	ChatSendResult,
+	ChatSendResultSent,
+	IChatSendRequestData,
+	IChatSendRequestOptions,
+	IChatService
+} from '../../../common/chatService/chatService.js';
 import { ChatAgentLocation, ChatConfiguration, ChatModeKind, ChatPermissionLevel } from '../../../common/constants.js';
 import { IChatMode } from '../../../common/chatModes.js';
 import { ICustomizationHarnessService } from '../../../common/customizationHarnessService.js';
-import { ChatResponseModelChangeReason, IChatModel, IChatRequestModel, IChatRequestNeedsInputInfo, IChatResponseModel } from '../../../common/model/chatModel.js';
+import {
+	ChatResponseModelChangeReason,
+	IChatModel,
+	IChatRequestModel,
+	IChatRequestNeedsInputInfo,
+	IChatResponseModel
+} from '../../../common/model/chatModel.js';
 import { computeChatModelIsIdle } from '../../../common/model/chatModelIdle.js';
 import { ChatViewModel, IChatRequestViewModel, IChatScheduledRequestEditing } from '../../../common/model/chatViewModel.js';
 import { IIntendedModelSelection, ModelSelectionReason } from '../../../common/modelSelection.js';
-import { ChatRequestAgentPart, ChatRequestDynamicVariablePart, ChatRequestSlashCommandPart, ChatRequestSlashPromptPart, ChatRequestTextPart, IParsedChatRequest } from '../../../common/requestParser/chatParserTypes.js';
+import {
+	ChatRequestAgentPart,
+	ChatRequestDynamicVariablePart,
+	ChatRequestSlashCommandPart,
+	ChatRequestSlashPromptPart,
+	ChatRequestTextPart,
+	IParsedChatRequest
+} from '../../../common/requestParser/chatParserTypes.js';
 import { IChatAgentData, IChatAgentService } from '../../../common/participants/chatAgents.js';
 import { IChatVariablesService, IDynamicVariable } from '../../../common/attachments/chatVariables.js';
 import { IChatSlashCommandService } from '../../../common/participants/chatSlashCommands.js';
@@ -95,12 +136,12 @@ import { MockChatModel } from '../../common/model/mockChatModel.js';
 import '../../../../modernUI/browser/media/sidebarColors.css';
 
 suite('ChatWidget', () => {
-
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('chat surface colors follow scoped side bar theme overrides', () => {
 		const root = dom.append(document.body, dom.$('.monaco-workbench.modern-ui'));
-		root.style.cssText = '--vscode-sideBar-background: #ffffff; --vscode-sideBar-foreground: #000000; --vscode-modernSideBar-background: #000000; --vscode-modernSideBar-foreground: #ffffff; --vscode-panel-background: #123456;';
+		root.style.cssText =
+			'--vscode-sideBar-background: #ffffff; --vscode-sideBar-foreground: #000000; --vscode-modernSideBar-background: #000000; --vscode-modernSideBar-foreground: #ffffff; --vscode-panel-background: #123456;';
 		store.add(toDisposable(() => root.remove()));
 
 		const actual = ['sidebar', 'auxiliarybar'].map(part => {
@@ -108,11 +149,17 @@ suite('ChatWidget', () => {
 			const container = dom.append(sidebar, dom.$('.interactive-session'));
 			const message = dom.append(container, dom.$('.interactive-item-container'));
 			message.style.backgroundColor = 'var(--vscode-chat-list-background)';
-			const styles = { listForeground: 'sideBar.foreground', listBackground: 'sideBar.background', overlayBackground: 'sideBar.background', inputEditorBackground: 'sideBar.background', resultEditorBackground: 'editor.background' };
+			const styles = {
+				listForeground: 'sideBar.foreground',
+				listBackground: 'sideBar.background',
+				overlayBackground: 'sideBar.background',
+				inputEditorBackground: 'sideBar.background',
+				resultEditorBackground: 'editor.background'
+			};
 			const widget = Object.assign(Object.create(ChatWidget.prototype), {
 				container,
 				styles,
-				editorOptions: { configuration: { resultEditor: {} } },
+				editorOptions: { configuration: { resultEditor: {} } }
 			}) as ChatWidget;
 			const update = Reflect.get(ChatWidget.prototype, 'onDidStyleChange') as (this: ChatWidget) => void;
 			update.call(widget);
@@ -133,25 +180,36 @@ suite('ChatWidget', () => {
 			widget.setStyles({ ...styles, listBackground: 'panel.background' });
 			return { modern, legacy, restored, unset, changedBackground: read() };
 		});
-		assert.deepStrictEqual(actual, Array.from({ length: 2 }, () => ({
-			modern: ['rgb(0, 0, 0)', 'rgb(255, 255, 255)'],
-			legacy: ['rgb(255, 255, 255)', 'rgb(0, 0, 0)'],
-			restored: ['rgb(0, 0, 0)', 'rgb(255, 255, 255)'],
-			unset: ['rgb(255, 255, 255)', 'rgb(0, 0, 0)'],
-			changedBackground: ['rgb(18, 52, 86)', 'rgb(255, 255, 255)'],
-		})));
+		assert.deepStrictEqual(
+			actual,
+			Array.from({ length: 2 }, () => ({
+				modern: ['rgb(0, 0, 0)', 'rgb(255, 255, 255)'],
+				legacy: ['rgb(255, 255, 255)', 'rgb(0, 0, 0)'],
+				restored: ['rgb(0, 0, 0)', 'rgb(255, 255, 255)'],
+				unset: ['rgb(255, 255, 255)', 'rgb(0, 0, 0)'],
+				changedBackground: ['rgb(18, 52, 86)', 'rgb(255, 255, 255)']
+			}))
+		);
 	});
 
 	test('updates the empty-chat welcome title when agents share a greeting', () => {
 		const message = observableValue<string | undefined>('message', 'Hello');
-		const currentMode = observableValue<IChatMode>('mode', upcastPartial<IChatMode>({ name: constObservable('First Agent'), welcomeMessage: constObservable('Hello'), isBuiltin: false }));
+		const currentMode = observableValue<IChatMode>(
+			'mode',
+			upcastPartial<IChatMode>({ name: constObservable('First Agent'), welcomeMessage: constObservable('Hello'), isBuiltin: false })
+		);
 		let renders = 0;
 		const widget = Object.assign(Object.create(ChatWidget.prototype), {
 			welcomeMessageContainer: dom.$('div'),
-			renderWelcomeViewContentIfNeeded: () => { renders++; },
+			renderWelcomeViewContentIfNeeded: () => {
+				renders++;
+			}
 		}) as ChatWidget;
 		const observe = Reflect.get(ChatWidget.prototype, '_observeAgentEmptyChatMessage') as (this: ChatWidget, input: ChatInputPart) => IDisposable;
-		const getWelcomeViewContent = Reflect.get(ChatWidget.prototype, 'getWelcomeViewContent') as (this: ChatWidget, additionalMessage: undefined) => IChatViewWelcomeContent;
+		const getWelcomeViewContent = Reflect.get(ChatWidget.prototype, 'getWelcomeViewContent') as (
+			this: ChatWidget,
+			additionalMessage: undefined
+		) => IChatViewWelcomeContent;
 
 		store.add(observe.call(widget, upcastPartial<ChatInputPart>({ currentModeObs: currentMode })));
 		currentMode.set(upcastPartial<IChatMode>({ name: constObservable('Second Agent'), welcomeMessage: message, isBuiltin: false }), undefined);
@@ -159,7 +217,10 @@ suite('ChatWidget', () => {
 		message.set('Updated', undefined);
 		const updated = getWelcomeViewContent.call(widget, undefined).message;
 		currentMode.set(upcastPartial<IChatMode>({ name: constObservable('Agent'), isBuiltin: true }), undefined);
-		assert.deepStrictEqual({ title, updated: typeof updated === 'string' ? updated : updated.value, renders }, { title: 'Second Agent', updated: 'Updated', renders: 4 });
+		assert.deepStrictEqual(
+			{ title, updated: typeof updated === 'string' ? updated : updated.value, renders },
+			{ title: 'Second Agent', updated: 'Updated', renders: 4 }
+		);
 	});
 
 	test('model binding only resets tip rotation when the widget owns the tip', () => {
@@ -168,19 +229,25 @@ suite('ChatWidget', () => {
 			let resets = 0;
 			const model = store.add(new MockChatModel(URI.parse('test:/session')));
 			const inputPart = upcastPartial<ChatInputPart>({
-				clearTodoListWidget: () => { },
-				clearArtifactsWidget: () => { },
-				setInputModel: () => { throw new Error('stop after tip initialization'); },
+				clearTodoListWidget: () => {},
+				clearArtifactsWidget: () => {},
+				setInputModel: () => {
+					throw new Error('stop after tip initialization');
+				}
 			});
 			const widget: ChatWidget = Object.assign(Object.create(ChatWidget.prototype), {
 				container: dom.$('div'),
 				inputPartDisposable: { value: inputPart },
 				viewOptions: { renderGettingStartedTip },
 				logService: new NullLogService(),
-				_setResponseIdentity: () => { },
-				chatSuggestNextWidget: { hide: () => { } },
-				chatTipService: upcastPartial<IChatTipService>({ resetSession: () => { resets++; } }),
-				clearGettingStartedTip: () => { },
+				_setResponseIdentity: () => {},
+				chatSuggestNextWidget: { hide: () => {} },
+				chatTipService: upcastPartial<IChatTipService>({
+					resetSession: () => {
+						resets++;
+					}
+				}),
+				clearGettingStartedTip: () => {}
 			});
 
 			assert.throws(() => widget.setModel(model), /stop after tip initialization/);
@@ -195,34 +262,44 @@ suite('ChatWidget', () => {
 		let createdHovers = 0;
 		const instantiation = store.add(new TestInstantiationService());
 		instantiation.stub(IOpenerService, { open: async () => true });
-		instantiation.stub(IHoverService, upcastPartial<IHoverService>({
-			setupDelayedHover: () => {
-				activeHovers++;
-				createdHovers++;
-				return toDisposable(() => activeHovers--);
-			},
-		}));
+		instantiation.stub(
+			IHoverService,
+			upcastPartial<IHoverService>({
+				setupDelayedHover: () => {
+					activeHovers++;
+					createdHovers++;
+					return toDisposable(() => activeHovers--);
+				}
+			})
+		);
 		const banner = store.add(instantiation.createInstance(ChatReadOnlyBanner));
 		banner.setVisible(true);
-		banner.setContent({ message: 'Couldn\'t refresh this conversation. Recent messages may be missing.' });
+		banner.setContent({ message: `Couldn't refresh this conversation. Recent messages may be missing.` });
 		const text = banner.domNode.querySelector('.chat-readonly-banner-text')!;
 		const firstNode = text.firstChild;
-		banner.setContent({ message: 'Couldn\'t refresh this conversation. Recent messages may be missing.' });
+		banner.setContent({ message: `Couldn't refresh this conversation. Recent messages may be missing.` });
 		const updating = { message: text.textContent, sameNode: firstNode === text.firstChild, activeHovers, createdHovers };
 		banner.setContent({ message: 'This chat is read-only' });
 		const restored = text.textContent;
 		banner.dispose();
-		assert.deepStrictEqual({ updating, restored, activeHovers, role: banner.domNode.getAttribute('role') }, {
-			updating: { message: 'Couldn\'t refresh this conversation. Recent messages may be missing.', sameNode: true, activeHovers: 1, createdHovers: 2 },
-			restored: 'This chat is read-only', activeHovers: 0, role: 'status',
-		});
+		assert.deepStrictEqual(
+			{ updating, restored, activeHovers, role: banner.domNode.getAttribute('role') },
+			{
+				updating: { message: `Couldn't refresh this conversation. Recent messages may be missing.`, sameNode: true, activeHovers: 1, createdHovers: 2 },
+				restored: 'This chat is read-only',
+				activeHovers: 0,
+				role: 'status'
+			}
+		);
 	});
 
 	test('records the first visible transcript refresh once on the correlated local trace', () => {
 		const messages: string[] = [];
-		const logService = new class extends NullLogService {
-			override info(message: string): void { messages.push(message); }
-		}();
+		const logService = new (class extends NullLogService {
+			override info(message: string): void {
+				messages.push(message);
+			}
+		})();
 		const trace = store.add(new CloudSandboxSessionTrace(logService));
 		const resource = URI.parse('test:/private-session');
 		const model = upcastPartial<IChatModel>({ sessionResource: resource });
@@ -236,9 +313,9 @@ suite('ChatWidget', () => {
 			_onDidChangeFindableContent: store.add(new Emitter<void>()),
 			logService,
 			chatOpenDiagnosticsService: store.add(new ChatOpenDiagnosticsService(new NullLogService())),
-			listWidget: { setVisibleChangeCount: () => { }, refresh: () => { } },
-			renderWelcomeViewContentIfNeeded: () => { },
-			renderFollowups: () => { },
+			listWidget: { setVisibleChangeCount: () => {}, refresh: () => {} },
+			renderWelcomeViewContentIfNeeded: () => {},
+			renderFollowups: () => {}
 		}) as { onDidChangeItems(): void };
 		widget.onDidChangeItems();
 		const whileHidden = messages.filter(message => message.includes('event=firstRender')).length;
@@ -246,25 +323,42 @@ suite('ChatWidget', () => {
 		widget.onDidChangeItems();
 		widget.onDidChangeItems();
 
-		assert.deepStrictEqual({
-			whileHidden,
-			whenVisible: messages.filter(message => message.includes(`traceId=${trace.id} event=firstRender`)).length,
-			privateData: messages.some(message => message.includes('private-session')),
-		}, { whileHidden: 0, whenVisible: 1, privateData: false });
+		assert.deepStrictEqual(
+			{
+				whileHidden,
+				whenVisible: messages.filter(message => message.includes(`traceId=${trace.id} event=firstRender`)).length,
+				privateData: messages.some(message => message.includes('private-session'))
+			},
+			{ whileHidden: 0, whenVisible: 1, privateData: false }
+		);
 	});
 
-	function createRespondentWidget(lockedAgent: boolean, selectedChat = constObservable(URI.parse('agent-host-copilotcli:/session#peer')), sandboxedChat?: URI) {
+	function createRespondentWidget(
+		lockedAgent: boolean,
+		selectedChat = constObservable(URI.parse('agent-host-copilotcli:/session#peer')),
+		sandboxedChat?: URI
+	) {
 		const resource = selectedChat.get();
 		let placeholder: string | undefined;
 		const viewModel = upcastPartial<ChatViewModel>({
-			get sessionResource() { return selectedChat.get(); },
-			get inputPlaceholder() { return placeholder; },
-			setInputPlaceholder: (text: string) => { placeholder = text; },
-			resetInputPlaceholder: () => { placeholder = undefined; },
+			get sessionResource() {
+				return selectedChat.get();
+			},
+			get inputPlaceholder() {
+				return placeholder;
+			},
+			setInputPlaceholder: (text: string) => {
+				placeholder = text;
+			},
+			resetInputPlaceholder: () => {
+				placeholder = undefined;
+			}
 		});
 		const editorPlaceholders: (string | undefined)[] = [];
-		const rendererOptions: (IChatListItemRendererOptions['responseIdentity'])[] = [];
-		const modelPools: ({ pool: string | undefined; resource: string | undefined; revalidate?: boolean } | { cleared: true; revalidate?: boolean } | undefined)[] = [];
+		const rendererOptions: IChatListItemRendererOptions['responseIdentity'][] = [];
+		const modelPools: (
+			{ pool: string | undefined; resource: string | undefined; revalidate?: boolean } | { cleared: true; revalidate?: boolean } | undefined
+		)[] = [];
 		const contextKeyService = new MockContextKeyService();
 		const requestInProgress = ChatContextKeys.requestInProgress.bindTo(contextKeyService);
 		const hasActiveRequest = ChatContextKeys.hasActiveRequest.bindTo(contextKeyService);
@@ -276,12 +370,26 @@ suite('ChatWidget', () => {
 		const inputPart = upcastPartial<ChatInputPart>({
 			sandboxToggleChecked: derived(reader => selectedChat.read(reader) === sandboxedChat),
 			currentModeObs: observableValue('mode', upcastPartial<ReturnType<ChatInputPart['currentModeObs']['get']>>({ id: 'agent' })),
-			inputEditor: upcastPartial<CodeEditorWidget>({ updateOptions: (options: { placeholder?: string }) => { editorPlaceholders.push(options.placeholder); } }),
-			setModelSessionTypeOverride: (override: { readonly sessionType: string | undefined } | undefined, target?: URI, options?: { readonly revalidate?: boolean }) => {
-				modelPools.push(override ? { pool: override.sessionType, resource: target?.fragment, ...(options?.revalidate === false ? { revalidate: false } : {}) } : (options?.revalidate === false ? { cleared: true, revalidate: false } : undefined));
+			inputEditor: upcastPartial<CodeEditorWidget>({
+				updateOptions: (options: { placeholder?: string }) => {
+					editorPlaceholders.push(options.placeholder);
+				}
+			}),
+			setModelSessionTypeOverride: (
+				override: { readonly sessionType: string | undefined } | undefined,
+				target?: URI,
+				options?: { readonly revalidate?: boolean }
+			) => {
+				modelPools.push(
+					override
+						? { pool: override.sessionType, resource: target?.fragment, ...(options?.revalidate === false ? { revalidate: false } : {}) }
+						: options?.revalidate === false
+							? { cleared: true, revalidate: false }
+							: undefined
+				);
 			},
-			flushInputStateToModel: () => { },
-			refreshToolbars: () => toolbarStates.push({ requestInProgress: !!requestInProgress.get(), hasActiveRequest: !!hasActiveRequest.get() }),
+			flushInputStateToModel: () => {},
+			refreshToolbars: () => toolbarStates.push({ requestInProgress: !!requestInProgress.get(), hasActiveRequest: !!hasActiveRequest.get() })
 		});
 		const widget: ChatWidget = Object.assign(Object.create(ChatWidget.prototype), {
 			_viewModel: viewModel,
@@ -291,25 +399,42 @@ suite('ChatWidget', () => {
 			configurationService: new TestConfigurationService(),
 			chatSessionsService: upcastPartial<IChatSessionsService>({ getChatSessionContribution: () => undefined }),
 			listWidget: {
-				updateRendererOptions: (options: IChatListItemRendererOptions) => { rendererOptions.push(options.responseIdentity); },
-				setViewModel: (value: ChatViewModel | undefined) => { listViewModel = value; },
+				updateRendererOptions: (options: IChatListItemRendererOptions) => {
+					rendererOptions.push(options.responseIdentity);
+				},
+				setViewModel: (value: ChatViewModel | undefined) => {
+					listViewModel = value;
+				}
 			},
-			rerenderListIfConnected: () => { },
+			rerenderListIfConnected: () => {},
 			container: dom.$('div'),
 			viewModelDisposables: store.add(new DisposableStore()),
 			logService: new NullLogService(),
 			_onDidChangeViewModel: store.add(new Emitter<IChatWidgetViewModelChangeEvent>()),
-			updateSessionStateIndicator: () => { },
-			clearGettingStartedTip: () => { },
-			updateWorkingProgressBorder: () => { },
-			onDidChangeItems: () => { listViewModelsOnRefresh.push(listViewModel?.sessionResource.toString()); },
-			_hasPendingRequestsContextKey: { set: () => { } },
+			updateSessionStateIndicator: () => {},
+			clearGettingStartedTip: () => {},
+			updateWorkingProgressBorder: () => {},
+			onDidChangeItems: () => {
+				listViewModelsOnRefresh.push(listViewModel?.sessionResource.toString());
+			},
+			_hasPendingRequestsContextKey: { set: () => {} },
 			requestInProgress,
 			hasActiveRequest,
-			_chatSessionSupportsRenameContextKey: { set: () => { } },
-			viewOptions: { isSessionsWindow: true },
+			_chatSessionSupportsRenameContextKey: { set: () => {} },
+			viewOptions: { isSessionsWindow: true }
 		});
-		return { widget, resource, get placeholder() { return placeholder; }, editorPlaceholders, rendererOptions, modelPools, toolbarStates, listViewModelsOnRefresh };
+		return {
+			widget,
+			resource,
+			get placeholder() {
+				return placeholder;
+			},
+			editorPlaceholders,
+			rendererOptions,
+			modelPools,
+			toolbarStates,
+			listViewModelsOnRefresh
+		};
 	}
 
 	test('restores the sandbox label when switching between chats with the same placeholder', () => {
@@ -321,7 +446,12 @@ suite('ChatWidget', () => {
 			selected.set(resource, undefined);
 			widget.setRespondent({ label: 'Copilot', icon: Codicon.copilot, modelSessionType: undefined });
 		}
-		assert.deepStrictEqual(editorPlaceholders, ['Chat with Copilot', 'Chat with Copilot (sandbox enabled)', 'Chat with Copilot', 'Chat with Copilot (sandbox enabled)']);
+		assert.deepStrictEqual(editorPlaceholders, [
+			'Chat with Copilot',
+			'Chat with Copilot (sandbox enabled)',
+			'Chat with Copilot',
+			'Chat with Copilot (sandbox enabled)'
+		]);
 	});
 
 	test('unbinding clears running-request controls before refreshing the toolbars', () => {
@@ -337,20 +467,29 @@ suite('ChatWidget', () => {
 		assert.deepStrictEqual(harness.listViewModelsOnRefresh, [undefined]);
 	});
 
-	test('presents a chat answered by another agent with that agent, and restores its session type\'s presentation', () => {
+	test(`presents a chat answered by another agent with that agent, and restores its session type's presentation`, () => {
 		const harness = createRespondentWidget(true);
 		harness.widget.setRespondent({ label: 'Claude', icon: Codicon.claude, modelSessionType: 'agent-host-claude' });
 		const answeredByClaude = harness.placeholder;
 		harness.widget.setRespondent({ label: 'Claude', icon: Codicon.claude, modelSessionType: 'agent-host-claude' });
 		harness.widget.setRespondent(undefined);
 
-		assert.deepStrictEqual({ answeredByClaude, restored: harness.placeholder, editorPlaceholders: harness.editorPlaceholders, rendererOptions: harness.rendererOptions, modelPools: harness.modelPools }, {
-			answeredByClaude: 'Chat with Claude',
-			restored: 'Chat with Copilot',
-			editorPlaceholders: ['Chat with Claude', 'Chat with Copilot'],
-			rendererOptions: [{ label: 'Claude', icon: Codicon.claude }, undefined],
-			modelPools: [{ pool: 'agent-host-claude', resource: 'peer' }, undefined],
-		});
+		assert.deepStrictEqual(
+			{
+				answeredByClaude,
+				restored: harness.placeholder,
+				editorPlaceholders: harness.editorPlaceholders,
+				rendererOptions: harness.rendererOptions,
+				modelPools: harness.modelPools
+			},
+			{
+				answeredByClaude: 'Chat with Claude',
+				restored: 'Chat with Copilot',
+				editorPlaceholders: ['Chat with Claude', 'Chat with Copilot'],
+				rendererOptions: [{ label: 'Claude', icon: Codicon.claude }, undefined],
+				modelPools: [{ pool: 'agent-host-claude', resource: 'peer' }, undefined]
+			}
+		);
 	});
 
 	test('clears its own placeholder when a respondent chat gives way to a plain chat, and never touches one it did not set', () => {
@@ -360,12 +499,20 @@ suite('ChatWidget', () => {
 		harness.widget.setRespondent({ label: 'Claude', icon: Codicon.claude, modelSessionType: undefined });
 		harness.widget.setRespondent(undefined);
 
-		assert.deepStrictEqual({ untouched: untouched.editorPlaceholders, editorPlaceholders: harness.editorPlaceholders, placeholder: harness.placeholder, modelPools: harness.modelPools }, {
-			untouched: [],
-			editorPlaceholders: ['Chat with Claude', undefined],
-			placeholder: undefined,
-			modelPools: [{ pool: undefined, resource: 'peer' }, undefined],
-		});
+		assert.deepStrictEqual(
+			{
+				untouched: untouched.editorPlaceholders,
+				editorPlaceholders: harness.editorPlaceholders,
+				placeholder: harness.placeholder,
+				modelPools: harness.modelPools
+			},
+			{
+				untouched: [],
+				editorPlaceholders: ['Chat with Claude', undefined],
+				placeholder: undefined,
+				modelPools: [{ pool: undefined, resource: 'peer' }, undefined]
+			}
+		);
 	});
 
 	test('switching from a respondent chat never revalidates its model against another pool, and unbinding drops the respondent', () => {
@@ -381,26 +528,35 @@ suite('ChatWidget', () => {
 		// A stale respondent never survives an unbind, e.g. when the incoming chat then fails to load.
 		harness.widget.setRespondent(undefined, incoming);
 
-		assert.deepStrictEqual({ afterNoneAhead, modelPools: harness.modelPools, rendererOptions: harness.rendererOptions }, {
-			afterNoneAhead: [{ pool: 'agent-host-claude', resource: 'peer' }],
-			modelPools: [
-				{ pool: 'agent-host-claude', resource: 'peer' },
-				{ pool: 'agent-host-codex', resource: 'incoming', revalidate: false },
-				{ cleared: true, revalidate: false },
-			],
-			rendererOptions: [{ label: 'Claude', icon: Codicon.claude }, undefined],
-		});
+		assert.deepStrictEqual(
+			{ afterNoneAhead, modelPools: harness.modelPools, rendererOptions: harness.rendererOptions },
+			{
+				afterNoneAhead: [{ pool: 'agent-host-claude', resource: 'peer' }],
+				modelPools: [
+					{ pool: 'agent-host-claude', resource: 'peer' },
+					{ pool: 'agent-host-codex', resource: 'incoming', revalidate: false },
+					{ cleared: true, revalidate: false }
+				],
+				rendererOptions: [{ label: 'Claude', icon: Codicon.claude }, undefined]
+			}
+		);
 	});
 
-	test('a respondent set ahead for an incoming chat leaves the bound chat\'s presentation alone', () => {
+	test(`a respondent set ahead for an incoming chat leaves the bound chat's presentation alone`, () => {
 		const harness = createRespondentWidget(true);
-		harness.widget.setRespondent({ label: 'Claude', icon: Codicon.claude, modelSessionType: 'agent-host-claude' }, harness.resource.with({ fragment: 'incoming' }));
+		harness.widget.setRespondent(
+			{ label: 'Claude', icon: Codicon.claude, modelSessionType: 'agent-host-claude' },
+			harness.resource.with({ fragment: 'incoming' })
+		);
 
-		assert.deepStrictEqual({ editorPlaceholders: harness.editorPlaceholders, rendererOptions: harness.rendererOptions, modelPools: harness.modelPools }, {
-			editorPlaceholders: [],
-			rendererOptions: [],
-			modelPools: [{ pool: 'agent-host-claude', resource: 'incoming', revalidate: false }],
-		});
+		assert.deepStrictEqual(
+			{ editorPlaceholders: harness.editorPlaceholders, rendererOptions: harness.rendererOptions, modelPools: harness.modelPools },
+			{
+				editorPlaceholders: [],
+				rendererOptions: [],
+				modelPools: [{ pool: 'agent-host-claude', resource: 'incoming', revalidate: false }]
+			}
+		);
 	});
 
 	function createRequestToolsWidget() {
@@ -417,12 +573,12 @@ suite('ChatWidget', () => {
 			_requestToolsSources: new WeakMap<object, typeof tools>(),
 			_viewModel: sessionA,
 			_viewModelObs: viewModel,
-			inputPartDisposable: { value: {} },
+			inputPartDisposable: { value: {} }
 		}) as ChatWidget;
 		const input = {
 			currentModeObs: mode,
 			currentModeInfo: { kind: ChatModeKind.Agent },
-			selectedToolsModel: { userSelectedTools: tools },
+			selectedToolsModel: { userSelectedTools: tools }
 		};
 		Object.defineProperty(widget, 'input', { value: input, configurable: true });
 		toolsOwner.widget = widget;
@@ -436,13 +592,13 @@ suite('ChatWidget', () => {
 		const scopedTools = widget.getModeRequestOptions().userSelectedTools!;
 		tools.set({ toolA: false }, undefined);
 		Object.defineProperty(widget, 'input', {
-			value: { ...input, selectedToolsModel: { userSelectedTools: observableValue('replacementTools', { toolA: true }) } },
+			value: { ...input, selectedToolsModel: { userSelectedTools: observableValue('replacementTools', { toolA: true }) } }
 		});
 		return {
 			widget,
 			source: new WeakRef(tools),
 			request: new WeakRef(scopedTools),
-			scopedTools: retainRequest ? scopedTools : undefined,
+			scopedTools: retainRequest ? scopedTools : undefined
 		};
 	}
 
@@ -455,22 +611,25 @@ suite('ChatWidget', () => {
 		await globalThis.gc!({ type: 'major', execution: 'async' });
 		const beforeDisposal = {
 			sourceAlive: captured.source.deref() !== undefined,
-			tools: captured.scopedTools!.get(),
+			tools: captured.scopedTools!.get()
 		};
 		captured.widget.dispose();
 		await timeout(0);
 		await globalThis.gc!({ type: 'major', execution: 'async' });
 
-		assert.deepStrictEqual({
-			beforeDisposal,
-			afterDisposal: {
-				source: captured.source.deref(),
-				tools: captured.scopedTools!.get(),
+		assert.deepStrictEqual(
+			{
+				beforeDisposal,
+				afterDisposal: {
+					source: captured.source.deref(),
+					tools: captured.scopedTools!.get()
+				}
 			},
-		}, {
-			beforeDisposal: { sourceAlive: true, tools: { toolA: false } },
-			afterDisposal: { source: undefined, tools: { toolA: false } },
-		});
+			{
+				beforeDisposal: { sourceAlive: true, tools: { toolA: false } },
+				afterDisposal: { source: undefined, tools: { toolA: false } }
+			}
+		);
 	});
 
 	test('a live widget does not retain the tools source of a collected request', async function () {
@@ -481,13 +640,16 @@ suite('ChatWidget', () => {
 		await timeout(0);
 		await globalThis.gc!({ type: 'major', execution: 'async' });
 
-		assert.deepStrictEqual({
-			request: captured.request.deref(),
-			source: captured.source.deref(),
-		}, {
-			request: undefined,
-			source: undefined,
-		});
+		assert.deepStrictEqual(
+			{
+				request: captured.request.deref(),
+				source: captured.source.deref()
+			},
+			{
+				request: undefined,
+				source: undefined
+			}
+		);
 	});
 
 	for (const observed of [false, true]) {
@@ -524,7 +686,7 @@ suite('ChatWidget', () => {
 			mode.set(upcastPartial<IChatMode>({ id: 'agent' }), undefined);
 			snapshots.push(scopedTools.get());
 			Object.defineProperty(widget, 'input', {
-				value: { ...input, selectedToolsModel: { userSelectedTools: observableValue('otherTools', { toolA: true }) } },
+				value: { ...input, selectedToolsModel: { userSelectedTools: observableValue('otherTools', { toolA: true }) } }
 			});
 			tools.set({ toolA: false }, undefined);
 			snapshots.push(scopedTools.get());
@@ -532,16 +694,16 @@ suite('ChatWidget', () => {
 			tools.set({ toolA: true }, undefined);
 			snapshots.push(scopedTools.get());
 
-			assert.deepStrictEqual({
-				widgetReleased: widgetReference.get() === undefined,
-				snapshots,
-			}, {
-				widgetReleased: true,
-				snapshots: [
-					{ toolA: true }, { toolA: false }, { toolA: false },
-					{ toolA: false }, { toolA: true }, { toolA: false }, { toolA: false },
-				],
-			});
+			assert.deepStrictEqual(
+				{
+					widgetReleased: widgetReference.get() === undefined,
+					snapshots
+				},
+				{
+					widgetReleased: true,
+					snapshots: [{ toolA: true }, { toolA: false }, { toolA: false }, { toolA: false }, { toolA: true }, { toolA: false }, { toolA: false }]
+				}
+			);
 		});
 
 		function captureDisposedWidget() {
@@ -562,13 +724,16 @@ suite('ChatWidget', () => {
 			await timeout(0);
 			await globalThis.gc!({ type: 'major', execution: 'async' });
 
-			assert.deepStrictEqual({
-				widget: captured.widget.deref(),
-				tools: captured.scopedTools.get(),
-			}, {
-				widget: undefined,
-				tools: { toolA: true },
-			});
+			assert.deepStrictEqual(
+				{
+					widget: captured.widget.deref(),
+					tools: captured.scopedTools.get()
+				},
+				{
+					widget: undefined,
+					tools: { toolA: true }
+				}
+			);
 		});
 	}
 
@@ -576,15 +741,17 @@ suite('ChatWidget', () => {
 		const container = dom.append(mainWindow.document.body, dom.$('.interactive-session'));
 		store.add(toDisposable(() => container.remove()));
 		const instantiationService = mockObject<IInstantiationService>()();
-		instantiationService.createInstance.callsFake((ctor: typeof ChatContentMarkdownRenderer | typeof Link, element?: HTMLElement, link?: ILinkDescriptor, options?: ILinkOptions) => {
-			if (ctor === ChatContentMarkdownRenderer) {
-				return { render: () => ({ element: dom.$('span'), dispose: () => { } }) };
+		instantiationService.createInstance.callsFake(
+			(ctor: typeof ChatContentMarkdownRenderer | typeof Link, element?: HTMLElement, link?: ILinkDescriptor, options?: ILinkOptions) => {
+				if (ctor === ChatContentMarkdownRenderer) {
+					return { render: () => ({ element: dom.$('span'), dispose: () => {} }) };
+				}
+				if (ctor === Link) {
+					return new Link(element!, link!, options, upcastPartial<IHoverService>({}), upcastPartial<IOpenerService>({}));
+				}
+				return { domNode: dom.$('.progress-container', undefined, element!), iconElement: dom.$('div'), dispose: () => {} };
 			}
-			if (ctor === Link) {
-				return new Link(element!, link!, options, upcastPartial<IHoverService>({}), upcastPartial<IOpenerService>({}));
-			}
-			return { domNode: dom.$('.progress-container', undefined, element!), iconElement: dom.$('div'), dispose: () => { } };
-		});
+		);
 		const widgetStore = store.add(new DisposableStore());
 		const contextKeyService = store.add(new MockContextKeyService());
 		const inputEnablement: boolean[] = [];
@@ -601,7 +768,7 @@ suite('ChatWidget', () => {
 			_readOnly: false,
 			_readOnlyContextKey: ChatContextKeys.readOnly.bindTo(contextKeyService),
 			inputPartDisposable: { value: { setInputEnabled: (enabled: boolean) => inputEnablement.push(enabled) } },
-			updateChatViewVisibility: () => { },
+			updateChatViewVisibility: () => {}
 		}) as ChatWidget;
 		return { widget, container, contextKeyService, inputEnablement, transcriptProgressAction };
 	}
@@ -609,8 +776,8 @@ suite('ChatWidget', () => {
 	test('only preparation disables input and completion or cancellation re-enables it', () => {
 		const { widget, inputEnablement } = createTranscriptProgressWidget();
 		widget.setTranscriptProgress('Connecting');
-		widget.setTranscriptProgress('Preparing', undefined, { onCancel: () => { } });
-		widget.setTranscriptProgress('Starting', undefined, { onCancel: () => { } });
+		widget.setTranscriptProgress('Preparing', undefined, { onCancel: () => {} });
+		widget.setTranscriptProgress('Starting', undefined, { onCancel: () => {} });
 		widget.setTranscriptProgress('Ready', undefined, { complete: true });
 		widget.setTranscriptProgress('Preparing again', undefined, { onCancel: () => widget.setTranscriptProgress(undefined) });
 		widget.cancelTranscriptProgress();
@@ -632,22 +799,28 @@ suite('ChatWidget', () => {
 			inputEnabled: true,
 			_inputEditorElement: editorContainer,
 			_inputEditor: {
-				updateOptions: (options: { readOnly: boolean }) => { editor.readOnly = options.readOnly; },
+				updateOptions: (options: { readOnly: boolean }) => {
+					editor.readOnly = options.readOnly;
+				},
 				hasWidgetFocus: () => mainWindow.document.activeElement === editor,
-				focus: () => editor.focus(),
+				focus: () => editor.focus()
 			},
 			attachmentsContainer,
 			inputActionsToolbar: { getElement: () => toolbar },
 			secondaryToolbarContainer,
 			executeToolbar: { focus: () => stop.focus() },
-			dnd: { setDisabledOverlay: (disabled: boolean) => { dropDisabled = disabled; } },
+			dnd: {
+				setDisabledOverlay: (disabled: boolean) => {
+					dropDisabled = disabled;
+				}
+			}
 		});
 		const state = () => ({
 			readOnly: editor.readOnly,
 			inert: [editorContainer, attachmentsContainer, toolbar, secondaryToolbarContainer].map(element => element.inert),
 			dropDisabled,
 			focused: mainWindow.document.activeElement === stop ? 'stop' : mainWindow.document.activeElement === editor ? 'editor' : 'none',
-			value: editor.value,
+			value: editor.value
 		});
 		input.focus();
 		input.setInputEnabled(false);
@@ -656,11 +829,14 @@ suite('ChatWidget', () => {
 		const cannotFocusEditor = mainWindow.document.activeElement === stop;
 		input.setInputEnabled(true);
 		input.focus();
-		assert.deepStrictEqual({ disabled, cannotFocusEditor, enabled: state() }, {
-			disabled: { readOnly: true, inert: [true, true, true, true], dropDisabled: true, focused: 'stop', value: 'Existing draft' },
-			cannotFocusEditor: true,
-			enabled: { readOnly: false, inert: [false, false, false, false], dropDisabled: false, focused: 'editor', value: 'Existing draft' },
-		});
+		assert.deepStrictEqual(
+			{ disabled, cannotFocusEditor, enabled: state() },
+			{
+				disabled: { readOnly: true, inert: [true, true, true, true], dropDisabled: true, focused: 'stop', value: 'Existing draft' },
+				cannotFocusEditor: true,
+				enabled: { readOnly: false, inert: [false, false, false, false], dropDisabled: false, focused: 'editor', value: 'Existing draft' }
+			}
+		);
 	});
 
 	test('transcript progress shows a keyboard-accessible detail action outside the live region', () => {
@@ -674,25 +850,28 @@ suite('ChatWidget', () => {
 		link.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', keyCode: 32, bubbles: true }));
 		link.click();
 
-		assert.deepStrictEqual({
-			label: link.textContent,
-			tabIndex: link.tabIndex,
-			focused: mainWindow.document.activeElement === link,
-			opened,
-			linkInLiveRegion: status.contains(link),
-			linkHidden: !!link.closest('[aria-hidden=true]'),
-			statusLabel: status.getAttribute('aria-label'),
-			shimmer: !!container.querySelector('.shimmer-progress'),
-		}, {
-			label: 'Show Log',
-			tabIndex: 0,
-			focused: true,
-			opened: 3,
-			linkInLiveRegion: false,
-			linkHidden: false,
-			statusLabel: 'Building container',
-			shimmer: true,
-		});
+		assert.deepStrictEqual(
+			{
+				label: link.textContent,
+				tabIndex: link.tabIndex,
+				focused: mainWindow.document.activeElement === link,
+				opened,
+				linkInLiveRegion: status.contains(link),
+				linkHidden: !!link.closest('[aria-hidden=true]'),
+				statusLabel: status.getAttribute('aria-label'),
+				shimmer: !!container.querySelector('.shimmer-progress')
+			},
+			{
+				label: 'Show Log',
+				tabIndex: 0,
+				focused: true,
+				opened: 3,
+				linkInLiveRegion: false,
+				linkHidden: false,
+				statusLabel: 'Building container',
+				shimmer: true
+			}
+		);
 	});
 
 	test('transcript progress cancellation uses the latest callback without a separate button', () => {
@@ -705,17 +884,30 @@ suite('ChatWidget', () => {
 		const cancelled = widget.cancelTranscriptProgress();
 		widget.setTranscriptProgress('Started', undefined, { complete: true, onCancel: () => calls.push('completed') });
 
-		assert.deepStrictEqual({
-			calls,
-			sameStatus: container.querySelector('[role=status]') === status,
-			active,
-			cancelled,
-			completedActive: widget.isTranscriptProgressActive,
-			completedContext: contextKeyService.getContextKeyValue(ChatContextKeys.transcriptProgressActive.key),
-			cancelCompleted: widget.cancelTranscriptProgress(),
-			customButton: !!container.querySelector('.monaco-button'),
-			complete: !!container.querySelector('.show-checkmarks'),
-		}, { calls: ['new'], sameStatus: true, active: true, cancelled: true, completedActive: false, completedContext: false, cancelCompleted: false, customButton: false, complete: true });
+		assert.deepStrictEqual(
+			{
+				calls,
+				sameStatus: container.querySelector('[role=status]') === status,
+				active,
+				cancelled,
+				completedActive: widget.isTranscriptProgressActive,
+				completedContext: contextKeyService.getContextKeyValue(ChatContextKeys.transcriptProgressActive.key),
+				cancelCompleted: widget.cancelTranscriptProgress(),
+				customButton: !!container.querySelector('.monaco-button'),
+				complete: !!container.querySelector('.show-checkmarks')
+			},
+			{
+				calls: ['new'],
+				sameStatus: true,
+				active: true,
+				cancelled: true,
+				completedActive: false,
+				completedContext: false,
+				cancelCompleted: false,
+				customButton: false,
+				complete: true
+			}
+		);
 	});
 
 	test('transcript progress updates preserve detail focus and use the latest action', () => {
@@ -731,57 +923,74 @@ suite('ChatWidget', () => {
 		const hiddenAfterClearing = !!link.closest('[hidden]');
 		link.click();
 		widget.setTranscriptProgress('Ready', undefined, { complete: true });
-		assert.deepStrictEqual({
-			sameLink: container.querySelector('a') === link,
-			focusedAfterUpdate,
-			hiddenAfterClearing,
-			hiddenWithoutAction: !!link.closest('[hidden]'),
-			calls,
-		}, {
-			sameLink: true,
-			focusedAfterUpdate: true,
-			hiddenAfterClearing: true,
-			hiddenWithoutAction: true,
-			calls: ['new'],
-		});
+		assert.deepStrictEqual(
+			{
+				sameLink: container.querySelector('a') === link,
+				focusedAfterUpdate,
+				hiddenAfterClearing,
+				hiddenWithoutAction: !!link.closest('[hidden]'),
+				calls
+			},
+			{
+				sameLink: true,
+				focusedAfterUpdate: true,
+				hiddenAfterClearing: true,
+				hiddenWithoutAction: true,
+				calls: ['new']
+			}
+		);
 	});
 
 	test('progress rendered by the transcript supplies an inline action without a duplicate overlay', () => {
 		const { widget, container, contextKeyService, transcriptProgressAction } = createTranscriptProgressWidget();
 		const calls: string[] = [];
-		widget.setTranscriptProgress('Preparing', undefined, { inTranscript: true, onCancel: () => { } });
+		widget.setTranscriptProgress('Preparing', undefined, { inTranscript: true, onCancel: () => {} });
 		const progress = container.querySelector<HTMLElement>('.chat-transcript-progress')!;
 		const hiddenWithoutLog = progress.hidden;
-		widget.setTranscriptProgress('Starting', undefined, { inTranscript: true, detail: { label: 'Show Log', run: () => calls.push('old') }, onCancel: () => { } });
-		widget.setTranscriptProgress('Initializing', undefined, { inTranscript: true, detail: { label: 'Show Log', run: () => calls.push('new') }, onCancel: () => calls.push('cancel') });
+		widget.setTranscriptProgress('Starting', undefined, {
+			inTranscript: true,
+			detail: { label: 'Show Log', run: () => calls.push('old') },
+			onCancel: () => {}
+		});
+		widget.setTranscriptProgress('Initializing', undefined, {
+			inTranscript: true,
+			detail: { label: 'Show Log', run: () => calls.push('new') },
+			onCancel: () => calls.push('cancel')
+		});
 		transcriptProgressAction.get()?.run();
 		widget.cancelTranscriptProgress();
-		assert.deepStrictEqual({
-			hiddenWithoutLog,
-			hiddenWithLog: progress.hidden,
-			actionLabel: transcriptProgressAction.get()?.label,
-			readOnly: contextKeyService.getContextKeyValue(ChatContextKeys.readOnly.key),
-			calls,
-		}, {
-			hiddenWithoutLog: true,
-			hiddenWithLog: true,
-			actionLabel: 'Show Log',
-			readOnly: true,
-			calls: ['new', 'cancel'],
-		});
+		assert.deepStrictEqual(
+			{
+				hiddenWithoutLog,
+				hiddenWithLog: progress.hidden,
+				actionLabel: transcriptProgressAction.get()?.label,
+				readOnly: contextKeyService.getContextKeyValue(ChatContextKeys.readOnly.key),
+				calls
+			},
+			{
+				hiddenWithoutLog: true,
+				hiddenWithLog: true,
+				actionLabel: 'Show Log',
+				readOnly: true,
+				calls: ['new', 'cancel']
+			}
+		);
 		widget.setTranscriptProgress(undefined);
 		assert.deepStrictEqual({ hidden: progress.hidden, action: transcriptProgressAction.get() }, { hidden: true, action: undefined });
 	});
 
 	test('transcript preparation blocks submissions without a model or touching the draft', async () => {
 		const { widget } = createTranscriptProgressWidget();
-		widget.setTranscriptProgress('Preparing', undefined, { onCancel: () => { } });
-		assert.deepStrictEqual(await Promise.all([
-			widget.acceptInput('follow up'),
-			widget.acceptInput(undefined, { queue: ChatRequestQueueKind.Queued }),
-			widget.acceptInput(undefined, { queue: ChatRequestQueueKind.Steering }),
-			widget.acceptInput(undefined, { cancelCurrentRequest: true }),
-		]), [undefined, undefined, undefined, undefined]);
+		widget.setTranscriptProgress('Preparing', undefined, { onCancel: () => {} });
+		assert.deepStrictEqual(
+			await Promise.all([
+				widget.acceptInput('follow up'),
+				widget.acceptInput(undefined, { queue: ChatRequestQueueKind.Queued }),
+				widget.acceptInput(undefined, { queue: ChatRequestQueueKind.Steering }),
+				widget.acceptInput(undefined, { cancelCurrentRequest: true })
+			]),
+			[undefined, undefined, undefined, undefined]
+		);
 	});
 
 	test('a host that sends through its submit handler decides whether input is blocked, not the bound chat model', async () => {
@@ -793,10 +1002,23 @@ suite('ChatWidget', () => {
 				viewOptions: { value: hostSubmit ? { hostSubmit: { canSubmit: constObservable(true) } } : {} },
 				// A placeholder local chat, as blocked by a policy that requires the agent host.
 				viewModel: { value: { model: { isInputBlocked: constObservable(true) }, sessionResource: LocalChatSessionUri.forSession('placeholder') } },
-				input: { value: { inputEditor: { getContribution: () => null }, hasPendingProgrammaticModelSelection: false, isManagedSettingsRefreshBlocked: false } },
+				input: {
+					value: { inputEditor: { getContribution: () => null }, hasPendingProgrammaticModelSelection: false, isManagedSettingsRefreshBlocked: false }
+				},
 				// The first step past the input checks.
-				getParticipantForLocalChat: { value: () => { reached.push(hostSubmit ? 'hostSubmit' : 'widget'); return undefined; } },
-				instantiationService: { value: { createInstance: () => { throw new Error('stop after the input checks'); } } },
+				getParticipantForLocalChat: {
+					value: () => {
+						reached.push(hostSubmit ? 'hostSubmit' : 'widget');
+						return undefined;
+					}
+				},
+				instantiationService: {
+					value: {
+						createInstance: () => {
+							throw new Error('stop after the input checks');
+						}
+					}
+				}
 			});
 			await widget.acceptInput('Build it').catch(() => undefined);
 		};
@@ -812,8 +1034,9 @@ suite('ChatWidget', () => {
 		const requestInProgress = ChatContextKeys.requestInProgress.bindTo(contextKeyService);
 		const hasActiveRequest = ChatContextKeys.hasActiveRequest.bindTo(contextKeyService);
 		const states: boolean[] = [];
-		const record = () => states.push(widget.isTranscriptProgressActive && !!contextKeyService.getContextKeyValue(ChatContextKeys.transcriptProgressActive.key));
-		widget.setTranscriptProgress('Preparing', undefined, { onCancel: () => { } });
+		const record = () =>
+			states.push(widget.isTranscriptProgressActive && !!contextKeyService.getContextKeyValue(ChatContextKeys.transcriptProgressActive.key));
+		widget.setTranscriptProgress('Preparing', undefined, { onCancel: () => {} });
 		record();
 		requestInProgress.set(true);
 		hasActiveRequest.set(true);
@@ -823,7 +1046,7 @@ suite('ChatWidget', () => {
 		record();
 		widget.setTranscriptProgress('Starting');
 		record();
-		widget.setTranscriptProgress('Preparing', undefined, { onCancel: () => { } });
+		widget.setTranscriptProgress('Preparing', undefined, { onCancel: () => {} });
 		widget.setTranscriptProgress(undefined);
 		record();
 		assert.deepStrictEqual(states, [true, true, true, false, false]);
@@ -832,7 +1055,7 @@ suite('ChatWidget', () => {
 	test('transcript progress clearing hides the detail action and preserves the message-only API', () => {
 		const { widget, container } = createTranscriptProgressWidget();
 		let opened = false;
-		widget.setTranscriptProgress('Building', undefined, { detail: { label: 'Show Log', run: () => opened = true }, onCancel: () => { } });
+		widget.setTranscriptProgress('Building', undefined, { detail: { label: 'Show Log', run: () => (opened = true) }, onCancel: () => {} });
 		const link = container.querySelector<HTMLAnchorElement>('a')!;
 		widget.setTranscriptProgress(undefined);
 		link.click();
@@ -840,23 +1063,26 @@ suite('ChatWidget', () => {
 			hidden: container.querySelector<HTMLElement>('.chat-transcript-progress')!.hidden,
 			linkHidden: !!link.closest('[hidden]'),
 			active: widget.isTranscriptProgressActive,
-			opened,
+			opened
 		};
 		widget.setTranscriptProgress('Connecting');
 
-		assert.deepStrictEqual({
-			cleared,
-			hidden: container.querySelector<HTMLElement>('.chat-transcript-progress')!.hidden,
-			linkHidden: !!link.closest('[hidden]'),
-			statusLabel: container.querySelector('[role=status]')!.getAttribute('aria-label'),
-			shimmer: !!container.querySelector('.shimmer-progress'),
-		}, {
-			cleared: { hidden: true, linkHidden: true, active: false, opened: false },
-			hidden: false,
-			linkHidden: true,
-			statusLabel: 'Connecting',
-			shimmer: true,
-		});
+		assert.deepStrictEqual(
+			{
+				cleared,
+				hidden: container.querySelector<HTMLElement>('.chat-transcript-progress')!.hidden,
+				linkHidden: !!link.closest('[hidden]'),
+				statusLabel: container.querySelector('[role=status]')!.getAttribute('aria-label'),
+				shimmer: !!container.querySelector('.shimmer-progress')
+			},
+			{
+				cleared: { hidden: true, linkHidden: true, active: false, opened: false },
+				hidden: false,
+				linkHidden: true,
+				statusLabel: 'Connecting',
+				shimmer: true
+			}
+		);
 	});
 
 	class RecordingEditorService extends TestEditorService {
@@ -881,15 +1107,15 @@ suite('ChatWidget', () => {
 					inputEditor: { getValue: () => currentInput },
 					getPromptText: () => currentInput,
 					attachmentModel: { getAttachmentIDs: () => new Set(currentAttachmentIds) },
-					focus: () => focusCount++,
+					focus: () => focusCount++
 				}
 			},
 			_requestEditSnapshot: {
 				value: {
 					input: 'original request',
-					attachmentIds: new Set(['original-attachment']),
+					attachmentIds: new Set(['original-attachment'])
 				},
-				writable: true,
+				writable: true
 			},
 			_requestEditCancellationPending: { value: false, writable: true },
 			dialogService: {
@@ -900,12 +1126,12 @@ suite('ChatWidget', () => {
 					}
 				}
 			},
-			finishedEditing: { value: () => finishedCount++ },
+			finishedEditing: { value: () => finishedCount++ }
 		});
 
 		return {
 			widget,
-			result: () => ({ confirmationCount, finishedCount, focusCount }),
+			result: () => ({ confirmationCount, finishedCount, focusCount })
 		};
 	}
 
@@ -927,8 +1153,8 @@ suite('ChatWidget', () => {
 					batchHandler.revealPendingRequest();
 					cursor.set(page === 'page-2' ? 'page-1' : undefined, undefined);
 					log.push(`loaded ${page}`);
-				},
-			}),
+				}
+			})
 		});
 		const widget: ChatWidget = Object.assign(Object.create(ChatWidget.prototype), {
 			_viewModel: viewModel,
@@ -938,10 +1164,16 @@ suite('ChatWidget', () => {
 			logService: new NullLogService(),
 			listWidget: {
 				hasElement: (item: object) => listed.has(item),
-				refresh: () => { listed = new Set(items); log.push('refresh'); },
+				refresh: () => {
+					listed = new Set(items);
+					log.push('refresh');
+				},
 				reveal: (item: IChatRequestViewModel, relativeTop: number) => log.push(`reveal ${item.id} at ${relativeTop}, holds ${holds}`),
-				acquireAutoScrollHold: () => { holds++; return toDisposable(() => holds--); },
-			},
+				acquireAutoScrollHold: () => {
+					holds++;
+					return toDisposable(() => holds--);
+				}
+			}
 		});
 		const batchHandler = widget as unknown as { revealPendingRequest(): void };
 
@@ -949,26 +1181,32 @@ suite('ChatWidget', () => {
 		await timeout(0);
 		await timeout(0);
 
-		assert.deepStrictEqual({ log, holds }, {
-			log: ['load page-2, holds 1', 'loaded page-2', 'load page-1, holds 1', 'loaded page-1', 'refresh', 'reveal turn-1 at 0, holds 0'],
-			holds: 0,
-		});
+		assert.deepStrictEqual(
+			{ log, holds },
+			{
+				log: ['load page-2, holds 1', 'loaded page-2', 'load page-1, holds 1', 'loaded page-1', 'refresh', 'reveal turn-1 at 0, holds 0'],
+				holds: 0
+			}
+		);
 	});
 
 	test('forwards sticky scroll DOM state from the list widget', () => {
 		const stickyScrollDomNode = mainWindow.document.createElement('div');
 		const onDidChangeStickyScrollDomNode = store.add(new Emitter<HTMLElement | undefined>()).event;
 		const widget = Object.assign(Object.create(ChatWidget.prototype), {
-			listWidget: { stickyScrollDomNode, onDidChangeStickyScrollDomNode },
+			listWidget: { stickyScrollDomNode, onDidChangeStickyScrollDomNode }
 		}) as ChatWidget;
 
-		assert.deepStrictEqual({
-			domNode: widget.stickyScrollDomNode,
-			event: widget.onDidChangeStickyScrollDomNode,
-		}, {
-			domNode: stickyScrollDomNode,
-			event: onDidChangeStickyScrollDomNode,
-		});
+		assert.deepStrictEqual(
+			{
+				domNode: widget.stickyScrollDomNode,
+				event: widget.onDidChangeStickyScrollDomNode
+			},
+			{
+				domNode: stickyScrollDomNode,
+				event: onDidChangeStickyScrollDomNode
+			}
+		);
 	});
 
 	test('does not send a picker fallback over an existing agent host conversation model', () => {
@@ -984,7 +1222,7 @@ suite('ChatWidget', () => {
 			{ provider: 'codex', hasRequests: true, intendedModelId: undefined },
 			// A model router is picked for each turn, so the turn names it rather than keeping the session's model.
 			{ provider: 'copilotcli', hasRequests: true, intendedModelId: routerModelId, intendedModelMetadata: { modelRouterRoutes: [] } },
-			{ provider: 'copilotcli', hasRequests: true, intendedModelId: routerModelId, intendedModelMetadata: {} },
+			{ provider: 'copilotcli', hasRequests: true, intendedModelId: routerModelId, intendedModelMetadata: {} }
 		];
 		const selections = scenarios.map(scenario => {
 			const widget = Object.create(ChatWidget.prototype) as ChatWidget;
@@ -994,21 +1232,25 @@ suite('ChatWidget', () => {
 					value: {
 						model: {
 							inputModel: {
-								intendedModel: scenario.intendedModelId ? {
-									modelId: scenario.intendedModelId,
-									...(scenario.intendedModelMetadata ? { model: { identifier: scenario.intendedModelId, metadata: scenario.intendedModelMetadata } } : {}),
-								} : undefined,
+								intendedModel: scenario.intendedModelId
+									? {
+											modelId: scenario.intendedModelId,
+											...(scenario.intendedModelMetadata
+												? { model: { identifier: scenario.intendedModelId, metadata: scenario.intendedModelMetadata } }
+												: {})
+										}
+									: undefined
 							},
-							getRequests: () => scenario.hasRequests ? [{}] : [],
-						},
-					},
+							getRequests: () => (scenario.hasRequests ? [{}] : [])
+						}
+					}
 				},
 				input: {
 					value: {
 						currentLanguageModel: fallbackModelId,
-						getModelConfiguration: () => configuration,
-					},
-				},
+						getModelConfiguration: () => configuration
+					}
+				}
 			});
 			return widget.getSelectedModelRequestOptions();
 		});
@@ -1021,7 +1263,7 @@ suite('ChatWidget', () => {
 			selectedFallback,
 			selectedFallback,
 			{ userSelectedModelId: routerModelId, userSelectedModelConfiguration: configuration },
-			{ userSelectedModelId: undefined, userSelectedModelConfiguration: undefined },
+			{ userSelectedModelId: undefined, userSelectedModelConfiguration: undefined }
 		]);
 	});
 
@@ -1033,13 +1275,20 @@ suite('ChatWidget', () => {
 		await configurationService.setUserConfiguration(ChatConfiguration.SaveBeforeSend, false);
 		await saveAllBeforeChatSend(configurationService, editorService);
 
-		assert.deepStrictEqual(editorService.saveAllCalls, [{
-			includeUntitled: false,
-			reason: SaveReason.EXPLICIT,
-		}]);
+		assert.deepStrictEqual(editorService.saveAllCalls, [
+			{
+				includeUntitled: false,
+				reason: SaveReason.EXPLICIT
+			}
+		]);
 	});
 
-	function createStartEditingWidget(input: object, request: IChatRequestViewModel, configurationService: TestConfigurationService, dynamicVariableModel?: ChatDynamicVariableModel) {
+	function createStartEditingWidget(
+		input: object,
+		request: IChatRequestViewModel,
+		configurationService: TestConfigurationService,
+		dynamicVariableModel?: ChatDynamicVariableModel
+	) {
 		let editing: IChatRequestViewModel | undefined;
 		const widget = Object.create(ChatWidget.prototype) as ChatWidget;
 		Object.defineProperties(widget, {
@@ -1050,22 +1299,26 @@ suite('ChatWidget', () => {
 			telemetryService: { value: NullTelemetryService },
 			viewModel: {
 				value: {
-					model: { getRequests: () => [], setCheckpoint: () => { } },
+					model: { getRequests: () => [], setCheckpoint: () => {} },
 					sessionResource: URI.parse('agent-host-copilot:/session'),
-					get editing() { return editing; },
-					setEditing: (request: IChatRequestViewModel | undefined) => { editing = request; },
-				},
+					get editing() {
+						return editing;
+					},
+					setEditing: (request: IChatRequestViewModel | undefined) => {
+						editing = request;
+					}
+				}
 			},
 			input: { value: input },
 			inputPart: { value: input },
 			contribs: { value: dynamicVariableModel ? [dynamicVariableModel] : [] },
-			onDidChangeItems: { value: () => { } },
+			onDidChangeItems: { value: () => {} },
 			listWidget: {
 				value: {
 					getTemplateDataForRequestId: () => ({ currentElement: request }),
-					acquireAutoScrollHold: () => Disposable.None,
-				},
-			},
+					acquireAutoScrollHold: () => Disposable.None
+				}
+			}
 		});
 		return widget;
 	}
@@ -1078,31 +1331,39 @@ suite('ChatWidget', () => {
 		const mainInput = mockObject<ChatInputPart>()({
 			currentModeObs: constObservable(upcastPartial<IChatMode>({ id: 'agent' })),
 			currentModeInfo: upcastPartial<ChatInputPart['currentModeInfo']>({ permissionLevel: ChatPermissionLevel.Default }),
-			currentLanguageModel: 'agent-host-copilot:opus',
+			currentLanguageModel: 'agent-host-copilot:opus'
 		});
 		mainInput.getModelConfiguration.returns(modelConfiguration);
 		const widget: ChatWidget = Object.assign(Object.create(ChatWidget.prototype), {
 			_respondent: { resource, respondent: { modelSessionType: 'agent-host-copilot' } },
 			_scheduledRequestEdit: {},
-			createInput: () => { },
-			_onDidChangeActiveInputEditor: { fire: () => { } },
+			createInput: () => {},
+			_onDidChangeActiveInputEditor: { fire: () => {} }
 		});
 		Object.defineProperties(widget, { input: { value: input }, inputPart: { value: mainInput } });
 		const container = dom.$('div');
 		const timestamp = dom.append(container, dom.$('div'));
-		const create = Reflect.get(ChatWidget.prototype, 'createInlineInput') as (this: ChatWidget, item: IChatListItemTemplate, store: DisposableStore, type: undefined) => void;
+		const create = Reflect.get(ChatWidget.prototype, 'createInlineInput') as (
+			this: ChatWidget,
+			item: IChatListItemTemplate,
+			store: DisposableStore,
+			type: undefined
+		) => void;
 		create.call(widget, upcastPartial<IChatListItemTemplate>({ requestTimestampContainer: timestamp }), store.add(new DisposableStore()), undefined);
-		assert.deepStrictEqual({
-			pool: input.setModelSessionTypeOverride.args,
-			model: input.requestModelByIdentifier.args,
-			mode: input.setChatMode.args,
-			mainModelChanged: mainInput.requestModelByIdentifier.called,
-		}, {
-			pool: [[{ sessionType: 'agent-host-copilot' }, resource]],
-			model: [['agent-host-copilot:opus', modelConfiguration]],
-			mode: [['agent']],
-			mainModelChanged: false,
-		});
+		assert.deepStrictEqual(
+			{
+				pool: input.setModelSessionTypeOverride.args,
+				model: input.requestModelByIdentifier.args,
+				mode: input.setChatMode.args,
+				mainModelChanged: mainInput.requestModelByIdentifier.called
+			},
+			{
+				pool: [[{ sessionType: 'agent-host-copilot' }, resource]],
+				model: [['agent-host-copilot:opus', modelConfiguration]],
+				mode: [['agent']],
+				mainModelChanged: false
+			}
+		);
 	});
 
 	test('scheduled inline editing captures text deletion and attachment removal', async () => {
@@ -1110,59 +1371,79 @@ suite('ChatWidget', () => {
 			const attachmentChange = store.add(new Emitter<void>());
 			const attachments = [{ id: 'context', kind: 'generic' as const, name: 'Context', value: 'Captured context' }];
 			const state: IChatScheduledRequestEditing = {
-				text: 'Message', runAt: '2099-01-15T10:00:00Z', description: 'Tomorrow',
-				selectTime: toAction({ id: 'time', label: 'Time', run: async () => { } }),
-				save: async () => { }, cancel: () => { },
+				text: 'Message',
+				runAt: '2099-01-15T10:00:00Z',
+				description: 'Tomorrow',
+				selectTime: toAction({ id: 'time', label: 'Time', run: async () => {} }),
+				save: async () => {},
+				cancel: () => {}
 			};
 			const input = {
 				inputEditor: editor,
 				onDidChangeDraft: Event.None,
-				attachmentModel: { attachments, onDidChange: attachmentChange.event, addContext: () => { } },
+				attachmentModel: { attachments, onDidChange: attachmentChange.event, addContext: () => {} },
 				setValue: (text: string) => editor.setValue(text),
-				focus: () => editor.focus(),
+				focus: () => editor.focus()
 			};
-			const widget = Object.setPrototypeOf({
-				input,
-				inputContainer: dom.$('div'),
-				viewModel: undefined,
-				_editingDisposables: store.add(new MutableDisposable<DisposableStore>()),
-				_editingAutoScrollHold: store.add(new MutableDisposable<IDisposable>()),
-				createInlineInput: () => { },
-				inputPart: {
-					toggleChatInputOverlay: () => { },
-					dnd: { setDisabledOverlay: () => { } },
-					onDidClickOverlay: Event.None,
+			const widget = Object.setPrototypeOf(
+				{
+					input,
+					inputContainer: dom.$('div'),
+					viewModel: undefined,
+					_editingDisposables: store.add(new MutableDisposable<DisposableStore>()),
+					_editingAutoScrollHold: store.add(new MutableDisposable<IDisposable>()),
+					createInlineInput: () => {},
+					inputPart: {
+						toggleChatInputOverlay: () => {},
+						dnd: { setDisabledOverlay: () => {} },
+						onDidClickOverlay: Event.None
+					},
+					listWidget: { acquireAutoScrollHold: () => toDisposable(() => {}) }
 				},
-				listWidget: { acquireAutoScrollHold: () => toDisposable(() => { }) },
-			}, ChatWidget.prototype);
+				ChatWidget.prototype
+			);
 			widget.renderScheduledRequestInput({}, { id: 'later', editing: state });
 			editor.executeEdits('test', [{ range: new Range(1, 4, 1, 8), text: '' }]);
 			const afterDeletion = { text: state.text, attachmentIds: state.input?.attachments.map(attachment => attachment.id) };
 			attachments.length = 0;
 			attachmentChange.fire();
-			assert.deepStrictEqual({ afterDeletion, input: state.input }, {
-				afterDeletion: { text: 'Mes', attachmentIds: ['context'] },
-				input: { inputText: 'Mes', attachments: [], references: [] },
-			});
+			assert.deepStrictEqual(
+				{ afterDeletion, input: state.input },
+				{
+					afterDeletion: { text: 'Mes', attachmentIds: ['context'] },
+					input: { inputText: 'Mes', attachments: [], references: [] }
+				}
+			);
 		});
 	});
 
 	test('scheduled inline submission saves instead of sending and retains the editor on failure', async () => {
 		const calls: string[] = [];
 		const state: IChatScheduledRequestEditing = {
-			text: 'Scheduled edit', runAt: '2099-01-15T10:00:00Z', description: 'Tomorrow',
-			selectTime: toAction({ id: 'time', label: 'Time', run: async () => { } }),
-			save: async () => { calls.push('save'); throw new Error('conflict'); },
-			cancel: () => { calls.push('cancel'); },
+			text: 'Scheduled edit',
+			runAt: '2099-01-15T10:00:00Z',
+			description: 'Tomorrow',
+			selectTime: toAction({ id: 'time', label: 'Time', run: async () => {} }),
+			save: async () => {
+				calls.push('save');
+				throw new Error('conflict');
+			},
+			cancel: () => {
+				calls.push('cancel');
+			}
 		};
 		const widget: ChatWidget = Object.assign(Object.create(ChatWidget.prototype), {
 			_scheduledRequestEdit: { id: 'scheduled:later', state },
-			isInputSubmissionBlocked: () => { throw new Error('Must not enter ordinary submission'); },
+			isInputSubmissionBlocked: () => {
+				throw new Error('Must not enter ordinary submission');
+			}
 		});
 		Object.defineProperty(widget, 'input', { value: { inputEditor: { getContribution: () => undefined } } });
 
 		await assert.rejects(() => widget.acceptInput(), /conflict/);
-		state.save = async () => { calls.push('save'); };
+		state.save = async () => {
+			calls.push('save');
+		};
 		const response = await widget.acceptInput();
 		await widget.cancelEditing();
 		assert.deepStrictEqual({ calls, response }, { calls: ['save', 'save', 'cancel'], response: undefined });
@@ -1176,11 +1457,13 @@ suite('ChatWidget', () => {
 		const input = mockObject<ChatInputPart>()({
 			element: mainWindow.document.createElement('div'),
 			inputEditor: upcastPartial<ChatInputPart['inputEditor']>({
-				getValue: () => 'original request', getModel: () => null, focus: () => { },
+				getValue: () => 'original request',
+				getModel: () => null,
+				focus: () => {}
 			}),
 			attachmentModel: upcastPartial<ChatInputPart['attachmentModel']>({ getAttachmentIDs: () => new Set() }),
-			dnd: upcastPartial<ChatInputPart['dnd']>({ setDisabledOverlay: () => { } }),
-			onDidClickOverlay: Event.None,
+			dnd: upcastPartial<ChatInputPart['dnd']>({ setDisabledOverlay: () => {} }),
+			onDidClickOverlay: Event.None
 		});
 		input.requestModelByIdentifier.resolves(true);
 		const request = upcastPartial<IChatRequestViewModel>({
@@ -1190,7 +1473,7 @@ suite('ChatWidget', () => {
 			variables: [],
 			modelId,
 			modelConfiguration,
-			pendingKind: ChatRequestQueueKind.Steering,
+			pendingKind: ChatRequestQueueKind.Steering
 		});
 		const widget = createStartEditingWidget(input, request, configurationService);
 
@@ -1203,7 +1486,7 @@ suite('ChatWidget', () => {
 		const input = mockObject<ChatInputPart>()({});
 		const request = upcastPartial<IChatRequestViewModel>({
 			id: 'assistant-steer',
-			agentHostMetadata: withNextActionPredictionSteer(undefined),
+			agentHostMetadata: withNextActionPredictionSteer(undefined)
 		});
 		const widget = createStartEditingWidget(input, request, new TestConfigurationService());
 
@@ -1216,39 +1499,54 @@ suite('ChatWidget', () => {
 	test('inline session references preserve their kind, title and metadata when edited and resent', async () => {
 		const text = 'Compare #session:Target';
 		const target = URI.parse('opaque-host-session:/target');
-		const references: IDynamicVariable[] = [{
-			id: ChatSessionReferenceVariableId, fullName: 'Target', data: target, range: new Range(1, 9, 1, 24), _meta: { source: 'test' },
-		}];
+		const references: IDynamicVariable[] = [
+			{
+				id: ChatSessionReferenceVariableId,
+				fullName: 'Target',
+				data: target,
+				range: new Range(1, 9, 1, 24),
+				_meta: { source: 'test' }
+			}
+		];
 		const parser = new ChatRequestParser(
 			upcastPartial<IChatAgentService>({}),
-			upcastPartial<IChatVariablesService>({ getDynamicVariables: () => references, getSelectedToolAndToolSets: () => ToolAndToolSetEnablementMap.fromEntries([]) }),
+			upcastPartial<IChatVariablesService>({
+				getDynamicVariables: () => references,
+				getSelectedToolAndToolSets: () => ToolAndToolSetEnablementMap.fromEntries([])
+			}),
 			upcastPartial<IChatSlashCommandService>({}),
-			upcastPartial<IPromptsService>({}),
+			upcastPartial<IPromptsService>({})
 		);
 		const session = URI.parse('agent-host-copilot:/session');
 		const first = parser.parseChatRequest(session, text);
-		const variables = first.parts.filter((part): part is ChatRequestDynamicVariablePart => part instanceof ChatRequestDynamicVariablePart).map(part => part.toVariableEntry());
+		const variables = first.parts
+			.filter((part): part is ChatRequestDynamicVariablePart => part instanceof ChatRequestDynamicVariablePart)
+			.map(part => part.toVariableEntry());
 		const model = store.add(createTextModel(text));
 		const input = mockObject<ChatInputPart>()({
 			element: mainWindow.document.createElement('div'),
-			inputEditor: upcastPartial<ChatInputPart['inputEditor']>({ getValue: () => text, getModel: () => model, focus: () => { } }),
-			attachmentModel: upcastPartial<ChatInputPart['attachmentModel']>({ getAttachmentIDs: () => new Set(), addContext: () => { } }),
-			dnd: upcastPartial<ChatInputPart['dnd']>({ setDisabledOverlay: () => { } }),
-			onDidClickOverlay: Event.None,
+			inputEditor: upcastPartial<ChatInputPart['inputEditor']>({ getValue: () => text, getModel: () => model, focus: () => {} }),
+			attachmentModel: upcastPartial<ChatInputPart['attachmentModel']>({ getAttachmentIDs: () => new Set(), addContext: () => {} }),
+			dnd: upcastPartial<ChatInputPart['dnd']>({ setDisabledOverlay: () => {} }),
+			onDidClickOverlay: Event.None
 		});
 		const configurationService = new TestConfigurationService();
 		await configurationService.setUserConfiguration('chat.editRequests', 'input');
 		const request = upcastPartial<IChatRequestViewModel>({ id: 'request', message: first, messageText: text, variables });
 		const dynamicVariableModel = upcastPartial<ChatDynamicVariableModel>({
-			id: ChatDynamicVariableModel.ID, addReference: reference => { references.push(reference); },
+			id: ChatDynamicVariableModel.ID,
+			addReference: reference => {
+				references.push(reference);
+			}
 		});
 		const widget = createStartEditingWidget(input, request, configurationService, dynamicVariableModel);
 		references.length = 0;
 
 		widget.startEditing(request.id);
 
-		const resent = parser.parseChatRequest(session, text).parts
-			.filter((part): part is ChatRequestDynamicVariablePart => part instanceof ChatRequestDynamicVariablePart)
+		const resent = parser
+			.parseChatRequest(session, text)
+			.parts.filter((part): part is ChatRequestDynamicVariablePart => part instanceof ChatRequestDynamicVariablePart)
 			.map(part => part.toVariableEntry());
 		assert.deepStrictEqual(resent, variables);
 	});
@@ -1269,14 +1567,14 @@ suite('ChatWidget', () => {
 					upcastPartial<IChatAgentService>({}),
 					upcastPartial<IChatVariablesService>({}),
 					upcastPartial<IChatSlashCommandService>({}),
-					upcastPartial<IPromptsService>({}),
-				),
+					upcastPartial<IPromptsService>({})
+				)
 			},
 			_viewModel: { value: { model: { sessionResource: URI.parse('chat-session:/session') } } },
 			_location: { value: { location: ChatAgentLocation.Chat } },
 			_onDidChangeParsedInput: { value: store.add(new Emitter<void>()) },
 			input: { value: part },
-			contribs: { value: [] },
+			contribs: { value: [] }
 		});
 
 		assert.deepStrictEqual(widget.parsedInput, { text: '', parts: [] });
@@ -1290,37 +1588,49 @@ suite('ChatWidget', () => {
 			element: mainWindow.document.createElement('div'),
 			inputUri: URI.parse(`chat-input:/${name}`),
 			inputEditor: upcastPartial<ChatInputPart['inputEditor']>({
-				getValue: () => value, getModel: () => null, focus: () => { },
-				onDidChangeModelContent: Event.None, onDidChangeCursorSelection: Event.None,
+				getValue: () => value,
+				getModel: () => null,
+				focus: () => {},
+				onDidChangeModelContent: Event.None,
+				onDidChangeCursorSelection: Event.None
 			}),
 			getPromptText: () => value,
 			inlineAttachments: undefined,
 			attachmentModel: upcastPartial<ChatInputPart['attachmentModel']>({
-				attachments: [], getAttachmentIDs: () => new Set(), addContext: () => { },
-				updateContext: () => { counts.updateContext++; },
+				attachments: [],
+				getAttachmentIDs: () => new Set(),
+				addContext: () => {},
+				updateContext: () => {
+					counts.updateContext++;
+				}
 			}),
 			selectedToolsModel: upcastPartial<ChatInputPart['selectedToolsModel']>({ entriesMap }),
 			selectedLanguageModel: observableValue(`${name}.model`, undefined),
 			height: observableValue(`${name}.height`, 0),
-			currentModeObs: observableValue(`${name}.mode`, upcastPartial<ReturnType<ChatInputPart['currentModeObs']['get']>>({ id: 'agent', name: constObservable('Agent'), isBuiltin: true })),
+			currentModeObs: observableValue(
+				`${name}.mode`,
+				upcastPartial<ReturnType<ChatInputPart['currentModeObs']['get']>>({ id: 'agent', name: constObservable('Agent'), isBuiltin: true })
+			),
 			currentModeInfo: upcastPartial<ChatInputPart['currentModeInfo']>({}),
-			dnd: upcastPartial<ChatInputPart['dnd']>({ setDisabledOverlay: () => { } }),
+			dnd: upcastPartial<ChatInputPart['dnd']>({ setDisabledOverlay: () => {} }),
 			onDidLoadInputState: Event.None,
 			onDidChangeDraft: Event.None,
 			onDidFocus: onDidFocus.event,
 			onDidAcceptFollowup: Event.None,
 			onDidChangeCurrentChatMode: Event.None,
 			onDidClickOverlay: Event.None,
-			render: () => { },
-			layout: () => { },
-			setChatMode: () => { },
-			setPermissionLevel: () => { },
-			setEditing: () => { },
-			toggleChatInputOverlay: () => { },
-			renderAttachedContext: () => { },
-			setValue: () => { },
-			focus: () => { },
-			dispose: () => { counts.dispose++; },
+			render: () => {},
+			layout: () => {},
+			setChatMode: () => {},
+			setPermissionLevel: () => {},
+			setEditing: () => {},
+			toggleChatInputOverlay: () => {},
+			renderAttachedContext: () => {},
+			setValue: () => {},
+			focus: () => {},
+			dispose: () => {
+				counts.dispose++;
+			}
 		});
 		return { part, onDidFocus, entriesMap, counts };
 	}
@@ -1335,8 +1645,20 @@ suite('ChatWidget', () => {
 		let scopedServiceDisposed = false;
 		let disposedTipPresenters = 0;
 		const instantiationService = {
-			createChild: () => ({ createInstance: () => inline.part, dispose: () => { scopedServiceDisposed = true; } }),
-			createInstance: (ctor: unknown) => ctor === ChatInputPart ? main.part : { dispose: () => { disposedTipPresenters++; } },
+			createChild: () => ({
+				createInstance: () => inline.part,
+				dispose: () => {
+					scopedServiceDisposed = true;
+				}
+			}),
+			createInstance: (ctor: unknown) =>
+				ctor === ChatInputPart
+					? main.part
+					: {
+							dispose: () => {
+								disposedTipPresenters++;
+							}
+						}
 		};
 		const inlineInputHolder = store.add(new MutableDisposable<ChatInputPart>());
 		const handoffs = observableValue<readonly IChatRequestModel[]>('handoffs', []);
@@ -1345,7 +1667,7 @@ suite('ChatWidget', () => {
 			message: { text: 'original request', parts: [] },
 			messageText: 'original request',
 			variables: [],
-			pendingKind: consumedSteering ? ChatRequestQueueKind.Steering : undefined,
+			pendingKind: consumedSteering ? ChatRequestQueueKind.Steering : undefined
 		});
 		const rowContainer = mainWindow.document.createElement('div');
 		const requestTimestampContainer = dom.append(rowContainer, dom.$('div'));
@@ -1361,8 +1683,8 @@ suite('ChatWidget', () => {
 			inlinePasteTargetRegistration: { value: store.add(new MutableDisposable()) },
 			_gettingStartedTip: { value: store.add(new MutableDisposable()) },
 			customizationMigrationNotice: { value: store.add(new MutableDisposable()) },
-			_onDidChangeActiveInputEditor: { value: { fire: () => { } } },
-			_onDidChangeContentHeight: { value: { fire: () => { } } },
+			_onDidChangeActiveInputEditor: { value: { fire: () => {} } },
+			_onDidChangeContentHeight: { value: { fire: () => {} } },
 			inputContainer: { value: undefined, writable: true },
 			location: { value: ChatAgentLocation.Chat },
 			viewContext: { value: {} },
@@ -1376,22 +1698,26 @@ suite('ChatWidget', () => {
 			logService: { value: new NullLogService() },
 			viewModel: {
 				value: {
-					model: { getRequests: () => [], setCheckpoint: () => { }, pendingRequestHandoffs: handoffs },
+					model: { getRequests: () => [], setCheckpoint: () => {}, pendingRequestHandoffs: handoffs },
 					sessionResource: URI.parse('chat-session:/session'),
-					get editing() { return editing; },
-					setEditing: (request: IChatRequestViewModel | undefined) => { editing = request; },
-				},
+					get editing() {
+						return editing;
+					},
+					setEditing: (request: IChatRequestViewModel | undefined) => {
+						editing = request;
+					}
+				}
 			},
 			contribs: { value: [] },
-			refreshParsedInput: { value: () => { } },
-			onDidChangeItems: { value: () => { } },
+			refreshParsedInput: { value: () => {} },
+			onDidChangeItems: { value: () => {} },
 			listWidget: {
 				value: {
 					getTemplateDataForRequestId: () => ({ currentElement: request, rowContainer, requestTimestampContainer }),
 					acquireAutoScrollHold: () => Disposable.None,
-					setStickyProgressContainer: () => { },
-				},
-			},
+					setStickyProgressContainer: () => {}
+				}
+			}
 		});
 		const createInput = (ChatWidget.prototype as unknown as { createInput(container: HTMLElement): void }).createInput;
 		createInput.call(widget, mainWindow.document.createElement('div'));
@@ -1409,35 +1735,39 @@ suite('ChatWidget', () => {
 		const updatesAfterEdit = main.counts.updateContext + inline.counts.updateContext;
 		inline.entriesMap.set(ToolAndToolSetEnablementMap.fromMap(new Map()), undefined);
 
-		assert.deepStrictEqual({
-			whileEditing,
-			input: widget.input === main.part,
-			inlineDisposed: inline.counts.dispose > 0,
-			inlineInputHeld: inlineInputHolder.value !== undefined,
-			disposedTipPresenters,
-			scopedServiceDisposed,
-			inlineFocusListener: inline.onDidFocus.hasListeners(),
-			mainFocusListener: main.onDidFocus.hasListeners(),
-			toolUpdatesFromInlineInput: main.counts.updateContext + inline.counts.updateContext - updatesAfterEdit,
-			rowChildren: rowContainer.childElementCount,
-			editing: editing?.id,
-		}, {
-			whileEditing: { input: true, focusListener: true },
-			input: true,
-			inlineDisposed: true,
-			inlineInputHeld: false,
-			disposedTipPresenters: 0,
-			scopedServiceDisposed: true,
-			inlineFocusListener: false,
-			mainFocusListener: true,
-			toolUpdatesFromInlineInput: 0,
-			rowChildren: 1,
-			editing: undefined,
-		});
+		assert.deepStrictEqual(
+			{
+				whileEditing,
+				input: widget.input === main.part,
+				inlineDisposed: inline.counts.dispose > 0,
+				inlineInputHeld: inlineInputHolder.value !== undefined,
+				disposedTipPresenters,
+				scopedServiceDisposed,
+				inlineFocusListener: inline.onDidFocus.hasListeners(),
+				mainFocusListener: main.onDidFocus.hasListeners(),
+				toolUpdatesFromInlineInput: main.counts.updateContext + inline.counts.updateContext - updatesAfterEdit,
+				rowChildren: rowContainer.childElementCount,
+				editing: editing?.id
+			},
+			{
+				whileEditing: { input: true, focusListener: true },
+				input: true,
+				inlineDisposed: true,
+				inlineInputHeld: false,
+				disposedTipPresenters: 0,
+				scopedServiceDisposed: true,
+				inlineFocusListener: false,
+				mainFocusListener: true,
+				toolUpdatesFromInlineInput: 0,
+				rowChildren: 1,
+				editing: undefined
+			}
+		);
 	}
 
 	for (const consumedSteering of [false, true]) {
-		test(`releases the inline request edit input and its subscriptions (${consumedSteering ? 'consumed steering' : 'finished edit'})`, () => checkInlineEditCleanup(consumedSteering));
+		test(`releases the inline request edit input and its subscriptions (${consumedSteering ? 'consumed steering' : 'finished edit'})`, () =>
+			checkInlineEditCleanup(consumedSteering));
 	}
 
 	test('confirms before cancelling changed request edits', async () => {
@@ -1445,7 +1775,7 @@ suite('ChatWidget', () => {
 			{ name: 'unchanged', input: 'original request', attachmentIds: ['original-attachment'] },
 			{ name: 'text changed', input: 'edited request', attachmentIds: ['original-attachment'] },
 			{ name: 'attachment added', input: 'original request', attachmentIds: ['original-attachment', 'new-attachment'] },
-			{ name: 'attachment removed', input: 'original request', attachmentIds: [] },
+			{ name: 'attachment removed', input: 'original request', attachmentIds: [] }
 		];
 		const actual = [];
 
@@ -1458,7 +1788,7 @@ suite('ChatWidget', () => {
 			{ name: 'unchanged', confirmationCount: 0, finishedCount: 1, focusCount: 0 },
 			{ name: 'text changed', confirmationCount: 1, finishedCount: 0, focusCount: 1 },
 			{ name: 'attachment added', confirmationCount: 1, finishedCount: 0, focusCount: 1 },
-			{ name: 'attachment removed', confirmationCount: 1, finishedCount: 0, focusCount: 1 },
+			{ name: 'attachment removed', confirmationCount: 1, finishedCount: 0, focusCount: 1 }
 		]);
 	});
 
@@ -1470,31 +1800,34 @@ suite('ChatWidget', () => {
 		assert.deepStrictEqual(requestEdit.result(), {
 			confirmationCount: 1,
 			finishedCount: 1,
-			focusCount: 0,
+			focusCount: 0
 		});
 	});
 
 	test('transcript overlays suppress the welcome state', () => {
-		assert.deepStrictEqual({
-			unavailable: shouldShowChatWelcome(undefined, false),
-			progressBeforeModel: shouldShowChatWelcome(undefined, true),
-			empty: shouldShowChatWelcome(0, false),
-			progress: shouldShowChatWelcome(0, true),
-			message: shouldShowChatWelcome(1, false),
-		}, {
-			unavailable: undefined,
-			progressBeforeModel: false,
-			empty: true,
-			progress: false,
-			message: false,
-		});
+		assert.deepStrictEqual(
+			{
+				unavailable: shouldShowChatWelcome(undefined, false),
+				progressBeforeModel: shouldShowChatWelcome(undefined, true),
+				empty: shouldShowChatWelcome(0, false),
+				progress: shouldShowChatWelcome(0, true),
+				message: shouldShowChatWelcome(1, false)
+			},
+			{
+				unavailable: undefined,
+				progressBeforeModel: false,
+				empty: true,
+				progress: false,
+				message: false
+			}
+		);
 	});
 
 	test('agent-host harnesses share the local welcome content in each chat mode', () => {
 		const input = { currentModeKind: ChatModeKind.Agent };
 		const widget = Object.assign(Object.create(ChatWidget.prototype), {
 			inputPartDisposable: { value: input },
-			chatSessionsService: { getChatSessionContribution: () => undefined },
+			chatSessionsService: { getChatSessionContribution: () => undefined }
 		}) as {
 			_lockedAgent?: { id: string; prefix: string; agentHostProviderId?: string };
 			getWelcomeViewContent(additionalMessage: string): IChatViewWelcomeContent;
@@ -1514,13 +1847,16 @@ suite('ChatWidget', () => {
 		widget._lockedAgent = { id: 'cloud', prefix: '@copilot ' };
 		const cloud = widget.getWelcomeViewContent('Additional welcome message');
 
-		assert.deepStrictEqual({
-			agentHost: results,
-			cloud: cloud.title,
-		}, {
-			agentHost: expected,
-			cloud: 'Delegate to @copilot ',
-		});
+		assert.deepStrictEqual(
+			{
+				agentHost: results,
+				cloud: cloud.title
+			},
+			{
+				agentHost: expected,
+				cloud: 'Delegate to @copilot '
+			}
+		);
 	});
 
 	test('switching to an agent-host harness preserves the signed-out welcome and instructions hint', () => {
@@ -1543,17 +1879,20 @@ suite('ChatWidget', () => {
 			instantiationService: {
 				createInstance: (_ctor: object, content: IChatViewWelcomeContent) => {
 					contents.push(content);
-					return Object.assign(toDisposable(() => { }), {
-						element: dom.$('div', undefined, content.title),
-						needsRerender: () => true,
-					});
-				},
+					return Object.assign(
+						toDisposable(() => {}),
+						{
+							element: dom.$('div', undefined, content.title),
+							needsRerender: () => true
+						}
+					);
+				}
 			},
 			_getGenerateInstructionsMessage: () => {
 				instructionsHintCalls++;
 				return 'Generate Agent Instructions';
 			},
-			updateChatViewVisibility: () => { },
+			updateChatViewVisibility: () => {}
 		}) as {
 			_lockedAgent?: { id: string; prefix: string; agentHostProviderId?: string };
 			renderWelcomeViewContentIfNeeded(): void;
@@ -1567,27 +1906,27 @@ suite('ChatWidget', () => {
 		widget._lockedAgent = undefined;
 		widget.renderWelcomeViewContentIfNeeded();
 
-		assert.deepStrictEqual({
-			contents: contents.map(content => ({ title: content.title, additionalMessage: content.additionalMessage })),
-			instructionsHintCalls,
-			restored: container.textContent,
-		}, {
-			contents: [
-				{ title: 'Build with Agent', additionalMessage: 'Generate Agent Instructions' },
-				{ title: 'Build with Agent', additionalMessage: 'Generate Agent Instructions' },
-				{ title: 'Delegate to @copilot ', additionalMessage: undefined },
-				{ title: 'Build with Agent', additionalMessage: 'Generate Agent Instructions' },
-			],
-			instructionsHintCalls: 3,
-			restored: 'Build with Agent',
-		});
+		assert.deepStrictEqual(
+			{
+				contents: contents.map(content => ({ title: content.title, additionalMessage: content.additionalMessage })),
+				instructionsHintCalls,
+				restored: container.textContent
+			},
+			{
+				contents: [
+					{ title: 'Build with Agent', additionalMessage: 'Generate Agent Instructions' },
+					{ title: 'Build with Agent', additionalMessage: 'Generate Agent Instructions' },
+					{ title: 'Delegate to @copilot ', additionalMessage: undefined },
+					{ title: 'Build with Agent', additionalMessage: 'Generate Agent Instructions' }
+				],
+				instructionsHintCalls: 3,
+				restored: 'Build with Agent'
+			}
+		);
 	});
 
 	test('loading suppresses the getting-started tip', () => {
-		assert.deepStrictEqual([
-			shouldShowChatTip(0, false, false),
-			shouldShowChatTip(0, false, true),
-		], [true, false]);
+		assert.deepStrictEqual([shouldShowChatTip(0, false, false), shouldShowChatTip(0, false, true)], [true, false]);
 	});
 
 	test('tracks unvisited completions and needs-input precedence', () => {
@@ -1597,7 +1936,7 @@ suite('ChatWidget', () => {
 			containsFocus: true,
 			requestWasActive: false,
 			requestBecameActive: true,
-			hasUnvisitedCompletion: false,
+			hasUnvisitedCompletion: false
 		});
 		const completedWhileWindowBlurred = computeChatSessionStateIndicatorState({
 			requestNeedsInput: false,
@@ -1605,7 +1944,7 @@ suite('ChatWidget', () => {
 			containsFocus: false,
 			requestWasActive: active.requestActive,
 			requestBecameActive: false,
-			hasUnvisitedCompletion: active.hasUnvisitedCompletion,
+			hasUnvisitedCompletion: active.hasUnvisitedCompletion
 		});
 		const windowRefocusedElsewhere = computeChatSessionStateIndicatorState({
 			requestNeedsInput: false,
@@ -1613,7 +1952,7 @@ suite('ChatWidget', () => {
 			containsFocus: false,
 			requestWasActive: completedWhileWindowBlurred.requestActive,
 			requestBecameActive: false,
-			hasUnvisitedCompletion: completedWhileWindowBlurred.hasUnvisitedCompletion,
+			hasUnvisitedCompletion: completedWhileWindowBlurred.hasUnvisitedCompletion
 		});
 		const chatRefocused = computeChatSessionStateIndicatorState({
 			requestNeedsInput: false,
@@ -1621,7 +1960,7 @@ suite('ChatWidget', () => {
 			containsFocus: true,
 			requestWasActive: windowRefocusedElsewhere.requestActive,
 			requestBecameActive: false,
-			hasUnvisitedCompletion: windowRefocusedElsewhere.hasUnvisitedCompletion,
+			hasUnvisitedCompletion: windowRefocusedElsewhere.hasUnvisitedCompletion
 		});
 		const needsInput = computeChatSessionStateIndicatorState({
 			requestNeedsInput: true,
@@ -1629,7 +1968,7 @@ suite('ChatWidget', () => {
 			containsFocus: true,
 			requestWasActive: chatRefocused.requestActive,
 			requestBecameActive: false,
-			hasUnvisitedCompletion: chatRefocused.hasUnvisitedCompletion,
+			hasUnvisitedCompletion: chatRefocused.hasUnvisitedCompletion
 		});
 		const fastUnfocusedCompletion = computeChatSessionStateIndicatorState({
 			requestNeedsInput: false,
@@ -1637,17 +1976,20 @@ suite('ChatWidget', () => {
 			containsFocus: false,
 			requestWasActive: false,
 			requestBecameActive: true,
-			hasUnvisitedCompletion: false,
+			hasUnvisitedCompletion: false
 		});
 
-		assert.deepStrictEqual({ active, completedWhileWindowBlurred, windowRefocusedElsewhere, chatRefocused, needsInput, fastUnfocusedCompletion }, {
-			active: { state: 'inProgress', requestActive: true, hasUnvisitedCompletion: false },
-			completedWhileWindowBlurred: { state: 'idle', requestActive: false, hasUnvisitedCompletion: true },
-			windowRefocusedElsewhere: { state: 'idle', requestActive: false, hasUnvisitedCompletion: true },
-			chatRefocused: { state: 'idle', requestActive: false, hasUnvisitedCompletion: false },
-			needsInput: { state: 'needsInput', requestActive: true, hasUnvisitedCompletion: false },
-			fastUnfocusedCompletion: { state: 'idle', requestActive: false, hasUnvisitedCompletion: true },
-		});
+		assert.deepStrictEqual(
+			{ active, completedWhileWindowBlurred, windowRefocusedElsewhere, chatRefocused, needsInput, fastUnfocusedCompletion },
+			{
+				active: { state: 'inProgress', requestActive: true, hasUnvisitedCompletion: false },
+				completedWhileWindowBlurred: { state: 'idle', requestActive: false, hasUnvisitedCompletion: true },
+				windowRefocusedElsewhere: { state: 'idle', requestActive: false, hasUnvisitedCompletion: true },
+				chatRefocused: { state: 'idle', requestActive: false, hasUnvisitedCompletion: false },
+				needsInput: { state: 'needsInput', requestActive: true, hasUnvisitedCompletion: false },
+				fastUnfocusedCompletion: { state: 'idle', requestActive: false, hasUnvisitedCompletion: true }
+			}
+		);
 	});
 
 	test('keeps queued work active unless an error or cancellation strands it', () => {
@@ -1656,20 +1998,23 @@ suite('ChatWidget', () => {
 			requestNeedsInput: false,
 			pendingRequestCount: 1,
 			lastResponseIsCanceled: false,
-			lastResponseHasError: false,
+			lastResponseHasError: false
 		};
 
-		assert.deepStrictEqual({
-			queued: computeChatModelIsIdle(base),
-			canceled: computeChatModelIsIdle({ ...base, lastResponseIsCanceled: true }),
-			failed: computeChatModelIsIdle({ ...base, lastResponseHasError: true }),
-			drained: computeChatModelIsIdle({ ...base, pendingRequestCount: 0 }),
-		}, {
-			queued: false,
-			canceled: true,
-			failed: true,
-			drained: true,
-		});
+		assert.deepStrictEqual(
+			{
+				queued: computeChatModelIsIdle(base),
+				canceled: computeChatModelIsIdle({ ...base, lastResponseIsCanceled: true }),
+				failed: computeChatModelIsIdle({ ...base, lastResponseHasError: true }),
+				drained: computeChatModelIsIdle({ ...base, pendingRequestCount: 0 })
+			},
+			{
+				queued: false,
+				canceled: true,
+				failed: true,
+				drained: true
+			}
+		);
 	});
 
 	test('coalesces a queued request handoff without an idle completion state', async () => {
@@ -1677,22 +2022,26 @@ suite('ChatWidget', () => {
 		const states: ReturnType<typeof computeChatSessionStateIndicatorState>[] = [];
 		let pendingRequestCount = 1;
 		let requestInProgress = false;
-		store.add(Event.accumulate(onDidChange.event)(events => {
-			states.push(computeChatSessionStateIndicatorState({
-				requestNeedsInput: false,
-				isIdle: computeChatModelIsIdle({
-					requestInProgress,
-					requestNeedsInput: false,
-					pendingRequestCount,
-					lastResponseIsCanceled: false,
-					lastResponseHasError: false,
-				}),
-				containsFocus: false,
-				requestWasActive: true,
-				requestBecameActive: events.includes('addRequest'),
-				hasUnvisitedCompletion: false,
-			}));
-		}));
+		store.add(
+			Event.accumulate(onDidChange.event)(events => {
+				states.push(
+					computeChatSessionStateIndicatorState({
+						requestNeedsInput: false,
+						isIdle: computeChatModelIsIdle({
+							requestInProgress,
+							requestNeedsInput: false,
+							pendingRequestCount,
+							lastResponseIsCanceled: false,
+							lastResponseHasError: false
+						}),
+						containsFocus: false,
+						requestWasActive: true,
+						requestBecameActive: events.includes('addRequest'),
+						hasUnvisitedCompletion: false
+					})
+				);
+			})
+		);
 
 		pendingRequestCount = 0;
 		onDidChange.fire('pendingChanged');
@@ -1700,17 +2049,19 @@ suite('ChatWidget', () => {
 		onDidChange.fire('addRequest');
 		await timeout(10);
 
-		assert.deepStrictEqual(states, [{
-			state: 'inProgress',
-			requestActive: true,
-			hasUnvisitedCompletion: false,
-		}]);
+		assert.deepStrictEqual(states, [
+			{
+				state: 'inProgress',
+				requestActive: true,
+				hasUnvisitedCompletion: false
+			}
+		]);
 	});
 
 	test('sticky request click survives synchronous template disposal during reveal', () => {
 		const request = upcastPartial<IChatRequestViewModel>({
 			id: 'request',
-			message: upcastPartial<IParsedChatRequest>({}),
+			message: upcastPartial<IParsedChatRequest>({})
 		});
 		const stickyRow = mainWindow.document.createElement('div');
 		stickyRow.classList.add('monaco-tree-sticky-row');
@@ -1734,110 +2085,101 @@ suite('ChatWidget', () => {
 					getTemplateDataForRequestId: (requestId: string) => {
 						requestedTemplateId = requestId;
 						return realTemplate;
-					},
-				},
+					}
+				}
 			},
-			clickedRequest: { value: (item: IChatListItemTemplate) => clickedTemplate = item },
+			clickedRequest: { value: (item: IChatListItemTemplate) => (clickedTemplate = item) }
 		});
 
 		widget.handleRequestClick(stickyTemplate);
 
-		assert.deepStrictEqual({
-			revealedRequest,
-			requestedTemplateId,
-			clickedTemplate,
-		}, {
-			revealedRequest: request,
-			requestedTemplateId: request.id,
-			clickedTemplate: realTemplate,
-		});
+		assert.deepStrictEqual(
+			{
+				revealedRequest,
+				requestedTemplateId,
+				clickedTemplate
+			},
+			{
+				revealedRequest: request,
+				requestedTemplateId: request.id,
+				clickedTemplate: realTemplate
+			}
+		);
 	});
 
 	test('only unlocks request revision for edited user submissions', () => {
-		assert.deepStrictEqual([
-			shouldUnlockChatPetRequestRevision(false, false),
-			shouldUnlockChatPetRequestRevision(false, true),
-			shouldUnlockChatPetRequestRevision(true, false),
-			shouldUnlockChatPetRequestRevision(true, true),
-		], [false, false, false, true]);
+		assert.deepStrictEqual(
+			[
+				shouldUnlockChatPetRequestRevision(false, false),
+				shouldUnlockChatPetRequestRevision(false, true),
+				shouldUnlockChatPetRequestRevision(true, false),
+				shouldUnlockChatPetRequestRevision(true, true)
+			],
+			[false, false, false, true]
+		);
 	});
 
 	test('only unlocks queue or steering for queued user submissions', () => {
-		assert.deepStrictEqual([
-			shouldUnlockChatPetQueueOrSteeringMessage(false, undefined),
-			shouldUnlockChatPetQueueOrSteeringMessage(true, undefined),
-			shouldUnlockChatPetQueueOrSteeringMessage(false, ChatRequestQueueKind.Queued),
-			shouldUnlockChatPetQueueOrSteeringMessage(true, ChatRequestQueueKind.Queued),
-			shouldUnlockChatPetQueueOrSteeringMessage(true, ChatRequestQueueKind.Steering),
-		], [false, false, false, true, true]);
+		assert.deepStrictEqual(
+			[
+				shouldUnlockChatPetQueueOrSteeringMessage(false, undefined),
+				shouldUnlockChatPetQueueOrSteeringMessage(true, undefined),
+				shouldUnlockChatPetQueueOrSteeringMessage(false, ChatRequestQueueKind.Queued),
+				shouldUnlockChatPetQueueOrSteeringMessage(true, ChatRequestQueueKind.Queued),
+				shouldUnlockChatPetQueueOrSteeringMessage(true, ChatRequestQueueKind.Steering)
+			],
+			[false, false, false, true, true]
+		);
 	});
 
 	test('identifies only leading silent execute-immediately slash commands', () => {
-		const command = new ChatRequestSlashCommandPart(
-			new OffsetRange(0, 7),
-			new Range(1, 1, 1, 8),
-			{
-				command: 'models',
-				detail: 'Open models',
-				executeImmediately: true,
-				silent: true,
-				locations: [ChatAgentLocation.Chat],
-			},
-		);
-		const nonSilentCommand = new ChatRequestSlashCommandPart(
-			new OffsetRange(0, 5),
-			new Range(1, 1, 1, 6),
-			{
-				command: 'help',
-				detail: 'Show help',
-				executeImmediately: true,
-				silent: false,
-				locations: [ChatAgentLocation.Chat],
-			},
-		);
-		const delayedCommand = new ChatRequestSlashCommandPart(
-			new OffsetRange(0, 7),
-			new Range(1, 1, 1, 8),
-			{
-				command: 'rename',
-				detail: 'Rename chat',
-				executeImmediately: false,
-				silent: true,
-				locations: [ChatAgentLocation.Chat],
-			},
-		);
+		const command = new ChatRequestSlashCommandPart(new OffsetRange(0, 7), new Range(1, 1, 1, 8), {
+			command: 'models',
+			detail: 'Open models',
+			executeImmediately: true,
+			silent: true,
+			locations: [ChatAgentLocation.Chat]
+		});
+		const nonSilentCommand = new ChatRequestSlashCommandPart(new OffsetRange(0, 5), new Range(1, 1, 1, 6), {
+			command: 'help',
+			detail: 'Show help',
+			executeImmediately: true,
+			silent: false,
+			locations: [ChatAgentLocation.Chat]
+		});
+		const delayedCommand = new ChatRequestSlashCommandPart(new OffsetRange(0, 7), new Range(1, 1, 1, 8), {
+			command: 'rename',
+			detail: 'Rename chat',
+			executeImmediately: false,
+			silent: true,
+			locations: [ChatAgentLocation.Chat]
+		});
 		const prefix = new ChatRequestTextPart(new OffsetRange(0, 1), new Range(1, 1, 1, 2), ' ');
-		const shiftedCommand = new ChatRequestSlashCommandPart(
-			new OffsetRange(1, 8),
-			new Range(1, 2, 1, 9),
-			command.slashCommand,
-		);
+		const shiftedCommand = new ChatRequestSlashCommandPart(new OffsetRange(1, 8), new Range(1, 2, 1, 9), command.slashCommand);
 
-		assert.deepStrictEqual([
-			getImmediateSilentSlashCommandPart({ text: '/models', parts: [command] } satisfies IParsedChatRequest)?.slashCommand.command,
-			getImmediateSilentSlashCommandPart({ text: '/help', parts: [nonSilentCommand] } satisfies IParsedChatRequest)?.slashCommand.command,
-			getImmediateSilentSlashCommandPart({ text: '/rename', parts: [delayedCommand] } satisfies IParsedChatRequest)?.slashCommand.command,
-			getImmediateSilentSlashCommandPart({ text: ' /models', parts: [prefix, shiftedCommand] } satisfies IParsedChatRequest)?.slashCommand.command,
-		], [
-			'models',
-			undefined,
-			undefined,
-			undefined,
-		]);
+		assert.deepStrictEqual(
+			[
+				getImmediateSilentSlashCommandPart({ text: '/models', parts: [command] } satisfies IParsedChatRequest)?.slashCommand.command,
+				getImmediateSilentSlashCommandPart({ text: '/help', parts: [nonSilentCommand] } satisfies IParsedChatRequest)?.slashCommand.command,
+				getImmediateSilentSlashCommandPart({ text: '/rename', parts: [delayedCommand] } satisfies IParsedChatRequest)?.slashCommand.command,
+				getImmediateSilentSlashCommandPart({ text: ' /models', parts: [prefix, shiftedCommand] } satisfies IParsedChatRequest)?.slashCommand.command
+			],
+			['models', undefined, undefined, undefined]
+		);
 	});
 
 	test('input height changes update the budget without re-laying out the input', () => {
 		const calls: unknown[] = [];
 		const target = {
 			setInputPartMaxHeightOverride: (height: number | undefined) => calls.push(['setInputPartMaxHeightOverride', height]),
-			layoutForInputHeight: (height: number, width: number) => calls.push(['layoutForInputHeight', height, width]),
+			layoutForInputHeight: (height: number, width: number) => calls.push(['layoutForInputHeight', height, width])
 		};
 
 		layoutChatWidgetForInputHeight(target, 600, 420, 720);
 
 		assert.deepStrictEqual(calls, [
 			['setInputPartMaxHeightOverride', 600],
-			['layoutForInputHeight', 420, 720],
+			['layoutForInputHeight', 420, 720]
 		]);
 	});
 
@@ -1851,29 +2193,36 @@ suite('ChatWidget', () => {
 			chatSuggestNextWidget: { height: 0 },
 			inputPartDisposable: {
 				value: {
-					setMaxHeight: () => { },
-					layout: (width: number) => inputWidths.push(width),
+					setMaxHeight: () => {},
+					layout: (width: number) => inputWidths.push(width)
 				}
 			},
-			_layoutListForInputHeight: () => { },
-			_onDidLayout: { fire: ({ width }: { width: number }) => layoutWidths.push(width) },
+			_layoutListForInputHeight: () => {},
+			_onDidLayout: { fire: ({ width }: { width: number }) => layoutWidths.push(width) }
 		});
 
 		widget.layout(600, 1400);
 		widget.setMaximumWidth(Number.POSITIVE_INFINITY);
 		widget.layout(600, 1400);
 
-		assert.deepStrictEqual({ inputWidths, layoutWidths }, {
-			inputWidths: [950, 1400],
-			layoutWidths: [950, 1400],
-		});
+		assert.deepStrictEqual(
+			{ inputWidths, layoutWidths },
+			{
+				inputWidths: [950, 1400],
+				layoutWidths: [950, 1400]
+			}
+		);
 	});
 
 	function createRerenderWidget() {
 		const domNode = mainWindow.document.createElement('div');
 		let rerenders = 0;
 		const layoutHeights: number[] = [];
-		const discardingSlot = { set value(disposable: IDisposable | undefined) { disposable?.dispose(); } };
+		const discardingSlot = {
+			set value(disposable: IDisposable | undefined) {
+				disposable?.dispose();
+			}
+		};
 		const visible = observableValue('visible', true);
 		const widget: ChatWidget = Object.assign(Object.create(ChatWidget.prototype), {
 			_readOnly: false,
@@ -1881,32 +2230,32 @@ suite('ChatWidget', () => {
 			_visible: visible,
 			visibleChangeCount: 0,
 			viewOptions: { renderStyle: 'minimal' },
-			_readOnlyContextKey: { set: () => { } },
-			chatSuggestNextWidget: { hide: () => { }, height: 0 },
+			_readOnlyContextKey: { set: () => {} },
+			chatSuggestNextWidget: { hide: () => {}, height: 0 },
 			hasInputFocus: () => false,
-			setInputVisible: () => { },
-			renderChatSuggestNextWidget: () => { },
+			setInputVisible: () => {},
+			renderChatSuggestNextWidget: () => {},
 			bodyDimension: { width: 100, height: 100 },
 			_inputVisible: true,
 			_inputVisibleObs: observableValue('inputVisible', true),
-			inputPartDisposable: { value: { height: observableValue('inputHeight', 10), element: { offsetHeight: 10 }, setVisible: () => { } } },
+			inputPartDisposable: { value: { height: observableValue('inputHeight', 10), element: { offsetHeight: 10 }, setVisible: () => {} } },
 			listContainer: mainWindow.document.createElement('div'),
 			welcomeMessageContainer: mainWindow.document.createElement('div'),
 			visibilityTimeoutDisposable: discardingSlot,
 			visibilityAnimationFrameDisposable: discardingSlot,
-			_onDidChangeHeight: { fire: () => { } },
-			_onDidShow: { fire: () => { } },
-			_onDidHide: { fire: () => { } },
+			_onDidChangeHeight: { fire: () => {} },
+			_onDidShow: { fire: () => {} },
+			_onDidHide: { fire: () => {} },
 			listWidget: {
 				domNode,
 				isScrolledToBottom: false,
 				isAutoScrollHeld: false,
 				lastItem: undefined,
-				updateRendererOptions: () => { },
-				setVisible: () => { },
+				updateRendererOptions: () => {},
+				setVisible: () => {},
 				layout: (height: number) => layoutHeights.push(height),
-				rerender: () => rerenders++,
-			},
+				rerender: () => rerenders++
+			}
 		});
 		return { widget, domNode, layoutHeights, visible, rerenders: () => rerenders };
 	}
@@ -1919,27 +2268,34 @@ suite('ChatWidget', () => {
 			_readOnly: false,
 			_draftOnly: observableValue('draftOnly', false),
 			_visible: observableValue('visible', true),
-			_readOnlyContextKey: { set: () => { } },
-			chatSuggestNextWidget: { hide: () => { } },
+			_readOnlyContextKey: { set: () => {} },
+			chatSuggestNextWidget: { hide: () => {} },
 			hasInputFocus: () => false,
 			setInputVisible: (visible: boolean) => inputVisibility.push(visible),
-			renderChatSuggestNextWidget: () => { },
+			renderChatSuggestNextWidget: () => {},
 			listWidget: {
 				updateRendererOptions: (options: IChatListItemRendererOptions) => rendererOptions.push(options),
 				domNode: { isConnected: true, offsetHeight: 100 },
-				rerender: () => rerenders++,
-			},
+				rerender: () => rerenders++
+			}
 		});
 
 		widget.setReadOnly(true);
 		widget.setReadOnly(true, true);
 		widget.setReadOnly(false);
 
-		assert.deepStrictEqual({ rendererOptions, rerenders, inputVisibility }, {
-			rendererOptions: [{ editable: false, readOnly: true }, { editable: false, readOnly: true }, { editable: true, readOnly: false }],
-			rerenders: 2,
-			inputVisibility: [false, true, true],
-		});
+		assert.deepStrictEqual(
+			{ rendererOptions, rerenders, inputVisibility },
+			{
+				rendererOptions: [
+					{ editable: false, readOnly: true },
+					{ editable: false, readOnly: true },
+					{ editable: true, readOnly: false }
+				],
+				rerenders: 2,
+				inputVisibility: [false, true, true]
+			}
+		);
 	});
 
 	test('only rerenders the list when the read-only state changes what rows render', () => {
@@ -1992,7 +2348,7 @@ suite('ChatWidget', () => {
 		const model = upcastPartial<IChatModel>({
 			sessionResource: URI.parse('remote-agent-host-test:/session'),
 			isReadOnly: readOnly,
-			isInputBlocked: blocked,
+			isInputBlocked: blocked
 		});
 		const draftOnly = observableValue('draftOnly', false);
 		const widget: {
@@ -2003,21 +2359,21 @@ suite('ChatWidget', () => {
 			_draftOnly: draftOnly,
 			_inputVisibleObs: observableValue('inputVisible', true),
 			_visible: constObservable(false),
-			_readOnlyContextKey: { set: () => { } },
+			_readOnlyContextKey: { set: () => {} },
 			policyRequiresAgentHost: constObservable(false),
 			agentSessionsService: {
 				model: { onDidChangeSessions: sessionChanges.event },
-				getSession: () => ({ isArchived: () => archived }),
+				getSession: () => ({ isArchived: () => archived })
 			},
-			chatSuggestNextWidget: { hide: () => { } },
+			chatSuggestNextWidget: { hide: () => {} },
 			hasInputFocus: () => mainWindow.document.activeElement === input,
 			inputPartDisposable: { value: { element: inputContainer } },
-			renderChatSuggestNextWidget: () => { },
+			renderChatSuggestNextWidget: () => {},
 			listWidget: {
 				focusLastItem: () => -1,
 				focus: () => transcript.focus(),
-				updateRendererOptions: () => { },
-			},
+				updateRendererOptions: () => {}
+			}
 		});
 		const sessionArchived = widget.observeSessionArchived(model);
 		store.add(autorun(reader => widget.updateReadOnlyState(model, sessionArchived.read(reader), reader)));
@@ -2029,7 +2385,7 @@ suite('ChatWidget', () => {
 			focused: mainWindow.document.activeElement === input,
 			draftOnly: draftOnly.get(),
 			text: input.value,
-			selection: [input.selectionStart, input.selectionEnd],
+			selection: [input.selectionStart, input.selectionEnd]
 		});
 		const recorded = snapshot();
 		archived = true;
@@ -2046,19 +2402,23 @@ suite('ChatWidget', () => {
 
 		const draft = { visible: true, focused: true, draftOnly: true, text: 'Keep this draft', selection: [2, 6] };
 		const restricted = { ...draft, visible: false, focused: false, draftOnly: false };
-		assert.deepStrictEqual({ recorded, archivedWhileBlocked, unarchived, live, restricted: snapshot() }, {
-			recorded: draft,
-			archivedWhileBlocked: restricted,
-			unarchived: draft,
-			live: { ...draft, draftOnly: false },
-			restricted,
-		});
+		assert.deepStrictEqual(
+			{ recorded, archivedWhileBlocked, unarchived, live, restricted: snapshot() },
+			{
+				recorded: draft,
+				archivedWhileBlocked: restricted,
+				unarchived: draft,
+				live: { ...draft, draftOnly: false },
+				restricted
+			}
+		);
 	});
 
 	test('offline subagent composers inherit parent archive state without losing child restrictions', () => {
 		const parentResource = URI.parse('remote-agent-host-test:/session?owner=one');
 		const childResource = getSubagentEditorResource({
-			parentSessionResource: parentResource.toString(), chatResource: 'custom-chat:/opaque-worker',
+			parentSessionResource: parentResource.toString(),
+			chatResource: 'custom-chat:/opaque-worker'
 		});
 		assert.ok(childResource);
 		let parentArchived = true;
@@ -2067,7 +2427,9 @@ suite('ChatWidget', () => {
 		sessions.set(parentResource, { isArchived: () => parentArchived });
 		const sessionChanges = store.add(new Emitter<void>());
 		const model = upcastPartial<IChatModel>({
-			sessionResource: childResource, isReadOnly: constObservable(true), isInputBlocked: constObservable(true),
+			sessionResource: childResource,
+			isReadOnly: constObservable(true),
+			isInputBlocked: constObservable(true)
 		});
 		let inputState = { readOnly: false, keepInputVisible: false };
 		const widget: {
@@ -2077,9 +2439,9 @@ suite('ChatWidget', () => {
 			policyRequiresAgentHost: constObservable(false),
 			agentSessionsService: {
 				model: { onDidChangeSessions: sessionChanges.event },
-				getSession: (resource: URI) => sessions.get(resource),
+				getSession: (resource: URI) => sessions.get(resource)
 			},
-			setReadOnly: (readOnly: boolean, keepInputVisible: boolean) => inputState = { readOnly, keepInputVisible },
+			setReadOnly: (readOnly: boolean, keepInputVisible: boolean) => (inputState = { readOnly, keepInputVisible })
 		});
 		const archived = widget.observeSessionArchived(model);
 		store.add(autorun(reader => widget.updateReadOnlyState(model, archived.read(reader), reader)));
@@ -2099,7 +2461,7 @@ suite('ChatWidget', () => {
 			{ readOnly: true, keepInputVisible: false },
 			{ readOnly: true, keepInputVisible: true },
 			{ readOnly: true, keepInputVisible: false },
-			{ readOnly: true, keepInputVisible: false },
+			{ readOnly: true, keepInputVisible: false }
 		]);
 	});
 
@@ -2114,17 +2476,25 @@ suite('ChatWidget', () => {
 			setInputVisible: ChatWidget.prototype.setInputVisible,
 			inputPartDisposable: { value: { height: constObservable(10), element: inputElement } },
 			readOnlyBanner: {
-				get visible() { return bannerVisible; },
-				setVisible: (visible: boolean) => bannerVisible = visible,
+				get visible() {
+					return bannerVisible;
+				},
+				setVisible: (visible: boolean) => (bannerVisible = visible),
 				setContent: (content: IChatReadOnlyBannerContent) => {
 					message = content.message;
 					action = content.action as typeof action;
-				},
-			},
+				}
+			}
 		});
 		widget.setReadOnly(true, true, {
-			kind: 'live', message: 'Live history unavailable',
-			action: { label: 'Retry', run: async () => { retries++; } },
+			kind: 'live',
+			message: 'Live history unavailable',
+			action: {
+				label: 'Retry',
+				run: async () => {
+					retries++;
+				}
+			}
 		});
 		const failed = { inputVisible: !inputElement.classList.contains('chat-input-hidden'), bannerVisible, message, action: action?.label };
 		await action?.run();
@@ -2133,12 +2503,17 @@ suite('ChatWidget', () => {
 		widget.setReadOnly(true, true, undefined);
 		widget.setReadOnly(true, true, undefined);
 
-		assert.deepStrictEqual({ failed, reopening, inputVisible: !inputElement.classList.contains('chat-input-hidden'), bannerVisible, retries, layoutHeights }, {
-			failed: { inputVisible: true, bannerVisible: true, message: 'Live history unavailable', action: 'Retry' },
-			reopening: { inputVisible: true, bannerVisible: true, message: 'Reopening conversation...', action: undefined },
-			inputVisible: true, bannerVisible: false, retries: 1,
-			layoutHeights: [90 - CHAT_READ_ONLY_BANNER_HEIGHT, 90],
-		});
+		assert.deepStrictEqual(
+			{ failed, reopening, inputVisible: !inputElement.classList.contains('chat-input-hidden'), bannerVisible, retries, layoutHeights },
+			{
+				failed: { inputVisible: true, bannerVisible: true, message: 'Live history unavailable', action: 'Retry' },
+				reopening: { inputVisible: true, bannerVisible: true, message: 'Reopening conversation...', action: undefined },
+				inputVisible: true,
+				bannerVisible: false,
+				retries: 1,
+				layoutHeights: [90 - CHAT_READ_ONLY_BANNER_HEIGHT, 90]
+			}
+		);
 	});
 
 	test('applies read-only to rendered rows on the first layout after the list is attached', () => {
@@ -2190,20 +2565,29 @@ suite('ChatWidget', () => {
 		let archivedState = false;
 		let readOnlyUpdates = 0;
 		const local = upcastPartial<IChatModel>({
-			sessionResource: LocalChatSessionUri.forSession('old-local'), hasRequests: true,
-			isReadOnly: constObservable(false), isInputBlocked: policy,
+			sessionResource: LocalChatSessionUri.forSession('old-local'),
+			hasRequests: true,
+			isReadOnly: constObservable(false),
+			isInputBlocked: policy
 		});
 		const copilot = upcastPartial<IChatModel>({
-			sessionResource: URI.from({ scheme: SessionType.AgentHostCopilot, path: '/new' }), hasRequests: true,
-			isReadOnly: constObservable(false), isInputBlocked: constObservable(false),
+			sessionResource: URI.from({ scheme: SessionType.AgentHostCopilot, path: '/new' }),
+			hasRequests: true,
+			isReadOnly: constObservable(false),
+			isInputBlocked: constObservable(false)
 		});
 		const inline = upcastPartial<IChatModel>({
-			sessionResource: LocalChatSessionUri.forSession('inline'), initialLocation: ChatAgentLocation.EditorInline,
-			hasRequests: true, isReadOnly: constObservable(false), isInputBlocked: constObservable(false),
+			sessionResource: LocalChatSessionUri.forSession('inline'),
+			initialLocation: ChatAgentLocation.EditorInline,
+			hasRequests: true,
+			isReadOnly: constObservable(false),
+			isInputBlocked: constObservable(false)
 		});
 		const archived = upcastPartial<IChatModel>({
-			sessionResource: LocalChatSessionUri.forSession('archived'), hasRequests: true,
-			isReadOnly: constObservable(true), isInputBlocked: constObservable(false),
+			sessionResource: LocalChatSessionUri.forSession('archived'),
+			hasRequests: true,
+			isReadOnly: constObservable(true),
+			isInputBlocked: constObservable(false)
 		});
 		const selected = observableValue('selected', local);
 		const widget: {
@@ -2211,28 +2595,44 @@ suite('ChatWidget', () => {
 			updateReadOnlyState(model: IChatModel, archived: boolean, reader: IReader): void;
 			_viewModel: { sessionResource: URI; model: IChatModel };
 		} = Object.assign(Object.create(ChatWidget.prototype), {
-			_readOnly: false, _draftOnly: observableValue('draftOnly', false), _visible: constObservable(true),
-			_readOnlyContextKey: { set: () => { } }, policyRequiresAgentHost: policy, readOnlyBanner: banner, readOnlyBannerMessage: 'This chat is read-only',
+			_readOnly: false,
+			_draftOnly: observableValue('draftOnly', false),
+			_visible: constObservable(true),
+			_readOnlyContextKey: { set: () => {} },
+			policyRequiresAgentHost: policy,
+			readOnlyBanner: banner,
+			readOnlyBannerMessage: 'This chat is read-only',
 			agentSessionsService: {
 				model: { onDidChangeSessions: sessionChanges.event },
-				getSession: () => ({ isArchived: () => selected.get() === local && archivedState }),
+				getSession: () => ({ isArchived: () => selected.get() === local && archivedState })
 			},
-			chatSuggestNextWidget: { hide: () => { } }, hasInputFocus: () => false,
-			setInputVisible: () => { }, renderChatSuggestNextWidget: () => { },
-			listWidget: { updateRendererOptions: () => { readOnlyUpdates++; }, domNode: { isConnected: false } },
+			chatSuggestNextWidget: { hide: () => {} },
+			hasInputFocus: () => false,
+			setInputVisible: () => {},
+			renderChatSuggestNextWidget: () => {},
+			listWidget: {
+				updateRendererOptions: () => {
+					readOnlyUpdates++;
+				},
+				domNode: { isConnected: false }
+			},
 			inputPartDisposable: { value: { inputUri: URI.parse('vscode-chat-input:policy-banner') } },
-			viewOptions: {}, viewContext: {},
+			viewOptions: {},
+			viewContext: {}
 		});
-		store.add(autorun(reader => {
-			const model = selected.read(reader);
-			widget._viewModel = { sessionResource: model.sessionResource, model };
-			const archived = widget.observeSessionArchived(model);
-			reader.store.add(autorun(reader => widget.updateReadOnlyState(model, archived.read(reader), reader)));
-		}));
+		store.add(
+			autorun(reader => {
+				const model = selected.read(reader);
+				widget._viewModel = { sessionResource: model.sessionResource, model };
+				const archived = widget.observeSessionArchived(model);
+				reader.store.add(autorun(reader => widget.updateReadOnlyState(model, archived.read(reader), reader)));
+			})
+		);
 		const snapshot = () => ({
-			visible: banner.visible, text: banner.domNode.querySelector('.chat-readonly-banner-text')?.textContent,
+			visible: banner.visible,
+			text: banner.domNode.querySelector('.chat-readonly-banner-text')?.textContent,
 			action: banner.domNode.querySelector('a')?.textContent,
-			atTop: container.firstChild === banner.domNode,
+			atTop: container.firstChild === banner.domNode
 		});
 		const original = snapshot();
 		const initialUpdates = readOnlyUpdates;
@@ -2256,18 +2656,37 @@ suite('ChatWidget', () => {
 		sessionChanges.fire();
 		const removed = snapshot();
 		selected.set(archived, undefined);
-		assert.deepStrictEqual({ original, unrelatedUpdateChangedBanner, away, inlineUnderPolicy, returned, archivedUnderPolicy, otherProviderWhileArchived, archivedAfterRemoval, removed, archived: snapshot() }, {
-			original: { visible: true, text: 'This chat is read-only because your organization requires the new Copilot experience.', action: '', atTop: true },
-			unrelatedUpdateChangedBanner: false,
-			away: { visible: false, text: 'This chat is read-only', action: '', atTop: true },
-			inlineUnderPolicy: { visible: false, text: 'This chat is read-only', action: '', atTop: true },
-			returned: original,
-			archivedUnderPolicy: original,
-			otherProviderWhileArchived: { visible: false, text: 'This chat is read-only', action: '', atTop: true },
-			archivedAfterRemoval: { visible: false, text: 'This chat is read-only', action: '', atTop: true },
-			removed: { visible: false, text: 'This chat is read-only', action: '', atTop: true },
-			archived: { visible: true, text: 'This chat is read-only', action: '', atTop: true },
-		});
+		assert.deepStrictEqual(
+			{
+				original,
+				unrelatedUpdateChangedBanner,
+				away,
+				inlineUnderPolicy,
+				returned,
+				archivedUnderPolicy,
+				otherProviderWhileArchived,
+				archivedAfterRemoval,
+				removed,
+				archived: snapshot()
+			},
+			{
+				original: {
+					visible: true,
+					text: 'This chat is read-only because your organization requires the new Copilot experience.',
+					action: '',
+					atTop: true
+				},
+				unrelatedUpdateChangedBanner: false,
+				away: { visible: false, text: 'This chat is read-only', action: '', atTop: true },
+				inlineUnderPolicy: { visible: false, text: 'This chat is read-only', action: '', atTop: true },
+				returned: original,
+				archivedUnderPolicy: original,
+				otherProviderWhileArchived: { visible: false, text: 'This chat is read-only', action: '', atTop: true },
+				archivedAfterRemoval: { visible: false, text: 'This chat is read-only', action: '', atTop: true },
+				removed: { visible: false, text: 'This chat is read-only', action: '', atTop: true },
+				archived: { visible: true, text: 'This chat is read-only', action: '', atTop: true }
+			}
+		);
 	});
 
 	test('offers to restore an archived Agent Host session from the read-only banner', () => {
@@ -2279,62 +2698,94 @@ suite('ChatWidget', () => {
 		let archivedState = true;
 		const session = {
 			isArchived: () => archivedState,
-			setArchived: (archived: boolean) => { archivedState = archived; sessionChanges.fire(); },
+			setArchived: (archived: boolean) => {
+				archivedState = archived;
+				sessionChanges.fire();
+			}
 		};
 		const model = upcastPartial<IChatModel>({
-			sessionResource: URI.from({ scheme: SessionType.AgentHostCopilot, path: '/done' }), hasRequests: true,
-			isReadOnly: constObservable(false), isInputBlocked: constObservable(false),
+			sessionResource: URI.from({ scheme: SessionType.AgentHostCopilot, path: '/done' }),
+			hasRequests: true,
+			isReadOnly: constObservable(false),
+			isInputBlocked: constObservable(false)
 		});
 		const widget: {
 			observeSessionArchived(model: IChatModel): IObservable<boolean>;
 			updateReadOnlyState(model: IChatModel, archived: boolean, reader: IReader): void;
 		} = Object.assign(Object.create(ChatWidget.prototype), {
-			_readOnly: false, _draftOnly: observableValue('draftOnly', false), _visible: observableValue('visible', true),
-			_readOnlyContextKey: { set: () => { } }, policyRequiresAgentHost: constObservable(false),
-			readOnlyBanner: banner, readOnlyBannerMessage: 'This chat is read-only',
+			_readOnly: false,
+			_draftOnly: observableValue('draftOnly', false),
+			_visible: observableValue('visible', true),
+			_readOnlyContextKey: { set: () => {} },
+			policyRequiresAgentHost: constObservable(false),
+			readOnlyBanner: banner,
+			readOnlyBannerMessage: 'This chat is read-only',
 			archiveActionWording: constObservable(ChatSessionArchiveActionWording.MarkAsDone),
 			agentSessionsService: { model: { onDidChangeSessions: sessionChanges.event }, getSession: () => session },
-			chatSuggestNextWidget: { hide: () => { } }, hasInputFocus: () => false,
-			setInputVisible: () => { }, renderChatSuggestNextWidget: () => { },
-			listWidget: { updateRendererOptions: () => { }, domNode: { isConnected: false } },
+			chatSuggestNextWidget: { hide: () => {} },
+			hasInputFocus: () => false,
+			setInputVisible: () => {},
+			renderChatSuggestNextWidget: () => {},
+			listWidget: { updateRendererOptions: () => {}, domNode: { isConnected: false } },
 			_viewModel: { sessionResource: model.sessionResource, model },
-			viewOptions: {},
+			viewOptions: {}
 		});
 		const archived = widget.observeSessionArchived(model);
 		store.add(autorun(reader => widget.updateReadOnlyState(model, archived.read(reader), reader)));
 		const link = () => banner.domNode.querySelector<HTMLElement>('.chat-readonly-banner-action:not([hidden]) .monaco-link');
-		const snapshot = () => ({ visible: banner.visible, text: banner.domNode.querySelector('.chat-readonly-banner-text')?.textContent, action: link()?.textContent });
+		const snapshot = () => ({
+			visible: banner.visible,
+			text: banner.domNode.querySelector('.chat-readonly-banner-text')?.textContent,
+			action: link()?.textContent
+		});
 		const done = snapshot();
 		link()!.click();
 
-		assert.deepStrictEqual({ done, restored: snapshot(), archivedState }, {
-			done: { visible: true, text: 'Archived sessions are read-only.', action: 'Restore' },
-			restored: { visible: false, text: 'This chat is read-only', action: undefined },
-			archivedState: false,
-		});
+		assert.deepStrictEqual(
+			{ done, restored: snapshot(), archivedState },
+			{
+				done: { visible: true, text: 'Archived sessions are read-only.', action: 'Restore' },
+				restored: { visible: false, text: 'This chat is read-only', action: undefined },
+				archivedState: false
+			}
+		);
 	});
 
-	test('restoring an archived chat restores its archived session alone, keeping the chat\'s own archived state', () => {
+	test(`restoring an archived chat restores its archived session alone, keeping the chat's own archived state`, () => {
 		const parentResource = URI.parse('remote-agent-host-test:/session?owner=one');
 		const peerResource = getSubagentEditorResource({ parentSessionResource: parentResource.toString(), chatResource: 'custom-chat:/peer' });
 		assert.ok(peerResource);
 		const restore = (parentArchived: boolean) => {
-			const archived = new ResourceMap<boolean>([[parentResource, parentArchived], [peerResource, true]]);
-			const sessions = new ResourceMap([parentResource, peerResource].map(resource => [resource, {
-				isArchived: () => archived.get(resource)!,
-				setArchived: (value: boolean) => archived.set(resource, value),
-			}] as const));
+			const archived = new ResourceMap<boolean>([
+				[parentResource, parentArchived],
+				[peerResource, true]
+			]);
+			const sessions = new ResourceMap(
+				[parentResource, peerResource].map(
+					resource =>
+						[
+							resource,
+							{
+								isArchived: () => archived.get(resource)!,
+								setArchived: (value: boolean) => archived.set(resource, value)
+							}
+						] as const
+				)
+			);
 			const widget: { restoreArchivedSession(resource: URI): void } = Object.assign(Object.create(ChatWidget.prototype), {
-				agentSessionsService: { getSession: (resource: URI) => sessions.get(resource) },
+				agentSessionsService: { getSession: (resource: URI) => sessions.get(resource) }
 			});
 			widget.restoreArchivedSession(peerResource);
 			return { parent: archived.get(parentResource), peer: archived.get(peerResource) };
 		};
 
-		assert.deepStrictEqual({ bothArchived: restore(true), peerArchived: restore(false) }, {
-			bothArchived: { parent: false, peer: true },
-			peerArchived: { parent: false, peer: false },
-		});
+		assert.deepStrictEqual(
+			{ bothArchived: restore(true), peerArchived: restore(false) },
+			{
+				bothArchived: { parent: false, peer: true },
+				peerArchived: { parent: false, peer: false }
+			}
+		);
 	});
 
 	test('read-only banner disables its action while it is running', async () => {
@@ -2344,7 +2795,16 @@ suite('ChatWidget', () => {
 		const banner = store.add(instantiation.createInstance(ChatReadOnlyBanner));
 		const pending = new DeferredPromise<void>();
 		let calls = 0;
-		banner.setContent({ message: 'This chat is read-only', action: { label: 'Move to Copilot', run: () => { calls++; return pending.p; } } });
+		banner.setContent({
+			message: 'This chat is read-only',
+			action: {
+				label: 'Move to Copilot',
+				run: () => {
+					calls++;
+					return pending.p;
+				}
+			}
+		});
 		banner.setVisible(true);
 		const link = banner.domNode.querySelector('a')!;
 		const snapshot = () => ({ calls, disabled: link.getAttribute('aria-disabled'), tabIndex: link.tabIndex });
@@ -2355,11 +2815,14 @@ suite('ChatWidget', () => {
 		const finished = snapshot();
 		link.click();
 		await pending.p;
-		assert.deepStrictEqual({ running, finished, retried: snapshot() }, {
-			running: { calls: 1, disabled: 'true', tabIndex: -1 },
-			finished: { calls: 1, disabled: 'false', tabIndex: 0 },
-			retried: { calls: 2, disabled: 'false', tabIndex: 0 },
-		});
+		assert.deepStrictEqual(
+			{ running, finished, retried: snapshot() },
+			{
+				running: { calls: 1, disabled: 'true', tabIndex: -1 },
+				finished: { calls: 1, disabled: 'false', tabIndex: 0 },
+				retried: { calls: 2, disabled: 'false', tabIndex: 0 }
+			}
+		);
 	});
 
 	test('draft input events include IME and exclude focus, restored content, and restored attachments', async () => {
@@ -2372,24 +2835,30 @@ suite('ChatWidget', () => {
 		const draftChanged = store.add(new Emitter<void>());
 		let changes = 0;
 		store.add(draftChanged.event(() => changes++));
-		const input: { _isSyncingToOrFromInputModel: boolean; _createDraftChangeListeners(): DisposableStore; restoreAttachments: ChatInputPart['restoreAttachments'] } = Object.assign(Object.create(ChatInputPart.prototype), {
+		const input: {
+			_isSyncingToOrFromInputModel: boolean;
+			_createDraftChangeListeners(): DisposableStore;
+			restoreAttachments: ChatInputPart['restoreAttachments'];
+		} = Object.assign(Object.create(ChatInputPart.prototype), {
 			_inputEditor: {
 				onDidType: typed.event,
 				onDidPaste: pasted.event,
 				onDidCompositionEnd: compositionEnded.event,
 				onDidFocusEditorText: focused.event,
-				onDidChangeModelContent: contentChanged.event,
+				onDidChangeModelContent: contentChanged.event
 			},
 			_attachmentModel: {
 				onDidChange: attachments.event,
-				clearAndSetContext: (...added: IChatAttachmentChangeEvent['added']) => attachments.fire({ added, deleted: [], updated: [] }),
+				clearAndSetContext: (...added: IChatAttachmentChangeEvent['added']) => attachments.fire({ added, deleted: [], updated: [] })
 			},
 			_onDidChangeDraft: draftChanged,
-			_isSyncingToOrFromInputModel: true,
+			_isSyncingToOrFromInputModel: true
 		});
 		const listeners = store.add(input._createDraftChangeListeners());
 		const added: IChatAttachmentChangeEvent = {
-			added: [{ kind: 'file', id: 'file', name: 'file', value: URI.file('/file') }], deleted: [], updated: [],
+			added: [{ kind: 'file', id: 'file', name: 'file', value: URI.file('/file') }],
+			deleted: [],
+			updated: []
 		};
 		focused.fire();
 		contentChanged.fire();
@@ -2411,7 +2880,10 @@ suite('ChatWidget', () => {
 		compositionEnded.fire();
 		attachments.fire(added);
 
-		assert.deepStrictEqual({ restored, recalled, composedWithIme, composed, disposed: changes }, { restored: 0, recalled: 0, composedWithIme: 1, composed: 4, disposed: 4 });
+		assert.deepStrictEqual(
+			{ restored, recalled, composedWithIme, composed, disposed: changes },
+			{ restored: 0, recalled: 0, composedWithIme: 1, composed: 4, disposed: 4 }
+		);
 	});
 
 	test('a visible read-only composer refuses send and queue operations', async () => {
@@ -2427,17 +2899,20 @@ suite('ChatWidget', () => {
 		const widget: ChatWidget = Object.assign(Object.create(ChatWidget.prototype), {
 			bodyDimension: { width: 800, height: 600 },
 			listWidget: {
-				updateRendererOptions: (options: IChatListItemRendererOptions) => rendererOptions.push(options),
+				updateRendererOptions: (options: IChatListItemRendererOptions) => rendererOptions.push(options)
 			},
-			_layoutListForInputHeight: () => layouts++,
+			_layoutListForInputHeight: () => layouts++
 		});
 
 		widget.setContentHorizontalPadding(88);
 
-		assert.deepStrictEqual({ rendererOptions, layouts }, {
-			rendererOptions: [{ contentHorizontalPadding: 88 }],
-			layouts: 1,
-		});
+		assert.deepStrictEqual(
+			{ rendererOptions, layouts },
+			{
+				rendererOptions: [{ contentHorizontalPadding: 88 }],
+				layouts: 1
+			}
+		);
 	});
 
 	test('captures and restores transcript scroll state', () => {
@@ -2462,7 +2937,7 @@ suite('ChatWidget', () => {
 				}
 				this.scrollTop = 640;
 				return true;
-			},
+			}
 		};
 		const widget: ChatWidget = Object.assign(Object.create(ChatWidget.prototype), { listWidget });
 
@@ -2475,21 +2950,24 @@ suite('ChatWidget', () => {
 		const legacyScrollTop = listWidget.scrollTop;
 		widget.restoreViewState({ scrollTop: 200, isAtBottom: true });
 
-		assert.deepStrictEqual({
-			scrolledUp,
-			anchoredScrollTop,
-			removedAnchorScrollTop,
-			legacyScrollTop,
-			atBottom: widget.getViewState(),
-			revealed,
-		}, {
-			scrolledUp: { scrollTop: 200, isAtBottom: false, scrollAnchor: anchor },
-			anchoredScrollTop: 640,
-			removedAnchorScrollTop: 350,
-			legacyScrollTop: 450,
-			atBottom: { scrollTop: 700, isAtBottom: true, scrollAnchor: undefined },
-			revealed: [anchor, removed],
-		});
+		assert.deepStrictEqual(
+			{
+				scrolledUp,
+				anchoredScrollTop,
+				removedAnchorScrollTop,
+				legacyScrollTop,
+				atBottom: widget.getViewState(),
+				revealed
+			},
+			{
+				scrolledUp: { scrollTop: 200, isAtBottom: false, scrollAnchor: anchor },
+				anchoredScrollTop: 640,
+				removedAnchorScrollTop: 350,
+				legacyScrollTop: 450,
+				atBottom: { scrollTop: 700, isAtBottom: true, scrollAnchor: undefined },
+				revealed: [anchor, removed]
+			}
+		);
 	});
 
 	test('prompt timeline width follows explicit widget layout', () => {
@@ -2497,11 +2975,7 @@ suite('ChatWidget', () => {
 		const host = document.createElement('div');
 		Object.defineProperty(host, 'clientWidth', { value: 320 });
 		const widths: number[] = [];
-		const observation = observePromptTimelineHostWidth(
-			{ onDidLayout: onDidLayout.event },
-			host,
-			{ setHostWidth: width => widths.push(width) },
-		);
+		const observation = observePromptTimelineHostWidth({ onDidLayout: onDidLayout.event }, host, { setHostWidth: width => widths.push(width) });
 
 		onDidLayout.fire({ width: 480, height: 600 });
 		observation.dispose();
@@ -2512,7 +2986,6 @@ suite('ChatWidget', () => {
 });
 
 suite('ChatWidget - acceptInput submission', () => {
-
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 
 	function createSession(resource: URI) {
@@ -2530,7 +3003,7 @@ suite('ChatWidget - acceptInput submission', () => {
 			isInputBlocked,
 			inputModel: upcastPartial<IChatModel['inputModel']>({ setState: inputModel.setState }),
 			getRequests: () => [upcastPartial<IChatRequestModel>({ id: 'existing-request' })],
-			getPendingRequests: () => [],
+			getPendingRequests: () => []
 		});
 		const viewModel = upcastPartial<ChatViewModel>({ model, sessionResource: resource, getItems: () => [] });
 		store.add(toDisposable(() => clearChatMarks(resource)));
@@ -2569,8 +3042,8 @@ suite('ChatWidget - acceptInput submission', () => {
 			attachmentModel: upcastPartial<IChatWidget['attachmentModel']>({ attachments: [] }),
 			selectedToolsModel: upcastPartial<ChatInputPart['selectedToolsModel']>({
 				entriesMap: observableValue('tools', ToolAndToolSetEnablementMap.fromEntries([])),
-				userSelectedTools: observableValue('userSelectedTools', {}),
-			}),
+				userSelectedTools: observableValue('userSelectedTools', {})
+			})
 		});
 		input.getAttachedContext.returns(attachments);
 		input.getAttachedAndImplicitContext.returns(attachments);
@@ -2585,14 +3058,14 @@ suite('ChatWidget - acceptInput submission', () => {
 			session: original.model,
 			onDidChange: store.add(new Emitter<ChatResponseModelChangeReason>()).event,
 			response: upcastPartial<IChatResponseModel['response']>({ value: [] }),
-			isComplete: true,
+			isComplete: true
 		});
 		const sent: ChatSendResultSent = {
 			kind: 'sent',
 			data: upcastPartial<IChatSendRequestData>({
 				responseCreatedPromise: Promise.resolve(response),
-				responseCompletePromise: Promise.resolve(),
-			}),
+				responseCompletePromise: Promise.resolve()
+			})
 		};
 		chatService.sendRequest.resolves(sent);
 		const chatSubmitRequestHandlerService = mockObject<IChatSubmitRequestHandlerService>()();
@@ -2602,16 +3075,26 @@ suite('ChatWidget - acceptInput submission', () => {
 		chatAttachmentResolveService.resolveDirectoryImages.resolves([]);
 		const parser = upcastPartial<ChatRequestParser>({
 			parseChatRequest: () => parsedInput,
-			parseChatRequestWithReferences: () => parsedInput,
+			parseChatRequestWithReferences: () => parsedInput
 		});
 		const instantiationService = mockObject<IInstantiationService>()();
 		instantiationService.createInstance.callsFake((ctor: typeof ChatUserInteraction | typeof ChatRequestParser, options?: IChatUserInteractionOptions) =>
-			ctor === ChatUserInteraction ? (createInteraction?.(options!) ?? new ChatUserInteraction(options!, NullTelemetryService, new NullLogService(), {
-				_serviceBrand: undefined,
-				begin: () => ({ rendererId: 'test', interactionOrdinal: 1 }),
-				report: () => { },
-				flush: async () => ({ schemaVersion: 1, started: 0, completed: 0, failed: 0 }),
-			}, upcastPartial<ILanguageModelsService>({ lookupLanguageModel: () => undefined }))) : parser);
+			ctor === ChatUserInteraction
+				? (createInteraction?.(options!) ??
+					new ChatUserInteraction(
+						options!,
+						NullTelemetryService,
+						new NullLogService(),
+						{
+							_serviceBrand: undefined,
+							begin: () => ({ rendererId: 'test', interactionOrdinal: 1 }),
+							report: () => {},
+							flush: async () => ({ schemaVersion: 1, started: 0, completed: 0, failed: 0 })
+						},
+						upcastPartial<ILanguageModelsService>({ lookupLanguageModel: () => undefined })
+					))
+				: parser
+		);
 		const viewOptions: IChatWidgetViewOptions = {};
 		const configurationService = new TestConfigurationService();
 		const inputPartDisposable = store.add(new MutableDisposable<ChatInputPart>());
@@ -2647,16 +3130,50 @@ suite('ChatWidget - acceptInput submission', () => {
 			dialogService: { value: mockObject<IDialogService>()() },
 			instantiationService: { value: instantiationService },
 			chatTipService: { value: mockObject<IChatTipService>()() },
-			chatPetService: { value: { unlockAchievement: () => { } } },
-			chatAccessibilityService: { value: { acceptRequest: () => { }, acceptResponse: () => { } } },
-			logService: { value: { debug: () => { } } },
+			chatPetService: { value: { unlockAchievement: () => {} } },
+			chatAccessibilityService: { value: { acceptRequest: () => {}, acceptResponse: () => {} } },
+			logService: { value: { debug: () => {} } },
 			telemetryService: { value: NullTelemetryService },
-			listWidget: { value: { domNode: dom.$('div'), setScrollLock: () => { }, updateRendererOptions: () => { }, rerender: () => { }, getTemplateDataForRequestId: () => undefined } },
-			updateChatViewVisibility: { value: () => { } },
-			_maybeStartGoalSummary: { value: () => { } },
+			listWidget: {
+				value: {
+					domNode: dom.$('div'),
+					setScrollLock: () => {},
+					updateRendererOptions: () => {},
+					rerender: () => {},
+					getTemplateDataForRequestId: () => undefined
+				}
+			},
+			updateChatViewVisibility: { value: () => {} },
+			_maybeStartGoalSummary: { value: () => {} }
 		});
 		const options: IChatAcceptInputOptions = { preserveInput: true };
-		return { widget, widgetStore, viewOptions, options, original, input, inputPartDisposable, configurationService, editorService, chatService, chatWidgetService, chatSessionsService, chatSubmitRequestHandlerService, customizationHarnessService, parser, parts, parsedInput, pasteController, policyRequiresAgentHost, contextKeyService, attachments, contribs, response, sent, acceptedRequests };
+		return {
+			widget,
+			widgetStore,
+			viewOptions,
+			options,
+			original,
+			input,
+			inputPartDisposable,
+			configurationService,
+			editorService,
+			chatService,
+			chatWidgetService,
+			chatSessionsService,
+			chatSubmitRequestHandlerService,
+			customizationHarnessService,
+			parser,
+			parts,
+			parsedInput,
+			pasteController,
+			policyRequiresAgentHost,
+			contextKeyService,
+			attachments,
+			contribs,
+			response,
+			sent,
+			acceptedRequests
+		};
 	}
 
 	for (const customHandler of [false, true]) {
@@ -2678,7 +3195,7 @@ suite('ChatWidget - acceptInput submission', () => {
 				waitingForPaste: fixture.pasteController.finishedPaste.calledOnce,
 				requests: fixture.chatService.sendRequest.callCount,
 				accepted: fixture.input.acceptInput.callCount,
-				handled: submissions.length,
+				handled: submissions.length
 			};
 			fixture.parsedInput.text = 'Explain pasted text';
 			fixture.attachments.add({ kind: 'file', id: 'pasted-file', name: 'file.ts', value: URI.file('/workspace/file.ts') });
@@ -2689,10 +3206,13 @@ suite('ChatWidget - acceptInput submission', () => {
 				submissions.push({ text: call.args[1], attachments: options.attachedContext?.map(entry => entry.id) ?? [] });
 			}
 
-			assert.deepStrictEqual({ pending, submissions }, {
-				pending: { waitingForPaste: true, requests: 0, accepted: 0, handled: 0 },
-				submissions: [{ text: 'Explain pasted text', attachments: ['pasted-file'] }],
-			});
+			assert.deepStrictEqual(
+				{ pending, submissions },
+				{
+					pending: { waitingForPaste: true, requests: 0, accepted: 0, handled: 0 },
+					submissions: [{ text: 'Explain pasted text', attachments: ['pasted-file'] }]
+				}
+			);
 		});
 	}
 
@@ -2702,10 +3222,13 @@ suite('ChatWidget - acceptInput submission', () => {
 		fixture.pasteController.finishedPaste.returns(paste.p);
 		try {
 			await fixture.widget.acceptInput('Background continuation', fixture.options);
-			assert.deepStrictEqual({
-				waited: fixture.pasteController.finishedPaste.called,
-				message: fixture.chatService.sendRequest.firstCall.args[1],
-			}, { waited: false, message: 'Background continuation' });
+			assert.deepStrictEqual(
+				{
+					waited: fixture.pasteController.finishedPaste.called,
+					message: fixture.chatService.sendRequest.firstCall.args[1]
+				},
+				{ waited: false, message: 'Background continuation' }
+			);
 		} finally {
 			await paste.complete(true);
 		}
@@ -2716,14 +3239,22 @@ suite('ChatWidget - acceptInput submission', () => {
 			const fixture = createSubmissionWidget(undefined, 'Original input');
 			const entered = new DeferredPromise<void>();
 			const released = new DeferredPromise<void>();
-			const wait = async () => { entered.complete(); await released.p; };
+			const wait = async () => {
+				entered.complete();
+				await released.p;
+			};
 			if (phase === 'save') {
 				fixture.editorService.saveAll.callsFake(async () => {
 					await wait();
 					return { success: true, editors: [] };
 				});
 			} else {
-				Object.defineProperty(fixture.widget, '_resolveDirectoryImageAttachments', { value: async () => { await wait(); return []; } });
+				Object.defineProperty(fixture.widget, '_resolveDirectoryImageAttachments', {
+					value: async () => {
+						await wait();
+						return [];
+					}
+				});
 			}
 			const validated: string[] = [];
 			let scheduling = false;
@@ -2740,10 +3271,15 @@ suite('ChatWidget - acceptInput submission', () => {
 			fixture.parsedInput.text = 'Scheduled input';
 			released.complete();
 			await rejected;
-			assert.deepStrictEqual({
-				validated, sent: fixture.chatService.sendRequest.callCount,
-				accepted: fixture.input.acceptInput.callCount, input: fixture.parsedInput.text,
-			}, { validated: ['Original input'], sent: 0, accepted: 0, input: 'Scheduled input' });
+			assert.deepStrictEqual(
+				{
+					validated,
+					sent: fixture.chatService.sendRequest.callCount,
+					accepted: fixture.input.acceptInput.callCount,
+					input: fixture.parsedInput.text
+				},
+				{ validated: ['Original input'], sent: 0, accepted: 0, input: 'Scheduled input' }
+			);
 		});
 	}
 
@@ -2752,17 +3288,20 @@ suite('ChatWidget - acceptInput submission', () => {
 		fixture.pasteController.finishedPaste.rejects(new Error('Paste failed'));
 
 		await assert.rejects(fixture.widget.acceptInput(), /Paste failed/);
-		assert.deepStrictEqual({
-			requests: fixture.chatService.sendRequest.callCount,
-			accepted: fixture.input.acceptInput.callCount,
-		}, { requests: 0, accepted: 0 });
+		assert.deepStrictEqual(
+			{
+				requests: fixture.chatService.sendRequest.callCount,
+				accepted: fixture.input.acceptInput.callCount
+			},
+			{ requests: 0, accepted: 0 }
+		);
 	});
 
 	for (const phase of ['provide', 'resolve'] as const) {
 		test(`does not send when editing the same composer cancels paste during ${phase}`, async () => {
 			const fixture = createSubmissionWidget();
 			await withAsyncTestCodeEditor('Explain ', {}, async (editor, _viewModel, instantiationService) => {
-				instantiationService.stub(createDecorator<{ add(): () => void }>('IEditorCancelService'), { add: () => () => { } });
+				instantiationService.stub(createDecorator<{ add(): () => void }>('IEditorCancelService'), { add: () => () => {} });
 				instantiationService.stub(IActionWidgetService, {});
 				instantiationService.stub(IQuickInputService, {});
 				instantiationService.stub(IProgressService, {});
@@ -2788,13 +3327,13 @@ suite('ChatWidget - acceptInput submission', () => {
 						if (token.isCancellationRequested) {
 							return undefined;
 						}
-						return { edits: [{ title: 'Image', insertText: '', kind }], dispose: () => { } };
+						return { edits: [{ title: 'Image', insertText: '', kind }], dispose: () => {} };
 					},
 					async resolveDocumentPasteEdit(edit) {
 						entered.complete();
 						await finish.p;
 						return edit;
-					},
+					}
 				};
 				const dataTransfer = new VSDataTransfer();
 				dataTransfer.append('image/png', createStringDataTransferItem('image'));
@@ -2807,12 +3346,15 @@ suite('ChatWidget - acceptInput submission', () => {
 				await finish.complete();
 				await sending;
 
-				assert.deepStrictEqual({
-					draft: editor.getValue(),
-					requests: fixture.chatService.sendRequest.callCount,
-					accepted: fixture.input.acceptInput.callCount,
-					applied: bulkEditService.apply.callCount,
-				}, { draft: 'Changed draft', requests: 0, accepted: 0, applied: 0 });
+				assert.deepStrictEqual(
+					{
+						draft: editor.getValue(),
+						requests: fixture.chatService.sendRequest.callCount,
+						accepted: fixture.input.acceptInput.callCount,
+						applied: bulkEditService.apply.callCount
+					},
+					{ draft: 'Changed draft', requests: 0, accepted: 0, applied: 0 }
+				);
 			});
 		});
 	}
@@ -2823,9 +3365,7 @@ suite('ChatWidget - acceptInput submission', () => {
 			const paste = new DeferredPromise<boolean>();
 			fixture.pasteController.finishedPaste.returns(paste.p);
 			const sending = fixture.widget.acceptInput();
-			const settled = change === 'blocked'
-				? sending
-				: assert.rejects(sending, CancellationError);
+			const settled = change === 'blocked' ? sending : assert.rejects(sending, CancellationError);
 			switch (change) {
 				case 'session':
 					Object.defineProperty(fixture.widget, '_viewModel', { value: createSession(URI.parse('test:/other-session')).viewModel });
@@ -2843,10 +3383,13 @@ suite('ChatWidget - acceptInput submission', () => {
 			await paste.complete(true);
 			await settled;
 
-			assert.deepStrictEqual({
-				requests: fixture.chatService.sendRequest.callCount,
-				accepted: fixture.input.acceptInput.callCount,
-			}, { requests: 0, accepted: 0 });
+			assert.deepStrictEqual(
+				{
+					requests: fixture.chatService.sendRequest.callCount,
+					accepted: fixture.input.acceptInput.callCount
+				},
+				{ requests: 0, accepted: 0 }
+			);
 		});
 	}
 
@@ -2882,12 +3425,15 @@ suite('ChatWidget - acceptInput submission', () => {
 				await held.complete({ outcome: handled ? ChatSubmitRequestOutcome.Handled : ChatSubmitRequestOutcome.Continue, held: true });
 				await sending;
 
-				assert.deepStrictEqual({
-					asked,
-					requests: fixture.chatService.sendRequest.callCount,
-					accepted: fixture.input.acceptInput.callCount,
-					inputCleared: fixture.input.setValue.callCount,
-				}, { asked: 1, requests: 0, accepted: 0, inputCleared: 0 });
+				assert.deepStrictEqual(
+					{
+						asked,
+						requests: fixture.chatService.sendRequest.callCount,
+						accepted: fixture.input.acceptInput.callCount,
+						inputCleared: fixture.input.setValue.callCount
+					},
+					{ asked: 1, requests: 0, accepted: 0, inputCleared: 0 }
+				);
 			});
 		}
 	}
@@ -2899,11 +3445,18 @@ suite('ChatWidget - acceptInput submission', () => {
 		const first = fixture.widget.acceptInput();
 		await timeout(0);
 		await fixture.widget.acceptInput();
-		const whileHeld = { asked: fixture.chatSubmitRequestHandlerService.tryHandle.callCount, requests: fixture.chatService.sendRequest.callCount, inputCleared: fixture.input.setValue.callCount };
+		const whileHeld = {
+			asked: fixture.chatSubmitRequestHandlerService.tryHandle.callCount,
+			requests: fixture.chatService.sendRequest.callCount,
+			inputCleared: fixture.input.setValue.callCount
+		};
 		await held.complete({ outcome: ChatSubmitRequestOutcome.Continue, held: true });
 		await first;
 
-		assert.deepStrictEqual({ whileHeld, requests: fixture.chatService.sendRequest.callCount }, { whileHeld: { asked: 1, requests: 0, inputCleared: 0 }, requests: 1 });
+		assert.deepStrictEqual(
+			{ whileHeld, requests: fixture.chatService.sendRequest.callCount },
+			{ whileHeld: { asked: 1, requests: 0, inputCleared: 0 }, requests: 1 }
+		);
 	});
 
 	test('text edited and submitted again while a submit handler holds the draft is kept, and sent once when submitted after', async () => {
@@ -2920,7 +3473,10 @@ suite('ChatWidget - acceptInput submission', () => {
 		fixture.chatSubmitRequestHandlerService.tryHandle.resolves({ outcome: ChatSubmitRequestOutcome.Continue });
 		await fixture.widget.acceptInput();
 
-		assert.deepStrictEqual({ afterHold, sent: fixture.chatService.sendRequest.getCalls().map(call => call.args[1]) }, { afterHold: { requests: 0, inputCleared: 0 }, sent: ['Edited while held'] });
+		assert.deepStrictEqual(
+			{ afterHold, sent: fixture.chatService.sendRequest.getCalls().map(call => call.args[1]) },
+			{ afterHold: { requests: 0, inputCleared: 0 }, sent: ['Edited while held'] }
+		);
 	});
 
 	test('a submission a submit handler cancels is neither sent nor cleared', async () => {
@@ -2928,7 +3484,10 @@ suite('ChatWidget - acceptInput submission', () => {
 		fixture.chatSubmitRequestHandlerService.tryHandle.resolves({ outcome: ChatSubmitRequestOutcome.Cancelled });
 		await fixture.widget.acceptInput();
 
-		assert.deepStrictEqual({ requests: fixture.chatService.sendRequest.callCount, inputCleared: fixture.input.setValue.callCount }, { requests: 0, inputCleared: 0 });
+		assert.deepStrictEqual(
+			{ requests: fixture.chatService.sendRequest.callCount, inputCleared: fixture.input.setValue.callCount },
+			{ requests: 0, inputCleared: 0 }
+		);
 	});
 
 	test('a submission a submit handler answers without holding it is sent as it answers, without checking what changed meanwhile', async () => {
@@ -2944,7 +3503,16 @@ suite('ChatWidget - acceptInput submission', () => {
 		assert.deepStrictEqual({ requests: fixture.chatService.sendRequest.callCount }, { requests: 1 });
 	});
 
-	for (const scenario of ['latest', 'unchanged', 'fallback', 'older', 'queued', 'rejected', 'composer configuration changed', 'composer model switched back'] as const) {
+	for (const scenario of [
+		'latest',
+		'unchanged',
+		'fallback',
+		'older',
+		'queued',
+		'rejected',
+		'composer configuration changed',
+		'composer model switched back'
+	] as const) {
 		test(`inline edit model selection on resubmit (${scenario})`, async () => {
 			const fixture = createSubmissionWidget();
 			await fixture.configurationService.setUserConfiguration('chat.editRequests', 'inline');
@@ -2953,13 +3521,14 @@ suite('ChatWidget - acceptInput submission', () => {
 			const mainConfiguration = { thinkingLevel: 'medium', contextSize: 272000 };
 			const editedConfiguration = { thinkingLevel: 'high', contextSize: 1000000 };
 			const keepsEditedModel = scenario === 'latest' || scenario === 'older';
-			const expectedComposerConfiguration = scenario === 'composer configuration changed' ? { ...mainConfiguration, thinkingLevel: 'low' } : mainConfiguration;
+			const expectedComposerConfiguration =
+				scenario === 'composer configuration changed' ? { ...mainConfiguration, thinkingLevel: 'low' } : mainConfiguration;
 			const mainModeInfo: ChatInputPart['currentModeInfo'] = {
 				kind: ChatModeKind.Ask,
 				isBuiltin: true,
 				modeInstructions: undefined,
 				telemetryModeId: 'ask',
-				applyCodeBlockSuggestionId: undefined,
+				applyCodeBlockSuggestionId: undefined
 			};
 			const editedModeInfo: ChatInputPart['currentModeInfo'] = {
 				kind: ChatModeKind.Agent,
@@ -2967,7 +3536,7 @@ suite('ChatWidget - acceptInput submission', () => {
 				modeInstructions: { uri: URI.file('/agents/edited.agent.md'), name: 'Edited Agent', content: 'Edited instructions', toolReferences: [] },
 				telemetryModeId: 'custom',
 				applyCodeBlockSuggestionId: undefined,
-				permissionLevel: ChatPermissionLevel.Assisted,
+				permissionLevel: ChatPermissionLevel.Assisted
 			};
 			const mainMode = constObservable(upcastPartial<IChatMode>({ id: 'ask' }));
 			const editedMode = constObservable(upcastPartial<IChatMode>({ id: 'edited-agent', agents: constObservable(['edited-subagent']) }));
@@ -2978,7 +3547,7 @@ suite('ChatWidget - acceptInput submission', () => {
 			Object.defineProperties(fixture.input, {
 				currentLanguageModel: { get: () => composerModelId },
 				currentModeInfo: { value: mainModeInfo },
-				currentModeObs: { value: mainMode },
+				currentModeObs: { value: mainMode }
 			});
 			fixture.input.getModelConfiguration.returns(mainConfiguration);
 			fixture.input.switchModelByIdentifier.callsFake((id, _storeSelection, _userAction, configuration) => {
@@ -2987,9 +3556,13 @@ suite('ChatWidget - acceptInput submission', () => {
 				return true;
 			});
 			fixture.inputPartDisposable.value = upcastPartial<ChatInputPart>({
-				get currentLanguageModel() { return composerModelId; },
-				get modelSelectionRevision() { return composerModelSelectionRevision; },
-				dnd: upcastPartial<ChatInputPart['dnd']>({ setDisabledOverlay: () => { } }),
+				get currentLanguageModel() {
+					return composerModelId;
+				},
+				get modelSelectionRevision() {
+					return composerModelSelectionRevision;
+				},
+				dnd: upcastPartial<ChatInputPart['dnd']>({ setDisabledOverlay: () => {} }),
 				clearToolConfirmationCarousel: fixture.input.clearToolConfirmationCarousel,
 				toggleChatInputOverlay: fixture.input.toggleChatInputOverlay,
 				setEditing: fixture.input.setEditing,
@@ -2999,16 +3572,13 @@ suite('ChatWidget - acceptInput submission', () => {
 				setChatMode: fixture.input.setChatMode,
 				setPermissionLevel: fixture.input.setPermissionLevel,
 				focus: fixture.input.focus,
-				dispose: () => { },
+				dispose: () => {}
 			});
 			Object.defineProperty(fixture.original.model.inputModel, 'intendedModel', { get: intendedModel });
-			Object.defineProperty(fixture.original.model, 'setCheckpoint', { value: () => { } });
+			Object.defineProperty(fixture.original.model, 'setCheckpoint', { value: () => {} });
 			if (scenario === 'older') {
 				Object.defineProperty(fixture.original.model, 'getRequests', {
-					value: () => [
-						upcastPartial<IChatRequestModel>({ id: 'existing-request' }),
-						upcastPartial<IChatRequestModel>({ id: 'latest-request' }),
-					]
+					value: () => [upcastPartial<IChatRequestModel>({ id: 'existing-request' }), upcastPartial<IChatRequestModel>({ id: 'latest-request' })]
 				});
 			}
 			if (scenario === 'rejected') {
@@ -3027,34 +3597,38 @@ suite('ChatWidget - acceptInput submission', () => {
 				currentModeInfo: editedModeInfo,
 				currentModeObs: editedMode,
 				selectedToolsModel: upcastPartial<ChatInputPart['selectedToolsModel']>({
-					userSelectedTools: constObservable(editedTools),
+					userSelectedTools: constObservable(editedTools)
 				}),
 				getPromptText: () => 'Edited request',
-				dispose: () => { },
+				dispose: () => {}
 			});
 			let editing: IChatRequestViewModel | undefined = upcastPartial<IChatRequestViewModel>({
 				id: scenario === 'queued' ? 'queued-request' : 'existing-request',
 				modelId: scenario === 'unchanged' ? editedModelId : mainModelId,
-				pendingKind: scenario === 'queued' ? ChatRequestQueueKind.Queued : undefined,
+				pendingKind: scenario === 'queued' ? ChatRequestQueueKind.Queued : undefined
 			});
 			Object.defineProperties(fixture.original.viewModel, {
 				editing: { get: () => editing },
-				setEditing: { value: (request: IChatRequestViewModel | undefined) => { editing = request; } },
+				setEditing: {
+					value: (request: IChatRequestViewModel | undefined) => {
+						editing = request;
+					}
+				}
 			});
 			Object.defineProperties(fixture.widget, {
-				input: { get: () => editing ? inlineInput.value! : fixture.input },
+				input: { get: () => (editing ? inlineInput.value! : fixture.input) },
 				inputContainer: { value: dom.$('div'), writable: true },
 				inlineInputPartDisposable: { value: inlineInput },
 				inlinePasteTargetRegistration: { value: store.add(new MutableDisposable()) },
 				_editingAutoScrollHold: { value: store.add(new MutableDisposable()) },
 				_editingDisposables: { value: store.add(new MutableDisposable()) },
 				_onDidChangeActiveInputEditor: { value: store.add(new Emitter<void>()) },
-				onDidChangeItems: { value: () => { } },
+				onDidChangeItems: { value: () => {} },
 				_lockedAgent: { value: { id: 'agent-host-copilot', agentHostProviderId: 'copilot' } },
 				_attachmentCapabilities: { value: {} },
 				_viewModelObs: { value: constObservable(fixture.original.viewModel) },
 				_requestToolsWidget: { value: constObservable(fixture.widget) },
-				_requestToolsSources: { value: new WeakMap() },
+				_requestToolsSources: { value: new WeakMap() }
 			});
 
 			if (scenario === 'composer configuration changed' || scenario === 'composer model switched back') {
@@ -3091,48 +3665,54 @@ suite('ChatWidget - acceptInput submission', () => {
 					mode: options.parserContext?.mode,
 					modeInfo: options.modeInfo,
 					tools: options.userSelectedTools?.get(),
-					instructions: options.instructionContext,
+					instructions: options.instructionContext
 				};
 			});
-			assert.deepStrictEqual({
-				requests,
-				mainSelection: fixture.widget.getSelectedModelRequestOptions(),
-				mainMode: fixture.widget.input.currentModeInfo,
-				intendedModel: fixture.original.model.inputModel.intendedModel,
-				modelSwitches: fixture.input.switchModelByIdentifier.getCalls().map(call => call.args),
-				otherPickerWrites: [
-					fixture.input.setCurrentLanguageModel.callCount,
-					fixture.input.requestModelByIdentifier.callCount,
-					fixture.input.setChatMode.callCount,
-					fixture.input.setPermissionLevel.callCount,
-				],
-			}, {
-				requests: [{
-					input: 'Edited request',
-					model: editedModelId,
-					configuration: editedConfiguration,
-					mode: ChatModeKind.Agent,
-					modeInfo: editedModeInfo,
-					tools: editedTools,
-					instructions: { modeKind: ChatModeKind.Agent, enabledTools: editedTools, enabledSubAgents: ['edited-subagent'] },
-				}, {
-					input: 'Follow up',
-					model: keepsEditedModel ? editedModelId : mainModelId,
-					configuration: keepsEditedModel ? editedConfiguration : expectedComposerConfiguration,
-					mode: ChatModeKind.Ask,
-					modeInfo: mainModeInfo,
-					tools: {},
-					instructions: { modeKind: ChatModeKind.Ask, enabledTools: undefined, enabledSubAgents: undefined },
-				}],
-				mainSelection: {
-					userSelectedModelId: keepsEditedModel ? editedModelId : mainModelId,
-					userSelectedModelConfiguration: keepsEditedModel ? editedConfiguration : expectedComposerConfiguration,
+			assert.deepStrictEqual(
+				{
+					requests,
+					mainSelection: fixture.widget.getSelectedModelRequestOptions(),
+					mainMode: fixture.widget.input.currentModeInfo,
+					intendedModel: fixture.original.model.inputModel.intendedModel,
+					modelSwitches: fixture.input.switchModelByIdentifier.getCalls().map(call => call.args),
+					otherPickerWrites: [
+						fixture.input.setCurrentLanguageModel.callCount,
+						fixture.input.requestModelByIdentifier.callCount,
+						fixture.input.setChatMode.callCount,
+						fixture.input.setPermissionLevel.callCount
+					]
 				},
-				mainMode: mainModeInfo,
-				intendedModel: { modelId: keepsEditedModel ? editedModelId : mainModelId, reason: ModelSelectionReason.UserSelection },
-				modelSwitches: keepsEditedModel ? [[editedModelId, false, true, editedConfiguration]] : [],
-				otherPickerWrites: [0, 0, 0, 0],
-			});
+				{
+					requests: [
+						{
+							input: 'Edited request',
+							model: editedModelId,
+							configuration: editedConfiguration,
+							mode: ChatModeKind.Agent,
+							modeInfo: editedModeInfo,
+							tools: editedTools,
+							instructions: { modeKind: ChatModeKind.Agent, enabledTools: editedTools, enabledSubAgents: ['edited-subagent'] }
+						},
+						{
+							input: 'Follow up',
+							model: keepsEditedModel ? editedModelId : mainModelId,
+							configuration: keepsEditedModel ? editedConfiguration : expectedComposerConfiguration,
+							mode: ChatModeKind.Ask,
+							modeInfo: mainModeInfo,
+							tools: {},
+							instructions: { modeKind: ChatModeKind.Ask, enabledTools: undefined, enabledSubAgents: undefined }
+						}
+					],
+					mainSelection: {
+						userSelectedModelId: keepsEditedModel ? editedModelId : mainModelId,
+						userSelectedModelConfiguration: keepsEditedModel ? editedConfiguration : expectedComposerConfiguration
+					},
+					mainMode: mainModeInfo,
+					intendedModel: { modelId: keepsEditedModel ? editedModelId : mainModelId, reason: ModelSelectionReason.UserSelection },
+					modelSwitches: keepsEditedModel ? [[editedModelId, false, true, editedConfiguration]] : [],
+					otherPickerWrites: [0, 0, 0, 0]
+				}
+			);
 		});
 	}
 
@@ -3149,22 +3729,25 @@ suite('ChatWidget - acceptInput submission', () => {
 			type: PromptsType.prompt,
 			storage: PromptsStorage.local,
 			userInvocable: true,
-			parsedPromptFile: new PromptFileParser().parse(uri, 'Unicode prompt content'),
+			parsedPromptFile: new PromptFileParser().parse(uri, 'Unicode prompt content')
 		});
 
 		await fixture.widget.acceptInput();
 
 		const requestOptions: IChatSendRequestOptions | undefined = fixture.chatService.sendRequest.firstCall.args[2];
-		assert.deepStrictEqual({
-			resolvedName: fixture.customizationHarnessService.resolvePromptSlashCommand.firstCall.args[0],
-			attachments: requestOptions?.attachedContext?.map(attachment => ({
-				kind: attachment.kind,
-				uri: URI.isUri(attachment.value) ? attachment.value.toString() : undefined,
-			})),
-		}, {
-			resolvedName: name,
-			attachments: [{ kind: 'promptFile', uri: uri.toString() }],
-		});
+		assert.deepStrictEqual(
+			{
+				resolvedName: fixture.customizationHarnessService.resolvePromptSlashCommand.firstCall.args[0],
+				attachments: requestOptions?.attachedContext?.map(attachment => ({
+					kind: attachment.kind,
+					uri: URI.isUri(attachment.value) ? attachment.value.toString() : undefined
+				}))
+			},
+			{
+				resolvedName: name,
+				attachments: [{ kind: 'promptFile', uri: uri.toString() }]
+			}
+		);
 	});
 
 	for (const kind of ['sent', 'queued', 'rejected'] as const) {
@@ -3176,8 +3759,7 @@ suite('ChatWidget - acceptInput submission', () => {
 			const submitting = fixture.widget.acceptInput('Follow up');
 			await timeout(0);
 			Object.defineProperty(fixture.widget, '_viewModel', { value: createSession(URI.parse('agent-host-copilot:/other')).viewModel });
-			await sendResult.complete(kind === 'sent' ? fixture.sent
-				: kind === 'queued' ? { kind, deferred: queued.p } : { kind, reason: 'Rejected' });
+			await sendResult.complete(kind === 'sent' ? fixture.sent : kind === 'queued' ? { kind, deferred: queued.p } : { kind, reason: 'Rejected' });
 			await timeout(0);
 			assert.deepStrictEqual(fixture.acceptedRequests, kind === 'rejected' ? [] : [fixture.original.model.sessionResource]);
 			if (kind === 'queued') {
@@ -3196,7 +3778,14 @@ suite('ChatWidget - acceptInput submission', () => {
 	test('a suggested row cannot overwrite the composer and its provenance is confined to the accepted request', async () => {
 		const fixture = createSubmissionWidget(undefined, 'My unsent message');
 		const drafts = store.add(new ChatSuggestedRequestService());
-		const draft = { id: 'd1', session: fixture.original.model.sessionResource, text: 'Run tests', label: 'Suggested', createdAt: 0, requestMetadata: { source: 'suggestion' } };
+		const draft = {
+			id: 'd1',
+			session: fixture.original.model.sessionResource,
+			text: 'Run tests',
+			label: 'Suggested',
+			createdAt: 0,
+			requestMetadata: { source: 'suggestion' }
+		};
 		drafts.setSuggestedRequest(draft);
 		const resolved: string[] = [];
 		store.add(drafts.onDidResolveSuggestedRequest(r => resolved.push(`${r.draft.id}:${r.outcome}`)));
@@ -3210,33 +3799,52 @@ suite('ChatWidget - acceptInput submission', () => {
 		await fixture.widget.acceptInput(draft.text, options);
 		await fixture.widget.acceptInput('Unrelated', { preserveInput: true });
 		await fixture.widget.acceptInput(draft.text, options);
-		assert.deepStrictEqual({
-			edits: fixture.input.setValue.callCount,
-			pending: drafts.getSuggestedRequest(draft.id)?.id,
-			resolved,
-			requests: fixture.chatService.sendRequest.getCalls().map(({ args: [, text, send] }) => [text, send.metadata]),
-			acceptedInputs: fixture.input.acceptInput.getCalls().map(call => call.args),
-		}, {
-			edits: 0,
-			// The rejected send keeps the draft; the accepted one resolves it as what it was sent as.
-			pending: undefined,
-			resolved: [`${draft.id}:queued`],
-			requests: [[draft.text, draft.requestMetadata], ['Unrelated', undefined], [draft.text, draft.requestMetadata]],
-			acceptedInputs: [[false, undefined, true], [false, undefined, true]],
-		});
+		assert.deepStrictEqual(
+			{
+				edits: fixture.input.setValue.callCount,
+				pending: drafts.getSuggestedRequest(draft.id)?.id,
+				resolved,
+				requests: fixture.chatService.sendRequest.getCalls().map(({ args: [, text, send] }) => [text, send.metadata]),
+				acceptedInputs: fixture.input.acceptInput.getCalls().map(call => call.args)
+			},
+			{
+				edits: 0,
+				// The rejected send keeps the draft; the accepted one resolves it as what it was sent as.
+				pending: undefined,
+				resolved: [`${draft.id}:queued`],
+				requests: [
+					[draft.text, draft.requestMetadata],
+					['Unrelated', undefined],
+					[draft.text, draft.requestMetadata]
+				],
+				acceptedInputs: [
+					[false, undefined, true],
+					[false, undefined, true]
+				]
+			}
+		);
 	});
 
 	test('a rejected edit keeps its draft, but replacing the composer removes its provenance', async () => {
 		const fixture = createSubmissionWidget(undefined, '');
 		const drafts = store.add(new ChatSuggestedRequestService());
-		const draft = { id: 'd1', session: fixture.original.model.sessionResource, text: 'Run tests', label: 'Suggested', createdAt: 0, requestMetadata: { source: 'suggestion' } };
+		const draft = {
+			id: 'd1',
+			session: fixture.original.model.sessionResource,
+			text: 'Run tests',
+			label: 'Suggested',
+			createdAt: 0,
+			requestMetadata: { source: 'suggestion' }
+		};
 		drafts.setSuggestedRequest(draft);
 		Object.defineProperties(fixture.widget, {
 			suggestedRequests: { value: drafts },
-			refreshParsedInput: { value: () => { } },
-			focusInput: { value: () => { } },
+			refreshParsedInput: { value: () => {} },
+			focusInput: { value: () => {} }
 		});
-		fixture.input.setValue.callsFake((text: string) => { fixture.parsedInput.text = text; });
+		fixture.input.setValue.callsFake((text: string) => {
+			fixture.parsedInput.text = text;
+		});
 		fixture.widget.takeSuggestedRequestIntoInput(draft.id);
 		fixture.parsedInput.text += ' now';
 		await fixture.widget.acceptInput('Background', { preserveInput: true });
@@ -3245,10 +3853,22 @@ suite('ChatWidget - acceptInput submission', () => {
 		const retained = drafts.editingSuggestedRequest(draft.session);
 		fixture.widget.setInput('Something else');
 		await fixture.widget.acceptInput();
-		assert.deepStrictEqual({
-			retained, editing: drafts.editingSuggestedRequest(draft.session),
-			sends: fixture.chatService.sendRequest.getCalls().map(({ args: [, text, options] }) => [text, options.metadata, options.fromInput]),
-		}, { retained: draft, editing: undefined, sends: [['Background', undefined, false], ['Run tests now', draft.requestMetadata, true], ['Something else', undefined, true]] });
+		assert.deepStrictEqual(
+			{
+				retained,
+				editing: drafts.editingSuggestedRequest(draft.session),
+				sends: fixture.chatService.sendRequest.getCalls().map(({ args: [, text, options] }) => [text, options.metadata, options.fromInput])
+			},
+			{
+				retained: draft,
+				editing: undefined,
+				sends: [
+					['Background', undefined, false],
+					['Run tests now', draft.requestMetadata, true],
+					['Something else', undefined, true]
+				]
+			}
+		);
 	});
 
 	test('a suggested request goes out once when sent again while it goes out, not at all when discarded meanwhile, and stays out of the input while sent', async () => {
@@ -3256,8 +3876,8 @@ suite('ChatWidget - acceptInput submission', () => {
 		const drafts = store.add(new ChatSuggestedRequestService());
 		Object.defineProperties(fixture.widget, {
 			suggestedRequests: { value: drafts },
-			refreshParsedInput: { value: () => { } },
-			focusInput: { value: () => { } },
+			refreshParsedInput: { value: () => {} },
+			focusInput: { value: () => {} }
 		});
 		const offer = (id: string) => {
 			const draft = { id, session: fixture.original.model.sessionResource, text: 'Run tests', label: 'Suggested', createdAt: 0, requestMetadata: { id } };
@@ -3265,7 +3885,8 @@ suite('ChatWidget - acceptInput submission', () => {
 			return { suggestedRequestId: id, queue: ChatRequestQueueKind.Steering, preserveInput: true };
 		};
 		// The first send waits for the editors to save, as a slow save would.
-		const save = (saved: DeferredPromise<void>) => fixture.editorService.saveAll.onCall(fixture.editorService.saveAll.callCount).callsFake(() => saved.p.then(() => ({ success: true, editors: [] })));
+		const save = (saved: DeferredPromise<void>) =>
+			fixture.editorService.saveAll.onCall(fixture.editorService.saveAll.callCount).callsFake(() => saved.p.then(() => ({ success: true, editors: [] })));
 		const twice = offer('twice');
 		const saving = new DeferredPromise<void>();
 		save(saving);
@@ -3291,7 +3912,10 @@ suite('ChatWidget - acceptInput submission', () => {
 		const editing = drafts.editingSuggestedRequest(fixture.original.model.sessionResource)?.id;
 		await sent.complete(fixture.sent);
 		await steering;
-		assert.deepStrictEqual({ sends: fixture.chatService.sendRequest.getCalls().map(({ args: [, , send] }) => send.metadata), editing }, { sends: [{ id: 'twice' }, { id: 'taken' }], editing: undefined });
+		assert.deepStrictEqual(
+			{ sends: fixture.chatService.sendRequest.getCalls().map(({ args: [, , send] }) => send.metadata), editing },
+			{ sends: [{ id: 'twice' }, { id: 'taken' }], editing: undefined }
+		);
 	});
 
 	test('a failed send does not report an accepted request', async () => {
@@ -3327,28 +3951,42 @@ suite('ChatWidget - acceptInput submission', () => {
 			const beforeCancellation = operations.slice();
 			await cancellation.complete();
 			await sending;
-			assert.deepStrictEqual({ beforeCancellation, operations, message: fixture.chatService.sendRequest.lastCall.args[1], queue: fixture.chatService.sendRequest.lastCall.args[2]?.queue }, {
-				beforeCancellation: ['cancel'], operations: ['cancel', 'cancelled', 'send'], message, queue: undefined,
-			});
+			assert.deepStrictEqual(
+				{
+					beforeCancellation,
+					operations,
+					message: fixture.chatService.sendRequest.lastCall.args[1],
+					queue: fixture.chatService.sendRequest.lastCall.args[2]?.queue
+				},
+				{
+					beforeCancellation: ['cancel'],
+					operations: ['cancel', 'cancelled', 'send'],
+					message,
+					queue: undefined
+				}
+			);
 		});
 	}
 
 	for (const { name, queue, cancels } of [
 		{ name: 'cancels the request by default', queue: undefined, cancels: true },
-		{ name: 'keeps the request open when explicitly queued', queue: ChatRequestQueueKind.Queued, cancels: false },
+		{ name: 'keeps the request open when explicitly queued', queue: ChatRequestQueueKind.Queued, cancels: false }
 	]) {
 		test(`a message sent while the request needs input ${name}`, async () => {
 			const fixture = createSubmissionWidget();
 			fixture.original.hasActiveRequest.set(true, undefined);
 			fixture.original.requestNeedsInput.set({ title: 'Chat', detail: 'Answer questions to continue...' }, undefined);
 			await fixture.widget.acceptInput('Also run the tests', queue !== undefined ? { queue } : undefined);
-			assert.deepStrictEqual({
-				cancellations: fixture.chatService.cancelCurrentRequestForSession.callCount,
-				queue: fixture.chatService.sendRequest.lastCall.args[2]?.queue,
-			}, {
-				cancellations: cancels ? 1 : 0,
-				queue: ChatRequestQueueKind.Queued,
-			});
+			assert.deepStrictEqual(
+				{
+					cancellations: fixture.chatService.cancelCurrentRequestForSession.callCount,
+					queue: fixture.chatService.sendRequest.lastCall.args[2]?.queue
+				},
+				{
+					cancellations: cancels ? 1 : 0,
+					queue: ChatRequestQueueKind.Queued
+				}
+			);
 		});
 	}
 
@@ -3368,11 +4006,16 @@ suite('ChatWidget - acceptInput submission', () => {
 			_chatSessionSupportsSideChatContextKey: { value: ChatContextKeys.chatSessionSupportsSideChat.bindTo(fixture.contextKeyService) },
 			_chatSessionSupportsRenameContextKey: { value: fixture.contextKeyService.createKey('test.sessionSupportsRename', false) },
 			chatAgentService: { value: mockObject<IChatAgentService>()() },
-			renderWelcomeViewContentIfNeeded: { value: () => { } },
+			renderWelcomeViewContentIfNeeded: { value: () => {} }
 		});
 		const registerContribution = (sessionType: string) => {
 			contributions.set(sessionType, {
-				type: sessionType, name: sessionType, displayName: 'Remote Agent', description: '', icon: undefined, agentHostProviderId: 'copilot',
+				type: sessionType,
+				name: sessionType,
+				displayName: 'Remote Agent',
+				description: '',
+				icon: undefined,
+				agentHostProviderId: 'copilot'
 			});
 			availabilityChanged.fire();
 		};
@@ -3390,10 +4033,13 @@ suite('ChatWidget - acceptInput submission', () => {
 		const supported = fixture.contextKeyService.getContextKeyValue(ChatContextKeys.chatSessionSupportsSideChat.key);
 		fixture.chatSessionsService.sessionSupportsSideChat.returns(false);
 		fixture.availabilityChanged.fire();
-		assert.deepStrictEqual({
-			supported,
-			unsupported: fixture.contextKeyService.getContextKeyValue(ChatContextKeys.chatSessionSupportsSideChat.key),
-		}, { supported: true, unsupported: false });
+		assert.deepStrictEqual(
+			{
+				supported,
+				unsupported: fixture.contextKeyService.getContextKeyValue(ChatContextKeys.chatSessionSupportsSideChat.key)
+			},
+			{ supported: true, unsupported: false }
+		);
 	});
 
 	test('uses the host side-chat capability and disposes its observation when unbound', () => {
@@ -3419,7 +4065,9 @@ suite('ChatWidget - acceptInput submission', () => {
 			const sessionType = getChatSessionType(fixture.original.model.sessionResource);
 			const selectedModel = `${sessionType}:${pickerMatchesSession ? 'auto' : 'other-model'}`;
 			const intendedModel: IIntendedModelSelection = {
-				modelId: `${sessionType}:auto`, reason: ModelSelectionReason.RestoredChoice, configuration: { reasoningEffort: 'high' },
+				modelId: `${sessionType}:auto`,
+				reason: ModelSelectionReason.RestoredChoice,
+				configuration: { reasoningEffort: 'high' }
 			};
 			Object.defineProperty(fixture.original.model.inputModel, 'intendedModel', { value: intendedModel });
 			Object.defineProperty(fixture.input, 'currentLanguageModel', { value: selectedModel });
@@ -3436,18 +4084,32 @@ suite('ChatWidget - acceptInput submission', () => {
 			await fixture.widget.acceptInput('follow up', fixture.options);
 			const [resource, message, options] = fixture.chatService.sendRequest.firstCall.args;
 
-			assert.deepStrictEqual({
-				initialAgent, boundBeforeLive, sendsBeforeLive,
-				sameModel: fixture.widget.viewModel === fixture.original.viewModel,
-				sameSelection: fixture.original.model.inputModel.intendedModel === intendedModel,
-				resource: resource.toString(), message,
-				agent: options.agentIdSilent, model: options.userSelectedModelId, configuration: options.userSelectedModelConfiguration,
-			}, {
-				initialAgent: undefined, boundBeforeLive: sessionType, sendsBeforeLive: 0,
-				sameModel: true, sameSelection: true,
-				resource: fixture.original.model.sessionResource.toString(), message: 'follow up',
-				agent: sessionType, model: pickerMatchesSession ? selectedModel : undefined, configuration: pickerMatchesSession ? intendedModel.configuration : undefined,
-			});
+			assert.deepStrictEqual(
+				{
+					initialAgent,
+					boundBeforeLive,
+					sendsBeforeLive,
+					sameModel: fixture.widget.viewModel === fixture.original.viewModel,
+					sameSelection: fixture.original.model.inputModel.intendedModel === intendedModel,
+					resource: resource.toString(),
+					message,
+					agent: options.agentIdSilent,
+					model: options.userSelectedModelId,
+					configuration: options.userSelectedModelConfiguration
+				},
+				{
+					initialAgent: undefined,
+					boundBeforeLive: sessionType,
+					sendsBeforeLive: 0,
+					sameModel: true,
+					sameSelection: true,
+					resource: fixture.original.model.sessionResource.toString(),
+					message: 'follow up',
+					agent: sessionType,
+					model: pickerMatchesSession ? selectedModel : undefined,
+					configuration: pickerMatchesSession ? intendedModel.configuration : undefined
+				}
+			);
 		});
 	}
 
@@ -3463,9 +4125,14 @@ suite('ChatWidget - acceptInput submission', () => {
 		const disconnectedAgent = fixture.widget.lockedAgentId;
 		fixture.registerContribution(sessionType);
 
-		assert.deepStrictEqual({ initialAgent, disconnectedAgent, reconnectedAgent: fixture.widget.lockedAgentId }, {
-			initialAgent: sessionType, disconnectedAgent: sessionType, reconnectedAgent: sessionType,
-		});
+		assert.deepStrictEqual(
+			{ initialAgent, disconnectedAgent, reconnectedAgent: fixture.widget.lockedAgentId },
+			{
+				initialAgent: sessionType,
+				disconnectedAgent: sessionType,
+				reconnectedAgent: sessionType
+			}
+		);
 	});
 
 	test('disposes the old session binding before following another conversation', () => {
@@ -3481,9 +4148,14 @@ suite('ChatWidget - acceptInput submission', () => {
 		const currentAgent = fixture.widget.lockedAgentId;
 		nextBinding.dispose();
 
-		assert.deepStrictEqual({ agentAfterOldRegistration, currentAgent, listening: fixture.availabilityChanged.hasListeners() }, {
-			agentAfterOldRegistration: undefined, currentAgent: 'another-agent', listening: false,
-		});
+		assert.deepStrictEqual(
+			{ agentAfterOldRegistration, currentAgent, listening: fixture.availabilityChanged.hasListeners() },
+			{
+				agentAfterOldRegistration: undefined,
+				currentAgent: 'another-agent',
+				listening: false
+			}
+		);
 	});
 
 	test('late contributions do not lock local conversations or replace an explicit agent', () => {
@@ -3498,9 +4170,13 @@ suite('ChatWidget - acceptInput submission', () => {
 		explicit.bindSession(explicit.original.model);
 		explicit.registerContribution(getChatSessionType(explicit.original.model.sessionResource));
 
-		assert.deepStrictEqual({ local: local.widget.lockedAgentId, explicit: explicit.widget.lockedAgentId }, {
-			local: undefined, explicit: 'explicit',
-		});
+		assert.deepStrictEqual(
+			{ local: local.widget.lockedAgentId, explicit: explicit.widget.lockedAgentId },
+			{
+				local: undefined,
+				explicit: 'explicit'
+			}
+		);
 	});
 
 	function addParticipant(fixture: ReturnType<typeof createSubmissionWidget>, isCore = false) {
@@ -3519,7 +4195,7 @@ suite('ChatWidget - acceptInput submission', () => {
 			attachmentModel: upcastPartial<IChatWidget['attachmentModel']>({ addContext: attachmentModel.addContext }),
 			lastSelectedAgent: undefined as IChatAgentData | undefined,
 			setInput: methods.setInput,
-			acceptInput: methods.acceptInput,
+			acceptInput: methods.acceptInput
 		};
 		widget.acceptInput.resolves(response);
 		return { widget, input, attachmentModel };
@@ -3530,7 +4206,7 @@ suite('ChatWidget - acceptInput submission', () => {
 		const paste = new DeferredPromise<boolean>();
 		fixture.pasteController.finishedPaste.returns(paste.p);
 		const local = createSession(LocalChatSessionUri.getNewSessionUri());
-		fixture.chatService.startNewLocalSession.returns({ object: local.model, dispose: () => { } });
+		fixture.chatService.startNewLocalSession.returns({ object: local.model, dispose: () => {} });
 		const destination = createParticipantDestination(local.viewModel, fixture.response);
 		fixture.chatWidgetService.openSession.resolves(destination.widget);
 
@@ -3538,26 +4214,29 @@ suite('ChatWidget - acceptInput submission', () => {
 		await timeout(0);
 		const beforePaste = {
 			created: fixture.chatService.startNewLocalSession.callCount,
-			sent: fixture.chatService.sendRequest.callCount,
+			sent: fixture.chatService.sendRequest.callCount
 		};
 		fixture.parsedInput.text = '@participant Explain pasted text';
 		const participant = addParticipant(fixture);
 		await paste.complete(true);
 		await sending;
 
-		assert.deepStrictEqual({
-			beforePaste,
-			participant: destination.widget.lastSelectedAgent,
-			draft: local.inputModel.setState.firstCall.args[0].inputText,
-			sent: fixture.chatService.sendRequest.callCount,
-			redirected: destination.widget.acceptInput.callCount,
-		}, {
-			beforePaste: { created: 0, sent: 0 },
-			participant,
-			draft: '@participant Explain pasted text',
-			sent: 0,
-			redirected: 1,
-		});
+		assert.deepStrictEqual(
+			{
+				beforePaste,
+				participant: destination.widget.lastSelectedAgent,
+				draft: local.inputModel.setState.firstCall.args[0].inputText,
+				sent: fixture.chatService.sendRequest.callCount,
+				redirected: destination.widget.acceptInput.callCount
+			},
+			{
+				beforePaste: { created: 0, sent: 0 },
+				participant,
+				draft: '@participant Explain pasted text',
+				sent: 0,
+				redirected: 1
+			}
+		);
 	});
 
 	for (const inEditor of [false, true]) {
@@ -3566,7 +4245,7 @@ suite('ChatWidget - acceptInput submission', () => {
 			const participant = addParticipant(fixture);
 			const local = createSession(LocalChatSessionUri.getNewSessionUri());
 			let released = false;
-			const reference = store.add(toDisposable(() => released = true));
+			const reference = store.add(toDisposable(() => (released = true)));
 			fixture.chatService.startNewLocalSession.returns({ object: local.model, dispose: () => reference.dispose() });
 			const { widget: destination, input: localInput } = createParticipantDestination(local.viewModel, fixture.response);
 			fixture.chatWidgetService.openSession.resolves(destination);
@@ -3576,29 +4255,42 @@ suite('ChatWidget - acceptInput submission', () => {
 				fixture.editorService.findEditors.returns([upcastPartial<ReturnType<IEditorService['findEditors']>[number]>({ groupId: 7 })]);
 			}
 
-			const response = await fixture.widget.acceptInput(inEditor ? '@participant Test request' : undefined, { queue: ChatRequestQueueKind.Steering, cancelCurrentRequest: true, enableImplicitContext: false });
-
-			assert.deepStrictEqual({
-				response,
-				opened: fixture.chatWidgetService.openSession.firstCall.args,
-				participant: destination.lastSelectedAgent,
-				mode: localInput.setChatMode.firstCall.args,
-				draft: local.inputModel.setState.firstCall.args,
-				submission: destination.acceptInput.firstCall.args,
-				originalSends: fixture.chatService.sendRequest.callCount,
-				originalCancellations: fixture.chatService.cancelCurrentRequestForSession.callCount,
-				released,
-			}, {
-				response: fixture.response,
-				opened: [local.model.sessionResource, inEditor ? 7 : ChatViewPaneTarget, { pinned: true, preserveFocus: undefined, explicitSessionType: 'local' }],
-				participant,
-				mode: [ChatModeKind.Ask],
-				draft: [{ inputText: '@participant Test request', attachments: fixture.attachments.asArray(), contrib: { [ChatDynamicVariableModel.ID]: [] } }],
-				submission: [undefined, { queue: undefined, cancelCurrentRequest: false, enableImplicitContext: false, storeToHistory: !inEditor }],
-				originalSends: 0,
-				originalCancellations: 0,
-				released: true,
+			const response = await fixture.widget.acceptInput(inEditor ? '@participant Test request' : undefined, {
+				queue: ChatRequestQueueKind.Steering,
+				cancelCurrentRequest: true,
+				enableImplicitContext: false
 			});
+
+			assert.deepStrictEqual(
+				{
+					response,
+					opened: fixture.chatWidgetService.openSession.firstCall.args,
+					participant: destination.lastSelectedAgent,
+					mode: localInput.setChatMode.firstCall.args,
+					draft: local.inputModel.setState.firstCall.args,
+					submission: destination.acceptInput.firstCall.args,
+					originalSends: fixture.chatService.sendRequest.callCount,
+					originalCancellations: fixture.chatService.cancelCurrentRequestForSession.callCount,
+					released
+				},
+				{
+					response: fixture.response,
+					opened: [
+						local.model.sessionResource,
+						inEditor ? 7 : ChatViewPaneTarget,
+						{ pinned: true, preserveFocus: undefined, explicitSessionType: 'local' }
+					],
+					participant,
+					mode: [ChatModeKind.Ask],
+					draft: [
+						{ inputText: '@participant Test request', attachments: fixture.attachments.asArray(), contrib: { [ChatDynamicVariableModel.ID]: [] } }
+					],
+					submission: [undefined, { queue: undefined, cancelCurrentRequest: false, enableImplicitContext: false, storeToHistory: !inEditor }],
+					originalSends: 0,
+					originalCancellations: 0,
+					released: true
+				}
+			);
 		});
 	}
 
@@ -3606,19 +4298,27 @@ suite('ChatWidget - acceptInput submission', () => {
 		const fixture = createSubmissionWidget();
 		addParticipant(fixture);
 		const local = createSession(LocalChatSessionUri.getNewSessionUri());
-		fixture.chatService.startNewLocalSession.returns({ object: local.model, dispose: () => { } });
+		fixture.chatService.startNewLocalSession.returns({ object: local.model, dispose: () => {} });
 		const { widget: destination, attachmentModel } = createParticipantDestination(local.viewModel, fixture.response);
 		fixture.chatWidgetService.openSession.resolves(destination);
 		fixture.attachments.add({ kind: 'file', id: 'draft', name: 'draft.ts', value: URI.file('/workspace/draft.ts') });
 
 		await fixture.widget.acceptInput('@participant Test request', fixture.options);
 
-		assert.deepStrictEqual({
-			attachments: attachmentModel.addContext.callCount,
-			inputChanges: destination.setInput.callCount,
-			submission: destination.acceptInput.firstCall.args,
-			draft: local.inputModel.setState.firstCall.args,
-		}, { attachments: 0, inputChanges: 0, submission: ['@participant Test request', { preserveInput: true, queue: undefined, cancelCurrentRequest: false, storeToHistory: false }], draft: [{ inputText: '', attachments: [], contrib: { [ChatDynamicVariableModel.ID]: [] } }] });
+		assert.deepStrictEqual(
+			{
+				attachments: attachmentModel.addContext.callCount,
+				inputChanges: destination.setInput.callCount,
+				submission: destination.acceptInput.firstCall.args,
+				draft: local.inputModel.setState.firstCall.args
+			},
+			{
+				attachments: 0,
+				inputChanges: 0,
+				submission: ['@participant Test request', { preserveInput: true, queue: undefined, cancelCurrentRequest: false, storeToHistory: false }],
+				draft: [{ inputText: '', attachments: [], contrib: { [ChatDynamicVariableModel.ID]: [] } }]
+			}
+		);
 	});
 
 	test('managed policy prevents participant redirection to Local', async () => {
@@ -3627,7 +4327,14 @@ suite('ChatWidget - acceptInput submission', () => {
 		fixture.policyRequiresAgentHost.set(true, undefined);
 
 		await assert.rejects(fixture.widget.acceptInput('@participant Test request', fixture.options), /Your organization requires the new Copilot experience/);
-		assert.deepStrictEqual({ created: fixture.chatService.startNewLocalSession.callCount, opened: fixture.chatWidgetService.openSession.callCount, sent: fixture.chatService.sendRequest.callCount }, { created: 0, opened: 0, sent: 0 });
+		assert.deepStrictEqual(
+			{
+				created: fixture.chatService.startNewLocalSession.callCount,
+				opened: fixture.chatWidgetService.openSession.callCount,
+				sent: fixture.chatService.sendRequest.callCount
+			},
+			{ created: 0, opened: 0, sent: 0 }
+		);
 	});
 
 	test('releases the new Local session if opening it fails without sending to the agent host', async () => {
@@ -3635,7 +4342,7 @@ suite('ChatWidget - acceptInput submission', () => {
 		addParticipant(fixture);
 		const local = createSession(LocalChatSessionUri.getNewSessionUri());
 		let released = false;
-		const reference = store.add(toDisposable(() => released = true));
+		const reference = store.add(toDisposable(() => (released = true)));
 		fixture.chatService.startNewLocalSession.returns({ object: local.model, dispose: () => reference.dispose() });
 		fixture.chatWidgetService.openSession.resolves(undefined);
 
@@ -3648,7 +4355,7 @@ suite('ChatWidget - acceptInput submission', () => {
 		addParticipant(fixture);
 		const local = createSession(LocalChatSessionUri.getNewSessionUri());
 		const otherLocal = createSession(LocalChatSessionUri.getNewSessionUri());
-		fixture.chatService.startNewLocalSession.returns({ object: local.model, dispose: () => { } });
+		fixture.chatService.startNewLocalSession.returns({ object: local.model, dispose: () => {} });
 		const { widget: destination, input } = createParticipantDestination(otherLocal.viewModel, fixture.response);
 		fixture.chatWidgetService.openSession.resolves(destination);
 
@@ -3663,7 +4370,7 @@ suite('ChatWidget - acceptInput submission', () => {
 		const local = createSession(LocalChatSessionUri.getNewSessionUri());
 		const { widget: destination } = createParticipantDestination(local.viewModel, fixture.response);
 		const opening = new DeferredPromise<IChatWidget>();
-		fixture.chatService.startNewLocalSession.returns({ object: local.model, dispose: () => { } });
+		fixture.chatService.startNewLocalSession.returns({ object: local.model, dispose: () => {} });
 		fixture.chatWidgetService.openSession.returns(opening.p);
 
 		const first = fixture.widget.acceptInput('@participant First request', fixture.options);
@@ -3671,14 +4378,17 @@ suite('ChatWidget - acceptInput submission', () => {
 		await opening.complete(upcastPartial<IChatWidget>(destination));
 		await first;
 
-		assert.deepStrictEqual({ second, created: fixture.chatService.startNewLocalSession.callCount, sent: destination.acceptInput.callCount }, { second: undefined, created: 1, sent: 1 });
+		assert.deepStrictEqual(
+			{ second, created: fixture.chatService.startNewLocalSession.callCount, sent: destination.acceptInput.callCount },
+			{ second: undefined, created: 1, sent: 1 }
+		);
 	});
 
 	test('can submit when the sidebar reuses the source widget for the Local chat', async () => {
 		const fixture = createSubmissionWidget();
 		addParticipant(fixture);
 		const local = createSession(LocalChatSessionUri.getNewSessionUri());
-		fixture.chatService.startNewLocalSession.returns({ object: local.model, dispose: () => { } });
+		fixture.chatService.startNewLocalSession.returns({ object: local.model, dispose: () => {} });
 		Object.defineProperty(fixture.widget, 'lastSelectedAgent', { value: undefined, writable: true });
 		fixture.chatWidgetService.openSession.callsFake(async () => {
 			Object.defineProperty(fixture.widget, '_viewModel', { value: local.viewModel });
@@ -3687,10 +4397,13 @@ suite('ChatWidget - acceptInput submission', () => {
 
 		await fixture.widget.acceptInput('@participant Test request', fixture.options);
 
-		assert.deepStrictEqual({
-			created: fixture.chatService.startNewLocalSession.callCount,
-			requests: fixture.chatService.sendRequest.getCalls().map(call => call.args[0]),
-		}, { created: 1, requests: [local.model.sessionResource] });
+		assert.deepStrictEqual(
+			{
+				created: fixture.chatService.startNewLocalSession.callCount,
+				requests: fixture.chatService.sendRequest.getCalls().map(call => call.args[0])
+			},
+			{ created: 1, requests: [local.model.sessionResource] }
+		);
 	});
 
 	test('cancels the redirect if the source session changes during dictation finalization', async () => {
@@ -3701,7 +4414,10 @@ suite('ChatWidget - acceptInput submission', () => {
 		Object.defineProperty(fixture.widget, '_viewModel', { value: createSession(URI.parse('agent-host-copilot:/other-session')).viewModel });
 
 		await assert.rejects(submission, CancellationError);
-		assert.deepStrictEqual({ created: fixture.chatService.startNewLocalSession.callCount, opened: fixture.chatWidgetService.openSession.callCount }, { created: 0, opened: 0 });
+		assert.deepStrictEqual(
+			{ created: fixture.chatService.startNewLocalSession.callCount, opened: fixture.chatWidgetService.openSession.callCount },
+			{ created: 0, opened: 0 }
+		);
 	});
 
 	test('transfers inline file references with the Local draft', async () => {
@@ -3712,30 +4428,52 @@ suite('ChatWidget - acceptInput submission', () => {
 		fixture.contribs.push(upcastPartial<ChatDynamicVariableModel>({ id: ChatDynamicVariableModel.ID, variables: references }));
 		const local = createSession(LocalChatSessionUri.getNewSessionUri());
 		const { widget: destination } = createParticipantDestination(local.viewModel, fixture.response);
-		fixture.chatService.startNewLocalSession.returns({ object: local.model, dispose: () => { } });
+		fixture.chatService.startNewLocalSession.returns({ object: local.model, dispose: () => {} });
 		fixture.chatWidgetService.openSession.resolves(destination);
 
 		await fixture.widget.acceptInput();
 
-		assert.deepStrictEqual(local.inputModel.setState.firstCall.args, [{
-			inputText: '@participant Explain #file.ts', attachments: [], contrib: { [ChatDynamicVariableModel.ID]: references },
-		}]);
+		assert.deepStrictEqual(local.inputModel.setState.firstCall.args, [
+			{
+				inputText: '@participant Explain #file.ts',
+				attachments: [],
+				contrib: { [ChatDynamicVariableModel.ID]: references }
+			}
+		]);
 	});
 
-	for (const input of ['@unknown Explain', 'Explain @participant', 'Contact someone@example.com', '@participant.md Explain', '  @participant Explain', '@participant Explain']) {
+	for (const input of [
+		'@unknown Explain',
+		'Explain @participant',
+		'Contact someone@example.com',
+		'@participant.md Explain',
+		'  @participant Explain',
+		'@participant Explain'
+	]) {
 		test(`real parser only redirects an explicit registered participant: ${input}`, async () => {
 			const fixture = createSubmissionWidget(undefined, input);
-			const participant = upcastPartial<IChatAgentData>({ id: 'test.participant', name: 'participant', modes: [ChatModeKind.Ask], locations: [ChatAgentLocation.Chat] });
+			const participant = upcastPartial<IChatAgentData>({
+				id: 'test.participant',
+				name: 'participant',
+				modes: [ChatModeKind.Ask],
+				locations: [ChatAgentLocation.Chat]
+			});
 			const parser = new ChatRequestParser(
-				upcastPartial<IChatAgentService>({ getAgentsByName: name => name === participant.name ? [participant] : [], getAgentByFullyQualifiedId: () => undefined }),
-				upcastPartial<IChatVariablesService>({ getDynamicVariables: () => [], getSelectedToolAndToolSets: () => ToolAndToolSetEnablementMap.fromEntries([]) }),
+				upcastPartial<IChatAgentService>({
+					getAgentsByName: name => (name === participant.name ? [participant] : []),
+					getAgentByFullyQualifiedId: () => undefined
+				}),
+				upcastPartial<IChatVariablesService>({
+					getDynamicVariables: () => [],
+					getSelectedToolAndToolSets: () => ToolAndToolSetEnablementMap.fromEntries([])
+				}),
 				upcastPartial<IChatSlashCommandService>({}),
-				upcastPartial<IPromptsService>({}),
+				upcastPartial<IPromptsService>({})
 			);
 			fixture.parser.parseChatRequest = (...args) => parser.parseChatRequest(...args);
 			const local = createSession(LocalChatSessionUri.getNewSessionUri());
 			const { widget: destination } = createParticipantDestination(local.viewModel, fixture.response);
-			fixture.chatService.startNewLocalSession.returns({ object: local.model, dispose: () => { } });
+			fixture.chatService.startNewLocalSession.returns({ object: local.model, dispose: () => {} });
 			fixture.chatWidgetService.openSession.resolves(destination);
 
 			await fixture.widget.acceptInput(undefined, fixture.options);
@@ -3748,14 +4486,19 @@ suite('ChatWidget - acceptInput submission', () => {
 		const fixture = createSubmissionWidget(undefined, '@participant Explain');
 		addParticipant(fixture);
 		fixture.viewOptions.supportsFileReferences = true;
-		fixture.contribs.push(upcastPartial<ChatDynamicVariableModel>({
-			id: ChatDynamicVariableModel.ID,
-			variables: [{ id: 'file', range: new Range(1, 1, 1, 13), data: URI.file('/workspace/participant'), isFile: true }],
-		}));
+		fixture.contribs.push(
+			upcastPartial<ChatDynamicVariableModel>({
+				id: ChatDynamicVariableModel.ID,
+				variables: [{ id: 'file', range: new Range(1, 1, 1, 13), data: URI.file('/workspace/participant'), isFile: true }]
+			})
+		);
 
 		await fixture.widget.acceptInput(undefined, fixture.options);
 
-		assert.deepStrictEqual({ created: fixture.chatService.startNewLocalSession.callCount, sent: fixture.chatService.sendRequest.callCount }, { created: 0, sent: 1 });
+		assert.deepStrictEqual(
+			{ created: fixture.chatService.startNewLocalSession.callCount, sent: fixture.chatService.sendRequest.callCount },
+			{ created: 0, sent: 1 }
+		);
 	});
 
 	test('core participants keep using the agent-host session', async () => {
@@ -3764,7 +4507,10 @@ suite('ChatWidget - acceptInput submission', () => {
 
 		await fixture.widget.acceptInput('@participant Test request', fixture.options);
 
-		assert.deepStrictEqual({ created: fixture.chatService.startNewLocalSession.callCount, sent: fixture.chatService.sendRequest.callCount }, { created: 0, sent: 1 });
+		assert.deepStrictEqual(
+			{ created: fixture.chatService.startNewLocalSession.callCount, sent: fixture.chatService.sendRequest.callCount },
+			{ created: 0, sent: 1 }
+		);
 	});
 
 	for (const excluded of ['contributed session', 'Agents window'] as const) {
@@ -3779,7 +4525,10 @@ suite('ChatWidget - acceptInput submission', () => {
 
 			await fixture.widget.acceptInput('@participant Test request', fixture.options);
 
-			assert.deepStrictEqual({ created: fixture.chatService.startNewLocalSession.callCount, sent: fixture.chatService.sendRequest.callCount }, { created: 0, sent: 1 });
+			assert.deepStrictEqual(
+				{ created: fixture.chatService.startNewLocalSession.callCount, sent: fixture.chatService.sendRequest.callCount },
+				{ created: 0, sent: 1 }
+			);
 		});
 	}
 
@@ -3788,12 +4537,15 @@ suite('ChatWidget - acceptInput submission', () => {
 		fixture.original.isInputBlocked.set(true, undefined);
 
 		const blocked = await fixture.widget.acceptInput('Test request', fixture.options);
-		assert.deepStrictEqual({
-			response: blocked,
-			saves: fixture.editorService.saveAll.callCount,
-			requests: fixture.chatService.sendRequest.callCount,
-			inputAccepted: fixture.input.acceptInput.callCount,
-		}, { response: undefined, saves: 0, requests: 0, inputAccepted: 0 });
+		assert.deepStrictEqual(
+			{
+				response: blocked,
+				saves: fixture.editorService.saveAll.callCount,
+				requests: fixture.chatService.sendRequest.callCount,
+				inputAccepted: fixture.input.acceptInput.callCount
+			},
+			{ response: undefined, saves: 0, requests: 0, inputAccepted: 0 }
+		);
 
 		fixture.original.isInputBlocked.set(false, undefined);
 		const response = await fixture.widget.acceptInput('Test request', fixture.options);
@@ -3804,13 +4556,16 @@ suite('ChatWidget - acceptInput submission', () => {
 		const fixture = createSubmissionWidget();
 		Object.defineProperty(fixture.input, 'isManagedSettingsRefreshBlocked', { value: true });
 		const result = await fixture.widget.acceptInput('Test request', fixture.options);
-		assert.deepStrictEqual({
-			result,
-			requests: fixture.chatService.sendRequest.callCount,
-			accepted: fixture.input.acceptInput.callCount,
-			saves: fixture.editorService.saveAll.callCount,
-			modeChanges: fixture.input.setChatMode.callCount,
-		}, { result: undefined, requests: 0, accepted: 0, saves: 0, modeChanges: 0 });
+		assert.deepStrictEqual(
+			{
+				result,
+				requests: fixture.chatService.sendRequest.callCount,
+				accepted: fixture.input.acceptInput.callCount,
+				saves: fixture.editorService.saveAll.callCount,
+				modeChanges: fixture.input.setChatMode.callCount
+			},
+			{ result: undefined, requests: 0, accepted: 0, saves: 0, modeChanges: 0 }
+		);
 	});
 
 	for (const stage of ['save', 'attachments', 'submit handler'] as const) {
@@ -3818,12 +4573,16 @@ suite('ChatWidget - acceptInput submission', () => {
 			const fixture = createSubmissionWidget();
 			let blocked = false;
 			Object.defineProperty(fixture.input, 'isManagedSettingsRefreshBlocked', { get: () => blocked });
-			Object.defineProperty(fixture.input, 'currentModeKind', { get: () => blocked ? ChatModeKind.Edit : ChatModeKind.Agent });
+			Object.defineProperty(fixture.input, 'currentModeKind', { get: () => (blocked ? ChatModeKind.Edit : ChatModeKind.Agent) });
 			Object.defineProperty(fixture.input, 'currentModeObs', {
-				value: observableValue('selectedAgent', upcastPartial<IChatMode>({ id: 'custom-agent', kind: ChatModeKind.Agent, isBuiltin: false })),
+				value: observableValue('selectedAgent', upcastPartial<IChatMode>({ id: 'custom-agent', kind: ChatModeKind.Agent, isBuiltin: false }))
 			});
 			Object.defineProperty(fixture.input, 'currentModeInfo', {
-				get: () => ({ kind: blocked ? ChatModeKind.Edit : ChatModeKind.Agent, isBuiltin: false, modeInstructions: { name: 'Custom', content: 'custom instructions', toolReferences: [] } }),
+				get: () => ({
+					kind: blocked ? ChatModeKind.Edit : ChatModeKind.Agent,
+					isBuiltin: false,
+					modeInstructions: { name: 'Custom', content: 'custom instructions', toolReferences: [] }
+				})
 			});
 			const entered = new DeferredPromise<void>();
 			const released = new DeferredPromise<void>();
@@ -3833,7 +4592,7 @@ suite('ChatWidget - acceptInput submission', () => {
 						entered.complete();
 						await released.p;
 						return [];
-					},
+					}
 				});
 			} else {
 				fixture.editorService.saveAll.callsFake(async () => {
@@ -3854,13 +4613,16 @@ suite('ChatWidget - acceptInput submission', () => {
 			blocked = true;
 			released.complete();
 			const result = await sending;
-			assert.deepStrictEqual({
-				result,
-				requests: fixture.chatService.sendRequest.callCount,
-				accepted: fixture.input.acceptInput.callCount,
-				modeChanges: fixture.input.setChatMode.callCount,
-				handled,
-			}, { result: undefined, requests: 0, accepted: 0, modeChanges: 0, handled: 0 });
+			assert.deepStrictEqual(
+				{
+					result,
+					requests: fixture.chatService.sendRequest.callCount,
+					accepted: fixture.input.acceptInput.callCount,
+					modeChanges: fixture.input.setChatMode.callCount,
+					handled
+				},
+				{ result: undefined, requests: 0, accepted: 0, modeChanges: 0, handled: 0 }
+			);
 
 			blocked = false;
 			if (stage !== 'submit handler') {
@@ -3879,7 +4641,13 @@ suite('ChatWidget - acceptInput submission', () => {
 			await saving.p;
 			return { success: true, editors: [] };
 		});
-		fixture.viewOptions.hostSubmit = { canSubmit: constObservable(true), beginSubmit: () => { events.push('begin'); return toDisposable(() => events.push('end')); } };
+		fixture.viewOptions.hostSubmit = {
+			canSubmit: constObservable(true),
+			beginSubmit: () => {
+				events.push('begin');
+				return toDisposable(() => events.push('end'));
+			}
+		};
 		fixture.viewOptions.submitHandler = async () => {
 			events.push('handler');
 			return true;
@@ -3909,7 +4677,10 @@ suite('ChatWidget - acceptInput submission', () => {
 			await entered.p;
 			h.assertFinished('queued');
 			assert.deepStrictEqual([queued.isSettled, h.events[0].data.timeToFirstProgress, h.events[0].data.firstProgressKind], [false, undefined, undefined]);
-			assert.deepStrictEqual(h.otelRoutes.map(route => route.resource), [fixture.original.model.sessionResource]);
+			assert.deepStrictEqual(
+				h.otelRoutes.map(route => route.resource),
+				[fixture.original.model.sessionResource]
+			);
 			await queued.complete(fixture.sent);
 			assert.strictEqual(await sending, fixture.response);
 			h.assertFinished('queued');
@@ -3953,17 +4724,22 @@ suite('ChatWidget - first visible progress lifecycle', () => {
 			container: { value: h.element },
 			input: { value: { currentModeInfo: { kind: ChatModeKind.Agent } } },
 			instantiationService: { value: h.instantiationService },
-			_acceptInput: { value: () => submit() },
+			_acceptInput: { value: () => submit() }
 		});
 		disposables.add(toDisposable(() => clearChatMarks(response.response.session.sessionResource)));
 		return {
-			...h, ...view, widgetStore, response,
+			...h,
+			...view,
+			widgetStore,
+			response,
 			accept: () => widget.acceptInput('Test request', { preserveInput: true }),
-			submitWith: (callback: typeof submit) => { submit = callback; },
+			submitWith: (callback: typeof submit) => {
+				submit = callback;
+			},
 			assertFinished: (...results: ChatUserInteractionTimingResult[]) => {
 				h.assertFinished(...results);
 				assert.strictEqual(widgetStore.entries.size, 0);
-			},
+			}
 		};
 	}
 
@@ -4053,7 +4829,6 @@ suite('ChatWidget - first visible progress lifecycle', () => {
 });
 
 suite('ChatWidget - acceptAndAwaitSentRequest', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	function sentResult(): ChatSendResultSent {
@@ -4080,11 +4855,14 @@ suite('ChatWidget - acceptAndAwaitSentRequest', () => {
 		const result = sentResult();
 		await deferred.complete(result);
 
-		assert.deepStrictEqual({ acceptedWhileQueued, accepted, sent: await pending }, {
-			acceptedWhileQueued: true,
-			accepted: 1,
-			sent: result,
-		});
+		assert.deepStrictEqual(
+			{ acceptedWhileQueued, accepted, sent: await pending },
+			{
+				acceptedWhileQueued: true,
+				accepted: 1,
+				sent: result
+			}
+		);
 	});
 
 	test('a rejected request is never accepted', async () => {

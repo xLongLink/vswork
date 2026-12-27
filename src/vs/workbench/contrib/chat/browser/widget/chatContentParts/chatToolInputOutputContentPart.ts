@@ -57,7 +57,7 @@ export interface IChatCollapsibleIODataPart {
 
 export type ChatCollapsibleIOPart = IChatCollapsibleIOCodePart | IChatCollapsibleIODataPart;
 
-export interface IChatCollapsibleInputData extends IChatCollapsibleIOCodePart { }
+export interface IChatCollapsibleInputData extends IChatCollapsibleIOCodePart {}
 export interface IChatCollapsibleOutputData {
 	parts: ChatCollapsibleIOPart[];
 	showCollapsedResources?: boolean;
@@ -105,7 +105,7 @@ export class ChatCollapsibleInputOutputContentPart extends Disposable {
 		@IContextKeyService private readonly contextKeyService: IContextKeyService,
 		@IInstantiationService private readonly _instantiationService: IInstantiationService,
 		@IHoverService hoverService: IHoverService,
-		@IConfigurationService private readonly configurationService: IConfigurationService,
+		@IConfigurationService private readonly configurationService: IConfigurationService
 	) {
 		super();
 
@@ -113,19 +113,17 @@ export class ChatCollapsibleInputOutputContentPart extends Disposable {
 		const titleEl = dom.h('.chat-confirmation-widget-title-inner');
 		this._register(animateChatProgress(titleEl.root));
 		const elements = dom.h('.chat-confirmation-widget.chat-confirmation-widget-collapsible');
-		const contentAnimation = dom.h('.chat-confirmation-widget-message-animation', [
-			dom.h('.chat-confirmation-widget-message-animation-inner@inner'),
-		]);
+		const contentAnimation = dom.h('.chat-confirmation-widget-message-animation', [dom.h('.chat-confirmation-widget-message-animation-inner@inner')]);
 		this.domNode = container.root;
 		container.root.appendChild(elements.root);
 
-		this._titlePart = this._register(_instantiationService.createInstance(
-			ChatQueryTitlePart,
-			titleEl.root,
-			title,
-			subtitle,
-			{ markdownRenderOptions: getChatMarkdownRenderOptions(), renderFileWidgets: true, parentSessionResource: context.element.sessionResource.toString() },
-		));
+		this._titlePart = this._register(
+			_instantiationService.createInstance(ChatQueryTitlePart, titleEl.root, title, subtitle, {
+				markdownRenderOptions: getChatMarkdownRenderOptions(),
+				renderFileWidgets: true,
+				parentSessionResource: context.element.sessionResource.toString()
+			})
+		);
 		const spacer = document.createElement('span');
 		spacer.style.flexGrow = '1';
 
@@ -142,41 +140,45 @@ export class ChatCollapsibleInputOutputContentPart extends Disposable {
 		// Only show leading icon for errors, or for checkmarks/loading when the accessibility setting is on
 		const showCheckmarks = observableConfigValue(AccessibilityWorkbenchSettingId.ShowChatCheckmarks, false, this.configurationService);
 
-		const expanded = this._expanded = observableValue(this, initiallyExpanded);
-		this._register(autorun(r => {
-			const value = expanded.read(r);
-			const checkmarksEnabled = showCheckmarks.read(r);
+		const expanded = (this._expanded = observableValue(this, initiallyExpanded));
+		this._register(
+			autorun(r => {
+				const value = expanded.read(r);
+				const checkmarksEnabled = showCheckmarks.read(r);
 
-			const isInProgress = !output && !isError;
-			if (isError) {
-				btn.icon = Codicon.errorCompact;
-			} else {
-				btn.icon = icon ?? (output
-					? Codicon.checkCompact
-					: ThemeIcon.modify(Codicon.loadingCompact, 'spin'));
-			}
-			elements.root.classList.toggle('shimmer-progress', shimmer && isInProgress);
+				const isInProgress = !output && !isError;
+				if (isError) {
+					btn.icon = Codicon.errorCompact;
+				} else {
+					btn.icon = icon ?? (output ? Codicon.checkCompact : ThemeIcon.modify(Codicon.loadingCompact, 'spin'));
+				}
+				elements.root.classList.toggle('shimmer-progress', shimmer && isInProgress);
 
-			container.root.classList.toggle('show-checkmarks', checkmarksEnabled);
+				container.root.classList.toggle('show-checkmarks', checkmarksEnabled);
 
-			// Update hover chevron direction
-			hoverChevron.classList.toggle('expanded', value);
+				// Update hover chevron direction
+				hoverChevron.classList.toggle('expanded', value);
 
-			// Lazy initialization: render content only when expanded for the first time
-			if (value && !this._contentInitialized) {
-				this._contentInitialized = true;
-				const messageContainer = dom.h('.chat-confirmation-widget-message');
-				messageContainer.root.appendChild(this.createMessageContents());
-				contentAnimation.inner.appendChild(messageContainer.root);
-				const resizeObserver = this._register(new dom.DisposableResizeObserver('ChatCollapsibleInputOutputContentPart.message', () => this.layoutToMessageWidth(messageContainer.root)));
-				this._register(resizeObserver.observe(messageContainer.root));
-				this.layoutToMessageWidth(messageContainer.root);
-				contentAnimation.root.getBoundingClientRect();
-			}
-			elements.root.classList.toggle('collapsed', !value);
-			contentAnimation.inner.inert = !value;
-			btn.element.ariaExpanded = String(value);
-		}));
+				// Lazy initialization: render content only when expanded for the first time
+				if (value && !this._contentInitialized) {
+					this._contentInitialized = true;
+					const messageContainer = dom.h('.chat-confirmation-widget-message');
+					messageContainer.root.appendChild(this.createMessageContents());
+					contentAnimation.inner.appendChild(messageContainer.root);
+					const resizeObserver = this._register(
+						new dom.DisposableResizeObserver('ChatCollapsibleInputOutputContentPart.message', () =>
+							this.layoutToMessageWidth(messageContainer.root)
+						)
+					);
+					this._register(resizeObserver.observe(messageContainer.root));
+					this.layoutToMessageWidth(messageContainer.root);
+					contentAnimation.root.getBoundingClientRect();
+				}
+				elements.root.classList.toggle('collapsed', !value);
+				contentAnimation.inner.inert = !value;
+				btn.element.ariaExpanded = String(value);
+			})
+		);
 
 		const toggle = (e: Event) => {
 			if (!e.defaultPrevented) {
@@ -189,47 +191,37 @@ export class ChatCollapsibleInputOutputContentPart extends Disposable {
 
 		this._register(btn.onDidClick(toggle));
 
-		const topLevelResources = this.output?.showCollapsedResources === false ? undefined : this.output?.parts
-			.filter(p => p.kind === 'data')
-			.filter(p => !p.audience || p.audience.includes(LanguageModelPartAudience.User));
+		const topLevelResources =
+			this.output?.showCollapsedResources === false
+				? undefined
+				: this.output?.parts.filter(p => p.kind === 'data').filter(p => !p.audience || p.audience.includes(LanguageModelPartAudience.User));
 		if (topLevelResources?.length) {
-			const resourceSubPart = this._register(this._instantiationService.createInstance(
-				ChatToolOutputContentSubPart,
-				this.context,
-				topLevelResources,
-			));
+			const resourceSubPart = this._register(this._instantiationService.createInstance(ChatToolOutputContentSubPart, this.context, topLevelResources));
 			const group = resourceSubPart.domNode;
 			group.classList.add('chat-collapsible-top-level-resource-group');
 			container.root.appendChild(group);
-			this._register(autorun(r => {
-				group.style.display = expanded.read(r) ? 'none' : '';
-			}));
+			this._register(
+				autorun(r => {
+					group.style.display = expanded.read(r) ? 'none' : '';
+				})
+			);
 		}
 	}
 
 	private createMessageContents() {
-		const contents = dom.h('div', [
-			dom.h('h3@inputTitle'),
-			dom.h('div@input'),
-			dom.h('h3@outputTitle'),
-			dom.h('div@output'),
-		]);
+		const contents = dom.h('div', [dom.h('h3@inputTitle'), dom.h('div@input'), dom.h('h3@outputTitle'), dom.h('div@output')]);
 
 		const { input, output } = this;
 
-		contents.inputTitle.textContent = localize('chat.input', "Input");
+		contents.inputTitle.textContent = localize('chat.input', 'Input');
 		this.addCodeBlock(input, contents.input);
 
 		if (!output) {
 			contents.output.remove();
 			contents.outputTitle.remove();
 		} else {
-			contents.outputTitle.textContent = localize('chat.output', "Output");
-			const outputSubPart = this._register(this._instantiationService.createInstance(
-				ChatToolOutputContentSubPart,
-				this.context,
-				output.parts,
-			));
+			contents.outputTitle.textContent = localize('chat.output', 'Output');
+			const outputSubPart = this._register(this._instantiationService.createInstance(ChatToolOutputContentSubPart, this.context, output.parts));
 			this._outputSubPart = outputSubPart;
 			contents.output.appendChild(outputSubPart.domNode);
 			if (output.renderMetadata) {
@@ -263,7 +255,7 @@ export class ChatCollapsibleInputOutputContentPart extends Disposable {
 			element: this.context.element,
 			parentContextKeyService: this.contextKeyService,
 			renderOptions: part.options,
-			chatSessionResource: this.context.element.sessionResource,
+			chatSessionResource: this.context.element.sessionResource
 		};
 		codeBlock.render(data, (this._lastLayoutWidth ?? this.context.currentWidth.get()) || 300);
 	}

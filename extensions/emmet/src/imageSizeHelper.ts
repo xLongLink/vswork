@@ -90,8 +90,7 @@ function getImageSizeFromURL(urlStr: string): Promise<ImageInfoWithScale | undef
 				trySize(chunks);
 			};
 
-			resp
-				.on('data', onData)
+			resp.on('data', onData)
 				.on('end', () => trySize(chunks))
 				.once('error', err => {
 					resp.removeListener('data', onData);

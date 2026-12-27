@@ -13,10 +13,47 @@ import { URI } from '../../../../../../base/common/uri.js';
 import { Range } from '../../../../../../editor/common/core/range.js';
 import { IInstantiationService } from '../../../../../../platform/instantiation/common/instantiation.js';
 import { ResourceLabels } from '../../../../../browser/labels.js';
-import { getImageAttachmentLimit, IChatRequestVariableEntry, isAgentHostCompletionVariableEntry, isBrowserViewVariableEntry, isDebugSessionVariableEntry, isElementVariableEntry, isImageVariableEntry, isNotebookOutputVariableEntry, isPasteVariableEntry, isPromptFileVariableEntry, isPromptTextVariableEntry, isSCMHistoryItemChangeRangeVariableEntry, isSCMHistoryItemChangeVariableEntry, isSCMHistoryItemVariableEntry, isTerminalVariableEntry, isTestResultVariableEntry, isWorkspaceVariableEntry, OmittedState } from '../../../common/attachments/chatVariableEntries.js';
+import {
+	getImageAttachmentLimit,
+	IChatRequestVariableEntry,
+	isAgentHostCompletionVariableEntry,
+	isBrowserViewVariableEntry,
+	isDebugSessionVariableEntry,
+	isElementVariableEntry,
+	isImageVariableEntry,
+	isNotebookOutputVariableEntry,
+	isPasteVariableEntry,
+	isPromptFileVariableEntry,
+	isPromptTextVariableEntry,
+	isSCMHistoryItemChangeRangeVariableEntry,
+	isSCMHistoryItemChangeVariableEntry,
+	isSCMHistoryItemVariableEntry,
+	isTerminalVariableEntry,
+	isTestResultVariableEntry,
+	isWorkspaceVariableEntry,
+	OmittedState
+} from '../../../common/attachments/chatVariableEntries.js';
 import { ChatResponseReferencePartStatusKind, IChatContentReference } from '../../../common/chatService/chatService.js';
 import { ILanguageModelChatMetadataAndIdentifier, ILanguageModelsService, isAutoLanguageModel } from '../../../common/languageModels.js';
-import { DefaultChatAttachmentWidget, DebugSessionAttachmentWidget, ElementChatAttachmentWidget, FileAttachmentWidget, ImageAttachmentWidget, IChatImageBase64Data, BrowserViewAttachmentWidget, NotebookCellOutputChatAttachmentWidget, PasteAttachmentWidget, PromptFileAttachmentWidget, PromptTextAttachmentWidget, SCMHistoryItemAttachmentWidget, SCMHistoryItemChangeAttachmentWidget, SCMHistoryItemChangeRangeAttachmentWidget, TerminalCommandAttachmentWidget, TestResultAttachmentWidget, ToolSetOrToolItemAttachmentWidget } from '../../attachments/chatAttachmentWidgets.js';
+import {
+	DefaultChatAttachmentWidget,
+	DebugSessionAttachmentWidget,
+	ElementChatAttachmentWidget,
+	FileAttachmentWidget,
+	ImageAttachmentWidget,
+	IChatImageBase64Data,
+	BrowserViewAttachmentWidget,
+	NotebookCellOutputChatAttachmentWidget,
+	PasteAttachmentWidget,
+	PromptFileAttachmentWidget,
+	PromptTextAttachmentWidget,
+	SCMHistoryItemAttachmentWidget,
+	SCMHistoryItemChangeAttachmentWidget,
+	SCMHistoryItemChangeRangeAttachmentWidget,
+	TerminalCommandAttachmentWidget,
+	TestResultAttachmentWidget,
+	ToolSetOrToolItemAttachmentWidget
+} from '../../attachments/chatAttachmentWidgets.js';
 import { IChatAttachmentWidgetRegistry } from '../../attachments/chatAttachmentWidgetRegistry.js';
 import { IChatImageRevealOrigin } from '../../attachments/chatImageReveal.js';
 
@@ -66,7 +103,7 @@ export class ChatAttachmentsContentPart extends Disposable {
 		options: IChatAttachmentsContentPartOptions,
 		@IInstantiationService private readonly instantiationService: IInstantiationService,
 		@ILanguageModelsService private readonly languageModelsService: ILanguageModelsService,
-		@IChatAttachmentWidgetRegistry private readonly chatAttachmentWidgetRegistry: IChatAttachmentWidgetRegistry,
+		@IChatAttachmentWidgetRegistry private readonly chatAttachmentWidgetRegistry: IChatAttachmentWidgetRegistry
 	) {
 		super();
 		this._variables = options.variables;
@@ -83,7 +120,9 @@ export class ChatAttachmentsContentPart extends Disposable {
 		this.hoverDelegate = options.hoverDelegate;
 		this.domNode = options.domNode ?? dom.$('.chat-attached-context');
 
-		this._contextResourceLabels = this._register(this.instantiationService.createInstance(ResourceLabels, { onDidChangeVisibility: this._onDidChangeVisibility.event }));
+		this._contextResourceLabels = this._register(
+			this.instantiationService.createInstance(ResourceLabels, { onDidChangeVisibility: this._onDidChangeVisibility.event })
+		);
 
 		this.initAttachedContext(this.domNode);
 		if (!this.domNode.childElementCount) {
@@ -227,71 +266,218 @@ export class ChatAttachmentsContentPart extends Disposable {
 		};
 
 		this.attachedContextDisposables.add(dom.addDisposableListener(showMoreButton, 'click', clickHandler));
-		this.attachedContextDisposables.add(dom.addDisposableListener(showMoreButton, 'keydown', (e) => {
-			if (e.key === 'Enter' || e.key === ' ') {
-				e.preventDefault();
-				clickHandler();
-			}
-		}));
+		this.attachedContextDisposables.add(
+			dom.addDisposableListener(showMoreButton, 'keydown', e => {
+				if (e.key === 'Enter' || e.key === ' ') {
+					e.preventDefault();
+					clickHandler();
+				}
+			})
+		);
 
 		container.appendChild(showMoreButton);
 		this.attachedContextDisposables.add({ dispose: () => showMoreButton.remove() });
 	}
 
 	private renderAttachment(attachment: IChatRequestVariableEntry, container: HTMLElement) {
-		const resource = URI.isUri(attachment.value) ? attachment.value : attachment.value && typeof attachment.value === 'object' && 'uri' in attachment.value && URI.isUri(attachment.value.uri) ? attachment.value.uri : undefined;
-		const range = attachment.value && typeof attachment.value === 'object' && 'range' in attachment.value && Range.isIRange(attachment.value.range) ? attachment.value.range : undefined;
-		const correspondingContentReference = this.contentReferences.find((ref) => (typeof ref.reference === 'object' && 'variableName' in ref.reference && ref.reference.variableName === attachment.name) || (URI.isUri(ref.reference) && basename(ref.reference.path) === attachment.name));
+		const resource = URI.isUri(attachment.value)
+			? attachment.value
+			: attachment.value && typeof attachment.value === 'object' && 'uri' in attachment.value && URI.isUri(attachment.value.uri)
+				? attachment.value.uri
+				: undefined;
+		const range =
+			attachment.value && typeof attachment.value === 'object' && 'range' in attachment.value && Range.isIRange(attachment.value.range)
+				? attachment.value.range
+				: undefined;
+		const correspondingContentReference = this.contentReferences.find(
+			ref =>
+				(typeof ref.reference === 'object' && 'variableName' in ref.reference && ref.reference.variableName === attachment.name) ||
+				(URI.isUri(ref.reference) && basename(ref.reference.path) === attachment.name)
+		);
 		const isAttachmentOmitted = correspondingContentReference?.options?.status?.kind === ChatResponseReferencePartStatusKind.Omitted;
-		const isAttachmentPartialOrOmitted = isAttachmentOmitted || correspondingContentReference?.options?.status?.kind === ChatResponseReferencePartStatusKind.Partial;
+		const isAttachmentPartialOrOmitted =
+			isAttachmentOmitted || correspondingContentReference?.options?.status?.kind === ChatResponseReferencePartStatusKind.Partial;
 
 		let widget;
 		if (attachment.kind === 'tool' || attachment.kind === 'toolset') {
-			widget = this.instantiationService.createInstance(ToolSetOrToolItemAttachmentWidget, attachment, undefined, { shouldFocusClearButton: false, supportsDeletion: false }, container, this._contextResourceLabels);
+			widget = this.instantiationService.createInstance(
+				ToolSetOrToolItemAttachmentWidget,
+				attachment,
+				undefined,
+				{ shouldFocusClearButton: false, supportsDeletion: false },
+				container,
+				this._contextResourceLabels
+			);
 		} else if (isElementVariableEntry(attachment)) {
-			widget = this.instantiationService.createInstance(ElementChatAttachmentWidget, attachment, undefined, { shouldFocusClearButton: false, supportsDeletion: false }, container, this._contextResourceLabels);
+			widget = this.instantiationService.createInstance(
+				ElementChatAttachmentWidget,
+				attachment,
+				undefined,
+				{ shouldFocusClearButton: false, supportsDeletion: false },
+				container,
+				this._contextResourceLabels
+			);
 		} else if (isImageVariableEntry(attachment)) {
-			const renderedAttachment = isAttachmentPartialOrOmitted || this.currentModelDoesNotSupportImages()
-				? { ...attachment, omittedState: OmittedState.Full }
-				: attachment;
-			widget = this.instantiationService.createInstance(ImageAttachmentWidget, resource, renderedAttachment, this.getCurrentLanguageModel(), { shouldFocusClearButton: false, supportsDeletion: false, showImageInHover: this.showImageInHover, imagePresentation: this.imagePresentation, imageReveal: this.imageReveal, imageDimensions: this.imageDimensions, imageBase64Data: this.imageBase64Data?.get(attachment.id) }, container, this._contextResourceLabels);
+			const renderedAttachment =
+				isAttachmentPartialOrOmitted || this.currentModelDoesNotSupportImages() ? { ...attachment, omittedState: OmittedState.Full } : attachment;
+			widget = this.instantiationService.createInstance(
+				ImageAttachmentWidget,
+				resource,
+				renderedAttachment,
+				this.getCurrentLanguageModel(),
+				{
+					shouldFocusClearButton: false,
+					supportsDeletion: false,
+					showImageInHover: this.showImageInHover,
+					imagePresentation: this.imagePresentation,
+					imageReveal: this.imageReveal,
+					imageDimensions: this.imageDimensions,
+					imageBase64Data: this.imageBase64Data?.get(attachment.id)
+				},
+				container,
+				this._contextResourceLabels
+			);
 		} else if (isPromptFileVariableEntry(attachment)) {
 			if (attachment.automaticallyAdded) {
 				return; // Skip automatically added prompt files
 			}
-			widget = this.instantiationService.createInstance(PromptFileAttachmentWidget, attachment, undefined, { shouldFocusClearButton: false, supportsDeletion: false }, container, this._contextResourceLabels);
+			widget = this.instantiationService.createInstance(
+				PromptFileAttachmentWidget,
+				attachment,
+				undefined,
+				{ shouldFocusClearButton: false, supportsDeletion: false },
+				container,
+				this._contextResourceLabels
+			);
 		} else if (isPromptTextVariableEntry(attachment)) {
 			if (attachment.automaticallyAdded) {
 				return; // Skip automatically added prompt text
 			}
-			widget = this.instantiationService.createInstance(PromptTextAttachmentWidget, attachment, undefined, { shouldFocusClearButton: false, supportsDeletion: false }, container, this._contextResourceLabels);
+			widget = this.instantiationService.createInstance(
+				PromptTextAttachmentWidget,
+				attachment,
+				undefined,
+				{ shouldFocusClearButton: false, supportsDeletion: false },
+				container,
+				this._contextResourceLabels
+			);
 		} else if (resource && (attachment.kind === 'file' || attachment.kind === 'directory')) {
-			widget = this.instantiationService.createInstance(FileAttachmentWidget, resource, range, attachment, correspondingContentReference, undefined, { shouldFocusClearButton: false, supportsDeletion: false }, container, this._contextResourceLabels);
+			widget = this.instantiationService.createInstance(
+				FileAttachmentWidget,
+				resource,
+				range,
+				attachment,
+				correspondingContentReference,
+				undefined,
+				{ shouldFocusClearButton: false, supportsDeletion: false },
+				container,
+				this._contextResourceLabels
+			);
 		} else if (isTerminalVariableEntry(attachment)) {
-			widget = this.instantiationService.createInstance(TerminalCommandAttachmentWidget, attachment, undefined, { shouldFocusClearButton: false, supportsDeletion: false }, container, this._contextResourceLabels);
+			widget = this.instantiationService.createInstance(
+				TerminalCommandAttachmentWidget,
+				attachment,
+				undefined,
+				{ shouldFocusClearButton: false, supportsDeletion: false },
+				container,
+				this._contextResourceLabels
+			);
 		} else if (isPasteVariableEntry(attachment)) {
-			widget = this.instantiationService.createInstance(PasteAttachmentWidget, attachment, undefined, { shouldFocusClearButton: false, supportsDeletion: false }, container, this._contextResourceLabels);
+			widget = this.instantiationService.createInstance(
+				PasteAttachmentWidget,
+				attachment,
+				undefined,
+				{ shouldFocusClearButton: false, supportsDeletion: false },
+				container,
+				this._contextResourceLabels
+			);
 		} else if (resource && isNotebookOutputVariableEntry(attachment)) {
-			widget = this.instantiationService.createInstance(NotebookCellOutputChatAttachmentWidget, resource, attachment, undefined, { shouldFocusClearButton: false, supportsDeletion: false }, container, this._contextResourceLabels);
+			widget = this.instantiationService.createInstance(
+				NotebookCellOutputChatAttachmentWidget,
+				resource,
+				attachment,
+				undefined,
+				{ shouldFocusClearButton: false, supportsDeletion: false },
+				container,
+				this._contextResourceLabels
+			);
 		} else if (isSCMHistoryItemVariableEntry(attachment)) {
-			widget = this.instantiationService.createInstance(SCMHistoryItemAttachmentWidget, attachment, undefined, { shouldFocusClearButton: false, supportsDeletion: false }, container, this._contextResourceLabels);
+			widget = this.instantiationService.createInstance(
+				SCMHistoryItemAttachmentWidget,
+				attachment,
+				undefined,
+				{ shouldFocusClearButton: false, supportsDeletion: false },
+				container,
+				this._contextResourceLabels
+			);
 		} else if (isSCMHistoryItemChangeVariableEntry(attachment)) {
-			widget = this.instantiationService.createInstance(SCMHistoryItemChangeAttachmentWidget, attachment, undefined, { shouldFocusClearButton: false, supportsDeletion: false }, container, this._contextResourceLabels);
+			widget = this.instantiationService.createInstance(
+				SCMHistoryItemChangeAttachmentWidget,
+				attachment,
+				undefined,
+				{ shouldFocusClearButton: false, supportsDeletion: false },
+				container,
+				this._contextResourceLabels
+			);
 		} else if (isSCMHistoryItemChangeRangeVariableEntry(attachment)) {
-			widget = this.instantiationService.createInstance(SCMHistoryItemChangeRangeAttachmentWidget, attachment, undefined, { shouldFocusClearButton: false, supportsDeletion: false }, container, this._contextResourceLabels);
+			widget = this.instantiationService.createInstance(
+				SCMHistoryItemChangeRangeAttachmentWidget,
+				attachment,
+				undefined,
+				{ shouldFocusClearButton: false, supportsDeletion: false },
+				container,
+				this._contextResourceLabels
+			);
 		} else if (isBrowserViewVariableEntry(attachment)) {
-			widget = this.instantiationService.createInstance(BrowserViewAttachmentWidget, attachment, undefined, { shouldFocusClearButton: false, supportsDeletion: false }, container, this._contextResourceLabels);
+			widget = this.instantiationService.createInstance(
+				BrowserViewAttachmentWidget,
+				attachment,
+				undefined,
+				{ shouldFocusClearButton: false, supportsDeletion: false },
+				container,
+				this._contextResourceLabels
+			);
 		} else if (isDebugSessionVariableEntry(attachment)) {
-			widget = this.instantiationService.createInstance(DebugSessionAttachmentWidget, attachment, undefined, { shouldFocusClearButton: false, supportsDeletion: false }, container, this._contextResourceLabels);
+			widget = this.instantiationService.createInstance(
+				DebugSessionAttachmentWidget,
+				attachment,
+				undefined,
+				{ shouldFocusClearButton: false, supportsDeletion: false },
+				container,
+				this._contextResourceLabels
+			);
 		} else if (isTestResultVariableEntry(attachment)) {
-			widget = this.instantiationService.createInstance(TestResultAttachmentWidget, attachment, undefined, { shouldFocusClearButton: false, supportsDeletion: false }, container, this._contextResourceLabels);
+			widget = this.instantiationService.createInstance(
+				TestResultAttachmentWidget,
+				attachment,
+				undefined,
+				{ shouldFocusClearButton: false, supportsDeletion: false },
+				container,
+				this._contextResourceLabels
+			);
 		} else if (isWorkspaceVariableEntry(attachment)) {
 			// skip workspace attachments
 			return;
 		} else {
 			// These attachments are shown rather than edited, so a GitHub issue or pull request previews its details and opens when activated.
-			widget = this.chatAttachmentWidgetRegistry.createWidget(attachment, { shouldFocusClearButton: false, supportsDeletion: false }, container, this.sessionResource)
-				?? this.instantiationService.createInstance(DefaultChatAttachmentWidget, resource, range, attachment, correspondingContentReference, undefined, { shouldFocusClearButton: false, supportsDeletion: false, supportsReferencePreview: true, hoverDelegate: this.hoverDelegate }, container, this._contextResourceLabels);
+			widget =
+				this.chatAttachmentWidgetRegistry.createWidget(
+					attachment,
+					{ shouldFocusClearButton: false, supportsDeletion: false },
+					container,
+					this.sessionResource
+				) ??
+				this.instantiationService.createInstance(
+					DefaultChatAttachmentWidget,
+					resource,
+					range,
+					attachment,
+					correspondingContentReference,
+					undefined,
+					{ shouldFocusClearButton: false, supportsDeletion: false, supportsReferencePreview: true, hoverDelegate: this.hoverDelegate },
+					container,
+					this._contextResourceLabels
+				);
 		}
 
 		let ariaLabel: string | null = null;

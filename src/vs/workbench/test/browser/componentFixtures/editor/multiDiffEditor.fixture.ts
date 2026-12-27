@@ -16,37 +16,45 @@ import { IDocumentDiff, IDocumentDiffProvider, IDocumentDiffProviderOptions } fr
 import { linesDiffComputers } from '../../../../../editor/common/diff/linesDiffComputers.js';
 import { ITextModel } from '../../../../../editor/common/model.js';
 import { ComponentFixtureContext, createTextModel, defineComponentFixture, defineThemedFixtureGroup } from '../fixtureUtils.js';
-import { createMultiDiffEditorFixtureDocuments, createMultiDiffEditorFixtureServices, createMultiDiffEditorFixtureWidget } from './multiDiffEditorFixtureUtils.js';
+import {
+	createMultiDiffEditorFixtureDocuments,
+	createMultiDiffEditorFixtureServices,
+	createMultiDiffEditorFixtureWidget
+} from './multiDiffEditorFixtureUtils.js';
 
 class DelayedDiffProviderFactoryService implements IDiffProviderFactoryService {
 	declare readonly _serviceBrand: undefined;
-	constructor(private readonly _delayMs: number) { }
+	constructor(private readonly _delayMs: number) {}
 	createDiffProvider(): IDocumentDiffProvider {
 		return new DelayedDocumentDiffProvider(this._delayMs);
 	}
 }
 
 class DelayedDocumentDiffProvider implements IDocumentDiffProvider {
-	readonly onDidChange: Event<void> = () => toDisposable(() => { });
-	constructor(private readonly _delayMs: number) { }
+	readonly onDidChange: Event<void> = () => toDisposable(() => {});
+	constructor(private readonly _delayMs: number) {}
 
-	async computeDiff(original: ITextModel, modified: ITextModel, options: IDocumentDiffProviderOptions, cancellationToken: CancellationToken): Promise<IDocumentDiff> {
+	async computeDiff(
+		original: ITextModel,
+		modified: ITextModel,
+		options: IDocumentDiffProviderOptions,
+		cancellationToken: CancellationToken
+	): Promise<IDocumentDiff> {
 		await timeout(this._delayMs, cancellationToken);
 		if (cancellationToken.isCancellationRequested || original.isDisposed() || modified.isDisposed()) {
-			return ({
+			return {
 				changes: [],
 				quitEarly: true,
 				identical: false,
-				moves: [],
-
-			});
+				moves: []
+			};
 		}
 		const result = linesDiffComputers.getDefault().computeDiff(original.getLinesContent(), modified.getLinesContent(), options);
 		return {
 			changes: result.changes,
 			quitEarly: result.hitTimeout,
 			identical: original.getValue() === modified.getValue(),
-			moves: result.moves,
+			moves: result.moves
 		};
 	}
 }
@@ -76,9 +84,11 @@ function renderMultiDiffEditorIncrementalUpdate() {
 
 		// At T=900ms: add doc2 and doc3. Their diffs take 800ms (resolve at T=1700ms).
 		// The 1s gate means they appear at min(T=1700ms, T=1900ms) = T=1700ms.
-		disposableStore.add(createTimeout(900, () => {
-			documents.value = [doc1, doc2, doc3];
-		}));
+		disposableStore.add(
+			createTimeout(900, () => {
+				documents.value = [doc1, doc2, doc3];
+			})
+		);
 	};
 }
 
@@ -97,10 +107,13 @@ function renderMultiDiffEditorDocumentSwap() {
 		const makeDoc = (origText: string, modText: string, name: string) => {
 			const original = textModels.add(createTextModel(instantiationService, origText, URI.parse(`inmemory://original/${name}`), 'typescript'));
 			const modified = textModels.add(createTextModel(instantiationService, modText, URI.parse(`inmemory://modified/${name}`), 'typescript'));
-			return RefCounted.createOfNonDisposable<IDocumentDiffItem>({
-				original: new DiffItemSource(original.uri, original),
-				modified: new DiffItemSource(modified.uri, modified),
-			}, { dispose() { } });
+			return RefCounted.createOfNonDisposable<IDocumentDiffItem>(
+				{
+					original: new DiffItemSource(original.uri, original),
+					modified: new DiffItemSource(modified.uri, modified)
+				},
+				{ dispose() {} }
+			);
 		};
 
 		// Each document has exactly one line change.
@@ -124,53 +137,58 @@ function renderMultiDiffEditorDocumentSwap() {
 		// At T=900ms: replace with A, C, D.
 		// C has the same content as B but a different URI.
 		// D is a new document.
-		disposableStore.add(createTimeout(900, () => {
-			const docC = makeDoc(codeB_orig, codeB_mod, 'config-v2.ts');
-			const docD = makeDoc(codeD_orig, codeD_mod, 'server.ts');
-			documents.value = [docA, docC, docD];
-		}));
+		disposableStore.add(
+			createTimeout(900, () => {
+				const docC = makeDoc(codeB_orig, codeB_mod, 'config-v2.ts');
+				const docD = makeDoc(codeD_orig, codeD_mod, 'server.ts');
+				documents.value = [docA, docC, docD];
+			})
+		);
 
 		disposableStackStore.add(toDisposable(() => widget.setViewModel(undefined)));
 	};
 }
 
-export default defineThemedFixtureGroup({ path: 'editor/multiDiffEditor' }, {
-	loading: defineThemedFixtureGroup({
-		IncrementalPending: defineComponentFixture({
-			themes: ['light'],
-			labels: { kind: 'screenshot' },
-			virtualTime: { enabled: true, durationMs: 1200 },
-			render: renderMultiDiffEditorIncrementalUpdate(),
-		}),
-		IncrementalResolved: defineComponentFixture({
-			themes: ['light'],
-			labels: { kind: 'screenshot' },
-			virtualTime: { enabled: true, durationMs: 2000 },
-			render: renderMultiDiffEditorIncrementalUpdate(),
-		}),
-		IncrementalRealtime: defineComponentFixture({
-			themes: ['light'],
-			labels: { kind: 'animated' },
-			virtualTime: { enabled: false },
-			render: renderMultiDiffEditorIncrementalUpdate(),
-		}),
-		DocumentSwapBefore: defineComponentFixture({
-			themes: ['light'],
-			labels: { kind: 'screenshot' },
-			virtualTime: { enabled: true, durationMs: 100 },
-			render: renderMultiDiffEditorDocumentSwap(),
-		}),
-		DocumentSwapAfter: defineComponentFixture({
-			themes: ['light'],
-			labels: { kind: 'screenshot' },
-			virtualTime: { enabled: true, durationMs: 2000 },
-			render: renderMultiDiffEditorDocumentSwap(),
-		}),
-		DocumentSwapRealtime: defineComponentFixture({
-			themes: ['light'],
-			labels: { kind: 'animated' },
-			virtualTime: { enabled: false },
-			render: renderMultiDiffEditorDocumentSwap(),
-		}),
-	}),
-});
+export default defineThemedFixtureGroup(
+	{ path: 'editor/multiDiffEditor' },
+	{
+		loading: defineThemedFixtureGroup({
+			IncrementalPending: defineComponentFixture({
+				themes: ['light'],
+				labels: { kind: 'screenshot' },
+				virtualTime: { enabled: true, durationMs: 1200 },
+				render: renderMultiDiffEditorIncrementalUpdate()
+			}),
+			IncrementalResolved: defineComponentFixture({
+				themes: ['light'],
+				labels: { kind: 'screenshot' },
+				virtualTime: { enabled: true, durationMs: 2000 },
+				render: renderMultiDiffEditorIncrementalUpdate()
+			}),
+			IncrementalRealtime: defineComponentFixture({
+				themes: ['light'],
+				labels: { kind: 'animated' },
+				virtualTime: { enabled: false },
+				render: renderMultiDiffEditorIncrementalUpdate()
+			}),
+			DocumentSwapBefore: defineComponentFixture({
+				themes: ['light'],
+				labels: { kind: 'screenshot' },
+				virtualTime: { enabled: true, durationMs: 100 },
+				render: renderMultiDiffEditorDocumentSwap()
+			}),
+			DocumentSwapAfter: defineComponentFixture({
+				themes: ['light'],
+				labels: { kind: 'screenshot' },
+				virtualTime: { enabled: true, durationMs: 2000 },
+				render: renderMultiDiffEditorDocumentSwap()
+			}),
+			DocumentSwapRealtime: defineComponentFixture({
+				themes: ['light'],
+				labels: { kind: 'animated' },
+				virtualTime: { enabled: false },
+				render: renderMultiDiffEditorDocumentSwap()
+			})
+		})
+	}
+);

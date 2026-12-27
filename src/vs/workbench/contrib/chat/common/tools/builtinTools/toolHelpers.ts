@@ -10,9 +10,11 @@ import { IToolResult } from '../languageModelToolsService.js';
  */
 export function createToolSimpleTextResult(value: string): IToolResult {
 	return {
-		content: [{
-			kind: 'text',
-			value
-		}]
+		content: [
+			{
+				kind: 'text',
+				value
+			}
+		]
 	};
 }

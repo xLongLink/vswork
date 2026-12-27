@@ -6,7 +6,16 @@
 import assert from 'assert';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
 import { TrackedRangeStickiness } from '../../../common/model.js';
-import { IntervalNode, IntervalTree, NodeColor, SENTINEL, getNodeColor, intervalCompare, nodeAcceptEdit, setNodeStickiness } from '../../../common/model/intervalTree.js';
+import {
+	IntervalNode,
+	IntervalTree,
+	NodeColor,
+	SENTINEL,
+	getNodeColor,
+	intervalCompare,
+	nodeAcceptEdit,
+	setNodeStickiness
+} from '../../../common/model/intervalTree.js';
 
 const GENERATE_TESTS = false;
 const TEST_COUNT = GENERATE_TESTS ? 10000 : 0;
@@ -19,7 +28,6 @@ const MIN_CHANGE_CNT = 10;
 const MAX_CHANGE_CNT = 20;
 
 suite('IntervalTree 1', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	class Interval {
@@ -81,12 +89,11 @@ suite('IntervalTree 1', () => {
 		private _oracleNodes: Array<Interval | null> = [];
 
 		public acceptOp(op: IOperation): void {
-
 			if (op.type === 'insert') {
 				if (PRINT_TREE) {
 					console.log(`insert: {${JSON.stringify(new Interval(op.begin, op.end))}}`);
 				}
-				const nodeId = (++this._lastNodeId);
+				const nodeId = ++this._lastNodeId;
 				this._treeNodes[nodeId] = new IntervalNode(null!, op.begin, op.end);
 				this._tree.insert(this._treeNodes[nodeId]!);
 				this._oracleNodes[nodeId] = this._oracle.insert(new Interval(op.begin, op.end));
@@ -100,7 +107,6 @@ suite('IntervalTree 1', () => {
 				this._treeNodes[op.id] = null;
 				this._oracleNodes[op.id] = null;
 			} else if (op.type === 'change') {
-
 				this._tree.delete(this._treeNodes[op.id]!);
 				this._treeNodes[op.id]!.reset(0, op.begin, op.end, null!);
 				this._tree.insert(this._treeNodes[op.id]!);
@@ -109,7 +115,6 @@ suite('IntervalTree 1', () => {
 				this._oracleNodes[op.id]!.start = op.begin;
 				this._oracleNodes[op.id]!.end = op.end;
 				this._oracle.insert(this._oracleNodes[op.id]!);
-
 			} else {
 				const actualNodes = this._tree.intervalSearch(op.begin, op.end, 0, false, false, 0, false);
 				const actual = actualNodes.map(n => new Interval(n.cachedAbsoluteStart, n.cachedAbsoluteEnd));
@@ -267,7 +272,6 @@ suite('IntervalTree 1', () => {
 		public print(): void {
 			console.log(`testIntervalTree(${JSON.stringify(this._ops)})`);
 		}
-
 	}
 
 	suite('generated', () => {
@@ -476,7 +480,6 @@ suite('IntervalTree 1', () => {
 	}
 
 	suite('searching', () => {
-
 		function createCormenTree(): IntervalTree {
 			const r = new IntervalTree();
 			const data: [number, number][] = [
@@ -491,7 +494,7 @@ suite('IntervalTree 1', () => {
 				[6, 10],
 				[19, 20]
 			];
-			data.forEach((int) => {
+			data.forEach(int => {
 				const node = new IntervalNode(null!, int[0], int[1]);
 				r.insert(node);
 			});
@@ -502,66 +505,58 @@ suite('IntervalTree 1', () => {
 
 		function assertIntervalSearch(start: number, end: number, expected: [number, number][]): void {
 			const actualNodes = T.intervalSearch(start, end, 0, false, false, 0, false);
-			const actual = actualNodes.map((n) => <[number, number]>[n.cachedAbsoluteStart, n.cachedAbsoluteEnd]);
+			const actual = actualNodes.map(n => <[number, number]>[n.cachedAbsoluteStart, n.cachedAbsoluteEnd]);
 			assert.deepStrictEqual(actual, expected);
 		}
 
 		test('cormen 1->2', () => {
-			assertIntervalSearch(
-				1, 2,
-				[
-					[0, 3],
-				]
-			);
+			assertIntervalSearch(1, 2, [[0, 3]]);
 		});
 
 		test('cormen 4->8', () => {
-			assertIntervalSearch(
-				4, 8,
-				[
-					[5, 8],
-					[6, 10],
-					[8, 9],
-				]
-			);
+			assertIntervalSearch(4, 8, [
+				[5, 8],
+				[6, 10],
+				[8, 9]
+			]);
 		});
 
 		test('cormen 10->15', () => {
-			assertIntervalSearch(
-				10, 15,
-				[
-					[6, 10],
-					[15, 23],
-				]
-			);
+			assertIntervalSearch(10, 15, [
+				[6, 10],
+				[15, 23]
+			]);
 		});
 
 		test('cormen 21->25', () => {
-			assertIntervalSearch(
-				21, 25,
-				[
-					[15, 23],
-					[16, 21],
-					[25, 30],
-				]
-			);
+			assertIntervalSearch(21, 25, [
+				[15, 23],
+				[16, 21],
+				[25, 30]
+			]);
 		});
 
 		test('cormen 24->24', () => {
-			assertIntervalSearch(
-				24, 24,
-				[
-				]
-			);
+			assertIntervalSearch(24, 24, []);
 		});
 	});
 });
 
 suite('IntervalTree 2', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
-	function assertNodeAcceptEdit(msg: string, nodeStart: number, nodeEnd: number, nodeStickiness: TrackedRangeStickiness, start: number, end: number, textLength: number, forceMoveMarkers: boolean, expectedNodeStart: number, expectedNodeEnd: number): void {
+	function assertNodeAcceptEdit(
+		msg: string,
+		nodeStart: number,
+		nodeEnd: number,
+		nodeStickiness: TrackedRangeStickiness,
+		start: number,
+		end: number,
+		textLength: number,
+		forceMoveMarkers: boolean,
+		expectedNodeStart: number,
+		expectedNodeEnd: number
+	): void {
 		const node = new IntervalNode('', nodeStart, nodeEnd);
 		setNodeStickiness(node, nodeStickiness);
 		nodeAcceptEdit(node, start, end, textLength, forceMoveMarkers);
@@ -822,7 +817,6 @@ suite('IntervalTree 2', () => {
 			assertNodeAcceptEdit('B.189', 5, 10, TrackedRangeStickiness.NeverGrowsWhenTypingAtEdges, 5, 10, 7, true, 12, 12);
 			assertNodeAcceptEdit('B.190', 5, 10, TrackedRangeStickiness.GrowsOnlyWhenTypingBefore, 5, 10, 7, true, 12, 12);
 			assertNodeAcceptEdit('B.191', 5, 10, TrackedRangeStickiness.GrowsOnlyWhenTypingAfter, 5, 10, 7, true, 12, 12);
-
 		}
 	});
 });
@@ -838,7 +832,9 @@ function printTree(T: IntervalTree): void {
 }
 
 function _printTree(T: IntervalTree, n: IntervalNode, indent: string, delta: number, out: string[]): void {
-	out.push(`${indent}[${getNodeColor(n) === NodeColor.Red ? 'R' : 'B'},${n.delta}, ${n.start}->${n.end}, ${n.maxEnd}] : {${delta + n.start}->${delta + n.end}}, maxEnd: ${n.maxEnd + delta}\n`);
+	out.push(
+		`${indent}[${getNodeColor(n) === NodeColor.Red ? 'R' : 'B'},${n.delta}, ${n.start}->${n.end}, ${n.maxEnd}] : {${delta + n.start}->${delta + n.end}}, maxEnd: ${n.maxEnd + delta}\n`
+	);
 	if (n.left !== SENTINEL) {
 		_printTree(T, n.left, indent + '    ', delta, out);
 	} else {

@@ -18,7 +18,6 @@ import { TestFileEditorInput, workbenchInstantiationService } from '../../../../
 import { PreferencesContribution } from '../../common/preferencesContribution.js';
 
 suite('PreferencesContribution', () => {
-
 	const disposables = ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('split settings editor uses the configuration target from the editor options', async () => {
@@ -39,14 +38,19 @@ suite('PreferencesContribution', () => {
 		// of the split settings editor, so it can only be resolved via an explicit override
 		const workspaceConfiguration = URI.file('/workspace/test.code-workspace');
 		const options: ISettingsEditorOptions = { override: SplitSettingsEditorInput.EDITOR_ID, target: ConfigurationTarget.WORKSPACE };
-		const resolved = await instantiationService.get(IEditorResolverService).resolveEditor({ resource: workspaceConfiguration, options }, instantiationService.get(IEditorGroupsService).activeGroup);
+		const resolved = await instantiationService
+			.get(IEditorResolverService)
+			.resolveEditor({ resource: workspaceConfiguration, options }, instantiationService.get(IEditorGroupsService).activeGroup);
 
-		assert.deepStrictEqual({
-			resolved: isEditorInputWithOptionsAndGroup(resolved),
-			requests
-		}, {
-			resolved: true,
-			requests: [{ target: ConfigurationTarget.WORKSPACE, resource: workspaceConfiguration.toString() }]
-		});
+		assert.deepStrictEqual(
+			{
+				resolved: isEditorInputWithOptionsAndGroup(resolved),
+				requests
+			},
+			{
+				resolved: true,
+				requests: [{ target: ConfigurationTarget.WORKSPACE, resource: workspaceConfiguration.toString() }]
+			}
+		);
 	});
 });

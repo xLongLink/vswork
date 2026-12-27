@@ -5,10 +5,17 @@
 import assert from 'assert';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
 import { IExtensionManifest } from '../../common/extensions.js';
-import { INormalizedVersion, IParsedVersion, isValidExtensionVersion, isValidVersion, isValidVersionStr, normalizeVersion, parseVersion } from '../../common/extensionValidator.js';
+import {
+	INormalizedVersion,
+	IParsedVersion,
+	isValidExtensionVersion,
+	isValidVersion,
+	isValidVersionStr,
+	normalizeVersion,
+	parseVersion
+} from '../../common/extensionValidator.js';
 
 suite('Extension Version Validator', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	const productVersion = '2021-05-11T21:54:30.577Z';
@@ -33,9 +40,30 @@ suite('Extension Version Validator', () => {
 	});
 
 	test('parseVersion', () => {
-		function assertParseVersion(version: string, hasCaret: boolean, hasGreaterEquals: boolean, majorBase: number, majorMustEqual: boolean, minorBase: number, minorMustEqual: boolean, patchBase: number, patchMustEqual: boolean, preRelease: string | null): void {
+		function assertParseVersion(
+			version: string,
+			hasCaret: boolean,
+			hasGreaterEquals: boolean,
+			majorBase: number,
+			majorMustEqual: boolean,
+			minorBase: number,
+			minorMustEqual: boolean,
+			patchBase: number,
+			patchMustEqual: boolean,
+			preRelease: string | null
+		): void {
 			const actual = parseVersion(version);
-			const expected: IParsedVersion = { hasCaret, hasGreaterEquals, majorBase, majorMustEqual, minorBase, minorMustEqual, patchBase, patchMustEqual, preRelease };
+			const expected: IParsedVersion = {
+				hasCaret,
+				hasGreaterEquals,
+				majorBase,
+				majorMustEqual,
+				minorBase,
+				minorMustEqual,
+				patchBase,
+				patchMustEqual,
+				preRelease
+			};
 
 			assert.deepStrictEqual(actual, expected, 'parseVersion for ' + version);
 		}
@@ -63,7 +91,17 @@ suite('Extension Version Validator', () => {
 	});
 
 	test('normalizeVersion', () => {
-		function assertNormalizeVersion(version: string, majorBase: number, majorMustEqual: boolean, minorBase: number, minorMustEqual: boolean, patchBase: number, patchMustEqual: boolean, isMinimum: boolean, notBefore = 0): void {
+		function assertNormalizeVersion(
+			version: string,
+			majorBase: number,
+			majorMustEqual: boolean,
+			minorBase: number,
+			minorMustEqual: boolean,
+			patchBase: number,
+			patchMustEqual: boolean,
+			isMinimum: boolean,
+			notBefore = 0
+		): void {
 			const actual = normalizeVersion(parseVersion(version));
 			const expected: INormalizedVersion = { majorBase, majorMustEqual, minorBase, minorMustEqual, patchBase, patchMustEqual, isMinimum, notBefore };
 			assert.deepStrictEqual(actual, expected, 'parseVersion for ' + version);
@@ -99,7 +137,11 @@ suite('Extension Version Validator', () => {
 	test('isValidVersion', () => {
 		function testIsValidVersion(version: string, desiredVersion: string, expectedResult: boolean): void {
 			const actual = isValidVersion(version, productVersion, desiredVersion);
-			assert.strictEqual(actual, expectedResult, 'extension - vscode: ' + version + ', desiredVersion: ' + desiredVersion + ' should be ' + expectedResult);
+			assert.strictEqual(
+				actual,
+				expectedResult,
+				'extension - vscode: ' + version + ', desiredVersion: ' + desiredVersion + ' should be ' + expectedResult
+			);
 		}
 
 		testIsValidVersion('0.10.0-dev', 'x.x.x', true);
@@ -220,7 +262,6 @@ suite('Extension Version Validator', () => {
 	});
 
 	test('isValidExtensionVersion', () => {
-
 		function testExtensionVersion(version: string, desiredVersion: string, isBuiltin: boolean, hasMain: boolean, expectedResult: boolean): void {
 			const manifest: IExtensionManifest = {
 				name: 'test',
@@ -234,7 +275,11 @@ suite('Extension Version Validator', () => {
 			const reasons: string[] = [];
 			const actual = isValidExtensionVersion(version, productVersion, manifest, isBuiltin, reasons);
 
-			assert.strictEqual(actual, expectedResult, 'version: ' + version + ', desiredVersion: ' + desiredVersion + ', desc: ' + JSON.stringify(manifest) + ', reasons: ' + JSON.stringify(reasons));
+			assert.strictEqual(
+				actual,
+				expectedResult,
+				'version: ' + version + ', desiredVersion: ' + desiredVersion + ', desc: ' + JSON.stringify(manifest) + ', reasons: ' + JSON.stringify(reasons)
+			);
 		}
 
 		function testIsInvalidExtensionVersion(version: string, desiredVersion: string, isBuiltin: boolean, hasMain: boolean): void {
@@ -356,7 +401,6 @@ suite('Extension Version Validator', () => {
 		testIsValidVersion('1.10.0', '^1.10.0', true);
 		testIsValidVersion('1.10.0', '*', false); // fails due to lack of specificity
 
-
 		// Anything < 1.0.0 is compatible
 
 		testIsValidVersion('1.0.0', 'x.x.x', false); // fails due to lack of specificity
@@ -437,5 +481,4 @@ suite('Extension Version Validator', () => {
 		};
 		assert.strictEqual(isValidExtensionVersion('1.44.0', undefined, manifest, false, []), false);
 	});
-
 });

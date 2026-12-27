@@ -12,10 +12,10 @@ import { NativeParsedArgs } from '../common/argv.js';
  * This code is also used by standalone cli's. Avoid adding any other dependencies.
  */
 const helpCategories = {
-	o: localize('optionsUpperCase', "Options"),
-	e: localize('extensionsManagement', "Extensions Management"),
-	t: localize('troubleshooting', "Troubleshooting"),
-	m: localize('mcp', "Model Context Protocol")
+	o: localize('optionsUpperCase', 'Options'),
+	e: localize('extensionsManagement', 'Extensions Management'),
+	t: localize('troubleshooting', 'Troubleshooting'),
+	m: localize('mcp', 'Model Context Protocol')
 };
 
 export interface Option<OptionType> {
@@ -38,11 +38,13 @@ export interface Subcommand<T> {
 }
 
 export type OptionDescriptions<T> = {
-	[P in keyof T]:
-	T[P] extends boolean | undefined ? Option<'boolean'> :
-	T[P] extends string | undefined ? Option<'string'> :
-	T[P] extends string[] | undefined ? Option<'string[]'> :
-	Subcommand<T[P]>
+	[P in keyof T]: T[P] extends boolean | undefined
+		? Option<'boolean'>
+		: T[P] extends string | undefined
+			? Option<'string'>
+			: T[P] extends string[] | undefined
+				? Option<'string[]'>
+				: Subcommand<T[P]>;
 };
 
 export const NATIVE_CLI_COMMANDS = ['tunnel', 'serve-web'] as const;
@@ -52,16 +54,16 @@ export const OPTIONS: OptionDescriptions<Required<NativeParsedArgs>> = {
 		type: 'subcommand',
 		description: 'Run a server that displays the editor UI in browsers.',
 		options: {
-			'cli-data-dir': { type: 'string', args: 'dir', description: localize('cliDataDir', "Directory where CLI metadata should be stored.") },
+			'cli-data-dir': { type: 'string', args: 'dir', description: localize('cliDataDir', 'Directory where CLI metadata should be stored.') },
 			'disable-telemetry': { type: 'boolean' },
-			'telemetry-level': { type: 'string' },
+			'telemetry-level': { type: 'string' }
 		}
 	},
 	'tunnel': {
 		type: 'subcommand',
 		description: 'Make the current machine accessible from vscode.dev or other machines through a secure tunnel.',
 		options: {
-			'cli-data-dir': { type: 'string', args: 'dir', description: localize('cliDataDir', "Directory where CLI metadata should be stored.") },
+			'cli-data-dir': { type: 'string', args: 'dir', description: localize('cliDataDir', 'Directory where CLI metadata should be stored.') },
 			'disable-telemetry': { type: 'boolean' },
 			'telemetry-level': { type: 'string' },
 			user: {
@@ -78,63 +80,199 @@ export const OPTIONS: OptionDescriptions<Required<NativeParsedArgs>> = {
 			}
 		}
 	},
-	'diff': { type: 'boolean', cat: 'o', alias: 'd', args: ['file', 'file'], description: localize('diff', "Compare two files with each other.") },
-	'merge': { type: 'boolean', cat: 'o', alias: 'm', args: ['path1', 'path2', 'base', 'result'], description: localize('merge', "Perform a three-way merge by providing paths for two modified versions of a file, the common origin of both modified versions and the output file to save merge results.") },
-	'add': { type: 'boolean', cat: 'o', alias: 'a', args: 'folder', description: localize('add', "Add folder(s) to the last active window.") },
-	'remove': { type: 'boolean', cat: 'o', args: 'folder', description: localize('remove', "Remove folder(s) from the last active window.") },
-	'goto': { type: 'boolean', cat: 'o', alias: 'g', args: 'file:line[:character]', description: localize('goto', "Open a file at the path on the specified line and character position.") },
-	'new-window': { type: 'boolean', cat: 'o', alias: 'n', description: localize('newWindow', "Force to open a new window.") },
-	'reuse-window': { type: 'boolean', cat: 'o', alias: 'r', description: localize('reuseWindow', "Force to open a file or folder in an already opened window.") },
+	'diff': { type: 'boolean', cat: 'o', alias: 'd', args: ['file', 'file'], description: localize('diff', 'Compare two files with each other.') },
+	'merge': {
+		type: 'boolean',
+		cat: 'o',
+		alias: 'm',
+		args: ['path1', 'path2', 'base', 'result'],
+		description: localize(
+			'merge',
+			'Perform a three-way merge by providing paths for two modified versions of a file, the common origin of both modified versions and the output file to save merge results.'
+		)
+	},
+	'add': { type: 'boolean', cat: 'o', alias: 'a', args: 'folder', description: localize('add', 'Add folder(s) to the last active window.') },
+	'remove': { type: 'boolean', cat: 'o', args: 'folder', description: localize('remove', 'Remove folder(s) from the last active window.') },
+	'goto': {
+		type: 'boolean',
+		cat: 'o',
+		alias: 'g',
+		args: 'file:line[:character]',
+		description: localize('goto', 'Open a file at the path on the specified line and character position.')
+	},
+	'new-window': { type: 'boolean', cat: 'o', alias: 'n', description: localize('newWindow', 'Force to open a new window.') },
+	'reuse-window': {
+		type: 'boolean',
+		cat: 'o',
+		alias: 'r',
+		description: localize('reuseWindow', 'Force to open a file or folder in an already opened window.')
+	},
 	'session-title-base64': { type: 'string' },
-	'wait': { type: 'boolean', cat: 'o', alias: 'w', description: localize('wait', "Wait for the files to be closed before returning.") },
+	'wait': { type: 'boolean', cat: 'o', alias: 'w', description: localize('wait', 'Wait for the files to be closed before returning.') },
 	'waitMarkerFilePath': { type: 'string' },
-	'locale': { type: 'string', cat: 'o', args: 'locale', description: localize('locale', "The locale to use (e.g. en-US or zh-TW).") },
-	'user-data-dir': { type: 'string', cat: 'o', args: 'dir', description: localize('userDataDir', "Specifies the directory that user data is kept in. Can be used to open multiple distinct instances of Code.") },
-	'profile': { type: 'string', 'cat': 'o', args: 'profileName', description: localize('profileName', "Opens the provided folder or workspace with the given profile and associates the profile with the workspace. If the profile does not exist, a new empty one is created.") },
-	'help': { type: 'boolean', cat: 'o', alias: 'h', description: localize('help', "Print usage.") },
-	'stdin-to-clipboard': { type: 'boolean', cat: 'o', description: localize('clipboard', "Copy standard input to the client clipboard from a remote terminal.") },
+	'locale': { type: 'string', cat: 'o', args: 'locale', description: localize('locale', 'The locale to use (e.g. en-US or zh-TW).') },
+	'user-data-dir': {
+		type: 'string',
+		cat: 'o',
+		args: 'dir',
+		description: localize('userDataDir', 'Specifies the directory that user data is kept in. Can be used to open multiple distinct instances of Code.')
+	},
+	'profile': {
+		type: 'string',
+		'cat': 'o',
+		args: 'profileName',
+		description: localize(
+			'profileName',
+			'Opens the provided folder or workspace with the given profile and associates the profile with the workspace. If the profile does not exist, a new empty one is created.'
+		)
+	},
+	'help': { type: 'boolean', cat: 'o', alias: 'h', description: localize('help', 'Print usage.') },
+	'stdin-to-clipboard': {
+		type: 'boolean',
+		cat: 'o',
+		description: localize('clipboard', 'Copy standard input to the client clipboard from a remote terminal.')
+	},
 
-	'extensions-dir': { type: 'string', deprecates: ['extensionHomePath'], cat: 'e', args: 'dir', description: localize('extensionHomePath', "Set the root path for extensions.") },
+	'extensions-dir': {
+		type: 'string',
+		deprecates: ['extensionHomePath'],
+		cat: 'e',
+		args: 'dir',
+		description: localize('extensionHomePath', 'Set the root path for extensions.')
+	},
 	'extensions-download-dir': { type: 'string' },
 	'builtin-extensions-dir': { type: 'string' },
 	'shared-data-dir': { type: 'string' },
-	'list-extensions': { type: 'boolean', cat: 'e', description: localize('listExtensions', "List the installed extensions.") },
+	'list-extensions': { type: 'boolean', cat: 'e', description: localize('listExtensions', 'List the installed extensions.') },
 	'agent-plugins-dir': { type: 'string' },
 	'agents-user-data-dir': { type: 'string' },
 	'agents-extensions-dir': { type: 'string' },
-	'show-versions': { type: 'boolean', cat: 'e', description: localize('showVersions', "Show versions of installed extensions, when using --list-extensions.") },
-	'category': { type: 'string', allowEmptyValue: true, cat: 'e', description: localize('category', "Filters installed extensions by provided category, when using --list-extensions."), args: 'category' },
-	'install-extension': { type: 'string[]', cat: 'e', args: 'ext-id | path', description: localize('installExtension', "Installs or updates an extension. The argument is either an extension id or a path to a VSIX. The identifier of an extension is '${publisher}.${name}'. Use '--force' argument to update to latest version. To install a specific version provide '@${version}'. For example: 'vscode.csharp@1.2.3'.") },
-	'pre-release': { type: 'boolean', cat: 'e', description: localize('install prerelease', "Installs the pre-release version of the extension, when using --install-extension") },
-	'uninstall-extension': { type: 'string[]', cat: 'e', args: 'ext-id', description: localize('uninstallExtension', "Uninstalls an extension.") },
-	'update-extensions': { type: 'boolean', cat: 'e', description: localize('updateExtensions', "Update the installed extensions.") },
-	'enable-proposed-api': { type: 'string[]', allowEmptyValue: true, cat: 'e', args: 'ext-id', description: localize('experimentalApis', "Enables proposed API features for extensions. Can receive one or more extension IDs to enable individually.") },
+	'show-versions': {
+		type: 'boolean',
+		cat: 'e',
+		description: localize('showVersions', 'Show versions of installed extensions, when using --list-extensions.')
+	},
+	'category': {
+		type: 'string',
+		allowEmptyValue: true,
+		cat: 'e',
+		description: localize('category', 'Filters installed extensions by provided category, when using --list-extensions.'),
+		args: 'category'
+	},
+	'install-extension': {
+		type: 'string[]',
+		cat: 'e',
+		args: 'ext-id | path',
+		description: localize(
+			'installExtension',
+			"Installs or updates an extension. The argument is either an extension id or a path to a VSIX. The identifier of an extension is '${publisher}.${name}'. Use '--force' argument to update to latest version. To install a specific version provide '@${version}'. For example: 'vscode.csharp@1.2.3'."
+		)
+	},
+	'pre-release': {
+		type: 'boolean',
+		cat: 'e',
+		description: localize('install prerelease', 'Installs the pre-release version of the extension, when using --install-extension')
+	},
+	'uninstall-extension': { type: 'string[]', cat: 'e', args: 'ext-id', description: localize('uninstallExtension', 'Uninstalls an extension.') },
+	'update-extensions': { type: 'boolean', cat: 'e', description: localize('updateExtensions', 'Update the installed extensions.') },
+	'enable-proposed-api': {
+		type: 'string[]',
+		allowEmptyValue: true,
+		cat: 'e',
+		args: 'ext-id',
+		description: localize('experimentalApis', 'Enables proposed API features for extensions. Can receive one or more extension IDs to enable individually.')
+	},
 
-	'add-mcp': { type: 'string[]', cat: 'm', args: 'json', description: localize('addMcp', "Adds a Model Context Protocol server definition to the user profile. Accepts JSON input in the form '{\"name\":\"server-name\",\"command\":...}'") },
+	'add-mcp': {
+		type: 'string[]',
+		cat: 'm',
+		args: 'json',
+		description: localize(
+			'addMcp',
+			'Adds a Model Context Protocol server definition to the user profile. Accepts JSON input in the form \'{"name":"server-name","command":...}\''
+		)
+	},
 
-	'version': { type: 'boolean', cat: 't', alias: 'v', description: localize('version', "Print version.") },
-	'verbose': { type: 'boolean', cat: 't', global: true, description: localize('verbose', "Print verbose output (implies --wait).") },
-	'log': { type: 'string[]', cat: 't', args: 'level', global: true, description: localize('log', "Log level to use. Default is 'info'. Allowed values are 'critical', 'error', 'warn', 'info', 'debug', 'trace', 'off'. You can also configure the log level of an extension by passing extension id and log level in the following format: '${publisher}.${name}:${logLevel}'. For example: 'vscode.csharp:trace'. Can receive one or more such entries.") },
-	'status': { type: 'boolean', alias: 's', cat: 't', description: localize('status', "Print process usage and diagnostics information.") },
-	'prof-startup': { type: 'boolean', cat: 't', description: localize('prof-startup', "Run CPU profiler during startup.") },
+	'version': { type: 'boolean', cat: 't', alias: 'v', description: localize('version', 'Print version.') },
+	'verbose': { type: 'boolean', cat: 't', global: true, description: localize('verbose', 'Print verbose output (implies --wait).') },
+	'log': {
+		type: 'string[]',
+		cat: 't',
+		args: 'level',
+		global: true,
+		description: localize(
+			'log',
+			"Log level to use. Default is 'info'. Allowed values are 'critical', 'error', 'warn', 'info', 'debug', 'trace', 'off'. You can also configure the log level of an extension by passing extension id and log level in the following format: '${publisher}.${name}:${logLevel}'. For example: 'vscode.csharp:trace'. Can receive one or more such entries."
+		)
+	},
+	'status': { type: 'boolean', alias: 's', cat: 't', description: localize('status', 'Print process usage and diagnostics information.') },
+	'prof-startup': { type: 'boolean', cat: 't', description: localize('prof-startup', 'Run CPU profiler during startup.') },
 	'prof-append-timers': { type: 'string' },
 	'prof-duration-markers': { type: 'string[]' },
 	'prof-duration-markers-file': { type: 'string' },
 	'no-cached-data': { type: 'boolean' },
 	'prof-startup-prefix': { type: 'string' },
 	'prof-v8-extensions': { type: 'boolean' },
-	'disable-extensions': { type: 'boolean', deprecates: ['disableExtensions'], cat: 't', description: localize('disableExtensions', "Disable all installed extensions. This option is not persisted and is effective only when the command opens a new window.") },
-	'disable-extension': { type: 'string[]', cat: 't', args: 'ext-id', description: localize('disableExtension', "Disable the provided extension. This option is not persisted and is effective only when the command opens a new window.") },
-	'sync': { type: 'string', cat: 't', description: localize('turn sync', "Turn sync on or off."), args: ['on | off'] },
+	'disable-extensions': {
+		type: 'boolean',
+		deprecates: ['disableExtensions'],
+		cat: 't',
+		description: localize(
+			'disableExtensions',
+			'Disable all installed extensions. This option is not persisted and is effective only when the command opens a new window.'
+		)
+	},
+	'disable-extension': {
+		type: 'string[]',
+		cat: 't',
+		args: 'ext-id',
+		description: localize(
+			'disableExtension',
+			'Disable the provided extension. This option is not persisted and is effective only when the command opens a new window.'
+		)
+	},
+	'sync': { type: 'string', cat: 't', description: localize('turn sync', 'Turn sync on or off.'), args: ['on | off'] },
 
-	'inspect-extensions': { type: 'string', allowEmptyValue: true, deprecates: ['debugPluginHost'], args: 'port', cat: 't', description: localize('inspect-extensions', "Allow debugging and profiling of extensions. Check the developer tools for the connection URI.") },
-	'inspect-brk-extensions': { type: 'string', allowEmptyValue: true, deprecates: ['debugBrkPluginHost'], args: 'port', cat: 't', description: localize('inspect-brk-extensions', "Allow debugging and profiling of extensions with the extension host being paused after start. Check the developer tools for the connection URI.") },
-	'disable-lcd-text': { type: 'boolean', cat: 't', description: localize('disableLCDText', "Disable LCD font rendering.") },
-	'disable-gpu': { type: 'boolean', cat: 't', description: localize('disableGPU', "Disable GPU hardware acceleration.") },
-	'disable-chromium-sandbox': { type: 'boolean', cat: 't', description: localize('disableChromiumSandbox', "Use this option only when there is requirement to launch the application as sudo user on Linux or when running as an elevated user in an applocker environment on Windows.") },
+	'inspect-extensions': {
+		type: 'string',
+		allowEmptyValue: true,
+		deprecates: ['debugPluginHost'],
+		args: 'port',
+		cat: 't',
+		description: localize('inspect-extensions', 'Allow debugging and profiling of extensions. Check the developer tools for the connection URI.')
+	},
+	'inspect-brk-extensions': {
+		type: 'string',
+		allowEmptyValue: true,
+		deprecates: ['debugBrkPluginHost'],
+		args: 'port',
+		cat: 't',
+		description: localize(
+			'inspect-brk-extensions',
+			'Allow debugging and profiling of extensions with the extension host being paused after start. Check the developer tools for the connection URI.'
+		)
+	},
+	'disable-lcd-text': { type: 'boolean', cat: 't', description: localize('disableLCDText', 'Disable LCD font rendering.') },
+	'disable-gpu': { type: 'boolean', cat: 't', description: localize('disableGPU', 'Disable GPU hardware acceleration.') },
+	'disable-chromium-sandbox': {
+		type: 'boolean',
+		cat: 't',
+		description: localize(
+			'disableChromiumSandbox',
+			'Use this option only when there is requirement to launch the application as sudo user on Linux or when running as an elevated user in an applocker environment on Windows.'
+		)
+	},
 	'sandbox': { type: 'boolean' },
-	'locate-shell-integration-path': { type: 'string', cat: 't', args: ['shell'], description: localize('locateShellIntegrationPath', "Print the path to a terminal shell integration script. Allowed values are 'bash', 'pwsh', 'zsh' or 'fish'.") },
-	'telemetry': { type: 'boolean', cat: 't', description: localize('telemetry', "Shows all telemetry events which VS code collects.") },
+	'locate-shell-integration-path': {
+		type: 'string',
+		cat: 't',
+		args: ['shell'],
+		description: localize(
+			'locateShellIntegrationPath',
+			"Print the path to a terminal shell integration script. Allowed values are 'bash', 'pwsh', 'zsh' or 'fish'."
+		)
+	},
+	'telemetry': { type: 'boolean', cat: 't', description: localize('telemetry', 'Shows all telemetry events which VS code collects.') },
 
 	'remote': { type: 'string', allowEmptyValue: true },
 	'folder-uri': { type: 'string[]', cat: 'o', args: 'uri' },
@@ -165,7 +303,11 @@ export const OPTIONS: OptionDescriptions<Required<NativeParsedArgs>> = {
 	'telemetry-level': { type: 'string' },
 	'disable-updates': { type: 'boolean' },
 	'share-secrets-with-agents-app': { type: 'boolean' },
-	'transient': { type: 'boolean', cat: 't', description: localize('transient', "Run with temporary data and extension directories, as if launched for the first time.") },
+	'transient': {
+		type: 'boolean',
+		cat: 't',
+		description: localize('transient', 'Run with temporary data and extension directories, as if launched for the first time.')
+	},
 	'use-inmemory-secretstorage': { type: 'boolean', deprecates: ['disable-keytar'] },
 	'password-store': { type: 'string' },
 	'disable-workspace-trust': { type: 'boolean' },
@@ -244,10 +386,10 @@ export interface ErrorReporter {
 }
 
 const ignoringReporter = {
-	onUnknownOption: () => { },
-	onMultipleValues: () => { },
-	onEmptyValue: () => { },
-	onDeprecatedOption: () => { }
+	onUnknownOption: () => {},
+	onMultipleValues: () => {},
+	onEmptyValue: () => {},
+	onDeprecatedOption: () => {}
 };
 
 export function parseArgs<T>(args: string[], options: OptionDescriptions<T>, errorReporter: ErrorReporter = ignoringReporter): T {
@@ -301,7 +443,6 @@ export function parseArgs<T>(args: string[], options: OptionDescriptions<T>, err
 		};
 	}
 
-
 	// Pre-process args: extract '--no-KEY' where 'no-KEY' is a declared boolean option.
 	// Minimist incorrectly handles these by stripping the 'no-' prefix and setting KEY=false.
 	// For example, '--no-proxy-server' should set 'no-proxy-server=true', not 'proxy-server=false'.
@@ -351,7 +492,10 @@ export function parseArgs<T>(args: string[], options: OptionDescriptions<T>, err
 					if (!val) {
 						val = remainingArgs[deprecatedId];
 						if (val) {
-							errorReporter.onDeprecatedOption(deprecatedId, o.deprecationMessage || localize('deprecated.useInstead', 'Use {0} instead.', optionId));
+							errorReporter.onDeprecatedOption(
+								deprecatedId,
+								o.deprecationMessage || localize('deprecated.useInstead', 'Use {0} instead.', optionId)
+							);
 						}
 					}
 					delete remainingArgs[deprecatedId];
@@ -412,7 +556,10 @@ function formatUsage(optionId: string, option: Option<'boolean'> | Option<'strin
 }
 
 // exported only for testing
-export function formatOptions(options: OptionDescriptions<unknown> | Record<string, Option<'boolean'> | Option<'string'> | Option<'string[]'>>, columns: number): string[] {
+export function formatOptions(
+	options: OptionDescriptions<unknown> | Record<string, Option<'boolean'> | Option<'string'> | Option<'string[]'>>,
+	columns: number
+): string[] {
 	const usageTexts: [string, string][] = [];
 	for (const optionId in options) {
 		const o = options[optionId as keyof typeof options] as Option<'boolean'> | Option<'string'> | Option<'string[]'>;
@@ -424,7 +571,7 @@ export function formatOptions(options: OptionDescriptions<unknown> | Record<stri
 
 function formatUsageTexts(usageTexts: [string, string][], columns: number) {
 	const maxLength = usageTexts.reduce((previous, e) => Math.max(previous, e[0].length), 12);
-	const argLength = maxLength + 2/*left padding*/ + 1/*right padding*/;
+	const argLength = maxLength + 2 /*left padding*/ + 1; /*right padding*/
 	if (columns - argLength < 25) {
 		// Use a condensed version on narrow terminals
 		return usageTexts.reduce<string[]>((r, ut) => r.concat([`  ${ut[0]}`, `      ${ut[1]}`]), []);
@@ -434,7 +581,7 @@ function formatUsageTexts(usageTexts: [string, string][], columns: number) {
 	for (const ut of usageTexts) {
 		const usage = ut[0];
 		const wrappedDescription = wrapText(ut[1], descriptionColumns);
-		const keyPadding = indent(argLength - usage.length - 2/*left padding*/);
+		const keyPadding = indent(argLength - usage.length - 2 /*left padding*/);
 		result.push('  ' + usage + keyPadding + wrappedDescription[0]);
 		for (let i = 1; i < wrappedDescription.length; i++) {
 			result.push(indent(argLength) + wrappedDescription[i]);
@@ -461,13 +608,19 @@ function wrapText(text: string, columns: number): string[] {
 	return lines;
 }
 
-export function buildHelpMessage(productName: string, executableName: string, version: string, options: OptionDescriptions<unknown> | Record<string, Option<'boolean'> | Option<'string'> | Option<'string[]'> | Subcommand<Record<string, unknown>>>, capabilities?: { noPipe?: boolean; noInputFiles?: boolean }): string {
-	const columns = (process.stdout).isTTY && (process.stdout).columns || 80;
+export function buildHelpMessage(
+	productName: string,
+	executableName: string,
+	version: string,
+	options: OptionDescriptions<unknown> | Record<string, Option<'boolean'> | Option<'string'> | Option<'string[]'> | Subcommand<Record<string, unknown>>>,
+	capabilities?: { noPipe?: boolean; noInputFiles?: boolean }
+): string {
+	const columns = (process.stdout.isTTY && process.stdout.columns) || 80;
 	const inputFiles = capabilities?.noInputFiles ? '' : ` [${localize('paths', 'paths')}...]`;
 
 	const help = [`${productName} ${version}`];
 	help.push('');
-	help.push(`${localize('usage', "Usage")}: ${executableName} [${localize('options', "options")}]${inputFiles}`);
+	help.push(`${localize('usage', 'Usage')}: ${executableName} [${localize('options', 'options')}]${inputFiles}`);
 	help.push('');
 	if (capabilities?.noPipe !== true) {
 		help.push(buildStdinMessage(executableName));
@@ -503,8 +656,13 @@ export function buildHelpMessage(productName: string, executableName: string, ve
 	}
 
 	if (subcommands.length) {
-		help.push(localize('subcommands', "Subcommands"));
-		help.push(...formatUsageTexts(subcommands.map(s => [s.command, s.description]), columns));
+		help.push(localize('subcommands', 'Subcommands'));
+		help.push(
+			...formatUsageTexts(
+				subcommands.map(s => [s.command, s.description]),
+				columns
+			)
+		);
 		help.push('');
 	}
 
@@ -517,5 +675,5 @@ export function buildStdinMessage(executableName: string): string {
 }
 
 export function buildVersionMessage(version: string | undefined, commit: string | undefined): string {
-	return `${version || localize('unknownVersion', "Unknown version")}\n${commit || localize('unknownCommit', "Unknown commit")}\n${process.arch}`;
+	return `${version || localize('unknownVersion', 'Unknown version')}\n${commit || localize('unknownCommit', 'Unknown commit')}\n${process.arch}`;
 }

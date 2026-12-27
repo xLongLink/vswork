@@ -22,7 +22,6 @@ import { IEnvironmentService } from '../../../../../platform/environment/common/
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
 
 suite('OutlineModel', function () {
-
 	const disposables = new DisposableStore();
 	const languageFeaturesService = new LanguageFeaturesService();
 
@@ -33,23 +32,25 @@ suite('OutlineModel', function () {
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('OutlineModel#create, cached', async function () {
-
 		const insta = createModelServices(disposables);
 		const modelService = insta.get(IModelService);
-		const envService = new class extends mock<IEnvironmentService>() {
+		const envService = new (class extends mock<IEnvironmentService>() {
 			override isBuilt: boolean = true;
 			override isExtensionDevelopment: boolean = false;
-		};
+		})();
 		const service = new OutlineModelService(languageFeaturesService, new LanguageFeatureDebounceService(new NullLogService(), envService), modelService);
 
 		const model = createTextModel('foo', undefined, undefined, URI.file('/fome/path.foo'));
 		let count = 0;
-		const reg = languageFeaturesService.documentSymbolProvider.register({ pattern: '**/path.foo' }, {
-			provideDocumentSymbols() {
-				count += 1;
-				return [];
+		const reg = languageFeaturesService.documentSymbolProvider.register(
+			{ pattern: '**/path.foo' },
+			{
+				provideDocumentSymbols() {
+					count += 1;
+					return [];
+				}
 			}
-		});
+		);
 
 		await service.getOrCreate(model, CancellationToken.None);
 		assert.strictEqual(count, 1);
@@ -69,28 +70,30 @@ suite('OutlineModel', function () {
 	});
 
 	test('OutlineModel#create, cached/cancel', async function () {
-
 		const insta = createModelServices(disposables);
 		const modelService = insta.get(IModelService);
-		const envService = new class extends mock<IEnvironmentService>() {
+		const envService = new (class extends mock<IEnvironmentService>() {
 			override isBuilt: boolean = true;
 			override isExtensionDevelopment: boolean = false;
-		};
+		})();
 		const service = new OutlineModelService(languageFeaturesService, new LanguageFeatureDebounceService(new NullLogService(), envService), modelService);
 		const model = createTextModel('foo', undefined, undefined, URI.file('/fome/path.foo'));
 		let isCancelled = false;
 
-		const reg = languageFeaturesService.documentSymbolProvider.register({ pattern: '**/path.foo' }, {
-			provideDocumentSymbols(d, token) {
-				return new Promise(resolve => {
-					const l = token.onCancellationRequested(_ => {
-						isCancelled = true;
-						resolve(null);
-						l.dispose();
+		const reg = languageFeaturesService.documentSymbolProvider.register(
+			{ pattern: '**/path.foo' },
+			{
+				provideDocumentSymbols(d, token) {
+					return new Promise(resolve => {
+						const l = token.onCancellationRequested(_ => {
+							isCancelled = true;
+							resolve(null);
+							l.dispose();
+						});
 					});
-				});
+				}
 			}
-		});
+		);
 
 		assert.strictEqual(isCancelled, false);
 		const s1 = new CancellationTokenSource();
@@ -107,27 +110,28 @@ suite('OutlineModel', function () {
 		reg.dispose();
 		model.dispose();
 		service.dispose();
-
 	});
 
 	test('OutlineModel#create, cancelling an older version keeps the request of the newer version', async function () {
-
 		const insta = createModelServices(disposables);
 		const modelService = insta.get(IModelService);
-		const envService = new class extends mock<IEnvironmentService>() {
+		const envService = new (class extends mock<IEnvironmentService>() {
 			override isBuilt: boolean = true;
 			override isExtensionDevelopment: boolean = false;
-		};
+		})();
 		const service = new OutlineModelService(languageFeaturesService, new LanguageFeatureDebounceService(new NullLogService(), envService), modelService);
 		const model = createTextModel('foo', undefined, undefined, URI.file('/fome/path.foo'));
 		const replies: DeferredPromise<DocumentSymbol[]>[] = [];
-		const reg = languageFeaturesService.documentSymbolProvider.register({ pattern: '**/path.foo' }, {
-			provideDocumentSymbols() {
-				const reply = new DeferredPromise<DocumentSymbol[]>();
-				replies.push(reply);
-				return reply.p;
+		const reg = languageFeaturesService.documentSymbolProvider.register(
+			{ pattern: '**/path.foo' },
+			{
+				provideDocumentSymbols() {
+					const reply = new DeferredPromise<DocumentSymbol[]>();
+					replies.push(reply);
+					return reply.p;
+				}
 			}
-		});
+		);
 
 		const s1 = new CancellationTokenSource();
 		service.getOrCreate(model, s1.token);
@@ -151,15 +155,17 @@ suite('OutlineModel', function () {
 	});
 
 	test('OutlineModel#create, a reply after cancellation builds no outline', async function () {
-
 		const model = createTextModel('foo', undefined, undefined, URI.file('/fome/path.foo'));
 		const source = new CancellationTokenSource();
-		const reg = languageFeaturesService.documentSymbolProvider.register({ pattern: '**/path.foo' }, {
-			provideDocumentSymbols() {
-				source.cancel();
-				return [fakeSymbolInformation(new Range(1, 1, 1, 4))];
+		const reg = languageFeaturesService.documentSymbolProvider.register(
+			{ pattern: '**/path.foo' },
+			{
+				provideDocumentSymbols() {
+					source.cancel();
+					return [fakeSymbolInformation(new Range(1, 1, 1, 4))];
+				}
 			}
-		});
+		);
 
 		const outline = await OutlineModel.create(languageFeaturesService.documentSymbolProvider, model, source.token);
 		assert.strictEqual(outline.children.size, 0);
@@ -185,7 +191,6 @@ suite('OutlineModel', function () {
 	}
 
 	test('OutlineElement - updateMarker', function () {
-
 		const e0 = new OutlineElement('foo1', null!, fakeSymbolInformation(new Range(1, 1, 1, 10)));
 		const e1 = new OutlineElement('foo2', null!, fakeSymbolInformation(new Range(2, 1, 5, 1)));
 		const e2 = new OutlineElement('foo3', null!, fakeSymbolInformation(new Range(6, 1, 10, 10)));
@@ -211,7 +216,6 @@ suite('OutlineModel', function () {
 	});
 
 	test('OutlineElement - updateMarker, 2', function () {
-
 		const p = new OutlineElement('A', null!, fakeSymbolInformation(new Range(1, 1, 11, 1)));
 		const c1 = new OutlineElement('A/B', null!, fakeSymbolInformation(new Range(2, 4, 5, 4)));
 		const c2 = new OutlineElement('A/C', null!, fakeSymbolInformation(new Range(6, 4, 9, 4)));
@@ -221,29 +225,20 @@ suite('OutlineModel', function () {
 		p.children.set(c1.id, c1);
 		p.children.set(c2.id, c2);
 
-		let data = [
-			fakeMarker(new Range(2, 4, 5, 4))
-		];
+		let data = [fakeMarker(new Range(2, 4, 5, 4))];
 
 		group.updateMarker(data);
 		assert.strictEqual(p.marker!.count, 0);
 		assert.strictEqual(c1.marker!.count, 1);
 		assert.strictEqual(c2.marker, undefined);
 
-		data = [
-			fakeMarker(new Range(2, 4, 5, 4)),
-			fakeMarker(new Range(2, 6, 2, 8)),
-			fakeMarker(new Range(7, 6, 7, 8)),
-		];
+		data = [fakeMarker(new Range(2, 4, 5, 4)), fakeMarker(new Range(2, 6, 2, 8)), fakeMarker(new Range(7, 6, 7, 8))];
 		group.updateMarker(data);
 		assert.strictEqual(p.marker!.count, 0);
 		assert.strictEqual(c1.marker!.count, 2);
 		assert.strictEqual(c2.marker!.count, 1);
 
-		data = [
-			fakeMarker(new Range(1, 4, 1, 11)),
-			fakeMarker(new Range(7, 6, 7, 8)),
-		];
+		data = [fakeMarker(new Range(1, 4, 1, 11)), fakeMarker(new Range(7, 6, 7, 8))];
 		group.updateMarker(data);
 		assert.strictEqual(p.marker!.count, 1);
 		assert.strictEqual(c1.marker, undefined);
@@ -251,8 +246,7 @@ suite('OutlineModel', function () {
 	});
 
 	test('OutlineElement - updateMarker/multiple groups', function () {
-
-		const model = new class extends OutlineModel {
+		const model = new (class extends OutlineModel {
 			constructor() {
 				super(null!);
 			}
@@ -260,21 +254,24 @@ suite('OutlineModel', function () {
 				// eslint-disable-next-line local/code-no-any-casts
 				this._groups = this.children as any;
 			}
-		};
+		})();
 		model.children.set('g1', new OutlineGroup('g1', model, null!, 1));
 		model.children.get('g1')!.children.set('c1', new OutlineElement('c1', model.children.get('g1')!, fakeSymbolInformation(new Range(1, 1, 11, 1))));
 
 		model.children.set('g2', new OutlineGroup('g2', model, null!, 1));
 		model.children.get('g2')!.children.set('c2', new OutlineElement('c2', model.children.get('g2')!, fakeSymbolInformation(new Range(1, 1, 7, 1))));
-		model.children.get('g2')!.children.get('c2')!.children.set('c2.1', new OutlineElement('c2.1', model.children.get('g2')!.children.get('c2')!, fakeSymbolInformation(new Range(1, 3, 2, 19))));
-		model.children.get('g2')!.children.get('c2')!.children.set('c2.2', new OutlineElement('c2.2', model.children.get('g2')!.children.get('c2')!, fakeSymbolInformation(new Range(4, 1, 6, 10))));
+		model.children
+			.get('g2')!
+			.children.get('c2')!
+			.children.set('c2.1', new OutlineElement('c2.1', model.children.get('g2')!.children.get('c2')!, fakeSymbolInformation(new Range(1, 3, 2, 19))));
+		model.children
+			.get('g2')!
+			.children.get('c2')!
+			.children.set('c2.2', new OutlineElement('c2.2', model.children.get('g2')!.children.get('c2')!, fakeSymbolInformation(new Range(4, 1, 6, 10))));
 
 		model.readyForTesting();
 
-		const data = [
-			fakeMarker(new Range(1, 1, 2, 8)),
-			fakeMarker(new Range(6, 1, 6, 98)),
-		];
+		const data = [fakeMarker(new Range(1, 1, 2, 8)), fakeMarker(new Range(6, 1, 6, 98))];
 
 		model.updateMarker(data);
 
@@ -283,8 +280,7 @@ suite('OutlineModel', function () {
 		assert.strictEqual(model.children.get('g2')!.children.get('c2')!.children.get('c2.2')!.marker!.count, 1);
 	});
 
-	test('OutlineElement - updateMarker, elements without markers don\'t scan all markers', function () {
-
+	test(`OutlineElement - updateMarker, elements without markers don't scan all markers`, function () {
 		const group = new OutlineGroup('group', null!, null!, 1);
 		for (let line = 1; line <= 1000; line++) {
 			const element = new OutlineElement(`e${line}`, group, fakeSymbolInformation(new Range(line, 1, line, 10)));
@@ -298,14 +294,16 @@ suite('OutlineModel', function () {
 		}
 
 		let reads = 0;
-		group.updateMarker(new Proxy(data, {
-			get(target, property, receiver) {
-				if (typeof property === 'string' && /^\d+$/.test(property)) {
-					reads++;
+		group.updateMarker(
+			new Proxy(data, {
+				get(target, property, receiver) {
+					if (typeof property === 'string' && /^\d+$/.test(property)) {
+						reads++;
+					}
+					return Reflect.get(target, property, receiver);
 				}
-				return Reflect.get(target, property, receiver);
-			}
-		}));
+			})
+		);
 
 		const withMarker = [...group.children.values()].filter(element => element.marker?.count === 1).map(element => element.id);
 		assert.deepStrictEqual(
@@ -315,5 +313,4 @@ suite('OutlineModel', function () {
 		// a pass over all markers for every element is 1000 * 100 reads
 		assert.ok(reads < 1000 * 100, `${reads} reads of the marker array`);
 	});
-
 });

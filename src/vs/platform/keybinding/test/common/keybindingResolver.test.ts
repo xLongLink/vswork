@@ -23,20 +23,17 @@ function createContext(ctx: any) {
 }
 
 suite('KeybindingResolver', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
-	function kbItem(keybinding: number | number[], command: string, commandArgs: any, when: ContextKeyExpression | undefined, isDefault: boolean): ResolvedKeybindingItem {
+	function kbItem(
+		keybinding: number | number[],
+		command: string,
+		commandArgs: any,
+		when: ContextKeyExpression | undefined,
+		isDefault: boolean
+	): ResolvedKeybindingItem {
 		const resolvedKeybinding = createUSLayoutResolvedKeybinding(keybinding, OS);
-		return new ResolvedKeybindingItem(
-			resolvedKeybinding,
-			command,
-			commandArgs,
-			when,
-			isDefault,
-			null,
-			false
-		);
+		return new ResolvedKeybindingItem(resolvedKeybinding, command, commandArgs, when, isDefault, null, false);
 	}
 
 	function getDispatchStr(chord: KeyCodeChord): string {
@@ -52,7 +49,7 @@ suite('KeybindingResolver', () => {
 		assert.strictEqual(contextRules.evaluate(createContext({ bar: 'baz' })), true);
 		assert.strictEqual(contextRules.evaluate(createContext({ bar: 'bz' })), false);
 
-		const resolver = new KeybindingResolver([keybindingItem], [], () => { });
+		const resolver = new KeybindingResolver([keybindingItem], [], () => {});
 
 		const r1 = resolver.resolve(createContext({ bar: 'baz' }), [], getDispatchStr(runtimeKeybinding));
 		assert.ok(r1.kind === ResultKind.KbFound);
@@ -69,7 +66,7 @@ suite('KeybindingResolver', () => {
 		const contextRules = ContextKeyExpr.equals('bar', 'baz');
 		const keybindingItem = kbItem(keybinding, 'yes', commandArgs, contextRules, true);
 
-		const resolver = new KeybindingResolver([keybindingItem], [], () => { });
+		const resolver = new KeybindingResolver([keybindingItem], [], () => {});
 
 		const r = resolver.resolve(createContext({ bar: 'baz' }), [], getDispatchStr(runtimeKeybinding));
 		assert.ok(r.kind === ResultKind.KbFound);
@@ -77,18 +74,13 @@ suite('KeybindingResolver', () => {
 	});
 
 	suite('handle keybinding removals', () => {
-
 		test('simple 1', () => {
-			const defaults = [
-				kbItem(KeyCode.KeyA, 'yes1', null, ContextKeyExpr.equals('1', 'a'), true)
-			];
-			const overrides = [
-				kbItem(KeyCode.KeyB, 'yes2', null, ContextKeyExpr.equals('2', 'b'), false)
-			];
+			const defaults = [kbItem(KeyCode.KeyA, 'yes1', null, ContextKeyExpr.equals('1', 'a'), true)];
+			const overrides = [kbItem(KeyCode.KeyB, 'yes2', null, ContextKeyExpr.equals('2', 'b'), false)];
 			const actual = KeybindingResolver.handleRemovals([...defaults, ...overrides]);
 			assert.deepStrictEqual(actual, [
 				kbItem(KeyCode.KeyA, 'yes1', null, ContextKeyExpr.equals('1', 'a'), true),
-				kbItem(KeyCode.KeyB, 'yes2', null, ContextKeyExpr.equals('2', 'b'), false),
+				kbItem(KeyCode.KeyB, 'yes2', null, ContextKeyExpr.equals('2', 'b'), false)
 			]);
 		});
 
@@ -97,14 +89,12 @@ suite('KeybindingResolver', () => {
 				kbItem(KeyCode.KeyA, 'yes1', null, ContextKeyExpr.equals('1', 'a'), true),
 				kbItem(KeyCode.KeyB, 'yes2', null, ContextKeyExpr.equals('2', 'b'), true)
 			];
-			const overrides = [
-				kbItem(KeyCode.KeyC, 'yes3', null, ContextKeyExpr.equals('3', 'c'), false)
-			];
+			const overrides = [kbItem(KeyCode.KeyC, 'yes3', null, ContextKeyExpr.equals('3', 'c'), false)];
 			const actual = KeybindingResolver.handleRemovals([...defaults, ...overrides]);
 			assert.deepStrictEqual(actual, [
 				kbItem(KeyCode.KeyA, 'yes1', null, ContextKeyExpr.equals('1', 'a'), true),
 				kbItem(KeyCode.KeyB, 'yes2', null, ContextKeyExpr.equals('2', 'b'), true),
-				kbItem(KeyCode.KeyC, 'yes3', null, ContextKeyExpr.equals('3', 'c'), false),
+				kbItem(KeyCode.KeyC, 'yes3', null, ContextKeyExpr.equals('3', 'c'), false)
 			]);
 		});
 
@@ -113,9 +103,7 @@ suite('KeybindingResolver', () => {
 				kbItem(KeyCode.KeyA, 'yes1', null, ContextKeyExpr.equals('1', 'a'), true),
 				kbItem(KeyCode.KeyB, 'yes2', null, ContextKeyExpr.equals('2', 'b'), true)
 			];
-			const overrides = [
-				kbItem(KeyCode.KeyA, '-yes1', null, ContextKeyExpr.equals('1', 'b'), false)
-			];
+			const overrides = [kbItem(KeyCode.KeyA, '-yes1', null, ContextKeyExpr.equals('1', 'b'), false)];
 			const actual = KeybindingResolver.handleRemovals([...defaults, ...overrides]);
 			assert.deepStrictEqual(actual, [
 				kbItem(KeyCode.KeyA, 'yes1', null, ContextKeyExpr.equals('1', 'a'), true),
@@ -128,9 +116,7 @@ suite('KeybindingResolver', () => {
 				kbItem(KeyCode.KeyA, 'yes1', null, ContextKeyExpr.equals('1', 'a'), true),
 				kbItem(KeyCode.KeyB, 'yes2', null, ContextKeyExpr.equals('2', 'b'), true)
 			];
-			const overrides = [
-				kbItem(KeyCode.KeyB, '-yes1', null, ContextKeyExpr.equals('1', 'a'), false)
-			];
+			const overrides = [kbItem(KeyCode.KeyB, '-yes1', null, ContextKeyExpr.equals('1', 'a'), false)];
 			const actual = KeybindingResolver.handleRemovals([...defaults, ...overrides]);
 			assert.deepStrictEqual(actual, [
 				kbItem(KeyCode.KeyA, 'yes1', null, ContextKeyExpr.equals('1', 'a'), true),
@@ -143,13 +129,9 @@ suite('KeybindingResolver', () => {
 				kbItem(KeyCode.KeyA, 'yes1', null, ContextKeyExpr.equals('1', 'a'), true),
 				kbItem(KeyCode.KeyB, 'yes2', null, ContextKeyExpr.equals('2', 'b'), true)
 			];
-			const overrides = [
-				kbItem(KeyCode.KeyA, '-yes1', null, ContextKeyExpr.equals('1', 'a'), false)
-			];
+			const overrides = [kbItem(KeyCode.KeyA, '-yes1', null, ContextKeyExpr.equals('1', 'a'), false)];
 			const actual = KeybindingResolver.handleRemovals([...defaults, ...overrides]);
-			assert.deepStrictEqual(actual, [
-				kbItem(KeyCode.KeyB, 'yes2', null, ContextKeyExpr.equals('2', 'b'), true)
-			]);
+			assert.deepStrictEqual(actual, [kbItem(KeyCode.KeyB, 'yes2', null, ContextKeyExpr.equals('2', 'b'), true)]);
 		});
 
 		test('removal with unspecified keybinding', () => {
@@ -157,13 +139,9 @@ suite('KeybindingResolver', () => {
 				kbItem(KeyCode.KeyA, 'yes1', null, ContextKeyExpr.equals('1', 'a'), true),
 				kbItem(KeyCode.KeyB, 'yes2', null, ContextKeyExpr.equals('2', 'b'), true)
 			];
-			const overrides = [
-				kbItem(0, '-yes1', null, ContextKeyExpr.equals('1', 'a'), false)
-			];
+			const overrides = [kbItem(0, '-yes1', null, ContextKeyExpr.equals('1', 'a'), false)];
 			const actual = KeybindingResolver.handleRemovals([...defaults, ...overrides]);
-			assert.deepStrictEqual(actual, [
-				kbItem(KeyCode.KeyB, 'yes2', null, ContextKeyExpr.equals('2', 'b'), true)
-			]);
+			assert.deepStrictEqual(actual, [kbItem(KeyCode.KeyB, 'yes2', null, ContextKeyExpr.equals('2', 'b'), true)]);
 		});
 
 		test('removal with unspecified when', () => {
@@ -171,13 +149,9 @@ suite('KeybindingResolver', () => {
 				kbItem(KeyCode.KeyA, 'yes1', null, ContextKeyExpr.equals('1', 'a'), true),
 				kbItem(KeyCode.KeyB, 'yes2', null, ContextKeyExpr.equals('2', 'b'), true)
 			];
-			const overrides = [
-				kbItem(KeyCode.KeyA, '-yes1', null, undefined, false)
-			];
+			const overrides = [kbItem(KeyCode.KeyA, '-yes1', null, undefined, false)];
 			const actual = KeybindingResolver.handleRemovals([...defaults, ...overrides]);
-			assert.deepStrictEqual(actual, [
-				kbItem(KeyCode.KeyB, 'yes2', null, ContextKeyExpr.equals('2', 'b'), true)
-			]);
+			assert.deepStrictEqual(actual, [kbItem(KeyCode.KeyB, 'yes2', null, ContextKeyExpr.equals('2', 'b'), true)]);
 		});
 
 		test('removal with unspecified when and unspecified keybinding', () => {
@@ -185,13 +159,9 @@ suite('KeybindingResolver', () => {
 				kbItem(KeyCode.KeyA, 'yes1', null, ContextKeyExpr.equals('1', 'a'), true),
 				kbItem(KeyCode.KeyB, 'yes2', null, ContextKeyExpr.equals('2', 'b'), true)
 			];
-			const overrides = [
-				kbItem(0, '-yes1', null, undefined, false)
-			];
+			const overrides = [kbItem(0, '-yes1', null, undefined, false)];
 			const actual = KeybindingResolver.handleRemovals([...defaults, ...overrides]);
-			assert.deepStrictEqual(actual, [
-				kbItem(KeyCode.KeyB, 'yes2', null, ContextKeyExpr.equals('2', 'b'), true)
-			]);
+			assert.deepStrictEqual(actual, [kbItem(KeyCode.KeyB, 'yes2', null, ContextKeyExpr.equals('2', 'b'), true)]);
 		});
 
 		test('issue #138997 - removal in default list', () => {
@@ -202,9 +172,7 @@ suite('KeybindingResolver', () => {
 			];
 			const overrides: ResolvedKeybindingItem[] = [];
 			const actual = KeybindingResolver.handleRemovals([...defaults, ...overrides]);
-			assert.deepStrictEqual(actual, [
-				kbItem(KeyCode.KeyB, 'yes2', null, undefined, true)
-			]);
+			assert.deepStrictEqual(actual, [kbItem(KeyCode.KeyB, 'yes2', null, undefined, true)]);
 		});
 
 		test('issue #612#issuecomment-222109084 cannot remove keybindings for commands with ^', () => {
@@ -212,49 +180,48 @@ suite('KeybindingResolver', () => {
 				kbItem(KeyCode.KeyA, '^yes1', null, ContextKeyExpr.equals('1', 'a'), true),
 				kbItem(KeyCode.KeyB, 'yes2', null, ContextKeyExpr.equals('2', 'b'), true)
 			];
-			const overrides = [
-				kbItem(KeyCode.KeyA, '-yes1', null, undefined, false)
-			];
+			const overrides = [kbItem(KeyCode.KeyA, '-yes1', null, undefined, false)];
 			const actual = KeybindingResolver.handleRemovals([...defaults, ...overrides]);
-			assert.deepStrictEqual(actual, [
-				kbItem(KeyCode.KeyB, 'yes2', null, ContextKeyExpr.equals('2', 'b'), true)
-			]);
+			assert.deepStrictEqual(actual, [kbItem(KeyCode.KeyB, 'yes2', null, ContextKeyExpr.equals('2', 'b'), true)]);
 		});
 
 		test('issue #140884 Unable to reassign F1 as keybinding for Show All Commands', () => {
-			const defaults = [
-				kbItem(KeyCode.KeyA, 'command1', null, undefined, true),
-			];
-			const overrides = [
-				kbItem(KeyCode.KeyA, '-command1', null, undefined, false),
-				kbItem(KeyCode.KeyA, 'command1', null, undefined, false),
-			];
+			const defaults = [kbItem(KeyCode.KeyA, 'command1', null, undefined, true)];
+			const overrides = [kbItem(KeyCode.KeyA, '-command1', null, undefined, false), kbItem(KeyCode.KeyA, 'command1', null, undefined, false)];
 			const actual = KeybindingResolver.handleRemovals([...defaults, ...overrides]);
-			assert.deepStrictEqual(actual, [
-				kbItem(KeyCode.KeyA, 'command1', null, undefined, false)
-			]);
+			assert.deepStrictEqual(actual, [kbItem(KeyCode.KeyA, 'command1', null, undefined, false)]);
 		});
 
 		test('issue #141638: Keyboard Shortcuts: Change When Expression might actually remove keybinding in Insiders', () => {
-			const defaults = [
-				kbItem(KeyCode.KeyA, 'command1', null, undefined, true),
-			];
+			const defaults = [kbItem(KeyCode.KeyA, 'command1', null, undefined, true)];
 			const overrides = [
 				kbItem(KeyCode.KeyA, 'command1', null, ContextKeyExpr.equals('a', '1'), false),
-				kbItem(KeyCode.KeyA, '-command1', null, undefined, false),
+				kbItem(KeyCode.KeyA, '-command1', null, undefined, false)
 			];
 			const actual = KeybindingResolver.handleRemovals([...defaults, ...overrides]);
-			assert.deepStrictEqual(actual, [
-				kbItem(KeyCode.KeyA, 'command1', null, ContextKeyExpr.equals('a', '1'), false)
-			]);
+			assert.deepStrictEqual(actual, [kbItem(KeyCode.KeyA, 'command1', null, ContextKeyExpr.equals('a', '1'), false)]);
 		});
 
 		test('issue #157751: Auto-quoting of context keys prevents removal of keybindings via UI', () => {
 			const defaults = [
-				kbItem(KeyCode.KeyA, 'command1', null, ContextKeyExpr.deserialize(`editorTextFocus && activeEditor != workbench.editor.notebook && editorLangId in julia.supportedLanguageIds`), true),
+				kbItem(
+					KeyCode.KeyA,
+					'command1',
+					null,
+					ContextKeyExpr.deserialize(`editorTextFocus && activeEditor != workbench.editor.notebook && editorLangId in julia.supportedLanguageIds`),
+					true
+				)
 			];
 			const overrides = [
-				kbItem(KeyCode.KeyA, '-command1', null, ContextKeyExpr.deserialize(`editorTextFocus && activeEditor != 'workbench.editor.notebook' && editorLangId in 'julia.supportedLanguageIds'`), false),
+				kbItem(
+					KeyCode.KeyA,
+					'-command1',
+					null,
+					ContextKeyExpr.deserialize(
+						`editorTextFocus && activeEditor != 'workbench.editor.notebook' && editorLangId in 'julia.supportedLanguageIds'`
+					),
+					false
+				)
 			];
 			const actual = KeybindingResolver.handleRemovals([...defaults, ...overrides]);
 			assert.deepStrictEqual(actual, []);
@@ -262,26 +229,26 @@ suite('KeybindingResolver', () => {
 
 		test('issue #293802: removal still matches when default when clause becomes more specific', () => {
 			const defaults = [
-				kbItem(KeyCode.KeyA, 'command1', null, ContextKeyExpr.and(ContextKeyExpr.has('inChatInput'), ContextKeyExpr.not('withinEditSessionDiff')), true),
+				kbItem(KeyCode.KeyA, 'command1', null, ContextKeyExpr.and(ContextKeyExpr.has('inChatInput'), ContextKeyExpr.not('withinEditSessionDiff')), true)
 			];
-			const overrides = [
-				kbItem(KeyCode.KeyA, '-command1', null, ContextKeyExpr.has('inChatInput'), false),
-			];
+			const overrides = [kbItem(KeyCode.KeyA, '-command1', null, ContextKeyExpr.has('inChatInput'), false)];
 			const actual = KeybindingResolver.handleRemovals([...defaults, ...overrides]);
 			assert.deepStrictEqual(actual, []);
 		});
 
 		test('removal with more specific when clause does not match broader default', () => {
-			const defaults = [
-				kbItem(KeyCode.KeyA, 'command1', null, ContextKeyExpr.has('inChatInput'), true),
-			];
+			const defaults = [kbItem(KeyCode.KeyA, 'command1', null, ContextKeyExpr.has('inChatInput'), true)];
 			const overrides = [
-				kbItem(KeyCode.KeyA, '-command1', null, ContextKeyExpr.and(ContextKeyExpr.has('inChatInput'), ContextKeyExpr.not('withinEditSessionDiff')), false),
+				kbItem(
+					KeyCode.KeyA,
+					'-command1',
+					null,
+					ContextKeyExpr.and(ContextKeyExpr.has('inChatInput'), ContextKeyExpr.not('withinEditSessionDiff')),
+					false
+				)
 			];
 			const actual = KeybindingResolver.handleRemovals([...defaults, ...overrides]);
-			assert.deepStrictEqual(actual, [
-				kbItem(KeyCode.KeyA, 'command1', null, ContextKeyExpr.has('inChatInput'), true),
-			]);
+			assert.deepStrictEqual(actual, [kbItem(KeyCode.KeyA, 'command1', null, ContextKeyExpr.has('inChatInput'), true)]);
 		});
 
 		test('issue #338834: removing the chat steer or queue Enter keybinding from the Keyboard Shortcuts editor works', () => {
@@ -292,16 +259,32 @@ suite('KeybindingResolver', () => {
 			const queuingActionsPresent = ContextKeyExpr.and(
 				ContextKeyExpr.not('chatTranscriptProgressActive'),
 				ContextKeyExpr.or(ContextKeyExpr.has('chatSessionRequestInProgress'), editingQueueOrSteer),
-				ContextKeyExpr.notEquals('chatEditingSentRequest', 's'),
+				ContextKeyExpr.notEquals('chatEditingSentRequest', 's')
 			);
 			const steerIsDefault = ContextKeyExpr.equals('config.chat.requestQueuing.defaultAction', 'steer');
 			const effectiveDefaultIsQueue = ContextKeyExpr.or(ContextKeyExpr.and(steerIsDefault.negate(), editingQueueOrSteer.negate()), editingQueue);
 			const effectiveDefaultIsSteer = ContextKeyExpr.or(ContextKeyExpr.and(steerIsDefault, editingQueueOrSteer.negate()), editingSteer);
-			const precondition = ContextKeyExpr.and(ContextKeyExpr.has('chatInputHasText'), ContextKeyExpr.not('chatTranscriptProgressActive'), ContextKeyExpr.not('chatInputBlocked'));
+			const precondition = ContextKeyExpr.and(
+				ContextKeyExpr.has('chatInputHasText'),
+				ContextKeyExpr.not('chatTranscriptProgressActive'),
+				ContextKeyExpr.not('chatInputBlocked')
+			);
 
 			const defaults = [
-				kbItem(KeyCode.Enter, 'workbench.action.chat.steerWithMessage', null, ContextKeyExpr.and(precondition, ContextKeyExpr.and(ContextKeyExpr.has('inChatInput'), queuingActionsPresent, effectiveDefaultIsSteer)), true),
-				kbItem(KeyCode.Enter, 'workbench.action.chat.queueMessage', null, ContextKeyExpr.and(precondition, ContextKeyExpr.and(ContextKeyExpr.has('inChatInput'), queuingActionsPresent, effectiveDefaultIsQueue)), true),
+				kbItem(
+					KeyCode.Enter,
+					'workbench.action.chat.steerWithMessage',
+					null,
+					ContextKeyExpr.and(precondition, ContextKeyExpr.and(ContextKeyExpr.has('inChatInput'), queuingActionsPresent, effectiveDefaultIsSteer)),
+					true
+				),
+				kbItem(
+					KeyCode.Enter,
+					'workbench.action.chat.queueMessage',
+					null,
+					ContextKeyExpr.and(precondition, ContextKeyExpr.and(ContextKeyExpr.has('inChatInput'), queuingActionsPresent, effectiveDefaultIsQueue)),
+					true
+				)
 			];
 			// "Remove Keybinding" writes the serialized default `when`, which is parsed when keybindings.json is read
 			const overrides = defaults.map(kb => kbItem(KeyCode.Enter, `-${kb.command}`, null, ContextKeyExpr.deserialize(kb.when!.serialize()), false));
@@ -311,12 +294,8 @@ suite('KeybindingResolver', () => {
 		});
 
 		test('issue #160604: Remove keybindings with when clause does not work', () => {
-			const defaults = [
-				kbItem(KeyCode.KeyA, 'command1', null, undefined, true),
-			];
-			const overrides = [
-				kbItem(KeyCode.KeyA, '-command1', null, ContextKeyExpr.true(), false),
-			];
+			const defaults = [kbItem(KeyCode.KeyA, 'command1', null, undefined, true)];
+			const overrides = [kbItem(KeyCode.KeyA, '-command1', null, ContextKeyExpr.true(), false)];
 			const actual = KeybindingResolver.handleRemovals([...defaults, ...overrides]);
 			assert.deepStrictEqual(actual, []);
 		});
@@ -367,45 +346,42 @@ suite('KeybindingResolver', () => {
 	});
 
 	suite('keybinding aliases', () => {
-
 		const alias = { command: 'sessions', source: 'toggleChat', when: ContextKeyExpr.has('agentsWindow') };
 		const toggleChatWhen = ContextKeyExpr.has('chatViewVisible');
 
 		function resolveCommands(defaults: ResolvedKeybindingItem[], overrides: ResolvedKeybindingItem[], keybindings: number[]) {
 			const aliased = KeybindingResolver.applyAliases(defaults, overrides, [alias]);
-			const resolver = new KeybindingResolver(aliased.defaults, aliased.overrides, () => { });
-			const resolve = (context: object) => keybindings.map(keybinding => {
-				const result = resolver.resolve(createContext(context), [], getDispatchStr(createSimpleKeybinding(keybinding, OS)));
-				return result.kind === ResultKind.KbFound ? result.commandId : null;
-			});
+			const resolver = new KeybindingResolver(aliased.defaults, aliased.overrides, () => {});
+			const resolve = (context: object) =>
+				keybindings.map(keybinding => {
+					const result = resolver.resolve(createContext(context), [], getDispatchStr(createSimpleKeybinding(keybinding, OS)));
+					return result.kind === ResultKind.KbFound ? result.commandId : null;
+				});
 			return { agentsWindow: resolve({ agentsWindow: true }), editorWindow: resolve({ chatViewVisible: true }) };
 		}
 
-		test('binds the alias to the keybindings of its source, including the user\'s, where the alias applies, outranking the source', () => {
+		test(`binds the alias to the keybindings of its source, including the user's, where the alias applies, outranking the source`, () => {
 			const defaults = [kbItem(KeyCode.KeyA, 'toggleChat', null, toggleChatWhen, true)];
 			const overrides = [kbItem(KeyCode.KeyB, 'toggleChat', null, undefined, false)];
 
 			assert.deepStrictEqual(resolveCommands(defaults, overrides, [KeyCode.KeyA, KeyCode.KeyB]), {
 				agentsWindow: ['sessions', 'sessions'],
-				editorWindow: ['toggleChat', 'toggleChat'],
+				editorWindow: ['toggleChat', 'toggleChat']
 			});
 		});
 
 		test('removes the keybindings removed from its source, and lets the user remove the keybindings it inherits', () => {
-			const defaults = [
-				kbItem(KeyCode.KeyA, 'openChat', null, undefined, true),
-				kbItem(KeyCode.KeyA, 'sessions', null, alias.when, true),
-			];
+			const defaults = [kbItem(KeyCode.KeyA, 'openChat', null, undefined, true), kbItem(KeyCode.KeyA, 'sessions', null, alias.when, true)];
 			const overrides = [
 				kbItem(KeyCode.KeyA, '-toggleChat', null, toggleChatWhen, false),
 				kbItem(KeyCode.KeyB, 'toggleChat', null, toggleChatWhen, false),
 				kbItem(KeyCode.KeyC, 'toggleChat', null, toggleChatWhen, false),
-				kbItem(KeyCode.KeyC, '-sessions', null, undefined, false),
+				kbItem(KeyCode.KeyC, '-sessions', null, undefined, false)
 			];
 
 			assert.deepStrictEqual(resolveCommands(defaults, overrides, [KeyCode.KeyA, KeyCode.KeyB, KeyCode.KeyC]), {
 				agentsWindow: ['openChat', 'sessions', null],
-				editorWindow: ['openChat', 'toggleChat', 'toggleChat'],
+				editorWindow: ['openChat', 'toggleChat', 'toggleChat']
 			});
 		});
 
@@ -414,90 +390,49 @@ suite('KeybindingResolver', () => {
 			// Changing only the when clause in the Keyboard Shortcuts editor removes the default at the same key.
 			const sameKey = [
 				kbItem(KeyCode.KeyA, 'toggleChat', null, ContextKeyExpr.has('other'), false),
-				kbItem(KeyCode.KeyA, '-toggleChat', null, toggleChatWhen, false),
+				kbItem(KeyCode.KeyA, '-toggleChat', null, toggleChatWhen, false)
 			];
 			const anyKey = [
 				kbItem(KeyCode.KeyB, 'toggleChat', null, undefined, false),
-				new ResolvedKeybindingItem(undefined, '-toggleChat', null, undefined, false, null, false),
+				new ResolvedKeybindingItem(undefined, '-toggleChat', null, undefined, false, null, false)
 			];
 
-			assert.deepStrictEqual({
-				sameKey: resolveCommands(defaults, sameKey, [KeyCode.KeyA]).agentsWindow,
-				anyKey: resolveCommands(defaults, anyKey, [KeyCode.KeyA, KeyCode.KeyB]).agentsWindow,
-			}, {
-				sameKey: ['sessions'],
-				anyKey: [null, 'sessions'],
-			});
+			assert.deepStrictEqual(
+				{
+					sameKey: resolveCommands(defaults, sameKey, [KeyCode.KeyA]).agentsWindow,
+					anyKey: resolveCommands(defaults, anyKey, [KeyCode.KeyA, KeyCode.KeyB]).agentsWindow
+				},
+				{
+					sameKey: ['sessions'],
+					anyKey: [null, 'sessions']
+				}
+			);
 		});
 	});
 
 	suite('resolve command', () => {
-
 		function _kbItem(keybinding: number | number[], command: string, when: ContextKeyExpression | undefined): ResolvedKeybindingItem {
 			return kbItem(keybinding, command, null, when, true);
 		}
 
 		const items = [
 			// This one will never match because its "when" is always overwritten by another one
-			_kbItem(
-				KeyCode.KeyX,
-				'first',
-				ContextKeyExpr.and(
-					ContextKeyExpr.equals('key1', true),
-					ContextKeyExpr.notEquals('key2', false)
-				)
-			),
+			_kbItem(KeyCode.KeyX, 'first', ContextKeyExpr.and(ContextKeyExpr.equals('key1', true), ContextKeyExpr.notEquals('key2', false))),
 			// This one always overwrites first
-			_kbItem(
-				KeyCode.KeyX,
-				'second',
-				ContextKeyExpr.equals('key2', true)
-			),
+			_kbItem(KeyCode.KeyX, 'second', ContextKeyExpr.equals('key2', true)),
 			// This one is a secondary mapping for `second`
-			_kbItem(
-				KeyCode.KeyZ,
-				'second',
-				undefined
-			),
+			_kbItem(KeyCode.KeyZ, 'second', undefined),
 			// This one sometimes overwrites first
-			_kbItem(
-				KeyCode.KeyX,
-				'third',
-				ContextKeyExpr.equals('key3', true)
-			),
+			_kbItem(KeyCode.KeyX, 'third', ContextKeyExpr.equals('key3', true)),
 			// This one is always overwritten by another one
-			_kbItem(
-				KeyMod.CtrlCmd | KeyCode.KeyY,
-				'fourth',
-				ContextKeyExpr.equals('key4', true)
-			),
+			_kbItem(KeyMod.CtrlCmd | KeyCode.KeyY, 'fourth', ContextKeyExpr.equals('key4', true)),
 			// This one overwrites with a chord the previous one
-			_kbItem(
-				KeyChord(KeyMod.CtrlCmd | KeyCode.KeyY, KeyCode.KeyZ),
-				'fifth',
-				undefined
-			),
+			_kbItem(KeyChord(KeyMod.CtrlCmd | KeyCode.KeyY, KeyCode.KeyZ), 'fifth', undefined),
 			// This one has no keybinding
-			_kbItem(
-				0,
-				'sixth',
-				undefined
-			),
-			_kbItem(
-				KeyChord(KeyMod.CtrlCmd | KeyCode.KeyK, KeyMod.CtrlCmd | KeyCode.KeyU),
-				'seventh',
-				undefined
-			),
-			_kbItem(
-				KeyChord(KeyMod.CtrlCmd | KeyCode.KeyK, KeyMod.CtrlCmd | KeyCode.KeyK),
-				'seventh',
-				undefined
-			),
-			_kbItem(
-				KeyChord(KeyMod.CtrlCmd | KeyCode.KeyK, KeyMod.CtrlCmd | KeyCode.KeyU),
-				'uncomment lines',
-				undefined
-			),
+			_kbItem(0, 'sixth', undefined),
+			_kbItem(KeyChord(KeyMod.CtrlCmd | KeyCode.KeyK, KeyMod.CtrlCmd | KeyCode.KeyU), 'seventh', undefined),
+			_kbItem(KeyChord(KeyMod.CtrlCmd | KeyCode.KeyK, KeyMod.CtrlCmd | KeyCode.KeyK), 'seventh', undefined),
+			_kbItem(KeyChord(KeyMod.CtrlCmd | KeyCode.KeyK, KeyMod.CtrlCmd | KeyCode.KeyU), 'uncomment lines', undefined),
 			_kbItem(
 				KeyChord(KeyMod.CtrlCmd | KeyCode.KeyK, KeyMod.CtrlCmd | KeyCode.KeyC), // cmd+k cmd+c
 				'comment lines',
@@ -530,7 +465,7 @@ suite('KeybindingResolver', () => {
 			)
 		];
 
-		const resolver = new KeybindingResolver(items, [], () => { });
+		const resolver = new KeybindingResolver(items, [], () => {});
 
 		const testKbLookupByCommand = (commandId: string, expectedKeys: number[] | number[][]) => {
 			// Test lookup
@@ -539,7 +474,11 @@ suite('KeybindingResolver', () => {
 			for (let i = 0, len = lookupResult.length; i < len; i++) {
 				const expected = createUSLayoutResolvedKeybinding(expectedKeys[i], OS)!;
 
-				assert.strictEqual(lookupResult[i].resolvedKeybinding!.getUserSettingsLabel(), expected.getUserSettingsLabel(), 'value mismatch @ commandId ' + commandId);
+				assert.strictEqual(
+					lookupResult[i].resolvedKeybinding!.getUserSettingsLabel(),
+					expected.getUserSettingsLabel(),
+					'value mismatch @ commandId ' + commandId
+				);
 			}
 		};
 
@@ -549,7 +488,6 @@ suite('KeybindingResolver', () => {
 			const previousChord: string[] = [];
 
 			for (let i = 0, len = expectedKeybinding.chords.length; i < len; i++) {
-
 				const chord = getDispatchStr(<KeyCodeChord>expectedKeybinding.chords[i]);
 
 				const result = resolver.resolve(ctx, previousChord, chord);

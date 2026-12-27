@@ -62,23 +62,31 @@ suite('DiskFileSystemProvider', function () {
 	});
 
 	function readWithProvider(method: string, resource: URI, token = CancellationToken.None): Promise<Uint8Array | undefined> {
-		return method === 'readFile' ?
-			provider.readFile(resource, undefined, token) :
-			consumeStream(provider.readFileStream(resource, {}, token), chunks => VSBuffer.concat(chunks.map(chunk => VSBuffer.wrap(chunk))).buffer);
+		return method === 'readFile'
+			? provider.readFile(resource, undefined, token)
+			: consumeStream(provider.readFileStream(resource, {}, token), chunks => VSBuffer.concat(chunks.map(chunk => VSBuffer.wrap(chunk))).buffer);
 	}
 
 	function createIpcClient(): DiskFileSystemProviderClient {
 		const server = store.add(new TestDiskFileSystemProviderChannel(provider, new NullLogService()));
 
-		return store.add(new DiskFileSystemProviderClient({
-			call: (command, args, token) => server.call(undefined, command, args, token),
-			// Events go through the same serialization as over real IPC
-			listen: <T>(event: string, args?: unknown[]) => event !== 'readFileStream' ? Event.None : Event.map(server.listen<unknown>(undefined, event, args ?? []), payload => {
-				const writer = new BufferWriter();
-				serialize(writer, payload);
-				return deserialize(new BufferReader(writer.buffer)) as T;
-			}),
-		}, {}));
+		return store.add(
+			new DiskFileSystemProviderClient(
+				{
+					call: (command, args, token) => server.call(undefined, command, args, token),
+					// Events go through the same serialization as over real IPC
+					listen: <T>(event: string, args?: unknown[]) =>
+						event !== 'readFileStream'
+							? Event.None
+							: Event.map(server.listen<unknown>(undefined, event, args ?? []), payload => {
+									const writer = new BufferWriter();
+									serialize(writer, payload);
+									return deserialize(new BufferReader(writer.buffer)) as T;
+								})
+				},
+				{}
+			)
+		);
 	}
 
 	test('readFile reads regular files', async () => {
@@ -105,17 +113,20 @@ suite('DiskFileSystemProvider', function () {
 			const link = URI.file(join(testDir, 'fd-link.txt'));
 			await promises.symlink(`/proc/self/fd/${handle.fd}`, link.fsPath);
 
-			assert.deepStrictEqual({
-				realpath: await provider.realpath(link),
-				strictRealpath: await provider.realpath(link, { strict: true }).catch(error => toFileSystemProviderErrorCode(error)),
-				isSymbolicLink: ((await provider.stat(link)).type & FileType.SymbolicLink) !== 0,
-				contents: Buffer.from(await provider.readFile(link)).toString(),
-			}, {
-				realpath: link.fsPath,
-				strictRealpath: FileSystemProviderErrorCode.FileNotFound,
-				isSymbolicLink: true,
-				contents: 'contents',
-			});
+			assert.deepStrictEqual(
+				{
+					realpath: await provider.realpath(link),
+					strictRealpath: await provider.realpath(link, { strict: true }).catch(error => toFileSystemProviderErrorCode(error)),
+					isSymbolicLink: ((await provider.stat(link)).type & FileType.SymbolicLink) !== 0,
+					contents: Buffer.from(await provider.readFile(link)).toString()
+				},
+				{
+					realpath: link.fsPath,
+					strictRealpath: FileSystemProviderErrorCode.FileNotFound,
+					isSymbolicLink: true,
+					contents: 'contents'
+				}
+			);
 		} finally {
 			await handle.close();
 		}
@@ -124,35 +135,51 @@ suite('DiskFileSystemProvider', function () {
 	test('atomic rename is forwarded through the disk provider channel', async () => {
 		const server = store.add(new TestDiskFileSystemProviderChannel(provider, new NullLogService()));
 		const commands: string[] = [];
-		const client = store.add(new DiskFileSystemProviderClient({
-			call: (command, args) => {
-				commands.push(command);
-				return server.call(undefined, command, args);
-			},
-			listen: () => Event.None,
-		}, {}));
+		const client = store.add(
+			new DiskFileSystemProviderClient(
+				{
+					call: (command, args) => {
+						commands.push(command);
+						return server.call(undefined, command, args);
+					},
+					listen: () => Event.None
+				},
+				{}
+			)
+		);
 		const source = join(testDir, 'source');
 		const target = join(testDir, 'target');
 		await promises.writeFile(source, 'new');
 		await promises.writeFile(target, 'old');
 		await client.renameFileAtomic(URI.file(source), URI.file(target), { overwrite: true });
-		assert.deepStrictEqual({
-			commands,
-			sourceExists: await promises.stat(source).then(() => true, () => false),
-			target: await promises.readFile(target, 'utf8'),
-		}, { commands: ['renameFileAtomic'], sourceExists: false, target: 'new' });
+		assert.deepStrictEqual(
+			{
+				commands,
+				sourceExists: await promises.stat(source).then(
+					() => true,
+					() => false
+				),
+				target: await promises.readFile(target, 'utf8')
+			},
+			{ commands: ['renameFileAtomic'], sourceExists: false, target: 'new' }
+		);
 	});
 
 	test('atomic rename errors cross IPC without falling back to ordinary rename', async () => {
 		const server = store.add(new TestDiskFileSystemProviderChannel(provider, new NullLogService()));
 		const commands: string[] = [];
-		const client = store.add(new DiskFileSystemProviderClient({
-			call: (command, args) => {
-				commands.push(command);
-				return server.call(undefined, command, args);
-			},
-			listen: () => Event.None,
-		}, {}));
+		const client = store.add(
+			new DiskFileSystemProviderClient(
+				{
+					call: (command, args) => {
+						commands.push(command);
+						return server.call(undefined, command, args);
+					},
+					listen: () => Event.None
+				},
+				{}
+			)
+		);
 		const source = join(testDir, 'source');
 		const target = join(testDir, 'target');
 		await promises.writeFile(source, 'new');
@@ -164,11 +191,14 @@ suite('DiskFileSystemProvider', function () {
 		} finally {
 			rename.restore();
 		}
-		assert.deepStrictEqual({
-			commands,
-			source: await promises.readFile(source, 'utf8'),
-			target: await promises.readFile(target, 'utf8'),
-		}, { commands: ['renameFileAtomic'], source: 'new', target: 'old' });
+		assert.deepStrictEqual(
+			{
+				commands,
+				source: await promises.readFile(source, 'utf8'),
+				target: await promises.readFile(target, 'utf8')
+			},
+			{ commands: ['renameFileAtomic'], source: 'new', target: 'old' }
+		);
 	});
 
 	for (const sourceDirectory of [true, false]) {
@@ -178,11 +208,14 @@ suite('DiskFileSystemProvider', function () {
 			await promises.mkdir(sourceDirectory ? source : target);
 			await promises.writeFile(sourceDirectory ? target : source, 'preserved');
 			await assert.rejects(provider.renameFileAtomic(URI.file(source), URI.file(target), { overwrite: true }), /only support/);
-			assert.deepStrictEqual({
-				sourceDirectory: (await promises.stat(source)).isDirectory(),
-				targetDirectory: (await promises.stat(target)).isDirectory(),
-				content: await promises.readFile(sourceDirectory ? target : source, 'utf8'),
-			}, { sourceDirectory, targetDirectory: !sourceDirectory, content: 'preserved' });
+			assert.deepStrictEqual(
+				{
+					sourceDirectory: (await promises.stat(source)).isDirectory(),
+					targetDirectory: (await promises.stat(target)).isDirectory(),
+					content: await promises.readFile(sourceDirectory ? target : source, 'utf8')
+				},
+				{ sourceDirectory, targetDirectory: !sourceDirectory, content: 'preserved' }
+			);
 		});
 	}
 
@@ -194,15 +227,15 @@ suite('DiskFileSystemProvider', function () {
 			await execFileAsync('mkfifo', [fifoPath]);
 
 			// Isolate blocking reads and writes so a regression cannot leave the test runner's worker pool stuck.
-			await execFileAsync(process.execPath, [
-				FileAccess.asFileUri('vs/platform/files/test/node/fixtures/unconnectedNamedPipe.js').fsPath,
-				method,
-				fifoPath
-			], {
-				env: { ...process.env, ELECTRON_RUN_AS_NODE: '1' },
-				timeout: 5000,
-				killSignal: 'SIGKILL'
-			});
+			await execFileAsync(
+				process.execPath,
+				[FileAccess.asFileUri('vs/platform/files/test/node/fixtures/unconnectedNamedPipe.js').fsPath, method, fifoPath],
+				{
+					env: { ...process.env, ELECTRON_RUN_AS_NODE: '1' },
+					timeout: 5000,
+					killSignal: 'SIGKILL'
+				}
+			);
 		});
 	}
 
@@ -239,43 +272,52 @@ suite('DiskFileSystemProvider', function () {
 
 	for (const method of ['readFile', 'readFileStream']) {
 		for (const closeBeforeRead of [true, false]) {
-			(isWindows ? test.skip : test)(`${method} rejects named pipes whose writer closes without data ${closeBeforeRead ? 'before' : 'after'} the first read`, async () => {
-				const fifoPath = join(testDir, 'named-pipe');
-				await execFileAsync('mkfifo', [fifoPath]);
+			(isWindows ? test.skip : test)(
+				`${method} rejects named pipes whose writer closes without data ${closeBeforeRead ? 'before' : 'after'} the first read`,
+				async () => {
+					const fifoPath = join(testDir, 'named-pipe');
+					await execFileAsync('mkfifo', [fifoPath]);
 
-				// A reader that never reads lets the writer open the pipe without blocking
-				const idleReader = await promises.open(fifoPath, constants.O_RDONLY | constants.O_NONBLOCK);
-				const writer = await promises.open(fifoPath, constants.O_WRONLY | constants.O_NONBLOCK);
-				try {
-					if (closeBeforeRead) {
+					// A reader that never reads lets the writer open the pipe without blocking
+					const idleReader = await promises.open(fifoPath, constants.O_RDONLY | constants.O_NONBLOCK);
+					const writer = await promises.open(fifoPath, constants.O_WRONLY | constants.O_NONBLOCK);
+					try {
+						if (closeBeforeRead) {
+							await writer.close();
+						}
+
+						const contents = readWithProvider(method, URI.file(fifoPath));
+
+						if (!closeBeforeRead) {
+							// Give the provider time to find the pipe empty before closing
+							await timeout(50);
+							await writer.close();
+						}
+
+						await assert.rejects(
+							contents,
+							error => error instanceof Error && toFileSystemProviderErrorCode(error) === FileSystemProviderErrorCode.Unavailable
+						);
+					} finally {
 						await writer.close();
+						await idleReader.close();
 					}
-
-					const contents = readWithProvider(method, URI.file(fifoPath));
-
-					if (!closeBeforeRead) {
-						// Give the provider time to find the pipe empty before closing
-						await timeout(50);
-						await writer.close();
-					}
-
-					await assert.rejects(contents, error => error instanceof Error && toFileSystemProviderErrorCode(error) === FileSystemProviderErrorCode.Unavailable);
-				} finally {
-					await writer.close();
-					await idleReader.close();
 				}
-			});
+			);
 		}
 	}
 
 	const cancellableReads: [string, (resource: URI, token: CancellationToken) => Promise<unknown>][] = [
-		['readFile through the file service', (resource, token) => {
-			const fileService = store.add(new FileService(new NullLogService()));
-			store.add(fileService.registerProvider(Schemas.file, createIpcClient()));
+		[
+			'readFile through the file service',
+			(resource, token) => {
+				const fileService = store.add(new FileService(new NullLogService()));
+				store.add(fileService.registerProvider(Schemas.file, createIpcClient()));
 
-			return fileService.readFile(resource, undefined, token);
-		}],
-		['readFileStream', (resource, token) => readWithProvider('readFileStream', resource, token)],
+				return fileService.readFile(resource, undefined, token);
+			}
+		],
+		['readFileStream', (resource, token) => readWithProvider('readFileStream', resource, token)]
 	];
 
 	for (const [name, read] of cancellableReads) {
@@ -316,11 +358,12 @@ suite('DiskFileSystemProvider', function () {
 		const idleReader = await promises.open(fifoPath, constants.O_RDONLY | constants.O_NONBLOCK);
 		try {
 			const reader = spawn('cat', [fifoPath]);
+			const closed = once(reader, 'close');
 			const chunks: Buffer[] = [];
 			reader.stdout.on('data', chunk => chunks.push(chunk));
 
 			await provider.writeFile(URI.file(fifoPath), VSBuffer.fromString(content).buffer, { create: false, overwrite: true, unlock: false, atomic: false });
-			await once(reader, 'close');
+			await closed;
 
 			assert.strictEqual(Buffer.concat(chunks).toString(), content);
 		} finally {
@@ -333,7 +376,10 @@ suite('DiskFileSystemProvider', function () {
 
 		await assert.rejects(
 			consumeStream(client.readFileStream(URI.file('/dev/null'), {}, CancellationToken.None), () => undefined),
-			error => error instanceof Error && error.message === 'File is not a regular file' && toFileSystemProviderErrorCode(error) === FileSystemProviderErrorCode.Unavailable
+			error =>
+				error instanceof Error &&
+				error.message === 'File is not a regular file' &&
+				toFileSystemProviderErrorCode(error) === FileSystemProviderErrorCode.Unavailable
 		);
 	});
 
@@ -345,7 +391,7 @@ suite('DiskFileSystemProvider', function () {
 
 		// On Windows, a process whose working directory is the folder prevents renaming it.
 		// The child exits when its IPC channel closes so it cannot outlive the test runner.
-		const child = spawn(process.execPath, ['-e', 'process.on(\'disconnect\', () => process.exit()); process.send(\'ready\'); setInterval(() => { }, 1000)'], {
+		const child = spawn(process.execPath, ['-e', `process.on('disconnect', () => process.exit()); process.send('ready'); setInterval(() => { }, 1000)`], {
 			cwd: folderPath,
 			env: { ...process.env, ELECTRON_RUN_AS_NODE: '1' },
 			stdio: ['ignore', 'ignore', 'ignore', 'ipc']
@@ -364,7 +410,10 @@ suite('DiskFileSystemProvider', function () {
 			const consoleError = stub(console, 'error');
 			const start = Date.now();
 			try {
-				await assert.rejects(provider.rename(URI.file(folderPath), URI.file(join(testDir, 'renamed')), { overwrite: false }), /in use by another application/);
+				await assert.rejects(
+					provider.rename(URI.file(folderPath), URI.file(join(testDir, 'renamed')), { overwrite: false }),
+					/in use by another application/
+				);
 			} finally {
 				consoleError.restore();
 			}

@@ -41,23 +41,33 @@ export const externalUriOpenersConfigurationNode: IConfigurationNode = {
 	properties: {
 		[externalUriOpenersSettingId]: {
 			type: 'object',
-			markdownDescription: nls.localize('externalUriOpeners', "Configure the opener to use for external URIs (http, https)."),
-			defaultSnippets: [{
-				body: {
-					'example.com': '$1'
+			markdownDescription: nls.localize('externalUriOpeners', 'Configure the opener to use for external URIs (http, https).'),
+			defaultSnippets: [
+				{
+					body: {
+						'example.com': '$1'
+					}
 				}
-			}],
+			],
 			additionalProperties: {
 				anyOf: [
 					{
 						type: 'string',
-						markdownDescription: nls.localize('externalUriOpeners.uri', "Map URI pattern to an opener id.\nExample patterns: \n{0}", exampleUriPatterns),
+						markdownDescription: nls.localize(
+							'externalUriOpeners.uri',
+							'Map URI pattern to an opener id.\nExample patterns: \n{0}',
+							exampleUriPatterns
+						)
 					},
 					{
 						type: 'string',
-						markdownDescription: nls.localize('externalUriOpeners.uri', "Map URI pattern to an opener id.\nExample patterns: \n{0}", exampleUriPatterns),
+						markdownDescription: nls.localize(
+							'externalUriOpeners.uri',
+							'Map URI pattern to an opener id.\nExample patterns: \n{0}',
+							exampleUriPatterns
+						),
 						enum: [defaultExternalUriOpenerId],
-						enumDescriptions: [nls.localize('externalUriOpeners.defaultId', "Open using VS Code's standard opener.")],
+						enumDescriptions: [nls.localize('externalUriOpeners.defaultId', "Open using VS Code's standard opener.")]
 					},
 					externalUriOpenerIdSchemaAddition
 				]
@@ -77,12 +87,16 @@ let contributedOpenerDescriptions: string[] = [];
 
 function refreshOpenerSchema(): void {
 	const alternateIds = new Set([...builtInOpeners.values()].flatMap(opener => opener.alternateIds));
-	const contributed = contributedOpenerIds.map((id, i) => ({ id, description: contributedOpenerDescriptions[i] })).filter(opener => !alternateIds.has(opener.id));
+	const contributed = contributedOpenerIds
+		.map((id, i) => ({ id, description: contributedOpenerDescriptions[i] }))
+		.filter(opener => !alternateIds.has(opener.id));
 	externalUriOpenerIdSchemaAddition.enum = [...builtInOpeners.keys(), ...contributed.map(opener => opener.id)];
-	externalUriOpenerIdSchemaAddition.enumDescriptions = [...[...builtInOpeners.values()].map(opener => opener.description), ...contributed.map(opener => opener.description)];
+	externalUriOpenerIdSchemaAddition.enumDescriptions = [
+		...[...builtInOpeners.values()].map(opener => opener.description),
+		...contributed.map(opener => opener.description)
+	];
 
-	Registry.as<IConfigurationRegistry>(Extensions.Configuration)
-		.notifyConfigurationSchemaUpdated(externalUriOpenersConfigurationNode);
+	Registry.as<IConfigurationRegistry>(Extensions.Configuration).notifyConfigurationSchemaUpdated(externalUriOpenersConfigurationNode);
 }
 
 export function updateContributedOpeners(enumValues: string[], enumDescriptions: string[]): void {

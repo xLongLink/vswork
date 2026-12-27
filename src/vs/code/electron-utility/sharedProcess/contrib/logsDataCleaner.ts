@@ -14,16 +14,17 @@ import { IEnvironmentService } from '../../../../platform/environment/common/env
 import { ILogService } from '../../../../platform/log/common/log.js';
 
 export class LogsDataCleaner extends Disposable {
-
 	constructor(
 		@IEnvironmentService private readonly environmentService: IEnvironmentService,
 		@ILogService private readonly logService: ILogService
 	) {
 		super();
 
-		const scheduler = this._register(new RunOnceScheduler(() => {
-			this.cleanUpOldLogs();
-		}, 10 * 1000 /* after 10s */));
+		const scheduler = this._register(
+			new RunOnceScheduler(() => {
+				this.cleanUpOldLogs();
+			}, 10 * 1000 /* after 10s */)
+		);
 		scheduler.schedule();
 	}
 

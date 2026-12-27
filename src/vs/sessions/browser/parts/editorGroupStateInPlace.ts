@@ -28,12 +28,22 @@ import { IEditorGroup } from '../../../workbench/services/editor/common/editorGr
  * it in place). These checks run before deserializing, so the state's editors are
  * only created once.
  */
-export async function applySingleGroupEditorStateInPlace(group: IEditorGroup, state: IEditorPartUIState, instantiationService: IInstantiationService): Promise<boolean> {
+export async function applySingleGroupEditorStateInPlace(
+	group: IEditorGroup,
+	state: IEditorPartUIState,
+	instantiationService: IInstantiationService
+): Promise<boolean> {
 	const serializedGroup = getSingleSerializedGroup(state.serializedGrid.root);
-	if (!serializedGroup || serializedGroup.id !== group.id || !!serializedGroup.locked !== group.isLocked || serializedGroup.editors.length === 0
-		|| group.editors.some(editor => editor.closeHandler || editor.isDirty())
-		|| group.stickyCount > 0 || typeof serializedGroup.sticky === 'number'
-		|| isSavedPreviewOpenPinned(group, serializedGroup)) {
+	if (
+		!serializedGroup ||
+		serializedGroup.id !== group.id ||
+		!!serializedGroup.locked !== group.isLocked ||
+		serializedGroup.editors.length === 0 ||
+		group.editors.some(editor => editor.closeHandler || editor.isDirty()) ||
+		group.stickyCount > 0 ||
+		typeof serializedGroup.sticky === 'number' ||
+		isSavedPreviewOpenPinned(group, serializedGroup)
+	) {
 		return false;
 	}
 
@@ -45,7 +55,7 @@ export async function applySingleGroupEditorStateInPlace(group: IEditorGroup, st
 	const editorOptions = incoming.map((editor, index): IEditorOptions => ({
 		pinned: model.isPinned(index),
 		inactive: editor !== incomingActive,
-		preserveFocus: true,
+		preserveFocus: true
 	}));
 	model.dispose();
 	dispose(incoming.filter((editor, index) => editor !== editors[index]));

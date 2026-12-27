@@ -37,7 +37,14 @@ export interface IMigratedSessionsListState {
  * the legacy value would sync the removal to devices that still run them, which would then lose
  * their state.
  */
-export function readMachineSessionsListState(storageService: IStorageService, key: string, legacySyncedKey: string, migrate: (previousValue: string, value: string | undefined) => IMigratedSessionsListState, merge: (previousValue: string, value: string | undefined) => IMigratedSessionsListState, migratesPreviousState: boolean): string | undefined {
+export function readMachineSessionsListState(
+	storageService: IStorageService,
+	key: string,
+	legacySyncedKey: string,
+	migrate: (previousValue: string, value: string | undefined) => IMigratedSessionsListState,
+	merge: (previousValue: string, value: string | undefined) => IMigratedSessionsListState,
+	migratesPreviousState: boolean
+): string | undefined {
 	if (!migratesPreviousState) {
 		return readDeviceValue(storageService, key, merge);
 	}
@@ -50,7 +57,10 @@ export function readMachineSessionsListState(storageService: IStorageService, ke
 		storageService.store(getMergedProfileKey(key), true, StorageScope.PROFILE, StorageTarget.MACHINE);
 	}
 	const value = readDeviceValue(storageService, key, merge);
-	if (storageService.getBoolean(getOwnedKey(key), StorageScope.APPLICATION, false) || storageService.getBoolean(getOwnedKey(key), StorageScope.PROFILE, false)) {
+	if (
+		storageService.getBoolean(getOwnedKey(key), StorageScope.APPLICATION, false) ||
+		storageService.getBoolean(getOwnedKey(key), StorageScope.PROFILE, false)
+	) {
 		return value;
 	}
 	const legacyValue = storageService.get(legacySyncedKey, StorageScope.PROFILE);
@@ -87,18 +97,30 @@ export function storeMachineSessionsListState(storageService: IStorageService, k
  * Fires when another window changes the state that {@link readMachineSessionsListState}
  * reads under `key`, or its bookkeeping, but not when this window stores them.
  */
-export function onDidChangeMachineSessionsListStateExternally(storageService: IStorageService, key: string, disposables: DisposableStore): Event<IApplicationStorageValueChangeEvent> {
-	return Event.filter(Event.any(
-		storageService.onDidChangeValue(StorageScope.APPLICATION, key, disposables),
-		storageService.onDidChangeValue(StorageScope.APPLICATION, getBookkeepingKey(key), disposables),
-	), e => !!e.external, disposables);
+export function onDidChangeMachineSessionsListStateExternally(
+	storageService: IStorageService,
+	key: string,
+	disposables: DisposableStore
+): Event<IApplicationStorageValueChangeEvent> {
+	return Event.filter(
+		Event.any(
+			storageService.onDidChangeValue(StorageScope.APPLICATION, key, disposables),
+			storageService.onDidChangeValue(StorageScope.APPLICATION, getBookkeepingKey(key), disposables)
+		),
+		e => !!e.external,
+		disposables
+	);
 }
 
 /**
  * The device's state. Until the device owns it, its bookkeeping, into which the bookkeeping that an older build of the
  * default profile stores under `key` is combined once per value, so that later changes to the bookkeeping stay.
  */
-function readDeviceValue(storageService: IStorageService, key: string, merge: (previousValue: string, value: string | undefined) => IMigratedSessionsListState): string | undefined {
+function readDeviceValue(
+	storageService: IStorageService,
+	key: string,
+	merge: (previousValue: string, value: string | undefined) => IMigratedSessionsListState
+): string | undefined {
 	const value = storageService.get(key, StorageScope.APPLICATION);
 	if (storageService.getBoolean(getOwnedKey(key), StorageScope.APPLICATION, false)) {
 		return value;

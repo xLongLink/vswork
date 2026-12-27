@@ -7,7 +7,17 @@ import { timeout } from '../../../../../../../base/common/async.js';
 import { CancellationToken } from '../../../../../../../base/common/cancellation.js';
 import { localize } from '../../../../../../../nls.js';
 import { ITelemetryService } from '../../../../../../../platform/telemetry/common/telemetry.js';
-import { CountTokensCallback, IPreparedToolInvocation, IToolData, IToolImpl, IToolInvocation, IToolInvocationPreparationContext, IToolResult, ToolDataSource, ToolProgress } from '../../../../../chat/common/tools/languageModelToolsService.js';
+import {
+	CountTokensCallback,
+	IPreparedToolInvocation,
+	IToolData,
+	IToolImpl,
+	IToolInvocation,
+	IToolInvocationPreparationContext,
+	IToolResult,
+	ToolDataSource,
+	ToolProgress
+} from '../../../../../chat/common/tools/languageModelToolsService.js';
 import { ITaskService, ITaskSummary, Task } from '../../../../../tasks/common/taskService.js';
 import { TaskRunSource } from '../../../../../tasks/common/tasks.js';
 import { ITerminalInstance, ITerminalService } from '../../../../../terminal/browser/terminal.js';
@@ -27,14 +37,13 @@ interface IRunTaskToolInput extends IToolInvocation {
 }
 
 export class RunTaskTool implements IToolImpl {
-
 	constructor(
 		@ITaskService private readonly _tasksService: ITaskService,
 		@ITelemetryService private readonly _telemetryService: ITelemetryService,
 		@ITerminalService private readonly _terminalService: ITerminalService,
 		@IConfigurationService private readonly _configurationService: IConfigurationService,
 		@IInstantiationService private readonly _instantiationService: IInstantiationService
-	) { }
+	) {}
 
 	async invoke(invocation: IToolInvocation, _countTokens: CountTokensCallback, _progress: ToolProgress, token: CancellationToken): Promise<IToolResult> {
 		const args = invocation.parameters as IRunTaskToolInput;
@@ -47,12 +56,18 @@ export class RunTaskTool implements IToolImpl {
 		const taskDefinition = getTaskDefinition(args.id);
 		const task = await getTaskForTool(args.id, taskDefinition, args.workspaceFolder, this._configurationService, this._tasksService, true);
 		if (!task) {
-			return { content: [{ kind: 'text', value: `Task not found: ${args.id}` }], toolResultMessage: new MarkdownString(localize('chat.taskNotFound', 'Task not found: \`{0}\`', args.id)) };
+			return {
+				content: [{ kind: 'text', value: `Task not found: ${args.id}` }],
+				toolResultMessage: new MarkdownString(localize('chat.taskNotFound', 'Task not found: \`{0}\`', args.id))
+			};
 		}
 		const taskLabel = task._label;
 		const activeTasks = await this._tasksService.getActiveTasks();
 		if (activeTasks.includes(task)) {
-			return { content: [{ kind: 'text', value: `The task ${taskLabel} is already running.` }], toolResultMessage: new MarkdownString(localize('chat.taskAlreadyRunning', 'The task \`{0}\` is already running.', taskLabel)) };
+			return {
+				content: [{ kind: 'text', value: `The task ${taskLabel} is already running.` }],
+				toolResultMessage: new MarkdownString(localize('chat.taskAlreadyRunning', 'The task \`{0}\` is already running.', taskLabel))
+			};
 		}
 
 		const dependencyTasks = await resolveDependencyTasks(task, args.workspaceFolder, this._configurationService, this._tasksService);
@@ -67,15 +82,21 @@ export class RunTaskTool implements IToolImpl {
 		}
 		try {
 			const raceResult = await Promise.race([this._tasksService.run(task, undefined, TaskRunSource.ChatAgent), timeout(3000)]);
-			const result: ITaskSummary | undefined = raceResult && typeof raceResult === 'object' ? raceResult as ITaskSummary : undefined;
+			const result: ITaskSummary | undefined = raceResult && typeof raceResult === 'object' ? (raceResult as ITaskSummary) : undefined;
 
 			const resources = this._tasksService.getTerminalsForTasks(dependencyTasks ?? task);
 			if (!resources || resources.length === 0) {
-				return { content: [{ kind: 'text', value: `Task started but no terminal was found for: ${taskLabel}` }], toolResultMessage: new MarkdownString(localize('chat.noTerminal', 'Task started but no terminal was found for: \`{0}\`', taskLabel)) };
+				return {
+					content: [{ kind: 'text', value: `Task started but no terminal was found for: ${taskLabel}` }],
+					toolResultMessage: new MarkdownString(localize('chat.noTerminal', 'Task started but no terminal was found for: \`{0}\`', taskLabel))
+				};
 			}
 			const terminals = this._terminalService.instances.filter(t => resources.some(r => r.path === t.resource.path && r.scheme === t.resource.scheme));
 			if (terminals.length === 0) {
-				return { content: [{ kind: 'text', value: `Task started but no terminal was found for: ${taskLabel}` }], toolResultMessage: new MarkdownString(localize('chat.noTerminal', 'Task started but no terminal was found for: \`{0}\`', taskLabel)) };
+				return {
+					content: [{ kind: 'text', value: `Task started but no terminal was found for: ${taskLabel}` }],
+					toolResultMessage: new MarkdownString(localize('chat.noTerminal', 'Task started but no terminal was found for: \`{0}\`', taskLabel))
+				};
 			}
 
 			const store = new DisposableStore();
@@ -89,7 +110,7 @@ export class RunTaskTool implements IToolImpl {
 					_progress,
 					token,
 					store,
-					(terminalTask) => this._isTaskActive(terminalTask),
+					terminalTask => this._isTaskActive(terminalTask),
 					dependencyTasks,
 					this._tasksService,
 					startMarkersByTerminalInstanceId
@@ -114,7 +135,14 @@ export class RunTaskTool implements IToolImpl {
 			const details = terminalResults.map(r => `Terminal: ${r.name}\nOutput:\n${r.output}`);
 			const uniqueDetails = Array.from(new Set(details)).join('\n\n');
 			const toolResultDetails = toolResultDetailsFromResponse(terminalResults);
-			const toolResultMessage = toolResultMessageFromResponse(result, taskLabel, toolResultDetails, terminalResults, undefined, task.configurationProperties.isBackground);
+			const toolResultMessage = toolResultMessageFromResponse(
+				result,
+				taskLabel,
+				toolResultDetails,
+				terminalResults,
+				undefined,
+				task.configurationProperties.isBackground
+			);
 
 			return {
 				content: [{ kind: 'text', value: uniqueDetails }],
@@ -155,11 +183,16 @@ export class RunTaskTool implements IToolImpl {
 
 		return {
 			invocationMessage: new MarkdownString(localize('chat.runningTask', 'Running \`{0}\`', taskLabel)),
-			pastTenseMessage: new MarkdownString(task?.configurationProperties.isBackground
-				? localize('chat.startedTask', 'Started \`{0}\`', taskLabel)
-				: localize('chat.ranTask', 'Ran \`{0}\`', taskLabel)),
+			pastTenseMessage: new MarkdownString(
+				task?.configurationProperties.isBackground
+					? localize('chat.startedTask', 'Started \`{0}\`', taskLabel)
+					: localize('chat.ranTask', 'Ran \`{0}\`', taskLabel)
+			),
 			confirmationMessages: task
-				? { title: localize('chat.allowTaskRunTitle', 'Allow task run?'), message: localize('chat.allowTaskRunMsg', 'Allow to run the task \`{0}\`?', taskLabel) }
+				? {
+						title: localize('chat.allowTaskRunTitle', 'Allow task run?'),
+						message: localize('chat.allowTaskRunMsg', 'Allow to run the task \`{0}\`?', taskLabel)
+					}
 				: undefined
 		};
 	}
@@ -187,9 +220,6 @@ export const RunTaskToolData: IToolData = {
 				'description': 'The task ID to run.'
 			}
 		},
-		'required': [
-			'workspaceFolder',
-			'id'
-		]
+		'required': ['workspaceFolder', 'id']
 	}
 };

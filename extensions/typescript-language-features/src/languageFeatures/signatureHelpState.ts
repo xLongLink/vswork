@@ -13,7 +13,6 @@ interface PreviousSignatureHelpState {
 
 /** Tracks automatic and user-selected signature help overloads between provider calls. */
 export class SignatureHelpState {
-
 	private readonly requestIds = new WeakMap<vscode.TextDocument, number>();
 	private readonly previousSignatureHelpState = new WeakMap<vscode.TextDocument, PreviousSignatureHelpState>();
 
@@ -28,7 +27,7 @@ export class SignatureHelpState {
 		requestId: number,
 		context: vscode.SignatureHelpContext,
 		typeScriptSelectedSignatureIndex: number,
-		signatures: readonly vscode.SignatureInformation[],
+		signatures: readonly vscode.SignatureInformation[]
 	): number {
 		if (requestId !== this.requestIds.get(document)) {
 			return typeScriptSelectedSignatureIndex;
@@ -38,10 +37,10 @@ export class SignatureHelpState {
 		const previouslyActiveSignatureHelp = context.activeSignatureHelp;
 		let userSelectedSignatureLabel: string | undefined;
 		if (
-			context.isRetrigger
-			&& previousSignatureHelpState
-			&& previouslyActiveSignatureHelp
-			&& this.hasMatchingSignatures(previouslyActiveSignatureHelp.signatures, previousSignatureHelpState.signatureLabels)
+			context.isRetrigger &&
+			previousSignatureHelpState &&
+			previouslyActiveSignatureHelp &&
+			this.hasMatchingSignatures(previouslyActiveSignatureHelp.signatures, previousSignatureHelpState.signatureLabels)
 		) {
 			userSelectedSignatureLabel = previousSignatureHelpState.userSelectedSignatureLabel;
 			if (previouslyActiveSignatureHelp.activeSignature !== previousSignatureHelpState.activeSignatureIndex) {
@@ -62,14 +61,13 @@ export class SignatureHelpState {
 		this.previousSignatureHelpState.set(document, {
 			activeSignatureIndex,
 			signatureLabels: signatures.map(signature => signature.label),
-			userSelectedSignatureLabel,
+			userSelectedSignatureLabel
 		});
 
 		return activeSignatureIndex;
 	}
 
 	private hasMatchingSignatures(signatures: readonly vscode.SignatureInformation[], signatureLabels: readonly string[]): boolean {
-		return signatures.length === signatureLabels.length
-			&& signatures.every((signature, index) => signature.label === signatureLabels[index]);
+		return signatures.length === signatureLabels.length && signatures.every((signature, index) => signature.label === signatureLabels[index]);
 	}
 }

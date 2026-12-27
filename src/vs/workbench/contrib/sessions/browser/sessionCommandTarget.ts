@@ -12,7 +12,16 @@ import { isWindowCommandContext } from '../../../common/windowCommandContext.js'
 import { IChat, ISession } from '../../../services/sessions/common/session.js';
 import { ISessionsManagementService } from '../common/sessionsManagement.js';
 import { getChatHostOpenerOfHost, IChatHostOpener, IChatHostOpenerService } from '../../../services/sessions/browser/chatHostOpener.js';
-import { getHostOfSession, getWindowHost, IFocusedSessionHostService, ISessionGridPanes, ISessionHost, ISessionHostService, isSessionHostCommandContext, SessionHostKind } from '../../../services/sessions/browser/sessionHost.js';
+import {
+	getHostOfSession,
+	getWindowHost,
+	IFocusedSessionHostService,
+	ISessionGridPanes,
+	ISessionHost,
+	ISessionHostService,
+	isSessionHostCommandContext,
+	SessionHostKind
+} from '../../../services/sessions/browser/sessionHost.js';
 import { ISessionsPartService, ISessionView } from '../../../services/sessions/browser/sessionsPartService.js';
 import { ISessionGridPane } from '../../../services/sessions/browser/sessionGridPane.js';
 import { ISessionsService } from './sessionsService.js';
@@ -31,7 +40,13 @@ export interface ISessionCommandTarget {
 
 function isChat(value: unknown): value is IChat {
 	const candidate = value as Partial<IChat> | undefined;
-	return !!candidate && typeof candidate === 'object' && candidate.resource instanceof URI && typeof (candidate as Partial<ISession>).sessionId !== 'string' && 'title' in candidate;
+	return (
+		!!candidate &&
+		typeof candidate === 'object' &&
+		candidate.resource instanceof URI &&
+		typeof (candidate as Partial<ISession>).sessionId !== 'string' &&
+		'title' in candidate
+	);
 }
 
 function isSession(value: unknown): value is ISession {
@@ -43,10 +58,17 @@ function ofHost(host: ISessionHost): ISessionCommandTarget {
 	return { host, session: host.session.get(), chat: host.chat.get() };
 }
 
-function ofSession(sessionHostService: ISessionHostService, gridPanes: ISessionGridPanes, session: ISession, focusedWindowHost: ISessionHost): ISessionCommandTarget {
+function ofSession(
+	sessionHostService: ISessionHostService,
+	gridPanes: ISessionGridPanes,
+	session: ISession,
+	focusedWindowHost: ISessionHost
+): ISessionCommandTarget {
 	// A session names the host that shows it, never a pane by its own object: a pane's toolbars pass the pane's host.
 	const host = getHostOfSession(sessionHostService, gridPanes, session.resource, focusedWindowHost);
-	return host ? { host, session: host.session.get() ?? session, chat: host.chat.get() ?? session.mainChat.get() } : { host, session, chat: session.mainChat.get() };
+	return host
+		? { host, session: host.session.get() ?? session, chat: host.chat.get() ?? session.mainChat.get() }
+		: { host, session, chat: session.mainChat.get() };
 }
 
 function ofChat(sessionHostService: ISessionHostService, session: ISession, chat: IChat): ISessionCommandTarget {
@@ -136,7 +158,9 @@ export function resolveGridCommandView(accessor: ServicesAccessor): ISessionView
  * The pane of the grid a command without arguments acts on, with its session and the host of its view, which navigation
  * from it comes from: the grid's active pane, while it shows one.
  */
-export function resolveGridCommandPane(accessor: ServicesAccessor): { readonly pane: ISessionGridPane; readonly session: ISession; readonly host: ISessionHost } | undefined {
+export function resolveGridCommandPane(
+	accessor: ServicesAccessor
+): { readonly pane: ISessionGridPane; readonly session: ISession; readonly host: ISessionHost } | undefined {
 	const view = resolveGridCommandView(accessor);
 	const pane = view?.pane.get();
 	const session = pane?.session.get();

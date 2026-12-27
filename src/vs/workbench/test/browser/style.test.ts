@@ -27,14 +27,16 @@ suite('Workbench focus styles', () => {
 		{ theme: 'vs', focusBorder: '#0069CC', background: '#FAFAFD' },
 		{ theme: 'vs-dark', focusBorder: '#007FD4', background: '#1E1E1E' },
 		{ theme: 'hc-black', focusBorder: '#F38518', background: '#000000' },
-		{ theme: 'hc-light', focusBorder: '#006BBD', background: '#FFFFFF' },
+		{ theme: 'hc-light', focusBorder: '#006BBD', background: '#FFFFFF' }
 	]) {
 		test(`markdown links without an explicit tab index have a themed focus outline in ${theme}`, () => {
 			const container = append(mainWindow.document.body, $(`.monaco-workbench.${theme}`));
 			store.add(toDisposable(() => container.remove()));
 			container.style.setProperty('--vscode-focusBorder', focusBorder);
 			container.style.backgroundColor = background;
-			const markdown = store.add(renderMarkdown(new MarkdownString('[Model Context Protocol (MCP) servers](https://code.visualstudio.com/docs/agent-customization/mcp-servers)')));
+			const markdown = store.add(
+				renderMarkdown(new MarkdownString('[Model Context Protocol (MCP) servers](https://code.visualstudio.com/docs/agent-customization/mcp-servers)'))
+			);
 			append(container, markdown.element);
 			const link = markdown.element.querySelector('a')!;
 			link.focus();
@@ -42,25 +44,28 @@ suite('Workbench focus styles', () => {
 			const style = mainWindow.getComputedStyle(link);
 			const outlineColor = Color.Format.CSS.parse(style.outlineColor)!;
 			const backgroundColor = Color.Format.CSS.parse(mainWindow.getComputedStyle(container).backgroundColor)!;
-			assert.deepStrictEqual({
-				focused: mainWindow.document.activeElement === link,
-				focusVisible: link.matches(':focus-visible'),
-				tabIndex: link.getAttribute('tabindex'),
-				outlineStyle: style.outlineStyle,
-				outlineWidth: style.outlineWidth,
-				outlineColor: outlineColor.toString(),
-				outlineOffset: style.outlineOffset,
-				sufficientContrast: outlineColor.getContrastRatio(backgroundColor) >= 3,
-			}, {
-				focused: true,
-				focusVisible: true,
-				tabIndex: null,
-				outlineStyle: 'solid',
-				outlineWidth: '1px',
-				outlineColor: Color.fromHex(focusBorder).toString(),
-				outlineOffset: '-1px',
-				sufficientContrast: true,
-			});
+			assert.deepStrictEqual(
+				{
+					focused: mainWindow.document.activeElement === link,
+					focusVisible: link.matches(':focus-visible'),
+					tabIndex: link.getAttribute('tabindex'),
+					outlineStyle: style.outlineStyle,
+					outlineWidth: style.outlineWidth,
+					outlineColor: outlineColor.toString(),
+					outlineOffset: style.outlineOffset,
+					sufficientContrast: outlineColor.getContrastRatio(backgroundColor) >= 3
+				},
+				{
+					focused: true,
+					focusVisible: true,
+					tabIndex: null,
+					outlineStyle: 'solid',
+					outlineWidth: '1px',
+					outlineColor: Color.fromHex(focusBorder).toString(),
+					outlineOffset: '-1px',
+					sufficientContrast: true
+				}
+			);
 		});
 	}
 });

@@ -71,7 +71,6 @@ interface IWebviewViewResolver {
 export const IWebviewViewService = createDecorator<IWebviewViewService>('webviewViewService');
 
 export interface IWebviewViewService {
-
 	readonly _serviceBrand: undefined;
 
 	/**
@@ -92,7 +91,6 @@ export interface IWebviewViewService {
 }
 
 export class WebviewViewService extends Disposable implements IWebviewViewService {
-
 	readonly _serviceBrand: undefined;
 
 	private readonly _resolvers = new Map<string, IWebviewViewResolver>();

@@ -15,7 +15,7 @@ const CUSTOM_AGENT_LAST_USED_STORAGE_KEY = 'chat.customAgentUsage.lastUsed';
  * windows, profiles and applications. Overlapping window writes can lose increments.
  */
 export class CustomAgentUsage {
-	constructor(private readonly storageService: IStorageService) { }
+	constructor(private readonly storageService: IStorageService) {}
 
 	/** How many requests were submitted with a custom agent. */
 	get useCount(): number {
@@ -28,16 +28,21 @@ export class CustomAgentUsage {
 	}
 
 	onDidChangeLastUsed(store: DisposableStore): Event<number | undefined> {
-		return Event.map(
-			this.storageService.onDidChangeValue(StorageScope.APPLICATION_SHARED, CUSTOM_AGENT_LAST_USED_STORAGE_KEY, store),
-			() => this.lastUsed,
-		);
+		return Event.map(this.storageService.onDidChangeValue(StorageScope.APPLICATION_SHARED, CUSTOM_AGENT_LAST_USED_STORAGE_KEY, store), () => this.lastUsed);
 	}
 
 	recordUse(timestamp = Date.now()): void {
-		this.storageService.storeAll([
-			{ key: CUSTOM_AGENT_USE_COUNT_STORAGE_KEY, value: this.useCount + 1, scope: StorageScope.APPLICATION_SHARED, target: StorageTarget.MACHINE },
-			{ key: CUSTOM_AGENT_LAST_USED_STORAGE_KEY, value: Math.max(this.lastUsed ?? 0, timestamp), scope: StorageScope.APPLICATION_SHARED, target: StorageTarget.MACHINE },
-		], false);
+		this.storageService.storeAll(
+			[
+				{ key: CUSTOM_AGENT_USE_COUNT_STORAGE_KEY, value: this.useCount + 1, scope: StorageScope.APPLICATION_SHARED, target: StorageTarget.MACHINE },
+				{
+					key: CUSTOM_AGENT_LAST_USED_STORAGE_KEY,
+					value: Math.max(this.lastUsed ?? 0, timestamp),
+					scope: StorageScope.APPLICATION_SHARED,
+					target: StorageTarget.MACHINE
+				}
+			],
+			false
+		);
 	}
 }

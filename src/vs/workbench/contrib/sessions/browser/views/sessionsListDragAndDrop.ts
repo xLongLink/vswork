@@ -4,7 +4,18 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { isPendingSessionItem } from './pendingSessions.js';
-import { ISessionSection, ISessionGroupItem, ISessionChatItem, SessionListItem, isSessionChatItem, isSessionGroupItem, isSessionSection, isSessionShowMore, isSessionPlaceholder, isSessionItem } from './sessionsListCommon.js';
+import {
+	ISessionSection,
+	ISessionGroupItem,
+	ISessionChatItem,
+	SessionListItem,
+	isSessionChatItem,
+	isSessionGroupItem,
+	isSessionSection,
+	isSessionShowMore,
+	isSessionPlaceholder,
+	isSessionItem
+} from './sessionsListCommon.js';
 import { DATE_SECTION_IDS, getChatTitle, isShortcutSection, isSessionGroupingSection } from './sessionsListHelpers.js';
 import * as DOM from '../../../../../base/browser/dom.js';
 import { ListDragOverEffectPosition, ListDragOverEffectType } from '../../../../../base/browser/ui/list/list.js';
@@ -16,7 +27,13 @@ import { IChat, ISession } from '../../../../services/sessions/common/session.js
 import { getSessionGroupIdOfSection, getSessionGroupSectionId, ISessionGroupPlacement } from '../sessionGroupsService.js';
 import { clearChatReferenceDragData, LocalSelectionTransfer } from '../../../../../platform/dnd/browser/dnd.js';
 import { DraggedSessionIdentifier, fillSessionChatDragData, onDidEndSessionChatDrag, SessionsDataTransfers } from '../dnd.js';
-import { getSessionsListChatDrop, getSessionsListSessionDrop, ISessionsListChatDropTarget, SessionsListChatDrop, SessionsListSessionDrop } from './sessionsListChatMove.js';
+import {
+	getSessionsListChatDrop,
+	getSessionsListSessionDrop,
+	ISessionsListChatDropTarget,
+	SessionsListChatDrop,
+	SessionsListSessionDrop
+} from './sessionsListChatMove.js';
 import { IDragAndDropData } from '../../../../../base/browser/dnd.js';
 import { ElementsDragAndDropData, ListViewTargetSector } from '../../../../../base/browser/ui/list/listView.js';
 
@@ -203,7 +220,13 @@ export interface IDraggedHeader {
 export type SessionHeaderDrop =
 	| { readonly kind: 'topLevel'; readonly targetId: string; readonly position: 'before' | 'after'; readonly aboveMore?: boolean }
 	| { readonly kind: 'subgroup'; readonly parentId: string; readonly depth: number; readonly placement: ISessionGroupPlacement }
-	| { readonly kind: 'comparison'; readonly parent: ISessionSection | ISessionGroupItem | ISession; readonly anchor?: ISession | ISessionGroupItem; readonly position: 'before' | 'after'; readonly depth: number }
+	| {
+			readonly kind: 'comparison';
+			readonly parent: ISessionSection | ISessionGroupItem | ISession;
+			readonly anchor?: ISession | ISessionGroupItem;
+			readonly position: 'before' | 'after';
+			readonly depth: number;
+	  }
 	| { readonly kind: 'into'; readonly groupId: string }
 	/** Pins the header to the Pinned section. */
 	| { readonly kind: 'pinned' };
@@ -221,7 +244,6 @@ interface ISessionsListDropOperation {
 }
 
 export class SessionsListDragAndDrop extends Disposable implements ITreeDragAndDrop<SessionListItem> {
-
 	private readonly _transfer = LocalSelectionTransfer.getInstance<DraggedSessionIdentifier>();
 	/** The chat row this list is dragging and what it moves, resolved once when the drag starts. */
 	private _draggedChat: { readonly item: ISessionChatItem; readonly movable: { readonly session: ISession; readonly chat: IChat } | undefined } | undefined;
@@ -276,7 +298,7 @@ export class SessionsListDragAndDrop extends Disposable implements ITreeDragAndD
 		if (sessions.length === 1) {
 			return sessions[0].title.get();
 		}
-		return localize('sessions.dragLabel', "{0} sessions", sessions.length);
+		return localize('sessions.dragLabel', '{0} sessions', sessions.length);
 	}
 
 	onDragStart(data: IDragAndDropData, originalEvent: DragEvent): void {
@@ -329,7 +351,13 @@ export class SessionsListDragAndDrop extends Disposable implements ITreeDragAndD
 		this.delegate.setHeaderInsertionDepth(undefined);
 	}
 
-	onDragOver(data: IDragAndDropData, targetElement: SessionListItem | undefined, targetIndex: number | undefined, listTargetSector: ListViewTargetSector | undefined, originalEvent?: DragEvent): boolean | ITreeDragOverReaction {
+	onDragOver(
+		data: IDragAndDropData,
+		targetElement: SessionListItem | undefined,
+		targetIndex: number | undefined,
+		listTargetSector: ListViewTargetSector | undefined,
+		originalEvent?: DragEvent
+	): boolean | ITreeDragOverReaction {
 		const operation = this.resolveDrop(data, targetElement, targetIndex, getRowSector(originalEvent, listTargetSector));
 		this.delegate.setDropTargetHeader(operation?.header);
 		this.delegate.setMoveDropFeedback(operation?.moveFeedback ?? 'none');
@@ -337,7 +365,13 @@ export class SessionsListDragAndDrop extends Disposable implements ITreeDragAndD
 		return operation?.reaction ?? false;
 	}
 
-	drop(data: IDragAndDropData, targetElement: SessionListItem | undefined, targetIndex: number | undefined, listTargetSector: ListViewTargetSector | undefined, originalEvent?: DragEvent): void {
+	drop(
+		data: IDragAndDropData,
+		targetElement: SessionListItem | undefined,
+		targetIndex: number | undefined,
+		listTargetSector: ListViewTargetSector | undefined,
+		originalEvent?: DragEvent
+	): void {
 		this.delegate.setDropTargetHeader(undefined);
 		this.delegate.setMoveDropFeedback('none');
 		this.delegate.setHeaderInsertionDepth(undefined);
@@ -348,8 +382,13 @@ export class SessionsListDragAndDrop extends Disposable implements ITreeDragAndD
 	 * Resolve dropping the current drag on a target, the same way on drag over and on drop. Each kind of dragged item
 	 * has its own resolver; moves through the sessions provider take precedence over the list's own placement.
 	 */
-	private resolveDrop(data: IDragAndDropData, target: SessionListItem | undefined, targetIndex: number | undefined, sector: ListViewTargetSector | undefined): ISessionsListDropOperation | undefined {
-		if (target && (isPendingSessionItem(target) || isSessionSection(target) && target.pendingItems)) {
+	private resolveDrop(
+		data: IDragAndDropData,
+		target: SessionListItem | undefined,
+		targetIndex: number | undefined,
+		sector: ListViewTargetSector | undefined
+	): ISessionsListDropOperation | undefined {
+		if (target && (isPendingSessionItem(target) || (isSessionSection(target) && target.pendingItems))) {
 			return undefined;
 		}
 		// The Done section's rows for done chats of sessions that are not done are not drop targets.
@@ -374,13 +413,21 @@ export class SessionsListDragAndDrop extends Disposable implements ITreeDragAndD
 		if (nest?.kind === 'nest') {
 			const session = sessions[0];
 			return {
-				reaction: nest.position === 'over' ? this.intoSessionDropReaction(target, targetIndex) : toDropReaction({ position: toEffectPosition(nest.position) }),
+				reaction:
+					nest.position === 'over'
+						? this.intoSessionDropReaction(target, targetIndex)
+						: toDropReaction({ position: toEffectPosition(nest.position) }),
 				moveFeedback: nest.position === 'over' ? 'move' : 'nested',
-				run: () => this.delegate.moveSessionUnder(session, nest.session, nest.after),
+				run: () => this.delegate.moveSessionUnder(session, nest.session, nest.after)
 			};
 		}
 		if (nest?.kind === 'place') {
-			const operation = this.resolveSessionDrop(sessions, nest.session, undefined, nest.position === 'before' ? ListViewTargetSector.TOP : ListViewTargetSector.BOTTOM);
+			const operation = this.resolveSessionDrop(
+				sessions,
+				nest.session,
+				undefined,
+				nest.position === 'before' ? ListViewTargetSector.TOP : ListViewTargetSector.BOTTOM
+			);
 			return operation && { ...operation, moveFeedback: 'move' };
 		}
 		return this.resolveSessionDrop(sessions, target, targetIndex, sector);
@@ -392,7 +439,12 @@ export class SessionsListDragAndDrop extends Disposable implements ITreeDragAndD
 	 * the hovered row). A header landing after an expanded header lands below
 	 * that header's rows, so the line is drawn below them.
 	 */
-	private resolveHeaderDrop(header: IDraggedHeader, target: SessionListItem | undefined, targetIndex: number | undefined, sector: ListViewTargetSector | undefined): ISessionsListDropOperation | undefined {
+	private resolveHeaderDrop(
+		header: IDraggedHeader,
+		target: SessionListItem | undefined,
+		targetIndex: number | undefined,
+		sector: ListViewTargetSector | undefined
+	): ISessionsListDropOperation | undefined {
 		const drop = target && this.delegate.getHeaderDrop(header, target, sector);
 		if (!target || !drop) {
 			return undefined;
@@ -400,7 +452,7 @@ export class SessionsListDragAndDrop extends Disposable implements ITreeDragAndD
 		const run = () => this.delegate.moveHeader(header, drop);
 		const insertionFeedback = (position: 'before' | 'after'): ISessionDropFeedback => ({
 			position: toEffectPosition(position),
-			index: position === 'after' && targetIndex !== undefined ? targetIndex + this.delegate.getRenderedRowCount(target) - 1 : undefined,
+			index: position === 'after' && targetIndex !== undefined ? targetIndex + this.delegate.getRenderedRowCount(target) - 1 : undefined
 		});
 		if (drop.kind === 'topLevel') {
 			// A header dropped on the "+N more" area lands above it, so draw the line there.
@@ -421,7 +473,7 @@ export class SessionsListDragAndDrop extends Disposable implements ITreeDragAndD
 		return {
 			reaction: toDropReaction(isHeaderRow ? { position: ListDragOverEffectPosition.Over } : undefined),
 			header: { kind: 'group', id: drop.groupId },
-			run,
+			run
 		};
 	}
 
@@ -448,7 +500,12 @@ export class SessionsListDragAndDrop extends Disposable implements ITreeDragAndD
 	 * Where a chat that its provider can move goes when dropped here (see {@link getSessionsListChatDrop}): within or
 	 * into a session, or into a new session. The provider then owns the chat order.
 	 */
-	private resolveChatMove(dragged: { readonly session: ISession; readonly chat: IChat }, targetElement: SessionListItem | undefined, targetIndex: number | undefined, sector: ListViewTargetSector | undefined): ISessionsListDropOperation | undefined {
+	private resolveChatMove(
+		dragged: { readonly session: ISession; readonly chat: IChat },
+		targetElement: SessionListItem | undefined,
+		targetIndex: number | undefined,
+		sector: ListViewTargetSector | undefined
+	): ISessionsListDropOperation | undefined {
 		let target: ISessionsListChatDropTarget | undefined;
 		if (targetElement && isSessionChatItem(targetElement)) {
 			target = { session: targetElement.session, chat: targetElement.chat, position: sectorToPosition(sector) };
@@ -458,7 +515,13 @@ export class SessionsListDragAndDrop extends Disposable implements ITreeDragAndD
 			const groupId = targetElement && this.getChatDropGroupId(targetElement);
 			target = groupId !== undefined ? { session: undefined, chat: undefined, position: 'before', groupId } : undefined;
 		}
-		const drop = getSessionsListChatDrop(dragged.session, dragged.chat, target, this.delegate.areChatPositionsShown(), this.delegate.isCrossAgentChatMoveEnabled());
+		const drop = getSessionsListChatDrop(
+			dragged.session,
+			dragged.chat,
+			target,
+			this.delegate.areChatPositionsShown(),
+			this.delegate.isCrossAgentChatMoveEnabled()
+		);
 		if (!drop) {
 			return undefined;
 		}
@@ -480,7 +543,7 @@ export class SessionsListDragAndDrop extends Disposable implements ITreeDragAndD
 			reaction,
 			header,
 			moveFeedback: drop.kind === 'session' && drop.position !== 'over' ? 'nested' : 'move',
-			run: () => this.delegate.moveChat(dragged.session, dragged.chat, drop),
+			run: () => this.delegate.moveChat(dragged.session, dragged.chat, drop)
 		};
 	}
 
@@ -503,7 +566,11 @@ export class SessionsListDragAndDrop extends Disposable implements ITreeDragAndD
 	 * What a single dragged session that can move under another session does here (see
 	 * {@link getSessionsListSessionDrop}), or `undefined` when the list places it as any dragged session.
 	 */
-	private resolveSessionNest(sessions: readonly ISession[], targetElement: SessionListItem | undefined, sector: ListViewTargetSector | undefined): SessionsListSessionDrop | undefined {
+	private resolveSessionNest(
+		sessions: readonly ISession[],
+		targetElement: SessionListItem | undefined,
+		sector: ListViewTargetSector | undefined
+	): SessionsListSessionDrop | undefined {
 		if (sessions.length !== 1 || !targetElement || sector === undefined || !this.delegate.canMoveSessionUnder(sessions[0])) {
 			return undefined;
 		}
@@ -512,17 +579,28 @@ export class SessionsListDragAndDrop extends Disposable implements ITreeDragAndD
 		if (!session || (!chatItem && session.sessionId === sessions[0].sessionId)) {
 			return undefined;
 		}
-		return getSessionsListSessionDrop(sessions[0], {
-			session,
-			chat: chatItem?.chat,
-			quarter: sector,
-			isManuallyOrdered: () => this.delegate.isInManuallyOrderedSection(session),
-			isLastInSection: () => this.delegate.isLastRowOfSection(chatItem ?? session),
-			canPlace: position => !!this.resolveSessionDrop(sessions, session, undefined, position === 'before' ? ListViewTargetSector.TOP : ListViewTargetSector.BOTTOM),
-		}, this.delegate.areChatPositionsShown(), this.delegate.isCrossAgentChatMoveEnabled());
+		return getSessionsListSessionDrop(
+			sessions[0],
+			{
+				session,
+				chat: chatItem?.chat,
+				quarter: sector,
+				isManuallyOrdered: () => this.delegate.isInManuallyOrderedSection(session),
+				isLastInSection: () => this.delegate.isLastRowOfSection(chatItem ?? session),
+				canPlace: position =>
+					!!this.resolveSessionDrop(sessions, session, undefined, position === 'before' ? ListViewTargetSector.TOP : ListViewTargetSector.BOTTOM)
+			},
+			this.delegate.areChatPositionsShown(),
+			this.delegate.isCrossAgentChatMoveEnabled()
+		);
 	}
 
-	private resolveSessionDrop(sessions: readonly ISession[], target: SessionListItem | undefined, targetIndex: number | undefined, sector: ListViewTargetSector | undefined): ISessionsListDropOperation | undefined {
+	private resolveSessionDrop(
+		sessions: readonly ISession[],
+		target: SessionListItem | undefined,
+		targetIndex: number | undefined,
+		sector: ListViewTargetSector | undefined
+	): ISessionsListDropOperation | undefined {
 		const destination = this.resolveSessionDestination(sessions, target, targetIndex, sector);
 		const effect = destination && this.delegate.getSessionDropEffect(sessions, destination);
 		if (!destination || !effect) {
@@ -533,7 +611,7 @@ export class SessionsListDragAndDrop extends Disposable implements ITreeDragAndD
 		return {
 			reaction: toDropReaction(effect === 'triage' ? { position: ListDragOverEffectPosition.Over } : destination.feedback),
 			header: effect !== 'reorder' || !showsInsertionLine ? getPlacementHeader(destination.placement) : undefined,
-			run: () => this.delegate.moveSessions(sessions, destination),
+			run: () => this.delegate.moveSessions(sessions, destination)
 		};
 	}
 
@@ -542,7 +620,12 @@ export class SessionsListDragAndDrop extends Disposable implements ITreeDragAndD
 	 * kind of list element. Whether the sessions may go there is decided by
 	 * {@link ISessionsListDndDelegate.getSessionDropEffect}.
 	 */
-	private resolveSessionDestination(sessions: readonly ISession[], target: SessionListItem | undefined, targetIndex: number | undefined, sector: ListViewTargetSector | undefined): ISessionDropDestination | undefined {
+	private resolveSessionDestination(
+		sessions: readonly ISession[],
+		target: SessionListItem | undefined,
+		targetIndex: number | undefined,
+		sector: ListViewTargetSector | undefined
+	): ISessionDropDestination | undefined {
 		const over: ISessionDropFeedback = { position: ListDragOverEffectPosition.Over };
 		if (target === undefined) {
 			return this.resolveEmptySpaceDestination(sessions);
@@ -572,7 +655,12 @@ export class SessionsListDragAndDrop extends Disposable implements ITreeDragAndD
 		return this.resolveRowDestination(sessions, target, sectorToPosition(sector), targetIndex);
 	}
 
-	private resolveRowDestination(sessions: readonly ISession[], row: ISession, position: 'before' | 'after', rowIndex: number | undefined): ISessionDropDestination | undefined {
+	private resolveRowDestination(
+		sessions: readonly ISession[],
+		row: ISession,
+		position: 'before' | 'after',
+		rowIndex: number | undefined
+	): ISessionDropDestination | undefined {
 		const placement = this.delegate.getRowPlacement(row);
 		if (!placement || sessions.some(session => session.sessionId === row.sessionId)) {
 			return undefined;
@@ -582,14 +670,15 @@ export class SessionsListDragAndDrop extends Disposable implements ITreeDragAndD
 			return { placement, restoresArchived: true };
 		}
 		// Dropping after a session lands below its nested chats, so show the line there.
-		const feedback: ISessionDropFeedback = position === 'after' && rowIndex !== undefined
-			? { position: ListDragOverEffectPosition.After, index: rowIndex + this.delegate.getVisibleChatRows(row).length }
-			: { position: toEffectPosition(position) };
+		const feedback: ISessionDropFeedback =
+			position === 'after' && rowIndex !== undefined
+				? { position: ListDragOverEffectPosition.After, index: rowIndex + this.delegate.getVisibleChatRows(row).length }
+				: { position: toEffectPosition(position) };
 		return {
 			placement,
 			anchor: { session: row, position, staysInSection: isDateSectionPlacement(placement) },
 			restoresArchived: true,
-			feedback,
+			feedback
 		};
 	}
 
@@ -609,7 +698,7 @@ export class SessionsListDragAndDrop extends Disposable implements ITreeDragAndD
 			placement,
 			anchor: first && { session: first, position: 'before', staysInSection: true },
 			restoresArchived: true,
-			feedback: over,
+			feedback: over
 		};
 	}
 
@@ -627,7 +716,7 @@ export class SessionsListDragAndDrop extends Disposable implements ITreeDragAndD
 				return {
 					placement: { kind: 'section', sectionId: dateSections[index].id },
 					anchor: { session: last, position: 'after', staysInSection: true },
-					restoresArchived: false,
+					restoresArchived: false
 				};
 			}
 		}
@@ -635,7 +724,7 @@ export class SessionsListDragAndDrop extends Disposable implements ITreeDragAndD
 	}
 
 	private draggedElements(data: IDragAndDropData): SessionListItem[] {
-		return data instanceof ElementsDragAndDropData ? data.elements as SessionListItem[] : [];
+		return data instanceof ElementsDragAndDropData ? (data.elements as SessionListItem[]) : [];
 	}
 
 	private draggedHeader(elements: readonly SessionListItem[]): IDraggedHeader | undefined {
@@ -673,7 +762,7 @@ function getRowSector(e: DragEvent | undefined, listSector: ListViewTargetSector
 	if (!e || !bounds?.height) {
 		return listSector;
 	}
-	return Math.min(Math.max(Math.floor((e.clientY - bounds.top) / bounds.height * 4), ListViewTargetSector.TOP), ListViewTargetSector.BOTTOM);
+	return Math.min(Math.max(Math.floor(((e.clientY - bounds.top) / bounds.height) * 4), ListViewTargetSector.TOP), ListViewTargetSector.BOTTOM);
 }
 
 /**
@@ -681,11 +770,19 @@ function getRowSector(e: DragEvent | undefined, listSector: ListViewTargetSector
  * and a collapsed session expands after a moment so the drop can go between its nested rows.
  */
 function intoSessionDropReaction(): ITreeDragOverReaction {
-	return { accept: true, bubble: TreeDragOverBubble.Down, autoExpand: true, effect: { type: ListDragOverEffectType.Move, position: ListDragOverEffectPosition.Over } };
+	return {
+		accept: true,
+		bubble: TreeDragOverBubble.Down,
+		autoExpand: true,
+		effect: { type: ListDragOverEffectType.Move, position: ListDragOverEffectPosition.Over }
+	};
 }
 
 /** The last of `nodes` the tree shows (a find filter can hide some) whose element is a `T`, scanning from the end. */
-export function findLastVisible<T extends SessionListItem>(nodes: readonly ITreeNode<SessionListItem | null, FuzzyScore>[], is: (element: SessionListItem) => element is T): T | undefined {
+export function findLastVisible<T extends SessionListItem>(
+	nodes: readonly ITreeNode<SessionListItem | null, FuzzyScore>[],
+	is: (element: SessionListItem) => element is T
+): T | undefined {
 	for (let i = nodes.length - 1; i >= 0; i--) {
 		const element = nodes[i].element;
 		if (nodes[i].visible && element && is(element)) {
@@ -703,7 +800,7 @@ function toDropReaction(feedback: ISessionDropFeedback | undefined): ITreeDragOv
 	return {
 		accept: true,
 		effect: { type: ListDragOverEffectType.Move, position: feedback.position },
-		feedback: feedback.index === undefined ? undefined : [feedback.index],
+		feedback: feedback.index === undefined ? undefined : [feedback.index]
 	};
 }
 

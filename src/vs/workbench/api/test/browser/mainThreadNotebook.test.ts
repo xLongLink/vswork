@@ -19,17 +19,19 @@ suite('MainThreadNotebooks', () => {
 
 	test('disposes and clears cell status bar provider registrations', async () => {
 		let registrationDisposals = 0;
-		const cellStatusBarService = new class extends mock<INotebookCellStatusBarService>() {
+		const cellStatusBarService = new (class extends mock<INotebookCellStatusBarService>() {
 			override registerCellStatusBarItemProvider(_provider: INotebookCellStatusBarItemProvider) {
 				return { dispose: () => registrationDisposals++ };
 			}
-		};
-		const service = store.add(new MainThreadNotebooks(
-			AnyCallRPCProtocol<ExtHostNotebookShape>(),
-			new class extends mock<INotebookService>() { },
-			cellStatusBarService,
-			new class extends mock<ILogService>() { },
-		));
+		})();
+		const service = store.add(
+			new MainThreadNotebooks(
+				AnyCallRPCProtocol<ExtHostNotebookShape>(),
+				new (class extends mock<INotebookService>() {})(),
+				cellStatusBarService,
+				new (class extends mock<ILogService>() {})()
+			)
+		);
 
 		await service.$registerNotebookCellStatusBarItemProvider(1, undefined, '*');
 		service.dispose();

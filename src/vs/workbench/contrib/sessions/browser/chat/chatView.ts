@@ -15,7 +15,17 @@ import { DisposableStore, MutableDisposable, toDisposable } from '../../../../..
 import { KeyCode } from '../../../../../base/common/keyCodes.js';
 import { IKeyboardEvent } from '../../../../../base/browser/keyboardEvent.js';
 import * as aria from '../../../../../base/browser/ui/aria/aria.js';
-import { autorun, constObservable, derived, derivedOpts, IObservable, IReader, observableFromEvent, observableSignalFromEvent, observableValue } from '../../../../../base/common/observable.js';
+import {
+	autorun,
+	constObservable,
+	derived,
+	derivedOpts,
+	IObservable,
+	IReader,
+	observableFromEvent,
+	observableSignalFromEvent,
+	observableValue
+} from '../../../../../base/common/observable.js';
 import { Codicon } from '../../../../../base/common/codicons.js';
 import { ThemeIcon } from '../../../../../base/common/themables.js';
 import { isEqual } from '../../../../../base/common/resources.js';
@@ -41,8 +51,19 @@ import { chatPersistentContentVisibleClass, ChatWidget } from '../../../chat/bro
 import { SESSIONS_CHAT_CONTENT_HORIZONTAL_PADDING } from '../../../chat/browser/widget/chatOptions.js';
 import { IChatRespondent, IChatWidget, isResponseSelectionSupported, setModelPreservingInputTypedWhileLoading } from '../../../chat/browser/chat.js';
 import { IChatOpen, IChatOpenDiagnosticsService } from '../../../chat/common/chatOpenDiagnosticsService.js';
-import { ChatSendResult, ElicitationState, IChatModelReference, IChatService, IChatToolInvocation, ResponseModelState } from '../../../chat/common/chatService/chatService.js';
-import { isChatTranscriptContextVariableEntry, IChatRequestTranscriptContextVariableEntry, IChatRequestVariableEntry } from '../../../chat/common/attachments/chatVariableEntries.js';
+import {
+	ChatSendResult,
+	ElicitationState,
+	IChatModelReference,
+	IChatService,
+	IChatToolInvocation,
+	ResponseModelState
+} from '../../../chat/common/chatService/chatService.js';
+import {
+	isChatTranscriptContextVariableEntry,
+	IChatRequestTranscriptContextVariableEntry,
+	IChatRequestVariableEntry
+} from '../../../chat/common/attachments/chatVariableEntries.js';
 import { ChatModel, IChatModel, IChatProgressResponseContent, IInputModel } from '../../../chat/common/model/chatModel.js';
 import { isCarouselToolConfirmation } from '../../../chat/browser/widget/chatContentParts/toolInvocationParts/chatToolPartUtilities.js';
 import { isInConversationModelChoice } from '../../../chat/common/modelSelection.js';
@@ -59,9 +80,25 @@ import { IChatSessionsService, localChatSessionType } from '../../../chat/common
 import { IChatSessionHistoryStatus } from '../../../../../platform/chat/common/chatSessionHistory.js';
 import { isPhoneLayout } from '../../../../browser/parts/sessions/mobileLayout.js';
 import { ISelectNoWorkspaceOptions, ISelectWorkspaceOptions, WorkspaceSelectionResult } from '../../../../services/sessions/common/workspaceSelection.js';
-import { AbstractChatView, ChatViewKind, IChatViewBackgroundReplica, IChatViewOptions, IChatViewRequestOutcome, IChatViewRequestSubmission, INewSessionViewOptions } from '../parts/chatView.js';
+import {
+	AbstractChatView,
+	ChatViewKind,
+	IChatViewBackgroundReplica,
+	IChatViewOptions,
+	IChatViewRequestOutcome,
+	IChatViewRequestSubmission,
+	INewSessionViewOptions
+} from '../parts/chatView.js';
 import { IsPhoneLayoutContext, SessionUsesExperimentalComposerLayoutContext } from '../../common/contextkeys.js';
-import { ChatInteractivity, getChatHarness, getSessionStatusMessage, IChat, isActiveSessionStatus, ISession, SessionStatus } from '../../../../services/sessions/common/session.js';
+import {
+	ChatInteractivity,
+	getChatHarness,
+	getSessionStatusMessage,
+	IChat,
+	isActiveSessionStatus,
+	ISession,
+	SessionStatus
+} from '../../../../services/sessions/common/session.js';
 import { SessionStatusIcon } from '../sessionStatusIcon.js';
 import { IChatViewFactory } from '../chatViewFactory.js';
 import { NewChatWidget } from './newChatWidget.js';
@@ -73,7 +110,13 @@ import { logResponseSelectionWidgetAction } from '../../common/sessionsTelemetry
 import { ITelemetryService } from '../../../../../platform/telemetry/common/telemetry.js';
 import { ISessionChatPillsDebugService } from './sessionChatInputToolbarDebug.js';
 import { AGENT_SESSIONS_SCOPED_INPUT_HISTORY_SETTING } from './sessionsChatHistory.js';
-import { activeSessionViewBackground, activeSessionViewForeground, agentsPanelBackground, inactiveSessionViewBackground, inactiveSessionViewForeground } from '../../common/theme.js';
+import {
+	activeSessionViewBackground,
+	activeSessionViewForeground,
+	agentsPanelBackground,
+	inactiveSessionViewBackground,
+	inactiveSessionViewForeground
+} from '../../common/theme.js';
 import { setupVoiceInputDecorations } from './voiceInputDecorations.js';
 import { INewChatVoiceTargetService } from './newChatVoice.js';
 import { ISessionsChatViewStateService } from './chatViewStateService.js';
@@ -125,17 +168,23 @@ export function shouldRenderRunningSessionSecondaryToolbar(usesExperimentalCompo
 	return !usesExperimentalComposerLayout;
 }
 
-export function getSessionComparisonRequestSummary(comparisons: readonly ISessionComparison[], sessionResource: URI | undefined, chatResource: URI | undefined, mainChatResource: URI | undefined): string | undefined {
+export function getSessionComparisonRequestSummary(
+	comparisons: readonly ISessionComparison[],
+	sessionResource: URI | undefined,
+	chatResource: URI | undefined,
+	mainChatResource: URI | undefined
+): string | undefined {
 	if (!sessionResource || !chatResource) {
 		return undefined;
 	}
-	const participant = comparisons.flatMap(comparison => comparison.participants).find(participant => isEqual(participant.sessionResource, sessionResource)
-		&& isEqual(participant.chatResource ?? mainChatResource, chatResource));
+	const participant = comparisons
+		.flatMap(comparison => comparison.participants)
+		.find(participant => isEqual(participant.sessionResource, sessionResource) && isEqual(participant.chatResource ?? mainChatResource, chatResource));
 	switch (participant?.role) {
 		case SessionComparisonParticipantRole.Judge:
-			return localize('sessionComparison.judgeInstructions', "Judge Instructions");
+			return localize('sessionComparison.judgeInstructions', 'Judge Instructions');
 		case SessionComparisonParticipantRole.Synthesis:
-			return localize('sessionComparison.synthesisInstructions', "Synthesis Instructions");
+			return localize('sessionComparison.synthesisInstructions', 'Synthesis Instructions');
 		default:
 			return undefined;
 	}
@@ -186,7 +235,12 @@ function readProviderModelsChanged(provider: ISessionsProvider, reader: IReader 
  * (with the provider's generic fallback while unknown) and the session type its models come from,
  * `undefined` until the provider resolves that agent's models apart from the session's.
  */
-export function getChatRespondent(session: ISession, chatResource: URI, sessionsProvidersService: ISessionsProvidersService, reader: IReader | undefined): IChatRespondent | undefined {
+export function getChatRespondent(
+	session: ISession,
+	chatResource: URI,
+	sessionsProvidersService: ISessionsProvidersService,
+	reader: IReader | undefined
+): IChatRespondent | undefined {
 	const chat = session.chats.read(reader).find(candidate => isEqual(candidate.resource, chatResource));
 	const harness = chat && getChatHarness(session, chat);
 	if (!chat || !harness || harness === session.harness) {
@@ -204,7 +258,6 @@ export function getChatRespondent(session: ISession, chatResource: URI, sessions
 }
 
 export class NewChatView extends AbstractChatView {
-
 	static readonly TYPE = 'sessions.newSession';
 
 	override readonly kind: ChatViewKind;
@@ -213,19 +266,17 @@ export class NewChatView extends AbstractChatView {
 	private readonly _widget: NewChatWidget | NewChatInSessionWidget;
 	private readonly _isVisibleObs = observableValue(this, false);
 
-	constructor(
-		isNewChatInSession: boolean,
-		options: INewChatViewOptions,
-		@IInstantiationService instantiationService: IInstantiationService,
-	) {
+	constructor(isNewChatInSession: boolean, options: INewChatViewOptions, @IInstantiationService instantiationService: IInstantiationService) {
 		super();
 
 		this.element.classList.add('chat-view-new');
 		this.kind = isNewChatInSession ? 'newChatInSession' : 'newSession';
 		const widgetOptions = { ...options, inputVisible: this._isVisibleObs, petHostPreferred: this._isVisibleObs };
-		this._widget = this._register(isNewChatInSession
-			? instantiationService.createInstance(NewChatInSessionWidget, widgetOptions)
-			: instantiationService.createInstance(NewChatWidget, widgetOptions));
+		this._widget = this._register(
+			isNewChatInSession
+				? instantiationService.createInstance(NewChatInSessionWidget, widgetOptions)
+				: instantiationService.createInstance(NewChatWidget, widgetOptions)
+		);
 		this.pickerVisibility = this._widget instanceof NewChatWidget ? this._widget.pickerVisibility : constObservable(noSessionPickerVisibility);
 		this._widget.render(this.element);
 	}
@@ -306,7 +357,12 @@ export class NewChatView extends AbstractChatView {
 		return this._widget instanceof NewChatWidget ? this._widget.getWorkspaceSelectionId() : undefined;
 	}
 
-	override applyDraft(draft: IAgentsWindowDraft, folderUri: URI | undefined, options: ISelectWorkspaceOptions, token: CancellationToken): Promise<WorkspaceSelectionResult> {
+	override applyDraft(
+		draft: IAgentsWindowDraft,
+		folderUri: URI | undefined,
+		options: ISelectWorkspaceOptions,
+		token: CancellationToken
+	): Promise<WorkspaceSelectionResult> {
 		return this._widget instanceof NewChatWidget ? this._widget.applyDraft(draft, folderUri, options, token) : Promise.resolve('notReady');
 	}
 
@@ -356,7 +412,6 @@ export class NewChatView extends AbstractChatView {
  * render an active chat session inside the `SessionsPart` grid.
  */
 export class ChatView extends AbstractChatView {
-
 	static readonly TYPE = 'sessions.session';
 
 	static readonly REPLACED_PROVIDER_RELEASE_WARNING_DELAY_MS = 5_000;
@@ -468,7 +523,7 @@ export class ChatView extends AbstractChatView {
 			this._isActiveObs.read(reader) && !!current && isEqual(current, this.newChatVoiceTargetService.currentVoiceInputResource.read(reader)),
 			this.voiceSessionController.targetSession.read(reader),
 			this.voiceSessionController.hasDraftTarget.read(reader),
-			current,
+			current
 		);
 	});
 	private _chatItemHorizontalPadding: number;
@@ -505,7 +560,7 @@ export class ChatView extends AbstractChatView {
 		@ISessionsProvidersService private readonly sessionsProvidersService: ISessionsProvidersService,
 		@IScheduledChatsService private readonly scheduledChatsService: IScheduledChatsService,
 		@ISessionComparisonService private readonly comparisonService: ISessionComparisonService,
-		@ITelemetryService telemetryService: ITelemetryService,
+		@ITelemetryService telemetryService: ITelemetryService
 	) {
 		super();
 		this._composerOnly = options.inputOnly === true;
@@ -522,77 +577,88 @@ export class ChatView extends AbstractChatView {
 		const initiallyUsesExperimentalComposerLayout = !isPhoneLayout(this.layoutService);
 		usesExperimentalComposerLayout.set(initiallyUsesExperimentalComposerLayout);
 		this.element.classList.toggle('experimental-session-composer', initiallyUsesExperimentalComposerLayout);
-		const scopedInstantiationService = this._register(instantiationService.createChild(
-			new ServiceCollection([IContextKeyService, scopedContextKeyService])
-		));
+		const scopedInstantiationService = this._register(
+			instantiationService.createChild(new ServiceCollection([IContextKeyService, scopedContextKeyService]))
+		);
 
 		// Matches `AGENTS_VOICE_INITIATED_HERE` in agentsVoice.contribution.ts.
 		this._voiceInitiatedHereKey = scopedContextKeyService.createKey<boolean>('agentsVoiceInitiatedHere', false);
 
-		this._widget = this._register(scopedInstantiationService.createInstance(
-			ChatWidget,
-			ChatAgentLocation.Chat,
-			undefined,
-			{
-				renderChatPet: options.renderChatPet,
-				filter: options.inputOnly ? () => false : undefined,
-				autoScroll: mode => mode !== ChatModeKind.Ask,
-				renderFollowups: true,
-				firstRequestSummary: derived(this, reader => {
-					const session = this._currentSessionObs.read(reader);
-					return getSessionComparisonRequestSummary(
-						this.comparisonService.comparisons.read(reader),
-						session?.resource,
-						this._currentChatResourceObs.read(reader),
-						session?.mainChat.read(reader).resource,
-					);
-				}),
-				supportsFileReferences: true,
-				rendererOptions: {
-					renderInputRequests: options.inputOnly ? false : undefined,
-					renderHtmlPreviews: true,
-					renderNativeComponents: true,
-					referencesExpandedWhenEmptyResponse: false,
-					progressMessageAtBottomOfResponse: mode => mode !== ChatModeKind.Ask,
-					contentHorizontalPadding: this._chatItemHorizontalPadding,
+		this._widget = this._register(
+			scopedInstantiationService.createInstance(
+				ChatWidget,
+				ChatAgentLocation.Chat,
+				undefined,
+				{
+					renderChatPet: options.renderChatPet,
+					filter: options.inputOnly ? () => false : undefined,
+					autoScroll: mode => mode !== ChatModeKind.Ask,
+					renderFollowups: true,
+					firstRequestSummary: derived(this, reader => {
+						const session = this._currentSessionObs.read(reader);
+						return getSessionComparisonRequestSummary(
+							this.comparisonService.comparisons.read(reader),
+							session?.resource,
+							this._currentChatResourceObs.read(reader),
+							session?.mainChat.read(reader).resource
+						);
+					}),
+					supportsFileReferences: true,
+					rendererOptions: {
+						renderInputRequests: options.inputOnly ? false : undefined,
+						renderHtmlPreviews: true,
+						renderNativeComponents: true,
+						referencesExpandedWhenEmptyResponse: false,
+						progressMessageAtBottomOfResponse: mode => mode !== ChatModeKind.Ask,
+						contentHorizontalPadding: this._chatItemHorizontalPadding
+					},
+					enableImplicitContext: true,
+					enableWorkingSet: 'implicit',
+					supportsChangingModes: true,
+					supportsSideChat: derived(this, reader => {
+						const session = this._currentSessionObs.read(reader);
+						return (
+							!!session &&
+							session.status.read(reader) !== SessionStatus.Untitled &&
+							!session.isArchived.read(reader) &&
+							!!session.capabilities.read(reader).supportsSideChat
+						);
+					}),
+					renderSecondaryToolbar: shouldRenderRunningSessionSecondaryToolbar(initiallyUsesExperimentalComposerLayout),
+					inputEditorMinLines: options.input?.minLines ?? 2,
+					inputPlaceholder: options.input?.placeholder,
+					inputEditorOptions: options.inputEditorOptions,
+					isSessionsWindow: true,
+					sessionWorkingSet: options.input?.workingSet,
+					validateInput: query => {
+						if (this.scheduledChatsService.enabled.get() && query !== this._widget.getInput()) {
+							throw new Error(
+								localize('chat.inputChangedBeforeSend', 'The input changed while preparing this request. Review it before sending again.')
+							);
+						}
+						this.scheduledChatsService.assertChatInputUnscheduled(this._widget, query);
+					},
+					sandboxToggleChecked: observeSessionSandboxToggle(this._currentSessionObs, this._currentChatResourceObs, this.sessionsProvidersService),
+					transcriptTabIndex: -1,
+					enableFind: true,
+					persistentContentHeight: this._background?.hasBackground() ? 0 : SESSION_CHAT_INPUT_TOOLBAR_HEIGHT,
+					renderGettingStartedTip: () => shouldShowSessionChatTip(this._currentSessionObs.get()?.status.get())
 				},
-				enableImplicitContext: true,
-				enableWorkingSet: 'implicit',
-				supportsChangingModes: true,
-				supportsSideChat: derived(this, reader => {
-					const session = this._currentSessionObs.read(reader);
-					return !!session && session.status.read(reader) !== SessionStatus.Untitled
-						&& !session.isArchived.read(reader) && !!session.capabilities.read(reader).supportsSideChat;
-				}),
-				renderSecondaryToolbar: shouldRenderRunningSessionSecondaryToolbar(initiallyUsesExperimentalComposerLayout),
-				inputEditorMinLines: options.input?.minLines ?? 2,
-				inputPlaceholder: options.input?.placeholder,
-				inputEditorOptions: options.inputEditorOptions,
-				isSessionsWindow: true,
-				sessionWorkingSet: options.input?.workingSet,
-				validateInput: query => {
-					if (this.scheduledChatsService.enabled.get() && query !== this._widget.getInput()) {
-						throw new Error(localize('chat.inputChangedBeforeSend', "The input changed while preparing this request. Review it before sending again."));
-					}
-					this.scheduledChatsService.assertChatInputUnscheduled(this._widget, query);
-				},
-				sandboxToggleChecked: observeSessionSandboxToggle(this._currentSessionObs, this._currentChatResourceObs, this.sessionsProvidersService),
-				transcriptTabIndex: -1,
-				enableFind: true,
-				persistentContentHeight: this._background?.hasBackground() ? 0 : SESSION_CHAT_INPUT_TOOLBAR_HEIGHT,
-				renderGettingStartedTip: () => shouldShowSessionChatTip(this._currentSessionObs.get()?.status.get()),
-			},
-			this._buildStyles(this._isActive)
-		));
+				this._buildStyles(this._isActive)
+			)
+		);
 		this.onDidSubmitRequest = Event.map(this._widget.onDidAcceptRequest, ({ sessionResource, result }) => ({
-			sessionResource, completion: getChatRequestOutcome(result),
+			sessionResource,
+			completion: getChatRequestOutcome(result)
 		}));
 		this._widget.setMaximumWidth(AGENTS_CENTERED_CONTENT_MAX_WIDTH);
 		this._widget.render(this._widgetContainer, undefined, this._isActiveObs);
 		const translucentBackground = observeTranslucentSessionViewBackground(this.themeService, this._isActiveObs);
-		this._register(autorun(reader => {
-			this.element.classList.toggle(TRANSLUCENT_SESSION_VIEW_BACKGROUND_CLASS, translucentBackground.read(reader));
-		}));
+		this._register(
+			autorun(reader => {
+				this.element.classList.toggle(TRANSLUCENT_SESSION_VIEW_BACKGROUND_CLASS, translucentBackground.read(reader));
+			})
+		);
 		const updateExperimentalComposerLayout = () => {
 			const enabled = !isPhoneLayout(this.layoutService);
 			usesExperimentalComposerLayout.set(enabled);
@@ -601,30 +667,32 @@ export class ChatView extends AbstractChatView {
 			this._widget.inputPart.setInputEditorTrailingSpace(enabled ? EXPERIMENTAL_SESSION_CHAT_INPUT_TRAILING_SPACE : 0);
 		};
 		updateExperimentalComposerLayout();
-		this._register(contextKeyService.onDidChangeContext(event => {
-			if (event.affectsSome(new Set([IsPhoneLayoutContext.key]))) {
-				updateExperimentalComposerLayout();
-			}
-		}));
+		this._register(
+			contextKeyService.onDidChangeContext(event => {
+				if (event.affectsSome(new Set([IsPhoneLayoutContext.key]))) {
+					updateExperimentalComposerLayout();
+				}
+			})
+		);
 		if (this._background) {
 			this._register(this._widget.onDidChangeStickyScrollDomNode(() => this._layoutStickyScrollBackground()));
 			this._register(this._background.onDidChange(() => this._updateChatBackground()));
 		}
-		this._externalSessionBanner = this._register(scopedInstantiationService.createInstance(
-			ExternalSessionBanner,
-			this.element,
-			{
+		this._externalSessionBanner = this._register(
+			scopedInstantiationService.createInstance(ExternalSessionBanner, this.element, {
 				onDidChangeLayout: () => this._layoutChatWidget(),
-				onDidDismissWithFocus: () => this._widget.focusInput(),
-			}
-		));
+				onDidDismissWithFocus: () => this._widget.focusInput()
+			})
+		);
 		this.element.insertBefore(this._externalSessionBanner.domNode, this._widgetContainer);
-		this._register(autorun(reader => {
-			const sessionStatus = this._currentSessionObs.read(reader)?.status.read(reader);
-			if (!shouldShowSessionChatTip(sessionStatus)) {
-				this._widget.updateGettingStartedTip();
-			}
-		}));
+		this._register(
+			autorun(reader => {
+				const sessionStatus = this._currentSessionObs.read(reader)?.status.read(reader);
+				if (!shouldShowSessionChatTip(sessionStatus)) {
+					this._widget.updateGettingStartedTip();
+				}
+			})
+		);
 		const chatModel = observableFromEvent(this, this._widget.onDidChangeViewModel, () => this._widget.viewModel?.model);
 		// The message, with an icon for how its response ended or that it waits for the user, as chats show in the sessions list.
 		this._inputOnlyRequestIconElement = $('span.chat-view-input-only-request-icon', { role: 'img' });
@@ -633,14 +701,20 @@ export class ChatView extends AbstractChatView {
 		this._inputOnlyRequestElement = $('span.chat-view-input-only-request', undefined, this._inputOnlyRequestIconElement, this._inputOnlyRequestText);
 		// The response's answer, or what it does while it works, with the spinner chats show in the sessions list.
 		this._inputOnlyResponseIconElement = $('span.chat-view-input-only-response-icon', { 'aria-hidden': 'true' });
-		this._register(instantiationService.createInstance(SessionStatusIcon, this._inputOnlyResponseIconElement)).setStatus(SessionStatus.InProgress, true, false);
+		this._register(instantiationService.createInstance(SessionStatusIcon, this._inputOnlyResponseIconElement)).setStatus(
+			SessionStatus.InProgress,
+			true,
+			false
+		);
 		this._inputOnlyResponseText = $('span.chat-view-input-only-response-text');
 		// Not a live region: progress changes too often to announce; state changes are announced once instead.
 		this._inputOnlyResponseElement = $('span.chat-view-input-only-response', undefined, this._inputOnlyResponseIconElement, this._inputOnlyResponseText);
 		// The message, then its response below it, as in the conversation.
-		this._inputOnlyStatusElement = $('.chat-view-input-only-status.hidden', undefined,
+		this._inputOnlyStatusElement = $(
+			'.chat-view-input-only-status.hidden',
+			undefined,
 			$('.chat-view-input-only-request-row', undefined, this._inputOnlyRequestElement),
-			$('.chat-view-input-only-response-row', undefined, this._inputOnlyResponseElement),
+			$('.chat-view-input-only-response-row', undefined, this._inputOnlyResponseElement)
 		);
 		this.element.insertBefore(this._inputOnlyStatusElement, this._widgetContainer);
 		this._inputOnlyStatus = this._createInputOnlyStatus(chatModel);
@@ -654,22 +728,36 @@ export class ChatView extends AbstractChatView {
 			if (inputHeight > 0 && inputHeight <= (this._inputOnlyMaxHeight ?? Number.POSITIVE_INFINITY)) {
 				this._inputOnlyInputHeight = inputHeight;
 			}
-			return this._inputOnlyInputHeight === 0 ? 0 : INPUT_ONLY_TOP_PADDING + this._inputOnlyInputHeight + (this._inputOnlyStatus.read(reader).request ? INPUT_ONLY_STATUS_HEIGHT : 0);
+			return this._inputOnlyInputHeight === 0
+				? 0
+				: INPUT_ONLY_TOP_PADDING + this._inputOnlyInputHeight + (this._inputOnlyStatus.read(reader).request ? INPUT_ONLY_STATUS_HEIGHT : 0);
 		});
-		const needsConversation = derived(this, reader => this._inputOnlyEnabled.read(reader)
-			&& needsConversationForInput(chatModel.read(reader), this.configurationService.getValue<boolean>(ChatConfiguration.ToolConfirmationCarousel), reader));
+		const needsConversation = derived(
+			this,
+			reader =>
+				this._inputOnlyEnabled.read(reader) &&
+				needsConversationForInput(
+					chatModel.read(reader),
+					this.configurationService.getValue<boolean>(ChatConfiguration.ToolConfirmationCarousel),
+					reader
+				)
+		);
 		this.canShowInputOnly = derived(this, reader => this._inputOnlyEnabled.read(reader) && !needsConversation.read(reader));
-		this._register(autorun(reader => {
-			this._inputOnly.read(reader);
-			this._inputOnlyStatus.read(reader);
-			this._renderInputOnlyStatus();
-		}));
-		this._register(autorun(reader => {
-			if (needsConversation.read(reader) && this._inputOnly.read(undefined)) {
-				// Only the conversation can show what the chat waits for.
-				this.setInputOnly(false);
-			}
-		}));
+		this._register(
+			autorun(reader => {
+				this._inputOnly.read(reader);
+				this._inputOnlyStatus.read(reader);
+				this._renderInputOnlyStatus();
+			})
+		);
+		this._register(
+			autorun(reader => {
+				if (needsConversation.read(reader) && this._inputOnly.read(undefined)) {
+					// Only the conversation can show what the chat waits for.
+					this.setInputOnly(false);
+				}
+			})
+		);
 		this.isInputBlocked = derived(this, reader => {
 			const model = chatModel.read(reader);
 			return isEqual(model?.sessionResource, this._currentChatResourceObs.read(reader)) && (model?.isInputBlocked.read(reader) ?? false);
@@ -689,183 +777,238 @@ export class ChatView extends AbstractChatView {
 		});
 		this._liveModelReady = derived(this, reader => {
 			const model = chatModel.read(reader);
-			return isEqual(model?.sessionResource, this._currentChatResourceObs.read(reader))
-				&& !!model && !model.isReadOnly.read(reader) && !this.isLoadingTranscript.read(reader);
+			return (
+				isEqual(model?.sessionResource, this._currentChatResourceObs.read(reader)) &&
+				!!model &&
+				!model.isReadOnly.read(reader) &&
+				!this.isLoadingTranscript.read(reader)
+			);
 		});
-		this._register(this.scheduledChatsService.registerChatInput(this._widget, this._currentSessionObs, this._currentChatResourceObs,
-			derived(this, reader => this._liveModelReady.read(reader) && !this.isInputBlocked.read(reader))));
+		this._register(
+			this.scheduledChatsService.registerChatInput(
+				this._widget,
+				this._currentSessionObs,
+				this._currentChatResourceObs,
+				derived(this, reader => this._liveModelReady.read(reader) && !this.isInputBlocked.read(reader))
+			)
+		);
 		this._register(this._widget.onDidChangeDraft(() => this._handleDraftInput()));
 		this._setupTranscriptPreparationProgress(chatModel);
 		this._setupInitialTranscriptContext(chatModel);
 
-		this._selectionSideChatController = this._register(scopedInstantiationService.createInstance(ResponseSelectionSideChatController, this._widget, isResponseSelectionSupported(), {
-			useActionMenu: () => true,
-			showOnSelection: configurationService.getValue<boolean>(AGENT_SESSIONS_RESPONSE_SELECTION_MENU_SETTING) !== false,
-			onAction: (variant, action) => logResponseSelectionWidgetAction(telemetryService, variant, action),
-		}));
+		this._selectionSideChatController = this._register(
+			scopedInstantiationService.createInstance(ResponseSelectionSideChatController, this._widget, isResponseSelectionSupported(), {
+				useActionMenu: () => true,
+				showOnSelection: configurationService.getValue<boolean>(AGENT_SESSIONS_RESPONSE_SELECTION_MENU_SETTING) !== false,
+				onAction: (variant, action) => logResponseSelectionWidgetAction(telemetryService, variant, action)
+			})
+		);
 
 		// Mount the session banners directly above the chat input.
 		this._banners = this._register(instantiationService.createInstance(SessionInputBanners));
 		this._banners.setActive(this._isActive);
-		this._comparisonResult = this._register(scopedInstantiationService.createInstance(
-			SessionComparisonResult,
-			this._currentSessionObs,
-			() => this._layoutChatWidget(),
-			scopedInstantiationService.createInstance(ChatContentMarkdownRenderer),
-			this._currentChatResourceObs,
-		));
+		this._comparisonResult = this._register(
+			scopedInstantiationService.createInstance(
+				SessionComparisonResult,
+				this._currentSessionObs,
+				() => this._layoutChatWidget(),
+				scopedInstantiationService.createInstance(ChatContentMarkdownRenderer),
+				this._currentChatResourceObs
+			)
+		);
 
-		const archiveNudge = this._register(instantiationService.createInstance(SessionArchiveNudge, derivedOpts<ISessionArchiveNudgeTarget | undefined>({
-			owner: this,
-			equalsFn: (a, b) => a?.session === b?.session && a?.chat === b?.chat,
-		}, reader => {
-			if (!this._isVisibleObs.read(reader) || !this._isPrimaryObs.read(reader) || this.isLoadingTranscript.read(reader)) {
-				return undefined;
-			}
-			const session = this._currentSessionObs.read(reader);
-			const resource = this._currentChatResourceObs.read(reader);
-			if (!session || !isEqual(chatModel.read(reader)?.sessionResource, resource)) {
-				return undefined;
-			}
-			// The suggestion covers the pull requests of the chat it appears in.
-			const chat = session.chats.read(reader).find(chat => isEqual(chat.resource, resource));
-			return chat?.interactivity.read(reader) === ChatInteractivity.Full ? { session, chat } : undefined;
-		})));
-		this._register(autorun(reader => {
-			const options = archiveNudge.options.read(reader);
-			this._widget.inputPart.setSessionArchiveNudge(options);
-			if (options) {
-				archiveNudge.markShown();
-			}
-		}));
+		const archiveNudge = this._register(
+			instantiationService.createInstance(
+				SessionArchiveNudge,
+				derivedOpts<ISessionArchiveNudgeTarget | undefined>(
+					{
+						owner: this,
+						equalsFn: (a, b) => a?.session === b?.session && a?.chat === b?.chat
+					},
+					reader => {
+						if (!this._isVisibleObs.read(reader) || !this._isPrimaryObs.read(reader) || this.isLoadingTranscript.read(reader)) {
+							return undefined;
+						}
+						const session = this._currentSessionObs.read(reader);
+						const resource = this._currentChatResourceObs.read(reader);
+						if (!session || !isEqual(chatModel.read(reader)?.sessionResource, resource)) {
+							return undefined;
+						}
+						// The suggestion covers the pull requests of the chat it appears in.
+						const chat = session.chats.read(reader).find(chat => isEqual(chat.resource, resource));
+						return chat?.interactivity.read(reader) === ChatInteractivity.Full ? { session, chat } : undefined;
+					}
+				)
+			)
+		);
+		this._register(
+			autorun(reader => {
+				const options = archiveNudge.options.read(reader);
+				this._widget.inputPart.setSessionArchiveNudge(options);
+				if (options) {
+					archiveNudge.markShown();
+				}
+			})
+		);
 
 		// Floating status pills above the input.
-		this._chatPills = this._register(instantiationService.createInstance(SessionChatInputToolbar, false, () => this._widget.focusInput(), options.session, undefined));
+		this._chatPills = this._register(
+			instantiationService.createInstance(SessionChatInputToolbar, false, () => this._widget.focusInput(), options.session, undefined)
+		);
 		this._register(this._widget.registerBackgroundActivityPillSections(this._chatPills.backgroundActivityPillSections));
-		this._register(this._widget.inputEditor.onKeyDown(event => {
-			if (isFocusChatPillsKeyDown(event) && this._chatPills.focusFirst()) {
-				event.preventDefault();
-				event.stopPropagation();
-			}
-		}));
+		this._register(
+			this._widget.inputEditor.onKeyDown(event => {
+				if (isFocusChatPillsKeyDown(event) && this._chatPills.focusFirst()) {
+					event.preventDefault();
+					event.stopPropagation();
+				}
+			})
+		);
 		this._showPills = options.input?.showPills ?? true;
 		this._register(this._chatPills.onDidChangeVisibility(() => this._updateChatPillsVisibility()));
 		this._updateChatPillsVisibility();
-		this._register(this._widget.inputPart.registerChatPetHorizontalPlatformProvider({
-			onDidChange: this._chatPills.onDidChangeChatPetPlatform,
-			getElements: () => this._chatPills.getChatPetPlatformElements(),
-		}));
+		this._register(
+			this._widget.inputPart.registerChatPetHorizontalPlatformProvider({
+				onDidChange: this._chatPills.onDidChangeChatPetPlatform,
+				getElements: () => this._chatPills.getChatPetPlatformElements()
+			})
+		);
 		this._register(chatPillsDebugService.register(this._chatPills, this._banners, this._isActiveObs));
 		this._ensureBannersMounted();
-		this._register(this.chatSessionsService.onDidChangeContentProviderSchemes(({ added, removed }) => {
-			this._trackUnregisteredContentProvider(removed);
-			// Remote providers are registered after their host connects, possibly after this view's initial load.
-			this._retryUnresolvedChatLoad(added);
-			this._reloadChatForReplacedProvider(added);
-		}));
+		this._register(
+			this.chatSessionsService.onDidChangeContentProviderSchemes(({ added, removed }) => {
+				this._trackUnregisteredContentProvider(removed);
+				// Remote providers are registered after their host connects, possibly after this view's initial load.
+				this._retryUnresolvedChatLoad(added);
+				this._reloadChatForReplacedProvider(added);
+			})
+		);
 
-		this._register(this.configurationService.onDidChangeConfiguration(e => {
-			if (e.affectsConfiguration(AGENT_SESSIONS_SCOPED_INPUT_HISTORY_SETTING)) {
-				this._applyHistoryKey();
-			}
-			if (e.affectsConfiguration(AGENT_SESSIONS_RESPONSE_SELECTION_MENU_SETTING)) {
-				this._selectionSideChatController.setShowOnSelection(this.configurationService.getValue<boolean>(AGENT_SESSIONS_RESPONSE_SELECTION_MENU_SETTING) !== false);
-			}
-		}));
+		this._register(
+			this.configurationService.onDidChangeConfiguration(e => {
+				if (e.affectsConfiguration(AGENT_SESSIONS_SCOPED_INPUT_HISTORY_SETTING)) {
+					this._applyHistoryKey();
+				}
+				if (e.affectsConfiguration(AGENT_SESSIONS_RESPONSE_SELECTION_MENU_SETTING)) {
+					this._selectionSideChatController.setShowOnSelection(
+						this.configurationService.getValue<boolean>(AGENT_SESSIONS_RESPONSE_SELECTION_MENU_SETTING) !== false
+					);
+				}
+			})
+		);
 
 		// Voice transcript overlay + input glow.
 		this._setupVoiceOverlay();
 
 		// An explicit target can own voice in an unfocused, visible split group.
-		this._register(autorun(reader => {
-			const voiceActive = this.voiceSessionController.isConnected.read(reader)
-				|| this.voiceSessionController.isConnecting.read(reader);
-			this._voiceInitiatedHereKey.set(this._isVisibleObs.read(reader) && voiceActive && this._ownsVoiceSession.read(reader));
-		}));
+		this._register(
+			autorun(reader => {
+				const voiceActive = this.voiceSessionController.isConnected.read(reader) || this.voiceSessionController.isConnecting.read(reader);
+				this._voiceInitiatedHereKey.set(this._isVisibleObs.read(reader) && voiceActive && this._ownsVoiceSession.read(reader));
+			})
+		);
 	}
 
 	private _setupTranscriptPreparationProgress(chatModel: IObservable<IChatModel | undefined>): void {
 		const hiddenResponseProgress = derived(this, reader => {
 			const request = chatModel.read(reader)?.lastRequestObs.read(reader);
 			const response = request?.isRequestHiddenFromTranscript ? request.response : undefined;
-			return response ? observableFromEvent(this, response.onDidChange, () => {
-				const progress = response.response.value.filter(part => part.kind === 'progressMessage').at(-1);
-				return progress ? renderAsPlaintext(progress.content) : undefined;
-			}) : constObservable(undefined);
+			return response
+				? observableFromEvent(this, response.onDidChange, () => {
+						const progress = response.response.value.filter(part => part.kind === 'progressMessage').at(-1);
+						return progress ? renderAsPlaintext(progress.content) : undefined;
+					})
+				: constObservable(undefined);
 		});
 		let lastPreparationMessage: string | undefined;
 		let lastPreparationModel: ChatModel | undefined;
-		this._transcriptDisposables.add(autorun(reader => {
-			const resource = this._currentChatResourceObs.read(reader);
-			const session = this._currentSessionObs.read(reader);
-			const preparation = session?.preparationProgress?.read(reader);
-			const statusMessage = session
-				? session.isNewSessionRequestInProgress?.read(reader)
-					? session.description.read(reader)
-					: getSessionStatusMessage(session.status.read(reader), session.description.read(reader))
-				: undefined;
-			const activity = typeof statusMessage === 'string' ? statusMessage : statusMessage ? renderAsPlaintext(statusMessage) : undefined;
-			const model = chatModel.read(reader);
-			const preparationModel = this._preparationModel.value;
-			if (preparationModel && preparation && (preparation.message !== lastPreparationMessage || preparationModel !== lastPreparationModel)) {
-				lastPreparationMessage = preparation.message;
-				lastPreparationModel = preparationModel;
-				preparationModel.acceptResponseProgress(preparationModel.getRequests()[0], {
-					kind: 'progressMessage',
-					id: 'sessionPreparation',
-					content: new MarkdownString().appendText(preparation.message),
-					shimmer: true,
-				});
-			}
-			if (!preparation) {
-				lastPreparationMessage = undefined;
-				lastPreparationModel = undefined;
-			}
-			let showProgress: boolean;
-			let requestCount = 0;
-			let visibleRequestCount = 0;
-			let hiddenRequestIncomplete: boolean | undefined;
-			let hiddenRequestState: ResponseModelState | undefined;
-			let readyMessage: string | undefined;
-			if (!resource) {
-				showProgress = false;
-			} else if (!model) {
-				showProgress = true;
-			} else {
-				const requests = model.getRequests();
-				const lastRequest = model.lastRequestObs.read(reader);
-				requestCount = requests.length;
-				visibleRequestCount = requests.filter(request => !request.isRequestHiddenFromTranscript).length;
-				const hiddenResponse = lastRequest?.isRequestHiddenFromTranscript ? lastRequest.response : undefined;
-				hiddenRequestIncomplete = hiddenResponse?.isIncomplete.read(reader);
-				hiddenRequestState = hiddenResponse?.state;
-				readyMessage = findTranscriptContextEntry(requests.filter(request => request.isHiddenFromTranscript))?.readyMessage?.trim();
-				showProgress = shouldShowTranscriptPreparationProgress(requestCount, visibleRequestCount, hiddenRequestIncomplete);
-			}
-			const showCompletion = shouldShowTranscriptPreparationCompletion(requestCount, visibleRequestCount, hiddenRequestState, readyMessage);
-			const responseProgress = hiddenResponseProgress.read(reader).read(reader);
-			const progress = preparation?.message ?? (showCompletion ? readyMessage : getTranscriptProgress(showProgress, responseProgress ?? activity));
-			this._widget.setTranscriptProgress(progress, progress, preparation
-				? { detail: preparation.showLog ? { label: localize('sessionPreparation.showLog', "Show Log"), run: preparation.showLog } : undefined, onCancel: preparation.cancel, inTranscript: !!preparationModel }
-				: showCompletion ? { complete: true } : undefined);
-		}));
+		this._transcriptDisposables.add(
+			autorun(reader => {
+				const resource = this._currentChatResourceObs.read(reader);
+				const session = this._currentSessionObs.read(reader);
+				const preparation = session?.preparationProgress?.read(reader);
+				const statusMessage = session
+					? session.isNewSessionRequestInProgress?.read(reader)
+						? session.description.read(reader)
+						: getSessionStatusMessage(session.status.read(reader), session.description.read(reader))
+					: undefined;
+				const activity = typeof statusMessage === 'string' ? statusMessage : statusMessage ? renderAsPlaintext(statusMessage) : undefined;
+				const model = chatModel.read(reader);
+				const preparationModel = this._preparationModel.value;
+				if (preparationModel && preparation && (preparation.message !== lastPreparationMessage || preparationModel !== lastPreparationModel)) {
+					lastPreparationMessage = preparation.message;
+					lastPreparationModel = preparationModel;
+					preparationModel.acceptResponseProgress(preparationModel.getRequests()[0], {
+						kind: 'progressMessage',
+						id: 'sessionPreparation',
+						content: new MarkdownString().appendText(preparation.message),
+						shimmer: true
+					});
+				}
+				if (!preparation) {
+					lastPreparationMessage = undefined;
+					lastPreparationModel = undefined;
+				}
+				let showProgress: boolean;
+				let requestCount = 0;
+				let visibleRequestCount = 0;
+				let hiddenRequestIncomplete: boolean | undefined;
+				let hiddenRequestState: ResponseModelState | undefined;
+				let readyMessage: string | undefined;
+				if (!resource) {
+					showProgress = false;
+				} else if (!model) {
+					showProgress = true;
+				} else {
+					const requests = model.getRequests();
+					const lastRequest = model.lastRequestObs.read(reader);
+					requestCount = requests.length;
+					visibleRequestCount = requests.filter(request => !request.isRequestHiddenFromTranscript).length;
+					const hiddenResponse = lastRequest?.isRequestHiddenFromTranscript ? lastRequest.response : undefined;
+					hiddenRequestIncomplete = hiddenResponse?.isIncomplete.read(reader);
+					hiddenRequestState = hiddenResponse?.state;
+					readyMessage = findTranscriptContextEntry(requests.filter(request => request.isHiddenFromTranscript))?.readyMessage?.trim();
+					showProgress = shouldShowTranscriptPreparationProgress(requestCount, visibleRequestCount, hiddenRequestIncomplete);
+				}
+				const showCompletion = shouldShowTranscriptPreparationCompletion(requestCount, visibleRequestCount, hiddenRequestState, readyMessage);
+				const responseProgress = hiddenResponseProgress.read(reader).read(reader);
+				const progress = preparation?.message ?? (showCompletion ? readyMessage : getTranscriptProgress(showProgress, responseProgress ?? activity));
+				this._widget.setTranscriptProgress(
+					progress,
+					progress,
+					preparation
+						? {
+								detail: preparation.showLog
+									? { label: localize('sessionPreparation.showLog', 'Show Log'), run: preparation.showLog }
+									: undefined,
+								onCancel: preparation.cancel,
+								inTranscript: !!preparationModel
+							}
+						: showCompletion
+							? { complete: true }
+							: undefined
+				);
+			})
+		);
 	}
 
 	private _setupInitialTranscriptContext(chatModel: IObservable<IChatModel | undefined>): void {
 		let currentEntryId: string | undefined;
-		this._transcriptDisposables.add(autorun(reader => {
-			const model = chatModel.read(reader);
-			model?.lastRequestObs.read(reader);
-			const requests = model?.getRequests() ?? [];
-			const hasVisibleRequest = requests.some(request => !request.isHiddenFromTranscript);
-			this.hasVisibleTranscriptContent.set(hasVisibleRequest, undefined);
-			const entry = findInitialTranscriptContextEntry(requests);
-			if (entry?.id === currentEntryId) {
-				return;
-			}
-			currentEntryId = entry?.id;
-			this._widget.setTranscriptContext(entry);
-		}));
+		this._transcriptDisposables.add(
+			autorun(reader => {
+				const model = chatModel.read(reader);
+				model?.lastRequestObs.read(reader);
+				const requests = model?.getRequests() ?? [];
+				const hasVisibleRequest = requests.some(request => !request.isHiddenFromTranscript);
+				this.hasVisibleTranscriptContent.set(hasVisibleRequest, undefined);
+				const entry = findInitialTranscriptContextEntry(requests);
+				if (entry?.id === currentEntryId) {
+					return;
+				}
+				currentEntryId = entry?.id;
+				this._widget.setTranscriptContext(entry);
+			})
+		);
 	}
 
 	override dispose(): void {
@@ -882,7 +1025,7 @@ export class ChatView extends AbstractChatView {
 			listShadow: scrollbarShadow,
 			overlayBackground: EDITOR_DRAG_AND_DROP_BACKGROUND,
 			inputEditorBackground: inactiveSessionViewBackground,
-			resultEditorBackground: agentsPanelBackground,
+			resultEditorBackground: agentsPanelBackground
 		};
 	}
 
@@ -917,7 +1060,8 @@ export class ChatView extends AbstractChatView {
 
 		// A reused view still renders the previous transcript. Release it before the updates below read
 		// layout: laying out a large transcript that is about to be replaced blocks the switch.
-		const preparationInput = chatChanged && session?.preparationProgress?.get() && this.sessionsManagementService.getInFlightNewSessionRequest(session.resource);
+		const preparationInput =
+			chatChanged && session?.preparationProgress?.get() && this.sessionsManagementService.getInFlightNewSessionRequest(session.resource);
 		if (chatChanged && !preparationInput && previousChatResource) {
 			this._loadCts.value?.cancel();
 			this._clearCurrentChat(previousSession, previousChatResource);
@@ -925,7 +1069,10 @@ export class ChatView extends AbstractChatView {
 
 		// Reflect this chat's last-turn changes, status, and background activity.
 		this._chatPills.setChat(chat);
-		this._selectionSideChatController.setChat(chat.resource, derived(this, reader => chat.interactivity.read(reader) !== ChatInteractivity.Full || this._modelReadOnly.read(reader)));
+		this._selectionSideChatController.setChat(
+			chat.resource,
+			derived(this, reader => chat.interactivity.read(reader) !== ChatInteractivity.Full || this._modelReadOnly.read(reader))
+		);
 		this._banners.setDebugData(undefined);
 
 		// Reflect read-only (non-interactive) chats: hide the composer and gate
@@ -936,12 +1083,15 @@ export class ChatView extends AbstractChatView {
 			const interactivity = chat.interactivity.read(reader);
 			const draftOnly = interactivity === ChatInteractivity.DraftOnly;
 			const modelReadOnly = !draftOnly && this._modelReadOnly.read(reader);
-			const loading = !!this._onInput && interactivity === ChatInteractivity.Full && (!this._liveModelReady.read(reader) || (session?.loading.read(reader) ?? false));
+			const loading =
+				!!this._onInput && interactivity === ChatInteractivity.Full && (!this._liveModelReady.read(reader) || (session?.loading.read(reader) ?? false));
 			const draftLoaded = isEqual(this._loadedChatResource.read(reader), resource);
 			const failure = this._loadFailure.read(reader);
 			const loadStatus = failure && isEqual(failure.resource, resource) ? failure.status : undefined;
-			const keepInputVisible = !loadStatus && interactivity !== ChatInteractivity.ReadOnly
-				&& (this.isInputBlocked.read(reader) || (!modelReadOnly && (draftOnly || loading) && draftLoaded));
+			const keepInputVisible =
+				!loadStatus &&
+				interactivity !== ChatInteractivity.ReadOnly &&
+				(this.isInputBlocked.read(reader) || (!modelReadOnly && (draftOnly || loading) && draftLoaded));
 			this._widget.setReadOnly(interactivity !== ChatInteractivity.Full || loading || modelReadOnly || !!loadStatus, keepInputVisible, loadStatus);
 		});
 
@@ -975,35 +1125,45 @@ export class ChatView extends AbstractChatView {
 	override reopenChat(resource: URI): Promise<void> {
 		const failure = this._loadFailure.get();
 		return failure && isEqual(failure.resource, resource) && isEqual(this._currentChatResource, resource)
-			? failure.status.action?.run() ?? Promise.resolve()
+			? (failure.status.action?.run() ?? Promise.resolve())
 			: Promise.resolve();
 	}
 
 	private _showPreparationInput(input: Pick<ISendRequestOptions, 'query' | 'attachedContext'>, session: ISession, chat: IChat): void {
-		const snapshot = this.sessionsProvidersService.getProvider(session.providerId, session.sessionId)?.getModelsSnapshot(session.sessionId, chat.modelId.get());
+		const snapshot = this.sessionsProvidersService
+			.getProvider(session.providerId, session.sessionId)
+			?.getModelsSnapshot(session.sessionId, chat.modelId.get());
 		// Keep this view-owned model in the draft's pool without registering it or reusing the backend resource.
 		const model = this.instantiationService.createInstance(ChatModel, undefined, {
 			initialLocation: ChatAgentLocation.Chat,
 			resource: snapshot?.modelTarget ? getNewChatSessionResource(snapshot.modelTarget) : undefined,
 			canUseTools: false,
 			disableBackgroundKeepAlive: true,
-			isReadOnly: constObservable(true),
+			isReadOnly: constObservable(true)
 		});
 		this._preparationModel.value = model;
 		if (snapshot?.desiredModelResolution.kind === 'available') {
 			model.inputModel.setState({ selectedModel: snapshot.desiredModelResolution.model });
 		}
 		const lines = input.query.split('\n');
-		model.addRequest({
-			text: input.query,
-			parts: [new ChatRequestTextPart(new OffsetRange(0, input.query.length), new Range(1, 1, lines.length, lines.at(-1)!.length + 1), input.query)],
-		}, { variables: input.attachedContext ?? [] }, 0);
+		model.addRequest(
+			{
+				text: input.query,
+				parts: [new ChatRequestTextPart(new OffsetRange(0, input.query.length), new Range(1, 1, lines.length, lines.at(-1)!.length + 1), input.query)]
+			},
+			{ variables: input.attachedContext ?? [] },
+			0
+		);
 		this._widget.setModel(model);
 	}
 
 	private _handleDraftInput(): void {
-		if (this._onInput && this._currentChatResource && isEqual(this._loadedChatResource.get(), this._currentChatResource)
-			&& (!this._liveModelReady.get() || this._currentSessionObs.get()?.remoteConnectionStatus?.get().kind !== 'connected')) {
+		if (
+			this._onInput &&
+			this._currentChatResource &&
+			isEqual(this._loadedChatResource.get(), this._currentChatResource) &&
+			(!this._liveModelReady.get() || this._currentSessionObs.get()?.remoteConnectionStatus?.get().kind !== 'connected')
+		) {
 			this._onInput();
 		}
 	}
@@ -1041,7 +1201,10 @@ export class ChatView extends AbstractChatView {
 		if (!resource || !isEqual(resource, this._currentChatResource) || !addedSessionTypes.includes(getChatSessionType(resource))) {
 			return;
 		}
-		if (resource.scheme.startsWith('agent-host-') && isLocalAgentHostProviderDisabledByPolicy(resource.scheme.slice('agent-host-'.length), this.configurationService)) {
+		if (
+			resource.scheme.startsWith('agent-host-') &&
+			isLocalAgentHostProviderDisabledByPolicy(resource.scheme.slice('agent-host-'.length), this.configurationService)
+		) {
 			if (this._providerReloadCts) {
 				this._modelRef.value ??= this.chatService.acquireExistingSession(resource, 'ChatView#policyReapplied');
 				this._providerReloadCts.cancel();
@@ -1065,11 +1228,19 @@ export class ChatView extends AbstractChatView {
 		// Wait for eviction: reacquiring before disposal can resurrect the old model.
 		const store = new DisposableStore();
 		const released = new Promise<void>(resolve => {
-			store.add(Event.once(Event.filter(this.chatService.onDidDisposeSession, e =>
-				e.reason === 'disposed' && e.sessionResources.some(disposed => isEqual(disposed, resource))))(() => resolve()));
-			store.add(disposableTimeout(() => {
-				this.logService.warn(`[ChatView] Waiting for the previous model to be released before reloading uri=${resource.toString()}`);
-			}, ChatView.REPLACED_PROVIDER_RELEASE_WARNING_DELAY_MS));
+			store.add(
+				Event.once(
+					Event.filter(
+						this.chatService.onDidDisposeSession,
+						e => e.reason === 'disposed' && e.sessionResources.some(disposed => isEqual(disposed, resource))
+					)
+				)(() => resolve())
+			);
+			store.add(
+				disposableTimeout(() => {
+					this.logService.warn(`[ChatView] Waiting for the previous model to be released before reloading uri=${resource.toString()}`);
+				}, ChatView.REPLACED_PROVIDER_RELEASE_WARNING_DELAY_MS)
+			);
 			store.add(cts.token.onCancellationRequested(() => resolve()));
 		});
 		this._modelRef.clear();
@@ -1106,15 +1277,16 @@ export class ChatView extends AbstractChatView {
 		const cts = new CancellationTokenSource();
 		this._loadCts.value = cts;
 		const token = cts.token;
-		const open = this._openDiagnostics.value = this.chatOpenDiagnosticsService.startOpen('agentsWindow', resource, token);
+		const open = (this._openDiagnostics.value = this.chatOpenDiagnosticsService.startOpen('agentsWindow', resource, token));
 		open.mark('selectionHandled');
 		this._setLoading(true);
 
 		// Provider replacement and explicit retry belong to the same input load window.
 		const previousInput = this._pendingLoadInput;
-		const input = this._pendingLoadInput = previousInput && isEqual(previousInput.resource, resource)
-			? previousInput
-			: { resource, inputBeforeLoad: this._widget.getInput(), inputModelToPreserve: options?.inputModelToPreserve };
+		const input = (this._pendingLoadInput =
+			previousInput && isEqual(previousInput.resource, resource)
+				? previousInput
+				: { resource, inputBeforeLoad: this._widget.getInput(), inputModelToPreserve: options?.inputModelToPreserve });
 
 		const loadPromise = (async (): Promise<boolean> => {
 			let ref: IChatModelReference | undefined;
@@ -1130,21 +1302,24 @@ export class ChatView extends AbstractChatView {
 					return false;
 				}
 				this.logService.error(`[ChatView] Failed to load chat model for chat uri=${resource.toString()}`, err);
-				this._loadFailure.set({
-					resource,
-					status: {
-						kind: 'history',
-						message: localize('chatView.historyLoadFailed', "Couldn't load this conversation."),
-						action: {
-							label: localize('chatView.retryHistoryLoad', "Retry"),
-							run: async () => {
-								if (!token.isCancellationRequested && this._loadCts.value === cts && isEqual(this._currentChatResource, resource)) {
-									await this._loadChat(resource, this._currentSessionObs.get());
+				this._loadFailure.set(
+					{
+						resource,
+						status: {
+							kind: 'history',
+							message: localize('chatView.historyLoadFailed', "Couldn't load this conversation."),
+							action: {
+								label: localize('chatView.retryHistoryLoad', 'Retry'),
+								run: async () => {
+									if (!token.isCancellationRequested && this._loadCts.value === cts && isEqual(this._currentChatResource, resource)) {
+										await this._loadChat(resource, this._currentSessionObs.get());
+									}
 								}
-							},
-						},
+							}
+						}
 					},
-				}, undefined);
+					undefined
+				);
 				this._setLoading(false);
 				open.fail(err);
 				if (session) {
@@ -1178,8 +1353,10 @@ export class ChatView extends AbstractChatView {
 					inputModel.setIntendedModel(intendedModel);
 				} else if (inputState.selectedModel && inputState.selectedModelReason && isInConversationModelChoice(inputState.selectedModelReason)) {
 					inputModel.setIntendedModel({
-						modelId: inputState.selectedModel.identifier, model: inputState.selectedModel,
-						reason: inputState.selectedModelReason, configuration: inputState.modelConfiguration,
+						modelId: inputState.selectedModel.identifier,
+						model: inputState.selectedModel,
+						reason: inputState.selectedModelReason,
+						configuration: inputState.modelConfiguration
 					});
 				}
 				// Preserve composing state without restoring the outgoing model's permissions.
@@ -1189,7 +1366,9 @@ export class ChatView extends AbstractChatView {
 			this._modelRef.value = ref;
 			this._updateWidgetLockState(getChatSessionType(ref.object.sessionResource));
 			// Bound ahead of the model so a chat answered by another agent never validates against its session's models.
-			this._respondentBinding.value = session ? autorun(reader => this._widget.setRespondent(getChatRespondent(session, resource, this.sessionsProvidersService, reader), resource)) : undefined;
+			this._respondentBinding.value = session
+				? autorun(reader => this._widget.setRespondent(getChatRespondent(session, resource, this.sessionsProvidersService, reader), resource))
+				: undefined;
 			if (inputState) {
 				this._widget.setModel(ref.object);
 			} else {
@@ -1376,14 +1555,18 @@ export class ChatView extends AbstractChatView {
 			last.onDidChange?.read(reader);
 			const { request } = last;
 			const response = request.response;
-			const state = response ? getInputOnlyResponseState(response.isIncomplete.read(reader), !!response.isPendingConfirmation.read(reader), response.state) : undefined;
+			const state = response
+				? getInputOnlyResponseState(response.isIncomplete.read(reader), !!response.isPendingConfirmation.read(reader), response.state)
+				: undefined;
 			return {
 				requestId: request.id,
 				request: request.message.text.replace(/\s+/g, ' ').trim() || undefined,
 				state,
-				response: !response ? undefined : state === 'working'
-					? getInputOnlyProgressMessage(response.response.value, reader)
-					: getInputOnlyResponseText(response.response.getFinalResponse()),
+				response: !response
+					? undefined
+					: state === 'working'
+						? getInputOnlyProgressMessage(response.response.value, reader)
+						: getInputOnlyResponseText(response.response.getFinalResponse())
 			};
 		});
 	}
@@ -1395,7 +1578,10 @@ export class ChatView extends AbstractChatView {
 		const shown = this._inputOnly.get() && !!request;
 		this._announceInputOnlyStateChange(shown, requestId, state);
 		const previous = this._inputOnlyRendered;
-		if (previous?.shown === shown && (!shown || (previous.status.request === request && previous.status.state === inputOnlyStatus.state && previous.status.response === response))) {
+		if (
+			previous?.shown === shown &&
+			(!shown || (previous.status.request === request && previous.status.state === inputOnlyStatus.state && previous.status.response === response))
+		) {
 			return;
 		}
 		this._inputOnlyRendered = { shown, status: inputOnlyStatus };
@@ -1532,19 +1718,24 @@ export class ChatView extends AbstractChatView {
 		if (!inputContainerEl) {
 			return;
 		}
-		this._register(setupVoiceInputDecorations({
-			voiceSessionController: this.voiceSessionController,
-			ttsPlaybackService: this.ttsPlaybackService,
-			micCaptureService: this.micCaptureService,
-			configurationService: this.configurationService,
-			keybindingService: this.keybindingService,
-			themeService: this.themeService,
-			accessibilityService: this.accessibilityService,
-		}, {
-			inputContainer: inputContainerEl,
-			isActive: this._isVisibleObs,
-			isOwner: this._ownsVoiceSession,
-		}));
+		this._register(
+			setupVoiceInputDecorations(
+				{
+					voiceSessionController: this.voiceSessionController,
+					ttsPlaybackService: this.ttsPlaybackService,
+					micCaptureService: this.micCaptureService,
+					configurationService: this.configurationService,
+					keybindingService: this.keybindingService,
+					themeService: this.themeService,
+					accessibilityService: this.accessibilityService
+				},
+				{
+					inputContainer: inputContainerEl,
+					isActive: this._isVisibleObs,
+					isOwner: this._ownsVoiceSession
+				}
+			)
+		);
 	}
 
 	//#endregion
@@ -1555,7 +1746,9 @@ export class ChatView extends AbstractChatView {
 
 	override attach(uris: URI[]): void {
 		if (this._widget.isTranscriptProgressActive) {
-			this.notificationService.info(localize('sessionPreparation.attachUnavailable', "Wait for session preparation to finish before adding attachments."));
+			this.notificationService.info(
+				localize('sessionPreparation.attachUnavailable', 'Wait for session preparation to finish before adding attachments.')
+			);
 			return;
 		}
 		for (const uri of uris) {
@@ -1621,26 +1814,33 @@ export type InputOnlyResponseState = 'working' | 'waiting' | 'succeeded' | 'fail
  * How the message shows the state of its response: like a chat in the sessions list, except that while it works the
  * response shows the progress instead.
  */
-const INPUT_ONLY_REQUEST_STATES: Record<InputOnlyResponseState, { readonly status?: SessionStatus; readonly completedIcon?: ThemeIcon; readonly label: string }> = {
-	working: { label: localize('inputOnly.working', "Working") },
-	waiting: { status: SessionStatus.NeedsInput, label: localize('inputOnly.waiting', "Waiting for your input") },
-	succeeded: { label: localize('inputOnly.succeeded', "Done") },
-	failed: { status: SessionStatus.Error, label: localize('inputOnly.failed', "Failed") },
-	canceled: { status: SessionStatus.Completed, completedIcon: Codicon.circleSlash, label: localize('inputOnly.canceled', "Canceled") },
+const INPUT_ONLY_REQUEST_STATES: Record<
+	InputOnlyResponseState,
+	{ readonly status?: SessionStatus; readonly completedIcon?: ThemeIcon; readonly label: string }
+> = {
+	working: { label: localize('inputOnly.working', 'Working') },
+	waiting: { status: SessionStatus.NeedsInput, label: localize('inputOnly.waiting', 'Waiting for your input') },
+	succeeded: { label: localize('inputOnly.succeeded', 'Done') },
+	failed: { status: SessionStatus.Error, label: localize('inputOnly.failed', 'Failed') },
+	canceled: { status: SessionStatus.Completed, completedIcon: Codicon.circleSlash, label: localize('inputOnly.canceled', 'Canceled') }
 };
 
 /** What is announced when the response to the message shown above the input comes to a state; see `_announceInputOnlyStateChange`. */
 const INPUT_ONLY_STATE_ANNOUNCEMENTS: Partial<Record<InputOnlyResponseState, string>> = {
-	waiting: localize('inputOnly.announce.waiting', "Chat is waiting for your input"),
-	failed: localize('inputOnly.announce.failed', "Chat response failed"),
-	canceled: localize('inputOnly.announce.canceled', "Chat response canceled"),
+	waiting: localize('inputOnly.announce.waiting', 'Chat is waiting for your input'),
+	failed: localize('inputOnly.announce.failed', 'Chat response failed'),
+	canceled: localize('inputOnly.announce.canceled', 'Chat response canceled')
 };
 
 /**
  * The state of a response, shown with the message above the input while only the input is shown: whether it works,
  * waits for the user, which the input's approvals or the conversation show, or how it ended.
  */
-export function getInputOnlyResponseState(isIncomplete: boolean, isPendingConfirmation: boolean, state: ResponseModelState): InputOnlyResponseState | undefined {
+export function getInputOnlyResponseState(
+	isIncomplete: boolean,
+	isPendingConfirmation: boolean,
+	state: ResponseModelState
+): InputOnlyResponseState | undefined {
 	if (isPendingConfirmation) {
 		return 'waiting';
 	}
@@ -1671,7 +1871,7 @@ export function getInputOnlyProgressMessage(parts: readonly IChatProgressRespons
 			return typeof message === 'string' ? message : renderAsPlaintext(message);
 		}
 	}
-	return localize('inputOnly.workingMessage', "Working...");
+	return localize('inputOnly.workingMessage', 'Working...');
 }
 
 /** Longest response text turned into the one line shown above the input; the line is trimmed to fit anyway. */
@@ -1709,11 +1909,20 @@ export function needsConversationForInput(model: IChatModel | undefined, confirm
 	});
 }
 
-export function shouldShowTranscriptPreparationProgress(requestCount: number, visibleRequestCount: number, hiddenRequestIncomplete: boolean | undefined): boolean {
+export function shouldShowTranscriptPreparationProgress(
+	requestCount: number,
+	visibleRequestCount: number,
+	hiddenRequestIncomplete: boolean | undefined
+): boolean {
 	return requestCount === 0 || (visibleRequestCount === 0 && hiddenRequestIncomplete !== false);
 }
 
-export function shouldShowTranscriptPreparationCompletion(requestCount: number, visibleRequestCount: number, hiddenRequestState: ResponseModelState | undefined, readyMessage: string | undefined): boolean {
+export function shouldShowTranscriptPreparationCompletion(
+	requestCount: number,
+	visibleRequestCount: number,
+	hiddenRequestState: ResponseModelState | undefined,
+	readyMessage: string | undefined
+): boolean {
 	return requestCount > 0 && visibleRequestCount === 0 && hiddenRequestState === ResponseModelState.Complete && !!readyMessage;
 }
 
@@ -1724,7 +1933,12 @@ export function getTranscriptProgress(showProgress: boolean, activity: string | 
 	return activity?.trim() || undefined;
 }
 
-export function findTranscriptContextEntry(requests: readonly { readonly variableData: { readonly variables: readonly IChatRequestVariableEntry[] }; readonly attachedContext?: readonly IChatRequestVariableEntry[] }[]): IChatRequestTranscriptContextVariableEntry | undefined {
+export function findTranscriptContextEntry(
+	requests: readonly {
+		readonly variableData: { readonly variables: readonly IChatRequestVariableEntry[] };
+		readonly attachedContext?: readonly IChatRequestVariableEntry[];
+	}[]
+): IChatRequestTranscriptContextVariableEntry | undefined {
 	for (const request of requests) {
 		const entry = [...request.variableData.variables, ...(request.attachedContext ?? [])].find(isChatTranscriptContextVariableEntry);
 		if (entry) {
@@ -1735,15 +1949,18 @@ export function findTranscriptContextEntry(requests: readonly { readonly variabl
 }
 
 /** Returns initial transcript context until a request row becomes visible. */
-export function findInitialTranscriptContextEntry(requests: readonly { readonly isRequestHiddenFromTranscript: boolean; readonly variableData: { readonly variables: readonly IChatRequestVariableEntry[] }; readonly attachedContext?: readonly IChatRequestVariableEntry[] }[]): IChatRequestTranscriptContextVariableEntry | undefined {
-	return requests.some(request => !request.isRequestHiddenFromTranscript)
-		? undefined
-		: findTranscriptContextEntry(requests);
+export function findInitialTranscriptContextEntry(
+	requests: readonly {
+		readonly isRequestHiddenFromTranscript: boolean;
+		readonly variableData: { readonly variables: readonly IChatRequestVariableEntry[] };
+		readonly attachedContext?: readonly IChatRequestVariableEntry[];
+	}[]
+): IChatRequestTranscriptContextVariableEntry | undefined {
+	return requests.some(request => !request.isRequestHiddenFromTranscript) ? undefined : findTranscriptContextEntry(requests);
 }
 
 /** Shared chat-view construction; each entry selects its presentation options. */
 export abstract class ChatViewFactory implements IChatViewFactory {
-
 	declare readonly _serviceBrand: undefined;
 	protected abstract readonly viewOptions: INewSessionViewOptions;
 

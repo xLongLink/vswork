@@ -7,7 +7,16 @@ import { derived, IObservable, ISettableObservable, observableValue } from '../.
 import { extUri, IExtUri } from '../../../../../base/common/resources.js';
 import { ResourceMap } from '../../../../../base/common/map.js';
 import { URI } from '../../../../../base/common/uri.js';
-import { IRecentSessionWorkspace, IResolvedSessionWorkspaceFile, isSessionWorkspaceUri, ISessionWorkspaceAppearance, ISessionWorkspaceRemoveOptions, ISessionWorkspacesService, ISessionWorkspaceUpdate, IWorkspaceRecency } from '../../../../services/sessions/common/sessionWorkspaces.js';
+import {
+	IRecentSessionWorkspace,
+	IResolvedSessionWorkspaceFile,
+	isSessionWorkspaceUri,
+	ISessionWorkspaceAppearance,
+	ISessionWorkspaceRemoveOptions,
+	ISessionWorkspacesService,
+	ISessionWorkspaceUpdate,
+	IWorkspaceRecency
+} from '../../../../services/sessions/common/sessionWorkspaces.js';
 
 export interface ITestSessionWorkspacesServiceOptions {
 	readonly managedWorkspaces?: ISettableObservable<readonly IRecentSessionWorkspace[]>;
@@ -34,7 +43,11 @@ export class TestSessionWorkspacesService implements ISessionWorkspacesService {
 
 	private readonly _extUri: IExtUri;
 
-	constructor(managed: readonly IRecentSessionWorkspace[] = [], enabled = true, private readonly options: ITestSessionWorkspacesServiceOptions = {}) {
+	constructor(
+		managed: readonly IRecentSessionWorkspace[] = [],
+		enabled = true,
+		private readonly options: ITestSessionWorkspacesServiceOptions = {}
+	) {
 		this._extUri = options.extUri ?? extUri;
 		this.enabled = observableValue(this, enabled);
 		this.managedWorkspaces = options.managedWorkspaces ?? observableValue(this, managed);
@@ -91,8 +104,8 @@ export class TestSessionWorkspacesService implements ISessionWorkspacesService {
 
 	getRecencies(): ResourceMap<IWorkspaceRecency> {
 		const { recencies } = this.options;
-		return typeof recencies === 'function' ? recencies() : recencies ?? new ResourceMap();
+		return typeof recencies === 'function' ? recencies() : (recencies ?? new ResourceMap());
 	}
 
-	async refresh(): Promise<void> { }
+	async refresh(): Promise<void> {}
 }

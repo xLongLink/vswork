@@ -22,4 +22,3 @@ export enum CellOutputMimeTypes {
 }
 
 export const textMimeTypes = ['text/plain', 'text/markdown', 'text/latex', CellOutputMimeTypes.stderr, CellOutputMimeTypes.stdout];
-

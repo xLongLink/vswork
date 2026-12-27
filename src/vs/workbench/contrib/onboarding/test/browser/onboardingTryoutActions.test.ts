@@ -33,7 +33,12 @@ import { IViewsService } from '../../../../services/views/common/viewsService.js
 import { EditorSampleTryoutPresentation } from '../../browser/onboardingSamplePresentation.js';
 import { CommandTryoutPresentation, ViewTryoutPresentation } from '../../browser/onboardingTryoutActions.js';
 import { OnboardingTryoutService } from '../../browser/onboardingTryoutService.js';
-import { IOnboardingTryoutRunContext, IOnboardingTryoutService, registerOnboardingTryout, registerOnboardingTryoutPresentation } from '../../common/onboardingTryout.js';
+import {
+	IOnboardingTryoutRunContext,
+	IOnboardingTryoutService,
+	registerOnboardingTryout,
+	registerOnboardingTryoutPresentation
+} from '../../common/onboardingTryout.js';
 import { EditorSampleTryoutPayload } from '../../common/onboardingTryoutActions.js';
 
 suite('Onboarding tryout presentations', () => {
@@ -65,11 +70,14 @@ suite('Onboarding tryout presentations', () => {
 			return;
 		}
 		const result = await prepared.run();
-		assert.deepStrictEqual({ callsBeforeRun, result, calls: executeCommand.args }, {
-			callsBeforeRun: 0,
-			result: { kind: 'executed' },
-			calls: [['test.command', { setting: 'value' }, 'second']],
-		});
+		assert.deepStrictEqual(
+			{ callsBeforeRun, result, calls: executeCommand.args },
+			{
+				callsBeforeRun: 0,
+				result: { kind: 'executed' },
+				calls: [['test.command', { setting: 'value' }, 'second']]
+			}
+		);
 	});
 
 	test('command preconditions are rechecked immediately before execution', async () => {
@@ -112,7 +120,7 @@ suite('Onboarding tryout presentations', () => {
 
 		assert.deepStrictEqual(await prepared.run(), {
 			kind: 'executed',
-			targetScope: 'prepared-instance',
+			targetScope: 'prepared-instance'
 		});
 	});
 
@@ -120,7 +128,7 @@ suite('Onboarding tryout presentations', () => {
 		registerCommand('test.missingTarget');
 		const presentation = new CommandTryoutPresentation(
 			upcastPartial<ICommandService>({ executeCommand: sinon.stub().resolves(undefined) }),
-			createContextKeys(),
+			createContextKeys()
 		);
 		const prepared = await presentation.prepare({ commandId: 'test.missingTarget', captureTargetScope: true }, createContext());
 		assert.strictEqual(prepared.kind, 'ready');
@@ -130,19 +138,16 @@ suite('Onboarding tryout presentations', () => {
 
 		assert.deepStrictEqual(await prepared.run(), {
 			kind: 'unavailable',
-			message: 'The example opened, but its target is no longer available.',
+			message: 'The example opened, but its target is no longer available.'
 		});
 	});
 
 	test('unregistered commands are unavailable before dispatch', () => {
-		const presentation = new CommandTryoutPresentation(
-			upcastPartial<ICommandService>({}),
-			createContextKeys(),
-		);
+		const presentation = new CommandTryoutPresentation(upcastPartial<ICommandService>({}), createContextKeys());
 
 		assert.deepStrictEqual(presentation.getAvailability({ commandId: 'test.notRegistered' }), {
 			kind: 'unavailable',
-			message: 'This command is not available in the current context.',
+			message: 'This command is not available in the current context.'
 		});
 	});
 
@@ -153,9 +158,9 @@ suite('Onboarding tryout presentations', () => {
 			upcastPartial<IViewDescriptorService>({
 				onDidChangeViewContainers: Event.None,
 				onDidChangeContainer: Event.None,
-				getViewDescriptorById: () => upcastPartial<IViewDescriptor>({ id: 'test.view' }),
+				getViewDescriptorById: () => upcastPartial<IViewDescriptor>({ id: 'test.view' })
 			}),
-			createContextKeys(),
+			createContextKeys()
 		);
 		const prepared = await presentation.prepare({ id: 'test.view', target: 'view' }, createContext());
 		assert.strictEqual(prepared.kind, 'ready');
@@ -163,10 +168,13 @@ suite('Onboarding tryout presentations', () => {
 			return;
 		}
 		const result = await prepared.run();
-		assert.deepStrictEqual({ result, calls: openView.args }, {
-			result: { kind: 'opened' },
-			calls: [['test.view', true]],
-		});
+		assert.deepStrictEqual(
+			{ result, calls: openView.args },
+			{
+				result: { kind: 'opened' },
+				calls: [['test.view', true]]
+			}
+		);
 	});
 
 	function createSamplePresentation(payload: EditorSampleTryoutPayload, onReference?: (resource: URI) => Promise<void> | void) {
@@ -193,9 +201,9 @@ suite('Onboarding tryout presentations', () => {
 				await onReference?.(resource);
 				return {
 					object: upcastPartial<IResolvedTextEditorModel>({ textEditorModel: model }),
-					dispose: () => released++,
+					dispose: () => released++
 				};
-			},
+			}
 		});
 		const modelService = upcastPartial<IModelService>({
 			getModel: resource => models.get(resource.toString()) ?? null,
@@ -206,34 +214,47 @@ suite('Onboarding tryout presentations', () => {
 				const model = upcastPartial<ITextModel>({ uri: resource, getValue: () => value, getLanguageId: () => language?.languageId ?? 'plaintext' });
 				models.set(resource.toString(), model);
 				return model;
-			},
+			}
 		});
 		const languageService = upcastPartial<ILanguageService>({
 			onDidChange: Event.None,
 			isRegisteredLanguageId: () => true,
-			createById: id => ({ languageId: id ?? 'plaintext', onDidChange: Event.None }),
+			createById: id => ({ languageId: id ?? 'plaintext', onDidChange: Event.None })
 		});
 		const tryoutService = upcastPartial<IOnboardingTryoutService>({
-			getTryout: id => id === 'test.sample' ? {
-				id,
-				trigger: { kind: 'command', commandId: 'test.command' },
-				tryout: { title: 'Sample', description: 'Sample description' },
-				presentation: { kind: 'editorSample', payload },
-			} : undefined,
+			getTryout: id =>
+				id === 'test.sample'
+					? {
+							id,
+							trigger: { kind: 'command', commandId: 'test.command' },
+							tryout: { title: 'Sample', description: 'Sample description' },
+							presentation: { kind: 'editorSample', payload }
+						}
+					: undefined
 		});
-		const presentation = store.add(new EditorSampleTryoutPresentation(
-			upcastPartial<IEditorService>({ openEditor }),
-			textModelService,
-			modelService,
-			languageService,
-			tryoutService,
-		));
+		const presentation = store.add(
+			new EditorSampleTryoutPresentation(upcastPartial<IEditorService>({ openEditor }), textModelService, modelService, languageService, tryoutService)
+		);
 		store.add(textModelService.registerTextModelContentProvider(Schemas.vscodeOnboardingSample, presentation));
-		return { presentation, models, references, openEditor, get released() { return released; } };
+		return {
+			presentation,
+			models,
+			references,
+			openEditor,
+			get released() {
+				return released;
+			}
+		};
 	}
 
 	test('prepares real comparison content without opening or writing user files', async () => {
-		const payload: EditorSampleTryoutPayload = { type: 'diff', title: 'Sample comparison', languageId: 'typescript', original: 'const value = 1;', modified: 'const value = 2;' };
+		const payload: EditorSampleTryoutPayload = {
+			type: 'diff',
+			title: 'Sample comparison',
+			languageId: 'typescript',
+			original: 'const value = 1;',
+			modified: 'const value = 2;'
+		};
 		const sample = createSamplePresentation(payload);
 		const context = createContext();
 		const prepared = await sample.presentation.prepare(payload, context);
@@ -246,21 +267,24 @@ suite('Onboarding tryout presentations', () => {
 		const input: IResourceDiffEditorInput = sample.openEditor.firstCall.args[0];
 		context.store.dispose();
 
-		assert.deepStrictEqual({
-			result,
-			openedBeforeRun,
-			references: sample.references,
-			contents: [...sample.models.values()].map(model => model.getValue()),
-			schemes: [input.original.resource?.scheme, input.modified.resource?.scheme],
-			released: sample.released,
-		}, {
-			result: { kind: 'opened' },
-			openedBeforeRun: 0,
-			references: ['/test.sample/original', '/test.sample/modified'],
-			contents: ['const value = 1;', 'const value = 2;'],
-			schemes: [Schemas.vscodeOnboardingSample, Schemas.vscodeOnboardingSample],
-			released: 2,
-		});
+		assert.deepStrictEqual(
+			{
+				result,
+				openedBeforeRun,
+				references: sample.references,
+				contents: [...sample.models.values()].map(model => model.getValue()),
+				schemes: [input.original.resource?.scheme, input.modified.resource?.scheme],
+				released: sample.released
+			},
+			{
+				result: { kind: 'opened' },
+				openedBeforeRun: 0,
+				references: ['/test.sample/original', '/test.sample/modified'],
+				contents: ['const value = 1;', 'const value = 2;'],
+				schemes: [Schemas.vscodeOnboardingSample, Schemas.vscodeOnboardingSample],
+				released: 2
+			}
+		);
 	});
 
 	test('cancelled sample preparation never opens an editor', async () => {
@@ -270,12 +294,15 @@ suite('Onboarding tryout presentations', () => {
 		const context = createContext(cancellation.token);
 		const prepared = await sample.presentation.prepare(payload, context);
 		context.store.dispose();
-		assert.deepStrictEqual({ prepared, opened: sample.openEditor.callCount, references: sample.references, released: sample.released }, {
-			prepared: { kind: 'cancelled' },
-			opened: 0,
-			references: ['/test.sample/original'],
-			released: 1,
-		});
+		assert.deepStrictEqual(
+			{ prepared, opened: sample.openEditor.callCount, references: sample.references, released: sample.released },
+			{
+				prepared: { kind: 'cancelled' },
+				opened: 0,
+				references: ['/test.sample/original'],
+				released: 1
+			}
+		);
 	});
 
 	for (const part of ['original', 'modified']) {
@@ -292,23 +319,27 @@ suite('Onboarding tryout presentations', () => {
 				return undefined;
 			});
 			const prepare = sinon.spy(sample.presentation, 'prepare');
-			const service = store.add(new OnboardingTryoutService(
-				createContextKeys(),
-				upcastPartial<IChatEntitlementService>({
-					onDidChangeSentiment: Event.None,
-					onDidChangeEntitlement: Event.None,
-					onDidChangeAnonymous: Event.None,
-				}),
-				upcastPartial<IWorkbenchEnvironmentService>({ isSessionsWindow: true }),
-				NullTelemetryService,
-			));
+			const service = store.add(
+				new OnboardingTryoutService(
+					createContextKeys(),
+					upcastPartial<IChatEntitlementService>({
+						onDidChangeSentiment: Event.None,
+						onDidChangeEntitlement: Event.None,
+						onDidChangeAnonymous: Event.None
+					}),
+					upcastPartial<IWorkbenchEnvironmentService>({ isSessionsWindow: true }),
+					NullTelemetryService
+				)
+			);
 			store.add(registerOnboardingTryoutPresentation(sample.presentation));
-			store.add(registerOnboardingTryout({
-				id: 'test.sample',
-				title: 'Sample',
-				description: 'Sample description',
-				presentation: { kind: 'editorSample', payload },
-			}));
+			store.add(
+				registerOnboardingTryout({
+					id: 'test.sample',
+					title: 'Sample',
+					description: 'Sample description',
+					presentation: { kind: 'editorSample', payload }
+				})
+			);
 
 			const pending = service.run('test.sample', cancellation.token);
 			await referenceStarted.p;
@@ -317,12 +348,15 @@ suite('Onboarding tryout presentations', () => {
 			finishReference.complete();
 			const prepared = await prepare.firstCall.returnValue;
 
-			assert.deepStrictEqual({ result, prepared, opened: sample.openEditor.callCount, released: sample.released }, {
-				result: { kind: 'cancelled' },
-				prepared: { kind: 'cancelled' },
-				opened: 0,
-				released: part === 'original' ? 1 : 2,
-			});
+			assert.deepStrictEqual(
+				{ result, prepared, opened: sample.openEditor.callCount, released: sample.released },
+				{
+					result: { kind: 'cancelled' },
+					prepared: { kind: 'cancelled' },
+					opened: 0,
+					released: part === 'original' ? 1 : 2
+				}
+			);
 		});
 	}
 
@@ -330,8 +364,14 @@ suite('Onboarding tryout presentations', () => {
 		const sample = createSamplePresentation({ type: 'text', title: 'Sample', text: 'Known example' });
 		const injected = URI.from({ scheme: Schemas.vscodeOnboardingSample, path: '/test.sample/text', query: 'text=untrusted' });
 		sample.models.set(injected.toString(), upcastPartial<ITextModel>({ uri: injected }));
-		await assert.rejects(sample.presentation.provideTextContent(URI.from({ scheme: Schemas.vscodeOnboardingSample, path: '/unknown/text' })), /no longer available/);
+		await assert.rejects(
+			sample.presentation.provideTextContent(URI.from({ scheme: Schemas.vscodeOnboardingSample, path: '/unknown/text' })),
+			/no longer available/
+		);
 		await assert.rejects(sample.presentation.provideTextContent(injected), /no longer available/);
-		await assert.rejects(sample.presentation.provideTextContent(URI.from({ scheme: Schemas.vscodeOnboardingSample, path: '/test.sample/modified' })), /no longer available/);
+		await assert.rejects(
+			sample.presentation.provideTextContent(URI.from({ scheme: Schemas.vscodeOnboardingSample, path: '/test.sample/modified' })),
+			/no longer available/
+		);
 	});
 });

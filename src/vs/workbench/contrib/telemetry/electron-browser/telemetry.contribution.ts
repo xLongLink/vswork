@@ -15,7 +15,6 @@ import { IWorkbenchAssignmentService } from '../../../services/assignment/common
  * are attributed to the same experiments as the window's own events.
  */
 export class WindowAssignmentContextContribution extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.windowAssignmentContext';
 
 	private request = 0;
@@ -24,7 +23,7 @@ export class WindowAssignmentContextContribution extends Disposable implements I
 	constructor(
 		@IWorkbenchAssignmentService private readonly assignmentService: IWorkbenchAssignmentService,
 		@INativeHostService private readonly nativeHostService: INativeHostService,
-		@ILogService private readonly logService: ILogService,
+		@ILogService private readonly logService: ILogService
 	) {
 		super();
 

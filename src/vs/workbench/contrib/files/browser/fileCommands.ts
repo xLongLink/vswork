@@ -5,13 +5,31 @@
 
 import * as nls from '../../../../nls.js';
 import { URI } from '../../../../base/common/uri.js';
-import { EditorResourceAccessor, IEditorCommandsContext, isEditorCommandsContext, SideBySideEditor, IEditorIdentifier, SaveReason, EditorsOrder, EditorInputCapabilities } from '../../../common/editor.js';
+import {
+	EditorResourceAccessor,
+	IEditorCommandsContext,
+	isEditorCommandsContext,
+	SideBySideEditor,
+	IEditorIdentifier,
+	SaveReason,
+	EditorsOrder,
+	EditorInputCapabilities
+} from '../../../common/editor.js';
 import { SideBySideEditorInput } from '../../../common/editor/sideBySideEditorInput.js';
 import { IWindowOpenable, IOpenWindowOptions, isWorkspaceToOpen, IOpenEmptyWindowOptions } from '../../../../platform/window/common/window.js';
 import { IHostService } from '../../../services/host/browser/host.js';
 import { ServicesAccessor, IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
 import { IWorkspaceContextService, UNTITLED_WORKSPACE_NAME } from '../../../../platform/workspace/common/workspace.js';
-import { ExplorerFocusCondition, TextFileContentProvider, VIEWLET_ID, ExplorerCompressedFocusContext, ExplorerCompressedFirstFocusContext, ExplorerCompressedLastFocusContext, FilesExplorerFocusCondition, ExplorerFolderContext } from '../common/files.js';
+import {
+	ExplorerFocusCondition,
+	TextFileContentProvider,
+	VIEWLET_ID,
+	ExplorerCompressedFocusContext,
+	ExplorerCompressedFirstFocusContext,
+	ExplorerCompressedLastFocusContext,
+	FilesExplorerFocusCondition,
+	ExplorerFolderContext
+} from '../common/files.js';
 import { ExplorerViewPaneContainer } from './explorerViewlet.js';
 import { IClipboardService } from '../../../../platform/clipboard/common/clipboardService.js';
 import { toErrorMessage } from '../../../../base/common/errorMessage.js';
@@ -47,7 +65,33 @@ import { IConfigurationService } from '../../../../platform/configuration/common
 import { IPaneCompositePartService } from '../../../services/panecomposite/browser/panecomposite.js';
 import { ViewContainerLocation } from '../../../common/views.js';
 import { IViewsService } from '../../../services/views/common/viewsService.js';
-import { OPEN_TO_SIDE_COMMAND_ID, COMPARE_WITH_SAVED_COMMAND_ID, SELECT_FOR_COMPARE_COMMAND_ID, ResourceSelectedForCompareContext, COMPARE_SELECTED_COMMAND_ID, COMPARE_RESOURCE_COMMAND_ID, COPY_PATH_COMMAND_ID, COPY_RELATIVE_PATH_COMMAND_ID, REVEAL_IN_EXPLORER_COMMAND_ID, OPEN_WITH_EXPLORER_COMMAND_ID, SAVE_FILE_COMMAND_ID, SAVE_FILE_WITHOUT_FORMATTING_COMMAND_ID, SAVE_FILE_AS_COMMAND_ID, SAVE_ALL_COMMAND_ID, SAVE_ALL_IN_GROUP_COMMAND_ID, SAVE_FILES_COMMAND_ID, REVERT_FILE_COMMAND_ID, REMOVE_ROOT_FOLDER_COMMAND_ID, PREVIOUS_COMPRESSED_FOLDER, NEXT_COMPRESSED_FOLDER, FIRST_COMPRESSED_FOLDER, LAST_COMPRESSED_FOLDER, NEW_UNTITLED_FILE_COMMAND_ID, NEW_UNTITLED_FILE_LABEL, NEW_FILE_COMMAND_ID } from './fileConstants.js';
+import {
+	OPEN_TO_SIDE_COMMAND_ID,
+	COMPARE_WITH_SAVED_COMMAND_ID,
+	SELECT_FOR_COMPARE_COMMAND_ID,
+	ResourceSelectedForCompareContext,
+	COMPARE_SELECTED_COMMAND_ID,
+	COMPARE_RESOURCE_COMMAND_ID,
+	COPY_PATH_COMMAND_ID,
+	COPY_RELATIVE_PATH_COMMAND_ID,
+	REVEAL_IN_EXPLORER_COMMAND_ID,
+	OPEN_WITH_EXPLORER_COMMAND_ID,
+	SAVE_FILE_COMMAND_ID,
+	SAVE_FILE_WITHOUT_FORMATTING_COMMAND_ID,
+	SAVE_FILE_AS_COMMAND_ID,
+	SAVE_ALL_COMMAND_ID,
+	SAVE_ALL_IN_GROUP_COMMAND_ID,
+	SAVE_FILES_COMMAND_ID,
+	REVERT_FILE_COMMAND_ID,
+	REMOVE_ROOT_FOLDER_COMMAND_ID,
+	PREVIOUS_COMPRESSED_FOLDER,
+	NEXT_COMPRESSED_FOLDER,
+	FIRST_COMPRESSED_FOLDER,
+	LAST_COMPRESSED_FOLDER,
+	NEW_UNTITLED_FILE_COMMAND_ID,
+	NEW_UNTITLED_FILE_LABEL,
+	NEW_FILE_COMMAND_ID
+} from './fileConstants.js';
 import { IFileDialogService } from '../../../../platform/dialogs/common/dialogs.js';
 import { RemoveRootFolderAction } from '../../../browser/actions/workspaceActions.js';
 import { OpenEditorsView } from './views/openEditorsView.js';
@@ -88,7 +132,8 @@ KeybindingsRegistry.registerCommandAndKeybindingRule({
 	mac: {
 		primary: KeyMod.WinCtrl | KeyCode.Enter
 	},
-	id: OPEN_TO_SIDE_COMMAND_ID, handler: async (accessor, resource: URI | object) => {
+	id: OPEN_TO_SIDE_COMMAND_ID,
+	handler: async (accessor, resource: URI | object) => {
 		const editorService = accessor.get(IEditorService);
 		const fileService = accessor.get(IFileService);
 		const explorerService = accessor.get(IExplorerService);
@@ -99,20 +144,24 @@ KeybindingsRegistry.registerCommandAndKeybindingRule({
 			const untitledResources = resources.filter(resource => resource.scheme === Schemas.untitled);
 			const fileResources = resources.filter(resource => resource.scheme !== Schemas.untitled);
 
-			const items = await Promise.all(fileResources.map(async resource => {
-				const item = explorerService.findClosest(resource);
-				if (item) {
-					// Explorer already resolved the item, no need to go to the file service #109780
-					return item;
-				}
+			const items = await Promise.all(
+				fileResources.map(async resource => {
+					const item = explorerService.findClosest(resource);
+					if (item) {
+						// Explorer already resolved the item, no need to go to the file service #109780
+						return item;
+					}
 
-				return await fileService.stat(resource);
-			}));
+					return await fileService.stat(resource);
+				})
+			);
 			const files = items.filter(i => !i.isDirectory);
-			const editors = files.map(f => ({
-				resource: f.resource,
-				options: { pinned: true }
-			})).concat(...untitledResources.map(untitledResource => ({ resource: untitledResource, options: { pinned: true } })));
+			const editors = files
+				.map(f => ({
+					resource: f.resource,
+					options: { pinned: true }
+				}))
+				.concat(...untitledResources.map(untitledResource => ({ resource: untitledResource, options: { pinned: true } })));
 
 			await editorService.openEditors(editors, SIDE_GROUP);
 		}
@@ -126,7 +175,8 @@ KeybindingsRegistry.registerCommandAndKeybindingRule({
 	mac: {
 		primary: KeyMod.CtrlCmd | KeyCode.DownArrow
 	},
-	id: 'explorer.openAndPassFocus', handler: async (accessor, _resource: URI | object) => {
+	id: 'explorer.openAndPassFocus',
+	handler: async (accessor, _resource: URI | object) => {
 		const editorService = accessor.get(IEditorService);
 		const explorerService = accessor.get(IExplorerService);
 		const resources = explorerService.getContext(true);
@@ -165,17 +215,27 @@ KeybindingsRegistry.registerCommandAndKeybindingRule({
 		const uri = getResourceForCommand(resource, editorService, listService);
 		if (uri && fileService.hasProvider(uri)) {
 			const name = basename(uri);
-			const editorLabel = nls.localize('modifiedLabel', "{0} (in file) ↔ {1}", name, name);
+			const editorLabel = nls.localize('modifiedLabel', '{0} (in file) ↔ {1}', name, name);
 
 			try {
 				await TextFileContentProvider.open(uri, COMPARE_WITH_SAVED_SCHEMA, editorLabel, editorService, { pinned: true });
 				// Dispose once no more diff editor is opened with the scheme
 				if (registerEditorListener) {
-					providerDisposables.push(editorService.onDidVisibleEditorsChange(() => {
-						if (!editorService.editors.some(editor => !!EditorResourceAccessor.getCanonicalUri(editor, { supportSideBySide: SideBySideEditor.SECONDARY, filterByScheme: COMPARE_WITH_SAVED_SCHEMA }))) {
-							providerDisposables = dispose(providerDisposables);
-						}
-					}));
+					providerDisposables.push(
+						editorService.onDidVisibleEditorsChange(() => {
+							if (
+								!editorService.editors.some(
+									editor =>
+										!!EditorResourceAccessor.getCanonicalUri(editor, {
+											supportSideBySide: SideBySideEditor.SECONDARY,
+											filterByScheme: COMPARE_WITH_SAVED_SCHEMA
+										})
+								)
+							) {
+								providerDisposables = dispose(providerDisposables);
+							}
+						})
+					);
 				}
 			} catch {
 				providerDisposables = dispose(providerDisposables);
@@ -201,7 +261,13 @@ CommandsRegistry.registerCommand({
 	id: COMPARE_SELECTED_COMMAND_ID,
 	handler: async (accessor, resource: URI | object) => {
 		const editorService = accessor.get(IEditorService);
-		const resources = getMultiSelectedResources(resource, accessor.get(IListService), editorService, accessor.get(IEditorGroupsService), accessor.get(IExplorerService));
+		const resources = getMultiSelectedResources(
+			resource,
+			accessor.get(IListService),
+			editorService,
+			accessor.get(IEditorGroupsService),
+			accessor.get(IExplorerService)
+		);
 
 		if (resources.length === 2) {
 			return editorService.openEditor({
@@ -230,7 +296,13 @@ CommandsRegistry.registerCommand({
 	}
 });
 
-async function resourcesToClipboard(resources: URI[], relative: boolean, clipboardService: IClipboardService, labelService: ILabelService, configurationService: IConfigurationService): Promise<void> {
+async function resourcesToClipboard(
+	resources: URI[],
+	relative: boolean,
+	clipboardService: IClipboardService,
+	labelService: ILabelService,
+	configurationService: IConfigurationService
+): Promise<void> {
 	if (resources.length) {
 		const lineDelimiter = isWindows ? '\r\n' : '\n';
 
@@ -247,7 +319,13 @@ async function resourcesToClipboard(resources: URI[], relative: boolean, clipboa
 }
 
 const copyPathCommandHandler: ICommandHandler = async (accessor, resource: unknown) => {
-	const resources = getMultiSelectedResources(resource, accessor.get(IListService), accessor.get(IEditorService), accessor.get(IEditorGroupsService), accessor.get(IExplorerService));
+	const resources = getMultiSelectedResources(
+		resource,
+		accessor.get(IListService),
+		accessor.get(IEditorService),
+		accessor.get(IEditorGroupsService),
+		accessor.get(IExplorerService)
+	);
 	await resourcesToClipboard(resources, false, accessor.get(IClipboardService), accessor.get(ILabelService), accessor.get(IConfigurationService));
 };
 
@@ -274,7 +352,13 @@ KeybindingsRegistry.registerCommandAndKeybindingRule({
 });
 
 const copyRelativePathCommandHandler: ICommandHandler = async (accessor, resource: unknown) => {
-	const resources = getMultiSelectedResources(resource, accessor.get(IListService), accessor.get(IEditorService), accessor.get(IEditorGroupsService), accessor.get(IExplorerService));
+	const resources = getMultiSelectedResources(
+		resource,
+		accessor.get(IListService),
+		accessor.get(IEditorService),
+		accessor.get(IEditorGroupsService),
+		accessor.get(IExplorerService)
+	);
 	await resourcesToClipboard(resources, true, accessor.get(IClipboardService), accessor.get(ILabelService), accessor.get(IConfigurationService));
 };
 
@@ -372,7 +456,6 @@ CommandsRegistry.registerCommand({
 // Save / Save As / Save All / Revert
 
 function expandSideBySideEditor({ groupId, editor }: IEditorIdentifier, options?: ISaveEditorsOptions): IEditorIdentifier[] {
-
 	// Special treatment for side by side editors: if the editor
 	// has 2 sides, we consider both, to support saving both sides.
 	// We only allow this when saving, not for "Save As" and not if any
@@ -385,16 +468,24 @@ function expandSideBySideEditor({ groupId, editor }: IEditorIdentifier, options?
 	// See also https://github.com/microsoft/vscode/issues/190210
 	if (
 		editor instanceof SideBySideEditorInput &&
-		!options?.saveAs && !(editor.primary.hasCapability(EditorInputCapabilities.Untitled) || editor.secondary.hasCapability(EditorInputCapabilities.Untitled)) &&
+		!options?.saveAs &&
+		!(editor.primary.hasCapability(EditorInputCapabilities.Untitled) || editor.secondary.hasCapability(EditorInputCapabilities.Untitled)) &&
 		editor.secondary.isModified()
 	) {
-		return [{ groupId, editor: editor.primary }, { groupId, editor: editor.secondary }];
+		return [
+			{ groupId, editor: editor.primary },
+			{ groupId, editor: editor.secondary }
+		];
 	}
 
 	return [{ groupId, editor }];
 }
 
-function getEditorsFromCommandArgs(accessor: ServicesAccessor, commandArgs: unknown[] | undefined, options?: ISaveEditorsOptions): IEditorIdentifier[] | undefined {
+function getEditorsFromCommandArgs(
+	accessor: ServicesAccessor,
+	commandArgs: unknown[] | undefined,
+	options?: ISaveEditorsOptions
+): IEditorIdentifier[] | undefined {
 	if (!commandArgs?.some(arg => isEditorCommandsContext(arg))) {
 		return undefined; // only respect the arguments if they contain an explicit editor context
 	}
@@ -451,7 +542,10 @@ async function saveSelectedEditors(accessor: ServicesAccessor, options?: ISaveEd
 		const resource = focusedCodeEditor.getModel()?.uri;
 
 		// Check that the resource of the model was not saved already
-		if (resource && !editors.some(({ editor }) => isEqual(EditorResourceAccessor.getCanonicalUri(editor, { supportSideBySide: SideBySideEditor.PRIMARY }), resource))) {
+		if (
+			resource &&
+			!editors.some(({ editor }) => isEqual(EditorResourceAccessor.getCanonicalUri(editor, { supportSideBySide: SideBySideEditor.PRIMARY }), resource))
+		) {
 			const model = textFileService.files.get(resource);
 			if (!model?.isReadonly()) {
 				await textFileService.save(resource, options);
@@ -482,16 +576,35 @@ async function doSaveEditors(accessor: ServicesAccessor, editors: IEditorIdentif
 		await editorService.save(editors, options);
 	} catch (error) {
 		if (!isCancellationError(error)) {
-			const actions: IAction[] = [toAction({ id: 'workbench.action.files.saveEditors', label: nls.localize('retry', "Retry"), run: () => instantiationService.invokeFunction(accessor => doSaveEditors(accessor, editors, options)) })];
-			const editorsToRevert = editors.filter(({ editor }) => !editor.hasCapability(EditorInputCapabilities.Untitled) /* all except untitled to prevent unexpected data-loss */);
+			const actions: IAction[] = [
+				toAction({
+					id: 'workbench.action.files.saveEditors',
+					label: nls.localize('retry', 'Retry'),
+					run: () => instantiationService.invokeFunction(accessor => doSaveEditors(accessor, editors, options))
+				})
+			];
+			const editorsToRevert = editors.filter(
+				({ editor }) => !editor.hasCapability(EditorInputCapabilities.Untitled) /* all except untitled to prevent unexpected data-loss */
+			);
 			if (editorsToRevert.length > 0) {
-				actions.push(toAction({ id: 'workbench.action.files.revertEditors', label: editorsToRevert.length > 1 ? nls.localize('revertAll', "Revert All") : nls.localize('revert', "Revert"), run: () => editorService.revert(editorsToRevert) }));
+				actions.push(
+					toAction({
+						id: 'workbench.action.files.revertEditors',
+						label: editorsToRevert.length > 1 ? nls.localize('revertAll', 'Revert All') : nls.localize('revert', 'Revert'),
+						run: () => editorService.revert(editorsToRevert)
+					})
+				);
 			}
 
 			notificationService.notify({
 				id: editors.map(({ editor }) => hash(editor.resource?.toString())).join(), // ensure unique notification ID per set of editor
 				severity: Severity.Error,
-				message: nls.localize({ key: 'genericSaveError', comment: ['{0} is the resource that failed to save and {1} the error message'] }, "Failed to save '{0}': {1}", editors.map(({ editor }) => editor.getName()).join(', '), toErrorMessage(error, false)),
+				message: nls.localize(
+					{ key: 'genericSaveError', comment: ['{0} is the resource that failed to save and {1} the error message'] },
+					"Failed to save '{0}': {1}",
+					editors.map(({ editor }) => editor.getName()).join(', '),
+					toErrorMessage(error, false)
+				),
 				actions: { primary: actions }
 			});
 		}
@@ -537,7 +650,9 @@ KeybindingsRegistry.registerCommandAndKeybindingRule({
 	win: { primary: KeyChord(KeyMod.CtrlCmd | KeyCode.KeyK, KeyCode.KeyS) },
 	id: SAVE_ALL_COMMAND_ID,
 	handler: accessor => {
-		return saveDirtyEditorsOfGroups(accessor, accessor.get(IEditorGroupsService).getGroups(GroupsOrder.MOST_RECENTLY_ACTIVE), { reason: SaveReason.EXPLICIT });
+		return saveDirtyEditorsOfGroups(accessor, accessor.get(IEditorGroupsService).getGroups(GroupsOrder.MOST_RECENTLY_ACTIVE), {
+			reason: SaveReason.EXPLICIT
+		});
 	}
 });
 
@@ -589,10 +704,20 @@ CommandsRegistry.registerCommand({
 		}
 
 		try {
-			await editorService.revert(editors.filter(({ editor }) => !editor.hasCapability(EditorInputCapabilities.Untitled) /* all except untitled */), { force: true });
+			await editorService.revert(
+				editors.filter(({ editor }) => !editor.hasCapability(EditorInputCapabilities.Untitled) /* all except untitled */),
+				{ force: true }
+			);
 		} catch (error) {
 			const notificationService = accessor.get(INotificationService);
-			notificationService.error(nls.localize('genericRevertError', "Failed to revert '{0}': {1}", editors.map(({ editor }) => editor.getName()).join(', '), toErrorMessage(error, false)));
+			notificationService.error(
+				nls.localize(
+					'genericRevertError',
+					"Failed to revert '{0}': {1}",
+					editors.map(({ editor }) => editor.getName()).join(', '),
+					toErrorMessage(error, false)
+				)
+			);
 		}
 	}
 });
@@ -603,8 +728,14 @@ CommandsRegistry.registerCommand({
 		const contextService = accessor.get(IWorkspaceContextService);
 		const uriIdentityService = accessor.get(IUriIdentityService);
 		const workspace = contextService.getWorkspace();
-		const resources = getMultiSelectedResources(resource, accessor.get(IListService), accessor.get(IEditorService), accessor.get(IEditorGroupsService), accessor.get(IExplorerService)).filter(resource =>
-			workspace.folders.some(folder => uriIdentityService.extUri.isEqual(folder.uri, resource)) // Need to verify resources are workspaces since multi selection can trigger this command on some non workspace resources
+		const resources = getMultiSelectedResources(
+			resource,
+			accessor.get(IListService),
+			accessor.get(IEditorService),
+			accessor.get(IEditorGroupsService),
+			accessor.get(IExplorerService)
+		).filter(
+			resource => workspace.folders.some(folder => uriIdentityService.extUri.isEqual(folder.uri, resource)) // Need to verify resources are workspaces since multi selection can trigger this command on some non workspace resources
 		);
 
 		if (resources.length === 0) {
@@ -699,7 +830,11 @@ KeybindingsRegistry.registerCommandAndKeybindingRule({
 KeybindingsRegistry.registerCommandAndKeybindingRule({
 	weight: KeybindingWeight.WorkbenchContrib,
 	when: null,
-	primary: isWeb ? (isWindows ? KeyChord(KeyMod.CtrlCmd | KeyCode.KeyK, KeyCode.KeyN) : KeyMod.CtrlCmd | KeyMod.Alt | KeyCode.KeyN) : KeyMod.CtrlCmd | KeyCode.KeyN,
+	primary: isWeb
+		? isWindows
+			? KeyChord(KeyMod.CtrlCmd | KeyCode.KeyK, KeyCode.KeyN)
+			: KeyMod.CtrlCmd | KeyMod.Alt | KeyCode.KeyN
+		: KeyMod.CtrlCmd | KeyCode.KeyN,
 	secondary: isWeb ? [KeyMod.CtrlCmd | KeyCode.KeyN] : undefined,
 	id: NEW_UNTITLED_FILE_COMMAND_ID,
 	metadata: {
@@ -733,7 +868,7 @@ KeybindingsRegistry.registerCommandAndKeybindingRule({
 				pinned: true
 			},
 			languageId: args?.languageId,
-			untitledOrigin: 'newFileCommand',
+			untitledOrigin: 'newFileCommand'
 		});
 	}
 });
@@ -745,7 +880,7 @@ CommandsRegistry.registerCommand({
 		const dialogService = accessor.get(IFileDialogService);
 		const fileService = accessor.get(IFileService);
 
-		const createFileLocalized = nls.localize('newFileCommand.saveLabel', "Create File");
+		const createFileLocalized = nls.localize('newFileCommand.saveLabel', 'Create File');
 		const defaultFileUri = joinPath(await dialogService.defaultFilePath(), args?.fileName ?? 'Untitled.txt');
 
 		const saveUri = await dialogService.showSaveDialog({ saveLabel: createFileLocalized, title: createFileLocalized, defaultUri: defaultFileUri });
@@ -762,7 +897,7 @@ CommandsRegistry.registerCommand({
 				override: args?.viewType,
 				pinned: true
 			},
-			languageId: args?.languageId,
+			languageId: args?.languageId
 		});
 	}
 });

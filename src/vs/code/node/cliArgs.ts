@@ -13,7 +13,8 @@ export function combineUriFlags(args: string[]): string[] {
 	const result: string[] = [];
 	for (let i = 0; i < args.length; i++) {
 		const arg = args[i];
-		if (arg === '--') { // end-of-options marker: copy the rest verbatim
+		if (arg === '--') {
+			// end-of-options marker: copy the rest verbatim
 			result.push(...args.slice(i));
 			break;
 		}

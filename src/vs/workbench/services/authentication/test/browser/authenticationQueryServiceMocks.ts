@@ -5,7 +5,13 @@
 
 import { Emitter } from '../../../../../base/common/event.js';
 import { Disposable, IDisposable } from '../../../../../base/common/lifecycle.js';
-import { AuthenticationSession, AuthenticationSessionAccount, IAuthenticationProvider, IAuthenticationService, IAuthenticationExtensionsService } from '../../common/authentication.js';
+import {
+	AuthenticationSession,
+	AuthenticationSessionAccount,
+	IAuthenticationProvider,
+	IAuthenticationService,
+	IAuthenticationExtensionsService
+} from '../../common/authentication.js';
 import { IAuthenticationUsageService } from '../../browser/authenticationUsageService.js';
 import { IAuthenticationMcpUsageService } from '../../browser/authenticationMcpUsageService.js';
 import { IAuthenticationAccessService } from '../../browser/authenticationAccessService.js';
@@ -127,8 +133,10 @@ export class TestUsageService extends BaseTestService implements IAuthentication
 	}
 
 	// Stub implementations for missing methods
-	async initializeExtensionUsageCache(): Promise<void> { }
-	async extensionUsesAuth(extensionId: string): Promise<boolean> { return false; }
+	async initializeExtensionUsageCache(): Promise<void> {}
+	async extensionUsesAuth(extensionId: string): Promise<boolean> {
+		return false;
+	}
 }
 
 export class TestMcpUsageService extends BaseTestService implements IAuthenticationMcpUsageService {
@@ -153,8 +161,10 @@ export class TestMcpUsageService extends BaseTestService implements IAuthenticat
 	}
 
 	// Stub implementations for missing methods
-	async initializeUsageCache(): Promise<void> { }
-	async hasUsedAuth(mcpServerId: string): Promise<boolean> { return false; }
+	async initializeUsageCache(): Promise<void> {}
+	async hasUsedAuth(mcpServerId: string): Promise<boolean> {
+		return false;
+	}
 }
 
 export class TestAccessService extends BaseTestService implements IAuthenticationAccessService {
@@ -281,25 +291,37 @@ export class TestExtensionsService extends TestPreferencesService implements IAu
 	declare readonly _serviceBrand: undefined;
 
 	// Stub implementations for methods we don't test
-	updateSessionPreference(): void { }
-	getSessionPreference(): string | undefined { return undefined; }
-	removeSessionPreference(): void { }
-	selectSession(): Promise<any> { return Promise.resolve(createSession()); }
-	requestSessionAccess(): void { }
-	requestNewSession(): Promise<void> { return Promise.resolve(); }
-	async updateNewSessionRequests(): Promise<void> { }
+	updateSessionPreference(): void {}
+	getSessionPreference(): string | undefined {
+		return undefined;
+	}
+	removeSessionPreference(): void {}
+	selectSession(): Promise<any> {
+		return Promise.resolve(createSession());
+	}
+	requestSessionAccess(): void {}
+	requestNewSession(): Promise<void> {
+		return Promise.resolve();
+	}
+	async updateNewSessionRequests(): Promise<void> {}
 }
 
 export class TestMcpService extends TestPreferencesService implements IAuthenticationMcpService {
 	declare readonly _serviceBrand: undefined;
 
 	// Stub implementations for methods we don't test
-	updateSessionPreference(): void { }
-	getSessionPreference(): string | undefined { return undefined; }
-	removeSessionPreference(): void { }
-	selectSession(): Promise<any> { return Promise.resolve(createSession()); }
-	requestSessionAccess(): void { }
-	requestNewSession(): Promise<void> { return Promise.resolve(); }
+	updateSessionPreference(): void {}
+	getSessionPreference(): string | undefined {
+		return undefined;
+	}
+	removeSessionPreference(): void {}
+	selectSession(): Promise<any> {
+		return Promise.resolve(createSession());
+	}
+	requestSessionAccess(): void {}
+	requestNewSession(): Promise<void> {
+		return Promise.resolve();
+	}
 }
 
 /**
@@ -346,21 +368,45 @@ export class TestAuthenticationService extends BaseTestService implements IAuthe
 	}
 
 	// All other methods are stubs since we don't test them
-	get declaredProviders(): any[] { return []; }
-	isDynamicAuthenticationProvider(): boolean { return false; }
-	async getSessions(): Promise<readonly AuthenticationSession[]> { return []; }
-	async createSession(): Promise<AuthenticationSession> { return createSession(); }
-	async removeSession(): Promise<void> { }
-	manageTrustedExtensionsForAccount(): void { }
-	async removeAccountSessions(): Promise<void> { }
-	registerDeclaredAuthenticationProvider(): void { }
-	unregisterDeclaredAuthenticationProvider(): void { }
-	unregisterAuthenticationProvider(): void { }
-	registerAuthenticationProviderHostDelegate(): IDisposable { return { dispose: () => { } }; }
-	createDynamicAuthenticationProvider(..._args: Parameters<IAuthenticationService['createDynamicAuthenticationProvider']>): Promise<IAuthenticationProvider | undefined> { return Promise.resolve(undefined); }
-	createOrGetXaaProvider(): Promise<string | undefined> { return Promise.resolve(undefined); }
-	async requestNewSession(): Promise<AuthenticationSession> { return createSession(); }
-	async getSession(): Promise<AuthenticationSession | undefined> { return createSession(); }
-	getOrActivateProviderIdForServer(): Promise<string | undefined> { return Promise.resolve(undefined); }
-	supportsHeimdallConnection(): boolean { return false; }
+	get declaredProviders(): any[] {
+		return [];
+	}
+	isDynamicAuthenticationProvider(): boolean {
+		return false;
+	}
+	async getSessions(): Promise<readonly AuthenticationSession[]> {
+		return [];
+	}
+	async createSession(): Promise<AuthenticationSession> {
+		return createSession();
+	}
+	async removeSession(): Promise<void> {}
+	manageTrustedExtensionsForAccount(): void {}
+	async removeAccountSessions(): Promise<void> {}
+	registerDeclaredAuthenticationProvider(): void {}
+	unregisterDeclaredAuthenticationProvider(): void {}
+	unregisterAuthenticationProvider(): void {}
+	registerAuthenticationProviderHostDelegate(): IDisposable {
+		return { dispose: () => {} };
+	}
+	createDynamicAuthenticationProvider(
+		..._args: Parameters<IAuthenticationService['createDynamicAuthenticationProvider']>
+	): Promise<IAuthenticationProvider | undefined> {
+		return Promise.resolve(undefined);
+	}
+	createOrGetXaaProvider(): Promise<string | undefined> {
+		return Promise.resolve(undefined);
+	}
+	async requestNewSession(): Promise<AuthenticationSession> {
+		return createSession();
+	}
+	async getSession(): Promise<AuthenticationSession | undefined> {
+		return createSession();
+	}
+	getOrActivateProviderIdForServer(): Promise<string | undefined> {
+		return Promise.resolve(undefined);
+	}
+	supportsHeimdallConnection(): boolean {
+		return false;
+	}
 }

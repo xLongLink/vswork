@@ -32,10 +32,7 @@ export class LineRange {
 			return [a];
 		}
 		if (a.startLineNumber < b.startLineNumber && b.endLineNumberExclusive < a.endLineNumberExclusive) {
-			return [
-				new LineRange(a.startLineNumber, b.startLineNumber),
-				new LineRange(b.endLineNumberExclusive, a.endLineNumberExclusive)
-			];
+			return [new LineRange(a.startLineNumber, b.startLineNumber), new LineRange(b.endLineNumberExclusive, a.endLineNumberExclusive)];
 		} else if (b.startLineNumber <= a.startLineNumber && a.endLineNumberExclusive <= b.endLineNumberExclusive) {
 			return [];
 		} else if (b.endLineNumberExclusive < a.endLineNumberExclusive) {
@@ -89,10 +86,7 @@ export class LineRange {
 	 */
 	public readonly endLineNumberExclusive: number;
 
-	constructor(
-		startLineNumber: number,
-		endLineNumberExclusive: number,
-	) {
+	constructor(startLineNumber: number, endLineNumberExclusive: number) {
 		if (startLineNumber > endLineNumberExclusive) {
 			throw new BugIndicatingError(`startLineNumber ${startLineNumber} cannot be after endLineNumberExclusive ${endLineNumberExclusive}`);
 		}
@@ -140,10 +134,7 @@ export class LineRange {
 	 * Creates a line range that combines this and the given line range.
 	 */
 	public join(other: LineRange): LineRange {
-		return new LineRange(
-			Math.min(this.startLineNumber, other.startLineNumber),
-			Math.max(this.endLineNumberExclusive, other.endLineNumberExclusive)
-		);
+		return new LineRange(Math.min(this.startLineNumber, other.startLineNumber), Math.max(this.endLineNumberExclusive, other.endLineNumberExclusive));
 	}
 
 	public toString(): string {
@@ -184,7 +175,7 @@ export class LineRange {
 
 	/**
 	 * @deprecated Using this function is discouraged because it might lead to bugs: The end position is not guaranteed to be a valid position!
-	*/
+	 */
 	public toExclusiveRange(): Range {
 		return new Range(this.startLineNumber, 1, this.endLineNumberExclusive, 1);
 	}
@@ -239,15 +230,11 @@ export class LineRange {
 	}
 
 	public addMargin(marginTop: number, marginBottom: number): LineRange {
-		return new LineRange(
-			this.startLineNumber - marginTop,
-			this.endLineNumberExclusive + marginBottom
-		);
+		return new LineRange(this.startLineNumber - marginTop, this.endLineNumberExclusive + marginBottom);
 	}
 }
 
 export type ISerializedLineRange = [startLineNumber: number, endLineNumberExclusive: number];
-
 
 export class LineRangeSet {
 	constructor(
@@ -256,8 +243,7 @@ export class LineRangeSet {
 		 * No two line ranges are touching or intersecting.
 		 */
 		private readonly _normalizedRanges: LineRange[] = []
-	) {
-	}
+	) {}
 
 	get ranges(): readonly LineRange[] {
 		return this._normalizedRanges;

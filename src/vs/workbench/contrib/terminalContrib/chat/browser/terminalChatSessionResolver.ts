@@ -38,7 +38,7 @@ export function getTerminalChatSessionMeta(shellType: string | undefined, os: Op
 	return withChatSurfaceMeta(undefined, {
 		surface: 'terminal',
 		shellType,
-		osName: getOperatingSystemName(os),
+		osName: getOperatingSystemName(os)
 	})!;
 }
 
@@ -60,8 +60,8 @@ export class TerminalChatSessionResolver implements ITerminalChatSessionResolver
 	constructor(
 		@IChatSessionsService private readonly _chatSessionsService: IChatSessionsService,
 		@IChatService private readonly _chatService: IChatService,
-		@IConfigurationService private readonly _configurationService: IConfigurationService,
-	) { }
+		@IConfigurationService private readonly _configurationService: IConfigurationService
+	) {}
 
 	async resolve(token: CancellationToken, shellType: string | undefined, os: OperatingSystem): Promise<ITerminalChatSessionResolution | undefined> {
 		if (token.isCancellationRequested) {
@@ -74,12 +74,18 @@ export class TerminalChatSessionResolver implements ITerminalChatSessionResolver
 		const contribution = agentHostEnabled ? this._chatSessionsService.getChatSessionContribution(SessionType.AgentHostCopilot) : undefined;
 		if (contribution?.locations?.includes(ChatAgentLocation.Terminal)) {
 			try {
-				const item = await this._chatSessionsService.createNewChatSessionItem(SessionType.AgentHostCopilot, {
-					prompt: '',
-					isEphemeral: true,
-					_meta: meta,
-				}, token);
-				modelRef = item && await this._chatService.acquireOrLoadSession(item.resource, ChatAgentLocation.Terminal, token, 'TerminalChatSessionResolver#resolve');
+				const item = await this._chatSessionsService.createNewChatSessionItem(
+					SessionType.AgentHostCopilot,
+					{
+						prompt: '',
+						isEphemeral: true,
+						_meta: meta
+					},
+					token
+				);
+				modelRef =
+					item &&
+					(await this._chatService.acquireOrLoadSession(item.resource, ChatAgentLocation.Terminal, token, 'TerminalChatSessionResolver#resolve'));
 			} catch (error) {
 				if (isCancellationError(error) || token.isCancellationRequested) {
 					throw error;

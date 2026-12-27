@@ -33,14 +33,14 @@ suite('Chat Pet Achievement Contributions', () => {
 			filename: `${id}.md`,
 			source: 'user',
 			promptType: section,
-			disabled: false,
+			disabled: false
 		};
 	}
 
 	function mcpServer(id: string): IWorkbenchMcpServer {
-		return new class extends mock<IWorkbenchMcpServer>() {
+		return new (class extends mock<IWorkbenchMcpServer>() {
 			override readonly id = id;
-		}();
+		})();
 	}
 
 	test('defers observation until enabled and unlocks only added customization identities', async () => {
@@ -50,13 +50,13 @@ suite('Chat Pet Achievement Contributions', () => {
 		const mcpLoaded = new DeferredPromise<void>();
 		const mcpChanged = disposables.add(new Emitter<IWorkbenchMcpServer | undefined>());
 		const activeSessionResource = observableValue('activeSessionResource', URI.parse('test://session/one'));
-		let activeSource = new class extends mock<IAICustomizationItemSource>() { }();
+		let activeSource = new (class extends mock<IAICustomizationItemSource>() {})();
 		let servers: IWorkbenchMcpServer[] = [];
 		let getItemsCalls = 0;
 		let queryLocalCalls = 0;
 		const unlockedAchievements = observableValue<readonly ChatPetAchievementId[]>('unlockedAchievements', []);
 		const unlocked: ChatPetAchievementId[] = [];
-		const itemsModel = new class extends mock<IAICustomizationItemsModel>() {
+		const itemsModel = new (class extends mock<IAICustomizationItemsModel>() {
 			override getItems(section: ItemsModelSection) {
 				getItemsCalls++;
 				return section === AICustomizationManagementSection.Skills ? skills : instructions;
@@ -67,12 +67,12 @@ suite('Chat Pet Achievement Contributions', () => {
 			override whenSectionLoaded(): Promise<void> {
 				return customizationsLoaded.p;
 			}
-		}();
-		const customizationHarnessService = new class extends mock<ICustomizationHarnessService>() {
+		})();
+		const customizationHarnessService = new (class extends mock<ICustomizationHarnessService>() {
 			override readonly activeSessionResource = activeSessionResource;
 			override readonly availableHarnesses = constObservable([]);
-		}();
-		const mcpWorkbenchService = new class extends mock<IMcpWorkbenchService>() {
+		})();
+		const mcpWorkbenchService = new (class extends mock<IMcpWorkbenchService>() {
 			override readonly onChange = mcpChanged.event;
 			override readonly onReset = Event.None;
 			override get local(): readonly IWorkbenchMcpServer[] {
@@ -83,9 +83,9 @@ suite('Chat Pet Achievement Contributions', () => {
 				await mcpLoaded.p;
 				return servers;
 			}
-		}();
+		})();
 		const enabled = observableValue('enabled', false);
-		const chatPetService = new class extends mock<IChatPetService>() {
+		const chatPetService = new (class extends mock<IChatPetService>() {
 			override readonly enabled = enabled;
 			override readonly unlockedAchievements = unlockedAchievements;
 			override unlockAchievement(id: ChatPetAchievementId): boolean {
@@ -93,15 +93,11 @@ suite('Chat Pet Achievement Contributions', () => {
 				unlockedAchievements.set([...unlocked], undefined);
 				return true;
 			}
-		}();
-		const logService = new class extends mock<ILogService>() { }();
-		disposables.add(new ChatPetCustomizationAchievementContribution(
-			chatPetService,
-			itemsModel,
-			customizationHarnessService,
-			mcpWorkbenchService,
-			logService,
-		));
+		})();
+		const logService = new (class extends mock<ILogService>() {})();
+		disposables.add(
+			new ChatPetCustomizationAchievementContribution(chatPetService, itemsModel, customizationHarnessService, mcpWorkbenchService, logService)
+		);
 
 		skills.set([customization('existing-skill', PromptsType.skill)], undefined);
 		instructions.set([customization('existing-instructions', PromptsType.instructions)], undefined);
@@ -113,7 +109,7 @@ suite('Chat Pet Achievement Contributions', () => {
 		await timeout(0);
 		const startupUnlocks = [...unlocked];
 
-		activeSource = new class extends mock<IAICustomizationItemSource>() { }();
+		activeSource = new (class extends mock<IAICustomizationItemSource>() {})();
 		activeSessionResource.set(URI.parse('test://session/two'), undefined);
 		skills.set([customization('other-existing-skill', PromptsType.skill)], undefined);
 		instructions.set([customization('other-existing-instructions', PromptsType.instructions)], undefined);
@@ -124,48 +120,44 @@ suite('Chat Pet Achievement Contributions', () => {
 		const enablementChangeUnlocks = [...unlocked];
 		servers = [servers[0], mcpServer('new-disabled-server')];
 		mcpChanged.fire(servers[1]);
-		skills.set([
-			customization('other-existing-skill', PromptsType.skill),
-			customization('new-skill', PromptsType.skill),
-		], undefined);
-		instructions.set([
-			customization('other-existing-instructions', PromptsType.instructions),
-			customization('new-instructions', PromptsType.instructions),
-		], undefined);
+		skills.set([customization('other-existing-skill', PromptsType.skill), customization('new-skill', PromptsType.skill)], undefined);
+		instructions.set(
+			[customization('other-existing-instructions', PromptsType.instructions), customization('new-instructions', PromptsType.instructions)],
+			undefined
+		);
 
-		assert.deepStrictEqual({
-			callsBeforeEnablement,
-			callsAfterEnablement: { getItemsCalls, queryLocalCalls },
-			startupUnlocks,
-			sourceSwitchUnlocks,
-			enablementChangeUnlocks,
-			unlocked,
-		}, {
-			callsBeforeEnablement: { getItemsCalls: 0, queryLocalCalls: 0 },
-			callsAfterEnablement: { getItemsCalls: 2, queryLocalCalls: 1 },
-			startupUnlocks: [],
-			sourceSwitchUnlocks: [],
-			enablementChangeUnlocks: [],
-			unlocked: [
-				ChatPetAchievementIds.McpServerPresent,
-				ChatPetAchievementIds.CustomSkillPresent,
-				ChatPetAchievementIds.InstructionPresent,
-			],
-		});
+		assert.deepStrictEqual(
+			{
+				callsBeforeEnablement,
+				callsAfterEnablement: { getItemsCalls, queryLocalCalls },
+				startupUnlocks,
+				sourceSwitchUnlocks,
+				enablementChangeUnlocks,
+				unlocked
+			},
+			{
+				callsBeforeEnablement: { getItemsCalls: 0, queryLocalCalls: 0 },
+				callsAfterEnablement: { getItemsCalls: 2, queryLocalCalls: 1 },
+				startupUnlocks: [],
+				sourceSwitchUnlocks: [],
+				enablementChangeUnlocks: [],
+				unlocked: [ChatPetAchievementIds.McpServerPresent, ChatPetAchievementIds.CustomSkillPresent, ChatPetAchievementIds.InstructionPresent]
+			}
+		);
 	});
 
 	test('unlocks Let it cook only for explicit keep-edit commands', () => {
 		const onDidExecuteCommand = disposables.add(new Emitter<ICommandEvent>());
 		const attemptedUnlocks: ChatPetAchievementId[] = [];
-		const commandService = new class extends mock<ICommandService>() {
+		const commandService = new (class extends mock<ICommandService>() {
 			override readonly onDidExecuteCommand = onDidExecuteCommand.event;
-		}();
-		const chatPetService = new class extends mock<IChatPetService>() {
+		})();
+		const chatPetService = new (class extends mock<IChatPetService>() {
 			override unlockAchievement(id: ChatPetAchievementId): boolean {
 				attemptedUnlocks.push(id);
 				return true;
 			}
-		}();
+		})();
 		disposables.add(new ChatPetEditingAchievementContribution(commandService, chatPetService));
 
 		for (const commandId of [
@@ -177,7 +169,7 @@ suite('Chat Pet Achievement Contributions', () => {
 			'chatEditing.multidiff.acceptAllFiles',
 			'_chat.editSessions.accept',
 			'chatEditing.discardFile',
-			'chatEditor.action.reject',
+			'chatEditor.action.reject'
 		]) {
 			onDidExecuteCommand.fire({ commandId, args: [] });
 		}
@@ -188,15 +180,15 @@ suite('Chat Pet Achievement Contributions', () => {
 	test('unlocks review and copy achievements only for their explicit commands', () => {
 		const onDidExecuteCommand = disposables.add(new Emitter<ICommandEvent>());
 		const attemptedUnlocks: ChatPetAchievementId[] = [];
-		const commandService = new class extends mock<ICommandService>() {
+		const commandService = new (class extends mock<ICommandService>() {
 			override readonly onDidExecuteCommand = onDidExecuteCommand.event;
-		}();
-		const chatPetService = new class extends mock<IChatPetService>() {
+		})();
+		const chatPetService = new (class extends mock<IChatPetService>() {
 			override unlockAchievement(id: ChatPetAchievementId): boolean {
 				attemptedUnlocks.push(id);
 				return true;
 			}
-		}();
+		})();
 		disposables.add(new ChatPetEditingAchievementContribution(commandService, chatPetService));
 
 		for (const commandId of [
@@ -210,14 +202,14 @@ suite('Chat Pet Achievement Contributions', () => {
 			'workbench.action.chat.copyFinalResponse',
 			'workbench.action.chat.copyCodeBlock',
 			'workbench.action.chat.copyKatexMathSource',
-			'chatEditing.discardAllFiles',
+			'chatEditing.discardAllFiles'
 		]) {
 			onDidExecuteCommand.fire({ commandId, args: [] });
 		}
 
 		assert.deepStrictEqual(attemptedUnlocks, [
 			...Array(5).fill(ChatPetAchievementIds.AgentChangesReviewed),
-			...Array(4).fill(ChatPetAchievementIds.UsefulOutputCopied),
+			...Array(4).fill(ChatPetAchievementIds.UsefulOutputCopied)
 		]);
 	});
 });

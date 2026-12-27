@@ -43,7 +43,6 @@ interface ILastKnownVersion {
  * Displays post-update call-to-action widget after a version change is detected.
  */
 export class PostUpdateWidgetContribution extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.postUpdateWidget';
 
 	private static idCounter = 0;
@@ -60,7 +59,7 @@ export class PostUpdateWidgetContribution extends Disposable implements IWorkben
 		@IProductService private readonly productService: IProductService,
 		@IRequestService private readonly requestService: IRequestService,
 		@IStorageService private readonly storageService: IStorageService,
-		@ITelemetryService private readonly telemetryService: ITelemetryService,
+		@ITelemetryService private readonly telemetryService: ITelemetryService
 	) {
 		super();
 
@@ -73,7 +72,7 @@ export class PostUpdateWidgetContribution extends Disposable implements IWorkben
 	}
 
 	private async tryShowOnStartup() {
-		if (!await this.hostService.hadLastFocus()) {
+		if (!(await this.hostService.hadLastFocus())) {
 			return;
 		}
 
@@ -104,19 +103,22 @@ export class PostUpdateWidgetContribution extends Disposable implements IWorkben
 		const maxWidth = 420;
 		const x = Math.max(clientWidth - maxWidth - 80, 16);
 
-		this.hoverService.showInstantHover({
-			content: this.buildContent(info, contentDisposables),
-			target: {
-				targetElements: [target],
-				x,
-				y: 40,
-				dispose: () => contentDisposables.dispose()
+		this.hoverService.showInstantHover(
+			{
+				content: this.buildContent(info, contentDisposables),
+				target: {
+					targetElements: [target],
+					x,
+					y: 40,
+					dispose: () => contentDisposables.dispose()
+				},
+				additionalClasses: ['post-update-widget-hover'],
+				persistence: { sticky: true },
+				appearance: { showPointer: false, compact: true, maxHeightRatio: 1 },
+				trapFocus: true
 			},
-			additionalClasses: ['post-update-widget-hover'],
-			persistence: { sticky: true },
-			appearance: { showPointer: false, compact: true, maxHeightRatio: 1 },
-			trapFocus: true,
-		}, true);
+			true
+		);
 	}
 
 	private async getUpdateInfo(input?: string | null): Promise<IParsedUpdateInfoInput | undefined> {
@@ -125,7 +127,7 @@ export class PostUpdateWidgetContribution extends Disposable implements IWorkben
 				const url = getUpdateInfoUrl(this.productService.version);
 				const context = await this.requestService.request({ url, callSite: 'postUpdateWidget' }, CancellationToken.None);
 				input = await asTextOrError(context);
-			} catch { }
+			} catch {}
 		}
 
 		if (!input) {
@@ -135,12 +137,15 @@ export class PostUpdateWidgetContribution extends Disposable implements IWorkben
 		let info = parseUpdateInfoInput(input);
 		if (!info?.buttons?.length) {
 			info = {
-				...info, buttons: [{
-					label: localize('postUpdate.releaseNotes', "Release Notes"),
-					commandId: ShowCurrentReleaseNotesActionId,
-					args: [this.productService.version],
-					style: 'secondary'
-				}]
+				...info,
+				buttons: [
+					{
+						label: localize('postUpdate.releaseNotes', 'Release Notes'),
+						commandId: ShowCurrentReleaseNotesActionId,
+						args: [this.productService.version],
+						style: 'secondary'
+					}
+				]
 			};
 		}
 
@@ -167,12 +172,14 @@ export class PostUpdateWidgetContribution extends Disposable implements IWorkben
 
 		// Close button is a sibling of the banner so it isn't a focusable descendant of an aria-hidden region.
 		const closeButton = dom.append(container, dom.$('button.banner-close')) as HTMLButtonElement;
-		closeButton.setAttribute('aria-label', localize('postUpdate.close', "Close"));
+		closeButton.setAttribute('aria-label', localize('postUpdate.close', 'Close'));
 		const closeIcon = dom.append(closeButton, dom.$(ThemeIcon.asCSSSelector(Codicon.close)));
 		closeIcon.setAttribute('aria-hidden', 'true');
-		disposables.add(dom.addDisposableListener(closeButton, 'click', () => {
-			this.hoverService.hideHover(true);
-		}));
+		disposables.add(
+			dom.addDisposableListener(closeButton, 'click', () => {
+				this.hoverService.hideHover(true);
+			})
+		);
 
 		// Body
 		const body = dom.append(container, dom.$('.body'));
@@ -186,7 +193,7 @@ export class PostUpdateWidgetContribution extends Disposable implements IWorkben
 		// Title
 		const titleEl = dom.append(body, dom.$('.title'));
 		titleEl.id = titleId;
-		titleEl.textContent = title ?? localize('postUpdate.title', "New in {0}", this.productService.version);
+		titleEl.textContent = title ?? localize('postUpdate.title', 'New in {0}', this.productService.version);
 
 		// Features (preferred) or markdown body
 		if (features?.length) {
@@ -205,33 +212,39 @@ export class PostUpdateWidgetContribution extends Disposable implements IWorkben
 				featureTitle.textContent = feature.title;
 				const featureDescription = dom.append(text, dom.$('.feature-description'));
 				// Render description as markdown so it can include inline links and emphasis.
-				const rendered = disposables.add(this.markdownRendererService.render(
-					new MarkdownString(feature.description, {
+				const rendered = disposables.add(
+					this.markdownRendererService.render(
+						new MarkdownString(feature.description, {
+							isTrusted: true,
+							supportThemeIcons: true
+						}),
+						{
+							actionHandler: (link, mdStr) => {
+								openLinkFromMarkdown(this.openerService, link, mdStr.isTrusted);
+								this.hoverService.hideHover(true);
+							}
+						}
+					)
+				);
+				featureDescription.appendChild(rendered.element);
+			}
+		} else if (markdown) {
+			const markdownContainer = dom.append(body, dom.$('.update-markdown'));
+			const rendered = disposables.add(
+				this.markdownRendererService.render(
+					new MarkdownString(markdown, {
 						isTrusted: true,
-						supportThemeIcons: true,
+						supportHtml: true,
+						supportThemeIcons: true
 					}),
 					{
 						actionHandler: (link, mdStr) => {
 							openLinkFromMarkdown(this.openerService, link, mdStr.isTrusted);
 							this.hoverService.hideHover(true);
-						},
-					}));
-				featureDescription.appendChild(rendered.element);
-			}
-		} else if (markdown) {
-			const markdownContainer = dom.append(body, dom.$('.update-markdown'));
-			const rendered = disposables.add(this.markdownRendererService.render(
-				new MarkdownString(markdown, {
-					isTrusted: true,
-					supportHtml: true,
-					supportThemeIcons: true,
-				}),
-				{
-					actionHandler: (link, mdStr) => {
-						openLinkFromMarkdown(this.openerService, link, mdStr.isTrusted);
-						this.hoverService.hideHover(true);
-					},
-				}));
+						}
+					}
+				)
+			);
 			markdownContainer.appendChild(rendered.element);
 		}
 
@@ -259,15 +272,20 @@ export class PostUpdateWidgetContribution extends Disposable implements IWorkben
 					button.classList.add('update-button-full-width');
 				}
 
-				disposables.add(dom.addDisposableListener(button, 'click', () => {
-					this.telemetryService.publicLog2<WorkbenchActionExecutedEvent, WorkbenchActionExecutedClassification>(
-						'workbenchActionExecuted',
-						{ id: commandId, from: 'postUpdateWidget' }
-					);
+				disposables.add(
+					dom.addDisposableListener(button, 'click', () => {
+						this.telemetryService.publicLog2<WorkbenchActionExecutedEvent, WorkbenchActionExecutedClassification>('workbenchActionExecuted', {
+							id: commandId,
+							from: 'postUpdateWidget'
+						});
 
-					void this.commandService.executeCommand(commandId, ...(commandId === ShowCurrentReleaseNotesActionId ? [args?.[0], PostUpdateReleaseNotesSource] : args ?? []));
-					this.hoverService.hideHover(true);
-				}));
+						void this.commandService.executeCommand(
+							commandId,
+							...(commandId === ShowCurrentReleaseNotesActionId ? [args?.[0], PostUpdateReleaseNotesSource] : (args ?? []))
+						);
+						this.hoverService.hideHover(true);
+					})
+				);
 			}
 		}
 
@@ -278,12 +296,12 @@ export class PostUpdateWidgetContribution extends Disposable implements IWorkben
 		let from: ILastKnownVersion | undefined;
 		try {
 			from = this.storageService.getObject(LAST_KNOWN_VERSION_KEY, StorageScope.APPLICATION);
-		} catch { }
+		} catch {}
 
 		const to: ILastKnownVersion = {
 			version: this.productService.version,
 			commit: this.productService.commit,
-			timestamp: Date.now(),
+			timestamp: Date.now()
 		};
 
 		if (from?.commit === to.commit) {

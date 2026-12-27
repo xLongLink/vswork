@@ -29,7 +29,7 @@ export function registerRemoteContributions() {
 						cwd = canonicalUri;
 					}
 				}
-			} catch { }
+			} catch {}
 			if (!cwd) {
 				cwd = nativeEnvironmentService.userHome;
 			}

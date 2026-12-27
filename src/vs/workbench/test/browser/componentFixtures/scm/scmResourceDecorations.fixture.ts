@@ -56,7 +56,7 @@ const fixtureResources: readonly SCMDecorationFixture[] = [
 	{ resource: deletedResource, fileKind: FileKind.FILE },
 	{ resource: renamedResource, fileKind: FileKind.FILE },
 	{ resource: readOnlyResource, fileKind: FileKind.FILE },
-	{ resource: bubbledParentResource, fileKind: FileKind.FOLDER },
+	{ resource: bubbledParentResource, fileKind: FileKind.FOLDER }
 ];
 
 const mixedFixtureResources: readonly SCMDecorationFixture[] = [
@@ -64,7 +64,7 @@ const mixedFixtureResources: readonly SCMDecorationFixture[] = [
 	{ resource: diagnosticsResource, fileKind: FileKind.FILE, structuralChange: 'modified' },
 	{ resource: addedResource, fileKind: FileKind.FILE, structuralChange: 'added' },
 	{ resource: deletedResource, fileKind: FileKind.FILE, structuralChange: 'deleted' },
-	{ resource: renamedResource, fileKind: FileKind.FILE, structuralChange: 'renamed' },
+	{ resource: renamedResource, fileKind: FileKind.FILE, structuralChange: 'renamed' }
 ];
 
 const fixtureDecorations = new Map<string, IDecorationData>([
@@ -75,35 +75,38 @@ const fixtureDecorations = new Map<string, IDecorationData>([
 	[deletedResource.toString(), { letter: 'D', tooltip: 'Deleted', color: 'gitDecoration.deletedResourceForeground', strikethrough: true }],
 	[renamedResource.toString(), { letter: 'R', tooltip: 'Renamed', color: 'gitDecoration.renamedResourceForeground' }],
 	[readOnlyResource.toString(), { letter: Codicon.lockSmall, tooltip: 'Read-only', color: 'gitDecoration.deletedResourceForeground' }],
-	[bubbledChildResource.toString(), { letter: 'M', tooltip: 'Modified child', color: 'gitDecoration.modifiedResourceForeground', bubble: true }],
+	[bubbledChildResource.toString(), { letter: 'M', tooltip: 'Modified child', color: 'gitDecoration.modifiedResourceForeground', bubble: true }]
 ]);
 
-export default defineThemedFixtureGroup({ path: 'scm/' }, {
-	ResourceDecorations: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		additionalThemes: ['darkHighContrast', 'lightHighContrast'],
-		expectedVisualDescriptions: [
-			'Six Source Control resource rows show modified, untracked, deleted, renamed, read-only, and contains-changes states. The M, U, D, and R text decorations use the same text size and share a centerline. The deleted filename is struck through and each decoration retains its Git theme color. The read-only lock and bubbled-child glyph retain their existing icon size and weight instead of using the text-badge typography.',
-		],
-		render: context => renderResourceDecorations(context, fixtureResources, 280),
-	}),
-	ResourceAndStructuralDecorations: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		additionalThemes: ['darkHighContrast', 'lightHighContrast'],
-		expectedVisualDescriptions: [
-			'The single-digit Changes count is centered within a circular badge, and its final digit and the final letters on all file and structural rows share the trailing control centerline. The diagnostic count in 5, M extends to the left of the centered M. Implementation annotations stay before the status letters. Filenames, symbol icons, and theme colors are preserved.',
-		],
-		render: context => renderResourceDecorations(context, mixedFixtureResources, 360),
-	}),
-	ResourceAndStructuralDecorationsNarrow: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		additionalThemes: ['darkHighContrast', 'lightHighContrast'],
-		expectedVisualDescriptions: [
-			'A narrow Source Control list shows a centered, circular Changes count, files, and indented structural children. The final count digit and status letters stay centered on the trailing control column, including the M in 5, M. Long file and symbol names truncate with ellipses before the annotations and badges.',
-		],
-		render: context => renderResourceDecorations(context, mixedFixtureResources, 220),
-	}),
-});
+export default defineThemedFixtureGroup(
+	{ path: 'scm/' },
+	{
+		ResourceDecorations: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			additionalThemes: ['darkHighContrast', 'lightHighContrast'],
+			expectedVisualDescriptions: [
+				'Six Source Control resource rows show modified, untracked, deleted, renamed, read-only, and contains-changes states. The M, U, D, and R text decorations use the same text size and share a centerline. The deleted filename is struck through and each decoration retains its Git theme color. The read-only lock and bubbled-child glyph retain their existing icon size and weight instead of using the text-badge typography.'
+			],
+			render: context => renderResourceDecorations(context, fixtureResources, 280)
+		}),
+		ResourceAndStructuralDecorations: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			additionalThemes: ['darkHighContrast', 'lightHighContrast'],
+			expectedVisualDescriptions: [
+				'The single-digit Changes count is centered within a circular badge, and its final digit and the final letters on all file and structural rows share the trailing control centerline. The diagnostic count in 5, M extends to the left of the centered M. Implementation annotations stay before the status letters. Filenames, symbol icons, and theme colors are preserved.'
+			],
+			render: context => renderResourceDecorations(context, mixedFixtureResources, 360)
+		}),
+		ResourceAndStructuralDecorationsNarrow: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			additionalThemes: ['darkHighContrast', 'lightHighContrast'],
+			expectedVisualDescriptions: [
+				'A narrow Source Control list shows a centered, circular Changes count, files, and indented structural children. The final count digit and status letters stay centered on the trailing control column, including the M in 5, M. Long file and symbol names truncate with ellipses before the annotations and badges.'
+			],
+			render: context => renderResourceDecorations(context, mixedFixtureResources, 220)
+		})
+	}
+);
 
 function registerFixtureDecorations(decorationsService: IDecorationsService, disposableStore: DisposableStore): void {
 	const provider: IDecorationsProvider = {
@@ -111,19 +114,26 @@ function registerFixtureDecorations(decorationsService: IDecorationsService, dis
 		onDidChange: Event.None,
 		provideDecorations(resource: URI, _token: CancellationToken): IDecorationData | undefined {
 			return fixtureDecorations.get(resource.toString());
-		},
+		}
 	};
 	disposableStore.add(decorationsService.registerDecorationsProvider(provider));
-	disposableStore.add(decorationsService.registerDecorationsProvider({
-		label: 'SCM Fixture Problems',
-		onDidChange: Event.None,
-		provideDecorations: resource => resourceUtils.isEqual(resource, diagnosticsResource)
-			? { letter: '5', tooltip: '5 Problems', weight: 10, color: 'editorError.foreground' }
-			: undefined,
-	}));
+	disposableStore.add(
+		decorationsService.registerDecorationsProvider({
+			label: 'SCM Fixture Problems',
+			onDidChange: Event.None,
+			provideDecorations: resource =>
+				resourceUtils.isEqual(resource, diagnosticsResource)
+					? { letter: '5', tooltip: '5 Problems', weight: 10, color: 'editorError.foreground' }
+					: undefined
+		})
+	);
 }
 
-function renderResourceDecorations({ container, disposableStore, theme, fileIconTheme }: ComponentFixtureContext, resources: readonly SCMDecorationFixture[], width: number): void {
+function renderResourceDecorations(
+	{ container, disposableStore, theme, fileIconTheme }: ComponentFixtureContext,
+	resources: readonly SCMDecorationFixture[],
+	width: number
+): void {
 	container.classList.add('scm-view');
 	container.style.width = `${width}px`;
 	container.style.padding = 'var(--vscode-spacing-size120)';
@@ -135,18 +145,29 @@ function renderResourceDecorations({ container, disposableStore, theme, fileIcon
 		additionalServices: registration => {
 			registerWorkbenchServices(registration);
 			registration.defineInstance(IThemeService, new TestThemeService(theme, fileIconTheme, new UnthemedProductIconTheme()));
-			registration.defineInstance(IUriIdentityService, new class extends mock<IUriIdentityService>() {
-				override extUri = resourceUtils.extUri;
-			}());
-			registration.defineInstance(ITextFileService, new class extends mock<ITextFileService>() {
-				override readonly untitled = new class extends mock<ITextFileService['untitled']>() {
-					override readonly onDidChangeLabel = Event.None;
-				}();
-			}());
-			registration.defineInstance(INotebookDocumentService, new class extends mock<INotebookDocumentService>() {
-				override getNotebook() { return undefined; }
-			}());
-		},
+			registration.defineInstance(
+				IUriIdentityService,
+				new (class extends mock<IUriIdentityService>() {
+					override extUri = resourceUtils.extUri;
+				})()
+			);
+			registration.defineInstance(
+				ITextFileService,
+				new (class extends mock<ITextFileService>() {
+					override readonly untitled = new (class extends mock<ITextFileService['untitled']>() {
+						override readonly onDidChangeLabel = Event.None;
+					})();
+				})()
+			);
+			registration.defineInstance(
+				INotebookDocumentService,
+				new (class extends mock<INotebookDocumentService>() {
+					override getNotebook() {
+						return undefined;
+					}
+				})()
+			);
+		}
 	});
 
 	const decorationsService = disposableStore.add(instantiationService.createInstance(DecorationsService));
@@ -173,7 +194,9 @@ function renderResourceDecorations({ container, disposableStore, theme, fileIcon
 	if (treeRows) {
 		const group = append(createRow(false), $('.resource-group'));
 		append(group, $('.name')).textContent = 'Changes';
-		disposableStore.add(new CountBadge(append(group, $('.count')), { count: resources.length }, getCountBadgeStyle({ badgeBackground: undefined, badgeBorder: undefined })));
+		disposableStore.add(
+			new CountBadge(append(group, $('.count')), { count: resources.length }, getCountBadgeStyle({ badgeBackground: undefined, badgeBorder: undefined }))
+		);
 	}
 	for (const fixtureResource of resources) {
 		const resource = append(createRow(false), $('.resource'));
@@ -182,32 +205,48 @@ function renderResourceDecorations({ container, disposableStore, theme, fileIcon
 		label.setFile(fixtureResource.resource, {
 			fileKind: fixtureResource.fileKind,
 			fileDecorations: { colors: false, badges: true, alignBadgeLastCharacter: true },
-			hidePath: true,
+			hidePath: true
 		});
 		if (fixtureResource.structuralChange) {
-			const scmResource = new class extends mock<ISCMResource>() {
+			const scmResource = new (class extends mock<ISCMResource>() {
 				override readonly sourceUri = fixtureResource.resource;
-			};
+			})();
 			const range = new Range(1, 1, 3, 1);
 			const item = { name: 'calculateWithValidation', kind: SymbolKind.Method, range };
 			const element: SCMStructuralDiffNode = {
-				type: 'structuralDiff', id: fixtureResource.resource.toString(), generation: 1, order: 0, resource: scmResource, parent: scmResource, children: [],
+				type: 'structuralDiff',
+				id: fixtureResource.resource.toString(),
+				generation: 1,
+				order: 0,
+				resource: scmResource,
+				parent: scmResource,
+				children: [],
 				node: {
 					id: 'method',
-					originalItem: fixtureResource.structuralChange === 'added' ? undefined
-						: fixtureResource.structuralChange === 'renamed' ? { ...item, name: 'calculate' } : item,
+					originalItem:
+						fixtureResource.structuralChange === 'added'
+							? undefined
+							: fixtureResource.structuralChange === 'renamed'
+								? { ...item, name: 'calculate' }
+								: item,
 					modifiedItem: fixtureResource.structuralChange === 'deleted' ? undefined : item,
 					originalChanges: [],
-					modifiedChanges: fixtureResource.structuralChange === 'modified'
-						? [{ textChangeIndex: 0, range, classification: StructuralDiffClassification.Implementation }] : [],
-					children: [],
-				},
+					modifiedChanges:
+						fixtureResource.structuralChange === 'modified'
+							? [{ textChangeIndex: 0, range, classification: StructuralDiffClassification.Implementation }]
+							: [],
+					children: []
+				}
 			};
 			const template = disposableStore.add(structuralRenderer.renderTemplate(createRow(true)));
-			structuralRenderer.renderElement(new class extends mock<ITreeNode<SCMStructuralDiffElement, FuzzyScore>>() {
-				override readonly element = element;
-				override readonly filterData = FuzzyScore.Default;
-			}, 0, template);
+			structuralRenderer.renderElement(
+				new (class extends mock<ITreeNode<SCMStructuralDiffElement, FuzzyScore>>() {
+					override readonly element = element;
+					override readonly filterData = FuzzyScore.Default;
+				})(),
+				0,
+				template
+			);
 		}
 	}
 }

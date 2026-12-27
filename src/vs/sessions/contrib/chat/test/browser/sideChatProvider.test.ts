@@ -11,7 +11,12 @@ import { DisposableStore, toDisposable } from '../../../../../base/common/lifecy
 import { constObservable, derived, observableValue } from '../../../../../base/common/observable.js';
 import { ISessionHostService } from '../../../../../workbench/services/sessions/browser/sessionHost.js';
 import { ChatHostOpenerService, IChatHostOpener, IChatHostOpenerService } from '../../../../../workbench/services/sessions/browser/chatHostOpener.js';
-import { ITestSessionsService, ITestSessionWithChat, sessionHostServiceOf, testGridPanes } from '../../../../../workbench/contrib/sessions/test/browser/sessionHostTestUtils.js';
+import {
+	ITestSessionsService,
+	ITestSessionWithChat,
+	sessionHostServiceOf,
+	testGridPanes
+} from '../../../../../workbench/contrib/sessions/test/browser/sessionHostTestUtils.js';
 import { extUri } from '../../../../../base/common/resources.js';
 import { URI } from '../../../../../base/common/uri.js';
 import { upcastPartial } from '../../../../../base/test/common/mock.js';
@@ -35,29 +40,35 @@ import { ISendRequestOptions, ISessionsManagementService } from '../../../../../
 suite('SessionsSideChatProviderContribution', () => {
 	const disposables = ensureNoDisposablesAreLeakedInTestSuite();
 
-	const sourceChat = upcastPartial<IChat>({ resource: URI.parse('test:///chat/source'), title: constObservable('Source Chat'), interactivity: constObservable(ChatInteractivity.Full) });
+	const sourceChat = upcastPartial<IChat>({
+		resource: URI.parse('test:///chat/source'),
+		title: constObservable('Source Chat'),
+		interactivity: constObservable(ChatInteractivity.Full)
+	});
 	const sideChat = upcastPartial<IChat>({ resource: URI.parse('test:///chat/side') });
 
-	function setup(options: {
-		status?: SessionStatus;
-		isArchived?: boolean;
-		supportsSideChat?: boolean;
-		hasTurn?: boolean;
-		sourceTurnIds?: string[];
-		readOnly?: boolean;
-		fail?: 'create' | 'open' | 'send';
-		isSessionsWindow?: boolean;
-		chat?: IChat;
-		parentChat?: IChat;
-		widgets?: readonly IChatWidget[];
-		widgetFactory?: (callOrder: string[]) => IChatWidget;
-		onOpenChat?: (callOrder: string[]) => void | Promise<void>;
-		onCreateSideChat?: () => Promise<void>;
-		/** The source chat shows in a chat window, while the main window shows another session. */
-		inChatWindow?: boolean;
-		/** A surface outside the grid, such as the side pane, claims the side chat, whether it shows it once it opens or not. */
-		sideChatShownOutsideGrid?: boolean;
-	} = {}) {
+	function setup(
+		options: {
+			status?: SessionStatus;
+			isArchived?: boolean;
+			supportsSideChat?: boolean;
+			hasTurn?: boolean;
+			sourceTurnIds?: string[];
+			readOnly?: boolean;
+			fail?: 'create' | 'open' | 'send';
+			isSessionsWindow?: boolean;
+			chat?: IChat;
+			parentChat?: IChat;
+			widgets?: readonly IChatWidget[];
+			widgetFactory?: (callOrder: string[]) => IChatWidget;
+			onOpenChat?: (callOrder: string[]) => void | Promise<void>;
+			onCreateSideChat?: () => Promise<void>;
+			/** The source chat shows in a chat window, while the main window shows another session. */
+			inChatWindow?: boolean;
+			/** A surface outside the grid, such as the side pane, claims the side chat, whether it shows it once it opens or not. */
+			sideChatShownOutsideGrid?: boolean;
+		} = {}
+	) {
 		const store = disposables.add(new DisposableStore());
 		const instantiationService = store.add(new TestInstantiationService());
 		const chat = options.chat ?? sourceChat;
@@ -71,33 +82,51 @@ suite('SessionsSideChatProviderContribution', () => {
 			isArchived: constObservable(options.isArchived ?? false),
 			capabilities: constObservable({ supportsMultipleChats: true, supportsSideChat: options.supportsSideChat ?? true }),
 			chats: constObservable([parentChat, chat]),
-			activeChat,
+			activeChat
 		});
 		const activeSession = observableValue<ITestSessionWithChat | undefined>(store, session);
 		const navigationRequest = observableValue<ISessionNavigationRequest | undefined>(store, undefined);
-		const gridSession = upcastPartial<ITestSessionWithChat>({ sessionId: 'grid', resource: URI.parse('test:///grid'), chats: constObservable([]), activeChat: constObservable(upcastPartial<IChat>({ resource: URI.parse('test:///grid/chat') })) });
+		const gridSession = upcastPartial<ITestSessionWithChat>({
+			sessionId: 'grid',
+			resource: URI.parse('test:///grid'),
+			chats: constObservable([]),
+			activeChat: constObservable(upcastPartial<IChat>({ resource: URI.parse('test:///grid/chat') }))
+		});
 		const windowSessions = observableValue<readonly ITestSessionWithChat[]>(store, options.inChatWindow ? [session] : []);
 		const mainWindowSession = options.inChatWindow ? observableValue<ITestSessionWithChat | undefined>(store, gridSession) : activeSession;
-		instantiationService.stub(ISessionHostService, sessionHostServiceOf(store, {
-			mainWindowActiveSession: mainWindowSession,
-			gridShown: options.inChatWindow ? derived(reader => [mainWindowSession.read(reader)]) : constObservable([session]),
-			windowSessions,
-		}));
+		instantiationService.stub(
+			ISessionHostService,
+			sessionHostServiceOf(store, {
+				mainWindowActiveSession: mainWindowSession,
+				gridShown: options.inChatWindow ? derived(reader => [mainWindowSession.read(reader)]) : constObservable([session]),
+				windowSessions
+			})
+		);
 
 		let registered: SessionsSideChatProviderContribution | undefined;
-		instantiationService.stub(IChatSideChatService, upcastPartial<IChatSideChatService>({
-			registerProvider: provider => {
-				assert.ok(provider instanceof SessionsSideChatProviderContribution);
-				registered = provider;
-				return toDisposable(() => { registered = undefined; });
-			},
-		}));
-		instantiationService.stub(IChatService, upcastPartial<IChatService>({
-			getSession: () => upcastPartial<IChatModel>({
-				isReadOnly: constObservable(!!options.readOnly),
-				getRequests: () => (options.hasTurn ?? true) ? (options.sourceTurnIds ?? ['turn-1']).map(id => upcastPartial<IChatRequestModel>({ id })) : [],
-			}),
-		}));
+		instantiationService.stub(
+			IChatSideChatService,
+			upcastPartial<IChatSideChatService>({
+				registerProvider: provider => {
+					assert.ok(provider instanceof SessionsSideChatProviderContribution);
+					registered = provider;
+					return toDisposable(() => {
+						registered = undefined;
+					});
+				}
+			})
+		);
+		instantiationService.stub(
+			IChatService,
+			upcastPartial<IChatService>({
+				getSession: () =>
+					upcastPartial<IChatModel>({
+						isReadOnly: constObservable(!!options.readOnly),
+						getRequests: () =>
+							(options.hasTurn ?? true) ? (options.sourceTurnIds ?? ['turn-1']).map(id => upcastPartial<IChatRequestModel>({ id })) : []
+					})
+			})
+		);
 
 		const callOrder: string[] = [];
 		const requests: ISendRequestOptions[] = [];
@@ -110,61 +139,96 @@ suite('SessionsSideChatProviderContribution', () => {
 				throw new Error('Send failed');
 			}
 		};
-		instantiationService.stub(ISessionsManagementService, upcastPartial<ISessionsManagementService>({
-			getSessionForChatResource: resource => {
-				const resolvedChat = [chat, parentChat].find(candidate => extUri.isEqual(candidate.resource, resource));
-				return resolvedChat ? { session, chat: resolvedChat } : undefined;
-			},
-			createSideChatInSession: async (_session, _sourceChat, turnId, selection, includeSourceContext) => {
-				callOrder.push(`create:${turnId}:${selection?.text ?? ''}`);
-				contextInheritance.push(includeSourceContext);
-				if (options.fail === 'create') {
-					throw new Error('Create failed');
+		instantiationService.stub(
+			ISessionsManagementService,
+			upcastPartial<ISessionsManagementService>({
+				getSessionForChatResource: resource => {
+					const resolvedChat = [chat, parentChat].find(candidate => extUri.isEqual(candidate.resource, resource));
+					return resolvedChat ? { session, chat: resolvedChat } : undefined;
+				},
+				createSideChatInSession: async (_session, _sourceChat, turnId, selection, includeSourceContext) => {
+					callOrder.push(`create:${turnId}:${selection?.text ?? ''}`);
+					contextInheritance.push(includeSourceContext);
+					if (options.fail === 'create') {
+						throw new Error('Create failed');
+					}
+					await options.onCreateSideChat?.();
+					return sideChat;
+				},
+				sendRequest,
+				sendRequestInBackground: (session, chat, requestOptions) => sendRequest(session, chat, { ...requestOptions, background: true })
+			})
+		);
+		instantiationService.stub(
+			ISessionsService,
+			upcastPartial<ITestSessionsService>({
+				gridShown: constObservable([session]),
+				slotPanes: testGridPanes(constObservable([session])),
+				activeSession,
+				navigationRequest,
+				openChat: async (_session, chatUri, openOptions) => {
+					callOrder.push(`open:${chatUri.toString()}`);
+					openReferences.push(openOptions?.referenceChatResource?.toString());
+					if (options.fail === 'open') {
+						throw new Error('Open failed');
+					}
+					await options.onOpenChat?.(callOrder);
 				}
-				await options.onCreateSideChat?.();
-				return sideChat;
-			},
-			sendRequest,
-			sendRequestInBackground: (session, chat, requestOptions) => sendRequest(session, chat, { ...requestOptions, background: true }),
-		}));
-		instantiationService.stub(ISessionsService, upcastPartial<ITestSessionsService>({
-			gridShown: constObservable([session]),
-			slotPanes: testGridPanes(constObservable([session])),
-			activeSession,
-			navigationRequest,
-			openChat: async (_session, chatUri, openOptions) => {
-				callOrder.push(`open:${chatUri.toString()}`);
-				openReferences.push(openOptions?.referenceChatResource?.toString());
-				if (options.fail === 'open') {
-					throw new Error('Open failed');
-				}
-				await options.onOpenChat?.(callOrder);
-			},
-		}));
-		instantiationService.stub(ISessionsPartService, upcastPartial<ISessionsPartService>({
-			getSessionView: () => upcastPartial<NonNullable<ReturnType<ISessionsPartService['getSessionView']>>>({
-				splitChatToSide: resource => { callOrder.push(`split:${resource.toString()}`); },
-			}),
-		}));
+			})
+		);
+		instantiationService.stub(
+			ISessionsPartService,
+			upcastPartial<ISessionsPartService>({
+				getSessionView: () =>
+					upcastPartial<NonNullable<ReturnType<ISessionsPartService['getSessionView']>>>({
+						splitChatToSide: resource => {
+							callOrder.push(`split:${resource.toString()}`);
+						}
+					})
+			})
+		);
 		const widgets = () => options.widgets ?? (options.widgetFactory ? [options.widgetFactory(callOrder)] : []);
-		instantiationService.stub(IChatWidgetService, upcastPartial<IChatWidgetService>({
-			getWidgetBySessionResource: resource => widgets().find(widget => extUri.isEqual(widget.viewModel?.sessionResource, resource)),
-			getAllWidgets: () => widgets(),
-			onDidAddWidget: Event.None,
-		}));
+		instantiationService.stub(
+			IChatWidgetService,
+			upcastPartial<IChatWidgetService>({
+				getWidgetBySessionResource: resource => widgets().find(widget => extUri.isEqual(widget.viewModel?.sessionResource, resource)),
+				getAllWidgets: () => widgets(),
+				onDidAddWidget: Event.None
+			})
+		);
 		instantiationService.stub(IUriIdentityService, upcastPartial<IUriIdentityService>({ extUri }));
-		instantiationService.stub(IWorkbenchEnvironmentService, upcastPartial<IWorkbenchEnvironmentService>({
-			isSessionsWindow: options.isSessionsWindow ?? true,
-		}));
+		instantiationService.stub(
+			IWorkbenchEnvironmentService,
+			upcastPartial<IWorkbenchEnvironmentService>({
+				isSessionsWindow: options.isSessionsWindow ?? true
+			})
+		);
 
 		const chatHostOpenerService = new ChatHostOpenerService();
 		if (options.sideChatShownOutsideGrid) {
-			store.add(chatHostOpenerService.register(upcastPartial<IChatHostOpener>({ showsChat: () => false, claimsChat: chat => extUri.isEqual(chat, sideChat.resource) })));
+			store.add(
+				chatHostOpenerService.register(
+					upcastPartial<IChatHostOpener>({ showsChat: () => false, claimsChat: chat => extUri.isEqual(chat, sideChat.resource) })
+				)
+			);
 		}
 		instantiationService.stub(IChatHostOpenerService, chatHostOpenerService);
 
 		store.add(instantiationService.createInstance(SessionsSideChatProviderContribution));
-		return { provider: () => registered, callOrder, openReferences, requests, contextInheritance, activeSession, activeChat, navigationRequest, session, mainWindowSession, gridSession, windowSessions };
+		return {
+			provider: () => registered,
+			callOrder,
+			openReferences,
+			requests,
+			contextInheritance,
+			activeSession,
+			activeChat,
+			navigationRequest,
+			session,
+			mainWindowSession,
+			gridSession,
+			windowSessions
+		};
 	}
 
 	test('sends in the background without splitting the grid when another surface takes the side chat', async () => {
@@ -172,14 +236,13 @@ suite('SessionsSideChatProviderContribution', () => {
 
 		await provider()!.askInSideChat(sourceChat.resource, 'what about this?');
 
-		assert.deepStrictEqual({ callOrder, requests }, {
-			callOrder: [
-				'create:turn-1:',
-				`open:${sideChat.resource.toString()}`,
-				`send:${sideChat.resource.toString()}:what about this?`,
-			],
-			requests: [{ query: 'what about this?', attachedContext: undefined, background: true }],
-		});
+		assert.deepStrictEqual(
+			{ callOrder, requests },
+			{
+				callOrder: ['create:turn-1:', `open:${sideChat.resource.toString()}`, `send:${sideChat.resource.toString()}:what about this?`],
+				requests: [{ query: 'what about this?', attachedContext: undefined, background: true }]
+			}
+		);
 	});
 
 	test('registers a provider that branches, opens, then sends on the side chat', async () => {
@@ -188,16 +251,19 @@ suite('SessionsSideChatProviderContribution', () => {
 
 		await provider()!.askInSideChat(sourceChat.resource, 'what about this?', { text: 'selected text' }, { attachedContext });
 
-		assert.deepStrictEqual({ callOrder, requests, contextInheritance }, {
-			callOrder: [
-				'create:turn-1:selected text',
-				`open:${sideChat.resource.toString()}`,
-				`split:${sideChat.resource.toString()}`,
-				`send:${sideChat.resource.toString()}:what about this?`,
-			],
-			requests: [{ query: 'what about this?', attachedContext }],
-			contextInheritance: [undefined],
-		});
+		assert.deepStrictEqual(
+			{ callOrder, requests, contextInheritance },
+			{
+				callOrder: [
+					'create:turn-1:selected text',
+					`open:${sideChat.resource.toString()}`,
+					`split:${sideChat.resource.toString()}`,
+					`send:${sideChat.resource.toString()}:what about this?`
+				],
+				requests: [{ query: 'what about this?', attachedContext }],
+				contextInheritance: [undefined]
+			}
+		);
 	});
 
 	test('opens a fresh side chat and sends only the supplied prompt when source context is disabled', async () => {
@@ -206,16 +272,19 @@ suite('SessionsSideChatProviderContribution', () => {
 
 		await provider()!.askInSideChat(sourceChat.resource, query, undefined, { includeSourceContext: false });
 
-		assert.deepStrictEqual({ callOrder, requests, contextInheritance }, {
-			callOrder: [
-				'create:turn-1:',
-				`open:${sideChat.resource.toString()}`,
-				`split:${sideChat.resource.toString()}`,
-				`send:${sideChat.resource.toString()}:${query}`,
-			],
-			requests: [{ query, attachedContext: undefined }],
-			contextInheritance: [false],
-		});
+		assert.deepStrictEqual(
+			{ callOrder, requests, contextInheritance },
+			{
+				callOrder: [
+					'create:turn-1:',
+					`open:${sideChat.resource.toString()}`,
+					`split:${sideChat.resource.toString()}`,
+					`send:${sideChat.resource.toString()}:${query}`
+				],
+				requests: [{ query, attachedContext: undefined }],
+				contextInheritance: [false]
+			}
+		);
 	});
 
 	for (const navigation of ['session', 'chat', 'view', 'away-and-back'] as const) {
@@ -244,10 +313,13 @@ suite('SessionsSideChatProviderContribution', () => {
 			await creation.complete();
 			await request;
 
-			assert.deepStrictEqual({ callOrder: harness.callOrder, requests: harness.requests }, {
-				callOrder: ['create:turn-1:', `send:${sideChat.resource.toString()}:question`],
-				requests: [{ query: 'question', attachedContext, background: true }],
-			});
+			assert.deepStrictEqual(
+				{ callOrder: harness.callOrder, requests: harness.requests },
+				{
+					callOrder: ['create:turn-1:', `send:${sideChat.resource.toString()}:question`],
+					requests: [{ query: 'question', attachedContext, background: true }]
+				}
+			);
 		});
 	}
 
@@ -256,11 +328,14 @@ suite('SessionsSideChatProviderContribution', () => {
 
 		await provider()!.askInSideChat(sourceChat.resource, 'question');
 
-		assert.deepStrictEqual({ callOrder, openReferences, requests }, {
-			callOrder: ['create:turn-1:', `open:${sideChat.resource.toString()}`, `send:${sideChat.resource.toString()}:question`],
-			openReferences: [sourceChat.resource.toString()],
-			requests: [{ query: 'question', attachedContext: undefined, background: true }],
-		});
+		assert.deepStrictEqual(
+			{ callOrder, openReferences, requests },
+			{
+				callOrder: ['create:turn-1:', `open:${sideChat.resource.toString()}`, `send:${sideChat.resource.toString()}:question`],
+				openReferences: [sourceChat.resource.toString()],
+				requests: [{ query: 'question', attachedContext: undefined, background: true }]
+			}
+		);
 	});
 
 	test('a side chat from the main window opens beside its source chat and splits in the grid', async () => {
@@ -268,10 +343,18 @@ suite('SessionsSideChatProviderContribution', () => {
 
 		await provider()!.askInSideChat(sourceChat.resource, 'question');
 
-		assert.deepStrictEqual({ callOrder, openReferences }, {
-			callOrder: ['create:turn-1:', `open:${sideChat.resource.toString()}`, `split:${sideChat.resource.toString()}`, `send:${sideChat.resource.toString()}:question`],
-			openReferences: [sourceChat.resource.toString()],
-		});
+		assert.deepStrictEqual(
+			{ callOrder, openReferences },
+			{
+				callOrder: [
+					'create:turn-1:',
+					`open:${sideChat.resource.toString()}`,
+					`split:${sideChat.resource.toString()}`,
+					`send:${sideChat.resource.toString()}:question`
+				],
+				openReferences: [sourceChat.resource.toString()]
+			}
+		);
 	});
 
 	test('a side chat from a chat window is sent once in the background, so it neither discards the main window draft nor is it followed there', async () => {
@@ -285,7 +368,10 @@ suite('SessionsSideChatProviderContribution', () => {
 		await creation.complete();
 		await request;
 
-		assert.deepStrictEqual(harness.requests.map(request => request.background ?? false), [true]);
+		assert.deepStrictEqual(
+			harness.requests.map(request => request.background ?? false),
+			[true]
+		);
 	});
 
 	test('a side chat is sent in the background without opening or splitting when its source chat window closes while it is created', async () => {
@@ -297,10 +383,13 @@ suite('SessionsSideChatProviderContribution', () => {
 		await creation.complete();
 		await request;
 
-		assert.deepStrictEqual({ callOrder: harness.callOrder, requests: harness.requests }, {
-			callOrder: ['create:turn-1:', `send:${sideChat.resource.toString()}:question`],
-			requests: [{ query: 'question', attachedContext: undefined, background: true }],
-		});
+		assert.deepStrictEqual(
+			{ callOrder: harness.callOrder, requests: harness.requests },
+			{
+				callOrder: ['create:turn-1:', `send:${sideChat.resource.toString()}:question`],
+				requests: [{ query: 'question', attachedContext: undefined, background: true }]
+			}
+		);
 	});
 
 	test('does not split or follow a side chat when navigation supersedes its pending open', async () => {
@@ -310,7 +399,7 @@ suite('SessionsSideChatProviderContribution', () => {
 			onOpenChat: async () => {
 				await openEntered.complete();
 				await openReleased.p;
-			},
+			}
 		});
 		const request = harness.provider()!.askInSideChat(sourceChat.resource, 'question');
 		await openEntered.p;
@@ -318,10 +407,13 @@ suite('SessionsSideChatProviderContribution', () => {
 		await openReleased.complete();
 		await request;
 
-		assert.deepStrictEqual({ callOrder: harness.callOrder, requests: harness.requests }, {
-			callOrder: ['create:turn-1:', `open:${sideChat.resource.toString()}`, `send:${sideChat.resource.toString()}:question`],
-			requests: [{ query: 'question', attachedContext: undefined, background: true }],
-		});
+		assert.deepStrictEqual(
+			{ callOrder: harness.callOrder, requests: harness.requests },
+			{
+				callOrder: ['create:turn-1:', `open:${sideChat.resource.toString()}`, `send:${sideChat.resource.toString()}:question`],
+				requests: [{ query: 'question', attachedContext: undefined, background: true }]
+			}
+		);
 	});
 
 	for (const phase of ['creation', 'opening']) {
@@ -335,7 +427,7 @@ suite('SessionsSideChatProviderContribution', () => {
 			const harness = setup({
 				fail: 'send',
 				onCreateSideChat: phase === 'creation' ? wait : undefined,
-				onOpenChat: phase === 'opening' ? wait : undefined,
+				onOpenChat: phase === 'opening' ? wait : undefined
 			});
 			const rejected = assert.rejects(harness.provider()!.askInSideChat(sourceChat.resource, 'question'), /Send failed/);
 			await entered.p;
@@ -343,10 +435,17 @@ suite('SessionsSideChatProviderContribution', () => {
 			released.complete();
 			await rejected;
 
-			assert.deepStrictEqual({ callOrder: harness.callOrder, requests: harness.requests }, {
-				callOrder: ['create:turn-1:', ...(phase === 'opening' ? [`open:${sideChat.resource.toString()}`] : []), `send:${sideChat.resource.toString()}:question`],
-				requests: [{ query: 'question', attachedContext: undefined, background: true }],
-			});
+			assert.deepStrictEqual(
+				{ callOrder: harness.callOrder, requests: harness.requests },
+				{
+					callOrder: [
+						'create:turn-1:',
+						...(phase === 'opening' ? [`open:${sideChat.resource.toString()}`] : []),
+						`send:${sideChat.resource.toString()}:question`
+					],
+					requests: [{ query: 'question', attachedContext: undefined, background: true }]
+				}
+			);
 		});
 	}
 
@@ -356,25 +455,28 @@ suite('SessionsSideChatProviderContribution', () => {
 			return provider()!.canAskInSideChat(sourceChat.resource);
 		};
 
-		assert.deepStrictEqual({
-			supported: capability({}),
-			unknownChat: (() => setup({}).provider()!.canAskInSideChat(URI.parse('test:///chat/other')))(),
-			untitled: capability({ status: SessionStatus.Untitled }),
-			archived: capability({ isArchived: true }),
-			noSideChatSupport: capability({ supportsSideChat: false }),
-			noTurnYet: capability({ hasTurn: false }),
-			readOnly: capability({ readOnly: true }),
-			nonInteractive: capability({ chat: upcastPartial<IChat>({ ...sourceChat, interactivity: constObservable(ChatInteractivity.ReadOnly) }) }),
-		}, {
-			supported: true,
-			unknownChat: false,
-			untitled: false,
-			archived: false,
-			noSideChatSupport: false,
-			noTurnYet: false,
-			readOnly: false,
-			nonInteractive: false,
-		});
+		assert.deepStrictEqual(
+			{
+				supported: capability({}),
+				unknownChat: (() => setup({}).provider()!.canAskInSideChat(URI.parse('test:///chat/other')))(),
+				untitled: capability({ status: SessionStatus.Untitled }),
+				archived: capability({ isArchived: true }),
+				noSideChatSupport: capability({ supportsSideChat: false }),
+				noTurnYet: capability({ hasTurn: false }),
+				readOnly: capability({ readOnly: true }),
+				nonInteractive: capability({ chat: upcastPartial<IChat>({ ...sourceChat, interactivity: constObservable(ChatInteractivity.ReadOnly) }) })
+			},
+			{
+				supported: true,
+				unknownChat: false,
+				untitled: false,
+				archived: false,
+				noSideChatSupport: false,
+				noTurnYet: false,
+				readOnly: false,
+				nonInteractive: false
+			}
+		);
 	});
 
 	test('branches from an explicitly selected older turn', async () => {
@@ -406,7 +508,7 @@ suite('SessionsSideChatProviderContribution', () => {
 	test('observes the source metadata for a side chat', () => {
 		const parentChat = upcastPartial<IChat>({
 			resource: sourceChat.resource,
-			title: constObservable('Source Chat'),
+			title: constObservable('Source Chat')
 		});
 		const chat = upcastPartial<IChat>({
 			resource: sideChat.resource,
@@ -414,8 +516,8 @@ suite('SessionsSideChatProviderContribution', () => {
 				kind: ChatOriginKind.SideChat,
 				parentChat: sourceChat.resource,
 				turnId: 'turn-1',
-				selection: { text: 'selected text' },
-			},
+				selection: { text: 'selected text' }
+			}
 		});
 		const { provider } = setup({ chat, parentChat });
 
@@ -423,30 +525,35 @@ suite('SessionsSideChatProviderContribution', () => {
 			sourceSessionResource: sourceChat.resource,
 			sourceTurnId: 'turn-1',
 			sourceTitle: 'Source Chat',
-			selection: { text: 'selected text' },
+			selection: { text: 'selected text' }
 		});
 	});
 
 	test('returns undefined for chats without a complete side-chat origin', () => {
 		const origin = (chat: IChat) => setup({ chat }).provider()!.observeSideChatOrigin(sideChat.resource).get();
 
-		assert.deepStrictEqual({
-			noOrigin: origin(upcastPartial<IChat>({ resource: sideChat.resource })),
-			user: origin(upcastPartial<IChat>({ resource: sideChat.resource, origin: { kind: ChatOriginKind.User } })),
-			tool: origin(upcastPartial<IChat>({ resource: sideChat.resource, origin: { kind: ChatOriginKind.Tool } })),
-			missingTurn: origin(upcastPartial<IChat>({ resource: sideChat.resource, origin: { kind: ChatOriginKind.SideChat, parentChat: sourceChat.resource } })),
-		}, {
-			noOrigin: undefined,
-			user: undefined,
-			tool: undefined,
-			missingTurn: undefined,
-		});
+		assert.deepStrictEqual(
+			{
+				noOrigin: origin(upcastPartial<IChat>({ resource: sideChat.resource })),
+				user: origin(upcastPartial<IChat>({ resource: sideChat.resource, origin: { kind: ChatOriginKind.User } })),
+				tool: origin(upcastPartial<IChat>({ resource: sideChat.resource, origin: { kind: ChatOriginKind.Tool } })),
+				missingTurn: origin(
+					upcastPartial<IChat>({ resource: sideChat.resource, origin: { kind: ChatOriginKind.SideChat, parentChat: sourceChat.resource } })
+				)
+			},
+			{
+				noOrigin: undefined,
+				user: undefined,
+				tool: undefined,
+				missingTurn: undefined
+			}
+		);
 	});
 
 	test('observes a side chat without a selection', () => {
 		const chat = upcastPartial<IChat>({
 			resource: sideChat.resource,
-			origin: { kind: ChatOriginKind.SideChat, parentChat: sourceChat.resource, turnId: 'turn-1' },
+			origin: { kind: ChatOriginKind.SideChat, parentChat: sourceChat.resource, turnId: 'turn-1' }
 		});
 		const { provider } = setup({ chat });
 
@@ -454,7 +561,7 @@ suite('SessionsSideChatProviderContribution', () => {
 			sourceSessionResource: sourceChat.resource,
 			sourceTurnId: 'turn-1',
 			sourceTitle: 'Source Chat',
-			selection: undefined,
+			selection: undefined
 		});
 	});
 
@@ -463,7 +570,7 @@ suite('SessionsSideChatProviderContribution', () => {
 		const parentChat = upcastPartial<IChat>({ resource: sourceChat.resource, title });
 		const chat = upcastPartial<IChat>({
 			resource: sideChat.resource,
-			origin: { kind: ChatOriginKind.SideChat, parentChat: sourceChat.resource, turnId: 'turn-1' },
+			origin: { kind: ChatOriginKind.SideChat, parentChat: sourceChat.resource, turnId: 'turn-1' }
 		});
 		const { provider } = setup({ chat, parentChat });
 		const origin = provider()!.observeSideChatOrigin(sideChat.resource);
@@ -479,26 +586,30 @@ suite('SessionsSideChatProviderContribution', () => {
 		const request = upcastPartial<IChatRequestViewModel>({ id: 'turn-1', message: { parts: [], text: '' } });
 		const chat = upcastPartial<IChat>({
 			resource: sideChat.resource,
-			origin: { kind: ChatOriginKind.SideChat, parentChat: sourceChat.resource, turnId: 'turn-1' },
+			origin: { kind: ChatOriginKind.SideChat, parentChat: sourceChat.resource, turnId: 'turn-1' }
 		});
 		const { provider, callOrder } = setup({
 			chat,
-			widgetFactory: callOrder => upcastPartial<IChatWidget>({
-				viewModel: upcastPartial<IChatViewModel>({ sessionResource: sourceChat.resource, getItems: () => [request] }),
-				onDidChangeViewModel: Event.None,
-				reveal: item => {
-					callOrder.push(`reveal:${item.id}`);
-					revealed.push(item);
-				},
-			}),
+			widgetFactory: callOrder =>
+				upcastPartial<IChatWidget>({
+					viewModel: upcastPartial<IChatViewModel>({ sessionResource: sourceChat.resource, getItems: () => [request] }),
+					onDidChangeViewModel: Event.None,
+					reveal: item => {
+						callOrder.push(`reveal:${item.id}`);
+						revealed.push(item);
+					}
+				})
 		});
 
 		await provider()!.revealSideChatSource(sideChat.resource);
 
-		assert.deepStrictEqual({ callOrder, revealed }, {
-			callOrder: [`open:${sourceChat.resource.toString()}`, 'reveal:turn-1'],
-			revealed: [request],
-		});
+		assert.deepStrictEqual(
+			{ callOrder, revealed },
+			{
+				callOrder: [`open:${sourceChat.resource.toString()}`, 'reveal:turn-1'],
+				revealed: [request]
+			}
+		);
 	});
 
 	test('reveals the request a side chat branched from after its widget view model changes', async () => {
@@ -508,16 +619,18 @@ suite('SessionsSideChatProviderContribution', () => {
 		const request = upcastPartial<IChatRequestViewModel>({ id: 'turn-1', message: { parts: [], text: '' } });
 		const chat = upcastPartial<IChat>({
 			resource: sideChat.resource,
-			origin: { kind: ChatOriginKind.SideChat, parentChat: sourceChat.resource, turnId: 'turn-1' },
+			origin: { kind: ChatOriginKind.SideChat, parentChat: sourceChat.resource, turnId: 'turn-1' }
 		});
 		let viewModel = upcastPartial<IChatViewModel>({ sessionResource: sideChat.resource, getItems: () => [] });
 		const widget = upcastPartial<IChatWidget>({
-			get viewModel() { return viewModel; },
+			get viewModel() {
+				return viewModel;
+			},
 			onDidChangeViewModel: onDidChangeViewModel.event,
 			reveal: item => {
 				callOrder.push(`reveal:${item.id}`);
 				revealed.push(item);
-			},
+			}
 		});
 		const { provider, callOrder } = setup({
 			chat,
@@ -527,36 +640,45 @@ suite('SessionsSideChatProviderContribution', () => {
 					viewModel = upcastPartial<IChatViewModel>({ sessionResource: sourceChat.resource, getItems: () => [request] });
 					onDidChangeViewModel.fire({ previousSessionResource: sideChat.resource, currentSessionResource: sourceChat.resource });
 				});
-			},
+			}
 		});
 
 		await provider()!.revealSideChatSource(sideChat.resource);
 
-		assert.deepStrictEqual({ callOrder, revealed }, {
-			callOrder: [`open:${sourceChat.resource.toString()}`, 'reveal:turn-1'],
-			revealed: [request],
-		});
+		assert.deepStrictEqual(
+			{ callOrder, revealed },
+			{
+				callOrder: [`open:${sourceChat.resource.toString()}`, 'reveal:turn-1'],
+				revealed: [request]
+			}
+		);
 	});
 
-	test('reveals the request in a widget of its source\'s own once it loads the source, while the side chat keeps its widget', async () => {
+	test(`reveals the request in a widget of its source's own once it loads the source, while the side chat keeps its widget`, async () => {
 		const store = disposables.add(new DisposableStore());
 		const onDidChangeViewModel = store.add(new Emitter<IChatWidgetViewModelChangeEvent>());
 		const revealed: string[] = [];
 		const request = upcastPartial<IChatRequestViewModel>({ id: 'turn-1', message: { parts: [], text: '' } });
 		const chat = upcastPartial<IChat>({
 			resource: sideChat.resource,
-			origin: { kind: ChatOriginKind.SideChat, parentChat: sourceChat.resource, turnId: 'turn-1' },
+			origin: { kind: ChatOriginKind.SideChat, parentChat: sourceChat.resource, turnId: 'turn-1' }
 		});
 		const sideChatWidget = upcastPartial<IChatWidget>({
 			viewModel: upcastPartial<IChatViewModel>({ sessionResource: sideChat.resource, getItems: () => [] }),
 			onDidChangeViewModel: Event.None,
-			reveal: item => { revealed.push(`side chat:${item.id}`); },
+			reveal: item => {
+				revealed.push(`side chat:${item.id}`);
+			}
 		});
 		let sourceViewModel: IChatViewModel | undefined;
 		const sourceWidget = upcastPartial<IChatWidget>({
-			get viewModel() { return sourceViewModel; },
+			get viewModel() {
+				return sourceViewModel;
+			},
 			onDidChangeViewModel: onDidChangeViewModel.event,
-			reveal: item => { revealed.push(`source:${item.id}`); },
+			reveal: item => {
+				revealed.push(`source:${item.id}`);
+			}
 		});
 		const { provider } = setup({
 			chat,
@@ -566,7 +688,7 @@ suite('SessionsSideChatProviderContribution', () => {
 					sourceViewModel = upcastPartial<IChatViewModel>({ sessionResource: sourceChat.resource, getItems: () => [request] });
 					onDidChangeViewModel.fire({ previousSessionResource: undefined, currentSessionResource: sourceChat.resource });
 				});
-			},
+			}
 		});
 
 		await provider()!.revealSideChatSource(sideChat.resource);
@@ -574,33 +696,41 @@ suite('SessionsSideChatProviderContribution', () => {
 		assert.deepStrictEqual(revealed, ['source:turn-1']);
 	});
 
-	test('does not reveal a source when its widget view model does not change', () => runWithFakedTimers({ useFakeTimers: true }, async () => {
-		const revealed: ChatTreeItem[] = [];
-		const chat = upcastPartial<IChat>({
-			resource: sideChat.resource,
-			origin: { kind: ChatOriginKind.SideChat, parentChat: sourceChat.resource, turnId: 'turn-1' },
-		});
-		const widget = upcastPartial<IChatWidget>({
-			viewModel: upcastPartial<IChatViewModel>({ sessionResource: sideChat.resource, getItems: () => [] }),
-			onDidChangeViewModel: Event.None,
-			reveal: item => { revealed.push(item); },
-		});
-		const { provider, callOrder } = setup({ chat, widgets: [widget] });
+	test('does not reveal a source when its widget view model does not change', () =>
+		runWithFakedTimers({ useFakeTimers: true }, async () => {
+			const revealed: ChatTreeItem[] = [];
+			const chat = upcastPartial<IChat>({
+				resource: sideChat.resource,
+				origin: { kind: ChatOriginKind.SideChat, parentChat: sourceChat.resource, turnId: 'turn-1' }
+			});
+			const widget = upcastPartial<IChatWidget>({
+				viewModel: upcastPartial<IChatViewModel>({ sessionResource: sideChat.resource, getItems: () => [] }),
+				onDidChangeViewModel: Event.None,
+				reveal: item => {
+					revealed.push(item);
+				}
+			});
+			const { provider, callOrder } = setup({ chat, widgets: [widget] });
 
-		await provider()!.revealSideChatSource(sideChat.resource);
+			await provider()!.revealSideChatSource(sideChat.resource);
 
-		assert.deepStrictEqual({ callOrder, revealed }, {
-			callOrder: [`open:${sourceChat.resource.toString()}`],
-			revealed: [],
-		});
-	}));
+			assert.deepStrictEqual(
+				{ callOrder, revealed },
+				{
+					callOrder: [`open:${sourceChat.resource.toString()}`],
+					revealed: []
+				}
+			);
+		}));
 
 	test('does not reveal a source for a non-side chat', async () => {
 		const revealed: ChatTreeItem[] = [];
 		const widget = upcastPartial<IChatWidget>({
 			viewModel: upcastPartial<IChatViewModel>({ sessionResource: sourceChat.resource, getItems: () => [] }),
 			onDidChangeViewModel: Event.None,
-			reveal: item => { revealed.push(item); },
+			reveal: item => {
+				revealed.push(item);
+			}
 		});
 		const { provider, callOrder } = setup({ chat: upcastPartial<IChat>({ resource: sideChat.resource }), widgets: [widget] });
 

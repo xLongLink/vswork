@@ -34,7 +34,10 @@ suite('Sessions - EditorPart', () => {
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('native canvas clipping follows the component editor radius inside the connected frame', () => {
-		const root = appendElement(mainWindow.document.body, `monaco-workbench agent-sessions-workbench modern-ui-tabs modern-ui-connected-editor-tabs dock-detail-panel ${AGENTS_SIDE_PANE_MULTIPLE_TABS_CLASS}`);
+		const root = appendElement(
+			mainWindow.document.body,
+			`monaco-workbench agent-sessions-workbench modern-ui-tabs modern-ui-connected-editor-tabs dock-detail-panel ${AGENTS_SIDE_PANE_MULTIPLE_TABS_CLASS}`
+		);
 		store.add(toDisposable(() => root.remove()));
 		root.style.cssText = '--vscode-strokeThickness: 1px; --vscode-cornerRadius-large: 8px; --vscode-agents-layout-floatingPanelGap: 4px;';
 		const editor = appendElement(appendElement(root, 'monaco-grid-view'), 'part editor editor-tabs-multiple');
@@ -44,12 +47,16 @@ suite('Sessions - EditorPart', () => {
 			root.style.setProperty('--vscode-agentsWindow-editorArea-cornerRadius', `${radius}px`);
 			return {
 				frame: mainWindow.getComputedStyle(group, '::after').borderTopLeftRadius,
-				canvas: mainWindow.getComputedStyle(canvas).borderTopLeftRadius,
+				canvas: mainWindow.getComputedStyle(canvas).borderTopLeftRadius
 			};
 		});
-		assert.deepStrictEqual(results, [0, 1, 4, 8].map(radius => ({
-			frame: `${Math.max(0, radius - 1)}px`, canvas: `${Math.max(0, radius - 2)}px`,
-		})));
+		assert.deepStrictEqual(
+			results,
+			[0, 1, 4, 8].map(radius => ({
+				frame: `${Math.max(0, radius - 1)}px`,
+				canvas: `${Math.max(0, radius - 2)}px`
+			}))
+		);
 	});
 
 	test('only modern editor tabs change scrollbar placement and painted thickness', () => {
@@ -66,19 +73,25 @@ suite('Sessions - EditorPart', () => {
 			['legacy', false, false],
 			['pill', true, false],
 			['connected', true, true],
-			['connected-without-modern', false, true],
+			['connected-without-modern', false, true]
 		] as const) {
 			workbench.classList.toggle('modern-ui-tabs', modern);
 			workbench.classList.toggle('modern-ui-connected-editor-tabs', connected);
-			for (const [surface, parent] of [['tabs', row], ['breadcrumbs', breadcrumbs], ['content', editorContent]] as const) {
+			for (const [surface, parent] of [
+				['tabs', row],
+				['breadcrumbs', breadcrumbs],
+				['content', editorContent]
+			] as const) {
 				for (const size of [3, 10]) {
 					const content = mainWindow.document.createElement('div');
 					content.style.cssText = 'width: 180px; height: 32px;';
-					const scrollable = store.add(new ScrollableElement(content, {
-						horizontal: ScrollbarVisibility.Visible,
-						horizontalScrollbarSize: size,
-						vertical: ScrollbarVisibility.Hidden,
-					}));
+					const scrollable = store.add(
+						new ScrollableElement(content, {
+							horizontal: ScrollbarVisibility.Visible,
+							horizontalScrollbarSize: size,
+							vertical: ScrollbarVisibility.Hidden
+						})
+					);
 					const viewport = scrollable.getDomNode();
 					parent.appendChild(viewport);
 					scrollable.setScrollDimensions({ width: 180, scrollWidth: 600, height: 32, scrollHeight: 32 });
@@ -87,7 +100,9 @@ suite('Sessions - EditorPart', () => {
 					const paint = mainWindow.getComputedStyle(slider, '::before');
 					assert.strictEqual(paint.content, '""', 'The Agents stylesheet must generate the painted thumb');
 					results.push({
-						mode, surface, size,
+						mode,
+						surface,
+						size,
 						hitHeight: slider.getBoundingClientRect().height,
 						paintHeight: paint.height,
 						insets: [paint.top, paint.right, paint.bottom, paint.left],
@@ -95,31 +110,35 @@ suite('Sessions - EditorPart', () => {
 						atBottom: track.getBoundingClientRect().bottom === viewport.getBoundingClientRect().bottom,
 						radius: paint.borderRadius,
 						color: paint.backgroundColor,
-						sliderBackground: mainWindow.getComputedStyle(slider).backgroundColor,
+						sliderBackground: mainWindow.getComputedStyle(slider).backgroundColor
 					});
 					viewport.remove();
 				}
 			}
 		}
-		assert.deepStrictEqual(results, results.map(result => {
-			const modernTabs = (result.mode === 'connected' || result.mode === 'pill') && result.surface === 'tabs';
-			return {
-				...result,
-				hitHeight: result.size,
-				paintHeight: `${result.size - (modernTabs ? 0 : 2)}px`,
-				insets: Array(4).fill(modernTabs ? '0px' : '1px'),
-				atTop: modernTabs,
-				atBottom: !modernTabs,
-				radius: '9999px',
-				color: 'rgb(18, 52, 86)',
-				sliderBackground: 'rgba(0, 0, 0, 0)',
-			};
-		}));
+		assert.deepStrictEqual(
+			results,
+			results.map(result => {
+				const modernTabs = (result.mode === 'connected' || result.mode === 'pill') && result.surface === 'tabs';
+				return {
+					...result,
+					hitHeight: result.size,
+					paintHeight: `${result.size - (modernTabs ? 0 : 2)}px`,
+					insets: Array(4).fill(modernTabs ? '0px' : '1px'),
+					atTop: modernTabs,
+					atBottom: !modernTabs,
+					radius: '9999px',
+					color: 'rgb(18, 52, 86)',
+					sliderBackground: 'rgba(0, 0, 0, 0)'
+				};
+			})
+		);
 	});
 
 	test('Connected panel rows match panel header height across hosts', () => {
 		const workbench = appendElement(mainWindow.document.body, 'monaco-workbench modern-ui-tabs modern-ui-connected-editor-tabs');
-		workbench.style.cssText = '--vscode-spacing-size20: 2px; --vscode-spacing-size40: 4px; --vscode-spacing-size60: 6px; --vscode-cornerRadius-small: 4px; --vscode-cornerRadius-medium: 6px; --vscode-strokeThickness: 1px;';
+		workbench.style.cssText =
+			'--vscode-spacing-size20: 2px; --vscode-spacing-size40: 4px; --vscode-spacing-size60: 6px; --vscode-cornerRadius-small: 4px; --vscode-cornerRadius-medium: 6px; --vscode-strokeThickness: 1px;';
 		const editor = appendElement(workbench, 'part editor');
 		const group = appendElement(appendElement(editor, 'content'), 'editor-group-container');
 		const title = appendElement(group, 'title tabs');
@@ -146,30 +165,39 @@ suite('Sessions - EditorPart', () => {
 						editor.classList.toggle('modal-editor-part', host === 'modal');
 						const style = mainWindow.getComputedStyle(tab);
 						results.push({
-							theme, direction, compact, host,
+							theme,
+							direction,
+							compact,
+							host,
 							rowHeight: row.getBoundingClientRect().height,
 							topInset: mainWindow.getComputedStyle(tab.firstElementChild!).top,
 							tabHeight: style.height,
 							capRadius: mainWindow.getComputedStyle(tab.firstElementChild!).borderTopRightRadius,
-							hoverInsets: [mainWindow.getComputedStyle(inactiveFill).top, mainWindow.getComputedStyle(inactiveFill).bottom],
+							hoverInsets: [mainWindow.getComputedStyle(inactiveFill).top, mainWindow.getComputedStyle(inactiveFill).bottom]
 						});
 					}
 				}
 			}
 			workbench.classList.remove(theme);
 		}
-		assert.deepStrictEqual(results, results.map(result => ({
-			...result,
-			rowHeight: result.compact ? 28 : 32,
-			topInset: '0px',
-			tabHeight: `${result.compact ? 27 : 31}px`,
-			capRadius: '7px',
-			hoverInsets: ['0px', '-1px'],
-		})));
+		assert.deepStrictEqual(
+			results,
+			results.map(result => ({
+				...result,
+				rowHeight: result.compact ? 28 : 32,
+				topInset: '0px',
+				tabHeight: `${result.compact ? 27 : 31}px`,
+				capRadius: '7px',
+				hoverInsets: ['0px', '-1px']
+			}))
+		);
 	});
 
 	test('connected detail tabs keep rounded corners while sharing the single card frame', () => {
-		const workbench = appendElement(mainWindow.document.body, 'monaco-workbench agent-sessions-workbench modern-ui-tabs modern-ui-connected-editor-tabs dock-detail-panel');
+		const workbench = appendElement(
+			mainWindow.document.body,
+			'monaco-workbench agent-sessions-workbench modern-ui-tabs modern-ui-connected-editor-tabs dock-detail-panel'
+		);
 		workbench.classList.add(AGENTS_SIDE_PANE_MULTIPLE_TABS_CLASS);
 		for (const [name, value] of Object.entries({
 			'--vscode-agents-layout-floatingPanelGap': '4px',
@@ -185,7 +213,7 @@ suite('Sessions - EditorPart', () => {
 			'--vscode-agentsPanel-border': '#abcdef',
 			'--vscode-focusBorder': '#00ff00',
 			'--vscode-contrastBorder': '#ffffff',
-			'--vscode-tab-border': '#ffffff',
+			'--vscode-tab-border': '#ffffff'
 		})) {
 			workbench.style.setProperty(name, value);
 		}
@@ -224,33 +252,37 @@ suite('Sessions - EditorPart', () => {
 							const fill = firstActive ? firstFill : secondFill;
 							const cap = mainWindow.getComputedStyle(firstActive ? firstEdge : secondEdge);
 							const frame = mainWindow.getComputedStyle(group, '::after');
-							assert.deepStrictEqual({
-								outerBackgroundClip: mainWindow.getComputedStyle(card).backgroundClip,
-								outerBorder: mainWindow.getComputedStyle(card).borderTopColor,
-								frame: [frame.borderTopColor, frame.borderRightColor, frame.borderBottomColor, frame.borderLeftColor],
-								frameInsets: [frame.top, frame.right, frame.bottom, frame.left],
-								frameRadius: frame.borderRadius,
-								frameDeviceStroke: Math.round(parseFloat(frame.borderTopWidth) * zoom * mainWindow.devicePixelRatio),
-								framePointerEvents: frame.pointerEvents,
-								capAlignedWithFrame: Math.abs(fill.getBoundingClientRect().top - group.getBoundingClientRect().top) < 1 / 32,
-								capBorder: cap.borderTopColor,
-								fillTopBorder: mainWindow.getComputedStyle(fill).borderTopColor,
-								firstBackgroundClip: mainWindow.getComputedStyle(firstFill).backgroundClip,
-								firstLeftBorder: mainWindow.getComputedStyle(firstFill).borderLeftColor,
-							}, {
-								outerBackgroundClip: 'padding-box',
-								outerBorder: 'rgba(0, 0, 0, 0)',
-								frame: [frameBorder, frameBorder, frameBorder, frameBorder],
-								frameInsets: ['0px', '0px', '0px', '0px'],
-								frameRadius: '7px',
-								frameDeviceStroke: Math.max(1, Math.floor(zoom * mainWindow.devicePixelRatio)),
-								framePointerEvents: 'none',
-								capAlignedWithFrame: true,
-								capBorder: theme.startsWith('hc-') ? active ? 'rgb(0, 255, 0)' : 'rgb(255, 255, 255)' : frameBorder,
-								fillTopBorder: 'rgba(0, 0, 0, 0)',
-								firstBackgroundClip: 'border-box',
-								firstLeftBorder: 'rgba(0, 0, 0, 0)',
-							}, `${theme}, active: ${active}, compact: ${compact}, zoom: ${zoom}, first: ${firstActive}`);
+							assert.deepStrictEqual(
+								{
+									outerBackgroundClip: mainWindow.getComputedStyle(card).backgroundClip,
+									outerBorder: mainWindow.getComputedStyle(card).borderTopColor,
+									frame: [frame.borderTopColor, frame.borderRightColor, frame.borderBottomColor, frame.borderLeftColor],
+									frameInsets: [frame.top, frame.right, frame.bottom, frame.left],
+									frameRadius: frame.borderRadius,
+									frameDeviceStroke: Math.round(parseFloat(frame.borderTopWidth) * zoom * mainWindow.devicePixelRatio),
+									framePointerEvents: frame.pointerEvents,
+									capAlignedWithFrame: Math.abs(fill.getBoundingClientRect().top - group.getBoundingClientRect().top) < 1 / 32,
+									capBorder: cap.borderTopColor,
+									fillTopBorder: mainWindow.getComputedStyle(fill).borderTopColor,
+									firstBackgroundClip: mainWindow.getComputedStyle(firstFill).backgroundClip,
+									firstLeftBorder: mainWindow.getComputedStyle(firstFill).borderLeftColor
+								},
+								{
+									outerBackgroundClip: 'padding-box',
+									outerBorder: 'rgba(0, 0, 0, 0)',
+									frame: [frameBorder, frameBorder, frameBorder, frameBorder],
+									frameInsets: ['0px', '0px', '0px', '0px'],
+									frameRadius: '7px',
+									frameDeviceStroke: Math.max(1, Math.floor(zoom * mainWindow.devicePixelRatio)),
+									framePointerEvents: 'none',
+									capAlignedWithFrame: true,
+									capBorder: theme.startsWith('hc-') ? (active ? 'rgb(0, 255, 0)' : 'rgb(255, 255, 255)') : frameBorder,
+									fillTopBorder: 'rgba(0, 0, 0, 0)',
+									firstBackgroundClip: 'border-box',
+									firstLeftBorder: 'rgba(0, 0, 0, 0)'
+								},
+								`${theme}, active: ${active}, compact: ${compact}, zoom: ${zoom}, first: ${firstActive}`
+							);
 						}
 
 						for (const wrapped of [true, false]) {
@@ -260,21 +292,25 @@ suite('Sessions - EditorPart', () => {
 							second.classList.toggle('first-in-row', wrapped);
 							second.classList.toggle('connected-tab-top-row', !wrapped);
 							const cap = mainWindow.getComputedStyle(secondFill);
-							assert.deepStrictEqual({
-								active: second.classList.contains('active'),
-								laterRow: second.offsetTop > first.offsetTop,
-								leadingEdge: second.getBoundingClientRect().left === first.getBoundingClientRect().left,
-								backgroundClip: cap.backgroundClip,
-								leftBorder: cap.borderLeftColor,
-								leftCorner: cap.borderTopLeftRadius,
-							}, {
-								active: true,
-								laterRow: wrapped,
-								leadingEdge: wrapped,
-								backgroundClip: 'border-box',
-								leftBorder: 'rgba(0, 0, 0, 0)',
-								leftCorner: wrapped ? '0px' : '5px',
-							}, `${theme}, active: ${active}, compact: ${compact}, zoom: ${zoom}, wrapped: ${wrapped}`);
+							assert.deepStrictEqual(
+								{
+									active: second.classList.contains('active'),
+									laterRow: second.offsetTop > first.offsetTop,
+									leadingEdge: second.getBoundingClientRect().left === first.getBoundingClientRect().left,
+									backgroundClip: cap.backgroundClip,
+									leftBorder: cap.borderLeftColor,
+									leftCorner: cap.borderTopLeftRadius
+								},
+								{
+									active: true,
+									laterRow: wrapped,
+									leadingEdge: wrapped,
+									backgroundClip: 'border-box',
+									leftBorder: 'rgba(0, 0, 0, 0)',
+									leftCorner: wrapped ? '0px' : '5px'
+								},
+								`${theme}, active: ${active}, compact: ${compact}, zoom: ${zoom}, wrapped: ${wrapped}`
+							);
 						}
 					}
 				}
@@ -285,22 +321,31 @@ suite('Sessions - EditorPart', () => {
 		for (const excluded of ['phone-layout', 'modal-editor-part']) {
 			const target = excluded === 'phone-layout' ? workbench : card;
 			target.classList.add(excluded);
-			assert.deepStrictEqual({
-				frame: mainWindow.getComputedStyle(group, '::after').content,
-				outerBackgroundClip: mainWindow.getComputedStyle(card).backgroundClip,
-			}, { frame: 'none', outerBackgroundClip: 'border-box' });
+			assert.deepStrictEqual(
+				{
+					frame: mainWindow.getComputedStyle(group, '::after').content,
+					outerBackgroundClip: mainWindow.getComputedStyle(card).backgroundClip
+				},
+				{ frame: 'none', outerBackgroundClip: 'border-box' }
+			);
 			target.classList.remove(excluded);
 		}
 		workbench.classList.remove('modern-ui-connected-editor-tabs');
-		assert.deepStrictEqual({
-			frame: mainWindow.getComputedStyle(group, '::after').content,
-			outerBorder: mainWindow.getComputedStyle(card).borderTopColor,
-		}, { frame: 'none', outerBorder: 'rgb(171, 205, 239)' });
+		assert.deepStrictEqual(
+			{
+				frame: mainWindow.getComputedStyle(group, '::after').content,
+				outerBorder: mainWindow.getComputedStyle(card).borderTopColor
+			},
+			{ frame: 'none', outerBorder: 'rgb(171, 205, 239)' }
+		);
 	});
 
 	for (const position of ['left', 'top', 'bottom']) {
 		test(`keeps the connected outer frame above ${position} details without adding another stroke`, () => {
-			const workbench = appendElement(mainWindow.document.body, 'monaco-workbench agent-sessions-workbench modern-ui-tabs modern-ui-connected-editor-tabs dock-detail-panel');
+			const workbench = appendElement(
+				mainWindow.document.body,
+				'monaco-workbench agent-sessions-workbench modern-ui-tabs modern-ui-connected-editor-tabs dock-detail-panel'
+			);
 			workbench.style.setProperty('--vscode-strokeThickness', '1px');
 			workbench.style.setProperty('--vscode-cornerRadius-large', '8px');
 			workbench.style.setProperty('--vscode-contrastBorder', '#abcdef');
@@ -320,20 +365,31 @@ suite('Sessions - EditorPart', () => {
 					const floatingIsolation = mainWindow.getComputedStyle(content).isolation;
 					const floatingPaneIsolation = mainWindow.getComputedStyle(pane).isolation;
 					card.classList.remove('floating-details-visible');
-					assert.deepStrictEqual({
-						dockedIsolation, floatingIsolation, floatingPaneIsolation,
-						restoredIsolation: mainWindow.getComputedStyle(content).isolation,
-						frameAboveDetails: Number(frame.zIndex) > Number(mainWindow.getComputedStyle(details).zIndex),
-						frameColor: frame.borderColor,
-						frameWidth: frame.borderWidth,
-						pointerEvents: frame.pointerEvents,
-						outerFrame: mainWindow.getComputedStyle(card, '::after').content,
-					}, {
-						dockedIsolation: 'auto', floatingIsolation: 'auto', floatingPaneIsolation: 'isolate', restoredIsolation: 'auto',
-						frameAboveDetails: true,
-						frameColor: theme.startsWith('hc-') ? 'rgb(171, 205, 239)' : 'rgb(68, 85, 102)',
-						frameWidth: '1px', pointerEvents: 'none', outerFrame: 'none',
-					}, theme);
+					assert.deepStrictEqual(
+						{
+							dockedIsolation,
+							floatingIsolation,
+							floatingPaneIsolation,
+							restoredIsolation: mainWindow.getComputedStyle(content).isolation,
+							frameAboveDetails: Number(frame.zIndex) > Number(mainWindow.getComputedStyle(details).zIndex),
+							frameColor: frame.borderColor,
+							frameWidth: frame.borderWidth,
+							pointerEvents: frame.pointerEvents,
+							outerFrame: mainWindow.getComputedStyle(card, '::after').content
+						},
+						{
+							dockedIsolation: 'auto',
+							floatingIsolation: 'auto',
+							floatingPaneIsolation: 'isolate',
+							restoredIsolation: 'auto',
+							frameAboveDetails: true,
+							frameColor: theme.startsWith('hc-') ? 'rgb(171, 205, 239)' : 'rgb(68, 85, 102)',
+							frameWidth: '1px',
+							pointerEvents: 'none',
+							outerFrame: 'none'
+						},
+						theme
+					);
 					workbench.classList.remove(theme);
 				}
 			} finally {
@@ -343,7 +399,10 @@ suite('Sessions - EditorPart', () => {
 	}
 
 	test('keeps the existing connected frame above detached webview overlays while Details float', () => {
-		const workbench = appendElement(mainWindow.document.body, 'monaco-workbench agent-sessions-workbench modern-ui-tabs modern-ui-connected-editor-tabs dock-detail-panel markdown-frame-layer-test');
+		const workbench = appendElement(
+			mainWindow.document.body,
+			'monaco-workbench agent-sessions-workbench modern-ui-tabs modern-ui-connected-editor-tabs dock-detail-panel markdown-frame-layer-test'
+		);
 		store.add(toDisposable(() => workbench.remove()));
 		Object.assign(workbench.style, { position: 'fixed', left: '0', top: '0', width: '800px', height: '600px' });
 		workbench.style.setProperty('--vscode-strokeThickness', '1px');
@@ -364,9 +423,13 @@ suite('Sessions - EditorPart', () => {
 		const overlay = appendElement(workbench, 'webview-overlay-content');
 		const bounds = group.getBoundingClientRect();
 		Object.assign(overlay.style, {
-			position: 'fixed', zIndex: '2', left: `${bounds.left}px`, top: `${bounds.top + 64}px`,
-			width: `${bounds.width}px`, height: `${bounds.height - 64}px`,
-			backgroundColor: 'var(--vscode-editor-background)',
+			position: 'fixed',
+			zIndex: '2',
+			left: `${bounds.left}px`,
+			top: `${bounds.top + 64}px`,
+			width: `${bounds.width}px`,
+			height: `${bounds.height - 64}px`,
+			backgroundColor: 'var(--vscode-editor-background)'
 		});
 		const probe = mainWindow.document.createElement('style');
 		workbench.appendChild(probe);
@@ -375,16 +438,32 @@ suite('Sessions - EditorPart', () => {
 			probe.textContent = '';
 			const pointerEvents = mainWindow.getComputedStyle(group, '::after').pointerEvents;
 			// Make the existing frame hit-testable to verify its paint order, then restore its pointer transparency.
-			probe.textContent = '.monaco-workbench.agent-sessions-workbench.modern-ui-tabs.modern-ui-connected-editor-tabs.dock-detail-panel.markdown-frame-layer-test:not(.phone-layout) .part.editor.editor-tabs-multiple:not(.modal-editor-part) > .content .editor-group-container::after { pointer-events: auto; }';
-			const points = [[bounds.left + 0.5, bounds.top + 100], [bounds.right - 0.5, bounds.top + 100], [bounds.left + 100, bounds.bottom - 0.5]];
-			assert.deepStrictEqual({
-				frameAboveWebview: points.map(([x, y]) => mainWindow.document.elementFromPoint(x, y) === group),
-				pointerEvents,
-				border: mainWindow.getComputedStyle(group, '::after').borderWidth,
-				outerFrame: mainWindow.getComputedStyle(card, '::after').content,
-				contentIsolation: mainWindow.getComputedStyle(content).isolation,
-				paneIsolation: mainWindow.getComputedStyle(pane).isolation,
-			}, { frameAboveWebview: [true, true, true], pointerEvents: 'none', border: '1px', outerFrame: 'none', contentIsolation: 'auto', paneIsolation: 'isolate' }, theme);
+			probe.textContent =
+				'.monaco-workbench.agent-sessions-workbench.modern-ui-tabs.modern-ui-connected-editor-tabs.dock-detail-panel.markdown-frame-layer-test:not(.phone-layout) .part.editor.editor-tabs-multiple:not(.modal-editor-part) > .content .editor-group-container::after { pointer-events: auto; }';
+			const points = [
+				[bounds.left + 0.5, bounds.top + 100],
+				[bounds.right - 0.5, bounds.top + 100],
+				[bounds.left + 100, bounds.bottom - 0.5]
+			];
+			assert.deepStrictEqual(
+				{
+					frameAboveWebview: points.map(([x, y]) => mainWindow.document.elementFromPoint(x, y) === group),
+					pointerEvents,
+					border: mainWindow.getComputedStyle(group, '::after').borderWidth,
+					outerFrame: mainWindow.getComputedStyle(card, '::after').content,
+					contentIsolation: mainWindow.getComputedStyle(content).isolation,
+					paneIsolation: mainWindow.getComputedStyle(pane).isolation
+				},
+				{
+					frameAboveWebview: [true, true, true],
+					pointerEvents: 'none',
+					border: '1px',
+					outerFrame: 'none',
+					contentIsolation: 'auto',
+					paneIsolation: 'isolate'
+				},
+				theme
+			);
 			probe.textContent = '';
 			workbench.classList.remove(theme);
 		}
@@ -415,10 +494,13 @@ suite('Sessions - EditorPart', () => {
 		editorGroupContainer.classList.add('editor-tabs-compact-height');
 		const compactHeight = mainWindow.getComputedStyle(navbar).height;
 
-		assert.deepStrictEqual({ defaultHeight, compactHeight }, {
-			defaultHeight: '32px',
-			compactHeight: '28px',
-		});
+		assert.deepStrictEqual(
+			{ defaultHeight, compactHeight },
+			{
+				defaultHeight: '32px',
+				compactHeight: '28px'
+			}
+		);
 	});
 
 	test('uses a semantic heading for shared empty states', () => {
@@ -430,27 +512,30 @@ suite('Sessions - EditorPart', () => {
 		const description = container.querySelector<HTMLElement>('.sessions-empty-state-description');
 		assert.ok(title && description);
 
-		assert.deepStrictEqual({
-			contentChildren: Array.from(container.children, element => element.className),
-			title: {
-				tagName: title.tagName,
-				textContent: title.textContent,
-				margin: mainWindow.getComputedStyle(title).margin,
+		assert.deepStrictEqual(
+			{
+				contentChildren: Array.from(container.children, element => element.className),
+				title: {
+					tagName: title.tagName,
+					textContent: title.textContent,
+					margin: mainWindow.getComputedStyle(title).margin
+				},
+				description: {
+					textContent: description.textContent
+				}
 			},
-			description: {
-				textContent: description.textContent,
-			},
-		}, {
-			contentChildren: ['sessions-empty-state-title', 'sessions-empty-state-description'],
-			title: {
-				tagName: 'H2',
-				textContent: 'Files',
-				margin: '0px',
-			},
-			description: {
-				textContent: 'Select a file from the Files view',
-			},
-		});
+			{
+				contentChildren: ['sessions-empty-state-title', 'sessions-empty-state-description'],
+				title: {
+					tagName: 'H2',
+					textContent: 'Files',
+					margin: '0px'
+				},
+				description: {
+					textContent: 'Select a file from the Files view'
+				}
+			}
+		);
 	});
 
 	test('uses the shared empty-state hierarchy for Browser', () => {
@@ -479,51 +564,53 @@ suite('Sessions - EditorPart', () => {
 		const titleStyle = mainWindow.getComputedStyle(title);
 		const subtitleStyle = mainWindow.getComputedStyle(subtitle);
 
-		assert.deepStrictEqual({
-			containerChildren: Array.from(container.children, element => element.className),
-			contentChildren: Array.from(content.children, element => element.className),
-			gap: contentStyle.gap,
-			iconDisplay: mainWindow.getComputedStyle(icon).display,
-			title: {
-				tagName: title.tagName,
-				textContent: title.textContent,
-				color: titleStyle.color,
-				fontSize: titleStyle.fontSize,
-				fontWeight: titleStyle.fontWeight,
-				margin: titleStyle.margin,
-				padding: titleStyle.padding,
+		assert.deepStrictEqual(
+			{
+				containerChildren: Array.from(container.children, element => element.className),
+				contentChildren: Array.from(content.children, element => element.className),
+				gap: contentStyle.gap,
+				iconDisplay: mainWindow.getComputedStyle(icon).display,
+				title: {
+					tagName: title.tagName,
+					textContent: title.textContent,
+					color: titleStyle.color,
+					fontSize: titleStyle.fontSize,
+					fontWeight: titleStyle.fontWeight,
+					margin: titleStyle.margin,
+					padding: titleStyle.padding
+				},
+				subtitle: {
+					textContent: subtitle.textContent,
+					color: subtitleStyle.color,
+					fontSize: subtitleStyle.fontSize,
+					fontWeight: subtitleStyle.fontWeight,
+					margin: subtitleStyle.margin,
+					padding: subtitleStyle.padding
+				}
 			},
-			subtitle: {
-				textContent: subtitle.textContent,
-				color: subtitleStyle.color,
-				fontSize: subtitleStyle.fontSize,
-				fontWeight: subtitleStyle.fontWeight,
-				margin: subtitleStyle.margin,
-				padding: subtitleStyle.padding,
-			},
-		}, {
-			containerChildren: ['browser-welcome-content'],
-			contentChildren: ['browser-welcome-icon', 'browser-welcome-title', 'browser-welcome-subtitle'],
-			gap: '4px',
-			iconDisplay: 'none',
-			title: {
-				tagName: 'H2',
-				textContent: 'Browser',
-				color: 'rgb(204, 204, 204)',
-				fontSize: '13px',
-				fontWeight: '600',
-				margin: '0px',
-				padding: '0px',
-			},
-			subtitle: {
-				textContent: 'Use Add Element to Chat to reference UI elements in chat prompts.',
-				color: 'rgb(157, 157, 157)',
-				fontSize: '13px',
-				fontWeight: '400',
-				margin: '0px',
-				padding: '0px',
-			},
-		});
+			{
+				containerChildren: ['browser-welcome-content'],
+				contentChildren: ['browser-welcome-icon', 'browser-welcome-title', 'browser-welcome-subtitle'],
+				gap: '4px',
+				iconDisplay: 'none',
+				title: {
+					tagName: 'H2',
+					textContent: 'Browser',
+					color: 'rgb(204, 204, 204)',
+					fontSize: '13px',
+					fontWeight: '600',
+					margin: '0px',
+					padding: '0px'
+				},
+				subtitle: {
+					textContent: 'Use Add Element to Chat to reference UI elements in chat prompts.',
+					color: 'rgb(157, 157, 157)',
+					fontSize: '13px',
+					fontWeight: '400',
+					margin: '0px',
+					padding: '0px'
+				}
+			}
+		);
 	});
-
 });

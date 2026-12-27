@@ -52,15 +52,7 @@ import { ITitleService } from '../../../../../services/title/browser/titleServic
 
 // Telemetry types
 type AgentStatusClickAction =
-	| 'openSession'
-	| 'quickAccess'
-	| 'focusSessionsView'
-	| 'toggleChat'
-	| 'setupChat'
-	| 'applyFilter'
-	| 'clearFilter'
-	| 'enterProjection'
-	| 'exitProjection';
+	'openSession' | 'quickAccess' | 'focusSessionsView' | 'toggleChat' | 'setupChat' | 'applyFilter' | 'clearFilter' | 'enterProjection' | 'exitProjection';
 
 type AgentStatusClickEvent = {
 	source: 'pill' | 'sparkle' | 'unread' | 'inProgress' | 'needsInput';
@@ -101,8 +93,9 @@ function shouldForceHiddenAgentStatus(configurationService: IConfigurationServic
 	}
 
 	const aiFeaturesDisabled = configurationService.getValue<boolean>(ChatAIDisabledSettingId) === true;
-	const aiCustomizationsDisabled = configurationService.getValue<boolean>('disableAICustomizations') === true
-		|| configurationService.getValue<boolean>('workbench.disableAICustomizations') === true;
+	const aiCustomizationsDisabled =
+		configurationService.getValue<boolean>('disableAICustomizations') === true ||
+		configurationService.getValue<boolean>('workbench.disableAICustomizations') === true;
 
 	return aiFeaturesDisabled && aiCustomizationsDisabled;
 }
@@ -140,7 +133,6 @@ function getAgentStatusSettingMode(configurationService: IConfigurationService, 
  * The command center search box and navigation controls remain visible alongside this control.
  */
 export class AgentTitleBarStatusWidget extends BaseActionViewItem {
-
 	private _container: HTMLElement | undefined;
 	private readonly _dynamicDisposables = this._register(new DisposableStore());
 
@@ -185,7 +177,7 @@ export class AgentTitleBarStatusWidget extends BaseActionViewItem {
 		@IConfigurationService private readonly configurationService: IConfigurationService,
 		@IChatEntitlementService private readonly chatEntitlementService: IChatEntitlementService,
 		@IChatWidgetService private readonly chatWidgetService: IChatWidgetService,
-		@ITelemetryService private readonly telemetryService: ITelemetryService,
+		@ITelemetryService private readonly telemetryService: ITelemetryService
 	) {
 		super(undefined, action, options);
 
@@ -196,89 +188,119 @@ export class AgentTitleBarStatusWidget extends BaseActionViewItem {
 		this._chatTitleBarMenu = this._register(this.menuService.createMenu(MenuId.ChatTitleBarMenu, this.contextKeyService));
 
 		// Re-render when control mode or session info changes
-		this._register(this.agentTitleBarStatusService.onDidChangeMode(() => {
-			this._render();
-		}));
+		this._register(
+			this.agentTitleBarStatusService.onDidChangeMode(() => {
+				this._render();
+			})
+		);
 
-		this._register(this.agentTitleBarStatusService.onDidChangeSessionInfo(() => {
-			this._render();
-		}));
+		this._register(
+			this.agentTitleBarStatusService.onDidChangeSessionInfo(() => {
+				this._render();
+			})
+		);
 
 		// Re-render when sessions change to update statistics
-		this._register(this.agentSessionsService.model.onDidChangeSessions(() => {
-			this._render();
-		}));
+		this._register(
+			this.agentSessionsService.model.onDidChangeSessions(() => {
+				this._render();
+			})
+		);
 
 		// Re-render when window title changes (honors user's window.title setting)
-		this._register(this._windowTitle.onDidChange(() => {
-			this._render();
-		}));
+		this._register(
+			this._windowTitle.onDidChange(() => {
+				this._render();
+			})
+		);
 
 		// Re-render when active editor changes (for file name display when tabs are hidden)
-		this._register(this.editorService.onDidActiveEditorChange(() => {
-			this._render();
-		}));
+		this._register(
+			this.editorService.onDidActiveEditorChange(() => {
+				this._render();
+			})
+		);
 
 		// Re-render when tabs visibility changes
-		this._register(this.editorGroupsService.onDidChangeEditorPartOptions(({ newPartOptions, oldPartOptions }) => {
-			if (newPartOptions.showTabs !== oldPartOptions.showTabs) {
-				this._render();
-			}
-		}));
+		this._register(
+			this.editorGroupsService.onDidChangeEditorPartOptions(({ newPartOptions, oldPartOptions }) => {
+				if (newPartOptions.showTabs !== oldPartOptions.showTabs) {
+					this._render();
+				}
+			})
+		);
 
 		// Re-render when command center menu changes (e.g., debug toolbar visibility)
-		this._register(this._commandCenterMenu.onDidChange(() => {
-			this._lastRenderState = undefined; // Force re-render
-			this._render();
-		}));
+		this._register(
+			this._commandCenterMenu.onDidChange(() => {
+				this._lastRenderState = undefined; // Force re-render
+				this._render();
+			})
+		);
 
 		// Re-render when storage changes (e.g., filter state changes from sessions view)
-		this._register(this.storageService.onDidChangeValue(StorageScope.PROFILE, 'agentSessions.filterExcludes.agentsessionsviewerfiltersubmenu', this._store)(() => {
-			this._render();
-		}));
+		this._register(
+			this.storageService.onDidChangeValue(
+				StorageScope.PROFILE,
+				'agentSessions.filterExcludes.agentsessionsviewerfiltersubmenu',
+				this._store
+			)(() => {
+				this._render();
+			})
+		);
 
 		// Re-render when Zen mode toggles, to hide all agent distractions
-		this._register(this.contextKeyService.onDidChangeContext(e => {
-			if (e.affectsSome(new Set([InEditorZenModeContext.key]))) {
-				this._lastRenderState = undefined; // Force re-render
-				this._render();
-			}
-		}));
+		this._register(
+			this.contextKeyService.onDidChangeContext(e => {
+				if (e.affectsSome(new Set([InEditorZenModeContext.key]))) {
+					this._lastRenderState = undefined; // Force re-render
+					this._render();
+				}
+			})
+		);
 
 		// Re-render when settings change
-		this._register(this.configurationService.onDidChangeConfiguration(e => {
-			if (
-				e.affectsConfiguration(ChatConfiguration.AgentStatusEnabled)
-				|| e.affectsConfiguration(ChatConfiguration.UnifiedAgentsBar)
-				|| e.affectsConfiguration(ChatConfiguration.ChatViewSessionsEnabled)
-				|| e.affectsConfiguration(ChatAIDisabledSettingId)
-				|| e.affectsConfiguration('disableAICustomizations')
-				|| e.affectsConfiguration('workbench.disableAICustomizations')
-			) {
-				this._lastRenderState = undefined; // Force re-render
-				this._render();
-			}
-		}));
+		this._register(
+			this.configurationService.onDidChangeConfiguration(e => {
+				if (
+					e.affectsConfiguration(ChatConfiguration.AgentStatusEnabled) ||
+					e.affectsConfiguration(ChatConfiguration.UnifiedAgentsBar) ||
+					e.affectsConfiguration(ChatConfiguration.ChatViewSessionsEnabled) ||
+					e.affectsConfiguration(ChatAIDisabledSettingId) ||
+					e.affectsConfiguration('disableAICustomizations') ||
+					e.affectsConfiguration('workbench.disableAICustomizations')
+				) {
+					this._lastRenderState = undefined; // Force re-render
+					this._render();
+				}
+			})
+		);
 
 		// Re-render when chat entitlement or quota changes (for sign-in / quota exceeded states)
-		this._register(EventUtils.any(
-			this.chatEntitlementService.onDidChangeSentiment,
-			this.chatEntitlementService.onDidChangeQuotaExceeded,
-			this.chatEntitlementService.onDidChangeEntitlement,
-			this.chatEntitlementService.onDidChangeAnonymous
-		)(() => {
-			this._lastRenderState = undefined; // Force re-render
-			this._render();
-		}));
+		this._register(
+			EventUtils.any(
+				this.chatEntitlementService.onDidChangeSentiment,
+				this.chatEntitlementService.onDidChangeQuotaExceeded,
+				this.chatEntitlementService.onDidChangeEntitlement,
+				this.chatEntitlementService.onDidChangeAnonymous
+			)(() => {
+				this._lastRenderState = undefined; // Force re-render
+				this._render();
+			})
+		);
 
 		// Re-render when chat widgets are added or backgrounded to update active/unread session counts
-		this._register(this.chatWidgetService.onDidAddWidget(() => {
-			this._render();
-		}));
+		this._register(
+			this.chatWidgetService.onDidAddWidget(() => {
+				this._render();
+			})
+		);
 
-		this._register(this.chatWidgetService.onDidBackgroundSession(() => {
-			this._render();
-		}));
+		this._register(
+			this.chatWidgetService.onDidBackgroundSession(() => {
+				this._render();
+			})
+		);
 	}
 
 	override render(container: HTMLElement): void {
@@ -286,7 +308,7 @@ export class AgentTitleBarStatusWidget extends BaseActionViewItem {
 		this._container = container;
 		container.classList.add('agent-status-container');
 		container.setAttribute('role', 'toolbar');
-		container.setAttribute('aria-label', localize('agentStatusToolbarLabel', "Agent Status"));
+		container.setAttribute('aria-label', localize('agentStatusToolbarLabel', 'Agent Status'));
 		// Container should not be focusable - inner elements handle focus
 		container.tabIndex = -1;
 
@@ -331,18 +353,19 @@ export class AgentTitleBarStatusWidget extends BaseActionViewItem {
 			const { activeSessions, unreadSessions, attentionNeededSessions } = this._getSessionStats();
 
 			// Get attention session info for state computation
-			const attentionSession = attentionNeededSessions.length > 0
-				? [...attentionNeededSessions].sort((a, b) => {
-					const timeA = a.timing.lastRequestStarted ?? a.timing.created;
-					const timeB = b.timing.lastRequestStarted ?? b.timing.created;
-					return timeB - timeA;
-				})[0]
-				: undefined;
+			const attentionSession =
+				attentionNeededSessions.length > 0
+					? [...attentionNeededSessions].sort((a, b) => {
+							const timeA = a.timing.lastRequestStarted ?? a.timing.created;
+							const timeB = b.timing.lastRequestStarted ?? b.timing.created;
+							return timeB - timeA;
+						})[0]
+					: undefined;
 
 			const attentionText = attentionSession?.description
-				? (typeof attentionSession.description === 'string'
+				? typeof attentionSession.description === 'string'
 					? attentionSession.description
-					: renderAsPlaintext(attentionSession.description))
+					: renderAsPlaintext(attentionSession.description)
 				: attentionSession?.label;
 
 			const label = this._getLabel();
@@ -363,14 +386,20 @@ export class AgentTitleBarStatusWidget extends BaseActionViewItem {
 				attentionCount: attentionNeededSessions.length,
 				attentionText,
 				label,
-				folderLocation: this._windowTitle.folderLocationInfo ? { label: this._windowTitle.folderLocationInfo.label, description: this._windowTitle.folderLocationInfo.description, icon: this._windowTitle.folderLocationInfo.icon?.id } : undefined,
+				folderLocation: this._windowTitle.folderLocationInfo
+					? {
+							label: this._windowTitle.folderLocationInfo.label,
+							description: this._windowTitle.folderLocationInfo.description,
+							icon: this._windowTitle.folderLocationInfo.icon?.id
+						}
+					: undefined,
 				sessionWorkspaceTitle: this._windowTitle.sessionWorkspaceTitle,
 				isFilteredToUnread,
 				isFilteredToInProgress,
 				isFilteredToNeedsInput,
 				statusMode,
 				unifiedAgentsBarEnabled,
-				viewSessionsEnabled,
+				viewSessionsEnabled
 			});
 
 			// Skip re-render if state hasn't changed
@@ -424,19 +453,21 @@ export class AgentTitleBarStatusWidget extends BaseActionViewItem {
 			this._rovingElements[i].tabIndex = i === this._rovingIndex ? 0 : -1;
 		}
 
-		disposables.add(addDisposableListener(this._container, EventType.KEY_DOWN, (e) => {
-			const index = this._rovingElements.findIndex(el => el === e.target || el.contains(e.target as Node));
-			if (index === -1) {
-				return;
-			}
+		disposables.add(
+			addDisposableListener(this._container, EventType.KEY_DOWN, e => {
+				const index = this._rovingElements.findIndex(el => el === e.target || el.contains(e.target as Node));
+				if (index === -1) {
+					return;
+				}
 
-			const nextIndex = this._getNextRovingIndex(index, e.key);
-			if (nextIndex !== undefined && nextIndex !== index) {
-				e.preventDefault();
-				e.stopPropagation();
-				this._moveRovingFocus(index, nextIndex);
-			}
-		}));
+				const nextIndex = this._getNextRovingIndex(index, e.key);
+				if (nextIndex !== undefined && nextIndex !== index) {
+					e.preventDefault();
+					e.stopPropagation();
+					this._moveRovingFocus(index, nextIndex);
+				}
+			})
+		);
 	}
 
 	/**
@@ -455,11 +486,16 @@ export class AgentTitleBarStatusWidget extends BaseActionViewItem {
 	private _getNextRovingIndex(currentIndex: number, key: string): number | undefined {
 		const len = this._rovingElements.length;
 		switch (key) {
-			case 'ArrowRight': return (currentIndex + 1) % len;
-			case 'ArrowLeft': return (currentIndex - 1 + len) % len;
-			case 'Home': return 0;
-			case 'End': return len - 1;
-			default: return undefined;
+			case 'ArrowRight':
+				return (currentIndex + 1) % len;
+			case 'ArrowLeft':
+				return (currentIndex - 1 + len) % len;
+			case 'Home':
+				return 0;
+			case 'End':
+				return len - 1;
+			default:
+				return undefined;
 		}
 	}
 
@@ -484,15 +520,15 @@ export class AgentTitleBarStatusWidget extends BaseActionViewItem {
 		const excludedProviders = currentFilter?.providers ?? [];
 
 		// Filter sessions by provider type first (respects session type filters)
-		const filteredSessions = excludedProviders.length > 0
-			? sessions.filter(s => !excludedProviders.includes(s.providerType))
-			: sessions;
+		const filteredSessions = excludedProviders.length > 0 ? sessions.filter(s => !excludedProviders.includes(s.providerType)) : sessions;
 
 		// Active sessions include both InProgress and NeedsInput
 		const activeSessions = filteredSessions.filter(s => isSessionInProgressStatus(s.status) && !s.isArchived());
 		const unreadSessions = filteredSessions.filter(s => !s.isRead());
 		// Sessions that need user input/attention (subset of active)
-		const attentionNeededSessions = filteredSessions.filter(s => s.status === AgentSessionStatus.NeedsInput && !this.chatWidgetService.getWidgetBySessionResource(s.resource));
+		const attentionNeededSessions = filteredSessions.filter(
+			s => s.status === AgentSessionStatus.NeedsInput && !this.chatWidgetService.getWidgetBySessionResource(s.resource)
+		);
 
 		return {
 			activeSessions,
@@ -500,7 +536,7 @@ export class AgentTitleBarStatusWidget extends BaseActionViewItem {
 			attentionNeededSessions,
 			hasActiveSessions: activeSessions.length > 0,
 			hasUnreadSessions: unreadSessions.length > 0,
-			hasAttentionNeeded: attentionNeededSessions.length > 0,
+			hasAttentionNeeded: attentionNeededSessions.length > 0
 		};
 	}
 
@@ -548,7 +584,7 @@ export class AgentTitleBarStatusWidget extends BaseActionViewItem {
 		// Input area wrapper - hover only activates here, not on badge sections
 		const inputArea = $('div.agent-status-input-area');
 		inputArea.setAttribute('role', 'button');
-		inputArea.setAttribute('aria-label', localize('openQuickAccess', "Open Quick Access"));
+		inputArea.setAttribute('aria-label', localize('openQuickAccess', 'Open Quick Access'));
 		inputArea.tabIndex = 0;
 		this._rovingElements.push(inputArea);
 		pill.appendChild(inputArea);
@@ -562,40 +598,47 @@ export class AgentTitleBarStatusWidget extends BaseActionViewItem {
 			label.classList.add('has-progress');
 		}
 
-		const hoverLabel = localize('askAnythingPlaceholder', "Ask anything or describe what to build");
+		const hoverLabel = localize('askAnythingPlaceholder', 'Ask anything or describe what to build');
 
 		// While the folder is at an alternate location, the label shows the location layout
 		const folderLocation = !isCompactMode && progressText ? undefined : this._windowTitle.folderLocationInfo;
 		const quickAccessTooltip = () => {
 			const kbForTooltip = this.keybindingService.lookupKeybinding(UNIFIED_QUICK_ACCESS_ACTION_ID)?.getLabel();
-			return kbForTooltip
-				? localize('askTooltip', "Open Quick Access ({0})", kbForTooltip)
-				: localize('askTooltip2', "Open Quick Access");
+			return kbForTooltip ? localize('askTooltip', 'Open Quick Access ({0})', kbForTooltip) : localize('askTooltip2', 'Open Quick Access');
 		};
-		const commandCenterLabel = disposables.add(this.instantiationService.createInstance(CommandCenterLabel, label, getDefaultHoverDelegate('mouse'), quickAccessTooltip));
+		const commandCenterLabel = disposables.add(
+			this.instantiationService.createInstance(CommandCenterLabel, label, getDefaultHoverDelegate('mouse'), quickAccessTooltip)
+		);
 		const sessionWorkspaceTitle = this._windowTitle.sessionWorkspaceTitle;
 		const showLabel = (text: string, location: IFolderLocation | undefined, sessionTitle: ISessionWorkspaceTitle | undefined) => {
 			commandCenterLabel.update(text, location, sessionTitle);
 			// The button's own name overrides its descendants, so it has to carry the location and the session
 			const labelAriaLabel = label.getAttribute('aria-label');
-			inputArea.setAttribute('aria-label', labelAriaLabel
-				? localize('openQuickAccessAtFolderLocation', "Open Quick Access, {0}", labelAriaLabel)
-				: localize('openQuickAccess', "Open Quick Access"));
+			inputArea.setAttribute(
+				'aria-label',
+				labelAriaLabel
+					? localize('openQuickAccessAtFolderLocation', 'Open Quick Access, {0}', labelAriaLabel)
+					: localize('openQuickAccess', 'Open Quick Access')
+			);
 		};
 		showLabel(defaultLabel, folderLocation, sessionWorkspaceTitle);
 		inputArea.appendChild(label);
 
 		if (isCompactMode) {
 			// Compact mode: hover resets icon state but keeps workspace name
-			disposables.add(addDisposableListener(inputArea, EventType.MOUSE_ENTER, () => {
-				reset(leftIcon, renderIcon(Codicon.searchSparkle));
-				leftIcon.classList.remove('has-attention');
-				label.classList.remove('has-progress');
-			}));
+			disposables.add(
+				addDisposableListener(inputArea, EventType.MOUSE_ENTER, () => {
+					reset(leftIcon, renderIcon(Codicon.searchSparkle));
+					leftIcon.classList.remove('has-attention');
+					label.classList.remove('has-progress');
+				})
+			);
 
-			disposables.add(addDisposableListener(inputArea, EventType.MOUSE_LEAVE, () => {
-				reset(leftIcon, renderIcon(Codicon.searchSparkle));
-			}));
+			disposables.add(
+				addDisposableListener(inputArea, EventType.MOUSE_LEAVE, () => {
+					reset(leftIcon, renderIcon(Codicon.searchSparkle));
+				})
+			);
 		} else {
 			// Send icon (hidden by default, shown on hover - only when not showing attention message)
 			const sendIcon = $('span.agent-status-send');
@@ -605,19 +648,23 @@ export class AgentTitleBarStatusWidget extends BaseActionViewItem {
 
 			// Hover behavior - swap icon and label (only when showing default state).
 			if (!progressText) {
-				disposables.add(addDisposableListener(inputArea, EventType.MOUSE_ENTER, () => {
-					reset(leftIcon, renderIcon(Codicon.searchSparkle));
-					leftIcon.classList.remove('has-attention');
-					showLabel(hoverLabel, undefined, undefined);
-					label.classList.remove('has-progress');
-					sendIcon.classList.remove('hidden');
-				}));
+				disposables.add(
+					addDisposableListener(inputArea, EventType.MOUSE_ENTER, () => {
+						reset(leftIcon, renderIcon(Codicon.searchSparkle));
+						leftIcon.classList.remove('has-attention');
+						showLabel(hoverLabel, undefined, undefined);
+						label.classList.remove('has-progress');
+						sendIcon.classList.remove('hidden');
+					})
+				);
 
-				disposables.add(addDisposableListener(inputArea, EventType.MOUSE_LEAVE, () => {
-					reset(leftIcon, renderIcon(Codicon.searchSparkle));
-					showLabel(defaultLabel, folderLocation, sessionWorkspaceTitle);
-					sendIcon.classList.add('hidden');
-				}));
+				disposables.add(
+					addDisposableListener(inputArea, EventType.MOUSE_LEAVE, () => {
+						reset(leftIcon, renderIcon(Codicon.searchSparkle));
+						showLabel(defaultLabel, folderLocation, sessionWorkspaceTitle);
+						sendIcon.classList.add('hidden');
+					})
+				);
 			}
 		}
 
@@ -626,30 +673,34 @@ export class AgentTitleBarStatusWidget extends BaseActionViewItem {
 		disposables.add(this.hoverService.setupManagedHover(hoverDelegate, inputArea, quickAccessTooltip));
 
 		// Click handler - always open quick access in compact mode (attention sessions are handled by the badge)
-		disposables.add(addDisposableListener(inputArea, EventType.CLICK, (e) => {
-			e.preventDefault();
-			e.stopPropagation();
-			this.telemetryService.publicLog2<AgentStatusClickEvent, AgentStatusClickClassification>('agentStatusWidget.click', {
-				source: 'pill',
-				action: 'quickAccess',
-			});
-			const useUnifiedQuickAccess = this.configurationService.getValue<boolean>(ChatConfiguration.UnifiedAgentsBar) === true;
-			this.commandService.executeCommand(useUnifiedQuickAccess ? UNIFIED_QUICK_ACCESS_ACTION_ID : QUICK_OPEN_ACTION_ID);
-		}));
-
-		// Keyboard handler
-		disposables.add(addDisposableListener(inputArea, EventType.KEY_DOWN, (e) => {
-			if (e.key === 'Enter' || e.key === ' ') {
+		disposables.add(
+			addDisposableListener(inputArea, EventType.CLICK, e => {
 				e.preventDefault();
 				e.stopPropagation();
 				this.telemetryService.publicLog2<AgentStatusClickEvent, AgentStatusClickClassification>('agentStatusWidget.click', {
 					source: 'pill',
-					action: 'quickAccess',
+					action: 'quickAccess'
 				});
 				const useUnifiedQuickAccess = this.configurationService.getValue<boolean>(ChatConfiguration.UnifiedAgentsBar) === true;
 				this.commandService.executeCommand(useUnifiedQuickAccess ? UNIFIED_QUICK_ACCESS_ACTION_ID : QUICK_OPEN_ACTION_ID);
-			}
-		}));
+			})
+		);
+
+		// Keyboard handler
+		disposables.add(
+			addDisposableListener(inputArea, EventType.KEY_DOWN, e => {
+				if (e.key === 'Enter' || e.key === ' ') {
+					e.preventDefault();
+					e.stopPropagation();
+					this.telemetryService.publicLog2<AgentStatusClickEvent, AgentStatusClickClassification>('agentStatusWidget.click', {
+						source: 'pill',
+						action: 'quickAccess'
+					});
+					const useUnifiedQuickAccess = this.configurationService.getValue<boolean>(ChatConfiguration.UnifiedAgentsBar) === true;
+					this.commandService.executeCommand(useUnifiedQuickAccess ? UNIFIED_QUICK_ACCESS_ACTION_ID : QUICK_OPEN_ACTION_ID);
+				}
+			})
+		);
 
 		// In compact mode, render status badge inline within the pill
 		this._renderStatusBadge(disposables, activeSessions, unreadSessions, attentionNeededSessions, pill);
@@ -674,7 +725,7 @@ export class AgentTitleBarStatusWidget extends BaseActionViewItem {
 		// Session title (center)
 		const titleLabel = $('span.agent-status-title');
 		const sessionInfo = this.agentTitleBarStatusService.sessionInfo;
-		titleLabel.textContent = sessionInfo?.title ?? localize('agentSessionProjection', "Agent Session Projection");
+		titleLabel.textContent = sessionInfo?.title ?? localize('agentSessionProjection', 'Agent Session Projection');
 		pill.appendChild(titleLabel);
 
 		// Escape button (right side)
@@ -682,10 +733,14 @@ export class AgentTitleBarStatusWidget extends BaseActionViewItem {
 
 		// Setup pill hover
 		const hoverDelegate = getDefaultHoverDelegate('mouse');
-		disposables.add(this.hoverService.setupManagedHover(hoverDelegate, pill, () => {
-			const sessionInfo = this.agentTitleBarStatusService.sessionInfo;
-			return sessionInfo ? localize('agentSessionProjectionTooltip', "Agent Session Projection: {0}", sessionInfo.title) : localize('agentSessionProjection', "Agent Session Projection");
-		}));
+		disposables.add(
+			this.hoverService.setupManagedHover(hoverDelegate, pill, () => {
+				const sessionInfo = this.agentTitleBarStatusService.sessionInfo;
+				return sessionInfo
+					? localize('agentSessionProjectionTooltip', 'Agent Session Projection: {0}', sessionInfo.title)
+					: localize('agentSessionProjection', 'Agent Session Projection');
+			})
+		);
 
 		// Click handler - clicking anywhere on container exits projection
 		const exitHandler = (e: Event) => {
@@ -717,7 +772,7 @@ export class AgentTitleBarStatusWidget extends BaseActionViewItem {
 		// Session title (left side)
 		const titleLabel = $('span.agent-status-title');
 		const sessionInfo = this.agentTitleBarStatusService.sessionInfo;
-		titleLabel.textContent = sessionInfo?.title ?? localize('agentSessionReady', "Review Changes");
+		titleLabel.textContent = sessionInfo?.title ?? localize('agentSessionReady', 'Review Changes');
 		pill.appendChild(titleLabel);
 
 		// Enter button (right side)
@@ -725,10 +780,14 @@ export class AgentTitleBarStatusWidget extends BaseActionViewItem {
 
 		// Setup pill hover
 		const hoverDelegate = getDefaultHoverDelegate('mouse');
-		disposables.add(this.hoverService.setupManagedHover(hoverDelegate, pill, () => {
-			const sessionInfo = this.agentTitleBarStatusService.sessionInfo;
-			return sessionInfo ? localize('agentSessionReadyTooltip', "Review changes from: {0}", sessionInfo.title) : localize('agentSessionReadyGeneric', "Review agent session changes");
-		}));
+		disposables.add(
+			this.hoverService.setupManagedHover(hoverDelegate, pill, () => {
+				const sessionInfo = this.agentTitleBarStatusService.sessionInfo;
+				return sessionInfo
+					? localize('agentSessionReadyTooltip', 'Review changes from: {0}', sessionInfo.title)
+					: localize('agentSessionReadyGeneric', 'Review agent session changes');
+			})
+		);
 
 		// Click handler - clicking anywhere on pill enters projection
 		const enterHandler = (e: Event) => {
@@ -826,7 +885,7 @@ export class AgentTitleBarStatusWidget extends BaseActionViewItem {
 		const searchButton = $('span.agent-status-search');
 		reset(searchButton, renderIcon(Codicon.searchSparkle));
 		searchButton.setAttribute('role', 'button');
-		searchButton.setAttribute('aria-label', localize('openQuickOpen', "Open Quick Open"));
+		searchButton.setAttribute('aria-label', localize('openQuickOpen', 'Open Quick Open'));
 		searchButton.tabIndex = 0;
 		this._rovingElements.push(searchButton);
 		container.appendChild(searchButton);
@@ -834,26 +893,28 @@ export class AgentTitleBarStatusWidget extends BaseActionViewItem {
 		// Setup hover
 		const hoverDelegate = getDefaultHoverDelegate('mouse');
 		const searchKb = this.keybindingService.lookupKeybinding(QUICK_OPEN_ACTION_ID)?.getLabel();
-		const searchTooltip = searchKb
-			? localize('openQuickOpenTooltip', "Go to File ({0})", searchKb)
-			: localize('openQuickOpenTooltip2', "Go to File");
+		const searchTooltip = searchKb ? localize('openQuickOpenTooltip', 'Go to File ({0})', searchKb) : localize('openQuickOpenTooltip2', 'Go to File');
 		disposables.add(this.hoverService.setupManagedHover(hoverDelegate, searchButton, searchTooltip));
 
 		// Click handler
-		disposables.add(addDisposableListener(searchButton, EventType.CLICK, (e) => {
-			e.preventDefault();
-			e.stopPropagation();
-			this.commandService.executeCommand(QUICK_OPEN_ACTION_ID);
-		}));
-
-		// Keyboard handler
-		disposables.add(addDisposableListener(searchButton, EventType.KEY_DOWN, (e) => {
-			if (e.key === 'Enter' || e.key === ' ') {
+		disposables.add(
+			addDisposableListener(searchButton, EventType.CLICK, e => {
 				e.preventDefault();
 				e.stopPropagation();
 				this.commandService.executeCommand(QUICK_OPEN_ACTION_ID);
-			}
-		}));
+			})
+		);
+
+		// Keyboard handler
+		disposables.add(
+			addDisposableListener(searchButton, EventType.KEY_DOWN, e => {
+				if (e.key === 'Enter' || e.key === ' ') {
+					e.preventDefault();
+					e.stopPropagation();
+					this.commandService.executeCommand(QUICK_OPEN_ACTION_ID);
+				}
+			})
+		);
 	}
 
 	/**
@@ -861,7 +922,13 @@ export class AgentTitleBarStatusWidget extends BaseActionViewItem {
 	 * Shows split UI with sparkle icon on left, then unread, needs-input, and active indicators.
 	 * Always renders the sparkle icon section.
 	 */
-	private _renderStatusBadge(disposables: DisposableStore, activeSessions: IAgentSession[], unreadSessions: IAgentSession[], attentionNeededSessions: IAgentSession[], inlineContainer?: HTMLElement): void {
+	private _renderStatusBadge(
+		disposables: DisposableStore,
+		activeSessions: IAgentSession[],
+		unreadSessions: IAgentSession[],
+		attentionNeededSessions: IAgentSession[],
+		inlineContainer?: HTMLElement
+	): void {
 		if (!this._container) {
 			return;
 		}
@@ -894,21 +961,28 @@ export class AgentTitleBarStatusWidget extends BaseActionViewItem {
 		};
 
 		const primaryActionId = TOGGLE_CHAT_ACTION_ID;
-		const primaryActionTitle = localize('toggleChat', "Toggle Chat");
+		const primaryActionTitle = localize('toggleChat', 'Toggle Chat');
 		const primaryActionIcon = Codicon.chatSparkle;
 
 		// Create primary action
-		const primaryAction = this.instantiationService.createInstance(MenuItemAction, {
-			id: primaryActionId,
-			title: primaryActionTitle,
-			icon: primaryActionIcon,
-		}, undefined, undefined, undefined, undefined);
+		const primaryAction = this.instantiationService.createInstance(
+			MenuItemAction,
+			{
+				id: primaryActionId,
+				title: primaryActionTitle,
+				icon: primaryActionIcon
+			},
+			undefined,
+			undefined,
+			undefined,
+			undefined
+		);
 
 		// Create dropdown action (empty label prevents default tooltip - we have our own hover)
 		const dropdownAction = toAction({
 			id: 'agentStatus.sparkle.dropdown',
-			label: localize('agentStatus.sparkle.dropdown', "More Actions"),
-			run() { }
+			label: localize('agentStatus.sparkle.dropdown', 'More Actions'),
+			run() {}
 		});
 
 		// Create the dropdown with primary action button
@@ -925,34 +999,43 @@ export class AgentTitleBarStatusWidget extends BaseActionViewItem {
 
 		// Capture-phase listener for ArrowLeft/ArrowRight/Home/End to prevent DropdownWithPrimaryActionViewItem
 		// from consuming these keys internally. This ensures the outer roving tabindex handles navigation.
-		disposables.add(addDisposableListener(sparkleContainer, EventType.KEY_DOWN, (e) => {
-			if (e.key === 'ArrowLeft' || e.key === 'ArrowRight' || e.key === 'Home' || e.key === 'End') {
-				const idx = this._rovingElements.indexOf(sparkleContainer);
-				if (idx === -1) {
-					return;
-				}
-				const nextIndex = this._getNextRovingIndex(idx, e.key);
-				if (nextIndex !== undefined && nextIndex !== idx) {
-					e.preventDefault();
-					e.stopImmediatePropagation();
-					this._moveRovingFocus(idx, nextIndex);
-				}
-			}
-		}, true /* useCapture */));
+		disposables.add(
+			addDisposableListener(
+				sparkleContainer,
+				EventType.KEY_DOWN,
+				e => {
+					if (e.key === 'ArrowLeft' || e.key === 'ArrowRight' || e.key === 'Home' || e.key === 'End') {
+						const idx = this._rovingElements.indexOf(sparkleContainer);
+						if (idx === -1) {
+							return;
+						}
+						const nextIndex = this._getNextRovingIndex(idx, e.key);
+						if (nextIndex !== undefined && nextIndex !== idx) {
+							e.preventDefault();
+							e.stopImmediatePropagation();
+							this._moveRovingFocus(idx, nextIndex);
+						}
+					}
+				},
+				true /* useCapture */
+			)
+		);
 
 		// Add keyboard handler for Enter/Space on the sparkle container
-		disposables.add(addDisposableListener(sparkleContainer, EventType.KEY_DOWN, (e) => {
-			if (e.key === 'Enter' || e.key === ' ') {
-				e.preventDefault();
-				e.stopPropagation();
-				this.commandService.executeCommand(primaryActionId);
-			} else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
-				// Open dropdown menu with arrow keys
-				e.preventDefault();
-				e.stopPropagation();
-				sparkleDropdown.showDropdown();
-			}
-		}));
+		disposables.add(
+			addDisposableListener(sparkleContainer, EventType.KEY_DOWN, e => {
+				if (e.key === 'Enter' || e.key === ' ') {
+					e.preventDefault();
+					e.stopPropagation();
+					this.commandService.executeCommand(primaryActionId);
+				} else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+					// Open dropdown menu with arrow keys
+					e.preventDefault();
+					e.stopPropagation();
+					sparkleDropdown.showDropdown();
+				}
+			})
+		);
 
 		// Hover delegate for status sections
 		const hoverDelegate = getDefaultHoverDelegate('mouse');
@@ -992,23 +1075,28 @@ export class AgentTitleBarStatusWidget extends BaseActionViewItem {
 			unreadSection.appendChild(unreadCount);
 
 			// Click handler - filter to unread sessions
-			disposables.add(addDisposableListener(unreadSection, EventType.CLICK, (e) => {
-				e.preventDefault();
-				e.stopPropagation();
-				this._openSessionsWithFilter('unread');
-			}));
-			disposables.add(addDisposableListener(unreadSection, EventType.KEY_DOWN, (e) => {
-				if (e.key === 'Enter' || e.key === ' ') {
+			disposables.add(
+				addDisposableListener(unreadSection, EventType.CLICK, e => {
 					e.preventDefault();
 					e.stopPropagation();
 					this._openSessionsWithFilter('unread');
-				}
-			}));
+				})
+			);
+			disposables.add(
+				addDisposableListener(unreadSection, EventType.KEY_DOWN, e => {
+					if (e.key === 'Enter' || e.key === ' ') {
+						e.preventDefault();
+						e.stopPropagation();
+						this._openSessionsWithFilter('unread');
+					}
+				})
+			);
 
 			// Hover tooltip for unread section
-			const unreadTooltip = unreadSessions.length === 1
-				? localize('unreadSessionsTooltip1', "{0} unread session", unreadSessions.length)
-				: localize('unreadSessionsTooltip', "{0} unread sessions", unreadSessions.length);
+			const unreadTooltip =
+				unreadSessions.length === 1
+					? localize('unreadSessionsTooltip1', '{0} unread session', unreadSessions.length)
+					: localize('unreadSessionsTooltip', '{0} unread sessions', unreadSessions.length);
 			disposables.add(this.hoverService.setupManagedHover(hoverDelegate, unreadSection, unreadTooltip));
 		}
 
@@ -1028,22 +1116,27 @@ export class AgentTitleBarStatusWidget extends BaseActionViewItem {
 			needsInputCount.textContent = String(attentionNeededSessions.length);
 			needsInputSection.appendChild(needsInputCount);
 
-			disposables.add(addDisposableListener(needsInputSection, EventType.CLICK, (e) => {
-				e.preventDefault();
-				e.stopPropagation();
-				this._openSessionsWithFilter('needsInput');
-			}));
-			disposables.add(addDisposableListener(needsInputSection, EventType.KEY_DOWN, (e) => {
-				if (e.key === 'Enter' || e.key === ' ') {
+			disposables.add(
+				addDisposableListener(needsInputSection, EventType.CLICK, e => {
 					e.preventDefault();
 					e.stopPropagation();
 					this._openSessionsWithFilter('needsInput');
-				}
-			}));
+				})
+			);
+			disposables.add(
+				addDisposableListener(needsInputSection, EventType.KEY_DOWN, e => {
+					if (e.key === 'Enter' || e.key === ' ') {
+						e.preventDefault();
+						e.stopPropagation();
+						this._openSessionsWithFilter('needsInput');
+					}
+				})
+			);
 
-			const needsInputTooltip = attentionNeededSessions.length === 1
-				? localize('needsInputSessionsTooltip1', "{0} session needs attention", attentionNeededSessions.length)
-				: localize('needsInputSessionsTooltip', "{0} sessions need attention", attentionNeededSessions.length);
+			const needsInputTooltip =
+				attentionNeededSessions.length === 1
+					? localize('needsInputSessionsTooltip1', '{0} session needs attention', attentionNeededSessions.length)
+					: localize('needsInputSessionsTooltip', '{0} sessions need attention', attentionNeededSessions.length);
 			disposables.add(this.hoverService.setupManagedHover(hoverDelegate, needsInputSection, needsInputTooltip));
 		}
 
@@ -1064,41 +1157,63 @@ export class AgentTitleBarStatusWidget extends BaseActionViewItem {
 			statusCount.textContent = String(inProgressOnly.length);
 			activeSection.appendChild(statusCount);
 
-			disposables.add(addDisposableListener(activeSection, EventType.CLICK, (e) => {
-				e.preventDefault();
-				e.stopPropagation();
-				this._openSessionsWithFilter('inProgress');
-			}));
-			disposables.add(addDisposableListener(activeSection, EventType.KEY_DOWN, (e) => {
-				if (e.key === 'Enter' || e.key === ' ') {
+			disposables.add(
+				addDisposableListener(activeSection, EventType.CLICK, e => {
 					e.preventDefault();
 					e.stopPropagation();
 					this._openSessionsWithFilter('inProgress');
-				}
-			}));
+				})
+			);
+			disposables.add(
+				addDisposableListener(activeSection, EventType.KEY_DOWN, e => {
+					if (e.key === 'Enter' || e.key === ' ') {
+						e.preventDefault();
+						e.stopPropagation();
+						this._openSessionsWithFilter('inProgress');
+					}
+				})
+			);
 
-			const activeTooltip = inProgressOnly.length === 1
-				? localize('activeSessionsTooltip1', "{0} session in progress", inProgressOnly.length)
-				: localize('activeSessionsTooltip', "{0} sessions in progress", inProgressOnly.length);
+			const activeTooltip =
+				inProgressOnly.length === 1
+					? localize('activeSessionsTooltip1', '{0} session in progress', inProgressOnly.length)
+					: localize('activeSessionsTooltip', '{0} sessions in progress', inProgressOnly.length);
 			disposables.add(this.hoverService.setupManagedHover(hoverDelegate, activeSection, activeTooltip));
 		}
 
 		// Append status sections in the correct order and register for roving tabindex
 		if (reverseOrder) {
 			// [needs-input, active, unread, sparkle] — populates inward
-			if (needsInputSection) { badge.appendChild(needsInputSection); this._rovingElements.push(needsInputSection); }
-			if (activeSection) { badge.appendChild(activeSection); this._rovingElements.push(activeSection); }
-			if (unreadSection) { badge.appendChild(unreadSection); this._rovingElements.push(unreadSection); }
+			if (needsInputSection) {
+				badge.appendChild(needsInputSection);
+				this._rovingElements.push(needsInputSection);
+			}
+			if (activeSection) {
+				badge.appendChild(activeSection);
+				this._rovingElements.push(activeSection);
+			}
+			if (unreadSection) {
+				badge.appendChild(unreadSection);
+				this._rovingElements.push(unreadSection);
+			}
 			badge.appendChild(sparkleContainer);
 			this._rovingElements.push(sparkleContainer);
 		} else {
 			// Original: [sparkle (already appended), unread, active, needs-input]
 			this._rovingElements.push(sparkleContainer);
-			if (unreadSection) { badge.appendChild(unreadSection); this._rovingElements.push(unreadSection); }
-			if (activeSection) { badge.appendChild(activeSection); this._rovingElements.push(activeSection); }
-			if (needsInputSection) { badge.appendChild(needsInputSection); this._rovingElements.push(needsInputSection); }
+			if (unreadSection) {
+				badge.appendChild(unreadSection);
+				this._rovingElements.push(unreadSection);
+			}
+			if (activeSection) {
+				badge.appendChild(activeSection);
+				this._rovingElements.push(activeSection);
+			}
+			if (needsInputSection) {
+				badge.appendChild(needsInputSection);
+				this._rovingElements.push(needsInputSection);
+			}
 		}
-
 	}
 
 	/**
@@ -1153,7 +1268,7 @@ export class AgentTitleBarStatusWidget extends BaseActionViewItem {
 				archived: filter.archived ?? true,
 				read: filter.read ?? false,
 				automation: filter.automation ?? true,
-				repositoryGroupCapped: filter.repositoryGroupCapped ?? true,
+				repositoryGroupCapped: filter.repositoryGroupCapped ?? true
 			};
 		} catch {
 			return undefined;
@@ -1177,7 +1292,7 @@ export class AgentTitleBarStatusWidget extends BaseActionViewItem {
 			archived: true,
 			read: false,
 			automation: true,
-			repositoryGroupCapped: true,
+			repositoryGroupCapped: true
 		});
 	}
 
@@ -1237,12 +1352,13 @@ export class AgentTitleBarStatusWidget extends BaseActionViewItem {
 		const preservedRepositoryGroupCapped = currentFilter?.repositoryGroupCapped ?? true;
 
 		// Log telemetry for filter button clicks
-		const isToggleOff = (filterType === 'unread' && isFilteredToUnread)
-			|| (filterType === 'inProgress' && isFilteredToInProgress)
-			|| (filterType === 'needsInput' && isFilteredToNeedsInput);
+		const isToggleOff =
+			(filterType === 'unread' && isFilteredToUnread) ||
+			(filterType === 'inProgress' && isFilteredToInProgress) ||
+			(filterType === 'needsInput' && isFilteredToNeedsInput);
 		this.telemetryService.publicLog2<AgentStatusClickEvent, AgentStatusClickClassification>('agentStatusWidget.click', {
 			source: filterType,
-			action: isToggleOff ? 'clearFilter' : 'applyFilter',
+			action: isToggleOff ? 'clearFilter' : 'applyFilter'
 		});
 
 		// Check if already filtered to this type — toggle off
@@ -1259,7 +1375,7 @@ export class AgentTitleBarStatusWidget extends BaseActionViewItem {
 					archived: true,
 					read: true,
 					automation: preservedAutomation,
-					repositoryGroupCapped: preservedRepositoryGroupCapped,
+					repositoryGroupCapped: preservedRepositoryGroupCapped
 				});
 			} else if (filterType === 'inProgress') {
 				// Exclude Completed, Failed, and NeedsInput — show only InProgress
@@ -1269,7 +1385,7 @@ export class AgentTitleBarStatusWidget extends BaseActionViewItem {
 					archived: true,
 					read: false,
 					automation: preservedAutomation,
-					repositoryGroupCapped: preservedRepositoryGroupCapped,
+					repositoryGroupCapped: preservedRepositoryGroupCapped
 				});
 			} else {
 				// Exclude Completed, Failed, and InProgress — show only NeedsInput
@@ -1279,7 +1395,7 @@ export class AgentTitleBarStatusWidget extends BaseActionViewItem {
 					archived: true,
 					read: false,
 					automation: preservedAutomation,
-					repositoryGroupCapped: preservedRepositoryGroupCapped,
+					repositoryGroupCapped: preservedRepositoryGroupCapped
 				});
 			}
 			this._badgeFilterAppliedByThisWindow = filterType;
@@ -1296,36 +1412,48 @@ export class AgentTitleBarStatusWidget extends BaseActionViewItem {
 		const escButton = $('span.agent-status-esc-button');
 		escButton.textContent = 'Esc';
 		escButton.setAttribute('role', 'button');
-		escButton.setAttribute('aria-label', localize('exitAgentSessionProjection', "Exit Agent Session Projection"));
+		escButton.setAttribute('aria-label', localize('exitAgentSessionProjection', 'Exit Agent Session Projection'));
 		escButton.tabIndex = 0;
 		this._rovingElements.push(escButton);
 		parent.appendChild(escButton);
 
 		// Setup hover
 		const hoverDelegate = getDefaultHoverDelegate('mouse');
-		disposables.add(this.hoverService.setupManagedHover(hoverDelegate, escButton, localize('exitAgentSessionProjectionTooltip', "Exit Agent Session Projection (Escape)")));
+		disposables.add(
+			this.hoverService.setupManagedHover(
+				hoverDelegate,
+				escButton,
+				localize('exitAgentSessionProjectionTooltip', 'Exit Agent Session Projection (Escape)')
+			)
+		);
 
 		// Click handler
-		disposables.add(addDisposableListener(escButton, EventType.MOUSE_DOWN, (e) => {
-			e.preventDefault();
-			e.stopPropagation();
-			this.commandService.executeCommand(ExitAgentSessionProjectionAction.ID);
-		}));
-
-		disposables.add(addDisposableListener(escButton, EventType.CLICK, (e) => {
-			e.preventDefault();
-			e.stopPropagation();
-			this.commandService.executeCommand(ExitAgentSessionProjectionAction.ID);
-		}));
-
-		// Keyboard handler
-		disposables.add(addDisposableListener(escButton, EventType.KEY_DOWN, (e) => {
-			if (e.key === 'Enter' || e.key === ' ') {
+		disposables.add(
+			addDisposableListener(escButton, EventType.MOUSE_DOWN, e => {
 				e.preventDefault();
 				e.stopPropagation();
 				this.commandService.executeCommand(ExitAgentSessionProjectionAction.ID);
-			}
-		}));
+			})
+		);
+
+		disposables.add(
+			addDisposableListener(escButton, EventType.CLICK, e => {
+				e.preventDefault();
+				e.stopPropagation();
+				this.commandService.executeCommand(ExitAgentSessionProjectionAction.ID);
+			})
+		);
+
+		// Keyboard handler
+		disposables.add(
+			addDisposableListener(escButton, EventType.KEY_DOWN, e => {
+				if (e.key === 'Enter' || e.key === ' ') {
+					e.preventDefault();
+					e.stopPropagation();
+					this.commandService.executeCommand(ExitAgentSessionProjectionAction.ID);
+				}
+			})
+		);
 	}
 
 	/**
@@ -1335,9 +1463,9 @@ export class AgentTitleBarStatusWidget extends BaseActionViewItem {
 		const enterButton = $('span.agent-status-enter-button');
 		// Get the keybinding for the enter action
 		const keybinding = this.keybindingService.lookupKeybinding(EnterAgentSessionProjectionAction.ID);
-		enterButton.textContent = keybinding?.getLabel() ?? localize('review', "Review");
+		enterButton.textContent = keybinding?.getLabel() ?? localize('review', 'Review');
 		enterButton.setAttribute('role', 'button');
-		enterButton.setAttribute('aria-label', localize('enterAgentSessionProjection', "Enter Agent Session Projection"));
+		enterButton.setAttribute('aria-label', localize('enterAgentSessionProjection', 'Enter Agent Session Projection'));
 		enterButton.tabIndex = 0;
 		this._rovingElements.push(enterButton);
 		parent.appendChild(enterButton);
@@ -1345,8 +1473,8 @@ export class AgentTitleBarStatusWidget extends BaseActionViewItem {
 		// Setup hover
 		const hoverDelegate = getDefaultHoverDelegate('mouse');
 		const hoverText = keybinding
-			? localize('enterAgentSessionProjectionTooltip', "Review Changes ({0})", keybinding.getLabel())
-			: localize('enterAgentSessionProjectionTooltipNoKey', "Review Changes");
+			? localize('enterAgentSessionProjectionTooltip', 'Review Changes ({0})', keybinding.getLabel())
+			: localize('enterAgentSessionProjectionTooltipNoKey', 'Review Changes');
 		disposables.add(this.hoverService.setupManagedHover(hoverDelegate, enterButton, hoverText));
 
 		// Enter projection handler - same as clicking the pill
@@ -1367,11 +1495,13 @@ export class AgentTitleBarStatusWidget extends BaseActionViewItem {
 		disposables.add(addDisposableListener(enterButton, EventType.CLICK, enterProjection));
 
 		// Keyboard handler
-		disposables.add(addDisposableListener(enterButton, EventType.KEY_DOWN, (e) => {
-			if (e.key === 'Enter' || e.key === ' ') {
-				enterProjection(e);
-			}
-		}));
+		disposables.add(
+			addDisposableListener(enterButton, EventType.KEY_DOWN, e => {
+				if (e.key === 'Enter' || e.key === ' ') {
+					enterProjection(e);
+				}
+			})
+		);
 	}
 
 	// #endregion
@@ -1400,9 +1530,7 @@ export class AgentTitleBarStatusWidget extends BaseActionViewItem {
 		}
 
 		// Convert markdown to plain text if needed
-		const progress = typeof mostRecent.description === 'string'
-			? mostRecent.description
-			: renderAsPlaintext(mostRecent.description);
+		const progress = typeof mostRecent.description === 'string' ? mostRecent.description : renderAsPlaintext(mostRecent.description);
 
 		return { session: mostRecent, progress };
 	}
@@ -1430,7 +1558,6 @@ export class AgentTitleBarStatusWidget extends BaseActionViewItem {
  * Also adds CSS classes to the workbench based on settings.
  */
 export class AgentTitleBarStatusRendering extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.agentStatus.rendering';
 
 	constructor(
@@ -1438,16 +1565,23 @@ export class AgentTitleBarStatusRendering extends Disposable implements IWorkben
 		@IInstantiationService instantiationService: IInstantiationService,
 		@IConfigurationService configurationService: IConfigurationService,
 		@IContextKeyService contextKeyService: IContextKeyService,
-		@ITitleService titleService: ITitleService,
+		@ITitleService titleService: ITitleService
 	) {
 		super();
 
-		this._register(actionViewItemService.register(MenuId.CommandCenter, MenuId.AgentsTitleBarControlMenu, (action, options) => {
-			if (!(action instanceof SubmenuItemAction)) {
-				return undefined;
-			}
-			return instantiationService.createInstance(AgentTitleBarStatusWidget, action, titleService.windowTitle, options);
-		}, undefined));
+		this._register(
+			actionViewItemService.register(
+				MenuId.CommandCenter,
+				MenuId.AgentsTitleBarControlMenu,
+				(action, options) => {
+					if (!(action instanceof SubmenuItemAction)) {
+						return undefined;
+					}
+					return instantiationService.createInstance(AgentTitleBarStatusWidget, action, titleService.windowTitle, options);
+				},
+				undefined
+			)
+		);
 
 		// Add/remove CSS classes on workbench based on settings.
 		// Only hide the default command center search box (via unified-agents-bar)
@@ -1466,22 +1600,26 @@ export class AgentTitleBarStatusRendering extends Disposable implements IWorkben
 			mainWindow.document.body.classList.toggle('unified-agents-bar', enhanced);
 		};
 		updateClass();
-		this._register(configurationService.onDidChangeConfiguration(e => {
-			if (
-				e.affectsConfiguration(ChatConfiguration.AgentStatusEnabled)
-				|| e.affectsConfiguration(LayoutSettings.COMMAND_CENTER)
-				|| e.affectsConfiguration(ChatAIDisabledSettingId)
-				|| e.affectsConfiguration('disableAICustomizations')
-				|| e.affectsConfiguration('workbench.disableAICustomizations')
-			) {
-				updateClass();
-			}
-		}));
-		this._register(contextKeyService.onDidChangeContext(e => {
-			if (e.affectsSome(new Set(['chatIsEnabled', InEditorZenModeContext.key]))) {
-				chatEnabled = !!contextKeyService.getContextKeyValue<boolean>('chatIsEnabled');
-				updateClass();
-			}
-		}));
+		this._register(
+			configurationService.onDidChangeConfiguration(e => {
+				if (
+					e.affectsConfiguration(ChatConfiguration.AgentStatusEnabled) ||
+					e.affectsConfiguration(LayoutSettings.COMMAND_CENTER) ||
+					e.affectsConfiguration(ChatAIDisabledSettingId) ||
+					e.affectsConfiguration('disableAICustomizations') ||
+					e.affectsConfiguration('workbench.disableAICustomizations')
+				) {
+					updateClass();
+				}
+			})
+		);
+		this._register(
+			contextKeyService.onDidChangeContext(e => {
+				if (e.affectsSome(new Set(['chatIsEnabled', InEditorZenModeContext.key]))) {
+					chatEnabled = !!contextKeyService.getContextKeyValue<boolean>('chatIsEnabled');
+					updateClass();
+				}
+			})
+		);
 	}
 }

@@ -10,7 +10,12 @@ import { IModelService } from '../../../../../editor/common/services/model.js';
 import { ITextModelContentProvider, ITextModelService } from '../../../../../editor/common/services/resolverService.js';
 import { localize, localize2 } from '../../../../../nls.js';
 import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
-import { EnvironmentVariableMutatorType, EnvironmentVariableScope, IEnvironmentVariableMutator, IMergedEnvironmentVariableCollection } from '../../../../../platform/terminal/common/environmentVariable.js';
+import {
+	EnvironmentVariableMutatorType,
+	EnvironmentVariableScope,
+	IEnvironmentVariableMutator,
+	IMergedEnvironmentVariableCollection
+} from '../../../../../platform/terminal/common/environmentVariable.js';
 import { registerActiveInstanceAction } from '../../../terminal/browser/terminalActions.js';
 import { TerminalCommandId } from '../../../terminal/common/terminal.js';
 import { IEditorService } from '../../../../services/editor/common/editorService.js';
@@ -31,13 +36,14 @@ registerActiveInstanceAction({
 			const editorService = accessor.get(IEditorService);
 			const timestamp = new Date().getTime();
 			const scopeDesc = scope?.workspaceFolder ? ` - ${scope.workspaceFolder.name}` : '';
-			const textContent = await outputProvider.provideTextContent(URI.from(
-				{
+			const textContent = await outputProvider.provideTextContent(
+				URI.from({
 					scheme: EnvironmentCollectionProvider.scheme,
 					path: `Environment changes${scopeDesc}`,
 					fragment: describeEnvironmentChanges(collection, scope),
 					query: `environment-collection-${timestamp}`
-				}));
+				})
+			);
 			if (textContent) {
 				await editorService.openEditor({
 					resource: textContent.uri
@@ -77,10 +83,7 @@ function describeEnvironmentChanges(collection: IMergedEnvironmentVariableCollec
 	return content;
 }
 
-function filterScope(
-	mutator: IEnvironmentVariableMutator,
-	scope: EnvironmentVariableScope | undefined
-): boolean {
+function filterScope(mutator: IEnvironmentVariableMutator, scope: EnvironmentVariableScope | undefined): boolean {
 	if (!mutator.scope) {
 		return true;
 	}
@@ -93,9 +96,12 @@ function filterScope(
 
 function mutatorTypeLabel(type: EnvironmentVariableMutatorType, value: string, variable: string): string {
 	switch (type) {
-		case EnvironmentVariableMutatorType.Prepend: return `${variable}=${value}\${env:${variable}}`;
-		case EnvironmentVariableMutatorType.Append: return `${variable}=\${env:${variable}}${value}`;
-		default: return `${variable}=${value}`;
+		case EnvironmentVariableMutatorType.Prepend:
+			return `${variable}=${value}\${env:${variable}}`;
+		case EnvironmentVariableMutatorType.Append:
+			return `${variable}=\${env:${variable}}${value}`;
+		default:
+			return `${variable}=${value}`;
 	}
 }
 

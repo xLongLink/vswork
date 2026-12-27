@@ -37,10 +37,13 @@ suite('OutputService channel disposal', () => {
 		const instantiationService = workbenchInstantiationService({}, disposables);
 		instantiationService.stub(IViewsService, new TestViewsService());
 		instantiationService.stub(IWorkspaceContextService, new TestContextService(new Workspace('output-test', [])));
-		instantiationService.stub(IWebWorkerService, new class extends mock<IWebWorkerService>() { });
-		instantiationService.stub(IDefaultLogLevelsService, new class extends mock<IDefaultLogLevelsService>() {
-			override readonly onDidChangeDefaultLogLevels = Event.None;
-		});
+		instantiationService.stub(IWebWorkerService, new (class extends mock<IWebWorkerService>() {})());
+		instantiationService.stub(
+			IDefaultLogLevelsService,
+			new (class extends mock<IDefaultLogLevelsService>() {
+				override readonly onDidChangeDefaultLogLevels = Event.None;
+			})()
+		);
 		service = disposables.add(instantiationService.createInstance(OutputService));
 	});
 
@@ -103,11 +106,14 @@ suite('OutputService channel disposal', () => {
 		const closing = registerChannel();
 		await service.showChannel(closing.id);
 		closing.dispose();
-		assert.deepStrictEqual({
-			active: service.getActiveChannel()?.id,
-			remaining: service.getChannel(remaining.id)?.id,
-			removed: registry.getChannel(closing.id)
-		}, { active: remaining.id, remaining: remaining.id, removed: undefined });
+		assert.deepStrictEqual(
+			{
+				active: service.getActiveChannel()?.id,
+				remaining: service.getChannel(remaining.id)?.id,
+				removed: registry.getChannel(closing.id)
+			},
+			{ active: remaining.id, remaining: remaining.id, removed: undefined }
+		);
 	});
 
 	test('registry removal releases its channel while the service remains alive', async function () {

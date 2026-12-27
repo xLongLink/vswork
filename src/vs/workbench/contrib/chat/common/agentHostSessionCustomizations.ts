@@ -25,7 +25,7 @@ import {
 	type PluginCustomization,
 	type ClientPluginCustomization,
 	type ToolCallState,
-	type Turn,
+	type Turn
 } from '../../../../platform/agentHost/common/state/sessionState.js';
 import { getSkillCustomizations } from '../../../../platform/agentHost/common/customizationEnablement.js';
 import { readCustomizationDiscoveryMeta } from '../../../../platform/agentHost/common/meta/customizationDiscoveryMeta.js';
@@ -35,11 +35,16 @@ import { ISessionChatCustomization, SessionCustomizationKind } from '../../../co
 /** Maps host-reported discovery provenance to the shared customization source. */
 export function getAgentHostCustomizationSource(customization: Customization | ChildCustomization): AICustomizationSource | undefined {
 	switch (readCustomizationDiscoveryMeta(customization)?.source) {
-		case 'repository': return AICustomizationSources.local;
-		case 'user': return AICustomizationSources.user;
-		case 'plugin': return AICustomizationSources.plugin;
-		case 'builtin': return AICustomizationSources.builtin;
-		default: return undefined;
+		case 'repository':
+			return AICustomizationSources.local;
+		case 'user':
+			return AICustomizationSources.user;
+		case 'plugin':
+			return AICustomizationSources.plugin;
+		case 'builtin':
+			return AICustomizationSources.builtin;
+		default:
+			return undefined;
 	}
 }
 
@@ -56,7 +61,7 @@ export const enum CustomizationRefKind {
 	/** A file system path mentioned by a tool call. */
 	Path = 'path',
 	/** A skill invoked by name. */
-	Skill = 'skill',
+	Skill = 'skill'
 }
 
 export interface ICustomizationRef {
@@ -65,10 +70,7 @@ export interface ICustomizationRef {
 }
 
 function sessionChatCustomizationEqual(a: ISessionChatCustomization, b: ISessionChatCustomization): boolean {
-	return a.id === b.id
-		&& a.kind === b.kind
-		&& a.name === b.name
-		&& a.uri?.toString() === b.uri?.toString();
+	return a.id === b.id && a.kind === b.kind && a.name === b.name && a.uri?.toString() === b.uri?.toString();
 }
 
 export function sessionChatCustomizationsEqual(a: readonly ISessionChatCustomization[], b: readonly ISessionChatCustomization[]): boolean {
@@ -81,7 +83,11 @@ export function fromAgentHostFileUri(uri: URI, resourceUris: Pick<IAgentHostReso
 }
 
 /** Resolves host-authored resources and this client's plugin sources; foreign client sources are opaque. */
-export function getAgentHostCustomizationUri(uri: URI, connection: { readonly clientId?: string; readonly resourceUris: IAgentHostResourceUriMapper }, container?: Pick<PluginCustomization, 'clientId'>): URI | undefined {
+export function getAgentHostCustomizationUri(
+	uri: URI,
+	connection: { readonly clientId?: string; readonly resourceUris: IAgentHostResourceUriMapper },
+	container?: Pick<PluginCustomization, 'clientId'>
+): URI | undefined {
 	if (container?.clientId !== undefined) {
 		if (container.clientId !== connection.clientId) {
 			return undefined;
@@ -98,9 +104,7 @@ export function toAgentHostClientCustomization(customization: ClientPluginCustom
 		return customization;
 	}
 	const hostUri = resourceUris.toAgentHost(uri);
-	return hostUri.scheme === Schemas.file
-		? { ...customization, uri: toAgentHostFileUri(hostUri).toString() }
-		: customization;
+	return hostUri.scheme === Schemas.file ? { ...customization, uri: toAgentHostFileUri(hostUri).toString() } : customization;
 }
 
 /** Tool names that invoke a skill by name rather than by path. */
@@ -204,7 +208,7 @@ const kindByType: ReadonlyMap<CustomizationType, SessionCustomizationKind> = new
 	[CustomizationType.Hook, SessionCustomizationKind.Hook],
 	[CustomizationType.Prompt, SessionCustomizationKind.Prompt],
 	[CustomizationType.McpServer, SessionCustomizationKind.McpServer],
-	[CustomizationType.Plugin, SessionCustomizationKind.Plugin],
+	[CustomizationType.Plugin, SessionCustomizationKind.Plugin]
 ]);
 
 /**
@@ -212,7 +216,11 @@ const kindByType: ReadonlyMap<CustomizationType, SessionCustomizationKind> = new
  * Windows path arrives doubled), no trailing slash, lower case.
  */
 function normalizePath(path: string): string {
-	return path.replace(/\\/g, '/').replace(/\/{2,}/g, '/').replace(/\/$/, '').toLowerCase();
+	return path
+		.replace(/\\/g, '/')
+		.replace(/\/{2,}/g, '/')
+		.replace(/\/$/, '')
+		.toLowerCase();
 }
 
 function toFsPath(uri: string): string | undefined {
@@ -226,7 +234,6 @@ function toFsPath(uri: string): string | undefined {
 
 /** Indexes host-side references while mapping their resources into client space for presentation. */
 export class CustomizationIndex {
-
 	private readonly _byId = new Map<string, ISessionChatCustomization>();
 	private readonly _byPath = new Map<string, ISessionChatCustomization>();
 	private readonly _byContainerPath = new Map<string, ISessionChatCustomization>();
@@ -245,13 +252,15 @@ export class CustomizationIndex {
 		private readonly _workspaceRoots: readonly URI[] = [],
 		mapHostUri?: AgentHostUriMapper,
 		previous?: CustomizationIndex,
-		clientId?: string,
+		clientId?: string
 	) {
 		this._roots = _workspaceRoots.map(root => normalizePath(root.path));
 		const connection = { clientId, resourceUris: { fromAgentHost: mapHostUri ?? (uri => uri), toAgentHost: (uri: URI) => uri } };
 		for (const customization of customizations ?? []) {
 			const container = customization.type === CustomizationType.Plugin || customization.type === CustomizationType.Directory ? customization : undefined;
-			this._add(customization, uri => getAgentHostCustomizationUri(uri, connection, customization.type === CustomizationType.Plugin ? customization : undefined));
+			this._add(customization, uri =>
+				getAgentHostCustomizationUri(uri, connection, customization.type === CustomizationType.Plugin ? customization : undefined)
+			);
 			for (const child of container?.children ?? []) {
 				this._add(child, uri => getAgentHostCustomizationUri(uri, connection));
 			}
@@ -345,7 +354,11 @@ export class CustomizationIndex {
 	 * them and exhausted the heap (#345353).
 	 */
 	private _findContainer(path: string): ISessionChatCustomization | undefined {
-		for (let end = path.length <= this._maxContainerPathLength ? path.length : path.lastIndexOf('/', this._maxContainerPathLength); end > 0; end = path.lastIndexOf('/', end - 1)) {
+		for (
+			let end = path.length <= this._maxContainerPathLength ? path.length : path.lastIndexOf('/', this._maxContainerPathLength);
+			end > 0;
+			end = path.lastIndexOf('/', end - 1)
+		) {
 			const container = this._byContainerPath.get(path.slice(0, end));
 			if (container) {
 				return container;
@@ -365,8 +378,10 @@ export class CustomizationIndex {
 		// so an index rebuilt again before they catch up would otherwise lose the cache of unvisited turns.
 		for (const token of previous._resolvedPaths.keys()) {
 			const candidates = previous._resolvedPathCandidates.get(token);
-			const affected = candidates && pathsChanged
-				&& candidates.some(path => changedPaths.has(path) || changedContainerPaths.some(folder => isEqualOrInside(path, folder)));
+			const affected =
+				candidates &&
+				pathsChanged &&
+				candidates.some(path => changedPaths.has(path) || changedContainerPaths.some(folder => isEqualOrInside(path, folder)));
 			if (!candidates || affected) {
 				continue;
 			}
@@ -390,7 +405,7 @@ export class CustomizationIndex {
 
 function changedCustomizationPaths(
 	previous: ReadonlyMap<string, ISessionChatCustomization>,
-	current: ReadonlyMap<string, ISessionChatCustomization>,
+	current: ReadonlyMap<string, ISessionChatCustomization>
 ): ReadonlySet<string> {
 	const changed = new Set<string>();
 	for (const [path, customization] of previous) {
@@ -418,7 +433,7 @@ export type CustomizationIndexFactory = (
 	workspaceRoots: readonly URI[],
 	mapHostUri: AgentHostUriMapper | undefined,
 	previous: CustomizationIndex | undefined,
-	clientId?: string,
+	clientId?: string
 ) => CustomizationIndex;
 
 /**
@@ -432,16 +447,28 @@ export function createCustomizationIndexObservable(
 	customizations: IObservable<readonly Customization[] | undefined>,
 	workspaceRoots: IObservable<readonly URI[]>,
 	mapHostUri?: IObservable<AgentHostUriMapper | undefined>,
-	{ createIndex = (items, roots, mapper, previous, clientId) => new CustomizationIndex(items, roots, mapper, previous, clientId), scope, clientId }: { createIndex?: CustomizationIndexFactory; scope?: IObservable<unknown>; clientId?: IObservable<string | undefined> } = {},
+	{
+		createIndex = (items, roots, mapper, previous, clientId) => new CustomizationIndex(items, roots, mapper, previous, clientId),
+		scope,
+		clientId
+	}: { createIndex?: CustomizationIndexFactory; scope?: IObservable<unknown>; clientId?: IObservable<string | undefined> } = {}
 ): IObservable<CustomizationIndex> {
-	const stableCustomizations = derivedOpts<readonly Customization[] | undefined>({ owner, equalsFn: structuralEquals }, reader => customizations.read(reader));
+	const stableCustomizations = derivedOpts<readonly Customization[] | undefined>({ owner, equalsFn: structuralEquals }, reader =>
+		customizations.read(reader)
+	);
 	const stableWorkspaceRoots = derivedOpts<readonly URI[]>({ owner, equalsFn: (a, b) => arrayEquals(a, b, isEqual) }, reader => workspaceRoots.read(reader));
 	let lastScope: unknown;
 	return derivedObservableWithCache(owner, (reader, previous) => {
 		const currentScope = scope?.read(reader);
 		const sameScope = currentScope === lastScope;
 		lastScope = currentScope;
-		return createIndex(stableCustomizations.read(reader), stableWorkspaceRoots.read(reader), mapHostUri?.read(reader), sameScope ? previous : undefined, clientId?.read(reader));
+		return createIndex(
+			stableCustomizations.read(reader),
+			stableWorkspaceRoots.read(reader),
+			mapHostUri?.read(reader),
+			sameScope ? previous : undefined,
+			clientId?.read(reader)
+		);
 	});
 }
 
@@ -475,7 +502,7 @@ export interface ICustomizationJobScheduler {
 /** Idle-time scheduler; the timeout keeps work moving while the host is busy streaming. */
 export const idleCustomizationJobScheduler: ICustomizationJobScheduler = {
 	now: () => performance.now(),
-	schedule: callback => runWhenGlobalIdle(idle => callback(idle), 100),
+	schedule: callback => runWhenGlobalIdle(idle => callback(idle), 100)
 };
 
 /** Time one slice of customization work may take before yielding. */
@@ -514,7 +541,12 @@ export function createProgressiveChatCustomizations(
 	owner: DebugOwner,
 	chatState: IObservable<ICustomizationRefChatState | undefined>,
 	index: IObservable<CustomizationIndex>,
-	{ scope, scheduler = idleCustomizationJobScheduler, sliceBudgetMs = customizationJobSliceBudgetMs, parseTurn = parseTurnCustomizationRefs }: IProgressiveChatCustomizationsOptions = {},
+	{
+		scope,
+		scheduler = idleCustomizationJobScheduler,
+		sliceBudgetMs = customizationJobSliceBudgetMs,
+		parseTurn = parseTurnCustomizationRefs
+	}: IProgressiveChatCustomizationsOptions = {}
 ): IObservable<readonly ISessionChatCustomization[]> {
 	const entries = new Map<string, ITurnCustomizations>();
 	let latest: { readonly turns: NonNullable<ICustomizationRefChatState['turns']>; readonly index: CustomizationIndex } | undefined;
@@ -532,11 +564,15 @@ export function createProgressiveChatCustomizations(
 		onDidRemoveLastListener: () => {
 			cancelJob();
 			latest = undefined;
-		},
+		}
 	});
 	const progress = observableSignalFromEvent(owner, onDidProgress.event);
 
-	const resolveTurn = (entry: ITurnCustomizations, responseParts: Turn['responseParts'], currentIndex: CustomizationIndex): readonly ISessionChatCustomization[] => {
+	const resolveTurn = (
+		entry: ITurnCustomizations,
+		responseParts: Turn['responseParts'],
+		currentIndex: CustomizationIndex
+	): readonly ISessionChatCustomization[] => {
 		// An empty index resolves nothing, so the turn is not parsed until it has one.
 		if (currentIndex.isEmpty) {
 			return [];
@@ -559,7 +595,7 @@ export function createProgressiveChatCustomizations(
 		let changed = false;
 		for (const turn of turns) {
 			const entry = entries.get(turn.id);
-			if (!entry || entry.resolvedAgainst === currentIndex && entry.resolved) {
+			if (!entry || (entry.resolvedAgainst === currentIndex && entry.resolved)) {
 				continue;
 			}
 			if (didWork && scheduler.now() >= deadline) {
@@ -584,7 +620,7 @@ export function createProgressiveChatCustomizations(
 		if (hasMore) {
 			job = scheduler.schedule(runSlice);
 		}
-		if (changed || didWork && !hasMore) {
+		if (changed || (didWork && !hasMore)) {
 			onDidProgress.fire();
 		}
 	};

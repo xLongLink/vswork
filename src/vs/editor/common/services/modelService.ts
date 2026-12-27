@@ -32,7 +32,6 @@ function MODEL_ID(resource: URI): string {
 }
 
 class ModelData implements IDisposable {
-
 	private readonly _modelEventListeners = new DisposableStore();
 
 	constructor(
@@ -42,7 +41,7 @@ class ModelData implements IDisposable {
 	) {
 		this.model = model;
 		this._modelEventListeners.add(model.onWillDispose(() => onWillDispose(model)));
-		this._modelEventListeners.add(model.onDidChangeLanguage((e) => onDidChangeLanguage(model, e)));
+		this._modelEventListeners.add(model.onDidChangeLanguage(e => onDidChangeLanguage(model, e)));
 	}
 
 	public dispose(): void {
@@ -66,7 +65,7 @@ interface IRawConfig {
 	editor?: IRawEditorConfig;
 }
 
-const DEFAULT_EOL = (platform.isLinux || platform.isMacintosh) ? DefaultEndOfLine.LF : DefaultEndOfLine.CRLF;
+const DEFAULT_EOL = platform.isLinux || platform.isMacintosh ? DefaultEndOfLine.LF : DefaultEndOfLine.CRLF;
 
 class DisposedModelInfo {
 	constructor(
@@ -77,12 +76,11 @@ class DisposedModelInfo {
 		public readonly heapSize: number,
 		public readonly sha1: string,
 		public readonly versionId: number,
-		public readonly alternativeVersionId: number,
-	) { }
+		public readonly alternativeVersionId: number
+	) {}
 }
 
 export class ModelService extends Disposable implements IModelService {
-
 	public static MAX_MEMORY_FOR_CLOSED_FILES_UNDO_STACK = 20 * 1024 * 1024;
 
 	public _serviceBrand: undefined;
@@ -134,7 +132,7 @@ export class ModelService extends Disposable implements IModelService {
 
 		let insertSpaces = EDITOR_MODEL_DEFAULTS.insertSpaces;
 		if (config.editor && typeof config.editor.insertSpaces !== 'undefined') {
-			insertSpaces = (config.editor.insertSpaces === 'false' ? false : Boolean(config.editor.insertSpaces));
+			insertSpaces = config.editor.insertSpaces === 'false' ? false : Boolean(config.editor.insertSpaces);
 		}
 
 		let newDefaultEOL = DEFAULT_EOL;
@@ -147,17 +145,17 @@ export class ModelService extends Disposable implements IModelService {
 
 		let trimAutoWhitespace = EDITOR_MODEL_DEFAULTS.trimAutoWhitespace;
 		if (config.editor && typeof config.editor.trimAutoWhitespace !== 'undefined') {
-			trimAutoWhitespace = (config.editor.trimAutoWhitespace === 'false' ? false : Boolean(config.editor.trimAutoWhitespace));
+			trimAutoWhitespace = config.editor.trimAutoWhitespace === 'false' ? false : Boolean(config.editor.trimAutoWhitespace);
 		}
 
 		let detectIndentation = EDITOR_MODEL_DEFAULTS.detectIndentation;
 		if (config.editor && typeof config.editor.detectIndentation !== 'undefined') {
-			detectIndentation = (config.editor.detectIndentation === 'false' ? false : Boolean(config.editor.detectIndentation));
+			detectIndentation = config.editor.detectIndentation === 'false' ? false : Boolean(config.editor.detectIndentation);
 		}
 
 		let largeFileOptimizations = EDITOR_MODEL_DEFAULTS.largeFileOptimizations;
 		if (config.editor && typeof config.editor.largeFileOptimizations !== 'undefined') {
-			largeFileOptimizations = (config.editor.largeFileOptimizations === 'false' ? false : Boolean(config.editor.largeFileOptimizations));
+			largeFileOptimizations = config.editor.largeFileOptimizations === 'false' ? false : Boolean(config.editor.largeFileOptimizations);
 		}
 		let bracketPairColorizationOptions = EDITOR_MODEL_DEFAULTS.bracketPairColorizationOptions;
 		if (config.editor?.bracketPairColorization && typeof config.editor.bracketPairColorization === 'object') {
@@ -200,8 +198,12 @@ export class ModelService extends Disposable implements IModelService {
 		return true;
 	}
 
-	public getCreationOptions(languageIdOrSelection: string | ILanguageSelection, resource: URI | undefined, isForSimpleWidget: boolean): ITextModelCreationOptions {
-		const language = (typeof languageIdOrSelection === 'string' ? languageIdOrSelection : languageIdOrSelection.languageId);
+	public getCreationOptions(
+		languageIdOrSelection: string | ILanguageSelection,
+		resource: URI | undefined,
+		isForSimpleWidget: boolean
+	): ITextModelCreationOptions {
+		const language = typeof languageIdOrSelection === 'string' ? languageIdOrSelection : languageIdOrSelection.languageId;
 		let creationOptions = this._modelCreationOptionsByLanguageAndResource[language + resource];
 		if (!creationOptions) {
 			const editor = this._configurationService.getValue<IRawEditorConfig>('editor', { overrideIdentifier: language, resource });
@@ -224,7 +226,11 @@ export class ModelService extends Disposable implements IModelService {
 			const language = modelData.model.getLanguageId();
 			const uri = modelData.model.uri;
 
-			if (e && !e.affectsConfiguration('editor', { overrideIdentifier: language, resource: uri }) && !e.affectsConfiguration('files.eol', { overrideIdentifier: language, resource: uri })) {
+			if (
+				e &&
+				!e.affectsConfiguration('editor', { overrideIdentifier: language, resource: uri }) &&
+				!e.affectsConfiguration('files.eol', { overrideIdentifier: language, resource: uri })
+			) {
 				continue; // perf: skip if this model is not affected by configuration change
 			}
 
@@ -239,13 +245,14 @@ export class ModelService extends Disposable implements IModelService {
 			model.setEOL(newOptions.defaultEOL === DefaultEndOfLine.LF ? EndOfLineSequence.LF : EndOfLineSequence.CRLF);
 		}
 
-		if (currentOptions
-			&& (currentOptions.detectIndentation === newOptions.detectIndentation)
-			&& (currentOptions.insertSpaces === newOptions.insertSpaces)
-			&& (currentOptions.tabSize === newOptions.tabSize)
-			&& (currentOptions.indentSize === newOptions.indentSize)
-			&& (currentOptions.trimAutoWhitespace === newOptions.trimAutoWhitespace)
-			&& equals(currentOptions.bracketPairColorizationOptions, newOptions.bracketPairColorizationOptions)
+		if (
+			currentOptions &&
+			currentOptions.detectIndentation === newOptions.detectIndentation &&
+			currentOptions.insertSpaces === newOptions.insertSpaces &&
+			currentOptions.tabSize === newOptions.tabSize &&
+			currentOptions.indentSize === newOptions.indentSize &&
+			currentOptions.trimAutoWhitespace === newOptions.trimAutoWhitespace &&
+			equals(currentOptions.bracketPairColorizationOptions, newOptions.bracketPairColorizationOptions)
 		) {
 			// Same indent opts, no need to touch the model
 			return;
@@ -304,24 +311,20 @@ export class ModelService extends Disposable implements IModelService {
 		}
 	}
 
-	private _createModelData(value: string | ITextBufferFactory, languageIdOrSelection: string | ILanguageSelection, resource: URI | undefined, isForSimpleWidget: boolean): ModelData {
+	private _createModelData(
+		value: string | ITextBufferFactory,
+		languageIdOrSelection: string | ILanguageSelection,
+		resource: URI | undefined,
+		isForSimpleWidget: boolean
+	): ModelData {
 		// create & save the model
 		const options = this.getCreationOptions(languageIdOrSelection, resource, isForSimpleWidget);
-		const model: TextModel = this._instantiationService.createInstance(TextModel,
-			value,
-			languageIdOrSelection,
-			options,
-			resource
-		);
+		const model: TextModel = this._instantiationService.createInstance(TextModel, value, languageIdOrSelection, options, resource);
 		if (resource && this._disposedModels.has(MODEL_ID(resource))) {
 			const disposedModelData = this._removeDisposedModel(resource)!;
 			const elements = this._undoRedoService.getElements(resource);
 			const sha1Computer = this._getSHA1Computer();
-			const sha1IsEqual = (
-				sha1Computer.canComputeSHA1(model)
-					? sha1Computer.computeSHA1(model) === disposedModelData.sha1
-					: false
-			);
+			const sha1IsEqual = sha1Computer.canComputeSHA1(model) ? sha1Computer.computeSHA1(model) === disposedModelData.sha1 : false;
 			if (sha1IsEqual || disposedModelData.sharesUndoRedoStack) {
 				for (const element of elements.past) {
 					if (isEditStackElement(element) && element.matchesResource(resource)) {
@@ -333,7 +336,7 @@ export class ModelService extends Disposable implements IModelService {
 						element.setModel(model);
 					}
 				}
-				this._undoRedoService.setElementsValidFlag(resource, true, (element) => (isEditStackElement(element) && element.matchesResource(resource)));
+				this._undoRedoService.setElementsValidFlag(resource, true, element => isEditStackElement(element) && element.matchesResource(resource));
 				if (sha1IsEqual) {
 					model._overwriteVersionId(disposedModelData.versionId);
 					model._overwriteAlternativeVersionId(disposedModelData.alternativeVersionId);
@@ -354,7 +357,7 @@ export class ModelService extends Disposable implements IModelService {
 
 		const modelData = new ModelData(
 			model,
-			(model) => this._onWillDispose(model),
+			model => this._onWillDispose(model),
 			(model, e) => this._onDidChangeLanguage(model, e)
 		);
 		this._models[modelId] = modelData;
@@ -362,7 +365,11 @@ export class ModelService extends Disposable implements IModelService {
 		return modelData;
 	}
 
-	public updateModel(model: ITextModel, value: string | ITextBufferFactory, reason: TextModelEditSource = EditSources.unknown({ name: 'updateModel' })): void {
+	public updateModel(
+		model: ITextModel,
+		value: string | ITextBufferFactory,
+		reason: TextModelEditSource = EditSources.unknown({ name: 'updateModel' })
+	): void {
 		const options = this.getCreationOptions(model.getLanguageId(), model.uri, model.isForSimpleWidget);
 		const { textBuffer, disposable } = createTextBuffer(value, options.defaultEOL);
 
@@ -375,13 +382,7 @@ export class ModelService extends Disposable implements IModelService {
 		// Otherwise find a diff between the values and update model
 		model.pushStackElement();
 		model.pushEOL(textBuffer.getEOL() === '\r\n' ? EndOfLineSequence.CRLF : EndOfLineSequence.LF);
-		model.pushEditOperations(
-			[],
-			ModelService._computeEdits(model, textBuffer),
-			() => [],
-			undefined,
-			reason
-		);
+		model.pushEditOperations([], ModelService._computeEdits(model, textBuffer), () => [], undefined, reason);
 		model.pushStackElement();
 		disposable.dispose();
 	}
@@ -419,7 +420,14 @@ export class ModelService extends Disposable implements IModelService {
 			return [];
 		}
 
-		const commonSuffix = this._commonSuffix(model, modelLineCount - commonPrefix, commonPrefix, textBuffer, textBufferLineCount - commonPrefix, commonPrefix);
+		const commonSuffix = this._commonSuffix(
+			model,
+			modelLineCount - commonPrefix,
+			commonPrefix,
+			textBuffer,
+			textBufferLineCount - commonPrefix,
+			commonPrefix
+		);
 
 		let oldRange: Range;
 		let newRange: Range;
@@ -428,7 +436,12 @@ export class ModelService extends Disposable implements IModelService {
 			newRange = new Range(commonPrefix + 1, 1, textBufferLineCount - commonSuffix + 1, 1);
 		} else if (commonPrefix > 0) {
 			oldRange = new Range(commonPrefix, model.getLineMaxColumn(commonPrefix), modelLineCount, model.getLineMaxColumn(modelLineCount));
-			newRange = new Range(commonPrefix, 1 + textBuffer.getLineLength(commonPrefix), textBufferLineCount, 1 + textBuffer.getLineLength(textBufferLineCount));
+			newRange = new Range(
+				commonPrefix,
+				1 + textBuffer.getLineLength(commonPrefix),
+				textBufferLineCount,
+				1 + textBuffer.getLineLength(textBufferLineCount)
+			);
 		} else {
 			oldRange = new Range(1, 1, modelLineCount, model.getLineMaxColumn(modelLineCount));
 			newRange = new Range(1, 1, textBufferLineCount, 1 + textBuffer.getLineLength(textBufferLineCount));
@@ -437,7 +450,12 @@ export class ModelService extends Disposable implements IModelService {
 		return [EditOperation.replaceMove(oldRange, textBuffer.getValueInRange(newRange, EndOfLinePreference.TextDefined))];
 	}
 
-	public createModel(value: string | ITextBufferFactory, languageSelection: ILanguageSelection | null, resource?: URI, isForSimpleWidget: boolean = false): ITextModel {
+	public createModel(
+		value: string | ITextBufferFactory,
+		languageSelection: ILanguageSelection | null,
+		resource?: URI,
+		isForSimpleWidget: boolean = false
+	): ITextModel {
 		let modelData: ModelData;
 
 		if (languageSelection) {
@@ -485,11 +503,11 @@ export class ModelService extends Disposable implements IModelService {
 
 	protected _schemaShouldMaintainUndoRedoElements(resource: URI) {
 		return (
-			resource.scheme === Schemas.file
-			|| resource.scheme === Schemas.vscodeRemote
-			|| resource.scheme === Schemas.vscodeUserData
-			|| resource.scheme === Schemas.vscodeNotebookCell
-			|| resource.scheme === 'fake-fs' // for tests
+			resource.scheme === Schemas.file ||
+			resource.scheme === Schemas.vscodeRemote ||
+			resource.scheme === Schemas.vscodeUserData ||
+			resource.scheme === Schemas.vscodeNotebookCell ||
+			resource.scheme === 'fake-fs' // for tests
 		);
 	}
 
@@ -497,7 +515,7 @@ export class ModelService extends Disposable implements IModelService {
 		const modelId = MODEL_ID(model.uri);
 		const modelData = this._models[modelId];
 
-		const sharesUndoRedoStack = (this._undoRedoService.getUriComparisonKey(model.uri) !== model.uri.toString());
+		const sharesUndoRedoStack = this._undoRedoService.getUriComparisonKey(model.uri) !== model.uri.toString();
 		let maintainUndoRedoStack = false;
 		let heapSize = 0;
 		if (sharesUndoRedoStack || (this._shouldRestoreUndoStack() && this._schemaShouldMaintainUndoRedoElements(model.uri))) {
@@ -538,8 +556,19 @@ export class ModelService extends Disposable implements IModelService {
 		} else {
 			this._ensureDisposedModelsHeapSize(maxMemory - heapSize);
 			// We only invalidate the elements, but they remain in the undo-redo service.
-			this._undoRedoService.setElementsValidFlag(model.uri, false, (element) => (isEditStackElement(element) && element.matchesResource(model.uri)));
-			this._insertDisposedModel(new DisposedModelInfo(model.uri, modelData.model.getInitialUndoRedoSnapshot(), Date.now(), sharesUndoRedoStack, heapSize, sha1Computer.computeSHA1(model), model.getVersionId(), model.getAlternativeVersionId()));
+			this._undoRedoService.setElementsValidFlag(model.uri, false, element => isEditStackElement(element) && element.matchesResource(model.uri));
+			this._insertDisposedModel(
+				new DisposedModelInfo(
+					model.uri,
+					modelData.model.getInitialUndoRedoSnapshot(),
+					Date.now(),
+					sharesUndoRedoStack,
+					heapSize,
+					sha1Computer.computeSHA1(model),
+					model.getVersionId(),
+					model.getAlternativeVersionId()
+				)
+			);
 		}
 
 		delete this._models[modelId];
@@ -571,11 +600,10 @@ export interface ITextModelSHA1Computer {
 }
 
 export class DefaultModelSHA1Computer implements ITextModelSHA1Computer {
-
 	public static MAX_MODEL_SIZE = 10 * 1024 * 1024; // takes 200ms to compute a sha1 on a 10MB model on a new machine
 
 	canComputeSHA1(model: ITextModel): boolean {
-		return (model.getValueLength() <= DefaultModelSHA1Computer.MAX_MODEL_SIZE);
+		return model.getValueLength() <= DefaultModelSHA1Computer.MAX_MODEL_SIZE;
 	}
 
 	computeSHA1(model: ITextModel): string {

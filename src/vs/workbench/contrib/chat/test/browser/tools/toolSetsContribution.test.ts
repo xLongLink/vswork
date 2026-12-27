@@ -20,9 +20,12 @@ suite('ToolSetsContribution', () => {
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 
 	function createToolsService(): LanguageModelToolsService {
-		const instaService = workbenchInstantiationService({
-			contextKeyService: () => store.add(new ContextKeyService(new TestConfigurationService())),
-		}, store);
+		const instaService = workbenchInstantiationService(
+			{
+				contextKeyService: () => store.add(new ContextKeyService(new TestConfigurationService()))
+			},
+			store
+		);
 		return store.add(instaService.createInstance(LanguageModelToolsService));
 	}
 
@@ -32,7 +35,7 @@ suite('ToolSetsContribution', () => {
 			modelDescription: name,
 			displayName: name,
 			toolReferenceName: name,
-			source: ToolDataSource.Internal,
+			source: ToolDataSource.Internal
 		});
 		const general = ['runTests', 'testFailure', 'rename', 'usages', 'toolSearch'].map(makeTool);
 		const removed = ['extensions', 'installExtension', 'newWorkspace', 'runCommand', 'vscodeAPI'].map(makeTool);
@@ -41,9 +44,9 @@ suite('ToolSetsContribution', () => {
 			for (const tool of [...general, ...removed]) {
 				store.add(toolsService.registerToolData(tool));
 			}
-			const workspaceService = new class extends mock<IAICustomizationWorkspaceService>() {
+			const workspaceService = new (class extends mock<IAICustomizationWorkspaceService>() {
 				override readonly isSessionsWindow = isSessionsWindow;
-			}();
+			})();
 			store.add(new ClientToolSetsContribution(toolsService, workspaceService));
 			return toolsService;
 		};
@@ -51,13 +54,16 @@ suite('ToolSetsContribution', () => {
 		const sessionsToolsService = createContribution(true);
 		const coreToolsService = createContribution(false);
 
-		assert.deepStrictEqual({
-			sessionsMembers: Array.from(sessionsToolsService.getToolSet('vscode-general')?.getTools() ?? [], tool => tool.toolReferenceName),
-			coreMembers: Array.from(coreToolsService.getToolSet('vscode-general')?.getTools() ?? [], tool => tool.toolReferenceName),
-		}, {
-			sessionsMembers: ['toolSearch'],
-			coreMembers: ['runTests', 'testFailure', 'rename', 'usages', 'toolSearch'],
-		});
+		assert.deepStrictEqual(
+			{
+				sessionsMembers: Array.from(sessionsToolsService.getToolSet('vscode-general')?.getTools() ?? [], tool => tool.toolReferenceName),
+				coreMembers: Array.from(coreToolsService.getToolSet('vscode-general')?.getTools() ?? [], tool => tool.toolReferenceName)
+			},
+			{
+				sessionsMembers: ['toolSearch'],
+				coreMembers: ['runTests', 'testFailure', 'rename', 'usages', 'toolSearch']
+			}
+		);
 	});
 
 	test('ClientToolSetsContribution exposes Automations in both windows', () => {
@@ -66,16 +72,16 @@ suite('ToolSetsContribution', () => {
 			modelDescription: name,
 			displayName: name,
 			toolReferenceName: name,
-			source: ToolDataSource.Internal,
+			source: ToolDataSource.Internal
 		});
 		const createContribution = (isSessionsWindow: boolean) => {
 			const toolsService = createToolsService();
 			for (const tool of ['listAutomations', 'configureAutomation', 'runAutomation', 'deleteAutomation'].map(makeTool)) {
 				store.add(toolsService.registerToolData(tool));
 			}
-			const workspaceService = new class extends mock<IAICustomizationWorkspaceService>() {
+			const workspaceService = new (class extends mock<IAICustomizationWorkspaceService>() {
 				override readonly isSessionsWindow = isSessionsWindow;
-			}();
+			})();
 			store.add(new ClientToolSetsContribution(toolsService, workspaceService));
 			return toolsService;
 		};
@@ -83,57 +89,82 @@ suite('ToolSetsContribution', () => {
 		const sessionsToolsService = createContribution(true);
 		const coreToolsService = createContribution(false);
 
-		assert.deepStrictEqual({
-			sessionsMembers: Array.from(sessionsToolsService.getToolSet('vscode-automations')?.getTools() ?? [], tool => tool.toolReferenceName),
-			coreMembers: Array.from(coreToolsService.getToolSet('vscode-automations')?.getTools() ?? [], tool => tool.toolReferenceName),
-		}, {
-			sessionsMembers: ['listAutomations', 'configureAutomation', 'runAutomation', 'deleteAutomation'],
-			coreMembers: ['listAutomations', 'configureAutomation', 'runAutomation', 'deleteAutomation'],
-		});
+		assert.deepStrictEqual(
+			{
+				sessionsMembers: Array.from(sessionsToolsService.getToolSet('vscode-automations')?.getTools() ?? [], tool => tool.toolReferenceName),
+				coreMembers: Array.from(coreToolsService.getToolSet('vscode-automations')?.getTools() ?? [], tool => tool.toolReferenceName)
+			},
+			{
+				sessionsMembers: ['listAutomations', 'configureAutomation', 'runAutomation', 'deleteAutomation'],
+				coreMembers: ['listAutomations', 'configureAutomation', 'runAutomation', 'deleteAutomation']
+			}
+		);
 	});
 
 	test('ClientToolSetsContribution exposes Sessions List tools only in the Sessions window', () => {
 		const createContribution = (isSessionsWindow: boolean) => {
 			const toolsService = createToolsService();
 			for (const name of ['readSessionsList', 'organizeSessionsList']) {
-				store.add(toolsService.registerToolData({ id: name, modelDescription: name, displayName: name, toolReferenceName: name, source: ToolDataSource.Internal }));
+				store.add(
+					toolsService.registerToolData({
+						id: name,
+						modelDescription: name,
+						displayName: name,
+						toolReferenceName: name,
+						source: ToolDataSource.Internal
+					})
+				);
 			}
-			const workspaceService = new class extends mock<IAICustomizationWorkspaceService>() {
+			const workspaceService = new (class extends mock<IAICustomizationWorkspaceService>() {
 				override readonly isSessionsWindow = isSessionsWindow;
-			}();
+			})();
 			store.add(new ClientToolSetsContribution(toolsService, workspaceService));
 			return toolsService;
 		};
 
-		assert.deepStrictEqual({
-			sessionsMembers: Array.from(createContribution(true).getToolSet('vscode-sessions-list')?.getTools() ?? [], tool => tool.toolReferenceName),
-			coreHasSet: !!createContribution(false).getToolSet('vscode-sessions-list'),
-		}, {
-			sessionsMembers: ['readSessionsList', 'organizeSessionsList'],
-			coreHasSet: false,
-		});
+		assert.deepStrictEqual(
+			{
+				sessionsMembers: Array.from(createContribution(true).getToolSet('vscode-sessions-list')?.getTools() ?? [], tool => tool.toolReferenceName),
+				coreHasSet: !!createContribution(false).getToolSet('vscode-sessions-list')
+			},
+			{
+				sessionsMembers: ['readSessionsList', 'organizeSessionsList'],
+				coreHasSet: false
+			}
+		);
 	});
 
 	test('ClientToolSetsContribution exposes Appearance tools only in the Sessions window', () => {
 		const createContribution = (isSessionsWindow: boolean) => {
 			const toolsService = createToolsService();
 			for (const name of ['getThemeColors', 'setChatBackground', 'screenshotWindow']) {
-				store.add(toolsService.registerToolData({ id: name, modelDescription: name, displayName: name, toolReferenceName: name, source: ToolDataSource.Internal }));
+				store.add(
+					toolsService.registerToolData({
+						id: name,
+						modelDescription: name,
+						displayName: name,
+						toolReferenceName: name,
+						source: ToolDataSource.Internal
+					})
+				);
 			}
-			const workspaceService = new class extends mock<IAICustomizationWorkspaceService>() {
+			const workspaceService = new (class extends mock<IAICustomizationWorkspaceService>() {
 				override readonly isSessionsWindow = isSessionsWindow;
-			}();
+			})();
 			store.add(new ClientToolSetsContribution(toolsService, workspaceService));
 			return toolsService;
 		};
 
-		assert.deepStrictEqual({
-			sessionsMembers: Array.from(createContribution(true).getToolSet('vscode-appearance')?.getTools() ?? [], tool => tool.toolReferenceName),
-			coreHasSet: !!createContribution(false).getToolSet('vscode-appearance'),
-		}, {
-			sessionsMembers: ['getThemeColors', 'setChatBackground', 'screenshotWindow'],
-			coreHasSet: false,
-		});
+		assert.deepStrictEqual(
+			{
+				sessionsMembers: Array.from(createContribution(true).getToolSet('vscode-appearance')?.getTools() ?? [], tool => tool.toolReferenceName),
+				coreHasSet: !!createContribution(false).getToolSet('vscode-appearance')
+			},
+			{
+				sessionsMembers: ['getThemeColors', 'setChatBackground', 'screenshotWindow'],
+				coreHasSet: false
+			}
+		);
 	});
 
 	test('getEnabledSelectionReferences keeps enabled tool set references and drops covered tools', () => {
@@ -145,7 +176,7 @@ suite('ToolSetsContribution', () => {
 			displayName: 'covered',
 			toolReferenceName: 'covered',
 			canBeReferencedInPrompt: true,
-			source: ToolDataSource.Internal,
+			source: ToolDataSource.Internal
 		};
 		const standaloneTool: IToolData = {
 			id: 'standalone',
@@ -153,28 +184,30 @@ suite('ToolSetsContribution', () => {
 			displayName: 'standalone',
 			toolReferenceName: 'standalone',
 			canBeReferencedInPrompt: true,
-			source: ToolDataSource.Internal,
+			source: ToolDataSource.Internal
 		};
 
 		store.add(toolsService.registerToolData(coveredTool));
 		store.add(toolsService.registerToolData(standaloneTool));
 
-		const userToolSet = store.add(toolsService.createToolSet(
-			{ type: 'user', file: URI.file('/tmp/tools.toolsets.jsonc'), label: 'tools.toolsets.jsonc' },
-			'user/toolset',
-			'myToolSet'
-		));
+		const userToolSet = store.add(
+			toolsService.createToolSet(
+				{ type: 'user', file: URI.file('/tmp/tools.toolsets.jsonc'), label: 'tools.toolsets.jsonc' },
+				'user/toolset',
+				'myToolSet'
+			)
+		);
 		store.add(userToolSet.addTool(coveredTool));
 
 		const selection = ToolAndToolSetEnablementMap.fromEntries([
 			[userToolSet, true],
 			[coveredTool, true],
-			[standaloneTool, true],
+			[standaloneTool, true]
 		]);
 
 		assert.deepStrictEqual(getEnabledSelectionReferences(selection, toolsService), [
 			toolsService.getFullReferenceName(userToolSet),
-			toolsService.getFullReferenceName(standaloneTool),
+			toolsService.getFullReferenceName(standaloneTool)
 		]);
 	});
 
@@ -187,7 +220,7 @@ suite('ToolSetsContribution', () => {
 			displayName: 'enabled',
 			toolReferenceName: 'enabled',
 			canBeReferencedInPrompt: true,
-			source: ToolDataSource.Internal,
+			source: ToolDataSource.Internal
 		};
 		const disabledTool: IToolData = {
 			id: 'disabled',
@@ -195,31 +228,31 @@ suite('ToolSetsContribution', () => {
 			displayName: 'disabled',
 			toolReferenceName: 'disabled',
 			canBeReferencedInPrompt: true,
-			source: ToolDataSource.Internal,
+			source: ToolDataSource.Internal
 		};
 
 		store.add(toolsService.registerToolData(enabledTool));
 		store.add(toolsService.registerToolData(disabledTool));
 
-		const userToolSet = store.add(toolsService.createToolSet(
-			{ type: 'user', file: URI.file('/tmp/tools.toolsets.jsonc'), label: 'tools.toolsets.jsonc' },
-			'user/toolset',
-			'myToolSet'
-		));
+		const userToolSet = store.add(
+			toolsService.createToolSet(
+				{ type: 'user', file: URI.file('/tmp/tools.toolsets.jsonc'), label: 'tools.toolsets.jsonc' },
+				'user/toolset',
+				'myToolSet'
+			)
+		);
 		store.add(userToolSet.addTool(enabledTool));
 		store.add(userToolSet.addTool(disabledTool));
 
 		const selection = ToolAndToolSetEnablementMap.fromEntries([
 			[userToolSet, true],
 			[enabledTool, true],
-			[disabledTool, false],
+			[disabledTool, false]
 		]);
 
 		// The tool set is partially deselected, so it must not be serialized. Only the
 		// enabled member tool is emitted.
-		assert.deepStrictEqual(getEnabledSelectionReferences(selection, toolsService), [
-			toolsService.getFullReferenceName(enabledTool),
-		]);
+		assert.deepStrictEqual(getEnabledSelectionReferences(selection, toolsService), [toolsService.getFullReferenceName(enabledTool)]);
 	});
 
 	test('getEnabledSelectionReferences uses qualified names for individually selected tools', () => {
@@ -231,26 +264,20 @@ suite('ToolSetsContribution', () => {
 			displayName: 'memory',
 			toolReferenceName: 'memory',
 			canBeReferencedInPrompt: true,
-			source: ToolDataSource.Internal,
+			source: ToolDataSource.Internal
 		};
 
 		store.add(toolsService.registerToolData(memoryTool));
 
-		const vscodeToolSet = store.add(toolsService.createToolSet(
-			ToolDataSource.Internal,
-			'vscode',
-			'vscode'
-		));
+		const vscodeToolSet = store.add(toolsService.createToolSet(ToolDataSource.Internal, 'vscode', 'vscode'));
 		store.add(vscodeToolSet.addTool(memoryTool));
 
 		const selection = ToolAndToolSetEnablementMap.fromEntries([
 			[vscodeToolSet, false],
-			[memoryTool, true],
+			[memoryTool, true]
 		]);
 
-		assert.deepStrictEqual(getEnabledSelectionReferences(selection, toolsService), [
-			toolsService.getFullReferenceName(memoryTool, vscodeToolSet),
-		]);
+		assert.deepStrictEqual(getEnabledSelectionReferences(selection, toolsService), [toolsService.getFullReferenceName(memoryTool, vscodeToolSet)]);
 	});
 
 	test('getEnabledSelectionReferences includes sub-tools that are only referenceable via their tool set', () => {
@@ -262,7 +289,7 @@ suite('ToolSetsContribution', () => {
 			displayName: 'subTool',
 			toolReferenceName: 'subTool',
 			canBeReferencedInPrompt: false,
-			source: ToolDataSource.Internal,
+			source: ToolDataSource.Internal
 		};
 
 		store.add(toolsService.registerToolData(subTool));
@@ -272,12 +299,10 @@ suite('ToolSetsContribution', () => {
 
 		const selection = ToolAndToolSetEnablementMap.fromEntries([
 			[vscodeToolSet, false],
-			[subTool, true],
+			[subTool, true]
 		]);
 
-		assert.deepStrictEqual(getEnabledSelectionReferences(selection, toolsService), [
-			toolsService.getFullReferenceName(subTool, vscodeToolSet),
-		]);
+		assert.deepStrictEqual(getEnabledSelectionReferences(selection, toolsService), [toolsService.getFullReferenceName(subTool, vscodeToolSet)]);
 	});
 
 	test('getEnabledSelectionReferences supports mixed qualified names and wildcard tool sets', () => {
@@ -289,7 +314,7 @@ suite('ToolSetsContribution', () => {
 			displayName: 'memory',
 			toolReferenceName: 'memory',
 			canBeReferencedInPrompt: true,
-			source: ToolDataSource.Internal,
+			source: ToolDataSource.Internal
 		};
 
 		const runInTerminalTool: IToolData = {
@@ -298,7 +323,7 @@ suite('ToolSetsContribution', () => {
 			displayName: 'runInTerminal',
 			toolReferenceName: 'runInTerminal',
 			canBeReferencedInPrompt: true,
-			source: ToolDataSource.Internal,
+			source: ToolDataSource.Internal
 		};
 
 		const readFileTool: IToolData = {
@@ -307,7 +332,7 @@ suite('ToolSetsContribution', () => {
 			displayName: 'readFile',
 			toolReferenceName: 'readFile',
 			canBeReferencedInPrompt: true,
-			source: ToolDataSource.Internal,
+			source: ToolDataSource.Internal
 		};
 
 		const githubIssuesTool: IToolData = {
@@ -316,7 +341,7 @@ suite('ToolSetsContribution', () => {
 			displayName: 'issues',
 			toolReferenceName: 'issues',
 			canBeReferencedInPrompt: true,
-			source: { type: 'mcp', label: 'GitHub', collectionId: 'github', definitionId: 'github', instructions: '', serverLabel: 'GitHub' },
+			source: { type: 'mcp', label: 'GitHub', collectionId: 'github', definitionId: 'github', instructions: '', serverLabel: 'GitHub' }
 		};
 
 		store.add(toolsService.registerToolData(memoryTool));
@@ -327,11 +352,13 @@ suite('ToolSetsContribution', () => {
 		const vscodeToolSet = store.add(toolsService.createToolSet(ToolDataSource.Internal, 'vscode', 'vscode'));
 		const executeToolSet = store.add(toolsService.createToolSet(ToolDataSource.Internal, 'execute', 'execute'));
 		const readToolSet = store.add(toolsService.createToolSet(ToolDataSource.Internal, 'read', 'read'));
-		const githubToolSet = store.add(toolsService.createToolSet(
-			{ type: 'mcp', label: 'GitHub', collectionId: 'github', definitionId: 'github', instructions: '', serverLabel: 'GitHub' },
-			'github',
-			'github'
-		));
+		const githubToolSet = store.add(
+			toolsService.createToolSet(
+				{ type: 'mcp', label: 'GitHub', collectionId: 'github', definitionId: 'github', instructions: '', serverLabel: 'GitHub' },
+				'github',
+				'github'
+			)
+		);
 
 		store.add(vscodeToolSet.addTool(memoryTool));
 		store.add(executeToolSet.addTool(runInTerminalTool));
@@ -345,14 +372,14 @@ suite('ToolSetsContribution', () => {
 			[githubToolSet, true],
 			[memoryTool, true],
 			[runInTerminalTool, true],
-			[readFileTool, true],
+			[readFileTool, true]
 		]);
 
 		assert.deepStrictEqual(getEnabledSelectionReferences(selection, toolsService), [
 			toolsService.getFullReferenceName(githubToolSet),
 			toolsService.getFullReferenceName(memoryTool, vscodeToolSet),
 			toolsService.getFullReferenceName(runInTerminalTool, executeToolSet),
-			toolsService.getFullReferenceName(readFileTool, readToolSet),
+			toolsService.getFullReferenceName(readFileTool, readToolSet)
 		]);
 	});
 
@@ -370,13 +397,16 @@ suite('ToolSetsContribution', () => {
 				'\t\t"description": "",',
 				'\t\t"icon": "tools"',
 				'\t}',
-				'}',
+				'}'
 			].join('\n')
 		);
 	});
 
 	test('deleteToolSetFromFileContents removes matching tool set', () => {
-		const updated = deleteToolSetFromFileContents('{\n\t"CurrentTools": {\n\t\t"tools": ["vscode/memory"]\n\t},\n\t"Other": {\n\t\t"tools": ["read/readFile"]\n\t}\n}', 'CurrentTools');
+		const updated = deleteToolSetFromFileContents(
+			'{\n\t"CurrentTools": {\n\t\t"tools": ["vscode/memory"]\n\t},\n\t"Other": {\n\t\t"tools": ["read/readFile"]\n\t}\n}',
+			'CurrentTools'
+		);
 		assert.deepStrictEqual(updated, { contents: '{\n\t"Other": {\n\t\t"tools": [\n\t\t\t"read/readFile"\n\t\t]\n\t}\n}', isEmpty: false });
 	});
 

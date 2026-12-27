@@ -74,7 +74,6 @@ export interface ITunnelConnectFn {
  * back to not having remote network access.
  */
 export class TunnelProxy extends Disposable {
-
 	private _server: https.Server | undefined;
 	private _http: typeof http | undefined;
 	private _tunnelAgent: http.Agent | undefined;
@@ -116,7 +115,7 @@ export class TunnelProxy extends Disposable {
 	constructor(
 		private readonly _connectTunnel: ITunnelConnectFn,
 		private readonly _logService: ILogService,
-		options?: ITunnelProxyOptions,
+		options?: ITunnelProxyOptions
 	) {
 		super();
 		this._connectLimiter = this._register(new Limiter(options?.maxConcurrentConnects ?? MAX_CONCURRENT_TUNNEL_CONNECTS));
@@ -165,7 +164,7 @@ export class TunnelProxy extends Disposable {
 			host: '127.0.0.1',
 			port: this._localPort,
 			credentials: this._credentials,
-			certFingerprint: this._certFingerprint,
+			certFingerprint: this._certFingerprint
 		};
 	}
 
@@ -252,11 +251,7 @@ export class TunnelProxy extends Disposable {
 		socket.on('close', () => this._connectSockets.delete(socket));
 
 		if (!this._checkAuth(req.headers['proxy-authorization'])) {
-			socket.write(
-				'HTTP/1.1 407 Proxy Authentication Required\r\n' +
-				'Proxy-Authenticate: Basic realm="TunnelProxy"\r\n' +
-				'\r\n'
-			);
+			socket.write('HTTP/1.1 407 Proxy Authentication Required\r\n' + 'Proxy-Authenticate: Basic realm="TunnelProxy"\r\n' + '\r\n');
 			socket.end();
 			return;
 		}
@@ -377,17 +372,20 @@ export class TunnelProxy extends Disposable {
 			delete headers['transfer-encoding'];
 			delete headers.upgrade;
 
-			const proxyReq = http.request({
-				agent: this._tunnelAgent,
-				hostname: host,
-				port,
-				path,
-				method: req.method,
-				headers,
-			}, proxyRes => {
-				res.writeHead(proxyRes.statusCode!, proxyRes.headers);
-				proxyRes.pipe(res);
-			});
+			const proxyReq = http.request(
+				{
+					agent: this._tunnelAgent,
+					hostname: host,
+					port,
+					path,
+					method: req.method,
+					headers
+				},
+				proxyRes => {
+					res.writeHead(proxyRes.statusCode!, proxyRes.headers);
+					proxyRes.pipe(res);
+				}
+			);
 
 			proxyReq.on('error', err => {
 				this._logService.error(`[TunnelProxy] Proxy request error for ${host}:${port}:`, err);

@@ -42,7 +42,7 @@ export function objectEquals(one: any, other: any) {
 	if (typeof one !== 'object') {
 		return false;
 	}
-	if ((Array.isArray(one)) !== (Array.isArray(other))) {
+	if (Array.isArray(one) !== Array.isArray(other)) {
 		return false;
 	}
 
@@ -88,7 +88,6 @@ export function objectEquals(one: any, other: any) {
  * Pulled from https://github.com/microsoft/vscode/blob/3059063b805ed0ac10a6d9539e213386bfcfb852/extensions/markdown-language-features/src/util/async.ts
  */
 export class Delayer<T> {
-
 	public defaultDelay: number;
 	private _timeout: any; // Timer
 	private _cancelTimeout: Promise<T | null> | null;
@@ -114,7 +113,7 @@ export class Delayer<T> {
 		}
 
 		if (!this._cancelTimeout) {
-			this._cancelTimeout = new Promise<T | undefined>((resolve) => {
+			this._cancelTimeout = new Promise<T | undefined>(resolve => {
 				this._onSuccess = resolve;
 			}).then(() => {
 				this._cancelTimeout = null;
@@ -126,10 +125,13 @@ export class Delayer<T> {
 		}
 
 		if (delay >= 0 || this._timeout === null) {
-			this._timeout = setTimeout(() => {
-				this._timeout = null;
-				this._onSuccess?.(undefined);
-			}, delay >= 0 ? delay : this.defaultDelay);
+			this._timeout = setTimeout(
+				() => {
+					this._timeout = null;
+					this._onSuccess?.(undefined);
+				},
+				delay >= 0 ? delay : this.defaultDelay
+			);
 		}
 
 		return this._cancelTimeout;
@@ -146,7 +148,6 @@ export class Delayer<T> {
 export interface ITask<T> {
 	(): T;
 }
-
 
 /**
  * Copied from src/vs/base/common/uuid.ts
@@ -209,12 +210,10 @@ const enum DeferredOutcome {
 	Rejected
 }
 
-
 /**
  * Creates a promise whose resolution or rejection can be controlled imperatively.
  */
 export class DeferredPromise<T> {
-
 	private completeCallback!: ValueCallback<T>;
 	private errorCallback!: (err: unknown) => void;
 	private outcome?: { outcome: DeferredOutcome.Rejected; value: any } | { outcome: DeferredOutcome.Resolved; value: T };

@@ -18,33 +18,37 @@ import { EditorInputCapabilities, IUntypedEditorInput } from '../../../../common
 import { EditorInput } from '../../../../common/editor/editorInput.js';
 export const sandboxProfileGroups = [
 	{
-		title: localize('sandboxGroup', "Sandbox"), fields: [
-			[Sandbox.AgentSandboxEnabled, localize('enabled', "Enabled")],
-			[Sandbox.AgentSandboxAllowUnsandboxedCommands, localize('bypass', "Allow Sandbox Bypass")],
-			[Sandbox.AgentSandboxMcpServers, localize('mcpServers', "Sandbox MCP Servers")],
-			[Sandbox.AgentSandboxLspServers, localize('lspServers', "Sandbox LSP Servers")],
+		title: localize('sandboxGroup', 'Sandbox'),
+		fields: [
+			[Sandbox.AgentSandboxEnabled, localize('enabled', 'Enabled')],
+			[Sandbox.AgentSandboxAllowUnsandboxedCommands, localize('bypass', 'Allow Sandbox Bypass')],
+			[Sandbox.AgentSandboxMcpServers, localize('mcpServers', 'Sandbox MCP Servers')],
+			[Sandbox.AgentSandboxLspServers, localize('lspServers', 'Sandbox LSP Servers')]
 		]
 	},
 	{
-		title: localize('networkGroup', "Network"), fields: [
-			[Sandbox.AgentSandboxAllowNetwork, localize('outbound', "Allow Outbound Connections")],
-			[Network.AllowedNetworkDomains, localize('allowed', "Allowed Domains")],
-			[Network.DeniedNetworkDomains, localize('denied', "Denied Domains")],
-			[Sandbox.AgentSandboxAllowLocalNetwork, localize('localNetwork', "Allow Local Network")],
+		title: localize('networkGroup', 'Network'),
+		fields: [
+			[Sandbox.AgentSandboxAllowNetwork, localize('outbound', 'Allow Outbound Connections')],
+			[Network.AllowedNetworkDomains, localize('allowed', 'Allowed Domains')],
+			[Network.DeniedNetworkDomains, localize('denied', 'Denied Domains')],
+			[Sandbox.AgentSandboxAllowLocalNetwork, localize('localNetwork', 'Allow Local Network')]
 		]
 	},
 	{
-		title: localize('fileSystemGroup', "File System"), fields: [
-			[Sandbox.AgentSandboxAllowDevToolAccess, localize('devTools', "Allow Dev Tool Access")],
-			[Sandbox.AgentSandboxUserConfiguredPaths, localize('paths', "User-Configured Paths")],
+		title: localize('fileSystemGroup', 'File System'),
+		fields: [
+			[Sandbox.AgentSandboxAllowDevToolAccess, localize('devTools', 'Allow Dev Tool Access')],
+			[Sandbox.AgentSandboxUserConfiguredPaths, localize('paths', 'User-Configured Paths')]
 		]
 	},
 	{
-		title: localize('credentialsGroup', "Credentials"), fields: [
-			[Sandbox.AgentSandboxAuthenticateGit, localize('git', "Authenticate git")],
-			[Sandbox.AgentSandboxAuthenticateGh, localize('gh', "Authenticate gh")],
+		title: localize('credentialsGroup', 'Credentials'),
+		fields: [
+			[Sandbox.AgentSandboxAuthenticateGit, localize('git', 'Authenticate git')],
+			[Sandbox.AgentSandboxAuthenticateGh, localize('gh', 'Authenticate gh')]
 		]
-	},
+	}
 ] as const;
 
 /**
@@ -55,13 +59,21 @@ export const sandboxProfileGroups = [
 export class SandboxProfilesInput extends EditorInput implements IModalEditorOptionsProvider {
 	static readonly ID = 'workbench.input.sandboxProfiles';
 	override readonly resource = undefined;
-	override get typeId() { return SandboxProfilesInput.ID; }
-	override get capabilities() { return EditorInputCapabilities.Singleton | EditorInputCapabilities.RequiresModal; }
+	override get typeId() {
+		return SandboxProfilesInput.ID;
+	}
+	override get capabilities() {
+		return EditorInputCapabilities.Singleton | EditorInputCapabilities.RequiresModal;
+	}
 	getModalEditorOptions(): IModalEditorOptions {
 		return { compactHeader: true, canMoveToEditorArea: false };
 	}
-	override getName() { return localize('title', "Sandbox Profiles"); }
-	override matches(other: EditorInput | IUntypedEditorInput) { return other instanceof SandboxProfilesInput; }
+	override getName() {
+		return localize('title', 'Sandbox Profiles');
+	}
+	override matches(other: EditorInput | IUntypedEditorInput) {
+		return other instanceof SandboxProfilesInput;
+	}
 
 	private readonly _onDidSelect = this._register(new Emitter<void>());
 	/** Fires when the editor must render the selected profile again. */
@@ -76,15 +88,17 @@ export class SandboxProfilesInput extends EditorInput implements IModalEditorOpt
 	/** Text of JSON fields that don't parse or validate, so it survives re-rendering and blocks saving. */
 	private readonly _invalidText = new Map<string, string>();
 	/** Saves valid changes shortly after they are made, with the Profiles editor's delay. */
-	private readonly _autoSave = this._register(new RunOnceScheduler(() => {
-		if (!this.saveError) {
-			this._write();
-		}
-	}, 500));
+	private readonly _autoSave = this._register(
+		new RunOnceScheduler(() => {
+			if (!this.saveError) {
+				this._write();
+			}
+		}, 500)
+	);
 
 	constructor(
 		@IStorageService private readonly _storage: IStorageService,
-		@IConfigurationService private readonly _config: IConfigurationService,
+		@IConfigurationService private readonly _config: IConfigurationService
 	) {
 		super();
 		watchSandboxProfiles(this._storage, this._store, () => this._onDidChangeLibrary());
@@ -149,9 +163,8 @@ export class SandboxProfilesInput extends EditorInput implements IModalEditorOpt
 		const settings: ISandboxProfile['settings'] = {};
 		for (const { fields } of sandboxProfileGroups) {
 			for (const [key] of fields) {
-				settings[key] = key === Sandbox.AgentSandboxEnabled
-					? normalizeAgentSandboxEnabledValue(this._config.getValue(key))
-					: this._config.getValue(key);
+				settings[key] =
+					key === Sandbox.AgentSandboxEnabled ? normalizeAgentSandboxEnabledValue(this._config.getValue(key)) : this._config.getValue(key);
 			}
 		}
 		return settings;
@@ -214,15 +227,17 @@ export class SandboxProfilesInput extends EditorInput implements IModalEditorOpt
 	get saveError(): string | undefined {
 		const draft = this.draft;
 		if (draft && !this.profiles.some(profile => profile.id === draft.id)) {
-			return localize('deletedElsewhere', "This profile was deleted in another window. Discard your changes, or create a new profile.");
+			return localize('deletedElsewhere', 'This profile was deleted in another window. Discard your changes, or create a new profile.');
 		}
 		if (this._invalidText.size) {
-			return localize('fixJsonBeforeSave', "Fix the JSON errors before saving.");
+			return localize('fixJsonBeforeSave', 'Fix the JSON errors before saving.');
 		}
 		return this.validationMessage;
 	}
 
-	override isDirty(): boolean { return this._dirty; }
+	override isDirty(): boolean {
+		return this._dirty;
+	}
 
 	get validationMessage(): string | undefined {
 		const draft = this.draft;
@@ -231,10 +246,10 @@ export class SandboxProfilesInput extends EditorInput implements IModalEditorOpt
 		}
 		const name = draft.name.trim();
 		if (!name || name.length > 80) {
-			return localize('nameRequired', "Enter a profile name between 1 and 80 characters.");
+			return localize('nameRequired', 'Enter a profile name between 1 and 80 characters.');
 		}
 		if (this.profiles.some(p => p.id !== draft.id && p.name.toLowerCase() === name.toLowerCase())) {
-			return localize('duplicate', "A profile with that name already exists.");
+			return localize('duplicate', 'A profile with that name already exists.');
 		}
 		return undefined;
 	}

@@ -36,7 +36,7 @@ suite('MobileQuickInputService', () => {
 			activeContainer: container,
 			containers: [container],
 			mainContainerDimension: { width: 390, height },
-			activeContainerDimension: { width: 390, height },
+			activeContainerDimension: { width: 390, height }
 		});
 		instantiationService.stub(ILayoutService, layoutService);
 		const service = mobile
@@ -59,10 +59,15 @@ suite('MobileQuickInputService', () => {
 			picker.show();
 			picker.focus(QuickPickFocus.Last);
 
-			const row = container.querySelector<HTMLElement>(`.quick-input-${kind} .monaco-list-row[data-index="${items.length - 1}"]`)!.getBoundingClientRect();
+			const row = container
+				.querySelector<HTMLElement>(`.quick-input-${kind} .monaco-list-row[data-index="${items.length - 1}"]`)!
+				.getBoundingClientRect();
 			const workbench = container.getBoundingClientRect();
 			picker.hide();
-			assert.ok(row.height > 0 && row.top >= workbench.top && row.bottom <= workbench.bottom, `Last row (${row.top}–${row.bottom}) outside workbench (${workbench.top}–${workbench.bottom})`);
+			assert.ok(
+				row.height > 0 && row.top >= workbench.top && row.bottom <= workbench.bottom,
+				`Last row (${row.top}–${row.bottom}) outside workbench (${workbench.top}–${workbench.bottom})`
+			);
 		});
 	}
 
@@ -96,17 +101,19 @@ suite('MobileQuickInputService', () => {
 			const items: IQuickPickItem[] = Array.from({ length: 30 }, (_, index) => ({
 				label: `Entry ${index}`,
 				detail: index === 1 ? 'Additional detail' : undefined,
-				buttons: index === 0 ? [{ iconClass: 'codicon codicon-close', tooltip: 'Remove', alwaysVisible: true }] : undefined,
+				buttons: index === 0 ? [{ iconClass: 'codicon codicon-close', tooltip: 'Remove', alwaysVisible: true }] : undefined
 			}));
 			const triggered: string[] = [];
 			let backCount = 0;
 			let accepted: readonly IQuickPickItem[] = [];
 			store.add(picker.onDidTriggerItemButton(e => triggered.push(e.item.label)));
 			store.add(picker.onDidTriggerButton(() => backCount++));
-			store.add(picker.onDidAccept(() => {
-				accepted = picker.selectedItems;
-				picker.hide();
-			}));
+			store.add(
+				picker.onDidAccept(() => {
+					accepted = picker.selectedItems;
+					picker.hide();
+				})
+			);
 			picker.canSelectMany = true;
 			picker.items = items;
 			picker.buttons = [service.backButton];
@@ -125,7 +132,7 @@ suite('MobileQuickInputService', () => {
 				separated: first.bottom <= second.top,
 				inputTouchSized: input.getBoundingClientRect().height >= 44,
 				inputPhoneFont: parseFloat(mainWindow.getComputedStyle(input).fontSize) >= 16,
-				actionInsideRow: actionBounds.top >= first.top && actionBounds.bottom <= first.bottom,
+				actionInsideRow: actionBounds.top >= first.top && actionBounds.bottom <= first.bottom
 			};
 			action.click();
 			container.querySelector<HTMLElement>('.quick-input-left-action-bar .action-label')!.click();
@@ -140,21 +147,24 @@ suite('MobileQuickInputService', () => {
 			filteredRows[0].querySelector<HTMLElement>('.monaco-checkbox')!.click();
 			await service.accept();
 
-			assert.deepStrictEqual({ initial, lastVisible, filteredCount: filteredRows.length, accepted: accepted.map(item => item.label), triggered, backCount }, {
-				initial: {
-					heights: [mobile ? 44 : 22, 44],
-					virtualHeights: [`${mobile ? 44 : 22}px`, '44px'],
-					separated: true,
-					inputTouchSized: mobile,
-					inputPhoneFont: mobile,
-					actionInsideRow: true,
-				},
-				lastVisible: true,
-				filteredCount: 1,
-				accepted: ['Entry 29'],
-				triggered: ['Entry 0'],
-				backCount: 1,
-			});
+			assert.deepStrictEqual(
+				{ initial, lastVisible, filteredCount: filteredRows.length, accepted: accepted.map(item => item.label), triggered, backCount },
+				{
+					initial: {
+						heights: [mobile ? 44 : 22, 44],
+						virtualHeights: [`${mobile ? 44 : 22}px`, '44px'],
+						separated: true,
+						inputTouchSized: mobile,
+						inputPhoneFont: mobile,
+						actionInsideRow: true
+					},
+					lastVisible: true,
+					filteredCount: 1,
+					accepted: ['Entry 29'],
+					triggered: ['Entry 0'],
+					backCount: 1
+				}
+			);
 		});
 
 		test(`${mobile ? 'mobile' : 'desktop'} separator rows do not overlap their items`, () => {
@@ -163,7 +173,7 @@ suite('MobileQuickInputService', () => {
 			picker.items = [
 				{ type: 'separator', label: 'Group', buttons: [{ iconClass: 'codicon codicon-close', tooltip: 'Remove Group', alwaysVisible: true }] },
 				{ label: 'First' },
-				{ label: 'Second', detail: 'Additional detail' },
+				{ label: 'Second', detail: 'Additional detail' }
 			];
 			picker.show();
 			const rows = Array.from(container.querySelectorAll<HTMLElement>('.quick-input-list .monaco-list-row'));
@@ -171,13 +181,13 @@ suite('MobileQuickInputService', () => {
 			const result = {
 				virtualHeights: rows.map(row => row.style.height),
 				heights: bounds.map(row => row.height),
-				separated: bounds.every((row, index) => !index || bounds[index - 1].bottom <= row.top),
+				separated: bounds.every((row, index) => !index || bounds[index - 1].bottom <= row.top)
 			};
 			picker.hide();
 			assert.deepStrictEqual(result, {
 				virtualHeights: mobile ? ['44px', '44px', '44px'] : ['30px', '22px', '44px'],
 				heights: mobile ? [44, 44, 44] : [30, 22, 44],
-				separated: true,
+				separated: true
 			});
 		});
 
@@ -202,7 +212,7 @@ suite('MobileQuickInputService', () => {
 				virtualHeights,
 				separated: first.bottom <= second.top,
 				lastVisible: lastBounds.top >= viewport.top && lastBounds.bottom <= viewport.bottom,
-				checked: tree.checkedLeafItems.map(item => item.label),
+				checked: tree.checkedLeafItems.map(item => item.label)
 			};
 			tree.hide();
 			assert.deepStrictEqual(result, {
@@ -210,7 +220,7 @@ suite('MobileQuickInputService', () => {
 				virtualHeights: Array(2).fill(mobile ? '44px' : '22px'),
 				separated: true,
 				lastVisible: true,
-				checked: ['File 29'],
+				checked: ['File 29']
 			});
 		});
 
@@ -244,14 +254,15 @@ suite('MobileQuickInputService', () => {
 				anchoredDocked,
 				unanchoredDocked: docked(),
 				rowCheckboxCentred: Math.abs(middle(row.querySelector('.monaco-checkbox')!) - middle(row)) <= 1,
-				headerCheckboxCentred: Math.abs(middle(header.querySelector(':scope > .monaco-checkbox')!) - middle(header.querySelector('.monaco-inputbox')!)) <= 1,
+				headerCheckboxCentred:
+					Math.abs(middle(header.querySelector(':scope > .monaco-checkbox')!) - middle(header.querySelector('.monaco-inputbox')!)) <= 1
 			};
 			tree.hide();
 			assert.deepStrictEqual(result, {
 				anchoredDocked: mobile,
 				unanchoredDocked: mobile,
 				rowCheckboxCentred: true,
-				headerCheckboxCentred: true,
+				headerCheckboxCentred: true
 			});
 		});
 	}
@@ -265,9 +276,14 @@ suite('MobileQuickInputService', () => {
 			const wasOpen = !!container.querySelector('.mobile-picker-sheet');
 			token.cancel();
 			await timeout(500);
-			assert.deepStrictEqual({ wasOpen, result: await picked, open: !!container.querySelector('.mobile-picker-sheet') }, {
-				wasOpen: true, result: undefined, open: false,
-			});
+			assert.deepStrictEqual(
+				{ wasOpen, result: await picked, open: !!container.querySelector('.mobile-picker-sheet') },
+				{
+					wasOpen: true,
+					result: undefined,
+					open: false
+				}
+			);
 		});
 	});
 
@@ -277,7 +293,11 @@ suite('MobileQuickInputService', () => {
 			const token = store.add(new CancellationTokenSource());
 			const items = new DeferredPromise<IQuickPickItem[]>();
 			const activeItem = new DeferredPromise<IQuickPickItem>();
-			const result = service.pick(waitingFor === 'items' ? items.p : [item], waitingFor === 'active item' ? { activeItem: activeItem.p } : undefined, token.token);
+			const result = service.pick(
+				waitingFor === 'items' ? items.p : [item],
+				waitingFor === 'active item' ? { activeItem: activeItem.p } : undefined,
+				token.token
+			);
 			token.cancel();
 			assert.deepStrictEqual({ result: await result, children: container.childElementCount }, { result: undefined, children: 0 });
 		});
@@ -300,7 +320,7 @@ suite('MobileQuickInputService', () => {
 				validateInput: value => {
 					values.push(value);
 					return value === 'Submitted' ? validation.p : Promise.resolve('Invalid edit');
-				},
+				}
 			});
 			container.querySelector<HTMLButtonElement>('.mobile-quick-input-submit')!.click();
 			const input = container.querySelector<HTMLInputElement>('.mobile-quick-input-field')!;
@@ -309,9 +329,14 @@ suite('MobileQuickInputService', () => {
 			await timeout(0);
 			await validation.complete(undefined);
 			await timeout(500);
-			assert.deepStrictEqual({ values, result: await result, open: !!container.querySelector('.mobile-picker-sheet') }, {
-				values: ['Submitted', 'Edited'], result: 'Submitted', open: false,
-			});
+			assert.deepStrictEqual(
+				{ values, result: await result, open: !!container.querySelector('.mobile-picker-sheet') },
+				{
+					values: ['Submitted', 'Edited'],
+					result: 'Submitted',
+					open: false
+				}
+			);
 		});
 	});
 
@@ -324,7 +349,7 @@ suite('MobileQuickInputService', () => {
 					const validation = new DeferredPromise<string | undefined>();
 					validations.push(validation);
 					return validation.p;
-				},
+				}
 			});
 			const input = container.querySelector<HTMLInputElement>('.mobile-quick-input-field')!;
 			for (const value of ['First', 'Second', 'First']) {
@@ -339,9 +364,13 @@ suite('MobileQuickInputService', () => {
 			const displayed = { text: message.textContent, visible: message.classList.contains('visible') };
 			container.querySelector<HTMLButtonElement>('.mobile-picker-sheet-done')!.click();
 			await timeout(500);
-			assert.deepStrictEqual({ displayed, result: await result }, {
-				displayed: { text: '', visible: false }, result: undefined,
-			});
+			assert.deepStrictEqual(
+				{ displayed, result: await result },
+				{
+					displayed: { text: '', visible: false },
+					result: undefined
+				}
+			);
 		});
 	});
 

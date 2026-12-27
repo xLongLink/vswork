@@ -48,16 +48,26 @@ suite('Shared IconPicker', () => {
 				disposed = true;
 				grid?.remove();
 				hidden.fire({ reason: QuickInputHideReason.Other });
-			},
+			}
 		});
 		instantiationService.stub(IQuickInputService, 'createQuickWidget', () => quickWidget);
 		const picker = disposables.add(instantiationService.createInstance(IconPicker));
-		return { picker, host, hidden, quickWidget, grid: () => grid!, reset: () => grid!.querySelector<HTMLElement>('[aria-label="Reset to Default"]')!, disposed: () => disposed };
+		return {
+			picker,
+			host,
+			hidden,
+			quickWidget,
+			grid: () => grid!,
+			reset: () => grid!.querySelector<HTMLElement>('[aria-label="Reset to Default"]')!,
+			disposed: () => disposed
+		};
 	}
 
 	test('the picker offers the icons registered when it opens, without blank, aliases or icons of other icons', async () => {
 		const registry = getIconRegistry();
-		disposables.add(toDisposable(() => ['test-pickable-glyph', 'test-pickable-alias', 'test-pickable-reference'].forEach(id => registry.deregisterIcon(id))));
+		disposables.add(
+			toDisposable(() => ['test-pickable-glyph', 'test-pickable-alias', 'test-pickable-reference'].forEach(id => registry.deregisterIcon(id)))
+		);
 		registry.registerIcon('test-pickable-glyph', { fontCharacter: '\\f8ff' });
 		registry.registerIcon('test-pickable-alias', { fontCharacter: '\\f8ff' });
 		registry.registerIcon('test-pickable-reference', Codicon.rocket);
@@ -66,21 +76,35 @@ suite('Shared IconPicker', () => {
 		const ids = new Set([...harness.grid().querySelectorAll<HTMLElement>('.icon-container')].map(icon => icon.title));
 		harness.hidden.fire({ reason: QuickInputHideReason.Gesture });
 		await result;
-		assert.deepStrictEqual(['blank', 'rocket', 'test-pickable-glyph', 'test-pickable-alias', 'test-pickable-reference'].map(id => ids.has(id)), [false, true, true, false, false]);
+		assert.deepStrictEqual(
+			['blank', 'rocket', 'test-pickable-glyph', 'test-pickable-alias', 'test-pickable-reference'].map(id => ids.has(id)),
+			[false, true, true, false, false]
+		);
 	});
 
 	test('excludes small and compact codicon variants and their aliases while keeping standard icons', () => {
 		const icons = [
-			'add', 'add-small', 'add-compact',
-			'arrow-down', 'arrow-small-down',
-			'circle-filled', 'circle-filled-compact', 'circle-small-filled', 'circle-small-filled-compact',
-			'debug-stackframe-dot', 'terminal-decoration-mark',
-			'close', 'close-small',
-			'layout-density-compact',
+			'add',
+			'add-small',
+			'add-compact',
+			'arrow-down',
+			'arrow-small-down',
+			'circle-filled',
+			'circle-filled-compact',
+			'circle-small-filled',
+			'circle-small-filled-compact',
+			'debug-stackframe-dot',
+			'terminal-decoration-mark',
+			'close',
+			'close-small',
+			'layout-density-compact'
 		];
 		assert.deepStrictEqual(
-			getPickableIcons().map(icon => icon.id).filter(id => icons.includes(id)).sort(),
-			['add', 'arrow-down', 'circle-filled', 'close', 'layout-density-compact'],
+			getPickableIcons()
+				.map(icon => icon.id)
+				.filter(id => icons.includes(id))
+				.sort(),
+			['add', 'arrow-down', 'circle-filled', 'close', 'layout-density-compact']
 		);
 	});
 
@@ -93,7 +117,13 @@ suite('Shared IconPicker', () => {
 		registry.registerIcon(smallLogoId, { font, fontCharacter: '\\ea60' });
 		registry.registerIcon(compactLogoId, { font, fontCharacter: '\\ec9f' });
 		const expected = ['add', compactLogoId, smallLogoId];
-		assert.deepStrictEqual(getPickableIcons().map(icon => icon.id).filter(id => expected.includes(id)).sort(), expected);
+		assert.deepStrictEqual(
+			getPickableIcons()
+				.map(icon => icon.id)
+				.filter(id => expected.includes(id))
+				.sort(),
+			expected
+		);
 	});
 
 	test('exact lookup honors a themed glyph when the fallback is excluded or unavailable', () => {
@@ -109,15 +139,18 @@ suite('Shared IconPicker', () => {
 		}
 		const excludedDefinition = IconContribution.getDefinition(registry.getIcon(Codicon.addSmall.id)!, registry)!;
 		theme.iconThemeDocument.iconDefinitions.set(Codicon.add.id, excludedDefinition);
-		assert.deepStrictEqual([
-			resolvePickableIcon(indirect.id)?.id,
-			resolvePickableIcon(indirect.id, theme)?.id,
-			resolvePickableIcon(missingFallback.id)?.id,
-			resolvePickableIcon(missingFallback.id, theme)?.id,
-			resolvePickableIcon(cyclic.id, theme)?.id,
-			resolvePickableIcon(Codicon.addCompact.id, theme)?.id,
-			resolvePickableIcon(Codicon.add.id, theme)?.id,
-		], [undefined, indirect.id, undefined, missingFallback.id, undefined, undefined, undefined]);
+		assert.deepStrictEqual(
+			[
+				resolvePickableIcon(indirect.id)?.id,
+				resolvePickableIcon(indirect.id, theme)?.id,
+				resolvePickableIcon(missingFallback.id)?.id,
+				resolvePickableIcon(missingFallback.id, theme)?.id,
+				resolvePickableIcon(cyclic.id, theme)?.id,
+				resolvePickableIcon(Codicon.addCompact.id, theme)?.id,
+				resolvePickableIcon(Codicon.add.id, theme)?.id
+			],
+			[undefined, indirect.id, undefined, missingFallback.id, undefined, undefined, undefined]
+		);
 	});
 
 	test('terminal and session consumers share the original icon picker implementation', () => {
@@ -128,17 +161,20 @@ suite('Shared IconPicker', () => {
 		test(`QuickWidget supports ${action} entirely inside the icon-select UI`, async () => {
 			const harness = setup();
 			const result = harness.picker.pickIcons();
-			assert.deepStrictEqual({
-				title: harness.quickWidget.title,
-				buttons: harness.quickWidget.buttons,
-				reset: harness.reset().getAttribute('role'),
-				embeddedLists: harness.grid().querySelectorAll('.quick-input-list').length,
-			}, {
-				title: 'Change icon',
-				buttons: [],
-				reset: 'button',
-				embeddedLists: 0,
-			});
+			assert.deepStrictEqual(
+				{
+					title: harness.quickWidget.title,
+					buttons: harness.quickWidget.buttons,
+					reset: harness.reset().getAttribute('role'),
+					embeddedLists: harness.grid().querySelectorAll('.quick-input-list').length
+				},
+				{
+					title: 'Change icon',
+					buttons: [],
+					reset: 'button',
+					embeddedLists: 0
+				}
+			);
 			if (action === 'cancel') {
 				harness.hidden.fire({ reason: QuickInputHideReason.Gesture });
 			} else if (action === 'reset') {
@@ -148,17 +184,23 @@ suite('Shared IconPicker', () => {
 			}
 			harness.hidden.fire({ reason: QuickInputHideReason.Other });
 			const selected = await result;
-			assert.deepStrictEqual({ selected: selected ? { id: selected.id } : selected, disposed: harness.disposed() }, {
-				selected: action === 'cancel' ? undefined : action === 'reset' ? null : { id: 'rocket' },
-				disposed: true,
-			});
+			assert.deepStrictEqual(
+				{ selected: selected ? { id: selected.id } : selected, disposed: harness.disposed() },
+				{
+					selected: action === 'cancel' ? undefined : action === 'reset' ? null : { id: 'rocket' },
+					disposed: true
+				}
+			);
 		});
 	}
 
 	test('Enter in the icon grid selects an icon rather than resetting', async () => {
 		const harness = setup();
 		const result = harness.picker.pickIcons();
-		harness.grid().querySelector<HTMLInputElement>('input')!.dispatchEvent(new mainWindow.KeyboardEvent('keydown', { key: 'Enter', keyCode: 13, bubbles: true }));
+		harness
+			.grid()
+			.querySelector<HTMLInputElement>('input')!
+			.dispatchEvent(new mainWindow.KeyboardEvent('keydown', { key: 'Enter', keyCode: 13, bubbles: true }));
 		const selected = await result;
 		assert.strictEqual(selected?.id !== undefined, true);
 	});
@@ -189,7 +231,11 @@ suite('Shared IconPicker', () => {
 		assert.strictEqual((await result)?.id, 'add');
 	});
 
-	for (const [key, keyCode] of [['Enter', 13], [' ', 32], ['Escape', 27]] as const) {
+	for (const [key, keyCode] of [
+		['Enter', 13],
+		[' ', 32],
+		['Escape', 27]
+	] as const) {
 		test(`${key} on the reset action does not select the active icon`, async () => {
 			const harness = setup();
 			const result = harness.picker.pickIcons();
@@ -222,15 +268,18 @@ suite('Shared IconPicker', () => {
 			{ key: 'ArrowLeft', keyCode: 37 },
 			{ key: 'ArrowRight', keyCode: 39 },
 			{ key: 'Home', keyCode: 36 },
-			{ key: 'End', keyCode: 35 },
+			{ key: 'End', keyCode: 35 }
 		]) {
 			reset.dispatchEvent(new mainWindow.KeyboardEvent('keydown', { ...event, bubbles: true, cancelable: true }));
 		}
-		assert.deepStrictEqual({
-			bubbled,
-			resetFocused: mainWindow.document.activeElement === reset,
-			iconUnchanged: harness.grid().querySelector('.icon-container.focused') === selectedIcon,
-		}, { bubbled: ['F1', 'P', 'Escape', 'ArrowDown', 'Tab'], resetFocused: true, iconUnchanged: true });
+		assert.deepStrictEqual(
+			{
+				bubbled,
+				resetFocused: mainWindow.document.activeElement === reset,
+				iconUnchanged: harness.grid().querySelector('.icon-container.focused') === selectedIcon
+			},
+			{ bubbled: ['F1', 'P', 'Escape', 'ArrowDown', 'Tab'], resetFocused: true, iconUnchanged: true }
+		);
 		harness.hidden.fire({ reason: QuickInputHideReason.Gesture });
 		await result;
 	});
@@ -241,33 +290,42 @@ suite('Shared IconPicker', () => {
 		const search = harness.grid().querySelector<HTMLElement>('.monaco-inputbox')!.getBoundingClientRect();
 		const reset = harness.reset().getBoundingClientRect();
 		const icons = harness.grid().querySelector<HTMLElement>('[role="listbox"]')!;
-		const tabOrder = [...harness.grid().querySelectorAll<HTMLElement>('input, [tabindex="0"]')].map(element => element.tagName === 'INPUT' ? 'search' : element === icons ? 'icons' : element.ariaLabel);
-		assert.deepStrictEqual({
-			tabOrder,
-			sameRow: reset.top >= search.top && reset.bottom <= search.bottom,
-			afterSearch: reset.left >= search.right,
-			aboveIcons: reset.bottom <= icons.getBoundingClientRect().top,
-			text: harness.grid().textContent,
-		}, { tabOrder: ['search', 'Reset to Default', 'icons'], sameRow: true, afterSearch: true, aboveIcons: true, text: '' });
+		const tabOrder = [...harness.grid().querySelectorAll<HTMLElement>('input, [tabindex="0"]')].map(element =>
+			element.tagName === 'INPUT' ? 'search' : element === icons ? 'icons' : element.ariaLabel
+		);
+		assert.deepStrictEqual(
+			{
+				tabOrder,
+				sameRow: reset.top >= search.top && reset.bottom <= search.bottom,
+				afterSearch: reset.left >= search.right,
+				aboveIcons: reset.bottom <= icons.getBoundingClientRect().top,
+				text: harness.grid().textContent
+			},
+			{ tabOrder: ['search', 'Reset to Default', 'icons'], sameRow: true, afterSearch: true, aboveIcons: true, text: '' }
+		);
 		harness.hidden.fire({ reason: QuickInputHideReason.Gesture });
 		await result;
 	});
 
 	test('other icon-select consumers do not acquire a reset action', () => {
 		const instantiationService = workbenchInstantiationService(undefined, disposables);
-		const box = disposables.add(instantiationService.createInstance(WorkbenchIconSelectBox, {
-			icons: [Codicon.rocket],
-			inputBoxStyles: defaultInputBoxStyles,
-		}));
+		const box = disposables.add(
+			instantiationService.createInstance(WorkbenchIconSelectBox, {
+				icons: [Codicon.rocket],
+				inputBoxStyles: defaultInputBoxStyles
+			})
+		);
 		assert.strictEqual(box.domNode.querySelector('[aria-label="Reset to Default"]'), null);
 	});
 
 	test('workbench icon selectors search codicon metadata and keep non-codicon names searchable', () => {
 		const instantiationService = workbenchInstantiationService(undefined, disposables);
-		const box = disposables.add(instantiationService.createInstance(WorkbenchIconSelectBox, {
-			icons: [Codicon.add, { id: 'custom-icon' }],
-			inputBoxStyles: defaultInputBoxStyles,
-		}));
+		const box = disposables.add(
+			instantiationService.createInstance(WorkbenchIconSelectBox, {
+				icons: [Codicon.add, { id: 'custom-icon' }],
+				inputBoxStyles: defaultInputBoxStyles
+			})
+		);
 		const input = box.domNode.querySelector<HTMLInputElement>('input')!;
 		const results: string[][] = [];
 		for (const value of ['repo-create', 'combine', 'custom-icon', 'no matching icon']) {
@@ -283,10 +341,12 @@ suite('Shared IconPicker', () => {
 		const alias = registry.registerIcon('test-profile-icon-alias', DEFAULT_ICON);
 		disposables.add(toDisposable(() => registry.deregisterIcon(alias.id)));
 		const instantiationService = workbenchInstantiationService(undefined, disposables);
-		const box = disposables.add(instantiationService.createInstance(WorkbenchIconSelectBox, {
-			icons: [DEFAULT_ICON, alias, { id: 'custom-icon' }],
-			inputBoxStyles: defaultInputBoxStyles,
-		}));
+		const box = disposables.add(
+			instantiationService.createInstance(WorkbenchIconSelectBox, {
+				icons: [DEFAULT_ICON, alias, { id: 'custom-icon' }],
+				inputBoxStyles: defaultInputBoxStyles
+			})
+		);
 		const input = box.domNode.querySelector<HTMLInputElement>('input')!;
 		const results: string[][] = [];
 		for (const value of ['preferences', 'gear', 'custom-icon', 'no matching icon']) {
@@ -294,12 +354,7 @@ suite('Shared IconPicker', () => {
 			input.dispatchEvent(new mainWindow.Event('input', { bubbles: true }));
 			results.push([...box.domNode.querySelectorAll<HTMLElement>('[role="option"]')].map(option => option.ariaLabel!));
 		}
-		assert.deepStrictEqual(results, [
-			[DEFAULT_ICON.id, alias.id],
-			[DEFAULT_ICON.id, alias.id],
-			['custom-icon'],
-			[],
-		]);
+		assert.deepStrictEqual(results, [[DEFAULT_ICON.id, alias.id], [DEFAULT_ICON.id, alias.id], ['custom-icon'], []]);
 	});
 
 	test('search updates do not repeatedly grow the custom picker', async () => {
@@ -314,7 +369,10 @@ suite('Shared IconPicker', () => {
 		}
 		harness.hidden.fire({ reason: QuickInputHideReason.Gesture });
 		await result;
-		assert.deepStrictEqual(heights, heights.map(() => heights[0]));
+		assert.deepStrictEqual(
+			heights,
+			heights.map(() => heights[0])
+		);
 	});
 
 	test('the grid fills the standard picker width on open, shrink, and grow', async () => {

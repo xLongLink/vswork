@@ -14,7 +14,13 @@ import { upcastPartial } from '../../../../../base/test/common/mock.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
 import { AGENT_BUILTIN_CUSTOMIZATION_SCHEME } from '../../../../../platform/agentHost/common/agentHostCustomizationUri.js';
 import { toAgentHostUri } from '../../../../../platform/agentHost/common/agentHostUri.js';
-import { CustomizationHarnessServiceBase, createVSCodeHarnessDescriptor, ICustomizationItemProvider, IHarnessDescriptor, ICustomizationItem } from '../../common/customizationHarnessService.js';
+import {
+	CustomizationHarnessServiceBase,
+	createVSCodeHarnessDescriptor,
+	ICustomizationItemProvider,
+	IHarnessDescriptor,
+	ICustomizationItem
+} from '../../common/customizationHarnessService.js';
 import { PromptsType, Target } from '../../common/promptSyntax/promptTypes.js';
 import { ICustomAgent, IPromptsService, PromptsStorage } from '../../common/promptSyntax/service/promptsService.js';
 import { SessionType } from '../../common/chatSessionsService.js';
@@ -40,9 +46,6 @@ suite('CustomizationHarnessService', () => {
 	const testSessionResource2 = URI.parse('test-session-type2://session2');
 
 	suite('registerExternalHarness', () => {
-
-
-
 		test('forwards item provider changes via onDidChangeSlashCommands with sessionType', () => {
 			const service = createService();
 			const emitter = new Emitter<void>();
@@ -54,14 +57,14 @@ suite('CustomizationHarnessService', () => {
 				icon: ThemeIcon.fromId('extensions'),
 				itemProvider: {
 					onDidChange: emitter.event,
-					provideChatSessionCustomizations: async (_sessionResource: URI, _token: CancellationToken) => [],
-				},
+					provideChatSessionCustomizations: async (_sessionResource: URI, _token: CancellationToken) => []
+				}
 			};
 
 			store.add(service.registerExternalHarness(externalDescriptor));
 
 			let firedSessionType: string | undefined;
-			const listener = store.add(service.onDidChangeSlashCommands(e => firedSessionType = e.sessionType));
+			const listener = store.add(service.onDidChangeSlashCommands(e => (firedSessionType = e.sessionType)));
 			store.add(listener);
 
 			emitter.fire();
@@ -79,14 +82,14 @@ suite('CustomizationHarnessService', () => {
 				icon: ThemeIcon.fromId('extensions'),
 				itemProvider: {
 					onDidChange: emitter.event,
-					provideChatSessionCustomizations: async (_sessionResource: URI, _token: CancellationToken) => [],
-				},
+					provideChatSessionCustomizations: async (_sessionResource: URI, _token: CancellationToken) => []
+				}
 			};
 
 			store.add(service.registerExternalHarness(externalDescriptor));
 
 			let firedSessionType: string | undefined;
-			const listener = store.add(service.onDidChangeCustomAgents(e => firedSessionType = e.sessionType));
+			const listener = store.add(service.onDidChangeCustomAgents(e => (firedSessionType = e.sessionType)));
 			store.add(listener);
 
 			emitter.fire();
@@ -105,8 +108,8 @@ suite('CustomizationHarnessService', () => {
 				icon: ThemeIcon.fromId('extensions'),
 				itemProvider: {
 					onDidChange: emitter.event,
-					provideChatSessionCustomizations: async (_sessionResource: URI, _token: CancellationToken) => [],
-				},
+					provideChatSessionCustomizations: async (_sessionResource: URI, _token: CancellationToken) => []
+				}
 			};
 
 			const reg = service.registerExternalHarness(externalDescriptor);
@@ -126,8 +129,8 @@ suite('CustomizationHarnessService', () => {
 				icon: ThemeIcon.fromId('extensions'),
 				itemProvider: {
 					onDidChange: emitter.event,
-					provideChatSessionCustomizations: async (_sessionResource: URI, _token: CancellationToken) => [],
-				},
+					provideChatSessionCustomizations: async (_sessionResource: URI, _token: CancellationToken) => []
+				}
 			};
 
 			const reg = service.registerExternalHarness(externalDescriptor);
@@ -147,8 +150,8 @@ suite('CustomizationHarnessService', () => {
 				icon: ThemeIcon.fromId('extensions'),
 				itemProvider: {
 					onDidChange: emitter.event,
-					provideChatSessionCustomizations: async (_sessionResource: URI, _token: CancellationToken) => [],
-				},
+					provideChatSessionCustomizations: async (_sessionResource: URI, _token: CancellationToken) => []
+				}
 			};
 			const activeSessionResource = URI.parse('test-ext://session');
 
@@ -170,8 +173,8 @@ suite('CustomizationHarnessService', () => {
 				icon: ThemeIcon.fromId('extensions'),
 				itemProvider: {
 					onDidChange: emitter.event,
-					provideChatSessionCustomizations: async (_sessionResource: URI, _token: CancellationToken) => [],
-				},
+					provideChatSessionCustomizations: async (_sessionResource: URI, _token: CancellationToken) => []
+				}
 			};
 			const activeSessionResource = URI.parse('test-ext://session');
 
@@ -195,8 +198,8 @@ suite('CustomizationHarnessService', () => {
 				icon: ThemeIcon.fromId('extensions'),
 				itemProvider: {
 					onDidChange: emitter.event,
-					provideChatSessionCustomizations: async (_sessionResource: URI, _token: CancellationToken) => [],
-				},
+					provideChatSessionCustomizations: async (_sessionResource: URI, _token: CancellationToken) => []
+				}
 			};
 			const activeSessionResource = URI.parse('test-ext://session');
 
@@ -209,19 +212,28 @@ suite('CustomizationHarnessService', () => {
 			const emitter = new Emitter<void>();
 			store.add(emitter);
 			const testItems = [
-				{ uri: URI.parse('file:///workspace/.claude/SKILL.md'), type: 'skill', name: 'Test Skill', description: 'A test skill', source: 'local', extensionId: undefined, pluginUri: undefined, userInvocable: undefined } satisfies ICustomizationItem,
+				{
+					uri: URI.parse('file:///workspace/.claude/SKILL.md'),
+					type: 'skill',
+					name: 'Test Skill',
+					description: 'A test skill',
+					source: 'local',
+					extensionId: undefined,
+					pluginUri: undefined,
+					userInvocable: undefined
+				} satisfies ICustomizationItem
 			];
 
 			const itemProvider: ICustomizationItemProvider = {
 				onDidChange: emitter.event,
-				provideChatSessionCustomizations: async () => testItems,
+				provideChatSessionCustomizations: async () => testItems
 			};
 
 			const externalDescriptor: IHarnessDescriptor = {
 				id: 'test-ext',
 				label: 'Test Extension',
 				icon: ThemeIcon.fromId('extensions'),
-				itemProvider,
+				itemProvider
 			};
 			const activeSessionResource = URI.parse('test-ext://session');
 
@@ -240,12 +252,9 @@ suite('CustomizationHarnessService', () => {
 			const staticDescriptor: IHarnessDescriptor = {
 				id: 'cli',
 				label: 'Copilot CLI (static)',
-				icon: ThemeIcon.fromId('extensions'),
+				icon: ThemeIcon.fromId('extensions')
 			};
-			const service = createService(
-				createVSCodeHarnessDescriptor(),
-				staticDescriptor,
-			);
+			const service = createService(createVSCodeHarnessDescriptor(), staticDescriptor);
 			assert.strictEqual(service.availableHarnesses.get().length, 2);
 
 			const emitter = new Emitter<void>();
@@ -256,8 +265,8 @@ suite('CustomizationHarnessService', () => {
 				icon: ThemeIcon.fromId('extensions'),
 				itemProvider: {
 					onDidChange: emitter.event,
-					provideChatSessionCustomizations: async (_sessionResource: URI, _token: CancellationToken) => [],
-				},
+					provideChatSessionCustomizations: async (_sessionResource: URI, _token: CancellationToken) => []
+				}
 			};
 
 			const reg = service.registerExternalHarness(externalDescriptor);
@@ -273,12 +282,9 @@ suite('CustomizationHarnessService', () => {
 			const staticDescriptor: IHarnessDescriptor = {
 				id: 'cli',
 				label: 'Copilot CLI (static)',
-				icon: ThemeIcon.fromId('extensions'),
+				icon: ThemeIcon.fromId('extensions')
 			};
-			const service = createService(
-				createVSCodeHarnessDescriptor(),
-				staticDescriptor,
-			);
+			const service = createService(createVSCodeHarnessDescriptor(), staticDescriptor);
 
 			const emitter = new Emitter<void>();
 			store.add(emitter);
@@ -288,8 +294,8 @@ suite('CustomizationHarnessService', () => {
 				icon: ThemeIcon.fromId('extensions'),
 				itemProvider: {
 					onDidChange: emitter.event,
-					provideChatSessionCustomizations: async (_sessionResource: URI, _token: CancellationToken) => [],
-				},
+					provideChatSessionCustomizations: async (_sessionResource: URI, _token: CancellationToken) => []
+				}
 			};
 
 			const reg = service.registerExternalHarness(externalDescriptor);
@@ -305,12 +311,9 @@ suite('CustomizationHarnessService', () => {
 			const staticDescriptor: IHarnessDescriptor = {
 				id: 'cli',
 				label: 'Copilot CLI (static)',
-				icon: ThemeIcon.fromId('extensions'),
+				icon: ThemeIcon.fromId('extensions')
 			};
-			const service = createService(
-				createVSCodeHarnessDescriptor(),
-				staticDescriptor,
-			);
+			const service = createService(createVSCodeHarnessDescriptor(), staticDescriptor);
 
 			const emitter = new Emitter<void>();
 			store.add(emitter);
@@ -320,8 +323,8 @@ suite('CustomizationHarnessService', () => {
 				icon: ThemeIcon.fromId('extensions'),
 				itemProvider: {
 					onDidChange: emitter.event,
-					provideChatSessionCustomizations: async (_sessionResource: URI, _token: CancellationToken) => [],
-				},
+					provideChatSessionCustomizations: async (_sessionResource: URI, _token: CancellationToken) => []
+				}
 			};
 			const sessionResource = URI.parse('cli://session');
 
@@ -337,7 +340,6 @@ suite('CustomizationHarnessService', () => {
 	});
 
 	suite('activeOperations', () => {
-
 		test('binds the active harness operations to the active session while observed', () => {
 			const events: string[] = [];
 			const harness = (id: string): IHarnessDescriptor => ({
@@ -348,9 +350,12 @@ suite('CustomizationHarnessService', () => {
 					id,
 					acquire: sessionResource => {
 						events.push(`acquire ${sessionResource.toString()}`);
-						return { object: upcastPartial<ICustomizationHarnessOperations>({ sessionResource }), dispose: () => events.push(`release ${sessionResource.toString()}`) };
-					},
-				},
+						return {
+							object: upcastPartial<ICustomizationHarnessOperations>({ sessionResource }),
+							dispose: () => events.push(`release ${sessionResource.toString()}`)
+						};
+					}
+				}
 			});
 			const service = createService();
 			store.add(service.registerExternalHarness(harness(testSessionType1)));
@@ -378,7 +383,7 @@ suite('CustomizationHarnessService', () => {
 				'active none',
 				'acquire test-session-type1://session1',
 				'active test-session-type1://session1',
-				'release test-session-type1://session1',
+				'release test-session-type1://session1'
 			]);
 		});
 	});
@@ -388,24 +393,38 @@ suite('CustomizationHarnessService', () => {
 			const testSessionType = 'test-session-type';
 			const emitter = new Emitter<void>();
 			store.add(emitter);
-			const service = new CustomizationHarnessServiceBase([{
-				id: testSessionType,
-				label: 'Test Extension',
-				icon: ThemeIcon.fromId('extensions'),
-				itemProvider: {
-					onDidChange: emitter.event,
-					provideChatSessionCustomizations: async () => [
-						{ uri, type: PromptsType.skill, source: 'local', name: 'init', argumentHint, enabled: true, extensionId: undefined, pluginUri: undefined, userInvocable: undefined },
-					],
-				},
-			}], testSessionType, promptsService);
+			const service = new CustomizationHarnessServiceBase(
+				[
+					{
+						id: testSessionType,
+						label: 'Test Extension',
+						icon: ThemeIcon.fromId('extensions'),
+						itemProvider: {
+							onDidChange: emitter.event,
+							provideChatSessionCustomizations: async () => [
+								{
+									uri,
+									type: PromptsType.skill,
+									source: 'local',
+									name: 'init',
+									argumentHint,
+									enabled: true,
+									extensionId: undefined,
+									pluginUri: undefined,
+									userInvocable: undefined
+								}
+							]
+						}
+					}
+				],
+				testSessionType,
+				promptsService
+			);
 			store.add(service);
 			return service;
 		}
 
 		test('uses the active harness provider for prompt and skill items', async () => {
-
-
 			const testSessionType = 'test-session-type';
 			const testSessionResource = URI.parse('test-session-type://session');
 
@@ -418,19 +437,58 @@ suite('CustomizationHarnessService', () => {
 				itemProvider: {
 					onDidChange: emitter.event,
 					provideChatSessionCustomizations: async (_sessionResource: URI, _token: CancellationToken) => [
-						{ uri: URI.parse('file:///workspace/.test/prompts/fix.prompt.md'), type: PromptsType.prompt, source: 'local', name: 'fix', description: 'Fix something', extensionId: undefined, pluginUri: undefined, userInvocable: undefined },
-						{ uri: URI.parse('file:///workspace/.test/skills/lint/SKILL.md'), type: PromptsType.skill, source: 'local', name: 'lint', description: 'Lint skill', extensionId: undefined, pluginUri: undefined, userInvocable: undefined },
-						{ uri: URI.parse('file:///workspace/.test/instructions/rule.instructions.md'), type: PromptsType.instructions, source: 'local', name: 'rule', description: 'Ignore me', extensionId: undefined, pluginUri: undefined, userInvocable: undefined },
-						{ uri: URI.parse('file:///workspace/.test/skills/disabled/SKILL.md'), type: PromptsType.skill, source: 'local', name: 'disabled', enabled: false, extensionId: undefined, pluginUri: undefined, userInvocable: undefined },
-					],
-				},
+						{
+							uri: URI.parse('file:///workspace/.test/prompts/fix.prompt.md'),
+							type: PromptsType.prompt,
+							source: 'local',
+							name: 'fix',
+							description: 'Fix something',
+							extensionId: undefined,
+							pluginUri: undefined,
+							userInvocable: undefined
+						},
+						{
+							uri: URI.parse('file:///workspace/.test/skills/lint/SKILL.md'),
+							type: PromptsType.skill,
+							source: 'local',
+							name: 'lint',
+							description: 'Lint skill',
+							extensionId: undefined,
+							pluginUri: undefined,
+							userInvocable: undefined
+						},
+						{
+							uri: URI.parse('file:///workspace/.test/instructions/rule.instructions.md'),
+							type: PromptsType.instructions,
+							source: 'local',
+							name: 'rule',
+							description: 'Ignore me',
+							extensionId: undefined,
+							pluginUri: undefined,
+							userInvocable: undefined
+						},
+						{
+							uri: URI.parse('file:///workspace/.test/skills/disabled/SKILL.md'),
+							type: PromptsType.skill,
+							source: 'local',
+							name: 'disabled',
+							enabled: false,
+							extensionId: undefined,
+							pluginUri: undefined,
+							userInvocable: undefined
+						}
+					]
+				}
 			});
 
 			const commands = await service.getSlashCommands(testSessionResource, CancellationToken.None);
-			assert.deepStrictEqual(commands.map(command => ({ name: command.name, type: command.type })), [
-				{ name: 'fix', type: PromptsType.prompt },
-				{ name: 'lint', type: PromptsType.skill },
-			]);
+			assert.deepStrictEqual(
+				commands.map(command => ({ name: command.name, type: command.type })),
+				[
+					{ name: 'fix', type: PromptsType.prompt },
+					{ name: 'lint', type: PromptsType.skill }
+				]
+			);
 		});
 
 		test('uses plugin label for plugin-scoped commands when provider plugin URI is a pinned SHA path', async () => {
@@ -447,45 +505,84 @@ suite('CustomizationHarnessService', () => {
 				itemProvider: {
 					onDidChange: emitter.event,
 					provideChatSessionCustomizations: async (_sessionResource: URI, _token: CancellationToken) => [
-						{ uri: URI.joinPath(pluginUri, 'skills', 'ddsetup', 'SKILL.md'), type: PromptsType.skill, source: 'plugin', name: 'ddsetup', description: 'Set up Datadog', extensionId: undefined, pluginUri, pluginLabel: 'datadog', userInvocable: undefined },
-					],
-				},
+						{
+							uri: URI.joinPath(pluginUri, 'skills', 'ddsetup', 'SKILL.md'),
+							type: PromptsType.skill,
+							source: 'plugin',
+							name: 'ddsetup',
+							description: 'Set up Datadog',
+							extensionId: undefined,
+							pluginUri,
+							pluginLabel: 'datadog',
+							userInvocable: undefined
+						}
+					]
+				}
 			});
 
 			const commands = await service.getSlashCommands(testSessionResource, CancellationToken.None);
-			assert.deepStrictEqual(commands.map(command => ({ name: command.name, description: command.description, type: command.type })), [
-				{ name: 'datadog:ddsetup', description: 'Set up Datadog', type: PromptsType.skill },
-			]);
+			assert.deepStrictEqual(
+				commands.map(command => ({ name: command.name, description: command.description, type: command.type })),
+				[{ name: 'datadog:ddsetup', description: 'Set up Datadog', type: PromptsType.skill }]
+			);
 		});
 
 		test('falls back to promptsService when the active harness has no provider', async () => {
-
 			const testSessionType = 'test-session-type';
 			const testSessionResource = URI.parse('test-session-type://session');
 			const otherSessionResource = URI.parse('other-session-type://session');
-			const promptsService = new class extends MockPromptsService {
+			const promptsService = new (class extends MockPromptsService {
 				override async getPromptSlashCommands() {
 					return [
-						{ uri: URI.parse('file:///workspace/.github/prompts/explain.prompt.md'), name: 'explain', type: PromptsType.prompt, storage: PromptsStorage.local, userInvocable: false, sessionTypes: [testSessionType] },
-						{ uri: URI.parse('file:///workspace/.github/skills/review/SKILL.md'), name: 'review', type: PromptsType.skill, storage: PromptsStorage.user, userInvocable: true },
+						{
+							uri: URI.parse('file:///workspace/.github/prompts/explain.prompt.md'),
+							name: 'explain',
+							type: PromptsType.prompt,
+							storage: PromptsStorage.local,
+							userInvocable: false,
+							sessionTypes: [testSessionType]
+						},
+						{
+							uri: URI.parse('file:///workspace/.github/skills/review/SKILL.md'),
+							name: 'review',
+							type: PromptsType.skill,
+							storage: PromptsStorage.user,
+							userInvocable: true
+						}
 					];
 				}
-				override isValidSlashCommandName() { return true; }
-			};
+				override isValidSlashCommandName() {
+					return true;
+				}
+			})();
 			const service = new CustomizationHarnessServiceBase([createVSCodeHarnessDescriptor()], SessionType.Local, promptsService);
 			store.add(service);
 			{
 				const commands = await service.getSlashCommands(testSessionResource, CancellationToken.None);
-				assert.deepStrictEqual(commands.map(command => ({ name: command.name, type: command.type, userInvocable: command.userInvocable, sessionTypes: command.sessionTypes })), [
-					{ name: 'explain', type: PromptsType.prompt, userInvocable: false, sessionTypes: [testSessionType] },
-					{ name: 'review', type: PromptsType.skill, userInvocable: true, sessionTypes: undefined },
-				]);
+				assert.deepStrictEqual(
+					commands.map(command => ({
+						name: command.name,
+						type: command.type,
+						userInvocable: command.userInvocable,
+						sessionTypes: command.sessionTypes
+					})),
+					[
+						{ name: 'explain', type: PromptsType.prompt, userInvocable: false, sessionTypes: [testSessionType] },
+						{ name: 'review', type: PromptsType.skill, userInvocable: true, sessionTypes: undefined }
+					]
+				);
 			}
 			{
 				const commands = await service.getSlashCommands(otherSessionResource, CancellationToken.None);
-				assert.deepStrictEqual(commands.map(command => ({ name: command.name, type: command.type, userInvocable: command.userInvocable, sessionTypes: command.sessionTypes })), [
-					{ name: 'review', type: PromptsType.skill, userInvocable: true, sessionTypes: undefined },
-				]);
+				assert.deepStrictEqual(
+					commands.map(command => ({
+						name: command.name,
+						type: command.type,
+						userInvocable: command.userInvocable,
+						sessionTypes: command.sessionTypes
+					})),
+					[{ name: 'review', type: PromptsType.skill, userInvocable: true, sessionTypes: undefined }]
+				);
 			}
 		});
 
@@ -505,11 +602,11 @@ suite('CustomizationHarnessService', () => {
 
 			// Case 1: header-only hint
 			{
-				const promptsService = new class extends MockPromptsService {
+				const promptsService = new (class extends MockPromptsService {
 					override async parseNew(): Promise<any> {
 						return { uri: fileUri, header: { argumentHint: 'Header hint' } };
 					}
-				};
+				})();
 				const service = createSlashCommandService(fileUri, promptsService, undefined);
 				const command = await service.resolvePromptSlashCommand('init', URI.parse('test-session-type://session'), CancellationToken.None);
 				assert.strictEqual(command?.argumentHint, 'Header hint');
@@ -517,11 +614,11 @@ suite('CustomizationHarnessService', () => {
 
 			// Case 2: header precedence over provider hint
 			{
-				const promptsService = new class extends MockPromptsService {
+				const promptsService = new (class extends MockPromptsService {
 					override async parseNew(): Promise<any> {
 						return { uri: fileUri, header: { argumentHint: 'Header hint' } };
 					}
-				};
+				})();
 				const service = createSlashCommandService(fileUri, promptsService, 'Provider hint');
 				const command = await service.resolvePromptSlashCommand('init', URI.parse('test-session-type://session'), CancellationToken.None);
 				assert.strictEqual(command?.argumentHint, 'Header hint');
@@ -529,11 +626,11 @@ suite('CustomizationHarnessService', () => {
 
 			// Case 3: provider fallback when header has no hint
 			{
-				const promptsService = new class extends MockPromptsService {
+				const promptsService = new (class extends MockPromptsService {
 					override async parseNew(): Promise<any> {
 						return { uri: fileUri, header: {} };
 					}
-				};
+				})();
 				const service = createSlashCommandService(fileUri, promptsService, 'Provider hint');
 				const command = await service.resolvePromptSlashCommand('init', URI.parse('test-session-type://session'), CancellationToken.None);
 				assert.strictEqual(command?.argumentHint, 'Provider hint');
@@ -542,34 +639,37 @@ suite('CustomizationHarnessService', () => {
 
 		test('resolves a wrapped synthetic built-in without reading prompt content', async () => {
 			let parseCalls = 0;
-			const promptsService = new class extends MockPromptsService {
+			const promptsService = new (class extends MockPromptsService {
 				override async parseNew(uri: URI, token: CancellationToken) {
 					parseCalls++;
 					return super.parseNew(uri, token);
 				}
-			};
+			})();
 			const builtInUri = URI.from({ scheme: AGENT_BUILTIN_CUSTOMIZATION_SCHEME, path: '/skill/init' });
 			const service = createSlashCommandService(toAgentHostUri(builtInUri, 'remote'), promptsService);
 
 			const command = await service.resolvePromptSlashCommand('init', URI.parse('test-session-type://session'), CancellationToken.None);
 
-			assert.deepStrictEqual({
-				name: command?.name,
-				parsedPromptFile: command?.parsedPromptFile,
-				parseCalls,
-			}, {
-				name: 'init',
-				parsedPromptFile: undefined,
-				parseCalls: 0,
-			});
+			assert.deepStrictEqual(
+				{
+					name: command?.name,
+					parsedPromptFile: command?.parsedPromptFile,
+					parseCalls
+				},
+				{
+					name: 'init',
+					parsedPromptFile: undefined,
+					parseCalls: 0
+				}
+			);
 		});
 
 		test('propagates cancellation while resolving file-backed command content', async () => {
-			const promptsService = new class extends MockPromptsService {
+			const promptsService = new (class extends MockPromptsService {
 				override async parseNew(): Promise<never> {
 					throw new CancellationError();
 				}
-			};
+			})();
 			const service = createSlashCommandService(URI.file('/workspace/.test/skills/init/SKILL.md'), promptsService);
 
 			await assert.rejects(
@@ -591,7 +691,7 @@ suite('CustomizationHarnessService', () => {
 				agentInstructions: { content: '', toolReferences: [] },
 				source: { storage: PromptsStorage.local },
 				sessionTypes,
-				enabled,
+				enabled
 			};
 		};
 
@@ -600,47 +700,84 @@ suite('CustomizationHarnessService', () => {
 			promptsService.setCustomModes([
 				createAgent('matching', 'file:///workspace/.github/agents/matching.agent.md', [testSessionType1], true),
 				createAgent('global', 'file:///workspace/.github/agents/global.agent.md', undefined, true),
-				createAgent('other', 'file:///workspace/.github/agents/other.agent.md', ['other-session'], true),
+				createAgent('other', 'file:///workspace/.github/agents/other.agent.md', ['other-session'], true)
 			]);
 			const service = new CustomizationHarnessServiceBase([createVSCodeHarnessDescriptor()], SessionType.Local, promptsService);
 			store.add(service);
 
 			const agents = await service.getCustomAgents(testSessionResource1, CancellationToken.None);
-			assert.deepStrictEqual(agents.map(agent => agent.name), ['matching', 'global']);
+			assert.deepStrictEqual(
+				agents.map(agent => agent.name),
+				['matching', 'global']
+			);
 		});
 
 		test('uses provider item URIs to scope resolved custom agents', async () => {
-
 			const promptsService = new MockPromptsService();
 			promptsService.setCustomModes([
 				createAgent('selected', 'file:///workspace/.test/agents/selected.agent.md', undefined, true),
-				createAgent('not-selected', 'file:///workspace/.test/agents/not-selected.agent.md', undefined, false),
+				createAgent('not-selected', 'file:///workspace/.test/agents/not-selected.agent.md', undefined, false)
 			]);
 
 			const emitter = new Emitter<void>();
 			store.add(emitter);
-			const service = new CustomizationHarnessServiceBase([{
-				id: testSessionType1,
-				label: 'Test Extension',
-				icon: ThemeIcon.fromId('extensions'),
-				itemProvider: {
-					onDidChange: emitter.event,
-					provideChatSessionCustomizations: async (_sessionResource: URI, _token: CancellationToken) => [
-						{ uri: URI.parse('file:///workspace/.test/agents/enabled.agent.md'), type: PromptsType.agent, source: 'local', name: 'enabled', enabled: true, extensionId: undefined, pluginUri: undefined, userInvocable: undefined },
-						{ uri: URI.parse('file:///workspace/.test/agents/disabled.agent.md'), type: PromptsType.agent, source: 'local', name: 'disabled', enabled: false, extensionId: undefined, pluginUri: undefined, userInvocable: undefined },
-					],
-				},
-			}], testSessionType1, promptsService);
+			const service = new CustomizationHarnessServiceBase(
+				[
+					{
+						id: testSessionType1,
+						label: 'Test Extension',
+						icon: ThemeIcon.fromId('extensions'),
+						itemProvider: {
+							onDidChange: emitter.event,
+							provideChatSessionCustomizations: async (_sessionResource: URI, _token: CancellationToken) => [
+								{
+									uri: URI.parse('file:///workspace/.test/agents/enabled.agent.md'),
+									type: PromptsType.agent,
+									source: 'local',
+									name: 'enabled',
+									enabled: true,
+									extensionId: undefined,
+									pluginUri: undefined,
+									userInvocable: undefined
+								},
+								{
+									uri: URI.parse('file:///workspace/.test/agents/disabled.agent.md'),
+									type: PromptsType.agent,
+									source: 'local',
+									name: 'disabled',
+									enabled: false,
+									extensionId: undefined,
+									pluginUri: undefined,
+									userInvocable: undefined
+								}
+							]
+						}
+					}
+				],
+				testSessionType1,
+				promptsService
+			);
 			store.add(service);
 			{
-				const agents = (await service.getCustomAgents(testSessionResource1, CancellationToken.None));
-				assert.deepStrictEqual(agents.map(agent => [agent.name, agent.enabled]), [['enabled', true], ['disabled', false]]);
+				const agents = await service.getCustomAgents(testSessionResource1, CancellationToken.None);
+				assert.deepStrictEqual(
+					agents.map(agent => [agent.name, agent.enabled]),
+					[
+						['enabled', true],
+						['disabled', false]
+					]
+				);
 			}
 			{
-				const agents = (await service.getCustomAgents(testSessionResource2, CancellationToken.None));
-				assert.deepStrictEqual(agents.map(agent => [agent.name, agent.enabled]), [['selected', true], ['not-selected', false]]);
+				const agents = await service.getCustomAgents(testSessionResource2, CancellationToken.None);
+				assert.deepStrictEqual(
+					agents.map(agent => [agent.name, agent.enabled]),
+					[
+						['selected', true],
+						['not-selected', false]
+					]
+				);
 			}
 		});
 	});
-
 });

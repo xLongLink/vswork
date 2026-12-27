@@ -14,11 +14,29 @@ import { IContextKeyService } from '../../../../../platform/contextkey/common/co
 import { TestInstantiationService } from '../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
 import { IEditorGroup, IEditorGroupsService } from '../../../../services/editor/common/editorGroupsService.js';
 import { IHostService } from '../../../../services/host/browser/host.js';
-import { getMainWindowHost, getWindowHost, IFocusedSessionHostService, ISessionHost, SessionHost, SessionHostKind, shownChatOf } from '../../../../services/sessions/browser/sessionHost.js';
+import {
+	getMainWindowHost,
+	getWindowHost,
+	IFocusedSessionHostService,
+	ISessionHost,
+	SessionHost,
+	SessionHostKind,
+	shownChatOf
+} from '../../../../services/sessions/browser/sessionHost.js';
 import { FocusedSessionHostService, SessionHostService } from '../../browser/sessionHostService.js';
 import { IChat, ISession } from '../../../../services/sessions/common/session.js';
 import { ISessionsService } from '../../browser/sessionsService.js';
-import { chatOfShown, ITestSessionsService, ITestShownChat, sessionOfShown, sessionsServiceWithGridHost, stubSessionHostsFromSessionsService, TestShown, withCreatedStatus, navigationServiceOf } from './sessionHostTestUtils.js';
+import {
+	chatOfShown,
+	ITestSessionsService,
+	ITestShownChat,
+	sessionOfShown,
+	sessionsServiceWithGridHost,
+	stubSessionHostsFromSessionsService,
+	TestShown,
+	withCreatedStatus,
+	navigationServiceOf
+} from './sessionHostTestUtils.js';
 
 function chat(path: string): IChat {
 	return upcastPartial<IChat>({ resource: URI.parse(`chat:/${path}`) });
@@ -31,16 +49,21 @@ function session(id: string, chat: IChat, options?: { readonly created?: boolean
 			sessionId: id,
 			resource: URI.parse(`session:/${id}`),
 			...withCreatedStatus(constObservable(options?.created ?? true)),
-			mainChat: constObservable(options?.mainChat ?? chat),
+			mainChat: constObservable(options?.mainChat ?? chat)
 		}),
-		chat,
+		chat
 	};
 }
 
 const contextKeyService = upcastPartial<IContextKeyService>({});
 const CHAT_WINDOW_ID = 4242;
 
-function host(kind: SessionHostKind, parent: ISessionHost | undefined, value: IObservable<ITestShownChat | undefined>, options?: { readonly windowId?: number; readonly loadingChat?: URI }): SessionHost {
+function host(
+	kind: SessionHostKind,
+	parent: ISessionHost | undefined,
+	value: IObservable<ITestShownChat | undefined>,
+	options?: { readonly windowId?: number; readonly loadingChat?: URI }
+): SessionHost {
 	return new SessionHost({
 		kind,
 		parent,
@@ -48,7 +71,7 @@ function host(kind: SessionHostKind, parent: ISessionHost | undefined, value: IO
 		chat: derived(reader => chatOfShown(value.read(reader), reader)),
 		contextKeyService,
 		windowId: options?.windowId !== undefined ? constObservable(options.windowId) : undefined,
-		loadingChat: options?.loadingChat ? constObservable(options.loadingChat) : undefined,
+		loadingChat: options?.loadingChat ? constObservable(options.loadingChat) : undefined
 	});
 }
 
@@ -57,7 +80,6 @@ function describe(value: ISessionHost | undefined): string | undefined {
 }
 
 suite('SessionHost', () => {
-
 	const disposables = ensureNoDisposablesAreLeakedInTestSuite();
 
 	const mainChat = chat('main');
@@ -78,7 +100,11 @@ suite('SessionHost', () => {
 		const value = observableValue<ITestShownChat | undefined>('session', undefined);
 		const loading = host(SessionHostKind.ChatWindow, undefined, value, { loadingChat: sideChat.resource });
 		const composer = host(SessionHostKind.Composer, undefined, value);
-		const snapshot = (target: ISessionHost) => ({ kind: target.content.get().kind, chat: target.chatResource.get()?.toString(), session: target.session.get()?.sessionId });
+		const snapshot = (target: ISessionHost) => ({
+			kind: target.content.get().kind,
+			chat: target.chatResource.get()?.toString(),
+			session: target.session.get()?.sessionId
+		});
 
 		const main = host(SessionHostKind.MainWindow, undefined, value);
 		const before = { loading: snapshot(loading), composer: snapshot(composer), main: snapshot(main) };
@@ -87,15 +113,18 @@ suite('SessionHost', () => {
 		value.set(sessionAInWindow, undefined);
 		const shown = snapshot(loading);
 
-		assert.deepStrictEqual({ before, draft, shown }, {
-			before: {
-				loading: { kind: 'loading', chat: 'chat:/side', session: undefined },
-				composer: { kind: 'newSession', chat: undefined, session: undefined },
-				main: { kind: 'empty', chat: undefined, session: undefined },
-			},
-			draft: { kind: 'newSession', chat: 'chat:/main', session: 'draft' },
-			shown: { kind: 'chat', chat: 'chat:/side', session: 'a' },
-		});
+		assert.deepStrictEqual(
+			{ before, draft, shown },
+			{
+				before: {
+					loading: { kind: 'loading', chat: 'chat:/side', session: undefined },
+					composer: { kind: 'newSession', chat: undefined, session: undefined },
+					main: { kind: 'empty', chat: undefined, session: undefined }
+				},
+				draft: { kind: 'newSession', chat: 'chat:/main', session: 'draft' },
+				shown: { kind: 'chat', chat: 'chat:/side', session: 'a' }
+			}
+		);
 	});
 
 	test('hosts nest: a pane is in its window, and passes its own id to commands', () => {
@@ -103,19 +132,22 @@ suite('SessionHost', () => {
 		const pane = host(SessionHostKind.Pane, mainHost, constObservable(sessionB));
 		const composer = host(SessionHostKind.Composer, pane, constObservable(sessionB));
 
-		assert.deepStrictEqual({
-			window: describe(getWindowHost(composer)),
-			parent: describe(composer.parent),
-			windowId: composer.windowId.get(),
-			distinctIds: new Set([mainHost.id, pane.id, composer.id]).size,
-			commandContext: composer.commandContext,
-		}, {
-			window: SessionHostKind.MainWindow,
-			parent: SessionHostKind.Pane,
-			windowId: mainWindow.vscodeWindowId,
-			distinctIds: 3,
-			commandContext: { sessionHostId: composer.id },
-		});
+		assert.deepStrictEqual(
+			{
+				window: describe(getWindowHost(composer)),
+				parent: describe(composer.parent),
+				windowId: composer.windowId.get(),
+				distinctIds: new Set([mainHost.id, pane.id, composer.id]).size,
+				commandContext: composer.commandContext
+			},
+			{
+				window: SessionHostKind.MainWindow,
+				parent: SessionHostKind.Pane,
+				windowId: mainWindow.vscodeWindowId,
+				distinctIds: 3,
+				commandContext: { sessionHostId: composer.id }
+			}
+		);
 	});
 
 	test('looks hosts up by window and group, without falling back for unknown ones', () => {
@@ -133,22 +165,25 @@ suite('SessionHost', () => {
 			chatWindowGroup: describe(service.getHostOfGroup(7)),
 			mainGroup: describe(service.getHostOfGroup(mainGroup)),
 			unknownGroup: describe(service.getHostOfGroup(99)),
-			byId: describe(service.getHost(chatWindow.id)),
+			byId: describe(service.getHost(chatWindow.id))
 		};
 		registration.dispose();
 		const closed = describe(service.getHostOfWindow(CHAT_WINDOW_ID));
 
-		assert.deepStrictEqual({ registered, closed }, {
-			registered: {
-				mainWindow: SessionHostKind.MainWindow,
-				chatWindow: SessionHostKind.ChatWindow,
-				chatWindowGroup: SessionHostKind.ChatWindow,
-				mainGroup: SessionHostKind.MainWindow,
-				unknownGroup: undefined,
-				byId: SessionHostKind.ChatWindow,
-			},
-			closed: undefined,
-		});
+		assert.deepStrictEqual(
+			{ registered, closed },
+			{
+				registered: {
+					mainWindow: SessionHostKind.MainWindow,
+					chatWindow: SessionHostKind.ChatWindow,
+					chatWindowGroup: SessionHostKind.ChatWindow,
+					mainGroup: SessionHostKind.MainWindow,
+					unknownGroup: undefined,
+					byId: SessionHostKind.ChatWindow
+				},
+				closed: undefined
+			}
+		);
 	});
 
 	test('the main window host is the one host of the main window, not a pane in it or a chat window', () => {
@@ -162,17 +197,20 @@ suite('SessionHost', () => {
 			return shown && { session: shown.session.resource.toString(), chat: shown.chat.resource.toString() };
 		};
 
-		assert.deepStrictEqual({
-			isMainHost: getMainWindowHost(service) === mainHost,
-			sameEachTime: getMainWindowHost(service) === getMainWindowHost(service),
-			main: describeShown(getMainWindowHost(service)),
-			chatWindow: describeShown(chatWindow),
-		}, {
-			isMainHost: true,
-			sameEachTime: true,
-			main: { session: sessionA.session.resource.toString(), chat: mainChat.resource.toString() },
-			chatWindow: { session: sessionAInWindow.session.resource.toString(), chat: sideChat.resource.toString() },
-		});
+		assert.deepStrictEqual(
+			{
+				isMainHost: getMainWindowHost(service) === mainHost,
+				sameEachTime: getMainWindowHost(service) === getMainWindowHost(service),
+				main: describeShown(getMainWindowHost(service)),
+				chatWindow: describeShown(chatWindow)
+			},
+			{
+				isMainHost: true,
+				sameEachTime: true,
+				main: { session: sessionA.session.resource.toString(), chat: mainChat.resource.toString() },
+				chatWindow: { session: sessionAInWindow.session.resource.toString(), chat: sideChat.resource.toString() }
+			}
+		);
 	});
 
 	test('two hosts show the same session with different chats; lookups find the innermost host', () => {
@@ -182,21 +220,24 @@ suite('SessionHost', () => {
 		const chatWindow = host(SessionHostKind.ChatWindow, undefined, constObservable(sessionAInWindow), { windowId: CHAT_WINDOW_ID });
 		disposables.add(service.registerHost(chatWindow));
 
-		assert.deepStrictEqual({
-			mainChat: describe(service.getHostOfChat(mainChat.resource)),
-			sideChat: describe(service.getHostOfChat(sideChat.resource)),
-			notShown: describe(service.getHostOfChat(otherChat.resource)),
-			hostsOfSession: service.getHostsOfSession(sessionA.session.resource).map(describe),
-			chats: [mainHost, chatWindow].map(target => target.chat.get()?.resource.toString()),
-			shown: [sessionA.session.resource, sideChat.resource, sessionB.session.resource, otherChat.resource].map(resource => service.isShown(resource)),
-		}, {
-			mainChat: SessionHostKind.Pane,
-			sideChat: SessionHostKind.ChatWindow,
-			notShown: undefined,
-			hostsOfSession: [SessionHostKind.Pane, SessionHostKind.ChatWindow],
-			chats: ['chat:/main', 'chat:/side'],
-			shown: [true, true, false, false],
-		});
+		assert.deepStrictEqual(
+			{
+				mainChat: describe(service.getHostOfChat(mainChat.resource)),
+				sideChat: describe(service.getHostOfChat(sideChat.resource)),
+				notShown: describe(service.getHostOfChat(otherChat.resource)),
+				hostsOfSession: service.getHostsOfSession(sessionA.session.resource).map(describe),
+				chats: [mainHost, chatWindow].map(target => target.chat.get()?.resource.toString()),
+				shown: [sessionA.session.resource, sideChat.resource, sessionB.session.resource, otherChat.resource].map(resource => service.isShown(resource))
+			},
+			{
+				mainChat: SessionHostKind.Pane,
+				sideChat: SessionHostKind.ChatWindow,
+				notShown: undefined,
+				hostsOfSession: [SessionHostKind.Pane, SessionHostKind.ChatWindow],
+				chats: ['chat:/main', 'chat:/side'],
+				shown: [true, true, false, false]
+			}
+		);
 	});
 
 	test('composers and dialogs do not own what they draft: a pane showing a chat, with a composer drafting another', () => {
@@ -207,15 +248,18 @@ suite('SessionHost', () => {
 		disposables.add(service.registerHost(host(SessionHostKind.Composer, pane, constObservable(draft))));
 		disposables.add(service.registerHost(host(SessionHostKind.AutomationDialog, mainHost, constObservable(sessionA))));
 
-		assert.deepStrictEqual({
-			hostsOfSession: service.getHostsOfSession(sessionA.session.resource).map(describe),
-			ofChat: describe(service.getHostOfChat(mainChat.resource)),
-			ofDraft: describe(service.getHostOfChat(sideChat.resource)),
-		}, {
-			hostsOfSession: [SessionHostKind.Pane],
-			ofChat: SessionHostKind.Pane,
-			ofDraft: undefined,
-		});
+		assert.deepStrictEqual(
+			{
+				hostsOfSession: service.getHostsOfSession(sessionA.session.resource).map(describe),
+				ofChat: describe(service.getHostOfChat(mainChat.resource)),
+				ofDraft: describe(service.getHostOfChat(sideChat.resource))
+			},
+			{
+				hostsOfSession: [SessionHostKind.Pane],
+				ofChat: SessionHostKind.Pane,
+				ofDraft: undefined
+			}
+		);
 	});
 
 	test('a chat moving between hosts is found in the host that shows it now', () => {
@@ -237,7 +281,9 @@ suite('SessionHost', () => {
 		const { service } = createService();
 		disposables.add(service.registerHost(host(SessionHostKind.ChatWindow, undefined, constObservable(sessionAInWindow), { windowId: CHAT_WINDOW_ID })));
 		const onDidChangeActiveWindow = disposables.add(new Emitter<number>());
-		const focused = disposables.add(new FocusedSessionHostService(service, upcastPartial<IHostService>({ hasFocus: true, onDidChangeActiveWindow: onDidChangeActiveWindow.event })));
+		const focused = disposables.add(
+			new FocusedSessionHostService(service, upcastPartial<IHostService>({ hasFocus: true, onDidChangeActiveWindow: onDidChangeActiveWindow.event }))
+		);
 
 		const initially = describe(focused.focusedHost.get());
 		onDidChangeActiveWindow.fire(CHAT_WINDOW_ID);
@@ -246,21 +292,33 @@ suite('SessionHost', () => {
 		onDidChangeActiveWindow.fire(mainWindow.vscodeWindowId);
 		const back = describe(focused.focusedHost.get());
 
-		assert.deepStrictEqual({ initially, inChatWindow, fromDomFocus, back }, {
-			initially: SessionHostKind.MainWindow,
-			inChatWindow: SessionHostKind.ChatWindow,
-			fromDomFocus: SessionHostKind.MainWindow,
-			back: SessionHostKind.MainWindow,
-		});
+		assert.deepStrictEqual(
+			{ initially, inChatWindow, fromDomFocus, back },
+			{
+				initially: SessionHostKind.MainWindow,
+				inChatWindow: SessionHostKind.ChatWindow,
+				fromDomFocus: SessionHostKind.MainWindow,
+				back: SessionHostKind.MainWindow
+			}
+		);
 	});
 
 	test('a chat window that gains focus before its host knows its window becomes the focused host once it does', () => {
 		const { service } = createService();
 		const windowId = observableValue<number | undefined>('windowId', undefined);
-		const chatWindow = new SessionHost({ kind: SessionHostKind.ChatWindow, parent: undefined, session: constObservable(sessionAInWindow.session), chat: constObservable(sessionAInWindow.chat), contextKeyService, windowId });
+		const chatWindow = new SessionHost({
+			kind: SessionHostKind.ChatWindow,
+			parent: undefined,
+			session: constObservable(sessionAInWindow.session),
+			chat: constObservable(sessionAInWindow.chat),
+			contextKeyService,
+			windowId
+		});
 		disposables.add(service.registerHost(chatWindow));
 		const onDidChangeActiveWindow = disposables.add(new Emitter<number>());
-		const focused = disposables.add(new FocusedSessionHostService(service, upcastPartial<IHostService>({ hasFocus: true, onDidChangeActiveWindow: onDidChangeActiveWindow.event })));
+		const focused = disposables.add(
+			new FocusedSessionHostService(service, upcastPartial<IHostService>({ hasFocus: true, onDidChangeActiveWindow: onDidChangeActiveWindow.event }))
+		);
 
 		onDidChangeActiveWindow.fire(CHAT_WINDOW_ID);
 		const beforeBind = describe(focused.focusedHost.get());
@@ -273,9 +331,13 @@ suite('SessionHost', () => {
 	test('while the focused window restores its chat, the previously focused host stays focused until it has loaded', () => {
 		const { service } = createService();
 		const windowSession = observableValue<ITestShownChat | undefined>('window', undefined);
-		disposables.add(service.registerHost(host(SessionHostKind.ChatWindow, undefined, windowSession, { windowId: CHAT_WINDOW_ID, loadingChat: sideChat.resource })));
+		disposables.add(
+			service.registerHost(host(SessionHostKind.ChatWindow, undefined, windowSession, { windowId: CHAT_WINDOW_ID, loadingChat: sideChat.resource }))
+		);
 		const onDidChangeActiveWindow = disposables.add(new Emitter<number>());
-		const focused = disposables.add(new FocusedSessionHostService(service, upcastPartial<IHostService>({ hasFocus: false, onDidChangeActiveWindow: onDidChangeActiveWindow.event })));
+		const focused = disposables.add(
+			new FocusedSessionHostService(service, upcastPartial<IHostService>({ hasFocus: false, onDidChangeActiveWindow: onDidChangeActiveWindow.event }))
+		);
 		const snapshot = () => ({ focused: describe(focused.focusedHost.get()), chat: focused.focusedHost.get().chat.get()?.resource.toString() });
 
 		onDidChangeActiveWindow.fire(CHAT_WINDOW_ID);
@@ -283,10 +345,13 @@ suite('SessionHost', () => {
 		windowSession.set(sessionAInWindow, undefined);
 		const loaded = snapshot();
 
-		assert.deepStrictEqual({ whileLoading, loaded }, {
-			whileLoading: { focused: SessionHostKind.MainWindow, chat: 'chat:/main' },
-			loaded: { focused: SessionHostKind.ChatWindow, chat: 'chat:/side' },
-		});
+		assert.deepStrictEqual(
+			{ whileLoading, loaded },
+			{
+				whileLoading: { focused: SessionHostKind.MainWindow, chat: 'chat:/main' },
+				loaded: { focused: SessionHostKind.ChatWindow, chat: 'chat:/side' }
+			}
+		);
 	});
 
 	test('while the app is in the background, commands act on the window that last had focus', () => {
@@ -294,7 +359,17 @@ suite('SessionHost', () => {
 		disposables.add(service.registerHost(host(SessionHostKind.ChatWindow, undefined, constObservable(sessionAInWindow), { windowId: CHAT_WINDOW_ID })));
 		const onDidChangeActiveWindow = disposables.add(new Emitter<number>());
 		let hasFocus = true;
-		const focused = disposables.add(new FocusedSessionHostService(service, upcastPartial<IHostService>({ get hasFocus() { return hasFocus; }, onDidChangeActiveWindow: onDidChangeActiveWindow.event })));
+		const focused = disposables.add(
+			new FocusedSessionHostService(
+				service,
+				upcastPartial<IHostService>({
+					get hasFocus() {
+						return hasFocus;
+					},
+					onDidChangeActiveWindow: onDidChangeActiveWindow.event
+				})
+			)
+		);
 
 		onDidChangeActiveWindow.fire(CHAT_WINDOW_ID);
 		hasFocus = false;
@@ -307,7 +382,6 @@ suite('SessionHost', () => {
 });
 
 suite('stubSessionHostsFromSessionsService', () => {
-
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('the focused host is the window of the active entry, also while two windows show one session', () => {
@@ -315,7 +389,10 @@ suite('stubSessionHostsFromSessionsService', () => {
 		const inC: ITestShownChat = { session: inB.session, chat: chat('c') };
 		const active = observableValue<TestShown | undefined>('active', inB);
 		const instantiationService = store.add(new TestInstantiationService());
-		instantiationService.stub(ISessionsService, upcastPartial<ITestSessionsService>({ activeSession: active, windowSessions: constObservable([inB, inC]) }));
+		instantiationService.stub(
+			ISessionsService,
+			upcastPartial<ITestSessionsService>({ activeSession: active, windowSessions: constObservable([inB, inC]) })
+		);
 		stubSessionHostsFromSessionsService(instantiationService);
 		const focusedSessionHostService = instantiationService.get(IFocusedSessionHostService);
 		const focused = () => {
@@ -326,9 +403,12 @@ suite('stubSessionHostsFromSessionsService', () => {
 		const before = focused();
 		active.set(inC, undefined);
 
-		assert.deepStrictEqual({ before, after: focused() }, {
-			before: { kind: SessionHostKind.ChatWindow, window: 1000, chat: '/b' },
-			after: { kind: SessionHostKind.ChatWindow, window: 1001, chat: '/c' },
-		});
+		assert.deepStrictEqual(
+			{ before, after: focused() },
+			{
+				before: { kind: SessionHostKind.ChatWindow, window: 1000, chat: '/b' },
+				after: { kind: SessionHostKind.ChatWindow, window: 1001, chat: '/c' }
+			}
+		);
 	});
 });

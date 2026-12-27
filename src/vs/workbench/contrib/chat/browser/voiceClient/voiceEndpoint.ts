@@ -18,9 +18,7 @@ export function getVoiceWebSocketUrl(configurationService: IConfigurationService
 export function getTranscriptionWebSocketUrl(configurationService: IConfigurationService, productService: IProductService): string {
 	const configured = configurationService.getValue<string>('agents.voice.backendUrl');
 	const configuredUrl = typeof configured === 'string' ? configured.trim() : '';
-	const voiceUrl = configuredUrl && isLoopbackWebSocketUrl(configuredUrl)
-		? configuredUrl
-		: productService.voiceWsUrl || '';
+	const voiceUrl = configuredUrl && isLoopbackWebSocketUrl(configuredUrl) ? configuredUrl : productService.voiceWsUrl || '';
 	if (!voiceUrl) {
 		return '';
 	}

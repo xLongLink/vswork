@@ -51,14 +51,14 @@ suite('SessionsAICustomizationWorkspaceService', () => {
 				upcastPartial<INewSessionComposerService>({ getComposer: () => options.composer }),
 				upcastPartial<ISessionsManagementService>({
 					getSession: options.getSession ?? (() => undefined),
-					getSessionForChatResource: options.getSessionForChatResource ?? (() => undefined),
+					getSessionForChatResource: options.getSessionForChatResource ?? (() => undefined)
 				}),
-				new class extends mock<ISessionsProvidersService>() {
+				new (class extends mock<ISessionsProvidersService>() {
 					override getProvider<T extends ISessionsProvider>(providerId: string, sessionId?: string): T | undefined {
 						return options.getProvider?.(providerId, sessionId) as T | undefined;
 					}
-				}(),
-				upcastPartial<ISessionHostService>({ hosts: constObservable(options.hosts ?? []) }),
+				})(),
+				upcastPartial<ISessionHostService>({ hosts: constObservable(options.hosts ?? []) })
 			),
 			upcastPartial<IInstantiationService>({}),
 			upcastPartial<IPromptsService>({}),
@@ -66,7 +66,7 @@ suite('SessionsAICustomizationWorkspaceService', () => {
 			upcastPartial<ILogService>(options.logService ?? {}),
 			upcastPartial<IFileService>({ hasProvider: () => true, onDidChangeFileSystemProviderRegistrations: Event.None, ...options.fileService }),
 			upcastPartial<INotificationService>(options.notificationService ?? {}),
-			upcastPartial<ILabelService>({}),
+			upcastPartial<ILabelService>({})
 		);
 	}
 
@@ -75,68 +75,86 @@ suite('SessionsAICustomizationWorkspaceService', () => {
 		const service = createService({ activeSession });
 		const labels = [service.activeProjectLabel.get()];
 
-		activeSession.set(createActiveSession({
-			uri: URI.file('/workspace'),
-			label: 'workspace',
-			folders: [{
-				root: URI.file('/workspace'),
-				workingDirectory: URI.file('/workspace'),
-				name: 'workspace',
-				description: undefined,
-			}],
-			icon: { id: 'folder' },
-			requiresWorkspaceTrust: true,
-			isVirtualWorkspace: false,
-		}), undefined);
+		activeSession.set(
+			createActiveSession({
+				uri: URI.file('/workspace'),
+				label: 'workspace',
+				folders: [
+					{
+						root: URI.file('/workspace'),
+						workingDirectory: URI.file('/workspace'),
+						name: 'workspace',
+						description: undefined
+					}
+				],
+				icon: { id: 'folder' },
+				requiresWorkspaceTrust: true,
+				isVirtualWorkspace: false
+			}),
+			undefined
+		);
 		labels.push(service.activeProjectLabel.get());
 
-		activeSession.set(createActiveSession({
-			uri: URI.parse('github-remote-file://github/microsoft/vscode/HEAD'),
-			label: 'microsoft/vscode',
-			folders: [{
-				root: URI.parse('github-remote-file://github/microsoft/vscode/HEAD'),
-				workingDirectory: URI.parse('github-remote-file://github/microsoft/vscode/HEAD'),
-				name: 'HEAD',
-				description: undefined,
-			}],
-			icon: { id: 'repo' },
-			requiresWorkspaceTrust: false,
-			isVirtualWorkspace: true,
-		}), undefined);
+		activeSession.set(
+			createActiveSession({
+				uri: URI.parse('github-remote-file://github/microsoft/vscode/HEAD'),
+				label: 'microsoft/vscode',
+				folders: [
+					{
+						root: URI.parse('github-remote-file://github/microsoft/vscode/HEAD'),
+						workingDirectory: URI.parse('github-remote-file://github/microsoft/vscode/HEAD'),
+						name: 'HEAD',
+						description: undefined
+					}
+				],
+				icon: { id: 'repo' },
+				requiresWorkspaceTrust: false,
+				isVirtualWorkspace: true
+			}),
+			undefined
+		);
 		labels.push(service.activeProjectLabel.get());
 
 		assert.deepStrictEqual(labels, [undefined, 'workspace', 'microsoft/vscode']);
 	});
 
 	test('separates harness, workspace, and environment labels', () => {
-		const activeSession = observableValue<ITestSessionWithChat | undefined>('activeSession', createActiveSession({
-			uri: URI.file('/workspace'),
-			label: 'workspace',
-			folders: [{
-				root: URI.file('/workspace'),
-				workingDirectory: URI.file('/workspace'),
-				name: 'vscode',
-				description: undefined,
-			}],
-			icon: { id: 'folder' },
-			requiresWorkspaceTrust: true,
-			isVirtualWorkspace: false,
-		}, {
-			sessionId: 'session',
-			providerId: 'cloud',
-			harness: 'copilot',
-			environment: 'cloud',
-		}));
+		const activeSession = observableValue<ITestSessionWithChat | undefined>(
+			'activeSession',
+			createActiveSession(
+				{
+					uri: URI.file('/workspace'),
+					label: 'workspace',
+					folders: [
+						{
+							root: URI.file('/workspace'),
+							workingDirectory: URI.file('/workspace'),
+							name: 'vscode',
+							description: undefined
+						}
+					],
+					icon: { id: 'folder' },
+					requiresWorkspaceTrust: true,
+					isVirtualWorkspace: false
+				},
+				{
+					sessionId: 'session',
+					providerId: 'cloud',
+					harness: 'copilot',
+					environment: 'cloud'
+				}
+			)
+		);
 		const provider = upcastPartial<ISessionsProvider>({
 			environment: { id: 'cloud', label: 'Cloud' },
-			getHarnessPresentation: harness => harness === 'copilot' ? { label: 'Copilot', icon: { id: 'copilot' } } : undefined,
+			getHarnessPresentation: harness => (harness === 'copilot' ? { label: 'Copilot', icon: { id: 'copilot' } } : undefined)
 		});
 		const service = createService({ activeSession, getProvider: () => provider });
 
 		assert.deepStrictEqual(service.activeTargetLabels.get(), {
 			harness: 'Copilot',
 			workspace: 'vscode',
-			environment: 'Cloud',
+			environment: 'Cloud'
 		});
 	});
 
@@ -145,10 +163,14 @@ suite('SessionsAICustomizationWorkspaceService', () => {
 		const messages: Parameters<INotificationService['info']>[0][] = [];
 		const service = createService({
 			activeSession,
-			notificationService: { info: message => { messages.push(message); } },
+			notificationService: {
+				info: message => {
+					messages.push(message);
+				}
+			},
 			composer: upcastPartial<INewSessionComposer>({
-				targetLabels: constObservable({ harness: 'Copilot', environment: 'Remote Host' }),
-			}),
+				targetLabels: constObservable({ harness: 'Copilot', environment: 'Remote Host' })
+			})
 		});
 		const before = service.ensureCustomizationTarget();
 		const draft = createActiveSession(undefined, { resource: URI.parse('remote-host-copilotcli:/workspaceless-chat') });
@@ -157,10 +179,16 @@ suite('SessionsAICustomizationWorkspaceService', () => {
 		const explicitDraft = service.ensureCustomizationTarget(draft.resource);
 		activeSession.set(undefined, undefined);
 		const cleared = service.ensureCustomizationTarget();
-		assert.deepStrictEqual({ before, workspaceless, explicitDraft, cleared, messages }, {
-			before: false, workspaceless: true, explicitDraft: true, cleared: false,
-			messages: Array(2).fill('Choose a workspace or a chat before managing customizations.'),
-		});
+		assert.deepStrictEqual(
+			{ before, workspaceless, explicitDraft, cleared, messages },
+			{
+				before: false,
+				workspaceless: true,
+				explicitDraft: true,
+				cleared: false,
+				messages: Array(2).fill('Choose a workspace or a chat before managing customizations.')
+			}
+		);
 	});
 
 	test('accepts explicit existing sessions and chats without falling back from an invalid explicit target', () => {
@@ -170,18 +198,27 @@ suite('SessionsAICustomizationWorkspaceService', () => {
 		const messages: Parameters<INotificationService['info']>[0][] = [];
 		const service = createService({
 			activeSession,
-			notificationService: { info: message => { messages.push(message); } },
-			getSession: resource => isEqual(resource, session.resource) ? session : undefined,
-			getSessionForChatResource: resource => isEqual(resource, chat.resource) ? { session, chat } : undefined,
+			notificationService: {
+				info: message => {
+					messages.push(message);
+				}
+			},
+			getSession: resource => (isEqual(resource, session.resource) ? session : undefined),
+			getSessionForChatResource: resource => (isEqual(resource, chat.resource) ? { session, chat } : undefined)
 		});
 		const explicitSession = service.ensureCustomizationTarget(session.resource);
 		const explicitChat = service.ensureCustomizationTarget(chat.resource);
 		activeSession.set(session, undefined);
 		const invalid = service.ensureCustomizationTarget(URI.parse('unknown:/stale'));
-		assert.deepStrictEqual({ explicitSession, explicitChat, invalid, messages }, {
-			explicitSession: true, explicitChat: true, invalid: false,
-			messages: ['Choose a workspace or a chat before managing customizations.'],
-		});
+		assert.deepStrictEqual(
+			{ explicitSession, explicitChat, invalid, messages },
+			{
+				explicitSession: true,
+				explicitChat: true,
+				invalid: false,
+				messages: ['Choose a workspace or a chat before managing customizations.']
+			}
+		);
 	});
 
 	test('pins the opening draft and its workspace until the dialog binding is cleared', () => {
@@ -193,10 +230,13 @@ suite('SessionsAICustomizationWorkspaceService', () => {
 		activeSession.set(second, undefined);
 		const pinned = { root: service.activeProjectRoot.get()?.path, workspace: service.activeProjectLabel.get() };
 		service.setActiveSessionResource(undefined);
-		assert.deepStrictEqual({ pinned, current: { root: service.activeProjectRoot.get()?.path, workspace: service.activeProjectLabel.get() } }, {
-			pinned: { root: '/first', workspace: 'First' },
-			current: { root: '/second', workspace: 'Second' },
-		});
+		assert.deepStrictEqual(
+			{ pinned, current: { root: service.activeProjectRoot.get()?.path, workspace: service.activeProjectLabel.get() } },
+			{
+				pinned: { root: '/first', workspace: 'First' },
+				current: { root: '/second', workspace: 'Second' }
+			}
+		);
 	});
 
 	test('resolves a nonfocused unpublished draft and pins its own workspace instead of the focused host', () => {
@@ -207,11 +247,14 @@ suite('SessionsAICustomizationWorkspaceService', () => {
 		const service = createService({ activeSession: constObservable(focused), hosts: [host] });
 		const accepted = [draft.resource, draft.mainChat.get().resource, chat.resource].map(resource => service.ensureCustomizationTarget(resource));
 		service.setActiveSessionResource(chat.resource);
-		assert.deepStrictEqual({ accepted, root: service.activeProjectRoot.get()?.path, labels: service.activeTargetLabels.get() }, {
-			accepted: [true, true, true],
-			root: '/chat',
-			labels: { harness: 'Other Harness', workspace: 'Chat', environment: 'Remote Host' },
-		});
+		assert.deepStrictEqual(
+			{ accepted, root: service.activeProjectRoot.get()?.path, labels: service.activeTargetLabels.get() },
+			{
+				accepted: [true, true, true],
+				root: '/chat',
+				labels: { harness: 'Other Harness', workspace: 'Chat', environment: 'Remote Host' }
+			}
+		);
 	});
 
 	test('uses new-session picker labels before a draft exists', () => {
@@ -219,21 +262,24 @@ suite('SessionsAICustomizationWorkspaceService', () => {
 			harness: 'Copilot',
 			workspace: 'vscode',
 			environment: 'Cloud',
-			projectRoot: URI.file('/vscode'),
+			projectRoot: URI.file('/vscode')
 		};
 		const service = createService({
-			composer: upcastPartial<INewSessionComposer>({ targetLabels: constObservable(targetLabels) }),
+			composer: upcastPartial<INewSessionComposer>({ targetLabels: constObservable(targetLabels) })
 		});
 
-		assert.deepStrictEqual({
-			root: service.activeProjectRoot.get()?.path,
-			project: service.activeProjectLabel.get(),
-			target: service.activeTargetLabels.get(),
-		}, {
-			root: '/vscode',
-			project: 'vscode',
-			target: { harness: 'Copilot', workspace: 'vscode', environment: 'Cloud' },
-		});
+		assert.deepStrictEqual(
+			{
+				root: service.activeProjectRoot.get()?.path,
+				project: service.activeProjectLabel.get(),
+				target: service.activeTargetLabels.get()
+			},
+			{
+				root: '/vscode',
+				project: 'vscode',
+				target: { harness: 'Copilot', workspace: 'vscode', environment: 'Cloud' }
+			}
+		);
 	});
 
 	test('does not use new-session labels for a workspace-less existing session', () => {
@@ -242,27 +288,30 @@ suite('SessionsAICustomizationWorkspaceService', () => {
 			sessionId: 'quick-chat',
 			providerId: 'local',
 			harness: 'claude',
-			environment: 'local',
+			environment: 'local'
 		});
 		const provider = upcastPartial<ISessionsProvider>({
 			environment: { id: 'local', label: 'This Computer' },
-			getHarnessPresentation: () => ({ label: 'Claude', icon: { id: 'claude' } }),
+			getHarnessPresentation: () => ({ label: 'Claude', icon: { id: 'claude' } })
 		});
 		const service = createService({
 			activeSession: constObservable(session),
 			getProvider: () => provider,
 			composer: upcastPartial<INewSessionComposer>({
-				targetLabels: constObservable({ harness: 'Copilot', workspace: 'unrelated', environment: 'Cloud' }),
-			}),
+				targetLabels: constObservable({ harness: 'Copilot', workspace: 'unrelated', environment: 'Cloud' })
+			})
 		});
 
-		assert.deepStrictEqual({
-			project: service.activeProjectLabel.get(),
-			target: service.activeTargetLabels.get(),
-		}, {
-			project: undefined,
-			target: { harness: 'Claude', workspace: undefined, environment: 'This Computer' },
-		});
+		assert.deepStrictEqual(
+			{
+				project: service.activeProjectLabel.get(),
+				target: service.activeTargetLabels.get()
+			},
+			{
+				project: undefined,
+				target: { harness: 'Claude', workspace: undefined, environment: 'This Computer' }
+			}
+		);
 	});
 
 	test('uses an explicit customization session without a focused session', () => {
@@ -271,24 +320,27 @@ suite('SessionsAICustomizationWorkspaceService', () => {
 			sessionId: 'target',
 			providerId: 'claude',
 			harness: 'claude',
-			environment: 'remote',
+			environment: 'remote'
 		});
 		const providers = new Map<string, ISessionsProvider>([
-			['claude', upcastPartial<ISessionsProvider>({
-				environment: { id: 'remote', label: 'devbox-1' },
-				getHarnessPresentation: () => ({ label: 'Claude', icon: { id: 'claude' } }),
-			})],
+			[
+				'claude',
+				upcastPartial<ISessionsProvider>({
+					environment: { id: 'remote', label: 'devbox-1' },
+					getHarnessPresentation: () => ({ label: 'Claude', icon: { id: 'claude' } })
+				})
+			]
 		]);
 		const service = createService({
 			getProvider: providerId => providers.get(providerId),
-			getSession: resource => resource.toString() === target.resource.toString() ? target : undefined,
+			getSession: resource => (resource.toString() === target.resource.toString() ? target : undefined)
 		});
 		service.setActiveSessionResource(target.resource);
 
 		assert.deepStrictEqual(service.activeTargetLabels.get(), {
 			harness: 'Claude',
 			workspace: 'target',
-			environment: 'devbox-1',
+			environment: 'devbox-1'
 		});
 		assert.strictEqual(service.activeProjectRoot.get()?.path, '/target');
 	});
@@ -299,13 +351,22 @@ suite('SessionsAICustomizationWorkspaceService', () => {
 		const session = observableValue<ITestSessionWithChat | undefined>('session', undefined);
 		const service = createService({
 			activeSession: session,
-			fileService: { hasProvider: resource => registered.has(resource.scheme), onDidChangeFileSystemProviderRegistrations: registrations.event },
+			fileService: { hasProvider: resource => registered.has(resource.scheme), onDidChangeFileSystemProviderRegistrations: registrations.event }
 		});
 		const roots: (string | undefined)[] = [];
-		const observer = autorun(reader => { roots.push(service.activeProjectRoot.read(reader)?.toString()); });
+		const observer = autorun(reader => {
+			roots.push(service.activeProjectRoot.read(reader)?.toString());
+		});
 		const open = (uri: string) => {
 			const root = URI.parse(uri);
-			session.set(createActiveSession({ ...createWorkspace('/unused', 'vscode'), uri: root, folders: [{ root, workingDirectory: root, name: 'vscode', description: undefined }] }), undefined);
+			session.set(
+				createActiveSession({
+					...createWorkspace('/unused', 'vscode'),
+					uri: root,
+					folders: [{ root, workingDirectory: root, name: 'vscode', description: undefined }]
+				}),
+				undefined
+			);
 		};
 
 		open('https://github.com/microsoft/vscode');
@@ -325,79 +386,85 @@ suite('SessionsAICustomizationWorkspaceService', () => {
 			sessionId: 'focused',
 			providerId: 'provider',
 			harness: 'copilot',
-			environment: 'remote',
+			environment: 'remote'
 		});
 		const targetSession = createActiveSession(createWorkspace('/session', 'session'), {
 			resource: URI.parse('test:/session'),
 			sessionId: 'session',
 			providerId: 'provider',
 			harness: 'copilot',
-			environment: 'remote',
+			environment: 'remote'
 		});
 		const targetChat = upcastPartial<IChat>({
 			resource: URI.parse('test-chat:/claude'),
 			harness: 'claude',
-			workspace: constObservable(createWorkspace('/chat', 'chat')),
+			workspace: constObservable(createWorkspace('/chat', 'chat'))
 		});
 		const provider = upcastPartial<ISessionsProvider>({
 			environment: { id: 'remote', label: 'devbox-1' },
-			getHarnessPresentation: harness => ({ label: harness === 'claude' ? 'Claude' : 'Copilot', icon: { id: harness } }),
+			getHarnessPresentation: harness => ({ label: harness === 'claude' ? 'Claude' : 'Copilot', icon: { id: harness } })
 		});
 		const service = createService({
 			activeSession: constObservable(focused),
 			getProvider: () => provider,
-			getSessionForChatResource: resource => resource.toString() === targetChat.resource.toString()
-				? { session: targetSession, chat: targetChat }
-				: undefined,
+			getSessionForChatResource: resource =>
+				resource.toString() === targetChat.resource.toString() ? { session: targetSession, chat: targetChat } : undefined
 		});
 		service.setActiveSessionResource(targetChat.resource);
 
-		assert.deepStrictEqual({
-			root: service.activeProjectRoot.get()?.path,
-			project: service.activeProjectLabel.get(),
-			target: service.activeTargetLabels.get(),
-		}, {
-			root: '/chat',
-			project: 'chat',
-			target: { harness: 'Claude', workspace: 'chat', environment: 'devbox-1' },
-		});
+		assert.deepStrictEqual(
+			{
+				root: service.activeProjectRoot.get()?.path,
+				project: service.activeProjectLabel.get(),
+				target: service.activeTargetLabels.get()
+			},
+			{
+				root: '/chat',
+				project: 'chat',
+				target: { harness: 'Claude', workspace: 'chat', environment: 'devbox-1' }
+			}
+		);
 	});
 
 	test('commits against the explicit chat workspace instead of the focused workspace', async () => {
 		const focused = createActiveSession(createWorkspace('/focused', 'focused'), {
 			resource: URI.parse('test:/focused'),
-			sessionId: 'focused',
+			sessionId: 'focused'
 		});
 		const repositoryRoot = URI.file('/target-repository');
 		const worktreeRoot = URI.file('/target-worktree');
 		const targetSession = createActiveSession(createWorkspace('/session', 'session'), {
 			resource: URI.parse('test:/session'),
-			sessionId: 'session',
+			sessionId: 'session'
 		});
 		const targetChat = upcastPartial<IChat>({
 			resource: URI.parse('test-chat:/target'),
-			workspace: constObservable(upcastPartial<ISessionWorkspace>({
-				folders: [{ root: repositoryRoot, workingDirectory: worktreeRoot, name: 'target', description: undefined }],
-			})),
+			workspace: constObservable(
+				upcastPartial<ISessionWorkspace>({
+					folders: [{ root: repositoryRoot, workingDirectory: worktreeRoot, name: 'target', description: undefined }]
+				})
+			)
 		});
 		const committedRoots: string[] = [];
 		const service = createService({
 			activeSession: constObservable(focused),
-			getSessionForChatResource: resource => resource.toString() === targetChat.resource.toString()
-				? { session: targetSession, chat: targetChat }
-				: undefined,
+			getSessionForChatResource: resource =>
+				resource.toString() === targetChat.resource.toString() ? { session: targetSession, chat: targetChat } : undefined,
 			gitService: {
-				openRepository: async root => upcastPartial<IGitRepository>({
-					commitFiles: async () => { committedRoots.push(root.path); },
-				}),
+				openRepository: async root =>
+					upcastPartial<IGitRepository>({
+						commitFiles: async () => {
+							committedRoots.push(root.path);
+						}
+					})
 			},
 			fileService: {
 				readFile: async () => ({ value: VSBuffer.fromString('content') }) as IFileContent,
 				writeFile: async () => ({}) as IFileStatWithMetadata,
-				exists: async () => true,
+				exists: async () => true
 			},
-			logService: { error: () => { } },
-			notificationService: { notify: () => undefined! },
+			logService: { error: () => {} },
+			notificationService: { notify: () => undefined! }
 		});
 		service.setActiveSessionResource(targetChat.resource);
 
@@ -412,54 +479,71 @@ suite('SessionsAICustomizationWorkspaceService', () => {
 		const worktreeFile = URI.file('/worktree/.github/skills/foo.md');
 
 		function createCommitService(options: { openRepository?: (root: URI) => Promise<IGitRepository | undefined>; notifications?: INotification[] }) {
-			const activeSession = observableValue<ITestSessionWithChat | undefined>('activeSession', createActiveSession({
-				uri: repositoryRoot,
-				label: 'repo',
-				folders: [{ root: repositoryRoot, workingDirectory: worktreeRoot, name: 'repo', description: undefined }],
-				icon: { id: 'folder' },
-				requiresWorkspaceTrust: true,
-				isVirtualWorkspace: false,
-			}));
+			const activeSession = observableValue<ITestSessionWithChat | undefined>(
+				'activeSession',
+				createActiveSession({
+					uri: repositoryRoot,
+					label: 'repo',
+					folders: [{ root: repositoryRoot, workingDirectory: worktreeRoot, name: 'repo', description: undefined }],
+					icon: { id: 'folder' },
+					requiresWorkspaceTrust: true,
+					isVirtualWorkspace: false
+				})
+			);
 			return createService({
 				activeSession,
 				gitService: { openRepository: options.openRepository ?? (async () => undefined) },
-				logService: { error: () => { }, debug: () => { } },
+				logService: { error: () => {}, debug: () => {} },
 				fileService: {
 					readFile: async () => ({ value: VSBuffer.fromString('content') }) as IFileContent,
 					writeFile: async () => ({}) as IFileStatWithMetadata,
 					exists: async () => true,
-					del: async () => { },
+					del: async () => {}
 				},
-				notificationService: { notify: notification => { options.notifications?.push(notification); return undefined!; } },
+				notificationService: {
+					notify: notification => {
+						options.notifications?.push(notification);
+						return undefined!;
+					}
+				}
 			});
 		}
 
 		test('commits a saved file to the repository and the worktree', async () => {
 			const commits: { root: string; files: string[]; message: string; options: GitCommitOptions | undefined }[] = [];
 			const service = createCommitService({
-				openRepository: async root => upcastPartial<IGitRepository>({
-					commitFiles: async (files, message, options) => { commits.push({ root: root.path, files: files.map(f => f.path), message, options }); },
-				}),
+				openRepository: async root =>
+					upcastPartial<IGitRepository>({
+						commitFiles: async (files, message, options) => {
+							commits.push({ root: root.path, files: files.map(f => f.path), message, options });
+						}
+					})
 			});
 
 			const succeeded = await service.commitFiles(worktreeRoot, [worktreeFile]);
 
 			const options = { noVerify: true, signCommit: false };
-			assert.deepStrictEqual({ succeeded, commits }, {
-				succeeded: true,
-				commits: [
-					{ root: '/repo', files: ['/repo/.github/skills/foo.md'], message: 'Update customization: foo.md', options },
-					{ root: '/worktree', files: ['/worktree/.github/skills/foo.md'], message: 'Update customization: foo.md', options },
-				],
-			});
+			assert.deepStrictEqual(
+				{ succeeded, commits },
+				{
+					succeeded: true,
+					commits: [
+						{ root: '/repo', files: ['/repo/.github/skills/foo.md'], message: 'Update customization: foo.md', options },
+						{ root: '/worktree', files: ['/worktree/.github/skills/foo.md'], message: 'Update customization: foo.md', options }
+					]
+				}
+			);
 		});
 
 		test('commits a deleted file to the repository and the worktree', async () => {
 			const commits: string[] = [];
 			const service = createCommitService({
-				openRepository: async root => upcastPartial<IGitRepository>({
-					commitFiles: async files => { commits.push(`${root.path} ${files.map(f => f.path).join()}`); },
-				}),
+				openRepository: async root =>
+					upcastPartial<IGitRepository>({
+						commitFiles: async files => {
+							commits.push(`${root.path} ${files.map(f => f.path).join()}`);
+						}
+					})
 			});
 
 			await service.deleteFiles(worktreeRoot, [worktreeFile]);
@@ -481,40 +565,48 @@ suite('SessionsAICustomizationWorkspaceService', () => {
 			const committedRoots: string[] = [];
 			const service = createCommitService({
 				notifications,
-				openRepository: async root => upcastPartial<IGitRepository>({
-					commitFiles: async () => {
-						committedRoots.push(root.path);
-						if (root.path === '/repo') {
-							throw new Error('conflict');
+				openRepository: async root =>
+					upcastPartial<IGitRepository>({
+						commitFiles: async () => {
+							committedRoots.push(root.path);
+							if (root.path === '/repo') {
+								throw new Error('conflict');
+							}
 						}
-					},
-				}),
+					})
 			});
 
 			const succeeded = await service.commitFiles(worktreeRoot, [worktreeFile]);
 
-			assert.deepStrictEqual({ succeeded, committedRoots, notifications: notifications.map(n => n.severity) }, {
-				succeeded: false,
-				committedRoots: ['/repo', '/worktree'],
-				notifications: [Severity.Warning],
-			});
+			assert.deepStrictEqual(
+				{ succeeded, committedRoots, notifications: notifications.map(n => n.severity) },
+				{
+					succeeded: false,
+					committedRoots: ['/repo', '/worktree'],
+					notifications: [Severity.Warning]
+				}
+			);
 		});
 
 		test('reports failure when only the worktree commit fails', async () => {
 			const service = createCommitService({
-				openRepository: async root => upcastPartial<IGitRepository>({
-					commitFiles: async () => {
-						if (root.path === '/worktree') {
-							throw new Error('index.lock exists');
+				openRepository: async root =>
+					upcastPartial<IGitRepository>({
+						commitFiles: async () => {
+							if (root.path === '/worktree') {
+								throw new Error('index.lock exists');
+							}
 						}
-					},
-				}),
+					})
 			});
 
-			assert.deepStrictEqual({
-				commit: await service.commitFiles(worktreeRoot, [worktreeFile]),
-				deletion: await service.deleteFiles(worktreeRoot, [worktreeFile]),
-			}, { commit: false, deletion: false });
+			assert.deepStrictEqual(
+				{
+					commit: await service.commitFiles(worktreeRoot, [worktreeFile]),
+					deletion: await service.deleteFiles(worktreeRoot, [worktreeFile])
+				},
+				{ commit: false, deletion: false }
+			);
 		});
 	});
 });
@@ -527,7 +619,7 @@ function createWorkspace(path: string, name: string): ISessionWorkspace {
 		folders: [{ root, workingDirectory: root, name, description: undefined }],
 		icon: { id: 'folder' },
 		requiresWorkspaceTrust: true,
-		isVirtualWorkspace: false,
+		isVirtualWorkspace: false
 	};
 }
 
@@ -539,6 +631,6 @@ function createActiveSession(workspace: ISessionWorkspace | undefined, session?:
 		activeChat: constObservable(chat),
 		mainChat: constObservable(chat),
 		workspace: constObservable(workspace),
-		...session,
+		...session
 	});
 }

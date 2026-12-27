@@ -63,7 +63,10 @@ class ReminderConfigurationService extends TestConfigurationService {
  * one authoritative map, as they do through the main process.
  */
 class WindowStorageService extends InMemoryStorageService {
-	constructor(private readonly shared: Map<string, string>, private readonly readDelay?: Promise<void>) {
+	constructor(
+		private readonly shared: Map<string, string>,
+		private readonly readDelay?: Promise<void>
+	) {
 		super();
 	}
 
@@ -72,7 +75,11 @@ class WindowStorageService extends InMemoryStorageService {
 		return this.shared.get(key);
 	}
 
-	override async compareAndSwapApplicationSharedValue(key: string, expectedValue: string | undefined, newValue: string): Promise<{ swapped: boolean; currentValue: string | undefined }> {
+	override async compareAndSwapApplicationSharedValue(
+		key: string,
+		expectedValue: string | undefined,
+		newValue: string
+	): Promise<{ swapped: boolean; currentValue: string | undefined }> {
 		const currentValue = this.shared.get(key);
 		if (currentValue !== expectedValue) {
 			return { swapped: false, currentValue };
@@ -87,7 +94,10 @@ class TestNotificationHandle extends mock<INotificationHandle>() {
 	override readonly onDidClose = this._onDidClose.event;
 	actions: INotificationActions | undefined;
 
-	constructor(private readonly events: unknown[], notification: INotification) {
+	constructor(
+		private readonly events: unknown[],
+		notification: INotification
+	) {
 		super();
 		this.actions = notification.actions;
 	}
@@ -122,10 +132,10 @@ suite('OutdatedBuildReminderContribution', () => {
 		const hadLastFocus = Promise.resolve(options.hadLastFocus ?? true);
 		const onDidChangeFocus = store.add(new Emitter<boolean>());
 		const onStateChange = store.add(new Emitter<State>());
-		const updateService = new class extends mock<IUpdateService>() {
+		const updateService = new (class extends mock<IUpdateService>() {
 			override state = options.state ?? State.Idle(UpdateType.Archive);
 			override readonly onStateChange = onStateChange.event;
-		}();
+		})();
 		const configuration = new ReminderConfigurationService(!!options.userConfigured);
 		store.add(configuration.onDidChangeConfigurationEmitter);
 		if (options.enabled !== undefined) {
@@ -135,48 +145,57 @@ suite('OutdatedBuildReminderContribution', () => {
 
 		let banner: IBannerItem | undefined;
 		let notification: TestNotificationHandle | undefined;
-		const contribution = store.add(new OutdatedBuildReminderContribution(
-			new class extends mock<IBannerService>() {
-				override show(item: IBannerItem): void {
-					banner = item;
-					events.push({ banner: formatActions(item.actions) });
-				}
-				override hide(id: string): void {
-					events.push({ hide: id });
-				}
-			}(),
-			configuration,
-			new class extends mock<IHostService>() {
-				override readonly onDidChangeFocus = onDidChangeFocus.event;
-				override hadLastFocus(): Promise<boolean> {
-					return hadLastFocus;
-				}
-			}(),
-			new class extends mock<INotificationService>() {
-				override notify(item: INotification): INotificationHandle {
-					notification = store.add(new TestNotificationHandle(events, item));
-					events.push({ notification: { message: item.message, sticky: item.sticky, telemetry: item.telemetry, actions: formatActions(item.actions?.primary) } });
-					return notification;
-				}
-			}(),
-			new class extends mock<IOpenerService>() {
-				override async open(resource: URI | string, options?: OpenInternalOptions): Promise<boolean> {
-					events.push({ open: resource.toString(), allowCommands: options?.allowCommands });
-					return true;
-				}
-			}(),
-			new class extends mock<IProductService>() {
-				override readonly nameLong = 'Visual Studio Code';
-				override readonly date = options.buildAgeDays === undefined ? undefined : new Date(now - options.buildAgeDays * DAY).toISOString();
-				override readonly downloadUrl = DOWNLOAD_URL;
-			}(),
-			storage,
-			telemetry,
-			updateService,
-			new class extends mock<IWorkbenchEnvironmentService>() {
-				override readonly isSessionsWindow = !!options.isSessionsWindow;
-			}(),
-		));
+		const contribution = store.add(
+			new OutdatedBuildReminderContribution(
+				new (class extends mock<IBannerService>() {
+					override show(item: IBannerItem): void {
+						banner = item;
+						events.push({ banner: formatActions(item.actions) });
+					}
+					override hide(id: string): void {
+						events.push({ hide: id });
+					}
+				})(),
+				configuration,
+				new (class extends mock<IHostService>() {
+					override readonly onDidChangeFocus = onDidChangeFocus.event;
+					override hadLastFocus(): Promise<boolean> {
+						return hadLastFocus;
+					}
+				})(),
+				new (class extends mock<INotificationService>() {
+					override notify(item: INotification): INotificationHandle {
+						notification = store.add(new TestNotificationHandle(events, item));
+						events.push({
+							notification: {
+								message: item.message,
+								sticky: item.sticky,
+								telemetry: item.telemetry,
+								actions: formatActions(item.actions?.primary)
+							}
+						});
+						return notification;
+					}
+				})(),
+				new (class extends mock<IOpenerService>() {
+					override async open(resource: URI | string, options?: OpenInternalOptions): Promise<boolean> {
+						events.push({ open: resource.toString(), allowCommands: options?.allowCommands });
+						return true;
+					}
+				})(),
+				new (class extends mock<IProductService>() {
+					override readonly nameLong = 'Visual Studio Code';
+					override readonly date = options.buildAgeDays === undefined ? undefined : new Date(now - options.buildAgeDays * DAY).toISOString();
+					override readonly downloadUrl = DOWNLOAD_URL;
+				})(),
+				storage,
+				telemetry,
+				updateService,
+				new (class extends mock<IWorkbenchEnvironmentService>() {
+					override readonly isSessionsWindow = !!options.isSessionsWindow;
+				})()
+			)
+		);
 
 		// Reminder checks only await already-resolved promises, so a macrotask lets them finish.
 		await timeout(0);
@@ -185,22 +204,33 @@ suite('OutdatedBuildReminderContribution', () => {
 			contribution,
 			events,
 			triggers: telemetry.triggers,
-			get banner() { return banner; },
-			get notificationActions(): readonly IAction[] { return notification?.actions?.primary ?? []; },
-			get lastShown() { return storage.getNumber(LAST_SHOWN_STORAGE_KEY, StorageScope.APPLICATION_SHARED); },
+			get banner() {
+				return banner;
+			},
+			get notificationActions(): readonly IAction[] {
+				return notification?.actions?.primary ?? [];
+			},
+			get lastShown() {
+				return storage.getNumber(LAST_SHOWN_STORAGE_KEY, StorageScope.APPLICATION_SHARED);
+			},
 			focus: async (focused: boolean) => {
 				onDidChangeFocus.fire(focused);
 				await timeout(0);
 			},
 			setEnabled: async (enabled: boolean) => {
 				await configuration.setUserConfiguration(SETTING, enabled);
-				configuration.onDidChangeConfigurationEmitter.fire({ affectsConfiguration: key => key === SETTING, affectedKeys: new Set([SETTING]), source: ConfigurationTarget.DEFAULT, change: { keys: [SETTING], overrides: [] } });
+				configuration.onDidChangeConfigurationEmitter.fire({
+					affectsConfiguration: key => key === SETTING,
+					affectedKeys: new Set([SETTING]),
+					source: ConfigurationTarget.DEFAULT,
+					change: { keys: [SETTING], overrides: [] }
+				});
 				await timeout(0);
 			},
 			setState: (state: State) => {
 				updateService.state = state;
 				onStateChange.fire(state);
-			},
+			}
 		};
 	}
 
@@ -216,19 +246,22 @@ suite('OutdatedBuildReminderContribution', () => {
 		reminder.setState(State.Idle(UpdateType.Archive));
 		await reminder.focus(true);
 
-		assert.deepStrictEqual({
-			banner: { id: banner?.id, message: banner?.message, priority: banner?.priority, neutral: banner?.neutral },
-			recordedLastShown: lastShown !== undefined && lastShown >= before && lastShown <= Date.now(),
-			events: reminder.events,
-		}, {
-			banner: { id: OutdatedBuildReminderContribution.ID, message: MESSAGE, priority: -2, neutral: true },
-			recordedLastShown: true,
-			events: [
-				{ banner: ['Check for Updates -> command:update.check', `Open Download Page -> ${DOWNLOAD_URL}`] },
-				{ banner: ['Restart to Update -> command:update.restart'] },
-				{ hide: OutdatedBuildReminderContribution.ID },
-			],
-		});
+		assert.deepStrictEqual(
+			{
+				banner: { id: banner?.id, message: banner?.message, priority: banner?.priority, neutral: banner?.neutral },
+				recordedLastShown: lastShown !== undefined && lastShown >= before && lastShown <= Date.now(),
+				events: reminder.events
+			},
+			{
+				banner: { id: OutdatedBuildReminderContribution.ID, message: MESSAGE, priority: -2, neutral: true },
+				recordedLastShown: true,
+				events: [
+					{ banner: ['Check for Updates -> command:update.check', `Open Download Page -> ${DOWNLOAD_URL}`] },
+					{ banner: ['Restart to Update -> command:update.restart'] },
+					{ hide: OutdatedBuildReminderContribution.ID }
+				]
+			}
+		);
 	});
 
 	test('shows the reminder at most once a month, in the last focused window', async () => {
@@ -242,41 +275,47 @@ suite('OutdatedBuildReminderContribution', () => {
 			return counts;
 		};
 
-		assert.deepStrictEqual({
-			noBuildDate: await count({}, [true]),
-			tooNew: await count({ buildAgeDays: 59 }, [true]),
-			shownThisMonth: await count({ buildAgeDays: 61, lastShownDaysAgo: 29 }, [true]),
-			shownLastMonth: await count({ buildAgeDays: 61, lastShownDaysAgo: 31 }),
-			shownInTheFuture: await count({ buildAgeDays: 61, lastShownDaysAgo: -1 }),
-			focusedLater: await count({ buildAgeDays: 61, hadLastFocus: false }, [true, false, true]),
-		}, {
-			noBuildDate: [0, 0],
-			tooNew: [0, 0],
-			shownThisMonth: [0, 0],
-			shownLastMonth: [1],
-			shownInTheFuture: [1],
-			focusedLater: [0, 1, 1, 1],
-		});
+		assert.deepStrictEqual(
+			{
+				noBuildDate: await count({}, [true]),
+				tooNew: await count({ buildAgeDays: 59 }, [true]),
+				shownThisMonth: await count({ buildAgeDays: 61, lastShownDaysAgo: 29 }, [true]),
+				shownLastMonth: await count({ buildAgeDays: 61, lastShownDaysAgo: 31 }),
+				shownInTheFuture: await count({ buildAgeDays: 61, lastShownDaysAgo: -1 }),
+				focusedLater: await count({ buildAgeDays: 61, hadLastFocus: false }, [true, false, true])
+			},
+			{
+				noBuildDate: [0, 0],
+				tooNew: [0, 0],
+				shownThisMonth: [0, 0],
+				shownLastMonth: [1],
+				shownInTheFuture: [1],
+				focusedLater: [0, 1, 1, 1]
+			}
+		);
 	});
 
 	test('shows the reminder in only one window when windows check before their caches sync', async () => {
 		const shared = new Map<string, string>();
 		const reminders = [
 			await createReminder({ buildAgeDays: 61, hadLastFocus: false, storage: store.add(new WindowStorageService(shared)) }),
-			await createReminder({ buildAgeDays: 61, hadLastFocus: false, storage: store.add(new WindowStorageService(shared)) }),
+			await createReminder({ buildAgeDays: 61, hadLastFocus: false, storage: store.add(new WindowStorageService(shared)) })
 		];
 		await Promise.all(reminders.map(reminder => reminder.focus(true)));
 		for (const reminder of reminders) {
 			await reminder.focus(true);
 		}
 
-		assert.deepStrictEqual({
-			remindersPerWindow: reminders.map(reminder => reminder.events.length),
-			claimed: shared.has(LAST_SHOWN_STORAGE_KEY),
-		}, {
-			remindersPerWindow: [1, 0],
-			claimed: true,
-		});
+		assert.deepStrictEqual(
+			{
+				remindersPerWindow: reminders.map(reminder => reminder.events.length),
+				claimed: shared.has(LAST_SHOWN_STORAGE_KEY)
+			},
+			{
+				remindersPerWindow: [1, 0],
+				claimed: true
+			}
+		);
 	});
 
 	test('does not overwrite a claim that another window made while its shared read was pending', async () => {
@@ -292,11 +331,14 @@ suite('OutdatedBuildReminderContribution', () => {
 		readDelay.complete();
 		await timeout(0);
 
-		assert.deepStrictEqual({
-			remindersPerWindow: [delayed.events.length, other.events.length],
-		}, {
-			remindersPerWindow: [0, 1],
-		});
+		assert.deepStrictEqual(
+			{
+				remindersPerWindow: [delayed.events.length, other.events.length]
+			},
+			{
+				remindersPerWindow: [0, 1]
+			}
+		);
 	});
 
 	test('logs the experiment trigger in every arm, and shows the reminder only while the setting is on', async () => {
@@ -305,17 +347,20 @@ suite('OutdatedBuildReminderContribution', () => {
 			return { reminders: reminder.events.length, claimed: reminder.lastShown !== undefined, triggers: reminder.triggers };
 		};
 
-		assert.deepStrictEqual({
-			tooNew: await outcome({ buildAgeDays: 59 }),
-			enabled: await outcome({ buildAgeDays: 61 }),
-			disabledByExperiment: await outcome({ buildAgeDays: 61, enabled: false }),
-			disabledByUser: await outcome({ buildAgeDays: 61, enabled: false, userConfigured: true }),
-		}, {
-			tooNew: { reminders: 0, claimed: false, triggers: [] },
-			enabled: { reminders: 1, claimed: true, triggers: [`config.${SETTING}`] },
-			disabledByExperiment: { reminders: 0, claimed: false, triggers: [`config.${SETTING}`] },
-			disabledByUser: { reminders: 0, claimed: false, triggers: [] },
-		});
+		assert.deepStrictEqual(
+			{
+				tooNew: await outcome({ buildAgeDays: 59 }),
+				enabled: await outcome({ buildAgeDays: 61 }),
+				disabledByExperiment: await outcome({ buildAgeDays: 61, enabled: false }),
+				disabledByUser: await outcome({ buildAgeDays: 61, enabled: false, userConfigured: true })
+			},
+			{
+				tooNew: { reminders: 0, claimed: false, triggers: [] },
+				enabled: { reminders: 1, claimed: true, triggers: [`config.${SETTING}`] },
+				disabledByExperiment: { reminders: 0, claimed: false, triggers: [`config.${SETTING}`] },
+				disabledByUser: { reminders: 0, claimed: false, triggers: [] }
+			}
+		);
 	});
 
 	test('hides the reminder as soon as the setting is turned off', async () => {
@@ -329,37 +374,43 @@ suite('OutdatedBuildReminderContribution', () => {
 		readDelay.complete();
 		await timeout(0);
 
-		assert.deepStrictEqual({
-			banner: banner.events.at(-1),
-			notification: notification.events.at(-1),
-			pending: pending.events,
-		}, {
-			banner: { hide: OutdatedBuildReminderContribution.ID },
-			notification: 'close',
-			pending: [],
-		});
+		assert.deepStrictEqual(
+			{
+				banner: banner.events.at(-1),
+				notification: notification.events.at(-1),
+				pending: pending.events
+			},
+			{
+				banner: { hide: OutdatedBuildReminderContribution.ID },
+				notification: 'close',
+				pending: []
+			}
+		);
 	});
 
 	test('offers the update action that matches the update state', async () => {
 		const actionsFor = async (state: State) => formatActions((await createReminder({ buildAgeDays: 61, state })).banner?.actions);
 
-		assert.deepStrictEqual({
-			uninitialized: await actionsFor(State.Uninitialized),
-			idle: await actionsFor(State.Idle(UpdateType.Archive)),
-			disabled: await actionsFor(State.Disabled(DisablementReason.Policy)),
-			availableForDownload: await actionsFor(State.AvailableForDownload(update)),
-			downloading: await actionsFor(State.Downloading(update, false, false)),
-			downloaded: await actionsFor(State.Downloaded(update, false, false)),
-			ready: await actionsFor(State.Ready(update, false, false)),
-		}, {
-			uninitialized: [],
-			idle: ['Check for Updates -> command:update.check', `Open Download Page -> ${DOWNLOAD_URL}`],
-			disabled: [`Open Download Page -> ${DOWNLOAD_URL}`],
-			availableForDownload: ['Download Update -> command:update.downloadNow'],
-			downloading: [],
-			downloaded: ['Install Update -> command:update.install'],
-			ready: ['Restart to Update -> command:update.restart'],
-		});
+		assert.deepStrictEqual(
+			{
+				uninitialized: await actionsFor(State.Uninitialized),
+				idle: await actionsFor(State.Idle(UpdateType.Archive)),
+				disabled: await actionsFor(State.Disabled(DisablementReason.Policy)),
+				availableForDownload: await actionsFor(State.AvailableForDownload(update)),
+				downloading: await actionsFor(State.Downloading(update, false, false)),
+				downloaded: await actionsFor(State.Downloaded(update, false, false)),
+				ready: await actionsFor(State.Ready(update, false, false))
+			},
+			{
+				uninitialized: [],
+				idle: ['Check for Updates -> command:update.check', `Open Download Page -> ${DOWNLOAD_URL}`],
+				disabled: [`Open Download Page -> ${DOWNLOAD_URL}`],
+				availableForDownload: ['Download Update -> command:update.downloadNow'],
+				downloading: [],
+				downloaded: ['Install Update -> command:update.install'],
+				ready: ['Restart to Update -> command:update.restart']
+			}
+		);
 	});
 
 	test('shows a notification in the Agents window, which has no banner', async () => {
@@ -374,12 +425,12 @@ suite('OutdatedBuildReminderContribution', () => {
 					message: MESSAGE,
 					sticky: true,
 					telemetry: 'update.outdatedBuildReminder',
-					actions: ['Check for Updates -> command:update.check', `Open Download Page -> ${DOWNLOAD_URL}`],
-				},
+					actions: ['Check for Updates -> command:update.check', `Open Download Page -> ${DOWNLOAD_URL}`]
+				}
 			},
 			{ updateActions: ['Restart to Update -> command:update.restart'] },
 			{ open: 'command:update.restart', allowCommands: true },
-			'close',
+			'close'
 		]);
 	});
 });

@@ -33,26 +33,47 @@ import { CustomMenubarControl } from '../../../../browser/parts/titlebar/menubar
 import { BrowserTitlebarPart } from '../../../../browser/parts/titlebar/titlebarPart.js';
 import { WindowTitle } from '../../../../browser/parts/titlebar/windowTitle.js';
 import { IEditorPartOptions } from '../../../../common/editor.js';
-import { MODERN_UI_INACTIVE_SHELL_BACKGROUND, MODERN_UI_SHELL_BACKGROUND, TITLE_BAR_ACTIVE_BACKGROUND, TITLE_BAR_INACTIVE_BACKGROUND } from '../../../../common/theme.js';
+import {
+	MODERN_UI_INACTIVE_SHELL_BACKGROUND,
+	MODERN_UI_SHELL_BACKGROUND,
+	TITLE_BAR_ACTIVE_BACKGROUND,
+	TITLE_BAR_INACTIVE_BACKGROUND
+} from '../../../../common/theme.js';
 import { IActivityService } from '../../../../services/activity/common/activity.js';
 import { ACCOUNTS_ACTIVITY_ID, GLOBAL_ACTIVITY_ID } from '../../../../common/activity.js';
 import { IEditorGroupsContainer } from '../../../../services/editor/common/editorGroupsService.js';
 import { IHostService } from '../../../../services/host/browser/host.js';
-import { ActivityBarPosition, EditorActionsLocation, EditorTabsMode, isCompactMenuInTitlebar, IWorkbenchLayoutService, Parts, shouldShowCustomTitleBar } from '../../../../services/layout/browser/layoutService.js';
+import {
+	ActivityBarPosition,
+	EditorActionsLocation,
+	EditorTabsMode,
+	isCompactMenuInTitlebar,
+	IWorkbenchLayoutService,
+	Parts,
+	shouldShowCustomTitleBar
+} from '../../../../services/layout/browser/layoutService.js';
 import { TestContextMenuService, TestHostService, TestLayoutService, TestMenuService, workbenchInstantiationService } from '../../workbenchTestServices.js';
 import { TestActivityService } from '../../../common/workbenchTestServices.js';
 
 function stubMenubarServices(instantiationService: TestInstantiationService): void {
 	// The custom menu bar expects the main menu to have at least one (possibly empty) group.
-	instantiationService.stub(IMenuService, new class extends TestMenuService {
-		override createMenu(): IMenu {
-			return { onDidChange: Event.None, dispose: () => undefined, getActions: () => [['', []]] };
-		}
-	}());
-	instantiationService.stub(IUpdateService, new class extends mock<IUpdateService>() {
-		override readonly onStateChange = Event.None;
-		override get state() { return { type: StateType.Uninitialized as const }; }
-	}());
+	instantiationService.stub(
+		IMenuService,
+		new (class extends TestMenuService {
+			override createMenu(): IMenu {
+				return { onDidChange: Event.None, dispose: () => undefined, getActions: () => [['', []]] };
+			}
+		})()
+	);
+	instantiationService.stub(
+		IUpdateService,
+		new (class extends mock<IUpdateService>() {
+			override readonly onStateChange = Event.None;
+			override get state() {
+				return { type: StateType.Uninitialized as const };
+			}
+		})()
+	);
 }
 
 // On web, the first CustomMenubarControl lazily registers a global focus action that is never
@@ -96,18 +117,27 @@ suite('TitlebarPart layout', () => {
 				workbench.style.width = `${width}px`;
 				return {
 					before: input.getBoundingClientRect().left - navigation.getBoundingClientRect().right,
-					after: adjacent.getBoundingClientRect().left - input.getBoundingClientRect().right,
+					after: adjacent.getBoundingClientRect().left - input.getBoundingClientRect().right
 				};
 			});
 		};
 
-		assert.deepStrictEqual({
-			commandCenter: measure('command-center-center'),
-			agentStatus: measure('agent-status-container'),
-		}, {
-			commandCenter: [{ before: 10, after: 10 }, { before: 10, after: 10 }],
-			agentStatus: [{ before: 4, after: 4 }, { before: 4, after: 4 }],
-		});
+		assert.deepStrictEqual(
+			{
+				commandCenter: measure('command-center-center'),
+				agentStatus: measure('agent-status-container')
+			},
+			{
+				commandCenter: [
+					{ before: 10, after: 10 },
+					{ before: 10, after: 10 }
+				],
+				agentStatus: [
+					{ before: 4, after: 4 },
+					{ before: 4, after: 4 }
+				]
+			}
+		);
 	});
 });
 
@@ -128,45 +158,59 @@ suite('TitlebarPart colors', () => {
 
 	test('resolves shell and title colors from the target window focus', () => {
 		let focused = false;
-		const targetWindow = new class extends mock<CodeWindow>() {
+		const targetWindow = new (class extends mock<CodeWindow>() {
 			override vscodeWindowId = mainWindow.vscodeWindowId;
-			override document = new class extends mock<Document>() {
-				override hasFocus(): boolean { return focused; }
-			}();
-		}();
+			override document = new (class extends mock<Document>() {
+				override hasFocus(): boolean {
+					return focused;
+				}
+			})();
+		})();
 		const activeWindowEmitter = store.add(new Emitter<number>());
-		const hostService = new class extends TestHostService {
+		const hostService = new (class extends TestHostService {
 			override readonly onDidChangeActiveWindow = activeWindowEmitter.event;
-		}();
-		const themeService = new TestThemeService(new TestColorTheme({
-			[TITLE_BAR_ACTIVE_BACKGROUND]: '#112233',
-			[TITLE_BAR_INACTIVE_BACKGROUND]: '#223344',
-			[MODERN_UI_SHELL_BACKGROUND]: '#334455',
-			[MODERN_UI_INACTIVE_SHELL_BACKGROUND]: '#445566',
-		}));
+		})();
+		const themeService = new TestThemeService(
+			new TestColorTheme({
+				[TITLE_BAR_ACTIVE_BACKGROUND]: '#112233',
+				[TITLE_BAR_INACTIVE_BACKGROUND]: '#223344',
+				[MODERN_UI_SHELL_BACKGROUND]: '#334455',
+				[MODERN_UI_INACTIVE_SHELL_BACKGROUND]: '#445566'
+			})
+		);
 		const root = document.createElement('div');
 		const instantiationService = workbenchInstantiationService(undefined, store);
 		instantiationService.stub(IHostService, hostService);
 		instantiationService.stub(IThemeService, themeService);
 		instantiationService.stub(IContextMenuService, new TestContextMenuService());
-		instantiationService.stub(IWorkbenchLayoutService, new class extends TestLayoutService {
-			override getContainer(): HTMLElement { return root; }
-		}());
-		instantiationService.stub(IUpdateService, new class extends mock<IUpdateService>() {
-			override readonly onStateChange = Event.None;
-			override get state() { return { type: StateType.Uninitialized as const }; }
-		}());
+		instantiationService.stub(
+			IWorkbenchLayoutService,
+			new (class extends TestLayoutService {
+				override getContainer(): HTMLElement {
+					return root;
+				}
+			})()
+		);
+		instantiationService.stub(
+			IUpdateService,
+			new (class extends mock<IUpdateService>() {
+				override readonly onStateChange = Event.None;
+				override get state() {
+					return { type: StateType.Uninitialized as const };
+				}
+			})()
+		);
 		instantiationService.stub(IActivityService, new TestActivityService());
-		instantiationService.stubInstance(WindowTitle, { dispose() { } });
-		const groups = new class extends mock<IEditorGroupsContainer>() {
+		instantiationService.stubInstance(WindowTitle, { dispose() {} });
+		const groups = new (class extends mock<IEditorGroupsContainer>() {
 			override onDidChangeEditorPartOptions = Event.None;
-		}();
+		})();
 		const part = store.add(instantiationService.createInstance(TestTitlebarPart, Parts.TITLEBAR_PART, targetWindow, groups));
 		const container = document.createElement('div');
 		part.create(container);
 		const colors = () => ({
 			title: container.style.backgroundColor,
-			shell: root.style.getPropertyValue('--modern-ui-shell-background'),
+			shell: root.style.getPropertyValue('--modern-ui-shell-background')
 		});
 		const initiallyInactive = colors();
 		focused = true;
@@ -178,18 +222,23 @@ suite('TitlebarPart colors', () => {
 		hostService.setFocus(true);
 		const anotherWindowActive = colors();
 
-		themeService.setTheme(new TestColorTheme({
-			[TITLE_BAR_ACTIVE_BACKGROUND]: '#112233',
-			[MODERN_UI_SHELL_BACKGROUND]: '#334455',
-		}));
+		themeService.setTheme(
+			new TestColorTheme({
+				[TITLE_BAR_ACTIVE_BACKGROUND]: '#112233',
+				[MODERN_UI_SHELL_BACKGROUND]: '#334455'
+			})
+		);
 		const missingInactiveColors = colors();
 
-		assert.deepStrictEqual({ initiallyInactive, active, anotherWindowActive, missingInactiveColors }, {
-			initiallyInactive: { title: 'rgb(34, 51, 68)', shell: '#445566' },
-			active: { title: 'rgb(17, 34, 51)', shell: '#334455' },
-			anotherWindowActive: { title: 'rgb(34, 51, 68)', shell: '#445566' },
-			missingInactiveColors: { title: 'rgb(17, 34, 51)', shell: '#334455' },
-		});
+		assert.deepStrictEqual(
+			{ initiallyInactive, active, anotherWindowActive, missingInactiveColors },
+			{
+				initiallyInactive: { title: 'rgb(34, 51, 68)', shell: '#445566' },
+				active: { title: 'rgb(17, 34, 51)', shell: '#334455' },
+				anotherWindowActive: { title: 'rgb(34, 51, 68)', shell: '#445566' },
+				missingInactiveColors: { title: 'rgb(17, 34, 51)', shell: '#334455' }
+			}
+		);
 	});
 
 	test('uses title bar foreground colors for action toolbar icons', () => {
@@ -221,10 +270,13 @@ suite('TitlebarPart colors', () => {
 		titlebar.classList.add('inactive');
 		const inactive = mainWindow.getComputedStyle(icon).color;
 
-		assert.deepStrictEqual({ active, inactive }, {
-			active: 'rgb(17, 34, 51)',
-			inactive: 'rgb(68, 85, 102)',
-		});
+		assert.deepStrictEqual(
+			{ active, inactive },
+			{
+				active: 'rgb(17, 34, 51)',
+				inactive: 'rgb(68, 85, 102)'
+			}
+		);
 	});
 
 	test('updates inactive title bar opacity from menubar focus state', () => {
@@ -241,20 +293,27 @@ suite('TitlebarPart colors', () => {
 		const focusStateEmitter = store.add(new Emitter<boolean>());
 		const instantiationService = workbenchInstantiationService(undefined, store);
 		instantiationService.stub(IContextMenuService, new TestContextMenuService());
-		instantiationService.stub(IWorkbenchLayoutService, new class extends TestLayoutService {
-			override getContainer(): HTMLElement { return workbench; }
-		}());
-		instantiationService.stubInstance(WindowTitle, { dispose() { } });
+		instantiationService.stub(
+			IWorkbenchLayoutService,
+			new (class extends TestLayoutService {
+				override getContainer(): HTMLElement {
+					return workbench;
+				}
+			})()
+		);
+		instantiationService.stubInstance(WindowTitle, { dispose() {} });
 		instantiationService.stubInstance(CustomMenubarControl, {
 			onVisibilityChange: Event.None,
 			onFocusStateChange: focusStateEmitter.event,
-			create(parent) { return parent; },
-			dispose() { },
+			create(parent) {
+				return parent;
+			},
+			dispose() {}
 		});
 
-		const groups = new class extends mock<IEditorGroupsContainer>() {
+		const groups = new (class extends mock<IEditorGroupsContainer>() {
 			override onDidChangeEditorPartOptions = Event.None;
-		}();
+		})();
 		const part = store.add(instantiationService.createInstance(TestTitlebarPart, Parts.TITLEBAR_PART, mainWindow, groups));
 
 		store.add(toDisposable(() => workbench.remove()));
@@ -264,7 +323,7 @@ suite('TitlebarPart colors', () => {
 
 		const state = () => ({
 			focused: titlebar.classList.contains('menubar-focused'),
-			opacity: mainWindow.getComputedStyle(titlebarContainer).opacity,
+			opacity: mainWindow.getComputedStyle(titlebarContainer).opacity
 		});
 		const initial = state();
 		focusStateEmitter.fire(true);
@@ -280,14 +339,17 @@ suite('TitlebarPart colors', () => {
 		focusStateEmitter.fire(true);
 		const afterUninstallEvent = state();
 
-		assert.deepStrictEqual({ initial, focused, blurred, refocused, uninstalled, afterUninstallEvent }, {
-			initial: { focused: false, opacity: '0.6' },
-			focused: { focused: true, opacity: '1' },
-			blurred: { focused: false, opacity: '0.6' },
-			refocused: { focused: true, opacity: '1' },
-			uninstalled: { focused: false, opacity: '0.6' },
-			afterUninstallEvent: { focused: false, opacity: '0.6' },
-		});
+		assert.deepStrictEqual(
+			{ initial, focused, blurred, refocused, uninstalled, afterUninstallEvent },
+			{
+				initial: { focused: false, opacity: '0.6' },
+				focused: { focused: true, opacity: '1' },
+				blurred: { focused: false, opacity: '0.6' },
+				refocused: { focused: true, opacity: '1' },
+				uninstalled: { focused: false, opacity: '0.6' },
+				afterUninstallEvent: { focused: false, opacity: '0.6' }
+			}
+		);
 	});
 });
 
@@ -320,57 +382,65 @@ suite('Workbench - Titlebar Part', () => {
 		updateTitleBarToolBarOverflow.call(titlebarPart);
 		const bothVisible = [centerAdjacentToolBar, updateToolBar].map(element => element.classList.contains('overflowing'));
 
-		assert.deepStrictEqual({ centerHiddenFirst, bothHidden, bothVisible }, {
-			centerHiddenFirst: [true, false],
-			bothHidden: [true, true],
-			bothVisible: [false, false],
-		});
+		assert.deepStrictEqual(
+			{ centerHiddenFirst, bothHidden, bothVisible },
+			{
+				centerHiddenFirst: [true, false],
+				bothHidden: [true, true],
+				bothVisible: [false, false]
+			}
+		);
 	});
 
 	test('compact menu is owned by the titlebar only when the activity bar is at the top, bottom or hidden', () => {
-		const config = (menuBarVisibility: string, location: string) => new TestConfigurationService({
-			window: { menuBarVisibility },
-			workbench: { activityBar: { location } }
-		});
+		const config = (menuBarVisibility: string, location: string) =>
+			new TestConfigurationService({
+				window: { menuBarVisibility },
+				workbench: { activityBar: { location } }
+			});
 		const owner = (menuBarVisibility: string, location: string) => isCompactMenuInTitlebar(config(menuBarVisibility, location));
 		// Native macOS (and native menus) force the classic menu bar, in which case nothing is compact.
 		const compactSupported = getMenuBarVisibility(config('compact', ActivityBarPosition.TOP)) === 'compact';
 
-		assert.deepStrictEqual({
-			compactTop: owner('compact', ActivityBarPosition.TOP),
-			compactDefault: owner('compact', ActivityBarPosition.DEFAULT),
-			compactBottom: owner('compact', ActivityBarPosition.BOTTOM),
-			compactHidden: owner('compact', ActivityBarPosition.HIDDEN),
-			classicTop: owner('classic', ActivityBarPosition.TOP),
-			classicBottom: owner('classic', ActivityBarPosition.BOTTOM),
-			classicHidden: owner('classic', ActivityBarPosition.HIDDEN),
-		}, {
-			compactTop: compactSupported,
-			compactDefault: false,
-			compactBottom: compactSupported,
-			compactHidden: compactSupported,
-			classicTop: false,
-			classicBottom: false,
-			classicHidden: false,
-		});
+		assert.deepStrictEqual(
+			{
+				compactTop: owner('compact', ActivityBarPosition.TOP),
+				compactDefault: owner('compact', ActivityBarPosition.DEFAULT),
+				compactBottom: owner('compact', ActivityBarPosition.BOTTOM),
+				compactHidden: owner('compact', ActivityBarPosition.HIDDEN),
+				classicTop: owner('classic', ActivityBarPosition.TOP),
+				classicBottom: owner('classic', ActivityBarPosition.BOTTOM),
+				classicHidden: owner('classic', ActivityBarPosition.HIDDEN)
+			},
+			{
+				compactTop: compactSupported,
+				compactDefault: false,
+				compactBottom: compactSupported,
+				compactHidden: compactSupported,
+				classicTop: false,
+				classicBottom: false,
+				classicHidden: false
+			}
+		);
 	});
 
 	test('custom title bar stays visible in fullscreen to host the compact menu of a hidden activity bar', () => {
-		const config = (menuBarVisibility: string, location: string) => new TestConfigurationService({
-			window: { menuBarVisibility },
-			workbench: { activityBar: { location } }
-		});
+		const config = (menuBarVisibility: string, location: string) =>
+			new TestConfigurationService({
+				window: { menuBarVisibility },
+				workbench: { activityBar: { location } }
+			});
 		const hidden = config('compact', ActivityBarPosition.HIDDEN);
 		const compactSupported = getMenuBarVisibility(hidden) === 'compact';
-		const auxiliaryWindow = new class extends mock<CodeWindow>() {
+		const auxiliaryWindow = new (class extends mock<CodeWindow>() {
 			override vscodeWindowId = mainWindow.vscodeWindowId + 1000;
-		}();
+		})();
 		const observe = () => ({
 			hidden: shouldShowCustomTitleBar(hidden, mainWindow),
 			default: shouldShowCustomTitleBar(config('compact', ActivityBarPosition.DEFAULT), mainWindow),
 			hiddenAuxiliary: shouldShowCustomTitleBar(hidden, auxiliaryWindow),
 			classicHidden: shouldShowCustomTitleBar(config('classic', ActivityBarPosition.HIDDEN), mainWindow),
-			toggleHidden: shouldShowCustomTitleBar(config('toggle', ActivityBarPosition.HIDDEN), mainWindow),
+			toggleHidden: shouldShowCustomTitleBar(config('toggle', ActivityBarPosition.HIDDEN), mainWindow)
 		});
 
 		setFullscreen(true, mainWindow);
@@ -390,7 +460,7 @@ suite('Workbench - Titlebar Part', () => {
 			default: false,
 			hiddenAuxiliary: false,
 			classicHidden: false,
-			toggleHidden: false,
+			toggleHidden: false
 		});
 	});
 
@@ -421,7 +491,7 @@ suite('Workbench - Titlebar Part', () => {
 			const { part, container } = createTitlebar(configurationService);
 
 			const states: Record<string, { owner: boolean; count: number; compact: boolean }> = {};
-			const record = (name: string) => states[name] = { owner: isCompactMenuInTitlebar(configurationService), ...menubarState(container) };
+			const record = (name: string) => (states[name] = { owner: isCompactMenuInTitlebar(configurationService), ...menubarState(container) });
 			try {
 				record('initial');
 				setSetting(configurationService, 'window.customTitleBarVisibility', 'never');
@@ -461,35 +531,49 @@ suite('Workbench - Titlebar Part', () => {
 				fullscreen: released,
 				exitFullscreen: owned,
 				fullscreenAgain: released,
-				exitFullscreenAgain: owned,
+				exitFullscreenAgain: owned
 			});
 		});
 	}
 
-	function createTitlebar(configurationService: TestConfigurationService, partCtor: typeof BrowserTitlebarPart = BrowserTitlebarPart, configure?: (instantiationService: TestInstantiationService) => void) {
+	function createTitlebar(
+		configurationService: TestConfigurationService,
+		partCtor: typeof BrowserTitlebarPart = BrowserTitlebarPart,
+		configure?: (instantiationService: TestInstantiationService) => void
+	) {
 		const root = document.createElement('div');
 		const instantiationService = workbenchInstantiationService(undefined, store);
 		instantiationService.stub(IConfigurationService, configurationService);
 		instantiationService.stub(IHostService, new TestHostService());
 		instantiationService.stub(IContextMenuService, new TestContextMenuService());
-		instantiationService.stub(IWorkbenchLayoutService, new class extends TestLayoutService {
-			override getContainer(): HTMLElement { return root; }
-		}());
+		instantiationService.stub(
+			IWorkbenchLayoutService,
+			new (class extends TestLayoutService {
+				override getContainer(): HTMLElement {
+					return root;
+				}
+			})()
+		);
 		stubMenubarServices(instantiationService);
 		instantiationService.stub(IActivityService, new TestActivityService());
 		// Render the activity actions as plain items: their real view items need account services.
-		instantiationService.stub(IActionViewItemService, new class extends mock<IActionViewItemService>() {
-			override readonly onDidChange = Event.None;
-			override lookUp(_menu: unknown, id: unknown): IActionViewItemFactory | undefined {
-				return id === ACCOUNTS_ACTIVITY_ID || id === GLOBAL_ACTIVITY_ID ? (action, options) => new ActionViewItem(undefined, action, options) : undefined;
-			}
-		}());
-		instantiationService.stubInstance(WindowTitle, { dispose() { } });
+		instantiationService.stub(
+			IActionViewItemService,
+			new (class extends mock<IActionViewItemService>() {
+				override readonly onDidChange = Event.None;
+				override lookUp(_menu: unknown, id: unknown): IActionViewItemFactory | undefined {
+					return id === ACCOUNTS_ACTIVITY_ID || id === GLOBAL_ACTIVITY_ID
+						? (action, options) => new ActionViewItem(undefined, action, options)
+						: undefined;
+				}
+			})()
+		);
+		instantiationService.stubInstance(WindowTitle, { dispose() {} });
 		configure?.(instantiationService);
-		const groups = new class extends mock<IEditorGroupsContainer>() {
+		const groups = new (class extends mock<IEditorGroupsContainer>() {
 			override onDidChangeEditorPartOptions = Event.None;
 			override partOptions = { editorActionsLocation: EditorActionsLocation.DEFAULT, showTabs: EditorTabsMode.MULTIPLE } as IEditorPartOptions;
-		}();
+		})();
 		const part = instantiationService.createInstance(partCtor, Parts.TITLEBAR_PART, mainWindow, groups);
 		const container = document.createElement('div');
 		part.create(container);
@@ -549,48 +633,62 @@ suite('Workbench - Titlebar Part', () => {
 			compactTopThird: titlebarCompact,
 			compactBottom: titlebarCompact,
 			compactHidden: titlebarCompact,
-			compactDefaultAgain: compactSupported ? none : classic,
+			compactDefaultAgain: compactSupported ? none : classic
 		});
 	});
 
-	test('updates the layout control as its submenus change, so that their dropdowns do not show entries that are gone', () => runWithFakedTimers({ useFakeTimers: true }, async () => {
-		const layoutsMenu = new MenuId('TestLayoutControlSubmenu');
-		store.add(MenuRegistry.appendMenuItem(MenuId.LayoutControlMenu, { submenu: layoutsMenu, title: 'Layouts', group: 'navigation' }));
-		store.add(MenuRegistry.appendMenuItem(layoutsMenu, { command: { id: 'test.layout.default', title: 'Default' }, order: 1 }));
-		const debugEntry = store.add(MenuRegistry.appendMenuItem(layoutsMenu, { command: { id: 'test.layout.debug', title: 'Debug' }, order: 2 }));
-		const { part } = createTitlebar(new TestConfigurationService({ window: { menuBarVisibility: 'hidden' } }), BrowserTitlebarPart, instantiationService => {
-			// The layout control comes from the menu registry, the other menus of the title bar stay as stubbed
-			instantiationService.stub(IContextKeyService, store.add(new ContextKeyService(instantiationService.get(IConfigurationService))));
-			const menuService = store.add(instantiationService.createInstance(MenuService));
-			const otherMenus = instantiationService.get(IMenuService);
-			instantiationService.stub(IMenuService, new class extends TestMenuService {
-				override createMenu(id: MenuId, contextKeyService: IContextKeyService, options?: IMenuCreateOptions): IMenu {
-					return id === MenuId.LayoutControlMenu ? menuService.createMenu(id, contextKeyService, options) : otherMenus.createMenu(id, contextKeyService, options);
+	test('updates the layout control as its submenus change, so that their dropdowns do not show entries that are gone', () =>
+		runWithFakedTimers({ useFakeTimers: true }, async () => {
+			const layoutsMenu = new MenuId('TestLayoutControlSubmenu');
+			store.add(MenuRegistry.appendMenuItem(MenuId.LayoutControlMenu, { submenu: layoutsMenu, title: 'Layouts', group: 'navigation' }));
+			store.add(MenuRegistry.appendMenuItem(layoutsMenu, { command: { id: 'test.layout.default', title: 'Default' }, order: 1 }));
+			const debugEntry = store.add(MenuRegistry.appendMenuItem(layoutsMenu, { command: { id: 'test.layout.debug', title: 'Debug' }, order: 2 }));
+			const { part } = createTitlebar(
+				new TestConfigurationService({ window: { menuBarVisibility: 'hidden' } }),
+				BrowserTitlebarPart,
+				instantiationService => {
+					// The layout control comes from the menu registry, the other menus of the title bar stay as stubbed
+					instantiationService.stub(IContextKeyService, store.add(new ContextKeyService(instantiationService.get(IConfigurationService))));
+					const menuService = store.add(instantiationService.createInstance(MenuService));
+					const otherMenus = instantiationService.get(IMenuService);
+					instantiationService.stub(
+						IMenuService,
+						new (class extends TestMenuService {
+							override createMenu(id: MenuId, contextKeyService: IContextKeyService, options?: IMenuCreateOptions): IMenu {
+								return id === MenuId.LayoutControlMenu
+									? menuService.createMenu(id, contextKeyService, options)
+									: otherMenus.createMenu(id, contextKeyService, options);
+							}
+						})()
+					);
 				}
-			}());
-		});
-		const layouts = () => {
-			const toolBar = Reflect.get(part, 'actionToolBar') as WorkbenchToolBar;
-			const actions = Array.from({ length: toolBar.getItemsLength() }, (_, index) => toolBar.getItemAction(index));
-			const layoutControl = actions.find((action): action is SubmenuItemAction => action instanceof SubmenuItemAction && action.item.submenu === layoutsMenu);
-			return layoutControl?.actions.map(action => action.label);
-		};
-		const initial = layouts();
+			);
+			const layouts = () => {
+				const toolBar = Reflect.get(part, 'actionToolBar') as WorkbenchToolBar;
+				const actions = Array.from({ length: toolBar.getItemsLength() }, (_, index) => toolBar.getItemAction(index));
+				const layoutControl = actions.find(
+					(action): action is SubmenuItemAction => action instanceof SubmenuItemAction && action.item.submenu === layoutsMenu
+				);
+				return layoutControl?.actions.map(action => action.label);
+			};
+			const initial = layouts();
 
-		// Another window deletes the layout Debug and creates the layout Review, while the title bar keeps its menu, which rebuilds and
-		// reports the change, each after a delay
-		debugEntry.dispose();
-		store.add(MenuRegistry.appendMenuItem(layoutsMenu, { command: { id: 'test.layout.review', title: 'Review' }, order: 3 }));
-		await timeout(200);
-		const changed = layouts();
-		part.dispose();
+			// Another window deletes the layout Debug and creates the layout Review, while the title bar keeps its menu, which rebuilds and
+			// reports the change, each after a delay
+			debugEntry.dispose();
+			store.add(MenuRegistry.appendMenuItem(layoutsMenu, { command: { id: 'test.layout.review', title: 'Review' }, order: 3 }));
+			await timeout(200);
+			const changed = layouts();
+			part.dispose();
 
-		assert.deepStrictEqual({ initial, changed }, { initial: ['Default', 'Debug'], changed: ['Default', 'Review'] });
-	}));
+			assert.deepStrictEqual({ initial, changed }, { initial: ['Default', 'Debug'], changed: ['Default', 'Review'] });
+		}));
 
 	test('does not install a custom menu bar when the platform does not support one', () => {
 		class UnsupportedTitlebarPart extends BrowserTitlebarPart {
-			protected override get supportsCustomMenubar(): boolean { return false; }
+			protected override get supportsCustomMenubar(): boolean {
+				return false;
+			}
 		}
 		const configurationService = new TestConfigurationService({
 			window: { menuBarVisibility: 'classic' },
@@ -603,10 +701,13 @@ suite('Workbench - Titlebar Part', () => {
 		const compactTop = menubarState(container);
 		part.dispose();
 
-		assert.deepStrictEqual({ initial, compactTop }, {
-			initial: { count: 0, compact: false },
-			compactTop: { count: 0, compact: false },
-		});
+		assert.deepStrictEqual(
+			{ initial, compactTop },
+			{
+				initial: { count: 0, compact: false },
+				compactTop: { count: 0, compact: false }
+			}
+		);
 	});
 
 	for (const location of [ActivityBarPosition.TOP, ActivityBarPosition.BOTTOM, ActivityBarPosition.HIDDEN]) {
@@ -631,7 +732,7 @@ suite('Workbench - Titlebar Part', () => {
 				const result = {
 					opened: !!holder,
 					opensLeftward: holder?.style.left === 'auto',
-					opensDownward: holder?.style.top === `${title?.getBoundingClientRect().top}px`,
+					opensDownward: holder?.style.top === `${title?.getBoundingClientRect().top}px`
 				};
 
 				assert.deepStrictEqual(result, { opened: true, opensLeftward: false, opensDownward: true });
@@ -680,23 +781,26 @@ suite('Workbench - Titlebar Part', () => {
 		const menubarSubmenu = appendSubmenu(appendSubmenu(menubarHolder));
 		const zoomOf = (element: HTMLElement) => mainWindow.getComputedStyle(element).getPropertyValue('zoom');
 
-		assert.deepStrictEqual({
-			primaryWidth: Math.round(primary.getBoundingClientRect().width),
-			dropdownWidth: Math.round(dropdown.getBoundingClientRect().width),
-			shadowHostZoom: zoomOf(shadowHost),
-			contextViewZoom: zoomOf(contextView),
-			nestedContextViewSubmenuZooms: [zoomOf(contextViewSubmenu.parentElement!), zoomOf(contextViewSubmenu)],
-			menubarHolderZoom: zoomOf(menubarHolder),
-			nestedMenubarSubmenuZooms: [zoomOf(menubarSubmenu.parentElement!), zoomOf(menubarSubmenu)],
-		}, {
-			primaryWidth: 25,
-			dropdownWidth: 20,
-			shadowHostZoom: '0.8',
-			contextViewZoom: '0.8',
-			nestedContextViewSubmenuZooms: ['1', '1'],
-			menubarHolderZoom: '0.8',
-			nestedMenubarSubmenuZooms: ['1', '1'],
-		});
+		assert.deepStrictEqual(
+			{
+				primaryWidth: Math.round(primary.getBoundingClientRect().width),
+				dropdownWidth: Math.round(dropdown.getBoundingClientRect().width),
+				shadowHostZoom: zoomOf(shadowHost),
+				contextViewZoom: zoomOf(contextView),
+				nestedContextViewSubmenuZooms: [zoomOf(contextViewSubmenu.parentElement!), zoomOf(contextViewSubmenu)],
+				menubarHolderZoom: zoomOf(menubarHolder),
+				nestedMenubarSubmenuZooms: [zoomOf(menubarSubmenu.parentElement!), zoomOf(menubarSubmenu)]
+			},
+			{
+				primaryWidth: 25,
+				dropdownWidth: 20,
+				shadowHostZoom: '0.8',
+				contextViewZoom: '0.8',
+				nestedContextViewSubmenuZooms: ['1', '1'],
+				menubarHolderZoom: '0.8',
+				nestedMenubarSubmenuZooms: ['1', '1']
+			}
+		);
 	});
 });
 
@@ -704,7 +808,7 @@ function createMeasuredElement(clientWidth: () => number, scrollWidth: () => num
 	const element = mainWindow.document.createElement('div');
 	Object.defineProperties(element, {
 		clientWidth: { get: clientWidth },
-		scrollWidth: { get: scrollWidth },
+		scrollWidth: { get: scrollWidth }
 	});
 	return element;
 }

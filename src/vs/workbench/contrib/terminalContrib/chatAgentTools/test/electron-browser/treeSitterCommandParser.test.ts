@@ -29,9 +29,12 @@ suite('TreeSitterCommandParser', () => {
 		const fileSystemProvider = new TestIPCFileSystemProvider();
 		store.add(fileService.registerProvider(Schemas.file, fileSystemProvider));
 
-		instantiationService = workbenchInstantiationService({
-			fileService: () => fileService,
-		}, store);
+		instantiationService = workbenchInstantiationService(
+			{
+				fileService: () => fileService
+			},
+			store
+		);
 
 		const treeSitterLibraryService = store.add(instantiationService.createInstance(TreeSitterLibraryService));
 		treeSitterLibraryService.isTest = true;
@@ -53,23 +56,26 @@ suite('TreeSitterCommandParser', () => {
 			test('commands with semicolons', () => t('cd /tmp; ls; pwd', ['cd /tmp', 'ls', 'pwd']));
 			test('pipe chains', () => t('cat file.txt | grep pattern | sort | uniq', ['cat file.txt', 'grep pattern', 'sort', 'uniq']));
 			test('commands with subshells', () => t('echo $(date +%Y) && ls', ['echo $(date +%Y)', 'date +%Y', 'ls']));
-			test('complex quoting', () => t('echo "hello && world" && echo \'test\'', ['echo "hello && world"', 'echo \'test\'']));
+			test('complex quoting', () => t('echo "hello && world" && echo \'test\'', ['echo "hello && world"', `echo 'test'`]));
 			test('escaped characters', () => t('echo hello\\ world && ls', ['echo hello\\ world', 'ls']));
 			test('background commands', () => t('sleep 10 & echo done', ['sleep 10', 'echo done']));
 			test('variable assignments', () => t('VAR=value command1 && echo $VAR', ['VAR=value command1', 'echo $VAR']));
 			test('redirections', () => t('echo hello > file.txt && cat < file.txt', ['echo hello', 'cat']));
 			test('arithmetic expansion', () => t('echo $((1 + 2)) && ls', ['echo $((1 + 2))', 'ls']));
-			test('nested command substitution', () => t('echo $(cat $(echo file.txt)) && ls', ['echo $(cat $(echo file.txt))', 'cat $(echo file.txt)', 'echo file.txt', 'ls']));
+			test('nested command substitution', () =>
+				t('echo $(cat $(echo file.txt)) && ls', ['echo $(cat $(echo file.txt))', 'cat $(echo file.txt)', 'echo file.txt', 'ls']));
 			test('mixed operators', () => t('cmd1 && cmd2 || cmd3; cmd4 | cmd5 & cmd6', ['cmd1', 'cmd2', 'cmd3', 'cmd4', 'cmd5', 'cmd6']));
 			test('parameter expansion', () => t('echo ${VAR:-default} && echo ${#VAR}', ['echo ${VAR:-default}', 'echo ${#VAR}']));
-			test('process substitution', () => t('diff <(sort file1) <(sort file2) && echo done', ['diff <(sort file1) <(sort file2)', 'sort file1', 'sort file2', 'echo done']));
+			test('process substitution', () =>
+				t('diff <(sort file1) <(sort file2) && echo done', ['diff <(sort file1) <(sort file2)', 'sort file1', 'sort file2', 'echo done']));
 			test('brace expansion', () => t('echo {a,b,c}.txt && ls', ['echo {a,b,c}.txt', 'ls']));
 			test('tilde expansion', () => t('cd ~/Documents && ls ~/.bashrc', ['cd ~/Documents', 'ls ~/.bashrc']));
 
 			suite('control flow and structures', () => {
 				test('if-then-else', () => t('if [ -f file.txt ]; then cat file.txt; else echo "not found"; fi', ['cat file.txt', 'echo "not found"']));
 				test('simple iteration', () => t('for file in *.txt; do cat "$file"; done', ['cat "$file"']));
-				test('function declaration and call', () => t('function test_func() { echo "inside function"; } && test_func', ['echo "inside function"', 'test_func']));
+				test('function declaration and call', () =>
+					t('function test_func() { echo "inside function"; } && test_func', ['echo "inside function"', 'test_func']));
 				test('heredoc with commands', () => t('cat << EOF\nhello\nworld\nEOF\necho done', ['cat', 'echo done']));
 				test('while loop', () => t('while read line; do echo "$line"; done < file.txt', ['read line', 'echo "$line"']));
 				test('case statement', () => t('case $var in pattern1) echo "match1" ;; pattern2) echo "match2" ;; esac', ['echo "match1"', 'echo "match2"']));
@@ -90,58 +96,71 @@ suite('TreeSitterCommandParser', () => {
 				test('only operators', () => t('&& || ;', []));
 				test('nested quotes', () => t('echo "outer \"inner\" outer" && ls', ['echo "outer \"inner\" outer"', 'ls']));
 				test('incomplete escape sequences', () => t('echo hello\\ && ls', ['echo hello\\ ', 'ls']));
-				test('mixed quote types', () => t('echo "hello \`world\`" && echo \'test\'', ['echo "hello \`world\`"', 'world', 'echo \'test\'']));
-				test('deeply nested structures', () => t('echo $(echo $(echo $(echo nested))) && ls', ['echo $(echo $(echo $(echo nested)))', 'echo $(echo $(echo nested))', 'echo $(echo nested)', 'echo nested', 'ls']));
+				test('mixed quote types', () => t('echo "hello \`world\`" && echo \'test\'', ['echo "hello \`world\`"', 'world', `echo 'test'`]));
+				test('deeply nested structures', () =>
+					t('echo $(echo $(echo $(echo nested))) && ls', [
+						'echo $(echo $(echo $(echo nested)))',
+						'echo $(echo $(echo nested))',
+						'echo $(echo nested)',
+						'echo nested',
+						'ls'
+					]));
 				test('unicode command names', () => t('测试命令 && echo done', ['测试命令', 'echo done']));
 				test('multi-line', () => t('echo a\necho b', ['echo a', 'echo b']));
 			});
 
 			// TODO: These should be common but the pwsh grammar doesn't handle && yet https://github.com/microsoft/vscode/issues/272704
 			suite('real-world scenarios', () => {
-				test('complex Docker commands', () => t('docker run -it --rm -v $(pwd):/app ubuntu:latest bash -c "cd /app && npm install && npm test"', ['docker run -it --rm -v $(pwd):/app ubuntu:latest bash -c "cd /app && npm install && npm test"', 'pwd']));
-				test('Git workflow commands', () => t('git add . && git commit -m "Update feature" && git push origin main', [
-					'git add .',
-					'git commit -m "Update feature"',
-					'git push origin main'
-				]));
-				test('npm/yarn workflow commands', () => t('npm ci && npm run build && npm test && npm run lint', [
-					'npm ci',
-					'npm run build',
-					'npm test',
-					'npm run lint'
-				]));
-				test('build system commands', () => t('make clean && make -j$(nproc) && make install PREFIX=/usr/local', [
-					'make clean',
-					'make -j$(nproc)',
-					'nproc',
-					'make install PREFIX=/usr/local'
-				]));
-				test('deployment script', () => t('rsync -avz --delete src/ user@server:/path/ && ssh user@server "systemctl restart service" && echo "Deployed successfully"', [
-					'rsync -avz --delete src/ user@server:/path/',
-					'ssh user@server "systemctl restart service"',
-					'echo "Deployed successfully"'
-				]));
-				test('database backup script', () => t('mysqldump -u user -p database > backup_$(date +%Y%m%d).sql && gzip backup_$(date +%Y%m%d).sql && echo "Backup complete"', [
-					'mysqldump -u user -p database',
-					'date +%Y%m%d',
-					'gzip backup_$(date +%Y%m%d).sql',
-					'date +%Y%m%d',
-					'echo "Backup complete"'
-				]));
-				test('log analysis pipeline', () => t('tail -f /var/log/app.log | grep ERROR | while read line; do echo "$(date): $line" >> error.log; done', [
-					'tail -f /var/log/app.log',
-					'grep ERROR',
-					'read line',
-					'echo "$(date): $line"',
-					'date'
-				]));
-				test('conditional installation', () => t('which docker || (curl -fsSL https://get.docker.com | sh && systemctl enable docker) && docker --version', [
-					'which docker',
-					'curl -fsSL https://get.docker.com',
-					'sh',
-					'systemctl enable docker',
-					'docker --version'
-				]));
+				test('complex Docker commands', () =>
+					t('docker run -it --rm -v $(pwd):/app ubuntu:latest bash -c "cd /app && npm install && npm test"', [
+						'docker run -it --rm -v $(pwd):/app ubuntu:latest bash -c "cd /app && npm install && npm test"',
+						'pwd'
+					]));
+				test('Git workflow commands', () =>
+					t('git add . && git commit -m "Update feature" && git push origin main', [
+						'git add .',
+						'git commit -m "Update feature"',
+						'git push origin main'
+					]));
+				test('npm/yarn workflow commands', () =>
+					t('npm ci && npm run build && npm test && npm run lint', ['npm ci', 'npm run build', 'npm test', 'npm run lint']));
+				test('build system commands', () =>
+					t('make clean && make -j$(nproc) && make install PREFIX=/usr/local', [
+						'make clean',
+						'make -j$(nproc)',
+						'nproc',
+						'make install PREFIX=/usr/local'
+					]));
+				test('deployment script', () =>
+					t('rsync -avz --delete src/ user@server:/path/ && ssh user@server "systemctl restart service" && echo "Deployed successfully"', [
+						'rsync -avz --delete src/ user@server:/path/',
+						'ssh user@server "systemctl restart service"',
+						'echo "Deployed successfully"'
+					]));
+				test('database backup script', () =>
+					t('mysqldump -u user -p database > backup_$(date +%Y%m%d).sql && gzip backup_$(date +%Y%m%d).sql && echo "Backup complete"', [
+						'mysqldump -u user -p database',
+						'date +%Y%m%d',
+						'gzip backup_$(date +%Y%m%d).sql',
+						'date +%Y%m%d',
+						'echo "Backup complete"'
+					]));
+				test('log analysis pipeline', () =>
+					t('tail -f /var/log/app.log | grep ERROR | while read line; do echo "$(date): $line" >> error.log; done', [
+						'tail -f /var/log/app.log',
+						'grep ERROR',
+						'read line',
+						'echo "$(date): $line"',
+						'date'
+					]));
+				test('conditional installation', () =>
+					t('which docker || (curl -fsSL https://get.docker.com | sh && systemctl enable docker) && docker --version', [
+						'which docker',
+						'curl -fsSL https://get.docker.com',
+						'sh',
+						'systemctl enable docker',
+						'docker --version'
+					]));
 			});
 		});
 
@@ -153,13 +172,16 @@ suite('TreeSitterCommandParser', () => {
 
 			test('simple commands', () => t('Get-ChildItem -Path C:\\', ['Get-ChildItem -Path C:\\']));
 			test('commands with semicolons', () => t('Get-Date; Get-Location; Write-Host "done"', ['Get-Date', 'Get-Location', 'Write-Host "done"']));
-			test('pipeline commands', () => t('Get-Process | Where-Object {$_.CPU -gt 100} | Sort-Object CPU', ['Get-Process ', 'Where-Object {$_.CPU -gt 100} ', 'Sort-Object CPU']));
+			test('pipeline commands', () =>
+				t('Get-Process | Where-Object {$_.CPU -gt 100} | Sort-Object CPU', ['Get-Process ', 'Where-Object {$_.CPU -gt 100} ', 'Sort-Object CPU']));
 			test('command substitution', () => t('Write-Host $(Get-Date) ; Get-Location', ['Write-Host $(Get-Date)', 'Get-Date', 'Get-Location']));
-			test('complex parameters', () => t('Get-ChildItem -Path "C:\\Program Files" -Recurse -Include "*.exe"', ['Get-ChildItem -Path "C:\\Program Files" -Recurse -Include "*.exe"']));
+			test('complex parameters', () =>
+				t('Get-ChildItem -Path "C:\\Program Files" -Recurse -Include "*.exe"', ['Get-ChildItem -Path "C:\\Program Files" -Recurse -Include "*.exe"']));
 			test('splatting', () => t('$params = @{Path="C:\\"; Recurse=$true}; Get-ChildItem @params', ['Get-ChildItem @params']));
 			test('here-strings', () => t('Write-Host @"\nhello\nworld\n"@ ; Get-Date', ['Write-Host @"\nhello\nworld\n"@', 'Get-Date']));
 			test('method calls', () => t('"hello".ToUpper() ; Get-Date', ['Get-Date']));
-			test('complex quoting', () => t('Write-Host "She said `"Hello`"" ; Write-Host \'Single quotes\'', ['Write-Host "She said `"Hello`""', 'Write-Host \'Single quotes\'']));
+			test('complex quoting', () =>
+				t('Write-Host "She said `"Hello`"" ; Write-Host \'Single quotes\'', ['Write-Host "She said `"Hello`""', `Write-Host 'Single quotes'`]));
 			test('array operations', () => t('$arr = @(1,2,3); $arr | ForEach-Object { $_ * 2 }', ['ForEach-Object { $_ * 2 }']));
 			test('hashtable operations', () => t('$hash = @{key="value"}; Write-Host $hash.key', ['Write-Host $hash.key']));
 			test('type casting', () => t('[int]"123" + [int]"456" ; Write-Host "done"', ['Write-Host "done"']));
@@ -171,16 +193,36 @@ suite('TreeSitterCommandParser', () => {
 
 			suite('Control flow and structures', () => {
 				test('logical and', () => t('Test-Path "file.txt" -and Get-Content "file.txt"', ['Test-Path "file.txt" -and Get-Content "file.txt"']));
-				test('foreach with script block', () => t('ForEach-Object { Write-Host $_.Name } ; Get-Date', ['ForEach-Object { Write-Host $_.Name }', 'Write-Host $_.Name', 'Get-Date']));
-				test('if-else', () => t('if (Test-Path "file.txt") { Get-Content "file.txt" } else { Write-Host "not found" }', ['Test-Path "file.txt"', 'Get-Content "file.txt"', 'Write-Host "not found"']));
-				test('error handling', () => t('try { Get-Content "file.txt" } catch { Write-Error "failed" }', ['Get-Content "file.txt"', 'Write-Error "failed"']));
+				test('foreach with script block', () =>
+					t('ForEach-Object { Write-Host $_.Name } ; Get-Date', ['ForEach-Object { Write-Host $_.Name }', 'Write-Host $_.Name', 'Get-Date']));
+				test('if-else', () =>
+					t('if (Test-Path "file.txt") { Get-Content "file.txt" } else { Write-Host "not found" }', [
+						'Test-Path "file.txt"',
+						'Get-Content "file.txt"',
+						'Write-Host "not found"'
+					]));
+				test('error handling', () =>
+					t('try { Get-Content "file.txt" } catch { Write-Error "failed" }', ['Get-Content "file.txt"', 'Write-Error "failed"']));
 				test('switch statement', () => t('switch ($var) { 1 { "one" } 2 { "two" } default { "other" } } ; Get-Date', ['Get-Date']));
 				test('do-while loop', () => t('do { Write-Host $i; $i++ } while ($i -lt 5) ; Get-Date', ['Write-Host $i', 'Get-Date']));
 				test('for loop', () => t('for ($i=0; $i -lt 5; $i++) { Write-Host $i } ; Get-Date', ['Write-Host $i', 'Get-Date']));
 				test('foreach loop with range', () => t('foreach ($i in 1..5) { Write-Host $i } ; Get-Date', ['1..5', 'Write-Host $i', 'Get-Date']));
-				test('break and continue', () => t('while ($true) { if ($condition) { break } ; Write-Host "running" } ; Get-Date', ['Write-Host "running"', 'Get-Date']));
-				test('nested try-catch-finally', () => t('try { try { Get-Content "file" } catch { throw } } catch { Write-Error "outer" } finally { Write-Host "cleanup" }', ['Get-Content "file"', 'Write-Error "outer"', 'Write-Host "cleanup"']));
-				test('parallel processing', () => t('1..10 | ForEach-Object -Parallel { Start-Sleep 1; Write-Host $_ } ; Get-Date', ['1..10 ', 'ForEach-Object -Parallel { Start-Sleep 1; Write-Host $_ }', 'Start-Sleep 1', 'Write-Host $_', 'Get-Date']));
+				test('break and continue', () =>
+					t('while ($true) { if ($condition) { break } ; Write-Host "running" } ; Get-Date', ['Write-Host "running"', 'Get-Date']));
+				test('nested try-catch-finally', () =>
+					t('try { try { Get-Content "file" } catch { throw } } catch { Write-Error "outer" } finally { Write-Host "cleanup" }', [
+						'Get-Content "file"',
+						'Write-Error "outer"',
+						'Write-Host "cleanup"'
+					]));
+				test('parallel processing', () =>
+					t('1..10 | ForEach-Object -Parallel { Start-Sleep 1; Write-Host $_ } ; Get-Date', [
+						'1..10 ',
+						'ForEach-Object -Parallel { Start-Sleep 1; Write-Host $_ }',
+						'Start-Sleep 1',
+						'Write-Host $_',
+						'Get-Date'
+					]));
 			});
 
 			// https://github.com/microsoft/vscode/issues/294010
@@ -193,13 +235,11 @@ suite('TreeSitterCommandParser', () => {
 				test('double-dash flag with value containing pipe', () => t('git log --format="a|b"', ['git log --format="a|b"']));
 				test('double-dash flag with single-quoted value', () => t(`git log --format='%h|%s'`, [`git log --format='%h|%s'`]));
 				test('multiple flag=value arguments', () => t('git log --format="%h" --date=short HEAD -1', ['git log --format="%h" --date=short HEAD -1']));
-				test('chained git log with format containing pipes', () => t(
-					'git log --format="%h|%s|%an|%ad" --date=short dff523fc450 -1; git log --format="%h|%s|%an|%ad" --date=short 0a541d056d3 -1',
-					[
+				test('chained git log with format containing pipes', () =>
+					t('git log --format="%h|%s|%an|%ad" --date=short dff523fc450 -1; git log --format="%h|%s|%an|%ad" --date=short 0a541d056d3 -1', [
 						'git log --format="%h|%s|%an|%ad" --date=short dff523fc450 -1',
-						'git log --format="%h|%s|%an|%ad" --date=short 0a541d056d3 -1',
-					]
-				));
+						'git log --format="%h|%s|%an|%ad" --date=short 0a541d056d3 -1'
+					]));
 			});
 		});
 
@@ -226,77 +266,80 @@ suite('TreeSitterCommandParser', () => {
 				'declare -x FOO=bar && git status',
 				'typeset FOO=bar && git status',
 				'readonly FOO=bar && git status',
-				'local FOO=bar && git status',
+				'local FOO=bar && git status'
 			];
-			deepStrictEqual(await Promise.all(commandLines.map(commandLine => parser.extractAutoApprovalSubCommands(TreeSitterCommandParserLanguage.Bash, commandLine))), commandLines.map(() => ({
-				subCommands: ['git status'],
-				hasUnanalyzableSyntax: true,
-			})));
+			deepStrictEqual(
+				await Promise.all(commandLines.map(commandLine => parser.extractAutoApprovalSubCommands(TreeSitterCommandParserLanguage.Bash, commandLine))),
+				commandLines.map(() => ({
+					subCommands: ['git status'],
+					hasUnanalyzableSyntax: true
+				}))
+			);
 		});
 
 		test('preserves bash command assignments and arguments', async () => {
-			deepStrictEqual(await Promise.all([
-				parser.extractAutoApprovalSubCommands(TreeSitterCommandParserLanguage.Bash, 'FOO=bar git status'),
-				parser.extractAutoApprovalSubCommands(TreeSitterCommandParserLanguage.Bash, 'make install PREFIX=/usr/local'),
-			]), [
-				{ subCommands: ['FOO=bar git status'], hasUnanalyzableSyntax: false },
-				{ subCommands: ['make install PREFIX=/usr/local'], hasUnanalyzableSyntax: false },
-			]);
+			deepStrictEqual(
+				await Promise.all([
+					parser.extractAutoApprovalSubCommands(TreeSitterCommandParserLanguage.Bash, 'FOO=bar git status'),
+					parser.extractAutoApprovalSubCommands(TreeSitterCommandParserLanguage.Bash, 'make install PREFIX=/usr/local')
+				]),
+				[
+					{ subCommands: ['FOO=bar git status'], hasUnanalyzableSyntax: false },
+					{ subCommands: ['make install PREFIX=/usr/local'], hasUnanalyzableSyntax: false }
+				]
+			);
 		});
 
 		test('detects PowerShell assignments and preserves equals arguments', async () => {
-			deepStrictEqual(await Promise.all([
-				parser.extractAutoApprovalSubCommands(TreeSitterCommandParserLanguage.PowerShell, '$env:FOO="bar"; git status'),
-				parser.extractAutoApprovalSubCommands(TreeSitterCommandParserLanguage.PowerShell, '[System.Environment]::SetEnvironmentVariable("FOO", "bar"); git status'),
-				parser.extractAutoApprovalSubCommands(TreeSitterCommandParserLanguage.PowerShell, 'git log --format="%h|%s" -5'),
-			]), [
-				{ subCommands: ['git status'], hasUnanalyzableSyntax: true },
-				{ subCommands: ['git status'], hasUnanalyzableSyntax: true },
-				{ subCommands: ['git log --format="%h|%s" -5'], hasUnanalyzableSyntax: false },
-			]);
+			deepStrictEqual(
+				await Promise.all([
+					parser.extractAutoApprovalSubCommands(TreeSitterCommandParserLanguage.PowerShell, '$env:FOO="bar"; git status'),
+					parser.extractAutoApprovalSubCommands(
+						TreeSitterCommandParserLanguage.PowerShell,
+						'[System.Environment]::SetEnvironmentVariable("FOO", "bar"); git status'
+					),
+					parser.extractAutoApprovalSubCommands(TreeSitterCommandParserLanguage.PowerShell, 'git log --format="%h|%s" -5')
+				]),
+				[
+					{ subCommands: ['git status'], hasUnanalyzableSyntax: true },
+					{ subCommands: ['git status'], hasUnanalyzableSyntax: true },
+					{ subCommands: ['git log --format="%h|%s" -5'], hasUnanalyzableSyntax: false }
+				]
+			);
 		});
 
 		test('marks incomplete PowerShell parses as unanalyzable for auto-approve', async () => {
 			const results = await Promise.all([
-				parser.extractAutoApprovalSubCommands(
-					TreeSitterCommandParserLanguage.PowerShell,
-					'Write-Output before; "unterminated',
-				),
-				parser.extractAutoApprovalSubCommands(
-					TreeSitterCommandParserLanguage.PowerShell,
-					'Write-Output before; `Write-Output after',
-				),
+				parser.extractAutoApprovalSubCommands(TreeSitterCommandParserLanguage.PowerShell, 'Write-Output before; "unterminated'),
+				parser.extractAutoApprovalSubCommands(TreeSitterCommandParserLanguage.PowerShell, 'Write-Output before; `Write-Output after')
 			]);
-			deepStrictEqual(results.map(result => result.hasUnanalyzableSyntax), [true, true]);
+			deepStrictEqual(
+				results.map(result => result.hasUnanalyzableSyntax),
+				[true, true]
+			);
 			ok(results.every(result => result.subCommands.some(command => /Write-Output/i.test(command))));
 		});
 
 		test('marks PowerShell method invocations as unanalyzable for auto-approve', async () => {
 			const results = await Promise.all([
+				parser.extractAutoApprovalSubCommands(TreeSitterCommandParserLanguage.PowerShell, 'Write-Output ([Math]::Max(1, 2))'),
+				parser.extractAutoApprovalSubCommands(TreeSitterCommandParserLanguage.PowerShell, '[Math]::Max(1, 2) | Out-String'),
 				parser.extractAutoApprovalSubCommands(
 					TreeSitterCommandParserLanguage.PowerShell,
-					'Write-Output ([Math]::Max(1, 2))',
-				),
-				parser.extractAutoApprovalSubCommands(
-					TreeSitterCommandParserLanguage.PowerShell,
-					'[Math]::Max(1, 2) | Out-String',
-				),
-				parser.extractAutoApprovalSubCommands(
-					TreeSitterCommandParserLanguage.PowerShell,
-					`Out-String -InputObject ([scriptblock]::Create('Write-Output ok').Invoke())`,
-				),
+					`Out-String -InputObject ([scriptblock]::Create('Write-Output ok').Invoke())`
+				)
 			]);
-			deepStrictEqual(results.map(result => result.hasUnanalyzableSyntax), [true, true, true]);
+			deepStrictEqual(
+				results.map(result => result.hasUnanalyzableSyntax),
+				[true, true, true]
+			);
 		});
 
 		test('keeps clean PowerShell commands analyzable', async () => {
-			const result = await parser.extractAutoApprovalSubCommands(
-				TreeSitterCommandParserLanguage.PowerShell,
-				'Get-ChildItem -Recurse',
-			);
+			const result = await parser.extractAutoApprovalSubCommands(TreeSitterCommandParserLanguage.PowerShell, 'Get-ChildItem -Recurse');
 			deepStrictEqual(result, {
 				subCommands: ['Get-ChildItem -Recurse'],
-				hasUnanalyzableSyntax: false,
+				hasUnanalyzableSyntax: false
 			});
 		});
 	});
@@ -307,38 +350,23 @@ suite('TreeSitterCommandParser', () => {
 			deepStrictEqual(result, expectedCommands);
 		}
 
-		test('extracts bash command details for git commit', () => t(
-			TreeSitterCommandParserLanguage.Bash,
-			'git commit -S -m "Update feature"',
-			[{ keyword: 'git', args: ['commit', '-S', '-m', 'Update feature'] }]
-		));
+		test('extracts bash command details for git commit', () =>
+			t(TreeSitterCommandParserLanguage.Bash, 'git commit -S -m "Update feature"', [{ keyword: 'git', args: ['commit', '-S', '-m', 'Update feature'] }]));
 
-		test('preserves git global options before commit', () => t(
-			TreeSitterCommandParserLanguage.Bash,
-			'git -C repo commit -m test',
-			[{ keyword: 'git', args: ['-C', 'repo', 'commit', '-m', 'test'] }]
-		));
+		test('preserves git global options before commit', () =>
+			t(TreeSitterCommandParserLanguage.Bash, 'git -C repo commit -m test', [{ keyword: 'git', args: ['-C', 'repo', 'commit', '-m', 'test'] }]));
 
-		test('skips leading variable assignments', () => t(
-			TreeSitterCommandParserLanguage.Bash,
-			'GIT_EDITOR=true git commit -m test',
-			[{ keyword: 'git', args: ['commit', '-m', 'test'] }]
-		));
+		test('skips leading variable assignments', () =>
+			t(TreeSitterCommandParserLanguage.Bash, 'GIT_EDITOR=true git commit -m test', [{ keyword: 'git', args: ['commit', '-m', 'test'] }]));
 
-		test('does not extract quoted command text as a command', () => t(
-			TreeSitterCommandParserLanguage.Bash,
-			'echo "git commit"',
-			[{ keyword: 'echo', args: ['git commit'] }]
-		));
+		test('does not extract quoted command text as a command', () =>
+			t(TreeSitterCommandParserLanguage.Bash, 'echo "git commit"', [{ keyword: 'echo', args: ['git commit'] }]));
 
-		test('extracts each command in a compound command', () => t(
-			TreeSitterCommandParserLanguage.Bash,
-			'git status && git commit -m test',
-			[
+		test('extracts each command in a compound command', () =>
+			t(TreeSitterCommandParserLanguage.Bash, 'git status && git commit -m test', [
 				{ keyword: 'git', args: ['status'] },
-				{ keyword: 'git', args: ['commit', '-m', 'test'] },
-			]
-		));
+				{ keyword: 'git', args: ['commit', '-m', 'test'] }
+			]));
 
 		test('applies the Git runtime policy for common command formats', async () => {
 			for (const commandLine of [
@@ -351,21 +379,29 @@ suite('TreeSitterCommandParser', () => {
 				'env --unset=HOME git status',
 				'env HOME=/tmp git status',
 				'env -i -- git status',
-				'/usr/bin/env -u HOME /usr/bin/git status',
+				'/usr/bin/env -u HOME /usr/bin/git status'
 			]) {
 				const commands = await parser.extractCommands(TreeSitterCommandParserLanguage.Bash, commandLine);
 				deepStrictEqual(commands, [{ keyword: 'git', args: ['status'] }], commandLine);
 				for (const os of [OperatingSystem.Linux, OperatingSystem.Macintosh]) {
-					const allowRead = getTerminalSandboxReadAllowListForCommands(os, commands.map(command => command.keyword), commands);
+					const allowRead = getTerminalSandboxReadAllowListForCommands(
+						os,
+						commands.map(command => command.keyword),
+						commands
+					);
 					ok(allowRead.includes('~/.gitconfig'), `${commandLine} should apply the Git read policy on ${os}`);
 					ok(allowRead.includes('~/.gnupg'), `${commandLine} should apply the GnuPG read policy on ${os}`);
-					deepStrictEqual(getTerminalSandboxRuntimeConfigurationForCommands(os, commands), {
-						network: { allowAllUnixSockets: true },
-						filesystem: {
-							allowRead: ['~/.gnupg'],
-							allowWrite: ['~/.gnupg'],
+					deepStrictEqual(
+						getTerminalSandboxRuntimeConfigurationForCommands(os, commands),
+						{
+							network: { allowAllUnixSockets: true },
+							filesystem: {
+								allowRead: ['~/.gnupg'],
+								allowWrite: ['~/.gnupg']
+							}
 						},
-					}, `${commandLine} on ${os}`);
+						`${commandLine} on ${os}`
+					);
 				}
 			}
 		});
@@ -383,7 +419,7 @@ suite('TreeSitterCommandParser', () => {
 		test('mixed operators - && and ;', () => t('echo hello && echo world ; echo done', ['&&']));
 		test('no && operators', () => t('Get-Date ; Get-Location', []));
 		test('&& in string literal should not match', () => t('Write-Host "test && test"', []));
-		test('&& in single quotes should not match', () => t('Write-Host \'test && test\'', []));
+		test('&& in single quotes should not match', () => t(`Write-Host 'test && test'`, []));
 		test('&& with complex commands', () => t('Get-ChildItem -Path C:\\ && Set-Location C:\\Users', ['&&']));
 		test('&& with parameters', () => t('Get-Process -Name notepad && Stop-Process -Name notepad', ['&&']));
 		test('&& with pipeline inside', () => t('Get-Process | Where-Object {$_.Name -eq "notepad"} && Write-Host "Found"', ['&&']));
@@ -427,10 +463,14 @@ suite('TreeSitterCommandParser', () => {
 			test('build and test', () => t('dotnet build && dotnet test && dotnet publish', ['&&', '&&']));
 			test('file operations', () => t('New-Item -Type File "test.txt" && Add-Content "test.txt" "hello" && Get-Content "test.txt"', ['&&', '&&']));
 			test('service management', () => t('Stop-Service spooler && Set-Service spooler -StartupType Manual && Start-Service spooler', ['&&', '&&']));
-			test('registry operations', () => t('New-Item -Path "HKCU:\\Software\\Test" && Set-ItemProperty -Path "HKCU:\\Software\\Test" -Name "Value" -Value "Data"', ['&&']));
+			test('registry operations', () =>
+				t('New-Item -Path "HKCU:\\Software\\Test" && Set-ItemProperty -Path "HKCU:\\Software\\Test" -Name "Value" -Value "Data"', ['&&']));
 			test('module import and usage', () => t('Import-Module ActiveDirectory && Get-ADUser -Filter *', ['&&']));
 			test('remote operations', () => t('Enter-PSSession -ComputerName server && Get-Process && Exit-PSSession', ['&&', '&&']));
-			test('scheduled task', () => t('Register-ScheduledTask -TaskName "MyTask" -Action (New-ScheduledTaskAction -Execute "powershell.exe") && Start-ScheduledTask "MyTask"', ['&&']));
+			test('scheduled task', () =>
+				t('Register-ScheduledTask -TaskName "MyTask" -Action (New-ScheduledTaskAction -Execute "powershell.exe") && Start-ScheduledTask "MyTask"', [
+					'&&'
+				]));
 		});
 	});
 
@@ -448,7 +488,7 @@ suite('TreeSitterCommandParser', () => {
 			test('combined stdout and stderr', () => t('command > output.txt 2>&1', ['output.txt']));
 			test('here document', () => t('cat > file.txt << EOF\nhello\nworld\nEOF', ['file.txt']));
 			test('quoted filenames', () => t('echo hello > "file with spaces.txt"', ['"file with spaces.txt"']));
-			test('single quoted filenames', () => t('echo hello > \'file.txt\'', ['\'file.txt\'']));
+			test('single quoted filenames', () => t(`echo hello > 'file.txt'`, [`'file.txt'`]));
 			test('variable in filename', () => t('echo hello > $HOME/file.txt', ['$HOME/file.txt']));
 			test('command substitution in filename', () => t('echo hello > $(date +%Y%m%d).log', ['$(date +%Y%m%d).log']));
 			test('tilde expansion in filename', () => t('echo hello > ~/file.txt', ['~/file.txt']));
@@ -459,11 +499,13 @@ suite('TreeSitterCommandParser', () => {
 			test('append with error redirection', () => t('command >> output.log 2>> error.log', ['output.log', 'error.log']));
 
 			suite('complex scenarios', () => {
-				test('multiple commands with redirections', () => t('echo first > file1.txt; echo second > file2.txt; echo third > file3.txt', ['file1.txt', 'file2.txt', 'file3.txt']));
+				test('multiple commands with redirections', () =>
+					t('echo first > file1.txt; echo second > file2.txt; echo third > file3.txt', ['file1.txt', 'file2.txt', 'file3.txt']));
 				test('pipeline with redirection', () => t('cat input.txt | grep pattern > output.txt', ['output.txt']));
 				test('redirection in subshell', () => t('(echo hello; echo world) > combined.txt', ['combined.txt']));
 				test('redirection with background job', () => t('long_command > output.txt &', ['output.txt']));
-				test('conditional redirection', () => t('test -f input.txt && cat input.txt > output.txt || echo "not found" > error.txt', ['output.txt', 'error.txt']));
+				test('conditional redirection', () =>
+					t('test -f input.txt && cat input.txt > output.txt || echo "not found" > error.txt', ['output.txt', 'error.txt']));
 				test('loop with redirection', () => t('for file in *.txt; do cat "$file" >> combined.txt; done', ['combined.txt']));
 				test('function with redirection', () => t('function backup() { cp "$1" > backup_"$1"; }', ['backup_"$1"']));
 			});
@@ -496,7 +538,7 @@ suite('TreeSitterCommandParser', () => {
 			test('information redirection', () => t('Write-Information "test" 6> info.log', ['info.log']));
 			test('all streams redirection', () => t('Get-Process *> all.log', ['all.log']));
 			test('quoted filenames', () => t('Write-Host "hello" > "file with spaces.txt"', ['"file with spaces.txt"']));
-			test('single quoted filenames', () => t('Write-Host "hello" > \'file.txt\'', ['\'file.txt\'']));
+			test('single quoted filenames', () => t('Write-Host "hello" > \'file.txt\'', [`'file.txt'`]));
 			test('variable in filename', () => t('Write-Host "hello" > $env:TEMP\\file.txt', ['$env:TEMP\\file.txt']));
 			test('subexpression in filename', () => t('Write-Host "hello" > $(Get-Date -Format "yyyyMMdd").log', ['$(Get-Date -Format "yyyyMMdd").log']));
 			test('Windows path', () => t('Write-Host "hello" > C:\\temp\\file.txt', ['C:\\temp\\file.txt']));
@@ -505,12 +547,19 @@ suite('TreeSitterCommandParser', () => {
 
 			suite('complex scenarios', () => {
 				test('pipeline with redirection', () => t('Get-Process | Where-Object {$_.CPU -gt 100} > processes.txt', ['processes.txt']));
-				test('multiple streams to different files', () => t('Get-Content missing.txt > output.txt 2> error.txt 3> warning.txt', ['output.txt', 'error.txt', 'warning.txt']));
+				test('multiple streams to different files', () =>
+					t('Get-Content missing.txt > output.txt 2> error.txt 3> warning.txt', ['output.txt', 'error.txt', 'warning.txt']));
 				test('redirection in script block', () => t('ForEach-Object { Write-Host $_.Name > names.txt }', ['names.txt']));
-				test('conditional redirection', () => t('if (Test-Path "file.txt") { Get-Content "file.txt" > output.txt } else { Write-Host "not found" > error.txt }', ['output.txt', 'error.txt']));
-				test('try-catch with redirection', () => t('try { Get-Content "file.txt" > output.txt } catch { $_.Exception.Message > error.txt }', ['output.txt', 'error.txt']));
+				test('conditional redirection', () =>
+					t('if (Test-Path "file.txt") { Get-Content "file.txt" > output.txt } else { Write-Host "not found" > error.txt }', [
+						'output.txt',
+						'error.txt'
+					]));
+				test('try-catch with redirection', () =>
+					t('try { Get-Content "file.txt" > output.txt } catch { $_.Exception.Message > error.txt }', ['output.txt', 'error.txt']));
 				test('foreach loop with redirection', () => t('foreach ($file in Get-ChildItem) { $file.Name >> filelist.txt }', ['filelist.txt']));
-				test('switch with redirection', () => t('switch ($var) { 1 { "one" > output1.txt } 2 { "two" > output2.txt } }', ['output1.txt', 'output2.txt']));
+				test('switch with redirection', () =>
+					t('switch ($var) { 1 { "one" > output1.txt } 2 { "two" > output2.txt } }', ['output1.txt', 'output2.txt']));
 			});
 
 			suite('edge cases', () => {
@@ -527,11 +576,15 @@ suite('TreeSitterCommandParser', () => {
 			suite('real-world scenarios', () => {
 				test('logging script output', () => t('Get-EventLog -LogName System -Newest 100 > system_events.log', ['system_events.log']));
 				test('error logging', () => t('Start-Process -FilePath "nonexistent.exe" 2> process_errors.log', ['process_errors.log']));
-				test('backup script with logging', () => t('Copy-Item -Path "source/*" -Destination "backup/" -Recurse > backup.log 2> backup_errors.log', ['backup.log', 'backup_errors.log']));
+				test('backup script with logging', () =>
+					t('Copy-Item -Path "source/*" -Destination "backup/" -Recurse > backup.log 2> backup_errors.log', ['backup.log', 'backup_errors.log']));
 				test('system information export', () => t('Get-ComputerInfo | Out-String > system_info.txt', ['system_info.txt']));
-				test('service status report', () => t('Get-Service | Where-Object {$_.Status -eq "Running"} | Select-Object Name, Status > running_services.csv', ['running_services.csv']));
-				test('registry export', () => t('Get-ItemProperty -Path "HKLM:\\Software\\Microsoft\\Windows\\CurrentVersion" > registry_info.txt', ['registry_info.txt']));
-				test('process monitoring', () => t('while ($true) { Get-Process | Measure-Object WorkingSet -Sum >> memory_usage.log; Start-Sleep 60 }', ['memory_usage.log']));
+				test('service status report', () =>
+					t('Get-Service | Where-Object {$_.Status -eq "Running"} | Select-Object Name, Status > running_services.csv', ['running_services.csv']));
+				test('registry export', () =>
+					t('Get-ItemProperty -Path "HKLM:\\Software\\Microsoft\\Windows\\CurrentVersion" > registry_info.txt', ['registry_info.txt']));
+				test('process monitoring', () =>
+					t('while ($true) { Get-Process | Measure-Object WorkingSet -Sum >> memory_usage.log; Start-Sleep 60 }', ['memory_usage.log']));
 			});
 		});
 	});

@@ -13,14 +13,14 @@ export class McpDevModeDebuggingNode extends McpDevModeDebugging {
 	constructor(
 		@IDebugService debugService: IDebugService,
 		@ICommandService commandService: ICommandService,
-		@INativeHostService private readonly _nativeHostService: INativeHostService,
+		@INativeHostService private readonly _nativeHostService: INativeHostService
 	) {
 		super(debugService, commandService);
 	}
 
 	protected override async ensureListeningOnPort(port: number): Promise<void> {
 		const deadline = Date.now() + 30_000;
-		while (await this._nativeHostService.isPortFree(port) && Date.now() < deadline) {
+		while ((await this._nativeHostService.isPortFree(port)) && Date.now() < deadline) {
 			await timeout(50);
 		}
 	}

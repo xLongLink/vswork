@@ -37,22 +37,53 @@ import { CellDiffInfo } from '../../../notebook/browser/diff/notebookDiffViewMod
 import { getNotebookEditorFromEditorPane } from '../../../notebook/browser/notebookBrowser.js';
 import { NotebookCellTextModel } from '../../../notebook/common/model/notebookCellTextModel.js';
 import { NotebookTextModel } from '../../../notebook/common/model/notebookTextModel.js';
-import { CellEditType, ICellDto2, ICellEditOperation, ICellReplaceEdit, IResolvedNotebookEditorModel, NotebookCellsChangeType, NotebookSetting, NotebookTextModelChangedEvent, TransientOptions } from '../../../notebook/common/notebookCommon.js';
+import {
+	CellEditType,
+	ICellDto2,
+	ICellEditOperation,
+	ICellReplaceEdit,
+	IResolvedNotebookEditorModel,
+	NotebookCellsChangeType,
+	NotebookSetting,
+	NotebookTextModelChangedEvent,
+	TransientOptions
+} from '../../../notebook/common/notebookCommon.js';
 import { computeDiff } from '../../../notebook/common/notebookDiff.js';
 import { INotebookEditorModelResolverService } from '../../../notebook/common/notebookEditorModelResolverService.js';
 import { INotebookLoggingService } from '../../../notebook/common/notebookLoggingService.js';
 import { INotebookService } from '../../../notebook/common/notebookService.js';
 import { INotebookEditorWorkerService } from '../../../notebook/common/services/notebookWorkerService.js';
 import { IChatService } from '../../common/chatService/chatService.js';
-import { ChatEditKind, IModifiedEntryTelemetryInfo, IModifiedFileEntryEditorIntegration, ISnapshotEntry, ModifiedFileEntryState } from '../../common/editing/chatEditingService.js';
+import {
+	ChatEditKind,
+	IModifiedEntryTelemetryInfo,
+	IModifiedFileEntryEditorIntegration,
+	ISnapshotEntry,
+	ModifiedFileEntryState
+} from '../../common/editing/chatEditingService.js';
 import { IChatEditMetadata, IChatResponseModel } from '../../common/model/chatModel.js';
 import { AbstractChatEditingModifiedFileEntry } from './chatEditingModifiedFileEntry.js';
-import { createSnapshot, deserializeSnapshot, getNotebookSnapshotFileURI, restoreSnapshot, SnapshotComparer } from './notebook/chatEditingModifiedNotebookSnapshot.js';
+import {
+	createSnapshot,
+	deserializeSnapshot,
+	getNotebookSnapshotFileURI,
+	restoreSnapshot,
+	SnapshotComparer
+} from './notebook/chatEditingModifiedNotebookSnapshot.js';
 import { ChatEditingNewNotebookContentEdits } from './notebook/chatEditingNewNotebookContentEdits.js';
 import { ChatEditingNotebookCellEntry } from './notebook/chatEditingNotebookCellEntry.js';
 import { ChatEditingNotebookDiffEditorIntegration, ChatEditingNotebookEditorIntegration } from './notebook/chatEditingNotebookEditorIntegration.js';
 import { ChatEditingNotebookFileSystemProvider } from './notebook/chatEditingNotebookFileSystemProvider.js';
-import { adjustCellDiffAndOriginalModelBasedOnCellAddDelete, adjustCellDiffAndOriginalModelBasedOnCellMovements, adjustCellDiffForKeepingAnInsertedCell, adjustCellDiffForRevertingADeletedCell, adjustCellDiffForRevertingAnInsertedCell, calculateNotebookRewriteRatio, getCorrespondingOriginalCellIndex, isTransientIPyNbExtensionEvent } from './notebook/helpers.js';
+import {
+	adjustCellDiffAndOriginalModelBasedOnCellAddDelete,
+	adjustCellDiffAndOriginalModelBasedOnCellMovements,
+	adjustCellDiffForKeepingAnInsertedCell,
+	adjustCellDiffForRevertingADeletedCell,
+	adjustCellDiffForRevertingAnInsertedCell,
+	calculateNotebookRewriteRatio,
+	getCorrespondingOriginalCellIndex,
+	isTransientIPyNbExtensionEvent
+} from './notebook/helpers.js';
 import { countChanges, ICellDiffInfo, sortCellChanges } from './notebook/notebookCellChanges.js';
 
 const SnapshotLanguageId = 'VSCodeChatNotebookSnapshotLanguage';
@@ -101,14 +132,27 @@ export class ChatEditingModifiedNotebookEntry extends AbstractChatEditingModifie
 	 */
 	private readonly editedCells = new ResourceSet();
 
-	public static async create(uri: URI, _multiDiffEntryDelegate: { collapse: (transaction: ITransaction | undefined) => void }, telemetryInfo: IModifiedEntryTelemetryInfo, chatKind: ChatEditKind, initialContent: string | undefined, instantiationService: IInstantiationService): Promise<AbstractChatEditingModifiedFileEntry> {
+	public static async create(
+		uri: URI,
+		_multiDiffEntryDelegate: { collapse: (transaction: ITransaction | undefined) => void },
+		telemetryInfo: IModifiedEntryTelemetryInfo,
+		chatKind: ChatEditKind,
+		initialContent: string | undefined,
+		instantiationService: IInstantiationService
+	): Promise<AbstractChatEditingModifiedFileEntry> {
 		return instantiationService.invokeFunction(async accessor => {
 			const notebookService = accessor.get(INotebookService);
 			const resolver = accessor.get(INotebookEditorModelResolverService);
 			const configurationServie = accessor.get(IConfigurationService);
 			const resourceRef: IReference<IResolvedNotebookEditorModel> = await resolver.resolve(uri);
 			const notebook = resourceRef.object.notebook;
-			const originalUri = getNotebookSnapshotFileURI(telemetryInfo.sessionResource, telemetryInfo.requestId, generateUuid(), notebook.uri.scheme === Schemas.untitled ? `/${notebook.uri.path}` : notebook.uri.path, notebook.viewType);
+			const originalUri = getNotebookSnapshotFileURI(
+				telemetryInfo.sessionResource,
+				telemetryInfo.requestId,
+				generateUuid(),
+				notebook.uri.scheme === Schemas.untitled ? `/${notebook.uri.path}` : notebook.uri.path,
+				notebook.viewType
+			);
 			const [options, buffer] = await Promise.all([
 				notebookService.withNotebookDataProvider(resourceRef.object.notebook.notebookType),
 				notebookService.createNotebookTextDocumentSnapshot(notebook.uri, SnapshotContext.Backup, CancellationToken.None).then(s => streamToBuffer(s))
@@ -140,7 +184,16 @@ export class ChatEditingModifiedNotebookEntry extends AbstractChatEditingModifie
 				resourceRef.object.notebook.applyEdits(edits, true, undefined, () => undefined, undefined, false);
 				originalRef.object.notebook.applyEdits(edits, true, undefined, () => undefined, undefined, false);
 			}
-			const instance = instantiationService.createInstance(ChatEditingModifiedNotebookEntry, resourceRef, originalRef, _multiDiffEntryDelegate, options.serializer.options, telemetryInfo, chatKind, initialContent);
+			const instance = instantiationService.createInstance(
+				ChatEditingModifiedNotebookEntry,
+				resourceRef,
+				originalRef,
+				_multiDiffEntryDelegate,
+				options.serializer.options,
+				telemetryInfo,
+				chatKind,
+				initialContent
+			);
 			instance._register(disposables);
 			return instance;
 		});
@@ -167,9 +220,20 @@ export class ChatEditingModifiedNotebookEntry extends AbstractChatEditingModifie
 		@INotebookEditorWorkerService private readonly notebookEditorWorkerService: INotebookEditorWorkerService,
 		@INotebookLoggingService private readonly loggingService: INotebookLoggingService,
 		@INotebookEditorModelResolverService private readonly notebookResolver: INotebookEditorModelResolverService,
-		@IAiEditTelemetryService aiEditTelemetryService: IAiEditTelemetryService,
+		@IAiEditTelemetryService aiEditTelemetryService: IAiEditTelemetryService
 	) {
-		super(modifiedResourceRef.object.notebook.uri, telemetryInfo, kind, configurationService, fileConfigService, chatService, fileService, undoRedoService, instantiationService, aiEditTelemetryService);
+		super(
+			modifiedResourceRef.object.notebook.uri,
+			telemetryInfo,
+			kind,
+			configurationService,
+			fileConfigService,
+			chatService,
+			fileService,
+			undoRedoService,
+			instantiationService,
+			aiEditTelemetryService
+		);
 		this.initialContentComparer = new SnapshotComparer(initialContent);
 		this.modifiedModel = this._register(modifiedResourceRef).object.notebook;
 		this.originalModel = this._register(originalResourceRef).object.notebook;
@@ -290,7 +354,9 @@ export class ChatEditingModifiedNotebookEntry extends AbstractChatEditingModifie
 								}
 								const index = change[0] + i;
 								const internalId = generateCellHash(cell.uri);
-								const edits: ICellEditOperation[] = [{ editType: CellEditType.PartialInternalMetadata, index, internalMetadata: { internalId } }];
+								const edits: ICellEditOperation[] = [
+									{ editType: CellEditType.PartialInternalMetadata, index, internalMetadata: { internalId } }
+								];
 								this.modifiedModel.applyEdits(edits, true, undefined, () => undefined, undefined, false);
 								cell.internalMetadata ??= {};
 								cell.internalMetadata.internalId = internalId;
@@ -298,12 +364,14 @@ export class ChatEditingModifiedNotebookEntry extends AbstractChatEditingModifie
 						});
 					});
 					event.changes.forEach(change => {
-						cellDiffs = adjustCellDiffAndOriginalModelBasedOnCellAddDelete(change,
+						cellDiffs = adjustCellDiffAndOriginalModelBasedOnCellAddDelete(
+							change,
 							cellDiffs,
 							this.modifiedModel.cells.length,
 							this.originalModel.cells.length,
 							this.originalModel.applyEdits.bind(this.originalModel),
-							this.createModifiedCellDiffInfo.bind(this));
+							this.createModifiedCellDiffInfo.bind(this)
+						);
 					});
 					this.updateCellDiffInfo(cellDiffs, undefined);
 					this.disposeDeletedCellEntries();
@@ -404,7 +472,7 @@ export class ChatEditingModifiedNotebookEntry extends AbstractChatEditingModifie
 				try {
 					await this.modifiedResourceRef.object.save({
 						reason: SaveReason.EXPLICIT,
-						force: true,
+						force: true
 					});
 				} catch {
 					// ignored
@@ -443,11 +511,18 @@ export class ChatEditingModifiedNotebookEntry extends AbstractChatEditingModifie
 	protected override _createEditorIntegration(editor: IEditorPane): IModifiedFileEntryEditorIntegration {
 		const notebookEditor = getNotebookEditorFromEditorPane(editor);
 		if (!notebookEditor && editor.getId() === NotebookTextDiffEditor.ID) {
-			const diffEditor = (editor.getControl() as INotebookTextDiffEditor);
+			const diffEditor = editor.getControl() as INotebookTextDiffEditor;
 			return this._instantiationService.createInstance(ChatEditingNotebookDiffEditorIntegration, diffEditor, this._cellsDiffInfo);
 		}
 		assertType(notebookEditor);
-		return this._instantiationService.createInstance(ChatEditingNotebookEditorIntegration, this, editor, this.modifiedModel, this.originalModel, this._cellsDiffInfo);
+		return this._instantiationService.createInstance(
+			ChatEditingNotebookEditorIntegration,
+			this,
+			editor,
+			this.modifiedModel,
+			this.originalModel,
+			this._cellsDiffInfo
+		);
 	}
 
 	protected override _resetEditsState(tx: ITransaction): void {
@@ -457,7 +532,9 @@ export class ChatEditingModifiedNotebookEntry extends AbstractChatEditingModifie
 
 	protected override _createUndoRedoElement(response: IChatResponseModel): IUndoRedoElement | undefined {
 		const request = response.session.getRequests().find(req => req.id === response.requestId);
-		const label = request?.message.text ? localize('chatNotebookEdit1', "Chat Edit: '{0}'", request.message.text) : localize('chatNotebookEdit2', "Chat Edit");
+		const label = request?.message.text
+			? localize('chatNotebookEdit1', "Chat Edit: '{0}'", request.message.text)
+			: localize('chatNotebookEdit2', 'Chat Edit');
 		const transientOptions = this.transientOptions;
 		const outputSizeLimit = this.configurationService.getValue<number>(NotebookSetting.outputBackupSizeLimit) * 1024;
 
@@ -514,13 +591,22 @@ export class ChatEditingModifiedNotebookEntry extends AbstractChatEditingModifie
 	}
 
 	private newNotebookEditGenerator?: ChatEditingNewNotebookContentEdits;
-	override async acceptAgentEdits(resource: URI, edits: (TextEdit | ICellEditOperation)[], isLastEdits: boolean, responseModel: IChatResponseModel | undefined, metadata: IChatEditMetadata): Promise<void> {
+	override async acceptAgentEdits(
+		resource: URI,
+		edits: (TextEdit | ICellEditOperation)[],
+		isLastEdits: boolean,
+		responseModel: IChatResponseModel | undefined,
+		metadata: IChatEditMetadata
+	): Promise<void> {
 		const isCellUri = resource.scheme === Schemas.vscodeNotebookCell;
 		const cell = isCellUri && this.modifiedModel.cells.find(cell => isEqual(cell.uri, resource));
 		let cellEntry: ChatEditingNotebookCellEntry | undefined;
 		if (cell) {
 			const index = this.modifiedModel.cells.indexOf(cell);
-			const entry = this._cellsDiffInfo.get().slice().find(entry => entry.modifiedCellIndex === index);
+			const entry = this._cellsDiffInfo
+				.get()
+				.slice()
+				.find(entry => entry.modifiedCellIndex === index);
 			if (!entry) {
 				// Not possible.
 				console.error('Original cell model not found');
@@ -532,37 +618,41 @@ export class ChatEditingModifiedNotebookEntry extends AbstractChatEditingModifie
 
 		// For all cells that were edited, send the `isLastEdits` flag.
 		const finishPreviousCells = async () => {
-			await Promise.all(Array.from(this.editedCells).map(async (uri) => {
-				const cell = this.modifiedModel.cells.find(cell => isEqual(cell.uri, uri));
-				const cellEntry = cell && this.cellEntryMap.get(cell.uri);
-				await cellEntry?.acceptAgentEdits([], true, responseModel, metadata);
-			}));
+			await Promise.all(
+				Array.from(this.editedCells).map(async uri => {
+					const cell = this.modifiedModel.cells.find(cell => isEqual(cell.uri, uri));
+					const cellEntry = cell && this.cellEntryMap.get(cell.uri);
+					await cellEntry?.acceptAgentEdits([], true, responseModel, metadata);
+				})
+			);
 			this.editedCells.clear();
 		};
 
 		await this._applyEdits(async () => {
-			await Promise.all(edits.map(async (edit, idx) => {
-				const last = isLastEdits && idx === edits.length - 1;
-				if (TextEdit.isTextEdit(edit)) {
-					// Possible we're getting the raw content for the notebook.
-					if (isEqual(resource, this.modifiedModel.uri)) {
-						this.newNotebookEditGenerator ??= this._instantiationService.createInstance(ChatEditingNewNotebookContentEdits, this.modifiedModel);
-						this.newNotebookEditGenerator.acceptTextEdits([edit]);
-					} else {
-						// If we get cell edits, its impossible to get text edits for the notebook uri.
-						this.newNotebookEditGenerator = undefined;
-						if (!this.editedCells.has(resource)) {
-							await finishPreviousCells();
-							this.editedCells.add(resource);
+			await Promise.all(
+				edits.map(async (edit, idx) => {
+					const last = isLastEdits && idx === edits.length - 1;
+					if (TextEdit.isTextEdit(edit)) {
+						// Possible we're getting the raw content for the notebook.
+						if (isEqual(resource, this.modifiedModel.uri)) {
+							this.newNotebookEditGenerator ??= this._instantiationService.createInstance(ChatEditingNewNotebookContentEdits, this.modifiedModel);
+							this.newNotebookEditGenerator.acceptTextEdits([edit]);
+						} else {
+							// If we get cell edits, its impossible to get text edits for the notebook uri.
+							this.newNotebookEditGenerator = undefined;
+							if (!this.editedCells.has(resource)) {
+								await finishPreviousCells();
+								this.editedCells.add(resource);
+							}
+							await cellEntry?.acceptAgentEdits([edit], last, responseModel, metadata);
 						}
-						await cellEntry?.acceptAgentEdits([edit], last, responseModel, metadata);
+					} else {
+						// If we notebook edits, its impossible to get text edits for the notebook uri.
+						this.newNotebookEditGenerator = undefined;
+						this.acceptNotebookEdit(edit);
 					}
-				} else {
-					// If we notebook edits, its impossible to get text edits for the notebook uri.
-					this.newNotebookEditGenerator = undefined;
-					this.acceptNotebookEdit(edit);
-				}
-			}));
+				})
+			);
 		});
 
 		// If the last edit for a cell was sent, then handle it
@@ -582,11 +672,14 @@ export class ChatEditingModifiedNotebookEntry extends AbstractChatEditingModifie
 			notebookEdits.forEach(edit => this.acceptNotebookEdit(edit));
 		}
 
-		transaction((tx) => {
+		transaction(tx => {
 			this._waitsForLastEdits.set(!isLastEdits, tx);
 			this._stateObs.set(ModifiedFileEntryState.Modified, tx);
 			if (!isLastEdits) {
-				const newRewriteRation = Math.max(this._rewriteRatioObs.get(), calculateNotebookRewriteRatio(this._cellsDiffInfo.get(), this.originalModel, this.modifiedModel));
+				const newRewriteRation = Math.max(
+					this._rewriteRatioObs.get(),
+					calculateNotebookRewriteRatio(this._cellsDiffInfo.get(), this.originalModel, this.modifiedModel)
+				);
 				this._rewriteRatioObs.set(Math.min(1, newRewriteRation), tx);
 			} else {
 				this.editedCells.clear();
@@ -598,7 +691,7 @@ export class ChatEditingModifiedNotebookEntry extends AbstractChatEditingModifie
 		if (isLastEdits && this._shouldAutoSave()) {
 			await this.modifiedResourceRef.object.save({
 				reason: SaveReason.AUTO,
-				skipSaveParticipants: true,
+				skipSaveParticipants: true
 			});
 		}
 	}
@@ -648,11 +741,11 @@ export class ChatEditingModifiedNotebookEntry extends AbstractChatEditingModifie
 		} else {
 			// All existing indexes are shifted by number of cells removed.
 			// And unchanged cells should be converted to deleted cells.
-			diff = sortCellChanges(this._cellsDiffInfo.get()).map((d) => {
-				if (d.type === 'unchanged' && d.modifiedCellIndex >= edit.index && d.modifiedCellIndex <= (edit.index + edit.count - 1)) {
+			diff = sortCellChanges(this._cellsDiffInfo.get()).map(d => {
+				if (d.type === 'unchanged' && d.modifiedCellIndex >= edit.index && d.modifiedCellIndex <= edit.index + edit.count - 1) {
 					return this.createDeleteCellDiffInfo(d.originalCellIndex);
 				}
-				if (d.type !== 'delete' && d.modifiedCellIndex >= (edit.index + edit.count)) {
+				if (d.type !== 'delete' && d.modifiedCellIndex >= edit.index + edit.count) {
 					d.modifiedCellIndex -= edit.count;
 					return d;
 				}
@@ -703,7 +796,6 @@ export class ChatEditingModifiedNotebookEntry extends AbstractChatEditingModifie
 		};
 
 		return unchangedCell;
-
 	}
 	createInsertedCellDiffInfo(modifiedCellIndex: number): ICellDiffInfo {
 		const cell = this.modifiedModel.cells[modifiedCellIndex];
@@ -749,7 +841,7 @@ export class ChatEditingModifiedNotebookEntry extends AbstractChatEditingModifie
 				changes,
 				identical: false,
 				moves: [],
-				quitEarly: false,
+				quitEarly: false
 			})
 		} satisfies ICellDiffInfo;
 	}
@@ -786,7 +878,7 @@ export class ChatEditingModifiedNotebookEntry extends AbstractChatEditingModifie
 				changes,
 				identical: false,
 				moves: [],
-				quitEarly: false,
+				quitEarly: false
 			})
 		} satisfies ICellDiffInfo;
 	}
@@ -795,9 +887,7 @@ export class ChatEditingModifiedNotebookEntry extends AbstractChatEditingModifie
 		let diffs: ICellDiffInfo[] = [];
 		this._applyEditsSync(() => {
 			const index = this.modifiedModel.cells.indexOf(cell);
-			diffs = adjustCellDiffForRevertingAnInsertedCell(index,
-				this._cellsDiffInfo.get(),
-				this.modifiedModel.applyEdits.bind(this.modifiedModel));
+			diffs = adjustCellDiffForRevertingAnInsertedCell(index, this._cellsDiffInfo.get(), this.modifiedModel.applyEdits.bind(this.modifiedModel));
 		});
 		this.disposeDeletedCellEntries();
 		this.updateCellDiffInfo(diffs, undefined);
@@ -859,7 +949,7 @@ export class ChatEditingModifiedNotebookEntry extends AbstractChatEditingModifie
 
 	private keepPreviouslyDeletedCell(deletedOriginalIndex: number) {
 		// Delete this cell from original as well.
-		const edit: ICellReplaceEdit = { cells: [], count: 1, editType: CellEditType.Replace, index: deletedOriginalIndex, };
+		const edit: ICellReplaceEdit = { cells: [], count: 1, editType: CellEditType.Replace, index: deletedOriginalIndex };
 		this.originalModel.applyEdits([edit], true, undefined, () => undefined, undefined, false);
 		const diffs = sortCellChanges(this._cellsDiffInfo.get())
 			.filter(d => !(d.type === 'delete' && d.originalCellIndex === deletedOriginalIndex))
@@ -867,7 +957,7 @@ export class ChatEditingModifiedNotebookEntry extends AbstractChatEditingModifie
 				if (diff.type !== 'insert' && diff.originalCellIndex > deletedOriginalIndex) {
 					return {
 						...diff,
-						originalCellIndex: diff.originalCellIndex - 1,
+						originalCellIndex: diff.originalCellIndex - 1
 					};
 				}
 				return diff;
@@ -918,17 +1008,18 @@ export class ChatEditingModifiedNotebookEntry extends AbstractChatEditingModifie
 			original,
 			current,
 			state: this.state.get(),
-			telemetryInfo: this.telemetryInfo,
+			telemetryInfo: this.telemetryInfo
 		};
 	}
 
 	override equalsSnapshot(snapshot: ISnapshotEntry | undefined): boolean {
-		return !!snapshot &&
+		return (
+			!!snapshot &&
 			isEqual(this.modifiedURI, snapshot.resource) &&
 			this.state.get() === snapshot.state &&
 			new SnapshotComparer(snapshot.original).isEqual(this.originalModel) &&
-			new SnapshotComparer(snapshot.current).isEqual(this.modifiedModel);
-
+			new SnapshotComparer(snapshot.current).isEqual(this.modifiedModel)
+		);
 	}
 
 	override async restoreFromSnapshot(snapshot: ISnapshotEntry, restoreToDisk = true): Promise<void> {
@@ -993,7 +1084,11 @@ export class ChatEditingModifiedNotebookEntry extends AbstractChatEditingModifie
 		}
 	}
 
-	getOrCreateModifiedTextFileEntryForCell(cell: NotebookCellTextModel, modifiedCellModel: ITextModel, originalCellModel: ITextModel): ChatEditingNotebookCellEntry | undefined {
+	getOrCreateModifiedTextFileEntryForCell(
+		cell: NotebookCellTextModel,
+		modifiedCellModel: ITextModel,
+		originalCellModel: ITextModel
+	): ChatEditingNotebookCellEntry | undefined {
 		let cellEntry = this.cellEntryMap.get(cell.uri);
 		if (cellEntry) {
 			return cellEntry;
@@ -1002,52 +1097,66 @@ export class ChatEditingModifiedNotebookEntry extends AbstractChatEditingModifie
 			return;
 		}
 		const disposables = new DisposableStore();
-		cellEntry = this._register(this._instantiationService.createInstance(ChatEditingNotebookCellEntry, this.modifiedResourceRef.object.resource, cell, modifiedCellModel, originalCellModel, () => this._isExternalEditInProgress, disposables));
+		cellEntry = this._register(
+			this._instantiationService.createInstance(
+				ChatEditingNotebookCellEntry,
+				this.modifiedResourceRef.object.resource,
+				cell,
+				modifiedCellModel,
+				originalCellModel,
+				() => this._isExternalEditInProgress,
+				disposables
+			)
+		);
 		this.cellEntryMap.set(cell.uri, cellEntry);
-		disposables.add(autorun(r => {
-			if (this.modifiedModel.cells.indexOf(cell) === -1) {
-				return;
-			}
-			const diffs = this.cellsDiffInfo.read(undefined).slice();
-			const index = this.modifiedModel.cells.indexOf(cell);
-			let entry = diffs.find(entry => entry.modifiedCellIndex === index);
-			if (!entry) {
-				// Not possible.
-				return;
-			}
-			const entryIndex = diffs.indexOf(entry);
-			entry.diff.set(cellEntry.diffInfo.read(r), undefined);
-			if (cellEntry.diffInfo.read(undefined).identical && entry.type === 'modified') {
-				entry = {
-					...entry,
-					type: 'unchanged',
-				};
-			}
-			if (!cellEntry.diffInfo.read(undefined).identical && entry.type === 'unchanged') {
-				entry = {
-					...entry,
-					type: 'modified',
-				};
-			}
-			diffs.splice(entryIndex, 1, { ...entry });
+		disposables.add(
+			autorun(r => {
+				if (this.modifiedModel.cells.indexOf(cell) === -1) {
+					return;
+				}
+				const diffs = this.cellsDiffInfo.read(undefined).slice();
+				const index = this.modifiedModel.cells.indexOf(cell);
+				let entry = diffs.find(entry => entry.modifiedCellIndex === index);
+				if (!entry) {
+					// Not possible.
+					return;
+				}
+				const entryIndex = diffs.indexOf(entry);
+				entry.diff.set(cellEntry.diffInfo.read(r), undefined);
+				if (cellEntry.diffInfo.read(undefined).identical && entry.type === 'modified') {
+					entry = {
+						...entry,
+						type: 'unchanged'
+					};
+				}
+				if (!cellEntry.diffInfo.read(undefined).identical && entry.type === 'unchanged') {
+					entry = {
+						...entry,
+						type: 'modified'
+					};
+				}
+				diffs.splice(entryIndex, 1, { ...entry });
 
-			transaction(tx => {
-				this.updateCellDiffInfo(diffs, tx);
-			});
-		}));
+				transaction(tx => {
+					this.updateCellDiffInfo(diffs, tx);
+				});
+			})
+		);
 
-		disposables.add(autorun(r => {
-			if (this.modifiedModel.cells.indexOf(cell) === -1) {
-				return;
-			}
+		disposables.add(
+			autorun(r => {
+				if (this.modifiedModel.cells.indexOf(cell) === -1) {
+					return;
+				}
 
-			const cellState = cellEntry.state.read(r);
-			if (cellState === ModifiedFileEntryState.Accepted) {
-				this.computeStateAfterAcceptingRejectingChanges(true);
-			} else if (cellState === ModifiedFileEntryState.Rejected) {
-				this.computeStateAfterAcceptingRejectingChanges(false);
-			}
-		}));
+				const cellState = cellEntry.state.read(r);
+				if (cellState === ModifiedFileEntryState.Accepted) {
+					this.computeStateAfterAcceptingRejectingChanges(true);
+				} else if (cellState === ModifiedFileEntryState.Rejected) {
+					this.computeStateAfterAcceptingRejectingChanges(false);
+				}
+			})
+		);
 
 		return cellEntry;
 	}

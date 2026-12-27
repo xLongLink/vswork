@@ -36,7 +36,6 @@ interface ILineExtent {
  * Following the code as the editor scrolls only takes the lines' vertical positions, which don't need rendering.
  */
 export class CommentedCodeGeometry extends Disposable {
-
 	private readonly _lineExtents = new Map<number, ILineExtent>();
 
 	constructor(
@@ -50,11 +49,13 @@ export class CommentedCodeGeometry extends Disposable {
 		this._register(_editor.onDidChangeFont(invalidate));
 		this._register(_editor.onDidChangeModelOptions(invalidate));
 		this._register(_editor.onDidLayoutChange(invalidate));
-		this._register(_editor.onDidChangeConfiguration(e => {
-			if (e.hasChanged(EditorOption.fontInfo) || e.hasChanged(EditorOption.wrappingInfo)) {
-				invalidate();
-			}
-		}));
+		this._register(
+			_editor.onDidChangeConfiguration(e => {
+				if (e.hasChanged(EditorOption.fontInfo) || e.hasChanged(EditorOption.wrappingInfo)) {
+					invalidate();
+				}
+			})
+		);
 	}
 
 	/**
@@ -228,7 +229,9 @@ export class CommentedCodeGeometry extends Disposable {
 	 * Describes the text that decorations inject into a line, which changes far less often than decorations do.
 	 */
 	private _getInjectedText(lineNumber: number): string {
-		return this._editor.getModel()!.getLineInjectedText(lineNumber)
+		return this._editor
+			.getModel()!
+			.getLineInjectedText(lineNumber)
 			.map(text => `${text.column}:${text.options.content}:${text.options.widthInEm ?? ''}:${text.options.inlineClassName ?? ''}`)
 			.join('|');
 	}
@@ -251,7 +254,6 @@ function setSvgVisibility(visible: boolean, ...elements: SVGElement[]): void {
  * code to the thread's widget. Both are drawn on an overlay that covers the code area of the editor.
  */
 export class CommentThreadConnector extends Disposable {
-
 	private readonly _domNode: HTMLElement;
 	private readonly _outline: SVGPathElement;
 	private readonly _line: SVGPathElement;

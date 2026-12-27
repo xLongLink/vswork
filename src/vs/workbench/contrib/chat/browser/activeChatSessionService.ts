@@ -30,7 +30,7 @@ export class ActiveChatSessionService extends Disposable implements IActiveChatS
 		}
 		const resource = widget.viewModel?.sessionResource;
 		const pending = widget.input.pendingDelegationTarget;
-		if (!resource || pending && pending !== getChatSessionType(resource)) {
+		if (!resource || (pending && pending !== getChatSessionType(resource))) {
 			return { sessionResource: undefined, sessionType: pending, projectRoot: this.workspaceFolders.read(reader)[0]?.uri };
 		}
 		return this.getContext(resource, reader);
@@ -39,11 +39,15 @@ export class ActiveChatSessionService extends Disposable implements IActiveChatS
 	constructor(
 		@IChatWidgetService private readonly chatWidgetService: IChatWidgetService,
 		@IWorkspaceContextService workspaceContextService: IWorkspaceContextService,
-		@IAgentHostCustomizationService private readonly agentHostCustomizationService: IAgentHostCustomizationService,
+		@IAgentHostCustomizationService private readonly agentHostCustomizationService: IAgentHostCustomizationService
 	) {
 		super();
 		this.focusedSession = observableSignalFromEvent(this, Event.any(chatWidgetService.onDidChangeFocusedSession, chatWidgetService.onDidRemoveWidget));
-		this.workspaceFolders = observableFromEvent(this, workspaceContextService.onDidChangeWorkspaceFolders, () => workspaceContextService.getWorkspace().folders);
+		this.workspaceFolders = observableFromEvent(
+			this,
+			workspaceContextService.onDidChangeWorkspaceFolders,
+			() => workspaceContextService.getWorkspace().folders
+		);
 		this.customizationsChanged = observableSignalFromEvent(this, agentHostCustomizationService.onDidChangeCustomizations);
 	}
 

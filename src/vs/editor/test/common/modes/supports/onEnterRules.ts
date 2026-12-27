@@ -11,16 +11,19 @@ export const javascriptOnEnterRules = [
 		beforeText: /^\s*\/\*\*(?!\/)([^\*]|\*(?!\/))*$/,
 		afterText: /^\s*\*\/$/,
 		action: { indentAction: IndentAction.IndentOutdent, appendText: ' * ' }
-	}, {
+	},
+	{
 		// e.g. /** ...|
 		beforeText: /^\s*\/\*\*(?!\/)([^\*]|\*(?!\/))*$/,
 		action: { indentAction: IndentAction.None, appendText: ' * ' }
-	}, {
+	},
+	{
 		// e.g.  * ...|
 		beforeText: /^(\t|[ ])*[ ]\*([ ]([^\*]|\*(?!\/))*)?$/,
 		previousLineText: /(?=^(\s*(\/\*\*|\*)).*)(?=(?!(\s*\*\/)))/,
 		action: { indentAction: IndentAction.None, appendText: '* ' }
-	}, {
+	},
+	{
 		// e.g.  */|
 		beforeText: /^(\t|[ ])*[ ]\*\/\s*$/,
 		action: { indentAction: IndentAction.None, removeText: 1 }
@@ -57,7 +60,7 @@ export const javascriptOnEnterRules = [
 		beforeText: /^.*\[[^\]]*$/,
 		afterText: /^\s*\].*$/,
 		action: { indentAction: IndentAction.IndentOutdent, appendText: '\t' }
-	},
+	}
 ];
 
 export const phpOnEnterRules = [
@@ -66,35 +69,35 @@ export const phpOnEnterRules = [
 		afterText: /^\s*\*\/$/,
 		action: {
 			indentAction: IndentAction.IndentOutdent,
-			appendText: ' * ',
+			appendText: ' * '
 		}
 	},
 	{
 		beforeText: /^\s*\/\*\*(?!\/)([^\*]|\*(?!\/))*$/,
 		action: {
 			indentAction: IndentAction.None,
-			appendText: ' * ',
+			appendText: ' * '
 		}
 	},
 	{
 		beforeText: /^(\t|(\ \ ))*\ \*(\ ([^\*]|\*(?!\/))*)?$/,
 		action: {
 			indentAction: IndentAction.None,
-			appendText: '* ',
+			appendText: '* '
 		}
 	},
 	{
 		beforeText: /^(\t|(\ \ ))*\ \*\/\s*$/,
 		action: {
 			indentAction: IndentAction.None,
-			removeText: 1,
+			removeText: 1
 		}
 	},
 	{
 		beforeText: /^(\t|(\ \ ))*\ \*[^/]*\*\/\s*$/,
 		action: {
 			indentAction: IndentAction.None,
-			removeText: 1,
+			removeText: 1
 		}
 	},
 	{
@@ -103,7 +106,7 @@ export const phpOnEnterRules = [
 		action: {
 			indentAction: IndentAction.Outdent
 		}
-	},
+	}
 ];
 
 export const cppOnEnterRules = [
@@ -118,14 +121,16 @@ export const cppOnEnterRules = [
 
 export const htmlOnEnterRules = [
 	{
-		beforeText: /<(?!(?:area|base|br|col|embed|hr|img|input|keygen|link|menuitem|meta|param|source|track|wbr))([_:\w][_:\w\-.\d]*)(?:(?:[^'"/>]|"[^"]*"|'[^']*')*?(?!\/)>)[^<]*$/i,
+		beforeText:
+			/<(?!(?:area|base|br|col|embed|hr|img|input|keygen|link|menuitem|meta|param|source|track|wbr))([_:\w][_:\w\-.\d]*)(?:(?:[^'"/>]|"[^"]*"|'[^']*')*?(?!\/)>)[^<]*$/i,
 		afterText: /^<\/([_:\w][_:\w\-.\d]*)\s*>/i,
 		action: {
 			indentAction: IndentAction.IndentOutdent
 		}
 	},
 	{
-		beforeText: /<(?!(?:area|base|br|col|embed|hr|img|input|keygen|link|menuitem|meta|param|source|track|wbr))([_:\w][_:\w\-.\d]*)(?:(?:[^'"/>]|"[^"]*"|'[^']*')*?(?!\/)>)[^<]*$/i,
+		beforeText:
+			/<(?!(?:area|base|br|col|embed|hr|img|input|keygen|link|menuitem|meta|param|source|track|wbr))([_:\w][_:\w\-.\d]*)(?:(?:[^'"/>]|"[^"]*"|'[^']*')*?(?!\/)>)[^<]*$/i,
 		action: {
 			indentAction: IndentAction.Indent
 		}
@@ -135,7 +140,8 @@ export const htmlOnEnterRules = [
 export const vbOnEnterRules = [
 	// Prevent indent after End statements and block terminators (but NOT ElseIf...Then or Else which should indent)
 	{
-		beforeText: /^\s*((End\s+(If|Sub|Function|Class|Module|Enum|Structure|Interface|Namespace|With|Select|Try|While|For|Property|Get|Set|SyncLock|Using|AddHandler|RaiseEvent|RemoveHandler|Event|Operator))|Loop|Next|Wend|Until)\b.*$/i,
+		beforeText:
+			/^\s*((End\s+(If|Sub|Function|Class|Module|Enum|Structure|Interface|Namespace|With|Select|Try|While|For|Property|Get|Set|SyncLock|Using|AddHandler|RaiseEvent|RemoveHandler|Event|Operator))|Loop|Next|Wend|Until)\b.*$/i,
 		action: {
 			indentAction: IndentAction.None
 		}

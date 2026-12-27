@@ -21,7 +21,6 @@ import { ChatInputPart } from '../../../browser/widget/input/chatInputPart.js';
 import { ChatConfiguration, CopilotHarnessIntroductionMode } from '../../../common/constants.js';
 
 suite('ChatHarnessSwitchFeedbackSurveyService', () => {
-
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 	const inputUri = URI.parse('vscode-chat-input://input-1');
 	const eventName = 'chatHarnessSwitchFeedbackSurvey';
@@ -30,16 +29,24 @@ suite('ChatHarnessSwitchFeedbackSurveyService', () => {
 		surface: 'sidebar' as const,
 		chatSessionId: 'session-1',
 		sessionType: 'agent-host-copilotcli',
-		harness: 'copilotcli',
+		harness: 'copilotcli'
 	};
 
-	function createService(options: { surveyEnabled?: boolean; feedbackEnabled?: boolean; telemetryLevel?: TelemetryLevel; hasWidget?: boolean; storageService?: IStorageService } = {}) {
+	function createService(
+		options: {
+			surveyEnabled?: boolean;
+			feedbackEnabled?: boolean;
+			telemetryLevel?: TelemetryLevel;
+			hasWidget?: boolean;
+			storageService?: IStorageService;
+		} = {}
+	) {
 		const events: { readonly eventName: string; readonly data: object | undefined }[] = [];
 		const carousels: { readonly carousel: IChatQuestionCarousel; readonly options: IChatQuestionCarouselOptions }[] = [];
 		const cleared: (string | undefined)[] = [];
 		let focusRestores = 0;
 		const configurationService = new TestConfigurationService({
-			[ChatConfiguration.HarnessSwitchFeedbackSurveyEnabled]: options.surveyEnabled ?? true,
+			[ChatConfiguration.HarnessSwitchFeedbackSurveyEnabled]: options.surveyEnabled ?? true
 		});
 		configurationService.setUserConfiguration('telemetry', { feedback: { enabled: options.feedbackEnabled ?? true } });
 
@@ -47,24 +54,24 @@ suite('ChatHarnessSwitchFeedbackSurveyService', () => {
 			input: upcastPartial<ChatInputPart>({
 				renderQuestionCarousel: (carousel: IChatQuestionCarousel, _context: undefined, carouselOptions: IChatQuestionCarouselOptions) => {
 					carousels.push({ carousel, options: carouselOptions });
-					return new class extends mock<ChatQuestionCarouselPart>() { }();
+					return new (class extends mock<ChatQuestionCarouselPart>() {})();
 				},
 				clearQuestionCarousel: (_responseId?: string, resolveId?: string) => cleared.push(resolveId),
-				focus: () => focusRestores++,
-			}),
+				focus: () => focusRestores++
+			})
 		});
-		const chatWidgetService = new class extends mock<IChatWidgetService>() {
+		const chatWidgetService = new (class extends mock<IChatWidgetService>() {
 			override readonly onDidRemoveWidget = Event.None;
 			override getWidgetByInputUri(uri: URI): IChatWidget | undefined {
 				return options.hasWidget === false || uri.toString() !== inputUri.toString() ? undefined : widget;
 			}
-		}();
-		const telemetryService = new class extends mock<ITelemetryService>() {
+		})();
+		const telemetryService = new (class extends mock<ITelemetryService>() {
 			override telemetryLevel = options.telemetryLevel ?? TelemetryLevel.USAGE;
 			override publicLog2(eventName: string, data?: object): void {
 				events.push({ eventName, data });
 			}
-		}();
+		})();
 
 		const instantiationService = store.add(new TestInstantiationService());
 		instantiationService.stub(IConfigurationService, configurationService);
@@ -73,7 +80,17 @@ suite('ChatHarnessSwitchFeedbackSurveyService', () => {
 		instantiationService.stub(IChatWidgetService, chatWidgetService);
 
 		const service = store.add(instantiationService.createInstance(ChatHarnessSwitchFeedbackSurveyService));
-		return { service, events, carousels, cleared, configurationService, telemetryService, get focusRestores() { return focusRestores; } };
+		return {
+			service,
+			events,
+			carousels,
+			cleared,
+			configurationService,
+			telemetryService,
+			get focusRestores() {
+				return focusRestores;
+			}
+		};
 	}
 
 	function getExpectedEventData(carousel: IChatQuestionCarousel) {
@@ -86,7 +103,7 @@ suite('ChatHarnessSwitchFeedbackSurveyService', () => {
 			stepIndex: undefined,
 			answerId: undefined,
 			fromHarness: 'copilot',
-			toHarness: 'local',
+			toHarness: 'local'
 		};
 	}
 
@@ -98,7 +115,7 @@ suite('ChatHarnessSwitchFeedbackSurveyService', () => {
 		const rendered = carousels[0];
 		const answers = new Map<string, IChatQuestionAnswerValue>([
 			['reason', { selectedValue: 'performance', freeformValue: 'This must not reach telemetry.' }],
-			['feedback', '  It took too long to start.  '],
+			['feedback', '  It took too long to start.  ']
 		]);
 		rendered.options.onSubmit(answers);
 		const clearedBeforeAcknowledgementDismiss = cleared.length;
@@ -106,62 +123,67 @@ suite('ChatHarnessSwitchFeedbackSurveyService', () => {
 		await Promise.resolve();
 		const commonData = getExpectedEventData(rendered.carousel);
 
-		assert.deepStrictEqual({
-			carousel: {
-				kind: rendered.carousel.kind,
-				resolveId: rendered.carousel.resolveId?.startsWith('chat.harnessSwitchFeedbackSurvey.'),
-				allowSkip: rendered.carousel.allowSkip,
-				questions: rendered.carousel.questions,
-				dismissLabel: rendered.options.dismissLabel,
-				submissionAcknowledgement: rendered.options.submissionAcknowledgement && {
-					message: rendered.options.submissionAcknowledgement.message,
-					description: rendered.options.submissionAcknowledgement.description?.value,
-					dismissLabel: rendered.options.submissionAcknowledgement.dismissLabel,
+		assert.deepStrictEqual(
+			{
+				carousel: {
+					kind: rendered.carousel.kind,
+					resolveId: rendered.carousel.resolveId?.startsWith('chat.harnessSwitchFeedbackSurvey.'),
+					allowSkip: rendered.carousel.allowSkip,
+					questions: rendered.carousel.questions,
+					dismissLabel: rendered.options.dismissLabel,
+					submissionAcknowledgement: rendered.options.submissionAcknowledgement && {
+						message: rendered.options.submissionAcknowledgement.message,
+						description: rendered.options.submissionAcknowledgement.description?.value,
+						dismissLabel: rendered.options.submissionAcknowledgement.dismissLabel
+					},
+					shouldAutoFocus: rendered.options.shouldAutoFocus,
+					shouldAutoSelectFirstOption: rendered.options.shouldAutoSelectFirstOption
 				},
-				shouldAutoFocus: rendered.options.shouldAutoFocus,
-				shouldAutoSelectFirstOption: rendered.options.shouldAutoSelectFirstOption,
+				events,
+				clearedBeforeAcknowledgementDismiss,
+				clearedAfterAcknowledgementDismiss: cleared.length,
+				focusRestores: harness.focusRestores
 			},
-			events,
-			clearedBeforeAcknowledgementDismiss,
-			clearedAfterAcknowledgementDismiss: cleared.length,
-			focusRestores: harness.focusRestores,
-		}, {
-			carousel: {
-				kind: 'questionCarousel',
-				resolveId: true,
-				allowSkip: true,
-				questions: [{
-					id: 'reason',
-					type: 'singleSelect',
-					title: 'Why did you switch harnesses?',
-					options: [
-						{ id: 'preferLocal', label: 'I prefer the Local experience', value: 'preferLocal' },
-						{ id: 'missingFeature', label: 'A feature I need was unavailable', value: 'missingFeature' },
-						{ id: 'performance', label: 'Copilot was too slow', value: 'performance' },
-						{ id: 'reliability', label: 'Copilot did not work as expected', value: 'reliability' },
-						{ id: 'other', label: 'Something else', value: 'other' },
+			{
+				carousel: {
+					kind: 'questionCarousel',
+					resolveId: true,
+					allowSkip: true,
+					questions: [
+						{
+							id: 'reason',
+							type: 'singleSelect',
+							title: 'Why did you switch harnesses?',
+							options: [
+								{ id: 'preferLocal', label: 'I prefer the Local experience', value: 'preferLocal' },
+								{ id: 'missingFeature', label: 'A feature I need was unavailable', value: 'missingFeature' },
+								{ id: 'performance', label: 'Copilot was too slow', value: 'performance' },
+								{ id: 'reliability', label: 'Copilot did not work as expected', value: 'reliability' },
+								{ id: 'other', label: 'Something else', value: 'other' }
+							],
+							allowFreeformInput: false,
+							required: true
+						}
 					],
-					allowFreeformInput: false,
-					required: true,
-				}],
-				dismissLabel: 'Dismiss Survey',
-				submissionAcknowledgement: {
-					message: 'Thanks, your feedback has been recorded.',
-					description: 'Have specific feedback? [Share it on GitHub](https://github.com/microsoft/vscode/issues).',
-					dismissLabel: 'Dismiss Feedback Acknowledgement',
+					dismissLabel: 'Dismiss Survey',
+					submissionAcknowledgement: {
+						message: 'Thanks, your feedback has been recorded.',
+						description: 'Have specific feedback? [Share it on GitHub](https://github.com/microsoft/vscode/issues).',
+						dismissLabel: 'Dismiss Feedback Acknowledgement'
+					},
+					shouldAutoFocus: true,
+					shouldAutoSelectFirstOption: false
 				},
-				shouldAutoFocus: true,
-				shouldAutoSelectFirstOption: false,
-			},
-			events: [
-				{ eventName, data: { ...commonData, kind: 'shown' } },
-				{ eventName, data: { ...commonData, kind: 'step', stepId: 'reason', stepIndex: 0, answerId: 'performance' } },
-				{ eventName, data: { ...commonData, kind: 'submitted' } },
-			],
-			clearedBeforeAcknowledgementDismiss: 0,
-			clearedAfterAcknowledgementDismiss: 1,
-			focusRestores: 1,
-		});
+				events: [
+					{ eventName, data: { ...commonData, kind: 'shown' } },
+					{ eventName, data: { ...commonData, kind: 'step', stepId: 'reason', stepIndex: 0, answerId: 'performance' } },
+					{ eventName, data: { ...commonData, kind: 'submitted' } }
+				],
+				clearedBeforeAcknowledgementDismiss: 0,
+				clearedAfterAcknowledgementDismiss: 1,
+				focusRestores: 1
+			}
+		);
 	});
 
 	test('reports only the predefined draft reason when the carousel is dismissed', async () => {
@@ -169,27 +191,32 @@ suite('ChatHarnessSwitchFeedbackSurveyService', () => {
 		const { service, events, carousels, cleared } = harness;
 		service.prompt(inputUri, context);
 		const rendered = carousels[0];
-		rendered.options.onDidDismiss?.(new Map<string, IChatQuestionAnswerValue>([
-			['reason', { selectedValue: 'preferLocal' }],
-			['feedback', 'Keep the startup flow simpler.'],
-		]));
+		rendered.options.onDidDismiss?.(
+			new Map<string, IChatQuestionAnswerValue>([
+				['reason', { selectedValue: 'preferLocal' }],
+				['feedback', 'Keep the startup flow simpler.']
+			])
+		);
 		rendered.options.onSubmit(undefined);
 		await Promise.resolve();
 		const commonData = getExpectedEventData(rendered.carousel);
 
-		assert.deepStrictEqual({
-			events,
-			cleared: cleared.length,
-			focusRestores: harness.focusRestores,
-		}, {
-			events: [
-				{ eventName, data: { ...commonData, kind: 'shown' } },
-				{ eventName, data: { ...commonData, kind: 'step', stepId: 'reason', stepIndex: 0, answerId: 'preferLocal' } },
-				{ eventName, data: { ...commonData, kind: 'dismissed' } },
-			],
-			cleared: 1,
-			focusRestores: 1,
-		});
+		assert.deepStrictEqual(
+			{
+				events,
+				cleared: cleared.length,
+				focusRestores: harness.focusRestores
+			},
+			{
+				events: [
+					{ eventName, data: { ...commonData, kind: 'shown' } },
+					{ eventName, data: { ...commonData, kind: 'step', stepId: 'reason', stepIndex: 0, answerId: 'preferLocal' } },
+					{ eventName, data: { ...commonData, kind: 'dismissed' } }
+				],
+				cleared: 1,
+				focusRestores: 1
+			}
+		);
 	});
 
 	for (const answerId of ['preferLocal', 'missingFeature', 'performance', 'reliability', 'other']) {
@@ -206,7 +233,7 @@ suite('ChatHarnessSwitchFeedbackSurveyService', () => {
 			assert.deepStrictEqual(events, [
 				{ eventName, data: { ...commonData, kind: 'shown' } },
 				{ eventName, data: { ...commonData, kind: 'step', stepId: 'reason', stepIndex: 0, answerId } },
-				{ eventName, data: { ...commonData, kind: 'submitted' } },
+				{ eventName, data: { ...commonData, kind: 'submitted' } }
 			]);
 		});
 	}
@@ -216,22 +243,24 @@ suite('ChatHarnessSwitchFeedbackSurveyService', () => {
 			'arbitrary feedback',
 			{ selectedValue: 'unknown reason' },
 			{ freeformValue: 'arbitrary feedback' },
-			{ selectedValues: ['preferLocal'] },
+			{ selectedValues: ['preferLocal'] }
 		];
 		for (const reason of invalidReasons) {
 			const { service, events, carousels } = createService();
 			service.prompt(inputUri, context);
 			const rendered = carousels[0];
-			rendered.options.onSubmit(new Map<string, IChatQuestionAnswerValue>([
-				['reason', reason],
-				['feedback', 'private feedback'],
-				['unexpected', 'unrelated answer'],
-			]));
+			rendered.options.onSubmit(
+				new Map<string, IChatQuestionAnswerValue>([
+					['reason', reason],
+					['feedback', 'private feedback'],
+					['unexpected', 'unrelated answer']
+				])
+			);
 			const commonData = getExpectedEventData(rendered.carousel);
 
 			assert.deepStrictEqual(events, [
 				{ eventName, data: { ...commonData, kind: 'shown' } },
-				{ eventName, data: { ...commonData, kind: 'submitted' } },
+				{ eventName, data: { ...commonData, kind: 'submitted' } }
 			]);
 		}
 	});
@@ -252,25 +281,28 @@ suite('ChatHarnessSwitchFeedbackSurveyService', () => {
 		const missingInput = createService({ hasWidget: false });
 		missingInput.service.prompt(inputUri, context);
 
-		assert.deepStrictEqual({
-			experimentOff: experimentOff.carousels.length,
-			introductionOff: introductionOff.carousels.length,
-			feedbackOff: feedbackOff.carousels.length,
-			telemetryOff: telemetryOff.carousels.length,
-			errorTelemetry: errorTelemetry.carousels.length,
-			crashTelemetry: crashTelemetry.carousels.length,
-			missingInput: missingInput.carousels.length,
-			suppressedEvents: [experimentOff, feedbackOff, telemetryOff, errorTelemetry, crashTelemetry, missingInput].flatMap(harness => harness.events),
-		}, {
-			experimentOff: 0,
-			introductionOff: 1,
-			feedbackOff: 0,
-			telemetryOff: 0,
-			errorTelemetry: 0,
-			crashTelemetry: 0,
-			missingInput: 0,
-			suppressedEvents: [],
-		});
+		assert.deepStrictEqual(
+			{
+				experimentOff: experimentOff.carousels.length,
+				introductionOff: introductionOff.carousels.length,
+				feedbackOff: feedbackOff.carousels.length,
+				telemetryOff: telemetryOff.carousels.length,
+				errorTelemetry: errorTelemetry.carousels.length,
+				crashTelemetry: crashTelemetry.carousels.length,
+				missingInput: missingInput.carousels.length,
+				suppressedEvents: [experimentOff, feedbackOff, telemetryOff, errorTelemetry, crashTelemetry, missingInput].flatMap(harness => harness.events)
+			},
+			{
+				experimentOff: 0,
+				introductionOff: 1,
+				feedbackOff: 0,
+				telemetryOff: 0,
+				errorTelemetry: 0,
+				crashTelemetry: 0,
+				missingInput: 0,
+				suppressedEvents: []
+			}
+		);
 	});
 
 	for (const setting of ['feedback', 'telemetry'] as const) {
@@ -285,9 +317,7 @@ suite('ChatHarnessSwitchFeedbackSurveyService', () => {
 			carousels[0].options.onDidDismiss?.(new Map<string, IChatQuestionAnswerValue>([['reason', { selectedValue: 'other' }]]));
 			carousels[0].options.onSubmit(undefined);
 
-			assert.deepStrictEqual(events, [
-				{ eventName, data: { ...getExpectedEventData(carousels[0].carousel), kind: 'shown' } },
-			]);
+			assert.deepStrictEqual(events, [{ eventName, data: { ...getExpectedEventData(carousels[0].carousel), kind: 'shown' } }]);
 		});
 	}
 
@@ -308,14 +338,17 @@ suite('ChatHarnessSwitchFeedbackSurveyService', () => {
 		const second = createService({ storageService });
 		second.service.prompt(inputUri, context);
 
-		assert.deepStrictEqual({
-			firstPrompts: first.carousels.length,
-			secondPrompts: second.carousels.length,
-			secondEvents: second.events,
-		}, {
-			firstPrompts: 1,
-			secondPrompts: 0,
-			secondEvents: [],
-		});
+		assert.deepStrictEqual(
+			{
+				firstPrompts: first.carousels.length,
+				secondPrompts: second.carousels.length,
+				secondEvents: second.events
+			},
+			{
+				firstPrompts: 1,
+				secondPrompts: 0,
+				secondEvents: []
+			}
+		);
 	});
 });

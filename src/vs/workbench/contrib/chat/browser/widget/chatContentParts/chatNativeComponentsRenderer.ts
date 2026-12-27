@@ -8,7 +8,16 @@ import { renderIcon } from '../../../../../../base/browser/ui/iconLabel/iconLabe
 import { Codicon } from '../../../../../../base/common/codicons.js';
 import { IdGenerator } from '../../../../../../base/common/idGenerator.js';
 import { ThemeIcon } from '../../../../../../base/common/themables.js';
-import { INativeBadge, INativeBarChart, INativeComponentsDocument, INativeMetric, INativeTable, INativeText, NativeComponent, NativeComponentTone } from '../../../common/nativeComponents/nativeComponents.js';
+import {
+	INativeBadge,
+	INativeBarChart,
+	INativeComponentsDocument,
+	INativeMetric,
+	INativeTable,
+	INativeText,
+	NativeComponent,
+	NativeComponentTone
+} from '../../../common/nativeComponents/nativeComponents.js';
 import { formatNativeBarValue, getNativeComponentToneLabel } from '../../../common/nativeComponents/nativeComponentsText.js';
 import './media/chatNativeComponents.css';
 
@@ -52,12 +61,18 @@ function appendComponents(container: HTMLElement, components: readonly NativeCom
 
 function renderComponent(component: Exclude<NativeComponent, INativeBadge>, disclosures: HTMLDetailsElement[]): HTMLElement {
 	switch (component.type) {
-		case 'stack': return appendComponents($('.chat-native-stack'), component.children, disclosures);
-		case 'columns': return appendComponents($('.chat-native-columns'), component.children, disclosures);
-		case 'text': return renderText(component);
-		case 'metric': return renderMetric(component);
-		case 'table': return renderTable(component);
-		case 'barChart': return renderBarChart(component);
+		case 'stack':
+			return appendComponents($('.chat-native-stack'), component.children, disclosures);
+		case 'columns':
+			return appendComponents($('.chat-native-columns'), component.children, disclosures);
+		case 'text':
+			return renderText(component);
+		case 'metric':
+			return renderMetric(component);
+		case 'table':
+			return renderTable(component);
+		case 'barChart':
+			return renderBarChart(component);
 		case 'disclosure': {
 			const details = $<HTMLDetailsElement>('details.chat-native-disclosure');
 			disclosures.push(details);
@@ -146,7 +161,7 @@ function renderBarChart(component: INativeBarChart): HTMLElement {
 		const row = dom.append(plot, $('.chat-native-chart-row', { role: 'row' }));
 		dom.append(row, $('.chat-native-chart-label', { role: 'rowheader' })).textContent = bar.label;
 		const track = dom.append(row, $('.chat-native-chart-track', { 'aria-hidden': 'true' }));
-		dom.append(track, $('.chat-native-chart-bar')).style.width = `${maximum > 0 ? bar.value / maximum * 100 : 0}%`;
+		dom.append(track, $('.chat-native-chart-bar')).style.width = `${maximum > 0 ? (bar.value / maximum) * 100 : 0}%`;
 		dom.append(row, $('.chat-native-chart-value', { role: 'cell' })).textContent = formatNativeBarValue(bar, component.unit);
 	}
 	return element;
@@ -155,7 +170,7 @@ function renderBarChart(component: INativeBarChart): HTMLElement {
 const toneIcons = {
 	positive: Codicon.passCompact,
 	negative: Codicon.errorCompact,
-	warning: Codicon.warningCompact,
+	warning: Codicon.warningCompact
 };
 
 /** Shows a tone as an icon whose shape and accessible name carry the meaning, with color as reinforcement. */

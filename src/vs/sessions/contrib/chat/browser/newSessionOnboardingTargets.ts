@@ -13,14 +13,16 @@ export class NewSessionOnboardingTargets extends Disposable implements IWorkbenc
 
 	constructor(@INewSessionComposerService composerService: INewSessionComposerService) {
 		super();
-		this._register(registerOnboardingTargetProvider('sessions.newSession.modelPicker', scope => {
-			if (scope !== undefined) {
-				return undefined;
-			}
-			const picker = composerService.activeComposer.get()?.modelPicker;
-			const element = picker?.getDomNode();
-			return picker && element ? { element, open: () => picker.open() } : undefined;
-		}));
+		this._register(
+			registerOnboardingTargetProvider('sessions.newSession.modelPicker', scope => {
+				if (scope !== undefined) {
+					return undefined;
+				}
+				const picker = composerService.activeComposer.get()?.modelPicker;
+				const element = picker?.getDomNode();
+				return picker && element ? { element, open: () => picker.open() } : undefined;
+			})
+		);
 	}
 }
 

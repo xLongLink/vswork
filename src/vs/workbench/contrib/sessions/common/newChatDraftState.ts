@@ -41,7 +41,7 @@ export function toStoredChatDraft(draft: IChatDraft): object {
 	return {
 		inputText: draft.inputText,
 		attachments: draft.attachments.map(IChatRequestVariableEntry.toExport),
-		references: draft.references,
+		references: draft.references
 	};
 }
 
@@ -49,7 +49,13 @@ export function toStoredChatDraft(draft: IChatDraft): object {
 export function fromStoredChatDraft(value: unknown): IChatDraft {
 	const draft = value as Partial<IChatDraft> | undefined;
 	const attachments = draft?.attachments ?? [];
-	if (!draft || typeof draft !== 'object' || typeof draft.inputText !== 'string' || !Array.isArray(attachments) || !attachments.every(isChatRequestVariableEntry)) {
+	if (
+		!draft ||
+		typeof draft !== 'object' ||
+		typeof draft.inputText !== 'string' ||
+		!Array.isArray(attachments) ||
+		!attachments.every(isChatRequestVariableEntry)
+	) {
 		throw new Error('Invalid new-session draft state.');
 	}
 	// Drafts saved before references were saved, or with invalid ones, keep their text and attachments.
@@ -102,7 +108,6 @@ export interface IComposerInputSnapshot {
 
 /** An {@link IComposerInputSnapshot} in memory, which its host persists. */
 export class ComposerInputSnapshot implements IComposerInputSnapshot {
-
 	private _input: IChatDraft;
 	private _attempt: IComposerSendAttempt | undefined;
 

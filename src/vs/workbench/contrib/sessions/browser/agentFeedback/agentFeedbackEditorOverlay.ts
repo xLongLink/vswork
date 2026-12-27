@@ -21,7 +21,14 @@ import { IEditorGroup, IEditorGroupsService } from '../../../../services/editor/
 import { AgentEditorCommentsOverlayWidget } from '../../../../services/agentEditorComments/browser/agentEditorCommentsOverlayWidget.js';
 import { shouldIncludeRawPRReviewComments } from './agentFeedbackService.js';
 import { IAgentFeedbackService } from '../agentFeedback.js';
-import { hasUnsubmittedAgentFeedback, hasSessionEditorComments, navigateNextFeedbackActionId, navigatePreviousFeedbackActionId, navigationBearingFakeActionId, submitFeedbackActionId } from './agentFeedbackEditorActions.js';
+import {
+	hasUnsubmittedAgentFeedback,
+	hasSessionEditorComments,
+	navigateNextFeedbackActionId,
+	navigatePreviousFeedbackActionId,
+	navigationBearingFakeActionId,
+	submitFeedbackActionId
+} from './agentFeedbackEditorActions.js';
 import { getActiveResourceCandidates, getFeedbackSessionCandidates } from './agentFeedbackEditorUtils.js';
 import { Menus } from '../menus.js';
 import { ICodeReviewService } from '../codeReviewService.js';
@@ -39,7 +46,10 @@ export interface IAgentFeedbackOverlayEditorGroup extends IEditorGroup {
  * Files editor, a view shown as an editor, such as the chat of a chat window, which is a view of the main window, or an
  * editor whose resource cannot be opened as text, such as the Process Explorer.
  */
-export function getAgentFeedbackOverlayResourceCandidates(input: Parameters<typeof getActiveResourceCandidates>[0], textModelService: ITextModelService): ReturnType<typeof getActiveResourceCandidates> {
+export function getAgentFeedbackOverlayResourceCandidates(
+	input: Parameters<typeof getActiveResourceCandidates>[0],
+	textModelService: ITextModelService
+): ReturnType<typeof getActiveResourceCandidates> {
 	if (input instanceof EmptyFileEditorInput || input instanceof ViewEditorInput) {
 		return [];
 	}
@@ -50,7 +60,11 @@ export function getAgentFeedbackOverlayResourceCandidates(input: Parameters<type
  * The comment that the navigation of a session should be anchored at once the file `resourceUri` is shown: its first
  * comment, unless the current anchor already is one of its comments, or `undefined` to keep the current anchor.
  */
-export function getNavigationAnchorForResource(comments: readonly ISessionEditorComment[], currentAnchorId: string | undefined, resourceUri: URI): string | undefined {
+export function getNavigationAnchorForResource(
+	comments: readonly ISessionEditorComment[],
+	currentAnchorId: string | undefined,
+	resourceUri: URI
+): string | undefined {
 	const commentsOfResource = comments.filter(comment => isEqual(comment.resourceUri, resourceUri) || comment.resourceUri.fsPath === resourceUri.fsPath);
 	if (commentsOfResource.length === 0 || commentsOfResource.some(comment => comment.id === currentAnchorId)) {
 		return undefined;
@@ -68,7 +82,6 @@ export function getDiffEditorResource(model: { readonly original: { readonly uri
 }
 
 export class AgentFeedbackOverlayController {
-
 	private readonly _store = new DisposableStore();
 	private readonly _domNode = document.createElement('div');
 
@@ -80,7 +93,7 @@ export class AgentFeedbackOverlayController {
 		@IInstantiationService instaService: IInstantiationService,
 		@IContextKeyService contextKeyService: IContextKeyService,
 		@ICodeReviewService codeReviewService: ICodeReviewService,
-		@ITextModelService textModelService: ITextModelService,
+		@ITextModelService textModelService: ITextModelService
 	) {
 		const container = group.editorPaneContainer;
 		container.classList.add('agent-feedback-editor-overlay-host');
@@ -92,14 +105,16 @@ export class AgentFeedbackOverlayController {
 		this._domNode.style.right = '24px';
 		this._domNode.style.zIndex = '100';
 
-		const widget = this._store.add(instaService.createInstance(AgentEditorCommentsOverlayWidget, {
-			menuId: Menus.AgentFeedbackEditorContent,
-			submitActionId: submitFeedbackActionId,
-			previousActionId: navigatePreviousFeedbackActionId,
-			nextActionId: navigateNextFeedbackActionId,
-			navigationBearingActionId: navigationBearingFakeActionId,
-			telemetrySource: 'agentFeedback.overlayToolbar',
-		}));
+		const widget = this._store.add(
+			instaService.createInstance(AgentEditorCommentsOverlayWidget, {
+				menuId: Menus.AgentFeedbackEditorContent,
+				submitActionId: submitFeedbackActionId,
+				previousActionId: navigatePreviousFeedbackActionId,
+				nextActionId: navigateNextFeedbackActionId,
+				navigationBearingActionId: navigationBearingFakeActionId,
+				telemetrySource: 'agentFeedback.overlayToolbar'
+			})
+		);
 		this._domNode.appendChild(widget.getDomNode());
 		this._store.add(toDisposable(() => this._domNode.remove()));
 		const hasCommentsContext = hasSessionEditorComments.bindTo(contextKeyService);
@@ -118,14 +133,17 @@ export class AgentFeedbackOverlayController {
 			}
 		};
 
-		const activeSignal = observableSignalFromEvent(this, Event.any(
-			group.onDidActiveEditorChange,
-			group.onDidModelChange,
-			agentFeedbackService.onDidChangeFeedback,
-			agentFeedbackService.onDidChangeFeedbackVisibility,
-			agentFeedbackService.onDidChangeNavigation,
-			agentFeedbackService.onDidChangeFeedbackScope,
-		));
+		const activeSignal = observableSignalFromEvent(
+			this,
+			Event.any(
+				group.onDidActiveEditorChange,
+				group.onDidModelChange,
+				agentFeedbackService.onDidChangeFeedback,
+				agentFeedbackService.onDidChangeFeedbackVisibility,
+				agentFeedbackService.onDidChangeNavigation,
+				agentFeedbackService.onDidChangeFeedbackScope
+			)
+		);
 
 		// When another file becomes active within the editor, such as a file picked in the Changes editor, anchor the
 		// navigation at that file's comments so that the counter shows where the user is. This only moves the counter:
@@ -139,13 +157,15 @@ export class AgentFeedbackOverlayController {
 				return;
 			}
 			const candidates = getAgentFeedbackOverlayResourceCandidates(pane.input, textModelService);
-			for (const { sessionResource } of getFeedbackSessionCandidates(candidates, candidate => agentFeedbackService.getFeedbackSessionResource(candidate, hostSession?.get()))) {
+			for (const { sessionResource } of getFeedbackSessionCandidates(candidates, candidate =>
+				agentFeedbackService.getFeedbackSessionResource(candidate, hostSession?.get())
+			)) {
 				const comments = getSessionEditorComments(
 					sessionResource,
 					agentFeedbackService.getFeedback(sessionResource),
 					codeReviewService.getPRReviewState(sessionResource).get(),
 					agentFeedbackService.getVisibleResolvedFeedbackIds(sessionResource),
-					shouldIncludeRawPRReviewComments(agentFeedbackService, sessionResource),
+					shouldIncludeRawPRReviewComments(agentFeedbackService, sessionResource)
 				);
 				if (comments.length > 0) {
 					const currentAnchorId = comments[agentFeedbackService.getNavigationBearing(sessionResource, comments).activeIdx]?.id;
@@ -170,42 +190,46 @@ export class AgentFeedbackOverlayController {
 		listenToActiveControl();
 		this._store.add(group.onDidActiveEditorChange(listenToActiveControl));
 
-		this._store.add(autorun(r => {
-			activeSignal.read(r);
+		this._store.add(
+			autorun(r => {
+				activeSignal.read(r);
 
-			const activeInput = group.activeEditorPane?.input;
-			const candidates = getAgentFeedbackOverlayResourceCandidates(activeInput, textModelService);
-			// In a window that shows a session of its own, such as a chat window, its files are that session's, whichever is active.
-			const host = hostSession?.read(r);
-			let navigationBearings = undefined;
-			let acceptedFeedbackCount = 0;
-			for (const { sessionResource } of getFeedbackSessionCandidates(candidates, candidate => agentFeedbackService.getFeedbackSessionResource(candidate, host))) {
-				const comments = getSessionEditorComments(
-					sessionResource,
-					agentFeedbackService.getFeedback(sessionResource),
-					codeReviewService.getPRReviewState(sessionResource).read(r),
-					agentFeedbackService.getVisibleResolvedFeedbackIds(sessionResource),
-					shouldIncludeRawPRReviewComments(agentFeedbackService, sessionResource),
-				);
-				if (comments.length > 0) {
-					navigationBearings = agentFeedbackService.getNavigationBearing(sessionResource, comments);
-					acceptedFeedbackCount = getAcceptedAgentFeedbackCommentCount(comments);
-					break;
+				const activeInput = group.activeEditorPane?.input;
+				const candidates = getAgentFeedbackOverlayResourceCandidates(activeInput, textModelService);
+				// In a window that shows a session of its own, such as a chat window, its files are that session's, whichever is active.
+				const host = hostSession?.read(r);
+				let navigationBearings = undefined;
+				let acceptedFeedbackCount = 0;
+				for (const { sessionResource } of getFeedbackSessionCandidates(candidates, candidate =>
+					agentFeedbackService.getFeedbackSessionResource(candidate, host)
+				)) {
+					const comments = getSessionEditorComments(
+						sessionResource,
+						agentFeedbackService.getFeedback(sessionResource),
+						codeReviewService.getPRReviewState(sessionResource).read(r),
+						agentFeedbackService.getVisibleResolvedFeedbackIds(sessionResource),
+						shouldIncludeRawPRReviewComments(agentFeedbackService, sessionResource)
+					);
+					if (comments.length > 0) {
+						navigationBearings = agentFeedbackService.getNavigationBearing(sessionResource, comments);
+						acceptedFeedbackCount = getAcceptedAgentFeedbackCommentCount(comments);
+						break;
+					}
 				}
-			}
 
-			if (!navigationBearings) {
-				hasCommentsContext.set(false);
-				hasAgentFeedbackContext.set(false);
-				hide();
-				return;
-			}
+				if (!navigationBearings) {
+					hasCommentsContext.set(false);
+					hasAgentFeedbackContext.set(false);
+					hide();
+					return;
+				}
 
-			hasCommentsContext.set(true);
-			hasAgentFeedbackContext.set(acceptedFeedbackCount > 0);
-			widget.show(navigationBearings, acceptedFeedbackCount, group);
-			show();
-		}));
+				hasCommentsContext.set(true);
+				hasAgentFeedbackContext.set(acceptedFeedbackCount > 0);
+				widget.show(navigationBearings, acceptedFeedbackCount, group);
+				show();
+			})
+		);
 	}
 
 	dispose(): void {
@@ -214,7 +238,6 @@ export class AgentFeedbackOverlayController {
 }
 
 export class AgentFeedbackEditorOverlay implements IWorkbenchContribution {
-
 	static readonly ID = 'chat.agentFeedback.editorOverlay';
 
 	private readonly _store = new DisposableStore();
@@ -222,7 +245,7 @@ export class AgentFeedbackEditorOverlay implements IWorkbenchContribution {
 	constructor(
 		@IEditorGroupsService editorGroupsService: IEditorGroupsService,
 		@IInstantiationService instantiationService: IInstantiationService,
-		@ISessionHostService sessionHostService: ISessionHostService,
+		@ISessionHostService sessionHostService: ISessionHostService
 	) {
 		const editorGroups = observableFromEvent(
 			this,
@@ -232,37 +255,37 @@ export class AgentFeedbackEditorOverlay implements IWorkbenchContribution {
 
 		const overlayWidgets = this._store.add(new DisposableMap<IEditorGroup>());
 
-		this._store.add(autorun(r => {
-			const groups = editorGroups.read(r);
-			const toDelete = new Set(overlayWidgets.keys());
+		this._store.add(
+			autorun(r => {
+				const groups = editorGroups.read(r);
+				const toDelete = new Set(overlayWidgets.keys());
 
-			for (const group of groups) {
-				if (!(group instanceof EditorGroupView)) {
-					continue;
+				for (const group of groups) {
+					if (!(group instanceof EditorGroupView)) {
+						continue;
+					}
+
+					toDelete.delete(group);
+
+					if (!overlayWidgets.has(group)) {
+						const scopedInstaService = instantiationService.createChild(new ServiceCollection([IContextKeyService, group.scopedContextKeyService]));
+
+						// The session of the window of the group, if it shows a session of its own, such as a chat window: not the
+						// main window, which floating editor windows belong to too.
+						const hostSession = derived(reader => {
+							const host = sessionHostService.getHostOfGroup(group, reader);
+							return host && host.kind !== SessionHostKind.MainWindow ? host.session.read(reader) : undefined;
+						});
+						const ctrl = scopedInstaService.createInstance(AgentFeedbackOverlayController, group, hostSession);
+						overlayWidgets.set(group, combinedDisposable(ctrl, scopedInstaService));
+					}
 				}
 
-				toDelete.delete(group);
-
-				if (!overlayWidgets.has(group)) {
-					const scopedInstaService = instantiationService.createChild(
-						new ServiceCollection([IContextKeyService, group.scopedContextKeyService])
-					);
-
-					// The session of the window of the group, if it shows a session of its own, such as a chat window: not the
-					// main window, which floating editor windows belong to too.
-					const hostSession = derived(reader => {
-						const host = sessionHostService.getHostOfGroup(group, reader);
-						return host && host.kind !== SessionHostKind.MainWindow ? host.session.read(reader) : undefined;
-					});
-					const ctrl = scopedInstaService.createInstance(AgentFeedbackOverlayController, group, hostSession);
-					overlayWidgets.set(group, combinedDisposable(ctrl, scopedInstaService));
+				for (const group of toDelete) {
+					overlayWidgets.deleteAndDispose(group);
 				}
-			}
-
-			for (const group of toDelete) {
-				overlayWidgets.deleteAndDispose(group);
-			}
-		}));
+			})
+		);
 	}
 
 	dispose(): void {

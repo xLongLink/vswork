@@ -20,25 +20,29 @@ import { EditorContextKeys } from '../../../../../editor/common/editorContextKey
 import { ContextKeyExpr } from '../../../../../platform/contextkey/common/contextkey.js';
 
 class ToggleScreenReaderMode extends Action2 {
-
 	constructor() {
 		super({
 			id: 'editor.action.toggleScreenReaderAccessibilityMode',
-			title: nls.localize2('toggleScreenReaderMode', "Toggle Screen Reader Accessibility Mode"),
+			title: nls.localize2('toggleScreenReaderMode', 'Toggle Screen Reader Accessibility Mode'),
 			metadata: {
-				description: nls.localize2('toggleScreenReaderModeDescription', "Toggles an optimized mode for usage with screen readers, braille devices, and other assistive technologies."),
+				description: nls.localize2(
+					'toggleScreenReaderModeDescription',
+					'Toggles an optimized mode for usage with screen readers, braille devices, and other assistive technologies.'
+				)
 			},
 			f1: true,
-			keybinding: [{
-				primary: KeyMod.CtrlCmd | KeyCode.KeyE,
-				weight: KeybindingWeight.WorkbenchContrib + 10,
-				when: accessibilityHelpIsShown
-			},
-			{
-				primary: KeyMod.Alt | KeyCode.F1 | KeyMod.Shift,
-				linux: { primary: KeyMod.Alt | KeyCode.F4 | KeyMod.Shift },
-				weight: KeybindingWeight.WorkbenchContrib + 10,
-			}]
+			keybinding: [
+				{
+					primary: KeyMod.CtrlCmd | KeyCode.KeyE,
+					weight: KeybindingWeight.WorkbenchContrib + 10,
+					when: accessibilityHelpIsShown
+				},
+				{
+					primary: KeyMod.Alt | KeyCode.F1 | KeyMod.Shift,
+					linux: { primary: KeyMod.Alt | KeyCode.F4 | KeyMod.Shift },
+					weight: KeybindingWeight.WorkbenchContrib + 10
+				}
+			]
 		});
 	}
 
@@ -57,10 +61,10 @@ class AnnounceCursorPosition extends Action2 {
 	constructor() {
 		super({
 			id: 'editor.action.announceCursorPosition',
-			title: nls.localize2('announceCursorPosition', "Announce Cursor Position"),
+			title: nls.localize2('announceCursorPosition', 'Announce Cursor Position'),
 			f1: true,
 			metadata: {
-				description: nls.localize2('announceCursorPosition.description', "Announce the current cursor position (line and column) via screen reader.")
+				description: nls.localize2('announceCursorPosition.description', 'Announce the current cursor position (line and column) via screen reader.')
 			},
 			keybinding: {
 				primary: KeyMod.CtrlCmd | KeyMod.Alt | KeyMod.Shift | KeyCode.KeyG,
@@ -85,7 +89,7 @@ class AnnounceCursorPosition extends Action2 {
 		const tabSize = model.getOptions().tabSize;
 		const lineContent = model.getLineContent(position.lineNumber);
 		const visibleColumn = CursorColumns.visibleColumnFromColumn(lineContent, position.column, tabSize) + 1;
-		alert(nls.localize('screenReader.lineColPosition', "Line {0}, Column {1}", position.lineNumber, visibleColumn));
+		alert(nls.localize('screenReader.lineColPosition', 'Line {0}, Column {1}', position.lineNumber, visibleColumn));
 	}
 }
 

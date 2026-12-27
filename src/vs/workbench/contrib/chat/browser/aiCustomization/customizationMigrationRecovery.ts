@@ -65,7 +65,7 @@ export async function prepareCustomizationMigrationRecovery(
 	recoveryFolder: URI,
 	migrationFlowId: string,
 	harness: { readonly id: string; readonly label: string },
-	inputs: readonly ICustomizationMigrationRecoverySourceInput[],
+	inputs: readonly ICustomizationMigrationRecoverySourceInput[]
 ): Promise<{ readonly manifestResource: URI; readonly manifest: ICustomizationMigrationRecoveryManifest }> {
 	const sources = coalesceRecoverySources(inputs);
 	if (sources.length === 0) {
@@ -99,7 +99,7 @@ export async function prepareCustomizationMigrationRecovery(
 				kind: stat.isDirectory ? 'directory' : 'file',
 				fingerprint,
 				storages: source.storages,
-				types: source.types,
+				types: source.types
 			});
 		}
 
@@ -110,7 +110,7 @@ export async function prepareCustomizationMigrationRecovery(
 			harnessLabel: harness.label,
 			createdAt: new Date().toISOString(),
 			status: 'prepared',
-			sources: recoverySources,
+			sources: recoverySources
 		};
 		const manifestResource = URI.joinPath(recoveryFolder, CUSTOMIZATION_MIGRATION_RECOVERY_MANIFEST);
 		await writeCustomizationMigrationRecoveryManifest(fileService, manifestResource, manifest);
@@ -126,21 +126,21 @@ export async function prepareCustomizationMigrationRecovery(
 export async function updateCustomizationMigrationRecovery(
 	fileService: IFileService,
 	manifestResource: URI,
-	update: Partial<Pick<ICustomizationMigrationRecoveryManifest, 'status'>> & { readonly sessionResource?: URI; readonly restoredAt?: string },
+	update: Partial<Pick<ICustomizationMigrationRecoveryManifest, 'status'>> & { readonly sessionResource?: URI; readonly restoredAt?: string }
 ): Promise<ICustomizationMigrationRecoveryManifest> {
 	const current = await readCustomizationMigrationRecoveryManifest(fileService, manifestResource);
 	const manifest: ICustomizationMigrationRecoveryManifest = {
 		...current,
 		status: update.status ?? current.status,
 		...(update.sessionResource ? { sessionResource: update.sessionResource.toString() } : {}),
-		...(update.restoredAt ? { restoredAt: update.restoredAt } : {}),
+		...(update.restoredAt ? { restoredAt: update.restoredAt } : {})
 	};
 	await writeCustomizationMigrationRecoveryManifest(fileService, manifestResource, manifest);
 	return manifest;
 }
 
 export async function listCustomizationMigrationRecoveries(fileService: IFileService, recoveryRoot: URI): Promise<ICustomizationMigrationRecoveryListResult> {
-	if (!await fileService.exists(recoveryRoot)) {
+	if (!(await fileService.exists(recoveryRoot))) {
 		return { recoveries: [], errors: [] };
 	}
 	const root = await fileService.resolve(recoveryRoot);
@@ -151,13 +151,13 @@ export async function listCustomizationMigrationRecoveries(fileService: IFileSer
 			continue;
 		}
 		const manifestResource = URI.joinPath(child.resource, CUSTOMIZATION_MIGRATION_RECOVERY_MANIFEST);
-		if (!await fileService.exists(manifestResource)) {
+		if (!(await fileService.exists(manifestResource))) {
 			continue;
 		}
 		try {
 			recoveries.push({
 				manifestResource,
-				manifest: await readCustomizationMigrationRecoveryManifest(fileService, manifestResource),
+				manifest: await readCustomizationMigrationRecoveryManifest(fileService, manifestResource)
 			});
 		} catch (error) {
 			errors.push(error instanceof Error ? error : new Error(String(error)));
@@ -169,25 +169,27 @@ export async function listCustomizationMigrationRecoveries(fileService: IFileSer
 
 export async function createCustomizationMigrationRecoveryPlan(fileService: IFileService, manifestResource: URI): Promise<ICustomizationMigrationRecoveryPlan> {
 	const manifest = await readCustomizationMigrationRecoveryManifest(fileService, manifestResource);
-	const entries = await Promise.all(manifest.sources.map(async source => {
-		const sourceResource = URI.parse(source.source);
-		if (!await fileService.exists(sourceResource)) {
-			return { source, state: 'missing' as const };
-		}
-		const currentFingerprint = await fingerprintResource(sourceResource, fileService);
-		return {
-			source,
-			state: currentFingerprint === source.fingerprint ? 'unchanged' as const : 'changed' as const,
-			currentFingerprint,
-		};
-	}));
+	const entries = await Promise.all(
+		manifest.sources.map(async source => {
+			const sourceResource = URI.parse(source.source);
+			if (!(await fileService.exists(sourceResource))) {
+				return { source, state: 'missing' as const };
+			}
+			const currentFingerprint = await fingerprintResource(sourceResource, fileService);
+			return {
+				source,
+				state: currentFingerprint === source.fingerprint ? ('unchanged' as const) : ('changed' as const),
+				currentFingerprint
+			};
+		})
+	);
 	return { manifestResource, manifest, entries };
 }
 
 export async function restoreCustomizationMigrationSources(
 	fileService: IFileService,
 	plan: ICustomizationMigrationRecoveryPlan,
-	overwriteChanged: boolean,
+	overwriteChanged: boolean
 ): Promise<{ readonly restored: number; readonly unchanged: number }> {
 	let restored = 0;
 	let unchanged = 0;
@@ -202,7 +204,7 @@ export async function restoreCustomizationMigrationSources(
 		}
 		const source = URI.parse(entry.source.source);
 		const backup = URI.joinPath(recoveryFolder, ...entry.source.backup.split('/'));
-		if (await fingerprintResource(backup, fileService) !== entry.source.fingerprint) {
+		if ((await fingerprintResource(backup, fileService)) !== entry.source.fingerprint) {
 			throw new Error(`Customization backup no longer matches its manifest: ${entry.source.backup}.`);
 		}
 		const sourceExists = await fileService.exists(source);
@@ -210,7 +212,7 @@ export async function restoreCustomizationMigrationSources(
 			throw new Error(`Cannot safely restore ${source.toString()} because it was created after confirmation.`);
 		}
 		if (entry.state === 'changed') {
-			if (!sourceExists || await fingerprintResource(source, fileService) !== entry.currentFingerprint) {
+			if (!sourceExists || (await fingerprintResource(source, fileService)) !== entry.currentFingerprint) {
 				throw new Error(`Cannot safely restore ${source.toString()} because it changed after confirmation.`);
 			}
 		}
@@ -222,23 +224,23 @@ export async function restoreCustomizationMigrationSources(
 		try {
 			await fileService.createFolder(dirname(source));
 			await fileService.copy(backup, staging, false);
-			if (await fingerprintResource(staging, fileService) !== entry.source.fingerprint) {
+			if ((await fingerprintResource(staging, fileService)) !== entry.source.fingerprint) {
 				throw new Error(`Could not verify staged customization restore ${source.toString()}.`);
 			}
 			if (entry.state === 'changed') {
 				await fileService.move(source, displacedSource, false);
 				sourceDisplaced = true;
-				if (await fingerprintResource(displacedSource, fileService) !== entry.currentFingerprint) {
+				if ((await fingerprintResource(displacedSource, fileService)) !== entry.currentFingerprint) {
 					throw new Error(`Cannot safely restore ${source.toString()} because it changed after confirmation.`);
 				}
 			}
 			await fileService.move(staging, source, false);
-			if (await fingerprintResource(source, fileService) !== entry.source.fingerprint) {
+			if ((await fingerprintResource(source, fileService)) !== entry.source.fingerprint) {
 				throw new Error(`Could not verify restored customization ${source.toString()}.`);
 			}
 			restoreVerified = true;
 		} catch (error) {
-			if (sourceDisplaced && !await fileService.exists(source)) {
+			if (sourceDisplaced && !(await fileService.exists(source))) {
 				await fileService.move(displacedSource, source, false);
 				sourceDisplaced = false;
 			}
@@ -247,7 +249,7 @@ export async function restoreCustomizationMigrationSources(
 			if (await fileService.exists(staging)) {
 				await fileService.del(staging, { recursive: entry.source.kind === 'directory' });
 			}
-			if (restoreVerified && sourceDisplaced && await fileService.exists(displacedSource)) {
+			if (restoreVerified && sourceDisplaced && (await fileService.exists(displacedSource))) {
 				await fileService.del(displacedSource, { recursive: true });
 			}
 		}
@@ -256,7 +258,10 @@ export async function restoreCustomizationMigrationSources(
 	return { restored, unchanged };
 }
 
-export async function readCustomizationMigrationRecoveryManifest(fileService: IFileService, manifestResource: URI): Promise<ICustomizationMigrationRecoveryManifest> {
+export async function readCustomizationMigrationRecoveryManifest(
+	fileService: IFileService,
+	manifestResource: URI
+): Promise<ICustomizationMigrationRecoveryManifest> {
 	const content = await fileService.readFile(manifestResource, { limits: { size: 1024 * 1024 } });
 	const value: unknown = JSON.parse(content.value.toString());
 	if (!isCustomizationMigrationRecoveryManifest(value)) {
@@ -265,7 +270,11 @@ export async function readCustomizationMigrationRecoveryManifest(fileService: IF
 	return value;
 }
 
-async function writeCustomizationMigrationRecoveryManifest(fileService: IFileService, manifestResource: URI, manifest: ICustomizationMigrationRecoveryManifest): Promise<void> {
+async function writeCustomizationMigrationRecoveryManifest(
+	fileService: IFileService,
+	manifestResource: URI,
+	manifest: ICustomizationMigrationRecoveryManifest
+): Promise<void> {
 	const temporaryResource = manifestResource.with({ path: `${manifestResource.path}.tmp` });
 	await fileService.writeFile(temporaryResource, VSBuffer.fromString(JSON.stringify(manifest, undefined, '\t')));
 	await fileService.move(temporaryResource, manifestResource, true);
@@ -316,7 +325,7 @@ function coalesceRecoverySources(inputs: readonly ICustomizationMigrationRecover
 	return [...sources.values()].map(source => ({
 		uri: source.uri,
 		storages: [...source.storages],
-		types: [...source.types],
+		types: [...source.types]
 	}));
 }
 
@@ -325,31 +334,35 @@ function isCustomizationMigrationRecoveryManifest(value: unknown): value is ICus
 		return false;
 	}
 	const candidate = value as Partial<ICustomizationMigrationRecoveryManifest>;
-	return candidate.version === 1
-		&& typeof candidate.migrationFlowId === 'string'
-		&& typeof candidate.harnessId === 'string'
-		&& typeof candidate.harnessLabel === 'string'
-		&& typeof candidate.createdAt === 'string'
-		&& isRecoveryStatus(candidate.status)
-		&& (candidate.sessionResource === undefined || typeof candidate.sessionResource === 'string')
-		&& (candidate.restoredAt === undefined || typeof candidate.restoredAt === 'string')
-		&& Array.isArray(candidate.sources)
-		&& candidate.sources.length > 0
-		&& candidate.sources.every(source => {
+	return (
+		candidate.version === 1 &&
+		typeof candidate.migrationFlowId === 'string' &&
+		typeof candidate.harnessId === 'string' &&
+		typeof candidate.harnessLabel === 'string' &&
+		typeof candidate.createdAt === 'string' &&
+		isRecoveryStatus(candidate.status) &&
+		(candidate.sessionResource === undefined || typeof candidate.sessionResource === 'string') &&
+		(candidate.restoredAt === undefined || typeof candidate.restoredAt === 'string') &&
+		Array.isArray(candidate.sources) &&
+		candidate.sources.length > 0 &&
+		candidate.sources.every(source => {
 			if (!source || typeof source !== 'object') {
 				return false;
 			}
 			const entry = source as Partial<ICustomizationMigrationRecoverySource>;
-			return typeof entry.source === 'string'
-				&& typeof entry.backup === 'string'
-				&& /^backups\/\d{4}$/.test(entry.backup)
-				&& (entry.kind === 'file' || entry.kind === 'directory')
-				&& typeof entry.fingerprint === 'string'
-				&& Array.isArray(entry.storages)
-				&& entry.storages.every(storage => storage === PromptsStorage.local || storage === PromptsStorage.user)
-				&& Array.isArray(entry.types)
-				&& entry.types.every(type => type === 'mcpServer' || Object.values(PromptsType).includes(type));
-		});
+			return (
+				typeof entry.source === 'string' &&
+				typeof entry.backup === 'string' &&
+				/^backups\/\d{4}$/.test(entry.backup) &&
+				(entry.kind === 'file' || entry.kind === 'directory') &&
+				typeof entry.fingerprint === 'string' &&
+				Array.isArray(entry.storages) &&
+				entry.storages.every(storage => storage === PromptsStorage.local || storage === PromptsStorage.user) &&
+				Array.isArray(entry.types) &&
+				entry.types.every(type => type === 'mcpServer' || Object.values(PromptsType).includes(type))
+			);
+		})
+	);
 }
 
 function isRecoveryStatus(value: unknown): value is CustomizationMigrationRecoveryStatus {

@@ -35,7 +35,10 @@ import { ContextKeyExpr } from '../../../../../platform/contextkey/common/contex
 import { IsPhoneLayoutContext } from '../../../../common/contextkeys.js';
 import { AICustomizationManagementCommands, AICustomizationManagementSection } from '../../common/aiCustomizationWorkspaceService.js';
 import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
-import { COPILOT_ALLOW_MANAGED_HOOKS_ONLY_CONFIG, COPILOT_STRICT_PLUGIN_ONLY_CUSTOMIZATION_CONFIG } from '../../../../../platform/policy/common/copilotManagedSettings.js';
+import {
+	COPILOT_ALLOW_MANAGED_HOOKS_ONLY_CONFIG,
+	COPILOT_STRICT_PLUGIN_ONLY_CUSTOMIZATION_CONFIG
+} from '../../../../../platform/policy/common/copilotManagedSettings.js';
 import { isPromptTypeBlocked, StrictPluginOnlyCustomization } from '../../common/customizationLockdown.js';
 import { ITextModelService } from '../../../../../editor/common/services/resolverService.js';
 import { ITextFileService } from '../../../../services/textfile/common/textfiles.js';
@@ -79,14 +82,20 @@ export function getHookFilesPolicyBlock(configurationService: Pick<IConfiguratio
  * root of the git repository that contains `projectRoot` (or `projectRoot` itself when it isn't in
  * one, as found by {@link findRepositoryRoot}), or the `hooks` folder of the Copilot home for user hooks.
  */
-export async function getCopilotHooksFolder(fileService: Pick<IFileService, 'stat'>, userHome: URI, copilotHome: URI, storage: PromptsStorage.local | PromptsStorage.user, projectRoot: URI | undefined): Promise<URI | undefined> {
+export async function getCopilotHooksFolder(
+	fileService: Pick<IFileService, 'stat'>,
+	userHome: URI,
+	copilotHome: URI,
+	storage: PromptsStorage.local | PromptsStorage.user,
+	projectRoot: URI | undefined
+): Promise<URI | undefined> {
 	if (storage === PromptsStorage.user) {
 		return joinPath(copilotHome, USER_HOOKS_FOLDER);
 	}
 	if (!projectRoot) {
 		return undefined;
 	}
-	const repositoryRoot = await findRepositoryRoot(fileService, projectRoot, userHome) ?? projectRoot;
+	const repositoryRoot = (await findRepositoryRoot(fileService, projectRoot, userHome)) ?? projectRoot;
 	return joinPath(repositoryRoot, HOOKS_SOURCE_FOLDER);
 }
 
@@ -194,7 +203,7 @@ export async function createCopilotHook(accessor: ServicesAccessor, options: ICr
 
 	const folder = await getCopilotHooksFolder(fileService, await pathService.userHome(), copilotHomeService.home, options.storage, options.projectRoot);
 	if (!folder) {
-		notificationService.info(localize('newHook.noFolder', "Open a folder to create a workspace hook."));
+		notificationService.info(localize('newHook.noFolder', 'Open a folder to create a workspace hook.'));
 		return;
 	}
 
@@ -209,10 +218,20 @@ export async function createCopilotHook(accessor: ServicesAccessor, options: ICr
 			return options.openEditor(resource, findHookCommandSelection(result.text, eventName, result.commandIndex, 'command'));
 		}
 		if (result.kind === 'invalid') {
-			notificationService.error(localize('newHook.parseError', "Couldn't add a hook to {0}. Fix the errors in the file and try again.", basename(resource)));
+			notificationService.error(
+				localize('newHook.parseError', "Couldn't add a hook to {0}. Fix the errors in the file and try again.", basename(resource))
+			);
 			return options.openEditor(resource, undefined);
 		}
-		notificationService.info(localize('newHook.conflictingEventName', "{0} already has {1} hooks in an older format. Add the {2} hook to a new file instead.", basename(resource), result.existingEventName, eventName));
+		notificationService.info(
+			localize(
+				'newHook.conflictingEventName',
+				'{0} already has {1} hooks in an older format. Add the {2} hook to a new file instead.',
+				basename(resource),
+				result.existingEventName,
+				eventName
+			)
+		);
 		resource = await pickNewHookFileName(quickInputService, labelService, folder, await listHookFiles(fileService, folder));
 		if (!resource) {
 			return;
@@ -227,9 +246,11 @@ export async function createCopilotHook(accessor: ServicesAccessor, options: ICr
 function notifyIfHookFilesBlocked(configurationService: IConfigurationService, notificationService: INotificationService): boolean {
 	const policyBlock = getHookFilesPolicyBlock(configurationService);
 	if (policyBlock) {
-		notificationService.info(policyBlock === 'organizationOnly'
-			? localize('newHook.organizationOnly', "Your organization only allows hooks it provides, so you can't create a hook file.")
-			: localize('newHook.pluginOnly', "Your organization only allows hooks from plugins, so you can't create a hook file."));
+		notificationService.info(
+			policyBlock === 'organizationOnly'
+				? localize('newHook.organizationOnly', "Your organization only allows hooks it provides, so you can't create a hook file.")
+				: localize('newHook.pluginOnly', "Your organization only allows hooks from plugins, so you can't create a hook file.")
+		);
 	}
 	return policyBlock !== undefined;
 }
@@ -243,9 +264,9 @@ async function pickHookEvent(quickInputService: IQuickInputService): Promise<str
 		return { eventName, label: metadata?.label ?? eventName, description: eventName, detail: metadata?.description };
 	});
 	const eventItem = await quickInputService.pick(eventItems, {
-		title: localize('newHook.event.title', "New Hook"),
-		placeHolder: localize('newHook.event.placeholder', "Select when the hook runs"),
-		matchOnDescription: true,
+		title: localize('newHook.event.title', 'New Hook'),
+		placeHolder: localize('newHook.event.placeholder', 'Select when the hook runs'),
+		matchOnDescription: true
 	});
 	return eventItem?.eventName;
 }
@@ -254,7 +275,12 @@ async function pickHookEvent(quickInputService: IQuickInputService): Promise<str
  * Adds an empty command hook for `eventName` to an existing hook file through its text model, so
  * unsaved changes in an open editor are kept. A file without unsaved changes is saved afterwards.
  */
-async function addHookToExistingFile(textModelService: ITextModelService, textFileService: ITextFileService, resource: URI, eventName: string): Promise<AddCopilotHookResult> {
+async function addHookToExistingFile(
+	textModelService: ITextModelService,
+	textFileService: ITextFileService,
+	resource: URI,
+	eventName: string
+): Promise<AddCopilotHookResult> {
 	const reference = await textModelService.createModelReference(resource);
 	try {
 		const model = reference.object.textEditorModel;
@@ -283,16 +309,21 @@ async function createHookFile(fileService: IFileService, resource: URI, eventNam
 	return findHookCommandSelection(text, eventName, 0, 'command');
 }
 
-async function pickHookFile(quickInputService: IQuickInputService, fileService: IFileService, labelService: ILabelService, folder: URI): Promise<URI | undefined> {
+async function pickHookFile(
+	quickInputService: IQuickInputService,
+	fileService: IFileService,
+	labelService: ILabelService,
+	folder: URI
+): Promise<URI | undefined> {
 	const existingFiles = await listHookFiles(fileService, folder);
 	if (existingFiles.length) {
 		const items: IHookFileQuickPickItem[] = [
-			{ resource: undefined, label: localize('newHook.file.new', "New Hook File...") },
-			...existingFiles.map(resource => ({ resource, label: basename(resource), description: localize('newHook.file.existing', "Add to this file") })),
+			{ resource: undefined, label: localize('newHook.file.new', 'New Hook File...') },
+			...existingFiles.map(resource => ({ resource, label: basename(resource), description: localize('newHook.file.existing', 'Add to this file') }))
 		];
 		const item = await quickInputService.pick(items, {
-			title: localize('newHook.file.title', "New Hook"),
-			placeHolder: localize('newHook.file.placeholder', "Select a hook file in {0}", labelService.getUriLabel(folder)),
+			title: localize('newHook.file.title', 'New Hook'),
+			placeHolder: localize('newHook.file.placeholder', 'Select a hook file in {0}', labelService.getUriLabel(folder))
 		});
 		if (!item) {
 			return undefined;
@@ -304,25 +335,30 @@ async function pickHookFile(quickInputService: IQuickInputService, fileService: 
 	return pickNewHookFileName(quickInputService, labelService, folder, existingFiles);
 }
 
-async function pickNewHookFileName(quickInputService: IQuickInputService, labelService: ILabelService, folder: URI, existingFiles: readonly URI[]): Promise<URI | undefined> {
+async function pickNewHookFileName(
+	quickInputService: IQuickInputService,
+	labelService: ILabelService,
+	folder: URI,
+	existingFiles: readonly URI[]
+): Promise<URI | undefined> {
 	const defaultName = existingFiles.some(resource => basename(resource).toLowerCase() === 'hooks.json') ? '' : 'hooks';
 	const name = await quickInputService.input({
-		title: localize('newHook.name.title', "New Hook"),
-		prompt: localize('newHook.name.prompt', "Name of the new hook file in {0}", labelService.getUriLabel(folder)),
+		title: localize('newHook.name.title', 'New Hook'),
+		prompt: localize('newHook.name.prompt', 'Name of the new hook file in {0}', labelService.getUriLabel(folder)),
 		value: defaultName,
 		validateInput: async value => {
 			const fileName = toHookFileName(value);
 			if (!fileName) {
-				return localize('newHook.name.empty', "Enter a file name.");
+				return localize('newHook.name.empty', 'Enter a file name.');
 			}
 			if (INVALID_FILE_NAME_CHARACTERS.test(fileName)) {
-				return localize('newHook.name.invalid', "The file name can't contain any of these characters: / \\ : * ? \" < > |");
+				return localize('newHook.name.invalid', 'The file name can\'t contain any of these characters: / \\ : * ? " < > |');
 			}
 			if (existingFiles.some(resource => basename(resource).toLowerCase() === fileName.toLowerCase())) {
-				return localize('newHook.name.exists', "A hook file named {0} already exists.", fileName);
+				return localize('newHook.name.exists', 'A hook file named {0} already exists.', fileName);
 			}
 			return undefined;
-		},
+		}
 	});
 	const fileName = name === undefined ? undefined : toHookFileName(name);
 	return fileName ? joinPath(folder, fileName) : undefined;
@@ -343,8 +379,8 @@ class ManageHooksAction extends Action2 {
 	constructor() {
 		super({
 			id: CONFIGURE_HOOKS_ACTION_ID,
-			title: localize2('configure-hooks', "Configure Hooks..."),
-			shortTitle: localize2('configure-hooks.short', "Hooks"),
+			title: localize2('configure-hooks', 'Configure Hooks...'),
+			shortTitle: localize2('configure-hooks.short', 'Hooks'),
 			icon: Codicon.zap,
 			f1: true,
 			precondition: ContextKeyExpr.and(ChatContextKeys.enabled, IsPhoneLayoutContext.negate()),
@@ -352,9 +388,7 @@ class ManageHooksAction extends Action2 {
 		});
 	}
 
-	public override async run(
-		accessor: ServicesAccessor,
-	): Promise<void> {
+	public override async run(accessor: ServicesAccessor): Promise<void> {
 		await accessor.get(ICommandService).executeCommand(AICustomizationManagementCommands.OpenEditor, AICustomizationManagementSection.Hooks);
 	}
 }

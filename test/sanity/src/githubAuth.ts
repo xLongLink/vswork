@@ -13,7 +13,7 @@ export class GitHubAuth {
 	private readonly username = process.env.GITHUB_ACCOUNT;
 	private readonly password = process.env.GITHUB_PASSWORD;
 
-	public constructor(private readonly context: TestContext) { }
+	public constructor(private readonly context: TestContext) {}
 
 	/**
 	 * Runs GitHub device authentication flow in a browser, signing in first.

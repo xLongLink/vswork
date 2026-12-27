@@ -21,11 +21,11 @@ export class PromptDocumentSemanticTokensProvider implements DocumentSemanticTok
 
 	constructor(
 		@IPromptsService private readonly promptsService: IPromptsService,
-		@ICustomizationHarnessService private readonly customizationHarnessService: ICustomizationHarnessService,
+		@ICustomizationHarnessService private readonly customizationHarnessService: ICustomizationHarnessService
 	) {
 		this.onDidChange = Event.any(
 			Event.fromObservableLight(this.customizationHarnessService.activeHarness),
-			Event.fromObservableLight(this.customizationHarnessService.availableHarnesses),
+			Event.fromObservableLight(this.customizationHarnessService.availableHarnesses)
 		);
 	}
 
@@ -46,9 +46,10 @@ export class PromptDocumentSemanticTokensProvider implements DocumentSemanticTok
 			return undefined;
 		}
 
-		const references = target === Target.GitHubCopilot
-			? promptAST.body.placeholderReferences.map(reference => ({ range: reference.range, extraCharCount: 0 }))
-			: promptAST.body.variableReferences.map(reference => ({ range: reference.range, extraCharCount: '#tool:'.length }));
+		const references =
+			target === Target.GitHubCopilot
+				? promptAST.body.placeholderReferences.map(reference => ({ range: reference.range, extraCharCount: 0 }))
+				: promptAST.body.variableReferences.map(reference => ({ range: reference.range, extraCharCount: '#tool:'.length }));
 		if (!references.length) {
 			return undefined;
 		}
@@ -61,9 +62,9 @@ export class PromptDocumentSemanticTokensProvider implements DocumentSemanticTok
 		let lastChar = 0;
 
 		// Ensure stable order (parser already produces them in order, but sort defensively)
-		const ordered = references.sort((a, b) => a.range.startLineNumber === b.range.startLineNumber
-			? a.range.startColumn - b.range.startColumn
-			: a.range.startLineNumber - b.range.startLineNumber);
+		const ordered = references.sort((a, b) =>
+			a.range.startLineNumber === b.range.startLineNumber ? a.range.startColumn - b.range.startColumn : a.range.startLineNumber - b.range.startLineNumber
+		);
 
 		for (const ref of ordered) {
 			const line = ref.range.startLineNumber - 1; // zero-based

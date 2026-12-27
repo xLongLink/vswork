@@ -25,11 +25,11 @@ export interface ITerminalSandboxResolvedNetworkDomains {
 export const enum TerminalSandboxPrerequisiteCheck {
 	Config = 'config',
 	Dependencies = 'dependencies',
-	Bubblewrap = 'bubblewrap',
+	Bubblewrap = 'bubblewrap'
 }
 
 export const enum TerminalSandboxPreCheckRemediation {
-	DisableUnprivilagedusernamespaceRestriction = 'disableUserNamespaceRestriction',
+	DisableUnprivilagedusernamespaceRestriction = 'disableUserNamespaceRestriction'
 }
 
 export interface ITerminalSandboxPrerequisiteCheckResult {
@@ -128,23 +128,49 @@ export interface ITerminalSandboxService {
 	 * allow-list entries. When explicitly requested, `requestAllowNetwork`
 	 * retains sandbox execution while using a network-unrestricted config.
 	 */
-	wrapCommand(command: string, requestUnsandboxedExecution?: boolean, shell?: string, cwd?: URI, commandDetails?: readonly ITerminalSandboxCommand[], requestAllowNetwork?: boolean): Promise<ITerminalSandboxWrapResult>;
-	checkFileAccess(permission: TerminalSandboxFileAccessPermission, paths: readonly string[], precheckInputs?: ITerminalSandboxPrecheckInputs): Promise<ITerminalSandboxFileAccessCheckResult>;
+	wrapCommand(
+		command: string,
+		requestUnsandboxedExecution?: boolean,
+		shell?: string,
+		cwd?: URI,
+		commandDetails?: readonly ITerminalSandboxCommand[],
+		requestAllowNetwork?: boolean
+	): Promise<ITerminalSandboxWrapResult>;
+	checkFileAccess(
+		permission: TerminalSandboxFileAccessPermission,
+		paths: readonly string[],
+		precheckInputs?: ITerminalSandboxPrecheckInputs
+	): Promise<ITerminalSandboxFileAccessCheckResult>;
 	getSandboxConfigPath(forceRefresh?: boolean, precheckInputs?: ITerminalSandboxPrecheckInputs): Promise<string | undefined>;
 	getTempDir(): URI | undefined;
 	setNeedsForceUpdateConfigFile(): void;
 	/** Returns canonical allow/deny patterns, or a deny-all policy if a configured pattern cannot be normalized. */
 	getResolvedNetworkDomains(): ITerminalSandboxResolvedNetworkDomains;
 	getMissingSandboxDependencies(): Promise<string[]>;
-	installMissingSandboxDependencies(missingDependencies: string[], sessionResource: URI | undefined, token: CancellationToken, options: ISandboxDependencyInstallOptions): Promise<ISandboxDependencyInstallResult>;
-	runSandboxRemediation(remediation: TerminalSandboxPreCheckRemediation, sessionResource: URI | undefined, token: CancellationToken, options: ISandboxDependencyInstallOptions): Promise<ISandboxDependencyInstallResult>;
+	installMissingSandboxDependencies(
+		missingDependencies: string[],
+		sessionResource: URI | undefined,
+		token: CancellationToken,
+		options: ISandboxDependencyInstallOptions
+	): Promise<ISandboxDependencyInstallResult>;
+	runSandboxRemediation(
+		remediation: TerminalSandboxPreCheckRemediation,
+		sessionResource: URI | undefined,
+		token: CancellationToken,
+		options: ISandboxDependencyInstallOptions
+	): Promise<ISandboxDependencyInstallResult>;
 	/**
 	 * Runs a fixed sandbox repair command in a terminal the user can see, so `sudo`
 	 * can ask for a password there, and resolves with its exit code. Each argument
 	 * is quoted for the shell. Only pass commands built by trusted code, such as the
 	 * Copilot runtime's install plan.
 	 */
-	runSandboxCommand(argv: readonly string[], sessionResource: URI | undefined, token: CancellationToken, options: ISandboxDependencyInstallOptions): Promise<ISandboxDependencyInstallResult>;
+	runSandboxCommand(
+		argv: readonly string[],
+		sessionResource: URI | undefined,
+		token: CancellationToken,
+		options: ISandboxDependencyInstallOptions
+	): Promise<ISandboxDependencyInstallResult>;
 }
 
 export class NullTerminalSandboxService implements ITerminalSandboxService {

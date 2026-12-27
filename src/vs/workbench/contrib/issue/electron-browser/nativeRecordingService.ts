@@ -47,7 +47,7 @@ export class NativeRecordingService extends Disposable implements IRecordingServ
 
 	constructor(
 		@ILogService private readonly logService: ILogService,
-		@INativeHostService private readonly nativeHostService: INativeHostService,
+		@INativeHostService private readonly nativeHostService: INativeHostService
 	) {
 		super();
 
@@ -98,9 +98,7 @@ export class NativeRecordingService extends Disposable implements IRecordingServ
 
 	getSupportedFormats(): { mimeType: string; label: string; extension: string }[] {
 		const MediaRecorder = this.getMediaRecorderConstructor();
-		return MediaRecorder
-			? supportedVideoFormats.filter(format => this.isFormatSupported(MediaRecorder, format.mimeType))
-			: [];
+		return MediaRecorder ? supportedVideoFormats.filter(format => this.isFormatSupported(MediaRecorder, format.mimeType)) : [];
 	}
 
 	async startRecording(preferredMimeType?: string): Promise<void> {
@@ -111,10 +109,10 @@ export class NativeRecordingService extends Disposable implements IRecordingServ
 		const mediaDevices = this.getMediaDevices();
 		const supportedFormats = this.getSupportedFormats();
 		if (!MediaRecorder || !mediaDevices?.getDisplayMedia || !supportedFormats.length) {
-			throw new Error(localize('recordingUnsupported', "Screen recording is not supported in this environment."));
+			throw new Error(localize('recordingUnsupported', 'Screen recording is not supported in this environment.'));
 		}
 		if (this.starting || this.stopPromise || this._state === RecordingState.Recording) {
-			throw new Error(localize('recordingInProgress', "A recording is already in progress."));
+			throw new Error(localize('recordingInProgress', 'A recording is already in progress.'));
 		}
 
 		this.cleanup();
@@ -131,12 +129,13 @@ export class NativeRecordingService extends Disposable implements IRecordingServ
 			}
 			this.mediaStream = stream;
 			if (!stream.getVideoTracks().some(track => track.readyState === 'live')) {
-				throw new Error(localize('recordingNoLiveTrack', "No live screen capture source is available. Try recording again."));
+				throw new Error(localize('recordingNoLiveTrack', 'No live screen capture source is available. Try recording again.'));
 			}
 
-			const mimeType = supportedFormats.find(format => format.mimeType === preferredMimeType || format.mimeType.split(';')[0] === preferredMimeType)?.mimeType
-				?? supportedFormats[0].mimeType;
-			const recorder = this.mediaRecorder = new MediaRecorder(stream, { mimeType, videoBitsPerSecond: 2_500_000 });
+			const mimeType =
+				supportedFormats.find(format => format.mimeType === preferredMimeType || format.mimeType.split(';')[0] === preferredMimeType)?.mimeType ??
+				supportedFormats[0].mimeType;
+			const recorder = (this.mediaRecorder = new MediaRecorder(stream, { mimeType, videoBitsPerSecond: 2_500_000 }));
 
 			recorder.ondataavailable = e => {
 				if (this.mediaRecorder !== recorder || !e.data?.size) {
@@ -157,7 +156,9 @@ export class NativeRecordingService extends Disposable implements IRecordingServ
 				this.recorderStopped = true;
 				this.stopTracks();
 				if (this.startCompletion) {
-					this.startCompletion.reject(new Error(localize('recordingEndedBeforeStart', "Screen capture ended before recording could start. Try again.")));
+					this.startCompletion.reject(
+						new Error(localize('recordingEndedBeforeStart', 'Screen capture ended before recording could start. Try again.'))
+					);
 				} else if (this.stopCompletion) {
 					this.stopCompletion.resolve();
 				} else if (this._state === RecordingState.Recording) {
@@ -170,7 +171,10 @@ export class NativeRecordingService extends Disposable implements IRecordingServ
 			}
 			await new Promise<void>((resolve, reject) => {
 				this.startCompletion = { resolve, reject };
-				this.operationTimeout.cancelAndSet(() => reject(new Error(localize('recordingStartTimeout', "Screen recording did not start. Try again."))), RECORDING_OPERATION_TIMEOUT);
+				this.operationTimeout.cancelAndSet(
+					() => reject(new Error(localize('recordingStartTimeout', 'Screen recording did not start. Try again.'))),
+					RECORDING_OPERATION_TIMEOUT
+				);
 				recorder.onstart = () => {
 					if (this.mediaRecorder !== recorder) {
 						return;
@@ -185,7 +189,7 @@ export class NativeRecordingService extends Disposable implements IRecordingServ
 				throw new CancellationError();
 			}
 			if (recorder.state !== 'recording' || !stream.getVideoTracks().some(track => track.readyState === 'live')) {
-				throw new Error(localize('recordingEndedDuringStart', "Screen capture ended while starting the recording. Try again."));
+				throw new Error(localize('recordingEndedDuringStart', 'Screen capture ended while starting the recording. Try again.'));
 			}
 			this.starting = false;
 			this.startTime = Date.now();
@@ -199,7 +203,7 @@ export class NativeRecordingService extends Disposable implements IRecordingServ
 				throw new CancellationError();
 			}
 			this.logService.error('[RecordingService] Failed to start recording:', error);
-			throw new Error(localize('recordingStartFailed', "Unable to start screen recording. Try again."), { cause: error });
+			throw new Error(localize('recordingStartFailed', 'Unable to start screen recording. Try again.'), { cause: error });
 		}
 	}
 
@@ -232,7 +236,10 @@ export class NativeRecordingService extends Disposable implements IRecordingServ
 			if (recorder && !this.recorderStopped) {
 				await new Promise<void>((resolve, reject) => {
 					this.stopCompletion = { resolve, reject };
-					this.operationTimeout.cancelAndSet(() => reject(new Error(localize('recordingStopTimeout', "Screen recording did not finish. Try recording again."))), RECORDING_OPERATION_TIMEOUT);
+					this.operationTimeout.cancelAndSet(
+						() => reject(new Error(localize('recordingStopTimeout', 'Screen recording did not finish. Try recording again.'))),
+						RECORDING_OPERATION_TIMEOUT
+					);
 					if (recorder.state !== 'inactive') {
 						recorder.requestData();
 						this.stopRecorder(recorder);
@@ -243,13 +250,16 @@ export class NativeRecordingService extends Disposable implements IRecordingServ
 				return undefined;
 			}
 			if (!this.chunks.length) {
-				throw new Error(localize('recordingEmpty', "No video was captured. Try recording again."));
+				throw new Error(localize('recordingEmpty', 'No video was captured. Try recording again.'));
 			}
 			const mimeType = recorder?.mimeType ?? 'video/webm';
 			const blob = new Blob(this.chunks, { type: mimeType });
 			return {
-				blob, mimeType, durationMs: Date.now() - this.startTime,
-				sizeBytes: blob.size, stoppedBySize: this.stoppedBySize,
+				blob,
+				mimeType,
+				durationMs: Date.now() - this.startTime,
+				sizeBytes: blob.size,
+				stoppedBySize: this.stoppedBySize
 			};
 		} finally {
 			if (generation === this.generation) {
@@ -274,7 +284,7 @@ export class NativeRecordingService extends Disposable implements IRecordingServ
 			return;
 		}
 		this.logService.error('[RecordingService] Recorder failed:', cause);
-		const error = new Error(localize('recordingInterrupted', "Screen recording failed. Try recording again."), { cause });
+		const error = new Error(localize('recordingInterrupted', 'Screen recording failed. Try recording again.'), { cause });
 		if (this.startCompletion) {
 			this.startCompletion.reject(error);
 		} else if (this.stopCompletion) {

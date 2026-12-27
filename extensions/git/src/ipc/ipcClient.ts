@@ -6,7 +6,6 @@
 import * as http from 'http';
 
 export class IPCClient {
-
 	private ipcHandlePath: string;
 
 	constructor(private handlerName: string) {

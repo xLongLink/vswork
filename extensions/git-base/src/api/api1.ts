@@ -10,8 +10,7 @@ import { GitBaseExtensionImpl } from './extension';
 import { API, PickRemoteSourceOptions, PickRemoteSourceResult, RemoteSourceAction, RemoteSourceProvider } from './git-base';
 
 export class ApiImpl implements API {
-
-	constructor(private _model: Model) { }
+	constructor(private _model: Model) {}
 
 	pickRemoteSource(options: PickRemoteSourceOptions): Promise<PickRemoteSourceResult | string | undefined> {
 		return pickRemoteSource(this._model, options);
@@ -29,13 +28,15 @@ export class ApiImpl implements API {
 export function registerAPICommands(extension: GitBaseExtensionImpl): Disposable {
 	const disposables: Disposable[] = [];
 
-	disposables.push(commands.registerCommand('git-base.api.getRemoteSources', (opts?: PickRemoteSourceOptions) => {
-		if (!extension.model || !opts) {
-			return;
-		}
+	disposables.push(
+		commands.registerCommand('git-base.api.getRemoteSources', (opts?: PickRemoteSourceOptions) => {
+			if (!extension.model || !opts) {
+				return;
+			}
 
-		return pickRemoteSource(extension.model, opts);
-	}));
+			return pickRemoteSource(extension.model, opts);
+		})
+	);
 
 	return Disposable.from(...disposables);
 }

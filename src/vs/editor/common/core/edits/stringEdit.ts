@@ -8,9 +8,12 @@ import { OffsetRange } from '../ranges/offsetRange.js';
 import { StringText } from '../text/abstractText.js';
 import { BaseEdit, BaseReplacement } from './edit.js';
 
-
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-export abstract class BaseStringEdit<T extends BaseStringReplacement<T> = BaseStringReplacement<any>, TEdit extends BaseStringEdit<T, TEdit> = BaseStringEdit<any, any>> extends BaseEdit<T, TEdit> {
+export abstract class BaseStringEdit<
+	// eslint-disable-next-line @typescript-eslint/no-explicit-any
+	T extends BaseStringReplacement<T> = BaseStringReplacement<any>,
+	// eslint-disable-next-line @typescript-eslint/no-explicit-any
+	TEdit extends BaseStringEdit<T, TEdit> = BaseStringEdit<any, any>
+> extends BaseEdit<T, TEdit> {
 	get TReplacement(): T {
 		throw new Error('TReplacement is not defined for BaseStringEdit');
 	}
@@ -30,7 +33,7 @@ export abstract class BaseStringEdit<T extends BaseStringReplacement<T> = BaseSt
 	/**
 	 * r := trySwap(e1, e2);
 	 * e1.compose(e2) === r.e1.compose(r.e2)
-	*/
+	 */
 	public static trySwap(e1: BaseStringEdit, e2: BaseStringEdit): { e1: StringEdit; e2: StringEdit } | undefined {
 		// TODO make this more efficient
 		const e1Inv = e1.inverseOnSlice((start, endEx) => ' '.repeat(endEx - start));
@@ -59,7 +62,6 @@ export abstract class BaseStringEdit<T extends BaseStringReplacement<T> = BaseSt
 		return resultText.join('');
 	}
 
-
 	/**
 	 * Creates an edit that reverts this edit.
 	 */
@@ -67,10 +69,12 @@ export abstract class BaseStringEdit<T extends BaseStringReplacement<T> = BaseSt
 		const edits: StringReplacement[] = [];
 		let offset = 0;
 		for (const e of this.replacements) {
-			edits.push(StringReplacement.replace(
-				OffsetRange.ofStartAndLength(e.replaceRange.start + offset, e.newText.length),
-				getOriginalSlice(e.replaceRange.start, e.replaceRange.endExclusive)
-			));
+			edits.push(
+				StringReplacement.replace(
+					OffsetRange.ofStartAndLength(e.replaceRange.start + offset, e.newText.length),
+					getOriginalSlice(e.replaceRange.start, e.replaceRange.endExclusive)
+				)
+			);
 			offset += e.newText.length - e.replaceRange.length;
 		}
 		return new StringEdit(edits);
@@ -121,8 +125,10 @@ export abstract class BaseStringEdit<T extends BaseStringReplacement<T> = BaseSt
 				if (noOverlap) {
 					return undefined;
 				}
-			} else if (ourEdit.replaceRange.start < baseEdit.replaceRange.start ||
-				(ourEdit.replaceRange.isEmpty && ourEdit.replaceRange.start === baseEdit.replaceRange.start)) {
+			} else if (
+				ourEdit.replaceRange.start < baseEdit.replaceRange.start ||
+				(ourEdit.replaceRange.isEmpty && ourEdit.replaceRange.start === baseEdit.replaceRange.start)
+			) {
 				// Our edit starts first, or is an insert at the start of base's range
 				const transformedRange = ourEdit.replaceRange.delta(offset);
 				// Check if the transformed edit would violate the sorted/disjoint invariant
@@ -162,7 +168,7 @@ export abstract class BaseStringEdit<T extends BaseStringReplacement<T> = BaseSt
 
 	/**
 	 * If `e1.apply(source) === e2.apply(source)`, then `e1.normalizeOnSource(source).equals(e2.normalizeOnSource(source))`.
-	*/
+	 */
 	public normalizeOnSource(source: string): StringEdit {
 		const result = this.apply(source);
 
@@ -183,13 +189,7 @@ export abstract class BaseStringEdit<T extends BaseStringReplacement<T> = BaseSt
 	}
 
 	public mapData<TData extends IEditData<TData>>(f: (replacement: T) => TData): AnnotatedStringEdit<TData> {
-		return new AnnotatedStringEdit(
-			this.replacements.map(e => new AnnotatedStringReplacement(
-				e.replaceRange,
-				e.newText,
-				f(e)
-			))
-		);
+		return new AnnotatedStringEdit(this.replacements.map(e => new AnnotatedStringReplacement(e.replaceRange, e.newText, f(e))));
 	}
 }
 
@@ -202,7 +202,9 @@ export abstract class BaseStringReplacement<T extends BaseStringReplacement<T> =
 		super(range);
 	}
 
-	getNewLength(): number { return this.newText.length; }
+	getNewLength(): number {
+		return this.newText.length;
+	}
 
 	override toString(): string {
 		return `${this.replaceRange} -> ${JSON.stringify(this.newText)}`;
@@ -223,16 +225,9 @@ export abstract class BaseStringReplacement<T extends BaseStringReplacement<T> =
 		const oldText = originalText.substring(this.replaceRange.start, this.replaceRange.endExclusive);
 
 		const prefixLen = commonPrefixLength(oldText, this.newText);
-		const suffixLen = Math.min(
-			oldText.length - prefixLen,
-			this.newText.length - prefixLen,
-			commonSuffixLength(oldText, this.newText)
-		);
+		const suffixLen = Math.min(oldText.length - prefixLen, this.newText.length - prefixLen, commonSuffixLength(oldText, this.newText));
 
-		const replaceRange = new OffsetRange(
-			this.replaceRange.start + prefixLen,
-			this.replaceRange.endExclusive - suffixLen,
-		);
+		const replaceRange = new OffsetRange(this.replaceRange.start + prefixLen, this.replaceRange.endExclusive - suffixLen);
 		const newText = this.newText.substring(prefixLen, this.newText.length - suffixLen);
 
 		return new StringReplacement(replaceRange, newText);
@@ -273,24 +268,23 @@ export abstract class BaseStringReplacement<T extends BaseStringReplacement<T> =
 	}
 
 	public toJson(): ISerializedStringReplacement {
-		return ({
+		return {
 			txt: this.newText,
 			pos: this.replaceRange.start,
-			len: this.replaceRange.length,
-		});
+			len: this.replaceRange.length
+		};
 	}
 }
-
 
 /**
  * Represents a set of replacements to a string.
  * All these replacements are applied at once.
-*/
+ */
 export class StringEdit extends BaseStringEdit<StringReplacement, StringEdit> {
 	/**
 	 * Parses an edit from its string representation.
 	 * E.g. [[2, 12) -> "fgh", [14, 20) -> "qrst", [22, 22) -> "de\n"]
-	*/
+	 */
 	public static parse(toStringValue: string): StringEdit {
 		const replacements: StringReplacement[] = [];
 		const regex = /\[(\d+),\s*(\d+)\)\s*->\s*"([^"]*)"/g;
@@ -346,7 +340,7 @@ export class StringEdit extends BaseStringEdit<StringReplacement, StringEdit> {
 	/**
 	 * The replacements are applied in order!
 	 * Equals `StringEdit.compose(replacements.map(r => r.toEdit()))`, but is much more performant.
-	*/
+	 */
 	public static composeSequentialReplacements(replacements: readonly StringReplacement[]): StringEdit {
 		let edit = StringEdit.empty;
 		let curEditReplacements: StringReplacement[] = []; // These are reverse sorted
@@ -378,12 +372,12 @@ export class StringEdit extends BaseStringEdit<StringReplacement, StringEdit> {
 
 /**
  * Warning: Be careful when changing this type, as it is used for serialization!
-*/
+ */
 export type ISerializedStringEdit = ISerializedStringReplacement[];
 
 /**
  * Warning: Be careful when changing this type, as it is used for serialization!
-*/
+ */
 export interface ISerializedStringReplacement {
 	txt: string;
 	pos: number;
@@ -489,7 +483,7 @@ export function applyEditsToRanges(sortedRanges: OffsetRange[], edit: StringEdit
 
 /**
  * Represents data associated to a single edit, which survives certain edit operations.
-*/
+ */
 export interface IEditData<T> {
 	join(other: T): T | undefined;
 }
@@ -503,7 +497,7 @@ export class VoidEditData implements IEditData<VoidEditData> {
 /**
  * Represents a set of replacements to a string.
  * All these replacements are applied at once.
-*/
+ */
 export class AnnotatedStringEdit<T extends IEditData<T>> extends BaseStringEdit<AnnotatedStringReplacement<T>, AnnotatedStringEdit<T>> {
 	public static readonly empty = new AnnotatedStringEdit<never>([]);
 

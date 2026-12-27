@@ -31,7 +31,12 @@ import { IChatEntitlementService } from '../../../services/chat/common/chatEntit
 import { IChatWidget, IChatWidgetService } from '../../chat/browser/chat.js';
 import { ChatContextPick, IChatContextPicker, IChatContextPickerItem, IChatContextPickService } from '../../chat/browser/attachments/chatContextPickService.js';
 import { ChatContextKeys } from '../../chat/common/actions/chatContextKeys.js';
-import { formatTestResultSnapshot, IChatRequestFileEntry, IChatRequestVariableEntry, ITestResultVariableEntry } from '../../chat/common/attachments/chatVariableEntries.js';
+import {
+	formatTestResultSnapshot,
+	IChatRequestFileEntry,
+	IChatRequestVariableEntry,
+	ITestResultVariableEntry
+} from '../../chat/common/attachments/chatVariableEntries.js';
 import { getChatSessionType } from '../../chat/common/model/chatUri.js';
 import { TestId } from '../common/testId.js';
 import { extractTestFailureEntries, getOverallCoverageSummary } from '../common/testingChatAgentTool.js';
@@ -39,7 +44,14 @@ import { TestingContextKeys } from '../common/testingContextKeys.js';
 import { isFailedState } from '../common/testingStates.js';
 import { ITaskRawOutput, ITestResult } from '../common/testResult.js';
 import { ITestResultService } from '../common/testResultService.js';
-import { ITestItemContext, ITestMessageMenuArgs, TestMessageType, TestResultItem, TestResultState, testResultStateToContextValues } from '../common/testTypes.js';
+import {
+	ITestItemContext,
+	ITestMessageMenuArgs,
+	TestMessageType,
+	TestResultItem,
+	TestResultState,
+	testResultStateToContextValues
+} from '../common/testTypes.js';
 import { TestItemTreeElement } from './explorerProjections/index.js';
 
 export const ADD_TEST_RESULT_TO_CHAT_COMMAND_ID = 'workbench.testing.action.addTestResultToChat';
@@ -167,26 +179,20 @@ function getRunCountsSummary(result: ITestResult): { passedCount: number; failed
 	const passedCount = result.counts[TestResultState.Passed];
 	const failedCount = result.counts[TestResultState.Failed] + result.counts[TestResultState.Errored];
 	const skippedCount = result.counts[TestResultState.Skipped];
-	const state = failedCount > 0 && passedCount > 0
-		? 'mixed'
-		: failedCount > 0
-			? 'failed'
-			: passedCount > 0
-				? 'passed'
-				: 'unset';
+	const state = failedCount > 0 && passedCount > 0 ? 'mixed' : failedCount > 0 ? 'failed' : passedCount > 0 ? 'passed' : 'unset';
 	return { passedCount, failedCount, skippedCount, state };
 }
 
 function formatRunCountsDescription(passedCount: number, failedCount: number, skippedCount: number): string {
 	const parts: string[] = [];
 	if (failedCount > 0) {
-		parts.push(localize('testing.chat.failedCount', "{0} failed", failedCount));
+		parts.push(localize('testing.chat.failedCount', '{0} failed', failedCount));
 	}
 	if (passedCount > 0) {
-		parts.push(localize('testing.chat.passedCount', "{0} passed", passedCount));
+		parts.push(localize('testing.chat.passedCount', '{0} passed', passedCount));
 	}
 	if (skippedCount > 0) {
-		parts.push(localize('testing.chat.skippedCount', "{0} skipped", skippedCount));
+		parts.push(localize('testing.chat.skippedCount', '{0} skipped', skippedCount));
 	}
 	return parts.join(', ');
 }
@@ -197,9 +203,12 @@ function getTestFailurePreview(test: TestResultItem): string | undefined {
 			if (message.type !== TestMessageType.Error) {
 				continue;
 			}
-			const raw = message.expected !== undefined && message.actual !== undefined
-				? localize('testing.chat.expectedActualPreview', "Expected {0}, got {1}", message.expected, message.actual)
-				: (typeof message.message === 'string' ? message.message : message.message.value);
+			const raw =
+				message.expected !== undefined && message.actual !== undefined
+					? localize('testing.chat.expectedActualPreview', 'Expected {0}, got {1}', message.expected, message.actual)
+					: typeof message.message === 'string'
+						? message.message
+						: message.message.value;
 			const singleLine = raw.replace(/\s+/g, ' ').trim();
 			if (singleLine) {
 				return singleLine.length > 80 ? `${singleLine.slice(0, 79)}…` : singleLine;
@@ -241,7 +250,7 @@ function createTestLocationFileEntry(uri: URI, range: IRange | undefined): IChat
 		id: `testing-location:${uri.toString()}${line && line > 0 ? `:${line}` : ''}`,
 		name,
 		fullName: uri.fsPath,
-		value: range ? { uri, range } : uri,
+		value: range ? { uri, range } : uri
 	};
 }
 
@@ -254,26 +263,18 @@ export function createTestResultEntriesForItem(result: ITestResult, test: TestRe
 	const failures = extractTestFailureEntries(failedItems);
 	const firstLocation = failures.flatMap(f => f.messages).find(m => m.locationUri);
 	const uri = firstLocation?.locationUri ?? test.item.uri;
-	const testRange: IRange | undefined = firstLocation?.locationLine !== undefined
-		? new Range(
-			firstLocation.locationLine,
-			firstLocation.locationColumn ?? 1,
-			firstLocation.locationLine,
-			firstLocation.locationColumn ?? 1,
-		)
-		: test.item.range
-			? Range.lift(test.item.range)
-			: undefined;
+	const testRange: IRange | undefined =
+		firstLocation?.locationLine !== undefined
+			? new Range(firstLocation.locationLine, firstLocation.locationColumn ?? 1, firstLocation.locationLine, firstLocation.locationColumn ?? 1)
+			: test.item.range
+				? Range.lift(test.item.range)
+				: undefined;
 
 	const state = testResultStateToContextValues[test.computedState];
 	const isFailed = isFailedState(test.computedState);
 	const failedCount = failedItems.filter(i => isFailedState(i.ownComputedState)).length;
-	const rawOutput = isFailed
-		? (failures.some(f => f.messages.length > 0) ? undefined : collectBoundedRawOutput(result))
-		: collectPerTestOutput(result, test);
-	const displayName = isFailed
-		? localize('testing.chat.failedTestChipLabel', "{0} ({1})", test.item.label, state)
-		: test.item.label;
+	const rawOutput = isFailed ? (failures.some(f => f.messages.length > 0) ? undefined : collectBoundedRawOutput(result)) : collectPerTestOutput(result, test);
+	const displayName = isFailed ? localize('testing.chat.failedTestChipLabel', '{0} ({1})', test.item.label, state) : test.item.label;
 
 	const baseEntry = {
 		resultId: result.id,
@@ -284,7 +285,7 @@ export function createTestResultEntriesForItem(result: ITestResult, test: TestRe
 		...(uri ? { uri } : {}),
 		...(testRange ? { testRange } : {}),
 		...(failures.length > 0 ? { failures } : {}),
-		...(rawOutput ? { rawOutput } : {}),
+		...(rawOutput ? { rawOutput } : {})
 	};
 
 	const summary = formatTestResultSnapshot(baseEntry);
@@ -296,7 +297,7 @@ export function createTestResultEntriesForItem(result: ITestResult, test: TestRe
 		icon: isFailed ? Codicon.error : Codicon.beaker,
 		...baseEntry,
 		value: summary,
-		modelDescription: summary,
+		modelDescription: summary
 	};
 
 	const entries: IChatRequestVariableEntry[] = [testEntry];
@@ -317,10 +318,12 @@ export function createTestResultEntryForRun(result: ITestResult, onlyFailed = fa
 	const countsDesc = formatRunCountsDescription(passedCount, failedCount, skippedCount);
 
 	const testLabel = onlyFailed
-		? (failedCount === 1
-			? localize('testing.chat.oneFailingTest', "1 failing test")
-			: localize('testing.chat.allFailingTests', "All {0} failing tests", failedCount))
-		: (countsDesc ? `${result.name}: ${countsDesc}` : result.name);
+		? failedCount === 1
+			? localize('testing.chat.oneFailingTest', '1 failing test')
+			: localize('testing.chat.allFailingTests', 'All {0} failing tests', failedCount)
+		: countsDesc
+			? `${result.name}: ${countsDesc}`
+			: result.name;
 
 	const baseEntry = {
 		resultId: result.id,
@@ -331,7 +334,7 @@ export function createTestResultEntryForRun(result: ITestResult, onlyFailed = fa
 		...(!onlyFailed && skippedCount > 0 ? { skippedCount } : {}),
 		...(failures.length > 0 ? { failures } : {}),
 		...(coverageSummary ? { coverageSummary } : {}),
-		...(rawOutput ? { rawOutput } : {}),
+		...(rawOutput ? { rawOutput } : {})
 	};
 
 	const summary = formatTestResultSnapshot(baseEntry);
@@ -343,16 +346,24 @@ export function createTestResultEntryForRun(result: ITestResult, onlyFailed = fa
 		icon: failedCount > 0 ? Codicon.error : Codicon.beaker,
 		...baseEntry,
 		value: summary,
-		modelDescription: summary,
+		modelDescription: summary
 	};
 }
 
 function isTestItemContext(value: unknown): value is ITestItemContext {
-	return isObject(value) && (value as Partial<ITestItemContext>).$mid === MarshalledId.TestItemContext && Array.isArray((value as Partial<ITestItemContext>).tests);
+	return (
+		isObject(value) &&
+		(value as Partial<ITestItemContext>).$mid === MarshalledId.TestItemContext &&
+		Array.isArray((value as Partial<ITestItemContext>).tests)
+	);
 }
 
 function isTestMessageMenuArgs(value: unknown): value is ITestMessageMenuArgs {
-	return isObject(value) && (value as Partial<ITestMessageMenuArgs>).$mid === MarshalledId.TestMessageMenuArgs && isObject((value as Partial<ITestMessageMenuArgs>).test);
+	return (
+		isObject(value) &&
+		(value as Partial<ITestMessageMenuArgs>).$mid === MarshalledId.TestMessageMenuArgs &&
+		isObject((value as Partial<ITestMessageMenuArgs>).test)
+	);
 }
 
 interface IExplicitTestReference {
@@ -364,7 +375,7 @@ interface IExplicitTestReference {
 function resolveSingleTestReference(
 	testResultService: ITestResultService,
 	explicitResultId: string | undefined,
-	ref: IExplicitTestReference,
+	ref: IExplicitTestReference
 ): IResolvedTestTarget | undefined {
 	if (explicitResultId) {
 		const result = testResultService.getResult(explicitResultId);
@@ -391,7 +402,7 @@ function resolveSingleTestReference(
 			if (TestId.split(test.item.extId).at(-1) !== ref.testExtId) {
 				continue;
 			}
-			const uriMatches = !ref.uri || (test.item.uri?.toString() === ref.uri.toString());
+			const uriMatches = !ref.uri || test.item.uri?.toString() === ref.uri.toString();
 			const lineMatches = ref.line === undefined || test.item.range?.startLineNumber === ref.line;
 			if (uriMatches && lineMatches) {
 				return { result, test };
@@ -440,7 +451,7 @@ export function resolveTestTargetsFromArgs(testResultService: ITestResultService
 				addTestRef({
 					testExtId: record.testExtId,
 					...(URI.isUri(record.uri) ? { uri: record.uri } : {}),
-					...(typeof record.line === 'number' ? { line: record.line } : {}),
+					...(typeof record.line === 'number' ? { line: record.line } : {})
 				});
 			}
 		}
@@ -475,13 +486,11 @@ export function resolveTestTargetFromArgs(testResultService: ITestResultService,
 
 export class TestingContextPick implements IChatContextPickerItem {
 	readonly type = 'pickerPick';
-	readonly label = localize('chatContext.testResults', "Test Results...");
+	readonly label = localize('chatContext.testResults', 'Test Results...');
 	readonly icon = Codicon.beaker;
 	readonly ordinal = -190;
 
-	constructor(
-		@ITestResultService private readonly _testResultService: ITestResultService,
-	) { }
+	constructor(@ITestResultService private readonly _testResultService: ITestResultService) {}
 
 	isEnabled(widget: IChatWidget): boolean {
 		return isEligibleTestingChatWidget(widget) && this._testResultService.results.some(r => r.tasks.length > 0);
@@ -489,8 +498,8 @@ export class TestingContextPick implements IChatContextPickerItem {
 
 	asPicker(_widget: IChatWidget): IChatContextPicker {
 		return {
-			placeholder: localize('selectTestResultData', "Select test results or failures to attach"),
-			picks: Promise.resolve(this._buildPicks()),
+			placeholder: localize('selectTestResultData', 'Select test results or failures to attach'),
+			picks: Promise.resolve(this._buildPicks())
 		};
 	}
 
@@ -504,13 +513,13 @@ export class TestingContextPick implements IChatContextPickerItem {
 		const latest = resultsWithTasks[0];
 		const failedItems = getFailedTestItemsInResult(latest);
 		if (failedItems.length > 0) {
-			picks.push({ type: 'separator', label: localize('testing.chat.failingTestsLatestRun', "Failing Tests (Latest Run)") });
+			picks.push({ type: 'separator', label: localize('testing.chat.failingTestsLatestRun', 'Failing Tests (Latest Run)') });
 			if (failedItems.length > 1) {
 				picks.push({
-					label: localize('testing.chat.allNFailingTests', "All {0} failing tests", failedItems.length),
+					label: localize('testing.chat.allNFailingTests', 'All {0} failing tests', failedItems.length),
 					description: latest.name,
 					iconClass: ThemeIcon.asClassName(Codicon.error),
-					asAttachment: (): IChatRequestVariableEntry => createTestResultEntryForRun(latest, true),
+					asAttachment: (): IChatRequestVariableEntry => createTestResultEntryForRun(latest, true)
 				});
 			}
 			for (const item of failedItems) {
@@ -518,29 +527,28 @@ export class TestingContextPick implements IChatContextPickerItem {
 				testPath.pop();
 				const preview = getTestFailurePreview(item);
 				const suitePath = testPath.join(' > ');
-				const description = suitePath && preview ? `${suitePath} — ${preview}` : (preview || suitePath || undefined);
+				const description = suitePath && preview ? `${suitePath} — ${preview}` : preview || suitePath || undefined;
 				picks.push({
 					label: item.item.label,
 					description,
 					iconClass: ThemeIcon.asClassName(Codicon.error),
-					asAttachment: (): IChatRequestVariableEntry[] => createTestResultEntriesForItem(latest, item),
+					asAttachment: (): IChatRequestVariableEntry[] => createTestResultEntriesForItem(latest, item)
 				});
 			}
 		}
 
-		picks.push({ type: 'separator', label: localize('testing.chat.testRuns', "Test Runs") });
+		picks.push({ type: 'separator', label: localize('testing.chat.testRuns', 'Test Runs') });
 		for (const result of resultsWithTasks.slice(0, MAX_RECENT_TEST_RUNS)) {
 			const { passedCount, failedCount, skippedCount } = getRunCountsSummary(result);
 			const countsDesc = formatRunCountsDescription(passedCount, failedCount, skippedCount);
 			const hasCoverage = result.tasks.some(t => !!t.coverage.get());
-			const description = hasCoverage && countsDesc
-				? localize('testing.chat.runWithCoverage', "{0} (with coverage)", countsDesc)
-				: countsDesc || undefined;
+			const description =
+				hasCoverage && countsDesc ? localize('testing.chat.runWithCoverage', '{0} (with coverage)', countsDesc) : countsDesc || undefined;
 			picks.push({
 				label: result.name,
 				description,
 				iconClass: ThemeIcon.asClassName(failedCount > 0 ? Codicon.error : Codicon.beaker),
-				asAttachment: (): IChatRequestVariableEntry => createTestResultEntryForRun(result, false),
+				asAttachment: (): IChatRequestVariableEntry => createTestResultEntryForRun(result, false)
 			});
 		}
 
@@ -556,14 +564,14 @@ export class TestFailureCodeActionProvider implements CodeActionProvider {
 		@IUriIdentityService private readonly _uriIdentityService: IUriIdentityService,
 		@IContextKeyService private readonly _contextKeyService: IContextKeyService,
 		@IChatEntitlementService private readonly _chatEntitlementService: IChatEntitlementService,
-		@IConfigurationService private readonly _configurationService: IConfigurationService,
-	) { }
+		@IConfigurationService private readonly _configurationService: IConfigurationService
+	) {}
 
 	provideCodeActions(model: ITextModel, range: Range | Selection, _context: CodeActionContext, _token: CancellationToken): CodeActionList | undefined {
 		if (
-			this._chatEntitlementService.sentiment.hidden
-			|| !ChatContextKeys.enabled.evaluate(this._contextKeyService.getContext(null))
-			|| this._configurationService.getValue<boolean>(COPILOT_ENABLE_CODE_ACTIONS_SETTING) === false
+			this._chatEntitlementService.sentiment.hidden ||
+			!ChatContextKeys.enabled.evaluate(this._contextKeyService.getContext(null)) ||
+			this._configurationService.getValue<boolean>(COPILOT_ENABLE_CODE_ACTIONS_SETTING) === false
 		) {
 			return undefined;
 		}
@@ -586,8 +594,15 @@ export class TestFailureCodeActionProvider implements CodeActionProvider {
 				if (!test.retired && isFailedState(test.ownComputedState)) {
 					for (const task of test.tasks) {
 						for (const message of task.messages) {
-							if (message.type === TestMessageType.Error && message.location && this._uriIdentityService.extUri.isEqual(message.location.uri, model.uri)) {
-								if (Range.containsPosition(message.location.range, position) || message.location.range.startLineNumber === position.lineNumber) {
+							if (
+								message.type === TestMessageType.Error &&
+								message.location &&
+								this._uriIdentityService.extUri.isEqual(message.location.uri, model.uri)
+							) {
+								if (
+									Range.containsPosition(message.location.range, position) ||
+									message.location.range.startLineNumber === position.lineNumber
+								) {
 									matched = { result, test };
 									break;
 								}
@@ -633,7 +648,7 @@ export class TestFailureCodeActionProvider implements CodeActionProvider {
 			return undefined;
 		}
 
-		const title = localize('testing.chat.fixTestFailureQuickFix', "Fix Test Failure");
+		const title = localize('testing.chat.fixTestFailureQuickFix', 'Fix Test Failure');
 		const action: CodeAction = {
 			title,
 			kind: CodeActionKind.QuickFix.value,
@@ -641,16 +656,18 @@ export class TestFailureCodeActionProvider implements CodeActionProvider {
 			command: {
 				id: FIX_TEST_FAILURE_IN_CHAT_COMMAND_ID,
 				title,
-				arguments: [{
-					resultId: matched.result.id,
-					testExtId: matched.test.item.extId,
-				} satisfies ITestChatCommandArg],
-			},
+				arguments: [
+					{
+						resultId: matched.result.id,
+						testExtId: matched.test.item.extId
+					} satisfies ITestChatCommandArg
+				]
+			}
 		};
 
 		return {
 			actions: [action],
-			dispose: () => { },
+			dispose: () => {}
 		};
 	}
 }
@@ -661,7 +678,7 @@ export class TestingChatContextContribution extends Disposable implements IWorkb
 	constructor(
 		@IChatContextPickService contextPickService: IChatContextPickService,
 		@ILanguageFeaturesService languageFeaturesService: ILanguageFeaturesService,
-		@IInstantiationService instantiationService: IInstantiationService,
+		@IInstantiationService instantiationService: IInstantiationService
 	) {
 		super();
 		this._register(contextPickService.registerChatContextItem(instantiationService.createInstance(TestingContextPick)));
@@ -671,13 +688,13 @@ export class TestingChatContextContribution extends Disposable implements IWorkb
 
 const isFailedTestResultExpr = ContextKeyExpr.or(
 	TestingContextKeys.testResultState.isEqualTo('failed'),
-	TestingContextKeys.testResultState.isEqualTo('errored'),
+	TestingContextKeys.testResultState.isEqualTo('errored')
 );
 
 const isAttachablePeekItemExpr = ContextKeyExpr.or(
 	TestingContextKeys.peekItemType.isEqualTo('test'),
 	TestingContextKeys.peekItemType.isEqualTo('task'),
-	TestingContextKeys.peekItemType.isEqualTo('result'),
+	TestingContextKeys.peekItemType.isEqualTo('result')
 );
 
 function buildEntriesForTargets(targets: readonly IResolvedTestTarget[], onlyFailedRuns: boolean): IChatRequestVariableEntry[] {
@@ -705,130 +722,123 @@ async function revealEligibleTestingChatWidget(accessor: ServicesAccessor): Prom
 		return undefined;
 	}
 	if (!isEligibleTestingChatWidget(widget)) {
-		notificationService.info(localize(
-			'testing.chat.ineligibleSession',
-			"Test results can only be attached to local chat sessions. Switch to a local session and try again."
-		));
+		notificationService.info(
+			localize('testing.chat.ineligibleSession', 'Test results can only be attached to local chat sessions. Switch to a local session and try again.')
+		);
 		return undefined;
 	}
 	return widget;
 }
 
-registerAction2(class AddTestResultToChatAction extends Action2 {
-	constructor() {
-		super({
-			id: ADD_TEST_RESULT_TO_CHAT_COMMAND_ID,
-			title: localize2('testing.addToChat', "Add to Chat"),
-			f1: false,
-			menu: [
-				{
-					id: MenuId.TestItem,
-					group: 'z_commands',
-					order: 110,
-					when: ContextKeyExpr.and(
-						ChatContextKeys.enabled,
-						TestingContextKeys.testResultState,
-						TestingContextKeys.testResultState.notEqualsTo('unset'),
-					),
-				},
-				{
-					id: MenuId.TestPeekElement,
-					group: 'z_commands',
-					order: 110,
-					when: ContextKeyExpr.and(ChatContextKeys.enabled, isAttachablePeekItemExpr),
-				},
-				{
-					id: MenuId.TestMessageContext,
-					group: 'z_commands',
-					order: 110,
-					when: ChatContextKeys.enabled,
-				},
-				{
-					id: MenuId.TestItemGutter,
-					group: 'z_commands',
-					order: 110,
-					when: ContextKeyExpr.and(ChatContextKeys.enabled, TestingContextKeys.hasAnyResults),
-				},
-			],
-		});
-	}
+registerAction2(
+	class AddTestResultToChatAction extends Action2 {
+		constructor() {
+			super({
+				id: ADD_TEST_RESULT_TO_CHAT_COMMAND_ID,
+				title: localize2('testing.addToChat', 'Add to Chat'),
+				f1: false,
+				menu: [
+					{
+						id: MenuId.TestItem,
+						group: 'z_commands',
+						order: 110,
+						when: ContextKeyExpr.and(
+							ChatContextKeys.enabled,
+							TestingContextKeys.testResultState,
+							TestingContextKeys.testResultState.notEqualsTo('unset')
+						)
+					},
+					{
+						id: MenuId.TestPeekElement,
+						group: 'z_commands',
+						order: 110,
+						when: ContextKeyExpr.and(ChatContextKeys.enabled, isAttachablePeekItemExpr)
+					},
+					{
+						id: MenuId.TestMessageContext,
+						group: 'z_commands',
+						order: 110,
+						when: ChatContextKeys.enabled
+					},
+					{
+						id: MenuId.TestItemGutter,
+						group: 'z_commands',
+						order: 110,
+						when: ContextKeyExpr.and(ChatContextKeys.enabled, TestingContextKeys.hasAnyResults)
+					}
+				]
+			});
+		}
 
-	override async run(accessor: ServicesAccessor, ...args: unknown[]): Promise<void> {
-		const testResultService = accessor.get(ITestResultService);
-		const targets = resolveTestTargetsFromArgs(testResultService, args);
-		if (targets.length === 0) {
-			return;
+		override async run(accessor: ServicesAccessor, ...args: unknown[]): Promise<void> {
+			const testResultService = accessor.get(ITestResultService);
+			const targets = resolveTestTargetsFromArgs(testResultService, args);
+			if (targets.length === 0) {
+				return;
+			}
+			const widget = await revealEligibleTestingChatWidget(accessor);
+			if (!widget) {
+				return;
+			}
+			widget.attachmentModel.addContext(...buildEntriesForTargets(targets, false));
+			widget.focusInput();
 		}
-		const widget = await revealEligibleTestingChatWidget(accessor);
-		if (!widget) {
-			return;
-		}
-		widget.attachmentModel.addContext(...buildEntriesForTargets(targets, false));
-		widget.focusInput();
 	}
-});
+);
 
-registerAction2(class FixTestFailureInChatAction extends Action2 {
-	constructor() {
-		super({
-			id: FIX_TEST_FAILURE_IN_CHAT_COMMAND_ID,
-			title: localize2('testing.fixTestFailureWithAgent', "Fix Test Failure"),
-			icon: Codicon.sparkle,
-			f1: false,
-			menu: [
-				{
-					id: MenuId.TestItem,
-					group: 'inline',
-					order: 2,
-					when: ContextKeyExpr.and(
-						ChatContextKeys.enabled,
-						isFailedTestResultExpr,
-						TestingContextKeys.testResultOutdated.negate(),
-					),
-				},
-				{
-					id: MenuId.TestPeekElement,
-					group: 'inline',
-					order: 2,
-					when: ContextKeyExpr.and(
-						ChatContextKeys.enabled,
-						isFailedTestResultExpr,
-						TestingContextKeys.testResultOutdated.negate(),
-					),
-				},
-				{
-					id: MenuId.TestMessageContext,
-					group: 'inline',
-					order: 1,
-					when: ContextKeyExpr.and(
-						ChatContextKeys.enabled,
-						isFailedTestResultExpr,
-						TestingContextKeys.testResultOutdated.negate(),
-					),
-				},
-			],
-		});
-	}
+registerAction2(
+	class FixTestFailureInChatAction extends Action2 {
+		constructor() {
+			super({
+				id: FIX_TEST_FAILURE_IN_CHAT_COMMAND_ID,
+				title: localize2('testing.fixTestFailureWithAgent', 'Fix Test Failure'),
+				icon: Codicon.sparkle,
+				f1: false,
+				menu: [
+					{
+						id: MenuId.TestItem,
+						group: 'inline',
+						order: 2,
+						when: ContextKeyExpr.and(ChatContextKeys.enabled, isFailedTestResultExpr, TestingContextKeys.testResultOutdated.negate())
+					},
+					{
+						id: MenuId.TestPeekElement,
+						group: 'inline',
+						order: 2,
+						when: ContextKeyExpr.and(ChatContextKeys.enabled, isFailedTestResultExpr, TestingContextKeys.testResultOutdated.negate())
+					},
+					{
+						id: MenuId.TestMessageContext,
+						group: 'inline',
+						order: 1,
+						when: ContextKeyExpr.and(ChatContextKeys.enabled, isFailedTestResultExpr, TestingContextKeys.testResultOutdated.negate())
+					}
+				]
+			});
+		}
 
-	override async run(accessor: ServicesAccessor, ...args: unknown[]): Promise<void> {
-		const testResultService = accessor.get(ITestResultService);
-		const targets = resolveTestTargetsFromArgs(testResultService, args);
-		if (targets.length === 0) {
-			return;
+		override async run(accessor: ServicesAccessor, ...args: unknown[]): Promise<void> {
+			const testResultService = accessor.get(ITestResultService);
+			const targets = resolveTestTargetsFromArgs(testResultService, args);
+			if (targets.length === 0) {
+				return;
+			}
+			const widget = await revealEligibleTestingChatWidget(accessor);
+			if (!widget) {
+				return;
+			}
+			widget.attachmentModel.addContext(...buildEntriesForTargets(targets, true));
+			await widget.acceptInput(
+				targets.length > 1
+					? localize(
+							'testing.chat.fixFailuresPrompt',
+							'Investigate these failing tests, determine whether the root cause is an implementation bug, test setup issue, or incorrect expectation, fix them, and re-run the tests to verify. Try the runTests tool first instead of running a shell command.'
+						)
+					: localize(
+							'testing.chat.fixFailurePrompt',
+							'Investigate this failing test, determine whether the root cause is an implementation bug, test setup issue, or incorrect expectation, fix it, and re-run the test to verify. Try the runTests tool first instead of running a shell command.'
+						)
+			);
 		}
-		const widget = await revealEligibleTestingChatWidget(accessor);
-		if (!widget) {
-			return;
-		}
-		widget.attachmentModel.addContext(...buildEntriesForTargets(targets, true));
-		await widget.acceptInput(targets.length > 1
-			? localize(
-				'testing.chat.fixFailuresPrompt',
-				"Investigate these failing tests, determine whether the root cause is an implementation bug, test setup issue, or incorrect expectation, fix them, and re-run the tests to verify. Try the runTests tool first instead of running a shell command."
-			)
-			: localize(
-				'testing.chat.fixFailurePrompt',
-				"Investigate this failing test, determine whether the root cause is an implementation bug, test setup issue, or incorrect expectation, fix it, and re-run the test to verify. Try the runTests tool first instead of running a shell command."
-			));
 	}
-});
+);

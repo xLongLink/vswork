@@ -20,7 +20,7 @@ export function rndName() {
 export function createRandomFile(contents = '', fileExtension = 'txt'): Thenable<vscode.Uri> {
 	return new Promise((resolve, reject) => {
 		const tmpFile = join(os.tmpdir(), rndName() + '.' + fileExtension);
-		fs.writeFile(tmpFile, contents, (error) => {
+		fs.writeFile(tmpFile, contents, error => {
 			if (error) {
 				return reject(error);
 			}
@@ -41,7 +41,7 @@ export function pathEquals(path1: string, path2: string): boolean {
 
 export function deleteFile(file: vscode.Uri): Thenable<boolean> {
 	return new Promise((resolve, reject) => {
-		fs.unlink(file.fsPath, (err) => {
+		fs.unlink(file.fsPath, err => {
 			if (err) {
 				reject(err);
 			} else {
@@ -55,10 +55,14 @@ export function closeAllEditors(): Thenable<any> {
 	return vscode.commands.executeCommand('workbench.action.closeAllEditors');
 }
 
-export function withRandomFileEditor(initialContents: string, fileExtension: string = 'txt', run: (editor: vscode.TextEditor, doc: vscode.TextDocument) => Thenable<void>): Thenable<boolean> {
+export function withRandomFileEditor(
+	initialContents: string,
+	fileExtension: string = 'txt',
+	run: (editor: vscode.TextEditor, doc: vscode.TextDocument) => Thenable<void>
+): Thenable<boolean> {
 	return createRandomFile(initialContents, fileExtension).then(file => {
 		return vscode.workspace.openTextDocument(file).then(doc => {
-			return vscode.window.showTextDocument(doc).then((editor) => {
+			return vscode.window.showTextDocument(doc).then(editor => {
 				return run(editor, doc).then(_ => {
 					if (doc.isDirty) {
 						return doc.save().then(() => {

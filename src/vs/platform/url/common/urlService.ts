@@ -10,7 +10,6 @@ import { IProductService } from '../../product/common/productService.js';
 import { IOpenURLOptions, IURLHandler, IURLService } from './url.js';
 
 export abstract class AbstractURLService extends Disposable implements IURLService {
-
 	declare readonly _serviceBrand: undefined;
 
 	private handlers = new Set<IURLHandler>();
@@ -19,7 +18,11 @@ export abstract class AbstractURLService extends Disposable implements IURLServi
 
 	open(uri: URI, options?: IOpenURLOptions): Promise<boolean> {
 		const handlers = [...this.handlers.values()];
-		return first(handlers.map(h => () => h.handleURL(uri, options)), undefined, false).then(val => val || false);
+		return first(
+			handlers.map(h => () => h.handleURL(uri, options)),
+			undefined,
+			false
+		).then(val => val || false);
 	}
 
 	registerHandler(handler: IURLHandler): IDisposable {
@@ -29,10 +32,7 @@ export abstract class AbstractURLService extends Disposable implements IURLServi
 }
 
 export class NativeURLService extends AbstractURLService {
-
-	constructor(
-		@IProductService protected readonly productService: IProductService
-	) {
+	constructor(@IProductService protected readonly productService: IProductService) {
 		super();
 	}
 

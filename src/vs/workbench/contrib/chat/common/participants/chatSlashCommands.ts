@@ -83,7 +83,18 @@ export interface IChatSlashCommandResult {
 	readonly preserveInput?: boolean;
 }
 
-export type IChatSlashCallback = { (prompt: string, progress: IProgress<IChatProgress>, history: IChatMessage[], location: ChatAgentLocation, sessionResource: URI, token: CancellationToken, options?: IChatSendRequestOptions, executionContext?: IChatSlashCommandExecutionContext): Promise<IChatSlashCommandResult | void> };
+export type IChatSlashCallback = {
+	(
+		prompt: string,
+		progress: IProgress<IChatProgress>,
+		history: IChatMessage[],
+		location: ChatAgentLocation,
+		sessionResource: URI,
+		token: CancellationToken,
+		options?: IChatSendRequestOptions,
+		executionContext?: IChatSlashCommandExecutionContext
+	): Promise<IChatSlashCommandResult | void>;
+};
 
 export const IChatSlashCommandService = createDecorator<IChatSlashCommandService>('chatSlashCommandService');
 
@@ -94,7 +105,17 @@ export interface IChatSlashCommandService {
 	_serviceBrand: undefined;
 	readonly onDidChangeCommands: Event<void>;
 	registerSlashCommand(data: IChatSlashData, command: IChatSlashCallback): IDisposable;
-	executeCommand(id: string, prompt: string, progress: IProgress<IChatProgress>, history: IChatMessage[], location: ChatAgentLocation, sessionResource: URI, token: CancellationToken, options?: IChatSendRequestOptions, executionContext?: IChatSlashCommandExecutionContext): Promise<IChatSlashCommandResult | void>;
+	executeCommand(
+		id: string,
+		prompt: string,
+		progress: IProgress<IChatProgress>,
+		history: IChatMessage[],
+		location: ChatAgentLocation,
+		sessionResource: URI,
+		token: CancellationToken,
+		options?: IChatSendRequestOptions,
+		executionContext?: IChatSlashCommandExecutionContext
+	): Promise<IChatSlashCommandResult | void>;
 	getCommands(location: ChatAgentLocation, mode: ChatModeKind): Array<IChatSlashData>;
 	hasCommand(id: string, sessionType: string): boolean;
 }
@@ -102,7 +123,6 @@ export interface IChatSlashCommandService {
 type RegisteredSlashCommand = { data: IChatSlashData; command?: IChatSlashCallback };
 
 export class ChatSlashCommandService extends Disposable implements IChatSlashCommandService {
-
 	declare _serviceBrand: undefined;
 
 	private readonly _commands = new Map<string, RegisteredSlashCommand[]>();
@@ -167,8 +187,7 @@ export class ChatSlashCommandService extends Disposable implements IChatSlashCom
 	}
 
 	getCommands(location: ChatAgentLocation, mode: ChatModeKind): Array<IChatSlashData> {
-		return Array
-			.from(this._commands.values())
+		return Array.from(this._commands.values())
 			.flatMap(commands => commands.map(v => v.data))
 			.filter(c => c.locations.includes(location) && (!c.modes || c.modes.includes(mode)));
 	}
@@ -177,7 +196,17 @@ export class ChatSlashCommandService extends Disposable implements IChatSlashCom
 		return !!this.getCommand(id, sessionType);
 	}
 
-	async executeCommand(id: string, prompt: string, progress: IProgress<IChatProgress>, history: IChatMessage[], location: ChatAgentLocation, sessionResource: URI, token: CancellationToken, options?: IChatSendRequestOptions, executionContext?: IChatSlashCommandExecutionContext): Promise<IChatSlashCommandResult | void> {
+	async executeCommand(
+		id: string,
+		prompt: string,
+		progress: IProgress<IChatProgress>,
+		history: IChatMessage[],
+		location: ChatAgentLocation,
+		sessionResource: URI,
+		token: CancellationToken,
+		options?: IChatSendRequestOptions,
+		executionContext?: IChatSlashCommandExecutionContext
+	): Promise<IChatSlashCommandResult | void> {
 		const data = this.getCommand(id, getChatSessionType(sessionResource));
 		if (!data) {
 			throw new Error(`No command with id ${id} NOT registered`);

@@ -21,7 +21,7 @@ export async function askForPromptFileName(
 	type: PromptsType,
 	selectedFolder: URI,
 	existingFileName?: string,
-	fileExtensionOverride?: string,
+	fileExtensionOverride?: string
 ): Promise<string | undefined> {
 	const quickInputService = accessor.get(IQuickInputService);
 	const fileService = accessor.get(IFileService);
@@ -33,23 +33,21 @@ export async function askForPromptFileName(
 		}
 
 		const fileExtension = fileExtensionOverride ?? getPromptFileExtension(type);
-		return (trimmedName.endsWith(fileExtension))
-			? trimmedName
-			: `${trimmedName}${fileExtension}`;
+		return trimmedName.endsWith(fileExtension) ? trimmedName : `${trimmedName}${fileExtension}`;
 	};
 
 	const validateInput = async (value: string) => {
 		const fileName = sanitizeInput(value);
 		if (!fileName) {
 			return {
-				content: localize('askForPromptFileName.error.empty', "Please enter a name."),
+				content: localize('askForPromptFileName.error.empty', 'Please enter a name.'),
 				severity: Severity.Warning
 			};
 		}
 
 		if (!isValidBasename(fileName)) {
 			return {
-				content: localize('askForPromptFileName.error.invalid', "The name contains invalid characters."),
+				content: localize('askForPromptFileName.error.invalid', 'The name contains invalid characters.'),
 				severity: Severity.Error
 			};
 		}
@@ -57,7 +55,7 @@ export async function askForPromptFileName(
 		const fileUri = URI.joinPath(selectedFolder, fileName);
 		if (await fileService.exists(fileUri)) {
 			return {
-				content: localize('askForPromptFileName.error.exists', "A file for the given name already exists."),
+				content: localize('askForPromptFileName.error.exists', 'A file for the given name already exists.'),
 				severity: Severity.Error
 			};
 		}
@@ -76,11 +74,11 @@ export async function askForPromptFileName(
 function getPlaceholderStringForNew(type: PromptsType): string {
 	switch (type) {
 		case PromptsType.instructions:
-			return localize('askForInstructionsFileName.placeholder', "Enter the name of the instructions file");
+			return localize('askForInstructionsFileName.placeholder', 'Enter the name of the instructions file');
 		case PromptsType.prompt:
-			return localize('askForPromptFileName.placeholder', "Enter the name of the prompt file");
+			return localize('askForPromptFileName.placeholder', 'Enter the name of the prompt file');
 		case PromptsType.agent:
-			return localize('askForAgentFileName.placeholder', "Enter the name of the agent file");
+			return localize('askForAgentFileName.placeholder', 'Enter the name of the agent file');
 		default:
 			throw new Error('Unknown prompt type');
 	}
@@ -89,11 +87,11 @@ function getPlaceholderStringForNew(type: PromptsType): string {
 function getPlaceholderStringForRename(type: PromptsType): string {
 	switch (type) {
 		case PromptsType.instructions:
-			return localize('askForRenamedInstructionsFileName.placeholder', "Enter a new name of the instructions file");
+			return localize('askForRenamedInstructionsFileName.placeholder', 'Enter a new name of the instructions file');
 		case PromptsType.prompt:
-			return localize('askForRenamedPromptFileName.placeholder', "Enter a new name of the prompt file");
+			return localize('askForRenamedPromptFileName.placeholder', 'Enter a new name of the prompt file');
 		case PromptsType.agent:
-			return localize('askForRenamedAgentFileName.placeholder', "Enter a new name of the agent file");
+			return localize('askForRenamedAgentFileName.placeholder', 'Enter a new name of the agent file');
 		default:
 			throw new Error('Unknown prompt type');
 	}

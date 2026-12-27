@@ -18,7 +18,6 @@ import { ISessionsProvidersService } from '../../../../workbench/contrib/session
 import { ISessionsManagementService } from '../../../../workbench/contrib/sessions/common/sessionsManagement.js';
 
 export class SessionsCopilotConfigSlashSubmitHandlerContribution extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'sessions.contrib.chat.copilotConfigSlashSubmitHandler';
 
 	constructor(
@@ -26,13 +25,15 @@ export class SessionsCopilotConfigSlashSubmitHandlerContribution extends Disposa
 		@ISessionsManagementService private readonly _sessionsManagementService: ISessionsManagementService,
 		@ISessionsProvidersService private readonly _sessionsProvidersService: ISessionsProvidersService,
 		@IDialogService private readonly _dialogService: IDialogService,
-		@IStorageService private readonly _storageService: IStorageService,
+		@IStorageService private readonly _storageService: IStorageService
 	) {
 		super();
-		this._register(submitRequestHandlerService.register({
-			id: 'sessions.copilot.configSlash',
-			tryHandle: request => this._tryHandle(request),
-		}));
+		this._register(
+			submitRequestHandlerService.register({
+				id: 'sessions.copilot.configSlash',
+				tryHandle: request => this._tryHandle(request)
+			})
+		);
 	}
 
 	private async _tryHandle(request: IChatSubmitRequest): Promise<boolean> {
@@ -56,9 +57,15 @@ export class SessionsCopilotConfigSlashSubmitHandlerContribution extends Disposa
 		}
 		// The submitting chat's settings change, not its session's other chats'.
 		const chat = request.sessionResource;
-		await applyAgentHostCompletionAction({ applyConfig: configAction.applyConfig }, this._dialogService, this._storageService, async config => {
-			await Promise.all(Object.entries(config).map(([key, value]) => provider.setSessionConfigValue(sessionId, chat, key, value)));
-		}, provider.getSessionConfig(sessionId, chat));
+		await applyAgentHostCompletionAction(
+			{ applyConfig: configAction.applyConfig },
+			this._dialogService,
+			this._storageService,
+			async config => {
+				await Promise.all(Object.entries(config).map(([key, value]) => provider.setSessionConfigValue(sessionId, chat, key, value)));
+			},
+			provider.getSessionConfig(sessionId, chat)
+		);
 		return !configAction.strippedPrompt;
 	}
 }

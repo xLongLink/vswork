@@ -25,12 +25,15 @@ export async function bootstrapWindow(
 	Object.defineProperty(window, 'vscodeWindowId', { get: () => configuration.windowId });
 
 	// Warm up canvas while the main module loads.
-	window.requestIdleCallback(() => {
-		const canvas = document.createElement('canvas');
-		const context = canvas.getContext('2d');
-		context?.clearRect(0, 0, canvas.width, canvas.height);
-		canvas.remove();
-	}, { timeout: 50 });
+	window.requestIdleCallback(
+		() => {
+			const canvas = document.createElement('canvas');
+			const context = canvas.getContext('2d');
+			context?.clearRect(0, 0, canvas.width, canvas.height);
+			canvas.remove();
+		},
+		{ timeout: 50 }
+	);
 	performance.mark('code/willLoadWorkbenchMain');
 
 	const isDev = !!safeProcess.env.VSCODE_DEV;
@@ -57,9 +60,11 @@ export async function bootstrapWindow(
 }
 
 async function resolveWindowConfiguration(): Promise<INativeWindowConfiguration> {
-	const timeout = setTimeout(() => { console.error(`[resolve window config] Could not resolve window configuration within 10 seconds, but will continue to wait...`); }, 10000);
+	const timeout = setTimeout(() => {
+		console.error(`[resolve window config] Could not resolve window configuration within 10 seconds, but will continue to wait...`);
+	}, 10000);
 	performance.mark('code/willWaitForWindowConfig');
-	const configuration = await preloadGlobals.context.resolveConfiguration() as INativeWindowConfiguration;
+	const configuration = (await preloadGlobals.context.resolveConfiguration()) as INativeWindowConfiguration;
 	performance.mark('code/didWaitForWindowConfig');
 	clearTimeout(timeout);
 	return configuration;
@@ -68,21 +73,14 @@ async function resolveWindowConfiguration(): Promise<INativeWindowConfiguration>
 function registerDeveloperKeybindings(): () => void {
 	const ipcRenderer = preloadGlobals.ipcRenderer;
 
-	const extractKey =
-		function (e: KeyboardEvent) {
-			return [
-				e.ctrlKey ? 'ctrl-' : '',
-				e.metaKey ? 'meta-' : '',
-				e.altKey ? 'alt-' : '',
-				e.shiftKey ? 'shift-' : '',
-				e.keyCode
-			].join('');
-		};
+	const extractKey = function (e: KeyboardEvent) {
+		return [e.ctrlKey ? 'ctrl-' : '', e.metaKey ? 'meta-' : '', e.altKey ? 'alt-' : '', e.shiftKey ? 'shift-' : '', e.keyCode].join('');
+	};
 
 	// Devtools & reload support
-	const TOGGLE_DEV_TOOLS_KB = (safeProcess.platform === 'darwin' ? 'meta-alt-73' : 'ctrl-shift-73'); // mac: Cmd-Alt-I, rest: Ctrl-Shift-I
+	const TOGGLE_DEV_TOOLS_KB = safeProcess.platform === 'darwin' ? 'meta-alt-73' : 'ctrl-shift-73'; // mac: Cmd-Alt-I, rest: Ctrl-Shift-I
 	const TOGGLE_DEV_TOOLS_KB_ALT = '123'; // F12
-	const RELOAD_KB = (safeProcess.platform === 'darwin' ? 'meta-82' : 'ctrl-82'); // mac: Cmd-R, rest: Ctrl-R
+	const RELOAD_KB = safeProcess.platform === 'darwin' ? 'meta-82' : 'ctrl-82'; // mac: Cmd-R, rest: Ctrl-R
 
 	const listener = (e: KeyboardEvent) => {
 		const key = extractKey(e);
@@ -137,7 +135,6 @@ function getBaseUrl(appRoot: string): URL {
 }
 
 function setupCSSImportMaps(configuration: INativeWindowConfiguration, baseUrl: URL) {
-
 	// DEV ---------------------------------------------------------------------------------------
 	// DEV: This is for development and enables loading CSS via import-statements via import-maps.
 	// DEV: For each CSS modules that we have we defined an entry in the import map that maps to
@@ -168,7 +165,11 @@ function setupCSSImportMaps(configuration: INativeWindowConfiguration, baseUrl: 
 			importMap.imports[cssUrl] = URL.createObjectURL(blob);
 		}
 
-		const ttp = window.trustedTypes?.createPolicy('vscode-bootstrapImportMap', { createScript(value) { return value; }, });
+		const ttp = window.trustedTypes?.createPolicy('vscode-bootstrapImportMap', {
+			createScript(value) {
+				return value;
+			}
+		});
 		const importMapSrc = JSON.stringify(importMap, undefined, 2);
 		const importMapScript = document.createElement('script');
 		importMapScript.type = 'importmap';

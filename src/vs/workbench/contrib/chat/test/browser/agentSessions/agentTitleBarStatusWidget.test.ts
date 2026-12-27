@@ -34,7 +34,6 @@ import { WindowTitle } from '../../../../../browser/parts/titlebar/windowTitle.j
 import { ISessionWorkspaceTitle } from '../../../../../services/sessions/browser/sessionWorkspaceTitle.js';
 
 suite('AgentTitleBarStatusWidget', () => {
-
 	const disposables = ensureNoDisposablesAreLeakedInTestSuite();
 
 	/** A service whose events never fire and whose methods do nothing, for the parts the widget does not use here. */
@@ -52,13 +51,21 @@ suite('AgentTitleBarStatusWidget', () => {
 		}) as T;
 	}
 
-	function renderWidget(location: { current: IFolderLocation | undefined }, store: DisposableStore, mode: { sessionWorkspaceTitle: ISessionWorkspaceTitle | undefined } = { sessionWorkspaceTitle: undefined }) {
+	function renderWidget(
+		location: { current: IFolderLocation | undefined },
+		store: DisposableStore,
+		mode: { sessionWorkspaceTitle: ISessionWorkspaceTitle | undefined } = { sessionWorkspaceTitle: undefined }
+	) {
 		const instantiationService = store.add(new TestInstantiationService());
 		const windowTitle = inert<WindowTitle>({
 			workspaceName: 'repo-tasks',
 			getCommandCenterLabel: () => 'repo-tasks',
-			get folderLocationInfo() { return location.current; },
-			get sessionWorkspaceTitle() { return mode.sessionWorkspaceTitle; },
+			get folderLocationInfo() {
+				return location.current;
+			},
+			get sessionWorkspaceTitle() {
+				return mode.sessionWorkspaceTitle;
+			},
 			getTitleDecorations: () => ({ prefix: undefined, suffix: undefined }),
 			isCustomTitleFormat: () => false,
 			onDidChange: new Emitter<void>().event
@@ -74,7 +81,10 @@ suite('AgentTitleBarStatusWidget', () => {
 		instantiationService.stub(IEditorService, inert<IEditorService>());
 		instantiationService.stub(IMenuService, inert<IMenuService>({ createMenu: () => inert({ getActions: () => [] }) }));
 		instantiationService.stub(IContextKeyService, inert<IContextKeyService>());
-		instantiationService.stub(IStorageService, inert<IStorageService>({ onDidChangeValue: () => Event.None, get: () => undefined, getBoolean: () => false, getNumber: () => 0 }));
+		instantiationService.stub(
+			IStorageService,
+			inert<IStorageService>({ onDidChangeValue: () => Event.None, get: () => undefined, getBoolean: () => false, getNumber: () => 0 })
+		);
 		instantiationService.stub(IConfigurationService, inert<IConfigurationService>({ getValue: () => undefined }));
 		instantiationService.stub(IChatEntitlementService, inert<IChatEntitlementService>());
 		instantiationService.stub(IChatWidgetService, inert<IChatWidgetService>());
@@ -82,7 +92,11 @@ suite('AgentTitleBarStatusWidget', () => {
 
 		const container = mainWindow.document.body.appendChild(mainWindow.document.createElement('div'));
 		store.add({ dispose: () => container.remove() });
-		const widget = store.add(instantiationService.invokeFunction(accessor => accessor.get(IInstantiationService)).createInstance(AgentTitleBarStatusWidget, { id: 'test' } as IAction, windowTitle, undefined));
+		const widget = store.add(
+			instantiationService
+				.invokeFunction(accessor => accessor.get(IInstantiationService))
+				.createInstance(AgentTitleBarStatusWidget, { id: 'test' } as IAction, windowTitle, undefined)
+		);
 		widget.render(container);
 		return { container, widget };
 	}
@@ -101,11 +115,14 @@ suite('AgentTitleBarStatusWidget', () => {
 		(widget as unknown as { _lastRenderState: undefined })._lastRenderState = undefined;
 		(widget as unknown as { _render(): void })._render();
 
-		assert.deepStrictEqual({ atPrimary, atAlternate, afterReturn: name() }, {
-			atPrimary: 'Open Quick Access',
-			atAlternate: 'Open Quick Access, repo-tasks, Folder Location, wt-1',
-			afterReturn: 'Open Quick Access'
-		});
+		assert.deepStrictEqual(
+			{ atPrimary, atAlternate, afterReturn: name() },
+			{
+				atPrimary: 'Open Quick Access',
+				atAlternate: 'Open Quick Access, repo-tasks, Folder Location, wt-1',
+				afterReturn: 'Open Quick Access'
+			}
+		);
 	});
 
 	test('a location that changes only its label is shown and named with the new label', () => {
@@ -113,17 +130,20 @@ suite('AgentTitleBarStatusWidget', () => {
 		const { container, widget } = renderWidget(location, disposables.add(new DisposableStore()));
 		const state = () => ({
 			label: container.querySelector('.folder-location-label')?.textContent,
-			name: container.querySelector('.agent-status-input-area')?.getAttribute('aria-label'),
+			name: container.querySelector('.agent-status-input-area')?.getAttribute('aria-label')
 		});
 
 		const before = state();
 		location.current = { ...location.current!, label: 'wt-renamed' };
 		(widget as unknown as { _render(): void })._render();
 
-		assert.deepStrictEqual([before, state()], [
-			{ label: 'wt-1', name: 'Open Quick Access, repo-tasks, Folder Location, wt-1' },
-			{ label: 'wt-renamed', name: 'Open Quick Access, repo-tasks, Folder Location, wt-renamed' },
-		]);
+		assert.deepStrictEqual(
+			[before, state()],
+			[
+				{ label: 'wt-1', name: 'Open Quick Access, repo-tasks, Folder Location, wt-1' },
+				{ label: 'wt-renamed', name: 'Open Quick Access, repo-tasks, Folder Location, wt-renamed' }
+			]
+		);
 	});
 
 	test('in an empty window in Agents mode, the label shows the session workspace title and the button is named with it', () => {
@@ -132,7 +152,7 @@ suite('AgentTitleBarStatusWidget', () => {
 		const state = () => ({
 			name: container.querySelector('.agent-status-input-area')?.getAttribute('aria-label'),
 			label: container.querySelector('.agent-status-label')?.textContent,
-			branch: !!container.querySelector('.agent-status-label .agent-sessions-titlebar-branch-icon'),
+			branch: !!container.querySelector('.agent-status-label .agent-sessions-titlebar-branch-icon')
 		});
 
 		const outside = state();
@@ -142,10 +162,17 @@ suite('AgentTitleBarStatusWidget', () => {
 		mode.sessionWorkspaceTitle = undefined;
 		(widget as unknown as { _render(): void })._render();
 
-		assert.deepStrictEqual({ outside, inside, left: state() }, {
-			outside: { name: 'Open Quick Access', label: 'repo-tasks', branch: false },
-			inside: { name: 'Open Quick Access, agent-host-protocol, branch agents/isolate-the-workspace', label: 'agent-host-protocol·agents/isolate-the-workspace', branch: true },
-			left: { name: 'Open Quick Access', label: 'repo-tasks', branch: false },
-		});
+		assert.deepStrictEqual(
+			{ outside, inside, left: state() },
+			{
+				outside: { name: 'Open Quick Access', label: 'repo-tasks', branch: false },
+				inside: {
+					name: 'Open Quick Access, agent-host-protocol, branch agents/isolate-the-workspace',
+					label: 'agent-host-protocol·agents/isolate-the-workspace',
+					branch: true
+				},
+				left: { name: 'Open Quick Access', label: 'repo-tasks', branch: false }
+			}
+		);
 	});
 });

@@ -31,293 +31,311 @@ import { category, findInFilesCommand, getElementsToOperateOn, getSearchView, IF
 import { IEditorGroupsService } from '../../../services/editor/common/editorGroupsService.js';
 import { IEditorService } from '../../../services/editor/common/editorService.js';
 import { forcedExpandRecursively } from './searchActionsTopBar.js';
-import { RenderableMatch, ISearchTreeFileMatch, ISearchTreeFolderMatchWithResource, ISearchResult, isSearchTreeFileMatch, isSearchTreeMatch } from './searchTreeModel/searchTreeCommon.js';
+import {
+	RenderableMatch,
+	ISearchTreeFileMatch,
+	ISearchTreeFolderMatchWithResource,
+	ISearchResult,
+	isSearchTreeFileMatch,
+	isSearchTreeMatch
+} from './searchTreeModel/searchTreeCommon.js';
 
-registerAction2(class RestrictSearchToFolderAction extends Action2 {
-	constructor() {
-		super({
-			id: Constants.SearchCommandIds.RestrictSearchToFolderId,
-			title: nls.localize2('restrictResultsToFolder', "Restrict Search to Folder"),
-			category,
-			keybinding: {
-				weight: KeybindingWeight.WorkbenchContrib,
-				when: ContextKeyExpr.and(Constants.SearchContext.SearchViewVisibleKey, Constants.SearchContext.ResourceFolderFocusKey),
-				primary: KeyMod.Shift | KeyMod.Alt | KeyCode.KeyF,
-			},
-			menu: [
-				{
-					id: MenuId.SearchContext,
-					group: 'search',
-					order: 3,
-					when: ContextKeyExpr.and(Constants.SearchContext.ResourceFolderFocusKey)
-				}
-			]
-		});
+registerAction2(
+	class RestrictSearchToFolderAction extends Action2 {
+		constructor() {
+			super({
+				id: Constants.SearchCommandIds.RestrictSearchToFolderId,
+				title: nls.localize2('restrictResultsToFolder', 'Restrict Search to Folder'),
+				category,
+				keybinding: {
+					weight: KeybindingWeight.WorkbenchContrib,
+					when: ContextKeyExpr.and(Constants.SearchContext.SearchViewVisibleKey, Constants.SearchContext.ResourceFolderFocusKey),
+					primary: KeyMod.Shift | KeyMod.Alt | KeyCode.KeyF
+				},
+				menu: [
+					{
+						id: MenuId.SearchContext,
+						group: 'search',
+						order: 3,
+						when: ContextKeyExpr.and(Constants.SearchContext.ResourceFolderFocusKey)
+					}
+				]
+			});
+		}
+		async run(accessor: ServicesAccessor, folderMatch?: ISearchTreeFolderMatchWithResource) {
+			await searchWithFolderCommand(accessor, false, true, undefined, folderMatch);
+		}
 	}
-	async run(accessor: ServicesAccessor, folderMatch?: ISearchTreeFolderMatchWithResource) {
-		await searchWithFolderCommand(accessor, false, true, undefined, folderMatch);
-	}
-});
+);
 
-
-registerAction2(class ExpandSelectedTreeCommandAction extends Action2 {
-	constructor(
-	) {
-		super({
-			id: Constants.SearchCommandIds.ExpandRecursivelyCommandId,
-			title: nls.localize('search.expandRecursively', "Expand Recursively"),
-			category,
-			menu: [{
-				id: MenuId.SearchContext,
-				when: ContextKeyExpr.and(
-					Constants.SearchContext.FolderFocusKey,
-					Constants.SearchContext.HasSearchResults
-				),
-				group: 'search',
-				order: 4
-			}]
-		});
-	}
-
-	override async run(accessor: any) {
-		return expandSelectSubtree(accessor);
-	}
-});
-
-registerAction2(class ExcludeFolderFromSearchAction extends Action2 {
-	constructor() {
-		super({
-			id: Constants.SearchCommandIds.ExcludeFolderFromSearchId,
-			title: nls.localize2('excludeFolderFromSearch', "Exclude Folder from Search"),
-			category,
-			menu: [
-				{
-					id: MenuId.SearchContext,
-					group: 'search',
-					order: 4,
-					when: Constants.SearchContext.ResourceFolderFocusKey
-				}
-			]
-		});
-	}
-	async run(accessor: ServicesAccessor, folderMatch?: ISearchTreeFolderMatchWithResource) {
-		await searchWithFolderCommand(accessor, false, false, undefined, folderMatch);
-	}
-});
-
-registerAction2(class ExcludeFileTypeFromSearchAction extends Action2 {
-	constructor() {
-		super({
-			id: Constants.SearchCommandIds.ExcludeFileTypeFromSearchId,
-			title: nls.localize2('excludeFileTypeFromSearch', "Exclude File Type from Search"),
-			category,
-			menu: [
-				{
-					id: MenuId.SearchContext,
-					group: 'search',
-					order: 5,
-					when: Constants.SearchContext.FileFocusKey
-				}
-			]
-		});
-	}
-	async run(accessor: ServicesAccessor, fileMatch?: ISearchTreeFileMatch) {
-		await modifySearchFileTypePattern(accessor, fileMatch, true);
-	}
-});
-
-registerAction2(class IncludeFileTypeInSearchAction extends Action2 {
-	constructor() {
-		super({
-			id: Constants.SearchCommandIds.IncludeFileTypeInSearchId,
-			title: nls.localize2('includeFileTypeInSearch', "Include File Type from Search"),
-			category,
-			menu: [
-				{
-					id: MenuId.SearchContext,
-					group: 'search',
-					order: 6,
-					when: Constants.SearchContext.FileFocusKey
-				}
-			]
-		});
-	}
-	async run(accessor: ServicesAccessor, fileMatch?: ISearchTreeFileMatch) {
-		await modifySearchFileTypePattern(accessor, fileMatch, false);
-	}
-});
-
-registerAction2(class RevealInSideBarForSearchResultsAction extends Action2 {
-
-	constructor(
-	) {
-		super({
-			id: Constants.SearchCommandIds.RevealInSideBarForSearchResults,
-			title: nls.localize2('revealInSideBar', "Reveal in Explorer View"),
-			category,
-			menu: [{
-				id: MenuId.SearchContext,
-				when: ContextKeyExpr.and(Constants.SearchContext.FileFocusKey, Constants.SearchContext.HasSearchResults),
-				group: 'search_3',
-				order: 1
-			}]
-		});
-
-	}
-
-	override async run(accessor: ServicesAccessor, args: any): Promise<any> {
-		const paneCompositeService = accessor.get(IPaneCompositePartService);
-		const explorerService = accessor.get(IExplorerService);
-		const contextService = accessor.get(IWorkspaceContextService);
-
-		const searchView = getSearchView(accessor.get(IViewsService));
-		if (!searchView) {
-			return;
+registerAction2(
+	class ExpandSelectedTreeCommandAction extends Action2 {
+		constructor() {
+			super({
+				id: Constants.SearchCommandIds.ExpandRecursivelyCommandId,
+				title: nls.localize('search.expandRecursively', 'Expand Recursively'),
+				category,
+				menu: [
+					{
+						id: MenuId.SearchContext,
+						when: ContextKeyExpr.and(Constants.SearchContext.FolderFocusKey, Constants.SearchContext.HasSearchResults),
+						group: 'search',
+						order: 4
+					}
+				]
+			});
 		}
 
-		let fileMatch: ISearchTreeFileMatch;
-		if (isSearchTreeFileMatch(args)) {
-			fileMatch = args;
-		} else {
-			args = searchView.getControl().getFocus()[0];
-			return;
+		override async run(accessor: any) {
+			return expandSelectSubtree(accessor);
+		}
+	}
+);
+
+registerAction2(
+	class ExcludeFolderFromSearchAction extends Action2 {
+		constructor() {
+			super({
+				id: Constants.SearchCommandIds.ExcludeFolderFromSearchId,
+				title: nls.localize2('excludeFolderFromSearch', 'Exclude Folder from Search'),
+				category,
+				menu: [
+					{
+						id: MenuId.SearchContext,
+						group: 'search',
+						order: 4,
+						when: Constants.SearchContext.ResourceFolderFocusKey
+					}
+				]
+			});
+		}
+		async run(accessor: ServicesAccessor, folderMatch?: ISearchTreeFolderMatchWithResource) {
+			await searchWithFolderCommand(accessor, false, false, undefined, folderMatch);
+		}
+	}
+);
+
+registerAction2(
+	class ExcludeFileTypeFromSearchAction extends Action2 {
+		constructor() {
+			super({
+				id: Constants.SearchCommandIds.ExcludeFileTypeFromSearchId,
+				title: nls.localize2('excludeFileTypeFromSearch', 'Exclude File Type from Search'),
+				category,
+				menu: [
+					{
+						id: MenuId.SearchContext,
+						group: 'search',
+						order: 5,
+						when: Constants.SearchContext.FileFocusKey
+					}
+				]
+			});
+		}
+		async run(accessor: ServicesAccessor, fileMatch?: ISearchTreeFileMatch) {
+			await modifySearchFileTypePattern(accessor, fileMatch, true);
+		}
+	}
+);
+
+registerAction2(
+	class IncludeFileTypeInSearchAction extends Action2 {
+		constructor() {
+			super({
+				id: Constants.SearchCommandIds.IncludeFileTypeInSearchId,
+				title: nls.localize2('includeFileTypeInSearch', 'Include File Type from Search'),
+				category,
+				menu: [
+					{
+						id: MenuId.SearchContext,
+						group: 'search',
+						order: 6,
+						when: Constants.SearchContext.FileFocusKey
+					}
+				]
+			});
+		}
+		async run(accessor: ServicesAccessor, fileMatch?: ISearchTreeFileMatch) {
+			await modifySearchFileTypePattern(accessor, fileMatch, false);
+		}
+	}
+);
+
+registerAction2(
+	class RevealInSideBarForSearchResultsAction extends Action2 {
+		constructor() {
+			super({
+				id: Constants.SearchCommandIds.RevealInSideBarForSearchResults,
+				title: nls.localize2('revealInSideBar', 'Reveal in Explorer View'),
+				category,
+				menu: [
+					{
+						id: MenuId.SearchContext,
+						when: ContextKeyExpr.and(Constants.SearchContext.FileFocusKey, Constants.SearchContext.HasSearchResults),
+						group: 'search_3',
+						order: 1
+					}
+				]
+			});
 		}
 
-		paneCompositeService.openPaneComposite(VIEWLET_ID_FILES, ViewContainerLocation.Sidebar, false).then((viewlet) => {
-			if (!viewlet) {
+		override async run(accessor: ServicesAccessor, args: any): Promise<any> {
+			const paneCompositeService = accessor.get(IPaneCompositePartService);
+			const explorerService = accessor.get(IExplorerService);
+			const contextService = accessor.get(IWorkspaceContextService);
+
+			const searchView = getSearchView(accessor.get(IViewsService));
+			if (!searchView) {
 				return;
 			}
 
-			const explorerViewContainer = viewlet.getViewPaneContainer() as ExplorerViewPaneContainer;
-			const uri = fileMatch.resource;
-			if (uri && contextService.isInsideWorkspace(uri)) {
-				const explorerView = explorerViewContainer.getExplorerView();
-				explorerView.setExpanded(true);
-				explorerService.select(uri, true).then(() => explorerView.focus(), onUnexpectedError);
+			let fileMatch: ISearchTreeFileMatch;
+			if (isSearchTreeFileMatch(args)) {
+				fileMatch = args;
+			} else {
+				args = searchView.getControl().getFocus()[0];
+				return;
 			}
-		});
-	}
-});
 
-// Find in Files by default is the same as View: Show Search, but can be configured to open a search editor instead with the `search.mode` binding
-registerAction2(class FindInFilesAction extends Action2 {
-
-	constructor(
-	) {
-		super({
-			id: Constants.SearchCommandIds.FindInFilesActionId,
-			title: {
-				...nls.localize2('findInFiles', "Find in Files"),
-				mnemonicTitle: nls.localize({ key: 'miFindInFiles', comment: ['&& denotes a mnemonic'] }, "Find &&in Files"),
-			},
-			metadata: {
-				description: nls.localize('findInFiles.description', "Open a workspace search"),
-				args: [
-					{
-						name: nls.localize('findInFiles.args', "A set of options for the search"),
-						schema: {
-							type: 'object',
-							properties: {
-								query: { 'type': 'string' },
-								replace: { 'type': 'string' },
-								preserveCase: { 'type': 'boolean' },
-								triggerSearch: { 'type': 'boolean' },
-								filesToInclude: { 'type': 'string' },
-								filesToExclude: { 'type': 'string' },
-								isRegex: { 'type': 'boolean' },
-								isCaseSensitive: { 'type': 'boolean' },
-								matchWholeWord: { 'type': 'boolean' },
-								useExcludeSettingsAndIgnoreFiles: { 'type': 'boolean' },
-								onlyOpenEditors: { 'type': 'boolean' },
-								showIncludesExcludes: { 'type': 'boolean' }
-							}
-						}
-					},
-				]
-			},
-			category,
-			keybinding: {
-				weight: KeybindingWeight.WorkbenchContrib,
-				primary: KeyMod.CtrlCmd | KeyMod.Shift | KeyCode.KeyF,
-			},
-			menu: [{
-				id: MenuId.MenubarEditMenu,
-				group: '4_find_global',
-				order: 1,
-				when: IsSessionsWindowContext.negate(),
-			}],
-			f1: true,
-			precondition: IsSessionsWindowContext.negate()
-		});
-
-	}
-
-	override async run(accessor: ServicesAccessor, args: IFindInFilesArgs = {}): Promise<any> {
-		findInFilesCommand(accessor, args);
-	}
-});
-
-registerAction2(class FindInFolderAction extends Action2 {
-	// from explorer
-	constructor() {
-		super({
-			id: Constants.SearchCommandIds.FindInFolderId,
-			title: nls.localize2('findInFolder', "Find in Folder..."),
-			category,
-			keybinding: {
-				weight: KeybindingWeight.WorkbenchContrib,
-				when: ContextKeyExpr.and(FilesExplorerFocusCondition, ExplorerFolderContext),
-				primary: KeyMod.Shift | KeyMod.Alt | KeyCode.KeyF,
-			},
-			menu: [
-				{
-					id: MenuId.ExplorerContext,
-					group: '4_search',
-					order: 10,
-					when: ExplorerFolderContext
+			paneCompositeService.openPaneComposite(VIEWLET_ID_FILES, ViewContainerLocation.Sidebar, false).then(viewlet => {
+				if (!viewlet) {
+					return;
 				}
-			]
-		});
-	}
-	async run(accessor: ServicesAccessor, resource?: URI) {
-		await searchWithFolderCommand(accessor, true, true, resource);
-	}
-});
 
-registerAction2(class FindInWorkspaceAction extends Action2 {
-	// from explorer
-	constructor() {
-		super({
-			id: Constants.SearchCommandIds.FindInWorkspaceId,
-			title: nls.localize2('findInWorkspace', "Find in Workspace..."),
-			category,
-			menu: [
-				{
-					id: MenuId.ExplorerContext,
-					group: '4_search',
-					order: 10,
-					when: ContextKeyExpr.and(ExplorerRootContext, ExplorerFolderContext.toNegated())
-
+				const explorerViewContainer = viewlet.getViewPaneContainer() as ExplorerViewPaneContainer;
+				const uri = fileMatch.resource;
+				if (uri && contextService.isInsideWorkspace(uri)) {
+					const explorerView = explorerViewContainer.getExplorerView();
+					explorerView.setExpanded(true);
+					explorerService.select(uri, true).then(() => explorerView.focus(), onUnexpectedError);
 				}
-			]
-		});
-	}
-	async run(accessor: ServicesAccessor) {
-		const searchConfig = accessor.get(IConfigurationService).getValue<ISearchConfiguration>().search;
-		const mode = searchConfig?.mode;
-
-		if (mode === 'view') {
-			const searchView = await openSearchView(accessor.get(IViewsService), true);
-			searchView?.searchInFolders();
-		}
-		else {
-			await accessor.get(ICommandService).executeCommand(SearchEditorConstants.OpenEditorCommandId, {
-				location: mode === 'newEditor' ? 'new' : 'reuse',
-				filesToInclude: '',
 			});
 		}
 	}
-});
+);
+
+// Find in Files by default is the same as View: Show Search, but can be configured to open a search editor instead with the `search.mode` binding
+registerAction2(
+	class FindInFilesAction extends Action2 {
+		constructor() {
+			super({
+				id: Constants.SearchCommandIds.FindInFilesActionId,
+				title: {
+					...nls.localize2('findInFiles', 'Find in Files'),
+					mnemonicTitle: nls.localize({ key: 'miFindInFiles', comment: ['&& denotes a mnemonic'] }, 'Find &&in Files')
+				},
+				metadata: {
+					description: nls.localize('findInFiles.description', 'Open a workspace search'),
+					args: [
+						{
+							name: nls.localize('findInFiles.args', 'A set of options for the search'),
+							schema: {
+								type: 'object',
+								properties: {
+									query: { 'type': 'string' },
+									replace: { 'type': 'string' },
+									preserveCase: { 'type': 'boolean' },
+									triggerSearch: { 'type': 'boolean' },
+									filesToInclude: { 'type': 'string' },
+									filesToExclude: { 'type': 'string' },
+									isRegex: { 'type': 'boolean' },
+									isCaseSensitive: { 'type': 'boolean' },
+									matchWholeWord: { 'type': 'boolean' },
+									useExcludeSettingsAndIgnoreFiles: { 'type': 'boolean' },
+									onlyOpenEditors: { 'type': 'boolean' },
+									showIncludesExcludes: { 'type': 'boolean' }
+								}
+							}
+						}
+					]
+				},
+				category,
+				keybinding: {
+					weight: KeybindingWeight.WorkbenchContrib,
+					primary: KeyMod.CtrlCmd | KeyMod.Shift | KeyCode.KeyF
+				},
+				menu: [
+					{
+						id: MenuId.MenubarEditMenu,
+						group: '4_find_global',
+						order: 1,
+						when: IsSessionsWindowContext.negate()
+					}
+				],
+				f1: true,
+				precondition: IsSessionsWindowContext.negate()
+			});
+		}
+
+		override async run(accessor: ServicesAccessor, args: IFindInFilesArgs = {}): Promise<any> {
+			findInFilesCommand(accessor, args);
+		}
+	}
+);
+
+registerAction2(
+	class FindInFolderAction extends Action2 {
+		// from explorer
+		constructor() {
+			super({
+				id: Constants.SearchCommandIds.FindInFolderId,
+				title: nls.localize2('findInFolder', 'Find in Folder...'),
+				category,
+				keybinding: {
+					weight: KeybindingWeight.WorkbenchContrib,
+					when: ContextKeyExpr.and(FilesExplorerFocusCondition, ExplorerFolderContext),
+					primary: KeyMod.Shift | KeyMod.Alt | KeyCode.KeyF
+				},
+				menu: [
+					{
+						id: MenuId.ExplorerContext,
+						group: '4_search',
+						order: 10,
+						when: ExplorerFolderContext
+					}
+				]
+			});
+		}
+		async run(accessor: ServicesAccessor, resource?: URI) {
+			await searchWithFolderCommand(accessor, true, true, resource);
+		}
+	}
+);
+
+registerAction2(
+	class FindInWorkspaceAction extends Action2 {
+		// from explorer
+		constructor() {
+			super({
+				id: Constants.SearchCommandIds.FindInWorkspaceId,
+				title: nls.localize2('findInWorkspace', 'Find in Workspace...'),
+				category,
+				menu: [
+					{
+						id: MenuId.ExplorerContext,
+						group: '4_search',
+						order: 10,
+						when: ContextKeyExpr.and(ExplorerRootContext, ExplorerFolderContext.toNegated())
+					}
+				]
+			});
+		}
+		async run(accessor: ServicesAccessor) {
+			const searchConfig = accessor.get(IConfigurationService).getValue<ISearchConfiguration>().search;
+			const mode = searchConfig?.mode;
+
+			if (mode === 'view') {
+				const searchView = await openSearchView(accessor.get(IViewsService), true);
+				searchView?.searchInFolders();
+			} else {
+				await accessor.get(ICommandService).executeCommand(SearchEditorConstants.OpenEditorCommandId, {
+					location: mode === 'newEditor' ? 'new' : 'reuse',
+					filesToInclude: ''
+				});
+			}
+		}
+	}
+);
 
 //#region Helpers
 async function expandSelectSubtree(accessor: ServicesAccessor) {
@@ -346,7 +364,10 @@ function mergeSearchPatternIfNotExists(currentPatterns: string, newPattern: stri
 		return newPattern;
 	}
 
-	const existingPatterns = currentPatterns.split(',').map(pattern => pattern.trim()).filter(pattern => pattern.length > 0);
+	const existingPatterns = currentPatterns
+		.split(',')
+		.map(pattern => pattern.trim())
+		.filter(pattern => pattern.length > 0);
 
 	if (existingPatterns.includes(newPattern)) {
 		return currentPatterns;
@@ -355,7 +376,13 @@ function mergeSearchPatternIfNotExists(currentPatterns: string, newPattern: stri
 	return `${currentPatterns}, ${newPattern}`;
 }
 
-async function searchWithFolderCommand(accessor: ServicesAccessor, isFromExplorer: boolean, isIncludes: boolean, resource?: URI, folderMatch?: ISearchTreeFolderMatchWithResource) {
+async function searchWithFolderCommand(
+	accessor: ServicesAccessor,
+	isFromExplorer: boolean,
+	isIncludes: boolean,
+	resource?: URI,
+	folderMatch?: ISearchTreeFolderMatchWithResource
+) {
 	const fileService = accessor.get(IFileService);
 	const viewsService = accessor.get(IViewsService);
 	const contextService = accessor.get(IWorkspaceContextService);
@@ -366,7 +393,13 @@ async function searchWithFolderCommand(accessor: ServicesAccessor, isFromExplore
 	let resources: URI[];
 
 	if (isFromExplorer) {
-		resources = getMultiSelectedResources(resource, accessor.get(IListService), accessor.get(IEditorService), accessor.get(IEditorGroupsService), accessor.get(IExplorerService));
+		resources = getMultiSelectedResources(
+			resource,
+			accessor.get(IListService),
+			accessor.get(IEditorService),
+			accessor.get(IEditorGroupsService),
+			accessor.get(IExplorerService)
+		);
 	} else {
 		const searchView = getSearchView(viewsService);
 		if (!searchView) {
@@ -400,23 +433,26 @@ async function searchWithFolderCommand(accessor: ServicesAccessor, isFromExplore
 			return commandService.executeCommand(SearchEditorConstants.OpenEditorCommandId, {
 				filesToInclude: (await resolvedResources).join(', '),
 				showIncludesExcludes: true,
-				location: mode === 'newEditor' ? 'new' : 'reuse',
+				location: mode === 'newEditor' ? 'new' : 'reuse'
 			});
-		}
-		else {
+		} else {
 			return commandService.executeCommand(SearchEditorConstants.OpenEditorCommandId, {
 				filesToExclude: (await resolvedResources).join(', '),
 				showIncludesExcludes: true,
-				location: mode === 'newEditor' ? 'new' : 'reuse',
+				location: mode === 'newEditor' ? 'new' : 'reuse'
 			});
 		}
 	}
 }
 
-function getMultiSelectedSearchResources(viewer: WorkbenchCompressibleAsyncDataTree<ISearchResult, RenderableMatch, void>, currElement: RenderableMatch | undefined, sortConfig: ISearchConfigurationProperties | undefined): URI[] {
+function getMultiSelectedSearchResources(
+	viewer: WorkbenchCompressibleAsyncDataTree<ISearchResult, RenderableMatch, void>,
+	currElement: RenderableMatch | undefined,
+	sortConfig: ISearchConfigurationProperties | undefined
+): URI[] {
 	return getElementsToOperateOn(viewer, currElement, sortConfig)
-		.map((renderableMatch) => ((isSearchTreeMatch(renderableMatch)) ? null : renderableMatch.resource))
-		.filter((renderableMatch): renderableMatch is URI => (renderableMatch !== null));
+		.map(renderableMatch => (isSearchTreeMatch(renderableMatch) ? null : renderableMatch.resource))
+		.filter((renderableMatch): renderableMatch is URI => renderableMatch !== null);
 }
 
 async function modifySearchFileTypePattern(accessor: ServicesAccessor, fileMatch: ISearchTreeFileMatch | undefined, isExclude: boolean) {
@@ -441,6 +477,5 @@ async function modifySearchFileTypePattern(accessor: ServicesAccessor, fileMatch
 		searchView.triggerQueryChange({ preserveFocus: false });
 	}
 }
-
 
 //#endregion

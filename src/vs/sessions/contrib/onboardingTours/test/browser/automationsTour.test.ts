@@ -54,26 +54,48 @@ suite('AutomationsTour', () => {
 			const intro = createAutomationsTour();
 			const runs: string[] = [];
 			const kind = 'automations-introduction-test';
-			disposables.add(onboardingPresentationRegistry.register({
-				kind,
-				run: async scenario => {
-					runs.push(scenario.id);
-					return { outcome: OnboardingOutcome.Completed, shown: true, dismissReason: OnboardingDismissReason.Completed, lastStepIndex: 0, stepCount: 1 };
-				},
-			}));
-			disposables.add(onboardingScenarioRegistry.register({
-				id: 'sessions.getStarted.showMe.automation',
-				repeatable: true,
-				trigger: { kind: 'command', commandId: 'sessions.getStarted.showMe.automation' },
-				presentation: { kind, payload: undefined },
-			}));
+			disposables.add(
+				onboardingPresentationRegistry.register({
+					kind,
+					run: async scenario => {
+						runs.push(scenario.id);
+						return {
+							outcome: OnboardingOutcome.Completed,
+							shown: true,
+							dismissReason: OnboardingDismissReason.Completed,
+							lastStepIndex: 0,
+							stepCount: 1
+						};
+					}
+				})
+			);
+			disposables.add(
+				onboardingScenarioRegistry.register({
+					id: 'sessions.getStarted.showMe.automation',
+					repeatable: true,
+					trigger: { kind: 'command', commandId: 'sessions.getStarted.showMe.automation' },
+					presentation: { kind, payload: undefined }
+				})
+			);
 			disposables.add(onboardingScenarioRegistry.register({ ...intro, presentation: { ...intro.presentation, kind } }));
-			const createService = () => disposables.add(new OnboardingScenarioService(
-				storage, context, configuration, disposables.add(new TestLifecycleService()), new NullWorkbenchAssignmentService(),
-				new class extends mock<ITelemetryService>() { override publicLog2(): void { } }(),
-				new class extends mock<IDialogService>() { override readonly hasDialog = false; override readonly onDidShowDialog = Event.None; }(),
-				new TestQuickInputService(),
-			));
+			const createService = () =>
+				disposables.add(
+					new OnboardingScenarioService(
+						storage,
+						context,
+						configuration,
+						disposables.add(new TestLifecycleService()),
+						new NullWorkbenchAssignmentService(),
+						new (class extends mock<ITelemetryService>() {
+							override publicLog2(): void {}
+						})(),
+						new (class extends mock<IDialogService>() {
+							override readonly hasDialog = false;
+							override readonly onDidShowDialog = Event.None;
+						})(),
+						new TestQuickInputService()
+					)
+				);
 			const service = createService();
 			service.start();
 			await service.runScenario(previousTourId);
@@ -83,9 +105,14 @@ suite('AutomationsTour', () => {
 			restarted.start();
 			await timeout(0);
 
-			assert.deepStrictEqual({ runs, introduced: restarted.hasBeenShown(AUTOMATIONS_TOUR_ID), eligible: restarted.shouldShowNudge(AUTOMATIONS_TOUR_ID) }, {
-				runs: [previousTourId], introduced: true, eligible: false,
-			});
+			assert.deepStrictEqual(
+				{ runs, introduced: restarted.hasBeenShown(AUTOMATIONS_TOUR_ID), eligible: restarted.shouldShowNudge(AUTOMATIONS_TOUR_ID) },
+				{
+					runs: [previousTourId],
+					introduced: true,
+					eligible: false
+				}
+			);
 		});
 	}
 
@@ -97,19 +124,38 @@ suite('AutomationsTour', () => {
 		ChatAutomationsEnabledContext.bindTo(context).set(true);
 		disposables.add(new AutomationsTourContribution());
 		const runs: string[] = [];
-		disposables.add(onboardingPresentationRegistry.register({
-			kind: 'spotlight',
-			run: async scenario => {
-				runs.push(scenario.id);
-				return { outcome: OnboardingOutcome.Completed, shown: true, dismissReason: OnboardingDismissReason.Completed, lastStepIndex: 0, stepCount: 1 };
-			},
-		}));
-		const service = disposables.add(new OnboardingScenarioService(
-			disposables.add(new InMemoryStorageService()), context, configuration, disposables.add(new TestLifecycleService()), new NullWorkbenchAssignmentService(),
-			new class extends mock<ITelemetryService>() { override publicLog2(): void { } }(),
-			new class extends mock<IDialogService>() { override readonly hasDialog = false; override readonly onDidShowDialog = Event.None; }(),
-			new TestQuickInputService(),
-		));
+		disposables.add(
+			onboardingPresentationRegistry.register({
+				kind: 'spotlight',
+				run: async scenario => {
+					runs.push(scenario.id);
+					return {
+						outcome: OnboardingOutcome.Completed,
+						shown: true,
+						dismissReason: OnboardingDismissReason.Completed,
+						lastStepIndex: 0,
+						stepCount: 1
+					};
+				}
+			})
+		);
+		const service = disposables.add(
+			new OnboardingScenarioService(
+				disposables.add(new InMemoryStorageService()),
+				context,
+				configuration,
+				disposables.add(new TestLifecycleService()),
+				new NullWorkbenchAssignmentService(),
+				new (class extends mock<ITelemetryService>() {
+					override publicLog2(): void {}
+				})(),
+				new (class extends mock<IDialogService>() {
+					override readonly hasDialog = false;
+					override readonly onDidShowDialog = Event.None;
+				})(),
+				new TestQuickInputService()
+			)
+		);
 		service.start();
 		await timeout(0);
 		const beforeClick = { runs: [...runs], seen: service.hasBeenShown(AUTOMATIONS_TOUR_ID), eligible: service.shouldShowNudge(AUTOMATIONS_TOUR_ID) };
@@ -118,9 +164,15 @@ suite('AutomationsTour', () => {
 		await configuration.setUserConfiguration('onboarding.enabled', true);
 		await service.runScenario(AUTOMATIONS_TOUR_ID);
 
-		assert.deepStrictEqual({ beforeClick, disabled, runs, eligible: service.shouldShowNudge(AUTOMATIONS_TOUR_ID) }, {
-			beforeClick: { runs: [], seen: false, eligible: true }, disabled: false, runs: [AUTOMATIONS_TOUR_ID], eligible: false,
-		});
+		assert.deepStrictEqual(
+			{ beforeClick, disabled, runs, eligible: service.shouldShowNudge(AUTOMATIONS_TOUR_ID) },
+			{
+				beforeClick: { runs: [], seen: false, eligible: true },
+				disabled: false,
+				runs: [AUTOMATIONS_TOUR_ID],
+				eligible: false
+			}
+		);
 	});
 
 	for (const dismiss of ['gotIt', 'escape', 'targetClick', 'targetEnter'] as const) {
@@ -134,25 +186,47 @@ suite('AutomationsTour', () => {
 			disposables.add(button.onDidClick(() => activations++));
 			button.focus();
 			const context = disposables.add(new ContextKeyService(new TestConfigurationService()));
-			const layout = new class extends TestLayoutService {
-				override getContainer() { return mainWindow.document.body; }
-			}();
-			const presentation = disposables.add(new SpotlightPresentation(layout, new TestHostService(), context, new TestConfigurationService(), NullTelemetryService, new TestDialogService(), new TestQuickInputService()));
+			const layout = new (class extends TestLayoutService {
+				override getContainer() {
+					return mainWindow.document.body;
+				}
+			})();
+			const presentation = disposables.add(
+				new SpotlightPresentation(
+					layout,
+					new TestHostService(),
+					context,
+					new TestConfigurationService(),
+					NullTelemetryService,
+					new TestDialogService(),
+					new TestQuickInputService()
+				)
+			);
 			const shown = new DeferredPromise<void>();
 			const result = presentation.run(createAutomationsTour(), {
-				targetWindow: mainWindow, onAbort: Event.None, onDidShow: () => { void shown.complete(); },
+				targetWindow: mainWindow,
+				onAbort: Event.None,
+				onDidShow: () => {
+					void shown.complete();
+				}
 			});
 			await shown.p;
 			const callout = mainWindow.document.querySelector<HTMLElement>('.spotlight-callout')!;
 			const next = Array.from(callout.querySelectorAll<HTMLElement>('.monaco-button')).find(button => button.textContent === 'Got It')!;
 			const beforeDismissal = {
 				role: callout.getAttribute('role'),
-				focused: mainWindow.document.activeElement === next,
+				focused: mainWindow.document.activeElement === next
 			};
 			switch (dismiss) {
-				case 'gotIt': next.click(); break;
-				case 'escape': next.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', keyCode: 27, bubbles: true })); break;
-				case 'targetClick': button.element.click(); break;
+				case 'gotIt':
+					next.click();
+					break;
+				case 'escape':
+					next.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', keyCode: 27, bubbles: true }));
+					break;
+				case 'targetClick':
+					button.element.click();
+					break;
 				case 'targetEnter':
 					next.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', keyCode: 9, bubbles: true, cancelable: true }));
 					for (const type of ['keydown', 'keyup']) {
@@ -162,17 +236,21 @@ suite('AutomationsTour', () => {
 			}
 			const outcome = (await result).outcome;
 			const afterDismissal = {
-				activations, restored: mainWindow.document.activeElement === button.element,
-				remaining: !!mainWindow.document.querySelector('.spotlight-callout'),
+				activations,
+				restored: mainWindow.document.activeElement === button.element,
+				remaining: !!mainWindow.document.querySelector('.spotlight-callout')
 			};
 			button.element.click();
 
-			assert.deepStrictEqual({ beforeDismissal, outcome, afterDismissal, subsequentActivations: activations }, {
-				beforeDismissal: { role: 'dialog', focused: true },
-				outcome: dismiss === 'escape' ? OnboardingOutcome.Skipped : OnboardingOutcome.Completed,
-				afterDismissal: { activations: 0, restored: true, remaining: false },
-				subsequentActivations: 1,
-			});
+			assert.deepStrictEqual(
+				{ beforeDismissal, outcome, afterDismissal, subsequentActivations: activations },
+				{
+					beforeDismissal: { role: 'dialog', focused: true },
+					outcome: dismiss === 'escape' ? OnboardingOutcome.Skipped : OnboardingOutcome.Completed,
+					afterDismissal: { activations: 0, restored: true, remaining: false },
+					subsequentActivations: 1
+				}
+			);
 		});
 	}
 
@@ -188,7 +266,7 @@ suite('AutomationsTour', () => {
 			ChatEntitlementContextKeys.Entitlement.signedOut.bindTo(context),
 			EditorPartModalVisibleContext.bindTo(context),
 			NewSessionOnboardingHandoffContext.bindTo(context),
-			SessionsWelcomeVisibleContext.bindTo(context),
+			SessionsWelcomeVisibleContext.bindTo(context)
 		];
 		const scenario = createAutomationsTour();
 		const eligible = () => context.contextMatchesRules(scenario.when);
@@ -206,8 +284,15 @@ suite('AutomationsTour', () => {
 			return result;
 		});
 
-		assert.deepStrictEqual({ initial, aiDisabled, automationsDisabled, blocked, unblocked: eligible() }, {
-			initial: true, aiDisabled: false, automationsDisabled: false, blocked: [false, false, false, false], unblocked: true,
-		});
+		assert.deepStrictEqual(
+			{ initial, aiDisabled, automationsDisabled, blocked, unblocked: eligible() },
+			{
+				initial: true,
+				aiDisabled: false,
+				automationsDisabled: false,
+				blocked: [false, false, false, false],
+				unblocked: true
+			}
+		);
 	});
 });

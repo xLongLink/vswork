@@ -12,12 +12,9 @@ import { ExtensionsRegistry } from '../../../services/extensions/common/extensio
 const extensionPoint = ExtensionsRegistry.registerExtensionPoint<ViewsWelcomeExtensionPoint>(viewsWelcomeExtensionPointDescriptor);
 
 class WorkbenchConfigurationContribution {
-
 	static readonly ID = 'workbench.contrib.viewsWelcome';
 
-	constructor(
-		@IInstantiationService instantiationService: IInstantiationService,
-	) {
+	constructor(@IInstantiationService instantiationService: IInstantiationService) {
 		instantiationService.createInstance(ViewsWelcomeContribution, extensionPoint);
 	}
 }

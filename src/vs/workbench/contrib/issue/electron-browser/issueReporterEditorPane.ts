@@ -29,31 +29,38 @@ export class IssueReporterEditorPane extends EditorPane {
 		@IStorageService storageService: IStorageService,
 		@IInstantiationService private readonly instantiationService: IInstantiationService,
 		@IEditorService private readonly editorService: IEditorService,
-		@IEditorGroupsService private readonly editorGroupsService: IEditorGroupsService,
+		@IEditorGroupsService private readonly editorGroupsService: IEditorGroupsService
 	) {
 		super(IssueReporterEditorPane.ID, group, telemetryService, themeService, storageService);
 	}
 
 	protected override createEditor(parent: HTMLElement): void {
 		const container = append(parent, $('div.issue-reporter-editor-tab'));
-		this.controller = this._register(this.instantiationService.createInstance(IssueReporterController, container, {
-			reveal: async () => {
-				const input = this.controller?.getInput();
-				if (input && !input.isDisposed()) {
-					this.editorGroupsService.activateGroup(this.group);
-					await this.editorService.openEditor(input, { activation: EditorActivation.ACTIVATE }, this.group);
+		this.controller = this._register(
+			this.instantiationService.createInstance(IssueReporterController, container, {
+				reveal: async () => {
+					const input = this.controller?.getInput();
+					if (input && !input.isDisposed()) {
+						this.editorGroupsService.activateGroup(this.group);
+						await this.editorService.openEditor(input, { activation: EditorActivation.ACTIVATE }, this.group);
+					}
+				},
+				close: () => {
+					const input = this.controller?.getInput();
+					if (input) {
+						void this.group.closeEditor(input);
+					}
 				}
-			},
-			close: () => {
-				const input = this.controller?.getInput();
-				if (input) {
-					void this.group.closeEditor(input);
-				}
-			},
-		}));
+			})
+		);
 	}
 
-	override async setInput(input: IssueReporterEditorInput, options: IEditorOptions | undefined, context: IEditorOpenContext, token: CancellationToken): Promise<void> {
+	override async setInput(
+		input: IssueReporterEditorInput,
+		options: IEditorOptions | undefined,
+		context: IEditorOpenContext,
+		token: CancellationToken
+	): Promise<void> {
 		await super.setInput(input, options, context, token);
 		if (!token.isCancellationRequested) {
 			this.controller?.setInput(input);

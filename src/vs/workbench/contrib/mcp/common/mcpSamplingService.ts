@@ -29,7 +29,7 @@ const enum ModelMatch {
 	UnsureAllowedDuringChat,
 	UnsureAllowedOutsideChat,
 	NotAllowed,
-	NoMatchingModel,
+	NoMatchingModel
 }
 
 export class McpSamplingService extends Disposable implements IMcpSamplingService {
@@ -37,7 +37,7 @@ export class McpSamplingService extends Disposable implements IMcpSamplingServic
 
 	private readonly _sessionSets = {
 		allowedDuringChat: new Map<string, boolean>(),
-		allowedOutsideChat: new Map<string, boolean>(),
+		allowedOutsideChat: new Map<string, boolean>()
 	};
 
 	private readonly _logs: McpSamplingLog;
@@ -50,29 +50,34 @@ export class McpSamplingService extends Disposable implements IMcpSamplingServic
 		@IDialogService private readonly _dialogService: IDialogService,
 		@INotificationService private readonly _notificationService: INotificationService,
 		@ICommandService private readonly _commandService: ICommandService,
-		@IInstantiationService instaService: IInstantiationService,
+		@IInstantiationService instaService: IInstantiationService
 	) {
 		super();
 		this._logs = this._register(instaService.createInstance(McpSamplingLog));
 	}
 
 	async sample(opts: ISamplingOptions, token = CancellationToken.None): Promise<ISamplingResult> {
-		const messages = opts.params.messages.map((message): IChatMessage | undefined => {
-			const content: IChatMessagePart[] = asArray(message.content).map((part): IChatMessagePart | undefined => part.type === 'text'
-				? { type: 'text', value: part.text }
-				: part.type === 'image' || part.type === 'audio'
-					? { type: 'image_url', value: { mimeType: part.mimeType as ChatImageMimeType, data: decodeBase64(part.data) } }
-					: undefined
-			).filter(isDefined);
+		const messages = opts.params.messages
+			.map((message): IChatMessage | undefined => {
+				const content: IChatMessagePart[] = asArray(message.content)
+					.map((part): IChatMessagePart | undefined =>
+						part.type === 'text'
+							? { type: 'text', value: part.text }
+							: part.type === 'image' || part.type === 'audio'
+								? { type: 'image_url', value: { mimeType: part.mimeType as ChatImageMimeType, data: decodeBase64(part.data) } }
+								: undefined
+					)
+					.filter(isDefined);
 
-			if (!content.length) {
-				return undefined;
-			}
-			return {
-				role: message.role === 'assistant' ? ChatMessageRole.Assistant : ChatMessageRole.User,
-				content,
-			};
-		}).filter(isDefined);
+				if (!content.length) {
+					return undefined;
+				}
+				return {
+					role: message.role === 'assistant' ? ChatMessageRole.Assistant : ChatMessageRole.User,
+					content
+				};
+			})
+			.filter(isDefined);
 
 		if (opts.params.systemPrompt) {
 			messages.unshift({ role: ChatMessageRole.System, content: [{ type: 'text', value: opts.params.systemPrompt }] });
@@ -106,8 +111,8 @@ export class McpSamplingService extends Disposable implements IMcpSamplingServic
 				sample: {
 					model,
 					content: { type: 'text', text: responseText },
-					role: 'assistant', // it came from the model!
-				},
+					role: 'assistant' // it came from the model!
+				}
 			};
 		} catch (err) {
 			throw McpError.unknown(err);
@@ -135,7 +140,11 @@ export class McpSamplingService extends Disposable implements IMcpSamplingServic
 			const retry = await this._showContextual(
 				opts.isDuringToolCall,
 				localize('mcp.sampling.allowDuringChat.title', 'Allow MCP tools from "{0}" to make LLM requests?', opts.server.definition.label),
-				localize('mcp.sampling.allowDuringChat.desc', 'The MCP server "{0}" has issued a request to make a language model call. Do you want to allow it to make requests during chat?', opts.server.definition.label),
+				localize(
+					'mcp.sampling.allowDuringChat.desc',
+					'The MCP server "{0}" has issued a request to make a language model call. Do you want to allow it to make requests during chat?',
+					opts.server.definition.label
+				),
 				this.allowButtons(opts.server, 'allowedDuringChat')
 			);
 			if (retry) {
@@ -151,7 +160,11 @@ export class McpSamplingService extends Disposable implements IMcpSamplingServic
 			const retry = await this._showContextual(
 				opts.isDuringToolCall,
 				localize('mcp.sampling.allowOutsideChat.title', 'Allow MCP server "{0}" to make LLM requests?', opts.server.definition.label),
-				localize('mcp.sampling.allowOutsideChat.desc', 'The MCP server "{0}" has issued a request to make a language model call. Do you want to allow it to make requests, outside of tool calls during chat?', opts.server.definition.label),
+				localize(
+					'mcp.sampling.allowOutsideChat.desc',
+					'The MCP server "{0}" has issued a request to make a language model call. Do you want to allow it to make requests, outside of tool calls during chat?',
+					opts.server.definition.label
+				),
 				this.allowButtons(opts.server, 'allowedOutsideChat')
 			);
 			if (retry) {
@@ -164,12 +177,17 @@ export class McpSamplingService extends Disposable implements IMcpSamplingServic
 			const newlyPickedModels = opts.isDuringToolCall
 				? await this._commandService.executeCommand<number>(McpCommandIds.ConfigureSamplingModels, opts.server)
 				: await this._notify(
-					localize('mcp.sampling.needsModels', 'MCP server "{0}" triggered a language model request, but it has no allowlisted models.', opts.server.definition.label),
-					{
-						[localize('configure', 'Configure')]: () => this._commandService.executeCommand<number>(McpCommandIds.ConfigureSamplingModels, opts.server),
-						[localize('cancel', 'Cancel')]: () => Promise.resolve(undefined),
-					}
-				);
+						localize(
+							'mcp.sampling.needsModels',
+							'MCP server "{0}" triggered a language model request, but it has no allowlisted models.',
+							opts.server.definition.label
+						),
+						{
+							[localize('configure', 'Configure')]: () =>
+								this._commandService.executeCommand<number>(McpCommandIds.ConfigureSamplingModels, opts.server),
+							[localize('cancel', 'Cancel')]: () => Promise.resolve(undefined)
+						}
+					);
 			if (newlyPickedModels) {
 				return this._getMatchingModel(opts);
 			}
@@ -186,7 +204,7 @@ export class McpSamplingService extends Disposable implements IMcpSamplingServic
 				return true;
 			},
 			[localize('mcp.sampling.allow.always', 'Always')]: async () => {
-				await this.updateConfig(server, c => c[key] = true);
+				await this.updateConfig(server, c => (c[key] = true));
 				return true;
 			},
 			[localize('mcp.sampling.allow.notNow', 'Not Now')]: async () => {
@@ -194,19 +212,24 @@ export class McpSamplingService extends Disposable implements IMcpSamplingServic
 				return false;
 			},
 			[localize('mcp.sampling.allow.never', 'Never')]: async () => {
-				await this.updateConfig(server, c => c[key] = false);
+				await this.updateConfig(server, c => (c[key] = false));
 				return false;
-			},
+			}
 		};
 	}
 
-	private async _showContextual<T>(isDuringToolCall: boolean, title: string, message: string, buttons: Record<string, () => T>): Promise<Awaited<T> | undefined> {
+	private async _showContextual<T>(
+		isDuringToolCall: boolean,
+		title: string,
+		message: string,
+		buttons: Record<string, () => T>
+	): Promise<Awaited<T> | undefined> {
 		if (isDuringToolCall) {
 			const result = await this._dialogService.prompt({
 				type: 'question',
 				title: title,
 				message,
-				buttons: Object.entries(buttons).map(([label, run]) => ({ label, run })),
+				buttons: Object.entries(buttons).map(([label, run]) => ({ label, run }))
 			});
 			return await result.result;
 		} else {
@@ -221,7 +244,7 @@ export class McpSamplingService extends Disposable implements IMcpSamplingServic
 				message,
 				Object.entries(buttons).map(([label, action]) => ({
 					label,
-					run: () => resolve(action()),
+					run: () => resolve(action())
 				}))
 			);
 			Event.once(handle.onDidClose)(() => resolve(undefined));
@@ -232,7 +255,11 @@ export class McpSamplingService extends Disposable implements IMcpSamplingServic
 	 * Gets the matching model for the MCP server in this context, or
 	 * a reason why no model could be selected.
 	 */
-	private async _getMatchingModelInner(server: IMcpServer, isDuringToolCall: boolean, preferences: MCP.ModelPreferences | undefined): Promise<ModelMatch | string> {
+	private async _getMatchingModelInner(
+		server: IMcpServer,
+		isDuringToolCall: boolean,
+		preferences: MCP.ModelPreferences | undefined
+	): Promise<ModelMatch | string> {
 		const config = this.getConfig(server);
 		// 1. Ensure the server is allowed to sample in this context
 		if (isDuringToolCall && !config.allowedDuringChat && !this._sessionSets.allowedDuringChat.has(server.definition.id)) {
@@ -259,10 +286,13 @@ export class McpSamplingService extends Disposable implements IMcpSamplingServic
 	}
 
 	private _getDefaultModels() {
-		const candidates = this._languageModelsService.getLanguageModelIds().map(m => {
-			const model = this._languageModelsService.lookupLanguageModel(m);
-			return model && !model.multiplierNumeric && !model.targetChatSessionType ? { model, id: m } : undefined;
-		}).filter(isDefined);
+		const candidates = this._languageModelsService
+			.getLanguageModelIds()
+			.map(m => {
+				const model = this._languageModelsService.lookupLanguageModel(m);
+				return model && !model.multiplierNumeric && !model.targetChatSessionType ? { model, id: m } : undefined;
+			})
+			.filter(isDefined);
 
 		const someDefault = candidates.findIndex(c => Object.values(c.model.isDefaultForLocation).some(Boolean));
 		if (someDefault !== -1) {
@@ -315,12 +345,7 @@ export class McpSamplingService extends Disposable implements IMcpSamplingServic
 		const newConfig = { ...value };
 		mutate(newConfig);
 
-		await this._configurationService.updateValue(
-			mcpServerSamplingSection,
-			{ ...mapping, [key]: newConfig },
-			{ resource },
-			target,
-		);
+		await this._configurationService.updateValue(mcpServerSamplingSection, { ...mapping, [key]: newConfig }, { resource }, target);
 		return newConfig;
 	}
 }

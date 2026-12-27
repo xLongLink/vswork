@@ -11,10 +11,12 @@ export const enterpriseUriSetting = 'github-enterprise.uri';
 const tokenSuffix = '.ghes.auth';
 
 export function getEnterpriseUriKey(uri: vscode.Uri): string {
-	return uri.with({
-		scheme: uri.scheme.toLowerCase(),
-		path: uri.path.replace(/\/+$/, '')
-	}).toString();
+	return uri
+		.with({
+			scheme: uri.scheme.toLowerCase(),
+			path: uri.path.replace(/\/+$/, '')
+		})
+		.toString();
 }
 
 export function getEnterpriseStorageKey(uri: vscode.Uri): string {
@@ -60,14 +62,40 @@ function selectLegacyStorage(sources: readonly EnterpriseStorage[], originalKey:
 	}
 	const source = sources.find(source => source.key === originalKey);
 	if (!source) {
-		throw new Error(vscode.l10n.t('Multiple saved authentication stores match {0}. Set {1} to the previously used URI before migrating its saved sign-in.', uri.toString(true), enterpriseUriSetting));
+		throw new Error(
+			vscode.l10n.t(
+				'Multiple saved authentication stores match {0}. Set {1} to the previously used URI before migrating its saved sign-in.',
+				uri.toString(true),
+				enterpriseUriSetting
+			)
+		);
 	}
 	return source;
 }
 
-async function migrateStorage(context: vscode.ExtensionContext, sources: readonly EnterpriseStorage[], target: EnterpriseStorage, originalKey: string | undefined, uri: vscode.Uri): Promise<void> {
-	const tokenSource = target.tokens === undefined ? selectLegacyStorage(sources.filter(source => source.tokens !== undefined), originalKey, uri) : undefined;
-	const linkSource = target.links === undefined ? selectLegacyStorage(sources.filter(source => source.links !== undefined), originalKey, uri) : undefined;
+async function migrateStorage(
+	context: vscode.ExtensionContext,
+	sources: readonly EnterpriseStorage[],
+	target: EnterpriseStorage,
+	originalKey: string | undefined,
+	uri: vscode.Uri
+): Promise<void> {
+	const tokenSource =
+		target.tokens === undefined
+			? selectLegacyStorage(
+					sources.filter(source => source.tokens !== undefined),
+					originalKey,
+					uri
+				)
+			: undefined;
+	const linkSource =
+		target.links === undefined
+			? selectLegacyStorage(
+					sources.filter(source => source.links !== undefined),
+					originalKey,
+					uri
+				)
+			: undefined;
 	if (linkSource?.links !== undefined) {
 		await context.globalState.update(`${target.key}${accountLinksSuffix}`, linkSource.links);
 	}
@@ -85,11 +113,19 @@ async function migrateStorage(context: vscode.ExtensionContext, sources: readonl
 	}
 }
 
-export async function migrateEnterpriseStorage(context: vscode.ExtensionContext, uri: vscode.Uri, configuredUris: readonly vscode.Uri[] = [uri], legacyUri?: vscode.Uri): Promise<void> {
+export async function migrateEnterpriseStorage(
+	context: vscode.ExtensionContext,
+	uri: vscode.Uri,
+	configuredUris: readonly vscode.Uri[] = [uri],
+	legacyUri?: vscode.Uri
+): Promise<void> {
 	const hostKey = getEnterpriseUriKey(uri);
 	const keys = new Set([
-		...await context.secrets.keys(),
-		...context.globalState.keys().filter(key => key.endsWith(accountLinksSuffix)).map(key => key.slice(0, -accountLinksSuffix.length))
+		...(await context.secrets.keys()),
+		...context.globalState
+			.keys()
+			.filter(key => key.endsWith(accountLinksSuffix))
+			.map(key => key.slice(0, -accountLinksSuffix.length))
 	]);
 	const sources: EnterpriseStorage[] = [];
 	for (const key of keys) {
@@ -110,16 +146,22 @@ export async function migrateEnterpriseStorage(context: vscode.ExtensionContext,
 	if (originalMatches && getEnterpriseUriKey(original) !== hostKey) {
 		return;
 	}
-	const matchingHosts = new Set(configuredUris
-		.filter(candidate => getEnterpriseUriKey(candidate.with({ scheme: uri.scheme })) === hostKey)
-		.map(getEnterpriseUriKey));
+	const matchingHosts = new Set(
+		configuredUris.filter(candidate => getEnterpriseUriKey(candidate.with({ scheme: uri.scheme })) === hostKey).map(getEnterpriseUriKey)
+	);
 	if (!originalMatches && matchingHosts.size > 1) {
 		const needsTokens = target.tokens === undefined && sources.some(source => source.tokens !== undefined);
 		const needsLinks = target.links === undefined && sources.some(source => source.links !== undefined);
 		if (!needsTokens && !needsLinks) {
 			return;
 		}
-		throw new Error(vscode.l10n.t('Saved authentication for {0} does not identify its URL scheme. Set {1} to the original instance before migrating its saved sign-in.', uri.authority, enterpriseUriSetting));
+		throw new Error(
+			vscode.l10n.t(
+				'Saved authentication for {0} does not identify its URL scheme. Set {1} to the original instance before migrating its saved sign-in.',
+				uri.authority,
+				enterpriseUriSetting
+			)
+		);
 	}
 	const originalKey = originalMatches ? `${original.authority}${original.path}${tokenSuffix}` : undefined;
 	await migrateStorage(context, sources, target, originalKey, uri);

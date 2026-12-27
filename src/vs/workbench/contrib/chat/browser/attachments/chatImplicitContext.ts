@@ -23,7 +23,13 @@ import { WebviewEditor } from '../../../webviewPanel/browser/webviewEditor.js';
 import { WebviewInput } from '../../../webviewPanel/browser/webviewEditorInput.js';
 import { IChatEditingService } from '../../common/editing/chatEditingService.js';
 import { IChatService } from '../../common/chatService/chatService.js';
-import { IChatRequestImplicitVariableEntry, IChatRequestVariableEntry, isStringImplicitContextValue, StringChatContextValue, ChatContextIconPath } from '../../common/attachments/chatVariableEntries.js';
+import {
+	IChatRequestImplicitVariableEntry,
+	IChatRequestVariableEntry,
+	isStringImplicitContextValue,
+	StringChatContextValue,
+	ChatContextIconPath
+} from '../../common/attachments/chatVariableEntries.js';
 import { ChatAgentLocation } from '../../common/constants.js';
 import { ILanguageModelIgnoredFilesService } from '../../common/ignoredFiles.js';
 import { IChatWidget, IChatWidgetService } from '../chat.js';
@@ -57,20 +63,23 @@ export class ChatImplicitContextContribution extends Disposable implements IWork
 
 		const activeEditorDisposables = this._register(new DisposableStore());
 
-		this._register(Event.runAndSubscribe(
-			editorService.onDidActiveEditorChange,
-			(() => {
+		this._register(
+			Event.runAndSubscribe(editorService.onDidActiveEditorChange, () => {
 				activeEditorDisposables.clear();
 				const codeEditor = this.findActiveCodeEditor();
 				if (codeEditor) {
-					activeEditorDisposables.add(Event.debounce(
-						Event.any(
-							codeEditor.onDidChangeModel,
-							codeEditor.onDidChangeModelLanguage,
-							codeEditor.onDidChangeCursorSelection,
-							codeEditor.onDidScrollChange),
-						() => undefined,
-						500)(() => this.updateImplicitContext()));
+					activeEditorDisposables.add(
+						Event.debounce(
+							Event.any(
+								codeEditor.onDidChangeModel,
+								codeEditor.onDidChangeModelLanguage,
+								codeEditor.onDidChangeCursorSelection,
+								codeEditor.onDidScrollChange
+							),
+							() => undefined,
+							500
+						)(() => this.updateImplicitContext())
+					);
 				}
 
 				const customEditor = this.findActiveCustomEditor();
@@ -78,82 +87,103 @@ export class ChatImplicitContextContribution extends Disposable implements IWork
 					const update = activeEditorDisposables.add(new RunOnceScheduler(() => this.updateImplicitContext(), 500));
 					activeEditorDisposables.add(customEditor.webview.onMessage(() => update.schedule()));
 					const navigationDisposables = activeEditorDisposables.add(new DisposableStore());
-					activeEditorDisposables.add(Event.runAndSubscribe(customEditor.onDidChangeNavigation, () => {
-						update.cancel();
-						navigationDisposables.clear();
-						const navigation = customEditor.navigation;
-						if (navigation) {
-							navigationDisposables.add(navigation.onDidChangeSelection(() => update.schedule()));
-							navigationDisposables.add(navigation.model.onDidChangeContent(() => update.schedule()));
-							navigationDisposables.add(navigation.model.onDidChangeLanguage(() => update.schedule()));
-						}
-						this.updateImplicitContext();
-					}));
+					activeEditorDisposables.add(
+						Event.runAndSubscribe(customEditor.onDidChangeNavigation, () => {
+							update.cancel();
+							navigationDisposables.clear();
+							const navigation = customEditor.navigation;
+							if (navigation) {
+								navigationDisposables.add(navigation.onDidChangeSelection(() => update.schedule()));
+								navigationDisposables.add(navigation.model.onDidChangeContent(() => update.schedule()));
+								navigationDisposables.add(navigation.model.onDidChangeLanguage(() => update.schedule()));
+							}
+							this.updateImplicitContext();
+						})
+					);
 				}
 
 				const notebookEditor = this.findActiveNotebookEditor();
 				if (notebookEditor) {
 					const activeCellDisposables = activeEditorDisposables.add(new DisposableStore());
-					activeEditorDisposables.add(notebookEditor.onDidChangeActiveCell(() => {
-						activeCellDisposables.clear();
-						const codeEditor = this.codeEditorService.getActiveCodeEditor();
-						if (codeEditor && codeEditor.getModel()?.uri.scheme === Schemas.vscodeNotebookCell) {
-							activeCellDisposables.add(Event.debounce(
-								Event.any(
-									codeEditor.onDidChangeModel,
-									codeEditor.onDidChangeCursorSelection,
-									codeEditor.onDidScrollChange),
-								() => undefined,
-								500)(() => this.updateImplicitContext()));
-						}
-					}));
+					activeEditorDisposables.add(
+						notebookEditor.onDidChangeActiveCell(() => {
+							activeCellDisposables.clear();
+							const codeEditor = this.codeEditorService.getActiveCodeEditor();
+							if (codeEditor && codeEditor.getModel()?.uri.scheme === Schemas.vscodeNotebookCell) {
+								activeCellDisposables.add(
+									Event.debounce(
+										Event.any(codeEditor.onDidChangeModel, codeEditor.onDidChangeCursorSelection, codeEditor.onDidScrollChange),
+										() => undefined,
+										500
+									)(() => this.updateImplicitContext())
+								);
+							}
+						})
+					);
 
-					activeEditorDisposables.add(Event.debounce(
-						Event.any(
-							notebookEditor.onDidChangeModel,
-							notebookEditor.onDidChangeActiveCell
-						),
-						() => undefined,
-						500)(() => this.updateImplicitContext()));
+					activeEditorDisposables.add(
+						Event.debounce(
+							Event.any(notebookEditor.onDidChangeModel, notebookEditor.onDidChangeActiveCell),
+							() => undefined,
+							500
+						)(() => this.updateImplicitContext())
+					);
 				}
 				const webviewEditor = this.findActiveWebviewEditor();
 				if (webviewEditor && !customEditor) {
-					activeEditorDisposables.add(Event.debounce((webviewEditor.input as WebviewInput).webview.onMessage, () => undefined, 500)(() => {
-						this.updateImplicitContext();
-					}));
+					activeEditorDisposables.add(
+						Event.debounce(
+							(webviewEditor.input as WebviewInput).webview.onMessage,
+							() => undefined,
+							500
+						)(() => {
+							this.updateImplicitContext();
+						})
+					);
 				}
 				const browserEditor = this.findActiveBrowserEditor();
 				if (browserEditor) {
-					activeEditorDisposables.add(browserEditor.onceModelResolves(model => {
-						activeEditorDisposables.add(model.onDidChangeSharingState(() => this.updateImplicitContext()));
-						this.updateImplicitContext();
-					}));
+					activeEditorDisposables.add(
+						browserEditor.onceModelResolves(model => {
+							activeEditorDisposables.add(model.onDidChangeSharingState(() => this.updateImplicitContext()));
+							this.updateImplicitContext();
+						})
+					);
 				}
 
 				this.updateImplicitContext();
-			})));
-		this._register(autorun((reader) => {
-			this.chatEditingService.editingSessionsObs.read(reader);
-			this.updateImplicitContext();
-		}));
-		this._register(this.configurationService.onDidChangeConfiguration(e => {
-			if (e.affectsConfiguration('chat.implicitContext.enabled')) {
-				this._implicitContextEnablement = this.configurationService.getValue<{ [mode: string]: string }>('chat.implicitContext.enabled');
+			})
+		);
+		this._register(
+			autorun(reader => {
+				this.chatEditingService.editingSessionsObs.read(reader);
 				this.updateImplicitContext();
-			}
-		}));
-		this._register(this.chatService.onDidSubmitRequest(({ chatSessionResource }) => {
-			const widget = this.chatWidgetService.getWidgetBySessionResource(chatSessionResource);
-			if (!widget?.input.implicitContext) {
-				return;
-			}
-			if (this._implicitContextEnablement[widget.location] === 'first' && widget.viewModel?.getItems().length !== 0) {
-				widget.input.implicitContext.setValues([]);
-			}
-		}));
-		this._register(this.chatWidgetService.onDidAddWidget(async (widget) => {
-			await this.updateImplicitContext(widget);
-		}));
+			})
+		);
+		this._register(
+			this.configurationService.onDidChangeConfiguration(e => {
+				if (e.affectsConfiguration('chat.implicitContext.enabled')) {
+					this._implicitContextEnablement = this.configurationService.getValue<{ [mode: string]: string }>('chat.implicitContext.enabled');
+					this.updateImplicitContext();
+				}
+			})
+		);
+		this._register(
+			this.chatService.onDidSubmitRequest(({ chatSessionResource }) => {
+				const widget = this.chatWidgetService.getWidgetBySessionResource(chatSessionResource);
+				if (!widget?.input.implicitContext) {
+					return;
+				}
+				if (this._implicitContextEnablement[widget.location] === 'first' && widget.viewModel?.getItems().length !== 0) {
+					widget.input.implicitContext.setValues([]);
+				}
+			})
+		);
+		this._register(
+			this.chatWidgetService.onDidAddWidget(async widget => {
+				await this.updateImplicitContext(widget);
+			})
+		);
 	}
 
 	override dispose(): void {
@@ -220,7 +250,7 @@ export class ChatImplicitContextContribution extends Disposable implements IWork
 
 	private async updateImplicitContext(updateWidget?: IChatWidget): Promise<void> {
 		this._currentCancelTokenSource.value?.cancel();
-		const cancelTokenSource = this._currentCancelTokenSource.value = new CancellationTokenSource();
+		const cancelTokenSource = (this._currentCancelTokenSource.value = new CancellationTokenSource());
 		const customEditor = this.findActiveCustomEditor();
 		const navigation = customEditor?.navigation;
 		const codeEditor = this.findActiveCodeEditor();
@@ -306,11 +336,8 @@ export class ChatImplicitContextContribution extends Disposable implements IWork
 			newValue = browser.resource;
 		}
 
-		const uri = newValue instanceof URI ? newValue : (isStringImplicitContextValue(newValue) ? undefined : newValue?.uri);
-		if (uri && (
-			await this.ignoredFilesService.fileIsIgnored(uri, cancelTokenSource.token) ||
-			uri.path.endsWith('.copilotmd'))
-		) {
+		const uri = newValue instanceof URI ? newValue : isStringImplicitContextValue(newValue) ? undefined : newValue?.uri;
+		if (uri && ((await this.ignoredFilesService.fileIsIgnored(uri, cancelTokenSource.token)) || uri.path.endsWith('.copilotmd'))) {
 			newValue = undefined;
 		}
 
@@ -321,7 +348,7 @@ export class ChatImplicitContextContribution extends Disposable implements IWork
 		const widgets = new Set([
 			...this.chatWidgetService.getWidgetsByLocations(ChatAgentLocation.Chat),
 			...this.chatWidgetService.getWidgetsByLocations(ChatAgentLocation.EditorInline),
-			...(updateWidget ? [updateWidget] : []),
+			...(updateWidget ? [updateWidget] : [])
 		]);
 		for (const widget of widgets) {
 			if (!widget.input.implicitContext) {
@@ -329,13 +356,16 @@ export class ChatImplicitContextContribution extends Disposable implements IWork
 			}
 			const setting = this._implicitContextEnablement[widget.location];
 			const isFirstInteraction = widget.viewModel?.getItems().length === 0;
-			if ((setting === 'always' || setting === 'first' && isFirstInteraction)) {
+			if (setting === 'always' || (setting === 'first' && isFirstInteraction)) {
 				// When there's a non-code active editor (e.g. Settings is open), preserve
 				// existing values so the attachment bar stays visible.
 				// But when there's no active editor at all, clear the values.
 				const hasActiveEditor = !!this.editorService.activeEditor;
 				if (newValue !== undefined || !widget.input.implicitContext.hasValue || !hasActiveEditor || browser || customEditor) {
-					widget.input.implicitContext.setValues([{ value: newValue, isSelection }, { value: providerContext, isSelection: false }]);
+					widget.input.implicitContext.setValues([
+						{ value: newValue, isSelection },
+						{ value: providerContext, isSelection: false }
+					]);
 				}
 			} else {
 				widget.input.implicitContext.setValues([]);
@@ -345,7 +375,13 @@ export class ChatImplicitContextContribution extends Disposable implements IWork
 }
 
 function isEntireCellVisible(cellModel: ITextModel, visibleRanges: IRange[]): boolean {
-	if (visibleRanges.length === 1 && visibleRanges[0].startLineNumber === 1 && visibleRanges[0].startColumn === 1 && visibleRanges[0].endLineNumber === cellModel.getLineCount() && visibleRanges[0].endColumn === cellModel.getLineMaxColumn(visibleRanges[0].endLineNumber)) {
+	if (
+		visibleRanges.length === 1 &&
+		visibleRanges[0].startLineNumber === 1 &&
+		visibleRanges[0].startColumn === 1 &&
+		visibleRanges[0].endLineNumber === cellModel.getLineCount() &&
+		visibleRanges[0].endColumn === cellModel.getLineMaxColumn(visibleRanges[0].endLineNumber)
+	) {
 		return true;
 	}
 	return false;
@@ -379,9 +415,11 @@ export class ChatImplicitContexts extends Disposable {
 			implicitContext.setValue(value.value, value.isSelection);
 			implicitContext.enabled = this._enabled;
 			const disposableStore = new DisposableStore();
-			disposableStore.add(implicitContext.onDidChangeValue(() => {
-				this._onDidChangeValue.fire();
-			}));
+			disposableStore.add(
+				implicitContext.onDidChangeValue(() => {
+					this._onDidChangeValue.fire();
+				})
+			);
 			disposableStore.add(implicitContext);
 			this._values.set(implicitContext, disposableStore);
 		}
@@ -394,7 +432,7 @@ export class ChatImplicitContexts extends Disposable {
 
 	setEnabled(enabled: boolean): void {
 		this._enabled = enabled;
-		this.values.forEach((v) => v.enabled = enabled);
+		this.values.forEach(v => (v.enabled = enabled));
 	}
 
 	get hasValue(): boolean {
@@ -548,13 +586,14 @@ export class ChatImplicitContext extends Disposable implements IChatRequestImpli
 			];
 		}
 
-		return [{
-			kind: 'file',
-			id: this.id,
-			name: this.name,
-			value: this.value,
-			modelDescription: this.modelDescription,
-		}];
+		return [
+			{
+				kind: 'file',
+				id: this.id,
+				name: this.name,
+				value: this.value,
+				modelDescription: this.modelDescription
+			}
+		];
 	}
-
 }

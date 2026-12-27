@@ -45,7 +45,6 @@ export interface ISessionSummaryHoverService {
 }
 
 export class SessionSummaryHoverService implements ISessionSummaryHoverService {
-
 	declare readonly _serviceBrand: undefined;
 
 	private readonly _providers: ISessionSummaryHoverProvider[] = [];

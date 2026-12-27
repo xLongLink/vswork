@@ -55,6 +55,11 @@ export class MobileWorkbench extends BaseMobileWorkbench {
  * Creates the mobile workbench. Passed to the web bootstrap by the mobile
  * entry point in place of the desktop `createSessionsWorkbench` factory.
  */
-export function createMobileSessionsWorkbench(parent: HTMLElement, options: IWorkbenchOptions | undefined, serviceCollection: ServiceCollection, logService: ILogService): Workbench {
+export function createMobileSessionsWorkbench(
+	parent: HTMLElement,
+	options: IWorkbenchOptions | undefined,
+	serviceCollection: ServiceCollection,
+	logService: ILogService
+): Workbench {
 	return new MobileWorkbench(parent, options, serviceCollection, logService);
 }

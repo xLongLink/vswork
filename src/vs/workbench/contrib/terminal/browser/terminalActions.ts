@@ -3,7 +3,16 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { addDisposableListener, isKeyboardEvent, isMouseEvent, isPointerEvent, getActiveWindow, getActiveElement, isHTMLElement, getWindow } from '../../../../base/browser/dom.js';
+import {
+	addDisposableListener,
+	isKeyboardEvent,
+	isMouseEvent,
+	isPointerEvent,
+	getActiveWindow,
+	getActiveElement,
+	isHTMLElement,
+	getWindow
+} from '../../../../base/browser/dom.js';
 import { Action, toAction } from '../../../../base/common/actions.js';
 import { CancellationToken } from '../../../../base/common/cancellation.js';
 import { Codicon } from '../../../../base/common/codicons.js';
@@ -53,22 +62,55 @@ import { IWorkbenchEnvironmentService } from '../../../services/environment/comm
 import { IPreferencesService } from '../../../services/preferences/common/preferences.js';
 import { IRemoteAgentService } from '../../../services/remote/common/remoteAgentService.js';
 import { accessibleViewCurrentProviderId, accessibleViewIsShown, accessibleViewOnLastLine } from '../../accessibility/browser/accessibilityConfiguration.js';
-import { IRemoteTerminalAttachTarget, ITerminalProfileResolverService, ITerminalProfileService, TERMINAL_VIEW_ID, TerminalCommandId } from '../common/terminal.js';
+import {
+	IRemoteTerminalAttachTarget,
+	ITerminalProfileResolverService,
+	ITerminalProfileService,
+	TERMINAL_VIEW_ID,
+	TerminalCommandId
+} from '../common/terminal.js';
 import { TerminalContextKeys } from '../common/terminalContextKey.js';
 import { terminalStrings } from '../common/terminalStrings.js';
-import { Direction, ICreateTerminalOptions, IDetachedTerminalInstance, ITerminalConfigurationService, ITerminalEditorService, ITerminalEditingService, ITerminalGroupService, ITerminalInstance, ITerminalInstanceService, ITerminalService, IXtermTerminal } from './terminal.js';
+import {
+	Direction,
+	ICreateTerminalOptions,
+	IDetachedTerminalInstance,
+	ITerminalConfigurationService,
+	ITerminalEditorService,
+	ITerminalEditingService,
+	ITerminalGroupService,
+	ITerminalInstance,
+	ITerminalInstanceService,
+	ITerminalService,
+	IXtermTerminal
+} from './terminal.js';
 import { isAuxiliaryWindow } from '../../../../base/browser/window.js';
 import { InstanceContext, withTerminalAppearanceActions } from './terminalContextMenu.js';
 import { TerminalEditorInput } from './terminalEditorInput.js';
-import { IEditorTabContextMenuActions, IEditorTabContextMenuAdapter, IEditorTabContextMenuContext, registerEditorTabContextMenuAdapter } from '../../../browser/parts/editor/editorTabContextMenu.js';
+import {
+	IEditorTabContextMenuActions,
+	IEditorTabContextMenuAdapter,
+	IEditorTabContextMenuContext,
+	registerEditorTabContextMenuAdapter
+} from '../../../browser/parts/editor/editorTabContextMenu.js';
 import { getColorClass, getIconId, getUriClasses } from './terminalIcon.js';
 import { killTerminalIcon, newTerminalIcon } from './terminalIcons.js';
 import { ITerminalQuickPickItem } from './terminalProfileQuickpick.js';
 import { TerminalTabList } from './terminalTabsList.js';
 import { LayoutModeContext, ResourceContextKey } from '../../../common/contextkeys.js';
 import { SeparatorSelectOption } from '../../../../base/browser/ui/selectBox/selectBox.js';
-import { AppearanceCustomization, AppearanceCustomizationControl, AppearanceCustomizationProperty, IAppearanceCustomizationSummary, IAppearanceMenuOptions, mixedAppearanceValue } from '../../../browser/appearanceCustomization/appearanceCustomization.js';
-import { AppearanceCustomizationEnabledContext, AppearanceCustomizationSettings } from '../../../browser/appearanceCustomization/appearanceCustomizationModel.js';
+import {
+	AppearanceCustomization,
+	AppearanceCustomizationControl,
+	AppearanceCustomizationProperty,
+	IAppearanceCustomizationSummary,
+	IAppearanceMenuOptions,
+	mixedAppearanceValue
+} from '../../../browser/appearanceCustomization/appearanceCustomization.js';
+import {
+	AppearanceCustomizationEnabledContext,
+	AppearanceCustomizationSettings
+} from '../../../browser/appearanceCustomization/appearanceCustomizationModel.js';
 import { APPEARANCE_OTHER_COLORS, APPEARANCE_PRESET_COLORS } from '../../../common/appearanceCustomization/appearanceValue.js';
 import { isEditorCommandsContext } from '../../../common/editor.js';
 import { IAnchor } from '../../../../base/browser/ui/contextview/contextview.js';
@@ -83,29 +125,42 @@ export class TerminalAppearanceMenuModality extends Disposable {
 	static readonly ID = 'terminal.appearanceMenuModality';
 	private readonly _menuListeners = this._register(new MutableDisposable<DisposableStore>());
 
-	constructor(
-		@IContextMenuService contextMenuService: IContextMenuService,
-		@IConfigurationService configurationService: IConfigurationService,
-	) {
+	constructor(@IContextMenuService contextMenuService: IContextMenuService, @IConfigurationService configurationService: IConfigurationService) {
 		super();
-		this._register(contextMenuService.onDidShowContextMenu(() => {
-			appearanceCustomizationMenuModality.entryPoint = 'pointerContext';
-			// Only the appearance items read how a menu was activated.
-			if (!configurationService.getValue<boolean>(AppearanceCustomizationSettings.ENABLED)) {
-				this._menuListeners.clear();
-				return;
-			}
-			const listeners = this._menuListeners.value = new DisposableStore();
-			const targetWindow = getActiveWindow();
-			listeners.add(addDisposableListener(targetWindow, 'keydown', event => {
-				if (event.key === 'Enter' || event.key === ' ') {
-					appearanceCustomizationMenuModality.entryPoint = 'keyboardContext';
-				}
-			}, true));
-			listeners.add(addDisposableListener(targetWindow, 'pointerdown', () => {
+		this._register(
+			contextMenuService.onDidShowContextMenu(() => {
 				appearanceCustomizationMenuModality.entryPoint = 'pointerContext';
-			}, true));
-		}));
+				// Only the appearance items read how a menu was activated.
+				if (!configurationService.getValue<boolean>(AppearanceCustomizationSettings.ENABLED)) {
+					this._menuListeners.clear();
+					return;
+				}
+				const listeners = (this._menuListeners.value = new DisposableStore());
+				const targetWindow = getActiveWindow();
+				listeners.add(
+					addDisposableListener(
+						targetWindow,
+						'keydown',
+						event => {
+							if (event.key === 'Enter' || event.key === ' ') {
+								appearanceCustomizationMenuModality.entryPoint = 'keyboardContext';
+							}
+						},
+						true
+					)
+				);
+				listeners.add(
+					addDisposableListener(
+						targetWindow,
+						'pointerdown',
+						() => {
+							appearanceCustomizationMenuModality.entryPoint = 'pointerContext';
+						},
+						true
+					)
+				);
+			})
+		);
 		this._register(contextMenuService.onDidHideContextMenu(() => this._menuListeners.clear()));
 	}
 }
@@ -117,7 +172,12 @@ export interface ITerminalAppearanceCustomization {
 	/** Whether terminal tabs offer the appearance items; otherwise they keep the Change Color... and Change Icon... quick picks. */
 	readonly enabled: boolean;
 	/** The appearance items (one Appearance item, or Change Color and Change Icon) replacing the Change Color... and Change Icon... items of a terminal tab context menu. The caller disposes them when the menu hides. */
-	createMenuActions(instances: readonly ITerminalInstance[], focusTarget: HTMLElement, entryPoint: 'pointerContext' | 'keyboardContext', anchor?: HTMLElement | IAnchor): Action[];
+	createMenuActions(
+		instances: readonly ITerminalInstance[],
+		focusTarget: HTMLElement,
+		entryPoint: 'pointerContext' | 'keyboardContext',
+		anchor?: HTMLElement | IAnchor
+	): Action[];
 	show(instances: readonly ITerminalInstance[], initialControl?: AppearanceCustomizationControl, fromMenu?: boolean): void;
 }
 
@@ -130,7 +190,7 @@ export class TerminalAppearanceCustomization extends Disposable implements ITerm
 		@IConfigurationService private readonly _configurationService: IConfigurationService,
 		@INotificationService private readonly _notificationService: INotificationService,
 		@ITelemetryService private readonly _telemetryService: ITelemetryService,
-		@IEditorService private readonly _editorService: IEditorService,
+		@IEditorService private readonly _editorService: IEditorService
 	) {
 		super();
 		this._customization = this._register(instantiationService.createInstance(AppearanceCustomization));
@@ -140,9 +200,17 @@ export class TerminalAppearanceCustomization extends Disposable implements ITerm
 		return this._customization.enabled;
 	}
 
-	createMenuActions(instances: readonly ITerminalInstance[], focusTarget: HTMLElement, entryPoint: 'pointerContext' | 'keyboardContext', anchor?: HTMLElement | IAnchor): Action[] {
-		return [new Action('appearanceCustomization.appearance', localize('editTerminalTab', "Edit Tab..."), undefined, true, () =>
-			this._open(instances, focusTarget, entryPoint))];
+	createMenuActions(
+		instances: readonly ITerminalInstance[],
+		focusTarget: HTMLElement,
+		entryPoint: 'pointerContext' | 'keyboardContext',
+		anchor?: HTMLElement | IAnchor
+	): Action[] {
+		return [
+			new Action('appearanceCustomization.appearance', localize('editTerminalTab', 'Edit Tab...'), undefined, true, () =>
+				this._open(instances, focusTarget, entryPoint)
+			)
+		];
 	}
 
 	show(instances: readonly ITerminalInstance[], initialControl?: AppearanceCustomizationControl, fromMenu = false): void {
@@ -152,21 +220,33 @@ export class TerminalAppearanceCustomization extends Disposable implements ITerm
 		}
 		const targetWindow = getWindow(instance.domElement);
 		// Tab widgets have no public anchor API; resolve the invoked terminal in its own window.
-		const anchor = instance.target === TerminalLocation.Editor
-			// eslint-disable-next-line eslint-js/no-restricted-syntax
-			? targetWindow.document.querySelector<HTMLElement>(`.tab[data-resource-name="${CSS.escape(basename(instance.resource))}"]:has(.terminal-tab)`)
-			// eslint-disable-next-line eslint-js/no-restricted-syntax
-			: targetWindow.document.querySelector<HTMLElement>(`[data-terminal-instance-id="${instance.instanceId}"]`) ?? targetWindow.document.querySelector<HTMLElement>('.single-terminal-tab');
+		const anchor =
+			instance.target === TerminalLocation.Editor
+				? // eslint-disable-next-line eslint-js/no-restricted-syntax
+					targetWindow.document.querySelector<HTMLElement>(`.tab[data-resource-name="${CSS.escape(basename(instance.resource))}"]:has(.terminal-tab)`)
+				: // eslint-disable-next-line eslint-js/no-restricted-syntax
+					(targetWindow.document.querySelector<HTMLElement>(`[data-terminal-instance-id="${instance.instanceId}"]`) ??
+					// eslint-disable-next-line eslint-js/no-restricted-syntax
+					targetWindow.document.querySelector<HTMLElement>('.single-terminal-tab'));
 		const activeElement = getActiveElement();
 		const entryPoint = fromMenu ? appearanceCustomizationMenuModality.entryPoint : 'command';
 		appearanceCustomizationMenuModality.entryPoint = 'pointerContext';
 		// Commands return focus to where they were invoked; menus return it to the terminal tab.
 		const commandFocusTarget = !fromMenu && isHTMLElement(activeElement) && activeElement !== targetWindow.document.body ? activeElement : undefined;
-		const focusTarget = commandFocusTarget ?? (instance.target === TerminalLocation.Editor ? anchor ?? instance.domElement : anchor?.closest<HTMLElement>('.monaco-list') ?? anchor ?? instance.domElement);
+		const focusTarget =
+			commandFocusTarget ??
+			(instance.target === TerminalLocation.Editor
+				? (anchor ?? instance.domElement)
+				: (anchor?.closest<HTMLElement>('.monaco-list') ?? anchor ?? instance.domElement));
 		void this._open(instances, focusTarget, entryPoint, initialControl).catch(error => this._notificationService.error(error));
 	}
 
-	private async _open(instances: readonly ITerminalInstance[], focusTarget: HTMLElement, entryPoint: 'pointerContext' | 'keyboardContext' | 'command', initialControl?: AppearanceCustomizationControl): Promise<void> {
+	private async _open(
+		instances: readonly ITerminalInstance[],
+		focusTarget: HTMLElement,
+		entryPoint: 'pointerContext' | 'keyboardContext' | 'command',
+		initialControl?: AppearanceCustomizationControl
+	): Promise<void> {
 		if (!instances.length) {
 			return;
 		}
@@ -174,50 +254,77 @@ export class TerminalAppearanceCustomization extends Disposable implements ITerm
 		const options = this._getOptions(instances, focusTarget, entryPoint);
 		const sameName = instances.every(instance => instance.title === instances[0].title);
 		const initialName = sameName ? instances[0].title : '';
-		await this._editorService.openEditor(new AppearanceEditorInput({
-			title: localize('editTerminalTabTitle', "Edit Terminal Tab"),
-			namePlaceholder: sameName ? localize('terminalNamePlaceholder', "Terminal name") : localize('terminalMixedNames', "Multiple names"),
-			nameAriaLabel: localize('terminalNameAria', "Terminal Name"),
-			defaultIcon: ThemeIcon.fromId(defaultIcon),
-			appearance: {
-				...options,
-				name: { value: initialName, state: sameName ? 'editable' : 'mixed', emptyValue: '' },
-				capabilities: { ...options.capabilities, name: true },
-				initialControl,
-			},
-			save: async (state, nameChanged) => {
-				const reset: AppearanceCustomizationProperty[] = [];
-				const patch: { icon?: string; color?: string } = {};
-				for (const property of ['icon', 'color'] as const) {
-					if (state[property] !== options.appearance[property]) {
-						if (state[property] === undefined) {
-							reset.push(property);
-						} else if (typeof state[property] === 'string') {
-							patch[property] = state[property];
+		await this._editorService.openEditor(
+			new AppearanceEditorInput({
+				title: localize('editTerminalTabTitle', 'Edit Terminal Tab'),
+				namePlaceholder: sameName ? localize('terminalNamePlaceholder', 'Terminal name') : localize('terminalMixedNames', 'Multiple names'),
+				nameAriaLabel: localize('terminalNameAria', 'Terminal Name'),
+				defaultIcon: ThemeIcon.fromId(defaultIcon),
+				appearance: {
+					...options,
+					name: { value: initialName, state: sameName ? 'editable' : 'mixed', emptyValue: '' },
+					capabilities: { ...options.capabilities, name: true },
+					initialControl
+				},
+				save: async (state, nameChanged) => {
+					const reset: AppearanceCustomizationProperty[] = [];
+					const patch: { icon?: string; color?: string } = {};
+					for (const property of ['icon', 'color'] as const) {
+						if (state[property] !== options.appearance[property]) {
+							if (state[property] === undefined) {
+								reset.push(property);
+							} else if (typeof state[property] === 'string') {
+								patch[property] = state[property];
+							}
 						}
 					}
+					await applyTerminalAppearance(instances, defaultIcon, patch, reset);
+					if (nameChanged && (!sameName || state.name !== initialName)) {
+						await Promise.all(instances.map(instance => instance.rename(state.name || undefined)));
+					}
 				}
-				await applyTerminalAppearance(instances, defaultIcon, patch, reset);
-				if (nameChanged && (!sameName || state.name !== initialName)) {
-					await Promise.all(instances.map(instance => instance.rename(state.name || undefined)));
-				}
-			},
-		}), { pinned: true });
+			}),
+			{ pinned: true }
+		);
 	}
 
-	private _getOptions(instances: readonly ITerminalInstance[], anchor: HTMLElement, entryPoint: 'pointerContext' | 'keyboardContext' | 'command', inContextMenu = false): IAppearanceMenuOptions {
-		return getTerminalAppearanceOptions(instances, anchor, this._configurationService.getValue<string>(TerminalSettingId.TabsDefaultIcon), entryPoint, error => this._notificationService.error(error), summary => {
-			// Rows in a context menu report on every menu close; only report menus where the rows were used.
-			if (!inContextMenu || isAppearanceCustomizationEngaged(summary)) {
-				logAppearanceCustomizationClosed(this._telemetryService, instances[0].target === TerminalLocation.Editor ? 'terminalEditor' : 'terminalPanel', entryPoint, summary);
+	private _getOptions(
+		instances: readonly ITerminalInstance[],
+		anchor: HTMLElement,
+		entryPoint: 'pointerContext' | 'keyboardContext' | 'command',
+		inContextMenu = false
+	): IAppearanceMenuOptions {
+		return getTerminalAppearanceOptions(
+			instances,
+			anchor,
+			this._configurationService.getValue<string>(TerminalSettingId.TabsDefaultIcon),
+			entryPoint,
+			error => this._notificationService.error(error),
+			summary => {
+				// Rows in a context menu report on every menu close; only report menus where the rows were used.
+				if (!inContextMenu || isAppearanceCustomizationEngaged(summary)) {
+					logAppearanceCustomizationClosed(
+						this._telemetryService,
+						instances[0].target === TerminalLocation.Editor ? 'terminalEditor' : 'terminalPanel',
+						entryPoint,
+						summary
+					);
+				}
 			}
-		});
+		);
 	}
 }
 
-export function getTerminalAppearanceOptions(instances: readonly ITerminalInstance[], anchor: HTMLElement, defaultIcon: string, entryPoint: 'pointerContext' | 'keyboardContext' | 'command', onError: (error: Error) => void, onClose: (summary: IAppearanceCustomizationSummary) => void): IAppearanceMenuOptions {
+export function getTerminalAppearanceOptions(
+	instances: readonly ITerminalInstance[],
+	anchor: HTMLElement,
+	defaultIcon: string,
+	entryPoint: 'pointerContext' | 'keyboardContext' | 'command',
+	onError: (error: Error) => void,
+	onClose: (summary: IAppearanceCustomizationSummary) => void
+): IAppearanceMenuOptions {
 	const instance = instances[0];
-	const commonValue = (values: (string | undefined)[]) => values.every(value => value === values[0]) ? values[0] : mixedAppearanceValue;
+	const commonValue = (values: (string | undefined)[]) => (values.every(value => value === values[0]) ? values[0] : mixedAppearanceValue);
 	const iconValue = (terminal: ITerminalInstance) => {
 		const icon = terminal.icon;
 		if (ThemeIcon.isThemeIcon(icon)) {
@@ -225,7 +332,8 @@ export function getTerminalAppearanceOptions(instances: readonly ITerminalInstan
 		}
 		return icon instanceof URI ? icon.toString() : icon ? JSON.stringify(icon) : undefined;
 	};
-	const apply = (patch: { icon?: string; color?: string }, reset: readonly AppearanceCustomizationProperty[] = []) => applyTerminalAppearance(instances, defaultIcon, patch, reset);
+	const apply = (patch: { icon?: string; color?: string }, reset: readonly AppearanceCustomizationProperty[] = []) =>
+		applyTerminalAppearance(instances, defaultIcon, patch, reset);
 	return {
 		anchor,
 		focusTarget: anchor,
@@ -233,7 +341,7 @@ export function getTerminalAppearanceOptions(instances: readonly ITerminalInstan
 		targetCount: instances.length,
 		appearance: {
 			icon: commonValue(instances.map(iconValue)),
-			color: commonValue(instances.map(terminal => terminal.color || undefined)),
+			color: commonValue(instances.map(terminal => terminal.color || undefined))
 		},
 		// Names are edited with Rename... (F2); terminals take theme colors and codicons only
 		capabilities: { name: false, customColor: false, emoji: false },
@@ -242,22 +350,35 @@ export function getTerminalAppearanceOptions(instances: readonly ITerminalInstan
 		otherColors: APPEARANCE_OTHER_COLORS,
 		// A context menu counts its opening gesture; each choice is counted by the panel itself
 		initialInteractionCount: entryPoint === 'command' ? 0 : 1,
-		apply: patch => { apply(patch).catch(onError); },
-		reset: () => { apply({}, ['icon', 'color']).catch(onError); },
-		resetProperty: property => { apply({}, [property]).catch(onError); },
-		onClose,
+		apply: patch => {
+			apply(patch).catch(onError);
+		},
+		reset: () => {
+			apply({}, ['icon', 'color']).catch(onError);
+		},
+		resetProperty: property => {
+			apply({}, [property]).catch(onError);
+		},
+		onClose
 	};
 }
 
-async function applyTerminalAppearance(instances: readonly ITerminalInstance[], defaultIcon: string, patch: { icon?: string; color?: string }, reset: readonly AppearanceCustomizationProperty[] = []): Promise<void> {
-	await Promise.all(instances.map(async terminal => {
-		if (reset.includes('icon') || patch.icon !== undefined) {
-			await terminal.changeIcon(reset.includes('icon') ? null : ThemeIcon.fromId(patch.icon ?? defaultIcon));
-		}
-		if (reset.includes('color') || patch.color !== undefined) {
-			await terminal.changeColor(reset.includes('color') ? undefined : patch.color, true);
-		}
-	}));
+async function applyTerminalAppearance(
+	instances: readonly ITerminalInstance[],
+	defaultIcon: string,
+	patch: { icon?: string; color?: string },
+	reset: readonly AppearanceCustomizationProperty[] = []
+): Promise<void> {
+	await Promise.all(
+		instances.map(async terminal => {
+			if (reset.includes('icon') || patch.icon !== undefined) {
+				await terminal.changeIcon(reset.includes('icon') ? null : ThemeIcon.fromId(patch.icon ?? defaultIcon));
+			}
+			if (reset.includes('color') || patch.color !== undefined) {
+				await terminal.changeColor(reset.includes('color') ? undefined : patch.color, true);
+			}
+		})
+	);
 }
 
 /** Whether the rows of a context menu were used, as opposed to the menu closing for another reason. */
@@ -265,7 +386,7 @@ function isAppearanceCustomizationEngaged(summary: IAppearanceCustomizationSumma
 	return summary.hadChanges || summary.pointerInteractionCount + summary.keyboardInteractionCount > 0;
 }
 
-export const switchTerminalShowTabsTitle = localize('showTerminalTabs', "Show Tabs");
+export const switchTerminalShowTabsTitle = localize('showTerminalTabs', 'Show Tabs');
 
 const category = terminalStrings.actionCategory;
 
@@ -303,7 +424,7 @@ export async function getCwdForSplit(
 				} else if (folders.length > 1) {
 					// Only choose a path when there's more than 1 folder
 					const options: IPickOptions<IQuickPickItem> = {
-						placeHolder: localize('workbench.action.terminal.newWorkspacePlaceholder', "Select current working directory for new terminal")
+						placeHolder: localize('workbench.action.terminal.newWorkspacePlaceholder', 'Select current working directory for new terminal')
 					};
 					const workspace = await commandService.executeCommand<IWorkspaceFolder>(PICK_WORKSPACE_FOLDER_COMMAND_ID, [options]);
 					if (!workspace) {
@@ -324,7 +445,7 @@ export async function getCwdForSplit(
 export function createTerminalLaunchHelpAction(openerService: IOpenerService) {
 	return toAction({
 		id: 'workbench.action.terminal.launchHelp',
-		label: localize('terminalLaunchHelp', "Open Help"),
+		label: localize('terminalLaunchHelp', 'Open Help'),
 		run: () => openerService.open('https://aka.ms/vscode-troubleshoot-terminal-launch')
 	});
 }
@@ -346,17 +467,22 @@ export function registerTerminalAction(
 	options.precondition = options.precondition ?? TerminalContextKeys.processSupported;
 	// Remove run function from options so it's not passed through to registerAction2
 	const runFunc = options.run;
-	const strictOptions: IAction2Options & { run?: (c: ITerminalServicesCollection, accessor: ServicesAccessor, args?: unknown) => void | Promise<unknown> } = options;
-	delete (strictOptions as IAction2Options & { run?: (c: ITerminalServicesCollection, accessor: ServicesAccessor, args?: unknown) => void | Promise<unknown> }).run;
+	const strictOptions: IAction2Options & { run?: (c: ITerminalServicesCollection, accessor: ServicesAccessor, args?: unknown) => void | Promise<unknown> } =
+		options;
+	delete (
+		strictOptions as IAction2Options & { run?: (c: ITerminalServicesCollection, accessor: ServicesAccessor, args?: unknown) => void | Promise<unknown> }
+	).run;
 	// Register
-	return registerAction2(class extends Action2 {
-		constructor() {
-			super(strictOptions as IAction2Options);
+	return registerAction2(
+		class extends Action2 {
+			constructor() {
+				super(strictOptions as IAction2Options);
+			}
+			run(accessor: ServicesAccessor, args?: unknown, args2?: unknown) {
+				return runFunc(getTerminalServices(accessor), accessor, args, args2);
+			}
 		}
-		run(accessor: ServicesAccessor, args?: unknown, args2?: unknown) {
-			return runFunc(getTerminalServices(accessor), accessor, args, args2);
-		}
-	});
+	);
 }
 
 function parseActionArgs(args?: unknown): InstanceContext[] | undefined {
@@ -396,11 +522,7 @@ export function registerContextualInstanceAction(
 			let instances = getSelectedViewInstances2(accessor, allInstanceArgs);
 			if (!instances) {
 				const activeInstance = (
-					options.activeInstanceType === 'view'
-						? c.groupService
-						: options.activeInstanceType === 'editor' ?
-							c.editorService
-							: c.service
+					options.activeInstanceType === 'view' ? c.groupService : options.activeInstanceType === 'editor' ? c.editorService : c.service
 				).activeInstance;
 				if (!activeInstance) {
 					return;
@@ -424,7 +546,9 @@ export function registerContextualInstanceAction(
  * provides it to the run function.
  */
 export function registerActiveInstanceAction(
-	options: IAction2Options & { run: (activeInstance: ITerminalInstance, c: ITerminalServicesCollection, accessor: ServicesAccessor, args?: unknown) => void | Promise<unknown> }
+	options: IAction2Options & {
+		run: (activeInstance: ITerminalInstance, c: ITerminalServicesCollection, accessor: ServicesAccessor, args?: unknown) => void | Promise<unknown>;
+	}
 ): IDisposable {
 	const originalRun = options.run;
 	return registerTerminalAction({
@@ -445,7 +569,14 @@ export function registerActiveInstanceAction(
  * This includes detached xterm terminals that are not managed by an {@link ITerminalInstance}.
  */
 export function registerActiveXtermAction(
-	options: IAction2Options & { run: (activeTerminal: IXtermTerminal, accessor: ServicesAccessor, instance: ITerminalInstance | IDetachedTerminalInstance, args?: unknown) => void | Promise<unknown> }
+	options: IAction2Options & {
+		run: (
+			activeTerminal: IXtermTerminal,
+			accessor: ServicesAccessor,
+			instance: ITerminalInstance | IDetachedTerminalInstance,
+			args?: unknown
+		) => void | Promise<unknown>;
+	}
 ): IDisposable {
 	const originalRun = options.run;
 	return registerTerminalAction({
@@ -492,36 +623,49 @@ export function registerTerminalAppearanceActions(): IDisposable {
 	const store = new DisposableStore();
 	for (const [id, activeTabId, title, initialControl] of [
 		[TerminalCommandId.ChangeIcon, TerminalCommandId.ChangeIconActiveTab, terminalStrings.changeIcon, 'icon'],
-		[TerminalCommandId.ChangeColor, TerminalCommandId.ChangeColorActiveTab, terminalStrings.changeColor, 'color'],
+		[TerminalCommandId.ChangeColor, TerminalCommandId.ChangeColorActiveTab, terminalStrings.changeColor, 'color']
 	] as const) {
-		store.add(registerTerminalAction({
-			id, title,
-			precondition: sharedWhenClause.terminalAvailable,
-			run: async (c, accessor, args, args2) => {
-				const instance = getResourceOrActiveInstance(c, args);
-				const appearanceCustomization = accessor.get(ITerminalAppearanceCustomization);
-				if (!appearanceCustomization.enabled) {
-					await (initialControl === 'icon' ? instance?.changeIcon() : instance?.changeColor());
-				} else if (instance) {
-					// The editor tab context menu passes the clicked tab, which may be inactive
-					appearanceCustomization.show([instance], initialControl, isEditorCommandsContext(args2));
+		store.add(
+			registerTerminalAction({
+				id,
+				title,
+				precondition: sharedWhenClause.terminalAvailable,
+				run: async (c, accessor, args, args2) => {
+					const instance = getResourceOrActiveInstance(c, args);
+					const appearanceCustomization = accessor.get(ITerminalAppearanceCustomization);
+					if (!appearanceCustomization.enabled) {
+						await (initialControl === 'icon' ? instance?.changeIcon() : instance?.changeColor());
+					} else if (instance) {
+						// The editor tab context menu passes the clicked tab, which may be inactive
+						appearanceCustomization.show([instance], initialControl, isEditorCommandsContext(args2));
+					}
 				}
-			}
-		}));
-		store.add(registerTerminalAction({
-			id: activeTabId, title, f1: false,
-			// Without the appearance items, the quick picks apply to a single selection
-			precondition: ContextKeyExpr.or(ContextKeyExpr.and(sharedWhenClause.terminalAvailable, AppearanceCustomizationEnabledContext), sharedWhenClause.terminalAvailable_and_singularSelection),
-			run: async (c, accessor, args, args2) => {
-				const appearanceCustomization = accessor.get(ITerminalAppearanceCustomization);
-				if (!appearanceCustomization.enabled) {
-					await (initialControl === 'icon' ? changeSelectedTerminalsIcon(c, accessor, args) : changeSelectedTerminalsColor(c, accessor, args));
-					return;
+			})
+		);
+		store.add(
+			registerTerminalAction({
+				id: activeTabId,
+				title,
+				f1: false,
+				// Without the appearance items, the quick picks apply to a single selection
+				precondition: ContextKeyExpr.or(
+					ContextKeyExpr.and(sharedWhenClause.terminalAvailable, AppearanceCustomizationEnabledContext),
+					sharedWhenClause.terminalAvailable_and_singularSelection
+				),
+				run: async (c, accessor, args, args2) => {
+					const appearanceCustomization = accessor.get(ITerminalAppearanceCustomization);
+					if (!appearanceCustomization.enabled) {
+						await (initialControl === 'icon' ? changeSelectedTerminalsIcon(c, accessor, args) : changeSelectedTerminalsColor(c, accessor, args));
+						return;
+					}
+					const instances =
+						getSelectedViewInstances2(accessor, args2 ?? args) ??
+						getSelectedViewInstances(accessor) ??
+						(c.groupService.activeInstance ? [c.groupService.activeInstance] : []);
+					appearanceCustomization.show(instances, initialControl);
 				}
-				const instances = getSelectedViewInstances2(accessor, args2 ?? args) ?? getSelectedViewInstances(accessor) ?? (c.groupService.activeInstance ? [c.groupService.activeInstance] : []);
-				appearanceCustomization.show(instances, initialControl);
-			}
-		}));
+			})
+		);
 	}
 	// Editor tab context menus customize the clicked terminal, which may be inactive
 	store.add(registerEditorTabContextMenuAdapter(TerminalEditorInput.ID, TerminalEditorTabContextMenuAdapter));
@@ -564,16 +708,19 @@ async function changeSelectedTerminalsColor(c: ITerminalServicesCollection, acce
  * without the appearance items, the menu keeps the Change Color... and Change Icon... commands.
  */
 class TerminalEditorTabContextMenuAdapter implements IEditorTabContextMenuAdapter {
-	constructor(
-		@ITerminalAppearanceCustomization private readonly _appearanceCustomization: ITerminalAppearanceCustomization,
-	) { }
+	constructor(@ITerminalAppearanceCustomization private readonly _appearanceCustomization: ITerminalAppearanceCustomization) {}
 
 	adapt({ editor, actions, tab, anchor, fromKeyboard }: IEditorTabContextMenuContext): IEditorTabContextMenuActions | undefined {
 		const instance = editor instanceof TerminalEditorInput ? editor.terminalInstance : undefined;
 		if (!instance || !this._appearanceCustomization.enabled) {
 			return undefined;
 		}
-		const items = this._appearanceCustomization.createMenuActions([instance], tab, fromKeyboard ? 'keyboardContext' : 'pointerContext', isHTMLElement(anchor) ? undefined : { x: anchor.posx, y: anchor.posy });
+		const items = this._appearanceCustomization.createMenuActions(
+			[instance],
+			tab,
+			fromKeyboard ? 'keyboardContext' : 'pointerContext',
+			isHTMLElement(anchor) ? undefined : { x: anchor.posx, y: anchor.posy }
+		);
 		return { actions: withTerminalAppearanceActions(actions, items), dispose: () => dispose(items) };
 	}
 }
@@ -582,7 +729,7 @@ export function registerTerminalActions() {
 	registerTerminalAction({
 		id: TerminalCommandId.NewInActiveWorkspace,
 		title: localize2('workbench.action.terminal.newInActiveWorkspace', 'Create New Terminal (In Active Workspace)'),
-		run: async (c) => {
+		run: async c => {
 			if (c.service.isProcessSupportRegistered) {
 				const instance = await c.service.createTerminal({ location: c.configService.defaultLocation });
 				if (!instance) {
@@ -620,7 +767,7 @@ export function registerTerminalActions() {
 			const editorGroupsService = accessor.get(IEditorGroupsService);
 			const instance = await c.service.createTerminal({
 				location: {
-					viewColumn: editorGroupToColumn(editorGroupsService, editorGroupsService.activeGroup),
+					viewColumn: editorGroupToColumn(editorGroupsService, editorGroupsService.activeGroup)
 				}
 			});
 			await instance.focusWhenReady();
@@ -630,7 +777,7 @@ export function registerTerminalActions() {
 	registerTerminalAction({
 		id: TerminalCommandId.CreateTerminalEditorSide,
 		title: localize2('workbench.action.terminal.createTerminalEditorSide', 'Create New Terminal in Editor Area to the Side'),
-		run: async (c) => {
+		run: async c => {
 			const instance = await c.service.createTerminal({
 				location: { viewColumn: SIDE_GROUP }
 			});
@@ -647,12 +794,12 @@ export function registerTerminalActions() {
 			mac: { primary: KeyMod.WinCtrl | KeyMod.Shift | KeyMod.Alt | KeyCode.Backquote },
 			weight: KeybindingWeight.WorkbenchContrib
 		},
-		run: async (c) => {
+		run: async c => {
 			const instance = await c.service.createTerminal({
 				location: {
 					viewColumn: AUX_WINDOW_GROUP,
-					auxiliary: { compact: true },
-				},
+					auxiliary: { compact: true }
+				}
 			});
 			await instance.focusWhenReady();
 		}
@@ -664,7 +811,7 @@ export function registerTerminalActions() {
 		precondition: sharedWhenClause.terminalAvailable_and_opened,
 		activeInstanceType: 'view',
 		run: (instance, c) => c.service.moveToEditor(instance),
-		runAfter: (instances) => instances.at(-1)?.focus()
+		runAfter: instances => instances.at(-1)?.focus()
 	});
 
 	registerContextualInstanceAction({
@@ -672,7 +819,7 @@ export function registerTerminalActions() {
 		title: terminalStrings.moveIntoNewWindow,
 		precondition: sharedWhenClause.terminalAvailable_and_opened,
 		run: (instance, c) => c.service.moveIntoNewEditor(instance),
-		runAfter: (instances) => instances.at(-1)?.focus()
+		runAfter: instances => instances.at(-1)?.focus()
 	});
 
 	registerTerminalAction({
@@ -703,7 +850,7 @@ export function registerTerminalActions() {
 			weight: KeybindingWeight.WorkbenchContrib + 1
 		},
 		precondition: sharedWhenClause.terminalAvailable,
-		run: async (c) => {
+		run: async c => {
 			c.groupService.activeGroup?.focusPreviousPane();
 			await c.groupService.showPanel(true);
 		}
@@ -724,7 +871,7 @@ export function registerTerminalActions() {
 			weight: KeybindingWeight.WorkbenchContrib + 1
 		},
 		precondition: sharedWhenClause.terminalAvailable,
-		run: async (c) => {
+		run: async c => {
 			c.groupService.activeGroup?.focusNextPane();
 			await c.groupService.showPanel(true);
 		}
@@ -740,7 +887,7 @@ export function registerTerminalActions() {
 			weight: KeybindingWeight.WorkbenchContrib
 		},
 		precondition: sharedWhenClause.terminalAvailable,
-		run: (c) => c.groupService.activeGroup?.resizePane(Direction.Left)
+		run: c => c.groupService.activeGroup?.resizePane(Direction.Left)
 	});
 
 	registerTerminalAction({
@@ -753,7 +900,7 @@ export function registerTerminalActions() {
 			weight: KeybindingWeight.WorkbenchContrib
 		},
 		precondition: sharedWhenClause.terminalAvailable,
-		run: (c) => c.groupService.activeGroup?.resizePane(Direction.Right)
+		run: c => c.groupService.activeGroup?.resizePane(Direction.Right)
 	});
 
 	registerTerminalAction({
@@ -765,7 +912,7 @@ export function registerTerminalActions() {
 			weight: KeybindingWeight.WorkbenchContrib
 		},
 		precondition: sharedWhenClause.terminalAvailable,
-		run: (c) => c.groupService.activeGroup?.resizePane(Direction.Up)
+		run: c => c.groupService.activeGroup?.resizePane(Direction.Up)
 	});
 
 	registerTerminalAction({
@@ -777,20 +924,24 @@ export function registerTerminalActions() {
 			weight: KeybindingWeight.WorkbenchContrib
 		},
 		precondition: sharedWhenClause.terminalAvailable,
-		run: (c) => c.groupService.activeGroup?.resizePane(Direction.Down)
+		run: c => c.groupService.activeGroup?.resizePane(Direction.Down)
 	});
 
 	registerTerminalAction({
 		id: TerminalCommandId.Focus,
 		title: terminalStrings.focus,
 		keybinding: {
-			when: ContextKeyExpr.and(CONTEXT_ACCESSIBILITY_MODE_ENABLED, accessibleViewOnLastLine, accessibleViewCurrentProviderId.isEqualTo(AccessibleViewProviderId.Terminal)),
+			when: ContextKeyExpr.and(
+				CONTEXT_ACCESSIBILITY_MODE_ENABLED,
+				accessibleViewOnLastLine,
+				accessibleViewCurrentProviderId.isEqualTo(AccessibleViewProviderId.Terminal)
+			),
 			primary: KeyMod.CtrlCmd | KeyCode.DownArrow,
 			weight: KeybindingWeight.WorkbenchContrib
 		},
 		precondition: sharedWhenClause.terminalAvailable,
-		run: async (c) => {
-			const instance = c.service.activeInstance || await c.service.createTerminal({ location: TerminalLocation.Panel });
+		run: async c => {
+			const instance = c.service.activeInstance || (await c.service.createTerminal({ location: TerminalLocation.Panel }));
 			if (!instance) {
 				return;
 			}
@@ -805,10 +956,10 @@ export function registerTerminalActions() {
 		keybinding: {
 			primary: KeyMod.CtrlCmd | KeyMod.Shift | KeyCode.Backslash,
 			weight: KeybindingWeight.WorkbenchContrib,
-			when: ContextKeyExpr.or(TerminalContextKeys.tabsFocus, TerminalContextKeys.focus),
+			when: ContextKeyExpr.or(TerminalContextKeys.tabsFocus, TerminalContextKeys.focus)
 		},
 		precondition: sharedWhenClause.terminalAvailable,
-		run: (c) => c.groupService.focusTabs()
+		run: c => c.groupService.focusTabs()
 	});
 
 	registerTerminalAction({
@@ -823,7 +974,7 @@ export function registerTerminalActions() {
 			when: ContextKeyExpr.and(TerminalContextKeys.focus, TerminalContextKeys.editorFocus.negate()),
 			weight: KeybindingWeight.WorkbenchContrib
 		},
-		run: async (c) => {
+		run: async c => {
 			c.groupService.setActiveGroupToNext();
 			await c.groupService.showPanel(true);
 		}
@@ -841,7 +992,7 @@ export function registerTerminalActions() {
 			when: ContextKeyExpr.and(TerminalContextKeys.focus, TerminalContextKeys.editorFocus.negate()),
 			weight: KeybindingWeight.WorkbenchContrib
 		},
-		run: async (c) => {
+		run: async c => {
 			c.groupService.setActiveGroupToPrevious();
 			await c.groupService.showPanel(true);
 		}
@@ -885,7 +1036,7 @@ export function registerTerminalActions() {
 			}
 
 			const instance = await c.service.getActiveOrCreateInstance({ acceptsInput: true });
-			const isRemote = instance ? instance.hasRemoteAuthority : (workbenchEnvironmentService.remoteAuthority ? true : false);
+			const isRemote = instance ? instance.hasRemoteAuthority : workbenchEnvironmentService.remoteAuthority ? true : false;
 			const uri = editor.getModel().uri;
 			if ((!isRemote && uri.scheme !== Schemas.file && uri.scheme !== Schemas.vscodeUserData) || (isRemote && uri.scheme !== Schemas.vscodeRemote)) {
 				notificationService.warn(localize('workbench.action.terminal.runActiveFile.noFile', 'Only files on disk can be run in the terminal'));
@@ -908,7 +1059,7 @@ export function registerTerminalActions() {
 			weight: KeybindingWeight.WorkbenchContrib
 		},
 		precondition: sharedWhenClause.terminalAvailable,
-		run: (xterm) => xterm.scrollDownLine()
+		run: xterm => xterm.scrollDownLine()
 	});
 
 	registerActiveXtermAction({
@@ -921,7 +1072,7 @@ export function registerTerminalActions() {
 			weight: KeybindingWeight.WorkbenchContrib
 		},
 		precondition: sharedWhenClause.terminalAvailable,
-		run: (xterm) => xterm.scrollDownPage()
+		run: xterm => xterm.scrollDownPage()
 	});
 
 	registerActiveXtermAction({
@@ -934,7 +1085,7 @@ export function registerTerminalActions() {
 			weight: KeybindingWeight.WorkbenchContrib
 		},
 		precondition: sharedWhenClause.terminalAvailable,
-		run: (xterm) => xterm.scrollToBottom()
+		run: xterm => xterm.scrollToBottom()
 	});
 
 	registerActiveXtermAction({
@@ -947,7 +1098,7 @@ export function registerTerminalActions() {
 			weight: KeybindingWeight.WorkbenchContrib
 		},
 		precondition: sharedWhenClause.terminalAvailable,
-		run: (xterm) => xterm.scrollUpLine()
+		run: xterm => xterm.scrollUpLine()
 	});
 
 	registerActiveXtermAction({
@@ -961,7 +1112,7 @@ export function registerTerminalActions() {
 			weight: KeybindingWeight.WorkbenchContrib
 		},
 		precondition: sharedWhenClause.terminalAvailable,
-		run: (xterm) => xterm.scrollUpPage()
+		run: xterm => xterm.scrollUpPage()
 	});
 
 	registerActiveXtermAction({
@@ -974,7 +1125,7 @@ export function registerTerminalActions() {
 			weight: KeybindingWeight.WorkbenchContrib
 		},
 		precondition: sharedWhenClause.terminalAvailable,
-		run: (xterm) => xterm.scrollToTop()
+		run: xterm => xterm.scrollToTop()
 	});
 
 	registerActiveXtermAction({
@@ -986,7 +1137,7 @@ export function registerTerminalActions() {
 			weight: KeybindingWeight.WorkbenchContrib
 		},
 		precondition: sharedWhenClause.terminalAvailable,
-		run: (xterm) => {
+		run: xterm => {
 			if (xterm.hasSelection()) {
 				xterm.clearSelection();
 			}
@@ -1038,9 +1189,11 @@ export function registerTerminalActions() {
 					if (success) {
 						const promises: Promise<void>[] = [];
 						for (const instance of instances) {
-							promises.push((async () => {
-								await instance.rename(value);
-							})());
+							promises.push(
+								(async () => {
+									await instance.rename(value);
+								})()
+							);
 						}
 						try {
 							await Promise.all(promises);
@@ -1056,7 +1209,7 @@ export function registerTerminalActions() {
 	registerActiveInstanceAction({
 		id: TerminalCommandId.DetachSession,
 		title: localize2('workbench.action.terminal.detachSession', 'Detach Session'),
-		run: (activeInstance) => activeInstance.detachProcessAndDispose(TerminalExitReason.User)
+		run: activeInstance => activeInstance.detachProcessAndDispose(TerminalExitReason.User)
 	});
 
 	registerTerminalAction({
@@ -1128,9 +1281,10 @@ export function registerTerminalActions() {
 				order: 4,
 				when: ResourceContextKey.Scheme.isEqualTo(Schemas.vscodeTerminal),
 				isHiddenByDefault: true
-			})),
+			}))
 		],
-		run: (activeInstance) => activeInstance.xterm?.markTracker.scrollToPreviousMark(undefined, undefined, activeInstance.capabilities.has(TerminalCapability.CommandDetection))
+		run: activeInstance =>
+			activeInstance.xterm?.markTracker.scrollToPreviousMark(undefined, undefined, activeInstance.capabilities.has(TerminalCapability.CommandDetection))
 	});
 
 	registerActiveInstanceAction({
@@ -1157,9 +1311,9 @@ export function registerTerminalActions() {
 				order: 5,
 				when: ResourceContextKey.Scheme.isEqualTo(Schemas.vscodeTerminal),
 				isHiddenByDefault: true
-			})),
+			}))
 		],
-		run: (activeInstance) => {
+		run: activeInstance => {
 			activeInstance.xterm?.markTracker.scrollToNextMark();
 			activeInstance.focus();
 		}
@@ -1174,7 +1328,7 @@ export function registerTerminalActions() {
 			weight: KeybindingWeight.WorkbenchContrib
 		},
 		precondition: sharedWhenClause.terminalAvailable,
-		run: (activeInstance) => {
+		run: activeInstance => {
 			activeInstance.xterm?.markTracker.selectToPreviousMark();
 			activeInstance.focus();
 		}
@@ -1189,7 +1343,7 @@ export function registerTerminalActions() {
 			weight: KeybindingWeight.WorkbenchContrib
 		},
 		precondition: sharedWhenClause.terminalAvailable,
-		run: (activeInstance) => {
+		run: activeInstance => {
 			activeInstance.xterm?.markTracker.selectToNextMark();
 			activeInstance.focus();
 		}
@@ -1222,19 +1376,21 @@ export function registerTerminalActions() {
 		title: terminalStrings.newWithCwd,
 		metadata: {
 			description: terminalStrings.newWithCwd.value,
-			args: [{
-				name: 'args',
-				schema: {
-					type: 'object',
-					required: ['cwd'],
-					properties: {
-						cwd: {
-							description: localize('workbench.action.terminal.newWithCwd.cwd', "The directory to start the terminal at"),
-							type: 'string'
+			args: [
+				{
+					name: 'args',
+					schema: {
+						type: 'object',
+						required: ['cwd'],
+						properties: {
+							cwd: {
+								description: localize('workbench.action.terminal.newWithCwd.cwd', 'The directory to start the terminal at'),
+								type: 'string'
+							}
 						}
-					},
+					}
 				}
-			}]
+			]
 		},
 		run: async (c, _, args) => {
 			const cwd = args ? toOptionalString((<{ cwd?: string }>args).cwd) : undefined;
@@ -1252,20 +1408,22 @@ export function registerTerminalActions() {
 		title: terminalStrings.renameWithArgs,
 		metadata: {
 			description: terminalStrings.renameWithArgs.value,
-			args: [{
-				name: 'args',
-				schema: {
-					type: 'object',
-					required: ['name'],
-					properties: {
-						name: {
-							description: localize('workbench.action.terminal.renameWithArg.name', "The new name for the terminal"),
-							type: 'string',
-							minLength: 1
+			args: [
+				{
+					name: 'args',
+					schema: {
+						type: 'object',
+						required: ['name'],
+						properties: {
+							name: {
+								description: localize('workbench.action.terminal.renameWithArg.name', 'The new name for the terminal'),
+								type: 'string',
+								minLength: 1
+							}
 						}
 					}
 				}
-			}]
+			]
 		},
 		precondition: sharedWhenClause.terminalAvailable,
 		f1: false,
@@ -1273,7 +1431,7 @@ export function registerTerminalActions() {
 			const notificationService = accessor.get(INotificationService);
 			const name = args ? toOptionalString((<{ name?: string }>args).name) : undefined;
 			if (!name) {
-				notificationService.warn(localize('workbench.action.terminal.renameWithArg.noName', "No name argument provided"));
+				notificationService.warn(localize('workbench.action.terminal.renameWithArg.noName', 'No name argument provided'));
 				return;
 			}
 			activeInstance.rename(name);
@@ -1283,7 +1441,7 @@ export function registerTerminalActions() {
 	registerActiveInstanceAction({
 		id: TerminalCommandId.Relaunch,
 		title: localize2('workbench.action.terminal.relaunch', 'Relaunch Active Terminal'),
-		run: (activeInstance) => activeInstance.relaunch()
+		run: activeInstance => activeInstance.relaunch()
 	});
 
 	registerTerminalAction({
@@ -1301,7 +1459,7 @@ export function registerTerminalActions() {
 		},
 		icon: Codicon.splitHorizontal,
 		run: async (c, accessor, args) => {
-			const optionsOrProfile = isObject(args) ? args as ICreateTerminalOptions | ITerminalProfile : undefined;
+			const optionsOrProfile = isObject(args) ? (args as ICreateTerminalOptions | ITerminalProfile) : undefined;
 			const commandService = accessor.get(ICommandService);
 			const workspaceContextService = accessor.get(IWorkspaceContextService);
 			const options = convertOptionsOrProfileToOptions(optionsOrProfile);
@@ -1336,10 +1494,12 @@ export function registerTerminalActions() {
 			if (instances) {
 				const promises: Promise<void>[] = [];
 				for (const t of instances) {
-					promises.push((async () => {
-						await c.service.createTerminal({ location: { parentTerminal: t } });
-						await c.groupService.showPanel(true);
-					})());
+					promises.push(
+						(async () => {
+							await c.service.createTerminal({ location: { parentTerminal: t } });
+							await c.groupService.showPanel(true);
+						})()
+					);
 				}
 				await Promise.all(promises);
 			}
@@ -1432,18 +1592,20 @@ export function registerTerminalActions() {
 		id: TerminalCommandId.SelectAll,
 		title: localize2('workbench.action.terminal.selectAll', 'Select All'),
 		precondition: sharedWhenClause.terminalAvailable,
-		keybinding: [{
-			// Don't use ctrl+a by default as that would override the common go to start
-			// of prompt shell binding
-			primary: 0,
-			// Technically this doesn't need to be here as it will fall back to this
-			// behavior anyway when handed to xterm.js, having this handled by VS Code
-			// makes it easier for users to see how it works though.
-			mac: { primary: KeyMod.CtrlCmd | KeyCode.KeyA },
-			weight: KeybindingWeight.WorkbenchContrib,
-			when: TerminalContextKeys.focusInAny
-		}],
-		run: (xterm) => xterm.selectAll()
+		keybinding: [
+			{
+				// Don't use ctrl+a by default as that would override the common go to start
+				// of prompt shell binding
+				primary: 0,
+				// Technically this doesn't need to be here as it will fall back to this
+				// behavior anyway when handed to xterm.js, having this handled by VS Code
+				// makes it easier for users to see how it works though.
+				mac: { primary: KeyMod.CtrlCmd | KeyCode.KeyA },
+				weight: KeybindingWeight.WorkbenchContrib,
+				when: TerminalContextKeys.focusInAny
+			}
+		],
+		run: xterm => xterm.selectAll()
 	});
 
 	registerTerminalAction({
@@ -1473,14 +1635,14 @@ export function registerTerminalActions() {
 		title: localize2('workbench.action.terminal.kill', 'Kill the Active Terminal Instance'),
 		precondition: ContextKeyExpr.or(sharedWhenClause.terminalAvailable, TerminalContextKeys.isOpen),
 		icon: killTerminalIcon,
-		run: async (c) => killInstance(c, c.groupService.activeInstance)
+		run: async c => killInstance(c, c.groupService.activeInstance)
 	});
 	registerTerminalAction({
 		id: TerminalCommandId.KillViewOrEditor,
 		title: terminalStrings.kill,
 		f1: false, // This is an internal command used for context menus
 		precondition: ContextKeyExpr.or(sharedWhenClause.terminalAvailable, TerminalContextKeys.isOpen),
-		run: async (c) => killInstance(c, c.service.activeInstance)
+		run: async c => killInstance(c, c.service.activeInstance)
 	});
 
 	registerTerminalAction({
@@ -1488,7 +1650,7 @@ export function registerTerminalActions() {
 		title: localize2('workbench.action.terminal.killAll', 'Kill All Terminals'),
 		precondition: ContextKeyExpr.or(sharedWhenClause.terminalAvailable, TerminalContextKeys.isOpen),
 		icon: Codicon.trash,
-		run: async (c) => {
+		run: async c => {
 			const disposePromises: Promise<void>[] = [];
 			for (const instance of c.service.instances) {
 				disposePromises.push(c.service.safeDisposeTerminal(instance));
@@ -1543,30 +1705,39 @@ export function registerTerminalActions() {
 			weight: KeybindingWeight.WorkbenchContrib,
 			when: ContextKeyExpr.or(TerminalContextKeys.tabsFocus, TerminalContextKeys.focus)
 		},
-		run: (c) => c.groupService.focusHover()
+		run: c => c.groupService.focusHover()
 	});
 
 	registerActiveInstanceAction({
 		id: TerminalCommandId.Clear,
 		title: localize2('workbench.action.terminal.clear', 'Clear'),
 		precondition: sharedWhenClause.terminalAvailable,
-		keybinding: [{
-			primary: 0,
-			mac: { primary: KeyMod.CtrlCmd | KeyCode.KeyK },
-			// Weight is higher than work workbench contributions so the keybinding remains
-			// highest priority when chords are registered afterwards
-			weight: KeybindingWeight.WorkbenchContrib + 1,
-			// Disable the keybinding when accessibility mode is enabled as chords include
-			// important screen reader keybindings such as cmd+k, cmd+i to show the hover
-			when: ContextKeyExpr.or(ContextKeyExpr.and(TerminalContextKeys.focus, CONTEXT_ACCESSIBILITY_MODE_ENABLED.negate()), ContextKeyExpr.and(CONTEXT_ACCESSIBILITY_MODE_ENABLED, accessibleViewIsShown, accessibleViewCurrentProviderId.isEqualTo(AccessibleViewProviderId.Terminal))),
-		}],
-		run: (activeInstance) => activeInstance.clearBuffer()
+		keybinding: [
+			{
+				primary: 0,
+				mac: { primary: KeyMod.CtrlCmd | KeyCode.KeyK },
+				// Weight is higher than work workbench contributions so the keybinding remains
+				// highest priority when chords are registered afterwards
+				weight: KeybindingWeight.WorkbenchContrib + 1,
+				// Disable the keybinding when accessibility mode is enabled as chords include
+				// important screen reader keybindings such as cmd+k, cmd+i to show the hover
+				when: ContextKeyExpr.or(
+					ContextKeyExpr.and(TerminalContextKeys.focus, CONTEXT_ACCESSIBILITY_MODE_ENABLED.negate()),
+					ContextKeyExpr.and(
+						CONTEXT_ACCESSIBILITY_MODE_ENABLED,
+						accessibleViewIsShown,
+						accessibleViewCurrentProviderId.isEqualTo(AccessibleViewProviderId.Terminal)
+					)
+				)
+			}
+		],
+		run: activeInstance => activeInstance.clearBuffer()
 	});
 
 	registerTerminalAction({
 		id: TerminalCommandId.SelectDefaultProfile,
 		title: localize2('workbench.action.terminal.selectDefaultShell', 'Select Default Profile'),
-		run: (c) => c.service.showProfileQuickPick('setDefault')
+		run: c => c.service.showProfileQuickPick('setDefault')
 	});
 
 	registerTerminalAction({
@@ -1580,7 +1751,7 @@ export function registerTerminalActions() {
 		id: TerminalCommandId.SetDimensions,
 		title: localize2('workbench.action.terminal.setFixedDimensions', 'Set Fixed Dimensions'),
 		precondition: sharedWhenClause.terminalAvailable_and_opened,
-		run: (activeInstance) => activeInstance.setFixedDimensions()
+		run: activeInstance => activeInstance.setFixedDimensions()
 	});
 
 	registerContextualInstanceAction({
@@ -1592,7 +1763,7 @@ export function registerTerminalActions() {
 			weight: KeybindingWeight.WorkbenchContrib,
 			when: TerminalContextKeys.focus
 		},
-		run: (instance) => instance.toggleSizeToContentWidth()
+		run: instance => instance.toggleSizeToContentWidth()
 	});
 
 	registerTerminalAction({
@@ -1701,7 +1872,7 @@ function getSelectedViewInstances(accessor: ServicesAccessor, args?: unknown, ar
 export function validateTerminalName(name: string): { content: string; severity: Severity } | null {
 	if (!name || name.trim().length === 0) {
 		return {
-			content: localize('emptyTerminalNameInfo', "Providing no name will reset it to the default value"),
+			content: localize('emptyTerminalNameInfo', 'Providing no name will reset it to the default value'),
 			severity: Severity.Info
 		};
 	}
@@ -1726,114 +1897,123 @@ export function refreshTerminalActions(detectedProfiles: ITerminalProfile[]): ID
 	const profileEnum = createProfileSchemaEnums(detectedProfiles);
 	newWithProfileAction?.dispose();
 	// TODO: Use new register function
-	newWithProfileAction = registerAction2(class extends Action2 {
-		constructor() {
-			super({
-				id: TerminalCommandId.NewWithProfile,
-				title: localize2('workbench.action.terminal.newWithProfile', 'Create New Terminal (With Profile)'),
-				f1: true,
-				precondition: ContextKeyExpr.or(TerminalContextKeys.processSupported, TerminalContextKeys.webExtensionContributedProfile),
-				metadata: {
-					description: TerminalCommandId.NewWithProfile,
-					args: [{
-						name: 'args',
-						schema: {
-							type: 'object',
-							required: ['profileName'],
-							properties: {
-								profileName: {
-									description: localize('workbench.action.terminal.newWithProfile.profileName', "The name of the profile to create"),
-									type: 'string',
-									enum: profileEnum.values,
-									markdownEnumDescriptions: profileEnum.markdownDescriptions
-								},
-								location: {
-									description: localize('newWithProfile.location', "Where to create the terminal"),
-									type: 'string',
-									enum: ['view', 'editor'],
-									enumDescriptions: [
-										localize('newWithProfile.location.view', 'Create the terminal in the terminal view'),
-										localize('newWithProfile.location.editor', 'Create the terminal in the editor'),
-									]
+	newWithProfileAction = registerAction2(
+		class extends Action2 {
+			constructor() {
+				super({
+					id: TerminalCommandId.NewWithProfile,
+					title: localize2('workbench.action.terminal.newWithProfile', 'Create New Terminal (With Profile)'),
+					f1: true,
+					precondition: ContextKeyExpr.or(TerminalContextKeys.processSupported, TerminalContextKeys.webExtensionContributedProfile),
+					metadata: {
+						description: TerminalCommandId.NewWithProfile,
+						args: [
+							{
+								name: 'args',
+								schema: {
+									type: 'object',
+									required: ['profileName'],
+									properties: {
+										profileName: {
+											description: localize('workbench.action.terminal.newWithProfile.profileName', 'The name of the profile to create'),
+											type: 'string',
+											enum: profileEnum.values,
+											markdownEnumDescriptions: profileEnum.markdownDescriptions
+										},
+										location: {
+											description: localize('newWithProfile.location', 'Where to create the terminal'),
+											type: 'string',
+											enum: ['view', 'editor'],
+											enumDescriptions: [
+												localize('newWithProfile.location.view', 'Create the terminal in the terminal view'),
+												localize('newWithProfile.location.editor', 'Create the terminal in the editor')
+											]
+										}
+									}
 								}
 							}
+						]
+					}
+				});
+			}
+			async run(
+				accessor: ServicesAccessor,
+				eventOrOptionsOrProfile:
+					MouseEvent | ICreateTerminalOptions | ITerminalProfile | { profileName: string; location?: 'view' | 'editor' | unknown } | undefined,
+				profile?: ITerminalProfile
+			) {
+				const c = getTerminalServices(accessor);
+				const workspaceContextService = accessor.get(IWorkspaceContextService);
+				const commandService = accessor.get(ICommandService);
+
+				let event: MouseEvent | PointerEvent | KeyboardEvent | undefined;
+				let options: ICreateTerminalOptions | undefined;
+				let instance: ITerminalInstance | undefined;
+				let cwd: string | URI | undefined;
+
+				if (isObject(eventOrOptionsOrProfile) && eventOrOptionsOrProfile && hasKey(eventOrOptionsOrProfile, { profileName: true })) {
+					const config = c.profileService.availableProfiles.find(profile => profile.profileName === eventOrOptionsOrProfile.profileName);
+					if (!config) {
+						throw new Error(`Could not find terminal profile "${eventOrOptionsOrProfile.profileName}"`);
+					}
+					options = { config };
+					function isSimpleArgs(obj: unknown): obj is { profileName: string; location?: 'view' | 'editor' | unknown } {
+						return isObject(obj) && 'location' in obj;
+					}
+					if (isSimpleArgs(eventOrOptionsOrProfile)) {
+						switch (eventOrOptionsOrProfile.location) {
+							case 'editor':
+								options.location = TerminalLocation.Editor;
+								break;
+							case 'view':
+								options.location = TerminalLocation.Panel;
+								break;
 						}
-					}]
-				},
-			});
-		}
-		async run(
-			accessor: ServicesAccessor,
-			eventOrOptionsOrProfile: MouseEvent | ICreateTerminalOptions | ITerminalProfile | { profileName: string; location?: 'view' | 'editor' | unknown } | undefined,
-			profile?: ITerminalProfile
-		) {
-			const c = getTerminalServices(accessor);
-			const workspaceContextService = accessor.get(IWorkspaceContextService);
-			const commandService = accessor.get(ICommandService);
-
-			let event: MouseEvent | PointerEvent | KeyboardEvent | undefined;
-			let options: ICreateTerminalOptions | undefined;
-			let instance: ITerminalInstance | undefined;
-			let cwd: string | URI | undefined;
-
-			if (isObject(eventOrOptionsOrProfile) && eventOrOptionsOrProfile && hasKey(eventOrOptionsOrProfile, { profileName: true })) {
-				const config = c.profileService.availableProfiles.find(profile => profile.profileName === eventOrOptionsOrProfile.profileName);
-				if (!config) {
-					throw new Error(`Could not find terminal profile "${eventOrOptionsOrProfile.profileName}"`);
+					}
+				} else if (isMouseEvent(eventOrOptionsOrProfile) || isPointerEvent(eventOrOptionsOrProfile) || isKeyboardEvent(eventOrOptionsOrProfile)) {
+					event = eventOrOptionsOrProfile;
+					options = profile ? { config: profile } : undefined;
+				} else {
+					options = convertOptionsOrProfileToOptions(eventOrOptionsOrProfile);
 				}
-				options = { config };
-				function isSimpleArgs(obj: unknown): obj is { profileName: string; location?: 'view' | 'editor' | unknown } {
-					return isObject(obj) && 'location' in obj;
-				}
-				if (isSimpleArgs(eventOrOptionsOrProfile)) {
-					switch (eventOrOptionsOrProfile.location) {
-						case 'editor': options.location = TerminalLocation.Editor; break;
-						case 'view': options.location = TerminalLocation.Panel; break;
+
+				// split terminal
+				if (event && (event.altKey || event.ctrlKey)) {
+					const parentTerminal = c.service.activeInstance;
+					if (parentTerminal) {
+						await c.service.createTerminal({ location: { parentTerminal }, config: options?.config });
+						return;
 					}
 				}
-			} else if (isMouseEvent(eventOrOptionsOrProfile) || isPointerEvent(eventOrOptionsOrProfile) || isKeyboardEvent(eventOrOptionsOrProfile)) {
-				event = eventOrOptionsOrProfile;
-				options = profile ? { config: profile } : undefined;
-			} else {
-				options = convertOptionsOrProfileToOptions(eventOrOptionsOrProfile);
-			}
 
-			// split terminal
-			if (event && (event.altKey || event.ctrlKey)) {
-				const parentTerminal = c.service.activeInstance;
-				if (parentTerminal) {
-					await c.service.createTerminal({ location: { parentTerminal }, config: options?.config });
-					return;
+				const folders = workspaceContextService.getWorkspace().folders;
+				if (folders.length > 1) {
+					// multi-root workspace, create root picker
+					const options: IPickOptions<IQuickPickItem> = {
+						placeHolder: localize('workbench.action.terminal.newWorkspacePlaceholder', 'Select current working directory for new terminal')
+					};
+					const workspace = await commandService.executeCommand<IWorkspaceFolder>(PICK_WORKSPACE_FOLDER_COMMAND_ID, [options]);
+					if (!workspace) {
+						// Don't create the instance if the workspace picker was canceled
+						return;
+					}
+					cwd = workspace.uri;
 				}
-			}
 
-			const folders = workspaceContextService.getWorkspace().folders;
-			if (folders.length > 1) {
-				// multi-root workspace, create root picker
-				const options: IPickOptions<IQuickPickItem> = {
-					placeHolder: localize('workbench.action.terminal.newWorkspacePlaceholder', "Select current working directory for new terminal")
-				};
-				const workspace = await commandService.executeCommand<IWorkspaceFolder>(PICK_WORKSPACE_FOLDER_COMMAND_ID, [options]);
-				if (!workspace) {
-					// Don't create the instance if the workspace picker was canceled
-					return;
+				if (options) {
+					options.cwd = cwd;
+					instance = await c.service.createTerminal(options);
+				} else {
+					instance = await c.service.showProfileQuickPick('createInstance', cwd);
 				}
-				cwd = workspace.uri;
-			}
 
-			if (options) {
-				options.cwd = cwd;
-				instance = await c.service.createTerminal(options);
-			} else {
-				instance = await c.service.showProfileQuickPick('createInstance', cwd);
-			}
-
-			if (instance) {
-				c.service.setActiveInstance(instance);
-				await focusActiveTerminal(instance, c);
+				if (instance) {
+					c.service.setActiveInstance(instance);
+					await focusActiveTerminal(instance, c);
+				}
 			}
 		}
-	});
+	);
 	return newWithProfileAction;
 }
 
@@ -1842,7 +2022,7 @@ function getResourceOrActiveInstance(c: ITerminalServicesCollection, resource: u
 }
 
 export async function createNewTerminal(c: ITerminalServicesCollection, accessor: ServicesAccessor, args?: unknown): Promise<void> {
-	let eventOrOptions = isObject(args) ? args as MouseEvent | ICreateTerminalOptions : undefined;
+	let eventOrOptions = isObject(args) ? (args as MouseEvent | ICreateTerminalOptions) : undefined;
 	const workspaceContextService = accessor.get(IWorkspaceContextService);
 	const commandService = accessor.get(ICommandService);
 	const editorGroupsService = accessor.get(IEditorGroupsService);
@@ -1860,7 +2040,7 @@ export async function createNewTerminal(c: ITerminalServicesCollection, accessor
 			eventOrOptions.location = { viewColumn: editorGroupToColumn(editorGroupsService, editorGroupsService.activeGroup) };
 		}
 
-		const resolvedLocation = await c.service.resolveLocation(eventOrOptions.location) ?? c.configService.defaultLocation;
+		const resolvedLocation = (await c.service.resolveLocation(eventOrOptions.location)) ?? c.configService.defaultLocation;
 		const panelDefaultCwd = resolvedLocation === TerminalLocation.Panel ? c.service.getPanelDefaultCwd() : undefined;
 		let instance: ITerminalInstance | undefined;
 		if (eventOrOptions.cwd || panelDefaultCwd || folders.length <= 1) {
@@ -1912,7 +2092,11 @@ async function pickTerminalCwd(accessor: ServicesAccessor, cancel?: Cancellation
 	const folderPicks: Item[] = shrinkedPairs.map(pair => {
 		const label = pair.folder.name;
 		const description = pair.isOverridden
-			? localize('workbench.action.terminal.overriddenCwdDescription', "(Overridden) {0}", labelService.getUriLabel(pair.cwd, { relative: !pair.isAbsolute }))
+			? localize(
+					'workbench.action.terminal.overriddenCwdDescription',
+					'(Overridden) {0}',
+					labelService.getUriLabel(pair.cwd, { relative: !pair.isAbsolute })
+				)
 			: labelService.getUriLabel(dirname(pair.cwd), { relative: true });
 
 		return {
@@ -1923,9 +2107,9 @@ async function pickTerminalCwd(accessor: ServicesAccessor, cancel?: Cancellation
 		};
 	});
 	const options: IPickOptions<Item> = {
-		placeHolder: localize('workbench.action.terminal.newWorkspacePlaceholder', "Select current working directory for new terminal"),
+		placeHolder: localize('workbench.action.terminal.newWorkspacePlaceholder', 'Select current working directory for new terminal'),
 		matchOnDescription: true,
-		canPickMany: false,
+		canPickMany: false
 	};
 
 	const token: CancellationToken = cancel || CancellationToken.None;
@@ -1933,7 +2117,11 @@ async function pickTerminalCwd(accessor: ServicesAccessor, cancel?: Cancellation
 	return pick?.pair;
 }
 
-async function resolveWorkspaceFolderCwd(folder: IWorkspaceFolder, configurationService: IConfigurationService, configurationResolverService: IConfigurationResolverService): Promise<WorkspaceFolderCwdPair> {
+async function resolveWorkspaceFolderCwd(
+	folder: IWorkspaceFolder,
+	configurationService: IConfigurationService,
+	configurationResolverService: IConfigurationResolverService
+): Promise<WorkspaceFolderCwdPair> {
 	const cwdConfig = configurationService.getValue(TerminalSettingId.Cwd, { resource: folder.uri });
 	if (!isString(cwdConfig) || cwdConfig.length === 0) {
 		return { folder, cwd: folder.uri, isAbsolute: false, isOverridden: false };
@@ -1963,10 +2151,7 @@ export function shrinkWorkspaceFolderCwdPairs(pairs: WorkspaceFolderCwdPair[]): 
 }
 
 async function focusActiveTerminal(instance: ITerminalInstance | undefined, c: ITerminalServicesCollection): Promise<void> {
-	const target = instance
-		?? c.service.activeInstance
-		?? c.editorService.activeInstance
-		?? c.groupService.activeInstance;
+	const target = instance ?? c.service.activeInstance ?? c.editorService.activeInstance ?? c.groupService.activeInstance;
 	if (!target) {
 		if (c.groupService.instances.length > 0) {
 			await c.groupService.showPanel(true);
@@ -1987,7 +2172,7 @@ async function renameWithQuickPick(c: ITerminalServicesCollection, accessor: Ser
 	if (instance) {
 		const title = await accessor.get(IQuickInputService).input({
 			value: instance.title,
-			prompt: localize('workbench.action.terminal.rename.prompt', "Enter terminal name"),
+			prompt: localize('workbench.action.terminal.rename.prompt', 'Enter terminal name')
 		});
 		if (title) {
 			instance.rename(title);

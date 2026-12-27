@@ -19,7 +19,7 @@ suite('promptsServiceUtils', () => {
 
 		function createProductService(chatExtensionId: string | undefined): IProductService {
 			return mockService<IProductService>({
-				defaultChatAgent: chatExtensionId ? { chatExtensionId } : undefined,
+				defaultChatAgent: chatExtensionId ? { chatExtensionId } : undefined
 			} as Partial<IProductService>);
 		}
 
@@ -28,11 +28,7 @@ suite('promptsServiceUtils', () => {
 			const extensionId = new ExtensionIdentifier(CHAT_EXTENSION_ID);
 			const productService = createProductService(undefined);
 
-			assert.strictEqual(
-				isOrganizationPromptFile(uri, extensionId, productService),
-				false,
-				'Should return false when chatExtensionId is not configured',
-			);
+			assert.strictEqual(isOrganizationPromptFile(uri, extensionId, productService), false, 'Should return false when chatExtensionId is not configured');
 		});
 
 		test('returns false when extension ID does not match', () => {
@@ -43,7 +39,7 @@ suite('promptsServiceUtils', () => {
 			assert.strictEqual(
 				isOrganizationPromptFile(uri, extensionId, productService),
 				false,
-				'Should return false when extension ID does not match the built-in chat extension',
+				'Should return false when extension ID does not match the built-in chat extension'
 			);
 		});
 
@@ -52,11 +48,7 @@ suite('promptsServiceUtils', () => {
 			const extensionId = new ExtensionIdentifier(CHAT_EXTENSION_ID);
 			const productService = createProductService(CHAT_EXTENSION_ID);
 
-			assert.strictEqual(
-				isOrganizationPromptFile(uri, extensionId, productService),
-				false,
-				'Should return false outside global storage',
-			);
+			assert.strictEqual(isOrganizationPromptFile(uri, extensionId, productService), false, 'Should return false outside global storage');
 		});
 
 		test('returns true for the default chat extension organization cache', () => {
@@ -64,11 +56,7 @@ suite('promptsServiceUtils', () => {
 			const extensionId = new ExtensionIdentifier(CHAT_EXTENSION_ID);
 			const productService = createProductService(CHAT_EXTENSION_ID);
 
-			assert.strictEqual(
-				isOrganizationPromptFile(uri, extensionId, productService),
-				true,
-				'Should return true for organization cache files',
-			);
+			assert.strictEqual(isOrganizationPromptFile(uri, extensionId, productService), true, 'Should return true for organization cache files');
 		});
 
 		test('extension ID comparison is case-insensitive', () => {
@@ -76,25 +64,17 @@ suite('promptsServiceUtils', () => {
 			const extensionId = new ExtensionIdentifier('GITHUB.COPILOT-CHAT');
 			const productService = createProductService('github.copilot-chat');
 
-			assert.strictEqual(
-				isOrganizationPromptFile(uri, extensionId, productService),
-				true,
-				'Extension ID comparison should be case-insensitive',
-			);
+			assert.strictEqual(isOrganizationPromptFile(uri, extensionId, productService), true, 'Extension ID comparison should be case-insensitive');
 		});
 
 		test('returns false when defaultChatAgent exists but chatExtensionId is empty', () => {
 			const uri = URI.file('/home/dev/.config/Code/User/globalStorage/github.copilot-chat/github/contoso/prompt.md');
 			const extensionId = new ExtensionIdentifier(CHAT_EXTENSION_ID);
 			const productService = mockService<IProductService>({
-				defaultChatAgent: { chatExtensionId: '' },
+				defaultChatAgent: { chatExtensionId: '' }
 			} as Partial<IProductService>);
 
-			assert.strictEqual(
-				isOrganizationPromptFile(uri, extensionId, productService),
-				false,
-				'Should return false when chatExtensionId is empty string',
-			);
+			assert.strictEqual(isOrganizationPromptFile(uri, extensionId, productService), false, 'Should return false when chatExtensionId is empty string');
 		});
 
 		test('returns false for unrelated github path segments', () => {
@@ -105,16 +85,12 @@ suite('promptsServiceUtils', () => {
 				'/home/dev/github/vscode/extensions/copilot-chat/assets/prompts/prompt.md',
 				'/home/dev/.config/Code/User/globalStorage/other.extension/github/contoso/prompt.md',
 				'/home/dev/.config/Code/User/globalStorage/github.copilot-chat/githubs/contoso/prompt.md',
-				'/home/dev/.config/Code/User/globalStorage/github.copilot-chat/github-org/contoso/prompt.md',
+				'/home/dev/.config/Code/User/globalStorage/github.copilot-chat/github-org/contoso/prompt.md'
 			];
 
 			for (const path of invalidPaths) {
 				const uri = URI.file(path);
-				assert.strictEqual(
-					isOrganizationPromptFile(uri, extensionId, productService),
-					false,
-					`Should return false for path: ${path}`,
-				);
+				assert.strictEqual(isOrganizationPromptFile(uri, extensionId, productService), false, `Should return false for path: ${path}`);
 			}
 		});
 	});

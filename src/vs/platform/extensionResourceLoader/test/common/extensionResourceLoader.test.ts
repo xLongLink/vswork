@@ -15,7 +15,11 @@ import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/c
 import { TestConfigurationService } from '../../../configuration/test/common/testConfigurationService.js';
 import { IEnvironmentService } from '../../../environment/common/environment.js';
 import { IFileService } from '../../../files/common/files.js';
-import { ExtensionGalleryManifestStatus, ExtensionGalleryResourceType, IExtensionGalleryManifestService } from '../../../extensionManagement/common/extensionGalleryManifest.js';
+import {
+	ExtensionGalleryManifestStatus,
+	ExtensionGalleryResourceType,
+	IExtensionGalleryManifestService
+} from '../../../extensionManagement/common/extensionGalleryManifest.js';
 import { NullLogService } from '../../../log/common/log.js';
 import product from '../../../product/common/product.js';
 import { IProductService } from '../../../product/common/productService.js';
@@ -24,7 +28,6 @@ import { InMemoryStorageService } from '../../../storage/common/storage.js';
 import { ExtensionResourceLoaderService } from '../../common/extensionResourceLoaderService.js';
 
 suite('ExtensionResourceLoaderService', () => {
-
 	const disposables = ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('authorizes marketplace theme resources on the private origin', async () => {
@@ -37,48 +40,53 @@ suite('ExtensionResourceLoaderService', () => {
 			getExtensionGalleryManifest: async () => ({
 				version: '1.0',
 				resources: [{ id: resourceUrlTemplate, type: ExtensionGalleryResourceType.ExtensionResourceUri }],
-				capabilities: { extensionQuery: {} },
+				capabilities: { extensionQuery: {} }
 			}),
-			getAccessToken: async targetUrl => URI.parse(targetUrl).authority === 'marketplace.example.com' ? 'resource-token' : undefined,
+			getAccessToken: async targetUrl => (URI.parse(targetUrl).authority === 'marketplace.example.com' ? 'resource-token' : undefined)
 		};
 		let requestOptions: IRequestOptions | undefined;
-		const requestService = new class extends mock<IRequestService>() {
+		const requestService = new (class extends mock<IRequestService>() {
 			override async request(options: IRequestOptions) {
 				requestOptions = options;
 				return {
 					res: { statusCode: 200, headers: {} },
-					stream: bufferToStream(VSBuffer.fromString('{}')),
+					stream: bufferToStream(VSBuffer.fromString('{}'))
 				};
 			}
-		}();
+		})();
 		const productService: IProductService = { _serviceBrand: undefined, ...product };
 		const clientName = `${productService.applicationName}${isWeb ? '-web' : ''}`;
-		const service = disposables.add(new ExtensionResourceLoaderService(
-			new class extends mock<IFileService>() { }(),
-			disposables.add(new InMemoryStorageService()),
-			productService,
-			new class extends mock<IEnvironmentService>() { }(),
-			new TestConfigurationService(),
-			manifestService,
-			requestService,
-			new NullLogService(),
-		));
+		const service = disposables.add(
+			new ExtensionResourceLoaderService(
+				new (class extends mock<IFileService>() {})(),
+				disposables.add(new InMemoryStorageService()),
+				productService,
+				new (class extends mock<IEnvironmentService>() {})(),
+				new TestConfigurationService(),
+				manifestService,
+				requestService,
+				new NullLogService()
+			)
+		);
 
 		const extensionLocation = await service.getExtensionGalleryResourceURL({ publisher: 'publisher', name: 'extension', version: '1.0.0' });
 		assert.ok(extensionLocation);
 		const packageJson = resources.joinPath(extensionLocation, 'package.json');
 		await service.readExtensionResource(packageJson);
 
-		assert.deepStrictEqual({
-			url: requestOptions?.url,
-			authorization: requestOptions?.headers?.Authorization,
-			clientName: requestOptions?.headers?.['X-Client-Name'],
-			clientVersion: requestOptions?.headers?.['X-Client-Version'],
-		}, {
-			url: packageJson.toString(),
-			authorization: 'Bearer resource-token',
-			clientName,
-			clientVersion: productService.version,
-		});
+		assert.deepStrictEqual(
+			{
+				url: requestOptions?.url,
+				authorization: requestOptions?.headers?.Authorization,
+				clientName: requestOptions?.headers?.['X-Client-Name'],
+				clientVersion: requestOptions?.headers?.['X-Client-Version']
+			},
+			{
+				url: packageJson.toString(),
+				authorization: 'Bearer resource-token',
+				clientName,
+				clientVersion: productService.version
+			}
+		);
 	});
 });

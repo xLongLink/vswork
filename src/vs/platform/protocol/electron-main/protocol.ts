@@ -11,7 +11,6 @@ import { NodeRemoteResourceResponse } from '../../remote/common/electronRemoteRe
 export const IProtocolMainService = createDecorator<IProtocolMainService>('protocolMainService');
 
 export interface IIPCObjectUrl<T> extends IDisposable {
-
 	/**
 	 * A `URI` that a renderer can use to retrieve the
 	 * object via `ipcRenderer.invoke(resource.toString())`
@@ -29,7 +28,6 @@ export interface IIPCObjectUrl<T> extends IDisposable {
 }
 
 export interface IProtocolMainService {
-
 	readonly _serviceBrand: undefined;
 
 	/**

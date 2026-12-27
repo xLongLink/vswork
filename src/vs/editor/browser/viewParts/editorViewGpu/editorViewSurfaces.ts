@@ -67,12 +67,11 @@ export function packCssColor(color: string): number | undefined {
  * owns and mounts.
  */
 export class EditorViewSurface {
-
 	private _canvas: HTMLCanvasElement | undefined;
 	private _width = 0;
 	private _height = 0;
 
-	constructor(public readonly id: string) { }
+	constructor(public readonly id: string) {}
 
 	/**
 	 * Attach the surface to `canvas`, or resize it, with a `width x height`

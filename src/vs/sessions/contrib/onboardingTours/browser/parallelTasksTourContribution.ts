@@ -22,7 +22,6 @@ const SESSION_COUNT_LIMIT = 3;
 const SETTLE_DELAY_MS = 1_500;
 
 export class ParallelTasksTourContribution extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'sessions.contrib.onboardingTours.parallelTasksTour';
 
 	private readonly _trigger = observableValue(this, false);
@@ -33,36 +32,43 @@ export class ParallelTasksTourContribution extends Disposable implements IWorkbe
 		@ISessionsService sessionsService: ISessionsService,
 		@IFocusedSessionHostService focusedSessionHostService: IFocusedSessionHostService,
 		@IStorageService storageService: IStorageService,
-		@IViewsService viewsService: IViewsService,
+		@IViewsService viewsService: IViewsService
 	) {
 		super();
 
 		const usage = new AgentsWindowUsage(storageService);
 		const createdSessionCount = observableFromEvent(this, usage.onDidChangeCreatedSessionCount(this._store), () => usage.createdSessionCount);
-		this._register(onboardingScenarioRegistry.register(createParallelTasksTour(this._trigger, async () => {
-			const view = await viewsService.openView<SessionsView>(SessionsViewId);
-			view?.setExpanded(true);
-		})));
+		this._register(
+			onboardingScenarioRegistry.register(
+				createParallelTasksTour(this._trigger, async () => {
+					const view = await viewsService.openView<SessionsView>(SessionsViewId);
+					view?.setExpanded(true);
+				})
+			)
+		);
 		this._register(sessionsManagementService.onDidStartSession(session => this._startedSessionId.set(session.sessionId, undefined)));
-		this._register(autorun(reader => {
-			// A session started in the main window: the tour points at its sessions list, not at a chat window's session
-			const host = focusedSessionHostService.focusedHost.read(reader);
-			const session = getWindowHost(host).kind === SessionHostKind.MainWindow ? host.session.read(reader) : undefined;
-			const startedSessionId = this._startedSessionId.read(reader);
-			const eligible = sessionsService.initialRestoreComplete.read(reader)
-				&& createdSessionCount.read(reader) < SESSION_COUNT_LIMIT
-				&& session !== undefined
-				&& session.sessionId === startedSessionId
-				&& isSessionCreated(session, reader)
-				&& !session.isArchived.read(reader)
-				&& !session.isAutomation?.read(reader)
-				&& session.status.read(reader) === SessionStatus.InProgress;
+		this._register(
+			autorun(reader => {
+				// A session started in the main window: the tour points at its sessions list, not at a chat window's session
+				const host = focusedSessionHostService.focusedHost.read(reader);
+				const session = getWindowHost(host).kind === SessionHostKind.MainWindow ? host.session.read(reader) : undefined;
+				const startedSessionId = this._startedSessionId.read(reader);
+				const eligible =
+					sessionsService.initialRestoreComplete.read(reader) &&
+					createdSessionCount.read(reader) < SESSION_COUNT_LIMIT &&
+					session !== undefined &&
+					session.sessionId === startedSessionId &&
+					isSessionCreated(session, reader) &&
+					!session.isArchived.read(reader) &&
+					!session.isAutomation?.read(reader) &&
+					session.status.read(reader) === SessionStatus.InProgress;
 
-			this._trigger.set(false, undefined);
-			if (eligible) {
-				reader.store.add(disposableTimeout(() => this._trigger.set(true, undefined), SETTLE_DELAY_MS));
-			}
-		}));
+				this._trigger.set(false, undefined);
+				if (eligible) {
+					reader.store.add(disposableTimeout(() => this._trigger.set(true, undefined), SETTLE_DELAY_MS));
+				}
+			})
+		);
 	}
 }
 

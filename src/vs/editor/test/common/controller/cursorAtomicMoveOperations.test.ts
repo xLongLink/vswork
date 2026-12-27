@@ -8,7 +8,6 @@ import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/c
 import { AtomicTabMoveOperations, Direction } from '../../../common/cursor/cursorAtomicMoveOperations.js';
 
 suite('Cursor move command test', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('Test whitespaceVisibleColumn', () => {
@@ -18,57 +17,57 @@ suite('Cursor move command test', () => {
 				tabSize: 4,
 				expectedPrevTabStopPosition: [-1, 0, 0, 0, 0, 4, 4, 4, 4, -1],
 				expectedPrevTabStopVisibleColumn: [-1, 0, 0, 0, 0, 4, 4, 4, 4, -1],
-				expectedVisibleColumn: [0, 1, 2, 3, 4, 5, 6, 7, 8, -1],
+				expectedVisibleColumn: [0, 1, 2, 3, 4, 5, 6, 7, 8, -1]
 			},
 			{
 				lineContent: '  ',
 				tabSize: 4,
 				expectedPrevTabStopPosition: [-1, 0, 0, -1],
 				expectedPrevTabStopVisibleColumn: [-1, 0, 0, -1],
-				expectedVisibleColumn: [0, 1, 2, -1],
+				expectedVisibleColumn: [0, 1, 2, -1]
 			},
 			{
 				lineContent: '\t',
 				tabSize: 4,
 				expectedPrevTabStopPosition: [-1, 0, -1],
 				expectedPrevTabStopVisibleColumn: [-1, 0, -1],
-				expectedVisibleColumn: [0, 4, -1],
+				expectedVisibleColumn: [0, 4, -1]
 			},
 			{
 				lineContent: '\t ',
 				tabSize: 4,
 				expectedPrevTabStopPosition: [-1, 0, 1, -1],
 				expectedPrevTabStopVisibleColumn: [-1, 0, 4, -1],
-				expectedVisibleColumn: [0, 4, 5, -1],
+				expectedVisibleColumn: [0, 4, 5, -1]
 			},
 			{
 				lineContent: ' \t\t ',
 				tabSize: 4,
 				expectedPrevTabStopPosition: [-1, 0, 0, 2, 3, -1],
 				expectedPrevTabStopVisibleColumn: [-1, 0, 0, 4, 8, -1],
-				expectedVisibleColumn: [0, 1, 4, 8, 9, -1],
+				expectedVisibleColumn: [0, 1, 4, 8, 9, -1]
 			},
 			{
 				lineContent: ' \tA',
 				tabSize: 4,
 				expectedPrevTabStopPosition: [-1, 0, 0, -1, -1],
 				expectedPrevTabStopVisibleColumn: [-1, 0, 0, -1, -1],
-				expectedVisibleColumn: [0, 1, 4, -1, -1],
+				expectedVisibleColumn: [0, 1, 4, -1, -1]
 			},
 			{
 				lineContent: 'A',
 				tabSize: 4,
 				expectedPrevTabStopPosition: [-1, -1, -1],
 				expectedPrevTabStopVisibleColumn: [-1, -1, -1],
-				expectedVisibleColumn: [0, -1, -1],
+				expectedVisibleColumn: [0, -1, -1]
 			},
 			{
 				lineContent: '',
 				tabSize: 4,
 				expectedPrevTabStopPosition: [-1, -1],
 				expectedPrevTabStopVisibleColumn: [-1, -1],
-				expectedVisibleColumn: [0, -1],
-			},
+				expectedVisibleColumn: [0, -1]
+			}
 		];
 
 		for (const testCase of testCases) {
@@ -92,61 +91,60 @@ suite('Cursor move command test', () => {
 				tabSize: 4,
 				expectedLeft: [-1, 0, 0, 0, 0, 4, 4, 4, 4, -1],
 				expectedRight: [4, 4, 4, 4, 8, 8, 8, 8, -1, -1],
-				expectedNearest: [0, 0, 0, 4, 4, 4, 4, 8, 8, -1],
+				expectedNearest: [0, 0, 0, 4, 4, 4, 4, 8, 8, -1]
 			},
 			{
 				lineContent: ' \t',
 				tabSize: 4,
 				expectedLeft: [-1, 0, 0, -1],
 				expectedRight: [2, 2, -1, -1],
-				expectedNearest: [0, 0, 2, -1],
+				expectedNearest: [0, 0, 2, -1]
 			},
 			{
 				lineContent: '\t ',
 				tabSize: 4,
 				expectedLeft: [-1, 0, -1, -1],
 				expectedRight: [1, -1, -1, -1],
-				expectedNearest: [0, 1, -1, -1],
+				expectedNearest: [0, 1, -1, -1]
 			},
 			{
 				lineContent: ' \t ',
 				tabSize: 4,
 				expectedLeft: [-1, 0, 0, -1, -1],
 				expectedRight: [2, 2, -1, -1, -1],
-				expectedNearest: [0, 0, 2, -1, -1],
+				expectedNearest: [0, 0, 2, -1, -1]
 			},
 			{
 				lineContent: '        A',
 				tabSize: 4,
 				expectedLeft: [-1, 0, 0, 0, 0, 4, 4, 4, 4, -1, -1],
 				expectedRight: [4, 4, 4, 4, 8, 8, 8, 8, -1, -1, -1],
-				expectedNearest: [0, 0, 0, 4, 4, 4, 4, 8, 8, -1, -1],
+				expectedNearest: [0, 0, 0, 4, 4, 4, 4, 8, 8, -1, -1]
 			},
 			{
 				lineContent: '      foo',
 				tabSize: 4,
 				expectedLeft: [-1, 0, 0, 0, 0, -1, -1, -1, -1, -1, -1],
 				expectedRight: [4, 4, 4, 4, -1, -1, -1, -1, -1, -1, -1],
-				expectedNearest: [0, 0, 0, 4, 4, -1, -1, -1, -1, -1, -1],
-			},
+				expectedNearest: [0, 0, 0, 4, 4, -1, -1, -1, -1, -1, -1]
+			}
 		];
 
 		for (const testCase of testCases) {
 			for (const { direction, expected } of [
 				{
 					direction: Direction.Left,
-					expected: testCase.expectedLeft,
+					expected: testCase.expectedLeft
 				},
 				{
 					direction: Direction.Right,
-					expected: testCase.expectedRight,
+					expected: testCase.expectedRight
 				},
 				{
 					direction: Direction.Nearest,
-					expected: testCase.expectedNearest,
-				},
+					expected: testCase.expectedNearest
+				}
 			]) {
-
 				const actual = expected.map((_, i) => AtomicTabMoveOperations.atomicPosition(testCase.lineContent, i, testCase.tabSize, direction));
 				assert.deepStrictEqual(actual, expected);
 			}

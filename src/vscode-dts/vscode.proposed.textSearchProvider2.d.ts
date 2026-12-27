@@ -4,7 +4,6 @@
  *--------------------------------------------------------------------------------------------*/
 
 declare module 'vscode' {
-
 	// https://github.com/microsoft/vscode/issues/59921
 
 	/**
@@ -57,7 +56,6 @@ declare module 'vscode' {
 	 * Options that apply to text search.
 	 */
 	export interface TextSearchProviderOptions {
-
 		folderOptions: {
 			/**
 			 * The root folder to search within.
@@ -89,8 +87,8 @@ declare module 'vscode' {
 				 */
 				local: boolean;
 				/**
-				* Use ignore files at the parent directory. If set, `local` in {@link TextSearchProviderFolderOptions.useIgnoreFiles} should also be `true`.
-				*/
+				 * Use ignore files at the parent directory. If set, `local` in {@link TextSearchProviderFolderOptions.useIgnoreFiles} should also be `true`.
+				 */
 				parent: boolean;
 				/**
 				 * Use global ignore files. If set, `local` in {@link TextSearchProviderFolderOptions.useIgnoreFiles} should also be `true`.
@@ -277,7 +275,12 @@ declare module 'vscode' {
 		 * These results can be direct matches, or context that surrounds matches.
 		 * @param token A cancellation token.
 		 */
-		provideTextSearchResults(query: TextSearchQuery2, options: TextSearchProviderOptions, progress: Progress<AISearchResult>, token: CancellationToken): ProviderResult<TextSearchComplete2>;
+		provideTextSearchResults(
+			query: TextSearchQuery2,
+			options: TextSearchProviderOptions,
+			progress: Progress<AISearchResult>,
+			token: CancellationToken
+		): ProviderResult<TextSearchComplete2>;
 	}
 
 	export namespace workspace {

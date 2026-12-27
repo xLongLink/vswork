@@ -37,7 +37,7 @@ import { CancellationToken } from '../../../../../base/common/cancellation.js';
 const EDITOR_ACTIONS_CONDITION = ContextKeyExpr.and(
 	ChatContextKeys.enabled,
 	ResourceContextKey.HasResource,
-	ResourceContextKey.LangId.isEqualTo(PROMPT_LANGUAGE_ID),
+	ResourceContextKey.LangId.isEqualTo(PROMPT_LANGUAGE_ID)
 );
 
 /**
@@ -94,9 +94,7 @@ interface IRunPromptBaseActionConstructorOptions {
  * Base class of the `Run Prompt` action.
  */
 abstract class RunPromptBaseAction extends Action2 {
-	constructor(
-		options: IRunPromptBaseActionConstructorOptions,
-	) {
+	constructor(options: IRunPromptBaseActionConstructorOptions) {
 		super({
 			id: options.id,
 			title: options.title,
@@ -105,12 +103,9 @@ abstract class RunPromptBaseAction extends Action2 {
 			category: CHAT_CATEGORY,
 			icon: options.icon,
 			keybinding: {
-				when: ContextKeyExpr.and(
-					EditorContextKeys.editorTextFocus,
-					EDITOR_ACTIONS_CONDITION,
-				),
+				when: ContextKeyExpr.and(EditorContextKeys.editorTextFocus, EDITOR_ACTIONS_CONDITION),
 				weight: KeybindingWeight.WorkbenchContrib,
-				primary: options.keybinding,
+				primary: options.keybinding
 			},
 			menu: [
 				{
@@ -118,29 +113,22 @@ abstract class RunPromptBaseAction extends Action2 {
 					group: 'navigation',
 					order: options.alt ? 0 : 1,
 					alt: options.alt,
-					when: EDITOR_ACTIONS_CONDITION,
-				},
-			],
+					when: EDITOR_ACTIONS_CONDITION
+				}
+			]
 		});
 	}
 
 	/**
 	 * Executes the run prompt action with provided options.
 	 */
-	public async execute(
-		resource: URI | undefined,
-		inNewChat: boolean,
-		accessor: ServicesAccessor,
-	): Promise<IChatWidget | undefined> {
+	public async execute(resource: URI | undefined, inNewChat: boolean, accessor: ServicesAccessor): Promise<IChatWidget | undefined> {
 		const commandService = accessor.get(ICommandService);
 		const promptsService = accessor.get(IPromptsService);
 		const widgetService = accessor.get(IChatWidgetService);
 
 		resource ||= getActivePromptFileUri(accessor);
-		assertDefined(
-			resource,
-			'Cannot find URI resource for an active text editor.',
-		);
+		assertDefined(resource, 'Cannot find URI resource for an active text editor.');
 
 		if (inNewChat === true) {
 			await commandService.executeCommand(ACTION_ID_NEW_CHAT);
@@ -156,10 +144,7 @@ abstract class RunPromptBaseAction extends Action2 {
 	}
 }
 
-const RUN_CURRENT_PROMPT_ACTION_TITLE = localize2(
-	'run-prompt.capitalized',
-	"Run Prompt in Current Chat"
-);
+const RUN_CURRENT_PROMPT_ACTION_TITLE = localize2('run-prompt.capitalized', 'Run Prompt in Current Chat');
 const RUN_CURRENT_PROMPT_ACTION_ICON = Codicon.playCircle;
 
 /**
@@ -171,19 +156,12 @@ class RunCurrentPromptAction extends RunPromptBaseAction {
 			id: RUN_CURRENT_PROMPT_ACTION_ID,
 			title: RUN_CURRENT_PROMPT_ACTION_TITLE,
 			icon: RUN_CURRENT_PROMPT_ACTION_ICON,
-			keybinding: COMMAND_KEY_BINDING,
+			keybinding: COMMAND_KEY_BINDING
 		});
 	}
 
-	public override async run(
-		accessor: ServicesAccessor,
-		resource: URI | undefined,
-	): Promise<IChatWidget | undefined> {
-		return await super.execute(
-			resource,
-			false,
-			accessor,
-		);
+	public override async run(accessor: ServicesAccessor, resource: URI | undefined): Promise<IChatWidget | undefined> {
+		return await super.execute(resource, false, accessor);
 	}
 }
 
@@ -191,22 +169,20 @@ class RunSelectedPromptAction extends Action2 {
 	constructor() {
 		super({
 			id: RUN_SELECTED_PROMPT_ACTION_ID,
-			title: localize2('run-prompt.capitalized.ellipses', "Run Prompt..."),
+			title: localize2('run-prompt.capitalized.ellipses', 'Run Prompt...'),
 			icon: Codicon.bookmark,
 			f1: true,
 			precondition: ChatContextKeys.enabled,
 			keybinding: {
 				when: ChatContextKeys.enabled,
 				weight: KeybindingWeight.WorkbenchContrib,
-				primary: COMMAND_KEY_BINDING,
+				primary: COMMAND_KEY_BINDING
 			},
-			category: CHAT_CATEGORY,
+			category: CHAT_CATEGORY
 		});
 	}
 
-	public override async run(
-		accessor: ServicesAccessor,
-	): Promise<void> {
+	public override async run(accessor: ServicesAccessor): Promise<void> {
 		const commandService = accessor.get(ICommandService);
 		const instaService = accessor.get(IInstantiationService);
 		const promptsService = accessor.get(IPromptsService);
@@ -246,8 +222,8 @@ class ManagePromptFilesAction extends Action2 {
 	constructor() {
 		super({
 			id: CONFIGURE_PROMPTS_ACTION_ID,
-			title: localize2('configure-prompts', "Configure Prompt Files..."),
-			shortTitle: localize2('configure-prompts.short', "Prompt Files"),
+			title: localize2('configure-prompts', 'Configure Prompt Files...'),
+			shortTitle: localize2('configure-prompts.short', 'Prompt Files'),
 			icon: Codicon.bookmark,
 			f1: true,
 			precondition: ChatContextKeys.enabled,
@@ -255,18 +231,13 @@ class ManagePromptFilesAction extends Action2 {
 		});
 	}
 
-	public override async run(
-		accessor: ServicesAccessor,
-	): Promise<void> {
+	public override async run(accessor: ServicesAccessor): Promise<void> {
 		const openerService = accessor.get(IOpenerService);
 		const instaService = accessor.get(IInstantiationService);
 
 		const pickers = instaService.createInstance(PromptFilePickers);
 
-		const placeholder = localize(
-			'commands.prompt.manage-dialog.placeholder',
-			'Select the prompt file to open'
-		);
+		const placeholder = localize('commands.prompt.manage-dialog.placeholder', 'Select the prompt file to open');
 
 		const result = await pickers.selectPromptFile({ placeholder, type: PromptsType.prompt, optionEdit: false });
 		if (result !== undefined) {
@@ -274,7 +245,6 @@ class ManagePromptFilesAction extends Action2 {
 		}
 	}
 }
-
 
 /**
  * Gets `URI` of a prompt file open in an active editor instance, if any.
@@ -288,16 +258,12 @@ function getActivePromptFileUri(accessor: ServicesAccessor): URI | undefined {
 	return undefined;
 }
 
-
 /**
  * Action ID for the `Run Current Prompt In New Chat` action.
  */
 const RUN_CURRENT_PROMPT_IN_NEW_CHAT_ACTION_ID = 'workbench.action.chat.run-in-new-chat.prompt.current';
 
-const RUN_IN_NEW_CHAT_ACTION_TITLE = localize2(
-	'run-prompt-in-new-chat.capitalized',
-	"Run Prompt In New Chat",
-);
+const RUN_IN_NEW_CHAT_ACTION_TITLE = localize2('run-prompt-in-new-chat.capitalized', 'Run Prompt In New Chat');
 
 /**
  * Icon for the `Run Current Prompt In New Chat` action.
@@ -317,20 +283,13 @@ class RunCurrentPromptInNewChatAction extends RunPromptBaseAction {
 			alt: {
 				id: RUN_CURRENT_PROMPT_ACTION_ID,
 				title: RUN_CURRENT_PROMPT_ACTION_TITLE,
-				icon: RUN_CURRENT_PROMPT_ACTION_ICON,
-			},
+				icon: RUN_CURRENT_PROMPT_ACTION_ICON
+			}
 		});
 	}
 
-	public override async run(
-		accessor: ServicesAccessor,
-		resource: URI,
-	): Promise<IChatWidget | undefined> {
-		return await super.execute(
-			resource,
-			true,
-			accessor,
-		);
+	public override async run(accessor: ServicesAccessor, resource: URI): Promise<IChatWidget | undefined> {
+		return await super.execute(resource, true, accessor);
 	}
 }
 

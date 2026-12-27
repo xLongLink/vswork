@@ -18,7 +18,6 @@ import type { IAssignmentFilter } from './assignmentService.js';
  * id that is no longer excluded is dropped from storage.
  */
 export class AssignmentContextFilter extends Disposable {
-
 	private static readonly STORAGE_KEY = 'workbench.assignment.filteredOutAssignmentContextIds';
 
 	private readonly _filters: IAssignmentFilter[] = [];
@@ -42,9 +41,7 @@ export class AssignmentContextFilter extends Disposable {
 	/** Fires when a filter is added or an already registered filter changes its exclusions. */
 	readonly onDidChange: Event<void> = this._onDidChange.event;
 
-	constructor(
-		private readonly storageService: IStorageService
-	) {
+	constructor(private readonly storageService: IStorageService) {
 		super();
 
 		this._cachedFilteredOutIds = this._loadFilteredOutIds();

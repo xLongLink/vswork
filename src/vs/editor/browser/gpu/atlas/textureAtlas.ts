@@ -41,7 +41,9 @@ export class TextureAtlas extends Disposable {
 	 * much less frequently so as to not drop frames.
 	 */
 	private readonly _pages: TextureAtlasPage[] = [];
-	get pages(): IReadableTextureAtlasPage[] { return this._pages; }
+	get pages(): IReadableTextureAtlasPage[] {
+		return this._pages;
+	}
 
 	readonly pageSize: number;
 
@@ -68,12 +70,14 @@ export class TextureAtlas extends Disposable {
 
 		this._allocatorType = options?.allocatorType ?? 'slab';
 
-		this._register(Event.runAndSubscribe(this._themeService.onDidColorThemeChange, () => {
-			if (this._colorMap) {
-				this.clear();
-			}
-			this._colorMap = this._themeService.getColorTheme().tokenColorMap;
-		}));
+		this._register(
+			Event.runAndSubscribe(this._themeService.onDidColorThemeChange, () => {
+				if (this._colorMap) {
+					this.clear();
+				}
+				this._colorMap = this._themeService.getColorTheme().tokenColorMap;
+			})
+		);
 
 		const dprFactor = Math.max(1, Math.floor(getActiveWindow().devicePixelRatio));
 
@@ -129,21 +133,36 @@ export class TextureAtlas extends Disposable {
 		}
 
 		// Try get the glyph, overflowing to a new page if necessary
-		return this._tryGetGlyph(this._glyphPageIndex.get(chars, tokenMetadata, decorationStyleSetId, rasterizer.cacheKey) ?? 0, rasterizer, chars, tokenMetadata, decorationStyleSetId);
-	}
-
-	private _tryGetGlyph(pageIndex: number, rasterizer: IGlyphRasterizer, chars: string, tokenMetadata: number, decorationStyleSetId: number): Readonly<ITextureAtlasPageGlyph> {
-		this._glyphPageIndex.set(pageIndex, chars, tokenMetadata, decorationStyleSetId, rasterizer.cacheKey);
-		return (
-			this._pages[pageIndex].getGlyph(rasterizer, chars, tokenMetadata, decorationStyleSetId)
-			?? (pageIndex + 1 < this._pages.length
-				? this._tryGetGlyph(pageIndex + 1, rasterizer, chars, tokenMetadata, decorationStyleSetId)
-				: undefined)
-			?? this._getGlyphFromNewPage(rasterizer, chars, tokenMetadata, decorationStyleSetId)
+		return this._tryGetGlyph(
+			this._glyphPageIndex.get(chars, tokenMetadata, decorationStyleSetId, rasterizer.cacheKey) ?? 0,
+			rasterizer,
+			chars,
+			tokenMetadata,
+			decorationStyleSetId
 		);
 	}
 
-	private _getGlyphFromNewPage(rasterizer: IGlyphRasterizer, chars: string, tokenMetadata: number, decorationStyleSetId: number): Readonly<ITextureAtlasPageGlyph> {
+	private _tryGetGlyph(
+		pageIndex: number,
+		rasterizer: IGlyphRasterizer,
+		chars: string,
+		tokenMetadata: number,
+		decorationStyleSetId: number
+	): Readonly<ITextureAtlasPageGlyph> {
+		this._glyphPageIndex.set(pageIndex, chars, tokenMetadata, decorationStyleSetId, rasterizer.cacheKey);
+		return (
+			this._pages[pageIndex].getGlyph(rasterizer, chars, tokenMetadata, decorationStyleSetId) ??
+			(pageIndex + 1 < this._pages.length ? this._tryGetGlyph(pageIndex + 1, rasterizer, chars, tokenMetadata, decorationStyleSetId) : undefined) ??
+			this._getGlyphFromNewPage(rasterizer, chars, tokenMetadata, decorationStyleSetId)
+		);
+	}
+
+	private _getGlyphFromNewPage(
+		rasterizer: IGlyphRasterizer,
+		chars: string,
+		tokenMetadata: number,
+		decorationStyleSetId: number
+	): Readonly<ITextureAtlasPageGlyph> {
 		if (this._pages.length >= TextureAtlas.maximumPageCount) {
 			throw new Error(`Attempt to create a texture atlas page past the limit ${TextureAtlas.maximumPageCount}`);
 		}
@@ -170,14 +189,20 @@ export class TextureAtlas extends Disposable {
 			throw new BugIndicatingError('Cannot warm atlas without color map');
 		}
 		this._warmUpTask.value?.clear();
-		const taskQueue = this._warmUpTask.value = this._instantiationService.createInstance(IdleTaskQueue);
+		const taskQueue = (this._warmUpTask.value = this._instantiationService.createInstance(IdleTaskQueue));
 		// Warm up using roughly the larger glyphs first to help optimize atlas allocation
 		// A-Z
 		for (let code = CharCode.A; code <= CharCode.Z; code++) {
 			for (const fgColor of colorMap.keys()) {
 				taskQueue.enqueue(() => {
 					for (let x = 0; x < 1; x += 0.1) {
-						this.getGlyph(rasterizer, String.fromCharCode(code), (fgColor << MetadataConsts.FOREGROUND_OFFSET) & MetadataConsts.FOREGROUND_MASK, 0, x);
+						this.getGlyph(
+							rasterizer,
+							String.fromCharCode(code),
+							(fgColor << MetadataConsts.FOREGROUND_OFFSET) & MetadataConsts.FOREGROUND_MASK,
+							0,
+							x
+						);
 					}
 				});
 			}
@@ -187,7 +212,13 @@ export class TextureAtlas extends Disposable {
 			for (const fgColor of colorMap.keys()) {
 				taskQueue.enqueue(() => {
 					for (let x = 0; x < 1; x += 0.1) {
-						this.getGlyph(rasterizer, String.fromCharCode(code), (fgColor << MetadataConsts.FOREGROUND_OFFSET) & MetadataConsts.FOREGROUND_MASK, 0, x);
+						this.getGlyph(
+							rasterizer,
+							String.fromCharCode(code),
+							(fgColor << MetadataConsts.FOREGROUND_OFFSET) & MetadataConsts.FOREGROUND_MASK,
+							0,
+							x
+						);
 					}
 				});
 			}
@@ -197,11 +228,16 @@ export class TextureAtlas extends Disposable {
 			for (const fgColor of colorMap.keys()) {
 				taskQueue.enqueue(() => {
 					for (let x = 0; x < 1; x += 0.1) {
-						this.getGlyph(rasterizer, String.fromCharCode(code), (fgColor << MetadataConsts.FOREGROUND_OFFSET) & MetadataConsts.FOREGROUND_MASK, 0, x);
+						this.getGlyph(
+							rasterizer,
+							String.fromCharCode(code),
+							(fgColor << MetadataConsts.FOREGROUND_OFFSET) & MetadataConsts.FOREGROUND_MASK,
+							0,
+							x
+						);
 					}
 				});
 			}
 		}
 	}
 }
-

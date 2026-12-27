@@ -37,13 +37,23 @@ function getSideChatsOf(session: ISession, chat: IChat, reader: IReader): readon
 			}
 		}
 	}
-	return chats.filter(candidate => isSideChat(candidate) && candidate !== chat && from.has(candidate.resource.toString())
-		&& !candidate.isArchived.read(reader)
-		&& candidate.interactivity.read(reader) !== ChatInteractivity.Hidden
-		&& candidate.status.read(reader) !== SessionStatus.Untitled);
+	return chats.filter(
+		candidate =>
+			isSideChat(candidate) &&
+			candidate !== chat &&
+			from.has(candidate.resource.toString()) &&
+			!candidate.isArchived.read(reader) &&
+			candidate.interactivity.read(reader) !== ChatInteractivity.Hidden &&
+			candidate.status.read(reader) !== SessionStatus.Untitled
+	);
 }
 
-const sideChatsActivityBarWhen = ContextKeyExpr.and(ChatContextKeys.enabled, IsSessionsWindowContext, IsAuxiliaryWindowContext.toNegated(), ChatContextKeys.sideChatsInSidePane);
+const sideChatsActivityBarWhen = ContextKeyExpr.and(
+	ChatContextKeys.enabled,
+	IsSessionsWindowContext,
+	IsAuxiliaryWindowContext.toNegated(),
+	ChatContextKeys.sideChatsInSidePane
+);
 const OPEN_SIDE_CHAT_FROM_ACTIVITY_BAR_COMMAND_ID = 'workbench.action.agentSessions.openSideChatFromActivityBar';
 
 /**
@@ -51,13 +61,9 @@ const OPEN_SIDE_CHAT_FROM_ACTIVITY_BAR_COMMAND_ID = 'workbench.action.agentSessi
  * entry that opens its only side chat, or a submenu of them. The entry is absent while the chat has none.
  */
 export class SideChatActivityBarContribution extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'sessions.contrib.sideChatActivityBar';
 
-	constructor(
-		@ISessionsService sessionsService: ISessionsService,
-		@ISideChatPlacementService placementService: ISideChatPlacementService,
-	) {
+	constructor(@ISessionsService sessionsService: ISessionsService, @ISideChatPlacementService placementService: ISideChatPlacementService) {
 		super();
 
 		const sideChats = derived(this, reader => {
@@ -73,65 +79,89 @@ export class SideChatActivityBarContribution extends Disposable implements IWork
 		};
 
 		// The entry has the ID of the submenu, so that hiding it from the activity bar holds for one side chat and for several.
-		this._register(CommandsRegistry.registerCommand(AgentsWindowMenus.SessionActivityBarSideChats.id, () => {
-			const chats = sideChats.get();
-			if (chats.length === 1) {
-				open(chats[0].resource);
-			}
-		}));
+		this._register(
+			CommandsRegistry.registerCommand(AgentsWindowMenus.SessionActivityBarSideChats.id, () => {
+				const chats = sideChats.get();
+				if (chats.length === 1) {
+					open(chats[0].resource);
+				}
+			})
+		);
 
 		const entry = this._register(new MutableDisposable());
 		const items = this._register(new MutableDisposable<DisposableStore>());
 		let entryKey: string | undefined;
 		let itemsKey: string | undefined;
-		this._register(autorun(reader => {
-			const chats = sideChats.read(reader);
-			const titles = chats.map(chat => chat.title.read(reader) || localize('sideChatPane.untitled', "Side Chat"));
+		this._register(
+			autorun(reader => {
+				const chats = sideChats.read(reader);
+				const titles = chats.map(chat => chat.title.read(reader) || localize('sideChatPane.untitled', 'Side Chat'));
 
-			const nextItemsKey = chats.length > 1 ? chats.map((chat, index) => `${chat.resource.toString()}\n${titles[index]}`).join('\n') : undefined;
-			if (nextItemsKey !== itemsKey) {
-				itemsKey = nextItemsKey;
-				const store = new DisposableStore();
-				if (chats.length > 1) {
-					chats.forEach((chat, index) => {
-						const id = `${OPEN_SIDE_CHAT_FROM_ACTIVITY_BAR_COMMAND_ID}.${index}`;
-						const resource = chat.resource;
-						store.add(CommandsRegistry.registerCommand(id, () => open(resource)));
-						store.add(MenuRegistry.appendMenuItem(AgentsWindowMenus.SessionActivityBarSideChats, {
-							command: { id, title: titles[index], icon: Codicon.commentDiscussion, toggled: ContextKeyExpr.and(MainEditorAreaVisibleContext, ContextKeyExpr.equals(ActiveSideChatTabContext.key, resource.toString())) },
-							group: 'navigation',
-							order: index,
-						}));
-					});
+				const nextItemsKey = chats.length > 1 ? chats.map((chat, index) => `${chat.resource.toString()}\n${titles[index]}`).join('\n') : undefined;
+				if (nextItemsKey !== itemsKey) {
+					itemsKey = nextItemsKey;
+					const store = new DisposableStore();
+					if (chats.length > 1) {
+						chats.forEach((chat, index) => {
+							const id = `${OPEN_SIDE_CHAT_FROM_ACTIVITY_BAR_COMMAND_ID}.${index}`;
+							const resource = chat.resource;
+							store.add(CommandsRegistry.registerCommand(id, () => open(resource)));
+							store.add(
+								MenuRegistry.appendMenuItem(AgentsWindowMenus.SessionActivityBarSideChats, {
+									command: {
+										id,
+										title: titles[index],
+										icon: Codicon.commentDiscussion,
+										toggled: ContextKeyExpr.and(
+											MainEditorAreaVisibleContext,
+											ContextKeyExpr.equals(ActiveSideChatTabContext.key, resource.toString())
+										)
+									},
+									group: 'navigation',
+									order: index
+								})
+							);
+						});
+					}
+					items.value = store;
 				}
-				items.value = store;
-			}
 
-			const resources = chats.map(chat => chat.resource.toString());
-			const nextEntryKey = chats.length === 1 ? `single:${resources[0]}\n${titles[0]}` : chats.length > 1 ? `multiple:${resources.join('\n')}` : undefined;
-			if (nextEntryKey !== entryKey) {
-				entryKey = nextEntryKey;
-				const toggled = ContextKeyExpr.and(MainEditorAreaVisibleContext, ContextKeyExpr.or(...resources.map(resource => ContextKeyExpr.equals(ActiveSideChatTabContext.key, resource))));
-				entry.value = chats.length === 1
-					? MenuRegistry.appendMenuItem(Menus.SessionActivityBar, {
-						command: { id: AgentsWindowMenus.SessionActivityBarSideChats.id, title: localize('sideChatActivityBar.single', "Side Chat: {0}", titles[0]), icon: Codicon.commentDiscussion, toggled },
-						group: SessionActivityBarGroup.SidePanel,
-						order: 5,
-						when: sideChatsActivityBarWhen,
-					})
-					: chats.length > 1
-						? MenuRegistry.appendMenuItem(Menus.SessionActivityBar, {
-							submenu: AgentsWindowMenus.SessionActivityBarSideChats,
-							title: localize('sideChatActivityBar.multiple', "Side Chats"),
-							icon: Codicon.commentDiscussion,
-							group: SessionActivityBarGroup.SidePanel,
-							order: 5,
-							when: sideChatsActivityBarWhen,
-							toggled,
-						})
-						: undefined;
-			}
-		}));
+				const resources = chats.map(chat => chat.resource.toString());
+				const nextEntryKey =
+					chats.length === 1 ? `single:${resources[0]}\n${titles[0]}` : chats.length > 1 ? `multiple:${resources.join('\n')}` : undefined;
+				if (nextEntryKey !== entryKey) {
+					entryKey = nextEntryKey;
+					const toggled = ContextKeyExpr.and(
+						MainEditorAreaVisibleContext,
+						ContextKeyExpr.or(...resources.map(resource => ContextKeyExpr.equals(ActiveSideChatTabContext.key, resource)))
+					);
+					entry.value =
+						chats.length === 1
+							? MenuRegistry.appendMenuItem(Menus.SessionActivityBar, {
+									command: {
+										id: AgentsWindowMenus.SessionActivityBarSideChats.id,
+										title: localize('sideChatActivityBar.single', 'Side Chat: {0}', titles[0]),
+										icon: Codicon.commentDiscussion,
+										toggled
+									},
+									group: SessionActivityBarGroup.SidePanel,
+									order: 5,
+									when: sideChatsActivityBarWhen
+								})
+							: chats.length > 1
+								? MenuRegistry.appendMenuItem(Menus.SessionActivityBar, {
+										submenu: AgentsWindowMenus.SessionActivityBarSideChats,
+										title: localize('sideChatActivityBar.multiple', 'Side Chats'),
+										icon: Codicon.commentDiscussion,
+										group: SessionActivityBarGroup.SidePanel,
+										order: 5,
+										when: sideChatsActivityBarWhen,
+										toggled
+									})
+								: undefined;
+				}
+			})
+		);
 	}
 }
 

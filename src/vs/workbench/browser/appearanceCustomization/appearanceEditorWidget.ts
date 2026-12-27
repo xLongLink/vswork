@@ -38,7 +38,8 @@ export interface IAppearanceEditorOptions {
 	readonly submitLabel: string;
 	readonly formAccessibility?: boolean;
 	readonly resolveColor?: (color: string) => string | undefined;
-	readonly appearance: Omit<IAppearanceCustomizationOptions, 'anchor' | 'focusTarget' | 'onClose'> & Partial<Pick<IAppearanceCustomizationOptions, 'onClose'>>;
+	readonly appearance: Omit<IAppearanceCustomizationOptions, 'anchor' | 'focusTarget' | 'onClose'> &
+		Partial<Pick<IAppearanceCustomizationOptions, 'onClose'>>;
 	readonly onNameChange: (name: string) => void;
 	readonly onReset: () => void;
 	readonly onSubmit: () => void;
@@ -63,33 +64,45 @@ export class AppearanceEditorWidget extends Disposable {
 		footer: HTMLElement,
 		private readonly options: IAppearanceEditorOptions,
 		@IInstantiationService instantiationService: IInstantiationService,
-		@IThemeService private readonly themeService: IThemeService,
+		@IThemeService private readonly themeService: IThemeService
 	) {
 		super();
 		this.domNode = DOM.append(body, DOM.$('.appearance-editor-fields'));
 		const nameRow = DOM.append(this.domNode, DOM.$('.appearance-editor-name'));
-		DOM.append(nameRow, DOM.$('.appearance-editor-label', undefined, localize('name', "Name")));
-		this.nameInput = this._register(new InputBox(nameRow, undefined, {
-			inputBoxStyles: defaultInputBoxStyles,
-			placeholder: options.namePlaceholder,
-			ariaLabel: options.nameAriaLabel,
-		}));
+		DOM.append(nameRow, DOM.$('.appearance-editor-label', undefined, localize('name', 'Name')));
+		this.nameInput = this._register(
+			new InputBox(nameRow, undefined, {
+				inputBoxStyles: defaultInputBoxStyles,
+				placeholder: options.namePlaceholder,
+				ariaLabel: options.nameAriaLabel
+			})
+		);
 		this.nameInput.element.classList.add('appearance-editor-name-field');
 		this.iconPreview = DOM.$('.appearance-editor-icon', { 'aria-hidden': 'true' });
 		DOM.prepend(this.nameInput.element, this.iconPreview);
 		this._register(this.nameInput.onDidChange(value => options.onNameChange(value)));
-		this._register(DOM.addStandardDisposableListener(this.nameInput.inputElement, DOM.EventType.KEY_DOWN, event => {
-			if (event.equals(KeyCode.Enter)) {
-				options.onSubmit();
-			}
-		}));
+		this._register(
+			DOM.addStandardDisposableListener(this.nameInput.inputElement, DOM.EventType.KEY_DOWN, event => {
+				if (event.equals(KeyCode.Enter)) {
+					options.onSubmit();
+				}
+			})
+		);
 
 		const customization = this._register(instantiationService.createInstance(AppearanceCustomization));
 		const panel = DOM.append(this.domNode, DOM.$('.appearance-editor-choices'));
-		this.appearance = this._register(customization.embed(panel, {
-			...options.appearance,
-			focusTarget: this.nameInput.inputElement,
-		}, options.onDidChangeHeight, options.appearance.onClose, options.formAccessibility ? [this.nameInput.inputElement, footer] : []));
+		this.appearance = this._register(
+			customization.embed(
+				panel,
+				{
+					...options.appearance,
+					focusTarget: this.nameInput.inputElement
+				},
+				options.onDidChangeHeight,
+				options.appearance.onClose,
+				options.formAccessibility ? [this.nameInput.inputElement, footer] : []
+			)
+		);
 		if (options.formAccessibility) {
 			for (const element of [this.nameInput.inputElement, footer]) {
 				this._register(DOM.addDisposableListener(element, DOM.EventType.KEY_DOWN, event => this.appearance.handleAccessibilityKey(event)));
@@ -98,13 +111,15 @@ export class AppearanceEditorWidget extends Disposable {
 
 		this.footer = DOM.append(footer, DOM.$('.appearance-editor-footer'));
 		this.resetButton = this._register(new Button(this.footer, { ...defaultButtonStyles, secondary: true }));
-		this.resetButton.label = localize('resetToDefault', "Reset to Default");
-		this._register(this.resetButton.onDidClick(() => {
-			this.nameInput.focus();
-			options.onReset();
-		}));
+		this.resetButton.label = localize('resetToDefault', 'Reset to Default');
+		this._register(
+			this.resetButton.onDidClick(() => {
+				this.nameInput.focus();
+				options.onReset();
+			})
+		);
 		this.cancelButton = this._register(new Button(this.footer, { ...defaultButtonStyles, secondary: true }));
-		this.cancelButton.label = localize('cancel', "Cancel");
+		this.cancelButton.label = localize('cancel', 'Cancel');
 		this._register(this.cancelButton.onDidClick(() => options.onCancel()));
 		this.submitButton = this._register(new Button(this.footer, defaultButtonStyles));
 		this.submitButton.label = options.submitLabel;
@@ -112,11 +127,13 @@ export class AppearanceEditorWidget extends Disposable {
 		if (isWindows) {
 			this.footer.insertBefore(this.submitButton.element, this.cancelButton.element);
 		}
-		this._register(this.themeService.onDidColorThemeChange(() => {
-			if (this.state) {
-				this.updatePreview(this.state);
-			}
-		}));
+		this._register(
+			this.themeService.onDidColorThemeChange(() => {
+				if (this.state) {
+					this.updatePreview(this.state);
+				}
+			})
+		);
 	}
 
 	/** The width the form needs, including its inset. */
@@ -147,7 +164,10 @@ export class AppearanceEditorWidget extends Disposable {
 		const icon = typeof state.icon === 'string' ? state.icon : undefined;
 		const kind = getAppearanceIconKind(icon);
 		const glyph = kind === 'emoji' ? DOM.$('span', undefined, icon!) : renderIcon(kind === 'codicon' ? ThemeIcon.fromId(icon!) : this.options.defaultIcon);
-		const color = typeof state.color === 'string' ? (this.options.resolveColor ? this.options.resolveColor(state.color) : normalizeHexColor(state.color) ?? asCssVariable(state.color)) ?? '' : '';
+		const color =
+			typeof state.color === 'string'
+				? ((this.options.resolveColor ? this.options.resolveColor(state.color) : (normalizeHexColor(state.color) ?? asCssVariable(state.color))) ?? '')
+				: '';
 		glyph.style.color = kind === 'emoji' ? '' : color;
 		DOM.append(this.iconPreview, glyph);
 		const theme = this.themeService.getColorTheme();

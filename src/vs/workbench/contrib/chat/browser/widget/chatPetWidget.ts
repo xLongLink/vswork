@@ -18,7 +18,16 @@ import { Emitter, Event } from '../../../../../base/common/event.js';
 import { KeyCode, KeyMod } from '../../../../../base/common/keyCodes.js';
 import { Disposable, DisposableStore, IDisposable, MutableDisposable, toDisposable } from '../../../../../base/common/lifecycle.js';
 import { FileAccess } from '../../../../../base/common/network.js';
-import { autorun, derived, IObservable, ISettableObservable, observableFromEvent, observableSignalFromEvent, observableValue, transaction } from '../../../../../base/common/observable.js';
+import {
+	autorun,
+	derived,
+	IObservable,
+	ISettableObservable,
+	observableFromEvent,
+	observableSignalFromEvent,
+	observableValue,
+	transaction
+} from '../../../../../base/common/observable.js';
 import { localize } from '../../../../../nls.js';
 import { IAccessibilityService } from '../../../../../platform/accessibility/common/accessibility.js';
 import { ICommandService } from '../../../../../platform/commands/common/commands.js';
@@ -30,13 +39,53 @@ import { ChatPetJumpGameModel } from '../../common/chatPetJumpGame.js';
 import { IChatModel } from '../../common/model/chatModel.js';
 import { CHAT_PET_OPEN_ACHIEVEMENTS_COMMAND_ID, ChatPetAccessoryId, getChatPetAccessory, getChatPetAchievement } from '../chatPetAchievements.js';
 import { CHAT_PET_DEFAULT_SCALE, ChatPetHorizontalAnchor, ChatPetHorizontalPosition, ChatPetVariant, IChatPetService } from '../chatPetService.js';
-import { CHAT_PET_CHANGE_COLOR_COMMAND_ID, ChatPetColor, getChatPetBodyColor, getChatPetColoredSprite, getChatPetColorVariant, getChatPetEyeColor, setChatPetImageSource } from '../chatPetColors.js';
-import { drawChatPetComposite, drawChatPetEyeAccessory, drawChatPetPropeller, getChatPetAccessoryImageSource, getChatPetPropellerBounds, hasChatPetAccessoryImageDimensions, hasChatPetBodyImageDimensions, IChatPetAccessoryImageSource, IChatPetFixedOrientationDecoration } from './chatPetAccessoryRenderer.js';
+import {
+	CHAT_PET_CHANGE_COLOR_COMMAND_ID,
+	ChatPetColor,
+	getChatPetBodyColor,
+	getChatPetColoredSprite,
+	getChatPetColorVariant,
+	getChatPetEyeColor,
+	setChatPetImageSource
+} from '../chatPetColors.js';
+import {
+	drawChatPetComposite,
+	drawChatPetEyeAccessory,
+	drawChatPetPropeller,
+	getChatPetAccessoryImageSource,
+	getChatPetPropellerBounds,
+	hasChatPetAccessoryImageDimensions,
+	hasChatPetBodyImageDimensions,
+	IChatPetAccessoryImageSource,
+	IChatPetFixedOrientationDecoration
+} from './chatPetAccessoryRenderer.js';
 import { getChatPetAccessoryRigFrame, getChatPetReducedMotionRigFrame } from './chatPetAccessoryRig.js';
 import { isImageGenerationToolInProgress } from './chatContentParts/toolInvocationParts/chatToolPartUtilities.js';
 import { ChatPetJumpGame, ChatPetJumpGameRetry } from './chatPetJumpGame.js';
 
-export type ChatPetState = 'idle' | 'sleep' | 'waking' | 'typing' | 'rendering' | 'painting' | 'achievementUnlocked' | 'buttonPress' | 'complete' | 'love' | 'clapping' | 'jump' | 'cool' | 'yapping' | 'yappingMouthOpen' | 'sing' | 'speechless' | 'worry' | 'dizzy' | 'falling' | 'wallImpact' | 'splat';
+export type ChatPetState =
+	| 'idle'
+	| 'sleep'
+	| 'waking'
+	| 'typing'
+	| 'rendering'
+	| 'painting'
+	| 'achievementUnlocked'
+	| 'buttonPress'
+	| 'complete'
+	| 'love'
+	| 'clapping'
+	| 'jump'
+	| 'cool'
+	| 'yapping'
+	| 'yappingMouthOpen'
+	| 'sing'
+	| 'speechless'
+	| 'worry'
+	| 'dizzy'
+	| 'falling'
+	| 'wallImpact'
+	| 'splat';
 export type ChatPetClickInteraction = Extract<ChatPetState, 'buttonPress' | 'complete' | 'love' | 'cool' | 'yapping' | 'sing' | 'speechless' | 'worry'>;
 
 export interface IChatPetPlatformOccupation {
@@ -171,7 +220,8 @@ const CHAT_PET_SING_RIGHT_OVERHANG = (CHAT_PET_SING_SOURCE_WIDTH - CHAT_PET_SOUR
 const IDLE_FRAME_DURATIONS = Array.from({ length: 50 }, () => 40);
 const IDLE_ANIMATION_FRAME_INDICES = [0, 20];
 const IDLE_ANIMATION_FRAME_DURATIONS = IDLE_ANIMATION_FRAME_INDICES.map((frameIndex, index) =>
-	IDLE_FRAME_DURATIONS.slice(frameIndex, IDLE_ANIMATION_FRAME_INDICES[index + 1]).reduce((total, duration) => total + duration, 0));
+	IDLE_FRAME_DURATIONS.slice(frameIndex, IDLE_ANIMATION_FRAME_INDICES[index + 1]).reduce((total, duration) => total + duration, 0)
+);
 const SLEEP_FRAME_DURATIONS = Array.from({ length: 8 }, () => 300);
 const WAKE_FRAME_DURATIONS = [160, 100, 80, 90, 90, 90, 100, 170];
 const TYPING_FRAME_DURATIONS = [320, 480];
@@ -245,19 +295,19 @@ export const CHAT_PET_SING_FIXED_ORIENTATION_DECORATIONS: readonly IChatPetFixed
 			[16, 36, 80, 52],
 			[16, 36, 80, 52],
 			[16, 36, 80, 52],
-			[16, 36, 80, 52],
+			[16, 36, 80, 52]
 		],
-		sourceFrame: 0,
+		sourceFrame: 0
 	},
 	{
 		frameBounds: [
 			[96, 8, 160, 72],
 			[96, 4, 160, 68],
 			[100, 0, 164, 64],
-			[92, 4, 156, 68],
+			[92, 4, 156, 68]
 		],
-		sourceFrame: 0,
-	},
+		sourceFrame: 0
+	}
 ];
 
 interface ChatPetPointerSample {
@@ -311,12 +361,33 @@ const speechSpriteSources = new Map<ChatPetVariant, ChatPetSpriteSources>();
 const respawnSpriteSources = new Map<ChatPetVariant, ChatPetSpriteSources>();
 
 export function doesChatPetStateTrackCursor(state: ChatPetState | undefined): boolean {
-	return state !== undefined && state !== 'sleep' && state !== 'waking' && state !== 'typing' && state !== 'painting' && state !== 'buttonPress' && state !== 'complete' && state !== 'jump' && state !== 'love' && state !== 'cool' && state !== 'yappingMouthOpen' && state !== 'sing' && state !== 'speechless' && state !== 'worry' && state !== 'dizzy' && state !== 'falling' && state !== 'wallImpact' && state !== 'splat';
+	return (
+		state !== undefined &&
+		state !== 'sleep' &&
+		state !== 'waking' &&
+		state !== 'typing' &&
+		state !== 'painting' &&
+		state !== 'buttonPress' &&
+		state !== 'complete' &&
+		state !== 'jump' &&
+		state !== 'love' &&
+		state !== 'cool' &&
+		state !== 'yappingMouthOpen' &&
+		state !== 'sing' &&
+		state !== 'speechless' &&
+		state !== 'worry' &&
+		state !== 'dizzy' &&
+		state !== 'falling' &&
+		state !== 'wallImpact' &&
+		state !== 'splat'
+	);
 }
 
 export function doesChatPetStateBlink(state: ChatPetState | undefined, frameIndex?: number): boolean {
-	return (state === 'typing' || state === 'painting' || state === 'buttonPress' || state === 'love')
-		&& (state !== 'buttonPress' || frameIndex !== BUTTON_PRESS_FRAME_DURATIONS.length - 1);
+	return (
+		(state === 'typing' || state === 'painting' || state === 'buttonPress' || state === 'love') &&
+		(state !== 'buttonPress' || frameIndex !== BUTTON_PRESS_FRAME_DURATIONS.length - 1)
+	);
 }
 
 export function getChatPetSpriteName(state: ChatPetState, quality: string | undefined): string {
@@ -407,16 +478,21 @@ export function getChatPetFrameDurations(state: ChatPetState): readonly number[]
 	}
 }
 
-function createSpriteSources(name: string, state: ChatPetState, tracksCursor = true, sourceWidth?: number, sourceHeight = CHAT_PET_SOURCE_SIZE, fixedOrientationDecorations?: readonly IChatPetFixedOrientationDecoration[]): ChatPetSpriteSources {
+function createSpriteSources(
+	name: string,
+	state: ChatPetState,
+	tracksCursor = true,
+	sourceWidth?: number,
+	sourceHeight = CHAT_PET_SOURCE_SIZE,
+	fixedOrientationDecorations?: readonly IChatPetFixedOrientationDecoration[]
+): ChatPetSpriteSources {
 	const root = 'vs/workbench/contrib/chat/browser/widget/media/chatPet';
 	const suffix = tracksCursor ? '-tracking-96' : `-${sourceHeight}`;
 	const frameDurations = getChatPetFrameDurations(state);
 	const coalesceIdleFrames = state === 'idle' || state === 'rendering' || state === 'achievementUnlocked';
-	const frameWidth = sourceWidth ?? (state === 'typing'
-		? CHAT_PET_TYPING_SOURCE_WIDTH
-		: state === 'buttonPress'
-			? CHAT_PET_BUTTON_PRESS_SOURCE_WIDTH
-			: CHAT_PET_SOURCE_SIZE);
+	const frameWidth =
+		sourceWidth ??
+		(state === 'typing' ? CHAT_PET_TYPING_SOURCE_WIDTH : state === 'buttonPress' ? CHAT_PET_BUTTON_PRESS_SOURCE_WIDTH : CHAT_PET_SOURCE_SIZE);
 	const staticSource = {
 		url: FileAccess.asBrowserUri(`${root}/${name}${suffix}.png`).toString(true),
 		frameWidth,
@@ -425,20 +501,23 @@ function createSpriteSources(name: string, state: ChatPetState, tracksCursor = t
 		fixedOrientationDecorations,
 		frameDurations: [],
 		iterations: 1,
-		accessoryRigFrame: getChatPetReducedMotionRigFrame(state),
+		accessoryRigFrame: getChatPetReducedMotionRigFrame(state)
 	};
 	return {
-		animated: frameDurations.length === 0 ? staticSource : {
-			url: FileAccess.asBrowserUri(`${root}/${name}${suffix}.spritesheet.png`).toString(true),
-			frameWidth,
-			frameHeight: sourceHeight,
-			frameCount: frameDurations.length,
-			fixedOrientationDecorations,
-			frameDurations: coalesceIdleFrames ? IDLE_ANIMATION_FRAME_DURATIONS : frameDurations,
-			frameIndices: coalesceIdleFrames ? IDLE_ANIMATION_FRAME_INDICES : undefined,
-			iterations: state === 'waking' || state === 'buttonPress' || state === 'cool' || state === 'splat' || state === 'jump' ? 1 : Infinity,
-		},
-		reducedMotion: staticSource,
+		animated:
+			frameDurations.length === 0
+				? staticSource
+				: {
+						url: FileAccess.asBrowserUri(`${root}/${name}${suffix}.spritesheet.png`).toString(true),
+						frameWidth,
+						frameHeight: sourceHeight,
+						frameCount: frameDurations.length,
+						fixedOrientationDecorations,
+						frameDurations: coalesceIdleFrames ? IDLE_ANIMATION_FRAME_DURATIONS : frameDurations,
+						frameIndices: coalesceIdleFrames ? IDLE_ANIMATION_FRAME_INDICES : undefined,
+						iterations: state === 'waking' || state === 'buttonPress' || state === 'cool' || state === 'splat' || state === 'jump' ? 1 : Infinity
+					},
+		reducedMotion: staticSource
 	};
 }
 
@@ -453,7 +532,8 @@ export function getChatPetRespawnFrameDurations(): readonly number[] {
 export function getChatPetSpriteSources(variant: ChatPetVariant): Record<ChatPetState, ChatPetSpriteSources> {
 	let sources = spriteSources.get(variant);
 	if (!sources) {
-		const createStateSpriteSources = (state: ChatPetState) => createSpriteSources(getChatPetSpriteName(state, variant), state, doesChatPetStateTrackCursor(state));
+		const createStateSpriteSources = (state: ChatPetState) =>
+			createSpriteSources(getChatPetSpriteName(state, variant), state, doesChatPetStateTrackCursor(state));
 		sources = {
 			idle: createStateSpriteSources('idle'),
 			sleep: createSpriteSources(getChatPetSpriteName('sleep', variant), 'sleep', false, CHAT_PET_SLEEP_SOURCE_WIDTH),
@@ -470,13 +550,20 @@ export function getChatPetSpriteSources(variant: ChatPetVariant): Record<ChatPet
 			cool: createStateSpriteSources('cool'),
 			yapping: createStateSpriteSources('yapping'),
 			yappingMouthOpen: createStateSpriteSources('yappingMouthOpen'),
-			sing: createSpriteSources(getChatPetSpriteName('sing', variant), 'sing', false, CHAT_PET_SING_SOURCE_WIDTH, CHAT_PET_SING_SOURCE_HEIGHT, CHAT_PET_SING_FIXED_ORIENTATION_DECORATIONS),
+			sing: createSpriteSources(
+				getChatPetSpriteName('sing', variant),
+				'sing',
+				false,
+				CHAT_PET_SING_SOURCE_WIDTH,
+				CHAT_PET_SING_SOURCE_HEIGHT,
+				CHAT_PET_SING_FIXED_ORIENTATION_DECORATIONS
+			),
 			speechless: createStateSpriteSources('speechless'),
 			worry: createStateSpriteSources('worry'),
 			dizzy: createSpriteSources(getChatPetSpriteName('dizzy', variant), 'dizzy', false, undefined, CHAT_PET_DIZZY_SOURCE_HEIGHT),
 			falling: createStateSpriteSources('falling'),
 			wallImpact: createStateSpriteSources('wallImpact'),
-			splat: createStateSpriteSources('splat'),
+			splat: createStateSpriteSources('splat')
 		};
 		spriteSources.set(variant, sources);
 	}
@@ -495,15 +582,15 @@ function getSpeechSpriteSources(variant: ChatPetVariant): ChatPetSpriteSources {
 				frameWidth: CHAT_PET_SOURCE_SIZE,
 				frameCount: SPEECH_FRAME_DURATIONS.length,
 				frameDurations: SPEECH_FRAME_DURATIONS,
-				iterations: Infinity,
+				iterations: Infinity
 			},
 			reducedMotion: {
 				url: FileAccess.asBrowserUri(`${root}/${name}.png`).toString(true),
 				frameWidth: CHAT_PET_SOURCE_SIZE,
 				frameCount: 1,
 				frameDurations: [],
-				iterations: 1,
-			},
+				iterations: 1
+			}
 		};
 		speechSpriteSources.set(variant, sources);
 	}
@@ -521,15 +608,15 @@ function getRespawnSpriteSources(variant: ChatPetVariant): ChatPetSpriteSources 
 				frameWidth: CHAT_PET_SOURCE_SIZE,
 				frameCount: RESPAWN_FRAME_DURATIONS.length,
 				frameDurations: RESPAWN_FRAME_DURATIONS,
-				iterations: 1,
+				iterations: 1
 			},
 			reducedMotion: {
 				url: FileAccess.asBrowserUri(`${root}/${name}.png`).toString(true),
 				frameWidth: CHAT_PET_SOURCE_SIZE,
 				frameCount: 1,
 				frameDurations: [],
-				iterations: 1,
-			},
+				iterations: 1
+			}
 		};
 		respawnSpriteSources.set(variant, sources);
 	}
@@ -574,7 +661,14 @@ export function isChatPetImageSource(image: Pick<HTMLImageElement, 'getAttribute
 	return image.getAttribute('src') === source;
 }
 
-export function getChatPetBaseState(hasActiveRequest: boolean, needsInput: boolean, confirmationAttentionExpired: boolean, hasInput: boolean, idleExpired: boolean, isGeneratingImage = false): ChatPetState {
+export function getChatPetBaseState(
+	hasActiveRequest: boolean,
+	needsInput: boolean,
+	confirmationAttentionExpired: boolean,
+	hasInput: boolean,
+	idleExpired: boolean,
+	isGeneratingImage = false
+): ChatPetState {
 	if (needsInput) {
 		return confirmationAttentionExpired ? 'idle' : 'clapping';
 	}
@@ -707,10 +801,7 @@ export function getChatPetGazeDirection(cursorX: number, cursorY: number, petCen
 		return [0, 0];
 	}
 
-	return [
-		Math.round(deltaX / distance),
-		Math.round(deltaY / distance),
-	];
+	return [Math.round(deltaX / distance), Math.round(deltaY / distance)];
 }
 
 export function getChatPetEyeAccessoryGazeOffset(gazeDirection: readonly [number, number]): readonly [number, number] {
@@ -718,14 +809,13 @@ export function getChatPetEyeAccessoryGazeOffset(gazeDirection: readonly [number
 }
 
 export class ChatPetBlinkController extends Disposable {
-
 	private readonly _blinkScheduler = this._register(new RunOnceScheduler(() => this._startBlink(), 0));
 	private _enabled = false;
 	private _blinking = false;
 
 	constructor(
 		private readonly onBlinkChange: (blinking: boolean) => void,
-		private readonly random: () => number = Math.random,
+		private readonly random: () => number = Math.random
 	) {
 		super();
 	}
@@ -776,7 +866,6 @@ export class ChatPetBlinkController extends Disposable {
 type ChatPetFacingDirection = 'left' | 'right';
 
 export class ChatPetFacingController {
-
 	private _direction: ChatPetFacingDirection = 'right';
 	private _tracksCursor = false;
 
@@ -810,15 +899,14 @@ export class ChatPetFacingController {
 }
 
 export class ChatPetDirectionChangeController {
-
 	private _lastDirection: ChatPetFacingDirection | undefined;
 	private _lastDirectionChangeTime: number | undefined;
 	private _directionChangeCount = 0;
 
 	constructor(
 		private readonly directionChangeCount = DIZZY_DIRECTION_CHANGE_COUNT,
-		private readonly maxDirectionChangeInterval = DIZZY_DIRECTION_CHANGE_MAX_INTERVAL,
-	) { }
+		private readonly maxDirectionChangeInterval = DIZZY_DIRECTION_CHANGE_MAX_INTERVAL
+	) {}
 
 	record(direction: ChatPetFacingDirection, timestamp: number): boolean {
 		if (this._lastDirection === direction) {
@@ -880,16 +968,12 @@ export function getChatPetHorizontalAnchor(left: number, minimumLeft: number, ma
 	const normalizedMaximumLeft = Math.max(minimumLeft, maximumLeft);
 	const leftInset = clampedLeft - minimumLeft;
 	const rightInset = normalizedMaximumLeft - clampedLeft;
-	return leftInset <= rightInset
-		? { edge: 'left', inset: leftInset }
-		: { edge: 'right', inset: rightInset };
+	return leftInset <= rightInset ? { edge: 'left', inset: leftInset } : { edge: 'right', inset: rightInset };
 }
 
 export function getChatPetAnchoredHorizontalPosition(anchor: ChatPetHorizontalAnchor, minimumLeft: number, maximumLeft: number): number {
 	const normalizedMaximumLeft = Math.max(minimumLeft, maximumLeft);
-	const left = anchor.edge === 'left'
-		? minimumLeft + anchor.inset
-		: normalizedMaximumLeft - anchor.inset;
+	const left = anchor.edge === 'left' ? minimumLeft + anchor.inset : normalizedMaximumLeft - anchor.inset;
 	return getChatPetHorizontalPosition(left, minimumLeft, normalizedMaximumLeft);
 }
 
@@ -897,11 +981,15 @@ export function getChatPetScale(scale: number, delta: number): number {
 	return Math.max(CHAT_PET_MIN_SCALE, Math.round((scale + delta) * 10) / 10);
 }
 
-export function getChatPetDragPosition(left: number, top: number, minimumLeft: number, maximumLeft: number, minimumTop: number, maximumTop: number): readonly [number, number] {
-	return [
-		getChatPetHorizontalPosition(left, minimumLeft, maximumLeft),
-		Math.max(minimumTop, Math.min(Math.max(minimumTop, maximumTop), top)),
-	];
+export function getChatPetDragPosition(
+	left: number,
+	top: number,
+	minimumLeft: number,
+	maximumLeft: number,
+	minimumTop: number,
+	maximumTop: number
+): readonly [number, number] {
+	return [getChatPetHorizontalPosition(left, minimumLeft, maximumLeft), Math.max(minimumTop, Math.min(Math.max(minimumTop, maximumTop), top))];
 }
 
 export function getChatPetThrowVelocity(samples: readonly ChatPetPointerSample[], releaseTime: number): ChatPetThrowVelocity | undefined {
@@ -924,8 +1012,8 @@ export function getChatPetThrowVelocity(samples: readonly ChatPetPointerSample[]
 	}
 
 	const elapsed = Math.max(16, latest.time - first.time);
-	const velocityX = (latest.x - first.x) / elapsed * 1_000;
-	const velocityY = (latest.y - first.y) / elapsed * 1_000;
+	const velocityX = ((latest.x - first.x) / elapsed) * 1_000;
+	const velocityY = ((latest.y - first.y) / elapsed) * 1_000;
 	const speed = Math.hypot(velocityX, velocityY);
 	if (speed < THROW_MIN_VELOCITY) {
 		return undefined;
@@ -934,30 +1022,35 @@ export function getChatPetThrowVelocity(samples: readonly ChatPetPointerSample[]
 	const velocityScale = Math.min(1, THROW_MAX_VELOCITY / speed);
 	return {
 		x: velocityX * velocityScale,
-		y: velocityY * velocityScale,
+		y: velocityY * velocityScale
 	};
 }
 
 export function getChatPetWallReboundVelocity(velocity: ChatPetThrowVelocity): ChatPetThrowVelocity {
 	return {
 		x: -velocity.x * THROW_WALL_RESTITUTION,
-		y: velocity.y,
+		y: velocity.y
 	};
 }
 
-export function getChatPetMouseBounceVelocity(motion: ChatPetThrowVelocity, pointerVelocity: ChatPetThrowVelocity, pointerX: number, petLeft: number, petWidth: number): ChatPetThrowVelocity {
+export function getChatPetMouseBounceVelocity(
+	motion: ChatPetThrowVelocity,
+	pointerVelocity: ChatPetThrowVelocity,
+	pointerX: number,
+	petLeft: number,
+	petWidth: number
+): ChatPetThrowVelocity {
 	const petCenter = petLeft + petWidth / 2;
 	const horizontalOffset = petWidth > 0 ? Math.max(-1, Math.min(1, (petCenter - pointerX) / (petWidth / 2))) : 0;
-	const horizontalVelocity = motion.x * MOUSE_BOUNCE_HORIZONTAL_RETENTION
-		+ pointerVelocity.x * MOUSE_BOUNCE_HORIZONTAL_TRANSFER
-		+ horizontalOffset * MOUSE_BOUNCE_EDGE_KICK;
+	const horizontalVelocity =
+		motion.x * MOUSE_BOUNCE_HORIZONTAL_RETENTION + pointerVelocity.x * MOUSE_BOUNCE_HORIZONTAL_TRANSFER + horizontalOffset * MOUSE_BOUNCE_EDGE_KICK;
 	const upwardVelocity = Math.max(
 		MOUSE_BOUNCE_MIN_UPWARD_VELOCITY,
-		Math.max(0, motion.y) * MOUSE_BOUNCE_VERTICAL_RESTITUTION + Math.max(0, -pointerVelocity.y) * MOUSE_BOUNCE_UPWARD_TRANSFER,
+		Math.max(0, motion.y) * MOUSE_BOUNCE_VERTICAL_RESTITUTION + Math.max(0, -pointerVelocity.y) * MOUSE_BOUNCE_UPWARD_TRANSFER
 	);
 	return {
 		x: Math.max(-MOUSE_BOUNCE_MAX_HORIZONTAL_VELOCITY, Math.min(MOUSE_BOUNCE_MAX_HORIZONTAL_VELOCITY, horizontalVelocity)),
-		y: -Math.min(MOUSE_BOUNCE_MAX_UPWARD_VELOCITY, upwardVelocity),
+		y: -Math.min(MOUSE_BOUNCE_MAX_UPWARD_VELOCITY, upwardVelocity)
 	};
 }
 
@@ -996,7 +1089,16 @@ function getChatPetMouseCollisionAxisInterval(start: number, end: number, minimu
 	return [Math.max(0, entry), Math.min(1, exit)];
 }
 
-export function getChatPetMouseCollisionTime(previousLeft: number, previousTop: number, left: number, top: number, petWidth: number, petHeight: number, pointerX: number, pointerY: number): number | undefined {
+export function getChatPetMouseCollisionTime(
+	previousLeft: number,
+	previousTop: number,
+	left: number,
+	top: number,
+	petWidth: number,
+	petHeight: number,
+	pointerX: number,
+	pointerY: number
+): number | undefined {
 	const horizontal = getChatPetMouseCollisionAxisInterval(previousLeft, left, pointerX - petWidth, pointerX);
 	const vertical = getChatPetMouseCollisionAxisInterval(previousTop, top, pointerY - petHeight, pointerY);
 	if (!horizontal || !vertical) {
@@ -1010,16 +1112,15 @@ export function getChatPetMouseCollisionTime(previousLeft: number, previousTop: 
 export function getChatPetThrowRotation(rotation: number, horizontalDistance: number, verticalVelocity: number, elapsed: number): number {
 	const selfRightingProgress = Math.max(0, Math.min(1, (verticalVelocity - THROW_SELF_RIGHTING_START_VELOCITY) / -THROW_SELF_RIGHTING_START_VELOCITY));
 	const nextRotation = rotation + horizontalDistance * THROW_ROTATION_PER_PIXEL * (1 - selfRightingProgress);
-	const uprightRotation = horizontalDistance > 0
-		? Math.ceil(nextRotation / 360) * 360
-		: horizontalDistance < 0
-			? Math.floor(nextRotation / 360) * 360
-			: Math.round(nextRotation / 360) * 360;
+	const uprightRotation =
+		horizontalDistance > 0
+			? Math.ceil(nextRotation / 360) * 360
+			: horizontalDistance < 0
+				? Math.floor(nextRotation / 360) * 360
+				: Math.round(nextRotation / 360) * 360;
 	const rotationDelta = uprightRotation - nextRotation;
-	const maximumCorrection = THROW_SELF_RIGHTING_SPEED * Math.max(0, elapsed) / 1_000 * selfRightingProgress;
-	return Math.abs(rotationDelta) <= maximumCorrection
-		? uprightRotation
-		: nextRotation + Math.sign(rotationDelta) * maximumCorrection;
+	const maximumCorrection = ((THROW_SELF_RIGHTING_SPEED * Math.max(0, elapsed)) / 1_000) * selfRightingProgress;
+	return Math.abs(rotationDelta) <= maximumCorrection ? uprightRotation : nextRotation + Math.sign(rotationDelta) * maximumCorrection;
 }
 
 export function advanceChatPetThrow(motion: ChatPetThrowMotion, elapsed: number, bounds: ChatPetThrowBounds, maximumFallSpeed?: number): ChatPetThrowStep {
@@ -1041,14 +1142,14 @@ export function advanceChatPetThrow(motion: ChatPetThrowMotion, elapsed: number,
 		left = bounds.maximumLeft;
 	}
 
-	const accelerationDuration = maximumFallSpeed === undefined
-		? motionDuration
-		: Math.min(motionDuration, Math.max(0, (maximumFallSpeed - motion.y) / THROW_GRAVITY));
+	const accelerationDuration =
+		maximumFallSpeed === undefined ? motionDuration : Math.min(motionDuration, Math.max(0, (maximumFallSpeed - motion.y) / THROW_GRAVITY));
 	const steadyDuration = motionDuration - accelerationDuration;
-	let top = motion.top
-		+ motion.y * accelerationDuration
-		+ THROW_GRAVITY * accelerationDuration * accelerationDuration / 2
-		+ (maximumFallSpeed ?? 0) * steadyDuration;
+	let top =
+		motion.top +
+		motion.y * accelerationDuration +
+		(THROW_GRAVITY * accelerationDuration * accelerationDuration) / 2 +
+		(maximumFallSpeed ?? 0) * steadyDuration;
 	let velocityY = motion.y + THROW_GRAVITY * accelerationDuration;
 	if (maximumFallSpeed !== undefined) {
 		velocityY = Math.min(velocityY, maximumFallSpeed);
@@ -1063,7 +1164,7 @@ export function advanceChatPetThrow(motion: ChatPetThrowMotion, elapsed: number,
 		top,
 		x: hasHorizontalRange ? motion.x : 0,
 		y: velocityY,
-		wall,
+		wall
 	};
 }
 
@@ -1071,24 +1172,44 @@ export function shouldSettleChatPetThrow(startTime: number, currentTime: number,
 	return currentTime - startTime >= THROW_MAX_DURATION || (top > floorTop && verticalVelocity >= 0);
 }
 
-export function getChatPetFallTarget(petLeft: number, petTop: number, petWidth: number, petHeight: number, platforms: readonly IChatPetPlatform[], floorBottom: number): ChatPetLanding {
+export function getChatPetFallTarget(
+	petLeft: number,
+	petTop: number,
+	petWidth: number,
+	petHeight: number,
+	platforms: readonly IChatPetPlatform[],
+	floorBottom: number
+): ChatPetLanding {
 	const floorTop = floorBottom - petHeight;
-	return getChatPetThrowLanding(petLeft, petTop, petLeft, Math.max(petTop + 1, floorTop), petWidth, petHeight, platforms, floorTop)
-		?? { left: petLeft, top: petTop, platform: undefined };
+	return (
+		getChatPetThrowLanding(petLeft, petTop, petLeft, Math.max(petTop + 1, floorTop), petWidth, petHeight, platforms, floorTop) ?? {
+			left: petLeft,
+			top: petTop,
+			platform: undefined
+		}
+	);
 }
 
-export function getChatPetThrowLanding(previousLeft: number, previousTop: number, left: number, top: number, petWidth: number, petHeight: number, platforms: readonly IChatPetPlatform[], floorTop: number): ChatPetLanding | undefined {
+export function getChatPetThrowLanding(
+	previousLeft: number,
+	previousTop: number,
+	left: number,
+	top: number,
+	petWidth: number,
+	petHeight: number,
+	platforms: readonly IChatPetPlatform[],
+	floorTop: number
+): ChatPetLanding | undefined {
 	if (top <= previousTop) {
 		return undefined;
 	}
 
-	const getLeftAtTop = (targetTop: number) => previousLeft + (left - previousLeft) * (targetTop - previousTop) / (top - previousTop);
-	let landing: ChatPetLanding | undefined = previousTop <= floorTop && top >= floorTop
-		? { left: getLeftAtTop(floorTop), top: floorTop, platform: undefined }
-		: undefined;
+	const getLeftAtTop = (targetTop: number) => previousLeft + ((left - previousLeft) * (targetTop - previousTop)) / (top - previousTop);
+	let landing: ChatPetLanding | undefined =
+		previousTop <= floorTop && top >= floorTop ? { left: getLeftAtTop(floorTop), top: floorTop, platform: undefined } : undefined;
 	for (const platform of platforms) {
 		const platformLandingTop = platform.top - petHeight;
-		if (previousTop > platformLandingTop || top < platformLandingTop || landing && platformLandingTop >= landing.top) {
+		if (previousTop > platformLandingTop || top < platformLandingTop || (landing && platformLandingTop >= landing.top)) {
 			continue;
 		}
 		const landingLeft = getLeftAtTop(platformLandingTop);
@@ -1122,7 +1243,7 @@ export function getChatPetRaisedPlatform(platforms: readonly IChatPetPlatform[],
 
 export function getChatPetFallDuration(distance: number, hasAnimatedPropeller = false): number {
 	if (hasAnimatedPropeller) {
-		return Math.abs(distance) / PROPELLER_FALL_SPEED * 1_000;
+		return (Math.abs(distance) / PROPELLER_FALL_SPEED) * 1_000;
 	}
 	return Math.max(180, Math.min(700, Math.sqrt(Math.abs(distance)) * 20));
 }
@@ -1142,7 +1263,10 @@ export function getChatPetPlatformTop(hostTop: number, inputTop: number, substan
 	return hostTop + getChatPetVerticalOffset(hostTop, inputTop);
 }
 
-export function getChatPetHorizontalPlatformTop(petCenterX: number, platformBounds: readonly Pick<DOMRect, 'height' | 'left' | 'right' | 'top' | 'width'>[]): number | undefined {
+export function getChatPetHorizontalPlatformTop(
+	petCenterX: number,
+	platformBounds: readonly Pick<DOMRect, 'height' | 'left' | 'right' | 'top' | 'width'>[]
+): number | undefined {
 	for (const bounds of platformBounds) {
 		if (bounds.width > 0 && bounds.height > 0 && petCenterX >= bounds.left && petCenterX <= bounds.right) {
 			return bounds.top;
@@ -1195,24 +1319,31 @@ export function shouldPlaceChatPetSpeechBubbleLeft(state: ChatPetState | undefin
 	return state === 'rendering' && buttonRight + CHAT_PET_SPEECH_BUBBLE_RIGHT_OVERHANG * scale > inputRight;
 }
 
-export function getChatPetWideSpriteHorizontalOffset(state: ChatPetState | undefined, facingDirection: ChatPetFacingDirection, buttonLeft: number, buttonRight: number, inputLeft: number, inputRight: number, scale = 1): number {
-	const overhang = state === 'sleep' || state === 'waking'
-		? CHAT_PET_SLEEP_RIGHT_OVERHANG
-		: state === 'typing'
-			? CHAT_PET_TYPING_RIGHT_OVERHANG
-			: state === 'painting'
-				? CHAT_PET_PAINTING_RIGHT_OVERHANG
-				: state === 'buttonPress'
-					? CHAT_PET_BUTTON_PRESS_RIGHT_OVERHANG
-					: state === 'sing'
-						? CHAT_PET_SING_RIGHT_OVERHANG
-						: 0;
+export function getChatPetWideSpriteHorizontalOffset(
+	state: ChatPetState | undefined,
+	facingDirection: ChatPetFacingDirection,
+	buttonLeft: number,
+	buttonRight: number,
+	inputLeft: number,
+	inputRight: number,
+	scale = 1
+): number {
+	const overhang =
+		state === 'sleep' || state === 'waking'
+			? CHAT_PET_SLEEP_RIGHT_OVERHANG
+			: state === 'typing'
+				? CHAT_PET_TYPING_RIGHT_OVERHANG
+				: state === 'painting'
+					? CHAT_PET_PAINTING_RIGHT_OVERHANG
+					: state === 'buttonPress'
+						? CHAT_PET_BUTTON_PRESS_RIGHT_OVERHANG
+						: state === 'sing'
+							? CHAT_PET_SING_RIGHT_OVERHANG
+							: 0;
 	if (overhang === 0) {
 		return 0;
 	}
-	return facingDirection === 'left'
-		? Math.max(0, overhang - (buttonLeft - inputLeft) / scale)
-		: Math.min(0, (inputRight - buttonRight) / scale - overhang);
+	return facingDirection === 'left' ? Math.max(0, overhang - (buttonLeft - inputLeft) / scale) : Math.min(0, (inputRight - buttonRight) / scale - overhang);
 }
 
 export function setChatPetWideLayerOffset(offset: number, layers: readonly HTMLElement[]): void {
@@ -1223,20 +1354,21 @@ export function setChatPetWideLayerOffset(offset: number, layers: readonly HTMLE
 }
 
 export class ChatPetHopController extends Disposable {
-
 	private readonly _stepScheduler = this._register(new RunOnceScheduler(() => this._applyStep(), HOP_APEX_DELAY));
 	private readonly _restScheduler = this._register(new RunOnceScheduler(() => this._beginHop(), HOP_REST_DELAY));
 	private _direction = 0;
 	private _heldUntil = 0;
 	private _active = false;
 
-	constructor(private readonly callbacks: {
-		readonly onDirectionChange: (direction: number) => void;
-		readonly onMove: (delta: number) => void;
-		readonly onStart: () => void;
-		readonly onReducedMotionStart: () => void;
-		readonly onRequest: () => void;
-	}) {
+	constructor(
+		private readonly callbacks: {
+			readonly onDirectionChange: (direction: number) => void;
+			readonly onMove: (delta: number) => void;
+			readonly onStart: () => void;
+			readonly onReducedMotionStart: () => void;
+			readonly onRequest: () => void;
+		}
+	) {
 		super();
 	}
 
@@ -1290,7 +1422,6 @@ export class ChatPetHopController extends Disposable {
 }
 
 export class ChatPetWidget extends Disposable {
-
 	private parent: HTMLElement;
 	private dragBounds: HTMLElement;
 	private movementBounds: HTMLElement;
@@ -1362,9 +1493,11 @@ export class ChatPetWidget extends Disposable {
 	private readonly _isDragging = observableValue(this, false);
 	private readonly _isDead = observableValue(this, false);
 	private readonly _idleScheduler = this._register(new RunOnceScheduler(() => this._idleExpired.set(true, undefined), CHAT_PET_IDLE_SLEEP_DELAY));
-	private readonly _confirmationAttentionScheduler = this._register(new RunOnceScheduler(() => this._confirmationAttentionExpired.set(true, undefined), CHAT_PET_CONFIRMATION_ATTENTION_DURATION));
+	private readonly _confirmationAttentionScheduler = this._register(
+		new RunOnceScheduler(() => this._confirmationAttentionExpired.set(true, undefined), CHAT_PET_CONFIRMATION_ATTENTION_DURATION)
+	);
 	private readonly _transientScheduler = this._register(new RunOnceScheduler(() => this._transientState.set(undefined, undefined), TRANSIENT_STATE_DURATION));
-	private readonly _clickSuppressionScheduler = this._register(new RunOnceScheduler(() => this._suppressNextPointerClick = false, 0));
+	private readonly _clickSuppressionScheduler = this._register(new RunOnceScheduler(() => (this._suppressNextPointerClick = false), 0));
 	private readonly _bounceResultScheduler = this._register(new RunOnceScheduler(() => this._resetBounceCount(), CHAT_PET_BOUNCE_RESULT_DURATION));
 	private readonly _spriteAnimation = this._register(new MutableDisposable());
 	private readonly _speechAnimation = this._register(new MutableDisposable());
@@ -1372,22 +1505,24 @@ export class ChatPetWidget extends Disposable {
 	private readonly _throwAnimation = this._register(new MutableDisposable());
 	private readonly _respawnEffectScheduler = this._register(new RunOnceScheduler(() => this._showRespawnEffect(), RESPAWN_EFFECT_DURATION));
 	private readonly _respawnFallScheduler = this._register(new RunOnceScheduler(() => this._beginRespawnFall(), RESPAWN_EFFECT_DURATION));
-	private readonly _hopController = this._register(new ChatPetHopController({
-		onDirectionChange: direction => this._button.element.dataset.hopDirection = direction < 0 ? 'left' : 'right',
-		onMove: delta => {
-			this._setHorizontalPosition(this._getCurrentLeft() + delta);
-			this._reconcileRestingPlatform();
-		},
-		onStart: () => {
-			if (this._transientState.get() === 'jump') {
-				this._renderState('jump', true);
-			} else {
-				this._transientState.set('jump', undefined);
-			}
-		},
-		onReducedMotionStart: () => this._transientState.set('jump', undefined),
-		onRequest: () => this._transientScheduler.schedule(HOP_IDLE_DEBOUNCE),
-	}));
+	private readonly _hopController = this._register(
+		new ChatPetHopController({
+			onDirectionChange: direction => (this._button.element.dataset.hopDirection = direction < 0 ? 'left' : 'right'),
+			onMove: delta => {
+				this._setHorizontalPosition(this._getCurrentLeft() + delta);
+				this._reconcileRestingPlatform();
+			},
+			onStart: () => {
+				if (this._transientState.get() === 'jump') {
+					this._renderState('jump', true);
+				} else {
+					this._transientState.set('jump', undefined);
+				}
+			},
+			onReducedMotionStart: () => this._transientState.set('jump', undefined),
+			onRequest: () => this._transientScheduler.schedule(HOP_IDLE_DEBOUNCE)
+		})
+	);
 	private readonly _contextMenuActions = this._register(new MutableDisposable<DisposableStore>());
 	private _cursorPosition: readonly [number, number] | undefined;
 	private readonly _cursorSamples: ChatPetPointerSample[] = [];
@@ -1396,7 +1531,8 @@ export class ChatPetWidget extends Disposable {
 	private _mouseBounceAvailableAt = 0;
 	private _bounceCount = 0;
 	private _bounceResultVisible = false;
-	private _throwBounceHandler: ((pointerX: number, pointerVelocity: ChatPetThrowVelocity, requireDescending: boolean, collisionMotion?: ChatPetThrowMotion) => boolean) | undefined;
+	private _throwBounceHandler:
+		((pointerX: number, pointerVelocity: ChatPetThrowVelocity, requireDescending: boolean, collisionMotion?: ChatPetThrowMotion) => boolean) | undefined;
 	private _activeSprite: ChatPetSpriteElement | undefined;
 	private _activeSource: ChatPetSpriteSource | undefined;
 	private _pendingRender: ChatPetPendingRender | undefined;
@@ -1434,17 +1570,19 @@ export class ChatPetWidget extends Disposable {
 
 	constructor(
 		host: IChatPetWidgetHost,
-		options: {
-			readonly resizeObserverCtor?: typeof ResizeObserver;
-			readonly intersectionObserverCtor?: typeof IntersectionObserver;
-		} | undefined,
+		options:
+			| {
+					readonly resizeObserverCtor?: typeof ResizeObserver;
+					readonly intersectionObserverCtor?: typeof IntersectionObserver;
+			  }
+			| undefined,
 		@IChatPetService private readonly chatPetService: IChatPetService,
 		@IAccessibilityService private readonly accessibilityService: IAccessibilityService,
 		@IContextMenuService private readonly contextMenuService: IContextMenuService,
 		@ICommandService private readonly commandService: ICommandService,
 		@ILogService private readonly logService: ILogService,
 		@IHostService private readonly hostService: IHostService,
-		@IInstantiationService private readonly instantiationService: IInstantiationService,
+		@IInstantiationService private readonly instantiationService: IInstantiationService
 	) {
 		super();
 
@@ -1459,22 +1597,28 @@ export class ChatPetWidget extends Disposable {
 		this.parent.classList.add('chat-pet-host');
 		this._overlay = dom.$(`.${CHAT_PET_OVERLAY_CLASS}`);
 		this.parent.prepend(this._overlay);
-		this._register(toDisposable(() => {
-			this.parent.classList.remove('chat-pet-host');
-			this._overlay.remove();
-		}));
-		this._button = this._register(new Button(this._overlay, {
-			ariaLabel: this._getAriaLabel(false),
-		}));
+		this._register(
+			toDisposable(() => {
+				this.parent.classList.remove('chat-pet-host');
+				this._overlay.remove();
+			})
+		);
+		this._button = this._register(
+			new Button(this._overlay, {
+				ariaLabel: this._getAriaLabel(false)
+			})
+		);
 		this._button.element.classList.add('chat-pet-button');
 		this._button.element.dataset.facing = this._facingController.direction;
-		this._hostPositionScheduler = this._register(new dom.AnimationFrameScheduler(this._button.element, () => {
-			if (this._hostTransition.get()?.phase === 'pending') {
-				this._startHostTransition();
-			} else if (!this._hostTransition.get()) {
-				this._lastHostPosition = this._getHostPosition() ?? this._lastHostPosition;
-			}
-		}));
+		this._hostPositionScheduler = this._register(
+			new dom.AnimationFrameScheduler(this._button.element, () => {
+				if (this._hostTransition.get()?.phase === 'pending') {
+					this._startHostTransition();
+				} else if (!this._hostTransition.get()) {
+					this._lastHostPosition = this._getHostPosition() ?? this._lastHostPosition;
+				}
+			})
+		);
 		this._visual = dom.append(this._button.element, dom.$('.chat-pet-visual'));
 		this._bounceCounter = dom.append(this._overlay, dom.$('span.chat-pet-bounce-counter.hidden', { 'aria-hidden': 'true' }));
 		this._confettiAnchor = dom.append(this._overlay, dom.$('.chat-pet-confetti-anchor', { 'aria-hidden': 'true' }));
@@ -1487,14 +1631,16 @@ export class ChatPetWidget extends Disposable {
 		respawnEffectImage.setAttribute('aria-hidden', 'true');
 		this._respawnEffect = { container: respawnEffectCanvas, image: respawnEffectImage, canvas: respawnEffectCanvas, color: this._color };
 		this._register(dom.addDisposableListener(respawnEffectImage, 'load', () => this._startRespawnEffectAnimation()));
-		this._register(dom.addDisposableListener(respawnEffectImage, 'error', () => {
-			this.logService.error(`[ChatPetWidget] Failed to load respawn sprite: ${respawnEffectImage.getAttribute('src')}`);
-			respawnEffectImage.removeAttribute('src');
-			const phase = this._hostTransition.get()?.phase;
-			if (phase === 'despawning' || phase === 'respawning') {
-				this._finishHostTransition();
-			}
-		}));
+		this._register(
+			dom.addDisposableListener(respawnEffectImage, 'error', () => {
+				this.logService.error(`[ChatPetWidget] Failed to load respawn sprite: ${respawnEffectImage.getAttribute('src')}`);
+				respawnEffectImage.removeAttribute('src');
+				const phase = this._hostTransition.get()?.phase;
+				if (phase === 'despawning' || phase === 'respawning') {
+					this._finishHostTransition();
+				}
+			})
+		);
 		this._sprites = [0, 1].map(() => {
 			const container = dom.append(this._visual, dom.$('.chat-pet-sprite.hidden'));
 			const canvas = dom.append(container, dom.$('canvas.chat-pet-canvas')) as HTMLCanvasElement;
@@ -1548,7 +1694,11 @@ export class ChatPetWidget extends Disposable {
 		speechBubbleImage.alt = '';
 		speechBubbleImage.setAttribute('aria-hidden', 'true');
 		this._speechBubble = { container: speechBubbleContainer, image: speechBubbleImage, canvas: speechBubbleCanvas, color: this._color };
-		this._resizeObserver = this._register(new dom.DisposableResizeObserver('ChatPetWidget.dragBounds', () => this._handleHostLayoutChange(), dom.getWindow(this._button.element), { resizeObserverCtor: options?.resizeObserverCtor }));
+		this._resizeObserver = this._register(
+			new dom.DisposableResizeObserver('ChatPetWidget.dragBounds', () => this._handleHostLayoutChange(), dom.getWindow(this._button.element), {
+				resizeObserverCtor: options?.resizeObserverCtor
+			})
+		);
 		this._observeHost(host);
 		if (this._getHorizontalBounds() !== undefined) {
 			this._restoreHorizontalPosition();
@@ -1564,27 +1714,39 @@ export class ChatPetWidget extends Disposable {
 					return;
 				}
 				for (const entry of entries) {
-					this._animationVisibility.set(entry.target, entry.isIntersecting && entry.boundingClientRect.width > 0 && entry.boundingClientRect.height > 0);
+					this._animationVisibility.set(
+						entry.target,
+						entry.isIntersecting && entry.boundingClientRect.width > 0 && entry.boundingClientRect.height > 0
+					);
 				}
 				this._updateAnimationVisibility();
 			});
-			this._register(toDisposable(() => {
-				observer.disconnect();
-				this._animationVisibility.clear();
-			}));
-			for (const element of [this._visual, ...this._sprites.map(sprite => sprite.container), this._speechBubble.container, this._respawnEffect.container]) {
+			this._register(
+				toDisposable(() => {
+					observer.disconnect();
+					this._animationVisibility.clear();
+				})
+			);
+			for (const element of [
+				this._visual,
+				...this._sprites.map(sprite => sprite.container),
+				this._speechBubble.container,
+				this._respawnEffect.container
+			]) {
 				observer.observe(element);
 			}
 		}
-		this._register(dom.addDisposableListener(dom.getWindow(this._button.element).document, dom.EventType.POINTER_MOVE, (event: PointerEvent) => {
-			if (!this._enabled || this._jumpGameActive.get() || !this._isAnimationVisible(this._visual)) {
-				return;
-			}
-			this._trackCursor(event);
-			if (this._enabled && doesChatPetStateTrackCursor(this._renderedState)) {
-				this._gazeScheduler.schedule();
-			}
-		}));
+		this._register(
+			dom.addDisposableListener(dom.getWindow(this._button.element).document, dom.EventType.POINTER_MOVE, (event: PointerEvent) => {
+				if (!this._enabled || this._jumpGameActive.get() || !this._isAnimationVisible(this._visual)) {
+					return;
+				}
+				this._trackCursor(event);
+				if (this._enabled && doesChatPetStateTrackCursor(this._renderedState)) {
+					this._gazeScheduler.schedule();
+				}
+			})
+		);
 		const onAnimationComplete = (event: AnimationEvent) => {
 			if (event.animationName === 'chat-pet-enter') {
 				this._button.element.classList.remove('entering');
@@ -1594,9 +1756,17 @@ export class ChatPetWidget extends Disposable {
 				this._rememberHostPosition();
 			} else if (event.animationName === 'chat-pet-exit' && !this._enabled) {
 				this._finishDisable();
-			} else if (event.animationName === 'chat-pet-yapping-fall' && !this._isDragging.get() && event.target === this._activeSprite?.container && this._button.element.dataset.state === 'yapping') {
+			} else if (
+				event.animationName === 'chat-pet-yapping-fall' &&
+				!this._isDragging.get() &&
+				event.target === this._activeSprite?.container &&
+				this._button.element.dataset.state === 'yapping'
+			) {
 				this._transientState.set('yappingMouthOpen', undefined);
-			} else if ((event.animationName === 'chat-pet-eye-blink' || event.animationName === 'chat-pet-tall-eye-blink') && event.target === this._pupils[0]) {
+			} else if (
+				(event.animationName === 'chat-pet-eye-blink' || event.animationName === 'chat-pet-tall-eye-blink') &&
+				event.target === this._pupils[0]
+			) {
 				this._blinkController.onAnimationComplete();
 			}
 		};
@@ -1614,300 +1784,333 @@ export class ChatPetWidget extends Disposable {
 		this._register(dom.addDisposableListener(this._button.element, 'transitioncancel', onTransitionComplete));
 		this._register(dom.addDisposableListener(this._button.element, dom.EventType.POINTER_DOWN, event => this._startDrag(event)));
 		this._register(dom.addDisposableListener(this._button.element, dom.EventType.KEY_DOWN, event => this._onKeyDown(event)));
-		this._register(dom.addDisposableListener(this._button.element, dom.EventType.CONTEXT_MENU, event => {
-			if (!this._enabled) {
-				return;
-			}
-			this._stopJumpGame('restore');
-			this._dismissBounceResult();
-			dom.EventHelper.stop(event, true);
-			this._showContextMenu(event);
-		}));
-		this._register(autorun(reader => {
-			const currentHost = this._host.read(reader);
-			reader.store.add(currentHost.inputChanged(() => {
-				this._stopJumpGame('blur');
-				if (this._enabled) {
+		this._register(
+			dom.addDisposableListener(this._button.element, dom.EventType.CONTEXT_MENU, event => {
+				if (!this._enabled) {
+					return;
+				}
+				this._stopJumpGame('restore');
+				this._dismissBounceResult();
+				dom.EventHelper.stop(event, true);
+				this._showContextMenu(event);
+			})
+		);
+		this._register(
+			autorun(reader => {
+				const currentHost = this._host.read(reader);
+				reader.store.add(
+					currentHost.inputChanged(() => {
+						this._stopJumpGame('blur');
+						if (this._enabled) {
+							this._wake();
+						}
+					})
+				);
+			})
+		);
+
+		this._register(
+			this._button.onDidClick(e => {
+				dom.EventHelper.stop(e, true);
+				if (this._isDragging.get() || this._jumpGameActive.get()) {
+					return;
+				}
+				this._dragMonitor.stopMonitoring(false);
+				if (this._hostTransition.get()) {
+					return;
+				}
+				if (this._isAirborne()) {
+					if (e.type === dom.EventType.KEY_DOWN) {
+						const bounds = this._button.element.getBoundingClientRect();
+						this._bounceAirbornePet(bounds.left + bounds.width / 2, { x: 0, y: 0 });
+					}
+					return;
+				}
+				if (this._contextMenuVisible) {
+					return;
+				}
+
+				if (this._suppressNextPointerClick && e.type !== dom.EventType.KEY_DOWN) {
+					this._suppressNextPointerClick = false;
+					this._clickSuppressionScheduler.cancel();
+					return;
+				}
+				if (this._transientState.get() === 'achievementUnlocked') {
+					this._transientScheduler.cancel();
+					this._transientState.set(undefined, undefined);
+					void this.commandService.executeCommand(CHAT_PET_OPEN_ACHIEVEMENTS_COMMAND_ID);
+					return;
+				}
+				const wasSleeping = this._idleExpired.get() || this._renderedState === 'sleep';
+				if (wasSleeping) {
 					this._wake();
 				}
-			}));
-		}));
-
-		this._register(this._button.onDidClick(e => {
-			dom.EventHelper.stop(e, true);
-			if (this._isDragging.get() || this._jumpGameActive.get()) {
-				return;
-			}
-			this._dragMonitor.stopMonitoring(false);
-			if (this._hostTransition.get()) {
-				return;
-			}
-			if (this._isAirborne()) {
-				if (e.type === dom.EventType.KEY_DOWN) {
-					const bounds = this._button.element.getBoundingClientRect();
-					this._bounceAirbornePet(bounds.left + bounds.width / 2, { x: 0, y: 0 });
+				if (wasSleeping || this._transientState.get() === 'waking') {
+					status(localize('chatPet.wokeUp', 'The VS Code pet woke up'));
+					return;
 				}
-				return;
-			}
-			if (this._contextMenuVisible) {
-				return;
-			}
-
-			if (this._suppressNextPointerClick && e.type !== dom.EventType.KEY_DOWN) {
-				this._suppressNextPointerClick = false;
-				this._clickSuppressionScheduler.cancel();
-				return;
-			}
-			if (this._transientState.get() === 'achievementUnlocked') {
-				this._transientScheduler.cancel();
-				this._transientState.set(undefined, undefined);
-				void this.commandService.executeCommand(CHAT_PET_OPEN_ACHIEVEMENTS_COMMAND_ID);
-				return;
-			}
-			const wasSleeping = this._idleExpired.get() || this._renderedState === 'sleep';
-			if (wasSleeping) {
-				this._wake();
-			}
-			if (wasSleeping || this._transientState.get() === 'waking') {
-				status(localize('chatPet.wokeUp', "The VS Code pet woke up"));
-				return;
-			}
-			this._dismissJumpGameRetry();
-			if (this._tryStartJumpGame()) {
-				return;
-			}
-			const interaction = getChatPetClickInteraction(Math.random(), this._lastClickInteraction);
-			this._lastClickInteraction = interaction;
-			this._showTransientState(interaction);
-			switch (interaction) {
-				case 'buttonPress':
-					status(localize('chatPet.pressedButton', "The VS Code pet pressed its button"));
-					break;
-				case 'complete':
-					status(localize('chatPet.spun', "The VS Code pet did a rare spin"));
-					break;
-				case 'love':
-					status(localize('chatPet.loved', "The VS Code pet feels loved"));
-					break;
-				case 'cool':
-					status(localize('chatPet.cool', "The VS Code pet put on sunglasses"));
-					break;
-				case 'yapping':
-					status(localize('chatPet.yapping', "The VS Code pet is yapping"));
-					break;
-				case 'sing':
-					status(localize('chatPet.singing', "The VS Code pet is singing"));
-					break;
-				case 'speechless':
-					status(localize('chatPet.speechless', "The VS Code pet is speechless"));
-					break;
-				case 'worry':
-					status(localize('chatPet.worried', "The VS Code pet is worried"));
-					break;
-			}
-		}));
-		this._register(this.chatPetService.onDidUnlockAchievement(id => {
-			if (!this._enabled || !this.hostService.hasFocus || this._isDead.get()) {
-				return;
-			}
-			this._stopJumpGame('restore');
-			this._showTransientState('achievementUnlocked', false);
-			status(localize('chatPet.achievement.unlockedStatus', "Achievement unlocked: {0}. Activate the VS Code pet to view achievements.", getChatPetAchievement(id).title));
-		}));
+				this._dismissJumpGameRetry();
+				if (this._tryStartJumpGame()) {
+					return;
+				}
+				const interaction = getChatPetClickInteraction(Math.random(), this._lastClickInteraction);
+				this._lastClickInteraction = interaction;
+				this._showTransientState(interaction);
+				switch (interaction) {
+					case 'buttonPress':
+						status(localize('chatPet.pressedButton', 'The VS Code pet pressed its button'));
+						break;
+					case 'complete':
+						status(localize('chatPet.spun', 'The VS Code pet did a rare spin'));
+						break;
+					case 'love':
+						status(localize('chatPet.loved', 'The VS Code pet feels loved'));
+						break;
+					case 'cool':
+						status(localize('chatPet.cool', 'The VS Code pet put on sunglasses'));
+						break;
+					case 'yapping':
+						status(localize('chatPet.yapping', 'The VS Code pet is yapping'));
+						break;
+					case 'sing':
+						status(localize('chatPet.singing', 'The VS Code pet is singing'));
+						break;
+					case 'speechless':
+						status(localize('chatPet.speechless', 'The VS Code pet is speechless'));
+						break;
+					case 'worry':
+						status(localize('chatPet.worried', 'The VS Code pet is worried'));
+						break;
+				}
+			})
+		);
+		this._register(
+			this.chatPetService.onDidUnlockAchievement(id => {
+				if (!this._enabled || !this.hostService.hasFocus || this._isDead.get()) {
+					return;
+				}
+				this._stopJumpGame('restore');
+				this._showTransientState('achievementUnlocked', false);
+				status(
+					localize(
+						'chatPet.achievement.unlockedStatus',
+						'Achievement unlocked: {0}. Activate the VS Code pet to view achievements.',
+						getChatPetAchievement(id).title
+					)
+				);
+			})
+		);
 
 		const motionReduced = observableFromEvent(this, this.accessibilityService.onDidChangeReducedMotion, () => this.accessibilityService.isMotionReduced());
 		const targetWindow = dom.getWindow(this._button.element);
 		const targetWindowId = dom.getWindowId(targetWindow);
 		const windowActive = observableValue(this, isChatPetWindowActive(dom.getWindowId(dom.getActiveWindow()), targetWindowId));
 		const ownershipChannel = this._register(new BroadcastDataChannel<{ readonly windowId: number }>(CHAT_PET_WINDOW_OWNERSHIP_CHANNEL));
-		this._register(ownershipChannel.onDidReceiveData(({ windowId }) => {
-			windowActive.set(isChatPetWindowActive(windowId, targetWindowId), undefined);
-		}));
+		this._register(
+			ownershipChannel.onDidReceiveData(({ windowId }) => {
+				windowActive.set(isChatPetWindowActive(windowId, targetWindowId), undefined);
+			})
+		);
 		const claimWindowOwnership = () => {
 			windowActive.set(true, undefined);
 			ownershipChannel.postData({ windowId: targetWindowId });
 		};
 		this._register(dom.addDisposableListener(targetWindow, dom.EventType.FOCUS, claimWindowOwnership));
-		this._register(this.hostService.onDidChangeActiveWindow(windowId => {
-			if (isChatPetWindowActive(windowId, targetWindowId)) {
-				claimWindowOwnership();
-			} else {
-				windowActive.set(false, undefined);
-			}
-		}));
+		this._register(
+			this.hostService.onDidChangeActiveWindow(windowId => {
+				if (isChatPetWindowActive(windowId, targetWindowId)) {
+					claimWindowOwnership();
+				} else {
+					windowActive.set(false, undefined);
+				}
+			})
+		);
 		if (shouldClaimChatPetWindowOnConstruction(windowActive.get(), targetWindow.document.hasFocus())) {
 			claimWindowOwnership();
 		}
-		this._register(autorun(reader => {
-			const wasMotionReduced = this._motionReduced;
-			this._motionReduced = motionReduced.read(reader);
-			if (this._motionReduced) {
-				this._blinkController.setEnabled(false);
-				this._endSurfaceJump();
-				this._jumpGame.value?.finishFadeIn();
-				this._jumpGameExit.clear();
-			}
-			if (!wasMotionReduced && this._motionReduced && this._button.element.classList.contains('throwing')) {
-				this._finishThrow();
-			}
-			const serviceEnabled = this.chatPetService.enabled.read(reader);
-			const isWindowActive = windowActive.read(reader);
-			const scale = this.chatPetService.scale.read(reader);
-			if (scale !== this._scale) {
-				this._setScale(scale);
-			}
-			const enabled = isChatPetVisible(serviceEnabled, isWindowActive);
-			const color = this.chatPetService.color.read(reader);
-			const colorChanged = color !== this._color;
-			this._color = color;
-			const variant = getChatPetColorVariant(color);
-			const variantChanged = variant !== this._variant;
-			this._variant = variant;
-			if (colorChanged && (!variantChanged || color.startsWith('#'))) {
-				this._eyes.style.color = getChatPetEyeColor(color);
-				for (const sprite of [this._activeSprite, this._speechBubble, this._respawnEffect]) {
-					if (sprite) {
-						sprite.color = color;
-						sprite.redrawFrame?.();
+		this._register(
+			autorun(reader => {
+				const wasMotionReduced = this._motionReduced;
+				this._motionReduced = motionReduced.read(reader);
+				if (this._motionReduced) {
+					this._blinkController.setEnabled(false);
+					this._endSurfaceJump();
+					this._jumpGame.value?.finishFadeIn();
+					this._jumpGameExit.clear();
+				}
+				if (!wasMotionReduced && this._motionReduced && this._button.element.classList.contains('throwing')) {
+					this._finishThrow();
+				}
+				const serviceEnabled = this.chatPetService.enabled.read(reader);
+				const isWindowActive = windowActive.read(reader);
+				const scale = this.chatPetService.scale.read(reader);
+				if (scale !== this._scale) {
+					this._setScale(scale);
+				}
+				const enabled = isChatPetVisible(serviceEnabled, isWindowActive);
+				const color = this.chatPetService.color.read(reader);
+				const colorChanged = color !== this._color;
+				this._color = color;
+				const variant = getChatPetColorVariant(color);
+				const variantChanged = variant !== this._variant;
+				this._variant = variant;
+				if (colorChanged && (!variantChanged || color.startsWith('#'))) {
+					this._eyes.style.color = getChatPetEyeColor(color);
+					for (const sprite of [this._activeSprite, this._speechBubble, this._respawnEffect]) {
+						if (sprite) {
+							sprite.color = color;
+							sprite.redrawFrame?.();
+						}
 					}
 				}
-			}
-			const selectedAccessory = this.chatPetService.selectedAccessory.read(reader);
-			const accessoryChanged = selectedAccessory !== this._selectedAccessory;
-			this._selectedAccessory = selectedAccessory;
-			this._button.element.dataset.propeller = String(this._hasAnimatedPropeller());
-			if (accessoryChanged) {
-				this._switchAccessory(selectedAccessory);
-			}
-			const isDead = this._isDead.read(reader);
-			const currentHost = this._host.read(reader);
-			const chatModel = currentHost.model.read(reader);
-			const request = chatModel?.lastRequestObs.read(reader);
-			const needsInput = !!request?.response?.isPendingConfirmation.read(reader);
-			let confirmationAttentionExpired = this._confirmationAttentionExpired.read(reader);
-			if (!needsInput) {
-				this._confirmationAttentionScheduler.cancel();
-				if (confirmationAttentionExpired) {
-					confirmationAttentionExpired = false;
-					this._confirmationAttentionExpired.set(false, undefined);
+				const selectedAccessory = this.chatPetService.selectedAccessory.read(reader);
+				const accessoryChanged = selectedAccessory !== this._selectedAccessory;
+				this._selectedAccessory = selectedAccessory;
+				this._button.element.dataset.propeller = String(this._hasAnimatedPropeller());
+				if (accessoryChanged) {
+					this._switchAccessory(selectedAccessory);
 				}
-			} else if (!confirmationAttentionExpired && !this._confirmationAttentionScheduler.isScheduled()) {
-				this._confirmationAttentionScheduler.schedule();
-			}
-			const hasActiveRequest = chatModel?.hasActiveRequest.read(reader) ?? false;
-			const isGeneratingImage = enabled && this._isGeneratingImage.read(reader);
-			const inputHasContent = currentHost.hasInput.read(reader);
-			this._busy = hasActiveRequest || needsInput;
-			if (!enabled || this._busy || inputHasContent) {
-				this._dismissJumpGameRetry();
-			}
-			const jumpGameActive = this._jumpGameActive.read(reader);
-			if (jumpGameActive && (!enabled || this._busy)) {
-				this._stopJumpGame(enabled ? 'blur' : 'immediate');
-			}
-			let idleExpired = this._idleExpired.read(reader);
-			let transientState = this._transientState.read(reader);
-			if (!this._jumpGame.value) {
-				this._button.setAriaLabel(this._getAriaLabel(transientState === 'achievementUnlocked', isGeneratingImage && !needsInput));
-			}
-			const isDragging = this._isDragging.read(reader);
-			const hostTransition = this._hostTransition.read(reader);
+				const isDead = this._isDead.read(reader);
+				const currentHost = this._host.read(reader);
+				const chatModel = currentHost.model.read(reader);
+				const request = chatModel?.lastRequestObs.read(reader);
+				const needsInput = !!request?.response?.isPendingConfirmation.read(reader);
+				let confirmationAttentionExpired = this._confirmationAttentionExpired.read(reader);
+				if (!needsInput) {
+					this._confirmationAttentionScheduler.cancel();
+					if (confirmationAttentionExpired) {
+						confirmationAttentionExpired = false;
+						this._confirmationAttentionExpired.set(false, undefined);
+					}
+				} else if (!confirmationAttentionExpired && !this._confirmationAttentionScheduler.isScheduled()) {
+					this._confirmationAttentionScheduler.schedule();
+				}
+				const hasActiveRequest = chatModel?.hasActiveRequest.read(reader) ?? false;
+				const isGeneratingImage = enabled && this._isGeneratingImage.read(reader);
+				const inputHasContent = currentHost.hasInput.read(reader);
+				this._busy = hasActiveRequest || needsInput;
+				if (!enabled || this._busy || inputHasContent) {
+					this._dismissJumpGameRetry();
+				}
+				const jumpGameActive = this._jumpGameActive.read(reader);
+				if (jumpGameActive && (!enabled || this._busy)) {
+					this._stopJumpGame(enabled ? 'blur' : 'immediate');
+				}
+				let idleExpired = this._idleExpired.read(reader);
+				let transientState = this._transientState.read(reader);
+				if (!this._jumpGame.value) {
+					this._button.setAriaLabel(this._getAriaLabel(transientState === 'achievementUnlocked', isGeneratingImage && !needsInput));
+				}
+				const isDragging = this._isDragging.read(reader);
+				const hostTransition = this._hostTransition.read(reader);
 
-			if (!this._enablementInitialized || enabled !== this._enabled) {
-				const wasInitialized = this._enablementInitialized;
-				this._enablementInitialized = true;
-				this._enabled = enabled;
-				this._observeHost(this._host.read(undefined));
-				if (enabled) {
-					if (isDead) {
-						this._showRespawnSequence();
+				if (!this._enablementInitialized || enabled !== this._enabled) {
+					const wasInitialized = this._enablementInitialized;
+					this._enablementInitialized = true;
+					this._enabled = enabled;
+					this._observeHost(this._host.read(undefined));
+					if (enabled) {
+						if (isDead) {
+							this._showRespawnSequence();
+						} else {
+							this._startEnableAnimation();
+						}
+					} else if (wasInitialized) {
+						if (serviceEnabled && !isWindowActive) {
+							this._finishDisable();
+						} else {
+							this._startDisableAnimation();
+						}
 					} else {
-						this._startEnableAnimation();
-					}
-				} else if (wasInitialized) {
-					if (serviceEnabled && !isWindowActive) {
 						this._finishDisable();
-					} else {
-						this._startDisableAnimation();
 					}
-				} else {
-					this._finishDisable();
 				}
-			}
 
-			if (!enabled) {
-				this._hopController.cancel();
-				this._idleScheduler.cancel();
-				this._transientScheduler.cancel();
-				if (transientState !== undefined) {
+				if (!enabled) {
+					this._hopController.cancel();
+					this._idleScheduler.cancel();
+					this._transientScheduler.cancel();
+					if (transientState !== undefined) {
+						this._transientState.set(undefined, undefined);
+					}
+					if (this._motionReduced) {
+						this._finishDisable();
+					}
+					return;
+				}
+
+				if (isDead) {
+					this._hopController.cancel();
+					this._idleScheduler.cancel();
+					this._transientScheduler.cancel();
+					this._showRespawnSequence();
+					return;
+				}
+
+				if (hostTransition) {
+					if (this._motionReduced) {
+						this._finishHostTransition();
+					} else {
+						this._idleScheduler.cancel();
+					}
+					return;
+				}
+
+				if (this._jumpGame.value) {
+					this._idleScheduler.cancel();
+					return;
+				}
+
+				if (this._busy) {
+					this._idleScheduler.cancel();
+					if (idleExpired) {
+						idleExpired = false;
+						this._idleExpired.set(false, undefined);
+						transientState = this._beginWakeAnimation() ?? transientState;
+					}
+				} else if (!idleExpired && !this._idleScheduler.isScheduled()) {
+					this._idleScheduler.schedule();
+				}
+
+				const baseState = getChatPetBaseState(
+					hasActiveRequest,
+					needsInput,
+					confirmationAttentionExpired,
+					inputHasContent,
+					idleExpired,
+					isGeneratingImage
+				);
+				if (isChatPetYapState(transientState) && baseState !== 'idle') {
+					transientState = undefined;
 					this._transientState.set(undefined, undefined);
 				}
-				if (this._motionReduced) {
-					this._finishDisable();
+				const renderedState = getChatPetRenderedState(baseState, transientState, isDragging);
+				if (shouldDismissChatPetBounceResult(renderedState)) {
+					this._dismissBounceResult();
 				}
-				return;
-			}
-
-			if (isDead) {
-				this._hopController.cancel();
-				this._idleScheduler.cancel();
-				this._transientScheduler.cancel();
-				this._showRespawnSequence();
-				return;
-			}
-
-			if (hostTransition) {
-				if (this._motionReduced) {
-					this._finishHostTransition();
-				} else {
-					this._idleScheduler.cancel();
+				if (renderedState !== 'jump' || this._motionReduced) {
+					this._hopController.cancel();
 				}
-				return;
-			}
+				this._renderState(renderedState, variantChanged, isDragging);
+			})
+		);
 
-			if (this._jumpGame.value) {
-				this._idleScheduler.cancel();
-				return;
-			}
-
-			if (this._busy) {
-				this._idleScheduler.cancel();
-				if (idleExpired) {
-					idleExpired = false;
-					this._idleExpired.set(false, undefined);
-					transientState = this._beginWakeAnimation() ?? transientState;
+		this._register(
+			autorun(reader => {
+				const chatModel = this._host.read(reader).model.read(reader);
+				const response = chatModel?.lastRequestObs.read(reader)?.response;
+				if (!response) {
+					return;
 				}
-			} else if (!idleExpired && !this._idleScheduler.isScheduled()) {
-				this._idleScheduler.schedule();
-			}
-
-			const baseState = getChatPetBaseState(hasActiveRequest, needsInput, confirmationAttentionExpired, inputHasContent, idleExpired, isGeneratingImage);
-			if (isChatPetYapState(transientState) && baseState !== 'idle') {
-				transientState = undefined;
-				this._transientState.set(undefined, undefined);
-			}
-			const renderedState = getChatPetRenderedState(baseState, transientState, isDragging);
-			if (shouldDismissChatPetBounceResult(renderedState)) {
-				this._dismissBounceResult();
-			}
-			if (renderedState !== 'jump' || this._motionReduced) {
-				this._hopController.cancel();
-			}
-			this._renderState(renderedState, variantChanged, isDragging);
-		}));
-
-		this._register(autorun(reader => {
-			const chatModel = this._host.read(reader).model.read(reader);
-			const response = chatModel?.lastRequestObs.read(reader)?.response;
-			if (!response) {
-				return;
-			}
-			reader.store.add(response.onDidChange(e => {
-				if (e.reason === 'completedRequest' && !response.isCanceled) {
-					this._showTransientState('buttonPress');
-				}
-			}));
-		}));
+				reader.store.add(
+					response.onDidChange(e => {
+						if (e.reason === 'completedRequest' && !response.isCanceled) {
+							this._showTransientState('buttonPress');
+						}
+					})
+				);
+			})
+		);
 	}
 
 	get jumpGame(): ChatPetJumpGame | undefined {
@@ -1919,8 +2122,16 @@ export class ChatPetWidget extends Disposable {
 	}
 
 	private _tryStartJumpGame(platform = this._restingPlatform, retryModel?: ChatPetJumpGameModel): boolean {
-		if (!platform?.supportsJumpGame || !platform.element || this._busy || !this._enabled || this._jumpGame.value
-			|| this._isDead.get() || this._isDragging.get() || this._isAirborne()) {
+		if (
+			!platform?.supportsJumpGame ||
+			!platform.element ||
+			this._busy ||
+			!this._enabled ||
+			this._jumpGame.value ||
+			this._isDead.get() ||
+			this._isDragging.get() ||
+			this._isAirborne()
+		) {
 			return false;
 		}
 		const bounds = this.movementBounds.getBoundingClientRect();
@@ -1961,15 +2172,19 @@ export class ChatPetWidget extends Disposable {
 				if (direction !== 0) {
 					this._setFacingDirection(direction < 0 ? 'left' : 'right');
 				}
-				const frameIndex = !airborne && charge > 0 ? this._motionReduced || charge < 0.5 ? 1 : 4 : undefined;
+				const frameIndex = !airborne && charge > 0 ? (this._motionReduced || charge < 0.5 ? 1 : 4) : undefined;
 				const state = airborne ? 'falling' : frameIndex !== undefined ? 'jump' : 'idle';
 				const sources = getChatPetSpriteSources(this._variant)[state];
 				const source = frameIndex !== undefined ? sources.animated : sources.reducedMotion;
-				if (this._renderedState !== state || this._activeSource?.url !== source.url || frameIndex !== undefined && this._activeFrameIndex !== frameIndex) {
+				if (
+					this._renderedState !== state ||
+					this._activeSource?.url !== source.url ||
+					(frameIndex !== undefined && this._activeFrameIndex !== frameIndex)
+				) {
 					this._renderState(state, false, true, frameIndex);
 				}
 			},
-			onExit: reason => this._stopJumpGame(reason === 'cancel' ? 'immediate' : reason),
+			onExit: reason => this._stopJumpGame(reason === 'cancel' ? 'immediate' : reason)
 		});
 		transaction(tx => {
 			this._idleExpired.set(false, tx);
@@ -2032,21 +2247,34 @@ export class ChatPetWidget extends Disposable {
 			return;
 		}
 		this._pendingJumpGameRetry = undefined;
-		this._jumpGameRetry.value = this.instantiationService.createInstance(ChatPetJumpGameRetry, this._overlay, this._button.element, this.movementBounds, () => {
-			if (!this._tryStartJumpGame(this._getJumpGamePlatform(), model)) {
-				this._dismissJumpGameRetry();
-			}
-		}, () => {
-			if (!this._tryStartJumpGame(this._getJumpGamePlatform())) {
-				this._dismissJumpGameRetry();
-			}
-		}, () => this._dismissJumpGameRetry());
+		this._jumpGameRetry.value = this.instantiationService.createInstance(
+			ChatPetJumpGameRetry,
+			this._overlay,
+			this._button.element,
+			this.movementBounds,
+			() => {
+				if (!this._tryStartJumpGame(this._getJumpGamePlatform(), model)) {
+					this._dismissJumpGameRetry();
+				}
+			},
+			() => {
+				if (!this._tryStartJumpGame(this._getJumpGamePlatform())) {
+					this._dismissJumpGameRetry();
+				}
+			},
+			() => this._dismissJumpGameRetry()
+		);
 		this._button.setAriaLabel(this._getAriaLabel(false));
 		const activeElement = dom.getActiveElement();
 		if (activeElement === this._button.element || activeElement === dom.getWindow(this._button.element).document.body) {
 			this._button.element.focus({ preventScroll: true });
 		}
-		status(localize('chatPet.jump.retryReady', "Blobby has landed. Retry or R resumes the same game. Reset or Z starts a new game. Tab to the recovery buttons."));
+		status(
+			localize(
+				'chatPet.jump.retryReady',
+				'Blobby has landed. Retry or R resumes the same game. Reset or Z starts a new game. Tab to the recovery buttons.'
+			)
+		);
 	}
 
 	private _dismissJumpGameRetry(): void {
@@ -2070,13 +2298,14 @@ export class ChatPetWidget extends Disposable {
 		const transition = this._hostTransition.get();
 		// Provisional hosts can be replaced before layout; depart from the last painted position.
 		let source = transition
-			? transition.phase === 'pending' ? transition.source : this._getHostPosition() ?? transition.source
-			: this._lastHostPosition ?? this._getHostPosition();
+			? transition.phase === 'pending'
+				? transition.source
+				: (this._getHostPosition() ?? transition.source)
+			: (this._lastHostPosition ?? this._getHostPosition());
 		if (source && transition && (!host.transition || host.transition === this._host.get().transition)) {
 			source = { ...source, transition: transition.source.transition };
 		}
-		const canAnimate = this._enabled && !this._motionReduced && !this._isDead.get() && !this._isDragging.get()
-			&& (!this._isAirborne() || !!transition);
+		const canAnimate = this._enabled && !this._motionReduced && !this._isDead.get() && !this._isDragging.get() && (!this._isAirborne() || !!transition);
 		this.parent.classList.remove('chat-pet-host');
 		this.parent = host.parent;
 		this.dragBounds = host.dragBounds;
@@ -2088,9 +2317,10 @@ export class ChatPetWidget extends Disposable {
 			this._host.set(host, tx);
 			this._finishHostTransition();
 			this._lastHostPosition = source;
-			this._hostTransition.set(canAnimate && source?.transition && host.transition && source.transition !== host.transition
-				? { source, phase: 'pending' }
-				: undefined, tx);
+			this._hostTransition.set(
+				canAnimate && source?.transition && host.transition && source.transition !== host.transition ? { source, phase: 'pending' } : undefined,
+				tx
+			);
 		});
 		const pendingTransition = this._hostTransition.get();
 		if (pendingTransition) {
@@ -2137,9 +2367,10 @@ export class ChatPetWidget extends Disposable {
 		const inputBounds = this.dragBounds.getBoundingClientRect();
 		const displaySize = this._getDisplaySize();
 		const maximumLeft = inputBounds.right - displaySize;
-		const left = this._hasCustomPosition && this._horizontalAnchor
-			? getChatPetAnchoredHorizontalPosition(this._horizontalAnchor, inputBounds.left, maximumLeft)
-			: getChatPetDefaultHorizontalPosition(inputBounds.left, maximumLeft);
+		const left =
+			this._hasCustomPosition && this._horizontalAnchor
+				? getChatPetAnchoredHorizontalPosition(this._horizontalAnchor, inputBounds.left, maximumLeft)
+				: getChatPetDefaultHorizontalPosition(inputBounds.left, maximumLeft);
 		const top = this._getInitialPlatform(left + displaySize / 2).top - displaySize;
 		return { left, top, transition: host.transition };
 	}
@@ -2186,8 +2417,10 @@ export class ChatPetWidget extends Disposable {
 			return;
 		}
 		const target = this._getHostTransitionTarget();
-		if ((Math.abs(target.left - transition.source.left) <= POSITION_EPSILON && Math.abs(target.top - transition.source.top) <= POSITION_EPSILON)
-			|| (target.transition === 'fall' && target.top <= transition.source.top + POSITION_EPSILON)) {
+		if (
+			(Math.abs(target.left - transition.source.left) <= POSITION_EPSILON && Math.abs(target.top - transition.source.top) <= POSITION_EPSILON) ||
+			(target.transition === 'fall' && target.top <= transition.source.top + POSITION_EPSILON)
+		) {
 			this._finishHostTransition();
 			return;
 		}
@@ -2364,49 +2597,55 @@ export class ChatPetWidget extends Disposable {
 		const startTop = buttonBounds.top - overlayBounds.top;
 		let didDrag = false;
 
-		this._dragMonitor.startMonitoring(this._button.element, event.pointerId, event.buttons, moveEvent => {
-			const deltaX = moveEvent.clientX - startX;
-			const deltaY = moveEvent.clientY - startY;
-			const sampleTime = targetWindow.performance.now();
-			pointerSamples.push({ x: moveEvent.clientX, y: moveEvent.clientY, time: sampleTime });
-			while (pointerSamples.length > 2 && sampleTime - pointerSamples[0].time > THROW_VELOCITY_SAMPLE_DURATION) {
-				pointerSamples.shift();
-			}
-			if (!didDrag && Math.hypot(deltaX, deltaY) < DRAG_THRESHOLD) {
-				return;
-			}
+		this._dragMonitor.startMonitoring(
+			this._button.element,
+			event.pointerId,
+			event.buttons,
+			moveEvent => {
+				const deltaX = moveEvent.clientX - startX;
+				const deltaY = moveEvent.clientY - startY;
+				const sampleTime = targetWindow.performance.now();
+				pointerSamples.push({ x: moveEvent.clientX, y: moveEvent.clientY, time: sampleTime });
+				while (pointerSamples.length > 2 && sampleTime - pointerSamples[0].time > THROW_VELOCITY_SAMPLE_DURATION) {
+					pointerSamples.shift();
+				}
+				if (!didDrag && Math.hypot(deltaX, deltaY) < DRAG_THRESHOLD) {
+					return;
+				}
 
-			if (!didDrag) {
-				didDrag = true;
-				this._button.element.classList.remove('entering');
-				this._endSurfaceJump();
-				this._button.element.classList.add('dragging');
-				this._spriteAnimation.clear();
-				this._setDragPosition(startLeft, startTop);
-				this._dragOrigin = this._dragPosition;
-				this._isDragging.set(true, undefined);
-				this._clearPlatformOccupation();
-			}
-			dom.EventHelper.stop(moveEvent, true);
-			this._trackCursor(moveEvent);
-			this._setDragPosition(startLeft + deltaX, startTop + deltaY);
-		}, browserEvent => {
-			this._commitDragPosition();
-			if (browserEvent instanceof targetWindow.PointerEvent) {
-				this._trackCursor(browserEvent);
-			}
-			this._button.element.classList.remove('dragging', 'resisting', 'soft-resisting');
-			if (didDrag) {
-				this._suppressNextPointerClick = true;
-				this._clickSuppressionScheduler.schedule();
-				const throwVelocity = getChatPetThrowVelocity(pointerSamples, targetWindow.performance.now());
-				if (!this._motionReduced && throwVelocity) {
-					this._beginThrow(throwVelocity, false, CHAT_PET_MOUSE_BOUNCE_RELEASE_GRACE_DURATION);
-				} else {
-					this._beginFall(CHAT_PET_MOUSE_BOUNCE_RELEASE_GRACE_DURATION);
+				if (!didDrag) {
+					didDrag = true;
+					this._button.element.classList.remove('entering');
+					this._endSurfaceJump();
+					this._button.element.classList.add('dragging');
+					this._spriteAnimation.clear();
+					this._setDragPosition(startLeft, startTop);
+					this._dragOrigin = this._dragPosition;
+					this._isDragging.set(true, undefined);
+					this._clearPlatformOccupation();
+				}
+				dom.EventHelper.stop(moveEvent, true);
+				this._trackCursor(moveEvent);
+				this._setDragPosition(startLeft + deltaX, startTop + deltaY);
+			},
+			browserEvent => {
+				this._commitDragPosition();
+				if (browserEvent instanceof targetWindow.PointerEvent) {
+					this._trackCursor(browserEvent);
+				}
+				this._button.element.classList.remove('dragging', 'resisting', 'soft-resisting');
+				if (didDrag) {
+					this._suppressNextPointerClick = true;
+					this._clickSuppressionScheduler.schedule();
+					const throwVelocity = getChatPetThrowVelocity(pointerSamples, targetWindow.performance.now());
+					if (!this._motionReduced && throwVelocity) {
+						this._beginThrow(throwVelocity, false, CHAT_PET_MOUSE_BOUNCE_RELEASE_GRACE_DURATION);
+					} else {
+						this._beginFall(CHAT_PET_MOUSE_BOUNCE_RELEASE_GRACE_DURATION);
+					}
 				}
 			}
-		});
+		);
 	}
 
 	private _commitDragPosition(): void {
@@ -2421,11 +2660,23 @@ export class ChatPetWidget extends Disposable {
 
 	private _setDragPosition(left: number, top: number): void {
 		const geometry = this._getThrowGeometry();
-		const [clampedLeft, clampedTop] = getChatPetDragPosition(left, top, geometry.bounds.minimumLeft, geometry.bounds.maximumLeft, geometry.bounds.minimumTop, geometry.floorTop);
-		const landsOnPlatform = getChatPetFallTarget(
-			geometry.overlayLeft + clampedLeft, geometry.overlayTop + clampedTop, geometry.displaySize, geometry.displaySize,
-			this._getPlatforms(), geometry.overlayTop + geometry.floorTop + geometry.displaySize,
-		).platform !== undefined;
+		const [clampedLeft, clampedTop] = getChatPetDragPosition(
+			left,
+			top,
+			geometry.bounds.minimumLeft,
+			geometry.bounds.maximumLeft,
+			geometry.bounds.minimumTop,
+			geometry.floorTop
+		);
+		const landsOnPlatform =
+			getChatPetFallTarget(
+				geometry.overlayLeft + clampedLeft,
+				geometry.overlayTop + clampedTop,
+				geometry.displaySize,
+				geometry.displaySize,
+				this._getPlatforms(),
+				geometry.overlayTop + geometry.floorTop + geometry.displaySize
+			).platform !== undefined;
 		this._dragPosition = [clampedLeft, clampedTop];
 		if (this._dragOrigin) {
 			this._button.element.style.translate = `${clampedLeft - this._dragOrigin[0]}px ${clampedTop - this._dragOrigin[1]}px`;
@@ -2445,14 +2696,7 @@ export class ChatPetWidget extends Disposable {
 	private _getFallTarget(): ChatPetLanding {
 		const bounds = this._button.element.getBoundingClientRect();
 		const movementBounds = this.movementBounds.getBoundingClientRect();
-		return getChatPetFallTarget(
-			bounds.left,
-			bounds.top,
-			this._getDisplaySize(),
-			this._getDisplaySize(),
-			this._getPlatforms(),
-			movementBounds.bottom,
-		);
+		return getChatPetFallTarget(bounds.left, bounds.top, this._getDisplaySize(), this._getDisplaySize(), this._getPlatforms(), movementBounds.bottom);
 	}
 
 	private _getThrowGeometry(): ChatPetThrowGeometry {
@@ -2463,12 +2707,12 @@ export class ChatPetWidget extends Disposable {
 			bounds: {
 				minimumLeft: movementBounds.left - overlayBounds.left,
 				maximumLeft: Math.max(movementBounds.left - overlayBounds.left, movementBounds.right - overlayBounds.left - displaySize),
-				minimumTop: movementBounds.top - overlayBounds.top,
+				minimumTop: movementBounds.top - overlayBounds.top
 			},
 			displaySize,
 			overlayLeft: overlayBounds.left,
 			overlayTop: overlayBounds.top,
-			floorTop: movementBounds.bottom - overlayBounds.top - displaySize,
+			floorTop: movementBounds.bottom - overlayBounds.top - displaySize
 		};
 	}
 
@@ -2483,7 +2727,7 @@ export class ChatPetWidget extends Disposable {
 			left: getChatPetHorizontalPosition(buttonBounds.left - geometry.overlayLeft, geometry.bounds.minimumLeft, geometry.bounds.maximumLeft),
 			top: buttonBounds.top - geometry.overlayTop,
 			x: velocity.x,
-			y: velocity.y,
+			y: velocity.y
 		};
 		this._endSurfaceJump();
 		let rotation = 0;
@@ -2525,14 +2769,21 @@ export class ChatPetWidget extends Disposable {
 		};
 		this._throwBounceHandler = (pointerX, pointerVelocity, requireDescending, exactCollisionMotion) => {
 			const now = targetWindow.performance.now();
-			const collisionMotion = exactCollisionMotion ?? advanceChatPetThrow(motion, Math.min(THROW_MAX_FRAME_DURATION, Math.max(0, now - lastFrameTime)), geometry.bounds, maximumFallSpeed);
-			if (!this._button.element.classList.contains('throwing') || wallImpact || bounceImpactEndsAt !== undefined || (requireDescending && !isChatPetMouseBounceEligible(collisionMotion.y))) {
+			const collisionMotion =
+				exactCollisionMotion ??
+				advanceChatPetThrow(motion, Math.min(THROW_MAX_FRAME_DURATION, Math.max(0, now - lastFrameTime)), geometry.bounds, maximumFallSpeed);
+			if (
+				!this._button.element.classList.contains('throwing') ||
+				wallImpact ||
+				bounceImpactEndsAt !== undefined ||
+				(requireDescending && !isChatPetMouseBounceEligible(collisionMotion.y))
+			) {
 				return false;
 			}
 			const bounds = this._button.element.getBoundingClientRect();
 			motion = {
 				...collisionMotion,
-				...getChatPetMouseBounceVelocity(collisionMotion, pointerVelocity, pointerX, bounds.left, bounds.width),
+				...getChatPetMouseBounceVelocity(collisionMotion, pointerVelocity, pointerX, bounds.left, bounds.width)
 			};
 			this._throwWallImpact = undefined;
 			beginBounceImpact();
@@ -2564,8 +2815,12 @@ export class ChatPetWidget extends Disposable {
 				this._throwGeometryDirty = false;
 				motion = {
 					...motion,
-					left: getChatPetHorizontalPosition(motion.left + previousGeometry.overlayLeft - geometry.overlayLeft, geometry.bounds.minimumLeft, geometry.bounds.maximumLeft),
-					top: motion.top + previousGeometry.overlayTop - geometry.overlayTop,
+					left: getChatPetHorizontalPosition(
+						motion.left + previousGeometry.overlayLeft - geometry.overlayLeft,
+						geometry.bounds.minimumLeft,
+						geometry.bounds.maximumLeft
+					),
+					top: motion.top + previousGeometry.overlayTop - geometry.overlayTop
 				};
 				this._setThrowPosition(motion.left, motion.top);
 			}
@@ -2597,7 +2852,7 @@ export class ChatPetWidget extends Disposable {
 
 				motion = {
 					...motion,
-					...getChatPetWallReboundVelocity(motion),
+					...getChatPetWallReboundVelocity(motion)
 				};
 				rotation = wallImpact.wall === 'left' ? -90 : 90;
 				this._button.element.style.transform = `rotate(${rotation}deg)`;
@@ -2620,22 +2875,29 @@ export class ChatPetWidget extends Disposable {
 				geometry.displaySize,
 				geometry.displaySize,
 				this._getPlatforms(),
-				geometry.floorTop + geometry.overlayTop,
+				geometry.floorTop + geometry.overlayTop
 			);
-			const landingTime = landing && step.top !== previousMotion.top ? (landing.top - geometry.overlayTop - previousMotion.top) / (step.top - previousMotion.top) : undefined;
+			const landingTime =
+				landing && step.top !== previousMotion.top
+					? (landing.top - geometry.overlayTop - previousMotion.top) / (step.top - previousMotion.top)
+					: undefined;
 			const cursorPosition = this._cursorPosition;
-			const mouseCollisionTime = isChatPetMouseBounceGracePeriodElapsed(now, this._mouseBounceAvailableAt) && this._mouseBounceArmed && !this._cursorContactingPet && cursorPosition
-				? getChatPetMouseCollisionTime(
-					geometry.overlayLeft + previousMotion.left,
-					geometry.overlayTop + previousMotion.top,
-					geometry.overlayLeft + step.left,
-					geometry.overlayTop + step.top,
-					geometry.displaySize,
-					geometry.displaySize,
-					cursorPosition[0],
-					cursorPosition[1],
-				)
-				: undefined;
+			const mouseCollisionTime =
+				isChatPetMouseBounceGracePeriodElapsed(now, this._mouseBounceAvailableAt) &&
+				this._mouseBounceArmed &&
+				!this._cursorContactingPet &&
+				cursorPosition
+					? getChatPetMouseCollisionTime(
+							geometry.overlayLeft + previousMotion.left,
+							geometry.overlayTop + previousMotion.top,
+							geometry.overlayLeft + step.left,
+							geometry.overlayTop + step.top,
+							geometry.displaySize,
+							geometry.displaySize,
+							cursorPosition[0],
+							cursorPosition[1]
+						)
+					: undefined;
 			if (cursorPosition && mouseCollisionTime !== undefined && (landingTime === undefined || mouseCollisionTime < landingTime)) {
 				motion = advanceChatPetThrow(previousMotion, elapsed * mouseCollisionTime, geometry.bounds, maximumFallSpeed);
 				rotation = getChatPetThrowRotation(rotation, motion.left - previousMotion.left, motion.y, elapsed * mouseCollisionTime);
@@ -2742,15 +3004,15 @@ export class ChatPetWidget extends Disposable {
 			if (announce) {
 				this._showTransientState('splat');
 				if (respawned) {
-					status(localize('chatPet.respawned', "The VS Code pet respawned"));
+					status(localize('chatPet.respawned', 'The VS Code pet respawned'));
 				} else if (shouldCelebrateChatPetBounceScore(this._bounceCount)) {
-					status(localize('chatPet.bounceMilestone', "The VS Code pet landed with a {0}-bounce streak", this._bounceCount));
+					status(localize('chatPet.bounceMilestone', 'The VS Code pet landed with a {0}-bounce streak', this._bounceCount));
 				} else if (wallImpact === 'left') {
-					status(localize('chatPet.bouncedOffLeftWall', "The VS Code pet bounced off the left wall and landed on the chat input"));
+					status(localize('chatPet.bouncedOffLeftWall', 'The VS Code pet bounced off the left wall and landed on the chat input'));
 				} else if (wallImpact === 'right') {
-					status(localize('chatPet.bouncedOffRightWall', "The VS Code pet bounced off the right wall and landed on the chat input"));
+					status(localize('chatPet.bouncedOffRightWall', 'The VS Code pet bounced off the right wall and landed on the chat input'));
 				} else {
-					status(localize('chatPet.landed', "The VS Code pet landed on the chat input"));
+					status(localize('chatPet.landed', 'The VS Code pet landed on the chat input'));
 				}
 			}
 			this._showBounceResult();
@@ -2759,10 +3021,7 @@ export class ChatPetWidget extends Disposable {
 		}
 
 		this._resetBounceCount();
-		this._deathPosition = [
-			Number.parseFloat(this._button.element.style.left),
-			Number.parseFloat(this._button.element.style.top),
-		];
+		this._deathPosition = [Number.parseFloat(this._button.element.style.left), Number.parseFloat(this._button.element.style.top)];
 		this._respawnPhase = 'none';
 		this._respawnPosition = undefined;
 		this._button.element.classList.add('hidden');
@@ -2770,11 +3029,11 @@ export class ChatPetWidget extends Disposable {
 		this._isDead.set(true, undefined);
 		if (announce) {
 			if (wallImpact === 'left') {
-				status(localize('chatPet.bouncedOffLeftWallAndFell', "The VS Code pet bounced off the left wall, fell off, and will respawn automatically"));
+				status(localize('chatPet.bouncedOffLeftWallAndFell', 'The VS Code pet bounced off the left wall, fell off, and will respawn automatically'));
 			} else if (wallImpact === 'right') {
-				status(localize('chatPet.bouncedOffRightWallAndFell', "The VS Code pet bounced off the right wall, fell off, and will respawn automatically"));
+				status(localize('chatPet.bouncedOffRightWallAndFell', 'The VS Code pet bounced off the right wall, fell off, and will respawn automatically'));
 			} else {
-				status(localize('chatPet.fellOff', "The VS Code pet fell off and will respawn automatically"));
+				status(localize('chatPet.fellOff', 'The VS Code pet fell off and will respawn automatically'));
 			}
 		}
 	}
@@ -2784,62 +3043,64 @@ export class ChatPetWidget extends Disposable {
 		this._contextMenuVisible = true;
 		const actions = new DisposableStore();
 		this._contextMenuActions.value = actions;
-		const achievements = actions.add(new Action(
-			'chat.pet.achievements',
-			localize('chatPet.achievements.action', "Achievements…"),
-			undefined,
-			true,
-			() => this.commandService.executeCommand(CHAT_PET_OPEN_ACHIEVEMENTS_COMMAND_ID)
-		));
-		const changeColor = actions.add(new Action(
-			CHAT_PET_CHANGE_COLOR_COMMAND_ID,
-			localize('chatPet.changeColor.action', "Change Color"),
-			undefined,
-			true,
-			() => this.commandService.executeCommand(CHAT_PET_CHANGE_COLOR_COMMAND_ID),
-		));
-		const grow = actions.add(new Action('chat.pet.grow', localize('chatPet.grow.action', "Grow"), undefined, true, () => {
-			const scale = getChatPetScale(this._scale, CHAT_PET_SCALE_STEP);
-			this.chatPetService.setScale(scale);
-			status(localize('chatPet.grew', "VS Code pet size: {0} percent", Math.round(scale * 100)));
-		}));
-		const shrink = actions.add(new Action('chat.pet.shrink', localize('chatPet.shrink.action', "Shrink"), undefined, this._scale > CHAT_PET_MIN_SCALE, () => {
-			const scale = getChatPetScale(this._scale, -CHAT_PET_SCALE_STEP);
-			this.chatPetService.setScale(scale);
-			status(localize('chatPet.shrank', "VS Code pet size: {0} percent", Math.round(scale * 100)));
-		}));
-		const resetSize = actions.add(new Action('chat.pet.resetSize', localize('chatPet.resetSize.action', "Reset Size"), undefined, this._scale !== CHAT_PET_DEFAULT_SCALE, () => {
-			this.chatPetService.resetScale();
-			status(localize('chatPet.sizeReset', "VS Code pet size: {0} percent", CHAT_PET_DEFAULT_SCALE * 100));
-		}));
-		const playJumpGame = this._getJumpGamePlatform() ? actions.add(new Action(
-			'chat.pet.playJumpGame',
-			localize('chatPet.playJumpGame.action', "Play Jump Game"),
-			undefined,
-			!this._busy && !this._isDead.get() && !this._isDragging.get() && !this._isAirborne(),
-			() => {
-				const platform = this._getJumpGamePlatform();
-				if (platform) {
-					this._tryStartJumpGame(platform);
-				}
-			},
-		)) : undefined;
-		const hide = actions.add(new Action(
-			'chat.pet.hide',
-			localize('chatPet.hide.action', "Hide Blobby"),
-			undefined,
-			true,
-			() => {
+		const achievements = actions.add(
+			new Action('chat.pet.achievements', localize('chatPet.achievements.action', 'Achievements…'), undefined, true, () =>
+				this.commandService.executeCommand(CHAT_PET_OPEN_ACHIEVEMENTS_COMMAND_ID)
+			)
+		);
+		const changeColor = actions.add(
+			new Action(CHAT_PET_CHANGE_COLOR_COMMAND_ID, localize('chatPet.changeColor.action', 'Change Color'), undefined, true, () =>
+				this.commandService.executeCommand(CHAT_PET_CHANGE_COLOR_COMMAND_ID)
+			)
+		);
+		const grow = actions.add(
+			new Action('chat.pet.grow', localize('chatPet.grow.action', 'Grow'), undefined, true, () => {
+				const scale = getChatPetScale(this._scale, CHAT_PET_SCALE_STEP);
+				this.chatPetService.setScale(scale);
+				status(localize('chatPet.grew', 'VS Code pet size: {0} percent', Math.round(scale * 100)));
+			})
+		);
+		const shrink = actions.add(
+			new Action('chat.pet.shrink', localize('chatPet.shrink.action', 'Shrink'), undefined, this._scale > CHAT_PET_MIN_SCALE, () => {
+				const scale = getChatPetScale(this._scale, -CHAT_PET_SCALE_STEP);
+				this.chatPetService.setScale(scale);
+				status(localize('chatPet.shrank', 'VS Code pet size: {0} percent', Math.round(scale * 100)));
+			})
+		);
+		const resetSize = actions.add(
+			new Action('chat.pet.resetSize', localize('chatPet.resetSize.action', 'Reset Size'), undefined, this._scale !== CHAT_PET_DEFAULT_SCALE, () => {
+				this.chatPetService.resetScale();
+				status(localize('chatPet.sizeReset', 'VS Code pet size: {0} percent', CHAT_PET_DEFAULT_SCALE * 100));
+			})
+		);
+		const playJumpGame = this._getJumpGamePlatform()
+			? actions.add(
+					new Action(
+						'chat.pet.playJumpGame',
+						localize('chatPet.playJumpGame.action', 'Play Jump Game'),
+						undefined,
+						!this._busy && !this._isDead.get() && !this._isDragging.get() && !this._isAirborne(),
+						() => {
+							const platform = this._getJumpGamePlatform();
+							if (platform) {
+								this._tryStartJumpGame(platform);
+							}
+						}
+					)
+				)
+			: undefined;
+		const hide = actions.add(
+			new Action('chat.pet.hide', localize('chatPet.hide.action', 'Hide Blobby'), undefined, true, () => {
 				if (this.chatPetService.enabled.get()) {
 					this.chatPetService.toggle();
 				}
-			},
-		));
+			})
+		);
 		const interactionSeparator = new Separator();
 		const appearanceSeparator = new Separator();
 		const hideSeparator = new Separator();
 		this.contextMenuService.showContextMenu({
-			getAnchor: () => event ? new StandardMouseEvent(dom.getWindow(this._button.element), event) : this._button.element,
+			getAnchor: () => (event ? new StandardMouseEvent(dom.getWindow(this._button.element), event) : this._button.element),
 			autoSelectItem: !event,
 			getActions: (): IAction[] => [
 				achievements,
@@ -2851,14 +3112,14 @@ export class ChatPetWidget extends Disposable {
 				appearanceSeparator,
 				changeColor,
 				hideSeparator,
-				hide,
+				hide
 			],
 			onHide: () => {
 				this._contextMenuVisible = false;
 				if (this._contextMenuActions.value === actions) {
 					this._contextMenuActions.clear();
 				}
-			},
+			}
 		});
 	}
 
@@ -2909,34 +3170,40 @@ export class ChatPetWidget extends Disposable {
 		if (throwRequested && !this._motionReduced) {
 			this._beginThrow({
 				x: direction * THROW_KEYBOARD_HORIZONTAL_VELOCITY,
-				y: -THROW_KEYBOARD_UPWARD_VELOCITY,
+				y: -THROW_KEYBOARD_UPWARD_VELOCITY
 			});
-			status(direction < 0
-				? localize('chatPet.thrownLeft', "The VS Code pet was thrown toward the left wall")
-				: localize('chatPet.thrownRight', "The VS Code pet was thrown toward the right wall"));
+			status(
+				direction < 0
+					? localize('chatPet.thrownLeft', 'The VS Code pet was thrown toward the left wall')
+					: localize('chatPet.thrownRight', 'The VS Code pet was thrown toward the right wall')
+			);
 			return;
 		}
 		this._hopController.request(direction, this._motionReduced);
-		status(direction < 0
-			? localize('chatPet.movedLeft', "VS Code pet moved left")
-			: localize('chatPet.movedRight', "VS Code pet moved right"));
+		status(direction < 0 ? localize('chatPet.movedLeft', 'VS Code pet moved left') : localize('chatPet.movedRight', 'VS Code pet moved right'));
 	}
 
 	private _getAriaLabel(achievementUnlocked: boolean, isGeneratingImage = false): string {
 		if (this._jumpGameRetry.value) {
-			return localize('chatPet.jump.retryPetLabel', "Blobby has landed. Press R to retry from before the fall in the same game or Z to reset to a new game. Tab to the recovery buttons. Press Escape to dismiss.");
+			return localize(
+				'chatPet.jump.retryPetLabel',
+				'Blobby has landed. Press R to retry from before the fall in the same game or Z to reset to a new game. Tab to the recovery buttons. Press Escape to dismiss.'
+			);
 		}
 		if (achievementUnlocked) {
-			return localize('chatPet.openAchievements', "Open pet achievements. A new achievement is unlocked.");
+			return localize('chatPet.openAchievements', 'Open pet achievements. A new achievement is unlocked.');
 		}
 		if (this._restingPlatform?.supportsJumpGame && !this._busy) {
 			return localize('chatPet.playJumpGame', "Play Blobby's Jump Game. Activate the pet on this perch to play, or drag it to move it.");
 		}
-		const label = localize('chatPet.interact', "Interact with the VS Code pet. Drag it around the chat, or flick it toward either side to throw it. While it is falling, catch it with the pointer to bounce it; while it is airborne, press Enter or Space to bounce it. Use the left and right arrow keys to make it hop, or hold Shift to throw it toward a wall. Use the context menu to open achievements, change its size, or change its color.");
+		const label = localize(
+			'chatPet.interact',
+			'Interact with the VS Code pet. Drag it around the chat, or flick it toward either side to throw it. While it is falling, catch it with the pointer to bounce it; while it is airborne, press Enter or Space to bounce it. Use the left and right arrow keys to make it hop, or hold Shift to throw it toward a wall. Use the context menu to open achievements, change its size, or change its color.'
+		);
 		if (this._enabled && !this._busy && this._getJumpGamePlatform()) {
-			return localize('chatPet.playJumpGameFromInput', "{0} Choose Play Jump Game in the context menu to play from here.", label);
+			return localize('chatPet.playJumpGameFromInput', '{0} Choose Play Jump Game in the context menu to play from here.', label);
 		}
-		return isGeneratingImage ? localize('chatPet.painting', "Painting an image. {0}", label) : label;
+		return isGeneratingImage ? localize('chatPet.painting', 'Painting an image. {0}', label) : label;
 	}
 
 	private _getCurrentLeft(): number {
@@ -2944,7 +3211,7 @@ export class ChatPetWidget extends Disposable {
 	}
 
 	private _getDisplaySize(): number {
-		return CHAT_PET_SOURCE_SIZE / 2 * this._scale;
+		return (CHAT_PET_SOURCE_SIZE / 2) * this._scale;
 	}
 
 	private _setScale(scale: number): void {
@@ -3024,7 +3291,7 @@ export class ChatPetWidget extends Disposable {
 		}
 		return {
 			minimumLeft: inputBounds.left - overlayBounds.left,
-			maximumLeft: inputBounds.right - overlayBounds.left - this._getDisplaySize(),
+			maximumLeft: inputBounds.right - overlayBounds.left - this._getDisplaySize()
 		};
 	}
 
@@ -3036,26 +3303,30 @@ export class ChatPetWidget extends Disposable {
 		}
 		const hostBounds = this._overlay.getBoundingClientRect();
 		const inputBounds = this.dragBounds.getBoundingClientRect();
-		return [{
-			left: inputBounds.left,
-			right: inputBounds.right,
-			top: getChatPetPlatformTop(hostBounds.top, inputBounds.top, host.getPlatformTop(undefined)),
-			isDefault: true,
-		}];
+		return [
+			{
+				left: inputBounds.left,
+				right: inputBounds.right,
+				top: getChatPetPlatformTop(hostBounds.top, inputBounds.top, host.getPlatformTop(undefined)),
+				isDefault: true
+			}
+		];
 	}
 
-	private _getInitialPlatform(petCenterX = this._overlay.getBoundingClientRect().left + this._getCurrentLeft() + this._getDisplaySize() / 2): IChatPetPlatform {
+	private _getInitialPlatform(
+		petCenterX = this._overlay.getBoundingClientRect().left + this._getCurrentLeft() + this._getDisplaySize() / 2
+	): IChatPetPlatform {
 		const inputBounds = this.dragBounds.getBoundingClientRect();
 		const fallback = {
 			left: inputBounds.left,
 			right: inputBounds.right,
 			top: inputBounds.top,
 			element: this.dragBounds,
-			isDefault: true,
+			isDefault: true
 		};
 		return this._getPlatforms()
 			.filter(platform => platform.isDefault && petCenterX >= platform.left && petCenterX <= platform.right)
-			.reduce<IChatPetPlatform>((topmost, platform) => platform.top <= topmost.top ? platform : topmost, fallback);
+			.reduce<IChatPetPlatform>((topmost, platform) => (platform.top <= topmost.top ? platform : topmost), fallback);
 	}
 
 	private _setInitialVerticalPosition(): void {
@@ -3075,8 +3346,12 @@ export class ChatPetWidget extends Disposable {
 		const overlayBounds = this._overlay.getBoundingClientRect();
 		const petCenterX = overlayBounds.left + this._getCurrentLeft() + this._getDisplaySize() / 2;
 		const platforms = this._getPlatforms();
-		const supportingPlatform = platforms.find(platform => petCenterX >= platform.left && petCenterX <= platform.right
-			&& (current.element ? platform.element === current.element : Math.abs(platform.top - current.top) <= POSITION_EPSILON));
+		const supportingPlatform = platforms.find(
+			platform =>
+				petCenterX >= platform.left &&
+				petCenterX <= platform.right &&
+				(current.element ? platform.element === current.element : Math.abs(platform.top - current.top) <= POSITION_EPSILON)
+		);
 		const bottom = overlayBounds.top + Number.parseFloat(this._button.element.style.top) + this._getDisplaySize();
 		if (supportingPlatform && supportingPlatform.top <= bottom + POSITION_EPSILON) {
 			this._setRestingPlatform(supportingPlatform);
@@ -3129,7 +3404,8 @@ export class ChatPetWidget extends Disposable {
 		// its drawn position never moves with its resting place.
 		const [, drawnOffset = '0'] = dom.getWindow(button).getComputedStyle(button).translate.split(' ');
 		const groundOffset = this._getSurfaceJumpOffset(SURFACE_JUMP_LANDING_PROPERTY) + this._getSurfaceJumpOffset(SURFACE_JUMP_DISTANCE_PROPERTY);
-		const property = Math.abs(Number.parseFloat(drawnOffset) - groundOffset) <= POSITION_EPSILON ? SURFACE_JUMP_DISTANCE_PROPERTY : SURFACE_JUMP_LANDING_PROPERTY;
+		const property =
+			Math.abs(Number.parseFloat(drawnOffset) - groundOffset) <= POSITION_EPSILON ? SURFACE_JUMP_DISTANCE_PROPERTY : SURFACE_JUMP_LANDING_PROPERTY;
 		button.style.setProperty(property, `${this._getSurfaceJumpOffset(property) + distance}px`);
 	}
 
@@ -3193,7 +3469,7 @@ export class ChatPetWidget extends Disposable {
 		host.setPlatformOccupation({
 			centerX: overlayBounds.left + this._getCurrentLeft() + this._getDisplaySize() / 2,
 			top: platformTop,
-			width: this._getDisplaySize(),
+			width: this._getDisplaySize()
 		});
 	}
 
@@ -3261,7 +3537,7 @@ export class ChatPetWidget extends Disposable {
 		this._updateRespawnEffectPosition();
 		this._startRespawnEffectAnimation();
 		this._respawnFallScheduler.schedule(this._motionReduced ? RESPAWN_EFFECT_REDUCED_MOTION_DURATION : RESPAWN_EFFECT_DURATION);
-		status(localize('chatPet.respawning', "The VS Code pet is respawning"));
+		status(localize('chatPet.respawning', 'The VS Code pet is respawning'));
 	}
 
 	private _startRespawnEffectAnimation(): void {
@@ -3279,7 +3555,13 @@ export class ChatPetWidget extends Disposable {
 		}
 		if (this._respawnEffect.image.complete && this._respawnEffect.image.naturalWidth > 0) {
 			this._respawnAnimation.clear();
-			this._startSpriteAnimation(source, this._respawnEffect, this._respawnAnimation, transition ? () => this._completeHostTeleport() : undefined, phase === 'despawning');
+			this._startSpriteAnimation(
+				source,
+				this._respawnEffect,
+				this._respawnAnimation,
+				transition ? () => this._completeHostTeleport() : undefined,
+				phase === 'despawning'
+			);
 		}
 	}
 
@@ -3320,12 +3602,20 @@ export class ChatPetWidget extends Disposable {
 			this._speechBubbleLeft = speechBubbleLeft;
 			this._speechBubble.redrawFrame?.();
 		}
-		const wideSpriteOffset = getChatPetWideSpriteHorizontalOffset(this._renderedState, this._facingController.direction, buttonBounds.left, buttonBounds.right, inputBounds.left, inputBounds.right, this._scale);
+		const wideSpriteOffset = getChatPetWideSpriteHorizontalOffset(
+			this._renderedState,
+			this._facingController.direction,
+			buttonBounds.left,
+			buttonBounds.right,
+			inputBounds.left,
+			inputBounds.right,
+			this._scale
+		);
 		setChatPetWideLayerOffset(wideSpriteOffset, [
 			...(this._activeSprite ? [this._activeSprite.container] : []),
 			this._eyes,
 			this._propellerPoseContainer,
-			this._eyeAccessoryContainer,
+			this._eyeAccessoryContainer
 		]);
 	}
 
@@ -3358,7 +3648,7 @@ export class ChatPetWidget extends Disposable {
 				bounds.width,
 				bounds.height,
 				0,
-				0,
+				0
 			);
 			if (collisionTime !== undefined) {
 				pointerX = previousCursorPosition[0] + (this._cursorPosition[0] - previousCursorPosition[0]) * collisionTime;
@@ -3380,7 +3670,10 @@ export class ChatPetWidget extends Disposable {
 		this._cursorPosition = [event.clientX, event.clientY];
 		this._mouseBounceArmed = isChatPetMouseBounceGracePeriodElapsed(now, this._mouseBounceAvailableAt);
 		this._cursorSamples.push({ x: event.clientX, y: event.clientY, time: now });
-		while (this._cursorSamples.length > 2 && (this._cursorSamples.length > POINTER_VELOCITY_SAMPLE_LIMIT || now - this._cursorSamples[0].time > THROW_VELOCITY_SAMPLE_DURATION)) {
+		while (
+			this._cursorSamples.length > 2 &&
+			(this._cursorSamples.length > POINTER_VELOCITY_SAMPLE_LIMIT || now - this._cursorSamples[0].time > THROW_VELOCITY_SAMPLE_DURATION)
+		) {
 			this._cursorSamples.shift();
 		}
 		this._tryMouseBounce(now, previousCursorPosition);
@@ -3390,7 +3683,12 @@ export class ChatPetWidget extends Disposable {
 		return getChatPetThrowVelocity(this._cursorSamples, now) ?? { x: 0, y: 0 };
 	}
 
-	private _bounceAirbornePet(pointerX: number, pointerVelocity: ChatPetThrowVelocity, requireDescending = false, collisionMotion?: ChatPetThrowMotion): boolean {
+	private _bounceAirbornePet(
+		pointerX: number,
+		pointerVelocity: ChatPetThrowVelocity,
+		requireDescending = false,
+		collisionMotion?: ChatPetThrowMotion
+	): boolean {
 		if (!this._enabled || this._motionReduced || this._isDead.get() || this._hostTransition.get()) {
 			return false;
 		}
@@ -3411,7 +3709,7 @@ export class ChatPetWidget extends Disposable {
 			this._bounceCounter.textContent = String(this._bounceCount);
 			this._bounceCounter.classList.remove('hidden');
 			this._updateBounceCounterPosition();
-			status(localize('chatPet.bounceCount', "VS Code pet bounce count: {0}", this._bounceCount));
+			status(localize('chatPet.bounceCount', 'VS Code pet bounce count: {0}', this._bounceCount));
 		}
 		return bounced;
 	}
@@ -3485,11 +3783,15 @@ export class ChatPetWidget extends Disposable {
 			this._cursorPosition[0],
 			this._cursorPosition[1],
 			bounds.left + bounds.width / 2,
-			bounds.top + bounds.height / 2,
+			bounds.top + bounds.height / 2
 		);
 		const gazeOffset = getChatPetEyeAccessoryGazeOffset([x, y]);
-		if (this._gazeDirection?.[0] === x && this._gazeDirection[1] === y
-			&& this._eyeAccessoryGazeOffset[0] === gazeOffset[0] && this._eyeAccessoryGazeOffset[1] === gazeOffset[1]) {
+		if (
+			this._gazeDirection?.[0] === x &&
+			this._gazeDirection[1] === y &&
+			this._eyeAccessoryGazeOffset[0] === gazeOffset[0] &&
+			this._eyeAccessoryGazeOffset[1] === gazeOffset[1]
+		) {
 			return;
 		}
 		for (const pupil of this._pupils) {
@@ -3529,7 +3831,7 @@ export class ChatPetWidget extends Disposable {
 
 		this._setFacingDirection(direction);
 		this._showTransientState('dizzy', false);
-		status(localize('chatPet.dizzy', "The VS Code pet got dizzy"));
+		status(localize('chatPet.dizzy', 'The VS Code pet got dizzy'));
 		return true;
 	}
 
@@ -3556,9 +3858,12 @@ export class ChatPetWidget extends Disposable {
 		this._button.element.style.right = 'auto';
 		this._positionInitialized = true;
 		this._hasCustomPosition = position !== undefined;
-		this._horizontalAnchor = position === undefined
-			? undefined
-			: typeof position === 'number' ? getChatPetHorizontalAnchor(left, bounds.minimumLeft, bounds.maximumLeft) : position;
+		this._horizontalAnchor =
+			position === undefined
+				? undefined
+				: typeof position === 'number'
+					? getChatPetHorizontalAnchor(left, bounds.minimumLeft, bounds.maximumLeft)
+					: position;
 		if (typeof position === 'number' && this._horizontalAnchor) {
 			this.chatPetService.setHorizontalPosition(this._horizontalAnchor);
 		}
@@ -3696,8 +4001,18 @@ export class ChatPetWidget extends Disposable {
 			this._facingController.setState(state, useStaticSprite);
 		}
 		const sources = getChatPetSpriteSources(this._variant)[state];
-		const source = frameIndex !== undefined ? { ...sources.animated, frameDurations: [] } : this._motionReduced || useStaticSprite ? sources.reducedMotion : sources.animated;
-		if (!restart && this._activeSprite && isChatPetImageSource(this._activeSprite.image, source.url) && this._activeSource?.frameDurations.length === source.frameDurations.length) {
+		const source =
+			frameIndex !== undefined
+				? { ...sources.animated, frameDurations: [] }
+				: this._motionReduced || useStaticSprite
+					? sources.reducedMotion
+					: sources.animated;
+		if (
+			!restart &&
+			this._activeSprite &&
+			isChatPetImageSource(this._activeSprite.image, source.url) &&
+			this._activeSource?.frameDurations.length === source.frameDurations.length
+		) {
 			this._pendingRender = undefined;
 			this._renderGeneration++;
 			if (frameIndex !== undefined && this._activeFrameIndex !== frameIndex) {
@@ -3714,7 +4029,12 @@ export class ChatPetWidget extends Disposable {
 			return;
 		}
 
-		if (!restart && this._pendingRender?.state === state && this._pendingRender.bodySource.url === source.url && this._pendingRender.bodySource.frameDurations.length === source.frameDurations.length) {
+		if (
+			!restart &&
+			this._pendingRender?.state === state &&
+			this._pendingRender.bodySource.url === source.url &&
+			this._pendingRender.bodySource.frameDurations.length === source.frameDurations.length
+		) {
 			this._pendingRender = { ...this._pendingRender, frameIndex };
 			return;
 		}
@@ -3726,11 +4046,14 @@ export class ChatPetWidget extends Disposable {
 
 		const accessorySource = this._getAccessoryImageSource();
 		const cachedAccessoryImage = accessorySource
-			? sprite.accessoryImages?.find(candidate => isChatPetImageSource(candidate, accessorySource.url) && candidate.complete && candidate.naturalWidth > 0)
+			? sprite.accessoryImages?.find(
+					candidate => isChatPetImageSource(candidate, accessorySource.url) && candidate.complete && candidate.naturalWidth > 0
+				)
 			: undefined;
-		const accessoryImage = accessorySource && !this._failedAccessorySources.has(accessorySource.url)
-			? cachedAccessoryImage ?? sprite.accessoryImages?.find(candidate => candidate !== sprite.activeAccessoryImage)
-			: undefined;
+		const accessoryImage =
+			accessorySource && !this._failedAccessorySources.has(accessorySource.url)
+				? (cachedAccessoryImage ?? sprite.accessoryImages?.find(candidate => candidate !== sprite.activeAccessoryImage))
+				: undefined;
 		const generation = ++this._renderGeneration;
 		this._pendingRender = {
 			generation,
@@ -3741,7 +4064,7 @@ export class ChatPetWidget extends Disposable {
 			accessory: accessoryImage ? this._selectedAccessory : undefined,
 			state,
 			useStaticSprite,
-			frameIndex,
+			frameIndex
 		};
 		setChatPetImageSource(sprite.image, source.url);
 		if (accessoryImage && accessorySource && accessoryImage !== cachedAccessoryImage) {
@@ -3794,7 +4117,7 @@ export class ChatPetWidget extends Disposable {
 				...pendingRender,
 				accessorySource: undefined,
 				accessoryImage: undefined,
-				accessory: undefined,
+				accessory: undefined
 			};
 			this._tryCompletePendingRender();
 		}
@@ -3807,7 +4130,13 @@ export class ChatPetWidget extends Disposable {
 
 	private _tryCompletePendingRender(): void {
 		const pendingRender = this._pendingRender;
-		if (!pendingRender || pendingRender.generation !== this._renderGeneration || !isChatPetImageSource(pendingRender.sprite.image, pendingRender.bodySource.url) || !pendingRender.sprite.image.complete || pendingRender.sprite.image.naturalWidth === 0) {
+		if (
+			!pendingRender ||
+			pendingRender.generation !== this._renderGeneration ||
+			!isChatPetImageSource(pendingRender.sprite.image, pendingRender.bodySource.url) ||
+			!pendingRender.sprite.image.complete ||
+			pendingRender.sprite.image.naturalWidth === 0
+		) {
 			return;
 		}
 		const frameHeight = pendingRender.bodySource.frameHeight ?? CHAT_PET_SOURCE_SIZE;
@@ -3819,7 +4148,11 @@ export class ChatPetWidget extends Disposable {
 			return;
 		}
 		if (pendingRender.accessorySource && pendingRender.accessoryImage) {
-			if (!isChatPetImageSource(pendingRender.accessoryImage, pendingRender.accessorySource.url) || !pendingRender.accessoryImage.complete || pendingRender.accessoryImage.naturalWidth === 0) {
+			if (
+				!isChatPetImageSource(pendingRender.accessoryImage, pendingRender.accessorySource.url) ||
+				!pendingRender.accessoryImage.complete ||
+				pendingRender.accessoryImage.naturalWidth === 0
+			) {
 				return;
 			}
 			if (!hasChatPetAccessoryImageDimensions(pendingRender.accessoryImage, pendingRender.accessorySource)) {
@@ -3828,7 +4161,7 @@ export class ChatPetWidget extends Disposable {
 					...pendingRender,
 					accessorySource: undefined,
 					accessoryImage: undefined,
-					accessory: undefined,
+					accessory: undefined
 				};
 				this._tryCompletePendingRender();
 				return;
@@ -3871,7 +4204,11 @@ export class ChatPetWidget extends Disposable {
 		this._pendingRender = undefined;
 		this._clearUnusedAccessoryImages(pendingRender.sprite, pendingRender.accessorySource?.url);
 		if (previousSprite) {
-			if (!pendingRender.accessorySource || !previousSprite.activeAccessoryImage || !isChatPetImageSource(previousSprite.activeAccessoryImage, pendingRender.accessorySource.url)) {
+			if (
+				!pendingRender.accessorySource ||
+				!previousSprite.activeAccessoryImage ||
+				!isChatPetImageSource(previousSprite.activeAccessoryImage, pendingRender.accessorySource.url)
+			) {
 				previousSprite.activeAccessory = undefined;
 				previousSprite.activeAccessoryImage = undefined;
 			}
@@ -3923,7 +4260,14 @@ export class ChatPetWidget extends Disposable {
 
 	private _tryCompleteAccessorySwitch(): void {
 		const pendingSwitch = this._pendingAccessorySwitch;
-		if (!pendingSwitch || pendingSwitch.generation !== this._accessoryGeneration || pendingSwitch.accessory !== this._selectedAccessory || !isChatPetImageSource(pendingSwitch.image, pendingSwitch.source.url) || !pendingSwitch.image.complete || pendingSwitch.image.naturalWidth === 0) {
+		if (
+			!pendingSwitch ||
+			pendingSwitch.generation !== this._accessoryGeneration ||
+			pendingSwitch.accessory !== this._selectedAccessory ||
+			!isChatPetImageSource(pendingSwitch.image, pendingSwitch.source.url) ||
+			!pendingSwitch.image.complete ||
+			pendingSwitch.image.naturalWidth === 0
+		) {
 			return;
 		}
 		if (!hasChatPetAccessoryImageDimensions(pendingSwitch.image, pendingSwitch.source)) {
@@ -3993,8 +4337,13 @@ export class ChatPetWidget extends Disposable {
 		const blinking = doesChatPetStateBlink(state, bodyFrame);
 		this._eyes.classList.toggle('tracking', tracksCursor);
 		this._eyes.classList.toggle('blinking', blinking);
-		this._eyes.classList.toggle('bobbed', !this._motionReduced && (state === 'idle' || state === 'rendering' || state === 'achievementUnlocked') && bodyFrame >= 20);
-		this._blinkController.setEnabled(this._enabled && !this._motionReduced && !this._jumpGameActive.get() && this._isAnimationVisible(this._visual) && (tracksCursor || blinking));
+		this._eyes.classList.toggle(
+			'bobbed',
+			!this._motionReduced && (state === 'idle' || state === 'rendering' || state === 'achievementUnlocked') && bodyFrame >= 20
+		);
+		this._blinkController.setEnabled(
+			this._enabled && !this._motionReduced && !this._jumpGameActive.get() && this._isAnimationVisible(this._visual) && (tracksCursor || blinking)
+		);
 		if (!tracksCursor && (this._eyeAccessoryGazeOffset[0] !== 0 || this._eyeAccessoryGazeOffset[1] !== 0)) {
 			this._eyeAccessoryGazeOffset = [0, 0];
 			this._redrawEyeAccessory?.();
@@ -4016,7 +4365,16 @@ export class ChatPetWidget extends Disposable {
 		}
 	}
 
-	private _startSpriteAnimation(source: ChatPetSpriteSource, sprite: ChatPetSpriteElement, animationDisposable: MutableDisposable<IDisposable>, onComplete?: () => void, reverse = false, onFrame?: (frameIndex: number) => void, state?: ChatPetState, initialFrame?: number): void {
+	private _startSpriteAnimation(
+		source: ChatPetSpriteSource,
+		sprite: ChatPetSpriteElement,
+		animationDisposable: MutableDisposable<IDisposable>,
+		onComplete?: () => void,
+		reverse = false,
+		onFrame?: (frameIndex: number) => void,
+		state?: ChatPetState,
+		initialFrame?: number
+	): void {
 		sprite.color = this._color;
 		const { frameDurations } = source;
 		const { image, canvas } = sprite;
@@ -4057,13 +4415,23 @@ export class ChatPetWidget extends Disposable {
 					activeAccessory?.eyeAccessoryMirrorsWithFacing !== false,
 					activeAccessory?.coversAntennae === true,
 					sprite.color,
-					activeAccessory?.hasAnimatedPropeller === true,
+					activeAccessory?.hasAnimatedPropeller === true
 				);
 				this._drawPropeller(sprite.activeAccessory, sprite.activeAccessoryImage, source, state, source.accessoryRigFrame ?? frameIndex);
 				this._drawEyeAccessory(sprite.activeAccessory, sprite.activeAccessoryImage, source, state, source.accessoryRigFrame ?? frameIndex);
 			} else {
 				context.clearRect(0, 0, source.frameWidth, frameHeight);
-				context.drawImage(getChatPetColoredSprite(image, sprite.color), frameIndex * source.frameWidth, 0, source.frameWidth, frameHeight, 0, 0, source.frameWidth, frameHeight);
+				context.drawImage(
+					getChatPetColoredSprite(image, sprite.color),
+					frameIndex * source.frameWidth,
+					0,
+					source.frameWidth,
+					frameHeight,
+					0,
+					0,
+					source.frameWidth,
+					frameHeight
+				);
 			}
 			if (sprite === this._activeSprite) {
 				this._activeFrameIndex = frameIndex;
@@ -4079,7 +4447,14 @@ export class ChatPetWidget extends Disposable {
 			this._eyes.style.color = getChatPetEyeColor(sprite.color);
 			this._redrawActiveFrame = (frameIndex = renderedFrameIndex) => drawFrame(frameIndex);
 			this._redrawEyeAccessory = state
-				? () => this._drawEyeAccessory(sprite.activeAccessory, sprite.activeAccessoryImage, source, state, source.accessoryRigFrame ?? this._activeFrameIndex)
+				? () =>
+						this._drawEyeAccessory(
+							sprite.activeAccessory,
+							sprite.activeAccessoryImage,
+							source,
+							state,
+							source.accessoryRigFrame ?? this._activeFrameIndex
+						)
 				: undefined;
 		}
 		const initialFrameIndex = initialFrame ?? (reverse && frameDurations.length > 0 ? frameDurations.length - 1 : 0);
@@ -4123,18 +4498,26 @@ export class ChatPetWidget extends Disposable {
 			}
 			scheduleFrame(frame.nextFrameDelay);
 		};
-		animationDisposables.add(this._onDidChangeAnimationVisibility.event(() => {
-			clearFrameTimer();
-			if (this._isAnimationVisible(sprite.container)) {
-				updateFrame();
-			}
-		}));
+		animationDisposables.add(
+			this._onDidChangeAnimationVisibility.event(() => {
+				clearFrameTimer();
+				if (this._isAnimationVisible(sprite.container)) {
+					updateFrame();
+				}
+			})
+		);
 		animationDisposables.add(toDisposable(clearFrameTimer));
 		scheduleFrame(frameDurations[initialFrameIndex]);
 		animationDisposable.value = animationDisposables;
 	}
 
-	private _drawEyeAccessory(accessoryId: ChatPetAccessoryId | undefined, accessoryImage: HTMLImageElement | undefined, source: ChatPetSpriteSource, state: ChatPetState, rigFrameIndex: number): void {
+	private _drawEyeAccessory(
+		accessoryId: ChatPetAccessoryId | undefined,
+		accessoryImage: HTMLImageElement | undefined,
+		source: ChatPetSpriteSource,
+		state: ChatPetState,
+		rigFrameIndex: number
+	): void {
 		const frameHeight = source.frameHeight ?? CHAT_PET_SOURCE_SIZE;
 		const visible = accessoryImage !== undefined && getChatPetAccessoryRigFrame(state, rigFrameIndex).rightEye !== undefined;
 		if (visible !== this._eyeAccessoryVisible) {
@@ -4178,11 +4561,17 @@ export class ChatPetWidget extends Disposable {
 			rigFrameIndex,
 			facingDirection,
 			mirrorsWithFacing,
-			mirrorsWithFacing ? undefined : this._eyeAccessoryGazeOffset,
+			mirrorsWithFacing ? undefined : this._eyeAccessoryGazeOffset
 		);
 	}
 
-	private _drawPropeller(accessoryId: ChatPetAccessoryId | undefined, accessoryImage: HTMLImageElement | undefined, source: ChatPetSpriteSource, state: ChatPetState, rigFrameIndex: number): void {
+	private _drawPropeller(
+		accessoryId: ChatPetAccessoryId | undefined,
+		accessoryImage: HTMLImageElement | undefined,
+		source: ChatPetSpriteSource,
+		state: ChatPetState,
+		rigFrameIndex: number
+	): void {
 		const hasPropeller = accessoryId !== undefined && getChatPetAccessory(accessoryId).hasAnimatedPropeller === true;
 		const frameHeight = source.frameHeight ?? CHAT_PET_SOURCE_SIZE;
 		const bounds = getChatPetPropellerBounds(state, rigFrameIndex);
@@ -4222,7 +4611,7 @@ export class ChatPetWidget extends Disposable {
 	private _updateSpeechBubble(state: ChatPetState | undefined, restart = false): void {
 		this._updateSpeechBubblePosition();
 		const visible = doesChatPetStateSpeak(state);
-		const speechBubbleState = visible ? state as 'rendering' | 'achievementUnlocked' : undefined;
+		const speechBubbleState = visible ? (state as 'rendering' | 'achievementUnlocked') : undefined;
 		const stateChanged = speechBubbleState !== this._speechBubbleState;
 		this._speechBubbleState = speechBubbleState;
 		this._speechBubble.container.classList.toggle('hidden', !visible);
@@ -4240,25 +4629,17 @@ export class ChatPetWidget extends Disposable {
 		}
 		if ((restart || stateChanged) && this._speechBubble.image.complete && this._speechBubble.image.naturalWidth > 0) {
 			this._speechAnimation.clear();
-			this._startSpriteAnimation(
-				source,
-				this._speechBubble,
-				this._speechAnimation,
-				undefined,
-				false,
-				() => {
-					const context = this._speechBubble.canvas.getContext('2d');
-					if (!context) {
-						return;
-					}
-					if (state === 'achievementUnlocked') {
-						drawChatPetAchievementStar(context, this._speechBubble.color);
-					} else if (this._speechBubbleLeft) {
-						mirrorChatPetSpeechBubbleDots(context);
-					}
-				},
-			);
+			this._startSpriteAnimation(source, this._speechBubble, this._speechAnimation, undefined, false, () => {
+				const context = this._speechBubble.canvas.getContext('2d');
+				if (!context) {
+					return;
+				}
+				if (state === 'achievementUnlocked') {
+					drawChatPetAchievementStar(context, this._speechBubble.color);
+				} else if (this._speechBubbleLeft) {
+					mirrorChatPetSpeechBubbleDots(context);
+				}
+			});
 		}
 	}
-
 }

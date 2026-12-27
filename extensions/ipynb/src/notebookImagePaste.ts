@@ -16,7 +16,7 @@ enum MimeType {
 	tiff = 'image/tiff',
 	webp = 'image/webp',
 	plain = 'text/plain',
-	uriList = 'text/uri-list',
+	uriList = 'text/uri-list'
 }
 
 const imageMimeTypes: ReadonlySet<string> = new Set<string>([
@@ -26,7 +26,7 @@ const imageMimeTypes: ReadonlySet<string> = new Set<string>([
 	MimeType.jpeg,
 	MimeType.png,
 	MimeType.tiff,
-	MimeType.webp,
+	MimeType.webp
 ]);
 
 const imageExtToMime: ReadonlyMap<string, string> = new Map<string, string>([
@@ -39,7 +39,7 @@ const imageExtToMime: ReadonlyMap<string, string> = new Map<string, string>([
 	['.png', MimeType.png],
 	['.tif', MimeType.tiff],
 	['.tiff', MimeType.tiff],
-	['.webp', MimeType.webp],
+	['.webp', MimeType.webp]
 ]);
 
 function getImageMimeType(uri: vscode.Uri): string | undefined {
@@ -47,7 +47,6 @@ function getImageMimeType(uri: vscode.Uri): string | undefined {
 }
 
 class DropOrPasteEditProvider implements vscode.DocumentPasteEditProvider, vscode.DocumentDropEditProvider {
-
 	public static readonly kind = vscode.DocumentDropOrPasteEditKind.Empty.append('markdown', 'link', 'image', 'attachment');
 
 	async provideDocumentPasteEdits(
@@ -55,7 +54,7 @@ class DropOrPasteEditProvider implements vscode.DocumentPasteEditProvider, vscod
 		_ranges: readonly vscode.Range[],
 		dataTransfer: vscode.DataTransfer,
 		_context: vscode.DocumentPasteEditContext,
-		token: vscode.CancellationToken,
+		token: vscode.CancellationToken
 	): Promise<vscode.DocumentPasteEdit[] | undefined> {
 		const enabled = vscode.workspace.getConfiguration('ipynb', document).get('pasteImagesAsAttachments.enabled', true);
 		if (!enabled) {
@@ -77,7 +76,7 @@ class DropOrPasteEditProvider implements vscode.DocumentPasteEditProvider, vscod
 		document: vscode.TextDocument,
 		_position: vscode.Position,
 		dataTransfer: vscode.DataTransfer,
-		token: vscode.CancellationToken,
+		token: vscode.CancellationToken
 	): Promise<vscode.DocumentDropEdit | undefined> {
 		const insert = await this.createInsertImageAttachmentEdit(document, dataTransfer, token);
 		if (!insert) {
@@ -94,7 +93,7 @@ class DropOrPasteEditProvider implements vscode.DocumentPasteEditProvider, vscod
 	private async createInsertImageAttachmentEdit(
 		document: vscode.TextDocument,
 		dataTransfer: vscode.DataTransfer,
-		token: vscode.CancellationToken,
+		token: vscode.CancellationToken
 	): Promise<{ insertText: vscode.SnippetString; additionalEdit: vscode.WorkspaceEdit } | undefined> {
 		const imageData = await getDroppedImageData(dataTransfer, token);
 		if (!imageData.length || token.isCancellationRequested) {
@@ -133,25 +132,25 @@ class DropOrPasteEditProvider implements vscode.DocumentPasteEditProvider, vscod
 	}
 }
 
-async function getDroppedImageData(
-	dataTransfer: vscode.DataTransfer,
-	token: vscode.CancellationToken,
-): Promise<readonly ImageAttachmentData[]> {
-
+async function getDroppedImageData(dataTransfer: vscode.DataTransfer, token: vscode.CancellationToken): Promise<readonly ImageAttachmentData[]> {
 	// Prefer using image data in the clipboard
-	const files = coalesce(await Promise.all(Array.from(dataTransfer, async ([mimeType, item]): Promise<ImageAttachmentData | undefined> => {
-		if (!imageMimeTypes.has(mimeType)) {
-			return;
-		}
+	const files = coalesce(
+		await Promise.all(
+			Array.from(dataTransfer, async ([mimeType, item]): Promise<ImageAttachmentData | undefined> => {
+				if (!imageMimeTypes.has(mimeType)) {
+					return;
+				}
 
-		const file = item.asFile();
-		if (!file) {
-			return;
-		}
+				const file = item.asFile();
+				if (!file) {
+					return;
+				}
 
-		const data = await file.data();
-		return { fileName: file.name, mimeType, data };
-	})));
+				const data = await file.data();
+				return { fileName: file.name, mimeType, data };
+			})
+		)
+	);
 	if (files.length) {
 		return files;
 	}
@@ -172,15 +171,17 @@ async function getDroppedImageData(
 			}
 		}
 
-		const entries = await Promise.all(uris.map(async (uri) => {
-			const mimeType = getImageMimeType(uri);
-			if (!mimeType) {
-				return;
-			}
+		const entries = await Promise.all(
+			uris.map(async uri => {
+				const mimeType = getImageMimeType(uri);
+				if (!mimeType) {
+					return;
+				}
 
-			const data = await vscode.workspace.fs.readFile(uri);
-			return { fileName: basename(uri.fsPath), mimeType, data };
-		}));
+				const data = await vscode.workspace.fs.readFile(uri);
+				return { fileName: basename(uri.fsPath), mimeType, data };
+			})
+		);
 
 		return coalesce(entries);
 	}
@@ -224,8 +225,8 @@ function encodeBase64(buffer: Uint8Array, padded = true, urlSafe = false) {
 		const c = buffer[i + 2];
 
 		output += dictionary[a >>> 2];
-		output += dictionary[(a << 4 | b >>> 4) & 0b111111];
-		output += dictionary[(b << 2 | c >>> 6) & 0b111111];
+		output += dictionary[((a << 4) | (b >>> 4)) & 0b111111];
+		output += dictionary[((b << 2) | (c >>> 6)) & 0b111111];
 		output += dictionary[c & 0b111111];
 	}
 
@@ -233,19 +234,22 @@ function encodeBase64(buffer: Uint8Array, padded = true, urlSafe = false) {
 		const a = buffer[i + 0];
 		output += dictionary[a >>> 2];
 		output += dictionary[(a << 4) & 0b111111];
-		if (padded) { output += '=='; }
+		if (padded) {
+			output += '==';
+		}
 	} else if (remainder === 2) {
 		const a = buffer[i + 0];
 		const b = buffer[i + 1];
 		output += dictionary[a >>> 2];
-		output += dictionary[(a << 4 | b >>> 4) & 0b111111];
+		output += dictionary[((a << 4) | (b >>> 4)) & 0b111111];
 		output += dictionary[(b << 2) & 0b111111];
-		if (padded) { output += '='; }
+		if (padded) {
+			output += '=';
+		}
 	}
 
 	return output;
 }
-
 
 interface ImageAttachmentData {
 	readonly fileName: string;
@@ -255,7 +259,7 @@ interface ImageAttachmentData {
 
 function buildAttachment(
 	cell: vscode.NotebookCell,
-	attachments: readonly ImageAttachmentData[],
+	attachments: readonly ImageAttachmentData[]
 ): { metadata: { [key: string]: any }; filenames: string[] } | undefined {
 	const cellMetadata = { ...cell.metadata };
 	const tempFilenames: string[] = [];
@@ -276,9 +280,11 @@ function buildAttachment(
 		let tempFilename = filenameWithoutExt + fileExt;
 		for (let appendValue = 2; cellMetadata.attachments[tempFilename]; appendValue++) {
 			const objEntries = Object.entries(cellMetadata.attachments[tempFilename]);
-			if (objEntries.length) { // check that mime:b64 are present
+			if (objEntries.length) {
+				// check that mime:b64 are present
 				const [mime, attachmentb64] = objEntries[0];
-				if (mime === attachment.mimeType && attachmentb64 === b64) { // checking if filename can be reused, based on comparison of image data
+				if (mime === attachment.mimeType && attachmentb64 === b64) {
+					// checking if filename can be reused, based on comparison of image data
 					break;
 				} else {
 					tempFilename = filenameWithoutExt.concat(`-${appendValue}`) + fileExt;
@@ -292,7 +298,7 @@ function buildAttachment(
 
 	return {
 		metadata: cellMetadata,
-		filenames: tempFilenames,
+		filenames: tempFilenames
 	};
 }
 
@@ -301,17 +307,11 @@ export function notebookImagePasteSetup(): vscode.Disposable {
 	return vscode.Disposable.from(
 		vscode.languages.registerDocumentPasteEditProvider(JUPYTER_NOTEBOOK_MARKDOWN_SELECTOR, provider, {
 			providedPasteEditKinds: [DropOrPasteEditProvider.kind],
-			pasteMimeTypes: [
-				MimeType.png,
-				MimeType.uriList,
-			],
+			pasteMimeTypes: [MimeType.png, MimeType.uriList]
 		}),
 		vscode.languages.registerDocumentDropEditProvider(JUPYTER_NOTEBOOK_MARKDOWN_SELECTOR, provider, {
 			providedDropEditKinds: [DropOrPasteEditProvider.kind],
-			dropMimeTypes: [
-				...Object.values(imageExtToMime),
-				MimeType.uriList,
-			],
+			dropMimeTypes: [...Object.values(imageExtToMime), MimeType.uriList]
 		})
 	);
 }

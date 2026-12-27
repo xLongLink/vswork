@@ -334,10 +334,17 @@ async function copyDirectory(source: string, target: string): Promise<void> {
 }
 
 async function writeInferenceModel(versionDirectory: string, version: number): Promise<void> {
-	await fs.writeFile(join(versionDirectory, INFERENCE_MODEL_FILE), JSON.stringify({
-		Name: `${MODEL_VARIANT}:${version}`,
-		PromptTemplate: null,
-	}, undefined, 2));
+	await fs.writeFile(
+		join(versionDirectory, INFERENCE_MODEL_FILE),
+		JSON.stringify(
+			{
+				Name: `${MODEL_VARIANT}:${version}`,
+				PromptTemplate: null
+			},
+			undefined,
+			2
+		)
+	);
 }
 
 async function findNamedFiles(root: string, name: string): Promise<string[]> {

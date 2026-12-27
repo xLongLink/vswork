@@ -13,9 +13,21 @@ import { IsWebContext } from '../../../../platform/contextkey/common/contextkeys
 import { ExtensionsLocalizedLabel } from '../../../../platform/extensionManagement/common/extensionManagement.js';
 import { IAICustomizationItemsModel, ItemsModelSection } from '../../chat/browser/aiCustomization/aiCustomizationItemsModel.js';
 import { ILanguageModelToolsService } from '../../chat/common/tools/languageModelToolsService.js';
-import { AGENT_HOST_COPILOT_CLI_SESSION_TYPE, countEnabledCustomizationTools, IAgentHostToolSetEnablementService } from '../../chat/browser/agentSessions/agentHost/agentHostToolSetEnablementService.js';
+import {
+	AGENT_HOST_COPILOT_CLI_SESSION_TYPE,
+	countEnabledCustomizationTools,
+	IAgentHostToolSetEnablementService
+} from '../../chat/browser/agentSessions/agentHost/agentHostToolSetEnablementService.js';
 import { getCustomizationToolSets } from '../../chat/browser/agentSessions/agentHost/copilotCliBuiltinToolSet.js';
-import { agentIcon, instructionsIcon, mcpServerIcon, pluginIcon, skillIcon, hookIcon, toolsIcon } from '../../chat/browser/aiCustomization/aiCustomizationIcons.js';
+import {
+	agentIcon,
+	instructionsIcon,
+	mcpServerIcon,
+	pluginIcon,
+	skillIcon,
+	hookIcon,
+	toolsIcon
+} from '../../chat/browser/aiCustomization/aiCustomizationIcons.js';
 import { extensionsViewIcon } from '../../extensions/browser/extensionsIcons.js';
 import { VIEWLET_ID as EXTENSIONS_VIEWLET_ID } from '../../extensions/common/extensions.js';
 import { getEnabledViewContainerContextKey } from '../../../common/contextkeys.js';
@@ -34,7 +46,7 @@ export interface ICustomizationItemConfig {
 	readonly id: string;
 	readonly label: string;
 	readonly icon: ThemeIcon;
-	readonly section?: typeof AICustomizationManagementSection[keyof typeof AICustomizationManagementSection];
+	readonly section?: (typeof AICustomizationManagementSection)[keyof typeof AICustomizationManagementSection];
 	/** If set, count comes from `IAICustomizationItemsModel.getCount(modelSection)`. */
 	readonly modelSection?: ItemsModelSection;
 	readonly isMcp?: boolean;
@@ -64,7 +76,7 @@ export function readCustomizationCount(
 	itemsModel: IAICustomizationItemsModel,
 	mcpServerCountService: IAICustomizationMcpServerCountService,
 	toolsService: ILanguageModelToolsService,
-	toolEnablementService: IAgentHostToolSetEnablementService,
+	toolEnablementService: IAgentHostToolSetEnablementService
 ): number {
 	if (config.modelSection) {
 		return itemsModel.getCount(config.modelSection).read(reader);
@@ -88,7 +100,7 @@ export function readTotalCustomizationCount(
 	mcpServerCountService: IAICustomizationMcpServerCountService,
 	toolsService: ILanguageModelToolsService,
 	toolEnablementService: IAgentHostToolSetEnablementService,
-	harnessService: ICustomizationHarnessService,
+	harnessService: ICustomizationHarnessService
 ): number {
 	let total = 0;
 	for (const config of readVisibleCustomizationConfigs(harnessService, reader)) {
@@ -111,15 +123,24 @@ export function observeCustomizationCount(
 	agentHostCustomizationService: IAgentHostCustomizationService,
 	readConfigs: (reader: IReader) => readonly ICustomizationItemConfig[],
 	readCount: (config: ICustomizationItemConfig, reader: IReader) => number,
-	render: (count: number, animate: boolean) => void,
+	render: (count: number, animate: boolean) => void
 ): IDisposable {
 	return autorun(reader => {
 		const session = harnessService.activeSessionResource.read(reader);
 		harnessService.activeHarness.read(reader);
 		const configs = readConfigs(reader);
 		let loaded = false;
-		reader.store.add(autorun(reader => render(configs.reduce((total, config) => total + readCount(config, reader), 0), loaded)));
-		const sections = configs.flatMap(config => config.modelSection ? [config.modelSection] : config.isPlugins ? [AICustomizationManagementSection.Plugins] : []);
+		reader.store.add(
+			autorun(reader =>
+				render(
+					configs.reduce((total, config) => total + readCount(config, reader), 0),
+					loaded
+				)
+			)
+		);
+		const sections = configs.flatMap(config =>
+			config.modelSection ? [config.modelSection] : config.isPlugins ? [AICustomizationManagementSection.Plugins] : []
+		);
 		const includesMcp = configs.some(config => config.isMcp);
 		if (sections.length === 0 && !includesMcp) {
 			loaded = true;
@@ -128,18 +149,20 @@ export function observeCustomizationCount(
 			const token = cancellation.token;
 			reader.store.add(toDisposable(() => cancellation.dispose(true)));
 			// Starting discovery can flush the model's scheduled refresh. Do that outside the observable update.
-			void Promise.resolve().then(async () => {
-				if (token.isCancellationRequested) {
-					return;
-				}
-				await agentHostCustomizationService.whenCustomizationsReady(session, token);
-				if (token.isCancellationRequested) {
-					return;
-				}
-				// The first snapshot can schedule a new section fetch, even for rows without an MCP count.
-				await Promise.all(sections.map(section => itemsModel.whenSectionLoaded(section)));
-				loaded = !token.isCancellationRequested;
-			}).catch(onUnexpectedError);
+			void Promise.resolve()
+				.then(async () => {
+					if (token.isCancellationRequested) {
+						return;
+					}
+					await agentHostCustomizationService.whenCustomizationsReady(session, token);
+					if (token.isCancellationRequested) {
+						return;
+					}
+					// The first snapshot can schedule a new section fetch, even for rows without an MCP count.
+					await Promise.all(sections.map(section => itemsModel.whenSectionLoaded(section)));
+					loaded = !token.isCancellationRequested;
+				})
+				.catch(onUnexpectedError);
 		}
 	});
 }
@@ -147,86 +170,83 @@ export function observeCustomizationCount(
 export const CUSTOMIZATION_ITEMS: ICustomizationItemConfig[] = [
 	{
 		id: 'sessions.customization.plugins',
-		label: localize('plugins', "Plugins"),
+		label: localize('plugins', 'Plugins'),
 		icon: pluginIcon,
 		section: AICustomizationManagementSection.Plugins,
 		isPlugins: true,
-		showWhenReduced: true,
+		showWhenReduced: true
 	},
 	{
 		id: 'sessions.customization.canvases',
-		label: localize('canvases', "Canvases"),
+		label: localize('canvases', 'Canvases'),
 		icon: Codicon.preview,
 		section: AICustomizationManagementSection.Canvases,
-		when: ContextKeyExpr.and(
-			IsWebContext.negate(),
-			ContextKeyExpr.equals(`config.${CanvasesEnabledSettingId}`, true),
-		),
+		when: ContextKeyExpr.and(IsWebContext.negate(), ContextKeyExpr.equals(`config.${CanvasesEnabledSettingId}`, true))
 	},
 	{
 		id: 'sessions.customization.mcpServers',
-		label: localize('mcpServers', "MCP Servers"),
+		label: localize('mcpServers', 'MCP Servers'),
 		icon: mcpServerIcon,
 		section: AICustomizationManagementSection.McpServers,
 		isMcp: true,
-		showWhenReduced: true,
+		showWhenReduced: true
 	},
 	{
 		id: 'sessions.customization.skills',
-		label: localize('skills', "Skills"),
+		label: localize('skills', 'Skills'),
 		icon: skillIcon,
 		section: AICustomizationManagementSection.Skills,
 		modelSection: AICustomizationManagementSection.Skills,
-		showWhenReduced: true,
+		showWhenReduced: true
 	},
 	{
 		id: 'sessions.customization.instructions',
-		label: localize('instructions', "Instructions"),
+		label: localize('instructions', 'Instructions'),
 		icon: instructionsIcon,
 		section: AICustomizationManagementSection.Instructions,
 		modelSection: AICustomizationManagementSection.Instructions,
-		showWhenReduced: true,
+		showWhenReduced: true
 	},
 	{
 		id: 'sessions.customization.agents',
-		label: localize('agents', "Agents"),
+		label: localize('agents', 'Agents'),
 		icon: agentIcon,
 		section: AICustomizationManagementSection.Agents,
-		modelSection: AICustomizationManagementSection.Agents,
+		modelSection: AICustomizationManagementSection.Agents
 	},
 	{
 		id: 'sessions.customization.hooks',
-		label: localize('hooks', "Hooks"),
+		label: localize('hooks', 'Hooks'),
 		icon: hookIcon,
 		section: AICustomizationManagementSection.Hooks,
-		modelSection: AICustomizationManagementSection.Hooks,
+		modelSection: AICustomizationManagementSection.Hooks
 	},
 	{
 		id: 'sessions.customization.tools',
-		label: localize('tools', "Tools"),
+		label: localize('tools', 'Tools'),
 		icon: toolsIcon,
 		section: AICustomizationManagementSection.Tools,
-		isTools: true,
+		isTools: true
 	},
 	{
 		// The ID of Show Extensions in editor windows, so the keybindings that users assign it there apply in the Agents window too.
 		id: EXTENSIONS_VIEWLET_ID,
-		label: localize('extensions', "Extensions"),
+		label: localize('extensions', 'Extensions'),
 		icon: extensionsViewIcon,
 		section: AICustomizationManagementSection.Extensions,
 		when: ContextKeyExpr.equals(`config.${EXTENSIONS_AGENTS_WINDOW_MANAGEMENT}`, true),
 		command: {
-			title: localize2('manageExtensions', "Manage Extensions..."),
+			title: localize2('manageExtensions', 'Manage Extensions...'),
 			category: ExtensionsLocalizedLabel,
 			// Like the Extensions view in editor windows.
 			keybinding: KeyMod.CtrlCmd | KeyMod.Shift | KeyCode.KeyX,
-			enablementContextKey: getEnabledViewContainerContextKey(EXTENSIONS_VIEWLET_ID),
-		},
+			enablementContextKey: getEnabledViewContainerContextKey(EXTENSIONS_VIEWLET_ID)
+		}
 	},
 	{
 		id: 'sessions.customization.harnessSettings',
-		label: localize('harnessSettings', "Codex"),
+		label: localize('harnessSettings', 'Codex'),
 		icon: Codicon.openai,
-		section: AICustomizationManagementSection.HarnessSettings,
-	},
+		section: AICustomizationManagementSection.HarnessSettings
+	}
 ];

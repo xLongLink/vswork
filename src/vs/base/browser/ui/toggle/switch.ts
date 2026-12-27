@@ -30,7 +30,6 @@ export interface ISwitchOptions {
  * reads as part of a form that is submitted later.
  */
 export class Switch extends Disposable {
-
 	private readonly _onChange = this._register(new Emitter<boolean>());
 	/** Fires with the new state when the user flips the switch, not when it is set in code. */
 	readonly onChange: Event<boolean> = this._onChange.event;
@@ -52,25 +51,29 @@ export class Switch extends Disposable {
 		dom.append(this.domNode, dom.$('.monaco-switch-thumb'));
 
 		if (options.title !== false) {
-			this._register(getBaseLayerHoverDelegate().setupDelayedHover(this.domNode, () => ({
-				content: this._title,
-				style: HoverStyle.Pointer,
-			})));
+			this._register(
+				getBaseLayerHoverDelegate().setupDelayedHover(this.domNode, () => ({
+					content: this._title,
+					style: HoverStyle.Pointer
+				}))
+			);
 		}
 
 		this.setAriaLabel(options.ariaLabel, title);
 		this.disabled = !!options.disabled;
 		this._applyState();
 
-		this._register(dom.addDisposableListener(this.domNode, dom.EventType.CLICK, e => {
-			dom.EventHelper.stop(e, true);
-			if (this.domNode.disabled) {
-				return;
-			}
-			this._checked = !this._checked;
-			this._applyState();
-			this._onChange.fire(this._checked);
-		}));
+		this._register(
+			dom.addDisposableListener(this.domNode, dom.EventType.CLICK, e => {
+				dom.EventHelper.stop(e, true);
+				if (this.domNode.disabled) {
+					return;
+				}
+				this._checked = !this._checked;
+				this._applyState();
+				this._onChange.fire(this._checked);
+			})
+		);
 	}
 
 	get checked(): boolean {

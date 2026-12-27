@@ -18,7 +18,6 @@ import { IQuickInputService } from '../../../../platform/quickinput/common/quick
 import { InQuickPickContextKey } from '../../../browser/quickaccess.js';
 
 export class QuickInputService extends BaseQuickInputService {
-
 	private readonly inQuickInputContext = InQuickPickContextKey.bindTo(this.contextKeyService);
 
 	constructor(
@@ -28,7 +27,7 @@ export class QuickInputService extends BaseQuickInputService {
 		@IContextKeyService contextKeyService: IContextKeyService,
 		@IThemeService themeService: IThemeService,
 		@ILayoutService layoutService: ILayoutService,
-		@IOpenerService openerService: IOpenerService,
+		@IOpenerService openerService: IOpenerService
 	) {
 		super(instantiationService, contextKeyService, themeService, layoutService, configurationService, openerService);
 
@@ -44,7 +43,7 @@ export class QuickInputService extends BaseQuickInputService {
 		return super.createController(host, {
 			ignoreFocusOut: () => !this.configurationService.getValue('workbench.quickOpen.closeOnFocusLost'),
 			backKeybindingLabel: () => this.keybindingService.lookupKeybinding('workbench.action.quickInputBack')?.getLabel() || undefined,
-			...options,
+			...options
 		});
 	}
 }

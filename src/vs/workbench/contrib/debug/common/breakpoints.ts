@@ -7,12 +7,11 @@ import { ContextKeyExpr, ContextKeyExpression, IContextKeyService } from '../../
 import { IBreakpointContribution } from './debug.js';
 
 export class Breakpoints {
-
 	private breakpointsWhen: ContextKeyExpression | undefined;
 
 	constructor(
 		private readonly breakpointContribution: IBreakpointContribution,
-		@IContextKeyService private readonly contextKeyService: IContextKeyService,
+		@IContextKeyService private readonly contextKeyService: IContextKeyService
 	) {
 		this.breakpointsWhen = typeof breakpointContribution.when === 'string' ? ContextKeyExpr.deserialize(breakpointContribution.when) : undefined;
 	}

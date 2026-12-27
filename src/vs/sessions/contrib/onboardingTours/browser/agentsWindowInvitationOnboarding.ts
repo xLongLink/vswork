@@ -45,12 +45,17 @@ export class AgentsWindowInvitationOnboarding extends Disposable {
 		@IViewsService private readonly _viewsService: IViewsService,
 		@IChatEntitlementService private readonly _chatEntitlementService: IChatEntitlementService,
 		@ILogService private readonly _logService: ILogService,
-		@IWorkbenchAssignmentService private readonly _assignmentService: IWorkbenchAssignmentService,
+		@IWorkbenchAssignmentService private readonly _assignmentService: IWorkbenchAssignmentService
 	) {
 		super();
 	}
 
-	async runWithHandoff(handoff: () => Promise<void>, resolveSession: () => Promise<ISession | undefined>, token: CancellationToken, revealSession = true): Promise<void> {
+	async runWithHandoff(
+		handoff: () => Promise<void>,
+		resolveSession: () => Promise<ISession | undefined>,
+		token: CancellationToken,
+		revealSession = true
+	): Promise<void> {
 		const cancellation = new CancellationTokenSource(token);
 		const pending = toDisposable(() => cancellation.dispose(true));
 		this._pending.value = pending;
@@ -66,7 +71,12 @@ export class AgentsWindowInvitationOnboarding extends Disposable {
 		}
 	}
 
-	private async _runWithHandoff(handoff: () => Promise<void>, resolveSession: () => Promise<ISession | undefined>, cancellation: CancellationTokenSource, revealSession: boolean): Promise<void> {
+	private async _runWithHandoff(
+		handoff: () => Promise<void>,
+		resolveSession: () => Promise<ISession | undefined>,
+		cancellation: CancellationTokenSource,
+		revealSession: boolean
+	): Promise<void> {
 		const token = cancellation.token;
 		if (token.isCancellationRequested) {
 			return;
@@ -98,19 +108,24 @@ export class AgentsWindowInvitationOnboarding extends Disposable {
 			}
 			const isCurrentSession = () => {
 				const activeSession = this._focusedSessionHostService.focusedHost.get().session.get();
-				return this._sessionsService.navigationRequest.get() === navigationRequest && (revealSession
-					? isEqual(activeSession?.resource, session.resource)
-					: !isSessionCreated(activeSession));
+				return (
+					this._sessionsService.navigationRequest.get() === navigationRequest &&
+					(revealSession ? isEqual(activeSession?.resource, session.resource) : !isSessionCreated(activeSession))
+				);
 			};
 			if (!isCurrentSession()) {
 				return;
 			}
 
 			if (this._chatEntitlementService.entitlement === ChatEntitlement.Unknown) {
-				await raceTimeout(waitForState(this._chatEntitlementService.entitlementObs, entitlement => entitlement !== ChatEntitlement.Unknown, undefined, token), 15_000, () => {
-					cancellation.cancel();
-					this._logService.trace('[AgentsWindowInvitationOnboarding] Timed out waiting for Chat sign-in.');
-				});
+				await raceTimeout(
+					waitForState(this._chatEntitlementService.entitlementObs, entitlement => entitlement !== ChatEntitlement.Unknown, undefined, token),
+					15_000,
+					() => {
+						cancellation.cancel();
+						this._logService.trace('[AgentsWindowInvitationOnboarding] Timed out waiting for Chat sign-in.');
+					}
+				);
 			}
 			if (token.isCancellationRequested || !this._canShow() || !isCurrentSession()) {
 				return;
@@ -118,19 +133,21 @@ export class AgentsWindowInvitationOnboarding extends Disposable {
 
 			let activatedNewSession = false;
 			const configurationChanged = observableSignalFromEvent(this, this._configurationService.onDidChangeConfiguration);
-			store.add(autorun(reader => {
-				configurationChanged.read(reader);
-				this._chatEntitlementService.sentimentObs.read(reader);
-				this._chatEntitlementService.entitlementObs.read(reader);
-				this._sessionsService.navigationRequest.read(reader);
-				isSessionCreated(this._focusedSessionHostService.focusedHost.read(reader).session.read(reader), reader);
-				// Target activation is reported after the owning control starts navigation.
-				queueMicrotask(() => {
-					if (!store.isDisposed && (!this._canShow() || !activatedNewSession && !isCurrentSession())) {
-						cancellation.cancel();
-					}
-				});
-			}));
+			store.add(
+				autorun(reader => {
+					configurationChanged.read(reader);
+					this._chatEntitlementService.sentimentObs.read(reader);
+					this._chatEntitlementService.entitlementObs.read(reader);
+					this._sessionsService.navigationRequest.read(reader);
+					isSessionCreated(this._focusedSessionHostService.focusedHost.read(reader).session.read(reader), reader);
+					// Target activation is reported after the owning control starts navigation.
+					queueMicrotask(() => {
+						if (!store.isDisposed && (!this._canShow() || (!activatedNewSession && !isCurrentSession()))) {
+							cancellation.cancel();
+						}
+					});
+				})
+			);
 			const target = store.add(new MutableDisposable());
 			const openSessionsList = async () => {
 				if (!this._canShow() || !isCurrentSession()) {
@@ -144,23 +161,34 @@ export class AgentsWindowInvitationOnboarding extends Disposable {
 				}
 				view?.setExpanded(true);
 				if (!view?.sessionsControl) {
-					throw new Error(localize('agentsWindowInvitation.listUnavailable', "The sessions list could not be opened. Try again."));
+					throw new Error(localize('agentsWindowInvitation.listUnavailable', 'The sessions list could not be opened. Try again.'));
 				}
 				return view.sessionsControl;
 			};
-			const scenario = createAgentsWindowInvitationTour(getSessionOnboardingTargetId(session), async () => {
-				target.clear();
-				const list = await openSessionsList();
-				if (list) {
-					target.value = list.revealSessionForOnboarding(session);
-				}
-			}, () => raceCancellation(this._resolveCopy(revealSession), token, {}), revealSession ? async () => {
-				await openSessionsList();
-				const activation = resolveOnboardingTarget(mainWindow, 'sessions.newSession.button')?.onDidActivate;
-				if (activation) {
-					store.add(activation(() => { activatedNewSession = true; }));
-				}
-			} : undefined);
+			const scenario = createAgentsWindowInvitationTour(
+				getSessionOnboardingTargetId(session),
+				async () => {
+					target.clear();
+					const list = await openSessionsList();
+					if (list) {
+						target.value = list.revealSessionForOnboarding(session);
+					}
+				},
+				() => raceCancellation(this._resolveCopy(revealSession), token, {}),
+				revealSession
+					? async () => {
+							await openSessionsList();
+							const activation = resolveOnboardingTarget(mainWindow, 'sessions.newSession.button')?.onDidActivate;
+							if (activation) {
+								store.add(
+									activation(() => {
+										activatedNewSession = true;
+									})
+								);
+							}
+						}
+					: undefined
+			);
 			store.add(onboardingScenarioRegistry.register(scenario));
 			const outcome = await this._onboardingService.runScenario(scenario.id, token);
 			if (outcome === OnboardingOutcome.Aborted) {
@@ -178,33 +206,33 @@ export class AgentsWindowInvitationOnboarding extends Disposable {
 	private async _resolveCopy(revealSession: boolean): Promise<IAgentsWindowInvitationTourCopy> {
 		// Resolve afresh for each presentation, without changing a tour already on screen.
 		const fields = revealSession ? ['title', 'description', 'newSessionTitle', 'newSessionDescription'] : ['title', 'description'];
-		const [title, description, newSessionTitle, newSessionDescription] = await Promise.all(fields.map(async field => {
-			const name = `onb.agentsWindowInvitation.${field}`;
-			let value: string | undefined;
-			try {
-				value = await this._assignmentService.getTreatment<string>(name);
-			} catch (error) {
-				if (!isCancellationError(error)) {
-					this._logService.warn(`[AgentsWindowInvitationOnboarding] Failed to resolve ${name} treatment`, error);
+		const [title, description, newSessionTitle, newSessionDescription] = await Promise.all(
+			fields.map(async field => {
+				const name = `onb.agentsWindowInvitation.${field}`;
+				let value: string | undefined;
+				try {
+					value = await this._assignmentService.getTreatment<string>(name);
+				} catch (error) {
+					if (!isCancellationError(error)) {
+						this._logService.warn(`[AgentsWindowInvitationOnboarding] Failed to resolve ${name} treatment`, error);
+					}
+					return undefined;
 				}
+				if (value === undefined || (typeof value === 'string' && value.trim().length > 0)) {
+					return value;
+				}
+				this._logService.warn(`[AgentsWindowInvitationOnboarding] Ignoring invalid ${name} treatment`);
 				return undefined;
-			}
-			if (value === undefined || typeof value === 'string' && value.trim().length > 0) {
-				return value;
-			}
-			this._logService.warn(`[AgentsWindowInvitationOnboarding] Ignoring invalid ${name} treatment`);
-			return undefined;
-		}));
+			})
+		);
 		return { title, description, newSessionTitle, newSessionDescription };
 	}
 
 	private _isEnabled(): boolean {
-		return this._configurationService.getValue<boolean>(ONBOARDING_ENABLED_CONFIG) !== false
-			&& !this._chatEntitlementService.sentiment.hidden;
+		return this._configurationService.getValue<boolean>(ONBOARDING_ENABLED_CONFIG) !== false && !this._chatEntitlementService.sentiment.hidden;
 	}
 
 	private _canShow(): boolean {
-		return this._isEnabled()
-			&& this._chatEntitlementService.entitlement !== ChatEntitlement.Unknown;
+		return this._isEnabled() && this._chatEntitlementService.entitlement !== ChatEntitlement.Unknown;
 	}
 }

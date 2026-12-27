@@ -61,8 +61,27 @@ class TestFileDialogService extends FileDialogService {
 		@ILogService logService: ILogService,
 		@IRemoteAgentService remoteAgentService: IRemoteAgentService
 	) {
-		super(hostService, contextService, historyService, environmentService, instantiationService, configurationService, fileService,
-			openerService, nativeHostService, dialogService, languageService, workspacesService, labelService, pathService, commandService, editorService, codeEditorService, logService, remoteAgentService);
+		super(
+			hostService,
+			contextService,
+			historyService,
+			environmentService,
+			instantiationService,
+			configurationService,
+			fileService,
+			openerService,
+			nativeHostService,
+			dialogService,
+			languageService,
+			workspacesService,
+			labelService,
+			pathService,
+			commandService,
+			editorService,
+			codeEditorService,
+			logService,
+			remoteAgentService
+		);
 	}
 
 	protected override getSimpleFileDialog() {
@@ -75,17 +94,15 @@ class TestFileDialogService extends FileDialogService {
 }
 
 suite('FileDialogService', function () {
-
 	let instantiationService: TestInstantiationService;
 	const disposables = ensureNoDisposablesAreLeakedInTestSuite();
 	const testFile: URI = URI.file('/test/file');
 
 	setup(async function () {
-		disposables.add(instantiationService = workbenchInstantiationService(undefined, disposables));
+		disposables.add((instantiationService = workbenchInstantiationService(undefined, disposables)));
 		const configurationService = new TestConfigurationService();
 		await configurationService.setUserConfiguration('files', { simpleDialog: { enable: true } });
 		instantiationService.stub(IConfigurationService, configurationService);
-
 	});
 
 	test('Local - open/save workspaces availableFilesystems', async function () {
@@ -100,7 +117,7 @@ suite('FileDialogService', function () {
 				assert.strictEqual(options.availableFileSystems[0], Schemas.file);
 				return testFile;
 			}
-			dispose(): void { }
+			dispose(): void {}
 		}
 
 		const dialogService = instantiationService.createInstance(TestFileDialogService, new TestSimpleFileDialog());
@@ -122,13 +139,16 @@ suite('FileDialogService', function () {
 				assert.strictEqual(options.availableFileSystems[0], Schemas.file);
 				return testFile;
 			}
-			dispose(): void { }
+			dispose(): void {}
 		}
 
-		instantiationService.stub(IPathService, new class {
-			defaultUriScheme: string = 'vscode-virtual-test';
-			userHome = async () => URI.file('/user/home');
-		} as IPathService);
+		instantiationService.stub(
+			IPathService,
+			new (class {
+				defaultUriScheme: string = 'vscode-virtual-test';
+				userHome = async () => URI.file('/user/home');
+			})() as IPathService
+		);
 		const dialogService = instantiationService.createInstance(TestFileDialogService, new TestSimpleFileDialog());
 		instantiationService.set(IFileDialogService, dialogService);
 		const workspaceService: IWorkspaceEditingService = disposables.add(instantiationService.createInstance(BrowserWorkspaceEditingService));
@@ -150,18 +170,24 @@ suite('FileDialogService', function () {
 				assert.strictEqual(options.availableFileSystems[1], Schemas.file);
 				return testFile;
 			}
-			dispose(): void { }
+			dispose(): void {}
 		}
 
-		instantiationService.set(IWorkbenchEnvironmentService, new class extends mock<BrowserWorkbenchEnvironmentService>() {
-			override get remoteAuthority() {
-				return 'testRemote';
-			}
-		});
-		instantiationService.stub(IPathService, new class {
-			defaultUriScheme: string = Schemas.vscodeRemote;
-			userHome = async () => URI.file('/user/home');
-		} as IPathService);
+		instantiationService.set(
+			IWorkbenchEnvironmentService,
+			new (class extends mock<BrowserWorkbenchEnvironmentService>() {
+				override get remoteAuthority() {
+					return 'testRemote';
+				}
+			})()
+		);
+		instantiationService.stub(
+			IPathService,
+			new (class {
+				defaultUriScheme: string = Schemas.vscodeRemote;
+				userHome = async () => URI.file('/user/home');
+			})() as IPathService
+		);
 		const dialogService = instantiationService.createInstance(TestFileDialogService, new TestSimpleFileDialog());
 		instantiationService.set(IFileDialogService, dialogService);
 		const workspaceService: IWorkspaceEditingService = disposables.add(instantiationService.createInstance(BrowserWorkspaceEditingService));
@@ -177,18 +203,23 @@ suite('FileDialogService', function () {
 			async showSaveDialog(): Promise<URI | undefined> {
 				return testFile;
 			}
-			dispose(): void { }
+			dispose(): void {}
 		}
-		instantiationService.set(IWorkbenchEnvironmentService, new class extends mock<BrowserWorkbenchEnvironmentService>() {
-			override get remoteAuthority() {
-				return 'testRemote';
-			}
-		});
-		instantiationService.stub(IPathService, new class {
-			defaultUriScheme: string = Schemas.vscodeRemote;
-			userHome = async () => URI.file('/user/home');
-		} as IPathService);
-
+		instantiationService.set(
+			IWorkbenchEnvironmentService,
+			new (class extends mock<BrowserWorkbenchEnvironmentService>() {
+				override get remoteAuthority() {
+					return 'testRemote';
+				}
+			})()
+		);
+		instantiationService.stub(
+			IPathService,
+			new (class {
+				defaultUriScheme: string = Schemas.vscodeRemote;
+				userHome = async () => URI.file('/user/home');
+			})() as IPathService
+		);
 
 		const dialogService = instantiationService.createInstance(TestFileDialogService, new TestSimpleFileDialog());
 		const historyService = instantiationService.get(IHistoryService);
@@ -209,19 +240,22 @@ suite('FileDialogService', function () {
 		instantiationService.stub(IConfigurationService, configurationService);
 
 		const nativeOptions: { open: (string | undefined)[]; save: (string | undefined)[] } = { open: [], save: [] };
-		instantiationService.stub(INativeHostService, new class extends mock<INativeHostService>() {
-			override async showOpenDialog(options: OpenDialogOptions) {
-				nativeOptions.open.push(options.defaultPath);
-				return { canceled: true, filePaths: [] };
-			}
+		instantiationService.stub(
+			INativeHostService,
+			new (class extends mock<INativeHostService>() {
+				override async showOpenDialog(options: OpenDialogOptions) {
+					nativeOptions.open.push(options.defaultPath);
+					return { canceled: true, filePaths: [] };
+				}
 
-			override async showSaveDialog(options: SaveDialogOptions) {
-				nativeOptions.save.push(options.defaultPath);
-				return { canceled: true, filePath: '' };
-			}
-		});
+				override async showSaveDialog(options: SaveDialogOptions) {
+					nativeOptions.save.push(options.defaultPath);
+					return { canceled: true, filePath: '' };
+				}
+			})()
+		);
 
-		const simplifiedDialog = new class implements ISimpleFileDialog {
+		const simplifiedDialog = new (class implements ISimpleFileDialog {
 			showOpenDialog(): Promise<URI[] | undefined> {
 				throw new Error('Unexpected simplified open dialog');
 			}
@@ -230,8 +264,8 @@ suite('FileDialogService', function () {
 				throw new Error('Unexpected simplified save dialog');
 			}
 
-			dispose(): void { }
-		};
+			dispose(): void {}
+		})();
 		const dialogService = instantiationService.createInstance(TestFileDialogService, simplifiedDialog);
 		const defaultFolder = URI.file('/default/folder');
 		const defaultFile = URI.file('/default/file');

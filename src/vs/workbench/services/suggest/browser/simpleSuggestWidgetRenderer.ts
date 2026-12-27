@@ -57,7 +57,6 @@ export interface ISimpleSuggestWidgetFontInfo {
 }
 
 export class SimpleSuggestWidgetItemRenderer implements IListRenderer<SimpleCompletionItem, ISimpleSuggestionTemplateData> {
-
 	private readonly _onDidToggleDetails = new Emitter<void>();
 	readonly onDidToggleDetails: Event<void> = this._onDidToggleDetails.event;
 
@@ -70,7 +69,8 @@ export class SimpleSuggestWidgetItemRenderer implements IListRenderer<SimpleComp
 		private readonly _onDidFontConfigurationChange: Event<void>,
 		@IThemeService private readonly _themeService: IThemeService,
 		@IModelService private readonly _modelService: IModelService,
-		@ILanguageService private readonly _languageService: ILanguageService) { }
+		@ILanguageService private readonly _languageService: ILanguageService
+	) {}
 
 	dispose(): void {
 		this._onDidToggleDetails.dispose();
@@ -149,10 +149,19 @@ export class SimpleSuggestWidgetItemRenderer implements IListRenderer<SimpleComp
 			// special logic for 'file' completion items
 			data.icon.className = 'icon hide';
 			data.iconContainer.className = 'icon hide';
-			const labelClasses = getIconClasses(this._modelService, this._languageService, URI.from({ scheme: 'fake', path: element.textLabel }), FileKind.FILE);
-			const detailClasses = getIconClasses(this._modelService, this._languageService, URI.from({ scheme: 'fake', path: completion.detail }), FileKind.FILE);
+			const labelClasses = getIconClasses(
+				this._modelService,
+				this._languageService,
+				URI.from({ scheme: 'fake', path: element.textLabel }),
+				FileKind.FILE
+			);
+			const detailClasses = getIconClasses(
+				this._modelService,
+				this._languageService,
+				URI.from({ scheme: 'fake', path: completion.detail }),
+				FileKind.FILE
+			);
 			labelOptions.extraClasses = labelClasses.length > detailClasses.length ? labelClasses : detailClasses;
-
 		} else if (completion.kindLabel === 'Folder' && this._themeService.getFileIconTheme().hasFolderIcons) {
 			// special logic for 'folder' completion items
 			data.icon.className = 'icon hide';

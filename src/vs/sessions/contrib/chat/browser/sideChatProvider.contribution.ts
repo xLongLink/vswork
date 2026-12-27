@@ -13,7 +13,13 @@ import { IWorkbenchContribution, registerWorkbenchContribution2, WorkbenchPhase 
 import { IChatWidget, IChatWidgetService } from '../../../../workbench/contrib/chat/browser/chat.js';
 import { isRequestVM } from '../../../../workbench/contrib/chat/common/model/chatViewModel.js';
 import { IChatService } from '../../../../workbench/contrib/chat/common/chatService/chatService.js';
-import { IChatSideChatOrigin, IChatSideChatProvider, IChatSideChatRequestOptions, IChatSideChatSelection, IChatSideChatService } from '../../../../workbench/contrib/chat/common/chatSideChatService.js';
+import {
+	IChatSideChatOrigin,
+	IChatSideChatProvider,
+	IChatSideChatRequestOptions,
+	IChatSideChatSelection,
+	IChatSideChatService
+} from '../../../../workbench/contrib/chat/common/chatSideChatService.js';
 import { IWorkbenchEnvironmentService } from '../../../../workbench/services/environment/common/environmentService.js';
 import { ISessionsService } from '../../../../workbench/contrib/sessions/browser/sessionsService.js';
 import { ISessionsPartService } from '../../../../workbench/services/sessions/browser/sessionsPartService.js';
@@ -28,7 +34,6 @@ const SIDE_CHAT_SOURCE_REVEAL_TIMEOUT = 2_000;
 
 /** Backs shared side chat affordances with the Agents window's session orchestration. */
 export class SessionsSideChatProviderContribution extends Disposable implements IWorkbenchContribution, IChatSideChatProvider {
-
 	static readonly ID = 'sessions.contrib.sideChatProvider';
 
 	// Cached observables avoid recreating deriveds for every rendered chat row.
@@ -45,7 +50,7 @@ export class SessionsSideChatProviderContribution extends Disposable implements 
 		@IChatService private readonly chatService: IChatService,
 		@IChatWidgetService private readonly chatWidgetService: IChatWidgetService,
 		@IUriIdentityService private readonly uriIdentityService: IUriIdentityService,
-		@IWorkbenchEnvironmentService environmentService: IWorkbenchEnvironmentService,
+		@IWorkbenchEnvironmentService environmentService: IWorkbenchEnvironmentService
 	) {
 		super();
 
@@ -67,7 +72,19 @@ export class SessionsSideChatProviderContribution extends Disposable implements 
 			throw new Error(`Side chats are not supported for ${sessionResource.toString()}`);
 		}
 		const { session, chatResource, turnId } = source;
-		await createAndSendSideChat(this.sessionsManagementService, this.sessionsService, this.sessionsPartService, this.sessionHostService, this.chatHostOpenerService, session, chatResource, turnId, { query, attachedContext: options?.attachedContext }, selection, options?.includeSourceContext);
+		await createAndSendSideChat(
+			this.sessionsManagementService,
+			this.sessionsService,
+			this.sessionsPartService,
+			this.sessionHostService,
+			this.chatHostOpenerService,
+			session,
+			chatResource,
+			turnId,
+			{ query, attachedContext: options?.attachedContext },
+			selection,
+			options?.includeSourceContext
+		);
 	}
 
 	/** Observes the source metadata for a side chat. */
@@ -90,7 +107,7 @@ export class SessionsSideChatProviderContribution extends Disposable implements 
 					sourceSessionResource: origin.parentChat,
 					sourceTurnId: origin.turnId,
 					sourceTitle: sourceChat?.title.read(reader),
-					selection: origin.selection ? { text: origin.selection.text } : undefined,
+					selection: origin.selection ? { text: origin.selection.text } : undefined
 				};
 			});
 			this._sideChatOrigins.set(sessionResource, sideChatOrigin);
@@ -156,7 +173,6 @@ export class SessionsSideChatProviderContribution extends Disposable implements 
 
 	private _resolveSessionChat(sessionResource: URI, reader?: IReader): { session: ISession; chat: IChat } | undefined {
 		for (const session of readPaneSessions(this.sessionsService.slotPanes, reader)) {
-
 			const chats = reader ? session.chats.read(reader) : session.chats.get();
 			const chat = chats.find(chat => this.uriIdentityService.extUri.isEqual(chat.resource, sessionResource));
 			if (chat) {
@@ -180,13 +196,21 @@ export class SessionsSideChatProviderContribution extends Disposable implements 
 			return undefined;
 		}
 		const { session, chat } = found;
-		if (session.status.get() === SessionStatus.Untitled || session.isArchived.get() || !session.capabilities.get().supportsSideChat || chat.interactivity.get() !== ChatInteractivity.Full) {
+		if (
+			session.status.get() === SessionStatus.Untitled ||
+			session.isArchived.get() ||
+			!session.capabilities.get().supportsSideChat ||
+			chat.interactivity.get() !== ChatInteractivity.Full
+		) {
 			return undefined;
 		}
 		const model = this.chatService.getSession(chat.resource);
-		const sourceTurn = model && !model.isReadOnly.get()
-			? sourceTurnId === undefined ? model.getRequests().at(-1) : model.getRequests().find(request => request.id === sourceTurnId)
-			: undefined;
+		const sourceTurn =
+			model && !model.isReadOnly.get()
+				? sourceTurnId === undefined
+					? model.getRequests().at(-1)
+					: model.getRequests().find(request => request.id === sourceTurnId)
+				: undefined;
 		if (!sourceTurn) {
 			return undefined;
 		}

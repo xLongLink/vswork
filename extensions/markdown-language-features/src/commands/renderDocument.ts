@@ -12,13 +12,11 @@ export class RenderDocument implements Command {
 
 	readonly #engine: MarkdownItEngine;
 
-	public constructor(
-		engine: MarkdownItEngine
-	) {
+	public constructor(engine: MarkdownItEngine) {
 		this.#engine = engine;
 	}
 
 	public async execute(document: ITextDocument | string): Promise<string> {
-		return (await (this.#engine.render(document))).html;
+		return (await this.#engine.render(document)).html;
 	}
 }

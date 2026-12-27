@@ -14,7 +14,6 @@ import { ICoordinatesConverter } from '../coordinatesConverter.js';
 import { filterFontDecorations, filterValidationDecorations } from '../config/editorOptions.js';
 
 export class ViewModelDecorations implements IDisposable {
-
 	private readonly editorId: number;
 	private readonly model: ITextModel;
 	private readonly configuration: IEditorConfiguration;
@@ -26,13 +25,27 @@ export class ViewModelDecorations implements IDisposable {
 	private _cachedModelDecorationsResolverViewRange: Range | null;
 	private _cachedWiderModelDecorations: WiderRangeModelDecorations | null;
 
-	constructor(editorId: number, model: ITextModel, configuration: IEditorConfiguration, linesCollection: IViewModelLines, coordinatesConverter: ICoordinatesConverter) {
+	constructor(
+		editorId: number,
+		model: ITextModel,
+		configuration: IEditorConfiguration,
+		linesCollection: IViewModelLines,
+		coordinatesConverter: ICoordinatesConverter
+	) {
 		this.editorId = editorId;
 		this.model = model;
 		this.configuration = configuration;
 		this._linesCollection = linesCollection;
 		const context: IInlineModelDecorationsComputerContext = {
-			getModelDecorations: (viewRange: Range, onlyMinimapDecorations: boolean, onlyMarginDecorations: boolean) => this._linesCollection.getDecorationsInRange(viewRange, this.editorId, filterValidationDecorations(this.configuration.options), filterFontDecorations(this.configuration.options), onlyMinimapDecorations, onlyMarginDecorations)
+			getModelDecorations: (viewRange: Range, onlyMinimapDecorations: boolean, onlyMarginDecorations: boolean) =>
+				this._linesCollection.getDecorationsInRange(
+					viewRange,
+					this.editorId,
+					filterValidationDecorations(this.configuration.options),
+					filterFontDecorations(this.configuration.options),
+					onlyMinimapDecorations,
+					onlyMarginDecorations
+				)
 		};
 		this._inlineDecorationsComputer = new InlineModelDecorationsComputer(context, model, coordinatesConverter);
 		this._cachedModelDecorationsResolver = null;
@@ -72,14 +85,13 @@ export class ViewModelDecorations implements IDisposable {
 	}
 
 	public getDecorationsViewportData(viewRange: Range): IViewDecorationsCollection {
-		let cacheIsValid = (this._cachedModelDecorationsResolver !== null);
-		cacheIsValid = cacheIsValid && (viewRange.equalsRange(this._cachedModelDecorationsResolverViewRange));
+		let cacheIsValid = this._cachedModelDecorationsResolver !== null;
+		cacheIsValid = cacheIsValid && viewRange.equalsRange(this._cachedModelDecorationsResolverViewRange);
 		if (!cacheIsValid) {
 			const modelDecorations = this._getModelDecorationsFromWiderRange(viewRange);
-			this._cachedModelDecorationsResolver = (modelDecorations
+			this._cachedModelDecorationsResolver = modelDecorations
 				? this._inlineDecorationsComputer.getDecorationsFromModelDecorations(viewRange, modelDecorations)
-				: this._inlineDecorationsComputer.getDecorations(viewRange, false, false)
-			);
+				: this._inlineDecorationsComputer.getDecorations(viewRange, false, false);
 			this._cachedModelDecorationsResolverViewRange = viewRange;
 		}
 		return this._cachedModelDecorationsResolver!;
@@ -111,7 +123,12 @@ export class ViewModelDecorations implements IDisposable {
 		const viewportLineCount = viewRange.endLineNumber - viewRange.startLineNumber + 1;
 		const startLineNumber = Math.max(1, viewRange.startLineNumber - viewportLineCount);
 		const endLineNumber = Math.min(this._linesCollection.getViewLineCount(), viewRange.endLineNumber + viewportLineCount);
-		const widerViewRange = new Range(startLineNumber, this._linesCollection.getViewLineMinColumn(startLineNumber), endLineNumber, this._linesCollection.getViewLineMaxColumn(endLineNumber));
+		const widerViewRange = new Range(
+			startLineNumber,
+			this._linesCollection.getViewLineMinColumn(startLineNumber),
+			endLineNumber,
+			this._linesCollection.getViewLineMaxColumn(endLineNumber)
+		);
 		const widerModelRange = this._linesCollection.getDecorationsModelRange(widerViewRange);
 		if (!widerModelRange || !widerModelRange.containsRange(modelRange)) {
 			this._cachedWiderModelDecorations = null;
@@ -122,8 +139,17 @@ export class ViewModelDecorations implements IDisposable {
 		return this._cachedWiderModelDecorations.getDecorationsInRange(modelRange);
 	}
 
-	public getDecorationsOnLine(lineNumber: number, onlyMinimapDecorations: boolean = false, onlyMarginDecorations: boolean = false): IViewDecorationsCollection {
-		const range = new Range(lineNumber, this._linesCollection.getViewLineMinColumn(lineNumber), lineNumber, this._linesCollection.getViewLineMaxColumn(lineNumber));
+	public getDecorationsOnLine(
+		lineNumber: number,
+		onlyMinimapDecorations: boolean = false,
+		onlyMarginDecorations: boolean = false
+	): IViewDecorationsCollection {
+		const range = new Range(
+			lineNumber,
+			this._linesCollection.getViewLineMinColumn(lineNumber),
+			lineNumber,
+			this._linesCollection.getViewLineMaxColumn(lineNumber)
+		);
 		return this._inlineDecorationsComputer.getDecorations(range, onlyMinimapDecorations, onlyMarginDecorations);
 	}
 }
@@ -134,7 +160,6 @@ export class ViewModelDecorations implements IDisposable {
  * without notifying, and which render nothing.
  */
 class WiderRangeModelDecorations {
-
 	private readonly _versionId: number;
 
 	constructor(
@@ -142,7 +167,7 @@ class WiderRangeModelDecorations {
 		private readonly _modelRange: Range,
 		private readonly _modelDecorations: IModelDecoration[],
 		private readonly _filterOutValidation: boolean,
-		private readonly _filterFontDecorations: boolean,
+		private readonly _filterFontDecorations: boolean
 	) {
 		this._versionId = _model.getVersionId();
 	}
@@ -154,10 +179,10 @@ class WiderRangeModelDecorations {
 	 */
 	public covers(modelRange: Range, filterOutValidation: boolean, filterFontDecorations: boolean): boolean {
 		return (
-			this._model.getVersionId() === this._versionId
-			&& filterOutValidation === this._filterOutValidation
-			&& filterFontDecorations === this._filterFontDecorations
-			&& this._modelRange.containsRange(modelRange)
+			this._model.getVersionId() === this._versionId &&
+			filterOutValidation === this._filterOutValidation &&
+			filterFontDecorations === this._filterFontDecorations &&
+			this._modelRange.containsRange(modelRange)
 		);
 	}
 
@@ -167,7 +192,7 @@ class WiderRangeModelDecorations {
 	 */
 	public getDecorationsInRange(modelRange: Range): IModelDecoration[] | null {
 		const { startLineNumber, startColumn, endLineNumber, endColumn } = modelRange;
-		const endsInsideLine = (endColumn < this._model.getLineMaxColumn(endLineNumber));
+		const endsInsideLine = endColumn < this._model.getLineMaxColumn(endLineNumber);
 		const result: IModelDecoration[] = [];
 		for (const decoration of this._modelDecorations) {
 			const range = decoration.range;

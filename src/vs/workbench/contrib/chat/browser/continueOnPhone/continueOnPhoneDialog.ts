@@ -30,7 +30,6 @@ export interface IContinueOnPhoneOptions {
 
 /** Shows a QR code that opens a session in GitHub Mobile. */
 export class ContinueOnPhoneDialog extends Disposable {
-
 	private readonly _dialog: Dialog;
 
 	constructor(
@@ -38,24 +37,33 @@ export class ContinueOnPhoneDialog extends Disposable {
 		@ILayoutService layoutService: ILayoutService,
 		@IKeybindingService keybindingService: IKeybindingService,
 		@IHostService hostService: IHostService,
-		@IOpenerService private readonly _openerService: IOpenerService,
+		@IOpenerService private readonly _openerService: IOpenerService
 	) {
 		super();
 		const slots: { body?: HTMLElement } = {};
-		this._dialog = this._register(new Dialog(
-			layoutService.activeContainer,
-			localize('continueOnPhone.title', "Continue on Mobile"),
-			[],
-			createWorkbenchDialogOptions({
-				type: 'none',
-				alignment: DialogContentsAlignment.Vertical,
-				renderBody: container => { slots.body = container; },
-				extraClasses: ['continue-on-phone-dialog'],
-				// Closes with its title bar's close action, Escape or a click outside.
-				disableDefaultAction: true,
-				closeOnClickOutside: true,
-			}, keybindingService, layoutService, hostService),
-		));
+		this._dialog = this._register(
+			new Dialog(
+				layoutService.activeContainer,
+				localize('continueOnPhone.title', 'Continue on Mobile'),
+				[],
+				createWorkbenchDialogOptions(
+					{
+						type: 'none',
+						alignment: DialogContentsAlignment.Vertical,
+						renderBody: container => {
+							slots.body = container;
+						},
+						extraClasses: ['continue-on-phone-dialog'],
+						// Closes with its title bar's close action, Escape or a click outside.
+						disableDefaultAction: true,
+						closeOnClickOutside: true
+					},
+					keybindingService,
+					layoutService,
+					hostService
+				)
+			)
+		);
 		if (slots.body) {
 			this._renderBody(slots.body);
 		}
@@ -69,17 +77,32 @@ export class ContinueOnPhoneDialog extends Disposable {
 	private _renderBody(container: HTMLElement): void {
 		const url = this._options.url.toString(true);
 		const element = append(container, $('.continue-on-phone'));
-		append(element, $('p.continue-on-phone-description', undefined, localize('continueOnPhone.description', "Scan with your phone or tablet to open this session in the GitHub mobile app.")));
+		append(
+			element,
+			$(
+				'p.continue-on-phone-description',
+				undefined,
+				localize('continueOnPhone.description', 'Scan with your phone or tablet to open this session in the GitHub mobile app.')
+			)
+		);
 
 		// The link is not shown: screen readers read it from the code's label.
-		const qr = append(element, $('.continue-on-phone-qr', {
-			role: 'img',
-			'aria-label': localize('continueOnPhone.qrLabel', "QR code for {0}", url),
-		}));
+		const qr = append(
+			element,
+			$('.continue-on-phone-qr', {
+				role: 'img',
+				'aria-label': localize('continueOnPhone.qrLabel', 'QR code for {0}', url)
+			})
+		);
 		qr.appendChild(renderQrCodeSvg(encodeQrCode(url)));
 
 		const hint = append(element, $('p.continue-on-phone-hint', undefined, localize('continueOnPhone.noApp', "Don't have the app?"), $('br')));
-		const download = localize({ key: 'continueOnPhone.download', comment: ['{Locked="]({0})"}', '{Locked="]({1})"}'] }, "[Download for iOS]({0}) or [Android]({1})", APP_STORE_URL, GOOGLE_PLAY_URL);
+		const download = localize(
+			{ key: 'continueOnPhone.download', comment: ['{Locked="]({0})"}', '{Locked="]({1})"}'] },
+			'[Download for iOS]({0}) or [Android]({1})',
+			APP_STORE_URL,
+			GOOGLE_PLAY_URL
+		);
 		for (const node of parseLinkedText(download).nodes) {
 			if (typeof node === 'string') {
 				append(hint, node);
@@ -91,10 +114,12 @@ export class ContinueOnPhoneDialog extends Disposable {
 
 	private _appendLink(container: HTMLElement, label: string, href: string): void {
 		const link = append(container, $<HTMLAnchorElement>('a', { href }, label));
-		this._register(addDisposableListener(link, EventType.CLICK, e => {
-			e.preventDefault();
-			this._openerService.open(URI.parse(href), { openExternal: true });
-		}));
+		this._register(
+			addDisposableListener(link, EventType.CLICK, e => {
+				e.preventDefault();
+				this._openerService.open(URI.parse(href), { openExternal: true });
+			})
+		);
 	}
 }
 

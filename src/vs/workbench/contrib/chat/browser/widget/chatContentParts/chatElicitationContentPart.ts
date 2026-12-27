@@ -42,7 +42,7 @@ export class ChatElicitationContentPart extends Disposable implements IChatConte
 		@IContextKeyService private readonly contextKeyService: IContextKeyService,
 		@IKeybindingService private readonly keybindingService: IKeybindingService,
 		@ILanguageModelToolsService private readonly languageModelToolsService: ILanguageModelToolsService,
-		@IChatToolRiskAssessmentService private readonly riskAssessmentService: IChatToolRiskAssessmentService,
+		@IChatToolRiskAssessmentService private readonly riskAssessmentService: IChatToolRiskAssessmentService
 	) {
 		super();
 
@@ -64,29 +64,35 @@ export class ChatElicitationContentPart extends Disposable implements IChatConte
 				buttons.push({ label: elicitation.rejectButtonLabel, data: false, isSecondary: true });
 			}
 
-			this._register(autorun(reader => {
-				if (elicitation.isHidden?.read(reader)) {
-					this.domNode.remove();
-				}
-			}));
+			this._register(
+				autorun(reader => {
+					if (elicitation.isHidden?.read(reader)) {
+						this.domNode.remove();
+					}
+				})
+			);
 
 			const hasElicitationKey = ChatContextKeys.Editing.hasElicitationRequest.bindTo(this.contextKeyService);
-			this._register(autorun(reader => {
-				hasElicitationKey.set(elicitation.state.read(reader) === ElicitationState.Pending);
-			}));
+			this._register(
+				autorun(reader => {
+					hasElicitationKey.set(elicitation.state.read(reader) === ElicitationState.Pending);
+				})
+			);
 			this._register(toDisposable(() => hasElicitationKey.reset()));
 
 			this.chatAccessibilityService.acceptElicitation(elicitation);
 		}
 
-		const confirmationWidget = this._register(this.instantiationService.createInstance(ChatConfirmationWidget, context, {
-			title: elicitation.title,
-			subtitle: elicitation.subtitle,
-			buttons,
-			message: this.getMessageToRender(elicitation),
-			footerBanner: this._createRiskBadge(elicitation),
-			toolbarData: { partType: 'elicitation', partSource: elicitation.source?.type, arg: elicitation },
-		}));
+		const confirmationWidget = this._register(
+			this.instantiationService.createInstance(ChatConfirmationWidget, context, {
+				title: elicitation.title,
+				subtitle: elicitation.subtitle,
+				buttons,
+				message: this.getMessageToRender(elicitation),
+				footerBanner: this._createRiskBadge(elicitation),
+				toolbarData: { partType: 'elicitation', partSource: elicitation.source?.type, arg: elicitation }
+			})
+		);
 		this._confirmWidget = confirmationWidget;
 		confirmationWidget.setShowButtons(elicitation.kind === 'elicitation2' && elicitation.state.get() === ElicitationState.Pending);
 		const keepActions = elicitation.kind === 'elicitation2' && elicitation.keepActionsWhilePending === true;
@@ -94,30 +100,32 @@ export class ChatElicitationContentPart extends Disposable implements IChatConte
 			this._register(autorun(reader => confirmationWidget.setShowButtons(elicitation.state.read(reader) === ElicitationState.Pending)));
 		}
 
-		this._register(confirmationWidget.onDidClick(async ({ button: e }) => {
-			if (elicitation.kind !== 'elicitation2') {
-				return;
-			}
+		this._register(
+			confirmationWidget.onDidClick(async ({ button: e }) => {
+				if (elicitation.kind !== 'elicitation2') {
+					return;
+				}
 
-			let result: boolean | IAction | undefined;
-			if (typeof e.data === 'boolean' && e.data === true) {
-				result = e.data;
-			} else if (e.data && typeof e.data === 'object' && 'run' in e.data && 'label' in e.data) {
-				result = e.data as IAction;
-			} else {
-				result = undefined;
-			}
-			if (result !== undefined) {
-				await elicitation.accept(result);
-			} else if (elicitation.reject) {
-				await elicitation.reject();
-			}
+				let result: boolean | IAction | undefined;
+				if (typeof e.data === 'boolean' && e.data === true) {
+					result = e.data;
+				} else if (e.data && typeof e.data === 'object' && 'run' in e.data && 'label' in e.data) {
+					result = e.data as IAction;
+				} else {
+					result = undefined;
+				}
+				if (result !== undefined) {
+					await elicitation.accept(result);
+				} else if (elicitation.reject) {
+					await elicitation.reject();
+				}
 
-			if (!keepActions) {
-				confirmationWidget.setShowButtons(false);
-			}
-			confirmationWidget.updateMessage(this.getMessageToRender(elicitation));
-		}));
+				if (!keepActions) {
+					confirmationWidget.setShowButtons(false);
+				}
+				confirmationWidget.updateMessage(this.getMessageToRender(elicitation));
+			})
+		);
 
 		this.domNode = confirmationWidget.domNode;
 		this.domNode.tabIndex = 0;
@@ -140,7 +148,8 @@ export class ChatElicitationContentPart extends Disposable implements IChatConte
 			return undefined;
 		}
 		const { toolId, parameters } = elicitation.riskAssessment;
-		return createToolRiskBadge(this._store, this.instantiationService, this.riskAssessmentService, this.languageModelToolsService, toolId, parameters)?.domNode;
+		return createToolRiskBadge(this._store, this.instantiationService, this.riskAssessmentService, this.languageModelToolsService, toolId, parameters)
+			?.domNode;
 	}
 
 	hasSameContent(other: IChatProgressRenderableResponseContent): boolean {

@@ -16,7 +16,10 @@ import { ISessionWorkspacesService } from '../../../../services/sessions/common/
 import { IChatWindowComposerInit } from '../chatEditor/chatWindowComposer.js';
 
 /** The folders new-session composers create sessions in, besides the folder each aims at, and how they show them. */
-export type IEditorWindowComposerFolderOptions = Pick<IChatWindowComposerInit, 'allowedFolders' | 'getFolderPresentation' | 'allowedWorkspace' | 'offersNewWorktree' | 'offersQuickChat'> & {
+export type IEditorWindowComposerFolderOptions = Pick<
+	IChatWindowComposerInit,
+	'allowedFolders' | 'getFolderPresentation' | 'allowedWorkspace' | 'offersNewWorktree' | 'offersQuickChat'
+> & {
 	/**
 	 * Whether `uri` is the allowed folder `folder`, also by another form of it, such as the real path of a folder that is
 	 * offered by a link. Without it, they are the same only by their URIs.
@@ -74,7 +77,6 @@ export interface IEditorWindowComposerFoldersService {
 }
 
 export class EditorWindowComposerFoldersService implements IEditorWindowComposerFoldersService {
-
 	declare readonly _serviceBrand: undefined;
 
 	private readonly _composers = new Set<{ readonly composer: IEditorWindowRetargetableComposer }>();
@@ -88,21 +90,34 @@ export class EditorWindowComposerFoldersService implements IEditorWindowComposer
 	constructor(
 		@IWorkspaceContextService workspaceContextService: IWorkspaceContextService,
 		@IAgentsModeService agentsModeService: IAgentsModeService,
-		@ISessionWorkspacesService sessionWorkspacesService: ISessionWorkspacesService,
+		@ISessionWorkspacesService sessionWorkspacesService: ISessionWorkspacesService
 	) {
-		const windowFolders = observableFromEvent(this, workspaceContextService.onDidChangeWorkspaceFolders, () => workspaceContextService.getWorkspace().folders.map(folder => folder.uri));
+		const windowFolders = observableFromEvent(this, workspaceContextService.onDidChangeWorkspaceFolders, () =>
+			workspaceContextService.getWorkspace().folders.map(folder => folder.uri)
+		);
 		// One observable for all: leaving the mode announces the new scope before the mode, which read apart would offer the
 		// window's new scope, such as the file of a multi-root workspace, as the mode's folder for a moment
 		const workbench = observableFromEventOpts(
-			{ owner: this, equalsFn: (a, b) => a.agentsMode === b.agentsMode && extUri.isEqual(a.scope, b.scope) && extUri.isEqual(a.ownFolder, b.ownFolder) && extUri.isEqual(a.ownWorkspaceFile, b.ownWorkspaceFile) },
-			Event.any<unknown>(workspaceContextService.onDidChangeWorkbenchScope, workspaceContextService.onDidChangeWorkbenchMode, agentsModeService.onDidChange),
+			{
+				owner: this,
+				equalsFn: (a, b) =>
+					a.agentsMode === b.agentsMode &&
+					extUri.isEqual(a.scope, b.scope) &&
+					extUri.isEqual(a.ownFolder, b.ownFolder) &&
+					extUri.isEqual(a.ownWorkspaceFile, b.ownWorkspaceFile)
+			},
+			Event.any<unknown>(
+				workspaceContextService.onDidChangeWorkbenchScope,
+				workspaceContextService.onDidChangeWorkbenchMode,
+				agentsModeService.onDidChange
+			),
 			() => {
 				const agentsMode = workspaceContextService.getWorkbenchMode() === WorkbenchMode.Agents;
 				return {
 					scope: workspaceContextService.getWorkbenchScope(),
 					agentsMode,
 					ownFolder: agentsMode ? agentsModeService.windowFolders.at(0) : undefined,
-					ownWorkspaceFile: agentsMode ? getAgentsModeWindowWorkspaceFile(agentsModeService) : undefined,
+					ownWorkspaceFile: agentsMode ? getAgentsModeWindowWorkspaceFile(agentsModeService) : undefined
 				};
 			}
 		);
@@ -122,7 +137,7 @@ export class EditorWindowComposerFoldersService implements IEditorWindowComposer
 				return [];
 			}
 			const provided = this._providedOptions.read(reader);
-			return provided ? provided.allowedFolders?.read(reader) ?? [] : windowFolders.read(reader);
+			return provided ? (provided.allowedFolders?.read(reader) ?? []) : windowFolders.read(reader);
 		});
 		this._options = {
 			allowedFolders,
@@ -143,7 +158,7 @@ export class EditorWindowComposerFoldersService implements IEditorWindowComposer
 			// In the Agents mode the composers also offer a chat without a workspace beside the window's own workspace, as the
 			// Agents window's do
 			offersQuickChat: derived(this, reader => workbench.read(reader).agentsMode),
-			getFolderPresentation: folderUri => this._providedOptions.get()?.getFolderPresentation?.(folderUri),
+			getFolderPresentation: folderUri => this._providedOptions.get()?.getFolderPresentation?.(folderUri)
 		};
 	}
 
@@ -177,6 +192,11 @@ export class EditorWindowComposerFoldersService implements IEditorWindowComposer
 	setComposerFolderOptions(provider: () => IEditorWindowComposerFolderOptions): IDisposable {
 		const registration = { provider };
 		this._providers.set([...this._providers.get(), registration], undefined);
-		return toDisposable(() => this._providers.set(this._providers.get().filter(candidate => candidate !== registration), undefined));
+		return toDisposable(() =>
+			this._providers.set(
+				this._providers.get().filter(candidate => candidate !== registration),
+				undefined
+			)
+		);
 	}
 }

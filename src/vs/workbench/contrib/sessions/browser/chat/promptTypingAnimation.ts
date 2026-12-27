@@ -36,7 +36,7 @@ export function animatePromptTyping(target: IPromptTypingTarget, text: string, d
 		return {
 			result: Promise.resolve({ outcome: 'skipped', didWrite: false }),
 			complete: () => undefined,
-			dispose: () => undefined,
+			dispose: () => undefined
 		};
 	}
 
@@ -63,15 +63,17 @@ export function animatePromptTyping(target: IPromptTypingTarget, text: string, d
 		store.dispose();
 		result.complete({ outcome, didWrite });
 	};
-	store.add(target.onDidChange(() => {
-		if (target.getValue() !== expectedValue) {
-			stop('interrupted', false);
-		}
-	}));
+	store.add(
+		target.onDidChange(() => {
+			if (target.getValue() !== expectedValue) {
+				stop('interrupted', false);
+			}
+		})
+	);
 	const animation: IPromptTypingAnimation = {
 		result: result.p,
 		complete: () => stop('completed', true),
-		dispose: () => stop('cancelled', false),
+		dispose: () => stop('cancelled', false)
 	};
 
 	if (durationMs <= 0) {

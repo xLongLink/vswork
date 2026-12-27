@@ -16,75 +16,81 @@ suite('Voice endpoint', () => {
 	const productService: IProductService = {
 		_serviceBrand: undefined,
 		...product,
-		voiceWsUrl: 'wss://voice.test/voice-code/api/v1/realtime/voice?product=stable',
+		voiceWsUrl: 'wss://voice.test/voice-code/api/v1/realtime/voice?product=stable'
 	};
 
 	test('derives the transcription sibling from the product Voice endpoint', () => {
 		const configurationService = new TestConfigurationService();
 
-		assert.deepStrictEqual({
-			voice: getVoiceWebSocketUrl(configurationService, productService),
-			transcription: getTranscriptionWebSocketUrl(configurationService, productService),
-		}, {
-			voice: 'wss://voice.test/voice-code/api/v1/realtime/voice?product=stable',
-			transcription: 'wss://voice.test/voice-code/api/v1/realtime/transcription?product=stable',
-		});
+		assert.deepStrictEqual(
+			{
+				voice: getVoiceWebSocketUrl(configurationService, productService),
+				transcription: getTranscriptionWebSocketUrl(configurationService, productService)
+			},
+			{
+				voice: 'wss://voice.test/voice-code/api/v1/realtime/voice?product=stable',
+				transcription: 'wss://voice.test/voice-code/api/v1/realtime/transcription?product=stable'
+			}
+		);
 	});
 
 	test('uses a loopback development endpoint and safely replaces its token', () => {
 		const configurationService = new TestConfigurationService({
-			'agents.voice.backendUrl': 'ws://localhost:8000/api/v1/realtime/voice?environment=dev&token=stale',
+			'agents.voice.backendUrl': 'ws://localhost:8000/api/v1/realtime/voice?environment=dev&token=stale'
 		});
 
-		assert.deepStrictEqual({
-			transcription: getTranscriptionWebSocketUrl(configurationService, productService),
-			authenticated: addWebSocketAuthToken('ws://localhost:8000/api/v1/realtime/transcription?environment=dev&token=stale', 'token +/=?'),
-		}, {
-			transcription: 'ws://localhost:8000/api/v1/realtime/transcription?environment=dev&token=stale',
-			authenticated: 'ws://localhost:8000/api/v1/realtime/transcription?environment=dev&token=token+%2B%2F%3D%3F',
-		});
+		assert.deepStrictEqual(
+			{
+				transcription: getTranscriptionWebSocketUrl(configurationService, productService),
+				authenticated: addWebSocketAuthToken('ws://localhost:8000/api/v1/realtime/transcription?environment=dev&token=stale', 'token +/=?')
+			},
+			{
+				transcription: 'ws://localhost:8000/api/v1/realtime/transcription?environment=dev&token=stale',
+				authenticated: 'ws://localhost:8000/api/v1/realtime/transcription?environment=dev&token=token+%2B%2F%3D%3F'
+			}
+		);
 	});
 
 	test('accepts an IPv6 loopback development endpoint', () => {
 		const configurationService = new TestConfigurationService({
-			'agents.voice.backendUrl': 'ws://[::1]:8000/api/v1/realtime/voice',
+			'agents.voice.backendUrl': 'ws://[::1]:8000/api/v1/realtime/voice'
 		});
 
-		assert.strictEqual(
-			getTranscriptionWebSocketUrl(configurationService, productService),
-			'ws://[::1]:8000/api/v1/realtime/transcription',
-		);
+		assert.strictEqual(getTranscriptionWebSocketUrl(configurationService, productService), 'ws://[::1]:8000/api/v1/realtime/transcription');
 	});
 
 	test('keeps a remote Voice Mode override out of the transcription client', () => {
 		const configurationService = new TestConfigurationService({
-			'agents.voice.backendUrl': 'wss://untrusted.example/api/v1/realtime/voice',
+			'agents.voice.backendUrl': 'wss://untrusted.example/api/v1/realtime/voice'
 		});
 
-		assert.deepStrictEqual({
-			voice: getVoiceWebSocketUrl(configurationService, productService),
-			transcription: getTranscriptionWebSocketUrl(configurationService, productService),
-		}, {
-			voice: 'wss://untrusted.example/api/v1/realtime/voice',
-			transcription: 'wss://voice.test/voice-code/api/v1/realtime/transcription?product=stable',
-		});
+		assert.deepStrictEqual(
+			{
+				voice: getVoiceWebSocketUrl(configurationService, productService),
+				transcription: getTranscriptionWebSocketUrl(configurationService, productService)
+			},
+			{
+				voice: 'wss://untrusted.example/api/v1/realtime/voice',
+				transcription: 'wss://voice.test/voice-code/api/v1/realtime/transcription?product=stable'
+			}
+		);
 	});
 
 	test('ignores a malformed development endpoint override', () => {
 		const configurationService = new TestConfigurationService({
-			'agents.voice.backendUrl': 42,
+			'agents.voice.backendUrl': 42
 		});
 
 		assert.strictEqual(
 			getTranscriptionWebSocketUrl(configurationService, productService),
-			'wss://voice.test/voice-code/api/v1/realtime/transcription?product=stable',
+			'wss://voice.test/voice-code/api/v1/realtime/transcription?product=stable'
 		);
 	});
 
 	test('rejects a product endpoint that is not the Voice sibling', () => {
 		const invalidProduct: IProductService = {
 			...productService,
-			voiceWsUrl: 'wss://voice.test/api/v1/other',
+			voiceWsUrl: 'wss://voice.test/api/v1/other'
 		};
 
 		assert.strictEqual(getTranscriptionWebSocketUrl(new TestConfigurationService(), invalidProduct), '');

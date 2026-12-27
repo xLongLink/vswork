@@ -4,7 +4,6 @@
  *--------------------------------------------------------------------------------------------*/
 
 declare module 'vscode' {
-
 	export interface FindFiles2Options {
 		/**
 		 * An array of {@link GlobPattern} that defines files to exclude.

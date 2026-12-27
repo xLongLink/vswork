@@ -11,7 +11,6 @@ import { createDecorator } from '../../../platform/instantiation/common/instanti
 import { ExtHostContext, ExtHostEmbeddingsShape, MainContext, MainThreadEmbeddingsShape } from '../common/extHost.protocol.js';
 import { extHostNamedCustomer, IExtHostContext } from '../../services/extensions/common/extHostCustomers.js';
 
-
 interface IEmbeddingsProvider {
 	provideEmbeddings(input: string[], token: CancellationToken): Promise<{ values: number[] }[]>;
 }
@@ -19,7 +18,6 @@ interface IEmbeddingsProvider {
 const IEmbeddingsService = createDecorator<IEmbeddingsService>('embeddingsService');
 
 interface IEmbeddingsService {
-
 	_serviceBrand: undefined;
 
 	readonly onDidChange: Event<void>;
@@ -68,14 +66,12 @@ class EmbeddingsService implements IEmbeddingsService {
 	}
 }
 
-
 registerSingleton(IEmbeddingsService, EmbeddingsService, InstantiationType.Delayed);
 
 @extHostNamedCustomer(MainContext.MainThreadEmbeddings)
 export class MainThreadEmbeddings implements MainThreadEmbeddingsShape {
-
 	private readonly _store = new DisposableStore();
-	private readonly _providers = this._store.add(new DisposableMap<number>);
+	private readonly _providers = this._store.add(new DisposableMap<number>());
 	private readonly _proxy: ExtHostEmbeddingsShape;
 
 	constructor(
@@ -84,9 +80,11 @@ export class MainThreadEmbeddings implements MainThreadEmbeddingsShape {
 	) {
 		this._proxy = context.getProxy(ExtHostContext.ExtHostEmbeddings);
 
-		this._store.add(embeddingsService.onDidChange((() => {
-			this._proxy.$acceptEmbeddingModels(Array.from(embeddingsService.allProviders));
-		})));
+		this._store.add(
+			embeddingsService.onDidChange(() => {
+				this._proxy.$acceptEmbeddingModels(Array.from(embeddingsService.allProviders));
+			})
+		);
 	}
 
 	dispose(): void {

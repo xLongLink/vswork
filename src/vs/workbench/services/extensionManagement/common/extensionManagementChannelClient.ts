@@ -3,7 +3,22 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { ILocalExtension, IGalleryExtension, InstallOptions, UninstallOptions, Metadata, InstallExtensionResult, InstallExtensionInfo, IProductVersion, UninstallExtensionInfo, DidUninstallExtensionEvent, DidUpdateExtensionMetadata, InstallExtensionEvent, UninstallExtensionEvent, IAllowedExtensionsService } from '../../../../platform/extensionManagement/common/extensionManagement.js';
+import {
+	ILocalExtension,
+	IGalleryExtension,
+	InstallOptions,
+	UninstallOptions,
+	Metadata,
+	InstallExtensionResult,
+	InstallExtensionInfo,
+	IProductVersion,
+	UninstallExtensionInfo,
+	DidUninstallExtensionEvent,
+	DidUpdateExtensionMetadata,
+	InstallExtensionEvent,
+	UninstallExtensionEvent,
+	IAllowedExtensionsService
+} from '../../../../platform/extensionManagement/common/extensionManagement.js';
 import { URI } from '../../../../base/common/uri.js';
 import { ExtensionIdentifier, ExtensionType, IExtensionIdentifier } from '../../../../platform/extensions/common/extensions.js';
 import { ExtensionManagementChannelClient as BaseExtensionManagementChannelClient } from '../../../../platform/extensionManagement/common/extensionManagementIpc.js';
@@ -16,32 +31,43 @@ import { IUriIdentityService } from '../../../../platform/uriIdentity/common/uri
 import { DidChangeProfileEvent, IProfileAwareExtensionManagementService } from './extensionManagement.js';
 import { IProductService } from '../../../../platform/product/common/productService.js';
 
-export abstract class ProfileAwareExtensionManagementChannelClient extends BaseExtensionManagementChannelClient implements IProfileAwareExtensionManagementService {
-
+export abstract class ProfileAwareExtensionManagementChannelClient
+	extends BaseExtensionManagementChannelClient
+	implements IProfileAwareExtensionManagementService
+{
 	private readonly _onDidChangeProfile = this._register(new Emitter<{ readonly added: ILocalExtension[]; readonly removed: ILocalExtension[] }>());
 	readonly onDidChangeProfile = this._onDidChangeProfile.event;
 
 	private readonly _onDidProfileAwareInstallExtensions = this._register(new Emitter<readonly InstallExtensionResult[]>());
-	get onProfileAwareDidInstallExtensions() { return this._onDidProfileAwareInstallExtensions.event; }
+	get onProfileAwareDidInstallExtensions() {
+		return this._onDidProfileAwareInstallExtensions.event;
+	}
 
 	private readonly _onDidProfileAwareUninstallExtension = this._register(new Emitter<DidUninstallExtensionEvent>());
-	get onProfileAwareDidUninstallExtension() { return this._onDidProfileAwareUninstallExtension.event; }
+	get onProfileAwareDidUninstallExtension() {
+		return this._onDidProfileAwareUninstallExtension.event;
+	}
 
 	private readonly _onDidProfileAwareUpdateExtensionMetadata = this._register(new Emitter<DidUpdateExtensionMetadata>());
-	get onProfileAwareDidUpdateExtensionMetadata() { return this._onDidProfileAwareUpdateExtensionMetadata.event; }
+	get onProfileAwareDidUpdateExtensionMetadata() {
+		return this._onDidProfileAwareUpdateExtensionMetadata.event;
+	}
 
-	constructor(channel: IChannel,
+	constructor(
+		channel: IChannel,
 		productService: IProductService,
 		allowedExtensionsService: IAllowedExtensionsService,
 		protected readonly userDataProfileService: IUserDataProfileService,
-		protected readonly uriIdentityService: IUriIdentityService,
+		protected readonly uriIdentityService: IUriIdentityService
 	) {
 		super(channel, productService, allowedExtensionsService);
-		this._register(userDataProfileService.onDidChangeCurrentProfile(e => {
-			if (!this.uriIdentityService.extUri.isEqual(e.previous.extensionsResource, e.profile.extensionsResource)) {
-				e.join(this.whenProfileChanged(e));
-			}
-		}));
+		this._register(
+			userDataProfileService.onDidChangeCurrentProfile(e => {
+				if (!this.uriIdentityService.extUri.isEqual(e.previous.extensionsResource, e.profile.extensionsResource)) {
+					e.join(this.whenProfileChanged(e));
+				}
+			})
+		);
 	}
 
 	protected override async onInstallExtensionEvent(data: InstallExtensionEvent): Promise<void> {
@@ -123,7 +149,11 @@ export abstract class ProfileAwareExtensionManagementChannelClient extends BaseE
 		return super.uninstallExtensions(infos);
 	}
 
-	override async getInstalled(type: ExtensionType | null = null, extensionsProfileResource?: URI, productVersion?: IProductVersion): Promise<ILocalExtension[]> {
+	override async getInstalled(
+		type: ExtensionType | null = null,
+		extensionsProfileResource?: URI,
+		productVersion?: IProductVersion
+	): Promise<ILocalExtension[]> {
 		return super.getInstalled(type, await this.getProfileLocation(extensionsProfileResource), productVersion);
 	}
 
@@ -151,14 +181,20 @@ export abstract class ProfileAwareExtensionManagementChannelClient extends BaseE
 		this._onDidChangeProfile.fire(eventData);
 	}
 
-	protected async switchExtensionsProfile(previousProfileLocation: URI, currentProfileLocation: URI, preserveExtensions?: ExtensionIdentifier[]): Promise<DidChangeProfileEvent> {
+	protected async switchExtensionsProfile(
+		previousProfileLocation: URI,
+		currentProfileLocation: URI,
+		preserveExtensions?: ExtensionIdentifier[]
+	): Promise<DidChangeProfileEvent> {
 		const oldExtensions = await this.getInstalled(ExtensionType.User, previousProfileLocation);
 		const newExtensions = await this.getInstalled(ExtensionType.User, currentProfileLocation);
 		if (preserveExtensions?.length) {
 			const extensionsToInstall: IExtensionIdentifier[] = [];
 			for (const extension of oldExtensions) {
-				if (preserveExtensions.some(id => ExtensionIdentifier.equals(extension.identifier.id, id)) &&
-					!newExtensions.some(e => ExtensionIdentifier.equals(e.identifier.id, extension.identifier.id))) {
+				if (
+					preserveExtensions.some(id => ExtensionIdentifier.equals(extension.identifier.id, id)) &&
+					!newExtensions.some(e => ExtensionIdentifier.equals(e.identifier.id, extension.identifier.id))
+				) {
 					extensionsToInstall.push(extension.identifier);
 				}
 			}
@@ -166,7 +202,12 @@ export abstract class ProfileAwareExtensionManagementChannelClient extends BaseE
 				await this.installExtensionsFromProfile(extensionsToInstall, previousProfileLocation, currentProfileLocation);
 			}
 		}
-		return delta(oldExtensions, newExtensions, (a, b) => compare(`${ExtensionIdentifier.toKey(a.identifier.id)}@${a.manifest.version}`, `${ExtensionIdentifier.toKey(b.identifier.id)}@${b.manifest.version}`));
+		return delta(oldExtensions, newExtensions, (a, b) =>
+			compare(
+				`${ExtensionIdentifier.toKey(a.identifier.id)}@${a.manifest.version}`,
+				`${ExtensionIdentifier.toKey(b.identifier.id)}@${b.manifest.version}`
+			)
+		);
 	}
 
 	protected getProfileLocation(profileLocation: URI): Promise<URI>;

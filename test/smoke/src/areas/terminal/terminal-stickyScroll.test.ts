@@ -16,9 +16,7 @@ export function setup(options?: { skipSuite: boolean }) {
 			app = this.app as Application;
 			terminal = app.workbench.terminal;
 			settingsEditor = app.workbench.settingsEditor;
-			await setTerminalTestSettings(app, [
-				['terminal.integrated.stickyScroll.enabled', 'true']
-			]);
+			await setTerminalTestSettings(app, [['terminal.integrated.stickyScroll.enabled', 'true']]);
 		});
 
 		after(async function () {
@@ -28,12 +26,7 @@ export function setup(options?: { skipSuite: boolean }) {
 		// A polling approach is used to avoid test flakiness. While it's not ideal that this
 		// occurs, the main purpose of the tests is to verify sticky scroll shows and updates,
 		// not edge case race conditions on terminal start up
-		async function checkCommandAndOutput(
-			command: string,
-			exitCode: number,
-			prompt: string = 'Prompt> ',
-			expectedLineCount: number = 1
-		): Promise<void> {
+		async function checkCommandAndOutput(command: string, exitCode: number, prompt: string = 'Prompt> ', expectedLineCount: number = 1): Promise<void> {
 			const data = generateCommandAndOutput(prompt, command, exitCode);
 			await terminal.runCommandWithValue(TerminalCommandIdWithValue.WriteDataToTerminal, data);
 			// Verify line count
@@ -83,12 +76,7 @@ export function setup(options?: { skipSuite: boolean }) {
 }
 
 function generateCommandAndOutput(prompt: string, command: string, exitCode: number): string {
-	return [
-		`${vsc('A')}${prompt}${vsc('B')}${command}`,
-		`\\r\\n${vsc('C')}`,
-		`\\r\\ndata`.repeat(50),
-		`\\r\\n${vsc(`D;${exitCode}`)}`,
-	].join('');
+	return [`${vsc('A')}${prompt}${vsc('B')}${command}`, `\\r\\n${vsc('C')}`, `\\r\\ndata`.repeat(50), `\\r\\n${vsc(`D;${exitCode}`)}`].join('');
 }
 
 function vsc(data: string) {

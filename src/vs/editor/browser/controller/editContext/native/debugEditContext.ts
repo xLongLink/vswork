@@ -74,23 +74,48 @@ export class DebugEditContext {
 	private readonly _oncompositionstartWrapper = new EventListenerWrapper('compositionstart', this);
 	private readonly _oncompositionendWrapper = new EventListenerWrapper('compositionend', this);
 
-	get ontextupdate(): EventHandler | null { return this._ontextupdateWrapper.eventHandler; }
-	set ontextupdate(value: EventHandler | null) { this._ontextupdateWrapper.eventHandler = value; }
-	get ontextformatupdate(): EventHandler | null { return this._ontextformatupdateWrapper.eventHandler; }
-	set ontextformatupdate(value: EventHandler | null) { this._ontextformatupdateWrapper.eventHandler = value; }
-	get oncharacterboundsupdate(): EventHandler | null { return this._oncharacterboundsupdateWrapper.eventHandler; }
-	set oncharacterboundsupdate(value: EventHandler | null) { this._oncharacterboundsupdateWrapper.eventHandler = value; }
-	get oncompositionstart(): EventHandler | null { return this._oncompositionstartWrapper.eventHandler; }
-	set oncompositionstart(value: EventHandler | null) { this._oncompositionstartWrapper.eventHandler = value; }
-	get oncompositionend(): EventHandler | null { return this._oncompositionendWrapper.eventHandler; }
-	set oncompositionend(value: EventHandler | null) { this._oncompositionendWrapper.eventHandler = value; }
-
+	get ontextupdate(): EventHandler | null {
+		return this._ontextupdateWrapper.eventHandler;
+	}
+	set ontextupdate(value: EventHandler | null) {
+		this._ontextupdateWrapper.eventHandler = value;
+	}
+	get ontextformatupdate(): EventHandler | null {
+		return this._ontextformatupdateWrapper.eventHandler;
+	}
+	set ontextformatupdate(value: EventHandler | null) {
+		this._ontextformatupdateWrapper.eventHandler = value;
+	}
+	get oncharacterboundsupdate(): EventHandler | null {
+		return this._oncharacterboundsupdateWrapper.eventHandler;
+	}
+	set oncharacterboundsupdate(value: EventHandler | null) {
+		this._oncharacterboundsupdateWrapper.eventHandler = value;
+	}
+	get oncompositionstart(): EventHandler | null {
+		return this._oncompositionstartWrapper.eventHandler;
+	}
+	set oncompositionstart(value: EventHandler | null) {
+		this._oncompositionstartWrapper.eventHandler = value;
+	}
+	get oncompositionend(): EventHandler | null {
+		return this._oncompositionendWrapper.eventHandler;
+	}
+	set oncompositionend(value: EventHandler | null) {
+		this._oncompositionendWrapper.eventHandler = value;
+	}
 
 	private readonly _listenerMap = new Map<EventListenerOrEventListenerObject, EventListenerOrEventListenerObject>();
 
-	addEventListener<K extends keyof EditContextEventHandlersEventMap>(type: K, listener: (this: GlobalEventHandlers, ev: EditContextEventHandlersEventMap[K]) => void, options?: boolean | AddEventListenerOptions): void;
+	addEventListener<K extends keyof EditContextEventHandlersEventMap>(
+		type: K,
+		listener: (this: GlobalEventHandlers, ev: EditContextEventHandlersEventMap[K]) => void,
+		options?: boolean | AddEventListenerOptions
+	): void;
 	addEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | AddEventListenerOptions): void {
-		if (!listener) { return; }
+		if (!listener) {
+			return;
+		}
 
 		const debugListener = (event: Event) => {
 			if (this._isDebugging) {
@@ -109,7 +134,9 @@ export class DebugEditContext {
 	}
 
 	removeEventListener(type: string, listener: EventListenerOrEventListenerObject | null, options?: boolean | EventListenerOptions | undefined): void {
-		if (!listener) { return; }
+		if (!listener) {
+			return;
+		}
 		const debugListener = this._listenerMap.get(listener);
 		if (debugListener) {
 			this._editContext.removeEventListener(type, debugListener, options);
@@ -225,9 +252,8 @@ class EventListenerWrapper {
 
 	constructor(
 		private readonly _eventType: string,
-		private readonly _target: EventTarget,
-	) {
-	}
+		private readonly _target: EventTarget
+	) {}
 
 	get eventHandler(): EventHandler | null {
 		return this._eventHandler;

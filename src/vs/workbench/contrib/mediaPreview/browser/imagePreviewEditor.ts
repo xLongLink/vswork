@@ -32,17 +32,18 @@ import { reopenInTextEditor } from './mediaPreviewErrors.js';
 
 function isImageViewerViewState(value: unknown): value is IImageViewerViewState {
 	const candidate = value as IImageViewerViewState | undefined;
-	return !!candidate
-		&& (candidate.scale === 'fit' || typeof candidate.scale === 'number')
-		&& typeof candidate.scrollLeft === 'number'
-		&& typeof candidate.scrollTop === 'number';
+	return (
+		!!candidate &&
+		(candidate.scale === 'fit' || typeof candidate.scale === 'number') &&
+		typeof candidate.scrollLeft === 'number' &&
+		typeof candidate.scrollTop === 'number'
+	);
 }
 
 /**
  * Editor pane that previews image files.
  */
 export class ImagePreviewEditor extends EditorPane implements IImageViewerEditorPane {
-
 	static readonly ID = 'workbench.editor.imagePreview';
 
 	private _container: HTMLElement | undefined;
@@ -71,7 +72,7 @@ export class ImagePreviewEditor extends EditorPane implements IImageViewerEditor
 		@IFileService private readonly _fileService: IFileService,
 		@IEditorService private readonly _editorService: IEditorService,
 		@IEditorGroupsService editorGroupsService: IEditorGroupsService,
-		@ITextResourceConfigurationService textResourceConfigurationService: ITextResourceConfigurationService,
+		@ITextResourceConfigurationService textResourceConfigurationService: ITextResourceConfigurationService
 	) {
 		super(ImagePreviewEditor.ID, group, telemetryService, themeService, storageService);
 
@@ -93,7 +94,7 @@ export class ImagePreviewEditor extends EditorPane implements IImageViewerEditor
 		this._container = $('.image-preview-editor');
 		parent.appendChild(this._container);
 
-		const viewer = this._viewer = this._register(this._instantiationService.createInstance(ImageViewer, {}));
+		const viewer = (this._viewer = this._register(this._instantiationService.createInstance(ImageViewer, {})));
 		viewer.element.tabIndex = 0;
 		viewer.element.setAttribute('role', 'img');
 		this._container.appendChild(viewer.element);
@@ -106,17 +107,24 @@ export class ImagePreviewEditor extends EditorPane implements IImageViewerEditor
 		const label = append(message, $('.editor-placeholder-label-container'));
 		label.id = generateUuid();
 		const button = this._register(new Button(append(message, $('.editor-placeholder-buttons-container')), defaultButtonStyles));
-		button.label = localize('mediaPreview.openInTextEditor', "Open in Text Editor");
+		button.label = localize('mediaPreview.openInTextEditor', 'Open in Text Editor');
 		button.element.setAttribute('aria-describedby', label.id);
-		this._register(button.onDidClick(() => {
-			if (this.input) {
-				void reopenInTextEditor(this.input, this._editorService);
-			}
-		}));
+		this._register(
+			button.onDidClick(() => {
+				if (this.input) {
+					void reopenInTextEditor(this.input, this._editorService);
+				}
+			})
+		);
 		this._message = { label, button };
 	}
 
-	override async setInput(input: ImagePreviewEditorInput, options: IEditorOptions | undefined, context: IEditorOpenContext, token: CancellationToken): Promise<void> {
+	override async setInput(
+		input: ImagePreviewEditorInput,
+		options: IEditorOptions | undefined,
+		context: IEditorOpenContext,
+		token: CancellationToken
+	): Promise<void> {
 		this._saveViewState();
 		this._inputDisposables.clear();
 		this._setMessage(undefined);
@@ -126,7 +134,7 @@ export class ImagePreviewEditor extends EditorPane implements IImageViewerEditor
 			return;
 		}
 
-		this._viewer?.element.setAttribute('aria-label', localize('imagePreview.ariaLabel', "Image Preview: {0}", input.getName()));
+		this._viewer?.element.setAttribute('aria-label', localize('imagePreview.ariaLabel', 'Image Preview: {0}', input.getName()));
 
 		const viewState = isImageViewerViewState(options?.viewState) ? options.viewState : this._viewStateMemento.loadEditorState(this.group, input);
 
@@ -200,7 +208,7 @@ export class ImagePreviewEditor extends EditorPane implements IImageViewerEditor
 				this._viewer?.clear();
 				this._objectUrl.clear();
 				this._fileSize = undefined;
-				this._setMessage(localize('imagePreview.gitLfs', "The image is stored with Git LFS and is not available for preview."));
+				this._setMessage(localize('imagePreview.gitLfs', 'The image is stored with Git LFS and is not available for preview.'));
 				this._onDidChangeImageInfo.fire();
 			}
 			return;
@@ -244,7 +252,12 @@ export class ImagePreviewEditor extends EditorPane implements IImageViewerEditor
 	/**
 	 * Shows the image if the load is still current, or an error message if it can't be decoded.
 	 */
-	private async _showImage(loadId: number, input: ImagePreviewEditorInput, content: IFileContent, viewState: IImageViewerViewState | undefined): Promise<void> {
+	private async _showImage(
+		loadId: number,
+		input: ImagePreviewEditorInput,
+		content: IFileContent,
+		viewState: IImageViewerViewState | undefined
+	): Promise<void> {
 		const viewer = this._viewer;
 		if (!viewer || !this._isCurrentLoad(loadId, input)) {
 			return;
@@ -257,7 +270,7 @@ export class ImagePreviewEditor extends EditorPane implements IImageViewerEditor
 			alt: input.getName(),
 			viewState,
 			// Copy the displayed image, even if the file changed since it was loaded
-			data: { mimeType, read: async () => new Uint8Array(await blob.arrayBuffer()) },
+			data: { mimeType, read: async () => new Uint8Array(await blob.arrayBuffer()) }
 		});
 		if (!this._isCurrentLoad(loadId, input)) {
 			URL.revokeObjectURL(url);
@@ -267,7 +280,7 @@ export class ImagePreviewEditor extends EditorPane implements IImageViewerEditor
 		// The previous URL is revoked only now that the new image replaced it
 		this._objectUrl.value = toDisposable(() => URL.revokeObjectURL(url));
 		this._fileSize = content.size;
-		this._setMessage(loaded ? undefined : localize('imagePreview.loadError', "An error occurred while loading the image."));
+		this._setMessage(loaded ? undefined : localize('imagePreview.loadError', 'An error occurred while loading the image.'));
 		this._onDidChangeImageInfo.fire();
 	}
 

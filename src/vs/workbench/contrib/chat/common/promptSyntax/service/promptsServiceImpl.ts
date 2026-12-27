@@ -29,11 +29,57 @@ import { ITelemetryService } from '../../../../../../platform/telemetry/common/t
 import { IUserDataProfileService } from '../../../../../services/userDataProfile/common/userDataProfile.js';
 import { IVariableReference } from '../../chatModes.js';
 import { PromptsConfig } from '../config/config.js';
-import { AGENT_MD_FILENAME, CLAUDE_CONFIG_FOLDER, CLAUDE_LOCAL_MD_FILENAME, CLAUDE_MD_FILENAME, COPILOT_CONFIG_FOLDER, COPILOT_CUSTOM_INSTRUCTIONS_FILENAME, DICTATION_INSTRUCTIONS_FILENAME, getCleanPromptName, getSkillFolderName, GITHUB_CONFIG_FOLDER, IResolvedPromptSourceFolder, isInClaudeRulesFolder, VOICE_INSTRUCTIONS_FILENAME } from '../config/promptFileLocations.js';
+import {
+	AGENT_MD_FILENAME,
+	CLAUDE_CONFIG_FOLDER,
+	CLAUDE_LOCAL_MD_FILENAME,
+	CLAUDE_MD_FILENAME,
+	COPILOT_CONFIG_FOLDER,
+	COPILOT_CUSTOM_INSTRUCTIONS_FILENAME,
+	DICTATION_INSTRUCTIONS_FILENAME,
+	getCleanPromptName,
+	getSkillFolderName,
+	GITHUB_CONFIG_FOLDER,
+	IResolvedPromptSourceFolder,
+	isInClaudeRulesFolder,
+	VOICE_INSTRUCTIONS_FILENAME
+} from '../config/promptFileLocations.js';
 import { PROMPT_LANGUAGE_ID, PromptFileSource, PromptsType, Target, getPromptsTypeForLanguageId } from '../promptTypes.js';
 import { IWorkspaceInstructionFile, PromptFilesLocator } from '../utils/promptFilesLocator.js';
 import { evaluateApplyToPattern, PromptFileParser, ParsedPromptFile, PromptHeaderAttributes } from '../promptFileParser.js';
-import { IAgentInstructions, IAgentSource, IChatPromptSlashCommand, IConfiguredHooksInfo, ICustomAgent, IExtensionPromptPath, ILocalPromptPath, IPluginPromptPath, IBuiltinPromptPath, IPromptPath, IPromptsService, IAgentSkill, IInstructionDiscoveryInfo, IInstructionDiscoveryResult, IInstructionFile, IUserPromptPath, PromptsStorage, IPromptDiscoveryInfo, IPromptFileDiscoveryResult, IPromptSourceFolderResult, ICustomAgentVisibility, IAgentInstructionFile, AgentInstructionFileType, Logger, ISlashCommandDiscoveryInfo, ISlashCommandDiscoveryResult, IAgentDiscoveryInfo, IAgentDiscoveryResult, IHookDiscoveryInfo, IResolvedChatPromptSlashCommand, matchesSessionType } from './promptsService.js';
+import {
+	IAgentInstructions,
+	IAgentSource,
+	IChatPromptSlashCommand,
+	IConfiguredHooksInfo,
+	ICustomAgent,
+	IExtensionPromptPath,
+	ILocalPromptPath,
+	IPluginPromptPath,
+	IBuiltinPromptPath,
+	IPromptPath,
+	IPromptsService,
+	IAgentSkill,
+	IInstructionDiscoveryInfo,
+	IInstructionDiscoveryResult,
+	IInstructionFile,
+	IUserPromptPath,
+	PromptsStorage,
+	IPromptDiscoveryInfo,
+	IPromptFileDiscoveryResult,
+	IPromptSourceFolderResult,
+	ICustomAgentVisibility,
+	IAgentInstructionFile,
+	AgentInstructionFileType,
+	Logger,
+	ISlashCommandDiscoveryInfo,
+	ISlashCommandDiscoveryResult,
+	IAgentDiscoveryInfo,
+	IAgentDiscoveryResult,
+	IHookDiscoveryInfo,
+	IResolvedChatPromptSlashCommand,
+	matchesSessionType
+} from './promptsService.js';
 import { Delayer, Limiter, raceCancellationError } from '../../../../../../base/common/async.js';
 import { Schemas } from '../../../../../../base/common/network.js';
 import { ChatRequestHooks, parseSubagentHooksFromYaml } from '../hookSchema.js';
@@ -50,7 +96,10 @@ import { assertNever } from '../../../../../../base/common/assert.js';
 import { IChatExtensionCustomizationsService } from './chatExtensionCustomizationsService.js';
 import { IAgenticSkillsService } from './agenticSkillsService.js';
 import { readDisabledPromptFiles, storeDisabledPromptFiles } from './disabledPromptFilesStorage.js';
-import { COPILOT_ALLOW_MANAGED_HOOKS_ONLY_CONFIG, COPILOT_STRICT_PLUGIN_ONLY_CUSTOMIZATION_CONFIG } from '../../../../../../platform/policy/common/copilotManagedSettings.js';
+import {
+	COPILOT_ALLOW_MANAGED_HOOKS_ONLY_CONFIG,
+	COPILOT_STRICT_PLUGIN_ONLY_CUSTOMIZATION_CONFIG
+} from '../../../../../../platform/policy/common/copilotManagedSettings.js';
 import { isPromptTypeBlocked, StrictPluginOnlyCustomization } from '../../customizationLockdown.js';
 import { isAgentPluginForceEnabledByPolicy } from '../../plugins/agentPluginEnablement.js';
 import { ChatConfiguration } from '../../constants.js';
@@ -69,7 +118,7 @@ const PROMPT_FILE_DISCOVERY_CONCURRENCY = 10;
  * Provides prompt services.
  */
 export class PromptsService extends Disposable implements IPromptsService {
-	public declare readonly _serviceBrand: undefined;
+	declare public readonly _serviceBrand: undefined;
 
 	/**
 	 * Bounds how many prompt files discovery reads in parallel.
@@ -120,18 +169,20 @@ export class PromptsService extends Disposable implements IPromptsService {
 	 */
 	private readonly cachedInstructions: CachedPromise<IInstructionDiscoveryInfo>;
 	private readonly agentInstructionsWatcher = this._register(new MutableDisposable<IDisposable>());
-	private readonly _onDidChangeAgentInstructions = this._register(new Emitter<void>({
-		onWillAddFirstListener: () => {
-			const store = new DisposableStore();
-			const agentInstructionsUpdatedEvent = this.fileLocator.createAgentInstructionsUpdatedEvent();
-			store.add(agentInstructionsUpdatedEvent);
-			store.add(agentInstructionsUpdatedEvent.event(() => this._onDidChangeAgentInstructions.fire()));
-			this.agentInstructionsWatcher.value = store;
-		},
-		onDidRemoveLastListener: () => {
-			this.agentInstructionsWatcher.clear();
-		}
-	}));
+	private readonly _onDidChangeAgentInstructions = this._register(
+		new Emitter<void>({
+			onWillAddFirstListener: () => {
+				const store = new DisposableStore();
+				const agentInstructionsUpdatedEvent = this.fileLocator.createAgentInstructionsUpdatedEvent();
+				store.add(agentInstructionsUpdatedEvent);
+				store.add(agentInstructionsUpdatedEvent.event(() => this._onDidChangeAgentInstructions.fire()));
+				this.agentInstructionsWatcher.value = store;
+			},
+			onDidRemoveLastListener: () => {
+				this.agentInstructionsWatcher.clear();
+			}
+		})
+	);
 
 	/**
 	 * Synchronous mirror of the names exposed by {@link getPromptSlashCommands},
@@ -177,151 +228,175 @@ export class PromptsService extends Disposable implements IPromptsService {
 		@IAgentPluginService private readonly agentPluginService: IAgentPluginService,
 		@IWorkspaceTrustManagementService private readonly workspaceTrustService: IWorkspaceTrustManagementService,
 		@IChatExtensionCustomizationsService private readonly extensionCustomizations: IChatExtensionCustomizationsService,
-		@IAgenticSkillsService private readonly agenticSkills: IAgenticSkillsService,
+		@IAgenticSkillsService private readonly agenticSkills: IAgenticSkillsService
 	) {
 		super();
 
 		this.fileLocator = this.createPromptFilesLocator();
 
-		this._register(this.modelService.onModelRemoved((model) => {
-			this.cachedParsedPromptFromModels.delete(model.uri);
-		}));
+		this._register(
+			this.modelService.onModelRemoved(model => {
+				this.cachedParsedPromptFromModels.delete(model.uri);
+			})
+		);
 
 		const onDidChangeExtensionPromptFiles = this.extensionCustomizations.onDidChange;
 		const onDidChangeBuiltinPromptFiles = Event.map(this.agenticSkills.onDidChange, () => PromptsType.skill);
 		const onDidChangeBundledPromptFiles = Event.any(this._onDidPluginPromptFilesChange.event, onDidChangeBuiltinPromptFiles);
-		this._register(onDidChangeBundledPromptFiles(type => {
-			this.cachedFileLocations[type]?.refresh();
-		}));
-		const onDidChangeCustomizationLockdown = Event.filter(this.configurationService.onDidChangeConfiguration,
-			e => e.affectsConfiguration(COPILOT_STRICT_PLUGIN_ONLY_CUSTOMIZATION_CONFIG) || e.affectsConfiguration(COPILOT_ALLOW_MANAGED_HOOKS_ONLY_CONFIG));
-		this._register(onDidChangeCustomizationLockdown(() => {
-			this.cachedFileLocations[PromptsType.agent]?.refresh();
-			this.cachedFileLocations[PromptsType.skill]?.refresh();
-			this.cachedFileLocations[PromptsType.hook]?.refresh();
-			this.cachedFileLocations[PromptsType.instructions]?.refresh();
-			this._onDidChangeAgentInstructions.fire();
-		}));
+		this._register(
+			onDidChangeBundledPromptFiles(type => {
+				this.cachedFileLocations[type]?.refresh();
+			})
+		);
+		const onDidChangeCustomizationLockdown = Event.filter(
+			this.configurationService.onDidChangeConfiguration,
+			e => e.affectsConfiguration(COPILOT_STRICT_PLUGIN_ONLY_CUSTOMIZATION_CONFIG) || e.affectsConfiguration(COPILOT_ALLOW_MANAGED_HOOKS_ONLY_CONFIG)
+		);
+		this._register(
+			onDidChangeCustomizationLockdown(() => {
+				this.cachedFileLocations[PromptsType.agent]?.refresh();
+				this.cachedFileLocations[PromptsType.skill]?.refresh();
+				this.cachedFileLocations[PromptsType.hook]?.refresh();
+				this.cachedFileLocations[PromptsType.instructions]?.refresh();
+				this._onDidChangeAgentInstructions.fire();
+			})
+		);
 
 		// Invalidate the cached file location list whenever an extension contribution
 		// or provider for the same type changes (or its `when` re-evaluates).
-		this._register(onDidChangeExtensionPromptFiles(e => {
-			this.cachedFileLocations[e.type]?.refresh();
-		}));
+		this._register(
+			onDidChangeExtensionPromptFiles(e => {
+				this.cachedFileLocations[e.type]?.refresh();
+			})
+		);
 
 		const modelChangeEvent = this._register(new ModelChangeTracker(this.modelService)).onDidPromptChange;
-		this.cachedCustomAgents = this._register(new CachedPromise(
-			(token) => this.computeAgentDiscoveryInfo(token),
-			() => Event.any(
-				this.getFileLocatorEvent(PromptsType.agent),
-				Event.filter(modelChangeEvent, e => e.promptType === PromptsType.agent),
-				Event.filter(this.configurationService.onDidChangeConfiguration, e => e.affectsConfiguration(PromptsConfig.USE_CHAT_HOOKS)),
-				Event.filter(onDidChangeExtensionPromptFiles, e => e.type === PromptsType.agent),
-				Event.filter(onDidChangeBundledPromptFiles, t => t === PromptsType.agent),
-				onDidChangeCustomizationLockdown,
-				this.workspaceTrustService.onDidChangeTrust,
+		this.cachedCustomAgents = this._register(
+			new CachedPromise(
+				token => this.computeAgentDiscoveryInfo(token),
+				() =>
+					Event.any(
+						this.getFileLocatorEvent(PromptsType.agent),
+						Event.filter(modelChangeEvent, e => e.promptType === PromptsType.agent),
+						Event.filter(this.configurationService.onDidChangeConfiguration, e => e.affectsConfiguration(PromptsConfig.USE_CHAT_HOOKS)),
+						Event.filter(onDidChangeExtensionPromptFiles, e => e.type === PromptsType.agent),
+						Event.filter(onDidChangeBundledPromptFiles, t => t === PromptsType.agent),
+						onDidChangeCustomizationLockdown,
+						this.workspaceTrustService.onDidChangeTrust
+					)
 			)
-		));
+		);
 
-		this.cachedSlashCommands = this._register(new CachedPromise(
-			(token) => this.computeSlashCommandDiscoveryInfo(token),
-			() => Event.any(
-				this.getFileLocatorEvent(PromptsType.prompt),
-				this.getFileLocatorEvent(PromptsType.skill),
-				Event.filter(modelChangeEvent, e => e.promptType === PromptsType.prompt),
-				Event.filter(modelChangeEvent, e => e.promptType === PromptsType.skill),
-				Event.filter(onDidChangeExtensionPromptFiles, e => e.type === PromptsType.prompt || e.type === PromptsType.skill),
-				Event.filter(onDidChangeBundledPromptFiles, t => t === PromptsType.prompt || t === PromptsType.skill),
-				onDidChangeCustomizationLockdown),
-		));
-
-		this.cachedSkills = this._register(new CachedPromise(
-			(token) => this.computeSkillDiscovery(token),
-			() => Event.any(
-				this.getFileLocatorEvent(PromptsType.skill),
-				Event.filter(modelChangeEvent, e => e.promptType === PromptsType.skill),
-				Event.filter(onDidChangeExtensionPromptFiles, e => e.type === PromptsType.skill),
-				Event.filter(onDidChangeBundledPromptFiles, t => t === PromptsType.skill),
-				onDidChangeCustomizationLockdown)
-		));
-
-		this.cachedHooks = this._register(new CachedPromise(
-			(token) => this.computeHooks(token),
-			() => Event.any(
-				this.getFileLocatorEvent(PromptsType.hook),
-				Event.filter(this.configurationService.onDidChangeConfiguration, e => e.affectsConfiguration(PromptsConfig.USE_CHAT_HOOKS) || e.affectsConfiguration(PromptsConfig.USE_CLAUDE_HOOKS)),
-				onDidChangeCustomizationLockdown,
-				this._onDidPluginHooksChange.event,
-				Event.filter(onDidChangeBundledPromptFiles, t => t === PromptsType.hook),
-				this.workspaceTrustService.onDidChangeTrust,
+		this.cachedSlashCommands = this._register(
+			new CachedPromise(
+				token => this.computeSlashCommandDiscoveryInfo(token),
+				() =>
+					Event.any(
+						this.getFileLocatorEvent(PromptsType.prompt),
+						this.getFileLocatorEvent(PromptsType.skill),
+						Event.filter(modelChangeEvent, e => e.promptType === PromptsType.prompt),
+						Event.filter(modelChangeEvent, e => e.promptType === PromptsType.skill),
+						Event.filter(onDidChangeExtensionPromptFiles, e => e.type === PromptsType.prompt || e.type === PromptsType.skill),
+						Event.filter(onDidChangeBundledPromptFiles, t => t === PromptsType.prompt || t === PromptsType.skill),
+						onDidChangeCustomizationLockdown
+					)
 			)
-		));
+		);
 
-		this.cachedInstructions = this._register(new CachedPromise(
-			(token) => this.computeInstructionFiles(token),
-			() => Event.any(
-				this.getFileLocatorEvent(PromptsType.instructions),
-				Event.filter(onDidChangeExtensionPromptFiles, e => e.type === PromptsType.instructions),
-				Event.filter(onDidChangeBundledPromptFiles, t => t === PromptsType.instructions),
-				onDidChangeCustomizationLockdown,
+		this.cachedSkills = this._register(
+			new CachedPromise(
+				token => this.computeSkillDiscovery(token),
+				() =>
+					Event.any(
+						this.getFileLocatorEvent(PromptsType.skill),
+						Event.filter(modelChangeEvent, e => e.promptType === PromptsType.skill),
+						Event.filter(onDidChangeExtensionPromptFiles, e => e.type === PromptsType.skill),
+						Event.filter(onDidChangeBundledPromptFiles, t => t === PromptsType.skill),
+						onDidChangeCustomizationLockdown
+					)
 			)
-		));
+		);
 
-		this._register(this.watchPluginPromptFilesForType(
-			PromptsType.prompt,
-			(plugin, reader) => plugin.commands.read(reader),
-		));
-		this._register(this.watchPluginPromptFilesForType(
-			PromptsType.skill,
-			(plugin, reader) => plugin.skills.read(reader),
-		));
-		this._register(this.watchPluginPromptFilesForType(
-			PromptsType.agent,
-			(plugin, reader) => plugin.agents.read(reader),
-		));
-		this._register(this.watchPluginPromptFilesForType(
-			PromptsType.instructions,
-			(plugin, reader) => plugin.instructions.read(reader),
-		));
+		this.cachedHooks = this._register(
+			new CachedPromise(
+				token => this.computeHooks(token),
+				() =>
+					Event.any(
+						this.getFileLocatorEvent(PromptsType.hook),
+						Event.filter(
+							this.configurationService.onDidChangeConfiguration,
+							e => e.affectsConfiguration(PromptsConfig.USE_CHAT_HOOKS) || e.affectsConfiguration(PromptsConfig.USE_CLAUDE_HOOKS)
+						),
+						onDidChangeCustomizationLockdown,
+						this._onDidPluginHooksChange.event,
+						Event.filter(onDidChangeBundledPromptFiles, t => t === PromptsType.hook),
+						this.workspaceTrustService.onDidChangeTrust
+					)
+			)
+		);
 
-		const managedHooksOnly = observableFromEvent(this, onDidChangeCustomizationLockdown,
-			() => this.configurationService.getValue<boolean>(COPILOT_ALLOW_MANAGED_HOOKS_ONLY_CONFIG) === true);
-		const enabledPluginsPolicy = observableFromEvent(this,
+		this.cachedInstructions = this._register(
+			new CachedPromise(
+				token => this.computeInstructionFiles(token),
+				() =>
+					Event.any(
+						this.getFileLocatorEvent(PromptsType.instructions),
+						Event.filter(onDidChangeExtensionPromptFiles, e => e.type === PromptsType.instructions),
+						Event.filter(onDidChangeBundledPromptFiles, t => t === PromptsType.instructions),
+						onDidChangeCustomizationLockdown
+					)
+			)
+		);
+
+		this._register(this.watchPluginPromptFilesForType(PromptsType.prompt, (plugin, reader) => plugin.commands.read(reader)));
+		this._register(this.watchPluginPromptFilesForType(PromptsType.skill, (plugin, reader) => plugin.skills.read(reader)));
+		this._register(this.watchPluginPromptFilesForType(PromptsType.agent, (plugin, reader) => plugin.agents.read(reader)));
+		this._register(this.watchPluginPromptFilesForType(PromptsType.instructions, (plugin, reader) => plugin.instructions.read(reader)));
+
+		const managedHooksOnly = observableFromEvent(
+			this,
+			onDidChangeCustomizationLockdown,
+			() => this.configurationService.getValue<boolean>(COPILOT_ALLOW_MANAGED_HOOKS_ONLY_CONFIG) === true
+		);
+		const enabledPluginsPolicy = observableFromEvent(
+			this,
 			Event.filter(this.configurationService.onDidChangeConfiguration, e => e.affectsConfiguration(ChatConfiguration.EnabledPlugins)),
-			() => this.configurationService.inspect<Record<string, boolean>>(ChatConfiguration.EnabledPlugins).policyValue);
+			() => this.configurationService.inspect<Record<string, boolean>>(ChatConfiguration.EnabledPlugins).policyValue
+		);
 
-		this._register(autorun(reader => {
-			const plugins = this.agentPluginService.plugins.read(reader);
-			const managedHooksOnlyValue = managedHooksOnly.read(reader);
-			const enabledPluginsPolicyValue = enabledPluginsPolicy.read(reader);
-			const hookFiles: IPluginPromptPath[] = [];
-			for (const plugin of plugins) {
-				if (isContributionEnabled(plugin.enablement.read(reader))
-					&& (!managedHooksOnlyValue || isAgentPluginForceEnabledByPolicy(plugin, enabledPluginsPolicyValue))) {
-					for (const hook of plugin.hooks.read(reader)) {
-						hookFiles.push({
-							uri: hook.uri,
-							storage: PromptsStorage.plugin,
-							type: PromptsType.hook,
-							name: getCanonicalPluginCommandId(plugin, hook.originalId),
-							pluginUri: plugin.uri,
-							pluginLabel: plugin.label,
-							source: PromptFileSource.Plugin,
-						});
+		this._register(
+			autorun(reader => {
+				const plugins = this.agentPluginService.plugins.read(reader);
+				const managedHooksOnlyValue = managedHooksOnly.read(reader);
+				const enabledPluginsPolicyValue = enabledPluginsPolicy.read(reader);
+				const hookFiles: IPluginPromptPath[] = [];
+				for (const plugin of plugins) {
+					if (
+						isContributionEnabled(plugin.enablement.read(reader)) &&
+						(!managedHooksOnlyValue || isAgentPluginForceEnabledByPolicy(plugin, enabledPluginsPolicyValue))
+					) {
+						for (const hook of plugin.hooks.read(reader)) {
+							hookFiles.push({
+								uri: hook.uri,
+								storage: PromptsStorage.plugin,
+								type: PromptsType.hook,
+								name: getCanonicalPluginCommandId(plugin, hook.originalId),
+								pluginUri: plugin.uri,
+								pluginLabel: plugin.label,
+								source: PromptFileSource.Plugin
+							});
+						}
 					}
 				}
-			}
 
-			this._pluginPromptFilesByType.set(PromptsType.hook, hookFiles);
-			this.cachedFileLocations[PromptsType.hook]?.refresh();
-			this._onDidPluginHooksChange.fire();
-		}));
+				this._pluginPromptFilesByType.set(PromptsType.hook, hookFiles);
+				this.cachedFileLocations[PromptsType.hook]?.refresh();
+				this._onDidPluginHooksChange.fire();
+			})
+		);
 	}
 
-	private watchPluginPromptFilesForType(
-		type: PromptsType,
-		getItems: (plugin: IAgentPlugin, reader: IReader) => readonly { uri: URI; name: string }[],
-	) {
+	private watchPluginPromptFilesForType(type: PromptsType, getItems: (plugin: IAgentPlugin, reader: IReader) => readonly { uri: URI; name: string }[]) {
 		return autorun(reader => {
 			const plugins = this.agentPluginService.plugins.read(reader);
 			const nextFiles: IPluginPromptPath[] = [];
@@ -337,7 +412,7 @@ export class PromptsService extends Disposable implements IPromptsService {
 						name: getCanonicalPluginCommandId(plugin, item.name),
 						pluginUri: plugin.uri,
 						pluginLabel: plugin.label,
-						source: PromptFileSource.Plugin,
+						source: PromptFileSource.Plugin
 					});
 				}
 			}
@@ -356,9 +431,11 @@ export class PromptsService extends Disposable implements IPromptsService {
 		let event = this.fileLocatorEvents[type];
 		if (!event) {
 			event = this.fileLocatorEvents[type] = this._register(this.fileLocator.createFilesUpdatedEvent(type)).event;
-			this._register(event(() => {
-				this.cachedFileLocations[type]?.refresh();
-			}));
+			this._register(
+				event(() => {
+					this.cachedFileLocations[type]?.refresh();
+				})
+			);
 		}
 		return event;
 	}
@@ -380,9 +457,11 @@ export class PromptsService extends Disposable implements IPromptsService {
 			return this.computeListPromptFiles(type, token);
 		}
 		// Session disposal must not cancel discovery shared with another session.
-		const cached = this.cachedFileLocations[type] ??= this._register(new CachedPromise(
-			token => this.computeListPromptFiles(type, token),
-			() => Event.None,
+		const cached = (this.cachedFileLocations[type] ??= this._register(
+			new CachedPromise(
+				token => this.computeListPromptFiles(type, token),
+				() => Event.None
+			)
 		));
 		return cached.get(token);
 	}
@@ -390,11 +469,19 @@ export class PromptsService extends Disposable implements IPromptsService {
 	private async computeListPromptFiles(type: PromptsType, token: CancellationToken): Promise<readonly IPromptPath[]> {
 		const allowStandalone = !this.areStandalonePromptFilesBlocked(type);
 		const prompts = await Promise.all([
-			allowStandalone ? this.fileLocator.listFilesWithSource(type, PromptsStorage.user, token).then(files => files.map(file => ({ ...file, storage: PromptsStorage.user, type } satisfies IUserPromptPath))) : [],
-			allowStandalone ? this.fileLocator.listFilesWithSource(type, PromptsStorage.local, token).then(files => files.map(file => ({ ...file, storage: PromptsStorage.local, type } satisfies ILocalPromptPath))) : [],
+			allowStandalone
+				? this.fileLocator
+						.listFilesWithSource(type, PromptsStorage.user, token)
+						.then(files => files.map(file => ({ ...file, storage: PromptsStorage.user, type }) satisfies IUserPromptPath))
+				: [],
+			allowStandalone
+				? this.fileLocator
+						.listFilesWithSource(type, PromptsStorage.local, token)
+						.then(files => files.map(file => ({ ...file, storage: PromptsStorage.local, type }) satisfies ILocalPromptPath))
+				: [],
 			this.getExtensionPromptFiles(type, token),
 			this._pluginPromptFilesByType.get(type) ?? [],
-			this.getBuiltinPromptFiles(type, token),
+			this.getBuiltinPromptFiles(type, token)
 		]);
 
 		// Extension providers stop early on cancellation without throwing.
@@ -415,7 +502,7 @@ export class PromptsService extends Disposable implements IPromptsService {
 		const resolvedFolders = await this.fileLocator.getSourceFoldersInDiscoveryOrder(type);
 		return resolvedFolders.map(folder => ({
 			uri: folder.uri,
-			storage: folder.storage,
+			storage: folder.storage
 		}));
 	}
 
@@ -426,10 +513,18 @@ export class PromptsService extends Disposable implements IPromptsService {
 				promptPaths = await this.getExtensionPromptFiles(type, token);
 				break;
 			case PromptsStorage.local:
-				promptPaths = this.areStandalonePromptFilesBlocked(type) ? [] : await this.fileLocator.listFilesWithSource(type, PromptsStorage.local, token, root).then(files => files.map(file => ({ ...file, storage: PromptsStorage.local, type } satisfies ILocalPromptPath)));
+				promptPaths = this.areStandalonePromptFilesBlocked(type)
+					? []
+					: await this.fileLocator
+							.listFilesWithSource(type, PromptsStorage.local, token, root)
+							.then(files => files.map(file => ({ ...file, storage: PromptsStorage.local, type }) satisfies ILocalPromptPath));
 				break;
 			case PromptsStorage.user:
-				promptPaths = this.areStandalonePromptFilesBlocked(type) ? [] : await this.fileLocator.listFilesWithSource(type, PromptsStorage.user, token).then(files => files.map(file => ({ ...file, storage: PromptsStorage.user, type } satisfies IUserPromptPath)));
+				promptPaths = this.areStandalonePromptFilesBlocked(type)
+					? []
+					: await this.fileLocator
+							.listFilesWithSource(type, PromptsStorage.user, token)
+							.then(files => files.map(file => ({ ...file, storage: PromptsStorage.user, type }) satisfies IUserPromptPath));
 				break;
 			case PromptsStorage.plugin:
 				promptPaths = this._pluginPromptFilesByType.get(type) ?? [];
@@ -499,8 +594,10 @@ export class PromptsService extends Disposable implements IPromptsService {
 
 	private areStandalonePromptFilesBlocked(type: PromptsType): boolean {
 		const strictPluginOnly = this.configurationService.getValue<StrictPluginOnlyCustomization>(COPILOT_STRICT_PLUGIN_ONLY_CUSTOMIZATION_CONFIG);
-		return isPromptTypeBlocked(strictPluginOnly, type)
-			|| (type === PromptsType.hook && this.configurationService.getValue<boolean>(COPILOT_ALLOW_MANAGED_HOOKS_ONLY_CONFIG) === true);
+		return (
+			isPromptTypeBlocked(strictPluginOnly, type) ||
+			(type === PromptsType.hook && this.configurationService.getValue<boolean>(COPILOT_ALLOW_MANAGED_HOOKS_ONLY_CONFIG) === true)
+		);
 	}
 
 	private areAgentHooksAllowed(promptPath: IPromptPath): boolean {
@@ -514,8 +611,10 @@ export class PromptsService extends Disposable implements IPromptsService {
 		}
 
 		const strictPluginOnly = this.configurationService.getValue<StrictPluginOnlyCustomization>(COPILOT_STRICT_PLUGIN_ONLY_CUSTOMIZATION_CONFIG);
-		return !isPromptTypeBlocked(strictPluginOnly, PromptsType.hook)
-			|| (promptPath.storage !== PromptsStorage.local && promptPath.storage !== PromptsStorage.user);
+		return (
+			!isPromptTypeBlocked(strictPluginOnly, PromptsType.hook) ||
+			(promptPath.storage !== PromptsStorage.local && promptPath.storage !== PromptsStorage.user)
+		);
 	}
 
 	// slash prompt commands
@@ -544,41 +643,54 @@ export class PromptsService extends Disposable implements IPromptsService {
 		const disabledSkills = this.getDisabledPromptFiles(PromptsType.skill);
 		// Order skills by precedence before parsing so that the duplicate-name
 		// dedup below keeps a deterministic winner (e.g. workspace over personal).
-		const enabledSkills = skills
-			.filter(s => !disabledSkills.has(s.uri))
-			.sort((a, b) => this.getSkillPriority(a) - this.getSkillPriority(b));
-		const slashCommandFiles = [
-			...promptFiles,
-			...enabledSkills,
-		];
+		const enabledSkills = skills.filter(s => !disabledSkills.has(s.uri)).sort((a, b) => this.getSkillPriority(a) - this.getSkillPriority(b));
+		const slashCommandFiles = [...promptFiles, ...enabledSkills];
 
-		const parseResults = await Promise.all(slashCommandFiles.map(promptPath => this.queueDiscoveryRead(async () => {
-			try {
-				const parsedPromptFile = await this.parseNew(promptPath.uri, token);
-				let rawName: string;
-				if (promptPath.type === PromptsType.skill) {
-					// For skills, always use the folder name as the canonical name
-					// (consistent with computeSkillDiscoveryInfo)
-					rawName = getSkillFolderName(promptPath.uri);
-				} else {
-					rawName = parsedPromptFile?.header?.name ?? promptPath.name ?? getCleanPromptName(promptPath.uri);
-				}
-				// For plugin resources, ensure the canonical plugin prefix is always preserved even when the
-				// file's frontmatter overrides the name.
-				const name = promptPath.source === PromptFileSource.Plugin && promptPath.pluginUri
-					? getCanonicalPluginCommandId({ uri: promptPath.pluginUri, label: promptPath.pluginLabel }, rawName)
-					: rawName;
-				const description = parsedPromptFile?.header?.description ?? promptPath.description;
-				const argumentHint = parsedPromptFile?.header?.argumentHint;
-				const userInvocable = parsedPromptFile?.header?.userInvocable;
-				return { status: 'loaded', promptPath: this.withPromptPathMetadata(promptPath, name, description), argumentHint, userInvocable } satisfies ISlashCommandDiscoveryResult;
-			} catch (e) {
-				if (!isCancellationError(e)) {
-					this.logger.error(`[computeSlashCommandDiscoveryInfo] Failed to parse prompt file for slash command: ${promptPath.uri}`, e instanceof Error ? e.message : String(e));
-				}
-				return { status: 'skipped', skipReason: 'parse-error', errorMessage: e instanceof Error ? e.message : String(e), promptPath } satisfies ISlashCommandDiscoveryResult;
-			}
-		})));
+		const parseResults = await Promise.all(
+			slashCommandFiles.map(promptPath =>
+				this.queueDiscoveryRead(async () => {
+					try {
+						const parsedPromptFile = await this.parseNew(promptPath.uri, token);
+						let rawName: string;
+						if (promptPath.type === PromptsType.skill) {
+							// For skills, always use the folder name as the canonical name
+							// (consistent with computeSkillDiscoveryInfo)
+							rawName = getSkillFolderName(promptPath.uri);
+						} else {
+							rawName = parsedPromptFile?.header?.name ?? promptPath.name ?? getCleanPromptName(promptPath.uri);
+						}
+						// For plugin resources, ensure the canonical plugin prefix is always preserved even when the
+						// file's frontmatter overrides the name.
+						const name =
+							promptPath.source === PromptFileSource.Plugin && promptPath.pluginUri
+								? getCanonicalPluginCommandId({ uri: promptPath.pluginUri, label: promptPath.pluginLabel }, rawName)
+								: rawName;
+						const description = parsedPromptFile?.header?.description ?? promptPath.description;
+						const argumentHint = parsedPromptFile?.header?.argumentHint;
+						const userInvocable = parsedPromptFile?.header?.userInvocable;
+						return {
+							status: 'loaded',
+							promptPath: this.withPromptPathMetadata(promptPath, name, description),
+							argumentHint,
+							userInvocable
+						} satisfies ISlashCommandDiscoveryResult;
+					} catch (e) {
+						if (!isCancellationError(e)) {
+							this.logger.error(
+								`[computeSlashCommandDiscoveryInfo] Failed to parse prompt file for slash command: ${promptPath.uri}`,
+								e instanceof Error ? e.message : String(e)
+							);
+						}
+						return {
+							status: 'skipped',
+							skipReason: 'parse-error',
+							errorMessage: e instanceof Error ? e.message : String(e),
+							promptPath
+						} satisfies ISlashCommandDiscoveryResult;
+					}
+				})
+			)
+		);
 
 		// Deduplicate skills that resolve to the same canonical name. This can
 		// happen when two skill locations point at the same files, e.g. when
@@ -632,7 +744,15 @@ export class PromptsService extends Disposable implements IPromptsService {
 				const parsedPromptFile = this.getParsedPromptFile(model);
 				const name = parsedPromptFile?.header?.name ?? getCleanPromptName(model.uri);
 				const description = parsedPromptFile?.header?.description;
-				result.push(this.asChatPromptSlashCommand(parsedPromptFile?.header?.argumentHint, parsedPromptFile?.header?.userInvocable, { uri: model.uri, storage: PromptsStorage.local, type: PromptsType.prompt, name, description }));
+				result.push(
+					this.asChatPromptSlashCommand(parsedPromptFile?.header?.argumentHint, parsedPromptFile?.header?.userInvocable, {
+						uri: model.uri,
+						storage: PromptsStorage.local,
+						type: PromptsType.prompt,
+						name,
+						description
+					})
+				);
 			}
 		}
 
@@ -655,15 +775,24 @@ export class PromptsService extends Disposable implements IPromptsService {
 	private knownPromptSlashCommandsHydrationStarted = false;
 
 	private refreshKnownPromptSlashCommandNames(): void {
-		this.getPromptSlashCommands(CancellationToken.None).then(commands => {
-			this.knownPromptSlashCommandNames.clear();
-			for (const cmd of commands) {
-				this.knownPromptSlashCommandNames.add(cmd.name);
+		this.getPromptSlashCommands(CancellationToken.None).then(
+			commands => {
+				this.knownPromptSlashCommandNames.clear();
+				for (const cmd of commands) {
+					this.knownPromptSlashCommandNames.add(cmd.name);
+				}
+			},
+			() => {
+				/* discovery failures already logged; sync cache stays as-is */
 			}
-		}, () => { /* discovery failures already logged; sync cache stays as-is */ });
+		);
 	}
 
-	public async resolvePromptSlashCommand(name: string, sessionType: string | undefined, token: CancellationToken): Promise<IResolvedChatPromptSlashCommand | undefined> {
+	public async resolvePromptSlashCommand(
+		name: string,
+		sessionType: string | undefined,
+		token: CancellationToken
+	): Promise<IResolvedChatPromptSlashCommand | undefined> {
 		const commands = await this.getPromptSlashCommands(token);
 		const command = commands.find(cmd => cmd.name === name && matchesSessionType(cmd.sessionTypes, sessionType));
 		if (command) {
@@ -672,7 +801,7 @@ export class PromptsService extends Disposable implements IPromptsService {
 			}
 			return {
 				...command,
-				parsedPromptFile: await this.parseNew(command.uri, token),
+				parsedPromptFile: await this.parseNew(command.uri, token)
 			};
 		}
 		return undefined;
@@ -692,7 +821,7 @@ export class PromptsService extends Disposable implements IPromptsService {
 			description: promptPath.description,
 			argumentHint: argumentHint,
 			userInvocable: userInvocable ?? true,
-			sessionTypes: promptPath.sessionTypes,
+			sessionTypes: promptPath.sessionTypes
 		};
 	}
 
@@ -753,61 +882,69 @@ export class PromptsService extends Disposable implements IPromptsService {
 		const userHome = userHomeUri.scheme === Schemas.file ? userHomeUri.fsPath : userHomeUri.path;
 		const defaultFolder = this.workspaceService.getWorkspace().folders[0];
 
-		const files = await Promise.all(allAgentFiles.map(promptPath => this.queueDiscoveryRead(async (): Promise<IAgentDiscoveryResult> => {
-			const uri = promptPath.uri;
-			const isEnabled = !disabledAgents.has(uri);
+		const files = await Promise.all(
+			allAgentFiles.map(promptPath =>
+				this.queueDiscoveryRead(async (): Promise<IAgentDiscoveryResult> => {
+					const uri = promptPath.uri;
+					const isEnabled = !disabledAgents.has(uri);
 
-			try {
-				const ast = await this.parseNew(uri, token);
+					try {
+						const ast = await this.parseNew(uri, token);
 
-				// Parse hooks from the frontmatter if present
-				let hooks: ChatRequestHooks | undefined;
-				const hooksRaw = ast.header?.hooksRaw;
-				if (useChatHooks && isWorkspaceTrusted && hooksRaw && this.areAgentHooksAllowed(promptPath)) {
-					const hookWorkspaceFolder = this.workspaceService.getWorkspaceFolder(uri) ?? defaultFolder;
-					const workspaceRootUri = hookWorkspaceFolder?.uri;
-					const target = getTarget(PromptsType.agent, ast.header ?? promptPath.uri);
-					const agentPlugin = promptPath.storage === PromptsStorage.plugin && promptPath.pluginUri
-						? this.agentPluginService.plugins.get().find(candidate => isEqual(candidate.uri, promptPath.pluginUri))
-						: undefined;
-					const plugin = agentPlugin && { uri: agentPlugin.uri, format: agentPlugin.format, targetOs: await this.pathService.getOperatingSystem(agentPlugin.uri) };
-					hooks = parseSubagentHooksFromYaml(hooksRaw, workspaceRootUri, userHome, target, plugin);
-				}
-				const extra = {
-					sessionTypes: promptPath.sessionTypes,
-					hooks,
-					name: promptPath.name,
-					description: promptPath.description,
-					source: IAgentSource.fromPromptPath(promptPath),
-					enabled: isEnabled,
-				};
-				const agent = CustomAgent.fromParsedPromptFile(ast, extra);
-				const status = isEnabled ? 'loaded' : 'skipped';
-				const skipReason = isEnabled ? undefined : 'disabled';
-				return { status, skipReason, promptPath: this.withPromptPathMetadata(promptPath, agent.name, agent.description), agent };
-			} catch (e) {
-				if (isCancellationError(e)) {
-					throw e;
-				}
-				const error = e instanceof Error ? e : new Error(String(e));
-				if (error instanceof FileOperationError && error.fileOperationResult === FileOperationResult.FILE_NOT_FOUND) {
-					this.logger.warn(`[computeAgentDiscoveryInfo] Skipping agent file that does not exist: ${uri}`, error.message);
-				} else {
-					this.logger.error(`[computeAgentDiscoveryInfo] Failed to parse agent file: ${uri}`, error);
-				}
-				return {
-					status: 'skipped',
-					skipReason: 'parse-error',
-					errorMessage: error.message,
-					promptPath,
-				};
-			}
-		})));
+						// Parse hooks from the frontmatter if present
+						let hooks: ChatRequestHooks | undefined;
+						const hooksRaw = ast.header?.hooksRaw;
+						if (useChatHooks && isWorkspaceTrusted && hooksRaw && this.areAgentHooksAllowed(promptPath)) {
+							const hookWorkspaceFolder = this.workspaceService.getWorkspaceFolder(uri) ?? defaultFolder;
+							const workspaceRootUri = hookWorkspaceFolder?.uri;
+							const target = getTarget(PromptsType.agent, ast.header ?? promptPath.uri);
+							const agentPlugin =
+								promptPath.storage === PromptsStorage.plugin && promptPath.pluginUri
+									? this.agentPluginService.plugins.get().find(candidate => isEqual(candidate.uri, promptPath.pluginUri))
+									: undefined;
+							const plugin = agentPlugin && {
+								uri: agentPlugin.uri,
+								format: agentPlugin.format,
+								targetOs: await this.pathService.getOperatingSystem(agentPlugin.uri)
+							};
+							hooks = parseSubagentHooksFromYaml(hooksRaw, workspaceRootUri, userHome, target, plugin);
+						}
+						const extra = {
+							sessionTypes: promptPath.sessionTypes,
+							hooks,
+							name: promptPath.name,
+							description: promptPath.description,
+							source: IAgentSource.fromPromptPath(promptPath),
+							enabled: isEnabled
+						};
+						const agent = CustomAgent.fromParsedPromptFile(ast, extra);
+						const status = isEnabled ? 'loaded' : 'skipped';
+						const skipReason = isEnabled ? undefined : 'disabled';
+						return { status, skipReason, promptPath: this.withPromptPathMetadata(promptPath, agent.name, agent.description), agent };
+					} catch (e) {
+						if (isCancellationError(e)) {
+							throw e;
+						}
+						const error = e instanceof Error ? e : new Error(String(e));
+						if (error instanceof FileOperationError && error.fileOperationResult === FileOperationResult.FILE_NOT_FOUND) {
+							this.logger.warn(`[computeAgentDiscoveryInfo] Skipping agent file that does not exist: ${uri}`, error.message);
+						} else {
+							this.logger.error(`[computeAgentDiscoveryInfo] Failed to parse agent file: ${uri}`, error);
+						}
+						return {
+							status: 'skipped',
+							skipReason: 'parse-error',
+							errorMessage: error.message,
+							promptPath
+						};
+					}
+				})
+			)
+		);
 
 		const sourceFolders = await this._collectSourceFolderDiagnostics(PromptsType.agent);
 		return { type: PromptsType.agent, files, sourceFolders, durationInMillis: stopWatch.elapsed() };
 	}
-
 
 	public async parseNew(uri: URI, token: CancellationToken): Promise<ParsedPromptFile> {
 		const model = this.modelService.getModel(uri);
@@ -824,14 +961,19 @@ export class PromptsService extends Disposable implements IPromptsService {
 
 	getPromptLocationLabel(promptPath: IPromptPath): string {
 		switch (promptPath.storage) {
-			case PromptsStorage.local: return this.labelService.getUriLabel(dirname(promptPath.uri), { relative: true });
-			case PromptsStorage.user: return localize('user-data-dir.capitalized', 'User Data');
+			case PromptsStorage.local:
+				return this.labelService.getUriLabel(dirname(promptPath.uri), { relative: true });
+			case PromptsStorage.user:
+				return localize('user-data-dir.capitalized', 'User Data');
 			case PromptsStorage.extension: {
 				return localize('extension.with.id', 'Extension: {0}', promptPath.extension.displayName ?? promptPath.extension.id);
 			}
-			case PromptsStorage.plugin: return localize('plugin.capitalized', 'Plugin');
-			case PromptsStorage.builtIn: return localize('builtin.capitalized', 'Built-in');
-			default: assertNever(promptPath, 'Unknown prompt storage type');
+			case PromptsStorage.plugin:
+				return localize('plugin.capitalized', 'Plugin');
+			case PromptsStorage.builtIn:
+				return localize('builtin.capitalized', 'Built-in');
+			default:
+				assertNever(promptPath, 'Unknown prompt storage type');
 		}
 	}
 
@@ -876,7 +1018,9 @@ export class PromptsService extends Disposable implements IPromptsService {
 			rootFiles.push({ fileName: CLAUDE_LOCAL_MD_FILENAME, type: AgentInstructionFileType.claudeMd }); // CLAUDE.local.md in workspace root
 
 			promises.push(this.fileLocator.findFilesInRoots(rootFolders, CLAUDE_CONFIG_FOLDER, [claudeMdFile], token, resolvedAgentFiles)); // CLAUDE.md in .claude folder under workspace root
-			promises.push(this.fileLocator.findFilesInRoots([await this.pathService.userHome()], CLAUDE_CONFIG_FOLDER, [claudeMdFile], token, resolvedAgentFiles)); // CLAUDE.md in in ~/.claude folder
+			promises.push(
+				this.fileLocator.findFilesInRoots([await this.pathService.userHome()], CLAUDE_CONFIG_FOLDER, [claudeMdFile], token, resolvedAgentFiles)
+			); // CLAUDE.md in in ~/.claude folder
 		}
 		const useCopilotInstructionsFiles = this.configurationService.getValue(PromptsConfig.USE_COPILOT_INSTRUCTION_FILES);
 		if (!useCopilotInstructionsFiles) {
@@ -884,7 +1028,15 @@ export class PromptsService extends Disposable implements IPromptsService {
 		} else {
 			const copilotInstructionsFile = { fileName: COPILOT_CUSTOM_INSTRUCTIONS_FILENAME, type: AgentInstructionFileType.copilotInstructionsMd };
 			promises.push(this.fileLocator.findFilesInRoots(rootFolders, GITHUB_CONFIG_FOLDER, [copilotInstructionsFile], token, resolvedAgentFiles)); // copilot-instructions.md in .github folder under workspace root
-			promises.push(this.fileLocator.findFilesInRoots([await this.pathService.userHome()], COPILOT_CONFIG_FOLDER, [copilotInstructionsFile], token, resolvedAgentFiles)); // copilot-instructions.md in ~/.copilot folder
+			promises.push(
+				this.fileLocator.findFilesInRoots(
+					[await this.pathService.userHome()],
+					COPILOT_CONFIG_FOLDER,
+					[copilotInstructionsFile],
+					token,
+					resolvedAgentFiles
+				)
+			); // copilot-instructions.md in ~/.copilot folder
 		}
 
 		promises.push(this.fileLocator.findFilesInRoots(rootFolders, undefined, rootFiles, token, resolvedAgentFiles));
@@ -1086,7 +1238,7 @@ export class PromptsService extends Disposable implements IPromptsService {
 					pluginUri: file.promptPath.pluginUri,
 					pluginLabel: file.promptPath.pluginLabel,
 					extension: file.promptPath.extension,
-					sessionTypes: file.promptPath.sessionTypes,
+					sessionTypes: file.promptPath.sessionTypes
 				});
 			}
 		}
@@ -1121,11 +1273,21 @@ export class PromptsService extends Disposable implements IPromptsService {
 		for (const file of files) {
 			if (file.status === 'skipped') {
 				switch (file.skipReason) {
-					case 'missing-name': skippedMissingName++; break;
-					case 'missing-description': skippedMissingDescription++; break;
-					case 'duplicate-name': skippedDuplicateName++; break;
-					case 'name-mismatch': skippedNameMismatch++; break;
-					case 'parse-error': skippedParseFailed++; break;
+					case 'missing-name':
+						skippedMissingName++;
+						break;
+					case 'missing-description':
+						skippedMissingDescription++;
+						break;
+					case 'duplicate-name':
+						skippedDuplicateName++;
+						break;
+					case 'name-mismatch':
+						skippedNameMismatch++;
+						break;
+					case 'parse-error':
+						skippedParseFailed++;
+						break;
 				}
 			}
 		}
@@ -1152,23 +1314,93 @@ export class PromptsService extends Disposable implements IPromptsService {
 		};
 
 		type AgentSkillsFoundClassification = {
-			totalSkillsFound: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Total number of agent skills found.' };
+			totalSkillsFound: {
+				classification: 'SystemMetaData';
+				purpose: 'FeatureInsight';
+				isMeasurement: true;
+				comment: 'Total number of agent skills found.';
+			};
 			claudePersonal: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of Claude personal skills.' };
-			claudeWorkspace: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of Claude workspace skills.' };
-			copilotPersonal: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of Copilot personal skills.' };
-			githubWorkspace: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of GitHub workspace skills.' };
+			claudeWorkspace: {
+				classification: 'SystemMetaData';
+				purpose: 'FeatureInsight';
+				isMeasurement: true;
+				comment: 'Number of Claude workspace skills.';
+			};
+			copilotPersonal: {
+				classification: 'SystemMetaData';
+				purpose: 'FeatureInsight';
+				isMeasurement: true;
+				comment: 'Number of Copilot personal skills.';
+			};
+			githubWorkspace: {
+				classification: 'SystemMetaData';
+				purpose: 'FeatureInsight';
+				isMeasurement: true;
+				comment: 'Number of GitHub workspace skills.';
+			};
 			agentsPersonal: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of .agents personal skills.' };
-			agentsWorkspace: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of .agents workspace skills.' };
-			configPersonal: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of custom configured personal skills.' };
-			configWorkspace: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of custom configured workspace skills.' };
-			extensionContribution: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of extension contributed skills.' };
-			extensionAPI: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of extension API provided skills.' };
+			agentsWorkspace: {
+				classification: 'SystemMetaData';
+				purpose: 'FeatureInsight';
+				isMeasurement: true;
+				comment: 'Number of .agents workspace skills.';
+			};
+			configPersonal: {
+				classification: 'SystemMetaData';
+				purpose: 'FeatureInsight';
+				isMeasurement: true;
+				comment: 'Number of custom configured personal skills.';
+			};
+			configWorkspace: {
+				classification: 'SystemMetaData';
+				purpose: 'FeatureInsight';
+				isMeasurement: true;
+				comment: 'Number of custom configured workspace skills.';
+			};
+			extensionContribution: {
+				classification: 'SystemMetaData';
+				purpose: 'FeatureInsight';
+				isMeasurement: true;
+				comment: 'Number of extension contributed skills.';
+			};
+			extensionAPI: {
+				classification: 'SystemMetaData';
+				purpose: 'FeatureInsight';
+				isMeasurement: true;
+				comment: 'Number of extension API provided skills.';
+			};
 			plugin: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of plugin provided skills.' };
-			skippedDuplicateName: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of skills skipped due to duplicate names.' };
-			skippedMissingName: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of skills skipped due to missing name attribute.' };
-			skippedMissingDescription: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of skills skipped due to missing description attribute.' };
-			skippedNameMismatch: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of skills skipped due to name not matching folder name.' };
-			skippedParseFailed: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of skills skipped due to parse failures.' };
+			skippedDuplicateName: {
+				classification: 'SystemMetaData';
+				purpose: 'FeatureInsight';
+				isMeasurement: true;
+				comment: 'Number of skills skipped due to duplicate names.';
+			};
+			skippedMissingName: {
+				classification: 'SystemMetaData';
+				purpose: 'FeatureInsight';
+				isMeasurement: true;
+				comment: 'Number of skills skipped due to missing name attribute.';
+			};
+			skippedMissingDescription: {
+				classification: 'SystemMetaData';
+				purpose: 'FeatureInsight';
+				isMeasurement: true;
+				comment: 'Number of skills skipped due to missing description attribute.';
+			};
+			skippedNameMismatch: {
+				classification: 'SystemMetaData';
+				purpose: 'FeatureInsight';
+				isMeasurement: true;
+				comment: 'Number of skills skipped due to name not matching folder name.';
+			};
+			skippedParseFailed: {
+				classification: 'SystemMetaData';
+				purpose: 'FeatureInsight';
+				isMeasurement: true;
+				comment: 'Number of skills skipped due to parse failures.';
+			};
 			owner: 'pwang347';
 			comment: 'Tracks agent skill usage, discovery, and skipped files.';
 		};
@@ -1237,7 +1469,7 @@ export class PromptsService extends Disposable implements IPromptsService {
 					name: file.promptPath.name,
 					description: file.promptPath.description,
 					pattern: file.pattern,
-					sessionTypes: file.promptPath.sessionTypes,
+					sessionTypes: file.promptPath.sessionTypes
 				});
 			}
 		}
@@ -1262,7 +1494,7 @@ export class PromptsService extends Disposable implements IPromptsService {
 			const files = hookFiles.map(promptPath => ({
 				status: 'skipped' as const,
 				skipReason,
-				promptPath: this.withPromptPathMetadata(promptPath, basename(promptPath.uri), promptPath.description),
+				promptPath: this.withPromptPathMetadata(promptPath, basename(promptPath.uri), promptPath.description)
 			}));
 			const sourceFolders = await this._collectSourceFolderDiagnostics(PromptsType.hook);
 			return { type: PromptsType.hook, files, sourceFolders, hooksInfo: undefined, durationInMillis: stopWatch.elapsed() };
@@ -1286,114 +1518,118 @@ export class PromptsService extends Disposable implements IPromptsService {
 			sourceUri?: URI;
 			hasDisabledClaudeHooks?: boolean;
 		};
-		const fileResults = await Promise.all(hookFiles.map(hookFile => this.queueDiscoveryRead(async (): Promise<HookFileResult> => {
-			const name = basename(hookFile.uri);
+		const fileResults = await Promise.all(
+			hookFiles.map(hookFile =>
+				this.queueDiscoveryRead(async (): Promise<HookFileResult> => {
+					const name = basename(hookFile.uri);
 
-			// Plugins are handled separately down below because they do their own parsing+interpolation
-			if (hookFile.storage === PromptsStorage.plugin) {
-				return {
-					file: {
-						status: 'loaded',
-						promptPath: this.withPromptPathMetadata(hookFile, name, hookFile.description),
-					},
-				};
-			}
-
-			try {
-				const content = await this.fileService.readFile(hookFile.uri);
-				const parseErrors: ParseError[] = [];
-				const json = parseJSONC(content.value.toString(), parseErrors);
-
-				if (parseErrors.length > 0) {
-					const first = parseErrors[0];
-					const message = getParseErrorMessage(first.error) || 'Invalid JSON';
-					return {
-						file: {
-							status: 'skipped',
-							skipReason: 'parse-error',
-							errorMessage: `${message} at offset ${first.offset}`,
-							promptPath: this.withPromptPathMetadata(hookFile, name, hookFile.description),
-						},
-					};
-				}
-
-				// Validate it's an object
-				if (!json || typeof json !== 'object') {
-					return {
-						file: {
-							status: 'skipped',
-							skipReason: 'parse-error',
-							errorMessage: 'Invalid hooks file: must be a JSON object',
-							promptPath: this.withPromptPathMetadata(hookFile, name, hookFile.description),
-						},
-					};
-				}
-
-				// Resolve the workspace folder that contains this hook file for cwd resolution,
-				// falling back to the first workspace folder for user-level hooks outside the workspace
-				const hookWorkspaceFolder = this.workspaceService.getWorkspaceFolder(hookFile.uri) ?? defaultFolder;
-				const workspaceRootUri = hookWorkspaceFolder?.uri;
-
-				// Use format-aware parsing that handles Copilot and Claude formats
-				const { format, hooks: parsedHooks, disabledAllHooks } = parseHooksFromFile(hookFile.uri, json, workspaceRootUri, userHome);
-
-				// Skip files that have all hooks disabled
-				if (disabledAllHooks) {
-					this.logger.trace(`[PromptsService] Skipping hook file with disableAllHooks: ${hookFile.uri}`);
-					return {
-						file: {
-							status: 'skipped',
-							skipReason: 'all-hooks-disabled',
-							promptPath: this.withPromptPathMetadata(hookFile, name, hookFile.description),
-						},
-					};
-				}
-
-				// Skip Claude hooks when the setting is disabled (after parsing to check for commands)
-				if (format === HookSourceFormat.Claude && useClaudeHooks === false) {
-					const hasAnyCommands = [...parsedHooks.values()].some(({ hooks: cmds }) => cmds.length > 0);
-					this.logger.trace(`[PromptsService] Skipping Claude hook file (disabled via setting): ${hookFile.uri}`);
-					return {
-						file: {
-							status: 'skipped',
-							skipReason: 'claude-hooks-disabled',
-							promptPath: this.withPromptPathMetadata(hookFile, name, hookFile.description),
-						},
-						hasDisabledClaudeHooks: hasAnyCommands,
-					};
-				}
-
-				const hooks = new Map<HookType, IParsedHookCommand[]>();
-				for (const [hookType, { hooks: commands }] of parsedHooks) {
-					for (const command of commands) {
-						let bucket = hooks.get(hookType);
-						if (!bucket) {
-							bucket = [];
-							hooks.set(hookType, bucket);
-						}
-						bucket.push(command);
-						this.logger.trace(`[PromptsService] Collected ${hookType} hook from ${hookFile.uri} (format: ${format})`);
+					// Plugins are handled separately down below because they do their own parsing+interpolation
+					if (hookFile.storage === PromptsStorage.plugin) {
+						return {
+							file: {
+								status: 'loaded',
+								promptPath: this.withPromptPathMetadata(hookFile, name, hookFile.description)
+							}
+						};
 					}
-				}
 
-				return {
-					file: { status: 'loaded', promptPath: this.withPromptPathMetadata(hookFile, name, hookFile.description) },
-					hooks,
-					sourceUri: hookFile.uri,
-				};
-			} catch (error) {
-				const msg = error instanceof Error ? error.message : String(error);
-				this.logger.warn(`[PromptsService] Failed to parse hook file: ${hookFile.uri}`, error);
-				return {
-					file: {
-						status: 'skipped',
-						skipReason: 'parse-error',
-						errorMessage: msg,
-						promptPath: this.withPromptPathMetadata(hookFile, name, hookFile.description),
-					},
-				};
-			}
-		})));
+					try {
+						const content = await this.fileService.readFile(hookFile.uri);
+						const parseErrors: ParseError[] = [];
+						const json = parseJSONC(content.value.toString(), parseErrors);
+
+						if (parseErrors.length > 0) {
+							const first = parseErrors[0];
+							const message = getParseErrorMessage(first.error) || 'Invalid JSON';
+							return {
+								file: {
+									status: 'skipped',
+									skipReason: 'parse-error',
+									errorMessage: `${message} at offset ${first.offset}`,
+									promptPath: this.withPromptPathMetadata(hookFile, name, hookFile.description)
+								}
+							};
+						}
+
+						// Validate it's an object
+						if (!json || typeof json !== 'object') {
+							return {
+								file: {
+									status: 'skipped',
+									skipReason: 'parse-error',
+									errorMessage: 'Invalid hooks file: must be a JSON object',
+									promptPath: this.withPromptPathMetadata(hookFile, name, hookFile.description)
+								}
+							};
+						}
+
+						// Resolve the workspace folder that contains this hook file for cwd resolution,
+						// falling back to the first workspace folder for user-level hooks outside the workspace
+						const hookWorkspaceFolder = this.workspaceService.getWorkspaceFolder(hookFile.uri) ?? defaultFolder;
+						const workspaceRootUri = hookWorkspaceFolder?.uri;
+
+						// Use format-aware parsing that handles Copilot and Claude formats
+						const { format, hooks: parsedHooks, disabledAllHooks } = parseHooksFromFile(hookFile.uri, json, workspaceRootUri, userHome);
+
+						// Skip files that have all hooks disabled
+						if (disabledAllHooks) {
+							this.logger.trace(`[PromptsService] Skipping hook file with disableAllHooks: ${hookFile.uri}`);
+							return {
+								file: {
+									status: 'skipped',
+									skipReason: 'all-hooks-disabled',
+									promptPath: this.withPromptPathMetadata(hookFile, name, hookFile.description)
+								}
+							};
+						}
+
+						// Skip Claude hooks when the setting is disabled (after parsing to check for commands)
+						if (format === HookSourceFormat.Claude && useClaudeHooks === false) {
+							const hasAnyCommands = [...parsedHooks.values()].some(({ hooks: cmds }) => cmds.length > 0);
+							this.logger.trace(`[PromptsService] Skipping Claude hook file (disabled via setting): ${hookFile.uri}`);
+							return {
+								file: {
+									status: 'skipped',
+									skipReason: 'claude-hooks-disabled',
+									promptPath: this.withPromptPathMetadata(hookFile, name, hookFile.description)
+								},
+								hasDisabledClaudeHooks: hasAnyCommands
+							};
+						}
+
+						const hooks = new Map<HookType, IParsedHookCommand[]>();
+						for (const [hookType, { hooks: commands }] of parsedHooks) {
+							for (const command of commands) {
+								let bucket = hooks.get(hookType);
+								if (!bucket) {
+									bucket = [];
+									hooks.set(hookType, bucket);
+								}
+								bucket.push(command);
+								this.logger.trace(`[PromptsService] Collected ${hookType} hook from ${hookFile.uri} (format: ${format})`);
+							}
+						}
+
+						return {
+							file: { status: 'loaded', promptPath: this.withPromptPathMetadata(hookFile, name, hookFile.description) },
+							hooks,
+							sourceUri: hookFile.uri
+						};
+					} catch (error) {
+						const msg = error instanceof Error ? error.message : String(error);
+						this.logger.warn(`[PromptsService] Failed to parse hook file: ${hookFile.uri}`, error);
+						return {
+							file: {
+								status: 'skipped',
+								skipReason: 'parse-error',
+								errorMessage: msg,
+								promptPath: this.withPromptPathMetadata(hookFile, name, hookFile.description)
+							}
+						};
+					}
+				})
+			)
+		);
 
 		// Merge results from parallel processing
 		const files: IPromptFileDiscoveryResult[] = [];
@@ -1426,8 +1662,10 @@ export class PromptsService extends Disposable implements IPromptsService {
 		const managedHooksOnlyValue = this.configurationService.getValue<boolean>(COPILOT_ALLOW_MANAGED_HOOKS_ONLY_CONFIG) === true;
 		const enabledPluginsPolicyValue = this.configurationService.inspect<Record<string, boolean>>(ChatConfiguration.EnabledPlugins).policyValue;
 		for (const plugin of plugins) {
-			if (!isContributionEnabled(plugin.enablement.get())
-				|| (managedHooksOnlyValue && !isAgentPluginForceEnabledByPolicy(plugin, enabledPluginsPolicyValue))) {
+			if (
+				!isContributionEnabled(plugin.enablement.get()) ||
+				(managedHooksOnlyValue && !isAgentPluginForceEnabledByPolicy(plugin, enabledPluginsPolicyValue))
+			) {
 				continue;
 			}
 			for (const hook of plugin.hooks.get()) {
@@ -1491,9 +1729,7 @@ export class PromptsService extends Disposable implements IPromptsService {
 
 		// Collect all skills with their metadata for sorting
 		const allSkills: Array<IPromptPath> = [];
-		const standaloneSkills = this.areStandalonePromptFilesBlocked(PromptsType.skill)
-			? []
-			: await this.fileLocator.findAgentSkills(token);
+		const standaloneSkills = this.areStandalonePromptFilesBlocked(PromptsType.skill) ? [] : await this.fileLocator.findAgentSkills(token);
 		const skills = await Promise.all([
 			Promise.resolve(standaloneSkills),
 			this.getExtensionPromptFiles(PromptsType.skill, token),
@@ -1523,13 +1759,20 @@ export class PromptsService extends Disposable implements IPromptsService {
 				}
 				let sanitizedName = this.truncateAgentSkillName(name, uri);
 				if (sanitizedName !== folderName) {
-					this.logger.debug(`[computeSkillDiscoveryInfo] Agent skill name "${sanitizedName}" does not match folder name "${folderName}", using folder name: ${uri}`);
+					this.logger.debug(
+						`[computeSkillDiscoveryInfo] Agent skill name "${sanitizedName}" does not match folder name "${folderName}", using folder name: ${uri}`
+					);
 					sanitizedName = folderName;
 				}
 
 				if (seenNames.has(sanitizedName)) {
 					this.logger.debug(`[computeSkillDiscoveryInfo] Skipping duplicate agent skill name: ${sanitizedName} at ${uri}`);
-					files.push({ status: 'skipped', skipReason: 'duplicate-name', duplicateOf: nameToUri.get(sanitizedName), promptPath: this.withPromptPathMetadata(promptPath, sanitizedName, description) });
+					files.push({
+						status: 'skipped',
+						skipReason: 'duplicate-name',
+						duplicateOf: nameToUri.get(sanitizedName),
+						promptPath: this.withPromptPathMetadata(promptPath, sanitizedName, description)
+					});
 					continue;
 				}
 
@@ -1538,7 +1781,12 @@ export class PromptsService extends Disposable implements IPromptsService {
 				const disableModelInvocation = parsedFile.header?.disableModelInvocation === true;
 				const userInvocable = parsedFile.header?.userInvocable !== false;
 
-				files.push({ status: 'loaded', promptPath: this.withPromptPathMetadata(promptPath, sanitizedName, description), disableModelInvocation, userInvocable });
+				files.push({
+					status: 'loaded',
+					promptPath: this.withPromptPathMetadata(promptPath, sanitizedName, description),
+					disableModelInvocation,
+					userInvocable
+				});
 			} catch (e) {
 				const msg = e instanceof Error ? e.message : String(e);
 				this.logger.error(`[computeSkillDiscoveryInfo] Failed to validate Agent skill file: ${uri}`, msg);
@@ -1546,7 +1794,7 @@ export class PromptsService extends Disposable implements IPromptsService {
 					status: 'skipped',
 					skipReason: 'parse-error',
 					errorMessage: msg,
-					promptPath,
+					promptPath
 				});
 			}
 		}
@@ -1570,14 +1818,14 @@ export class PromptsService extends Disposable implements IPromptsService {
 				files.push({
 					status: 'loaded',
 					pattern,
-					promptPath: this.withPromptPathMetadata(promptPath, name, description),
+					promptPath: this.withPromptPathMetadata(promptPath, name, description)
 				});
 			} catch (e) {
 				files.push({
 					status: 'skipped',
 					skipReason: 'parse-error',
 					errorMessage: e instanceof Error ? e.message : String(e),
-					promptPath,
+					promptPath
 				});
 			}
 		}
@@ -1594,14 +1842,20 @@ class CachedPromise<T> extends Disposable {
 	private cachedPool: CancellationTokenPool | undefined = undefined;
 	private readonly onDidUpdatePromiseEmitter: Emitter<void>;
 
-	constructor(private readonly computeFn: (token: CancellationToken) => Promise<T>, private readonly getEvent: () => Event<void>, private readonly delay: number = 0) {
+	constructor(
+		private readonly computeFn: (token: CancellationToken) => Promise<T>,
+		private readonly getEvent: () => Event<void>,
+		private readonly delay: number = 0
+	) {
 		super();
 		this.onDidUpdatePromiseEmitter = this._register(new Emitter<void>());
 		const delayer = this._register(new Delayer<void>(this.delay));
-		this._register(this.getEvent()(() => {
-			this.cachedPromise = undefined;
-			delayer.trigger(() => this.onDidUpdatePromiseEmitter.fire());
-		}));
+		this._register(
+			this.getEvent()(() => {
+				this.cachedPromise = undefined;
+				delayer.trigger(() => this.onDidUpdatePromiseEmitter.fire());
+			})
+		);
 	}
 
 	public get onDidChangePromise(): Event<void> {
@@ -1656,7 +1910,6 @@ interface ModelChangeEvent {
 }
 
 class ModelChangeTracker extends Disposable {
-
 	private readonly listeners = new ResourceMap<IDisposable>();
 	private readonly onDidPromptModelChange: Emitter<ModelChangeEvent>;
 
@@ -1670,7 +1923,10 @@ class ModelChangeTracker extends Disposable {
 		const onAdd = (model: ITextModel) => {
 			const promptType = getPromptsTypeForLanguageId(model.getLanguageId());
 			if (promptType !== undefined) {
-				this.listeners.set(model.uri, model.onDidChangeContent(() => this.onDidPromptModelChange.fire({ uri: model.uri, promptType })));
+				this.listeners.set(
+					model.uri,
+					model.onDidChangeContent(() => this.onDidPromptModelChange.fire({ uri: model.uri, promptType }))
+				);
 			}
 			return promptType;
 		};
@@ -1683,18 +1939,20 @@ class ModelChangeTracker extends Disposable {
 			return promptType;
 		};
 		this._register(modelService.onModelAdded(model => onAdd(model)));
-		this._register(modelService.onModelLanguageChanged(e => {
-			const removedPromptType = onRemove(e.oldLanguageId, e.model.uri);
-			const addedPromptType = onAdd(e.model);
-			if (removedPromptType !== addedPromptType) {
-				if (removedPromptType) {
-					this.onDidPromptModelChange.fire({ uri: e.model.uri, promptType: removedPromptType });
+		this._register(
+			modelService.onModelLanguageChanged(e => {
+				const removedPromptType = onRemove(e.oldLanguageId, e.model.uri);
+				const addedPromptType = onAdd(e.model);
+				if (removedPromptType !== addedPromptType) {
+					if (removedPromptType) {
+						this.onDidPromptModelChange.fire({ uri: e.model.uri, promptType: removedPromptType });
+					}
+					if (addedPromptType) {
+						this.onDidPromptModelChange.fire({ uri: e.model.uri, promptType: addedPromptType });
+					}
 				}
-				if (addedPromptType) {
-					this.onDidPromptModelChange.fire({ uri: e.model.uri, promptType: addedPromptType });
-				}
-			}
-		}));
+			})
+		);
 		this._register(modelService.onModelRemoved(model => onRemove(model.getLanguageId(), model.uri)));
 	}
 
@@ -1706,7 +1964,17 @@ class ModelChangeTracker extends Disposable {
 }
 
 export namespace CustomAgent {
-	export function fromParsedPromptFile(ast: ParsedPromptFile, extra: { name?: string; description?: string; source: IAgentSource; hooks?: ChatRequestHooks; sessionTypes: readonly string[] | undefined; enabled: boolean }): ICustomAgent {
+	export function fromParsedPromptFile(
+		ast: ParsedPromptFile,
+		extra: {
+			name?: string;
+			description?: string;
+			source: IAgentSource;
+			hooks?: ChatRequestHooks;
+			sessionTypes: readonly string[] | undefined;
+			enabled: boolean;
+		}
+	): ICustomAgent {
 		const uri = ast.uri;
 		const { hooks, sessionTypes, enabled } = extra;
 
@@ -1727,7 +1995,8 @@ export namespace CustomAgent {
 		if (ast.body) {
 			const bodyOffset = ast.body.offset;
 			const bodyVarRefs = ast.body.variableReferences;
-			for (let i = bodyVarRefs.length - 1; i >= 0; i--) { // in reverse order
+			for (let i = bodyVarRefs.length - 1; i >= 0; i--) {
+				// in reverse order
 				const { name, offset, fullLength } = bodyVarRefs[i];
 				const range = new OffsetRange(offset - bodyOffset, offset - bodyOffset + fullLength);
 				toolReferences.push({ name, range });
@@ -1743,11 +2012,22 @@ export namespace CustomAgent {
 
 		const source = extra.source;
 		if (!ast.header) {
-			return { id, uri, name, agentInstructions, source, target, visibility: { userInvocable: true, agentInvocable: true }, sessionTypes, hooks, enabled };
+			return {
+				id,
+				uri,
+				name,
+				agentInstructions,
+				source,
+				target,
+				visibility: { userInvocable: true, agentInvocable: true },
+				sessionTypes,
+				hooks,
+				enabled
+			};
 		}
 		const visibility = {
 			userInvocable: ast.header.userInvocable !== false,
-			agentInvocable: ast.header.infer !== undefined ? ast.header.infer === true : ast.header.disableModelInvocation !== true,
+			agentInvocable: ast.header.infer !== undefined ? ast.header.infer === true : ast.header.disableModelInvocation !== true
 		} satisfies ICustomAgentVisibility;
 
 		let model = ast.header.model;
@@ -1760,7 +2040,26 @@ export namespace CustomAgent {
 		}
 		const reasoningEffort = ast.header.reasoningEffort;
 		const welcomeMessage = ast.header.welcomeMessage;
-		return { id, uri, name, description, model, ...(reasoningEffort !== undefined ? { reasoningEffort } : {}), ...(ast.header.modelPolicy ? { modelPolicy: ast.header.modelPolicy } : {}), ...(welcomeMessage !== undefined ? { welcomeMessage } : {}), tools, handOffs, argumentHint, target, visibility, agents, agentInstructions, source, sessionTypes, hooks, enabled };
-
+		return {
+			id,
+			uri,
+			name,
+			description,
+			model,
+			...(reasoningEffort !== undefined ? { reasoningEffort } : {}),
+			...(ast.header.modelPolicy ? { modelPolicy: ast.header.modelPolicy } : {}),
+			...(welcomeMessage !== undefined ? { welcomeMessage } : {}),
+			tools,
+			handOffs,
+			argumentHint,
+			target,
+			visibility,
+			agents,
+			agentInstructions,
+			source,
+			sessionTypes,
+			hooks,
+			enabled
+		};
 	}
 }

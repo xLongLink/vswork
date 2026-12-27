@@ -13,7 +13,11 @@ import { EditorInputCapabilities, IUntypedEditorInput } from '../../../../common
 import { EditorInput } from '../../../../common/editor/editorInput.js';
 import { AgentPluginItemKind, IAgentPluginItem } from './agentPluginItems.js';
 
-const AgentPluginEditorIcon = registerIcon('agent-plugin-editor-icon', Codicon.extensions, localize('agentPluginEditorLabelIcon', 'Icon of the Agent Plugin editor.'));
+const AgentPluginEditorIcon = registerIcon(
+	'agent-plugin-editor-icon',
+	Codicon.extensions,
+	localize('agentPluginEditorLabelIcon', 'Icon of the Agent Plugin editor.')
+);
 
 function getPluginId(item: IAgentPluginItem): string {
 	if (item.kind === AgentPluginItemKind.Installed) {
@@ -23,7 +27,6 @@ function getPluginId(item: IAgentPluginItem): string {
 }
 
 export class AgentPluginEditorInput extends EditorInput {
-
 	static readonly ID = 'workbench.agentPlugin.input';
 
 	override get typeId(): string {
@@ -45,10 +48,12 @@ export class AgentPluginEditorInput extends EditorInput {
 		super();
 	}
 
-	get item(): IAgentPluginItem { return this._item; }
+	get item(): IAgentPluginItem {
+		return this._item;
+	}
 
 	override getName(): string {
-		return localize('agentPluginInputName', "Plugin: {0}", this._item.name);
+		return localize('agentPluginInputName', 'Plugin: {0}', this._item.name);
 	}
 
 	override getIcon(): ThemeIcon | undefined {

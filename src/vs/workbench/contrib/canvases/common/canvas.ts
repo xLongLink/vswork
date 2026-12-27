@@ -179,9 +179,14 @@ export interface ICanvasContextService {
 }
 
 /** Whether `group` can present canvases of `owner`: a group of the main window, or one its context service allows. */
-export function canPresentCanvasInGroup(owner: ICanvasOwner, group: IEditorGroup, editorGroupsService: IEditorGroupsService, contextService: ICanvasContextService | undefined, reader?: IReader): boolean {
+export function canPresentCanvasInGroup(
+	owner: ICanvasOwner,
+	group: IEditorGroup,
+	editorGroupsService: IEditorGroupsService,
+	contextService: ICanvasContextService | undefined,
+	reader?: IReader
+): boolean {
 	return group.windowId === editorGroupsService.mainPart.windowId || contextService?.canPresentInGroup?.(owner, group, reader) === true;
-
 }
 
 export const ICanvasService = createDecorator<ICanvasService>('sessionCanvasService');
@@ -207,7 +212,12 @@ export interface ICanvasService {
 	 * loads the next source in place. Reloading requires a retained page and a current live source.
 	 * `onCreated` receives the new or retained model before navigation finishes, so its host can present dialogs.
 	 */
-	resolveCanvasModel(reference: ICanvasReference, source: URI, reload?: boolean, onCreated?: (model: IBrowserViewModel) => void): Promise<ICanvasModelResolution>;
+	resolveCanvasModel(
+		reference: ICanvasReference,
+		source: URI,
+		reload?: boolean,
+		onCreated?: (model: IBrowserViewModel) => void
+	): Promise<ICanvasModelResolution>;
 }
 
 export function isCanvasOwner(first: ICanvasOwner, second: ICanvasOwner): boolean {
@@ -246,15 +256,16 @@ export function getCanvasInstanceLabels(canvases: readonly ICanvas[]): readonly 
 		titleIndexes.set(canvas.title, titleIndex);
 		// Identifiers generated for a registered canvas type do not tell its instances apart for users; their numbers do.
 		const definitionIndex = getCanvasDefinitionInstanceIndex(canvas);
-		const instanceLabel = definitionIndex !== undefined
-			? String(definitionIndex)
-			: canvas.instanceId && instanceIdCounts.get(canvas.instanceId) === 1
-				? canvas.instanceId
-				: String(titleIndex);
-		let label = localize('canvas.instanceTitle', "{0} ({1})", canvas.title, instanceLabel);
+		const instanceLabel =
+			definitionIndex !== undefined
+				? String(definitionIndex)
+				: canvas.instanceId && instanceIdCounts.get(canvas.instanceId) === 1
+					? canvas.instanceId
+					: String(titleIndex);
+		let label = localize('canvas.instanceTitle', '{0} ({1})', canvas.title, instanceLabel);
 		let collisionIndex = 2;
 		while (usedLabels.has(label)) {
-			label = localize('canvas.instanceTitleCollision', "{0} ({1}, {2})", canvas.title, instanceLabel, String(collisionIndex++));
+			label = localize('canvas.instanceTitleCollision', '{0} ({1}, {2})', canvas.title, instanceLabel, String(collisionIndex++));
 		}
 		labels[index] = label;
 		usedLabels.add(label);
@@ -274,16 +285,17 @@ export function getCanvasDefinitionLabels(canvases: readonly ICanvasDefinition[]
 	const usedLabels = new Set<string>();
 	for (const canvas of canvases) {
 		const displayName = canvas.displayName || canvas.canvasId;
-		let label = displayNameCounts.get(displayName) === 1
-			? displayName
-			: localize('canvas.definitionTitle', "{0} ({1})", displayName, canvas.extensionName || canvas.extensionId);
+		let label =
+			displayNameCounts.get(displayName) === 1
+				? displayName
+				: localize('canvas.definitionTitle', '{0} ({1})', displayName, canvas.extensionName || canvas.extensionId);
 		if (usedLabels.has(label)) {
-			label = localize('canvas.definitionTitleWithId', "{0} ({1}, {2})", displayName, canvas.extensionName || canvas.extensionId, canvas.canvasId);
+			label = localize('canvas.definitionTitleWithId', '{0} ({1}, {2})', displayName, canvas.extensionName || canvas.extensionId, canvas.canvasId);
 		}
 		let collisionIndex = 2;
 		const baseLabel = label;
 		while (usedLabels.has(label)) {
-			label = localize('canvas.definitionTitleCollision', "{0} ({1})", baseLabel, String(collisionIndex++));
+			label = localize('canvas.definitionTitleCollision', '{0} ({1})', baseLabel, String(collisionIndex++));
 		}
 		labels.push(label);
 		usedLabels.add(label);
@@ -305,10 +317,7 @@ export function getCanvasDefinitionInstanceId(canvas: Pick<ICanvasDefinition, 'e
 	}
 
 	const hashSuffix = `-${(hash(raw) >>> 0).toString(16).padStart(8, '0')}`;
-	const base = normalized
-		.slice(0, CANVAS_INSTANCE_ID_MAX_LENGTH - hashSuffix.length)
-		.replace(/[._-]+$/, '')
-		|| 'canvas';
+	const base = normalized.slice(0, CANVAS_INSTANCE_ID_MAX_LENGTH - hashSuffix.length).replace(/[._-]+$/, '') || 'canvas';
 	return `${base}${hashSuffix}`;
 }
 
@@ -341,7 +350,6 @@ function getNewCanvasDefinitionInstanceId(canvas: ICanvasDefinition, used: Reado
  * host has yet to publish, never share one. A failed open releases its identifier.
  */
 export class CanvasDefinitionOpener {
-
 	/** By owner, the reserved instance identifiers, and whether their open succeeded. */
 	private readonly reservations = new Map<string, Map<string, boolean>>();
 
@@ -350,7 +358,7 @@ export class CanvasDefinitionOpener {
 		const key = canvasOwnerKey(owner);
 		const reserved = this.reservations.get(key) ?? new Map<string, boolean>();
 		this.reservations.set(key, reserved);
-		const used = new Set(canvases.flatMap(candidate => candidate.instanceId ? [candidate.instanceId] : []));
+		const used = new Set(canvases.flatMap(candidate => (candidate.instanceId ? [candidate.instanceId] : [])));
 		for (const [instanceId, opened] of reserved) {
 			if (opened && used.has(instanceId)) {
 				reserved.delete(instanceId);
@@ -391,20 +399,23 @@ function getCanvasDefinitionInstanceIndex(canvas: ICanvas): number | undefined {
 
 /** Returns whether a registered extension canvas can be opened without another input flow. */
 export function isOpenableExtensionCanvasDefinition(canvas: ICanvasDefinition): boolean {
-	return !canvas.requiresInput && (
-		canvas.extensionSource !== 'unknown'
-		|| canvas.extensionId.startsWith('user:')
-		|| canvas.extensionId.startsWith('project:')
-		|| canvas.extensionId.startsWith('session:')
-		|| canvas.extensionId.startsWith('plugin:')
+	return (
+		!canvas.requiresInput &&
+		(canvas.extensionSource !== 'unknown' ||
+			canvas.extensionId.startsWith('user:') ||
+			canvas.extensionId.startsWith('project:') ||
+			canvas.extensionId.startsWith('session:') ||
+			canvas.extensionId.startsWith('plugin:'))
 	);
 }
 
 /** Orders registered canvas types by extension and display name. */
 export function compareCanvasDefinitions(first: ICanvasDefinition, second: ICanvasDefinition): number {
-	return (first.extensionName || first.extensionId).localeCompare(second.extensionName || second.extensionId)
-		|| (first.displayName || first.canvasId).localeCompare(second.displayName || second.canvasId)
-		|| first.canvasId.localeCompare(second.canvasId);
+	return (
+		(first.extensionName || first.extensionId).localeCompare(second.extensionName || second.extensionId) ||
+		(first.displayName || first.canvasId).localeCompare(second.displayName || second.canvasId) ||
+		first.canvasId.localeCompare(second.canvasId)
+	);
 }
 
 export const CANVAS_INPUT_SCHEME = 'session-canvas';
@@ -414,17 +425,18 @@ export function getCanvasInputResource(reference: ICanvasReference): URI {
 	return URI.from({
 		scheme: CANVAS_INPUT_SCHEME,
 		path: '/canvas',
-		query: encodeURIComponent(JSON.stringify({
-			providerId: reference.providerId,
-			session: reference.session.toString(),
-			chat: reference.chat.toString(),
-			canvas: reference.canvas.toString(),
-		})),
+		query: encodeURIComponent(
+			JSON.stringify({
+				providerId: reference.providerId,
+				session: reference.session.toString(),
+				chat: reference.chat.toString(),
+				canvas: reference.canvas.toString()
+			})
+		)
 	});
 }
 
 export class CanvasInput extends EditorInput {
-
 	static readonly ID = 'sessions.editorInput.canvas';
 	static readonly EDITOR_ID = 'sessions.editor.canvas';
 
@@ -438,19 +450,31 @@ export class CanvasInput extends EditorInput {
 		canvas: ICanvas | undefined,
 		@IEditorGroupsService private readonly editorGroupsService: IEditorGroupsService,
 		@IWorkbenchEnvironmentService private readonly environmentService: IWorkbenchEnvironmentService,
-		@ICanvasContextService private readonly contextService: ICanvasContextService,
+		@ICanvasContextService private readonly contextService: ICanvasContextService
 	) {
 		super();
 		this.resource = getCanvasInputResource(reference);
 		this.canvas.set(canvas, undefined);
 	}
 
-	override get typeId(): string { return CanvasInput.ID; }
-	override get editorId(): string { return CanvasInput.EDITOR_ID; }
-	override get capabilities(): EditorInputCapabilities { return EditorInputCapabilities.Readonly | EditorInputCapabilities.Singleton | EditorInputCapabilities.ForceReveal; }
-	override getName(): string { return this.canvas.get()?.title ?? localize('canvas.editorName', "Canvas"); }
-	override getDescription(): undefined { return undefined; }
-	override getIcon(): ThemeIcon | URI { return this.canvas.get()?.icon ?? Codicon.preview; }
+	override get typeId(): string {
+		return CanvasInput.ID;
+	}
+	override get editorId(): string {
+		return CanvasInput.EDITOR_ID;
+	}
+	override get capabilities(): EditorInputCapabilities {
+		return EditorInputCapabilities.Readonly | EditorInputCapabilities.Singleton | EditorInputCapabilities.ForceReveal;
+	}
+	override getName(): string {
+		return this.canvas.get()?.title ?? localize('canvas.editorName', 'Canvas');
+	}
+	override getDescription(): undefined {
+		return undefined;
+	}
+	override getIcon(): ThemeIcon | URI {
+		return this.canvas.get()?.icon ?? Codicon.preview;
+	}
 	override getTitle(verbosity?: Verbosity): string {
 		const name = this.getName();
 		return verbosity === Verbosity.LONG ? `${name} - ${this.getReopenInstructions()}` : name;
@@ -459,16 +483,22 @@ export class CanvasInput extends EditorInput {
 	private getReopenInstructions(): string {
 		// Only the Agents window offers an Add Tab menu.
 		return this.environmentService.isSessionsWindow
-			? localize('canvas.editorDescription', "Closing this tab hides the canvas. Reopen it from the Canvas submenu in Add Tab, use its canvas pill, or ask the agent to open it again.")
-			: localize('canvas.editorDescriptionEditorWindow', "Closing this tab hides the canvas. Reopen it from its canvas pill or ask the agent to open it again.");
+			? localize(
+					'canvas.editorDescription',
+					'Closing this tab hides the canvas. Reopen it from the Canvas submenu in Add Tab, use its canvas pill, or ask the agent to open it again.'
+				)
+			: localize(
+					'canvas.editorDescriptionEditorWindow',
+					'Closing this tab hides the canvas. Reopen it from its canvas pill or ask the agent to open it again.'
+				);
 	}
-	override canReopen(): boolean { return false; }
+	override canReopen(): boolean {
+		return false;
+	}
 
 	override canMove(_sourceGroup: GroupIdentifier, targetGroup: GroupIdentifier): true | string {
 		const group = this.editorGroupsService.getGroup(targetGroup);
-		return group && canPresentCanvasInGroup(this.reference, group, this.editorGroupsService, this.contextService)
-			? true
-			: this.getMoveVeto();
+		return group && canPresentCanvasInGroup(this.reference, group, this.editorGroupsService, this.contextService) ? true : this.getMoveVeto();
 	}
 
 	override canMoveToNewWindow(_sourceGroup: GroupIdentifier): true | string {
@@ -477,7 +507,7 @@ export class CanvasInput extends EditorInput {
 	}
 
 	private getMoveVeto(): string {
-		return localize('canvas.mainWindowOnly', "Canvases can only be shown in the main window beside their owning conversation.");
+		return localize('canvas.mainWindowOnly', 'Canvases can only be shown in the main window beside their owning conversation.');
 	}
 
 	get serializationId(): string | undefined {

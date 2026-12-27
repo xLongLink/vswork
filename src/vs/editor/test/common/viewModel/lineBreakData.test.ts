@@ -10,7 +10,6 @@ import { ModelDecorationInjectedTextOptions } from '../../../common/model/textMo
 import { ModelLineProjectionData } from '../../../common/modelLineProjectionData.js';
 
 suite('Editor ViewModel - LineBreakData', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('Basic', () => {
@@ -52,8 +51,8 @@ suite('Editor ViewModel - LineBreakData', () => {
 
 		test('getInputOffsetOfOutputPosition', () => {
 			// For every view model position, what is the model position?
-			assert.deepStrictEqual(getInputOffsets(data, 0), ([0, 1, 2, 2, 3, 3, 3, 4, 5, 6, 7, 8, 9, 10, 10, 10, 10, 11, 12, 13]));
-			assert.deepStrictEqual(getInputOffsets(data, 1), ([7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 8, 9, 10, 10, 10, 10, 11, 12, 13]));
+			assert.deepStrictEqual(getInputOffsets(data, 0), [0, 1, 2, 2, 3, 3, 3, 4, 5, 6, 7, 8, 9, 10, 10, 10, 10, 11, 12, 13]);
+			assert.deepStrictEqual(getInputOffsets(data, 1), [7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 8, 9, 10, 10, 10, 10, 11, 12, 13]);
 		});
 
 		test('getOutputPositionOfInputOffset', () => {
@@ -83,7 +82,7 @@ suite('Editor ViewModel - LineBreakData', () => {
 				'1:27',
 				'1:28',
 				'1:29',
-				'1:30',
+				'1:30'
 			]);
 
 			assert.deepStrictEqual(getOutputOffsets(data, PositionAffinity.Left), [
@@ -111,7 +110,7 @@ suite('Editor ViewModel - LineBreakData', () => {
 				'1:27',
 				'1:28',
 				'1:29',
-				'1:30',
+				'1:30'
 			]);
 
 			assert.deepStrictEqual(getOutputOffsets(data, PositionAffinity.Right), [
@@ -139,7 +138,7 @@ suite('Editor ViewModel - LineBreakData', () => {
 				'1:27',
 				'1:28',
 				'1:29',
-				'1:30',
+				'1:30'
 			]);
 		});
 
@@ -147,14 +146,11 @@ suite('Editor ViewModel - LineBreakData', () => {
 			testInverse(data);
 		});
 
-
 		test('normalization', () => {
 			assert.deepStrictEqual(
 				sequence(25)
-					.map((v) =>
-						data.normalizeOutputPosition(1, v, PositionAffinity.Right)
-					)
-					.map((s) => s.toString()),
+					.map(v => data.normalizeOutputPosition(1, v, PositionAffinity.Right))
+					.map(s => s.toString()),
 				[
 					'1:0',
 					'1:1',
@@ -180,7 +176,7 @@ suite('Editor ViewModel - LineBreakData', () => {
 					'1:21',
 					'1:22',
 					'1:23',
-					'1:24',
+					'1:24'
 				]
 			);
 		});
@@ -190,17 +186,8 @@ suite('Editor ViewModel - LineBreakData', () => {
 		const data = new ModelLineProjectionData([2, 2, 6], mapTextToInjectedTextOptions(['1', '22', '333']), [10, 100], [], 0);
 
 		test('getInputOffsetOfOutputPosition', () => {
-			assert.deepStrictEqual(
-				getInputOffsets(data, 0),
-				[0, 1, 2, 2, 2, 2, 3, 4, 5, 6, 6, 6, 6, 7, 8, 9, 10, 11, 12, 13]
-			);
-			assert.deepStrictEqual(
-				getInputOffsets(data, 1),
-				[
-					6, 6, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22,
-					23,
-				]
-			);
+			assert.deepStrictEqual(getInputOffsets(data, 0), [0, 1, 2, 2, 2, 2, 3, 4, 5, 6, 6, 6, 6, 7, 8, 9, 10, 11, 12, 13]);
+			assert.deepStrictEqual(getInputOffsets(data, 1), [6, 6, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23]);
 		});
 
 		test('getInputOffsetOfOutputPosition is inverse of getOutputPositionOfInputOffset', () => {
@@ -212,17 +199,8 @@ suite('Editor ViewModel - LineBreakData', () => {
 		const data = new ModelLineProjectionData([2, 2, 7], mapTextToInjectedTextOptions(['1', '22', '333']), [10, 100], [], 0);
 
 		test('getInputOffsetOfOutputPosition', () => {
-			assert.deepStrictEqual(
-				getInputOffsets(data, 0),
-				[0, 1, 2, 2, 2, 2, 3, 4, 5, 6, 7, 7, 7, 7, 8, 9, 10, 11, 12, 13]
-			);
-			assert.deepStrictEqual(
-				getInputOffsets(data, 1),
-				[
-					7, 7, 7, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22,
-					23,
-				]
-			);
+			assert.deepStrictEqual(getInputOffsets(data, 0), [0, 1, 2, 2, 2, 2, 3, 4, 5, 6, 7, 7, 7, 7, 8, 9, 10, 11, 12, 13]);
+			assert.deepStrictEqual(getInputOffsets(data, 1), [7, 7, 7, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23]);
 		});
 
 		test('getInputOffsetOfOutputPosition is inverse of getOutputPositionOfInputOffset', () => {

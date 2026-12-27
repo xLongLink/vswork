@@ -4,7 +4,18 @@
  *--------------------------------------------------------------------------------------------*/
 
 import './media/levelUp.css';
-import { $, addDisposableListener, append, clearNode, Dimension, DisposableResizeObserver, EventType, getWindow, isAncestorOfActiveElement, isHTMLElement } from '../../../../../base/browser/dom.js';
+import {
+	$,
+	addDisposableListener,
+	append,
+	clearNode,
+	Dimension,
+	DisposableResizeObserver,
+	EventType,
+	getWindow,
+	isAncestorOfActiveElement,
+	isHTMLElement
+} from '../../../../../base/browser/dom.js';
 import { StandardKeyboardEvent } from '../../../../../base/browser/keyboardEvent.js';
 import { Button } from '../../../../../base/browser/ui/button/button.js';
 import { DomScrollableElement } from '../../../../../base/browser/ui/scrollbar/scrollableElement.js';
@@ -39,7 +50,14 @@ import { ICopilotConnectorsService } from '../aiCustomization/copilotConnectorsS
 import { getLevelUpLevelLabel, getLevelUpTopics, ILevelUpAction, ILevelUpTopic, LEVEL_UP_LEVELS, LevelUpLevel } from '../../common/levelUp/levelUpTopics.js';
 import { detectWorkspaceConnectors, IDetectedWorkspaceConnector } from '../../common/levelUp/levelUpWorkspaceConnectors.js';
 import { LevelUpEditorInput } from './levelUpEditorInput.js';
-import { LevelUpActionKind, LevelUpTopicNavigation, logLevelUpActionRun, logLevelUpAnimation, logLevelUpTopicViewed, parseLevelUpAnimationMessage } from './levelUpTelemetry.js';
+import {
+	LevelUpActionKind,
+	LevelUpTopicNavigation,
+	logLevelUpActionRun,
+	logLevelUpAnimation,
+	logLevelUpTopicViewed,
+	parseLevelUpAnimationMessage
+} from './levelUpTelemetry.js';
 import { renderIllustration } from './levelUpIllustration.js';
 
 const SELECTED_TOPIC_STORAGE_KEY = 'chat.levelUp.selectedTopic';
@@ -53,7 +71,6 @@ const NARROW_WIDTH = 760;
  * When the editor is narrow, the levels are above the content, and only one level shows its topics.
  */
 export class LevelUpEditor extends EditorPane {
-
 	static readonly ID = 'workbench.editor.chatLevelUp';
 
 	private root!: HTMLElement;
@@ -97,7 +114,7 @@ export class LevelUpEditor extends EditorPane {
 		@IInstantiationService private readonly instantiationService: IInstantiationService,
 		@IFileService private readonly fileService: IFileService,
 		@IWorkspaceContextService private readonly workspaceContextService: IWorkspaceContextService,
-		@ICopilotConnectorsService private readonly copilotConnectorsService: ICopilotConnectorsService,
+		@ICopilotConnectorsService private readonly copilotConnectorsService: ICopilotConnectorsService
 	) {
 		super(LevelUpEditor.ID, group, telemetry, themeService, storage);
 		this.selectedTopicId = this.storage.get(SELECTED_TOPIC_STORAGE_KEY, StorageScope.PROFILE);
@@ -106,10 +123,13 @@ export class LevelUpEditor extends EditorPane {
 	protected createEditor(parent: HTMLElement): void {
 		this.root = append(parent, $('.level-up-editor'));
 
-		const nav = append(this.root, $('nav.level-up-nav', { 'aria-label': localize('levelUp.topics', "Topics") }));
+		const nav = append(this.root, $('nav.level-up-nav', { 'aria-label': localize('levelUp.topics', 'Topics') }));
 		const header = append(nav, $('.level-up-nav-header'));
-		append(header, $('h2.level-up-nav-title')).textContent = localize('levelUp.title', "Level Up with Copilot");
-		append(header, $('p.level-up-nav-subtitle')).textContent = localize('levelUp.subtitle', "Techniques for working with agents, from beginner to advanced.");
+		append(header, $('h2.level-up-nav-title')).textContent = localize('levelUp.title', 'Level Up with Copilot');
+		append(header, $('p.level-up-nav-subtitle')).textContent = localize(
+			'levelUp.subtitle',
+			'Techniques for working with agents, from beginner to advanced.'
+		);
 		this.sections = append(nav, $('.level-up-sections'));
 		this._register(addDisposableListener(this.sections, EventType.KEY_DOWN, e => this.onNavKeyDown(new StandardKeyboardEvent(e))));
 
@@ -118,10 +138,12 @@ export class LevelUpEditor extends EditorPane {
 		this.text = append(topic, $('.level-up-text'));
 		const illustration = append(topic, $('.level-up-illustration'));
 		this.footer = append(topic, $('.level-up-footer'));
-		this.scrollable = this._register(new DomScrollableElement(main, {
-			horizontal: ScrollbarVisibility.Hidden,
-			vertical: ScrollbarVisibility.Auto,
-		}));
+		this.scrollable = this._register(
+			new DomScrollableElement(main, {
+				horizontal: ScrollbarVisibility.Hidden,
+				vertical: ScrollbarVisibility.Auto
+			})
+		);
 		append(this.root, this.scrollable.getDomNode());
 		// The topic and its viewport change size after rendering, such as when its text reflows or a level opens above it.
 		const resizeObserver = this._register(new DisposableResizeObserver('levelUpEditor', () => this.scrollable.scanDomNode(), getWindow(parent)));
@@ -129,28 +151,36 @@ export class LevelUpEditor extends EditorPane {
 		this._register(resizeObserver.observe(this.scrollable.getDomNode()));
 
 		// The webview is mounted once: moving its frame would reload it.
-		this.webview = this._register(this.webviewService.createWebviewElement({
-			title: localize('levelUp.animation', "Animation"),
-			options: { disableServiceWorker: true },
-			contentOptions: { allowScripts: true },
-			extension: undefined,
-		}));
+		this.webview = this._register(
+			this.webviewService.createWebviewElement({
+				title: localize('levelUp.animation', 'Animation'),
+				options: { disableServiceWorker: true },
+				contentOptions: { allowScripts: true },
+				extension: undefined
+			})
+		);
 		this.webview.mountTo(illustration, getWindow(illustration));
 		// The illustration doesn't scroll, so the wheel over it scrolls the page, as it does elsewhere.
-		this._register(this.webview.onDidWheel(e => this.scrollable.delegateScrollFromMouseWheelEvent({ ...e, preventDefault: () => { }, stopPropagation: () => { } })));
-		this._register(this.webview.onMessage(e => {
-			const message = parseLevelUpAnimationMessage(e.message);
-			const topic = this.selectedTopic();
-			if (message && topic) {
-				logLevelUpAnimation(this.telemetry, topic, message);
-			}
-		}));
+		this._register(
+			this.webview.onDidWheel(e => this.scrollable.delegateScrollFromMouseWheelEvent({ ...e, preventDefault: () => {}, stopPropagation: () => {} }))
+		);
+		this._register(
+			this.webview.onMessage(e => {
+				const message = parseLevelUpAnimationMessage(e.message);
+				const topic = this.selectedTopic();
+				if (message && topic) {
+					logLevelUpAnimation(this.telemetry, topic, message);
+				}
+			})
+		);
 
-		this._register(this.contextKeyService.onDidChangeContext(e => {
-			if (e.affectsSome(this.whenKeys)) {
-				this.render();
-			}
-		}));
+		this._register(
+			this.contextKeyService.onDidChangeContext(e => {
+				if (e.affectsSome(this.whenKeys)) {
+					this.render();
+				}
+			})
+		);
 
 		this._register(this.workspaceContextService.onDidChangeWorkspaceFolders(() => this.detectWorkspaceConnectors()));
 		this.detectWorkspaceConnectors();
@@ -160,7 +190,9 @@ export class LevelUpEditor extends EditorPane {
 		// Reads the catalog without signing in, so that the Connectors topic knows which connectors are connected
 		const cts = new CancellationTokenSource();
 		this._register(toDisposable(() => cts.dispose(true)));
-		this.copilotConnectorsService.getConnectors(cts.token).catch(() => { /* Without the catalog, no connector counts as connected */ });
+		this.copilotConnectorsService.getConnectors(cts.token).catch(() => {
+			/* Without the catalog, no connector counts as connected */
+		});
 	}
 
 	protected override onThemeChange(theme: IColorTheme): void {
@@ -170,7 +202,7 @@ export class LevelUpEditor extends EditorPane {
 
 	/** Shows the logos of the connectors from the catalog, or no icon when the catalog has none for a connector. */
 	private renderConnectorIcons(): void {
-		const store = this.connectorIconDisposables.value = new DisposableStore();
+		const store = (this.connectorIconDisposables.value = new DisposableStore());
 		const connectors = this.copilotConnectorsService.connectors;
 		for (const [container, name] of this.connectorIcons) {
 			const icon = connectors.find(connector => connector.name === name)?.icon;
@@ -187,7 +219,10 @@ export class LevelUpEditor extends EditorPane {
 		this.workspaceConnectorDetection.value = toDisposable(() => cts.dispose(true));
 		const folders = this.workspaceContextService.getWorkspace().folders.map(folder => folder.uri);
 		detectWorkspaceConnectors(this.fileService, folders, cts.token).then(workspaceConnectors => {
-			if (cts.token.isCancellationRequested || equals(workspaceConnectors, this.workspaceConnectors, (a, b) => a.connector.name === b.connector.name && a.evidence === b.evidence)) {
+			if (
+				cts.token.isCancellationRequested ||
+				equals(workspaceConnectors, this.workspaceConnectors, (a, b) => a.connector.name === b.connector.name && a.evidence === b.evidence)
+			) {
 				return;
 			}
 			this.workspaceConnectors = workspaceConnectors;
@@ -206,7 +241,9 @@ export class LevelUpEditor extends EditorPane {
 	}
 
 	private getConnectedConnectors(): ReadonlySet<string> {
-		return new Set(this.copilotConnectorsService.connectors.filter(connector => connector.connectionStatus === 'connected').map(connector => connector.name));
+		return new Set(
+			this.copilotConnectorsService.connectors.filter(connector => connector.connectionStatus === 'connected').map(connector => connector.name)
+		);
 	}
 
 	private createTopics(): readonly ILevelUpTopic[] {
@@ -226,7 +263,12 @@ export class LevelUpEditor extends EditorPane {
 		return this.allTopics.filter(topic => !topic.when || this.contextKeyService.contextMatchesRules(topic.when));
 	}
 
-	override async setInput(input: LevelUpEditorInput, options: IEditorOptions | undefined, context: IEditorOpenContext, token: CancellationToken): Promise<void> {
+	override async setInput(
+		input: LevelUpEditorInput,
+		options: IEditorOptions | undefined,
+		context: IEditorOpenContext,
+		token: CancellationToken
+	): Promise<void> {
 		await super.setInput(input, options, context, token);
 		this.render(LevelUpTopicNavigation.Open);
 	}
@@ -403,7 +445,7 @@ export class LevelUpEditor extends EditorPane {
 		this.title.textContent = topic.title;
 		append(this.text, $('p.level-up-summary')).textContent = topic.summary;
 
-		append(this.text, $('h2.level-up-steps-title')).textContent = topic.stepsTitle ?? localize('levelUp.howTo', "How to use it");
+		append(this.text, $('h2.level-up-steps-title')).textContent = topic.stepsTitle ?? localize('levelUp.howTo', 'How to use it');
 		const steps = append(this.text, $('ul.level-up-steps'));
 		for (const step of topic.steps) {
 			const item = append(steps, $('li'));
@@ -421,7 +463,7 @@ export class LevelUpEditor extends EditorPane {
 		}
 
 		if (topic.actions?.length || topic.links?.length) {
-			const actions = this.topicActions = append(this.text, $('.level-up-actions'));
+			const actions = (this.topicActions = append(this.text, $('.level-up-actions')));
 			topic.actions?.forEach((action, actionIndex) => {
 				const button = this.topicDisposables.add(new Button(actions, { ...defaultButtonStyles, secondary: actionIndex > 0 }));
 				button.label = action.label;
@@ -438,14 +480,26 @@ export class LevelUpEditor extends EditorPane {
 				// The catalog is usually loaded already; this only reads it, without signing in
 				const cts = new CancellationTokenSource();
 				this.topicDisposables.add(toDisposable(() => cts.dispose(true)));
-				this.copilotConnectorsService.getConnectors(cts.token).then(() => {
-					if (!cts.token.isCancellationRequested) {
-						this.renderConnectorIcons();
+				this.copilotConnectorsService.getConnectors(cts.token).then(
+					() => {
+						if (!cts.token.isCancellationRequested) {
+							this.renderConnectorIcons();
+						}
+					},
+					() => {
+						/* Without the catalog, the actions show no logos */
 					}
-				}, () => { /* Without the catalog, the actions show no logos */ });
+				);
 			}
 			for (const link of topic.links ?? []) {
-				this.topicDisposables.add(this.instantiationService.createInstance(Link, actions, { label: link.label, href: '' }, { opener: () => this.run(topic, link, LevelUpActionKind.Link, false) }));
+				this.topicDisposables.add(
+					this.instantiationService.createInstance(
+						Link,
+						actions,
+						{ label: link.label, href: '' },
+						{ opener: () => this.run(topic, link, LevelUpActionKind.Link, false) }
+					)
+				);
 			}
 		}
 
@@ -453,13 +507,13 @@ export class LevelUpEditor extends EditorPane {
 		const next = this.topics[index + 1];
 		if (previous) {
 			const button = this.topicDisposables.add(new Button(this.footer, { ...defaultButtonStyles, secondary: true }));
-			button.label = localize('levelUp.previous', "Previous: {0}", previous.keyword);
+			button.label = localize('levelUp.previous', 'Previous: {0}', previous.keyword);
 			this.topicDisposables.add(button.onDidClick(() => this.selectTopicFromFooter(previous.id, LevelUpTopicNavigation.Previous)));
 		}
 		if (next) {
 			const button = this.topicDisposables.add(new Button(this.footer, { ...defaultButtonStyles, secondary: true }));
 			button.element.classList.add('level-up-next');
-			button.label = localize('levelUp.next', "Next: {0}", next.keyword);
+			button.label = localize('levelUp.next', 'Next: {0}', next.keyword);
 			this.topicDisposables.add(button.onDidClick(() => this.selectTopicFromFooter(next.id, LevelUpTopicNavigation.Next)));
 		}
 
@@ -476,7 +530,7 @@ export class LevelUpEditor extends EditorPane {
 
 	/** The buttons and links of the selected topic, in order. Each button and link is one element. */
 	private topicControls(): HTMLElement[] {
-		return [...this.topicActions?.children ?? [], ...this.footer.children].filter(isHTMLElement);
+		return [...(this.topicActions?.children ?? []), ...this.footer.children].filter(isHTMLElement);
 	}
 
 	private run(topic: ILevelUpTopic, action: ILevelUpAction, kind: LevelUpActionKind, isPrimary: boolean): void {

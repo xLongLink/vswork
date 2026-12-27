@@ -12,7 +12,6 @@ import { ISyncData, ISyncUserDataProfile, IUserDataSyncStoreService, SyncResourc
 import { UserDataSyncClient, UserDataSyncTestServer } from './userDataSyncClient.js';
 
 suite('UserDataProfilesManifestSync', () => {
-
 	const server = new UserDataSyncTestServer();
 	let testClient: UserDataSyncClient;
 	let client2: UserDataSyncClient;
@@ -73,7 +72,7 @@ suite('UserDataProfilesManifestSync', () => {
 
 			assert.deepStrictEqual(server.requests, [
 				{ type: 'POST', url: `${server.url}/v1/collection`, headers: {} },
-				{ type: 'POST', url: `${server.url}/v1/resource/${testObject.resource}`, headers: { 'If-Match': lastSyncUserData?.ref } },
+				{ type: 'POST', url: `${server.url}/v1/resource/${testObject.resource}`, headers: { 'If-Match': lastSyncUserData?.ref } }
 			]);
 
 			lastSyncUserData = await testObject.getLastSyncUserData();
@@ -123,12 +122,18 @@ suite('UserDataProfilesManifestSync', () => {
 			assert.deepStrictEqual(testObject.conflicts.conflicts, []);
 
 			const profiles = getLocalProfiles(testClient);
-			assert.deepStrictEqual(profiles, [{ id: '1', name: 'name 1', useDefaultFlags: undefined }, { id: '2', name: 'name 2', useDefaultFlags: undefined }]);
+			assert.deepStrictEqual(profiles, [
+				{ id: '1', name: 'name 1', useDefaultFlags: undefined },
+				{ id: '2', name: 'name 2', useDefaultFlags: undefined }
+			]);
 
 			const { content } = await testClient.read(testObject.resource);
 			assert.ok(content !== null);
 			const actual = parseRemoteProfiles(content);
-			assert.deepStrictEqual(actual, [{ id: '1', name: 'name 1', collection: '1' }, { id: '2', name: 'name 2', collection: '2' }]);
+			assert.deepStrictEqual(actual, [
+				{ id: '1', name: 'name 1', collection: '1' },
+				{ id: '2', name: 'name 2', collection: '2' }
+			]);
 		});
 	});
 
@@ -163,15 +168,24 @@ suite('UserDataProfilesManifestSync', () => {
 			await testObject.sync(await testClient.getLatestRef(SyncResource.Profiles));
 			assert.strictEqual(testObject.status, SyncStatus.Idle);
 			assert.deepStrictEqual(testObject.conflicts.conflicts, []);
-			assert.deepStrictEqual(getLocalProfiles(testClient), [{ id: '1', name: 'name 1', useDefaultFlags: undefined }, { id: '2', name: 'name 2', useDefaultFlags: undefined }]);
+			assert.deepStrictEqual(getLocalProfiles(testClient), [
+				{ id: '1', name: 'name 1', useDefaultFlags: undefined },
+				{ id: '2', name: 'name 2', useDefaultFlags: undefined }
+			]);
 
 			await client2.sync();
-			assert.deepStrictEqual(getLocalProfiles(client2), [{ id: '1', name: 'name 1', useDefaultFlags: undefined }, { id: '2', name: 'name 2', useDefaultFlags: undefined }]);
+			assert.deepStrictEqual(getLocalProfiles(client2), [
+				{ id: '1', name: 'name 1', useDefaultFlags: undefined },
+				{ id: '2', name: 'name 2', useDefaultFlags: undefined }
+			]);
 
 			const { content } = await testClient.read(testObject.resource);
 			assert.ok(content !== null);
 			const actual = parseRemoteProfiles(content);
-			assert.deepStrictEqual(actual, [{ id: '1', name: 'name 1', collection: '1' }, { id: '2', name: 'name 2', collection: '2' }]);
+			assert.deepStrictEqual(actual, [
+				{ id: '1', name: 'name 1', collection: '1' },
+				{ id: '2', name: 'name 2', collection: '2' }
+			]);
 		});
 	});
 
@@ -289,10 +303,10 @@ suite('UserDataProfilesManifestSync', () => {
 	}
 
 	function getLocalProfiles(client: UserDataSyncClient): { id: string; name: string }[] {
-		return client.instantiationService.get(IUserDataProfilesService).profiles
-			.slice(1).sort((a, b) => a.name.localeCompare(b.name))
+		return client.instantiationService
+			.get(IUserDataProfilesService)
+			.profiles.slice(1)
+			.sort((a, b) => a.name.localeCompare(b.name))
 			.map(profile => ({ id: profile.id, name: profile.name, useDefaultFlags: profile.useDefaultFlags }));
 	}
-
-
 });

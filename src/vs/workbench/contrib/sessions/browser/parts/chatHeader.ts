@@ -23,32 +23,43 @@ export interface IChatHeaderContext {
  * Header for one chat group. Its title and actions target that group's chat.
  */
 export class ChatHeader extends Disposable {
-
 	private readonly _bar: SessionHeaderBar;
 
-	get element(): HTMLElement { return this._bar.element; }
-	get visible(): boolean { return this._bar.visible; }
-	get height(): number { return this._bar.height; }
-	get onDidChangeVisibility(): Event<boolean> { return this._bar.onDidChangeVisibility; }
-	get onDidChangeHeight(): Event<void> { return this._bar.onDidChangeHeight; }
+	get element(): HTMLElement {
+		return this._bar.element;
+	}
+	get visible(): boolean {
+		return this._bar.visible;
+	}
+	get height(): number {
+		return this._bar.height;
+	}
+	get onDidChangeVisibility(): Event<boolean> {
+		return this._bar.onDidChangeVisibility;
+	}
+	get onDidChangeHeight(): Event<void> {
+		return this._bar.onDidChangeHeight;
+	}
 
-	constructor(
-		@IInstantiationService instantiationService: IInstantiationService,
-	) {
+	constructor(@IInstantiationService instantiationService: IInstantiationService) {
 		super();
 		this._bar = this._register(instantiationService.createInstance(SessionHeaderBar, undefined));
 	}
 
 	setChat(context: IChatHeaderContext | undefined): void {
-		this._bar.setContext(context ? {
-			session: context.session,
-			chat: context.chat,
-			isDetached: context.isDetached,
-			actionsTargetChat: true,
-			showParentContext: true,
-			activateChatGroup: context.activate,
-			closeSession: context.close,
-		} : undefined);
+		this._bar.setContext(
+			context
+				? {
+						session: context.session,
+						chat: context.chat,
+						isDetached: context.isDetached,
+						actionsTargetChat: true,
+						showParentContext: true,
+						activateChatGroup: context.activate,
+						closeSession: context.close
+					}
+				: undefined
+		);
 	}
 
 	setVisible(visible: boolean): void {

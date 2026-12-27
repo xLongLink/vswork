@@ -24,7 +24,15 @@ import { commentThreadStateBackgroundColorVar, commentThreadStateColorVar } from
 import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
 import { StableEditorScrollState } from '../../../../editor/browser/stableEditorScroll.js';
 import { IDialogService } from '../../../../platform/dialogs/common/dialogs.js';
-import { commentThreadHasDraft, CommentWidgetFocus, confirmCommentThreadCollapse, createCommentThreadGlyph, getCommentThreadWidgetStateColor, ICommentThreadEditorWidget, updateCommentThreadTemplateRange } from './commentThreadEditorWidget.js';
+import {
+	commentThreadHasDraft,
+	CommentWidgetFocus,
+	confirmCommentThreadCollapse,
+	createCommentThreadGlyph,
+	getCommentThreadWidgetStateColor,
+	ICommentThreadEditorWidget,
+	updateCommentThreadTemplateRange
+} from './commentThreadEditorWidget.js';
 
 export function parseMouseDownInfoFromEvent(e: IEditorMouseEvent) {
 	const range = e.target.range;
@@ -130,9 +138,9 @@ export class ReviewZoneWidget extends ZoneWidget implements ICommentThreadEditor
 		super(editor, { keepEditorSelection: true, isAccessible: true, showArrow: !!_commentThread.range });
 		this._contextKeyService = this._globalToDispose.add(contextKeyService.createScoped(this.domNode));
 
-		this._scopedInstantiationService = this._globalToDispose.add(instantiationService.createChild(new ServiceCollection(
-			[IContextKeyService, this._contextKeyService]
-		)));
+		this._scopedInstantiationService = this._globalToDispose.add(
+			instantiationService.createChild(new ServiceCollection([IContextKeyService, this._contextKeyService]))
+		);
 
 		const controller = this.commentService.getCommentController(this._uniqueOwner);
 		if (controller) {
@@ -145,13 +153,14 @@ export class ReviewZoneWidget extends ZoneWidget implements ICommentThreadEditor
 		this.create();
 
 		this._globalToDispose.add(this.themeService.onDidColorThemeChange(this._applyTheme, this));
-		this._globalToDispose.add(this.editor.onDidChangeConfiguration(e => {
-			if (e.hasChanged(EditorOption.fontInfo)) {
-				this._applyTheme();
-			}
-		}));
+		this._globalToDispose.add(
+			this.editor.onDidChangeConfiguration(e => {
+				if (e.hasChanged(EditorOption.fontInfo)) {
+					this._applyTheme();
+				}
+			})
+		);
 		this._applyTheme();
-
 	}
 
 	public get onDidClose(): Event<ReviewZoneWidget | undefined> {
@@ -209,7 +218,8 @@ export class ReviewZoneWidget extends ZoneWidget implements ICommentThreadEditor
 			if (this._commentThread.range) {
 				const commentThreadCoords = coords.thread;
 				const commentCoords = coords.comment;
-				scrollTop = this.editor.getTopForLineNumber(this._commentThread.range.startLineNumber) - height / 2 + commentCoords.top - commentThreadCoords.top;
+				scrollTop =
+					this.editor.getTopForLineNumber(this._commentThread.range.startLineNumber) - height / 2 + commentCoords.top - commentThreadCoords.top;
 			}
 			this.editor.setScrollTop(scrollTop);
 			this._setFocus(commentUniqueId, focus);
@@ -263,7 +273,7 @@ export class ReviewZoneWidget extends ZoneWidget implements ICommentThreadEditor
 			this._commentThread,
 			this._pendingComment,
 			this._pendingEdits,
-			{ context: this.editor, },
+			{ context: this.editor },
 			this._commentOptions,
 			{
 				actionRunner: async () => {
@@ -341,7 +351,10 @@ export class ReviewZoneWidget extends ZoneWidget implements ICommentThreadEditor
 			}
 		}
 
-		if ((shouldMoveWidget && this._isExpanded) || (this._commentThread.collapsibleState === languages.CommentThreadCollapsibleState.Expanded && !this._isExpanded)) {
+		if (
+			(shouldMoveWidget && this._isExpanded) ||
+			(this._commentThread.collapsibleState === languages.CommentThreadCollapsibleState.Expanded && !this._isExpanded)
+		) {
 			this.show(this.arrowPosition(this._commentThread.range), 2);
 		} else if (this._commentThread.collapsibleState !== languages.CommentThreadCollapsibleState.Expanded) {
 			this.hide();
@@ -362,9 +375,11 @@ export class ReviewZoneWidget extends ZoneWidget implements ICommentThreadEditor
 		}
 
 		await this._commentThreadWidget.display(this.editor.getOption(EditorOption.lineHeight), shouldReveal);
-		this._disposables.add(this._commentThreadWidget.onDidResize(dimension => {
-			this._refresh(dimension);
-		}));
+		this._disposables.add(
+			this._commentThreadWidget.onDidResize(dimension => {
+				this._refresh(dimension);
+			})
+		);
 		if (this._commentThread.collapsibleState === languages.CommentThreadCollapsibleState.Expanded) {
 			this.show(this.arrowPosition(range), 2);
 		}
@@ -378,22 +393,26 @@ export class ReviewZoneWidget extends ZoneWidget implements ICommentThreadEditor
 	}
 
 	private bindCommentThreadListeners() {
-		this._commentThreadDisposables.push(this._commentThread.onDidChangeComments(async _ => {
-			await this.update(this._commentThread);
-		}));
+		this._commentThreadDisposables.push(
+			this._commentThread.onDidChangeComments(async _ => {
+				await this.update(this._commentThread);
+			})
+		);
 
-		this._commentThreadDisposables.push(this._commentThread.onDidChangeCollapsibleState(state => {
-			if (state === languages.CommentThreadCollapsibleState.Expanded && !this._isExpanded) {
-				this.show(this.arrowPosition(this._commentThread.range), 2);
-				this._commentThreadWidget.ensureFocusIntoNewEditingComment();
-				return;
-			}
+		this._commentThreadDisposables.push(
+			this._commentThread.onDidChangeCollapsibleState(state => {
+				if (state === languages.CommentThreadCollapsibleState.Expanded && !this._isExpanded) {
+					this.show(this.arrowPosition(this._commentThread.range), 2);
+					this._commentThreadWidget.ensureFocusIntoNewEditingComment();
+					return;
+				}
 
-			if (state === languages.CommentThreadCollapsibleState.Collapsed && this._isExpanded) {
-				this.hide();
-				return;
-			}
-		}));
+				if (state === languages.CommentThreadCollapsibleState.Collapsed && this._isExpanded) {
+					this.hide();
+					return;
+				}
+			})
+		);
 
 		if (this._initialCollapsibleState === undefined) {
 			const onDidChangeInitialCollapsibleState = this._commentThread.onDidChangeInitialCollapsibleState(state => {
@@ -405,17 +424,17 @@ export class ReviewZoneWidget extends ZoneWidget implements ICommentThreadEditor
 			this._commentThreadDisposables.push(onDidChangeInitialCollapsibleState);
 		}
 
-
-		this._commentThreadDisposables.push(this._commentThread.onDidChangeState(() => {
-			const borderColor =
-				getCommentThreadWidgetStateColor(this._commentThread.state, this.themeService.getColorTheme()) || Color.transparent;
-			this.style({
-				frameColor: borderColor,
-				arrowColor: borderColor,
-			});
-			this.container?.style.setProperty(commentThreadStateColorVar, `${borderColor}`);
-			this.container?.style.setProperty(commentThreadStateBackgroundColorVar, `${borderColor.transparent(.1)}`);
-		}));
+		this._commentThreadDisposables.push(
+			this._commentThread.onDidChangeState(() => {
+				const borderColor = getCommentThreadWidgetStateColor(this._commentThread.state, this.themeService.getColorTheme()) || Color.transparent;
+				this.style({
+					frameColor: borderColor,
+					arrowColor: borderColor
+				});
+				this.container?.style.setProperty(commentThreadStateColorVar, `${borderColor}`);
+				this.container?.style.setProperty(commentThreadStateBackgroundColorVar, `${borderColor.transparent(0.1)}`);
+			})
+		);
 	}
 
 	async submitComment(): Promise<void> {
@@ -423,7 +442,7 @@ export class ReviewZoneWidget extends ZoneWidget implements ICommentThreadEditor
 	}
 
 	_refresh(dimensions: dom.Dimension) {
-		if ((this._isExpanded === undefined) && (dimensions.height === 0) && (dimensions.width === 0)) {
+		if (this._isExpanded === undefined && dimensions.height === 0 && dimensions.width === 0) {
 			this.commentThread.collapsibleState = languages.CommentThreadCollapsibleState.Collapsed;
 			return;
 		}
@@ -435,7 +454,9 @@ export class ReviewZoneWidget extends ZoneWidget implements ICommentThreadEditor
 			const arrowHeight = Math.round(lineHeight / 3);
 			const frameThickness = Math.round(lineHeight / 9) * 2;
 
-			const computedLinesNumber = Math.ceil((headHeight + dimensions.height + arrowHeight + frameThickness + 8 /** margin bottom to avoid margin collapse */) / lineHeight);
+			const computedLinesNumber = Math.ceil(
+				(headHeight + dimensions.height + arrowHeight + frameThickness + 8) /** margin bottom to avoid margin collapse */ / lineHeight
+			);
 
 			if (this._viewZone?.heightInLines === computedLinesNumber) {
 				return;
@@ -466,7 +487,7 @@ export class ReviewZoneWidget extends ZoneWidget implements ICommentThreadEditor
 
 	override show(rangeOrPos: IRange | IPosition | undefined, heightInLines: number): void {
 		const glyphPosition = this._commentGlyph?.getPosition();
-		let range = Range.isIRange(rangeOrPos) ? rangeOrPos : (rangeOrPos ? Range.fromPositions(rangeOrPos) : undefined);
+		let range = Range.isIRange(rangeOrPos) ? rangeOrPos : rangeOrPos ? Range.fromPositions(rangeOrPos) : undefined;
 		if (glyphPosition?.position && range && glyphPosition.position.lineNumber !== range.endLineNumber) {
 			// The widget could have moved as a result of editor changes.
 			// We need to try to calculate the new, more correct, range for the comment.
@@ -485,7 +506,7 @@ export class ReviewZoneWidget extends ZoneWidget implements ICommentThreadEditor
 	}
 
 	async collapseAndFocusRange() {
-		if (await this.collapse(true) && Range.isIRange(this.commentThread.range) && isCodeEditor(this.editor)) {
+		if ((await this.collapse(true)) && Range.isIRange(this.commentThread.range) && isCodeEditor(this.editor)) {
 			this.editor.setSelection(this.commentThread.range);
 		}
 	}

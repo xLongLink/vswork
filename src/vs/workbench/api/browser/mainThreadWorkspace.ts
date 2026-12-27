@@ -15,7 +15,12 @@ import { IInstantiationService } from '../../../platform/instantiation/common/in
 import { ILabelService } from '../../../platform/label/common/label.js';
 import { INotificationService } from '../../../platform/notification/common/notification.js';
 import { AuthInfo, Credentials, IRequestService } from '../../../platform/request/common/request.js';
-import { WorkspaceTrustRequestOptions, IWorkspaceTrustManagementService, IWorkspaceTrustRequestService, ResourceTrustRequestOptions } from '../../../platform/workspace/common/workspaceTrust.js';
+import {
+	WorkspaceTrustRequestOptions,
+	IWorkspaceTrustManagementService,
+	IWorkspaceTrustRequestService,
+	ResourceTrustRequestOptions
+} from '../../../platform/workspace/common/workspaceTrust.js';
 import { IWorkspace, IWorkspaceContextService, isUntitledWorkspace, WorkbenchMode, WorkspaceFolder } from '../../../platform/workspace/common/workspace.js';
 import { extHostNamedCustomer, IExtHostContext } from '../../services/extensions/common/extHostCustomers.js';
 import { checkGlobFileExists } from '../../services/extensions/common/workspaceContains.js';
@@ -23,7 +28,15 @@ import { IFileQueryBuilderOptions, ITextQueryBuilderOptions, QueryBuilder } from
 import { IEditorService, ISaveEditorsResult } from '../../services/editor/common/editorService.js';
 import { IFileMatch, IPatternInfo, ISearchProgressItem, ISearchService } from '../../services/search/common/search.js';
 import { IWorkspaceEditingService } from '../../services/workspaces/common/workspaceEditing.js';
-import { ExtHostContext, ExtHostWorkspaceShape, ITextSearchComplete, IWorkspaceData, MainContext, MainThreadWorkspaceShape, ResourceTrustRequestOptionsDto } from '../common/extHost.protocol.js';
+import {
+	ExtHostContext,
+	ExtHostWorkspaceShape,
+	ITextSearchComplete,
+	IWorkspaceData,
+	MainContext,
+	MainThreadWorkspaceShape,
+	ResourceTrustRequestOptionsDto
+} from '../common/extHost.protocol.js';
 import { IEditSessionIdentityService } from '../../../platform/workspace/common/editSessions.js';
 import { EditorResourceAccessor, SaveReason, SideBySideEditor } from '../../common/editor.js';
 import { coalesce } from '../../../base/common/arrays.js';
@@ -34,7 +47,6 @@ import { IWorkspaceFolderLocationService } from '../../../platform/workspace/com
 
 @extHostNamedCustomer(MainContext.MainThreadWorkspace)
 export class MainThreadWorkspace extends Disposable implements MainThreadWorkspaceShape {
-
 	private readonly _activeCancelTokens: { [id: number]: CancellationTokenSource } = Object.create(null);
 	private readonly _proxy: ExtHostWorkspaceShape;
 	private readonly _queryBuilder: QueryBuilder;
@@ -58,7 +70,7 @@ export class MainThreadWorkspace extends Disposable implements MainThreadWorkspa
 		@IWorkspaceTrustManagementService private readonly _workspaceTrustManagementService: IWorkspaceTrustManagementService,
 		@IWorkspaceTrustRequestService private readonly _workspaceTrustRequestService: IWorkspaceTrustRequestService,
 		@ITextFileService private readonly _textFileService: ITextFileService,
-		@IWorkspaceFolderLocationService private readonly _folderLocationService: IWorkspaceFolderLocationService,
+		@IWorkspaceFolderLocationService private readonly _folderLocationService: IWorkspaceFolderLocationService
 	) {
 		super();
 		this._queryBuilder = this._instantiationService.createInstance(QueryBuilder);
@@ -107,7 +119,9 @@ export class MainThreadWorkspace extends Disposable implements MainThreadWorkspa
 	$updateWorkspaceFolders(extensionName: string, index: number, deleteCount: number, foldersToAdd: { uri: UriComponents; name?: string }[]): Promise<void> {
 		// The extension host also refuses, but its copy of the mode can be stale or missing (no workspace data)
 		if (this._contextService.getWorkbenchMode() === WorkbenchMode.Agents) {
-			return Promise.reject(new Error(localize('folderUpdateRefusedInAgentsMode', "Workspace folders can't be changed while the active session owns them")));
+			return Promise.reject(
+				new Error(localize('folderUpdateRefusedInAgentsMode', "Workspace folders can't be changed while the active session owns them"))
+			);
 		}
 
 		const workspaceFoldersToAdd = foldersToAdd.map(f => ({ uri: URI.revive(f.uri), name: f.name }));
@@ -138,7 +152,12 @@ export class MainThreadWorkspace extends Disposable implements MainThreadWorkspa
 			if (removeCount === 1) {
 				message = localize('folderStatusMessageRemoveSingleFolder', "Extension '{0}' removed 1 folder from the workspace", extensionName);
 			} else {
-				message = localize('folderStatusMessageRemoveMultipleFolders', "Extension '{0}' removed {1} folders from the workspace", extensionName, removeCount);
+				message = localize(
+					'folderStatusMessageRemoveMultipleFolders',
+					"Extension '{0}' removed {1} folders from the workspace",
+					extensionName,
+					removeCount
+				);
 			}
 		}
 
@@ -178,17 +197,20 @@ export class MainThreadWorkspace extends Disposable implements MainThreadWorkspa
 			const cts = new CancellationTokenSource();
 			this._locationResolves.get(key)?.dispose(true);
 			this._locationResolves.set(key, cts);
-			this._folderLocationService.getFolderLocations(folder, cts.token).then(result => {
-				// the resolver may ignore the token, so check that this resolve is still the current one
-				if (!cts.token.isCancellationRequested && this._locationResolves.get(key) === cts) {
-					const locations = result.map(l => ({ uri: l.uri, name: l.label }));
-					this._proxy.$acceptWorkspaceFolderLocations([{ folder: folder.uri, locations }]);
+			this._folderLocationService.getFolderLocations(folder, cts.token).then(
+				result => {
+					// the resolver may ignore the token, so check that this resolve is still the current one
+					if (!cts.token.isCancellationRequested && this._locationResolves.get(key) === cts) {
+						const locations = result.map(l => ({ uri: l.uri, name: l.label }));
+						this._proxy.$acceptWorkspaceFolderLocations([{ folder: folder.uri, locations }]);
+					}
+				},
+				error => {
+					if (!isCancellationError(error)) {
+						onUnexpectedError(error);
+					}
 				}
-			}, error => {
-				if (!isCancellationError(error)) {
-					onUnexpectedError(error);
-				}
-			});
+			);
 		}
 		for (const key of [...this._locationResolves.keys()]) {
 			if (!current.has(key)) {
@@ -208,32 +230,42 @@ export class MainThreadWorkspace extends Disposable implements MainThreadWorkspa
 			folders: workspace.folders,
 			id: workspace.id,
 			name: this._labelService.getWorkspaceLabel(workspace),
-			transient: workspace.transient,
+			transient: workspace.transient
 		};
 	}
 
 	// --- search ---
 
-	$startFileSearch(_includeFolder: UriComponents | null, options: IFileQueryBuilderOptions<UriComponents>, token: CancellationToken): Promise<UriComponents[] | null> {
+	$startFileSearch(
+		_includeFolder: UriComponents | null,
+		options: IFileQueryBuilderOptions<UriComponents>,
+		token: CancellationToken
+	): Promise<UriComponents[] | null> {
 		const includeFolder = URI.revive(_includeFolder);
 		const workspace = this._contextService.getWorkspace();
 
-		const query = this._queryBuilder.file(
-			includeFolder ? [includeFolder] : workspace.folders,
-			revive(options)
-		);
+		const query = this._queryBuilder.file(includeFolder ? [includeFolder] : workspace.folders, revive(options));
 
-		return this._searchService.fileSearch(query, token).then(result => {
-			return result.results.map(m => m.resource);
-		}, err => {
-			if (!isCancellationError(err)) {
-				return Promise.reject(err);
+		return this._searchService.fileSearch(query, token).then(
+			result => {
+				return result.results.map(m => m.resource);
+			},
+			err => {
+				if (!isCancellationError(err)) {
+					return Promise.reject(err);
+				}
+				return null;
 			}
-			return null;
-		});
+		);
 	}
 
-	$startTextSearch(pattern: IPatternInfo, _folder: UriComponents | null, options: ITextQueryBuilderOptions<UriComponents>, requestId: number, token: CancellationToken): Promise<ITextSearchComplete | null> {
+	$startTextSearch(
+		pattern: IPatternInfo,
+		_folder: UriComponents | null,
+		options: ITextQueryBuilderOptions<UriComponents>,
+		requestId: number,
+		token: CancellationToken
+	): Promise<ITextSearchComplete | null> {
 		const folder = URI.revive(_folder);
 		const workspace = this._contextService.getWorkspace();
 		const folders = folder ? [folder] : workspace.folders.map(folder => folder.uri);
@@ -257,13 +289,14 @@ export class MainThreadWorkspace extends Disposable implements MainThreadWorkspa
 				}
 
 				return null;
-			});
+			}
+		);
 
 		return search;
 	}
 
 	$checkExists(folders: readonly UriComponents[], includes: string[], token: CancellationToken): Promise<boolean> {
-		return this._instantiationService.invokeFunction((accessor) => checkGlobFileExists(accessor, folders, includes, token));
+		return this._instantiationService.invokeFunction(accessor => checkGlobFileExists(accessor, folders, includes, token));
 	}
 
 	// --- save & edit resources ---
@@ -383,7 +416,10 @@ export class MainThreadWorkspace extends Disposable implements MainThreadWorkspa
 
 	// --- encodings
 
-	$resolveDecoding(resource: UriComponents | undefined, options?: { encoding: string }): Promise<{ preferredEncoding: string; guessEncoding: boolean; candidateGuessEncodings: string[] }> {
+	$resolveDecoding(
+		resource: UriComponents | undefined,
+		options?: { encoding: string }
+	): Promise<{ preferredEncoding: string; guessEncoding: boolean; candidateGuessEncodings: string[] }> {
 		return this._textFileService.resolveDecoding(URI.revive(resource), options);
 	}
 

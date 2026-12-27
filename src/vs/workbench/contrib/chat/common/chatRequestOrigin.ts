@@ -8,7 +8,7 @@ import { URI, UriComponents } from '../../../../base/common/uri.js';
 import { createDecorator } from '../../../../platform/instantiation/common/instantiation.js';
 
 export const enum ChatRequestOriginKind {
-	Delegation = 'delegation',
+	Delegation = 'delegation'
 }
 
 export interface IChatRequestOrigin {
@@ -27,7 +27,7 @@ export function serializeChatRequestOrigin(origin: IChatRequestOrigin): ISeriali
 	return {
 		kind: origin.kind,
 		sourceSessionResource: origin.sourceSessionResource.toJSON(),
-		...(origin.delegationScope ? { delegationScope: origin.delegationScope } : {}),
+		...(origin.delegationScope ? { delegationScope: origin.delegationScope } : {})
 	};
 }
 
@@ -36,11 +36,13 @@ export function reviveChatRequestOrigin(origin: ISerializableChatRequestOrigin |
 		return undefined;
 	}
 	const sourceSessionResource = URI.revive(origin.sourceSessionResource);
-	return sourceSessionResource ? {
-		kind: origin.kind,
-		sourceSessionResource,
-		...(origin.delegationScope ? { delegationScope: origin.delegationScope } : {}),
-	} : undefined;
+	return sourceSessionResource
+		? {
+				kind: origin.kind,
+				sourceSessionResource,
+				...(origin.delegationScope ? { delegationScope: origin.delegationScope } : {})
+			}
+		: undefined;
 }
 
 export interface IChatRequestOriginOpener {
@@ -56,7 +58,6 @@ export interface IChatRequestOriginService {
 }
 
 export class ChatRequestOriginService extends Disposable implements IChatRequestOriginService {
-
 	declare readonly _serviceBrand: undefined;
 
 	private readonly _openers = new Set<IChatRequestOriginOpener>();

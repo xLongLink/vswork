@@ -10,19 +10,59 @@ import { URI } from '../../../base/common/uri.js';
  * Used to filter false positives when extracting domains from freeform text.
  */
 const fileExtensionSuffixes = new Set([
-	'7z', 'bz2', 'cjs', 'class', 'cpp', 'cs', 'css', 'csv', 'dll', 'exe', 'gif', 'gz', 'ico', 'jar',
-	'env', 'java', 'jpeg', 'jpg', 'js', 'json', 'jsx', 'lock', 'log', 'md', 'mjs', 'pdf', 'php', 'png',
-	'py', 'rar', 'rs', 'so', 'sql', 'svg', 'tar', 'tgz', 'toml', 'ts', 'tsx', 'txt', 'wasm', 'webp',
-	'xml', 'yaml', 'yml', 'zip'
+	'7z',
+	'bz2',
+	'cjs',
+	'class',
+	'cpp',
+	'cs',
+	'css',
+	'csv',
+	'dll',
+	'exe',
+	'gif',
+	'gz',
+	'ico',
+	'jar',
+	'env',
+	'java',
+	'jpeg',
+	'jpg',
+	'js',
+	'json',
+	'jsx',
+	'lock',
+	'log',
+	'md',
+	'mjs',
+	'pdf',
+	'php',
+	'png',
+	'py',
+	'rar',
+	'rs',
+	'so',
+	'sql',
+	'svg',
+	'tar',
+	'tgz',
+	'toml',
+	'ts',
+	'tsx',
+	'txt',
+	'wasm',
+	'webp',
+	'xml',
+	'yaml',
+	'yml',
+	'zip'
 ]);
 
 /**
  * Bare host detection is a heuristic used only to prompt before running commands that appear to access the network.
  * Keep this list intentionally conservative and focused on TLDs commonly used for coding-related hosts and services.
  */
-const wellKnownDomainSuffixes = new Set([
-	'ai', 'cloud', 'com', 'dev', 'io', 'me', 'net', 'org', 'tech'
-]);
+const wellKnownDomainSuffixes = new Set(['ai', 'cloud', 'com', 'dev', 'io', 'me', 'net', 'org', 'tech']);
 
 /**
  * Normalizes and validates a domain string.
@@ -39,7 +79,12 @@ export function normalizeDomain(value: string | undefined, fromUrl: boolean = fa
 		return undefined;
 	}
 
-	const normalized = value.trim().toLowerCase().replace(/^[^@]+@/, '').replace(/:\d+$/, '').replace(/\.+$/, '');
+	const normalized = value
+		.trim()
+		.toLowerCase()
+		.replace(/^[^@]+@/, '')
+		.replace(/:\d+$/, '')
+		.replace(/\.+$/, '');
 	if (!normalized || normalized.includes('/') || normalized === '.' || normalized === '..') {
 		return undefined;
 	}
@@ -131,8 +176,7 @@ function hasHostLikeCredentials(url: URL): boolean {
 			return false;
 		}
 
-		return (decoded.includes('.') && normalizeDomain(decoded, true) !== undefined)
-			|| normalizeBareIpv6(decoded) !== undefined;
+		return (decoded.includes('.') && normalizeDomain(decoded, true) !== undefined) || normalizeBareIpv6(decoded) !== undefined;
 	});
 }
 
@@ -163,9 +207,7 @@ export function normalizeDomainPattern(pattern: string): string | undefined {
 		return `*.${normalizeUriAuthority(suffix) ?? suffix}`;
 	}
 
-	return normalizeBareIpv6(extractedPattern)
-		?? normalizeUriAuthority(extractedPattern)
-		?? normalizeDomain(extractedPattern, true);
+	return normalizeBareIpv6(extractedPattern) ?? normalizeUriAuthority(extractedPattern) ?? normalizeDomain(extractedPattern, true);
 }
 
 function normalizeEmbeddedIpv4(value: string): string | undefined {
@@ -262,8 +304,7 @@ export function isDomainAllowed(domain: string, allowedPatterns: readonly string
 
 	// Denied patterns take precedence.
 	const isLocalhostSubdomain = domain.endsWith('.localhost');
-	if (deniedPatterns.some(pattern => matchesDomainPattern(domain, pattern)
-		|| (isLocalhostSubdomain && matchesDomainPattern('localhost', pattern)))) {
+	if (deniedPatterns.some(pattern => matchesDomainPattern(domain, pattern) || (isLocalhostSubdomain && matchesDomainPattern('localhost', pattern)))) {
 		return false;
 	}
 

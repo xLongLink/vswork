@@ -101,7 +101,7 @@ class LogChatInputHistoryAction extends Action2 {
 	constructor() {
 		super({
 			id: LogChatInputHistoryAction.ID,
-			title: localize2('workbench.action.chat.logInputHistory.label', "Log Chat Input History"),
+			title: localize2('workbench.action.chat.logInputHistory.label', 'Log Chat Input History'),
 			icon: Codicon.attach,
 			category: Categories.Developer,
 			f1: true,
@@ -121,7 +121,7 @@ class LogChatIndexAction extends Action2 {
 	constructor() {
 		super({
 			id: LogChatIndexAction.ID,
-			title: localize2('workbench.action.chat.logChatIndex.label', "Log Chat Index"),
+			title: localize2('workbench.action.chat.logChatIndex.label', 'Log Chat Index'),
 			icon: Codicon.attach,
 			category: Categories.Developer,
 			f1: true,
@@ -141,7 +141,7 @@ class InspectChatModelAction extends Action2 {
 	constructor() {
 		super({
 			id: InspectChatModelAction.ID,
-			title: localize2('workbench.action.chat.inspectChatModel.label', "Inspect Chat Model"),
+			title: localize2('workbench.action.chat.inspectChatModel.label', 'Inspect Chat Model'),
 			icon: Codicon.inspect,
 			category: Categories.Developer,
 			f1: true,
@@ -195,7 +195,7 @@ class InspectChatModelReferencesAction extends Action2 {
 	constructor() {
 		super({
 			id: InspectChatModelReferencesAction.ID,
-			title: localize2('workbench.action.chat.inspectChatModelReferences.label', "Inspect Chat Model References"),
+			title: localize2('workbench.action.chat.inspectChatModelReferences.label', 'Inspect Chat Model References'),
 			icon: Codicon.inspect,
 			category: Categories.Developer,
 			f1: true,
@@ -224,7 +224,7 @@ class ResetChatPermissionWarningDialogsAction extends Action2 {
 	constructor() {
 		super({
 			id: ResetChatPermissionWarningDialogsAction.ID,
-			title: localize2('workbench.action.chat.resetPermissionWarningDialogs.label', "Reset Permission Warning Dialogs (Autopilot, Bypass Approvals)"),
+			title: localize2('workbench.action.chat.resetPermissionWarningDialogs.label', 'Reset Permission Warning Dialogs (Autopilot, Bypass Approvals)'),
 			category: Categories.Developer,
 			f1: true,
 			precondition: ChatContextKeys.enabled

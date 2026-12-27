@@ -28,7 +28,15 @@ import { McpCommandIds } from '../common/mcpCommandIds.js';
 import { ExternalDiscoverySource, mcpConfigurationSection } from '../common/mcpConfiguration.js';
 import { IMcpCopilotGlobalConfigurationService } from '../common/mcpCopilotGlobalConfigurationService.js';
 import { IMcpRegistry } from '../common/mcpRegistryTypes.js';
-import { IMcpConfigPath, IMcpServerStartOpts, IMcpService, IMcpWorkbenchService, isMcpOAuthClientSecretStorageKey, McpConnectionState, mcpOAuthClientSecretStorageKey } from '../common/mcpTypes.js';
+import {
+	IMcpConfigPath,
+	IMcpServerStartOpts,
+	IMcpService,
+	IMcpWorkbenchService,
+	isMcpOAuthClientSecretStorageKey,
+	McpConnectionState,
+	mcpOAuthClientSecretStorageKey
+} from '../common/mcpTypes.js';
 
 const diagnosticOwner = 'vscode.mcp';
 
@@ -51,7 +59,7 @@ export class McpLanguageFeatures extends Disposable implements IWorkbenchContrib
 		@IMarkerService private readonly _markerService: IMarkerService,
 		@IConfigurationResolverService private readonly _configurationResolverService: IConfigurationResolverService,
 		@ISecretStorageService private readonly _secretStorageService: ISecretStorageService,
-		@IMcpCopilotGlobalConfigurationService private readonly _copilotGlobalConfigurationService: IMcpCopilotGlobalConfigurationService,
+		@IMcpCopilotGlobalConfigurationService private readonly _copilotGlobalConfigurationService: IMcpCopilotGlobalConfigurationService
 	) {
 		super();
 
@@ -59,26 +67,30 @@ export class McpLanguageFeatures extends Disposable implements IWorkbenchContrib
 			{ pattern: '**/mcp.json' },
 			{ pattern: '**/.mcp.json' },
 			{ pattern: '**/workspace.json' },
-			{ pattern: `**/${copilotGlobalConfigFileName}` },
+			{ pattern: `**/${copilotGlobalConfigFileName}` }
 		];
 
 		const onDidChangeCodeLens = this._register(new Emitter<CodeLensProvider>());
 		const codeLensProvider: CodeLensProvider = {
 			onDidChange: onDidChangeCodeLens.event,
-			provideCodeLenses: (model, range) => this._provideCodeLenses(model, () => onDidChangeCodeLens.fire(codeLensProvider)),
+			provideCodeLenses: (model, range) => this._provideCodeLenses(model, () => onDidChangeCodeLens.fire(codeLensProvider))
 		};
 		const refreshCodeLens = () => onDidChangeCodeLens.fire(codeLensProvider);
 		this._register(languageFeaturesService.codeLensProvider.register(patterns, codeLensProvider));
-		this._register(this._secretStorageService.onDidChangeSecret(key => {
-			if (isMcpOAuthClientSecretStorageKey(key)) {
-				refreshCodeLens();
-			}
-		}));
+		this._register(
+			this._secretStorageService.onDidChangeSecret(key => {
+				if (isMcpOAuthClientSecretStorageKey(key)) {
+					refreshCodeLens();
+				}
+			})
+		);
 
-		this._register(languageFeaturesService.inlayHintsProvider.register(patterns, {
-			onDidChangeInlayHints: _mcpRegistry.onDidChangeInputs,
-			provideInlayHints: (model, range) => this._provideInlayHints(model, range),
-		}));
+		this._register(
+			languageFeaturesService.inlayHintsProvider.register(patterns, {
+				onDidChangeInlayHints: _mcpRegistry.onDidChangeInputs,
+				provideInlayHints: (model, range) => this._provideInlayHints(model, range)
+			})
+		);
 	}
 
 	/** Simple mechanism to avoid extra json parsing for hints+lenses */
@@ -91,7 +103,9 @@ export class McpLanguageFeatures extends Disposable implements IWorkbenchContrib
 		const inConfig: ConfigDescriptor | undefined = uri.path.endsWith('/.mcp.json')
 			? { scope: StorageScope.WORKSPACE, target: ConfigurationTarget.WORKSPACE_FOLDER, serversKey: 'mcpServers' }
 			: basename(uri) === copilotGlobalConfigFileName
-				? (await this._isCopilotGlobalConfig(uri) ? { scope: StorageScope.PROFILE, target: ConfigurationTarget.USER, serversKey: 'mcpServers', expandsEnvironmentVariables: true } : undefined)
+				? (await this._isCopilotGlobalConfig(uri))
+					? { scope: StorageScope.PROFILE, target: ConfigurationTarget.USER, serversKey: 'mcpServers', expandsEnvironmentVariables: true }
+					: undefined
 				: await this._mcpWorkbenchService.getMcpConfigPath(model.uri);
 		if (!inConfig || model.isDisposed()) {
 			return undefined;
@@ -102,13 +116,10 @@ export class McpLanguageFeatures extends Disposable implements IWorkbenchContrib
 		if (!tree) {
 			return undefined;
 		}
-		const listeners = [
-			model.onDidChangeContent(() => this._cachedMcpSection.clear()),
-			model.onWillDispose(() => this._cachedMcpSection.clear()),
-		];
+		const listeners = [model.onDidChangeContent(() => this._cachedMcpSection.clear()), model.onWillDispose(() => this._cachedMcpSection.clear())];
 		this._addDiagnostics(model, value, tree, inConfig);
 
-		return this._cachedMcpSection.value = {
+		return (this._cachedMcpSection.value = {
 			model,
 			tree,
 			inConfig,
@@ -116,7 +127,7 @@ export class McpLanguageFeatures extends Disposable implements IWorkbenchContrib
 				this._markerService.remove(diagnosticOwner, [uri]);
 				dispose(listeners);
 			}
-		};
+		});
 	}
 
 	/** Whether the resource is the Copilot CLI's user configuration, which VS Code discovers and the agent host runs. */
@@ -159,18 +170,25 @@ export class McpLanguageFeatures extends Disposable implements IWorkbenchContrib
 			for (const { id, name, arg } of expr.unresolved()) {
 				if (!this._configurationResolverService.resolvableVariables.has(name)) {
 					const position = value.indexOf(id, node.offset);
-					if (position === -1) { continue; } // unreachable?
+					if (position === -1) {
+						continue;
+					} // unreachable?
 
 					const start = tm.getPositionAt(position);
 					const end = tm.getPositionAt(position + id.length);
 					diagnostics.push({
 						severity: MarkerSeverity.Warning,
-						message: localize('mcp.variableNotFound', 'Variable `{0}` not found, did you mean ${{1}}?', name, getClosestMatchingVariable(name) + (arg ? `:${arg}` : '')),
+						message: localize(
+							'mcp.variableNotFound',
+							'Variable `{0}` not found, did you mean ${{1}}?',
+							name,
+							getClosestMatchingVariable(name) + (arg ? `:${arg}` : '')
+						),
 						startLineNumber: start.lineNumber,
 						startColumn: start.column,
 						endLineNumber: end.lineNumber,
 						endColumn: end.column,
-						modelVersionId: tm.getVersionId(),
+						modelVersionId: tm.getVersionId()
 					});
 				}
 			}
@@ -229,8 +247,8 @@ export class McpLanguageFeatures extends Disposable implements IWorkbenchContrib
 						command: {
 							id: McpCommandIds.ServerOptions,
 							title: '$(circle-slash) ' + localize('server.disabled', 'Disabled'),
-							arguments: [server.definition.id],
-						},
+							arguments: [server.definition.id]
+						}
 					});
 					continue;
 				}
@@ -239,80 +257,90 @@ export class McpLanguageFeatures extends Disposable implements IWorkbenchContrib
 				const state = read(server.connectionState).state;
 				switch (state) {
 					case McpConnectionState.Kind.Error:
-						lenses.push({
-							range,
-							command: {
-								id: McpCommandIds.ShowOutput,
-								title: '$(error) ' + localize('server.error', 'Error'),
-								arguments: [server.definition.id],
+						lenses.push(
+							{
+								range,
+								command: {
+									id: McpCommandIds.ShowOutput,
+									title: '$(error) ' + localize('server.error', 'Error'),
+									arguments: [server.definition.id]
+								}
 							},
-						}, {
-							range,
-							command: {
-								id: McpCommandIds.RestartServer,
-								title: localize('mcp.restart', "Restart"),
-								arguments: [server.definition.id, { autoTrustChanges: true } satisfies IMcpServerStartOpts],
-							},
-						});
+							{
+								range,
+								command: {
+									id: McpCommandIds.RestartServer,
+									title: localize('mcp.restart', 'Restart'),
+									arguments: [server.definition.id, { autoTrustChanges: true } satisfies IMcpServerStartOpts]
+								}
+							}
+						);
 						if (canDebug) {
 							lenses.push({
 								range,
 								command: {
 									id: McpCommandIds.RestartServer,
-									title: localize('mcp.debug', "Debug"),
-									arguments: [server.definition.id, { debug: true, autoTrustChanges: true } satisfies IMcpServerStartOpts],
-								},
+									title: localize('mcp.debug', 'Debug'),
+									arguments: [server.definition.id, { debug: true, autoTrustChanges: true } satisfies IMcpServerStartOpts]
+								}
 							});
 						}
 						break;
 					case McpConnectionState.Kind.Starting:
-						lenses.push({
-							range,
-							command: {
-								id: McpCommandIds.ShowOutput,
-								title: '$(loading~spin) ' + localize('server.starting', 'Starting'),
-								arguments: [server.definition.id],
+						lenses.push(
+							{
+								range,
+								command: {
+									id: McpCommandIds.ShowOutput,
+									title: '$(loading~spin) ' + localize('server.starting', 'Starting'),
+									arguments: [server.definition.id]
+								}
 							},
-						}, {
-							range,
-							command: {
-								id: McpCommandIds.StopServer,
-								title: localize('cancel', "Cancel"),
-								arguments: [server.definition.id],
-							},
-						});
+							{
+								range,
+								command: {
+									id: McpCommandIds.StopServer,
+									title: localize('cancel', 'Cancel'),
+									arguments: [server.definition.id]
+								}
+							}
+						);
 						break;
 					case McpConnectionState.Kind.Running:
-						lenses.push({
-							range,
-							command: {
-								id: McpCommandIds.ShowOutput,
-								title: '$(check) ' + localize('server.running', 'Running'),
-								arguments: [server.definition.id],
+						lenses.push(
+							{
+								range,
+								command: {
+									id: McpCommandIds.ShowOutput,
+									title: '$(check) ' + localize('server.running', 'Running'),
+									arguments: [server.definition.id]
+								}
 							},
-						}, {
-							range,
-							command: {
-								id: McpCommandIds.StopServer,
-								title: localize('mcp.stop', "Stop"),
-								arguments: [server.definition.id],
+							{
+								range,
+								command: {
+									id: McpCommandIds.StopServer,
+									title: localize('mcp.stop', 'Stop'),
+									arguments: [server.definition.id]
+								}
 							},
-						}, {
-							range,
-							command: {
-								id: McpCommandIds.RestartServer,
-								title: localize('mcp.restart', "Restart"),
-								arguments: [server.definition.id, { autoTrustChanges: true } satisfies IMcpServerStartOpts],
-							},
-						});
+							{
+								range,
+								command: {
+									id: McpCommandIds.RestartServer,
+									title: localize('mcp.restart', 'Restart'),
+									arguments: [server.definition.id, { autoTrustChanges: true } satisfies IMcpServerStartOpts]
+								}
+							}
+						);
 						if (canDebug) {
 							lenses.push({
 								range,
 								command: {
 									id: McpCommandIds.RestartServer,
-									title: localize('mcp.debug', "Debug"),
-									arguments: [server.definition.id, { autoTrustChanges: true, debug: true } satisfies IMcpServerStartOpts],
-								},
+									title: localize('mcp.debug', 'Debug'),
+									arguments: [server.definition.id, { autoTrustChanges: true, debug: true } satisfies IMcpServerStartOpts]
+								}
 							});
 						}
 						break;
@@ -321,18 +349,18 @@ export class McpLanguageFeatures extends Disposable implements IWorkbenchContrib
 							range,
 							command: {
 								id: McpCommandIds.StartServer,
-								title: '$(debug-start) ' + localize('mcp.start', "Start"),
-								arguments: [server.definition.id, { autoTrustChanges: true } satisfies IMcpServerStartOpts],
-							},
+								title: '$(debug-start) ' + localize('mcp.start', 'Start'),
+								arguments: [server.definition.id, { autoTrustChanges: true } satisfies IMcpServerStartOpts]
+							}
 						});
 						if (canDebug) {
 							lenses.push({
 								range,
 								command: {
 									id: McpCommandIds.StartServer,
-									title: localize('mcp.debug', "Debug"),
-									arguments: [server.definition.id, { autoTrustChanges: true, debug: true } satisfies IMcpServerStartOpts],
-								},
+									title: localize('mcp.debug', 'Debug'),
+									arguments: [server.definition.id, { autoTrustChanges: true, debug: true } satisfies IMcpServerStartOpts]
+								}
 							});
 						}
 				}
@@ -344,7 +372,7 @@ export class McpLanguageFeatures extends Disposable implements IWorkbenchContrib
 							range,
 							command: {
 								id: '',
-								title: localize('server.toolCount', '{0} tools', toolCount),
+								title: localize('server.toolCount', '{0} tools', toolCount)
 							}
 						});
 					}
@@ -356,7 +384,7 @@ export class McpLanguageFeatures extends Disposable implements IWorkbenchContrib
 							command: {
 								id: McpCommandIds.StartPromptForServer,
 								title: localize('server.promptcount', '{0} prompts', promptCount),
-								arguments: [server],
+								arguments: [server]
 							}
 						});
 					}
@@ -366,7 +394,7 @@ export class McpLanguageFeatures extends Disposable implements IWorkbenchContrib
 						command: {
 							id: McpCommandIds.ServerOptions,
 							title: localize('mcp.server.more', 'More...'),
-							arguments: [server.definition.id],
+							arguments: [server.definition.id]
 						}
 					});
 				}
@@ -391,7 +419,7 @@ export class McpLanguageFeatures extends Disposable implements IWorkbenchContrib
 				const clientId = clientIdNode.value as string;
 				if (clientId) {
 					const urlNode = findNodeAtLocation(serverValue, ['url']);
-					const rawUrl = urlNode && urlNode.type === 'string' ? urlNode.value as string : undefined;
+					const rawUrl = urlNode && urlNode.type === 'string' ? (urlNode.value as string) : undefined;
 					if (!rawUrl) {
 						continue; // OAuth only meaningful for HTTP servers, which require url
 					}
@@ -412,16 +440,14 @@ export class McpLanguageFeatures extends Disposable implements IWorkbenchContrib
 		for (let i = 0; i < candidates.length; i++) {
 			const { clientId, mcpServerUrl, serverName, clientIdOffset } = candidates[i];
 			const existing = existingSecrets[i];
-			const title = existing
-				? localize('mcp.replaceClientSecret', "Replace Client Secret")
-				: localize('mcp.setClientSecret', "Set Client Secret");
+			const title = existing ? localize('mcp.replaceClientSecret', 'Replace Client Secret') : localize('mcp.setClientSecret', 'Set Client Secret');
 			lenses.push({
 				range: Range.fromPositions(model.getPositionAt(clientIdOffset)),
 				command: {
 					id: McpCommandIds.SetOAuthClientSecret,
 					title,
-					arguments: [clientId, mcpServerUrl, serverName],
-				},
+					arguments: [clientId, mcpServerUrl, serverName]
+				}
 			});
 		}
 
@@ -454,7 +480,7 @@ export class McpLanguageFeatures extends Disposable implements IWorkbenchContrib
 		}
 		annotateInputs(inputsNode);
 
-		return { hints, dispose: () => { } };
+		return { hints, dispose: () => {} };
 
 		function annotateServers(servers: Node) {
 			forEachPropertyWithReplacement(servers, node => {
@@ -497,17 +523,35 @@ export class McpLanguageFeatures extends Disposable implements IWorkbenchContrib
 		}
 
 		function pushAnnotation(savedId: string, offset: number, saved: IResolvedValue): InlayHint {
-			const tooltip = new MarkdownString([
-				createMarkdownCommandLink({ id: McpCommandIds.EditStoredInput, text: localize('edit', 'Edit'), arguments: [savedId, model.uri, mcpConfigurationSection, inConfig!.target], tooltip: localize('edit.savedValue.tooltip', 'Edit saved value') }),
-				createMarkdownCommandLink({ id: McpCommandIds.RemoveStoredInput, text: localize('clear', 'Clear'), arguments: [inConfig!.scope, savedId], tooltip: localize('clear.savedValue.tooltip', 'Clear saved value') }),
-				createMarkdownCommandLink({ id: McpCommandIds.RemoveStoredInput, text: localize('clearAll', 'Clear All'), arguments: [inConfig!.scope], tooltip: localize('clearAll.savedValues.tooltip', 'Clear all saved values') }),
-			].join(' | '), { isTrusted: true });
+			const tooltip = new MarkdownString(
+				[
+					createMarkdownCommandLink({
+						id: McpCommandIds.EditStoredInput,
+						text: localize('edit', 'Edit'),
+						arguments: [savedId, model.uri, mcpConfigurationSection, inConfig!.target],
+						tooltip: localize('edit.savedValue.tooltip', 'Edit saved value')
+					}),
+					createMarkdownCommandLink({
+						id: McpCommandIds.RemoveStoredInput,
+						text: localize('clear', 'Clear'),
+						arguments: [inConfig!.scope, savedId],
+						tooltip: localize('clear.savedValue.tooltip', 'Clear saved value')
+					}),
+					createMarkdownCommandLink({
+						id: McpCommandIds.RemoveStoredInput,
+						text: localize('clearAll', 'Clear All'),
+						arguments: [inConfig!.scope],
+						tooltip: localize('clearAll.savedValues.tooltip', 'Clear all saved values')
+					})
+				].join(' | '),
+				{ isTrusted: true }
+			);
 
 			const hint: InlayHint = {
-				label: '= ' + (saved.input?.type === 'promptString' && saved.input.password ? '*'.repeat(10) : (saved.value || '')),
+				label: '= ' + (saved.input?.type === 'promptString' && saved.input.password ? '*'.repeat(10) : saved.value || ''),
 				position: model.getPositionAt(offset),
 				tooltip,
-				paddingLeft: true,
+				paddingLeft: true
 			};
 
 			hints.push(hint);

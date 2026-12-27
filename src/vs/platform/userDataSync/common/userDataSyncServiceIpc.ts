@@ -11,8 +11,16 @@ import { IChannel, IServerChannel } from '../../../base/parts/ipc/common/ipc.js'
 import { ILogService } from '../../log/common/log.js';
 import { IUserDataProfilesService, reviveProfile } from '../../userDataProfile/common/userDataProfile.js';
 import {
-	IUserDataManualSyncTask, IUserDataSyncResourceConflicts, IUserDataSyncResourceError, IUserDataSyncResource, ISyncResourceHandle, IUserDataSyncTask, IUserDataSyncService,
-	SyncResource, SyncStatus, UserDataSyncError
+	IUserDataManualSyncTask,
+	IUserDataSyncResourceConflicts,
+	IUserDataSyncResourceError,
+	IUserDataSyncResource,
+	ISyncResourceHandle,
+	IUserDataSyncTask,
+	IUserDataSyncService,
+	SyncResource,
+	SyncStatus,
+	UserDataSyncError
 } from './userDataSync.js';
 
 type ManualSyncTaskEvent<T> = { manualSyncTaskId: string; data: T };
@@ -26,7 +34,6 @@ function reviewSyncResourceHandle(syncResourceHandle: ISyncResourceHandle): ISyn
 }
 
 export class UserDataSyncServiceChannel implements IServerChannel {
-
 	private readonly manualSyncTasks = new Map<string, IUserDataManualSyncTask>();
 	private readonly onManualSynchronizeResources = new Emitter<ManualSyncTaskEvent<[SyncResource, URI[]][]>>();
 
@@ -34,21 +41,29 @@ export class UserDataSyncServiceChannel implements IServerChannel {
 		private readonly service: IUserDataSyncService,
 		private readonly userDataProfilesService: IUserDataProfilesService,
 		private readonly logService: ILogService
-	) { }
+	) {}
 
 	listen(_: unknown, event: string): Event<any> {
 		switch (event) {
 			// sync
-			case 'onDidChangeStatus': return this.service.onDidChangeStatus;
-			case 'onDidChangeConflicts': return this.service.onDidChangeConflicts;
-			case 'onDidChangeLocal': return this.service.onDidChangeLocal;
-			case 'onDidChangeLastSyncTime': return this.service.onDidChangeLastSyncTime;
-			case 'onSyncErrors': return this.service.onSyncErrors;
-			case 'onDidResetLocal': return this.service.onDidResetLocal;
-			case 'onDidResetRemote': return this.service.onDidResetRemote;
+			case 'onDidChangeStatus':
+				return this.service.onDidChangeStatus;
+			case 'onDidChangeConflicts':
+				return this.service.onDidChangeConflicts;
+			case 'onDidChangeLocal':
+				return this.service.onDidChangeLocal;
+			case 'onDidChangeLastSyncTime':
+				return this.service.onDidChangeLastSyncTime;
+			case 'onSyncErrors':
+				return this.service.onSyncErrors;
+			case 'onDidResetLocal':
+				return this.service.onDidResetLocal;
+			case 'onDidResetRemote':
+				return this.service.onDidResetRemote;
 
 			// manual sync
-			case 'manualSync/onSynchronizeResources': return this.onManualSynchronizeResources.event;
+			case 'manualSync/onSynchronizeResources':
+				return this.onManualSynchronizeResources.event;
 		}
 
 		throw new Error(`[UserDataSyncServiceChannel] Event not found: ${event}`);
@@ -66,22 +81,34 @@ export class UserDataSyncServiceChannel implements IServerChannel {
 
 	private async _call(context: any, command: string, args?: any): Promise<any> {
 		switch (command) {
-
 			// sync
-			case '_getInitialData': return Promise.resolve([this.service.status, this.service.conflicts, this.service.lastSyncTime]);
-			case 'reset': return this.service.reset();
-			case 'resetRemote': return this.service.resetRemote();
-			case 'resetLocal': return this.service.resetLocal();
-			case 'hasPreviouslySynced': return this.service.hasPreviouslySynced();
-			case 'hasLocalData': return this.service.hasLocalData();
-			case 'resolveContent': return this.service.resolveContent(URI.revive(args[0]));
-			case 'accept': return this.service.accept(reviewSyncResource(args[0], this.userDataProfilesService), URI.revive(args[1]), args[2], args[3]);
-			case 'replace': return this.service.replace(reviewSyncResourceHandle(args[0]));
-			case 'cleanUpRemoteData': return this.service.cleanUpRemoteData();
-			case 'getRemoteActivityData': return this.service.saveRemoteActivityData(URI.revive(args[0]));
-			case 'extractActivityData': return this.service.extractActivityData(URI.revive(args[0]), URI.revive(args[1]));
+			case '_getInitialData':
+				return Promise.resolve([this.service.status, this.service.conflicts, this.service.lastSyncTime]);
+			case 'reset':
+				return this.service.reset();
+			case 'resetRemote':
+				return this.service.resetRemote();
+			case 'resetLocal':
+				return this.service.resetLocal();
+			case 'hasPreviouslySynced':
+				return this.service.hasPreviouslySynced();
+			case 'hasLocalData':
+				return this.service.hasLocalData();
+			case 'resolveContent':
+				return this.service.resolveContent(URI.revive(args[0]));
+			case 'accept':
+				return this.service.accept(reviewSyncResource(args[0], this.userDataProfilesService), URI.revive(args[1]), args[2], args[3]);
+			case 'replace':
+				return this.service.replace(reviewSyncResourceHandle(args[0]));
+			case 'cleanUpRemoteData':
+				return this.service.cleanUpRemoteData();
+			case 'getRemoteActivityData':
+				return this.service.saveRemoteActivityData(URI.revive(args[0]));
+			case 'extractActivityData':
+				return this.service.extractActivityData(URI.revive(args[0]), URI.revive(args[1]));
 
-			case 'createManualSyncTask': return this.createManualSyncTask();
+			case 'createManualSyncTask':
+				return this.createManualSyncTask();
 		}
 
 		// manual sync
@@ -92,9 +119,12 @@ export class UserDataSyncServiceChannel implements IServerChannel {
 			args = (<Array<any>>args).slice(1);
 
 			switch (manualSyncTaskCommand) {
-				case 'merge': return manualSyncTask.merge();
-				case 'apply': return manualSyncTask.apply().then(() => this.manualSyncTasks.delete(this.createKey(manualSyncTask.id)));
-				case 'stop': return manualSyncTask.stop().finally(() => this.manualSyncTasks.delete(this.createKey(manualSyncTask.id)));
+				case 'merge':
+					return manualSyncTask.merge();
+				case 'apply':
+					return manualSyncTask.apply().then(() => this.manualSyncTasks.delete(this.createKey(manualSyncTask.id)));
+				case 'stop':
+					return manualSyncTask.stop().finally(() => this.manualSyncTasks.delete(this.createKey(manualSyncTask.id)));
 			}
 		}
 
@@ -115,48 +145,61 @@ export class UserDataSyncServiceChannel implements IServerChannel {
 		return manualSyncTask.id;
 	}
 
-	private createKey(manualSyncTaskId: string): string { return `manualSyncTask-${manualSyncTaskId}`; }
-
+	private createKey(manualSyncTaskId: string): string {
+		return `manualSyncTask-${manualSyncTaskId}`;
+	}
 }
 
 export class UserDataSyncServiceChannelClient extends Disposable implements IUserDataSyncService {
-
 	declare readonly _serviceBrand: undefined;
 
 	private readonly channel: IChannel;
 
 	private _status: SyncStatus = SyncStatus.Uninitialized;
-	get status(): SyncStatus { return this._status; }
+	get status(): SyncStatus {
+		return this._status;
+	}
 	private _onDidChangeStatus: Emitter<SyncStatus> = this._register(new Emitter<SyncStatus>());
 	readonly onDidChangeStatus: Event<SyncStatus> = this._onDidChangeStatus.event;
 
-	get onDidChangeLocal(): Event<SyncResource> { return this.channel.listen<SyncResource>('onDidChangeLocal'); }
+	get onDidChangeLocal(): Event<SyncResource> {
+		return this.channel.listen<SyncResource>('onDidChangeLocal');
+	}
 
 	private _conflicts: IUserDataSyncResourceConflicts[] = [];
-	get conflicts(): IUserDataSyncResourceConflicts[] { return this._conflicts; }
+	get conflicts(): IUserDataSyncResourceConflicts[] {
+		return this._conflicts;
+	}
 	private _onDidChangeConflicts = this._register(new Emitter<IUserDataSyncResourceConflicts[]>());
 	readonly onDidChangeConflicts = this._onDidChangeConflicts.event;
 
 	private _lastSyncTime: number | undefined = undefined;
-	get lastSyncTime(): number | undefined { return this._lastSyncTime; }
+	get lastSyncTime(): number | undefined {
+		return this._lastSyncTime;
+	}
 	private _onDidChangeLastSyncTime: Emitter<number> = this._register(new Emitter<number>());
 	readonly onDidChangeLastSyncTime: Event<number> = this._onDidChangeLastSyncTime.event;
 
 	private _onSyncErrors = this._register(new Emitter<IUserDataSyncResourceError[]>());
 	readonly onSyncErrors = this._onSyncErrors.event;
 
-	get onDidResetLocal(): Event<void> { return this.channel.listen<void>('onDidResetLocal'); }
-	get onDidResetRemote(): Event<void> { return this.channel.listen<void>('onDidResetRemote'); }
+	get onDidResetLocal(): Event<void> {
+		return this.channel.listen<void>('onDidResetLocal');
+	}
+	get onDidResetRemote(): Event<void> {
+		return this.channel.listen<void>('onDidResetRemote');
+	}
 
 	constructor(
 		userDataSyncChannel: IChannel,
-		@IUserDataProfilesService private readonly userDataProfilesService: IUserDataProfilesService,
+		@IUserDataProfilesService private readonly userDataProfilesService: IUserDataProfilesService
 	) {
 		super();
 		this.channel = {
 			call<T>(command: string, arg?: any, cancellationToken?: CancellationToken): Promise<T> {
-				return userDataSyncChannel.call(command, arg, cancellationToken)
-					.then(null, error => { throw UserDataSyncError.toUserDataSyncError(error); });
+				return userDataSyncChannel.call(command, arg, cancellationToken).then(null, error => {
+					throw UserDataSyncError.toUserDataSyncError(error);
+				});
 			},
 			listen<T>(event: string, arg?: any): Event<T> {
 				return userDataSyncChannel.listen(event, arg);
@@ -172,7 +215,11 @@ export class UserDataSyncServiceChannelClient extends Disposable implements IUse
 			this._register(this.channel.listen<number>('onDidChangeLastSyncTime')(lastSyncTime => this.updateLastSyncTime(lastSyncTime)));
 		});
 		this._register(this.channel.listen<IUserDataSyncResourceConflicts[]>('onDidChangeConflicts')(conflicts => this.updateConflicts(conflicts)));
-		this._register(this.channel.listen<IUserDataSyncResourceError[]>('onSyncErrors')(errors => this._onSyncErrors.fire(errors.map(syncError => ({ ...syncError, error: UserDataSyncError.toUserDataSyncError(syncError.error) })))));
+		this._register(
+			this.channel.listen<IUserDataSyncResourceError[]>('onSyncErrors')(errors =>
+				this._onSyncErrors.fire(errors.map(syncError => ({ ...syncError, error: UserDataSyncError.toUserDataSyncError(syncError.error) })))
+			)
+		);
 	}
 
 	createSyncTask(): Promise<IUserDataSyncTask> {
@@ -244,17 +291,15 @@ export class UserDataSyncServiceChannelClient extends Disposable implements IUse
 
 	private async updateConflicts(conflicts: IUserDataSyncResourceConflicts[]): Promise<void> {
 		// Revive URIs
-		this._conflicts = conflicts.map(syncConflict =>
-		({
+		this._conflicts = conflicts.map(syncConflict => ({
 			syncResource: syncConflict.syncResource,
 			profile: reviveProfile(syncConflict.profile, this.userDataProfilesService.profilesHome.scheme),
-			conflicts: syncConflict.conflicts.map(r =>
-			({
+			conflicts: syncConflict.conflicts.map(r => ({
 				...r,
 				baseResource: URI.revive(r.baseResource),
 				localResource: URI.revive(r.localResource),
 				remoteResource: URI.revive(r.remoteResource),
-				previewResource: URI.revive(r.previewResource),
+				previewResource: URI.revive(r.previewResource)
 			}))
 		}));
 		this._onDidChangeConflicts.fire(this._conflicts);
@@ -269,10 +314,9 @@ export class UserDataSyncServiceChannelClient extends Disposable implements IUse
 }
 
 class ManualSyncTaskChannelClient extends Disposable implements IUserDataManualSyncTask {
-
 	constructor(
 		readonly id: string,
-		private readonly channel: IChannel,
+		private readonly channel: IChannel
 	) {
 		super();
 	}
@@ -293,5 +337,4 @@ class ManualSyncTaskChannelClient extends Disposable implements IUserDataManualS
 		this.channel.call('dispose');
 		super.dispose();
 	}
-
 }

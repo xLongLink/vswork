@@ -22,7 +22,7 @@ import { Lazy } from '../../../base/common/lazy.js';
 
 class Reference<T> {
 	private _count = 0;
-	constructor(readonly value: T) { }
+	constructor(readonly value: T) {}
 	ref() {
 		this._count++;
 	}
@@ -32,7 +32,6 @@ class Reference<T> {
 }
 
 export class ExtHostDocumentsAndEditors implements ExtHostDocumentsAndEditorsShape {
-
 	readonly _serviceBrand: undefined;
 
 	private _activeEditorId: string | null = null;
@@ -53,14 +52,13 @@ export class ExtHostDocumentsAndEditors implements ExtHostDocumentsAndEditorsSha
 	constructor(
 		@IExtHostRpcService private readonly _extHostRpc: IExtHostRpcService,
 		@ILogService private readonly _logService: ILogService
-	) { }
+	) {}
 
 	$acceptDocumentsAndEditorsDelta(delta: IDocumentsAndEditorsDelta): void {
 		this.acceptDocumentsAndEditorsDelta(delta);
 	}
 
 	acceptDocumentsAndEditorsDelta(delta: IDocumentsAndEditorsDelta): void {
-
 		const removedDocuments: ExtHostDocumentData[] = [];
 		const addedDocuments: ExtHostDocumentData[] = [];
 		const removedEditors: ExtHostTextEditor[] = [];
@@ -89,18 +87,20 @@ export class ExtHostDocumentsAndEditors implements ExtHostDocumentsAndEditorsSha
 					}
 				}
 				if (!ref) {
-					ref = new Reference(new ExtHostDocumentData(
-						this._extHostRpc.getProxy(MainContext.MainThreadDocuments),
-						resource,
-						data.lines,
-						data.EOL,
-						data.versionId,
-						data.languageId,
-						data.isDirty,
-						data.encoding,
-						true,
-						data.isReadonly ?? false
-					));
+					ref = new Reference(
+						new ExtHostDocumentData(
+							this._extHostRpc.getProxy(MainContext.MainThreadDocuments),
+							resource,
+							data.lines,
+							data.EOL,
+							data.versionId,
+							data.languageId,
+							data.isDirty,
+							data.encoding,
+							true,
+							data.isReadonly ?? false
+						)
+					);
 					this._documents.set(resource, ref);
 					addedDocuments.push(ref.value);
 				}
@@ -195,5 +195,5 @@ export class ExtHostDocumentsAndEditors implements ExtHostDocumentsAndEditorsSha
 	}
 }
 
-export interface IExtHostDocumentsAndEditors extends ExtHostDocumentsAndEditors { }
+export interface IExtHostDocumentsAndEditors extends ExtHostDocumentsAndEditors {}
 export const IExtHostDocumentsAndEditors = createDecorator<IExtHostDocumentsAndEditors>('IExtHostDocumentsAndEditors');

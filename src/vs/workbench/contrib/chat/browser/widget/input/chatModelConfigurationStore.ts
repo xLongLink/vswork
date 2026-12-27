@@ -9,14 +9,37 @@ import { Emitter, Event } from '../../../../../../base/common/event.js';
 import { Disposable } from '../../../../../../base/common/lifecycle.js';
 import { equals } from '../../../../../../base/common/objects.js';
 import { IObservable } from '../../../../../../base/common/observable.js';
-import { AutoTierSourceConfigKey, isAutoModeRoutingTier, isInheritedAutoTier, parseManagedAutoTierDefault, type AutoModeTier } from '../../../../../../platform/agentHost/common/autoModeTiers.js';
+import {
+	AutoTierSourceConfigKey,
+	isAutoModeRoutingTier,
+	isInheritedAutoTier,
+	parseManagedAutoTierDefault,
+	type AutoModeTier
+} from '../../../../../../platform/agentHost/common/autoModeTiers.js';
 import { ILogService } from '../../../../../../platform/log/common/log.js';
 import { COPILOT_AUTO_TIER_KEY, COPILOT_FUSION_TIER_KEY, IManagedSettingsService } from '../../../../../../platform/policy/common/copilotManagedSettings.js';
 import { IStorageService, StorageScope, StorageTarget } from '../../../../../../platform/storage/common/storage.js';
-import { COPILOT_VENDOR_ID, createModelConfigurationActions, ILanguageModelConfigurationSchema, ILanguageModelsService } from '../../../common/languageModels.js';
+import {
+	COPILOT_VENDOR_ID,
+	createModelConfigurationActions,
+	ILanguageModelConfigurationSchema,
+	ILanguageModelsService
+} from '../../../common/languageModels.js';
 import { SessionType } from '../../../common/chatSessionsService.js';
-import { applyModelConfigurationDefaults, assertModelConfigurationWritable, computeStoredConfiguration, extractSchemaDefaults, filterConfigurationToSchema, modelConfigurationPreferences, resolveModelConfiguration } from './chatModelConfigurationLogic.js';
-import { isModelConfigurationDefault, modelConfigurationSourceKey, type IAgentModelConfigurationReport } from '../../../../../../platform/agentHost/common/agentModelConfiguration.js';
+import {
+	applyModelConfigurationDefaults,
+	assertModelConfigurationWritable,
+	computeStoredConfiguration,
+	extractSchemaDefaults,
+	filterConfigurationToSchema,
+	modelConfigurationPreferences,
+	resolveModelConfiguration
+} from './chatModelConfigurationLogic.js';
+import {
+	isModelConfigurationDefault,
+	modelConfigurationSourceKey,
+	type IAgentModelConfigurationReport
+} from '../../../../../../platform/agentHost/common/agentModelConfiguration.js';
 import { IModelConfigurationAccess } from './modelPicker/modelPickerModelConfig.js';
 
 /**
@@ -34,7 +57,6 @@ import { IModelConfigurationAccess } from './modelPicker/modelPickerModelConfig.
  * {@link ILanguageModelsService}. See issue #320393.
  */
 export class ChatModelConfigurationStore extends Disposable implements IModelConfigurationAccess {
-
 	private readonly _overrides = new Map<string, IStringDictionary<unknown>>();
 	private readonly _preferences = new Map<string, IStringDictionary<unknown>>();
 	private readonly _ownKeys = new Map<string, Set<string>>();
@@ -60,7 +82,7 @@ export class ChatModelConfigurationStore extends Disposable implements IModelCon
 		private readonly languageModelsService: ILanguageModelsService,
 		private readonly storageService: IStorageService,
 		managedSettingsService: IManagedSettingsService,
-		logService: ILogService,
+		logService: ILogService
 	) {
 		super();
 
@@ -77,34 +99,40 @@ export class ChatModelConfigurationStore extends Disposable implements IModelCon
 		this._register(managedSettingsService.onDidChangeManagedSettings(readManagedTier));
 		// Only untouched draft defaults follow schema updates; selections and started conversations stay pinned.
 		// Model-change events also report other editors' writes, which must not replace this editor's preferences.
-		this._register(Event.any(this.languageModelsService.onDidChangeLanguageModels, Event.map(Event.any(
-			managedSettingsService.onDidChangeManagedSettings, Event.fromObservableLight(agentHostManagedDefaultScope),
-		), () => undefined))(vendor => {
-			if (this._overrides.size === 0) {
-				return;
-			}
-			const bucket = this._readBucket();
-			const changed: string[] = [];
-			for (const [modelId, override] of [...this._overrides]) {
-				const schemaDefaults = this._schemaDefaults(modelId);
-				const uninitialized = Object.keys(override).length === 0;
-				const preferences = uninitialized
-					? resolveModelConfiguration(bucket[modelId], {}, this.languageModelsService.getModelConfiguration(modelId, false))
-					: this._preferences.get(modelId);
-				this._preferences.set(modelId, { ...preferences });
-				let nextOverride = this.isEmpty()
-					? this._resolveConfiguration(modelId, schemaDefaults, preferences)
-					: { ...schemaDefaults, ...(uninitialized ? preferences : override) };
-				nextOverride = this._applyHostDefaults(modelId, nextOverride, preferences);
-				if (!equals(override, nextOverride) || vendor === undefined) {
-					this._overrides.set(modelId, nextOverride);
-					changed.push(modelId);
+		this._register(
+			Event.any(
+				this.languageModelsService.onDidChangeLanguageModels,
+				Event.map(
+					Event.any(managedSettingsService.onDidChangeManagedSettings, Event.fromObservableLight(agentHostManagedDefaultScope)),
+					() => undefined
+				)
+			)(vendor => {
+				if (this._overrides.size === 0) {
+					return;
 				}
-			}
-			if (changed.length > 0) {
-				this._onDidChange.fire(changed);
-			}
-		}));
+				const bucket = this._readBucket();
+				const changed: string[] = [];
+				for (const [modelId, override] of [...this._overrides]) {
+					const schemaDefaults = this._schemaDefaults(modelId);
+					const uninitialized = Object.keys(override).length === 0;
+					const preferences = uninitialized
+						? resolveModelConfiguration(bucket[modelId], {}, this.languageModelsService.getModelConfiguration(modelId, false))
+						: this._preferences.get(modelId);
+					this._preferences.set(modelId, { ...preferences });
+					let nextOverride = this.isEmpty()
+						? this._resolveConfiguration(modelId, schemaDefaults, preferences)
+						: { ...schemaDefaults, ...(uninitialized ? preferences : override) };
+					nextOverride = this._applyHostDefaults(modelId, nextOverride, preferences);
+					if (!equals(override, nextOverride) || vendor === undefined) {
+						this._overrides.set(modelId, nextOverride);
+						changed.push(modelId);
+					}
+				}
+				if (changed.length > 0) {
+					this._onDidChange.fire(changed);
+				}
+			})
+		);
 	}
 
 	/**
@@ -181,7 +209,12 @@ export class ChatModelConfigurationStore extends Disposable implements IModelCon
 	 * and optionally persisted bucket). Returns `true` when something actually changed, so
 	 * callers can skip propagating no-op updates to the profile-global value.
 	 */
-	private _applyLocalModelConfiguration(modelId: string, values: IStringDictionary<unknown>, persist = true, restoredDefaults?: IStringDictionary<unknown>): boolean {
+	private _applyLocalModelConfiguration(
+		modelId: string,
+		values: IStringDictionary<unknown>,
+		persist = true,
+		restoredDefaults?: IStringDictionary<unknown>
+	): boolean {
 		const schemaDefaults = this._schemaDefaults(modelId);
 		this.getModelConfiguration(modelId);
 		const transientKeys = this._transientKeys.get(modelId) ?? new Set<string>();
@@ -265,10 +298,8 @@ export class ChatModelConfigurationStore extends Disposable implements IModelCon
 	}
 
 	getModelConfigurationActions(modelId: string): IAction[] {
-		return createModelConfigurationActions(
-			this.getModelConfigurationSchema(modelId),
-			this.getModelConfiguration(modelId) ?? {},
-			(key, value) => this.setModelConfiguration(modelId, { [key]: value }),
+		return createModelConfigurationActions(this.getModelConfigurationSchema(modelId), this.getModelConfiguration(modelId) ?? {}, (key, value) =>
+			this.setModelConfiguration(modelId, { [key]: value })
 		);
 	}
 
@@ -279,18 +310,23 @@ export class ChatModelConfigurationStore extends Disposable implements IModelCon
 		if (schema?.properties && scoped) {
 			return {
 				...schema,
-				properties: Object.fromEntries(Object.entries(schema.properties).map(([key, property]) => {
-					const choices = scoped.choices?.[key];
-					const offeredValues = choices?.values ?? property.enum;
-					const value = scoped.defaults[key];
-					const offered = value !== undefined && (!offeredValues || offeredValues.includes(value));
-					return [key, {
-						...property,
-						...(choices ? withScopedChoices(property, choices) : {}),
-						...(offered || choices ? { default: offered ? value : undefined } : {}),
-						readOnly: offered && scoped.readOnly.includes(key),
-					}];
-				})),
+				properties: Object.fromEntries(
+					Object.entries(schema.properties).map(([key, property]) => {
+						const choices = scoped.choices?.[key];
+						const offeredValues = choices?.values ?? property.enum;
+						const value = scoped.defaults[key];
+						const offered = value !== undefined && (!offeredValues || offeredValues.includes(value));
+						return [
+							key,
+							{
+								...property,
+								...(choices ? withScopedChoices(property, choices) : {}),
+								...(offered || choices ? { default: offered ? value : undefined } : {}),
+								readOnly: offered && scoped.readOnly.includes(key)
+							}
+						];
+					})
+				)
 			};
 		}
 		const tierSchema = schema?.properties?.tier;
@@ -300,8 +336,9 @@ export class ChatModelConfigurationStore extends Disposable implements IModelCon
 		}
 		if (this._autoTierSchema?.original !== schema || this._autoTierSchema.tier !== managed) {
 			this._autoTierSchema = {
-				original: schema, tier: managed,
-				effective: { ...schema, properties: { ...schema.properties, tier: { ...tierSchema, default: managed } } },
+				original: schema,
+				tier: managed,
+				effective: { ...schema, properties: { ...schema.properties, tier: { ...tierSchema, default: managed } } }
 			};
 		}
 		return this._autoTierSchema.effective;
@@ -318,7 +355,8 @@ export class ChatModelConfigurationStore extends Disposable implements IModelCon
 			const previous = this.getModelConfiguration(modelId) ?? {};
 			const preferences = this._preferences.get(modelId);
 			const defaults = this._schemaDefaults(modelId);
-			let next = this.isEmpty() ? this._resolveConfiguration(modelId, defaults, preferences)
+			let next = this.isEmpty()
+				? this._resolveConfiguration(modelId, defaults, preferences)
 				: this._applyHostDefaults(modelId, { ...defaults, ...previous }, preferences);
 			next = this._applyRuntimeValues(modelId, next);
 			this._overrides.set(modelId, next);
@@ -337,7 +375,7 @@ export class ChatModelConfigurationStore extends Disposable implements IModelCon
 		const applied = filterConfigurationToSchema(current.config, this.getModelConfigurationSchema(modelId));
 		const result = { ...configuration };
 		// A conversation with turns runs with the runtime's values, which also win over preferences it inherited but never set.
-		const ownKeys = this.isEmpty() ? undefined : this._ownKeys.get(modelId) ?? new Set<string>();
+		const ownKeys = this.isEmpty() ? undefined : (this._ownKeys.get(modelId) ?? new Set<string>());
 		for (const key of this._defaultKeys(modelId) ?? []) {
 			if (!Object.hasOwn(applied, key) || (!isModelConfigurationDefault(configuration, key) && (!ownKeys || ownKeys.has(key)))) {
 				continue;
@@ -382,9 +420,7 @@ export class ChatModelConfigurationStore extends Disposable implements IModelCon
 	restoreModelConfiguration(modelId: string, values: IStringDictionary<unknown>, persist = true): void {
 		const metadata = this.languageModelsService.lookupLanguageModel(modelId);
 		const preferences = modelConfigurationPreferences(values);
-		const filtered = metadata
-			? filterConfigurationToSchema(preferences, this.getModelConfigurationSchema(modelId))
-			: preferences;
+		const filtered = metadata ? filterConfigurationToSchema(preferences, this.getModelConfigurationSchema(modelId)) : preferences;
 		const restoredDefaults = !this.isEmpty()
 			? Object.fromEntries(Object.entries(values).filter(([key]) => isModelConfigurationDefault(values, key)))
 			: undefined;
@@ -426,9 +462,12 @@ export class ChatModelConfigurationStore extends Disposable implements IModelCon
 		// change it must NOT write the profile-global value, since restoring a
 		// session is not an intentional reconfiguration and runs on every
 		// input-state sync.
-		this._applyLocalModelConfiguration(modelId, filtered, persist, restoredDefaults && metadata
-			? filterConfigurationToSchema(restoredDefaults, this.getModelConfigurationSchema(modelId))
-			: restoredDefaults);
+		this._applyLocalModelConfiguration(
+			modelId,
+			filtered,
+			persist,
+			restoredDefaults && metadata ? filterConfigurationToSchema(restoredDefaults, this.getModelConfigurationSchema(modelId)) : restoredDefaults
+		);
 	}
 
 	/** Before the model registers there is no schema, so a provider tier is kept until a later sync validates it. */
@@ -455,11 +494,22 @@ export class ChatModelConfigurationStore extends Disposable implements IModelCon
 		this._autoTierSchema = undefined;
 	}
 
-	private _resolveConfiguration(modelId: string, defaults: IStringDictionary<unknown>, preferences: IStringDictionary<unknown> | undefined): IStringDictionary<unknown> {
+	private _resolveConfiguration(
+		modelId: string,
+		defaults: IStringDictionary<unknown>,
+		preferences: IStringDictionary<unknown> | undefined
+	): IStringDictionary<unknown> {
 		const metadata = this.languageModelsService.lookupLanguageModel(modelId);
-		const effectivePreferences = this._defaultKeys(modelId) ? filterConfigurationToSchema(preferences ?? {}, this.getModelConfigurationSchema(modelId)) : preferences;
+		const effectivePreferences = this._defaultKeys(modelId)
+			? filterConfigurationToSchema(preferences ?? {}, this.getModelConfigurationSchema(modelId))
+			: preferences;
 		const configuration = this._applyHostDefaults(modelId, { ...defaults, ...effectivePreferences }, preferences);
-		if (this._sessionConfiguration?.models[modelId] || metadata?.configurationDefaultKeys || metadata?.id !== 'auto' || !metadata.configurationSchema?.properties?.tier) {
+		if (
+			this._sessionConfiguration?.models[modelId] ||
+			metadata?.configurationDefaultKeys ||
+			metadata?.id !== 'auto' ||
+			!metadata.configurationSchema?.properties?.tier
+		) {
 			return configuration;
 		}
 		const explicit = this._explicitAutoTiers.has(modelId);
@@ -475,29 +525,43 @@ export class ChatModelConfigurationStore extends Disposable implements IModelCon
 		return configuration;
 	}
 
-	private _applyHostDefaults(modelId: string, configuration: IStringDictionary<unknown>, preferences: IStringDictionary<unknown> | undefined): IStringDictionary<unknown> {
+	private _applyHostDefaults(
+		modelId: string,
+		configuration: IStringDictionary<unknown>,
+		preferences: IStringDictionary<unknown> | undefined
+	): IStringDictionary<unknown> {
 		const scoped = this._sessionConfiguration?.models[modelId];
-		const managedKeys = scoped ? scoped.managedDefaults
-			: this.languageModelsService.lookupLanguageModel(modelId)?.managedModelDefaults?.keys;
-		return applyModelConfigurationDefaults(configuration, preferences, this.getModelConfigurationSchema(modelId), this._defaultKeys(modelId),
-			this.isEmpty() ? managedKeys?.filter(key => !this._ownKeys.get(modelId)?.has(key)) : undefined);
+		const managedKeys = scoped ? scoped.managedDefaults : this.languageModelsService.lookupLanguageModel(modelId)?.managedModelDefaults?.keys;
+		return applyModelConfigurationDefaults(
+			configuration,
+			preferences,
+			this.getModelConfigurationSchema(modelId),
+			this._defaultKeys(modelId),
+			this.isEmpty() ? managedKeys?.filter(key => !this._ownKeys.get(modelId)?.has(key)) : undefined
+		);
 	}
 
 	private _defaultKeys(modelId: string): readonly string[] | undefined {
 		const scoped = this._sessionConfiguration?.models[modelId];
-		return scoped ? [...new Set([...Object.keys(scoped.defaults), ...Object.keys(scoped.choices ?? {})])] : this.languageModelsService.lookupLanguageModel(modelId)?.configurationDefaultKeys;
+		return scoped
+			? [...new Set([...Object.keys(scoped.defaults), ...Object.keys(scoped.choices ?? {})])]
+			: this.languageModelsService.lookupLanguageModel(modelId)?.configurationDefaultKeys;
 	}
 
 	private _usesManagedDefault(vendor: string): boolean {
-		return vendor === COPILOT_VENDOR_ID
+		return (
+			vendor === COPILOT_VENDOR_ID ||
 			// The Agent Host runtime ignores legacy Auto policy once a Fusion tier is managed.
-			|| (this.agentHostManagedDefaultScope.get() && vendor === SessionType.AgentHostCopilot && !this._managedFusionTier);
+			(this.agentHostManagedDefaultScope.get() && vendor === SessionType.AgentHostCopilot && !this._managedFusionTier)
+		);
 	}
 
 	private _schemaDefaults(modelId: string): IStringDictionary<unknown> {
-		return extractSchemaDefaults(this._sessionConfiguration?.models[modelId]
-			? this.getModelConfigurationSchema(modelId)
-			: this.languageModelsService.lookupLanguageModel(modelId)?.configurationSchema);
+		return extractSchemaDefaults(
+			this._sessionConfiguration?.models[modelId]
+				? this.getModelConfigurationSchema(modelId)
+				: this.languageModelsService.lookupLanguageModel(modelId)?.configurationSchema
+		);
 	}
 
 	private _readBucket(): { [modelId: string]: IStringDictionary<unknown> } {
@@ -567,6 +631,6 @@ function withScopedChoices(property: IModelConfigurationPropertySchema, choices:
 		enum: entries.map(entry => entry.value),
 		enumItemLabels: entries.map(entry => entry.label ?? String(entry.value)),
 		enumDescriptions: entries.map(entry => entry.description ?? ''),
-		enumItemDisabled: entries.map(entry => entry.disabled),
+		enumItemDisabled: entries.map(entry => entry.disabled)
 	};
 }

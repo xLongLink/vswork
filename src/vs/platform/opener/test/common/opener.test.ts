@@ -9,7 +9,6 @@ import { extractSelection, withSelection } from '../../common/opener.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
 
 suite('extractSelection', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('extractSelection with only startLineNumber', async () => {
@@ -63,15 +62,24 @@ suite('extractSelection', () => {
 	});
 
 	test('withSelection with startLineNumber and startColumn', async () => {
-		assert.deepStrictEqual(withSelection(URI.parse('file:///some/file.js'), { startLineNumber: 73, startColumn: 84 }).toString(), 'file:///some/file.js#73%2C84');
+		assert.deepStrictEqual(
+			withSelection(URI.parse('file:///some/file.js'), { startLineNumber: 73, startColumn: 84 }).toString(),
+			'file:///some/file.js#73%2C84'
+		);
 	});
 
 	test('withSelection with startLineNumber, startColumn and endLineNumber', async () => {
-		assert.deepStrictEqual(withSelection(URI.parse('file:///some/file.js'), { startLineNumber: 73, startColumn: 84, endLineNumber: 83 }).toString(), 'file:///some/file.js#73%2C84-83');
+		assert.deepStrictEqual(
+			withSelection(URI.parse('file:///some/file.js'), { startLineNumber: 73, startColumn: 84, endLineNumber: 83 }).toString(),
+			'file:///some/file.js#73%2C84-83'
+		);
 	});
 
 	test('withSelection with startLineNumber, startColumn and endLineNumber, endColumn', async () => {
-		assert.deepStrictEqual(withSelection(URI.parse('file:///some/file.js'), { startLineNumber: 73, startColumn: 84, endLineNumber: 83, endColumn: 52 }).toString(), 'file:///some/file.js#73%2C84-83%2C52');
+		assert.deepStrictEqual(
+			withSelection(URI.parse('file:///some/file.js'), { startLineNumber: 73, startColumn: 84, endLineNumber: 83, endColumn: 52 }).toString(),
+			'file:///some/file.js#73%2C84-83%2C52'
+		);
 	});
 
 	test('extractSelection returns original withSelection URI', async () => {

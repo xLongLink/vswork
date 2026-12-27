@@ -11,11 +11,11 @@ import { Codicon } from '../../../../base/common/codicons.js';
 export const CopilotUsageExtensionFeatureId = 'copilot';
 Registry.as<IExtensionFeaturesRegistry>(Extensions.ExtensionFeaturesRegistry).registerExtensionFeature({
 	id: CopilotUsageExtensionFeatureId,
-	label: localize('Language Models', "Copilot"),
-	description: localize('languageModels', "Language models usage statistics of this extension."),
+	label: localize('Language Models', 'Copilot'),
+	description: localize('languageModels', 'Language models usage statistics of this extension.'),
 	icon: Codicon.copilot,
 	access: {
 		canToggle: false
 	},
-	accessDataLabel: localize('chat', "chat"),
+	accessDataLabel: localize('chat', 'chat')
 });

@@ -120,7 +120,6 @@ function matchesPath(urlPath: string, patternPath: string): boolean {
 	return urlPath.startsWith(patternPath + '/') || urlPath === patternPath;
 }
 
-
 const rLocalhost = /^(.+\.)?localhost(:\d+)?$/i;
 const r127 = /^127\.0\.0\.1(:\d+)?$/;
 const rIPv6Localhost = /^\[::1\](:\d+)?$/;

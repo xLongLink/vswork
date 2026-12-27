@@ -27,12 +27,12 @@ suite('McpToolCallUI', () => {
 			call: async (args, context, _token, meta) => {
 				calls.push({ args, context, meta });
 				return { content: [] };
-			},
+			}
 		});
 		const hiddenTool = upcastPartial<IMcpTool>({
 			...tool,
 			definition: { name: 'model_only', inputSchema: { type: 'object' } },
-			visibility: McpToolVisibility.Model,
+			visibility: McpToolVisibility.Model
 		});
 		const server = upcastPartial<IMcpServer>({
 			definition: { id: 'server', label: 'Server' },
@@ -40,15 +40,24 @@ suite('McpToolCallUI', () => {
 			start: async () => ({ state: McpConnectionState.Kind.Running }),
 			connectionState: constObservable({ state: McpConnectionState.Kind.Running }),
 			cacheState: constObservable(McpServerCacheState.Live),
-			tools: constObservable([tool, hiddenTool]),
+			tools: constObservable([tool, hiddenTool])
 		});
-		const instantiationService = store.add(new TestInstantiationService(new ServiceCollection(
-			[IMcpService, upcastPartial<IMcpService>({ servers: constObservable([server]) })],
-			[IThemeService, new TestThemeService()],
-		)));
-		const ui = store.add(instantiationService.createInstance(McpToolCallUI, {
-			kind: 'local', serverDefinitionId: 'server', collectionId: 'collection', resourceUri: 'ui://probe/app',
-		}));
+		const instantiationService = store.add(
+			new TestInstantiationService(
+				new ServiceCollection(
+					[IMcpService, upcastPartial<IMcpService>({ servers: constObservable([server]) })],
+					[IThemeService, new TestThemeService()]
+				)
+			)
+		);
+		const ui = store.add(
+			instantiationService.createInstance(McpToolCallUI, {
+				kind: 'local',
+				serverDefinitionId: 'server',
+				collectionId: 'collection',
+				resourceUri: 'ui://probe/app'
+			})
+		);
 		const meta = { 'com.example/correlation-id': 'correlation-1', 'com.example/context': { enabled: false, value: null } };
 		await ui.callTool({ name: 'correlation_probe', arguments: { value: 42 }, _meta: meta }, CancellationToken.None);
 		await ui.callTool({ name: 'correlation_probe', _meta: {} }, CancellationToken.None);
@@ -57,7 +66,7 @@ suite('McpToolCallUI', () => {
 		assert.deepStrictEqual(calls, [
 			{ args: { value: 42 }, context: undefined, meta },
 			{ args: {}, context: undefined, meta: {} },
-			{ args: {}, context: undefined, meta: undefined },
+			{ args: {}, context: undefined, meta: undefined }
 		]);
 	});
 });

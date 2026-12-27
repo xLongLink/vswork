@@ -13,10 +13,7 @@ export class ReloadPlugins implements Command {
 	readonly #webviewManager: MarkdownPreviewManager;
 	readonly #engine: MarkdownItEngine;
 
-	public constructor(
-		webviewManager: MarkdownPreviewManager,
-		engine: MarkdownItEngine,
-	) {
+	public constructor(webviewManager: MarkdownPreviewManager, engine: MarkdownItEngine) {
 		this.#webviewManager = webviewManager;
 		this.#engine = engine;
 	}

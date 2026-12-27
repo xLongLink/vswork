@@ -35,7 +35,11 @@ export interface IChatPillHoverContentProvider {
 type CreateHover = IChatPillHoverContentProvider['createContent'];
 type HoverPresentation = Pick<IChatPillEntry, 'hover' | 'pillHover' | 'toolbarActions' | 'hoverActions' | 'promotedAction'>;
 
-export function createChatPillHoverElement(className: string, density: 'default' | 'compact' = 'default', sizing: 'content' | 'preview' = 'preview'): HTMLElement {
+export function createChatPillHoverElement(
+	className: string,
+	density: 'default' | 'compact' = 'default',
+	sizing: 'content' | 'preview' = 'preview'
+): HTMLElement {
 	const element = $('.chat-pill-hover-content');
 	element.classList.add(className);
 	element.classList.toggle('compact', density === 'compact');
@@ -44,7 +48,10 @@ export function createChatPillHoverElement(className: string, density: 'default'
 }
 
 /** Supplies the same hover lifecycle for static and asynchronously enriched pill content. */
-export function createChatPillHover(provider: IChatPillHoverContentProvider): { readonly hover: IActionListItemHover; readonly pillHover: IManagedHoverTooltipHTMLElement } {
+export function createChatPillHover(provider: IChatPillHoverContentProvider): {
+	readonly hover: IActionListItemHover;
+	readonly pillHover: IManagedHoverTooltipHTMLElement;
+} {
 	return new CachedChatPillHover(provider);
 }
 
@@ -53,7 +60,12 @@ export class ChatPillHoverCache extends Disposable {
 	private readonly _entries = new Map<string, CachedChatPillHover>();
 	private _scope: string | undefined;
 
-	get(key: string, entry: IChatPillEntry, createHover: CreateHover | undefined, sizing: IChatPillHoverContentProvider['sizing'] = 'preview'): HoverPresentation {
+	get(
+		key: string,
+		entry: IChatPillEntry,
+		createHover: CreateHover | undefined,
+		sizing: IChatPillHoverContentProvider['sizing'] = 'preview'
+	): HoverPresentation {
 		let cached = this._entries.get(key);
 		if (!cached) {
 			cached = new CachedChatPillHover({ fallback: entry.tooltip ?? entry.label, createContent: () => undefined });
@@ -81,11 +93,14 @@ export class ChatPillHoverCache extends Disposable {
 }
 
 class CachedChatPillHover {
-	private readonly _views = new Map<'default' | 'compact', { element: HTMLElement; tabbableElements: readonly HTMLElement[]; liveElements?: readonly HTMLElement[]; resolved: boolean; resolution?: Promise<void> }>();
+	private readonly _views = new Map<
+		'default' | 'compact',
+		{ element: HTMLElement; tabbableElements: readonly HTMLElement[]; liveElements?: readonly HTMLElement[]; resolved: boolean; resolution?: Promise<void> }
+	>();
 	private readonly _actions = new Map<string, IChatPillAction>();
 	private _resolution: Promise<void> | undefined;
 
-	constructor(private _provider: IChatPillHoverContentProvider) { }
+	constructor(private _provider: IChatPillHoverContentProvider) {}
 
 	readonly hover: IActionListItemHover = {
 		content: () => this._render('compact'),
@@ -94,11 +109,11 @@ class CachedChatPillHover {
 		tabThroughPanel: true,
 		getTabbableElements: () => this._views.get('compact')?.tabbableElements ?? [],
 		contentOwnsPadding: true,
-		panelClassName: 'chat-pill-hover-panel',
+		panelClassName: 'chat-pill-hover-panel'
 	};
 	readonly pillHover: IManagedHoverTooltipHTMLElement = {
 		element: () => this._render('default'),
-		contentOwnsPadding: true,
+		contentOwnsPadding: true
 	};
 
 	update(entry: IChatPillEntry, createHover: CreateHover | undefined, sizing: IChatPillHoverContentProvider['sizing']): HoverPresentation {
@@ -116,7 +131,7 @@ class CachedChatPillHover {
 				}
 			}
 		}
-		const actions = [...entry.toolbarActions ?? [], ...entry.hoverActions ?? [], ...entry.promotedAction ? [entry.promotedAction] : []];
+		const actions = [...(entry.toolbarActions ?? []), ...(entry.hoverActions ?? []), ...(entry.promotedAction ? [entry.promotedAction] : [])];
 		const retained = new Set(actions.map(action => action.id));
 		for (const id of this._actions.keys()) {
 			if (!retained.has(id)) {
@@ -128,7 +143,7 @@ class CachedChatPillHover {
 			pillHover: this.pillHover,
 			toolbarActions: entry.toolbarActions?.map(action => this._getAction(action)),
 			hoverActions: entry.hoverActions?.map(action => this._getAction(action)),
-			promotedAction: entry.promotedAction ? this._getAction(entry.promotedAction) : undefined,
+			promotedAction: entry.promotedAction ? this._getAction(entry.promotedAction) : undefined
 		};
 	}
 
@@ -160,31 +175,41 @@ class CachedChatPillHover {
 			if (hover) {
 				hover.onRefreshing?.();
 			}
-			this._resolution ??= Promise.resolve().then(() => provider.resolve?.()).catch(error => {
-				onUnexpectedError(error);
-				throw error;
-			}).finally(() => { this._resolution = undefined; });
-			renderedView.resolution = this._resolution.then(() => {
-				const content = provider.createContent(density);
-				if (content) {
-					if (renderedView.resolved && renderedView.element.isConnected) {
-						this._updateLiveElements(renderedView, content);
-					} else {
-						this._updateView(renderedView, content);
+			this._resolution ??= Promise.resolve()
+				.then(() => provider.resolve?.())
+				.catch(error => {
+					onUnexpectedError(error);
+					throw error;
+				})
+				.finally(() => {
+					this._resolution = undefined;
+				});
+			renderedView.resolution = this._resolution
+				.then(
+					() => {
+						const content = provider.createContent(density);
+						if (content) {
+							if (renderedView.resolved && renderedView.element.isConnected) {
+								this._updateLiveElements(renderedView, content);
+							} else {
+								this._updateView(renderedView, content);
+							}
+						} else {
+							renderedView.element.textContent = provider.failedFallback ?? provider.fallback;
+							renderedView.tabbableElements = [];
+							renderedView.resolved = false;
+						}
+					},
+					() => {
+						if (!renderedView.resolved) {
+							renderedView.element.textContent = provider.failedFallback ?? provider.fallback;
+						}
 					}
-				} else {
-					renderedView.element.textContent = provider.failedFallback ?? provider.fallback;
-					renderedView.tabbableElements = [];
-					renderedView.resolved = false;
-				}
-			}, () => {
-				if (!renderedView.resolved) {
-					renderedView.element.textContent = provider.failedFallback ?? provider.fallback;
-				}
-			}).finally(() => {
-				renderedView.element.setAttribute('aria-busy', 'false');
-				renderedView.resolution = undefined;
-			});
+				)
+				.finally(() => {
+					renderedView.element.setAttribute('aria-busy', 'false');
+					renderedView.resolution = undefined;
+				});
 		} else {
 			view.element.setAttribute('aria-busy', 'false');
 		}
@@ -200,7 +225,10 @@ class CachedChatPillHover {
 		}
 	}
 
-	private _updateView(view: { element: HTMLElement; tabbableElements: readonly HTMLElement[]; liveElements?: readonly HTMLElement[]; resolved: boolean }, hover: IChatPillHoverContent): void {
+	private _updateView(
+		view: { element: HTMLElement; tabbableElements: readonly HTMLElement[]; liveElements?: readonly HTMLElement[]; resolved: boolean },
+		hover: IChatPillHoverContent
+	): void {
 		view.element.className = hover.element.className;
 		view.element.classList.add('chat-pill-hover-content');
 		view.element.classList.toggle('content-sized', this._provider.sizing === 'content');

@@ -150,8 +150,10 @@ export function getInheritIndentForLine(
 		const previousLine = precedingUnIgnoredLine - 1;
 
 		const previousLineIndentMetadata = indentRulesSupport.getIndentMetadata(model.getLineContent(previousLine));
-		if (!(previousLineIndentMetadata & (IndentConsts.INCREASE_MASK | IndentConsts.DECREASE_MASK)) &&
-			(previousLineIndentMetadata & IndentConsts.INDENT_NEXTLINE_MASK)) {
+		if (
+			!(previousLineIndentMetadata & (IndentConsts.INCREASE_MASK | IndentConsts.DECREASE_MASK)) &&
+			previousLineIndentMetadata & IndentConsts.INDENT_NEXTLINE_MASK
+		) {
 			let stopLine = 0;
 			for (let i = previousLine - 1; i > 0; i--) {
 				if (processedIndentRulesSupport.shouldIndentNextLine(i)) {
@@ -262,10 +264,7 @@ export function getGoodIndentForLine(
 						indentation = indentation.substring(0, indentation.length - enterResult.removeText);
 					}
 
-					if (
-						(enterResult.indentAction === IndentAction.Indent) ||
-						(enterResult.indentAction === IndentAction.IndentOutdent)
-					) {
+					if (enterResult.indentAction === IndentAction.Indent || enterResult.indentAction === IndentAction.IndentOutdent) {
 						indentation = indentConverter.shiftIndent(indentation);
 					} else if (enterResult.indentAction === IndentAction.Outdent) {
 						indentation = indentConverter.unshiftIndent(indentation);
@@ -432,11 +431,7 @@ export function getIndentActionForType(
 	return null;
 }
 
-export function getIndentMetadata(
-	model: ITextModel,
-	lineNumber: number,
-	languageConfigurationService: ILanguageConfigurationService
-): number | null {
+export function getIndentMetadata(model: ITextModel, lineNumber: number, languageConfigurationService: ILanguageConfigurationService): number | null {
 	const indentRulesSupport = languageConfigurationService.getLanguageConfiguration(model.getLanguageId()).indentRulesSupport;
 	if (!indentRulesSupport) {
 		return null;
@@ -462,7 +457,7 @@ function createVirtualModelWithModifiedTokensAtLine(model: ITextModel, modifiedL
 			},
 			getLanguageIdAtPosition: (lineNumber: number, column: number): string => {
 				return model.getLanguageIdAtPosition(lineNumber, column);
-			},
+			}
 		},
 		getLineContent: (lineNumber: number): string => {
 			if (lineNumber === modifiedLineNumber) {
@@ -474,4 +469,3 @@ function createVirtualModelWithModifiedTokensAtLine(model: ITextModel, modifiedL
 	};
 	return virtualModel;
 }
-

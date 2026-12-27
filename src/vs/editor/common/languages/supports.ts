@@ -61,14 +61,7 @@ export class ScopedLineTokens {
 	public readonly firstCharOffset: number;
 	private readonly _lastCharOffset: number;
 
-	constructor(
-		actual: LineTokens,
-		languageId: string,
-		firstTokenIndex: number,
-		lastTokenIndex: number,
-		firstCharOffset: number,
-		lastCharOffset: number
-	) {
+	constructor(actual: LineTokens, languageId: string, firstTokenIndex: number, lastTokenIndex: number, firstCharOffset: number, lastCharOffset: number) {
 		this._actual = actual;
 		this.languageId = languageId;
 		this._firstTokenIndex = firstTokenIndex;

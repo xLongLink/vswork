@@ -226,9 +226,7 @@ export function buildFlowGraph(events: readonly IChatDebugEvent[]): FlowNode[] {
 			const cleanDesc = description?.replace(/^Subagent:\s*/i, '');
 			// Show "Subagent: <description>" as the label so users can identify
 			// these nodes and see what task they perform.
-			label = cleanDesc
-				? localize('subagentWithDesc', "Subagent: {0}", truncateLabel(cleanDesc, 30))
-				: localize('subagentLabel', "Subagent");
+			label = cleanDesc ? localize('subagentWithDesc', 'Subagent: {0}', truncateLabel(cleanDesc, 30)) : localize('subagentLabel', 'Subagent');
 			if (description) {
 				// Ensure description appears in tooltip if not already present
 				if (tooltip && !tooltip.includes(description)) {
@@ -249,7 +247,7 @@ export function buildFlowGraph(events: readonly IChatDebugEvent[]): FlowNode[] {
 			tooltip,
 			isError: isErrorEvent(event),
 			created: event.created.getTime(),
-			children: children?.map(toFlowNode) ?? [],
+			children: children?.map(toFlowNode) ?? []
 		};
 	}
 
@@ -279,9 +277,7 @@ export function buildFlowGraph(events: readonly IChatDebugEvent[]): FlowNode[] {
 						const extra = i === 0 ? otherChildren : [];
 						result.push({
 							...subagentChildren[i],
-							children: collapseSubagentToolCalls(
-								[...subagentChildren[i].children, ...extra]
-							),
+							children: collapseSubagentToolCalls([...subagentChildren[i].children, ...extra])
 						});
 					}
 				} else {
@@ -315,7 +311,7 @@ export function buildFlowGraph(events: readonly IChatDebugEvent[]): FlowNode[] {
 					const siblings = node.children.filter(c => c !== subagentChild);
 					result.push({
 						...subagentChild,
-						children: [...subagentChild.children, ...siblings],
+						children: [...subagentChild.children, ...siblings]
 					});
 				} else {
 					// No subagent child — promote all children
@@ -376,11 +372,12 @@ function filterByKind(nodes: FlowNode[], isKindVisible: (kind: string, category?
 	return changed ? result : nodes;
 }
 
-
 function nodeMatchesText(node: FlowNode, text: string): boolean {
-	return node.label.toLowerCase().includes(text) ||
+	return (
+		node.label.toLowerCase().includes(text) ||
 		(node.sublabel?.toLowerCase().includes(text) ?? false) ||
-		(node.tooltip?.toLowerCase().includes(text) ?? false);
+		(node.tooltip?.toLowerCase().includes(text) ?? false)
+	);
 }
 
 function filterByText(nodes: FlowNode[], text: string): FlowNode[] {
@@ -473,9 +470,7 @@ function isDiscoveryNode(node: FlowNode): boolean {
  *
  * Operates recursively on children.
  */
-export function mergeDiscoveryNodes(
-	nodes: readonly FlowNode[],
-): FlowNode[] {
+export function mergeDiscoveryNodes(nodes: readonly FlowNode[]): FlowNode[] {
 	const result: FlowNode[] = [];
 
 	let i = 0;
@@ -511,20 +506,19 @@ export function mergeDiscoveryNodes(
 		// Build a merged summary node.
 		const labels = run.map(n => n.label);
 		const uniqueLabels = [...new Set(labels)];
-		const summaryLabel = uniqueLabels.length <= 2
-			? uniqueLabels.join(', ')
-			: localize('discoveryMergedLabel', "{0} +{1} more", uniqueLabels[0], run.length - 1);
+		const summaryLabel =
+			uniqueLabels.length <= 2 ? uniqueLabels.join(', ') : localize('discoveryMergedLabel', '{0} +{1} more', uniqueLabels[0], run.length - 1);
 
 		result.push({
 			id: mergedId,
 			kind: 'generic',
 			category: 'discovery',
 			label: summaryLabel,
-			sublabel: localize('discoveryStepsCount', "{0} discovery steps", run.length),
+			sublabel: localize('discoveryStepsCount', '{0} discovery steps', run.length),
 			tooltip: run.map(n => n.label + (n.sublabel ? `: ${n.sublabel}` : '')).join('\n'),
 			created: run[0].created,
 			children: [],
-			mergedNodes: run,
+			mergedNodes: run
 		});
 		i = j;
 	}
@@ -557,9 +551,7 @@ function getToolName(node: FlowNode): string {
  *
  * Operates recursively on children.
  */
-export function mergeToolCallNodes(
-	nodes: readonly FlowNode[],
-): FlowNode[] {
+export function mergeToolCallNodes(nodes: readonly FlowNode[]): FlowNode[] {
 	const result: FlowNode[] = [];
 
 	let i = 0;
@@ -598,11 +590,11 @@ export function mergeToolCallNodes(
 			id: mergedId,
 			kind: 'toolCall',
 			label: toolName,
-			sublabel: localize('toolCallsCount', "{0} calls", run.length),
+			sublabel: localize('toolCallsCount', '{0} calls', run.length),
 			tooltip: run.map(n => n.label + (n.sublabel ? `: ${n.sublabel}` : '')).join('\n'),
 			created: run[0].created,
 			children: [],
-			mergedNodes: run,
+			mergedNodes: run
 		});
 		i = j;
 	}
@@ -641,17 +633,17 @@ function getEventLabel(event: IChatDebugEvent, effectiveKind?: IChatDebugEvent['
 	const kind = effectiveKind ?? event.kind;
 	switch (kind) {
 		case 'userMessage':
-			return localize('userLabel', "User Message");
+			return localize('userLabel', 'User Message');
 		case 'modelTurn':
-			return event.kind === 'modelTurn' ? (event.model ?? localize('modelTurnLabel', "Model Turn")) : localize('modelTurnLabel', "Model Turn");
+			return event.kind === 'modelTurn' ? (event.model ?? localize('modelTurnLabel', 'Model Turn')) : localize('modelTurnLabel', 'Model Turn');
 		case 'toolCall':
-			return event.kind === 'toolCall' ? event.toolName : event.kind === 'generic' ? event.name : localize('toolCallLabel', "Tool Call");
+			return event.kind === 'toolCall' ? event.toolName : event.kind === 'generic' ? event.name : localize('toolCallLabel', 'Tool Call');
 		case 'subagentInvocation':
-			return event.kind === 'subagentInvocation' ? event.agentName : localize('subagentFallback', "Subagent");
+			return event.kind === 'subagentInvocation' ? event.agentName : localize('subagentFallback', 'Subagent');
 		case 'agentResponse':
-			return localize('agentResponseLabel', "Agent Response");
+			return localize('agentResponseLabel', 'Agent Response');
 		case 'generic':
-			return event.kind === 'generic' ? event.name : localize('genericLabel', "Event");
+			return event.kind === 'generic' ? event.name : localize('genericLabel', 'Event');
 	}
 }
 
@@ -664,7 +656,7 @@ function getEventSublabel(event: IChatDebugEvent, effectiveKind?: IChatDebugEven
 				parts.push(event.requestName);
 			}
 			if (event.kind === 'modelTurn' && event.totalTokens) {
-				parts.push(localize('tokenCount', "{0} tokens", event.totalTokens));
+				parts.push(localize('tokenCount', '{0} tokens', event.totalTokens));
 			}
 			if (event.kind === 'modelTurn' && event.durationInMillis) {
 				parts.push(formatDuration(event.durationInMillis));
@@ -737,9 +729,11 @@ function formatDuration(ms: number): string {
 }
 
 function isErrorEvent(event: IChatDebugEvent): boolean {
-	return (event.kind === 'toolCall' && event.result === 'error') ||
-		(event.kind === 'generic' && event.level === 3 /* ChatDebugLogLevel.Error */) ||
-		(event.kind === 'subagentInvocation' && event.status === 'failed');
+	return (
+		(event.kind === 'toolCall' && event.result === 'error') ||
+		(event.kind === 'generic' && event.level === 3) /* ChatDebugLogLevel.Error */ ||
+		(event.kind === 'subagentInvocation' && event.status === 'failed')
+	);
 }
 
 const TOOLTIP_MAX_LENGTH = 500;
@@ -757,14 +751,18 @@ function getEventTooltip(event: IChatDebugEvent): string | undefined {
 			const parts: string[] = [event.toolName];
 			if (event.input) {
 				const input = event.input.trim();
-				parts.push(localize('tooltipInput', "Input: {0}", input.length > TOOLTIP_MAX_LENGTH ? input.substring(0, TOOLTIP_MAX_LENGTH) + '\u2026' : input));
+				parts.push(
+					localize('tooltipInput', 'Input: {0}', input.length > TOOLTIP_MAX_LENGTH ? input.substring(0, TOOLTIP_MAX_LENGTH) + '\u2026' : input)
+				);
 			}
 			if (event.output) {
 				const output = event.output.trim();
-				parts.push(localize('tooltipOutput', "Output: {0}", output.length > TOOLTIP_MAX_LENGTH ? output.substring(0, TOOLTIP_MAX_LENGTH) + '\u2026' : output));
+				parts.push(
+					localize('tooltipOutput', 'Output: {0}', output.length > TOOLTIP_MAX_LENGTH ? output.substring(0, TOOLTIP_MAX_LENGTH) + '\u2026' : output)
+				);
 			}
 			if (event.result) {
-				parts.push(localize('tooltipResult', "Result: {0}", event.result));
+				parts.push(localize('tooltipResult', 'Result: {0}', event.result));
 			}
 			return parts.join('\n');
 		}
@@ -774,13 +772,13 @@ function getEventTooltip(event: IChatDebugEvent): string | undefined {
 				parts.push(event.description);
 			}
 			if (event.status) {
-				parts.push(localize('tooltipStatus', "Status: {0}", event.status));
+				parts.push(localize('tooltipStatus', 'Status: {0}', event.status));
 			}
 			if (event.toolCallCount !== undefined) {
-				parts.push(localize('tooltipToolCalls', "Tool calls: {0}", event.toolCallCount));
+				parts.push(localize('tooltipToolCalls', 'Tool calls: {0}', event.toolCallCount));
 			}
 			if (event.modelTurnCount !== undefined) {
-				parts.push(localize('tooltipModelTurns', "Model turns: {0}", event.modelTurnCount));
+				parts.push(localize('tooltipModelTurns', 'Model turns: {0}', event.modelTurnCount));
 			}
 			return parts.join('\n');
 		}
@@ -797,19 +795,19 @@ function getEventTooltip(event: IChatDebugEvent): string | undefined {
 				parts.push(event.model);
 			}
 			if (event.totalTokens !== undefined) {
-				parts.push(localize('tooltipTokens', "Tokens: {0}", event.totalTokens));
+				parts.push(localize('tooltipTokens', 'Tokens: {0}', event.totalTokens));
 			}
 			if (event.inputTokens !== undefined) {
-				parts.push(localize('tooltipInputTokens', "Input tokens: {0}", event.inputTokens));
+				parts.push(localize('tooltipInputTokens', 'Input tokens: {0}', event.inputTokens));
 			}
 			if (event.outputTokens !== undefined) {
-				parts.push(localize('tooltipOutputTokens', "Output tokens: {0}", event.outputTokens));
+				parts.push(localize('tooltipOutputTokens', 'Output tokens: {0}', event.outputTokens));
 			}
 			if (event.cachedTokens !== undefined) {
-				parts.push(localize('tooltipCachedTokens', "Cached tokens: {0}", event.cachedTokens));
+				parts.push(localize('tooltipCachedTokens', 'Cached tokens: {0}', event.cachedTokens));
 			}
 			if (event.durationInMillis !== undefined) {
-				parts.push(localize('tooltipDuration', "Duration: {0}", formatDuration(event.durationInMillis)));
+				parts.push(localize('tooltipDuration', 'Duration: {0}', formatDuration(event.durationInMillis)));
 			}
 			return parts.length > 0 ? parts.join('\n') : undefined;
 		}

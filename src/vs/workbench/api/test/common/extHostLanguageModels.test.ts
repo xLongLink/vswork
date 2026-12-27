@@ -28,17 +28,23 @@ suite('ExtHostLanguageModels reasoning capabilities', () => {
 
 	function createHost(models: vscode.LanguageModelChatInformation[], enableCapabilities = true) {
 		const proxy: Partial<MainThreadLanguageModelsShape> = {
-			$registerLanguageModelProvider: () => { },
-			$unregisterProvider: () => { },
-			$selectChatModels: async () => models.map(model => `test/${model.id}`),
+			$registerLanguageModelProvider: () => {},
+			$unregisterProvider: () => {},
+			$selectChatModels: async () => models.map(model => `test/${model.id}`)
 		};
-		const host = store.add(new ExtHostLanguageModels(SingleProxyRPCProtocol(proxy), new NullLogService(), new class extends mock<IExtHostAuthentication>() { }));
-		const extension = { ...nullExtensionDescription, enabledApiProposals: enableCapabilities ? ['languageModelCapabilities'] as const : [] };
-		store.add(host.registerLanguageModelChatProvider(extension, 'test', {
-			provideLanguageModelChatInformation: async () => models,
-			provideLanguageModelChatResponse: async () => { throw new Error('Unexpected model request'); },
-			provideTokenCount: async () => 0,
-		}));
+		const host = store.add(
+			new ExtHostLanguageModels(SingleProxyRPCProtocol(proxy), new NullLogService(), new (class extends mock<IExtHostAuthentication>() {})())
+		);
+		const extension = { ...nullExtensionDescription, enabledApiProposals: enableCapabilities ? (['languageModelCapabilities'] as const) : [] };
+		store.add(
+			host.registerLanguageModelChatProvider(extension, 'test', {
+				provideLanguageModelChatInformation: async () => models,
+				provideLanguageModelChatResponse: async () => {
+					throw new Error('Unexpected model request');
+				},
+				provideTokenCount: async () => 0
+			})
+		);
 		return { host, extension };
 	}
 
@@ -48,7 +54,7 @@ suite('ExtHostLanguageModels reasoning capabilities', () => {
 			model('responses', { apiType: LanguageModelChatApiType.Responses }),
 			model('budget', { apiType: LanguageModelChatApiType.Messages, adaptiveThinking: false }),
 			model('adaptive', { apiType: LanguageModelChatApiType.Messages, adaptiveThinking: true }),
-			model('unknown', {}),
+			model('unknown', {})
 		]);
 		const metadata = await host.$provideLanguageModelChatInfo('test', { silent: true }, CancellationToken.None);
 		const selected = await host.selectLanguageModels(extension, { vendor: 'test' });
@@ -57,20 +63,24 @@ suite('ExtHostLanguageModels reasoning capabilities', () => {
 			['responses', 'responses', undefined],
 			['budget', 'messages', false],
 			['adaptive', 'messages', true],
-			['unknown', undefined, undefined],
+			['unknown', undefined, undefined]
 		];
-		assert.deepStrictEqual({
-			metadata: metadata.map(({ metadata }) => [metadata.id, metadata.capabilities?.apiType, metadata.capabilities?.adaptiveThinking]),
-			selected: selected.map(model => [model.id, model.capabilities.apiType, model.capabilities.supportsAdaptiveThinking]),
-		}, {
-			metadata: expected, selected: [
-				['completions', LanguageModelChatApiType.ChatCompletions, undefined],
-				['responses', LanguageModelChatApiType.Responses, undefined],
-				['budget', LanguageModelChatApiType.Messages, false],
-				['adaptive', LanguageModelChatApiType.Messages, true],
-				['unknown', undefined, undefined],
-			]
-		});
+		assert.deepStrictEqual(
+			{
+				metadata: metadata.map(({ metadata }) => [metadata.id, metadata.capabilities?.apiType, metadata.capabilities?.adaptiveThinking]),
+				selected: selected.map(model => [model.id, model.capabilities.apiType, model.capabilities.supportsAdaptiveThinking])
+			},
+			{
+				metadata: expected,
+				selected: [
+					['completions', LanguageModelChatApiType.ChatCompletions, undefined],
+					['responses', LanguageModelChatApiType.Responses, undefined],
+					['budget', LanguageModelChatApiType.Messages, false],
+					['adaptive', LanguageModelChatApiType.Messages, true],
+					['unknown', undefined, undefined]
+				]
+			}
+		);
 	});
 
 	for (const capabilities of [{ apiType: LanguageModelChatApiType.Messages }, { adaptiveThinking: false }]) {
@@ -86,16 +96,24 @@ suite('ExtHostLanguageModels request model resolution', () => {
 
 	test('fails instead of falling back to the default model when the selected model is unavailable', async () => {
 		const proxy: Partial<MainThreadLanguageModelsShape> = {
-			$registerLanguageModelProvider: () => { },
-			$unregisterProvider: () => { },
-			$selectChatModels: async () => [],
+			$registerLanguageModelProvider: () => {},
+			$unregisterProvider: () => {},
+			$selectChatModels: async () => []
 		};
-		const host = store.add(new ExtHostLanguageModels(SingleProxyRPCProtocol(proxy), new NullLogService(), new class extends mock<IExtHostAuthentication>() { }));
-		store.add(host.registerLanguageModelChatProvider(nullExtensionDescription, 'test', {
-			provideLanguageModelChatInformation: async () => [{ id: 'available', name: 'available', family: 'available', version: '1', maxInputTokens: 1000, maxOutputTokens: 1000, capabilities: {} }],
-			provideLanguageModelChatResponse: async () => { throw new Error('Unexpected model request'); },
-			provideTokenCount: async () => 0,
-		}));
+		const host = store.add(
+			new ExtHostLanguageModels(SingleProxyRPCProtocol(proxy), new NullLogService(), new (class extends mock<IExtHostAuthentication>() {})())
+		);
+		store.add(
+			host.registerLanguageModelChatProvider(nullExtensionDescription, 'test', {
+				provideLanguageModelChatInformation: async () => [
+					{ id: 'available', name: 'available', family: 'available', version: '1', maxInputTokens: 1000, maxOutputTokens: 1000, capabilities: {} }
+				],
+				provideLanguageModelChatResponse: async () => {
+					throw new Error('Unexpected model request');
+				},
+				provideTokenCount: async () => 0
+			})
+		);
 		await host.$provideLanguageModelChatInfo('test', { silent: true }, CancellationToken.None);
 
 		const available = await host.getLanguageModelForRequest(nullExtensionDescription, 'test/available');
@@ -108,23 +126,36 @@ suite('ExtHostLanguageModels provider errors', () => {
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('reports a synchronously thrown rate limit with its retry guidance', async () => {
-		const done = new DeferredPromise<SerializedError & { retryAfter?: number } | undefined>();
+		const done = new DeferredPromise<(SerializedError & { retryAfter?: number }) | undefined>();
 		const proxy: Partial<MainThreadLanguageModelsShape> = {
-			$registerLanguageModelProvider: () => { },
-			$unregisterProvider: () => { },
-			$reportResponseDone: async (_requestId, error) => { done.complete(error); },
+			$registerLanguageModelProvider: () => {},
+			$unregisterProvider: () => {},
+			$reportResponseDone: async (_requestId, error) => {
+				done.complete(error);
+			}
 		};
-		const host = store.add(new ExtHostLanguageModels(SingleProxyRPCProtocol(proxy), new NullLogService(), new class extends mock<IExtHostAuthentication>() { }));
-		store.add(host.registerLanguageModelChatProvider(nullExtensionDescription, 'test', {
-			provideLanguageModelChatInformation: async () => [{ id: 'model', name: 'model', family: 'model', version: '1', maxInputTokens: 1000, maxOutputTokens: 1000, capabilities: {} }],
-			provideLanguageModelChatResponse: () => { throw LanguageModelError.RateLimited('Too many requests', 1500); },
-			provideTokenCount: async () => 0,
-		}));
+		const host = store.add(
+			new ExtHostLanguageModels(SingleProxyRPCProtocol(proxy), new NullLogService(), new (class extends mock<IExtHostAuthentication>() {})())
+		);
+		store.add(
+			host.registerLanguageModelChatProvider(nullExtensionDescription, 'test', {
+				provideLanguageModelChatInformation: async () => [
+					{ id: 'model', name: 'model', family: 'model', version: '1', maxInputTokens: 1000, maxOutputTokens: 1000, capabilities: {} }
+				],
+				provideLanguageModelChatResponse: () => {
+					throw LanguageModelError.RateLimited('Too many requests', 1500);
+				},
+				provideTokenCount: async () => 0
+			})
+		);
 		const [{ identifier }] = await host.$provideLanguageModelChatInfo('test', { silent: true }, CancellationToken.None);
 
 		await host.$startChatRequest(identifier, 1, undefined, new SerializableObjectWithBuffers([]), {}, CancellationToken.None);
 		const error = await done.p;
-		assert.deepStrictEqual({ name: error?.name, code: error?.code, retryAfter: error?.retryAfter }, { name: 'LanguageModelError', code: 'RateLimited', retryAfter: 1500 });
+		assert.deepStrictEqual(
+			{ name: error?.name, code: error?.code, retryAfter: error?.retryAfter },
+			{ name: 'LanguageModelError', code: 'RateLimited', retryAfter: 1500 }
+		);
 	});
 });
 
@@ -137,18 +168,22 @@ suite('ExtHostLanguageModels provider disposal', () => {
 
 	function createHost(identifiers = ['test/old', 'test/new']) {
 		const proxy: Partial<MainThreadLanguageModelsShape> = {
-			$registerLanguageModelProvider: () => { },
-			$unregisterProvider: () => { },
-			$selectChatModels: async () => identifiers,
+			$registerLanguageModelProvider: () => {},
+			$unregisterProvider: () => {},
+			$selectChatModels: async () => identifiers
 		};
-		return store.add(new ExtHostLanguageModels(SingleProxyRPCProtocol(proxy), new NullLogService(), new class extends mock<IExtHostAuthentication>() { }));
+		return store.add(
+			new ExtHostLanguageModels(SingleProxyRPCProtocol(proxy), new NullLogService(), new (class extends mock<IExtHostAuthentication>() {})())
+		);
 	}
 
 	function provider(models: Promise<vscode.LanguageModelChatInformation[]>): vscode.LanguageModelChatProvider {
 		return {
 			provideLanguageModelChatInformation: () => models,
-			provideLanguageModelChatResponse: async () => { throw new Error('Unexpected model request'); },
-			provideTokenCount: async () => 0,
+			provideLanguageModelChatResponse: async () => {
+				throw new Error('Unexpected model request');
+			},
+			provideTokenCount: async () => 0
 		};
 	}
 
@@ -160,10 +195,13 @@ suite('ExtHostLanguageModels provider disposal', () => {
 		registration.dispose();
 		await pending.complete([model('old')]);
 
-		assert.deepStrictEqual({
-			metadata: await discovery,
-			models: (await host.selectLanguageModels(nullExtensionDescription, { vendor: 'test' })).map(model => model.id),
-		}, { metadata: [], models: [] });
+		assert.deepStrictEqual(
+			{
+				metadata: await discovery,
+				models: (await host.selectLanguageModels(nullExtensionDescription, { vendor: 'test' })).map(model => model.id)
+			},
+			{ metadata: [], models: [] }
+		);
 	});
 
 	test('a disposed registration cannot overwrite its replacement catalog', async () => {
@@ -176,10 +214,13 @@ suite('ExtHostLanguageModels provider disposal', () => {
 		await host.$provideLanguageModelChatInfo('test', { silent: true }, CancellationToken.None);
 		await pending.complete([model('old')]);
 
-		assert.deepStrictEqual({
-			metadata: await discovery,
-			models: (await host.selectLanguageModels(nullExtensionDescription, { vendor: 'test' })).map(model => model.id),
-		}, { metadata: [], models: ['new'] });
+		assert.deepStrictEqual(
+			{
+				metadata: await discovery,
+				models: (await host.selectLanguageModels(nullExtensionDescription, { vendor: 'test' })).map(model => model.id)
+			},
+			{ metadata: [], models: ['new'] }
+		);
 	});
 
 	test('a live provider still publishes models and disposal clears them', async () => {
@@ -202,9 +243,12 @@ suite('ExtHostLanguageModels provider disposal', () => {
 		registration.dispose();
 		await pending.complete(models);
 
-		assert.deepStrictEqual({
-			metadataCount: (await discovery).length,
-			cachedModelCount: (await host.selectLanguageModels(nullExtensionDescription, { vendor: 'test' })).length,
-		}, { metadataCount: 0, cachedModelCount: 0 });
+		assert.deepStrictEqual(
+			{
+				metadataCount: (await discovery).length,
+				cachedModelCount: (await host.selectLanguageModels(nullExtensionDescription, { vendor: 'test' })).length
+			},
+			{ metadataCount: 0, cachedModelCount: 0 }
+		);
 	});
 });

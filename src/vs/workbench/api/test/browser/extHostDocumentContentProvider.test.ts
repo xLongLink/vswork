@@ -17,7 +17,6 @@ import { runWithFakedTimers } from '../../../../base/test/common/timeTravelSched
 import { CancellationError } from '../../../../base/common/errors.js';
 
 suite('ExtHostDocumentContentProvider', () => {
-
 	const disposables = ensureNoDisposablesAreLeakedInTestSuite();
 
 	const resource = URI.parse('foo:bar');
@@ -27,16 +26,11 @@ suite('ExtHostDocumentContentProvider', () => {
 	const changes: [uri: UriComponents, value: string][] = [];
 
 	setup(() => {
-
 		changes.length = 0;
 
-		mainThreadContentProvider = new class implements MainThreadDocumentContentProvidersShape {
-			$registerTextContentProvider(handle: number, scheme: string): void {
-
-			}
-			$unregisterTextContentProvider(handle: number): void {
-
-			}
+		mainThreadContentProvider = new (class implements MainThreadDocumentContentProvidersShape {
+			$registerTextContentProvider(handle: number, scheme: string): void {}
+			$unregisterTextContentProvider(handle: number): void {}
 			async $onVirtualDocumentChange(uri: UriComponents, value: string): Promise<void> {
 				await timeout(10);
 				changes.push([uri, value]);
@@ -44,27 +38,28 @@ suite('ExtHostDocumentContentProvider', () => {
 			dispose(): void {
 				throw new Error('Method not implemented.');
 			}
-		};
+		})();
 
 		const ehContext = SingleProxyRPCProtocol(mainThreadContentProvider);
 		documentsAndEditors = new ExtHostDocumentsAndEditors(ehContext, new NullLogService());
 		documentsAndEditors.$acceptDocumentsAndEditorsDelta({
-			addedDocuments: [{
-				isDirty: false,
-				languageId: 'foo',
-				uri: resource,
-				versionId: 1,
-				lines: ['foo'],
-				EOL: '\n',
-				encoding: 'utf8'
-			}]
+			addedDocuments: [
+				{
+					isDirty: false,
+					languageId: 'foo',
+					uri: resource,
+					versionId: 1,
+					lines: ['foo'],
+					EOL: '\n',
+					encoding: 'utf8'
+				}
+			]
 		});
 		documentContentProvider = new ExtHostDocumentContentProvider(ehContext, documentsAndEditors, new NullLogService());
 	});
 
 	test('TextDocumentContentProvider drops onDidChange events when they happen quickly #179711', async () => {
 		await runWithFakedTimers({}, async function () {
-
 			const emitter = new Emitter<URI>();
 			const contents = ['X', 'Y'];
 			let counter = 0;
@@ -104,14 +99,16 @@ suite('ExtHostDocumentContentProvider', () => {
 			const contents = ['first', 'second', 'third'];
 			let counter = 0;
 
-			disposables.add(documentContentProvider.registerTextDocumentContentProvider(resource.scheme, {
-				onDidChange: emitter.event,
-				async provideTextDocumentContent() {
-					const content = contents[counter++];
-					await timeout(content === 'second' ? 20 : 0);
-					return content;
-				}
-			}));
+			disposables.add(
+				documentContentProvider.registerTextDocumentContentProvider(resource.scheme, {
+					onDidChange: emitter.event,
+					async provideTextDocumentContent() {
+						const content = contents[counter++];
+						await timeout(content === 'second' ? 20 : 0);
+						return content;
+					}
+				})
+			);
 
 			emitter.fire(resource);
 			emitter.fire(resource);
@@ -119,7 +116,10 @@ suite('ExtHostDocumentContentProvider', () => {
 
 			await timeout(100);
 
-			assert.deepStrictEqual(changes.map(([, value]) => value), contents);
+			assert.deepStrictEqual(
+				changes.map(([, value]) => value),
+				contents
+			);
 		});
 	});
 
@@ -141,15 +141,17 @@ suite('ExtHostDocumentContentProvider', () => {
 			const emitter = disposables.add(new Emitter<URI>());
 			const firstContent = new DeferredPromise<string>();
 			const slowContent = new DeferredPromise<string>();
-			disposables.add(documentContentProvider.registerTextDocumentContentProvider(resource.scheme, {
-				onDidChange: emitter.event,
-				provideTextDocumentContent(uri) {
-					if (uri.path === firstResource.path) {
-						return firstContent.p;
+			disposables.add(
+				documentContentProvider.registerTextDocumentContentProvider(resource.scheme, {
+					onDidChange: emitter.event,
+					provideTextDocumentContent(uri) {
+						if (uri.path === firstResource.path) {
+							return firstContent.p;
+						}
+						return uri.path === resource.path ? slowContent.p : 'fast';
 					}
-					return uri.path === resource.path ? slowContent.p : 'fast';
-				}
-			}));
+				})
+			);
 
 			try {
 				emitter.fire(firstResource);
@@ -158,7 +160,10 @@ suite('ExtHostDocumentContentProvider', () => {
 				await firstContent.complete('first');
 				await timeout(100);
 
-				assert.deepStrictEqual(changes.filter(([uri]) => uri.path === otherResource.path).map(([, value]) => value), ['fast']);
+				assert.deepStrictEqual(
+					changes.filter(([uri]) => uri.path === otherResource.path).map(([, value]) => value),
+					['fast']
+				);
 			} finally {
 				await firstContent.complete('first');
 				await slowContent.complete('slow');
@@ -172,23 +177,28 @@ suite('ExtHostDocumentContentProvider', () => {
 			const emitter = disposables.add(new Emitter<URI>());
 			const contents = [undefined, 'foo', '', 'updated'];
 			let counter = 0;
-			disposables.add(documentContentProvider.registerTextDocumentContentProvider(resource.scheme, {
-				onDidChange: emitter.event,
-				async provideTextDocumentContent() {
-					const content = contents[counter++];
-					if (content === undefined) {
-						throw new CancellationError();
+			disposables.add(
+				documentContentProvider.registerTextDocumentContentProvider(resource.scheme, {
+					onDidChange: emitter.event,
+					async provideTextDocumentContent() {
+						const content = contents[counter++];
+						if (content === undefined) {
+							throw new CancellationError();
+						}
+						return content;
 					}
-					return content;
-				}
-			}));
+				})
+			);
 
 			for (const _ of contents) {
 				emitter.fire(resource);
 			}
 			await timeout(100);
 
-			assert.deepStrictEqual(changes.map(([, value]) => value), ['', 'updated']);
+			assert.deepStrictEqual(
+				changes.map(([, value]) => value),
+				['', 'updated']
+			);
 		});
 	});
 
@@ -196,12 +206,14 @@ suite('ExtHostDocumentContentProvider', () => {
 		await runWithFakedTimers({}, async () => {
 			const emitter = disposables.add(new Emitter<URI>());
 			const content = new DeferredPromise<string>();
-			disposables.add(documentContentProvider.registerTextDocumentContentProvider(resource.scheme, {
-				onDidChange: emitter.event,
-				provideTextDocumentContent() {
-					return content.p;
-				}
-			}));
+			disposables.add(
+				documentContentProvider.registerTextDocumentContentProvider(resource.scheme, {
+					onDidChange: emitter.event,
+					provideTextDocumentContent() {
+						return content.p;
+					}
+				})
+			);
 
 			try {
 				emitter.fire(resource);
@@ -220,13 +232,15 @@ suite('ExtHostDocumentContentProvider', () => {
 		await runWithFakedTimers({}, async () => {
 			const emitter = disposables.add(new Emitter<URI>());
 			let calls = 0;
-			const registration = disposables.add(documentContentProvider.registerTextDocumentContentProvider(resource.scheme, {
-				onDidChange: emitter.event,
-				provideTextDocumentContent() {
-					calls++;
-					return 'updated';
-				}
-			}));
+			const registration = disposables.add(
+				documentContentProvider.registerTextDocumentContentProvider(resource.scheme, {
+					onDidChange: emitter.event,
+					provideTextDocumentContent() {
+						calls++;
+						return 'updated';
+					}
+				})
+			);
 
 			registration.dispose();
 			emitter.fire(resource);
@@ -240,13 +254,15 @@ suite('ExtHostDocumentContentProvider', () => {
 		await runWithFakedTimers({}, async () => {
 			const emitter = disposables.add(new Emitter<URI>());
 			let calls = 0;
-			const registration = disposables.add(documentContentProvider.registerTextDocumentContentProvider(resource.scheme, {
-				onDidChange: emitter.event,
-				provideTextDocumentContent() {
-					calls++;
-					return 'updated';
-				}
-			}));
+			const registration = disposables.add(
+				documentContentProvider.registerTextDocumentContentProvider(resource.scheme, {
+					onDidChange: emitter.event,
+					provideTextDocumentContent() {
+						calls++;
+						return 'updated';
+					}
+				})
+			);
 
 			emitter.fire(resource);
 			registration.dispose();
@@ -262,13 +278,15 @@ suite('ExtHostDocumentContentProvider', () => {
 				const emitter = disposables.add(new Emitter<URI>());
 				const content = new DeferredPromise<string>();
 				let calls = 0;
-				const registration = disposables.add(documentContentProvider.registerTextDocumentContentProvider(resource.scheme, {
-					onDidChange: emitter.event,
-					provideTextDocumentContent() {
-						calls++;
-						return content.p;
-					}
-				}));
+				const registration = disposables.add(
+					documentContentProvider.registerTextDocumentContentProvider(resource.scheme, {
+						onDidChange: emitter.event,
+						provideTextDocumentContent() {
+							calls++;
+							return content.p;
+						}
+					})
+				);
 
 				try {
 					emitter.fire(resource);

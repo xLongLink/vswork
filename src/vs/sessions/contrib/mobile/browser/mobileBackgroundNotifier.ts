@@ -36,27 +36,31 @@ export class MobileBackgroundNotifier extends Disposable {
 	constructor(
 		private readonly _host: IMobileNotificationHost,
 		@ISessionsManagementService private readonly _sessionsManagementService: ISessionsManagementService,
-		@ISessionsService private readonly _sessionsService: ISessionsService,
+		@ISessionsService private readonly _sessionsService: ISessionsService
 	) {
 		super();
 
 		for (const session of this._sessionsManagementService.getSessions()) {
 			this._track(session);
 		}
-		this._register(this._sessionsManagementService.onDidChangeSessions(event => {
-			for (const session of event.removed) {
-				this._statusListeners.deleteAndDispose(session.sessionId);
-				this._close(session);
-			}
-			for (const session of event.added) {
-				this._track(session);
-			}
-		}));
-		this._register(this._sessionsManagementService.onDidReplaceSession(({ from, to }) => {
-			this._statusListeners.deleteAndDispose(from.sessionId);
-			this._close(from);
-			this._track(to);
-		}));
+		this._register(
+			this._sessionsManagementService.onDidChangeSessions(event => {
+				for (const session of event.removed) {
+					this._statusListeners.deleteAndDispose(session.sessionId);
+					this._close(session);
+				}
+				for (const session of event.added) {
+					this._track(session);
+				}
+			})
+		);
+		this._register(
+			this._sessionsManagementService.onDidReplaceSession(({ from, to }) => {
+				this._statusListeners.deleteAndDispose(from.sessionId);
+				this._close(from);
+				this._track(to);
+			})
+		);
 	}
 
 	private _track(session: ISession): void {
@@ -68,21 +72,23 @@ export class MobileBackgroundNotifier extends Disposable {
 			void this._notify(session, status, () => !store.isDisposed && generation === currentGeneration).catch(onUnexpectedError);
 		};
 		const completed = store.add(new RunOnceScheduler(() => notify(SessionStatus.Completed), COMPLETED_DELAY_MS));
-		store.add(autorunDelta(session.status, ({ lastValue, newValue }) => {
-			if (lastValue === undefined || lastValue === newValue) {
-				return;
-			}
-			generation++;
-			this._close(session);
-			if (newValue === SessionStatus.Completed) {
-				completed.schedule();
-			} else {
-				completed.cancel();
-			}
-			if (newValue === SessionStatus.NeedsInput || newValue === SessionStatus.Error) {
-				notify(newValue);
-			}
-		}));
+		store.add(
+			autorunDelta(session.status, ({ lastValue, newValue }) => {
+				if (lastValue === undefined || lastValue === newValue) {
+					return;
+				}
+				generation++;
+				this._close(session);
+				if (newValue === SessionStatus.Completed) {
+					completed.schedule();
+				} else {
+					completed.cancel();
+				}
+				if (newValue === SessionStatus.NeedsInput || newValue === SessionStatus.Error) {
+					notify(newValue);
+				}
+			})
+		);
 	}
 
 	private async _notify(session: ISession, status: SessionStatus, isCurrent: () => boolean): Promise<void> {
@@ -95,25 +101,28 @@ export class MobileBackgroundNotifier extends Disposable {
 		}
 
 		const title = session.title.get();
-		const body = status === SessionStatus.NeedsInput
-			? localize('mobileNotify.needsInput', "Needs your input")
-			: status === SessionStatus.Error
-				? localize('mobileNotify.failed', "Stopped with an error")
-				: localize('mobileNotify.completed', "Finished");
+		const body =
+			status === SessionStatus.NeedsInput
+				? localize('mobileNotify.needsInput', 'Needs your input')
+				: status === SessionStatus.Error
+					? localize('mobileNotify.failed', 'Stopped with an error')
+					: localize('mobileNotify.completed', 'Finished');
 
 		const notificationStore = new DisposableStore();
 		this._shown.set(session.sessionId, notificationStore);
 		const notification = this._host.createNotification(title, {
 			body,
 			tag: session.resource.toString(),
-			icon: 'favicon.ico',
+			icon: 'favicon.ico'
 		});
 		notificationStore.add(toDisposable(() => notification.close()));
-		notificationStore.add(addDisposableListener(notification, 'click', () => {
-			this._host.focus();
-			void this._sessionsService.openSession(session.resource, { source: 'notification' }).catch(onUnexpectedError);
-			this._close(session);
-		}));
+		notificationStore.add(
+			addDisposableListener(notification, 'click', () => {
+				this._host.focus();
+				void this._sessionsService.openSession(session.resource, { source: 'notification' }).catch(onUnexpectedError);
+				this._close(session);
+			})
+		);
 
 		this._host.vibrate(status === SessionStatus.NeedsInput ? [60, 40, 60] : 40);
 	}
@@ -145,14 +154,18 @@ class MobileBackgroundNotifierContribution extends Disposable implements IWorkbe
 		if (typeof Notification === 'undefined') {
 			return;
 		}
-		this._register(instantiationService.createInstance(MobileBackgroundNotifier, {
-			get permission() { return Notification.permission; },
-			isHidden: () => mainWindow.document.hidden,
-			requestPermission: () => Notification.requestPermission(),
-			createNotification: (title, options) => new Notification(title, options),
-			focus: () => mainWindow.focus(),
-			vibrate: pattern => mainWindow.navigator.vibrate?.(pattern),
-		}));
+		this._register(
+			instantiationService.createInstance(MobileBackgroundNotifier, {
+				get permission() {
+					return Notification.permission;
+				},
+				isHidden: () => mainWindow.document.hidden,
+				requestPermission: () => Notification.requestPermission(),
+				createNotification: (title, options) => new Notification(title, options),
+				focus: () => mainWindow.focus(),
+				vibrate: pattern => mainWindow.navigator.vibrate?.(pattern)
+			})
+		);
 	}
 }
 

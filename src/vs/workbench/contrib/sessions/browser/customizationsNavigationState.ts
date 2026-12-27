@@ -40,7 +40,7 @@ export class CustomizationsNavigationState extends Disposable {
 		@IAICustomizationWorkspaceService workspaceService: IAICustomizationWorkspaceService,
 		@IStorageService storageService: IStorageService,
 		@ILogService logService: ILogService,
-		@IInstantiationService instantiationService: IInstantiationService,
+		@IInstantiationService instantiationService: IInstantiationService
 	) {
 		super();
 
@@ -48,18 +48,11 @@ export class CustomizationsNavigationState extends Disposable {
 			if (!enabled.read(reader) || !focusedSessionHostService.focusedHost.read(reader).session.read(reader)) {
 				return 0;
 			}
-			return readTotalCustomizationCount(
-				reader,
-				itemsModel,
-				mcpServerCountService,
-				toolsService,
-				toolEnablementService,
-				harnessService,
-			);
+			return readTotalCustomizationCount(reader, itemsModel, mcpServerCountService, toolsService, toolEnablementService, harnessService);
 		});
 		const sectionBadges = observeVisibleSectionBadges({ instantiationService, harnessService, workspaceService, configurationService });
 		// Only read the badges while the entry renders, as reading a badge may log an experiment trigger.
-		this.badge = derived(this, reader => enabled.read(reader) ? sectionBadges.read(reader)[0]?.badge : undefined);
+		this.badge = derived(this, reader => (enabled.read(reader) ? sectionBadges.read(reader)[0]?.badge : undefined));
 
 		const context = derived(this, reader => {
 			if (!enabled.read(reader)) {
@@ -69,6 +62,8 @@ export class CustomizationsNavigationState extends Disposable {
 			const session = focusedSessionHostService.focusedHost.read(reader).session.read(reader);
 			return session ? { sessionResource: session.resource, projectRoot: workspaceService.activeProjectRoot.read(reader) } : undefined;
 		});
-		this.migrationAvailable = this._register(new CustomizationMigrationState(context, migrationService, configurationService, storageService, logService)).available;
+		this.migrationAvailable = this._register(
+			new CustomizationMigrationState(context, migrationService, configurationService, storageService, logService)
+		).available;
 	}
 }

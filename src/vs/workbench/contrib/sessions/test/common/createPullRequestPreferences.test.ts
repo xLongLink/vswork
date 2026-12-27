@@ -18,45 +18,70 @@ suite('CreatePullRequestPreferences', () => {
 		const first = new CreatePullRequestPreferences(storage, logService);
 		const second = new CreatePullRequestPreferences(storage, logService);
 		const expected: ICreatePullRequestPreferences = {
-			draft: true, mergeMode: 'agent', mergeMethod: 'REBASE', primaryAction: 'sendToChat',
-			agentMergeOptions: { addressReviews: false, fixCI: true, resolveConflicts: false, mergePullRequest: 'ifUnchanged' },
+			draft: true,
+			mergeMode: 'agent',
+			mergeMethod: 'REBASE',
+			primaryAction: 'sendToChat',
+			agentMergeOptions: { addressReviews: false, fixCI: true, resolveConflicts: false, mergePullRequest: 'ifUnchanged' }
 		};
 		first.update(expected);
 		second.update({ draft: false });
-		assert.deepStrictEqual({
-			preferences: new CreatePullRequestPreferences(storage, logService).read(),
-			profileKeys: storage.keys(StorageScope.PROFILE, StorageTarget.MACHINE),
-			workspaceKeys: storage.keys(StorageScope.WORKSPACE, StorageTarget.MACHINE),
-		}, {
-			preferences: { ...expected, draft: false },
-			profileKeys: ['sessions.createPullRequest.preferences'], workspaceKeys: [],
-		});
+		assert.deepStrictEqual(
+			{
+				preferences: new CreatePullRequestPreferences(storage, logService).read(),
+				profileKeys: storage.keys(StorageScope.PROFILE, StorageTarget.MACHINE),
+				workspaceKeys: storage.keys(StorageScope.WORKSPACE, StorageTarget.MACHINE)
+			},
+			{
+				preferences: { ...expected, draft: false },
+				profileKeys: ['sessions.createPullRequest.preferences'],
+				workspaceKeys: []
+			}
+		);
 	});
 
 	test('reads only valid preferences and never restores pull request content', () => {
 		const storage = store.add(new InMemoryStorageService());
-		storage.store('sessions.createPullRequest.preferences', {
-			draft: 'true', mergeMode: 'automatic', mergeMethod: 'REBASE', primaryAction: 'sendToChat',
-			agentMergeOptions: { addressReviews: true, fixCI: true, resolveConflicts: false, mergePullRequest: 'invalid' },
-			title: 'Do not persist content', description: 'Private description', repository: 'owner/repository', branchName: 'feature',
-		}, StorageScope.PROFILE, StorageTarget.MACHINE);
+		storage.store(
+			'sessions.createPullRequest.preferences',
+			{
+				draft: 'true',
+				mergeMode: 'automatic',
+				mergeMethod: 'REBASE',
+				primaryAction: 'sendToChat',
+				agentMergeOptions: { addressReviews: true, fixCI: true, resolveConflicts: false, mergePullRequest: 'invalid' },
+				title: 'Do not persist content',
+				description: 'Private description',
+				repository: 'owner/repository',
+				branchName: 'feature'
+			},
+			StorageScope.PROFILE,
+			StorageTarget.MACHINE
+		);
 		const preferences = new CreatePullRequestPreferences(storage, store.add(new NullLogService()));
 		const before = preferences.read();
 		preferences.update({ draft: false });
-		assert.deepStrictEqual({
-			before,
-			stored: storage.getObject('sessions.createPullRequest.preferences', StorageScope.PROFILE),
-		}, {
-			before: { mergeMethod: 'REBASE', primaryAction: 'sendToChat' },
-			stored: { draft: false, mergeMethod: 'REBASE', primaryAction: 'sendToChat' },
-		});
+		assert.deepStrictEqual(
+			{
+				before,
+				stored: storage.getObject('sessions.createPullRequest.preferences', StorageScope.PROFILE)
+			},
+			{
+				before: { mergeMethod: 'REBASE', primaryAction: 'sendToChat' },
+				stored: { draft: false, mergeMethod: 'REBASE', primaryAction: 'sendToChat' }
+			}
+		);
 	});
 
 	test('persists only preference fields even when given an object with pull request content', () => {
 		const storage = store.add(new InMemoryStorageService());
 		const preferences = new CreatePullRequestPreferences(storage, store.add(new NullLogService()));
 		const optionsWithContent = {
-			draft: true, title: 'Private title', description: 'Private description', repository: 'owner/repository', branchName: 'feature',
+			draft: true,
+			title: 'Private title',
+			description: 'Private description',
+			repository: 'owner/repository',
+			branchName: 'feature'
 		};
 		preferences.update(optionsWithContent);
 		assert.deepStrictEqual(storage.getObject('sessions.createPullRequest.preferences', StorageScope.PROFILE), { draft: true });
@@ -74,17 +99,22 @@ suite('CreatePullRequestPreferences', () => {
 		const storage = store.add(new InMemoryStorageService());
 		storage.store('sessions.createPullRequest.preferences', '{"title":"private stored content", invalid', StorageScope.PROFILE, StorageTarget.MACHINE);
 		const warnings: Parameters<ILogService['warn']>[] = [];
-		const logService = store.add(new class extends NullLogService {
-			override warn(...args: Parameters<ILogService['warn']>): void {
-				warnings.push(args);
+		const logService = store.add(
+			new (class extends NullLogService {
+				override warn(...args: Parameters<ILogService['warn']>): void {
+					warnings.push(args);
+				}
+			})()
+		);
+		assert.deepStrictEqual(
+			{
+				preferences: new CreatePullRequestPreferences(storage, logService).read(),
+				warnings
+			},
+			{
+				preferences: {},
+				warnings: [['[CreatePullRequestPreferences] Could not read pull request preferences; using defaults.']]
 			}
-		}());
-		assert.deepStrictEqual({
-			preferences: new CreatePullRequestPreferences(storage, logService).read(),
-			warnings,
-		}, {
-			preferences: {},
-			warnings: [['[CreatePullRequestPreferences] Could not read pull request preferences; using defaults.']],
-		});
+		);
 	});
 });

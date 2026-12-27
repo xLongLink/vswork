@@ -21,8 +21,7 @@ import { IHistoryService } from '../../../services/history/common/history.js';
 import { OpenSearchEditorArgs } from '../../searchEditor/browser/searchEditor.contribution.js';
 import { Schemas } from '../../../../base/common/network.js';
 
-
-export const category = nls.localize2('search', "Search");
+export const category = nls.localize2('search', 'Search');
 
 export function isSearchViewFocused(viewsService: IViewsService): boolean {
 	const searchView = getSearchView(viewsService);
@@ -33,8 +32,15 @@ export function getSearchView(viewsService: IViewsService): SearchView | undefin
 	return viewsService.getActiveViewWithId(VIEW_ID) as SearchView;
 }
 
-export function getElementsToOperateOn(viewer: WorkbenchCompressibleAsyncDataTree<ISearchResult, RenderableMatch, void>, currElement: RenderableMatch | undefined, sortConfig: ISearchConfigurationProperties | undefined): RenderableMatch[] {
-	let elements: RenderableMatch[] = viewer.getSelection().filter((x): x is RenderableMatch => x !== null).sort((a, b) => searchComparer(a, b, sortConfig?.sortOrder));
+export function getElementsToOperateOn(
+	viewer: WorkbenchCompressibleAsyncDataTree<ISearchResult, RenderableMatch, void>,
+	currElement: RenderableMatch | undefined,
+	sortConfig: ISearchConfigurationProperties | undefined
+): RenderableMatch[] {
+	let elements: RenderableMatch[] = viewer
+		.getSelection()
+		.filter((x): x is RenderableMatch => x !== null)
+		.sort((a, b) => searchComparer(a, b, sortConfig?.sortOrder));
 
 	// if selection doesn't include multiple elements, just return current focus element.
 	if (currElement && !(elements.length > 1 && elements.includes(currElement))) {
@@ -58,16 +64,16 @@ export function shouldRefocus(elements: RenderableMatch[], focusElement: Rendera
 
 function hasDownstreamMatch(elements: RenderableMatch[], focusElement: RenderableMatch) {
 	for (const elem of elements) {
-		if ((isSearchTreeFileMatch(elem) && isSearchTreeMatch(focusElement) && elem.matches().includes(focusElement)) ||
-			(isSearchTreeFolderMatch(elem) && (
-				(isSearchTreeFileMatch(focusElement) && elem.getDownstreamFileMatch(focusElement.resource)) ||
-				(isSearchTreeMatch(focusElement) && elem.getDownstreamFileMatch(focusElement.parent().resource))
-			))) {
+		if (
+			(isSearchTreeFileMatch(elem) && isSearchTreeMatch(focusElement) && elem.matches().includes(focusElement)) ||
+			(isSearchTreeFolderMatch(elem) &&
+				((isSearchTreeFileMatch(focusElement) && elem.getDownstreamFileMatch(focusElement.resource)) ||
+					(isSearchTreeMatch(focusElement) && elem.getDownstreamFileMatch(focusElement.parent().resource))))
+		) {
 			return true;
 		}
 	}
 	return false;
-
 }
 
 export interface IFindInFilesArgs {
@@ -86,11 +92,10 @@ export interface IFindInFilesArgs {
 }
 
 export function openSearchView(viewsService: IViewsService, focus?: boolean): Promise<SearchView | undefined> {
-	return viewsService.openView(VIEW_ID, focus).then(view => (view as SearchView ?? undefined));
+	return viewsService.openView(VIEW_ID, focus).then(view => (view as SearchView) ?? undefined);
 }
 
 export async function findInFilesCommand(accessor: ServicesAccessor, _args: IFindInFilesArgs = {}) {
-
 	const searchConfig = accessor.get(IConfigurationService).getValue<ISearchConfiguration>().search;
 	const viewsService = accessor.get(IViewsService);
 	const commandService = accessor.get(ICommandService);
@@ -102,15 +107,19 @@ export async function findInFilesCommand(accessor: ServicesAccessor, _args: IFin
 		const historyService = accessor.get(IHistoryService);
 		const workspaceContextService = accessor.get(IWorkspaceContextService);
 		const activeWorkspaceRootUri = historyService.getLastActiveWorkspaceRoot();
-		const filteredActiveWorkspaceRootUri = activeWorkspaceRootUri?.scheme === Schemas.file || activeWorkspaceRootUri?.scheme === Schemas.vscodeRemote ? activeWorkspaceRootUri : undefined;
-		const lastActiveWorkspaceRoot = filteredActiveWorkspaceRootUri ? workspaceContextService.getWorkspaceFolder(filteredActiveWorkspaceRootUri) ?? undefined : undefined;
+		const filteredActiveWorkspaceRootUri =
+			activeWorkspaceRootUri?.scheme === Schemas.file || activeWorkspaceRootUri?.scheme === Schemas.vscodeRemote ? activeWorkspaceRootUri : undefined;
+		const lastActiveWorkspaceRoot = filteredActiveWorkspaceRootUri
+			? (workspaceContextService.getWorkspaceFolder(filteredActiveWorkspaceRootUri) ?? undefined)
+			: undefined;
 
 		for (const entry of Object.entries(_args)) {
 			const name = entry[0];
 			const value = entry[1];
 			if (value !== undefined) {
 				// eslint-disable-next-line local/code-no-any-casts
-				(args as any)[name as any] = (typeof value === 'string') ? await configurationResolverService.resolveAsync(lastActiveWorkspaceRoot, value) : value;
+				(args as any)[name as any] =
+					typeof value === 'string' ? await configurationResolverService.resolveAsync(lastActiveWorkspaceRoot, value) : value;
 			}
 		}
 	}
@@ -144,7 +153,7 @@ export async function findInFilesCommand(accessor: ServicesAccessor, _args: IFin
 			isRegexp: args.isRegex,
 			useExcludeSettingsAndIgnoreFiles: args.useExcludeSettingsAndIgnoreFiles,
 			onlyOpenEditors: args.onlyOpenEditors,
-			showIncludesExcludes: !!(args.filesToExclude || args.filesToExclude || !args.useExcludeSettingsAndIgnoreFiles),
+			showIncludesExcludes: !!(args.filesToExclude || args.filesToExclude || !args.useExcludeSettingsAndIgnoreFiles)
 		});
 		commandService.executeCommand(SearchEditorConstants.OpenEditorCommandId, convertArgs(args));
 	}

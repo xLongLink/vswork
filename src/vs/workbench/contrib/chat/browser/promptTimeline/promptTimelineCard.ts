@@ -16,7 +16,6 @@ import { PromptFileDiff, PromptTick } from './promptTimelineModel.js';
  * review the whole prompt) and per-file rows, and stays open while hovered.
  */
 export class PromptTimelineCard extends Disposable {
-
 	private readonly _element: HTMLElement;
 	private readonly _contentDisposables = this._register(new DisposableStore());
 	private _hovered = false;
@@ -33,8 +32,17 @@ export class PromptTimelineCard extends Disposable {
 		super();
 		this._element = append(this._container, $('.prompt-timeline-card'));
 		this._element.classList.add('hidden');
-		this._register(addDisposableListener(this._element, EventType.MOUSE_ENTER, () => { this._hovered = true; }));
-		this._register(addDisposableListener(this._element, EventType.MOUSE_LEAVE, () => { this._hovered = false; this.scheduleHide(); }));
+		this._register(
+			addDisposableListener(this._element, EventType.MOUSE_ENTER, () => {
+				this._hovered = true;
+			})
+		);
+		this._register(
+			addDisposableListener(this._element, EventType.MOUSE_LEAVE, () => {
+				this._hovered = false;
+				this.scheduleHide();
+			})
+		);
 	}
 
 	setFilesProvider(provider: (tick: PromptTick) => readonly PromptFileDiff[]): void {
@@ -55,28 +63,25 @@ export class PromptTimelineCard extends Disposable {
 		// Grouped ticks show how many prompts they cover. No absolute time: agent-host
 		// sessions don't record per-turn timestamps, so it would be misleading.
 		if (tick.count > 1) {
-			append(head, $('.prompt-timeline-card-meta')).textContent = localize('promptTimeline.groupedCount', "{0} prompts", tick.count);
+			append(head, $('.prompt-timeline-card-meta')).textContent = localize('promptTimeline.groupedCount', '{0} prompts', tick.count);
 		}
 
 		const files = tick.stat ? this._filesProvider(tick) : [];
 		if (tick.stat) {
 			const diffAction = append(head, $<HTMLButtonElement>('button.prompt-timeline-card-diff-action'));
-			diffAction.setAttribute('aria-label', localize(
-				'promptTimeline.reviewChangesForPrompt',
-				"Review Changes for Prompt: {0}",
-				tick.text,
-			));
+			diffAction.setAttribute('aria-label', localize('promptTimeline.reviewChangesForPrompt', 'Review Changes for Prompt: {0}', tick.text));
 			this._renderStat(append(diffAction, $('span.prompt-timeline-card-stat')), tick.stat.added, tick.stat.removed);
-			append(diffAction, $('span')).textContent = tick.stat.fileCount === 1
-				? localize('promptTimeline.oneFile', "1 file")
-				: localize('promptTimeline.nFiles', "{0} files", tick.stat.fileCount);
+			append(diffAction, $('span')).textContent =
+				tick.stat.fileCount === 1 ? localize('promptTimeline.oneFile', '1 file') : localize('promptTimeline.nFiles', '{0} files', tick.stat.fileCount);
 			append(diffAction, $('span.prompt-timeline-card-diff-action-chevron')).textContent = '\u203A';
-			this._contentDisposables.add(addDisposableListener(diffAction, EventType.CLICK, () => {
-				this._onDidReview.fire(tick);
-				this.hide();
-			}));
+			this._contentDisposables.add(
+				addDisposableListener(diffAction, EventType.CLICK, () => {
+					this._onDidReview.fire(tick);
+					this.hide();
+				})
+			);
 		} else {
-			append(head, $('div.prompt-timeline-card-no-edits')).textContent = localize('promptTimeline.noEdits', "no edits");
+			append(head, $('div.prompt-timeline-card-no-edits')).textContent = localize('promptTimeline.noEdits', 'no edits');
 		}
 
 		if (files.length > 0) {
@@ -86,10 +91,12 @@ export class PromptTimelineCard extends Disposable {
 				row.title = file.name;
 				append(row, $('.prompt-timeline-card-fname')).textContent = file.name;
 				this._renderStat(append(row, $('.prompt-timeline-card-fstat')), file.added, file.removed);
-				this._contentDisposables.add(addDisposableListener(row, EventType.CLICK, () => {
-					this._onDidReviewFile.fire({ tick, file: file.modifiedURI });
-					this.hide();
-				}));
+				this._contentDisposables.add(
+					addDisposableListener(row, EventType.CLICK, () => {
+						this._onDidReviewFile.fire({ tick, file: file.modifiedURI });
+						this.hide();
+					})
+				);
 			}
 		}
 

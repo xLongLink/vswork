@@ -24,8 +24,10 @@ suite('ChatInputSandboxContribution', () => {
 			const listening = editor.getOption(EditorOption.placeholder);
 			editor.updateOptions({ placeholder: captured });
 			editor.setValue('My prompt');
-			assert.deepStrictEqual([captured, listening, editor.getOption(EditorOption.placeholder), editor.getValue()],
-				[`${base} (sandbox enabled)`, 'Listening…', base, 'My prompt']);
+			assert.deepStrictEqual(
+				[captured, listening, editor.getOption(EditorOption.placeholder), editor.getValue()],
+				[`${base} (sandbox enabled)`, 'Listening…', base, 'My prompt']
+			);
 		});
 	});
 });

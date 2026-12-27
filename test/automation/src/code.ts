@@ -94,7 +94,7 @@ async function teardownAll(signal?: number) {
 
 let stopped = false;
 process.on('exit', () => teardownAll());
-process.on('SIGINT', () => teardownAll(128 + 2)); 	 // https://nodejs.org/docs/v14.16.0/api/process.html#process_signal_events
+process.on('SIGINT', () => teardownAll(128 + 2)); // https://nodejs.org/docs/v14.16.0/api/process.html#process_signal_events
 process.on('SIGTERM', () => teardownAll(128 + 15)); // same as above
 
 export async function launch(options: LaunchOptions): Promise<Code> {
@@ -120,7 +120,6 @@ export async function launch(options: LaunchOptions): Promise<Code> {
 }
 
 export class Code {
-
 	readonly driver: PlaywrightDriver;
 
 	constructor(
@@ -185,62 +184,66 @@ export class Code {
 	}
 
 	async exit(): Promise<void> {
-		return measureAndLog(() => new Promise<void>(resolve => {
-			const pid = this.mainProcess.pid!;
+		return measureAndLog(
+			() =>
+				new Promise<void>(resolve => {
+					const pid = this.mainProcess.pid!;
 
-			let done = false;
+					let done = false;
 
-			// Start the exit flow via driver
-			this.driver.close();
+					// Start the exit flow via driver
+					this.driver.close();
 
-			let safeToKill = false;
-			this.safeToKill?.then(() => {
-				this.logger.log('Smoke test exit(): safeToKill() called');
-				safeToKill = true;
-			});
+					let safeToKill = false;
+					this.safeToKill?.then(() => {
+						this.logger.log('Smoke test exit(): safeToKill() called');
+						safeToKill = true;
+					});
 
-			// Await the exit of the application
-			(async () => {
-				let retries = 0;
-				while (!done) {
-					retries++;
+					// Await the exit of the application
+					(async () => {
+						let retries = 0;
+						while (!done) {
+							retries++;
 
-					if (safeToKill) {
-						this.logger.log('Smoke test exit(): call did not terminate the process yet, but safeToKill is true, so we can kill it');
-						await this.kill(pid);
-					}
+							if (safeToKill) {
+								this.logger.log('Smoke test exit(): call did not terminate the process yet, but safeToKill is true, so we can kill it');
+								await this.kill(pid);
+							}
 
-					switch (retries) {
+							switch (retries) {
+								// after 10 seconds: forcefully kill
+								case 20: {
+									this.logger.log('Smoke test exit(): call did not terminate process after 10s, forcefully exiting the application...');
+									await this.kill(pid);
+									break;
+								}
 
-						// after 10 seconds: forcefully kill
-						case 20: {
-							this.logger.log('Smoke test exit(): call did not terminate process after 10s, forcefully exiting the application...');
-							await this.kill(pid);
-							break;
+								// after 20 seconds: give up
+								case 40: {
+									this.logger.log('Smoke test exit(): call did not terminate process after 20s, giving up');
+									await this.kill(pid);
+									done = true;
+									resolve();
+									break;
+								}
+							}
+
+							try {
+								process.kill(pid, 0); // throws an exception if the process doesn't exist anymore.
+								await this.wait(500);
+							} catch (error) {
+								this.logger.log('Smoke test exit(): call terminated process successfully');
+
+								done = true;
+								resolve();
+							}
 						}
-
-						// after 20 seconds: give up
-						case 40: {
-							this.logger.log('Smoke test exit(): call did not terminate process after 20s, giving up');
-							await this.kill(pid);
-							done = true;
-							resolve();
-							break;
-						}
-					}
-
-					try {
-						process.kill(pid, 0); // throws an exception if the process doesn't exist anymore.
-						await this.wait(500);
-					} catch (error) {
-						this.logger.log('Smoke test exit(): call terminated process successfully');
-
-						done = true;
-						resolve();
-					}
-				}
-			})();
-		}), 'Code#exit()', this.logger);
+					})();
+				}),
+			'Code#exit()',
+			this.logger
+		);
 	}
 
 	private async kill(pid: number): Promise<void> {
@@ -280,10 +283,13 @@ export class Code {
 	}
 
 	async waitForTextContent(selector: string, textContent?: string, accept?: (result: string) => boolean, retryCount?: number): Promise<string> {
-		accept = accept || (result => textContent !== undefined ? textContent === result : !!result);
+		accept = accept || (result => (textContent !== undefined ? textContent === result : !!result));
 
 		return await this.poll(
-			() => this.driver.getElements(selector).then(els => els.length > 0 ? Promise.resolve(els[0].textContent) : Promise.reject(new Error('Element not found for textContent'))),
+			() =>
+				this.driver
+					.getElements(selector)
+					.then(els => (els.length > 0 ? Promise.resolve(els[0].textContent) : Promise.reject(new Error('Element not found for textContent')))),
 			s => accept!(typeof s === 'string' ? s : ''),
 			`get text content '${selector}'`,
 			retryCount
@@ -291,7 +297,12 @@ export class Code {
 	}
 
 	async waitAndClick(selector: string, xoffset?: number, yoffset?: number, retryCount: number = 200): Promise<void> {
-		await this.poll(() => this.driver.click(selector, xoffset, yoffset), () => true, `click '${selector}'`, retryCount);
+		await this.poll(
+			() => this.driver.click(selector, xoffset, yoffset),
+			() => true,
+			`click '${selector}'`,
+			retryCount
+		);
 	}
 
 	/**
@@ -310,19 +321,37 @@ export class Code {
 	}
 
 	async waitForSetValue(selector: string, value: string): Promise<void> {
-		await this.poll(() => this.driver.setValue(selector, value), () => true, `set value '${selector}'`);
+		await this.poll(
+			() => this.driver.setValue(selector, value),
+			() => true,
+			`set value '${selector}'`
+		);
 	}
 
-	async waitForElements(selector: string, recursive: boolean, accept: (result: IElement[]) => boolean = result => result.length > 0, retryCount?: number): Promise<IElement[]> {
+	async waitForElements(
+		selector: string,
+		recursive: boolean,
+		accept: (result: IElement[]) => boolean = result => result.length > 0,
+		retryCount?: number
+	): Promise<IElement[]> {
 		return await this.poll(() => this.driver.getElements(selector, recursive), accept, `get elements '${selector}'`, retryCount);
 	}
 
-	async waitForElement(selector: string, accept: (result: IElement | undefined) => boolean = result => !!result, retryCount: number = 200): Promise<IElement> {
+	async waitForElement(
+		selector: string,
+		accept: (result: IElement | undefined) => boolean = result => !!result,
+		retryCount: number = 200
+	): Promise<IElement> {
 		return await this.poll<IElement>(() => this.driver.getElements(selector).then(els => els[0]), accept, `get element '${selector}'`, retryCount);
 	}
 
 	async waitForActiveElement(selector: string, retryCount: number = 200): Promise<void> {
-		await this.poll(() => this.driver.isActiveElement(selector), r => r, `is active element '${selector}'`, retryCount);
+		await this.poll(
+			() => this.driver.isActiveElement(selector),
+			r => r,
+			`is active element '${selector}'`,
+			retryCount
+		);
 	}
 
 	async waitForTitle(accept: (title: string) => boolean): Promise<void> {
@@ -330,7 +359,11 @@ export class Code {
 	}
 
 	async waitForTypeInEditor(selector: string, text: string): Promise<void> {
-		await this.poll(() => this.driver.typeInEditor(selector, text), () => true, `type in editor '${selector}'`);
+		await this.poll(
+			() => this.driver.typeInEditor(selector, text),
+			() => true,
+			`type in editor '${selector}'`
+		);
 	}
 
 	async waitForEditorSelection(selector: string, accept: (selection: { selectionStart: number; selectionEnd: number }) => boolean): Promise<void> {
@@ -342,11 +375,19 @@ export class Code {
 	}
 
 	async writeInTerminal(selector: string, value: string): Promise<void> {
-		await this.poll(() => this.driver.writeInTerminal(selector, value), () => true, `writeInTerminal '${selector}'`);
+		await this.poll(
+			() => this.driver.writeInTerminal(selector, value),
+			() => true,
+			`writeInTerminal '${selector}'`
+		);
 	}
 
 	async whenWorkbenchRestored(): Promise<void> {
-		await this.poll(() => this.driver.whenWorkbenchRestored(), () => true, `when workbench restored`);
+		await this.poll(
+			() => this.driver.whenWorkbenchRestored(),
+			() => true,
+			`when workbench restored`
+		);
 	}
 
 	/**
@@ -395,7 +436,9 @@ export class Code {
 				this.logger.log(lastError);
 				this.logger.log(`Timeout: ${timeoutMessage} after ${(retryCount * retryInterval) / 1000} seconds.`);
 
-				throw new Error(`Timeout: ${timeoutMessage} after ${(retryCount * retryInterval) / 1000} seconds.${lastResult !== undefined ? ` Last result: ${lastResult}` : ''}`);
+				throw new Error(
+					`Timeout: ${timeoutMessage} after ${(retryCount * retryInterval) / 1000} seconds.${lastResult !== undefined ? ` Last result: ${lastResult}` : ''}`
+				);
 			}
 
 			let result;

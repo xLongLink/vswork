@@ -9,14 +9,18 @@ import { IObservable, IReader, ISettableObservable, autorun, derivedWithSetter, 
 import { DiffEditorOptions } from '../diffEditorOptions.js';
 
 export class SashLayout {
-	public readonly sashLeft = derivedWithSetter(this, reader => {
-		const ratio = this.sashRatio.read(reader) ?? this._options.splitViewDefaultRatio.read(reader);
-		return this._computeSashLeft(ratio, reader);
-	}, (value, tx) => {
-		const contentWidth = this.dimensions.width.get();
-		this.sashRatio.set(value / contentWidth, tx);
-		this._onDidResizeByUser();
-	});
+	public readonly sashLeft = derivedWithSetter(
+		this,
+		reader => {
+			const ratio = this.sashRatio.read(reader) ?? this._options.splitViewDefaultRatio.read(reader);
+			return this._computeSashLeft(ratio, reader);
+		},
+		(value, tx) => {
+			const contentWidth = this.dimensions.width.get();
+			this.sashRatio.set(value / contentWidth, tx);
+			this._onDidResizeByUser();
+		}
+	);
 
 	/** The user-chosen ratio of the original side, or `undefined` to use the default ratio. */
 	public readonly sashRatio = observableValue<number | undefined>(this, undefined);
@@ -33,9 +37,8 @@ export class SashLayout {
 	constructor(
 		private readonly _options: DiffEditorOptions,
 		public readonly dimensions: { height: IObservable<number>; width: IObservable<number> },
-		private readonly _onDidResizeByUser: () => void = () => { },
-	) {
-	}
+		private readonly _onDidResizeByUser: () => void = () => {}
+	) {}
 
 	/** @pure */
 	private _computeSashLeft(desiredRatio: number, reader: IReader | undefined): number {
@@ -68,39 +71,53 @@ export class DiffEditorSash extends Disposable {
 		private readonly _enabled: IObservable<boolean>,
 		private readonly _boundarySashes: IObservable<IBoundarySashes | undefined>,
 		public readonly sashLeft: ISettableObservable<number>,
-		private readonly _resetSash: () => void,
+		private readonly _resetSash: () => void
 	) {
 		super();
-		this._sash = this._register(new Sash(this._domNode, {
-			getVerticalSashTop: (_sash: Sash): number => 0,
-			getVerticalSashLeft: (_sash: Sash): number => this.sashLeft.get(),
-			getVerticalSashHeight: (_sash: Sash): number => this._dimensions.height.get(),
-		}, { orientation: Orientation.VERTICAL }));
+		this._sash = this._register(
+			new Sash(
+				this._domNode,
+				{
+					getVerticalSashTop: (_sash: Sash): number => 0,
+					getVerticalSashLeft: (_sash: Sash): number => this.sashLeft.get(),
+					getVerticalSashHeight: (_sash: Sash): number => this._dimensions.height.get()
+				},
+				{ orientation: Orientation.VERTICAL }
+			)
+		);
 		this._startSashPosition = undefined;
 
-		this._register(this._sash.onDidStart(() => {
-			this._startSashPosition = this.sashLeft.get();
-		}));
-		this._register(this._sash.onDidChange((e: ISashEvent) => {
-			this.sashLeft.set(this._startSashPosition! + (e.currentX - e.startX), undefined);
-		}));
+		this._register(
+			this._sash.onDidStart(() => {
+				this._startSashPosition = this.sashLeft.get();
+			})
+		);
+		this._register(
+			this._sash.onDidChange((e: ISashEvent) => {
+				this.sashLeft.set(this._startSashPosition! + (e.currentX - e.startX), undefined);
+			})
+		);
 		this._register(this._sash.onDidEnd(() => this._sash.layout()));
 		this._register(this._sash.onDidReset(() => this._resetSash()));
 
-		this._register(autorun(reader => {
-			const sashes = this._boundarySashes.read(reader);
-			if (sashes) {
-				this._sash.orthogonalEndSash = sashes.bottom;
-			}
-		}));
+		this._register(
+			autorun(reader => {
+				const sashes = this._boundarySashes.read(reader);
+				if (sashes) {
+					this._sash.orthogonalEndSash = sashes.bottom;
+				}
+			})
+		);
 
-		this._register(autorun(reader => {
-			/** @description DiffEditorSash.layoutSash */
-			const enabled = this._enabled.read(reader);
-			this._sash.state = enabled ? SashState.Enabled : SashState.Disabled;
-			this.sashLeft.read(reader);
-			this._dimensions.height.read(reader);
-			this._sash.layout();
-		}));
+		this._register(
+			autorun(reader => {
+				/** @description DiffEditorSash.layoutSash */
+				const enabled = this._enabled.read(reader);
+				this._sash.state = enabled ? SashState.Enabled : SashState.Disabled;
+				this.sashLeft.read(reader);
+				this._dimensions.height.read(reader);
+				this._sash.layout();
+			})
+		);
 	}
 }

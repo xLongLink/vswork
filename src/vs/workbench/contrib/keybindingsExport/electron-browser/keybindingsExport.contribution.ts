@@ -42,7 +42,7 @@ export class KeybindingsExportContribution extends Disposable implements IWorkbe
 		@INativeHostService private readonly nativeHostService: INativeHostService,
 		@IProductService private readonly productService: IProductService,
 		@IExtensionService private readonly extensionService: IExtensionService,
-		@ILogService private readonly logService: ILogService,
+		@ILogService private readonly logService: ILogService
 	) {
 		super();
 
@@ -53,12 +53,16 @@ export class KeybindingsExportContribution extends Disposable implements IWorkbe
 		const outputPath = this.nativeEnvironmentService.exportDefaultKeybindings;
 		if (outputPath !== undefined) {
 			const defaultPath = join(this.nativeEnvironmentService.appRoot, 'doc');
-			void this.extensionService.whenInstalledExtensionsRegistered()
+			void this.extensionService
+				.whenInstalledExtensionsRegistered()
 				.then(() => {
 					return this.exportDefaultKeybindingsAndQuit(outputPath || defaultPath);
 				})
 				.catch(async error => {
-					this.logService.error(`[${KeybindingsExportContribution.ID}] Failed to register installed extensions before exporting default keybindings`, error);
+					this.logService.error(
+						`[${KeybindingsExportContribution.ID}] Failed to register installed extensions before exporting default keybindings`,
+						error
+					);
 					await this.nativeHostService.closeWindow();
 				});
 		}
@@ -71,7 +75,7 @@ export class KeybindingsExportContribution extends Disposable implements IWorkbe
 			const platforms: { os: OperatingSystem; filename: string }[] = [
 				{ os: OperatingSystem.Windows, filename: 'doc.keybindings.win.json' },
 				{ os: OperatingSystem.Macintosh, filename: 'doc.keybindings.osx.json' },
-				{ os: OperatingSystem.Linux, filename: 'doc.keybindings.linux.json' },
+				{ os: OperatingSystem.Linux, filename: 'doc.keybindings.linux.json' }
 			];
 
 			const extensions = this.extensionService.extensions;
@@ -96,13 +100,13 @@ export class KeybindingsExportContribution extends Disposable implements IWorkbe
 		const items = coreItems.concat(extensionItems);
 		const mapper = KeybindingsExportContribution._createKeyboardMapperForOS(os);
 		const resolved = KeybindingsExportContribution._resolveKeybindingItemsWithMapper(items, mapper);
-		const resolver = new KeybindingResolver(resolved, [], () => { });
+		const resolver = new KeybindingResolver(resolved, [], () => {});
 		const defaultKeybindings = resolver.getDefaultKeybindings();
 		const boundCommands = resolver.getDefaultBoundCommands();
 		return (
-			KeybindingsExportContribution._formatDefaultKeybindings(defaultKeybindings)
-			+ '\n\n'
-			+ KeybindingsExportContribution._formatAllCommandsAsComment(boundCommands)
+			KeybindingsExportContribution._formatDefaultKeybindings(defaultKeybindings) +
+			'\n\n' +
+			KeybindingsExportContribution._formatAllCommandsAsComment(boundCommands)
 		);
 	}
 
@@ -150,7 +154,13 @@ export class KeybindingsExportContribution extends Disposable implements IWorkbe
 		return result;
 	}
 
-	private static _bindToOS(key: string | undefined, mac: string | undefined, linux: string | undefined, win: string | undefined, os: OperatingSystem): string | undefined {
+	private static _bindToOS(
+		key: string | undefined,
+		mac: string | undefined,
+		linux: string | undefined,
+		win: string | undefined,
+		os: OperatingSystem
+	): string | undefined {
 		if (os === OperatingSystem.Windows && win) {
 			return win;
 		}
@@ -167,7 +177,7 @@ export class KeybindingsExportContribution extends Disposable implements IWorkbe
 		const layoutMap: Record<OperatingSystem, IKeymapInfo> = {
 			[OperatingSystem.Windows]: EN_US_WIN_LAYOUT,
 			[OperatingSystem.Macintosh]: EN_US_DARWIN_LAYOUT,
-			[OperatingSystem.Linux]: EN_US_LINUX_LAYOUT,
+			[OperatingSystem.Linux]: EN_US_LINUX_LAYOUT
 		};
 		const layout = layoutMap[os];
 		const keymapInfo = new KeymapInfo(layout.layout, layout.secondaryLayouts, layout.mapping);
@@ -191,7 +201,17 @@ export class KeybindingsExportContribution extends Disposable implements IWorkbe
 			} else {
 				const resolvedKeybindings = mapper.resolveKeybinding(keybinding);
 				for (let i = resolvedKeybindings.length - 1; i >= 0; i--) {
-					result.push(new ResolvedKeybindingItem(resolvedKeybindings[i], item.command, item.commandArgs, when, true, item.extensionId, item.isBuiltinExtension));
+					result.push(
+						new ResolvedKeybindingItem(
+							resolvedKeybindings[i],
+							item.command,
+							item.commandArgs,
+							when,
+							true,
+							item.extensionId,
+							item.isBuiltinExtension
+						)
+					);
 				}
 			}
 		}
@@ -221,8 +241,4 @@ export class KeybindingsExportContribution extends Disposable implements IWorkbe
 	}
 }
 
-registerWorkbenchContribution2(
-	KeybindingsExportContribution.ID,
-	KeybindingsExportContribution,
-	WorkbenchPhase.Eventually,
-);
+registerWorkbenchContribution2(KeybindingsExportContribution.ID, KeybindingsExportContribution, WorkbenchPhase.Eventually);

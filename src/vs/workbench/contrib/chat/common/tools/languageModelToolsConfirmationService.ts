@@ -20,7 +20,9 @@ export async function computeCombinationKey(toolId: string, parameters: unknown)
 	const input = toolId + ':' + JSON.stringify(parameters);
 	const encoded = new TextEncoder().encode(input);
 	const buffer = await crypto.subtle.digest('SHA-256', encoded);
-	const hashHex = Array.from(new Uint8Array(buffer)).map(b => b.toString(16).padStart(2, '0')).join('');
+	const hashHex = Array.from(new Uint8Array(buffer))
+		.map(b => b.toString(16).padStart(2, '0'))
+		.join('');
 	return toolId + ':combination:' + hashHex;
 }
 
@@ -132,7 +134,10 @@ export interface ILanguageModelToolsConfirmationService extends ILanguageModelTo
 	readonly _serviceBrand: undefined;
 
 	/** Opens an IQuickTree to let the user manage their preferences.  */
-	manageConfirmationPreferences(tools: readonly IToolData[], options?: { defaultScope?: 'workspace' | 'profile' | 'session'; focusToolId?: string; preApprovalStore?: IToolPreApprovalStore }): void;
+	manageConfirmationPreferences(
+		tools: readonly IToolData[],
+		options?: { defaultScope?: 'workspace' | 'profile' | 'session'; focusToolId?: string; preApprovalStore?: IToolPreApprovalStore }
+	): void;
 
 	/**
 	 * Registers a contribution that provides more specific confirmation logic

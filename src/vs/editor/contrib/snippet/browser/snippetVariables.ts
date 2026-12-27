@@ -15,7 +15,15 @@ import { Text, Variable, VariableResolver } from './snippetParser.js';
 import { OvertypingCapturer } from '../../suggest/browser/suggestOvertypingCapturer.js';
 import * as nls from '../../../../nls.js';
 import { ILabelService } from '../../../../platform/label/common/label.js';
-import { WORKSPACE_EXTENSION, isSingleFolderWorkspaceIdentifier, toWorkspaceIdentifier, IWorkspaceContextService, ISingleFolderWorkspaceIdentifier, IWorkspaceIdentifier, isEmptyWorkspaceIdentifier } from '../../../../platform/workspace/common/workspace.js';
+import {
+	WORKSPACE_EXTENSION,
+	isSingleFolderWorkspaceIdentifier,
+	toWorkspaceIdentifier,
+	IWorkspaceContextService,
+	ISingleFolderWorkspaceIdentifier,
+	IWorkspaceIdentifier,
+	isEmptyWorkspaceIdentifier
+} from '../../../../platform/workspace/common/workspace.js';
 
 export const KnownSnippetVariableNames = Object.freeze<{ [key: string]: true }>({
 	'CURRENT_YEAR': true,
@@ -60,7 +68,6 @@ export const KnownSnippetVariableNames = Object.freeze<{ [key: string]: true }>(
 });
 
 export class CompositeSnippetVariableResolver implements VariableResolver {
-
 	constructor(private readonly _delegates: VariableResolver[]) {
 		//
 	}
@@ -77,7 +84,6 @@ export class CompositeSnippetVariableResolver implements VariableResolver {
 }
 
 export class SelectionBasedVariableResolver implements VariableResolver {
-
 	constructor(
 		private readonly _model: ITextModel,
 		private readonly _selection: Selection,
@@ -88,7 +94,6 @@ export class SelectionBasedVariableResolver implements VariableResolver {
 	}
 
 	resolve(variable: Variable): string | undefined {
-
 		const { name } = variable;
 
 		if (name === 'SELECTION' || name === 'TM_SELECTED_TEXT') {
@@ -125,32 +130,23 @@ export class SelectionBasedVariableResolver implements VariableResolver {
 				});
 				const whitespaceCommonLength = commonPrefixLength(varLeadingWhitespace, lineLeadingWhitespace);
 
-				value = value.replace(
-					/(\r\n|\r|\n)(.*)/g,
-					(m, newline, rest) => `${newline}${varLeadingWhitespace.substr(whitespaceCommonLength)}${rest}`
-				);
+				value = value.replace(/(\r\n|\r|\n)(.*)/g, (m, newline, rest) => `${newline}${varLeadingWhitespace.substr(whitespaceCommonLength)}${rest}`);
 			}
 			return value;
-
 		} else if (name === 'TM_CURRENT_LINE') {
 			return this._model.getLineContent(this._selection.positionLineNumber);
-
 		} else if (name === 'TM_CURRENT_WORD') {
 			const info = this._model.getWordAtPosition({
 				lineNumber: this._selection.positionLineNumber,
 				column: this._selection.positionColumn
 			});
-			return info && info.word || undefined;
-
+			return (info && info.word) || undefined;
 		} else if (name === 'TM_LINE_INDEX') {
 			return String(this._selection.positionLineNumber - 1);
-
 		} else if (name === 'TM_LINE_NUMBER') {
 			return String(this._selection.positionLineNumber);
-
 		} else if (name === 'CURSOR_INDEX') {
 			return String(this._selectionIdx);
-
 		} else if (name === 'CURSOR_NUMBER') {
 			return String(this._selectionIdx + 1);
 		}
@@ -159,7 +155,6 @@ export class SelectionBasedVariableResolver implements VariableResolver {
 }
 
 export class ModelBasedVariableResolver implements VariableResolver {
-
 	constructor(
 		private readonly _labelService: ILabelService,
 		private readonly _model: ITextModel
@@ -168,12 +163,10 @@ export class ModelBasedVariableResolver implements VariableResolver {
 	}
 
 	resolve(variable: Variable): string | undefined {
-
 		const { name } = variable;
 
 		if (name === 'TM_FILENAME') {
 			return path.basename(this._model.uri.fsPath);
-
 		} else if (name === 'TM_FILENAME_BASE') {
 			const name = path.basename(this._model.uri.fsPath);
 			const idx = name.lastIndexOf('.');
@@ -182,19 +175,16 @@ export class ModelBasedVariableResolver implements VariableResolver {
 			} else {
 				return name.slice(0, idx);
 			}
-
 		} else if (name === 'TM_DIRECTORY') {
 			if (path.dirname(this._model.uri.fsPath) === '.') {
 				return '';
 			}
 			return this._labelService.getUriLabel(dirname(this._model.uri));
-
 		} else if (name === 'TM_DIRECTORY_BASE') {
 			if (path.dirname(this._model.uri.fsPath) === '.') {
 				return '';
 			}
 			return path.basename(path.dirname(this._model.uri.fsPath));
-
 		} else if (name === 'TM_FILEPATH') {
 			return this._labelService.getUriLabel(this._model.uri);
 		} else if (name === 'RELATIVE_FILEPATH') {
@@ -210,7 +200,6 @@ export interface IReadClipboardText {
 }
 
 export class ClipboardBasedVariableResolver implements VariableResolver {
-
 	constructor(
 		private readonly _readClipboardText: IReadClipboardText,
 		private readonly _selectionIdx: number,
@@ -268,11 +257,52 @@ export class CommentBasedVariableResolver implements VariableResolver {
 	}
 }
 export class TimeBasedVariableResolver implements VariableResolver {
-
-	private static readonly dayNames = [nls.localize('Sunday', "Sunday"), nls.localize('Monday', "Monday"), nls.localize('Tuesday', "Tuesday"), nls.localize('Wednesday', "Wednesday"), nls.localize('Thursday', "Thursday"), nls.localize('Friday', "Friday"), nls.localize('Saturday', "Saturday")];
-	private static readonly dayNamesShort = [nls.localize('SundayShort', "Sun"), nls.localize('MondayShort', "Mon"), nls.localize('TuesdayShort', "Tue"), nls.localize('WednesdayShort', "Wed"), nls.localize('ThursdayShort', "Thu"), nls.localize('FridayShort', "Fri"), nls.localize('SaturdayShort', "Sat")];
-	private static readonly monthNames = [nls.localize('January', "January"), nls.localize('February', "February"), nls.localize('March', "March"), nls.localize('April', "April"), nls.localize('May', "May"), nls.localize('June', "June"), nls.localize('July', "July"), nls.localize('August', "August"), nls.localize('September', "September"), nls.localize('October', "October"), nls.localize('November', "November"), nls.localize('December', "December")];
-	private static readonly monthNamesShort = [nls.localize('JanuaryShort', "Jan"), nls.localize('FebruaryShort', "Feb"), nls.localize('MarchShort', "Mar"), nls.localize('AprilShort', "Apr"), nls.localize('MayShort', "May"), nls.localize('JuneShort', "Jun"), nls.localize('JulyShort', "Jul"), nls.localize('AugustShort', "Aug"), nls.localize('SeptemberShort', "Sep"), nls.localize('OctoberShort', "Oct"), nls.localize('NovemberShort', "Nov"), nls.localize('DecemberShort', "Dec")];
+	private static readonly dayNames = [
+		nls.localize('Sunday', 'Sunday'),
+		nls.localize('Monday', 'Monday'),
+		nls.localize('Tuesday', 'Tuesday'),
+		nls.localize('Wednesday', 'Wednesday'),
+		nls.localize('Thursday', 'Thursday'),
+		nls.localize('Friday', 'Friday'),
+		nls.localize('Saturday', 'Saturday')
+	];
+	private static readonly dayNamesShort = [
+		nls.localize('SundayShort', 'Sun'),
+		nls.localize('MondayShort', 'Mon'),
+		nls.localize('TuesdayShort', 'Tue'),
+		nls.localize('WednesdayShort', 'Wed'),
+		nls.localize('ThursdayShort', 'Thu'),
+		nls.localize('FridayShort', 'Fri'),
+		nls.localize('SaturdayShort', 'Sat')
+	];
+	private static readonly monthNames = [
+		nls.localize('January', 'January'),
+		nls.localize('February', 'February'),
+		nls.localize('March', 'March'),
+		nls.localize('April', 'April'),
+		nls.localize('May', 'May'),
+		nls.localize('June', 'June'),
+		nls.localize('July', 'July'),
+		nls.localize('August', 'August'),
+		nls.localize('September', 'September'),
+		nls.localize('October', 'October'),
+		nls.localize('November', 'November'),
+		nls.localize('December', 'December')
+	];
+	private static readonly monthNamesShort = [
+		nls.localize('JanuaryShort', 'Jan'),
+		nls.localize('FebruaryShort', 'Feb'),
+		nls.localize('MarchShort', 'Mar'),
+		nls.localize('AprilShort', 'Apr'),
+		nls.localize('MayShort', 'May'),
+		nls.localize('JuneShort', 'Jun'),
+		nls.localize('JulyShort', 'Jul'),
+		nls.localize('AugustShort', 'Aug'),
+		nls.localize('SeptemberShort', 'Sep'),
+		nls.localize('OctoberShort', 'Oct'),
+		nls.localize('NovemberShort', 'Nov'),
+		nls.localize('DecemberShort', 'Dec')
+	];
 
 	private readonly _date = new Date();
 	private _timezoneName: string | undefined;
@@ -313,13 +343,13 @@ export class TimeBasedVariableResolver implements VariableResolver {
 				const rawTimeOffset = this._date.getTimezoneOffset();
 				const sign = rawTimeOffset > 0 ? '-' : '+';
 				const hours = Math.trunc(Math.abs(rawTimeOffset / 60));
-				const hoursString = (hours < 10 ? '0' + hours : hours);
+				const hoursString = hours < 10 ? '0' + hours : hours;
 				const minutes = Math.abs(rawTimeOffset) - hours * 60;
-				const minutesString = (minutes < 10 ? '0' + minutes : minutes);
+				const minutesString = minutes < 10 ? '0' + minutes : minutes;
 				return sign + hoursString + ':' + minutesString;
 			}
 			case 'CURRENT_TIMEZONE_NAME':
-				return this._timezoneName ??= Intl.DateTimeFormat().resolvedOptions().timeZone;
+				return (this._timezoneName ??= Intl.DateTimeFormat().resolvedOptions().timeZone);
 		}
 
 		return undefined;
@@ -327,9 +357,7 @@ export class TimeBasedVariableResolver implements VariableResolver {
 }
 
 export class WorkspaceBasedVariableResolver implements VariableResolver {
-	constructor(
-		private readonly _workspaceService: IWorkspaceContextService | undefined,
-	) {
+	constructor(private readonly _workspaceService: IWorkspaceContextService | undefined) {
 		//
 	}
 
@@ -372,7 +400,7 @@ export class WorkspaceBasedVariableResolver implements VariableResolver {
 		if (folderpath.endsWith(filename)) {
 			folderpath = folderpath.substr(0, folderpath.length - filename.length - 1);
 		}
-		return (folderpath ? normalizeDriveLetter(folderpath) : '/');
+		return folderpath ? normalizeDriveLetter(folderpath) : '/';
 	}
 }
 

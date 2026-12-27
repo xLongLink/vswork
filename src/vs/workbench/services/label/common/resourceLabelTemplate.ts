@@ -16,7 +16,6 @@ export interface IResourceLabelTemplateMatch {
 }
 
 export class ResourceLabelTemplate {
-
 	private readonly segments: readonly TemplateSegment[];
 	private readonly isRoot: boolean;
 
@@ -24,21 +23,23 @@ export class ResourceLabelTemplate {
 		const homePath = home.path.length > 1 ? home.path.replace(/\/+$/, '') : home.path;
 		this.isRoot = homePath === '' || homePath === '/';
 		const parameterNames = new Set<string>();
-		this.segments = this.isRoot ? [] : homePath.split('/').map(segment => {
-			const parameterMatch = templateParameterRegex.exec(segment);
-			if (parameterMatch?.groups?.name) {
-				const parameter = parameterMatch.groups.name;
-				if (parameterNames.has(parameter)) {
-					throw new Error(`Duplicate resource label home template parameter: ${parameter}`);
-				}
-				parameterNames.add(parameter);
-				return { kind: 'parameter', value: parameter };
-			}
-			if (segment.includes('${')) {
-				throw new Error(`Resource label home template parameters must occupy an entire path segment: ${segment}`);
-			}
-			return { kind: 'literal', value: segment };
-		});
+		this.segments = this.isRoot
+			? []
+			: homePath.split('/').map(segment => {
+					const parameterMatch = templateParameterRegex.exec(segment);
+					if (parameterMatch?.groups?.name) {
+						const parameter = parameterMatch.groups.name;
+						if (parameterNames.has(parameter)) {
+							throw new Error(`Duplicate resource label home template parameter: ${parameter}`);
+						}
+						parameterNames.add(parameter);
+						return { kind: 'parameter', value: parameter };
+					}
+					if (segment.includes('${')) {
+						throw new Error(`Resource label home template parameters must occupy an entire path segment: ${segment}`);
+					}
+					return { kind: 'literal', value: segment };
+				});
 	}
 
 	match(resource: URI, extUri: IExtUri): IResourceLabelTemplateMatch | undefined {
@@ -72,7 +73,7 @@ export class ResourceLabelTemplate {
 		}
 		return {
 			home: resource.with({ path: resourceSegments.slice(0, this.segments.length).join('/'), query: null, fragment: null }),
-			parameters,
+			parameters
 		};
 	}
 }

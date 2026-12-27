@@ -14,18 +14,16 @@ import { ITestResultService } from '../common/testResultService.js';
  * test mode blocks in `TestingContinuousRunService`, without creating it in every window.
  */
 export class TestingUnattendedRestartParticipant extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.testingUnattendedRestartParticipant';
 
-	constructor(
-		@IUnattendedRestartService unattendedRestartService: IUnattendedRestartService,
-		@ITestResultService testResultService: ITestResultService,
-	) {
+	constructor(@IUnattendedRestartService unattendedRestartService: IUnattendedRestartService, @ITestResultService testResultService: ITestResultService) {
 		super();
 
-		this._register(unattendedRestartService.registerParticipant({
-			check: () => getTestingUnattendedRestartBlocker(testResultService.results)
-		}));
+		this._register(
+			unattendedRestartService.registerParticipant({
+				check: () => getTestingUnattendedRestartBlocker(testResultService.results)
+			})
+		);
 	}
 }
 

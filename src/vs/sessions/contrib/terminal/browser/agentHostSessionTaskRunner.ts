@@ -59,7 +59,6 @@ interface ITaskTerminal {
  * {@link IAgentHostTerminalService.createTerminalForEntry}.
  */
 export class AgentHostSessionTaskRunner implements ISessionTaskRunner {
-
 	readonly id = 'agentHost';
 	readonly priority = 100;
 
@@ -74,8 +73,8 @@ export class AgentHostSessionTaskRunner implements ISessionTaskRunner {
 		@ITerminalService private readonly _terminalService: ITerminalService,
 		@ITerminalGroupService private readonly _terminalGroupService: ITerminalGroupService,
 		@ILogService private readonly _logService: ILogService,
-		@IChatWindowTerminalsService private readonly _chatWindowTerminalsService: IChatWindowTerminalsService,
-	) { }
+		@IChatWindowTerminalsService private readonly _chatWindowTerminalsService: IChatWindowTerminalsService
+	) {}
 
 	canRun(session: ISession): boolean {
 		return this._isSessionRemoteHostAvailable(session) && this._getAddress(session) !== undefined;
@@ -103,7 +102,7 @@ export class AgentHostSessionTaskRunner implements ISessionTaskRunner {
 			// overrides; remote host OS is unknown, so fall back to the default.
 			targetOS: address === LOCAL_AGENT_HOST_ADDRESS ? osToTaskTargetOS(OS) : undefined,
 			lookup: label => byLabel.get(label),
-			resolveVariables: this._createVariableResolver(address, cwd),
+			resolveVariables: this._createVariableResolver(address, cwd)
 		});
 		if (!command) {
 			this._logService.trace(`${LOG_PREFIX} Skipping task '${task.label}' — no command could be resolved.`);
@@ -121,7 +120,7 @@ export class AgentHostSessionTaskRunner implements ISessionTaskRunner {
 		if (!taskTerminal) {
 			const instance = await this._agentHostTerminalService.createTerminalForEntry(address, {
 				cwd,
-				name: localize('agentHostSessionTaskTerminalName', "Task: {0}", task.label),
+				name: localize('agentHostSessionTaskTerminalName', 'Task: {0}', task.label)
 			});
 			if (!instance) {
 				this._logService.warn(`${LOG_PREFIX} Failed to create terminal for task '${task.label}' on '${address}'.`);
@@ -130,11 +129,13 @@ export class AgentHostSessionTaskRunner implements ISessionTaskRunner {
 			taskTerminal = { instance, isLaunching: false, executionId: 0 };
 			if (shouldReuse) {
 				this._taskTerminals.set(terminalKey, taskTerminal);
-				instance.store.add(instance.onDisposed(() => {
-					if (this._taskTerminals.get(terminalKey) === taskTerminal) {
-						this._taskTerminals.delete(terminalKey);
-					}
-				}));
+				instance.store.add(
+					instance.onDisposed(() => {
+						if (this._taskTerminals.get(terminalKey) === taskTerminal) {
+							this._taskTerminals.delete(terminalKey);
+						}
+					})
+				);
 			}
 		}
 
@@ -144,7 +145,7 @@ export class AgentHostSessionTaskRunner implements ISessionTaskRunner {
 		try {
 			// Run for a session a chat window shows, such as from its Run menu: the task shows in the window's terminals, not
 			// in the main window's panel, which would take the focus to the main window.
-			if (!await this._chatWindowTerminalsService.showSessionTerminal(session, instance.instanceId, false)) {
+			if (!(await this._chatWindowTerminalsService.showSessionTerminal(session, instance.instanceId, false))) {
 				this._terminalService.setActiveInstance(instance);
 				await this._terminalGroupService.showPanel(true);
 			}
@@ -194,7 +195,10 @@ export class AgentHostSessionTaskRunner implements ISessionTaskRunner {
 		if (taskTerminal.isLaunching || this._agentHostTerminalService.isCommandExecuting(instance) !== false) {
 			return undefined;
 		}
-		if (!this._terminalService.foregroundInstances.includes(instance) && !this._chatWindowTerminalsService.holdsSessionTerminal(session, instance.instanceId)) {
+		if (
+			!this._terminalService.foregroundInstances.includes(instance) &&
+			!this._chatWindowTerminalsService.holdsSessionTerminal(session, instance.instanceId)
+		) {
 			return undefined;
 		}
 		const terminalCwd = this._agentHostTerminalService.getCwd(instance);

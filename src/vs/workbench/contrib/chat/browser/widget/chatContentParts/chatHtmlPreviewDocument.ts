@@ -35,15 +35,18 @@ const cssEscape = String.raw`\\(?:(?:[\da-f]{6}|[\da-f]{1,5}(?![\da-f]))${cssWhi
 const cssEscapeParts = new RegExp(String.raw`\\(?<hex>[\da-f]{1,6})${cssWhitespace}?|\\(?<escaped>.)`, 'gi');
 
 /** Comments and quoted literals are consumed so that their text is not read as an ID reference. */
-const cssReferenceTokens = new RegExp([
-	String.raw`\/\*[\s\S]*?(?:\*\/|$)`,
-	String.raw`(?<urlPrefix>url\(${cssWhitespace}*["']?#)(?<urlId>(?:${cssEscape}|[\w%\u0080-\uFFFF-])+)(?<urlSuffix>["']?${cssWhitespace}*\))`,
-	String.raw`(?<hrefPrefix>\[${cssWhitespace}*href${cssWhitespace}*=${cssWhitespace}*["']?#)(?<hrefId>[\w%\u0080-\uFFFF-]+)(?<hrefSuffix>["']?${cssWhitespace}*(?:[is]${cssWhitespace}*)?\])`,
-	String.raw`(?<attributePrefix>\[${cssWhitespace}*id${cssWhitespace}*=${cssWhitespace}*["']?)(?<attributeId>[\w\u0080-\uFFFF-]+)(?<attributeSuffix>["']?${cssWhitespace}*(?:[is]${cssWhitespace}*)?\])`,
-	String.raw`"(?:\\[\s\S]|[^"\\])*"?`,
-	String.raw`'(?:\\[\s\S]|[^'\\])*'?`,
-	String.raw`#(?<id>(?:${cssEscape}|[\w\u0080-\uFFFF-])+)`,
-].join('|'), 'gi');
+const cssReferenceTokens = new RegExp(
+	[
+		String.raw`\/\*[\s\S]*?(?:\*\/|$)`,
+		String.raw`(?<urlPrefix>url\(${cssWhitespace}*["']?#)(?<urlId>(?:${cssEscape}|[\w%\u0080-\uFFFF-])+)(?<urlSuffix>["']?${cssWhitespace}*\))`,
+		String.raw`(?<hrefPrefix>\[${cssWhitespace}*href${cssWhitespace}*=${cssWhitespace}*["']?#)(?<hrefId>[\w%\u0080-\uFFFF-]+)(?<hrefSuffix>["']?${cssWhitespace}*(?:[is]${cssWhitespace}*)?\])`,
+		String.raw`(?<attributePrefix>\[${cssWhitespace}*id${cssWhitespace}*=${cssWhitespace}*["']?)(?<attributeId>[\w\u0080-\uFFFF-]+)(?<attributeSuffix>["']?${cssWhitespace}*(?:[is]${cssWhitespace}*)?\])`,
+		String.raw`"(?:\\[\s\S]|[^"\\])*"?`,
+		String.raw`'(?:\\[\s\S]|[^'\\])*'?`,
+		String.raw`#(?<id>(?:${cssEscape}|[\w\u0080-\uFFFF-])+)`
+	].join('|'),
+	'gi'
+);
 
 function namespaceCssReferences(css: string, namespaceId: (id: string) => string): string {
 	let result = '';
@@ -56,7 +59,7 @@ function namespaceCssReferences(css: string, namespaceId: (id: string) => string
 		}
 		let decodedId = id.replace(cssEscapeParts, (escaped: string, hex: string | undefined, character: string | undefined) => {
 			const codePoint = hex ? parseInt(hex, 16) : undefined;
-			return codePoint !== undefined ? (codePoint > 0 && codePoint <= 0x10ffff ? String.fromCodePoint(codePoint) : '\uFFFD') : character ?? escaped;
+			return codePoint !== undefined ? (codePoint > 0 && codePoint <= 0x10ffff ? String.fromCodePoint(codePoint) : '\uFFFD') : (character ?? escaped);
 		});
 		if (groups.urlId || groups.hrefId) {
 			try {
@@ -79,50 +82,127 @@ function namespaceCssReferences(css: string, namespaceId: (id: string) => string
 }
 
 /** Builds script-free, offline previews, with a transparent, unpadded surface when inline. */
-export function createHtmlPreviewDocument(html: string, theme?: { readonly styles: Readonly<WebviewStyles>; readonly activeTheme: string }, presentation: 'document' | 'inline' = 'document'): string {
+export function createHtmlPreviewDocument(
+	html: string,
+	theme?: { readonly styles: Readonly<WebviewStyles>; readonly activeTheme: string },
+	presentation: 'document' | 'inline' = 'document'
+): string {
 	const form = dom.$('form');
-	const namespaceId = (id: string) => id.startsWith(htmlPreviewIdPrefix) || Reflect.has(form.ownerDocument, id) || Reflect.has(form, id) ? htmlPreviewIdPrefix + id : id;
+	const namespaceId = (id: string) =>
+		id.startsWith(htmlPreviewIdPrefix) || Reflect.has(form.ownerDocument, id) || Reflect.has(form, id) ? htmlPreviewIdPrefix + id : id;
 	const contentRoot = dom.$('div');
 	safeSetInnerHtml(contentRoot, `<body>${html}</body>`, {
 		allowedTags: {
 			override: [
 				...basicMarkupHtmlTags.filter(tag => tag !== 'source' && tag !== 'video'),
-				'style', 'section', 'article', 'header', 'footer', 'main', 'nav', 'aside', 'address',
-				'svg', 'g', 'path', 'rect', 'circle', 'ellipse', 'line', 'polyline', 'polygon', 'text', 'tspan',
-				'defs', 'marker', 'linearGradient', 'radialGradient', 'stop', 'title', 'desc',
-			],
+				'style',
+				'section',
+				'article',
+				'header',
+				'footer',
+				'main',
+				'nav',
+				'aside',
+				'address',
+				'svg',
+				'g',
+				'path',
+				'rect',
+				'circle',
+				'ellipse',
+				'line',
+				'polyline',
+				'polygon',
+				'text',
+				'tspan',
+				'defs',
+				'marker',
+				'linearGradient',
+				'radialGradient',
+				'stop',
+				'title',
+				'desc'
+			]
 		},
 		allowedAttributes: {
 			override: [
-				'class', 'title', 'lang', 'dir', 'role', 'alt', 'width', 'height', 'aria-label', 'aria-hidden',
+				'class',
+				'title',
+				'lang',
+				'dir',
+				'role',
+				'alt',
+				'width',
+				'height',
+				'aria-label',
+				'aria-hidden',
 				{ attributeName: 'id', shouldKeep: (_node, attribute) => namespaceId(attribute.attrValue) },
 				{ attributeName: 'style', shouldKeep: (_node, attribute) => namespaceCssReferences(attribute.attrValue, namespaceId) },
 				...['aria-labelledby', 'aria-describedby'].map(attributeName => ({
 					attributeName,
-					shouldKeep: (_node: Element, attribute: { readonly attrValue: string }) => attribute.attrValue.replace(/\S+/g, namespaceId),
+					shouldKeep: (_node: Element, attribute: { readonly attrValue: string }) => attribute.attrValue.replace(/\S+/g, namespaceId)
 				})),
 				{
 					attributeName: 'src',
-					shouldKeep: (node, attribute) => node.nodeName.toLowerCase() === 'img' && /^data:image\/(?:png|jpeg|gif|webp);base64,/i.test(attribute.attrValue),
+					shouldKeep: (node, attribute) =>
+						node.nodeName.toLowerCase() === 'img' && /^data:image\/(?:png|jpeg|gif|webp);base64,/i.test(attribute.attrValue)
 				},
 				{
 					attributeName: 'href',
-					shouldKeep: (node, attribute) => sanitizeFragmentLink(node, attribute.attrValue, namespaceId),
+					shouldKeep: (node, attribute) => sanitizeFragmentLink(node, attribute.attrValue, namespaceId)
 				},
-				'open', 'colspan', 'rowspan', 'scope', 'start', 'reversed',
-				'viewBox', 'preserveAspectRatio', 'd', 'x', 'y', 'x1', 'y1', 'x2', 'y2', 'cx', 'cy', 'r', 'rx', 'ry',
-				'points', 'transform', 'fill-opacity', 'fill-rule', 'stroke-width', 'stroke-opacity',
-				'stroke-linecap', 'stroke-linejoin', 'stroke-dasharray', 'opacity', 'text-anchor', 'dominant-baseline',
-				'dx', 'dy', 'offset', 'stop-color', 'stop-opacity', 'gradientUnits', 'gradientTransform',
-				'markerWidth', 'markerHeight', 'refX', 'refY', 'orient',
+				'open',
+				'colspan',
+				'rowspan',
+				'scope',
+				'start',
+				'reversed',
+				'viewBox',
+				'preserveAspectRatio',
+				'd',
+				'x',
+				'y',
+				'x1',
+				'y1',
+				'x2',
+				'y2',
+				'cx',
+				'cy',
+				'r',
+				'rx',
+				'ry',
+				'points',
+				'transform',
+				'fill-opacity',
+				'fill-rule',
+				'stroke-width',
+				'stroke-opacity',
+				'stroke-linecap',
+				'stroke-linejoin',
+				'stroke-dasharray',
+				'opacity',
+				'text-anchor',
+				'dominant-baseline',
+				'dx',
+				'dy',
+				'offset',
+				'stop-color',
+				'stop-opacity',
+				'gradientUnits',
+				'gradientTransform',
+				'markerWidth',
+				'markerHeight',
+				'refX',
+				'refY',
+				'orient',
 				...['fill', 'stroke', 'marker-start', 'marker-mid', 'marker-end'].map(attributeName => ({
 					attributeName,
-					shouldKeep: (_node: Element, attribute: { readonly attrValue: string }) => namespaceCssReferences(attribute.attrValue, namespaceId),
-				})),
-			],
+					shouldKeep: (_node: Element, attribute: { readonly attrValue: string }) => namespaceCssReferences(attribute.attrValue, namespaceId)
+				}))
+			]
 		},
 		allowedLinkProtocols: { override: [] },
-		allowedMediaProtocols: { override: [Schemas.data] },
+		allowedMediaProtocols: { override: [Schemas.data] }
 	});
 	const walker = contentRoot.ownerDocument.createTreeWalker(contentRoot, NodeFilter.SHOW_ELEMENT);
 	for (let element = walker.nextNode(); element; element = walker.nextNode()) {
@@ -154,7 +234,7 @@ export function createHtmlPreviewDocument(html: string, theme?: { readonly style
 	<meta charset="UTF-8">
 	<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'none'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none';">
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
-	<title>${escape(localize('chat.htmlPreview.documentTitle', "HTML Preview"))}</title>
+	<title>${escape(localize('chat.htmlPreview.documentTitle', 'HTML Preview'))}</title>
 	<style>${styles}</style>
 </head>
 <body${theme ? ` class="${escapeDoubleQuotes(escape(theme.activeTheme))}"` : ''}>${content}</body>
@@ -168,14 +248,14 @@ export function getHtmlPreviewWebviewOptions(title: string): WebviewInitInfo {
 		options: {
 			disableServiceWorker: true,
 			includeHorizontalScrollbarInContentHeight: true,
-			tryRestoreScrollPosition: false,
+			tryRestoreScrollPosition: false
 		},
 		contentOptions: {
 			allowScripts: false,
 			allowForms: false,
 			enableCommandUris: false,
-			localResourceRoots: [],
+			localResourceRoots: []
 		},
-		extension: undefined,
+		extension: undefined
 	};
 }

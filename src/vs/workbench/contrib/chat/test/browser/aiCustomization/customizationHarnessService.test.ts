@@ -28,25 +28,38 @@ suite('CustomizationHarnessService', () => {
 		const removed = disposables.add(new Emitter<IChatWidget>());
 		let resource = URI.parse('agent-host-copilotcli:/first');
 		let pending: IChatWidget['input']['pendingDelegationTarget'] = undefined;
-		const input = upcastPartial<IChatWidget['input']>({ get pendingDelegationTarget() { return pending; } });
+		const input = upcastPartial<IChatWidget['input']>({
+			get pendingDelegationTarget() {
+				return pending;
+			}
+		});
 		const widget = upcastPartial<IChatWidget>({
 			input,
-			get viewModel() { return upcastPartial<NonNullable<IChatWidget['viewModel']>>({ sessionResource: resource }); },
+			get viewModel() {
+				return upcastPartial<NonNullable<IChatWidget['viewModel']>>({ sessionResource: resource });
+			}
 		});
 		let focused: IChatWidget | undefined = widget;
-		const service = disposables.add(new ActiveChatSessionService(
-			upcastPartial<IChatWidgetService>({
-				onDidChangeFocusedSession: changed.event, onDidRemoveWidget: removed.event,
-				get lastFocusedWidget() { return focused; },
-			}),
-			upcastPartial<IWorkspaceContextService>({ onDidChangeWorkspaceFolders: Event.None, getWorkspace: () => testWorkspace(URI.file('/project')) }),
-			upcastPartial<IAgentHostCustomizationService>({ onDidChangeCustomizations: Event.None, getClientWorkingDirectoryUris: () => [] }),
-		));
+		const service = disposables.add(
+			new ActiveChatSessionService(
+				upcastPartial<IChatWidgetService>({
+					onDidChangeFocusedSession: changed.event,
+					onDidRemoveWidget: removed.event,
+					get lastFocusedWidget() {
+						return focused;
+					}
+				}),
+				upcastPartial<IWorkspaceContextService>({ onDidChangeWorkspaceFolders: Event.None, getWorkspace: () => testWorkspace(URI.file('/project')) }),
+				upcastPartial<IAgentHostCustomizationService>({ onDidChangeCustomizations: Event.None, getClientWorkingDirectoryUris: () => [] })
+			)
+		);
 		const states: { resource: string | undefined; sessionType: string | undefined }[] = [];
-		disposables.add(autorun(reader => {
-			const context = service.activeContext.read(reader);
-			states.push({ resource: context?.sessionResource?.toString(), sessionType: context?.sessionType });
-		}));
+		disposables.add(
+			autorun(reader => {
+				const context = service.activeContext.read(reader);
+				states.push({ resource: context?.sessionResource?.toString(), sessionType: context?.sessionType });
+			})
+		);
 		resource = URI.parse('agent-host-claude:/second');
 		changed.fire();
 		pending = 'agent-host-copilotcli';
@@ -57,22 +70,22 @@ suite('CustomizationHarnessService', () => {
 			{ resource: 'agent-host-copilotcli:/first', sessionType: 'agent-host-copilotcli' },
 			{ resource: 'agent-host-claude:/second', sessionType: 'agent-host-claude' },
 			{ resource: undefined, sessionType: 'agent-host-copilotcli' },
-			{ resource: undefined, sessionType: undefined },
+			{ resource: undefined, sessionType: undefined }
 		]);
 	});
 
 	test('tracks the focused chat session harness', () => {
 		const focusedSessionChanged = disposables.add(new Emitter<void>());
 		let sessionResource = URI.parse('vscode-chat-session://local/session');
-		const widget = new class extends mock<IChatWidget>() {
+		const widget = new (class extends mock<IChatWidget>() {
 			override readonly input = upcastPartial<IChatWidget['input']>({});
 			override get viewModel(): IChatWidget['viewModel'] {
-				return new class extends mock<NonNullable<IChatWidget['viewModel']>>() {
+				return new (class extends mock<NonNullable<IChatWidget['viewModel']>>() {
 					override readonly sessionResource = sessionResource;
-				}();
+				})();
 			}
-		}();
-		const widgetService = new class extends mock<IChatWidgetService>() {
+		})();
+		const widgetService = new (class extends mock<IChatWidgetService>() {
 			override readonly onDidChangeFocusedSession = focusedSessionChanged.event;
 			override readonly onDidRemoveWidget = Event.None;
 			override get lastFocusedWidget(): IChatWidget {
@@ -81,37 +94,46 @@ suite('CustomizationHarnessService', () => {
 			override getWidgetBySessionResource(): IChatWidget | undefined {
 				return undefined;
 			}
-		}();
-		const activeChatSessionService = disposables.add(new ActiveChatSessionService(
-			widgetService,
-			upcastPartial<IWorkspaceContextService>({ onDidChangeWorkspaceFolders: Event.None, getWorkspace: () => testWorkspace() }),
-			upcastPartial<IAgentHostCustomizationService>({ onDidChangeCustomizations: Event.None, getClientWorkingDirectoryUris: () => [] }),
-		));
-		const service: ICustomizationHarnessService = disposables.add(new CustomizationHarnessServiceBase([], SessionType.Local, new MockPromptsService(), activeChatSessionService.activeContext));
-		disposables.add(service.registerExternalHarness({
-			id: 'agent-host-copilotcli',
-			label: 'Copilot',
-			icon: ThemeIcon.fromId('copilot'),
-			customAgentTarget: Target.GitHubCopilot,
-		}));
+		})();
+		const activeChatSessionService = disposables.add(
+			new ActiveChatSessionService(
+				widgetService,
+				upcastPartial<IWorkspaceContextService>({ onDidChangeWorkspaceFolders: Event.None, getWorkspace: () => testWorkspace() }),
+				upcastPartial<IAgentHostCustomizationService>({ onDidChangeCustomizations: Event.None, getClientWorkingDirectoryUris: () => [] })
+			)
+		);
+		const service: ICustomizationHarnessService = disposables.add(
+			new CustomizationHarnessServiceBase([], SessionType.Local, new MockPromptsService(), activeChatSessionService.activeContext)
+		);
+		disposables.add(
+			service.registerExternalHarness({
+				id: 'agent-host-copilotcli',
+				label: 'Copilot',
+				icon: ThemeIcon.fromId('copilot'),
+				customAgentTarget: Target.GitHubCopilot
+			})
+		);
 		sessionResource = URI.parse('agent-host-copilotcli:/untitled-2');
 		focusedSessionChanged.fire();
 		const beforeRebind = activeChatSessionService.activeContext.get()?.sessionResource?.toString();
 		sessionResource = URI.parse('agent-host-copilotcli:/session');
 		focusedSessionChanged.fire();
 
-		assert.deepStrictEqual({
-			beforeRebind,
-			activeHarness: service.activeHarness.get(),
-			activeSessionResource: service.activeSessionResource.get().toString(),
-			resolvedSessionResource: service.getSessionResourceForHarness('agent-host-copilotcli').toString(),
-			activeTarget: service.getActiveDescriptor().customAgentTarget,
-		}, {
-			beforeRebind: 'agent-host-copilotcli:/untitled-2',
-			activeHarness: 'agent-host-copilotcli',
-			activeSessionResource: 'agent-host-copilotcli:/session',
-			resolvedSessionResource: 'agent-host-copilotcli:/session',
-			activeTarget: Target.GitHubCopilot,
-		});
+		assert.deepStrictEqual(
+			{
+				beforeRebind,
+				activeHarness: service.activeHarness.get(),
+				activeSessionResource: service.activeSessionResource.get().toString(),
+				resolvedSessionResource: service.getSessionResourceForHarness('agent-host-copilotcli').toString(),
+				activeTarget: service.getActiveDescriptor().customAgentTarget
+			},
+			{
+				beforeRebind: 'agent-host-copilotcli:/untitled-2',
+				activeHarness: 'agent-host-copilotcli',
+				activeSessionResource: 'agent-host-copilotcli:/session',
+				resolvedSessionResource: 'agent-host-copilotcli:/session',
+				activeTarget: Target.GitHubCopilot
+			}
+		);
 	});
 });

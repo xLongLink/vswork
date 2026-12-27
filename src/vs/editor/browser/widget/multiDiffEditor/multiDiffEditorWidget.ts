@@ -41,7 +41,7 @@ export class MultiDiffEditorWidget extends Disposable {
 		private readonly _element: HTMLElement,
 		private readonly _workbenchUIElementFactory: IWorkbenchUIElementFactory,
 		private readonly _options: IMultiDiffEditorWidgetOptions,
-		@IInstantiationService private readonly _instantiationService: IInstantiationService,
+		@IInstantiationService private readonly _instantiationService: IInstantiationService
 	) {
 		super();
 
@@ -52,15 +52,17 @@ export class MultiDiffEditorWidget extends Disposable {
 		this._widgetImpl = this._widgetImplValue;
 
 		let isInitialHotReloadRun = true;
-		this._register(autorun(reader => {
-			readHotReloadableExport(DiffEditorItemTemplate, reader);
-			const widgetImpl = readHotReloadableExport(MultiDiffEditorWidgetImpl, reader);
-			if (isInitialHotReloadRun) {
-				isInitialHotReloadRun = false;
-				return;
-			}
-			this._replaceWidgetImpl(widgetImpl);
-		}));
+		this._register(
+			autorun(reader => {
+				readHotReloadableExport(DiffEditorItemTemplate, reader);
+				const widgetImpl = readHotReloadableExport(MultiDiffEditorWidgetImpl, reader);
+				if (isInitialHotReloadRun) {
+					isInitialHotReloadRun = false;
+					return;
+				}
+				this._replaceWidgetImpl(widgetImpl);
+			})
+		);
 	}
 
 	private _createWidgetImpl(widgetImpl: typeof MultiDiffEditorWidgetImpl): MultiDiffEditorWidgetImpl {
@@ -74,7 +76,7 @@ export class MultiDiffEditorWidget extends Disposable {
 			this._diffLayoutOptions,
 			this._options.diffEditorOptions,
 			this._paddingBottomPx,
-			this._splitViewRatio,
+			this._splitViewRatio
 		);
 	}
 
@@ -123,7 +125,10 @@ export class MultiDiffEditorWidget extends Disposable {
 		return this._instantiationService.createInstance(MultiDiffEditorViewModel, model);
 	}
 
-	public setViewModel(viewModel: MultiDiffEditorViewModel | undefined, options?: { readonly preserveFocus?: boolean; readonly viewState?: IMultiDiffEditorViewState }): void {
+	public setViewModel(
+		viewModel: MultiDiffEditorViewModel | undefined,
+		options?: { readonly preserveFocus?: boolean; readonly viewState?: IMultiDiffEditorViewState }
+	): void {
 		// `MultiDiffEditor.clearInput()` awaits `super.clearInput()` before it
 		// calls `setViewModel(undefined)`; during that await the editor pane and
 		// its scoped instantiation service can be disposed. Once this widget is
@@ -167,7 +172,7 @@ export class MultiDiffEditorWidget extends Disposable {
 	public setRenderSideBySide(renderSideBySide: boolean, options?: { readonly useInlineViewWhenSpaceIsLimited?: boolean }): void {
 		this._updateDiffLayoutOptions({
 			renderSideBySide,
-			useInlineViewWhenSpaceIsLimited: options?.useInlineViewWhenSpaceIsLimited ?? false,
+			useInlineViewWhenSpaceIsLimited: options?.useInlineViewWhenSpaceIsLimited ?? false
 		});
 	}
 
@@ -181,7 +186,7 @@ export class MultiDiffEditorWidget extends Disposable {
 		this._updateDiffLayoutOptions({
 			renderSideBySide: mode !== 'inline',
 			useInlineViewWhenSpaceIsLimited: mode === 'automatic',
-			...(diffWordWrap ? { diffWordWrap } : {}),
+			...(diffWordWrap ? { diffWordWrap } : {})
 		});
 		if (mode === 'automatic' && !wasAutomatic) {
 			this.resetWidthBasedLayout();
@@ -194,7 +199,7 @@ export class MultiDiffEditorWidget extends Disposable {
 
 	public setDiffWordWrap(diffWordWrap: 'off' | 'on' | 'inherit'): void {
 		this._updateDiffLayoutOptions({
-			diffWordWrap,
+			diffWordWrap
 		});
 	}
 
@@ -202,9 +207,9 @@ export class MultiDiffEditorWidget extends Disposable {
 		const currentOptions = this._diffLayoutOptions.get();
 		const updatedOptions = { ...currentOptions, ...options };
 		if (
-			currentOptions?.renderSideBySide === updatedOptions.renderSideBySide
-			&& currentOptions?.useInlineViewWhenSpaceIsLimited === updatedOptions.useInlineViewWhenSpaceIsLimited
-			&& currentOptions?.diffWordWrap === updatedOptions.diffWordWrap
+			currentOptions?.renderSideBySide === updatedOptions.renderSideBySide &&
+			currentOptions?.useInlineViewWhenSpaceIsLimited === updatedOptions.useInlineViewWhenSpaceIsLimited &&
+			currentOptions?.diffWordWrap === updatedOptions.diffWordWrap
 		) {
 			return;
 		}
@@ -216,7 +221,7 @@ export class MultiDiffEditorWidget extends Disposable {
 		this._paddingBottomPx.set(px, undefined);
 	}
 
-	private readonly _activeControl = derived(this, (reader) => this._widgetImpl.read(reader).activeControl.read(reader));
+	private readonly _activeControl = derived(this, reader => this._widgetImpl.read(reader).activeControl.read(reader));
 
 	/** The view model currently displayed by the widget. */
 	public readonly viewModel: IObservable<MultiDiffEditorViewModel | undefined> = this._viewModel;
@@ -225,7 +230,9 @@ export class MultiDiffEditorWidget extends Disposable {
 	 * Diff items whose content intersects the viewport, in document order. The
 	 * first item is the one at the top of the viewport.
 	 */
-	public readonly visibleDiffItems: IObservable<readonly DocumentDiffItemViewModel[]> = derived(this, reader => this._widgetImpl.read(reader).visibleDiffItems.read(reader));
+	public readonly visibleDiffItems: IObservable<readonly DocumentDiffItemViewModel[]> = derived(this, reader =>
+		this._widgetImpl.read(reader).visibleDiffItems.read(reader)
+	);
 
 	public getActiveControl(): DiffEditorWidget | undefined {
 		return this._activeControl.get();

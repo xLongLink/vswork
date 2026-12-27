@@ -15,7 +15,13 @@ import { KeyCode } from '../../../../../base/common/keyCodes.js';
 import { Disposable, DisposableStore, MutableDisposable, toDisposable } from '../../../../../base/common/lifecycle.js';
 import { ThemeIcon } from '../../../../../base/common/themables.js';
 import { IHoverService } from '../../../../../platform/hover/browser/hover.js';
-import { IQuickInputService, IQuickPick, IQuickPickItem, IQuickPickSeparator, QuickInputHideReason } from '../../../../../platform/quickinput/common/quickInput.js';
+import {
+	IQuickInputService,
+	IQuickPick,
+	IQuickPickItem,
+	IQuickPickSeparator,
+	QuickInputHideReason
+} from '../../../../../platform/quickinput/common/quickInput.js';
 import { BrowserEditorInput } from '../../common/browserEditorInput.js';
 import {
 	BrowserEditorContribution,
@@ -26,7 +32,7 @@ import {
 	IBrowserUrlRenderer,
 	IBrowserUrlSuggestion,
 	IBrowserUrlSuggestionAction,
-	IBrowserUrlSuggestionProvider,
+	IBrowserUrlSuggestionProvider
 } from '../browserEditor.js';
 
 /**
@@ -65,7 +71,7 @@ export interface IBrowserUrlBarHost {
 }
 
 function readonlyAddressMessage(): string {
-	return localize('browser.addressLockedTooltip', "The address is read-only because the browser is locked to a file resource.");
+	return localize('browser.addressLockedTooltip', 'The address is read-only because the browser is locked to a file resource.');
 }
 
 /**
@@ -102,7 +108,7 @@ export class BrowserUrlBarWidget extends Disposable {
 	constructor(
 		private readonly _host: IBrowserUrlBarHost,
 		@IQuickInputService private readonly _quickInputService: IQuickInputService,
-		@IHoverService hoverService: IHoverService,
+		@IHoverService hoverService: IHoverService
 	) {
 		super();
 
@@ -119,11 +125,11 @@ export class BrowserUrlBarWidget extends Disposable {
 		this._urlDisplay.setAttribute('aria-multiline', 'false');
 		this._urlDisplay.setAttribute('data-placeholder', this._placeholder);
 		this._updateReadonly();
-		this._readonlyHover = this._register(hoverService.setupManagedHover(
-			getDefaultHoverDelegate('mouse'),
-			this._urlDisplay,
-			() => this._host.isReadonly ? readonlyAddressMessage() : undefined
-		));
+		this._readonlyHover = this._register(
+			hoverService.setupManagedHover(getDefaultHoverDelegate('mouse'), this._urlDisplay, () =>
+				this._host.isReadonly ? readonlyAddressMessage() : undefined
+			)
+		);
 
 		this._urlBarWidgetsContainer = $('.browser-url-bar-widgets');
 
@@ -235,7 +241,7 @@ export class BrowserUrlBarWidget extends Disposable {
 
 	/** Placeholder text for the display and picker (host-provided or default). */
 	private get _placeholder(): string {
-		return this._host.getPlaceholder?.() ?? localize('browser.urlPlaceholder', "Enter a URL");
+		return this._host.getPlaceholder?.() ?? localize('browser.urlPlaceholder', 'Enter a URL');
 	}
 
 	private _registerDisplayListeners(): void {
@@ -245,130 +251,144 @@ export class BrowserUrlBarWidget extends Disposable {
 		//   - Already-focused clicks keep editing in the display (no picker auto-open).
 		//   - Typing into the display promotes the edit into the picker via `input`.
 		let pendingMouseFocus = false;
-		this._register(addDisposableListener(this._urlDisplay, EventType.POINTER_DOWN, () => {
-			if (this._urlDisplay.ownerDocument.activeElement !== this._urlDisplay) {
-				pendingMouseFocus = true;
-			}
-		}));
-		this._register(addDisposableListener(this._urlDisplay, EventType.FOCUS, (event: FocusEvent) => {
-			if (this._suppressFocusOpen) {
-				this._suppressFocusOpen = false;
-				pendingMouseFocus = false;
-				return;
-			}
-			if (this._host.isReadonly) {
-				return;
-			}
-			// Only open the picker if focus is already within the workbench, and not being transferred from a quick input.
-			if (!(event.relatedTarget instanceof Element) || event.relatedTarget.closest('.quick-input-widget')) {
-				return;
-			}
-			if (pendingMouseFocus) {
-				return;
-			}
-			this._openPicker();
-		}));
-		this._register(addDisposableListener(this._urlDisplay, EventType.BLUR, () => {
-			pendingMouseFocus = false;
-			this._readonlyAnnounced = false;
-			// Snap the display back to the start of the URL so it doesn't stay
-			// scrolled to wherever the caret was (e.g. after arrow-keying to
-			// the end and then clicking away).
-			this._urlDisplay.scrollLeft = 0;
-			// Clear any text selection within the display so it doesn't stay
-			// highlighted after focus moves away (e.g. into the browser).
-			const sel = this._urlDisplay.ownerDocument.getSelection();
-			if (sel && sel.anchorNode && this._urlDisplay.contains(sel.anchorNode)) {
-				sel.removeAllRanges();
-			}
-			// If the picker is open it owns the value; leave the display alone.
-			if (this._picker.value) {
-				return;
-			}
-			// One-shot bypass after an Enter-commit on the display: keep the
-			// typed value visible until the navigation commits.
-			if (this._suppressBlurRevert) {
-				this._suppressBlurRevert = false;
-				return;
-			}
-			// User left the URL bar without navigating; discard any in-progress
-			// edit and snap back to the canonical URL.
-			if ((this._urlDisplay.textContent ?? '') !== this._canonicalUrl) {
-				this._renderUrl();
-			}
-		}));
-		this._register(addDisposableListener(this._urlDisplay, EventType.CLICK, () => {
-			const isMouseFocusClick = pendingMouseFocus;
-			pendingMouseFocus = false;
-			if (!isMouseFocusClick || this._host.isReadonly) {
-				return;
-			}
-			// Preserve drag-selection so users can copy parts of the URL.
-			const selection = this._urlDisplay.ownerDocument.getSelection();
-			if (selection && !selection.isCollapsed && selection.anchorNode && this._urlDisplay.contains(selection.anchorNode)) {
-				return;
-			}
-			// First click after mouse-focus (without a drag) opens the picker with the URL fully
-			// selected (matches browser URL-bar convention: click → ready to
-			// retype the whole thing).
-			const value = this._urlDisplay.textContent ?? '';
-			this._openPicker({ value, selection: [0, value.length], edited: false });
-		}));
-
-		this._register(addDisposableListener(this._urlDisplay, EventType.KEY_DOWN, (e: KeyboardEvent) => {
-			const event = new StandardKeyboardEvent(e);
-			if (this._host.isReadonly && this._isEditKey(event)) {
-				this._showReadonlyFeedback();
-			}
-			if (event.keyCode === KeyCode.Enter) {
-				// Prevent contenteditable from inserting a newline.
-				e.preventDefault();
+		this._register(
+			addDisposableListener(this._urlDisplay, EventType.POINTER_DOWN, () => {
+				if (this._urlDisplay.ownerDocument.activeElement !== this._urlDisplay) {
+					pendingMouseFocus = true;
+				}
+			})
+		);
+		this._register(
+			addDisposableListener(this._urlDisplay, EventType.FOCUS, (event: FocusEvent) => {
+				if (this._suppressFocusOpen) {
+					this._suppressFocusOpen = false;
+					pendingMouseFocus = false;
+					return;
+				}
 				if (this._host.isReadonly) {
 					return;
 				}
-				const value = this._urlDisplay.textContent?.trim() ?? '';
-				if (value) {
-					// Suppress the next BLUR-revert: the user committed to
-					// this value, so we don't want it discarded just because
-					// `model.url` won't catch up until navigation commits.
-					this._suppressBlurRevert = true;
-					this._navigateText(value);
-					this._host.ensureBrowserFocus();
+				// Only open the picker if focus is already within the workbench, and not being transferred from a quick input.
+				if (!(event.relatedTarget instanceof Element) || event.relatedTarget.closest('.quick-input-widget')) {
+					return;
 				}
-				return;
-			}
-			if (event.keyCode === KeyCode.Escape) {
-				e.preventDefault();
-				this._renderUrl(); // revert any in-progress edit
-				this._host.ensureBrowserFocus();
-				return;
-			}
-			// The workbench captures Ctrl/Cmd+A as a global command before
-			// contenteditable can handle it, so do select-all ourselves.
-			if (event.keyCode === KeyCode.KeyA && (event.ctrlKey || event.metaKey) && !event.shiftKey && !event.altKey) {
-				e.preventDefault();
-				event.stopPropagation();
-				this._selectAll();
-				return;
-			}
-		}));
+				if (pendingMouseFocus) {
+					return;
+				}
+				this._openPicker();
+			})
+		);
+		this._register(
+			addDisposableListener(this._urlDisplay, EventType.BLUR, () => {
+				pendingMouseFocus = false;
+				this._readonlyAnnounced = false;
+				// Snap the display back to the start of the URL so it doesn't stay
+				// scrolled to wherever the caret was (e.g. after arrow-keying to
+				// the end and then clicking away).
+				this._urlDisplay.scrollLeft = 0;
+				// Clear any text selection within the display so it doesn't stay
+				// highlighted after focus moves away (e.g. into the browser).
+				const sel = this._urlDisplay.ownerDocument.getSelection();
+				if (sel && sel.anchorNode && this._urlDisplay.contains(sel.anchorNode)) {
+					sel.removeAllRanges();
+				}
+				// If the picker is open it owns the value; leave the display alone.
+				if (this._picker.value) {
+					return;
+				}
+				// One-shot bypass after an Enter-commit on the display: keep the
+				// typed value visible until the navigation commits.
+				if (this._suppressBlurRevert) {
+					this._suppressBlurRevert = false;
+					return;
+				}
+				// User left the URL bar without navigating; discard any in-progress
+				// edit and snap back to the canonical URL.
+				if ((this._urlDisplay.textContent ?? '') !== this._canonicalUrl) {
+					this._renderUrl();
+				}
+			})
+		);
+		this._register(
+			addDisposableListener(this._urlDisplay, EventType.CLICK, () => {
+				const isMouseFocusClick = pendingMouseFocus;
+				pendingMouseFocus = false;
+				if (!isMouseFocusClick || this._host.isReadonly) {
+					return;
+				}
+				// Preserve drag-selection so users can copy parts of the URL.
+				const selection = this._urlDisplay.ownerDocument.getSelection();
+				if (selection && !selection.isCollapsed && selection.anchorNode && this._urlDisplay.contains(selection.anchorNode)) {
+					return;
+				}
+				// First click after mouse-focus (without a drag) opens the picker with the URL fully
+				// selected (matches browser URL-bar convention: click → ready to
+				// retype the whole thing).
+				const value = this._urlDisplay.textContent ?? '';
+				this._openPicker({ value, selection: [0, value.length], edited: false });
+			})
+		);
 
-		// Any direct edit promotes to the picker, carrying the value and caret.
-		this._register(addDisposableListener(this._urlDisplay, 'input', () => {
-			if (this._picker.value) {
-				return;
-			}
-			const value = this._urlDisplay.textContent ?? '';
-			const caret = this._getCaretOffset();
-			this._openPicker({ value, selection: [caret, caret], edited: true });
-		}));
-
-		for (const type of ['paste', 'cut']) {
-			this._register(addDisposableListener(this._urlDisplay, type, () => {
-				if (this._host.isReadonly) {
+		this._register(
+			addDisposableListener(this._urlDisplay, EventType.KEY_DOWN, (e: KeyboardEvent) => {
+				const event = new StandardKeyboardEvent(e);
+				if (this._host.isReadonly && this._isEditKey(event)) {
 					this._showReadonlyFeedback();
 				}
-			}));
+				if (event.keyCode === KeyCode.Enter) {
+					// Prevent contenteditable from inserting a newline.
+					e.preventDefault();
+					if (this._host.isReadonly) {
+						return;
+					}
+					const value = this._urlDisplay.textContent?.trim() ?? '';
+					if (value) {
+						// Suppress the next BLUR-revert: the user committed to
+						// this value, so we don't want it discarded just because
+						// `model.url` won't catch up until navigation commits.
+						this._suppressBlurRevert = true;
+						this._navigateText(value);
+						this._host.ensureBrowserFocus();
+					}
+					return;
+				}
+				if (event.keyCode === KeyCode.Escape) {
+					e.preventDefault();
+					this._renderUrl(); // revert any in-progress edit
+					this._host.ensureBrowserFocus();
+					return;
+				}
+				// The workbench captures Ctrl/Cmd+A as a global command before
+				// contenteditable can handle it, so do select-all ourselves.
+				if (event.keyCode === KeyCode.KeyA && (event.ctrlKey || event.metaKey) && !event.shiftKey && !event.altKey) {
+					e.preventDefault();
+					event.stopPropagation();
+					this._selectAll();
+					return;
+				}
+			})
+		);
+
+		// Any direct edit promotes to the picker, carrying the value and caret.
+		this._register(
+			addDisposableListener(this._urlDisplay, 'input', () => {
+				if (this._picker.value) {
+					return;
+				}
+				const value = this._urlDisplay.textContent ?? '';
+				const caret = this._getCaretOffset();
+				this._openPicker({ value, selection: [caret, caret], edited: true });
+			})
+		);
+
+		for (const type of ['paste', 'cut']) {
+			this._register(
+				addDisposableListener(this._urlDisplay, type, () => {
+					if (this._host.isReadonly) {
+						this._showReadonlyFeedback();
+					}
+				})
+			);
 		}
 	}
 
@@ -408,8 +428,8 @@ export class BrowserUrlBarWidget extends Disposable {
 		this._urlDisplay.setAttribute(
 			'aria-label',
 			readonly
-				? localize('browser.addressLockedAriaLabel', "Address. This address cannot be changed because the browser is locked to a file resource.")
-				: localize('browser.address', "Address")
+				? localize('browser.addressLockedAriaLabel', 'Address. This address cannot be changed because the browser is locked to a file resource.')
+				: localize('browser.address', 'Address')
 		);
 		if (readonly) {
 			this._picker.value?.hide();
@@ -511,8 +531,8 @@ export class BrowserUrlBarWidget extends Disposable {
 			} else {
 				items.push({
 					id: trimmed,
-					label: localize('browser.goTo', "Go to {0}", trimmed),
-					iconClass: ThemeIcon.asClassName(Codicon.arrowRight),
+					label: localize('browser.goTo', 'Go to {0}', trimmed),
+					iconClass: ThemeIcon.asClassName(Codicon.arrowRight)
 				});
 			}
 		}
@@ -547,7 +567,7 @@ export class BrowserUrlBarWidget extends Disposable {
 			id: s.id,
 			label: s.label,
 			description: s.description,
-			apply: s.apply,
+			apply: s.apply
 		};
 		if (s.iconPath) {
 			item.iconPath = s.iconPath;
@@ -592,7 +612,7 @@ export class BrowserUrlBarWidget extends Disposable {
 		picker.anchor = this.element;
 		picker.anchorPosition = 'overlay';
 		// Put a cap on the string length used for filtering to avoid performance issues.
-		picker.filterValue = (filter) => filter.substring(0, 1000);
+		picker.filterValue = filter => filter.substring(0, 1000);
 		if (initial !== undefined) {
 			picker.value = initial.value;
 			picker.valueSelection = initial.selection;
@@ -617,15 +637,17 @@ export class BrowserUrlBarWidget extends Disposable {
 		// so it runs first on picker close. `CancellationTokenSource.dispose()`
 		// only releases internal state — it does NOT cancel — so without this,
 		// in-flight provider requests would keep running after the picker is gone.
-		disposables.add(toDisposable(() => {
-			for (const state of providerStates.values()) {
-				state.cts.value?.cancel();
-			}
-		}));
+		disposables.add(
+			toDisposable(() => {
+				for (const state of providerStates.values()) {
+					state.cts.value?.cancel();
+				}
+			})
+		);
 		for (const provider of this._suggestionProviders) {
 			providerStates.set(provider, {
 				suggestions: [],
-				cts: disposables.add(new MutableDisposable<CancellationTokenSource>()),
+				cts: disposables.add(new MutableDisposable<CancellationTokenSource>())
 			});
 		}
 
@@ -663,7 +685,7 @@ export class BrowserUrlBarWidget extends Disposable {
 						type: 'separator',
 						label: provider.label,
 						description: provider.description,
-						buttons: provider.actions,
+						buttons: provider.actions
 					});
 				}
 				for (const s of state.suggestions) {
@@ -678,9 +700,8 @@ export class BrowserUrlBarWidget extends Disposable {
 			// refresh; otherwise (typing, or the prior item disappeared) fall back
 			// to the first default item, or to nothing when there are none.
 			const defaultActive = defaultItems.find((i): i is IUrlPickerItem => i.type !== 'separator');
-			const restored = previousActiveId !== undefined
-				? items.find((i): i is IUrlPickerItem => i.type !== 'separator' && i.id === previousActiveId)
-				: undefined;
+			const restored =
+				previousActiveId !== undefined ? items.find((i): i is IUrlPickerItem => i.type !== 'separator' && i.id === previousActiveId) : undefined;
 			const active = restored ?? defaultActive;
 			if (picker.activeItems[0] !== active || picker.activeItems.length !== (active ? 1 : 0)) {
 				picker.activeItems = active ? [active] : [];
@@ -706,7 +727,9 @@ export class BrowserUrlBarWidget extends Disposable {
 					state.suggestions = results;
 					renderScheduler.schedule();
 				},
-				() => { /* keep prior cached suggestions on error */ }
+				() => {
+					/* keep prior cached suggestions on error */
+				}
 			);
 		};
 
@@ -730,29 +753,33 @@ export class BrowserUrlBarWidget extends Disposable {
 		// Capture the picker's selection just before it hides so we can restore it
 		// on the display when focus returns there (e.g. Escape).
 		let selectionAtHide: { start: number; end: number; direction: 'forward' | 'backward' } | undefined;
-		disposables.add(picker.onWillHide(() => {
-			const active = this._urlDisplay.ownerDocument.activeElement;
-			if (isHTMLInputElement(active) && active.selectionStart !== null && active.selectionEnd !== null) {
-				selectionAtHide = {
-					start: active.selectionStart,
-					end: active.selectionEnd,
-					direction: active.selectionDirection === 'backward' ? 'backward' : 'forward',
-				};
-			}
-		}));
-		disposables.add(picker.onDidChangeValue(value => {
-			if (!this._isSettingPickerValue) {
-				this._pickerEdited = true;
-			}
-			currentValue = value;
-			renderScheduler.cancel();
-			render(false);
-			refreshAllProviders();
-			// Mirror the picker's typed value into the display continuously,
-			// running URL renderers so decorations stay live. The picker is
-			// the source of truth while it's open.
-			this._renderUrl(value);
-		}));
+		disposables.add(
+			picker.onWillHide(() => {
+				const active = this._urlDisplay.ownerDocument.activeElement;
+				if (isHTMLInputElement(active) && active.selectionStart !== null && active.selectionEnd !== null) {
+					selectionAtHide = {
+						start: active.selectionStart,
+						end: active.selectionEnd,
+						direction: active.selectionDirection === 'backward' ? 'backward' : 'forward'
+					};
+				}
+			})
+		);
+		disposables.add(
+			picker.onDidChangeValue(value => {
+				if (!this._isSettingPickerValue) {
+					this._pickerEdited = true;
+				}
+				currentValue = value;
+				renderScheduler.cancel();
+				render(false);
+				refreshAllProviders();
+				// Mirror the picker's typed value into the display continuously,
+				// running URL renderers so decorations stay live. The picker is
+				// the source of truth while it's open.
+				this._renderUrl(value);
+			})
+		);
 
 		// Mount provider-contributed picker actions.
 		// Re-build buttons whenever any provider reports a state change so
@@ -781,83 +808,92 @@ export class BrowserUrlBarWidget extends Disposable {
 		// "let the canonical URL stand" (action ran — either a navigation
 		// preemptively rendered the destination, or a button mutated state).
 		let actionTaken = false;
-		disposables.add(picker.onDidTriggerButton(button => {
-			actionTaken = true;
-			const action = button as IBrowserUrlPickerAction;
-			const input = this._host.input;
-			if (typeof action.run === 'function' && input) {
-				void Promise.resolve(action.run(input));
-			}
-		}));
+		disposables.add(
+			picker.onDidTriggerButton(button => {
+				actionTaken = true;
+				const action = button as IBrowserUrlPickerAction;
+				const input = this._host.input;
+				if (typeof action.run === 'function' && input) {
+					void Promise.resolve(action.run(input));
+				}
+			})
+		);
 
 		// Per-item button. We attached the IBrowserUrlSuggestionAction directly
 		// as the picker button, so the event hands it back to us by reference.
 		// Unlike onDidTriggerButton this does NOT count as "the user accepted the suggestion"
 		// — the picker stays open and the action runs in-place.
-		disposables.add(picker.onDidTriggerItemButton(({ button }) => {
-			const action = button as IBrowserUrlSuggestionAction;
-			const input = this._host.input;
-			if (typeof action.run === 'function' && input) {
-				void Promise.resolve(action.run(input));
-			}
-		}));
+		disposables.add(
+			picker.onDidTriggerItemButton(({ button }) => {
+				const action = button as IBrowserUrlSuggestionAction;
+				const input = this._host.input;
+				if (typeof action.run === 'function' && input) {
+					void Promise.resolve(action.run(input));
+				}
+			})
+		);
 		// Per-group separator button. Routed the same way as per-item buttons
 		// (the IBrowserUrlSuggestionAction was attached directly to the separator).
-		disposables.add(picker.onDidTriggerSeparatorButton(({ button }) => {
-			const action = button as IBrowserUrlSuggestionAction;
-			const input = this._host.input;
-			if (typeof action.run === 'function' && input) {
-				void Promise.resolve(action.run(input));
-			}
-		}));
-		disposables.add(picker.onDidAccept(() => {
-			actionTaken = true;
-			const active = picker.activeItems[0];
-			const fallbackUrl = picker.value;
-			const input = this._host.input;
-			picker.hide();
-			if (active?.apply) {
-				if (input) {
-					void Promise.resolve(active.apply(input));
+		disposables.add(
+			picker.onDidTriggerSeparatorButton(({ button }) => {
+				const action = button as IBrowserUrlSuggestionAction;
+				const input = this._host.input;
+				if (typeof action.run === 'function' && input) {
+					void Promise.resolve(action.run(input));
 				}
-				return;
-			}
-			this._navigateText(active?.id ?? fallbackUrl);
-		}));
-		disposables.add(picker.onDidHide(({ reason }) => {
-			this._urlDisplay.style.visibility = '';
-			// Decide whether to keep the user in the URL bar (refocus the
-			// display so they can keep editing) or release it. We only keep
-			// it for a plain dismissal (e.g. Escape): not when an action ran
-			// (navigation/button), not when the user focused elsewhere
-			// (Blur), and not when another picker took over (replaced).
-			const replaced = this._quickInputService.currentQuickInput !== undefined
-				&& this._quickInputService.currentQuickInput !== picker;
-			const refocusDisplay = !actionTaken && reason !== QuickInputHideReason.Blur && !replaced;
+			})
+		);
+		disposables.add(
+			picker.onDidAccept(() => {
+				actionTaken = true;
+				const active = picker.activeItems[0];
+				const fallbackUrl = picker.value;
+				const input = this._host.input;
+				picker.hide();
+				if (active?.apply) {
+					if (input) {
+						void Promise.resolve(active.apply(input));
+					}
+					return;
+				}
+				this._navigateText(active?.id ?? fallbackUrl);
+			})
+		);
+		disposables.add(
+			picker.onDidHide(({ reason }) => {
+				this._urlDisplay.style.visibility = '';
+				// Decide whether to keep the user in the URL bar (refocus the
+				// display so they can keep editing) or release it. We only keep
+				// it for a plain dismissal (e.g. Escape): not when an action ran
+				// (navigation/button), not when the user focused elsewhere
+				// (Blur), and not when another picker took over (replaced).
+				const replaced = this._quickInputService.currentQuickInput !== undefined && this._quickInputService.currentQuickInput !== picker;
+				const refocusDisplay = !actionTaken && reason !== QuickInputHideReason.Blur && !replaced;
 
-			if (refocusDisplay) {
-				// Preserve the in-progress edit + caret/selection so the
-				// user can continue typing in the display.
-				this._urlDisplay.focus();
-				if (selectionAtHide !== undefined) {
-					this._setSelection(selectionAtHide.start, selectionAtHide.end, selectionAtHide.direction);
+				if (refocusDisplay) {
+					// Preserve the in-progress edit + caret/selection so the
+					// user can continue typing in the display.
+					this._urlDisplay.focus();
+					if (selectionAtHide !== undefined) {
+						this._setSelection(selectionAtHide.start, selectionAtHide.end, selectionAtHide.direction);
+					}
+				} else {
+					// The URL bar is being released — always show the canonical
+					// URL (run renderers) so any in-progress mirror text doesn't
+					// linger after focus has moved away.
+					this._renderUrl();
+					if (actionTaken) {
+						// Move focus to the browser content so the user can
+						// interact with the page.
+						this._host.ensureBrowserFocus();
+					}
 				}
-			} else {
-				// The URL bar is being released — always show the canonical
-				// URL (run renderers) so any in-progress mirror text doesn't
-				// linger after focus has moved away.
-				this._renderUrl();
-				if (actionTaken) {
-					// Move focus to the browser content so the user can
-					// interact with the page.
-					this._host.ensureBrowserFocus();
-				}
-			}
-			disposables.dispose();
-			this._pickerEdited = false;
-			this._isSettingPickerValue = false;
-			this._picker.clear();
-		}));
+				disposables.dispose();
+				this._pickerEdited = false;
+				this._isSettingPickerValue = false;
+				this._picker.clear();
+			})
+		);
 		disposables.add(picker);
 
 		this._picker.value = picker;

@@ -24,21 +24,25 @@ export class PathExecutableCache implements vscode.Disposable {
 	private readonly _windowsExecutableExtensionsCache: WindowsExecutableExtensionsCache | undefined;
 	private _cachedExes: Map<string, Set<ICompletionResource> | undefined> = new Map();
 
-	private _inProgressRequest: {
-		env: ITerminalEnvironment;
-		shellType: TerminalShellType | undefined;
-		promise: Promise<IExecutablesInPath | undefined>;
-	} | undefined;
+	private _inProgressRequest:
+		| {
+				env: ITerminalEnvironment;
+				shellType: TerminalShellType | undefined;
+				promise: Promise<IExecutablesInPath | undefined>;
+		  }
+		| undefined;
 
 	constructor() {
 		if (isWindows) {
 			this._windowsExecutableExtensionsCache = new WindowsExecutableExtensionsCache(this._getConfiguredWindowsExecutableExtensions());
-			this._disposables.push(vscode.workspace.onDidChangeConfiguration(e => {
-				if (e.affectsConfiguration(SettingsIds.CachedWindowsExecutableExtensions)) {
-					this._windowsExecutableExtensionsCache?.update(this._getConfiguredWindowsExecutableExtensions());
-					this._cachedExes.clear();
-				}
-			}));
+			this._disposables.push(
+				vscode.workspace.onDidChangeConfiguration(e => {
+					if (e.affectsConfiguration(SettingsIds.CachedWindowsExecutableExtensions)) {
+						this._windowsExecutableExtensionsCache?.update(this._getConfiguredWindowsExecutableExtensions());
+						this._cachedExes.clear();
+					}
+				})
+			);
 		}
 	}
 
@@ -57,10 +61,7 @@ export class PathExecutableCache implements vscode.Disposable {
 	}
 
 	async getExecutablesInPath(env: ITerminalEnvironment = process.env, shellType?: TerminalShellType): Promise<IExecutablesInPath | undefined> {
-		if (this._inProgressRequest &&
-			this._inProgressRequest.env === env &&
-			this._inProgressRequest.shellType === shellType
-		) {
+		if (this._inProgressRequest && this._inProgressRequest.env === env && this._inProgressRequest.shellType === shellType) {
 			return this._inProgressRequest.promise;
 		}
 
@@ -69,7 +70,7 @@ export class PathExecutableCache implements vscode.Disposable {
 		this._inProgressRequest = {
 			env,
 			shellType,
-			promise,
+			promise
 		};
 
 		await promise;
@@ -153,7 +154,10 @@ export class PathExecutableCache implements vscode.Disposable {
 
 	private async _getExecutablesInSinglePath(path: string, pathSeparator: string, labels: Set<string>): Promise<Set<ICompletionResource> | undefined> {
 		try {
-			const dirExists = await fs.stat(path).then(stat => stat.isDirectory()).catch(() => false);
+			const dirExists = await fs
+				.stat(path)
+				.then(stat => stat.isDirectory())
+				.catch(() => false);
 			if (!dirExists) {
 				return undefined;
 			}
@@ -162,55 +166,57 @@ export class PathExecutableCache implements vscode.Disposable {
 			const files = await vscode.workspace.fs.readDirectory(fileResource);
 			const windowsExecutableExtensions = this._windowsExecutableExtensionsCache?.getExtensions();
 			await Promise.all(
-				files.map(([file, fileType]) => (async () => {
-					let kind: vscode.TerminalCompletionItemKind | undefined;
-					let formattedPath: string | undefined;
-					const resource = vscode.Uri.joinPath(fileResource, file);
+				files.map(([file, fileType]) =>
+					(async () => {
+						let kind: vscode.TerminalCompletionItemKind | undefined;
+						let formattedPath: string | undefined;
+						const resource = vscode.Uri.joinPath(fileResource, file);
 
-					// Skip unknown or directory file types early
-					if (fileType === vscode.FileType.Unknown || fileType === vscode.FileType.Directory) {
-						return;
-					}
+						// Skip unknown or directory file types early
+						if (fileType === vscode.FileType.Unknown || fileType === vscode.FileType.Directory) {
+							return;
+						}
 
-					try {
-						const lstat = await fs.lstat(resource.fsPath);
-						if (lstat.isSymbolicLink()) {
-							try {
-								const symlinkRealPath = await fs.realpath(resource.fsPath);
-								const isExec = await isExecutable(symlinkRealPath, windowsExecutableExtensions);
-								if (!isExec) {
+						try {
+							const lstat = await fs.lstat(resource.fsPath);
+							if (lstat.isSymbolicLink()) {
+								try {
+									const symlinkRealPath = await fs.realpath(resource.fsPath);
+									const isExec = await isExecutable(symlinkRealPath, windowsExecutableExtensions);
+									if (!isExec) {
+										return;
+									}
+									kind = vscode.TerminalCompletionItemKind.Method;
+									formattedPath = `${resource.fsPath} -> ${symlinkRealPath}`;
+								} catch {
 									return;
 								}
-								kind = vscode.TerminalCompletionItemKind.Method;
-								formattedPath = `${resource.fsPath} -> ${symlinkRealPath}`;
-							} catch {
-								return;
 							}
+						} catch {
+							// Ignore errors for unreadable files
+							return;
 						}
-					} catch {
-						// Ignore errors for unreadable files
-						return;
-					}
 
-					formattedPath = formattedPath ?? getFriendlyResourcePath(resource, pathSeparator);
+						formattedPath = formattedPath ?? getFriendlyResourcePath(resource, pathSeparator);
 
-					// Check if already added or not executable
-					if (labels.has(file)) {
-						return;
-					}
+						// Check if already added or not executable
+						if (labels.has(file)) {
+							return;
+						}
 
-					const isExec = kind === vscode.TerminalCompletionItemKind.Method || await isExecutable(resource.fsPath, windowsExecutableExtensions);
-					if (!isExec) {
-						return;
-					}
+						const isExec = kind === vscode.TerminalCompletionItemKind.Method || (await isExecutable(resource.fsPath, windowsExecutableExtensions));
+						if (!isExec) {
+							return;
+						}
 
-					result.add({
-						label: file,
-						documentation: formattedPath,
-						kind: kind ?? vscode.TerminalCompletionItemKind.Method
-					});
-					labels.add(file);
-				})())
+						result.add({
+							label: file,
+							documentation: formattedPath,
+							kind: kind ?? vscode.TerminalCompletionItemKind.Method
+						});
+						labels.add(file);
+					})()
+				)
 			);
 			return result;
 		} catch (e) {

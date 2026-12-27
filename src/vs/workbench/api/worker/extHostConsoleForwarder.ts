@@ -8,11 +8,7 @@ import { IExtHostInitDataService } from '../common/extHostInitDataService.js';
 import { IExtHostRpcService } from '../common/extHostRpcService.js';
 
 export class ExtHostConsoleForwarder extends AbstractExtHostConsoleForwarder {
-
-	constructor(
-		@IExtHostRpcService extHostRpc: IExtHostRpcService,
-		@IExtHostInitDataService initData: IExtHostInitDataService,
-	) {
+	constructor(@IExtHostRpcService extHostRpc: IExtHostRpcService, @IExtHostInitDataService initData: IExtHostInitDataService) {
 		super(extHostRpc, initData);
 	}
 

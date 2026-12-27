@@ -11,7 +11,6 @@ interface IQuickInputElementInfo {
 }
 
 export class QuickInput {
-
 	private static QUICK_INPUT = '.quick-input-widget';
 	private static QUICK_INPUT_INPUT = `${QuickInput.QUICK_INPUT} .quick-input-box input`;
 	private static QUICK_INPUT_ROW = `${QuickInput.QUICK_INPUT} .quick-input-list .monaco-list-row`;
@@ -24,7 +23,7 @@ export class QuickInput {
 	private static MODAL_DIALOG = '.monaco-dialog-box';
 	private static PROXY_LOGIN_DIALOG_TEXT = 'Proxy Authentication Required';
 
-	constructor(private code: Code) { }
+	constructor(private code: Code) {}
 
 	async waitForQuickInputOpened(retryCount?: number): Promise<void> {
 		await this.code.waitForActiveElement(QuickInput.QUICK_INPUT_INPUT, retryCount);
@@ -58,9 +57,16 @@ export class QuickInput {
 	 */
 	async waitForNoProxyLoginDialog(): Promise<void> {
 		try {
-			await this.code.waitForElements(QuickInput.MODAL_DIALOG, false, dialogs => !dialogs.some(dialog => dialog.textContent.includes(QuickInput.PROXY_LOGIN_DIALOG_TEXT)), 100);
+			await this.code.waitForElements(
+				QuickInput.MODAL_DIALOG,
+				false,
+				dialogs => !dialogs.some(dialog => dialog.textContent.includes(QuickInput.PROXY_LOGIN_DIALOG_TEXT)),
+				100
+			);
 		} catch {
-			throw new Error(`A '${QuickInput.PROXY_LOGIN_DIALOG_TEXT}' dialog is still open after 10 seconds, so Escape would cancel it instead of closing the quick input`);
+			throw new Error(
+				`A '${QuickInput.PROXY_LOGIN_DIALOG_TEXT}' dialog is still open after 10 seconds, so Escape would cancel it instead of closing the quick input`
+			);
 		}
 	}
 
@@ -75,7 +81,7 @@ export class QuickInput {
 	async selectQuickInputElement(index: number, keepOpen?: boolean): Promise<void> {
 		await this.waitForQuickInputOpened();
 		for (let from = 0; from < index; from++) {
-			await this.code.dispatchKeybinding('down', async () => { });
+			await this.code.dispatchKeybinding('down', async () => {});
 		}
 		await this.code.dispatchKeybinding('enter', async () => {
 			if (!keepOpen) {

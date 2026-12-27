@@ -117,7 +117,6 @@ interface IMarkdownPartCodeBlockInfo extends IChatCodeBlockInfo {
 }
 
 export class ChatMarkdownContentPart extends Disposable implements IChatContentPart {
-
 	private static ID_POOL = 0;
 
 	readonly codeblocksPartId = String(++ChatMarkdownContentPart.ID_POOL);
@@ -135,7 +134,9 @@ export class ChatMarkdownContentPart extends Disposable implements IChatContentP
 	readonly onDidChangeDiff: Event<IChatContentPartDiffData> = this._onDidChangeDiff.event;
 	private _diffData: IChatContentPartDiffData | undefined;
 	/** The latest aggregated edit-pill diff, available even when it was emitted during construction. */
-	get diffData(): IChatContentPartDiffData | undefined { return this._diffData; }
+	get diffData(): IChatContentPartDiffData | undefined {
+		return this._diffData;
+	}
 
 	private readonly _onDidFinishRendering = this._register(new Emitter<void>());
 	readonly onDidFinishRendering: Event<void> = this._onDidFinishRendering.event;
@@ -143,7 +144,9 @@ export class ChatMarkdownContentPart extends Disposable implements IChatContentP
 	private readonly _onDidChangeCodeblocks = this._register(new Emitter<void>());
 	readonly onDidChangeCodeblocks: Event<void> = this._onDidChangeCodeblocks.event;
 
-	private readonly allRefs: IDisposableReference<CodeBlockPart | ChatOutputCodeBlockPart | ChatHtmlPreviewPart | IChatNativeComponentsPart | CollapsedCodeBlock | MarkdownDiffBlockPart>[] = [];
+	private readonly allRefs: IDisposableReference<
+		CodeBlockPart | ChatOutputCodeBlockPart | ChatHtmlPreviewPart | IChatNativeComponentsPart | CollapsedCodeBlock | MarkdownDiffBlockPart
+	>[] = [];
 	/** The native components parts of the current render, by reuse key. They are also in {@link allRefs}. */
 	private readonly nativeComponentsRefs = new Map<string, IDisposableReference<IChatNativeComponentsPart>>();
 
@@ -175,7 +178,7 @@ export class ChatMarkdownContentPart extends Disposable implements IChatContentP
 		@IChatOutputRendererService private readonly chatOutputRendererService: IChatOutputRendererService,
 		@IChatSessionsService private readonly chatSessionsService: IChatSessionsService,
 		@IChatImageCarouselService private readonly chatImageCarouselService: IChatImageCarouselService,
-		@IOpenerService private readonly openerService: IOpenerService,
+		@IOpenerService private readonly openerService: IOpenerService
 	) {
 		super();
 
@@ -205,7 +208,7 @@ export class ChatMarkdownContentPart extends Disposable implements IChatContentP
 		if (incrementalRenderingEnabled && isResponseVM(element) && fillInIncompleteTokens && !element.isComplete) {
 			this._incrementalMorpher = this._register(instantiationService.createInstance(IncrementalDOMMorpher, this.domNode));
 			this._register(this._incrementalMorpher.onDidDrain(() => this._onDidFinishRendering.fire()));
-			this._incrementalMorpher.setRenderCallback((newMd) => {
+			this._incrementalMorpher.setRenderCallback(newMd => {
 				// Temporarily swap this.markdown to the buffered content
 				// for renderMarkdown(), then restore it. The morpher may
 				// render a subset of the full markdown (word/paragraph
@@ -272,9 +275,11 @@ export class ChatMarkdownContentPart extends Disposable implements IChatContentP
 			const renderMath = enableMath && !content.supportHtml && !(content.isTrusted && /<span/i.test(content.value));
 			const hasMath = renderMath && content.value.includes('$');
 			const markedExtensions: MarkedExtension[] = hasMath
-				? coalesce([MarkedKatexSupport.getExtension(dom.getWindow(context.container), {
-					throwOnError: false
-				})])
+				? coalesce([
+						MarkedKatexSupport.getExtension(dom.getWindow(context.container), {
+							throwOnError: false
+						})
+					])
 				: [];
 			if (hasMath && markedExtensions.length === 0) {
 				MarkedKatexSupport.loadExtension(dom.getWindow(context.container))
@@ -290,17 +295,19 @@ export class ChatMarkdownContentPart extends Disposable implements IChatContentP
 			let blockquoteDepth = 0;
 			if (isRequestVM(element)) {
 				markedExtensions.push({
-					extensions: [{
-						name: 'blockquote',
-						renderer(token) {
-							blockquoteDepth++;
-							try {
-								return this.parser.renderer.blockquote(token as Tokens.Blockquote);
-							} finally {
-								blockquoteDepth--;
+					extensions: [
+						{
+							name: 'blockquote',
+							renderer(token) {
+								blockquoteDepth++;
+								try {
+									return this.parser.renderer.blockquote(token as Tokens.Blockquote);
+								} finally {
+									blockquoteDepth--;
+								}
 							}
-						},
-					}],
+						}
+					]
 				});
 			}
 
@@ -308,7 +315,7 @@ export class ChatMarkdownContentPart extends Disposable implements IChatContentP
 			// (which matches typical expectations but isn't "proper" in markdown)
 			const markedOpts: MarkdownRendererMarkedOptions = {
 				gfm: true,
-				breaks: true,
+				breaks: true
 			};
 
 			const configuredUriTransformer = markdownRenderOptions?.transformUri;
@@ -316,249 +323,345 @@ export class ChatMarkdownContentPart extends Disposable implements IChatContentP
 			const resolveUri = (href: string, kind: 'link' | 'image') => this.chatSessionsService.resolveChatResponseUri(element.sessionResource, href, kind);
 			const transformUri = isResponseVM(element)
 				? (href: string, kind: 'link' | 'image') => {
-					const mapped = resolveUri(configuredUriTransformer?.(href, kind) ?? href, kind);
-					const file = kind === 'image' ? getChatMarkdownImageFile(this.markdown.content, mapped, target => resolveUri(target, kind)) : undefined;
-					if (file) {
-						fileImages.add(file);
+						const mapped = resolveUri(configuredUriTransformer?.(href, kind) ?? href, kind);
+						const file = kind === 'image' ? getChatMarkdownImageFile(this.markdown.content, mapped, target => resolveUri(target, kind)) : undefined;
+						if (file) {
+							fileImages.add(file);
+						}
+						return mapped;
 					}
-					return mapped;
-				}
 				: configuredUriTransformer;
-			const result = store.add(renderer.render(this.markdown.content, {
-				fillInIncompleteTokens,
-				codeBlockRendererSync: (languageId, text, raw) => {
-					const isCodeBlockComplete = !isResponseVM(context.element) || context.element.isComplete || !raw || codeblockHasClosingBackticks(raw);
-					const hasChatOutputRenderer = !!languageId
-						&& this.chatOutputRendererService.hasCodeBlockRenderer(languageId);
-					if ((!text || (isResponseVM(element) && text.startsWith('<vscode_codeblock_uri') && !text.includes('\n')))
-						&& !isCodeBlockComplete
-						&& !hasChatOutputRenderer) {
-						const hideEmptyCodeblock = $('div');
-						hideEmptyCodeblock.style.display = 'none';
-						return hideEmptyCodeblock;
-					}
-					if (languageId === 'diff' && raw && this.rendererOptions.allowInlineDiffs) {
-						const match = raw.match(/^```diff:(\w+)/);
-						if (match && isResponseVM(context.element)) {
-							const actualLanguageId = match[1];
-							const codeBlockUri = extractCodeblockUrisFromText(text);
-							const { before, after } = parseUnifiedDiff(codeBlockUri?.textWithoutResult ?? text);
-							const diffData: IMarkdownDiffBlockData = {
-								element: context.element,
-								codeBlockIndex: globalCodeBlockIndexStart++,
-								languageId: actualLanguageId,
-								beforeContent: before,
-								afterContent: after,
-								codeBlockResource: codeBlockUri?.uri,
-								isReadOnly: true,
-								horizontalPadding: this.rendererOptions.horizontalPadding,
-							};
-							const diffPart = this.instantiationService.createInstance(MarkdownDiffBlockPart, diffData, context.diffEditorPool, context.currentWidth.get());
-							const ref: IDisposableReference<MarkdownDiffBlockPart> = {
-								object: diffPart,
-								isStale: () => false,
-								dispose: () => diffPart.dispose()
-							};
-							this.allRefs.push(ref);
-							store.add(ref);
-							return diffPart.element;
-						}
-					}
-					if (languageId === 'vscode-extensions') {
-						const chatExtensions = store.add(instantiationService.createInstance(ChatExtensionsContentPart, { kind: 'extensions', extensions: text.split(',') }));
-						return chatExtensions.domNode;
-					}
-					const globalIndex = globalCodeBlockIndexStart++;
-					let codeBlockText = text;
-					const extractedVulns = extractVulnerabilitiesFromText(text);
-					codeBlockText = fixCodeText(extractedVulns.newText, languageId);
-					const vulns = extractedVulns.vulnerabilities;
-
-					let codemapperUri: URI | undefined;
-					let isEdit: boolean | undefined;
-					const inlineCodeblockUri = isResponseVM(element) && !this.markdown.codeblockUri ? extractCodeblockUrisFromText(codeBlockText) : undefined;
-					const codeblockUri = isResponseVM(element) ? this.markdown.codeblockUri ?? inlineCodeblockUri : undefined;
-					if (codeblockUri) {
-						codemapperUri = codeblockUri.uri;
-						isEdit = codeblockUri.isEdit;
-						codeBlockText = inlineCodeblockUri?.textWithoutResult ?? codeBlockText;
-					}
-
-					const hideToolbar = isResponseVM(element) && element.errorDetails?.responseIsFiltered;
-					const renderOptions = {
-						...this.rendererOptions.codeBlockRenderOptions,
-					};
-					if (hideToolbar !== undefined) {
-						renderOptions.hideToolbar = hideToolbar;
-					}
-					if (blockquoteDepth) {
-						renderOptions.reserveWidth = (renderOptions.reserveWidth ?? 0) + blockquoteDepth * BLOCKQUOTE_HORIZONTAL_INSET;
-					}
-					const codeBlockInfo: ICodeBlockData = { languageId, text: codeBlockText, codeBlockIndex: globalIndex, element, parentContextKeyService: contextKeyService, vulns, codemapperUri, renderOptions, chatSessionResource: element.sessionResource };
-					const baseCodeBlockInfo = {
-						ownerMarkdownPartId: this.codeblocksPartId,
-						codeBlockIndex: globalIndex,
-						elementId: element.id,
-						chatSessionResource: element.sessionResource,
-						languageId,
-						editDeltaInfo: EditDeltaInfo.fromText(text),
-					};
-
-					if (element.isCompleteAddedRequest || !codemapperUri || !isEdit) {
-						if (this.rendererOptions.renderHtmlPreviews && isResponseVM(element) && !hideToolbar
-							&& !codemapperUri && isHtmlPreviewCodeBlock(languageId, raw)) {
-							const reuseKey = CodeBlockPart.poolKey(element.id, globalIndex);
-							let ref = reusableHtmlPreviewRefs.get(reuseKey);
-							if (ref?.object.hasSameContent(codeBlockText)) {
-								reusableHtmlPreviewRefs.delete(reuseKey);
-							} else {
-								const preview = this.instantiationService.createInstance(ChatHtmlPreviewPart, codeBlockInfo, context, this.editorPool, () => this._onDidChangeHeight.fire());
-								ref = { object: preview, isStale: () => false, dispose: () => preview.dispose() };
+			const result = store.add(
+				renderer.render(
+					this.markdown.content,
+					{
+						fillInIncompleteTokens,
+						codeBlockRendererSync: (languageId, text, raw) => {
+							const isCodeBlockComplete =
+								!isResponseVM(context.element) || context.element.isComplete || !raw || codeblockHasClosingBackticks(raw);
+							const hasChatOutputRenderer = !!languageId && this.chatOutputRendererService.hasCodeBlockRenderer(languageId);
+							if (
+								(!text || (isResponseVM(element) && text.startsWith('<vscode_codeblock_uri') && !text.includes('\n'))) &&
+								!isCodeBlockComplete &&
+								!hasChatOutputRenderer
+							) {
+								const hideEmptyCodeblock = $('div');
+								hideEmptyCodeblock.style.display = 'none';
+								return hideEmptyCodeblock;
 							}
-							this.allRefs.push(ref);
-							store.add(ref);
-							const preview = ref.object;
-							this._codeblocks.push({
-								...baseCodeBlockInfo,
-								codemapperUri: undefined,
-								isStreamingEdit: false,
-								get uri() { return preview.uri; },
-								get isFocused() { return preview.isFocused; },
-								focus() { preview.focus(); },
-								reveal() { return preview.reveal(); },
-							});
-							return preview.element;
-						}
-
-						// Work presentations and native components render as parts that show either a visual or its source.
-						const rendersRichBlocks = isResponseVM(element) && !hideToolbar && !codemapperUri;
-						const workPresentations = rendersRichBlocks ? this.rendererOptions.workPresentations : undefined;
-						const nativeComponents = rendersRichBlocks ? this.rendererOptions.nativeComponents : undefined;
-						const nativeComponentsFenceInfo = nativeComponents && getNativeComponentsFenceInfo(languageId, raw);
-						const onDidChangeHeight = () => this._onDidChangeHeight.fire();
-						const richBlock = workPresentations && isWorkPresentationCodeBlock(languageId, raw)
-							? { fenceInfo: WORK_PRESENTATION_LANGUAGE_ID, createPart: () => workPresentations.createPart(this.instantiationService, codeBlockInfo, context, this.editorPool, onDidChangeHeight) }
-							: nativeComponents && nativeComponentsFenceInfo !== undefined
-								? { fenceInfo: nativeComponentsFenceInfo, createPart: () => nativeComponents.createPart(this.instantiationService, codeBlockInfo, nativeComponentsFenceInfo, context, this.editorPool, onDidChangeHeight) }
-								: undefined;
-						if (richBlock) {
-							const reuseKey = CodeBlockPart.poolKey(element.id, globalIndex);
-							let ref = reusableNativeComponentsRefs.get(reuseKey);
-							if (ref?.object.hasSameContent(codeBlockText, richBlock.fenceInfo)) {
-								reusableNativeComponentsRefs.delete(reuseKey);
-							} else {
-								const part = richBlock.createPart();
-								ref = { object: part, isStale: () => false, dispose: () => part.dispose() };
+							if (languageId === 'diff' && raw && this.rendererOptions.allowInlineDiffs) {
+								const match = raw.match(/^```diff:(\w+)/);
+								if (match && isResponseVM(context.element)) {
+									const actualLanguageId = match[1];
+									const codeBlockUri = extractCodeblockUrisFromText(text);
+									const { before, after } = parseUnifiedDiff(codeBlockUri?.textWithoutResult ?? text);
+									const diffData: IMarkdownDiffBlockData = {
+										element: context.element,
+										codeBlockIndex: globalCodeBlockIndexStart++,
+										languageId: actualLanguageId,
+										beforeContent: before,
+										afterContent: after,
+										codeBlockResource: codeBlockUri?.uri,
+										isReadOnly: true,
+										horizontalPadding: this.rendererOptions.horizontalPadding
+									};
+									const diffPart = this.instantiationService.createInstance(
+										MarkdownDiffBlockPart,
+										diffData,
+										context.diffEditorPool,
+										context.currentWidth.get()
+									);
+									const ref: IDisposableReference<MarkdownDiffBlockPart> = {
+										object: diffPart,
+										isStale: () => false,
+										dispose: () => diffPart.dispose()
+									};
+									this.allRefs.push(ref);
+									store.add(ref);
+									return diffPart.element;
+								}
 							}
-							this.nativeComponentsRefs.set(reuseKey, ref);
-							this.allRefs.push(ref);
-							store.add(ref);
-							const part = ref.object;
-							this._codeblocks.push({
-								...baseCodeBlockInfo,
-								codemapperUri: undefined,
-								isStreamingEdit: false,
-								get uri() { return part.uri; },
-								get isFocused() { return part.isFocused; },
-								focus() { part.focus(); },
-								reveal() { return part.reveal(); },
-							});
-							return part.element;
-						}
+							if (languageId === 'vscode-extensions') {
+								const chatExtensions = store.add(
+									instantiationService.createInstance(ChatExtensionsContentPart, { kind: 'extensions', extensions: text.split(',') })
+								);
+								return chatExtensions.domNode;
+							}
+							const globalIndex = globalCodeBlockIndexStart++;
+							let codeBlockText = text;
+							const extractedVulns = extractVulnerabilitiesFromText(text);
+							codeBlockText = fixCodeText(extractedVulns.newText, languageId);
+							const vulns = extractedVulns.vulnerabilities;
 
-						if (hasChatOutputRenderer) {
-							const ref = this.renderChatOutputCodeBlock(languageId, codeBlockText, globalIndex, context, isCodeBlockComplete, reusableOutputCodeBlockRefs);
+							let codemapperUri: URI | undefined;
+							let isEdit: boolean | undefined;
+							const inlineCodeblockUri =
+								isResponseVM(element) && !this.markdown.codeblockUri ? extractCodeblockUrisFromText(codeBlockText) : undefined;
+							const codeblockUri = isResponseVM(element) ? (this.markdown.codeblockUri ?? inlineCodeblockUri) : undefined;
+							if (codeblockUri) {
+								codemapperUri = codeblockUri.uri;
+								isEdit = codeblockUri.isEdit;
+								codeBlockText = inlineCodeblockUri?.textWithoutResult ?? codeBlockText;
+							}
+
+							const hideToolbar = isResponseVM(element) && element.errorDetails?.responseIsFiltered;
+							const renderOptions = {
+								...this.rendererOptions.codeBlockRenderOptions
+							};
+							if (hideToolbar !== undefined) {
+								renderOptions.hideToolbar = hideToolbar;
+							}
+							if (blockquoteDepth) {
+								renderOptions.reserveWidth = (renderOptions.reserveWidth ?? 0) + blockquoteDepth * BLOCKQUOTE_HORIZONTAL_INSET;
+							}
+							const codeBlockInfo: ICodeBlockData = {
+								languageId,
+								text: codeBlockText,
+								codeBlockIndex: globalIndex,
+								element,
+								parentContextKeyService: contextKeyService,
+								vulns,
+								codemapperUri,
+								renderOptions,
+								chatSessionResource: element.sessionResource
+							};
+							const baseCodeBlockInfo = {
+								ownerMarkdownPartId: this.codeblocksPartId,
+								codeBlockIndex: globalIndex,
+								elementId: element.id,
+								chatSessionResource: element.sessionResource,
+								languageId,
+								editDeltaInfo: EditDeltaInfo.fromText(text)
+							};
+
+							if (element.isCompleteAddedRequest || !codemapperUri || !isEdit) {
+								if (
+									this.rendererOptions.renderHtmlPreviews &&
+									isResponseVM(element) &&
+									!hideToolbar &&
+									!codemapperUri &&
+									isHtmlPreviewCodeBlock(languageId, raw)
+								) {
+									const reuseKey = CodeBlockPart.poolKey(element.id, globalIndex);
+									let ref = reusableHtmlPreviewRefs.get(reuseKey);
+									if (ref?.object.hasSameContent(codeBlockText)) {
+										reusableHtmlPreviewRefs.delete(reuseKey);
+									} else {
+										const preview = this.instantiationService.createInstance(
+											ChatHtmlPreviewPart,
+											codeBlockInfo,
+											context,
+											this.editorPool,
+											() => this._onDidChangeHeight.fire()
+										);
+										ref = { object: preview, isStale: () => false, dispose: () => preview.dispose() };
+									}
+									this.allRefs.push(ref);
+									store.add(ref);
+									const preview = ref.object;
+									this._codeblocks.push({
+										...baseCodeBlockInfo,
+										codemapperUri: undefined,
+										isStreamingEdit: false,
+										get uri() {
+											return preview.uri;
+										},
+										get isFocused() {
+											return preview.isFocused;
+										},
+										focus() {
+											preview.focus();
+										},
+										reveal() {
+											return preview.reveal();
+										}
+									});
+									return preview.element;
+								}
+
+								// Work presentations and native components render as parts that show either a visual or its source.
+								const rendersRichBlocks = isResponseVM(element) && !hideToolbar && !codemapperUri;
+								const workPresentations = rendersRichBlocks ? this.rendererOptions.workPresentations : undefined;
+								const nativeComponents = rendersRichBlocks ? this.rendererOptions.nativeComponents : undefined;
+								const nativeComponentsFenceInfo = nativeComponents && getNativeComponentsFenceInfo(languageId, raw);
+								const onDidChangeHeight = () => this._onDidChangeHeight.fire();
+								const richBlock =
+									workPresentations && isWorkPresentationCodeBlock(languageId, raw)
+										? {
+												fenceInfo: WORK_PRESENTATION_LANGUAGE_ID,
+												createPart: () =>
+													workPresentations.createPart(
+														this.instantiationService,
+														codeBlockInfo,
+														context,
+														this.editorPool,
+														onDidChangeHeight
+													)
+											}
+										: nativeComponents && nativeComponentsFenceInfo !== undefined
+											? {
+													fenceInfo: nativeComponentsFenceInfo,
+													createPart: () =>
+														nativeComponents.createPart(
+															this.instantiationService,
+															codeBlockInfo,
+															nativeComponentsFenceInfo,
+															context,
+															this.editorPool,
+															onDidChangeHeight
+														)
+												}
+											: undefined;
+								if (richBlock) {
+									const reuseKey = CodeBlockPart.poolKey(element.id, globalIndex);
+									let ref = reusableNativeComponentsRefs.get(reuseKey);
+									if (ref?.object.hasSameContent(codeBlockText, richBlock.fenceInfo)) {
+										reusableNativeComponentsRefs.delete(reuseKey);
+									} else {
+										const part = richBlock.createPart();
+										ref = { object: part, isStale: () => false, dispose: () => part.dispose() };
+									}
+									this.nativeComponentsRefs.set(reuseKey, ref);
+									this.allRefs.push(ref);
+									store.add(ref);
+									const part = ref.object;
+									this._codeblocks.push({
+										...baseCodeBlockInfo,
+										codemapperUri: undefined,
+										isStreamingEdit: false,
+										get uri() {
+											return part.uri;
+										},
+										get isFocused() {
+											return part.isFocused;
+										},
+										focus() {
+											part.focus();
+										},
+										reveal() {
+											return part.reveal();
+										}
+									});
+									return part.element;
+								}
+
+								if (hasChatOutputRenderer) {
+									const ref = this.renderChatOutputCodeBlock(
+										languageId,
+										codeBlockText,
+										globalIndex,
+										context,
+										isCodeBlockComplete,
+										reusableOutputCodeBlockRefs
+									);
+									this._codeblocks.push({
+										...baseCodeBlockInfo,
+										codemapperUri: codeBlockInfo.codemapperUri,
+										isStreamingEdit: false,
+										get uri() {
+											return undefined;
+										},
+										focus() {
+											ref.object.focus();
+										}
+									});
+									store.add(ref);
+									return ref.object.element;
+								}
+
+								const ref = this.renderCodeBlock(codeBlockInfo, currentWidthDelegate());
+								this._codeblocks.push({
+									...baseCodeBlockInfo,
+									codemapperUri: codeBlockInfo.codemapperUri,
+									isStreamingEdit: false,
+									get uri() {
+										return ref.object.uri;
+									},
+									focus() {
+										ref.object.focus();
+									}
+								});
+								store.add(ref);
+								return ref.object.element;
+							}
+
+							const requestId = isRequestVM(element) ? element.id : element.requestId;
+							const ref = this.renderCodeBlockPill(element.sessionResource, requestId, inUndoStop, codemapperUri);
 							this._codeblocks.push({
 								...baseCodeBlockInfo,
-								codemapperUri: codeBlockInfo.codemapperUri,
-								isStreamingEdit: false,
+								codemapperUri,
+								isStreamingEdit: !isCodeBlockComplete,
 								get uri() {
 									return undefined;
 								},
 								focus() {
-									ref.object.focus();
-								},
+									return ref.object.element.focus();
+								}
 							});
 							store.add(ref);
 							return ref.object.element;
-						}
-
-						const ref = this.renderCodeBlock(codeBlockInfo, currentWidthDelegate());
-						this._codeblocks.push({
-							...baseCodeBlockInfo,
-							codemapperUri: codeBlockInfo.codemapperUri,
-							isStreamingEdit: false,
-							get uri() {
-								return ref.object.uri;
-							},
-							focus() {
-								ref.object.focus();
-							},
-						});
-						store.add(ref);
-						return ref.object.element;
-					}
-
-					const requestId = isRequestVM(element) ? element.id : element.requestId;
-					const ref = this.renderCodeBlockPill(element.sessionResource, requestId, inUndoStop, codemapperUri);
-					this._codeblocks.push({
-						...baseCodeBlockInfo,
-						codemapperUri,
-						isStreamingEdit: !isCodeBlockComplete,
-						get uri() {
-							return undefined;
 						},
-						focus() {
-							return ref.object.element.focus();
+						markedOptions: markedOpts,
+						...markdownRenderOptions,
+						markedExtensions: [...markedExtensions, ...(markdownRenderOptions?.markedExtensions ?? [])],
+						sanitizerConfig: {
+							...(renderMath
+								? MarkedKatexSupport.getSanitizerOptions({
+										allowedTags: allowedChatMarkdownHtmlTags,
+										allowedAttributes: allowedMarkdownHtmlAttributes
+									})
+								: { allowedTags: { override: allowedChatMarkdownHtmlTags } }),
+							...markdownRenderOptions?.sanitizerConfig,
+							allowedMediaSchemes: { augment: [AGENT_HOST_SCHEME] },
+							remoteImageIsAllowed: uri => fileImages.has(uri)
 						},
-					});
-					store.add(ref);
-					return ref.object.element;
-				},
-				markedOptions: markedOpts,
-				...markdownRenderOptions,
-				markedExtensions: [...markedExtensions, ...(markdownRenderOptions?.markedExtensions ?? [])],
-				sanitizerConfig: {
-					...(renderMath
-						? MarkedKatexSupport.getSanitizerOptions({ allowedTags: allowedChatMarkdownHtmlTags, allowedAttributes: allowedMarkdownHtmlAttributes })
-						: { allowedTags: { override: allowedChatMarkdownHtmlTags } }),
-					...markdownRenderOptions?.sanitizerConfig,
-					allowedMediaSchemes: { augment: [AGENT_HOST_SCHEME] },
-					remoteImageIsAllowed: uri => fileImages.has(uri),
-				},
-				asyncRenderCallback: () => {
-					markdownRenderOptions?.asyncRenderCallback?.();
-					this._onDidChangeHeight.fire();
-				},
-				transformUri,
-			}, this.domNode));
+						asyncRenderCallback: () => {
+							markdownRenderOptions?.asyncRenderCallback?.();
+							this._onDidChangeHeight.fire();
+						},
+						transformUri
+					},
+					this.domNode
+				)
+			);
 
 			// Ideally this would happen earlier, but we need to parse the markdown.
 			if (isResponseVM(element) && !element.model.codeBlockInfos && element.model.isComplete) {
-				element.model.initializeCodeBlockInfos(this._codeblocks.map(info => {
-					return {
-						suggestionId: this.aiEditTelemetryService.createSuggestionId({
-							presentation: 'codeBlock',
-							feature: 'sideBarChat',
-							editDeltaInfo: info.editDeltaInfo,
-							languageId: info.languageId,
-							modeId: element.model.request?.modeInfo?.telemetryModeId,
-							modelId: element.model.request?.modelId,
-							applyCodeBlockSuggestionId: undefined,
-							source: undefined,
-							sourceRequestId: undefined,
-							isAgentHostSession: isAgentHostSessionResource(element.sessionResource),
-							provider: getAgentHostProviderForTelemetry(getChatSessionType(element.sessionResource), this.chatSessionsService),
-						})
-					};
-				}));
+				element.model.initializeCodeBlockInfos(
+					this._codeblocks.map(info => {
+						return {
+							suggestionId: this.aiEditTelemetryService.createSuggestionId({
+								presentation: 'codeBlock',
+								feature: 'sideBarChat',
+								editDeltaInfo: info.editDeltaInfo,
+								languageId: info.languageId,
+								modeId: element.model.request?.modeInfo?.telemetryModeId,
+								modelId: element.model.request?.modelId,
+								applyCodeBlockSuggestionId: undefined,
+								source: undefined,
+								sourceRequestId: undefined,
+								isAgentHostSession: isAgentHostSessionResource(element.sessionResource),
+								provider: getAgentHostProviderForTelemetry(getChatSessionType(element.sessionResource), this.chatSessionsService)
+							})
+						};
+					})
+				);
 			}
 
-			store.add(markdownDecorationsRenderer.walkTreeAndAnnotateReferenceLinks(this.markdown, result.element, this.rendererOptions.renderInlineAttachment));
+			store.add(
+				markdownDecorationsRenderer.walkTreeAndAnnotateReferenceLinks(this.markdown, result.element, this.rendererOptions.renderInlineAttachment)
+			);
 			store.add(this.hookUpImages(result.element, fileImages, element.sessionResource, element.id));
 
 			const layoutParticipants = new Lazy(() => {
-				const observer = store.add(new dom.DisposableResizeObserver('ChatMarkdownContentPart.mathLayout', () => this.mathLayoutParticipants.forEach(layout => layout()), undefined, { resizeObserverCtor: this.rendererOptions.resizeObserverCtor }));
+				const observer = store.add(
+					new dom.DisposableResizeObserver(
+						'ChatMarkdownContentPart.mathLayout',
+						() => this.mathLayoutParticipants.forEach(layout => layout()),
+						undefined,
+						{ resizeObserverCtor: this.rendererOptions.resizeObserverCtor }
+					)
+				);
 				store.add(observer.observe(this.domNode));
 				return this.mathLayoutParticipants;
 			});
@@ -572,17 +675,22 @@ export class ChatMarkdownContentPart extends Disposable implements IChatContentP
 
 				const scrollable = new DomScrollableElement(katexBlock.cloneNode(true) as HTMLElement, {
 					vertical: ScrollbarVisibility.Hidden,
-					horizontal: ScrollbarVisibility.Auto,
+					horizontal: ScrollbarVisibility.Auto
 				});
 				store.add(scrollable);
 				katexBlock.replaceWith(scrollable.getDomNode());
 
-				layoutParticipants.value.add(() => { scrollable.scanDomNode(); });
+				layoutParticipants.value.add(() => {
+					scrollable.scanDomNode();
+				});
 				scrollable.scanDomNode();
 			}
 
 			store.add(wrapTablesWithScrollable(this.domNode, layoutParticipants));
-			this.domNode.classList.toggle('chat-markdown-has-code-block', this.allRefs.some(ref => ref.object instanceof CodeBlockPart));
+			this.domNode.classList.toggle(
+				'chat-markdown-has-code-block',
+				this.allRefs.some(ref => ref.object instanceof CodeBlockPart)
+			);
 			dispose(reusableOutputCodeBlockRefs.values());
 			dispose(reusableHtmlPreviewRefs.values());
 			dispose(reusableNativeComponentsRefs.values());
@@ -620,33 +728,53 @@ export class ChatMarkdownContentPart extends Disposable implements IChatContentP
 			const fileResource = resource && fileImages.has(resource) ? resource : undefined;
 			image.tabIndex = 0;
 			if (!image.alt) {
-				image.setAttribute('aria-label', localize('chat.markdownImage.label', "Image"));
+				image.setAttribute('aria-label', localize('chat.markdownImage.label', 'Image'));
 			}
-			store.add(this.instantiationService.invokeFunction(accessor => hookUpResourceContextMenu(accessor, image, fileResource, MenuId.ChatImageContext, createChatImageCopyActions(accessor, image, fileResource))));
+			store.add(
+				this.instantiationService.invokeFunction(accessor =>
+					hookUpResourceContextMenu(accessor, image, fileResource, MenuId.ChatImageContext, createChatImageCopyActions(accessor, image, fileResource))
+				)
+			);
 			if (!resource || !fileImages.has(resource) || image.closest('a')) {
 				continue;
 			}
 
 			image.style.cursor = 'pointer';
 			image.setAttribute('role', 'button');
-			image.setAttribute('aria-label', localize('chat.markdownImage.open', "Open image {0}", image.alt || basename(resource)));
-			store.add(registerOpenEditorListeners(image, async options => {
-				if (this.configurationService.getValue<boolean>(ChatConfiguration.ImageCarouselEnabled)) {
-					await this.chatImageCarouselService.openCarouselAtResource(resource, undefined, { sessionResource, imageId: getChatMarkdownImageId(responseId, resource) });
-				} else {
-					await this.openerService.open(resource, { fromUserGesture: true, editorOptions: options.editorOptions, openToSide: options.openToSide });
-				}
-			}));
-			store.add(dom.addDisposableListener(image, dom.EventType.DRAG_START, e => {
-				// The browser's image data names a transport URL that drop targets cannot resolve
-				e.dataTransfer?.clearData();
-				this.instantiationService.invokeFunction(accessor => fillEditorsDragData(accessor, [resource], e));
-			}));
+			image.setAttribute('aria-label', localize('chat.markdownImage.open', 'Open image {0}', image.alt || basename(resource)));
+			store.add(
+				registerOpenEditorListeners(image, async options => {
+					if (this.configurationService.getValue<boolean>(ChatConfiguration.ImageCarouselEnabled)) {
+						await this.chatImageCarouselService.openCarouselAtResource(resource, undefined, {
+							sessionResource,
+							imageId: getChatMarkdownImageId(responseId, resource)
+						});
+					} else {
+						await this.openerService.open(resource, {
+							fromUserGesture: true,
+							editorOptions: options.editorOptions,
+							openToSide: options.openToSide
+						});
+					}
+				})
+			);
+			store.add(
+				dom.addDisposableListener(image, dom.EventType.DRAG_START, e => {
+					// The browser's image data names a transport URL that drop targets cannot resolve
+					e.dataTransfer?.clearData();
+					this.instantiationService.invokeFunction(accessor => fillEditorsDragData(accessor, [resource], e));
+				})
+			);
 		}
 		return store;
 	}
 
-	private renderCodeBlockPill(sessionResource: URI, requestId: string, inUndoStop: string | undefined, codemapperUri: URI): IDisposableReference<CollapsedCodeBlock> {
+	private renderCodeBlockPill(
+		sessionResource: URI,
+		requestId: string,
+		inUndoStop: string | undefined,
+		codemapperUri: URI
+	): IDisposableReference<CollapsedCodeBlock> {
 		const codeBlock = this.instantiationService.createInstance(CollapsedCodeBlock, sessionResource, requestId, inUndoStop);
 		const diffListenerStore = new DisposableStore();
 		const ref: IDisposableReference<CollapsedCodeBlock> = {
@@ -673,7 +801,7 @@ export class ChatMarkdownContentPart extends Disposable implements IChatContentP
 		codeBlockIndex: number,
 		context: IChatContentPartRenderContext,
 		isComplete: boolean,
-		reusableOutputCodeBlockRefs: Map<string, IDisposableReference<ChatOutputCodeBlockPart>>,
+		reusableOutputCodeBlockRefs: Map<string, IDisposableReference<ChatOutputCodeBlockPart>>
 	): IDisposableReference<ChatOutputCodeBlockPart> {
 		const reuseKey = ChatOutputCodeBlockPart.reuseKey(context.element.id, codeBlockIndex, identifier);
 		const reusableRef = reusableOutputCodeBlockRefs.get(reuseKey);
@@ -683,14 +811,8 @@ export class ChatMarkdownContentPart extends Disposable implements IChatContentP
 			return reusableRef;
 		}
 
-		const codeBlock = this.instantiationService.createInstance(
-			ChatOutputCodeBlockPart,
-			identifier,
-			text,
-			codeBlockIndex,
-			context,
-			isComplete,
-			() => this._onDidChangeHeight.fire()
+		const codeBlock = this.instantiationService.createInstance(ChatOutputCodeBlockPart, identifier, text, codeBlockIndex, context, isComplete, () =>
+			this._onDidChangeHeight.fire()
 		);
 		const ref: IDisposableReference<ChatOutputCodeBlockPart> = {
 			object: codeBlock,
@@ -713,7 +835,7 @@ export class ChatMarkdownContentPart extends Disposable implements IChatContentP
 				resources.push({
 					resource: diff.modifiedURI,
 					originalURI: diff.originalURI,
-					modifiedURI: diff.isDeleted ? undefined : diff.modifiedSnapshotURI ?? diff.modifiedURI,
+					modifiedURI: diff.isDeleted ? undefined : (diff.modifiedSnapshotURI ?? diff.modifiedURI)
 				});
 			}
 		}
@@ -766,8 +888,11 @@ export class ChatMarkdownContentPart extends Disposable implements IChatContentP
 		}
 
 		if (!this._incrementalMorpher) {
-			if ((this.nativeComponentsRefs.size > 0 || this.allRefs.some(ref => ref.object instanceof ChatOutputCodeBlockPart || ref.object instanceof ChatHtmlPreviewPart))
-				&& newMarkdown.content.value.startsWith(this.markdown.content.value)) {
+			if (
+				(this.nativeComponentsRefs.size > 0 ||
+					this.allRefs.some(ref => ref.object instanceof ChatOutputCodeBlockPart || ref.object instanceof ChatHtmlPreviewPart)) &&
+				newMarkdown.content.value.startsWith(this.markdown.content.value)
+			) {
 				const previousMarkdown = this.markdown;
 				this.markdown = newMarkdown;
 				try {
@@ -835,7 +960,10 @@ export class ChatMarkdownContentPart extends Disposable implements IChatContentP
 	}
 }
 
-function equalsInlineReferences(a: Record<string, IChatContentInlineReference> | undefined, b: Record<string, IChatContentInlineReference> | undefined): boolean {
+function equalsInlineReferences(
+	a: Record<string, IChatContentInlineReference> | undefined,
+	b: Record<string, IChatContentInlineReference> | undefined
+): boolean {
 	if (a === b) {
 		return true;
 	}
@@ -857,9 +985,7 @@ function equalsInlineReference(a: IChatContentInlineReference | undefined, b: IC
 		return !a && !b;
 	}
 
-	return a.resolveId === b.resolveId
-		&& a.name === b.name
-		&& equalsInlineReferenceValue(a.inlineReference, b.inlineReference);
+	return a.resolveId === b.resolveId && a.name === b.name && equalsInlineReferenceValue(a.inlineReference, b.inlineReference);
 }
 
 type InlineReferenceValue = IChatContentInlineReference['inlineReference'];
@@ -871,7 +997,7 @@ const workspaceSymbolComparers: { readonly [K in keyof WorkspaceSymbolInlineRefe
 	containerName: (a, b) => a.containerName === b.containerName,
 	kind: (a, b) => a.kind === b.kind,
 	tags: (a, b) => equalsSymbolTags(a.tags, b.tags),
-	location: (a, b) => isEqual(a.location.uri, b.location.uri) && Range.equalsRange(a.location.range, b.location.range),
+	location: (a, b) => isEqual(a.location.uri, b.location.uri) && Range.equalsRange(a.location.range, b.location.range)
 };
 
 const workspaceSymbolComparerKeys = Object.keys(workspaceSymbolComparers) as (keyof WorkspaceSymbolInlineReference)[];
@@ -907,7 +1033,6 @@ export function codeblockHasClosingBackticks(str: string): boolean {
 }
 
 class ChatOutputCodeBlockPart extends Disposable {
-
 	static reuseKey(elementId: string, codeBlockIndex: number, identifier: string): string {
 		return `${elementId}/${codeBlockIndex}/${identifier.toLowerCase()}`;
 	}
@@ -927,12 +1052,12 @@ class ChatOutputCodeBlockPart extends Disposable {
 		private readonly onDidChangeHeight: () => void,
 		@IInstantiationService private readonly instantiationService: IInstantiationService,
 		@IChatOutputRendererService private readonly chatOutputRendererService: IChatOutputRendererService,
-		@IChatOutputPartStateCache private readonly stateCache: IChatOutputPartStateCache,
+		@IChatOutputPartStateCache private readonly stateCache: IChatOutputPartStateCache
 	) {
 		super();
 		this.reuseKey = ChatOutputCodeBlockPart.reuseKey(context.element.id, codeBlockIndex, identifier);
 
-		const title = localize('chat.renderedCodeBlockLabel', "Rendered code block {0}", codeBlockIndex + 1);
+		const title = localize('chat.renderedCodeBlockLabel', 'Rendered code block {0}', codeBlockIndex + 1);
 		this.element = $('.interactive-result-code-block.chat-output-code-block.tool-output-part');
 		this.element.tabIndex = -1;
 		this.element.ariaLabel = title;
@@ -950,58 +1075,75 @@ class ChatOutputCodeBlockPart extends Disposable {
 		}
 
 		const progressMessage = $('span');
-		progressMessage.textContent = localize('chat.codeBlockOutputRendering', "Rendering code block...");
-		const progressPart = this._register(this.instantiationService.createInstance(ChatProgressSubPart, progressMessage, ThemeIcon.modify(Codicon.loading, 'spin'), undefined));
+		progressMessage.textContent = localize('chat.codeBlockOutputRendering', 'Rendering code block...');
+		const progressPart = this._register(
+			this.instantiationService.createInstance(ChatProgressSubPart, progressMessage, ThemeIcon.modify(Codicon.loading, 'spin'), undefined)
+		);
 		parent.appendChild(progressPart.domNode);
 		if (!isComplete) {
 			this.onDidChangeHeight();
 			return;
 		}
 
-		this.chatOutputRendererService.renderCodeBlock(identifier, new TextEncoder().encode(text), parent, {
-			webviewState: partState.webviewState,
-			title,
-			chatSessionResource: this.context.element.sessionResource,
-		}, this._disposeCts.token).then(renderedItem => {
-			if (this._disposeCts.token.isCancellationRequested) {
-				renderedItem.dispose();
-				return;
-			}
+		this.chatOutputRendererService
+			.renderCodeBlock(
+				identifier,
+				new TextEncoder().encode(text),
+				parent,
+				{
+					webviewState: partState.webviewState,
+					title,
+					chatSessionResource: this.context.element.sessionResource
+				},
+				this._disposeCts.token
+			)
+			.then(
+				renderedItem => {
+					if (this._disposeCts.token.isCancellationRequested) {
+						renderedItem.dispose();
+						return;
+					}
 
-			this._renderedOutputPart.value = renderedItem;
-			progressPart.domNode.remove();
-			parent.style.minHeight = '';
-			this.onDidChangeHeight();
+					this._renderedOutputPart.value = renderedItem;
+					progressPart.domNode.remove();
+					parent.style.minHeight = '';
+					this.onDidChangeHeight();
 
-			this._register(renderedItem.webview.onDidUpdateState(e => {
-				partState.webviewState = e;
-			}));
+					this._register(
+						renderedItem.webview.onDidUpdateState(e => {
+							partState.webviewState = e;
+						})
+					);
 
-			this._register(renderedItem.onDidChangeHeight(newHeight => {
-				partState.height = newHeight;
-				this.onDidChangeHeight();
-			}));
-			this._register(this.context.onDidChangeVisibility(visible => {
-				if (visible) {
-					renderedItem.reinitialize();
+					this._register(
+						renderedItem.onDidChangeHeight(newHeight => {
+							partState.height = newHeight;
+							this.onDidChangeHeight();
+						})
+					);
+					this._register(
+						this.context.onDidChangeVisibility(visible => {
+							if (visible) {
+								renderedItem.reinitialize();
+							}
+						})
+					);
+				},
+				error => {
+					if (isCancellationError(error)) {
+						return;
+					}
+
+					console.error('Error rendering chat code block:', error);
+					progressPart.domNode.replaceWith(this.renderError(error));
+					parent.style.minHeight = '';
+					this.onDidChangeHeight();
 				}
-			}));
-		}, error => {
-			if (isCancellationError(error)) {
-				return;
-			}
-
-			console.error('Error rendering chat code block:', error);
-			progressPart.domNode.replaceWith(this.renderError(error));
-			parent.style.minHeight = '';
-			this.onDidChangeHeight();
-		});
+			);
 	}
 
 	hasSameContent(identifier: string, text: string, isComplete: boolean): boolean {
-		return identifier.toLowerCase() === this.identifier.toLowerCase()
-			&& text === this.text
-			&& isComplete === this.isComplete;
+		return identifier.toLowerCase() === this.identifier.toLowerCase() && text === this.text && isComplete === this.isComplete;
 	}
 
 	override dispose(): void {
@@ -1037,7 +1179,7 @@ class ChatOutputCodeBlockPart extends Disposable {
 		errorHeaderNode.append(iconElement);
 
 		const errorTitleNode = $('.output-error-title');
-		errorTitleNode.textContent = localize('chat.codeBlockOutputError', "Error rendering the code block");
+		errorTitleNode.textContent = localize('chat.codeBlockOutputError', 'Error rendering the code block');
 		errorHeaderNode.append(errorTitleNode);
 
 		const errorMessageNode = $('.output-error-details');
@@ -1049,7 +1191,6 @@ class ChatOutputCodeBlockPart extends Disposable {
 }
 
 export class CollapsedCodeBlock extends ChatEditPillElement {
-
 	private currentDiff: IEditSessionEntryDiff | undefined;
 	get diff(): IEditSessionEntryDiff | undefined {
 		return this.currentDiff;
@@ -1074,31 +1215,33 @@ export class CollapsedCodeBlock extends ChatEditPillElement {
 		@IHoverService hoverService: IHoverService,
 		@IChatService private readonly chatService: IChatService,
 		@IConfigurationService private readonly configurationService: IConfigurationService,
-		@ITextModelService private readonly textModelService: ITextModelService,
+		@ITextModelService private readonly textModelService: ITextModelService
 	) {
 		super(labelService, modelService, languageService, hoverService);
 
 		this._register(this.onDidClick(e => this.showDiff(e)));
-		this._register(this.onDidContextMenu(event => {
-			this.contextMenuService.showContextMenu({
-				contextKeyService: this.contextKeyService,
-				getAnchor: () => event,
-				getActions: () => {
-					if (!this.uri) {
-						return [];
+		this._register(
+			this.onDidContextMenu(event => {
+				this.contextMenuService.showContextMenu({
+					contextKeyService: this.contextKeyService,
+					getAnchor: () => event,
+					getActions: () => {
+						if (!this.uri) {
+							return [];
+						}
+						const menu = this.menuService.getMenuActions(MenuId.ChatEditingCodeBlockContext, this.contextKeyService, {
+							arg: {
+								sessionResource: this.sessionResource,
+								requestId: this.requestId,
+								uri: this.uri,
+								stopId: this.inUndoStop
+							} satisfies ChatEditingActionContext
+						});
+						return getFlatContextMenuActions(menu);
 					}
-					const menu = this.menuService.getMenuActions(MenuId.ChatEditingCodeBlockContext, this.contextKeyService, {
-						arg: {
-							sessionResource: this.sessionResource,
-							requestId: this.requestId,
-							uri: this.uri,
-							stopId: this.inUndoStop,
-						} satisfies ChatEditingActionContext,
-					});
-					return getFlatContextMenuActions(menu);
-				},
-			});
-		}));
+				});
+			})
+		);
 	}
 
 	private async showDiff({ editorOptions: options, openToSide }: IOpenEditorOptions): Promise<void> {
@@ -1107,15 +1250,18 @@ export class CollapsedCodeBlock extends ChatEditPillElement {
 			// If the change is a pure addition into a file whose original version did not
 			// exist or was empty, there is nothing meaningful to diff against. Open the
 			// file in a normal editor instead of a diff editor.
-			if (this.currentDiff.removed === 0 && await isResourceContentEmpty(this.textModelService, this.currentDiff.originalURI) && this.uri) {
+			if (this.currentDiff.removed === 0 && (await isResourceContentEmpty(this.textModelService, this.currentDiff.originalURI)) && this.uri) {
 				this.editorService.openEditor({ resource: this.uri, options }, group);
 				return;
 			}
-			this.editorService.openEditor({
-				original: { resource: this.currentDiff.originalURI },
-				modified: { resource: this.currentDiff.modifiedURI },
-				options
-			}, group);
+			this.editorService.openEditor(
+				{
+					original: { resource: this.currentDiff.originalURI },
+					modified: { resource: this.currentDiff.modifiedURI },
+					options
+				},
+				group
+			);
 		} else if (this.uri) {
 			this.editorService.openEditor({ resource: this.uri, options }, group);
 		}
@@ -1151,49 +1297,63 @@ export class CollapsedCodeBlock extends ChatEditPillElement {
 
 		// Set the icon/classes while edits are streaming
 		const iconText = this.labelService.getUriBasenameLabel(uri);
-		this.progressStore.add(autorun(r => {
-			if (isStreaming.read(r)) {
-				const codicon = ThemeIcon.modify(Codicon.loading, 'spin');
-				this.setStatus(codicon, localize('chat.codeblock.applyingEdits', 'Applying edits'));
-				const entry = editSession.readEntry(uri, r);
-				const rwRatio = Math.floor((entry?.rewriteRatio.read(r) || 0) * 100);
+		this.progressStore.add(
+			autorun(r => {
+				if (isStreaming.read(r)) {
+					const codicon = ThemeIcon.modify(Codicon.loading, 'spin');
+					this.setStatus(codicon, localize('chat.codeblock.applyingEdits', 'Applying edits'));
+					const entry = editSession.readEntry(uri, r);
+					const rwRatio = Math.floor((entry?.rewriteRatio.read(r) || 0) * 100);
 
-				const showAnimation = this.configurationService.getValue<boolean>(ChatConfiguration.ShowCodeBlockProgressAnimation);
-				if (showAnimation) {
-					this.setProgressFill(rwRatio);
-					this.setLabelDetail('');
+					const showAnimation = this.configurationService.getValue<boolean>(ChatConfiguration.ShowCodeBlockProgressAnimation);
+					if (showAnimation) {
+						this.setProgressFill(rwRatio);
+						this.setLabelDetail('');
+					} else {
+						this.setProgressFill(undefined);
+						this.setLabelDetail(
+							rwRatio === 0 || !rwRatio
+								? localize('chat.codeblock.generating', 'Generating edits...')
+								: localize('chat.codeblock.applyingPercentage', '({0}%)...', rwRatio)
+						);
+					}
 				} else {
+					this.setStatus(Codicon.check, localize('chat.codeblock.edited', 'Edited'));
 					this.setProgressFill(undefined);
-					this.setLabelDetail(rwRatio === 0 || !rwRatio ? localize('chat.codeblock.generating', "Generating edits...") : localize('chat.codeblock.applyingPercentage', "({0}%)...", rwRatio));
+					this.setLabelDetail('');
 				}
-			} else {
-				this.setStatus(Codicon.check, localize('chat.codeblock.edited', 'Edited'));
-				this.setProgressFill(undefined);
-				this.setLabelDetail('');
-			}
-		}));
+			})
+		);
 
 		// Render the +/- diff
-		this.progressStore.add(autorunSelfDisposable(r => {
-			const changes = diffObservable.read(r);
-			if (changes === undefined) {
-				return;
-			}
-
-			if (changes && !changes?.identical && !changes?.quitEarly) {
-				this.currentDiff = changes;
-				this._onDidChangeDiff.fire(changes);
-				this.setDiff({ added: changes.added, removed: changes.removed });
-				const insertionsFragment = changes.added === 1 ? localize('chat.codeblock.insertions.one', "1 insertion") : localize('chat.codeblock.insertions', "{0} insertions", changes.added);
-				const deletionsFragment = changes.removed === 1 ? localize('chat.codeblock.deletions.one', "1 deletion") : localize('chat.codeblock.deletions', "{0} deletions", changes.removed);
-				this.setAriaLabel(localize('summary', 'Edited {0}, {1}, {2}', iconText, insertionsFragment, deletionsFragment));
-
-				// No need to keep updating once we get the diff info
-				if (changes.isFinal) {
-					r.dispose();
+		this.progressStore.add(
+			autorunSelfDisposable(r => {
+				const changes = diffObservable.read(r);
+				if (changes === undefined) {
+					return;
 				}
-			}
-		}));
+
+				if (changes && !changes?.identical && !changes?.quitEarly) {
+					this.currentDiff = changes;
+					this._onDidChangeDiff.fire(changes);
+					this.setDiff({ added: changes.added, removed: changes.removed });
+					const insertionsFragment =
+						changes.added === 1
+							? localize('chat.codeblock.insertions.one', '1 insertion')
+							: localize('chat.codeblock.insertions', '{0} insertions', changes.added);
+					const deletionsFragment =
+						changes.removed === 1
+							? localize('chat.codeblock.deletions.one', '1 deletion')
+							: localize('chat.codeblock.deletions', '{0} deletions', changes.removed);
+					this.setAriaLabel(localize('summary', 'Edited {0}, {1}, {2}', iconText, insertionsFragment, deletionsFragment));
+
+					// No need to keep updating once we get the diff info
+					if (changes.isFinal) {
+						r.dispose();
+					}
+				}
+			})
+		);
 	}
 }
 

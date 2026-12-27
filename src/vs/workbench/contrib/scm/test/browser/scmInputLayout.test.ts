@@ -44,36 +44,59 @@ suite('SCM input layout', () => {
 			templateId: 'row',
 			renderTemplate: element => append(element, $('div')),
 			renderElement: (node: ITreeNode<Element, void>, _index, element) => {
-				element.className = node.element === 'input' ? 'scm-input' : node.element === 'button' ? 'button-container' : node.element === 'notice' ? 'scm-repository-notice-container' : 'repository';
+				element.className =
+					node.element === 'input'
+						? 'scm-input'
+						: node.element === 'button'
+							? 'button-container'
+							: node.element === 'notice'
+								? 'scm-repository-notice-container'
+								: 'repository';
 				element.replaceChildren();
 				if (node.element !== 'repository') {
 					const control = append(element, $('div'));
-					control.className = node.element === 'input' ? 'scm-editor' : node.element === 'button' ? 'monaco-button-dropdown' : 'scm-repository-notice';
+					control.className =
+						node.element === 'input' ? 'scm-editor' : node.element === 'button' ? 'monaco-button-dropdown' : 'scm-repository-notice';
 					control.style.width = '100%';
 				}
 			},
-			disposeTemplate: () => { }
+			disposeTemplate: () => {}
 		};
-		const tree = store.add(new ObjectTree<Element>('test.scmInputLayout', container, delegate, [renderer], {
-			indent: 4,
-			accessibilityProvider: { getAriaLabel: element => element, getWidgetAriaLabel: () => 'SCM' },
-			twistieAdditionalCssClass: element => element === 'repository' ? undefined : 'force-no-twistie'
-		}));
+		const tree = store.add(
+			new ObjectTree<Element>('test.scmInputLayout', container, delegate, [renderer], {
+				indent: 4,
+				accessibilityProvider: { getAriaLabel: element => element, getWidgetAriaLabel: () => 'SCM' },
+				twistieAdditionalCssClass: element => (element === 'repository' ? undefined : 'force-no-twistie')
+			})
+		);
 		tree.layout(240, 300);
 		const children = [{ element: 'input' as const }, { element: 'button' as const }, { element: 'notice' as const }];
-		const insets = () => [...container.querySelectorAll<HTMLElement>('.scm-input, .button-container, .scm-repository-notice-container')].map(element => {
-			const row = element.closest('.monaco-list-row')!.getBoundingClientRect();
-			const control = element.firstElementChild!.getBoundingClientRect();
-			return [control.left - row.left, row.right - control.right];
-		});
+		const insets = () =>
+			[...container.querySelectorAll<HTMLElement>('.scm-input, .button-container, .scm-repository-notice-container')].map(element => {
+				const row = element.closest('.monaco-list-row')!.getBoundingClientRect();
+				const control = element.firstElementChild!.getBoundingClientRect();
+				return [control.left - row.left, row.right - control.right];
+			});
 
 		tree.setChildren(null, children);
-		await retry(() => {
-			assert.deepStrictEqual(insets(), [[8, 8], [8, 8], [8, 8]]);
-			return Promise.resolve();
-		}, 10, 100);
+		await retry(
+			() => {
+				assert.deepStrictEqual(insets(), [
+					[8, 8],
+					[8, 8],
+					[8, 8]
+				]);
+				return Promise.resolve();
+			},
+			10,
+			100
+		);
 		tree.setChildren(null, [{ element: 'repository', children }]);
-		assert.deepStrictEqual(insets(), [[23, 4], [23, 4], [23, 4]]);
+		assert.deepStrictEqual(insets(), [
+			[23, 4],
+			[23, 4],
+			[23, 4]
+		]);
 	});
 
 	test('resizes the embedded editor when modern UI changes the input width', async () => {
@@ -89,11 +112,11 @@ suite('SCM input layout', () => {
 		const input = append(contents, $('.scm-input'));
 		const config = new TestConfigurationService({ 'scm.inputFontFamily': 'default', 'scm.inputFontSize': 14, 'editor.wordBasedSuggestions': 'off' });
 		const instantiationService = workbenchInstantiationService({ configurationService: () => config }, store);
-		instantiationService.stub(ISCMViewService, new class extends mock<ISCMViewService>() { });
+		instantiationService.stub(ISCMViewService, new (class extends mock<ISCMViewService>() {})());
 		instantiationService.stub(IUserInteractionService, new MockUserInteractionService());
 		const widget = store.add(instantiationService.createInstance(SCMInputWidget, input, root));
 		const model = store.add(instantiationService.get(IModelService).createModel('', null));
-		const provider = new class extends mock<ISCMProvider>() {
+		const provider = new (class extends mock<ISCMProvider>() {
 			override readonly id = 'test';
 			override readonly providerId = 'test';
 			override readonly rootUri = undefined;
@@ -101,12 +124,12 @@ suite('SCM input layout', () => {
 			override readonly commitTemplate = constObservable('');
 			override readonly groups = [];
 			override readonly onDidChangeResources = Event.None;
-		};
-		const repository = new class extends mock<ISCMRepository>() {
+		})();
+		const repository = new (class extends mock<ISCMRepository>() {
 			override readonly id = 'test';
 			override readonly provider = provider;
-		};
-		widget.input = new class extends mock<ISCMInput>() {
+		})();
+		widget.input = new (class extends mock<ISCMInput>() {
 			override readonly repository = repository;
 			override readonly value = '';
 			override readonly placeholder = 'Message';
@@ -119,18 +142,22 @@ suite('SCM input layout', () => {
 			override readonly onDidClearValidation = Event.None;
 			override readonly onDidChangePlaceholder = Event.None;
 			override readonly onDidChangeEnablement = Event.None;
-			override setValue(): void { }
+			override setValue(): void {}
 			override validateInput = async () => undefined;
-		};
+		})();
 		const editor = input.querySelector<HTMLElement>('.monaco-editor')!;
 		const box = input.querySelector<HTMLElement>('.scm-editor')!;
 
 		for (const modern of [true, false, true]) {
 			root.classList.toggle('modern-ui', modern);
-			await retry(() => {
-				assert.strictEqual(editor.clientWidth, box.clientWidth);
-				return Promise.resolve();
-			}, 10, 100);
+			await retry(
+				() => {
+					assert.strictEqual(editor.clientWidth, box.clientWidth);
+					return Promise.resolve();
+				},
+				10,
+				100
+			);
 		}
 	});
 });

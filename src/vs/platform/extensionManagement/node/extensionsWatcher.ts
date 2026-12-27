@@ -9,7 +9,12 @@ import { combinedDisposable, Disposable, DisposableMap } from '../../../base/com
 import { ResourceSet } from '../../../base/common/map.js';
 import { URI } from '../../../base/common/uri.js';
 import { getIdAndVersion } from '../common/extensionManagementUtil.js';
-import { DidAddProfileExtensionsEvent, DidRemoveProfileExtensionsEvent, IExtensionsProfileScannerService, ProfileExtensionsEvent } from '../common/extensionsProfileScannerService.js';
+import {
+	DidAddProfileExtensionsEvent,
+	DidRemoveProfileExtensionsEvent,
+	IExtensionsProfileScannerService,
+	ProfileExtensionsEvent
+} from '../common/extensionsProfileScannerService.js';
 import { IExtensionsScannerService } from '../common/extensionsScannerService.js';
 import { INativeServerExtensionManagementService } from './extensionManagementService.js';
 import { ExtensionIdentifier, IExtension, IExtensionIdentifier } from '../../extensions/common/extensions.js';
@@ -24,11 +29,10 @@ export interface DidChangeProfileExtensionsEvent {
 }
 
 export class ExtensionsWatcher extends Disposable {
-
 	private readonly _onDidChangeExtensionsByAnotherSource = this._register(new Emitter<DidChangeProfileExtensionsEvent>());
 	readonly onDidChangeExtensionsByAnotherSource = this._onDidChangeExtensionsByAnotherSource.event;
 
-	private readonly allExtensions = new Map<string, ResourceSet>;
+	private readonly allExtensions = new Map<string, ResourceSet>();
 	private readonly extensionsProfileWatchDisposables = this._register(new DisposableMap<string>());
 
 	constructor(
@@ -38,7 +42,7 @@ export class ExtensionsWatcher extends Disposable {
 		private readonly extensionsProfileScannerService: IExtensionsProfileScannerService,
 		private readonly uriIdentityService: IUriIdentityService,
 		private readonly fileService: IFileService,
-		private readonly logService: ILogService,
+		private readonly logService: ILogService
 	) {
 		super();
 		this.initialize().then(null, error => logService.error('Error while initializing Extensions Watcher', getErrorMessage(error)));
@@ -63,14 +67,19 @@ export class ExtensionsWatcher extends Disposable {
 	private async onDidChangeProfiles(added: readonly IUserDataProfile[]): Promise<void> {
 		try {
 			if (added.length) {
-				await Promise.all(added.map(profile => {
-					this.extensionsProfileWatchDisposables.set(profile.id, combinedDisposable(
-						this.fileService.watch(this.uriIdentityService.extUri.dirname(profile.extensionsResource)),
-						// Also listen to the resource incase the resource is a symlink - https://github.com/microsoft/vscode/issues/118134
-						this.fileService.watch(profile.extensionsResource)
-					));
-					return this.populateExtensionsFromProfile(profile.extensionsResource);
-				}));
+				await Promise.all(
+					added.map(profile => {
+						this.extensionsProfileWatchDisposables.set(
+							profile.id,
+							combinedDisposable(
+								this.fileService.watch(this.uriIdentityService.extUri.dirname(profile.extensionsResource)),
+								// Also listen to the resource incase the resource is a symlink - https://github.com/microsoft/vscode/issues/118134
+								this.fileService.watch(profile.extensionsResource)
+							)
+						);
+						return this.populateExtensionsFromProfile(profile.extensionsResource);
+					})
+				);
 			}
 		} catch (error) {
 			this.logService.error(error);
@@ -112,14 +121,18 @@ export class ExtensionsWatcher extends Disposable {
 				this.removeExtensionWithKey(key, e.profileLocation);
 				if (!this.allExtensions.has(key)) {
 					this.logService.debug('Extension is removed from all profiles', extension.identifier.id, extension.version);
-					promises.push(this.extensionManagementService.scanInstalledExtensionAtLocation(extension.location)
-						.then(result => {
-							if (result) {
-								extensionsToDelete.push(result);
-							} else {
-								this.logService.info('Extension not found at the location', extension.location.toString());
-							}
-						}, error => this.logService.error(error)));
+					promises.push(
+						this.extensionManagementService.scanInstalledExtensionAtLocation(extension.location).then(
+							result => {
+								if (result) {
+									extensionsToDelete.push(result);
+								} else {
+									this.logService.info('Extension not found at the location', extension.location.toString());
+								}
+							},
+							error => this.logService.error(error)
+						)
+					);
 				}
 			}
 		}
@@ -142,7 +155,8 @@ export class ExtensionsWatcher extends Disposable {
 	}
 
 	private async onDidExtensionsProfileChange(profileLocation: URI): Promise<void> {
-		const added: IExtensionIdentifier[] = [], removed: IExtensionIdentifier[] = [];
+		const added: IExtensionIdentifier[] = [],
+			removed: IExtensionIdentifier[] = [];
 		const extensions = await this.extensionsProfileScannerService.scanProfileExtensions(profileLocation);
 		const extensionKeys = new Set<string>();
 		const cached = new Set<string>();
@@ -169,7 +183,10 @@ export class ExtensionsWatcher extends Disposable {
 			}
 		}
 		if (added.length || removed.length) {
-			this._onDidChangeExtensionsByAnotherSource.fire({ added: added.length ? { extensions: added, profileLocation } : undefined, removed: removed.length ? { extensions: removed, profileLocation } : undefined });
+			this._onDidChangeExtensionsByAnotherSource.fire({
+				added: added.length ? { extensions: added, profileLocation } : undefined,
+				removed: removed.length ? { extensions: removed, profileLocation } : undefined
+			});
 		}
 	}
 
@@ -183,7 +200,9 @@ export class ExtensionsWatcher extends Disposable {
 	private async deleteExtensionsNotInProfiles(toDelete?: IExtension[]): Promise<void> {
 		if (!toDelete) {
 			const installed = await this.extensionManagementService.scanAllUserInstalledExtensions();
-			toDelete = installed.filter(installedExtension => !this.allExtensions.has(this.getKey(installedExtension.identifier, installedExtension.manifest.version)));
+			toDelete = installed.filter(
+				installedExtension => !this.allExtensions.has(this.getKey(installedExtension.identifier, installedExtension.manifest.version))
+			);
 		}
 		if (toDelete.length) {
 			await this.extensionManagementService.deleteExtensions(...toDelete);
@@ -193,7 +212,7 @@ export class ExtensionsWatcher extends Disposable {
 	private addExtensionWithKey(key: string, extensionsProfileLocation: URI): void {
 		let profiles = this.allExtensions.get(key);
 		if (!profiles) {
-			this.allExtensions.set(key, profiles = new ResourceSet((uri) => this.uriIdentityService.extUri.getComparisonKey(uri)));
+			this.allExtensions.set(key, (profiles = new ResourceSet(uri => this.uriIdentityService.extUri.getComparisonKey(uri))));
 		}
 		profiles.add(extensionsProfileLocation);
 	}
@@ -216,5 +235,4 @@ export class ExtensionsWatcher extends Disposable {
 		const [id, version] = getIdAndVersion(key);
 		return version ? { identifier: { id }, version } : undefined;
 	}
-
 }

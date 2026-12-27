@@ -18,7 +18,11 @@ export const CreatePullRequestFocusedContext = new RawContextKey<boolean>('sessi
  * the Changes editors it shows by setting this key in its own scoped context key service, such as the one of an editor
  * part (a window) or of an editor group, which the editors inherit.
  */
-export const SessionChangesEditorFileListContext = new RawContextKey<boolean>('sessionChangesEditorFileList', false, localize('sessionChangesEditorFileList', "Whether the Changes editor shows the changed files list beside its diffs"));
+export const SessionChangesEditorFileListContext = new RawContextKey<boolean>(
+	'sessionChangesEditorFileList',
+	false,
+	localize('sessionChangesEditorFileList', 'Whether the Changes editor shows the changed files list beside its diffs')
+);
 
 /**
  * Command id that opens the session's multi-file diff (Changes) editor, revealing
@@ -45,18 +49,20 @@ export const DEFAULT_SESSIONS_CHANGES_TEST_FILE_PATTERNS: Readonly<Record<string
 	'**/*_test.{go,rs,c,cc,cpp}': true,
 	'**/*_{spec,test}.rb': true,
 	'**/*.Tests/**': true,
-	'**/*{Test,Tests}.{cs,java,kt,php,swift}': true,
+	'**/*{Test,Tests}.{cs,java,kt,php,swift}': true
 };
 
 const sessionsChangesTestFilesSeparatedStorageKey = 'sessions.changes.testFilesSeparated';
 
-export const SessionChangesTestFilesSeparatedContext = new RawContextKey<boolean>('sessions.changesTestFilesSeparated', false, localize('sessionChangesTestFilesSeparated', "Whether the Changes view shows test files in their own section"));
+export const SessionChangesTestFilesSeparatedContext = new RawContextKey<boolean>(
+	'sessions.changesTestFilesSeparated',
+	false,
+	localize('sessionChangesTestFilesSeparated', 'Whether the Changes view shows test files in their own section')
+);
 
 export function observableSessionChangesTestFilesSeparated(owner: object, storageService: IStorageService, store: DisposableStore): IObservable<boolean> {
-	return observableFromEvent(
-		owner,
-		storageService.onDidChangeValue(StorageScope.PROFILE, sessionsChangesTestFilesSeparatedStorageKey, store),
-		() => storageService.getBoolean(sessionsChangesTestFilesSeparatedStorageKey, StorageScope.PROFILE, false),
+	return observableFromEvent(owner, storageService.onDidChangeValue(StorageScope.PROFILE, sessionsChangesTestFilesSeparatedStorageKey, store), () =>
+		storageService.getBoolean(sessionsChangesTestFilesSeparatedStorageKey, StorageScope.PROFILE, false)
 	);
 }
 
@@ -70,8 +76,8 @@ export function toggleSessionChangesTestFilesSeparated(storageService: IStorageS
 
 export function getSessionChangesFileCountLabel(changeCount: number): string {
 	return changeCount === 1
-		? localize('sessionChangesEditor.oneChangedFile', "1 file")
-		: localize('sessionChangesEditor.changedFiles', "{0} files", changeCount);
+		? localize('sessionChangesEditor.oneChangedFile', '1 file')
+		: localize('sessionChangesEditor.changedFiles', '{0} files', changeCount);
 }
 
 export const enum ChangesViewMode {
@@ -102,5 +108,5 @@ export const ActiveSessionContextKeys = {
 	HasGitHubRemote: new RawContextKey<boolean>('sessions.hasGitHubRemote', false),
 	HasPullRequest: new RawContextKey<boolean>('sessions.hasPullRequest', false),
 	HasGitOperationInProgress: new RawContextKey<boolean>('sessions.hasGitOperationInProgress', false),
-	HasOpenPullRequest: new RawContextKey<boolean>('sessions.hasOpenPullRequest', false),
+	HasOpenPullRequest: new RawContextKey<boolean>('sessions.hasOpenPullRequest', false)
 };

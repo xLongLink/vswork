@@ -10,11 +10,10 @@ import {
 	BrowserHistoryEntriesStore,
 	BrowserHistoryStore,
 	ISerializedBrowserFaviconsSnapshot,
-	ISerializedBrowserHistoryEntriesSnapshot,
+	ISerializedBrowserHistoryEntriesSnapshot
 } from '../../common/browserHistory.js';
 
 suite('BrowserHistoryEntriesStore', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('add assigns monotonic ids and exposes items oldest-first', () => {
@@ -24,11 +23,14 @@ suite('BrowserHistoryEntriesStore', () => {
 		const c = store.add('https://c/', 'C', undefined, false);
 
 		assert.deepStrictEqual([a.id, b.id, c.id], [1, 2, 3]);
-		assert.deepStrictEqual(store.items.map(e => ({ id: e.id, url: e.url, icon: e.icon, explicit: e.explicit })), [
-			{ id: 1, url: 'https://a/', icon: undefined, explicit: undefined },
-			{ id: 2, url: 'https://b/', icon: 'icon-b', explicit: true },
-			{ id: 3, url: 'https://c/', icon: undefined, explicit: undefined },
-		]);
+		assert.deepStrictEqual(
+			store.items.map(e => ({ id: e.id, url: e.url, icon: e.icon, explicit: e.explicit })),
+			[
+				{ id: 1, url: 'https://a/', icon: undefined, explicit: undefined },
+				{ id: 2, url: 'https://b/', icon: 'icon-b', explicit: true },
+				{ id: 3, url: 'https://c/', icon: undefined, explicit: undefined }
+			]
+		);
 
 		store.dispose();
 	});
@@ -80,7 +82,10 @@ suite('BrowserHistoryEntriesStore', () => {
 
 		assert.strictEqual(store.delete(b.id), true);
 		assert.strictEqual(store.delete(b.id), false);
-		assert.deepStrictEqual(store.items.map(e => e.id), [a.id, c.id]);
+		assert.deepStrictEqual(
+			store.items.map(e => e.id),
+			[a.id, c.id]
+		);
 
 		store.dispose();
 	});
@@ -91,7 +96,10 @@ suite('BrowserHistoryEntriesStore', () => {
 		store.add('https://b/', 'B', undefined, false);
 		store.add('https://c/', 'C', undefined, false);
 
-		assert.deepStrictEqual(store.items.map(e => e.url), ['https://b/', 'https://c/']);
+		assert.deepStrictEqual(
+			store.items.map(e => e.url),
+			['https://b/', 'https://c/']
+		);
 
 		store.dispose();
 	});
@@ -133,8 +141,8 @@ suite('BrowserHistoryEntriesStore', () => {
 		store.hydrate({
 			items: [
 				{ id: 7, url: 'https://a/', time: 100, title: 'A' },
-				{ id: 12, url: 'https://b/', time: 200, title: 'B' },
-			],
+				{ id: 12, url: 'https://b/', time: 200, title: 'B' }
+			]
 		});
 		const next = store.add('https://c/', 'C', undefined, false);
 		assert.strictEqual(next.id, 13);
@@ -144,7 +152,6 @@ suite('BrowserHistoryEntriesStore', () => {
 });
 
 suite('BrowserHistoryEntriesStore.hydrate backwards-compat', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('accepts data matching prior snapshot shapes', () => {
@@ -156,8 +163,8 @@ suite('BrowserHistoryEntriesStore.hydrate backwards-compat', () => {
 			items: [
 				{ id: 1, url: 'https://a/', time: 100, title: 'A' },
 				{ id: 2, url: 'https://b/', time: 200, title: 'B', icon: 'h1' },
-				{ id: 4, url: 'https://c/', time: 300, title: 'C', explicit: true },
-			],
+				{ id: 4, url: 'https://c/', time: 300, title: 'C', explicit: true }
+			]
 		};
 
 		const store = new BrowserHistoryEntriesStore();
@@ -165,7 +172,7 @@ suite('BrowserHistoryEntriesStore.hydrate backwards-compat', () => {
 		assert.deepStrictEqual(store.items, [
 			{ id: 1, url: 'https://a/', time: 100, title: 'A' },
 			{ id: 2, url: 'https://b/', time: 200, title: 'B', icon: 'h1' },
-			{ id: 4, url: 'https://c/', time: 300, title: 'C', explicit: true },
+			{ id: 4, url: 'https://c/', time: 300, title: 'C', explicit: true }
 		]);
 		// Next add must not collide with restored ids.
 		assert.strictEqual(store.add('https://d/', 'D', undefined, false).id, 5);
@@ -180,13 +187,16 @@ suite('BrowserHistoryEntriesStore.hydrate backwards-compat', () => {
 				{ id: 'bad', url: 'https://b/', time: 200, title: 'B' },
 				null,
 				{ id: 2 }, // missing required fields
-				{ id: 3, url: 'https://c/', time: 300, title: 'C', explicit: 'yes' }, // bad explicit
-			],
+				{ id: 3, url: 'https://c/', time: 300, title: 'C', explicit: 'yes' } // bad explicit
+			]
 		};
 
 		const store = new BrowserHistoryEntriesStore();
 		store.hydrate(raw as ISerializedBrowserHistoryEntriesSnapshot);
-		assert.deepStrictEqual(store.items.map(e => e.id), [1]);
+		assert.deepStrictEqual(
+			store.items.map(e => e.id),
+			[1]
+		);
 
 		store.dispose();
 	});
@@ -204,7 +214,6 @@ suite('BrowserHistoryEntriesStore.hydrate backwards-compat', () => {
 });
 
 suite('BrowserFaviconsStore', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('register dedups by content and returns the same hash', () => {
@@ -276,8 +285,8 @@ suite('BrowserFaviconsStore', () => {
 				abc: 'data:image/png;base64,AAA',
 				def: 'data:image/png;base64,BBB',
 				// non-string values dropped silently
-				bad: 123,
-			},
+				bad: 123
+			}
 		};
 
 		const store = new BrowserFaviconsStore();
@@ -291,7 +300,6 @@ suite('BrowserFaviconsStore', () => {
 });
 
 suite('BrowserHistoryStore', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('add returns a handle whose id matches the underlying entry', () => {

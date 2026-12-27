@@ -165,7 +165,6 @@ interface IWriter {
 	write(buffer: VSBuffer): void;
 }
 
-
 /**
  * @see https://en.wikipedia.org/wiki/Variable-length_quantity
  */
@@ -209,10 +208,9 @@ function writeInt32VQL(writer: IWriter, value: number) {
 }
 
 export class BufferReader implements IReader {
-
 	private pos = 0;
 
-	constructor(private buffer: VSBuffer) { }
+	constructor(private buffer: VSBuffer) {}
 
 	read(bytes: number): VSBuffer {
 		const result = this.buffer.slice(this.pos, this.pos + bytes);
@@ -222,7 +220,6 @@ export class BufferReader implements IReader {
 }
 
 export class BufferWriter implements IWriter, IDisposable {
-
 	private buffers: VSBuffer[] = [];
 
 	get buffer(): VSBuffer {
@@ -262,7 +259,7 @@ const BufferPresets = {
 	VSBuffer: createOneByteBuffer(DataType.VSBuffer),
 	Array: createOneByteBuffer(DataType.Array),
 	Object: createOneByteBuffer(DataType.Object),
-	Uint: createOneByteBuffer(DataType.Int),
+	Uint: createOneByteBuffer(DataType.Int)
 };
 
 export function serialize(writer: IWriter, data: any): void {
@@ -305,10 +302,14 @@ export function deserialize(reader: IReader): any {
 	const type = reader.read(1).readUInt8(0);
 
 	switch (type) {
-		case DataType.Undefined: return undefined;
-		case DataType.String: return reader.read(readIntVQL(reader)).toString();
-		case DataType.Buffer: return reader.read(readIntVQL(reader)).buffer;
-		case DataType.VSBuffer: return reader.read(readIntVQL(reader));
+		case DataType.Undefined:
+			return undefined;
+		case DataType.String:
+			return reader.read(readIntVQL(reader)).toString();
+		case DataType.Buffer:
+			return reader.read(readIntVQL(reader)).buffer;
+		case DataType.VSBuffer:
+			return reader.read(readIntVQL(reader));
 		case DataType.Array: {
 			const length = readIntVQL(reader);
 			const result: any[] = [];
@@ -319,8 +320,10 @@ export function deserialize(reader: IReader): any {
 
 			return result;
 		}
-		case DataType.Object: return JSON.parse(reader.read(readIntVQL(reader)).toString());
-		case DataType.Int: return readIntVQL(reader);
+		case DataType.Object:
+			return JSON.parse(reader.read(readIntVQL(reader)).toString());
+		case DataType.Int:
+			return readIntVQL(reader);
 	}
 }
 
@@ -330,7 +333,6 @@ interface PendingRequest {
 }
 
 export class ChannelServer<TContext = string> implements IChannelServer<TContext>, IDisposable {
-
 	private channels = new Map<string, IServerChannel<TContext>>();
 	private activeRequests = new Map<number, IDisposable>();
 	private protocolListener: IDisposable | null;
@@ -339,7 +341,12 @@ export class ChannelServer<TContext = string> implements IChannelServer<TContext
 	// They will timeout after `timeoutDelay`.
 	private pendingRequests = new Map<string, PendingRequest[]>();
 
-	constructor(private protocol: IMessagePassingProtocol, private ctx: TContext, private logger: IIPCLogger | null = null, private timeoutDelay = 1000) {
+	constructor(
+		private protocol: IMessagePassingProtocol,
+		private ctx: TContext,
+		private logger: IIPCLogger | null = null,
+		private timeoutDelay = 1000
+	) {
 		this.protocolListener = this.protocol.onMessage(msg => this.onRawMessage(msg));
 		this.sendResponse({ type: ResponseType.Initialize });
 	}
@@ -402,12 +409,24 @@ export class ChannelServer<TContext = string> implements IChannelServer<TContext
 		switch (type) {
 			case RequestType.Promise: {
 				const body = deserialize(reader);
-				this.logger?.logIncoming(message.byteLength, header[1], RequestInitiator.OtherSide, `${requestTypeToStr(type)}: ${header[2]}.${header[3]}`, body);
+				this.logger?.logIncoming(
+					message.byteLength,
+					header[1],
+					RequestInitiator.OtherSide,
+					`${requestTypeToStr(type)}: ${header[2]}.${header[3]}`,
+					body
+				);
 				return this.onPromise({ type, id: header[1], channelName: header[2], name: header[3], arg: body });
 			}
 			case RequestType.EventListen: {
 				const body = deserialize(reader);
-				this.logger?.logIncoming(message.byteLength, header[1], RequestInitiator.OtherSide, `${requestTypeToStr(type)}: ${header[2]}.${header[3]}`, body);
+				this.logger?.logIncoming(
+					message.byteLength,
+					header[1],
+					RequestInitiator.OtherSide,
+					`${requestTypeToStr(type)}: ${header[2]}.${header[3]}`,
+					body
+				);
 				return this.onEventListen({ type, id: header[1], channelName: header[2], name: header[3], arg: body });
 			}
 			case RequestType.PromiseCancel:
@@ -438,24 +457,31 @@ export class ChannelServer<TContext = string> implements IChannelServer<TContext
 
 		const id = request.id;
 
-		promise.then(data => {
-			this.sendResponse({ id, data, type: ResponseType.PromiseSuccess });
-		}, err => {
-			if (err instanceof Error) {
-				this.sendResponse({
-					id, data: {
-						message: err.message,
-						name: err.name,
-						stack: err.stack ? err.stack.split('\n') : undefined
-					}, type: ResponseType.PromiseError
-				});
-			} else {
-				this.sendResponse({ id, data: err, type: ResponseType.PromiseErrorObj });
-			}
-		}).finally(() => {
-			disposable.dispose();
-			this.activeRequests.delete(request.id);
-		});
+		promise
+			.then(
+				data => {
+					this.sendResponse({ id, data, type: ResponseType.PromiseSuccess });
+				},
+				err => {
+					if (err instanceof Error) {
+						this.sendResponse({
+							id,
+							data: {
+								message: err.message,
+								name: err.name,
+								stack: err.stack ? err.stack.split('\n') : undefined
+							},
+							type: ResponseType.PromiseError
+						});
+					} else {
+						this.sendResponse({ id, data: err, type: ResponseType.PromiseErrorObj });
+					}
+				}
+			)
+			.finally(() => {
+				disposable.dispose();
+				this.activeRequests.delete(request.id);
+			});
 
 		const disposable = toDisposable(() => cancellationTokenSource.cancel());
 		this.activeRequests.set(request.id, disposable);
@@ -499,7 +525,11 @@ export class ChannelServer<TContext = string> implements IChannelServer<TContext
 			if (request.type === RequestType.Promise) {
 				this.sendResponse({
 					id: request.id,
-					data: { name: 'Unknown channel', message: `Channel name '${request.channelName}' timed out after ${this.timeoutDelay}ms`, stack: undefined },
+					data: {
+						name: 'Unknown channel',
+						message: `Channel name '${request.channelName}' timed out after ${this.timeoutDelay}ms`,
+						stack: undefined
+					},
 					type: ResponseType.PromiseError
 				});
 			}
@@ -516,8 +546,12 @@ export class ChannelServer<TContext = string> implements IChannelServer<TContext
 				clearTimeout(request.timeoutTimer);
 
 				switch (request.request.type) {
-					case RequestType.Promise: this.onPromise(request.request); break;
-					case RequestType.EventListen: this.onEventListen(request.request); break;
+					case RequestType.Promise:
+						this.onPromise(request.request);
+						break;
+					case RequestType.EventListen:
+						this.onEventListen(request.request);
+						break;
 				}
 			}
 
@@ -546,7 +580,6 @@ export interface IIPCLogger {
 }
 
 export class ChannelClient implements IChannelClient, IDisposable {
-
 	private isDisposed = false;
 	private state: State = State.Uninitialized;
 	private activeRequests = new Set<IDisposable>();
@@ -558,7 +591,10 @@ export class ChannelClient implements IChannelClient, IDisposable {
 	private readonly _onDidInitialize = new Emitter<void>();
 	readonly onDidInitialize = this._onDidInitialize.event;
 
-	constructor(private protocol: IMessagePassingProtocol, logger: IIPCLogger | null = null) {
+	constructor(
+		private protocol: IMessagePassingProtocol,
+		logger: IIPCLogger | null = null
+	) {
 		this.protocolListener = this.protocol.onMessage(msg => this.onBuffer(msg));
 		this.logger = logger;
 	}
@@ -643,10 +679,13 @@ export class ChannelClient implements IChannelClient, IDisposable {
 				doRequest();
 			} else {
 				uninitializedPromise = createCancelablePromise(_ => this.whenInitialized());
-				uninitializedPromise.then(() => {
-					uninitializedPromise = null;
-					doRequest();
-				}, () => { });
+				uninitializedPromise.then(
+					() => {
+						uninitializedPromise = null;
+						doRequest();
+					},
+					() => {}
+				);
 			}
 
 			const cancel = () => {
@@ -696,10 +735,13 @@ export class ChannelClient implements IChannelClient, IDisposable {
 					doRequest();
 				} else {
 					uninitializedPromise = createCancelablePromise(_ => this.whenInitialized());
-					uninitializedPromise.then(() => {
-						uninitializedPromise = null;
-						doRequest();
-					}, () => { });
+					uninitializedPromise.then(
+						() => {
+							uninitializedPromise = null;
+							doRequest();
+						},
+						() => {}
+					);
 				}
 			},
 			onDidRemoveLastListener: () => {
@@ -722,7 +764,13 @@ export class ChannelClient implements IChannelClient, IDisposable {
 			case RequestType.Promise:
 			case RequestType.EventListen: {
 				const msgLength = this.send([request.type, request.id, request.channelName, request.name], request.arg);
-				this.logger?.logOutgoing(msgLength, request.id, RequestInitiator.LocalSide, `${requestTypeToStr(request.type)}: ${request.channelName}.${request.name}`, request.arg);
+				this.logger?.logOutgoing(
+					msgLength,
+					request.id,
+					RequestInitiator.LocalSide,
+					`${requestTypeToStr(request.type)}: ${request.channelName}.${request.name}`,
+					request.arg
+				);
 				return;
 			}
 
@@ -836,7 +884,6 @@ interface Connection<TContext> extends Client<TContext> {
  * for your protocol.
  */
 export class IPCServer<TContext = string> implements IChannelServer<TContext>, IRoutingChannelClient<TContext>, IConnectionHub<TContext>, IDisposable {
-
 	private channels = new Map<string, IServerChannel<TContext>>();
 	private _connections = new Set<Connection<TContext>>();
 
@@ -855,37 +902,41 @@ export class IPCServer<TContext = string> implements IChannelServer<TContext>, I
 	}
 
 	constructor(onDidClientConnect: Event<ClientConnectionEvent>, ipcLogger?: IIPCLogger | null, timeoutDelay?: number) {
-		this.disposables.add(onDidClientConnect(({ protocol, onDidClientDisconnect }) => {
-			const onFirstMessage = Event.once(protocol.onMessage);
+		this.disposables.add(
+			onDidClientConnect(({ protocol, onDidClientDisconnect }) => {
+				const onFirstMessage = Event.once(protocol.onMessage);
 
-			const connectionDisposables = new DisposableStore();
+				const connectionDisposables = new DisposableStore();
 
-			const onFirstMessageDisposable = onFirstMessage(msg => {
-				const reader = new BufferReader(msg);
-				const ctx = deserialize(reader) as TContext;
+				const onFirstMessageDisposable = onFirstMessage(msg => {
+					const reader = new BufferReader(msg);
+					const ctx = deserialize(reader) as TContext;
 
-				const channelServer = new ChannelServer(protocol, ctx, ipcLogger, timeoutDelay);
-				const channelClient = new ChannelClient(protocol, ipcLogger);
+					const channelServer = new ChannelServer(protocol, ctx, ipcLogger, timeoutDelay);
+					const channelClient = new ChannelClient(protocol, ipcLogger);
 
-				this.channels.forEach((channel, name) => channelServer.registerChannel(name, channel));
+					this.channels.forEach((channel, name) => channelServer.registerChannel(name, channel));
 
-				const connection: Connection<TContext> = { channelServer, channelClient, ctx };
-				this._connections.add(connection);
-				this._onDidAddConnection.fire(connection);
+					const connection: Connection<TContext> = { channelServer, channelClient, ctx };
+					this._connections.add(connection);
+					this._onDidAddConnection.fire(connection);
 
-				connectionDisposables.add(onDidClientDisconnect(() => {
-					channelServer.dispose();
-					channelClient.dispose();
-					this._connections.delete(connection);
-					this._onDidRemoveConnection.fire(connection);
-					this.disposables.delete(connectionDisposables);
-					connectionDisposables.dispose();
-				}));
-			});
+					connectionDisposables.add(
+						onDidClientDisconnect(() => {
+							channelServer.dispose();
+							channelClient.dispose();
+							this._connections.delete(connection);
+							this._onDidRemoveConnection.fire(connection);
+							this.disposables.delete(connectionDisposables);
+							connectionDisposables.dispose();
+						})
+					);
+				});
 
-			connectionDisposables.add(onFirstMessageDisposable);
-			this.disposables.add(connectionDisposables);
-		}));
+				connectionDisposables.add(onFirstMessageDisposable);
+				this.disposables.add(connectionDisposables);
+			})
+		);
 	}
 
 	/**
@@ -910,35 +961,38 @@ export class IPCServer<TContext = string> implements IChannelServer<TContext>, I
 					const connection = getRandomElement(that.connections.filter(routerOrClientFilter));
 
 					connectionPromise = connection
-						// if we found a client, let's call on it
-						? Promise.resolve(connection)
-						// else, let's wait for a client to come along
-						: Event.toPromise(Event.filter(that.onDidAddConnection, routerOrClientFilter));
+						? // if we found a client, let's call on it
+							Promise.resolve(connection)
+						: // else, let's wait for a client to come along
+							Event.toPromise(Event.filter(that.onDidAddConnection, routerOrClientFilter));
 				} else {
 					connectionPromise = routerOrClientFilter.routeCall(that, command, arg);
 				}
 
-				const channelPromise = connectionPromise
-					.then(connection => (connection as Connection<TContext>).channelClient.getChannel(channelName));
+				const channelPromise = connectionPromise.then(connection => (connection as Connection<TContext>).channelClient.getChannel(channelName));
 
-				return getDelayedChannel(channelPromise)
-					.call(command, arg, cancellationToken);
+				return getDelayedChannel(channelPromise).call(command, arg, cancellationToken);
 			},
 			listen(event: string, arg: any): Event<T> {
 				if (isFunction(routerOrClientFilter)) {
 					return that.getMulticastEvent(channelName, routerOrClientFilter, event, arg);
 				}
 
-				const channelPromise = routerOrClientFilter.routeEvent(that, event, arg)
+				const channelPromise = routerOrClientFilter
+					.routeEvent(that, event, arg)
 					.then(connection => (connection as Connection<TContext>).channelClient.getChannel(channelName));
 
-				return getDelayedChannel(channelPromise)
-					.listen(event, arg);
+				return getDelayedChannel(channelPromise).listen(event, arg);
 			}
 		} as T;
 	}
 
-	private getMulticastEvent<T extends IChannel>(channelName: string, clientFilter: (client: Client<TContext>) => boolean, eventName: string, arg: any): Event<T> {
+	private getMulticastEvent<T extends IChannel>(
+		channelName: string,
+		clientFilter: (client: Client<TContext>) => boolean,
+		eventName: string,
+		arg: any
+	): Event<T> {
 		const that = this;
 		let disposables: DisposableStore | undefined;
 
@@ -1023,7 +1077,6 @@ export class IPCServer<TContext = string> implements IChannelServer<TContext>, I
  * for your protocol.
  */
 export class IPCClient<TContext = string> implements IChannelClient, IChannelServer<TContext>, IDisposable {
-
 	private channelClient: ChannelClient;
 	private channelServer: ChannelServer<TContext>;
 
@@ -1064,8 +1117,8 @@ export function getDelayedChannel<T extends IChannel>(promise: Promise<T>): T {
 		listen<T>(event: string, arg?: any): Event<T> {
 			const relay = new Relay<any>();
 			void promise.then(
-				c => relay.input = c.listen(event, arg),
-				() => relay.dispose(),
+				c => (relay.input = c.listen(event, arg)),
+				() => relay.dispose()
 			);
 			return relay.event;
 		}
@@ -1083,7 +1136,7 @@ export function getNextTickChannel<T extends IChannel>(channel: T): T {
 			}
 
 			return timeout(0)
-				.then(() => didTick = true)
+				.then(() => (didTick = true))
 				.then(() => channel.call<T>(command, arg, cancellationToken));
 		},
 		listen<T>(event: string, arg?: any): Event<T> {
@@ -1094,8 +1147,8 @@ export function getNextTickChannel<T extends IChannel>(channel: T): T {
 			const relay = new Relay<T>();
 
 			timeout(0)
-				.then(() => didTick = true)
-				.then(() => relay.input = channel.listen<T>(event, arg));
+				.then(() => (didTick = true))
+				.then(() => (relay.input = channel.listen<T>(event, arg)));
 
 			return relay.event;
 		}
@@ -1103,8 +1156,7 @@ export function getNextTickChannel<T extends IChannel>(channel: T): T {
 }
 
 export class StaticRouter<TContext = string> implements IClientRouter<TContext> {
-
-	constructor(private fn: (ctx: TContext) => boolean | Promise<boolean>) { }
+	constructor(private fn: (ctx: TContext) => boolean | Promise<boolean>) {}
 
 	routeCall(hub: IConnectionHub<TContext>): Promise<Client<TContext>> {
 		return this.route(hub);
@@ -1140,9 +1192,7 @@ export class StaticRouter<TContext = string> implements IClientRouter<TContext> 
  *   utility to signal this in the receiving side type
  */
 export namespace ProxyChannel {
-
 	export interface IProxyOptions {
-
 		/**
 		 * Disables automatic marshalling of `URI`.
 		 * If marshalling is disabled, `UriComponents`
@@ -1152,7 +1202,6 @@ export namespace ProxyChannel {
 	}
 
 	export interface ICreateServiceChannelOptions extends IProxyOptions {
-
 		/**
 		 * Events that should subscribe lazily and not replay emissions before the first IPC listener.
 		 */
@@ -1176,8 +1225,7 @@ export namespace ProxyChannel {
 			}
 		}
 
-		return new class implements IServerChannel {
-
+		return new (class implements IServerChannel {
 			listen<T>(_: unknown, event: string, arg: any): Event<T> {
 				const eventImpl = mapEventNameToEvent.get(event);
 				if (eventImpl) {
@@ -1207,7 +1255,6 @@ export namespace ProxyChannel {
 			call(_: unknown, command: string, args?: any[]): Promise<any> {
 				const target = handler[command];
 				if (typeof target === 'function') {
-
 					// Revive unless marshalling disabled
 					if (!disableMarshalling && Array.isArray(args)) {
 						for (let i = 0; i < args.length; i++) {
@@ -1224,11 +1271,10 @@ export namespace ProxyChannel {
 
 				throw new ErrorNoTelemetry(`Method not found: ${command}`);
 			}
-		};
+		})();
 	}
 
 	export interface ICreateProxyServiceOptions extends IProxyOptions {
-
 		/**
 		 * If provided, will add the value of `context`
 		 * to each method call to the target.
@@ -1245,57 +1291,58 @@ export namespace ProxyChannel {
 	export function toService<T extends object>(channel: IChannel, options?: ICreateProxyServiceOptions): T {
 		const disableMarshalling = options?.disableMarshalling;
 
-		return new Proxy({}, {
-			get(_target: T, propKey: PropertyKey) {
-				if (typeof propKey === 'string') {
+		return new Proxy(
+			{},
+			{
+				get(_target: T, propKey: PropertyKey) {
+					if (typeof propKey === 'string') {
+						// Check for predefined values
+						if (options?.properties?.has(propKey)) {
+							return options.properties.get(propKey);
+						}
 
-					// Check for predefined values
-					if (options?.properties?.has(propKey)) {
-						return options.properties.get(propKey);
-					}
+						// Answering `then` makes this proxy a thenable, so `await` would forward it and never settle.
+						if (propKey === 'then') {
+							return undefined;
+						}
 
-					// Answering `then` makes this proxy a thenable, so `await` would forward it and never settle.
-					if (propKey === 'then') {
-						return undefined;
-					}
+						// Dynamic Event
+						if (propertyIsDynamicEvent(propKey)) {
+							return function (arg: unknown) {
+								return channel.listen(propKey, arg);
+							};
+						}
 
-					// Dynamic Event
-					if (propertyIsDynamicEvent(propKey)) {
-						return function (arg: unknown) {
-							return channel.listen(propKey, arg);
+						// Event
+						if (propertyIsEvent(propKey)) {
+							return channel.listen(propKey);
+						}
+
+						// Function
+						return async function (...args: unknown[]) {
+							// Add context if any
+							let methodArgs: unknown[];
+							if (options && !isUndefinedOrNull(options.context)) {
+								methodArgs = [options.context, ...args];
+							} else {
+								methodArgs = args;
+							}
+
+							const result = await channel.call(propKey, methodArgs);
+
+							// Revive unless marshalling disabled
+							if (!disableMarshalling) {
+								return revive(result);
+							}
+
+							return result;
 						};
 					}
 
-					// Event
-					if (propertyIsEvent(propKey)) {
-						return channel.listen(propKey);
-					}
-
-					// Function
-					return async function (...args: unknown[]) {
-
-						// Add context if any
-						let methodArgs: unknown[];
-						if (options && !isUndefinedOrNull(options.context)) {
-							methodArgs = [options.context, ...args];
-						} else {
-							methodArgs = args;
-						}
-
-						const result = await channel.call(propKey, methodArgs);
-
-						// Revive unless marshalling disabled
-						if (!disableMarshalling) {
-							return revive(result);
-						}
-
-						return result;
-					};
+					throw new ErrorNoTelemetry(`Property not found: ${String(propKey)}`);
 				}
-
-				throw new ErrorNoTelemetry(`Property not found: ${String(propKey)}`);
 			}
-		}) as T;
+		) as T;
 	}
 
 	function propertyIsEvent(name: string): boolean {
@@ -1339,7 +1386,13 @@ function logWithColors(direction: string, totalLength: number, msgLength: number
 
 	const colorTable = colorTables[initiator];
 	const color = colorTable[req % colorTable.length];
-	let args = [`%c[${direction}]%c[${String(totalLength).padStart(7, ' ')}]%c[len: ${String(msgLength).padStart(5, ' ')}]%c${String(req).padStart(5, ' ')} - ${str}`, 'color: darkgreen', 'color: grey', 'color: grey', `color: ${color}`];
+	let args = [
+		`%c[${direction}]%c[${String(totalLength).padStart(7, ' ')}]%c[len: ${String(msgLength).padStart(5, ' ')}]%c${String(req).padStart(5, ' ')} - ${str}`,
+		'color: darkgreen',
+		'color: grey',
+		'color: grey',
+		`color: ${color}`
+	];
 	if (/\($/.test(str)) {
 		args = args.concat(data);
 		args.push(')');
@@ -1355,8 +1408,8 @@ export class IPCLogger implements IIPCLogger {
 
 	constructor(
 		private readonly _outgoingPrefix: string,
-		private readonly _incomingPrefix: string,
-	) { }
+		private readonly _incomingPrefix: string
+	) {}
 
 	public logOutgoing(msgLength: number, requestId: number, initiator: RequestInitiator, str: string, data?: any): void {
 		this._totalOutgoing += msgLength;

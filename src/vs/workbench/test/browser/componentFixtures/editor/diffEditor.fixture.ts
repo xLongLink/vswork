@@ -14,7 +14,14 @@ import { RefCounted } from '../../../../../editor/browser/widget/diffEditor/util
 import { IDiffEditorOptions } from '../../../../../editor/common/config/editorOptions.js';
 import { TestDiffProviderFactoryService } from '../../../../../editor/test/browser/diff/testDiffProviderFactoryService.js';
 import { IEditorProgressService } from '../../../../../platform/progress/common/progress.js';
-import { ComponentFixtureContext, createEditorServices, createTextModel, defineComponentFixture, defineThemedFixtureGroup, registerWorkbenchServices } from '../fixtureUtils.js';
+import {
+	ComponentFixtureContext,
+	createEditorServices,
+	createTextModel,
+	defineComponentFixture,
+	defineThemedFixtureGroup,
+	registerWorkbenchServices
+} from '../fixtureUtils.js';
 
 interface IDiffEditorFixtureOptions {
 	readonly variant: 'default' | 'compact';
@@ -154,17 +161,17 @@ const fixtureOptions = {
 	inputControls: {
 		variant: { placement: 'sidebar', label: 'Variant' },
 		compactMode: { placement: 'sidebar', label: 'Compact Mode' },
-		renderSideBySide: { placement: 'sidebar', label: 'Side by Side' },
+		renderSideBySide: { placement: 'sidebar', label: 'Side by Side' }
 	},
 	themes: ['dark'],
-	labels: { kind: 'screenshot' },
+	labels: { kind: 'screenshot' }
 } as const;
 
 function createInputSchema(defaults: IDiffEditorFixtureOptions) {
 	return z.object({
 		variant: z.enum(['default', 'compact']).default(defaults.variant).describe('Select the unchanged-region disclosure presentation.'),
 		compactMode: z.boolean().default(defaults.compactMode).describe('Use the diff editor compact presentation.'),
-		renderSideBySide: z.boolean().default(defaults.renderSideBySide).describe('Render original and modified editors side by side.'),
+		renderSideBySide: z.boolean().default(defaults.renderSideBySide).describe('Render original and modified editors side by side.')
 	});
 }
 
@@ -181,9 +188,9 @@ function fixture(defaults: IDiffEditorFixtureOptions) {
 					: 'The native regular diff presentation shows expandable controls for unchanged regions.',
 			defaults.renderSideBySide
 				? 'Original and modified TypeScript are shown side by side.'
-				: 'Original and modified TypeScript are shown in one inline editor.',
+				: 'Original and modified TypeScript are shown in one inline editor.'
 		],
-		render: context => renderDiffEditor(context, inputSchema),
+		render: context => renderDiffEditor(context, inputSchema)
 	});
 }
 
@@ -201,22 +208,16 @@ async function renderDiffEditor(context: ComponentFixtureContext, inputSchema: R
 			registerWorkbenchServices(registration);
 			registration.defineInstance(IDiffProviderFactoryService, new TestDiffProviderFactoryService());
 			registration.definePartialInstance(IEditorProgressService, {
-				show: () => ({ total: () => { }, worked: () => { }, done: () => { } }),
+				show: () => ({ total: () => {}, worked: () => {}, done: () => {} })
 			});
-		},
+		}
 	});
-	const original = disposableStackStore.add(createTextModel(
-		instantiationService,
-		originalCode,
-		URI.parse('inmemory://diff-editor/original/workspaceSync.ts'),
-		'typescript'
-	));
-	const modified = disposableStackStore.add(createTextModel(
-		instantiationService,
-		modifiedCode,
-		URI.parse('inmemory://diff-editor/modified/workspaceSync.ts'),
-		'typescript'
-	));
+	const original = disposableStackStore.add(
+		createTextModel(instantiationService, originalCode, URI.parse('inmemory://diff-editor/original/workspaceSync.ts'), 'typescript')
+	);
+	const modified = disposableStackStore.add(
+		createTextModel(instantiationService, modifiedCode, URI.parse('inmemory://diff-editor/modified/workspaceSync.ts'), 'typescript')
+	);
 	const options: IDiffEditorOptions = {
 		automaticLayout: false,
 		readOnly: true,
@@ -227,15 +228,10 @@ async function renderDiffEditor(context: ComponentFixtureContext, inputSchema: R
 			enabled: true,
 			contextLineCount: 2,
 			minimumLineCount: 4,
-			revealLineCount: 10,
-		},
+			revealLineCount: 10
+		}
 	};
-	const widget = disposableStackStore.add(instantiationService.createInstance(
-		DiffEditorWidget,
-		container,
-		options,
-		{ variant: input.variant }
-	));
+	const widget = disposableStackStore.add(instantiationService.createInstance(DiffEditorWidget, container, options, { variant: input.variant }));
 	const viewModel = disposableStackStore.add(RefCounted.create(widget.createViewModel({ original, modified })));
 	widget.setDiffModel(viewModel);
 	disposableStackStore.add(toDisposable(() => widget.setDiffModel(null)));
@@ -244,13 +240,16 @@ async function renderDiffEditor(context: ComponentFixtureContext, inputSchema: R
 	context.focus(widget.getModifiedEditor());
 }
 
-export default defineThemedFixtureGroup({ path: 'editor/diffEditor' }, {
-	HiddenUnchangedRegions: defineThemedFixtureGroup({
-		RegularSideBySide: fixture({ variant: 'default', compactMode: false, renderSideBySide: true }),
-		CompactSideBySide: fixture({ variant: 'compact', compactMode: false, renderSideBySide: true }),
-		RegularInline: fixture({ variant: 'default', compactMode: false, renderSideBySide: false }),
-		CompactInline: fixture({ variant: 'compact', compactMode: false, renderSideBySide: false }),
-		LegacyCompactSideBySide: fixture({ variant: 'default', compactMode: true, renderSideBySide: true }),
-		LegacyCompactInline: fixture({ variant: 'default', compactMode: true, renderSideBySide: false }),
-	}),
-});
+export default defineThemedFixtureGroup(
+	{ path: 'editor/diffEditor' },
+	{
+		HiddenUnchangedRegions: defineThemedFixtureGroup({
+			RegularSideBySide: fixture({ variant: 'default', compactMode: false, renderSideBySide: true }),
+			CompactSideBySide: fixture({ variant: 'compact', compactMode: false, renderSideBySide: true }),
+			RegularInline: fixture({ variant: 'default', compactMode: false, renderSideBySide: false }),
+			CompactInline: fixture({ variant: 'compact', compactMode: false, renderSideBySide: false }),
+			LegacyCompactSideBySide: fixture({ variant: 'default', compactMode: true, renderSideBySide: true }),
+			LegacyCompactInline: fixture({ variant: 'default', compactMode: true, renderSideBySide: false })
+		})
+	}
+);

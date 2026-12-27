@@ -14,7 +14,6 @@ import { assertType } from '../../../common/types.js';
  * for the implementation of the `IMessagePassingProtocol`.
  */
 class Protocol implements IMessagePassingProtocol {
-
 	readonly onMessage;
 
 	constructor(private port: MessagePortMain) {
@@ -38,7 +37,6 @@ class Protocol implements IMessagePassingProtocol {
 }
 
 export interface IClientConnectionFilter {
-
 	/**
 	 * Allows to filter incoming messages to the
 	 * server to handle them differently.
@@ -55,7 +53,6 @@ export interface IClientConnectionFilter {
  * The clients register themselves via Electron Utility Process IPC transfer.
  */
 export class Server extends IPCServer {
-
 	private static getOnDidClientConnect(filter?: IClientConnectionFilter): Event<ClientConnectionEvent> {
 		assertType(isUtilityProcess(process), 'Electron Utility Process');
 

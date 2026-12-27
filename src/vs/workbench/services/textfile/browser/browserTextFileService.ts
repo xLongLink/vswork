@@ -25,7 +25,6 @@ import { IWorkingCopyFileService } from '../../workingCopy/common/workingCopyFil
 import { IDecorationsService } from '../../decorations/common/decorations.js';
 
 export class BrowserTextFileService extends AbstractTextFileService {
-
 	constructor(
 		@IFileService fileService: IFileService,
 		@IUntitledTextEditorService untitledTextEditorService: IUntitledTextEditorModelManager,
@@ -46,13 +45,31 @@ export class BrowserTextFileService extends AbstractTextFileService {
 		@ILogService logService: ILogService,
 		@IDecorationsService decorationsService: IDecorationsService
 	) {
-		super(fileService, untitledTextEditorService, lifecycleService, instantiationService, modelService, environmentService, dialogService, fileDialogService, textResourceConfigurationService, filesConfigurationService, codeEditorService, pathService, workingCopyFileService, uriIdentityService, languageService, logService, elevatedFileService, decorationsService);
+		super(
+			fileService,
+			untitledTextEditorService,
+			lifecycleService,
+			instantiationService,
+			modelService,
+			environmentService,
+			dialogService,
+			fileDialogService,
+			textResourceConfigurationService,
+			filesConfigurationService,
+			codeEditorService,
+			pathService,
+			workingCopyFileService,
+			uriIdentityService,
+			languageService,
+			logService,
+			elevatedFileService,
+			decorationsService
+		);
 
 		this.registerListeners();
 	}
 
 	private registerListeners(): void {
-
 		// Lifecycle
 		this._register(this.lifecycleService.onBeforeShutdown(event => event.veto(this.onBeforeShutdown(), 'veto.textFiles')));
 	}

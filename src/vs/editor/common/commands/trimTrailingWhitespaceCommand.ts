@@ -13,7 +13,6 @@ import { StandardTokenType } from '../encodedTokenAttributes.js';
 import { ITextModel } from '../model.js';
 
 export class TrimTrailingWhitespaceCommand implements ICommand {
-
 	private readonly _selection: Selection;
 	private _selectionId: string | null;
 	private readonly _cursors: Position[];
@@ -116,10 +115,7 @@ export function trimTrailingWhitespace(model: ITextModel, cursors: Position[], t
 		}
 
 		fromColumn = Math.max(minEditColumn, fromColumn);
-		r[rLen++] = EditOperation.delete(new Range(
-			lineNumber, fromColumn,
-			lineNumber, maxLineColumn
-		));
+		r[rLen++] = EditOperation.delete(new Range(lineNumber, fromColumn, lineNumber, maxLineColumn));
 	}
 
 	return r;

@@ -12,16 +12,13 @@ import { InstantiationType, registerSingleton } from '../../instantiation/common
 import { createDecorator, IInstantiationService } from '../../instantiation/common/instantiation.js';
 import { MenuId } from '../common/actions.js';
 
-
 export const IActionViewItemService = createDecorator<IActionViewItemService>('IActionViewItemService');
-
 
 export interface IActionViewItemFactory {
 	(action: IAction, options: IActionViewItemOptions, instantiationService: IInstantiationService, windowId: number): IActionViewItem | undefined;
 }
 
 export interface IActionViewItemService {
-
 	_serviceBrand: undefined;
 
 	readonly onDidChange: Event<MenuId>;
@@ -48,7 +45,6 @@ export class NullActionViewItemService implements IActionViewItemService {
 }
 
 class ActionViewItemService implements IActionViewItemService {
-
 	declare _serviceBrand: undefined;
 
 	private readonly _providers = new Map<string, IActionViewItemFactory>();
@@ -82,7 +78,7 @@ class ActionViewItemService implements IActionViewItemService {
 	}
 
 	private _makeKey(menu: MenuId, commandOrMenuId: string | MenuId) {
-		return `${menu.id}/${(commandOrMenuId instanceof MenuId ? commandOrMenuId.id : commandOrMenuId)}`;
+		return `${menu.id}/${commandOrMenuId instanceof MenuId ? commandOrMenuId.id : commandOrMenuId}`;
 	}
 }
 

@@ -11,17 +11,17 @@ const AGENTS_WINDOW_CLIENT_NAME = 'vscode-agents-window';
 export const enum AgentHostClientType {
 	EditorWindow = 'editor_window',
 	AgentsWindow = 'agents_window',
-	Unknown = 'unknown',
+	Unknown = 'unknown'
 }
 
 export const editorWindowAgentHostClientInfo: Readonly<Implementation> = Object.freeze({
 	name: EDITOR_WINDOW_CLIENT_NAME,
-	title: 'VS Code',
+	title: 'VS Code'
 });
 
 export const agentsWindowAgentHostClientInfo: Readonly<Implementation> = Object.freeze({
 	name: AGENTS_WINDOW_CLIENT_NAME,
-	title: 'VS Code Agents Window',
+	title: 'VS Code Agents Window'
 });
 
 export function getAgentHostClientType(clientInfo: Implementation | undefined): AgentHostClientType {

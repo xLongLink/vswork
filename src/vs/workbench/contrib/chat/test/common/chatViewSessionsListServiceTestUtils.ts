@@ -23,9 +23,15 @@ export function stubChatViewSessionsListService(instantiationService: TestInstan
 		return instantiationService.createInstance(ChatViewSessionsListService);
 	};
 	instantiationService.stub(IChatViewSessionsListService, {
-		get enabled() { return current().enabled; },
-		get surfacesAllLocalAgentHostAgents() { return current().surfacesAllLocalAgentHostAgents; },
-		get listsAllSessions() { return current().listsAllSessions; },
+		get enabled() {
+			return current().enabled;
+		},
+		get surfacesAllLocalAgentHostAgents() {
+			return current().surfacesAllLocalAgentHostAgents;
+		},
+		get listsAllSessions() {
+			return current().listsAllSessions;
+		}
 	});
 }
 

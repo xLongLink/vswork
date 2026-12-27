@@ -7,7 +7,14 @@ import { CancellationToken } from '../../../../../../base/common/cancellation.js
 import { CharCode } from '../../../../../../base/common/charCode.js';
 import { Position } from '../../../../../../editor/common/core/position.js';
 import { Range } from '../../../../../../editor/common/core/range.js';
-import { CompletionContext, CompletionItem, CompletionItemInsertTextRule, CompletionItemKind, CompletionItemProvider, CompletionList } from '../../../../../../editor/common/languages.js';
+import {
+	CompletionContext,
+	CompletionItem,
+	CompletionItemInsertTextRule,
+	CompletionItemKind,
+	CompletionItemProvider,
+	CompletionList
+} from '../../../../../../editor/common/languages.js';
 import { ITextModel } from '../../../../../../editor/common/model.js';
 import { ILanguageModelChatMetadata, ILanguageModelsService } from '../../languageModels.js';
 import { ILanguageModelToolsService } from '../../tools/languageModelToolsService.js';
@@ -16,7 +23,20 @@ import { getPromptsTypeForLanguageId, PromptsType, Target } from '../promptTypes
 import { IPromptsService } from '../service/promptsService.js';
 import { Iterable } from '../../../../../../base/common/iterator.js';
 import { IMapValue, ISequenceValue, IValue, IHeaderAttribute, parseCommaSeparatedList, PromptHeader, PromptHeaderAttributes } from '../promptFileParser.js';
-import { getAttributeDefinition, getTarget, getValidAttributeNames, githubCopilotGithubProperties, GithubPromptHeaderAttributes, githubCopilotMcpLocalServerProperties, githubCopilotMcpRemoteServerProperties, IAttributeDefinition, knownClaudeTools, knownGithubCopilotTools, IValueEntry, ClaudeHeaderAttributes, } from './promptFileAttributes.js';
+import {
+	getAttributeDefinition,
+	getTarget,
+	getValidAttributeNames,
+	githubCopilotGithubProperties,
+	GithubPromptHeaderAttributes,
+	githubCopilotMcpLocalServerProperties,
+	githubCopilotMcpRemoteServerProperties,
+	IAttributeDefinition,
+	knownClaudeTools,
+	knownGithubCopilotTools,
+	IValueEntry,
+	ClaudeHeaderAttributes
+} from './promptFileAttributes.js';
 import { localize } from '../../../../../../nls.js';
 import { formatArrayValue, getQuotePreference } from '../utils/promptEditHelper.js';
 import { getAgentHookMetadata, getCanonicalAgentHookName, getValidAgentHookNames } from '../hookTypes.js';
@@ -46,9 +66,8 @@ export class PromptHeaderAutocompletion implements CompletionItemProvider {
 		@IChatModeService private readonly chatModeService: IChatModeService,
 		@IWorkbenchEnvironmentService private readonly environmentService: IWorkbenchEnvironmentService,
 		@ICustomizationHarnessService private readonly customizationHarnessService: ICustomizationHarnessService,
-		@ILogService private readonly logService: ILogService,
-	) {
-	}
+		@ILogService private readonly logService: ILogService
+	) {}
 
 	/**
 	 * The main function of this provider that calculates
@@ -58,9 +77,8 @@ export class PromptHeaderAutocompletion implements CompletionItemProvider {
 		model: ITextModel,
 		position: Position,
 		context: CompletionContext,
-		token: CancellationToken,
+		token: CancellationToken
 	): Promise<CompletionList | undefined> {
-
 		const promptType = getPromptsTypeForLanguageId(model.getLanguageId());
 		if (!promptType) {
 			// if the model is not a prompt, we don't provide any completions
@@ -69,21 +87,17 @@ export class PromptHeaderAutocompletion implements CompletionItemProvider {
 
 		if (/^\s*$/.test(model.getValue())) {
 			return {
-				suggestions: [{
-					label: localize('promptHeaderAutocompletion.addHeader', "Add Prompt Header"),
-					kind: CompletionItemKind.Snippet,
-					insertText: [
-						`---`,
-						`description: $1`,
-						`---`,
-						`$0`
-					].join('\n'),
-					insertTextRules: CompletionItemInsertTextRule.InsertAsSnippet,
-					range: model.getFullModelRange(),
-				}]
+				suggestions: [
+					{
+						label: localize('promptHeaderAutocompletion.addHeader', 'Add Prompt Header'),
+						kind: CompletionItemKind.Snippet,
+						insertText: [`---`, `description: $1`, `---`, `$0`].join('\n'),
+						insertTextRules: CompletionItemInsertTextRule.InsertAsSnippet,
+						range: model.getFullModelRange()
+					}
+				]
 			};
 		}
-
 
 		const parsedAST = this.promptsService.getParsedPromptFile(model);
 		const header = parsedAST.header;
@@ -104,8 +118,9 @@ export class PromptHeaderAutocompletion implements CompletionItemProvider {
 		if (!colonPosition || position.isBeforeOrEqual(colonPosition)) {
 			// Check if the position is inside a multi-line attribute (e.g., hooks map).
 			// In that case, provide value completions for that attribute instead of attribute name completions.
-			let containingAttribute = header.attributes.find(({ range }) =>
-				range.startLineNumber < position.lineNumber && position.lineNumber <= range.endLineNumber);
+			let containingAttribute = header.attributes.find(
+				({ range }) => range.startLineNumber < position.lineNumber && position.lineNumber <= range.endLineNumber
+			);
 			if (!containingAttribute) {
 				// Handle trailing empty lines after a map-valued attribute:
 				// The YAML parser's range ends at the last parsed child, but logically
@@ -125,16 +140,22 @@ export class PromptHeaderAutocompletion implements CompletionItemProvider {
 						break;
 					}
 				}
-
 			}
 			if (containingAttribute) {
 				const attrLineText = model.getLineContent(containingAttribute.range.startLineNumber);
 				const attrColonIndex = attrLineText.indexOf(':');
 				if (attrColonIndex !== -1) {
-					return this.provideValueCompletions(model, position, header, new Position(containingAttribute.range.startLineNumber, attrColonIndex + 1), promptType, token, containingAttribute);
+					return this.provideValueCompletions(
+						model,
+						position,
+						header,
+						new Position(containingAttribute.range.startLineNumber, attrColonIndex + 1),
+						promptType,
+						token,
+						containingAttribute
+					);
 				}
 			}
-
 
 			return this.provideAttributeNameCompletions(model, position, header, colonPosition, promptType);
 		} else if (colonPosition && colonPosition.isBefore(position)) {
@@ -147,9 +168,8 @@ export class PromptHeaderAutocompletion implements CompletionItemProvider {
 		position: Position,
 		header: PromptHeader,
 		colonPosition: Position | undefined,
-		promptType: PromptsType,
+		promptType: PromptsType
 	): Promise<CompletionList | undefined> {
-
 		const suggestions: CompletionItem[] = [];
 
 		const target = this.getTarget(promptType, header);
@@ -174,7 +194,6 @@ export class PromptHeaderAutocompletion implements CompletionItemProvider {
 			}
 		};
 
-
 		for (const attribute of attributesToPropose) {
 			const item: CompletionItem = {
 				label: attribute,
@@ -182,7 +201,12 @@ export class PromptHeaderAutocompletion implements CompletionItemProvider {
 				kind: CompletionItemKind.Property,
 				insertText: await getInsertText(attribute),
 				insertTextRules: CompletionItemInsertTextRule.InsertAsSnippet,
-				range: new Range(position.lineNumber, 1, position.lineNumber, !colonPosition ? model.getLineMaxColumn(position.lineNumber) : colonPosition.column),
+				range: new Range(
+					position.lineNumber,
+					1,
+					position.lineNumber,
+					!colonPosition ? model.getLineMaxColumn(position.lineNumber) : colonPosition.column
+				)
 			};
 			suggestions.push(item);
 		}
@@ -197,11 +221,12 @@ export class PromptHeaderAutocompletion implements CompletionItemProvider {
 		colonPosition: Position,
 		promptType: PromptsType,
 		token: CancellationToken,
-		preFoundAttribute?: IHeaderAttribute,
+		preFoundAttribute?: IHeaderAttribute
 	): Promise<CompletionList | undefined> {
 		const suggestions: CompletionItem[] = [];
 		const posLineNumber = position.lineNumber;
-		const attribute = preFoundAttribute ?? header.attributes.find(({ range }) => range.startLineNumber <= posLineNumber && posLineNumber <= range.endLineNumber);
+		const attribute =
+			preFoundAttribute ?? header.attributes.find(({ range }) => range.startLineNumber <= posLineNumber && posLineNumber <= range.endLineNumber);
 		if (!attribute) {
 			return undefined;
 		}
@@ -226,8 +251,7 @@ export class PromptHeaderAutocompletion implements CompletionItemProvider {
 			}
 			if (attribute.key === PromptHeaderAttributes.reasoningEffort && promptType === PromptsType.agent && target === Target.GitHubCopilot) {
 				const catalogue = resolveAgentFileModels(target, this.customizationHarnessService, this.languageModelsService);
-				const selectedModels = (header.model ?? [])
-					.flatMap(model => resolveAgentFileModelIdentifiers(model, catalogue.models));
+				const selectedModels = (header.model ?? []).flatMap(model => resolveAgentFileModelIdentifiers(model, catalogue.models));
 				const efforts = new Set(selectedModels.flatMap(model => getAgentFileModelReasoningEfforts(model)));
 				return this.provideSimpleValueCompletions(model, position, colonPosition, Array.from(efforts));
 			}
@@ -250,11 +274,12 @@ export class PromptHeaderAutocompletion implements CompletionItemProvider {
 							}
 							for (const [name, matches] of toolsByName) {
 								const availability = getEffectiveAgentFileToolAvailability(matches);
-								const availabilityLabel = availability === 'disabled'
-									? localize('promptHeaderAutocompletion.toolDisabled', "Disabled")
-									: availability === 'unavailable'
-										? localize('promptHeaderAutocompletion.toolUnavailable', "Unavailable")
-										: undefined;
+								const availabilityLabel =
+									availability === 'disabled'
+										? localize('promptHeaderAutocompletion.toolDisabled', 'Disabled')
+										: availability === 'unavailable'
+											? localize('promptHeaderAutocompletion.toolUnavailable', 'Unavailable')
+											: undefined;
 								const description = [matches.find(tool => tool.description)?.description, availabilityLabel].filter(Boolean).join(' — ');
 								suggestions.set(name, { name, ...(description ? { description } : {}) });
 							}
@@ -282,11 +307,12 @@ export class PromptHeaderAutocompletion implements CompletionItemProvider {
 					}
 					return [...skillsByName].map(([name, matches]) => {
 						const availability = getEffectiveAgentFileSkillAvailability(matches);
-						const availabilityLabel = availability === 'disabled'
-							? localize('promptHeaderAutocompletion.skillDisabled', "Disabled")
-							: availability === 'unavailable'
-								? localize('promptHeaderAutocompletion.skillUnavailable', "Unavailable")
-								: undefined;
+						const availabilityLabel =
+							availability === 'disabled'
+								? localize('promptHeaderAutocompletion.skillDisabled', 'Disabled')
+								: availability === 'unavailable'
+									? localize('promptHeaderAutocompletion.skillUnavailable', 'Unavailable')
+									: undefined;
 						const description = [...getAgentFileSkillDetails(matches), availabilityLabel].filter(Boolean).join(' — ');
 						return { name, ...(description ? { description } : {}) };
 					});
@@ -301,11 +327,13 @@ export class PromptHeaderAutocompletion implements CompletionItemProvider {
 			}
 		}
 		if (target === Target.GitHubCopilot && attribute.key === GithubPromptHeaderAttributes.github) {
-			const value = attribute.value.type === 'map' ? attribute.value : { type: 'map', properties: [], range: attribute.value.range } satisfies IMapValue;
+			const value =
+				attribute.value.type === 'map' ? attribute.value : ({ type: 'map', properties: [], range: attribute.value.range } satisfies IMapValue);
 			return this.provideMapPropertyCompletions(model, position, value, githubCopilotGithubProperties);
 		}
 		if (target === Target.GitHubCopilot && attribute.key === GithubPromptHeaderAttributes.mcpServers) {
-			const value = attribute.value.type === 'map' ? attribute.value : { type: 'map', properties: [], range: attribute.value.range } satisfies IMapValue;
+			const value =
+				attribute.value.type === 'map' ? attribute.value : ({ type: 'map', properties: [], range: attribute.value.range } satisfies IMapValue);
 			return this.provideMcpServerCompletions(model, position, value);
 		}
 		if (attribute.key === PromptHeaderAttributes.hooks) {
@@ -321,7 +349,7 @@ export class PromptHeaderAutocompletion implements CompletionItemProvider {
 			}
 		}
 		const lineContent = model.getLineContent(attribute.range.startLineNumber);
-		const whilespaceAfterColon = (lineContent.substring(colonPosition.column).match(/^\s*/)?.[0].length) ?? 0;
+		const whilespaceAfterColon = lineContent.substring(colonPosition.column).match(/^\s*/)?.[0].length ?? 0;
 		const entries = await this.getValueSuggestions(promptType, attribute.key, target);
 		for (const entry of entries) {
 			const item: CompletionItem = {
@@ -329,39 +357,45 @@ export class PromptHeaderAutocompletion implements CompletionItemProvider {
 				documentation: entry.description,
 				kind: CompletionItemKind.Value,
 				insertText: whilespaceAfterColon === 0 ? ` ${entry.name}` : entry.name,
-				range: new Range(position.lineNumber, colonPosition.column + whilespaceAfterColon + 1, position.lineNumber, model.getLineMaxColumn(position.lineNumber)),
+				range: new Range(
+					position.lineNumber,
+					colonPosition.column + whilespaceAfterColon + 1,
+					position.lineNumber,
+					model.getLineMaxColumn(position.lineNumber)
+				)
 			};
 			suggestions.push(item);
 		}
 		if (attribute.key === PromptHeaderAttributes.handOffs) {
-			const value = [
-				'',
-				'  - label: Start Implementation',
-				'    agent: agent',
-				'    prompt: Implement the plan',
-				'    send: true'
-			].join('\n');
+			const value = ['', '  - label: Start Implementation', '    agent: agent', '    prompt: Implement the plan', '    send: true'].join('\n');
 			const item: CompletionItem = {
-				label: localize('promptHeaderAutocompletion.handoffsExample', "Handoff Example"),
+				label: localize('promptHeaderAutocompletion.handoffsExample', 'Handoff Example'),
 				kind: CompletionItemKind.Value,
 				insertText: whilespaceAfterColon === 0 ? ` ${value}` : value,
-				range: new Range(position.lineNumber, colonPosition.column + whilespaceAfterColon + 1, position.lineNumber, model.getLineMaxColumn(position.lineNumber)),
+				range: new Range(
+					position.lineNumber,
+					colonPosition.column + whilespaceAfterColon + 1,
+					position.lineNumber,
+					model.getLineMaxColumn(position.lineNumber)
+				)
 			};
 			suggestions.push(item);
 		}
 		if (attribute.key === PromptHeaderAttributes.hooks && promptType === PromptsType.agent) {
-			const hookSnippet = [
-				'',
-				'  ${1|' + getValidAgentHookNames(target, false).join(',') + '|}:',
-				'    - type: command',
-				'      command: "$2"'
-			].join('\n');
+			const hookSnippet = ['', '  ${1|' + getValidAgentHookNames(target, false).join(',') + '|}:', '    - type: command', '      command: "$2"'].join(
+				'\n'
+			);
 			const item: CompletionItem = {
-				label: localize('promptHeaderAutocompletion.newHook', "New Hook"),
+				label: localize('promptHeaderAutocompletion.newHook', 'New Hook'),
 				kind: CompletionItemKind.Snippet,
 				insertText: whilespaceAfterColon === 0 ? ` ${hookSnippet}` : hookSnippet,
 				insertTextRules: CompletionItemInsertTextRule.InsertAsSnippet,
-				range: new Range(position.lineNumber, colonPosition.column + whilespaceAfterColon + 1, position.lineNumber, model.getLineMaxColumn(position.lineNumber)),
+				range: new Range(
+					position.lineNumber,
+					colonPosition.column + whilespaceAfterColon + 1,
+					position.lineNumber,
+					model.getLineMaxColumn(position.lineNumber)
+				)
 			};
 			suggestions.push(item);
 		}
@@ -372,13 +406,12 @@ export class PromptHeaderAutocompletion implements CompletionItemProvider {
 		for (let index = 0; index < servers.properties.length; index++) {
 			const server = servers.properties[index];
 			const nextServer = servers.properties[index + 1];
-			const serverValue = server.value.type === 'map'
-				? server.value
-				: { type: 'map', properties: [], range: server.value.range } satisfies IMapValue;
+			const serverValue = server.value.type === 'map' ? server.value : ({ type: 'map', properties: [], range: server.value.range } satisfies IMapValue);
 			const isInServer = serverValue.range.containsPosition(position);
-			const isTrailingServer = !isInServer
-				&& serverValue.range.endLineNumber < position.lineNumber
-				&& (!nextServer || nextServer.key.range.startLineNumber > position.lineNumber);
+			const isTrailingServer =
+				!isInServer &&
+				serverValue.range.endLineNumber < position.lineNumber &&
+				(!nextServer || nextServer.key.range.startLineNumber > position.lineNumber);
 			if (!isInServer && !isTrailingServer) {
 				continue;
 			}
@@ -402,11 +435,8 @@ export class PromptHeaderAutocompletion implements CompletionItemProvider {
 					...githubCopilotMcpRemoteServerProperties,
 					type: {
 						...githubCopilotMcpLocalServerProperties.type,
-						enums: [
-							...(githubCopilotMcpLocalServerProperties.type.enums ?? []),
-							...(githubCopilotMcpRemoteServerProperties.type.enums ?? []),
-						],
-					},
+						enums: [...(githubCopilotMcpLocalServerProperties.type.enums ?? []), ...(githubCopilotMcpRemoteServerProperties.type.enums ?? [])]
+					}
 				};
 			}
 			return this.provideMapPropertyCompletions(model, position, serverValue, definitions);
@@ -418,7 +448,7 @@ export class PromptHeaderAutocompletion implements CompletionItemProvider {
 		model: ITextModel,
 		position: Position,
 		map: IMapValue,
-		definitions: Record<string, IAttributeDefinition>,
+		definitions: Record<string, IAttributeDefinition>
 	): CompletionList | undefined {
 		const currentProperty = map.properties.find(property => property.key.range.startLineNumber === position.lineNumber);
 		const lineText = model.getLineContent(position.lineNumber);
@@ -436,7 +466,7 @@ export class PromptHeaderAutocompletion implements CompletionItemProvider {
 					documentation: entry.description,
 					kind: CompletionItemKind.Value,
 					insertText: insertPrefix + entry.name,
-					range: new Range(position.lineNumber, valueStartColumn, position.lineNumber, model.getLineMaxColumn(position.lineNumber)),
+					range: new Range(position.lineNumber, valueStartColumn, position.lineNumber, model.getLineMaxColumn(position.lineNumber))
 				}))
 			};
 		}
@@ -447,9 +477,7 @@ export class PromptHeaderAutocompletion implements CompletionItemProvider {
 			return undefined;
 		}
 		const existingProperties = new Set(
-			map.properties
-				.filter(property => property.key.range.startLineNumber !== position.lineNumber)
-				.map(property => property.key.value)
+			map.properties.filter(property => property.key.range.startLineNumber !== position.lineNumber).map(property => property.key.value)
 		);
 		const firstNonWhitespace = lineText.search(/\S/);
 		const rangeStartColumn = firstNonWhitespace === -1 ? position.column : firstNonWhitespace + 1;
@@ -466,7 +494,7 @@ export class PromptHeaderAutocompletion implements CompletionItemProvider {
 				kind: CompletionItemKind.Property,
 				insertText: colonIndex === -1 ? `${name}: ${defaultValue ? `\${0:${defaultValue}}` : '$0'}` : name,
 				insertTextRules: CompletionItemInsertTextRule.InsertAsSnippet,
-				range: new Range(position.lineNumber, rangeStartColumn, position.lineNumber, rangeEndColumn),
+				range: new Range(position.lineNumber, rangeStartColumn, position.lineNumber, rangeEndColumn)
 			});
 		}
 		return suggestions.length > 0 ? { suggestions } : undefined;
@@ -483,12 +511,7 @@ export class PromptHeaderAutocompletion implements CompletionItemProvider {
 	 * - At hook event level: suggest event names (SessionStart, PreToolUse, etc.)
 	 * - Inside a command object: suggest command fields (type, command, timeout, etc.)
 	 */
-	private provideHookEventCompletions(
-		model: ITextModel,
-		position: Position,
-		hooksMap: IMapValue,
-		target: Target,
-	): CompletionList | undefined {
+	private provideHookEventCompletions(model: ITextModel, position: Position, hooksMap: IMapValue, target: Target): CompletionList | undefined {
 		// Check if the cursor is on the value side of an existing hook event key (e.g., "SessionEnd:|")
 		// In that case, offer a command entry snippet instead of event name completions.
 		const hookEventOnLine = hooksMap.properties.find(p => p.key.range.startLineNumber === position.lineNumber);
@@ -496,48 +519,43 @@ export class PromptHeaderAutocompletion implements CompletionItemProvider {
 			const lineText = model.getLineContent(position.lineNumber);
 			const colonIdx = lineText.indexOf(':');
 			if (colonIdx !== -1 && position.column > colonIdx + 1) {
-				const whilespaceAfterColon = (lineText.substring(colonIdx + 1).match(/^\s*/)?.[0].length) ?? 0;
-				const commandSnippet = [
-					'',
-					'  - type: command',
-					'    command: "$1"',
-				].join('\n');
-				const range = new Range(position.lineNumber, colonIdx + 1 + whilespaceAfterColon + 1, position.lineNumber, model.getLineMaxColumn(position.lineNumber));
-				const suggestions: CompletionItem[] = [{
-					label: localize('promptHeaderAutocompletion.newCommand', "New Command"),
-					documentation: localize('promptHeaderAutocompletion.newCommand.description', "Add a new command action to this hook."),
-					kind: CompletionItemKind.Snippet,
-					insertText: whilespaceAfterColon === 0 ? ` ${commandSnippet}` : commandSnippet,
-					insertTextRules: CompletionItemInsertTextRule.InsertAsSnippet,
-					range,
-				}];
+				const whilespaceAfterColon = lineText.substring(colonIdx + 1).match(/^\s*/)?.[0].length ?? 0;
+				const commandSnippet = ['', '  - type: command', '    command: "$1"'].join('\n');
+				const range = new Range(
+					position.lineNumber,
+					colonIdx + 1 + whilespaceAfterColon + 1,
+					position.lineNumber,
+					model.getLineMaxColumn(position.lineNumber)
+				);
+				const suggestions: CompletionItem[] = [
+					{
+						label: localize('promptHeaderAutocompletion.newCommand', 'New Command'),
+						documentation: localize('promptHeaderAutocompletion.newCommand.description', 'Add a new command action to this hook.'),
+						kind: CompletionItemKind.Snippet,
+						insertText: whilespaceAfterColon === 0 ? ` ${commandSnippet}` : commandSnippet,
+						insertTextRules: CompletionItemInsertTextRule.InsertAsSnippet,
+						range
+					}
+				];
 				if (target === Target.GitHubCopilot) {
-					const httpSnippet = [
-						'',
-						'  - type: http',
-						'    url: "$1"',
-					].join('\n');
+					const httpSnippet = ['', '  - type: http', '    url: "$1"'].join('\n');
 					suggestions.push({
-						label: localize('promptHeaderAutocompletion.newHttpHook', "New HTTP Action"),
-						documentation: localize('promptHeaderAutocompletion.newHttpHook.description', "Add a new HTTP action to this hook."),
+						label: localize('promptHeaderAutocompletion.newHttpHook', 'New HTTP Action'),
+						documentation: localize('promptHeaderAutocompletion.newHttpHook.description', 'Add a new HTTP action to this hook.'),
 						kind: CompletionItemKind.Snippet,
 						insertText: whilespaceAfterColon === 0 ? ` ${httpSnippet}` : httpSnippet,
 						insertTextRules: CompletionItemInsertTextRule.InsertAsSnippet,
-						range,
+						range
 					});
 					if (hookEventOnLine.key.value === 'sessionStart' || hookEventOnLine.key.value === 'SessionStart') {
-						const promptSnippet = [
-							'',
-							'  - type: prompt',
-							'    prompt: "$1"',
-						].join('\n');
+						const promptSnippet = ['', '  - type: prompt', '    prompt: "$1"'].join('\n');
 						suggestions.push({
-							label: localize('promptHeaderAutocompletion.newPromptHook', "New Prompt Action"),
-							documentation: localize('promptHeaderAutocompletion.newPromptHook.description', "Add a startup prompt action to this hook."),
+							label: localize('promptHeaderAutocompletion.newPromptHook', 'New Prompt Action'),
+							documentation: localize('promptHeaderAutocompletion.newPromptHook.description', 'Add a startup prompt action to this hook.'),
 							kind: CompletionItemKind.Snippet,
 							insertText: whilespaceAfterColon === 0 ? ` ${promptSnippet}` : promptSnippet,
 							insertTextRules: CompletionItemInsertTextRule.InsertAsSnippet,
-							range,
+							range
 						});
 					}
 				}
@@ -565,19 +583,13 @@ export class PromptHeaderAutocompletion implements CompletionItemProvider {
 		const rangeStartColumn = isEmptyLine ? position.column : firstNonWhitespace + 1;
 
 		// Exclude hook keys on the current line so the user sees all options while editing a key
-		const existingKeys = new Set(
-			hooksMap.properties
-				.filter(p => p.key.range.startLineNumber !== position.lineNumber)
-				.map(p => p.key.value)
-		);
+		const existingKeys = new Set(hooksMap.properties.filter(p => p.key.range.startLineNumber !== position.lineNumber).map(p => p.key.value));
 
 		// Supplement with text-based scanning: when incomplete YAML causes the
 		// parser to drop subsequent keys, scan the model for lines that look
 		// like hook event entries (e.g., "  UserPromptSubmit:") at the expected
 		// indentation.
-		const expectedIndent = hooksMap.properties.length > 0
-			? hooksMap.properties[0].key.range.startColumn - 1
-			: -1;
+		const expectedIndent = hooksMap.properties.length > 0 ? hooksMap.properties[0].key.range.startColumn - 1 : -1;
 		if (expectedIndent >= 0) {
 			const scanEnd = model.getLineCount();
 			for (let lineNum = hooksMap.range.endLineNumber + 1; lineNum <= scanEnd; lineNum++) {
@@ -612,11 +624,7 @@ export class PromptHeaderAutocompletion implements CompletionItemProvider {
 			let insertText: string;
 			if (isEmptyLine) {
 				// On empty lines, insert a full hook snippet with command placeholder
-				insertText = [
-					`${hookName}:`,
-					`  - type: command`,
-					`    command: "$1"`,
-				].join('\n');
+				insertText = [`${hookName}:`, `  - type: command`, `    command: "$1"`].join('\n');
 			} else if (lineHasColon) {
 				// On existing key lines, only replace the key name to preserve nested content
 				insertText = `${hookName}:`;
@@ -631,7 +639,7 @@ export class PromptHeaderAutocompletion implements CompletionItemProvider {
 				kind: CompletionItemKind.Property,
 				insertText,
 				insertTextRules: CompletionItemInsertTextRule.InsertAsSnippet,
-				range: new Range(position.lineNumber, rangeStartColumn, position.lineNumber, model.getLineMaxColumn(position.lineNumber)),
+				range: new Range(position.lineNumber, rangeStartColumn, position.lineNumber, model.getLineMaxColumn(position.lineNumber))
 			});
 		}
 
@@ -644,12 +652,7 @@ export class PromptHeaderAutocompletion implements CompletionItemProvider {
 	 * Detects nesting by checking if the position falls within a sequence item
 	 * of a hook event's value.
 	 */
-	private provideHookCommandFieldCompletions(
-		model: ITextModel,
-		position: Position,
-		hooksMap: IMapValue,
-		target: Target,
-	): CompletionList | undefined {
+	private provideHookCommandFieldCompletions(model: ITextModel, position: Position, hooksMap: IMapValue, target: Target): CompletionList | undefined {
 		// Find which hook event's command list the cursor is in
 		const containingAction = this.findContainingCommandMap(model, position, hooksMap);
 		if (!containingAction) {
@@ -663,9 +666,7 @@ export class PromptHeaderAutocompletion implements CompletionItemProvider {
 			const lineText = model.getLineContent(position.lineNumber);
 			const colonIndex = lineText.indexOf(':');
 			if (colonIndex !== -1 && position.column > colonIndex + 1) {
-				const values = getCanonicalAgentHookName(target, eventName) === 'sessionStart'
-					? ['command', 'http', 'prompt']
-					: ['command', 'http'];
+				const values = getCanonicalAgentHookName(target, eventName) === 'sessionStart' ? ['command', 'http', 'prompt'] : ['command', 'http'];
 				const valueStartColumn = colonIndex + 2 + (lineText.substring(colonIndex + 1).match(/^\s*/)?.[0].length ?? 0);
 				const insertPrefix = valueStartColumn === colonIndex + 2 ? ' ' : '';
 				return {
@@ -673,7 +674,7 @@ export class PromptHeaderAutocompletion implements CompletionItemProvider {
 						label: value,
 						kind: CompletionItemKind.Value,
 						insertText: insertPrefix + value,
-						range: new Range(position.lineNumber, valueStartColumn, position.lineNumber, model.getLineMaxColumn(position.lineNumber)),
+						range: new Range(position.lineNumber, valueStartColumn, position.lineNumber, model.getLineMaxColumn(position.lineNumber))
 					}))
 				};
 			}
@@ -691,17 +692,28 @@ export class PromptHeaderAutocompletion implements CompletionItemProvider {
 					validFields = getCanonicalAgentHookName(target, eventName) === 'sessionStart' ? ['type', 'prompt'] : ['type'];
 					break;
 				default:
-					validFields = ['type', 'bash', 'powershell', 'command', 'windows', 'linux', 'osx', 'exec', 'args', 'cwd', 'env', 'timeoutSec', 'timeout', 'matcher'];
+					validFields = [
+						'type',
+						'bash',
+						'powershell',
+						'command',
+						'windows',
+						'linux',
+						'osx',
+						'exec',
+						'args',
+						'cwd',
+						'env',
+						'timeoutSec',
+						'timeout',
+						'matcher'
+					];
 			}
 		} else {
 			validFields = ['type', 'command', 'windows', 'linux', 'osx', 'bash', 'powershell', 'cwd', 'env', 'timeout'];
 		}
 
-		const existingFields = new Set(
-			action.properties
-				.filter(p => p.key.range.startLineNumber !== position.lineNumber)
-				.map(p => p.key.value)
-		);
+		const existingFields = new Set(action.properties.filter(p => p.key.range.startLineNumber !== position.lineNumber).map(p => p.key.value));
 
 		const lineText = model.getLineContent(position.lineNumber);
 		const firstNonWhitespace = lineText.search(/\S/);
@@ -727,7 +739,12 @@ export class PromptHeaderAutocompletion implements CompletionItemProvider {
 				kind: CompletionItemKind.Property,
 				insertText,
 				insertTextRules: CompletionItemInsertTextRule.InsertAsSnippet,
-				range: new Range(position.lineNumber, rangeStartColumn, position.lineNumber, colonIndex !== -1 ? colonIndex + 1 : model.getLineMaxColumn(position.lineNumber)),
+				range: new Range(
+					position.lineNumber,
+					rangeStartColumn,
+					position.lineNumber,
+					colonIndex !== -1 ? colonIndex + 1 : model.getLineMaxColumn(position.lineNumber)
+				)
 			});
 		}
 
@@ -739,7 +756,11 @@ export class PromptHeaderAutocompletion implements CompletionItemProvider {
 	 * Handles both direct command objects and nested matcher format.
 	 * Also handles trailing lines after the last parsed property of a command map.
 	 */
-	private findContainingCommandMap(model: ITextModel, position: Position, hooksMap: IMapValue): { readonly action: IMapValue; readonly eventName: string } | undefined {
+	private findContainingCommandMap(
+		model: ITextModel,
+		position: Position,
+		hooksMap: IMapValue
+	): { readonly action: IMapValue; readonly eventName: string } | undefined {
 		for (let i = 0; i < hooksMap.properties.length; i++) {
 			const prop = hooksMap.properties[i];
 			if (prop.value.type !== 'sequence') {
@@ -749,9 +770,8 @@ export class PromptHeaderAutocompletion implements CompletionItemProvider {
 			const seqRange = prop.value.range;
 			const nextProp = hooksMap.properties[i + 1];
 			const isInSeq = seqRange.containsPosition(position);
-			const isTrailingSeq = !isInSeq
-				&& seqRange.endLineNumber < position.lineNumber
-				&& (!nextProp || nextProp.key.range.startLineNumber > position.lineNumber);
+			const isTrailingSeq =
+				!isInSeq && seqRange.endLineNumber < position.lineNumber && (!nextProp || nextProp.key.range.startLineNumber > position.lineNumber);
 
 			if (isInSeq || isTrailingSeq) {
 				// For trailing lines, verify the cursor is indented deeper than
@@ -789,9 +809,10 @@ export class PromptHeaderAutocompletion implements CompletionItemProvider {
 			// Check if position is within or just after this map item's parsed range.
 			// The parser's range may not include a trailing line being typed.
 			const isInRange = item.range.containsPosition(position);
-			const isTrailing = !isInRange
-				&& item.range.endLineNumber < position.lineNumber
-				&& (i + 1 >= sequence.items.length || sequence.items[i + 1].range.startLineNumber > position.lineNumber);
+			const isTrailing =
+				!isInRange &&
+				item.range.endLineNumber < position.lineNumber &&
+				(i + 1 >= sequence.items.length || sequence.items[i + 1].range.startLineNumber > position.lineNumber);
 
 			if (!isInRange && !isTrailing) {
 				continue;
@@ -837,7 +858,6 @@ export class PromptHeaderAutocompletion implements CompletionItemProvider {
 					return this.getModelNames(promptType === PromptsType.agent, target);
 				}
 				break;
-
 		}
 		return [];
 	}
@@ -853,7 +873,7 @@ export class PromptHeaderAutocompletion implements CompletionItemProvider {
 				if (!suggestions.has(model.id)) {
 					suggestions.set(model.id, {
 						name: model.id,
-						description: model.metadata.tooltip ?? model.metadata.name,
+						description: model.metadata.tooltip ?? model.metadata.name
 					});
 				}
 			}
@@ -874,7 +894,12 @@ export class PromptHeaderAutocompletion implements CompletionItemProvider {
 		return result;
 	}
 
-	private provideSimpleValueCompletions(model: ITextModel, position: Position, colonPosition: Position, values: readonly string[]): CompletionList | undefined {
+	private provideSimpleValueCompletions(
+		model: ITextModel,
+		position: Position,
+		colonPosition: Position,
+		values: readonly string[]
+	): CompletionList | undefined {
 		if (values.length === 0) {
 			return undefined;
 		}
@@ -885,17 +910,32 @@ export class PromptHeaderAutocompletion implements CompletionItemProvider {
 				label: value,
 				kind: CompletionItemKind.Value,
 				insertText: whitespaceAfterColon === 0 ? ` ${value}` : value,
-				range: new Range(position.lineNumber, colonPosition.column + whitespaceAfterColon + 1, position.lineNumber, model.getLineMaxColumn(position.lineNumber)),
+				range: new Range(
+					position.lineNumber,
+					colonPosition.column + whitespaceAfterColon + 1,
+					position.lineNumber,
+					model.getLineMaxColumn(position.lineNumber)
+				)
 			}))
 		};
 	}
 
-	private async provideArrayCompletions(model: ITextModel, position: Position, arrayValue: ISequenceValue, getValues: () => Promise<ReadonlyArray<IValueEntry>>): Promise<CompletionList | undefined> {
+	private async provideArrayCompletions(
+		model: ITextModel,
+		position: Position,
+		arrayValue: ISequenceValue,
+		getValues: () => Promise<ReadonlyArray<IValueEntry>>
+	): Promise<CompletionList | undefined> {
 		const getSuggestions = async (toolRange: Range, currentItem?: IValue) => {
 			const suggestions: CompletionItem[] = [];
 			const entries = await getValues();
 			const quotePreference = getQuotePreference(arrayValue, model);
-			const existingValues = new Set<string>(arrayValue.items.filter(item => item !== currentItem).filter(item => item.type === 'scalar').map(item => item.value));
+			const existingValues = new Set<string>(
+				arrayValue.items
+					.filter(item => item !== currentItem)
+					.filter(item => item.type === 'scalar')
+					.map(item => item.value)
+			);
 			for (const entry of entries) {
 				const entryName = entry.name;
 				if (existingValues.has(entryName)) {
@@ -914,7 +954,7 @@ export class PromptHeaderAutocompletion implements CompletionItemProvider {
 					kind: CompletionItemKind.Value,
 					filterText: insertText,
 					insertText: insertText,
-					range: toolRange,
+					range: toolRange
 				});
 			}
 			return { suggestions };
@@ -932,6 +972,5 @@ export class PromptHeaderAutocompletion implements CompletionItemProvider {
 			return await getSuggestions(new Range(position.lineNumber, position.column, position.lineNumber, position.column));
 		}
 		return undefined;
-
 	}
 }

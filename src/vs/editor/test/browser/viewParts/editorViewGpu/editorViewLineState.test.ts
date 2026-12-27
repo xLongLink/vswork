@@ -14,13 +14,13 @@ suite('EditorViewLineState', () => {
 		const state = new EditorViewLineState();
 		state.spliceLines(0, 0, 6);
 		assert.deepStrictEqual(state.foldingControlsToSend(1, ['expanded', null, null, 'collapsed']), [
-			{ start: 1, controls: ['expanded', null, null, 'collapsed'] },
+			{ start: 1, controls: ['expanded', null, null, 'collapsed'] }
 		]);
 		assert.deepStrictEqual(state.foldingControlsToSend(1, ['expanded', null, null, 'collapsed']), []);
 		assert.deepStrictEqual(state.foldingControlsToSend(0, [null, 'collapsed', null, 'expanded', 'collapsed', null]), [
 			{ start: 0, controls: [null, 'collapsed'] },
 			{ start: 3, controls: ['expanded'] },
-			{ start: 5, controls: [null] },
+			{ start: 5, controls: [null] }
 		]);
 
 		assert.deepStrictEqual(state.indentGuidesToSend(0, [0, 1, 2], [0, 0, 1]), [{ start: 0, counts: [0, 1, 2], activeLevels: [0, 0, 1] }]);

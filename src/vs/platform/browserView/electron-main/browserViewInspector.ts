@@ -6,28 +6,37 @@
 import { Emitter, Event } from '../../../base/common/event.js';
 import { disposableTimeout } from '../../../base/common/async.js';
 import { Disposable, DisposableMap, DisposableStore, IDisposable, MutableDisposable } from '../../../base/common/lifecycle.js';
-import { BrowserElementSelectionMode, IBrowserElementCommentsUpdate, IBrowserElementSelectionOptions, IBrowserElementSelectionState, IElementData, IBrowserViewTheme, IBrowserViewRect, IBrowserViewPreloadLocalizedStrings } from '../common/browserView.js';
+import {
+	BrowserElementSelectionMode,
+	IBrowserElementCommentsUpdate,
+	IBrowserElementSelectionOptions,
+	IBrowserElementSelectionState,
+	IElementData,
+	IBrowserViewTheme,
+	IBrowserViewRect,
+	IBrowserViewPreloadLocalizedStrings
+} from '../common/browserView.js';
 import { CDPTargetInfo, ICDPConnection } from '../common/cdp/types.js';
 import type { BrowserView } from './browserView.js';
 import { BrowserViewFrameInspector } from './browserViewFrameInspector.js';
 import { localize } from '../../../nls.js';
 
 const localizedStrings: IBrowserViewPreloadLocalizedStrings = {
-	addComment: localize('browserView.addComment', "Add Comment"),
-	addCommentPlaceholder: localize('browserView.addCommentPlaceholder', "Add a comment"),
-	commentOnSelectedElement: localize('browserView.commentOnSelectedElement', "Comment on selected element"),
-	elementComment: localize('browserView.elementComment', "Element comment {0}"),
-	elementCommentWithBody: localize('browserView.elementCommentWithBody', "Element comment {0}: {1}"),
-	emptyElementComment: localize('browserView.emptyElementComment', "Empty element comment {0}"),
-	removeComment: localize('browserView.removeComment', "Remove Comment"),
-	removeElementComment: localize('browserView.removeElementComment', "Remove element comment"),
+	addComment: localize('browserView.addComment', 'Add Comment'),
+	addCommentPlaceholder: localize('browserView.addCommentPlaceholder', 'Add a comment'),
+	commentOnSelectedElement: localize('browserView.commentOnSelectedElement', 'Comment on selected element'),
+	elementComment: localize('browserView.elementComment', 'Element comment {0}'),
+	elementCommentWithBody: localize('browserView.elementCommentWithBody', 'Element comment {0}: {1}'),
+	emptyElementComment: localize('browserView.emptyElementComment', 'Empty element comment {0}'),
+	removeComment: localize('browserView.removeComment', 'Remove Comment'),
+	removeElementComment: localize('browserView.removeElementComment', 'Remove element comment')
 };
 
 interface IActiveSelection extends IDisposable {
 	options: IBrowserElementSelectionOptions;
 }
 
-interface IActiveAreaSelection extends IDisposable { }
+interface IActiveAreaSelection extends IDisposable {}
 
 export interface IElementHandle extends IDisposable {
 	addToChat(): Promise<void>;
@@ -45,7 +54,7 @@ export const enum BrowserViewInspectElementId {
 	/** The page's `document.activeElement`. */
 	Active = 'active',
 	/** The element targeted by the most recent `contextmenu` event. */
-	ContextMenuTarget = 'context-menu-target',
+	ContextMenuTarget = 'context-menu-target'
 }
 
 /**
@@ -61,7 +70,6 @@ export const enum BrowserViewInspectElementId {
  * {@link BrowserViewFrameInspector}.
  */
 export class BrowserViewInspector extends Disposable {
-
 	private readonly _onDidSelectElement = this._register(new Emitter<IElementData>());
 	readonly onDidSelectElement: Event<IElementData> = this._onDidSelectElement.event;
 	private readonly _onDidRemoveElementComment = this._register(new Emitter<string>());
@@ -70,7 +78,9 @@ export class BrowserViewInspector extends Disposable {
 	private readonly _onDidChangeElementSelectionState = this._register(new Emitter<IBrowserElementSelectionState>());
 	readonly onDidChangeElementSelectionState: Event<IBrowserElementSelectionState> = this._onDidChangeElementSelectionState.event;
 
-	get isElementSelectionActive(): boolean { return !!this._activeSelection.value; }
+	get isElementSelectionActive(): boolean {
+		return !!this._activeSelection.value;
+	}
 	get elementSelectionState(): IBrowserElementSelectionState {
 		return {
 			active: this.isElementSelectionActive,
@@ -96,7 +106,9 @@ export class BrowserViewInspector extends Disposable {
 	readonly onDidChangeAreaSelectionActive: Event<boolean> = this._onDidChangeAreaSelectionActive.event;
 
 	private _areaSelectionActive = false;
-	get isAreaSelectionActive(): boolean { return this._areaSelectionActive; }
+	get isAreaSelectionActive(): boolean {
+		return this._areaSelectionActive;
+	}
 
 	private readonly _activeAreaSelection = this._register(new MutableDisposable<IActiveAreaSelection>());
 
@@ -172,7 +184,6 @@ export class BrowserViewInspector extends Disposable {
 		};
 		webContents.on('ipc-message', onIpcMessage);
 		this._register({ dispose: () => webContents.removeListener('ipc-message', onIpcMessage) });
-
 	}
 
 	/**
@@ -224,11 +235,13 @@ export class BrowserViewInspector extends Disposable {
 		const store = new DisposableStore();
 		try {
 			await new Promise<void>(resolve => {
-				store.add(this._registry.onDidAdopt(adopted => {
-					if (adopted.frame === frame) {
-						resolve();
-					}
-				}));
+				store.add(
+					this._registry.onDidAdopt(adopted => {
+						if (adopted.frame === frame) {
+							resolve();
+						}
+					})
+				);
 				store.add(disposableTimeout(resolve, 1000));
 			});
 		} finally {
@@ -255,58 +268,64 @@ export class BrowserViewInspector extends Disposable {
 		}
 		const listeners = new DisposableStore();
 		this._sessionListeners.set(session, listeners);
-		listeners.add(session.onEvent(async event => {
-			if (event.method === 'Runtime.executionContextCreated') {
-				const context = (event.params as {
-					context: {
-						uniqueId: string;
-						auxData?: { isDefault?: boolean; frameId?: string };
-					};
-				}).context;
+		listeners.add(
+			session.onEvent(async event => {
+				if (event.method === 'Runtime.executionContextCreated') {
+					const context = (
+						event.params as {
+							context: {
+								uniqueId: string;
+								auxData?: { isDefault?: boolean; frameId?: string };
+							};
+						}
+					).context;
 
-				if (!context?.auxData?.isDefault || !context.auxData.frameId) {
-					return;
-				}
-
-				const frameId = context.auxData.frameId;
-				const uniqueContextId = context.uniqueId;
-
-				// Probe for the preload token in this context
-				try {
-					const { result } = await session.sendCommand('Runtime.evaluate', {
-						expression: 'window.__vscode_helpers?.getFrameToken?.()',
-						returnByValue: true,
-						uniqueContextId,
-					}) as { result: { value?: string } };
-
-					const token = result.value;
-					if (!token || listeners.isDisposed) {
+					if (!context?.auxData?.isDefault || !context.auxData.frameId) {
 						return;
 					}
 
-					this._registry.notifyContextDiscovered(session, uniqueContextId, frameId, token);
-				} catch {
-					// Context may have been destroyed by now — ignore.
-				}
-			} else if (event.method === 'Page.frameDetached') {
-				const frameId = (event.params as { frameId?: string })?.frameId;
-				if (frameId) {
-					this._registry.disposeByFrameId(frameId);
-				}
-			} else if (event.method === 'Runtime.executionContextsCleared') {
-				// Navigation cleared all contexts — dispose inspectors owned by this session
-				this._registry.disposeBySession(session);
-			}
-		}));
+					const frameId = context.auxData.frameId;
+					const uniqueContextId = context.uniqueId;
 
-		listeners.add(Event.once(session.onClose)(() => {
-			this._sessionListeners.deleteAndDispose(session);
-			this._registry.disposeBySession(session);
-		}));
+					// Probe for the preload token in this context
+					try {
+						const { result } = (await session.sendCommand('Runtime.evaluate', {
+							expression: 'window.__vscode_helpers?.getFrameToken?.()',
+							returnByValue: true,
+							uniqueContextId
+						})) as { result: { value?: string } };
+
+						const token = result.value;
+						if (!token || listeners.isDisposed) {
+							return;
+						}
+
+						this._registry.notifyContextDiscovered(session, uniqueContextId, frameId, token);
+					} catch {
+						// Context may have been destroyed by now — ignore.
+					}
+				} else if (event.method === 'Page.frameDetached') {
+					const frameId = (event.params as { frameId?: string })?.frameId;
+					if (frameId) {
+						this._registry.disposeByFrameId(frameId);
+					}
+				} else if (event.method === 'Runtime.executionContextsCleared') {
+					// Navigation cleared all contexts — dispose inspectors owned by this session
+					this._registry.disposeBySession(session);
+				}
+			})
+		);
+
+		listeners.add(
+			Event.once(session.onClose)(() => {
+				this._sessionListeners.deleteAndDispose(session);
+				this._registry.disposeBySession(session);
+			})
+		);
 
 		// Enable Runtime + Page to start receiving context and frame events
-		session.sendCommand('Runtime.enable').catch(() => { });
-		session.sendCommand('Page.enable').catch(() => { });
+		session.sendCommand('Runtime.enable').catch(() => {});
+		session.sendCommand('Page.enable').catch(() => {});
 	}
 
 	/**
@@ -316,24 +335,28 @@ export class BrowserViewInspector extends Disposable {
 	private _onInspectorAdopted(inspector: BrowserViewFrameInspector): void {
 		const listeners = new DisposableStore();
 		listeners.add(Event.once(inspector.onWillDispose)(() => listeners.dispose()));
-		listeners.add(inspector.onDidInspectElement(async nodeData => {
-			if (!this._activeSelection.value?.options?.continuous) {
-				this._activeSelection.clear();
-			}
-			try {
-				const offset = await this._getFrameOffsetInPage(inspector.frame);
-				nodeData = this._offsetElementData(nodeData, offset);
-			} catch {
-				// Best effort.
-			}
-			this._onDidSelectElement.fire(nodeData);
-		}));
+		listeners.add(
+			inspector.onDidInspectElement(async nodeData => {
+				if (!this._activeSelection.value?.options?.continuous) {
+					this._activeSelection.clear();
+				}
+				try {
+					const offset = await this._getFrameOffsetInPage(inspector.frame);
+					nodeData = this._offsetElementData(nodeData, offset);
+				} catch {
+					// Best effort.
+				}
+				this._onDidSelectElement.fire(nodeData);
+			})
+		);
 		listeners.add(inspector.onDidRemoveElementComment(elementId => this._onDidRemoveElementComment.fire(elementId)));
 
 		// When a frame's preload stops picking, stop all other frames too
-		listeners.add(inspector.onDidStopPicking(() => {
-			this._activeSelection.clear();
-		}));
+		listeners.add(
+			inspector.onDidStopPicking(() => {
+				this._activeSelection.clear();
+			})
+		);
 
 		// If element selection is currently active, start it on the new frame
 		if (this._activeSelection.value) {
@@ -342,7 +365,7 @@ export class BrowserViewInspector extends Disposable {
 				if (activeSelection) {
 					await inspector.startInspection(activeSelection.options);
 				}
-			}).catch(() => { });
+			}).catch(() => {});
 		}
 
 		inspector.setTheme(this._theme);
@@ -405,7 +428,7 @@ export class BrowserViewInspector extends Disposable {
 					void this._queueInspectionOperation(async () => {
 						await this.browser.emulator.setElementSelectionActive(false);
 						await Promise.all([...this._registry.inspectors].map(i => i.stopInspection()));
-					}).catch(() => { });
+					}).catch(() => {});
 				}
 			}
 		};
@@ -437,7 +460,7 @@ export class BrowserViewInspector extends Disposable {
 
 	private _queueInspectionOperation(operation: () => Promise<void>): Promise<void> {
 		const result = this._inspectionOperation.then(operation);
-		this._inspectionOperation = result.catch(() => { });
+		this._inspectionOperation = result.catch(() => {});
 		return result;
 	}
 
@@ -468,8 +491,16 @@ export class BrowserViewInspector extends Disposable {
 		this._activeSelection.clear();
 
 		const mainFrame = this.browser.webContents.mainFrame;
-		const start = () => { mainFrame.postMessage('vscode:browserView:startAreaPicker', undefined); };
-		const stop = () => { try { mainFrame.postMessage('vscode:browserView:stopAreaPicker', undefined); } catch { /* frame may be gone */ } };
+		const start = () => {
+			mainFrame.postMessage('vscode:browserView:startAreaPicker', undefined);
+		};
+		const stop = () => {
+			try {
+				mainFrame.postMessage('vscode:browserView:stopAreaPicker', undefined);
+			} catch {
+				/* frame may be gone */
+			}
+		};
 
 		const selection: IActiveAreaSelection = {
 			dispose: () => {
@@ -550,7 +581,7 @@ export class BrowserViewInspector extends Disposable {
 	}
 
 	async getVisualViewportScale(frame: Electron.WebFrameMain = this.browser.webContents.mainFrame): Promise<number> {
-		return await (await this._getFrameInspector(frame))?.getVisualViewportScale() ?? 1;
+		return (await (await this._getFrameInspector(frame))?.getVisualViewportScale()) ?? 1;
 	}
 
 	/**
@@ -581,14 +612,14 @@ export class BrowserViewInspector extends Disposable {
 				const childFrameId = childInspector.frameId;
 
 				// Ask the parent session for the iframe element that owns this frame
-				const frameOwner = await parentInspector.connection.sendCommand('DOM.getFrameOwner', {
-					frameId: childFrameId,
-				}) as { backendNodeId: number };
+				const frameOwner = (await parentInspector.connection.sendCommand('DOM.getFrameOwner', {
+					frameId: childFrameId
+				})) as { backendNodeId: number };
 
 				// Get the iframe element's box model in the parent's coordinate space
-				const boxModel = await parentInspector.connection.sendCommand('DOM.getBoxModel', {
-					backendNodeId: frameOwner.backendNodeId,
-				}) as { model: { content: number[] } };
+				const boxModel = (await parentInspector.connection.sendCommand('DOM.getBoxModel', {
+					backendNodeId: frameOwner.backendNodeId
+				})) as { model: { content: number[] } };
 
 				// content quad: [x1,y1, x2,y2, x3,y3, x4,y4] — top-left is first pair
 				const content = boxModel.model.content;
@@ -617,12 +648,11 @@ export class BrowserViewInspector extends Disposable {
 				x: data.bounds.x + offset.x,
 				y: data.bounds.y + offset.y,
 				width: data.bounds.width,
-				height: data.bounds.height,
+				height: data.bounds.height
 			}
 		};
 	}
 }
-
 
 interface IPendingContext {
 	readonly session: ICDPConnection;
@@ -636,7 +666,6 @@ interface IPendingContext {
  * frame, frameId, or owning session.
  */
 class FrameInspectorRegistry extends Disposable {
-
 	private readonly _onDidAdopt = this._register(new Emitter<BrowserViewFrameInspector>());
 	readonly onDidAdopt: Event<BrowserViewFrameInspector> = this._onDidAdopt.event;
 
@@ -650,13 +679,17 @@ class FrameInspectorRegistry extends Disposable {
 	private readonly _byFrameId = new Map<string, BrowserViewFrameInspector>();
 	private readonly _bySession = new Map<ICDPConnection, Set<BrowserViewFrameInspector>>();
 
-	get inspectors(): Iterable<BrowserViewFrameInspector> { return this._all; }
+	get inspectors(): Iterable<BrowserViewFrameInspector> {
+		return this._all;
+	}
 
 	getByFrame(frame: Electron.WebFrameMain): BrowserViewFrameInspector | undefined {
 		return this._byFrame.get(frame);
 	}
 
-	get pendingFrames(): Iterable<Electron.WebFrameMain> { return this._pendingFrames.values(); }
+	get pendingFrames(): Iterable<Electron.WebFrameMain> {
+		return this._pendingFrames.values();
+	}
 
 	/** Whether the frame's preload is ready and waiting for its CDP context. */
 	isPendingFrame(frame: Electron.WebFrameMain): boolean {
@@ -739,12 +772,7 @@ class FrameInspectorRegistry extends Disposable {
 		}
 	}
 
-	private _adopt(
-		session: ICDPConnection,
-		uniqueContextId: string,
-		frameId: string,
-		frame: Electron.WebFrameMain,
-	): void {
+	private _adopt(session: ICDPConnection, uniqueContextId: string, frameId: string, frame: Electron.WebFrameMain): void {
 		// Guard: frame may have been destroyed between IPC and context match
 		if (frame.detached || frame.isDestroyed()) {
 			return;

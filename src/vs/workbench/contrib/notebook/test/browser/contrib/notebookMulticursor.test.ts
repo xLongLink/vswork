@@ -22,14 +22,14 @@ suite('NotebookMultiCursorController', () => {
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('forwards block paste to mirrored cells', () => {
-		const anchorCell = new class extends mock<ICellViewModel>() {
+		const anchorCell = new (class extends mock<ICellViewModel>() {
 			override readonly handle = 1;
 			override readonly uri = URI.parse('test:///notebook/cell1');
-		};
-		const mirroredCell = new class extends mock<ICellViewModel>() {
+		})();
+		const mirroredCell = new (class extends mock<ICellViewModel>() {
 			override readonly handle = 2;
 			override readonly uri = URI.parse('test:///notebook/cell2');
-		};
+		})();
 		const mirroredController: CursorsController = Object.create(CursorsController.prototype);
 		let mirroredIsBlock: boolean | undefined;
 		mirroredController.paste = (_eventsCollector, _text, _pasteOnNewLine, _multicursorText, _source, isBlock) => {
@@ -38,14 +38,11 @@ suite('NotebookMultiCursorController', () => {
 
 		const cursorsControllers = new ResourceMap<CursorsController>();
 		cursorsControllers.set(mirroredCell.uri, mirroredController);
-		const controller: TestNotebookMultiCursorController = Object.assign(
-			Object.create(NotebookMultiCursorController.prototype),
-			{
-				anchorCell: [anchorCell, Object.create(null)],
-				trackedCells: [{ cellViewModel: anchorCell }, { cellViewModel: mirroredCell }],
-				cursorsControllers,
-			}
-		);
+		const controller: TestNotebookMultiCursorController = Object.assign(Object.create(NotebookMultiCursorController.prototype), {
+			anchorCell: [anchorCell, Object.create(null)],
+			trackedCells: [{ cellViewModel: anchorCell }, { cellViewModel: mirroredCell }],
+			cursorsControllers
+		});
 
 		const event: ITriggerEditorOperationEvent = {
 			handlerId: Handler.Paste,
@@ -54,9 +51,9 @@ suite('NotebookMultiCursorController', () => {
 				pasteOnNewLine: false,
 				multicursorText: ['A', 'BC', 'D'],
 				mode: null,
-				isBlock: true,
+				isBlock: true
 			} satisfies PastePayload,
-			source: 'keyboard',
+			source: 'keyboard'
 		};
 		controller.handleEditorOperationEvent(event);
 

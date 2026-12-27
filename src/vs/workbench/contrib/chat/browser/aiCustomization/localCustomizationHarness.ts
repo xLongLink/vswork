@@ -30,17 +30,57 @@ import { SessionType } from '../../common/chatSessionsService.js';
 import { ChatConfiguration } from '../../common/constants.js';
 import { ICustomizationHarnessOperations } from '../../common/customizationHarness/customizationHarness.js';
 import { CustomizationHarnessBase } from '../../common/customizationHarness/customizationHarnessBase.js';
-import { CustomizationEnablementScope, ICustomizationEnablement, ICustomizationInventory } from '../../common/customizationHarness/customizationHarnessTypes.js';
-import { getMarketplacePluginName, ICustomizationMarketplace, ICustomizationMarketplaceOperations, ICustomizationMarketplacePluginPage, ICustomizationMarketplaceRefreshResult, ICustomizationMarketplaceRemoveResult } from '../../common/customizationHarness/customizationMarketplaceOperations.js';
-import { CustomizationMcpServerState, ICustomizationMcpServer, ICustomizationMcpServerInstallTarget, ICustomizationMcpServerOperations } from '../../common/customizationHarness/customizationMcpServerOperations.js';
-import { CustomizationPluginInstallSource, ICustomizationPlugin, ICustomizationPluginContents, ICustomizationPluginOperations, toCustomizationPluginContent } from '../../common/customizationHarness/customizationPluginOperations.js';
+import {
+	CustomizationEnablementScope,
+	ICustomizationEnablement,
+	ICustomizationInventory
+} from '../../common/customizationHarness/customizationHarnessTypes.js';
+import {
+	getMarketplacePluginName,
+	ICustomizationMarketplace,
+	ICustomizationMarketplaceOperations,
+	ICustomizationMarketplacePluginPage,
+	ICustomizationMarketplaceRefreshResult,
+	ICustomizationMarketplaceRemoveResult
+} from '../../common/customizationHarness/customizationMarketplaceOperations.js';
+import {
+	CustomizationMcpServerState,
+	ICustomizationMcpServer,
+	ICustomizationMcpServerInstallTarget,
+	ICustomizationMcpServerOperations
+} from '../../common/customizationHarness/customizationMcpServerOperations.js';
+import {
+	CustomizationPluginInstallSource,
+	ICustomizationPlugin,
+	ICustomizationPluginContents,
+	ICustomizationPluginOperations,
+	toCustomizationPluginContent
+} from '../../common/customizationHarness/customizationPluginOperations.js';
 import { ContributionEnablementState, IEnablementModel, isContributionEnabled } from '../../common/enablement.js';
-import { clearAgentPluginWorkspaceEnablement, IAgentPlugin, IAgentPluginService, setAgentPluginEnablement, setAgentPluginGlobalEnablement } from '../../common/plugins/agentPluginService.js';
+import {
+	clearAgentPluginWorkspaceEnablement,
+	IAgentPlugin,
+	IAgentPluginService,
+	setAgentPluginEnablement,
+	setAgentPluginGlobalEnablement
+} from '../../common/plugins/agentPluginService.js';
 import { IAgentPluginRepositoryService } from '../../common/plugins/agentPluginRepositoryService.js';
-import { IMarketplaceReference, deduplicateMarketplaceReferences, parseMarketplaceReference, parseMarketplaceReferences, readConfiguredMarketplaces } from '../../common/plugins/marketplaceReference.js';
+import {
+	IMarketplaceReference,
+	deduplicateMarketplaceReferences,
+	parseMarketplaceReference,
+	parseMarketplaceReferences,
+	readConfiguredMarketplaces
+} from '../../common/plugins/marketplaceReference.js';
 import { readPluginContents } from '../../common/plugins/pluginContentsReader.js';
 import { IPluginInstallService } from '../../common/plugins/pluginInstallService.js';
-import { getGitHubRepositoryUri, getMarketplacePluginRepositoryUri, IMarketplacePlugin, IPluginMarketplaceService, isMarketplacePluginRecommended } from '../../common/plugins/pluginMarketplaceService.js';
+import {
+	getGitHubRepositoryUri,
+	getMarketplacePluginRepositoryUri,
+	IMarketplacePlugin,
+	IPluginMarketplaceService,
+	isMarketplacePluginRecommended
+} from '../../common/plugins/pluginMarketplaceService.js';
 import { ICustomizationMarketplaceInstallationSnapshot, ICustomizationMarketplaceInstallService } from '../../common/customizationMarketplaceInstallService.js';
 import { removePluginWithMarketplaceOwnership } from '../agentPluginActions.js';
 import { getMcpCollectionProvenance, getMcpExtensionSupplier, getMcpServerDefinitionUri } from './mcpServerProvenance.js';
@@ -57,13 +97,10 @@ const WORKSPACE_FOLDER_MCP_TARGET_PREFIX = 'folder:';
  * the customization marketplace install service for now.
  */
 export class LocalCustomizationHarness extends CustomizationHarnessBase {
-
 	/** Marketplace edits rewrite the whole setting, so every session's edits take turns. */
 	private readonly _marketplaceEdits = new Sequencer();
 
-	constructor(
-		@IInstantiationService private readonly _instantiationService: IInstantiationService,
-	) {
+	constructor(@IInstantiationService private readonly _instantiationService: IInstantiationService) {
 		super(SessionType.Local);
 	}
 
@@ -73,7 +110,6 @@ export class LocalCustomizationHarness extends CustomizationHarnessBase {
 }
 
 class LocalCustomizationOperations extends Disposable implements ICustomizationHarnessOperations {
-
 	readonly marketplaces: IObservable<ICustomizationMarketplaceOperations>;
 	readonly plugins: IObservable<ICustomizationPluginOperations>;
 	readonly mcpServers: IObservable<ICustomizationMcpServerOperations>;
@@ -86,13 +122,16 @@ class LocalCustomizationOperations extends Disposable implements ICustomizationH
 	constructor(
 		readonly sessionResource: URI,
 		marketplaceEdits: Sequencer,
-		@IInstantiationService instantiationService: IInstantiationService,
+		@IInstantiationService instantiationService: IInstantiationService
 	) {
 		super();
 		// Each group is created when it is first read.
-		this.marketplaces = derived(this, () => this._marketplaces ??= this._register(instantiationService.createInstance(LocalMarketplaceOperations, marketplaceEdits)));
-		this.plugins = derived(this, () => this._plugins ??= this._register(instantiationService.createInstance(LocalPluginOperations)));
-		this.mcpServers = derived(this, () => this._mcpServers ??= this._register(instantiationService.createInstance(LocalMcpServerOperations)));
+		this.marketplaces = derived(
+			this,
+			() => (this._marketplaces ??= this._register(instantiationService.createInstance(LocalMarketplaceOperations, marketplaceEdits)))
+		);
+		this.plugins = derived(this, () => (this._plugins ??= this._register(instantiationService.createInstance(LocalPluginOperations))));
+		this.mcpServers = derived(this, () => (this._mcpServers ??= this._register(instantiationService.createInstance(LocalMcpServerOperations))));
 	}
 }
 
@@ -102,7 +141,6 @@ interface ILocalMarketplace {
 }
 
 class LocalMarketplaceOperations extends Disposable implements ICustomizationMarketplaceOperations {
-
 	readonly marketplaces: IObservable<ICustomizationInventory<ICustomizationMarketplace>>;
 
 	constructor(
@@ -113,13 +151,19 @@ class LocalMarketplaceOperations extends Disposable implements ICustomizationMar
 		@IFileService private readonly _fileService: IFileService,
 		@IPathService private readonly _pathService: IPathService,
 		@ILogService private readonly _logService: ILogService,
-		@IInstantiationService private readonly _instantiationService: IInstantiationService,
+		@IInstantiationService private readonly _instantiationService: IInstantiationService
 	) {
 		super();
-		const changed = observableSignalFromEvent(this, Event.any(
-			Event.filter(_configurationService.onDidChangeConfiguration, e => e.affectsConfiguration(ChatConfiguration.PluginMarketplaces) || e.affectsConfiguration(ChatConfiguration.ExtraMarketplaces)),
-			_marketplaceService.onDidChangeMarketplaces,
-		));
+		const changed = observableSignalFromEvent(
+			this,
+			Event.any(
+				Event.filter(
+					_configurationService.onDidChangeConfiguration,
+					e => e.affectsConfiguration(ChatConfiguration.PluginMarketplaces) || e.affectsConfiguration(ChatConfiguration.ExtraMarketplaces)
+				),
+				_marketplaceService.onDidChangeMarketplaces
+			)
+		);
 		this.marketplaces = derived(this, reader => {
 			changed.read(reader);
 			// Query results say which plugins the workspace recommends.
@@ -138,7 +182,11 @@ class LocalMarketplaceOperations extends Disposable implements ICustomizationMar
 			if (existing) {
 				return existing.marketplace;
 			}
-			await this._configurationService.updateValue(ChatConfiguration.PluginMarketplaces, [...readConfiguredMarketplaces(this._configurationService).userValues, reference.rawValue], ConfigurationTarget.USER);
+			await this._configurationService.updateValue(
+				ChatConfiguration.PluginMarketplaces,
+				[...readConfiguredMarketplaces(this._configurationService).userValues, reference.rawValue],
+				ConfigurationTarget.USER
+			);
 			const added = this.findMarketplace(reference.canonicalId);
 			if (!added) {
 				throw new Error(localize('localHarness.marketplace.notAdded', "The marketplace '{0}' could not be added.", reference.displayLabel));
@@ -154,12 +202,20 @@ class LocalMarketplaceOperations extends Disposable implements ICustomizationMar
 				return { removed: false };
 			}
 			if (entry.marketplace.managed) {
-				throw new Error(localize('localHarness.marketplace.managed', "The marketplace '{0}' is managed by your organization.", entry.marketplace.label));
+				throw new Error(
+					localize('localHarness.marketplace.managed', "The marketplace '{0}' is managed by your organization.", entry.marketplace.label)
+				);
 			}
 			const { userValues } = readConfiguredMarketplaces(this._configurationService);
 			const remaining = userValues.filter(value => typeof value !== 'string' || parseMarketplaceReference(value)?.canonicalId !== marketplaceId);
 			if (remaining.length === userValues.length) {
-				throw new Error(localize('localHarness.marketplace.notInUserSettings', "The marketplace '{0}' is not configured in your user settings, so it can't be removed here.", entry.marketplace.label));
+				throw new Error(
+					localize(
+						'localHarness.marketplace.notInUserSettings',
+						"The marketplace '{0}' is not configured in your user settings, so it can't be removed here.",
+						entry.marketplace.label
+					)
+				);
 			}
 			await this._configurationService.updateValue(ChatConfiguration.PluginMarketplaces, remaining, ConfigurationTarget.USER);
 			return { removed: true };
@@ -170,7 +226,7 @@ class LocalMarketplaceOperations extends Disposable implements ICustomizationMar
 		const errors = new Map<string, string>();
 		await this._marketplaceService.fetchMarketplacePlugins(CancellationToken.None, marketplaceId ? new Set([marketplaceId]) : undefined, {
 			refresh: true,
-			onMarketplaceError: (reference, error) => errors.set(reference.canonicalId, getErrorMessage(error)),
+			onMarketplaceError: (reference, error) => errors.set(reference.canonicalId, getErrorMessage(error))
 		});
 		const marketplaceIds = marketplaceId ? [marketplaceId] : this.readMarketplaces().map(entry => entry.marketplace.id);
 		return marketplaceIds.map(id => {
@@ -193,11 +249,15 @@ class LocalMarketplaceOperations extends Disposable implements ICustomizationMar
 		// workspace's `extraKnownMarketplaces` also lists the marketplace, and the name its manifest declares.
 		return {
 			...page,
-			items: page.items.map(item => isMarketplacePluginRecommended(recommended, {
-				name: getMarketplacePluginName(item),
-				marketplace: item.originLabel ?? entry.marketplace.label,
-				marketplaceName: item.installation?.kind === 'configuredPlugin' ? item.installation.marketplace : undefined,
-			}) ? { ...item, recommendation: { source: 'workspace' } } : item),
+			items: page.items.map(item =>
+				isMarketplacePluginRecommended(recommended, {
+					name: getMarketplacePluginName(item),
+					marketplace: item.originLabel ?? entry.marketplace.label,
+					marketplaceName: item.installation?.kind === 'configuredPlugin' ? item.installation.marketplace : undefined
+				})
+					? { ...item, recommendation: { source: 'workspace' } }
+					: item
+			)
 		};
 	}
 
@@ -210,7 +270,12 @@ class LocalMarketplaceOperations extends Disposable implements ICustomizationMar
 		if (token.isCancellationRequested) {
 			throw new CancellationError();
 		}
-		return readPluginContents(this._repositoryService.getPluginInstallUri(marketplacePlugin), this._fileService, await this._pathService.userHome(), this._logService);
+		return readPluginContents(
+			this._repositoryService.getPluginInstallUri(marketplacePlugin),
+			this._fileService,
+			await this._pathService.userHome(),
+			this._logService
+		);
 	}
 
 	private findMarketplace(marketplaceId: string): ILocalMarketplace | undefined {
@@ -222,7 +287,11 @@ class LocalMarketplaceOperations extends Disposable implements ICustomizationMar
 		const configured = parseMarketplaceReferences(effectiveValues);
 		const configuredIds = new Set(configured.map(reference => reference.canonicalId));
 		const managed = new Set(parseMarketplaceReferences(extraValues).map(reference => reference.canonicalId));
-		const defaults = new Set(parseMarketplaceReferences(this._configurationService.inspect<readonly unknown[]>(ChatConfiguration.PluginMarketplaces)?.defaultValue ?? []).map(reference => reference.canonicalId));
+		const defaults = new Set(
+			parseMarketplaceReferences(this._configurationService.inspect<readonly unknown[]>(ChatConfiguration.PluginMarketplaces)?.defaultValue ?? []).map(
+				reference => reference.canonicalId
+			)
+		);
 		const strictPolicy = this._marketplaceService.isStrictMarketplacePolicyActive();
 		// The service's effective list adds the marketplaces that a trusted workspace provides.
 		return deduplicateMarketplaceReferences(configured, this._marketplaceService.getMarketplaceReferences()).map(reference => ({
@@ -235,14 +304,20 @@ class LocalMarketplaceOperations extends Disposable implements ICustomizationMar
 				managed: managed.has(reference.canonicalId),
 				available: !strictPolicy || this._marketplaceService.isMarketplaceTrusted(reference),
 				...(configuredIds.has(reference.canonicalId) ? {} : { workspaceProvided: true }),
-				contentUri: this._repositoryService.getRepositoryUri(reference),
-			},
+				contentUri: this._repositoryService.getRepositoryUri(reference)
+			}
 		}));
 	}
 }
 
 /** The plugin named `plugin` of the marketplace `marketplaceId`, as the marketplace currently describes it. */
-async function findMarketplacePlugin(marketplaceService: IPluginMarketplaceService, marketplaceId: string, plugin: string, token: CancellationToken, refresh?: boolean): Promise<IMarketplacePlugin | undefined> {
+async function findMarketplacePlugin(
+	marketplaceService: IPluginMarketplaceService,
+	marketplaceId: string,
+	plugin: string,
+	token: CancellationToken,
+	refresh?: boolean
+): Promise<IMarketplacePlugin | undefined> {
 	const plugins = await marketplaceService.fetchMarketplacePlugins(token, new Set([marketplaceId]), refresh ? { refresh } : undefined);
 	if (token.isCancellationRequested) {
 		throw new CancellationError();
@@ -251,7 +326,6 @@ async function findMarketplacePlugin(marketplaceService: IPluginMarketplaceServi
 }
 
 class LocalPluginOperations extends Disposable implements ICustomizationPluginOperations {
-
 	readonly enablementScopes: readonly CustomizationEnablementScope[];
 	readonly plugins: IObservable<ICustomizationInventory<ICustomizationPlugin>>;
 
@@ -260,7 +334,7 @@ class LocalPluginOperations extends Disposable implements ICustomizationPluginOp
 		@IPluginInstallService private readonly _pluginInstallService: IPluginInstallService,
 		@IPluginMarketplaceService private readonly _marketplaceService: IPluginMarketplaceService,
 		@ICustomizationMarketplaceInstallService private readonly _marketplaceInstallService: ICustomizationMarketplaceInstallService,
-		@IWorkspaceContextService workspaceContextService: IWorkspaceContextService,
+		@IWorkspaceContextService workspaceContextService: IWorkspaceContextService
 	) {
 		super();
 		const hasWorkspace = workspaceContextService.getWorkbenchState() !== WorkbenchState.EMPTY;
@@ -269,7 +343,9 @@ class LocalPluginOperations extends Disposable implements ICustomizationPluginOp
 			const installations = _marketplaceInstallService.installations.read(reader);
 			return {
 				resolved: true,
-				items: _agentPluginService.plugins.read(reader).map(plugin => toLocalPlugin(plugin, _agentPluginService.enablementModel, installations, hasWorkspace, reader)),
+				items: _agentPluginService.plugins
+					.read(reader)
+					.map(plugin => toLocalPlugin(plugin, _agentPluginService.enablementModel, installations, hasWorkspace, reader))
 			};
 		});
 	}
@@ -293,7 +369,9 @@ class LocalPluginOperations extends Disposable implements ICustomizationPluginOp
 		// installPlugin reports its failures and a declined confirmation itself, without rejecting.
 		const uri = this._pluginInstallService.getPluginInstallUri(plugin);
 		if (!this._marketplaceService.installedPlugins.get().some(candidate => isEqual(candidate.pluginUri, uri))) {
-			throw new Error(localize('localHarness.plugin.installIncomplete', "The plugin could not be installed. Review the installation error and try again."));
+			throw new Error(
+				localize('localHarness.plugin.installIncomplete', 'The plugin could not be installed. Review the installation error and try again.')
+			);
 		}
 		return uri.toString();
 	}
@@ -306,13 +384,15 @@ class LocalPluginOperations extends Disposable implements ICustomizationPluginOp
 		if (pluginId === undefined) {
 			const result = await this._pluginInstallService.updateAllPlugins({}, CancellationToken.None);
 			if (result.failedNames.length) {
-				throw new Error(localize('localHarness.plugin.updateFailed', "These plugins could not be updated: {0}", result.failedNames.join(', ')));
+				throw new Error(localize('localHarness.plugin.updateFailed', 'These plugins could not be updated: {0}', result.failedNames.join(', ')));
 			}
 			return result.updatedNames;
 		}
 		const installed = this.findPlugin(pluginId);
 		if (!installed.fromMarketplace) {
-			throw new Error(localize('localHarness.plugin.notUpdatable', "The plugin '{0}' wasn't installed from a marketplace, so it can't be updated.", installed.label));
+			throw new Error(
+				localize('localHarness.plugin.notUpdatable', "The plugin '{0}' wasn't installed from a marketplace, so it can't be updated.", installed.label)
+			);
 		}
 		// Like updating all plugins, update to the marketplace's current descriptor rather than the installed one.
 		const { name, marketplaceReference } = installed.fromMarketplace;
@@ -320,16 +400,18 @@ class LocalPluginOperations extends Disposable implements ICustomizationPluginOp
 		if (!current) {
 			throw new Error(localize('localHarness.plugin.notInMarketplaceAnymore', "The marketplace no longer contains the plugin '{0}'.", installed.label));
 		}
-		return await this._pluginInstallService.updatePlugin(current) ? [installed.label] : [];
+		return (await this._pluginInstallService.updatePlugin(current)) ? [installed.label] : [];
 	}
 
 	async uninstall(pluginId: string): Promise<void> {
 		const plugin = this.findPlugin(pluginId);
 		if (plugin.policyEnablement?.get() === true) {
-			throw new Error(localize('localHarness.plugin.requiredByPolicy', "The plugin '{0}' is required by your organization, so it can't be uninstalled.", plugin.label));
+			throw new Error(
+				localize('localHarness.plugin.requiredByPolicy', "The plugin '{0}' is required by your organization, so it can't be uninstalled.", plugin.label)
+			);
 		}
 		// A plugin installed from a catalog is removed together with its installation record.
-		if (!plugin.remove || !await removePluginWithMarketplaceOwnership(plugin, this._marketplaceInstallService)) {
+		if (!plugin.remove || !(await removePluginWithMarketplaceOwnership(plugin, this._marketplaceInstallService))) {
 			throw new Error(localize('localHarness.plugin.notRemovable', "The plugin '{0}' could not be uninstalled.", plugin.label));
 		}
 	}
@@ -339,7 +421,7 @@ class LocalPluginOperations extends Disposable implements ICustomizationPluginOp
 		const model = this._agentPluginService.enablementModel;
 		if (scope === 'global') {
 			if (enabled === null) {
-				throw new Error(localize('localHarness.enablement.globalInheritance', "Global enablement must be enabled or disabled."));
+				throw new Error(localize('localHarness.enablement.globalInheritance', 'Global enablement must be enabled or disabled.'));
 			}
 			await setAgentPluginGlobalEnablement(plugin, model, enabled);
 			// Enabling a plugin that a colliding plugin blocks selects it instead, as enabling it for the workspace does.
@@ -362,13 +444,19 @@ class LocalPluginOperations extends Disposable implements ICustomizationPluginOp
 	private findPlugin(pluginId: string): IAgentPlugin {
 		const plugin = this._agentPluginService.plugins.get().find(candidate => candidate.uri.toString() === pluginId);
 		if (!plugin) {
-			throw new Error(localize('localHarness.plugin.unknown', "The plugin is no longer installed."));
+			throw new Error(localize('localHarness.plugin.unknown', 'The plugin is no longer installed.'));
 		}
 		return plugin;
 	}
 }
 
-function toLocalPlugin(plugin: IAgentPlugin, model: IEnablementModel, installations: ICustomizationMarketplaceInstallationSnapshot, hasWorkspace: boolean, reader: IReader): ICustomizationPlugin {
+function toLocalPlugin(
+	plugin: IAgentPlugin,
+	model: IEnablementModel,
+	installations: ICustomizationMarketplaceInstallationSnapshot,
+	hasWorkspace: boolean,
+	reader: IReader
+): ICustomizationPlugin {
 	const state = plugin.enablement.read(reader);
 	const policy = plugin.policyEnablement?.read(reader);
 	const blocked = plugin.policyBlocked?.read(reader) ?? false;
@@ -376,19 +464,22 @@ function toLocalPlugin(plugin: IAgentPlugin, model: IEnablementModel, installati
 	const version = plugin.version?.read(reader);
 	const teamProvided = plugin.teamProvided?.read(reader);
 	const fromMarketplace = plugin.fromMarketplace;
-	const repositoryUri = (fromMarketplace && getMarketplacePluginRepositoryUri(fromMarketplace))
-		?? getGitHubRepositoryUri(installations.findByTarget({ kind: 'plugin', uri: plugin.uri })?.resource.repository);
+	const repositoryUri =
+		(fromMarketplace && getMarketplacePluginRepositoryUri(fromMarketplace)) ??
+		getGitHubRepositoryUri(installations.findByTarget({ kind: 'plugin', uri: plugin.uri })?.resource.repository);
 	const key = plugin.uri.toString();
 	const lockedReason = blocked
-		? localize('localHarness.plugin.blocked', "This plugin is blocked by your organization.")
-		: policy !== undefined ? localize('localHarness.plugin.managed', "This plugin is managed by your organization.") : undefined;
+		? localize('localHarness.plugin.blocked', 'This plugin is blocked by your organization.')
+		: policy !== undefined
+			? localize('localHarness.plugin.managed', 'This plugin is managed by your organization.')
+			: undefined;
 	const organizationRequiredEnabled = blocked ? false : policy;
 	const enablement: ICustomizationEnablement = {
 		effective: !blocked && (policy ?? isContributionEnabled(state)),
 		global: runtimeOwned ? isContributionEnabled(state) : model.readProfileEnabled(key, reader),
 		...(hasWorkspace && !runtimeOwned ? { workspace: model.readWorkspaceEnabled?.(key, reader) ?? null } : {}),
 		...(lockedReason ? { lockedReason } : {}),
-		...(organizationRequiredEnabled !== undefined ? { organizationRequiredEnabled } : {}),
+		...(organizationRequiredEnabled !== undefined ? { organizationRequiredEnabled } : {})
 	};
 	const description = fromMarketplace?.description;
 	return {
@@ -411,13 +502,16 @@ function toLocalPlugin(plugin: IAgentPlugin, model: IEnablementModel, installati
 			instructions: plugin.instructions.read(reader).map(toCustomizationPluginContent),
 			hooks: plugin.hooks.read(reader).map(hook => ({ name: hook.originalId, uri: hook.uri, commandCount: hook.hooks.length })),
 			mcpServers: plugin.mcpServerDefinitions.read(reader).map(server => ({ name: server.name, uri: server.uri })),
-			automations: plugin.automations.read(reader).map(automation => toCustomizationPluginContent({ name: automation.blueprint.name, description: automation.blueprint.description, uri: automation.uri })),
-		},
+			automations: plugin.automations
+				.read(reader)
+				.map(automation =>
+					toCustomizationPluginContent({ name: automation.blueprint.name, description: automation.blueprint.description, uri: automation.uri })
+				)
+		}
 	};
 }
 
 class LocalMcpServerOperations extends Disposable implements ICustomizationMcpServerOperations {
-
 	readonly enablementScopes: readonly CustomizationEnablementScope[];
 	readonly servers: IObservable<ICustomizationInventory<ICustomizationMcpServer>>;
 	readonly installTargets: IObservable<readonly ICustomizationMcpServerInstallTarget[]>;
@@ -430,14 +524,17 @@ class LocalMcpServerOperations extends Disposable implements ICustomizationMcpSe
 		@IWorkspaceContextService workspaceContextService: IWorkspaceContextService,
 		@IWorkbenchEnvironmentService private readonly _environmentService: IWorkbenchEnvironmentService,
 		@ICustomizationMarketplaceInstallService private readonly _marketplaceInstallService: ICustomizationMarketplaceInstallService,
-		@IExtensionService extensionService: IExtensionService,
+		@IExtensionService extensionService: IExtensionService
 	) {
 		super();
 		const hasWorkspace = workspaceContextService.getWorkbenchState() !== WorkbenchState.EMPTY;
 		this.enablementScopes = hasWorkspace ? ['global', 'workspace'] : ['global'];
 
 		const loaded = observableValue(this, false);
-		_mcpWorkbenchService.whenInitialLocalMcpServersLoaded.then(() => loaded.set(true, undefined), () => loaded.set(true, undefined));
+		_mcpWorkbenchService.whenInitialLocalMcpServersLoaded.then(
+			() => loaded.set(true, undefined),
+			() => loaded.set(true, undefined)
+		);
 		const configuredChanged = observableSignalFromEvent(this, Event.any(_mcpWorkbenchService.onChange, _mcpWorkbenchService.onReset));
 		const extensionsChanged = observableSignalFromEvent(this, extensionService.onDidChangeExtensions);
 		this.servers = derived(this, reader => {
@@ -462,20 +559,45 @@ class LocalMcpServerOperations extends Disposable implements ICustomizationMcpSe
 						scope,
 						...(definitionUri ? { definitionUri } : {}),
 						...(pluginId ? { pluginId } : {}),
-						...(extensionId ? { supplier: getMcpExtensionSupplier(extensionId, extensionService.extensions) } : {}),
+						...(extensionId ? { supplier: getMcpExtensionSupplier(extensionId, extensionService.extensions) } : {})
 					};
 				}
-				items.push(toLocalMcpServer(server.definition.id, server.definition.label, source, workbenchServer !== undefined, server.connectionState.read(reader), model, hasWorkspace, reader));
+				items.push(
+					toLocalMcpServer(
+						server.definition.id,
+						server.definition.label,
+						source,
+						workbenchServer !== undefined,
+						server.connectionState.read(reader),
+						model,
+						hasWorkspace,
+						reader
+					)
+				);
 			}
 			for (const server of configured.values()) {
 				if (!seen.has(server.id)) {
-					items.push(toLocalMcpServer(server.id, server.label, getConfiguredMcpServerSource(server, undefined, installations), true, undefined, model, hasWorkspace, reader));
+					items.push(
+						toLocalMcpServer(
+							server.id,
+							server.label,
+							getConfiguredMcpServerSource(server, undefined, installations),
+							true,
+							undefined,
+							model,
+							hasWorkspace,
+							reader
+						)
+					);
 				}
 			}
 			return { resolved: loaded.read(reader), items };
 		});
 
-		const workspaceChanged = observableSignalFromEvent(this, Event.any(workspaceContextService.onDidChangeWorkbenchState, workspaceContextService.onDidChangeWorkspaceFolders));
+		const workspaceChanged = observableSignalFromEvent(
+			this,
+			Event.any(workspaceContextService.onDidChangeWorkbenchState, workspaceContextService.onDidChangeWorkspaceFolders)
+		);
 		this.installTargets = derived(this, reader => {
 			workspaceChanged.read(reader);
 			return this.getInstallTargets();
@@ -493,7 +615,9 @@ class LocalMcpServerOperations extends Disposable implements ICustomizationMcpSe
 	async uninstall(serverId: string): Promise<void> {
 		const server = this._mcpWorkbenchService.local.find(candidate => candidate.id === serverId && candidate.local);
 		if (!server) {
-			throw new Error(localize('localHarness.mcp.notRemovable', "This MCP server isn't defined in an MCP configuration file, so it can't be removed here."));
+			throw new Error(
+				localize('localHarness.mcp.notRemovable', "This MCP server isn't defined in an MCP configuration file, so it can't be removed here.")
+			);
 		}
 		// A server installed from a catalog is removed with its installation.
 		const installation = this._marketplaceInstallService.installations.get().findByTarget({ kind: 'mcp', id: serverId });
@@ -508,7 +632,7 @@ class LocalMcpServerOperations extends Disposable implements ICustomizationMcpSe
 		const model = this._mcpService.enablementModel;
 		if (scope === 'global') {
 			if (enabled === null) {
-				throw new Error(localize('localHarness.enablement.globalInheritance', "Global enablement must be enabled or disabled."));
+				throw new Error(localize('localHarness.enablement.globalInheritance', 'Global enablement must be enabled or disabled.'));
 			}
 			if (!model.setGlobalEnabled) {
 				throw new Error(localize('localHarness.mcp.globalEnablementUnavailable', "The global enablement of this MCP server can't be changed."));
@@ -562,14 +686,22 @@ class LocalMcpServerOperations extends Disposable implements ICustomizationMcpSe
 	}
 
 	private getInstallTargets(): readonly ICustomizationMcpServerInstallTarget[] {
-		const targets: ICustomizationMcpServerInstallTarget[] = [{ id: USER_MCP_TARGET_ID, label: localize('localHarness.mcpTarget.user', "Global"), scope: 'user' }];
+		const targets: ICustomizationMcpServerInstallTarget[] = [
+			{ id: USER_MCP_TARGET_ID, label: localize('localHarness.mcpTarget.user', 'Global'), scope: 'user' }
+		];
 		if (this._environmentService.remoteAuthority) {
-			targets.push({ id: REMOTE_MCP_TARGET_ID, label: localize('localHarness.mcpTarget.remote', "Remote"), scope: 'user' });
+			targets.push({ id: REMOTE_MCP_TARGET_ID, label: localize('localHarness.mcpTarget.remote', 'Remote'), scope: 'user' });
 		}
 		for (const target of this._workspaceInstallTargetService.getTargets()) {
-			targets.push(isWorkspaceFolder(target)
-				? { id: `${WORKSPACE_FOLDER_MCP_TARGET_PREFIX}${target.uri.toString()}`, label: localize('localHarness.mcpTarget.folder', "Workspace ({0})", target.name), scope: 'workspace' }
-				: { id: WORKSPACE_MCP_TARGET_ID, label: localize('localHarness.mcpTarget.workspace', "Workspace"), scope: 'workspace' });
+			targets.push(
+				isWorkspaceFolder(target)
+					? {
+							id: `${WORKSPACE_FOLDER_MCP_TARGET_PREFIX}${target.uri.toString()}`,
+							label: localize('localHarness.mcpTarget.folder', 'Workspace ({0})', target.name),
+							scope: 'workspace'
+						}
+					: { id: WORKSPACE_MCP_TARGET_ID, label: localize('localHarness.mcpTarget.workspace', 'Workspace'), scope: 'workspace' }
+			);
 		}
 		return targets;
 	}
@@ -581,9 +713,13 @@ class LocalMcpServerOperations extends Disposable implements ICustomizationMcpSe
 		if (targetId === REMOTE_MCP_TARGET_ID && this._environmentService.remoteAuthority) {
 			return ConfigurationTarget.USER_REMOTE;
 		}
-		const target = this._workspaceInstallTargetService.getTargets().find(candidate => isWorkspaceFolder(candidate)
-			? targetId === `${WORKSPACE_FOLDER_MCP_TARGET_PREFIX}${candidate.uri.toString()}`
-			: targetId === WORKSPACE_MCP_TARGET_ID);
+		const target = this._workspaceInstallTargetService
+			.getTargets()
+			.find(candidate =>
+				isWorkspaceFolder(candidate)
+					? targetId === `${WORKSPACE_FOLDER_MCP_TARGET_PREFIX}${candidate.uri.toString()}`
+					: targetId === WORKSPACE_MCP_TARGET_ID
+			);
 		if (target === undefined) {
 			throw new Error(localize('localHarness.mcpTarget.unknown', "MCP servers can't be added to this destination."));
 		}
@@ -599,19 +735,33 @@ function getConfiguredScope(scope: LocalMcpServerScope | undefined): AICustomiza
 type ILocalMcpServerSource = Pick<ICustomizationMcpServer, 'scope' | 'description' | 'icon' | 'definitionUri' | 'pluginId' | 'supplier'>;
 
 /** Describes a server defined in an MCP configuration file, with the icon of its catalog installation or gallery entry. */
-function getConfiguredMcpServerSource(server: IWorkbenchMcpServer, collectionOrigin: URI | undefined, installations: ICustomizationMarketplaceInstallationSnapshot): ILocalMcpServerSource {
+function getConfiguredMcpServerSource(
+	server: IWorkbenchMcpServer,
+	collectionOrigin: URI | undefined,
+	installations: ICustomizationMarketplaceInstallationSnapshot
+): ILocalMcpServerSource {
 	const definitionUri = server.local?.mcpResource ?? collectionOrigin;
-	const icon = installations.findByTarget({ kind: 'mcp', id: server.id })?.resource.icon
-		?? (server.icon ? { light: URI.parse(server.icon.light), dark: URI.parse(server.icon.dark) } : undefined);
+	const icon =
+		installations.findByTarget({ kind: 'mcp', id: server.id })?.resource.icon ??
+		(server.icon ? { light: URI.parse(server.icon.light), dark: URI.parse(server.icon.dark) } : undefined);
 	return {
 		scope: getConfiguredScope(server.local?.scope),
 		...(server.description ? { description: server.description } : {}),
 		...(icon ? { icon } : {}),
-		...(definitionUri ? { definitionUri } : {}),
+		...(definitionUri ? { definitionUri } : {})
 	};
 }
 
-function toLocalMcpServer(id: string, label: string, source: ILocalMcpServerSource, removable: boolean, connectionState: McpConnectionState | undefined, model: IEnablementModel, hasWorkspace: boolean, reader: IReader): ICustomizationMcpServer {
+function toLocalMcpServer(
+	id: string,
+	label: string,
+	source: ILocalMcpServerSource,
+	removable: boolean,
+	connectionState: McpConnectionState | undefined,
+	model: IEnablementModel,
+	hasWorkspace: boolean,
+	reader: IReader
+): ICustomizationMcpServer {
 	const state = model.readEnabled(id, reader);
 	return {
 		id,
@@ -623,16 +773,20 @@ function toLocalMcpServer(id: string, label: string, source: ILocalMcpServerSour
 		enablement: {
 			effective: isContributionEnabled(state),
 			global: model.readProfileEnabled(id, reader),
-			...(hasWorkspace ? { workspace: model.readWorkspaceEnabled?.(id, reader) ?? null } : {}),
-		},
+			...(hasWorkspace ? { workspace: model.readWorkspaceEnabled?.(id, reader) ?? null } : {})
+		}
 	};
 }
 
 function toMcpServerState(connectionState: McpConnectionState | undefined): CustomizationMcpServerState {
 	switch (connectionState?.state) {
-		case McpConnectionState.Kind.Starting: return CustomizationMcpServerState.Starting;
-		case McpConnectionState.Kind.Running: return CustomizationMcpServerState.Running;
-		case McpConnectionState.Kind.Error: return CustomizationMcpServerState.Error;
-		default: return CustomizationMcpServerState.Stopped;
+		case McpConnectionState.Kind.Starting:
+			return CustomizationMcpServerState.Starting;
+		case McpConnectionState.Kind.Running:
+			return CustomizationMcpServerState.Running;
+		case McpConnectionState.Kind.Error:
+			return CustomizationMcpServerState.Error;
+		default:
+			return CustomizationMcpServerState.Stopped;
 	}
 }

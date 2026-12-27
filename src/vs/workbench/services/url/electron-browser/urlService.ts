@@ -22,7 +22,6 @@ export interface IRelayOpenURLOptions extends IOpenURLOptions {
 }
 
 export class RelayURLService extends NativeURLService implements IURLHandler, IOpener {
-
 	private urlService: IURLService;
 
 	constructor(
@@ -54,7 +53,6 @@ export class RelayURLService extends NativeURLService implements IURLHandler, IO
 	}
 
 	override async open(resource: URI | string, options?: IRelayOpenURLOptions): Promise<boolean> {
-
 		if (!matchesScheme(resource, this.productService.urlProtocol)) {
 			return false;
 		}
@@ -71,7 +69,10 @@ export class RelayURLService extends NativeURLService implements IURLHandler, IO
 		if (result) {
 			this.logService.trace('URLService#handleURL(): handled', uri.toString(true));
 
-			await this.nativeHostService.focusWindow({ mode: FocusMode.Force /* Application may not be active */, targetWindowId: this.nativeHostService.windowId });
+			await this.nativeHostService.focusWindow({
+				mode: FocusMode.Force /* Application may not be active */,
+				targetWindowId: this.nativeHostService.windowId
+			});
 		} else {
 			this.logService.trace('URLService#handleURL(): not handled', uri.toString(true));
 		}

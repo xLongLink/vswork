@@ -80,17 +80,19 @@ export interface ReviewComment {
 }
 
 /** A review submission, requiring a body for comments and change requests. */
-export type SubmitReviewRequest = {
-	/** Approve the reviewed changes. */
-	readonly event: 'APPROVE';
-	/** Optional Markdown review body. */
-	readonly body?: string;
-} | {
-	/** Publish a comment-only review or request changes. */
-	readonly event: 'COMMENT' | 'REQUEST_CHANGES';
-	/** Required Markdown review body. */
-	readonly body: string;
-};
+export type SubmitReviewRequest =
+	| {
+			/** Approve the reviewed changes. */
+			readonly event: 'APPROVE';
+			/** Optional Markdown review body. */
+			readonly body?: string;
+	  }
+	| {
+			/** Publish a comment-only review or request changes. */
+			readonly event: 'COMMENT' | 'REQUEST_CHANGES';
+			/** Required Markdown review body. */
+			readonly body: string;
+	  };
 
 /** File line and diff-side coordinates for an inline comment. */
 export interface ReviewLinePosition {
@@ -113,12 +115,15 @@ export interface DraftReviewComment extends ReviewLinePosition {
 }
 
 /** Create a pending review by omitting event, or submit immediately using a supported review event. */
-export type CreateReviewRequest = (SubmitReviewRequest | {
-	/** Omit the event to leave the review pending. */
-	readonly event?: never;
-	/** Draft review body. */
-	readonly body?: string;
-}) & {
+export type CreateReviewRequest = (
+	| SubmitReviewRequest
+	| {
+			/** Omit the event to leave the review pending. */
+			readonly event?: never;
+			/** Draft review body. */
+			readonly body?: string;
+	  }
+) & {
 	/** Commit SHA to review; omission lets GitHub select the current head. */
 	readonly commit_id?: string;
 	/** Initial inline comments, positioned by file line and diff side. */
@@ -133,13 +138,16 @@ export type CreateReviewCommentRequest = {
 	readonly commit_id: string;
 	/** Repository-relative path. */
 	readonly path: string;
-} & (ReviewLinePosition & {
-	/** Line-level subject; this is the server default. */
-	readonly subject_type?: 'line';
-} | {
-	/** File-level subject, requiring no line positioning. */
-	readonly subject_type: 'file';
-});
+} & (
+	| (ReviewLinePosition & {
+			/** Line-level subject; this is the server default. */
+			readonly subject_type?: 'line';
+	  })
+	| {
+			/** File-level subject, requiring no line positioning. */
+			readonly subject_type: 'file';
+	  }
+);
 
 /** Individual and team reviewer requests. */
 export interface RequestReviewersRequest {
@@ -239,18 +247,22 @@ export interface ReviewThreadSummary extends NodeIdentity {
 	readonly isResolved: boolean;
 	/** The last comment, preserving nullable connection nodes. */
 	readonly comments: {
-		readonly nodes: readonly ({
-			/** Comment creation time in RFC 3339 format. */
-			readonly createdAt: string;
-		} | null)[] | null;
+		readonly nodes:
+			| readonly ({
+					/** Comment creation time in RFC 3339 format. */
+					readonly createdAt: string;
+			  } | null)[]
+			| null;
 	};
 }
 
 /** Thread-list pagination with a separate limit for each nested comments connection. */
-export type ListReviewThreadsOptions = ApiPaginationOptions<CursorOptions & {
-	/** Number of initial comments per thread, from 1 through 100; defaults to 100. */
-	readonly commentsFirst?: number;
-}>;
+export type ListReviewThreadsOptions = ApiPaginationOptions<
+	CursorOptions & {
+		/** Number of initial comments per thread, from 1 through 100; defaults to 100. */
+		readonly commentsFirst?: number;
+	}
+>;
 
 /** GraphQL inputs for a new line-level or file-level review thread. */
 export type CreateReviewThreadRequest = {
@@ -258,31 +270,38 @@ export type CreateReviewThreadRequest = {
 	readonly path: string;
 	/** Markdown body of the first comment. */
 	readonly body: string;
-} & ({
-	/** GraphQL PR node ID. */
-	readonly pullRequestId: string;
-	/** Optional pending-review node ID. */
-	readonly pullRequestReviewId?: string;
-} | {
-	/** PR is resolved from the specified review. */
-	readonly pullRequestId?: never;
-	/** GraphQL pending-review node ID. */
-	readonly pullRequestReviewId: string;
-}) & ({
-	/** Line-level subject, the server default. */
-	readonly subjectType?: 'LINE';
-	/** Last line in the blob. */
-	readonly line: number;
-	/** Side of the last line; omission uses the server default. */
-	readonly side?: DiffSide;
-	/** First line for a multi-line thread. */
-	readonly startLine?: number;
-	/** Side of the first line. */
-	readonly startSide?: DiffSide;
-} | {
-	/** File-level subject requiring no line. */
-	readonly subjectType: 'FILE';
-});
+} & (
+	| {
+			/** GraphQL PR node ID. */
+			readonly pullRequestId: string;
+			/** Optional pending-review node ID. */
+			readonly pullRequestReviewId?: string;
+	  }
+	| {
+			/** PR is resolved from the specified review. */
+			readonly pullRequestId?: never;
+			/** GraphQL pending-review node ID. */
+			readonly pullRequestReviewId: string;
+	  }
+) &
+	(
+		| {
+				/** Line-level subject, the server default. */
+				readonly subjectType?: 'LINE';
+				/** Last line in the blob. */
+				readonly line: number;
+				/** Side of the last line; omission uses the server default. */
+				readonly side?: DiffSide;
+				/** First line for a multi-line thread. */
+				readonly startLine?: number;
+				/** Side of the first line. */
+				readonly startSide?: DiffSide;
+		  }
+		| {
+				/** File-level subject requiring no line. */
+				readonly subjectType: 'FILE';
+		  }
+	);
 
 /** Result of resolving or unresolving a thread. */
 export interface ThreadResolution extends NodeIdentity {
@@ -304,66 +323,157 @@ export interface ReplyToThreadOptions extends ApiRequestOptions {
 	readonly pullRequestReviewId?: string;
 }
 
-
 /** Operations for pull request reviews, inline comments, review threads, and file-viewed state. */
 export interface IReviewsClient {
-
 	/** GET /repos/{owner}/{repo}/pulls/{number}/reviews: list one page of reviews, including pending reviews visible to the viewer. */
-	list(repository: RepositoryRef, pullNumber: number, cancellationToken: CancellationToken, options?: ApiPaginationOptions<PageOptions>): Promise<readonly Review[]>;
+	list(
+		repository: RepositoryRef,
+		pullNumber: number,
+		cancellationToken: CancellationToken,
+		options?: ApiPaginationOptions<PageOptions>
+	): Promise<readonly Review[]>;
 
 	/** GET /repos/{owner}/{repo}/pulls/{number}/reviews/{id}: read one review. */
 	get(repository: RepositoryRef, pullNumber: number, reviewId: number, cancellationToken: CancellationToken, options?: ApiRequestOptions): Promise<Review>;
 
 	/** POST /repos/{owner}/{repo}/pulls/{number}/reviews: create a pending or submitted review; success is HTTP 200. */
-	create(repository: RepositoryRef, pullNumber: number, request: CreateReviewRequest, cancellationToken: CancellationToken, options?: ApiRequestOptions): Promise<Review>;
+	create(
+		repository: RepositoryRef,
+		pullNumber: number,
+		request: CreateReviewRequest,
+		cancellationToken: CancellationToken,
+		options?: ApiRequestOptions
+	): Promise<Review>;
 
 	/** PUT /repos/{owner}/{repo}/pulls/{number}/reviews/{id}: edit the review body. */
-	update(repository: RepositoryRef, pullNumber: number, reviewId: number, body: string, cancellationToken: CancellationToken, options?: ApiRequestOptions): Promise<Review>;
+	update(
+		repository: RepositoryRef,
+		pullNumber: number,
+		reviewId: number,
+		body: string,
+		cancellationToken: CancellationToken,
+		options?: ApiRequestOptions
+	): Promise<Review>;
 
 	/** POST /repos/{owner}/{repo}/pulls/{number}/reviews/{id}/events: submit a pending review. */
-	submit(repository: RepositoryRef, pullNumber: number, reviewId: number, request: SubmitReviewRequest, cancellationToken: CancellationToken, options?: ApiRequestOptions): Promise<Review>;
+	submit(
+		repository: RepositoryRef,
+		pullNumber: number,
+		reviewId: number,
+		request: SubmitReviewRequest,
+		cancellationToken: CancellationToken,
+		options?: ApiRequestOptions
+	): Promise<Review>;
 
 	/** DELETE /repos/{owner}/{repo}/pulls/{number}/reviews/{id}: delete a pending review and return the deleted review. */
-	deletePending(repository: RepositoryRef, pullNumber: number, reviewId: number, cancellationToken: CancellationToken, options?: ApiRequestOptions): Promise<Review>;
+	deletePending(
+		repository: RepositoryRef,
+		pullNumber: number,
+		reviewId: number,
+		cancellationToken: CancellationToken,
+		options?: ApiRequestOptions
+	): Promise<Review>;
 
 	/** PUT /repos/{owner}/{repo}/pulls/{number}/reviews/{id}/dismissals: dismiss a review with a reason. */
-	dismiss(repository: RepositoryRef, pullNumber: number, reviewId: number, message: string, cancellationToken: CancellationToken, options?: ApiRequestOptions): Promise<Review>;
+	dismiss(
+		repository: RepositoryRef,
+		pullNumber: number,
+		reviewId: number,
+		message: string,
+		cancellationToken: CancellationToken,
+		options?: ApiRequestOptions
+	): Promise<Review>;
 
 	/** GET /repos/{owner}/{repo}/pulls/{number}/comments: list one page of inline comments across reviews. */
-	listComments(repository: RepositoryRef, pullNumber: number, cancellationToken: CancellationToken, options?: ApiPaginationOptions<PageOptions>): Promise<readonly ReviewComment[]>;
+	listComments(
+		repository: RepositoryRef,
+		pullNumber: number,
+		cancellationToken: CancellationToken,
+		options?: ApiPaginationOptions<PageOptions>
+	): Promise<readonly ReviewComment[]>;
 
 	/** GET /repos/{owner}/{repo}/pulls/{number}/reviews/{id}/comments: list one page of comments belonging to a review. */
-	listCommentsForReview(repository: RepositoryRef, pullNumber: number, reviewId: number, cancellationToken: CancellationToken, options?: ApiPaginationOptions<PageOptions>): Promise<readonly ReviewComment[]>;
+	listCommentsForReview(
+		repository: RepositoryRef,
+		pullNumber: number,
+		reviewId: number,
+		cancellationToken: CancellationToken,
+		options?: ApiPaginationOptions<PageOptions>
+	): Promise<readonly ReviewComment[]>;
 
 	/** POST /repos/{owner}/{repo}/pulls/{number}/comments: create an inline review comment. */
-	createComment(repository: RepositoryRef, pullNumber: number, request: CreateReviewCommentRequest, cancellationToken: CancellationToken, options?: ApiRequestOptions): Promise<ReviewComment>;
+	createComment(
+		repository: RepositoryRef,
+		pullNumber: number,
+		request: CreateReviewCommentRequest,
+		cancellationToken: CancellationToken,
+		options?: ApiRequestOptions
+	): Promise<ReviewComment>;
 
 	/** POST /repos/{owner}/{repo}/pulls/{number}/comments/{id}/replies: reply to a root inline comment by its numeric ID. */
-	replyToComment(repository: RepositoryRef, pullNumber: number, commentId: number, body: string, cancellationToken: CancellationToken, options?: ApiRequestOptions): Promise<ReviewComment>;
+	replyToComment(
+		repository: RepositoryRef,
+		pullNumber: number,
+		commentId: number,
+		body: string,
+		cancellationToken: CancellationToken,
+		options?: ApiRequestOptions
+	): Promise<ReviewComment>;
 
 	/** PATCH /repos/{owner}/{repo}/pulls/comments/{id}: edit an inline comment. */
-	updateComment(repository: RepositoryRef, commentId: number, body: string, cancellationToken: CancellationToken, options?: ApiRequestOptions): Promise<ReviewComment>;
+	updateComment(
+		repository: RepositoryRef,
+		commentId: number,
+		body: string,
+		cancellationToken: CancellationToken,
+		options?: ApiRequestOptions
+	): Promise<ReviewComment>;
 
 	/** DELETE /repos/{owner}/{repo}/pulls/comments/{id}: delete an inline comment. */
 	deleteComment(repository: RepositoryRef, commentId: number, cancellationToken: CancellationToken, options?: ApiRequestOptions): Promise<void>;
 
 	/** GET /repos/{owner}/{repo}/pulls/{number}/requested_reviewers: read requested users and teams. */
-	getRequestedReviewers(repository: RepositoryRef, pullNumber: number, cancellationToken: CancellationToken, options?: ApiRequestOptions): Promise<RequestedReviewers>;
+	getRequestedReviewers(
+		repository: RepositoryRef,
+		pullNumber: number,
+		cancellationToken: CancellationToken,
+		options?: ApiRequestOptions
+	): Promise<RequestedReviewers>;
 
 	/** POST /repos/{owner}/{repo}/pulls/{number}/requested_reviewers: add reviewer requests. */
-	requestReviewers(repository: RepositoryRef, pullNumber: number, request: RequestReviewersRequest, cancellationToken: CancellationToken, options?: ApiRequestOptions): Promise<PullRequestSummary>;
+	requestReviewers(
+		repository: RepositoryRef,
+		pullNumber: number,
+		request: RequestReviewersRequest,
+		cancellationToken: CancellationToken,
+		options?: ApiRequestOptions
+	): Promise<PullRequestSummary>;
 
 	/** DELETE /repos/{owner}/{repo}/pulls/{number}/requested_reviewers: remove reviewer requests. */
-	removeReviewers(repository: RepositoryRef, pullNumber: number, request: RemoveReviewersRequest, cancellationToken: CancellationToken, options?: ApiRequestOptions): Promise<PullRequestSummary>;
+	removeReviewers(
+		repository: RepositoryRef,
+		pullNumber: number,
+		request: RemoveReviewersRequest,
+		cancellationToken: CancellationToken,
+		options?: ApiRequestOptions
+	): Promise<PullRequestSummary>;
 
 	/** GraphQL PR reviewThreads connection; null means the PR node was not returned, not an empty connection. */
 	listThreads(pullRequestId: string, cancellationToken: CancellationToken, options?: ListReviewThreadsOptions): Promise<Connection<ReviewThread> | null>;
 
 	/** GraphQL thread summaries with the newest comment timestamp, defaulting to 100 per page; null means the PR node was not returned. */
-	listThreadSummaries(pullRequestId: string, cancellationToken: CancellationToken, options?: ApiPaginationOptions<CursorOptions>): Promise<Connection<ReviewThreadSummary> | null>;
+	listThreadSummaries(
+		pullRequestId: string,
+		cancellationToken: CancellationToken,
+		options?: ApiPaginationOptions<CursorOptions>
+	): Promise<Connection<ReviewThreadSummary> | null>;
 
 	/** GraphQL thread comments connection; null means the thread node was not returned. */
-	listThreadComments(threadId: string, cancellationToken: CancellationToken, options?: ApiPaginationOptions<CursorOptions>): Promise<Connection<ThreadComment> | null>;
+	listThreadComments(
+		threadId: string,
+		cancellationToken: CancellationToken,
+		options?: ApiPaginationOptions<CursorOptions>
+	): Promise<Connection<ThreadComment> | null>;
 
 	/** GraphQL addPullRequestReviewThread: create a review thread; comments attached to a pending review remain unpublished. */
 	createThread(request: CreateReviewThreadRequest, cancellationToken: CancellationToken, options?: ApiRequestOptions): Promise<ReviewThread>;
@@ -378,7 +488,11 @@ export interface IReviewsClient {
 	unresolveThread(threadId: string, cancellationToken: CancellationToken, options?: ApiRequestOptions): Promise<ThreadResolution>;
 
 	/** GraphQL PR files connection: read one page of viewed-file states; null indicates an unavailable PR or file comparison. */
-	listFileViewedStates(pullRequestId: string, cancellationToken: CancellationToken, options?: ApiPaginationOptions<CursorOptions>): Promise<Connection<FileViewedState> | null>;
+	listFileViewedStates(
+		pullRequestId: string,
+		cancellationToken: CancellationToken,
+		options?: ApiPaginationOptions<CursorOptions>
+	): Promise<Connection<FileViewedState> | null>;
 
 	/** GraphQL markFileAsViewed; marks only the named file for the current viewer. */
 	markFileViewed(pullRequestId: string, path: string, cancellationToken: CancellationToken, options?: ApiRequestOptions): Promise<NodeIdentity>;

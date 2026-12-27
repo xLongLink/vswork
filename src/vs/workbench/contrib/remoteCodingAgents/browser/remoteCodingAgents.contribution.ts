@@ -31,10 +31,13 @@ const extensionPoint = ExtensionsRegistry.registerExtensionPoint<IRemoteCodingAg
 			properties: {
 				id: {
 					description: localize('remoteCodingAgentsExtPoint.id', 'A unique identifier for this item.'),
-					type: 'string',
+					type: 'string'
 				},
 				command: {
-					description: localize('remoteCodingAgentsExtPoint.command', 'Identifier of the command to execute. The command must be declared in the "commands" section.'),
+					description: localize(
+						'remoteCodingAgentsExtPoint.command',
+						'Identifier of the command to execute. The command must be declared in the "commands" section.'
+					),
 					type: 'string'
 				},
 				displayName: {
@@ -46,26 +49,26 @@ const extensionPoint = ExtensionsRegistry.registerExtensionPoint<IRemoteCodingAg
 					type: 'string'
 				},
 				followUpRegex: {
-					description: localize('remoteCodingAgentsExtPoint.followUpRegex', 'The last occurrence of pattern in an existing chat conversation is sent to the contributing extension to facilitate follow-up responses.'),
-					type: 'string',
+					description: localize(
+						'remoteCodingAgentsExtPoint.followUpRegex',
+						'The last occurrence of pattern in an existing chat conversation is sent to the contributing extension to facilitate follow-up responses.'
+					),
+					type: 'string'
 				},
 				when: {
 					description: localize('remoteCodingAgentsExtPoint.when', 'Condition which must be true to show this item.'),
 					type: 'string'
-				},
+				}
 			},
-			required: ['command', 'displayName'],
+			required: ['command', 'displayName']
 		}
 	}
 });
 
 export class RemoteCodingAgentsContribution extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.remoteCodingAgents.extensionPoint';
 
-	constructor(
-		@IRemoteCodingAgentsService private readonly remoteCodingAgentsService: IRemoteCodingAgentsService
-	) {
+	constructor(@IRemoteCodingAgentsService private readonly remoteCodingAgentsService: IRemoteCodingAgentsService) {
 		super();
 		extensionPoint.setHandler(extensions => {
 			for (const ext of extensions) {

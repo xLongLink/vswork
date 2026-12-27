@@ -8,7 +8,6 @@ import { CustomLineHeightData, LineHeightsManager } from '../../../common/viewLa
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
 
 suite('Editor ViewLayout - LineHeightsManager', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('default line height is used when no custom heights exist', () => {
@@ -60,13 +59,22 @@ suite('Editor ViewLayout - LineHeightsManager', () => {
 		manager.insertOrChangeCustomLineHeight('dec1', 3, 4, 20);
 		manager.insertOrChangeCustomLineHeight('dec2', 4, 4, 30);
 		const heights = manager.getCustomLineHeights();
-		assert.deepStrictEqual(heights, [{ lineNumber: 3, height: 20 }, { lineNumber: 4, height: 30 }]);
+		assert.deepStrictEqual(heights, [
+			{ lineNumber: 3, height: 20 },
+			{ lineNumber: 4, height: 30 }
+		]);
 		assert.strictEqual(manager.getCustomLineHeights(), heights);
 
 		manager.onLinesInserted(1, 2);
-		assert.deepStrictEqual(manager.getCustomLineHeights(), [{ lineNumber: 5, height: 20 }, { lineNumber: 6, height: 30 }]);
+		assert.deepStrictEqual(manager.getCustomLineHeights(), [
+			{ lineNumber: 5, height: 20 },
+			{ lineNumber: 6, height: 30 }
+		]);
 		manager.removeCustomLineHeight('dec2');
-		assert.deepStrictEqual(manager.getCustomLineHeights(), [{ lineNumber: 5, height: 20 }, { lineNumber: 6, height: 20 }]);
+		assert.deepStrictEqual(manager.getCustomLineHeights(), [
+			{ lineNumber: 5, height: 20 },
+			{ lineNumber: 6, height: 20 }
+		]);
 	});
 
 	test('can add multiple custom line heights', () => {
@@ -294,7 +302,6 @@ suite('Editor ViewLayout - LineHeightsManager', () => {
 });
 
 suite('Editor ViewLayout - LineHeightsManager (auto-commit on read)', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	// --- Auto-commit on read: reads without explicit commit() ---
@@ -524,10 +531,7 @@ suite('Editor ViewLayout - LineHeightsManager (auto-commit on read)', () => {
 	});
 
 	test('constructor with initial data works without explicit commit', () => {
-		const data = [
-			new CustomLineHeightData('dec1', 2, 4, 20),
-			new CustomLineHeightData('dec2', 6, 6, 30),
-		];
+		const data = [new CustomLineHeightData('dec1', 2, 4, 20), new CustomLineHeightData('dec2', 6, 6, 30)];
 		const manager = new LineHeightsManager(10, data);
 		assert.strictEqual(manager.heightForLineNumber(1), 10);
 		assert.strictEqual(manager.heightForLineNumber(2), 20);

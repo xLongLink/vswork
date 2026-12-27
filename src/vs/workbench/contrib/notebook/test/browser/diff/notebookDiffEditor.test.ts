@@ -28,7 +28,6 @@ import { INotebookEditorWorkerService } from '../../../common/services/notebookW
 import { withTestNotebookDiffModel } from '../testNotebookEditor.js';
 
 suite('NotebookTextDiffEditor', () => {
-
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 
 	type TestEditor = Pick<NotebookTextDiffEditor, 'clearInput' | 'setInput' | 'currentChangedIndex' | 'input'> & {
@@ -43,7 +42,14 @@ suite('NotebookTextDiffEditor', () => {
 		configurationService: IConfigurationService;
 		notebookService: INotebookService;
 		diffEditorCalcuator: IDiffEditorHeightCalculatorService;
-		_list: { length: number; rowsContainer: HTMLElement; onDidChangeContentHeight: Event<void>; onDidChangeFocus: Event<{ indexes: number[] }>; clear(): void; splice(start: number, deleteCount: number): void };
+		_list: {
+			length: number;
+			rowsContainer: HTMLElement;
+			onDidChangeContentHeight: Event<void>;
+			onDidChangeFocus: Event<{ indexes: number[] }>;
+			clear(): void;
+			splice(start: number, deleteCount: number): void;
+		};
 		_listViewContainer: { style: { display: string } };
 		_notebookOptions: { computeDiffWebviewOptions(): object };
 		instantiationService: Pick<IInstantiationService, 'createInstance'>;
@@ -62,16 +68,27 @@ suite('NotebookTextDiffEditor', () => {
 		editor._localStore = store.add(new DisposableStore());
 		editor._modifiedResourceDisposableStore = store.add(new DisposableStore());
 		editor._model = null;
-		editor._list = { length: 0, rowsContainer: document.createElement('div'), onDidChangeContentHeight: Event.None, onDidChangeFocus: Event.None, clear() { }, splice() { } };
+		editor._list = {
+			length: 0,
+			rowsContainer: document.createElement('div'),
+			onDidChangeContentHeight: Event.None,
+			onDidChangeFocus: Event.None,
+			clear() {},
+			splice() {}
+		};
 		editor._listViewContainer = { style: { display: '' } };
-		editor._attachModel = model => { editor._model = model; };
-		editor._createOriginalWebview = async () => { };
-		editor._createModifiedWebview = async () => { };
-		editor.updateLayout = async () => { };
-		store.add(toDisposable(() => {
-			editor.clearInput();
-			editor._layoutCancellationTokenSource?.dispose();
-		}));
+		editor._attachModel = model => {
+			editor._model = model;
+		};
+		editor._createOriginalWebview = async () => {};
+		editor._createModifiedWebview = async () => {};
+		editor.updateLayout = async () => {};
+		store.add(
+			toDisposable(() => {
+				editor.clearInput();
+				editor._layoutCancellationTokenSource?.dispose();
+			})
+		);
 		return editor;
 	}
 
@@ -79,13 +96,15 @@ suite('NotebookTextDiffEditor', () => {
 		const notebook = { onDidChangeContent: Event.None };
 		const original = (resolvedModel?.original ?? { notebook, viewType: 'test', resource: URI.parse('test:///original') }) as IResolvedNotebookEditorModel;
 		const modified = (resolvedModel?.modified ?? { notebook, viewType: 'test', resource: URI.parse('test:///modified') }) as IResolvedNotebookEditorModel;
-		const model = new class extends mock<Awaited<ReturnType<NotebookDiffEditorInput['resolve']>>>() {
+		const model = new (class extends mock<Awaited<ReturnType<NotebookDiffEditorInput['resolve']>>>() {
 			override original = original;
 			override modified = modified;
-		};
-		return new class extends mock<NotebookDiffEditorInput>() {
-			override async resolve() { return model; }
-		};
+		})();
+		return new (class extends mock<NotebookDiffEditorInput>() {
+			override async resolve() {
+				return model;
+			}
+		})();
 	}
 
 	function createModelEditor(notebookService: INotebookService, computeDiff: () => Promise<INotebookDiffResult>): TestEditor {
@@ -97,9 +116,9 @@ suite('NotebookTextDiffEditor', () => {
 		Object.defineProperty(editor, 'fontInfo', { value: undefined });
 		editor.configurationService = new TestConfigurationService({ notebook: { diff: { ignoreMetadata: true } } });
 		editor.notebookService = notebookService;
-		editor.notebookEditorWorkerService = new class extends mock<INotebookEditorWorkerService>() {
+		editor.notebookEditorWorkerService = new (class extends mock<INotebookEditorWorkerService>() {
 			override computeDiff = computeDiff;
-		};
+		})();
 		editor.diffEditorCalcuator = {
 			diffAndComputeHeight: async () => 0,
 			computeHeightFromLines: () => 0
@@ -114,82 +133,95 @@ suite('NotebookTextDiffEditor', () => {
 
 	for (const action of ['clear', 'replace'] as const) {
 		test(`${action} input disposes the attached view model and dispatcher`, async () => {
-			await withTestNotebookDiffModel([
-				['original', 'javascript', CellKind.Code, [], {}]
-			], [
-				['modified', 'javascript', CellKind.Code, [], {}]
-			], async (model, _disposables, accessor) => {
-				const editor = createModelEditor(accessor.get(INotebookService), async () => diffResult);
-				await editor.setInput(createInput(model), undefined, { newInGroup: true }, CancellationToken.None);
-				const viewModel = editor.notebookDiffViewModel!;
-				const dispatcher = editor._eventDispatcher!;
-				const disposeViewModel = spy(viewModel, 'dispose');
-				const disposeDispatcher = spy(dispatcher, 'dispose');
-				try {
-					assert.deepStrictEqual(viewModel.items.map(item => item.type), ['modified']);
-					if (action === 'clear') {
+			await withTestNotebookDiffModel(
+				[['original', 'javascript', CellKind.Code, [], {}]],
+				[['modified', 'javascript', CellKind.Code, [], {}]],
+				async (model, _disposables, accessor) => {
+					const editor = createModelEditor(accessor.get(INotebookService), async () => diffResult);
+					await editor.setInput(createInput(model), undefined, { newInGroup: true }, CancellationToken.None);
+					const viewModel = editor.notebookDiffViewModel!;
+					const dispatcher = editor._eventDispatcher!;
+					const disposeViewModel = spy(viewModel, 'dispose');
+					const disposeDispatcher = spy(dispatcher, 'dispose');
+					try {
+						assert.deepStrictEqual(
+							viewModel.items.map(item => item.type),
+							['modified']
+						);
+						if (action === 'clear') {
+							editor.clearInput();
+						} else {
+							await editor.setInput(createInput(model), undefined, { newInGroup: true }, CancellationToken.None);
+						}
+						assert.deepStrictEqual(
+							{ viewModel: disposeViewModel.callCount, dispatcher: disposeDispatcher.callCount, items: viewModel.items.length },
+							{ viewModel: 1, dispatcher: 1, items: 0 }
+						);
+						if (action === 'clear') {
+							await editor.setInput(createInput(model), undefined, { newInGroup: true }, CancellationToken.None);
+						}
+						assert.notStrictEqual(editor.notebookDiffViewModel, viewModel);
+						assert.notStrictEqual(editor._eventDispatcher, dispatcher);
+						assert.deepStrictEqual(
+							editor.notebookDiffViewModel!.items.map(item => item.type),
+							['modified']
+						);
+					} finally {
+						disposeViewModel.restore();
+						disposeDispatcher.restore();
 						editor.clearInput();
-					} else {
-						await editor.setInput(createInput(model), undefined, { newInGroup: true }, CancellationToken.None);
+						viewModel.dispose();
+						dispatcher.dispose();
 					}
-					assert.deepStrictEqual({ viewModel: disposeViewModel.callCount, dispatcher: disposeDispatcher.callCount, items: viewModel.items.length },
-						{ viewModel: 1, dispatcher: 1, items: 0 });
-					if (action === 'clear') {
-						await editor.setInput(createInput(model), undefined, { newInGroup: true }, CancellationToken.None);
-					}
-					assert.notStrictEqual(editor.notebookDiffViewModel, viewModel);
-					assert.notStrictEqual(editor._eventDispatcher, dispatcher);
-					assert.deepStrictEqual(editor.notebookDiffViewModel!.items.map(item => item.type), ['modified']);
-				} finally {
-					disposeViewModel.restore();
-					disposeDispatcher.restore();
-					editor.clearInput();
-					viewModel.dispose();
-					dispatcher.dispose();
 				}
-			});
+			);
 		});
 
 		test(`${action} input cancels a pending diff before disposing its owner`, async () => {
-			await withTestNotebookDiffModel([
-				['original', 'javascript', CellKind.Code, [], {}]
-			], [
-				['modified', 'javascript', CellKind.Code, [], {}]
-			], async (model, _disposables, accessor) => {
-				const started = new DeferredPromise<void>();
-				const pendingDiff = new DeferredPromise<INotebookDiffResult>();
-				const editor = createModelEditor(accessor.get(INotebookService), () => {
-					void started.complete();
-					return pendingDiff.p;
-				});
-				const opening = editor.setInput(createInput(model), undefined, { newInGroup: true }, CancellationToken.None);
-				await started.p;
-				const viewModel = editor.notebookDiffViewModel!;
-				const layoutToken = editor._layoutCancellationTokenSource!.token;
-				let cancelledWhenDisposed = false;
-				const disposeViewModel = spy(viewModel, 'dispose');
-				editor._localStore.add(toDisposable(() => cancelledWhenDisposed = layoutToken.isCancellationRequested));
-				try {
-					if (action === 'clear') {
+			await withTestNotebookDiffModel(
+				[['original', 'javascript', CellKind.Code, [], {}]],
+				[['modified', 'javascript', CellKind.Code, [], {}]],
+				async (model, _disposables, accessor) => {
+					const started = new DeferredPromise<void>();
+					const pendingDiff = new DeferredPromise<INotebookDiffResult>();
+					const editor = createModelEditor(accessor.get(INotebookService), () => {
+						void started.complete();
+						return pendingDiff.p;
+					});
+					const opening = editor.setInput(createInput(model), undefined, { newInGroup: true }, CancellationToken.None);
+					await started.p;
+					const viewModel = editor.notebookDiffViewModel!;
+					const layoutToken = editor._layoutCancellationTokenSource!.token;
+					let cancelledWhenDisposed = false;
+					const disposeViewModel = spy(viewModel, 'dispose');
+					editor._localStore.add(toDisposable(() => (cancelledWhenDisposed = layoutToken.isCancellationRequested)));
+					try {
+						if (action === 'clear') {
+							editor.clearInput();
+						} else {
+							editor.notebookEditorWorkerService.computeDiff = async () => diffResult;
+							await editor.setInput(createInput(model), undefined, { newInGroup: true }, CancellationToken.None);
+						}
+						assert.deepStrictEqual(
+							{ cancelled: layoutToken.isCancellationRequested, cancelledWhenDisposed, disposed: disposeViewModel.callCount },
+							{ cancelled: true, cancelledWhenDisposed: true, disposed: 1 }
+						);
+						await opening;
+						await pendingDiff.complete(diffResult);
+						assert.deepStrictEqual(viewModel.items, []);
+						assert.deepStrictEqual(
+							editor.notebookDiffViewModel?.items.map(item => item.type),
+							action === 'replace' ? ['modified'] : undefined
+						);
+					} finally {
+						await pendingDiff.complete(diffResult);
+						await opening;
+						disposeViewModel.restore();
 						editor.clearInput();
-					} else {
-						editor.notebookEditorWorkerService.computeDiff = async () => diffResult;
-						await editor.setInput(createInput(model), undefined, { newInGroup: true }, CancellationToken.None);
+						viewModel.dispose();
 					}
-					assert.deepStrictEqual({ cancelled: layoutToken.isCancellationRequested, cancelledWhenDisposed, disposed: disposeViewModel.callCount },
-						{ cancelled: true, cancelledWhenDisposed: true, disposed: 1 });
-					await opening;
-					await pendingDiff.complete(diffResult);
-					assert.deepStrictEqual(viewModel.items, []);
-					assert.deepStrictEqual(editor.notebookDiffViewModel?.items.map(item => item.type), action === 'replace' ? ['modified'] : undefined);
-				} finally {
-					await pendingDiff.complete(diffResult);
-					await opening;
-					disposeViewModel.restore();
-					editor.clearInput();
-					viewModel.dispose();
 				}
-			});
+			);
 		});
 	}
 
@@ -220,7 +252,7 @@ suite('NotebookTextDiffEditor', () => {
 	class TestWebview extends Disposable {
 		readonly element = document.createElement('div');
 		isDisposed = false;
-		createWebview(): void { }
+		createWebview(): void {}
 		override dispose(): void {
 			this.isDisposed = true;
 			super.dispose();
@@ -272,8 +304,10 @@ suite('NotebookTextDiffEditor', () => {
 				if (action === 'cancel') {
 					editor.clearInput();
 				}
-				assert.deepStrictEqual(obsoleteWebviews.map(webview => ({ disposed: webview.isDisposed, parent: webview.element.parentElement })),
-					obsoleteWebviews.map(() => ({ disposed: true, parent: null })));
+				assert.deepStrictEqual(
+					obsoleteWebviews.map(webview => ({ disposed: webview.isDisposed, parent: webview.element.parentElement })),
+					obsoleteWebviews.map(() => ({ disposed: true, parent: null }))
+				);
 				if (action === 'replace') {
 					assert.ok(webviews.slice(obsoleteWebviews.length).every(webview => !webview.isDisposed && webview.element.parentElement));
 				}
@@ -294,7 +328,10 @@ suite('NotebookTextDiffEditor', () => {
 				};
 				if (stage === 'resolve') {
 					const model = await input.resolve();
-					input.resolve = async () => { await wait(); return model; };
+					input.resolve = async () => {
+						await wait();
+						return model;
+					};
 				} else if (stage === 'original webview') {
 					editor._createOriginalWebview = wait;
 				} else {
@@ -302,7 +339,9 @@ suite('NotebookTextDiffEditor', () => {
 				}
 
 				let layoutCalls = 0;
-				editor.updateLayout = async () => { layoutCalls++; };
+				editor.updateLayout = async () => {
+					layoutCalls++;
+				};
 				const cancellation = store.add(new CancellationTokenSource());
 				const opening = editor.setInput(input, undefined, { newInGroup: true }, cancellation.token);
 				await reachedStage.p;
@@ -313,8 +352,8 @@ suite('NotebookTextDiffEditor', () => {
 				} else {
 					editor.clearInput();
 					if (action === 'replace') {
-						editor._createOriginalWebview = async () => { };
-						editor._createModifiedWebview = async () => { };
+						editor._createOriginalWebview = async () => {};
+						editor._createModifiedWebview = async () => {};
 						replacement = createInput();
 						await editor.setInput(replacement, undefined, { newInGroup: true }, CancellationToken.None);
 						assert.strictEqual(layoutCalls, 1);

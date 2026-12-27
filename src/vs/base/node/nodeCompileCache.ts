@@ -17,7 +17,7 @@ declare module 'node:module' {
 }
 
 export const nodeCompileCacheKinds = ['main', 'extension-host', 'shared-process', 'pty-host', 'agent-host'] as const;
-export type NodeCompileCacheKind = typeof nodeCompileCacheKinds[number];
+export type NodeCompileCacheKind = (typeof nodeCompileCacheKinds)[number];
 
 let enabledKind: NodeCompileCacheKind | undefined;
 let didLogNodeCompileCacheStatus = false;
@@ -81,22 +81,25 @@ export function enableNodeCompileCache(kind: NodeCompileCacheKind): boolean {
 		directory: cacheDirectory,
 		portable: true,
 		readOnly: !isGeneratingCache,
-		...isGeneratingCache && {
+		...(isGeneratingCache && {
 			// Include inner functions so code invoked after startup also benefits.
 			eager: true
-		}
+		})
 	});
 
 	const activeDirectory = getCompileCacheDir() ?? result.directory;
 	const isEnabled = result.status === constants.compileCacheStatus.ENABLED || result.status === constants.compileCacheStatus.ALREADY_ENABLED;
 	const isPackagedCacheEnabled = Boolean(isEnabled && activeDirectory && isEqualOrParent(activeDirectory, cacheDirectory, process.platform === 'win32'));
-	const status = result.status === constants.compileCacheStatus.ENABLED
-		? 'enabled'
-		: result.status === constants.compileCacheStatus.ALREADY_ENABLED
-			? (isPackagedCacheEnabled ? 'already-enabled' : 'unexpected-directory')
-			: result.status === constants.compileCacheStatus.DISABLED
-				? 'disabled'
-				: 'failed';
+	const status =
+		result.status === constants.compileCacheStatus.ENABLED
+			? 'enabled'
+			: result.status === constants.compileCacheStatus.ALREADY_ENABLED
+				? isPackagedCacheEnabled
+					? 'already-enabled'
+					: 'unexpected-directory'
+				: result.status === constants.compileCacheStatus.DISABLED
+					? 'disabled'
+					: 'failed';
 	setNodeCompileCacheStatus({
 		kind,
 		status,
@@ -107,9 +110,10 @@ export function enableNodeCompileCache(kind: NodeCompileCacheKind): boolean {
 	});
 
 	if (!isPackagedCacheEnabled) {
-		const message = result.status === constants.compileCacheStatus.FAILED
-			? `Unable to enable the packaged Node.js compile cache for ${kind}: ${result.message ?? 'unknown error'}`
-			: `The packaged Node.js compile cache for ${kind} is not active (status: ${status}, configured: ${cacheDirectory}, active: ${activeDirectory ?? 'none'}).`;
+		const message =
+			result.status === constants.compileCacheStatus.FAILED
+				? `Unable to enable the packaged Node.js compile cache for ${kind}: ${result.message ?? 'unknown error'}`
+				: `The packaged Node.js compile cache for ${kind} is not active (status: ${status}, configured: ${cacheDirectory}, active: ${activeDirectory ?? 'none'}).`;
 		if (isGeneratingCache) {
 			throw new Error(message);
 		}
@@ -129,13 +133,15 @@ export function logNodeCompileCacheStatus(log: (message: string) => void = conso
 
 	didLogNodeCompileCacheStatus = true;
 	const status = nodeCompileCacheStatus;
-	log(`[node-compile-cache] ${status.kind}: ${status.isPackagedCacheEnabled ? 'packaged cache enabled' : 'packaged cache inactive'} (status: ${status.status}, configured: ${status.configuredDirectory}, active: ${status.activeDirectory ?? 'none'})`);
+	log(
+		`[node-compile-cache] ${status.kind}: ${status.isPackagedCacheEnabled ? 'packaged cache enabled' : 'packaged cache inactive'} (status: ${status.status}, configured: ${status.configuredDirectory}, active: ${status.activeDirectory ?? 'none'})`
+	);
 }
 
 export function markNodeCompileCacheReady(log?: (message: string) => void): void {
 	logNodeCompileCacheStatus(log);
 
-	const kind = enabledKind ?? process.env['VSCODE_NODE_COMPILE_CACHE_KIND'] as NodeCompileCacheKind | undefined;
+	const kind = enabledKind ?? (process.env['VSCODE_NODE_COMPILE_CACHE_KIND'] as NodeCompileCacheKind | undefined);
 	if (!kind || !nodeCompileCacheKinds.includes(kind)) {
 		return;
 	}
@@ -155,14 +161,17 @@ export function markNodeCompileCacheReady(log?: (message: string) => void): void
 		// eslint-disable-next-line local/code-no-sync-fs -- The synchronous readiness hook can be followed by shutdown; create the measurements directory before its immediately following write.
 		fs.mkdirSync(measurementsDirectory, { recursive: true });
 		// eslint-disable-next-line local/code-no-sync-fs -- The synchronous readiness hook can be followed by shutdown; finish measurements here rather than leave an unawaited write that may be lost.
-		fs.writeFileSync(join(measurementsDirectory, `${kind}.json`), JSON.stringify({
-			kind,
-			pid: process.pid,
-			nodeCompileCache: nodeCompileCacheStatus,
-			heapCodeStatistics: getHeapCodeStatistics(),
-			memoryUsage: process.memoryUsage(),
-			resourceUsage: process.resourceUsage()
-		}));
+		fs.writeFileSync(
+			join(measurementsDirectory, `${kind}.json`),
+			JSON.stringify({
+				kind,
+				pid: process.pid,
+				nodeCompileCache: nodeCompileCacheStatus,
+				heapCodeStatistics: getHeapCodeStatistics(),
+				memoryUsage: process.memoryUsage(),
+				resourceUsage: process.resourceUsage()
+			})
+		);
 	}
 }
 

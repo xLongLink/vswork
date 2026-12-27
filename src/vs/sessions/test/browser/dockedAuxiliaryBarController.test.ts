@@ -43,42 +43,95 @@ suite('Sessions - Docked Details Position', () => {
 		let lastLayout: number[] = [];
 		const auxiliaryBarPart = upcastPartial<Part>({
 			getContainer: () => part,
-			layout: (width, height, top, left) => { part.style.height = ''; lastLayout = [width, height, top, left]; },
+			layout: (width, height, top, left) => {
+				part.style.height = '';
+				lastLayout = [width, height, top, left];
+			}
 		});
 		const host: IDockedAuxiliaryBarHost = {
 			getPosition: () => position,
-			getWidth: () => width, setWidth: value => { width = value; },
-			getHeight: () => height, setHeight: value => { height = value; },
+			getWidth: () => width,
+			setWidth: value => {
+				width = value;
+			},
+			getHeight: () => height,
+			setHeight: value => {
+				height = value;
+			},
 			isEditorAreaVisible: () => true,
 			isEditorVisible: () => editorVisible,
 			isAuxiliaryBarVisible: () => visible,
-			hideAuxiliaryBar: () => { visible = false; collapses++; },
-			setEditorContentInsets: (right, top, bottom, left) => { insets = [right, top, bottom, left]; },
+			hideAuxiliaryBar: () => {
+				visible = false;
+				collapses++;
+			},
+			setEditorContentInsets: (right, top, bottom, left) => {
+				insets = [right, top, bottom, left];
+			},
 			getTabsHeight: () => 33,
 			getEditorContentTop: () => contentTop,
-			headerSpansDetails: () => headerSpansDetails,
+			headerSpansDetails: () => headerSpansDetails
 		};
-		const controller = store.add(new DockedAuxiliaryBarController(editor, auxiliaryBarPart, host, {
-			isEnabled: () => floating,
-			createController: () => new FloatingAuxiliaryBarController(editor, auxiliaryBarPart, {
-				getTitle: () => 'Files', getIcon: () => undefined, isChangesViewActive: () => false, onDidChangeTitle: Event.None,
-				getWidth: () => 260, setWidth: () => { },
-				getHeight: () => 400, setHeight: () => { },
-				getContentHeight: () => undefined, onDidChangeContentHeight: Event.None, setSizeToContent: () => { },
-				focusEditor: () => { },
-			}, upcastPartial<IAccessibilityService>({ isMotionReduced: () => true, onDidChangeReducedMotion: Event.None }), NullHoverService),
-		}));
+		const controller = store.add(
+			new DockedAuxiliaryBarController(editor, auxiliaryBarPart, host, {
+				isEnabled: () => floating,
+				createController: () =>
+					new FloatingAuxiliaryBarController(
+						editor,
+						auxiliaryBarPart,
+						{
+							getTitle: () => 'Files',
+							getIcon: () => undefined,
+							isChangesViewActive: () => false,
+							onDidChangeTitle: Event.None,
+							getWidth: () => 260,
+							setWidth: () => {},
+							getHeight: () => 400,
+							setHeight: () => {},
+							getContentHeight: () => undefined,
+							onDidChangeContentHeight: Event.None,
+							setSizeToContent: () => {},
+							focusEditor: () => {}
+						},
+						upcastPartial<IAccessibilityService>({ isMotionReduced: () => true, onDidChangeReducedMotion: Event.None }),
+						NullHoverService
+					)
+			})
+		);
 		return {
-			editor, part, controller,
+			editor,
+			part,
+			controller,
 			getWidth: () => width,
-			setPosition: (value: DetailsPosition) => { position = value; controller.layout(); },
-			setEditorVisible: (value: boolean) => { editorVisible = value; controller.layout(); },
-			setContentTop: (value: number) => { contentTop = value; controller.layout(); },
-			setFloating: (value: boolean) => { floating = value; controller.layout(); },
-			setHeaderSpansDetails: (value: boolean) => { headerSpansDetails = value; controller.layout(); },
-			show: () => { visible = true; controller.layout(); },
-			hide: () => { visible = false; controller.layout(); },
-			snapshot: () => ({ insets, layout: lastLayout, requestedHeight: height, collapses }),
+			setPosition: (value: DetailsPosition) => {
+				position = value;
+				controller.layout();
+			},
+			setEditorVisible: (value: boolean) => {
+				editorVisible = value;
+				controller.layout();
+			},
+			setContentTop: (value: number) => {
+				contentTop = value;
+				controller.layout();
+			},
+			setFloating: (value: boolean) => {
+				floating = value;
+				controller.layout();
+			},
+			setHeaderSpansDetails: (value: boolean) => {
+				headerSpansDetails = value;
+				controller.layout();
+			},
+			show: () => {
+				visible = true;
+				controller.layout();
+			},
+			hide: () => {
+				visible = false;
+				controller.layout();
+			},
+			snapshot: () => ({ insets, layout: lastLayout, requestedHeight: height, collapses })
 		};
 	}
 
@@ -93,14 +146,18 @@ suite('Sessions - Docked Details Position', () => {
 		setPosition('bottom');
 		const bottom = { ...snapshot(), allocatedHeight: part.style.height };
 		setPosition('right');
-		assert.deepStrictEqual({ right, left, top, bottom, restored: snapshot(), anchors: [part.style.left, part.style.right], parentPreserved: part.parentElement === editor }, {
-			right: { insets: [260, 0, 0, 0], layout: [260, 567, 33, 540], requestedHeight: 200, collapses: 0 },
-			left: { insets: [0, 0, 0, 260], layout: [260, 567, 33, 0], requestedHeight: 200, collapses: 0, anchors: ['0px', ''] },
-			top: { insets: [0, 200, 0, 0], layout: [800, 199, 65, 0], requestedHeight: 200, collapses: 0, allocatedHeight: '200px' },
-			bottom: { insets: [0, 0, 200, 0], layout: [800, 199, 400, 0], requestedHeight: 200, collapses: 0, allocatedHeight: '200px' },
-			anchors: ['', '0px'],
-			restored: right, parentPreserved: true,
-		});
+		assert.deepStrictEqual(
+			{ right, left, top, bottom, restored: snapshot(), anchors: [part.style.left, part.style.right], parentPreserved: part.parentElement === editor },
+			{
+				right: { insets: [260, 0, 0, 0], layout: [260, 567, 33, 540], requestedHeight: 200, collapses: 0 },
+				left: { insets: [0, 0, 0, 260], layout: [260, 567, 33, 0], requestedHeight: 200, collapses: 0, anchors: ['0px', ''] },
+				top: { insets: [0, 200, 0, 0], layout: [800, 199, 65, 0], requestedHeight: 200, collapses: 0, allocatedHeight: '200px' },
+				bottom: { insets: [0, 0, 200, 0], layout: [800, 199, 400, 0], requestedHeight: 200, collapses: 0, allocatedHeight: '200px' },
+				anchors: ['', '0px'],
+				restored: right,
+				parentPreserved: true
+			}
+		);
 	});
 
 	test('left details resize from the right edge, reset, and retain their width after collapse', () => {
@@ -122,11 +179,18 @@ suite('Sessions - Docked Details Position', () => {
 		const collapsed = part.style.display;
 		show();
 		const style = mainWindow.getComputedStyle(part);
-		assert.deepStrictEqual({ initialSash, resized, reset, collapsed, width: getWidth(), restored: snapshot(), border: [style.borderLeftWidth, style.borderRightWidth] }, {
-			initialSash: '258px', resized: 320, reset: 300, collapsed: 'none', width: 300,
-			restored: { insets: [0, 0, 0, 300], layout: [300, 567, 33, 0], requestedHeight: 200, collapses: 1 },
-			border: ['0px', '1px'],
-		});
+		assert.deepStrictEqual(
+			{ initialSash, resized, reset, collapsed, width: getWidth(), restored: snapshot(), border: [style.borderLeftWidth, style.borderRightWidth] },
+			{
+				initialSash: '258px',
+				resized: 320,
+				reset: 300,
+				collapsed: 'none',
+				width: 300,
+				restored: { insets: [0, 0, 0, 300], layout: [300, 567, 33, 0], requestedHeight: 200, collapses: 1 },
+				border: ['0px', '1px']
+			}
+		);
 	});
 
 	for (const position of ['top', 'bottom'] as const) {
@@ -147,14 +211,20 @@ suite('Sessions - Docked Details Position', () => {
 			controller.layout();
 			const collapsed = part.style.display;
 			show();
-			assert.deepStrictEqual({ resized, reset, collapsed, restored: snapshot() }, {
-				resized: 260, reset: 240, collapsed: 'none',
-				restored: {
-					insets: position === 'top' ? [0, 240, 0, 0] : [0, 0, 240, 0],
-					layout: [800, 239, position === 'top' ? 65 : 360, 0],
-					requestedHeight: 240, collapses: 1,
-				},
-			});
+			assert.deepStrictEqual(
+				{ resized, reset, collapsed, restored: snapshot() },
+				{
+					resized: 260,
+					reset: 240,
+					collapsed: 'none',
+					restored: {
+						insets: position === 'top' ? [0, 240, 0, 0] : [0, 0, 240, 0],
+						layout: [800, 239, position === 'top' ? 65 : 360, 0],
+						requestedHeight: 240,
+						collapses: 1
+					}
+				}
+			);
 		});
 	}
 
@@ -162,9 +232,13 @@ suite('Sessions - Docked Details Position', () => {
 		const { editor, setPosition, setEditorVisible, snapshot } = createHost();
 		setPosition('bottom');
 		setEditorVisible(false);
-		assert.deepStrictEqual({ state: snapshot(), enabledSashes: editor.querySelectorAll('.monaco-sash:not(.disabled)').length }, {
-			state: { insets: [0, 0, 0, 0], layout: [800, 566, 33, 0], requestedHeight: 200, collapses: 0 }, enabledSashes: 0,
-		});
+		assert.deepStrictEqual(
+			{ state: snapshot(), enabledSashes: editor.querySelectorAll('.monaco-sash:not(.disabled)').length },
+			{
+				state: { insets: [0, 0, 0, 0], layout: [800, 566, 33, 0], requestedHeight: 200, collapses: 0 },
+				enabledSashes: 0
+			}
+		);
 	});
 
 	test('detail-only presentation above or below editor content starts below a header that spans the details', () => {
@@ -178,11 +252,14 @@ suite('Sessions - Docked Details Position', () => {
 		const top = placement('top');
 		const bottom = placement('bottom');
 		setHeaderSpansDetails(false);
-		assert.deepStrictEqual({ top, bottom, withoutSpanningHeader: placement('bottom') }, {
-			top: { layout: [800, 534, 65, 0], allocated: ['65px', '535px'] },
-			bottom: { layout: [800, 534, 65, 0], allocated: ['65px', '535px'] },
-			withoutSpanningHeader: { layout: [800, 566, 33, 0], allocated: ['33px', '567px'] },
-		});
+		assert.deepStrictEqual(
+			{ top, bottom, withoutSpanningHeader: placement('bottom') },
+			{
+				top: { layout: [800, 534, 65, 0], allocated: ['65px', '535px'] },
+				bottom: { layout: [800, 534, 65, 0], allocated: ['65px', '535px'] },
+				withoutSpanningHeader: { layout: [800, 566, 33, 0], allocated: ['33px', '567px'] }
+			}
+		);
 	});
 
 	test('floating presentation overrides stacking and restores the selected position when disabled', () => {
@@ -191,11 +268,14 @@ suite('Sessions - Docked Details Position', () => {
 		setFloating(true);
 		const floating = { insets: snapshot().insets, overlay: part.classList.contains('floating-auxiliarybar') };
 		setFloating(false);
-		assert.deepStrictEqual({ floating, restored: snapshot(), parentPreserved: part.parentElement === editor }, {
-			floating: { insets: [0, 0, 0, 0], overlay: true },
-			restored: { insets: [0, 200, 0, 0], layout: [800, 199, 65, 0], requestedHeight: 200, collapses: 0 },
-			parentPreserved: true,
-		});
+		assert.deepStrictEqual(
+			{ floating, restored: snapshot(), parentPreserved: part.parentElement === editor },
+			{
+				floating: { insets: [0, 0, 0, 0], overlay: true },
+				restored: { insets: [0, 200, 0, 0], layout: [800, 199, 65, 0], requestedHeight: 200, collapses: 0 },
+				parentPreserved: true
+			}
+		);
 	});
 
 	test('floating details start and reset below the editor selector and follow header height changes', () => {
@@ -212,9 +292,17 @@ suite('Sessions - Docked Details Position', () => {
 		const tallerHeader = widget.style.top;
 		setContentTop(33);
 		controller.revealFloatingDetails();
-		assert.deepStrictEqual({ initial, moved, reset, tallerHeader, tabsOnly: widget.style.top, expandedContentTop: snapshot().layout[2] }, {
-			initial: '73px', moved: true, reset: '73px', tallerHeader: '105px', tabsOnly: '41px', expandedContentTop: 73,
-		});
+		assert.deepStrictEqual(
+			{ initial, moved, reset, tallerHeader, tabsOnly: widget.style.top, expandedContentTop: snapshot().layout[2] },
+			{
+				initial: '73px',
+				moved: true,
+				reset: '73px',
+				tallerHeader: '105px',
+				tabsOnly: '41px',
+				expandedContentTop: 73
+			}
+		);
 	});
 
 	test('left details clear their inset in floating mode and restore their docked edge afterward', () => {
@@ -225,11 +313,15 @@ suite('Sessions - Docked Details Position', () => {
 		setFloating(false);
 		const restored = { insets: snapshot().insets, anchors: [part.style.left, part.style.right] };
 		setEditorVisible(false);
-		assert.deepStrictEqual({ floating, restored, detailOnly: snapshot().layout, enabledSashes: editor.querySelectorAll('.monaco-sash:not(.disabled)').length }, {
-			floating: { insets: [0, 0, 0, 0], left: false },
-			restored: { insets: [0, 0, 0, 260], anchors: ['0px', ''] },
-			detailOnly: [800, 567, 33, 0], enabledSashes: 0,
-		});
+		assert.deepStrictEqual(
+			{ floating, restored, detailOnly: snapshot().layout, enabledSashes: editor.querySelectorAll('.monaco-sash:not(.disabled)').length },
+			{
+				floating: { insets: [0, 0, 0, 0], left: false },
+				restored: { insets: [0, 0, 0, 260], anchors: ['0px', ''] },
+				detailOnly: [800, 567, 33, 0],
+				enabledSashes: 0
+			}
+		);
 	});
 
 	test('a view-focus request pins floating details even when its controller has not been created yet', () => {
@@ -239,11 +331,14 @@ suite('Sessions - Docked Details Position', () => {
 		controller.revealFloatingDetails();
 		show();
 		controller.onDidOpenItem();
-		assert.deepStrictEqual({
-			expanded: editor.querySelector('.floating-details-header .action-label')?.getAttribute('aria-expanded'),
-			label: editor.querySelector('.floating-details-header .action-label')?.getAttribute('aria-label'),
-			body: part.style.display,
-		}, { expanded: 'true', label: 'Unpin Files', body: '' });
+		assert.deepStrictEqual(
+			{
+				expanded: editor.querySelector('.floating-details-header .action-label')?.getAttribute('aria-expanded'),
+				label: editor.querySelector('.floating-details-header .action-label')?.getAttribute('aria-label'),
+				body: part.style.display
+			},
+			{ expanded: 'true', label: 'Unpin Files', body: '' }
+		);
 	});
 
 	test('a completed view-focus request does not re-pin an unpinned preview on later layouts', () => {
@@ -255,10 +350,14 @@ suite('Sessions - Docked Details Position', () => {
 		widget.querySelector<HTMLElement>('.floating-details-toggle')!.click();
 		const unpinned = widget.querySelector('.floating-details-toggle')?.getAttribute('aria-pressed');
 		controller.layout();
-		assert.deepStrictEqual({
-			unpinned, afterLayout: widget.querySelector('.floating-details-toggle')?.getAttribute('aria-pressed'),
-			expanded: !widget.classList.contains('collapsed'),
-		}, { unpinned: 'false', afterLayout: 'false', expanded: true });
+		assert.deepStrictEqual(
+			{
+				unpinned,
+				afterLayout: widget.querySelector('.floating-details-toggle')?.getAttribute('aria-pressed'),
+				expanded: !widget.classList.contains('collapsed')
+			},
+			{ unpinned: 'false', afterLayout: 'false', expanded: true }
+		);
 	});
 
 	test('leaving floating mode cancels a pending view-focus pin request', () => {
@@ -269,10 +368,13 @@ suite('Sessions - Docked Details Position', () => {
 		setFloating(false);
 		show();
 		setFloating(true);
-		assert.deepStrictEqual({
-			pinned: editor.querySelector('.floating-details-toggle')?.getAttribute('aria-pressed'),
-			collapsed: editor.querySelector('.floating-details')?.classList.contains('collapsed'),
-		}, { pinned: 'false', collapsed: true });
+		assert.deepStrictEqual(
+			{
+				pinned: editor.querySelector('.floating-details-toggle')?.getAttribute('aria-pressed'),
+				collapsed: editor.querySelector('.floating-details')?.classList.contains('collapsed')
+			},
+			{ pinned: 'false', collapsed: true }
+		);
 	});
 
 	test('exposes sizing only for the active floating presentation', () => {
@@ -287,12 +389,22 @@ suite('Sessions - Docked Details Position', () => {
 		setEditorVisible(true);
 		const restored = controller.floatingDetails === active;
 		setFloating(false);
-		assert.deepStrictEqual({
-			active: !!active, hidden, detailsOnly, restored, docked: controller.floatingDetails,
-		}, { active: true, hidden: undefined, detailsOnly: undefined, restored: true, docked: undefined });
+		assert.deepStrictEqual(
+			{
+				active: !!active,
+				hidden,
+				detailsOnly,
+				restored,
+				docked: controller.floatingDetails
+			},
+			{ active: true, hidden: undefined, detailsOnly: undefined, restored: true, docked: undefined }
+		);
 	});
 
 	test('constrains detail height while reserving editor space and never overflows a small frame', () => {
-		assert.deepStrictEqual([535, 200, 80, 0].map(available => DockedAuxiliaryBarController.getEffectiveHeight(1000, available)), [415, 120, 80, 0]);
+		assert.deepStrictEqual(
+			[535, 200, 80, 0].map(available => DockedAuxiliaryBarController.getEffectiveHeight(1000, available)),
+			[415, 120, 80, 0]
+		);
 	});
 });

@@ -18,7 +18,7 @@ export const enum WorkspaceSelectionOrigin {
 	RestoredDraft = 'restoredDraft',
 	SessionSync = 'sessionSync',
 	Programmatic = 'programmatic',
-	User = 'user',
+	User = 'user'
 }
 
 export interface ISelectWorkspaceOptions {

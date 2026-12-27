@@ -11,10 +11,26 @@ import { Selection } from '../core/selection.js';
 import { Position } from '../core/position.js';
 import { ICommand } from '../editorCommon.js';
 import { ITextModel } from '../model.js';
-import { AutoClosingOpenCharTypeOperation, AutoClosingOvertypeOperation, AutoClosingOvertypeWithInterceptorsOperation, AutoIndentOperation, CompositionOperation, CompositionEndOvertypeOperation, EnterOperation, InterceptorElectricCharOperation, PasteOperation, shiftIndent, shouldSurroundChar, SimpleCharacterTypeOperation, SurroundSelectionOperation, TabOperation, TypeWithoutInterceptorsOperation, unshiftIndent } from './cursorTypeEditOperations.js';
+import {
+	AutoClosingOpenCharTypeOperation,
+	AutoClosingOvertypeOperation,
+	AutoClosingOvertypeWithInterceptorsOperation,
+	AutoIndentOperation,
+	CompositionOperation,
+	CompositionEndOvertypeOperation,
+	EnterOperation,
+	InterceptorElectricCharOperation,
+	PasteOperation,
+	shiftIndent,
+	shouldSurroundChar,
+	SimpleCharacterTypeOperation,
+	SurroundSelectionOperation,
+	TabOperation,
+	TypeWithoutInterceptorsOperation,
+	unshiftIndent
+} from './cursorTypeEditOperations.js';
 
 export class TypeOperations {
-
 	public static indent(config: CursorConfiguration, model: ICursorSimpleModel | null, selections: Selection[] | null): ICommand[] {
 		if (model === null || selections === null) {
 			return [];
@@ -22,14 +38,18 @@ export class TypeOperations {
 
 		const commands: ICommand[] = [];
 		for (let i = 0, len = selections.length; i < len; i++) {
-			commands[i] = new ShiftCommand(selections[i], {
-				isUnshift: false,
-				tabSize: config.tabSize,
-				indentSize: config.indentSize,
-				insertSpaces: config.insertSpaces,
-				useTabStops: config.useTabStops,
-				autoIndent: config.autoIndent
-			}, config.languageConfigurationService);
+			commands[i] = new ShiftCommand(
+				selections[i],
+				{
+					isUnshift: false,
+					tabSize: config.tabSize,
+					indentSize: config.indentSize,
+					insertSpaces: config.insertSpaces,
+					useTabStops: config.useTabStops,
+					autoIndent: config.autoIndent
+				},
+				config.languageConfigurationService
+			);
 		}
 		return commands;
 	}
@@ -37,14 +57,18 @@ export class TypeOperations {
 	public static outdent(config: CursorConfiguration, model: ICursorSimpleModel, selections: Selection[]): ICommand[] {
 		const commands: ICommand[] = [];
 		for (let i = 0, len = selections.length; i < len; i++) {
-			commands[i] = new ShiftCommand(selections[i], {
-				isUnshift: true,
-				tabSize: config.tabSize,
-				indentSize: config.indentSize,
-				insertSpaces: config.insertSpaces,
-				useTabStops: config.useTabStops,
-				autoIndent: config.autoIndent
-			}, config.languageConfigurationService);
+			commands[i] = new ShiftCommand(
+				selections[i],
+				{
+					isUnshift: true,
+					tabSize: config.tabSize,
+					indentSize: config.indentSize,
+					insertSpaces: config.insertSpaces,
+					useTabStops: config.useTabStops,
+					autoIndent: config.autoIndent
+				},
+				config.languageConfigurationService
+			);
 		}
 		return commands;
 	}
@@ -57,7 +81,15 @@ export class TypeOperations {
 		return unshiftIndent(config, indentation, count);
 	}
 
-	public static paste(config: CursorConfiguration, model: ICursorSimpleModel, selections: Selection[], text: string, pasteOnNewLine: boolean, multicursorText: string[], isBlock: boolean = false): EditOperationResult {
+	public static paste(
+		config: CursorConfiguration,
+		model: ICursorSimpleModel,
+		selections: Selection[],
+		text: string,
+		pasteOnNewLine: boolean,
+		multicursorText: string[],
+		isBlock: boolean = false
+	): EditOperationResult {
 		return PasteOperation.getEdits(config, model, selections, text, pasteOnNewLine, multicursorText, isBlock);
 	}
 
@@ -65,14 +97,30 @@ export class TypeOperations {
 		return TabOperation.getCommands(config, model, selections);
 	}
 
-	public static compositionType(prevEditOperationType: EditOperationType, config: CursorConfiguration, model: ITextModel, selections: Selection[], text: string, replacePrevCharCnt: number, replaceNextCharCnt: number, positionDelta: number): EditOperationResult {
+	public static compositionType(
+		prevEditOperationType: EditOperationType,
+		config: CursorConfiguration,
+		model: ITextModel,
+		selections: Selection[],
+		text: string,
+		replacePrevCharCnt: number,
+		replaceNextCharCnt: number,
+		positionDelta: number
+	): EditOperationResult {
 		return CompositionOperation.getEdits(prevEditOperationType, config, model, selections, text, replacePrevCharCnt, replaceNextCharCnt, positionDelta);
 	}
 
 	/**
 	 * This is very similar with typing, but the character is already in the text buffer!
 	 */
-	public static compositionEndWithInterceptors(prevEditOperationType: EditOperationType, config: CursorConfiguration, model: ITextModel, compositions: CompositionOutcome[] | null, selections: Selection[], autoClosedCharacters: Range[]): EditOperationResult | null {
+	public static compositionEndWithInterceptors(
+		prevEditOperationType: EditOperationType,
+		config: CursorConfiguration,
+		model: ITextModel,
+		compositions: CompositionOutcome[] | null,
+		selections: Selection[],
+		autoClosedCharacters: Range[]
+	): EditOperationResult | null {
 		if (!compositions) {
 			// could not deduce what the composition did
 			return null;
@@ -162,8 +210,15 @@ export class TypeOperations {
 		return CompositionEndOvertypeOperation.getEdits(config, compositions);
 	}
 
-	public static typeWithInterceptors(isDoingComposition: boolean, prevEditOperationType: EditOperationType, config: CursorConfiguration, model: ITextModel, selections: Selection[], autoClosedCharacters: Range[], ch: string): EditOperationResult {
-
+	public static typeWithInterceptors(
+		isDoingComposition: boolean,
+		prevEditOperationType: EditOperationType,
+		config: CursorConfiguration,
+		model: ITextModel,
+		selections: Selection[],
+		autoClosedCharacters: Range[],
+		ch: string
+	): EditOperationResult {
 		const enterEdits = EnterOperation.getEdits(config, model, selections, ch, isDoingComposition);
 		if (enterEdits !== undefined) {
 			return enterEdits;
@@ -189,7 +244,14 @@ export class TypeOperations {
 			return surroundSelectionEdits;
 		}
 
-		const interceptorElectricCharOperation = InterceptorElectricCharOperation.getEdits(prevEditOperationType, config, model, selections, ch, isDoingComposition);
+		const interceptorElectricCharOperation = InterceptorElectricCharOperation.getEdits(
+			prevEditOperationType,
+			config,
+			model,
+			selections,
+			ch,
+			isDoingComposition
+		);
 		if (interceptorElectricCharOperation !== undefined) {
 			return interceptorElectricCharOperation;
 		}
@@ -197,7 +259,13 @@ export class TypeOperations {
 		return SimpleCharacterTypeOperation.getEdits(config, prevEditOperationType, selections, ch, isDoingComposition);
 	}
 
-	public static typeWithoutInterceptors(prevEditOperationType: EditOperationType, config: CursorConfiguration, model: ITextModel, selections: Selection[], str: string): EditOperationResult {
+	public static typeWithoutInterceptors(
+		prevEditOperationType: EditOperationType,
+		config: CursorConfiguration,
+		model: ITextModel,
+		selections: Selection[],
+		str: string
+	): EditOperationResult {
 		return TypeWithoutInterceptorsOperation.getEdits(prevEditOperationType, selections, str);
 	}
 }
@@ -210,6 +278,6 @@ export class CompositionOutcome {
 		public readonly insertedText: string,
 		public readonly insertedSelectionStart: number,
 		public readonly insertedSelectionEnd: number,
-		public readonly insertedTextRange: Range,
-	) { }
+		public readonly insertedTextRange: Range
+	) {}
 }

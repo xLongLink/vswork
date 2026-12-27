@@ -11,7 +11,19 @@ import { IChannel, IServerChannel } from '../../../base/parts/ipc/common/ipc.js'
 import { FileOperationError, FileOperationResult } from '../../files/common/files.js';
 import { ILogService } from '../../log/common/log.js';
 import { RemoteAgentConnectionContext } from '../../remote/common/remoteAgentEnvironment.js';
-import { DidUninstallMcpServerEvent, IGalleryMcpServer, ILocalMcpServer, IMcpManagementService, IInstallableMcpServer, InstallMcpServerEvent, InstallMcpServerResult, InstallOptions, UninstallMcpServerEvent, UninstallOptions, IAllowedMcpServersService } from './mcpManagement.js';
+import {
+	DidUninstallMcpServerEvent,
+	IGalleryMcpServer,
+	ILocalMcpServer,
+	IMcpManagementService,
+	IInstallableMcpServer,
+	InstallMcpServerEvent,
+	InstallMcpServerResult,
+	InstallOptions,
+	UninstallMcpServerEvent,
+	UninstallOptions,
+	IAllowedMcpServersService
+} from './mcpManagement.js';
 import { AbstractMcpManagementService } from './mcpManagementService.js';
 
 function transformIncomingURI(uri: UriComponents, transformer: IURITransformer | null): URI;
@@ -56,7 +68,7 @@ function transformIncomingOptions<O extends { mcpResource?: UriComponents }>(opt
 }
 
 function transformOutgoingExtension(extension: ILocalMcpServer, transformer: IURITransformer | null): ILocalMcpServer {
-	return transformer ? cloneAndChange(extension, value => value instanceof URI ? transformer.transformOutgoingURI(value) : undefined) : extension;
+	return transformer ? cloneAndChange(extension, value => (value instanceof URI ? transformer.transformOutgoingURI(value) : undefined)) : extension;
 }
 
 function transformOutgoingURI(uri: URI, transformer: IURITransformer | null): URI {
@@ -70,7 +82,10 @@ export class McpManagementChannel<TContext = RemoteAgentConnectionContext | stri
 	readonly onUninstallMcpServer: Event<UninstallMcpServerEvent>;
 	readonly onDidUninstallMcpServer: Event<DidUninstallMcpServerEvent>;
 
-	constructor(private service: IMcpManagementService, private getUriTransformer: (requestContext: TContext) => IURITransformer | null) {
+	constructor(
+		private service: IMcpManagementService,
+		private getUriTransformer: (requestContext: TContext) => IURITransformer | null
+	) {
 		this.onInstallMcpServer = Event.buffer(service.onInstallMcpServer, 'onInstallMcpServer', true);
 		this.onDidInstallMcpServers = Event.buffer(service.onDidInstallMcpServers, 'onDidInstallMcpServers', true);
 		this.onDidUpdateMcpServers = Event.buffer(service.onDidUpdateMcpServers, 'onDidUpdateMcpServers', true);
@@ -92,7 +107,8 @@ export class McpManagementChannel<TContext = RemoteAgentConnectionContext | stri
 						...i,
 						local: i.local ? transformOutgoingExtension(i.local, uriTransformer) : i.local,
 						mcpResource: transformOutgoingURI(i.mcpResource, uriTransformer)
-					}))) as Event<T>;
+					}))
+				) as Event<T>;
 			}
 			case 'onDidUpdateMcpServers': {
 				return Event.map<readonly InstallMcpServerResult[], readonly InstallMcpServerResult[]>(this.onDidUpdateMcpServers, results =>
@@ -100,7 +116,8 @@ export class McpManagementChannel<TContext = RemoteAgentConnectionContext | stri
 						...i,
 						local: i.local ? transformOutgoingExtension(i.local, uriTransformer) : i.local,
 						mcpResource: transformOutgoingURI(i.mcpResource, uriTransformer)
-					}))) as Event<T>;
+					}))
+				) as Event<T>;
 			}
 			case 'onUninstallMcpServer': {
 				return Event.map<UninstallMcpServerEvent, UninstallMcpServerEvent>(this.onUninstallMcpServer, event => {
@@ -127,23 +144,30 @@ export class McpManagementChannel<TContext = RemoteAgentConnectionContext | stri
 			}
 			case 'install': {
 				try {
-					return await this.service.install(argsArray[0], transformIncomingOptions(argsArray[1], uriTransformer)) as T;
+					return (await this.service.install(argsArray[0], transformIncomingOptions(argsArray[1], uriTransformer))) as T;
 				} catch (error) {
 					throw toIpcError(error);
 				}
 			}
 			case 'installFromGallery': {
 				try {
-					return await this.service.installFromGallery(argsArray[0], transformIncomingOptions(argsArray[1], uriTransformer)) as T;
+					return (await this.service.installFromGallery(argsArray[0], transformIncomingOptions(argsArray[1], uriTransformer))) as T;
 				} catch (error) {
 					throw toIpcError(error);
 				}
 			}
 			case 'uninstall': {
-				return this.service.uninstall(transformIncomingServer(argsArray[0], uriTransformer), transformIncomingOptions(argsArray[1], uriTransformer)) as T;
+				return this.service.uninstall(
+					transformIncomingServer(argsArray[0], uriTransformer),
+					transformIncomingOptions(argsArray[1], uriTransformer)
+				) as T;
 			}
 			case 'updateMetadata': {
-				return this.service.updateMetadata(transformIncomingServer(argsArray[0], uriTransformer), argsArray[1], transformIncomingURI(argsArray[2], uriTransformer)) as T;
+				return this.service.updateMetadata(
+					transformIncomingServer(argsArray[0], uriTransformer),
+					argsArray[1],
+					transformIncomingURI(argsArray[2], uriTransformer)
+				) as T;
 			}
 		}
 
@@ -152,23 +176,32 @@ export class McpManagementChannel<TContext = RemoteAgentConnectionContext | stri
 }
 
 export class McpManagementChannelClient extends AbstractMcpManagementService implements IMcpManagementService {
-
 	declare readonly _serviceBrand: undefined;
 
 	private readonly _onInstallMcpServer = this._register(new Emitter<InstallMcpServerEvent>());
-	get onInstallMcpServer() { return this._onInstallMcpServer.event; }
+	get onInstallMcpServer() {
+		return this._onInstallMcpServer.event;
+	}
 
 	private readonly _onDidInstallMcpServers = this._register(new Emitter<readonly InstallMcpServerResult[]>());
-	get onDidInstallMcpServers() { return this._onDidInstallMcpServers.event; }
+	get onDidInstallMcpServers() {
+		return this._onDidInstallMcpServers.event;
+	}
 
 	private readonly _onUninstallMcpServer = this._register(new Emitter<UninstallMcpServerEvent>());
-	get onUninstallMcpServer() { return this._onUninstallMcpServer.event; }
+	get onUninstallMcpServer() {
+		return this._onUninstallMcpServer.event;
+	}
 
 	private readonly _onDidUninstallMcpServer = this._register(new Emitter<DidUninstallMcpServerEvent>());
-	get onDidUninstallMcpServer() { return this._onDidUninstallMcpServer.event; }
+	get onDidUninstallMcpServer() {
+		return this._onDidUninstallMcpServer.event;
+	}
 
 	private readonly _onDidUpdateMcpServers = this._register(new Emitter<InstallMcpServerResult[]>());
-	get onDidUpdateMcpServers() { return this._onDidUpdateMcpServers.event; }
+	get onDidUpdateMcpServers() {
+		return this._onDidUpdateMcpServers.event;
+	}
 
 	constructor(
 		private readonly channel: IChannel,
@@ -176,11 +209,43 @@ export class McpManagementChannelClient extends AbstractMcpManagementService imp
 		@ILogService logService: ILogService
 	) {
 		super(allowedMcpServersService, logService);
-		this._register(this.channel.listen<InstallMcpServerEvent>('onInstallMcpServer')(e => this._onInstallMcpServer.fire(({ ...e, mcpResource: transformIncomingURI(e.mcpResource, null) }))));
-		this._register(this.channel.listen<readonly InstallMcpServerResult[]>('onDidInstallMcpServers')(results => this._onDidInstallMcpServers.fire(results.map(e => ({ ...e, local: e.local ? transformIncomingServer(e.local, null) : e.local, mcpResource: transformIncomingURI(e.mcpResource, null) })))));
-		this._register(this.channel.listen<readonly InstallMcpServerResult[]>('onDidUpdateMcpServers')(results => this._onDidUpdateMcpServers.fire(results.map(e => ({ ...e, local: e.local ? transformIncomingServer(e.local, null) : e.local, mcpResource: transformIncomingURI(e.mcpResource, null) })))));
-		this._register(this.channel.listen<UninstallMcpServerEvent>('onUninstallMcpServer')(e => this._onUninstallMcpServer.fire(({ ...e, mcpResource: transformIncomingURI(e.mcpResource, null) }))));
-		this._register(this.channel.listen<DidUninstallMcpServerEvent>('onDidUninstallMcpServer')(e => this._onDidUninstallMcpServer.fire(({ ...e, mcpResource: transformIncomingURI(e.mcpResource, null) }))));
+		this._register(
+			this.channel.listen<InstallMcpServerEvent>('onInstallMcpServer')(e =>
+				this._onInstallMcpServer.fire({ ...e, mcpResource: transformIncomingURI(e.mcpResource, null) })
+			)
+		);
+		this._register(
+			this.channel.listen<readonly InstallMcpServerResult[]>('onDidInstallMcpServers')(results =>
+				this._onDidInstallMcpServers.fire(
+					results.map(e => ({
+						...e,
+						local: e.local ? transformIncomingServer(e.local, null) : e.local,
+						mcpResource: transformIncomingURI(e.mcpResource, null)
+					}))
+				)
+			)
+		);
+		this._register(
+			this.channel.listen<readonly InstallMcpServerResult[]>('onDidUpdateMcpServers')(results =>
+				this._onDidUpdateMcpServers.fire(
+					results.map(e => ({
+						...e,
+						local: e.local ? transformIncomingServer(e.local, null) : e.local,
+						mcpResource: transformIncomingURI(e.mcpResource, null)
+					}))
+				)
+			)
+		);
+		this._register(
+			this.channel.listen<UninstallMcpServerEvent>('onUninstallMcpServer')(e =>
+				this._onUninstallMcpServer.fire({ ...e, mcpResource: transformIncomingURI(e.mcpResource, null) })
+			)
+		);
+		this._register(
+			this.channel.listen<DidUninstallMcpServerEvent>('onDidUninstallMcpServer')(e =>
+				this._onDidUninstallMcpServer.fire({ ...e, mcpResource: transformIncomingURI(e.mcpResource, null) })
+			)
+		);
 	}
 
 	async install(server: IInstallableMcpServer, options?: InstallOptions): Promise<ILocalMcpServer> {
@@ -206,11 +271,14 @@ export class McpManagementChannelClient extends AbstractMcpManagementService imp
 	}
 
 	getInstalled(mcpResource?: URI): Promise<ILocalMcpServer[]> {
-		return Promise.resolve(this.channel.call<ILocalMcpServer[]>('getInstalled', [mcpResource]))
-			.then(servers => servers.map(server => transformIncomingServer(server, null)));
+		return Promise.resolve(this.channel.call<ILocalMcpServer[]>('getInstalled', [mcpResource])).then(servers =>
+			servers.map(server => transformIncomingServer(server, null))
+		);
 	}
 
 	updateMetadata(local: ILocalMcpServer, gallery: IGalleryMcpServer, mcpResource?: URI): Promise<ILocalMcpServer> {
-		return Promise.resolve(this.channel.call<ILocalMcpServer>('updateMetadata', [local, gallery, mcpResource])).then(local => transformIncomingServer(local, null));
+		return Promise.resolve(this.channel.call<ILocalMcpServer>('updateMetadata', [local, gallery, mcpResource])).then(local =>
+			transformIncomingServer(local, null)
+		);
 	}
 }

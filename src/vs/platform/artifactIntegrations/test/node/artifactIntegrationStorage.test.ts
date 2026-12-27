@@ -32,13 +32,25 @@ suite('Artifact file storage', () => {
 	test('a failure before replacement leaves storage and the published state unchanged', async () => {
 		const storage = new FileArtifactIntegrationStorage(resource, {
 			...fs,
-			rename: async () => { throw new Error('Rename failed'); },
+			rename: async () => {
+				throw new Error('Rename failed');
+			}
 		});
 		const ledger = new ArtifactIntegrationStore('authority', storage, () => true);
-		await assert.rejects(ledger.transact(state => { state.revision = 1; }), /Rename failed/);
-		assert.deepStrictEqual({
-			stored: await storage.read(), revision: ledger.state.get().revision, files: await fs.readdir(directory),
-		}, { stored: undefined, revision: 0, files: [] });
+		await assert.rejects(
+			ledger.transact(state => {
+				state.revision = 1;
+			}),
+			/Rename failed/
+		);
+		assert.deepStrictEqual(
+			{
+				stored: await storage.read(),
+				revision: ledger.state.get().revision,
+				files: await fs.readdir(directory)
+			},
+			{ stored: undefined, revision: 0, files: [] }
+		);
 	});
 
 	for (const operation of ['open', 'sync', 'close'] as const) {
@@ -51,36 +63,53 @@ suite('Artifact file storage', () => {
 						throw failure;
 					}
 					const handle = await fs.open(path, flags, mode);
-					return path !== directory ? handle : new class extends mock<fs.FileHandle>() {
-						override async sync() {
-							if (operation === 'sync') {
-								throw failure;
-							}
-							await handle.sync();
-						}
-						override async close() {
-							await handle.close();
-							if (operation === 'close') {
-								throw failure;
-							}
-						}
-					}();
-				},
+					return path !== directory
+						? handle
+						: new (class extends mock<fs.FileHandle>() {
+								override async sync() {
+									if (operation === 'sync') {
+										throw failure;
+									}
+									await handle.sync();
+								}
+								override async close() {
+									await handle.close();
+									if (operation === 'close') {
+										throw failure;
+									}
+								}
+							})();
+				}
 			});
 			const ledger = new ArtifactIntegrationStore('authority', storage, () => true);
-			await assert.rejects(ledger.transact(state => { state.revision = 1; }), error =>
-				error instanceof ArtifactStorageCommitError && error.cause === failure);
-			await assert.rejects(ledger.transact(state => { state.revision = 100; }), ArtifactStorageCommitError);
+			await assert.rejects(
+				ledger.transact(state => {
+					state.revision = 1;
+				}),
+				error => error instanceof ArtifactStorageCommitError && error.cause === failure
+			);
+			await assert.rejects(
+				ledger.transact(state => {
+					state.revision = 100;
+				}),
+				ArtifactStorageCommitError
+			);
 			const restored = new ArtifactIntegrationStore('authority', new FileArtifactIntegrationStorage(resource), () => true);
 			await restored.initialize();
-			assert.deepStrictEqual({
-				revision: ledger.state.get().revision,
-				stored: JSON.parse((await storage.read())!),
-				restored: restored.state.get(),
-				files: await fs.readdir(directory),
-			}, {
-				revision: 2, stored: ledger.state.get(), restored: ledger.state.get(), files: ['ledger.json'],
-			});
+			assert.deepStrictEqual(
+				{
+					revision: ledger.state.get().revision,
+					stored: JSON.parse((await storage.read())!),
+					restored: restored.state.get(),
+					files: await fs.readdir(directory)
+				},
+				{
+					revision: 2,
+					stored: ledger.state.get(),
+					restored: ledger.state.get(),
+					files: ['ledger.json']
+				}
+			);
 		});
 	}
 });

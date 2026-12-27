@@ -34,7 +34,7 @@ const schema: IJSONSchema = {
 							properties: {
 								path: {
 									type: 'string',
-									description: nls.localize('schema.font-path', 'The font path, relative to the current product icon theme file.'),
+									description: nls.localize('schema.font-path', 'The font path, relative to the current product icon theme file.')
 								},
 								format: {
 									type: 'string',
@@ -42,33 +42,27 @@ const schema: IJSONSchema = {
 									enum: ['woff', 'woff2', 'truetype', 'opentype', 'embedded-opentype', 'svg']
 								}
 							},
-							required: [
-								'path',
-								'format'
-							]
+							required: ['path', 'format']
 						}
 					},
 					weight: {
 						type: 'string',
-						description: nls.localize('schema.font-weight', 'The weight of the font. See https://developer.mozilla.org/en-US/docs/Web/CSS/font-weight for valid values.'),
-						anyOf: [
-							{ enum: ['normal', 'bold', 'lighter', 'bolder'] },
-							{ type: 'string', pattern: fontWeightRegex.source }
-						]
+						description: nls.localize(
+							'schema.font-weight',
+							'The weight of the font. See https://developer.mozilla.org/en-US/docs/Web/CSS/font-weight for valid values.'
+						),
+						anyOf: [{ enum: ['normal', 'bold', 'lighter', 'bolder'] }, { type: 'string', pattern: fontWeightRegex.source }]
 					},
 					style: {
 						type: 'string',
-						description: nls.localize('schema.font-style', 'The style of the font. See https://developer.mozilla.org/en-US/docs/Web/CSS/font-style for valid values.'),
-						anyOf: [
-							{ enum: ['normal', 'italic', 'oblique'] },
-							{ type: 'string', pattern: fontStyleRegex.source }
-						]
+						description: nls.localize(
+							'schema.font-style',
+							'The style of the font. See https://developer.mozilla.org/en-US/docs/Web/CSS/font-style for valid values.'
+						),
+						anyOf: [{ enum: ['normal', 'italic', 'oblique'] }, { type: 'string', pattern: fontStyleRegex.source }]
 					}
 				},
-				required: [
-					'id',
-					'src'
-				]
+				required: ['id', 'src']
 			}
 		},
 		iconDefinitions: {

@@ -31,18 +31,19 @@ export interface IChatInputPickerResponsiveLayoutItem extends IChatInputPickerRe
 }
 
 export function isChatInputPickerResponsiveState(candidate: object | undefined): candidate is IChatInputPickerResponsiveState {
-	return !!candidate
-		&& 'isCompact' in candidate
-		&& typeof candidate.isCompact === 'function'
-		&& 'setCompact' in candidate
-		&& typeof candidate.setCompact === 'function';
+	return (
+		!!candidate &&
+		'isCompact' in candidate &&
+		typeof candidate.isCompact === 'function' &&
+		'setCompact' in candidate &&
+		typeof candidate.setCompact === 'function'
+	);
 }
 
 /**
  * Compacts a picker lane only when its expanded contents no longer fit the width assigned by its surrounding layout.
  */
 export class ChatInputPickerResponsiveLayout extends Disposable {
-
 	private readonly _mutationObserver: MutationObserver;
 	private readonly _scheduledLayout = this._register(new MutableDisposable());
 	private _isLayouting = false;
@@ -52,7 +53,7 @@ export class ChatInputPickerResponsiveLayout extends Disposable {
 	constructor(
 		name: string,
 		private readonly _element: HTMLElement,
-		private readonly _delegate: IChatInputPickerResponsiveLayoutDelegate,
+		private readonly _delegate: IChatInputPickerResponsiveLayoutDelegate
 	) {
 		super();
 
@@ -156,18 +157,16 @@ export class ChatInputPickerResponsiveLayout extends Disposable {
 	 * in, against the same width, produces that same state again.
 	 */
 	private _getLayoutKey(availableWidth: number): string {
-		const items = this._delegate.getItems().map(item => [
-			item.isCompact(),
-			item.isMinimal?.() ?? false,
-			item.element && !this._element.contains(item.element) ? item.element.outerHTML : '',
-		]);
+		const items = this._delegate
+			.getItems()
+			.map(item => [item.isCompact(), item.isMinimal?.() ?? false, item.element && !this._element.contains(item.element) ? item.element.outerHTML : '']);
 		return JSON.stringify([
 			availableWidth,
 			dom.getWindow(this._element).getComputedStyle(this._element).font,
 			this._delegate.hasOverflow?.() ?? false,
 			this._delegate.isCompactionEnabled?.() ?? true,
 			this._element.outerHTML,
-			items,
+			items
 		]);
 	}
 
@@ -218,8 +217,7 @@ export class ChatInputPickerResponsiveLayout extends Disposable {
 
 	private _fitsAvailableWidth(availableWidth: number): boolean {
 		const laneBounds = this._element.getBoundingClientRect();
-		const itemBounds = this._getVisibleItemBounds()
-			.sort((a, b) => a.bounds.left - b.bounds.left);
+		const itemBounds = this._getVisibleItemBounds().sort((a, b) => a.bounds.left - b.bounds.left);
 		if (this._delegate.usePreferredWidth) {
 			return this._measurePreferredLayout(itemBounds.map(({ item }) => item)).width <= availableWidth + WIDTH_TOLERANCE;
 		}
@@ -246,7 +244,10 @@ export class ChatInputPickerResponsiveLayout extends Disposable {
 		return true;
 	}
 
-	private _measurePreferredLayout(items: readonly IChatInputPickerResponsiveLayoutItem[]): { width: number; itemWidths: ReadonlyMap<IChatInputPickerResponsiveLayoutItem, number> } {
+	private _measurePreferredLayout(items: readonly IChatInputPickerResponsiveLayoutItem[]): {
+		width: number;
+		itemWidths: ReadonlyMap<IChatInputPickerResponsiveLayoutItem, number>;
+	} {
 		const parent = this._element.parentElement;
 		if (!parent) {
 			return { width: 0, itemWidths: new Map() };
@@ -336,7 +337,7 @@ export class ChatInputPickerResponsiveLayout extends Disposable {
 			attributeFilter: ['class', 'hidden', 'style'],
 			characterData: true,
 			childList: true,
-			subtree: true,
+			subtree: true
 		});
 	}
 }

@@ -19,7 +19,6 @@ import { WorkerTextModelSyncClient } from '../../../../editor/common/services/te
 import { FileAccess } from '../../../../base/common/network.js';
 
 export class OutputLinkProvider extends Disposable {
-
 	private static readonly DISPOSE_WORKER_TIME = 3 * 60 * 1000; // dispose worker after 3 minutes of inactivity
 
 	private worker?: OutputLinkWorkerClient;
@@ -30,7 +29,7 @@ export class OutputLinkProvider extends Disposable {
 		@IWorkspaceContextService private readonly contextService: IWorkspaceContextService,
 		@IModelService private readonly modelService: IModelService,
 		@ILanguageFeaturesService private readonly languageFeaturesService: ILanguageFeaturesService,
-		@IWebWorkerService private readonly webWorkerService: IWebWorkerService,
+		@IWebWorkerService private readonly webWorkerService: IWebWorkerService
 	) {
 		super();
 
@@ -45,18 +44,23 @@ export class OutputLinkProvider extends Disposable {
 	}
 
 	private updateLinkProviderWorker(): void {
-
 		// Setup link provider depending on folders being opened or not
 		const folders = this.contextService.getWorkspace().folders;
 		if (folders.length > 0) {
 			if (!this.linkProviderRegistration) {
-				this.linkProviderRegistration = this.languageFeaturesService.linkProvider.register([{ language: OUTPUT_MODE_ID, scheme: '*' }, { language: LOG_MODE_ID, scheme: '*' }], {
-					provideLinks: async model => {
-						const links = await this.provideLinks(model.uri);
+				this.linkProviderRegistration = this.languageFeaturesService.linkProvider.register(
+					[
+						{ language: OUTPUT_MODE_ID, scheme: '*' },
+						{ language: LOG_MODE_ID, scheme: '*' }
+					],
+					{
+						provideLinks: async model => {
+							const links = await this.provideLinks(model.uri);
 
-						return links && { links };
+							return links && { links };
+						}
 					}
-				});
+				);
 			}
 		} else {
 			dispose(this.linkProviderRegistration);
@@ -98,15 +102,17 @@ class OutputLinkWorkerClient extends Disposable {
 	constructor(
 		@IWorkspaceContextService private readonly contextService: IWorkspaceContextService,
 		@IModelService modelService: IModelService,
-		@IWebWorkerService webWorkerService: IWebWorkerService,
+		@IWebWorkerService webWorkerService: IWebWorkerService
 	) {
 		super();
-		this._workerClient = this._register(webWorkerService.createWorkerClient<OutputLinkComputer>(
-			new WebWorkerDescriptor({
-				esmModuleLocation: FileAccess.asBrowserUri('vs/workbench/contrib/output/common/outputLinkComputerMain.js'),
-				label: 'OutputLinkDetectionWorker'
-			})
-		));
+		this._workerClient = this._register(
+			webWorkerService.createWorkerClient<OutputLinkComputer>(
+				new WebWorkerDescriptor({
+					esmModuleLocation: FileAccess.asBrowserUri('vs/workbench/contrib/output/common/outputLinkComputerMain.js'),
+					label: 'OutputLinkDetectionWorker'
+				})
+			)
+		);
 		this._workerTextModelSyncClient = this._register(WorkerTextModelSyncClient.create(this._workerClient, modelService));
 		this._initializeBarrier = this._ensureWorkspaceFolders();
 	}

@@ -17,7 +17,6 @@ import { IPromptsService } from '../../common/promptSyntax/service/promptsServic
 import { CancellationToken } from '../../../../../base/common/cancellation.js';
 
 export class PromptCodingAgentActionOverlayWidget extends Disposable implements IOverlayWidget {
-
 	private static readonly ID = 'promptCodingAgentActionOverlay';
 
 	private readonly _domNode: HTMLElement;
@@ -29,35 +28,45 @@ export class PromptCodingAgentActionOverlayWidget extends Disposable implements 
 		@ICommandService private readonly _commandService: ICommandService,
 		@IContextKeyService private readonly _contextKeyService: IContextKeyService,
 		@IRemoteCodingAgentsService private readonly _remoteCodingAgentService: IRemoteCodingAgentsService,
-		@IPromptsService private readonly _promptsService: IPromptsService,
+		@IPromptsService private readonly _promptsService: IPromptsService
 	) {
 		super();
 
 		this._domNode = $('.prompt-coding-agent-action-overlay');
 
-		this._button = this._register(new Button(this._domNode, {
-			supportIcons: true,
-			title: localize('runPromptWithCodingAgent', "Run prompt file in a remote coding agent")
-		}));
+		this._button = this._register(
+			new Button(this._domNode, {
+				supportIcons: true,
+				title: localize('runPromptWithCodingAgent', 'Run prompt file in a remote coding agent')
+			})
+		);
 
 		this._button.element.style.background = 'var(--vscode-button-background)';
 		this._button.element.style.color = 'var(--vscode-button-foreground)';
-		this._button.label = localize('runWithCodingAgent.label', "{0} Delegate to Copilot coding agent", '$(cloud-upload)');
+		this._button.label = localize('runWithCodingAgent.label', '{0} Delegate to Copilot coding agent', '$(cloud-upload)');
 
-		this._register(this._button.onDidClick(async () => {
-			await this._execute();
-		}));
-		this._register(this._contextKeyService.onDidChangeContext(() => {
-			this._updateVisibility();
-		}));
-		this._register(this._editor.onDidChangeModel(() => {
-			this._updateVisibility();
-		}));
-		this._register(this._editor.onDidLayoutChange(() => {
-			if (this._isVisible) {
-				this._editor.layoutOverlayWidget(this);
-			}
-		}));
+		this._register(
+			this._button.onDidClick(async () => {
+				await this._execute();
+			})
+		);
+		this._register(
+			this._contextKeyService.onDidChangeContext(() => {
+				this._updateVisibility();
+			})
+		);
+		this._register(
+			this._editor.onDidChangeModel(() => {
+				this._updateVisibility();
+			})
+		);
+		this._register(
+			this._editor.onDidLayoutChange(() => {
+				if (this._isVisible) {
+					this._editor.layoutOverlayWidget(this);
+				}
+			})
+		);
 
 		// initial visibility
 		this._updateVisibility();
@@ -77,7 +86,7 @@ export class PromptCodingAgentActionOverlayWidget extends Disposable implements 
 		}
 
 		return {
-			preference: OverlayWidgetPositionPreference.BOTTOM_RIGHT_CORNER,
+			preference: OverlayWidgetPositionPreference.BOTTOM_RIGHT_CORNER
 		};
 	}
 
@@ -118,7 +127,7 @@ export class PromptCodingAgentActionOverlayWidget extends Disposable implements 
 			await this._commandService.executeCommand(agent.command, {
 				userPrompt: promptName,
 				summary: promptContent,
-				source: 'prompt',
+				source: 'prompt'
 			});
 		} finally {
 			this._button.enabled = true;

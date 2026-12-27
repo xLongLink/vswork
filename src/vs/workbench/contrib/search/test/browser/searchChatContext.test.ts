@@ -22,7 +22,7 @@ suite('Search Chat Context', () => {
 			fileSearch: async (query: IFileQuery) => {
 				actualMaxResults = query.maxResults;
 				return { results: [], messages: [] };
-			},
+			}
 		});
 
 		await searchFilesAndFolders(

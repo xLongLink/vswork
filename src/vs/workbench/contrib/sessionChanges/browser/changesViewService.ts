@@ -8,7 +8,19 @@ import { Codicon } from '../../../../base/common/codicons.js';
 import { structuralEquals } from '../../../../base/common/equals.js';
 import { Disposable, DisposableStore, IDisposable } from '../../../../base/common/lifecycle.js';
 import { LRUCache, ResourceMap } from '../../../../base/common/map.js';
-import { derived, derivedObservableWithCache, derivedOpts, IObservable, IReader, ISettableObservable, ITransaction, observableSignal, observableSignalFromEvent, observableValue, transaction } from '../../../../base/common/observable.js';
+import {
+	derived,
+	derivedObservableWithCache,
+	derivedOpts,
+	IObservable,
+	IReader,
+	ISettableObservable,
+	ITransaction,
+	observableSignal,
+	observableSignalFromEvent,
+	observableValue,
+	transaction
+} from '../../../../base/common/observable.js';
 import { isEqual, relativePath } from '../../../../base/common/resources.js';
 import { URI } from '../../../../base/common/uri.js';
 import { IContextKeyService, RawContextKey } from '../../../../platform/contextkey/common/contextkey.js';
@@ -17,7 +29,25 @@ import { bindContextKey } from '../../../../platform/observable/common/platformO
 import { IStorageService, StorageScope, StorageTarget } from '../../../../platform/storage/common/storage.js';
 import { IUriIdentityService } from '../../../../platform/uriIdentity/common/uriIdentity.js';
 import { getMainWindowHost, ISessionHost, ISessionHostService } from '../../../services/sessions/browser/sessionHost.js';
-import { BRANCH_CHANGES_CHANGESET_ID, IChat, ISession, ISessionChangeset, ISessionChangesetFolderFailure, ISessionChangesetOperation, ISessionChangesSummary, ISessionFileChange, ISessionFolder, ISessionGitRepository, ISessionRepository, ISessionWorkspace, SessionRepositoryKind, isSessionCreated, sessionFileChangesEqual, SESSION_CHANGES_CHANGESET_ID, SessionChangesetOperationScope } from '../../../services/sessions/common/session.js';
+import {
+	BRANCH_CHANGES_CHANGESET_ID,
+	IChat,
+	ISession,
+	ISessionChangeset,
+	ISessionChangesetFolderFailure,
+	ISessionChangesetOperation,
+	ISessionChangesSummary,
+	ISessionFileChange,
+	ISessionFolder,
+	ISessionGitRepository,
+	ISessionRepository,
+	ISessionWorkspace,
+	SessionRepositoryKind,
+	isSessionCreated,
+	sessionFileChangesEqual,
+	SESSION_CHANGES_CHANGESET_ID,
+	SessionChangesetOperationScope
+} from '../../../services/sessions/common/session.js';
 import { ISessionsManagementService } from '../../sessions/common/sessionsManagement.js';
 import { AGENT_FEEDBACK_NEW_SESSION_RESOURCE, IAgentFeedbackService } from '../../sessions/browser/agentFeedback.js';
 import { AgentFeedbackState } from '../../sessions/browser/agentFeedbackModel.js';
@@ -25,15 +55,31 @@ import { ICodeReviewService, PRReviewStateKind } from '../../sessions/browser/co
 import { ChangesViewMode, IsolationMode } from '../../sessions/common/changes.js';
 import { getChangesEditorFileResource } from './changesEditorLabels.js';
 import { getSessionRepositoryName, type IChangesRepository, type IChangesRepositoryGroup } from '../../sessions/common/changesRepositories.js';
-import { ActiveSessionState, ChangesViewSection, findDefaultChangeset, IChangesDetailsViewState, IChangesDetailsViewStateTransfer, IChangesSessionObservables, IChangesViewSectionCollapseState, IChangesViewService, getActiveSessionChanges, getChangesOfSession, isChangesetOfOneRepository } from '../../sessions/common/changesViewService.js';
+import {
+	ActiveSessionState,
+	ChangesViewSection,
+	findDefaultChangeset,
+	IChangesDetailsViewState,
+	IChangesDetailsViewStateTransfer,
+	IChangesSessionObservables,
+	IChangesViewSectionCollapseState,
+	IChangesViewService,
+	getActiveSessionChanges,
+	getChangesOfSession,
+	isChangesetOfOneRepository
+} from '../../sessions/common/changesViewService.js';
 
 export const ChangesetReviewSupportContext = new RawContextKey<boolean>('sessions.changesetReviewSupport', false);
-export const ChangesHasRepositoriesContext = new RawContextKey<boolean>('sessions.changesHasRepositories', false, localize('changesHasRepositories', "Whether the changes of the chat are in several repositories"));
+export const ChangesHasRepositoriesContext = new RawContextKey<boolean>(
+	'sessions.changesHasRepositories',
+	false,
+	localize('changesHasRepositories', 'Whether the changes of the chat are in several repositories')
+);
 export const ChangesetReviewedFilesContext = new RawContextKey<string[]>('sessions.changesetReviewedFiles', []);
 export const ChangesetHasOperationsContext = new RawContextKey<boolean>('sessions.changesetHasOperations', false);
 
 const DEFAULT_SECTION_COLLAPSE_STATE: IChangesViewSectionCollapseState = Object.freeze({
-	checks: true,
+	checks: true
 });
 
 interface IStoredChangesViewState {
@@ -67,7 +113,7 @@ const SESSION_VIEW_STATE_STORAGE_KEY = 'changesView.sessionViewState';
 const SESSION_VIEW_STATE_LIMIT = 100;
 
 function isEquivalentChangeset(a: ISessionChangeset | undefined, b: ISessionChangeset | undefined): boolean {
-	return a === b || !!a?.resource && !!b?.resource && a.id === b.id && isEqual(a.resource, b.resource);
+	return a === b || (!!a?.resource && !!b?.resource && a.id === b.id && isEqual(a.resource, b.resource));
 }
 
 function changesetWorkspaceScopeEqual(a: ISessionWorkspace | undefined, b: ISessionWorkspace | undefined): boolean {
@@ -79,11 +125,13 @@ function changesetWorkspaceScopeEqual(a: ISessionWorkspace | undefined, b: ISess
 	}
 	return a.folders.every((folder, index) => {
 		const otherFolder = b.folders[index];
-		return isEqual(folder.root, otherFolder.root)
-			&& isEqual(folder.workingDirectory, otherFolder.workingDirectory)
-			&& isEqual(folder.gitRepository?.uri, otherFolder.gitRepository?.uri)
-			&& folder.gitRepository?.branchName === otherFolder.gitRepository?.branchName
-			&& folder.gitRepository?.baseBranchName === otherFolder.gitRepository?.baseBranchName;
+		return (
+			isEqual(folder.root, otherFolder.root) &&
+			isEqual(folder.workingDirectory, otherFolder.workingDirectory) &&
+			isEqual(folder.gitRepository?.uri, otherFolder.gitRepository?.uri) &&
+			folder.gitRepository?.branchName === otherFolder.gitRepository?.branchName &&
+			folder.gitRepository?.baseBranchName === otherFolder.gitRepository?.baseBranchName
+		);
 	});
 }
 
@@ -93,23 +141,23 @@ function canPreserveChangesetWhileCatalogueLoads(
 	workspace: ISessionWorkspace | undefined,
 	mainWorkspace: ISessionWorkspace | undefined,
 	selectedChangesetId: string | undefined,
-	isMainChat: boolean,
+	isMainChat: boolean
 ): lastValue is IActiveChangesetProjection & { readonly changeset: ISessionChangeset } {
 	// Without an explicit selection a nested chat's default is unknown until its
 	// catalogue loads, so only the main chat keeps Branch Changes implicitly.
 	const expectedChangesetId = selectedChangesetId ?? (isMainChat ? BRANCH_CHANGES_CHANGESET_ID : undefined);
-	if (!lastValue?.changeset
-		|| !isEqual(lastValue.sessionResource, sessionResource)
-		|| lastValue.changeset.id !== BRANCH_CHANGES_CHANGESET_ID
-		|| expectedChangesetId !== lastValue.changeset.id) {
+	if (
+		!lastValue?.changeset ||
+		!isEqual(lastValue.sessionResource, sessionResource) ||
+		lastValue.changeset.id !== BRANCH_CHANGES_CHANGESET_ID ||
+		expectedChangesetId !== lastValue.changeset.id
+	) {
 		return false;
 	}
-	return changesetWorkspaceScopeEqual(lastValue.workspace, mainWorkspace)
-		&& changesetWorkspaceScopeEqual(workspace, mainWorkspace);
+	return changesetWorkspaceScopeEqual(lastValue.workspace, mainWorkspace) && changesetWorkspaceScopeEqual(workspace, mainWorkspace);
 }
 
 export class ChangesViewService extends Disposable implements IChangesViewService {
-
 	declare readonly _serviceBrand: undefined;
 
 	readonly activeSessionResourceObs: IObservable<URI | undefined>;
@@ -153,16 +201,13 @@ export class ChangesViewService extends Disposable implements IChangesViewServic
 		}
 
 		const currentSelection = this._changesetSelectionsBySession.get(activeSession.resource)?.chats.get(activeChat.resource);
-		if (currentSelection?.selectedChangesetId === changesetId
-			&& currentSelection?.transientChangeset === undefined) {
+		if (currentSelection?.selectedChangesetId === changesetId && currentSelection?.transientChangeset === undefined) {
 			return;
 		}
 
 		const shownChangesetId = this._getShownChangesetId(activeSession.resource, activeChat);
 		transaction(tx => {
-			this._setChatChangesetSelection(activeSession.resource, activeChat.resource, changesetId
-				? { selectedChangesetId: changesetId }
-				: undefined);
+			this._setChatChangesetSelection(activeSession.resource, activeChat.resource, changesetId ? { selectedChangesetId: changesetId } : undefined);
 			if (this._changesetSelectionsBySession.get(activeSession.resource)?.chats.size === 0) {
 				this._changesetSelectionsBySession.delete(activeSession.resource);
 			}
@@ -192,7 +237,7 @@ export class ChangesViewService extends Disposable implements IChangesViewServic
 		}
 		if (repositoryRoot) {
 			if (!selections) {
-				this._repositorySelectionsBySession.set(sessionResource, selections = new ResourceMap());
+				this._repositorySelectionsBySession.set(sessionResource, (selections = new ResourceMap()));
 			}
 			selections.set(chatResource, repositoryRoot);
 		} else if (selections) {
@@ -215,7 +260,7 @@ export class ChangesViewService extends Disposable implements IChangesViewServic
 		transaction(tx => {
 			this._setChatChangesetSelection(activeSession.resource, activeChat.resource, {
 				selectedChangesetId: changeset.id,
-				transientChangeset: changeset,
+				transientChangeset: changeset
 			});
 			this._changesetSelectionChanged.trigger(tx);
 			this._resetRepositorySelection(activeSession.resource, activeChat, shownChangesetId, tx);
@@ -224,8 +269,10 @@ export class ChangesViewService extends Disposable implements IChangesViewServic
 
 	/** The id of the changeset `chat` shows: the selected one, else its default. */
 	private _getShownChangesetId(sessionResource: URI, chat: IChat): string | undefined {
-		return this._changesetSelectionsBySession.get(sessionResource)?.chats.get(chat.resource)?.selectedChangesetId
-			?? findDefaultChangeset(chat.changesets.get() ?? [], undefined)?.id;
+		return (
+			this._changesetSelectionsBySession.get(sessionResource)?.chats.get(chat.resource)?.selectedChangesetId ??
+			findDefaultChangeset(chat.changesets.get() ?? [], undefined)?.id
+		);
 	}
 
 	/**
@@ -234,14 +281,21 @@ export class ChangesViewService extends Disposable implements IChangesViewServic
 	 */
 	private _resetRepositorySelection(sessionResource: URI, chat: IChat, previousChangesetId: string | undefined, tx: ITransaction): void {
 		const changesetId = this._getShownChangesetId(sessionResource, chat);
-		if (previousChangesetId !== undefined && changesetId !== undefined && isChangesetOfOneRepository({ id: previousChangesetId }) && isChangesetOfOneRepository({ id: changesetId })) {
+		if (
+			previousChangesetId !== undefined &&
+			changesetId !== undefined &&
+			isChangesetOfOneRepository({ id: previousChangesetId }) &&
+			isChangesetOfOneRepository({ id: changesetId })
+		) {
 			return;
 		}
 		this._setRepositorySelection(sessionResource, chat.resource, undefined, tx);
 	}
 
 	private readonly _viewModeObs: ISettableObservable<ChangesViewMode>;
-	get viewModeObs() { return this._viewModeObs; }
+	get viewModeObs() {
+		return this._viewModeObs;
+	}
 	setViewMode(mode: ChangesViewMode): void {
 		if (this._viewModeObs.get() === mode) {
 			return;
@@ -260,7 +314,7 @@ export class ChangesViewService extends Disposable implements IChangesViewServic
 		@ISessionHostService sessionHostService: ISessionHostService,
 		@IStorageService private readonly storageService: IStorageService,
 		@ISessionsManagementService sessionsManagementService: ISessionsManagementService,
-		@IUriIdentityService private readonly uriIdentityService: IUriIdentityService,
+		@IUriIdentityService private readonly uriIdentityService: IUriIdentityService
 	) {
 		super();
 		this._mainWindowHost = getMainWindowHost(sessionHostService);
@@ -294,36 +348,46 @@ export class ChangesViewService extends Disposable implements IChangesViewServic
 		const initialMode = storedMode === ChangesViewMode.Tree ? ChangesViewMode.Tree : ChangesViewMode.List;
 		this._viewModeObs = observableValue<ChangesViewMode>(this, initialMode);
 
-		this._register(sessionsManagementService.onDidReplaceSession(({ from, to }) => {
-			this._transferChangesetSelections(from, to);
-			const sectionCollapseState = this._sectionCollapseStateBySession.get(from.resource);
-			if (sectionCollapseState) {
-				this._sectionCollapseStateBySession.delete(from.resource);
-				this._sectionCollapseStateBySession.set(to.resource, sectionCollapseState);
-				this._sectionCollapseStateChanged.trigger(undefined);
-			}
+		this._register(
+			sessionsManagementService.onDidReplaceSession(({ from, to }) => {
+				this._transferChangesetSelections(from, to);
+				const sectionCollapseState = this._sectionCollapseStateBySession.get(from.resource);
+				if (sectionCollapseState) {
+					this._sectionCollapseStateBySession.delete(from.resource);
+					this._sectionCollapseStateBySession.set(to.resource, sectionCollapseState);
+					this._sectionCollapseStateChanged.trigger(undefined);
+				}
 
-			const detailsViewState = this._detailsViewStateBySession.get(from.resource.toString());
-			if (detailsViewState) {
-				this._detailsViewStateBySession.delete(from.resource.toString());
-				this._detailsViewStateBySession.set(to.resource.toString(), detailsViewState);
-				this._saveViewState();
-			}
-			this.detailsViewStateTransferObs.set({ from: from.resource, to: to.resource }, undefined);
-		}));
-		this._register(sessionsManagementService.onDidDeleteSession(session => {
-			this._deleteChangesetSelections(session.resource);
-			this._deleteSessionViewState(session.resource);
-		}));
-		this._register(sessionsManagementService.onDidDeleteChat(({ sessionResource, chatResource }) => this._deleteChatChangesetSelection(sessionResource, chatResource)));
-		this._register(sessionsManagementService.onDidDiscardNewSession(session => {
-			this._deleteChangesetSelections(session.resource);
-			this._deleteSessionViewState(session.resource);
-		}));
-		this._register(sessionsManagementService.onDidReplaceNewDraftSession(({ from }) => {
-			this._deleteChangesetSelections(from.resource);
-			this._deleteSessionViewState(from.resource);
-		}));
+				const detailsViewState = this._detailsViewStateBySession.get(from.resource.toString());
+				if (detailsViewState) {
+					this._detailsViewStateBySession.delete(from.resource.toString());
+					this._detailsViewStateBySession.set(to.resource.toString(), detailsViewState);
+					this._saveViewState();
+				}
+				this.detailsViewStateTransferObs.set({ from: from.resource, to: to.resource }, undefined);
+			})
+		);
+		this._register(
+			sessionsManagementService.onDidDeleteSession(session => {
+				this._deleteChangesetSelections(session.resource);
+				this._deleteSessionViewState(session.resource);
+			})
+		);
+		this._register(
+			sessionsManagementService.onDidDeleteChat(({ sessionResource, chatResource }) => this._deleteChatChangesetSelection(sessionResource, chatResource))
+		);
+		this._register(
+			sessionsManagementService.onDidDiscardNewSession(session => {
+				this._deleteChangesetSelections(session.resource);
+				this._deleteSessionViewState(session.resource);
+			})
+		);
+		this._register(
+			sessionsManagementService.onDidReplaceNewDraftSession(({ from }) => {
+				this._deleteChangesetSelections(from.resource);
+				this._deleteSessionViewState(from.resource);
+			})
+		);
 
 		// Global context keys
 		this._bindContextKeys();
@@ -338,7 +402,9 @@ export class ChangesViewService extends Disposable implements IChangesViewServic
 		const sectionCollapseStateObs = derivedOpts<IChangesViewSectionCollapseState>({ equalsFn: structuralEquals }, reader => {
 			const sessionResource = resourceObs.read(reader);
 			this._sectionCollapseStateChanged.read(reader);
-			return sessionResource ? this._sectionCollapseStateBySession.get(sessionResource) ?? DEFAULT_SECTION_COLLAPSE_STATE : DEFAULT_SECTION_COLLAPSE_STATE;
+			return sessionResource
+				? (this._sectionCollapseStateBySession.get(sessionResource) ?? DEFAULT_SECTION_COLLAPSE_STATE)
+				: DEFAULT_SECTION_COLLAPSE_STATE;
 		});
 
 		const typeObs = derived(reader => {
@@ -373,14 +439,12 @@ export class ChangesViewService extends Disposable implements IChangesViewServic
 			const activeChat = activeSession ? chatOf(reader) : undefined;
 			const changesets = activeChat?.changesets.read(reader);
 			this._changesetSelectionChanged.read(reader);
-			const transientChangeset = activeSession && activeChat
-				? this._changesetSelectionsBySession.get(activeSession.resource)?.chats.get(activeChat.resource)?.transientChangeset
-				: undefined;
+			const transientChangeset =
+				activeSession && activeChat
+					? this._changesetSelectionsBySession.get(activeSession.resource)?.chats.get(activeChat.resource)?.transientChangeset
+					: undefined;
 			const changesetsWithTransientSelection = transientChangeset
-				? [
-					...(changesets?.filter(changeset => changeset.id !== transientChangeset.id) ?? []),
-					transientChangeset,
-				]
+				? [...(changesets?.filter(changeset => changeset.id !== transientChangeset.id) ?? []), transientChangeset]
 				: changesets;
 			return changesetsWithTransientSelection;
 		});
@@ -400,31 +464,35 @@ export class ChangesViewService extends Disposable implements IChangesViewServic
 			const activeChat = activeSession ? chatOf(reader) : undefined;
 			const chatWorkspace = activeChat?.workspace.read(reader);
 			this._changesetSelectionChanged.read(reader);
-			const selectedChangesetId = activeSession && activeChat
-				? this._changesetSelectionsBySession.get(activeSession.resource)?.chats.get(activeChat.resource)?.selectedChangesetId
-				: undefined;
+			const selectedChangesetId =
+				activeSession && activeChat
+					? this._changesetSelectionsBySession.get(activeSession.resource)?.chats.get(activeChat.resource)?.selectedChangesetId
+					: undefined;
 			const activeSessionChangesets = currentChangesetsObs.read(reader);
 			if (!activeSessionChangesets) {
 				const mainChat = activeSession?.mainChat.read(reader);
 				const mainWorkspace = mainChat?.workspace.read(reader);
-				if (activeSession && canPreserveChangesetWhileCatalogueLoads(
-					lastValue,
-					activeSession.resource,
-					chatWorkspace,
-					mainWorkspace,
-					selectedChangesetId,
-					!!activeChat && isEqual(mainChat?.resource, activeChat.resource),
-				)) {
+				if (
+					activeSession &&
+					canPreserveChangesetWhileCatalogueLoads(
+						lastValue,
+						activeSession.resource,
+						chatWorkspace,
+						mainWorkspace,
+						selectedChangesetId,
+						!!activeChat && isEqual(mainChat?.resource, activeChat.resource)
+					)
+				) {
 					return {
 						sessionResource: activeSession.resource,
 						workspace: chatWorkspace,
-						changeset: lastValue.changeset,
+						changeset: lastValue.changeset
 					};
 				}
 				return {
 					sessionResource: activeSession?.resource,
 					workspace: chatWorkspace,
-					changeset: undefined,
+					changeset: undefined
 				};
 			}
 
@@ -432,15 +500,14 @@ export class ChangesViewService extends Disposable implements IChangesViewServic
 			// back to the default, first enabled changeset so the picker never shows a
 			// disabled selection.
 			const selectedChangeset = selectedChangesetId
-				? activeSessionChangesets
-					.find(c => c.id === selectedChangesetId && c.isEnabled.read(reader))
+				? activeSessionChangesets.find(c => c.id === selectedChangesetId && c.isEnabled.read(reader))
 				: undefined;
 
 			if (selectedChangeset) {
 				return {
 					sessionResource: activeSession?.resource,
 					workspace: chatWorkspace,
-					changeset: selectedChangeset,
+					changeset: selectedChangeset
 				};
 			}
 
@@ -448,7 +515,7 @@ export class ChangesViewService extends Disposable implements IChangesViewServic
 			return {
 				sessionResource: activeSession?.resource,
 				workspace: chatWorkspace,
-				changeset,
+				changeset
 			};
 		});
 		const changesetObs = derived(reader => activeSessionChangesetProjectionObs.read(reader).changeset);
@@ -461,34 +528,37 @@ export class ChangesViewService extends Disposable implements IChangesViewServic
 					changeset: undefined,
 					changes: [],
 					isLoading: !!activeSession && changesetsLoadingObs.read(reader),
-					preservingEquivalentChangeset: false,
+					preservingEquivalentChangeset: false
 				};
 			}
 
 			const isLoading = changeset.isLoadingChanges.read(reader);
-			const preserveEquivalentChangeset = isLoading
-				&& !!lastValue?.changeset
-				&& isEquivalentChangeset(lastValue.changeset, changeset)
-				&& (lastValue.changeset !== changeset || lastValue.preservingEquivalentChangeset)
-				&& !lastValue.isLoading;
+			const preserveEquivalentChangeset =
+				isLoading &&
+				!!lastValue?.changeset &&
+				isEquivalentChangeset(lastValue.changeset, changeset) &&
+				(lastValue.changeset !== changeset || lastValue.preservingEquivalentChangeset) &&
+				!lastValue.isLoading;
 			if (preserveEquivalentChangeset) {
 				return {
 					changeset,
 					changes: lastValue.changes,
 					isLoading: false,
-					preservingEquivalentChangeset: true,
+					preservingEquivalentChangeset: true
 				};
 			}
 
 			// A changeset that loads again, as when its base branch changed, keeps its changes until the new ones are loaded.
 			const changes = isLoading
-				? (lastValue?.changeset && isEquivalentChangeset(lastValue.changeset, changeset) ? lastValue.changes : [])
+				? lastValue?.changeset && isEquivalentChangeset(lastValue.changeset, changeset)
+					? lastValue.changes
+					: []
 				: changeset.changes.read(reader);
 			return {
 				changeset,
 				changes,
 				isLoading,
-				preservingEquivalentChangeset: false,
+				preservingEquivalentChangeset: false
 			};
 		});
 
@@ -513,8 +583,12 @@ export class ChangesViewService extends Disposable implements IChangesViewServic
 			if (repositories.length < 2) {
 				return undefined;
 			}
-			return this._findChangesRepository(repositories, root)
-				?? (isChangesetOfOneRepository(changesetObs.read(reader)) ? this._findDefaultChangesRepository(repositories, activeSessionChangesetProjectionObs.read(reader).workspace) : undefined);
+			return (
+				this._findChangesRepository(repositories, root) ??
+				(isChangesetOfOneRepository(changesetObs.read(reader))
+					? this._findDefaultChangesRepository(repositories, activeSessionChangesetProjectionObs.read(reader).workspace)
+					: undefined)
+			);
 		});
 		// The repository's own changeset, with its Git state, base branch and pull request; subscribed only while one is shown
 		const repositoryChangesetObs = derived(reader => {
@@ -528,8 +602,7 @@ export class ChangesViewService extends Disposable implements IChangesViewServic
 			const repository = repositoryObs.read(reader);
 			const repositoryChangeset = repositoryChangesetObs.read(reader);
 			const changeset = repositoryChangeset ?? changesetObs.read(reader);
-			let operations = (changeset?.operations.read(reader) ?? [])
-				.filter(operation => operation.id !== AGENT_HOST_CHECKOUT_CHANGESET_OPERATION_ID);
+			let operations = (changeset?.operations.read(reader) ?? []).filter(operation => operation.id !== AGENT_HOST_CHECKOUT_CHANGESET_OPERATION_ID);
 			if (repository && !repositoryChangeset) {
 				// The changeset's own operations act on every repository, so one repository on its own offers those on its files only
 				operations = operations.filter(operation => !operation.scopes.includes(SessionChangesetOperationScope.Changeset));
@@ -537,18 +610,26 @@ export class ChangesViewService extends Disposable implements IChangesViewServic
 			return operations;
 		});
 
-		const changesObs = derivedOpts({
-			equalsFn: sessionFileChangesEqual,
-		}, reader => {
-			const state = activeChangesStateObs.read(reader);
-			// The Session Changes are those of all the chats of the session; a chat shows those in its own folders. They are
-			// filtered here, not in the state, so that a changeset preserved across chats keeps the files of every chat
-			const changes = state.changeset?.id === SESSION_CHANGES_CHANGESET_ID
-				? this._filterChangesToChatFolders(state.changes, activeSessionChangesetProjectionObs.read(reader).workspace, sessionObs.read(reader)?.workspace.read(reader))
-				: state.changes;
-			const repository = repositoryObs.read(reader);
-			return repository ? this._filterChangesByRepository(changes, repositoriesObs.read(reader), repository) : changes;
-		});
+		const changesObs = derivedOpts(
+			{
+				equalsFn: sessionFileChangesEqual
+			},
+			reader => {
+				const state = activeChangesStateObs.read(reader);
+				// The Session Changes are those of all the chats of the session; a chat shows those in its own folders. They are
+				// filtered here, not in the state, so that a changeset preserved across chats keeps the files of every chat
+				const changes =
+					state.changeset?.id === SESSION_CHANGES_CHANGESET_ID
+						? this._filterChangesToChatFolders(
+								state.changes,
+								activeSessionChangesetProjectionObs.read(reader).workspace,
+								sessionObs.read(reader)?.workspace.read(reader)
+							)
+						: state.changes;
+				const repository = repositoryObs.read(reader);
+				return repository ? this._filterChangesByRepository(changes, repositoriesObs.read(reader), repository) : changes;
+			}
+		);
 
 		const loadingObs = derived(reader => {
 			const session = sessionObs.read(reader);
@@ -557,9 +638,7 @@ export class ChangesViewService extends Disposable implements IChangesViewServic
 			const changeset = changesetObs.read(reader);
 			const changesetLoading = changesetLoadingObs.read(reader);
 
-			return sessionLoading
-				|| (changesetsLoading && !changeset)
-				|| changesetLoading;
+			return sessionLoading || (changesetsLoading && !changeset) || changesetLoading;
 		});
 
 		const cachedChangesSummaryObs = derivedObservableWithCache<ISessionChangesSummary | undefined>(this, (reader, lastValue) => {
@@ -582,12 +661,15 @@ export class ChangesViewService extends Disposable implements IChangesViewServic
 			return {
 				additions,
 				deletions,
-				files: changes.length,
+				files: changes.length
 			};
 		});
-		const changesSummaryObs = derivedOpts<ISessionChangesSummary | undefined>({
-			equalsFn: structuralEquals
-		}, reader => cachedChangesSummaryObs.read(reader));
+		const changesSummaryObs = derivedOpts<ISessionChangesSummary | undefined>(
+			{
+				equalsFn: structuralEquals
+			},
+			reader => cachedChangesSummaryObs.read(reader)
+		);
 
 		const stateObs = this._getSessionState(sessionObs, chatOf, loadingObs, hasGitRepositoryObs, repositoryObs, repositoriesObs);
 		const baseBranchRefObs = derived(reader => {
@@ -619,13 +701,13 @@ export class ChangesViewService extends Disposable implements IChangesViewServic
 			baseBranchRefObs,
 			repositoriesObs,
 			repositoryObs,
-			operationsChangesetObs,
+			operationsChangesetObs
 		};
 	}
 
 	private _createSessionChangesetSelections(sessionResource: URI): ISessionChangesetSelections {
 		const selections: ISessionChangesetSelections = {
-			chats: new ResourceMap(),
+			chats: new ResourceMap()
 		};
 		this._changesetSelectionsBySession.set(sessionResource, selections);
 		return selections;
@@ -650,11 +732,11 @@ export class ChangesViewService extends Disposable implements IChangesViewServic
 		const toMainChat = to.mainChat.get().resource;
 		const existingToSelections = this._changesetSelectionsBySession.get(to.resource);
 		const toSelections: ISessionChangesetSelections = {
-			chats: new ResourceMap(existingToSelections?.chats),
+			chats: new ResourceMap(existingToSelections?.chats)
 		};
 		fromSelections.chats.forEach((selection, chatResource) => {
 			toSelections.chats.set(isEqual(chatResource, fromMainChat) ? toMainChat : chatResource, {
-				selectedChangesetId: selection.selectedChangesetId,
+				selectedChangesetId: selection.selectedChangesetId
 			});
 		});
 		this._changesetSelectionsBySession.delete(from.resource);
@@ -760,7 +842,7 @@ export class ChangesViewService extends Disposable implements IChangesViewServic
 		this._detailsViewStateBySession.forEach((detailsViewState, sessionResource) => {
 			entries.push({
 				sessionResource,
-				detailsViewState,
+				detailsViewState
 			});
 		});
 		this.storageService.store(SESSION_VIEW_STATE_STORAGE_KEY, JSON.stringify(entries), StorageScope.WORKSPACE, StorageTarget.MACHINE);
@@ -771,7 +853,11 @@ export class ChangesViewService extends Disposable implements IChangesViewServic
 			return;
 		}
 
-		const changeset = (session ? getChangesOfSession(this, { session: this._mainWindowHost.session.get(), chat: this._mainWindowHost.chat.get() }, session, chat) : getActiveSessionChanges(this)).changesetObs.get();
+		const changeset = (
+			session
+				? getChangesOfSession(this, { session: this._mainWindowHost.session.get(), chat: this._mainWindowHost.chat.get() }, session, chat)
+				: getActiveSessionChanges(this)
+		).changesetObs.get();
 		if (!changeset || !changeset.setReviewState) {
 			return;
 		}
@@ -785,7 +871,7 @@ export class ChangesViewService extends Disposable implements IChangesViewServic
 		loadingObs: IObservable<boolean>,
 		hasGitRepositoryObs: IObservable<boolean>,
 		repositoryObs: IObservable<IChangesRepository | undefined>,
-		repositoriesObs: IObservable<readonly IChangesRepository[]>,
+		repositoriesObs: IObservable<readonly IChangesRepository[]>
 	): IObservable<ActiveSessionState | undefined> {
 		const activeSessionStateObs = derivedObservableWithCache<ActiveSessionState | undefined>(this, (reader, lastValue) => {
 			const loading = loadingObs.read(reader);
@@ -800,7 +886,7 @@ export class ChangesViewService extends Disposable implements IChangesViewServic
 			const repository = repositoryObs.read(reader);
 			const activeSessionChanges = repository
 				? this._filterChangesByRepository(activeChat?.changes.read(reader) ?? [], repositoriesObs.read(reader), repository)
-				: activeChat?.changes.read(reader) ?? [];
+				: (activeChat?.changes.read(reader) ?? []);
 
 			// Session state
 			const workspaceFolder = workspace?.folders[0];
@@ -810,26 +896,27 @@ export class ChangesViewService extends Disposable implements IChangesViewServic
 			const branchName = gitRepository?.branchName;
 			const baseBranchName = gitRepository?.baseBranchName;
 
-			const isolationMode = gitRepository?.workTreeUri === undefined
-				? IsolationMode.Workspace
-				: IsolationMode.Worktree;
+			const isolationMode = gitRepository?.workTreeUri === undefined ? IsolationMode.Workspace : IsolationMode.Worktree;
 
 			// Pull request state
 			const gitHubInfo = gitRepository?.gitHubInfo.read(reader);
 			const hasPullRequest = gitHubInfo?.pullRequest?.uri !== undefined;
 			const hostPullRequestState = gitHubInfo?.pullRequest?.state;
 			const livePullRequestState = gitHubInfo?.pullRequest?.liveState;
-			const hasTerminalPullRequestState = hostPullRequestState === 'closed'
-				|| hostPullRequestState === 'merged'
-				|| livePullRequestState === 'closed'
-				|| livePullRequestState === 'merged';
-			const hasOpenPullRequest = hasPullRequest && !hasTerminalPullRequestState
-				&& (hostPullRequestState === 'open'
-					|| livePullRequestState === 'open'
-					|| gitHubInfo.pullRequest.icon?.id === Codicon.gitPullRequestDraft.id
-					|| gitHubInfo.pullRequest.icon?.id === Codicon.gitPullRequest.id
-					|| gitHubInfo.pullRequest.icon?.id === Codicon.gitPullRequestError.id
-					|| gitHubInfo.pullRequest.icon?.id === Codicon.gitPullRequestComment.id);
+			const hasTerminalPullRequestState =
+				hostPullRequestState === 'closed' ||
+				hostPullRequestState === 'merged' ||
+				livePullRequestState === 'closed' ||
+				livePullRequestState === 'merged';
+			const hasOpenPullRequest =
+				hasPullRequest &&
+				!hasTerminalPullRequestState &&
+				(hostPullRequestState === 'open' ||
+					livePullRequestState === 'open' ||
+					gitHubInfo.pullRequest.icon?.id === Codicon.gitPullRequestDraft.id ||
+					gitHubInfo.pullRequest.icon?.id === Codicon.gitPullRequest.id ||
+					gitHubInfo.pullRequest.icon?.id === Codicon.gitPullRequestError.id ||
+					gitHubInfo.pullRequest.icon?.id === Codicon.gitPullRequestComment.id);
 
 			// Repository state
 			const hasGitHubRemote = gitRepository?.hasGitHubRemote ?? false;
@@ -857,8 +944,7 @@ export class ChangesViewService extends Disposable implements IChangesViewServic
 			} satisfies ActiveSessionState;
 		});
 
-		return derivedOpts({ equalsFn: structuralEquals },
-			reader => activeSessionStateObs.read(reader));
+		return derivedOpts({ equalsFn: structuralEquals }, reader => activeSessionStateObs.read(reader));
 	}
 
 	private _getReviewComments(resourceObs: IObservable<URI | undefined>): IObservable<Map<string, number>> {
@@ -902,30 +988,55 @@ export class ChangesViewService extends Disposable implements IChangesViewServic
 	}
 
 	private _bindContextKeys(): void {
-		this._register(bindChangesetContextKeys({
-			changesetObs: this.activeSessionChangesetObs,
-			changesetOperationsObs: this.activeSessionChangesetOperationsObs,
-			changesObs: this.activeSessionChangesObs,
-			repositoriesObs: this.activeSessionRepositoriesObs,
-		}, this.contextKeyService));
+		this._register(
+			bindChangesetContextKeys(
+				{
+					changesetObs: this.activeSessionChangesetObs,
+					changesetOperationsObs: this.activeSessionChangesetOperationsObs,
+					changesObs: this.activeSessionChangesObs,
+					repositoriesObs: this.activeSessionRepositoriesObs
+				},
+				this.contextKeyService
+			)
+		);
 	}
 
 	/** Whether two lists of repositories show the same: the same repositories, with the same names and Git state. */
 	private _changesRepositoriesEqual(a: readonly IChangesRepository[], b: readonly IChangesRepository[]): boolean {
-		const gitStateEqual = (one: ISessionGitRepository | undefined, other: ISessionGitRepository | undefined) => one === other || !!one && !!other
-			&& isEqual(one.workTreeUri, other.workTreeUri) && one.branchName === other.branchName && one.baseBranchName === other.baseBranchName
-			&& one.baseBranchRef === other.baseBranchRef && one.upstreamBranchName === other.upstreamBranchName
-			&& one.defaultBranchName === other.defaultBranchName && one.defaultRemoteBranchName === other.defaultRemoteBranchName
-			&& one.hasGitRemote === other.hasGitRemote && one.hasGitHubRemote === other.hasGitHubRemote
-			&& one.incomingChanges === other.incomingChanges && one.outgoingChanges === other.outgoingChanges && one.uncommittedChanges === other.uncommittedChanges
-			&& one.hasGitOperationInProgress === other.hasGitOperationInProgress && one.gitHubInfo === other.gitHubInfo;
-		return a.length === b.length && a.every((repository, index) => {
-			const other = b[index];
-			return isEqual(repository.root, other.root) && isEqual(repository.folder, other.folder)
-				&& repository.folders.length === other.folders.length && repository.folders.every((folder, folderIndex) => isEqual(folder, other.folders[folderIndex]))
-				&& repository.name === other.name && repository.description === other.description
-				&& repository.kind === other.kind && gitStateEqual(repository.gitRepository, other.gitRepository);
-		});
+		const gitStateEqual = (one: ISessionGitRepository | undefined, other: ISessionGitRepository | undefined) =>
+			one === other ||
+			(!!one &&
+				!!other &&
+				isEqual(one.workTreeUri, other.workTreeUri) &&
+				one.branchName === other.branchName &&
+				one.baseBranchName === other.baseBranchName &&
+				one.baseBranchRef === other.baseBranchRef &&
+				one.upstreamBranchName === other.upstreamBranchName &&
+				one.defaultBranchName === other.defaultBranchName &&
+				one.defaultRemoteBranchName === other.defaultRemoteBranchName &&
+				one.hasGitRemote === other.hasGitRemote &&
+				one.hasGitHubRemote === other.hasGitHubRemote &&
+				one.incomingChanges === other.incomingChanges &&
+				one.outgoingChanges === other.outgoingChanges &&
+				one.uncommittedChanges === other.uncommittedChanges &&
+				one.hasGitOperationInProgress === other.hasGitOperationInProgress &&
+				one.gitHubInfo === other.gitHubInfo);
+		return (
+			a.length === b.length &&
+			a.every((repository, index) => {
+				const other = b[index];
+				return (
+					isEqual(repository.root, other.root) &&
+					isEqual(repository.folder, other.folder) &&
+					repository.folders.length === other.folders.length &&
+					repository.folders.every((folder, folderIndex) => isEqual(folder, other.folders[folderIndex])) &&
+					repository.name === other.name &&
+					repository.description === other.description &&
+					repository.kind === other.kind &&
+					gitStateEqual(repository.gitRepository, other.gitRepository)
+				);
+			})
+		);
 	}
 
 	/**
@@ -934,7 +1045,11 @@ export class ChangesViewService extends Disposable implements IChangesViewServic
 	 * workspace of fewer than two, whose Changes are not grouped, unless several of its folders share the one repository
 	 * and one of them failed (`failures`), which then shows why.
 	 */
-	private _getChangesRepositories(workspace: ISessionWorkspace | undefined, failures: readonly ISessionChangesetFolderFailure[], reader: IReader): readonly IChangesRepository[] {
+	private _getChangesRepositories(
+		workspace: ISessionWorkspace | undefined,
+		failures: readonly ISessionChangesetFolderFailure[],
+		reader: IReader
+	): readonly IChangesRepository[] {
 		if (!workspace) {
 			return [];
 		}
@@ -955,7 +1070,7 @@ export class ChangesViewService extends Disposable implements IChangesViewServic
 				name: getSessionRepositoryName(repository, folder, extUri),
 				description: isOwn ? undefined : relativePath(repository.folder, repository.root),
 				kind: repository.kind,
-				gitRepository: repository.gitRepository ?? (isOwn ? folder.gitRepository : undefined),
+				gitRepository: repository.gitRepository ?? (isOwn ? folder.gitRepository : undefined)
 			});
 		};
 		for (const folder of workspace.folders) {
@@ -973,7 +1088,15 @@ export class ChangesViewService extends Disposable implements IChangesViewServic
 			}
 			// Without repository records each folder is its own repository, if any
 			const isRepository = !!folder.gitRepository && folder.gitRepository.isRepository?.read(reader) !== false;
-			repositories.push({ root: folder.workingDirectory, folder: folder.workingDirectory, folders: [folder.workingDirectory], name: folder.name, description: undefined, kind: isRepository ? SessionRepositoryKind.Folder : undefined, gitRepository: isRepository ? folder.gitRepository : undefined });
+			repositories.push({
+				root: folder.workingDirectory,
+				folder: folder.workingDirectory,
+				folders: [folder.workingDirectory],
+				name: folder.name,
+				description: undefined,
+				kind: isRepository ? SessionRepositoryKind.Folder : undefined,
+				gitRepository: isRepository ? folder.gitRepository : undefined
+			});
 		}
 		if (repositories.length > 1) {
 			return repositories;
@@ -986,8 +1109,10 @@ export class ChangesViewService extends Disposable implements IChangesViewServic
 	private _findDeepestContainingRepository<T extends { readonly root: URI }>(repositories: readonly T[], resource: URI): T | undefined {
 		let deepest: T | undefined;
 		for (const repository of repositories) {
-			if (this.uriIdentityService.extUri.isEqualOrParent(resource, repository.root)
-				&& (!deepest || this.uriIdentityService.extUri.isEqualOrParent(repository.root, deepest.root))) {
+			if (
+				this.uriIdentityService.extUri.isEqualOrParent(resource, repository.root) &&
+				(!deepest || this.uriIdentityService.extUri.isEqualOrParent(repository.root, deepest.root))
+			) {
 				deepest = repository;
 			}
 		}
@@ -996,14 +1121,19 @@ export class ChangesViewService extends Disposable implements IChangesViewServic
 
 	/** The repository `repositories` has with root `root`; a folder in no repository is never one. */
 	private _findChangesRepository(repositories: readonly IChangesRepository[], root: URI | undefined): IChangesRepository | undefined {
-		return root ? repositories.find(repository => repository.kind !== undefined && this.uriIdentityService.extUri.isEqual(repository.root, root)) : undefined;
+		return root
+			? repositories.find(repository => repository.kind !== undefined && this.uriIdentityService.extUri.isEqual(repository.root, root))
+			: undefined;
 	}
 
 	/**
 	 * The repository a changeset shown one repository at a time shows while none is picked: the one that contains the
 	 * default folder of `workspace`, else the first; a folder in no repository is never one.
 	 */
-	private _findDefaultChangesRepository(repositories: readonly IChangesRepository[], workspace: ISessionWorkspace | undefined): IChangesRepository | undefined {
+	private _findDefaultChangesRepository(
+		repositories: readonly IChangesRepository[],
+		workspace: ISessionWorkspace | undefined
+	): IChangesRepository | undefined {
 		const pickable = repositories.filter(repository => repository.kind !== undefined);
 		const defaultFolder = workspace?.folders[0]?.workingDirectory;
 		return (defaultFolder && this._findDeepestContainingRepository(pickable, defaultFolder)) ?? pickable[0];
@@ -1015,7 +1145,11 @@ export class ChangesViewService extends Disposable implements IChangesViewServic
 	 * the chat's when the deepest folder containing its root is, or, in no folder, when it contains a folder of the chat;
 	 * the chat's workspace is not asked for its repositories, as it keeps those of the whole session.
 	 */
-	private _filterChangesToChatFolders<T extends ISessionFileChange>(changes: readonly T[], chatWorkspace: ISessionWorkspace | undefined, sessionWorkspace: ISessionWorkspace | undefined): readonly T[] {
+	private _filterChangesToChatFolders<T extends ISessionFileChange>(
+		changes: readonly T[],
+		chatWorkspace: ISessionWorkspace | undefined,
+		sessionWorkspace: ISessionWorkspace | undefined
+	): readonly T[] {
 		if (!chatWorkspace || !sessionWorkspace) {
 			return changes;
 		}
@@ -1023,12 +1157,17 @@ export class ChangesViewService extends Disposable implements IChangesViewServic
 		const chatFolders = chatWorkspace.folders.map(folder => folder.workingDirectory);
 		const folders = [
 			...chatFolders.map(root => ({ root, isChat: true })),
-			...sessionWorkspace.folders.map(folder => folder.workingDirectory)
+			...sessionWorkspace.folders
+				.map(folder => folder.workingDirectory)
 				.filter(root => !chatFolders.some(folder => extUri.isEqual(folder, root)))
-				.map(root => ({ root, isChat: false })),
+				.map(root => ({ root, isChat: false }))
 		];
-		const isChatRoot = (root: URI) => this._findDeepestContainingRepository(folders, root)?.isChat ?? chatFolders.some(folder => extUri.isEqualOrParent(folder, root));
-		const roots = [...folders, ...(sessionWorkspace.repositories ?? []).map(repository => ({ root: repository.root, isChat: isChatRoot(repository.root) }))];
+		const isChatRoot = (root: URI) =>
+			this._findDeepestContainingRepository(folders, root)?.isChat ?? chatFolders.some(folder => extUri.isEqualOrParent(folder, root));
+		const roots = [
+			...folders,
+			...(sessionWorkspace.repositories ?? []).map(repository => ({ root: repository.root, isChat: isChatRoot(repository.root) }))
+		];
 		if (roots.every(root => root.isChat)) {
 			return changes;
 		}
@@ -1051,8 +1190,10 @@ export class ChangesViewService extends Disposable implements IChangesViewServic
 		let shared: URI | undefined;
 		for (const folder of workspace.folders) {
 			// A folder's own repository, or the deepest recorded one it is in; a folder in none has no shared root
-			const repository = workspace.repositories.find(candidate => candidate.kind === SessionRepositoryKind.Folder && extUri.isEqual(candidate.folder, folder.workingDirectory))
-				?? this._findDeepestContainingRepository(workspace.repositories, folder.workingDirectory);
+			const repository =
+				workspace.repositories.find(
+					candidate => candidate.kind === SessionRepositoryKind.Folder && extUri.isEqual(candidate.folder, folder.workingDirectory)
+				) ?? this._findDeepestContainingRepository(workspace.repositories, folder.workingDirectory);
 			if (!repository || (shared && !extUri.isEqual(shared, repository.root))) {
 				return undefined;
 			}
@@ -1066,22 +1207,30 @@ export class ChangesViewService extends Disposable implements IChangesViewServic
 		// A host reports a folder's own repository by the folder, and one found in it by its root: the failure of a folder of
 		// the repository is its own, that of a folder above it, where the repository was found, is not
 		const extUri = this.uriIdentityService.extUri;
-		return failures.find(failure => extUri.isEqual(failure.workingDirectory, repository.root)
-			|| repository.folders.some(folder => extUri.isEqualOrParent(folder, repository.root) && extUri.isEqual(failure.workingDirectory, folder)));
+		return failures.find(
+			failure =>
+				extUri.isEqual(failure.workingDirectory, repository.root) ||
+				repository.folders.some(folder => extUri.isEqualOrParent(folder, repository.root) && extUri.isEqual(failure.workingDirectory, folder))
+		);
 	}
 
 	/**
 	 * Groups items by repository, in repository order, with those outside every repository last. A repository whose changes
 	 * failed is listed with its failure, also without items; one without items otherwise is left out.
 	 */
-	groupByRepository<T>(items: readonly T[], getResource: (item: T) => URI, repositories: readonly IChangesRepository[], failures: readonly ISessionChangesetFolderFailure[] = []): IChangesRepositoryGroup<T>[] {
+	groupByRepository<T>(
+		items: readonly T[],
+		getResource: (item: T) => URI,
+		repositories: readonly IChangesRepository[],
+		failures: readonly ISessionChangesetFolderFailure[] = []
+	): IChangesRepositoryGroup<T>[] {
 		const byRepository = new Map<IChangesRepository | undefined, T[]>();
 		const getRepository = this._createRepositoryLookup(repositories);
 		for (const item of items) {
 			const repository = getRepository(getResource(item));
 			let group = byRepository.get(repository);
 			if (!group) {
-				byRepository.set(repository, group = []);
+				byRepository.set(repository, (group = []));
 			}
 			group.push(item);
 		}
@@ -1101,7 +1250,11 @@ export class ChangesViewService extends Disposable implements IChangesViewServic
 	}
 
 	/** The changes in `repository`. */
-	private _filterChangesByRepository<T extends ISessionFileChange>(changes: readonly T[], repositories: readonly IChangesRepository[], repository: IChangesRepository): T[] {
+	private _filterChangesByRepository<T extends ISessionFileChange>(
+		changes: readonly T[],
+		repositories: readonly IChangesRepository[],
+		repository: IChangesRepository
+	): T[] {
 		const getRepository = this._createRepositoryLookup(repositories);
 		return changes.filter(change => {
 			const changeRepository = getRepository(getChangesEditorFileResource(change));
@@ -1115,20 +1268,28 @@ export class ChangesViewService extends Disposable implements IChangesViewServic
  * can be marked as viewed, on `contextKeyService`: globally for the main window's session, and on the context key service
  * of a host that shows another session, such as a chat window.
  */
-export function bindChangesetContextKeys(changes: Pick<IChangesSessionObservables, 'changesetObs' | 'changesetOperationsObs' | 'changesObs' | 'repositoriesObs'>, contextKeyService: IContextKeyService): IDisposable {
+export function bindChangesetContextKeys(
+	changes: Pick<IChangesSessionObservables, 'changesetObs' | 'changesetOperationsObs' | 'changesObs' | 'repositoriesObs'>,
+	contextKeyService: IContextKeyService
+): IDisposable {
 	const store = new DisposableStore();
 	// One repository is listed only to show why one of its folders failed: there is none to pick
 	store.add(bindContextKey<boolean>(ChangesHasRepositoriesContext, contextKeyService, reader => changes.repositoriesObs.read(reader).length > 1));
-	store.add(bindContextKey<boolean>(ChangesetReviewSupportContext, contextKeyService, reader => {
-		const changeset = changes.changesetObs.read(reader);
-		return changeset?.capabilities?.review === true;
-	}));
+	store.add(
+		bindContextKey<boolean>(ChangesetReviewSupportContext, contextKeyService, reader => {
+			const changeset = changes.changesetObs.read(reader);
+			return changeset?.capabilities?.review === true;
+		})
+	);
 
-	store.add(bindContextKey<string[]>(ChangesetReviewedFilesContext, contextKeyService, reader => {
-		return changes.changesObs.read(reader)
-			.filter(change => change.reviewed)
-			.map(change => getChangesEditorFileResource(change).toString());
-	}));
+	store.add(
+		bindContextKey<string[]>(ChangesetReviewedFilesContext, contextKeyService, reader => {
+			return changes.changesObs
+				.read(reader)
+				.filter(change => change.reviewed)
+				.map(change => getChangesEditorFileResource(change).toString());
+		})
+	);
 
 	const changesetOperationCountObs = derivedObservableWithCache<number>(store, (reader, lastValue) => {
 		const changeset = changes.changesetObs.read(reader);
@@ -1140,9 +1301,11 @@ export function bindChangesetContextKeys(changes: Pick<IChangesSessionObservable
 		return operations.filter(op => op.scopes.includes(SessionChangesetOperationScope.Changeset)).length;
 	});
 
-	store.add(bindContextKey<boolean>(ChangesetHasOperationsContext, contextKeyService, reader => {
-		return changesetOperationCountObs.read(reader) > 0;
-	}));
+	store.add(
+		bindContextKey<boolean>(ChangesetHasOperationsContext, contextKeyService, reader => {
+			return changesetOperationCountObs.read(reader) > 0;
+		})
+	);
 	return store;
 }
 

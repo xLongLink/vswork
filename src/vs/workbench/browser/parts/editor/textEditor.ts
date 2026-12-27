@@ -10,7 +10,16 @@ import { Emitter, Event } from '../../../../base/common/event.js';
 import { isObject, assertReturnsDefined } from '../../../../base/common/types.js';
 import { MutableDisposable } from '../../../../base/common/lifecycle.js';
 import { ICodeEditor } from '../../../../editor/browser/editorBrowser.js';
-import { IEditorOpenContext, IEditorPaneSelection, EditorPaneSelectionCompareResult, EditorPaneSelectionChangeReason, IEditorPaneWithSelection, IEditorPaneSelectionChangeEvent, IEditorPaneScrollPosition, IEditorPaneWithScrolling } from '../../../common/editor.js';
+import {
+	IEditorOpenContext,
+	IEditorPaneSelection,
+	EditorPaneSelectionCompareResult,
+	EditorPaneSelectionChangeReason,
+	IEditorPaneWithSelection,
+	IEditorPaneSelectionChangeEvent,
+	IEditorPaneScrollPosition,
+	IEditorPaneWithScrolling
+} from '../../../common/editor.js';
 import { EditorInput } from '../../../common/editor/editorInput.js';
 import { computeEditorAriaLabel } from '../../editor.js';
 import { AbstractEditorWithViewState } from './editorWithViewState.js';
@@ -46,8 +55,10 @@ export interface IEditorConfiguration {
 /**
  * The base class of editors that leverage any kind of text editor for the editing experience.
  */
-export abstract class AbstractTextEditor<T extends IEditorViewState> extends AbstractEditorWithViewState<T> implements IEditorPaneWithSelection, IEditorPaneWithScrolling {
-
+export abstract class AbstractTextEditor<T extends IEditorViewState>
+	extends AbstractEditorWithViewState<T>
+	implements IEditorPaneWithSelection, IEditorPaneWithScrolling
+{
 	private static readonly VIEW_STATE_PREFERENCE_KEY = 'textEditorViewState';
 
 	protected readonly _onDidChangeSelection = this._register(new Emitter<IEditorPaneSelectionChangeEvent>());
@@ -75,7 +86,18 @@ export abstract class AbstractTextEditor<T extends IEditorViewState> extends Abs
 		@IEditorGroupsService editorGroupService: IEditorGroupsService,
 		@IFileService protected readonly fileService: IFileService
 	) {
-		super(id, group, AbstractTextEditor.VIEW_STATE_PREFERENCE_KEY, telemetryService, instantiationService, storageService, textResourceConfigurationService, themeService, editorService, editorGroupService);
+		super(
+			id,
+			group,
+			AbstractTextEditor.VIEW_STATE_PREFERENCE_KEY,
+			telemetryService,
+			instantiationService,
+			storageService,
+			textResourceConfigurationService,
+			themeService,
+			editorService,
+			editorGroupService
+		);
 
 		// Listen to configuration changes
 		this._register(this.textResourceConfigurationService.onDidChangeConfiguration(e => this.handleConfigurationChangeEvent(e)));
@@ -83,12 +105,17 @@ export abstract class AbstractTextEditor<T extends IEditorViewState> extends Abs
 		// ARIA: if a group is added or removed, update the editor's ARIA
 		// label so that it appears in the label for when there are > 1 groups
 
-		this._register(Event.any(this.editorGroupService.onDidAddGroup, this.editorGroupService.onDidRemoveGroup)(() => {
-			const ariaLabel = this.computeAriaLabel();
+		this._register(
+			Event.any(
+				this.editorGroupService.onDidAddGroup,
+				this.editorGroupService.onDidRemoveGroup
+			)(() => {
+				const ariaLabel = this.computeAriaLabel();
 
-			this.editorContainer?.setAttribute('aria-label', ariaLabel);
-			this.updateEditorControlOptions({ ariaLabel });
-		}));
+				this.editorContainer?.setAttribute('aria-label', ariaLabel);
+				this.updateEditorControlOptions({ ariaLabel });
+			})
+		);
 
 		// Listen to file system provider changes
 		this._register(this.fileService.onDidChangeFileSystemProviderCapabilities(e => this.onDidChangeFileSystemProvider(e.scheme)));
@@ -120,7 +147,6 @@ export abstract class AbstractTextEditor<T extends IEditorViewState> extends Abs
 	}
 
 	protected computeConfiguration(configuration: IEditorConfiguration): ICodeEditorOptions {
-
 		// Specific editor options always overwrite user configuration
 		const editorConfiguration: ICodeEditorOptions = isObject(configuration.editor) ? deepClone(configuration.editor) : Object.create(null);
 		Object.assign(editorConfiguration, this.getConfigurationOverrides(configuration));
@@ -132,7 +158,7 @@ export abstract class AbstractTextEditor<T extends IEditorViewState> extends Abs
 	}
 
 	protected computeAriaLabel(): string {
-		return this.input ? computeEditorAriaLabel(this.input, undefined, this.group, this.editorGroupService.count) : localize('editor', "Editor");
+		return this.input ? computeEditorAriaLabel(this.input, undefined, this.group, this.editorGroupService.count) : localize('editor', 'Editor');
 	}
 
 	private onDidChangeFileSystemProvider(scheme: string): void {
@@ -173,10 +199,12 @@ export abstract class AbstractTextEditor<T extends IEditorViewState> extends Abs
 	}
 
 	protected createEditor(parent: HTMLElement): void {
-
 		// Create editor control
 		this.editorContainer = parent;
-		this.createEditorControl(parent, this.computeConfiguration(this.textResourceConfigurationService.getValue<IEditorConfiguration>(this.getActiveResource())));
+		this.createEditorControl(
+			parent,
+			this.computeConfiguration(this.textResourceConfigurationService.getValue<IEditorConfiguration>(this.getActiveResource()))
+		);
 
 		// Listeners
 		this.registerCodeEditorListeners();
@@ -195,10 +223,14 @@ export abstract class AbstractTextEditor<T extends IEditorViewState> extends Abs
 
 	private toEditorPaneSelectionChangeReason(e: ICursorPositionChangedEvent): EditorPaneSelectionChangeReason {
 		switch (e.source) {
-			case TextEditorSelectionSource.PROGRAMMATIC: return EditorPaneSelectionChangeReason.PROGRAMMATIC;
-			case TextEditorSelectionSource.NAVIGATION: return EditorPaneSelectionChangeReason.NAVIGATION;
-			case TextEditorSelectionSource.JUMP: return EditorPaneSelectionChangeReason.JUMP;
-			default: return EditorPaneSelectionChangeReason.USER;
+			case TextEditorSelectionSource.PROGRAMMATIC:
+				return EditorPaneSelectionChangeReason.PROGRAMMATIC;
+			case TextEditorSelectionSource.NAVIGATION:
+				return EditorPaneSelectionChangeReason.NAVIGATION;
+			case TextEditorSelectionSource.JUMP:
+				return EditorPaneSelectionChangeReason.JUMP;
+			default:
+				return EditorPaneSelectionChangeReason.USER;
 		}
 	}
 
@@ -253,7 +285,6 @@ export abstract class AbstractTextEditor<T extends IEditorViewState> extends Abs
 	}
 
 	override clearInput(): void {
-
 		// Clear input listener
 		this.inputListener.clear();
 
@@ -269,7 +300,7 @@ export abstract class AbstractTextEditor<T extends IEditorViewState> extends Abs
 		return {
 			// The top position can vary depending on the view zones (find widget for example)
 			scrollTop: editor.getScrollTop() - editor.getTopForLineNumber(1),
-			scrollLeft: editor.getScrollLeft(),
+			scrollLeft: editor.getScrollLeft()
 		};
 	}
 
@@ -348,12 +379,9 @@ export abstract class AbstractTextEditor<T extends IEditorViewState> extends Abs
 }
 
 export class TextEditorPaneSelection implements IEditorPaneSelection {
-
 	private static readonly TEXT_EDITOR_SELECTION_THRESHOLD = 10; // number of lines to move in editor to justify for significant change
 
-	constructor(
-		private readonly textSelection: Selection
-	) { }
+	constructor(private readonly textSelection: Selection) {}
 
 	compare(other: IEditorPaneSelection): EditorPaneSelectionCompareResult {
 		if (!(other instanceof TextEditorPaneSelection)) {

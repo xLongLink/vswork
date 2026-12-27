@@ -14,7 +14,13 @@ import { IStorageService, InMemoryStorageService, StorageScope, StorageTarget } 
 import { TestInstantiationService } from '../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
 import { mock, upcastPartial } from '../../../../../base/test/common/mock.js';
 import { IChat, ISession, SessionStatus } from '../../../../services/sessions/common/session.js';
-import { INewSessionDraftSlot, INewSessionRequestAcceptedEvent, INewSessionRequestEndedEvent, ISessionsChangeEvent, ISessionsManagementService } from '../../common/sessionsManagement.js';
+import {
+	INewSessionDraftSlot,
+	INewSessionRequestAcceptedEvent,
+	INewSessionRequestEndedEvent,
+	ISessionsChangeEvent,
+	ISessionsManagementService
+} from '../../common/sessionsManagement.js';
 import { IChatMovedEvent } from '../../common/sessionsProvider.js';
 import { getSessionGroupSectionId, SessionGroupsService, SessionGroupTree, ISessionGroupsChangeEvent } from '../../browser/sessionGroupsService.js';
 import { ISessionSectionOrderService, SessionSectionOrderService } from '../../../../services/sessions/browser/sessionSectionOrderService.js';
@@ -48,7 +54,7 @@ function createSession(id: string, isArchived = false, creatorSession?: URI): IS
 		lastTurnEnd: observableValue(`lastTurnEnd-${id}`, undefined),
 		chats: observableValue<readonly IChat[]>(`chats-${id}`, []),
 		mainChat: constObservable<IChat>(undefined!),
-		capabilities: constObservable({ supportsMultipleChats: false }),
+		capabilities: constObservable({ supportsMultipleChats: false })
 	};
 }
 
@@ -58,7 +64,6 @@ function createSessionWithMainChat(id: string): ISession {
 }
 
 suite('SessionGroupsService', () => {
-
 	const disposables = ensureNoDisposablesAreLeakedInTestSuite();
 	let service: SessionGroupsService;
 	let storageService: InMemoryStorageService;
@@ -132,7 +137,7 @@ suite('SessionGroupsService', () => {
 			defaultNewSessionSlot: mainSlot,
 			getNewSessionOwner: sessionId => owners.get(sessionId),
 			onDidAcceptNewSessionRequest: requestAcceptedEmitter.event,
-			onDidEndNewSessionRequest: requestEndedEmitter.event,
+			onDidEndNewSessionRequest: requestEndedEmitter.event
 		});
 		service = disposables.add(instantiationService.createInstance(SessionGroupsService));
 	});
@@ -142,7 +147,7 @@ suite('SessionGroupsService', () => {
 		const group = service.createGroup('Work', [previous.sessionId]);
 		const current: ISession = {
 			...createSession('task'),
-			previousIdentities: [{ sessionId: previous.sessionId, resource: previous.resource }],
+			previousIdentities: [{ sessionId: previous.sessionId, resource: previous.resource }]
 		};
 		sessions = [current];
 		sessionsChangedEmitter.fire({ added: [current], changed: [], removed: [] });
@@ -151,12 +156,15 @@ suite('SessionGroupsService', () => {
 		sessionsChangedEmitter.fire({ added: [], changed: [current], removed: [] });
 		service.dispose();
 		service = disposables.add(instantiationService.createInstance(SessionGroupsService));
-		assert.deepStrictEqual({
-			migrated,
-			previous: service.getGroupOfSession(previous.sessionId),
-			current: service.getGroupOfSession(current.sessionId),
-			ungrouped: service.isExplicitlyUngrouped(current.sessionId),
-		}, { migrated: group.id, previous: undefined, current: undefined, ungrouped: true });
+		assert.deepStrictEqual(
+			{
+				migrated,
+				previous: service.getGroupOfSession(previous.sessionId),
+				current: service.getGroupOfSession(current.sessionId),
+				ungrouped: service.isExplicitlyUngrouped(current.sessionId)
+			},
+			{ migrated: group.id, previous: undefined, current: undefined, ungrouped: true }
+		);
 	});
 
 	test('group membership follows a session replaced by one with another ID, and back', () => {
@@ -164,21 +172,27 @@ suite('SessionGroupsService', () => {
 		const relay = createSession('relay');
 		const group = service.createGroup('Work', [local.sessionId]);
 		const membershipChanged: string[][] = [];
-		disposables.add(service.onDidChange(e => membershipChanged.push([...e.membershipChanged ?? []].sort())));
+		disposables.add(service.onDidChange(e => membershipChanged.push([...(e.membershipChanged ?? [])].sort())));
 
 		sessionReplacedEmitter.fire({ from: local, to: relay });
 		const handedOff = { local: service.getGroupOfSession(local.sessionId), relay: service.getGroupOfSession(relay.sessionId) };
 		sessionReplacedEmitter.fire({ from: relay, to: local });
 
-		assert.deepStrictEqual({
-			handedOff,
-			handedBack: { local: service.getGroupOfSession(local.sessionId), relay: service.getGroupOfSession(relay.sessionId) },
-			membershipChanged,
-		}, {
-			handedOff: { local: undefined, relay: group.id },
-			handedBack: { local: group.id, relay: undefined },
-			membershipChanged: [['local', 'relay'], ['local', 'relay']],
-		});
+		assert.deepStrictEqual(
+			{
+				handedOff,
+				handedBack: { local: service.getGroupOfSession(local.sessionId), relay: service.getGroupOfSession(relay.sessionId) },
+				membershipChanged
+			},
+			{
+				handedOff: { local: undefined, relay: group.id },
+				handedBack: { local: group.id, relay: undefined },
+				membershipChanged: [
+					['local', 'relay'],
+					['local', 'relay']
+				]
+			}
+		);
 	});
 
 	test('create group with members and look up membership', () => {
@@ -214,13 +228,16 @@ suite('SessionGroupsService', () => {
 		sessionsChangedEmitter.fire({ added: [], removed: [createdSession], changed: [] });
 		sessionsChangedEmitter.fire({ added: [createdSession], removed: [], changed: [] });
 
-		assert.deepStrictEqual({
-			initialGroup,
-			afterUserMoveAndReadd: service.getGroupOfSession(createdSession.sessionId),
-		}, {
-			initialGroup: inherited.id,
-			afterUserMoveAndReadd: userGroup.id,
-		});
+		assert.deepStrictEqual(
+			{
+				initialGroup,
+				afterUserMoveAndReadd: service.getGroupOfSession(createdSession.sessionId)
+			},
+			{
+				initialGroup: inherited.id,
+				afterUserMoveAndReadd: userGroup.id
+			}
+		);
 	});
 
 	test('copies the creator group once when creation metadata arrives after add', () => {
@@ -249,15 +266,18 @@ suite('SessionGroupsService', () => {
 		createdBySession.set({ session: creator.resource }, undefined);
 		sessionsChangedEmitter.fire({ added: [], removed: [], changed: [createdSession] });
 
-		assert.deepStrictEqual({
-			temporaryMembers: service.getSessionIdsInGroup(temporary.id),
-			createdGroup: service.getGroupOfSession(createdSession.sessionId),
-			creatorGroup: service.getGroupOfSession(creator.sessionId),
-		}, {
-			temporaryMembers: [],
-			createdGroup: undefined,
-			creatorGroup: inherited.id,
-		});
+		assert.deepStrictEqual(
+			{
+				temporaryMembers: service.getSessionIdsInGroup(temporary.id),
+				createdGroup: service.getGroupOfSession(createdSession.sessionId),
+				creatorGroup: service.getGroupOfSession(creator.sessionId)
+			},
+			{
+				temporaryMembers: [],
+				createdGroup: undefined,
+				creatorGroup: inherited.id
+			}
+		);
 	});
 
 	test('copies the creator group for sessions that predate service construction', () => {
@@ -303,13 +323,16 @@ suite('SessionGroupsService', () => {
 
 		const inherited = service.createGroup('Inherited', [root.sessionId]);
 
-		assert.deepStrictEqual({
-			child: service.getGroupOfSession(child.sessionId),
-			grandchild: service.getGroupOfSession(grandchild.sessionId),
-		}, {
-			child: inherited.id,
-			grandchild: inherited.id,
-		});
+		assert.deepStrictEqual(
+			{
+				child: service.getGroupOfSession(child.sessionId),
+				grandchild: service.getGroupOfSession(grandchild.sessionId)
+			},
+			{
+				child: inherited.id,
+				grandchild: inherited.id
+			}
+		);
 	});
 
 	test('batches inherited chain membership changes and is idempotent', () => {
@@ -319,26 +342,35 @@ suite('SessionGroupsService', () => {
 		const inherited = service.createGroup('Inherited', [root.sessionId]);
 		sessions = [grandchild, child, root];
 		const events: { groupsChanged: boolean; membershipChanged: string[] }[] = [];
-		disposables.add(service.onDidChange(event => events.push({
-			groupsChanged: event.groupsChanged,
-			membershipChanged: [...event.membershipChanged].sort(),
-		})));
+		disposables.add(
+			service.onDidChange(event =>
+				events.push({
+					groupsChanged: event.groupsChanged,
+					membershipChanged: [...event.membershipChanged].sort()
+				})
+			)
+		);
 
 		sessionsChangedEmitter.fire({ added: [grandchild, child, root], removed: [], changed: [] });
 		sessionsChangedEmitter.fire({ added: [], removed: [], changed: [grandchild, child, root] });
 
-		assert.deepStrictEqual({
-			child: service.getGroupOfSession(child.sessionId),
-			grandchild: service.getGroupOfSession(grandchild.sessionId),
-			events,
-		}, {
-			child: inherited.id,
-			grandchild: inherited.id,
-			events: [{
-				groupsChanged: false,
-				membershipChanged: ['child', 'grandchild'],
-			}],
-		});
+		assert.deepStrictEqual(
+			{
+				child: service.getGroupOfSession(child.sessionId),
+				grandchild: service.getGroupOfSession(grandchild.sessionId),
+				events
+			},
+			{
+				child: inherited.id,
+				grandchild: inherited.id,
+				events: [
+					{
+						groupsChanged: false,
+						membershipChanged: ['child', 'grandchild']
+					}
+				]
+			}
+		);
 	});
 
 	test('persists an explicitly ungrouped created session', () => {
@@ -353,10 +385,13 @@ suite('SessionGroupsService', () => {
 		service.dispose();
 		service = disposables.add(instantiationService.createInstance(SessionGroupsService));
 
-		assert.deepStrictEqual({
-			group: service.getGroupOfSession(createdSession.sessionId),
-			explicitlyUngrouped: service.isExplicitlyUngrouped(createdSession.sessionId),
-		}, { group: undefined, explicitlyUngrouped: true });
+		assert.deepStrictEqual(
+			{
+				group: service.getGroupOfSession(createdSession.sessionId),
+				explicitlyUngrouped: service.isExplicitlyUngrouped(createdSession.sessionId)
+			},
+			{ group: undefined, explicitlyUngrouped: true }
+		);
 	});
 
 	test('explicit regrouping clears the persisted ungrouped preference', () => {
@@ -372,15 +407,18 @@ suite('SessionGroupsService', () => {
 		service.dispose();
 		service = disposables.add(instantiationService.createInstance(SessionGroupsService));
 
-		assert.deepStrictEqual({
-			creatorGroup: service.getGroupOfSession(creator.sessionId),
-			createdGroup: service.getGroupOfSession(createdSession.sessionId),
-			explicitlyUngrouped: service.isExplicitlyUngrouped(createdSession.sessionId),
-		}, {
-			creatorGroup: inherited.id,
-			createdGroup: selected.id,
-			explicitlyUngrouped: false,
-		});
+		assert.deepStrictEqual(
+			{
+				creatorGroup: service.getGroupOfSession(creator.sessionId),
+				createdGroup: service.getGroupOfSession(createdSession.sessionId),
+				explicitlyUngrouped: service.isExplicitlyUngrouped(createdSession.sessionId)
+			},
+			{
+				creatorGroup: inherited.id,
+				createdGroup: selected.id,
+				explicitlyUngrouped: false
+			}
+		);
 	});
 
 	/** Moves the stored groups state to where an older build, which Settings Sync roamed it from, stored it. */
@@ -407,13 +445,16 @@ suite('SessionGroupsService', () => {
 			service = disposables.add(instantiationService.createInstance(SessionGroupsService));
 			const replacement = service.createGroup('Replacement', [creator.sessionId]);
 
-			assert.deepStrictEqual({
-				creatorGroup: service.getGroupOfSession(creator.sessionId),
-				createdGroup: service.getGroupOfSession(createdSession.sessionId),
-			}, {
-				creatorGroup: replacement.id,
-				createdGroup: undefined,
-			});
+			assert.deepStrictEqual(
+				{
+					creatorGroup: service.getGroupOfSession(creator.sessionId),
+					createdGroup: service.getGroupOfSession(createdSession.sessionId)
+				},
+				{
+					creatorGroup: replacement.id,
+					createdGroup: undefined
+				}
+			);
 		});
 	}
 
@@ -429,13 +470,16 @@ suite('SessionGroupsService', () => {
 		service = disposables.add(instantiationService.createInstance(SessionGroupsService));
 		sessionsChangedEmitter.fire({ added: [], removed: [], changed: [createdSession] });
 
-		assert.deepStrictEqual({
-			creatorGroup: service.getGroupOfSession(creator.sessionId),
-			createdGroup: service.getGroupOfSession(createdSession.sessionId),
-		}, {
-			creatorGroup: inherited.id,
-			createdGroup: undefined,
-		});
+		assert.deepStrictEqual(
+			{
+				creatorGroup: service.getGroupOfSession(creator.sessionId),
+				createdGroup: service.getGroupOfSession(createdSession.sessionId)
+			},
+			{
+				creatorGroup: inherited.id,
+				createdGroup: undefined
+			}
+		);
 	});
 
 	for (const acrossMigration of [false, true]) {
@@ -450,21 +494,29 @@ suite('SessionGroupsService', () => {
 			sessions = [creator, restored];
 			if (acrossMigration) {
 				// The device that synced the group had the created session join its creator's group.
-				storageService.store('sessionsListControl.groups', JSON.stringify({
-					groups: [{ id: inheritedId, name: 'Inherited', createdAt: 1 }],
-					membership: { [creator.sessionId]: inheritedId, [restored.sessionId]: inheritedId },
-				}), StorageScope.PROFILE, StorageTarget.USER);
+				storageService.store(
+					'sessionsListControl.groups',
+					JSON.stringify({
+						groups: [{ id: inheritedId, name: 'Inherited', createdAt: 1 }],
+						membership: { [creator.sessionId]: inheritedId, [restored.sessionId]: inheritedId }
+					}),
+					StorageScope.PROFILE,
+					StorageTarget.USER
+				);
 			}
 			service.dispose();
 			service = disposables.add(instantiationService.createInstance(SessionGroupsService));
 
-			assert.deepStrictEqual({
-				creatorGroup: service.getGroupOfSession(creator.sessionId),
-				restoredGroup: service.getGroupOfSession(restored.sessionId),
-			}, {
-				creatorGroup: inheritedId,
-				restoredGroup: undefined,
-			});
+			assert.deepStrictEqual(
+				{
+					creatorGroup: service.getGroupOfSession(creator.sessionId),
+					restoredGroup: service.getGroupOfSession(restored.sessionId)
+				},
+				{
+					creatorGroup: inheritedId,
+					restoredGroup: undefined
+				}
+			);
 		});
 	}
 
@@ -498,13 +550,16 @@ suite('SessionGroupsService', () => {
 		sessions = [creator, createdSession];
 		sessionsChangedEmitter.fire({ added: [createdSession], removed: [], changed: [] });
 
-		assert.deepStrictEqual({
-			createdGroup: service.getGroupOfSession(createdSession.sessionId),
-			temporaryMembers: service.getSessionIdsInGroup(temporary.id),
-		}, {
-			createdGroup: undefined,
-			temporaryMembers: [],
-		});
+		assert.deepStrictEqual(
+			{
+				createdGroup: service.getGroupOfSession(createdSession.sessionId),
+				temporaryMembers: service.getSessionIdsInGroup(temporary.id)
+			},
+			{
+				createdGroup: undefined,
+				temporaryMembers: []
+			}
+		);
 	});
 
 	test('addToGroup adds multiple sessions in a single change event', () => {
@@ -514,10 +569,7 @@ suite('SessionGroupsService', () => {
 
 		service.addToGroup(['s1', 's2', 's3'], a.id);
 
-		assert.deepStrictEqual(
-			[service.getSessionIdsInGroup(a.id), changeCount],
-			[['s1', 's2', 's3'], 1]
-		);
+		assert.deepStrictEqual([service.getSessionIdsInGroup(a.id), changeCount], [['s1', 's2', 's3'], 1]);
 	});
 
 	test('addToGroup with multiple sessions does not fire when none change', () => {
@@ -555,15 +607,18 @@ suite('SessionGroupsService', () => {
 		const reloaded = disposables.add(instantiationService.createInstance(SessionGroupsService));
 		const deleted = reloaded.deleteGroup(parent.id)!;
 		reloaded.restoreGroups(deleted);
-		assert.deepStrictEqual({
-			parent: reloaded.getGroup(parent.id),
-			child: reloaded.getGroup(child.id),
-			membership: reloaded.getGroupOfSession('s1'),
-		}, {
-			parent: { ...parent, icon: 'rocket', color: 'charts.blue' },
-			child: { ...child, name: 'Renamed', icon: 'beaker', color: 'charts.green' },
-			membership: child.id,
-		});
+		assert.deepStrictEqual(
+			{
+				parent: reloaded.getGroup(parent.id),
+				child: reloaded.getGroup(child.id),
+				membership: reloaded.getGroupOfSession('s1')
+			},
+			{
+				parent: { ...parent, icon: 'rocket', color: 'charts.blue' },
+				child: { ...child, name: 'Renamed', icon: 'beaker', color: 'charts.green' },
+				membership: child.id
+			}
+		);
 	});
 
 	test('appearance patches persist once, keep omitted fields and preserve unrecognized stored values on load', () => {
@@ -585,11 +640,22 @@ suite('SessionGroupsService', () => {
 			const reset = [reloaded.getGroup(group.id), reloaded.getSectionAppearance(section)];
 			reloaded.setSectionAppearance(section, { icon: undefined, color: undefined });
 			const stateWrites = writes.getCalls().filter(call => call.args[0] === 'sessionsListControl.localGroups').length;
-			assert.deepStrictEqual({ loaded, reset, section: reloaded.getSectionAppearance(section), writes: stateWrites, events }, {
-				loaded: [{ ...group, icon: '🚀', color: '#ab12ef' }, { icon: 'future-icon', color: 'future-tint' }],
-				reset: [{ ...group, icon: undefined, color: '#ab12ef' }, { icon: 'future-icon', color: undefined }],
-				section: undefined, writes: 5, events: [true, false, true, false, false],
-			});
+			assert.deepStrictEqual(
+				{ loaded, reset, section: reloaded.getSectionAppearance(section), writes: stateWrites, events },
+				{
+					loaded: [
+						{ ...group, icon: '🚀', color: '#ab12ef' },
+						{ icon: 'future-icon', color: 'future-tint' }
+					],
+					reset: [
+						{ ...group, icon: undefined, color: '#ab12ef' },
+						{ icon: 'future-icon', color: undefined }
+					],
+					section: undefined,
+					writes: 5,
+					events: [true, false, true, false, false]
+				}
+			);
 		} finally {
 			writes.restore();
 		}
@@ -609,15 +675,18 @@ suite('SessionGroupsService', () => {
 		const iconReset = service.getGroup(group.id);
 		service.setGroupColor(group.id, undefined);
 		const reloaded = disposables.add(instantiationService.createInstance(SessionGroupsService));
-		assert.deepStrictEqual({
-			iconReset,
-			reloaded: reloaded.getGroup(group.id),
-			changes,
-		}, {
-			iconReset: { ...group, icon: undefined, color: 'charts.blue' },
-			reloaded: group,
-			changes: Array.from({ length: 4 }, () => ({ groupsChanged: true, members: [] })),
-		});
+		assert.deepStrictEqual(
+			{
+				iconReset,
+				reloaded: reloaded.getGroup(group.id),
+				changes
+			},
+			{
+				iconReset: { ...group, icon: undefined, color: 'charts.blue' },
+				reloaded: group,
+				changes: Array.from({ length: 4 }, () => ({ groupsChanged: true, members: [] }))
+			}
+		);
 	});
 
 	test('grouping-section appearance persists without custom groups and stays independent by identity', () => {
@@ -630,12 +699,15 @@ suite('SessionGroupsService', () => {
 		reloaded.setSectionIcon(ids[1], undefined);
 		reloaded.setSectionColor(ids[2], undefined);
 		const again = disposables.add(instantiationService.createInstance(SessionGroupsService));
-		assert.deepStrictEqual(ids.map(id => again.getSectionAppearance(id)), [
-			{ icon: 'folder', color: 'terminal.ansiBlue' },
-			{ color: 'terminal.ansiGreen' },
-			{ icon: 'rocket' },
-			{ icon: 'rocket', color: 'terminal.ansiGreen' },
-		]);
+		assert.deepStrictEqual(
+			ids.map(id => again.getSectionAppearance(id)),
+			[
+				{ icon: 'folder', color: 'terminal.ansiBlue' },
+				{ color: 'terminal.ansiGreen' },
+				{ icon: 'rocket' },
+				{ icon: 'rocket', color: 'terminal.ansiGreen' }
+			]
+		);
 	});
 
 	test('section appearance survives parent deletion and does not change order or memberships', () => {
@@ -646,10 +718,13 @@ suite('SessionGroupsService', () => {
 		service.setSectionColor(sectionId, 'terminal.ansiCyan');
 		service.deleteGroup(parent.id);
 		const reloaded = disposables.add(instantiationService.createInstance(SessionGroupsService));
-		assert.deepStrictEqual({
-			parent: reloaded.getGroupOfSection(sectionId),
-			appearance: reloaded.getSectionAppearance(sectionId),
-		}, { parent: undefined, appearance: { icon: 'server', color: 'terminal.ansiCyan' } });
+		assert.deepStrictEqual(
+			{
+				parent: reloaded.getGroupOfSection(sectionId),
+				appearance: reloaded.getSectionAppearance(sectionId)
+			},
+			{ parent: undefined, appearance: { icon: 'server', color: 'terminal.ansiCyan' } }
+		);
 	});
 
 	test('section resets remove empty overrides, and unchanged updates do not emit', () => {
@@ -661,11 +736,14 @@ suite('SessionGroupsService', () => {
 		service.setSectionColor('workspace:Workspace', 'terminal.ansiBlue');
 		service.setSectionIcon('workspace:Workspace', undefined);
 		service.setSectionColor('workspace:Workspace', undefined);
-		assert.deepStrictEqual({
-			appearance: service.getSectionAppearance('workspace:Workspace'),
-			stored: storageService.get('sessionsListControl.localGroups', StorageScope.APPLICATION),
-			events,
-		}, { appearance: undefined, stored: undefined, events: [false, false, false, false] });
+		assert.deepStrictEqual(
+			{
+				appearance: service.getSectionAppearance('workspace:Workspace'),
+				stored: storageService.get('sessionsListControl.localGroups', StorageScope.APPLICATION),
+				events
+			},
+			{ appearance: undefined, stored: undefined, events: [false, false, false, false] }
+		);
 	});
 
 	test('delete group removes group and membership', () => {
@@ -682,15 +760,18 @@ suite('SessionGroupsService', () => {
 		const session = createSession('s1');
 		sessionDeletedEmitter.fire(session);
 
-		assert.deepStrictEqual({
-			groupName: service.getGroup(a.id)?.name,
-			removedMembership: service.getGroupOfSession('s1'),
-			remainingMembers: service.getSessionIdsInGroup(a.id),
-		}, {
-			groupName: 'A',
-			removedMembership: undefined,
-			remainingMembers: ['s2'],
-		});
+		assert.deepStrictEqual(
+			{
+				groupName: service.getGroup(a.id)?.name,
+				removedMembership: service.getGroupOfSession('s1'),
+				remainingMembers: service.getSessionIdsInGroup(a.id)
+			},
+			{
+				groupName: 'A',
+				removedMembership: undefined,
+				remainingMembers: ['s2']
+			}
+		);
 	});
 
 	test('automatic group deletion preserves user ungrouping intent across reload', () => {
@@ -701,14 +782,17 @@ suite('SessionGroupsService', () => {
 		service.deleteGroup(automatic.id, { automatic: true });
 		service.deleteGroup(manual.id);
 		const reloaded = disposables.add(instantiationService.createInstance(SessionGroupsService));
-		assert.deepStrictEqual(sessions.map(session => ({
-			group: reloaded.getGroupOfSession(session.sessionId),
-			explicitlyUngrouped: reloaded.isExplicitlyUngrouped(session.sessionId),
-		})), [
-			{ group: undefined, explicitlyUngrouped: false },
-			{ group: undefined, explicitlyUngrouped: true },
-			{ group: undefined, explicitlyUngrouped: true },
-		]);
+		assert.deepStrictEqual(
+			sessions.map(session => ({
+				group: reloaded.getGroupOfSession(session.sessionId),
+				explicitlyUngrouped: reloaded.isExplicitlyUngrouped(session.sessionId)
+			})),
+			[
+				{ group: undefined, explicitlyUngrouped: false },
+				{ group: undefined, explicitlyUngrouped: true },
+				{ group: undefined, explicitlyUngrouped: true }
+			]
+		);
 	});
 
 	test('membership survives a session being evicted from the provider list', () => {
@@ -720,13 +804,16 @@ suite('SessionGroupsService', () => {
 		// the user's grouping.
 		sessionsChangedEmitter.fire({ added: [], removed: [session], changed: [] });
 
-		assert.deepStrictEqual({
-			membership: service.getGroupOfSession('s1'),
-			remainingMembers: service.getSessionIdsInGroup(a.id).sort(),
-		}, {
-			membership: a.id,
-			remainingMembers: ['s1', 's2'],
-		});
+		assert.deepStrictEqual(
+			{
+				membership: service.getGroupOfSession('s1'),
+				remainingMembers: service.getSessionIdsInGroup(a.id).sort()
+			},
+			{
+				membership: a.id,
+				remainingMembers: ['s1', 's2']
+			}
+		);
 	});
 
 	test('archiving the last member leaves an empty group', () => {
@@ -734,15 +821,18 @@ suite('SessionGroupsService', () => {
 
 		sessionArchivedEmitter.fire(createSession('s1'));
 
-		assert.deepStrictEqual({
-			archivedMembership: service.getGroupOfSession('s1'),
-			groupName: service.getGroup(a.id)?.name,
-			remainingMembers: service.getSessionIdsInGroup(a.id),
-		}, {
-			archivedMembership: undefined,
-			groupName: 'A',
-			remainingMembers: [],
-		});
+		assert.deepStrictEqual(
+			{
+				archivedMembership: service.getGroupOfSession('s1'),
+				groupName: service.getGroup(a.id)?.name,
+				remainingMembers: service.getSessionIdsInGroup(a.id)
+			},
+			{
+				archivedMembership: undefined,
+				groupName: 'A',
+				remainingMembers: []
+			}
+		);
 	});
 
 	test('restoring an archived session does not restore its group membership', () => {
@@ -752,13 +842,16 @@ suite('SessionGroupsService', () => {
 		sessionArchivedEmitter.fire(session);
 		sessionUnarchivedEmitter.fire(session);
 
-		assert.deepStrictEqual({
-			membership: service.getGroupOfSession('s1'),
-			remainingMembers: service.getSessionIdsInGroup(a.id),
-		}, {
-			membership: undefined,
-			remainingMembers: [],
-		});
+		assert.deepStrictEqual(
+			{
+				membership: service.getGroupOfSession('s1'),
+				remainingMembers: service.getSessionIdsInGroup(a.id)
+			},
+			{
+				membership: undefined,
+				remainingMembers: []
+			}
+		);
 	});
 
 	test('membership is cleaned up when a provider reports an archived session', () => {
@@ -767,13 +860,16 @@ suite('SessionGroupsService', () => {
 
 		sessionsChangedEmitter.fire({ added: [], removed: [], changed: [session] });
 
-		assert.deepStrictEqual({
-			archivedMembership: service.getGroupOfSession('s1'),
-			remainingMembers: service.getSessionIdsInGroup(a.id),
-		}, {
-			archivedMembership: undefined,
-			remainingMembers: ['s2'],
-		});
+		assert.deepStrictEqual(
+			{
+				archivedMembership: service.getGroupOfSession('s1'),
+				remainingMembers: service.getSessionIdsInGroup(a.id)
+			},
+			{
+				archivedMembership: undefined,
+				remainingMembers: ['s2']
+			}
+		);
 	});
 
 	test('membership is cleaned up when a provider adds an archived session', () => {
@@ -782,13 +878,16 @@ suite('SessionGroupsService', () => {
 
 		sessionsChangedEmitter.fire({ added: [session], removed: [], changed: [] });
 
-		assert.deepStrictEqual({
-			archivedMembership: service.getGroupOfSession('s1'),
-			remainingMembers: service.getSessionIdsInGroup(a.id),
-		}, {
-			archivedMembership: undefined,
-			remainingMembers: ['s2'],
-		});
+		assert.deepStrictEqual(
+			{
+				archivedMembership: service.getGroupOfSession('s1'),
+				remainingMembers: service.getSessionIdsInGroup(a.id)
+			},
+			{
+				archivedMembership: undefined,
+				remainingMembers: ['s2']
+			}
+		);
 	});
 
 	test('persisted archived membership is cleaned up when the service loads', () => {
@@ -797,13 +896,16 @@ suite('SessionGroupsService', () => {
 
 		const reloaded = disposables.add(instantiationService.createInstance(SessionGroupsService));
 
-		assert.deepStrictEqual({
-			archivedMembership: reloaded.getGroupOfSession('s1'),
-			remainingMembers: reloaded.getSessionIdsInGroup(a.id),
-		}, {
-			archivedMembership: undefined,
-			remainingMembers: ['s2'],
-		});
+		assert.deepStrictEqual(
+			{
+				archivedMembership: reloaded.getGroupOfSession('s1'),
+				remainingMembers: reloaded.getSessionIdsInGroup(a.id)
+			},
+			{
+				archivedMembership: undefined,
+				remainingMembers: ['s2']
+			}
+		);
 	});
 
 	test('empty groups persist until explicitly deleted', () => {
@@ -812,7 +914,13 @@ suite('SessionGroupsService', () => {
 		}
 
 		const reloaded = disposables.add(instantiationService.createInstance(SessionGroupsService));
-		assert.deepStrictEqual(reloaded.getGroups().map(group => group.name).sort(), ['1', '2', '3', '4']);
+		assert.deepStrictEqual(
+			reloaded
+				.getGroups()
+				.map(group => group.name)
+				.sort(),
+			['1', '2', '3', '4']
+		);
 	});
 
 	test('state persists across reload', () => {
@@ -825,21 +933,29 @@ suite('SessionGroupsService', () => {
 	});
 
 	test('loads pre-feature group state without explicit ungrouped data', () => {
-		storageService.store('sessionsListControl.localGroups', JSON.stringify({
-			groups: [{ id: 'legacy-group', name: 'Legacy', createdAt: 1 }],
-			membership: { s1: 'legacy-group' },
-		}), StorageScope.APPLICATION, StorageTarget.MACHINE);
+		storageService.store(
+			'sessionsListControl.localGroups',
+			JSON.stringify({
+				groups: [{ id: 'legacy-group', name: 'Legacy', createdAt: 1 }],
+				membership: { s1: 'legacy-group' }
+			}),
+			StorageScope.APPLICATION,
+			StorageTarget.MACHINE
+		);
 
 		service.dispose();
 		service = disposables.add(instantiationService.createInstance(SessionGroupsService));
 
-		assert.deepStrictEqual({
-			group: service.getGroup('legacy-group')?.name,
-			membership: service.getGroupOfSession('s1'),
-		}, {
-			group: 'Legacy',
-			membership: 'legacy-group',
-		});
+		assert.deepStrictEqual(
+			{
+				group: service.getGroup('legacy-group')?.name,
+				membership: service.getGroupOfSession('s1')
+			},
+			{
+				group: 'Legacy',
+				membership: 'legacy-group'
+			}
+		);
 	});
 
 	/** The groups and top-level order services of a device whose storage is `deviceStorage`, as a window loads them. */
@@ -864,11 +980,16 @@ suite('SessionGroupsService', () => {
 		// An older build stored that the archived session left its group, without any groups, and each load stores it again.
 		// Neither is state the user made, so neither stops adopting the synced state.
 		sessions = [createSession('archived', true)];
-		deviceStorage.store('sessionsListControl.groups', JSON.stringify({ groups: [], membership: {}, explicitlyUngroupedSessionIds: ['archived'] }), StorageScope.PROFILE, StorageTarget.USER);
+		deviceStorage.store(
+			'sessionsListControl.groups',
+			JSON.stringify({ groups: [], membership: {}, explicitlyUngroupedSessionIds: ['archived'] }),
+			StorageScope.PROFILE,
+			StorageTarget.USER
+		);
 		const describeDevice = ({ groups, order }: ReturnType<typeof loadDevice>) => ({
 			group: groups.getGroupOfSession('s1'),
 			order: order.resolveOrder(['group:work', 'workspace:vscode']),
-			onDevice: deviceStorage.keys(StorageScope.APPLICATION, StorageTarget.MACHINE).sort(),
+			onDevice: deviceStorage.keys(StorageScope.APPLICATION, StorageTarget.MACHINE).sort()
 		});
 
 		const beforeSync = describeDevice(loadDevice(deviceStorage));
@@ -879,25 +1000,40 @@ suite('SessionGroupsService', () => {
 		adopted.order.retain([]);
 		const afterDeleting = describeDevice(loadDevice(deviceStorage));
 
-		assert.deepStrictEqual({
-			beforeSync,
-			afterSync,
-			afterDeleting,
-			synced: [deviceStorage.get('sessionsListControl.groups', StorageScope.PROFILE), deviceStorage.get('sessionsListControl.sectionOrder', StorageScope.PROFILE)],
-		}, {
-			beforeSync: { group: undefined, order: ['group:work', 'workspace:vscode'], onDevice: ['sessionsListControl.localGroups.bookkeeping'] },
-			afterSync: {
-				group: 'work',
-				order: ['workspace:vscode', 'group:work'],
-				onDevice: ['sessionsListControl.localGroups', 'sessionsListControl.localGroups.ownedByDevice', 'sessionsListControl.localSectionOrder', 'sessionsListControl.localSectionOrder.ownedByDevice'],
+		assert.deepStrictEqual(
+			{
+				beforeSync,
+				afterSync,
+				afterDeleting,
+				synced: [
+					deviceStorage.get('sessionsListControl.groups', StorageScope.PROFILE),
+					deviceStorage.get('sessionsListControl.sectionOrder', StorageScope.PROFILE)
+				]
 			},
-			afterDeleting: {
-				group: undefined,
-				order: ['group:work', 'workspace:vscode'],
-				onDevice: ['sessionsListControl.localGroups', 'sessionsListControl.localGroups.ownedByDevice', 'sessionsListControl.localSectionOrder.ownedByDevice'],
-			},
-			synced: [syncedGroups, syncedOrder],
-		});
+			{
+				beforeSync: { group: undefined, order: ['group:work', 'workspace:vscode'], onDevice: ['sessionsListControl.localGroups.bookkeeping'] },
+				afterSync: {
+					group: 'work',
+					order: ['workspace:vscode', 'group:work'],
+					onDevice: [
+						'sessionsListControl.localGroups',
+						'sessionsListControl.localGroups.ownedByDevice',
+						'sessionsListControl.localSectionOrder',
+						'sessionsListControl.localSectionOrder.ownedByDevice'
+					]
+				},
+				afterDeleting: {
+					group: undefined,
+					order: ['group:work', 'workspace:vscode'],
+					onDevice: [
+						'sessionsListControl.localGroups',
+						'sessionsListControl.localGroups.ownedByDevice',
+						'sessionsListControl.localSectionOrder.ownedByDevice'
+					]
+				},
+				synced: [syncedGroups, syncedOrder]
+			}
+		);
 	});
 
 	test('keeps the groups this device made before Settings Sync downloads the roamed ones', () => {
@@ -905,27 +1041,50 @@ suite('SessionGroupsService', () => {
 		loadDevice(deviceStorage).groups.createGroup('Local');
 		downloadSyncedState(deviceStorage);
 
-		assert.deepStrictEqual(loadDevice(deviceStorage).groups.getGroups().map(group => group.name), ['Local']);
+		assert.deepStrictEqual(
+			loadDevice(deviceStorage)
+				.groups.getGroups()
+				.map(group => group.name),
+			['Local']
+		);
 	});
 
-	test('every window shares the groups and top-level order, into which each profile\'s groups and order are merged once', () => {
+	test(`every window shares the groups and top-level order, into which each profile's groups and order are merged once`, () => {
 		const deviceStorage = disposables.add(new InMemoryStorageService());
 		// The default profile's storage is the application's, where an older build kept the default profile's groups.
-		deviceStorage.store('sessionsListControl.localGroups', JSON.stringify({ groups: [{ id: 'Default', name: 'Default', createdAt: 1 }], membership: { s2: 'Default' } }), StorageScope.APPLICATION, StorageTarget.MACHINE);
+		deviceStorage.store(
+			'sessionsListControl.localGroups',
+			JSON.stringify({ groups: [{ id: 'Default', name: 'Default', createdAt: 1 }], membership: { s2: 'Default' } }),
+			StorageScope.APPLICATION,
+			StorageTarget.MACHINE
+		);
 		deviceStorage.store('sessionsListControl.localGroups.ownedByDevice', true, StorageScope.APPLICATION, StorageTarget.MACHINE);
 		/** Starts a window of a profile whose older build kept a group `groupName` with session s1, ordered after `sectionId`. */
 		const loadProfileWindow = (groupName: string, sectionId: string) => {
 			for (const key of ['sessionsListControl.localGroups.mergedIntoApplication', 'sessionsListControl.localSectionOrder.mergedIntoApplication']) {
 				deviceStorage.remove(key, StorageScope.PROFILE);
 			}
-			deviceStorage.store('sessionsListControl.localGroups', JSON.stringify({ groups: [{ id: groupName, name: groupName, createdAt: 2 }], membership: { s1: groupName } }), StorageScope.PROFILE, StorageTarget.MACHINE);
-			deviceStorage.store('sessionsListControl.localSectionOrder', JSON.stringify({ order: [sectionId, `group:${groupName}`], promoted: [] }), StorageScope.PROFILE, StorageTarget.MACHINE);
+			deviceStorage.store(
+				'sessionsListControl.localGroups',
+				JSON.stringify({ groups: [{ id: groupName, name: groupName, createdAt: 2 }], membership: { s1: groupName } }),
+				StorageScope.PROFILE,
+				StorageTarget.MACHINE
+			);
+			deviceStorage.store(
+				'sessionsListControl.localSectionOrder',
+				JSON.stringify({ order: [sectionId, `group:${groupName}`], promoted: [] }),
+				StorageScope.PROFILE,
+				StorageTarget.MACHINE
+			);
 			return loadDevice(deviceStorage);
 		};
 		const describeWindow = ({ groups, order }: ReturnType<typeof loadDevice>) => ({
-			groups: groups.getGroups().map(group => group.name).sort(),
+			groups: groups
+				.getGroups()
+				.map(group => group.name)
+				.sort(),
 			membership: ['s1', 's2'].map(sessionId => groups.getGroupOfSession(sessionId)),
-			order: order.capturePositions([]).order,
+			order: order.capturePositions([]).order
 		});
 
 		const agents = describeWindow(loadProfileWindow('Agents', 'workspace:vscode'));
@@ -933,38 +1092,87 @@ suite('SessionGroupsService', () => {
 		// A later window of the same profile does not merge its older state again.
 		const reloaded = describeWindow(loadDevice(deviceStorage));
 
-		assert.deepStrictEqual({ agents, other, reloaded }, {
-			agents: { groups: ['Agents', 'Default'], membership: ['Agents', 'Default'], order: ['workspace:vscode', 'group:Agents'] },
-			other: { groups: ['Agents', 'Default', 'Other'], membership: ['Agents', 'Default'], order: ['workspace:vscode', 'group:Agents', 'group:Other'] },
-			reloaded: { groups: ['Agents', 'Default', 'Other'], membership: ['Agents', 'Default'], order: ['workspace:vscode', 'group:Agents', 'group:Other'] },
-		});
+		assert.deepStrictEqual(
+			{ agents, other, reloaded },
+			{
+				agents: { groups: ['Agents', 'Default'], membership: ['Agents', 'Default'], order: ['workspace:vscode', 'group:Agents'] },
+				other: {
+					groups: ['Agents', 'Default', 'Other'],
+					membership: ['Agents', 'Default'],
+					order: ['workspace:vscode', 'group:Agents', 'group:Other']
+				},
+				reloaded: {
+					groups: ['Agents', 'Default', 'Other'],
+					membership: ['Agents', 'Default'],
+					order: ['workspace:vscode', 'group:Agents', 'group:Other']
+				}
+			}
+		);
 	});
 
 	test('an editor window reads the shared groups and order only, and adopts no older state', () => {
 		const deviceStorage = disposables.add(new InMemoryStorageService());
-		deviceStorage.store('sessionsListControl.localGroups', JSON.stringify({ groups: [{ id: 'shared', name: 'Shared', createdAt: 1 }], membership: {} }), StorageScope.APPLICATION, StorageTarget.MACHINE);
+		deviceStorage.store(
+			'sessionsListControl.localGroups',
+			JSON.stringify({ groups: [{ id: 'shared', name: 'Shared', createdAt: 1 }], membership: {} }),
+			StorageScope.APPLICATION,
+			StorageTarget.MACHINE
+		);
 		deviceStorage.store('sessionsListControl.localGroups.ownedByDevice', true, StorageScope.APPLICATION, StorageTarget.MACHINE);
-		deviceStorage.store('sessionsListControl.localGroups', JSON.stringify({ groups: [{ id: 'profile', name: 'Profile', createdAt: 2 }], membership: {} }), StorageScope.PROFILE, StorageTarget.MACHINE);
-		deviceStorage.store('sessionsListControl.localSectionOrder', JSON.stringify({ order: ['workspace:vscode'], promoted: [] }), StorageScope.PROFILE, StorageTarget.MACHINE);
-		deviceStorage.store('sessionsListControl.sectionOrder', JSON.stringify({ order: ['workspace:synced'], promoted: [] }), StorageScope.PROFILE, StorageTarget.USER);
+		deviceStorage.store(
+			'sessionsListControl.localGroups',
+			JSON.stringify({ groups: [{ id: 'profile', name: 'Profile', createdAt: 2 }], membership: {} }),
+			StorageScope.PROFILE,
+			StorageTarget.MACHINE
+		);
+		deviceStorage.store(
+			'sessionsListControl.localSectionOrder',
+			JSON.stringify({ order: ['workspace:vscode'], promoted: [] }),
+			StorageScope.PROFILE,
+			StorageTarget.MACHINE
+		);
+		deviceStorage.store(
+			'sessionsListControl.sectionOrder',
+			JSON.stringify({ order: ['workspace:synced'], promoted: [] }),
+			StorageScope.PROFILE,
+			StorageTarget.USER
+		);
 		instantiationService.stub(IWorkbenchEnvironmentService, upcastPartial<IWorkbenchEnvironmentService>({ isSessionsWindow: false }));
 		const { groups, order } = loadDevice(deviceStorage);
 
-		assert.deepStrictEqual({
-			groups: groups.getGroups().map(group => group.name),
-			order: order.capturePositions([]).order,
-			merged: deviceStorage.getBoolean('sessionsListControl.localGroups.mergedIntoApplication', StorageScope.PROFILE, false),
-		}, { groups: ['Shared'], order: [], merged: false });
+		assert.deepStrictEqual(
+			{
+				groups: groups.getGroups().map(group => group.name),
+				order: order.capturePositions([]).order,
+				merged: deviceStorage.getBoolean('sessionsListControl.localGroups.mergedIntoApplication', StorageScope.PROFILE, false)
+			},
+			{ groups: ['Shared'], order: [], merged: false }
+		);
 	});
 
 	test('merges older profile state without adopting what the profile deleted, without losing bookkeeping, and skipping malformed groups', () => {
 		const deviceStorage = disposables.add(new InMemoryStorageService());
 		// The profile's older build adopted the synced groups and deleted them, which its ownership records.
-		deviceStorage.store('sessionsListControl.groups', JSON.stringify({ groups: [{ id: 'deleted', name: 'Deleted', createdAt: 1 }], membership: {} }), StorageScope.PROFILE, StorageTarget.USER);
+		deviceStorage.store(
+			'sessionsListControl.groups',
+			JSON.stringify({ groups: [{ id: 'deleted', name: 'Deleted', createdAt: 1 }], membership: {} }),
+			StorageScope.PROFILE,
+			StorageTarget.USER
+		);
 		deviceStorage.store('sessionsListControl.localGroups.ownedByDevice', true, StorageScope.PROFILE, StorageTarget.MACHINE);
 		// Bookkeeping of this build, and of an older default-profile build after a downgrade.
-		deviceStorage.store('sessionsListControl.localGroups.bookkeeping', JSON.stringify({ groups: [], membership: {}, explicitlyUngroupedSessionIds: ['a'] }), StorageScope.APPLICATION, StorageTarget.MACHINE);
-		deviceStorage.store('sessionsListControl.localGroups', JSON.stringify({ groups: [null], membership: {}, explicitlyUngroupedSessionIds: ['b'] }), StorageScope.APPLICATION, StorageTarget.MACHINE);
+		deviceStorage.store(
+			'sessionsListControl.localGroups.bookkeeping',
+			JSON.stringify({ groups: [], membership: {}, explicitlyUngroupedSessionIds: ['a'] }),
+			StorageScope.APPLICATION,
+			StorageTarget.MACHINE
+		);
+		deviceStorage.store(
+			'sessionsListControl.localGroups',
+			JSON.stringify({ groups: [null], membership: {}, explicitlyUngroupedSessionIds: ['b'] }),
+			StorageScope.APPLICATION,
+			StorageTarget.MACHINE
+		);
 		const { groups } = loadDevice(deviceStorage);
 
 		const loaded = ['a', 'b'].map(sessionId => groups.isExplicitlyUngrouped(sessionId));
@@ -972,11 +1180,14 @@ suite('SessionGroupsService', () => {
 		sessionDeletedEmitter.fire(createSession('b'));
 		const reloaded = loadDevice(deviceStorage).groups;
 
-		assert.deepStrictEqual({
-			groups: groups.getGroups().map(group => group.name),
-			loaded,
-			reloaded: ['a', 'b'].map(sessionId => reloaded.isExplicitlyUngrouped(sessionId)),
-		}, { groups: [], loaded: [true, true], reloaded: [true, false] });
+		assert.deepStrictEqual(
+			{
+				groups: groups.getGroups().map(group => group.name),
+				loaded,
+				reloaded: ['a', 'b'].map(sessionId => reloaded.isExplicitlyUngrouped(sessionId))
+			},
+			{ groups: [], loaded: [true, true], reloaded: [true, false] }
+		);
 	});
 
 	test('a window of another profile that adopts synced groups keeps a restored session ungrouped that a window of this profile saw archived', () => {
@@ -988,23 +1199,42 @@ suite('SessionGroupsService', () => {
 		// A window of another profile, which has none of the first profile's state, and where Settings Sync downloads the
 		// groups of a device that grouped the created session.
 		deviceStorage.remove('sessionsListControl.localGroups', StorageScope.PROFILE);
-		deviceStorage.store('sessionsListControl.groups', JSON.stringify({
-			groups: [{ id: 'synced', name: 'Synced', createdAt: 1 }],
-			membership: { creator: 'synced', created: 'synced' },
-		}), StorageScope.PROFILE, StorageTarget.USER);
+		deviceStorage.store(
+			'sessionsListControl.groups',
+			JSON.stringify({
+				groups: [{ id: 'synced', name: 'Synced', createdAt: 1 }],
+				membership: { creator: 'synced', created: 'synced' }
+			}),
+			StorageScope.PROFILE,
+			StorageTarget.USER
+		);
 		const { groups } = loadDevice(deviceStorage);
 
-		assert.deepStrictEqual(['creator', 'created'].map(sessionId => groups.getGroupOfSession(sessionId)), ['synced', undefined]);
+		assert.deepStrictEqual(
+			['creator', 'created'].map(sessionId => groups.getGroupOfSession(sessionId)),
+			['synced', undefined]
+		);
 	});
 
 	test('a window keeps the sessions that another open window left ungrouped before the device has groups', () => {
 		// Another window records that its archived session left its group.
-		storageService.store('sessionsListControl.localGroups.bookkeeping', JSON.stringify({ groups: [], membership: {}, explicitlyUngroupedSessionIds: ['other'] }), StorageScope.APPLICATION, StorageTarget.MACHINE, true);
+		storageService.store(
+			'sessionsListControl.localGroups.bookkeeping',
+			JSON.stringify({ groups: [], membership: {}, explicitlyUngroupedSessionIds: ['other'] }),
+			StorageScope.APPLICATION,
+			StorageTarget.MACHINE,
+			true
+		);
 		const archived = createSession('archived', true);
 		sessions = [archived];
 		sessionsChangedEmitter.fire({ added: [archived], removed: [], changed: [] });
 
-		assert.deepStrictEqual(JSON.parse(storageService.get('sessionsListControl.localGroups.bookkeeping', StorageScope.APPLICATION) ?? '{}').explicitlyUngroupedSessionIds.sort(), ['archived', 'other']);
+		assert.deepStrictEqual(
+			JSON.parse(
+				storageService.get('sessionsListControl.localGroups.bookkeeping', StorageScope.APPLICATION) ?? '{}'
+			).explicitlyUngroupedSessionIds.sort(),
+			['archived', 'other']
+		);
 	});
 
 	test('a window takes the groups and top-level order that another window stores', () => {
@@ -1019,29 +1249,52 @@ suite('SessionGroupsService', () => {
 		// This window still sees s4 archived, which the other window unarchived.
 		sessions = [createSession('s4', true)];
 		// Another window deletes a group, moves sessions, and orders the sections.
-		storageService.store('sessionsListControl.localGroups', JSON.stringify({ groups: [kept], membership: { s1: kept.id, s3: kept.id, s4: kept.id } }), StorageScope.APPLICATION, StorageTarget.MACHINE, true);
-		storageService.store('sessionsListControl.localSectionOrder', JSON.stringify({ order: ['workspace:vscode', getSessionGroupSectionId(kept.id)], promoted: [] }), StorageScope.APPLICATION, StorageTarget.MACHINE, true);
+		storageService.store(
+			'sessionsListControl.localGroups',
+			JSON.stringify({ groups: [kept], membership: { s1: kept.id, s3: kept.id, s4: kept.id } }),
+			StorageScope.APPLICATION,
+			StorageTarget.MACHINE,
+			true
+		);
+		storageService.store(
+			'sessionsListControl.localSectionOrder',
+			JSON.stringify({ order: ['workspace:vscode', getSessionGroupSectionId(kept.id)], promoted: [] }),
+			StorageScope.APPLICATION,
+			StorageTarget.MACHINE,
+			true
+		);
 
-		assert.deepStrictEqual({
-			groups: service.getGroups().map(group => group.name),
-			membership: ['s1', 's2', 's3', 's4'].map(sessionId => service.getGroupOfSession(sessionId)),
-			pending: service.getPendingNewSessionGroup(),
-			events: events.map(event => ({ groupsChanged: event.groupsChanged, membershipChanged: [...event.membershipChanged].sort(), external: event.external })),
-			order: orderService.resolveOrder([getSessionGroupSectionId(kept.id), 'workspace:vscode']),
-			orderChanges,
-		}, {
-			groups: ['Kept'],
-			membership: [kept.id, undefined, kept.id, kept.id],
-			pending: undefined,
-			events: [{ groupsChanged: true, membershipChanged: ['s2', 's3', 's4'], external: true }],
-			order: ['workspace:vscode', getSessionGroupSectionId(kept.id)],
-			orderChanges: 1,
-		});
+		assert.deepStrictEqual(
+			{
+				groups: service.getGroups().map(group => group.name),
+				membership: ['s1', 's2', 's3', 's4'].map(sessionId => service.getGroupOfSession(sessionId)),
+				pending: service.getPendingNewSessionGroup(),
+				events: events.map(event => ({
+					groupsChanged: event.groupsChanged,
+					membershipChanged: [...event.membershipChanged].sort(),
+					external: event.external
+				})),
+				order: orderService.resolveOrder([getSessionGroupSectionId(kept.id), 'workspace:vscode']),
+				orderChanges
+			},
+			{
+				groups: ['Kept'],
+				membership: [kept.id, undefined, kept.id, kept.id],
+				pending: undefined,
+				events: [{ groupsChanged: true, membershipChanged: ['s2', 's3', 's4'], external: true }],
+				order: ['workspace:vscode', getSessionGroupSectionId(kept.id)],
+				orderChanges: 1
+			}
+		);
 	});
 
 	/** Each group's name mapped to its parent's name, or `null` for a top-level group. */
 	function describeNesting(groupsService: SessionGroupsService): Record<string, string | null> {
-		return Object.fromEntries(groupsService.getGroups().map(group => [group.name, group.parentId === undefined ? null : groupsService.getGroup(group.parentId)?.name ?? '(missing)']));
+		return Object.fromEntries(
+			groupsService
+				.getGroups()
+				.map(group => [group.name, group.parentId === undefined ? null : (groupsService.getGroup(group.parentId)?.name ?? '(missing)')])
+		);
 	}
 
 	test('nests groups at any depth, never in themselves or their subgroups, and persists the nesting', () => {
@@ -1057,10 +1310,13 @@ suite('SessionGroupsService', () => {
 		service.moveGroup(hotfixes.id, undefined);
 		const reloaded = disposables.add(instantiationService.createInstance(SessionGroupsService));
 
-		assert.deepStrictEqual({ nesting: describeNesting(service), reloaded: describeNesting(reloaded) }, {
-			nesting: { 'Unknown parent': null, Release: null, Hotfixes: null, Urgent: 'Hotfixes', Triage: 'Urgent' },
-			reloaded: { 'Unknown parent': null, Release: null, Hotfixes: null, Urgent: 'Hotfixes', Triage: 'Urgent' },
-		});
+		assert.deepStrictEqual(
+			{ nesting: describeNesting(service), reloaded: describeNesting(reloaded) },
+			{
+				nesting: { 'Unknown parent': null, Release: null, Hotfixes: null, Urgent: 'Hotfixes', Triage: 'Urgent' },
+				reloaded: { 'Unknown parent': null, Release: null, Hotfixes: null, Urgent: 'Hotfixes', Triage: 'Urgent' }
+			}
+		);
 	});
 
 	/** Replaces the service with one that loads the given groups. */
@@ -1072,7 +1328,10 @@ suite('SessionGroupsService', () => {
 
 	/** The group names in display order, each subgroup indented under its parent. */
 	function outline(groupsService: SessionGroupsService, parentId?: string, indent = ''): string[] {
-		return groupsService.getTree().getSubgroups(parentId).flatMap(group => [`${indent}${group.name}`, ...outline(groupsService, group.id, `${indent}  `)]);
+		return groupsService
+			.getTree()
+			.getSubgroups(parentId)
+			.flatMap(group => [`${indent}${group.name}`, ...outline(groupsService, group.id, `${indent}  `)]);
 	}
 
 	test('places a moved group next to a sibling or first among its new siblings, without reordering other groups, and persists the order', () => {
@@ -1082,27 +1341,33 @@ suite('SessionGroupsService', () => {
 			{ id: 'hotfixes', name: 'Hotfixes', createdAt: 3, parentId: 'release' },
 			{ id: 'urgent', name: 'Urgent', createdAt: 4, parentId: 'release' },
 			{ id: 'other', name: 'Other', createdAt: 5 },
-			{ id: 'triage', name: 'Triage', createdAt: 6 },
+			{ id: 'triage', name: 'Triage', createdAt: 6 }
 		]);
 		let events = 0;
-		disposables.add(service.onDidChange(e => events += e.groupsChanged ? 1 : 0));
+		disposables.add(service.onDidChange(e => (events += e.groupsChanged ? 1 : 0)));
 		const byDefault = outline(service);
 
 		service.moveGroup('docs', 'release', { siblingId: 'urgent', position: 'before' });
 		service.moveGroup('docs', 'release', { siblingId: 'urgent', position: 'before' });
 		// The sessions list moves Release to the top of its top-level headers.
-		const topLevelIds = service.getTree().getSubgroups(undefined).map(group => getSessionGroupSectionId(group.id));
+		const topLevelIds = service
+			.getTree()
+			.getSubgroups(undefined)
+			.map(group => getSessionGroupSectionId(group.id));
 		orderService.reorder(topLevelIds, getSessionGroupSectionId('release'), getSessionGroupSectionId('triage'), 'before');
 		service.moveGroup('triage', 'release', { siblingId: 'urgent', position: 'after' });
 		service.moveGroup('hotfixes', 'urgent');
 		const reloaded = disposables.add(instantiationService.createInstance(SessionGroupsService));
 
-		assert.deepStrictEqual({ byDefault, moved: outline(service), events, reloaded: outline(reloaded) }, {
-			byDefault: ['Triage', 'Other', 'Release', '  Urgent', '  Hotfixes', '  Docs'],
-			moved: ['Release', '  Docs', '  Urgent', '    Hotfixes', '  Triage', 'Other'],
-			events: 3,
-			reloaded: ['Release', '  Docs', '  Urgent', '    Hotfixes', '  Triage', 'Other'],
-		});
+		assert.deepStrictEqual(
+			{ byDefault, moved: outline(service), events, reloaded: outline(reloaded) },
+			{
+				byDefault: ['Triage', 'Other', 'Release', '  Urgent', '  Hotfixes', '  Docs'],
+				moved: ['Release', '  Docs', '  Urgent', '    Hotfixes', '  Triage', 'Other'],
+				events: 3,
+				reloaded: ['Release', '  Docs', '  Urgent', '    Hotfixes', '  Triage', 'Other']
+			}
+		);
 	});
 
 	test('restoring deleted groups restores their order among their siblings', () => {
@@ -1112,7 +1377,7 @@ suite('SessionGroupsService', () => {
 			{ id: 'hotfixes', name: 'Hotfixes', createdAt: 3, parentId: 'release' },
 			{ id: 'urgent', name: 'Urgent', createdAt: 4, parentId: 'release' },
 			{ id: 'a', name: 'A', createdAt: 5, parentId: 'urgent' },
-			{ id: 'b', name: 'B', createdAt: 6, parentId: 'urgent' },
+			{ id: 'b', name: 'B', createdAt: 6, parentId: 'urgent' }
 		]);
 		service.moveGroup('docs', 'release', { siblingId: 'urgent', position: 'after' });
 		service.moveGroup('a', 'urgent', { siblingId: 'b', position: 'before' });
@@ -1123,10 +1388,13 @@ suite('SessionGroupsService', () => {
 		service.moveGroup('hotfixes', 'release', { siblingId: 'docs', position: 'before' });
 		service.restoreGroups(deleted);
 
-		assert.deepStrictEqual({ beforeDelete, restored: outline(service) }, {
-			beforeDelete: ['Release', '  Urgent', '    A', '    B', '  Docs', '  Hotfixes'],
-			restored: ['Release', '  Urgent', '    A', '    B', '  Hotfixes', '  Docs'],
-		});
+		assert.deepStrictEqual(
+			{ beforeDelete, restored: outline(service) },
+			{
+				beforeDelete: ['Release', '  Urgent', '    A', '    B', '  Docs', '  Hotfixes'],
+				restored: ['Release', '  Urgent', '    A', '    B', '  Hotfixes', '  Docs']
+			}
+		);
 	});
 
 	test('persists grouping sections and subgroups in one child order without changing session memberships', () => {
@@ -1139,15 +1407,18 @@ suite('SessionGroupsService', () => {
 		const reloaded = disposables.add(instantiationService.createInstance(SessionGroupsService));
 		const state = (groups: SessionGroupsService) => ({
 			children: groups.getChildIds(parent.id),
-			subgroups: groups.getTree().getSubgroups(parent.id).map(group => group.id),
+			subgroups: groups
+				.getTree()
+				.getSubgroups(parent.id)
+				.map(group => group.id),
 			parents: ['workspace:Alpha', 'repository:microsoft/vscode', 'environment:local'].map(id => groups.getGroupOfSection(id)),
-			sessions: groups.getSessionIdsInGroup(parent.id),
+			sessions: groups.getSessionIdsInGroup(parent.id)
 		});
 		const expected = {
 			children: ['repository:microsoft/vscode', child.id, 'workspace:Alpha', 'environment:local'],
 			subgroups: [child.id],
 			parents: [parent.id, parent.id, parent.id],
-			sessions: [],
+			sessions: []
 		};
 
 		assert.deepStrictEqual({ current: state(service), reloaded: state(reloaded) }, { current: expected, reloaded: expected });
@@ -1168,27 +1439,31 @@ suite('SessionGroupsService', () => {
 		service.renameSection('workspace:unplaced', 'workspace:other');
 		const reloaded = disposables.add(instantiationService.createInstance(SessionGroupsService));
 
-		assert.deepStrictEqual({
-			children: reloaded.getChildIds(parent.id),
-			parents: ['workspace:old', 'workspace:new', 'workspace:former', 'workspace:placed'].map(id => reloaded.getGroupOfSection(id)),
-			events: events.map(e => e.groupsChanged),
-		}, {
-			// In the place the former id had
-			children: ['workspace:z', 'workspace:new', 'workspace:a'],
-			parents: [undefined, parent.id, undefined, other.id],
-			events: [false, false],
-		});
+		assert.deepStrictEqual(
+			{
+				children: reloaded.getChildIds(parent.id),
+				parents: ['workspace:old', 'workspace:new', 'workspace:former', 'workspace:placed'].map(id => reloaded.getGroupOfSection(id)),
+				events: events.map(e => e.groupsChanged)
+			},
+			{
+				// In the place the former id had
+				children: ['workspace:z', 'workspace:new', 'workspace:a'],
+				parents: [undefined, parent.id, undefined, other.id],
+				events: [false, false]
+			}
+		);
 	});
 
 	test('refreshes indexed child lookups after group and section changes', () => {
 		loadGroups([
 			{ id: 'first', name: 'First', createdAt: 1 },
-			{ id: 'second', name: 'Second', createdAt: 2 },
+			{ id: 'second', name: 'Second', createdAt: 2 }
 		]);
-		const state = (groups = service) => ['first', 'second'].map(id => ({
-			children: groups.getChildIds(id),
-			sections: groups.getSectionIdsInGroup(id),
-		}));
+		const state = (groups = service) =>
+			['first', 'second'].map(id => ({
+				children: groups.getChildIds(id),
+				sections: groups.getSectionIdsInGroup(id)
+			}));
 		const empty = state();
 		const child = service.createGroup('Child', [], 'first');
 		service.moveSection('workspace:Alpha', 'first');
@@ -1204,20 +1479,26 @@ suite('SessionGroupsService', () => {
 		const reloaded = disposables.add(instantiationService.createInstance(SessionGroupsService));
 		const expectedRestored = [
 			{ children: ['environment:local'], sections: ['environment:local'] },
-			{ children: ['workspace:Alpha', child.id], sections: ['workspace:Alpha'] },
+			{ children: ['workspace:Alpha', child.id], sections: ['workspace:Alpha'] }
 		];
 
-		assert.deepStrictEqual({ empty, created, moved, removed, restored, reloaded: state(reloaded) }, {
-			empty: [{ children: [], sections: [] }, { children: [], sections: [] }],
-			created: [
-				{ children: ['environment:local', 'workspace:Alpha', child.id], sections: ['workspace:Alpha', 'environment:local'] },
-				{ children: [], sections: [] },
-			],
-			moved: expectedRestored,
-			removed: [{ children: [], sections: [] }, expectedRestored[1]],
-			restored: expectedRestored,
-			reloaded: expectedRestored,
-		});
+		assert.deepStrictEqual(
+			{ empty, created, moved, removed, restored, reloaded: state(reloaded) },
+			{
+				empty: [
+					{ children: [], sections: [] },
+					{ children: [], sections: [] }
+				],
+				created: [
+					{ children: ['environment:local', 'workspace:Alpha', child.id], sections: ['workspace:Alpha', 'environment:local'] },
+					{ children: [], sections: [] }
+				],
+				moved: expectedRestored,
+				removed: [{ children: [], sections: [] }, expectedRestored[1]],
+				restored: expectedRestored,
+				reloaded: expectedRestored
+			}
+		);
 	});
 
 	test('moves sections between groups and back to the top level, rejecting missing parents', () => {
@@ -1230,11 +1511,14 @@ suite('SessionGroupsService', () => {
 		service.moveSection('workspace:Alpha', undefined);
 		const reloaded = disposables.add(instantiationService.createInstance(SessionGroupsService));
 
-		assert.deepStrictEqual({ moved, removed: service.getGroupOfSection('workspace:Alpha'), reloaded: reloaded.getGroupOfSection('workspace:Alpha') }, {
-			moved: { parent: second.id, first: [], second: ['workspace:Alpha'] },
-			removed: undefined,
-			reloaded: undefined,
-		});
+		assert.deepStrictEqual(
+			{ moved, removed: service.getGroupOfSection('workspace:Alpha'), reloaded: reloaded.getGroupOfSection('workspace:Alpha') },
+			{
+				moved: { parent: second.id, first: [], second: ['workspace:Alpha'] },
+				removed: undefined,
+				reloaded: undefined
+			}
+		);
 	});
 
 	test('projects group ordering from mixed child ordering without treating sections as subgroups', () => {
@@ -1242,7 +1526,7 @@ suite('SessionGroupsService', () => {
 			{ id: 'parent', name: 'Parent', createdAt: 1 },
 			{ id: 'a', name: 'A', createdAt: 2, parentId: 'parent' },
 			{ id: 'b', name: 'B', createdAt: 3, parentId: 'parent' },
-			{ id: 'c', name: 'C', createdAt: 4, parentId: 'parent' },
+			{ id: 'c', name: 'C', createdAt: 4, parentId: 'parent' }
 		]);
 		service.moveSection('workspace:Alpha', 'parent', { siblingId: 'b', position: 'after' });
 		service.moveSection('environment:local', 'parent', { siblingId: 'c', position: 'before' });
@@ -1250,7 +1534,10 @@ suite('SessionGroupsService', () => {
 		const reloaded = disposables.add(instantiationService.createInstance(SessionGroupsService));
 		const state = (groups: SessionGroupsService) => ({
 			children: groups.getChildIds('parent'),
-			subgroups: groups.getTree().getSubgroups('parent').map(group => group.id),
+			subgroups: groups
+				.getTree()
+				.getSubgroups('parent')
+				.map(group => group.id)
 		});
 		const expected = { children: ['a', 'environment:local', 'c', 'b', 'workspace:Alpha'], subgroups: ['a', 'c', 'b'] };
 
@@ -1271,15 +1558,18 @@ suite('SessionGroupsService', () => {
 		service.restoreGroups(deleted);
 		const reloaded = disposables.add(instantiationService.createInstance(SessionGroupsService));
 
-		assert.deepStrictEqual({
-			released,
-			restored: ids.map(id => service.getGroupOfSection(id)),
-			reloaded: ids.map(id => reloaded.getGroupOfSection(id)),
-		}, {
-			released: [undefined, undefined, undefined],
-			restored: [other.id, child.id, parent.id],
-			reloaded: [other.id, child.id, parent.id],
-		});
+		assert.deepStrictEqual(
+			{
+				released,
+				restored: ids.map(id => service.getGroupOfSection(id)),
+				reloaded: ids.map(id => reloaded.getGroupOfSection(id))
+			},
+			{
+				released: [undefined, undefined, undefined],
+				restored: [other.id, child.id, parent.id],
+				reloaded: [other.id, child.id, parent.id]
+			}
+		);
 	});
 
 	test('deleting a group deletes its subgroups, and restoring them restores the memberships that are still free', () => {
@@ -1288,7 +1578,10 @@ suite('SessionGroupsService', () => {
 		const hotfixes = service.createGroup('Hotfixes', ['s2', 's3'], release.id);
 		service.createGroup('Urgent', ['s4'], hotfixes.id);
 		const other = service.createGroup('Other');
-		const membership = () => Object.fromEntries(sessions.map(session => [session.sessionId, service.getGroup(service.getGroupOfSession(session.sessionId) ?? '')?.name ?? null]));
+		const membership = () =>
+			Object.fromEntries(
+				sessions.map(session => [session.sessionId, service.getGroup(service.getGroupOfSession(session.sessionId) ?? '')?.name ?? null])
+			);
 
 		const deleted = service.deleteGroup(release.id)!;
 		const afterDelete = { nesting: describeNesting(service), membership: membership() };
@@ -1297,18 +1590,21 @@ suite('SessionGroupsService', () => {
 		sessions[2] = createSession('s3', true);
 		service.restoreGroups(deleted);
 
-		assert.deepStrictEqual({
-			deleted: deleted.groups.map(group => group.name),
-			afterDelete,
-			restored: { nesting: describeNesting(service), membership: membership() },
-		}, {
-			deleted: ['Release', 'Hotfixes', 'Urgent'],
-			afterDelete: { nesting: { Other: null }, membership: { s1: null, s2: null, s3: null, s4: null } },
-			restored: {
-				nesting: { Other: null, Urgent: 'Hotfixes', Hotfixes: 'Release', Release: null },
-				membership: { s1: 'Release', s2: 'Other', s3: null, s4: 'Urgent' },
+		assert.deepStrictEqual(
+			{
+				deleted: deleted.groups.map(group => group.name),
+				afterDelete,
+				restored: { nesting: describeNesting(service), membership: membership() }
 			},
-		});
+			{
+				deleted: ['Release', 'Hotfixes', 'Urgent'],
+				afterDelete: { nesting: { Other: null }, membership: { s1: null, s2: null, s3: null, s4: null } },
+				restored: {
+					nesting: { Other: null, Urgent: 'Hotfixes', Hotfixes: 'Release', Release: null },
+					membership: { s1: 'Release', s2: 'Other', s3: null, s4: 'Urgent' }
+				}
+			}
+		);
 	});
 
 	test('a restored group whose parent was deleted since becomes a top-level group', () => {
@@ -1323,16 +1619,21 @@ suite('SessionGroupsService', () => {
 	});
 
 	test('loading makes groups whose stored parent is missing or loops back top-level groups', () => {
-		storageService.store('sessionsListControl.localGroups', JSON.stringify({
-			groups: [
-				{ id: 'orphan', name: 'Orphan', createdAt: 1, parentId: 'missing' },
-				{ id: 'a', name: 'A', createdAt: 2, parentId: 'b' },
-				{ id: 'b', name: 'B', createdAt: 3, parentId: 'a' },
-				{ id: 'self', name: 'Self', createdAt: 4, parentId: 'self' },
-				{ id: 'child', name: 'Child', createdAt: 5, parentId: 'a' },
-			],
-			membership: {},
-		}), StorageScope.APPLICATION, StorageTarget.MACHINE);
+		storageService.store(
+			'sessionsListControl.localGroups',
+			JSON.stringify({
+				groups: [
+					{ id: 'orphan', name: 'Orphan', createdAt: 1, parentId: 'missing' },
+					{ id: 'a', name: 'A', createdAt: 2, parentId: 'b' },
+					{ id: 'b', name: 'B', createdAt: 3, parentId: 'a' },
+					{ id: 'self', name: 'Self', createdAt: 4, parentId: 'self' },
+					{ id: 'child', name: 'Child', createdAt: 5, parentId: 'a' }
+				],
+				membership: {}
+			}),
+			StorageScope.APPLICATION,
+			StorageTarget.MACHINE
+		);
 
 		service.dispose();
 		service = disposables.add(instantiationService.createInstance(SessionGroupsService));
@@ -1344,18 +1645,21 @@ suite('SessionGroupsService', () => {
 		const tree = new SessionGroupTree([
 			{ id: 'a', name: 'A', createdAt: 1, parentId: 'b' },
 			{ id: 'b', name: 'B', createdAt: 2, parentId: 'a' },
-			{ id: 'top', name: 'Top', createdAt: 3 },
+			{ id: 'top', name: 'Top', createdAt: 3 }
 		]);
 
-		assert.deepStrictEqual({
-			topLevel: tree.getSubgroups(undefined).map(group => group.id),
-			path: tree.getPath('a').map(group => group.id),
-			subtree: tree.getSubtree('a').map(group => group.id),
-		}, {
-			topLevel: ['top'],
-			path: ['b', 'a'],
-			subtree: ['a', 'b'],
-		});
+		assert.deepStrictEqual(
+			{
+				topLevel: tree.getSubgroups(undefined).map(group => group.id),
+				path: tree.getPath('a').map(group => group.id),
+				subtree: tree.getSubtree('a').map(group => group.id)
+			},
+			{
+				topLevel: ['top'],
+				path: ['b', 'a'],
+				subtree: ['a', 'b']
+			}
+		);
 	});
 
 	test('pending new session group binds the next started session', () => {
@@ -1387,15 +1691,18 @@ suite('SessionGroupsService', () => {
 		willSendRequestEmitter.fire(committed);
 		sessionStartedEmitter.fire(committed);
 
-		assert.deepStrictEqual({
-			draftGroup: service.getGroupOfSession(draft.sessionId),
-			committedGroup: service.getGroupOfSession(committed.sessionId),
-			groupMembers: service.getSessionIdsInGroup(a.id),
-		}, {
-			draftGroup: undefined,
-			committedGroup: a.id,
-			groupMembers: [committed.sessionId],
-		});
+		assert.deepStrictEqual(
+			{
+				draftGroup: service.getGroupOfSession(draft.sessionId),
+				committedGroup: service.getGroupOfSession(committed.sessionId),
+				groupMembers: service.getSessionIdsInGroup(a.id)
+			},
+			{
+				draftGroup: undefined,
+				committedGroup: a.id,
+				groupMembers: [committed.sessionId]
+			}
+		);
 	});
 
 	test('failed provisional new session clears transient group placement', () => {
@@ -1426,15 +1733,18 @@ suite('SessionGroupsService', () => {
 		service.addToGroup(draft.sessionId, b.id);
 		sessionStartedEmitter.fire(draft);
 
-		assert.deepStrictEqual({
-			group: service.getGroupOfSession(draft.sessionId),
-			aMembers: service.getSessionIdsInGroup(a.id),
-			bMembers: service.getSessionIdsInGroup(b.id),
-		}, {
-			group: b.id,
-			aMembers: [],
-			bMembers: [draft.sessionId],
-		});
+		assert.deepStrictEqual(
+			{
+				group: service.getGroupOfSession(draft.sessionId),
+				aMembers: service.getSessionIdsInGroup(a.id),
+				bMembers: service.getSessionIdsInGroup(b.id)
+			},
+			{
+				group: b.id,
+				aMembers: [],
+				bMembers: [draft.sessionId]
+			}
+		);
 	});
 
 	test('removing a provisional session prevents its pending group from returning', () => {
@@ -1488,7 +1798,7 @@ suite('SessionGroupsService', () => {
 		assert.strictEqual(service.getGroupOfSession('b-draft'), undefined);
 	});
 
-	test('a request of the main composer takes the pending group as its draft is published; its later events, such as after a preparation that outlasted the composer\'s draft, do not take a group picked since for another draft', () => {
+	test(`a request of the main composer takes the pending group as its draft is published; its later events, such as after a preparation that outlasted the composer's draft, do not take a group picked since for another draft`, () => {
 		const a = service.createGroup('A');
 		const b = service.createGroup('B');
 		// As the management service publishes a draft while its request runs, also its prepared replacement.
@@ -1518,15 +1828,18 @@ suite('SessionGroupsService', () => {
 		prepare(grouped, createSession('grouped-prepared'));
 		sendNewSession('next');
 
-		assert.deepStrictEqual({
-			grouped: service.getGroupOfSession('grouped-prepared'),
-			ungrouped: service.getGroupOfSession('ungrouped-prepared'),
-			next: service.getGroupOfSession('next'),
-		}, {
-			grouped: a.id,
-			ungrouped: undefined,
-			next: b.id,
-		});
+		assert.deepStrictEqual(
+			{
+				grouped: service.getGroupOfSession('grouped-prepared'),
+				ungrouped: service.getGroupOfSession('ungrouped-prepared'),
+				next: service.getGroupOfSession('next')
+			},
+			{
+				grouped: a.id,
+				ungrouped: undefined,
+				next: b.id
+			}
+		);
 	});
 
 	test('discarding the new session clears the pending group', () => {
@@ -1559,7 +1872,6 @@ suite('SessionGroupsService', () => {
 	});
 
 	suite('new-session draft slots', () => {
-
 		function slot(id: string): INewSessionDraftSlot {
 			return upcastPartial<INewSessionDraftSlot>({ id });
 		}
@@ -1580,7 +1892,7 @@ suite('SessionGroupsService', () => {
 			owners.delete(sessionId);
 		}
 
-		test('the main composer\'s pending group survives a send and a discard of a slot without a group, and its next send joins it', () => {
+		test(`the main composer's pending group survives a send and a discard of a slot without a group, and its next send joins it`, () => {
 			const a = service.createGroup('A');
 			const other = slot('other');
 			service.setPendingNewSessionGroup(a.id);
@@ -1592,13 +1904,16 @@ suite('SessionGroupsService', () => {
 			owners.set('main-draft', mainSlot);
 			sendNewSession('main-draft');
 
-			assert.deepStrictEqual({
-				otherSent: service.getGroupOfSession('other-sent'),
-				mainSent: service.getGroupOfSession('main-draft'),
-			}, {
-				otherSent: undefined,
-				mainSent: a.id,
-			});
+			assert.deepStrictEqual(
+				{
+					otherSent: service.getGroupOfSession('other-sent'),
+					mainSent: service.getGroupOfSession('main-draft')
+				},
+				{
+					otherSent: undefined,
+					mainSent: a.id
+				}
+			);
 		});
 
 		test('every send of a slot joins its group, through preparation and graduation and in either completion order', () => {
@@ -1615,13 +1930,16 @@ suite('SessionGroupsService', () => {
 			end(s, 'second-committed', true);
 			end(s, 'first-prepared', true);
 
-			assert.deepStrictEqual({
-				whileSending,
-				members: service.getSessionIdsInGroup(g.id).sort(),
-			}, {
-				whileSending: ['first-prepared', 'second-committed'],
-				members: ['first-prepared', 'second-committed'],
-			});
+			assert.deepStrictEqual(
+				{
+					whileSending,
+					members: service.getSessionIdsInGroup(g.id).sort()
+				},
+				{
+					whileSending: ['first-prepared', 'second-committed'],
+					members: ['first-prepared', 'second-committed']
+				}
+			);
 		});
 
 		test('a failed send of a slot drops its group, and the retried send joins it once', () => {
@@ -1664,15 +1982,23 @@ suite('SessionGroupsService', () => {
 			sessionsChangedEmitter.fire({ added: [], removed: [createSession('deleted')], changed: [] });
 			end(s, 'deleted', false);
 
-			assert.deepStrictEqual({ whileRemoved, started: service.getGroupOfSession('evicted'), ended: service.getGroupOfSession('deleted'), members: service.getSessionIdsInGroup(g.id) }, {
-				whileRemoved: g.id,
-				started: g.id,
-				ended: undefined,
-				members: ['evicted'],
-			});
+			assert.deepStrictEqual(
+				{
+					whileRemoved,
+					started: service.getGroupOfSession('evicted'),
+					ended: service.getGroupOfSession('deleted'),
+					members: service.getSessionIdsInGroup(g.id)
+				},
+				{
+					whileRemoved: g.id,
+					started: g.id,
+					ended: undefined,
+					members: ['evicted']
+				}
+			);
 		});
 
-		test('a slot\'s sends stop joining its group once its group is disposed or deleted', () => {
+		test(`a slot's sends stop joining its group once its group is disposed or deleted`, () => {
 			const g = service.createGroup('G');
 			const h = service.createGroup('H');
 			const s = slot('s');
@@ -1691,18 +2017,23 @@ suite('SessionGroupsService', () => {
 	});
 
 	suite('promoted chats', () => {
-
 		/** Reports that a nested chat of `source` became the main chat of the new session `promoted`, as a provider does. */
 		function promote(source: ISession, promoted: ISession): void {
-			chatMovedEmitter.fire({ from: { session: source, chat: URI.parse(`chat://${source.sessionId}-nested`) }, to: { session: promoted, chat: promoted.mainChat.get().resource } });
+			chatMovedEmitter.fire({
+				from: { session: source, chat: URI.parse(`chat://${source.sessionId}-nested`) },
+				to: { session: promoted, chat: promoted.mainChat.get().resource }
+			});
 		}
 
 		/** Reports that a chat of `source` moved into the existing session `destination`, next to its main chat. */
 		function moveInto(source: ISession, destination: ISession): void {
-			chatMovedEmitter.fire({ from: { session: source, chat: URI.parse(`chat://${source.sessionId}-main`) }, to: { session: destination, chat: URI.parse(`chat://${destination.sessionId}-nested`) } });
+			chatMovedEmitter.fire({
+				from: { session: source, chat: URI.parse(`chat://${source.sessionId}-main`) },
+				to: { session: destination, chat: URI.parse(`chat://${destination.sessionId}-nested`) }
+			});
 		}
 
-		test('a chat promoted to a new session keeps its source session\'s group, also after reload', () => {
+		test(`a chat promoted to a new session keeps its source session's group, also after reload`, () => {
 			const source = createSessionWithMainChat('source');
 			const promoted = createSessionWithMainChat('promoted');
 			const group = service.createGroup('Group', [source.sessionId]);
@@ -1711,18 +2042,21 @@ suite('SessionGroupsService', () => {
 			promote(source, promoted);
 			const reloaded = disposables.add(instantiationService.createInstance(SessionGroupsService));
 
-			assert.deepStrictEqual({
-				promoted: service.getGroupOfSession(promoted.sessionId),
-				afterReload: reloaded.getGroupOfSession(promoted.sessionId),
-				members: reloaded.getSessionIdsInGroup(group.id).sort(),
-			}, {
-				promoted: group.id,
-				afterReload: group.id,
-				members: [promoted.sessionId, source.sessionId],
-			});
+			assert.deepStrictEqual(
+				{
+					promoted: service.getGroupOfSession(promoted.sessionId),
+					afterReload: reloaded.getGroupOfSession(promoted.sessionId),
+					members: reloaded.getSessionIdsInGroup(group.id).sort()
+				},
+				{
+					promoted: group.id,
+					afterReload: group.id,
+					members: [promoted.sessionId, source.sessionId]
+				}
+			);
 		});
 
-		test('a chat moved into an existing session leaves the destination\'s placement alone', () => {
+		test(`a chat moved into an existing session leaves the destination's placement alone`, () => {
 			const source = createSessionWithMainChat('source');
 			const destination = createSessionWithMainChat('destination');
 			service.createGroup('Group', [source.sessionId]);
@@ -1745,18 +2079,27 @@ suite('SessionGroupsService', () => {
 			promote(ungroupedSource, fromUngrouped);
 			promote(deletedGroupSource, fromDeletedGroup);
 
-			assert.deepStrictEqual({
-				fromUngrouped: service.getGroupOfSession(fromUngrouped.sessionId),
-				fromDeletedGroup: service.getGroupOfSession(fromDeletedGroup.sessionId),
-			}, {
-				fromUngrouped: undefined,
-				fromDeletedGroup: undefined,
-			});
+			assert.deepStrictEqual(
+				{
+					fromUngrouped: service.getGroupOfSession(fromUngrouped.sessionId),
+					fromDeletedGroup: service.getGroupOfSession(fromDeletedGroup.sessionId)
+				},
+				{
+					fromUngrouped: undefined,
+					fromDeletedGroup: undefined
+				}
+			);
 		});
 
-		test('a chat promoted into a group joins it instead of its source session\'s group, once, while the group and the record exist, also after reload', () => {
+		test(`a chat promoted into a group joins it instead of its source session's group, once, while the group and the record exist, also after reload`, () => {
 			const source = createSessionWithMainChat('source');
-			const [intoGroup, alreadyGrouped, afterUse, afterDispose, intoDeletedGroup] = ['into-group', 'already-grouped', 'after-use', 'after-dispose', 'into-deleted-group'].map(id => createSessionWithMainChat(id));
+			const [intoGroup, alreadyGrouped, afterUse, afterDispose, intoDeletedGroup] = [
+				'into-group',
+				'already-grouped',
+				'after-use',
+				'after-dispose',
+				'into-deleted-group'
+			].map(id => createSessionWithMainChat(id));
 			const sourceGroup = service.createGroup('Source group', [source.sessionId]);
 			const target = service.createGroup('Target');
 			const deleted = service.createGroup('Deleted');
@@ -1776,25 +2119,28 @@ suite('SessionGroupsService', () => {
 			promote(source, intoDeletedGroup);
 			const reloaded = disposables.add(instantiationService.createInstance(SessionGroupsService));
 
-			assert.deepStrictEqual({
-				intoGroup: service.getGroupOfSession(intoGroup.sessionId),
-				afterUse: service.getGroupOfSession(afterUse.sessionId),
-				alreadyGrouped: service.getGroupOfSession(alreadyGrouped.sessionId),
-				afterDispose: service.getGroupOfSession(afterDispose.sessionId),
-				intoDeletedGroup: service.getGroupOfSession(intoDeletedGroup.sessionId),
-				afterReload: reloaded.getGroupOfSession(intoGroup.sessionId),
-			}, {
-				intoGroup: target.id,
-				afterUse: sourceGroup.id,
-				// The user chose the group, so it wins over a placement the session already has.
-				alreadyGrouped: target.id,
-				afterDispose: sourceGroup.id,
-				intoDeletedGroup: sourceGroup.id,
-				afterReload: target.id,
-			});
+			assert.deepStrictEqual(
+				{
+					intoGroup: service.getGroupOfSession(intoGroup.sessionId),
+					afterUse: service.getGroupOfSession(afterUse.sessionId),
+					alreadyGrouped: service.getGroupOfSession(alreadyGrouped.sessionId),
+					afterDispose: service.getGroupOfSession(afterDispose.sessionId),
+					intoDeletedGroup: service.getGroupOfSession(intoDeletedGroup.sessionId),
+					afterReload: reloaded.getGroupOfSession(intoGroup.sessionId)
+				},
+				{
+					intoGroup: target.id,
+					afterUse: sourceGroup.id,
+					// The user chose the group, so it wins over a placement the session already has.
+					alreadyGrouped: target.id,
+					afterDispose: sourceGroup.id,
+					intoDeletedGroup: sourceGroup.id,
+					afterReload: target.id
+				}
+			);
 		});
 
-		test('a placement the promoted session already has wins over its source session\'s group', () => {
+		test(`a placement the promoted session already has wins over its source session's group`, () => {
 			const source = createSessionWithMainChat('source');
 			const alreadyGrouped = createSessionWithMainChat('already-grouped');
 			const explicitlyUngrouped = createSessionWithMainChat('explicitly-ungrouped');
@@ -1806,13 +2152,16 @@ suite('SessionGroupsService', () => {
 			promote(source, alreadyGrouped);
 			promote(source, explicitlyUngrouped);
 
-			assert.deepStrictEqual({
-				alreadyGrouped: service.getGroupOfSession(alreadyGrouped.sessionId),
-				explicitlyUngrouped: service.getGroupOfSession(explicitlyUngrouped.sessionId),
-			}, {
-				alreadyGrouped: ownGroup.id,
-				explicitlyUngrouped: undefined,
-			});
+			assert.deepStrictEqual(
+				{
+					alreadyGrouped: service.getGroupOfSession(alreadyGrouped.sessionId),
+					explicitlyUngrouped: service.getGroupOfSession(explicitlyUngrouped.sessionId)
+				},
+				{
+					alreadyGrouped: ownGroup.id,
+					explicitlyUngrouped: undefined
+				}
+			);
 		});
 
 		test('undoing a promotion ends the promoted session and leaves no membership of it behind, also after reload', () => {
@@ -1829,17 +2178,20 @@ suite('SessionGroupsService', () => {
 			const reloaded = disposables.add(instantiationService.createInstance(SessionGroupsService));
 			const stored = JSON.parse(storageService.get('sessionsListControl.localGroups', StorageScope.APPLICATION) ?? '{}');
 
-			assert.deepStrictEqual({
-				afterPromote,
-				afterUndo: service.getGroupOfSession(promoted.sessionId),
-				stored: { membership: stored.membership, explicitlyUngroupedSessionIds: stored.explicitlyUngroupedSessionIds },
-				afterReload: reloaded.getSessionIdsInGroup(group.id),
-			}, {
-				afterPromote: group.id,
-				afterUndo: undefined,
-				stored: { membership: { [source.sessionId]: group.id }, explicitlyUngroupedSessionIds: [] },
-				afterReload: [source.sessionId],
-			});
+			assert.deepStrictEqual(
+				{
+					afterPromote,
+					afterUndo: service.getGroupOfSession(promoted.sessionId),
+					stored: { membership: stored.membership, explicitlyUngroupedSessionIds: stored.explicitlyUngroupedSessionIds },
+					afterReload: reloaded.getSessionIdsInGroup(group.id)
+				},
+				{
+					afterPromote: group.id,
+					afterUndo: undefined,
+					stored: { membership: { [source.sessionId]: group.id }, explicitlyUngroupedSessionIds: [] },
+					afterReload: [source.sessionId]
+				}
+			);
 		});
 
 		test('a session nested under another and promoted back joins the group of the session it was nested under', () => {
@@ -1854,13 +2206,16 @@ suite('SessionGroupsService', () => {
 			sessions = [host, promotedBack];
 			promote(host, promotedBack);
 
-			assert.deepStrictEqual({
-				host: service.getGroupOfSession(host.sessionId),
-				promotedBack: service.getGroupOfSession(promotedBack.sessionId),
-			}, {
-				host: hostGroup.id,
-				promotedBack: hostGroup.id,
-			});
+			assert.deepStrictEqual(
+				{
+					host: service.getGroupOfSession(host.sessionId),
+					promotedBack: service.getGroupOfSession(promotedBack.sessionId)
+				},
+				{
+					host: hostGroup.id,
+					promotedBack: hostGroup.id
+				}
+			);
 		});
 	});
 });

@@ -40,8 +40,7 @@ async function testWSLFeatureInstalled(): Promise<boolean> {
 				if ((await fs.promises.stat(dllPath)).isFile()) {
 					return true;
 				}
-			} catch (e) {
-			}
+			} catch (e) {}
 		}
 	}
 	return false;

@@ -28,7 +28,10 @@ export interface IAgentModelRouterRoute {
 }
 
 /** Adds a model router's routes, in the router's order, to its model row. A row without routes is left as it is. */
-export function withAgentModelRouterRoutesMeta(meta: Record<string, unknown> | undefined, routes: readonly IAgentModelRouterRoute[]): Record<string, unknown> | undefined {
+export function withAgentModelRouterRoutesMeta(
+	meta: Record<string, unknown> | undefined,
+	routes: readonly IAgentModelRouterRoute[]
+): Record<string, unknown> | undefined {
 	return routes.length ? { ...meta, [VSCODE_MODEL_ROUTER_ROUTES_META_KEY]: routes.map(route => ({ ...route })) } : meta;
 }
 
@@ -42,18 +45,27 @@ export function readAgentModelRouterRoutesMeta(model: IAgentModelInfo | SessionM
 		if (!isObject(entry)) {
 			return [];
 		}
-		const { name, model: routeModel, modelId, when, effort, contextTokens } = entry as { name?: unknown; model?: unknown; modelId?: unknown; when?: unknown; effort?: unknown; contextTokens?: unknown };
+		const {
+			name,
+			model: routeModel,
+			modelId,
+			when,
+			effort,
+			contextTokens
+		} = entry as { name?: unknown; model?: unknown; modelId?: unknown; when?: unknown; effort?: unknown; contextTokens?: unknown };
 		if (typeof routeModel !== 'string' || !routeModel) {
 			return [];
 		}
-		return [{
-			...(typeof name === 'string' && name ? { name } : {}),
-			model: routeModel,
-			...(typeof modelId === 'string' && modelId ? { modelId } : {}),
-			...(typeof when === 'string' && when ? { when } : {}),
-			...(typeof effort === 'string' && effort ? { effort } : {}),
-			...(typeof contextTokens === 'number' && Number.isFinite(contextTokens) && contextTokens > 0 ? { contextTokens } : {}),
-		}];
+		return [
+			{
+				...(typeof name === 'string' && name ? { name } : {}),
+				model: routeModel,
+				...(typeof modelId === 'string' && modelId ? { modelId } : {}),
+				...(typeof when === 'string' && when ? { when } : {}),
+				...(typeof effort === 'string' && effort ? { effort } : {}),
+				...(typeof contextTokens === 'number' && Number.isFinite(contextTokens) && contextTokens > 0 ? { contextTokens } : {})
+			}
+		];
 	});
 }
 
@@ -61,7 +73,10 @@ export function readAgentModelRouterRoutesMeta(model: IAgentModelInfo | SessionM
  * Adds to a model router's row whether a chat on it can move to another route after its first
  * message. Left out when the router has nothing to switch between.
  */
-export function withAgentModelRouterSwitchingMeta(meta: Record<string, unknown> | undefined, switching: ModelRouterSwitching | undefined): Record<string, unknown> | undefined {
+export function withAgentModelRouterSwitchingMeta(
+	meta: Record<string, unknown> | undefined,
+	switching: ModelRouterSwitching | undefined
+): Record<string, unknown> | undefined {
 	return switching ? { ...meta, [VSCODE_MODEL_ROUTER_SWITCHING_META_KEY]: switching } : meta;
 }
 

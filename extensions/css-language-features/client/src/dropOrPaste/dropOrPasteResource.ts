@@ -9,14 +9,13 @@ import { getDocumentDir, Mimes, Schemes } from './shared';
 import { UriList } from './uriList';
 
 class DropOrPasteResourceProvider implements vscode.DocumentDropEditProvider, vscode.DocumentPasteEditProvider {
-
 	readonly kind = vscode.DocumentDropOrPasteEditKind.Empty.append('css', 'link', 'url');
 
 	async provideDocumentDropEdits(
 		document: vscode.TextDocument,
 		position: vscode.Position,
 		dataTransfer: vscode.DataTransfer,
-		token: vscode.CancellationToken,
+		token: vscode.CancellationToken
 	): Promise<vscode.DocumentDropEdit | undefined> {
 		const uriList = await this.getUriList(dataTransfer);
 		if (!uriList.entries.length || token.isCancellationRequested) {
@@ -53,12 +52,14 @@ class DropOrPasteResourceProvider implements vscode.DocumentDropEditProvider, vs
 			return;
 		}
 
-		return [{
-			kind: this.kind,
-			title: snippet.label,
-			insertText: snippet.snippet.value,
-			yieldTo: this.pasteAsCssUrlByDefault(document, ranges[0].start) ? [] : [vscode.DocumentDropOrPasteEditKind.Empty.append('uri')]
-		}];
+		return [
+			{
+				kind: this.kind,
+				title: snippet.label,
+				insertText: snippet.snippet.value,
+				yieldTo: this.pasteAsCssUrlByDefault(document, ranges[0].start) ? [] : [vscode.DocumentDropOrPasteEditKind.Empty.append('uri')]
+			}
+		];
 	}
 
 	private async getUriList(dataTransfer: vscode.DataTransfer): Promise<UriList> {
@@ -79,7 +80,10 @@ class DropOrPasteResourceProvider implements vscode.DocumentDropEditProvider, vs
 		return new UriList(uris.map(uri => ({ uri, str: uri.toString(true) })));
 	}
 
-	private async createUriListSnippet(docUri: vscode.Uri, uriList: UriList): Promise<{ readonly snippet: vscode.SnippetString; readonly label: string } | undefined> {
+	private async createUriListSnippet(
+		docUri: vscode.Uri,
+		uriList: UriList
+	): Promise<{ readonly snippet: vscode.SnippetString; readonly label: string } | undefined> {
 		if (!uriList.entries.length) {
 			return;
 		}
@@ -98,9 +102,7 @@ class DropOrPasteResourceProvider implements vscode.DocumentDropEditProvider, vs
 
 		return {
 			snippet,
-			label: uriList.entries.length > 1
-				? vscode.l10n.t('Insert url() Functions')
-				: vscode.l10n.t('Insert url() Function')
+			label: uriList.entries.length > 1 ? vscode.l10n.t('Insert url() Functions') : vscode.l10n.t('Insert url() Function')
 		};
 	}
 
@@ -137,17 +139,11 @@ export function registerDropOrPasteResourceSupport(selector: vscode.DocumentSele
 	return vscode.Disposable.from(
 		vscode.languages.registerDocumentDropEditProvider(selector, provider, {
 			providedDropEditKinds: [provider.kind],
-			dropMimeTypes: [
-				Mimes.uriList,
-				'files'
-			]
+			dropMimeTypes: [Mimes.uriList, 'files']
 		}),
 		vscode.languages.registerDocumentPasteEditProvider(selector, provider, {
 			providedPasteEditKinds: [provider.kind],
-			pasteMimeTypes: [
-				Mimes.uriList,
-				'files'
-			]
+			pasteMimeTypes: [Mimes.uriList, 'files']
 		})
 	);
 }

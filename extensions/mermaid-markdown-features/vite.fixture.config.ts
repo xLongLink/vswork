@@ -16,30 +16,30 @@ export default defineConfig({
 	plugins: [
 		componentExplorer({
 			include: path.join(extensionDir, 'preview-src/**/*.fixture.ts'),
-			build: 'explorer-only',
-		}),
+			build: 'explorer-only'
+		})
 	],
 	resolve: {
 		alias: [
 			{
 				find: '@vscode/component-explorer/viewer',
-				replacement: path.join(rootDir, 'build/vite/node_modules/@vscode/component-explorer/dist/viewer.js'),
+				replacement: path.join(rootDir, 'build/vite/node_modules/@vscode/component-explorer/dist/viewer.js')
 			},
 			{
 				find: '@vscode/component-explorer/styles.css',
-				replacement: path.join(rootDir, 'build/vite/node_modules/@vscode/component-explorer/dist/component-explorer.css'),
+				replacement: path.join(rootDir, 'build/vite/node_modules/@vscode/component-explorer/dist/component-explorer.css')
 			},
 			{
 				find: '@vscode/component-explorer',
-				replacement: path.join(rootDir, 'build/vite/node_modules/@vscode/component-explorer/dist/index.js'),
-			},
-		],
+				replacement: path.join(rootDir, 'build/vite/node_modules/@vscode/component-explorer/dist/index.js')
+			}
+		]
 	},
 	server: {
 		host: '127.0.0.1',
 		port: 5183,
 		fs: {
-			allow: [rootDir],
-		},
-	},
+			allow: [rootDir]
+		}
+	}
 });

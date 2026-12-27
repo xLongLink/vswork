@@ -18,14 +18,29 @@ import { Location, LocationLink } from '../../../../../editor/common/languages.j
 import { IModelService } from '../../../../../editor/common/services/model.js';
 import { ILanguageFeaturesService } from '../../../../../editor/common/services/languageFeatures.js';
 import { ITextModelService } from '../../../../../editor/common/services/resolverService.js';
-import { getDefinitionsAtPosition, getImplementationsAtPosition, getReferencesAtPosition } from '../../../../../editor/contrib/gotoSymbol/browser/goToSymbol.js';
+import {
+	getDefinitionsAtPosition,
+	getImplementationsAtPosition,
+	getReferencesAtPosition
+} from '../../../../../editor/contrib/gotoSymbol/browser/goToSymbol.js';
 import { localize } from '../../../../../nls.js';
 import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
 import { IUriIdentityService } from '../../../../../platform/uriIdentity/common/uriIdentity.js';
 import { IWorkspaceContextService } from '../../../../../platform/workspace/common/workspace.js';
 import { IWorkbenchContribution } from '../../../../common/contributions.js';
 import { ISearchService, QueryType, resultIsMatch } from '../../../../services/search/common/search.js';
-import { CountTokensCallback, ILanguageModelToolsService, IPreparedToolInvocation, IToolData, IToolImpl, IToolInvocation, IToolInvocationPreparationContext, IToolResult, ToolDataSource, ToolProgress, } from '../../common/tools/languageModelToolsService.js';
+import {
+	CountTokensCallback,
+	ILanguageModelToolsService,
+	IPreparedToolInvocation,
+	IToolData,
+	IToolImpl,
+	IToolInvocation,
+	IToolInvocationPreparationContext,
+	IToolResult,
+	ToolDataSource,
+	ToolProgress
+} from '../../common/tools/languageModelToolsService.js';
 import { createToolSimpleTextResult } from '../../common/tools/builtinTools/toolHelpers.js';
 import { errorResult, findLineNumber, findSymbolColumn, isSymbolToolResourceInScope, ISymbolToolInput, resolveSymbolToolFileUri } from './toolHelpers.js';
 
@@ -48,19 +63,20 @@ If the tool returns an error, retry with corrected input - ensure the file path 
  * providers, so it stays byte-stable across requests as language extensions
  * activate during a turn.
  */
-const StaticModelDescription = BaseModelDescription + `
+const StaticModelDescription =
+	BaseModelDescription +
+	`
 
 If the file's language has no reference provider registered, the tool returns an error.`;
 
 export class UsagesTool extends Disposable implements IToolImpl {
-
 	constructor(
 		@ILanguageFeaturesService private readonly _languageFeaturesService: ILanguageFeaturesService,
 		@IModelService private readonly _modelService: IModelService,
 		@ISearchService private readonly _searchService: ISearchService,
 		@ITextModelService private readonly _textModelService: ITextModelService,
 		@IWorkspaceContextService private readonly _workspaceContextService: IWorkspaceContextService,
-		@IUriIdentityService private readonly _uriIdentityService: IUriIdentityService,
+		@IUriIdentityService private readonly _uriIdentityService: IUriIdentityService
 	) {
 		super();
 	}
@@ -68,7 +84,7 @@ export class UsagesTool extends Disposable implements IToolImpl {
 	getToolData(): IToolData {
 		return this._buildToolData(
 			StaticModelDescription,
-			localize('tool.usages.userDescription', 'Find references, definitions, and implementations of a symbol'),
+			localize('tool.usages.userDescription', 'Find references, definitions, and implementations of a symbol')
 		);
 	}
 
@@ -91,15 +107,18 @@ export class UsagesTool extends Disposable implements IToolImpl {
 					},
 					uri: {
 						type: 'string',
-						description: 'A full URI of a file within the current workspace or working directory where the symbol appears (e.g. "file:///path/to/file.ts"). Provide either "uri" or "filePath".'
+						description:
+							'A full URI of a file within the current workspace or working directory where the symbol appears (e.g. "file:///path/to/file.ts"). Provide either "uri" or "filePath".'
 					},
 					filePath: {
 						type: 'string',
-						description: 'A file path relative to the current working directory when one is set, otherwise the first workspace folder, where the symbol appears (e.g. "src/utils/helpers.ts"). Provide either "uri" or "filePath".'
+						description:
+							'A file path relative to the current working directory when one is set, otherwise the first workspace folder, where the symbol appears (e.g. "src/utils/helpers.ts"). Provide either "uri" or "filePath".'
 					},
 					lineContent: {
 						type: 'string',
-						description: 'A substring of the line of code where the symbol appears. Used to locate the exact position. Must be actual text from the file.'
+						description:
+							'A substring of the line of code where the symbol appears. Used to locate the exact position. Must be actual text from the file.'
 					}
 				},
 				required: ['symbol', 'lineContent']
@@ -110,7 +129,7 @@ export class UsagesTool extends Disposable implements IToolImpl {
 	async prepareToolInvocation(context: IToolInvocationPreparationContext, _token: CancellationToken): Promise<IPreparedToolInvocation | undefined> {
 		const input = context.parameters as ISymbolToolInput;
 		return {
-			invocationMessage: localize('tool.usages.invocationMessage', 'Analyzing usages of `{0}`', input.symbol),
+			invocationMessage: localize('tool.usages.invocationMessage', 'Analyzing usages of `{0}`', input.symbol)
 		};
 	}
 
@@ -120,7 +139,12 @@ export class UsagesTool extends Disposable implements IToolImpl {
 		// --- resolve URI ---
 		const uri = resolveSymbolToolFileUri(input, this._workspaceContextService, this._uriIdentityService, invocation.context?.workingDirectory);
 		if (!uri) {
-			return errorResult(localize('tool.usages.invalidFile', 'Provide either "uri" (a full URI) or "filePath" (a workspace-relative path) to identify a file within the current workspace or working directory.'));
+			return errorResult(
+				localize(
+					'tool.usages.invalidFile',
+					'Provide either "uri" (a full URI) or "filePath" (a workspace-relative path) to identify a file within the current workspace or working directory.'
+				)
+			);
 		}
 
 		// --- open text model ---
@@ -135,14 +159,18 @@ export class UsagesTool extends Disposable implements IToolImpl {
 			// --- find line containing lineContent ---
 			const lineNumber = findLineNumber(model, input.lineContent);
 			if (lineNumber === undefined) {
-				return errorResult(`Could not find line content "${input.lineContent}" in ${uri.toString()}. Provide the exact text from the line where the symbol appears.`);
+				return errorResult(
+					`Could not find line content "${input.lineContent}" in ${uri.toString()}. Provide the exact text from the line where the symbol appears.`
+				);
 			}
 
 			// --- find symbol in that line ---
 			const lineText = model.getLineContent(lineNumber);
 			const column = findSymbolColumn(lineText, input.symbol);
 			if (column === undefined) {
-				return errorResult(`Could not find symbol "${input.symbol}" in the matched line. Ensure the symbol name is correct and appears in the provided line content.`);
+				return errorResult(
+					`Could not find symbol "${input.symbol}" in the matched line. Ensure the symbol name is correct and appears in the provided line content.`
+				);
 			}
 
 			const position = new Position(lineNumber, column);
@@ -151,10 +179,12 @@ export class UsagesTool extends Disposable implements IToolImpl {
 			const [definitions, allReferences, implementations] = await Promise.all([
 				getDefinitionsAtPosition(this._languageFeaturesService.definitionProvider, model, position, false, token),
 				getReferencesAtPosition(this._languageFeaturesService.referenceProvider, model, position, false, false, token),
-				getImplementationsAtPosition(this._languageFeaturesService.implementationProvider, model, position, false, token),
+				getImplementationsAtPosition(this._languageFeaturesService.implementationProvider, model, position, false, token)
 			]);
 			const workingDirectory = invocation.context?.workingDirectory;
-			const references = allReferences.filter(ref => isSymbolToolResourceInScope(ref.uri, this._workspaceContextService, this._uriIdentityService, workingDirectory));
+			const references = allReferences.filter(ref =>
+				isSymbolToolResourceInScope(ref.uri, this._workspaceContextService, this._uriIdentityService, workingDirectory)
+			);
 
 			if (references.length === 0) {
 				const result = createToolSimpleTextResult(`No usages found for \`${input.symbol}\`.`);
@@ -185,9 +215,10 @@ export class UsagesTool extends Disposable implements IToolImpl {
 			const text = lines.join('\n');
 			const result = createToolSimpleTextResult(text);
 
-			result.toolResultMessage = references.length === 1
-				? new MarkdownString(localize('tool.usages.oneResult', 'Analyzed usages of `{0}`, 1 result', input.symbol))
-				: new MarkdownString(localize('tool.usages.results', 'Analyzed usages of `{0}`, {1} results', input.symbol, references.length));
+			result.toolResultMessage =
+				references.length === 1
+					? new MarkdownString(localize('tool.usages.oneResult', 'Analyzed usages of `{0}`, 1 result', input.symbol))
+					: new MarkdownString(localize('tool.usages.results', 'Analyzed usages of `{0}`, {1} results', input.symbol, references.length));
 
 			result.toolResultDetails = references.map((r): Location => ({ uri: r.uri, range: r.range }));
 
@@ -197,7 +228,12 @@ export class UsagesTool extends Disposable implements IToolImpl {
 		}
 	}
 
-	private async _getLinePreviews(symbol: string, references: LocationLink[], workingDirectory: URI | undefined, token: CancellationToken): Promise<(string | undefined)[]> {
+	private async _getLinePreviews(
+		symbol: string,
+		references: LocationLink[],
+		workingDirectory: URI | undefined,
+		token: CancellationToken
+	): Promise<(string | undefined)[]> {
 		const previews: (string | undefined)[] = new Array(references.length);
 
 		// Build a lookup: (uriString, lineNumber) → index in references array
@@ -251,9 +287,9 @@ export class UsagesTool extends Disposable implements IToolImpl {
 						type: QueryType.Text,
 						contentPattern: { pattern: escapeRegExpCharacters(symbol), isRegExp: true, isWordMatch: true },
 						folderQueries: folders.map(f => ({ folder: f.uri })),
-						includePattern,
+						includePattern
 					},
-					token,
+					token
 				);
 
 				for (const fileMatch of searchResult.results) {
@@ -299,17 +335,12 @@ export class UsagesTool extends Disposable implements IToolImpl {
 		}
 		return Range.areIntersectingOrTouching(a.range, b.range);
 	}
-
 }
 
 export class UsagesToolContribution extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'chat.usagesTool';
 
-	constructor(
-		@ILanguageModelToolsService toolsService: ILanguageModelToolsService,
-		@IInstantiationService instantiationService: IInstantiationService,
-	) {
+	constructor(@ILanguageModelToolsService toolsService: ILanguageModelToolsService, @IInstantiationService instantiationService: IInstantiationService) {
 		super();
 
 		const usagesTool = this._store.add(instantiationService.createInstance(UsagesTool));

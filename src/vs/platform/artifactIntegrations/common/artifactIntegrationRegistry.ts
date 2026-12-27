@@ -10,7 +10,16 @@ import { Disposable, DisposableStore, IDisposable, IReference, MutableDisposable
 import { IObservable, observableValue } from '../../../base/common/observable.js';
 import { URI } from '../../../base/common/uri.js';
 import { createDecorator } from '../../instantiation/common/instantiation.js';
-import { ArtifactAuthenticationRequest, ArtifactAutomationOption, ArtifactRecord, ArtifactResourceMatch, IArtifactBindingContext, IArtifactIntegration, IArtifactIntegrationBinding, IArtifactResourceContext } from './artifactIntegration.js';
+import {
+	ArtifactAuthenticationRequest,
+	ArtifactAutomationOption,
+	ArtifactRecord,
+	ArtifactResourceMatch,
+	IArtifactBindingContext,
+	IArtifactIntegration,
+	IArtifactIntegrationBinding,
+	IArtifactResourceContext
+} from './artifactIntegration.js';
 import { isArtifactIntegrationDescription, isArtifactIntegrationLabel, validateArtifactOptions } from './artifactIntegrationValidation.js';
 
 export const IArtifactIntegrationRegistry = createDecorator<IArtifactIntegrationRegistry>('artifactIntegrationRegistry');
@@ -33,7 +42,11 @@ export interface IRegisteredArtifactIntegration {
 	isActive(): boolean;
 	getAuthenticationRequest?(artifact: ArtifactRecord, token: CancellationToken): Promise<ArtifactAuthenticationRequest>;
 	signIn?(artifact: ArtifactRecord, token: CancellationToken): Promise<void>;
-	create(context: IArtifactBindingContext, resourceContext: IArtifactResourceContext, token: CancellationToken): Promise<IReference<{ readonly binding: IArtifactIntegrationBinding; readonly match: ArtifactResourceMatch }> | undefined>;
+	create(
+		context: IArtifactBindingContext,
+		resourceContext: IArtifactResourceContext,
+		token: CancellationToken
+	): Promise<IReference<{ readonly binding: IArtifactIntegrationBinding; readonly match: ArtifactResourceMatch }> | undefined>;
 }
 
 class ArtifactResourcePool<T extends IDisposable> extends Disposable {
@@ -60,7 +73,12 @@ class ArtifactResourcePool<T extends IDisposable> extends Disposable {
 			if (--current.references === 0) {
 				this.entries.delete(key);
 				current.token.dispose(true);
-				void current.promise.then(resource => resource.dispose(), () => { /* The acquire operation reports factory failures. */ });
+				void current.promise.then(
+					resource => resource.dispose(),
+					() => {
+						/* The acquire operation reports factory failures. */
+					}
+				);
 			}
 		});
 		try {
@@ -87,11 +105,17 @@ export class ArtifactIntegrationRegistry extends Disposable implements IArtifact
 	readonly integrations = this.integrationsValue;
 
 	register<T extends IDisposable>(integration: IArtifactIntegration<T>, runtimeId: string): IDisposable {
-		if (!integration.id.trim() || !runtimeId.trim() || this.registrations.has(integration.id) || !Number.isFinite(integration.presentationPriority ?? 0)
-			|| !isArtifactIntegrationLabel(integration.label) || (integration.description !== undefined && !isArtifactIntegrationDescription(integration.description))
-			|| (integration.groupLabel !== undefined && !isArtifactIntegrationLabel(integration.groupLabel))
-			|| (integration.artifactKind !== undefined && !isArtifactIntegrationLabel(integration.artifactKind))
-			|| (integration.getAuthenticationRequest && integration.signIn)) {
+		if (
+			!integration.id.trim() ||
+			!runtimeId.trim() ||
+			this.registrations.has(integration.id) ||
+			!Number.isFinite(integration.presentationPriority ?? 0) ||
+			!isArtifactIntegrationLabel(integration.label) ||
+			(integration.description !== undefined && !isArtifactIntegrationDescription(integration.description)) ||
+			(integration.groupLabel !== undefined && !isArtifactIntegrationLabel(integration.groupLabel)) ||
+			(integration.artifactKind !== undefined && !isArtifactIntegrationLabel(integration.artifactKind)) ||
+			(integration.getAuthenticationRequest && integration.signIn)
+		) {
 			throw new Error(`Invalid or duplicate artifact integration: ${integration.id}`);
 		}
 		validateArtifactOptions(integration.automationOptions);
@@ -108,18 +132,22 @@ export class ArtifactIntegrationRegistry extends Disposable implements IArtifact
 			options: integration.automationOptions,
 			presentationPriority: integration.presentationPriority ?? 0,
 			isActive: () => !store.isDisposed,
-			getAuthenticationRequest: integration.getAuthenticationRequest ? async (artifact, token) => {
-				if (store.isDisposed || token.isCancellationRequested) {
-					throw new CancellationError();
-				}
-				return integration.getAuthenticationRequest!(URI.parse(artifact.resource, true), token, artifact);
-			} : undefined,
-			signIn: integration.signIn ? async (artifact, token) => {
-				if (store.isDisposed || token.isCancellationRequested) {
-					throw new CancellationError();
-				}
-				await integration.signIn!(URI.parse(artifact.resource, true), token, artifact);
-			} : undefined,
+			getAuthenticationRequest: integration.getAuthenticationRequest
+				? async (artifact, token) => {
+						if (store.isDisposed || token.isCancellationRequested) {
+							throw new CancellationError();
+						}
+						return integration.getAuthenticationRequest!(URI.parse(artifact.resource, true), token, artifact);
+					}
+				: undefined,
+			signIn: integration.signIn
+				? async (artifact, token) => {
+						if (store.isDisposed || token.isCancellationRequested) {
+							throw new CancellationError();
+						}
+						await integration.signIn!(URI.parse(artifact.resource, true), token, artifact);
+					}
+				: undefined,
 			create: async (context, resourceContext, token) => {
 				if (store.isDisposed) {
 					throw new CancellationError();
@@ -142,22 +170,35 @@ export class ArtifactIntegrationRegistry extends Disposable implements IArtifact
 					reference.dispose();
 					throw error;
 				}
-			},
+			}
 		};
 		const result = toDisposable(() => {
-			this.integrationsValue.set(this.integrationsValue.get().filter(candidate => candidate !== registration), undefined);
+			this.integrationsValue.set(
+				this.integrationsValue.get().filter(candidate => candidate !== registration),
+				undefined
+			);
 			this.registrations.delete(integration.id);
 			store.dispose();
 		});
 		this.registrations.set(integration.id, result);
-		this.integrationsValue.set([...this.integrationsValue.get(), registration].sort((a, b) => b.presentationPriority - a.presentationPriority || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)), undefined);
+		this.integrationsValue.set(
+			[...this.integrationsValue.get(), registration].sort(
+				(a, b) => b.presentationPriority - a.presentationPriority || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)
+			),
+			undefined
+		);
 		if (integration.onDidChange) {
-			store.add(integration.onDidChange(() => {
-				pool.value = new ArtifactResourcePool(integration);
-				const previous = registration;
-				registration = { ...previous };
-				this.integrationsValue.set(this.integrationsValue.get().map(candidate => candidate === previous ? registration : candidate), undefined);
-			}));
+			store.add(
+				integration.onDidChange(() => {
+					pool.value = new ArtifactResourcePool(integration);
+					const previous = registration;
+					registration = { ...previous };
+					this.integrationsValue.set(
+						this.integrationsValue.get().map(candidate => (candidate === previous ? registration : candidate)),
+						undefined
+					);
+				})
+			);
 		}
 		return result;
 	}

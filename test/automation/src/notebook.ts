@@ -12,12 +12,11 @@ const activeRowSelector = `${anyRowSelector}.focused`;
 const activeMarkdownRowSelector = `${activeRowSelector}.markdown-cell-row`;
 
 export class Notebook {
-
 	constructor(
 		private readonly quickAccess: QuickAccess,
 		private readonly quickInput: QuickInput,
-		private readonly code: Code) {
-	}
+		private readonly code: Code
+	) {}
 
 	async openNotebook() {
 		await this.code.whenWorkbenchRestored();

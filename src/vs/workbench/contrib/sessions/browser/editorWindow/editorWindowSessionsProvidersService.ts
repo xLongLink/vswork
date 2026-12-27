@@ -18,19 +18,18 @@ import { IChatViewSessionsListService } from '../../../chat/common/chatViewSessi
  * lists every session. While the window's new Sessions list scopes the sessions itself, the providers list every session.
  */
 export class EditorWindowSessionsProvidersService extends SessionsProvidersService {
-
 	private readonly _listingScope: ISessionsListingScope;
 
 	constructor(
 		@ILifecycleService lifecycleService: ILifecycleService,
 		@IWorkspaceFolderRepositories repositories: IWorkspaceFolderRepositories,
-		@IChatViewSessionsListService chatViewSessionsListService: IChatViewSessionsListService,
+		@IChatViewSessionsListService chatViewSessionsListService: IChatViewSessionsListService
 	) {
 		super(lifecycleService);
 		const listsAll = chatViewSessionsListService.listsAllSessions;
 		this._listingScope = {
-			folders: derived(this, reader => listsAll.read(reader) ? [] : repositories.folders.read(reader)),
-			gitHubRepositories: derived(this, reader => listsAll.read(reader) ? [] : repositories.gitHubRepositories.read(reader)),
+			folders: derived(this, reader => (listsAll.read(reader) ? [] : repositories.folders.read(reader))),
+			gitHubRepositories: derived(this, reader => (listsAll.read(reader) ? [] : repositories.gitHubRepositories.read(reader)))
 		};
 	}
 

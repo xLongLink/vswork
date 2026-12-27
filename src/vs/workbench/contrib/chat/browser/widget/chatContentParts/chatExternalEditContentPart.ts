@@ -37,7 +37,6 @@ import { IChatContentPart, IChatContentPartDiffData, IChatContentPartRenderConte
  * nothing meaningful to diff against.
  */
 export class ChatExternalEditContentPart extends ChatEditPillElement implements IChatContentPart {
-
 	private readonly _onDidChangeDiff = this._register(new Emitter<IChatContentPartDiffData>());
 	/**
 	 * Fires once with the static diff data from the part data. Wired up by
@@ -51,9 +50,13 @@ export class ChatExternalEditContentPart extends ChatEditPillElement implements 
 	readonly onDidChangeDiff: Event<IChatContentPartDiffData> = this._onDidChangeDiff.event;
 	private _diffData: IChatContentPartDiffData | undefined;
 	/** The static diff data, readable before the deferred change event fires. */
-	get diffData(): IChatContentPartDiffData | undefined { return this._diffData; }
+	get diffData(): IChatContentPartDiffData | undefined {
+		return this._diffData;
+	}
 
-	get domNode(): HTMLElement { return this.element; }
+	get domNode(): HTMLElement {
+		return this.element;
+	}
 
 	constructor(
 		private readonly edit: IChatExternalEdit,
@@ -62,14 +65,16 @@ export class ChatExternalEditContentPart extends ChatEditPillElement implements 
 		@IModelService modelService: IModelService,
 		@ILanguageService languageService: ILanguageService,
 		@IHoverService hoverService: IHoverService,
-		@IChatEditPresentationService editPresentationService: IChatEditPresentationService,
+		@IChatEditPresentationService editPresentationService: IChatEditPresentationService
 	) {
 		super(labelService, modelService, languageService, hoverService);
 
 		this.render(edit);
-		this._register(this.onDidClick(opts => {
-			void editPresentationService.openExternalEdit(this.edit, opts).catch(onUnexpectedError);
-		}));
+		this._register(
+			this.onDidClick(opts => {
+				void editPresentationService.openExternalEdit(this.edit, opts).catch(onUnexpectedError);
+			})
+		);
 	}
 
 	private render(edit: IChatExternalEdit): void {
@@ -83,12 +88,14 @@ export class ChatExternalEditContentPart extends ChatEditPillElement implements 
 		if (edit.diff && (edit.diff.added > 0 || edit.diff.removed > 0)) {
 			this.setDiff(edit.diff);
 			const fileName = this.labelService.getUriBasenameLabel(edit.uri);
-			const insertionsFragment = edit.diff.added === 1
-				? localize('chat.codeblock.insertions.one', "1 insertion")
-				: localize('chat.codeblock.insertions', "{0} insertions", edit.diff.added);
-			const deletionsFragment = edit.diff.removed === 1
-				? localize('chat.codeblock.deletions.one', "1 deletion")
-				: localize('chat.codeblock.deletions', "{0} deletions", edit.diff.removed);
+			const insertionsFragment =
+				edit.diff.added === 1
+					? localize('chat.codeblock.insertions.one', '1 insertion')
+					: localize('chat.codeblock.insertions', '{0} insertions', edit.diff.added);
+			const deletionsFragment =
+				edit.diff.removed === 1
+					? localize('chat.codeblock.deletions.one', '1 deletion')
+					: localize('chat.codeblock.deletions', '{0} deletions', edit.diff.removed);
 			this.setAriaLabel(localize('summary', 'Edited {0}, {1}, {2}', fileName, insertionsFragment, deletionsFragment));
 			// The stats are readable via `diffData` right away; the event is still fired on the next
 			// microtask so listeners attached immediately after construction observe the value too.
@@ -96,11 +103,13 @@ export class ChatExternalEditContentPart extends ChatEditPillElement implements 
 			this._diffData = {
 				added: diff.added,
 				removed: diff.removed,
-				resources: [{
-					resource: edit.uri,
-					originalURI: edit.beforeContentUri,
-					modifiedURI: edit.editKind === 'delete' ? undefined : edit.afterContentUri ?? edit.uri,
-				}],
+				resources: [
+					{
+						resource: edit.uri,
+						originalURI: edit.beforeContentUri,
+						modifiedURI: edit.editKind === 'delete' ? undefined : (edit.afterContentUri ?? edit.uri)
+					}
+				]
 			};
 			queueMicrotask(() => {
 				if (this._store.isDisposed || !this._diffData) {

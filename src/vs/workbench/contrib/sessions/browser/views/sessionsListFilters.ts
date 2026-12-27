@@ -10,13 +10,25 @@ import { basename, getComparisonKey, IExtUri } from '../../../../../base/common/
 import { URI } from '../../../../../base/common/uri.js';
 import { isObject } from '../../../../../base/common/types.js';
 import { localize } from '../../../../../nls.js';
-import { getSessionWorktreeFolder, getWorktreeFilterKey, getWorktreeFilterOptions, getWorktreeSessionToOpen, ISessionWorktreeFolder, IWorktreeFilterSession, WorktreeLastSessions } from '../../../chat/common/sessionWorktreeFolders.js';
+import {
+	getSessionWorktreeFolder,
+	getWorktreeFilterKey,
+	getWorktreeFilterOptions,
+	getWorktreeSessionToOpen,
+	ISessionWorktreeFolder,
+	IWorktreeFilterSession,
+	WorktreeLastSessions
+} from '../../../chat/common/sessionWorktreeFolders.js';
 import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
 import { ILogService } from '../../../../../platform/log/common/log.js';
 import { IWorkspaceContextService, WorkbenchMode } from '../../../../../platform/workspace/common/workspace.js';
 import { IStorageService, StorageScope, StorageTarget } from '../../../../../platform/storage/common/storage.js';
 import { IUriIdentityService } from '../../../../../platform/uriIdentity/common/uriIdentity.js';
-import { getKnownSessionApplicationIdOrOther, getSessionApplication, UNKNOWN_SESSION_APPLICATION_ID } from '../../../../services/sessions/common/sessionApplication.js';
+import {
+	getKnownSessionApplicationIdOrOther,
+	getSessionApplication,
+	UNKNOWN_SESSION_APPLICATION_ID
+} from '../../../../services/sessions/common/sessionApplication.js';
 import { ISession, ISessionEnvironment } from '../../../../services/sessions/common/session.js';
 import { isAgentHostProvider } from '../../common/agentHostSessionsProvider.js';
 import { AutomationSessionsListMode, SESSIONS_LIST_SHOW_AUTOMATION_SESSIONS_SETTING } from '../../common/sessionConfig.js';
@@ -61,7 +73,7 @@ export function getInboxWorkspaceFilter(session: ISession, reader?: IReader): II
 		environment: session.environment,
 		resource: getComparisonKey(workspace.uri),
 		label: workspace.label,
-		description: workspace.description ?? workspace.uri.path,
+		description: workspace.description ?? workspace.uri.path
 	};
 }
 
@@ -82,15 +94,29 @@ function isInboxScope(value: unknown): value is IInboxScope {
 	}
 	const environment = 'environment' in value ? value.environment : undefined;
 	const workspace = 'workspace' in value ? value.workspace : undefined;
-	return (environment === undefined || typeof environment === 'object' && environment !== null
-		&& 'id' in environment && typeof environment.id === 'string' && environment.id.length > 0
-		&& 'label' in environment && typeof environment.label === 'string')
-		&& (workspace === undefined || workspace === 'none' || typeof workspace === 'object' && workspace !== null
-			&& 'environment' in workspace && typeof workspace.environment === 'string'
-			&& 'resource' in workspace && typeof workspace.resource === 'string' && workspace.resource.length > 0
-			&& 'label' in workspace && typeof workspace.label === 'string'
-			&& (!('description' in workspace) || workspace.description === undefined || typeof workspace.description === 'string')
-			&& (!('workspaceRow' in workspace) || workspace.workspaceRow === undefined || workspace.workspaceRow === true));
+	return (
+		(environment === undefined ||
+			(typeof environment === 'object' &&
+				environment !== null &&
+				'id' in environment &&
+				typeof environment.id === 'string' &&
+				environment.id.length > 0 &&
+				'label' in environment &&
+				typeof environment.label === 'string')) &&
+		(workspace === undefined ||
+			workspace === 'none' ||
+			(typeof workspace === 'object' &&
+				workspace !== null &&
+				'environment' in workspace &&
+				typeof workspace.environment === 'string' &&
+				'resource' in workspace &&
+				typeof workspace.resource === 'string' &&
+				workspace.resource.length > 0 &&
+				'label' in workspace &&
+				typeof workspace.label === 'string' &&
+				(!('description' in workspace) || workspace.description === undefined || typeof workspace.description === 'string') &&
+				(!('workspaceRow' in workspace) || workspace.workspaceRow === undefined || workspace.workspaceRow === true)))
+	);
 }
 
 export function sessionFilterKey(filter: SessionFilter): string {
@@ -104,11 +130,14 @@ export function sessionFilterKey(filter: SessionFilter): string {
  */
 export function getSessionFilterActionId(filter: SessionFilter, opaqueId: number): string {
 	const ids = filter.kind === 'application' ? [filter.environment, filter.id] : filter.kind === 'worktree' ? [] : [filter.id];
-	const names = filter.kind === 'application'
-		? [getSessionsTelemetryEnvironmentId(filter.environment), getKnownSessionApplicationIdOrOther(filter.id)]
-		: filter.kind === 'environment' ? [getSessionsTelemetryEnvironmentId(filter.id)] : ids;
+	const names =
+		filter.kind === 'application'
+			? [getSessionsTelemetryEnvironmentId(filter.environment), getKnownSessionApplicationIdOrOther(filter.id)]
+			: filter.kind === 'environment'
+				? [getSessionsTelemetryEnvironmentId(filter.id)]
+				: ids;
 	const named = filter.kind !== 'worktree' && names.every((name, i) => name === ids[i]);
-	return ['sessionsViewPane.filter', filter.kind, ...names, ...named ? [] : [opaqueId]].join('.');
+	return ['sessionsViewPane.filter', filter.kind, ...names, ...(named ? [] : [opaqueId])].join('.');
 }
 
 /**
@@ -137,9 +166,11 @@ export function listsQuickChatsIn(workspaceContextService: IWorkspaceContextServ
 		foldersChanged.read(reader);
 		scopeChanged.read(reader);
 		modeChanged.read(reader);
-		return !workspaceContextService.getWorkbenchScope()
-			|| workspaceContextService.getWorkbenchMode() === WorkbenchMode.Agents
-			|| workspaceContextService.getWorkspace().folders.length === 0;
+		return (
+			!workspaceContextService.getWorkbenchScope() ||
+			workspaceContextService.getWorkbenchMode() === WorkbenchMode.Agents ||
+			workspaceContextService.getWorkspace().folders.length === 0
+		);
 	});
 }
 
@@ -148,7 +179,7 @@ export const LOCAL_SESSIONS_ENVIRONMENT = 'local';
 
 /** Orders environments as the Environment filter lists them: this computer, the cloud, then remote hosts by name. */
 export function compareSessionEnvironments(a: ISessionEnvironment, b: ISessionEnvironment): number {
-	const rank = (id: string) => id === LOCAL_SESSIONS_ENVIRONMENT ? 0 : id === 'cloud' ? 1 : 2;
+	const rank = (id: string) => (id === LOCAL_SESSIONS_ENVIRONMENT ? 0 : id === 'cloud' ? 1 : 2);
 	return rank(a.id) - rank(b.id) || a.label.localeCompare(b.label) || a.id.localeCompare(b.id);
 }
 
@@ -166,8 +197,8 @@ export interface ISessionsListResettableState {
 
 export function getSessionEnvironments(environments: readonly ISessionEnvironment[]): ISessionEnvironment[] {
 	const byId = new Map<string, ISessionEnvironment>([
-		[LOCAL_SESSIONS_ENVIRONMENT, { id: LOCAL_SESSIONS_ENVIRONMENT, label: localize('environment.local', "This Computer") }],
-		['cloud', { id: 'cloud', label: localize('environment.cloud', "Cloud") }],
+		[LOCAL_SESSIONS_ENVIRONMENT, { id: LOCAL_SESSIONS_ENVIRONMENT, label: localize('environment.local', 'This Computer') }],
+		['cloud', { id: 'cloud', label: localize('environment.cloud', 'Cloud') }]
 	]);
 	for (const environment of environments) {
 		byId.set(environment.id, environment);
@@ -176,7 +207,10 @@ export function getSessionEnvironments(environments: readonly ISessionEnvironmen
 }
 
 /** Sharing registrations of this computer are already represented by This Computer. */
-export function getSessionFilterEnvironments(providers: readonly ISessionsProvider[], reader?: IReader): { environments: ISessionEnvironment[]; localEnvironmentIds: ReadonlySet<string> } {
+export function getSessionFilterEnvironments(
+	providers: readonly ISessionsProvider[],
+	reader?: IReader
+): { environments: ISessionEnvironment[]; localEnvironmentIds: ReadonlySet<string> } {
 	const environments: ISessionEnvironment[] = [];
 	const localEnvironmentIds = new Set<string>();
 	for (const provider of providers) {
@@ -193,11 +227,17 @@ export function getSessionFilterEnvironments(providers: readonly ISessionsProvid
  * The filter options for the given sessions. Only sessions the list includes, as
  * decided by `isSessionListed`, contribute their creating applications.
  */
-export function getSessionFilterOptions(sessions: readonly ISession[], environments: readonly ISessionEnvironment[], isSessionListed: (session: ISession, reader: IReader | undefined) => boolean, extUri: IExtUri, reader?: IReader): ISessionFilterOption[] {
+export function getSessionFilterOptions(
+	sessions: readonly ISession[],
+	environments: readonly ISessionEnvironment[],
+	isSessionListed: (session: ISession, reader: IReader | undefined) => boolean,
+	extUri: IExtUri,
+	reader?: IReader
+): ISessionFilterOption[] {
 	const options: ISessionFilterOption[] = [
-		{ filter: { kind: 'harness', id: 'copilot' }, label: localize('harness.copilot', "Copilot"), group: '1_harnesses' },
-		{ filter: { kind: 'harness', id: 'claude' }, label: localize('harness.claude', "Claude"), group: '1_harnesses' },
-		{ filter: { kind: 'harness', id: 'codex' }, label: localize('harness.codex', "Codex"), group: '1_harnesses' },
+		{ filter: { kind: 'harness', id: 'copilot' }, label: localize('harness.copilot', 'Copilot'), group: '1_harnesses' },
+		{ filter: { kind: 'harness', id: 'claude' }, label: localize('harness.claude', 'Claude'), group: '1_harnesses' },
+		{ filter: { kind: 'harness', id: 'codex' }, label: localize('harness.codex', 'Codex'), group: '1_harnesses' }
 	];
 	const ordered = getSessionEnvironments(environments);
 	for (const environment of ordered) {
@@ -222,14 +262,18 @@ export function getSessionFilterOptions(sessions: readonly ISession[], environme
 		for (const [id, label] of [...applications].sort((a, b) => a[1].localeCompare(b[1]) || a[0].localeCompare(b[0]))) {
 			options.push({
 				filter: { kind: 'application', environment: environment.id, id },
-				label: localize('application.environment', "{0} ({1})", label, environment.label),
-				group: `3_applications_${String(index).padStart(6, '0')}`,
+				label: localize('application.environment', '{0} ({1})', label, environment.label),
+				group: `3_applications_${String(index).padStart(6, '0')}`
 			});
 		}
 	}
 	// The worktrees that listed sessions not archived work in, with their repository's own folder
 	for (const option of getListedWorktreeOptions(sessions, isSessionListed, extUri, reader)) {
-		options.push({ filter: { kind: 'worktree', id: option.key }, label: option.label, group: option.isRepository ? '4_worktrees_1_repository' : '4_worktrees_2_worktrees' });
+		options.push({
+			filter: { kind: 'worktree', id: option.key },
+			label: option.label,
+			group: option.isRepository ? '4_worktrees_1_repository' : '4_worktrees_2_worktrees'
+		});
 	}
 	return options;
 }
@@ -241,17 +285,32 @@ export function getWorktreeFilterSession(session: ISession, extUri: IExtUri): IW
 		id: session.sessionId,
 		worktree: worktree && getWorktreeFilterKey(worktree.folder, extUri),
 		isArchived: session.isArchived.get(),
-		time: (session.updatedAt.get() ?? session.createdAt).getTime(),
+		time: (session.updatedAt.get() ?? session.createdAt).getTime()
 	};
 }
 
 /** The Worktrees filter's options: the folders that listed sessions not archived work in. */
-function getListedWorktreeOptions(sessions: readonly ISession[], isSessionListed: (session: ISession, reader: IReader | undefined) => boolean, extUri: IExtUri, reader?: IReader) {
-	return getWorktreeFilterOptions(sessions.filter(session => isSessionListed(session, reader) && !session.isArchived.read(reader)).map(session => getSessionWorktreeFilterFolder(session, reader)), extUri);
+function getListedWorktreeOptions(
+	sessions: readonly ISession[],
+	isSessionListed: (session: ISession, reader: IReader | undefined) => boolean,
+	extUri: IExtUri,
+	reader?: IReader
+) {
+	return getWorktreeFilterOptions(
+		sessions
+			.filter(session => isSessionListed(session, reader) && !session.isArchived.read(reader))
+			.map(session => getSessionWorktreeFilterFolder(session, reader)),
+		extUri
+	);
 }
 
 /** The keys of the folders the Worktrees filter offers for `sessions`: of those the list includes, not archived. */
-export function getWorktreeFilterKeys(sessions: readonly ISession[], isSessionListed: (session: ISession, reader: IReader | undefined) => boolean, extUri: IExtUri, reader?: IReader): ReadonlySet<string> {
+export function getWorktreeFilterKeys(
+	sessions: readonly ISession[],
+	isSessionListed: (session: ISession, reader: IReader | undefined) => boolean,
+	extUri: IExtUri,
+	reader?: IReader
+): ReadonlySet<string> {
 	return new Set(getListedWorktreeOptions(sessions, isSessionListed, extUri, reader).map(option => option.key));
 }
 
@@ -262,7 +321,6 @@ export function getWorktreeFilterKeys(sessions: readonly ISession[], isSessionLi
  * of the filters came meanwhile.
  */
 export class SessionsWorktreeOpener extends Disposable {
-
 	private readonly _lastSessions = new WorktreeLastSessions();
 	/** Increases with each pick and each change of the filters: an open asked for before does not apply. */
 	private _generation = 0;
@@ -273,18 +331,20 @@ export class SessionsWorktreeOpener extends Disposable {
 		private readonly _canOpen: (session: ISession) => Promise<boolean>,
 		private readonly _open: (session: ISession) => void,
 		onDidChangeFilters: Event<void>,
-		@IUriIdentityService private readonly _uriIdentityService: IUriIdentityService,
+		@IUriIdentityService private readonly _uriIdentityService: IUriIdentityService
 	) {
 		super();
 		this._register(onDidChangeFilters(() => this._generation++));
-		this._register(autorun(reader => {
-			// Also as the shown session's workspace becomes known or changes, which it can after it shows
-			const shown = this._shown.read(reader);
-			const folder = shown && getSessionWorktreeFilterFolder(shown, reader);
-			if (shown && folder) {
-				this._lastSessions.remember(getWorktreeFilterKey(folder.folder, this._uriIdentityService.extUri), shown.sessionId);
-			}
-		}));
+		this._register(
+			autorun(reader => {
+				// Also as the shown session's workspace becomes known or changes, which it can after it shows
+				const shown = this._shown.read(reader);
+				const folder = shown && getSessionWorktreeFilterFolder(shown, reader);
+				if (shown && folder) {
+					this._lastSessions.remember(getWorktreeFilterKey(folder.folder, this._uriIdentityService.extUri), shown.sessionId);
+				}
+			})
+		);
 	}
 
 	async open(worktree: string): Promise<void> {
@@ -292,9 +352,14 @@ export class SessionsWorktreeOpener extends Disposable {
 		const shown = this._shown.get();
 		const sessions = this._sessions();
 		const extUri = this._uriIdentityService.extUri;
-		const pick = getWorktreeSessionToOpen(worktree, shown && getWorktreeFilterSession(shown, extUri), sessions.map(session => getWorktreeFilterSession(session, extUri)), this._lastSessions.get(worktree));
+		const pick = getWorktreeSessionToOpen(
+			worktree,
+			shown && getWorktreeFilterSession(shown, extUri),
+			sessions.map(session => getWorktreeFilterSession(session, extUri)),
+			this._lastSessions.get(worktree)
+		);
 		const session = pick && sessions.find(candidate => candidate.sessionId === pick.id);
-		if (!session || !await this._canOpen(session) || generation !== this._generation || this._store.isDisposed) {
+		if (!session || !(await this._canOpen(session)) || generation !== this._generation || this._store.isDisposed) {
 			return;
 		}
 		// Asked for that session only: where it no longer is one of the folder's to open, such as archived, removed or moved
@@ -321,9 +386,15 @@ export class SessionsListFilters extends Disposable implements ISessionsListRese
 	private readonly showAutomationRunsMigration = this._register(new MutableDisposable());
 	private _inboxScope: IInboxScope = {};
 	private _worktree: string | undefined;
-	get inboxScope(): IInboxScope { return this._inboxScope; }
-	get hasInboxScope(): boolean { return this._inboxScope.workspace !== undefined || this._inboxScope.environment !== undefined; }
-	get hasInboxWorkspaceScope(): boolean { return !!this._inboxScope.workspace && this._inboxScope.workspace !== 'none'; }
+	get inboxScope(): IInboxScope {
+		return this._inboxScope;
+	}
+	get hasInboxScope(): boolean {
+		return this._inboxScope.workspace !== undefined || this._inboxScope.environment !== undefined;
+	}
+	get hasInboxWorkspaceScope(): boolean {
+		return !!this._inboxScope.workspace && this._inboxScope.workspace !== 'none';
+	}
 	private readonly _onDidChange = this._register(new Emitter<void>());
 	readonly onDidChange = this._onDidChange.event;
 
@@ -331,7 +402,7 @@ export class SessionsListFilters extends Disposable implements ISessionsListRese
 		@IStorageService private readonly storageService: IStorageService,
 		@ILogService private readonly logService: ILogService,
 		@IConfigurationService configurationService: IConfigurationService,
-		@IUriIdentityService private readonly uriIdentityService: IUriIdentityService,
+		@IUriIdentityService private readonly uriIdentityService: IUriIdentityService
 	) {
 		super();
 		this.excluded = this.readExcluded(logService);
@@ -339,15 +410,21 @@ export class SessionsListFilters extends Disposable implements ISessionsListRese
 		this._inboxScope = this.readInboxScope(logService);
 		// Earlier builds stored the pick for the whole profile: drop it rather than seed every window with one window's pick
 		storageService.remove(SessionsListFilters.INBOX_SCOPE_STORAGE_KEY, StorageScope.PROFILE);
-		this._register(storageService.onDidChangeValue(StorageScope.WORKSPACE, SessionsListFilters.INBOX_SCOPE_STORAGE_KEY, this._store)(e => {
-			if (!e.external && !this.inboxScopeFixed) {
-				const scope = this.readInboxScope(logService);
-				if (JSON.stringify(scope) !== JSON.stringify(this._inboxScope)) {
-					this._inboxScope = scope;
-					this._onDidChange.fire();
+		this._register(
+			storageService.onDidChangeValue(
+				StorageScope.WORKSPACE,
+				SessionsListFilters.INBOX_SCOPE_STORAGE_KEY,
+				this._store
+			)(e => {
+				if (!e.external && !this.inboxScopeFixed) {
+					const scope = this.readInboxScope(logService);
+					if (JSON.stringify(scope) !== JSON.stringify(this._inboxScope)) {
+						this._inboxScope = scope;
+						this._onDidChange.fire();
+					}
 				}
-			}
-		}));
+			})
+		);
 		this.migrateShowAutomationRuns(configurationService, logService);
 	}
 
@@ -356,8 +433,13 @@ export class SessionsListFilters extends Disposable implements ISessionsListRese
 		if (raw !== undefined) {
 			try {
 				const entries: unknown = JSON.parse(raw);
-				if (!Array.isArray(entries) || !entries.every((entry): entry is [string, boolean] =>
-					Array.isArray(entry) && entry.length === 2 && typeof entry[0] === 'string' && typeof entry[1] === 'boolean')) {
+				if (
+					!Array.isArray(entries) ||
+					!entries.every(
+						(entry): entry is [string, boolean] =>
+							Array.isArray(entry) && entry.length === 2 && typeof entry[0] === 'string' && typeof entry[1] === 'boolean'
+					)
+				) {
 					throw new Error('Invalid session filter preferences.');
 				}
 				// Earlier builds stored hidden worktree folders here: those show all folders again
@@ -401,10 +483,20 @@ export class SessionsListFilters extends Disposable implements ISessionsListRese
 
 	/** The {@link IInboxWorkspaceFilter.workspaceRow workspace row} of a local `.code-workspace` file, named `label`. */
 	static toLocalInboxWorkspaceFile(workspaceFile: URI, label: string): IInboxWorkspaceFilter {
-		return { environment: LOCAL_SESSIONS_ENVIRONMENT, resource: getComparisonKey(workspaceFile), label, description: workspaceFile.path, workspaceRow: true };
+		return {
+			environment: LOCAL_SESSIONS_ENVIRONMENT,
+			resource: getComparisonKey(workspaceFile),
+			label,
+			description: workspaceFile.path,
+			workspaceRow: true
+		};
 	}
 
-	private static isSameWorkspace(a: Pick<IInboxWorkspaceFilter, 'environment' | 'resource' | 'workspaceRow'>, b: Pick<IInboxWorkspaceFilter, 'environment' | 'resource' | 'workspaceRow'>, extUri: IExtUri): boolean {
+	private static isSameWorkspace(
+		a: Pick<IInboxWorkspaceFilter, 'environment' | 'resource' | 'workspaceRow'>,
+		b: Pick<IInboxWorkspaceFilter, 'environment' | 'resource' | 'workspaceRow'>,
+		extUri: IExtUri
+	): boolean {
 		return a.environment === b.environment && !!a.workspaceRow === !!b.workspaceRow && extUri.isEqual(URI.parse(a.resource), URI.parse(b.resource));
 	}
 
@@ -417,7 +509,10 @@ export class SessionsListFilters extends Disposable implements ISessionsListRese
 		const { environment, workspace: current } = scope;
 		const keepsEnvironment = !workspace || !environment || environment.id === workspace.environment;
 		const unchanged = workspace
-			? !!current && current !== 'none' && SessionsListFilters.isSameWorkspace(current, workspace, extUri) && (!workspace.workspaceRow || current.label === workspace.label)
+			? !!current &&
+				current !== 'none' &&
+				SessionsListFilters.isSameWorkspace(current, workspace, extUri) &&
+				(!workspace.workspaceRow || current.label === workspace.label)
 			: current === undefined;
 		if (keepsEnvironment && unchanged) {
 			return undefined;
@@ -453,8 +548,12 @@ export class SessionsListFilters extends Disposable implements ISessionsListRese
 		}
 		const current = configurationService.getValue<AutomationSessionsListMode>(SESSIONS_LIST_SHOW_AUTOMATION_SESSIONS_SETTING);
 		const failedAt = this.storageService.get(SessionsListFilters.SHOW_AUTOMATION_RUNS_MIGRATION_FAILED_AT_KEY, StorageScope.PROFILE);
-		if (!show || current === AutomationSessionsListMode.Always || (failedAt !== undefined && failedAt !== current)
-			|| configurationService.inspect(SESSIONS_LIST_SHOW_AUTOMATION_SESSIONS_SETTING).policyValue !== undefined) {
+		if (
+			!show ||
+			current === AutomationSessionsListMode.Always ||
+			(failedAt !== undefined && failedAt !== current) ||
+			configurationService.inspect(SESSIONS_LIST_SHOW_AUTOMATION_SESSIONS_SETTING).policyValue !== undefined
+		) {
 			this.retireShowAutomationRuns();
 			return;
 		}
@@ -494,9 +593,9 @@ export class SessionsListFilters extends Disposable implements ISessionsListRese
 	}
 
 	isExcludedByDefault(filter: SessionFilter): boolean {
-		return filter.kind === 'application' && (
-			(filter.environment !== 'cloud' && filter.id !== 'vscode') ||
-			(filter.environment === 'cloud' && (filter.id === 'slack' || filter.id === 'teams'))
+		return (
+			filter.kind === 'application' &&
+			((filter.environment !== 'cloud' && filter.id !== 'vscode') || (filter.environment === 'cloud' && (filter.id === 'slack' || filter.id === 'teams')))
 		);
 	}
 
@@ -590,12 +689,18 @@ export class SessionsListFilters extends Disposable implements ISessionsListRese
 		if (workspace?.workspaceRow) {
 			const workspaceFile = session.workspace.read(reader)?.workspaceConfig?.uri;
 			const resolve = (uri: URI) => workspaces?.getWorkspace(uri)?.uri ?? uri;
-			return !!workspaceFile && session.environment === workspace.environment
-				&& this.uriIdentityService.extUri.isEqual(resolve(workspaceFile), resolve(URI.parse(workspace.resource)));
+			return (
+				!!workspaceFile &&
+				session.environment === workspace.environment &&
+				this.uriIdentityService.extUri.isEqual(resolve(workspaceFile), resolve(URI.parse(workspace.resource)))
+			);
 		}
 		if (workspace) {
 			// A fixed pick is the window's own folder, which has no session of a workspace file, also one that includes the folder
-			if (this.inboxScopeFixed && matchesWindowWorkspaceFile(undefined, session.workspace.read(reader)?.workspaceConfig?.uri, this.uriIdentityService.extUri) === false) {
+			if (
+				this.inboxScopeFixed &&
+				matchesWindowWorkspaceFile(undefined, session.workspace.read(reader)?.workspaceConfig?.uri, this.uriIdentityService.extUri) === false
+			) {
 				return false;
 			}
 			const candidate = getInboxWorkspaceFilter(session, reader);
@@ -604,7 +709,10 @@ export class SessionsListFilters extends Disposable implements ISessionsListRese
 		return true;
 	}
 
-	isSameInboxWorkspace(a: Pick<IInboxWorkspaceFilter, 'environment' | 'resource' | 'workspaceRow'>, b: Pick<IInboxWorkspaceFilter, 'environment' | 'resource' | 'workspaceRow'>): boolean {
+	isSameInboxWorkspace(
+		a: Pick<IInboxWorkspaceFilter, 'environment' | 'resource' | 'workspaceRow'>,
+		b: Pick<IInboxWorkspaceFilter, 'environment' | 'resource' | 'workspaceRow'>
+	): boolean {
 		return SessionsListFilters.isSameWorkspace(a, b, this.uriIdentityService.extUri);
 	}
 
@@ -616,27 +724,40 @@ export class SessionsListFilters extends Disposable implements ISessionsListRese
 	 * The workspaces the scope bar offers: the `options` of the listed sessions ({@link getInboxWorkspaceOptions}), and the
 	 * `windowWorkspaces` in `environment` that have no sessions yet, sorted by label.
 	 */
-	withWindowWorkspaces(options: readonly IInboxWorkspaceFilter[], windowWorkspaces: readonly IInboxWorkspaceFilter[], environment: string | undefined): IInboxWorkspaceFilter[] {
-		const added = windowWorkspaces.filter(workspace => (environment === undefined || workspace.environment === environment)
-			&& !options.some(option => this.isSameInboxWorkspace(option, workspace)));
-		return added.length
-			? [...options, ...added].sort(SessionsListFilters.compareInboxWorkspaces)
-			: [...options];
+	withWindowWorkspaces(
+		options: readonly IInboxWorkspaceFilter[],
+		windowWorkspaces: readonly IInboxWorkspaceFilter[],
+		environment: string | undefined
+	): IInboxWorkspaceFilter[] {
+		const added = windowWorkspaces.filter(
+			workspace =>
+				(environment === undefined || workspace.environment === environment) && !options.some(option => this.isSameInboxWorkspace(option, workspace))
+		);
+		return added.length ? [...options, ...added].sort(SessionsListFilters.compareInboxWorkspaces) : [...options];
 	}
 
 	/**
 	 * Whether the list shows `session`. `availableWorktrees` are the keys of the folders the Worktrees filter offers
 	 * ({@link getWorktreeFilterKeys}): the selected one applies only where it is one of them.
 	 */
-	matches(session: Pick<ISession, 'harness' | 'environment' | 'application'> & Partial<Pick<ISession, 'workspace' | 'isQuickChat'>>, inbox = false, availableWorktrees: ReadonlySet<string> = new Set()): boolean {
+	matches(
+		session: Pick<ISession, 'harness' | 'environment' | 'application'> & Partial<Pick<ISession, 'workspace' | 'isQuickChat'>>,
+		inbox = false,
+		availableWorktrees: ReadonlySet<string> = new Set()
+	): boolean {
 		const application = session.application.get();
 		const selectedWorktree = this.getSelectedWorktree(availableWorktrees);
-		const worktree = selectedWorktree !== undefined && session.workspace && getSessionWorktreeFilterFolder({ workspace: session.workspace, isQuickChat: session.isQuickChat });
-		return !this.isExcluded({ kind: 'harness', id: session.harness })
-			&& (!worktree || getWorktreeFilterKey(worktree.folder, this.uriIdentityService.extUri) === selectedWorktree)
-			&& (inbox || !this.isExcluded({ kind: 'environment', id: session.environment }))
-			&& (application.id === UNKNOWN_SESSION_APPLICATION_ID
-				|| !this.isExcluded({ kind: 'application', environment: session.environment, id: application.id }));
+		const worktree =
+			selectedWorktree !== undefined &&
+			session.workspace &&
+			getSessionWorktreeFilterFolder({ workspace: session.workspace, isQuickChat: session.isQuickChat });
+		return (
+			!this.isExcluded({ kind: 'harness', id: session.harness }) &&
+			(!worktree || getWorktreeFilterKey(worktree.folder, this.uriIdentityService.extUri) === selectedWorktree) &&
+			(inbox || !this.isExcluded({ kind: 'environment', id: session.environment })) &&
+			(application.id === UNKNOWN_SESSION_APPLICATION_ID ||
+				!this.isExcluded({ kind: 'application', environment: session.environment, id: application.id }))
+		);
 	}
 
 	capture(): () => void {

@@ -7,11 +7,8 @@ import * as vscode from 'vscode';
 import * as typeConverters from '../typeConverters';
 import { ITypeScriptServiceClient } from '../typescriptService';
 
-
 export default class TypeScriptDefinitionProviderBase {
-	constructor(
-		protected readonly client: ITypeScriptServiceClient
-	) { }
+	constructor(protected readonly client: ITypeScriptServiceClient) {}
 
 	protected async getSymbolLocations(
 		definitionType: 'definition' | 'implementation' | 'typeDefinition',
@@ -30,7 +27,6 @@ export default class TypeScriptDefinitionProviderBase {
 			return undefined;
 		}
 
-		return response.body.map(location =>
-			typeConverters.Location.fromTextSpan(this.client.toResource(location.file), location));
+		return response.body.map(location => typeConverters.Location.fromTextSpan(this.client.toResource(location.file), location));
 	}
 }

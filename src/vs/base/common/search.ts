@@ -6,7 +6,7 @@
 import * as strings from './strings.js';
 
 export function buildReplaceStringWithCasePreserved(matches: string[] | null, pattern: string): string {
-	if (matches && (matches[0] !== '')) {
+	if (matches && matches[0] !== '') {
 		const containsHyphens = validateSpecificSpecialCharacter(matches, pattern, '-');
 		const containsUnderscores = validateSpecificSpecialCharacter(matches, pattern, '_');
 		if (containsHyphens && !containsUnderscores) {

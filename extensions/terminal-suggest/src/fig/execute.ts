@@ -20,7 +20,7 @@ export const executeCommandTimeout = async (
 		env: Record<string, string | undefined>;
 	},
 	input: Fig.ExecuteCommandInput,
-	timeout = osIsWindows() ? 20000 : 5000,
+	timeout = osIsWindows() ? 20000 : 5000
 ): Promise<Fig.ExecuteCommandOutput> => {
 	const command = [input.command, ...input.args].join(' ');
 	try {
@@ -30,7 +30,7 @@ export const executeCommandTimeout = async (
 			spawnHelper2(input.command, input.args, {
 				env: input.env ?? fallbacks.env,
 				cwd: input.cwd ?? fallbacks.cwd,
-				timeout: input.timeout,
+				timeout: input.timeout
 			})
 		);
 
@@ -38,21 +38,18 @@ export const executeCommandTimeout = async (
 		const cleanStderr = cleanOutput(result.stderr);
 
 		if (result.exitCode !== 0) {
-			console.warn(
-				`Command ${command} exited with exit code ${result.exitCode}: ${cleanStderr}`,
-			);
+			console.warn(`Command ${command} exited with exit code ${result.exitCode}: ${cleanStderr}`);
 		}
 		return {
 			status: result.exitCode,
 			stdout: cleanStdout,
-			stderr: cleanStderr,
+			stderr: cleanStderr
 		};
 	} catch (err) {
 		console.error(`Error running shell command '${command}'`, { err });
 		throw err;
 	}
 };
-
 
 export const executeCommand: (
 	fallbacks: {
@@ -64,8 +61,5 @@ export const executeCommand: (
 
 export interface IFigExecuteExternals {
 	executeCommand: Fig.ExecuteCommandFunction;
-	executeCommandTimeout: (
-		input: Fig.ExecuteCommandInput,
-		timeout: number,
-	) => Promise<Fig.ExecuteCommandOutput>;
+	executeCommandTimeout: (input: Fig.ExecuteCommandInput, timeout: number) => Promise<Fig.ExecuteCommandOutput>;
 }

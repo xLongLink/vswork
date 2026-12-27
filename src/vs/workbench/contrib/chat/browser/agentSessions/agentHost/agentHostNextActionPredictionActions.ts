@@ -11,22 +11,26 @@ import { ServicesAccessor } from '../../../../../../platform/instantiation/commo
 import { ChatContextKeys } from '../../../common/actions/chatContextKeys.js';
 import { NextActionPredictionEnabledSettingId } from '../../../common/sessionObserver/chatSessionObserver.js';
 
-const category = localize2('nextActionPrediction.category', "Next Action Prediction");
+const category = localize2('nextActionPrediction.category', 'Next Action Prediction');
 
-registerAction2(class OpenNextActionPredictionSettingsAction extends Action2 {
-	constructor() {
-		super({
-			id: 'chat.nextActionPrediction.openSettings',
-			title: localize2('nextActionPrediction.openSettings', "Open Settings"),
-			category,
-			// Listed in the Command Palette only once Next Action Prediction is turned on.
-			precondition: ContextKeyExpr.and(ChatContextKeys.enabled, ContextKeyExpr.equals(`config.${NextActionPredictionEnabledSettingId}`, true)),
-			f1: true,
-		});
-	}
+registerAction2(
+	class OpenNextActionPredictionSettingsAction extends Action2 {
+		constructor() {
+			super({
+				id: 'chat.nextActionPrediction.openSettings',
+				title: localize2('nextActionPrediction.openSettings', 'Open Settings'),
+				category,
+				// Listed in the Command Palette only once Next Action Prediction is turned on.
+				precondition: ContextKeyExpr.and(ChatContextKeys.enabled, ContextKeyExpr.equals(`config.${NextActionPredictionEnabledSettingId}`, true)),
+				f1: true
+			});
+		}
 
-	run(accessor: ServicesAccessor): Promise<unknown> {
-		// Every Next Action Prediction setting is advanced, which the settings editor shows only under an advanced tag filter.
-		return accessor.get(ICommandService).executeCommand('workbench.action.openSettings', `@tag:advanced @id:${NextActionPredictionEnabledSettingId},chat.nextActionPrediction.*`);
+		run(accessor: ServicesAccessor): Promise<unknown> {
+			// Every Next Action Prediction setting is advanced, which the settings editor shows only under an advanced tag filter.
+			return accessor
+				.get(ICommandService)
+				.executeCommand('workbench.action.openSettings', `@tag:advanced @id:${NextActionPredictionEnabledSettingId},chat.nextActionPrediction.*`);
+		}
 	}
-});
+);

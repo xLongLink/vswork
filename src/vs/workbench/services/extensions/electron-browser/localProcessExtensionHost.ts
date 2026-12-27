@@ -49,7 +49,6 @@ export interface ILocalProcessExtensionHostDataProvider {
 }
 
 export class ExtensionHostProcess {
-
 	private readonly _id: string;
 
 	public get onStdout(): Event<string> {
@@ -70,7 +69,7 @@ export class ExtensionHostProcess {
 
 	constructor(
 		id: string,
-		private readonly _extensionHostStarter: IExtensionHostStarter,
+		private readonly _extensionHostStarter: IExtensionHostStarter
 	) {
 		this._id = id;
 	}
@@ -93,7 +92,6 @@ export class ExtensionHostProcess {
 }
 
 export class NativeLocalProcessExtensionHost extends Disposable implements IExtensionHost {
-
 	public pid: number | null = null;
 	public readonly remoteAuthority = null;
 	public extensions: ExtensionHostExtensions | null = null;
@@ -102,7 +100,6 @@ export class NativeLocalProcessExtensionHost extends Disposable implements IExte
 	public readonly onExit: Event<[number, string]> = this._onExit.event;
 
 	private readonly _onDidSetInspectPort = this._register(new Emitter<void>());
-
 
 	private readonly _isExtensionDevHost: boolean;
 	private readonly _isExtensionDevDebug: boolean;
@@ -137,7 +134,7 @@ export class NativeLocalProcessExtensionHost extends Disposable implements IExte
 		@IProductService private readonly _productService: IProductService,
 		@IShellEnvironmentService private readonly _shellEnvironmentService: IShellEnvironmentService,
 		@IExtensionHostStarter private readonly _extensionHostStarter: IExtensionHostStarter,
-		@IDefaultLogLevelsService private readonly _defaultLogLevelsService: IDefaultLogLevelsService,
+		@IDefaultLogLevelsService private readonly _defaultLogLevelsService: IDefaultLogLevelsService
 	) {
 		super();
 		const devOpts = parseExtensionDevOptions(this._environmentService);
@@ -154,16 +151,20 @@ export class NativeLocalProcessExtensionHost extends Disposable implements IExte
 		this._messageProtocol = null;
 
 		this._register(this._lifecycleService.onWillShutdown(e => this._onWillShutdown(e)));
-		this._register(this._extensionHostDebugService.onClose(event => {
-			if (this._isExtensionDevHost && this._environmentService.debugExtensionHost.debugId === event.sessionId) {
-				this._nativeHostService.closeWindow();
-			}
-		}));
-		this._register(this._extensionHostDebugService.onReload(event => {
-			if (this._isExtensionDevHost && this._environmentService.debugExtensionHost.debugId === event.sessionId) {
-				this._hostService.reload();
-			}
-		}));
+		this._register(
+			this._extensionHostDebugService.onClose(event => {
+				if (this._isExtensionDevHost && this._environmentService.debugExtensionHost.debugId === event.sessionId) {
+					this._nativeHostService.closeWindow();
+				}
+			})
+		);
+		this._register(
+			this._extensionHostDebugService.onReload(event => {
+				if (this._isExtensionDevHost && this._environmentService.debugExtensionHost.debugId === event.sessionId) {
+					this._hostService.reload();
+				}
+			})
+		);
 	}
 
 	public override dispose(): void {
@@ -182,7 +183,10 @@ export class NativeLocalProcessExtensionHost extends Disposable implements IExte
 		if (this._messageProtocol) {
 			try {
 				const protocol = await Promise.race([
-					this._messageProtocol.then(protocol => protocol, () => undefined),
+					this._messageProtocol.then(
+						protocol => protocol,
+						() => undefined
+					),
 					timeout(1000).then(() => undefined)
 				]);
 				protocol?.send(createMessageOfType(MessageType.Terminate));
@@ -199,7 +203,9 @@ export class NativeLocalProcessExtensionHost extends Disposable implements IExte
 		// main process already handles this via
 		// WindowUtilityProcess.registerWindowListeners.
 		if (this._extensionHostProcess && !this._mainProcessHandlesExtHostShutdown) {
-			this._extensionHostProcess.waitForExit(extensionHostGraceTimeMs).catch(() => { /* best-effort */ });
+			this._extensionHostProcess.waitForExit(extensionHostGraceTimeMs).catch(() => {
+				/* best-effort */
+			});
 		}
 
 		this._messageProtocol = null;
@@ -222,7 +228,7 @@ export class NativeLocalProcessExtensionHost extends Disposable implements IExte
 		const [extensionHostCreationResult, portNumber, processEnv] = await Promise.all([
 			this._extensionHostStarter.createExtensionHost(),
 			this._tryFindDebugPort(),
-			this._shellEnvironmentService.getShellEnv(),
+			this._shellEnvironmentService.getShellEnv()
 		]);
 
 		this._extensionHostProcess = new ExtensionHostProcess(extensionHostCreationResult.id, this._extensionHostStarter);
@@ -260,10 +266,7 @@ export class NativeLocalProcessExtensionHost extends Disposable implements IExte
 
 		const inspectHost = '127.0.0.1';
 		if (portNumber !== 0) {
-			opts.execArgv = [
-				'--nolazy',
-				(this._isExtensionDevDebugBrk ? '--inspect-brk=' : '--inspect=') + `${inspectHost}:${portNumber}`
-			];
+			opts.execArgv = ['--nolazy', (this._isExtensionDevDebugBrk ? '--inspect-brk=' : '--inspect=') + `${inspectHost}:${portNumber}`];
 		} else {
 			opts.execArgv = ['--inspect-port=0'];
 		}
@@ -308,33 +311,37 @@ export class NativeLocalProcessExtensionHost extends Disposable implements IExte
 		}
 
 		// Debounce all output, so we can render it in the Chrome console as a group
-		const onDebouncedOutput = Event.debounce<Output>(onOutput, (r, o) => {
-			return r
-				? { data: r.data + o.data, format: [...r.format, ...o.format] }
-				: { data: o.data, format: o.format };
-		}, 100);
+		const onDebouncedOutput = Event.debounce<Output>(
+			onOutput,
+			(r, o) => {
+				return r ? { data: r.data + o.data, format: [...r.format, ...o.format] } : { data: o.data, format: o.format };
+			},
+			100
+		);
 
 		// Print out extension host output
-		this._register(onDebouncedOutput(output => {
-			const inspectorUrlMatch = output.data && output.data.match(/ws:\/\/([^\s]+):(\d+)\/([^\s]+)/);
-			if (inspectorUrlMatch) {
-				const [, host, port, auth] = inspectorUrlMatch;
-				const devtoolsUrl = `devtools://devtools/bundled/js_app.html?v8only=true&ws=${host}:${port}/${auth}`;
-				if (!this._environmentService.isBuilt && !this._isExtensionDevTestFromCli) {
-					console.debug(`%c[Extension Host] %cdebugger inspector at ${devtoolsUrl}`, 'color: blue', 'color:');
+		this._register(
+			onDebouncedOutput(output => {
+				const inspectorUrlMatch = output.data && output.data.match(/ws:\/\/([^\s]+):(\d+)\/([^\s]+)/);
+				if (inspectorUrlMatch) {
+					const [, host, port, auth] = inspectorUrlMatch;
+					const devtoolsUrl = `devtools://devtools/bundled/js_app.html?v8only=true&ws=${host}:${port}/${auth}`;
+					if (!this._environmentService.isBuilt && !this._isExtensionDevTestFromCli) {
+						console.debug(`%c[Extension Host] %cdebugger inspector at ${devtoolsUrl}`, 'color: blue', 'color:');
+					}
+					if (!this._inspectListener || !this._inspectListener.devtoolsUrl) {
+						this._inspectListener = { host, port: Number(port), devtoolsUrl };
+						this._onDidSetInspectPort.fire();
+					}
+				} else {
+					if (!this._isExtensionDevTestFromCli) {
+						console.group('Extension Host');
+						console.log(output.data, ...output.format);
+						console.groupEnd();
+					}
 				}
-				if (!this._inspectListener || !this._inspectListener.devtoolsUrl) {
-					this._inspectListener = { host, port: Number(port), devtoolsUrl };
-					this._onDidSetInspectPort.fire();
-				}
-			} else {
-				if (!this._isExtensionDevTestFromCli) {
-					console.group('Extension Host');
-					console.log(output.data, ...output.format);
-					console.groupEnd();
-				}
-			}
-		}));
+			})
+		);
 
 		// Lifecycle
 
@@ -351,19 +358,26 @@ export class NativeLocalProcessExtensionHost extends Disposable implements IExte
 
 		// Help in case we fail to start it
 		let startupTimeoutHandle: Timeout | undefined;
-		if (!this._environmentService.isBuilt && !this._environmentService.remoteAuthority || this._isExtensionDevHost) {
+		if ((!this._environmentService.isBuilt && !this._environmentService.remoteAuthority) || this._isExtensionDevHost) {
 			startupTimeoutHandle = setTimeout(() => {
 				this._logService.error(`[LocalProcessExtensionHost]: Extension host did not start in 10 seconds (debugBrk: ${this._isExtensionDevDebugBrk})`);
 
 				const msg = this._isExtensionDevDebugBrk
-					? nls.localize('extensionHost.startupFailDebug', "Extension host did not start in 10 seconds, it might be stopped on the first line and needs a debugger to continue.")
-					: nls.localize('extensionHost.startupFail', "Extension host did not start in 10 seconds, that might be a problem.");
+					? nls.localize(
+							'extensionHost.startupFailDebug',
+							'Extension host did not start in 10 seconds, it might be stopped on the first line and needs a debugger to continue.'
+						)
+					: nls.localize('extensionHost.startupFail', 'Extension host did not start in 10 seconds, that might be a problem.');
 
-				this._notificationService.prompt(Severity.Warning, msg,
-					[{
-						label: nls.localize('reloadWindow', "Reload Window"),
-						run: () => this._hostService.reload()
-					}],
+				this._notificationService.prompt(
+					Severity.Warning,
+					msg,
+					[
+						{
+							label: nls.localize('reloadWindow', 'Reload Window'),
+							run: () => this._hostService.reload()
+						}
+					],
 					{
 						sticky: true,
 						priority: NotificationPriority.URGENT
@@ -383,13 +397,17 @@ export class NativeLocalProcessExtensionHost extends Disposable implements IExte
 	 * Find a free port if extension host debugging is enabled.
 	 */
 	private async _tryFindDebugPort(): Promise<number> {
-
 		if (typeof this._environmentService.debugExtensionHost.port !== 'number') {
 			return 0;
 		}
 
 		const expected = this._environmentService.debugExtensionHost.port;
-		const port = await this._nativeHostService.findFreePort(expected, 10 /* try 10 ports */, 5000 /* try up to 5 seconds */, 2048 /* skip 2048 ports between attempts */);
+		const port = await this._nativeHostService.findFreePort(
+			expected,
+			10 /* try 10 ports */,
+			5000 /* try up to 5 seconds */,
+			2048 /* skip 2048 ports between attempts */
+		);
 
 		if (!this._isExtensionDevTestFromCli) {
 			if (!port) {
@@ -410,55 +428,58 @@ export class NativeLocalProcessExtensionHost extends Disposable implements IExte
 	}
 
 	private _establishProtocol(extensionHostProcess: ExtensionHostProcess, opts: IExtensionHostProcessOptions): Promise<IMessagePassingProtocol> {
-
 		writeExtHostConnection(new MessagePortExtHostConnection(), opts.env);
 
 		// Get ready to acquire the message port from the shared process worker
 		const portPromise = acquirePort(undefined /* we trigger the request via service call! */, opts.responseChannel, opts.responseNonce);
 
 		return new Promise<IMessagePassingProtocol>((resolve, reject) => {
-
 			const handle = setTimeout(() => {
 				reject('The local extension host took longer than 60s to connect.');
 			}, 60 * 1000);
 
-			portPromise.then((port) => {
-				this._register(toDisposable(() => {
-					// Close the message port when the extension host is disposed
-					port.close();
-					port.onmessage = null;
-				}));
+			portPromise.then(port => {
+				this._register(
+					toDisposable(() => {
+						// Close the message port when the extension host is disposed
+						port.close();
+						port.onmessage = null;
+					})
+				);
 				clearTimeout(handle);
 
 				const onMessage = new BufferedEmitter<VSBuffer>();
-				port.onmessage = ((e) => {
+				port.onmessage = e => {
 					if (e.data) {
 						onMessage.fire(VSBuffer.wrap(e.data));
 					}
-				});
+				};
 				port.start();
 
 				resolve({
 					onMessage: onMessage.event,
-					send: message => port.postMessage(message.buffer),
+					send: message => port.postMessage(message.buffer)
 				});
 			});
 
 			// Now that the message port listener is installed, start the ext host process
 			const sw = StopWatch.create(false);
-			extensionHostProcess.start(opts).then(({ pid }) => {
-				if (pid) {
-					this.pid = pid;
+			extensionHostProcess.start(opts).then(
+				({ pid }) => {
+					if (pid) {
+						this.pid = pid;
+					}
+					this._logService.info(`Started local extension host with pid ${pid}.`);
+					const duration = sw.elapsed();
+					if (platform.isCI) {
+						this._logService.info(`IExtensionHostStarter.start() took ${duration} ms.`);
+					}
+				},
+				err => {
+					// Starting the ext host process resulted in an error
+					reject(err);
 				}
-				this._logService.info(`Started local extension host with pid ${pid}.`);
-				const duration = sw.elapsed();
-				if (platform.isCI) {
-					this._logService.info(`IExtensionHostStarter.start() took ${duration} ms.`);
-				}
-			}, (err) => {
-				// Starting the ext host process resulted in an error
-				reject(err);
-			});
+			);
 		});
 	}
 
@@ -466,7 +487,6 @@ export class NativeLocalProcessExtensionHost extends Disposable implements IExte
 		// 1) wait for the incoming `ready` event and send the initialization data.
 		// 2) wait for the incoming `initialized` event.
 		return new Promise<void>((resolve, reject) => {
-
 			let timeoutHandle: Timeout;
 			const installTimeoutCheck = () => {
 				timeoutHandle = setTimeout(() => {
@@ -481,14 +501,11 @@ export class NativeLocalProcessExtensionHost extends Disposable implements IExte
 			installTimeoutCheck();
 
 			const disposable = protocol.onMessage(msg => {
-
 				if (isMessageOfType(msg, MessageType.Ready)) {
-
 					// 1) Extension Host is ready to receive messages, initialize it
 					uninstallTimeoutCheck();
 
 					this._createExtHostInitData().then(data => {
-
 						// Wait 60s for the initialized message
 						installTimeoutCheck();
 
@@ -498,7 +515,6 @@ export class NativeLocalProcessExtensionHost extends Disposable implements IExte
 				}
 
 				if (isMessageOfType(msg, MessageType.Initialized)) {
-
 					// 2) Extension Host is initialized
 					uninstallTimeoutCheck();
 
@@ -512,7 +528,6 @@ export class NativeLocalProcessExtensionHost extends Disposable implements IExte
 
 				console.error(`received unexpected message during handshake phase from the extension host: `, msg);
 			});
-
 		});
 	}
 
@@ -530,7 +545,10 @@ export class NativeLocalProcessExtensionHost extends Disposable implements IExte
 				isExtensionDevelopmentDebug: this._isExtensionDevDebug,
 				appRoot: this._environmentService.appRoot ? URI.file(this._environmentService.appRoot) : undefined,
 				appName: this._productService.nameLong,
-				appHost: (this._environmentService.isSessionsWindow ? this._productService.agentsTelemetryAppName : undefined) || this._productService.embedderIdentifier || 'desktop',
+				appHost:
+					(this._environmentService.isSessionsWindow ? this._productService.agentsTelemetryAppName : undefined) ||
+					this._productService.embedderIdentifier ||
+					'desktop',
 				appUriScheme: this._productService.urlProtocol,
 				isExtensionTelemetryLoggingOnly: isLoggingOnly(this._productService, this._environmentService),
 				isPortable: this._environmentService.isPortable,
@@ -542,21 +560,29 @@ export class NativeLocalProcessExtensionHost extends Disposable implements IExte
 				extensionLogLevel: this._defaultLogLevelsService.defaultLogLevels.extensions,
 				isSessionsWindow: this._environmentService.isSessionsWindow
 			},
-			workspace: this._contextService.getWorkbenchState() === WorkbenchState.EMPTY ? undefined : {
-				configuration: workspace.configuration ?? undefined,
-				id: workspace.id,
-				name: this._labelService.getWorkspaceLabel(workspace),
-				isUntitled: workspace.configuration ? isUntitledWorkspace(workspace.configuration, this._environmentService) : false,
-				transient: workspace.transient,
-				mode: this._contextService.getWorkbenchMode()
-			},
+			workspace:
+				this._contextService.getWorkbenchState() === WorkbenchState.EMPTY
+					? undefined
+					: {
+							configuration: workspace.configuration ?? undefined,
+							id: workspace.id,
+							name: this._labelService.getWorkspaceLabel(workspace),
+							isUntitled: workspace.configuration ? isUntitledWorkspace(workspace.configuration, this._environmentService) : false,
+							transient: workspace.transient,
+							mode: this._contextService.getWorkbenchMode()
+						},
 			remote: {
 				authority: this._environmentService.remoteAuthority,
 				connectionData: null,
 				isRemote: false
 			},
 			consoleForward: {
-				includeStack: !this._isExtensionDevTestFromCli && (this._isExtensionDevHost || !this._environmentService.isBuilt || this._productService.quality !== 'stable' || this._environmentService.verbose),
+				includeStack:
+					!this._isExtensionDevTestFromCli &&
+					(this._isExtensionDevHost ||
+						!this._environmentService.isBuilt ||
+						this._productService.quality !== 'stable' ||
+						this._environmentService.verbose),
 				logNative: !this._isExtensionDevTestFromCli && this._isExtensionDevHost
 			},
 			extensions: this.extensions.toSnapshot(),
@@ -573,7 +599,7 @@ export class NativeLocalProcessExtensionHost extends Disposable implements IExte
 			logLevel: this._logService.getLevel(),
 			loggers: [...this._loggerService.getRegisteredLoggers()],
 			logsLocation: this._environmentService.extHostLogsPath,
-			autoStart: (this.startup === ExtensionHostStartup.EagerAutoStart),
+			autoStart: this.startup === ExtensionHostStartup.EagerAutoStart,
 			uiKind: UIKind.Desktop,
 			handle: this._environmentService.window.handle ? encodeBase64(this._environmentService.window.handle) : undefined
 		};
@@ -592,31 +618,35 @@ export class NativeLocalProcessExtensionHost extends Disposable implements IExte
 		let last = '';
 		let isOmitting = false;
 		const event = new Emitter<string>();
-		stream((chunk) => {
-			// not a fancy approach, but this is the same approach used by the split2
-			// module which is well-optimized (https://github.com/mcollina/split2)
-			last += chunk;
-			const lines = last.split(/\r?\n/g);
-			last = lines.pop()!;
+		stream(
+			chunk => {
+				// not a fancy approach, but this is the same approach used by the split2
+				// module which is well-optimized (https://github.com/mcollina/split2)
+				last += chunk;
+				const lines = last.split(/\r?\n/g);
+				last = lines.pop()!;
 
-			// protected against an extension spamming and leaking memory if no new line is written.
-			if (last.length > 10_000) {
-				lines.push(last);
-				last = '';
-			}
-
-			for (const line of lines) {
-				if (isOmitting) {
-					if (line === NativeLogMarkers.End) {
-						isOmitting = false;
-					}
-				} else if (line === NativeLogMarkers.Start) {
-					isOmitting = true;
-				} else if (line.length) {
-					event.fire(line + '\n');
+				// protected against an extension spamming and leaking memory if no new line is written.
+				if (last.length > 10_000) {
+					lines.push(last);
+					last = '';
 				}
-			}
-		}, undefined, this._store);
+
+				for (const line of lines) {
+					if (isOmitting) {
+						if (line === NativeLogMarkers.End) {
+							isOmitting = false;
+						}
+					} else if (line === NativeLogMarkers.Start) {
+						isOmitting = true;
+					} else if (line.length) {
+						event.fire(line + '\n');
+					}
+				}
+			},
+			undefined,
+			this._store
+		);
 
 		return event;
 	}
@@ -650,7 +680,10 @@ export class NativeLocalProcessExtensionHost extends Disposable implements IExte
 		// to communicate this back to the main side to terminate the debug session
 		if (this._isExtensionDevHost && !this._isExtensionDevTestFromCli && !this._isExtensionDevDebug && this._environmentService.debugExtensionHost.debugId) {
 			this._extensionHostDebugService.terminateSession(this._environmentService.debugExtensionHost.debugId);
-			event.join(timeout(100 /* wait a bit for IPC to get delivered */), { id: 'join.extensionDevelopment', label: nls.localize('join.extensionDevelopment', "Terminating extension debug session") });
+			event.join(timeout(100 /* wait a bit for IPC to get delivered */), {
+				id: 'join.extensionDevelopment',
+				label: nls.localize('join.extensionDevelopment', 'Terminating extension debug session')
+			});
 		}
 	}
 }

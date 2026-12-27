@@ -56,10 +56,17 @@ suite('Local artifact integration host', () => {
 			const createChannel = () => new TestChannel(channels);
 			const snapshot = observableValue<ArtifactSnapshot>('snapshot', {
 				authority: { id: 'local', targetHost: 'host', location: 'client' },
-				session: 'session', artifact: { id: 'artifact', label: 'Before', resource: 'https://example.test' }, contributions: [], runs: [],
+				session: 'session',
+				artifact: { id: 'artifact', label: 'Before', resource: 'https://example.test' },
+				contributions: [],
+				runs: []
 			});
 			const details = observableValue<ArtifactDetails>('details', {
-				title: 'Before', availability: { kind: 'available' }, links: [], items: [], completeness: 'complete',
+				title: 'Before',
+				availability: { kind: 'available' },
+				links: [],
+				items: [],
+				completeness: 'complete'
 			});
 			let released = 0;
 			let resets = 0;
@@ -67,28 +74,48 @@ suite('Local artifact integration host', () => {
 			const model = upcastPartial<IArtifactModel>({
 				snapshot,
 				getRuns: async () => ({ runs: [] }),
-				acquireDetails: async () => ({ details, dispose() { } }),
+				acquireDetails: async () => ({ details, dispose() {} })
 			});
-			const runtime = new class extends mock<ArtifactIntegrationService>() {
-				override async initialize() { }
-				override async acquireArtifact() { return { object: model, dispose: () => { released++; } }; }
-				override async whenIdle() { }
-				override dispose() { }
-			}();
+			const runtime = new (class extends mock<ArtifactIntegrationService>() {
+				override async initialize() {}
+				override async acquireArtifact() {
+					return {
+						object: model,
+						dispose: () => {
+							released++;
+						}
+					};
+				}
+				override async whenIdle() {}
+				override dispose() {}
+			})();
 			const log = store.add(new NullLogService());
 			const owner = store.add(new LocalArtifactIntegrationHost(scope, () => runtime, log, mainWindow.navigator.locks, undefined, createChannel));
 			let client: LocalArtifactIntegrationHost | undefined;
 			try {
 				const ownerReference = store.add(await owner.client.acquireArtifact('session', 'artifact'));
 				store.add(owner.onDidReset(() => ownerResets++));
-				client = store.add(new LocalArtifactIntegrationHost(scope, () => { throw new Error('Unexpected owner takeover'); }, log, mainWindow.navigator.locks, undefined, createChannel));
+				client = store.add(
+					new LocalArtifactIntegrationHost(
+						scope,
+						() => {
+							throw new Error('Unexpected owner takeover');
+						},
+						log,
+						mainWindow.navigator.locks,
+						undefined,
+						createChannel
+					)
+				);
 				const channel = [...channels].at(-1)!;
 				const serverChannel = [...channels][1];
 				const reference = store.add(await client.client.acquireArtifact('session', 'artifact'));
 				const detailReference = store.add(await reference.object.acquireDetails('test', 'main'));
 				const hello = channel.sent.find(message => message.kind === 'hello');
 				assert.ok(hello?.kind === 'hello');
-				const stale = serverChannel.sent.find(message => message.kind === 'update' && message.client === hello.client && message.update.kind === 'artifact');
+				const stale = serverChannel.sent.find(
+					message => message.kind === 'update' && message.client === hello.client && message.update.kind === 'artifact'
+				);
 				store.add(client.onDidReset(() => resets++));
 				channel.paused = true;
 				await clock.tickAsync(60_000);
@@ -106,15 +133,20 @@ suite('Local artifact integration host', () => {
 				assert.ok(stale?.kind === 'update' && stale.update.kind === 'artifact');
 				serverChannel.postData({
 					...stale,
-					update: { ...stale.update, revision: 1000, snapshot: { ...snapshot.get(), artifact: { ...snapshot.get().artifact, label: 'Obsolete' } } },
+					update: { ...stale.update, revision: 1000, snapshot: { ...snapshot.get(), artifact: { ...snapshot.get().artifact, label: 'Obsolete' } } }
 				});
-				assert.deepStrictEqual({
-					resets, ownerResets, released,
-					ownerLabel: ownerReference.object.snapshot.get().artifact.label,
-					clientLabel: reference.object.snapshot.get().artifact.label,
-					details: detailReference.details.get().title,
-					history: (await reference.object.getRuns()).runs,
-				}, { resets: 1, ownerResets: 0, released: 1, ownerLabel: 'After', clientLabel: 'After', details: 'After', history: [] });
+				assert.deepStrictEqual(
+					{
+						resets,
+						ownerResets,
+						released,
+						ownerLabel: ownerReference.object.snapshot.get().artifact.label,
+						clientLabel: reference.object.snapshot.get().artifact.label,
+						details: detailReference.details.get().title,
+						history: (await reference.object.getRuns()).runs
+					},
+					{ resets: 1, ownerResets: 0, released: 1, ownerLabel: 'After', clientLabel: 'After', details: 'After', history: [] }
+				);
 			} finally {
 				client?.dispose();
 				owner.dispose();

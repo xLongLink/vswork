@@ -11,9 +11,7 @@ export class ToggleLockCommand implements Command {
 
 	readonly #previewManager: MarkdownPreviewManager;
 
-	public constructor(
-		previewManager: MarkdownPreviewManager
-	) {
+	public constructor(previewManager: MarkdownPreviewManager) {
 		this.#previewManager = previewManager;
 	}
 

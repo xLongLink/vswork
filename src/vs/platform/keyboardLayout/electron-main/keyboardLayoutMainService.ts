@@ -21,10 +21,9 @@ const WAYLAND_KEYMAP_STATE_KEY = 'keyboardLayout.waylandKeymap';
 
 export const IKeyboardLayoutMainService = createDecorator<IKeyboardLayoutMainService>('keyboardLayoutMainService');
 
-export interface IKeyboardLayoutMainService extends INativeKeyboardLayoutService { }
+export interface IKeyboardLayoutMainService extends INativeKeyboardLayoutService {}
 
 export class KeyboardLayoutMainService extends Disposable implements INativeKeyboardLayoutService {
-
 	declare readonly _serviceBrand: undefined;
 
 	private readonly _onDidChangeKeyboardLayout = this._register(new Emitter<IKeyboardLayoutData>());

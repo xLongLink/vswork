@@ -59,34 +59,35 @@ export class ChatEditStatsButton extends Button {
 		title: string,
 		className: string,
 		@IEditorService editorService: IEditorService,
-		@IHoverService hoverService: IHoverService,
+		@IHoverService hoverService: IHoverService
 	) {
 		super(container, {});
 		this.element.classList.add(className);
-		this._register(this.onDidClick(event => {
-			EventHelper.stop(event, true);
-			editorService.openEditor({
-				multiDiffSource: URI.parse(`multi-diff-editor:${Date.now().toString()}-${Math.random().toString(36).slice(2)}`),
-				label: title,
-				resources: this.diff.resources.map(resource => ({
-					original: { resource: resource.originalURI },
-					modified: { resource: resource.modifiedURI },
-					goToFileResource: resource.resource,
-				})),
-			});
-		}));
-		this._register(hoverService.setupDelayedHover(this.element, {
-			content: localize('chat.edits.viewChanges', "View File Changes"),
-			style: HoverStyle.Pointer,
-		}));
+		this._register(
+			this.onDidClick(event => {
+				EventHelper.stop(event, true);
+				editorService.openEditor({
+					multiDiffSource: URI.parse(`multi-diff-editor:${Date.now().toString()}-${Math.random().toString(36).slice(2)}`),
+					label: title,
+					resources: this.diff.resources.map(resource => ({
+						original: { resource: resource.originalURI },
+						modified: { resource: resource.modifiedURI },
+						goToFileResource: resource.resource
+					}))
+				});
+			})
+		);
+		this._register(
+			hoverService.setupDelayedHover(this.element, {
+				content: localize('chat.edits.viewChanges', 'View File Changes'),
+				style: HoverStyle.Pointer
+			})
+		);
 	}
 
 	setDiff(diff: IChatContentPartDiffData): void {
 		this.diff = diff;
-		this.element.replaceChildren(
-			$('span.label-added', {}, `+${diff.added}`),
-			$('span.label-removed', {}, `-${diff.removed}`),
-		);
-		this.setAriaLabel(localize('chat.edits.viewChangesAccessible', "View file changes, {0} lines added, {1} lines deleted", diff.added, diff.removed));
+		this.element.replaceChildren($('span.label-added', {}, `+${diff.added}`), $('span.label-removed', {}, `-${diff.removed}`));
+		this.setAriaLabel(localize('chat.edits.viewChangesAccessible', 'View file changes, {0} lines added, {1} lines deleted', diff.added, diff.removed));
 	}
 }

@@ -22,9 +22,7 @@ export interface RequestArgs {
 export class TSServerRequestCommand implements Command {
 	public readonly id = 'typescript.tsserverRequest';
 
-	public constructor(
-		private readonly lazyClientHost: Lazy<TypeScriptServiceClientHost>
-	) { }
+	public constructor(private readonly lazyClientHost: Lazy<TypeScriptServiceClientHost>) {}
 
 	public async execute(command: keyof TypeScriptRequests, args?: unknown, config?: ExecConfig, token?: vscode.CancellationToken): Promise<unknown> {
 		if (!isCancellationToken(token)) {

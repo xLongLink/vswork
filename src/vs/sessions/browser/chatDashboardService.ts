@@ -21,7 +21,9 @@ export interface IChatDashboardService {
 
 class NullChatDashboardService implements IChatDashboardService {
 	readonly _serviceBrand: undefined;
-	createDashboardElement(): HTMLElement | undefined { return undefined; }
+	createDashboardElement(): HTMLElement | undefined {
+		return undefined;
+	}
 }
 
 registerSingleton(IChatDashboardService, NullChatDashboardService, InstantiationType.Delayed);

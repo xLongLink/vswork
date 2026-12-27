@@ -15,7 +15,6 @@ import { IMessagePassingProtocol, IPCClient } from './ipc.js';
  */
 
 export interface MessageEvent {
-
 	/**
 	 * For our use we only consider `Uint8Array` a valid data transfer
 	 * via message ports because our protocol implementation is buffer based.
@@ -24,7 +23,6 @@ export interface MessageEvent {
 }
 
 export interface MessagePort {
-
 	addEventListener(type: 'message', listener: (this: MessagePort, e: MessageEvent) => unknown): void;
 	removeEventListener(type: 'message', listener: (this: MessagePort, e: MessageEvent) => unknown): void;
 
@@ -40,7 +38,6 @@ export interface MessagePort {
  * is a simple `onmessage` / `postMessage` pattern.
  */
 export class Protocol implements IMessagePassingProtocol {
-
 	readonly onMessage;
 
 	constructor(private port: MessagePort) {
@@ -50,7 +47,7 @@ export class Protocol implements IMessagePassingProtocol {
 		// so we must not forward it: doing so makes the channel readers
 		// deserialize an `undefined` header and crash. Filter these out at
 		// the transport boundary instead.
-		const onMessage = Event.fromDOMEventEmitter<VSBuffer>(this.port, 'message', (e: MessageEvent) => e.data ? VSBuffer.wrap(e.data) : VSBuffer.alloc(0));
+		const onMessage = Event.fromDOMEventEmitter<VSBuffer>(this.port, 'message', (e: MessageEvent) => (e.data ? VSBuffer.wrap(e.data) : VSBuffer.alloc(0)));
 		this.onMessage = Event.filter(onMessage, data => data.byteLength > 0);
 		// we must call start() to ensure messages are flowing
 		port.start();
@@ -69,7 +66,6 @@ export class Protocol implements IMessagePassingProtocol {
  * An implementation of a `IPCClient` on top of MessagePort style IPC communication.
  */
 export class Client extends IPCClient implements IDisposable {
-
 	private protocol: Protocol;
 
 	constructor(port: MessagePort, clientId: string) {

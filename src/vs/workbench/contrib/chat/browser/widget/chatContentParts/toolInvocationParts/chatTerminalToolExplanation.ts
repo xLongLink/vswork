@@ -22,7 +22,7 @@ export class ChatTerminalToolExplanation extends Disposable {
 		private readonly sourceTurnId: string | undefined,
 		private readonly getCommand: () => string,
 		@IChatSideChatService private readonly sideChatService: IChatSideChatService,
-		@INotificationService private readonly notificationService: INotificationService,
+		@INotificationService private readonly notificationService: INotificationService
 	) {
 		super();
 	}
@@ -32,12 +32,12 @@ export class ChatTerminalToolExplanation extends Disposable {
 			return undefined;
 		}
 		return {
-			label: localize('tool.explain', "Explain"),
-			tooltip: localize('tool.explain.detail', "Explain this command in a side chat"),
+			label: localize('tool.explain', 'Explain'),
+			tooltip: localize('tool.explain.detail', 'Explain this command in a side chat'),
 			data: () => this.explain(),
 			isSecondary: true,
 			disabled: this.isExplaining,
-			onDidChangeDisablement: this.onDidChangeDisablement.event,
+			onDidChangeDisablement: this.onDidChangeDisablement.event
 		};
 	}
 
@@ -52,12 +52,12 @@ export class ChatTerminalToolExplanation extends Disposable {
 			const formattedCommand = /[\r\n]/.test(command) ? appendEscapedMarkdownCodeBlockFence(command, '') : appendEscapedMarkdownInlineCode(command);
 			await this.sideChatService.askInSideChat(
 				this.sessionResource,
-				localize('tool.explain.query', "Explain what this terminal command will do. Do not run it.\n\n{0}", formattedCommand),
+				localize('tool.explain.query', 'Explain what this terminal command will do. Do not run it.\n\n{0}', formattedCommand),
 				undefined,
-				{ sourceTurnId: this.sourceTurnId, includeSourceContext: false },
+				{ sourceTurnId: this.sourceTurnId, includeSourceContext: false }
 			);
 		} catch (error) {
-			this.notificationService.error(localize('tool.explain.failed', "The side chat could not be started: {0}", toErrorMessage(error)));
+			this.notificationService.error(localize('tool.explain.failed', 'The side chat could not be started: {0}', toErrorMessage(error)));
 		} finally {
 			this.isExplaining = false;
 			if (!this._store.isDisposed) {

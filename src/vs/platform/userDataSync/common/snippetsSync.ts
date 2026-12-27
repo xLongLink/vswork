@@ -18,7 +18,18 @@ import { IUriIdentityService } from '../../uriIdentity/common/uriIdentity.js';
 import { IUserDataProfile, IUserDataProfilesService } from '../../userDataProfile/common/userDataProfile.js';
 import { AbstractInitializer, AbstractSynchroniser, IAcceptResult, IFileResourcePreview, IMergeResult } from './abstractSynchronizer.js';
 import { areSame, IMergeResult as ISnippetsMergeResult, merge } from './snippetsMerge.js';
-import { Change, IRemoteUserData, ISyncData, IUserDataSyncLocalStoreService, IUserDataSynchroniser, IUserDataSyncLogService, IUserDataSyncEnablementService, IUserDataSyncStoreService, SyncResource, USER_DATA_SYNC_SCHEME } from './userDataSync.js';
+import {
+	Change,
+	IRemoteUserData,
+	ISyncData,
+	IUserDataSyncLocalStoreService,
+	IUserDataSynchroniser,
+	IUserDataSyncLogService,
+	IUserDataSyncEnablementService,
+	IUserDataSyncStoreService,
+	SyncResource,
+	USER_DATA_SYNC_SCHEME
+} from './userDataSync.js';
 
 interface ISnippetsResourcePreview extends IFileResourcePreview {
 	previewResult: IMergeResult;
@@ -33,7 +44,6 @@ export function parseSnippets(syncData: ISyncData): IStringDictionary<string> {
 }
 
 export class SnippetsSynchroniser extends AbstractSynchroniser implements IUserDataSynchroniser {
-
 	protected readonly version: number = 1;
 	private readonly snippetsFolder: URI;
 
@@ -49,23 +59,41 @@ export class SnippetsSynchroniser extends AbstractSynchroniser implements IUserD
 		@IConfigurationService configurationService: IConfigurationService,
 		@IUserDataSyncEnablementService userDataSyncEnablementService: IUserDataSyncEnablementService,
 		@ITelemetryService telemetryService: ITelemetryService,
-		@IUriIdentityService uriIdentityService: IUriIdentityService,
+		@IUriIdentityService uriIdentityService: IUriIdentityService
 	) {
-		super({ syncResource: SyncResource.Snippets, profile }, collection, fileService, environmentService, storageService, userDataSyncStoreService, userDataSyncLocalStoreService, userDataSyncEnablementService, telemetryService, logService, configurationService, uriIdentityService);
+		super(
+			{ syncResource: SyncResource.Snippets, profile },
+			collection,
+			fileService,
+			environmentService,
+			storageService,
+			userDataSyncStoreService,
+			userDataSyncLocalStoreService,
+			userDataSyncEnablementService,
+			telemetryService,
+			logService,
+			configurationService,
+			uriIdentityService
+		);
 		this.snippetsFolder = profile.snippetsHome;
 		this._register(this.fileService.watch(environmentService.userRoamingDataHome));
 		this._register(this.fileService.watch(this.snippetsFolder));
 		this._register(Event.filter(this.fileService.onDidFilesChange, e => e.affects(this.snippetsFolder))(() => this.triggerLocalChange()));
 	}
 
-	protected async generateSyncPreview(remoteUserData: IRemoteUserData, lastSyncUserData: IRemoteUserData | null, isRemoteDataFromCurrentMachine: boolean): Promise<ISnippetsResourcePreview[]> {
+	protected async generateSyncPreview(
+		remoteUserData: IRemoteUserData,
+		lastSyncUserData: IRemoteUserData | null,
+		isRemoteDataFromCurrentMachine: boolean
+	): Promise<ISnippetsResourcePreview[]> {
 		const local = await this.getSnippetsFileContents();
 		const localSnippets = this.toSnippetsContents(local);
 		const remoteSnippets: IStringDictionary<string> | null = remoteUserData.syncData ? this.parseSnippets(remoteUserData.syncData) : null;
 
 		// Use remote data as last sync data if last sync data does not exist and remote data is from same machine
 		lastSyncUserData = lastSyncUserData === null && isRemoteDataFromCurrentMachine ? remoteUserData : lastSyncUserData;
-		const lastSyncSnippets: IStringDictionary<string> | null = lastSyncUserData && lastSyncUserData.syncData ? this.parseSnippets(lastSyncUserData.syncData) : null;
+		const lastSyncSnippets: IStringDictionary<string> | null =
+			lastSyncUserData && lastSyncUserData.syncData ? this.parseSnippets(lastSyncUserData.syncData) : null;
 
 		if (remoteSnippets) {
 			this.logService.trace(`${this.syncResourceLogLabel}: Merging remote snippets with local snippets...`);
@@ -85,23 +113,30 @@ export class SnippetsSynchroniser extends AbstractSynchroniser implements IUserD
 		const local = await this.getSnippetsFileContents();
 		const localSnippets = this.toSnippetsContents(local);
 		const mergeResult = merge(localSnippets, lastSyncSnippets, lastSyncSnippets);
-		return Object.keys(mergeResult.remote.added).length > 0 || Object.keys(mergeResult.remote.updated).length > 0 || mergeResult.remote.removed.length > 0 || mergeResult.conflicts.length > 0;
+		return (
+			Object.keys(mergeResult.remote.added).length > 0 ||
+			Object.keys(mergeResult.remote.updated).length > 0 ||
+			mergeResult.remote.removed.length > 0 ||
+			mergeResult.conflicts.length > 0
+		);
 	}
 
 	protected async getMergeResult(resourcePreview: ISnippetsResourcePreview, token: CancellationToken): Promise<IMergeResult> {
 		return resourcePreview.previewResult;
 	}
 
-	protected async getAcceptResult(resourcePreview: ISnippetsResourcePreview, resource: URI, content: string | null | undefined, token: CancellationToken): Promise<IAcceptResult> {
-
+	protected async getAcceptResult(
+		resourcePreview: ISnippetsResourcePreview,
+		resource: URI,
+		content: string | null | undefined,
+		token: CancellationToken
+	): Promise<IAcceptResult> {
 		/* Accept local resource */
 		if (this.extUri.isEqualOrParent(resource, this.syncPreviewFolder.with({ scheme: USER_DATA_SYNC_SCHEME, authority: 'local' }))) {
 			return {
 				content: resourcePreview.fileContent ? resourcePreview.fileContent.value.toString() : null,
 				localChange: Change.None,
-				remoteChange: resourcePreview.fileContent
-					? resourcePreview.remoteContent !== null ? Change.Modified : Change.Added
-					: Change.Deleted
+				remoteChange: resourcePreview.fileContent ? (resourcePreview.remoteContent !== null ? Change.Modified : Change.Added) : Change.Deleted
 			};
 		}
 
@@ -109,10 +144,8 @@ export class SnippetsSynchroniser extends AbstractSynchroniser implements IUserD
 		if (this.extUri.isEqualOrParent(resource, this.syncPreviewFolder.with({ scheme: USER_DATA_SYNC_SCHEME, authority: 'remote' }))) {
 			return {
 				content: resourcePreview.remoteContent,
-				localChange: resourcePreview.remoteContent !== null
-					? resourcePreview.fileContent ? Change.Modified : Change.Added
-					: Change.Deleted,
-				remoteChange: Change.None,
+				localChange: resourcePreview.remoteContent !== null ? (resourcePreview.fileContent ? Change.Modified : Change.Added) : Change.Deleted,
+				remoteChange: Change.None
 			};
 		}
 
@@ -122,17 +155,13 @@ export class SnippetsSynchroniser extends AbstractSynchroniser implements IUserD
 				return {
 					content: resourcePreview.previewResult.content,
 					localChange: resourcePreview.previewResult.localChange,
-					remoteChange: resourcePreview.previewResult.remoteChange,
+					remoteChange: resourcePreview.previewResult.remoteChange
 				};
 			} else {
 				return {
 					content,
-					localChange: content === null
-						? resourcePreview.fileContent !== null ? Change.Deleted : Change.None
-						: Change.Modified,
-					remoteChange: content === null
-						? resourcePreview.remoteContent !== null ? Change.Deleted : Change.None
-						: Change.Modified
+					localChange: content === null ? (resourcePreview.fileContent !== null ? Change.Deleted : Change.None) : Change.Modified,
+					remoteChange: content === null ? (resourcePreview.remoteContent !== null ? Change.Deleted : Change.None) : Change.Modified
 				};
 			}
 		}
@@ -140,8 +169,16 @@ export class SnippetsSynchroniser extends AbstractSynchroniser implements IUserD
 		throw new Error(`Invalid Resource: ${resource.toString()}`);
 	}
 
-	protected async applyResult(remoteUserData: IRemoteUserData, lastSyncUserData: IRemoteUserData | null, resourcePreviews: [ISnippetsResourcePreview, IAcceptResult][], force: boolean): Promise<void> {
-		const accptedResourcePreviews: ISnippetsAcceptedResourcePreview[] = resourcePreviews.map(([resourcePreview, acceptResult]) => ({ ...resourcePreview, acceptResult }));
+	protected async applyResult(
+		remoteUserData: IRemoteUserData,
+		lastSyncUserData: IRemoteUserData | null,
+		resourcePreviews: [ISnippetsResourcePreview, IAcceptResult][],
+		force: boolean
+	): Promise<void> {
+		const accptedResourcePreviews: ISnippetsAcceptedResourcePreview[] = resourcePreviews.map(([resourcePreview, acceptResult]) => ({
+			...resourcePreview,
+			acceptResult
+		}));
 		if (accptedResourcePreviews.every(({ localChange, remoteChange }) => localChange === Change.None && remoteChange === Change.None)) {
 			this.logService.info(`${this.syncResourceLogLabel}: No changes found during synchronizing snippets.`);
 		}
@@ -167,12 +204,18 @@ export class SnippetsSynchroniser extends AbstractSynchroniser implements IUserD
 			// Delete the preview
 			try {
 				await this.fileService.del(previewResource);
-			} catch (e) { /* ignore */ }
+			} catch (e) {
+				/* ignore */
+			}
 		}
-
 	}
 
-	private getResourcePreviews(snippetsMergeResult: ISnippetsMergeResult, localFileContent: IStringDictionary<IFileContent>, remoteSnippets: IStringDictionary<string>, baseSnippets: IStringDictionary<string>): ISnippetsResourcePreview[] {
+	private getResourcePreviews(
+		snippetsMergeResult: ISnippetsMergeResult,
+		localFileContent: IStringDictionary<IFileContent>,
+		remoteSnippets: IStringDictionary<string>,
+		baseSnippets: IStringDictionary<string>
+	): ISnippetsResourcePreview[] {
 		const resourcePreviews: Map<string, ISnippetsResourcePreview> = new Map<string, ISnippetsResourcePreview>();
 
 		/* Snippets added remotely -> add locally */
@@ -181,7 +224,7 @@ export class SnippetsSynchroniser extends AbstractSynchroniser implements IUserD
 				content: snippetsMergeResult.local.added[key],
 				hasConflicts: false,
 				localChange: Change.Added,
-				remoteChange: Change.None,
+				remoteChange: Change.None
 			};
 			resourcePreviews.set(key, {
 				baseResource: this.extUri.joinPath(this.syncPreviewFolder, key).with({ scheme: USER_DATA_SYNC_SCHEME, authority: 'base' }),
@@ -205,7 +248,7 @@ export class SnippetsSynchroniser extends AbstractSynchroniser implements IUserD
 				content: snippetsMergeResult.local.updated[key],
 				hasConflicts: false,
 				localChange: Change.Modified,
-				remoteChange: Change.None,
+				remoteChange: Change.None
 			};
 			const localContent = localFileContent[key] ? localFileContent[key].value.toString() : null;
 			resourcePreviews.set(key, {
@@ -230,7 +273,7 @@ export class SnippetsSynchroniser extends AbstractSynchroniser implements IUserD
 				content: null,
 				hasConflicts: false,
 				localChange: Change.Deleted,
-				remoteChange: Change.None,
+				remoteChange: Change.None
 			};
 			const localContent = localFileContent[key] ? localFileContent[key].value.toString() : null;
 			resourcePreviews.set(key, {
@@ -255,7 +298,7 @@ export class SnippetsSynchroniser extends AbstractSynchroniser implements IUserD
 				content: snippetsMergeResult.remote.added[key],
 				hasConflicts: false,
 				localChange: Change.None,
-				remoteChange: Change.Added,
+				remoteChange: Change.Added
 			};
 			const localContent = localFileContent[key] ? localFileContent[key].value.toString() : null;
 			resourcePreviews.set(key, {
@@ -280,7 +323,7 @@ export class SnippetsSynchroniser extends AbstractSynchroniser implements IUserD
 				content: snippetsMergeResult.remote.updated[key],
 				hasConflicts: false,
 				localChange: Change.None,
-				remoteChange: Change.Modified,
+				remoteChange: Change.Modified
 			};
 			const localContent = localFileContent[key] ? localFileContent[key].value.toString() : null;
 			resourcePreviews.set(key, {
@@ -305,7 +348,7 @@ export class SnippetsSynchroniser extends AbstractSynchroniser implements IUserD
 				content: null,
 				hasConflicts: false,
 				localChange: Change.None,
-				remoteChange: Change.Deleted,
+				remoteChange: Change.Deleted
 			};
 			resourcePreviews.set(key, {
 				baseResource: this.extUri.joinPath(this.syncPreviewFolder, key).with({ scheme: USER_DATA_SYNC_SCHEME, authority: 'base' }),
@@ -379,10 +422,12 @@ export class SnippetsSynchroniser extends AbstractSynchroniser implements IUserD
 	}
 
 	override async resolveContent(uri: URI): Promise<string | null> {
-		if (this.extUri.isEqualOrParent(uri, this.syncPreviewFolder.with({ scheme: USER_DATA_SYNC_SCHEME, authority: 'remote' }))
-			|| this.extUri.isEqualOrParent(uri, this.syncPreviewFolder.with({ scheme: USER_DATA_SYNC_SCHEME, authority: 'local' }))
-			|| this.extUri.isEqualOrParent(uri, this.syncPreviewFolder.with({ scheme: USER_DATA_SYNC_SCHEME, authority: 'base' }))
-			|| this.extUri.isEqualOrParent(uri, this.syncPreviewFolder.with({ scheme: USER_DATA_SYNC_SCHEME, authority: 'accepted' }))) {
+		if (
+			this.extUri.isEqualOrParent(uri, this.syncPreviewFolder.with({ scheme: USER_DATA_SYNC_SCHEME, authority: 'remote' })) ||
+			this.extUri.isEqualOrParent(uri, this.syncPreviewFolder.with({ scheme: USER_DATA_SYNC_SCHEME, authority: 'local' })) ||
+			this.extUri.isEqualOrParent(uri, this.syncPreviewFolder.with({ scheme: USER_DATA_SYNC_SCHEME, authority: 'base' })) ||
+			this.extUri.isEqualOrParent(uri, this.syncPreviewFolder.with({ scheme: USER_DATA_SYNC_SCHEME, authority: 'accepted' }))
+		) {
 			return this.resolvePreviewContent(uri);
 		}
 		return null;
@@ -440,7 +485,11 @@ export class SnippetsSynchroniser extends AbstractSynchroniser implements IUserD
 		}
 	}
 
-	private async updateRemoteSnippets(resourcePreviews: ISnippetsAcceptedResourcePreview[], remoteUserData: IRemoteUserData, forcePush: boolean): Promise<IRemoteUserData> {
+	private async updateRemoteSnippets(
+		resourcePreviews: ISnippetsAcceptedResourcePreview[],
+		remoteUserData: IRemoteUserData,
+		forcePush: boolean
+	): Promise<IRemoteUserData> {
 		const currentSnippets: IStringDictionary<string> = remoteUserData.syncData ? this.parseSnippets(remoteUserData.syncData) : {};
 		const newSnippets: IStringDictionary<string> = deepClone(currentSnippets);
 
@@ -503,14 +552,13 @@ export class SnippetsSynchroniser extends AbstractSynchroniser implements IUserD
 }
 
 export class SnippetsInitializer extends AbstractInitializer {
-
 	constructor(
 		@IFileService fileService: IFileService,
 		@IUserDataProfilesService userDataProfilesService: IUserDataProfilesService,
 		@IEnvironmentService environmentService: IEnvironmentService,
 		@IUserDataSyncLogService logService: IUserDataSyncLogService,
 		@IStorageService storageService: IStorageService,
-		@IUriIdentityService uriIdentityService: IUriIdentityService,
+		@IUriIdentityService uriIdentityService: IUriIdentityService
 	) {
 		super(SyncResource.Snippets, userDataProfilesService, environmentService, logService, fileService, storageService, uriIdentityService);
 	}
@@ -548,5 +596,4 @@ export class SnippetsInitializer extends AbstractInitializer {
 			return (<FileOperationError>error).fileOperationResult === FileOperationResult.FILE_NOT_FOUND;
 		}
 	}
-
 }

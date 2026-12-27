@@ -20,7 +20,7 @@ suite('EditorChatUsage', () => {
 			editorMessages: 0,
 			editorMessagesWithOtherSessionInProgress: 0,
 			editorMessagesWithOtherSessionInProgressAcrossWindows: 0,
-			editorLastMessageSecondsAgo: undefined,
+			editorLastMessageSecondsAgo: undefined
 		});
 	});
 
@@ -37,7 +37,7 @@ suite('EditorChatUsage', () => {
 			editorMessages: 5,
 			editorMessagesWithOtherSessionInProgress: 2,
 			editorMessagesWithOtherSessionInProgressAcrossWindows: 3,
-			editorLastMessageSecondsAgo: 2,
+			editorLastMessageSecondsAgo: 2
 		});
 	});
 
@@ -53,7 +53,7 @@ suite('EditorChatUsage', () => {
 			editorMessages: 20,
 			editorMessagesWithOtherSessionInProgress: 20,
 			editorMessagesWithOtherSessionInProgressAcrossWindows: 20,
-			editorLastMessageSecondsAgo: 1,
+			editorLastMessageSecondsAgo: 1
 		});
 	});
 
@@ -63,28 +63,37 @@ suite('EditorChatUsage', () => {
 		usage.recordSubmission(SessionType.Local, true, true, false, 1000);
 		usage.recordSubmission(SessionType.AgentHostCopilot, true, false, true, 2000);
 		const keys = storage.keys(StorageScope.APPLICATION_SHARED, StorageTarget.MACHINE);
-		assert.deepStrictEqual({
-			shared: Object.fromEntries(keys.map(key => [key, storage.getNumber(key, StorageScope.APPLICATION_SHARED)])),
-			application: storage.keys(StorageScope.APPLICATION, StorageTarget.MACHINE),
-			synced: storage.keys(StorageScope.APPLICATION_SHARED, StorageTarget.USER),
-		}, {
-			shared: {
-				'chat.editorUsage.sessions.local': 1,
-				'chat.editorUsage.sessions.copilot': 1,
-				'chat.editorUsage.messages': 2,
-				'chat.editorUsage.messagesWithOtherSessionInProgress': 1,
-				'chat.editorUsage.messagesWithOtherSessionInProgressAcrossWindows': 2,
-				'chat.editorUsage.lastMessageDate': 2000,
+		assert.deepStrictEqual(
+			{
+				shared: Object.fromEntries(keys.map(key => [key, storage.getNumber(key, StorageScope.APPLICATION_SHARED)])),
+				application: storage.keys(StorageScope.APPLICATION, StorageTarget.MACHINE),
+				synced: storage.keys(StorageScope.APPLICATION_SHARED, StorageTarget.USER)
 			},
-			application: [],
-			synced: [],
-		});
+			{
+				shared: {
+					'chat.editorUsage.sessions.local': 1,
+					'chat.editorUsage.sessions.copilot': 1,
+					'chat.editorUsage.messages': 2,
+					'chat.editorUsage.messagesWithOtherSessionInProgress': 1,
+					'chat.editorUsage.messagesWithOtherSessionInProgressAcrossWindows': 2,
+					'chat.editorUsage.lastMessageDate': 2000
+				},
+				application: [],
+				synced: []
+			}
+		);
 	});
 
 	test('normalizes remote authorities and unknown providers, and clamps clock skew', () => {
 		const storage = disposables.add(new InMemoryStorageService());
 		const usage = new EditorChatUsage(storage);
-		for (const provider of ['remote-private-host-copilotcli', 'remote-cloudsandbox_private-environment-copilot', 'remote-private-host-claude', 'remote-private-host-codex', 'private-extension']) {
+		for (const provider of [
+			'remote-private-host-copilotcli',
+			'remote-cloudsandbox_private-environment-copilot',
+			'remote-private-host-claude',
+			'remote-private-host-codex',
+			'private-extension'
+		]) {
 			usage.recordSubmission(provider, true, false, false, 5000);
 		}
 		assert.deepStrictEqual(usage.getTelemetry(4000), {
@@ -92,16 +101,24 @@ suite('EditorChatUsage', () => {
 			editorMessages: 5,
 			editorMessagesWithOtherSessionInProgress: 0,
 			editorMessagesWithOtherSessionInProgressAcrossWindows: 0,
-			editorLastMessageSecondsAgo: 0,
+			editorLastMessageSecondsAgo: 0
 		});
 	});
 
 	test('seeds invitation usage from local and remote Agent Host providers, not other chat sessions', () => {
 		const usage = new EditorChatUsage(disposables.add(new InMemoryStorageService()));
 		for (const provider of [
-			SessionType.AgentHostCopilot, SessionType.AgentHostClaude, SessionType.AgentHostCodex,
-			'remote-host-copilotcli', 'remote-host-claude', 'remote-host-codex',
-			SessionType.Local, SessionType.CopilotCLI, SessionType.CopilotCloud, SessionType.Codex, 'private-extension',
+			SessionType.AgentHostCopilot,
+			SessionType.AgentHostClaude,
+			SessionType.AgentHostCodex,
+			'remote-host-copilotcli',
+			'remote-host-claude',
+			'remote-host-codex',
+			SessionType.Local,
+			SessionType.CopilotCLI,
+			SessionType.CopilotCloud,
+			SessionType.Codex,
+			'private-extension'
 		]) {
 			usage.recordSubmission(provider, true, false, false, 1000);
 			usage.recordSubmission(provider, false, false, false, 2000);

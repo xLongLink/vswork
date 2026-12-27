@@ -10,10 +10,24 @@ import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/tes
 import { NullLogService } from '../../../../../platform/log/common/log.js';
 import { InMemoryStorageService } from '../../../../../platform/storage/common/storage.js';
 import { IAssignmentFilter, IWorkbenchAssignmentService } from '../../../../services/assignment/common/assignmentService.js';
-import { ChatEntitlement, IChatEntitlementService, IChatSentiment, IQuotaSnapshot, IRateLimitSnapshot } from '../../../../services/chat/common/chatEntitlementService.js';
+import {
+	ChatEntitlement,
+	IChatEntitlementService,
+	IChatSentiment,
+	IQuotaSnapshot,
+	IRateLimitSnapshot
+} from '../../../../services/chat/common/chatEntitlementService.js';
 import { ChatQuotaNotificationContribution } from '../../browser/chatQuotaNotification.js';
 import { ILanguageModelChatMetadata, ILanguageModelChatMetadataAndIdentifier } from '../../common/languageModels.js';
-import { ChatInputNotificationActionKind, IChatInputNotification, IChatInputNotificationBody, IChatInputNotificationCommandAction, IChatInputNotificationContext, IChatInputNotificationService, resolveChatInputNotificationBody } from '../../browser/widget/input/chatInputNotificationService.js';
+import {
+	ChatInputNotificationActionKind,
+	IChatInputNotification,
+	IChatInputNotificationBody,
+	IChatInputNotificationCommandAction,
+	IChatInputNotificationContext,
+	IChatInputNotificationService,
+	resolveChatInputNotificationBody
+} from '../../browser/widget/input/chatInputNotificationService.js';
 
 const SWITCH_TO_AUTO_TREATMENT_NAME = 'config.chatQuotaWarningSwitchToAuto';
 
@@ -30,10 +44,7 @@ interface IMockQuotas {
 	weeklyRateLimit?: IRateLimitSnapshot;
 }
 
-function createMockEntitlementService(opts?: {
-	entitlement?: ChatEntitlement;
-	quotas?: IMockQuotas;
-}) {
+function createMockEntitlementService(opts?: { entitlement?: ChatEntitlement; quotas?: IMockQuotas }) {
 	const onDidChangeQuotaRemaining = new Emitter<void>();
 	const onDidChangeQuotaExceeded = new Emitter<void>();
 	const onDidChangeEntitlement = new Emitter<void>();
@@ -54,7 +65,7 @@ function createMockEntitlementService(opts?: {
 			additionalUsageEnabled: opts?.quotas?.additionalUsageEnabled,
 			additionalUsageCount: opts?.quotas?.additionalUsageCount,
 			sessionRateLimit: opts?.quotas?.sessionRateLimit,
-			weeklyRateLimit: opts?.quotas?.weeklyRateLimit,
+			weeklyRateLimit: opts?.quotas?.weeklyRateLimit
 		},
 		organisations: undefined,
 		isInternal: false,
@@ -68,12 +79,14 @@ function createMockEntitlementService(opts?: {
 		onDidChangeAnonymous: Event.None,
 		anonymous: false,
 		anonymousObs: observableValue({}, false),
-		acceptQuotas() { },
-		clearQuotas() { },
-		markAnonymousRateLimited() { },
-		markSetupCompleted() { },
-		setForceHidden() { },
-		update() { return Promise.resolve(); },
+		acceptQuotas() {},
+		clearQuotas() {},
+		markAnonymousRateLimited() {},
+		markSetupCompleted() {},
+		setForceHidden() {},
+		update() {
+			return Promise.resolve();
+		}
 	};
 
 	return { service, onDidChangeQuotaRemaining, onDidChangeQuotaExceeded, onDidChangeEntitlement };
@@ -122,23 +135,34 @@ function createMockNotificationService() {
 			}
 			return !filter || filter(lastNotification) ? lastNotification : undefined;
 		},
-		refresh() { },
-		handleMessageSent() { },
-		announceRendered() { },
+		refresh() {},
+		handleMessageSent() {},
+		announceRendered() {}
 	};
 
 	return {
 		service,
-		getNotification(): IChatInputNotification | undefined { return deleted || dismissed ? undefined : lastNotification; },
-		get wasDeleted() { return deleted; },
-		get setCount() { return setCount; },
+		getNotification(): IChatInputNotification | undefined {
+			return deleted || dismissed ? undefined : lastNotification;
+		},
+		get wasDeleted() {
+			return deleted;
+		},
+		get setCount() {
+			return setCount;
+		},
 		dismiss(id?: string) {
 			const notificationId = id ?? lastNotification?.id;
 			if (notificationId) {
 				service.dismissNotification(notificationId);
 			}
 		},
-		reset() { lastNotification = undefined; deleted = false; dismissed = false; setCount = 0; },
+		reset() {
+			lastNotification = undefined;
+			deleted = false;
+			dismissed = false;
+			setCount = 0;
+		}
 	};
 }
 
@@ -159,41 +183,44 @@ const autoModel = makeModel('copilot/auto', 'auto');
 const manualModel = makeModel('copilot/test-model', 'test-model');
 const byokModel = {
 	...makeModel('agent-host-copilotcli:byok', 'byok'),
-	metadata: { id: 'byok', vendor: 'agent-host-copilotcli', family: 'byok', byokModelIdentifier: 'openrouter/test' } as ILanguageModelChatMetadata,
+	metadata: { id: 'byok', vendor: 'agent-host-copilotcli', family: 'byok', byokModelIdentifier: 'openrouter/test' } as ILanguageModelChatMetadata
 };
 
-function inputContext(selectedLanguageModel = manualModel, availableLanguageModels: readonly ILanguageModelChatMetadataAndIdentifier[] = [autoModel, manualModel]): IChatInputNotificationContext {
+function inputContext(
+	selectedLanguageModel = manualModel,
+	availableLanguageModels: readonly ILanguageModelChatMetadataAndIdentifier[] = [autoModel, manualModel]
+): IChatInputNotificationContext {
 	return {
 		sessionType: undefined,
 		sessionResource: undefined,
 		deferredNotificationsEnabled: true,
 		isTransientChat: false,
 		sessionStarted: false,
-		modelState: { currentModel: selectedLanguageModel, models: availableLanguageModels },
+		modelState: { currentModel: selectedLanguageModel, models: availableLanguageModels }
 	};
 }
 
 function resolveBody(notification: IChatInputNotification, context: IChatInputNotificationContext): IChatInputNotificationBody | undefined {
-	return resolveChatInputNotificationBody(notification, context, error => { throw error; });
+	return resolveChatInputNotificationBody(notification, context, error => {
+		throw error;
+	});
 }
 
-function createMockAssignmentService(
-	switchToAutoTreatment?: boolean | Promise<boolean | undefined>,
-) {
+function createMockAssignmentService(switchToAutoTreatment?: boolean | Promise<boolean | undefined>) {
 	const getTreatmentCalls: string[] = [];
 	const service: IWorkbenchAssignmentService = {
 		_serviceBrand: undefined,
 		onDidRefetchAssignments: Event.None,
 		getCurrentExperiments: async () => [],
 		getTreatmentWithAssignment: async () => ({ value: undefined, hasAssignment: Promise.resolve(false) }),
-		addTelemetryAssignmentFilter(_filter: IAssignmentFilter): void { },
+		addTelemetryAssignmentFilter(_filter: IAssignmentFilter): void {},
 		getTreatment<T extends string | number | boolean>(name: string): Promise<T | undefined> {
 			getTreatmentCalls.push(name);
 			if (name === SWITCH_TO_AUTO_TREATMENT_NAME) {
 				return Promise.resolve(switchToAutoTreatment as T | undefined);
 			}
 			return Promise.resolve(undefined);
-		},
+		}
 	};
 
 	return { service, getTreatmentCalls };
@@ -205,7 +232,7 @@ function makeQuotaSnapshot(percentRemaining: number, opts?: Partial<IQuotaSnapsh
 	return {
 		percentRemaining,
 		unlimited: false,
-		...opts,
+		...opts
 	};
 }
 
@@ -218,20 +245,19 @@ function makeRateLimitSnapshot(percentRemaining: number, opts?: Partial<IRateLim
 		percentRemaining,
 		unlimited: false,
 		resetDate: '2026-06-01T00:00:00Z',
-		...opts,
+		...opts
 	};
 }
 
 // --- Tests -----------------------------------------------------------------
 
 suite('ChatQuotaNotificationContribution', () => {
-
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 
 	function createContribution(
 		entitlementOpts?: Parameters<typeof createMockEntitlementService>[0],
 		modelOpts?: { switchToAutoTreatment?: boolean | Promise<boolean | undefined> },
-		sharedStorageService?: InMemoryStorageService,
+		sharedStorageService?: InMemoryStorageService
 	) {
 		const entitlementMock = createMockEntitlementService(entitlementOpts);
 		const notificationMock = createMockNotificationService();
@@ -243,23 +269,24 @@ suite('ChatQuotaNotificationContribution', () => {
 		store.add(entitlementMock.onDidChangeQuotaExceeded);
 		store.add(entitlementMock.onDidChangeEntitlement);
 
-		const contribution = store.add(new ChatQuotaNotificationContribution(
-			entitlementMock.service,
-			notificationMock.service,
-			storageService,
-			assignmentMock.service,
-			new NullLogService(),
-		));
+		const contribution = store.add(
+			new ChatQuotaNotificationContribution(
+				entitlementMock.service,
+				notificationMock.service,
+				storageService,
+				assignmentMock.service,
+				new NullLogService()
+			)
+		);
 
 		return { contribution, entitlementMock, notificationMock, storageService, assignmentMock };
 	}
 
-	function updateQuotas(
-		entitlementMock: ReturnType<typeof createMockEntitlementService>,
-		quotas: IMockQuotas,
-		opts?: { entitlement?: ChatEntitlement },
-	) {
-		const svc: { entitlement: ChatEntitlement; quotas: IMockQuotas } = entitlementMock.service as IChatEntitlementService & { entitlement: ChatEntitlement; quotas: IMockQuotas };
+	function updateQuotas(entitlementMock: ReturnType<typeof createMockEntitlementService>, quotas: IMockQuotas, opts?: { entitlement?: ChatEntitlement }) {
+		const svc: { entitlement: ChatEntitlement; quotas: IMockQuotas } = entitlementMock.service as IChatEntitlementService & {
+			entitlement: ChatEntitlement;
+			quotas: IMockQuotas;
+		};
 		if (opts?.entitlement !== undefined) {
 			svc.entitlement = opts.entitlement;
 		}
@@ -272,7 +299,7 @@ suite('ChatQuotaNotificationContribution', () => {
 	suite('quota exhausted', () => {
 		test('shows exhausted notification at startup when premiumChat is at 0%', () => {
 			const { notificationMock } = createContribution({
-				quotas: { usageBasedBilling: true, premiumChat: makeQuotaSnapshot(0) },
+				quotas: { usageBasedBilling: true, premiumChat: makeQuotaSnapshot(0) }
 			});
 
 			assert.strictEqual(notificationMock.getNotification()?.message, 'Credit Limit Reached');
@@ -281,7 +308,7 @@ suite('ChatQuotaNotificationContribution', () => {
 		test('shows exhausted notification for free user via chat snapshot', () => {
 			const { notificationMock } = createContribution({
 				entitlement: ChatEntitlement.Free,
-				quotas: { usageBasedBilling: true, chat: makeQuotaSnapshot(0) },
+				quotas: { usageBasedBilling: true, chat: makeQuotaSnapshot(0) }
 			});
 
 			assert.ok(notificationMock.getNotification());
@@ -290,7 +317,7 @@ suite('ChatQuotaNotificationContribution', () => {
 
 		test('hides exhausted notification when quota recovers', () => {
 			const { entitlementMock, notificationMock } = createContribution({
-				quotas: { usageBasedBilling: true, premiumChat: makeQuotaSnapshot(0) },
+				quotas: { usageBasedBilling: true, premiumChat: makeQuotaSnapshot(0) }
 			});
 
 			assert.ok(notificationMock.getNotification());
@@ -302,7 +329,7 @@ suite('ChatQuotaNotificationContribution', () => {
 
 		test('hides exhausted notification when quota becomes ineligible', () => {
 			const { entitlementMock, notificationMock } = createContribution({
-				quotas: { usageBasedBilling: true, premiumChat: makeQuotaSnapshot(0) },
+				quotas: { usageBasedBilling: true, premiumChat: makeQuotaSnapshot(0) }
 			});
 
 			updateQuotas(entitlementMock, { usageBasedBilling: false, premiumChat: makeQuotaSnapshot(0) });
@@ -312,7 +339,7 @@ suite('ChatQuotaNotificationContribution', () => {
 
 		test('does not show spurious threshold notification after exhaustion recovery', () => {
 			const { entitlementMock, notificationMock } = createContribution({
-				quotas: { usageBasedBilling: true, premiumChat: makeQuotaSnapshot(60) }, // 40% used baseline
+				quotas: { usageBasedBilling: true, premiumChat: makeQuotaSnapshot(60) } // 40% used baseline
 			});
 
 			// Exhaust quota
@@ -329,7 +356,7 @@ suite('ChatQuotaNotificationContribution', () => {
 
 		test('does not show exhausted for unlimited quota with hasQuota=true', () => {
 			const { notificationMock } = createContribution({
-				quotas: { usageBasedBilling: true, premiumChat: makeQuotaSnapshot(0, { unlimited: true, hasQuota: true }) },
+				quotas: { usageBasedBilling: true, premiumChat: makeQuotaSnapshot(0, { unlimited: true, hasQuota: true }) }
 			});
 
 			assert.strictEqual(notificationMock.getNotification(), undefined);
@@ -337,7 +364,7 @@ suite('ChatQuotaNotificationContribution', () => {
 
 		test('shows exhausted for unlimited quota with hasQuota=false', () => {
 			const { notificationMock } = createContribution({
-				quotas: { usageBasedBilling: true, premiumChat: makeQuotaSnapshot(0, { unlimited: true, hasQuota: false }) },
+				quotas: { usageBasedBilling: true, premiumChat: makeQuotaSnapshot(0, { unlimited: true, hasQuota: false }) }
 			});
 
 			assert.ok(notificationMock.getNotification());
@@ -352,22 +379,14 @@ suite('ChatQuotaNotificationContribution', () => {
 			const storageService = store.add(new InMemoryStorageService());
 
 			// First window: exhausted notification shown, then dismissed by the user.
-			const first = createContribution(
-				{ quotas: { usageBasedBilling: true, premiumChat: makeQuotaSnapshot(0) } },
-				undefined,
-				storageService,
-			);
+			const first = createContribution({ quotas: { usageBasedBilling: true, premiumChat: makeQuotaSnapshot(0) } }, undefined, storageService);
 			const notification = first.notificationMock.getNotification();
 			assert.ok(notification);
 			first.notificationMock.dismiss(notification!.id);
 			first.contribution.dispose();
 
 			// Reload: new contribution with the same (persisted) storage and still-exhausted quota.
-			const second = createContribution(
-				{ quotas: { usageBasedBilling: true, premiumChat: makeQuotaSnapshot(0) } },
-				undefined,
-				storageService,
-			);
+			const second = createContribution({ quotas: { usageBasedBilling: true, premiumChat: makeQuotaSnapshot(0) } }, undefined, storageService);
 			assert.strictEqual(second.notificationMock.getNotification(), undefined);
 		});
 
@@ -375,11 +394,7 @@ suite('ChatQuotaNotificationContribution', () => {
 			const storageService = store.add(new InMemoryStorageService());
 
 			// Exhausted and dismissed.
-			const first = createContribution(
-				{ quotas: { usageBasedBilling: true, premiumChat: makeQuotaSnapshot(0) } },
-				undefined,
-				storageService,
-			);
+			const first = createContribution({ quotas: { usageBasedBilling: true, premiumChat: makeQuotaSnapshot(0) } }, undefined, storageService);
 			first.notificationMock.dismiss(first.notificationMock.getNotification()!.id);
 
 			// Quota recovers — persisted dismissal is cleared.
@@ -387,11 +402,7 @@ suite('ChatQuotaNotificationContribution', () => {
 			first.contribution.dispose();
 
 			// Reload while exhausted again — notification shows because the flag was cleared.
-			const second = createContribution(
-				{ quotas: { usageBasedBilling: true, premiumChat: makeQuotaSnapshot(0) } },
-				undefined,
-				storageService,
-			);
+			const second = createContribution({ quotas: { usageBasedBilling: true, premiumChat: makeQuotaSnapshot(0) } }, undefined, storageService);
 			assert.ok(second.notificationMock.getNotification());
 			assert.strictEqual(second.notificationMock.getNotification()!.message, 'Credit Limit Reached');
 		});
@@ -400,21 +411,13 @@ suite('ChatQuotaNotificationContribution', () => {
 			const storageService = store.add(new InMemoryStorageService());
 
 			// First window: exhausted notification shown, then dismissed by the user.
-			const first = createContribution(
-				{ quotas: { usageBasedBilling: true, premiumChat: makeQuotaSnapshot(0) } },
-				undefined,
-				storageService,
-			);
+			const first = createContribution({ quotas: { usageBasedBilling: true, premiumChat: makeQuotaSnapshot(0) } }, undefined, storageService);
 			first.notificationMock.dismiss(first.notificationMock.getNotification()!.id);
 			first.contribution.dispose();
 
 			// Reload: quota snapshots have not been fetched yet (no relevant snapshot),
 			// so the dismissal must NOT be cleared by the transient "no data" state.
-			const second = createContribution(
-				{ quotas: { usageBasedBilling: true, premiumChat: undefined } },
-				undefined,
-				storageService,
-			);
+			const second = createContribution({ quotas: { usageBasedBilling: true, premiumChat: undefined } }, undefined, storageService);
 			assert.strictEqual(second.notificationMock.getNotification(), undefined);
 
 			// Quota data arrives showing it is still exhausted — banner stays suppressed.
@@ -429,7 +432,7 @@ suite('ChatQuotaNotificationContribution', () => {
 		test('anonymous user gets sign-in action', () => {
 			const { notificationMock } = createContribution({
 				entitlement: ChatEntitlement.Unknown,
-				quotas: { usageBasedBilling: false, premiumChat: makeQuotaSnapshot(0) },
+				quotas: { usageBasedBilling: false, premiumChat: makeQuotaSnapshot(0) }
 			});
 
 			assert.ok(notificationMock.getNotification());
@@ -441,7 +444,7 @@ suite('ChatQuotaNotificationContribution', () => {
 		test('free user gets upgrade action', () => {
 			const { notificationMock } = createContribution({
 				entitlement: ChatEntitlement.Free,
-				quotas: { usageBasedBilling: true, chat: makeQuotaSnapshot(0) },
+				quotas: { usageBasedBilling: true, chat: makeQuotaSnapshot(0) }
 			});
 
 			assert.ok(notificationMock.getNotification());
@@ -452,7 +455,7 @@ suite('ChatQuotaNotificationContribution', () => {
 		test('managed plan user gets admin message', () => {
 			const { notificationMock } = createContribution({
 				entitlement: ChatEntitlement.Business,
-				quotas: { usageBasedBilling: true, premiumChat: makeQuotaSnapshot(0) },
+				quotas: { usageBasedBilling: true, premiumChat: makeQuotaSnapshot(0) }
 			});
 
 			assert.ok(notificationMock.getNotification());
@@ -463,31 +466,37 @@ suite('ChatQuotaNotificationContribution', () => {
 		test('managed plan user with hasQuota=false gets budget exceeded message', () => {
 			const { notificationMock } = createContribution({
 				entitlement: ChatEntitlement.Business,
-				quotas: { usageBasedBilling: true, premiumChat: makeQuotaSnapshot(0, { unlimited: true, hasQuota: false }) },
+				quotas: { usageBasedBilling: true, premiumChat: makeQuotaSnapshot(0, { unlimited: true, hasQuota: false }) }
 			});
 
 			assert.ok(notificationMock.getNotification());
 			assert.strictEqual(notificationMock.getNotification()!.message, 'Usage Blocked');
-			assert.strictEqual(notificationMock.getNotification()!.description, 'Your organization or enterprise has exceeded its Copilot budget. Contact your admin to resume usage.');
+			assert.strictEqual(
+				notificationMock.getNotification()!.description,
+				'Your organization or enterprise has exceeded its Copilot budget. Contact your admin to resume usage.'
+			);
 			assert.strictEqual(notificationMock.getNotification()!.actions.length, 0);
 		});
 
 		test('managed plan user with hasQuota=false and overages enabled still gets budget exceeded message', () => {
 			const { notificationMock } = createContribution({
 				entitlement: ChatEntitlement.Enterprise,
-				quotas: { usageBasedBilling: true, premiumChat: makeQuotaSnapshot(0, { unlimited: true, hasQuota: false }), additionalUsageEnabled: true },
+				quotas: { usageBasedBilling: true, premiumChat: makeQuotaSnapshot(0, { unlimited: true, hasQuota: false }), additionalUsageEnabled: true }
 			});
 
 			assert.ok(notificationMock.getNotification());
 			assert.strictEqual(notificationMock.getNotification()!.message, 'Usage Blocked');
-			assert.strictEqual(notificationMock.getNotification()!.description, 'Your organization or enterprise has exceeded its Copilot budget. Contact your admin to resume usage.');
+			assert.strictEqual(
+				notificationMock.getNotification()!.description,
+				'Your organization or enterprise has exceeded its Copilot budget. Contact your admin to resume usage.'
+			);
 			assert.strictEqual(notificationMock.getNotification()!.actions.length, 0);
 		});
 
 		test('paid user with overage gets increase budget action', () => {
 			const { notificationMock } = createContribution({
 				entitlement: ChatEntitlement.Pro,
-				quotas: { usageBasedBilling: true, premiumChat: makeQuotaSnapshot(0), additionalUsageCount: 5 },
+				quotas: { usageBasedBilling: true, premiumChat: makeQuotaSnapshot(0), additionalUsageCount: 5 }
 			});
 
 			assert.ok(notificationMock.getNotification());
@@ -499,9 +508,9 @@ suite('ChatQuotaNotificationContribution', () => {
 			const { assignmentMock, notificationMock } = createContribution(
 				{
 					entitlement: ChatEntitlement.Pro,
-					quotas: { usageBasedBilling: true, premiumChat: makeQuotaSnapshot(0) },
+					quotas: { usageBasedBilling: true, premiumChat: makeQuotaSnapshot(0) }
 				},
-				{ switchToAutoTreatment: true },
+				{ switchToAutoTreatment: true }
 			);
 
 			assert.ok(notificationMock.getNotification());
@@ -516,7 +525,7 @@ suite('ChatQuotaNotificationContribution', () => {
 	suite('quota approaching threshold', () => {
 		test('first data arrival stores baseline without notification', async () => {
 			const { notificationMock } = createContribution({
-				quotas: { usageBasedBilling: true, premiumChat: makeQuotaSnapshot(25) }, // 75% used
+				quotas: { usageBasedBilling: true, premiumChat: makeQuotaSnapshot(25) } // 75% used
 			});
 
 			await flushPromises();
@@ -527,7 +536,7 @@ suite('ChatQuotaNotificationContribution', () => {
 
 		test('notifies when crossing 50% threshold', async () => {
 			const { entitlementMock, notificationMock } = createContribution({
-				quotas: { usageBasedBilling: true, premiumChat: makeQuotaSnapshot(60) }, // 40% used baseline
+				quotas: { usageBasedBilling: true, premiumChat: makeQuotaSnapshot(60) } // 40% used baseline
 			});
 
 			await flushPromises();
@@ -540,7 +549,7 @@ suite('ChatQuotaNotificationContribution', () => {
 		test('treatment suggests switching to Auto when another model is selected', async () => {
 			const { assignmentMock, entitlementMock, notificationMock } = createContribution(
 				{ quotas: { usageBasedBilling: true, premiumChat: makeQuotaSnapshot(60) } },
-				{ switchToAutoTreatment: true },
+				{ switchToAutoTreatment: true }
 			);
 
 			updateQuotas(entitlementMock, { premiumChat: makeQuotaSnapshot(50) });
@@ -550,82 +559,94 @@ suite('ChatQuotaNotificationContribution', () => {
 			const body = resolveBody(notification, inputContext())!;
 			const action = body.actions[0];
 
-			assert.deepStrictEqual({
-				treatments: assignmentMock.getTreatmentCalls,
-				setCount: notificationMock.setCount,
-				description: body.description,
-				actionKind: action.kind,
-				matchesAuto: action.kind === ChatInputNotificationActionKind.SwitchToModel && action.matchesModel(autoModel),
-			}, {
-				treatments: [SWITCH_TO_AUTO_TREATMENT_NAME],
-				setCount: 2,
-				description: 'Switch to Auto to reduce credit usage.',
-				actionKind: ChatInputNotificationActionKind.SwitchToModel,
-				matchesAuto: true,
-			});
+			assert.deepStrictEqual(
+				{
+					treatments: assignmentMock.getTreatmentCalls,
+					setCount: notificationMock.setCount,
+					description: body.description,
+					actionKind: action.kind,
+					matchesAuto: action.kind === ChatInputNotificationActionKind.SwitchToModel && action.matchesModel(autoModel)
+				},
+				{
+					treatments: [SWITCH_TO_AUTO_TREATMENT_NAME],
+					setCount: 2,
+					description: 'Switch to Auto to reduce credit usage.',
+					actionKind: ChatInputNotificationActionKind.SwitchToModel,
+					matchesAuto: true
+				}
+			);
 		});
 
 		test('does not enroll when Auto is already selected', () => {
 			const { assignmentMock, entitlementMock, notificationMock } = createContribution(
 				{ quotas: { usageBasedBilling: true, premiumChat: makeQuotaSnapshot(60) } },
-				{ switchToAutoTreatment: true },
+				{ switchToAutoTreatment: true }
 			);
 			updateQuotas(entitlementMock, { premiumChat: makeQuotaSnapshot(50) });
 			updateQuotas(entitlementMock, { premiumChat: makeQuotaSnapshot(50) });
 			const body = resolveBody(notificationMock.getNotification()!, inputContext(autoModel))!;
 
-			assert.deepStrictEqual({
-				description: body.description,
-				commandId: getCommandAction(body).commandId,
-				treatments: assignmentMock.getTreatmentCalls,
-			}, {
-				description: 'Set additional budget to cover extra usage.',
-				commandId: 'workbench.action.chat.manageAdditionalSpend',
-				treatments: [],
-			});
+			assert.deepStrictEqual(
+				{
+					description: body.description,
+					commandId: getCommandAction(body).commandId,
+					treatments: assignmentMock.getTreatmentCalls
+				},
+				{
+					description: 'Set additional budget to cover extra usage.',
+					commandId: 'workbench.action.chat.manageAdditionalSpend',
+					treatments: []
+				}
+			);
 		});
 
 		test('uses model metadata to recognize Auto in each input', () => {
 			const { entitlementMock, notificationMock } = createContribution(
 				{ quotas: { usageBasedBilling: true, premiumChat: makeQuotaSnapshot(60) } },
-				{ switchToAutoTreatment: true },
+				{ switchToAutoTreatment: true }
 			);
 			const alternateAuto = makeModel('agent-host-copilotcli:auto', 'auto');
 			updateQuotas(entitlementMock, { premiumChat: makeQuotaSnapshot(50) });
 			updateQuotas(entitlementMock, { premiumChat: makeQuotaSnapshot(50) });
 			const body = resolveBody(notificationMock.getNotification()!, inputContext(alternateAuto, [alternateAuto, manualModel]))!;
 
-			assert.deepStrictEqual({
-				description: body.description,
-				commandId: getCommandAction(body).commandId,
-			}, {
-				description: 'Set additional budget to cover extra usage.',
-				commandId: 'workbench.action.chat.manageAdditionalSpend',
-			});
+			assert.deepStrictEqual(
+				{
+					description: body.description,
+					commandId: getCommandAction(body).commandId
+				},
+				{
+					description: 'Set additional budget to cover extra usage.',
+					commandId: 'workbench.action.chat.manageAdditionalSpend'
+				}
+			);
 		});
 
 		test('control suggests managing budget when another model is selected', async () => {
 			const { entitlementMock, notificationMock } = createContribution(
 				{ quotas: { usageBasedBilling: true, premiumChat: makeQuotaSnapshot(60) } },
-				{ switchToAutoTreatment: false },
+				{ switchToAutoTreatment: false }
 			);
 
 			updateQuotas(entitlementMock, { premiumChat: makeQuotaSnapshot(50) });
 			const body = resolveBody(notificationMock.getNotification()!, inputContext())!;
 			await flushPromises();
 
-			assert.deepStrictEqual({
-				description: body.description,
-				commandId: getCommandAction(body).commandId,
-			}, {
-				description: 'Set additional budget to cover extra usage.',
-				commandId: 'workbench.action.chat.manageAdditionalSpend',
-			});
+			assert.deepStrictEqual(
+				{
+					description: body.description,
+					commandId: getCommandAction(body).commandId
+				},
+				{
+					description: 'Set additional budget to cover extra usage.',
+					commandId: 'workbench.action.chat.manageAdditionalSpend'
+				}
+			);
 		});
 
 		test('does not re-show the same threshold', async () => {
 			const { entitlementMock, notificationMock } = createContribution({
-				quotas: { usageBasedBilling: true, premiumChat: makeQuotaSnapshot(60) },
+				quotas: { usageBasedBilling: true, premiumChat: makeQuotaSnapshot(60) }
 			});
 
 			await flushPromises();
@@ -641,7 +662,7 @@ suite('ChatQuotaNotificationContribution', () => {
 
 		test('shows higher threshold when usage increases', async () => {
 			const { entitlementMock, notificationMock } = createContribution({
-				quotas: { usageBasedBilling: true, premiumChat: makeQuotaSnapshot(60) },
+				quotas: { usageBasedBilling: true, premiumChat: makeQuotaSnapshot(60) }
 			});
 
 			await flushPromises();
@@ -654,7 +675,7 @@ suite('ChatQuotaNotificationContribution', () => {
 
 		test('clears a warning below its threshold and shows it after another crossing', async () => {
 			const { entitlementMock, notificationMock } = createContribution({
-				quotas: { usageBasedBilling: true, premiumChat: makeQuotaSnapshot(60) },
+				quotas: { usageBasedBilling: true, premiumChat: makeQuotaSnapshot(60) }
 			});
 
 			await flushPromises();
@@ -663,21 +684,24 @@ suite('ChatQuotaNotificationContribution', () => {
 			const afterRecovery = notificationMock.getNotification();
 			updateQuotas(entitlementMock, { premiumChat: makeQuotaSnapshot(50) });
 
-			assert.deepStrictEqual({
-				afterRecovery,
-				afterRecrossing: notificationMock.getNotification()?.message,
-			}, {
-				afterRecovery: undefined,
-				afterRecrossing: 'Credits at 50%',
-			});
+			assert.deepStrictEqual(
+				{
+					afterRecovery,
+					afterRecrossing: notificationMock.getNotification()?.message
+				},
+				{
+					afterRecovery: undefined,
+					afterRecrossing: 'Credits at 50%'
+				}
+			);
 		});
 
 		test('clears a warning when quota becomes unlimited or ineligible', async () => {
 			const unlimited = createContribution({
-				quotas: { usageBasedBilling: true, premiumChat: makeQuotaSnapshot(60) },
+				quotas: { usageBasedBilling: true, premiumChat: makeQuotaSnapshot(60) }
 			});
 			const ineligible = createContribution({
-				quotas: { usageBasedBilling: true, premiumChat: makeQuotaSnapshot(60) },
+				quotas: { usageBasedBilling: true, premiumChat: makeQuotaSnapshot(60) }
 			});
 
 			await flushPromises();
@@ -686,13 +710,16 @@ suite('ChatQuotaNotificationContribution', () => {
 			updateQuotas(unlimited.entitlementMock, { premiumChat: makeQuotaSnapshot(50, { unlimited: true }) });
 			updateQuotas(ineligible.entitlementMock, { usageBasedBilling: false, premiumChat: makeQuotaSnapshot(50) });
 
-			assert.deepStrictEqual({
-				unlimited: unlimited.notificationMock.getNotification(),
-				ineligible: ineligible.notificationMock.getNotification(),
-			}, {
-				unlimited: undefined,
-				ineligible: undefined,
-			});
+			assert.deepStrictEqual(
+				{
+					unlimited: unlimited.notificationMock.getNotification(),
+					ineligible: ineligible.notificationMock.getNotification()
+				},
+				{
+					unlimited: undefined,
+					ineligible: undefined
+				}
+			);
 		});
 
 		test('does not clear a rate limit warning that replaced a quota warning', async () => {
@@ -700,22 +727,22 @@ suite('ChatQuotaNotificationContribution', () => {
 				quotas: {
 					usageBasedBilling: true,
 					premiumChat: makeQuotaSnapshot(60),
-					sessionRateLimit: makeRateLimitSnapshot(60),
-				},
+					sessionRateLimit: makeRateLimitSnapshot(60)
+				}
 			});
 
 			await flushPromises();
 			updateQuotas(entitlementMock, {
 				premiumChat: makeQuotaSnapshot(50),
-				sessionRateLimit: makeRateLimitSnapshot(60),
+				sessionRateLimit: makeRateLimitSnapshot(60)
 			});
 			updateQuotas(entitlementMock, {
 				premiumChat: makeQuotaSnapshot(50),
-				sessionRateLimit: makeRateLimitSnapshot(50),
+				sessionRateLimit: makeRateLimitSnapshot(50)
 			});
 			updateQuotas(entitlementMock, {
 				premiumChat: makeQuotaSnapshot(60),
-				sessionRateLimit: makeRateLimitSnapshot(50),
+				sessionRateLimit: makeRateLimitSnapshot(50)
 			});
 
 			assert.strictEqual(notificationMock.getNotification()?.telemetryId, 'sessionRateLimitWarning');
@@ -728,7 +755,7 @@ suite('ChatQuotaNotificationContribution', () => {
 		test('does not show exhausted notification for PRU user', () => {
 			const { notificationMock } = createContribution({
 				entitlement: ChatEntitlement.Pro,
-				quotas: { usageBasedBilling: false, premiumChat: makeQuotaSnapshot(0) },
+				quotas: { usageBasedBilling: false, premiumChat: makeQuotaSnapshot(0) }
 			});
 
 			assert.strictEqual(notificationMock.getNotification(), undefined);
@@ -737,7 +764,7 @@ suite('ChatQuotaNotificationContribution', () => {
 		test('does not show approaching notification for PRU user', async () => {
 			const { entitlementMock, notificationMock } = createContribution({
 				entitlement: ChatEntitlement.Pro,
-				quotas: { usageBasedBilling: false, premiumChat: makeQuotaSnapshot(60) },
+				quotas: { usageBasedBilling: false, premiumChat: makeQuotaSnapshot(60) }
 			});
 
 			await flushPromises();
@@ -751,7 +778,7 @@ suite('ChatQuotaNotificationContribution', () => {
 	suite('overage activation notification', () => {
 		test('shows overage notification on live transition to 100%', () => {
 			const { entitlementMock, notificationMock } = createContribution({
-				quotas: { usageBasedBilling: true, premiumChat: makeQuotaSnapshot(10), additionalUsageEnabled: true },
+				quotas: { usageBasedBilling: true, premiumChat: makeQuotaSnapshot(10), additionalUsageEnabled: true }
 			});
 
 			// Transition to 100%
@@ -764,7 +791,7 @@ suite('ChatQuotaNotificationContribution', () => {
 
 		test('does not show overage notification at startup when already at 100%', () => {
 			const { notificationMock } = createContribution({
-				quotas: { usageBasedBilling: true, premiumChat: makeQuotaSnapshot(0), additionalUsageEnabled: true },
+				quotas: { usageBasedBilling: true, premiumChat: makeQuotaSnapshot(0), additionalUsageEnabled: true }
 			});
 
 			// At startup with overages enabled and already at 0%, no notification
@@ -773,7 +800,7 @@ suite('ChatQuotaNotificationContribution', () => {
 
 		test('shows standard exhausted on startup at 100% without overages', () => {
 			const { notificationMock } = createContribution({
-				quotas: { usageBasedBilling: true, premiumChat: makeQuotaSnapshot(0), additionalUsageEnabled: false },
+				quotas: { usageBasedBilling: true, premiumChat: makeQuotaSnapshot(0), additionalUsageEnabled: false }
 			});
 
 			assert.ok(notificationMock.getNotification());
@@ -783,7 +810,7 @@ suite('ChatQuotaNotificationContribution', () => {
 
 		test('shows overage notification when overages are enabled while already at 100%', () => {
 			const { entitlementMock, notificationMock } = createContribution({
-				quotas: { usageBasedBilling: true, premiumChat: makeQuotaSnapshot(0), additionalUsageEnabled: false },
+				quotas: { usageBasedBilling: true, premiumChat: makeQuotaSnapshot(0), additionalUsageEnabled: false }
 			});
 
 			assert.ok(notificationMock.getNotification());
@@ -800,7 +827,7 @@ suite('ChatQuotaNotificationContribution', () => {
 	suite('rate-limit warnings', () => {
 		test('shows session rate limit warning on threshold crossing', async () => {
 			const { entitlementMock, notificationMock } = createContribution({
-				quotas: { usageBasedBilling: true, sessionRateLimit: makeRateLimitSnapshot(60) }, // baseline
+				quotas: { usageBasedBilling: true, sessionRateLimit: makeRateLimitSnapshot(60) } // baseline
 			});
 
 			await flushPromises();
@@ -813,7 +840,7 @@ suite('ChatQuotaNotificationContribution', () => {
 
 		test('shows weekly rate limit warning on threshold crossing', async () => {
 			const { entitlementMock, notificationMock } = createContribution({
-				quotas: { usageBasedBilling: true, weeklyRateLimit: makeRateLimitSnapshot(60) }, // baseline
+				quotas: { usageBasedBilling: true, weeklyRateLimit: makeRateLimitSnapshot(60) } // baseline
 			});
 
 			await flushPromises();
@@ -826,7 +853,7 @@ suite('ChatQuotaNotificationContribution', () => {
 
 		test('first rate limit data stores baseline without notification', async () => {
 			const { notificationMock } = createContribution({
-				quotas: { usageBasedBilling: true, sessionRateLimit: makeRateLimitSnapshot(10) }, // 90% used
+				quotas: { usageBasedBilling: true, sessionRateLimit: makeRateLimitSnapshot(10) } // 90% used
 			});
 
 			await flushPromises();
@@ -839,7 +866,7 @@ suite('ChatQuotaNotificationContribution', () => {
 	suite('priority ordering', () => {
 		test('exhausted takes priority over approaching threshold', () => {
 			const { notificationMock } = createContribution({
-				quotas: { usageBasedBilling: true, premiumChat: makeQuotaSnapshot(0) },
+				quotas: { usageBasedBilling: true, premiumChat: makeQuotaSnapshot(0) }
 			});
 
 			assert.ok(notificationMock.getNotification());
@@ -851,14 +878,14 @@ suite('ChatQuotaNotificationContribution', () => {
 				quotas: {
 					usageBasedBilling: true,
 					premiumChat: makeQuotaSnapshot(60), // 40% — baseline
-					sessionRateLimit: makeRateLimitSnapshot(60), // 40% — baseline
-				},
+					sessionRateLimit: makeRateLimitSnapshot(60) // 40% — baseline
+				}
 			});
 
 			await flushPromises();
 			updateQuotas(entitlementMock, {
 				premiumChat: makeQuotaSnapshot(10), // 90% — crosses threshold
-				sessionRateLimit: makeRateLimitSnapshot(25), // 75% — crosses threshold
+				sessionRateLimit: makeRateLimitSnapshot(25) // 75% — crosses threshold
 			});
 
 			assert.ok(notificationMock.getNotification());
@@ -872,7 +899,7 @@ suite('ChatQuotaNotificationContribution', () => {
 		test('free user gets upgrade action', async () => {
 			const { entitlementMock, notificationMock } = createContribution({
 				entitlement: ChatEntitlement.Free,
-				quotas: { usageBasedBilling: true, chat: makeQuotaSnapshot(60) },
+				quotas: { usageBasedBilling: true, chat: makeQuotaSnapshot(60) }
 			});
 
 			await flushPromises();
@@ -885,7 +912,7 @@ suite('ChatQuotaNotificationContribution', () => {
 		test('managed plan user gets admin message', async () => {
 			const { entitlementMock, notificationMock } = createContribution({
 				entitlement: ChatEntitlement.Enterprise,
-				quotas: { usageBasedBilling: true, premiumChat: makeQuotaSnapshot(60) },
+				quotas: { usageBasedBilling: true, premiumChat: makeQuotaSnapshot(60) }
 			});
 
 			await flushPromises();
@@ -897,7 +924,7 @@ suite('ChatQuotaNotificationContribution', () => {
 
 		test('paid user with overages enabled gets budget message', async () => {
 			const { entitlementMock, notificationMock } = createContribution({
-				quotas: { usageBasedBilling: true, premiumChat: makeQuotaSnapshot(60), additionalUsageEnabled: true },
+				quotas: { usageBasedBilling: true, premiumChat: makeQuotaSnapshot(60), additionalUsageEnabled: true }
 			});
 
 			await flushPromises();
@@ -909,7 +936,7 @@ suite('ChatQuotaNotificationContribution', () => {
 
 		test('paid user without overages gets set budget action', async () => {
 			const { entitlementMock, notificationMock } = createContribution({
-				quotas: { usageBasedBilling: true, premiumChat: makeQuotaSnapshot(60) },
+				quotas: { usageBasedBilling: true, premiumChat: makeQuotaSnapshot(60) }
 			});
 
 			await flushPromises();
@@ -927,32 +954,38 @@ suite('ChatQuotaNotificationContribution', () => {
 	suite('BYOK model gating', () => {
 		test('quota visibility is decided from each input model', () => {
 			const { notificationMock } = createContribution({
-				quotas: { usageBasedBilling: true, premiumChat: makeQuotaSnapshot(0) },
+				quotas: { usageBasedBilling: true, premiumChat: makeQuotaSnapshot(0) }
 			});
 			const notification = notificationMock.getNotification()!;
 
-			assert.deepStrictEqual({
-				copilot: notification.when?.(inputContext(manualModel)),
-				byok: notification.when?.(inputContext(byokModel)),
-			}, {
-				copilot: true,
-				byok: false,
-			});
+			assert.deepStrictEqual(
+				{
+					copilot: notification.when?.(inputContext(manualModel)),
+					byok: notification.when?.(inputContext(byokModel))
+				},
+				{
+					copilot: true,
+					byok: false
+				}
+			);
 		});
 
 		test('publishes quota notifications before an input model is known', () => {
 			const { notificationMock } = createContribution({
-				quotas: { usageBasedBilling: true, premiumChat: makeQuotaSnapshot(0) },
+				quotas: { usageBasedBilling: true, premiumChat: makeQuotaSnapshot(0) }
 			});
 			const notification = notificationMock.getNotification()!;
 
-			assert.deepStrictEqual({
-				message: notification.message,
-				visible: notification.when?.({ ...inputContext(), modelState: { currentModel: undefined, models: [] } }),
-			}, {
-				message: 'Credit Limit Reached',
-				visible: true,
-			});
+			assert.deepStrictEqual(
+				{
+					message: notification.message,
+					visible: notification.when?.({ ...inputContext(), modelState: { currentModel: undefined, models: [] } })
+				},
+				{
+					message: 'Credit Limit Reached',
+					visible: true
+				}
+			);
 		});
 	});
 });

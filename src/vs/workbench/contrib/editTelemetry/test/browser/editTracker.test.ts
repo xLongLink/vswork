@@ -40,27 +40,34 @@ suite('DocumentEditSourceTracker', () => {
 		const fallback = snapshot(tracker, true);
 		tracker.dispose();
 
-		assert.deepStrictEqual({
-			beforeSuppression,
-			fallback,
-			afterDisposeStandard: snapshot(tracker),
-			afterDisposeFallback: snapshot(tracker, true),
-		}, {
-			beforeSuppression: [],
-			fallback: [{
-				key: 'external-observation:observation-1',
-				delta: 8,
-				retained: 8,
-				requestId: undefined,
-			}],
-			afterDisposeStandard: [],
-			afterDisposeFallback: [{
-				key: 'external-observation:observation-1',
-				delta: 8,
-				retained: 8,
-				requestId: undefined,
-			}],
-		});
+		assert.deepStrictEqual(
+			{
+				beforeSuppression,
+				fallback,
+				afterDisposeStandard: snapshot(tracker),
+				afterDisposeFallback: snapshot(tracker, true)
+			},
+			{
+				beforeSuppression: [],
+				fallback: [
+					{
+						key: 'external-observation:observation-1',
+						delta: 8,
+						retained: 8,
+						requestId: undefined
+					}
+				],
+				afterDisposeStandard: [],
+				afterDisposeFallback: [
+					{
+						key: 'external-observation:observation-1',
+						delta: 8,
+						retained: 8,
+						requestId: undefined
+					}
+				]
+			}
+		);
 	});
 
 	test('restores external attribution when Agent Host suppression is invalidated', () => {
@@ -73,12 +80,14 @@ suite('DocumentEditSourceTracker', () => {
 		correlation.suppress(correlation.lastObservationId!);
 		correlation.invalidate(correlation.lastObservationId!);
 
-		assert.deepStrictEqual(snapshot(tracker), [{
-			key: 'external-observation:observation-1',
-			delta: 8,
-			retained: 8,
-			requestId: undefined,
-		}]);
+		assert.deepStrictEqual(snapshot(tracker), [
+			{
+				key: 'external-observation:observation-1',
+				delta: 8,
+				retained: 8,
+				requestId: undefined
+			}
+		]);
 	});
 
 	test('applies queued external edits before the next attributed edit', () => {
@@ -90,12 +99,14 @@ suite('DocumentEditSourceTracker', () => {
 		document.apply(StringEdit.insert(0, 'abcdef'), ai);
 		document.apply(StringEdit.delete(new OffsetRange(2, 4)), EditSources.reloadFromDisk());
 
-		assert.deepStrictEqual(snapshot(tracker), [{
-			key: ai.toKey(1),
-			delta: 6,
-			retained: 6,
-			requestId: 'request-1',
-		}]);
+		assert.deepStrictEqual(snapshot(tracker), [
+			{
+				key: ai.toKey(1),
+				delta: 6,
+				retained: 6,
+				requestId: 'request-1'
+			}
+		]);
 
 		document.apply(StringEdit.insert(4, 'X'), user);
 
@@ -104,20 +115,20 @@ suite('DocumentEditSourceTracker', () => {
 				key: ai.toKey(1),
 				delta: 6,
 				retained: 4,
-				requestId: 'request-1',
+				requestId: 'request-1'
 			},
 			{
 				key: 'source:cursor-kind:type',
 				delta: 1,
 				retained: 1,
-				requestId: undefined,
+				requestId: undefined
 			},
 			{
 				key: 'source:reloadFromDisk',
 				delta: 0,
 				retained: 0,
-				requestId: undefined,
-			},
+				requestId: undefined
+			}
 		]);
 	});
 
@@ -137,14 +148,14 @@ suite('DocumentEditSourceTracker', () => {
 				key: claude.toKey(1),
 				delta: 5,
 				retained: 5,
-				requestId: 'request-3',
+				requestId: 'request-3'
 			},
 			{
 				key: gptFirst.toKey(1),
 				delta: 6,
 				retained: 6,
-				requestId: 'request-1',
-			},
+				requestId: 'request-1'
+			}
 		]);
 		assert.strictEqual(gptFirst.toKey(1), gptSecond.toKey(1));
 	});
@@ -166,14 +177,14 @@ suite('DocumentEditSourceTracker', () => {
 				key: ai.toKey(1),
 				delta: 6,
 				retained: 4,
-				requestId: 'request-1',
+				requestId: 'request-1'
 			},
 			{
 				key: 'source:cursor-kind:type',
 				delta: 1,
 				retained: 1,
-				requestId: undefined,
-			},
+				requestId: undefined
+			}
 		]);
 	});
 
@@ -189,17 +200,23 @@ suite('DocumentEditSourceTracker', () => {
 		document.apply(StringEdit.replace(new OffsetRange(0, 3), 'X'), EditSources.cursor({ kind: 'type' }));
 
 		const externalKey = tracker.getAllKeys().find(key => key.startsWith('external-observation:'))!;
-		assert.deepStrictEqual({
-			sourceKey: tracker.getRepresentative(externalKey)?.toKey(1),
-			delta: tracker.getTotalInsertedCharactersCount(externalKey),
-			retained: tracker.getTrackedRanges().filter(range => range.sourceKey === externalKey).reduce((sum, range) => sum + range.range.length, 0),
-			category: tracker.getTrackedRanges().find(range => range.sourceKey === externalKey)?.source.category,
-		}, {
-			sourceKey: 'source:Chat.applyEdits-$modelId:gpt-5-$harness:copilotcli-$origin:agentHost',
-			delta: 8,
-			retained: 5,
-			category: 'agentHost',
-		});
+		assert.deepStrictEqual(
+			{
+				sourceKey: tracker.getRepresentative(externalKey)?.toKey(1),
+				delta: tracker.getTotalInsertedCharactersCount(externalKey),
+				retained: tracker
+					.getTrackedRanges()
+					.filter(range => range.sourceKey === externalKey)
+					.reduce((sum, range) => sum + range.range.length, 0),
+				category: tracker.getTrackedRanges().find(range => range.sourceKey === externalKey)?.source.category
+			},
+			{
+				sourceKey: 'source:Chat.applyEdits-$modelId:gpt-5-$harness:copilotcli-$origin:agentHost',
+				delta: 8,
+				retained: 5,
+				category: 'agentHost'
+			}
+		);
 	});
 
 	test('restores external attribution when reattribution is invalidated', () => {
@@ -212,12 +229,14 @@ suite('DocumentEditSourceTracker', () => {
 		correlation.resolve(correlation.lastObservationId!, agentHostEditSource('gpt-5', 'turn-1', 'copilotcli'));
 		correlation.invalidate(correlation.lastObservationId!);
 
-		assert.deepStrictEqual(snapshot(tracker), [{
-			key: 'external-observation:observation-1',
-			delta: 8,
-			retained: 8,
-			requestId: undefined,
-		}]);
+		assert.deepStrictEqual(snapshot(tracker), [
+			{
+				key: 'external-observation:observation-1',
+				delta: 8,
+				retained: 8,
+				requestId: undefined
+			}
+		]);
 	});
 
 	for (const resolution of ['early', 'late', 'unresolved', 'invalidated'] as const) {
@@ -225,10 +244,7 @@ suite('DocumentEditSourceTracker', () => {
 			const document = disposables.add(new TestAnnotatedDocument('original'));
 			const correlation = new TestExternalEditCorrelation();
 			const tracker = disposables.add(new DocumentEditSourceTracker(document, undefined, correlation, 'reattribute'));
-			const sources = [
-				agentHostEditSource('model-a', 'turn-a', 'copilotcli'),
-				agentHostEditSource('model-b', 'turn-b', 'claude'),
-			];
+			const sources = [agentHostEditSource('model-a', 'turn-a', 'copilotcli'), agentHostEditSource('model-b', 'turn-b', 'claude')];
 			const ids: string[] = [];
 			for (const [index, text] of ['A'.repeat(100), 'B'.repeat(100)].entries()) {
 				document.apply(StringEdit.replace(OffsetRange.ofLength(document.value.get().value.length), text), EditSources.reloadFromDisk());
@@ -245,17 +261,20 @@ suite('DocumentEditSourceTracker', () => {
 			}
 			tracker.applyPendingExternalEdits();
 
-			assert.deepStrictEqual(snapshot(tracker).map(entry => ({
-				inserted: entry.delta,
-				retained: entry.retained,
-				source: tracker.getRepresentative(entry.key)?.toKey(1),
-				requestId: entry.requestId,
-			})), sources.map((source, index) => ({
-				inserted: 100,
-				retained: index === 0 ? 0 : 100,
-				source: resolution === 'unresolved' || resolution === 'invalidated' ? 'source:reloadFromDisk' : source.toKey(1),
-				requestId: resolution === 'unresolved' || resolution === 'invalidated' ? undefined : source.props.$$requestId,
-			})));
+			assert.deepStrictEqual(
+				snapshot(tracker).map(entry => ({
+					inserted: entry.delta,
+					retained: entry.retained,
+					source: tracker.getRepresentative(entry.key)?.toKey(1),
+					requestId: entry.requestId
+				})),
+				sources.map((source, index) => ({
+					inserted: 100,
+					retained: index === 0 ? 0 : 100,
+					source: resolution === 'unresolved' || resolution === 'invalidated' ? 'source:reloadFromDisk' : source.toKey(1),
+					requestId: resolution === 'unresolved' || resolution === 'invalidated' ? undefined : source.props.$$requestId
+				}))
+			);
 			tracker.releaseExternalEditCorrelations();
 		});
 	}
@@ -271,11 +290,14 @@ suite('DocumentEditSourceTracker', () => {
 
 		const beforeFlush = snapshot(tracker, true);
 		tracker.applyPendingExternalEdits();
-		assert.deepStrictEqual({ beforeFlush, suppressed: snapshot(tracker), fallback: snapshot(tracker, true) }, {
-			beforeFlush: [],
-			suppressed: [],
-			fallback: [{ key: 'external-observation:observation-2', delta: 100, retained: 100, requestId: undefined }],
-		});
+		assert.deepStrictEqual(
+			{ beforeFlush, suppressed: snapshot(tracker), fallback: snapshot(tracker, true) },
+			{
+				beforeFlush: [],
+				suppressed: [],
+				fallback: [{ key: 'external-observation:observation-2', delta: 100, retained: 100, requestId: undefined }]
+			}
+		);
 		tracker.releaseExternalEditCorrelations();
 	});
 });
@@ -307,7 +329,7 @@ function chatEditSource(modelId: string, requestId: string): TextModelEditSource
 		languageId: 'typescript',
 		mode: 'agent',
 		extensionId: undefined,
-		codeBlockSuggestionId: undefined,
+		codeBlockSuggestionId: undefined
 	});
 }
 
@@ -316,21 +338,27 @@ function agentHostEditSource(modelId: string, requestId: string, harness: string
 		modelId,
 		sessionId: 'session-1',
 		requestId,
-		harness,
+		harness
 	});
 }
 
-function snapshot(tracker: DocumentEditSourceTracker, includeSuppressed = false): Array<{ key: string; delta: number; retained: number; requestId: string | undefined }> {
+function snapshot(
+	tracker: DocumentEditSourceTracker,
+	includeSuppressed = false
+): Array<{ key: string; delta: number; retained: number; requestId: string | undefined }> {
 	const retained = new Map<string, number>();
 	for (const range of tracker.getTrackedRanges(undefined, includeSuppressed)) {
 		retained.set(range.sourceKey, (retained.get(range.sourceKey) ?? 0) + range.range.length);
 	}
-	return tracker.getAllKeys(includeSuppressed).map(key => ({
-		key,
-		delta: tracker.getTotalInsertedCharactersCount(key, includeSuppressed),
-		retained: retained.get(key) ?? 0,
-		requestId: tracker.getRepresentative(key)?.props.$$requestId,
-	})).sort((a, b) => a.key.localeCompare(b.key));
+	return tracker
+		.getAllKeys(includeSuppressed)
+		.map(key => ({
+			key,
+			delta: tracker.getTotalInsertedCharactersCount(key, includeSuppressed),
+			retained: retained.get(key) ?? 0,
+			requestId: tracker.getRepresentative(key)?.props.$$requestId
+		}))
+		.sort((a, b) => a.key.localeCompare(b.key));
 }
 
 class TestExternalEditCorrelation implements IExternalEditCorrelation {
@@ -345,7 +373,7 @@ class TestExternalEditCorrelation implements IExternalEditCorrelation {
 	lastObservationId: string | undefined;
 
 	register(_before: string, _after: string): string {
-		return this.lastObservationId = `observation-${++this._sequence}`;
+		return (this.lastObservationId = `observation-${++this._sequence}`);
 	}
 
 	isSuppressed(id: string): boolean {

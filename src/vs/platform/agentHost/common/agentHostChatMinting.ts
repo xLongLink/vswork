@@ -24,9 +24,7 @@ function opaqueChatUri(uuid: string): string {
 
 /** Mints the default chat of a new (or recreated) session. `generation` only distinguishes a shaped default of a reused session id. */
 export function mintDefaultChatUri(format: ChatUriFormat, session: string, generation: string | undefined): string {
-	return format === 'opaque'
-		? opaqueChatUri(generateUuid())
-		: buildDefaultChatUri(session) + (generation === undefined ? '' : `?generation=${generation}`);
+	return format === 'opaque' ? opaqueChatUri(generateUuid()) : buildDefaultChatUri(session) + (generation === undefined ? '' : `?generation=${generation}`);
 }
 
 /** Mints an additional chat of `session`. */
@@ -41,9 +39,7 @@ export function mintPeerChatUri(format: ChatUriFormat, session: string): string 
  * the same chat and distinct chats never collide on a tool call id.
  */
 export function subagentChatUri(format: ChatUriFormat, session: string, rootConversationChat: string, toolCallId: string): string {
-	return format === 'opaque'
-		? opaqueChatUri(uuidFromSha1(`${rootConversationChat}\0${toolCallId}`))
-		: buildSubagentChatUri(session, toolCallId);
+	return format === 'opaque' ? opaqueChatUri(uuidFromSha1(`${rootConversationChat}\0${toolCallId}`)) : buildSubagentChatUri(session, toolCallId);
 }
 
 /**
@@ -62,8 +58,9 @@ export function createChatUriError(defaultChat: string | undefined, existingChat
 		return `Opaque chat URI is not allowed in a session with a shaped default chat: ${chat}`;
 	}
 	const chatId = getAgentHostChatId(chat);
-	const collision = [...(defaultChat === undefined ? [] : [defaultChat]), ...existingChats]
-		.find(existing => existing !== chat && getAgentHostChatId(existing) === chatId);
+	const collision = [...(defaultChat === undefined ? [] : [defaultChat]), ...existingChats].find(
+		existing => existing !== chat && getAgentHostChatId(existing) === chatId
+	);
 	if (collision !== undefined) {
 		return `Chat URI ${chat} has the same chat id as the existing chat ${collision}`;
 	}

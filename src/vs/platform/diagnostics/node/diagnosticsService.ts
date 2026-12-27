@@ -16,7 +16,19 @@ import { URI } from '../../../base/common/uri.js';
 import { virtualMachineHint } from '../../../base/node/id.js';
 import { IDirent, Promises as pfs } from '../../../base/node/pfs.js';
 import { listProcesses } from '../../../base/node/ps.js';
-import { IDiagnosticsService, IMachineInfo, IMainProcessDiagnostics, IRemoteDiagnosticError, IRemoteDiagnosticInfo, isRemoteDiagnosticError, IWorkspaceInformation, PerformanceInfo, SystemInfo, WorkspaceStatItem, WorkspaceStats } from '../common/diagnostics.js';
+import {
+	IDiagnosticsService,
+	IMachineInfo,
+	IMainProcessDiagnostics,
+	IRemoteDiagnosticError,
+	IRemoteDiagnosticInfo,
+	isRemoteDiagnosticError,
+	IWorkspaceInformation,
+	PerformanceInfo,
+	SystemInfo,
+	WorkspaceStatItem,
+	WorkspaceStats
+} from '../common/diagnostics.js';
 import { ByteSize } from '../../files/common/files.js';
 import { IProductService } from '../../product/common/productService.js';
 import { ITelemetryService } from '../../telemetry/common/telemetry.js';
@@ -84,7 +96,7 @@ export async function collectWorkspaceStats(folder: string, filter: string[], op
 		{ tag: 'claude-skills-dir', filePattern: /^SKILL\.md$/i, relativePathPattern: /^\.claude[\/\\]skills[\/\\]/i },
 		{ tag: 'claude-rules-dir', filePattern: /\.md$/i, relativePathPattern: /^\.claude[\/\\]rules$/i },
 		{ tag: 'gemini.md', filePattern: /^gemini\.md$/i },
-		{ tag: 'copilot-instructions.md', filePattern: /^copilot\-instructions\.md$/i, relativePathPattern: /^\.github$/i },
+		{ tag: 'copilot-instructions.md', filePattern: /^copilot\-instructions\.md$/i, relativePathPattern: /^\.github$/i }
 	];
 
 	const fileTypes = new Map<string, number>();
@@ -173,7 +185,7 @@ export async function collectWorkspaceStats(folder: string, filter: string[], op
 		});
 	}
 
-	const statsPromise = Promises.withAsyncBody<WorkspaceStats>(async (resolve) => {
+	const statsPromise = Promises.withAsyncBody<WorkspaceStats>(async resolve => {
 		const token: { count: number; maxReached: boolean; readdirCount: number } = { count: 0, maxReached: false, readdirCount: 0 };
 		const sw = new StopWatch(true);
 		await collect(folder, folder, filter, token);
@@ -194,16 +206,14 @@ export async function collectWorkspaceStats(folder: string, filter: string[], op
 }
 
 function asSortedItems(items: Map<string, number>): WorkspaceStatItem[] {
-	return Array.from(items.entries(), ([name, count]) => ({ name: name, count: count }))
-		.sort((a, b) => b.count - a.count);
+	return Array.from(items.entries(), ([name, count]) => ({ name: name, count: count })).sort((a, b) => b.count - a.count);
 }
 
 export function getMachineInfo(): IMachineInfo {
-
 	const machineInfo: IMachineInfo = {
 		os: `${osLib.type()} ${osLib.arch()} ${osLib.release()}`,
 		memory: `${(osLib.totalmem() / ByteSize.GB).toFixed(2)}GB (${(osLib.freemem() / ByteSize.GB).toFixed(2)}GB free)`,
-		vmHint: `${Math.round((virtualMachineHint.value() * 100))}%`,
+		vmHint: `${Math.round(virtualMachineHint.value() * 100)}%`
 	};
 
 	const cpus = osLib.cpus();
@@ -248,13 +258,12 @@ export async function collectLaunchConfigs(folder: string): Promise<WorkspaceSta
 }
 
 export class DiagnosticsService implements IDiagnosticsService {
-
 	declare readonly _serviceBrand: undefined;
 
 	constructor(
 		@ITelemetryService private readonly telemetryService: ITelemetryService,
 		@IProductService private readonly productService: IProductService
-	) { }
+	) {}
 
 	private formatMachineInfo(info: IMachineInfo): string {
 		const output: string[] = [];
@@ -268,7 +277,9 @@ export class DiagnosticsService implements IDiagnosticsService {
 
 	private formatEnvironment(info: IMainProcessDiagnostics): string {
 		const output: string[] = [];
-		output.push(`Version:          ${this.productService.nameShort} ${this.productService.version} (${this.productService.commit || 'Commit unknown'}, ${this.productService.date || 'Date unknown'})`);
+		output.push(
+			`Version:          ${this.productService.nameShort} ${this.productService.version} (${this.productService.commit || 'Commit unknown'}, ${this.productService.date || 'Date unknown'})`
+		);
 		output.push(`OS Version:       ${osLib.type()} ${osLib.arch()} ${osLib.release()}`);
 		const cpus = osLib.cpus();
 		if (cpus && cpus.length > 0) {
@@ -276,9 +287,14 @@ export class DiagnosticsService implements IDiagnosticsService {
 		}
 		output.push(`Memory (System):  ${(osLib.totalmem() / ByteSize.GB).toFixed(2)}GB (${(osLib.freemem() / ByteSize.GB).toFixed(2)}GB free)`);
 		if (!isWindows) {
-			output.push(`Load (avg):       ${osLib.loadavg().map(l => Math.round(l)).join(', ')}`); // only provided on Linux/macOS
+			output.push(
+				`Load (avg):       ${osLib
+					.loadavg()
+					.map(l => Math.round(l))
+					.join(', ')}`
+			); // only provided on Linux/macOS
 		}
-		output.push(`VM:               ${Math.round((virtualMachineHint.value() * 100))}%`);
+		output.push(`VM:               ${Math.round(virtualMachineHint.value() * 100)}%`);
 		output.push(`Screen Reader:    ${info.screenReader ? 'yes' : 'no'}`);
 		output.push(`Process Argv:     ${info.mainArguments.join(' ')}`);
 		output.push(`GPU Status:       ${this.expandGPUFeatures(info.gpuFeatureStatus)}`);
@@ -292,7 +308,11 @@ export class DiagnosticsService implements IDiagnosticsService {
 		return output.join('\n');
 	}
 
-	public async getPerformanceInfo(info: IMainProcessDiagnostics, remoteData: (IRemoteDiagnosticInfo | IRemoteDiagnosticError)[], options?: { skipCache?: boolean; unbounded?: boolean }): Promise<PerformanceInfo> {
+	public async getPerformanceInfo(
+		info: IMainProcessDiagnostics,
+		remoteData: (IRemoteDiagnosticInfo | IRemoteDiagnosticError)[],
+		options?: { skipCache?: boolean; unbounded?: boolean }
+	): Promise<PerformanceInfo> {
 		return Promise.all([listProcesses(info.mainPID), this.formatWorkspaceMetadata(info, options)]).then(async result => {
 			let [rootProcess, workspaceInfo] = result;
 			let processInfo = this.formatProcessList(info, rootProcess);
@@ -345,7 +365,10 @@ export class DiagnosticsService implements IDiagnosticsService {
 		};
 
 		if (!isWindows) {
-			systemInfo.load = `${osLib.loadavg().map(l => Math.round(l)).join(', ')}`;
+			systemInfo.load = `${osLib
+				.loadavg()
+				.map(l => Math.round(l))
+				.join(', ')}`;
 		}
 
 		if (isLinux) {
@@ -363,7 +386,6 @@ export class DiagnosticsService implements IDiagnosticsService {
 	public async getDiagnostics(info: IMainProcessDiagnostics, remoteDiagnostics: (IRemoteDiagnosticInfo | IRemoteDiagnosticError)[]): Promise<string> {
 		const output: string[] = [];
 		return listProcesses(info.mainPID).then(async rootProcess => {
-
 			// Environment Info
 			output.push('');
 			output.push(this.formatEnvironment(info));
@@ -426,8 +448,7 @@ export class DiagnosticsService implements IDiagnosticsService {
 				output.push(line);
 				line = '|                 ';
 				col = line.length;
-			}
-			else {
+			} else {
 				col += item.length;
 			}
 			line += item;
@@ -439,9 +460,7 @@ export class DiagnosticsService implements IDiagnosticsService {
 		let line = '|      File types:';
 		const maxShown = 10;
 		const namedTypes = workspaceStats.fileTypes.filter(t => t.name !== NO_EXT_KEY);
-		const noExtCount = workspaceStats.fileTypes
-			.filter(t => t.name === NO_EXT_KEY)
-			.reduce((sum, t) => sum + t.count, 0);
+		const noExtCount = workspaceStats.fileTypes.filter(t => t.name === NO_EXT_KEY).reduce((sum, t) => sum + t.count, 0);
 		const max = Math.min(namedTypes.length, maxShown);
 		for (let i = 0; i < max; i++) {
 			const item = namedTypes[i];
@@ -460,7 +479,7 @@ export class DiagnosticsService implements IDiagnosticsService {
 		if (workspaceStats.configFiles.length >= 0) {
 			line = '|      Conf files:';
 			col = 0;
-			workspaceStats.configFiles.forEach((item) => {
+			workspaceStats.configFiles.forEach(item => {
 				appendAndWrap(item.name, item.count);
 			});
 			output.push(line);
@@ -480,7 +499,9 @@ export class DiagnosticsService implements IDiagnosticsService {
 	private expandGPUFeatures(gpuFeatures: Record<string, string>): string {
 		const longestFeatureName = Math.max(...Object.keys(gpuFeatures).map(feature => feature.length));
 		// Make columns aligned by adding spaces after feature name
-		return Object.keys(gpuFeatures).map(feature => `${feature}:  ${' '.repeat(longestFeatureName - feature.length)}  ${gpuFeatures[feature]}`).join('\n                  ');
+		return Object.keys(gpuFeatures)
+			.map(feature => `${feature}:  ${' '.repeat(longestFeatureName - feature.length)}  ${gpuFeatures[feature]}`)
+			.join('\n                  ');
 	}
 
 	private formatWorkspaceMetadata(info: IMainProcessDiagnostics, options?: { skipCache?: boolean; unbounded?: boolean }): Promise<string> {
@@ -498,17 +519,20 @@ export class DiagnosticsService implements IDiagnosticsService {
 				const folderUri = URI.revive(uriComponents);
 				if (folderUri.scheme === Schemas.file) {
 					const folder = folderUri.fsPath;
-					workspaceStatPromises.push(collectWorkspaceStats(folder, ['node_modules', '.git'], options).then(stats => {
-						let countMessage = `${stats.fileCount} files`;
-						if (stats.maxFilesReached) {
-							countMessage = `more than ${countMessage}`;
-						}
-						output.push(`|    Folder (${basename(folder)}): ${countMessage}`);
-						output.push(this.formatWorkspaceStats(stats));
-
-					}).catch(error => {
-						output.push(`|      Error: Unable to collect workspace stats for folder ${folder} (${error.toString()})`);
-					}));
+					workspaceStatPromises.push(
+						collectWorkspaceStats(folder, ['node_modules', '.git'], options)
+							.then(stats => {
+								let countMessage = `${stats.fileCount} files`;
+								if (stats.maxFilesReached) {
+									countMessage = `more than ${countMessage}`;
+								}
+								output.push(`|    Folder (${basename(folder)}): ${countMessage}`);
+								output.push(this.formatWorkspaceStats(stats));
+							})
+							.catch(error => {
+								output.push(`|      Error: Unable to collect workspace stats for folder ${folder} (${error.toString()})`);
+							})
+					);
 				} else {
 					output.push(`|    Folder (${folderUri.toString()}): Workspace stats not available.`);
 				}
@@ -537,7 +561,7 @@ export class DiagnosticsService implements IDiagnosticsService {
 	}
 
 	private formatProcessItem(mainPid: number, mapProcessToName: Map<number, string>, output: string[], item: ProcessItem, indent: number): void {
-		const isRoot = (indent === 0);
+		const isRoot = indent === 0;
 
 		// Format name with indent
 		let name: string;
@@ -551,8 +575,10 @@ export class DiagnosticsService implements IDiagnosticsService {
 			}
 		}
 
-		const memory = process.platform === 'win32' ? item.mem : (osLib.totalmem() * (item.mem / 100));
-		output.push(`${item.load.toFixed(0).padStart(5, ' ')}\t${(memory / ByteSize.MB).toFixed(0).padStart(6, ' ')}\t${item.pid.toFixed(0).padStart(6, ' ')}\t${name}`);
+		const memory = process.platform === 'win32' ? item.mem : osLib.totalmem() * (item.mem / 100);
+		output.push(
+			`${item.load.toFixed(0).padStart(5, ' ')}\t${(memory / ByteSize.MB).toFixed(0).padStart(6, ' ')}\t${item.pid.toFixed(0).padStart(6, ' ')}\t${name}`
+		);
 
 		// Recurse into children if any
 		if (Array.isArray(item.children)) {
@@ -575,7 +601,7 @@ export class DiagnosticsService implements IDiagnosticsService {
 						items.add(item.name);
 					}
 				});
-			} catch { }
+			} catch {}
 		}
 		return { extensions: [...items] };
 	}
@@ -656,7 +682,12 @@ export class DiagnosticsService implements IDiagnosticsService {
 					fileCount: number;
 					readdirCount: number;
 				};
-				this.telemetryService.publicLog2<WorkspaceStatsMetadata, WorkspaceStatsMetadataClassification>('workspace.stats.metadata', { duration: stats.totalScanTime, reachedLimit: stats.maxFilesReached, fileCount: stats.fileCount, readdirCount: stats.totalReaddirCount });
+				this.telemetryService.publicLog2<WorkspaceStatsMetadata, WorkspaceStatsMetadataClassification>('workspace.stats.metadata', {
+					duration: stats.totalScanTime,
+					reachedLimit: stats.maxFilesReached,
+					fileCount: stats.fileCount,
+					readdirCount: stats.totalReaddirCount
+				});
 			} catch {
 				// Report nothing if collecting metadata fails.
 			}

@@ -13,7 +13,7 @@ const enum McpProcessState {
 	Running,
 	StdinEnded,
 	KilledPolite,
-	KilledForceful,
+	KilledForceful
 }
 
 /**
@@ -38,8 +38,8 @@ export class McpStdioStateHandler implements IDisposable {
 	constructor(
 		private readonly _child: ChildProcessWithoutNullStreams,
 		private readonly _log: (message: string) => void,
-		private readonly _graceTimeMs: number = McpStdioStateHandler.GRACE_TIME_MS,
-	) { }
+		private readonly _graceTimeMs: number = McpStdioStateHandler.GRACE_TIME_MS
+	) {}
 
 	/**
 	 * Initiates graceful shutdown. If called while shutdown is already in progress,

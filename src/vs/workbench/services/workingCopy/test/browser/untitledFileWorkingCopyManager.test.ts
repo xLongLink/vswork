@@ -17,7 +17,6 @@ import { TestUntitledFileWorkingCopyModel, TestUntitledFileWorkingCopyModelFacto
 import { TestInMemoryFileSystemProvider, TestServiceAccessor, workbenchInstantiationService } from '../../../../test/browser/workbenchTestServices.js';
 
 suite('UntitledFileWorkingCopyManager', () => {
-
 	const disposables = new DisposableStore();
 	let instantiationService: IInstantiationService;
 	let accessor: TestServiceAccessor;
@@ -31,16 +30,32 @@ suite('UntitledFileWorkingCopyManager', () => {
 		disposables.add(accessor.fileService.registerProvider(Schemas.file, disposables.add(new TestInMemoryFileSystemProvider())));
 		disposables.add(accessor.fileService.registerProvider(Schemas.vscodeRemote, disposables.add(new TestInMemoryFileSystemProvider())));
 
-		manager = disposables.add(new FileWorkingCopyManager(
-			'testUntitledFileWorkingCopyType',
-			new TestStoredFileWorkingCopyModelFactory(),
-			new TestUntitledFileWorkingCopyModelFactory(),
-			accessor.fileService, accessor.lifecycleService, accessor.labelService, accessor.logService,
-			accessor.workingCopyFileService, accessor.workingCopyBackupService, accessor.uriIdentityService, accessor.fileDialogService,
-			accessor.filesConfigurationService, accessor.workingCopyService, accessor.notificationService,
-			accessor.workingCopyEditorService, accessor.editorService, accessor.elevatedFileService, accessor.pathService,
-			accessor.environmentService, accessor.dialogService, accessor.decorationsService, accessor.progressService
-		));
+		manager = disposables.add(
+			new FileWorkingCopyManager(
+				'testUntitledFileWorkingCopyType',
+				new TestStoredFileWorkingCopyModelFactory(),
+				new TestUntitledFileWorkingCopyModelFactory(),
+				accessor.fileService,
+				accessor.lifecycleService,
+				accessor.labelService,
+				accessor.logService,
+				accessor.workingCopyFileService,
+				accessor.workingCopyBackupService,
+				accessor.uriIdentityService,
+				accessor.fileDialogService,
+				accessor.filesConfigurationService,
+				accessor.workingCopyService,
+				accessor.notificationService,
+				accessor.workingCopyEditorService,
+				accessor.editorService,
+				accessor.elevatedFileService,
+				accessor.pathService,
+				accessor.environmentService,
+				accessor.dialogService,
+				accessor.decorationsService,
+				accessor.progressService
+			)
+		);
 	});
 
 	teardown(() => {
@@ -53,19 +68,25 @@ suite('UntitledFileWorkingCopyManager', () => {
 
 	test('basics', async () => {
 		let createCounter = 0;
-		disposables.add(manager.untitled.onDidCreate(e => {
-			createCounter++;
-		}));
+		disposables.add(
+			manager.untitled.onDidCreate(e => {
+				createCounter++;
+			})
+		);
 
 		let disposeCounter = 0;
-		disposables.add(manager.untitled.onWillDispose(e => {
-			disposeCounter++;
-		}));
+		disposables.add(
+			manager.untitled.onWillDispose(e => {
+				disposeCounter++;
+			})
+		);
 
 		let dirtyCounter = 0;
-		disposables.add(manager.untitled.onDidChangeDirty(e => {
-			dirtyCounter++;
-		}));
+		disposables.add(
+			manager.untitled.onDidChangeDirty(e => {
+				dirtyCounter++;
+			})
+		);
 
 		assert.strictEqual(accessor.workingCopyService.workingCopies.length, 0);
 		assert.strictEqual(manager.untitled.workingCopies.length, 0);
@@ -127,9 +148,11 @@ suite('UntitledFileWorkingCopyManager', () => {
 
 	test('dirty - scratchpads are never dirty', async () => {
 		let dirtyCounter = 0;
-		disposables.add(manager.untitled.onDidChangeDirty(e => {
-			dirtyCounter++;
-		}));
+		disposables.add(
+			manager.untitled.onDidChangeDirty(e => {
+				dirtyCounter++;
+			})
+		);
 
 		const workingCopy1 = await manager.resolve({
 			untitledResource: URI.from({ scheme: Schemas.untitled, path: `/myscratchpad` }),
@@ -154,9 +177,11 @@ suite('UntitledFileWorkingCopyManager', () => {
 
 	test('resolve - with initial value', async () => {
 		let dirtyCounter = 0;
-		disposables.add(manager.untitled.onDidChangeDirty(e => {
-			dirtyCounter++;
-		}));
+		disposables.add(
+			manager.untitled.onDidChangeDirty(e => {
+				dirtyCounter++;
+			})
+		);
 
 		const workingCopy1 = await manager.untitled.resolve({ contents: { value: bufferToStream(VSBuffer.fromString('Hello World')) } });
 
@@ -179,9 +204,11 @@ suite('UntitledFileWorkingCopyManager', () => {
 
 	test('resolve - with initial value but markDirty: false', async () => {
 		let dirtyCounter = 0;
-		disposables.add(manager.untitled.onDidChangeDirty(e => {
-			dirtyCounter++;
-		}));
+		disposables.add(
+			manager.untitled.onDidChangeDirty(e => {
+				dirtyCounter++;
+			})
+		);
 
 		const workingCopy = await manager.untitled.resolve({ contents: { value: bufferToStream(VSBuffer.fromString('Hello World')), markModified: false } });
 
@@ -203,9 +230,11 @@ suite('UntitledFileWorkingCopyManager', () => {
 
 	test('resolve - existing', async () => {
 		let createCounter = 0;
-		disposables.add(manager.untitled.onDidCreate(e => {
-			createCounter++;
-		}));
+		disposables.add(
+			manager.untitled.onDidCreate(e => {
+				createCounter++;
+			})
+		);
 
 		const workingCopy1 = await manager.untitled.resolve();
 		assert.strictEqual(createCounter, 1);
@@ -247,9 +276,11 @@ suite('UntitledFileWorkingCopyManager', () => {
 
 	test('save - without associated resource', async () => {
 		let savedEvent: { source: URI; target: URI } | undefined = undefined;
-		disposables.add(manager.untitled.onDidSave(e => {
-			savedEvent = e;
-		}));
+		disposables.add(
+			manager.untitled.onDidSave(e => {
+				savedEvent = e;
+			})
+		);
 
 		const workingCopy = await manager.untitled.resolve();
 		workingCopy.model?.updateContents('Simple Save');
@@ -268,9 +299,11 @@ suite('UntitledFileWorkingCopyManager', () => {
 
 	test('save - with associated resource', async () => {
 		let savedEvent: { source: URI; target: URI } | undefined = undefined;
-		disposables.add(manager.untitled.onDidSave(e => {
-			savedEvent = e;
-		}));
+		disposables.add(
+			manager.untitled.onDidSave(e => {
+				savedEvent = e;
+			})
+		);
 
 		const workingCopy = await manager.untitled.resolve({ associatedResource: { path: '/some/associated.txt' } });
 		workingCopy.model?.updateContents('Simple Save with associated resource');
@@ -324,16 +357,32 @@ suite('UntitledFileWorkingCopyManager', () => {
 
 	test('manager with different types produce different URIs', async () => {
 		try {
-			manager = disposables.add(new FileWorkingCopyManager(
-				'someOtherUntitledTypeId',
-				new TestStoredFileWorkingCopyModelFactory(),
-				new TestUntitledFileWorkingCopyModelFactory(),
-				accessor.fileService, accessor.lifecycleService, accessor.labelService, accessor.logService,
-				accessor.workingCopyFileService, accessor.workingCopyBackupService, accessor.uriIdentityService, accessor.fileDialogService,
-				accessor.filesConfigurationService, accessor.workingCopyService, accessor.notificationService,
-				accessor.workingCopyEditorService, accessor.editorService, accessor.elevatedFileService, accessor.pathService,
-				accessor.environmentService, accessor.dialogService, accessor.decorationsService, accessor.progressService
-			));
+			manager = disposables.add(
+				new FileWorkingCopyManager(
+					'someOtherUntitledTypeId',
+					new TestStoredFileWorkingCopyModelFactory(),
+					new TestUntitledFileWorkingCopyModelFactory(),
+					accessor.fileService,
+					accessor.lifecycleService,
+					accessor.labelService,
+					accessor.logService,
+					accessor.workingCopyFileService,
+					accessor.workingCopyBackupService,
+					accessor.uriIdentityService,
+					accessor.fileDialogService,
+					accessor.filesConfigurationService,
+					accessor.workingCopyService,
+					accessor.notificationService,
+					accessor.workingCopyEditorService,
+					accessor.editorService,
+					accessor.elevatedFileService,
+					accessor.pathService,
+					accessor.environmentService,
+					accessor.dialogService,
+					accessor.decorationsService,
+					accessor.progressService
+				)
+			);
 
 			const untitled1OriginalType = disposables.add(await manager.untitled.resolve());
 			const untitled1OtherType = disposables.add(await manager.untitled.resolve());
@@ -346,16 +395,32 @@ suite('UntitledFileWorkingCopyManager', () => {
 
 	test('manager without typeId produces backwards compatible URIs', async () => {
 		try {
-			manager = disposables.add(new FileWorkingCopyManager(
-				NO_TYPE_ID,
-				new TestStoredFileWorkingCopyModelFactory(),
-				new TestUntitledFileWorkingCopyModelFactory(),
-				accessor.fileService, accessor.lifecycleService, accessor.labelService, accessor.logService,
-				accessor.workingCopyFileService, accessor.workingCopyBackupService, accessor.uriIdentityService, accessor.fileDialogService,
-				accessor.filesConfigurationService, accessor.workingCopyService, accessor.notificationService,
-				accessor.workingCopyEditorService, accessor.editorService, accessor.elevatedFileService, accessor.pathService,
-				accessor.environmentService, accessor.dialogService, accessor.decorationsService, accessor.progressService
-			));
+			manager = disposables.add(
+				new FileWorkingCopyManager(
+					NO_TYPE_ID,
+					new TestStoredFileWorkingCopyModelFactory(),
+					new TestUntitledFileWorkingCopyModelFactory(),
+					accessor.fileService,
+					accessor.lifecycleService,
+					accessor.labelService,
+					accessor.logService,
+					accessor.workingCopyFileService,
+					accessor.workingCopyBackupService,
+					accessor.uriIdentityService,
+					accessor.fileDialogService,
+					accessor.filesConfigurationService,
+					accessor.workingCopyService,
+					accessor.notificationService,
+					accessor.workingCopyEditorService,
+					accessor.editorService,
+					accessor.elevatedFileService,
+					accessor.pathService,
+					accessor.environmentService,
+					accessor.dialogService,
+					accessor.decorationsService,
+					accessor.progressService
+				)
+			);
 
 			const result = disposables.add(await manager.untitled.resolve());
 			assert.strictEqual(result.resource.scheme, Schemas.untitled);

@@ -19,14 +19,17 @@ export const copilotEntraM365Audience = '42c8f7bd-c7a8-4ba9-bc1c-91edfb716247';
 /** Resource identifiers corresponding to the packaged runtime's Entra audiences. Each names a service: it is compared, never fetched. */
 export const copilotEntraResources: ReadonlyMap<string, string> = new Map([
 	[copilotEntraEmuAudience, 'https://github.com/login/oauth/access_token'],
-	[copilotEntraM365Audience, 'https://loki.delve.office.com/api/v1/llmapi'],
+	[copilotEntraM365Audience, 'https://loki.delve.office.com/api/v1/llmapi']
 ]);
 
 /** Returns the Copilot service whose Entra resource is `resource`, or `undefined` for any other resource. */
 export function copilotServiceForResource(resource: string): CopilotServiceKind | undefined {
 	switch (resource) {
-		case copilotEntraResources.get(copilotEntraEmuAudience): return 'github';
-		case copilotEntraResources.get(copilotEntraM365Audience): return 'm365';
-		default: return undefined;
+		case copilotEntraResources.get(copilotEntraEmuAudience):
+			return 'github';
+		case copilotEntraResources.get(copilotEntraM365Audience):
+			return 'm365';
+		default:
+			return undefined;
 	}
 }

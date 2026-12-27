@@ -9,7 +9,12 @@ import { IConfigurationService } from '../../../../platform/configuration/common
 import { ITelemetryService } from '../../../../platform/telemetry/common/telemetry.js';
 import { IWorkbenchContribution } from '../../../common/contributions.js';
 import { DEFAULT_EDITOR_ASSOCIATION } from '../../../common/editor.js';
-import { DefaultEditorChangeSource, diffEditorsAssociationsSettingId, editorsAssociationsSettingId, IEditorResolverService } from '../../../services/editor/common/editorResolverService.js';
+import {
+	DefaultEditorChangeSource,
+	diffEditorsAssociationsSettingId,
+	editorsAssociationsSettingId,
+	IEditorResolverService
+} from '../../../services/editor/common/editorResolverService.js';
 import { IExtensionService } from '../../../services/extensions/common/extensions.js';
 import { IHostService } from '../../../services/host/browser/host.js';
 
@@ -19,7 +24,7 @@ import { IHostService } from '../../../services/host/browser/host.js';
  */
 const WELL_KNOWN_FILE_TYPES = {
 	md: URI.file('/default-editor.md'),
-	markdown: URI.file('/default-editor.markdown'),
+	markdown: URI.file('/default-editor.markdown')
 } as const satisfies Record<string, URI>;
 
 type WellKnownFileType = keyof typeof WELL_KNOWN_FILE_TYPES;
@@ -28,7 +33,7 @@ type WellKnownFileType = keyof typeof WELL_KNOWN_FILE_TYPES;
 const WELL_KNOWN_EDITORS: Record<string, string> = {
 	[DEFAULT_EDITOR_ASSOCIATION.id]: 'text',
 	'vscode.markdown.editor': 'markdownEditor',
-	'vscode.markdown.preview.editor': 'markdownPreview',
+	'vscode.markdown.preview.editor': 'markdownPreview'
 };
 
 function wellKnownEditor(editorId: string): string {
@@ -60,7 +65,11 @@ type DefaultEditorChangedClassification = {
 	editorKind: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Whether the default for opening files or for diffs changed.' };
 	from: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The previous default editor: a well-known built-in editor, or other.' };
 	to: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The new default editor: a well-known built-in editor, or other.' };
-	source: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The UI that set the default (e.g. the editor type picker or the Markdown Editor nudge), or other for settings, settings sync and other changes.' };
+	source: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'The UI that set the default (e.g. the editor type picker or the Markdown Editor nudge), or other for settings, settings sync and other changes.';
+	};
 };
 
 /**
@@ -84,11 +93,11 @@ export class DefaultEditorTelemetry extends Disposable implements IWorkbenchCont
 		@IConfigurationService private readonly _configurationService: IConfigurationService,
 		@ITelemetryService private readonly _telemetryService: ITelemetryService,
 		@IHostService private readonly _hostService: IHostService,
-		@IExtensionService extensionService: IExtensionService,
+		@IExtensionService extensionService: IExtensionService
 	) {
 		super();
 
-		this._register(this._editorResolverService.onWillSetDefaultEditor(e => this._lastSetDefaultEditor = { source: e.source, time: Date.now() }));
+		this._register(this._editorResolverService.onWillSetDefaultEditor(e => (this._lastSetDefaultEditor = { source: e.source, time: Date.now() })));
 
 		// Compare against defaults once editors contributed by extensions are known.
 		extensionService.whenInstalledExtensionsRegistered().then(() => {
@@ -97,11 +106,13 @@ export class DefaultEditorTelemetry extends Disposable implements IWorkbenchCont
 			}
 			this._updateDefaults(false);
 			this._register(this._editorResolverService.onDidChangeEditorRegistrations(() => this._updateDefaults(false)));
-			this._register(this._configurationService.onDidChangeConfiguration(e => {
-				if (e.affectsConfiguration(editorsAssociationsSettingId) || e.affectsConfiguration(diffEditorsAssociationsSettingId)) {
-					this._updateDefaults(true);
-				}
-			}));
+			this._register(
+				this._configurationService.onDidChangeConfiguration(e => {
+					if (e.affectsConfiguration(editorsAssociationsSettingId) || e.affectsConfiguration(diffEditorsAssociationsSettingId)) {
+						this._updateDefaults(true);
+					}
+				})
+			);
 		});
 	}
 
@@ -109,7 +120,7 @@ export class DefaultEditorTelemetry extends Disposable implements IWorkbenchCont
 		const last = this._lastSetDefaultEditor;
 		const madeHere = !!last && Date.now() - last.time < SOURCE_ATTRIBUTION_MS;
 		const report = isAssociationChange && (madeHere || this._hostService.hasFocus);
-		const source = madeHere ? last.source ?? 'other' : 'other';
+		const source = madeHere ? (last.source ?? 'other') : 'other';
 
 		for (const [fileType, resource] of Object.entries(WELL_KNOWN_FILE_TYPES) as [WellKnownFileType, URI][]) {
 			for (const editorKind of EDITOR_KINDS) {
@@ -123,7 +134,7 @@ export class DefaultEditorTelemetry extends Disposable implements IWorkbenchCont
 						editorKind,
 						from: wellKnownEditor(previous),
 						to: wellKnownEditor(editorId),
-						source,
+						source
 					});
 				}
 			}

@@ -31,9 +31,7 @@ export interface IDiffProviderFactoryService {
 export class WorkerBasedDiffProviderFactoryService implements IDiffProviderFactoryService {
 	readonly _serviceBrand: undefined;
 
-	constructor(
-		@IInstantiationService private readonly instantiationService: IInstantiationService,
-	) { }
+	constructor(@IInstantiationService private readonly instantiationService: IInstantiationService) {}
 
 	createDiffProvider(options: IDocumentDiffFactoryOptions): IDocumentDiffProvider {
 		return this.instantiationService.createInstance(WorkerBasedDocumentDiffProvider, options);
@@ -57,7 +55,7 @@ export class WorkerBasedDocumentDiffProvider implements IDocumentDiffProvider, I
 		options: IWorkerBasedDocumentDiffProviderOptions,
 		@IEditorWorkerService private readonly editorWorkerService: IEditorWorkerService,
 		@ITelemetryService private readonly telemetryService: ITelemetryService,
-		@IConfigurationService private readonly configurationService: IConfigurationService,
+		@IConfigurationService private readonly configurationService: IConfigurationService
 	) {
 		this.setOptions(options);
 	}
@@ -67,7 +65,12 @@ export class WorkerBasedDocumentDiffProvider implements IDocumentDiffProvider, I
 		this.onDidChangeEventEmitter.dispose();
 	}
 
-	async computeDiff(original: ITextModel, modified: ITextModel, options: IDocumentDiffProviderOptions, cancellationToken: CancellationToken): Promise<IDocumentDiff> {
+	async computeDiff(
+		original: ITextModel,
+		modified: ITextModel,
+		options: IDocumentDiffProviderOptions,
+		cancellationToken: CancellationToken
+	): Promise<IDocumentDiff> {
 		if (typeof this.diffAlgorithm !== 'string') {
 			return this.diffAlgorithm.computeDiff(original, modified, options, cancellationToken);
 		}
@@ -78,7 +81,7 @@ export class WorkerBasedDocumentDiffProvider implements IDocumentDiffProvider, I
 				changes: [],
 				identical: true,
 				quitEarly: false,
-				moves: [],
+				moves: []
 			};
 		}
 
@@ -89,31 +92,30 @@ export class WorkerBasedDocumentDiffProvider implements IDocumentDiffProvider, I
 					changes: [],
 					identical: true,
 					quitEarly: false,
-					moves: [],
+					moves: []
 				};
 			}
 
 			return {
 				changes: [
-					new DetailedLineRangeMapping(
-						new LineRange(1, 2),
-						new LineRange(1, modified.getLineCount() + 1),
-						[
-							new RangeMapping(
-								original.getFullModelRange(),
-								modified.getFullModelRange(),
-							)
-						]
-					)
+					new DetailedLineRangeMapping(new LineRange(1, 2), new LineRange(1, modified.getLineCount() + 1), [
+						new RangeMapping(original.getFullModelRange(), modified.getFullModelRange())
+					])
 				],
 				identical: false,
 				quitEarly: false,
-				moves: [],
+				moves: []
 			};
 		}
 
 		const uriKey = JSON.stringify([original.uri.toString(), modified.uri.toString()]);
-		const context = JSON.stringify([original.id, modified.id, original.getAlternativeVersionId(), modified.getAlternativeVersionId(), JSON.stringify(options)]);
+		const context = JSON.stringify([
+			original.id,
+			modified.id,
+			original.getAlternativeVersionId(),
+			modified.getAlternativeVersionId(),
+			JSON.stringify(options)
+		]);
 		const c = WorkerBasedDocumentDiffProvider.diffCache.get(uriKey);
 		if (c && c.context === context) {
 			return c.result;
@@ -124,34 +126,62 @@ export class WorkerBasedDocumentDiffProvider implements IDocumentDiffProvider, I
 		const result = await this.editorWorkerService.computeDiff(original.uri, modified.uri, options, this.diffAlgorithm, verify);
 		const timeMs = sw.elapsed();
 
-		this.telemetryService.publicLog2<{
-			timeMs: number;
-			timedOut: boolean;
-			detectedMoves: number;
-			diffAlgorithm: string;
-			ignoreTrimWhitespace: boolean;
-			validity: string;
-			fallback: string;
-		}, {
-			owner: 'hediet';
+		this.telemetryService.publicLog2<
+			{
+				timeMs: number;
+				timedOut: boolean;
+				detectedMoves: number;
+				diffAlgorithm: string;
+				ignoreTrimWhitespace: boolean;
+				validity: string;
+				fallback: string;
+			},
+			{
+				owner: 'hediet';
 
-			timeMs: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'To understand if the new diff algorithm is slower/faster than the old one' };
-			timedOut: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'To understand how often the new diff algorithm times out' };
-			detectedMoves: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'To understand how often the new diff algorithm detects moves' };
-			diffAlgorithm: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; comment: 'The diff algorithm that computed the diff, to compare algorithms.' };
-			ignoreTrimWhitespace: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; isMeasurement: true; comment: 'Whether leading/trailing whitespace changes were ignored.' };
-			validity: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; comment: 'Whether the diff reproduces the modified text (valid, invalid, unverified, or notChecked if not sampled), to measure how often an algorithm produces incorrect diffs. Includes verification time in timeMs when checked. After a fallback, this is the validity of the built-in algorithm\'s diff.' };
-			fallback: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; comment: 'Whether the result of the built-in algorithm was shown instead of the @vscode/diff result, and why (none, load, compute, invalid), to measure how often the package fails. Includes the time of the fallback computation in timeMs.' };
+				timeMs: {
+					classification: 'SystemMetaData';
+					purpose: 'FeatureInsight';
+					comment: 'To understand if the new diff algorithm is slower/faster than the old one';
+				};
+				timedOut: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'To understand how often the new diff algorithm times out' };
+				detectedMoves: {
+					classification: 'SystemMetaData';
+					purpose: 'FeatureInsight';
+					comment: 'To understand how often the new diff algorithm detects moves';
+				};
+				diffAlgorithm: {
+					classification: 'SystemMetaData';
+					purpose: 'PerformanceAndHealth';
+					comment: 'The diff algorithm that computed the diff, to compare algorithms.';
+				};
+				ignoreTrimWhitespace: {
+					classification: 'SystemMetaData';
+					purpose: 'PerformanceAndHealth';
+					isMeasurement: true;
+					comment: 'Whether leading/trailing whitespace changes were ignored.';
+				};
+				validity: {
+					classification: 'SystemMetaData';
+					purpose: 'PerformanceAndHealth';
+					comment: `Whether the diff reproduces the modified text (valid, invalid, unverified, or notChecked if not sampled), to measure how often an algorithm produces incorrect diffs. Includes verification time in timeMs when checked. After a fallback, this is the validity of the built-in algorithm's diff.`;
+				};
+				fallback: {
+					classification: 'SystemMetaData';
+					purpose: 'PerformanceAndHealth';
+					comment: 'Whether the result of the built-in algorithm was shown instead of the @vscode/diff result, and why (none, load, compute, invalid), to measure how often the package fails. Includes the time of the fallback computation in timeMs.';
+				};
 
-			comment: 'This event gives insight about the performance of the new diff algorithm.';
-		}>('diffEditor.computeDiff', {
+				comment: 'This event gives insight about the performance of the new diff algorithm.';
+			}
+		>('diffEditor.computeDiff', {
 			timeMs,
 			timedOut: result?.quitEarly ?? true,
 			detectedMoves: options.computeMoves ? (result?.moves.length ?? 0) : -1,
 			diffAlgorithm: this.diffAlgorithm,
 			ignoreTrimWhitespace: options.ignoreTrimWhitespace,
 			validity: result?.validity ?? 'notChecked',
-			fallback: result?.fallback ?? 'none',
+			fallback: result?.fallback ?? 'none'
 		});
 
 		if (cancellationToken.isCancellationRequested) {
@@ -160,7 +190,7 @@ export class WorkerBasedDocumentDiffProvider implements IDocumentDiffProvider, I
 				changes: [],
 				identical: false,
 				quitEarly: true,
-				moves: [],
+				moves: []
 			};
 		}
 
@@ -183,9 +213,11 @@ export class WorkerBasedDocumentDiffProvider implements IDocumentDiffProvider, I
 	 */
 	private _shouldVerify(original: ITextModel, modified: ITextModel): boolean {
 		const sampleRate = this.configurationService.getValue<number>('diffEditor.experimental.verifyDiffSampleRate') ?? 0;
-		return Math.random() < sampleRate
-			&& original.getLineCount() <= WorkerBasedDocumentDiffProvider.maxVerifiedLineCount
-			&& modified.getLineCount() <= WorkerBasedDocumentDiffProvider.maxVerifiedLineCount;
+		return (
+			Math.random() < sampleRate &&
+			original.getLineCount() <= WorkerBasedDocumentDiffProvider.maxVerifiedLineCount &&
+			modified.getLineCount() <= WorkerBasedDocumentDiffProvider.maxVerifiedLineCount
+		);
 	}
 
 	public setOptions(newOptions: IWorkerBasedDocumentDiffProviderOptions): void {

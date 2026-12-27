@@ -6,7 +6,14 @@
 import { localize } from '../../../../nls.js';
 import { registerWorkbenchContribution2, WorkbenchPhase } from '../../../common/contributions.js';
 import * as platform from '../../../../base/common/platform.js';
-import { IExtensionManagementService, IExtensionGalleryService, InstallOperation, ILocalExtension, InstallExtensionResult, DidUninstallExtensionEvent } from '../../../../platform/extensionManagement/common/extensionManagement.js';
+import {
+	IExtensionManagementService,
+	IExtensionGalleryService,
+	InstallOperation,
+	ILocalExtension,
+	InstallExtensionResult,
+	DidUninstallExtensionEvent
+} from '../../../../platform/extensionManagement/common/extensionManagement.js';
 import { INotificationService, NeverShowAgainScope, NotificationPriority } from '../../../../platform/notification/common/notification.js';
 import Severity from '../../../../base/common/severity.js';
 import { IStorageService, StorageScope, StorageTarget } from '../../../../platform/storage/common/storage.js';
@@ -19,7 +26,6 @@ import { IProductService } from '../../../../platform/product/common/productServ
 import { BaseLocalizationWorkbenchContribution } from '../common/localization.contribution.js';
 
 class NativeLocalizationWorkbenchContribution extends BaseLocalizationWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.nativeLocalization';
 
 	private static LANGUAGEPACK_SUGGESTION_IGNORE_STORAGE_KEY = 'extensionsAssistant/languagePackSuggestionIgnore';
@@ -32,7 +38,7 @@ class NativeLocalizationWorkbenchContribution extends BaseLocalizationWorkbenchC
 		@IExtensionManagementService private readonly extensionManagementService: IExtensionManagementService,
 		@IExtensionGalleryService private readonly galleryService: IExtensionGalleryService,
 		@IExtensionsWorkbenchService private readonly extensionsWorkbenchService: IExtensionsWorkbenchService,
-		@ITelemetryService private readonly telemetryService: ITelemetryService,
+		@ITelemetryService private readonly telemetryService: ITelemetryService
 	) {
 		super();
 
@@ -47,7 +53,6 @@ class NativeLocalizationWorkbenchContribution extends BaseLocalizationWorkbenchC
 				await this.onDidInstallExtension(result.local, !!result.context?.extensionsSync);
 			}
 		}
-
 	}
 
 	private async onDidInstallExtension(localExtension: ILocalExtension, fromSettingsSync: boolean): Promise<void> {
@@ -59,19 +64,29 @@ class NativeLocalizationWorkbenchContribution extends BaseLocalizationWorkbenchC
 
 		this.notificationService.prompt(
 			Severity.Info,
-			localize('updateLocale', "Would you like to change {0}'s display language to {1} and restart?", this.productService.nameLong, languageName || languageId),
-			[{
-				label: localize('changeAndRestart', "Change Language and Restart"),
-				run: async () => {
-					await this.localeService.setLocale({
-						id: languageId,
-						label: languageName ?? languageId,
-						extensionId: localExtension.identifier.id,
-						// If settings sync installs the language pack, then we would have just shown the notification so no
-						// need to show the dialog.
-					}, true);
+			localize(
+				'updateLocale',
+				"Would you like to change {0}'s display language to {1} and restart?",
+				this.productService.nameLong,
+				languageName || languageId
+			),
+			[
+				{
+					label: localize('changeAndRestart', 'Change Language and Restart'),
+					run: async () => {
+						await this.localeService.setLocale(
+							{
+								id: languageId,
+								label: languageName ?? languageId,
+								extensionId: localExtension.identifier.id
+								// If settings sync installs the language pack, then we would have just shown the notification so no
+								// need to show the dialog.
+							},
+							true
+						);
+					}
 				}
-			}],
+			],
 			{
 				sticky: true,
 				priority: NotificationPriority.URGENT,
@@ -81,7 +96,7 @@ class NativeLocalizationWorkbenchContribution extends BaseLocalizationWorkbenchC
 	}
 
 	private async onDidUninstallExtension(_event: DidUninstallExtensionEvent): Promise<void> {
-		if (!await this.isLocaleInstalled(platform.language)) {
+		if (!(await this.isLocaleInstalled(platform.language))) {
 			this.localeService.setLocale({
 				id: 'en',
 				label: 'English'
@@ -93,11 +108,7 @@ class NativeLocalizationWorkbenchContribution extends BaseLocalizationWorkbenchC
 		const language = platform.language;
 		let locale = platform.locale ?? '';
 		const languagePackSuggestionIgnoreList: string[] = JSON.parse(
-			this.storageService.get(
-				NativeLocalizationWorkbenchContribution.LANGUAGEPACK_SUGGESTION_IGNORE_STORAGE_KEY,
-				StorageScope.APPLICATION,
-				'[]'
-			)
+			this.storageService.get(NativeLocalizationWorkbenchContribution.LANGUAGEPACK_SUGGESTION_IGNORE_STORAGE_KEY, StorageScope.APPLICATION, '[]')
 		);
 
 		if (!this.galleryService.isEnabled()) {
@@ -126,7 +137,10 @@ class NativeLocalizationWorkbenchContribution extends BaseLocalizationWorkbenchC
 			}
 		}
 
-		const extensionToInstall = tagResult.total === 1 ? tagResult.firstPage[0] : tagResult.firstPage.find(e => e.publisher === 'MS-CEINTL' && e.name.startsWith('vscode-language-pack'));
+		const extensionToInstall =
+			tagResult.total === 1
+				? tagResult.firstPage[0]
+				: tagResult.firstPage.find(e => e.publisher === 'MS-CEINTL' && e.name.startsWith('vscode-language-pack'));
 		const extensionToFetchTranslationsFrom = extensionToInstall ?? tagResult.firstPage[0];
 
 		if (!extensionToFetchTranslationsFrom.assets.manifest) {
@@ -138,9 +152,10 @@ class NativeLocalizationWorkbenchContribution extends BaseLocalizationWorkbenchC
 			this.galleryService.getCoreTranslation(extensionToFetchTranslationsFrom, locale)
 		]);
 		const loc = manifest?.contributes?.localizations?.find(x => locale.startsWith(x.languageId.toLowerCase()));
-		const languageName = loc ? (loc.languageName || locale) : locale;
-		const languageDisplayName = loc ? (loc.localizedLanguageName || loc.languageName || locale) : locale;
-		const translationsFromPack: { [key: string]: string } = translation?.contents?.['vs/workbench/contrib/localization/electron-browser/minimalTranslations'] ?? {};
+		const languageName = loc ? loc.languageName || locale : locale;
+		const languageDisplayName = loc ? loc.localizedLanguageName || loc.languageName || locale : locale;
+		const translationsFromPack: { [key: string]: string } =
+			translation?.contents?.['vs/workbench/contrib/localization/electron-browser/minimalTranslations'] ?? {};
 		const promptMessageKey = extensionToInstall ? 'installAndRestartMessage' : 'showLanguagePackExtensions';
 		const useEnglish = !translationsFromPack[promptMessageKey];
 
@@ -149,7 +164,8 @@ class NativeLocalizationWorkbenchContribution extends BaseLocalizationWorkbenchC
 			if (!translationsFromPack[key] || useEnglish) {
 				translations[key] = minimumTranslatedStrings[key].replace('{0}', () => languageName);
 			} else {
-				translations[key] = `${translationsFromPack[key].replace('{0}', () => languageDisplayName)} (${minimumTranslatedStrings[key].replace('{0}', () => languageName)})`;
+				translations[key] =
+					`${translationsFromPack[key].replace('{0}', () => languageDisplayName)} (${minimumTranslatedStrings[key].replace('{0}', () => languageName)})`;
 			}
 		});
 
@@ -176,13 +192,16 @@ class NativeLocalizationWorkbenchContribution extends BaseLocalizationWorkbenchC
 			label: translations.installAndRestart,
 			run: async () => {
 				logUserReaction('installAndRestart');
-				await this.localeService.setLocale({
-					id: locale,
-					label: languageName,
-					extensionId: extensionToInstall?.identifier.id,
-					galleryExtension: extensionToInstall
-					// The user will be prompted if they want to install the language pack before this.
-				}, true);
+				await this.localeService.setLocale(
+					{
+						id: locale,
+						label: languageName,
+						extensionId: extensionToInstall?.identifier.id,
+						galleryExtension: extensionToInstall
+						// The user will be prompted if they want to install the language pack before this.
+					},
+					true
+				);
 			}
 		};
 
@@ -191,21 +210,23 @@ class NativeLocalizationWorkbenchContribution extends BaseLocalizationWorkbenchC
 		this.notificationService.prompt(
 			Severity.Info,
 			promptMessage,
-			[extensionToInstall ? installAndRestartAction : searchAction,
-			{
-				label: localize('neverAgain', "Don't Show Again"),
-				isSecondary: true,
-				run: () => {
-					languagePackSuggestionIgnoreList.push(fullLocale);
-					this.storageService.store(
-						NativeLocalizationWorkbenchContribution.LANGUAGEPACK_SUGGESTION_IGNORE_STORAGE_KEY,
-						JSON.stringify(languagePackSuggestionIgnoreList),
-						StorageScope.APPLICATION,
-						StorageTarget.USER
-					);
-					logUserReaction('neverShowAgain');
+			[
+				extensionToInstall ? installAndRestartAction : searchAction,
+				{
+					label: localize('neverAgain', "Don't Show Again"),
+					isSecondary: true,
+					run: () => {
+						languagePackSuggestionIgnoreList.push(fullLocale);
+						this.storageService.store(
+							NativeLocalizationWorkbenchContribution.LANGUAGEPACK_SUGGESTION_IGNORE_STORAGE_KEY,
+							JSON.stringify(languagePackSuggestionIgnoreList),
+							StorageScope.APPLICATION,
+							StorageTarget.USER
+						);
+						logUserReaction('neverShowAgain');
+					}
 				}
-			}],
+			],
 			{
 				priority: NotificationPriority.OPTIONAL,
 				onCancel: () => {
@@ -217,8 +238,10 @@ class NativeLocalizationWorkbenchContribution extends BaseLocalizationWorkbenchC
 
 	private async isLocaleInstalled(locale: string): Promise<boolean> {
 		const installed = await this.extensionManagementService.getInstalled();
-		return installed.some(i => !!i.manifest.contributes?.localizations?.length
-			&& i.manifest.contributes.localizations.some(l => locale.startsWith(l.languageId.toLowerCase())));
+		return installed.some(
+			i =>
+				!!i.manifest.contributes?.localizations?.length && i.manifest.contributes.localizations.some(l => locale.startsWith(l.languageId.toLowerCase()))
+		);
 	}
 }
 

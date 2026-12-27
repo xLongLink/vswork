@@ -19,7 +19,6 @@ import { RequestsSession, UserDataSyncStoreService } from '../../common/userData
 import { UserDataSyncClient, UserDataSyncTestServer } from './userDataSyncClient.js';
 
 suite('UserDataSyncStoreService', () => {
-
 	const disposableStore = ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('test read manifest for the first time', async () => {
@@ -351,7 +350,7 @@ suite('UserDataSyncStoreService', () => {
 			try {
 				await testObject.manifest(null);
 				assert.fail('should fail');
-			} catch (e) { }
+			} catch (e) {}
 
 			const promise = Event.toPromise(testObject.onDidChangeDonotMakeRequestsUntil);
 			await timeout(300);
@@ -368,7 +367,7 @@ suite('UserDataSyncStoreService', () => {
 		await testObject.manifest(null);
 		try {
 			await testObject.manifest(null);
-		} catch (e) { }
+		} catch (e) {}
 
 		const target = disposableStore.add(client.instantiationService.createInstance(UserDataSyncStoreService));
 		assert.strictEqual(target.donotMakeRequestsUntil?.getTime(), testObject.donotMakeRequestsUntil?.getTime());
@@ -384,7 +383,7 @@ suite('UserDataSyncStoreService', () => {
 			try {
 				await testObject.manifest(null);
 				assert.fail('should fail');
-			} catch (e) { }
+			} catch (e) {}
 
 			await timeout(300);
 			const target = disposableStore.add(client.instantiationService.createInstance(UserDataSyncStoreService));
@@ -405,21 +404,28 @@ suite('UserDataSyncStoreService', () => {
 
 		assert.strictEqual(actual, expected);
 	});
-
 });
 
 suite('UserDataSyncRequestsSession', () => {
-
 	const requestService: IRequestService = {
 		_serviceBrand: undefined,
 		onDidCompleteRequest: Event.None as Event<IRequestCompleteEvent>,
-		async request() { return { res: { headers: {} }, stream: newWriteableBufferStream() }; },
-		async resolveProxy() { return undefined; },
-		async lookupAuthorization() { return undefined; },
-		async lookupKerberosAuthorization() { return undefined; },
-		async loadCertificates() { return []; }
+		async request() {
+			return { res: { headers: {} }, stream: newWriteableBufferStream() };
+		},
+		async resolveProxy() {
+			return undefined;
+		},
+		async lookupAuthorization() {
+			return undefined;
+		},
+		async lookupKerberosAuthorization() {
+			return undefined;
+		},
+		async loadCertificates() {
+			return [];
+		}
 	};
-
 
 	ensureNoDisposablesAreLeakedInTestSuite();
 
@@ -437,27 +443,28 @@ suite('UserDataSyncRequestsSession', () => {
 		assert.fail('Should fail with limit exceeded');
 	});
 
-	test('requests are handled after session is expired', () => runWithFakedTimers({ useFakeTimers: true }, async () => {
-		const testObject = new RequestsSession(1, 100, requestService, new NullLogService());
-		await testObject.request('url', { callSite: 'test' }, CancellationToken.None);
-		await timeout(125);
-		await testObject.request('url', { callSite: 'test' }, CancellationToken.None);
-	}));
-
-	test('too many requests are thrown after session is expired', () => runWithFakedTimers({ useFakeTimers: true }, async () => {
-		const testObject = new RequestsSession(1, 100, requestService, new NullLogService());
-		await testObject.request('url', { callSite: 'test' }, CancellationToken.None);
-		await timeout(125);
-		await testObject.request('url', { callSite: 'test' }, CancellationToken.None);
-
-		try {
+	test('requests are handled after session is expired', () =>
+		runWithFakedTimers({ useFakeTimers: true }, async () => {
+			const testObject = new RequestsSession(1, 100, requestService, new NullLogService());
 			await testObject.request('url', { callSite: 'test' }, CancellationToken.None);
-		} catch (error) {
-			assert.ok(error instanceof UserDataSyncStoreError);
-			assert.strictEqual((<UserDataSyncStoreError>error).code, UserDataSyncErrorCode.LocalTooManyRequests);
-			return;
-		}
-		assert.fail('Should fail with limit exceeded');
-	}));
+			await timeout(125);
+			await testObject.request('url', { callSite: 'test' }, CancellationToken.None);
+		}));
 
+	test('too many requests are thrown after session is expired', () =>
+		runWithFakedTimers({ useFakeTimers: true }, async () => {
+			const testObject = new RequestsSession(1, 100, requestService, new NullLogService());
+			await testObject.request('url', { callSite: 'test' }, CancellationToken.None);
+			await timeout(125);
+			await testObject.request('url', { callSite: 'test' }, CancellationToken.None);
+
+			try {
+				await testObject.request('url', { callSite: 'test' }, CancellationToken.None);
+			} catch (error) {
+				assert.ok(error instanceof UserDataSyncStoreError);
+				assert.strictEqual((<UserDataSyncStoreError>error).code, UserDataSyncErrorCode.LocalTooManyRequests);
+				return;
+			}
+			assert.fail('Should fail with limit exceeded');
+		}));
 });

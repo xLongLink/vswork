@@ -129,7 +129,6 @@ function getLargerDimension(width: number, height: number): IImageSize {
  * the image carousel.
  */
 export class ImageViewer extends Disposable {
-
 	private static readonly _instances = new Set<ImageViewer>();
 
 	/**
@@ -174,7 +173,7 @@ export class ImageViewer extends Disposable {
 		@IContextMenuService private readonly _contextMenuService: IContextMenuService,
 		@IContextKeyService private readonly _contextKeyService: IContextKeyService,
 		@IClipboardService private readonly _clipboardService: IClipboardService,
-		@IWebWorkerService private readonly _webWorkerService: IWebWorkerService,
+		@IWebWorkerService private readonly _webWorkerService: IWebWorkerService
 	) {
 		super();
 
@@ -284,7 +283,7 @@ export class ImageViewer extends Disposable {
 		return {
 			scale: this._scale,
 			scrollLeft: this.element.scrollLeft,
-			scrollTop: this.element.scrollTop,
+			scrollTop: this.element.scrollTop
 		};
 	}
 
@@ -320,58 +319,69 @@ export class ImageViewer extends Disposable {
 	}
 
 	private _registerListeners(): void {
-		this._register(addDisposableListener(this.element, EventType.MOUSE_WHEEL, (e: WheelEvent) => {
-			// Pinching is reported as scroll wheel + ctrl. Never let it zoom the whole window.
-			if (e.ctrlKey) {
-				e.preventDefault();
-			}
+		this._register(
+			addDisposableListener(
+				this.element,
+				EventType.MOUSE_WHEEL,
+				(e: WheelEvent) => {
+					// Pinching is reported as scroll wheel + ctrl. Never let it zoom the whole window.
+					if (e.ctrlKey) {
+						e.preventDefault();
+					}
 
-			if (!this._hasImage) {
-				return;
-			}
+					if (!this._hasImage) {
+						return;
+					}
 
-			const isZoomModifier = isMacintosh ? e.altKey : e.ctrlKey;
-			if (!isZoomModifier && !e.ctrlKey) {
-				return;
-			}
+					const isZoomModifier = isMacintosh ? e.altKey : e.ctrlKey;
+					if (!isZoomModifier && !e.ctrlKey) {
+						return;
+					}
 
-			e.preventDefault();
-			if (e.deltaY === 0) {
-				return;
-			}
+					e.preventDefault();
+					if (e.deltaY === 0) {
+						return;
+					}
 
-			const delta = e.deltaY > 0 ? 1 : -1;
-			this._applyScale(this._getNumericScale() * (1 - delta * SCALE_PINCH_FACTOR));
-		}, { passive: false }));
+					const delta = e.deltaY > 0 ? 1 : -1;
+					this._applyScale(this._getNumericScale() * (1 - delta * SCALE_PINCH_FACTOR));
+				},
+				{ passive: false }
+			)
+		);
 
 		// Track focus and modifiers at mouse down, since focus moves before the click event fires
 		let consumeClick = false;
 		let zoomOutOnClick = false;
-		this._register(addDisposableListener(this.element, EventType.MOUSE_DOWN, (e: MouseEvent) => {
-			if (e.button !== 0) {
-				return;
-			}
-			consumeClick = !isAncestorOfActiveElement(this._focusTarget);
-			zoomOutOnClick = isMacintosh ? e.altKey : e.ctrlKey;
-		}));
+		this._register(
+			addDisposableListener(this.element, EventType.MOUSE_DOWN, (e: MouseEvent) => {
+				if (e.button !== 0) {
+					return;
+				}
+				consumeClick = !isAncestorOfActiveElement(this._focusTarget);
+				zoomOutOnClick = isMacintosh ? e.altKey : e.ctrlKey;
+			})
+		);
 
-		this._register(addDisposableListener(this.element, EventType.CLICK, (e: MouseEvent) => {
-			if (e.button !== 0 || !this._hasImage) {
-				return;
-			}
+		this._register(
+			addDisposableListener(this.element, EventType.CLICK, (e: MouseEvent) => {
+				if (e.button !== 0 || !this._hasImage) {
+					return;
+				}
 
-			// Don't zoom when the click only focuses the viewer
-			if (consumeClick) {
-				consumeClick = false;
-				return;
-			}
+				// Don't zoom when the click only focuses the viewer
+				if (consumeClick) {
+					consumeClick = false;
+					return;
+				}
 
-			if (zoomOutOnClick) {
-				this.zoomOut();
-			} else {
-				this.zoomIn();
-			}
-		}));
+				if (zoomOutOnClick) {
+					this.zoomOut();
+				} else {
+					this.zoomIn();
+				}
+			})
+		);
 
 		const updateZoomOutCursor = (e: KeyboardEvent | MouseEvent) => {
 			this.element.classList.toggle('zoom-out', isMacintosh ? e.altKey : e.ctrlKey);
@@ -382,45 +392,53 @@ export class ImageViewer extends Disposable {
 
 		// Handle the browser's native copy, since the copy command has no keybinding in browsers. Text
 		// selected next to the image, such as the carousel's caption, is copied as usual.
-		this._register(addDisposableListener(this._focusTarget, 'copy', (e: ClipboardEvent) => {
-			const selection = getWindow(this.element).getSelection();
-			const hasSelectedText = !!selection && !selection.isCollapsed && this._focusTarget.contains(selection.anchorNode);
-			if (!this._hasImage || !this.hasFocus() || hasSelectedText) {
-				return;
-			}
-			e.preventDefault();
-			this.copyImage().catch(onUnexpectedError);
-		}));
+		this._register(
+			addDisposableListener(this._focusTarget, 'copy', (e: ClipboardEvent) => {
+				const selection = getWindow(this.element).getSelection();
+				const hasSelectedText = !!selection && !selection.isCollapsed && this._focusTarget.contains(selection.anchorNode);
+				if (!this._hasImage || !this.hasFocus() || hasSelectedText) {
+					return;
+				}
+				e.preventDefault();
+				this.copyImage().catch(onUnexpectedError);
+			})
+		);
 
 		// The context menu key and Shift+F10 target the focused element, which is the focus target
 		// rather than the viewer when they differ, so handle them on the focus target like lists do
 		let didPressContextMenuKey = false;
-		this._register(addDisposableListener(this._focusTarget, EventType.KEY_DOWN, (e: KeyboardEvent) => {
-			didPressContextMenuKey = this._isContextMenuKey(e);
-			if (didPressContextMenuKey) {
-				EventHelper.stop(e, true);
-			}
-		}));
-		this._register(addDisposableListener(this._focusTarget, EventType.KEY_UP, (e: KeyboardEvent) => {
-			didPressContextMenuKey = false;
-			if (this._isContextMenuKey(e)) {
-				EventHelper.stop(e, true);
-				this._showContextMenu(() => this._getKeyboardContextMenuAnchor());
-			}
-		}));
+		this._register(
+			addDisposableListener(this._focusTarget, EventType.KEY_DOWN, (e: KeyboardEvent) => {
+				didPressContextMenuKey = this._isContextMenuKey(e);
+				if (didPressContextMenuKey) {
+					EventHelper.stop(e, true);
+				}
+			})
+		);
+		this._register(
+			addDisposableListener(this._focusTarget, EventType.KEY_UP, (e: KeyboardEvent) => {
+				didPressContextMenuKey = false;
+				if (this._isContextMenuKey(e)) {
+					EventHelper.stop(e, true);
+					this._showContextMenu(() => this._getKeyboardContextMenuAnchor());
+				}
+			})
+		);
 
-		this._register(addDisposableListener(this.element, EventType.CONTEXT_MENU, (e: MouseEvent) => {
-			if (didPressContextMenuKey) {
-				EventHelper.stop(e, true);
-				return;
-			}
-			if (!this._hasImage) {
-				return;
-			}
+		this._register(
+			addDisposableListener(this.element, EventType.CONTEXT_MENU, (e: MouseEvent) => {
+				if (didPressContextMenuKey) {
+					EventHelper.stop(e, true);
+					return;
+				}
+				if (!this._hasImage) {
+					return;
+				}
 
-			EventHelper.stop(e, true);
-			this._showContextMenu(() => new StandardMouseEvent(getWindow(this.element), e));
-		}));
+				EventHelper.stop(e, true);
+				this._showContextMenu(() => new StandardMouseEvent(getWindow(this.element), e));
+			})
+		);
 	}
 
 	/**
@@ -450,7 +468,7 @@ export class ImageViewer extends Disposable {
 			menuId: ImageViewerContextMenuId,
 			menuActionOptions: { arg: this, shouldForwardArgs: true },
 			contextKeyService: this._contextKeyService,
-			getAnchor,
+			getAnchor
 		});
 	}
 
@@ -524,10 +542,7 @@ export class ImageViewer extends Disposable {
 		container.classList.add('zoomed');
 
 		// Setting the zoom triggers a synchronous layout, so the scroll size reflects the new zoom
-		container.scrollTo(
-			container.scrollWidth * dx - container.clientWidth / 2,
-			container.scrollHeight * dy - container.clientHeight / 2,
-		);
+		container.scrollTo(container.scrollWidth * dx - container.clientWidth / 2, container.scrollHeight * dy - container.clientHeight / 2);
 
 		this._onDidChangeScale.fire(this._scale);
 	}
@@ -612,10 +627,12 @@ export async function encodeImageAsPng(image: HTMLImageElement, webWorkerService
 
 /** Encodes in a worker to avoid delays from main-thread idle task scheduling. */
 async function encodeInWorker(bitmap: ImageBitmap, webWorkerService: IWebWorkerService): Promise<Uint8Array> {
-	const worker = webWorkerService.createWorkerClient<ImageEncoderWorker>(new WebWorkerDescriptor({
-		esmModuleLocation: FileAccess.asBrowserUri('vs/workbench/contrib/mediaPreview/browser/imageEncoderWorkerMain.js'),
-		label: 'ImageEncoderWorker',
-	}));
+	const worker = webWorkerService.createWorkerClient<ImageEncoderWorker>(
+		new WebWorkerDescriptor({
+			esmModuleLocation: FileAccess.asBrowserUri('vs/workbench/contrib/mediaPreview/browser/imageEncoderWorkerMain.js'),
+			label: 'ImageEncoderWorker'
+		})
+	);
 	try {
 		return new Uint8Array(await worker.proxy.$encodePng(bitmap));
 	} finally {

@@ -20,7 +20,11 @@ import { IStorageService } from '../../../../../../platform/storage/common/stora
 import { TestStorageService } from '../../../../../test/common/workbenchTestServices.js';
 import { GitHubPullRequestModel } from '../../../browser/github/models/githubPullRequestModel.js';
 import { GitHubPullRequestReviewThreadsModel } from '../../../browser/github/models/githubPullRequestReviewThreadsModel.js';
-import { GitHubPullRequestCIModel, GitHubPullRequestCIModelReferenceCollection, parseWorkflowRunId } from '../../../browser/github/models/githubPullRequestCIModel.js';
+import {
+	GitHubPullRequestCIModel,
+	GitHubPullRequestCIModelReferenceCollection,
+	parseWorkflowRunId
+} from '../../../browser/github/models/githubPullRequestCIModel.js';
 import { GitHubIssueModelReferenceCollection, MIN_REFRESH_INTERVAL_MS } from '../../../browser/github/models/githubIssueModel.js';
 import { GitHubApiClient } from '../../../../../services/github/browser/githubApiClient.js';
 import { GitHubPRFetcher } from '../../../browser/github/fetchers/githubPRFetcher.js';
@@ -28,7 +32,19 @@ import { GitHubPRCIFetcher } from '../../../browser/github/fetchers/githubPRCIFe
 import { IPullRequestChecksSource } from '../../../browser/github/fetchers/githubPRChecksSource.js';
 import { PullRequestCheck, PullRequestChecks } from '../../../../../../platform/github/common/githubPullRequestService.js';
 import { constObservable, IObservable, observableValue } from '../../../../../../base/common/observable.js';
-import { computePullRequestIcon, GitHubCIOverallStatus, GitHubCheckConclusion, GitHubCheckStatus, GitHubIssueState, GitHubPullRequestState, IGitHubCICheck, IGitHubPRComment, IGitHubPullRequestReview, IGitHubPullRequest, IGitHubPullRequestReviewThread } from '../../../common/github/types.js';
+import {
+	computePullRequestIcon,
+	GitHubCIOverallStatus,
+	GitHubCheckConclusion,
+	GitHubCheckStatus,
+	GitHubIssueState,
+	GitHubPullRequestState,
+	IGitHubCICheck,
+	IGitHubPRComment,
+	IGitHubPullRequestReview,
+	IGitHubPullRequest,
+	IGitHubPullRequestReviewThread
+} from '../../../common/github/types.js';
 import { getHighestPriorityPullRequestIcon } from '../../../../../services/sessions/common/session.js';
 import { PullRequestIconCache } from '../../../browser/github/pullRequestIconCache.js';
 import { getStaggeredPollDelay } from '../../../browser/github/models/pollDelay.js';
@@ -51,7 +67,13 @@ class MockPRFetcher extends mock<GitHubPRFetcher>() {
 	postIssueCommentCalls: { body: string }[] = [];
 	resolveThreadCalls: { threadId: string }[] = [];
 
-	override async getPullRequest(_owner: string, _repo: string, _prNumber: number, _token?: CancellationToken, options?: ApiRequestOptions): Promise<IGitHubPullRequest> {
+	override async getPullRequest(
+		_owner: string,
+		_repo: string,
+		_prNumber: number,
+		_token?: CancellationToken,
+		options?: ApiRequestOptions
+	): Promise<IGitHubPullRequest> {
 		this.getPullRequestCalls++;
 		this.priorities.push(options?.priority ?? 'interactive');
 		const result = this.nextPR;
@@ -62,13 +84,25 @@ class MockPRFetcher extends mock<GitHubPRFetcher>() {
 		return result;
 	}
 
-	override async getReviews(_owner: string, _repo: string, _prNumber: number, _token?: CancellationToken, options?: ApiRequestOptions): Promise<readonly IGitHubPullRequestReview[]> {
+	override async getReviews(
+		_owner: string,
+		_repo: string,
+		_prNumber: number,
+		_token?: CancellationToken,
+		options?: ApiRequestOptions
+	): Promise<readonly IGitHubPullRequestReview[]> {
 		this.getReviewsCalls++;
 		this.priorities.push(options?.priority ?? 'interactive');
 		return this.nextReviews;
 	}
 
-	override async getReviewThreads(_owner: string, _repo: string, _prNumber: number, _token?: CancellationToken, options?: ApiRequestOptions): Promise<IGitHubPullRequestReviewThread[]> {
+	override async getReviewThreads(
+		_owner: string,
+		_repo: string,
+		_prNumber: number,
+		_token?: CancellationToken,
+		options?: ApiRequestOptions
+	): Promise<IGitHubPullRequestReviewThread[]> {
 		this.getReviewThreadsCalls++;
 		this.priorities.push(options?.priority ?? 'interactive');
 		const result = this.nextThreads;
@@ -81,7 +115,16 @@ class MockPRFetcher extends mock<GitHubPRFetcher>() {
 		return makeComment(999, body);
 	}
 
-	override async postPullRequestReviewComment(_owner: string, _repo: string, _prNumber: number, body: string, commitId: string, path: string, line: number, startLine: number | undefined): Promise<void> {
+	override async postPullRequestReviewComment(
+		_owner: string,
+		_repo: string,
+		_prNumber: number,
+		body: string,
+		commitId: string,
+		path: string,
+		line: number,
+		startLine: number | undefined
+	): Promise<void> {
 		this.postPullRequestReviewCommentCalls.push({ body, commitId, path, startLine, line });
 	}
 
@@ -102,7 +145,13 @@ class MockCIFetcher extends mock<GitHubPRCIFetcher>() {
 	getCheckRunsCalls = 0;
 	getCheckRunsGate: DeferredPromise<void> | undefined;
 
-	override async getCheckRuns(_owner: string, _repo: string, _ref: string, _token?: CancellationToken, options?: ApiRequestOptions): Promise<readonly IGitHubCICheck[]> {
+	override async getCheckRuns(
+		_owner: string,
+		_repo: string,
+		_ref: string,
+		_token?: CancellationToken,
+		options?: ApiRequestOptions
+	): Promise<readonly IGitHubCICheck[]> {
 		this.getCheckRunsCalls++;
 		this.priorities.push(options?.priority ?? 'interactive');
 		const result = this.nextChecks;
@@ -110,7 +159,7 @@ class MockCIFetcher extends mock<GitHubPRCIFetcher>() {
 		return result;
 	}
 
-	override async rerunFailedJobs(_owner: string, _repo: string, _runId: number): Promise<void> { }
+	override async rerunFailedJobs(_owner: string, _repo: string, _runId: number): Promise<void> {}
 
 	override async getCheckRunAnnotations(_owner: string, _repo: string, _checkRunId: number): Promise<string> {
 		return 'mock annotations';
@@ -130,19 +179,21 @@ suite('Pull Request Icons', () => {
 		const comments = computePullRequestIcon(GitHubPullRequestState.Open, { hasUnresolvedComments: true });
 		const failing = computePullRequestIcon(GitHubPullRequestState.Open, { hasFailingChecks: true });
 
-		assert.deepStrictEqual([
-			getHighestPriorityPullRequestIcon([closed, merged]),
-			getHighestPriorityPullRequestIcon([draft, merged, closed]),
-			getHighestPriorityPullRequestIcon([open, draft]),
-			getHighestPriorityPullRequestIcon([comments, open]),
-			getHighestPriorityPullRequestIcon([comments, failing, open]),
-			getHighestPriorityPullRequestIcon([merged, undefined]),
-		], [merged, draft, open, comments, failing, merged]);
+		assert.deepStrictEqual(
+			[
+				getHighestPriorityPullRequestIcon([closed, merged]),
+				getHighestPriorityPullRequestIcon([draft, merged, closed]),
+				getHighestPriorityPullRequestIcon([open, draft]),
+				getHighestPriorityPullRequestIcon([comments, open]),
+				getHighestPriorityPullRequestIcon([comments, failing, open]),
+				getHighestPriorityPullRequestIcon([merged, undefined])
+			],
+			[merged, draft, open, comments, failing, merged]
+		);
 	});
 });
 
 suite('GitHubPullRequestModel', () => {
-
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 	let mockFetcher: MockPRFetcher;
 	const logService = new NullLogService();
@@ -166,19 +217,25 @@ suite('GitHubPullRequestModel', () => {
 		await foreground;
 		await gate.complete();
 		await background;
-		assert.deepStrictEqual({ shared: joined === foreground, title: model.pullRequest.get()?.title, priorities: mockFetcher.priorities }, {
-			shared: true, title: 'Foreground', priorities: ['background', 'background', 'interactive', 'interactive'],
-		});
+		assert.deepStrictEqual(
+			{ shared: joined === foreground, title: model.pullRequest.get()?.title, priorities: mockFetcher.priorities },
+			{
+				shared: true,
+				title: 'Foreground',
+				priorities: ['background', 'background', 'interactive', 'interactive']
+			}
+		);
 	});
 
-	test('periodic PR refreshes use background priority', () => runWithFakedTimers<void>({ useFakeTimers: true }, async () => {
-		const model = store.add(new GitHubPullRequestModel('owner', 'repo', 1, mockFetcher, logService, iconCache));
-		mockFetcher.nextPR = makePR();
-		await model.refresh({ priority: 'visible' });
-		store.add(model.startPolling(10));
-		await timeout(15);
-		assert.deepStrictEqual(mockFetcher.priorities, ['visible', 'visible', 'background', 'background']);
-	}));
+	test('periodic PR refreshes use background priority', () =>
+		runWithFakedTimers<void>({ useFakeTimers: true }, async () => {
+			const model = store.add(new GitHubPullRequestModel('owner', 'repo', 1, mockFetcher, logService, iconCache));
+			mockFetcher.nextPR = makePR();
+			await model.refresh({ priority: 'visible' });
+			store.add(model.startPolling(10));
+			await timeout(15);
+			assert.deepStrictEqual(mockFetcher.priorities, ['visible', 'visible', 'background', 'background']);
+		}));
 
 	test('initial state has empty observables', () => {
 		const model = store.add(new GitHubPullRequestModel('owner', 'repo', 1, mockFetcher as unknown as GitHubPRFetcher, logService, iconCache));
@@ -193,10 +250,13 @@ suite('GitHubPullRequestModel', () => {
 		mockFetcher.nextPR = { ...makePR(), state: GitHubPullRequestState.Merged };
 		await model.refresh();
 		const restored = new PullRequestIconCache(storage);
-		assert.deepStrictEqual({
-			state: restored.getState('https://github.com/owner/repo/pull/1')?.state,
-			icon: restored.get('https://github.com/owner/repo/pull/1'),
-		}, { state: GitHubPullRequestState.Merged, icon: computePullRequestIcon(GitHubPullRequestState.Merged) });
+		assert.deepStrictEqual(
+			{
+				state: restored.getState('https://github.com/owner/repo/pull/1')?.state,
+				icon: restored.get('https://github.com/owner/repo/pull/1')
+			},
+			{ state: GitHubPullRequestState.Merged, icon: computePullRequestIcon(GitHubPullRequestState.Merged) }
+		);
 	});
 
 	test('does not publish an open response for an observed merged PR after restart', async () => {
@@ -204,18 +264,26 @@ suite('GitHubPullRequestModel', () => {
 		const model = store.add(new GitHubPullRequestModel('owner', 'repo', 1, mockFetcher, logService, iconCache));
 		mockFetcher.nextPR = makePR();
 		await model.refresh();
-		assert.deepStrictEqual({
-			liveState: model.pullRequest.get(),
-			cachedState: iconCache.getState('https://github.com/owner/repo/pull/1')?.state,
-		}, { liveState: undefined, cachedState: GitHubPullRequestState.Merged });
+		assert.deepStrictEqual(
+			{
+				liveState: model.pullRequest.get(),
+				cachedState: iconCache.getState('https://github.com/owner/repo/pull/1')?.state
+			},
+			{ liveState: undefined, cachedState: GitHubPullRequestState.Merged }
+		);
 	});
 
 	test('refreshes immediately on client restoration and discards the previous account response', async () => {
 		const changed = store.add(new Emitter<void>());
 		let generation = 0;
-		const fetcher = new class extends MockPRFetcher {
-			override readonly client = upcastPartial<GitHubApiClient>({ onDidChange: changed.event, get generation() { return generation; } });
-		}();
+		const fetcher = new (class extends MockPRFetcher {
+			override readonly client = upcastPartial<GitHubApiClient>({
+				onDidChange: changed.event,
+				get generation() {
+					return generation;
+				}
+			});
+		})();
 		const gate = new DeferredPromise<void>();
 		fetcher.nextPR = makePR();
 		fetcher.getPullRequestGate = gate;
@@ -228,10 +296,14 @@ suite('GitHubPullRequestModel', () => {
 		await model.refresh({ priority: 'background' });
 		await gate.complete();
 		await previous;
-		assert.deepStrictEqual({
-			requests: fetcher.getPullRequestCalls, state: model.pullRequest.get()?.state,
-			cachedState: iconCache.getState('https://github.com/owner/repo/pull/1')?.state,
-		}, { requests: 2, state: GitHubPullRequestState.Merged, cachedState: GitHubPullRequestState.Merged });
+		assert.deepStrictEqual(
+			{
+				requests: fetcher.getPullRequestCalls,
+				state: model.pullRequest.get()?.state,
+				cachedState: iconCache.getState('https://github.com/owner/repo/pull/1')?.state
+			},
+			{ requests: 2, state: GitHubPullRequestState.Merged, cachedState: GitHubPullRequestState.Merged }
+		);
 	});
 
 	test('refresh populates pull request and mergeability without fetching review threads', async () => {
@@ -242,19 +314,22 @@ suite('GitHubPullRequestModel', () => {
 
 		await model.refresh();
 
-		assert.deepStrictEqual({
-			prNumber: model.pullRequest.get()?.number,
-			canMerge: model.mergeability.get()?.canMerge,
-			getPullRequestCalls: mockFetcher.getPullRequestCalls,
-			getReviewsCalls: mockFetcher.getReviewsCalls,
-			getReviewThreadsCalls: mockFetcher.getReviewThreadsCalls,
-		}, {
-			prNumber: 1,
-			canMerge: true,
-			getPullRequestCalls: 1,
-			getReviewsCalls: 1,
-			getReviewThreadsCalls: 0,
-		});
+		assert.deepStrictEqual(
+			{
+				prNumber: model.pullRequest.get()?.number,
+				canMerge: model.mergeability.get()?.canMerge,
+				getPullRequestCalls: mockFetcher.getPullRequestCalls,
+				getReviewsCalls: mockFetcher.getReviewsCalls,
+				getReviewThreadsCalls: mockFetcher.getReviewThreadsCalls
+			},
+			{
+				prNumber: 1,
+				canMerge: true,
+				getPullRequestCalls: 1,
+				getReviewsCalls: 1,
+				getReviewThreadsCalls: 0
+			}
+		);
 	});
 
 	test('refresh shares an in-progress request', async () => {
@@ -267,29 +342,35 @@ suite('GitHubPullRequestModel', () => {
 		const secondRefresh = model.refresh();
 
 		try {
-			assert.deepStrictEqual({
-				samePromise: firstRefresh === secondRefresh,
-				getPullRequestCalls: mockFetcher.getPullRequestCalls,
-				getReviewsCalls: mockFetcher.getReviewsCalls,
-			}, {
-				samePromise: true,
-				getPullRequestCalls: 1,
-				getReviewsCalls: 1,
-			});
+			assert.deepStrictEqual(
+				{
+					samePromise: firstRefresh === secondRefresh,
+					getPullRequestCalls: mockFetcher.getPullRequestCalls,
+					getReviewsCalls: mockFetcher.getReviewsCalls
+				},
+				{
+					samePromise: true,
+					getPullRequestCalls: 1,
+					getReviewsCalls: 1
+				}
+			);
 		} finally {
 			await mockFetcher.getPullRequestGate.complete(undefined);
 		}
 
 		await firstRefresh;
-		assert.deepStrictEqual({
-			prNumber: model.pullRequest.get()?.number,
-			getPullRequestCalls: mockFetcher.getPullRequestCalls,
-			getReviewsCalls: mockFetcher.getReviewsCalls,
-		}, {
-			prNumber: 1,
-			getPullRequestCalls: 1,
-			getReviewsCalls: 1,
-		});
+		assert.deepStrictEqual(
+			{
+				prNumber: model.pullRequest.get()?.number,
+				getPullRequestCalls: mockFetcher.getPullRequestCalls,
+				getReviewsCalls: mockFetcher.getReviewsCalls
+			},
+			{
+				prNumber: 1,
+				getPullRequestCalls: 1,
+				getReviewsCalls: 1
+			}
+		);
 	});
 
 	test('postIssueComment calls fetcher', async () => {
@@ -320,51 +401,60 @@ suite('GitHubPullRequestModel', () => {
 		polling.dispose();
 	});
 
-	test('polling stops when the last client stops polling', () => runWithFakedTimers<void>({ useFakeTimers: true }, async () => {
-		const model = store.add(new GitHubPullRequestModel('owner', 'repo', 1, mockFetcher as unknown as GitHubPRFetcher, logService, iconCache));
-		mockFetcher.nextPR = makePR();
-		mockFetcher.nextReviews = [];
-		mockFetcher.getPullRequestGate = new DeferredPromise<void>();
+	test('polling stops when the last client stops polling', () =>
+		runWithFakedTimers<void>({ useFakeTimers: true }, async () => {
+			const model = store.add(new GitHubPullRequestModel('owner', 'repo', 1, mockFetcher as unknown as GitHubPRFetcher, logService, iconCache));
+			mockFetcher.nextPR = makePR();
+			mockFetcher.nextReviews = [];
+			mockFetcher.getPullRequestGate = new DeferredPromise<void>();
 
-		const firstPolling = model.startPolling(10);
-		const secondPolling = model.startPolling(1_000);
-		firstPolling.dispose();
+			const firstPolling = model.startPolling(10);
+			const secondPolling = model.startPolling(1_000);
+			firstPolling.dispose();
 
-		await timeout(15);
-		assert.deepStrictEqual({
-			getPullRequestCalls: mockFetcher.getPullRequestCalls,
-			getReviewsCalls: mockFetcher.getReviewsCalls,
-		}, {
-			getPullRequestCalls: 1,
-			getReviewsCalls: 1,
-		});
+			await timeout(15);
+			assert.deepStrictEqual(
+				{
+					getPullRequestCalls: mockFetcher.getPullRequestCalls,
+					getReviewsCalls: mockFetcher.getReviewsCalls
+				},
+				{
+					getPullRequestCalls: 1,
+					getReviewsCalls: 1
+				}
+			);
 
-		await mockFetcher.getPullRequestGate.complete(undefined);
-		await timeout(0);
-		await timeout(90_000);
-		assert.deepStrictEqual({
-			getPullRequestCalls: mockFetcher.getPullRequestCalls,
-			getReviewsCalls: mockFetcher.getReviewsCalls,
-		}, {
-			getPullRequestCalls: 2,
-			getReviewsCalls: 2,
-		});
+			await mockFetcher.getPullRequestGate.complete(undefined);
+			await timeout(0);
+			await timeout(90_000);
+			assert.deepStrictEqual(
+				{
+					getPullRequestCalls: mockFetcher.getPullRequestCalls,
+					getReviewsCalls: mockFetcher.getReviewsCalls
+				},
+				{
+					getPullRequestCalls: 2,
+					getReviewsCalls: 2
+				}
+			);
 
-		secondPolling.dispose();
-		await timeout(90_000);
+			secondPolling.dispose();
+			await timeout(90_000);
 
-		assert.deepStrictEqual({
-			getPullRequestCalls: mockFetcher.getPullRequestCalls,
-			getReviewsCalls: mockFetcher.getReviewsCalls,
-		}, {
-			getPullRequestCalls: 2,
-			getReviewsCalls: 2,
-		});
-	}));
+			assert.deepStrictEqual(
+				{
+					getPullRequestCalls: mockFetcher.getPullRequestCalls,
+					getReviewsCalls: mockFetcher.getReviewsCalls
+				},
+				{
+					getPullRequestCalls: 2,
+					getReviewsCalls: 2
+				}
+			);
+		}));
 });
 
 suite('GitHubPullRequestReviewThreadsModel', () => {
-
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 	let mockFetcher: MockPRFetcher;
 	const logService = new NullLogService();
@@ -386,18 +476,24 @@ suite('GitHubPullRequestReviewThreadsModel', () => {
 		await foreground;
 		await gate.complete();
 		await background;
-		assert.deepStrictEqual({ shared: joined === foreground, threads: model.reviewThreads.get().map(thread => thread.id), priorities: mockFetcher.priorities }, {
-			shared: true, threads: ['foreground'], priorities: ['background', 'interactive'],
-		});
+		assert.deepStrictEqual(
+			{ shared: joined === foreground, threads: model.reviewThreads.get().map(thread => thread.id), priorities: mockFetcher.priorities },
+			{
+				shared: true,
+				threads: ['foreground'],
+				priorities: ['background', 'interactive']
+			}
+		);
 	});
 
-	test('periodic thread refreshes use background priority', () => runWithFakedTimers<void>({ useFakeTimers: true }, async () => {
-		const model = store.add(new GitHubPullRequestReviewThreadsModel('owner', 'repo', 1, mockFetcher, logService));
-		await model.refresh(false, { priority: 'visible' });
-		store.add(model.startPolling(10));
-		await timeout(15);
-		assert.deepStrictEqual(mockFetcher.priorities, ['visible', 'background']);
-	}));
+	test('periodic thread refreshes use background priority', () =>
+		runWithFakedTimers<void>({ useFakeTimers: true }, async () => {
+			const model = store.add(new GitHubPullRequestReviewThreadsModel('owner', 'repo', 1, mockFetcher, logService));
+			await model.refresh(false, { priority: 'visible' });
+			store.add(model.startPolling(10));
+			await timeout(15);
+			assert.deepStrictEqual(mockFetcher.priorities, ['visible', 'background']);
+		}));
 
 	test('initial state is empty', () => {
 		const model = store.add(new GitHubPullRequestReviewThreadsModel('owner', 'repo', 1, mockFetcher as unknown as GitHubPRFetcher, logService));
@@ -410,17 +506,20 @@ suite('GitHubPullRequestReviewThreadsModel', () => {
 
 		await model.refresh();
 
-		assert.deepStrictEqual({
-			threads: model.reviewThreads.get().map(thread => thread.id),
-			getPullRequestCalls: mockFetcher.getPullRequestCalls,
-			getReviewsCalls: mockFetcher.getReviewsCalls,
-			getReviewThreadsCalls: mockFetcher.getReviewThreadsCalls,
-		}, {
-			threads: ['thread-100', 'thread-200'],
-			getPullRequestCalls: 0,
-			getReviewsCalls: 0,
-			getReviewThreadsCalls: 1,
-		});
+		assert.deepStrictEqual(
+			{
+				threads: model.reviewThreads.get().map(thread => thread.id),
+				getPullRequestCalls: mockFetcher.getPullRequestCalls,
+				getReviewsCalls: mockFetcher.getReviewsCalls,
+				getReviewThreadsCalls: mockFetcher.getReviewThreadsCalls
+			},
+			{
+				threads: ['thread-100', 'thread-200'],
+				getPullRequestCalls: 0,
+				getReviewsCalls: 0,
+				getReviewThreadsCalls: 1
+			}
+		);
 	});
 
 	test('refresh shares an in-progress request', async () => {
@@ -432,25 +531,31 @@ suite('GitHubPullRequestReviewThreadsModel', () => {
 		const secondRefresh = model.refresh();
 
 		try {
-			assert.deepStrictEqual({
-				samePromise: firstRefresh === secondRefresh,
-				getReviewThreadsCalls: mockFetcher.getReviewThreadsCalls,
-			}, {
-				samePromise: true,
-				getReviewThreadsCalls: 1,
-			});
+			assert.deepStrictEqual(
+				{
+					samePromise: firstRefresh === secondRefresh,
+					getReviewThreadsCalls: mockFetcher.getReviewThreadsCalls
+				},
+				{
+					samePromise: true,
+					getReviewThreadsCalls: 1
+				}
+			);
 		} finally {
 			await mockFetcher.getReviewThreadsGate.complete(undefined);
 		}
 
 		await firstRefresh;
-		assert.deepStrictEqual({
-			threads: model.reviewThreads.get().map(thread => thread.id),
-			getReviewThreadsCalls: mockFetcher.getReviewThreadsCalls,
-		}, {
-			threads: ['thread-100'],
-			getReviewThreadsCalls: 1,
-		});
+		assert.deepStrictEqual(
+			{
+				threads: model.reviewThreads.get().map(thread => thread.id),
+				getReviewThreadsCalls: mockFetcher.getReviewThreadsCalls
+			},
+			{
+				threads: ['thread-100'],
+				getReviewThreadsCalls: 1
+			}
+		);
 	});
 
 	test('postReviewComment calls fetcher and refreshes threads', async () => {
@@ -459,15 +564,18 @@ suite('GitHubPullRequestReviewThreadsModel', () => {
 
 		const comment = await model.postReviewComment('LGTM', 100);
 
-		assert.deepStrictEqual({
-			commentBody: comment.body,
-			postReviewCommentCalls: mockFetcher.postReviewCommentCalls,
-			threads: model.reviewThreads.get().map(thread => thread.id),
-		}, {
-			commentBody: 'LGTM',
-			postReviewCommentCalls: [{ body: 'LGTM', inReplyTo: 100 }],
-			threads: ['thread-100'],
-		});
+		assert.deepStrictEqual(
+			{
+				commentBody: comment.body,
+				postReviewCommentCalls: mockFetcher.postReviewCommentCalls,
+				threads: model.reviewThreads.get().map(thread => thread.id)
+			},
+			{
+				commentBody: 'LGTM',
+				postReviewCommentCalls: [{ body: 'LGTM', inReplyTo: 100 }],
+				threads: ['thread-100']
+			}
+		);
 	});
 
 	test('postReviewComment refreshes after an in-progress refresh completes', async () => {
@@ -483,17 +591,20 @@ suite('GitHubPullRequestReviewThreadsModel', () => {
 		await inProgressRefresh;
 		await comment;
 
-		assert.deepStrictEqual({
-			postReviewCommentCalls: mockFetcher.postReviewCommentCalls,
-			threads: model.reviewThreads.get().map(thread => thread.id),
-			getReviewThreadsCalls: mockFetcher.getReviewThreadsCalls,
-			priorities: mockFetcher.priorities,
-		}, {
-			postReviewCommentCalls: [{ body: 'LGTM', inReplyTo: 100 }],
-			threads: ['thread-200'],
-			getReviewThreadsCalls: 3,
-			priorities: ['background', 'interactive', 'interactive'],
-		});
+		assert.deepStrictEqual(
+			{
+				postReviewCommentCalls: mockFetcher.postReviewCommentCalls,
+				threads: model.reviewThreads.get().map(thread => thread.id),
+				getReviewThreadsCalls: mockFetcher.getReviewThreadsCalls,
+				priorities: mockFetcher.priorities
+			},
+			{
+				postReviewCommentCalls: [{ body: 'LGTM', inReplyTo: 100 }],
+				threads: ['thread-200'],
+				getReviewThreadsCalls: 3,
+				priorities: ['background', 'interactive', 'interactive']
+			}
+		);
 	});
 
 	test('background polling joins a forced foreground refresh', async () => {
@@ -505,15 +616,18 @@ suite('GitHubPullRequestReviewThreadsModel', () => {
 		const poll = model.refresh(false, { priority: 'background' });
 		await mockFetcher.getReviewThreadsGate.complete();
 		await Promise.all([forced, poll]);
-		assert.deepStrictEqual({
-			shared: forced === poll,
-			priorities: mockFetcher.priorities,
-			threads: model.reviewThreads.get().map(thread => thread.id),
-		}, {
-			shared: true,
-			priorities: ['interactive'],
-			threads: ['fresh'],
-		});
+		assert.deepStrictEqual(
+			{
+				shared: forced === poll,
+				priorities: mockFetcher.priorities,
+				threads: model.reviewThreads.get().map(thread => thread.id)
+			},
+			{
+				shared: true,
+				priorities: ['interactive'],
+				threads: ['fresh']
+			}
+		);
 	});
 
 	test('resolveThread calls fetcher and refreshes threads', async () => {
@@ -522,15 +636,18 @@ suite('GitHubPullRequestReviewThreadsModel', () => {
 
 		await model.resolveThread('thread-100');
 
-		assert.deepStrictEqual({
-			resolveThreadCalls: mockFetcher.resolveThreadCalls,
-			getReviewThreadsCalls: mockFetcher.getReviewThreadsCalls,
-			threads: model.reviewThreads.get(),
-		}, {
-			resolveThreadCalls: [{ threadId: 'thread-100' }],
-			getReviewThreadsCalls: 1,
-			threads: [],
-		});
+		assert.deepStrictEqual(
+			{
+				resolveThreadCalls: mockFetcher.resolveThreadCalls,
+				getReviewThreadsCalls: mockFetcher.getReviewThreadsCalls,
+				threads: model.reviewThreads.get()
+			},
+			{
+				resolveThreadCalls: [{ threadId: 'thread-100' }],
+				getReviewThreadsCalls: 1,
+				threads: []
+			}
+		);
 	});
 
 	test('resolveThread refreshes after an in-progress refresh completes', async () => {
@@ -546,15 +663,18 @@ suite('GitHubPullRequestReviewThreadsModel', () => {
 		await inProgressRefresh;
 		await resolveThread;
 
-		assert.deepStrictEqual({
-			resolveThreadCalls: mockFetcher.resolveThreadCalls,
-			threads: model.reviewThreads.get().map(thread => thread.id),
-			getReviewThreadsCalls: mockFetcher.getReviewThreadsCalls,
-		}, {
-			resolveThreadCalls: [{ threadId: 'thread-100' }],
-			threads: [],
-			getReviewThreadsCalls: 2,
-		});
+		assert.deepStrictEqual(
+			{
+				resolveThreadCalls: mockFetcher.resolveThreadCalls,
+				threads: model.reviewThreads.get().map(thread => thread.id),
+				getReviewThreadsCalls: mockFetcher.getReviewThreadsCalls
+			},
+			{
+				resolveThreadCalls: [{ threadId: 'thread-100' }],
+				threads: [],
+				getReviewThreadsCalls: 2
+			}
+		);
 	});
 
 	test('polling can be started and stopped', () => {
@@ -564,32 +684,32 @@ suite('GitHubPullRequestReviewThreadsModel', () => {
 		polling.dispose();
 	});
 
-	test('polling stops when the last client stops polling', () => runWithFakedTimers<void>({ useFakeTimers: true }, async () => {
-		const model = store.add(new GitHubPullRequestReviewThreadsModel('owner', 'repo', 1, mockFetcher as unknown as GitHubPRFetcher, logService));
-		mockFetcher.nextThreads = [makeThread('thread-100', 'src/a.ts')];
-		mockFetcher.getReviewThreadsGate = new DeferredPromise<void>();
+	test('polling stops when the last client stops polling', () =>
+		runWithFakedTimers<void>({ useFakeTimers: true }, async () => {
+			const model = store.add(new GitHubPullRequestReviewThreadsModel('owner', 'repo', 1, mockFetcher as unknown as GitHubPRFetcher, logService));
+			mockFetcher.nextThreads = [makeThread('thread-100', 'src/a.ts')];
+			mockFetcher.getReviewThreadsGate = new DeferredPromise<void>();
 
-		const firstPolling = model.startPolling(10);
-		const secondPolling = model.startPolling(1_000);
-		firstPolling.dispose();
+			const firstPolling = model.startPolling(10);
+			const secondPolling = model.startPolling(1_000);
+			firstPolling.dispose();
 
-		await timeout(15);
-		assert.strictEqual(mockFetcher.getReviewThreadsCalls, 1);
+			await timeout(15);
+			assert.strictEqual(mockFetcher.getReviewThreadsCalls, 1);
 
-		await mockFetcher.getReviewThreadsGate.complete(undefined);
-		await timeout(0);
-		await timeout(90_000);
-		assert.strictEqual(mockFetcher.getReviewThreadsCalls, 2);
+			await mockFetcher.getReviewThreadsGate.complete(undefined);
+			await timeout(0);
+			await timeout(90_000);
+			assert.strictEqual(mockFetcher.getReviewThreadsCalls, 2);
 
-		secondPolling.dispose();
-		await timeout(90_000);
+			secondPolling.dispose();
+			await timeout(90_000);
 
-		assert.strictEqual(mockFetcher.getReviewThreadsCalls, 2);
-	}));
+			assert.strictEqual(mockFetcher.getReviewThreadsCalls, 2);
+		}));
 });
 
 suite('GitHubPullRequestCIModel', () => {
-
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 	let mockFetcher: MockCIFetcher;
 	let collection: TestCIReferenceCollection;
@@ -611,10 +731,17 @@ suite('GitHubPullRequestCIModel', () => {
 	test('foreground CI refresh upgrades a poll and ignores its late response', async () => {
 		const model = acquireModel();
 		const gate = new DeferredPromise<void>();
-		mockFetcher.nextChecks = [{
-			id: 1, name: 'Build', status: GitHubCheckStatus.Completed, conclusion: GitHubCheckConclusion.Failure,
-			startedAt: undefined, completedAt: undefined, detailsUrl: undefined,
-		}];
+		mockFetcher.nextChecks = [
+			{
+				id: 1,
+				name: 'Build',
+				status: GitHubCheckStatus.Completed,
+				conclusion: GitHubCheckConclusion.Failure,
+				startedAt: undefined,
+				completedAt: undefined,
+				detailsUrl: undefined
+			}
+		];
 		mockFetcher.getCheckRunsGate = gate;
 		const background = model.refresh(false, { priority: 'background' });
 		mockFetcher.getCheckRunsGate = undefined;
@@ -624,18 +751,24 @@ suite('GitHubPullRequestCIModel', () => {
 		await foreground;
 		await gate.complete();
 		await background;
-		assert.deepStrictEqual({ shared: joined === foreground, checks: model.checks.get(), priorities: mockFetcher.priorities }, {
-			shared: true, checks: [], priorities: ['background', 'interactive'],
-		});
+		assert.deepStrictEqual(
+			{ shared: joined === foreground, checks: model.checks.get(), priorities: mockFetcher.priorities },
+			{
+				shared: true,
+				checks: [],
+				priorities: ['background', 'interactive']
+			}
+		);
 	});
 
-	test('periodic CI refreshes use background priority', () => runWithFakedTimers<void>({ useFakeTimers: true }, async () => {
-		const model = acquireModel();
-		await model.refresh(false, { priority: 'visible' });
-		store.add(model.startPolling(10));
-		await timeout(15);
-		assert.deepStrictEqual(mockFetcher.priorities, ['visible', 'background']);
-	}));
+	test('periodic CI refreshes use background priority', () =>
+		runWithFakedTimers<void>({ useFakeTimers: true }, async () => {
+			const model = acquireModel();
+			await model.refresh(false, { priority: 'visible' });
+			store.add(model.startPolling(10));
+			await timeout(15);
+			assert.deepStrictEqual(mockFetcher.priorities, ['visible', 'background']);
+		}));
 
 	test('initial state is loading', () => {
 		const model = acquireModel();
@@ -658,19 +791,39 @@ suite('GitHubPullRequestCIModel', () => {
 		// A brand-new model instance for the same PR head commit reloads the
 		// remembered fix from storage (construct directly to bypass the
 		// reference collection's instance cache).
-		const reloadedSameCommit = store.add(new GitHubPullRequestCIModel('owner', 'repo', 1, 'sha-1', mockFetcher as unknown as GitHubPRCIFetcher, logService, storageService, checksSource()));
+		const reloadedSameCommit = store.add(
+			new GitHubPullRequestCIModel('owner', 'repo', 1, 'sha-1', mockFetcher as unknown as GitHubPRCIFetcher, logService, storageService, checksSource())
+		);
 		assert.strictEqual(reloadedSameCommit.fixRequested.get(), true);
 
 		// A new commit on the same PR: the fix should no longer be remembered.
-		const newCommit = store.add(new GitHubPullRequestCIModel('owner', 'repo', 1, 'sha-2', mockFetcher as unknown as GitHubPRCIFetcher, logService, storageService, checksSource()));
+		const newCommit = store.add(
+			new GitHubPullRequestCIModel('owner', 'repo', 1, 'sha-2', mockFetcher as unknown as GitHubPRCIFetcher, logService, storageService, checksSource())
+		);
 		assert.strictEqual(newCommit.fixRequested.get(), false);
 	});
 
 	test('refresh populates the check runs, whose state stays loading until it is known which of them count', async () => {
 		const model = acquireModel();
 		mockFetcher.nextChecks = [
-			{ id: 1, name: 'build', status: GitHubCheckStatus.Completed, conclusion: GitHubCheckConclusion.Success, startedAt: undefined, completedAt: undefined, detailsUrl: undefined },
-			{ id: 2, name: 'test', status: GitHubCheckStatus.Completed, conclusion: GitHubCheckConclusion.Failure, startedAt: undefined, completedAt: undefined, detailsUrl: undefined },
+			{
+				id: 1,
+				name: 'build',
+				status: GitHubCheckStatus.Completed,
+				conclusion: GitHubCheckConclusion.Success,
+				startedAt: undefined,
+				completedAt: undefined,
+				detailsUrl: undefined
+			},
+			{
+				id: 2,
+				name: 'test',
+				status: GitHubCheckStatus.Completed,
+				conclusion: GitHubCheckConclusion.Failure,
+				startedAt: undefined,
+				completedAt: undefined,
+				detailsUrl: undefined
+			}
 		];
 
 		await model.refresh();
@@ -680,9 +833,32 @@ suite('GitHubPullRequestCIModel', () => {
 	test('counts only required checks and the checks an unreported required check waits for, once they are known', async () => {
 		const pullRequestChecks = observableValue<PullRequestChecks | undefined>('pullRequestChecks', undefined);
 		const requiredRefreshes: boolean[] = [];
-		const model = store.add(new GitHubPullRequestCIModel('owner', 'repo', 1, 'abc', mockFetcher as unknown as GitHubPRCIFetcher, logService, storageService, checksSource(pullRequestChecks, requiredRefreshes)));
-		const ciCheck = (id: number, name: string, conclusion: GitHubCheckConclusion): IGitHubCICheck => ({ id, name, status: GitHubCheckStatus.Completed, conclusion, startedAt: undefined, completedAt: undefined, detailsUrl: undefined });
-		mockFetcher.nextChecks = [ciCheck(1, 'Compile', GitHubCheckConclusion.Failure), ciCheck(2, 'Optional', GitHubCheckConclusion.Failure), ciCheck(3, 'license/cla', GitHubCheckConclusion.Success)];
+		const model = store.add(
+			new GitHubPullRequestCIModel(
+				'owner',
+				'repo',
+				1,
+				'abc',
+				mockFetcher as unknown as GitHubPRCIFetcher,
+				logService,
+				storageService,
+				checksSource(pullRequestChecks, requiredRefreshes)
+			)
+		);
+		const ciCheck = (id: number, name: string, conclusion: GitHubCheckConclusion): IGitHubCICheck => ({
+			id,
+			name,
+			status: GitHubCheckStatus.Completed,
+			conclusion,
+			startedAt: undefined,
+			completedAt: undefined,
+			detailsUrl: undefined
+		});
+		mockFetcher.nextChecks = [
+			ciCheck(1, 'Compile', GitHubCheckConclusion.Failure),
+			ciCheck(2, 'Optional', GitHubCheckConclusion.Failure),
+			ciCheck(3, 'license/cla', GitHubCheckConclusion.Success)
+		];
 		await model.refresh();
 		await timeout(0);
 		const summarize = () => {
@@ -691,53 +867,110 @@ suite('GitHubPullRequestCIModel', () => {
 		};
 		const loading = summarize();
 		const checks = (headSha: string, gate: PullRequestCheck[]): PullRequestChecks => ({
-			headSha, requirednessComplete: true, requiredContexts: ['PR Gate', 'license/cla'], expectedSuites: [], expectedSuitesComplete: true,
+			headSha,
+			requirednessComplete: true,
+			requiredContexts: ['PR Gate', 'license/cla'],
+			expectedSuites: [],
+			expectedSuitesComplete: true,
 			checks: [
-				{ id: '1', type: 'checkRun', name: 'Compile', status: 'COMPLETED', conclusion: 'FAILURE', required: false, ...(gate.length ? {} : { requiredBy: ['PR Gate'] }) },
+				{
+					id: '1',
+					type: 'checkRun',
+					name: 'Compile',
+					status: 'COMPLETED',
+					conclusion: 'FAILURE',
+					required: false,
+					...(gate.length ? {} : { requiredBy: ['PR Gate'] })
+				},
 				{ id: '2', type: 'checkRun', name: 'Optional', status: 'COMPLETED', conclusion: 'FAILURE', required: false },
 				{ id: '3', type: 'checkRun', name: 'license/cla', status: 'COMPLETED', conclusion: 'SUCCESS', required: true },
-				...gate,
-			],
+				...gate
+			]
 		});
 		pullRequestChecks.set(checks('abc', []), undefined);
 		const gateNotReported = summarize();
-		pullRequestChecks.set(checks('abc', [{ id: '4', type: 'checkRun', name: 'PR Gate', status: 'COMPLETED', conclusion: 'SUCCESS', required: true }]), undefined);
+		pullRequestChecks.set(
+			checks('abc', [{ id: '4', type: 'checkRun', name: 'PR Gate', status: 'COMPLETED', conclusion: 'SUCCESS', required: true }]),
+			undefined
+		);
 		const gatePassed = summarize();
 		pullRequestChecks.set(checks('newer-head', []), undefined);
 		const otherHead = summarize();
 		await model.refresh(true);
 
-		assert.deepStrictEqual({ loading, gateNotReported, gatePassed, otherHead, requiredRefreshes }, {
-			// The failed check runs alone tell nothing until it is known which checks count.
-			loading: { status: GitHubCIOverallStatus.Loading, failed: undefined, counted: undefined },
-			gateNotReported: { status: GitHubCIOverallStatus.Failure, failed: ['Compile'], counted: ['Compile', 'license/cla'] },
-			gatePassed: { status: GitHubCIOverallStatus.Success, failed: [], counted: ['license/cla', 'PR Gate'] },
-			otherHead: { status: GitHubCIOverallStatus.Loading, failed: undefined, counted: undefined },
-			requiredRefreshes: [false, true],
-		});
+		assert.deepStrictEqual(
+			{ loading, gateNotReported, gatePassed, otherHead, requiredRefreshes },
+			{
+				// The failed check runs alone tell nothing until it is known which checks count.
+				loading: { status: GitHubCIOverallStatus.Loading, failed: undefined, counted: undefined },
+				gateNotReported: { status: GitHubCIOverallStatus.Failure, failed: ['Compile'], counted: ['Compile', 'license/cla'] },
+				gatePassed: { status: GitHubCIOverallStatus.Success, failed: [], counted: ['license/cla', 'PR Gate'] },
+				otherHead: { status: GitHubCIOverallStatus.Loading, failed: undefined, counted: undefined },
+				requiredRefreshes: [false, true]
+			}
+		);
 	});
 
 	test('fails on a cancelled check run or a failed commit status, which Fix Checks then repairs', async () => {
-		const model = store.add(new GitHubPullRequestCIModel('owner', 'repo', 1, 'abc', mockFetcher as unknown as GitHubPRCIFetcher, logService, storageService, checksSource(constObservable<PullRequestChecks>({
-			headSha: 'abc', requirednessComplete: true, requiredContexts: ['Build', 'license/cla'], expectedSuites: [], expectedSuitesComplete: true,
-			checks: [
-				{ id: '1', type: 'checkRun', name: 'Build', status: 'COMPLETED', conclusion: 'CANCELLED', required: true },
-				{ id: 'SC_1', type: 'statusContext', name: 'license/cla', status: 'FAILURE', required: true },
-			],
-		}))));
+		const model = store.add(
+			new GitHubPullRequestCIModel(
+				'owner',
+				'repo',
+				1,
+				'abc',
+				mockFetcher as unknown as GitHubPRCIFetcher,
+				logService,
+				storageService,
+				checksSource(
+					constObservable<PullRequestChecks>({
+						headSha: 'abc',
+						requirednessComplete: true,
+						requiredContexts: ['Build', 'license/cla'],
+						expectedSuites: [],
+						expectedSuitesComplete: true,
+						checks: [
+							{ id: '1', type: 'checkRun', name: 'Build', status: 'COMPLETED', conclusion: 'CANCELLED', required: true },
+							{ id: 'SC_1', type: 'statusContext', name: 'license/cla', status: 'FAILURE', required: true }
+						]
+					})
+				)
+			)
+		);
 		await model.refresh();
 		await timeout(0);
 
-		assert.deepStrictEqual({ status: model.overallStatus.get(), failed: model.requiredChecks.get()?.failed.map(check => check.name) }, {
-			status: GitHubCIOverallStatus.Failure,
-			failed: ['Build', 'license/cla'],
-		});
+		assert.deepStrictEqual(
+			{ status: model.overallStatus.get(), failed: model.requiredChecks.get()?.failed.map(check => check.name) },
+			{
+				status: GitHubCIOverallStatus.Failure,
+				failed: ['Build', 'license/cla']
+			}
+		);
 	});
 
 	test('rereads which checks count when the reported checks change', async () => {
 		const requiredRefreshes: boolean[] = [];
-		const model = store.add(new GitHubPullRequestCIModel('owner', 'repo', 1, 'abc', mockFetcher as unknown as GitHubPRCIFetcher, logService, storageService, checksSource(undefined, requiredRefreshes)));
-		const ciCheck = (id: number, status: GitHubCheckStatus, conclusion: GitHubCheckConclusion | undefined): IGitHubCICheck => ({ id, name: 'Compile', status, conclusion, startedAt: undefined, completedAt: undefined, detailsUrl: undefined });
+		const model = store.add(
+			new GitHubPullRequestCIModel(
+				'owner',
+				'repo',
+				1,
+				'abc',
+				mockFetcher as unknown as GitHubPRCIFetcher,
+				logService,
+				storageService,
+				checksSource(undefined, requiredRefreshes)
+			)
+		);
+		const ciCheck = (id: number, status: GitHubCheckStatus, conclusion: GitHubCheckConclusion | undefined): IGitHubCICheck => ({
+			id,
+			name: 'Compile',
+			status,
+			conclusion,
+			startedAt: undefined,
+			completedAt: undefined,
+			detailsUrl: undefined
+		});
 		mockFetcher.nextChecks = [ciCheck(1, GitHubCheckStatus.Completed, GitHubCheckConclusion.Failure)];
 		await model.refresh();
 		await timeout(0);
@@ -751,8 +984,12 @@ suite('GitHubPullRequestCIModel', () => {
 
 	test('subscribes again on the next refresh when reading which checks count failed', async () => {
 		const pullRequestChecks: PullRequestChecks = {
-			headSha: 'abc', requirednessComplete: true, requiredContexts: ['Build'], expectedSuites: [], expectedSuitesComplete: true,
-			checks: [{ id: '1', type: 'checkRun', name: 'Build', status: 'COMPLETED', conclusion: 'FAILURE', required: true }],
+			headSha: 'abc',
+			requirednessComplete: true,
+			requiredContexts: ['Build'],
+			expectedSuites: [],
+			expectedSuitesComplete: true,
+			checks: [{ id: '1', type: 'checkRun', name: 'Build', status: 'COMPLETED', conclusion: 'FAILURE', required: true }]
 		};
 		let subscriptions = 0;
 		const source: IPullRequestChecksSource = {
@@ -760,27 +997,40 @@ suite('GitHubPullRequestCIModel', () => {
 				if (subscriptions++ === 0) {
 					throw new Error('offline');
 				}
-				return { checks: constObservable(pullRequestChecks), refresh: async () => { }, dispose: () => { } };
-			},
+				return { checks: constObservable(pullRequestChecks), refresh: async () => {}, dispose: () => {} };
+			}
 		};
-		const model = store.add(new GitHubPullRequestCIModel('owner', 'repo', 1, 'abc', mockFetcher as unknown as GitHubPRCIFetcher, logService, storageService, source));
+		const model = store.add(
+			new GitHubPullRequestCIModel('owner', 'repo', 1, 'abc', mockFetcher as unknown as GitHubPRCIFetcher, logService, storageService, source)
+		);
 		await model.refresh();
 		await timeout(0);
 		const afterFailure = model.overallStatus.get();
 		await model.refresh(false, { priority: 'background' });
 		await timeout(0);
 
-		assert.deepStrictEqual({ afterFailure, afterRetry: model.overallStatus.get(), subscriptions }, {
-			afterFailure: GitHubCIOverallStatus.Loading,
-			afterRetry: GitHubCIOverallStatus.Failure,
-			subscriptions: 2,
-		});
+		assert.deepStrictEqual(
+			{ afterFailure, afterRetry: model.overallStatus.get(), subscriptions },
+			{
+				afterFailure: GitHubCIOverallStatus.Loading,
+				afterRetry: GitHubCIOverallStatus.Failure,
+				subscriptions: 2
+			}
+		);
 	});
 
 	test('refresh shares an in-progress request', async () => {
 		const model = acquireModel();
 		mockFetcher.nextChecks = [
-			{ id: 1, name: 'build', status: GitHubCheckStatus.Completed, conclusion: GitHubCheckConclusion.Success, startedAt: undefined, completedAt: undefined, detailsUrl: undefined },
+			{
+				id: 1,
+				name: 'build',
+				status: GitHubCheckStatus.Completed,
+				conclusion: GitHubCheckConclusion.Success,
+				startedAt: undefined,
+				completedAt: undefined,
+				detailsUrl: undefined
+			}
 		];
 		mockFetcher.getCheckRunsGate = new DeferredPromise<void>();
 
@@ -788,25 +1038,31 @@ suite('GitHubPullRequestCIModel', () => {
 		const secondRefresh = model.refresh();
 
 		try {
-			assert.deepStrictEqual({
-				samePromise: firstRefresh === secondRefresh,
-				getCheckRunsCalls: mockFetcher.getCheckRunsCalls,
-			}, {
-				samePromise: true,
-				getCheckRunsCalls: 1,
-			});
+			assert.deepStrictEqual(
+				{
+					samePromise: firstRefresh === secondRefresh,
+					getCheckRunsCalls: mockFetcher.getCheckRunsCalls
+				},
+				{
+					samePromise: true,
+					getCheckRunsCalls: 1
+				}
+			);
 		} finally {
 			await mockFetcher.getCheckRunsGate.complete(undefined);
 		}
 
 		await firstRefresh;
-		assert.deepStrictEqual({
-			checks: model.checks.get().map(check => check.id),
-			getCheckRunsCalls: mockFetcher.getCheckRunsCalls,
-		}, {
-			checks: [1],
-			getCheckRunsCalls: 1,
-		});
+		assert.deepStrictEqual(
+			{
+				checks: model.checks.get().map(check => check.id),
+				getCheckRunsCalls: mockFetcher.getCheckRunsCalls
+			},
+			{
+				checks: [1],
+				getCheckRunsCalls: 1
+			}
+		);
 	});
 
 	test('getCheckRunAnnotations delegates to fetcher', async () => {
@@ -818,29 +1074,56 @@ suite('GitHubPullRequestCIModel', () => {
 	test('rerunFailedCheck refreshes after an in-progress refresh completes', async () => {
 		const model = acquireModel();
 		mockFetcher.nextChecks = [
-			{ id: 1, name: 'build', status: GitHubCheckStatus.Completed, conclusion: GitHubCheckConclusion.Failure, startedAt: undefined, completedAt: undefined, detailsUrl: 'https://github.com/owner/repo/actions/runs/12345/job/67890' },
+			{
+				id: 1,
+				name: 'build',
+				status: GitHubCheckStatus.Completed,
+				conclusion: GitHubCheckConclusion.Failure,
+				startedAt: undefined,
+				completedAt: undefined,
+				detailsUrl: 'https://github.com/owner/repo/actions/runs/12345/job/67890'
+			}
 		];
 		mockFetcher.getCheckRunsGate = new DeferredPromise<void>();
 
 		const inProgressRefresh = model.refresh(false, { priority: 'background' });
 		mockFetcher.nextChecks = [
-			{ id: 1, name: 'build', status: GitHubCheckStatus.Completed, conclusion: GitHubCheckConclusion.Success, startedAt: undefined, completedAt: undefined, detailsUrl: 'https://github.com/owner/repo/actions/runs/12345/job/67890' },
+			{
+				id: 1,
+				name: 'build',
+				status: GitHubCheckStatus.Completed,
+				conclusion: GitHubCheckConclusion.Success,
+				startedAt: undefined,
+				completedAt: undefined,
+				detailsUrl: 'https://github.com/owner/repo/actions/runs/12345/job/67890'
+			}
 		];
-		const rerun = model.rerunFailedCheck({ id: 1, name: 'build', status: GitHubCheckStatus.Completed, conclusion: GitHubCheckConclusion.Failure, startedAt: undefined, completedAt: undefined, detailsUrl: 'https://github.com/owner/repo/actions/runs/12345/job/67890' });
+		const rerun = model.rerunFailedCheck({
+			id: 1,
+			name: 'build',
+			status: GitHubCheckStatus.Completed,
+			conclusion: GitHubCheckConclusion.Failure,
+			startedAt: undefined,
+			completedAt: undefined,
+			detailsUrl: 'https://github.com/owner/repo/actions/runs/12345/job/67890'
+		});
 
 		await mockFetcher.getCheckRunsGate.complete(undefined);
 		await inProgressRefresh;
 		await rerun;
 
-		assert.deepStrictEqual({
-			checks: model.checks.get().map(check => check.conclusion),
-			getCheckRunsCalls: mockFetcher.getCheckRunsCalls,
-			priorities: mockFetcher.priorities,
-		}, {
-			checks: [GitHubCheckConclusion.Success],
-			getCheckRunsCalls: 3,
-			priorities: ['background', 'interactive', 'interactive'],
-		});
+		assert.deepStrictEqual(
+			{
+				checks: model.checks.get().map(check => check.conclusion),
+				getCheckRunsCalls: mockFetcher.getCheckRunsCalls,
+				priorities: mockFetcher.priorities
+			},
+			{
+				checks: [GitHubCheckConclusion.Success],
+				getCheckRunsCalls: 3,
+				priorities: ['background', 'interactive', 'interactive']
+			}
+		);
 	});
 
 	test('background polling joins a forced foreground refresh', async () => {
@@ -850,46 +1133,61 @@ suite('GitHubPullRequestCIModel', () => {
 		const poll = model.refresh(false, { priority: 'background' });
 		await mockFetcher.getCheckRunsGate.complete();
 		await Promise.all([forced, poll]);
-		assert.deepStrictEqual({ shared: forced === poll, priorities: mockFetcher.priorities }, {
-			shared: true,
-			priorities: ['interactive'],
-		});
+		assert.deepStrictEqual(
+			{ shared: forced === poll, priorities: mockFetcher.priorities },
+			{
+				shared: true,
+				priorities: ['interactive']
+			}
+		);
 	});
 
-	test('polling stops when the last client stops polling', () => runWithFakedTimers<void>({ useFakeTimers: true }, async () => {
-		const model = acquireModel();
-		mockFetcher.nextChecks = [
-			{ id: 1, name: 'build', status: GitHubCheckStatus.Completed, conclusion: GitHubCheckConclusion.Success, startedAt: undefined, completedAt: undefined, detailsUrl: undefined },
-		];
-		mockFetcher.getCheckRunsGate = new DeferredPromise<void>();
+	test('polling stops when the last client stops polling', () =>
+		runWithFakedTimers<void>({ useFakeTimers: true }, async () => {
+			const model = acquireModel();
+			mockFetcher.nextChecks = [
+				{
+					id: 1,
+					name: 'build',
+					status: GitHubCheckStatus.Completed,
+					conclusion: GitHubCheckConclusion.Success,
+					startedAt: undefined,
+					completedAt: undefined,
+					detailsUrl: undefined
+				}
+			];
+			mockFetcher.getCheckRunsGate = new DeferredPromise<void>();
 
-		const firstPolling = model.startPolling(10);
-		const secondPolling = model.startPolling(1_000);
-		firstPolling.dispose();
+			const firstPolling = model.startPolling(10);
+			const secondPolling = model.startPolling(1_000);
+			firstPolling.dispose();
 
-		await timeout(15);
-		assert.strictEqual(mockFetcher.getCheckRunsCalls, 1);
+			await timeout(15);
+			assert.strictEqual(mockFetcher.getCheckRunsCalls, 1);
 
-		await mockFetcher.getCheckRunsGate.complete(undefined);
-		await timeout(0);
-		await timeout(90_000);
-		assert.strictEqual(mockFetcher.getCheckRunsCalls, 2);
+			await mockFetcher.getCheckRunsGate.complete(undefined);
+			await timeout(0);
+			await timeout(90_000);
+			assert.strictEqual(mockFetcher.getCheckRunsCalls, 2);
 
-		secondPolling.dispose();
-		await timeout(90_000);
+			secondPolling.dispose();
+			await timeout(90_000);
 
-		assert.strictEqual(mockFetcher.getCheckRunsCalls, 2);
-	}));
+			assert.strictEqual(mockFetcher.getCheckRunsCalls, 2);
+		}));
 });
 
 suite('GitHubIssueModel', () => {
-
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 	const logService = new NullLogService();
 
 	class MockGitHubApiClient extends mock<GitHubApiClient>() {
-		constructor(override readonly onDidChange = Event.None) { super(); }
-		override get generation() { return 0; }
+		constructor(override readonly onDidChange = Event.None) {
+			super();
+		}
+		override get generation() {
+			return 0;
+		}
 		calls = 0;
 		readonly responses: Issue[] = [];
 		readonly priorities: RequestPriority[] = [];
@@ -906,7 +1204,7 @@ suite('GitHubIssueModel', () => {
 					const response = this.previous;
 					await this.gate?.p;
 					return response;
-				},
+				}
 			});
 			return task(upcastPartial<IGitHubAccountClient>({ issues }), CancellationToken.None);
 		}
@@ -922,7 +1220,7 @@ suite('GitHubIssueModel', () => {
 			user: null,
 			created_at: '2026-01-01T00:00:00Z',
 			updated_at: '2026-01-02T00:00:00Z',
-			closed_at: null,
+			closed_at: null
 		});
 	}
 
@@ -934,7 +1232,7 @@ suite('GitHubIssueModel', () => {
 		const client = new MockGitHubApiClient();
 		client.responses.push(issueResponse('open', 'Older'), issueResponse('closed', 'Foreground'));
 		const model = store.add(createCollection(client).acquire('owner/repo/issues/7', 'owner', 'repo', 7)).object;
-		const gate = client.gate = new DeferredPromise<void>();
+		const gate = (client.gate = new DeferredPromise<void>());
 		const background = model.refresh({ priority: 'background' });
 		client.gate = undefined;
 		const foreground = model.refresh();
@@ -942,78 +1240,93 @@ suite('GitHubIssueModel', () => {
 		await foreground;
 		await gate.complete();
 		await background;
-		assert.deepStrictEqual({ shared: joined === foreground, title: model.issue.get()?.title, priorities: client.priorities }, {
-			shared: true, title: 'Foreground', priorities: ['background', 'interactive'],
-		});
+		assert.deepStrictEqual(
+			{ shared: joined === foreground, title: model.issue.get()?.title, priorities: client.priorities },
+			{
+				shared: true,
+				title: 'Foreground',
+				priorities: ['background', 'interactive']
+			}
+		);
 	});
 
-	test('periodic issue refreshes use background priority', () => runWithFakedTimers<void>({ useFakeTimers: true }, async () => {
-		const client = new MockGitHubApiClient();
-		client.responses.push(issueResponse('open', 'Issue'));
-		const model = store.add(createCollection(client).acquire('owner/repo/issues/7', 'owner', 'repo', 7)).object;
-		await model.refresh({ priority: 'visible' });
-		store.add(model.startPolling(10));
-		await timeout(10);
-		assert.deepStrictEqual(client.priorities, ['visible', 'background']);
-	}));
+	test('periodic issue refreshes use background priority', () =>
+		runWithFakedTimers<void>({ useFakeTimers: true }, async () => {
+			const client = new MockGitHubApiClient();
+			client.responses.push(issueResponse('open', 'Issue'));
+			const model = store.add(createCollection(client).acquire('owner/repo/issues/7', 'owner', 'repo', 7)).object;
+			await model.refresh({ priority: 'visible' });
+			store.add(model.startPolling(10));
+			await timeout(10);
+			assert.deepStrictEqual(client.priorities, ['visible', 'background']);
+		}));
 
-	test('revalidates after the freshness interval and preserves unchanged display data', () => runWithFakedTimers<void>({ useFakeTimers: true }, async () => {
-		const client = new MockGitHubApiClient();
-		client.responses.push(issueResponse('open', 'Original'));
-		const collection = createCollection(client);
-		const reference = store.add(collection.acquire('owner/repo/issues/7', 'owner', 'repo', 7));
+	test('revalidates after the freshness interval and preserves unchanged display data', () =>
+		runWithFakedTimers<void>({ useFakeTimers: true }, async () => {
+			const client = new MockGitHubApiClient();
+			client.responses.push(issueResponse('open', 'Original'));
+			const collection = createCollection(client);
+			const reference = store.add(collection.acquire('owner/repo/issues/7', 'owner', 'repo', 7));
 
-		await reference.object.refresh();
-		await timeout(MIN_REFRESH_INTERVAL_MS);
-		await reference.object.refresh();
+			await reference.object.refresh();
+			await timeout(MIN_REFRESH_INTERVAL_MS);
+			await reference.object.refresh();
 
-		assert.deepStrictEqual({
-			calls: client.calls,
-			title: reference.object.issue.get()?.title,
-		}, {
-			calls: 2,
-			title: 'Original',
-		});
-	}));
+			assert.deepStrictEqual(
+				{
+					calls: client.calls,
+					title: reference.object.issue.get()?.title
+				},
+				{
+					calls: 2,
+					title: 'Original'
+				}
+			);
+		}));
 
-	test('on-demand refreshes inside the debounce window collapse into one request', () => runWithFakedTimers<void>({ useFakeTimers: true }, async () => {
-		const client = new MockGitHubApiClient();
-		client.responses.push(issueResponse('open', 'Original'));
-		const collection = createCollection(client);
-		const reference = store.add(collection.acquire('owner/repo/issues/7', 'owner', 'repo', 7));
+	test('on-demand refreshes inside the debounce window collapse into one request', () =>
+		runWithFakedTimers<void>({ useFakeTimers: true }, async () => {
+			const client = new MockGitHubApiClient();
+			client.responses.push(issueResponse('open', 'Original'));
+			const collection = createCollection(client);
+			const reference = store.add(collection.acquire('owner/repo/issues/7', 'owner', 'repo', 7));
 
-		await reference.object.refresh();
-		await timeout(MIN_REFRESH_INTERVAL_MS - 1);
-		await reference.object.refresh();
+			await reference.object.refresh();
+			await timeout(MIN_REFRESH_INTERVAL_MS - 1);
+			await reference.object.refresh();
 
-		assert.strictEqual(client.calls, 1);
-	}));
+			assert.strictEqual(client.calls, 1);
+		}));
 
-	test('a re-created model starts from the previous display state and freshness', () => runWithFakedTimers<void>({ useFakeTimers: true }, async () => {
-		const client = new MockGitHubApiClient();
-		client.responses.push(issueResponse('open', 'Original'));
-		client.responses.push(issueResponse('closed', 'Original'));
-		const collection = createCollection(client);
+	test('a re-created model starts from the previous display state and freshness', () =>
+		runWithFakedTimers<void>({ useFakeTimers: true }, async () => {
+			const client = new MockGitHubApiClient();
+			client.responses.push(issueResponse('open', 'Original'));
+			client.responses.push(issueResponse('closed', 'Original'));
+			const collection = createCollection(client);
 
-		const first = collection.acquire('owner/repo/issues/7', 'owner', 'repo', 7);
-		await first.object.refresh();
-		first.dispose();
+			const first = collection.acquire('owner/repo/issues/7', 'owner', 'repo', 7);
+			await first.object.refresh();
+			first.dispose();
 
-		const second = store.add(collection.acquire('owner/repo/issues/7', 'owner', 'repo', 7));
-		const restoredState = second.object.issue.get()?.state;
-		await timeout(MIN_REFRESH_INTERVAL_MS);
-		await second.object.refresh();
+			const second = store.add(collection.acquire('owner/repo/issues/7', 'owner', 'repo', 7));
+			const restoredState = second.object.issue.get()?.state;
+			await timeout(MIN_REFRESH_INTERVAL_MS);
+			await second.object.refresh();
 
-		assert.deepStrictEqual({
-			restoredState,
-			calls: client.calls,
-			state: second.object.issue.get()?.state,
-		}, {
-			restoredState: GitHubIssueState.Open,
-			calls: 2,
-			state: GitHubIssueState.Closed,
-		});
-	}));
+			assert.deepStrictEqual(
+				{
+					restoredState,
+					calls: client.calls,
+					state: second.object.issue.get()?.state
+				},
+				{
+					restoredState: GitHubIssueState.Open,
+					calls: 2,
+					state: GitHubIssueState.Closed
+				}
+			);
+		}));
 
 	test('account changes discard cached issue snapshots', async () => {
 		const changed = store.add(new Emitter<void>());
@@ -1030,21 +1343,14 @@ suite('GitHubIssueModel', () => {
 });
 
 suite('parseWorkflowRunId', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('extracts run ID from GitHub Actions URL', () => {
-		assert.strictEqual(
-			parseWorkflowRunId('https://github.com/microsoft/vscode/actions/runs/12345/job/67890'),
-			12345,
-		);
+		assert.strictEqual(parseWorkflowRunId('https://github.com/microsoft/vscode/actions/runs/12345/job/67890'), 12345);
 	});
 
 	test('extracts run ID from URL without job segment', () => {
-		assert.strictEqual(
-			parseWorkflowRunId('https://github.com/owner/repo/actions/runs/99999'),
-			99999,
-		);
+		assert.strictEqual(parseWorkflowRunId('https://github.com/owner/repo/actions/runs/99999'), 99999);
 	});
 
 	test('returns undefined for non-Actions URL', () => {
@@ -1056,14 +1362,13 @@ suite('parseWorkflowRunId', () => {
 	});
 });
 
-
 //#region Test Helpers
 
 class TestCIReferenceCollection extends GitHubPullRequestCIModelReferenceCollection {
 	constructor(
 		private readonly _testFetcher: GitHubPRCIFetcher,
 		logService: ILogService,
-		private readonly _testStorageService: IStorageService,
+		private readonly _testStorageService: IStorageService
 	) {
 		// The base constructor instantiates a fetcher from the apiClient; pass a
 		// dummy because we override createReferencedObject below to inject the
@@ -1079,7 +1384,13 @@ class TestCIReferenceCollection extends GitHubPullRequestCIModelReferenceCollect
 /** A source of the shared checks of a pull request, which reads none unless given some, recording each refresh. */
 function checksSource(checks: IObservable<PullRequestChecks | undefined> = constObservable(undefined), refreshes: boolean[] = []): IPullRequestChecksSource {
 	return {
-		subscribe: async () => ({ checks, refresh: async authoritative => { refreshes.push(authoritative); }, dispose: () => { } }),
+		subscribe: async () => ({
+			checks,
+			refresh: async authoritative => {
+				refreshes.push(authoritative);
+			},
+			dispose: () => {}
+		})
 	};
 }
 
@@ -1099,7 +1410,7 @@ function makePR(): IGitHubPullRequest {
 		updatedAt: '2024-01-02T00:00:00Z',
 		mergedAt: undefined,
 		mergeable: true,
-		mergeableState: 'clean',
+		mergeableState: 'clean'
 	};
 }
 
@@ -1110,7 +1421,7 @@ function makeThread(id: string, path: string): IGitHubPullRequestReviewThread {
 		path,
 		startLine: undefined,
 		line: 10,
-		comments: [makeComment(100, `Comment on ${path}`, id)],
+		comments: [makeComment(100, `Comment on ${path}`, id)]
 	};
 }
 
@@ -1124,29 +1435,30 @@ function makeComment(id: number, body: string, threadId: string = String(id)): I
 		path: undefined,
 		line: undefined,
 		threadId,
-		inReplyToId: undefined,
+		inReplyToId: undefined
 	};
 }
 
 //#endregion
 
 suite('getStaggeredPollDelay', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('spreads the polls of many pull requests over half an interval', () => {
 		const delays = Array.from({ length: 100 }, (_, i) => getStaggeredPollDelay(`microsoft/vscode#${346000 + i}`, 60_000));
 		const secondsWithPolls = new Set(delays.map(delay => Math.floor((delay - 60_000) / 1000)));
-		assert.deepStrictEqual({
-			inRange: delays.every(delay => delay >= 60_000 && delay < 90_000),
-			stable: getStaggeredPollDelay('microsoft/vscode#346000', 60_000) === delays[0],
-			spread: secondsWithPolls.size >= 20,
-		}, { inRange: true, stable: true, spread: true });
+		assert.deepStrictEqual(
+			{
+				inRange: delays.every(delay => delay >= 60_000 && delay < 90_000),
+				stable: getStaggeredPollDelay('microsoft/vscode#346000', 60_000) === delays[0],
+				spread: secondsWithPolls.size >= 20
+			},
+			{ inRange: true, stable: true, spread: true }
+		);
 	});
 });
 
 suite('GitHubPullRequestModel polling capacity', () => {
-
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 
 	/** Mimics the shared request queue: it rejects requests while too many are retained. */
@@ -1177,36 +1489,50 @@ suite('GitHubPullRequestModel polling capacity', () => {
 		}
 	}
 
-	test('keeps the offset when polling again', () => runWithFakedTimers<void>({ useFakeTimers: true }, async () => {
-		const mockFetcher = new MockPRFetcher();
-		mockFetcher.nextPR = makePR();
-		mockFetcher.nextReviews = [];
-		const model = store.add(new GitHubPullRequestModel('microsoft', 'vscode', 346010, mockFetcher as unknown as GitHubPRFetcher, new NullLogService(), new PullRequestIconCache(store.add(new TestStorageService()))));
-		const delay = getStaggeredPollDelay('microsoft/vscode#346010', 60_000);
-		const polling = model.startPolling();
+	test('keeps the offset when polling again', () =>
+		runWithFakedTimers<void>({ useFakeTimers: true }, async () => {
+			const mockFetcher = new MockPRFetcher();
+			mockFetcher.nextPR = makePR();
+			mockFetcher.nextReviews = [];
+			const model = store.add(
+				new GitHubPullRequestModel(
+					'microsoft',
+					'vscode',
+					346010,
+					mockFetcher as unknown as GitHubPRFetcher,
+					new NullLogService(),
+					new PullRequestIconCache(store.add(new TestStorageService()))
+				)
+			);
+			const delay = getStaggeredPollDelay('microsoft/vscode#346010', 60_000);
+			const polling = model.startPolling();
 
-		await timeout(delay + 1);
-		const afterFirstPoll = mockFetcher.getPullRequestCalls;
-		await timeout(60_000);
-		const beforeSecondPoll = mockFetcher.getPullRequestCalls;
-		await timeout(delay);
-		const afterSecondPoll = mockFetcher.getPullRequestCalls;
-		polling.dispose();
+			await timeout(delay + 1);
+			const afterFirstPoll = mockFetcher.getPullRequestCalls;
+			await timeout(60_000);
+			const beforeSecondPoll = mockFetcher.getPullRequestCalls;
+			await timeout(delay);
+			const afterSecondPoll = mockFetcher.getPullRequestCalls;
+			polling.dispose();
 
-		assert.deepStrictEqual({ delayAbovePlainInterval: delay > 60_500, afterFirstPoll, beforeSecondPoll, afterSecondPoll }, { delayAbovePlainInterval: true, afterFirstPoll: 1, beforeSecondPoll: 1, afterSecondPoll: 2 });
-	}));
+			assert.deepStrictEqual(
+				{ delayAbovePlainInterval: delay > 60_500, afterFirstPoll, beforeSecondPoll, afterSecondPoll },
+				{ delayAbovePlainInterval: true, afterFirstPoll: 1, beforeSecondPoll: 1, afterSecondPoll: 2 }
+			);
+		}));
 
-	test('polling many pull requests does not exceed the request capacity', () => runWithFakedTimers<void>({ useFakeTimers: true, maxTaskCount: 100_000 }, async () => {
-		const fetcher = new CapacityLimitedFetcher();
-		const iconCache = new PullRequestIconCache(store.add(new TestStorageService()));
-		const polling: IDisposable[] = [];
-		for (let i = 0; i < 100; i++) {
-			const model = store.add(new GitHubPullRequestModel('microsoft', 'vscode', 346000 + i, fetcher, new NullLogService(), iconCache));
-			polling.push(model.startPolling(60_000));
-		}
-		await timeout(180_000);
-		polling.forEach(p => p.dispose());
-		await timeout(1_000);
-		assert.strictEqual(fetcher.rejected, 0);
-	}));
+	test('polling many pull requests does not exceed the request capacity', () =>
+		runWithFakedTimers<void>({ useFakeTimers: true, maxTaskCount: 100_000 }, async () => {
+			const fetcher = new CapacityLimitedFetcher();
+			const iconCache = new PullRequestIconCache(store.add(new TestStorageService()));
+			const polling: IDisposable[] = [];
+			for (let i = 0; i < 100; i++) {
+				const model = store.add(new GitHubPullRequestModel('microsoft', 'vscode', 346000 + i, fetcher, new NullLogService(), iconCache));
+				polling.push(model.startPolling(60_000));
+			}
+			await timeout(180_000);
+			polling.forEach(p => p.dispose());
+			await timeout(1_000);
+			assert.strictEqual(fetcher.rejected, 0);
+		}));
 });

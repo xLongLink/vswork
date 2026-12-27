@@ -18,7 +18,12 @@ import { ChatContextKeys } from '../../../../../workbench/contrib/chat/common/ac
 import { findOnboardingTarget, markOnboardingTarget } from '../../../../../workbench/contrib/onboarding/browser/spotlight/onboardingTarget.js';
 import { IOnboardingScenarioService } from '../../../../../workbench/contrib/onboarding/common/onboardingScenarioService.js';
 import { ChatEntitlement, ChatEntitlementContextKeys, IChatEntitlementService } from '../../../../../workbench/services/chat/common/chatEntitlementService.js';
-import { createSessionsPartTestHarness, createTestActiveSession, getSessionPickerVisibility, renderTestPanes } from '../../../../test/browser/sessionViewTestUtils.js';
+import {
+	createSessionsPartTestHarness,
+	createTestActiveSession,
+	getSessionPickerVisibility,
+	renderTestPanes
+} from '../../../../test/browser/sessionViewTestUtils.js';
 import { NewSessionViewTourTrigger } from '../../browser/newSessionViewTourTrigger.js';
 import { createNewSessionViewTour } from '../../browser/tours/newSessionViewTour.js';
 import { createNewSessionViewV2Tour, NEW_SESSION_VIEW_V2_TOUR_ID } from '../../browser/tours/newSessionViewV2Tour.js';
@@ -34,31 +39,39 @@ suite('NewSessionViewTourTrigger', () => {
 		const { content, configurationService, contextKeyService } = fixture;
 		const initialRestoreComplete = observableValue('initialRestoreComplete', options.restored ?? true);
 		const activeSession = observableValue<ITestSessionWithChat | undefined>('activeSession', undefined);
-		const sessionsService = new class extends mock<ISessionsService>() {
+		const sessionsService = new (class extends mock<ISessionsService>() {
 			readonly activeSession = activeSession;
 			override readonly initialRestoreComplete = initialRestoreComplete;
-		}();
+		})();
 		const entitlement = observableValue('entitlement', options.entitlement ?? ChatEntitlement.Available);
-		const entitlementService = new class extends mock<IChatEntitlementService>() {
+		const entitlementService = new (class extends mock<IChatEntitlementService>() {
 			override readonly onDidChangeEntitlement = Event.None;
 			override readonly entitlementObs = entitlement;
-			override get entitlement(): ChatEntitlement { return entitlement.get(); }
-		}();
-		const onboardingService = new class extends mock<IOnboardingScenarioService>() {
-			override hasBeenShown(): boolean { return options.shown ?? false; }
-		}();
+			override get entitlement(): ChatEntitlement {
+				return entitlement.get();
+			}
+		})();
+		const onboardingService = new (class extends mock<IOnboardingScenarioService>() {
+			override hasBeenShown(): boolean {
+				return options.shown ?? false;
+			}
+		})();
 		const storageService = disposables.add(new InMemoryStorageService());
 		storageService.store(TOTAL_SESSIONS_KEY, options.requestsSent ?? 0, StorageScope.APPLICATION, StorageTarget.MACHINE);
-		const triggers = [NEW_SESSION_VIEW_V2_TOUR_ID, NEW_SESSION_VIEW_V3_TOUR_ID].map(id => disposables.add(new NewSessionViewTourTrigger(
-			id,
-			onboardingService,
-			sessionsService,
-			sessionsService.activeSession,
-			storageService,
-			configurationService,
-			contextKeyService,
-			entitlementService,
-		)));
+		const triggers = [NEW_SESSION_VIEW_V2_TOUR_ID, NEW_SESSION_VIEW_V3_TOUR_ID].map(id =>
+			disposables.add(
+				new NewSessionViewTourTrigger(
+					id,
+					onboardingService,
+					sessionsService,
+					sessionsService.activeSession,
+					storageService,
+					configurationService,
+					contextKeyService,
+					entitlementService
+				)
+			)
+		);
 		const open = (visible: readonly (ITestSessionWithChat | undefined)[], active: ITestSessionWithChat | undefined) => {
 			activeSession.set(active, undefined);
 			renderTestPanes(content, visible, active);
@@ -103,23 +116,26 @@ suite('NewSessionViewTourTrigger', () => {
 		const afterRender = { signals: signals(), workspaceSteps: workspaceSteps() };
 		SessionHasWorkspaceContext.bindTo(contextKeyService).set(true);
 
-		assert.deepStrictEqual({
-			scenarioEligible,
-			beforeRender,
-			afterRender,
-			visibleTarget: findOnboardingTarget(mainWindow, v2Workspace.targetId) === target,
-			global: getSessionPickerVisibility(contextKeyService),
-			local: getSessionPickerVisibility(contextKeyService, content.getSessionView(undefined)!.element),
-			afterWorkspaceSelection: workspaceSteps(),
-		}, {
-			scenarioEligible: [true, true],
-			beforeRender: { signals: [false, false], workspaceSteps: [false, false] },
-			afterRender: { signals: [true, true], workspaceSteps: [true, true] },
-			visibleTarget: true,
-			global: { ...noSessionPickerVisibility, workspace: true },
-			local: { ...noSessionPickerVisibility, workspace: true },
-			afterWorkspaceSelection: [false, false],
-		});
+		assert.deepStrictEqual(
+			{
+				scenarioEligible,
+				beforeRender,
+				afterRender,
+				visibleTarget: findOnboardingTarget(mainWindow, v2Workspace.targetId) === target,
+				global: getSessionPickerVisibility(contextKeyService),
+				local: getSessionPickerVisibility(contextKeyService, content.getSessionView(undefined)!.element),
+				afterWorkspaceSelection: workspaceSteps()
+			},
+			{
+				scenarioEligible: [true, true],
+				beforeRender: { signals: [false, false], workspaceSteps: [false, false] },
+				afterRender: { signals: [true, true], workspaceSteps: [true, true] },
+				visibleTarget: true,
+				global: { ...noSessionPickerVisibility, workspace: true },
+				local: { ...noSessionPickerVisibility, workspace: true },
+				afterWorkspaceSelection: [false, false]
+			}
+		);
 	});
 
 	test('inactive and hidden composers cannot trigger either tour, and all picker steps follow the active view', () => {
@@ -138,14 +154,18 @@ suite('NewSessionViewTourTrigger', () => {
 		const hidden = { signals: signals(), steps: eligibleSteps() };
 		part.setContentVisible(true);
 
-		assert.deepStrictEqual({
-			inactive, hidden,
-			active: { signals: signals(), steps: eligibleSteps() },
-		}, {
-			inactive: { signals: [false, false], steps: [false, false, false] },
-			hidden: { signals: [false, false], steps: [false, false, false] },
-			active: { signals: [true, true], steps: [true, true, true] },
-		});
+		assert.deepStrictEqual(
+			{
+				inactive,
+				hidden,
+				active: { signals: signals(), steps: eligibleSteps() }
+			},
+			{
+				inactive: { signals: [false, false], steps: [false, false, false] },
+				hidden: { signals: [false, false], steps: [false, false, false] },
+				active: { signals: [true, true], steps: [true, true, true] }
+			}
+		);
 	});
 
 	test('remains eligible at the one-session threshold', () => {

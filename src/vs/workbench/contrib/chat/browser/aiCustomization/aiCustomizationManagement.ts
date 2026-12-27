@@ -27,7 +27,12 @@ export const DELETE_AI_CUSTOMIZATION_ID = 'aiCustomizationManagement.delete';
 
 export function assertAICustomizationManagementSupported(layoutService: IWorkbenchLayoutService): void {
 	if (isPhoneLayout(layoutService)) {
-		throw new Error(localize('customizationsUnavailableOnPhone', "Customization management is not available in the phone layout. Use a desktop window to manage customizations."));
+		throw new Error(
+			localize(
+				'customizationsUnavailableOnPhone',
+				'Customization management is not available in the phone layout. Use a desktop window to manage customizations.'
+			)
+		);
 	}
 }
 
@@ -35,30 +40,41 @@ export type AICustomizationManagementOpenEditorTarget =
 	| AICustomizationManagementSection
 	| { readonly widget: IChatWidget }
 	| {
-		readonly section?: AICustomizationManagementSection;
-		readonly sessionType?: string;
-		readonly sessionResource?: URI;
-		readonly revealUri?: URI;
-		readonly showDiscover?: boolean;
-		readonly showPluginMarketplaces?: boolean;
-		readonly searchQuery?: string;
-		readonly migration?: boolean;
-		readonly migrationCategory?: CustomizationMigrationCategoryId;
-		readonly migrationHint?: ICustomizationMigrationHint;
-	}
+			readonly section?: AICustomizationManagementSection;
+			readonly sessionType?: string;
+			readonly sessionResource?: URI;
+			readonly revealUri?: URI;
+			readonly showDiscover?: boolean;
+			readonly showPluginMarketplaces?: boolean;
+			readonly searchQuery?: string;
+			readonly migration?: boolean;
+			readonly migrationCategory?: CustomizationMigrationCategoryId;
+			readonly migrationHint?: ICustomizationMigrationHint;
+	  }
 	| IChatViewTitleActionContext;
 
 export function resolveAICustomizationManagementOpenEditorTarget(
 	target: AICustomizationManagementOpenEditorTarget | undefined,
 	pendingSessionType: string | undefined,
 	chatSessionResource: URI | undefined,
-	getSessionResourceForHarness: (sessionType: string) => URI,
-): { readonly section?: AICustomizationManagementSection; readonly revealUri?: URI; readonly sessionResource?: URI; readonly hasExplicitSessionResource: boolean; readonly showDiscover?: boolean; readonly showPluginMarketplaces?: boolean; readonly searchQuery?: string; readonly migration?: boolean; readonly migrationCategory?: CustomizationMigrationCategoryId; readonly migrationHint?: ICustomizationMigrationHint } {
+	getSessionResourceForHarness: (sessionType: string) => URI
+): {
+	readonly section?: AICustomizationManagementSection;
+	readonly revealUri?: URI;
+	readonly sessionResource?: URI;
+	readonly hasExplicitSessionResource: boolean;
+	readonly showDiscover?: boolean;
+	readonly showPluginMarketplaces?: boolean;
+	readonly searchQuery?: string;
+	readonly migration?: boolean;
+	readonly migrationCategory?: CustomizationMigrationCategoryId;
+	readonly migrationHint?: ICustomizationMigrationHint;
+} {
 	if (target && typeof target === 'object' && hasKey(target, { widget: true })) {
 		const pendingTarget = target.widget.input.pendingDelegationTarget;
 		return {
 			sessionResource: pendingTarget ? getSessionResourceForHarness(pendingTarget) : target.widget.viewModel?.sessionResource,
-			hasExplicitSessionResource: true,
+			hasExplicitSessionResource: true
 		};
 	}
 	if (isChatViewTitleActionContext(target)) {
@@ -78,7 +94,7 @@ export function resolveAICustomizationManagementOpenEditorTarget(
 		migrationCategory: options?.migrationCategory,
 		migrationHint: options?.migrationHint,
 		sessionResource: explicitSessionResource ?? (sessionType ? getSessionResourceForHarness(sessionType) : chatSessionResource),
-		hasExplicitSessionResource: explicitSessionResource !== undefined,
+		hasExplicitSessionResource: explicitSessionResource !== undefined
 	};
 }
 
@@ -114,7 +130,7 @@ export const AI_CUSTOMIZATION_MANAGEMENT_EDITOR_INPUT_ID = 'workbench.input.aiCu
 export const CONTEXT_AI_CUSTOMIZATION_MANAGEMENT_EDITOR = new RawContextKey<boolean>(
 	'aiCustomizationManagementEditorFocused',
 	false,
-	localize('aiCustomizationManagementEditorFocused', "Whether the Agent Customizations editor is focused")
+	localize('aiCustomizationManagementEditorFocused', 'Whether the Agent Customizations editor is focused')
 );
 
 /**
@@ -123,7 +139,7 @@ export const CONTEXT_AI_CUSTOMIZATION_MANAGEMENT_EDITOR = new RawContextKey<bool
 export const CONTEXT_AI_CUSTOMIZATION_MANAGEMENT_SECTION = new RawContextKey<string>(
 	'chatCustomizationSection',
 	AICustomizationManagementSection.Agents,
-	localize('chatCustomizationSection', "The currently selected section in the Agent Customizations editor")
+	localize('chatCustomizationSection', 'The currently selected section in the Agent Customizations editor')
 );
 
 /**
@@ -133,7 +149,7 @@ export const CONTEXT_AI_CUSTOMIZATION_MANAGEMENT_SECTION = new RawContextKey<str
 export const CONTEXT_AI_CUSTOMIZATION_MANAGEMENT_HARNESS = new RawContextKey<string>(
 	'chatCustomizationSessionType',
 	'',
-	localize('chatCustomizationSessionType', "The active harness (session type) in the Agent Customizations editor")
+	localize('chatCustomizationSessionType', 'The active harness (session type) in the Agent Customizations editor')
 );
 
 /**
@@ -153,9 +169,7 @@ export const AICustomizationManagementItemMenuId = MenuId.for('AICustomizationMa
 export const AICustomizationManagementSyntheticItemMenuId = MenuId.for('AICustomizationManagementEditorSyntheticItem');
 
 export function getAICustomizationManagementItemMenuId(uri: URI): MenuId {
-	return hasReadableCustomizationContent(uri)
-		? AICustomizationManagementItemMenuId
-		: AICustomizationManagementSyntheticItemMenuId;
+	return hasReadableCustomizationContent(uri) ? AICustomizationManagementItemMenuId : AICustomizationManagementSyntheticItemMenuId;
 }
 
 /**

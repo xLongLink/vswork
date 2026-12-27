@@ -42,7 +42,7 @@ export namespace parse {
 	export const sha = refine(
 		string,
 		value => (value.length === 40 || value.length === 64) && !/[^a-f0-9]/.test(value),
-		'Expected a 40- or 64-character lowercase hexadecimal Git SHA',
+		'Expected a 40- or 64-character lowercase hexadecimal Git SHA'
 	);
 
 	const dateTimePattern = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/;
@@ -51,7 +51,7 @@ export namespace parse {
 	export const dateTime = refine(
 		string,
 		value => dateTimePattern.test(value) && Number.isFinite(Date.parse(value)),
-		'Expected a date-time in RFC 3339 format',
+		'Expected a date-time in RFC 3339 format'
 	);
 
 	/** Reads a boolean without coercing other values. */
@@ -259,12 +259,12 @@ export namespace parse {
 	/** Uses the supplied default only for an omitted property. */
 	export function optional<T>(parser: Parser<T>, defaultValue: NoInfer<T>): Parser<T>;
 	export function optional<T>(parser: Parser<T>, defaultValue?: T): Parser<T | undefined> {
-		return value => value === undefined ? defaultValue : parser(value);
+		return value => (value === undefined ? defaultValue : parser(value));
 	}
 
 	/** Allows an explicit null without accepting a missing property. */
 	export function nullable<T>(parser: Parser<T>): Parser<T | null> {
-		return value => value === null ? null : parser(value);
+		return value => (value === null ? null : parser(value));
 	}
 
 	/**
@@ -285,7 +285,7 @@ export namespace parse {
 
 	/** Checks for JSON scalars, excluding non-finite numbers. */
 	function isJsonPrimitive(value: unknown): value is string | number | boolean | null {
-		return value === null || typeof value === 'string' || typeof value === 'boolean' || typeof value === 'number' && Number.isFinite(value);
+		return value === null || typeof value === 'string' || typeof value === 'boolean' || (typeof value === 'number' && Number.isFinite(value));
 	}
 
 	/** Validates every entry of a plain array, rejecting holes and array subclasses, and returns it without copying. */

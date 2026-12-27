@@ -50,7 +50,7 @@ function mockConfigService(configValues: Record<string, unknown>): IConfiguratio
 				return configValues[key];
 			}
 			assert.fail(`Unsupported configuration key '${key}'.`);
-		},
+		}
 	});
 }
 
@@ -60,14 +60,13 @@ function mockConfigService(configValues: Record<string, unknown>): IConfiguratio
 function mockWorkspaceService(folders: IWorkspaceFolder[]): IWorkspaceContextService {
 	return mockService<IWorkspaceContextService>({
 		getWorkspace(): IWorkspace {
-			return new class extends mock<IWorkspace>() {
+			return new (class extends mock<IWorkspace>() {
 				override folders = folders;
-			};
+			})();
 		},
 		getWorkspaceFolder(): IWorkspaceFolder | null {
 			return null;
 		}
-
 	});
 }
 
@@ -95,11 +94,11 @@ suite('PromptFilesLocator', () => {
 	const setWorkspaceFolders = (paths: string[]) => {
 		const workspaceFolders = paths.map((path, index) => {
 			const uri = URI.file(path);
-			return new class extends mock<IWorkspaceFolder>() {
+			return new (class extends mock<IWorkspaceFolder>() {
 				override uri = uri;
 				override name = basename(uri);
 				override index = index;
-			};
+			})();
 		});
 		instantiationService.stub(IWorkspaceContextService, mockWorkspaceService(workspaceFolders));
 	};
@@ -124,7 +123,7 @@ suite('PromptFilesLocator', () => {
 			'explorer.excludeGitIgnore': false,
 			'files.exclude': {},
 			'search.exclude': {},
-			[PromptsConfig.USE_CUSTOMIZATIONS_IN_PARENT_REPOS]: false,
+			[PromptsConfig.USE_CUSTOMIZATIONS_IN_PARENT_REPOS]: false
 		});
 		instantiationService.stub(IConfigurationService, mockConfigService(configValues));
 
@@ -147,8 +146,7 @@ suite('PromptFilesLocator', () => {
 								await findFilesInLocation(child.resource, results);
 							}
 						}
-					} catch (error) {
-					}
+					} catch (error) {}
 					return results;
 				};
 				const results: IFileMatch[] = [];
@@ -185,43 +183,28 @@ suite('PromptFilesLocator', () => {
 				await mockFiles(fileService, []);
 				const locator = instantiationService.createInstance(PromptFilesLocator);
 
-				assertOutcome(
-					await locator.listFiles(PromptsType.prompt, PromptsStorage.local, CancellationToken.None),
-					[],
-					'No prompts must be found.',
-				);
+				assertOutcome(await locator.listFiles(PromptsType.prompt, PromptsStorage.local, CancellationToken.None), [], 'No prompts must be found.');
 			});
 
 			testT('object config value', async () => {
 				setLocations({
 					'/Users/legomushroom/repos/prompts/': true,
-					'/tmp/prompts/': false,
+					'/tmp/prompts/': false
 				});
 				setWorkspaceFolders(EMPTY_WORKSPACE);
 				await mockFiles(fileService, []);
 				const locator = instantiationService.createInstance(PromptFilesLocator);
 
-				assertOutcome(
-					await locator.listFiles(PromptsType.prompt, PromptsStorage.local, CancellationToken.None),
-					[],
-					'No prompts must be found.',
-				);
+				assertOutcome(await locator.listFiles(PromptsType.prompt, PromptsStorage.local, CancellationToken.None), [], 'No prompts must be found.');
 			});
 
 			testT('array config value', async () => {
-				setLocations([
-					'relative/path/to/prompts/',
-					'/abs/path',
-				]);
+				setLocations(['relative/path/to/prompts/', '/abs/path']);
 				setWorkspaceFolders(EMPTY_WORKSPACE);
 				await mockFiles(fileService, []);
 				const locator = instantiationService.createInstance(PromptFilesLocator);
 
-				assertOutcome(
-					await locator.listFiles(PromptsType.prompt, PromptsStorage.local, CancellationToken.None),
-					[],
-					'No prompts must be found.',
-				);
+				assertOutcome(await locator.listFiles(PromptsType.prompt, PromptsStorage.local, CancellationToken.None), [], 'No prompts must be found.');
 			});
 
 			testT('null config value', async () => {
@@ -230,11 +213,7 @@ suite('PromptFilesLocator', () => {
 				await mockFiles(fileService, []);
 				const locator = instantiationService.createInstance(PromptFilesLocator);
 
-				assertOutcome(
-					await locator.listFiles(PromptsType.prompt, PromptsStorage.local, CancellationToken.None),
-					[],
-					'No prompts must be found.',
-				);
+				assertOutcome(await locator.listFiles(PromptsType.prompt, PromptsStorage.local, CancellationToken.None), [], 'No prompts must be found.');
 			});
 
 			testT('string config value', async () => {
@@ -243,11 +222,7 @@ suite('PromptFilesLocator', () => {
 				await mockFiles(fileService, []);
 				const locator = instantiationService.createInstance(PromptFilesLocator);
 
-				assertOutcome(
-					await locator.listFiles(PromptsType.prompt, PromptsStorage.local, CancellationToken.None),
-					[],
-					'No prompts must be found.',
-				);
+				assertOutcome(await locator.listFiles(PromptsType.prompt, PromptsStorage.local, CancellationToken.None), [], 'No prompts must be found.');
 			});
 		});
 
@@ -257,26 +232,26 @@ suite('PromptFilesLocator', () => {
 					'/Users/legomushroom/repos/prompts': true,
 					'/tmp/prompts/': true,
 					'/absolute/path/prompts': false,
-					'.copilot/prompts': true,
+					'.copilot/prompts': true
 				});
 				setWorkspaceFolders(EMPTY_WORKSPACE);
 				await mockFiles(fileService, [
 					{
 						path: '/Users/legomushroom/repos/prompts/test.prompt.md',
-						contents: ['Hello, World!'],
+						contents: ['Hello, World!']
 					},
 					{
 						path: '/Users/legomushroom/repos/prompts/refactor-tests.prompt.md',
-						contents: ['some file content goes here'],
+						contents: ['some file content goes here']
 					},
 					{
 						path: '/tmp/prompts/translate.to-rust.prompt.md',
-						contents: ['some more random file contents'],
+						contents: ['some more random file contents']
 					},
 					{
 						path: '/absolute/path/prompts/some-prompt-file.prompt.md',
-						contents: ['hey hey hey'],
-					},
+						contents: ['hey hey hey']
+					}
 				]);
 				const locator = instantiationService.createInstance(PromptFilesLocator);
 
@@ -287,7 +262,7 @@ suite('PromptFilesLocator', () => {
 						'/Users/legomushroom/repos/prompts/refactor-tests.prompt.md',
 						'/tmp/prompts/translate.to-rust.prompt.md'
 					],
-					'Must find correct prompts.',
+					'Must find correct prompts.'
 				);
 			});
 
@@ -309,7 +284,7 @@ suite('PromptFilesLocator', () => {
 						'/Users/legomushroom/repos/vscode/deps/text/**',
 						'/Users/legomushroom/repos/vscode/deps/text/**/*',
 						'/Users/legomushroom/repos/vscode/deps/text/**/*.md',
-						'/Users/legomushroom/repos/vscode/deps/text/**/*.prompt.md',
+						'/Users/legomushroom/repos/vscode/deps/text/**/*.prompt.md'
 					];
 
 					for (const setting of settings) {
@@ -318,24 +293,24 @@ suite('PromptFilesLocator', () => {
 						await mockFiles(fileService, [
 							{
 								path: '/Users/legomushroom/repos/vscode/deps/text/my.prompt.md',
-								contents: ['oh hi, bot!'],
+								contents: ['oh hi, bot!']
 							},
 							{
 								path: '/Users/legomushroom/repos/vscode/deps/text/nested/specific.prompt.md',
-								contents: ['oh hi, bot!'],
+								contents: ['oh hi, bot!']
 							},
 							{
 								path: '/Users/legomushroom/repos/vscode/deps/text/nested/unspecific1.prompt.md',
-								contents: ['oh hi, robot!'],
+								contents: ['oh hi, robot!']
 							},
 							{
 								path: '/Users/legomushroom/repos/vscode/deps/text/nested/unspecific2.prompt.md',
-								contents: ['oh hi, rabot!'],
+								contents: ['oh hi, rabot!']
 							},
 							{
 								path: '/Users/legomushroom/repos/vscode/deps/text/nested/readme.md',
-								contents: ['non prompt file'],
-							},
+								contents: ['non prompt file']
+							}
 						]);
 						const locator = instantiationService.createInstance(PromptFilesLocator);
 
@@ -345,103 +320,59 @@ suite('PromptFilesLocator', () => {
 								'/Users/legomushroom/repos/vscode/deps/text/my.prompt.md',
 								'/Users/legomushroom/repos/vscode/deps/text/nested/specific.prompt.md',
 								'/Users/legomushroom/repos/vscode/deps/text/nested/unspecific1.prompt.md',
-								'/Users/legomushroom/repos/vscode/deps/text/nested/unspecific2.prompt.md',
+								'/Users/legomushroom/repos/vscode/deps/text/nested/unspecific2.prompt.md'
 							],
-							'Must find correct prompts.',
+							'Must find correct prompts.'
 						);
 					}
 				});
 
 				testT(`specific`, async () => {
 					const testSettings = [
-						[
-							'/Users/legomushroom/repos/vscode/**/*specific*',
-						],
-						[
-							'/Users/legomushroom/repos/vscode/**/*specific*.prompt.md',
-						],
-						[
-							'/Users/legomushroom/repos/vscode/**/*specific*.md',
-						],
+						['/Users/legomushroom/repos/vscode/**/*specific*'],
+						['/Users/legomushroom/repos/vscode/**/*specific*.prompt.md'],
+						['/Users/legomushroom/repos/vscode/**/*specific*.md'],
 						[
 							'/Users/legomushroom/repos/vscode/**/specific*',
 							'/Users/legomushroom/repos/vscode/**/unspecific1.prompt.md',
-							'/Users/legomushroom/repos/vscode/**/unspecific2.prompt.md',
+							'/Users/legomushroom/repos/vscode/**/unspecific2.prompt.md'
 						],
-						[
-							'/Users/legomushroom/repos/vscode/**/specific.prompt.md',
-							'/Users/legomushroom/repos/vscode/**/unspecific*.prompt.md',
-						],
-						[
-							'/Users/legomushroom/repos/vscode/**/nested/specific.prompt.md',
-							'/Users/legomushroom/repos/vscode/**/nested/unspecific*.prompt.md',
-						],
-						[
-							'/Users/legomushroom/repos/vscode/**/nested/*specific*',
-						],
-						[
-							'/Users/legomushroom/repos/vscode/**/*spec*.prompt.md',
-						],
-						[
-							'/Users/legomushroom/repos/vscode/**/*spec*',
-						],
-						[
-							'/Users/legomushroom/repos/vscode/**/*spec*.md',
-						],
-						[
-							'/Users/legomushroom/repos/vscode/**/deps/**/*spec*.md',
-						],
-						[
-							'/Users/legomushroom/repos/vscode/**/text/**/*spec*.md',
-						],
-						[
-							'/Users/legomushroom/repos/vscode/deps/text/nested/*spec*',
-						],
-						[
-							'/Users/legomushroom/repos/vscode/deps/text/nested/*specific*',
-						],
-						[
-							'/Users/legomushroom/repos/vscode/deps/**/*specific*',
-						],
-						[
-							'/Users/legomushroom/repos/vscode/deps/**/specific*',
-							'/Users/legomushroom/repos/vscode/deps/**/unspecific*.prompt.md',
-						],
-						[
-							'/Users/legomushroom/repos/vscode/deps/**/specific*.md',
-							'/Users/legomushroom/repos/vscode/deps/**/unspecific*.md',
-						],
+						['/Users/legomushroom/repos/vscode/**/specific.prompt.md', '/Users/legomushroom/repos/vscode/**/unspecific*.prompt.md'],
+						['/Users/legomushroom/repos/vscode/**/nested/specific.prompt.md', '/Users/legomushroom/repos/vscode/**/nested/unspecific*.prompt.md'],
+						['/Users/legomushroom/repos/vscode/**/nested/*specific*'],
+						['/Users/legomushroom/repos/vscode/**/*spec*.prompt.md'],
+						['/Users/legomushroom/repos/vscode/**/*spec*'],
+						['/Users/legomushroom/repos/vscode/**/*spec*.md'],
+						['/Users/legomushroom/repos/vscode/**/deps/**/*spec*.md'],
+						['/Users/legomushroom/repos/vscode/**/text/**/*spec*.md'],
+						['/Users/legomushroom/repos/vscode/deps/text/nested/*spec*'],
+						['/Users/legomushroom/repos/vscode/deps/text/nested/*specific*'],
+						['/Users/legomushroom/repos/vscode/deps/**/*specific*'],
+						['/Users/legomushroom/repos/vscode/deps/**/specific*', '/Users/legomushroom/repos/vscode/deps/**/unspecific*.prompt.md'],
+						['/Users/legomushroom/repos/vscode/deps/**/specific*.md', '/Users/legomushroom/repos/vscode/deps/**/unspecific*.md'],
 						[
 							'/Users/legomushroom/repos/vscode/deps/**/specific.prompt.md',
 							'/Users/legomushroom/repos/vscode/deps/**/unspecific1.prompt.md',
-							'/Users/legomushroom/repos/vscode/deps/**/unspecific2.prompt.md',
+							'/Users/legomushroom/repos/vscode/deps/**/unspecific2.prompt.md'
 						],
 						[
 							'/Users/legomushroom/repos/vscode/deps/**/specific.prompt.md',
 							'/Users/legomushroom/repos/vscode/deps/**/unspecific1*.md',
-							'/Users/legomushroom/repos/vscode/deps/**/unspecific2*.md',
+							'/Users/legomushroom/repos/vscode/deps/**/unspecific2*.md'
 						],
-						[
-							'/Users/legomushroom/repos/vscode/deps/text/**/*specific*',
-						],
-						[
-							'/Users/legomushroom/repos/vscode/deps/text/**/specific*',
-							'/Users/legomushroom/repos/vscode/deps/text/**/unspecific*.prompt.md',
-						],
-						[
-							'/Users/legomushroom/repos/vscode/deps/text/**/specific*.md',
-							'/Users/legomushroom/repos/vscode/deps/text/**/unspecific*.md',
-						],
+						['/Users/legomushroom/repos/vscode/deps/text/**/*specific*'],
+						['/Users/legomushroom/repos/vscode/deps/text/**/specific*', '/Users/legomushroom/repos/vscode/deps/text/**/unspecific*.prompt.md'],
+						['/Users/legomushroom/repos/vscode/deps/text/**/specific*.md', '/Users/legomushroom/repos/vscode/deps/text/**/unspecific*.md'],
 						[
 							'/Users/legomushroom/repos/vscode/deps/text/**/specific.prompt.md',
 							'/Users/legomushroom/repos/vscode/deps/text/**/unspecific1.prompt.md',
-							'/Users/legomushroom/repos/vscode/deps/text/**/unspecific2.prompt.md',
+							'/Users/legomushroom/repos/vscode/deps/text/**/unspecific2.prompt.md'
 						],
 						[
 							'/Users/legomushroom/repos/vscode/deps/text/**/specific.prompt.md',
 							'/Users/legomushroom/repos/vscode/deps/text/**/unspecific1*.md',
-							'/Users/legomushroom/repos/vscode/deps/text/**/unspecific2*.md',
-						],
+							'/Users/legomushroom/repos/vscode/deps/text/**/unspecific2*.md'
+						]
 					];
 
 					for (const settings of testSettings) {
@@ -455,28 +386,28 @@ suite('PromptFilesLocator', () => {
 						await mockFiles(fileService, [
 							{
 								path: '/Users/legomushroom/repos/vscode/deps/text/my.prompt.md',
-								contents: ['oh hi, bot!'],
+								contents: ['oh hi, bot!']
 							},
 							{
 								path: '/Users/legomushroom/repos/vscode/deps/text/nested/default.prompt.md',
-								contents: ['oh hi, bot!'],
+								contents: ['oh hi, bot!']
 							},
 							{
 								path: '/Users/legomushroom/repos/vscode/deps/text/nested/specific.prompt.md',
-								contents: ['oh hi, bot!'],
+								contents: ['oh hi, bot!']
 							},
 							{
 								path: '/Users/legomushroom/repos/vscode/deps/text/nested/unspecific1.prompt.md',
-								contents: ['oh hi, robot!'],
+								contents: ['oh hi, robot!']
 							},
 							{
 								path: '/Users/legomushroom/repos/vscode/deps/text/nested/unspecific2.prompt.md',
-								contents: ['oh hi, rawbot!'],
+								contents: ['oh hi, rawbot!']
 							},
 							{
 								path: '/Users/legomushroom/repos/vscode/deps/text/nested/readme.md',
-								contents: ['non prompt file'],
-							},
+								contents: ['non prompt file']
+							}
 						]);
 						const locator = instantiationService.createInstance(PromptFilesLocator);
 
@@ -485,9 +416,9 @@ suite('PromptFilesLocator', () => {
 							[
 								'/Users/legomushroom/repos/vscode/deps/text/nested/specific.prompt.md',
 								'/Users/legomushroom/repos/vscode/deps/text/nested/unspecific1.prompt.md',
-								'/Users/legomushroom/repos/vscode/deps/text/nested/unspecific2.prompt.md',
+								'/Users/legomushroom/repos/vscode/deps/text/nested/unspecific2.prompt.md'
 							],
-							'Must find correct prompts.',
+							'Must find correct prompts.'
 						);
 					}
 				});
@@ -515,7 +446,7 @@ suite('PromptFilesLocator', () => {
 						'deps/text/**',
 						'deps/text/**/*',
 						'deps/text/**/*.md',
-						'deps/text/**/*.prompt.md',
+						'deps/text/**/*.prompt.md'
 					];
 
 					for (const setting of testSettings) {
@@ -524,24 +455,24 @@ suite('PromptFilesLocator', () => {
 						await mockFiles(fileService, [
 							{
 								path: '/Users/legomushroom/repos/vscode/deps/text/my.prompt.md',
-								contents: ['oh hi, bot!'],
+								contents: ['oh hi, bot!']
 							},
 							{
 								path: '/Users/legomushroom/repos/vscode/deps/text/nested/specific.prompt.md',
-								contents: ['oh hi, bot!'],
+								contents: ['oh hi, bot!']
 							},
 							{
 								path: '/Users/legomushroom/repos/vscode/deps/text/nested/unspecific1.prompt.md',
-								contents: ['oh hi, robot!'],
+								contents: ['oh hi, robot!']
 							},
 							{
 								path: '/Users/legomushroom/repos/vscode/deps/text/nested/unspecific2.prompt.md',
-								contents: ['oh hi, rabot!'],
+								contents: ['oh hi, rabot!']
 							},
 							{
 								path: '/Users/legomushroom/repos/vscode/deps/text/nested/readme.md',
-								contents: ['non prompt file'],
-							},
+								contents: ['non prompt file']
+							}
 						]);
 						const locator = instantiationService.createInstance(PromptFilesLocator);
 
@@ -551,104 +482,39 @@ suite('PromptFilesLocator', () => {
 								'/Users/legomushroom/repos/vscode/deps/text/my.prompt.md',
 								'/Users/legomushroom/repos/vscode/deps/text/nested/specific.prompt.md',
 								'/Users/legomushroom/repos/vscode/deps/text/nested/unspecific1.prompt.md',
-								'/Users/legomushroom/repos/vscode/deps/text/nested/unspecific2.prompt.md',
+								'/Users/legomushroom/repos/vscode/deps/text/nested/unspecific2.prompt.md'
 							],
-							'Must find correct prompts.',
+							'Must find correct prompts.'
 						);
-
 					}
 				});
 
 				testT(`specific`, async () => {
 					const testSettings = [
-						[
-							'**/*specific*',
-						],
-						[
-							'**/*specific*.prompt.md',
-						],
-						[
-							'**/*specific*.md',
-						],
-						[
-							'**/specific*',
-							'**/unspecific1.prompt.md',
-							'**/unspecific2.prompt.md',
-						],
-						[
-							'**/specific.prompt.md',
-							'**/unspecific*.prompt.md',
-						],
-						[
-							'**/nested/specific.prompt.md',
-							'**/nested/unspecific*.prompt.md',
-						],
-						[
-							'**/nested/*specific*',
-						],
-						[
-							'**/*spec*.prompt.md',
-						],
-						[
-							'**/*spec*',
-						],
-						[
-							'**/*spec*.md',
-						],
-						[
-							'**/deps/**/*spec*.md',
-						],
-						[
-							'**/text/**/*spec*.md',
-						],
-						[
-							'deps/text/nested/*spec*',
-						],
-						[
-							'deps/text/nested/*specific*',
-						],
-						[
-							'deps/**/*specific*',
-						],
-						[
-							'deps/**/specific*',
-							'deps/**/unspecific*.prompt.md',
-						],
-						[
-							'deps/**/specific*.md',
-							'deps/**/unspecific*.md',
-						],
-						[
-							'deps/**/specific.prompt.md',
-							'deps/**/unspecific1.prompt.md',
-							'deps/**/unspecific2.prompt.md',
-						],
-						[
-							'deps/**/specific.prompt.md',
-							'deps/**/unspecific1*.md',
-							'deps/**/unspecific2*.md',
-						],
-						[
-							'deps/text/**/*specific*',
-						],
-						[
-							'deps/text/**/specific*',
-							'deps/text/**/unspecific*.prompt.md',
-						],
-						[
-							'deps/text/**/specific*.md',
-							'deps/text/**/unspecific*.md',
-						],
-						[
-							'deps/text/**/specific.prompt.md',
-							'deps/text/**/unspecific1.prompt.md',
-							'deps/text/**/unspecific2.prompt.md',
-						],
-						[
-							'deps/text/**/specific.prompt.md',
-							'deps/text/**/unspecific1*.md',
-							'deps/text/**/unspecific2*.md',
-						],
+						['**/*specific*'],
+						['**/*specific*.prompt.md'],
+						['**/*specific*.md'],
+						['**/specific*', '**/unspecific1.prompt.md', '**/unspecific2.prompt.md'],
+						['**/specific.prompt.md', '**/unspecific*.prompt.md'],
+						['**/nested/specific.prompt.md', '**/nested/unspecific*.prompt.md'],
+						['**/nested/*specific*'],
+						['**/*spec*.prompt.md'],
+						['**/*spec*'],
+						['**/*spec*.md'],
+						['**/deps/**/*spec*.md'],
+						['**/text/**/*spec*.md'],
+						['deps/text/nested/*spec*'],
+						['deps/text/nested/*specific*'],
+						['deps/**/*specific*'],
+						['deps/**/specific*', 'deps/**/unspecific*.prompt.md'],
+						['deps/**/specific*.md', 'deps/**/unspecific*.md'],
+						['deps/**/specific.prompt.md', 'deps/**/unspecific1.prompt.md', 'deps/**/unspecific2.prompt.md'],
+						['deps/**/specific.prompt.md', 'deps/**/unspecific1*.md', 'deps/**/unspecific2*.md'],
+						['deps/text/**/*specific*'],
+						['deps/text/**/specific*', 'deps/text/**/unspecific*.prompt.md'],
+						['deps/text/**/specific*.md', 'deps/text/**/unspecific*.md'],
+						['deps/text/**/specific.prompt.md', 'deps/text/**/unspecific1.prompt.md', 'deps/text/**/unspecific2.prompt.md'],
+						['deps/text/**/specific.prompt.md', 'deps/text/**/unspecific1*.md', 'deps/text/**/unspecific2*.md']
 					];
 
 					for (const settings of testSettings) {
@@ -662,28 +528,28 @@ suite('PromptFilesLocator', () => {
 						await mockFiles(fileService, [
 							{
 								path: '/Users/legomushroom/repos/vscode/deps/text/my.prompt.md',
-								contents: ['oh hi, bot!'],
+								contents: ['oh hi, bot!']
 							},
 							{
 								path: '/Users/legomushroom/repos/vscode/deps/text/nested/default.prompt.md',
-								contents: ['oh hi, bot!'],
+								contents: ['oh hi, bot!']
 							},
 							{
 								path: '/Users/legomushroom/repos/vscode/deps/text/nested/specific.prompt.md',
-								contents: ['oh hi, bot!'],
+								contents: ['oh hi, bot!']
 							},
 							{
 								path: '/Users/legomushroom/repos/vscode/deps/text/nested/unspecific1.prompt.md',
-								contents: ['oh hi, robot!'],
+								contents: ['oh hi, robot!']
 							},
 							{
 								path: '/Users/legomushroom/repos/vscode/deps/text/nested/unspecific2.prompt.md',
-								contents: ['oh hi, rawbot!'],
+								contents: ['oh hi, rawbot!']
 							},
 							{
 								path: '/Users/legomushroom/repos/vscode/deps/text/nested/readme.md',
-								contents: ['non prompt file'],
-							},
+								contents: ['non prompt file']
+							}
 						]);
 						const locator = instantiationService.createInstance(PromptFilesLocator);
 
@@ -692,9 +558,9 @@ suite('PromptFilesLocator', () => {
 							[
 								'/Users/legomushroom/repos/vscode/deps/text/nested/specific.prompt.md',
 								'/Users/legomushroom/repos/vscode/deps/text/nested/unspecific1.prompt.md',
-								'/Users/legomushroom/repos/vscode/deps/text/nested/unspecific2.prompt.md',
+								'/Users/legomushroom/repos/vscode/deps/text/nested/unspecific2.prompt.md'
 							],
-							'Must find correct prompts.',
+							'Must find correct prompts.'
 						);
 					}
 				});
@@ -702,18 +568,18 @@ suite('PromptFilesLocator', () => {
 				testT('glob-like characters in the workspace folder path', async () => {
 					setLocations({
 						'.github/prompts': true,
-						'deps/**/*.prompt.md': true,
+						'deps/**/*.prompt.md': true
 					});
 					setWorkspaceFolders(['/Users/legomushroom/repos/Game [URP] {v2}']);
 					await mockFiles(fileService, [
 						{
 							path: '/Users/legomushroom/repos/Game [URP] {v2}/.github/prompts/default.prompt.md',
-							contents: ['oh hi, bot!'],
+							contents: ['oh hi, bot!']
 						},
 						{
 							path: '/Users/legomushroom/repos/Game [URP] {v2}/deps/text/my.prompt.md',
-							contents: ['oh hi, bot!'],
-						},
+							contents: ['oh hi, bot!']
+						}
 					]);
 					const searchedFolders: string[] = [];
 					const searchService = instantiationService.get(ISearchService);
@@ -727,15 +593,15 @@ suite('PromptFilesLocator', () => {
 					assert.deepStrictEqual(
 						{
 							files: (await locator.listFiles(PromptsType.prompt, PromptsStorage.local, CancellationToken.None)).map(file => file.path),
-							searchedFolders,
+							searchedFolders
 						},
 						{
 							files: [
 								'/Users/legomushroom/repos/Game [URP] {v2}/.github/prompts/default.prompt.md',
-								'/Users/legomushroom/repos/Game [URP] {v2}/deps/text/my.prompt.md',
+								'/Users/legomushroom/repos/Game [URP] {v2}/deps/text/my.prompt.md'
 							],
-							searchedFolders: ['/Users/legomushroom/repos/Game [URP] {v2}/deps'],
-						},
+							searchedFolders: ['/Users/legomushroom/repos/Game [URP] {v2}/deps']
+						}
 					);
 				});
 
@@ -743,18 +609,18 @@ suite('PromptFilesLocator', () => {
 					setLocations({
 						'unused*/../shared/prompts': true,
 						// backslashes are path separators only on Windows
-						...(isWindows ? { 'deps\\*.prompt.md': true } : {}),
+						...(isWindows ? { 'deps\\*.prompt.md': true } : {})
 					});
 					setWorkspaceFolders(['/Users/legomushroom/repos/vscode']);
 					await mockFiles(fileService, [
 						{
 							path: '/Users/legomushroom/repos/vscode/shared/prompts/default.prompt.md',
-							contents: ['oh hi, bot!'],
+							contents: ['oh hi, bot!']
 						},
 						{
 							path: '/Users/legomushroom/repos/vscode/deps/my.prompt.md',
-							contents: ['oh hi, bot!'],
-						},
+							contents: ['oh hi, bot!']
+						}
 					]);
 					const locator = instantiationService.createInstance(PromptFilesLocator);
 
@@ -762,9 +628,9 @@ suite('PromptFilesLocator', () => {
 						await locator.listFiles(PromptsType.prompt, PromptsStorage.local, CancellationToken.None),
 						[
 							'/Users/legomushroom/repos/vscode/shared/prompts/default.prompt.md',
-							...(isWindows ? ['/Users/legomushroom/repos/vscode/deps/my.prompt.md'] : []),
+							...(isWindows ? ['/Users/legomushroom/repos/vscode/deps/my.prompt.md'] : [])
 						],
-						'Must find correct prompts.',
+						'Must find correct prompts.'
 					);
 				});
 			});
@@ -787,34 +653,33 @@ suite('PromptFilesLocator', () => {
 						'/Users/legomushroom/repos/vscode/deps/text/**',
 						'/Users/legomushroom/repos/vscode/deps/text/**/*',
 						'/Users/legomushroom/repos/vscode/deps/text/**/*.md',
-						'/Users/legomushroom/repos/vscode/deps/text/**/*.prompt.md',
+						'/Users/legomushroom/repos/vscode/deps/text/**/*.prompt.md'
 					];
 
 					for (const setting of settings) {
-
 						setLocations({ [setting]: true });
 						setWorkspaceFolders(['/Users/legomushroom/repos/vscode']);
 						await mockFiles(fileService, [
 							{
 								path: '/Users/legomushroom/repos/vscode/deps/text/my.prompt.md',
-								contents: ['oh hi, bot!'],
+								contents: ['oh hi, bot!']
 							},
 							{
 								path: '/Users/legomushroom/repos/vscode/deps/text/nested/specific.prompt.md',
-								contents: ['oh hi, bot!'],
+								contents: ['oh hi, bot!']
 							},
 							{
 								path: '/Users/legomushroom/repos/vscode/deps/text/nested/unspecific1.prompt.md',
-								contents: ['oh hi, robot!'],
+								contents: ['oh hi, robot!']
 							},
 							{
 								path: '/Users/legomushroom/repos/vscode/deps/text/nested/unspecific2.prompt.md',
-								contents: ['oh hi, rabot!'],
+								contents: ['oh hi, rabot!']
 							},
 							{
 								path: '/Users/legomushroom/repos/vscode/deps/text/nested/readme.md',
-								contents: ['non prompt file'],
-							},
+								contents: ['non prompt file']
+							}
 						]);
 						const locator = instantiationService.createInstance(PromptFilesLocator);
 
@@ -824,104 +689,59 @@ suite('PromptFilesLocator', () => {
 								'/Users/legomushroom/repos/vscode/deps/text/my.prompt.md',
 								'/Users/legomushroom/repos/vscode/deps/text/nested/specific.prompt.md',
 								'/Users/legomushroom/repos/vscode/deps/text/nested/unspecific1.prompt.md',
-								'/Users/legomushroom/repos/vscode/deps/text/nested/unspecific2.prompt.md',
+								'/Users/legomushroom/repos/vscode/deps/text/nested/unspecific2.prompt.md'
 							],
-							'Must find correct prompts.',
+							'Must find correct prompts.'
 						);
-
 					}
 				});
 
 				testT(`specific`, async () => {
 					const testSettings = [
-						[
-							'/Users/legomushroom/repos/vscode/**/*specific*',
-						],
-						[
-							'/Users/legomushroom/repos/vscode/**/*specific*.prompt.md',
-						],
-						[
-							'/Users/legomushroom/repos/vscode/**/*specific*.md',
-						],
+						['/Users/legomushroom/repos/vscode/**/*specific*'],
+						['/Users/legomushroom/repos/vscode/**/*specific*.prompt.md'],
+						['/Users/legomushroom/repos/vscode/**/*specific*.md'],
 						[
 							'/Users/legomushroom/repos/vscode/**/specific*',
 							'/Users/legomushroom/repos/vscode/**/unspecific1.prompt.md',
-							'/Users/legomushroom/repos/vscode/**/unspecific2.prompt.md',
+							'/Users/legomushroom/repos/vscode/**/unspecific2.prompt.md'
 						],
-						[
-							'/Users/legomushroom/repos/vscode/**/specific.prompt.md',
-							'/Users/legomushroom/repos/vscode/**/unspecific*.prompt.md',
-						],
-						[
-							'/Users/legomushroom/repos/vscode/**/nested/specific.prompt.md',
-							'/Users/legomushroom/repos/vscode/**/nested/unspecific*.prompt.md',
-						],
-						[
-							'/Users/legomushroom/repos/vscode/**/nested/*specific*',
-						],
-						[
-							'/Users/legomushroom/repos/vscode/**/*spec*.prompt.md',
-						],
-						[
-							'/Users/legomushroom/repos/vscode/**/*spec*',
-						],
-						[
-							'/Users/legomushroom/repos/vscode/**/*spec*.md',
-						],
-						[
-							'/Users/legomushroom/repos/vscode/**/deps/**/*spec*.md',
-						],
-						[
-							'/Users/legomushroom/repos/vscode/**/text/**/*spec*.md',
-						],
-						[
-							'/Users/legomushroom/repos/vscode/deps/text/nested/*spec*',
-						],
-						[
-							'/Users/legomushroom/repos/vscode/deps/text/nested/*specific*',
-						],
-						[
-							'/Users/legomushroom/repos/vscode/deps/**/*specific*',
-						],
-						[
-							'/Users/legomushroom/repos/vscode/deps/**/specific*',
-							'/Users/legomushroom/repos/vscode/deps/**/unspecific*.prompt.md',
-						],
-						[
-							'/Users/legomushroom/repos/vscode/deps/**/specific*.md',
-							'/Users/legomushroom/repos/vscode/deps/**/unspecific*.md',
-						],
+						['/Users/legomushroom/repos/vscode/**/specific.prompt.md', '/Users/legomushroom/repos/vscode/**/unspecific*.prompt.md'],
+						['/Users/legomushroom/repos/vscode/**/nested/specific.prompt.md', '/Users/legomushroom/repos/vscode/**/nested/unspecific*.prompt.md'],
+						['/Users/legomushroom/repos/vscode/**/nested/*specific*'],
+						['/Users/legomushroom/repos/vscode/**/*spec*.prompt.md'],
+						['/Users/legomushroom/repos/vscode/**/*spec*'],
+						['/Users/legomushroom/repos/vscode/**/*spec*.md'],
+						['/Users/legomushroom/repos/vscode/**/deps/**/*spec*.md'],
+						['/Users/legomushroom/repos/vscode/**/text/**/*spec*.md'],
+						['/Users/legomushroom/repos/vscode/deps/text/nested/*spec*'],
+						['/Users/legomushroom/repos/vscode/deps/text/nested/*specific*'],
+						['/Users/legomushroom/repos/vscode/deps/**/*specific*'],
+						['/Users/legomushroom/repos/vscode/deps/**/specific*', '/Users/legomushroom/repos/vscode/deps/**/unspecific*.prompt.md'],
+						['/Users/legomushroom/repos/vscode/deps/**/specific*.md', '/Users/legomushroom/repos/vscode/deps/**/unspecific*.md'],
 						[
 							'/Users/legomushroom/repos/vscode/deps/**/specific.prompt.md',
 							'/Users/legomushroom/repos/vscode/deps/**/unspecific1.prompt.md',
-							'/Users/legomushroom/repos/vscode/deps/**/unspecific2.prompt.md',
+							'/Users/legomushroom/repos/vscode/deps/**/unspecific2.prompt.md'
 						],
 						[
 							'/Users/legomushroom/repos/vscode/deps/**/specific.prompt.md',
 							'/Users/legomushroom/repos/vscode/deps/**/unspecific1*.md',
-							'/Users/legomushroom/repos/vscode/deps/**/unspecific2*.md',
+							'/Users/legomushroom/repos/vscode/deps/**/unspecific2*.md'
 						],
-						[
-							'/Users/legomushroom/repos/vscode/deps/text/**/*specific*',
-						],
-						[
-							'/Users/legomushroom/repos/vscode/deps/text/**/specific*',
-							'/Users/legomushroom/repos/vscode/deps/text/**/unspecific*.prompt.md',
-						],
-						[
-							'/Users/legomushroom/repos/vscode/deps/text/**/specific*.md',
-							'/Users/legomushroom/repos/vscode/deps/text/**/unspecific*.md',
-						],
+						['/Users/legomushroom/repos/vscode/deps/text/**/*specific*'],
+						['/Users/legomushroom/repos/vscode/deps/text/**/specific*', '/Users/legomushroom/repos/vscode/deps/text/**/unspecific*.prompt.md'],
+						['/Users/legomushroom/repos/vscode/deps/text/**/specific*.md', '/Users/legomushroom/repos/vscode/deps/text/**/unspecific*.md'],
 						[
 							'/Users/legomushroom/repos/vscode/deps/text/**/specific.prompt.md',
 							'/Users/legomushroom/repos/vscode/deps/text/**/unspecific1.prompt.md',
-							'/Users/legomushroom/repos/vscode/deps/text/**/unspecific2.prompt.md',
+							'/Users/legomushroom/repos/vscode/deps/text/**/unspecific2.prompt.md'
 						],
 						[
 							'/Users/legomushroom/repos/vscode/deps/text/**/specific.prompt.md',
 							'/Users/legomushroom/repos/vscode/deps/text/**/unspecific1*.md',
-							'/Users/legomushroom/repos/vscode/deps/text/**/unspecific2*.md',
-						],
+							'/Users/legomushroom/repos/vscode/deps/text/**/unspecific2*.md'
+						]
 					];
 
 					for (const settings of testSettings) {
@@ -935,28 +755,28 @@ suite('PromptFilesLocator', () => {
 						await mockFiles(fileService, [
 							{
 								path: '/Users/legomushroom/repos/vscode/deps/text/my.prompt.md',
-								contents: ['oh hi, bot!'],
+								contents: ['oh hi, bot!']
 							},
 							{
 								path: '/Users/legomushroom/repos/vscode/deps/text/nested/default.prompt.md',
-								contents: ['oh hi, bot!'],
+								contents: ['oh hi, bot!']
 							},
 							{
 								path: '/Users/legomushroom/repos/vscode/deps/text/nested/specific.prompt.md',
-								contents: ['oh hi, bot!'],
+								contents: ['oh hi, bot!']
 							},
 							{
 								path: '/Users/legomushroom/repos/vscode/deps/text/nested/unspecific1.prompt.md',
-								contents: ['oh hi, robot!'],
+								contents: ['oh hi, robot!']
 							},
 							{
 								path: '/Users/legomushroom/repos/vscode/deps/text/nested/unspecific2.prompt.md',
-								contents: ['oh hi, rawbot!'],
+								contents: ['oh hi, rawbot!']
 							},
 							{
 								path: '/Users/legomushroom/repos/vscode/deps/text/nested/readme.md',
-								contents: ['non prompt file'],
-							},
+								contents: ['non prompt file']
+							}
 						]);
 						const locator = instantiationService.createInstance(PromptFilesLocator);
 
@@ -965,11 +785,10 @@ suite('PromptFilesLocator', () => {
 							[
 								'/Users/legomushroom/repos/vscode/deps/text/nested/specific.prompt.md',
 								'/Users/legomushroom/repos/vscode/deps/text/nested/unspecific1.prompt.md',
-								'/Users/legomushroom/repos/vscode/deps/text/nested/unspecific2.prompt.md',
+								'/Users/legomushroom/repos/vscode/deps/text/nested/unspecific2.prompt.md'
 							],
-							'Must find correct prompts.',
+							'Must find correct prompts.'
 						);
-
 					}
 				});
 			});
@@ -981,36 +800,34 @@ suite('PromptFilesLocator', () => {
 			'/Users/legomushroom/repos/prompts': true,
 			'/tmp/prompts/': true,
 			'/absolute/path/prompts': false,
-			'.copilot/prompts': true,
+			'.copilot/prompts': true
 		});
-		setWorkspaceFolders([
-			'/Users/legomushroom/repos/vscode',
-		]);
+		setWorkspaceFolders(['/Users/legomushroom/repos/vscode']);
 		await mockFiles(fileService, [
 			{
 				path: '/Users/legomushroom/repos/prompts/test.prompt.md',
-				contents: ['Hello, World!'],
+				contents: ['Hello, World!']
 			},
 			{
 				path: '/Users/legomushroom/repos/prompts/refactor-tests.prompt.md',
-				contents: ['some file content goes here'],
+				contents: ['some file content goes here']
 			},
 			{
 				path: '/tmp/prompts/translate.to-rust.prompt.md',
-				contents: ['some more random file contents'],
+				contents: ['some more random file contents']
 			},
 			{
 				path: '/absolute/path/prompts/some-prompt-file.prompt.md',
-				contents: ['hey hey hey'],
+				contents: ['hey hey hey']
 			},
 			{
 				path: '/Users/legomushroom/repos/vscode/.copilot/prompts/default.prompt.md',
-				contents: ['oh hi, robot!'],
+				contents: ['oh hi, robot!']
 			},
 			{
 				path: '/Users/legomushroom/repos/vscode/.github/prompts/my.prompt.md',
-				contents: ['oh hi, bot!'],
-			},
+				contents: ['oh hi, bot!']
+			}
 		]);
 		const locator = instantiationService.createInstance(PromptFilesLocator);
 
@@ -1021,9 +838,9 @@ suite('PromptFilesLocator', () => {
 				'/Users/legomushroom/repos/prompts/test.prompt.md',
 				'/Users/legomushroom/repos/prompts/refactor-tests.prompt.md',
 				'/tmp/prompts/translate.to-rust.prompt.md',
-				'/Users/legomushroom/repos/vscode/.copilot/prompts/default.prompt.md',
+				'/Users/legomushroom/repos/vscode/.copilot/prompts/default.prompt.md'
 			],
-			'Must find correct prompts.',
+			'Must find correct prompts.'
 		);
 	});
 
@@ -1033,40 +850,38 @@ suite('PromptFilesLocator', () => {
 			'/tmp/prompts/': true,
 			'/absolute/path/prompts': false,
 			'.copilot/prompts': true,
-			'.github/prompts': false,
+			'.github/prompts': false
 		});
-		setWorkspaceFolders([
-			'/Users/legomushroom/repos/vscode',
-		]);
+		setWorkspaceFolders(['/Users/legomushroom/repos/vscode']);
 		await mockFiles(fileService, [
 			{
 				path: '/Users/legomushroom/repos/prompts/test.prompt.md',
-				contents: ['Hello, World!'],
+				contents: ['Hello, World!']
 			},
 			{
 				path: '/Users/legomushroom/repos/prompts/refactor-tests.prompt.md',
-				contents: ['some file content goes here'],
+				contents: ['some file content goes here']
 			},
 			{
 				path: '/tmp/prompts/translate.to-rust.prompt.md',
-				contents: ['some more random file contents'],
+				contents: ['some more random file contents']
 			},
 			{
 				path: '/absolute/path/prompts/some-prompt-file.prompt.md',
-				contents: ['hey hey hey'],
+				contents: ['hey hey hey']
 			},
 			{
 				path: '/Users/legomushroom/repos/vscode/.copilot/prompts/default.prompt.md',
-				contents: ['oh hi, robot!'],
+				contents: ['oh hi, robot!']
 			},
 			{
 				path: '/Users/legomushroom/repos/vscode/.github/prompts/my.prompt.md',
-				contents: ['oh hi, bot!'],
+				contents: ['oh hi, bot!']
 			},
 			{
 				path: '/Users/legomushroom/repos/vscode/.github/prompts/your.prompt.md',
-				contents: ['oh hi, bot!'],
-			},
+				contents: ['oh hi, bot!']
+			}
 		]);
 		const locator = instantiationService.createInstance(PromptFilesLocator);
 
@@ -1076,9 +891,9 @@ suite('PromptFilesLocator', () => {
 				'/Users/legomushroom/repos/prompts/test.prompt.md',
 				'/Users/legomushroom/repos/prompts/refactor-tests.prompt.md',
 				'/tmp/prompts/translate.to-rust.prompt.md',
-				'/Users/legomushroom/repos/vscode/.copilot/prompts/default.prompt.md',
+				'/Users/legomushroom/repos/vscode/.copilot/prompts/default.prompt.md'
 			],
-			'Must find correct prompts.',
+			'Must find correct prompts.'
 		);
 	});
 
@@ -1089,53 +904,50 @@ suite('PromptFilesLocator', () => {
 					'/Users/legomushroom/repos/prompts': true,
 					'/tmp/prompts/': true,
 					'/absolute/path/prompts': false,
-					'.copilot/prompts': false,
+					'.copilot/prompts': false
 				});
-				setWorkspaceFolders([
-					'/Users/legomushroom/repos/vscode',
-					'/Users/legomushroom/repos/node',
-				]);
+				setWorkspaceFolders(['/Users/legomushroom/repos/vscode', '/Users/legomushroom/repos/node']);
 				await mockFiles(fileService, [
 					{
 						path: '/Users/legomushroom/repos/prompts/test.prompt.md',
-						contents: ['Hello, World!'],
+						contents: ['Hello, World!']
 					},
 					{
 						path: '/Users/legomushroom/repos/prompts/refactor-tests.prompt.md',
-						contents: ['some file content goes here'],
+						contents: ['some file content goes here']
 					},
 					{
 						path: '/tmp/prompts/translate.to-rust.prompt.md',
-						contents: ['some more random file contents'],
+						contents: ['some more random file contents']
 					},
 					{
 						path: '/absolute/path/prompts/some-prompt-file.prompt.md',
-						contents: ['hey hey hey'],
+						contents: ['hey hey hey']
 					},
 					{
 						path: '/Users/legomushroom/repos/vscode/.copilot/prompts/prompt1.prompt.md',
-						contents: ['oh hi, robot!'],
+						contents: ['oh hi, robot!']
 					},
 					{
 						path: '/Users/legomushroom/repos/vscode/.github/prompts/default.prompt.md',
-						contents: ['oh hi, bot!'],
+						contents: ['oh hi, bot!']
 					},
 					{
 						path: '/Users/legomushroom/repos/node/.copilot/prompts/prompt5.prompt.md',
-						contents: ['oh hi, robot!'],
+						contents: ['oh hi, robot!']
 					},
 					{
 						path: '/Users/legomushroom/repos/node/.github/prompts/refactor-static-classes.prompt.md',
-						contents: ['file contents'],
+						contents: ['file contents']
 					},
 					{
 						path: '/Users/legomushroom/repos/.github/prompts/prompt-name.prompt.md',
-						contents: ['oh hi, robot!'],
+						contents: ['oh hi, robot!']
 					},
 					{
 						path: '/Users/legomushroom/repos/.github/prompts/name-of-the-prompt.prompt.md',
-						contents: ['oh hi, raw bot!'],
-					},
+						contents: ['oh hi, raw bot!']
+					}
 				]);
 				const locator = instantiationService.createInstance(PromptFilesLocator);
 
@@ -1146,9 +958,9 @@ suite('PromptFilesLocator', () => {
 						'/Users/legomushroom/repos/node/.github/prompts/refactor-static-classes.prompt.md',
 						'/Users/legomushroom/repos/prompts/test.prompt.md',
 						'/Users/legomushroom/repos/prompts/refactor-tests.prompt.md',
-						'/tmp/prompts/translate.to-rust.prompt.md',
+						'/tmp/prompts/translate.to-rust.prompt.md'
 					],
-					'Must find correct prompts.',
+					'Must find correct prompts.'
 				);
 			});
 
@@ -1157,54 +969,50 @@ suite('PromptFilesLocator', () => {
 					'/Users/legomushroom/repos/prompts': true,
 					'/tmp/prompts/': true,
 					'/absolute/path/prompts': false,
-					'.copilot/prompts': false,
+					'.copilot/prompts': false
 				});
-				setWorkspaceFolders([
-					'/Users/legomushroom/repos/vscode',
-					'/Users/legomushroom/repos/node',
-					'/var/shared/prompts',
-				]);
+				setWorkspaceFolders(['/Users/legomushroom/repos/vscode', '/Users/legomushroom/repos/node', '/var/shared/prompts']);
 				await mockFiles(fileService, [
 					{
 						path: '/Users/legomushroom/repos/prompts/test.prompt.md',
-						contents: ['Hello, World!'],
+						contents: ['Hello, World!']
 					},
 					{
 						path: '/Users/legomushroom/repos/prompts/refactor-tests.prompt.md',
-						contents: ['some file content goes here'],
+						contents: ['some file content goes here']
 					},
 					{
 						path: '/tmp/prompts/translate.to-rust.prompt.md',
-						contents: ['some more random file contents'],
+						contents: ['some more random file contents']
 					},
 					{
 						path: '/absolute/path/prompts/some-prompt-file.prompt.md',
-						contents: ['hey hey hey'],
+						contents: ['hey hey hey']
 					},
 					{
 						path: '/Users/legomushroom/repos/vscode/.copilot/prompts/prompt1.prompt.md',
-						contents: ['oh hi, robot!'],
+						contents: ['oh hi, robot!']
 					},
 					{
 						path: '/Users/legomushroom/repos/vscode/.github/prompts/default.prompt.md',
-						contents: ['oh hi, bot!'],
+						contents: ['oh hi, bot!']
 					},
 					{
 						path: '/Users/legomushroom/repos/node/.copilot/prompts/prompt5.prompt.md',
-						contents: ['oh hi, robot!'],
+						contents: ['oh hi, robot!']
 					},
 					{
 						path: '/Users/legomushroom/repos/node/.github/prompts/refactor-static-classes.prompt.md',
-						contents: ['file contents'],
+						contents: ['file contents']
 					},
 					{
 						path: '/var/shared/prompts/.github/prompts/prompt-name.prompt.md',
-						contents: ['oh hi, robot!'],
+						contents: ['oh hi, robot!']
 					},
 					{
 						path: '/var/shared/prompts/.github/prompts/name-of-the-prompt.prompt.md',
-						contents: ['oh hi, raw bot!'],
-					},
+						contents: ['oh hi, raw bot!']
+					}
 				]);
 				const locator = instantiationService.createInstance(PromptFilesLocator);
 
@@ -1217,9 +1025,9 @@ suite('PromptFilesLocator', () => {
 						'/var/shared/prompts/.github/prompts/name-of-the-prompt.prompt.md',
 						'/Users/legomushroom/repos/prompts/test.prompt.md',
 						'/Users/legomushroom/repos/prompts/refactor-tests.prompt.md',
-						'/tmp/prompts/translate.to-rust.prompt.md',
+						'/tmp/prompts/translate.to-rust.prompt.md'
 					],
-					'Must find correct prompts.',
+					'Must find correct prompts.'
 				);
 			});
 
@@ -1229,54 +1037,50 @@ suite('PromptFilesLocator', () => {
 					'/tmp/prompts/': true,
 					'/absolute/path/prompts': false,
 					'.copilot/prompts': false,
-					'.github/prompts': false,
+					'.github/prompts': false
 				});
-				setWorkspaceFolders([
-					'/Users/legomushroom/repos/vscode',
-					'/Users/legomushroom/repos/node',
-					'/var/shared/prompts',
-				]);
+				setWorkspaceFolders(['/Users/legomushroom/repos/vscode', '/Users/legomushroom/repos/node', '/var/shared/prompts']);
 				await mockFiles(fileService, [
 					{
 						path: '/Users/legomushroom/repos/prompts/test.prompt.md',
-						contents: ['Hello, World!'],
+						contents: ['Hello, World!']
 					},
 					{
 						path: '/Users/legomushroom/repos/prompts/refactor-tests.prompt.md',
-						contents: ['some file content goes here'],
+						contents: ['some file content goes here']
 					},
 					{
 						path: '/tmp/prompts/translate.to-rust.prompt.md',
-						contents: ['some more random file contents'],
+						contents: ['some more random file contents']
 					},
 					{
 						path: '/absolute/path/prompts/some-prompt-file.prompt.md',
-						contents: ['hey hey hey'],
+						contents: ['hey hey hey']
 					},
 					{
 						path: '/Users/legomushroom/repos/vscode/.copilot/prompts/prompt1.prompt.md',
-						contents: ['oh hi, robot!'],
+						contents: ['oh hi, robot!']
 					},
 					{
 						path: '/Users/legomushroom/repos/vscode/.github/prompts/default.prompt.md',
-						contents: ['oh hi, bot!'],
+						contents: ['oh hi, bot!']
 					},
 					{
 						path: '/Users/legomushroom/repos/node/.copilot/prompts/prompt5.prompt.md',
-						contents: ['oh hi, robot!'],
+						contents: ['oh hi, robot!']
 					},
 					{
 						path: '/Users/legomushroom/repos/node/.github/prompts/refactor-static-classes.prompt.md',
-						contents: ['file contents'],
+						contents: ['file contents']
 					},
 					{
 						path: '/var/shared/prompts/.github/prompts/prompt-name.prompt.md',
-						contents: ['oh hi, robot!'],
+						contents: ['oh hi, robot!']
 					},
 					{
 						path: '/var/shared/prompts/.github/prompts/name-of-the-prompt.prompt.md',
-						contents: ['oh hi, raw bot!'],
-					},
+						contents: ['oh hi, raw bot!']
+					}
 				]);
 				const locator = instantiationService.createInstance(PromptFilesLocator);
 
@@ -1285,9 +1089,9 @@ suite('PromptFilesLocator', () => {
 					[
 						'/Users/legomushroom/repos/prompts/test.prompt.md',
 						'/Users/legomushroom/repos/prompts/refactor-tests.prompt.md',
-						'/tmp/prompts/translate.to-rust.prompt.md',
+						'/tmp/prompts/translate.to-rust.prompt.md'
 					],
-					'Must find correct prompts.',
+					'Must find correct prompts.'
 				);
 			});
 
@@ -1296,58 +1100,54 @@ suite('PromptFilesLocator', () => {
 					'/Users/legomushroom/repos/**/*test*': true,
 					'.copilot/prompts': false,
 					'.github/prompts': true,
-					'/absolute/path/prompts/some-prompt-file.prompt.md': true,
+					'/absolute/path/prompts/some-prompt-file.prompt.md': true
 				});
-				setWorkspaceFolders([
-					'/Users/legomushroom/repos/vscode',
-					'/Users/legomushroom/repos/node',
-					'/var/shared/prompts',
-				]);
+				setWorkspaceFolders(['/Users/legomushroom/repos/vscode', '/Users/legomushroom/repos/node', '/var/shared/prompts']);
 				await mockFiles(fileService, [
 					{
 						path: '/Users/legomushroom/repos/prompts/test.prompt.md',
-						contents: ['Hello, World!'],
+						contents: ['Hello, World!']
 					},
 					{
 						path: '/Users/legomushroom/repos/prompts/refactor-tests.prompt.md',
-						contents: ['some file content goes here'],
+						contents: ['some file content goes here']
 					},
 					{
 						path: '/Users/legomushroom/repos/prompts/elf.prompt.md',
-						contents: ['haalo!'],
+						contents: ['haalo!']
 					},
 					{
 						path: '/tmp/prompts/translate.to-rust.prompt.md',
-						contents: ['some more random file contents'],
+						contents: ['some more random file contents']
 					},
 					{
 						path: '/absolute/path/prompts/some-prompt-file.prompt.md',
-						contents: ['hey hey hey'],
+						contents: ['hey hey hey']
 					},
 					{
 						path: '/Users/legomushroom/repos/vscode/.copilot/prompts/prompt1.prompt.md',
-						contents: ['oh hi, robot!'],
+						contents: ['oh hi, robot!']
 					},
 					{
 						path: '/Users/legomushroom/repos/vscode/.github/prompts/default.prompt.md',
-						contents: ['oh hi, bot!'],
+						contents: ['oh hi, bot!']
 					},
 					{
 						path: '/Users/legomushroom/repos/node/.copilot/prompts/prompt5.prompt.md',
-						contents: ['oh hi, robot!'],
+						contents: ['oh hi, robot!']
 					},
 					{
 						path: '/Users/legomushroom/repos/node/.github/prompts/refactor-static-classes.prompt.md',
-						contents: ['file contents'],
+						contents: ['file contents']
 					},
 					{
 						path: '/var/shared/prompts/.github/prompts/prompt-name.prompt.md',
-						contents: ['oh hi, robot!'],
+						contents: ['oh hi, robot!']
 					},
 					{
 						path: '/var/shared/prompts/.github/prompts/name-of-the-prompt.prompt.md',
-						contents: ['oh hi, raw bot!'],
-					},
+						contents: ['oh hi, raw bot!']
+					}
 				]);
 				const locator = instantiationService.createInstance(PromptFilesLocator);
 
@@ -1363,9 +1163,9 @@ suite('PromptFilesLocator', () => {
 						'/Users/legomushroom/repos/prompts/test.prompt.md',
 						'/Users/legomushroom/repos/prompts/refactor-tests.prompt.md',
 						// this one is due to the specific `/absolute/path/prompts/some-prompt-file.prompt.md` setting
-						'/absolute/path/prompts/some-prompt-file.prompt.md',
+						'/absolute/path/prompts/some-prompt-file.prompt.md'
 					],
-					'Must find correct prompts.',
+					'Must find correct prompts.'
 				);
 			});
 		});
@@ -1393,49 +1193,45 @@ suite('PromptFilesLocator', () => {
 						'**/{generic,general,gen}/**',
 						'**/{generic,general,gen}/**/*',
 						'**/{generic,general,gen}/**/*.md',
-						'**/{generic,general,gen}/**/*.prompt.md',
+						'**/{generic,general,gen}/**/*.prompt.md'
 					];
 
 					for (const setting of testSettings) {
-
 						setLocations({ [setting]: true });
-						setWorkspaceFolders([
-							'/Users/legomushroom/repos/vscode',
-							'/Users/legomushroom/repos/prompts',
-						]);
+						setWorkspaceFolders(['/Users/legomushroom/repos/vscode', '/Users/legomushroom/repos/prompts']);
 						await mockFiles(fileService, [
 							{
 								path: '/Users/legomushroom/repos/vscode/gen/text/my.prompt.md',
-								contents: ['oh hi, bot!'],
+								contents: ['oh hi, bot!']
 							},
 							{
 								path: '/Users/legomushroom/repos/vscode/gen/text/nested/specific.prompt.md',
-								contents: ['oh hi, bot!'],
+								contents: ['oh hi, bot!']
 							},
 							{
 								path: '/Users/legomushroom/repos/vscode/gen/text/nested/unspecific1.prompt.md',
-								contents: ['oh hi, robot!'],
+								contents: ['oh hi, robot!']
 							},
 							{
 								path: '/Users/legomushroom/repos/vscode/gen/text/nested/unspecific2.prompt.md',
-								contents: ['oh hi, rabot!'],
+								contents: ['oh hi, rabot!']
 							},
 							{
 								path: '/Users/legomushroom/repos/vscode/gen/text/nested/readme.md',
-								contents: ['non prompt file'],
+								contents: ['non prompt file']
 							},
 							{
 								path: '/Users/legomushroom/repos/prompts/general/common.prompt.md',
-								contents: ['oh hi, bot!'],
+								contents: ['oh hi, bot!']
 							},
 							{
 								path: '/Users/legomushroom/repos/prompts/general/uncommon-10.prompt.md',
-								contents: ['oh hi, robot!'],
+								contents: ['oh hi, robot!']
 							},
 							{
 								path: '/Users/legomushroom/repos/prompts/general/license.md',
-								contents: ['non prompt file'],
-							},
+								contents: ['non prompt file']
+							}
 						]);
 						const locator = instantiationService.createInstance(PromptFilesLocator);
 
@@ -1448,75 +1244,38 @@ suite('PromptFilesLocator', () => {
 								'/Users/legomushroom/repos/vscode/gen/text/nested/unspecific2.prompt.md',
 								// -
 								'/Users/legomushroom/repos/prompts/general/common.prompt.md',
-								'/Users/legomushroom/repos/prompts/general/uncommon-10.prompt.md',
+								'/Users/legomushroom/repos/prompts/general/uncommon-10.prompt.md'
 							],
-							'Must find correct prompts.',
+							'Must find correct prompts.'
 						);
-
 					}
 				});
 
 				testT(`specific`, async () => {
 					const testSettings = [
-						[
-							'**/my.prompt.md',
-							'**/*specific*',
-							'**/*common*',
-						],
-						[
-							'**/my.prompt.md',
-							'**/*specific*.prompt.md',
-							'**/*common*.prompt.md',
-						],
-						[
-							'**/my*.md',
-							'**/*specific*.md',
-							'**/*common*.md',
-						],
-						[
-							'**/my*.md',
-							'**/specific*',
-							'**/unspecific*',
-							'**/common*',
-							'**/uncommon*',
-						],
+						['**/my.prompt.md', '**/*specific*', '**/*common*'],
+						['**/my.prompt.md', '**/*specific*.prompt.md', '**/*common*.prompt.md'],
+						['**/my*.md', '**/*specific*.md', '**/*common*.md'],
+						['**/my*.md', '**/specific*', '**/unspecific*', '**/common*', '**/uncommon*'],
 						[
 							'**/my.prompt.md',
 							'**/specific.prompt.md',
 							'**/unspecific1.prompt.md',
 							'**/unspecific2.prompt.md',
 							'**/common.prompt.md',
-							'**/uncommon-10.prompt.md',
+							'**/uncommon-10.prompt.md'
 						],
-						[
-							'gen*/**/my.prompt.md',
-							'gen*/**/*specific*',
-							'gen*/**/*common*',
-						],
-						[
-							'gen*/**/my.prompt.md',
-							'gen*/**/*specific*.prompt.md',
-							'gen*/**/*common*.prompt.md',
-						],
-						[
-							'gen*/**/my*.md',
-							'gen*/**/*specific*.md',
-							'gen*/**/*common*.md',
-						],
-						[
-							'gen*/**/my*.md',
-							'gen*/**/specific*',
-							'gen*/**/unspecific*',
-							'gen*/**/common*',
-							'gen*/**/uncommon*',
-						],
+						['gen*/**/my.prompt.md', 'gen*/**/*specific*', 'gen*/**/*common*'],
+						['gen*/**/my.prompt.md', 'gen*/**/*specific*.prompt.md', 'gen*/**/*common*.prompt.md'],
+						['gen*/**/my*.md', 'gen*/**/*specific*.md', 'gen*/**/*common*.md'],
+						['gen*/**/my*.md', 'gen*/**/specific*', 'gen*/**/unspecific*', 'gen*/**/common*', 'gen*/**/uncommon*'],
 						[
 							'gen*/**/my.prompt.md',
 							'gen*/**/specific.prompt.md',
 							'gen*/**/unspecific1.prompt.md',
 							'gen*/**/unspecific2.prompt.md',
 							'gen*/**/common.prompt.md',
-							'gen*/**/uncommon-10.prompt.md',
+							'gen*/**/uncommon-10.prompt.md'
 						],
 						[
 							'gen/text/my.prompt.md',
@@ -1524,41 +1283,25 @@ suite('PromptFilesLocator', () => {
 							'gen/text/nested/unspecific1.prompt.md',
 							'gen/text/nested/unspecific2.prompt.md',
 							'general/common.prompt.md',
-							'general/uncommon-10.prompt.md',
+							'general/uncommon-10.prompt.md'
 						],
-						[
-							'gen/text/my.prompt.md',
-							'gen/text/nested/*specific*',
-							'general/*common*',
-						],
+						['gen/text/my.prompt.md', 'gen/text/nested/*specific*', 'general/*common*'],
 						[
 							'gen/text/my.prompt.md',
 							'gen/text/**/specific.prompt.md',
 							'gen/text/**/unspecific1.prompt.md',
 							'gen/text/**/unspecific2.prompt.md',
-							'general/*',
+							'general/*'
 						],
-						[
-							'{gen,general}/**/my.prompt.md',
-							'{gen,general}/**/*specific*',
-							'{gen,general}/**/*common*',
-						],
-						[
-							'{gen,general}/**/my.prompt.md',
-							'{gen,general}/**/*specific*.prompt.md',
-							'{gen,general}/**/*common*.prompt.md',
-						],
-						[
-							'{gen,general}/**/my*.md',
-							'{gen,general}/**/*specific*.md',
-							'{gen,general}/**/*common*.md',
-						],
+						['{gen,general}/**/my.prompt.md', '{gen,general}/**/*specific*', '{gen,general}/**/*common*'],
+						['{gen,general}/**/my.prompt.md', '{gen,general}/**/*specific*.prompt.md', '{gen,general}/**/*common*.prompt.md'],
+						['{gen,general}/**/my*.md', '{gen,general}/**/*specific*.md', '{gen,general}/**/*common*.md'],
 						[
 							'{gen,general}/**/my*.md',
 							'{gen,general}/**/specific*',
 							'{gen,general}/**/unspecific*',
 							'{gen,general}/**/common*',
-							'{gen,general}/**/uncommon*',
+							'{gen,general}/**/uncommon*'
 						],
 						[
 							'{gen,general}/**/my.prompt.md',
@@ -1566,8 +1309,8 @@ suite('PromptFilesLocator', () => {
 							'{gen,general}/**/unspecific1.prompt.md',
 							'{gen,general}/**/unspecific2.prompt.md',
 							'{gen,general}/**/common.prompt.md',
-							'{gen,general}/**/uncommon-10.prompt.md',
-						],
+							'{gen,general}/**/uncommon-10.prompt.md'
+						]
 					];
 
 					for (const settings of testSettings) {
@@ -1577,43 +1320,40 @@ suite('PromptFilesLocator', () => {
 						}
 
 						setLocations(vscodeSettings);
-						setWorkspaceFolders([
-							'/Users/legomushroom/repos/vscode',
-							'/Users/legomushroom/repos/prompts',
-						]);
+						setWorkspaceFolders(['/Users/legomushroom/repos/vscode', '/Users/legomushroom/repos/prompts']);
 						await mockFiles(fileService, [
 							{
 								path: '/Users/legomushroom/repos/vscode/gen/text/my.prompt.md',
-								contents: ['oh hi, bot!'],
+								contents: ['oh hi, bot!']
 							},
 							{
 								path: '/Users/legomushroom/repos/vscode/gen/text/nested/specific.prompt.md',
-								contents: ['oh hi, bot!'],
+								contents: ['oh hi, bot!']
 							},
 							{
 								path: '/Users/legomushroom/repos/vscode/gen/text/nested/unspecific1.prompt.md',
-								contents: ['oh hi, robot!'],
+								contents: ['oh hi, robot!']
 							},
 							{
 								path: '/Users/legomushroom/repos/vscode/gen/text/nested/unspecific2.prompt.md',
-								contents: ['oh hi, rabot!'],
+								contents: ['oh hi, rabot!']
 							},
 							{
 								path: '/Users/legomushroom/repos/vscode/gen/text/nested/readme.md',
-								contents: ['non prompt file'],
+								contents: ['non prompt file']
 							},
 							{
 								path: '/Users/legomushroom/repos/prompts/general/common.prompt.md',
-								contents: ['oh hi, bot!'],
+								contents: ['oh hi, bot!']
 							},
 							{
 								path: '/Users/legomushroom/repos/prompts/general/uncommon-10.prompt.md',
-								contents: ['oh hi, robot!'],
+								contents: ['oh hi, robot!']
 							},
 							{
 								path: '/Users/legomushroom/repos/prompts/general/license.md',
-								contents: ['non prompt file'],
-							},
+								contents: ['non prompt file']
+							}
 						]);
 						const locator = instantiationService.createInstance(PromptFilesLocator);
 
@@ -1626,11 +1366,10 @@ suite('PromptFilesLocator', () => {
 								'/Users/legomushroom/repos/vscode/gen/text/nested/unspecific2.prompt.md',
 								// -
 								'/Users/legomushroom/repos/prompts/general/common.prompt.md',
-								'/Users/legomushroom/repos/prompts/general/uncommon-10.prompt.md',
+								'/Users/legomushroom/repos/prompts/general/uncommon-10.prompt.md'
 							],
-							'Must find correct prompts.',
+							'Must find correct prompts.'
 						);
-
 					}
 				});
 			});
@@ -1669,48 +1408,45 @@ suite('PromptFilesLocator', () => {
 						'/Users/legomushroom/repos/{vscode,prompts}/**/{general,gen}/**',
 						'/Users/legomushroom/repos/{vscode,prompts}/**/{general,gen}/**/*',
 						'/Users/legomushroom/repos/{vscode,prompts}/**/{general,gen}/**/*.md',
-						'/Users/legomushroom/repos/{vscode,prompts}/**/{general,gen}/**/*.prompt.md',
+						'/Users/legomushroom/repos/{vscode,prompts}/**/{general,gen}/**/*.prompt.md'
 					];
 
 					for (const setting of testSettings) {
 						setLocations({ [setting]: true });
-						setWorkspaceFolders([
-							'/Users/legomushroom/repos/vscode',
-							'/Users/legomushroom/repos/prompts',
-						]);
+						setWorkspaceFolders(['/Users/legomushroom/repos/vscode', '/Users/legomushroom/repos/prompts']);
 						await mockFiles(fileService, [
 							{
 								path: '/Users/legomushroom/repos/vscode/gen/text/my.prompt.md',
-								contents: ['oh hi, bot!'],
+								contents: ['oh hi, bot!']
 							},
 							{
 								path: '/Users/legomushroom/repos/vscode/gen/text/nested/specific.prompt.md',
-								contents: ['oh hi, bot!'],
+								contents: ['oh hi, bot!']
 							},
 							{
 								path: '/Users/legomushroom/repos/vscode/gen/text/nested/unspecific1.prompt.md',
-								contents: ['oh hi, robot!'],
+								contents: ['oh hi, robot!']
 							},
 							{
 								path: '/Users/legomushroom/repos/vscode/gen/text/nested/unspecific2.prompt.md',
-								contents: ['oh hi, rabot!'],
+								contents: ['oh hi, rabot!']
 							},
 							{
 								path: '/Users/legomushroom/repos/vscode/gen/text/nested/readme.md',
-								contents: ['non prompt file'],
+								contents: ['non prompt file']
 							},
 							{
 								path: '/Users/legomushroom/repos/prompts/general/common.prompt.md',
-								contents: ['oh hi, bot!'],
+								contents: ['oh hi, bot!']
 							},
 							{
 								path: '/Users/legomushroom/repos/prompts/general/uncommon-10.prompt.md',
-								contents: ['oh hi, robot!'],
+								contents: ['oh hi, robot!']
 							},
 							{
 								path: '/Users/legomushroom/repos/prompts/general/license.md',
-								contents: ['non prompt file'],
-							},
+								contents: ['non prompt file']
+							}
 						]);
 						const locator = instantiationService.createInstance(PromptFilesLocator);
 
@@ -1723,37 +1459,28 @@ suite('PromptFilesLocator', () => {
 								'/Users/legomushroom/repos/vscode/gen/text/nested/unspecific2.prompt.md',
 								// -
 								'/Users/legomushroom/repos/prompts/general/common.prompt.md',
-								'/Users/legomushroom/repos/prompts/general/uncommon-10.prompt.md',
+								'/Users/legomushroom/repos/prompts/general/uncommon-10.prompt.md'
 							],
-							'Must find correct prompts.',
+							'Must find correct prompts.'
 						);
-
 					}
 				});
 
 				testT(`specific`, async () => {
 					const testSettings = [
-						[
-							'/Users/legomushroom/repos/**/my.prompt.md',
-							'/Users/legomushroom/repos/**/*specific*',
-							'/Users/legomushroom/repos/**/*common*',
-						],
+						['/Users/legomushroom/repos/**/my.prompt.md', '/Users/legomushroom/repos/**/*specific*', '/Users/legomushroom/repos/**/*common*'],
 						[
 							'/Users/legomushroom/repos/**/my.prompt.md',
 							'/Users/legomushroom/repos/**/*specific*.prompt.md',
-							'/Users/legomushroom/repos/**/*common*.prompt.md',
+							'/Users/legomushroom/repos/**/*common*.prompt.md'
 						],
-						[
-							'/Users/legomushroom/repos/**/my*.md',
-							'/Users/legomushroom/repos/**/*specific*.md',
-							'/Users/legomushroom/repos/**/*common*.md',
-						],
+						['/Users/legomushroom/repos/**/my*.md', '/Users/legomushroom/repos/**/*specific*.md', '/Users/legomushroom/repos/**/*common*.md'],
 						[
 							'/Users/legomushroom/repos/**/my*.md',
 							'/Users/legomushroom/repos/**/specific*',
 							'/Users/legomushroom/repos/**/unspecific*',
 							'/Users/legomushroom/repos/**/common*',
-							'/Users/legomushroom/repos/**/uncommon*',
+							'/Users/legomushroom/repos/**/uncommon*'
 						],
 						[
 							'/Users/legomushroom/repos/**/my.prompt.md',
@@ -1761,29 +1488,29 @@ suite('PromptFilesLocator', () => {
 							'/Users/legomushroom/repos/**/unspecific1.prompt.md',
 							'/Users/legomushroom/repos/**/unspecific2.prompt.md',
 							'/Users/legomushroom/repos/**/common.prompt.md',
-							'/Users/legomushroom/repos/**/uncommon-10.prompt.md',
+							'/Users/legomushroom/repos/**/uncommon-10.prompt.md'
 						],
 						[
 							'/Users/legomushroom/repos/**/gen*/**/my.prompt.md',
 							'/Users/legomushroom/repos/**/gen*/**/*specific*',
-							'/Users/legomushroom/repos/**/gen*/**/*common*',
+							'/Users/legomushroom/repos/**/gen*/**/*common*'
 						],
 						[
 							'/Users/legomushroom/repos/**/gen*/**/my.prompt.md',
 							'/Users/legomushroom/repos/**/gen*/**/*specific*.prompt.md',
-							'/Users/legomushroom/repos/**/gen*/**/*common*.prompt.md',
+							'/Users/legomushroom/repos/**/gen*/**/*common*.prompt.md'
 						],
 						[
 							'/Users/legomushroom/repos/**/gen*/**/my*.md',
 							'/Users/legomushroom/repos/**/gen*/**/*specific*.md',
-							'/Users/legomushroom/repos/**/gen*/**/*common*.md',
+							'/Users/legomushroom/repos/**/gen*/**/*common*.md'
 						],
 						[
 							'/Users/legomushroom/repos/**/gen*/**/my*.md',
 							'/Users/legomushroom/repos/**/gen*/**/specific*',
 							'/Users/legomushroom/repos/**/gen*/**/unspecific*',
 							'/Users/legomushroom/repos/**/gen*/**/common*',
-							'/Users/legomushroom/repos/**/gen*/**/uncommon*',
+							'/Users/legomushroom/repos/**/gen*/**/uncommon*'
 						],
 						[
 							'/Users/legomushroom/repos/**/gen*/**/my.prompt.md',
@@ -1791,7 +1518,7 @@ suite('PromptFilesLocator', () => {
 							'/Users/legomushroom/repos/**/gen*/**/unspecific1.prompt.md',
 							'/Users/legomushroom/repos/**/gen*/**/unspecific2.prompt.md',
 							'/Users/legomushroom/repos/**/gen*/**/common.prompt.md',
-							'/Users/legomushroom/repos/**/gen*/**/uncommon-10.prompt.md',
+							'/Users/legomushroom/repos/**/gen*/**/uncommon-10.prompt.md'
 						],
 						[
 							'/Users/legomushroom/repos/vscode/gen/text/my.prompt.md',
@@ -1799,41 +1526,41 @@ suite('PromptFilesLocator', () => {
 							'/Users/legomushroom/repos/vscode/gen/text/nested/unspecific1.prompt.md',
 							'/Users/legomushroom/repos/vscode/gen/text/nested/unspecific2.prompt.md',
 							'/Users/legomushroom/repos/prompts/general/common.prompt.md',
-							'/Users/legomushroom/repos/prompts/general/uncommon-10.prompt.md',
+							'/Users/legomushroom/repos/prompts/general/uncommon-10.prompt.md'
 						],
 						[
 							'/Users/legomushroom/repos/vscode/gen/text/my.prompt.md',
 							'/Users/legomushroom/repos/vscode/gen/text/nested/*specific*',
-							'/Users/legomushroom/repos/prompts/general/*common*',
+							'/Users/legomushroom/repos/prompts/general/*common*'
 						],
 						[
 							'/Users/legomushroom/repos/vscode/gen/text/my.prompt.md',
 							'/Users/legomushroom/repos/vscode/gen/text/**/specific.prompt.md',
 							'/Users/legomushroom/repos/vscode/gen/text/**/unspecific1.prompt.md',
 							'/Users/legomushroom/repos/vscode/gen/text/**/unspecific2.prompt.md',
-							'/Users/legomushroom/repos/prompts/general/*',
+							'/Users/legomushroom/repos/prompts/general/*'
 						],
 						[
 							'/Users/legomushroom/repos/**/{gen,general}/**/my.prompt.md',
 							'/Users/legomushroom/repos/**/{gen,general}/**/*specific*',
-							'/Users/legomushroom/repos/**/{gen,general}/**/*common*',
+							'/Users/legomushroom/repos/**/{gen,general}/**/*common*'
 						],
 						[
 							'/Users/legomushroom/repos/**/{gen,general}/**/my.prompt.md',
 							'/Users/legomushroom/repos/**/{gen,general}/**/*specific*.prompt.md',
-							'/Users/legomushroom/repos/**/{gen,general}/**/*common*.prompt.md',
+							'/Users/legomushroom/repos/**/{gen,general}/**/*common*.prompt.md'
 						],
 						[
 							'/Users/legomushroom/repos/**/{gen,general}/**/my*.md',
 							'/Users/legomushroom/repos/**/{gen,general}/**/*specific*.md',
-							'/Users/legomushroom/repos/**/{gen,general}/**/*common*.md',
+							'/Users/legomushroom/repos/**/{gen,general}/**/*common*.md'
 						],
 						[
 							'/Users/legomushroom/repos/**/{gen,general}/**/my*.md',
 							'/Users/legomushroom/repos/**/{gen,general}/**/specific*',
 							'/Users/legomushroom/repos/**/{gen,general}/**/unspecific*',
 							'/Users/legomushroom/repos/**/{gen,general}/**/common*',
-							'/Users/legomushroom/repos/**/{gen,general}/**/uncommon*',
+							'/Users/legomushroom/repos/**/{gen,general}/**/uncommon*'
 						],
 						[
 							'/Users/legomushroom/repos/**/{gen,general}/**/my.prompt.md',
@@ -1841,29 +1568,29 @@ suite('PromptFilesLocator', () => {
 							'/Users/legomushroom/repos/**/{gen,general}/**/unspecific1.prompt.md',
 							'/Users/legomushroom/repos/**/{gen,general}/**/unspecific2.prompt.md',
 							'/Users/legomushroom/repos/**/{gen,general}/**/common.prompt.md',
-							'/Users/legomushroom/repos/**/{gen,general}/**/uncommon-10.prompt.md',
+							'/Users/legomushroom/repos/**/{gen,general}/**/uncommon-10.prompt.md'
 						],
 						[
 							'/Users/legomushroom/repos/{prompts,vscode,copilot}/{gen,general}/**/my.prompt.md',
 							'/Users/legomushroom/repos/{prompts,vscode,copilot}/{gen,general}/**/*specific*',
-							'/Users/legomushroom/repos/{prompts,vscode,copilot}/{gen,general}/**/*common*',
+							'/Users/legomushroom/repos/{prompts,vscode,copilot}/{gen,general}/**/*common*'
 						],
 						[
 							'/Users/legomushroom/repos/{prompts,vscode,copilot}/{gen,general}/**/my.prompt.md',
 							'/Users/legomushroom/repos/{prompts,vscode,copilot}/{gen,general}/**/*specific*.prompt.md',
-							'/Users/legomushroom/repos/{prompts,vscode,copilot}/{gen,general}/**/*common*.prompt.md',
+							'/Users/legomushroom/repos/{prompts,vscode,copilot}/{gen,general}/**/*common*.prompt.md'
 						],
 						[
 							'/Users/legomushroom/repos/{prompts,vscode,copilot}/{gen,general}/**/my*.md',
 							'/Users/legomushroom/repos/{prompts,vscode,copilot}/{gen,general}/**/*specific*.md',
-							'/Users/legomushroom/repos/{prompts,vscode,copilot}/{gen,general}/**/*common*.md',
+							'/Users/legomushroom/repos/{prompts,vscode,copilot}/{gen,general}/**/*common*.md'
 						],
 						[
 							'/Users/legomushroom/repos/{prompts,vscode,copilot}/{gen,general}/**/my*.md',
 							'/Users/legomushroom/repos/{prompts,vscode,copilot}/{gen,general}/**/specific*',
 							'/Users/legomushroom/repos/{prompts,vscode,copilot}/{gen,general}/**/unspecific*',
 							'/Users/legomushroom/repos/{prompts,vscode,copilot}/{gen,general}/**/common*',
-							'/Users/legomushroom/repos/{prompts,vscode,copilot}/{gen,general}/**/uncommon*',
+							'/Users/legomushroom/repos/{prompts,vscode,copilot}/{gen,general}/**/uncommon*'
 						],
 						[
 							'/Users/legomushroom/repos/{prompts,vscode,copilot}/{gen,general}/**/my.prompt.md',
@@ -1871,8 +1598,8 @@ suite('PromptFilesLocator', () => {
 							'/Users/legomushroom/repos/{prompts,vscode,copilot}/{gen,general}/**/unspecific1.prompt.md',
 							'/Users/legomushroom/repos/{prompts,vscode,copilot}/{gen,general}/**/unspecific2.prompt.md',
 							'/Users/legomushroom/repos/{prompts,vscode,copilot}/{gen,general}/**/common.prompt.md',
-							'/Users/legomushroom/repos/{prompts,vscode,copilot}/{gen,general}/**/uncommon-10.prompt.md',
-						],
+							'/Users/legomushroom/repos/{prompts,vscode,copilot}/{gen,general}/**/uncommon-10.prompt.md'
+						]
 					];
 
 					for (const settings of testSettings) {
@@ -1882,43 +1609,40 @@ suite('PromptFilesLocator', () => {
 						}
 
 						setLocations(vscodeSettings);
-						setWorkspaceFolders([
-							'/Users/legomushroom/repos/vscode',
-							'/Users/legomushroom/repos/prompts',
-						]);
+						setWorkspaceFolders(['/Users/legomushroom/repos/vscode', '/Users/legomushroom/repos/prompts']);
 						await mockFiles(fileService, [
 							{
 								path: '/Users/legomushroom/repos/vscode/gen/text/my.prompt.md',
-								contents: ['oh hi, bot!'],
+								contents: ['oh hi, bot!']
 							},
 							{
 								path: '/Users/legomushroom/repos/vscode/gen/text/nested/specific.prompt.md',
-								contents: ['oh hi, bot!'],
+								contents: ['oh hi, bot!']
 							},
 							{
 								path: '/Users/legomushroom/repos/vscode/gen/text/nested/unspecific1.prompt.md',
-								contents: ['oh hi, robot!'],
+								contents: ['oh hi, robot!']
 							},
 							{
 								path: '/Users/legomushroom/repos/vscode/gen/text/nested/unspecific2.prompt.md',
-								contents: ['oh hi, rabot!'],
+								contents: ['oh hi, rabot!']
 							},
 							{
 								path: '/Users/legomushroom/repos/vscode/gen/text/nested/readme.md',
-								contents: ['non prompt file'],
+								contents: ['non prompt file']
 							},
 							{
 								path: '/Users/legomushroom/repos/prompts/general/common.prompt.md',
-								contents: ['oh hi, bot!'],
+								contents: ['oh hi, bot!']
 							},
 							{
 								path: '/Users/legomushroom/repos/prompts/general/uncommon-10.prompt.md',
-								contents: ['oh hi, robot!'],
+								contents: ['oh hi, robot!']
 							},
 							{
 								path: '/Users/legomushroom/repos/prompts/general/license.md',
-								contents: ['non prompt file'],
-							},
+								contents: ['non prompt file']
+							}
 						]);
 						const locator = instantiationService.createInstance(PromptFilesLocator);
 
@@ -1931,11 +1655,10 @@ suite('PromptFilesLocator', () => {
 								'/Users/legomushroom/repos/vscode/gen/text/nested/unspecific2.prompt.md',
 								// -
 								'/Users/legomushroom/repos/prompts/general/common.prompt.md',
-								'/Users/legomushroom/repos/prompts/general/uncommon-10.prompt.md',
+								'/Users/legomushroom/repos/prompts/general/uncommon-10.prompt.md'
 							],
-							'Must find correct prompts.',
+							'Must find correct prompts.'
 						);
-
 					}
 				});
 			});
@@ -1947,26 +1670,26 @@ suite('PromptFilesLocator', () => {
 			setLocations({
 				'.github/instructions': true,
 				'.claude/rules': false,
-				'~/.copilot/instructions': false,
+				'~/.copilot/instructions': false
 			});
 			setWorkspaceFolders(['/Users/legomushroom/repos/vscode']);
 			await mockFiles(fileService, [
 				{
 					path: '/Users/legomushroom/repos/vscode/.github/instructions/root.instructions.md',
-					contents: ['root instructions'],
+					contents: ['root instructions']
 				},
 				{
 					path: '/Users/legomushroom/repos/vscode/.github/instructions/frontend/react.instructions.md',
-					contents: ['react instructions'],
+					contents: ['react instructions']
 				},
 				{
 					path: '/Users/legomushroom/repos/vscode/.github/instructions/frontend/css.instructions.md',
-					contents: ['css instructions'],
+					contents: ['css instructions']
 				},
 				{
 					path: '/Users/legomushroom/repos/vscode/.github/instructions/backend/api.instructions.md',
-					contents: ['api instructions'],
-				},
+					contents: ['api instructions']
+				}
 			]);
 			const locator = instantiationService.createInstance(PromptFilesLocator);
 
@@ -1976,9 +1699,9 @@ suite('PromptFilesLocator', () => {
 					'/Users/legomushroom/repos/vscode/.github/instructions/root.instructions.md',
 					'/Users/legomushroom/repos/vscode/.github/instructions/frontend/react.instructions.md',
 					'/Users/legomushroom/repos/vscode/.github/instructions/frontend/css.instructions.md',
-					'/Users/legomushroom/repos/vscode/.github/instructions/backend/api.instructions.md',
+					'/Users/legomushroom/repos/vscode/.github/instructions/backend/api.instructions.md'
 				],
-				'Must find instructions files recursively in subdirectories of .github/instructions.',
+				'Must find instructions files recursively in subdirectories of .github/instructions.'
 			);
 		});
 
@@ -1986,18 +1709,18 @@ suite('PromptFilesLocator', () => {
 			setLocations({
 				'.github/instructions': true,
 				'.claude/rules': false,
-				'~/.copilot/instructions': false,
+				'~/.copilot/instructions': false
 			});
 			setWorkspaceFolders(['/Users/legomushroom/repos/Game * [URP]']);
 			await mockFiles(fileService, [
 				{
 					path: '/Users/legomushroom/repos/Game * [URP]/.github/instructions/root.instructions.md',
-					contents: ['root instructions'],
+					contents: ['root instructions']
 				},
 				{
 					path: '/Users/legomushroom/repos/Game * [URP]/.github/instructions/frontend/react.instructions.md',
-					contents: ['react instructions'],
-				},
+					contents: ['react instructions']
+				}
 			]);
 			const locator = instantiationService.createInstance(PromptFilesLocator);
 
@@ -2005,9 +1728,9 @@ suite('PromptFilesLocator', () => {
 				await locator.listFiles(PromptsType.instructions, PromptsStorage.local, CancellationToken.None),
 				[
 					'/Users/legomushroom/repos/Game * [URP]/.github/instructions/root.instructions.md',
-					'/Users/legomushroom/repos/Game * [URP]/.github/instructions/frontend/react.instructions.md',
+					'/Users/legomushroom/repos/Game * [URP]/.github/instructions/frontend/react.instructions.md'
 				],
-				'Must find instructions files recursively in subdirectories.',
+				'Must find instructions files recursively in subdirectories.'
 			);
 		});
 	});
@@ -2020,29 +1743,26 @@ suite('PromptFilesLocator', () => {
 					// disable other defaults
 					'.github/skills': false,
 					'~/.copilot/skills': false,
-					'~/.claude/skills': false,
+					'~/.claude/skills': false
 				});
 				setWorkspaceFolders(['/Users/legomushroom/repos/vscode']);
 				await mockFiles(fileService, [
 					{
 						path: '/Users/legomushroom/repos/vscode/.claude/skills/pptx/SKILL.md',
-						contents: ['# PPTX Skill'],
+						contents: ['# PPTX Skill']
 					},
 					{
 						path: '/Users/legomushroom/repos/vscode/.claude/skills/excel/SKILL.md',
-						contents: ['# Excel Skill'],
-					},
+						contents: ['# Excel Skill']
+					}
 				]);
 				const locator = instantiationService.createInstance(PromptFilesLocator);
 
 				const skills = await locator.findAgentSkills(CancellationToken.None);
 				assertOutcome(
 					skills.map(s => s.uri),
-					[
-						'/Users/legomushroom/repos/vscode/.claude/skills/pptx/SKILL.md',
-						'/Users/legomushroom/repos/vscode/.claude/skills/excel/SKILL.md',
-					],
-					'Must find skill files.',
+					['/Users/legomushroom/repos/vscode/.claude/skills/pptx/SKILL.md', '/Users/legomushroom/repos/vscode/.claude/skills/excel/SKILL.md'],
+					'Must find skill files.'
 				);
 			});
 
@@ -2052,32 +1772,30 @@ suite('PromptFilesLocator', () => {
 					// disable other defaults
 					'.github/skills': false,
 					'~/.copilot/skills': false,
-					'~/.claude/skills': false,
+					'~/.claude/skills': false
 				});
 				setWorkspaceFolders(['/Users/legomushroom/repos/vscode']);
 				await mockFiles(fileService, [
 					{
 						path: '/Users/legomushroom/repos/vscode/.claude/skills/valid-skill/SKILL.md',
-						contents: ['# Valid Skill'],
+						contents: ['# Valid Skill']
 					},
 					{
 						path: '/Users/legomushroom/repos/vscode/.claude/skills/invalid-skill/readme.md',
-						contents: ['Not a skill file'],
+						contents: ['Not a skill file']
 					},
 					{
 						path: '/Users/legomushroom/repos/vscode/.claude/skills/another-invalid/index.js',
-						contents: ['console.log("not a skill")'],
-					},
+						contents: ['console.log("not a skill")']
+					}
 				]);
 				const locator = instantiationService.createInstance(PromptFilesLocator);
 
 				const skills = await locator.findAgentSkills(CancellationToken.None);
 				assertOutcome(
 					skills.map(s => s.uri),
-					[
-						'/Users/legomushroom/repos/vscode/.claude/skills/valid-skill/SKILL.md',
-					],
-					'Must only find folders with SKILL.md.',
+					['/Users/legomushroom/repos/vscode/.claude/skills/valid-skill/SKILL.md'],
+					'Must only find folders with SKILL.md.'
 				);
 			});
 
@@ -2087,7 +1805,7 @@ suite('PromptFilesLocator', () => {
 					// disable other defaults
 					'.github/skills': false,
 					'~/.copilot/skills': false,
-					'~/.claude/skills': false,
+					'~/.claude/skills': false
 				});
 				setWorkspaceFolders(['/Users/legomushroom/repos/vscode']);
 				await mockFiles(fileService, []);
@@ -2097,7 +1815,7 @@ suite('PromptFilesLocator', () => {
 				assertOutcome(
 					skills.map(s => s.uri),
 					[],
-					'Must return empty array when no skills exist.',
+					'Must return empty array when no skills exist.'
 				);
 			});
 
@@ -2107,7 +1825,7 @@ suite('PromptFilesLocator', () => {
 					// disable other defaults
 					'.github/skills': false,
 					'~/.copilot/skills': false,
-					'~/.claude/skills': false,
+					'~/.claude/skills': false
 				});
 				setWorkspaceFolders(['/Users/legomushroom/repos/vscode']);
 				await mockFiles(fileService, []);
@@ -2117,7 +1835,7 @@ suite('PromptFilesLocator', () => {
 				assertOutcome(
 					skills.map(s => s.uri),
 					[],
-					'Must return empty array when folder does not exist.',
+					'Must return empty array when folder does not exist.'
 				);
 			});
 
@@ -2127,32 +1845,26 @@ suite('PromptFilesLocator', () => {
 					// disable other defaults
 					'.github/skills': false,
 					'~/.copilot/skills': false,
-					'~/.claude/skills': false,
+					'~/.claude/skills': false
 				});
-				setWorkspaceFolders([
-					'/Users/legomushroom/repos/vscode',
-					'/Users/legomushroom/repos/node',
-				]);
+				setWorkspaceFolders(['/Users/legomushroom/repos/vscode', '/Users/legomushroom/repos/node']);
 				await mockFiles(fileService, [
 					{
 						path: '/Users/legomushroom/repos/vscode/.claude/skills/skill-a/SKILL.md',
-						contents: ['# Skill A'],
+						contents: ['# Skill A']
 					},
 					{
 						path: '/Users/legomushroom/repos/node/.claude/skills/skill-b/SKILL.md',
-						contents: ['# Skill B'],
-					},
+						contents: ['# Skill B']
+					}
 				]);
 				const locator = instantiationService.createInstance(PromptFilesLocator);
 
 				const skills = await locator.findAgentSkills(CancellationToken.None);
 				assertOutcome(
 					skills.map(s => s.uri),
-					[
-						'/Users/legomushroom/repos/vscode/.claude/skills/skill-a/SKILL.md',
-						'/Users/legomushroom/repos/node/.claude/skills/skill-b/SKILL.md',
-					],
-					'Must find skills across all workspace folders.',
+					['/Users/legomushroom/repos/vscode/.claude/skills/skill-a/SKILL.md', '/Users/legomushroom/repos/node/.claude/skills/skill-b/SKILL.md'],
+					'Must find skills across all workspace folders.'
 				);
 			});
 		});
@@ -2164,23 +1876,19 @@ suite('PromptFilesLocator', () => {
 					// disable other defaults
 					'.github/skills': false,
 					'~/.copilot/skills': false,
-					'~/.claude/skills': false,
+					'~/.claude/skills': false
 				});
 				setWorkspaceFolders(['/Users/legomushroom/repos/vscode']);
 				await mockFiles(fileService, [
 					{
 						path: '/Users/legomushroom/repos/vscode/.claude/skills/pptx/SKILL.md',
-						contents: ['# PPTX Skill'],
-					},
+						contents: ['# PPTX Skill']
+					}
 				]);
 				const locator = instantiationService.createInstance(PromptFilesLocator);
 
 				const files = await locator.listFiles(PromptsType.skill, PromptsStorage.local, CancellationToken.None);
-				assertOutcome(
-					files,
-					[],
-					'Must not list skills when location is disabled.',
-				);
+				assertOutcome(files, [], 'Must not list skills when location is disabled.');
 			});
 		});
 
@@ -2196,18 +1904,14 @@ suite('PromptFilesLocator', () => {
 					'.claude/skills': false,
 					'~/.copilot/skills': false,
 					'~/.agents/skills': false,
-					'~/.claude/skills': false,
+					'~/.claude/skills': false
 				});
 				setWorkspaceFolders(['/Users/legomushroom/repos/vscode']);
 				await mockFiles(fileService, []);
 				const locator = instantiationService.createInstance(PromptFilesLocator);
 
 				const folders = await locator.getConfigBasedSourceFolders(PromptsType.skill);
-				assertOutcome(
-					folders,
-					[],
-					'Must reject glob patterns in skill paths.',
-				);
+				assertOutcome(folders, [], 'Must reject glob patterns in skill paths.');
 			});
 
 			testT('rejects absolute paths in skill paths via getConfigBasedSourceFolders', async () => {
@@ -2219,18 +1923,14 @@ suite('PromptFilesLocator', () => {
 					'.claude/skills': false,
 					'~/.copilot/skills': false,
 					'~/.agents/skills': false,
-					'~/.claude/skills': false,
+					'~/.claude/skills': false
 				});
 				setWorkspaceFolders(['/Users/legomushroom/repos/vscode']);
 				await mockFiles(fileService, []);
 				const locator = instantiationService.createInstance(PromptFilesLocator);
 
 				const folders = await locator.getConfigBasedSourceFolders(PromptsType.skill);
-				assertOutcome(
-					folders,
-					[],
-					'Must reject absolute paths in skill paths.',
-				);
+				assertOutcome(folders, [], 'Must reject absolute paths in skill paths.');
 			});
 
 			testT('accepts relative paths in skill paths via getConfigBasedSourceFolders', async () => {
@@ -2243,7 +1943,7 @@ suite('PromptFilesLocator', () => {
 					'.claude/skills': false,
 					'~/.copilot/skills': false,
 					'~/.agents/skills': false,
-					'~/.claude/skills': false,
+					'~/.claude/skills': false
 				});
 				setWorkspaceFolders(['/Users/legomushroom/repos/vscode']);
 				await mockFiles(fileService, []);
@@ -2252,11 +1952,8 @@ suite('PromptFilesLocator', () => {
 				const folders = await locator.getConfigBasedSourceFolders(PromptsType.skill);
 				assertOutcome(
 					folders,
-					[
-						'/Users/legomushroom/repos/vscode/my-skills',
-						'/Users/legomushroom/repos/vscode/custom/skills',
-					],
-					'Must accept relative paths in skill paths.',
+					['/Users/legomushroom/repos/vscode/my-skills', '/Users/legomushroom/repos/vscode/custom/skills'],
+					'Must accept relative paths in skill paths.'
 				);
 			});
 
@@ -2269,20 +1966,14 @@ suite('PromptFilesLocator', () => {
 					'.claude/skills': false,
 					'~/.copilot/skills': false,
 					'~/.agents/skills': false,
-					'~/.claude/skills': false,
+					'~/.claude/skills': false
 				});
 				setWorkspaceFolders(['/Users/legomushroom/repos/vscode']);
 				await mockFiles(fileService, []);
 				const locator = instantiationService.createInstance(PromptFilesLocator);
 
 				const folders = await locator.getConfigBasedSourceFolders(PromptsType.skill);
-				assertOutcome(
-					folders,
-					[
-						'/Users/legomushroom/repos/shared-skills',
-					],
-					'Must accept parent relative paths for monorepos.',
-				);
+				assertOutcome(folders, ['/Users/legomushroom/repos/shared-skills'], 'Must accept parent relative paths for monorepos.');
 			});
 
 			testT('accepts tilde paths for user home skills', async () => {
@@ -2294,20 +1985,14 @@ suite('PromptFilesLocator', () => {
 					'.claude/skills': false,
 					'~/.copilot/skills': false,
 					'~/.agents/skills': false,
-					'~/.claude/skills': false,
+					'~/.claude/skills': false
 				});
 				setWorkspaceFolders(['/Users/legomushroom/repos/vscode']);
 				await mockFiles(fileService, []);
 				const locator = instantiationService.createInstance(PromptFilesLocator);
 
 				const folders = await locator.getConfigBasedSourceFolders(PromptsType.skill);
-				assertOutcome(
-					folders,
-					[
-						'/Users/legomushroom/my-skills',
-					],
-					'Must accept tilde paths for user home skills.',
-				);
+				assertOutcome(folders, ['/Users/legomushroom/my-skills'], 'Must accept tilde paths for user home skills.');
 			});
 		});
 
@@ -2321,12 +2006,9 @@ suite('PromptFilesLocator', () => {
 					'.agents/skills': false,
 					'~/.copilot/skills': false,
 					'~/.agents/skills': false,
-					'~/.claude/skills': false,
+					'~/.claude/skills': false
 				});
-				setWorkspaceFolders([
-					'/Users/legomushroom/repos/vscode',
-					'/Users/legomushroom/repos/node',
-				]);
+				setWorkspaceFolders(['/Users/legomushroom/repos/vscode', '/Users/legomushroom/repos/node']);
 				await mockFiles(fileService, []);
 				const locator = instantiationService.createInstance(PromptFilesLocator);
 
@@ -2337,9 +2019,9 @@ suite('PromptFilesLocator', () => {
 						'/Users/legomushroom/repos/vscode/.claude/skills',
 						'/Users/legomushroom/repos/node/.claude/skills',
 						'/Users/legomushroom/repos/vscode/custom-skills',
-						'/Users/legomushroom/repos/node/custom-skills',
+						'/Users/legomushroom/repos/node/custom-skills'
 					],
-					'Must return skill source folders without glob processing.',
+					'Must return skill source folders without glob processing.'
 				);
 			});
 
@@ -2353,25 +2035,19 @@ suite('PromptFilesLocator', () => {
 					'.agents/skills': false,
 					'~/.copilot/skills': false,
 					'~/.agents/skills': false,
-					'~/.claude/skills': false,
+					'~/.claude/skills': false
 				});
 				setWorkspaceFolders(['/Users/legomushroom/repos/vscode']);
 				await mockFiles(fileService, []);
 				const locator = instantiationService.createInstance(PromptFilesLocator);
 
 				const folders = await locator.getConfigBasedSourceFolders(PromptsType.skill);
-				assertOutcome(
-					folders,
-					[
-						'/Users/legomushroom/repos/vscode/.claude/skills',
-					],
-					'Must filter out invalid skill paths.',
-				);
+				assertOutcome(folders, ['/Users/legomushroom/repos/vscode/.claude/skills'], 'Must filter out invalid skill paths.');
 			});
 
 			testT('includes default skill source folders from defaults', async () => {
 				setLocations({
-					'custom-skills': true,
+					'custom-skills': true
 				});
 				setWorkspaceFolders(['/Users/legomushroom/repos/vscode']);
 				await mockFiles(fileService, []);
@@ -2389,9 +2065,9 @@ suite('PromptFilesLocator', () => {
 						'/Users/legomushroom/.copilot/skills',
 						'/Users/legomushroom/.claude/skills',
 						// custom
-						'/Users/legomushroom/repos/vscode/custom-skills',
+						'/Users/legomushroom/repos/vscode/custom-skills'
 					],
-					'Must include default skill source folders.',
+					'Must include default skill source folders.'
 				);
 			});
 		});
@@ -2423,14 +2099,11 @@ suite('PromptFilesLocator', () => {
 				'{repo1,test}/*.prompt.md',
 				'{repo1,test}/*',
 				'/{repo1,test}/*',
-				'/{repo1,test}}/*',
+				'/{repo1,test}}/*'
 			];
 
 			for (const glob of globs) {
-				assert(
-					(isValidGlob(glob) === true),
-					`'${glob}' must be a 'valid' glob pattern.`,
-				);
+				assert(isValidGlob(glob) === true, `'${glob}' must be a 'valid' glob pattern.`);
 			}
 		});
 
@@ -2460,69 +2133,37 @@ suite('PromptFilesLocator', () => {
 				'/Users/legomushroom/repo1,repo2}',
 				'/Users/legomushroom/\\{repo1,repo2}',
 				'/Users/legomushroom/{repo1,repo2\\}',
-				'/Users/legomushroom/\\{repo1,repo2\\}',
+				'/Users/legomushroom/\\{repo1,repo2\\}'
 			];
 
 			for (const glob of globs) {
-				assert(
-					(isValidGlob(glob) === false),
-					`'${glob}' must be an 'invalid' glob pattern.`,
-				);
+				assert(isValidGlob(glob) === false, `'${glob}' must be an 'invalid' glob pattern.`);
 			}
 		});
 	});
 
 	suite('isValidSkillPath', () => {
 		testT('accepts relative paths', async () => {
-			const validPaths = [
-				'someFolder',
-				'./someFolder',
-				'my-skills',
-				'./my-skills',
-				'folder/subfolder',
-				'./folder/subfolder',
-			];
+			const validPaths = ['someFolder', './someFolder', 'my-skills', './my-skills', 'folder/subfolder', './folder/subfolder'];
 
 			for (const path of validPaths) {
-				assert.strictEqual(
-					isValidPromptFolderPath(path),
-					true,
-					`'${path}' must be accepted as a valid skill path (relative path).`,
-				);
+				assert.strictEqual(isValidPromptFolderPath(path), true, `'${path}' must be accepted as a valid skill path (relative path).`);
 			}
 		});
 
 		testT('accepts user home paths', async () => {
-			const validPaths = [
-				'~/folder',
-				'~/.copilot/skills',
-				'~/.claude/skills',
-				'~/my-skills',
-			];
+			const validPaths = ['~/folder', '~/.copilot/skills', '~/.claude/skills', '~/my-skills'];
 
 			for (const path of validPaths) {
-				assert.strictEqual(
-					isValidPromptFolderPath(path),
-					true,
-					`'${path}' must be accepted as a valid skill path (user home path).`,
-				);
+				assert.strictEqual(isValidPromptFolderPath(path), true, `'${path}' must be accepted as a valid skill path (user home path).`);
 			}
 		});
 
 		testT('accepts parent relative paths for monorepos', async () => {
-			const validPaths = [
-				'../folder',
-				'../shared-skills',
-				'../../common/skills',
-				'../parent/folder',
-			];
+			const validPaths = ['../folder', '../shared-skills', '../../common/skills', '../parent/folder'];
 
 			for (const path of validPaths) {
-				assert.strictEqual(
-					isValidPromptFolderPath(path),
-					true,
-					`'${path}' must be accepted as a valid skill path (parent relative path).`,
-				);
+				assert.strictEqual(isValidPromptFolderPath(path), true, `'${path}' must be accepted as a valid skill path (parent relative path).`);
 			}
 		});
 
@@ -2535,15 +2176,11 @@ suite('PromptFilesLocator', () => {
 				// Windows absolute paths
 				'C:\\Users\\skills',
 				'D:/skills',
-				'c:\\folder',
+				'c:\\folder'
 			];
 
 			for (const path of invalidPaths) {
-				assert.strictEqual(
-					isValidPromptFolderPath(path),
-					false,
-					`'${path}' must be rejected (absolute paths not supported for portability).`,
-				);
+				assert.strictEqual(isValidPromptFolderPath(path), false, `'${path}' must be rejected (absolute paths not supported for portability).`);
 			}
 		});
 
@@ -2554,31 +2191,22 @@ suite('PromptFilesLocator', () => {
 				'~.config',
 				// Windows-style backslash paths are not supported for cross-platform sharing
 				'~\\folder',
-				'~\\.copilot\\skills',
+				'~\\.copilot\\skills'
 			];
 
 			for (const path of invalidPaths) {
-				assert.strictEqual(
-					isValidPromptFolderPath(path),
-					false,
-					`'${path}' must be rejected (tilde must be followed by / only, not \\).`,
-				);
+				assert.strictEqual(isValidPromptFolderPath(path), false, `'${path}' must be rejected (tilde must be followed by / only, not \\).`);
 			}
 		});
 
 		testT('rejects paths with backslashes', async () => {
-			const invalidPaths = [
-				'folder\\subfolder',
-				'.\\skills',
-				'..\\parent\\folder',
-				'my\\skills\\folder',
-			];
+			const invalidPaths = ['folder\\subfolder', '.\\skills', '..\\parent\\folder', 'my\\skills\\folder'];
 
 			for (const path of invalidPaths) {
 				assert.strictEqual(
 					isValidPromptFolderPath(path),
 					false,
-					`'${path}' must be rejected (backslash paths not supported for cross-platform sharing).`,
+					`'${path}' must be rejected (backslash paths not supported for cross-platform sharing).`
 				);
 			}
 		});
@@ -2594,103 +2222,53 @@ suite('PromptFilesLocator', () => {
 				'skill[1,2,3]',
 				'skills?',
 				'./skills/*',
-				'~/skills/**',
+				'~/skills/**'
 			];
 
 			for (const path of invalidPaths) {
-				assert.strictEqual(
-					isValidPromptFolderPath(path),
-					false,
-					`'${path}' must be rejected (glob patterns not supported for performance).`,
-				);
+				assert.strictEqual(isValidPromptFolderPath(path), false, `'${path}' must be rejected (glob patterns not supported for performance).`);
 			}
 		});
 
 		testT('rejects empty or whitespace paths', async () => {
-			const invalidPaths = [
-				'',
-				'   ',
-				'\t',
-				'\n',
-			];
+			const invalidPaths = ['', '   ', '\t', '\n'];
 
 			for (const path of invalidPaths) {
-				assert.strictEqual(
-					isValidPromptFolderPath(path),
-					false,
-					`'${path}' must be rejected (empty or whitespace only).`,
-				);
+				assert.strictEqual(isValidPromptFolderPath(path), false, `'${path}' must be rejected (empty or whitespace only).`);
 			}
 		});
 
 		testT('handles paths with spaces', async () => {
-			const validPaths = [
-				'my skills',
-				'./my skills/folder',
-				'~/my skills',
-				'../shared skills',
-			];
+			const validPaths = ['my skills', './my skills/folder', '~/my skills', '../shared skills'];
 
 			for (const path of validPaths) {
-				assert.strictEqual(
-					isValidPromptFolderPath(path),
-					true,
-					`'${path}' must be accepted (paths with spaces are valid).`,
-				);
+				assert.strictEqual(isValidPromptFolderPath(path), true, `'${path}' must be accepted (paths with spaces are valid).`);
 			}
 		});
 	});
 
 	suite('hasGlobPattern', () => {
 		testT('detects single wildcard', async () => {
-			const pathsWithGlob = [
-				'skills/*',
-				'my-skills/*',
-				'*.md',
-				'*/folder',
-			];
+			const pathsWithGlob = ['skills/*', 'my-skills/*', '*.md', '*/folder'];
 
 			for (const path of pathsWithGlob) {
-				assert.strictEqual(
-					hasGlobPattern(path),
-					true,
-					`'${path}' must be detected as having a glob pattern.`,
-				);
+				assert.strictEqual(hasGlobPattern(path), true, `'${path}' must be detected as having a glob pattern.`);
 			}
 		});
 
 		testT('detects double wildcard', async () => {
-			const pathsWithGlob = [
-				'skills/**',
-				'**/skills',
-				'**/*.md',
-				'a/**/b',
-			];
+			const pathsWithGlob = ['skills/**', '**/skills', '**/*.md', 'a/**/b'];
 
 			for (const path of pathsWithGlob) {
-				assert.strictEqual(
-					hasGlobPattern(path),
-					true,
-					`'${path}' must be detected as having a glob pattern.`,
-				);
+				assert.strictEqual(hasGlobPattern(path), true, `'${path}' must be detected as having a glob pattern.`);
 			}
 		});
 
 		testT('returns false for paths without wildcards', async () => {
-			const pathsWithoutGlob = [
-				'skills',
-				'./skills/folder',
-				'~/skills',
-				'../parent/folder',
-				'.github/prompts',
-			];
+			const pathsWithoutGlob = ['skills', './skills/folder', '~/skills', '../parent/folder', '.github/prompts'];
 
 			for (const path of pathsWithoutGlob) {
-				assert.strictEqual(
-					hasGlobPattern(path),
-					false,
-					`'${path}' must not be detected as having a glob pattern.`,
-				);
+				assert.strictEqual(hasGlobPattern(path), false, `'${path}' must not be detected as having a glob pattern.`);
 			}
 		});
 	});
@@ -2705,12 +2283,9 @@ suite('PromptFilesLocator', () => {
 				'general/*': true,
 				'/Users/legomushroom/repos/vscode/my-prompts': true,
 				'/Users/legomushroom/repos/vscode/your-prompts/*.md': true,
-				'/Users/legomushroom/repos/prompts/shared-prompts/*': true,
+				'/Users/legomushroom/repos/prompts/shared-prompts/*': true
 			});
-			setWorkspaceFolders([
-				'/Users/legomushroom/repos/vscode',
-				'/Users/legomushroom/repos/prompts',
-			]);
+			setWorkspaceFolders(['/Users/legomushroom/repos/vscode', '/Users/legomushroom/repos/prompts']);
 			await mockFiles(fileService, []);
 			const locator = instantiationService.createInstance(PromptFilesLocator);
 
@@ -2725,9 +2300,9 @@ suite('PromptFilesLocator', () => {
 					'/Users/legomushroom/repos/prompts/general',
 					'/Users/legomushroom/repos/vscode/my-prompts',
 					'/Users/legomushroom/repos/vscode/your-prompts',
-					'/Users/legomushroom/repos/prompts/shared-prompts',
+					'/Users/legomushroom/repos/prompts/shared-prompts'
 				],
-				'Must find correct prompts.',
+				'Must find correct prompts.'
 			);
 		});
 
@@ -2735,7 +2310,7 @@ suite('PromptFilesLocator', () => {
 			setLocations({
 				'.github/prompts': true,
 				'gen/text/**': true,
-				'general/*': true,
+				'general/*': true
 			});
 			setWorkspaceFolders(['/Users/legomushroom/repos/Game [URP] {v2}']);
 			await mockFiles(fileService, []);
@@ -2743,11 +2318,8 @@ suite('PromptFilesLocator', () => {
 
 			assertOutcome(
 				await locator.getConfigBasedSourceFolders(PromptsType.prompt),
-				[
-					'/Users/legomushroom/repos/Game [URP] {v2}/.github/prompts',
-					'/Users/legomushroom/repos/Game [URP] {v2}/general',
-				],
-				'Must find correct prompts.',
+				['/Users/legomushroom/repos/Game [URP] {v2}/.github/prompts', '/Users/legomushroom/repos/Game [URP] {v2}/general'],
+				'Must find correct prompts.'
 			);
 		});
 	});
@@ -2770,10 +2342,7 @@ suite('PromptFilesLocator', () => {
 			const result = (await locator.findAgentMDsInWorkspace(CancellationToken.None)).map(f => f.uri);
 			assertOutcome(
 				result,
-				[
-					'/Users/legomushroom/repos/workspace/AGENTS.md',
-					'/Users/legomushroom/repos/workspace/src/AGENTS.md'
-				],
+				['/Users/legomushroom/repos/workspace/AGENTS.md', '/Users/legomushroom/repos/workspace/src/AGENTS.md'],
 				'Must find all AGENTS.md files using search service.'
 			);
 		});
@@ -2796,7 +2365,9 @@ suite('PromptFilesLocator', () => {
 			]);
 			instantiationService.stub(ISearchService, {
 				schemeHasFileSearchProvider: () => false,
-				async fileSearch() { throw new Error('FileSearchProvider not available'); }
+				async fileSearch() {
+					throw new Error('FileSearchProvider not available');
+				}
 			});
 			const locator = instantiationService.createInstance(PromptFilesLocator);
 
@@ -2822,7 +2393,9 @@ suite('PromptFilesLocator', () => {
 			]);
 			instantiationService.stub(ISearchService, {
 				schemeHasFileSearchProvider: () => false,
-				async fileSearch() { throw new Error('FileSearchProvider not available'); }
+				async fileSearch() {
+					throw new Error('FileSearchProvider not available');
+				}
 			});
 			const locator = instantiationService.createInstance(PromptFilesLocator);
 
@@ -2830,13 +2403,8 @@ suite('PromptFilesLocator', () => {
 			// Cancel immediately
 			source.cancel();
 			const result = (await locator.findAgentMDsInWorkspace(source.token)).map(f => f.uri);
-			assertOutcome(
-				result,
-				[],
-				'Must return empty array when cancelled.'
-			);
+			assertOutcome(result, [], 'Must return empty array when cancelled.');
 		});
-
 	});
 
 	suite('getWorkspaceFolderRoots', () => {
@@ -2852,14 +2420,14 @@ suite('PromptFilesLocator', () => {
 			setWorkspaceFoldersForRoots(['/repos/my-project']);
 			await mockFiles(fileService, [
 				{ path: '/repos/my-project/.git/HEAD', contents: ['ref: refs/heads/main'] },
-				{ path: '/repos/my-project/src/index.ts', contents: ['export {};'] },
+				{ path: '/repos/my-project/src/index.ts', contents: ['export {};'] }
 			]);
 
 			const roots = await locator.getWorkspaceFolderRoots(true);
 			assert.deepStrictEqual(
 				roots.map(r => r.path),
 				['/repos/my-project'],
-				'Should only return the workspace folder itself when it has .git',
+				'Should only return the workspace folder itself when it has .git'
 			);
 		});
 
@@ -2867,7 +2435,7 @@ suite('PromptFilesLocator', () => {
 			setWorkspaceFoldersForRoots(['/repos/monorepo/packages/my-app']);
 			await mockFiles(fileService, [
 				{ path: '/repos/monorepo/.git/HEAD', contents: ['ref: refs/heads/main'] },
-				{ path: '/repos/monorepo/packages/my-app/src/index.ts', contents: ['export {};'] },
+				{ path: '/repos/monorepo/packages/my-app/src/index.ts', contents: ['export {};'] }
 			]);
 
 			workspaceTrustService.setTrustedUris([URI.file('/repos/monorepo')]);
@@ -2875,12 +2443,8 @@ suite('PromptFilesLocator', () => {
 			const roots = await locator.getWorkspaceFolderRoots(true);
 			assert.deepStrictEqual(
 				roots.map(r => r.path).sort(),
-				[
-					'/repos/monorepo',
-					'/repos/monorepo/packages',
-					'/repos/monorepo/packages/my-app',
-				].sort(),
-				'Should include workspace folder and all parents up to the one with .git',
+				['/repos/monorepo', '/repos/monorepo/packages', '/repos/monorepo/packages/my-app'].sort(),
+				'Should include workspace folder and all parents up to the one with .git'
 			);
 		});
 
@@ -2889,20 +2453,23 @@ suite('PromptFilesLocator', () => {
 			await mockFiles(fileService, [
 				{ path: '/repos/superproject/.git/HEAD', contents: ['ref: refs/heads/main'] },
 				{ path: '/repos/superproject/submodule/.git', contents: ['gitdir: ../.git/modules/submodule'] },
-				{ path: '/repos/superproject/submodule/src/index.ts', contents: ['export {};'] },
+				{ path: '/repos/superproject/submodule/src/index.ts', contents: ['export {};'] }
 			]);
 
 			workspaceTrustService.setTrustedUris([URI.file('/repos/superproject/submodule')]);
 
 			const roots = await locator.getWorkspaceFolderRoots(true);
-			assert.deepStrictEqual(roots.map(r => r.path), ['/repos/superproject/submodule']);
+			assert.deepStrictEqual(
+				roots.map(r => r.path),
+				['/repos/superproject/submodule']
+			);
 		});
 
 		testT('stops at a git worktree .git file', async () => {
 			setWorkspaceFoldersForRoots(['/repos/repo.worktrees/feature/src']);
 			await mockFiles(fileService, [
 				{ path: '/repos/repo.worktrees/feature/.git', contents: ['gitdir: ../../repo/.git/worktrees/feature'] },
-				{ path: '/repos/repo.worktrees/feature/src/index.ts', contents: ['export {};'] },
+				{ path: '/repos/repo.worktrees/feature/src/index.ts', contents: ['export {};'] }
 			]);
 
 			workspaceTrustService.setTrustedUris([URI.file('/repos/repo.worktrees/feature')]);
@@ -2910,11 +2477,8 @@ suite('PromptFilesLocator', () => {
 			const roots = await locator.getWorkspaceFolderRoots(true);
 			assert.deepStrictEqual(
 				roots.map(r => r.path).sort(),
-				[
-					'/repos/repo.worktrees/feature',
-					'/repos/repo.worktrees/feature/src',
-				].sort(),
-				'Should include the workspace folder and its worktree root',
+				['/repos/repo.worktrees/feature', '/repos/repo.worktrees/feature/src'].sort(),
+				'Should include the workspace folder and its worktree root'
 			);
 		});
 
@@ -2922,7 +2486,7 @@ suite('PromptFilesLocator', () => {
 			setWorkspaceFoldersForRoots(['/repos/monorepo/packages/my-app']);
 			await mockFiles(fileService, [
 				{ path: '/repos/monorepo/.git/HEAD', contents: ['ref: refs/heads/main'] },
-				{ path: '/repos/monorepo/packages/my-app/src/index.ts', contents: ['export {};'] },
+				{ path: '/repos/monorepo/packages/my-app/src/index.ts', contents: ['export {};'] }
 			]);
 
 			workspaceTrustService.setTrustedUris([URI.file('/repos/monorepo')]);
@@ -2931,7 +2495,7 @@ suite('PromptFilesLocator', () => {
 			assert.deepStrictEqual(
 				roots.map(r => r.path),
 				['/repos/monorepo/packages/my-app'],
-				'Should only return workspace folders when includeParents is false',
+				'Should only return workspace folders when includeParents is false'
 			);
 		});
 
@@ -2942,36 +2506,35 @@ suite('PromptFilesLocator', () => {
 			// `.claude` folder on the remote.
 			const localFolder = URI.file('/repos/local-project');
 			const agentHostFolder = URI.from({ scheme: 'vscode-agent-host', authority: 'remote', path: '/repos/remote-project' });
-			const folders = [localFolder, agentHostFolder].map((uri, index) => new class extends mock<IWorkspaceFolder>() {
-				override uri = uri;
-				override name = basename(uri);
-				override index = index;
-			});
+			const folders = [localFolder, agentHostFolder].map(
+				(uri, index) =>
+					new (class extends mock<IWorkspaceFolder>() {
+						override uri = uri;
+						override name = basename(uri);
+						override index = index;
+					})()
+			);
 			instantiationService.stub(IWorkspaceContextService, mockWorkspaceService(folders));
 			locator = instantiationService.createInstance(PromptFilesLocator);
-			await mockFiles(fileService, [
-				{ path: '/repos/local-project/.git/HEAD', contents: ['ref: refs/heads/main'] },
-			]);
+			await mockFiles(fileService, [{ path: '/repos/local-project/.git/HEAD', contents: ['ref: refs/heads/main'] }]);
 
 			const roots = await locator.getWorkspaceFolderRoots(true);
 			assert.deepStrictEqual(
 				roots.map(r => r.toString()),
 				[localFolder.toString()],
-				'Should exclude vscode-agent-host workspace folders from prompt-file discovery roots',
+				'Should exclude vscode-agent-host workspace folders from prompt-file discovery roots'
 			);
 		});
 
 		testT('returns only workspace folder when no .git is found', async () => {
 			setWorkspaceFoldersForRoots(['/Users/legomushroom/my-project']);
-			await mockFiles(fileService, [
-				{ path: '/Users/legomushroom/my-project/src/index.ts', contents: ['export {};'] },
-			]);
+			await mockFiles(fileService, [{ path: '/Users/legomushroom/my-project/src/index.ts', contents: ['export {};'] }]);
 
 			const roots = await locator.getWorkspaceFolderRoots(true);
 			assert.deepStrictEqual(
 				roots.map(r => r.path),
 				['/Users/legomushroom/my-project'],
-				'Should only return the workspace folder when no .git is found in any parent',
+				'Should only return the workspace folder when no .git is found in any parent'
 			);
 		});
 	});
@@ -2983,7 +2546,7 @@ suite('PromptFilesLocator', () => {
 				// disable Claude paths (which are filtered out anyway)
 				'.claude/settings.json': false,
 				'.claude/settings.local.json': false,
-				'~/.claude/settings.json': false,
+				'~/.claude/settings.json': false
 			};
 			setWorkspaceFolders(['/Users/legomushroom/repos/vscode']);
 			await mockFiles(fileService, []);
@@ -2995,8 +2558,8 @@ suite('PromptFilesLocator', () => {
 				folders.map(f => ({ path: f.uri.path, source: f.source, storage: f.storage })),
 				[
 					{ path: '/Users/legomushroom/repos/vscode/.github/hooks', source: PromptFileSource.GitHubWorkspace, storage: PromptsStorage.local },
-					{ path: '/Users/legomushroom/.copilot/hooks', source: PromptFileSource.CopilotPersonal, storage: PromptsStorage.user },
-				],
+					{ path: '/Users/legomushroom/.copilot/hooks', source: PromptFileSource.CopilotPersonal, storage: PromptsStorage.user }
+				]
 			);
 		});
 
@@ -3006,7 +2569,7 @@ suite('PromptFilesLocator', () => {
 				'.claude/settings.json': true,
 				'.claude/settings.local.json': true,
 				'~/.claude/settings.json': true,
-				'~/.copilot/hooks': true,
+				'~/.copilot/hooks': true
 			};
 			setWorkspaceFolders(['/Users/legomushroom/repos/vscode']);
 			await mockFiles(fileService, []);
@@ -3017,10 +2580,7 @@ suite('PromptFilesLocator', () => {
 			// Claude paths should be filtered out
 			const paths = folders.map(f => f.uri.path);
 			assert.ok(!paths.some(p => p.includes('.claude')), 'Claude paths must be excluded');
-			assert.deepStrictEqual(paths, [
-				'/Users/legomushroom/repos/vscode/.github/hooks',
-				'/Users/legomushroom/.copilot/hooks',
-			]);
+			assert.deepStrictEqual(paths, ['/Users/legomushroom/repos/vscode/.github/hooks', '/Users/legomushroom/.copilot/hooks']);
 		});
 	});
 
@@ -3031,7 +2591,7 @@ suite('PromptFilesLocator', () => {
 				'.claude/settings.local.json': true,
 				'~/.claude/settings.json': true,
 				'.github/hooks': true,
-				'~/.copilot/hooks': true,
+				'~/.copilot/hooks': true
 			};
 			setWorkspaceFolders(['/Users/legomushroom/repos/vscode']);
 			await mockFiles(fileService, [
@@ -3042,25 +2602,22 @@ suite('PromptFilesLocator', () => {
 				{ path: '/Users/legomushroom/repos/vscode/.claude/config.json', contents: ['{}'] },
 				{ path: '/Users/legomushroom/repos/vscode/.claude/stats-cache.json', contents: ['{}'] },
 				// hook directory files that should be found
-				{ path: '/Users/legomushroom/repos/vscode/.github/hooks/pre-commit.json', contents: ['{}'] },
+				{ path: '/Users/legomushroom/repos/vscode/.github/hooks/pre-commit.json', contents: ['{}'] }
 			]);
 			const locator = instantiationService.createInstance(PromptFilesLocator);
 
 			const files = await locator.listFiles(PromptsType.hook, PromptsStorage.local, CancellationToken.None);
-			assert.deepStrictEqual(
-				files.map(f => f.path).sort(),
-				[
-					'/Users/legomushroom/repos/vscode/.claude/settings.json',
-					'/Users/legomushroom/repos/vscode/.claude/settings.local.json',
-					'/Users/legomushroom/repos/vscode/.github/hooks/pre-commit.json',
-				],
-			);
+			assert.deepStrictEqual(files.map(f => f.path).sort(), [
+				'/Users/legomushroom/repos/vscode/.claude/settings.json',
+				'/Users/legomushroom/repos/vscode/.claude/settings.local.json',
+				'/Users/legomushroom/repos/vscode/.github/hooks/pre-commit.json'
+			]);
 		});
 
 		testT('returns hook files from user home specific json paths', async () => {
 			configValues[PromptsConfig.HOOKS_LOCATION_KEY] = {
 				'~/.claude/settings.json': true,
-				'~/.copilot/hooks': true,
+				'~/.copilot/hooks': true
 			};
 			setWorkspaceFolders(['/Users/legomushroom/repos/vscode']);
 			await mockFiles(fileService, [
@@ -3070,18 +2627,15 @@ suite('PromptFilesLocator', () => {
 				{ path: '/Users/legomushroom/.claude/config.json', contents: ['{}'] },
 				{ path: '/Users/legomushroom/.claude/stats-cache.json', contents: ['{}'] },
 				// hook directory files
-				{ path: '/Users/legomushroom/.copilot/hooks/my-hook.json', contents: ['{}'] },
+				{ path: '/Users/legomushroom/.copilot/hooks/my-hook.json', contents: ['{}'] }
 			]);
 			const locator = instantiationService.createInstance(PromptFilesLocator);
 
 			const files = await locator.listFiles(PromptsType.hook, PromptsStorage.user, CancellationToken.None);
-			assert.deepStrictEqual(
-				files.map(f => f.path).sort(),
-				[
-					'/Users/legomushroom/.claude/settings.json',
-					'/Users/legomushroom/.copilot/hooks/my-hook.json',
-				],
-			);
+			assert.deepStrictEqual(files.map(f => f.path).sort(), [
+				'/Users/legomushroom/.claude/settings.json',
+				'/Users/legomushroom/.copilot/hooks/my-hook.json'
+			]);
 		});
 	});
 
@@ -3097,7 +2651,7 @@ suite('PromptFilesLocator', () => {
 				PromptFileSource.ClaudePersonal,
 				PromptFileSource.UserData,
 				PromptFileSource.ConfigWorkspace,
-				PromptFileSource.ConfigPersonal,
+				PromptFileSource.ConfigPersonal
 			];
 
 			for (const source of folderSources) {
@@ -3115,5 +2669,9 @@ suite('PromptFilesLocator', () => {
 });
 
 function assertOutcome(actual: readonly URI[], expected: string[], message: string) {
-	assert.deepStrictEqual(actual.map((uri) => uri.path), expected, message);
+	assert.deepStrictEqual(
+		actual.map(uri => uri.path),
+		expected,
+		message
+	);
 }

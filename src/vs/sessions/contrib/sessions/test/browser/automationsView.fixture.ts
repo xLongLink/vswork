@@ -36,7 +36,11 @@ import { IAutomationDescriptor, IAutomationRun } from '../../../../../workbench/
 import { IAutomationDialogService } from '../../../../../workbench/contrib/chat/common/automations/automationDialogService.js';
 import { ChatAutomationsEnabledContext } from '../../../../../workbench/contrib/chat/common/automations/automationsEnabled.js';
 import { IAutomationRunner } from '../../../../../workbench/contrib/chat/common/automations/automationRunner.js';
-import { AutomationCatalogueState, IAutomationProviderDescriptor, IAutomationService } from '../../../../../workbench/contrib/chat/common/automations/automationService.js';
+import {
+	AutomationCatalogueState,
+	IAutomationProviderDescriptor,
+	IAutomationService
+} from '../../../../../workbench/contrib/chat/common/automations/automationService.js';
 import { setShowDisabledAutomations } from '../../../../../workbench/contrib/chat/common/automations/automationViewState.js';
 import { IChatService } from '../../../../../workbench/contrib/chat/common/chatService/chatService.js';
 import { IChatModel, IChatRequestModel } from '../../../../../workbench/contrib/chat/common/model/chatModel.js';
@@ -46,7 +50,14 @@ import { IAgentPlugin, IAgentPluginService } from '../../../../../workbench/cont
 import { IVoicePlaybackService } from '../../../../../workbench/contrib/chat/common/voicePlaybackService.js';
 import { IChatSessionAttentionService } from '../../../../../workbench/contrib/chat/common/sessionObserver/chatSessionObserver.js';
 import { navigationServiceOf, stubSessionHosts, testGridPanes } from '../../../../../workbench/contrib/sessions/test/browser/sessionHostTestUtils.js';
-import { ComponentFixtureContext, createEditorServices, defineComponentFixture, defineThemedFixtureGroup, registerWorkbenchServices, waitForFixtureDomCondition } from '../../../../../workbench/test/browser/componentFixtures/fixtureUtils.js';
+import {
+	ComponentFixtureContext,
+	createEditorServices,
+	defineComponentFixture,
+	defineThemedFixtureGroup,
+	registerWorkbenchServices,
+	waitForFixtureDomCondition
+} from '../../../../../workbench/test/browser/componentFixtures/fixtureUtils.js';
 import { CustomViewNode } from '../../../../browser/parts/customViewNode.js';
 import { CustomViewService } from '../../../../services/customView/browser/customViewService.js';
 import { ICustomViewService } from '../../../../../workbench/contrib/sessions/browser/customView.js';
@@ -67,7 +78,6 @@ const ITestAgentSessionsService = createDecorator<object>('agentSessions');
 registerAutomationHistoryFixtureMenus();
 
 class FixtureActionViewItemService extends Disposable implements IActionViewItemService {
-
 	declare _serviceBrand: undefined;
 
 	private readonly providers = new Map<string, IActionViewItemFactory>();
@@ -97,17 +107,23 @@ class FixtureActionViewItemService extends Disposable implements IActionViewItem
 }
 
 class FixtureAutomationService extends mock<IAutomationService>() {
-
 	override readonly automations: IObservable<readonly IAutomationDescriptor[]>;
 	override readonly runs: IObservable<readonly IAutomationRun[]>;
 	override readonly catalogueState: IObservable<AutomationCatalogueState>;
 	override readonly unavailableProviders: IObservable<readonly IAutomationProviderDescriptor[]>;
 	override readonly availableProviders = constObservable<readonly IAutomationProviderDescriptor[]>([]);
 	override historyState: IObservable<AutomationCatalogueState> = constObservable('ready');
-	override async refresh(): Promise<void> { }
-	override canStopRun(run: IAutomationRun): boolean { return run.status === 'pending' || run.status === 'running'; }
+	override async refresh(): Promise<void> {}
+	override canStopRun(run: IAutomationRun): boolean {
+		return run.status === 'pending' || run.status === 'running';
+	}
 
-	constructor(automations: readonly IAutomationDescriptor[], runs: readonly IAutomationRun[], catalogueState: AutomationCatalogueState, unavailableProviders: readonly IAutomationProviderDescriptor[]) {
+	constructor(
+		automations: readonly IAutomationDescriptor[],
+		runs: readonly IAutomationRun[],
+		catalogueState: AutomationCatalogueState,
+		unavailableProviders: readonly IAutomationProviderDescriptor[]
+	) {
 		super();
 		this.automations = constObservable(automations);
 		this.runs = constObservable(runs);
@@ -115,13 +131,18 @@ class FixtureAutomationService extends mock<IAutomationService>() {
 		this.unavailableProviders = constObservable(unavailableProviders);
 	}
 
-	override canRunAutomation(): boolean { return true; }
-	override canUpdateAutomation(): boolean { return true; }
-	override canDeleteAutomation(): boolean { return true; }
+	override canRunAutomation(): boolean {
+		return true;
+	}
+	override canUpdateAutomation(): boolean {
+		return true;
+	}
+	override canDeleteAutomation(): boolean {
+		return true;
+	}
 }
 
 class FixtureSessionsManagementService extends mock<ISessionsManagementService>() {
-
 	private readonly sessions = new Map<string, ISession>();
 	override readonly onDidDeleteSession = Event.None;
 	override readonly onDidChangeSessions = Event.None;
@@ -134,47 +155,50 @@ class FixtureSessionsManagementService extends mock<ISessionsManagementService>(
 			}
 			const resource = run.sessionResource;
 			const updatedAt = constObservable(new Date(run.completedAt ?? run.startedAt));
-			const status = constObservable(run.status === 'failed'
-				? SessionStatus.Error
-				: run.status === 'completed'
-					? SessionStatus.Completed
-					: SessionStatus.InProgress);
-			this.sessions.set(run.sessionResource.toString(), upcastPartial<ISession>({
-				resource,
-				sessionId: `fixture-session-${index + 1}`,
-				providerId: 'fixture',
-				sessionType: 'fixture',
-				icon: Codicon.account,
-				createdAt: new Date(run.startedAt),
-				workspace: constObservable({
-					uri: WORKSPACE,
-					label: 'vscode',
-					icon: Codicon.folder,
-					folders: [],
-					requiresWorkspaceTrust: false,
-					isVirtualWorkspace: false,
-				}),
-				isQuickChat: constObservable(false),
-				title: constObservable(`Run ${index + 1}`),
-				updatedAt,
-				isRead: constObservable(index !== 0),
-				capabilities: constObservable({ supportsMultipleChats: false, supportsDelete: true }),
-				status,
-				modelId: constObservable(undefined),
-				mode: constObservable(undefined),
-				loading: constObservable(false),
-				isArchived: constObservable(false),
-				description: constObservable(undefined),
-				lastTurnEnd: constObservable(undefined),
-				chats: constObservable<readonly IChat[]>([]),
-				mainChat: constObservable(upcastPartial<IChat>({
+			const status = constObservable(
+				run.status === 'failed' ? SessionStatus.Error : run.status === 'completed' ? SessionStatus.Completed : SessionStatus.InProgress
+			);
+			this.sessions.set(
+				run.sessionResource.toString(),
+				upcastPartial<ISession>({
+					resource,
+					sessionId: `fixture-session-${index + 1}`,
+					providerId: 'fixture',
+					sessionType: 'fixture',
+					icon: Codicon.account,
+					createdAt: new Date(run.startedAt),
+					workspace: constObservable({
+						uri: WORKSPACE,
+						label: 'vscode',
+						icon: Codicon.folder,
+						folders: [],
+						requiresWorkspaceTrust: false,
+						isVirtualWorkspace: false
+					}),
+					isQuickChat: constObservable(false),
+					title: constObservable(`Run ${index + 1}`),
 					updatedAt,
-					status,
 					isRead: constObservable(index !== 0),
-					changes: constObservable([]),
-					changesets: constObservable([]),
-				})),
-			}));
+					capabilities: constObservable({ supportsMultipleChats: false, supportsDelete: true }),
+					status,
+					modelId: constObservable(undefined),
+					mode: constObservable(undefined),
+					loading: constObservable(false),
+					isArchived: constObservable(false),
+					description: constObservable(undefined),
+					lastTurnEnd: constObservable(undefined),
+					chats: constObservable<readonly IChat[]>([]),
+					mainChat: constObservable(
+						upcastPartial<IChat>({
+							updatedAt,
+							status,
+							isRead: constObservable(index !== 0),
+							changes: constObservable([]),
+							changesets: constObservable([])
+						})
+					)
+				})
+			);
 		}
 	}
 
@@ -186,7 +210,7 @@ class FixtureSessionsManagementService extends mock<ISessionsManagementService>(
 		return [...this.sessions.values()];
 	}
 
-	override async markAllRead(): Promise<void> { }
+	override async markAllRead(): Promise<void> {}
 }
 
 interface IAutomationsFixtureData {
@@ -216,7 +240,7 @@ interface IAutomationsFixtureOptions {
 
 const TUNNEL_ENTRIES: readonly IRemoteAgentHostEntry[] = [
 	{ name: 'Remote build host', connection: { type: RemoteAgentHostEntryType.Tunnel, tunnelId: 'build', clusterId: 'test' } },
-	{ name: 'Remote test host', connection: { type: RemoteAgentHostEntryType.Tunnel, tunnelId: 'test', clusterId: 'test' } },
+	{ name: 'Remote test host', connection: { type: RemoteAgentHostEntryType.Tunnel, tunnelId: 'test', clusterId: 'test' } }
 ];
 const GITHUB_ENVIRONMENT_ENTRY: IRemoteAgentHostEntry = {
 	name: 'GitHub Environment',
@@ -224,8 +248,8 @@ const GITHUB_ENVIRONMENT_ENTRY: IRemoteAgentHostEntry = {
 		type: RemoteAgentHostEntryType.CloudSandbox,
 		address: 'cloudsandbox:environment',
 		environmentId: 'environment',
-		environmentKind: 'user-local',
-	},
+		environmentKind: 'user-local'
+	}
 };
 const remoteProviderId = (entry: IRemoteAgentHostEntry) => `agenthost-${agentHostAuthority(getEntryAddress(entry))}`;
 const UNAVAILABLE_PROVIDERS: readonly IAutomationProviderDescriptor[] = [
@@ -233,185 +257,239 @@ const UNAVAILABLE_PROVIDERS: readonly IAutomationProviderDescriptor[] = [
 	{ id: remoteProviderId(TUNNEL_ENTRIES[1]), label: TUNNEL_ENTRIES[1].name, unavailableReasonCode: 'disconnected' },
 	{ id: 'windows-host', label: 'Windows host', unavailableReasonCode: 'disabled' },
 	{ id: 'linux-host', label: 'Linux host', unavailableReasonCode: 'unsupported' },
-	{ id: 'mac-host', label: 'Mac host', unavailableReasonCode: 'incompatible' },
+	{ id: 'mac-host', label: 'Mac host', unavailableReasonCode: 'incompatible' }
 ];
 
-export default defineThemedFixtureGroup({ path: 'sessions/automations/' }, {
-	...Object.fromEntries((['Empty', 'Enabled', 'Mixed', 'Disabled'] as const).flatMap(personal =>
-		(['Empty', 'Enabled', 'Mixed', 'Disabled'] as const).flatMap(shared =>
-			[false, true].map(showDisabled => [
-				`MatrixPersonal${personal}Shared${shared}ShowDisabled${showDisabled ? 'On' : 'Off'}`,
-				defineComponentFixture({
-					render: ctx => renderAutomations(ctx, {
-						width: 1000, height: 900, populated: false, showDisabled,
-						data: {
-							automations: [...createStateAutomations('user', personal), ...createStateAutomations('repository', shared)],
-							runs: [],
-						},
-					}),
-				}),
-			]),
+export default defineThemedFixtureGroup(
+	{ path: 'sessions/automations/' },
+	{
+		...Object.fromEntries(
+			(['Empty', 'Enabled', 'Mixed', 'Disabled'] as const).flatMap(personal =>
+				(['Empty', 'Enabled', 'Mixed', 'Disabled'] as const).flatMap(shared =>
+					[false, true].map(showDisabled => [
+						`MatrixPersonal${personal}Shared${shared}ShowDisabled${showDisabled ? 'On' : 'Off'}`,
+						defineComponentFixture({
+							render: ctx =>
+								renderAutomations(ctx, {
+									width: 1000,
+									height: 900,
+									populated: false,
+									showDisabled,
+									data: {
+										automations: [...createStateAutomations('user', personal), ...createStateAutomations('repository', shared)],
+										runs: []
+									}
+								})
+						})
+					])
+				)
+			)
 		),
-	)),
-	Populated: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		additionalThemes: ['darkHighContrast'],
-		render: ctx => renderAutomations(ctx, { width: 1000, height: 720, populated: true }),
-	}),
-	RepositoryOnly: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		additionalThemes: ['darkHighContrast'],
-		render: ctx => renderAutomations(ctx, { width: 1000, height: 720, populated: true, repositoryOnly: true }),
-	}),
-	Empty: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		additionalThemes: ['darkHighContrast'],
-		render: ctx => renderAutomations(ctx, { width: 1000, height: 520, populated: false }),
-	}),
-	PluginTemplates: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		render: ctx => renderAutomations(ctx, { width: 1000, height: 620, populated: false, pluginTemplate: true }),
-	}),
-	PluginTemplatesPopulated: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		render: ctx => renderAutomations(ctx, { width: 1000, height: 720, populated: true, pluginTemplate: true }),
-	}),
-	DropTarget: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		render: ctx => renderAutomations(ctx, { width: 1000, height: 620, populated: true, showDropTarget: true }),
-	}),
-	NarrowEmpty: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		render: ctx => renderAutomations(ctx, { width: 520, height: 620, populated: false }),
-	}),
-	ShortEmpty: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		render: ctx => renderAutomations(ctx, { width: 1000, height: 360, populated: false }),
-	}),
-	Loading: defineComponentFixture({
-		render: ctx => renderAutomations(ctx, { width: 1000, height: 620, populated: false, catalogueState: 'loading' }),
-	}),
-	Unavailable: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		additionalThemes: ['darkHighContrast'],
-		render: ctx => renderAutomations(ctx, { width: 1000, height: 620, populated: false, catalogueState: 'unavailable', unavailableProviders: [UNAVAILABLE_PROVIDERS[0]] }),
-	}),
-	GitHubEnvironmentUnavailable: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		expectedVisualDescriptions: ['A disconnected GitHub Environment does not add a warning or remote count to the normal No automations yet empty state.'],
-		render: ctx => renderAutomations(ctx, {
-			width: 1000,
-			height: 620,
-			populated: false,
-			catalogueState: 'unavailable',
-			unavailableProviders: [{ id: remoteProviderId(GITHUB_ENVIRONMENT_ENTRY), label: GITHUB_ENVIRONMENT_ENTRY.name, unavailableReasonCode: 'disconnected' }],
-			githubEnvironments: [{ id: 'environment', name: GITHUB_ENVIRONMENT_ENTRY.name, kind: 'user-local', status: 'offline' }],
+		Populated: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			additionalThemes: ['darkHighContrast'],
+			render: ctx => renderAutomations(ctx, { width: 1000, height: 720, populated: true })
 		}),
-	}),
-	UnavailableMultipleReasons: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		render: ctx => renderAutomations(ctx, { width: 1000, height: 620, populated: false, catalogueState: 'unavailable', unavailableProviders: UNAVAILABLE_PROVIDERS }),
-	}),
-	NarrowUnavailable: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		render: ctx => renderAutomations(ctx, { width: 520, height: 620, populated: false, catalogueState: 'unavailable' }),
-	}),
-	PartialLoading: defineComponentFixture({
-		render: ctx => renderAutomations(ctx, { width: 1000, height: 720, populated: true, catalogueState: 'loading' }),
-	}),
-	PartialUnavailable: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		additionalThemes: ['darkHighContrast'],
-		render: ctx => renderAutomations(ctx, { width: 1000, height: 720, populated: true, catalogueState: 'unavailable', unavailableProviders: [UNAVAILABLE_PROVIDERS[0]] }),
-	}),
-	PartialUnavailableMultipleReasons: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		render: ctx => renderAutomations(ctx, {
-			width: 1000,
-			height: 720,
-			populated: true,
-			catalogueState: 'unavailable',
-			unavailableProviders: UNAVAILABLE_PROVIDERS,
+		RepositoryOnly: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			additionalThemes: ['darkHighContrast'],
+			render: ctx => renderAutomations(ctx, { width: 1000, height: 720, populated: true, repositoryOnly: true })
 		}),
-	}),
-	PartialError: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		render: ctx => renderAutomations(ctx, { width: 1000, height: 720, populated: true, catalogueState: 'error' }),
-	}),
-	Error: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		render: ctx => renderAutomations(ctx, { width: 1000, height: 620, populated: false, catalogueState: 'error' }),
-	}),
-	Narrow: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		render: ctx => renderAutomations(ctx, { width: 520, height: 720, populated: true }),
-	}),
-	CardHover: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		additionalThemes: ['darkHighContrast', 'lightHighContrast'],
-		render: ctx => renderAutomations(ctx, { width: 1000, height: 720, populated: true, interaction: 'cardHover' }),
-	}),
-	CardActionHover: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		additionalThemes: ['darkHighContrast', 'lightHighContrast'],
-		expectedVisualDescriptions: ['The pointer is over the More Actions control. In high contrast themes, only the action has a dashed active-contrast boundary; the parent card does not.'],
-		render: ctx => renderAutomations(ctx, { width: 1000, height: 720, populated: true, interaction: 'cardActionHover' }),
-	}),
-	CardActionOpen: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		additionalThemes: ['darkHighContrast', 'lightHighContrast'],
-		expectedVisualDescriptions: ['The More Actions control is open. In high contrast themes, only the action has a solid active-contrast boundary; the parent card does not.'],
-		render: ctx => renderAutomations(ctx, { width: 1000, height: 720, populated: true, interaction: 'cardActionOpen' }),
-	}),
-	CardActionFocus: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		additionalThemes: ['darkHighContrast', 'lightHighContrast'],
-		expectedVisualDescriptions: ['The More Actions control has keyboard focus while the pointer remains over the card. In high contrast themes, only the action has a solid focus boundary; the parent card does not.'],
-		render: ctx => renderAutomations(ctx, { width: 1000, height: 720, populated: true, interaction: 'cardActionFocus' }),
-	}),
-	CardFocus: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		additionalThemes: ['darkHighContrast', 'lightHighContrast'],
-		expectedVisualDescriptions: ['The real automation card button has keyboard focus. In high contrast themes, the card has a two-stroke inset solid focus boundary and the production prompt hover is visible.'],
-		render: ctx => renderAutomations(ctx, { width: 1000, height: 720, populated: true, interaction: 'cardFocus' }),
-	}),
-	TemplateHover: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		additionalThemes: ['darkHighContrast', 'lightHighContrast'],
-		render: ctx => renderAutomations(ctx, { width: 1000, height: 620, populated: false, interaction: 'templateHover' }),
-	}),
-	TemplateSectionHover: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		additionalThemes: ['darkHighContrast', 'lightHighContrast'],
-		expectedVisualDescriptions: ['The pointer is over the Built-in Templates disclosure. In high contrast themes, a dashed active-contrast outline surrounds the section header.'],
-		render: ctx => renderAutomations(ctx, { width: 1000, height: 620, populated: false, interaction: 'templateSectionHover' }),
-	}),
-	CloudHistory: defineComponentFixture({
-		additionalThemes: ['darkHighContrast'],
-		render: ctx => renderAutomations(ctx, { width: 1000, height: 850, populated: true, cloud: true }),
-	}),
-	NativeCloudHistory: defineComponentFixture({
-		render: ctx => renderAutomations(ctx, { width: 1000, height: 850, populated: true, cloud: true, nativeCloud: true }),
-	}),
-	NativeCloudFollowUp: defineComponentFixture({
-		render: ctx => renderAutomations(ctx, { width: 1000, height: 850, populated: true, cloud: true, nativeCloud: true, followUp: true }),
-	}),
-	CloudHistoryError: defineComponentFixture({
-		render: ctx => renderAutomations(ctx, { width: 1000, height: 850, populated: true, cloud: true, historyState: 'error' }),
-	}),
-	CloudHistoryInitialError: defineComponentFixture({
-		render: ctx => renderAutomations(ctx, { width: 1000, height: 620, populated: true, cloud: true, historyState: 'error', emptyHistory: true }),
-	}),
-	CloudHistoryLoading: defineComponentFixture({
-		render: ctx => renderAutomations(ctx, { width: 520, height: 850, populated: true, cloud: true, historyState: 'loading' }),
-	}),
-});
+		Empty: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			additionalThemes: ['darkHighContrast'],
+			render: ctx => renderAutomations(ctx, { width: 1000, height: 520, populated: false })
+		}),
+		PluginTemplates: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			render: ctx => renderAutomations(ctx, { width: 1000, height: 620, populated: false, pluginTemplate: true })
+		}),
+		PluginTemplatesPopulated: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			render: ctx => renderAutomations(ctx, { width: 1000, height: 720, populated: true, pluginTemplate: true })
+		}),
+		DropTarget: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			render: ctx => renderAutomations(ctx, { width: 1000, height: 620, populated: true, showDropTarget: true })
+		}),
+		NarrowEmpty: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			render: ctx => renderAutomations(ctx, { width: 520, height: 620, populated: false })
+		}),
+		ShortEmpty: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			render: ctx => renderAutomations(ctx, { width: 1000, height: 360, populated: false })
+		}),
+		Loading: defineComponentFixture({
+			render: ctx => renderAutomations(ctx, { width: 1000, height: 620, populated: false, catalogueState: 'loading' })
+		}),
+		Unavailable: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			additionalThemes: ['darkHighContrast'],
+			render: ctx =>
+				renderAutomations(ctx, {
+					width: 1000,
+					height: 620,
+					populated: false,
+					catalogueState: 'unavailable',
+					unavailableProviders: [UNAVAILABLE_PROVIDERS[0]]
+				})
+		}),
+		GitHubEnvironmentUnavailable: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			expectedVisualDescriptions: [
+				'A disconnected GitHub Environment does not add a warning or remote count to the normal No automations yet empty state.'
+			],
+			render: ctx =>
+				renderAutomations(ctx, {
+					width: 1000,
+					height: 620,
+					populated: false,
+					catalogueState: 'unavailable',
+					unavailableProviders: [
+						{ id: remoteProviderId(GITHUB_ENVIRONMENT_ENTRY), label: GITHUB_ENVIRONMENT_ENTRY.name, unavailableReasonCode: 'disconnected' }
+					],
+					githubEnvironments: [{ id: 'environment', name: GITHUB_ENVIRONMENT_ENTRY.name, kind: 'user-local', status: 'offline' }]
+				})
+		}),
+		UnavailableMultipleReasons: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			render: ctx =>
+				renderAutomations(ctx, {
+					width: 1000,
+					height: 620,
+					populated: false,
+					catalogueState: 'unavailable',
+					unavailableProviders: UNAVAILABLE_PROVIDERS
+				})
+		}),
+		NarrowUnavailable: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			render: ctx => renderAutomations(ctx, { width: 520, height: 620, populated: false, catalogueState: 'unavailable' })
+		}),
+		PartialLoading: defineComponentFixture({
+			render: ctx => renderAutomations(ctx, { width: 1000, height: 720, populated: true, catalogueState: 'loading' })
+		}),
+		PartialUnavailable: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			additionalThemes: ['darkHighContrast'],
+			render: ctx =>
+				renderAutomations(ctx, {
+					width: 1000,
+					height: 720,
+					populated: true,
+					catalogueState: 'unavailable',
+					unavailableProviders: [UNAVAILABLE_PROVIDERS[0]]
+				})
+		}),
+		PartialUnavailableMultipleReasons: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			render: ctx =>
+				renderAutomations(ctx, {
+					width: 1000,
+					height: 720,
+					populated: true,
+					catalogueState: 'unavailable',
+					unavailableProviders: UNAVAILABLE_PROVIDERS
+				})
+		}),
+		PartialError: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			render: ctx => renderAutomations(ctx, { width: 1000, height: 720, populated: true, catalogueState: 'error' })
+		}),
+		Error: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			render: ctx => renderAutomations(ctx, { width: 1000, height: 620, populated: false, catalogueState: 'error' })
+		}),
+		Narrow: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			render: ctx => renderAutomations(ctx, { width: 520, height: 720, populated: true })
+		}),
+		CardHover: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			additionalThemes: ['darkHighContrast', 'lightHighContrast'],
+			render: ctx => renderAutomations(ctx, { width: 1000, height: 720, populated: true, interaction: 'cardHover' })
+		}),
+		CardActionHover: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			additionalThemes: ['darkHighContrast', 'lightHighContrast'],
+			expectedVisualDescriptions: [
+				'The pointer is over the More Actions control. In high contrast themes, only the action has a dashed active-contrast boundary; the parent card does not.'
+			],
+			render: ctx => renderAutomations(ctx, { width: 1000, height: 720, populated: true, interaction: 'cardActionHover' })
+		}),
+		CardActionOpen: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			additionalThemes: ['darkHighContrast', 'lightHighContrast'],
+			expectedVisualDescriptions: [
+				'The More Actions control is open. In high contrast themes, only the action has a solid active-contrast boundary; the parent card does not.'
+			],
+			render: ctx => renderAutomations(ctx, { width: 1000, height: 720, populated: true, interaction: 'cardActionOpen' })
+		}),
+		CardActionFocus: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			additionalThemes: ['darkHighContrast', 'lightHighContrast'],
+			expectedVisualDescriptions: [
+				'The More Actions control has keyboard focus while the pointer remains over the card. In high contrast themes, only the action has a solid focus boundary; the parent card does not.'
+			],
+			render: ctx => renderAutomations(ctx, { width: 1000, height: 720, populated: true, interaction: 'cardActionFocus' })
+		}),
+		CardFocus: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			additionalThemes: ['darkHighContrast', 'lightHighContrast'],
+			expectedVisualDescriptions: [
+				'The real automation card button has keyboard focus. In high contrast themes, the card has a two-stroke inset solid focus boundary and the production prompt hover is visible.'
+			],
+			render: ctx => renderAutomations(ctx, { width: 1000, height: 720, populated: true, interaction: 'cardFocus' })
+		}),
+		TemplateHover: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			additionalThemes: ['darkHighContrast', 'lightHighContrast'],
+			render: ctx => renderAutomations(ctx, { width: 1000, height: 620, populated: false, interaction: 'templateHover' })
+		}),
+		TemplateSectionHover: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			additionalThemes: ['darkHighContrast', 'lightHighContrast'],
+			expectedVisualDescriptions: [
+				'The pointer is over the Built-in Templates disclosure. In high contrast themes, a dashed active-contrast outline surrounds the section header.'
+			],
+			render: ctx => renderAutomations(ctx, { width: 1000, height: 620, populated: false, interaction: 'templateSectionHover' })
+		}),
+		CloudHistory: defineComponentFixture({
+			additionalThemes: ['darkHighContrast'],
+			render: ctx => renderAutomations(ctx, { width: 1000, height: 850, populated: true, cloud: true })
+		}),
+		NativeCloudHistory: defineComponentFixture({
+			render: ctx => renderAutomations(ctx, { width: 1000, height: 850, populated: true, cloud: true, nativeCloud: true })
+		}),
+		NativeCloudFollowUp: defineComponentFixture({
+			render: ctx => renderAutomations(ctx, { width: 1000, height: 850, populated: true, cloud: true, nativeCloud: true, followUp: true })
+		}),
+		CloudHistoryError: defineComponentFixture({
+			render: ctx => renderAutomations(ctx, { width: 1000, height: 850, populated: true, cloud: true, historyState: 'error' })
+		}),
+		CloudHistoryInitialError: defineComponentFixture({
+			render: ctx => renderAutomations(ctx, { width: 1000, height: 620, populated: true, cloud: true, historyState: 'error', emptyHistory: true })
+		}),
+		CloudHistoryLoading: defineComponentFixture({
+			render: ctx => renderAutomations(ctx, { width: 520, height: 850, populated: true, cloud: true, historyState: 'loading' })
+		})
+	}
+);
 
 async function renderAutomations(ctx: ComponentFixtureContext, options: IAutomationsFixtureOptions): Promise<void> {
-	const data = options.data ?? (options.repositoryOnly ? createRepositoryOnlyData() : options.cloud ? createCloudData() : options.populated ? createPopulatedData() : { automations: [], runs: [] });
+	const data =
+		options.data ??
+		(options.repositoryOnly
+			? createRepositoryOnlyData()
+			: options.cloud
+				? createCloudData()
+				: options.populated
+					? createPopulatedData()
+					: { automations: [], runs: [] });
 	const configurationService = new TestConfigurationService({
 		chat: { automations: { enabled: true } },
-		[ENVIRONMENT_PICKER_SETTING]: true,
+		[ENVIRONMENT_PICKER_SETTING]: true
 	});
 	const contextKeyService = new ContextKeyService(configurationService);
 	const actionViewItemService = new FixtureActionViewItemService();
@@ -420,26 +498,32 @@ async function renderAutomations(ctx: ComponentFixtureContext, options: IAutomat
 	const automationService = new FixtureAutomationService(data.automations, runs, options.catalogueState ?? 'ready', options.unavailableProviders ?? []);
 	automationService.historyState = constObservable(options.historyState ?? 'ready');
 	const sessionsManagementService = new FixtureSessionsManagementService(options.cloud && !options.nativeCloud ? [] : runs);
-	const agentPluginService = new class extends mock<IAgentPluginService>() {
-		override readonly plugins = constObservable(options.pluginTemplate ? [
-			new class extends mock<IAgentPlugin>() {
-				override readonly uri = URI.file('/plugins/repository-maintenance');
-				override readonly label = 'Repository maintenance';
-				override readonly enablement = constObservable(ContributionEnablementState.EnabledProfile);
-				override readonly automations = constObservable([{
-					uri: URI.file('/plugins/repository-maintenance/automations/dependency-review.automation.md'),
-					blueprint: {
-						version: 1 as const,
-						id: 'dependency-review',
-						name: 'Dependency review',
-						description: 'Review dependency health and suggest focused updates.',
-						prompt: 'Review this repository dependencies and recommend focused updates.',
-						schedule: { interval: 'weekly' as const, scheduleHour: 9, scheduleMinute: 0, scheduleDay: 1 },
-					},
-				}]);
-			}(),
-		] : []);
-	}();
+	const agentPluginService = new (class extends mock<IAgentPluginService>() {
+		override readonly plugins = constObservable(
+			options.pluginTemplate
+				? [
+						new (class extends mock<IAgentPlugin>() {
+							override readonly uri = URI.file('/plugins/repository-maintenance');
+							override readonly label = 'Repository maintenance';
+							override readonly enablement = constObservable(ContributionEnablementState.EnabledProfile);
+							override readonly automations = constObservable([
+								{
+									uri: URI.file('/plugins/repository-maintenance/automations/dependency-review.automation.md'),
+									blueprint: {
+										version: 1 as const,
+										id: 'dependency-review',
+										name: 'Dependency review',
+										description: 'Review dependency health and suggest focused updates.',
+										prompt: 'Review this repository dependencies and recommend focused updates.',
+										schedule: { interval: 'weekly' as const, scheduleHour: 9, scheduleMinute: 0, scheduleDay: 1 }
+									}
+								}
+							]);
+						})()
+					]
+				: []
+		);
+	})();
 	ChatAutomationsEnabledContext.bindTo(contextKeyService).set(true);
 	ChatContextKeys.enabled.bindTo(contextKeyService).set(true);
 
@@ -449,11 +533,14 @@ async function renderAutomations(ctx: ComponentFixtureContext, options: IAutomat
 			registerWorkbenchServices(reg);
 			if (options.interaction === 'cardFocus') {
 				reg.definePartialInstance(ILayoutService, { getContainer: () => ctx.container });
-				reg.define(IHoverService, class extends HoverService {
-					override showInstantHover(options: Parameters<IHoverService['showInstantHover']>[0]) {
-						return super.showInstantHover({ ...options, container: ctx.container }, false);
+				reg.define(
+					IHoverService,
+					class extends HoverService {
+						override showInstantHover(options: Parameters<IHoverService['showInstantHover']>[0]) {
+							return super.showInstantHover({ ...options, container: ctx.container }, false);
+						}
 					}
-				});
+				);
 			}
 			reg.defineInstance(IActionViewItemService, actionViewItemService);
 			reg.define(IListService, ListService);
@@ -466,59 +553,99 @@ async function renderAutomations(ctx: ComponentFixtureContext, options: IAutomat
 				reg.defineInstance(IStorageService, storageService);
 			}
 			reg.defineInstance(IContextKeyService, contextKeyService);
-			reg.defineInstance(IFileService, new class extends mock<IFileService>() { }());
-			reg.defineInstance(IUriIdentityService, new class extends mock<IUriIdentityService>() {
-				override readonly extUri = new ExtUri(() => true);
-			}());
+			reg.defineInstance(IFileService, new (class extends mock<IFileService>() {})());
+			reg.defineInstance(
+				IUriIdentityService,
+				new (class extends mock<IUriIdentityService>() {
+					override readonly extUri = new ExtUri(() => true);
+				})()
+			);
 			reg.defineInstance(IAutomationService, automationService);
-			reg.defineInstance(IMissionControlEnvironmentService, new class extends mock<IMissionControlEnvironmentService>() {
-				override readonly enabled = true;
-				override readonly hosts = constObservable(options.githubEnvironments ?? []);
-			}());
-			reg.defineInstance(IAutomationRunner, new class extends mock<IAutomationRunner>() { }());
-			reg.defineInstance(IAutomationDialogService, new class extends mock<IAutomationDialogService>() { }());
+			reg.defineInstance(
+				IMissionControlEnvironmentService,
+				new (class extends mock<IMissionControlEnvironmentService>() {
+					override readonly enabled = true;
+					override readonly hosts = constObservable(options.githubEnvironments ?? []);
+				})()
+			);
+			reg.defineInstance(IAutomationRunner, new (class extends mock<IAutomationRunner>() {})());
+			reg.defineInstance(IAutomationDialogService, new (class extends mock<IAutomationDialogService>() {})());
 			reg.defineInstance(IAgentPluginService, agentPluginService);
 			reg.defineInstance(ICustomViewService, customViewService);
 			reg.defineInstance(ISessionsManagementService, sessionsManagementService);
-			const sessionsService = new class extends mock<ISessionsService>() {
+			const sessionsService = new (class extends mock<ISessionsService>() {
 				readonly gridShown = constObservable([]);
 				override readonly slotPanes = testGridPanes(this.gridShown);
 				readonly activeSession = constObservable(undefined);
-				override async openSession(): Promise<void> { }
-			}();
+				override async openSession(): Promise<void> {}
+			})();
 			reg.defineInstance(ISessionsService, sessionsService);
 			reg.defineInstance(ISessionsNavigationService, navigationServiceOf(sessionsService));
-			reg.defineInstance(ISessionsListModelService, new class extends mock<ISessionsListModelService>() {
-				override readonly onDidChange = Event.None;
-				override isSessionPinned(): boolean { return false; }
-				override getStatusIcon() { return Codicon.circleSmallFilled; }
-			}());
+			reg.defineInstance(
+				ISessionsListModelService,
+				new (class extends mock<ISessionsListModelService>() {
+					override readonly onDidChange = Event.None;
+					override isSessionPinned(): boolean {
+						return false;
+					}
+					override getStatusIcon() {
+						return Codicon.circleSmallFilled;
+					}
+				})()
+			);
 			reg.define(ISessionAgentMergeService, SessionAgentMergeService);
-			reg.defineInstance(ISessionsProvidersService, new class extends mock<ISessionsProvidersService>() {
-				override readonly onDidChangeProviders = Event.None;
-				override getProviders() { return []; }
-			}());
-			reg.defineInstance(IChatSessionAttentionService, new class extends mock<IChatSessionAttentionService>() { override readonly onDidChangeAttention = Event.None; override getAttention() { return undefined; } }());
-			reg.defineInstance(IVoicePlaybackService, new class extends mock<IVoicePlaybackService>() {
-				override readonly pendingResponseVersion = constObservable(0);
-				override hasPendingResponse() { return false; }
-			}());
-			reg.defineInstance(IChatService, new class extends mock<IChatService>() {
-				override readonly chatModels = constObservable(options.followUp ? [upcastPartial<IChatModel>({
-					sessionResource: data.runs[2].sessionResource!,
-					requestInProgress: constObservable(true),
-					lastRequestObs: constObservable(upcastPartial<IChatRequestModel>({ timestamp: Date.now() })),
-					requestNeedsInput: constObservable(undefined),
-					onDidChange: Event.None,
-					getRequests: () => [],
-				})] : []);
-			}());
+			reg.defineInstance(
+				ISessionsProvidersService,
+				new (class extends mock<ISessionsProvidersService>() {
+					override readonly onDidChangeProviders = Event.None;
+					override getProviders() {
+						return [];
+					}
+				})()
+			);
+			reg.defineInstance(
+				IChatSessionAttentionService,
+				new (class extends mock<IChatSessionAttentionService>() {
+					override readonly onDidChangeAttention = Event.None;
+					override getAttention() {
+						return undefined;
+					}
+				})()
+			);
+			reg.defineInstance(
+				IVoicePlaybackService,
+				new (class extends mock<IVoicePlaybackService>() {
+					override readonly pendingResponseVersion = constObservable(0);
+					override hasPendingResponse() {
+						return false;
+					}
+				})()
+			);
+			reg.defineInstance(
+				IChatService,
+				new (class extends mock<IChatService>() {
+					override readonly chatModels = constObservable(
+						options.followUp
+							? [
+									upcastPartial<IChatModel>({
+										sessionResource: data.runs[2].sessionResource!,
+										requestInProgress: constObservable(true),
+										lastRequestObs: constObservable(upcastPartial<IChatRequestModel>({ timestamp: Date.now() })),
+										requestNeedsInput: constObservable(undefined),
+										onDidChange: Event.None,
+										getRequests: () => []
+									})
+								]
+							: []
+					);
+				})()
+			);
 			reg.defineInstance(ITestAgentSessionsService, {
 				model: {
-					observeSession: () => constObservable(undefined),
-				},
+					observeSession: () => constObservable(undefined)
+				}
 			});
-		},
+		}
 	});
 	stubSessionHosts(instantiationService, ctx.disposableStore);
 
@@ -568,7 +695,11 @@ async function renderAutomations(ctx: ComponentFixtureContext, options: IAutomat
 		}
 		ctx.focus({ focus: () => main.focus({ focusVisible: true }) });
 		if (ctx.overrideFocus) {
-			await waitForFixtureDomCondition(ctx.container.ownerDocument.body, () => ctx.container.ownerDocument.querySelector('.monaco-hover') !== null, ctx.disposableStore);
+			await waitForFixtureDomCondition(
+				ctx.container.ownerDocument.body,
+				() => ctx.container.ownerDocument.querySelector('.monaco-hover') !== null,
+				ctx.disposableStore
+			);
 		}
 	} else if (options.interaction === 'templateHover') {
 		node.element.querySelector<HTMLElement>('.automations-template-card')?.classList.add('hovered');
@@ -578,58 +709,69 @@ async function renderAutomations(ctx: ComponentFixtureContext, options: IAutomat
 	if (options.showDropTarget) {
 		const dataTransfer = new DataTransfer();
 		dataTransfer.setData(DataTransfers.RESOURCES, JSON.stringify([URI.file('/shared/review.automation.md').toString()]));
-		node.element.querySelector<HTMLElement>('.automations-cards-widget')?.dispatchEvent(new DragEvent('dragenter', {
-			bubbles: true,
-			cancelable: true,
-			dataTransfer,
-		}));
+		node.element.querySelector<HTMLElement>('.automations-cards-widget')?.dispatchEvent(
+			new DragEvent('dragenter', {
+				bubbles: true,
+				cancelable: true,
+				dataTransfer
+			})
+		);
 	}
 }
 
 function createCloudData(): IAutomationsFixtureData {
-	const automations = createPopulatedData().automations.slice(0, 2).map((automation, index) => ({
-		...automation,
-		enabled: index === 0,
-		targetDisplay: { label: 'example/private-project', icon: Codicon.cloud },
-		externalResource: URI.parse(`https://github.com/example/private-project/agents/automations/${automation.id}`),
-		schedule: { ...automation.schedule, interval: 'daily' as const, scheduleHour: 9, timeZone: 'UTC' as const },
-	}));
+	const automations = createPopulatedData()
+		.automations.slice(0, 2)
+		.map((automation, index) => ({
+			...automation,
+			enabled: index === 0,
+			targetDisplay: { label: 'example/private-project', icon: Codicon.cloud },
+			externalResource: URI.parse(`https://github.com/example/private-project/agents/automations/${automation.id}`),
+			schedule: { ...automation.schedule, interval: 'daily' as const, scheduleHour: 9, timeZone: 'UTC' as const }
+		}));
 	const runs: IAutomationRun[] = (['pending', 'running', 'completed', 'failed'] as const).map((status, index) => ({
-		id: `cloud-run-${index}`, automationId: automations[0].id, status, trigger: 'external',
+		id: `cloud-run-${index}`,
+		automationId: automations[0].id,
+		status,
+		trigger: 'external',
 		startedAt: new Date(new Date().setHours(9, index * 10, 0, 0)).toISOString(),
 		externalResource: URI.parse(`https://github.com/example/private-project/tasks/task-${index}`),
 		...(index > 0 ? { sessionResource: URI.parse(`copilot-cloud-agent:/task/task-${index}`) } : {}),
 		...(status === 'running' ? { needsInput: true, statusDescription: 'Needs input on GitHub' } : {}),
-		...(status === 'failed' ? { errorMessage: 'Cancelled' } : {}),
+		...(status === 'failed' ? { errorMessage: 'Cancelled' } : {})
 	}));
 	return { automations, runs };
 }
 
 function createRepositoryOnlyData(): IAutomationsFixtureData {
 	return {
-		automations: createPopulatedData().automations.slice(0, 2).map(automation => ({
-			...automation,
-			ownership: 'repository',
-			isCreatedByCurrentUser: true,
-			targetDisplay: { label: 'example/private-project', icon: Codicon.cloud },
-		})),
-		runs: [],
+		automations: createPopulatedData()
+			.automations.slice(0, 2)
+			.map(automation => ({
+				...automation,
+				ownership: 'repository',
+				isCreatedByCurrentUser: true,
+				targetDisplay: { label: 'example/private-project', icon: Codicon.cloud }
+			})),
+		runs: []
 	};
 }
 
 function createStateAutomations(ownership: 'user' | 'repository', state: 'Empty' | 'Enabled' | 'Mixed' | 'Disabled'): IAutomationDescriptor[] {
 	const enabledStates = state === 'Empty' ? [] : state === 'Mixed' ? [true, false] : [state === 'Enabled'];
 	const label = ownership === 'user' ? 'Personal' : 'Shared';
-	return enabledStates.map(enabled => createAutomation({
-		id: `${ownership}-${enabled ? 'enabled' : 'disabled'}`,
-		name: `${label} ${enabled ? 'enabled' : 'disabled'}`,
-		prompt: 'Review recent changes and suggest focused improvements.',
-		schedule: { interval: 'hourly', scheduleHour: 0, scheduleMinute: 0, scheduleDay: 0 },
-		ownership,
-		enabled,
-		isCreatedByCurrentUser: true,
-		targetDisplay: { label: ownership === 'user' ? 'vscode' : 'example/project', icon: Codicon.folder },
-	}));
+	return enabledStates.map(enabled =>
+		createAutomation({
+			id: `${ownership}-${enabled ? 'enabled' : 'disabled'}`,
+			name: `${label} ${enabled ? 'enabled' : 'disabled'}`,
+			prompt: 'Review recent changes and suggest focused improvements.',
+			schedule: { interval: 'hourly', scheduleHour: 0, scheduleMinute: 0, scheduleDay: 0 },
+			ownership,
+			enabled,
+			isCreatedByCurrentUser: true,
+			targetDisplay: { label: ownership === 'user' ? 'vscode' : 'example/project', icon: Codicon.folder }
+		})
+	);
 }
 
 function createPopulatedData(): IAutomationsFixtureData {
@@ -644,29 +786,29 @@ function createPopulatedData(): IAutomationsFixtureData {
 			id: 'daily-review',
 			name: 'Daily code review',
 			prompt: 'Review recent changes for correctness, missing tests, and regressions.',
-			schedule: { interval: 'manual', scheduleHour: 9, scheduleMinute: 0, scheduleDay: 0 },
+			schedule: { interval: 'manual', scheduleHour: 9, scheduleMinute: 0, scheduleDay: 0 }
 		}),
 		createAutomation({
 			id: 'dependency-audit',
 			name: 'Dependency audit',
 			prompt: 'Check dependencies for available security updates and summarize recommended changes, including their impact and any migration steps needed before upgrading.',
 			schedule: { interval: 'weekly', scheduleHour: 10, scheduleMinute: 30, scheduleDay: 1 },
-			enabled: false,
+			enabled: false
 		}),
 		createAutomation({
 			id: 'issue-triage',
 			name: 'Issue triage',
 			prompt: 'Review new issues, group duplicates, and suggest labels for the maintainers.',
 			schedule: { interval: 'hourly', scheduleHour: 0, scheduleMinute: 0, scheduleDay: 0 },
-			target: { kind: 'quickChat', providerId: 'fixture', sessionTypeId: 'fixture' },
-		}),
+			target: { kind: 'quickChat', providerId: 'fixture', sessionTypeId: 'fixture' }
+		})
 	];
 
 	const runs: readonly IAutomationRun[] = [
 		createRun('daily-review-starting', 'daily-review', 'pending', today, undefined, false),
 		createRun('daily-review-run', 'daily-review', 'completed', today),
 		createRun('dependency-audit-run', 'dependency-audit', 'running', today),
-		createRun('issue-triage-run', 'issue-triage', 'failed', yesterday, 'The repository could not be reached.', false),
+		createRun('issue-triage-run', 'issue-triage', 'failed', yesterday, 'The repository could not be reached.', false)
 	];
 
 	return { automations, runs };
@@ -683,11 +825,18 @@ function createAutomation(overrides: Partial<IAutomationDescriptor>): IAutomatio
 		enabled: true,
 		createdAt: now,
 		updatedAt: now,
-		...overrides,
+		...overrides
 	};
 }
 
-function createRun(id: string, automationId: string, status: IAutomationRun['status'], startedAt: Date, errorMessage?: string, hasSession = true): IAutomationRun {
+function createRun(
+	id: string,
+	automationId: string,
+	status: IAutomationRun['status'],
+	startedAt: Date,
+	errorMessage?: string,
+	hasSession = true
+): IAutomationRun {
 	return {
 		id,
 		automationId,
@@ -696,6 +845,6 @@ function createRun(id: string, automationId: string, status: IAutomationRun['sta
 		sessionResource: hasSession ? URI.parse(`vscode-chat-session://fixture/${id}`) : undefined,
 		startedAt: startedAt.toISOString(),
 		completedAt: status === 'completed' || status === 'failed' ? startedAt.toISOString() : undefined,
-		errorMessage,
+		errorMessage
 	};
 }

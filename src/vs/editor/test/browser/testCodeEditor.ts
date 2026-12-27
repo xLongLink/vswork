@@ -72,7 +72,10 @@ import { IUserInteractionService, MockUserInteractionService } from '../../../pl
 
 export interface ITestCodeEditor extends IActiveCodeEditor {
 	getViewModel(): ViewModel | undefined;
-	registerAndInstantiateContribution<T extends IEditorContribution, Services extends BrandedService[]>(id: string, ctor: new (editor: ICodeEditor, ...services: Services) => T): T;
+	registerAndInstantiateContribution<T extends IEditorContribution, Services extends BrandedService[]>(
+		id: string,
+		ctor: new (editor: ICodeEditor, ...services: Services) => T
+	): T;
 	registerDisposable(disposable: IDisposable): void;
 	runCommand(command: ITestEditorCommand, args?: any): void | Promise<void>;
 	runAction(action: ITestEditorAction, args?: any): void | Promise<void>;
@@ -87,9 +90,12 @@ export interface ITestEditorAction {
 }
 
 export class TestCodeEditor extends CodeEditorWidget implements ICodeEditor {
-
 	//#region testing overrides
-	protected override _createConfiguration(isSimpleWidget: boolean, contextMenuId: MenuId, options: Readonly<TestCodeEditorCreationOptions>): EditorConfiguration {
+	protected override _createConfiguration(
+		isSimpleWidget: boolean,
+		contextMenuId: MenuId,
+		options: Readonly<TestCodeEditorCreationOptions>
+	): EditorConfiguration {
 		return new TestConfiguration(options);
 	}
 	protected override _createView(viewModel: ViewModel): [View, boolean] {
@@ -109,7 +115,10 @@ export class TestCodeEditor extends CodeEditorWidget implements ICodeEditor {
 	public getViewModel(): ViewModel | undefined {
 		return this._modelData ? this._modelData.viewModel : undefined;
 	}
-	public registerAndInstantiateContribution<T extends IEditorContribution>(id: string, ctor: new (editor: ICodeEditor, ...services: BrandedService[]) => T): T {
+	public registerAndInstantiateContribution<T extends IEditorContribution>(
+		id: string,
+		ctor: new (editor: ICodeEditor, ...services: BrandedService[]) => T
+	): T {
 		const r: T = this._instantiationService.createInstance(ctor, this);
 		this._contributions.set(id, r);
 		return r;
@@ -118,12 +127,12 @@ export class TestCodeEditor extends CodeEditorWidget implements ICodeEditor {
 		this._register(disposable);
 	}
 	public runCommand(command: EditorCommand, args?: any): void | Promise<void> {
-		return this._instantiationService.invokeFunction((accessor) => {
+		return this._instantiationService.invokeFunction(accessor => {
 			return command.runEditorCommand(accessor, this, args);
 		});
 	}
 	public runAction(action: ITestEditorAction, args?: any): void | Promise<void> {
-		return this._instantiationService.invokeFunction((accessor) => {
+		return this._instantiationService.invokeFunction(accessor => {
 			return action.run(accessor, this, args);
 		});
 	}
@@ -133,12 +142,16 @@ class TestEditorDomElement {
 	parentElement: IContextKeyServiceTarget | null = null;
 	ownerDocument = document;
 	document = document;
-	setAttribute(attr: string, value: string): void { }
-	removeAttribute(attr: string): void { }
-	hasAttribute(attr: string): boolean { return false; }
-	getAttribute(attr: string): string | undefined { return undefined; }
-	addEventListener(event: string): void { }
-	removeEventListener(event: string): void { }
+	setAttribute(attr: string, value: string): void {}
+	removeAttribute(attr: string): void {}
+	hasAttribute(attr: string): boolean {
+		return false;
+	}
+	getAttribute(attr: string): string | undefined {
+		return undefined;
+	}
+	addEventListener(event: string): void {}
+	removeEventListener(event: string): void {}
 }
 
 export interface TestCodeEditorCreationOptions extends editorOptions.IEditorOptions {
@@ -169,11 +182,19 @@ export interface ITestEnvConfiguration {
 	accessibilitySupport?: AccessibilitySupport;
 }
 
-export function withTestCodeEditor(text: ITextModel | string | string[] | ITextBufferFactory, options: TestCodeEditorInstantiationOptions, callback: (editor: ITestCodeEditor, viewModel: ViewModel, instantiationService: TestInstantiationService) => void): void {
+export function withTestCodeEditor(
+	text: ITextModel | string | string[] | ITextBufferFactory,
+	options: TestCodeEditorInstantiationOptions,
+	callback: (editor: ITestCodeEditor, viewModel: ViewModel, instantiationService: TestInstantiationService) => void
+): void {
 	return _withTestCodeEditor(text, options, callback);
 }
 
-export async function withAsyncTestCodeEditor(text: ITextModel | string | string[] | ITextBufferFactory, options: TestCodeEditorInstantiationOptions, callback: (editor: ITestCodeEditor, viewModel: ViewModel, instantiationService: TestInstantiationService) => Promise<void>): Promise<void> {
+export async function withAsyncTestCodeEditor(
+	text: ITextModel | string | string[] | ITextBufferFactory,
+	options: TestCodeEditorInstantiationOptions,
+	callback: (editor: ITestCodeEditor, viewModel: ViewModel, instantiationService: TestInstantiationService) => Promise<void>
+): Promise<void> {
 	return _withTestCodeEditor(text, options, callback);
 }
 
@@ -181,9 +202,21 @@ function isTextModel(arg: ITextModel | string | string[] | ITextBufferFactory): 
 	return Boolean(arg && (arg as ITextModel).uri);
 }
 
-function _withTestCodeEditor(arg: ITextModel | string | string[] | ITextBufferFactory, options: TestCodeEditorInstantiationOptions, callback: (editor: ITestCodeEditor, viewModel: ViewModel, instantiationService: TestInstantiationService) => void): void;
-function _withTestCodeEditor(arg: ITextModel | string | string[] | ITextBufferFactory, options: TestCodeEditorInstantiationOptions, callback: (editor: ITestCodeEditor, viewModel: ViewModel, instantiationService: TestInstantiationService) => Promise<void>): Promise<void>;
-function _withTestCodeEditor(arg: ITextModel | string | string[] | ITextBufferFactory, options: TestCodeEditorInstantiationOptions, callback: (editor: ITestCodeEditor, viewModel: ViewModel, instantiationService: TestInstantiationService) => Promise<void> | void): Promise<void> | void {
+function _withTestCodeEditor(
+	arg: ITextModel | string | string[] | ITextBufferFactory,
+	options: TestCodeEditorInstantiationOptions,
+	callback: (editor: ITestCodeEditor, viewModel: ViewModel, instantiationService: TestInstantiationService) => void
+): void;
+function _withTestCodeEditor(
+	arg: ITextModel | string | string[] | ITextBufferFactory,
+	options: TestCodeEditorInstantiationOptions,
+	callback: (editor: ITestCodeEditor, viewModel: ViewModel, instantiationService: TestInstantiationService) => Promise<void>
+): Promise<void>;
+function _withTestCodeEditor(
+	arg: ITextModel | string | string[] | ITextBufferFactory,
+	options: TestCodeEditorInstantiationOptions,
+	callback: (editor: ITestCodeEditor, viewModel: ViewModel, instantiationService: TestInstantiationService) => Promise<void> | void
+): Promise<void> | void {
 	const disposables = new DisposableStore();
 	const instantiationService = createCodeEditorServices(disposables, options.serviceCollection);
 	delete options.serviceCollection;
@@ -207,7 +240,10 @@ function _withTestCodeEditor(arg: ITextModel | string | string[] | ITextBufferFa
 	disposables.dispose();
 }
 
-export function createCodeEditorServices(disposables: Pick<DisposableStore, 'add'>, services: ServiceCollection = new ServiceCollection()): TestInstantiationService {
+export function createCodeEditorServices(
+	disposables: Pick<DisposableStore, 'add'>,
+	services: ServiceCollection = new ServiceCollection()
+): TestInstantiationService {
 	const serviceIdentifiers: ServiceIdentifier<any>[] = [];
 	const define = <T>(id: ServiceIdentifier<T>, ctor: new (...args: any[]) => T) => {
 		if (!services.has(id)) {
@@ -244,11 +280,14 @@ export function createCodeEditorServices(disposables: Pick<DisposableStore, 'add
 	define(ITelemetryService, NullTelemetryServiceShape);
 	define(ILoggerService, NullLoggerService);
 	define(IDataChannelService, NullDataChannelService);
-	define(IEnvironmentService, class extends mock<IEnvironmentService>() {
-		declare readonly _serviceBrand: undefined;
-		override isBuilt: boolean = true;
-		override isExtensionDevelopment: boolean = false;
-	});
+	define(
+		IEnvironmentService,
+		class extends mock<IEnvironmentService>() {
+			declare readonly _serviceBrand: undefined;
+			override isBuilt: boolean = true;
+			override isExtensionDevelopment: boolean = false;
+		}
+	);
 	define(ILanguageFeatureDebounceService, LanguageFeatureDebounceService);
 	define(ILanguageFeaturesService, LanguageFeaturesService);
 	define(ITreeSitterLibraryService, TestTreeSitterLibraryService);
@@ -257,14 +296,16 @@ export function createCodeEditorServices(disposables: Pick<DisposableStore, 'add
 	define(ITextModelService, InMemoryTextModelService);
 
 	const instantiationService = disposables.add(new TestInstantiationService(services, true));
-	disposables.add(toDisposable(() => {
-		for (const id of serviceIdentifiers) {
-			const instanceOrDescriptor = services.get(id);
-			if (typeof instanceOrDescriptor.dispose === 'function') {
-				instanceOrDescriptor.dispose();
+	disposables.add(
+		toDisposable(() => {
+			for (const id of serviceIdentifiers) {
+				const instanceOrDescriptor = services.get(id);
+				if (typeof instanceOrDescriptor.dispose === 'function') {
+					instanceOrDescriptor.dispose();
+				}
 			}
-		}
-	}));
+		})
+	);
 	return instantiationService;
 }
 
@@ -278,14 +319,18 @@ export function createTestCodeEditor(model: ITextModel | undefined, options: Tes
 	return editor;
 }
 
-export function instantiateTestCodeEditor(instantiationService: IInstantiationService, model: ITextModel | null, options: TestCodeEditorCreationOptions = {}): ITestCodeEditor {
+export function instantiateTestCodeEditor(
+	instantiationService: IInstantiationService,
+	model: ITextModel | null,
+	options: TestCodeEditorCreationOptions = {}
+): ITestCodeEditor {
 	const codeEditorWidgetOptions: ICodeEditorWidgetOptions = {
 		contributions: []
 	};
 	const editor = instantiationService.createInstance(
 		TestCodeEditor,
 		// eslint-disable-next-line local/code-no-any-casts
-		<HTMLElement><any>new TestEditorDomElement(),
+		<HTMLElement>(<any>new TestEditorDomElement()),
 		options,
 		codeEditorWidgetOptions
 	);

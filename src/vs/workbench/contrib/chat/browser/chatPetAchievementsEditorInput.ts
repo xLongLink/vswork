@@ -17,7 +17,6 @@ export interface IChatPetCustomizationEditorOptions extends IEditorOptions {
 }
 
 export class ChatPetAchievementsEditorInput extends EditorInput implements IModalEditorOptionsProvider {
-
 	static readonly ID = 'workbench.editors.chatPetAchievements';
 	private static instance: ChatPetAchievementsEditorInput | undefined;
 
@@ -39,7 +38,7 @@ export class ChatPetAchievementsEditorInput extends EditorInput implements IModa
 	}
 
 	override getName(): string {
-		return localize('chatPet.achievements.editorName', "Customize Blobby");
+		return localize('chatPet.achievements.editorName', 'Customize Blobby');
 	}
 
 	override getIcon(): ThemeIcon {

@@ -15,7 +15,14 @@ import { DisposableStore, IDisposable, toDisposable } from '../../../../../base/
 import { Mimes } from '../../../../../base/common/mime.js';
 import { URI } from '../../../../../base/common/uri.js';
 import { localize } from '../../../../../nls.js';
-import { CodeDataTransfers, containsDragType, extractEditorsDropData, extractMarkerDropData, extractNotebookCellOutputDropData, extractSymbolDropData } from '../../../../../platform/dnd/browser/dnd.js';
+import {
+	CodeDataTransfers,
+	containsDragType,
+	extractEditorsDropData,
+	extractMarkerDropData,
+	extractNotebookCellOutputDropData,
+	extractSymbolDropData
+} from '../../../../../platform/dnd/browser/dnd.js';
 import { ILogService } from '../../../../../platform/log/common/log.js';
 import { IThemeService, Themable } from '../../../../../platform/theme/common/themeService.js';
 import { ISharedWebContentExtractorService } from '../../../../../platform/webContentExtractor/common/webContentExtractor.js';
@@ -44,7 +51,6 @@ const IMAGE_DATA_REGEX = /^data:image\/[a-z]+;base64,/;
 const URL_REGEX = /^https?:\/\/.+/;
 
 export class ChatDragAndDrop extends Themable {
-
 	private readonly overlays: Map<HTMLElement, { overlay: HTMLElement; disposable: IDisposable; observer: DragAndDropObserver }> = new Map();
 	/** The hints that placement overlays showed over the inputs of targets that took the drag from them (see {@link IInputDropTarget.adoptHint}). */
 	private readonly adoptedHints = new Map<HTMLElement, string>();
@@ -59,24 +65,26 @@ export class ChatDragAndDrop extends Themable {
 		@IExtensionService private readonly extensionService: IExtensionService,
 		@ISharedWebContentExtractorService private readonly webContentExtractorService: ISharedWebContentExtractorService,
 		@ILogService private readonly logService: ILogService,
-		@IChatAttachmentResolveService private readonly chatAttachmentResolveService: IChatAttachmentResolveService,
+		@IChatAttachmentResolveService private readonly chatAttachmentResolveService: IChatAttachmentResolveService
 	) {
 		super(themeService);
 
 		this.updateStyles();
 
-		this._register(toDisposable(() => {
-			this.overlays.forEach(({ overlay, disposable }) => {
-				disposable.dispose();
-				overlay.remove();
-			});
+		this._register(
+			toDisposable(() => {
+				this.overlays.forEach(({ overlay, disposable }) => {
+					disposable.dispose();
+					overlay.remove();
+				});
 
-			this.overlays.clear();
-			this.adoptedHints.clear();
-			this.currentActiveTarget = undefined;
-			this.overlayText?.remove();
-			this.overlayText = undefined;
-		}));
+				this.overlays.clear();
+				this.adoptedHints.clear();
+				this.currentActiveTarget = undefined;
+				this.overlayText?.remove();
+				this.overlayText = undefined;
+			})
+		);
 	}
 
 	addOverlay(target: HTMLElement, overlayContainer: HTMLElement, inputTarget: HTMLElement = target): void {
@@ -115,114 +123,136 @@ export class ChatDragAndDrop extends Themable {
 	}
 
 	private currentActiveTarget: HTMLElement | undefined = undefined;
-	private createOverlay(target: HTMLElement, overlayContainer: HTMLElement, inputTarget: HTMLElement): { overlay: HTMLElement; disposable: IDisposable; observer: DragAndDropObserver } {
+	private createOverlay(
+		target: HTMLElement,
+		overlayContainer: HTMLElement,
+		inputTarget: HTMLElement
+	): { overlay: HTMLElement; disposable: IDisposable; observer: DragAndDropObserver } {
 		const overlay = document.createElement('div');
 		overlay.classList.add('chat-dnd-overlay');
 		this.updateOverlayStyles(overlay);
 		overlayContainer.appendChild(overlay);
 
 		const disposable = new DisposableStore();
-		const getHint = (passThroughModifier: string | undefined) => passThroughModifier
-			? localize({ key: 'chatInputDropHintWithModifier', comment: ['{0} is a key, such as Shift. Keep the underscores around it: they show it as a key.'] }, "Drag here or hold __{0}__ to attach to chat", passThroughModifier)
-			: localize('chatInputDropHint', "Drag here to attach to chat");
+		const getHint = (passThroughModifier: string | undefined) =>
+			passThroughModifier
+				? localize(
+						{
+							key: 'chatInputDropHintWithModifier',
+							comment: ['{0} is a key, such as Shift. Keep the underscores around it: they show it as a key.']
+						},
+						'Drag here or hold __{0}__ to attach to chat',
+						passThroughModifier
+					)
+				: localize('chatInputDropHint', 'Drag here to attach to chat');
 		// Whether the drag is let through to the input: by a pane around the target, such as the editor area of a chat editor
 		// while the key to drop into the editor is held, or by that key held over the target itself, which lets drags through to
 		// the input of every chat, wherever it shows. The input takes the drag then, as with the drag over it, until the drag
 		// leaves: also once the key is released, and the panes around it leave the drag to it until then (`letsThrough`).
 		let letThrough = false;
 		// The pane around the input, such as a grid that opens what is dropped on it, leaves the input the drags it takes.
-		disposable.add(registerInputDropTarget(inputTarget, {
-			accepts: e => !this.disableOverlay && this.isDragEventSupported(e),
-			area: target,
-			getHint,
-			adoptHint: hint => this.adoptedHints.set(target, hint),
-			letsThrough: () => letThrough && this.currentActiveTarget === target,
-		}));
+		disposable.add(
+			registerInputDropTarget(inputTarget, {
+				accepts: e => !this.disableOverlay && this.isDragEventSupported(e),
+				area: target,
+				getHint,
+				adoptHint: hint => this.adoptedHints.set(target, hint),
+				letsThrough: () => letThrough && this.currentActiveTarget === target
+			})
+		);
 		// Whether the overlay fits the input, rather than covering the whole target.
 		let fitsInput = false;
-		const observer = disposable.add(new DragAndDropObserver(target, {
-			onDragOver: (e) => {
-				if (this.disableOverlay || containsDragType(e, CodeDataTransfers.CHAT_REFERENCE)) {
-					return;
-				}
-
-				const entering = target !== this.currentActiveTarget;
-				letThrough = (letThrough && !entering) || isPassThroughDrag(target, e) || (inputTarget !== target && isPassThroughModifierHeld(e));
-				const fittedInput = fitsInput && !entering;
-				fitsInput = this.layoutOverlay(overlay, overlayContainer, target, inputTarget, e, letThrough);
-
-				// Nor does the target take drags while the input does not show, such as while an empty state replaces it.
-				if (!fitsInput && inputTarget !== target && !isShown(inputTarget)) {
-					if (e.dataTransfer) {
-						e.dataTransfer.dropEffect = 'none';
+		const observer = disposable.add(
+			new DragAndDropObserver(target, {
+				onDragOver: e => {
+					if (this.disableOverlay || containsDragType(e, CodeDataTransfers.CHAT_REFERENCE)) {
+						return;
 					}
-					if (!entering) {
+
+					const entering = target !== this.currentActiveTarget;
+					letThrough = (letThrough && !entering) || isPassThroughDrag(target, e) || (inputTarget !== target && isPassThroughModifierHeld(e));
+					const fittedInput = fitsInput && !entering;
+					fitsInput = this.layoutOverlay(overlay, overlayContainer, target, inputTarget, e, letThrough);
+
+					// Nor does the target take drags while the input does not show, such as while an empty state replaces it.
+					if (!fitsInput && inputTarget !== target && !isShown(inputTarget)) {
+						if (e.dataTransfer) {
+							e.dataTransfer.dropEffect = 'none';
+						}
+						if (!entering) {
+							this.setOverlay(target, undefined);
+							this.currentActiveTarget = undefined;
+						}
+						return;
+					}
+
+					if (!fitsInput) {
+						// Over the whole target, the overlay says what it says there
+						this.adoptedHints.delete(target);
+					}
+
+					e.stopPropagation();
+					e.preventDefault();
+
+					// The overlay that fits the input is under a drag off the input, such as after the input moved: what is under
+					// the overlay takes the drag. Covering the whole target instead would hide the drag from a pane around it that
+					// takes it there, such as a grid that opens what is dropped on it, as long as the drag stays over the overlay.
+					if (fittedInput && !fitsInput && isHTMLElement(e.target) && overlay.contains(e.target)) {
 						this.setOverlay(target, undefined);
 						this.currentActiveTarget = undefined;
+						return;
 					}
-					return;
-				}
 
-				if (!fitsInput) {
-					// Over the whole target, the overlay says what it says there
-					this.adoptedHints.delete(target);
-				}
+					if (!entering) {
+						return;
+					}
 
-				e.stopPropagation();
-				e.preventDefault();
+					if (this.currentActiveTarget) {
+						this.setOverlay(this.currentActiveTarget, undefined);
+					}
 
-				// The overlay that fits the input is under a drag off the input, such as after the input moved: what is under
-				// the overlay takes the drag. Covering the whole target instead would hide the drag from a pane around it that
-				// takes it there, such as a grid that opens what is dropped on it, as long as the drag stays over the overlay.
-				if (fittedInput && !fitsInput && isHTMLElement(e.target) && overlay.contains(e.target)) {
-					this.setOverlay(target, undefined);
+					this.currentActiveTarget = target;
+
+					this.onDragEnter(e, target);
+				},
+				onDragLeave: e => {
+					if (this.disableOverlay || containsDragType(e, CodeDataTransfers.CHAT_REFERENCE)) {
+						return;
+					}
+					if (target === this.currentActiveTarget) {
+						this.currentActiveTarget = undefined;
+					}
+
+					this.onDragLeave(e, target);
+				},
+				onDrop: e => {
+					if (this.disableOverlay || containsDragType(e, CodeDataTransfers.CHAT_REFERENCE)) {
+						return;
+					}
+					e.stopPropagation();
+					e.preventDefault();
+
+					if (target !== this.currentActiveTarget) {
+						return;
+					}
+
 					this.currentActiveTarget = undefined;
-					return;
+					this.onDrop(e, target);
 				}
-
-				if (!entering) {
-					return;
-				}
-
-				if (this.currentActiveTarget) {
-					this.setOverlay(this.currentActiveTarget, undefined);
-				}
-
-				this.currentActiveTarget = target;
-
-				this.onDragEnter(e, target);
-
-			},
-			onDragLeave: (e) => {
-				if (this.disableOverlay || containsDragType(e, CodeDataTransfers.CHAT_REFERENCE)) {
-					return;
-				}
-				if (target === this.currentActiveTarget) {
-					this.currentActiveTarget = undefined;
-				}
-
-				this.onDragLeave(e, target);
-			},
-			onDrop: (e) => {
-				if (this.disableOverlay || containsDragType(e, CodeDataTransfers.CHAT_REFERENCE)) {
-					return;
-				}
-				e.stopPropagation();
-				e.preventDefault();
-
-				if (target !== this.currentActiveTarget) {
-					return;
-				}
-
-				this.currentActiveTarget = undefined;
-				this.onDrop(e, target);
-			},
-		}));
+			})
+		);
 
 		return { overlay, disposable, observer };
 	}
 
-	private layoutOverlay(overlay: HTMLElement, overlayContainer: HTMLElement, target: HTMLElement, inputTarget: HTMLElement, e: DragEvent, letThrough: boolean): boolean {
+	private layoutOverlay(
+		overlay: HTMLElement,
+		overlayContainer: HTMLElement,
+		target: HTMLElement,
+		inputTarget: HTMLElement,
+		e: DragEvent,
+		letThrough: boolean
+	): boolean {
 		if (inputTarget === target) {
 			return false;
 		}
@@ -322,15 +352,24 @@ export class ChatDragAndDrop extends Themable {
 
 	private getDropTypeName(type: ChatDragAndDropType): string {
 		switch (type) {
-			case ChatDragAndDropType.FILE_INTERNAL: return localize('file', 'File');
-			case ChatDragAndDropType.FILE_EXTERNAL: return localize('file', 'File');
-			case ChatDragAndDropType.FOLDER: return localize('folder', 'Folder');
-			case ChatDragAndDropType.IMAGE: return localize('image', 'Image');
-			case ChatDragAndDropType.SYMBOL: return localize('symbol', 'Symbol');
-			case ChatDragAndDropType.MARKER: return localize('problem', 'Problem');
-			case ChatDragAndDropType.HTML: return localize('url', 'URL');
-			case ChatDragAndDropType.NOTEBOOK_CELL_OUTPUT: return localize('notebookOutput', 'Output');
-			case ChatDragAndDropType.SCM_HISTORY_ITEM: return localize('scmHistoryItem', 'Change');
+			case ChatDragAndDropType.FILE_INTERNAL:
+				return localize('file', 'File');
+			case ChatDragAndDropType.FILE_EXTERNAL:
+				return localize('file', 'File');
+			case ChatDragAndDropType.FOLDER:
+				return localize('folder', 'Folder');
+			case ChatDragAndDropType.IMAGE:
+				return localize('image', 'Image');
+			case ChatDragAndDropType.SYMBOL:
+				return localize('symbol', 'Symbol');
+			case ChatDragAndDropType.MARKER:
+				return localize('problem', 'Problem');
+			case ChatDragAndDropType.HTML:
+				return localize('url', 'URL');
+			case ChatDragAndDropType.NOTEBOOK_CELL_OUTPUT:
+				return localize('notebookOutput', 'Output');
+			case ChatDragAndDropType.SCM_HISTORY_ITEM:
+				return localize('scmHistoryItem', 'Change');
 		}
 	}
 
@@ -365,22 +404,30 @@ export class ChatDragAndDrop extends Themable {
 
 		const editorDragData = extractEditorsDropData(e);
 		if (editorDragData.length > 0) {
-			return coalesce(await Promise.all(editorDragData.map(editorInput => {
-				return this.chatAttachmentResolveService.resolveEditorAttachContext(editorInput);
-			})));
+			return coalesce(
+				await Promise.all(
+					editorDragData.map(editorInput => {
+						return this.chatAttachmentResolveService.resolveEditorAttachContext(editorInput);
+					})
+				)
+			);
 		}
 
 		const internal = e.dataTransfer?.getData(DataTransfers.INTERNAL_URI_LIST);
 		if (internal) {
 			const uriList = UriList.parse(internal);
 			if (uriList.length) {
-				return coalesce(await Promise.all(
-					uriList.map(uri => this.chatAttachmentResolveService.resolveEditorAttachContext({ resource: URI.parse(uri) }))
-				));
+				return coalesce(
+					await Promise.all(uriList.map(uri => this.chatAttachmentResolveService.resolveEditorAttachContext({ resource: URI.parse(uri) })))
+				);
 			}
 		}
 
-		if (!containsDragType(e, DataTransfers.INTERNAL_URI_LIST) && containsDragType(e, Mimes.uriList) && ((containsDragType(e, Mimes.html) || containsDragType(e, Mimes.text) /* Text mime needed for safari support */))) {
+		if (
+			!containsDragType(e, DataTransfers.INTERNAL_URI_LIST) &&
+			containsDragType(e, Mimes.uriList) &&
+			(containsDragType(e, Mimes.html) || containsDragType(e, Mimes.text)) /* Text mime needed for safari support */
+		) {
 			return this.resolveHTMLAttachContext(e);
 		}
 

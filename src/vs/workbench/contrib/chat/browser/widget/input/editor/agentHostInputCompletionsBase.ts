@@ -39,10 +39,9 @@ import { isAtTriggerCharacterToken } from './chatInputCompletionUtils.js';
  * the characters that end a word.
  */
 export abstract class AgentHostInputCompletionsBase<TContext, TRegData = void> extends Disposable {
-
 	constructor(
 		protected readonly _languageFeaturesService: ILanguageFeaturesService,
-		protected readonly _chatSessionsService: IChatSessionsService,
+		protected readonly _chatSessionsService: IChatSessionsService
 	) {
 		super();
 	}
@@ -79,11 +78,17 @@ export abstract class AgentHostInputCompletionsBase<TContext, TRegData = void> e
 			// again while the cursor is on a word, so the characters that end a word, such as the `-` and `.`
 			// of `@my-file.ts`, trigger the provider too.
 			triggerCharacters: [...new Set([...triggerCharacters, ...USUAL_WORD_SEPARATORS])],
-			provideCompletionItems: (model, position, _context, token) => this._provide(model, position, token, triggerCharacters, regData),
+			provideCompletionItems: (model, position, _context, token) => this._provide(model, position, token, triggerCharacters, regData)
 		});
 	}
 
-	private async _provide(model: ITextModel, position: Position, token: CancellationToken, triggerCharacters: readonly string[], regData: TRegData): Promise<CompletionList | null> {
+	private async _provide(
+		model: ITextModel,
+		position: Position,
+		token: CancellationToken,
+		triggerCharacters: readonly string[],
+		regData: TRegData
+	): Promise<CompletionList | null> {
 		// Only consult the agent host when the cursor sits inside a token
 		// led by one of the host-announced trigger characters.
 		if (!isAtTriggerCharacterToken(model, position, triggerCharacters)) {
@@ -132,13 +137,14 @@ export abstract class AgentHostInputCompletionsBase<TContext, TRegData = void> e
 
 	protected static buildTextCompletionItem(position: Position, item: IChatInputCompletionItem): CompletionItem {
 		return {
-			label: item.insertText.startsWith('/') && item.label !== undefined && item.label !== item.insertText && item.label !== item.insertText.trimEnd()
-				? { label: item.insertText.trimEnd(), description: item.label }
-				: item.label ?? item.insertText,
+			label:
+				item.insertText.startsWith('/') && item.label !== undefined && item.label !== item.insertText && item.label !== item.insertText.trimEnd()
+					? { label: item.insertText.trimEnd(), description: item.label }
+					: (item.label ?? item.insertText),
 			insertText: item.insertText,
 			filterText: item.insertText,
 			range: this.computeRange(position, item),
-			kind: CompletionItemKind.Text,
+			kind: CompletionItemKind.Text
 		};
 	}
 }

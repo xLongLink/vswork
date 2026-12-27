@@ -42,17 +42,23 @@ export function codeEditorDocumentSymbolAdapter(editor: ICodeEditor, codeEditorS
 		getModel: () => editor.getModel(),
 		getPosition: () => editor.getPosition(),
 		reveal: async (resource, _range, selection, options, sideBySide) => {
-			await codeEditorService.openCodeEditor({
-				resource,
-				options: { ...options, selection, selectionRevealType: TextEditorSelectionRevealType.NearTopIfOutsideViewport }
-			}, editor, sideBySide);
+			await codeEditorService.openCodeEditor(
+				{
+					resource,
+					options: { ...options, selection, selectionRevealType: TextEditorSelectionRevealType.NearTopIfOutsideViewport }
+				},
+				editor,
+				sideBySide
+			);
 		},
 		preview: range => {
 			editor.revealRangeInCenterIfOutsideViewport(range, ScrollType.Smooth);
-			const decorations = editor.createDecorationsCollection([{
-				range,
-				options: { description: 'document-symbols-outline-range-highlight', className: 'rangeHighlight', isWholeLine: true }
-			}]);
+			const decorations = editor.createDecorationsCollection([
+				{
+					range,
+					options: { description: 'document-symbols-outline-range-highlight', className: 'rangeHighlight', isWholeLine: true }
+				}
+			]);
 			return toDisposable(() => decorations.clear());
 		},
 		captureViewState: () => {
@@ -66,23 +72,35 @@ export function codeEditorDocumentSymbolAdapter(editor: ICodeEditor, codeEditorS
 	};
 }
 
-export function customTextEditorDocumentSymbolAdapter(navigation: ICustomTextEditorNavigation, viewType: string, editorService: IEditorService): IDocumentSymbolEditor {
+export function customTextEditorDocumentSymbolAdapter(
+	navigation: ICustomTextEditorNavigation,
+	viewType: string,
+	editorService: IEditorService
+): IDocumentSymbolEditor {
 	return {
 		onDidChangeModel: Event.None,
 		onDidChangeModelLanguage: navigation.model.onDidChangeLanguage,
 		onDidChangeModelContent: navigation.model.onDidChangeContent.bind(navigation.model),
 		onDidChangeCursorPosition: navigation.onDidChangeSelection,
 		onDidDispose: navigation.onDidDispose,
-		getModel: () => navigation.model.isDisposed() ? null : navigation.model,
-		getPosition: () => navigation.selection ? { lineNumber: navigation.selection.positionLineNumber, column: navigation.selection.positionColumn } : null,
+		getModel: () => (navigation.model.isDisposed() ? null : navigation.model),
+		getPosition: () => (navigation.selection ? { lineNumber: navigation.selection.positionLineNumber, column: navigation.selection.positionColumn } : null),
 		reveal: async (resource, range, selection, options, sideBySide) => {
 			if (sideBySide) {
-				await editorService.openEditor({
-					resource,
-					options: { ...options, override: viewType, selection, selectionRevealType: TextEditorSelectionRevealType.NearTopIfOutsideViewport }
-				}, SIDE_GROUP);
+				await editorService.openEditor(
+					{
+						resource,
+						options: { ...options, override: viewType, selection, selectionRevealType: TextEditorSelectionRevealType.NearTopIfOutsideViewport }
+					},
+					SIDE_GROUP
+				);
 			} else {
-				await navigation.revealRange(range, Selection.fromRange(Range.lift(selection), SelectionDirection.LTR), !!options.preserveFocus, CancellationToken.None);
+				await navigation.revealRange(
+					range,
+					Selection.fromRange(Range.lift(selection), SelectionDirection.LTR),
+					!!options.preserveFocus,
+					CancellationToken.None
+				);
 			}
 		},
 		preview: range => {

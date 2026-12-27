@@ -60,7 +60,7 @@ KeybindingsRegistry.registerKeybindingRule({
 	id: '',
 	primary: KeyCode.Escape,
 	when: hexInputFocused,
-	weight: KeybindingWeight.WorkbenchContrib + 20,
+	weight: KeybindingWeight.WorkbenchContrib + 20
 });
 
 /** Size of an icon option and of a preset. */
@@ -83,7 +83,16 @@ export interface IAppearancePanelState {
 }
 
 /** Icons offered as presets in the combined panel; More Icons searches all of them. */
-const presetIcons: readonly ThemeIcon[] = [Codicon.githubAlt, Codicon.lightbulb, Codicon.bell, Codicon.beaker, Codicon.book, Codicon.symbolMethod, Codicon.heart, Codicon.globe];
+const presetIcons: readonly ThemeIcon[] = [
+	Codicon.githubAlt,
+	Codicon.lightbulb,
+	Codicon.bell,
+	Codicon.beaker,
+	Codicon.book,
+	Codicon.symbolMethod,
+	Codicon.heart,
+	Codicon.globe
+];
 /** Height of six rows of the icon grid. */
 const iconGridHeight = (iconSize + iconGap) * 6;
 /** {@link IconSelectBox.layout} reserves this height for its search field. */
@@ -108,12 +117,14 @@ class AppearanceIconSelectBox extends IconSelectBox {
 				this.setSelection(index);
 			}
 		};
-		this._register(dom.addDisposableListener(this.domNode, dom.EventType.FOCUS_IN, e => {
-			if (isGrid(e.target as Element)) {
-				previous = undefined;
-				selectFocused();
-			}
-		}));
+		this._register(
+			dom.addDisposableListener(this.domNode, dom.EventType.FOCUS_IN, e => {
+				if (isGrid(e.target as Element)) {
+					previous = undefined;
+					selectFocused();
+				}
+			})
+		);
 		// Runs after the select box has moved focus for the key
 		this._register(dom.addDisposableListener(this.domNode, dom.EventType.KEY_DOWN, selectFocused));
 	}
@@ -134,8 +145,20 @@ class AppearanceIconSelectBox extends IconSelectBox {
 }
 
 /** A preset cell named {@link label}; its hover shows {@link hover}, which can be shorter where the row gives context. */
-function createChoice(container: HTMLElement, label: string, className: string, role: string | undefined, services: IAppearanceServices, store: DisposableStore, groupId: string, hover = label): HTMLButtonElement {
-	const element = dom.append(container, dom.$<HTMLButtonElement>(`button.appearance-choice.${className}`, { type: 'button', role, tabindex: '-1', 'aria-label': label }));
+function createChoice(
+	container: HTMLElement,
+	label: string,
+	className: string,
+	role: string | undefined,
+	services: IAppearanceServices,
+	store: DisposableStore,
+	groupId: string,
+	hover = label
+): HTMLButtonElement {
+	const element = dom.append(
+		container,
+		dom.$<HTMLButtonElement>(`button.appearance-choice.${className}`, { type: 'button', role, tabindex: '-1', 'aria-label': label })
+	);
 	store.add(services.hoverService.setupDelayedHover(element, { content: hover, style: HoverStyle.Pointer }, { groupId }));
 	return element;
 }
@@ -200,7 +223,7 @@ class AppearancePresetRow extends Disposable {
 		private readonly services: IAppearanceServices,
 		private readonly groupId: string,
 		private readonly navigation: IAppearancePresetNavigation,
-		private readonly embedded = false,
+		private readonly embedded = false
 	) {
 		super();
 		this.domNode = dom.append(container, dom.$(`.appearance-presets.${className}`));
@@ -239,18 +262,22 @@ class AppearancePresetRow extends Disposable {
 
 	private addCell(cell: HTMLButtonElement, run: (e: MouseEvent) => void, independent = false): HTMLButtonElement {
 		cell.tabIndex = independent ? 0 : -1;
-		this._register(dom.addDisposableListener(cell, dom.EventType.CLICK, e => {
-			// Choosing applies immediately and keeps the menu open, so the user can go on to the other property
-			cell.focus();
-			run(e);
-		}));
+		this._register(
+			dom.addDisposableListener(cell, dom.EventType.CLICK, e => {
+				// Choosing applies immediately and keeps the menu open, so the user can go on to the other property
+				cell.focus();
+				run(e);
+			})
+		);
 		// The focused cell is the row's tab stop
-		this._register(dom.addDisposableListener(cell, dom.EventType.FOCUS, () => {
-			if (!independent) {
-				this.setTabStop(cell);
-			}
-			cell.scrollIntoView({ block: 'nearest', inline: 'nearest' });
-		}));
+		this._register(
+			dom.addDisposableListener(cell, dom.EventType.FOCUS, () => {
+				if (!independent) {
+					this.setTabStop(cell);
+				}
+				cell.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+			})
+		);
 		if (!independent) {
 			this.cells.push(cell);
 		}
@@ -265,7 +292,9 @@ class AppearancePresetRow extends Disposable {
 		}
 		let target: number;
 		switch (e.key) {
-			case 'ArrowRight': target = Math.min(index + 1, cells.length - 1); break;
+			case 'ArrowRight':
+				target = Math.min(index + 1, cells.length - 1);
+				break;
 			case 'ArrowLeft':
 				if (index === 0) {
 					dom.EventHelper.stop(e, true);
@@ -274,8 +303,12 @@ class AppearancePresetRow extends Disposable {
 				}
 				target = index - 1;
 				break;
-			case 'Home': target = 0; break;
-			case 'End': target = cells.length - 1; break;
+			case 'Home':
+				target = 0;
+				break;
+			case 'End':
+				target = cells.length - 1;
+				break;
 			case 'ArrowDown':
 			case 'ArrowUp':
 				dom.EventHelper.stop(e, true);
@@ -310,7 +343,9 @@ class AppearancePresetRow extends Disposable {
 		}
 		// One cell is in the tab order: the focused one, else the checked one, else the first
 		const active = dom.getActiveElement();
-		this.setTabStop(this.elements.find(cell => cell === active) ?? this.elements.find(cell => cell.getAttribute('aria-checked') === 'true') ?? this.elements[0]);
+		this.setTabStop(
+			this.elements.find(cell => cell === active) ?? this.elements.find(cell => cell.getAttribute('aria-checked') === 'true') ?? this.elements[0]
+		);
 	}
 
 	focus(): void {
@@ -339,71 +374,92 @@ class AppearanceColorEditor extends Disposable {
 		container: HTMLElement,
 		private readonly model: AppearanceCustomizationModel,
 		private readonly services: IAppearanceServices,
-		moveVertically: (element: HTMLElement, offset: 1 | -1) => void,
+		moveVertically: (element: HTMLElement, offset: 1 | -1) => void
 	) {
 		super();
 		this.domNode = dom.append(container, dom.$('.appearance-color-editor'));
 		this.header = dom.append(this.domNode, dom.$('.appearance-hex-header', { role: 'button', tabindex: '0' }));
-		this.header.setAttribute('aria-description', localize('hexColorEditHint', "Press Enter or F2 to edit."));
+		this.header.setAttribute('aria-description', localize('hexColorEditHint', 'Press Enter or F2 to edit.'));
 		const icon = dom.append(this.header, renderIcon(Codicon.colorMode));
 		icon.setAttribute('aria-hidden', 'true');
 		this.headerValue = dom.append(this.header, dom.$('span.appearance-hex-value'));
-		this.input = dom.append(this.domNode, dom.$<HTMLInputElement>('input.appearance-hex-input', { type: 'text', spellcheck: 'false', autocomplete: 'off' }));
-		this.input.setAttribute('aria-label', localize('hexColor', "Hex color"));
+		this.input = dom.append(
+			this.domNode,
+			dom.$<HTMLInputElement>('input.appearance-hex-input', { type: 'text', spellcheck: 'false', autocomplete: 'off' })
+		);
+		this.input.setAttribute('aria-label', localize('hexColor', 'Hex color'));
 		const inputContext = this._register(services.contextKeyService.createScoped(this.input));
 		hexInputFocused.bindTo(inputContext).set(true);
 
 		const pickerContainer = dom.append(this.domNode, dom.$('.appearance-picker'));
 		const initial = this.currentColor() ?? Color.white;
 		this.pickerModel = this._register(new ColorPickerModel(initial, [{ label: Color.Format.CSS.formatHex(initial) }], 0));
-		this.picker = this._register(new ColorPickerWidget(pickerContainer, this.pickerModel, PixelRatio.getInstance(dom.getWindow(container)).value, services.themeService, ColorPickerWidgetType.Hover));
+		this.picker = this._register(
+			new ColorPickerWidget(
+				pickerContainer,
+				this.pickerModel,
+				PixelRatio.getInstance(dom.getWindow(container)).value,
+				services.themeService,
+				ColorPickerWidgetType.Hover
+			)
+		);
 		this.configurePickerKeyboard();
-		this._register(this.pickerModel.onDidChangeColor(color => {
-			if (!this.synchronizing) {
-				model.usedCustomColor = true;
-				model.apply({ color: Color.Format.CSS.formatHex(color) });
-			}
-		}));
-		this._register(dom.addDisposableListener(pickerContainer, dom.EventType.POINTER_DOWN, e => {
-			model.interact(e);
-			// Apply the typed color before the picker changes it
-			this.endEdit(true, true, e);
-		}));
+		this._register(
+			this.pickerModel.onDidChangeColor(color => {
+				if (!this.synchronizing) {
+					model.usedCustomColor = true;
+					model.apply({ color: Color.Format.CSS.formatHex(color) });
+				}
+			})
+		);
+		this._register(
+			dom.addDisposableListener(pickerContainer, dom.EventType.POINTER_DOWN, e => {
+				model.interact(e);
+				// Apply the typed color before the picker changes it
+				this.endEdit(true, true, e);
+			})
+		);
 
 		this._register(dom.addDisposableListener(this.header, dom.EventType.DBLCLICK, () => this.startEdit()));
-		this._register(dom.addDisposableListener(this.header, dom.EventType.KEY_DOWN, e => {
-			if (hasModifier(e)) {
-				return;
-			}
-			if (e.key === 'Enter' || e.key === ' ' || e.key === 'F2') {
-				dom.EventHelper.stop(e, true);
-				this.startEdit();
-			} else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
-				dom.EventHelper.stop(e, true);
-				moveVertically(this.header, e.key === 'ArrowDown' ? 1 : -1);
-			}
-		}));
-		this._register(dom.addDisposableListener(this.input, dom.EventType.KEY_DOWN, e => {
-			if (e.isComposing || e.keyCode === 229) {
-				// The input method owns Enter and Escape until the composition ends
-				e.stopPropagation();
-				return;
-			}
-			if (e.key === 'Enter' || e.key === 'Escape') {
-				// Escape cancels only the edit; the menu stays open
-				dom.EventHelper.stop(e, true);
-				this.endEdit(e.key === 'Enter', true, e);
-			} else if (e.key === 'Tab') {
-				// Apply from the header, so Tab moves on from where the field was
-				this.endEdit(true, true, e);
-			}
-		}));
-		this._register(dom.addDisposableListener(this.input, dom.EventType.FOCUS, () => this.applyOnBlur = true));
-		this._register(dom.addDisposableListener(this.input, dom.EventType.BLUR, e => {
-			if (this.applyOnBlur) {
-				this.endEdit(true, false, e);
-			}
-		}));
+		this._register(
+			dom.addDisposableListener(this.header, dom.EventType.KEY_DOWN, e => {
+				if (hasModifier(e)) {
+					return;
+				}
+				if (e.key === 'Enter' || e.key === ' ' || e.key === 'F2') {
+					dom.EventHelper.stop(e, true);
+					this.startEdit();
+				} else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+					dom.EventHelper.stop(e, true);
+					moveVertically(this.header, e.key === 'ArrowDown' ? 1 : -1);
+				}
+			})
+		);
+		this._register(
+			dom.addDisposableListener(this.input, dom.EventType.KEY_DOWN, e => {
+				if (e.isComposing || e.keyCode === 229) {
+					// The input method owns Enter and Escape until the composition ends
+					e.stopPropagation();
+					return;
+				}
+				if (e.key === 'Enter' || e.key === 'Escape') {
+					// Escape cancels only the edit; the menu stays open
+					dom.EventHelper.stop(e, true);
+					this.endEdit(e.key === 'Enter', true, e);
+				} else if (e.key === 'Tab') {
+					// Apply from the header, so Tab moves on from where the field was
+					this.endEdit(true, true, e);
+				}
+			})
+		);
+		this._register(dom.addDisposableListener(this.input, dom.EventType.FOCUS, () => (this.applyOnBlur = true)));
+		this._register(
+			dom.addDisposableListener(this.input, dom.EventType.BLUR, e => {
+				if (this.applyOnBlur) {
+					this.endEdit(true, false, e);
+				}
+			})
+		);
 	}
 
 	private configurePickerKeyboard(): void {
@@ -413,13 +469,16 @@ class AppearanceColorEditor extends Disposable {
 		const update = () => {
 			const { h, s, v } = this.pickerModel.color.hsva;
 			saturation.setAttribute('aria-valuenow', String(Math.round(s * 100)));
-			saturation.setAttribute('aria-valuetext', localize('saturationBrightnessValue', "{0}% saturation, {1}% brightness", Math.round(s * 100), Math.round(v * 100)));
+			saturation.setAttribute(
+				'aria-valuetext',
+				localize('saturationBrightnessValue', '{0}% saturation, {1}% brightness', Math.round(s * 100), Math.round(v * 100))
+			);
 			hue.setAttribute('aria-valuenow', String(Math.round(h)));
-			hue.setAttribute('aria-valuetext', localize('hueValue', "{0} degrees", Math.round(h)));
+			hue.setAttribute('aria-valuetext', localize('hueValue', '{0} degrees', Math.round(h)));
 		};
 		for (const [element, label, max] of [
-			[saturation, localize('saturationBrightness', "Saturation and brightness"), 100],
-			[hue, localize('hue', "Hue"), 360],
+			[saturation, localize('saturationBrightness', 'Saturation and brightness'), 100],
+			[hue, localize('hue', 'Hue'), 360]
 		] as const) {
 			element.tabIndex = 0;
 			element.setAttribute('role', 'slider');
@@ -427,39 +486,66 @@ class AppearanceColorEditor extends Disposable {
 			element.setAttribute('aria-valuemin', '0');
 			element.setAttribute('aria-valuemax', String(max));
 			element.setAttribute('aria-orientation', element === hue ? 'vertical' : 'horizontal');
-			this._register(dom.addDisposableListener(element, dom.EventType.KEY_DOWN, e => {
-				if (e.altKey || e.ctrlKey || e.metaKey) {
-					return;
-				}
-				let { h, s, v, a } = this.pickerModel.color.hsva;
-				const step = e.shiftKey ? 10 : 1;
-				if (element === hue) {
-					switch (e.key) {
-						case 'ArrowRight':
-						case 'ArrowUp': h = Math.min(360, h + step); break;
-						case 'ArrowLeft':
-						case 'ArrowDown': h = Math.max(0, h - step); break;
-						case 'Home': h = 0; break;
-						case 'End': h = 360; break;
-						default: return;
+			this._register(
+				dom.addDisposableListener(element, dom.EventType.KEY_DOWN, e => {
+					if (e.altKey || e.ctrlKey || e.metaKey) {
+						return;
 					}
-				} else {
-					switch (e.key) {
-						case 'ArrowRight': s = Math.min(1, s + step / 100); break;
-						case 'ArrowLeft': s = Math.max(0, s - step / 100); break;
-						case 'ArrowUp': v = Math.min(1, v + step / 100); break;
-						case 'ArrowDown': v = Math.max(0, v - step / 100); break;
-						case 'Home': s = 0; break;
-						case 'End': s = 1; break;
-						default: return;
+					let { h, s, v, a } = this.pickerModel.color.hsva;
+					const step = e.shiftKey ? 10 : 1;
+					if (element === hue) {
+						switch (e.key) {
+							case 'ArrowRight':
+							case 'ArrowUp':
+								h = Math.min(360, h + step);
+								break;
+							case 'ArrowLeft':
+							case 'ArrowDown':
+								h = Math.max(0, h - step);
+								break;
+							case 'Home':
+								h = 0;
+								break;
+							case 'End':
+								h = 360;
+								break;
+							default:
+								return;
+						}
+					} else {
+						switch (e.key) {
+							case 'ArrowRight':
+								s = Math.min(1, s + step / 100);
+								break;
+							case 'ArrowLeft':
+								s = Math.max(0, s - step / 100);
+								break;
+							case 'ArrowUp':
+								v = Math.min(1, v + step / 100);
+								break;
+							case 'ArrowDown':
+								v = Math.max(0, v - step / 100);
+								break;
+							case 'Home':
+								s = 0;
+								break;
+							case 'End':
+								s = 1;
+								break;
+							default:
+								return;
+						}
 					}
-				}
-				dom.EventHelper.stop(e, true);
-				this.model.interact(e);
-				this.pickerModel.color = new Color(new HSVA(h, s, v, a));
-			}));
+					dom.EventHelper.stop(e, true);
+					this.model.interact(e);
+					this.pickerModel.color = new Color(new HSVA(h, s, v, a));
+				})
+			);
 		}
-		describe(saturation, localize('saturationBrightnessKeys', "Left and Right change saturation; Up and Down change brightness. Hold Shift for larger steps."));
+		describe(
+			saturation,
+			localize('saturationBrightnessKeys', 'Left and Right change saturation; Up and Down change brightness. Hold Shift for larger steps.')
+		);
 		this._register(this.pickerModel.onDidChangeColor(update));
 		update();
 	}
@@ -502,7 +588,7 @@ class AppearanceColorEditor extends Disposable {
 			this.model.usedCustomColor = true;
 			this.model.apply({ color: hex });
 		} else if (apply && !hex && text && text !== current) {
-			status(localize('invalidHexColor', "Enter a color as # followed by six hexadecimal digits."));
+			status(localize('invalidHexColor', 'Enter a color as # followed by six hexadecimal digits.'));
 		}
 		this.domNode.classList.remove('editing');
 		if (refocus) {
@@ -533,8 +619,15 @@ class AppearanceColorEditor extends Disposable {
 		// Dark text on light colors and light text on dark ones, whichever contrasts more with the color
 		this.header.classList.toggle('light', !!color && color.getContrastRatio(Color.black) > color.getContrastRatio(Color.white));
 		this.header.style.backgroundColor = hex ?? '';
-		this.headerValue.textContent = hex ?? (mixed ? localize('mixed', "Mixed") : localize('hexColorPlaceholder', "Hex Color"));
-		this.header.setAttribute('aria-label', hex ? localize('hexColorValue', "Hex color {0}", hex) : mixed ? localize('hexColorMixed', "Hex color, mixed") : localize('hexColorNotSet', "Hex color, not set"));
+		this.headerValue.textContent = hex ?? (mixed ? localize('mixed', 'Mixed') : localize('hexColorPlaceholder', 'Hex Color'));
+		this.header.setAttribute(
+			'aria-label',
+			hex
+				? localize('hexColorValue', 'Hex color {0}', hex)
+				: mixed
+					? localize('hexColorMixed', 'Hex color, mixed')
+					: localize('hexColorNotSet', 'Hex color, not set')
+		);
 	}
 
 	/** Focuses the hex color, or its text field while it is being edited. */
@@ -557,57 +650,90 @@ class AppearanceIconSearch extends Disposable {
 	readonly iconsElement: HTMLElement;
 	readonly picker: AppearanceIconSelectBox;
 
-	constructor(container: HTMLElement, private readonly model: AppearanceCustomizationModel, delegate: IAppearanceCustomizationDelegate, services: IAppearanceServices, groupId: string, embedded: boolean) {
+	constructor(
+		container: HTMLElement,
+		private readonly model: AppearanceCustomizationModel,
+		delegate: IAppearanceCustomizationDelegate,
+		services: IAppearanceServices,
+		groupId: string,
+		embedded: boolean
+	) {
 		super();
 		const emoji = model.options.capabilities.emoji;
 		this.domNode = dom.append(container, dom.$('.appearance-icon-search'));
 		this.iconsElement = dom.append(this.domNode, dom.$('.appearance-icons'));
-		this.picker = this._register(new AppearanceIconSelectBox({
-			icons: getPickableIcons(),
-			resolveAlias: id => resolvePickableIcon(id, services.themeService.getProductIconTheme()),
-			getIconSearchTerms: getCodiconSearchTerms,
-			iconSize,
-			iconGap,
-			inputBoxStyles: defaultInputBoxStyles,
-			placeholder: emoji ? localize('searchIconsOrEmoji', "Search icons or enter an emoji") : localize('searchIcons', "Search icons"),
-			// The placeholder already says what the search does
-			tooltip: '',
-			hoverDelegate: services.hoverService,
-			hoverLifecycleOptions: { groupId },
-			// One emoji in the search is offered first; an empty search leads with the current emoji
-			getTextItems: (filter, current) => {
-				if (!emoji) {
-					return [];
-				}
-				const text = toSingleEmoji(filter) ?? (!filter && current !== undefined && getAppearanceIconKind(current) === 'emoji' ? current : undefined);
-				return text ? [{ text, label: localize('emojiOption', "Emoji: {0}", text) }] : [];
-			},
-		}, embedded));
+		this.picker = this._register(
+			new AppearanceIconSelectBox(
+				{
+					icons: getPickableIcons(),
+					resolveAlias: id => resolvePickableIcon(id, services.themeService.getProductIconTheme()),
+					getIconSearchTerms: getCodiconSearchTerms,
+					iconSize,
+					iconGap,
+					inputBoxStyles: defaultInputBoxStyles,
+					placeholder: emoji ? localize('searchIconsOrEmoji', 'Search icons or enter an emoji') : localize('searchIcons', 'Search icons'),
+					// The placeholder already says what the search does
+					tooltip: '',
+					hoverDelegate: services.hoverService,
+					hoverLifecycleOptions: { groupId },
+					// One emoji in the search is offered first; an empty search leads with the current emoji
+					getTextItems: (filter, current) => {
+						if (!emoji) {
+							return [];
+						}
+						const text =
+							toSingleEmoji(filter) ?? (!filter && current !== undefined && getAppearanceIconKind(current) === 'emoji' ? current : undefined);
+						return text ? [{ text, label: localize('emojiOption', 'Emoji: {0}', text) }] : [];
+					}
+				},
+				embedded
+			)
+		);
 		dom.append(this.iconsElement, this.picker.domNode);
 		this._register(services.themeService.onDidProductIconThemeChange(() => this.picker.refresh()));
-		this._register(this.picker.searchBox.onDidChange(value => model.usedIconFilter ||= value.length > 0));
+		this._register(this.picker.searchBox.onDidChange(value => (model.usedIconFilter ||= value.length > 0)));
 		this._register(this.picker.onDidSelect(icon => model.apply({ icon: icon.id })));
 		this._register(this.picker.onDidSelectText(item => model.apply({ icon: item.text })));
-		this._register(dom.addDisposableListener(this.picker.domNode, dom.EventType.CLICK, e => {
-			if (dom.isHTMLElement(e.target) && e.target.closest('[role="option"]')) {
-				model.interact(e);
-			}
-		}, true));
-		this._register(dom.addDisposableListener(this.picker.domNode, dom.EventType.KEY_DOWN, e => {
-			if (e.isComposing || e.keyCode === 229) {
-				// The input method owns Enter and Escape until the composition ends
-				e.stopPropagation();
-				return;
-			}
-			if (this.picker.getFocus().length && (e.key === 'Enter' || e.key === ' ' && !this.picker.searchBox.hasFocus())) {
-				model.interact(e);
-			}
-		}, true));
+		this._register(
+			dom.addDisposableListener(
+				this.picker.domNode,
+				dom.EventType.CLICK,
+				e => {
+					if (dom.isHTMLElement(e.target) && e.target.closest('[role="option"]')) {
+						model.interact(e);
+					}
+				},
+				true
+			)
+		);
+		this._register(
+			dom.addDisposableListener(
+				this.picker.domNode,
+				dom.EventType.KEY_DOWN,
+				e => {
+					if (e.isComposing || e.keyCode === 229) {
+						// The input method owns Enter and Escape until the composition ends
+						e.stopPropagation();
+						return;
+					}
+					if (this.picker.getFocus().length && (e.key === 'Enter' || (e.key === ' ' && !this.picker.searchBox.hasFocus()))) {
+						model.interact(e);
+					}
+				},
+				true
+			)
+		);
 
 		const emojiPicker = emoji ? delegate.emojiPicker : undefined;
 		if (emojiPicker) {
-			const hint = dom.append(this.domNode, dom.$('.appearance-description.appearance-emoji-hint', { id: `${generateUuid()}-emoji-hint` },
-				localize('emojiPickerHint', "Emoji picker: {0}", emojiPicker.shortcut)));
+			const hint = dom.append(
+				this.domNode,
+				dom.$(
+					'.appearance-description.appearance-emoji-hint',
+					{ id: `${generateUuid()}-emoji-hint` },
+					localize('emojiPickerHint', 'Emoji picker: {0}', emojiPicker.shortcut)
+				)
+			);
 			this.picker.searchBox.inputElement.setAttribute('aria-describedby', hint.id);
 		}
 		if (emoji) {
@@ -630,7 +756,7 @@ class AppearanceIconSearch extends Disposable {
 			if (this.model.icon !== emoji) {
 				this.model.apply({ icon: emoji });
 				// Focus stays in the search, so nothing else says the icon changed
-				status(localize('emojiApplied', "Icon set to {0}", emoji));
+				status(localize('emojiApplied', 'Icon set to {0}', emoji));
 			}
 			return true;
 		};
@@ -642,31 +768,50 @@ class AppearanceIconSearch extends Disposable {
 			}
 		};
 		// Changing text or selection at commit interrupts Windows' emoji picker; wait for an ordinary edit.
-		this._register(dom.addDisposableListener(search.inputElement, dom.EventType.KEY_DOWN, e => {
-			if (!e.isComposing && e.keyCode !== 229 && !e.ctrlKey && !e.metaKey && !e.altKey && (e.key.length === 1 || e.key === 'Backspace' || e.key === 'Delete')) {
-				replaceCommittedText();
-			}
-		}));
+		this._register(
+			dom.addDisposableListener(search.inputElement, dom.EventType.KEY_DOWN, e => {
+				if (
+					!e.isComposing &&
+					e.keyCode !== 229 &&
+					!e.ctrlKey &&
+					!e.metaKey &&
+					!e.altKey &&
+					(e.key.length === 1 || e.key === 'Backspace' || e.key === 'Delete')
+				) {
+					replaceCommittedText();
+				}
+			})
+		);
 		this._register(dom.addDisposableListener(search.inputElement, dom.EventType.PASTE, replaceCommittedText));
 		let composition: { converting: boolean } | undefined;
-		this._register(dom.addDisposableListener(search.inputElement, 'compositionstart', () => { composition = { converting: false }; }));
-		this._register(dom.addDisposableListener(search.inputElement, 'compositionupdate', (e: CompositionEvent) => {
-			// Non-ASCII text that is not an emoji is an input method's own script
-			if (composition && e.data && !toSingleEmoji(e.data) && hasNonAscii(e.data)) {
-				composition.converting = true;
-			}
-		}));
-		this._register(dom.addDisposableListener(search.inputElement, 'compositionend', (e: CompositionEvent) => {
-			composition = undefined;
-			replaceOnInput = apply(e.data);
-		}));
-		this._register(dom.addDisposableListener(search.inputElement, dom.EventType.INPUT, e => {
-			if (!composition) {
-				replaceOnInput = apply((e as InputEvent).data);
-			} else if (!composition.converting) {
-				apply((e as InputEvent).data);
-			}
-		}));
+		this._register(
+			dom.addDisposableListener(search.inputElement, 'compositionstart', () => {
+				composition = { converting: false };
+			})
+		);
+		this._register(
+			dom.addDisposableListener(search.inputElement, 'compositionupdate', (e: CompositionEvent) => {
+				// Non-ASCII text that is not an emoji is an input method's own script
+				if (composition && e.data && !toSingleEmoji(e.data) && hasNonAscii(e.data)) {
+					composition.converting = true;
+				}
+			})
+		);
+		this._register(
+			dom.addDisposableListener(search.inputElement, 'compositionend', (e: CompositionEvent) => {
+				composition = undefined;
+				replaceOnInput = apply(e.data);
+			})
+		);
+		this._register(
+			dom.addDisposableListener(search.inputElement, dom.EventType.INPUT, e => {
+				if (!composition) {
+					replaceOnInput = apply((e as InputEvent).data);
+				} else if (!composition.converting) {
+					apply((e as InputEvent).data);
+				}
+			})
+		);
 	}
 
 	update(): void {
@@ -683,7 +828,7 @@ class AppearanceIconSearch extends Disposable {
 	saveState(): Pick<IAppearancePanelState, 'search' | 'activeIcon'> {
 		return {
 			search: this.picker.searchBox.value,
-			activeIcon: this.picker.getFocus()[0],
+			activeIcon: this.picker.getFocus()[0]
 		};
 	}
 
@@ -732,11 +877,18 @@ abstract class AppearancePanel extends Disposable implements IMenuContent {
 		protected readonly delegate: IAppearanceCustomizationDelegate,
 		protected readonly menu: IMenuContentDelegate,
 		protected readonly services: IAppearanceServices,
-		readonly embedded: boolean,
+		readonly embedded: boolean
 	) {
 		super();
 		// Embedded in a host's form, the panel is one of its groups of fields; in a menu, it is a dialog of its own
-		this.domNode = dom.append(container, dom.$('.appearance-panel.appearance-combined-panel', { role: embedded ? 'group' : 'dialog', 'aria-label': label, tabindex: embedded ? undefined : '-1' }));
+		this.domNode = dom.append(
+			container,
+			dom.$('.appearance-panel.appearance-combined-panel', {
+				role: embedded ? 'group' : 'dialog',
+				'aria-label': label,
+				tabindex: embedded ? undefined : '-1'
+			})
+		);
 		this.domNode.classList.toggle('embedded', embedded);
 		this.domNode.dataset.appearanceProperty = 'combined';
 		if (delegate.accessibilityHint) {
@@ -765,8 +917,9 @@ abstract class AppearancePanel extends Disposable implements IMenuContent {
 
 	private getFocusable(): HTMLElement[] {
 		// eslint-disable-next-line eslint-js/no-restricted-syntax -- the panel owns this subtree, including focusables created by the reused icon picker
-		return Array.from(this.domNode.querySelectorAll<HTMLElement>('button, input, [tabindex="0"]')).filter(element =>
-			element.tabIndex >= 0 && !(element as HTMLButtonElement).disabled && !isDisabled(element) && element.getClientRects().length > 0);
+		return Array.from(this.domNode.querySelectorAll<HTMLElement>('button, input, [tabindex="0"]')).filter(
+			element => element.tabIndex >= 0 && !(element as HTMLButtonElement).disabled && !isDisabled(element) && element.getClientRects().length > 0
+		);
 	}
 
 	/**
@@ -787,7 +940,7 @@ abstract class AppearancePanel extends Disposable implements IMenuContent {
 		return {};
 	}
 
-	protected restoreControls(_state: IAppearancePanelState): void { }
+	protected restoreControls(_state: IAppearancePanelState): void {}
 
 	/** Focuses the control saved by {@link saveState}, once. */
 	protected focusRestored(): boolean {
@@ -834,75 +987,136 @@ export class AppearanceCombinedPanel extends AppearancePanel {
 	 * @param embedded Whether the panel is part of a host's form, such as the Group editor's, rather than a menu's flyout:
 	 * it is a group in the host's tab order, and Left on the first preset stays put.
 	 */
-	constructor(container: HTMLElement, model: AppearanceCustomizationModel, delegate: IAppearanceCustomizationDelegate, menu: IMenuContentDelegate, services: IAppearanceServices, embedded = false) {
-		super(container, localize('appearance', "Appearance"), model, delegate, menu, services, embedded);
-		const resetHover = localize('resetToDefault', "Reset to Default");
-		const moreHover = localize('more', "More");
+	constructor(
+		container: HTMLElement,
+		model: AppearanceCustomizationModel,
+		delegate: IAppearanceCustomizationDelegate,
+		menu: IMenuContentDelegate,
+		services: IAppearanceServices,
+		embedded = false
+	) {
+		super(container, localize('appearance', 'Appearance'), model, delegate, menu, services, embedded);
+		const resetHover = localize('resetToDefault', 'Reset to Default');
+		const moreHover = localize('more', 'More');
 
-		this.colorRow = this._register(new AppearancePresetRow(this.domNode, localize('color', "Color"), 'appearance-swatches', services, this.groupId, {
-			leave: () => embedded ? undefined : menu.close(),
-			moveVertically: (element, offset) => {
-				if (offset === 1) {
-					if (embedded && this.expanded === 'color') {
-						this.editor?.focus();
-					} else {
-						this.focusPreset(this.iconRow, this.colorRow.elements.indexOf(element as HTMLButtonElement));
+		this.colorRow = this._register(
+			new AppearancePresetRow(
+				this.domNode,
+				localize('color', 'Color'),
+				'appearance-swatches',
+				services,
+				this.groupId,
+				{
+					leave: () => (embedded ? undefined : menu.close()),
+					moveVertically: (element, offset) => {
+						if (offset === 1) {
+							if (embedded && this.expanded === 'color') {
+								this.editor?.focus();
+							} else {
+								this.focusPreset(this.iconRow, this.colorRow.elements.indexOf(element as HTMLButtonElement));
+							}
+						}
 					}
-				}
-			},
-		}, embedded));
+				},
+				embedded
+			)
+		);
 		for (const color of model.options.palette) {
-			appendInk(this.colorRow.addRadio(color.label, 'appearance-swatch', () => model.color === color.id, e => {
-				if (e.type !== 'focus') {
-					model.interact(e);
-				}
-				model.apply({ color: color.id });
-			}), color.id);
+			appendInk(
+				this.colorRow.addRadio(
+					color.label,
+					'appearance-swatch',
+					() => model.color === color.id,
+					e => {
+						if (e.type !== 'focus') {
+							model.interact(e);
+						}
+						model.apply({ color: color.id });
+					}
+				),
+				color.id
+			);
 		}
 		if (!embedded) {
-			appendIcon(this.colorRow.addRadio(localize('resetColor', "Reset Color to Default"), 'appearance-reset', () => model.isDefaultProperty('color'), e => {
-				model.interact(e);
-				model.resetProperty('color');
-			}, resetHover), Codicon.circleSlash);
+			appendIcon(
+				this.colorRow.addRadio(
+					localize('resetColor', 'Reset Color to Default'),
+					'appearance-reset',
+					() => model.isDefaultProperty('color'),
+					e => {
+						model.interact(e);
+						model.resetProperty('color');
+					},
+					resetHover
+				),
+				Codicon.circleSlash
+			);
 		}
 
-		this.iconRow = this._register(new AppearancePresetRow(this.domNode, localize('icon', "Icon"), 'appearance-icon-presets', services, this.groupId, {
-			leave: () => embedded ? undefined : menu.close(),
-			moveVertically: (element, offset) => {
-				if (offset === -1) {
-					this.focusPreset(this.colorRow, this.iconRow.elements.indexOf(element as HTMLButtonElement));
-				} else if (!embedded && this.expanded === 'color') {
-					this.editor?.focus();
-				} else if (this.expanded === 'icon') {
-					this.search?.focus();
-				}
-			},
-		}, embedded));
+		this.iconRow = this._register(
+			new AppearancePresetRow(
+				this.domNode,
+				localize('icon', 'Icon'),
+				'appearance-icon-presets',
+				services,
+				this.groupId,
+				{
+					leave: () => (embedded ? undefined : menu.close()),
+					moveVertically: (element, offset) => {
+						if (offset === -1) {
+							this.focusPreset(this.colorRow, this.iconRow.elements.indexOf(element as HTMLButtonElement));
+						} else if (!embedded && this.expanded === 'color') {
+							this.editor?.focus();
+						} else if (this.expanded === 'icon') {
+							this.search?.focus();
+						}
+					}
+				},
+				embedded
+			)
+		);
 		for (const icon of presetIcons) {
-			appendIcon(this.iconRow.addRadio(icon.id, 'appearance-icon-preset', () => model.icon === icon.id, e => {
-				if (e.type !== 'focus') {
-					model.interact(e);
-				}
-				model.apply({ icon: icon.id });
-			}), icon);
+			appendIcon(
+				this.iconRow.addRadio(
+					icon.id,
+					'appearance-icon-preset',
+					() => model.icon === icon.id,
+					e => {
+						if (e.type !== 'focus') {
+							model.interact(e);
+						}
+						model.apply({ icon: icon.id });
+					}
+				),
+				icon
+			);
 		}
 		if (!embedded) {
-			appendIcon(this.iconRow.addRadio(localize('resetIcon', "Reset Icon to Default"), 'appearance-reset', () => model.isDefaultProperty('icon'), e => {
-				model.interact(e);
-				model.resetProperty('icon');
-			}, resetHover), Codicon.circleSlash);
+			appendIcon(
+				this.iconRow.addRadio(
+					localize('resetIcon', 'Reset Icon to Default'),
+					'appearance-reset',
+					() => model.isDefaultProperty('icon'),
+					e => {
+						model.interact(e);
+						model.resetProperty('icon');
+					},
+					resetHover
+				),
+				Codicon.circleSlash
+			);
 		}
 
 		this.divider = dom.append(this.domNode, dom.$('.appearance-divider', { 'aria-hidden': 'true' }));
 		if (model.options.capabilities.customColor) {
-			const label = localize('moreColors', "More Colors");
+			const label = localize('moreColors', 'More Colors');
 			this.colorSection = this.createSection('appearance-color-section', label);
 			if (embedded) {
 				this.colorRow.domNode.after(this.colorSection);
 			}
 			this.colorMore = this.createMore(this.colorRow, 'color', this.colorSection, label, moreHover);
 		}
-		const label = localize('moreIcons', "More Icons");
+		const label = localize('moreIcons', 'More Icons');
 		this.iconSection = this.createSection('appearance-icon-section', label);
 		this.iconMore = this.createMore(this.iconRow, 'icon', this.iconSection, label, moreHover);
 		this.setExpanded(undefined);
@@ -913,7 +1127,13 @@ export class AppearanceCombinedPanel extends AppearancePanel {
 		return dom.append(this.domNode, dom.$(`.appearance-section.${className}`, { id: generateUuid(), role: 'group', 'aria-label': label }));
 	}
 
-	private createMore(row: AppearancePresetRow, property: AppearanceCustomizationProperty, section: HTMLElement, label: string, hover: string): HTMLButtonElement {
+	private createMore(
+		row: AppearancePresetRow,
+		property: AppearanceCustomizationProperty,
+		section: HTMLElement,
+		label: string,
+		hover: string
+	): HTMLButtonElement {
 		const more = row.addButton(label, hover, 'appearance-more', e => {
 			this.toggle(property);
 			// After a click, typing and the OS emoji picker go to the search; from the keyboard (a click with no click
@@ -929,25 +1149,27 @@ export class AppearanceCombinedPanel extends AppearancePanel {
 		appendIcon(more, this.embedded ? Codicon.chevronDown : Codicon.ellipsis);
 		more.setAttribute('aria-controls', section.id);
 		if (this.embedded) {
-			this._register(dom.addDisposableListener(more, dom.EventType.KEY_DOWN, e => {
-				if (hasModifier(e)) {
-					return;
-				}
-				if (e.key === 'Enter' || e.key === ' ') {
-					dom.EventHelper.stop(e, true);
-					more.click();
-				} else if (e.key === 'ArrowDown') {
-					dom.EventHelper.stop(e, true);
-					if (this.expanded !== property) {
-						this.toggle(property);
+			this._register(
+				dom.addDisposableListener(more, dom.EventType.KEY_DOWN, e => {
+					if (hasModifier(e)) {
+						return;
 					}
-					if (property === 'color') {
-						this.editor?.focus();
-					} else {
-						this.search?.focus();
+					if (e.key === 'Enter' || e.key === ' ') {
+						dom.EventHelper.stop(e, true);
+						more.click();
+					} else if (e.key === 'ArrowDown') {
+						dom.EventHelper.stop(e, true);
+						if (this.expanded !== property) {
+							this.toggle(property);
+						}
+						if (property === 'color') {
+							this.editor?.focus();
+						} else {
+							this.search?.focus();
+						}
 					}
-				}
-			}));
+				})
+			);
 		}
 		return more;
 	}
@@ -972,13 +1194,15 @@ export class AppearanceCombinedPanel extends AppearancePanel {
 	private setExpanded(property: AppearanceCustomizationProperty | undefined): void {
 		this.expanded = property;
 		if (property === 'color' && this.colorSection && !this.editor) {
-			this.editor = this._register(new AppearanceColorEditor(this.colorSection, this.model, this.services, (_element, offset) => {
-				if (offset === -1) {
-					(this.embedded ? this.colorRow : this.iconRow).focus();
-				} else if (this.embedded) {
-					this.iconRow.focus();
-				}
-			}));
+			this.editor = this._register(
+				new AppearanceColorEditor(this.colorSection, this.model, this.services, (_element, offset) => {
+					if (offset === -1) {
+						(this.embedded ? this.colorRow : this.iconRow).focus();
+					} else if (this.embedded) {
+						this.iconRow.focus();
+					}
+				})
+			);
 			this.editor.update();
 		} else if (property === 'icon' && !this.search) {
 			this.search = this.createSearch();
@@ -998,20 +1222,27 @@ export class AppearanceCombinedPanel extends AppearancePanel {
 	private createSearch(): AppearanceIconSearch {
 		const search = this._register(new AppearanceIconSearch(this.iconSection, this.model, this.delegate, this.services, this.groupId, this.embedded));
 		// The search is the top of its section; Up returns to the icon presets above it, as Up from the grid returns to the search
-		this._register(dom.addDisposableListener(search.domNode, dom.EventType.KEY_DOWN, e => {
-			if (e.key === 'ArrowUp' && !hasModifier(e) && !e.isComposing && dom.getActiveElement() === search.picker.searchBox.inputElement) {
-				dom.EventHelper.stop(e, true);
-				(this.embedded ? this.iconMore : this.iconRow).focus();
-			}
-		}, true));
+		this._register(
+			dom.addDisposableListener(
+				search.domNode,
+				dom.EventType.KEY_DOWN,
+				e => {
+					if (e.key === 'ArrowUp' && !hasModifier(e) && !e.isComposing && dom.getActiveElement() === search.picker.searchBox.inputElement) {
+						dom.EventHelper.stop(e, true);
+						(this.embedded ? this.iconMore : this.iconRow).focus();
+					}
+				},
+				true
+			)
+		);
 		search.update();
 		return search;
 	}
 
 	protected update(): void {
 		const { model } = this;
-		describe(this.colorRow.group, model.color === mixedAppearanceValue ? localize('mixedColors', "The selected items use different colors.") : undefined);
-		describe(this.iconRow.group, model.icon === mixedAppearanceValue ? localize('mixedIcons', "The selected items use different icons.") : undefined);
+		describe(this.colorRow.group, model.color === mixedAppearanceValue ? localize('mixedColors', 'The selected items use different colors.') : undefined);
+		describe(this.iconRow.group, model.icon === mixedAppearanceValue ? localize('mixedIcons', 'The selected items use different icons.') : undefined);
 		this.colorRow.update();
 		this.iconRow.update();
 		this.editor?.update();
@@ -1029,7 +1260,7 @@ export class AppearanceCombinedPanel extends AppearancePanel {
 			expanded: this.expanded,
 			hexDraft: this.editor?.keepDraft(),
 			...this.search?.saveState(),
-			preset: row && { row, index: this.getRow(row).elements.indexOf(active) },
+			preset: row && { row, index: this.getRow(row).elements.indexOf(active) }
 		};
 	}
 
@@ -1101,26 +1332,65 @@ export function getAppearanceAccessibleContent(model: AppearanceCustomizationMod
 	if (type === AccessibleViewType.Help) {
 		const { customColor, emoji } = model.options.capabilities;
 		return [
-			localize('appearanceHelp', "Change the color and icon of this item."),
-			...embedded ? [
-				localize('appearanceFormHelp', "Use Tab to move through the form, and the arrow keys within a preset row or icon grid. Moving focus selects a choice in the draft; Save or Create applies it. More Icons expands the icon search. Reset to Default clears both color and icon."),
-				...customColor ? [localize('appearanceFormColorHelp', "More Colors expands the color picker. Press Enter or F2 on the hex color to edit it, then Enter to apply or Escape to cancel. Tab reaches the color field: Left and Right change saturation, Up and Down change brightness. The next Tab stop adjusts hue with the arrow keys.")] : [],
-				...emoji ? [localize('appearanceFormIconHelp', "Enter one emoji in the icon search to use it immediately. With an emoji, the color applies to the label.")] : [],
-			] : [
-				localize('appearanceCombinedHelpMenu', "In a menu, Appearance opens its choices beside the menu. Press Right, Enter or Space on the item, or hover it. Escape, or Left on the first choice of a row, returns to the menu. Commands and native menus open the choices on their own, and Escape closes them."),
-				localize('appearanceCombinedHelpRows', "The first row offers preset colors and the second preset icons. Use the Left and Right arrow keys to move within a row and the Up and Down arrow keys to move between rows. Choices apply immediately and stay open. Each row ends with Reset to Default, which clears only that property, and More where there are more choices."),
-				...customColor ? [localize('appearanceCombinedHelpColor', "More Colors shows the hex color and the color picker below the rows; press Down or Tab to reach them. Press Enter or F2 on the hex color to type a hex color, then Enter to apply it or Escape to cancel.")] : [],
-				emoji
-					? localize('appearanceCombinedHelpIcons', "More Icons shows an icon search below the rows: search icons and choose one from the grid, or type or paste one emoji to use it right away. With an emoji icon, the color applies to the label.")
-					: localize('appearanceCombinedHelpIconsOnly', "More Icons shows an icon search below the rows: search icons and choose one from the grid."),
-			],
+			localize('appearanceHelp', 'Change the color and icon of this item.'),
+			...(embedded
+				? [
+						localize(
+							'appearanceFormHelp',
+							'Use Tab to move through the form, and the arrow keys within a preset row or icon grid. Moving focus selects a choice in the draft; Save or Create applies it. More Icons expands the icon search. Reset to Default clears both color and icon.'
+						),
+						...(customColor
+							? [
+									localize(
+										'appearanceFormColorHelp',
+										'More Colors expands the color picker. Press Enter or F2 on the hex color to edit it, then Enter to apply or Escape to cancel. Tab reaches the color field: Left and Right change saturation, Up and Down change brightness. The next Tab stop adjusts hue with the arrow keys.'
+									)
+								]
+							: []),
+						...(emoji
+							? [
+									localize(
+										'appearanceFormIconHelp',
+										'Enter one emoji in the icon search to use it immediately. With an emoji, the color applies to the label.'
+									)
+								]
+							: [])
+					]
+				: [
+						localize(
+							'appearanceCombinedHelpMenu',
+							'In a menu, Appearance opens its choices beside the menu. Press Right, Enter or Space on the item, or hover it. Escape, or Left on the first choice of a row, returns to the menu. Commands and native menus open the choices on their own, and Escape closes them.'
+						),
+						localize(
+							'appearanceCombinedHelpRows',
+							'The first row offers preset colors and the second preset icons. Use the Left and Right arrow keys to move within a row and the Up and Down arrow keys to move between rows. Choices apply immediately and stay open. Each row ends with Reset to Default, which clears only that property, and More where there are more choices.'
+						),
+						...(customColor
+							? [
+									localize(
+										'appearanceCombinedHelpColor',
+										'More Colors shows the hex color and the color picker below the rows; press Down or Tab to reach them. Press Enter or F2 on the hex color to type a hex color, then Enter to apply it or Escape to cancel.'
+									)
+								]
+							: []),
+						emoji
+							? localize(
+									'appearanceCombinedHelpIcons',
+									'More Icons shows an icon search below the rows: search icons and choose one from the grid, or type or paste one emoji to use it right away. With an emoji icon, the color applies to the label.'
+								)
+							: localize(
+									'appearanceCombinedHelpIconsOnly',
+									'More Icons shows an icon search below the rows: search icons and choose one from the grid.'
+								)
+					])
 		].join('\n');
 	}
-	const icon = model.icon === mixedAppearanceValue ? localize('mixed', "Mixed") : model.icon ?? localize('defaultIcon', "Default");
-	const color = model.color === mixedAppearanceValue ? localize('mixed', "Mixed")
-		: [...model.options.palette, ...model.options.otherColors ?? []].find(color => color.id === model.color)?.label ?? model.color ?? localize('defaultColor', "Default");
-	return [
-		localize('appearanceColorValue', "Color: {0}", color),
-		localize('appearanceIconValue', "Icon: {0}", icon),
-	].join('\n');
+	const icon = model.icon === mixedAppearanceValue ? localize('mixed', 'Mixed') : (model.icon ?? localize('defaultIcon', 'Default'));
+	const color =
+		model.color === mixedAppearanceValue
+			? localize('mixed', 'Mixed')
+			: ([...model.options.palette, ...(model.options.otherColors ?? [])].find(color => color.id === model.color)?.label ??
+				model.color ??
+				localize('defaultColor', 'Default'));
+	return [localize('appearanceColorValue', 'Color: {0}', color), localize('appearanceIconValue', 'Icon: {0}', icon)].join('\n');
 }

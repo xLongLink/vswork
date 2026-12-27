@@ -18,7 +18,17 @@ import { URI } from '../../../../base/common/uri.js';
 import { localize } from '../../../../nls.js';
 import { IEditorOptions } from '../../../../platform/editor/common/editor.js';
 import { IWorkbenchDataTreeOptions } from '../../../../platform/list/browser/listService.js';
-import { IBreadcrumbsDataSource, IBreadcrumbsOutlineElement, IOutline, IOutlineComparator, IOutlineListConfig, IQuickPickDataSource, IQuickPickOutlineElement, OutlineChangeEvent, OutlineTarget } from '../../../services/outline/browser/outline.js';
+import {
+	IBreadcrumbsDataSource,
+	IBreadcrumbsOutlineElement,
+	IOutline,
+	IOutlineComparator,
+	IOutlineListConfig,
+	IQuickPickDataSource,
+	IQuickPickOutlineElement,
+	OutlineChangeEvent,
+	OutlineTarget
+} from '../../../services/outline/browser/outline.js';
 import { ChatTreeItem, IChatWidget } from './chat.js';
 import { IChatRequestViewModel, isRequestVM } from '../common/model/chatViewModel.js';
 import { isChatFollowup } from '../common/chatService/chatService.js';
@@ -46,7 +56,7 @@ export function getChatRequestLabel(request: IChatRequestViewModel, index: numbe
 	if (text.length > 0) {
 		return text;
 	}
-	return getExplicitFileOrImageAttachmentSummary(request.variables) ?? localize('chatOutline.emptyRequest', "Request {0}", index + 1);
+	return getExplicitFileOrImageAttachmentSummary(request.variables) ?? localize('chatOutline.emptyRequest', 'Request {0}', index + 1);
 }
 
 /**
@@ -55,11 +65,10 @@ export function getChatRequestLabel(request: IChatRequestViewModel, index: numbe
  * jump to via Go to Symbol, the Outline pane, and Breadcrumbs.
  */
 export class ChatOutlineEntry {
-
 	constructor(
 		readonly index: number,
-		readonly element: IChatRequestViewModel,
-	) { }
+		readonly element: IChatRequestViewModel
+	) {}
 
 	get id(): string {
 		return this.element.id;
@@ -90,7 +99,6 @@ interface IChatOutlineTemplate {
 }
 
 class ChatOutlineRenderer implements ITreeRenderer<ChatOutlineEntry, FuzzyScore, IChatOutlineTemplate> {
-
 	static readonly templateId = 'ChatOutlineRenderer';
 	readonly templateId = ChatOutlineRenderer.templateId;
 
@@ -106,7 +114,7 @@ class ChatOutlineRenderer implements ITreeRenderer<ChatOutlineEntry, FuzzyScore,
 		const options: IIconLabelValueOptions = {
 			matches: createMatches(node.filterData),
 			labelEscapeNewLines: true,
-			title: node.element.label,
+			title: node.element.label
 		};
 		template.iconClass.className = 'element-icon ' + ThemeIcon.asClassNameArray(node.element.icon).join(' ');
 		template.iconLabel.setLabel(node.element.label, undefined, options);
@@ -122,7 +130,7 @@ class ChatOutlineAccessibility implements IListAccessibilityProvider<ChatOutline
 		return element.label;
 	}
 	getWidgetAriaLabel(): string {
-		return localize('chatOutline', "Chat Outline");
+		return localize('chatOutline', 'Chat Outline');
 	}
 }
 
@@ -148,7 +156,7 @@ class ChatOutlineTreeDataSource implements IDataSource<ChatOutline, ChatOutlineE
 }
 
 class ChatOutlineQuickPickDataSource implements IQuickPickDataSource<ChatOutlineEntry> {
-	constructor(private readonly _outline: ChatOutline) { }
+	constructor(private readonly _outline: ChatOutline) {}
 	getQuickPickElements(): IQuickPickOutlineElement<ChatOutlineEntry>[] {
 		return this._outline.entries.map(entry => ({
 			element: entry,
@@ -156,13 +164,13 @@ class ChatOutlineQuickPickDataSource implements IQuickPickDataSource<ChatOutline
 			// file icons can); embed the icon inline in the label instead and
 			// escape only the request text so `$(...)` in it stays literal.
 			label: `$(${entry.icon.id}) ${escapeIcons(entry.label)}`,
-			ariaLabel: entry.label,
+			ariaLabel: entry.label
 		}));
 	}
 }
 
 class ChatOutlineBreadcrumbsDataSource implements IBreadcrumbsDataSource<ChatOutlineEntry> {
-	constructor(private readonly _outline: ChatOutline) { }
+	constructor(private readonly _outline: ChatOutline) {}
 	getBreadcrumbElements(): readonly IBreadcrumbsOutlineElement<ChatOutlineEntry>[] {
 		const active = this._outline.activeElement;
 		return active ? [{ element: active, label: active.label }] : [];
@@ -170,7 +178,6 @@ class ChatOutlineBreadcrumbsDataSource implements IBreadcrumbsDataSource<ChatOut
 }
 
 export class ChatOutline implements IOutline<ChatOutlineEntry> {
-
 	readonly outlineKind = 'chat';
 
 	private readonly _disposables = new DisposableStore();
@@ -182,17 +189,19 @@ export class ChatOutline implements IOutline<ChatOutlineEntry> {
 
 	constructor(
 		private readonly _widget: IChatWidget,
-		target: OutlineTarget,
+		target: OutlineTarget
 	) {
 		this._recomputeEntries();
 
-		this._disposables.add(this._widget.onDidChangeViewModel(() => {
-			const changed = this._recomputeEntries();
-			this._registerViewModelListener();
-			if (changed) {
-				this._onDidChange.fire({});
-			}
-		}));
+		this._disposables.add(
+			this._widget.onDidChangeViewModel(() => {
+				const changed = this._recomputeEntries();
+				this._registerViewModelListener();
+				if (changed) {
+					this._onDidChange.fire({});
+				}
+			})
+		);
 		this._registerViewModelListener();
 
 		const options: IWorkbenchDataTreeOptions<ChatOutlineEntry, FuzzyScore> = {
@@ -201,7 +210,7 @@ export class ChatOutline implements IOutline<ChatOutlineEntry> {
 			multipleSelectionSupport: false,
 			accessibilityProvider: new ChatOutlineAccessibility(),
 			identityProvider: { getId: element => element.id },
-			keyboardNavigationLabelProvider: { getKeyboardNavigationLabel: element => element.label },
+			keyboardNavigationLabelProvider: { getKeyboardNavigationLabel: element => element.label }
 		};
 
 		this.config = {
@@ -211,7 +220,7 @@ export class ChatOutline implements IOutline<ChatOutlineEntry> {
 			delegate: new ChatOutlineVirtualDelegate(),
 			renderers: [new ChatOutlineRenderer()],
 			comparator: new ChatOutlineComparator(),
-			options,
+			options
 		};
 	}
 
@@ -220,14 +229,16 @@ export class ChatOutline implements IOutline<ChatOutlineEntry> {
 		this._viewModelDisposables.clear();
 		const viewModel = this._widget.viewModel;
 		if (viewModel) {
-			this._viewModelDisposables.add(viewModel.onDidChange(() => {
-				// The view model fires on every response update (including each
-				// streamed chunk). Request symbols don't change during streaming,
-				// so only refresh the outline when the entries actually change.
-				if (this._recomputeEntries()) {
-					this._onDidChange.fire({});
-				}
-			}));
+			this._viewModelDisposables.add(
+				viewModel.onDidChange(() => {
+					// The view model fires on every response update (including each
+					// streamed chunk). Request symbols don't change during streaming,
+					// so only refresh the outline when the entries actually change.
+					if (this._recomputeEntries()) {
+						this._onDidChange.fire({});
+					}
+				})
+			);
 		}
 	}
 
@@ -291,4 +302,3 @@ export class ChatOutline implements IOutline<ChatOutlineEntry> {
 		this._disposables.dispose();
 	}
 }
-

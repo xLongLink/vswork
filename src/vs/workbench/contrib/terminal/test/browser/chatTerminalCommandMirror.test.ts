@@ -20,7 +20,14 @@ import { XtermTerminal } from '../../browser/xterm/xtermTerminal.js';
 import { workbenchInstantiationService } from '../../../../test/browser/workbenchTestServices.js';
 import { createFakeDetachedTerminal } from './chatTerminalMirrorTestUtils.js';
 import { TestXtermAddonImporter } from './xterm/xtermTestUtils.js';
-import { computeChatTerminalMirrorCols, computeMaxBufferColumnWidth, computeSnapshotLineCount, DetachedTerminalCommandMirror, DetachedTerminalSnapshotMirror, vtBoundaryMatches } from '../../browser/chatTerminalCommandMirror.js';
+import {
+	computeChatTerminalMirrorCols,
+	computeMaxBufferColumnWidth,
+	computeSnapshotLineCount,
+	DetachedTerminalCommandMirror,
+	DetachedTerminalSnapshotMirror,
+	vtBoundaryMatches
+} from '../../browser/chatTerminalCommandMirror.js';
 
 const defaultTerminalConfig = {
 	fontFamily: 'monospace',
@@ -43,14 +50,22 @@ suite('Workbench - ChatTerminalCommandMirror', () => {
 
 		async function createXterm(cols = 80, rows = 10, scrollback = 10): Promise<XtermTerminal> {
 			const capabilities = store.add(new TerminalCapabilityStore());
-			return store.add(instantiationService.createInstance(XtermTerminal, undefined, XTermBaseCtor, {
-				cols,
-				rows,
-				xtermColorProvider: { getBackgroundColor: () => undefined },
-				capabilities,
-				disableShellIntegrationReporting: true,
-				xtermAddonImporter: new TestXtermAddonImporter(),
-			}, undefined));
+			return store.add(
+				instantiationService.createInstance(
+					XtermTerminal,
+					undefined,
+					XTermBaseCtor,
+					{
+						cols,
+						rows,
+						xtermColorProvider: { getBackgroundColor: () => undefined },
+						capabilities,
+						disableShellIntegrationReporting: true,
+						xtermAddonImporter: new TestXtermAddonImporter()
+					},
+					undefined
+				)
+			);
 		}
 
 		function write(xterm: XtermTerminal, data: string): Promise<void> {
@@ -92,12 +107,15 @@ suite('Workbench - ChatTerminalCommandMirror', () => {
 				files: {},
 				terminal: {
 					integrated: defaultTerminalConfig
-				},
+				}
 			});
 
-			instantiationService = workbenchInstantiationService({
-				configurationService: () => configurationService
-			}, store);
+			instantiationService = workbenchInstantiationService(
+				{
+					configurationService: () => configurationService
+				},
+				store
+			);
 
 			XTermBaseCtor = (await importAMDNodeModule<typeof import('@xterm/xterm')>('@xterm/xterm', 'lib/xterm.js')).Terminal;
 		});
@@ -225,13 +243,13 @@ suite('Workbench - ChatTerminalCommandMirror', () => {
 			await write(source, 'initial\r\n');
 
 			// First mirror with initial content
-			const vt1 = await source.getRangeAsVT(marker, undefined, true) ?? '';
+			const vt1 = (await source.getRangeAsVT(marker, undefined, true)) ?? '';
 			const mirror = await createXterm();
 			await write(mirror, vt1);
 
 			// Add more content to source
 			await write(source, 'added\r\n');
-			const vt2 = await source.getRangeAsVT(marker, undefined, true) ?? '';
+			const vt2 = (await source.getRangeAsVT(marker, undefined, true)) ?? '';
 
 			// Append only the new part to mirror
 			const appended = vt2.slice(vt1.length);
@@ -319,7 +337,7 @@ suite('Workbench - ChatTerminalCommandMirror', () => {
 
 			// Step 1: Initial content
 			await write(source, 'output line 1\r\n');
-			const vt1 = await source.getRangeAsVT(marker, undefined, true) ?? '';
+			const vt1 = (await source.getRangeAsVT(marker, undefined, true)) ?? '';
 
 			const mirror = await createXterm();
 			await write(mirror, vt1);
@@ -327,7 +345,7 @@ suite('Workbench - ChatTerminalCommandMirror', () => {
 
 			// Step 2: Add more content - should use append path
 			await write(source, 'output line 2\r\n');
-			const vt2 = await source.getRangeAsVT(marker, undefined, true) ?? '';
+			const vt2 = (await source.getRangeAsVT(marker, undefined, true)) ?? '';
 
 			// Verify VT extends properly (prefix matches)
 			strictEqual(vt2.startsWith(vt1), true, 'VT2 should start with VT1');
@@ -341,7 +359,7 @@ suite('Workbench - ChatTerminalCommandMirror', () => {
 
 			// Step 3: Add more content - should continue using append path
 			await write(source, 'output line 3\r\n');
-			const vt3 = await source.getRangeAsVT(marker, undefined, true) ?? '';
+			const vt3 = (await source.getRangeAsVT(marker, undefined, true)) ?? '';
 
 			strictEqual(vt3.startsWith(vt2), true, 'VT3 should start with VT2');
 
@@ -360,8 +378,11 @@ suite('Workbench - ChatTerminalCommandMirror', () => {
 			// equal to total VT, not 3x the total due to full rewrites)
 			const totalWritten = writes.reduce((sum, w) => sum + w.length, 0);
 			const fullRewriteWouldBe = vt1.length + vt2.length + vt3.length;
-			strictEqual(totalWritten < fullRewriteWouldBe, true,
-				`Append path should write less (${totalWritten}) than full rewrites would (${fullRewriteWouldBe})`);
+			strictEqual(
+				totalWritten < fullRewriteWouldBe,
+				true,
+				`Append path should write less (${totalWritten}) than full rewrites would (${fullRewriteWouldBe})`
+			);
 		});
 
 		test('snapshot line count reflects rendered rows', async () => {
@@ -373,25 +394,28 @@ suite('Workbench - ChatTerminalCommandMirror', () => {
 				return computeSnapshotLineCount(xterm.raw.buffer.active);
 			}
 
-			deepStrictEqual({
-				empty: await measure(''),
-				short: await measure('hello'),
-				exactlyOneRow: await measure('a'.repeat(80)),
-				twoWrappedRows: await measure('a'.repeat(81)),
-				threeWrappedRows: await measure('a'.repeat(200)),
-				multilineWithWrapping: await measure(`${'a'.repeat(81)}\r\nnext`),
-				trailingCarriageReturnLineFeed: await measure('line\r\n'),
-				trailingLineFeed: await measure('line\n'),
-			}, {
-				empty: 0,
-				short: 1,
-				exactlyOneRow: 1,
-				twoWrappedRows: 2,
-				threeWrappedRows: 3,
-				multilineWithWrapping: 3,
-				trailingCarriageReturnLineFeed: 1,
-				trailingLineFeed: 1,
-			});
+			deepStrictEqual(
+				{
+					empty: await measure(''),
+					short: await measure('hello'),
+					exactlyOneRow: await measure('a'.repeat(80)),
+					twoWrappedRows: await measure('a'.repeat(81)),
+					threeWrappedRows: await measure('a'.repeat(200)),
+					multilineWithWrapping: await measure(`${'a'.repeat(81)}\r\nnext`),
+					trailingCarriageReturnLineFeed: await measure('line\r\n'),
+					trailingLineFeed: await measure('line\n')
+				},
+				{
+					empty: 0,
+					short: 1,
+					exactlyOneRow: 1,
+					twoWrappedRows: 2,
+					threeWrappedRows: 3,
+					multilineWithWrapping: 3,
+					trailingCarriageReturnLineFeed: 1,
+					trailingLineFeed: 1
+				}
+			);
 		});
 
 		test('snapshot line count updates after appends and rewrites', async () => {
@@ -405,11 +429,14 @@ suite('Workbench - ChatTerminalCommandMirror', () => {
 			await write(xterm, '\x1b[2J\x1b[3J\x1b[Hshort');
 			const rewritten = computeSnapshotLineCount(xterm.raw.buffer.active);
 
-			deepStrictEqual({ initial, appended, rewritten }, {
-				initial: 2,
-				appended: 3,
-				rewritten: 1,
-			});
+			deepStrictEqual(
+				{ initial, appended, rewritten },
+				{
+					initial: 2,
+					appended: 3,
+					rewritten: 1
+				}
+			);
 		});
 
 		test('snapshot line count preserves an explicit value', async () => {
@@ -421,12 +448,14 @@ suite('Workbench - ChatTerminalCommandMirror', () => {
 	});
 
 	suite('computeMaxBufferColumnWidth', () => {
-
 		/**
 		 * Creates a mock buffer with the given lines.
 		 * Each string represents a line; characters are cells, spaces are empty cells.
 		 */
-		function createMockBuffer(lines: string[], cols: number = 80): { readonly length: number; getLine(y: number): { readonly length: number; getCell(x: number): { getChars(): string } | undefined } | undefined } {
+		function createMockBuffer(
+			lines: string[],
+			cols: number = 80
+		): { readonly length: number; getLine(y: number): { readonly length: number; getCell(x: number): { getChars(): string } | undefined } | undefined } {
 			return {
 				length: lines.length,
 				getLine(y: number) {
@@ -441,7 +470,7 @@ suite('Workbench - ChatTerminalCommandMirror', () => {
 								return { getChars: () => '' };
 							}
 							const char = lineContent[x];
-							return { getChars: () => char === ' ' ? '' : char };
+							return { getChars: () => (char === ' ' ? '' : char) };
 						}
 					};
 				}
@@ -469,11 +498,7 @@ suite('Workbench - ChatTerminalCommandMirror', () => {
 		});
 
 		test('returns max width across multiple lines', () => {
-			const buffer = createMockBuffer([
-				'short',
-				'much longer line',
-				'mid'
-			]);
+			const buffer = createMockBuffer(['short', 'much longer line', 'mid']);
 			strictEqual(computeMaxBufferColumnWidth(buffer, 80), 16);
 		});
 
@@ -490,10 +515,10 @@ suite('Workbench - ChatTerminalCommandMirror', () => {
 
 		test('handles lines with content at different positions', () => {
 			const buffer = createMockBuffer([
-				'a',           // width 1
-				'  b',         // content at col 2, but width is 3
-				'    c',       // content at col 4, but width is 5
-				'      d'      // content at col 6, width is 7
+				'a', // width 1
+				'  b', // content at col 2, but width is 3
+				'    c', // content at col 4, but width is 5
+				'      d' // content at col 6, width is 7
 			]);
 			strictEqual(computeMaxBufferColumnWidth(buffer, 80), 7);
 		});
@@ -522,13 +547,7 @@ suite('Workbench - ChatTerminalCommandMirror', () => {
 		});
 
 		test('handles mixed empty and non-empty lines', () => {
-			const buffer = createMockBuffer([
-				'',
-				'content',
-				'',
-				'more',
-				''
-			]);
+			const buffer = createMockBuffer(['', 'content', '', 'more', '']);
 			strictEqual(computeMaxBufferColumnWidth(buffer, 80), 7);
 		});
 
@@ -545,26 +564,17 @@ suite('Workbench - ChatTerminalCommandMirror', () => {
 		});
 
 		test('handles wide terminal with long content', () => {
-			const buffer = createMockBuffer([
-				'short',
-				'a'.repeat(150),
-				'medium content here'
-			], 200);
+			const buffer = createMockBuffer(['short', 'a'.repeat(150), 'medium content here'], 200);
 			strictEqual(computeMaxBufferColumnWidth(buffer, 200), 150);
 		});
 
 		test('max of multiple lines where longest exceeds default cols', () => {
-			const buffer = createMockBuffer([
-				'a'.repeat(50),
-				'b'.repeat(120),
-				'c'.repeat(90)
-			], 150);
+			const buffer = createMockBuffer(['a'.repeat(50), 'b'.repeat(120), 'c'.repeat(90)], 150);
 			strictEqual(computeMaxBufferColumnWidth(buffer, 150), 120);
 		});
 	});
 
 	suite('vtBoundaryMatches', () => {
-
 		test('returns true when strings match at boundary', () => {
 			const oldVT = 'Line1\r\nLine2\r\n';
 			const newVT = oldVT + 'Line3\r\n';
@@ -627,19 +637,21 @@ suite('Workbench - ChatTerminalCommandMirror', () => {
 	});
 
 	suite('computeChatTerminalMirrorCols', () => {
-
 		function makeFont(charWidth?: number, letterSpacing = 0): ITerminalFont {
 			return { fontFamily: 'monospace', fontSize: 12, letterSpacing, lineHeight: 1, charWidth, charHeight: 14 };
 		}
 
 		test('fills the available width minus the gutter', () => {
-			deepStrictEqual({
-				wide: computeChatTerminalMirrorCols(1224, makeFont(10), 1),
-				floored: computeChatTerminalMirrorCols(1200, makeFont(10), 1),
-			}, {
-				wide: 120, // floor((1224 - 20) / 10)
-				floored: 118, // (1200 - 20) / 10
-			});
+			deepStrictEqual(
+				{
+					wide: computeChatTerminalMirrorCols(1224, makeFont(10), 1),
+					floored: computeChatTerminalMirrorCols(1200, makeFont(10), 1)
+				},
+				{
+					wide: 120, // floor((1224 - 20) / 10)
+					floored: 118 // (1200 - 20) / 10
+				}
+			);
 		});
 
 		test('is stable across device pixel ratios when letter spacing is zero', () => {
@@ -652,17 +664,20 @@ suite('Workbench - ChatTerminalCommandMirror', () => {
 		});
 
 		test('falls back to the default cols when width or font is unmeasurable', () => {
-			deepStrictEqual({
-				zeroWidth: computeChatTerminalMirrorCols(0, makeFont(10), 1),
-				nanWidth: computeChatTerminalMirrorCols(NaN, makeFont(10), 1),
-				missingCharWidth: computeChatTerminalMirrorCols(1224, makeFont(undefined), 1),
-				zeroCharWidth: computeChatTerminalMirrorCols(1224, makeFont(0), 1),
-			}, {
-				zeroWidth: 80,
-				nanWidth: 80,
-				missingCharWidth: 80,
-				zeroCharWidth: 80,
-			});
+			deepStrictEqual(
+				{
+					zeroWidth: computeChatTerminalMirrorCols(0, makeFont(10), 1),
+					nanWidth: computeChatTerminalMirrorCols(NaN, makeFont(10), 1),
+					missingCharWidth: computeChatTerminalMirrorCols(1224, makeFont(undefined), 1),
+					zeroCharWidth: computeChatTerminalMirrorCols(1224, makeFont(0), 1)
+				},
+				{
+					zeroWidth: 80,
+					nanWidth: 80,
+					missingCharWidth: 80,
+					zeroCharWidth: 80
+				}
+			);
 		});
 
 		test('treats an invalid device pixel ratio as 1', () => {
@@ -670,23 +685,29 @@ suite('Workbench - ChatTerminalCommandMirror', () => {
 		});
 
 		test('uses an explicitly measured horizontal chrome over the default', () => {
-			deepStrictEqual({
-				none: computeChatTerminalMirrorCols(1200, makeFont(10), 1, 0),
-				measured: computeChatTerminalMirrorCols(1224, makeFont(10), 1, 24),
-			}, {
-				none: 120,
-				measured: 120,
-			});
+			deepStrictEqual(
+				{
+					none: computeChatTerminalMirrorCols(1200, makeFont(10), 1, 0),
+					measured: computeChatTerminalMirrorCols(1224, makeFont(10), 1, 24)
+				},
+				{
+					none: 120,
+					measured: 120
+				}
+			);
 		});
 
 		test('narrow widths wrap to the fitting column count, minimum one column', () => {
-			deepStrictEqual({
-				narrow: computeChatTerminalMirrorCols(100, makeFont(10), 1), // (100 - 20) / 10
-				tiny: computeChatTerminalMirrorCols(25, makeFont(10), 1),
-			}, {
-				narrow: 8,
-				tiny: 1,
-			});
+			deepStrictEqual(
+				{
+					narrow: computeChatTerminalMirrorCols(100, makeFont(10), 1), // (100 - 20) / 10
+					tiny: computeChatTerminalMirrorCols(25, makeFont(10), 1)
+				},
+				{
+					narrow: 8,
+					tiny: 1
+				}
+			);
 		});
 	});
 
@@ -723,15 +744,18 @@ suite('Workbench - ChatTerminalCommandMirror', () => {
 			const mirror = createSnapshotMirror({ text: 'x'.repeat(100) });
 			await mirror.layout(1224);
 			await mirror.render();
-			deepStrictEqual({
-				cols: fakes[0].raw.cols,
-				lineCount: computeSnapshotLineCount(fakes[0].raw.buffer.active),
-				maxColumnWidth: computeMaxBufferColumnWidth(fakes[0].raw.buffer.active, fakes[0].raw.cols),
-			}, {
-				cols: 120,
-				lineCount: 1,
-				maxColumnWidth: 100,
-			});
+			deepStrictEqual(
+				{
+					cols: fakes[0].raw.cols,
+					lineCount: computeSnapshotLineCount(fakes[0].raw.buffer.active),
+					maxColumnWidth: computeMaxBufferColumnWidth(fakes[0].raw.buffer.active, fakes[0].raw.cols)
+				},
+				{
+					cols: 120,
+					lineCount: 1,
+					maxColumnWidth: 100
+				}
+			);
 		});
 
 		test('re-wraps already rendered output at the new cols without rewriting', async () => {
@@ -740,19 +764,22 @@ suite('Workbench - ChatTerminalCommandMirror', () => {
 			strictEqual(computeSnapshotLineCount(fakes[0].raw.buffer.active), 2);
 			const writeCallsBeforeLayout = fakes[0].counters.writeCalls;
 			await mirror.layout(1224);
-			deepStrictEqual({
-				cols: fakes[0].raw.cols,
-				lineCount: computeSnapshotLineCount(fakes[0].raw.buffer.active),
-				maxColumnWidth: computeMaxBufferColumnWidth(fakes[0].raw.buffer.active, fakes[0].raw.cols),
-				// Re-wrapping must come from xterm's native resize reflow, not a buffer
-				// rewrite, which would flash a cleared frame on every resize
-				writeCalls: fakes[0].counters.writeCalls,
-			}, {
-				cols: 120,
-				lineCount: 1,
-				maxColumnWidth: 100,
-				writeCalls: writeCallsBeforeLayout,
-			});
+			deepStrictEqual(
+				{
+					cols: fakes[0].raw.cols,
+					lineCount: computeSnapshotLineCount(fakes[0].raw.buffer.active),
+					maxColumnWidth: computeMaxBufferColumnWidth(fakes[0].raw.buffer.active, fakes[0].raw.cols),
+					// Re-wrapping must come from xterm's native resize reflow, not a buffer
+					// rewrite, which would flash a cleared frame on every resize
+					writeCalls: fakes[0].counters.writeCalls
+				},
+				{
+					cols: 120,
+					lineCount: 1,
+					maxColumnWidth: 100,
+					writeCalls: writeCallsBeforeLayout
+				}
+			);
 		});
 
 		test('repeated layout with the same width does not resize or rewrite', async () => {
@@ -769,15 +796,18 @@ suite('Workbench - ChatTerminalCommandMirror', () => {
 			await mirror.layout(220, false);
 			const result = await mirror.render();
 			await mirror.layout(1224, false);
-			deepStrictEqual({
-				cols: fakes[0].raw.cols,
-				lineCount: result?.lineCount,
-				counters: fakes[0].counters,
-			}, {
-				cols: 80,
-				lineCount: 2,
-				counters: { resizeCalls: 0, writeCalls: 1 },
-			});
+			deepStrictEqual(
+				{
+					cols: fakes[0].raw.cols,
+					lineCount: result?.lineCount,
+					counters: fakes[0].counters
+				},
+				{
+					cols: 80,
+					lineCount: 2,
+					counters: { resizeCalls: 0, writeCalls: 1 }
+				}
+			);
 		});
 
 		test('toggles snapshot reflow without rewriting output', async () => {
@@ -791,7 +821,7 @@ suite('Workbench - ChatTerminalCommandMirror', () => {
 			deepStrictEqual(results, [
 				{ cols: 120, lineCount: 1, writeCalls: 1 },
 				{ cols: 80, lineCount: 2, writeCalls: 1 },
-				{ cols: 120, lineCount: 1, writeCalls: 1 },
+				{ cols: 120, lineCount: 1, writeCalls: 1 }
 			]);
 		});
 
@@ -823,15 +853,18 @@ suite('Workbench - ChatTerminalCommandMirror', () => {
 			const first = await mirror.render();
 			const laidOut = await mirror.layout(1224);
 			const cached = await mirror.render();
-			deepStrictEqual({
-				first: first?.lineCount,
-				laidOut: laidOut?.lineCount,
-				cached: cached?.lineCount,
-			}, {
-				first: 42,
-				laidOut: 42,
-				cached: 42,
-			});
+			deepStrictEqual(
+				{
+					first: first?.lineCount,
+					laidOut: laidOut?.lineCount,
+					cached: cached?.lineCount
+				},
+				{
+					first: 42,
+					laidOut: 42,
+					cached: 42
+				}
+			);
 		});
 
 		test('measures horizontal chrome from the attached element computed padding', async () => {
@@ -892,11 +925,14 @@ suite('Workbench - ChatTerminalCommandMirror', () => {
 				files: {},
 				terminal: {
 					integrated: defaultTerminalConfig
-				},
+				}
 			});
-			instantiationService = workbenchInstantiationService({
-				configurationService: () => configurationService
-			}, store);
+			instantiationService = workbenchInstantiationService(
+				{
+					configurationService: () => configurationService
+				},
+				store
+			);
 			XTermBaseCtor = (await importAMDNodeModule<typeof import('@xterm/xterm')>('@xterm/xterm', 'lib/xterm.js')).Terminal;
 			fakes = [];
 			instantiationService.stub(ITerminalService, {
@@ -910,14 +946,22 @@ suite('Workbench - ChatTerminalCommandMirror', () => {
 
 		async function createXterm(cols = 80, rows = 10): Promise<XtermTerminal> {
 			const capabilities = store.add(new TerminalCapabilityStore());
-			return store.add(instantiationService.createInstance(XtermTerminal, undefined, XTermBaseCtor, {
-				cols,
-				rows,
-				xtermColorProvider: { getBackgroundColor: () => undefined },
-				capabilities,
-				disableShellIntegrationReporting: true,
-				xtermAddonImporter: new TestXtermAddonImporter(),
-			}, undefined));
+			return store.add(
+				instantiationService.createInstance(
+					XtermTerminal,
+					undefined,
+					XTermBaseCtor,
+					{
+						cols,
+						rows,
+						xtermColorProvider: { getBackgroundColor: () => undefined },
+						capabilities,
+						disableShellIntegrationReporting: true,
+						xtermAddonImporter: new TestXtermAddonImporter()
+					},
+					undefined
+				)
+			);
 		}
 
 		function write(xterm: XtermTerminal, data: string): Promise<void> {
@@ -948,13 +992,16 @@ suite('Workbench - ChatTerminalCommandMirror', () => {
 			const command = await createWrappedCommand(source);
 			const mirror = createCommandMirror(source, command);
 			await mirror.layout(1224); // floor((1224 - 20) / 10) = 120 cols
-			deepStrictEqual({
-				cols: fakes[0].raw.cols,
-				writeCalls: fakes[0].counters.writeCalls,
-			}, {
-				cols: 120,
-				writeCalls: 0,
-			});
+			deepStrictEqual(
+				{
+					cols: fakes[0].raw.cols,
+					writeCalls: fakes[0].counters.writeCalls
+				},
+				{
+					cols: 120,
+					writeCalls: 0
+				}
+			);
 		});
 
 		test('re-wraps rendered command output at the new cols without rewriting', async () => {
@@ -962,32 +1009,38 @@ suite('Workbench - ChatTerminalCommandMirror', () => {
 			const command = await createWrappedCommand(source);
 			const mirror = createCommandMirror(source, command);
 			await mirror.renderCommand();
-			deepStrictEqual({
-				line0: lineText(fakes[0].raw, 0),
-				line1: lineText(fakes[0].raw, 1),
-			}, {
-				line0: 'x'.repeat(80),
-				line1: 'x'.repeat(20),
-			});
+			deepStrictEqual(
+				{
+					line0: lineText(fakes[0].raw, 0),
+					line1: lineText(fakes[0].raw, 1)
+				},
+				{
+					line0: 'x'.repeat(80),
+					line1: 'x'.repeat(20)
+				}
+			);
 			const writeCallsBeforeLayout = fakes[0].counters.writeCalls;
 			const result = await mirror.layout(1224);
-			deepStrictEqual({
-				cols: fakes[0].raw.cols,
-				line0: lineText(fakes[0].raw, 0),
-				maxColumnWidth: computeMaxBufferColumnWidth(fakes[0].raw.buffer.active, fakes[0].raw.cols),
-				// The reported line count must reflect the re-wrapped mirror rows, not the
-				// source terminal's wrap at its own cols, so the box height matches
-				lineCount: result?.lineCount,
-				// Re-wrapping must come from xterm's native resize reflow, not a buffer
-				// rewrite, which would flash a cleared frame on every resize
-				writeCalls: fakes[0].counters.writeCalls,
-			}, {
-				cols: 120,
-				line0: 'x'.repeat(100),
-				maxColumnWidth: 100,
-				lineCount: 1,
-				writeCalls: writeCallsBeforeLayout,
-			});
+			deepStrictEqual(
+				{
+					cols: fakes[0].raw.cols,
+					line0: lineText(fakes[0].raw, 0),
+					maxColumnWidth: computeMaxBufferColumnWidth(fakes[0].raw.buffer.active, fakes[0].raw.cols),
+					// The reported line count must reflect the re-wrapped mirror rows, not the
+					// source terminal's wrap at its own cols, so the box height matches
+					lineCount: result?.lineCount,
+					// Re-wrapping must come from xterm's native resize reflow, not a buffer
+					// rewrite, which would flash a cleared frame on every resize
+					writeCalls: fakes[0].counters.writeCalls
+				},
+				{
+					cols: 120,
+					line0: 'x'.repeat(100),
+					maxColumnWidth: 100,
+					lineCount: 1,
+					writeCalls: writeCallsBeforeLayout
+				}
+			);
 		});
 
 		test('repeated layout with the same width does not resize or rewrite', async () => {
@@ -1008,15 +1061,18 @@ suite('Workbench - ChatTerminalCommandMirror', () => {
 			await mirror.layout(220, false);
 			const result = await mirror.renderCommand();
 			await mirror.layout(1224, false);
-			deepStrictEqual({
-				cols: fakes[0].raw.cols,
-				lineCount: result?.lineCount,
-				counters: fakes[0].counters,
-			}, {
-				cols: 60,
-				lineCount: 2,
-				counters: { resizeCalls: 0, writeCalls: 1 },
-			});
+			deepStrictEqual(
+				{
+					cols: fakes[0].raw.cols,
+					lineCount: result?.lineCount,
+					counters: fakes[0].counters
+				},
+				{
+					cols: 60,
+					lineCount: 2,
+					counters: { resizeCalls: 0, writeCalls: 1 }
+				}
+			);
 		});
 
 		test('toggles command reflow without rewriting output or resizing the source', async () => {
@@ -1031,13 +1087,13 @@ suite('Workbench - ChatTerminalCommandMirror', () => {
 					cols: fakes[0].raw.cols,
 					sourceCols: source.raw.cols,
 					lineCount: result?.lineCount,
-					writeCalls: fakes[0].counters.writeCalls,
+					writeCalls: fakes[0].counters.writeCalls
 				});
 			}
 			deepStrictEqual(results, [
 				{ cols: 120, sourceCols: 60, lineCount: 1, writeCalls: 1 },
 				{ cols: 60, sourceCols: 60, lineCount: 2, writeCalls: 1 },
-				{ cols: 120, sourceCols: 60, lineCount: 1, writeCalls: 1 },
+				{ cols: 120, sourceCols: 60, lineCount: 1, writeCalls: 1 }
 			]);
 		});
 	});
@@ -1057,11 +1113,14 @@ suite('Workbench - ChatTerminalCommandMirror', () => {
 				files: {},
 				terminal: {
 					integrated: defaultTerminalConfig
-				},
+				}
 			});
-			instantiationService = workbenchInstantiationService({
-				configurationService: () => configurationService
-			}, store);
+			instantiationService = workbenchInstantiationService(
+				{
+					configurationService: () => configurationService
+				},
+				store
+			);
 			XTermBaseCtor = (await importAMDNodeModule<typeof import('@xterm/xterm')>('@xterm/xterm', 'lib/xterm.js')).Terminal;
 			fakes = [];
 			nextFont = undefined;
@@ -1080,14 +1139,22 @@ suite('Workbench - ChatTerminalCommandMirror', () => {
 
 		async function createLaidOutCommandMirror(): Promise<DetachedTerminalCommandMirror> {
 			const capabilities = store.add(new TerminalCapabilityStore());
-			const source = store.add(instantiationService.createInstance(XtermTerminal, undefined, XTermBaseCtor, {
-				cols: 80,
-				rows: 10,
-				xtermColorProvider: { getBackgroundColor: () => undefined },
-				capabilities,
-				disableShellIntegrationReporting: true,
-				xtermAddonImporter: new TestXtermAddonImporter(),
-			}, undefined));
+			const source = store.add(
+				instantiationService.createInstance(
+					XtermTerminal,
+					undefined,
+					XTermBaseCtor,
+					{
+						cols: 80,
+						rows: 10,
+						xtermColorProvider: { getBackgroundColor: () => undefined },
+						capabilities,
+						disableShellIntegrationReporting: true,
+						xtermAddonImporter: new TestXtermAddonImporter()
+					},
+					undefined
+				)
+			);
 			const mirror = store.add(instantiationService.createInstance(DetachedTerminalCommandMirror, source, {} as ITerminalCommand));
 			// layout creates the detached terminal without needing a rendered command
 			await mirror.layout(1224);

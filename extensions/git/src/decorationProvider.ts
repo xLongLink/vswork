@@ -3,7 +3,19 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { window, workspace, Uri, Disposable, Event, EventEmitter, FileDecoration, FileDecorationProvider, ThemeColor, l10n, SourceControlHistoryItemRef } from 'vscode';
+import {
+	window,
+	workspace,
+	Uri,
+	Disposable,
+	Event,
+	EventEmitter,
+	FileDecoration,
+	FileDecorationProvider,
+	ThemeColor,
+	l10n,
+	SourceControlHistoryItemRef
+} from 'vscode';
 import * as path from 'path';
 import { Repository, Resource } from './repository';
 import { Model } from './model';
@@ -17,13 +29,10 @@ function equalSourceControlHistoryItemRefs(ref1?: SourceControlHistoryItemRef, r
 		return true;
 	}
 
-	return ref1?.id === ref2?.id &&
-		ref1?.name === ref2?.name &&
-		ref1?.revision === ref2?.revision;
+	return ref1?.id === ref2?.id && ref1?.name === ref2?.name && ref1?.revision === ref2?.revision;
 }
 
 export class GitIgnoreDecorationProvider implements FileDecorationProvider {
-
 	private static Decoration: FileDecoration = { color: new ThemeColor('gitDecoration.ignoredResourceForeground') };
 
 	private readonly _onDidChangeDecorations = new EventEmitter<undefined | Uri | Uri[]>();
@@ -96,19 +105,22 @@ export class GitIgnoreDecorationProvider implements FileDecorationProvider {
 		for (const [, item] of queue) {
 			const paths = [...item.queue.keys()];
 
-			item.repository.checkIgnore(paths).then(ignoreSet => {
-				for (const [path, promiseSource] of item.queue.entries()) {
-					promiseSource.resolve(ignoreSet.has(path) ? GitIgnoreDecorationProvider.Decoration : undefined);
-				}
-			}, err => {
-				if (err.gitErrorCode !== GitErrorCodes.IsInSubmodule) {
-					console.error(err);
-				}
+			item.repository.checkIgnore(paths).then(
+				ignoreSet => {
+					for (const [path, promiseSource] of item.queue.entries()) {
+						promiseSource.resolve(ignoreSet.has(path) ? GitIgnoreDecorationProvider.Decoration : undefined);
+					}
+				},
+				err => {
+					if (err.gitErrorCode !== GitErrorCodes.IsInSubmodule) {
+						console.error(err);
+					}
 
-				for (const [, promiseSource] of item.queue.entries()) {
-					promiseSource.reject(err);
+					for (const [, promiseSource] of item.queue.entries()) {
+						promiseSource.reject(err);
+					}
 				}
-			});
+			);
 		}
 	}
 
@@ -119,7 +131,6 @@ export class GitIgnoreDecorationProvider implements FileDecorationProvider {
 }
 
 class GitDecorationProvider implements FileDecorationProvider {
-
 	private static SubmoduleDecorationData: FileDecoration = {
 		tooltip: 'Submodule',
 		badge: 'S',
@@ -188,7 +199,6 @@ class GitDecorationProvider implements FileDecorationProvider {
 }
 
 class GitIncomingChangesFileDecorationProvider implements FileDecorationProvider {
-
 	private readonly _onDidChangeDecorations = new EventEmitter<Uri[]>();
 	readonly onDidChangeFileDecorations: Event<Uri[]> = this._onDidChangeDecorations.event;
 
@@ -210,8 +220,10 @@ class GitIncomingChangesFileDecorationProvider implements FileDecorationProvider
 		const currentHistoryItemRef = historyProvider.currentHistoryItemRef;
 		const currentHistoryItemRemoteRef = historyProvider.currentHistoryItemRemoteRef;
 
-		if (equalSourceControlHistoryItemRefs(this._currentHistoryItemRef, currentHistoryItemRef) &&
-			equalSourceControlHistoryItemRefs(this._currentHistoryItemRemoteRef, currentHistoryItemRemoteRef)) {
+		if (
+			equalSourceControlHistoryItemRefs(this._currentHistoryItemRef, currentHistoryItemRef) &&
+			equalSourceControlHistoryItemRefs(this._currentHistoryItemRemoteRef, currentHistoryItemRemoteRef)
+		) {
 			return;
 		}
 
@@ -232,31 +244,31 @@ class GitIncomingChangesFileDecorationProvider implements FileDecorationProvider
 				case Status.INDEX_ADDED:
 					bucket.set(change.uri.toString(), {
 						badge: '↓A',
-						tooltip: l10n.t('Incoming Changes (added)'),
+						tooltip: l10n.t('Incoming Changes (added)')
 					});
 					break;
 				case Status.DELETED:
 					bucket.set(change.uri.toString(), {
 						badge: '↓D',
-						tooltip: l10n.t('Incoming Changes (deleted)'),
+						tooltip: l10n.t('Incoming Changes (deleted)')
 					});
 					break;
 				case Status.INDEX_RENAMED:
 					bucket.set(change.originalUri.toString(), {
 						badge: '↓R',
-						tooltip: l10n.t('Incoming Changes (renamed)'),
+						tooltip: l10n.t('Incoming Changes (renamed)')
 					});
 					break;
 				case Status.MODIFIED:
 					bucket.set(change.uri.toString(), {
 						badge: '↓M',
-						tooltip: l10n.t('Incoming Changes (modified)'),
+						tooltip: l10n.t('Incoming Changes (modified)')
 					});
 					break;
 				default: {
 					bucket.set(change.uri.toString(), {
 						badge: '↓~',
-						tooltip: l10n.t('Incoming Changes'),
+						tooltip: l10n.t('Incoming Changes')
 					});
 					break;
 				}
@@ -296,7 +308,6 @@ class GitIncomingChangesFileDecorationProvider implements FileDecorationProvider
 }
 
 export class GitDecorations {
-
 	private enabled = false;
 	private disposables: Disposable[] = [];
 	private modelDisposables: Disposable[] = [];
@@ -339,10 +350,7 @@ export class GitDecorations {
 	}
 
 	private onDidOpenRepository(repository: Repository): void {
-		const providers = combinedDisposable([
-			new GitDecorationProvider(repository),
-			new GitIncomingChangesFileDecorationProvider(repository)
-		]);
+		const providers = combinedDisposable([new GitDecorationProvider(repository), new GitIncomingChangesFileDecorationProvider(repository)]);
 
 		this.providers.set(repository, providers);
 	}

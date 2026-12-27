@@ -13,7 +13,13 @@ import { setTimeout0 } from '../../../../../base/common/platform.js';
 import { autorun, observableValue, transaction } from '../../../../../base/common/observable.js';
 import { clearMarks, mark } from '../../../../../base/common/performance.js';
 import { ILogService } from '../../../../../platform/log/common/log.js';
-import { getChatSessionHistoryContent, IChatSession, IChatSessionHistoryItem, IChatSessionRequestHistoryItem, IChatSessionServerRequest } from '../chatSessionsService.js';
+import {
+	getChatSessionHistoryContent,
+	IChatSession,
+	IChatSessionHistoryItem,
+	IChatSessionRequestHistoryItem,
+	IChatSessionServerRequest
+} from '../chatSessionsService.js';
 import { CloudSandboxSessionTrace } from '../cloudSandboxSessionTrace.js';
 import { ChatModeKind } from '../constants.js';
 import { chatEditingSessionIsReady } from '../editing/chatEditingService.js';
@@ -47,8 +53,8 @@ export const defaultRemoteChatHistoryScheduler: IRemoteChatHistoryScheduler = {
 				callback();
 			}
 		});
-		return toDisposable(() => disposed = true);
-	},
+		return toDisposable(() => (disposed = true));
+	}
 };
 
 /**
@@ -94,7 +100,7 @@ const enum RestoreState {
 	Replaying,
 	/** The model is published and follows live history changes. */
 	Published,
-	Disposed,
+	Disposed
 }
 
 interface IHistoryTurn {
@@ -127,7 +133,6 @@ type IChatSessionResponseHistoryItem = Extract<IChatSessionHistoryItem, { type: 
  * applied in order with history refreshes.
  */
 export class RemoteChatSessionRestorer extends Disposable {
-
 	private _state = RestoreState.Replaying;
 	private readonly _model: ChatModel;
 	private readonly _session: IChatSession;
@@ -162,7 +167,7 @@ export class RemoteChatSessionRestorer extends Disposable {
 		private readonly _options: IRemoteChatSessionRestoreOptions,
 		scheduler: IRemoteChatHistoryScheduler = defaultRemoteChatHistoryScheduler,
 		@IChatAgentService private readonly _chatAgentService: IChatAgentService,
-		@ILogService private readonly _logService: ILogService,
+		@ILogService private readonly _logService: ILogService
 	) {
 		super();
 		this._model = _options.model;
@@ -190,27 +195,34 @@ export class RemoteChatSessionRestorer extends Disposable {
 					}
 				}
 			};
-			this._model.loadOlderHistory = () => page ??= readPage().finally(() => { page = undefined; });
-			this._register(toDisposable(() => {
-				this._model.loadOlderHistory = undefined;
-			}));
+			this._model.loadOlderHistory = () =>
+				(page ??= readPage().finally(() => {
+					page = undefined;
+				}));
+			this._register(
+				toDisposable(() => {
+					this._model.loadOlderHistory = undefined;
+				})
+			);
 		}
 		this._hasProgressStreaming = !!(this._session.progressObs && this._session.interruptActiveResponseCallback);
 
 		if (this._session.onDidChangeHistory) {
-			this._register(this._session.onDidChangeHistory(history => {
-				if (this._session.ownsHistoryRequestIds && this._pendingHistory) {
-					for (const item of this._pendingHistory) {
-						if (item.type === 'request' && item.id !== undefined) {
-							this._supersededRequestIds.add(item.id);
+			this._register(
+				this._session.onDidChangeHistory(history => {
+					if (this._session.ownsHistoryRequestIds && this._pendingHistory) {
+						for (const item of this._pendingHistory) {
+							if (item.type === 'request' && item.id !== undefined) {
+								this._supersededRequestIds.add(item.id);
+							}
 						}
 					}
-				}
-				this._pendingHistory = history;
-				if (this._state === RestoreState.Published) {
-					this.scheduleHistoryRefresh();
-				}
-			}));
+					this._pendingHistory = history;
+					if (this._state === RestoreState.Published) {
+						this.scheduleHistoryRefresh();
+					}
+				})
+			);
 		}
 		if (this._hasProgressStreaming && this._session.onDidStartServerRequest) {
 			this._register(this._session.onDidStartServerRequest(request => this._onDidStartServerRequest(request)));
@@ -255,21 +267,27 @@ export class RemoteChatSessionRestorer extends Disposable {
 
 		this._state = RestoreState.Published;
 		if (this._session.olderHistoryCursor || this._session.olderHistoryUnavailable) {
-			this._register(autorun(reader => {
-				const cursor = this._session.olderHistoryCursor?.read(reader);
-				const unavailable = !!this._session.olderHistoryUnavailable?.read(reader) || (cursor !== undefined && !this._session.loadOlderHistory);
-				const readingPage = this._readingPage.read(reader);
-				transaction(tx => {
-					if (!readingPage) {
-						this._model.olderHistoryCursor.set(this._session.loadOlderHistory ? cursor : undefined, tx);
-					}
-					this._model.olderHistoryUnavailable.set(unavailable, tx);
-				});
-			}));
-			this._register(toDisposable(() => transaction(tx => {
-				this._model.olderHistoryCursor.set(undefined, tx);
-				this._model.olderHistoryUnavailable.set(false, tx);
-			})));
+			this._register(
+				autorun(reader => {
+					const cursor = this._session.olderHistoryCursor?.read(reader);
+					const unavailable = !!this._session.olderHistoryUnavailable?.read(reader) || (cursor !== undefined && !this._session.loadOlderHistory);
+					const readingPage = this._readingPage.read(reader);
+					transaction(tx => {
+						if (!readingPage) {
+							this._model.olderHistoryCursor.set(this._session.loadOlderHistory ? cursor : undefined, tx);
+						}
+						this._model.olderHistoryUnavailable.set(unavailable, tx);
+					});
+				})
+			);
+			this._register(
+				toDisposable(() =>
+					transaction(tx => {
+						this._model.olderHistoryCursor.set(undefined, tx);
+						this._model.olderHistoryUnavailable.set(false, tx);
+					})
+				)
+			);
 		}
 		this._register(Event.once(this._model.onDidDispose)(() => this.dispose()));
 		try {
@@ -283,15 +301,17 @@ export class RemoteChatSessionRestorer extends Disposable {
 					lastTurn.id = liveRequest.id;
 				}
 			}
-			this._register(autorun(reader => {
-				if (!this._model.hasActiveRequest.read(reader) && this._pendingHistory) {
-					queueMicrotask(() => {
-						if (this._state === RestoreState.Published) {
-							this.scheduleHistoryRefresh();
-						}
-					});
-				}
-			}));
+			this._register(
+				autorun(reader => {
+					if (!this._model.hasActiveRequest.read(reader) && this._pendingHistory) {
+						queueMicrotask(() => {
+							if (this._state === RestoreState.Published) {
+								this.scheduleHistoryRefresh();
+							}
+						});
+					}
+				})
+			);
 		} catch (error) {
 			const activeRequest = this._model.lastRequest;
 			if (activeRequest?.response?.isIncomplete.get()) {
@@ -300,7 +320,12 @@ export class RemoteChatSessionRestorer extends Disposable {
 			reference.dispose();
 			throw error;
 		}
-		return { reference, lastRequest: this._lastRequest, lastResponseCompletedAt: this._lastResponseCompletedAt, lastResponseCanceled: this._lastResponseCanceled };
+		return {
+			reference,
+			lastRequest: this._lastRequest,
+			lastResponseCompletedAt: this._lastResponseCompletedAt,
+			lastResponseCanceled: this._lastResponseCanceled
+		};
 	}
 
 	/**
@@ -421,7 +446,10 @@ export class RemoteChatSessionRestorer extends Disposable {
 		const completion = this._nextRefresh ?? new DeferredPromise<void>();
 		this._nextRefresh = undefined;
 		this._activeRefresh = completion.p;
-		void this._applyPendingHistory(force).then(() => completion.complete(), error => completion.error(error));
+		void this._applyPendingHistory(force).then(
+			() => completion.complete(),
+			error => completion.error(error)
+		);
 		return completion.p;
 	}
 
@@ -431,8 +459,13 @@ export class RemoteChatSessionRestorer extends Disposable {
 				const history = this._pendingHistory;
 				const prefixLength = history.length - this._restoredHistory.length;
 				// Only a strict prepend can be applied without touching the live response.
-				const prepended = this._state === RestoreState.Published && this._session.loadOlderHistory && !this._supersededRequestIds.size && this._restoredHistory.length > 0
-					&& prefixLength > 0 && this._restoredHistory.every((item, index) => item === history[index + prefixLength]);
+				const prepended =
+					this._state === RestoreState.Published &&
+					this._session.loadOlderHistory &&
+					!this._supersededRequestIds.size &&
+					this._restoredHistory.length > 0 &&
+					prefixLength > 0 &&
+					this._restoredHistory.every((item, index) => item === history[index + prefixLength]);
 				if (!prepended && !force && this._model.hasActiveRequest.get()) {
 					break;
 				}
@@ -527,7 +560,11 @@ export class RemoteChatSessionRestorer extends Disposable {
 			if (equals(turn.items, previous?.items)) {
 				continue;
 			}
-			if (this._session.preserveHistoryItemIdentity && previous && equals(getChatSessionHistoryContent(turn.items), getChatSessionHistoryContent(previous.items))) {
+			if (
+				this._session.preserveHistoryItemIdentity &&
+				previous &&
+				equals(getChatSessionHistoryContent(turn.items), getChatSessionHistoryContent(previous.items))
+			) {
 				if (existing) {
 					if (existing.modelId !== turn.request.modelId) {
 						yield;
@@ -576,7 +613,11 @@ export class RemoteChatSessionRestorer extends Disposable {
 	 * @param getInsertion Resolves where requests are inserted, after the pause before adding them.
 	 * @returns The added requests.
 	 */
-	private *_applyHistorySteps(history: readonly IChatSessionHistoryItem[], getInsertion?: () => IHistoryRequestInsertion, requestId?: string): Generator<void, ChatRequestModel[]> {
+	private *_applyHistorySteps(
+		history: readonly IChatSessionHistoryItem[],
+		getInsertion?: () => IHistoryRequestInsertion,
+		requestId?: string
+	): Generator<void, ChatRequestModel[]> {
 		const added: ChatRequestModel[] = [];
 		for (const item of history) {
 			if (item.type === 'request') {
@@ -598,7 +639,11 @@ export class RemoteChatSessionRestorer extends Disposable {
 		return added;
 	}
 
-	private _addHistoryRequest(item: IChatSessionRequestHistoryItem, insertion: IHistoryRequestInsertion | undefined, requestId: string | undefined): ChatRequestModel {
+	private _addHistoryRequest(
+		item: IChatSessionRequestHistoryItem,
+		insertion: IHistoryRequestInsertion | undefined,
+		requestId: string | undefined
+	): ChatRequestModel {
 		if (this._lastRequest) {
 			this._completeLastResponse();
 		}
@@ -607,14 +652,17 @@ export class RemoteChatSessionRestorer extends Disposable {
 			: this._chatAgentService.getAgent(this._options.chatSessionType);
 		const requestText = item.prompt;
 		const parsedRequest = this._options.parsePrompt(requestText, agent, item.variableData);
-		const modeInfo = item.modeInstructions ? {
-			kind: ChatModeKind.Agent,
-			isBuiltin: item.modeInstructions.isBuiltin ?? false,
-			modeInstructions: item.modeInstructions,
-			telemetryModeId: 'custom',
-			applyCodeBlockSuggestionId: undefined,
-		} satisfies IChatRequestModeInfo : undefined;
-		this._lastRequest = this._model.addRequest(parsedRequest,
+		const modeInfo = item.modeInstructions
+			? ({
+					kind: ChatModeKind.Agent,
+					isBuiltin: item.modeInstructions.isBuiltin ?? false,
+					modeInstructions: item.modeInstructions,
+					telemetryModeId: 'custom',
+					applyCodeBlockSuggestionId: undefined
+				} satisfies IChatRequestModeInfo)
+			: undefined;
+		this._lastRequest = this._model.addRequest(
+			parsedRequest,
 			item.variableData ?? { variables: [] },
 			0, // attempt
 			modeInfo,
@@ -639,7 +687,7 @@ export class RemoteChatSessionRestorer extends Disposable {
 			item.modelConfiguration,
 			item.metadata,
 			insertion,
-			item.artifactRequest,
+			item.artifactRequest
 		);
 		return this._lastRequest;
 	}
@@ -652,7 +700,7 @@ export class RemoteChatSessionRestorer extends Disposable {
 		if (response && (item.details || item.errorDetails)) {
 			response.setResult({
 				...(item.details ? { details: item.details } : {}),
-				...(item.errorDetails ? { errorDetails: item.errorDetails } : {}),
+				...(item.errorDetails ? { errorDetails: item.errorDetails } : {})
 			});
 		}
 		if (response && typeof item.elapsedMs === 'number') {
@@ -702,7 +750,10 @@ export class RemoteChatSessionRestorer extends Disposable {
 			this._serverRequestsAfterRefresh.push(request);
 			this._refreshHistory(true).catch(error => {
 				if (!isCancellationError(error)) {
-					this._logService.error(`RemoteChatSessionRestorer: failed to refresh history before server request for ${this._model.sessionResource.toString()}`, error);
+					this._logService.error(
+						`RemoteChatSessionRestorer: failed to refresh history before server request for ${this._model.sessionResource.toString()}`,
+						error
+					);
 				}
 			});
 		} else {
@@ -748,14 +799,13 @@ export class RemoteChatSessionRestorer extends Disposable {
  * never depends on the host becoming idle.
  */
 class CooperativeMutationBudget {
-
 	private _sliceStart: number;
 	private _yieldCount = 0;
 
 	constructor(
 		private readonly _scheduler: IRemoteChatHistoryScheduler,
 		private readonly _token: CancellationToken,
-		private readonly _isDisposed: () => boolean,
+		private readonly _isDisposed: () => boolean
 	) {
 		this._sliceStart = _scheduler.now();
 	}
@@ -816,10 +866,12 @@ class CooperativeMutationBudget {
 	private async _wait<T>(schedule: (resolve: (value: T) => void) => IDisposable): Promise<T> {
 		const value = await new Promise<T>((resolve, reject) => {
 			const store = new DisposableStore();
-			store.add(this._token.onCancellationRequested(() => {
-				store.dispose();
-				reject(new CancellationError());
-			}));
+			store.add(
+				this._token.onCancellationRequested(() => {
+					store.dispose();
+					reject(new CancellationError());
+				})
+			);
 			const scheduled = schedule(value => {
 				store.dispose();
 				resolve(value);

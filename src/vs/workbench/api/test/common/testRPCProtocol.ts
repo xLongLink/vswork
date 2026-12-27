@@ -31,19 +31,23 @@ export function SingleProxyRPCProtocol(thing: any): IExtHostContext & IExtHostRp
 
 /** Makes a fake {@link SingleProxyRPCProtocol} on which any method can be called */
 export function AnyCallRPCProtocol<T>(useCalls?: { [K in keyof T]: T[K] }) {
-	return SingleProxyRPCProtocol(new Proxy({}, {
-		get(_target, prop: string) {
-			if (useCalls && prop in useCalls) {
-				// eslint-disable-next-line local/code-no-any-casts
-				return (useCalls as any)[prop];
+	return SingleProxyRPCProtocol(
+		new Proxy(
+			{},
+			{
+				get(_target, prop: string) {
+					if (useCalls && prop in useCalls) {
+						// eslint-disable-next-line local/code-no-any-casts
+						return (useCalls as any)[prop];
+					}
+					return () => Promise.resolve(undefined);
+				}
 			}
-			return () => Promise.resolve(undefined);
-		}
-	}));
+		)
+	);
 }
 
 export class TestRPCProtocol implements IExtHostContext, IExtHostRpcService {
-
 	public _serviceBrand: undefined;
 	public remoteAuthority = null!;
 	public extensionHostKind = ExtensionHostKind.LocalProcess;
@@ -77,7 +81,7 @@ export class TestRPCProtocol implements IExtHostContext, IExtHostRpcService {
 	}
 
 	sync(): Promise<any> {
-		return new Promise<any>((c) => {
+		return new Promise<any>(c => {
 			setTimeout(c, 0);
 		}).then(() => {
 			if (this._callCount === 0) {
@@ -122,7 +126,7 @@ export class TestRPCProtocol implements IExtHostContext, IExtHostRpcService {
 	protected _remoteCall(proxyId: string, path: string, args: any[]): Promise<any> {
 		this._callCount++;
 
-		return new Promise<any>((c) => {
+		return new Promise<any>(c => {
 			setTimeout(c, 0);
 		}).then(() => {
 			const instance = this._locals[proxyId];
@@ -136,19 +140,22 @@ export class TestRPCProtocol implements IExtHostContext, IExtHostRpcService {
 				p = Promise.reject(err);
 			}
 
-			return p.then(result => {
-				this._callCount--;
-				// pretend the result went over the wire... (invoke .toJSON on objects...)
-				const wireResult = simulateWireTransfer(result);
-				return wireResult;
-			}, err => {
-				this._callCount--;
-				return Promise.reject(err);
-			});
+			return p.then(
+				result => {
+					this._callCount--;
+					// pretend the result went over the wire... (invoke .toJSON on objects...)
+					const wireResult = simulateWireTransfer(result);
+					return wireResult;
+				},
+				err => {
+					this._callCount--;
+					return Promise.reject(err);
+				}
+			);
 		});
 	}
 
-	public dispose() { }
+	public dispose() {}
 
 	public assertRegistered(identifiers: ProxyIdentifier<any>[]): void {
 		throw new Error('Not implemented!');

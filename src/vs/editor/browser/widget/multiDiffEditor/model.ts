@@ -21,8 +21,8 @@ export interface IMultiDiffEditorModel {
 export class DiffItemSource {
 	constructor(
 		public readonly uri: URI,
-		public readonly textModel: ITextModel | undefined,
-	) { }
+		public readonly textModel: ITextModel | undefined
+	) {}
 }
 
 export interface IDocumentDiffItem {

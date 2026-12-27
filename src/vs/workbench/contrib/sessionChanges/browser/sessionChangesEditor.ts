@@ -11,7 +11,18 @@ import { CancellationToken, CancellationTokenSource } from '../../../../base/com
 import { isCancellationError, onUnexpectedError } from '../../../../base/common/errors.js';
 import { Event } from '../../../../base/common/event.js';
 import { Disposable, DisposableStore, IDisposable, MutableDisposable, toDisposable } from '../../../../base/common/lifecycle.js';
-import { autorun, constObservable, derived, observableFromEvent, derivedObservableWithCache, derivedOpts, IObservable, observableSignal, observableValue, transaction } from '../../../../base/common/observable.js';
+import {
+	autorun,
+	constObservable,
+	derived,
+	observableFromEvent,
+	derivedObservableWithCache,
+	derivedOpts,
+	IObservable,
+	observableSignal,
+	observableValue,
+	transaction
+} from '../../../../base/common/observable.js';
 import { Range } from '../../../../editor/common/core/range.js';
 import { EditorContextKeys } from '../../../../editor/common/editorContextKeys.js';
 import { URI } from '../../../../base/common/uri.js';
@@ -43,7 +54,11 @@ import { MultiDiffEditorLogger } from '../../../../editor/browser/widget/multiDi
 import { DiffEditorViewMode, IDiffEditorOptions } from '../../../../editor/common/config/editorOptions.js';
 import { IMultiDiffEditorOptions } from '../../../../editor/common/multiDiffEditor.js';
 import { ITextResourceConfigurationService } from '../../../../editor/common/services/textResourceConfiguration.js';
-import { IResourceLabel, IWorkbenchUIElementFactory, MultiDiffEditorItemLabelKind } from '../../../../editor/browser/widget/multiDiffEditor/workbenchUIElementFactory.js';
+import {
+	IResourceLabel,
+	IWorkbenchUIElementFactory,
+	MultiDiffEditorItemLabelKind
+} from '../../../../editor/browser/widget/multiDiffEditor/workbenchUIElementFactory.js';
 import { Menus } from '../../sessions/browser/menus.js';
 import { AgentWorkbenchLayout, ISessionsHostLayoutService } from '../../../services/sessions/browser/sessionsHostLayoutService.js';
 import { ActiveSessionContextKeys, SessionChangesEditorFileListContext } from '../../sessions/common/changes.js';
@@ -68,7 +83,17 @@ import { localize } from '../../../../nls.js';
 import { getChangesEditorFileStats } from './changesEditorLabels.js';
 import { IDiffEditorOptionsService } from '../../../services/editor/common/diffEditorOptionsService.js';
 import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { bindMultiDiffEditorFileListContextKeys, MultiDiffEditorFileListEnabledContext, MultiDiffEditorFileListViewMode, observableMultiDiffEditorFileListHidden, observableMultiDiffEditorFileListPosition, observableMultiDiffEditorFileListViewMode, observableWorkbenchMultiDiffEditorVariant, sortMultiDiffEditorFileListItems, toggleMultiDiffEditorFileList } from '../../multiDiffEditor/common/multiDiffEditor.js';
+import {
+	bindMultiDiffEditorFileListContextKeys,
+	MultiDiffEditorFileListEnabledContext,
+	MultiDiffEditorFileListViewMode,
+	observableMultiDiffEditorFileListHidden,
+	observableMultiDiffEditorFileListPosition,
+	observableMultiDiffEditorFileListViewMode,
+	observableWorkbenchMultiDiffEditorVariant,
+	sortMultiDiffEditorFileListItems,
+	toggleMultiDiffEditorFileList
+} from '../../multiDiffEditor/common/multiDiffEditor.js';
 import { MultiDiffEditorWithFileListWidget } from '../../multiDiffEditor/browser/multiDiffEditorWithFileListWidget.js';
 import { MultiDiffEditorInput } from '../../multiDiffEditor/browser/multiDiffEditorInput.js';
 import { MultiDiffEditorItem } from '../../multiDiffEditor/browser/multiDiffSourceResolverService.js';
@@ -85,7 +110,7 @@ const HEADER_HEIGHT = 35;
  */
 const CHANGES_DIFF_EDITOR_OPTIONS: IDiffEditorOptions = {
 	folding: false,
-	lineNumbersMinChars: 3,
+	lineNumbersMinChars: 3
 };
 
 const CHANGES_LIST_BOTTOM_PADDING_PX = 24;
@@ -99,15 +124,14 @@ interface IOutgoingChangesContent extends IDisposable {
 const INCOMING_CHANGES_LOAD_WAIT_MS = 1000;
 const CHANGES_LOADING_PROGRESS_DELAY_MS = 200;
 export class SessionChangesUIElementFactory implements IWorkbenchUIElementFactory {
-
 	constructor(
 		private readonly changesObs: IObservable<readonly ISessionFileChange[]>,
 		private readonly scope: IChangesSessionScope,
 		private readonly editor: SessionChangesEditor,
 		@ICommandService private readonly commandService: ICommandService,
 		@IInstantiationService private readonly instantiationService: IInstantiationService,
-		@IEditorService private readonly editorService: IEditorService,
-	) { }
+		@IEditorService private readonly editorService: IEditorService
+	) {}
 
 	createResourceLabel(element: HTMLElement, kind: MultiDiffEditorItemLabelKind, accessoryContainer: HTMLElement): IResourceLabel {
 		const label = this.instantiationService.createInstance(ResourceLabel, element, {});
@@ -125,7 +149,10 @@ export class SessionChangesUIElementFactory implements IWorkbenchUIElementFactor
 			return false;
 		}
 
-		void this.commandService.executeCommand(CHANGESET_REVIEW_ACTION_ID, resource, { session: this.scope.session.get(), editor: this.editor } satisfies IChangesEditorFileActionContext);
+		void this.commandService.executeCommand(CHANGESET_REVIEW_ACTION_ID, resource, {
+			session: this.scope.session.get(),
+			editor: this.editor
+		} satisfies IChangesEditorFileActionContext);
 		return true;
 	}
 
@@ -155,20 +182,19 @@ export class SessionChangesUIElementFactory implements IWorkbenchUIElementFactor
 		void this.editorService.openEditor({
 			original: { resource: original },
 			modified: { resource: modified },
-			options: { pinned: true },
+			options: { pinned: true }
 		});
 	}
 }
 
 class SessionChangesResourceLabel extends Disposable implements IResourceLabel {
-
 	private readonly resource = observableValue<URI | undefined>(this, undefined);
 
 	constructor(
 		private readonly label: ResourceLabel,
 		accessoryContainer: HTMLElement,
 		showDiffStats: boolean,
-		changesObs: IObservable<readonly ISessionFileChange[]>,
+		changesObs: IObservable<readonly ISessionFileChange[]>
 	) {
 		super();
 		this._register(label);
@@ -180,22 +206,25 @@ class SessionChangesResourceLabel extends Disposable implements IResourceLabel {
 			added.setAttribute('aria-hidden', 'true');
 			removed.setAttribute('aria-hidden', 'true');
 
-			this._register(autorun(reader => {
-				const resource = this.resource.read(reader);
-				const stats = resource
-					? getChangesEditorFileStats(resource, changesObs.read(reader))
-					: undefined;
-				accessoryContainer.style.display = stats ? '' : 'none';
-				if (stats) {
-					added.textContent = `+${stats.insertions}`;
-					removed.textContent = `-${stats.deletions}`;
-					accessoryContainer.setAttribute('aria-label', localize('sessionChangesEditor.fileCounts', '{0} lines added, {1} lines removed', stats.insertions, stats.deletions));
-				} else {
-					added.textContent = '';
-					removed.textContent = '';
-					accessoryContainer.removeAttribute('aria-label');
-				}
-			}));
+			this._register(
+				autorun(reader => {
+					const resource = this.resource.read(reader);
+					const stats = resource ? getChangesEditorFileStats(resource, changesObs.read(reader)) : undefined;
+					accessoryContainer.style.display = stats ? '' : 'none';
+					if (stats) {
+						added.textContent = `+${stats.insertions}`;
+						removed.textContent = `-${stats.deletions}`;
+						accessoryContainer.setAttribute(
+							'aria-label',
+							localize('sessionChangesEditor.fileCounts', '{0} lines added, {1} lines removed', stats.insertions, stats.deletions)
+						);
+					} else {
+						added.textContent = '';
+						removed.textContent = '';
+						accessoryContainer.removeAttribute('aria-label');
+					}
+				})
+			);
 		}
 	}
 
@@ -217,7 +246,7 @@ type MultiDiffResourceOrder = (resources: readonly MultiDiffEditorItem[]) => rea
 
 const fileListResourceOrders: Record<MultiDiffEditorFileListViewMode, MultiDiffResourceOrder> = {
 	list: resources => sortMultiDiffEditorFileListItems(resources, getMultiDiffResourceUri, 'list'),
-	tree: resources => sortMultiDiffEditorFileListItems(resources, getMultiDiffResourceUri, 'tree'),
+	tree: resources => sortMultiDiffEditorFileListItems(resources, getMultiDiffResourceUri, 'tree')
 };
 
 /**
@@ -226,7 +255,6 @@ const fileListResourceOrders: Record<MultiDiffEditorFileListViewMode, MultiDiffR
  * session's file diffs.
  */
 export class SessionChangesEditor extends AbstractEditorWithViewState<IMultiDiffEditorViewState> implements IDiffEditorViewModeOwner {
-
 	static readonly ID = SessionChangesEditorInput.EDITOR_ID;
 
 	private widget: MultiDiffEditorWidget | undefined;
@@ -237,7 +265,9 @@ export class SessionChangesEditor extends AbstractEditorWithViewState<IMultiDiff
 	private _fileListResourceOrder: IObservable<MultiDiffResourceOrder | undefined> | undefined;
 	private readonly _inputResourceOrder = this._register(new MutableDisposable());
 	private viewModel: MultiDiffEditorViewModel | undefined;
-	get hasViewModel(): boolean { return this.viewModel !== undefined; }
+	get hasViewModel(): boolean {
+		return this.viewModel !== undefined;
+	}
 	private bodyContainer: HTMLElement | undefined;
 	private emptyState: ChangesEmptyState | undefined;
 
@@ -258,12 +288,17 @@ export class SessionChangesEditor extends AbstractEditorWithViewState<IMultiDiff
 	 */
 	private readonly _inputChangesObs = derived(this, reader => {
 		const input = this._inputChangesSource.read(reader);
-		return input ? getChangesEditorChanges(this, this.changesViewService, this.sessionHostService, this.sessionsManagementService, input.session, input.chat) : undefined;
+		return input
+			? getChangesEditorChanges(this, this.changesViewService, this.sessionHostService, this.sessionsManagementService, input.session, input.chat)
+			: undefined;
 	});
 	private readonly _scopedChangesObs = derivedObservableWithCache<readonly ISessionFileChange[]>(this, (reader, lastValue) => {
 		return this._inputChangesObs.read(reader)?.changes.read(reader) ?? lastValue ?? [];
 	});
-	private readonly _inputChangesLoadingObs = derived(this, reader => !!this._inputChangesSource.read(reader)?.chat && (this._inputChangesObs.read(reader)?.loading.read(reader) ?? false));
+	private readonly _inputChangesLoadingObs = derived(
+		this,
+		reader => !!this._inputChangesSource.read(reader)?.chat && (this._inputChangesObs.read(reader)?.loading.read(reader) ?? false)
+	);
 	/**
 	 * Whether the changes of the input are still loading, during which the changes service reports none or those of before:
 	 * of the chat it names, else of its session while it is the active session, as long as the header's summary keeps the
@@ -276,7 +311,8 @@ export class SessionChangesEditor extends AbstractEditorWithViewState<IMultiDiff
 		}
 		return source.chat
 			? this._inputChangesLoadingObs.read(reader)
-			: isEqual(this.changesViewService.activeSessionResourceObs.read(reader), source.session) && this.changesViewService.activeSessionLoadingObs.read(reader);
+			: isEqual(this.changesViewService.activeSessionResourceObs.read(reader), source.session) &&
+					this.changesViewService.activeSessionLoadingObs.read(reader);
 	});
 	/** The multi-diff input of the view model the editor shows. */
 	private readonly _shownMultiDiffInput = observableValue<MultiDiffEditorInput | undefined>(this, undefined);
@@ -289,7 +325,10 @@ export class SessionChangesEditor extends AbstractEditorWithViewState<IMultiDiff
 		return !!viewModel && ((this._shownMultiDiffInput.read(reader)?.isResolvingDocuments.read(reader) ?? false) || viewModel.isLoading.read(reader));
 	});
 	/** Whether the editor shows no diffs while those of the changes of the input are still resolving. */
-	private readonly _inputDiffsResolvingObs = derived(this, reader => this._diffsResolvingObs.read(reader) && this.widget?.viewModel.read(reader)?.items.read(reader).length === 0);
+	private readonly _inputDiffsResolvingObs = derived(
+		this,
+		reader => this._diffsResolvingObs.read(reader) && this.widget?.viewModel.read(reader)?.items.read(reader).length === 0
+	);
 	/** The input whose diffs this editor resolves to show instead of those of another input, which it no longer shows. */
 	private readonly _resolvingInput = observableValue<SessionChangesEditorInput | undefined>(this, undefined);
 	/**
@@ -302,7 +341,10 @@ export class SessionChangesEditor extends AbstractEditorWithViewState<IMultiDiff
 	 * to, while those changes load, or while their diffs resolve. Meanwhile it shows its progress, neither diffs of other
 	 * changes nor that there are none.
 	 */
-	private readonly _changesPendingObs = derived(this, reader => !!this._resolvingInput.read(reader) || this._inputChangesPendingLoadObs.read(reader) || this._inputDiffsResolvingObs.read(reader));
+	private readonly _changesPendingObs = derived(
+		this,
+		reader => !!this._resolvingInput.read(reader) || this._inputChangesPendingLoadObs.read(reader) || this._inputDiffsResolvingObs.read(reader)
+	);
 
 	private readonly _hasInput = observableValue(this, false);
 	/**
@@ -318,13 +360,16 @@ export class SessionChangesEditor extends AbstractEditorWithViewState<IMultiDiff
 	 * The chat this editor shows the changes of while it has its input, whose changes it keeps observed though no window
 	 * shows its session: also while the pane is hidden, so its diffs and their view state stay as they are.
 	 */
-	private readonly _observedChatSource = derivedOpts<{ readonly session: URI; readonly chat: URI } | undefined>({
-		owner: this,
-		equalsFn: (a, b) => a === b || (!!a && !!b && isEqual(a.session, b.session) && isEqual(a.chat, b.chat)),
-	}, reader => {
-		const source = this._inputChangesSource.read(reader);
-		return source?.chat && this._hasInput.read(reader) ? { session: source.session, chat: source.chat } : undefined;
-	});
+	private readonly _observedChatSource = derivedOpts<{ readonly session: URI; readonly chat: URI } | undefined>(
+		{
+			owner: this,
+			equalsFn: (a, b) => a === b || (!!a && !!b && isEqual(a.session, b.session) && isEqual(a.chat, b.chat))
+		},
+		reader => {
+			const source = this._inputChangesSource.read(reader);
+			return source?.chat && this._hasInput.read(reader) ? { session: source.session, chat: source.chat } : undefined;
+		}
+	);
 
 	/** Deferred focus request awaiting the active diff editor to be rendered. */
 	private readonly _pendingFocus = this._register(new MutableDisposable());
@@ -340,7 +385,13 @@ export class SessionChangesEditor extends AbstractEditorWithViewState<IMultiDiff
 	private readonly _logger: MultiDiffEditorLogger;
 	private _scopeInstance: IChangesSessionScope | undefined;
 	private get _scope(): IChangesSessionScope {
-		return this._scopeInstance ??= createChangesEditorScope(this.changesViewService, this.sessionsManagementService, this.sessionHost, this._inputChangesSource, !!this.hostLayoutService.editorsBindSessionContext);
+		return (this._scopeInstance ??= createChangesEditorScope(
+			this.changesViewService,
+			this.sessionsManagementService,
+			this.sessionHost,
+			this._inputChangesSource,
+			!!this.hostLayoutService.editorsBindSessionContext
+		));
 	}
 
 	/** Whether it follows the session of its input, as in an editor window, and acts on the chat of its diffs. */
@@ -372,7 +423,7 @@ export class SessionChangesEditor extends AbstractEditorWithViewState<IMultiDiff
 		@ISessionHostService private readonly sessionHostService: ISessionHostService,
 		@ISessionHost private readonly sessionHost: ISessionHost,
 		@ISessionsManagementService private readonly sessionsManagementService: ISessionsManagementService,
-		@IEditorProgressService private readonly editorProgressService: IEditorProgressService,
+		@IEditorProgressService private readonly editorProgressService: IEditorProgressService
 	) {
 		super(
 			SessionChangesEditor.ID,
@@ -384,28 +435,40 @@ export class SessionChangesEditor extends AbstractEditorWithViewState<IMultiDiff
 			textResourceConfigurationService,
 			themeService,
 			editorService,
-			editorGroupService,
+			editorGroupService
 		);
 
 		this.followsInputSession = !!hostLayoutService.editorsBindSessionContext;
 		this._logger = this._register(new MultiDiffEditorLogger(logService));
 
-		this._register(autorun(reader => {
-			const source = this._observedChatSource.read(reader);
-			if (source) {
-				reader.store.add(observeChangesEditorChat(this.sessionsManagementService, source.session, source.chat));
-			}
-		}));
+		this._register(
+			autorun(reader => {
+				const source = this._observedChatSource.read(reader);
+				if (source) {
+					reader.store.add(observeChangesEditorChat(this.sessionsManagementService, source.session, source.chat));
+				}
+			})
+		);
 	}
 
 	protected override createEditor(parent: HTMLElement): void {
 		const root = append(parent, $('.session-changes-editor'));
 
 		const scopedContextKeyService = this._register(this.contextKeyService.createScoped(root));
-		this._register(bindContextKey(ActiveSessionContextKeys.HasGitRepository, scopedContextKeyService, reader =>
-			this._scope.changes.hasGitRepositoryObs.read(reader)));
-		const scopedInstantiationService = this._register(this.instantiationService.createChild(
-			new ServiceCollection([IContextKeyService, scopedContextKeyService], [IChangesEditorScope, { _serviceBrand: undefined, scope: this._scope, changesPendingObs: this._changesPendingObs } satisfies IChangesEditorScope])));
+		this._register(
+			bindContextKey(ActiveSessionContextKeys.HasGitRepository, scopedContextKeyService, reader => this._scope.changes.hasGitRepositoryObs.read(reader))
+		);
+		const scopedInstantiationService = this._register(
+			this.instantiationService.createChild(
+				new ServiceCollection(
+					[IContextKeyService, scopedContextKeyService],
+					[
+						IChangesEditorScope,
+						{ _serviceBrand: undefined, scope: this._scope, changesPendingObs: this._changesPendingObs } satisfies IChangesEditorScope
+					]
+				)
+			)
+		);
 		this._scopedInstantiationService = scopedInstantiationService;
 		if (this.hostLayoutService.editorsBindSessionContext) {
 			// The keys of its session, for the actions of its header and of its files: the window binds none for the sessions its
@@ -417,7 +480,8 @@ export class SessionChangesEditor extends AbstractEditorWithViewState<IMultiDiff
 		// In the Agents window's desktop layout, the header (Branch Changes dropdown, diff stats and primary
 		// actions) is hosted by the editor part's full-width header instead of inside
 		// this editor, so it spans the editor content and the docked detail panel.
-		this._headerInEditorPart = this.hostLayoutService.editorPartDrawsEditorHeaders ?? this.hostLayoutService.agentWorkbenchLayout === AgentWorkbenchLayout.Desktop;
+		this._headerInEditorPart =
+			this.hostLayoutService.editorPartDrawsEditorHeaders ?? this.hostLayoutService.agentWorkbenchLayout === AgentWorkbenchLayout.Desktop;
 		if (!this._headerInEditorPart) {
 			SessionChangesEditorDrawsHeaderContext.bindTo(scopedContextKeyService).set(true);
 			const header = append(root, $('.session-changes-editor-header'));
@@ -434,25 +498,42 @@ export class SessionChangesEditor extends AbstractEditorWithViewState<IMultiDiff
 		// inline-view toggle actions.
 		// Where the editor draws its header itself and binds the keys of its session, in its own context instead, which its header
 		// and the toolbars of its files read.
-		const paneInstantiationService = this._register(this.instantiationService.createChild(
-			new ServiceCollection([IContextKeyService, this.hostLayoutService.editorsBindSessionContext ? scopedContextKeyService : this.contextKeyService])));
+		const paneInstantiationService = this._register(
+			this.instantiationService.createChild(
+				new ServiceCollection([IContextKeyService, this.hostLayoutService.editorsBindSessionContext ? scopedContextKeyService : this.contextKeyService])
+			)
+		);
 		const variant = observableWorkbenchMultiDiffEditorVariant(this, this.configurationService);
 		// The changed files list shows beside the diffs when the host enables it, unless the user hides it with Toggle Files.
-		this.fileListWidget = this._register(this.createFileListWidget(
-			paneInstantiationService,
-			paneInstantiationService.createInstance(SessionChangesUIElementFactory, this._scopedChangesObs, this._scope, this),
-			{
-				variant: variant.get(),
-				diffEditorOptions: CHANGES_DIFF_EDITOR_OPTIONS,
-			},
-		));
+		this.fileListWidget = this._register(
+			this.createFileListWidget(
+				paneInstantiationService,
+				paneInstantiationService.createInstance(SessionChangesUIElementFactory, this._scopedChangesObs, this._scope, this),
+				{
+					variant: variant.get(),
+					diffEditorOptions: CHANGES_DIFF_EDITOR_OPTIONS
+				}
+			)
+		);
 		this.widget = this.fileListWidget.multiDiffEditorWidget;
 		if (this.hostLayoutService.editorsBindSessionContext) {
 			// The layout of the active diff, for the Diff View of its header, which reads its own context, not that of its diffs
 			const widget = this.widget;
 			const activeControl = observableFromEvent(this, widget.onDidChangeActiveControl, () => widget.getActiveControl());
-			this._register(bindContextKey(EditorContextKeys.diffEditorAutomaticRenderSideBySide, scopedContextKeyService, reader => activeControl.read(reader)?.renderSideBySideInAutomaticMode.read(reader) ?? true));
-			this._register(bindContextKey(EditorContextKeys.diffEditorTemporaryInlineMode, scopedContextKeyService, reader => activeControl.read(reader)?.temporaryInlineMode.read(reader) ?? false));
+			this._register(
+				bindContextKey(
+					EditorContextKeys.diffEditorAutomaticRenderSideBySide,
+					scopedContextKeyService,
+					reader => activeControl.read(reader)?.renderSideBySideInAutomaticMode.read(reader) ?? true
+				)
+			);
+			this._register(
+				bindContextKey(
+					EditorContextKeys.diffEditorTemporaryInlineMode,
+					scopedContextKeyService,
+					reader => activeControl.read(reader)?.temporaryInlineMode.read(reader) ?? false
+				)
+			);
 		}
 		const fileListWidget = this.fileListWidget;
 		this._register(autorun(reader => this.bodyContainer?.classList.toggle('file-list-visible', fileListWidget.isFileListVisible.read(reader))));
@@ -461,60 +542,70 @@ export class SessionChangesEditor extends AbstractEditorWithViewState<IMultiDiff
 		this.widget.setPaddingBottom(CHANGES_LIST_BOTTOM_PADDING_PX);
 		const emptyState = append(this.bodyContainer, $('.session-changes-editor-empty-state'));
 		this.emptyState = this._register(scopedInstantiationService.createInstance(ChangesEmptyState, emptyState));
-		this._register(autorun(reader => {
-			const model = this.widget?.viewModel.read(reader);
-			const empty = !!model && !model.isLoading.read(reader) && model.items.read(reader).length === 0 && !this._changesPendingObs.read(reader);
-			emptyState.hidden = !empty;
-			if (empty && !this._showsEmptyState.read(undefined) && fileListWidget.hasFileListFocus()) {
-				this.emptyState?.focus();
-			}
-			this._showsEmptyState.set(empty, undefined);
-			this.bodyContainer?.classList.toggle('has-empty-state', empty);
-			if (empty) {
-				this.emptyState?.layout();
-			}
-		}));
+		this._register(
+			autorun(reader => {
+				const model = this.widget?.viewModel.read(reader);
+				const empty = !!model && !model.isLoading.read(reader) && model.items.read(reader).length === 0 && !this._changesPendingObs.read(reader);
+				emptyState.hidden = !empty;
+				if (empty && !this._showsEmptyState.read(undefined) && fileListWidget.hasFileListFocus()) {
+					this.emptyState?.focus();
+				}
+				this._showsEmptyState.set(empty, undefined);
+				this.bodyContainer?.classList.toggle('has-empty-state', empty);
+				if (empty) {
+					this.emptyState?.layout();
+				}
+			})
+		);
 		const loadingProgress = this._register(new MutableDisposable());
 		const loadingEnd = this._register(new MutableDisposable());
 		let loadingSince: number | undefined;
-		this._register(autorun(reader => {
-			const pending = this._changesPendingObs.read(reader);
-			const visible = this._paneVisible.read(reader);
-			this.bodyContainer?.classList.toggle('changes-loading', pending);
-			// Also while it keeps the diffs of before, such as of another changeset or base branch, until these replace them.
-			const loading = pending || this._diffsResolvingObs.read(reader);
-			this._showProgressAgain.read(reader);
-			if (loading && visible) {
-				loadingEnd.clear();
-				loadingSince ??= Date.now();
-				// Shown before the previous progress is done, so that the progress does not stop meanwhile, and only
-				// after what remains of the delay, so that it shows again right away once it showed.
-				const remainingDelay = CHANGES_LOADING_PROGRESS_DELAY_MS - (Date.now() - loadingSince);
-				const progress = this.editorProgressService.show(true, remainingDelay > 0 ? remainingDelay : undefined);
-				loadingProgress.value = toDisposable(() => progress.done());
-			} else {
-				loadingProgress.clear();
-				if (!visible) {
+		this._register(
+			autorun(reader => {
+				const pending = this._changesPendingObs.read(reader);
+				const visible = this._paneVisible.read(reader);
+				this.bodyContainer?.classList.toggle('changes-loading', pending);
+				// Also while it keeps the diffs of before, such as of another changeset or base branch, until these replace them.
+				const loading = pending || this._diffsResolvingObs.read(reader);
+				this._showProgressAgain.read(reader);
+				if (loading && visible) {
 					loadingEnd.clear();
-					loadingSince = undefined;
-				} else if (loadingSince !== undefined && !loadingEnd.value) {
-					// Its group clears the input right before it sets the next one, whose changes may be pending as well.
-					loadingEnd.value = disposableTimeout(() => loadingSince = undefined, 0);
+					loadingSince ??= Date.now();
+					// Shown before the previous progress is done, so that the progress does not stop meanwhile, and only
+					// after what remains of the delay, so that it shows again right away once it showed.
+					const remainingDelay = CHANGES_LOADING_PROGRESS_DELAY_MS - (Date.now() - loadingSince);
+					const progress = this.editorProgressService.show(true, remainingDelay > 0 ? remainingDelay : undefined);
+					loadingProgress.value = toDisposable(() => progress.done());
+				} else {
+					loadingProgress.clear();
+					if (!visible) {
+						loadingEnd.clear();
+						loadingSince = undefined;
+					} else if (loadingSince !== undefined && !loadingEnd.value) {
+						// Its group clears the input right before it sets the next one, whose changes may be pending as well.
+						loadingEnd.value = disposableTimeout(() => (loadingSince = undefined), 0);
+					}
 				}
-			}
-		}));
-		this._register(autorun(reader => {
-			this.widget?.setDiffLayoutOptions(
-				this.diffEditorOptionsService.viewMode.read(reader),
-				this.diffEditorOptionsService.diffEditorWordWrap.read(reader),
-			);
-		}));
+			})
+		);
+		this._register(
+			autorun(reader => {
+				this.widget?.setDiffLayoutOptions(
+					this.diffEditorOptionsService.viewMode.read(reader),
+					this.diffEditorOptionsService.diffEditorWordWrap.read(reader)
+				);
+			})
+		);
 	}
 
-	private createFileListWidget(instantiationService: IInstantiationService, uiElementFactory: IWorkbenchUIElementFactory, widgetOptions: IMultiDiffEditorWidgetOptions): MultiDiffEditorWithFileListWidget {
-		const fileListAvailable = this.fileListAvailable = this.hostLayoutService.editorsBindSessionContext
+	private createFileListWidget(
+		instantiationService: IInstantiationService,
+		uiElementFactory: IWorkbenchUIElementFactory,
+		widgetOptions: IMultiDiffEditorWidgetOptions
+	): MultiDiffEditorWithFileListWidget {
+		const fileListAvailable = (this.fileListAvailable = this.hostLayoutService.editorsBindSessionContext
 			? constObservable(true)
-			: observableContextKey<boolean>(SessionChangesEditorFileListContext.key, this.contextKeyService).map(this, enabled => !!enabled);
+			: observableContextKey<boolean>(SessionChangesEditorFileListContext.key, this.contextKeyService).map(this, enabled => !!enabled));
 		const fileListHidden = observableMultiDiffEditorFileListHidden(this, this.storageService, this._store);
 		const fileListVisible = derived(this, reader => fileListAvailable.read(reader) && !fileListHidden.read(reader));
 		const fileListViewMode = observableMultiDiffEditorFileListViewMode(this, this.storageService, this._store);
@@ -522,16 +613,26 @@ export class SessionChangesEditor extends AbstractEditorWithViewState<IMultiDiff
 		this._fileListResourceOrder = derived(this, reader =>
 			fileListAvailable.read(reader) ? fileListResourceOrders[fileListViewMode.read(reader)] : undefined
 		);
-		this._register(bindMultiDiffEditorFileListContextKeys(this.contextKeyService, this._paneVisible, {
-			available: fileListAvailable,
-			visible: fileListVisible,
-			viewMode: fileListViewMode,
-			position: fileListPosition,
-		}));
+		this._register(
+			bindMultiDiffEditorFileListContextKeys(this.contextKeyService, this._paneVisible, {
+				available: fileListAvailable,
+				visible: fileListVisible,
+				viewMode: fileListViewMode,
+				position: fileListPosition
+			})
+		);
 		// Without changes, the list would only frame the empty state, which then shows as it does with the list hidden. Toggle
 		// Details keeps the user's choice, which applies again once there are changes.
 		const fileListShown = derived(this, reader => fileListVisible.read(reader) && !this._showsEmptyState.read(reader));
-		return instantiationService.createInstance(MultiDiffEditorWithFileListWidget, this.bodyContainer!, uiElementFactory, widgetOptions, fileListShown, fileListViewMode, fileListPosition);
+		return instantiationService.createInstance(
+			MultiDiffEditorWithFileListWidget,
+			this.bodyContainer!,
+			uiElementFactory,
+			widgetOptions,
+			fileListShown,
+			fileListViewMode,
+			fileListPosition
+		);
 	}
 
 	/** Moves focus into the changed files list, showing it first when hidden. Does nothing unless the host enables the list. */
@@ -564,8 +665,10 @@ export class SessionChangesEditor extends AbstractEditorWithViewState<IMultiDiff
 
 	override getActionViewItem(action: IAction, options: IActionViewItemOptions): IActionViewItem | undefined {
 		const provider = this.actionViewItemService.lookUp(Menus.SessionsEditorTitle, action.id);
-		return provider?.(action, options, this.scopedInstantiationService ?? this.instantiationService, this.window.vscodeWindowId)
-			?? super.getActionViewItem(action, options);
+		return (
+			provider?.(action, options, this.scopedInstantiationService ?? this.instantiationService, this.window.vscodeWindowId) ??
+			super.getActionViewItem(action, options)
+		);
 	}
 
 	setDiffEditorViewMode(mode: DiffEditorViewMode): void {
@@ -589,9 +692,11 @@ export class SessionChangesEditor extends AbstractEditorWithViewState<IMultiDiff
 
 		// The consolidated changes picker renders as the leading header menu;
 		// its custom action view item resolves globally via IActionViewItemService.
-		store.add(instantiationService.createInstance(MenuWorkbenchToolBar, left, Menus.SessionsEditorHeaderPrimary, {
-			menuOptions: { shouldForwardArgs: true },
-		}));
+		store.add(
+			instantiationService.createInstance(MenuWorkbenchToolBar, left, Menus.SessionsEditorHeaderPrimary, {
+				menuOptions: { shouldForwardArgs: true }
+			})
+		);
 
 		// Create Pull Request (and related) actions render on the right of the header row.
 		const operations = this.hostLayoutService.editorsBindSessionContext ? append(right, $('.session-changes-editor-header-operations')) : right;
@@ -599,9 +704,16 @@ export class SessionChangesEditor extends AbstractEditorWithViewState<IMultiDiff
 
 		// Where no editor part offers them, the diff actions of the header row of the Agents window follow, with its More Actions.
 		if (this.hostLayoutService.editorsBindSessionContext) {
-			const actions = store.add(instantiationService.createInstance(MenuWorkbenchToolBar, append(right, $('.session-changes-editor-header-actions')), Menus.SessionsEditorHeaderSecondary, {
-				menuOptions: { shouldForwardArgs: true },
-			}));
+			const actions = store.add(
+				instantiationService.createInstance(
+					MenuWorkbenchToolBar,
+					append(right, $('.session-changes-editor-header-actions')),
+					Menus.SessionsEditorHeaderSecondary,
+					{
+						menuOptions: { shouldForwardArgs: true }
+					}
+				)
+			);
 			actions.context = { groupId: this.group.id } satisfies IEditorCommandsContext;
 		}
 
@@ -612,7 +724,12 @@ export class SessionChangesEditor extends AbstractEditorWithViewState<IMultiDiff
 		return this._headerInEditorPart ? this._scopedInstantiationService : undefined;
 	}
 
-	override async setInput(input: SessionChangesEditorInput, options: IMultiDiffEditorOptions | undefined, context: IEditorOpenContext, token: CancellationToken): Promise<void> {
+	override async setInput(
+		input: SessionChangesEditorInput,
+		options: IMultiDiffEditorOptions | undefined,
+		context: IEditorOpenContext,
+		token: CancellationToken
+	): Promise<void> {
 		this._showProgressAgain.trigger(undefined);
 		try {
 			await this._setInput(input, options, context, token);
@@ -621,7 +738,12 @@ export class SessionChangesEditor extends AbstractEditorWithViewState<IMultiDiff
 		}
 	}
 
-	private async _setInput(input: SessionChangesEditorInput, options: IMultiDiffEditorOptions | undefined, context: IEditorOpenContext, token: CancellationToken): Promise<void> {
+	private async _setInput(
+		input: SessionChangesEditorInput,
+		options: IMultiDiffEditorOptions | undefined,
+		context: IEditorOpenContext,
+		token: CancellationToken
+	): Promise<void> {
 		const generation = ++this._inputGeneration;
 		if (!this._adoptOutgoingContent(input)) {
 			// Diffs of other changes must not show under the header of these, so show none until these resolve.
@@ -636,7 +758,10 @@ export class SessionChangesEditor extends AbstractEditorWithViewState<IMultiDiff
 		}
 		const sessionResource = this.sessionChangesService.getSessionResource(input.multiDiffSource);
 		transaction(tx => {
-			this._inputChangesSource.set(sessionResource ? { session: sessionResource, chat: this.sessionChangesService.getChatResource(input.multiDiffSource) } : undefined, tx);
+			this._inputChangesSource.set(
+				sessionResource ? { session: sessionResource, chat: this.sessionChangesService.getChatResource(input.multiDiffSource) } : undefined,
+				tx
+			);
 			this._hasInput.set(true, tx);
 		});
 		this._pendingResolve.clear();
@@ -650,9 +775,11 @@ export class SessionChangesEditor extends AbstractEditorWithViewState<IMultiDiff
 			const cts = new CancellationTokenSource();
 			const store = new DisposableStore();
 			store.add(toDisposable(() => cts.dispose(true)));
-			store.add(Event.once(Event.filter(this.layoutService.onDidChangePartVisibility, e => e.partId === Parts.EDITOR_PART && e.visible))(() => {
-				this._resolveInput(input, generation, options, context, cts.token).catch(onUnexpectedError);
-			}));
+			store.add(
+				Event.once(Event.filter(this.layoutService.onDidChangePartVisibility, e => e.partId === Parts.EDITOR_PART && e.visible))(() => {
+					this._resolveInput(input, generation, options, context, cts.token).catch(onUnexpectedError);
+				})
+			);
 			this._pendingResolve.value = store;
 			this._releaseOutgoingContent(true);
 			return;
@@ -660,7 +787,13 @@ export class SessionChangesEditor extends AbstractEditorWithViewState<IMultiDiff
 		await this._resolveInput(input, generation, options, context, token);
 	}
 
-	private async _resolveInput(input: SessionChangesEditorInput, generation: number, options: IMultiDiffEditorOptions | undefined, context: IEditorOpenContext, token: CancellationToken): Promise<void> {
+	private async _resolveInput(
+		input: SessionChangesEditorInput,
+		generation: number,
+		options: IMultiDiffEditorOptions | undefined,
+		context: IEditorOpenContext,
+		token: CancellationToken
+	): Promise<void> {
 		const isCurrent = () => !token.isCancellationRequested && generation === this._inputGeneration && this.input === input;
 		try {
 			await this._doResolveInput(input, isCurrent, options, context, token);
@@ -672,7 +805,13 @@ export class SessionChangesEditor extends AbstractEditorWithViewState<IMultiDiff
 		}
 	}
 
-	private async _doResolveInput(input: SessionChangesEditorInput, isCurrent: () => boolean, options: IMultiDiffEditorOptions | undefined, context: IEditorOpenContext, token: CancellationToken): Promise<void> {
+	private async _doResolveInput(
+		input: SessionChangesEditorInput,
+		isCurrent: () => boolean,
+		options: IMultiDiffEditorOptions | undefined,
+		context: IEditorOpenContext,
+		token: CancellationToken
+	): Promise<void> {
 		const sessionResource = this.sessionChangesService.getSessionResource(input.multiDiffSource);
 		if (this._inputChangesPendingLoadObs.get()) {
 			this._logger.log('changes editor set input waiting for changes to load', { session: sessionResource });
@@ -687,9 +826,7 @@ export class SessionChangesEditor extends AbstractEditorWithViewState<IMultiDiff
 
 		// Order diffs like the embedded file list whenever this host enables it, so the two panes never disagree.
 		const fileListResourceOrder = this._fileListResourceOrder;
-		this._inputResourceOrder.value = fileListResourceOrder
-			? autorun(reader => input.setResourceOrder(fileListResourceOrder.read(reader)))
-			: undefined;
+		this._inputResourceOrder.value = fileListResourceOrder ? autorun(reader => input.setResourceOrder(fileListResourceOrder.read(reader))) : undefined;
 
 		let viewModel: MultiDiffEditorViewModel | undefined;
 		while (!viewModel) {
@@ -717,7 +854,7 @@ export class SessionChangesEditor extends AbstractEditorWithViewState<IMultiDiff
 		this._logger.log('changes editor set input', {
 			session: this.sessionChangesService.getSessionResource(input.multiDiffSource),
 			preserveFocus: !!options?.preserveFocus,
-			hasPersistedViewState: !!viewState,
+			hasPersistedViewState: !!viewState
 		});
 		this._shownMultiDiffInput.set(input.multiDiffInput, undefined);
 		this.widget?.setViewModel(viewModel, { preserveFocus: options?.preserveFocus, viewState });
@@ -737,11 +874,13 @@ export class SessionChangesEditor extends AbstractEditorWithViewState<IMultiDiff
 			return await new Promise<boolean>(resolve => {
 				store.add(token.onCancellationRequested(() => resolve(false)));
 				disposableTimeout(() => resolve(false), INCOMING_CHANGES_LOAD_WAIT_MS, store);
-				store.add(autorun(reader => {
-					if (!this._inputChangesPendingLoadObs.read(reader)) {
-						resolve(true);
-					}
-				}));
+				store.add(
+					autorun(reader => {
+						if (!this._inputChangesPendingLoadObs.read(reader)) {
+							resolve(true);
+						}
+					})
+				);
 			});
 		} finally {
 			store.dispose();
@@ -795,8 +934,7 @@ export class SessionChangesEditor extends AbstractEditorWithViewState<IMultiDiff
 	}
 
 	public collapse(resource: URI): void {
-		const item = this.viewModel?.items.read(undefined)
-			.find(i => isEqual(i.modifiedUri, resource) || isEqual(i.originalUri, resource));
+		const item = this.viewModel?.items.read(undefined).find(i => isEqual(i.modifiedUri, resource) || isEqual(i.originalUri, resource));
 		if (!item) {
 			return;
 		}
@@ -805,15 +943,13 @@ export class SessionChangesEditor extends AbstractEditorWithViewState<IMultiDiff
 	}
 
 	public expand(resource: URI): void {
-		const item = this.viewModel?.items.read(undefined)
-			.find(i => isEqual(i.modifiedUri, resource) || isEqual(i.originalUri, resource));
+		const item = this.viewModel?.items.read(undefined).find(i => isEqual(i.modifiedUri, resource) || isEqual(i.originalUri, resource));
 		if (!item) {
 			return;
 		}
 
 		this.viewModel?.expand(item);
 	}
-
 
 	override setOptions(options: IMultiDiffEditorOptions | undefined): void {
 		this._applyOptions(options);
@@ -827,15 +963,15 @@ export class SessionChangesEditor extends AbstractEditorWithViewState<IMultiDiff
 		}
 
 		const reveal = (): boolean => {
-			const hasResource = this.viewModel?.items.get().some(item =>
-				isEqual(item.originalUri, revealData.resource.original) &&
-				isEqual(item.modifiedUri, revealData.resource.modified));
+			const hasResource = this.viewModel?.items
+				.get()
+				.some(item => isEqual(item.originalUri, revealData.resource.original) && isEqual(item.modifiedUri, revealData.resource.modified));
 			if (!hasResource) {
 				return false;
 			}
 			this.widget?.reveal(revealData.resource, {
 				range: revealData.range ? Range.lift(revealData.range) : undefined,
-				highlight: true,
+				highlight: true
 			});
 			return true;
 		};
@@ -876,7 +1012,7 @@ export class SessionChangesEditor extends AbstractEditorWithViewState<IMultiDiff
 					dispose: () => {
 						retention.dispose();
 						this._clearUnlessShownElsewhere(input);
-					},
+					}
 				};
 			} else {
 				this._clearUnlessShownElsewhere(input);
@@ -978,7 +1114,6 @@ export function getFileActionEditorPane(editorService: IEditorService, args: rea
 	return editor instanceof SessionChangesEditor ? editor : editorService.activeEditorPane;
 }
 
-
 /**
  * Renders the per-file "Mark as Viewed" toggle in the Changes editor file header
  * as a checkbox with a static "Viewed" label (mirroring the GitHub pull request
@@ -988,7 +1123,6 @@ export function getFileActionEditorPane(editorService: IEditorService, args: rea
  * conveys the reviewed state.
  */
 class ChangesetReviewActionViewItem extends CheckboxActionViewItem {
-
 	constructor(action: MenuItemAction, options: IActionViewItemOptions) {
 		super(undefined, action, { ...options, label: true, checkboxStyles: { ...defaultCheckboxStyles, size: 14 } });
 	}
@@ -1007,8 +1141,6 @@ class ChangesetReviewActionViewItem extends CheckboxActionViewItem {
 	}
 
 	override getTooltip(): string {
-		return this.action.checked
-			? localize('changeset.viewed.tooltip', "Mark as Not Viewed")
-			: localize('changeset.notViewed.tooltip', "Mark as Viewed");
+		return this.action.checked ? localize('changeset.viewed.tooltip', 'Mark as Not Viewed') : localize('changeset.notViewed.tooltip', 'Mark as Viewed');
 	}
 }

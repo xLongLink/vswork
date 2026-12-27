@@ -18,7 +18,10 @@ import { ISessionHostService } from '../../../../workbench/services/sessions/bro
 import { GitHubPullRequestState } from '../../../../workbench/contrib/sessions/common/github/types.js';
 import { getSessionGitHubReferences } from '../../../../workbench/contrib/sessions/common/github/sessionGitHubReferences.js';
 import { getPullRequestKey } from '../../../../workbench/contrib/sessions/common/github/utils.js';
-import { AUTO_DELETE_MARKED_AS_DONE_MERGED_SESSIONS_AFTER_DAYS_SETTING, AUTO_MARK_AS_DONE_MERGED_SESSIONS_AFTER_DAYS_SETTING } from '../../../../workbench/contrib/sessions/common/github/sessionLifecycleSettings.js';
+import {
+	AUTO_DELETE_MARKED_AS_DONE_MERGED_SESSIONS_AFTER_DAYS_SETTING,
+	AUTO_MARK_AS_DONE_MERGED_SESSIONS_AFTER_DAYS_SETTING
+} from '../../../../workbench/contrib/sessions/common/github/sessionLifecycleSettings.js';
 import { mainWindow } from '../../../../base/browser/window.js';
 import { IChangesViewService } from '../../../../workbench/contrib/sessions/common/changesViewService.js';
 import { GitHubService, IGitHubService, isGitHubReferenceSupported } from '../../../../workbench/contrib/sessions/browser/github/githubService.js';
@@ -55,10 +58,9 @@ type PullRequestIdentityState =
 
 /** Owns the poller for one concrete session's reactive inputs. */
 class SessionPollingTracker extends Disposable {
-
 	constructor(
 		readonly session: ISession,
-		poller: IDisposable,
+		poller: IDisposable
 	) {
 		super();
 		this._register(poller);
@@ -66,7 +68,6 @@ class SessionPollingTracker extends Disposable {
 }
 
 export class GitHubPullRequestPollingContribution extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'sessions.contrib.githubPullRequestPolling';
 
 	/** Per-session pollers, keyed by `session.sessionId`. */
@@ -77,7 +78,7 @@ export class GitHubPullRequestPollingContribution extends Disposable implements 
 		@ISessionsManagementService private readonly _sessionsManagementService: ISessionsManagementService,
 		@ISessionHostService private readonly _sessionHostService: ISessionHostService,
 		@ILogService private readonly _logService: ILogService,
-		@IChangesViewService changesViewService: IChangesViewService,
+		@IChangesViewService changesViewService: IChangesViewService
 	) {
 		super();
 
@@ -93,11 +94,13 @@ export class GitHubPullRequestPollingContribution extends Disposable implements 
 			return session?.resource && !session.isArchived.read(reader) ? session.resource : undefined;
 		});
 
-		this._register(autorun(reader => {
-			if (mainWindowSessionResourceObs.read(reader)) {
-				reader.store.add(this._gitHubService.keepSessionPullRequestCurrent(selectedPullRequest));
-			}
-		}));
+		this._register(
+			autorun(reader => {
+				if (mainWindowSessionResourceObs.read(reader)) {
+					reader.store.add(this._gitHubService.keepSessionPullRequestCurrent(selectedPullRequest));
+				}
+			})
+		);
 
 		this._sessionsManagementService.onDidChangeSessions(this._onDidChangeSessions, this, this._store);
 		this._onDidChangeSessions({ added: this._sessionsManagementService.getSessions(), removed: [], changed: [] });
@@ -120,7 +123,9 @@ export class GitHubPullRequestPollingContribution extends Disposable implements 
 		for (const session of e.removed) {
 			const tracker = this._sessionTrackers.get(session.sessionId);
 			if (tracker && this._hasSamePollingSource(tracker.session, session)) {
-				this._logService.trace(`${TRACE_PREFIX} [PollingContribution] Session ${session.sessionId} removed; disposing its poller (PR model no longer kept warm)`);
+				this._logService.trace(
+					`${TRACE_PREFIX} [PollingContribution] Session ${session.sessionId} removed; disposing its poller (PR model no longer kept warm)`
+				);
 				this._sessionTrackers.deleteAndDispose(session.sessionId);
 			}
 		}
@@ -129,7 +134,9 @@ export class GitHubPullRequestPollingContribution extends Disposable implements 
 		// first thing to check is whether this poller even sees the sessions. A low
 		// tracked count here (e.g. 0/1 while the list shows many) means the sessions
 		// never reach the poller, so their PR models are never kept warm.
-		this._logService.trace(`${TRACE_PREFIX} [PollingContribution] onDidChangeSessions (added ${e.added.length}, changed ${e.changed.length}, removed ${e.removed.length}); now tracking ${this._sessionTrackers.size} session poller(s)`);
+		this._logService.trace(
+			`${TRACE_PREFIX} [PollingContribution] onDidChangeSessions (added ${e.added.length}, changed ${e.changed.length}, removed ${e.removed.length}); now tracking ${this._sessionTrackers.size} session poller(s)`
+		);
 	}
 
 	private _trackSession(session: ISession): void {
@@ -141,15 +148,19 @@ export class GitHubPullRequestPollingContribution extends Disposable implements 
 		if (existing) {
 			this._logService.trace(`${TRACE_PREFIX} [PollingContribution] Session ${session.sessionId} polling source changed; replacing its poller`);
 		}
-		this._logService.trace(`${TRACE_PREFIX} [PollingContribution] Session ${session.sessionId} now tracked; poller will keep its PR model warm once a PR number resolves`);
+		this._logService.trace(
+			`${TRACE_PREFIX} [PollingContribution] Session ${session.sessionId} now tracked; poller will keep its PR model warm once a PR number resolves`
+		);
 		this._sessionTrackers.set(session.sessionId, new SessionPollingTracker(session, this._createSessionPoller(session)));
 	}
 
 	private _hasSamePollingSource(first: ISession, second: ISession): boolean {
-		return isEqual(first.resource, second.resource)
-			&& first.workspace === second.workspace
-			&& first.artifacts === second.artifacts
-			&& first.isArchived === second.isArchived;
+		return (
+			isEqual(first.resource, second.resource) &&
+			first.workspace === second.workspace &&
+			first.artifacts === second.artifacts &&
+			first.isArchived === second.isArchived
+		);
 	}
 
 	/**
@@ -175,33 +186,33 @@ export class GitHubPullRequestPollingContribution extends Disposable implements 
 		// session stuck at e.g. `no-workspace` or `no-pull-request` explains why
 		// its icon never refines. Structural equality still de-dupes these stable
 		// reason objects, so the poller doesn't churn.
-		const pullRequestIdentityObs = derivedOpts<PullRequestIdentityState>(
-			{ owner: this, equalsFn: structuralEquals },
-			reader => {
-				if (session.isArchived.read(reader)) {
-					return { kind: 'archived' };
-				}
+		const pullRequestIdentityObs = derivedOpts<PullRequestIdentityState>({ owner: this, equalsFn: structuralEquals }, reader => {
+			if (session.isArchived.read(reader)) {
+				return { kind: 'archived' };
+			}
 
-				const pullRequests = getSessionGitHubReferences(session, reader).pullRequests.filter(ref => isGitHubReferenceSupported(ref.uri, this._gitHubService.enterpriseHost));
-				if (pullRequests.length === 0) {
-					const workspace = session.workspace.read(reader);
-					if (!workspace) {
-						return { kind: 'no-workspace' };
-					}
-					if (!workspace.folders[0]?.gitRepository) {
-						return { kind: 'no-git-repository' };
-					}
-					return { kind: 'no-pull-request' };
+			const pullRequests = getSessionGitHubReferences(session, reader).pullRequests.filter(ref =>
+				isGitHubReferenceSupported(ref.uri, this._gitHubService.enterpriseHost)
+			);
+			if (pullRequests.length === 0) {
+				const workspace = session.workspace.read(reader);
+				if (!workspace) {
+					return { kind: 'no-workspace' };
 				}
+				if (!workspace.folders[0]?.gitRepository) {
+					return { kind: 'no-git-repository' };
+				}
+				return { kind: 'no-pull-request' };
+			}
 
-				return {
-					kind: 'ok',
-					pullRequests: distinct(
-						pullRequests.map(({ owner, repo, number: prNumber }) => ({ owner, repo, prNumber })),
-						ref => getPullRequestKey(ref.owner, ref.repo, ref.prNumber).toLowerCase(),
-					),
-				};
-			});
+			return {
+				kind: 'ok',
+				pullRequests: distinct(
+					pullRequests.map(({ owner, repo, number: prNumber }) => ({ owner, repo, prNumber })),
+					ref => getPullRequestKey(ref.owner, ref.repo, ref.prNumber).toLowerCase()
+				)
+			};
+		});
 
 		return autorun(reader => {
 			const identity = pullRequestIdentityObs.read(reader);
@@ -209,11 +220,15 @@ export class GitHubPullRequestPollingContribution extends Disposable implements 
 				// Not kept warm. The `reason` disambiguates the four bail-out stages
 				// (previously logged as one generic message), so the log tells us
 				// exactly why a non-active session's PR model is never polled.
-				this._logService.trace(`${TRACE_PREFIX} [PollingContribution] Session ${session.sessionId} has no PR identity yet (reason: ${identity.kind}); NOT keeping a PR model warm. Will re-run reactively if this input changes.`);
+				this._logService.trace(
+					`${TRACE_PREFIX} [PollingContribution] Session ${session.sessionId} has no PR identity yet (reason: ${identity.kind}); NOT keeping a PR model warm. Will re-run reactively if this input changes.`
+				);
 				return;
 			}
 
-			this._logService.trace(`${TRACE_PREFIX} [PollingContribution] Session ${session.sessionId} resolved ${identity.pullRequests.length} PR identities; acquiring models and refreshing`);
+			this._logService.trace(
+				`${TRACE_PREFIX} [PollingContribution] Session ${session.sessionId} resolved ${identity.pullRequests.length} PR identities; acquiring models and refreshing`
+			);
 			for (const pullRequest of identity.pullRequests) {
 				this._pollPullRequest(session, pullRequest, reader);
 			}
@@ -238,56 +253,71 @@ export class GitHubPullRequestPollingContribution extends Disposable implements 
 			const isMerged = prDetails?.state === GitHubPullRequestState.Merged;
 			return !isMerged || this._isShown(session, pollReader);
 		});
-		reader.store.add(autorun(pollReader => {
-			if (!shouldPollObs.read(pollReader)) {
-				this._logService.trace(`${TRACE_PREFIX} [PollingContribution] Session ${session.sessionId} PR ${owner}/${repo}#${prNumber} is merged and not shown; not polling`);
-				return;
-			}
+		reader.store.add(
+			autorun(pollReader => {
+				if (!shouldPollObs.read(pollReader)) {
+					this._logService.trace(
+						`${TRACE_PREFIX} [PollingContribution] Session ${session.sessionId} PR ${owner}/${repo}#${prNumber} is merged and not shown; not polling`
+					);
+					return;
+				}
 
-			this._logService.trace(`${TRACE_PREFIX} [PollingContribution] Session ${session.sessionId} starting PR polling for ${owner}/${repo}#${prNumber}`);
-			pollReader.store.add(model.startPolling());
-		}));
+				this._logService.trace(
+					`${TRACE_PREFIX} [PollingContribution] Session ${session.sessionId} starting PR polling for ${owner}/${repo}#${prNumber}`
+				);
+				pollReader.store.add(model.startPolling());
+			})
+		);
 
 		// Poll CI checks for every open PR so reference hovers can surface the
 		// current status. The icon of a draft whose session no host shows is not
 		// visible, so only refresh it once here and keep polling only while a host
 		// shows its session; a non-draft (or a shown session's draft) polls fully.
 		// Review threads only refine non-draft PR icons.
-		reader.store.add(autorun(statusReader => {
-			const prDetails = model.pullRequest.read(statusReader);
-			if (!prDetails || prDetails.state !== GitHubPullRequestState.Open) {
-				return;
-			}
+		reader.store.add(
+			autorun(statusReader => {
+				const prDetails = model.pullRequest.read(statusReader);
+				if (!prDetails || prDetails.state !== GitHubPullRequestState.Open) {
+					return;
+				}
 
-			this._logService.trace(`${TRACE_PREFIX} [PollingContribution] Session ${session.sessionId} starting CI polling for ${owner}/${repo}#${prNumber}@${prDetails.headSha}`);
+				this._logService.trace(
+					`${TRACE_PREFIX} [PollingContribution] Session ${session.sessionId} starting CI polling for ${owner}/${repo}#${prNumber}@${prDetails.headSha}`
+				);
 
-			const ciModelRef = statusReader.store.add(this._gitHubService.createPullRequestCIModelReference(owner, repo, prNumber, prDetails.headSha));
-			ciModelRef.object.refresh(false, { priority: 'background' });
+				const ciModelRef = statusReader.store.add(this._gitHubService.createPullRequestCIModelReference(owner, repo, prNumber, prDetails.headSha));
+				ciModelRef.object.refresh(false, { priority: 'background' });
 
-			if (prDetails.isDraft) {
-				const shouldPollDraftCiObs = derived(this, pollReader => this._isShown(session, pollReader));
-				statusReader.store.add(autorun(pollReader => {
-					if (!shouldPollDraftCiObs.read(pollReader)) {
-						return;
-					}
-					this._logService.trace(`${TRACE_PREFIX} [PollingContribution] Session ${session.sessionId} shown; refreshing and polling draft CI for ${owner}/${repo}#${prNumber}@${prDetails.headSha}`);
-					ciModelRef.object.refresh(false, { priority: 'visible' });
-					pollReader.store.add(ciModelRef.object.startPolling());
-				}));
-			} else {
-				statusReader.store.add(ciModelRef.object.startPolling());
-			}
+				if (prDetails.isDraft) {
+					const shouldPollDraftCiObs = derived(this, pollReader => this._isShown(session, pollReader));
+					statusReader.store.add(
+						autorun(pollReader => {
+							if (!shouldPollDraftCiObs.read(pollReader)) {
+								return;
+							}
+							this._logService.trace(
+								`${TRACE_PREFIX} [PollingContribution] Session ${session.sessionId} shown; refreshing and polling draft CI for ${owner}/${repo}#${prNumber}@${prDetails.headSha}`
+							);
+							ciModelRef.object.refresh(false, { priority: 'visible' });
+							pollReader.store.add(ciModelRef.object.startPolling());
+						})
+					);
+				} else {
+					statusReader.store.add(ciModelRef.object.startPolling());
+				}
 
-			if (prDetails.isDraft) {
-				return;
-			}
+				if (prDetails.isDraft) {
+					return;
+				}
 
-			this._logService.trace(`${TRACE_PREFIX} [PollingContribution] Session ${session.sessionId} starting review-thread polling for ${owner}/${repo}#${prNumber}`);
-			const reviewThreadsModelRef = statusReader.store.add(this._gitHubService.createPullRequestReviewThreadsModelReference(owner, repo, prNumber));
-			reviewThreadsModelRef.object.refresh(false, { priority: 'background' });
-			statusReader.store.add(reviewThreadsModelRef.object.startPolling());
-		}));
-
+				this._logService.trace(
+					`${TRACE_PREFIX} [PollingContribution] Session ${session.sessionId} starting review-thread polling for ${owner}/${repo}#${prNumber}`
+				);
+				const reviewThreadsModelRef = statusReader.store.add(this._gitHubService.createPullRequestReviewThreadsModelReference(owner, repo, prNumber));
+				reviewThreadsModelRef.object.refresh(false, { priority: 'background' });
+				statusReader.store.add(reviewThreadsModelRef.object.startPolling());
+			})
+		);
 	}
 
 	/** Whether any host, in any window, shows the session. */

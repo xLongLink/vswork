@@ -9,5 +9,5 @@ import { registerColor } from '../../../../../platform/theme/common/colorRegistr
 export const mcpCompatibilityWarningForeground = registerColor(
 	'chat.mcpCompatibilityWarningForeground',
 	{ dark: '#CCA700', light: '#8A6200', hcDark: '#FFFF00', hcLight: '#6F4E00' },
-	localize('mcpCompatibilityWarningForeground', "Foreground color for MCP server compatibility warnings."),
+	localize('mcpCompatibilityWarningForeground', 'Foreground color for MCP server compatibility warnings.')
 );

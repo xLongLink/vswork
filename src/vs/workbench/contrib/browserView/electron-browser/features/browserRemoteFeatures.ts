@@ -13,7 +13,11 @@ import { BrowserEditor, BrowserEditorContribution, BrowserWidgetLocation, IBrows
 import { BrowserRemoteProxyEnabledSettingId, IBrowserViewModel, IBrowserViewWorkbenchService } from '../../common/browserView.js';
 import { IHoverService } from '../../../../../platform/hover/browser/hover.js';
 import { Registry } from '../../../../../platform/registry/common/platform.js';
-import { IConfigurationRegistry, Extensions as ConfigurationExtensions, ConfigurationScope } from '../../../../../platform/configuration/common/configurationRegistry.js';
+import {
+	IConfigurationRegistry,
+	Extensions as ConfigurationExtensions,
+	ConfigurationScope
+} from '../../../../../platform/configuration/common/configurationRegistry.js';
 import { workbenchConfigurationNodeBase } from '../../../../common/configuration.js';
 import product from '../../../../../platform/product/common/product.js';
 import { BrowserViewStorageScope, IBrowserViewNetwork } from '../../../../../platform/browserView/common/browserView.js';
@@ -29,7 +33,7 @@ class BrowserRemoteIndicatorContribution extends BrowserEditorContribution {
 		editor: BrowserEditor,
 		@IHoverService hoverService: IHoverService,
 		@IBrowserViewWorkbenchService private readonly browserViewWorkbenchService: IBrowserViewWorkbenchService,
-		@IAccessibilityService private readonly accessibilityService: IAccessibilityService,
+		@IAccessibilityService private readonly accessibilityService: IAccessibilityService
 	) {
 		super(editor);
 
@@ -39,12 +43,11 @@ class BrowserRemoteIndicatorContribution extends BrowserEditorContribution {
 		const icon = renderIcon(Codicon.remote);
 		this._container.appendChild(icon);
 
-		this._register(hoverService.setupDelayedHover(
-			this._container,
-			() => ({
-				content: this._message,
-			})
-		));
+		this._register(
+			hoverService.setupDelayedHover(this._container, () => ({
+				content: this._message
+			}))
+		);
 
 		this.refresh(null);
 	}
@@ -79,10 +82,10 @@ class BrowserRemoteIndicatorContribution extends BrowserEditorContribution {
 				const { label: host, connected } = this.browserViewWorkbenchService.getNetworkStatus(model.network);
 				if (connected) {
 					isConnected = true;
-					statusMessage = localize('browser.connectedViaHost', "Connected via {0}", host);
+					statusMessage = localize('browser.connectedViaHost', 'Connected via {0}', host);
 				} else {
 					isDisconnected = true;
-					statusMessage = localize('browser.hostDisconnected', "{0} is disconnected. Reload the page after it reconnects.", host);
+					statusMessage = localize('browser.hostDisconnected', '{0} is disconnected. Reload the page after it reconnects.', host);
 				}
 			} else if (network) {
 				isVisible = true;
@@ -91,7 +94,7 @@ class BrowserRemoteIndicatorContribution extends BrowserEditorContribution {
 				statusMessage = fallback.message;
 			} else if (matchesScheme(model.url, Schemas.file) && this.browserViewWorkbenchService.resolveNetwork(model.owner)) {
 				isVisible = true;
-				statusMessage = localize('browser.localFile', "This file is local and served from this machine, not over the remote connection.");
+				statusMessage = localize('browser.localFile', 'This file is local and served from this machine, not over the remote connection.');
 			}
 		}
 
@@ -110,16 +113,30 @@ class BrowserRemoteIndicatorContribution extends BrowserEditorContribution {
 	/** Why a tab opened for a remote network uses the local one. Deliberate choices are not warnings. */
 	private getLocalFallback(model: IBrowserViewModel, network: IBrowserViewNetwork): { message: string; isWarning: boolean } {
 		if (model.url.startsWith('file://')) {
-			return { message: localize('browser.connectedLocally.file', "File URLs are served locally, not over the remote connection."), isWarning: true };
+			return { message: localize('browser.connectedLocally.file', 'File URLs are served locally, not over the remote connection.'), isWarning: true };
 		}
 		const networkStatus = this.browserViewWorkbenchService.getNetworkStatus(network);
 		if (model.storageScope === BrowserViewStorageScope.Global) {
-			return { message: localize('browser.localFallback.global', "Connected locally. Browsers using global storage load pages from your local network, not from {0}.", networkStatus.label), isWarning: false };
+			return {
+				message: localize(
+					'browser.localFallback.global',
+					'Connected locally. Browsers using global storage load pages from your local network, not from {0}.',
+					networkStatus.label
+				),
+				isWarning: false
+			};
 		}
 		if (networkStatus.proxySupported === false) {
-			return { message: localize('browser.localFallback.unsupported', "{0} does not support browser proxying. Pages load from your local network. Update the agent host to reach its network.", networkStatus.label), isWarning: true };
+			return {
+				message: localize(
+					'browser.localFallback.unsupported',
+					'{0} does not support browser proxying. Pages load from your local network. Update the agent host to reach its network.',
+					networkStatus.label
+				),
+				isWarning: true
+			};
 		}
-		return { message: localize('browser.connectedLocally.generic', "Connected locally"), isWarning: false };
+		return { message: localize('browser.connectedLocally.generic', 'Connected locally'), isWarning: false };
 	}
 }
 
@@ -134,8 +151,10 @@ Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Configuration).regis
 			tags: ['experimental'],
 			scope: ConfigurationScope.WINDOW,
 			experiment: { mode: 'startup' },
-			markdownDescription: localize('browser.enableRemoteProxy', "When enabled, browser requests in remote workspaces, and for agent sessions on remote agent hosts, are proxied through the remote connection. This allows web pages to access resources available on the remote host. Browsers using global storage always use the local network."),
+			markdownDescription: localize(
+				'browser.enableRemoteProxy',
+				'When enabled, browser requests in remote workspaces, and for agent sessions on remote agent hosts, are proxied through the remote connection. This allows web pages to access resources available on the remote host. Browsers using global storage always use the local network.'
+			)
 		}
 	}
 });
-

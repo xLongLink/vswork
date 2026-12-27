@@ -9,7 +9,16 @@ import { KeyCode, KeyMod } from '../../base/common/keyCodes.js';
 import * as types from '../../base/common/types.js';
 import { status } from '../../base/browser/ui/aria/aria.js';
 import { ICodeEditor } from './editorBrowser.js';
-import { Command, EditorCommand, ICommandOptions, registerEditorCommand, MultiCommand, UndoCommand, RedoCommand, SelectAllCommand } from './editorExtensions.js';
+import {
+	Command,
+	EditorCommand,
+	ICommandOptions,
+	registerEditorCommand,
+	MultiCommand,
+	UndoCommand,
+	RedoCommand,
+	SelectAllCommand
+} from './editorExtensions.js';
 import { ICodeEditorService } from './services/codeEditorService.js';
 import { ColumnSelection, IColumnSelectResult } from '../common/cursor/cursorColumnSelection.js';
 import { CursorState, EditOperationType, IColumnSelectData, PartialCursorState } from '../common/cursorCommon.js';
@@ -49,7 +58,6 @@ export abstract class CoreEditorCommand<T> extends EditorCommand {
 }
 
 export namespace EditorScroll_ {
-
 	const isEditorScrollArgs = function (arg: unknown): boolean {
 		if (!types.isObject(arg)) {
 			return false;
@@ -111,7 +119,7 @@ export namespace EditorScroll_ {
 							'default': 1
 						},
 						'revealCursor': {
-							'type': 'boolean',
+							'type': 'boolean'
 						}
 					}
 				}
@@ -204,7 +212,7 @@ export namespace EditorScroll_ {
 			unit: unit,
 			value: value,
 			revealCursor: revealCursor,
-			select: (!!args.select)
+			select: !!args.select
 		};
 	}
 
@@ -215,7 +223,6 @@ export namespace EditorScroll_ {
 		revealCursor: boolean;
 		select: boolean;
 	}
-
 
 	export const enum Direction {
 		Up = 1,
@@ -235,7 +242,6 @@ export namespace EditorScroll_ {
 }
 
 export namespace RevealLine_ {
-
 	const isRevealLineArgs = function (arg: unknown): boolean {
 		if (!types.isObject(arg)) {
 			return false;
@@ -272,7 +278,7 @@ export namespace RevealLine_ {
 					'required': ['lineNumber'],
 					'properties': {
 						'lineNumber': {
-							'type': ['number', 'string'],
+							'type': ['number', 'string']
 						},
 						'at': {
 							'type': 'string',
@@ -303,7 +309,6 @@ export namespace RevealLine_ {
 }
 
 abstract class EditorOrNativeTextInputCommand {
-
 	constructor(target: MultiCommand) {
 		// 1. handle case when focus is in editor.
 		target.addImplementation(10000, 'code-editor', (accessor: ServicesAccessor, args: unknown) => {
@@ -366,7 +371,6 @@ export const enum NavigationCommandRevealType {
 }
 
 export namespace CoreNavigationCommands {
-
 	export interface BaseCommandOptions {
 		source?: 'mouse' | 'keyboard' | string;
 	}
@@ -378,7 +382,6 @@ export namespace CoreNavigationCommands {
 	}
 
 	class BaseMoveToCommand extends CoreEditorCommand<MoveCommandOptions> {
-
 		private readonly _inSelectionMode: boolean;
 
 		constructor(opts: ICommandOptions & { inSelectionMode: boolean }) {
@@ -391,30 +394,30 @@ export namespace CoreNavigationCommands {
 				return;
 			}
 			viewModel.model.pushStackElement();
-			const cursorStateChanged = viewModel.setCursorStates(
-				args.source,
-				CursorChangeReason.Explicit,
-				[
-					CursorMoveCommands.moveTo(viewModel, viewModel.getPrimaryCursorState(), this._inSelectionMode, args.position, args.viewPosition)
-				]
-			);
+			const cursorStateChanged = viewModel.setCursorStates(args.source, CursorChangeReason.Explicit, [
+				CursorMoveCommands.moveTo(viewModel, viewModel.getPrimaryCursorState(), this._inSelectionMode, args.position, args.viewPosition)
+			]);
 			if (cursorStateChanged && args.revealType !== NavigationCommandRevealType.None) {
 				viewModel.revealAllCursors(args.source, true, true);
 			}
 		}
 	}
 
-	export const MoveTo: CoreEditorCommand<MoveCommandOptions> = registerEditorCommand(new BaseMoveToCommand({
-		id: '_moveTo',
-		inSelectionMode: false,
-		precondition: undefined
-	}));
+	export const MoveTo: CoreEditorCommand<MoveCommandOptions> = registerEditorCommand(
+		new BaseMoveToCommand({
+			id: '_moveTo',
+			inSelectionMode: false,
+			precondition: undefined
+		})
+	);
 
-	export const MoveToSelect: CoreEditorCommand<MoveCommandOptions> = registerEditorCommand(new BaseMoveToCommand({
-		id: '_moveToSelect',
-		inSelectionMode: true,
-		precondition: undefined
-	}));
+	export const MoveToSelect: CoreEditorCommand<MoveCommandOptions> = registerEditorCommand(
+		new BaseMoveToCommand({
+			id: '_moveToSelect',
+			inSelectionMode: true,
+			precondition: undefined
+		})
+	);
 
 	abstract class ColumnSelectCommand<T extends BaseCommandOptions = BaseCommandOptions> extends CoreEditorCommand<T> {
 		public runCoreEditorCommand(viewModel: IViewModel, args: Partial<T>): void {
@@ -424,7 +427,11 @@ export namespace CoreNavigationCommands {
 				// invalid arguments
 				return;
 			}
-			viewModel.setCursorStates(args.source, CursorChangeReason.Explicit, result.viewStates.map((viewState) => CursorState.fromViewState(viewState)));
+			viewModel.setCursorStates(
+				args.source,
+				CursorChangeReason.Explicit,
+				result.viewStates.map(viewState => CursorState.fromViewState(viewState))
+			);
 			viewModel.setCursorColumnSelectData({
 				isReal: true,
 				fromViewLineNumber: result.fromLineNumber,
@@ -439,8 +446,12 @@ export namespace CoreNavigationCommands {
 			}
 		}
 
-		protected abstract _getColumnSelectResult(viewModel: IViewModel, primary: CursorState, prevColumnSelectData: IColumnSelectData, args: Partial<T>): IColumnSelectResult | null;
-
+		protected abstract _getColumnSelectResult(
+			viewModel: IViewModel,
+			primary: CursorState,
+			prevColumnSelectData: IColumnSelectData,
+			args: Partial<T>
+		): IColumnSelectResult | null;
 	}
 
 	export interface ColumnSelectCommandOptions extends BaseCommandOptions {
@@ -450,68 +461,98 @@ export namespace CoreNavigationCommands {
 		doColumnSelect: boolean;
 	}
 
-	export const ColumnSelect: CoreEditorCommand<ColumnSelectCommandOptions> = registerEditorCommand(new class extends ColumnSelectCommand<ColumnSelectCommandOptions> {
-		constructor() {
-			super({
-				id: 'columnSelect',
-				precondition: undefined
-			});
-		}
-
-		protected _getColumnSelectResult(viewModel: IViewModel, primary: CursorState, prevColumnSelectData: IColumnSelectData, args: Partial<ColumnSelectCommandOptions>): IColumnSelectResult | null {
-			if (typeof args.position === 'undefined' || typeof args.viewPosition === 'undefined' || typeof args.mouseColumn === 'undefined') {
-				return null;
+	export const ColumnSelect: CoreEditorCommand<ColumnSelectCommandOptions> = registerEditorCommand(
+		new (class extends ColumnSelectCommand<ColumnSelectCommandOptions> {
+			constructor() {
+				super({
+					id: 'columnSelect',
+					precondition: undefined
+				});
 			}
-			// validate `args`
-			const validatedPosition = viewModel.model.validatePosition(args.position);
-			const validatedViewPosition = viewModel.coordinatesConverter.validateViewPosition(new Position(args.viewPosition.lineNumber, args.viewPosition.column), validatedPosition);
 
-			const fromViewLineNumber = args.doColumnSelect ? prevColumnSelectData.fromViewLineNumber : validatedViewPosition.lineNumber;
-			const fromViewVisualColumn = args.doColumnSelect ? prevColumnSelectData.fromViewVisualColumn : args.mouseColumn - 1;
-			return ColumnSelection.columnSelect(viewModel.cursorConfig, viewModel, fromViewLineNumber, fromViewVisualColumn, validatedViewPosition.lineNumber, args.mouseColumn - 1);
-		}
-	});
-
-	export const CursorColumnSelectLeft: CoreEditorCommand<BaseCommandOptions> = registerEditorCommand(new class extends ColumnSelectCommand {
-		constructor() {
-			super({
-				id: 'cursorColumnSelectLeft',
-				precondition: undefined,
-				kbOpts: {
-					weight: CORE_WEIGHT,
-					kbExpr: EditorContextKeys.textInputFocus,
-					primary: KeyMod.CtrlCmd | KeyMod.Shift | KeyMod.Alt | KeyCode.LeftArrow,
-					linux: { primary: 0 }
+			protected _getColumnSelectResult(
+				viewModel: IViewModel,
+				primary: CursorState,
+				prevColumnSelectData: IColumnSelectData,
+				args: Partial<ColumnSelectCommandOptions>
+			): IColumnSelectResult | null {
+				if (typeof args.position === 'undefined' || typeof args.viewPosition === 'undefined' || typeof args.mouseColumn === 'undefined') {
+					return null;
 				}
-			});
-		}
+				// validate `args`
+				const validatedPosition = viewModel.model.validatePosition(args.position);
+				const validatedViewPosition = viewModel.coordinatesConverter.validateViewPosition(
+					new Position(args.viewPosition.lineNumber, args.viewPosition.column),
+					validatedPosition
+				);
 
-		protected _getColumnSelectResult(viewModel: IViewModel, primary: CursorState, prevColumnSelectData: IColumnSelectData, args: Partial<BaseCommandOptions>): IColumnSelectResult {
-			return ColumnSelection.columnSelectLeft(viewModel.cursorConfig, viewModel, prevColumnSelectData);
-		}
-	});
+				const fromViewLineNumber = args.doColumnSelect ? prevColumnSelectData.fromViewLineNumber : validatedViewPosition.lineNumber;
+				const fromViewVisualColumn = args.doColumnSelect ? prevColumnSelectData.fromViewVisualColumn : args.mouseColumn - 1;
+				return ColumnSelection.columnSelect(
+					viewModel.cursorConfig,
+					viewModel,
+					fromViewLineNumber,
+					fromViewVisualColumn,
+					validatedViewPosition.lineNumber,
+					args.mouseColumn - 1
+				);
+			}
+		})()
+	);
 
-	export const CursorColumnSelectRight: CoreEditorCommand<BaseCommandOptions> = registerEditorCommand(new class extends ColumnSelectCommand {
-		constructor() {
-			super({
-				id: 'cursorColumnSelectRight',
-				precondition: undefined,
-				kbOpts: {
-					weight: CORE_WEIGHT,
-					kbExpr: EditorContextKeys.textInputFocus,
-					primary: KeyMod.CtrlCmd | KeyMod.Shift | KeyMod.Alt | KeyCode.RightArrow,
-					linux: { primary: 0 }
-				}
-			});
-		}
+	export const CursorColumnSelectLeft: CoreEditorCommand<BaseCommandOptions> = registerEditorCommand(
+		new (class extends ColumnSelectCommand {
+			constructor() {
+				super({
+					id: 'cursorColumnSelectLeft',
+					precondition: undefined,
+					kbOpts: {
+						weight: CORE_WEIGHT,
+						kbExpr: EditorContextKeys.textInputFocus,
+						primary: KeyMod.CtrlCmd | KeyMod.Shift | KeyMod.Alt | KeyCode.LeftArrow,
+						linux: { primary: 0 }
+					}
+				});
+			}
 
-		protected _getColumnSelectResult(viewModel: IViewModel, primary: CursorState, prevColumnSelectData: IColumnSelectData, args: Partial<BaseCommandOptions>): IColumnSelectResult {
-			return ColumnSelection.columnSelectRight(viewModel.cursorConfig, viewModel, prevColumnSelectData);
-		}
-	});
+			protected _getColumnSelectResult(
+				viewModel: IViewModel,
+				primary: CursorState,
+				prevColumnSelectData: IColumnSelectData,
+				args: Partial<BaseCommandOptions>
+			): IColumnSelectResult {
+				return ColumnSelection.columnSelectLeft(viewModel.cursorConfig, viewModel, prevColumnSelectData);
+			}
+		})()
+	);
+
+	export const CursorColumnSelectRight: CoreEditorCommand<BaseCommandOptions> = registerEditorCommand(
+		new (class extends ColumnSelectCommand {
+			constructor() {
+				super({
+					id: 'cursorColumnSelectRight',
+					precondition: undefined,
+					kbOpts: {
+						weight: CORE_WEIGHT,
+						kbExpr: EditorContextKeys.textInputFocus,
+						primary: KeyMod.CtrlCmd | KeyMod.Shift | KeyMod.Alt | KeyCode.RightArrow,
+						linux: { primary: 0 }
+					}
+				});
+			}
+
+			protected _getColumnSelectResult(
+				viewModel: IViewModel,
+				primary: CursorState,
+				prevColumnSelectData: IColumnSelectData,
+				args: Partial<BaseCommandOptions>
+			): IColumnSelectResult {
+				return ColumnSelection.columnSelectRight(viewModel.cursorConfig, viewModel, prevColumnSelectData);
+			}
+		})()
+	);
 
 	class ColumnSelectUpCommand extends ColumnSelectCommand {
-
 		private readonly _isPaged: boolean;
 
 		constructor(opts: ICommandOptions & { isPaged: boolean }) {
@@ -519,37 +560,45 @@ export namespace CoreNavigationCommands {
 			this._isPaged = opts.isPaged;
 		}
 
-		protected _getColumnSelectResult(viewModel: IViewModel, primary: CursorState, prevColumnSelectData: IColumnSelectData, args: Partial<BaseCommandOptions>): IColumnSelectResult {
+		protected _getColumnSelectResult(
+			viewModel: IViewModel,
+			primary: CursorState,
+			prevColumnSelectData: IColumnSelectData,
+			args: Partial<BaseCommandOptions>
+		): IColumnSelectResult {
 			return ColumnSelection.columnSelectUp(viewModel.cursorConfig, viewModel, prevColumnSelectData, this._isPaged);
 		}
 	}
 
-	export const CursorColumnSelectUp: CoreEditorCommand<BaseCommandOptions> = registerEditorCommand(new ColumnSelectUpCommand({
-		isPaged: false,
-		id: 'cursorColumnSelectUp',
-		precondition: undefined,
-		kbOpts: {
-			weight: CORE_WEIGHT,
-			kbExpr: EditorContextKeys.textInputFocus,
-			primary: KeyMod.CtrlCmd | KeyMod.Shift | KeyMod.Alt | KeyCode.UpArrow,
-			linux: { primary: 0 }
-		}
-	}));
+	export const CursorColumnSelectUp: CoreEditorCommand<BaseCommandOptions> = registerEditorCommand(
+		new ColumnSelectUpCommand({
+			isPaged: false,
+			id: 'cursorColumnSelectUp',
+			precondition: undefined,
+			kbOpts: {
+				weight: CORE_WEIGHT,
+				kbExpr: EditorContextKeys.textInputFocus,
+				primary: KeyMod.CtrlCmd | KeyMod.Shift | KeyMod.Alt | KeyCode.UpArrow,
+				linux: { primary: 0 }
+			}
+		})
+	);
 
-	export const CursorColumnSelectPageUp: CoreEditorCommand<BaseCommandOptions> = registerEditorCommand(new ColumnSelectUpCommand({
-		isPaged: true,
-		id: 'cursorColumnSelectPageUp',
-		precondition: undefined,
-		kbOpts: {
-			weight: CORE_WEIGHT,
-			kbExpr: EditorContextKeys.textInputFocus,
-			primary: KeyMod.CtrlCmd | KeyMod.Shift | KeyMod.Alt | KeyCode.PageUp,
-			linux: { primary: 0 }
-		}
-	}));
+	export const CursorColumnSelectPageUp: CoreEditorCommand<BaseCommandOptions> = registerEditorCommand(
+		new ColumnSelectUpCommand({
+			isPaged: true,
+			id: 'cursorColumnSelectPageUp',
+			precondition: undefined,
+			kbOpts: {
+				weight: CORE_WEIGHT,
+				kbExpr: EditorContextKeys.textInputFocus,
+				primary: KeyMod.CtrlCmd | KeyMod.Shift | KeyMod.Alt | KeyCode.PageUp,
+				linux: { primary: 0 }
+			}
+		})
+	);
 
 	class ColumnSelectDownCommand extends ColumnSelectCommand {
-
 		private readonly _isPaged: boolean;
 
 		constructor(opts: ICommandOptions & { isPaged: boolean }) {
@@ -557,34 +606,43 @@ export namespace CoreNavigationCommands {
 			this._isPaged = opts.isPaged;
 		}
 
-		protected _getColumnSelectResult(viewModel: IViewModel, primary: CursorState, prevColumnSelectData: IColumnSelectData, args: Partial<BaseCommandOptions>): IColumnSelectResult {
+		protected _getColumnSelectResult(
+			viewModel: IViewModel,
+			primary: CursorState,
+			prevColumnSelectData: IColumnSelectData,
+			args: Partial<BaseCommandOptions>
+		): IColumnSelectResult {
 			return ColumnSelection.columnSelectDown(viewModel.cursorConfig, viewModel, prevColumnSelectData, this._isPaged);
 		}
 	}
 
-	export const CursorColumnSelectDown: CoreEditorCommand<BaseCommandOptions> = registerEditorCommand(new ColumnSelectDownCommand({
-		isPaged: false,
-		id: 'cursorColumnSelectDown',
-		precondition: undefined,
-		kbOpts: {
-			weight: CORE_WEIGHT,
-			kbExpr: EditorContextKeys.textInputFocus,
-			primary: KeyMod.CtrlCmd | KeyMod.Shift | KeyMod.Alt | KeyCode.DownArrow,
-			linux: { primary: 0 }
-		}
-	}));
+	export const CursorColumnSelectDown: CoreEditorCommand<BaseCommandOptions> = registerEditorCommand(
+		new ColumnSelectDownCommand({
+			isPaged: false,
+			id: 'cursorColumnSelectDown',
+			precondition: undefined,
+			kbOpts: {
+				weight: CORE_WEIGHT,
+				kbExpr: EditorContextKeys.textInputFocus,
+				primary: KeyMod.CtrlCmd | KeyMod.Shift | KeyMod.Alt | KeyCode.DownArrow,
+				linux: { primary: 0 }
+			}
+		})
+	);
 
-	export const CursorColumnSelectPageDown: CoreEditorCommand<BaseCommandOptions> = registerEditorCommand(new ColumnSelectDownCommand({
-		isPaged: true,
-		id: 'cursorColumnSelectPageDown',
-		precondition: undefined,
-		kbOpts: {
-			weight: CORE_WEIGHT,
-			kbExpr: EditorContextKeys.textInputFocus,
-			primary: KeyMod.CtrlCmd | KeyMod.Shift | KeyMod.Alt | KeyCode.PageDown,
-			linux: { primary: 0 }
-		}
-	}));
+	export const CursorColumnSelectPageDown: CoreEditorCommand<BaseCommandOptions> = registerEditorCommand(
+		new ColumnSelectDownCommand({
+			isPaged: true,
+			id: 'cursorColumnSelectPageDown',
+			precondition: undefined,
+			kbOpts: {
+				weight: CORE_WEIGHT,
+				kbExpr: EditorContextKeys.textInputFocus,
+				primary: KeyMod.CtrlCmd | KeyMod.Shift | KeyMod.Alt | KeyCode.PageDown,
+				linux: { primary: 0 }
+			}
+		})
+	);
 
 	export class CursorMoveImpl extends CoreEditorCommand<CursorMove_.RawArguments> {
 		constructor() {
@@ -609,11 +667,7 @@ export namespace CoreNavigationCommands {
 			const effectiveSource = args.noHistory ? TextEditorSelectionSource.PROGRAMMATIC : source;
 
 			viewModel.model.pushStackElement();
-			viewModel.setCursorStates(
-				effectiveSource,
-				CursorChangeReason.Explicit,
-				CursorMoveImpl._move(viewModel, viewModel.getCursorStates(), args)
-			);
+			viewModel.setCursorStates(effectiveSource, CursorChangeReason.Explicit, CursorMoveImpl._move(viewModel, viewModel.getCursorStates(), args));
 			viewModel.revealAllCursors(effectiveSource, true);
 		}
 
@@ -657,7 +711,6 @@ export namespace CoreNavigationCommands {
 	}
 
 	class CursorMoveBasedCommand extends CoreEditorCommand<CursorMoveCommandOptions> {
-
 		private readonly _staticArgs: CursorMove_.SimpleMoveArguments;
 
 		constructor(opts: ICommandOptions & { args: CursorMove_.SimpleMoveArguments }) {
@@ -687,303 +740,318 @@ export namespace CoreNavigationCommands {
 		}
 	}
 
-	export const CursorLeft: CoreEditorCommand<CursorMoveCommandOptions> = registerEditorCommand(new CursorMoveBasedCommand({
-		args: {
-			direction: CursorMove_.Direction.Left,
-			unit: CursorMove_.Unit.None,
-			select: false,
-			value: 1
-		},
-		id: 'cursorLeft',
-		precondition: undefined,
-		kbOpts: {
-			weight: CORE_WEIGHT,
-			kbExpr: EditorContextKeys.textInputFocus,
-			primary: KeyCode.LeftArrow,
-			mac: { primary: KeyCode.LeftArrow, secondary: [KeyMod.WinCtrl | KeyCode.KeyB] }
-		}
-	}));
+	export const CursorLeft: CoreEditorCommand<CursorMoveCommandOptions> = registerEditorCommand(
+		new CursorMoveBasedCommand({
+			args: {
+				direction: CursorMove_.Direction.Left,
+				unit: CursorMove_.Unit.None,
+				select: false,
+				value: 1
+			},
+			id: 'cursorLeft',
+			precondition: undefined,
+			kbOpts: {
+				weight: CORE_WEIGHT,
+				kbExpr: EditorContextKeys.textInputFocus,
+				primary: KeyCode.LeftArrow,
+				mac: { primary: KeyCode.LeftArrow, secondary: [KeyMod.WinCtrl | KeyCode.KeyB] }
+			}
+		})
+	);
 
-	export const CursorLeftSelect: CoreEditorCommand<CursorMoveCommandOptions> = registerEditorCommand(new CursorMoveBasedCommand({
-		args: {
-			direction: CursorMove_.Direction.Left,
-			unit: CursorMove_.Unit.None,
-			select: true,
-			value: 1
-		},
-		id: 'cursorLeftSelect',
-		precondition: undefined,
-		kbOpts: {
-			weight: CORE_WEIGHT,
-			kbExpr: EditorContextKeys.textInputFocus,
-			primary: KeyMod.Shift | KeyCode.LeftArrow
-		}
-	}));
+	export const CursorLeftSelect: CoreEditorCommand<CursorMoveCommandOptions> = registerEditorCommand(
+		new CursorMoveBasedCommand({
+			args: {
+				direction: CursorMove_.Direction.Left,
+				unit: CursorMove_.Unit.None,
+				select: true,
+				value: 1
+			},
+			id: 'cursorLeftSelect',
+			precondition: undefined,
+			kbOpts: {
+				weight: CORE_WEIGHT,
+				kbExpr: EditorContextKeys.textInputFocus,
+				primary: KeyMod.Shift | KeyCode.LeftArrow
+			}
+		})
+	);
 
-	export const CursorRight: CoreEditorCommand<CursorMoveCommandOptions> = registerEditorCommand(new CursorMoveBasedCommand({
-		args: {
-			direction: CursorMove_.Direction.Right,
-			unit: CursorMove_.Unit.None,
-			select: false,
-			value: 1
-		},
-		id: 'cursorRight',
-		precondition: undefined,
-		kbOpts: {
-			weight: CORE_WEIGHT,
-			kbExpr: EditorContextKeys.textInputFocus,
-			primary: KeyCode.RightArrow,
-			mac: { primary: KeyCode.RightArrow, secondary: [KeyMod.WinCtrl | KeyCode.KeyF] }
-		}
-	}));
+	export const CursorRight: CoreEditorCommand<CursorMoveCommandOptions> = registerEditorCommand(
+		new CursorMoveBasedCommand({
+			args: {
+				direction: CursorMove_.Direction.Right,
+				unit: CursorMove_.Unit.None,
+				select: false,
+				value: 1
+			},
+			id: 'cursorRight',
+			precondition: undefined,
+			kbOpts: {
+				weight: CORE_WEIGHT,
+				kbExpr: EditorContextKeys.textInputFocus,
+				primary: KeyCode.RightArrow,
+				mac: { primary: KeyCode.RightArrow, secondary: [KeyMod.WinCtrl | KeyCode.KeyF] }
+			}
+		})
+	);
 
-	export const CursorRightSelect: CoreEditorCommand<CursorMoveCommandOptions> = registerEditorCommand(new CursorMoveBasedCommand({
-		args: {
-			direction: CursorMove_.Direction.Right,
-			unit: CursorMove_.Unit.None,
-			select: true,
-			value: 1
-		},
-		id: 'cursorRightSelect',
-		precondition: undefined,
-		kbOpts: {
-			weight: CORE_WEIGHT,
-			kbExpr: EditorContextKeys.textInputFocus,
-			primary: KeyMod.Shift | KeyCode.RightArrow
-		}
-	}));
+	export const CursorRightSelect: CoreEditorCommand<CursorMoveCommandOptions> = registerEditorCommand(
+		new CursorMoveBasedCommand({
+			args: {
+				direction: CursorMove_.Direction.Right,
+				unit: CursorMove_.Unit.None,
+				select: true,
+				value: 1
+			},
+			id: 'cursorRightSelect',
+			precondition: undefined,
+			kbOpts: {
+				weight: CORE_WEIGHT,
+				kbExpr: EditorContextKeys.textInputFocus,
+				primary: KeyMod.Shift | KeyCode.RightArrow
+			}
+		})
+	);
 
-	export const CursorUp: CoreEditorCommand<CursorMoveCommandOptions> = registerEditorCommand(new CursorMoveBasedCommand({
-		args: {
-			direction: CursorMove_.Direction.Up,
-			unit: CursorMove_.Unit.WrappedLine,
-			select: false,
-			value: 1
-		},
-		id: 'cursorUp',
-		precondition: undefined,
-		kbOpts: {
-			weight: CORE_WEIGHT,
-			kbExpr: EditorContextKeys.textInputFocus,
-			primary: KeyCode.UpArrow,
-			mac: { primary: KeyCode.UpArrow, secondary: [KeyMod.WinCtrl | KeyCode.KeyP] }
-		}
-	}));
+	export const CursorUp: CoreEditorCommand<CursorMoveCommandOptions> = registerEditorCommand(
+		new CursorMoveBasedCommand({
+			args: {
+				direction: CursorMove_.Direction.Up,
+				unit: CursorMove_.Unit.WrappedLine,
+				select: false,
+				value: 1
+			},
+			id: 'cursorUp',
+			precondition: undefined,
+			kbOpts: {
+				weight: CORE_WEIGHT,
+				kbExpr: EditorContextKeys.textInputFocus,
+				primary: KeyCode.UpArrow,
+				mac: { primary: KeyCode.UpArrow, secondary: [KeyMod.WinCtrl | KeyCode.KeyP] }
+			}
+		})
+	);
 
-	export const CursorUpSelect: CoreEditorCommand<CursorMoveCommandOptions> = registerEditorCommand(new CursorMoveBasedCommand({
-		args: {
-			direction: CursorMove_.Direction.Up,
-			unit: CursorMove_.Unit.WrappedLine,
-			select: true,
-			value: 1
-		},
-		id: 'cursorUpSelect',
-		precondition: undefined,
-		kbOpts: {
-			weight: CORE_WEIGHT,
-			kbExpr: EditorContextKeys.textInputFocus,
-			primary: KeyMod.Shift | KeyCode.UpArrow,
-			secondary: [KeyMod.CtrlCmd | KeyMod.Shift | KeyCode.UpArrow],
-			mac: { primary: KeyMod.Shift | KeyCode.UpArrow },
-			linux: { primary: KeyMod.Shift | KeyCode.UpArrow }
-		}
-	}));
+	export const CursorUpSelect: CoreEditorCommand<CursorMoveCommandOptions> = registerEditorCommand(
+		new CursorMoveBasedCommand({
+			args: {
+				direction: CursorMove_.Direction.Up,
+				unit: CursorMove_.Unit.WrappedLine,
+				select: true,
+				value: 1
+			},
+			id: 'cursorUpSelect',
+			precondition: undefined,
+			kbOpts: {
+				weight: CORE_WEIGHT,
+				kbExpr: EditorContextKeys.textInputFocus,
+				primary: KeyMod.Shift | KeyCode.UpArrow,
+				secondary: [KeyMod.CtrlCmd | KeyMod.Shift | KeyCode.UpArrow],
+				mac: { primary: KeyMod.Shift | KeyCode.UpArrow },
+				linux: { primary: KeyMod.Shift | KeyCode.UpArrow }
+			}
+		})
+	);
 
-	export const CursorPageUp: CoreEditorCommand<CursorMoveCommandOptions> = registerEditorCommand(new CursorMoveBasedCommand({
-		args: {
-			direction: CursorMove_.Direction.Up,
-			unit: CursorMove_.Unit.WrappedLine,
-			select: false,
-			value: Constants.PAGE_SIZE_MARKER
-		},
-		id: 'cursorPageUp',
-		precondition: undefined,
-		kbOpts: {
-			weight: CORE_WEIGHT,
-			kbExpr: EditorContextKeys.textInputFocus,
-			primary: KeyCode.PageUp
-		}
-	}));
+	export const CursorPageUp: CoreEditorCommand<CursorMoveCommandOptions> = registerEditorCommand(
+		new CursorMoveBasedCommand({
+			args: {
+				direction: CursorMove_.Direction.Up,
+				unit: CursorMove_.Unit.WrappedLine,
+				select: false,
+				value: Constants.PAGE_SIZE_MARKER
+			},
+			id: 'cursorPageUp',
+			precondition: undefined,
+			kbOpts: {
+				weight: CORE_WEIGHT,
+				kbExpr: EditorContextKeys.textInputFocus,
+				primary: KeyCode.PageUp
+			}
+		})
+	);
 
-	export const CursorPageUpSelect: CoreEditorCommand<CursorMoveCommandOptions> = registerEditorCommand(new CursorMoveBasedCommand({
-		args: {
-			direction: CursorMove_.Direction.Up,
-			unit: CursorMove_.Unit.WrappedLine,
-			select: true,
-			value: Constants.PAGE_SIZE_MARKER
-		},
-		id: 'cursorPageUpSelect',
-		precondition: undefined,
-		kbOpts: {
-			weight: CORE_WEIGHT,
-			kbExpr: EditorContextKeys.textInputFocus,
-			primary: KeyMod.Shift | KeyCode.PageUp
-		}
-	}));
+	export const CursorPageUpSelect: CoreEditorCommand<CursorMoveCommandOptions> = registerEditorCommand(
+		new CursorMoveBasedCommand({
+			args: {
+				direction: CursorMove_.Direction.Up,
+				unit: CursorMove_.Unit.WrappedLine,
+				select: true,
+				value: Constants.PAGE_SIZE_MARKER
+			},
+			id: 'cursorPageUpSelect',
+			precondition: undefined,
+			kbOpts: {
+				weight: CORE_WEIGHT,
+				kbExpr: EditorContextKeys.textInputFocus,
+				primary: KeyMod.Shift | KeyCode.PageUp
+			}
+		})
+	);
 
-	export const CursorDown: CoreEditorCommand<CursorMoveCommandOptions> = registerEditorCommand(new CursorMoveBasedCommand({
-		args: {
-			direction: CursorMove_.Direction.Down,
-			unit: CursorMove_.Unit.WrappedLine,
-			select: false,
-			value: 1
-		},
-		id: 'cursorDown',
-		precondition: undefined,
-		kbOpts: {
-			weight: CORE_WEIGHT,
-			kbExpr: EditorContextKeys.textInputFocus,
-			primary: KeyCode.DownArrow,
-			mac: { primary: KeyCode.DownArrow, secondary: [KeyMod.WinCtrl | KeyCode.KeyN] }
-		}
-	}));
+	export const CursorDown: CoreEditorCommand<CursorMoveCommandOptions> = registerEditorCommand(
+		new CursorMoveBasedCommand({
+			args: {
+				direction: CursorMove_.Direction.Down,
+				unit: CursorMove_.Unit.WrappedLine,
+				select: false,
+				value: 1
+			},
+			id: 'cursorDown',
+			precondition: undefined,
+			kbOpts: {
+				weight: CORE_WEIGHT,
+				kbExpr: EditorContextKeys.textInputFocus,
+				primary: KeyCode.DownArrow,
+				mac: { primary: KeyCode.DownArrow, secondary: [KeyMod.WinCtrl | KeyCode.KeyN] }
+			}
+		})
+	);
 
-	export const CursorDownSelect: CoreEditorCommand<CursorMoveCommandOptions> = registerEditorCommand(new CursorMoveBasedCommand({
-		args: {
-			direction: CursorMove_.Direction.Down,
-			unit: CursorMove_.Unit.WrappedLine,
-			select: true,
-			value: 1
-		},
-		id: 'cursorDownSelect',
-		precondition: undefined,
-		kbOpts: {
-			weight: CORE_WEIGHT,
-			kbExpr: EditorContextKeys.textInputFocus,
-			primary: KeyMod.Shift | KeyCode.DownArrow,
-			secondary: [KeyMod.CtrlCmd | KeyMod.Shift | KeyCode.DownArrow],
-			mac: { primary: KeyMod.Shift | KeyCode.DownArrow },
-			linux: { primary: KeyMod.Shift | KeyCode.DownArrow }
-		}
-	}));
+	export const CursorDownSelect: CoreEditorCommand<CursorMoveCommandOptions> = registerEditorCommand(
+		new CursorMoveBasedCommand({
+			args: {
+				direction: CursorMove_.Direction.Down,
+				unit: CursorMove_.Unit.WrappedLine,
+				select: true,
+				value: 1
+			},
+			id: 'cursorDownSelect',
+			precondition: undefined,
+			kbOpts: {
+				weight: CORE_WEIGHT,
+				kbExpr: EditorContextKeys.textInputFocus,
+				primary: KeyMod.Shift | KeyCode.DownArrow,
+				secondary: [KeyMod.CtrlCmd | KeyMod.Shift | KeyCode.DownArrow],
+				mac: { primary: KeyMod.Shift | KeyCode.DownArrow },
+				linux: { primary: KeyMod.Shift | KeyCode.DownArrow }
+			}
+		})
+	);
 
-	export const CursorPageDown: CoreEditorCommand<CursorMoveCommandOptions> = registerEditorCommand(new CursorMoveBasedCommand({
-		args: {
-			direction: CursorMove_.Direction.Down,
-			unit: CursorMove_.Unit.WrappedLine,
-			select: false,
-			value: Constants.PAGE_SIZE_MARKER
-		},
-		id: 'cursorPageDown',
-		precondition: undefined,
-		kbOpts: {
-			weight: CORE_WEIGHT,
-			kbExpr: EditorContextKeys.textInputFocus,
-			primary: KeyCode.PageDown
-		}
-	}));
+	export const CursorPageDown: CoreEditorCommand<CursorMoveCommandOptions> = registerEditorCommand(
+		new CursorMoveBasedCommand({
+			args: {
+				direction: CursorMove_.Direction.Down,
+				unit: CursorMove_.Unit.WrappedLine,
+				select: false,
+				value: Constants.PAGE_SIZE_MARKER
+			},
+			id: 'cursorPageDown',
+			precondition: undefined,
+			kbOpts: {
+				weight: CORE_WEIGHT,
+				kbExpr: EditorContextKeys.textInputFocus,
+				primary: KeyCode.PageDown
+			}
+		})
+	);
 
-	export const CursorPageDownSelect: CoreEditorCommand<CursorMoveCommandOptions> = registerEditorCommand(new CursorMoveBasedCommand({
-		args: {
-			direction: CursorMove_.Direction.Down,
-			unit: CursorMove_.Unit.WrappedLine,
-			select: true,
-			value: Constants.PAGE_SIZE_MARKER
-		},
-		id: 'cursorPageDownSelect',
-		precondition: undefined,
-		kbOpts: {
-			weight: CORE_WEIGHT,
-			kbExpr: EditorContextKeys.textInputFocus,
-			primary: KeyMod.Shift | KeyCode.PageDown
-		}
-	}));
+	export const CursorPageDownSelect: CoreEditorCommand<CursorMoveCommandOptions> = registerEditorCommand(
+		new CursorMoveBasedCommand({
+			args: {
+				direction: CursorMove_.Direction.Down,
+				unit: CursorMove_.Unit.WrappedLine,
+				select: true,
+				value: Constants.PAGE_SIZE_MARKER
+			},
+			id: 'cursorPageDownSelect',
+			precondition: undefined,
+			kbOpts: {
+				weight: CORE_WEIGHT,
+				kbExpr: EditorContextKeys.textInputFocus,
+				primary: KeyMod.Shift | KeyCode.PageDown
+			}
+		})
+	);
 
 	export interface CreateCursorCommandOptions extends MoveCommandOptions {
 		wholeLine?: boolean;
 	}
 
-	export const CreateCursor: CoreEditorCommand<CreateCursorCommandOptions> = registerEditorCommand(new class extends CoreEditorCommand<CreateCursorCommandOptions> {
-		constructor() {
-			super({
-				id: 'createCursor',
-				precondition: undefined
-			});
-		}
-
-		public runCoreEditorCommand(viewModel: IViewModel, args: Partial<CreateCursorCommandOptions>): void {
-			if (!args.position) {
-				return;
-			}
-			let newState: PartialCursorState;
-			if (args.wholeLine) {
-				newState = CursorMoveCommands.line(viewModel, viewModel.getPrimaryCursorState(), false, args.position, args.viewPosition);
-			} else {
-				newState = CursorMoveCommands.moveTo(viewModel, viewModel.getPrimaryCursorState(), false, args.position, args.viewPosition);
+	export const CreateCursor: CoreEditorCommand<CreateCursorCommandOptions> = registerEditorCommand(
+		new (class extends CoreEditorCommand<CreateCursorCommandOptions> {
+			constructor() {
+				super({
+					id: 'createCursor',
+					precondition: undefined
+				});
 			}
 
-			const states: PartialCursorState[] = viewModel.getCursorStates();
-
-			// Check if we should remove a cursor (sort of like a toggle)
-			if (states.length > 1) {
-				const newModelPosition = (newState.modelState ? newState.modelState.position : null);
-				const newViewPosition = (newState.viewState ? newState.viewState.position : null);
-
-				for (let i = 0, len = states.length; i < len; i++) {
-					const state = states[i];
-
-					if (newModelPosition && !state.modelState!.selection.containsPosition(newModelPosition)) {
-						continue;
-					}
-
-					if (newViewPosition && !state.viewState!.selection.containsPosition(newViewPosition)) {
-						continue;
-					}
-
-					// => Remove the cursor
-					states.splice(i, 1);
-
-					viewModel.model.pushStackElement();
-					viewModel.setCursorStates(
-						args.source,
-						CursorChangeReason.Explicit,
-						states
-					);
+			public runCoreEditorCommand(viewModel: IViewModel, args: Partial<CreateCursorCommandOptions>): void {
+				if (!args.position) {
 					return;
 				}
+				let newState: PartialCursorState;
+				if (args.wholeLine) {
+					newState = CursorMoveCommands.line(viewModel, viewModel.getPrimaryCursorState(), false, args.position, args.viewPosition);
+				} else {
+					newState = CursorMoveCommands.moveTo(viewModel, viewModel.getPrimaryCursorState(), false, args.position, args.viewPosition);
+				}
+
+				const states: PartialCursorState[] = viewModel.getCursorStates();
+
+				// Check if we should remove a cursor (sort of like a toggle)
+				if (states.length > 1) {
+					const newModelPosition = newState.modelState ? newState.modelState.position : null;
+					const newViewPosition = newState.viewState ? newState.viewState.position : null;
+
+					for (let i = 0, len = states.length; i < len; i++) {
+						const state = states[i];
+
+						if (newModelPosition && !state.modelState!.selection.containsPosition(newModelPosition)) {
+							continue;
+						}
+
+						if (newViewPosition && !state.viewState!.selection.containsPosition(newViewPosition)) {
+							continue;
+						}
+
+						// => Remove the cursor
+						states.splice(i, 1);
+
+						viewModel.model.pushStackElement();
+						viewModel.setCursorStates(args.source, CursorChangeReason.Explicit, states);
+						return;
+					}
+				}
+
+				// => Add the new cursor
+				states.push(newState);
+
+				viewModel.model.pushStackElement();
+				viewModel.setCursorStates(args.source, CursorChangeReason.Explicit, states);
+			}
+		})()
+	);
+
+	export const LastCursorMoveToSelect: CoreEditorCommand<MoveCommandOptions> = registerEditorCommand(
+		new (class extends CoreEditorCommand<MoveCommandOptions> {
+			constructor() {
+				super({
+					id: '_lastCursorMoveToSelect',
+					precondition: undefined
+				});
 			}
 
-			// => Add the new cursor
-			states.push(newState);
+			public runCoreEditorCommand(viewModel: IViewModel, args: Partial<MoveCommandOptions>): void {
+				if (!args.position) {
+					return;
+				}
+				const lastAddedCursorIndex = viewModel.getLastAddedCursorIndex();
 
-			viewModel.model.pushStackElement();
-			viewModel.setCursorStates(
-				args.source,
-				CursorChangeReason.Explicit,
-				states
-			);
-		}
-	});
+				const states = viewModel.getCursorStates();
+				const newStates: PartialCursorState[] = states.slice(0);
+				newStates[lastAddedCursorIndex] = CursorMoveCommands.moveTo(viewModel, states[lastAddedCursorIndex], true, args.position, args.viewPosition);
 
-	export const LastCursorMoveToSelect: CoreEditorCommand<MoveCommandOptions> = registerEditorCommand(new class extends CoreEditorCommand<MoveCommandOptions> {
-		constructor() {
-			super({
-				id: '_lastCursorMoveToSelect',
-				precondition: undefined
-			});
-		}
-
-		public runCoreEditorCommand(viewModel: IViewModel, args: Partial<MoveCommandOptions>): void {
-			if (!args.position) {
-				return;
+				viewModel.model.pushStackElement();
+				viewModel.setCursorStates(args.source, CursorChangeReason.Explicit, newStates);
 			}
-			const lastAddedCursorIndex = viewModel.getLastAddedCursorIndex();
-
-			const states = viewModel.getCursorStates();
-			const newStates: PartialCursorState[] = states.slice(0);
-			newStates[lastAddedCursorIndex] = CursorMoveCommands.moveTo(viewModel, states[lastAddedCursorIndex], true, args.position, args.viewPosition);
-
-			viewModel.model.pushStackElement();
-			viewModel.setCursorStates(
-				args.source,
-				CursorChangeReason.Explicit,
-				newStates
-			);
-		}
-	});
+		})()
+	);
 
 	class HomeCommand extends CoreEditorCommand<BaseCommandOptions> {
-
 		private readonly _inSelectionMode: boolean;
 
 		constructor(opts: ICommandOptions & { inSelectionMode: boolean }) {
@@ -1002,32 +1070,35 @@ export namespace CoreNavigationCommands {
 		}
 	}
 
-	export const CursorHome: CoreEditorCommand<BaseCommandOptions> = registerEditorCommand(new HomeCommand({
-		inSelectionMode: false,
-		id: 'cursorHome',
-		precondition: undefined,
-		kbOpts: {
-			weight: CORE_WEIGHT,
-			kbExpr: EditorContextKeys.textInputFocus,
-			primary: KeyCode.Home,
-			mac: { primary: KeyCode.Home, secondary: [KeyMod.CtrlCmd | KeyCode.LeftArrow] }
-		}
-	}));
+	export const CursorHome: CoreEditorCommand<BaseCommandOptions> = registerEditorCommand(
+		new HomeCommand({
+			inSelectionMode: false,
+			id: 'cursorHome',
+			precondition: undefined,
+			kbOpts: {
+				weight: CORE_WEIGHT,
+				kbExpr: EditorContextKeys.textInputFocus,
+				primary: KeyCode.Home,
+				mac: { primary: KeyCode.Home, secondary: [KeyMod.CtrlCmd | KeyCode.LeftArrow] }
+			}
+		})
+	);
 
-	export const CursorHomeSelect: CoreEditorCommand<BaseCommandOptions> = registerEditorCommand(new HomeCommand({
-		inSelectionMode: true,
-		id: 'cursorHomeSelect',
-		precondition: undefined,
-		kbOpts: {
-			weight: CORE_WEIGHT,
-			kbExpr: EditorContextKeys.textInputFocus,
-			primary: KeyMod.Shift | KeyCode.Home,
-			mac: { primary: KeyMod.Shift | KeyCode.Home, secondary: [KeyMod.CtrlCmd | KeyMod.Shift | KeyCode.LeftArrow] }
-		}
-	}));
+	export const CursorHomeSelect: CoreEditorCommand<BaseCommandOptions> = registerEditorCommand(
+		new HomeCommand({
+			inSelectionMode: true,
+			id: 'cursorHomeSelect',
+			precondition: undefined,
+			kbOpts: {
+				weight: CORE_WEIGHT,
+				kbExpr: EditorContextKeys.textInputFocus,
+				primary: KeyMod.Shift | KeyCode.Home,
+				mac: { primary: KeyMod.Shift | KeyCode.Home, secondary: [KeyMod.CtrlCmd | KeyMod.Shift | KeyCode.LeftArrow] }
+			}
+		})
+	);
 
 	class LineStartCommand extends CoreEditorCommand<BaseCommandOptions> {
-
 		private readonly _inSelectionMode: boolean;
 
 		constructor(opts: ICommandOptions & { inSelectionMode: boolean }) {
@@ -1037,11 +1108,7 @@ export namespace CoreNavigationCommands {
 
 		public runCoreEditorCommand(viewModel: IViewModel, args: Partial<BaseCommandOptions>): void {
 			viewModel.model.pushStackElement();
-			viewModel.setCursorStates(
-				args.source,
-				CursorChangeReason.Explicit,
-				this._exec(viewModel.getCursorStates())
-			);
+			viewModel.setCursorStates(args.source, CursorChangeReason.Explicit, this._exec(viewModel.getCursorStates()));
 			viewModel.revealAllCursors(args.source, true);
 		}
 
@@ -1056,36 +1123,39 @@ export namespace CoreNavigationCommands {
 		}
 	}
 
-	export const CursorLineStart: CoreEditorCommand<BaseCommandOptions> = registerEditorCommand(new LineStartCommand({
-		inSelectionMode: false,
-		id: 'cursorLineStart',
-		precondition: undefined,
-		kbOpts: {
-			weight: CORE_WEIGHT,
-			kbExpr: EditorContextKeys.textInputFocus,
-			primary: 0,
-			mac: { primary: KeyMod.WinCtrl | KeyCode.KeyA }
-		}
-	}));
+	export const CursorLineStart: CoreEditorCommand<BaseCommandOptions> = registerEditorCommand(
+		new LineStartCommand({
+			inSelectionMode: false,
+			id: 'cursorLineStart',
+			precondition: undefined,
+			kbOpts: {
+				weight: CORE_WEIGHT,
+				kbExpr: EditorContextKeys.textInputFocus,
+				primary: 0,
+				mac: { primary: KeyMod.WinCtrl | KeyCode.KeyA }
+			}
+		})
+	);
 
-	export const CursorLineStartSelect: CoreEditorCommand<BaseCommandOptions> = registerEditorCommand(new LineStartCommand({
-		inSelectionMode: true,
-		id: 'cursorLineStartSelect',
-		precondition: undefined,
-		kbOpts: {
-			weight: CORE_WEIGHT,
-			kbExpr: EditorContextKeys.textInputFocus,
-			primary: 0,
-			mac: { primary: KeyMod.WinCtrl | KeyMod.Shift | KeyCode.KeyA }
-		}
-	}));
+	export const CursorLineStartSelect: CoreEditorCommand<BaseCommandOptions> = registerEditorCommand(
+		new LineStartCommand({
+			inSelectionMode: true,
+			id: 'cursorLineStartSelect',
+			precondition: undefined,
+			kbOpts: {
+				weight: CORE_WEIGHT,
+				kbExpr: EditorContextKeys.textInputFocus,
+				primary: 0,
+				mac: { primary: KeyMod.WinCtrl | KeyMod.Shift | KeyCode.KeyA }
+			}
+		})
+	);
 
 	export interface EndCommandOptions extends BaseCommandOptions {
 		sticky?: boolean;
 	}
 
 	class EndCommand extends CoreEditorCommand<EndCommandOptions> {
-
 		private readonly _inSelectionMode: boolean;
 
 		constructor(opts: ICommandOptions & { inSelectionMode: boolean }) {
@@ -1104,66 +1174,73 @@ export namespace CoreNavigationCommands {
 		}
 	}
 
-	export const CursorEnd: CoreEditorCommand<EndCommandOptions> = registerEditorCommand(new EndCommand({
-		inSelectionMode: false,
-		id: 'cursorEnd',
-		precondition: undefined,
-		kbOpts: {
-			args: { sticky: false },
-			weight: CORE_WEIGHT,
-			kbExpr: EditorContextKeys.textInputFocus,
-			primary: KeyCode.End,
-			mac: { primary: KeyCode.End, secondary: [KeyMod.CtrlCmd | KeyCode.RightArrow] }
-		},
-		metadata: {
-			description: `Go to End`,
-			args: [{
-				name: 'args',
-				schema: {
-					type: 'object',
-					properties: {
-						'sticky': {
-							description: nls.localize('stickydesc', "Stick to the end even when going to longer lines"),
-							type: 'boolean',
-							default: false
+	export const CursorEnd: CoreEditorCommand<EndCommandOptions> = registerEditorCommand(
+		new EndCommand({
+			inSelectionMode: false,
+			id: 'cursorEnd',
+			precondition: undefined,
+			kbOpts: {
+				args: { sticky: false },
+				weight: CORE_WEIGHT,
+				kbExpr: EditorContextKeys.textInputFocus,
+				primary: KeyCode.End,
+				mac: { primary: KeyCode.End, secondary: [KeyMod.CtrlCmd | KeyCode.RightArrow] }
+			},
+			metadata: {
+				description: `Go to End`,
+				args: [
+					{
+						name: 'args',
+						schema: {
+							type: 'object',
+							properties: {
+								'sticky': {
+									description: nls.localize('stickydesc', 'Stick to the end even when going to longer lines'),
+									type: 'boolean',
+									default: false
+								}
+							}
 						}
 					}
-				}
-			}]
-		}
-	}));
+				]
+			}
+		})
+	);
 
-	export const CursorEndSelect: CoreEditorCommand<EndCommandOptions> = registerEditorCommand(new EndCommand({
-		inSelectionMode: true,
-		id: 'cursorEndSelect',
-		precondition: undefined,
-		kbOpts: {
-			args: { sticky: false },
-			weight: CORE_WEIGHT,
-			kbExpr: EditorContextKeys.textInputFocus,
-			primary: KeyMod.Shift | KeyCode.End,
-			mac: { primary: KeyMod.Shift | KeyCode.End, secondary: [KeyMod.CtrlCmd | KeyMod.Shift | KeyCode.RightArrow] }
-		},
-		metadata: {
-			description: `Select to End`,
-			args: [{
-				name: 'args',
-				schema: {
-					type: 'object',
-					properties: {
-						'sticky': {
-							description: nls.localize('stickydesc', "Stick to the end even when going to longer lines"),
-							type: 'boolean',
-							default: false
+	export const CursorEndSelect: CoreEditorCommand<EndCommandOptions> = registerEditorCommand(
+		new EndCommand({
+			inSelectionMode: true,
+			id: 'cursorEndSelect',
+			precondition: undefined,
+			kbOpts: {
+				args: { sticky: false },
+				weight: CORE_WEIGHT,
+				kbExpr: EditorContextKeys.textInputFocus,
+				primary: KeyMod.Shift | KeyCode.End,
+				mac: { primary: KeyMod.Shift | KeyCode.End, secondary: [KeyMod.CtrlCmd | KeyMod.Shift | KeyCode.RightArrow] }
+			},
+			metadata: {
+				description: `Select to End`,
+				args: [
+					{
+						name: 'args',
+						schema: {
+							type: 'object',
+							properties: {
+								'sticky': {
+									description: nls.localize('stickydesc', 'Stick to the end even when going to longer lines'),
+									type: 'boolean',
+									default: false
+								}
+							}
 						}
 					}
-				}
-			}]
-		}
-	}));
+				]
+			}
+		})
+	);
 
 	class LineEndCommand extends CoreEditorCommand<BaseCommandOptions> {
-
 		private readonly _inSelectionMode: boolean;
 
 		constructor(opts: ICommandOptions & { inSelectionMode: boolean }) {
@@ -1173,11 +1250,7 @@ export namespace CoreNavigationCommands {
 
 		public runCoreEditorCommand(viewModel: IViewModel, args: Partial<BaseCommandOptions>): void {
 			viewModel.model.pushStackElement();
-			viewModel.setCursorStates(
-				args.source,
-				CursorChangeReason.Explicit,
-				this._exec(viewModel, viewModel.getCursorStates())
-			);
+			viewModel.setCursorStates(args.source, CursorChangeReason.Explicit, this._exec(viewModel, viewModel.getCursorStates()));
 			viewModel.revealAllCursors(args.source, true);
 		}
 
@@ -1193,32 +1266,35 @@ export namespace CoreNavigationCommands {
 		}
 	}
 
-	export const CursorLineEnd: CoreEditorCommand<BaseCommandOptions> = registerEditorCommand(new LineEndCommand({
-		inSelectionMode: false,
-		id: 'cursorLineEnd',
-		precondition: undefined,
-		kbOpts: {
-			weight: CORE_WEIGHT,
-			kbExpr: EditorContextKeys.textInputFocus,
-			primary: 0,
-			mac: { primary: KeyMod.WinCtrl | KeyCode.KeyE }
-		}
-	}));
+	export const CursorLineEnd: CoreEditorCommand<BaseCommandOptions> = registerEditorCommand(
+		new LineEndCommand({
+			inSelectionMode: false,
+			id: 'cursorLineEnd',
+			precondition: undefined,
+			kbOpts: {
+				weight: CORE_WEIGHT,
+				kbExpr: EditorContextKeys.textInputFocus,
+				primary: 0,
+				mac: { primary: KeyMod.WinCtrl | KeyCode.KeyE }
+			}
+		})
+	);
 
-	export const CursorLineEndSelect: CoreEditorCommand<BaseCommandOptions> = registerEditorCommand(new LineEndCommand({
-		inSelectionMode: true,
-		id: 'cursorLineEndSelect',
-		precondition: undefined,
-		kbOpts: {
-			weight: CORE_WEIGHT,
-			kbExpr: EditorContextKeys.textInputFocus,
-			primary: 0,
-			mac: { primary: KeyMod.WinCtrl | KeyMod.Shift | KeyCode.KeyE }
-		}
-	}));
+	export const CursorLineEndSelect: CoreEditorCommand<BaseCommandOptions> = registerEditorCommand(
+		new LineEndCommand({
+			inSelectionMode: true,
+			id: 'cursorLineEndSelect',
+			precondition: undefined,
+			kbOpts: {
+				weight: CORE_WEIGHT,
+				kbExpr: EditorContextKeys.textInputFocus,
+				primary: 0,
+				mac: { primary: KeyMod.WinCtrl | KeyMod.Shift | KeyCode.KeyE }
+			}
+		})
+	);
 
 	class TopCommand extends CoreEditorCommand<BaseCommandOptions> {
-
 		private readonly _inSelectionMode: boolean;
 
 		constructor(opts: ICommandOptions & { inSelectionMode: boolean }) {
@@ -1237,32 +1313,35 @@ export namespace CoreNavigationCommands {
 		}
 	}
 
-	export const CursorTop: CoreEditorCommand<BaseCommandOptions> = registerEditorCommand(new TopCommand({
-		inSelectionMode: false,
-		id: 'cursorTop',
-		precondition: undefined,
-		kbOpts: {
-			weight: CORE_WEIGHT,
-			kbExpr: EditorContextKeys.textInputFocus,
-			primary: KeyMod.CtrlCmd | KeyCode.Home,
-			mac: { primary: KeyMod.CtrlCmd | KeyCode.UpArrow }
-		}
-	}));
+	export const CursorTop: CoreEditorCommand<BaseCommandOptions> = registerEditorCommand(
+		new TopCommand({
+			inSelectionMode: false,
+			id: 'cursorTop',
+			precondition: undefined,
+			kbOpts: {
+				weight: CORE_WEIGHT,
+				kbExpr: EditorContextKeys.textInputFocus,
+				primary: KeyMod.CtrlCmd | KeyCode.Home,
+				mac: { primary: KeyMod.CtrlCmd | KeyCode.UpArrow }
+			}
+		})
+	);
 
-	export const CursorTopSelect: CoreEditorCommand<BaseCommandOptions> = registerEditorCommand(new TopCommand({
-		inSelectionMode: true,
-		id: 'cursorTopSelect',
-		precondition: undefined,
-		kbOpts: {
-			weight: CORE_WEIGHT,
-			kbExpr: EditorContextKeys.textInputFocus,
-			primary: KeyMod.CtrlCmd | KeyMod.Shift | KeyCode.Home,
-			mac: { primary: KeyMod.CtrlCmd | KeyMod.Shift | KeyCode.UpArrow }
-		}
-	}));
+	export const CursorTopSelect: CoreEditorCommand<BaseCommandOptions> = registerEditorCommand(
+		new TopCommand({
+			inSelectionMode: true,
+			id: 'cursorTopSelect',
+			precondition: undefined,
+			kbOpts: {
+				weight: CORE_WEIGHT,
+				kbExpr: EditorContextKeys.textInputFocus,
+				primary: KeyMod.CtrlCmd | KeyMod.Shift | KeyCode.Home,
+				mac: { primary: KeyMod.CtrlCmd | KeyMod.Shift | KeyCode.UpArrow }
+			}
+		})
+	);
 
 	class BottomCommand extends CoreEditorCommand<BaseCommandOptions> {
-
 		private readonly _inSelectionMode: boolean;
 
 		constructor(opts: ICommandOptions & { inSelectionMode: boolean }) {
@@ -1281,29 +1360,33 @@ export namespace CoreNavigationCommands {
 		}
 	}
 
-	export const CursorBottom: CoreEditorCommand<BaseCommandOptions> = registerEditorCommand(new BottomCommand({
-		inSelectionMode: false,
-		id: 'cursorBottom',
-		precondition: undefined,
-		kbOpts: {
-			weight: CORE_WEIGHT,
-			kbExpr: EditorContextKeys.textInputFocus,
-			primary: KeyMod.CtrlCmd | KeyCode.End,
-			mac: { primary: KeyMod.CtrlCmd | KeyCode.DownArrow }
-		}
-	}));
+	export const CursorBottom: CoreEditorCommand<BaseCommandOptions> = registerEditorCommand(
+		new BottomCommand({
+			inSelectionMode: false,
+			id: 'cursorBottom',
+			precondition: undefined,
+			kbOpts: {
+				weight: CORE_WEIGHT,
+				kbExpr: EditorContextKeys.textInputFocus,
+				primary: KeyMod.CtrlCmd | KeyCode.End,
+				mac: { primary: KeyMod.CtrlCmd | KeyCode.DownArrow }
+			}
+		})
+	);
 
-	export const CursorBottomSelect: CoreEditorCommand<BaseCommandOptions> = registerEditorCommand(new BottomCommand({
-		inSelectionMode: true,
-		id: 'cursorBottomSelect',
-		precondition: undefined,
-		kbOpts: {
-			weight: CORE_WEIGHT,
-			kbExpr: EditorContextKeys.textInputFocus,
-			primary: KeyMod.CtrlCmd | KeyMod.Shift | KeyCode.End,
-			mac: { primary: KeyMod.CtrlCmd | KeyMod.Shift | KeyCode.DownArrow }
-		}
-	}));
+	export const CursorBottomSelect: CoreEditorCommand<BaseCommandOptions> = registerEditorCommand(
+		new BottomCommand({
+			inSelectionMode: true,
+			id: 'cursorBottomSelect',
+			precondition: undefined,
+			kbOpts: {
+				weight: CORE_WEIGHT,
+				kbExpr: EditorContextKeys.textInputFocus,
+				primary: KeyMod.CtrlCmd | KeyMod.Shift | KeyCode.End,
+				mac: { primary: KeyMod.CtrlCmd | KeyMod.Shift | KeyCode.DownArrow }
+			}
+		})
+	);
 
 	export type EditorScrollCommandOptions = EditorScroll_.RawArguments & BaseCommandOptions;
 
@@ -1352,7 +1435,6 @@ export namespace CoreNavigationCommands {
 		}
 
 		_runVerticalEditorScroll(viewModel: IViewModel, source: string | null | undefined, args: EditorScroll_.ParsedArguments): void {
-
 			const desiredScrollTop = this._computeDesiredScrollTop(viewModel, args);
 
 			if (args.revealCursor) {
@@ -1360,20 +1442,15 @@ export namespace CoreNavigationCommands {
 				const desiredVisibleViewRange = viewModel.getCompletelyVisibleViewRangeAtScrollTop(desiredScrollTop);
 				const paddedRange = viewModel.getViewRangeWithCursorPadding(desiredVisibleViewRange);
 
-				viewModel.setCursorStates(
-					source,
-					CursorChangeReason.Explicit,
-					[
-						CursorMoveCommands.findPositionInViewportIfOutside(viewModel, viewModel.getPrimaryCursorState(), paddedRange, args.select)
-					]
-				);
+				viewModel.setCursorStates(source, CursorChangeReason.Explicit, [
+					CursorMoveCommands.findPositionInViewportIfOutside(viewModel, viewModel.getPrimaryCursorState(), paddedRange, args.select)
+				]);
 			}
 
 			viewModel.viewLayout.setScrollPosition({ scrollTop: desiredScrollTop }, ScrollType.Smooth);
 		}
 
 		private _computeDesiredScrollTop(viewModel: IViewModel, args: EditorScroll_.ParsedArguments): number {
-
 			if (args.unit === EditorScroll_.Unit.Line) {
 				// scrolling by model lines
 				const futureViewport = viewModel.viewLayout.getFutureViewport();
@@ -1426,210 +1503,225 @@ export namespace CoreNavigationCommands {
 
 	export const EditorScroll: EditorScrollImpl = registerEditorCommand(new EditorScrollImpl());
 
-	export const ScrollLineUp: CoreEditorCommand<BaseCommandOptions> = registerEditorCommand(new class extends CoreEditorCommand<BaseCommandOptions> {
-		constructor() {
-			super({
-				id: 'scrollLineUp',
-				precondition: undefined,
-				kbOpts: {
-					weight: CORE_WEIGHT,
-					kbExpr: EditorContextKeys.textInputFocus,
-					primary: KeyMod.CtrlCmd | KeyCode.UpArrow,
-					mac: { primary: KeyMod.WinCtrl | KeyCode.PageUp }
-				}
-			});
-		}
+	export const ScrollLineUp: CoreEditorCommand<BaseCommandOptions> = registerEditorCommand(
+		new (class extends CoreEditorCommand<BaseCommandOptions> {
+			constructor() {
+				super({
+					id: 'scrollLineUp',
+					precondition: undefined,
+					kbOpts: {
+						weight: CORE_WEIGHT,
+						kbExpr: EditorContextKeys.textInputFocus,
+						primary: KeyMod.CtrlCmd | KeyCode.UpArrow,
+						mac: { primary: KeyMod.WinCtrl | KeyCode.PageUp }
+					}
+				});
+			}
 
-		runCoreEditorCommand(viewModel: IViewModel, args: Partial<BaseCommandOptions>): void {
-			EditorScroll.runCoreEditorCommand(viewModel, {
-				to: EditorScroll_.RawDirection.Up,
-				by: EditorScroll_.RawUnit.WrappedLine,
-				value: 1,
-				revealCursor: false,
-				select: false,
-				source: args.source
-			});
-		}
-	});
+			runCoreEditorCommand(viewModel: IViewModel, args: Partial<BaseCommandOptions>): void {
+				EditorScroll.runCoreEditorCommand(viewModel, {
+					to: EditorScroll_.RawDirection.Up,
+					by: EditorScroll_.RawUnit.WrappedLine,
+					value: 1,
+					revealCursor: false,
+					select: false,
+					source: args.source
+				});
+			}
+		})()
+	);
 
-	export const ScrollPageUp: CoreEditorCommand<BaseCommandOptions> = registerEditorCommand(new class extends CoreEditorCommand<BaseCommandOptions> {
-		constructor() {
-			super({
-				id: 'scrollPageUp',
-				precondition: undefined,
-				kbOpts: {
-					weight: CORE_WEIGHT,
-					kbExpr: EditorContextKeys.textInputFocus,
-					primary: KeyMod.CtrlCmd | KeyCode.PageUp,
-					win: { primary: KeyMod.Alt | KeyCode.PageUp },
-					linux: { primary: KeyMod.Alt | KeyCode.PageUp }
-				}
-			});
-		}
+	export const ScrollPageUp: CoreEditorCommand<BaseCommandOptions> = registerEditorCommand(
+		new (class extends CoreEditorCommand<BaseCommandOptions> {
+			constructor() {
+				super({
+					id: 'scrollPageUp',
+					precondition: undefined,
+					kbOpts: {
+						weight: CORE_WEIGHT,
+						kbExpr: EditorContextKeys.textInputFocus,
+						primary: KeyMod.CtrlCmd | KeyCode.PageUp,
+						win: { primary: KeyMod.Alt | KeyCode.PageUp },
+						linux: { primary: KeyMod.Alt | KeyCode.PageUp }
+					}
+				});
+			}
 
-		runCoreEditorCommand(viewModel: IViewModel, args: Partial<BaseCommandOptions>): void {
-			EditorScroll.runCoreEditorCommand(viewModel, {
-				to: EditorScroll_.RawDirection.Up,
-				by: EditorScroll_.RawUnit.Page,
-				value: 1,
-				revealCursor: false,
-				select: false,
-				source: args.source
-			});
-		}
-	});
+			runCoreEditorCommand(viewModel: IViewModel, args: Partial<BaseCommandOptions>): void {
+				EditorScroll.runCoreEditorCommand(viewModel, {
+					to: EditorScroll_.RawDirection.Up,
+					by: EditorScroll_.RawUnit.Page,
+					value: 1,
+					revealCursor: false,
+					select: false,
+					source: args.source
+				});
+			}
+		})()
+	);
 
-	export const ScrollEditorTop: CoreEditorCommand<BaseCommandOptions> = registerEditorCommand(new class extends CoreEditorCommand<BaseCommandOptions> {
-		constructor() {
-			super({
-				id: 'scrollEditorTop',
-				precondition: undefined,
-				kbOpts: {
-					weight: CORE_WEIGHT,
-					kbExpr: EditorContextKeys.textInputFocus,
-				}
-			});
-		}
+	export const ScrollEditorTop: CoreEditorCommand<BaseCommandOptions> = registerEditorCommand(
+		new (class extends CoreEditorCommand<BaseCommandOptions> {
+			constructor() {
+				super({
+					id: 'scrollEditorTop',
+					precondition: undefined,
+					kbOpts: {
+						weight: CORE_WEIGHT,
+						kbExpr: EditorContextKeys.textInputFocus
+					}
+				});
+			}
 
-		runCoreEditorCommand(viewModel: IViewModel, args: Partial<BaseCommandOptions>): void {
-			EditorScroll.runCoreEditorCommand(viewModel, {
-				to: EditorScroll_.RawDirection.Up,
-				by: EditorScroll_.RawUnit.Editor,
-				value: 1,
-				revealCursor: false,
-				select: false,
-				source: args.source
-			});
-		}
-	});
+			runCoreEditorCommand(viewModel: IViewModel, args: Partial<BaseCommandOptions>): void {
+				EditorScroll.runCoreEditorCommand(viewModel, {
+					to: EditorScroll_.RawDirection.Up,
+					by: EditorScroll_.RawUnit.Editor,
+					value: 1,
+					revealCursor: false,
+					select: false,
+					source: args.source
+				});
+			}
+		})()
+	);
 
-	export const ScrollLineDown: CoreEditorCommand<BaseCommandOptions> = registerEditorCommand(new class extends CoreEditorCommand<BaseCommandOptions> {
-		constructor() {
-			super({
-				id: 'scrollLineDown',
-				precondition: undefined,
-				kbOpts: {
-					weight: CORE_WEIGHT,
-					kbExpr: EditorContextKeys.textInputFocus,
-					primary: KeyMod.CtrlCmd | KeyCode.DownArrow,
-					mac: { primary: KeyMod.WinCtrl | KeyCode.PageDown }
-				}
-			});
-		}
+	export const ScrollLineDown: CoreEditorCommand<BaseCommandOptions> = registerEditorCommand(
+		new (class extends CoreEditorCommand<BaseCommandOptions> {
+			constructor() {
+				super({
+					id: 'scrollLineDown',
+					precondition: undefined,
+					kbOpts: {
+						weight: CORE_WEIGHT,
+						kbExpr: EditorContextKeys.textInputFocus,
+						primary: KeyMod.CtrlCmd | KeyCode.DownArrow,
+						mac: { primary: KeyMod.WinCtrl | KeyCode.PageDown }
+					}
+				});
+			}
 
-		runCoreEditorCommand(viewModel: IViewModel, args: Partial<BaseCommandOptions>): void {
-			EditorScroll.runCoreEditorCommand(viewModel, {
-				to: EditorScroll_.RawDirection.Down,
-				by: EditorScroll_.RawUnit.WrappedLine,
-				value: 1,
-				revealCursor: false,
-				select: false,
-				source: args.source
-			});
-		}
-	});
+			runCoreEditorCommand(viewModel: IViewModel, args: Partial<BaseCommandOptions>): void {
+				EditorScroll.runCoreEditorCommand(viewModel, {
+					to: EditorScroll_.RawDirection.Down,
+					by: EditorScroll_.RawUnit.WrappedLine,
+					value: 1,
+					revealCursor: false,
+					select: false,
+					source: args.source
+				});
+			}
+		})()
+	);
 
-	export const ScrollPageDown: CoreEditorCommand<BaseCommandOptions> = registerEditorCommand(new class extends CoreEditorCommand<BaseCommandOptions> {
-		constructor() {
-			super({
-				id: 'scrollPageDown',
-				precondition: undefined,
-				kbOpts: {
-					weight: CORE_WEIGHT,
-					kbExpr: EditorContextKeys.textInputFocus,
-					primary: KeyMod.CtrlCmd | KeyCode.PageDown,
-					win: { primary: KeyMod.Alt | KeyCode.PageDown },
-					linux: { primary: KeyMod.Alt | KeyCode.PageDown }
-				}
-			});
-		}
+	export const ScrollPageDown: CoreEditorCommand<BaseCommandOptions> = registerEditorCommand(
+		new (class extends CoreEditorCommand<BaseCommandOptions> {
+			constructor() {
+				super({
+					id: 'scrollPageDown',
+					precondition: undefined,
+					kbOpts: {
+						weight: CORE_WEIGHT,
+						kbExpr: EditorContextKeys.textInputFocus,
+						primary: KeyMod.CtrlCmd | KeyCode.PageDown,
+						win: { primary: KeyMod.Alt | KeyCode.PageDown },
+						linux: { primary: KeyMod.Alt | KeyCode.PageDown }
+					}
+				});
+			}
 
-		runCoreEditorCommand(viewModel: IViewModel, args: Partial<BaseCommandOptions>): void {
-			EditorScroll.runCoreEditorCommand(viewModel, {
-				to: EditorScroll_.RawDirection.Down,
-				by: EditorScroll_.RawUnit.Page,
-				value: 1,
-				revealCursor: false,
-				select: false,
-				source: args.source
-			});
-		}
-	});
+			runCoreEditorCommand(viewModel: IViewModel, args: Partial<BaseCommandOptions>): void {
+				EditorScroll.runCoreEditorCommand(viewModel, {
+					to: EditorScroll_.RawDirection.Down,
+					by: EditorScroll_.RawUnit.Page,
+					value: 1,
+					revealCursor: false,
+					select: false,
+					source: args.source
+				});
+			}
+		})()
+	);
 
-	export const ScrollEditorBottom: CoreEditorCommand<BaseCommandOptions> = registerEditorCommand(new class extends CoreEditorCommand<BaseCommandOptions> {
-		constructor() {
-			super({
-				id: 'scrollEditorBottom',
-				precondition: undefined,
-				kbOpts: {
-					weight: CORE_WEIGHT,
-					kbExpr: EditorContextKeys.textInputFocus,
-				}
-			});
-		}
+	export const ScrollEditorBottom: CoreEditorCommand<BaseCommandOptions> = registerEditorCommand(
+		new (class extends CoreEditorCommand<BaseCommandOptions> {
+			constructor() {
+				super({
+					id: 'scrollEditorBottom',
+					precondition: undefined,
+					kbOpts: {
+						weight: CORE_WEIGHT,
+						kbExpr: EditorContextKeys.textInputFocus
+					}
+				});
+			}
 
-		runCoreEditorCommand(viewModel: IViewModel, args: Partial<BaseCommandOptions>): void {
-			EditorScroll.runCoreEditorCommand(viewModel, {
-				to: EditorScroll_.RawDirection.Down,
-				by: EditorScroll_.RawUnit.Editor,
-				value: 1,
-				revealCursor: false,
-				select: false,
-				source: args.source
-			});
-		}
-	});
+			runCoreEditorCommand(viewModel: IViewModel, args: Partial<BaseCommandOptions>): void {
+				EditorScroll.runCoreEditorCommand(viewModel, {
+					to: EditorScroll_.RawDirection.Down,
+					by: EditorScroll_.RawUnit.Editor,
+					value: 1,
+					revealCursor: false,
+					select: false,
+					source: args.source
+				});
+			}
+		})()
+	);
 
-	export const ScrollLeft: CoreEditorCommand<BaseCommandOptions> = registerEditorCommand(new class extends CoreEditorCommand<BaseCommandOptions> {
-		constructor() {
-			super({
-				id: 'scrollLeft',
-				precondition: undefined,
-				kbOpts: {
-					weight: CORE_WEIGHT,
-					kbExpr: EditorContextKeys.textInputFocus,
-				}
-			});
-		}
+	export const ScrollLeft: CoreEditorCommand<BaseCommandOptions> = registerEditorCommand(
+		new (class extends CoreEditorCommand<BaseCommandOptions> {
+			constructor() {
+				super({
+					id: 'scrollLeft',
+					precondition: undefined,
+					kbOpts: {
+						weight: CORE_WEIGHT,
+						kbExpr: EditorContextKeys.textInputFocus
+					}
+				});
+			}
 
-		runCoreEditorCommand(viewModel: IViewModel, args: Partial<BaseCommandOptions>): void {
-			EditorScroll.runCoreEditorCommand(viewModel, {
-				to: EditorScroll_.RawDirection.Left,
-				by: EditorScroll_.RawUnit.Column,
-				value: 2,
-				revealCursor: false,
-				select: false,
-				source: args.source
-			});
-		}
-	});
+			runCoreEditorCommand(viewModel: IViewModel, args: Partial<BaseCommandOptions>): void {
+				EditorScroll.runCoreEditorCommand(viewModel, {
+					to: EditorScroll_.RawDirection.Left,
+					by: EditorScroll_.RawUnit.Column,
+					value: 2,
+					revealCursor: false,
+					select: false,
+					source: args.source
+				});
+			}
+		})()
+	);
 
-	export const ScrollRight: CoreEditorCommand<BaseCommandOptions> = registerEditorCommand(new class extends CoreEditorCommand<BaseCommandOptions> {
-		constructor() {
-			super({
-				id: 'scrollRight',
-				precondition: undefined,
-				kbOpts: {
-					weight: CORE_WEIGHT,
-					kbExpr: EditorContextKeys.textInputFocus,
-				}
-			});
-		}
+	export const ScrollRight: CoreEditorCommand<BaseCommandOptions> = registerEditorCommand(
+		new (class extends CoreEditorCommand<BaseCommandOptions> {
+			constructor() {
+				super({
+					id: 'scrollRight',
+					precondition: undefined,
+					kbOpts: {
+						weight: CORE_WEIGHT,
+						kbExpr: EditorContextKeys.textInputFocus
+					}
+				});
+			}
 
-		runCoreEditorCommand(viewModel: IViewModel, args: Partial<BaseCommandOptions>): void {
-			EditorScroll.runCoreEditorCommand(viewModel, {
-				to: EditorScroll_.RawDirection.Right,
-				by: EditorScroll_.RawUnit.Column,
-				value: 2,
-				revealCursor: false,
-				select: false,
-				source: args.source
-			});
-		}
-	});
+			runCoreEditorCommand(viewModel: IViewModel, args: Partial<BaseCommandOptions>): void {
+				EditorScroll.runCoreEditorCommand(viewModel, {
+					to: EditorScroll_.RawDirection.Right,
+					by: EditorScroll_.RawUnit.Column,
+					value: 2,
+					revealCursor: false,
+					select: false,
+					source: args.source
+				});
+			}
+		})()
+	);
 
 	class WordCommand extends CoreEditorCommand<MoveCommandOptions> {
-
 		private readonly _inSelectionMode: boolean;
 
 		constructor(opts: ICommandOptions & { inSelectionMode: boolean }) {
@@ -1642,58 +1734,56 @@ export namespace CoreNavigationCommands {
 				return;
 			}
 			viewModel.model.pushStackElement();
-			viewModel.setCursorStates(
-				args.source,
-				CursorChangeReason.Explicit,
-				[
-					CursorMoveCommands.word(viewModel, viewModel.getPrimaryCursorState(), this._inSelectionMode, args.position)
-				]
-			);
+			viewModel.setCursorStates(args.source, CursorChangeReason.Explicit, [
+				CursorMoveCommands.word(viewModel, viewModel.getPrimaryCursorState(), this._inSelectionMode, args.position)
+			]);
 			if (args.revealType !== NavigationCommandRevealType.None) {
 				viewModel.revealAllCursors(args.source, true, true);
 			}
 		}
 	}
 
-	export const WordSelect: CoreEditorCommand<MoveCommandOptions> = registerEditorCommand(new WordCommand({
-		inSelectionMode: false,
-		id: '_wordSelect',
-		precondition: undefined
-	}));
+	export const WordSelect: CoreEditorCommand<MoveCommandOptions> = registerEditorCommand(
+		new WordCommand({
+			inSelectionMode: false,
+			id: '_wordSelect',
+			precondition: undefined
+		})
+	);
 
-	export const WordSelectDrag: CoreEditorCommand<MoveCommandOptions> = registerEditorCommand(new WordCommand({
-		inSelectionMode: true,
-		id: '_wordSelectDrag',
-		precondition: undefined
-	}));
+	export const WordSelectDrag: CoreEditorCommand<MoveCommandOptions> = registerEditorCommand(
+		new WordCommand({
+			inSelectionMode: true,
+			id: '_wordSelectDrag',
+			precondition: undefined
+		})
+	);
 
-	export const LastCursorWordSelect: CoreEditorCommand<MoveCommandOptions> = registerEditorCommand(new class extends CoreEditorCommand<MoveCommandOptions> {
-		constructor() {
-			super({
-				id: 'lastCursorWordSelect',
-				precondition: undefined
-			});
-		}
-
-		public runCoreEditorCommand(viewModel: IViewModel, args: Partial<MoveCommandOptions>): void {
-			if (!args.position) {
-				return;
+	export const LastCursorWordSelect: CoreEditorCommand<MoveCommandOptions> = registerEditorCommand(
+		new (class extends CoreEditorCommand<MoveCommandOptions> {
+			constructor() {
+				super({
+					id: 'lastCursorWordSelect',
+					precondition: undefined
+				});
 			}
-			const lastAddedCursorIndex = viewModel.getLastAddedCursorIndex();
 
-			const states = viewModel.getCursorStates();
-			const newStates: PartialCursorState[] = states.slice(0);
-			const lastAddedState = states[lastAddedCursorIndex];
-			newStates[lastAddedCursorIndex] = CursorMoveCommands.word(viewModel, lastAddedState, lastAddedState.modelState.hasSelection(), args.position);
+			public runCoreEditorCommand(viewModel: IViewModel, args: Partial<MoveCommandOptions>): void {
+				if (!args.position) {
+					return;
+				}
+				const lastAddedCursorIndex = viewModel.getLastAddedCursorIndex();
 
-			viewModel.model.pushStackElement();
-			viewModel.setCursorStates(
-				args.source,
-				CursorChangeReason.Explicit,
-				newStates
-			);
-		}
-	});
+				const states = viewModel.getCursorStates();
+				const newStates: PartialCursorState[] = states.slice(0);
+				const lastAddedState = states[lastAddedCursorIndex];
+				newStates[lastAddedCursorIndex] = CursorMoveCommands.word(viewModel, lastAddedState, lastAddedState.modelState.hasSelection(), args.position);
+
+				viewModel.model.pushStackElement();
+				viewModel.setCursorStates(args.source, CursorChangeReason.Explicit, newStates);
+			}
+		})()
+	);
 
 	class LineCommand extends CoreEditorCommand<MoveCommandOptions> {
 		private readonly _inSelectionMode: boolean;
@@ -1708,30 +1798,30 @@ export namespace CoreNavigationCommands {
 				return;
 			}
 			viewModel.model.pushStackElement();
-			viewModel.setCursorStates(
-				args.source,
-				CursorChangeReason.Explicit,
-				[
-					CursorMoveCommands.line(viewModel, viewModel.getPrimaryCursorState(), this._inSelectionMode, args.position, args.viewPosition)
-				]
-			);
+			viewModel.setCursorStates(args.source, CursorChangeReason.Explicit, [
+				CursorMoveCommands.line(viewModel, viewModel.getPrimaryCursorState(), this._inSelectionMode, args.position, args.viewPosition)
+			]);
 			if (args.revealType !== NavigationCommandRevealType.None) {
 				viewModel.revealAllCursors(args.source, false, true);
 			}
 		}
 	}
 
-	export const LineSelect: CoreEditorCommand<MoveCommandOptions> = registerEditorCommand(new LineCommand({
-		inSelectionMode: false,
-		id: '_lineSelect',
-		precondition: undefined
-	}));
+	export const LineSelect: CoreEditorCommand<MoveCommandOptions> = registerEditorCommand(
+		new LineCommand({
+			inSelectionMode: false,
+			id: '_lineSelect',
+			precondition: undefined
+		})
+	);
 
-	export const LineSelectDrag: CoreEditorCommand<MoveCommandOptions> = registerEditorCommand(new LineCommand({
-		inSelectionMode: true,
-		id: '_lineSelectDrag',
-		precondition: undefined
-	}));
+	export const LineSelectDrag: CoreEditorCommand<MoveCommandOptions> = registerEditorCommand(
+		new LineCommand({
+			inSelectionMode: true,
+			id: '_lineSelectDrag',
+			precondition: undefined
+		})
+	);
 
 	class LastCursorLineCommand extends CoreEditorCommand<MoveCommandOptions> {
 		private readonly _inSelectionMode: boolean;
@@ -1749,136 +1839,135 @@ export namespace CoreNavigationCommands {
 
 			const states = viewModel.getCursorStates();
 			const newStates: PartialCursorState[] = states.slice(0);
-			newStates[lastAddedCursorIndex] = CursorMoveCommands.line(viewModel, states[lastAddedCursorIndex], this._inSelectionMode, args.position, args.viewPosition);
+			newStates[lastAddedCursorIndex] = CursorMoveCommands.line(
+				viewModel,
+				states[lastAddedCursorIndex],
+				this._inSelectionMode,
+				args.position,
+				args.viewPosition
+			);
 
 			viewModel.model.pushStackElement();
-			viewModel.setCursorStates(
-				args.source,
-				CursorChangeReason.Explicit,
-				newStates
-			);
+			viewModel.setCursorStates(args.source, CursorChangeReason.Explicit, newStates);
 		}
 	}
 
-	export const LastCursorLineSelect: CoreEditorCommand<MoveCommandOptions> = registerEditorCommand(new LastCursorLineCommand({
-		inSelectionMode: false,
-		id: 'lastCursorLineSelect',
-		precondition: undefined
-	}));
+	export const LastCursorLineSelect: CoreEditorCommand<MoveCommandOptions> = registerEditorCommand(
+		new LastCursorLineCommand({
+			inSelectionMode: false,
+			id: 'lastCursorLineSelect',
+			precondition: undefined
+		})
+	);
 
-	export const LastCursorLineSelectDrag: CoreEditorCommand<MoveCommandOptions> = registerEditorCommand(new LastCursorLineCommand({
-		inSelectionMode: true,
-		id: 'lastCursorLineSelectDrag',
-		precondition: undefined
-	}));
+	export const LastCursorLineSelectDrag: CoreEditorCommand<MoveCommandOptions> = registerEditorCommand(
+		new LastCursorLineCommand({
+			inSelectionMode: true,
+			id: 'lastCursorLineSelectDrag',
+			precondition: undefined
+		})
+	);
 
-	export const CancelSelection: CoreEditorCommand<BaseCommandOptions> = registerEditorCommand(new class extends CoreEditorCommand<BaseCommandOptions> {
-		constructor() {
-			super({
-				id: 'cancelSelection',
-				precondition: EditorContextKeys.hasNonEmptySelection,
-				kbOpts: {
-					weight: CORE_WEIGHT,
-					kbExpr: EditorContextKeys.textInputFocus,
-					primary: KeyCode.Escape,
-					secondary: [KeyMod.Shift | KeyCode.Escape]
-				}
-			});
-		}
+	export const CancelSelection: CoreEditorCommand<BaseCommandOptions> = registerEditorCommand(
+		new (class extends CoreEditorCommand<BaseCommandOptions> {
+			constructor() {
+				super({
+					id: 'cancelSelection',
+					precondition: EditorContextKeys.hasNonEmptySelection,
+					kbOpts: {
+						weight: CORE_WEIGHT,
+						kbExpr: EditorContextKeys.textInputFocus,
+						primary: KeyCode.Escape,
+						secondary: [KeyMod.Shift | KeyCode.Escape]
+					}
+				});
+			}
 
-		public runCoreEditorCommand(viewModel: IViewModel, args: Partial<BaseCommandOptions>): void {
-			viewModel.model.pushStackElement();
-			viewModel.setCursorStates(
-				args.source,
-				CursorChangeReason.Explicit,
-				[
+			public runCoreEditorCommand(viewModel: IViewModel, args: Partial<BaseCommandOptions>): void {
+				viewModel.model.pushStackElement();
+				viewModel.setCursorStates(args.source, CursorChangeReason.Explicit, [
 					CursorMoveCommands.cancelSelection(viewModel, viewModel.getPrimaryCursorState())
-				]
-			);
-			viewModel.revealAllCursors(args.source, true);
-		}
-	});
+				]);
+				viewModel.revealAllCursors(args.source, true);
+			}
+		})()
+	);
 
-	export const RemoveSecondaryCursors: CoreEditorCommand<BaseCommandOptions> = registerEditorCommand(new class extends CoreEditorCommand<BaseCommandOptions> {
-		constructor() {
-			super({
-				id: 'removeSecondaryCursors',
-				precondition: EditorContextKeys.hasMultipleSelections,
-				kbOpts: {
-					weight: CORE_WEIGHT + 1,
-					kbExpr: EditorContextKeys.textInputFocus,
-					primary: KeyCode.Escape,
-					secondary: [KeyMod.Shift | KeyCode.Escape]
-				}
-			});
-		}
+	export const RemoveSecondaryCursors: CoreEditorCommand<BaseCommandOptions> = registerEditorCommand(
+		new (class extends CoreEditorCommand<BaseCommandOptions> {
+			constructor() {
+				super({
+					id: 'removeSecondaryCursors',
+					precondition: EditorContextKeys.hasMultipleSelections,
+					kbOpts: {
+						weight: CORE_WEIGHT + 1,
+						kbExpr: EditorContextKeys.textInputFocus,
+						primary: KeyCode.Escape,
+						secondary: [KeyMod.Shift | KeyCode.Escape]
+					}
+				});
+			}
 
-		public runCoreEditorCommand(viewModel: IViewModel, args: Partial<BaseCommandOptions>): void {
-			viewModel.model.pushStackElement();
-			viewModel.setCursorStates(
-				args.source,
-				CursorChangeReason.Explicit,
-				[
-					viewModel.getPrimaryCursorState()
-				]
-			);
-			viewModel.revealAllCursors(args.source, true);
-			status(nls.localize('removedCursor', "Removed secondary cursors"));
-		}
-	});
+			public runCoreEditorCommand(viewModel: IViewModel, args: Partial<BaseCommandOptions>): void {
+				viewModel.model.pushStackElement();
+				viewModel.setCursorStates(args.source, CursorChangeReason.Explicit, [viewModel.getPrimaryCursorState()]);
+				viewModel.revealAllCursors(args.source, true);
+				status(nls.localize('removedCursor', 'Removed secondary cursors'));
+			}
+		})()
+	);
 
 	export type RevealLineCommandOptions = RevealLine_.RawArguments & BaseCommandOptions;
 
-	export const RevealLine: CoreEditorCommand<RevealLineCommandOptions> = registerEditorCommand(new class extends CoreEditorCommand<RevealLineCommandOptions> {
-		constructor() {
-			super({
-				id: 'revealLine',
-				precondition: undefined,
-				metadata: RevealLine_.metadata
-			});
-		}
-
-		public runCoreEditorCommand(viewModel: IViewModel, args: Partial<RevealLineCommandOptions>): void {
-			const revealLineArg = args;
-			const lineNumberArg = revealLineArg.lineNumber || 0;
-			let lineNumber = typeof lineNumberArg === 'number' ? (lineNumberArg + 1) : (parseInt(lineNumberArg) + 1);
-			if (lineNumber < 1) {
-				lineNumber = 1;
-			}
-			const lineCount = viewModel.model.getLineCount();
-			if (lineNumber > lineCount) {
-				lineNumber = lineCount;
+	export const RevealLine: CoreEditorCommand<RevealLineCommandOptions> = registerEditorCommand(
+		new (class extends CoreEditorCommand<RevealLineCommandOptions> {
+			constructor() {
+				super({
+					id: 'revealLine',
+					precondition: undefined,
+					metadata: RevealLine_.metadata
+				});
 			}
 
-			const range = new Range(
-				lineNumber, 1,
-				lineNumber, viewModel.model.getLineMaxColumn(lineNumber)
-			);
-
-			let revealAt = VerticalRevealType.Simple;
-			if (revealLineArg.at) {
-				switch (revealLineArg.at) {
-					case RevealLine_.RawAtArgument.Top:
-						revealAt = VerticalRevealType.Top;
-						break;
-					case RevealLine_.RawAtArgument.Center:
-						revealAt = VerticalRevealType.Center;
-						break;
-					case RevealLine_.RawAtArgument.Bottom:
-						revealAt = VerticalRevealType.Bottom;
-						break;
-					default:
-						break;
+			public runCoreEditorCommand(viewModel: IViewModel, args: Partial<RevealLineCommandOptions>): void {
+				const revealLineArg = args;
+				const lineNumberArg = revealLineArg.lineNumber || 0;
+				let lineNumber = typeof lineNumberArg === 'number' ? lineNumberArg + 1 : parseInt(lineNumberArg) + 1;
+				if (lineNumber < 1) {
+					lineNumber = 1;
 				}
+				const lineCount = viewModel.model.getLineCount();
+				if (lineNumber > lineCount) {
+					lineNumber = lineCount;
+				}
+
+				const range = new Range(lineNumber, 1, lineNumber, viewModel.model.getLineMaxColumn(lineNumber));
+
+				let revealAt = VerticalRevealType.Simple;
+				if (revealLineArg.at) {
+					switch (revealLineArg.at) {
+						case RevealLine_.RawAtArgument.Top:
+							revealAt = VerticalRevealType.Top;
+							break;
+						case RevealLine_.RawAtArgument.Center:
+							revealAt = VerticalRevealType.Center;
+							break;
+						case RevealLine_.RawAtArgument.Bottom:
+							revealAt = VerticalRevealType.Bottom;
+							break;
+						default:
+							break;
+					}
+				}
+
+				const viewRange = viewModel.coordinatesConverter.convertModelRangeToViewRange(range);
+
+				viewModel.revealRange(args.source, false, viewRange, revealAt, ScrollType.Smooth);
 			}
+		})()
+	);
 
-			const viewRange = viewModel.coordinatesConverter.convertModelRangeToViewRange(range);
-
-			viewModel.revealRange(args.source, false, viewRange, revealAt, ScrollType.Smooth);
-		}
-	});
-
-	export const SelectAll = new class extends EditorOrNativeTextInputCommand {
+	export const SelectAll = new (class extends EditorOrNativeTextInputCommand {
 		constructor() {
 			super(SelectAllCommand);
 		}
@@ -1900,48 +1989,35 @@ export namespace CoreNavigationCommands {
 		}
 		public runCoreEditorCommand(viewModel: IViewModel, args: unknown): void {
 			viewModel.model.pushStackElement();
-			viewModel.setCursorStates(
-				'keyboard',
-				CursorChangeReason.Explicit,
-				[
-					CursorMoveCommands.selectAll(viewModel, viewModel.getPrimaryCursorState())
-				]
-			);
+			viewModel.setCursorStates('keyboard', CursorChangeReason.Explicit, [CursorMoveCommands.selectAll(viewModel, viewModel.getPrimaryCursorState())]);
 		}
-	}();
+	})();
 
 	export interface SetSelectionCommandOptions extends BaseCommandOptions {
 		selection: ISelection;
 	}
 
-	export const SetSelection: CoreEditorCommand<SetSelectionCommandOptions> = registerEditorCommand(new class extends CoreEditorCommand<SetSelectionCommandOptions> {
-		constructor() {
-			super({
-				id: 'setSelection',
-				precondition: undefined
-			});
-		}
-
-		public runCoreEditorCommand(viewModel: IViewModel, args: Partial<SetSelectionCommandOptions>): void {
-			if (!args.selection) {
-				return;
+	export const SetSelection: CoreEditorCommand<SetSelectionCommandOptions> = registerEditorCommand(
+		new (class extends CoreEditorCommand<SetSelectionCommandOptions> {
+			constructor() {
+				super({
+					id: 'setSelection',
+					precondition: undefined
+				});
 			}
-			viewModel.model.pushStackElement();
-			viewModel.setCursorStates(
-				args.source,
-				CursorChangeReason.Explicit,
-				[
-					CursorState.fromModelSelection(args.selection)
-				]
-			);
-		}
-	});
+
+			public runCoreEditorCommand(viewModel: IViewModel, args: Partial<SetSelectionCommandOptions>): void {
+				if (!args.selection) {
+					return;
+				}
+				viewModel.model.pushStackElement();
+				viewModel.setCursorStates(args.source, CursorChangeReason.Explicit, [CursorState.fromModelSelection(args.selection)]);
+			}
+		})()
+	);
 }
 
-const columnSelectionCondition = ContextKeyExpr.and(
-	EditorContextKeys.textInputFocus,
-	EditorContextKeys.columnSelection
-);
+const columnSelectionCondition = ContextKeyExpr.and(EditorContextKeys.textInputFocus, EditorContextKeys.columnSelection);
 function registerColumnSelection(id: string, keybinding: number): void {
 	KeybindingsRegistry.registerKeybindingRule({
 		id: id,
@@ -1964,7 +2040,6 @@ function registerCommand<T extends Command>(command: T): T {
 }
 
 export namespace CoreEditingCommands {
-
 	export abstract class CoreEditingCommand extends EditorCommand {
 		public runEditorCommand(accessor: ServicesAccessor, editor: ICodeEditor, args: unknown): void {
 			const viewModel = editor._getViewModel();
@@ -1978,122 +2053,161 @@ export namespace CoreEditingCommands {
 		public abstract runCoreEditingCommand(editor: ICodeEditor, viewModel: IViewModel, args: unknown): void;
 	}
 
-	export const LineBreakInsert: EditorCommand = registerEditorCommand(new class extends CoreEditingCommand {
-		constructor() {
-			super({
-				id: 'lineBreakInsert',
-				precondition: EditorContextKeys.writable,
-				kbOpts: {
-					weight: CORE_WEIGHT,
-					kbExpr: EditorContextKeys.textInputFocus,
-					primary: 0,
-					mac: { primary: KeyMod.WinCtrl | KeyCode.KeyO }
-				}
-			});
-		}
+	export const LineBreakInsert: EditorCommand = registerEditorCommand(
+		new (class extends CoreEditingCommand {
+			constructor() {
+				super({
+					id: 'lineBreakInsert',
+					precondition: EditorContextKeys.writable,
+					kbOpts: {
+						weight: CORE_WEIGHT,
+						kbExpr: EditorContextKeys.textInputFocus,
+						primary: 0,
+						mac: { primary: KeyMod.WinCtrl | KeyCode.KeyO }
+					}
+				});
+			}
 
-		public runCoreEditingCommand(editor: ICodeEditor, viewModel: IViewModel, args: unknown): void {
-			editor.pushUndoStop();
-			editor.executeCommands(this.id, EnterOperation.lineBreakInsert(viewModel.cursorConfig, viewModel.model, viewModel.getCursorStates().map(s => s.modelState.selection)));
-		}
-	});
+			public runCoreEditingCommand(editor: ICodeEditor, viewModel: IViewModel, args: unknown): void {
+				editor.pushUndoStop();
+				editor.executeCommands(
+					this.id,
+					EnterOperation.lineBreakInsert(
+						viewModel.cursorConfig,
+						viewModel.model,
+						viewModel.getCursorStates().map(s => s.modelState.selection)
+					)
+				);
+			}
+		})()
+	);
 
-	export const Outdent: EditorCommand = registerEditorCommand(new class extends CoreEditingCommand {
-		constructor() {
-			super({
-				id: 'outdent',
-				precondition: EditorContextKeys.writable,
-				kbOpts: {
-					weight: CORE_WEIGHT,
-					kbExpr: ContextKeyExpr.and(
-						EditorContextKeys.editorTextFocus,
-						EditorContextKeys.tabDoesNotMoveFocus
-					),
-					primary: KeyMod.Shift | KeyCode.Tab
-				}
-			});
-		}
+	export const Outdent: EditorCommand = registerEditorCommand(
+		new (class extends CoreEditingCommand {
+			constructor() {
+				super({
+					id: 'outdent',
+					precondition: EditorContextKeys.writable,
+					kbOpts: {
+						weight: CORE_WEIGHT,
+						kbExpr: ContextKeyExpr.and(EditorContextKeys.editorTextFocus, EditorContextKeys.tabDoesNotMoveFocus),
+						primary: KeyMod.Shift | KeyCode.Tab
+					}
+				});
+			}
 
-		public runCoreEditingCommand(editor: ICodeEditor, viewModel: IViewModel, args: unknown): void {
-			editor.pushUndoStop();
-			editor.executeCommands(this.id, TypeOperations.outdent(viewModel.cursorConfig, viewModel.model, viewModel.getCursorStates().map(s => s.modelState.selection)));
-			editor.pushUndoStop();
-		}
-	});
-
-	export const Tab: EditorCommand = registerEditorCommand(new class extends CoreEditingCommand {
-		constructor() {
-			super({
-				id: 'tab',
-				precondition: EditorContextKeys.writable,
-				kbOpts: {
-					weight: CORE_WEIGHT,
-					kbExpr: ContextKeyExpr.and(
-						EditorContextKeys.editorTextFocus,
-						EditorContextKeys.tabDoesNotMoveFocus
-					),
-					primary: KeyCode.Tab
-				}
-			});
-		}
-
-		public runCoreEditingCommand(editor: ICodeEditor, viewModel: IViewModel, args: unknown): void {
-			editor.pushUndoStop();
-			editor.executeCommands(this.id, TypeOperations.tab(viewModel.cursorConfig, viewModel.model, viewModel.getCursorStates().map(s => s.modelState.selection)));
-			editor.pushUndoStop();
-		}
-	});
-
-	export const DeleteLeft: EditorCommand = registerEditorCommand(new class extends CoreEditingCommand {
-		constructor() {
-			super({
-				id: 'deleteLeft',
-				precondition: undefined,
-				kbOpts: {
-					weight: CORE_WEIGHT,
-					kbExpr: EditorContextKeys.textInputFocus,
-					primary: KeyCode.Backspace,
-					secondary: [KeyMod.Shift | KeyCode.Backspace],
-					mac: { primary: KeyCode.Backspace, secondary: [KeyMod.Shift | KeyCode.Backspace, KeyMod.WinCtrl | KeyCode.KeyH, KeyMod.WinCtrl | KeyCode.Backspace] }
-				}
-			});
-		}
-
-		public runCoreEditingCommand(editor: ICodeEditor, viewModel: IViewModel, args: unknown): void {
-			const [shouldPushStackElementBefore, commands] = DeleteOperations.deleteLeft(viewModel.getPrevEditOperationType(), viewModel.cursorConfig, viewModel.model, viewModel.getCursorStates().map(s => s.modelState.selection), viewModel.getCursorAutoClosedCharacters());
-			if (shouldPushStackElementBefore) {
+			public runCoreEditingCommand(editor: ICodeEditor, viewModel: IViewModel, args: unknown): void {
+				editor.pushUndoStop();
+				editor.executeCommands(
+					this.id,
+					TypeOperations.outdent(
+						viewModel.cursorConfig,
+						viewModel.model,
+						viewModel.getCursorStates().map(s => s.modelState.selection)
+					)
+				);
 				editor.pushUndoStop();
 			}
-			editor.executeCommands(this.id, commands);
-			viewModel.setPrevEditOperationType(EditOperationType.DeletingLeft);
-		}
-	});
+		})()
+	);
 
-	export const DeleteRight: EditorCommand = registerEditorCommand(new class extends CoreEditingCommand {
-		constructor() {
-			super({
-				id: 'deleteRight',
-				precondition: undefined,
-				kbOpts: {
-					weight: CORE_WEIGHT,
-					kbExpr: EditorContextKeys.textInputFocus,
-					primary: KeyCode.Delete,
-					mac: { primary: KeyCode.Delete, secondary: [KeyMod.WinCtrl | KeyCode.KeyD, KeyMod.WinCtrl | KeyCode.Delete] }
-				}
-			});
-		}
+	export const Tab: EditorCommand = registerEditorCommand(
+		new (class extends CoreEditingCommand {
+			constructor() {
+				super({
+					id: 'tab',
+					precondition: EditorContextKeys.writable,
+					kbOpts: {
+						weight: CORE_WEIGHT,
+						kbExpr: ContextKeyExpr.and(EditorContextKeys.editorTextFocus, EditorContextKeys.tabDoesNotMoveFocus),
+						primary: KeyCode.Tab
+					}
+				});
+			}
 
-		public runCoreEditingCommand(editor: ICodeEditor, viewModel: IViewModel, args: unknown): void {
-			const [shouldPushStackElementBefore, commands] = DeleteOperations.deleteRight(viewModel.getPrevEditOperationType(), viewModel.cursorConfig, viewModel.model, viewModel.getCursorStates().map(s => s.modelState.selection));
-			if (shouldPushStackElementBefore) {
+			public runCoreEditingCommand(editor: ICodeEditor, viewModel: IViewModel, args: unknown): void {
+				editor.pushUndoStop();
+				editor.executeCommands(
+					this.id,
+					TypeOperations.tab(
+						viewModel.cursorConfig,
+						viewModel.model,
+						viewModel.getCursorStates().map(s => s.modelState.selection)
+					)
+				);
 				editor.pushUndoStop();
 			}
-			editor.executeCommands(this.id, commands);
-			viewModel.setPrevEditOperationType(EditOperationType.DeletingRight);
-		}
-	});
+		})()
+	);
 
-	export const Undo = new class extends EditorOrNativeTextInputCommand {
+	export const DeleteLeft: EditorCommand = registerEditorCommand(
+		new (class extends CoreEditingCommand {
+			constructor() {
+				super({
+					id: 'deleteLeft',
+					precondition: undefined,
+					kbOpts: {
+						weight: CORE_WEIGHT,
+						kbExpr: EditorContextKeys.textInputFocus,
+						primary: KeyCode.Backspace,
+						secondary: [KeyMod.Shift | KeyCode.Backspace],
+						mac: {
+							primary: KeyCode.Backspace,
+							secondary: [KeyMod.Shift | KeyCode.Backspace, KeyMod.WinCtrl | KeyCode.KeyH, KeyMod.WinCtrl | KeyCode.Backspace]
+						}
+					}
+				});
+			}
+
+			public runCoreEditingCommand(editor: ICodeEditor, viewModel: IViewModel, args: unknown): void {
+				const [shouldPushStackElementBefore, commands] = DeleteOperations.deleteLeft(
+					viewModel.getPrevEditOperationType(),
+					viewModel.cursorConfig,
+					viewModel.model,
+					viewModel.getCursorStates().map(s => s.modelState.selection),
+					viewModel.getCursorAutoClosedCharacters()
+				);
+				if (shouldPushStackElementBefore) {
+					editor.pushUndoStop();
+				}
+				editor.executeCommands(this.id, commands);
+				viewModel.setPrevEditOperationType(EditOperationType.DeletingLeft);
+			}
+		})()
+	);
+
+	export const DeleteRight: EditorCommand = registerEditorCommand(
+		new (class extends CoreEditingCommand {
+			constructor() {
+				super({
+					id: 'deleteRight',
+					precondition: undefined,
+					kbOpts: {
+						weight: CORE_WEIGHT,
+						kbExpr: EditorContextKeys.textInputFocus,
+						primary: KeyCode.Delete,
+						mac: { primary: KeyCode.Delete, secondary: [KeyMod.WinCtrl | KeyCode.KeyD, KeyMod.WinCtrl | KeyCode.Delete] }
+					}
+				});
+			}
+
+			public runCoreEditingCommand(editor: ICodeEditor, viewModel: IViewModel, args: unknown): void {
+				const [shouldPushStackElementBefore, commands] = DeleteOperations.deleteRight(
+					viewModel.getPrevEditOperationType(),
+					viewModel.cursorConfig,
+					viewModel.model,
+					viewModel.getCursorStates().map(s => s.modelState.selection)
+				);
+				if (shouldPushStackElementBefore) {
+					editor.pushUndoStop();
+				}
+				editor.executeCommands(this.id, commands);
+				viewModel.setPrevEditOperationType(EditOperationType.DeletingRight);
+			}
+		})()
+	);
+
+	export const Undo = new (class extends EditorOrNativeTextInputCommand {
 		constructor() {
 			super(UndoCommand);
 		}
@@ -2106,9 +2220,9 @@ export namespace CoreEditingCommands {
 			}
 			return editor.getModel().undo();
 		}
-	}();
+	})();
 
-	export const Redo = new class extends EditorOrNativeTextInputCommand {
+	export const Redo = new (class extends EditorOrNativeTextInputCommand {
 		constructor() {
 			super(RedoCommand);
 		}
@@ -2121,14 +2235,13 @@ export namespace CoreEditingCommands {
 			}
 			return editor.getModel().redo();
 		}
-	}();
+	})();
 }
 
 /**
  * A command that will invoke a command on the focused editor.
  */
 class EditorHandlerCommand extends Command {
-
 	private readonly _handlerId: string;
 
 	constructor(id: string, handlerId: string, metadata?: ICommandMetadata) {
@@ -2157,18 +2270,20 @@ function registerOverwritableCommand(handlerId: string, metadata?: ICommandMetad
 
 registerOverwritableCommand(Handler.Type, {
 	description: `Type`,
-	args: [{
-		name: 'args',
-		schema: {
-			'type': 'object',
-			'required': ['text'],
-			'properties': {
-				'text': {
-					'type': 'string'
+	args: [
+		{
+			name: 'args',
+			schema: {
+				'type': 'object',
+				'required': ['text'],
+				'properties': {
+					'text': {
+						'type': 'string'
+					}
 				}
-			},
+			}
 		}
-	}]
+	]
 });
 registerOverwritableCommand(Handler.ReplacePreviousChar);
 registerOverwritableCommand(Handler.CompositionType);

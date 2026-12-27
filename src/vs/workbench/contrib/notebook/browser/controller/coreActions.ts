@@ -10,7 +10,15 @@ import { ContextKeyExpr } from '../../../../../platform/contextkey/common/contex
 import { ServicesAccessor } from '../../../../../platform/instantiation/common/instantiation.js';
 import { KeybindingWeight } from '../../../../../platform/keybinding/common/keybindingsRegistry.js';
 import { getNotebookEditorFromEditorPane, IActiveNotebookEditor, ICellViewModel, cellRangeToViewCells, ICellOutputViewModel } from '../notebookBrowser.js';
-import { INTERACTIVE_WINDOW_IS_ACTIVE_EDITOR, NOTEBOOK_EDITOR_EDITABLE, NOTEBOOK_EDITOR_FOCUSED, NOTEBOOK_IS_ACTIVE_EDITOR, NOTEBOOK_KERNEL_COUNT, NOTEBOOK_KERNEL_SOURCE_COUNT, REPL_NOTEBOOK_IS_ACTIVE_EDITOR } from '../../common/notebookContextKeys.js';
+import {
+	INTERACTIVE_WINDOW_IS_ACTIVE_EDITOR,
+	NOTEBOOK_EDITOR_EDITABLE,
+	NOTEBOOK_EDITOR_FOCUSED,
+	NOTEBOOK_IS_ACTIVE_EDITOR,
+	NOTEBOOK_KERNEL_COUNT,
+	NOTEBOOK_KERNEL_SOURCE_COUNT,
+	REPL_NOTEBOOK_IS_ACTIVE_EDITOR
+} from '../../common/notebookContextKeys.js';
 import { ICellRange, isICellRange } from '../../common/notebookRange.js';
 import { IEditorService } from '../../../../services/editor/common/editorService.js';
 import { isEditorCommandsContext } from '../../../../common/editor.js';
@@ -110,7 +118,7 @@ export function getContextFromUri(accessor: ServicesAccessor, context?: any) {
 
 		if (widget) {
 			return {
-				notebookEditor: widget,
+				notebookEditor: widget
 			};
 		}
 	}
@@ -145,10 +153,7 @@ export abstract class NotebookAction extends Action2 {
 				desc.menu = [desc.menu];
 			}
 
-			desc.menu = [
-				...desc.menu,
-				f1Menu
-			];
+			desc.menu = [...desc.menu, f1Menu];
 		}
 
 		desc.category = NOTEBOOK_ACTIONS_CATEGORY;
@@ -196,10 +201,7 @@ export abstract class NotebookMultiCellAction extends Action2 {
 				desc.menu = [desc.menu];
 			}
 
-			desc.menu = [
-				...desc.menu,
-				f1Menu
-			];
+			desc.menu = [...desc.menu, f1Menu];
 		}
 
 		desc.category = NOTEBOOK_ACTIONS_CATEGORY;
@@ -239,7 +241,6 @@ export abstract class NotebookMultiCellAction extends Action2 {
 		const editor = getEditorFromArgsOrActivePane(accessor);
 		if (editor) {
 			const selectedCellRange: ICellRange[] = editor.getSelections().length === 0 ? [editor.getFocus()] : editor.getSelections();
-
 
 			return this.runWithContext(accessor, {
 				ui: false,
@@ -281,7 +282,10 @@ export abstract class NotebookCellAction<T = INotebookCellActionContext> extends
 	abstract override runWithContext(accessor: ServicesAccessor, context: INotebookCellActionContext): Promise<void>;
 }
 
-export const executeNotebookCondition = ContextKeyExpr.or(ContextKeyExpr.greater(NOTEBOOK_KERNEL_COUNT.key, 0), ContextKeyExpr.greater(NOTEBOOK_KERNEL_SOURCE_COUNT.key, 0));
+export const executeNotebookCondition = ContextKeyExpr.or(
+	ContextKeyExpr.greater(NOTEBOOK_KERNEL_COUNT.key, 0),
+	ContextKeyExpr.greater(NOTEBOOK_KERNEL_SOURCE_COUNT.key, 0)
+);
 
 interface IMultiCellArgs {
 	ranges: ICellRange[];
@@ -293,20 +297,33 @@ function sendEntryTelemetry(accessor: ServicesAccessor, id: string, context?: an
 	if (context) {
 		const telemetryService = accessor.get(ITelemetryService);
 		if (context.source) {
-			telemetryService.publicLog2<WorkbenchActionExecutedEvent, WorkbenchActionExecutedClassification>('workbenchActionExecuted', { id: id, from: context.source });
+			telemetryService.publicLog2<WorkbenchActionExecutedEvent, WorkbenchActionExecutedClassification>('workbenchActionExecuted', {
+				id: id,
+				from: context.source
+			});
 		} else if (URI.isUri(context)) {
-			telemetryService.publicLog2<WorkbenchActionExecutedEvent, WorkbenchActionExecutedClassification>('workbenchActionExecuted', { id: id, from: 'cellEditorContextMenu' });
+			telemetryService.publicLog2<WorkbenchActionExecutedEvent, WorkbenchActionExecutedClassification>('workbenchActionExecuted', {
+				id: id,
+				from: 'cellEditorContextMenu'
+			});
 		} else if (context && hasKey(context, { from: true }) && context.from === 'cellContainer') {
-			telemetryService.publicLog2<WorkbenchActionExecutedEvent, WorkbenchActionExecutedClassification>('workbenchActionExecuted', { id: id, from: 'cellContainer' });
+			telemetryService.publicLog2<WorkbenchActionExecutedEvent, WorkbenchActionExecutedClassification>('workbenchActionExecuted', {
+				id: id,
+				from: 'cellContainer'
+			});
 		} else {
-			const from = isCellToolbarContext(context) ? 'cellToolbar' : (isEditorCommandsContext(context) ? 'editorToolbar' : 'other');
+			const from = isCellToolbarContext(context) ? 'cellToolbar' : isEditorCommandsContext(context) ? 'editorToolbar' : 'other';
 			telemetryService.publicLog2<WorkbenchActionExecutedEvent, WorkbenchActionExecutedClassification>('workbenchActionExecuted', { id: id, from: from });
 		}
 	}
 }
 
 function isCellToolbarContext(context?: unknown): context is INotebookCellToolbarActionContext {
-	return !!context && !!(context as INotebookActionContext).notebookEditor && (context as INotebookActionContext & { $mid: MarshalledId }).$mid === MarshalledId.NotebookCellActionContext;
+	return (
+		!!context &&
+		!!(context as INotebookActionContext).notebookEditor &&
+		(context as INotebookActionContext & { $mid: MarshalledId }).$mid === MarshalledId.NotebookCellActionContext
+	);
 }
 
 function isMultiCellArgs(arg: unknown): arg is IMultiCellArgs {
@@ -386,12 +403,14 @@ export function parseMultiCellExecutionArgs(accessor: ServicesAccessor, ...args:
 
 	// let's just execute the active cell
 	const context = getContextFromActiveEditor(accessor.get(IEditorService));
-	return context ? {
-		ui: false,
-		notebookEditor: context.notebookEditor,
-		selectedCells: context.selectedCells ?? [],
-		cell: context.cell
-	} : undefined;
+	return context
+		? {
+				ui: false,
+				notebookEditor: context.notebookEditor,
+				selectedCells: context.selectedCells ?? [],
+				cell: context.cell
+			}
+		: undefined;
 }
 
 export const cellExecutionArgs: ReadonlyArray<{
@@ -401,61 +420,60 @@ export const cellExecutionArgs: ReadonlyArray<{
 	readonly constraint?: TypeConstraint;
 	readonly schema?: IJSONSchema;
 }> = [
-		{
-			isOptional: true,
-			name: 'options',
-			description: 'The cell range options',
-			schema: {
-				'type': 'object',
-				'required': ['ranges'],
-				'properties': {
-					'ranges': {
-						'type': 'array',
-						items: [
-							{
-								'type': 'object',
-								'required': ['start', 'end'],
-								'properties': {
-									'start': {
-										'type': 'number'
-									},
-									'end': {
-										'type': 'number'
-									}
+	{
+		isOptional: true,
+		name: 'options',
+		description: 'The cell range options',
+		schema: {
+			'type': 'object',
+			'required': ['ranges'],
+			'properties': {
+				'ranges': {
+					'type': 'array',
+					items: [
+						{
+							'type': 'object',
+							'required': ['start', 'end'],
+							'properties': {
+								'start': {
+									'type': 'number'
+								},
+								'end': {
+									'type': 'number'
 								}
 							}
-						]
-					},
-					'document': {
-						'type': 'object',
-						'description': 'The document uri',
-					},
-					'autoReveal': {
-						'type': 'boolean',
-						'description': 'Whether the cell should be revealed into view automatically'
-					}
+						}
+					]
+				},
+				'document': {
+					'type': 'object',
+					'description': 'The document uri'
+				},
+				'autoReveal': {
+					'type': 'boolean',
+					'description': 'Whether the cell should be revealed into view automatically'
 				}
 			}
 		}
-	];
-
+	}
+];
 
 MenuRegistry.appendMenuItem(MenuId.NotebookCellTitle, {
 	submenu: MenuId.NotebookCellInsert,
-	title: localize('notebookMenu.insertCell', "Insert Cell"),
+	title: localize('notebookMenu.insertCell', 'Insert Cell'),
 	group: CellOverflowToolbarGroups.Insert,
 	when: NOTEBOOK_EDITOR_EDITABLE.isEqualTo(true)
 });
 
 MenuRegistry.appendMenuItem(MenuId.EditorContext, {
 	submenu: MenuId.NotebookCellTitle,
-	title: localize('notebookMenu.cellTitle', "Notebook Cell"),
+	title: localize('notebookMenu.cellTitle', 'Notebook Cell'),
 	group: CellOverflowToolbarGroups.Insert,
 	when: NOTEBOOK_EDITOR_FOCUSED
 });
 
 MenuRegistry.appendMenuItem(MenuId.NotebookCellTitle, {
-	title: localize('miShare', "Share"),
+	title: localize('miShare', 'Share'),
 	submenu: MenuId.EditorContextShare,
 	group: CellOverflowToolbarGroups.Share
 });

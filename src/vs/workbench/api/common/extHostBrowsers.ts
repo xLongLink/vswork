@@ -27,7 +27,7 @@ class ExtHostBrowserTab {
 		readonly id: string,
 		private readonly _proxy: MainThreadBrowsersShape,
 		private readonly _sessions: DisposableMap<string, ExtHostBrowserCDPSession>,
-		data: BrowserTabDto,
+		data: BrowserTabDto
 	) {
 		this._url = data.url;
 		this._title = data.title;
@@ -35,12 +35,14 @@ class ExtHostBrowserTab {
 
 		const that = this;
 		this.value = {
-			get url(): string { return that._url; },
-			get title(): string { return that._title; },
+			get url(): string {
+				return that._url;
+			},
+			get title(): string {
+				return that._title;
+			},
 			get icon(): vscode.IconPath {
-				return that._favicon
-					? URI.parse(that._favicon)
-					: new extHostTypes.ThemeIcon(Codicon.globe.id) as vscode.ThemeIcon;
+				return that._favicon ? URI.parse(that._favicon) : (new extHostTypes.ThemeIcon(Codicon.globe.id) as vscode.ThemeIcon);
 			},
 			startCDPSession(): Promise<vscode.BrowserCDPSession> {
 				return that._startCDPSession();
@@ -95,12 +97,16 @@ class ExtHostBrowserCDPSession {
 
 	constructor(
 		readonly id: string,
-		private readonly _proxy: MainThreadBrowsersShape,
+		private readonly _proxy: MainThreadBrowsersShape
 	) {
 		const that = this;
 		this.value = {
-			get onDidReceiveMessage(): Event<unknown> { return that._onDidReceiveMessage.event; },
-			get onDidClose(): Event<void> { return that._onDidClose.event; },
+			get onDidReceiveMessage(): Event<unknown> {
+				return that._onDidReceiveMessage.event;
+			},
+			get onDidClose(): Event<void> {
+				return that._onDidClose.event;
+			},
 			sendMessage(message: unknown): Promise<void> {
 				return that._sendMessage(message as CDPRequest);
 			},
@@ -196,7 +202,7 @@ export class ExtHostBrowsers extends Disposable implements ExtHostBrowsersShape 
 		const viewColumn = typeConverters.ViewColumn.from(options?.viewColumn);
 		const dto = await this._proxy.$openBrowserTab(url, viewColumn, {
 			preserveFocus: options?.preserveFocus,
-			inactive: options?.background,
+			inactive: options?.background
 		});
 
 		return this._getOrCreateTab(dto).value;

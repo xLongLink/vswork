@@ -16,7 +16,7 @@ export function observableValueOpts<T, TChange = void>(
 		lazy?: boolean;
 	},
 	initialValue: T,
-	debugLocation = DebugLocation.ofCaller(),
+	debugLocation = DebugLocation.ofCaller()
 ): ISettableObservable<T, TChange> {
 	if (options.lazy) {
 		return new LazyObservableValue(
@@ -26,10 +26,5 @@ export function observableValueOpts<T, TChange = void>(
 			debugLocation
 		);
 	}
-	return new ObservableValue(
-		new DebugNameData(options.owner, options.debugName, undefined),
-		initialValue,
-		options.equalsFn ?? strictEquals,
-		debugLocation
-	);
+	return new ObservableValue(new DebugNameData(options.owner, options.debugName, undefined), initialValue, options.equalsFn ?? strictEquals, debugLocation);
 }

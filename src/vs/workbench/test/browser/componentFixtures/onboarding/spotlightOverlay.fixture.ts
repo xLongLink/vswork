@@ -7,12 +7,15 @@ import * as dom from '../../../../../base/browser/dom.js';
 import { SpotlightOverlay } from '../../../../contrib/onboarding/browser/spotlight/spotlightOverlay.js';
 import { ComponentFixtureContext, defineComponentFixture, defineThemedFixtureGroup } from '../fixtureUtils.js';
 
-export default defineThemedFixtureGroup({ path: 'onboarding/' }, {
-	SpotlightOverlay: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		render: renderSpotlightOverlay,
-	}),
-});
+export default defineThemedFixtureGroup(
+	{ path: 'onboarding/' },
+	{
+		SpotlightOverlay: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			render: renderSpotlightOverlay
+		})
+	}
+);
 
 function renderSpotlightOverlay({ container, disposableStore }: ComponentFixtureContext): void {
 	container.style.width = '720px';
@@ -37,21 +40,27 @@ function renderSpotlightOverlay({ container, disposableStore }: ComponentFixture
 	targetButton.style.font = 'inherit';
 
 	let clickCount = 0;
-	disposableStore.add(dom.addDisposableListener(targetButton, dom.EventType.CLICK, () => {
-		clickCount++;
-		targetButton.textContent = `Clicked ${clickCount}`;
-	}));
+	disposableStore.add(
+		dom.addDisposableListener(targetButton, dom.EventType.CLICK, () => {
+			clickCount++;
+			targetButton.textContent = `Clicked ${clickCount}`;
+		})
+	);
 
 	const overlay = disposableStore.add(new SpotlightOverlay(container));
-	overlay.show(targetButton, {
-		title: 'Spotlight Overlay',
-		description: 'This callout points at a real button. The button remains clickable through the spotlight hole.',
-		stepIndex: 0,
-		stepCount: 1,
-		canGoBack: false,
-		isLastStep: true,
-	}, {
-		placement: 'above',
-		allowTargetInteraction: true,
-	});
+	overlay.show(
+		targetButton,
+		{
+			title: 'Spotlight Overlay',
+			description: 'This callout points at a real button. The button remains clickable through the spotlight hole.',
+			stepIndex: 0,
+			stepCount: 1,
+			canGoBack: false,
+			isLastStep: true
+		},
+		{
+			placement: 'above',
+			allowTargetInteraction: true
+		}
+	);
 }

@@ -33,14 +33,21 @@ export function writeSandboxProfiles(storage: IStorageService, profiles: readonl
  * Saves a change to a profile in this machine's library with a new `updatedAt`, and returns the saved copy.
  * Returns `undefined`, saving nothing, when the profile isn't in the library. Hosts are not changed.
  */
-export function updateSandboxProfile(storage: IStorageService, id: string, update: (profile: ISandboxProfile) => ISandboxProfile = profile => profile): ISandboxProfile | undefined {
+export function updateSandboxProfile(
+	storage: IStorageService,
+	id: string,
+	update: (profile: ISandboxProfile) => ISandboxProfile = profile => profile
+): ISandboxProfile | undefined {
 	const profiles = readSandboxProfiles(storage);
 	const saved = profiles.find(profile => profile.id === id);
 	if (!saved) {
 		return undefined;
 	}
 	const updated: ISandboxProfile = { ...update(saved), updatedAt: Date.now() };
-	writeSandboxProfiles(storage, profiles.map(profile => profile === saved ? updated : profile));
+	writeSandboxProfiles(
+		storage,
+		profiles.map(profile => (profile === saved ? updated : profile))
+	);
 	return updated;
 }
 

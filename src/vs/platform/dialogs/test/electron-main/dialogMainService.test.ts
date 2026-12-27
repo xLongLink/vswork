@@ -20,7 +20,6 @@ interface TestDialogMainService {
 }
 
 suite('DialogMainService', () => {
-
 	const productService: IProductService = {
 		_serviceBrand: undefined,
 		...product,

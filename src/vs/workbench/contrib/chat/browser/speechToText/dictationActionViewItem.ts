@@ -30,7 +30,6 @@ import { addMicButtonContextMenuListener, getDictationContextMenuActions } from 
  * and which model transcribes the audio.
  */
 export class DictationActionViewItem extends MenuEntryActionViewItem {
-
 	constructor(
 		action: MenuItemAction,
 		options: IMenuEntryActionViewItemOptions | undefined,
@@ -43,20 +42,33 @@ export class DictationActionViewItem extends MenuEntryActionViewItem {
 		@IThemeService private readonly _dictationThemeService: IThemeService,
 		@IContextMenuService contextMenuService: IContextMenuService,
 		@IAccessibilityService private readonly _dictationAccessibilityService: IAccessibilityService,
-		@IChatSpeechToTextService private readonly _speechToTextService: IChatSpeechToTextService,
+		@IChatSpeechToTextService private readonly _speechToTextService: IChatSpeechToTextService
 	) {
-		super(action, options, keybindingService, notificationService, contextKeyService, _dictationThemeService, contextMenuService, _dictationAccessibilityService);
+		super(
+			action,
+			options,
+			keybindingService,
+			notificationService,
+			contextKeyService,
+			_dictationThemeService,
+			contextMenuService,
+			_dictationAccessibilityService
+		);
 	}
 
 	override render(container: HTMLElement): void {
 		super.render(container);
 
-		this._register(addMicButtonContextMenuListener(
-			container,
-			() => getDictationContextMenuActions(this._commandService, this._configurationService, this._keybindingService, this._action.id),
-			this._contextMenuService,
-		));
-		this._register(setupDictationMicGlow(container, this._speechToTextService, this._dictationAccessibilityService, this._isActive, this._dictationThemeService));
+		this._register(
+			addMicButtonContextMenuListener(
+				container,
+				() => getDictationContextMenuActions(this._commandService, this._configurationService, this._keybindingService, this._action.id),
+				this._contextMenuService
+			)
+		);
+		this._register(
+			setupDictationMicGlow(container, this._speechToTextService, this._dictationAccessibilityService, this._isActive, this._dictationThemeService)
+		);
 	}
 
 	protected override getHoverContents(): IManagedHoverContent {

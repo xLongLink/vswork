@@ -12,10 +12,9 @@ import { Range } from '../../../../common/core/range.js';
 import { InlineDecoration, InlineDecorationType } from '../../../../common/viewModel/inlineDecorations.js';
 
 suite('editorViewFontSmoothing', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
-	test('reads the smoothing the editor inherits, with the browser\'s own as default', () => {
+	test(`reads the smoothing the editor inherits, with the browser's own as default`, () => {
 		// The workbench sets `workbench.fontAliasing` on its container, above the editor.
 		const workbench = mainWindow.document.body.appendChild(mainWindow.document.createElement('div'));
 		const editor = workbench.appendChild(mainWindow.document.createElement('div'));
@@ -25,10 +24,12 @@ suite('editorViewFontSmoothing', () => {
 				return editorViewFontSmoothing(editor);
 			};
 			// CSS `auto` is the browser's smoothing: the renderer's `default`, not its `auto`, which is antialiased on macOS.
-			assert.deepStrictEqual(
-				['auto', 'antialiased', 'subpixel-antialiased', 'none'].map(smoothing),
-				['default', 'antialiased', 'subpixel-antialiased', 'none'],
-			);
+			assert.deepStrictEqual(['auto', 'antialiased', 'subpixel-antialiased', 'none'].map(smoothing), [
+				'default',
+				'antialiased',
+				'subpixel-antialiased',
+				'none'
+			]);
 		} finally {
 			workbench.remove();
 		}
@@ -36,7 +37,6 @@ suite('editorViewFontSmoothing', () => {
 });
 
 suite('inlineDecorationMouseCursors', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('combines separate overlapping decorations and injected text as the DOM does', () => {
@@ -53,21 +53,29 @@ suite('inlineDecorationMouseCursors', () => {
 			const resolver = new EditorViewDecorationResolver(editorRoot);
 			// `edit` stands in for an inlay hint's injected text.
 			const content = 'see Direction now edit';
-			const decoration = (startColumn: number, endColumn: number, className: string) => new InlineDecoration(new Range(1, startColumn, 1, endColumn), className, InlineDecorationType.Regular);
-			assert.deepStrictEqual(inlineDecorationMouseCursors(1, {
-				content,
-				minColumn: 1,
-				maxColumn: content.length + 1,
-				inlineDecorations: [
-					decoration(5, 14, 'detected-link-active'),
-					// Sets no cursor on its own, but with the link the span inherits the view lines' one.
-					decoration(9, 14, 'plain-link'),
-					decoration(18, 23, 'hint-with-edits'),
-				],
-			}, className => resolver.resolveMouseCursor(className)), [
-				{ start: 4, end: 7, cursor: 'pointer' },
-				{ start: 17, end: 21, cursor: 'default' },
-			]);
+			const decoration = (startColumn: number, endColumn: number, className: string) =>
+				new InlineDecoration(new Range(1, startColumn, 1, endColumn), className, InlineDecorationType.Regular);
+			assert.deepStrictEqual(
+				inlineDecorationMouseCursors(
+					1,
+					{
+						content,
+						minColumn: 1,
+						maxColumn: content.length + 1,
+						inlineDecorations: [
+							decoration(5, 14, 'detected-link-active'),
+							// Sets no cursor on its own, but with the link the span inherits the view lines' one.
+							decoration(9, 14, 'plain-link'),
+							decoration(18, 23, 'hint-with-edits')
+						]
+					},
+					className => resolver.resolveMouseCursor(className)
+				),
+				[
+					{ start: 4, end: 7, cursor: 'pointer' },
+					{ start: 17, end: 21, cursor: 'default' }
+				]
+			);
 		} finally {
 			style.remove();
 			editorRoot.remove();

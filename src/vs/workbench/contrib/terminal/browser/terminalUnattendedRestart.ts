@@ -27,7 +27,7 @@ const INTERACTIVE_SHELLS: ReadonlySet<TerminalShellType> = new Set<TerminalShell
 	WindowsShellType.Wsl,
 	GeneralShellType.NuShell,
 	GeneralShellType.PowerShell,
-	GeneralShellType.Xonsh,
+	GeneralShellType.Xonsh
 ]);
 
 /**
@@ -35,13 +35,12 @@ const INTERACTIVE_SHELLS: ReadonlySet<TerminalShellType> = new Set<TerminalShell
  * terminal would not be revived after the restart, or when quitting would ask for confirmation.
  */
 export class TerminalUnattendedRestartParticipant extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'terminal.unattendedRestartParticipant';
 
 	constructor(
 		@IUnattendedRestartService unattendedRestartService: IUnattendedRestartService,
 		@ITerminalService private readonly _terminalService: ITerminalService,
-		@ITerminalConfigurationService private readonly _terminalConfigurationService: ITerminalConfigurationService,
+		@ITerminalConfigurationService private readonly _terminalConfigurationService: ITerminalConfigurationService
 	) {
 		super();
 

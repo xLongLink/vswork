@@ -181,12 +181,12 @@ export const enum KeyCode {
 	Numpad8, // VK_NUMPAD8, 0x68, Numeric keypad 8 key
 	Numpad9, // VK_NUMPAD9, 0x69, Numeric keypad 9 key
 
-	NumpadMultiply,	// VK_MULTIPLY, 0x6A, Multiply key
-	NumpadAdd,		// VK_ADD, 0x6B, Add key
-	NUMPAD_SEPARATOR,	// VK_SEPARATOR, 0x6C, Separator key
-	NumpadSubtract,	// VK_SUBTRACT, 0x6D, Subtract key
-	NumpadDecimal,	// VK_DECIMAL, 0x6E, Decimal key
-	NumpadDivide,	// VK_DIVIDE, 0x6F,
+	NumpadMultiply, // VK_MULTIPLY, 0x6A, Multiply key
+	NumpadAdd, // VK_ADD, 0x6B, Add key
+	NUMPAD_SEPARATOR, // VK_SEPARATOR, 0x6C, Separator key
+	NumpadSubtract, // VK_SUBTRACT, 0x6D, Subtract key
+	NumpadDecimal, // VK_DECIMAL, 0x6E, Decimal key
+	NumpadDivide, // VK_DIVIDE, 0x6F,
 
 	/**
 	 * Cover all key codes when IME is processing input.
@@ -428,7 +428,6 @@ export const enum ScanCode {
 }
 
 class KeyCodeStrMap {
-
 	public _keyCodeToStr: string[];
 	public _strToKeyCode: { [str: string]: KeyCode };
 
@@ -486,7 +485,6 @@ for (let i = 0; i <= KeyCode.MAX_VALUE; i++) {
 }
 
 (function () {
-
 	// See https://msdn.microsoft.com/en-us/library/windows/desktop/dd375731(v=vs.85).aspx
 	// See https://github.com/microsoft/node-native-keymap/blob/88c0b0e5/deps/chromium/keyboard_codes_win.h
 
@@ -552,7 +550,7 @@ for (let i = 0; i <= KeyCode.MAX_VALUE; i++) {
 		[0, ScanCode.Backslash, 'Backslash', KeyCode.Backslash, '\\', 220, 'VK_OEM_5', '\\', 'OEM_5'],
 		[0, ScanCode.IntlHash, 'IntlHash', KeyCode.Unknown, empty, 0, empty, empty, empty], // has been dropped from the w3c spec
 		[0, ScanCode.Semicolon, 'Semicolon', KeyCode.Semicolon, ';', 186, 'VK_OEM_1', ';', 'OEM_1'],
-		[0, ScanCode.Quote, 'Quote', KeyCode.Quote, '\'', 222, 'VK_OEM_7', '\'', 'OEM_7'],
+		[0, ScanCode.Quote, 'Quote', KeyCode.Quote, `'`, 222, 'VK_OEM_7', `'`, 'OEM_7'],
 		[0, ScanCode.Backquote, 'Backquote', KeyCode.Backquote, '`', 192, 'VK_OEM_3', '`', 'OEM_3'],
 		[0, ScanCode.Comma, 'Comma', KeyCode.Comma, ',', 188, 'VK_OEM_COMMA', ',', 'OEM_COMMA'],
 		[0, ScanCode.Period, 'Period', KeyCode.Period, '.', 190, 'VK_OEM_PERIOD', '.', 'OEM_PERIOD'],
@@ -725,7 +723,7 @@ for (let i = 0; i <= KeyCode.MAX_VALUE; i++) {
 		[1, ScanCode.None, empty, KeyCode.Unknown, empty, 0, 'VK_ZOOM', empty, empty],
 		[1, ScanCode.None, empty, KeyCode.Unknown, empty, 0, 'VK_NONAME', empty, empty],
 		[1, ScanCode.None, empty, KeyCode.Unknown, empty, 0, 'VK_PA1', empty, empty],
-		[1, ScanCode.None, empty, KeyCode.Unknown, empty, 0, 'VK_OEM_CLEAR', empty, empty],
+		[1, ScanCode.None, empty, KeyCode.Unknown, empty, 0, 'VK_OEM_CLEAR', empty, empty]
 	];
 
 	const seenKeyCode: boolean[] = [];
@@ -739,7 +737,7 @@ for (let i = 0; i <= KeyCode.MAX_VALUE; i++) {
 			scanCodeLowerCaseStrToInt[scanCodeStr.toLowerCase()] = scanCode;
 			if (immutable) {
 				IMMUTABLE_CODE_TO_KEY_CODE[scanCode] = keyCode;
-				if ((keyCode !== KeyCode.Unknown) && (keyCode !== KeyCode.Enter) && !isModifierKey(keyCode)) {
+				if (keyCode !== KeyCode.Unknown && keyCode !== KeyCode.Enter && !isModifierKey(keyCode)) {
 					IMMUTABLE_KEY_CODE_TO_CODE[keyCode] = scanCode;
 				}
 			}
@@ -765,7 +763,6 @@ for (let i = 0; i <= KeyCode.MAX_VALUE; i++) {
 	}
 	// Manually added due to the exclusion above (due to duplication with NumpadEnter)
 	IMMUTABLE_KEY_CODE_TO_CODE[KeyCode.Enter] = ScanCode.Enter;
-
 })();
 
 export namespace KeyCodeUtils {
@@ -820,19 +817,14 @@ export const enum KeyMod {
 	CtrlCmd = (1 << 11) >>> 0,
 	Shift = (1 << 10) >>> 0,
 	Alt = (1 << 9) >>> 0,
-	WinCtrl = (1 << 8) >>> 0,
+	WinCtrl = (1 << 8) >>> 0
 }
 
 export function KeyChord(firstPart: number, secondPart: number): number {
-	const chordPart = ((secondPart & 0x0000FFFF) << 16) >>> 0;
+	const chordPart = ((secondPart & 0x0000ffff) << 16) >>> 0;
 	return (firstPart | chordPart) >>> 0;
 }
 
 export function isModifierKey(keyCode: KeyCode): boolean {
-	return (
-		keyCode === KeyCode.Ctrl
-		|| keyCode === KeyCode.Shift
-		|| keyCode === KeyCode.Alt
-		|| keyCode === KeyCode.Meta
-	);
+	return keyCode === KeyCode.Ctrl || keyCode === KeyCode.Shift || keyCode === KeyCode.Alt || keyCode === KeyCode.Meta;
 }

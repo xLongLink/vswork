@@ -40,18 +40,21 @@ suite('ChatInlineAnchorWidget Metadata Validation', () => {
 		// Mock the anchor service
 		mockAnchorService = {
 			_serviceBrand: undefined,
-			register: () => ({ dispose: () => { } }),
+			register: () => ({ dispose: () => {} }),
 			lastFocusedAnchor: undefined
 		};
 
 		instantiationService.stub(IChatMarkdownAnchorService, mockAnchorService);
 		attemptedUnlocks = [];
-		instantiationService.stub(IChatPetService, new class extends mock<IChatPetService>() {
-			override unlockAchievement(id: ChatPetAchievementId): boolean {
-				attemptedUnlocks.push(id);
-				return true;
-			}
-		}());
+		instantiationService.stub(
+			IChatPetService,
+			new (class extends mock<IChatPetService>() {
+				override unlockAchievement(id: ChatPetAchievementId): boolean {
+					attemptedUnlocks.push(id);
+					return true;
+				}
+			})()
+		);
 	});
 
 	function createTestElement(linkText: string, href: string = 'file:///test.txt'): HTMLElement {
@@ -76,16 +79,16 @@ suite('ChatInlineAnchorWidget Metadata Validation', () => {
 		renderFileWidgets(element, instantiationService, mockAnchorService, disposables);
 		const pill = store.add(instantiationService.createInstance(ChatEditPillElement));
 		pill.setUri(URI.file('/file.ts'));
-		const hosts = [
-			element.querySelector('.chat-inline-anchor-widget .icon'),
-			pill.element.querySelector('.chat-codeblock-pill-widget .icon'),
-		];
-		assert.deepStrictEqual(hosts.map(host => ({
-			file: host?.classList.contains('file-icon'),
-			layered: host?.classList.contains('monaco-file-icon-wrapper'),
-			decorative: host?.getAttribute('aria-hidden'),
-			layers: host?.querySelectorAll('.monaco-file-icon').length,
-		})), Array(2).fill({ file: true, layered: true, decorative: 'true', layers: 1 }));
+		const hosts = [element.querySelector('.chat-inline-anchor-widget .icon'), pill.element.querySelector('.chat-codeblock-pill-widget .icon')];
+		assert.deepStrictEqual(
+			hosts.map(host => ({
+				file: host?.classList.contains('file-icon'),
+				layered: host?.classList.contains('monaco-file-icon-wrapper'),
+				decorative: host?.getAttribute('aria-hidden'),
+				layers: host?.querySelectorAll('.monaco-file-icon').length
+			})),
+			Array(2).fill({ file: true, layered: true, decorative: 'true', layers: 1 })
+		);
 	});
 
 	test('renders widget for empty link text', () => {
@@ -109,12 +112,15 @@ suite('ChatInlineAnchorWidget Metadata Validation', () => {
 		renderFileWidgets(element, instantiationService, mockAnchorService, disposables);
 		const alreadyRendered = renderFileAnchor(anchor, instantiationService, mockAnchorService, disposables, { linkTypes: ['markdown-preview'] });
 
-		assert.deepStrictEqual({ rendered, alreadyRendered, registrations, label: anchor.textContent }, {
-			rendered: true,
-			alreadyRendered: true,
-			registrations: 1,
-			label: 'Open Report',
-		});
+		assert.deepStrictEqual(
+			{ rendered, alreadyRendered, registrations, label: anchor.textContent },
+			{
+				rendered: true,
+				alreadyRendered: true,
+				registrations: 1,
+				label: 'Open Report'
+			}
+		);
 	});
 
 	for (const { href, rendered } of [
@@ -122,7 +128,7 @@ suite('ChatInlineAnchorWidget Metadata Validation', () => {
 		{ href: 'file:///report.md?view=full', rendered: false },
 		{ href: 'file:///report.md?vscodeLinkType=file', rendered: false },
 		{ href: 'file:///report.md?vscodeLinkType=markdown-preview', rendered: true },
-		{ href: 'file:///report.md?vscode%4CinkType=markdown-preview', rendered: true },
+		{ href: 'file:///report.md?vscode%4CinkType=markdown-preview', rendered: true }
 	]) {
 		test(`filters single-anchor metadata for ${href}`, () => {
 			const element = createTestElement('Open Report', href);
@@ -135,36 +141,42 @@ suite('ChatInlineAnchorWidget Metadata Validation', () => {
 	for (const authority of ['local', 'remote-host']) {
 		for (const [linkType, editorOverride] of [
 			['markdown-preview', 'vscode.markdown.preview.editor'],
-			['file', undefined],
+			['file', undefined]
 		]) {
 			test(`opens ${linkType} links with the expected editor on ${authority}`, async () => {
 				const resource = URI.file('/session/diagnostics/sandbox-policy.md');
 				const link = resource.with({ query: `vscodeLinkType=${linkType}` });
 				const element = createTestElement('Open Sandbox Policy', rewriteAgentHostLinkTarget(link.toString(), authority));
 				const opened = new DeferredPromise<Parameters<IOpenerService['open']>>();
-				instantiationService.stub(IOpenerService, new class extends mock<IOpenerService>() {
-					override async open(...args: Parameters<IOpenerService['open']>): Promise<boolean> {
-						opened.complete(args);
-						return true;
-					}
-				}());
+				instantiationService.stub(
+					IOpenerService,
+					new (class extends mock<IOpenerService>() {
+						override async open(...args: Parameters<IOpenerService['open']>): Promise<boolean> {
+							opened.complete(args);
+							return true;
+						}
+					})()
+				);
 				renderFileWidgets(element, instantiationService, mockAnchorService, disposables);
 
 				element.querySelector<HTMLElement>('.chat-inline-anchor-widget')?.click();
 
 				const [openedResource, options] = await opened.p;
-				assert.deepStrictEqual({
-					resource: openedResource.toString(),
-					options,
-					hasLinkStyle: element.querySelector('.chat-inline-anchor-widget')?.classList.contains('chat-markdown-preview-link'),
-				}, {
-					resource: rewriteAgentHostLinkTarget(resource.toString(), authority),
-					options: {
-						fromUserGesture: true,
-						editorOptions: { override: editorOverride, selection: undefined },
+				assert.deepStrictEqual(
+					{
+						resource: openedResource.toString(),
+						options,
+						hasLinkStyle: element.querySelector('.chat-inline-anchor-widget')?.classList.contains('chat-markdown-preview-link')
 					},
-					hasLinkStyle: linkType === 'markdown-preview',
-				});
+					{
+						resource: rewriteAgentHostLinkTarget(resource.toString(), authority),
+						options: {
+							fromUserGesture: true,
+							editorOptions: { override: editorOverride, selection: undefined }
+						},
+						hasLinkStyle: linkType === 'markdown-preview'
+					}
+				);
 				await timeout(0);
 			});
 		}
@@ -178,7 +190,7 @@ suite('ChatInlineAnchorWidget Metadata Validation', () => {
 			openResource: async resource => {
 				opened.complete(resource);
 				return true;
-			},
+			}
 		});
 
 		element.querySelector<HTMLElement>('.chat-inline-anchor-widget')?.click();
@@ -203,7 +215,7 @@ suite('ChatInlineAnchorWidget Metadata Validation', () => {
 				await open();
 				calls.push('after');
 				tracked.complete();
-			},
+			}
 		});
 
 		element.querySelector<HTMLElement>('.chat-inline-anchor-widget')?.click();
@@ -226,7 +238,7 @@ suite('ChatInlineAnchorWidget Metadata Validation', () => {
 				} catch (e) {
 					failure.complete(e);
 				}
-			},
+			}
 		});
 
 		element.querySelector<HTMLElement>('.chat-inline-anchor-widget')?.click();
@@ -235,10 +247,7 @@ suite('ChatInlineAnchorWidget Metadata Validation', () => {
 		assert.deepStrictEqual(attemptedUnlocks, []);
 	});
 
-	for (const href of [
-		'file:///path/to/foo.ts',
-		'vscode-agent-host://my-host/path/to/foo.ts?_ah%3DeyJzY2hlbWUiOiJmaWxlIn0',
-	]) {
+	for (const href of ['file:///path/to/foo.ts', 'vscode-agent-host://my-host/path/to/foo.ts?_ah%3DeyJzY2hlbWUiOiJmaWxlIn0']) {
 		test(`renders empty ${URI.parse(href).scheme} links in chat query titles without conflicting native hovers`, () => {
 			const hoverTitles: (string | null)[] = [];
 			const hoverContents: Parameters<IHoverService['setupManagedHover']>[2][] = [];
@@ -248,34 +257,36 @@ suite('ChatInlineAnchorWidget Metadata Validation', () => {
 					hoverTitles.push(args[1].getAttribute('title'));
 					hoverContents.push(args[2]);
 					return NullHoverService.setupManagedHover(...args);
-				},
+				}
 			});
 
 			const container = mainWindow.document.createElement('div');
-			const titlePart = disposables.add(instantiationService.createInstance(
-				ChatQueryTitlePart,
-				container,
-				new MarkdownString(`Read [](${href}), lines 1 to 2`),
-				undefined,
-				{ markdownRenderOptions: getChatMarkdownRenderOptions(), renderFileWidgets: true },
-			));
+			const titlePart = disposables.add(
+				instantiationService.createInstance(ChatQueryTitlePart, container, new MarkdownString(`Read [](${href}), lines 1 to 2`), undefined, {
+					markdownRenderOptions: getChatMarkdownRenderOptions(),
+					renderFileWidgets: true
+				})
+			);
 			titlePart.title = new MarkdownString(`Read [](${href}), lines 3 to 4`);
 
 			const widget = container.querySelector('.chat-inline-anchor-widget');
 			const hoverLabel = instantiationService.get(ILabelService).getUriLabel(URI.parse(href), { relative: true });
-			assert.deepStrictEqual({
-				label: widget?.querySelector('.icon-label')?.textContent,
-				title: widget?.getAttribute('title'),
-				href: widget?.getAttribute('data-href'),
-				hoverTitles,
-				hoverContents,
-			}, {
-				label: 'foo.ts',
-				title: null,
-				href,
-				hoverTitles: [null, null],
-				hoverContents: [hoverLabel, hoverLabel],
-			});
+			assert.deepStrictEqual(
+				{
+					label: widget?.querySelector('.icon-label')?.textContent,
+					title: widget?.getAttribute('title'),
+					href: widget?.getAttribute('data-href'),
+					hoverTitles,
+					hoverContents
+				},
+				{
+					label: 'foo.ts',
+					title: null,
+					href,
+					hoverTitles: [null, null],
+					hoverContents: [hoverLabel, hoverLabel]
+				}
+			);
 		});
 	}
 
@@ -293,13 +304,16 @@ suite('ChatInlineAnchorWidget Metadata Validation', () => {
 		anchor.title = 'Regular link tooltip';
 		renderFileWidgets(element, instantiationService, mockAnchorService, disposables);
 
-		assert.deepStrictEqual({
-			widget: element.querySelector('.chat-inline-anchor-widget'),
-			title: anchor.getAttribute('title'),
-		}, {
-			widget: null,
-			title: 'Regular link tooltip',
-		});
+		assert.deepStrictEqual(
+			{
+				widget: element.querySelector('.chat-inline-anchor-widget'),
+				title: anchor.getAttribute('title')
+			},
+			{
+				widget: null,
+				title: 'Regular link tooltip'
+			}
+		);
 	});
 
 	test('does not render widget when URI scheme is missing', () => {

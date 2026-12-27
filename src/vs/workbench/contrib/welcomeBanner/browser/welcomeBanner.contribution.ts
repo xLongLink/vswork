@@ -11,7 +11,6 @@ import { URI } from '../../../../base/common/uri.js';
 import { ThemeIcon } from '../../../../base/common/themables.js';
 
 class WelcomeBannerContribution {
-
 	static readonly ID = 'workbench.contrib.welcomeBanner.banner';
 
 	private static readonly WELCOME_BANNER_DISMISSED_KEY = 'workbench.banner.welcome.dismissed';

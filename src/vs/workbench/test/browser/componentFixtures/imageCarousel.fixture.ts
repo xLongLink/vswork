@@ -21,7 +21,10 @@ import { NullLogService } from '../../../../platform/log/common/log.js';
 import { Schemas } from '../../../../base/common/network.js';
 import { IWebviewService } from '../../../contrib/webview/browser/webview.js';
 import { IFileDialogService } from '../../../../platform/dialogs/common/dialogs.js';
-import { ISharedWebContentExtractorService, NullSharedWebContentExtractorService } from '../../../../platform/webContentExtractor/common/webContentExtractor.js';
+import {
+	ISharedWebContentExtractorService,
+	NullSharedWebContentExtractorService
+} from '../../../../platform/webContentExtractor/common/webContentExtractor.js';
 import { IWebWorkerService } from '../../../../platform/webWorker/browser/webWorkerService.js';
 
 function createSolidPng(r: number, g: number, b: number, width: number = 64, height: number = 64): VSBuffer {
@@ -43,14 +46,14 @@ function createTestImages(): ICarouselImage[] {
 		{ id: 'img-2', name: 'Green', mimeType: 'image/png', data: createSolidPng(50, 180, 50), caption: 'A green image' },
 		{ id: 'img-3', name: 'Blue', mimeType: 'image/png', data: createSolidPng(50, 80, 220) },
 		{ id: 'img-4', name: 'Yellow', mimeType: 'image/png', data: createSolidPng(230, 210, 50), caption: 'A yellow image' },
-		{ id: 'img-5', name: 'Purple', mimeType: 'image/png', data: createSolidPng(150, 50, 200) },
+		{ id: 'img-5', name: 'Purple', mimeType: 'image/png', data: createSolidPng(150, 50, 200) }
 	];
 }
 
 function createMockEditorGroup(): IEditorGroup {
-	return new class extends mock<IEditorGroup>() {
+	return new (class extends mock<IEditorGroup>() {
 		override windowId = mainWindow.vscodeWindowId;
-	}();
+	})();
 }
 
 async function renderCarousel(context: ComponentFixtureContext, collection: IImageCarouselCollection, startIndex: number = 0): Promise<void> {
@@ -68,16 +71,14 @@ async function renderCarousel(context: ComponentFixtureContext, collection: IIma
 			disposableStore.add(fileService.registerProvider(Schemas.file, new NullFileSystemProvider()));
 			disposableStore.add(fileService);
 			defineInstance(IFileService, fileService);
-			defineInstance(IWebviewService, new class extends mock<IWebviewService>() { }());
-			defineInstance(IFileDialogService, new class extends mock<IFileDialogService>() { }());
+			defineInstance(IWebviewService, new (class extends mock<IWebviewService>() {})());
+			defineInstance(IFileDialogService, new (class extends mock<IFileDialogService>() {})());
 			defineInstance(ISharedWebContentExtractorService, new NullSharedWebContentExtractorService());
-			defineInstance(IWebWorkerService, new class extends mock<IWebWorkerService>() { }());
-		},
+			defineInstance(IWebWorkerService, new (class extends mock<IWebWorkerService>() {})());
+		}
 	});
 
-	const editor = disposableStore.add(
-		instantiationService.createInstance(ImageCarouselEditor, createMockEditorGroup())
-	);
+	const editor = disposableStore.add(instantiationService.createInstance(ImageCarouselEditor, createMockEditorGroup()));
 	editor.create(container);
 	editor.layout(new Dimension(600, 500));
 
@@ -103,7 +104,7 @@ function singleSectionCollection(): IImageCarouselCollection {
 	return {
 		id: 'fixture-single',
 		title: 'Test Carousel',
-		sections: [{ title: 'All Images', images: createTestImages() }],
+		sections: [{ title: 'All Images', images: createTestImages() }]
 	};
 }
 
@@ -115,8 +116,8 @@ function multiSectionCollection(): IImageCarouselCollection {
 		sections: [
 			{ title: 'Warm Colors', images: [images[0], images[3]] },
 			{ title: 'Cool Colors', images: [images[2], images[4]] },
-			{ title: 'Nature', images: [images[1]] },
-		],
+			{ title: 'Nature', images: [images[1]] }
+		]
 	};
 }
 
@@ -125,29 +126,32 @@ function singleImageCollection(): IImageCarouselCollection {
 	return {
 		id: 'fixture-single-image',
 		title: 'Single Image',
-		sections: [{ title: '', images: [images[0]] }],
+		sections: [{ title: '', images: [images[0]] }]
 	};
 }
 
-export default defineThemedFixtureGroup({ path: 'imageCarousel/' }, {
-	SingleSection: defineComponentFixture({
-		deferPaint: true,
-		virtualTime: { enabled: false },
-		render: ctx => renderCarousel(ctx, singleSectionCollection()),
-	}),
-	SingleSectionMiddleImage: defineComponentFixture({
-		deferPaint: true,
-		virtualTime: { enabled: false },
-		render: ctx => renderCarousel(ctx, singleSectionCollection(), 2),
-	}),
-	MultipleSections: defineComponentFixture({
-		deferPaint: true,
-		virtualTime: { enabled: false },
-		render: ctx => renderCarousel(ctx, multiSectionCollection()),
-	}),
-	SingleImage: defineComponentFixture({
-		deferPaint: true,
-		virtualTime: { enabled: false },
-		render: ctx => renderCarousel(ctx, singleImageCollection()),
-	}),
-});
+export default defineThemedFixtureGroup(
+	{ path: 'imageCarousel/' },
+	{
+		SingleSection: defineComponentFixture({
+			deferPaint: true,
+			virtualTime: { enabled: false },
+			render: ctx => renderCarousel(ctx, singleSectionCollection())
+		}),
+		SingleSectionMiddleImage: defineComponentFixture({
+			deferPaint: true,
+			virtualTime: { enabled: false },
+			render: ctx => renderCarousel(ctx, singleSectionCollection(), 2)
+		}),
+		MultipleSections: defineComponentFixture({
+			deferPaint: true,
+			virtualTime: { enabled: false },
+			render: ctx => renderCarousel(ctx, multiSectionCollection())
+		}),
+		SingleImage: defineComponentFixture({
+			deferPaint: true,
+			virtualTime: { enabled: false },
+			render: ctx => renderCarousel(ctx, singleImageCollection())
+		})
+	}
+);

@@ -4,11 +4,32 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { InstantiationType, registerSingleton } from '../../../../platform/instantiation/common/extensions.js';
-import { IWorkspacesService, IWorkspaceFolderCreationData, IEnterWorkspaceResult, IRecentlyOpened, restoreRecentlyOpened, IRecent, isRecentFile, isRecentFolder, toStoreData, IStoredWorkspaceFolder, getStoredWorkspaceFolder, IStoredWorkspace, isRecentWorkspace } from '../../../../platform/workspaces/common/workspaces.js';
+import {
+	IWorkspacesService,
+	IWorkspaceFolderCreationData,
+	IEnterWorkspaceResult,
+	IRecentlyOpened,
+	restoreRecentlyOpened,
+	IRecent,
+	isRecentFile,
+	isRecentFolder,
+	toStoreData,
+	IStoredWorkspaceFolder,
+	getStoredWorkspaceFolder,
+	IStoredWorkspace,
+	isRecentWorkspace
+} from '../../../../platform/workspaces/common/workspaces.js';
 import { URI } from '../../../../base/common/uri.js';
 import { Emitter } from '../../../../base/common/event.js';
 import { IStorageService, StorageScope, StorageTarget } from '../../../../platform/storage/common/storage.js';
-import { isTemporaryWorkspace, IWorkspaceContextService, IWorkspaceFoldersChangeEvent, IWorkspaceIdentifier, WorkbenchState, WORKSPACE_EXTENSION } from '../../../../platform/workspace/common/workspace.js';
+import {
+	isTemporaryWorkspace,
+	IWorkspaceContextService,
+	IWorkspaceFoldersChangeEvent,
+	IWorkspaceIdentifier,
+	WorkbenchState,
+	WORKSPACE_EXTENSION
+} from '../../../../platform/workspace/common/workspace.js';
 import { ILogService } from '../../../../platform/log/common/log.js';
 import { Disposable } from '../../../../base/common/lifecycle.js';
 import { getWorkspaceIdentifier } from '../../../../platform/workspaces/common/workspaceIdentifier.js';
@@ -21,7 +42,6 @@ import { IWorkspaceBackupInfo, IFolderBackupInfo } from '../../../../platform/ba
 import { Schemas } from '../../../../base/common/network.js';
 
 export class BrowserWorkspacesService extends Disposable implements IWorkspacesService {
-
 	static readonly RECENTLY_OPENED_KEY = 'recently.opened';
 
 	declare readonly _serviceBrand: undefined;
@@ -35,7 +55,7 @@ export class BrowserWorkspacesService extends Disposable implements IWorkspacesS
 		@ILogService private readonly logService: ILogService,
 		@IFileService private readonly fileService: IFileService,
 		@IWorkbenchEnvironmentService private readonly environmentService: IWorkbenchEnvironmentService,
-		@IUriIdentityService private readonly uriIdentityService: IUriIdentityService,
+		@IUriIdentityService private readonly uriIdentityService: IUriIdentityService
 	) {
 		super();
 
@@ -47,9 +67,14 @@ export class BrowserWorkspacesService extends Disposable implements IWorkspacesS
 	}
 
 	private registerListeners(): void {
-
 		// Storage
-		this._register(this.storageService.onDidChangeValue(StorageScope.APPLICATION, BrowserWorkspacesService.RECENTLY_OPENED_KEY, this._store)(() => this._onRecentlyOpenedChange.fire()));
+		this._register(
+			this.storageService.onDidChangeValue(
+				StorageScope.APPLICATION,
+				BrowserWorkspacesService.RECENTLY_OPENED_KEY,
+				this._store
+			)(() => this._onRecentlyOpenedChange.fire())
+		);
 
 		// Workspace
 		this._register(this.contextService.onDidChangeWorkspaceFolders(e => this.onDidChangeWorkspaceFolders(e)));
@@ -89,7 +114,6 @@ export class BrowserWorkspacesService extends Disposable implements IWorkspacesS
 		if (recentlyOpenedRaw) {
 			const recentlyOpened = restoreRecentlyOpened(JSON.parse(recentlyOpenedRaw), this.logService);
 			recentlyOpened.workspaces = recentlyOpened.workspaces.filter(recent => {
-
 				// In web, unless we are in a temporary workspace, we cannot support
 				// to switch to local folders because this would require a window
 				// reload and local file access only works with explicit user gesture
@@ -145,12 +169,19 @@ export class BrowserWorkspacesService extends Disposable implements IWorkspacesS
 		});
 
 		recentlyOpened.workspaces = recentlyOpened.workspaces.filter(workspace => {
-			return !paths.some(path => path.toString() === (isRecentFolder(workspace) ? workspace.folderUri.toString() : workspace.workspace.configPath.toString()));
+			return !paths.some(
+				path => path.toString() === (isRecentFolder(workspace) ? workspace.folderUri.toString() : workspace.workspace.configPath.toString())
+			);
 		});
 	}
 
 	private async saveRecentlyOpened(data: IRecentlyOpened): Promise<void> {
-		return this.storageService.store(BrowserWorkspacesService.RECENTLY_OPENED_KEY, JSON.stringify(toStoreData(data)), StorageScope.APPLICATION, StorageTarget.USER);
+		return this.storageService.store(
+			BrowserWorkspacesService.RECENTLY_OPENED_KEY,
+			JSON.stringify(toStoreData(data)),
+			StorageScope.APPLICATION,
+			StorageTarget.USER
+		);
 	}
 
 	async clearRecentlyOpened(): Promise<void> {
@@ -173,7 +204,9 @@ export class BrowserWorkspacesService extends Disposable implements IWorkspacesS
 		const storedWorkspaceFolder: IStoredWorkspaceFolder[] = [];
 		if (folders) {
 			for (const folder of folders) {
-				storedWorkspaceFolder.push(getStoredWorkspaceFolder(folder.uri, true, folder.name, this.environmentService.untitledWorkspacesHome, this.uriIdentityService.extUri));
+				storedWorkspaceFolder.push(
+					getStoredWorkspaceFolder(folder.uri, true, folder.name, this.environmentService.untitledWorkspacesHome, this.uriIdentityService.extUri)
+				);
 			}
 		}
 
@@ -199,7 +232,6 @@ export class BrowserWorkspacesService extends Disposable implements IWorkspacesS
 	}
 
 	//#endregion
-
 
 	//#region Dirty Workspaces
 

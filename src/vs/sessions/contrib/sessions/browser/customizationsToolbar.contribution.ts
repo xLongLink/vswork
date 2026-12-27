@@ -21,7 +21,10 @@ import { IWorkbenchLayoutService } from '../../../../workbench/services/layout/b
 import { IsPhoneLayoutContext, SessionIdContext } from '../../../../workbench/contrib/sessions/common/contextkeys.js';
 import { IAICustomizationItemsModel } from '../../../../workbench/contrib/chat/browser/aiCustomization/aiCustomizationItemsModel.js';
 import { ILanguageModelToolsService } from '../../../../workbench/contrib/chat/common/tools/languageModelToolsService.js';
-import { IAgentHostToolSetEnablementService, isCopilotCliSessionType } from '../../../../workbench/contrib/chat/browser/agentSessions/agentHost/agentHostToolSetEnablementService.js';
+import {
+	IAgentHostToolSetEnablementService,
+	isCopilotCliSessionType
+} from '../../../../workbench/contrib/chat/browser/agentSessions/agentHost/agentHostToolSetEnablementService.js';
 import { Menus } from '../../../../workbench/contrib/sessions/browser/menus.js';
 import { BaseActionViewItem, IActionViewItemOptions, IBaseActionViewItemOptions } from '../../../../base/browser/ui/actionbar/actionViewItems.js';
 import { IAction } from '../../../../base/common/actions.js';
@@ -30,22 +33,45 @@ import { autorun, IObservable } from '../../../../base/common/observable.js';
 import { Button } from '../../../../base/browser/ui/button/button.js';
 import { defaultButtonStyles } from '../../../../platform/theme/browser/defaultStyles.js';
 import { IEditorService } from '../../../../workbench/services/editor/common/editorService.js';
-import { AICustomizationManagementSection, IAICustomizationWorkspaceService } from '../../../../workbench/contrib/chat/common/aiCustomizationWorkspaceService.js';
+import {
+	AICustomizationManagementSection,
+	IAICustomizationWorkspaceService
+} from '../../../../workbench/contrib/chat/common/aiCustomizationWorkspaceService.js';
 import { ChatContextKeys } from '../../../../workbench/contrib/chat/common/actions/chatContextKeys.js';
 import { ICustomizationHarnessService } from '../../../../workbench/contrib/chat/common/customizationHarnessService.js';
 import { ISession } from '../../../../workbench/services/sessions/common/session.js';
 import { IActiveChatSessionService } from '../../../../workbench/contrib/chat/common/activeChatSessionService.js';
 import { SessionType } from '../../../../workbench/contrib/chat/common/chatSessionsService.js';
-import { AICustomizationMcpServerCountService, IAICustomizationMcpServerCountService } from '../../../../workbench/contrib/sessions/browser/customizationMcpServerCount.js';
+import {
+	AICustomizationMcpServerCountService,
+	IAICustomizationMcpServerCountService
+} from '../../../../workbench/contrib/sessions/browser/customizationMcpServerCount.js';
 import { InstantiationType, registerSingleton } from '../../../../platform/instantiation/common/extensions.js';
-import { IOpenAICustomizationsCommandOptions, OPEN_AI_CUSTOMIZATIONS_COMMAND_ID } from '../../../../workbench/contrib/sessions/browser/customizationsConstants.js';
+import {
+	IOpenAICustomizationsCommandOptions,
+	OPEN_AI_CUSTOMIZATIONS_COMMAND_ID
+} from '../../../../workbench/contrib/sessions/browser/customizationsConstants.js';
 import { IHoverService } from '../../../../platform/hover/browser/hover.js';
-import { ICustomizationItemConfig, observeCustomizationCount, readCustomizationCount, CUSTOMIZATION_ITEMS } from '../../../../workbench/contrib/sessions/browser/customizationItems.js';
+import {
+	ICustomizationItemConfig,
+	observeCustomizationCount,
+	readCustomizationCount,
+	CUSTOMIZATION_ITEMS
+} from '../../../../workbench/contrib/sessions/browser/customizationItems.js';
 import { ChatAgentLocation } from '../../../../workbench/contrib/chat/common/constants.js';
 import { ChatCustomizationsInChatInputContext } from '../../../../workbench/contrib/chat/common/customizationsLocation.js';
-import { SESSIONS_SIDEBAR_CUSTOMIZATIONS_CATEGORIES_SETTING, SessionsSidebarCustomizationsCategories } from '../../../../workbench/contrib/sessions/common/sessionConfig.js';
-import { ChatCustomizationsActionViewItem, ChatCustomizationsHover } from '../../../../workbench/contrib/chat/browser/aiCustomization/chatCustomizationsHover.js';
-import { observeVisibleSectionBadge, observeVisibleSectionsBadge } from '../../../../workbench/contrib/chat/browser/aiCustomization/aiCustomizationSectionBadges.js';
+import {
+	SESSIONS_SIDEBAR_CUSTOMIZATIONS_CATEGORIES_SETTING,
+	SessionsSidebarCustomizationsCategories
+} from '../../../../workbench/contrib/sessions/common/sessionConfig.js';
+import {
+	ChatCustomizationsActionViewItem,
+	ChatCustomizationsHover
+} from '../../../../workbench/contrib/chat/browser/aiCustomization/chatCustomizationsHover.js';
+import {
+	observeVisibleSectionBadge,
+	observeVisibleSectionsBadge
+} from '../../../../workbench/contrib/chat/browser/aiCustomization/aiCustomizationSectionBadges.js';
 import { ChatCustomizationsTelemetry } from '../../../../workbench/contrib/chat/browser/aiCustomization/chatCustomizationsTelemetry.js';
 import { ICustomizationMigrationService } from '../../../../workbench/contrib/chat/common/promptSyntax/service/customizationMigrationService.js';
 import { getIgnoredCustomizationMigrationGroups } from '../../../../workbench/contrib/chat/browser/aiCustomization/customizationMigrationIgnoredGroups.js';
@@ -78,13 +104,16 @@ function customizationItemWhen(config: ICustomizationItemConfig, section: string
 
 const CUSTOMIZATION_OVERVIEW_ITEM: ICustomizationItemConfig = {
 	id: OPEN_AI_CUSTOMIZATIONS_COMMAND_ID,
-	label: localize('overview', "Overview"),
-	icon: Codicon.home,
+	label: localize('overview', 'Overview'),
+	icon: Codicon.home
 };
 
-const CUSTOMIZATIONS_REDUCED = ContextKeyExpr.equals(`config.${SESSIONS_SIDEBAR_CUSTOMIZATIONS_CATEGORIES_SETTING}`, SessionsSidebarCustomizationsCategories.Reduced);
+const CUSTOMIZATIONS_REDUCED = ContextKeyExpr.equals(
+	`config.${SESSIONS_SIDEBAR_CUSTOMIZATIONS_CATEGORIES_SETTING}`,
+	SessionsSidebarCustomizationsCategories.Reduced
+);
 const CUSTOMIZATION_TARGET_AVAILABLE = ContextKeyExpr.has(SessionIdContext.key);
-const CUSTOMIZATION_TARGET_REQUIRED = localize('customizationsTargetRequired', "Choose a workspace or a chat before managing customizations.");
+const CUSTOMIZATION_TARGET_REQUIRED = localize('customizationsTargetRequired', 'Choose a workspace or a chat before managing customizations.');
 
 /** Whether the reduced Customizations section shows the categories that it hides by default. */
 const CUSTOMIZATIONS_SHOW_MORE_STORAGE_KEY = 'agentSessions.customizationsShortcuts.showMore';
@@ -99,7 +128,14 @@ export const SHOW_LESS_CUSTOMIZATIONS_COMMAND_ID = 'sessions.customizations.show
 const MORE_CUSTOMIZATIONS_ORDER = CUSTOMIZATION_ITEMS.length + 1;
 const SHOW_MORE_OR_LESS_ORDER = 2 * MORE_CUSTOMIZATIONS_ORDER;
 
-async function openCustomizationOverviewPage(editorService: IEditorService, harnessService: ICustomizationHarnessService, activeChatSessionService: IActiveChatSessionService, workspaceService: IAICustomizationWorkspaceService, options?: IOpenAICustomizationsCommandOptions, targetResource?: URI): Promise<void> {
+async function openCustomizationOverviewPage(
+	editorService: IEditorService,
+	harnessService: ICustomizationHarnessService,
+	activeChatSessionService: IActiveChatSessionService,
+	workspaceService: IAICustomizationWorkspaceService,
+	options?: IOpenAICustomizationsCommandOptions,
+	targetResource?: URI
+): Promise<void> {
 	const resource = targetResource ?? activeChatSessionService.activeContext.get()?.sessionResource;
 	if (workspaceService.ensureCustomizationTarget?.(resource) === false) {
 		return;
@@ -110,7 +146,7 @@ async function openCustomizationOverviewPage(editorService: IEditorService, harn
 	input.setTargetLabels(
 		targetLabels?.harness ?? harnessService.getActiveDescriptor().label,
 		targetLabels?.workspace ?? workspaceService.activeProjectLabel.get(),
-		targetLabels?.environment,
+		targetLabels?.environment
 	);
 	const pane = await editorService.openEditor(input, { pinned: true });
 	if (pane instanceof AICustomizationManagementEditor) {
@@ -122,7 +158,13 @@ async function openCustomizationOverviewPage(editorService: IEditorService, harn
 	}
 }
 
-async function openCustomizationSectionPage(editorService: IEditorService, harnessService: ICustomizationHarnessService, activeChatSessionService: IActiveChatSessionService, workspaceService: IAICustomizationWorkspaceService, section: typeof AICustomizationManagementSection[keyof typeof AICustomizationManagementSection]): Promise<void> {
+async function openCustomizationSectionPage(
+	editorService: IEditorService,
+	harnessService: ICustomizationHarnessService,
+	activeChatSessionService: IActiveChatSessionService,
+	workspaceService: IAICustomizationWorkspaceService,
+	section: (typeof AICustomizationManagementSection)[keyof typeof AICustomizationManagementSection]
+): Promise<void> {
 	const resource = activeChatSessionService.activeContext.get()?.sessionResource;
 	if (workspaceService.ensureCustomizationTarget?.(resource) === false) {
 		return;
@@ -133,7 +175,7 @@ async function openCustomizationSectionPage(editorService: IEditorService, harne
 	input.setTargetLabels(
 		targetLabels?.harness ?? harnessService.getActiveDescriptor().label,
 		targetLabels?.workspace ?? workspaceService.activeProjectLabel.get(),
-		targetLabels?.environment,
+		targetLabels?.environment
 	);
 	const pane = await editorService.openEditor(input, { pinned: true });
 	if (pane instanceof AICustomizationManagementEditor) {
@@ -148,7 +190,6 @@ async function openCustomizationSectionPage(editorService: IEditorService, harne
  * matches the editor's count exactly.
  */
 export class CustomizationLinkViewItem extends BaseActionViewItem {
-
 	private readonly _viewItemDisposables: DisposableStore;
 	protected _button: Button | undefined;
 
@@ -163,7 +204,7 @@ export class CustomizationLinkViewItem extends BaseActionViewItem {
 		@IHoverService private readonly _hoverService: IHoverService,
 		@IInstantiationService protected readonly instantiationService: IInstantiationService,
 		@ICustomizationHarnessService private readonly _harnessService: ICustomizationHarnessService,
-		@IAgentHostCustomizationService private readonly _agentHostCustomizationService: IAgentHostCustomizationService,
+		@IAgentHostCustomizationService private readonly _agentHostCustomizationService: IAgentHostCustomizationService
 	) {
 		super(undefined, action, options);
 		this._viewItemDisposables = this._register(new DisposableStore());
@@ -202,17 +243,19 @@ export class CustomizationLinkViewItem extends BaseActionViewItem {
 
 		// Button (left) - uses supportIcons to render codicon in label
 		const buttonContainer = append(container, $('.customization-link-button-container'));
-		this._button = this._viewItemDisposables.add(new Button(buttonContainer, {
-			...defaultButtonStyles,
-			secondary: true,
-			title: false,
-			hoverDelegate: this.options.hoverDelegate,
-			supportIcons: true,
-			buttonSecondaryBackground: 'transparent',
-			buttonSecondaryHoverBackground: undefined,
-			buttonSecondaryForeground: undefined,
-			buttonSecondaryBorder: undefined,
-		}));
+		this._button = this._viewItemDisposables.add(
+			new Button(buttonContainer, {
+				...defaultButtonStyles,
+				secondary: true,
+				title: false,
+				hoverDelegate: this.options.hoverDelegate,
+				supportIcons: true,
+				buttonSecondaryBackground: 'transparent',
+				buttonSecondaryHoverBackground: undefined,
+				buttonSecondaryForeground: undefined,
+				buttonSecondaryBorder: undefined
+			})
+		);
 		this._button.element.classList.add('customization-link-button', 'sidebar-action-button');
 		this._button.label = `$(${this._config.icon.id}) ${this._config.label}`;
 		this.updateEnabled();
@@ -226,14 +269,17 @@ export class CustomizationLinkViewItem extends BaseActionViewItem {
 		const counter = this._viewItemDisposables.add(this.instantiationService.createInstance(CustomizationCountWidget, num));
 
 		const countedConfigs = this.getCountedConfigs();
-		this._viewItemDisposables.add(observeCustomizationCount(
-			this._harnessService,
-			this._itemsModel,
-			this._agentHostCustomizationService,
-			() => countedConfigs,
-			(config, reader) => readCustomizationCount(config, reader, this._itemsModel, this._mcpServerCountService, this._toolsService, this._toolEnablementService),
-			(count, animate) => counter.setCount(count, animate),
-		));
+		this._viewItemDisposables.add(
+			observeCustomizationCount(
+				this._harnessService,
+				this._itemsModel,
+				this._agentHostCustomizationService,
+				() => countedConfigs,
+				(config, reader) =>
+					readCustomizationCount(config, reader, this._itemsModel, this._mcpServerCountService, this._toolsService, this._toolEnablementService),
+				(count, animate) => counter.setCount(count, animate)
+			)
+		);
 
 		const sectionBadge = this.observeBadge();
 		if (sectionBadge) {
@@ -243,16 +289,18 @@ export class CustomizationLinkViewItem extends BaseActionViewItem {
 
 	private _renderBadge(button: Button, description: IObservable<string | undefined>): void {
 		const badge = append(button.element, $('span.ai-customization-suggestion-badge.hidden', { role: 'img' }));
-		this._viewItemDisposables.add(autorun(reader => {
-			const content = description.read(reader);
-			badge.classList.toggle('hidden', content === undefined);
-			if (content !== undefined) {
-				badge.setAttribute('aria-label', content);
-				reader.store.add(this._hoverService.setupDelayedHover(button.element, { content }));
-			} else {
-				badge.removeAttribute('aria-label');
-			}
-		}));
+		this._viewItemDisposables.add(
+			autorun(reader => {
+				const content = description.read(reader);
+				badge.classList.toggle('hidden', content === undefined);
+				if (content !== undefined) {
+					badge.setAttribute('aria-label', content);
+					reader.store.add(this._hoverService.setupDelayedHover(button.element, { content }));
+				} else {
+					badge.removeAttribute('aria-label');
+				}
+			})
+		);
 	}
 
 	override focus(): void {
@@ -285,7 +333,10 @@ export class CustomizationLinkViewItem extends BaseActionViewItem {
 			if (this._action.enabled) {
 				this._button.element.removeAttribute('aria-label');
 			} else {
-				this._button.element.setAttribute('aria-label', localize('customizationUnavailableLabel', "{0}. {1}", this._config.label, CUSTOMIZATION_TARGET_REQUIRED));
+				this._button.element.setAttribute(
+					'aria-label',
+					localize('customizationUnavailableLabel', '{0}. {1}', this._config.label, CUSTOMIZATION_TARGET_REQUIRED)
+				);
 			}
 		}
 	}
@@ -297,7 +348,6 @@ export class CustomizationLinkViewItem extends BaseActionViewItem {
  * first of them that has one.
  */
 export class CustomizationsMoreViewItem extends CustomizationLinkViewItem {
-
 	constructor(
 		action: IAction,
 		options: IBaseActionViewItemOptions,
@@ -310,9 +360,21 @@ export class CustomizationsMoreViewItem extends CustomizationLinkViewItem {
 		@IHoverService hoverService: IHoverService,
 		@IInstantiationService instantiationService: IInstantiationService,
 		@ICustomizationHarnessService harnessService: ICustomizationHarnessService,
-		@IAgentHostCustomizationService agentHostCustomizationService: IAgentHostCustomizationService,
+		@IAgentHostCustomizationService agentHostCustomizationService: IAgentHostCustomizationService
 	) {
-		super(action, options, { id: action.id, label: action.label, icon: _expanded ? Codicon.chevronUp : Codicon.ellipsis }, itemsModel, mcpServerCountService, toolsService, toolEnablementService, hoverService, instantiationService, harnessService, agentHostCustomizationService);
+		super(
+			action,
+			options,
+			{ id: action.id, label: action.label, icon: _expanded ? Codicon.chevronUp : Codicon.ellipsis },
+			itemsModel,
+			mcpServerCountService,
+			toolsService,
+			toolEnablementService,
+			hoverService,
+			instantiationService,
+			harnessService,
+			agentHostCustomizationService
+		);
 	}
 
 	protected override getCountedConfigs(): readonly ICustomizationItemConfig[] {
@@ -323,7 +385,7 @@ export class CustomizationsMoreViewItem extends CustomizationLinkViewItem {
 		if (this._expanded) {
 			return undefined;
 		}
-		const sections = new Set(this._moreConfigs.flatMap(config => config.section ? [config.section] : []));
+		const sections = new Set(this._moreConfigs.flatMap(config => (config.section ? [config.section] : [])));
 		return this.instantiationService.invokeFunction(accessor => observeVisibleSectionsBadge(accessor, sections));
 	}
 
@@ -334,15 +396,18 @@ export class CustomizationsMoreViewItem extends CustomizationLinkViewItem {
 }
 
 class SessionsCustomizationsActionViewItemFactory {
-	constructor(
-		@IInstantiationService private readonly instantiationService: IInstantiationService,
-	) { }
+	constructor(@IInstantiationService private readonly instantiationService: IInstantiationService) {}
 
 	create(action: MenuItemAction, options: IActionViewItemOptions, location: 'sidebar' | 'chatToolbar' | 'chatInput'): ChatCustomizationsActionViewItem {
 		return this.instantiationService.createInstance(
-			ChatCustomizationsActionViewItem, action, { ...options, disabledReason: CUSTOMIZATION_TARGET_REQUIRED },
+			ChatCustomizationsActionViewItem,
+			action,
+			{ ...options, disabledReason: CUSTOMIZATION_TARGET_REQUIRED },
 			this.instantiationService.createInstance(ChatCustomizationsHover),
-			location, undefined, location === 'sidebar', this.instantiationService.invokeFunction(observeVisibleSectionsBadge),
+			location,
+			undefined,
+			location === 'sidebar',
+			this.instantiationService.invokeFunction(observeVisibleSectionsBadge)
 		);
 	}
 }
@@ -350,7 +415,6 @@ class SessionsCustomizationsActionViewItemFactory {
 // --- Register actions and view items --- //
 
 export class CustomizationsToolbarContribution extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.sessionsCustomizationsToolbar';
 
 	constructor(
@@ -358,74 +422,105 @@ export class CustomizationsToolbarContribution extends Disposable implements IWo
 		@IInstantiationService instantiationService: IInstantiationService,
 		@ICustomizationHarnessService harnessService: ICustomizationHarnessService,
 		@IContextKeyService contextKeyService: IContextKeyService,
-		@IStorageService storageService: IStorageService,
+		@IStorageService storageService: IStorageService
 	) {
 		super();
 
 		const openCustomizations = 'sessions.openCustomizationsAtLocation';
-		this._register(registerAction2(class extends Action2 {
-			constructor() {
-				super({
-					id: openCustomizations,
-					title: localize('customizationsEntryPoint', "Customizations"),
-					precondition: ContextKeyExpr.and(ChatContextKeys.enabled, IsPhoneLayoutContext.negate(), CUSTOMIZATION_TARGET_AVAILABLE),
-				});
-			}
-			async run(accessor: ServicesAccessor, context?: unknown): Promise<void> {
-				const layoutService = accessor.get(IWorkbenchLayoutService);
-				assertAICustomizationManagementSupported(layoutService);
-				const activeChatSessionService = accessor.get(IActiveChatSessionService);
-				const editorService = accessor.get(IEditorService);
-				const harnessService = accessor.get(ICustomizationHarnessService);
-				const workspaceService = accessor.get(IAICustomizationWorkspaceService);
-				const hover = accessor.get(IInstantiationService).createInstance(ChatCustomizationsHover);
-				const explicitResource = hover.getExplicitSessionResource(context);
-				if (workspaceService.ensureCustomizationTarget?.(explicitResource) === false) {
-					return;
+		this._register(
+			registerAction2(
+				class extends Action2 {
+					constructor() {
+						super({
+							id: openCustomizations,
+							title: localize('customizationsEntryPoint', 'Customizations'),
+							precondition: ContextKeyExpr.and(ChatContextKeys.enabled, IsPhoneLayoutContext.negate(), CUSTOMIZATION_TARGET_AVAILABLE)
+						});
+					}
+					async run(accessor: ServicesAccessor, context?: unknown): Promise<void> {
+						const layoutService = accessor.get(IWorkbenchLayoutService);
+						assertAICustomizationManagementSupported(layoutService);
+						const activeChatSessionService = accessor.get(IActiveChatSessionService);
+						const editorService = accessor.get(IEditorService);
+						const harnessService = accessor.get(ICustomizationHarnessService);
+						const workspaceService = accessor.get(IAICustomizationWorkspaceService);
+						const hover = accessor.get(IInstantiationService).createInstance(ChatCustomizationsHover);
+						const explicitResource = hover.getExplicitSessionResource(context);
+						if (workspaceService.ensureCustomizationTarget?.(explicitResource) === false) {
+							return;
+						}
+						const resource = explicitResource ?? activeChatSessionService.activeContext.get()?.sessionResource;
+						if (!resource) {
+							throw new Error(CUSTOMIZATION_TARGET_REQUIRED);
+						}
+						const ignored = getIgnoredCustomizationMigrationGroups(
+							accessor.get(IStorageService),
+							getChatSessionType(resource),
+							activeChatSessionService.getContext(resource)?.projectRoot
+						);
+						const hint = await accessor.get(ICustomizationMigrationService).computeMigrationHint(resource, CancellationToken.None, ignored);
+						assertAICustomizationManagementSupported(layoutService);
+						await openCustomizationOverviewPage(
+							editorService,
+							harnessService,
+							activeChatSessionService,
+							workspaceService,
+							{ migration: !!hint },
+							resource
+						);
+					}
 				}
-				const resource = explicitResource ?? activeChatSessionService.activeContext.get()?.sessionResource;
-				if (!resource) {
-					throw new Error(CUSTOMIZATION_TARGET_REQUIRED);
-				}
-				const ignored = getIgnoredCustomizationMigrationGroups(accessor.get(IStorageService), getChatSessionType(resource), activeChatSessionService.getContext(resource)?.projectRoot);
-				const hint = await accessor.get(ICustomizationMigrationService).computeMigrationHint(resource, CancellationToken.None, ignored);
-				assertAICustomizationManagementSupported(layoutService);
-				await openCustomizationOverviewPage(editorService, harnessService, activeChatSessionService, workspaceService, { migration: !!hint }, resource);
-			}
-		}));
-		const chatInputWhen = ContextKeyExpr.and(ChatContextKeys.location.isEqualTo(ChatAgentLocation.Chat), ChatContextKeys.inQuickChat.negate(), ChatContextKeys.currentlyEditing.negate());
+			)
+		);
+		const chatInputWhen = ContextKeyExpr.and(
+			ChatContextKeys.location.isEqualTo(ChatAgentLocation.Chat),
+			ChatContextKeys.inQuickChat.negate(),
+			ChatContextKeys.currentlyEditing.negate()
+		);
 		for (const menu of [Menus.SidebarCustomizationsEntryPoint, MenuId.ChatExecute]) {
 			const sidebar = menu === Menus.SidebarCustomizationsEntryPoint;
 			const input = menu === MenuId.ChatExecute;
 			const when = ContextKeyExpr.and(ChatContextKeys.enabled, IsPhoneLayoutContext.negate(), input ? ChatCustomizationsInChatInputContext : undefined);
-			this._register(MenuRegistry.appendMenuItem(menu, {
+			this._register(
+				MenuRegistry.appendMenuItem(menu, {
+					command: {
+						id: openCustomizations,
+						title: localize('customizationsEntryPoint', 'Customizations'),
+						icon: sidebar ? undefined : Codicon.extensions,
+						precondition: CUSTOMIZATION_TARGET_AVAILABLE
+					},
+					group: 'navigation',
+					order: input ? -12 : 6,
+					// Where the Customizations panel can open, the chat input button opens it instead (registered below).
+					when: input ? ContextKeyExpr.and(when, chatInputWhen, CustomizationsPanelAvailableContext.negate()) : when
+				})
+			);
+			this._register(
+				actionViewItemService.register(
+					menu,
+					openCustomizations,
+					(action, options, scopedInstantiationService) =>
+						action instanceof MenuItemAction
+							? scopedInstantiationService
+									.createInstance(SessionsCustomizationsActionViewItemFactory)
+									.create(action, options, input ? 'chatInput' : sidebar ? 'sidebar' : 'chatToolbar')
+							: undefined,
+					undefined
+				)
+			);
+		}
+		this._register(
+			MenuRegistry.appendMenuItem(MenuId.ChatExecute, {
 				command: {
-					id: openCustomizations,
-					title: localize('customizationsEntryPoint', "Customizations"),
-					icon: sidebar ? undefined : Codicon.extensions,
-					precondition: CUSTOMIZATION_TARGET_AVAILABLE,
+					id: OPEN_CUSTOMIZATIONS_PANEL_COMMAND_ID,
+					title: localize('mcpServersPanelEntryPoint', 'MCP Servers'),
+					icon: Codicon.tools
 				},
 				group: 'navigation',
-				order: input ? -12 : 6,
-				// Where the Customizations panel can open, the chat input button opens it instead (registered below).
-				when: input
-					? ContextKeyExpr.and(when, chatInputWhen, CustomizationsPanelAvailableContext.negate())
-					: when,
-			}));
-			this._register(actionViewItemService.register(menu, openCustomizations, (action, options, scopedInstantiationService) => action instanceof MenuItemAction
-				? scopedInstantiationService.createInstance(SessionsCustomizationsActionViewItemFactory).create(action, options, input ? 'chatInput' : sidebar ? 'sidebar' : 'chatToolbar')
-				: undefined, undefined));
-		}
-		this._register(MenuRegistry.appendMenuItem(MenuId.ChatExecute, {
-			command: {
-				id: OPEN_CUSTOMIZATIONS_PANEL_COMMAND_ID,
-				title: localize('mcpServersPanelEntryPoint', "MCP Servers"),
-				icon: Codicon.tools,
-			},
-			group: 'navigation',
-			order: -12,
-			when: ContextKeyExpr.and(ChatContextKeys.enabled, ChatCustomizationsInChatInputContext, chatInputWhen, CustomizationsPanelAvailableContext),
-		}));
+				order: -12,
+				when: ContextKeyExpr.and(ChatContextKeys.enabled, ChatCustomizationsInChatInputContext, chatInputWhen, CustomizationsPanelAvailableContext)
+			})
+		);
 
 		// Per-section visibility context keys, kept in sync with the active
 		// harness's `hiddenSections`. Each customization action's menu entry
@@ -439,23 +534,26 @@ export class CustomizationsToolbarContribution extends Disposable implements IWo
 			const key = new RawContextKey<boolean>(customizationSectionVisibleKey(config.section), true).bindTo(contextKeyService);
 			visibilityKeys.set(config.section, key);
 		}
-		this._register(autorun(reader => {
-			const activeHarness = harnessService.activeHarness.read(reader);
-			harnessService.availableHarnesses.read(reader);
-			const descriptor = harnessService.getActiveDescriptor();
-			const hidden = new Set(descriptor.hiddenSections ?? []);
-			for (const config of CUSTOMIZATION_ITEMS) {
-				if (!config.section) {
-					continue;
+		this._register(
+			autorun(reader => {
+				const activeHarness = harnessService.activeHarness.read(reader);
+				harnessService.availableHarnesses.read(reader);
+				const descriptor = harnessService.getActiveDescriptor();
+				const hidden = new Set(descriptor.hiddenSections ?? []);
+				for (const config of CUSTOMIZATION_ITEMS) {
+					if (!config.section) {
+						continue;
+					}
+					const supported =
+						config.section === AICustomizationManagementSection.HarnessSettings
+							? activeHarness === SessionType.AgentHostCodex
+							: config.section === AICustomizationManagementSection.Canvases
+								? isCopilotCliSessionType(activeHarness)
+								: true;
+					visibilityKeys.get(config.section)!.set(!hidden.has(config.section) && supported);
 				}
-				const supported = config.section === AICustomizationManagementSection.HarnessSettings
-					? activeHarness === SessionType.AgentHostCodex
-					: config.section === AICustomizationManagementSection.Canvases
-						? isCopilotCliSessionType(activeHarness)
-						: true;
-				visibilityKeys.get(config.section)!.set(!hidden.has(config.section) && supported);
-			}
-		}));
+			})
+		);
 
 		// Command enablement context keys, kept in sync with where the sidebar offers the item.
 		for (const config of CUSTOMIZATION_ITEMS) {
@@ -468,84 +566,121 @@ export class CustomizationsToolbarContribution extends Disposable implements IWo
 			const enabled = new RawContextKey<boolean>(enablementContextKey, false).bindTo(contextKeyService);
 			const update = () => enabled.set(!when || contextKeyService.contextMatchesRules(when));
 			update();
-			this._register(contextKeyService.onDidChangeContext(e => {
-				if (e.affectsSome(whenKeys)) {
-					update();
-				}
-			}));
+			this._register(
+				contextKeyService.onDidChangeContext(e => {
+					if (e.affectsSome(whenKeys)) {
+						update();
+					}
+				})
+			);
 		}
 
-		this._register(actionViewItemService.register(Menus.SidebarCustomizations, CUSTOMIZATION_OVERVIEW_ITEM.id, (action, options) => {
-			return instantiationService.createInstance(CustomizationLinkViewItem, action, options, CUSTOMIZATION_OVERVIEW_ITEM);
-		}, undefined));
+		this._register(
+			actionViewItemService.register(
+				Menus.SidebarCustomizations,
+				CUSTOMIZATION_OVERVIEW_ITEM.id,
+				(action, options) => {
+					return instantiationService.createInstance(CustomizationLinkViewItem, action, options, CUSTOMIZATION_OVERVIEW_ITEM);
+				},
+				undefined
+			)
+		);
 
 		// More and Less show and hide in place the categories that the reduced section hides by default, and the
 		// section remembers which of them was used last.
-		const moreItems = CUSTOMIZATION_ITEMS.flatMap(config => config.section && !config.showWhenReduced ? [{ config, when: customizationItemWhen(config, config.section) }] : []);
+		const moreItems = CUSTOMIZATION_ITEMS.flatMap(config =>
+			config.section && !config.showWhenReduced ? [{ config, when: customizationItemWhen(config, config.section) }] : []
+		);
 		const moreAvailable = CustomizationsMoreAvailableContext.bindTo(contextKeyService);
 		const moreAvailableKeys = new Set(moreItems.flatMap(item => item.when?.keys() ?? []));
 		const updateMoreAvailable = () => moreAvailable.set(moreItems.some(item => contextKeyService.contextMatchesRules(item.when)));
 		updateMoreAvailable();
-		this._register(contextKeyService.onDidChangeContext(e => {
-			if (e.affectsSome(moreAvailableKeys)) {
-				updateMoreAvailable();
-			}
-		}));
+		this._register(
+			contextKeyService.onDidChangeContext(e => {
+				if (e.affectsSome(moreAvailableKeys)) {
+					updateMoreAvailable();
+				}
+			})
+		);
 		const showMore = CustomizationsShowMoreContext.bindTo(contextKeyService);
 		const updateShowMore = () => showMore.set(storageService.getBoolean(CUSTOMIZATIONS_SHOW_MORE_STORAGE_KEY, StorageScope.PROFILE, false));
 		updateShowMore();
 		this._register(storageService.onDidChangeValue(StorageScope.PROFILE, CUSTOMIZATIONS_SHOW_MORE_STORAGE_KEY, this._store)(updateShowMore));
 		for (const expanded of [false, true]) {
 			const id = expanded ? SHOW_LESS_CUSTOMIZATIONS_COMMAND_ID : SHOW_MORE_CUSTOMIZATIONS_COMMAND_ID;
-			this._register(actionViewItemService.register(Menus.SidebarCustomizations, id, (action, options) => instantiationService.createInstance(
-				CustomizationsMoreViewItem, action, options, expanded,
-				moreItems.filter(item => contextKeyService.contextMatchesRules(item.when)).map(item => item.config),
-			), undefined));
-			this._register(registerAction2(class extends Action2 {
-				constructor() {
-					super({
-						id,
-						title: expanded ? localize('lessCustomizations', "Less") : localize('moreCustomizations', "More"),
-						precondition: ChatContextKeys.enabled,
-						menu: {
-							id: Menus.SidebarCustomizations,
-							group: 'navigation',
-							order: SHOW_MORE_OR_LESS_ORDER,
-							when: ContextKeyExpr.and(ChatContextKeys.enabled, CUSTOMIZATIONS_REDUCED, CustomizationsMoreAvailableContext, expanded ? CustomizationsShowMoreContext : CustomizationsShowMoreContext.negate()),
-						},
-					});
-				}
-				run(accessor: ServicesAccessor): void {
-					accessor.get(IStorageService).store(CUSTOMIZATIONS_SHOW_MORE_STORAGE_KEY, !expanded, StorageScope.PROFILE, StorageTarget.USER);
-				}
-			}));
+			this._register(
+				actionViewItemService.register(
+					Menus.SidebarCustomizations,
+					id,
+					(action, options) =>
+						instantiationService.createInstance(
+							CustomizationsMoreViewItem,
+							action,
+							options,
+							expanded,
+							moreItems.filter(item => contextKeyService.contextMatchesRules(item.when)).map(item => item.config)
+						),
+					undefined
+				)
+			);
+			this._register(
+				registerAction2(
+					class extends Action2 {
+						constructor() {
+							super({
+								id,
+								title: expanded ? localize('lessCustomizations', 'Less') : localize('moreCustomizations', 'More'),
+								precondition: ChatContextKeys.enabled,
+								menu: {
+									id: Menus.SidebarCustomizations,
+									group: 'navigation',
+									order: SHOW_MORE_OR_LESS_ORDER,
+									when: ContextKeyExpr.and(
+										ChatContextKeys.enabled,
+										CUSTOMIZATIONS_REDUCED,
+										CustomizationsMoreAvailableContext,
+										expanded ? CustomizationsShowMoreContext : CustomizationsShowMoreContext.negate()
+									)
+								}
+							});
+						}
+						run(accessor: ServicesAccessor): void {
+							accessor.get(IStorageService).store(CUSTOMIZATIONS_SHOW_MORE_STORAGE_KEY, !expanded, StorageScope.PROFILE, StorageTarget.USER);
+						}
+					}
+				)
+			);
 		}
 
-		this._register(registerAction2(class extends Action2 {
-			constructor() {
-				super({
-					id: CUSTOMIZATION_OVERVIEW_ITEM.id,
-					title: CUSTOMIZATION_OVERVIEW_ITEM.label,
-					precondition: ContextKeyExpr.and(ChatContextKeys.enabled, IsPhoneLayoutContext.negate(), CUSTOMIZATION_TARGET_AVAILABLE),
-					menu: {
-						id: Menus.SidebarCustomizations,
-						group: 'navigation',
-						order: 0,
-						when: ContextKeyExpr.and(ChatContextKeys.enabled, IsPhoneLayoutContext.negate()),
+		this._register(
+			registerAction2(
+				class extends Action2 {
+					constructor() {
+						super({
+							id: CUSTOMIZATION_OVERVIEW_ITEM.id,
+							title: CUSTOMIZATION_OVERVIEW_ITEM.label,
+							precondition: ContextKeyExpr.and(ChatContextKeys.enabled, IsPhoneLayoutContext.negate(), CUSTOMIZATION_TARGET_AVAILABLE),
+							menu: {
+								id: Menus.SidebarCustomizations,
+								group: 'navigation',
+								order: 0,
+								when: ContextKeyExpr.and(ChatContextKeys.enabled, IsPhoneLayoutContext.negate())
+							}
+						});
 					}
-				});
-			}
-			async run(accessor: ServicesAccessor, options?: IOpenAICustomizationsCommandOptions): Promise<void> {
-				assertAICustomizationManagementSupported(accessor.get(IWorkbenchLayoutService));
-				await openCustomizationOverviewPage(
-					accessor.get(IEditorService),
-					accessor.get(ICustomizationHarnessService),
-					accessor.get(IActiveChatSessionService),
-					accessor.get(IAICustomizationWorkspaceService),
-					options,
-				);
-			}
-		}));
+					async run(accessor: ServicesAccessor, options?: IOpenAICustomizationsCommandOptions): Promise<void> {
+						assertAICustomizationManagementSupported(accessor.get(IWorkbenchLayoutService));
+						await openCustomizationOverviewPage(
+							accessor.get(IEditorService),
+							accessor.get(ICustomizationHarnessService),
+							accessor.get(IActiveChatSessionService),
+							accessor.get(IAICustomizationWorkspaceService),
+							options
+						);
+					}
+				}
+			)
+		);
 
 		for (const [index, config] of CUSTOMIZATION_ITEMS.entries()) {
 			if (!config.section) {
@@ -553,44 +688,75 @@ export class CustomizationsToolbarContribution extends Disposable implements IWo
 			}
 			const section = config.section;
 			// Register the custom ActionViewItem for this action
-			this._register(actionViewItemService.register(Menus.SidebarCustomizations, config.id, (action, options) => {
-				return instantiationService.createInstance(CustomizationLinkViewItem, action, options, config);
-			}, undefined));
+			this._register(
+				actionViewItemService.register(
+					Menus.SidebarCustomizations,
+					config.id,
+					(action, options) => {
+						return instantiationService.createInstance(CustomizationLinkViewItem, action, options, config);
+					},
+					undefined
+				)
+			);
 
 			const combinedWhen = customizationItemWhen(config, section);
 
 			// Register the action with menu item
-			this._register(registerAction2(class extends Action2 {
-				constructor() {
-					const order = index + 1;
-					const menu = config.showWhenReduced
-						? { id: Menus.SidebarCustomizations, group: 'navigation', order, when: combinedWhen }
-						: [
-							{ id: Menus.SidebarCustomizations, group: 'navigation', order, when: ContextKeyExpr.and(combinedWhen, CUSTOMIZATIONS_REDUCED.negate()) },
-							{ id: Menus.SidebarCustomizations, group: 'navigation', order: MORE_CUSTOMIZATIONS_ORDER + order, when: ContextKeyExpr.and(combinedWhen, CUSTOMIZATIONS_REDUCED, CustomizationsShowMoreContext) },
-						];
-					super(config.command ? {
-						id: config.id,
-						title: config.command.title,
-						category: config.command.category,
-						f1: true,
-						// Offers the command where the sidebar offers the item. Its keybinding is registered on load, below.
-						precondition: ContextKeyExpr.and(combinedWhen, CUSTOMIZATION_TARGET_AVAILABLE),
-						menu,
-					} : {
-						id: config.id,
-						title: config.label,
-						precondition: ContextKeyExpr.and(combinedWhen, CUSTOMIZATION_TARGET_AVAILABLE),
-						menu,
-					});
-				}
-				async run(accessor: ServicesAccessor): Promise<void> {
-					assertAICustomizationManagementSupported(accessor.get(IWorkbenchLayoutService));
-					const editorService = accessor.get(IEditorService);
-					const harnessService = accessor.get(ICustomizationHarnessService);
-					await openCustomizationSectionPage(editorService, harnessService, accessor.get(IActiveChatSessionService), accessor.get(IAICustomizationWorkspaceService), section);
-				}
-			}));
+			this._register(
+				registerAction2(
+					class extends Action2 {
+						constructor() {
+							const order = index + 1;
+							const menu = config.showWhenReduced
+								? { id: Menus.SidebarCustomizations, group: 'navigation', order, when: combinedWhen }
+								: [
+										{
+											id: Menus.SidebarCustomizations,
+											group: 'navigation',
+											order,
+											when: ContextKeyExpr.and(combinedWhen, CUSTOMIZATIONS_REDUCED.negate())
+										},
+										{
+											id: Menus.SidebarCustomizations,
+											group: 'navigation',
+											order: MORE_CUSTOMIZATIONS_ORDER + order,
+											when: ContextKeyExpr.and(combinedWhen, CUSTOMIZATIONS_REDUCED, CustomizationsShowMoreContext)
+										}
+									];
+							super(
+								config.command
+									? {
+											id: config.id,
+											title: config.command.title,
+											category: config.command.category,
+											f1: true,
+											// Offers the command where the sidebar offers the item. Its keybinding is registered on load, below.
+											precondition: ContextKeyExpr.and(combinedWhen, CUSTOMIZATION_TARGET_AVAILABLE),
+											menu
+										}
+									: {
+											id: config.id,
+											title: config.label,
+											precondition: ContextKeyExpr.and(combinedWhen, CUSTOMIZATION_TARGET_AVAILABLE),
+											menu
+										}
+							);
+						}
+						async run(accessor: ServicesAccessor): Promise<void> {
+							assertAICustomizationManagementSupported(accessor.get(IWorkbenchLayoutService));
+							const editorService = accessor.get(IEditorService);
+							const harnessService = accessor.get(ICustomizationHarnessService);
+							await openCustomizationSectionPage(
+								editorService,
+								harnessService,
+								accessor.get(IActiveChatSessionService),
+								accessor.get(IAICustomizationWorkspaceService),
+								section
+							);
+						}
+					}
+				)
+			);
 		}
 	}
 }
@@ -607,7 +773,9 @@ for (const config of CUSTOMIZATION_ITEMS) {
 			primary: config.command.keybinding,
 			weight: KeybindingWeight.WorkbenchContrib,
 			// Where the sidebar offers the item, like the command's precondition.
-			when: enablementContextKey ? ContextKeyExpr.has(enablementContextKey) : ContextKeyExpr.and(customizationItemWhen(config, config.section), CUSTOMIZATION_TARGET_AVAILABLE),
+			when: enablementContextKey
+				? ContextKeyExpr.has(enablementContextKey)
+				: ContextKeyExpr.and(customizationItemWhen(config, config.section), CUSTOMIZATION_TARGET_AVAILABLE)
 		});
 	}
 }

@@ -23,7 +23,22 @@ import { MutableObservableValue } from './observableValue.js';
 import { TestExclusions } from './testExclusions.js';
 import { TestId, TestIdPathParts } from './testId.js';
 import { ITestResult } from './testResult.js';
-import { AbstractIncrementalTestCollection, ICallProfileRunHandler, IncrementalTestCollectionItem, InternalTestItem, IStartControllerTests, IStartControllerTestsResult, ITestItemContext, ResolvedTestRunRequest, TestControllerCapability, TestItemExpandState, TestMessageFollowupRequest, TestMessageFollowupResponse, TestRunProfileBitset, TestsDiff } from './testTypes.js';
+import {
+	AbstractIncrementalTestCollection,
+	ICallProfileRunHandler,
+	IncrementalTestCollectionItem,
+	InternalTestItem,
+	IStartControllerTests,
+	IStartControllerTestsResult,
+	ITestItemContext,
+	ResolvedTestRunRequest,
+	TestControllerCapability,
+	TestItemExpandState,
+	TestMessageFollowupRequest,
+	TestMessageFollowupResponse,
+	TestRunProfileBitset,
+	TestsDiff
+} from './testTypes.js';
 
 export const ITestService = createDecorator<ITestService>('testService');
 
@@ -95,8 +110,7 @@ export interface IMainThreadTestCollection extends AbstractIncrementalTestCollec
 	getReviverDiff(): TestsDiff;
 }
 
-export const testCollectionIsEmpty = (collection: IMainThreadTestCollection) =>
-	!Iterable.some(collection.rootItems, r => r.children.size > 0);
+export const testCollectionIsEmpty = (collection: IMainThreadTestCollection) => !Iterable.some(collection.rootItems, r => r.children.size > 0);
 
 export const getContextForTestItem = (collection: IMainThreadTestCollection, id: string | TestId) => {
 	if (typeof id === 'string') {
@@ -155,22 +169,30 @@ export const expandAndGetTestById = async (collection: IMainThreadTestCollection
 /**
  * Waits for the test to no longer be busy, optionally including pending discovery expansion.
  */
-export const waitForTestToBeIdle = (testService: ITestService, test: IncrementalTestCollectionItem, token = CancellationToken.None, waitForExpansion = false) => {
+export const waitForTestToBeIdle = (
+	testService: ITestService,
+	test: IncrementalTestCollectionItem,
+	token = CancellationToken.None,
+	waitForExpansion = false
+) => {
 	if (token.isCancellationRequested) {
 		throw new CancellationError();
 	}
-	const isBusy = (item: IncrementalTestCollectionItem | undefined) => item?.item.busy || (waitForExpansion && item?.expand === TestItemExpandState.BusyExpanding);
+	const isBusy = (item: IncrementalTestCollectionItem | undefined) =>
+		item?.item.busy || (waitForExpansion && item?.expand === TestItemExpandState.BusyExpanding);
 	if (!isBusy(test)) {
 		return;
 	}
 
 	const store = new DisposableStore();
 	return new Promise<void>((resolve, reject) => {
-		store.add(testService.onDidProcessDiff(() => {
-			if (!isBusy(testService.collection.getNodeById(test.item.extId))) {
-				resolve();
-			}
-		}));
+		store.add(
+			testService.onDidProcessDiff(() => {
+				if (!isBusy(testService.collection.getNodeById(test.item.extId))) {
+					resolve();
+				}
+			})
+		);
 		store.add(token.onCancellationRequested(() => reject(new CancellationError())));
 	}).finally(() => store.dispose());
 };
@@ -179,7 +201,14 @@ export const waitForTestToBeIdle = (testService: ITestService, test: Incremental
  * Iterator that expands to and iterates through tests in the file. Iterates
  * in strictly descending order.
  */
-export const testsInFile = async function* (testService: ITestService, ident: IUriIdentityService, uri: URI, waitForIdle = true, descendInFile = true, token = CancellationToken.None): AsyncIterable<readonly IncrementalTestCollectionItem[]> {
+export const testsInFile = async function* (
+	testService: ITestService,
+	ident: IUriIdentityService,
+	uri: URI,
+	waitForIdle = true,
+	descendInFile = true,
+	token = CancellationToken.None
+): AsyncIterable<readonly IncrementalTestCollectionItem[]> {
 	// Canonicalize the URI so that comparisons against test item URIs (which are
 	// stored in their canonical form via asCanonicalUri() during deserialization)
 	// work correctly in remote environments such as WSL, SSH, and dev containers
@@ -265,10 +294,16 @@ export const testsInFile = async function* (testService: ITestService, ident: IU
 
 				if (prom) {
 					// Queue errors as values so abandoned batches cannot produce unhandled rejections.
-					queue.push(DeferredPromise.fromPromise<() => Iterable<string>>(prom.then(
-						() => () => test.children,
-						error => () => { throw error; },
-					)));
+					queue.push(
+						DeferredPromise.fromPromise<() => Iterable<string>>(
+							prom.then(
+								() => () => test.children,
+								error => () => {
+									throw error;
+								}
+							)
+						)
+					);
 				} else if (test.children.size) {
 					queue.push(test.children);
 				}
@@ -285,8 +320,12 @@ export const testsInFile = async function* (testService: ITestService, ident: IU
  * Iterator that iterates to the top-level children of tests under the given
  * the URI.
  */
-export const testsUnderUri = async function* (testService: ITestService, ident: IUriIdentityService, uri: URI, waitForIdle = true): AsyncIterable<IncrementalTestCollectionItem> {
-
+export const testsUnderUri = async function* (
+	testService: ITestService,
+	ident: IUriIdentityService,
+	uri: URI,
+	waitForIdle = true
+): AsyncIterable<IncrementalTestCollectionItem> {
 	const queue = [testService.collection.rootIds];
 	while (queue.length) {
 		for (const testId of queue.pop()!) {
@@ -342,7 +381,9 @@ export const simplifyTestsToExecute = (collection: IMainThreadTestCollection, te
 		for (const [part, child] of node.children) {
 			currentId.push(part);
 			const c = process(currentId, child);
-			if (c) { thisChildren.push(c); }
+			if (c) {
+				thisChildren.push(c);
+			}
 			currentId.pop();
 		}
 
@@ -364,7 +405,9 @@ export const simplifyTestsToExecute = (collection: IMainThreadTestCollection, te
 
 	for (const [id, node] of tree.entries) {
 		const n = process([id], node);
-		if (n) { out.push(n); }
+		if (n) {
+			out.push(n);
+		}
 	}
 
 	return out;

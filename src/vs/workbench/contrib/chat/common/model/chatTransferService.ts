@@ -28,7 +28,7 @@ export class ChatTransferService implements IChatTransferService {
 		@IStorageService private readonly storageService: IStorageService,
 		@IFileService private readonly fileService: IFileService,
 		@IWorkspaceTrustManagementService private readonly workspaceTrustManagementService: IWorkspaceTrustManagementService
-	) { }
+	) {}
 
 	private deleteWorkspaceFromTransferredList(workspace: URI): void {
 		const transferredWorkspaces = this.storageService.getObject<string[]>(transferredWorkspacesKey, StorageScope.PROFILE, []);
@@ -48,7 +48,7 @@ export class ChatTransferService implements IChatTransferService {
 		if (!currentWorkspaceUri) {
 			return;
 		}
-		if (this.isChatTransferredWorkspace(currentWorkspaceUri, this.storageService) && await areWorkspaceFoldersEmpty(workspace, this.fileService)) {
+		if (this.isChatTransferredWorkspace(currentWorkspaceUri, this.storageService) && (await areWorkspaceFoldersEmpty(workspace, this.fileService))) {
 			await this.workspaceTrustManagementService.setWorkspaceTrust(true);
 			this.deleteWorkspaceFromTransferredList(currentWorkspaceUri);
 		}

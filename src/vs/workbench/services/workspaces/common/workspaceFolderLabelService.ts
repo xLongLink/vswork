@@ -15,7 +15,6 @@ export interface IWorkspaceFolderLabelService {
 }
 
 export class WorkspaceFolderLabelService implements IWorkspaceFolderLabelService {
-
 	declare readonly _serviceBrand: undefined;
 
 	getWorkspaceFolderLabel(_folder: IWorkspaceFolder, _verbose?: boolean): undefined {

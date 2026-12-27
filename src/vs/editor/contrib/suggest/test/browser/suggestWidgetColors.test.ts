@@ -23,7 +23,7 @@ function getMockTheme(type: ColorScheme, colors?: Partial<Record<ColorIdentifier
 			const color = colors?.[colorId];
 			return color ? Color.fromHex(color) : colorRegistry.resolveDefaultColor(colorId, theme);
 		},
-		defines: (colorId: ColorIdentifier) => colors ? colors[colorId] !== undefined : true,
+		defines: (colorId: ColorIdentifier) => (colors ? colors[colorId] !== undefined : true),
 		getTokenStyleMetadata: () => undefined,
 		tokenColorMap: [],
 		tokenFontMap: [],
@@ -53,29 +53,32 @@ suite('SuggestWidgetColors', () => {
 			return contribution.defaults.dark === referencedId && contribution.defaults.light === referencedId;
 		};
 
-		assert.deepStrictEqual({
-			highContrast: [ColorScheme.HIGH_CONTRAST_DARK, ColorScheme.HIGH_CONTRAST_LIGHT].map(type => ({
-				backgroundIsForeground: colorsMatch(type, 'editorSuggestWidget.selectedBackground', 'editorSuggestWidget.foreground'),
-				foregroundIsBackground: colorsMatch(type, 'editorSuggestWidget.selectedForeground', 'editorSuggestWidget.background'),
-				iconIsBackground: colorsMatch(type, 'editorSuggestWidget.selectedIconForeground', 'editorSuggestWidget.background'),
-				highlightIsBackground: colorsMatch(type, 'editorSuggestWidget.focusHighlightForeground', 'editorSuggestWidget.background')
-			})),
-			normal: [ColorScheme.DARK, ColorScheme.LIGHT].map(type => ({
-				backgroundUsesQuickInput: colorsMatch(type, 'editorSuggestWidget.selectedBackground', 'quickInputList.focusBackground'),
-				foregroundUsesQuickInput: colorsMatch(type, 'editorSuggestWidget.selectedForeground', 'quickInputList.focusForeground'),
-				iconUsesQuickInput: defaultsReferenceMatch('editorSuggestWidget.selectedIconForeground', 'quickInputList.focusIconForeground'),
-				highlightUsesListFocus: colorsMatch(type, 'editorSuggestWidget.focusHighlightForeground', 'list.focusHighlightForeground')
-			}))
-		}, {
-			highContrast: [
-				{ backgroundIsForeground: true, foregroundIsBackground: true, iconIsBackground: true, highlightIsBackground: true },
-				{ backgroundIsForeground: true, foregroundIsBackground: true, iconIsBackground: true, highlightIsBackground: true }
-			],
-			normal: [
-				{ backgroundUsesQuickInput: true, foregroundUsesQuickInput: true, iconUsesQuickInput: true, highlightUsesListFocus: true },
-				{ backgroundUsesQuickInput: true, foregroundUsesQuickInput: true, iconUsesQuickInput: true, highlightUsesListFocus: true }
-			]
-		});
+		assert.deepStrictEqual(
+			{
+				highContrast: [ColorScheme.HIGH_CONTRAST_DARK, ColorScheme.HIGH_CONTRAST_LIGHT].map(type => ({
+					backgroundIsForeground: colorsMatch(type, 'editorSuggestWidget.selectedBackground', 'editorSuggestWidget.foreground'),
+					foregroundIsBackground: colorsMatch(type, 'editorSuggestWidget.selectedForeground', 'editorSuggestWidget.background'),
+					iconIsBackground: colorsMatch(type, 'editorSuggestWidget.selectedIconForeground', 'editorSuggestWidget.background'),
+					highlightIsBackground: colorsMatch(type, 'editorSuggestWidget.focusHighlightForeground', 'editorSuggestWidget.background')
+				})),
+				normal: [ColorScheme.DARK, ColorScheme.LIGHT].map(type => ({
+					backgroundUsesQuickInput: colorsMatch(type, 'editorSuggestWidget.selectedBackground', 'quickInputList.focusBackground'),
+					foregroundUsesQuickInput: colorsMatch(type, 'editorSuggestWidget.selectedForeground', 'quickInputList.focusForeground'),
+					iconUsesQuickInput: defaultsReferenceMatch('editorSuggestWidget.selectedIconForeground', 'quickInputList.focusIconForeground'),
+					highlightUsesListFocus: colorsMatch(type, 'editorSuggestWidget.focusHighlightForeground', 'list.focusHighlightForeground')
+				}))
+			},
+			{
+				highContrast: [
+					{ backgroundIsForeground: true, foregroundIsBackground: true, iconIsBackground: true, highlightIsBackground: true },
+					{ backgroundIsForeground: true, foregroundIsBackground: true, iconIsBackground: true, highlightIsBackground: true }
+				],
+				normal: [
+					{ backgroundUsesQuickInput: true, foregroundUsesQuickInput: true, iconUsesQuickInput: true, highlightUsesListFocus: true },
+					{ backgroundUsesQuickInput: true, foregroundUsesQuickInput: true, iconUsesQuickInput: true, highlightUsesListFocus: true }
+				]
+			}
+		);
 	});
 
 	test('focused match highlights follow the source of the focused row background', () => {
@@ -83,16 +86,20 @@ suite('SuggestWidgetColors', () => {
 			'list.highlightForeground': '#0066bf',
 			'list.activeSelectionBackground': '#e8e8e8',
 			'quickInputList.focusBackground': '#005fb8',
-			'quickInputList.focusHighlightForeground': '#ffffff',
+			'quickInputList.focusHighlightForeground': '#ffffff'
 		};
-		const focusHighlight = (colors: Partial<Record<ColorIdentifier, string>>) => getMockTheme(ColorScheme.LIGHT, colors).getColor('editorSuggestWidget.focusHighlightForeground')?.toString();
+		const focusHighlight = (colors: Partial<Record<ColorIdentifier, string>>) =>
+			getMockTheme(ColorScheme.LIGHT, colors).getColor('editorSuggestWidget.focusHighlightForeground')?.toString();
 
-		assert.deepStrictEqual({
-			inheritedQuickInputBackground: focusHighlight(quickInputColors),
-			customSuggestBackground: focusHighlight({ ...quickInputColors, 'editorSuggestWidget.selectedBackground': '#00000025' }),
-		}, {
-			inheritedQuickInputBackground: '#ffffff',
-			customSuggestBackground: '#0066bf',
-		});
+		assert.deepStrictEqual(
+			{
+				inheritedQuickInputBackground: focusHighlight(quickInputColors),
+				customSuggestBackground: focusHighlight({ ...quickInputColors, 'editorSuggestWidget.selectedBackground': '#00000025' })
+			},
+			{
+				inheritedQuickInputBackground: '#ffffff',
+				customSuggestBackground: '#0066bf'
+			}
+		);
 	});
 });

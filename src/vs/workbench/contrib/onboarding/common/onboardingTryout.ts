@@ -48,10 +48,7 @@ export interface IOnboardingTryoutUnavailable {
 	readonly action?: IOnboardingTryoutSetupAction;
 }
 
-export type OnboardingTryoutAvailability =
-	| { readonly kind: 'ready' }
-	| { readonly kind: 'hidden' }
-	| IOnboardingTryoutUnavailable;
+export type OnboardingTryoutAvailability = { readonly kind: 'ready' } | { readonly kind: 'hidden' } | IOnboardingTryoutUnavailable;
 
 export type OnboardingTryoutResult =
 	| { readonly kind: 'opened' | 'executed' | 'prepared'; readonly targetScope?: string }
@@ -69,9 +66,7 @@ export interface IOnboardingTryoutRunContext {
 }
 
 export type OnboardingTryoutPreparation =
-	| { readonly kind: 'ready'; readonly run: () => Promise<OnboardingTryoutResult> }
-	| { readonly kind: 'cancelled' }
-	| IOnboardingTryoutUnavailable;
+	{ readonly kind: 'ready'; readonly run: () => Promise<OnboardingTryoutResult> } | { readonly kind: 'cancelled' } | IOnboardingTryoutUnavailable;
 
 export interface IOnboardingTryoutPresentation {
 	readonly kind: string;
@@ -151,7 +146,7 @@ export function isOnboardingTargetScope(value: unknown): value is string {
 
 export function parseOnboardingTryoutArguments(args: readonly unknown[]): string {
 	if (args.length !== 1 || !isOnboardingTryoutId(args[0])) {
-		throw new Error(localize('onboarding.tryout.invalidArguments', "Expected exactly one valid feature example identifier."));
+		throw new Error(localize('onboarding.tryout.invalidArguments', 'Expected exactly one valid feature example identifier.'));
 	}
 	return args[0];
 }
@@ -166,17 +161,19 @@ export function parseOnboardingTryoutUri(uri: URI): string | undefined {
 	}
 	const args: unknown = JSON.parse(decodeURIComponent(uri.query));
 	if (!Array.isArray(args)) {
-		throw new Error(localize('onboarding.tryout.invalidArguments', "Expected exactly one valid feature example identifier."));
+		throw new Error(localize('onboarding.tryout.invalidArguments', 'Expected exactly one valid feature example identifier.'));
 	}
 	return parseOnboardingTryoutArguments(args);
 }
 
 export function parseExternalOnboardingTryoutUri(uri: URI, urlProtocol: string): string | undefined {
-	if (!matchesScheme(uri, urlProtocol)
-		|| !equalsIgnoreCase(uri.authority, ONBOARDING_TRYOUT_URL_AUTHORITY)
-		|| !uri.path.startsWith('/')
-		|| uri.query.length > 0
-		|| uri.fragment.length > 0) {
+	if (
+		!matchesScheme(uri, urlProtocol) ||
+		!equalsIgnoreCase(uri.authority, ONBOARDING_TRYOUT_URL_AUTHORITY) ||
+		!uri.path.startsWith('/') ||
+		uri.query.length > 0 ||
+		uri.fragment.length > 0
+	) {
 		return undefined;
 	}
 
@@ -192,7 +189,7 @@ export function registerOnboardingTryout<TPayload>(tryout: IOnboardingTryout<TPa
 		when,
 		presentation,
 		tryout: metadata,
-		trigger: { kind: 'command', commandId: RUN_ONBOARDING_TRYOUT_COMMAND_ID },
+		trigger: { kind: 'command', commandId: RUN_ONBOARDING_TRYOUT_COMMAND_ID }
 	});
 }
 
@@ -208,6 +205,6 @@ export function registerOnboardingTryoutPresentation<TPayload>(definition: IOnbo
 		kind: definition.kind,
 		onDidChangeAvailability: definition.onDidChangeAvailability,
 		getAvailability: scenario => definition.getAvailability(getPayload(scenario)),
-		prepare: (scenario, context) => definition.prepare(getPayload(scenario), context),
+		prepare: (scenario, context) => definition.prepare(getPayload(scenario), context)
 	});
 }

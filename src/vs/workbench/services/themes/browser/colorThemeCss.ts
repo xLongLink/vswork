@@ -23,7 +23,7 @@ export function generateColorThemeCSS(
 	scopeSelector: string,
 	themingParticipants?: readonly IThemingParticipant[],
 	environmentService?: IEnvironmentService,
-	sizeService?: ISizeService,
+	sizeService?: ISizeService
 ): CSSValue {
 	const cssRules = new Set<string>();
 	const ruleCollector: ICssStyleCollector = {
@@ -70,5 +70,5 @@ export function generateColorThemeCSS(
  * A typed wrapper for CSS content
  */
 export class CSSValue {
-	constructor(readonly code: string) { }
+	constructor(readonly code: string) {}
 }

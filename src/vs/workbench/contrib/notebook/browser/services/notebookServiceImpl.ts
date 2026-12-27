@@ -23,18 +23,52 @@ import { IFileService } from '../../../../../platform/files/common/files.js';
 import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
 import { IStorageService, StorageScope, StorageTarget } from '../../../../../platform/storage/common/storage.js';
 import { Memento } from '../../../../common/memento.js';
-import { INotebookEditorContribution, notebookPreloadExtensionPoint, notebookRendererExtensionPoint, notebooksExtensionPoint } from '../notebookExtensionPoint.js';
+import {
+	INotebookEditorContribution,
+	notebookPreloadExtensionPoint,
+	notebookRendererExtensionPoint,
+	notebooksExtensionPoint
+} from '../notebookExtensionPoint.js';
 import { INotebookEditorOptions } from '../notebookBrowser.js';
 import { NotebookDiffEditorInput } from '../../common/notebookDiffEditorInput.js';
 import { NotebookCellTextModel } from '../../common/model/notebookCellTextModel.js';
 import { NotebookTextModel } from '../../common/model/notebookTextModel.js';
-import { ACCESSIBLE_NOTEBOOK_DISPLAY_ORDER, CellUri, NotebookSetting, INotebookContributionData, INotebookExclusiveDocumentFilter, INotebookRendererInfo, INotebookTextModel, IOrderedMimeType, IOutputDto, MimeTypeDisplayOrder, NotebookEditorPriority, NotebookRendererMatch, NOTEBOOK_DISPLAY_ORDER, RENDERER_EQUIVALENT_EXTENSIONS, RENDERER_NOT_AVAILABLE, NotebookExtensionDescription, INotebookStaticPreloadInfo, NotebookData } from '../../common/notebookCommon.js';
+import {
+	ACCESSIBLE_NOTEBOOK_DISPLAY_ORDER,
+	CellUri,
+	NotebookSetting,
+	INotebookContributionData,
+	INotebookExclusiveDocumentFilter,
+	INotebookRendererInfo,
+	INotebookTextModel,
+	IOrderedMimeType,
+	IOutputDto,
+	MimeTypeDisplayOrder,
+	NotebookEditorPriority,
+	NotebookRendererMatch,
+	NOTEBOOK_DISPLAY_ORDER,
+	RENDERER_EQUIVALENT_EXTENSIONS,
+	RENDERER_NOT_AVAILABLE,
+	NotebookExtensionDescription,
+	INotebookStaticPreloadInfo,
+	NotebookData
+} from '../../common/notebookCommon.js';
 import { NotebookEditorInput } from '../../common/notebookEditorInput.js';
 import { INotebookEditorModelResolverService } from '../../common/notebookEditorModelResolverService.js';
 import { NotebookOutputRendererInfo, NotebookStaticPreloadInfo } from '../../common/notebookOutputRenderer.js';
 import { NotebookEditorDescriptor, NotebookProviderInfo } from '../../common/notebookProvider.js';
 import { INotebookSerializer, INotebookService, SimpleNotebookProviderInfo } from '../../common/notebookService.js';
-import { DiffEditorInputFactoryFunction, EditorInputFactoryFunction, EditorInputFactoryObject, IEditorResolverService, IEditorType, RegisteredEditorPriority, RegisteredEditorRegistrationInfo, UntitledEditorInputFactoryFunction, type MergeEditorInputFactoryFunction } from '../../../../services/editor/common/editorResolverService.js';
+import {
+	DiffEditorInputFactoryFunction,
+	EditorInputFactoryFunction,
+	EditorInputFactoryObject,
+	IEditorResolverService,
+	IEditorType,
+	RegisteredEditorPriority,
+	RegisteredEditorRegistrationInfo,
+	UntitledEditorInputFactoryFunction,
+	type MergeEditorInputFactoryFunction
+} from '../../../../services/editor/common/editorResolverService.js';
 import { IExtensionService, isProposedApiEnabled } from '../../../../services/extensions/common/extensions.js';
 import { IExtensionPointUser } from '../../../../services/extensions/common/extensionsRegistry.js';
 import { InstallRecommendedExtensionAction } from '../../../extensions/browser/extensionsActions.js';
@@ -55,7 +89,6 @@ interface NotebookProviderInfoStoreMemento {
 }
 
 export class NotebookProviderInfoStore extends Disposable {
-
 	private static readonly CUSTOM_EDITORS_STORAGE_ID = 'notebookEditors';
 	private static readonly CUSTOM_EDITORS_ENTRY_ID = 'editors';
 
@@ -74,7 +107,7 @@ export class NotebookProviderInfoStore extends Disposable {
 		@IInstantiationService private readonly _instantiationService: IInstantiationService,
 		@IFileService private readonly _fileService: IFileService,
 		@INotebookEditorModelResolverService private readonly _notebookEditorModelResolverService: INotebookEditorModelResolverService,
-		@IUriIdentityService private readonly uriIdentService: IUriIdentityService,
+		@IUriIdentityService private readonly uriIdentService: IUriIdentityService
 	) {
 		super();
 
@@ -88,15 +121,17 @@ export class NotebookProviderInfoStore extends Disposable {
 			}
 		});
 
-		this._register(extensionService.onDidRegisterExtensions(() => {
-			if (!this._handled) {
-				// there is no extension point registered for notebook content provider
-				// clear the memento and cache
-				this._clear();
-				mementoObject[NotebookProviderInfoStore.CUSTOM_EDITORS_ENTRY_ID] = [];
-				this._memento.saveMemento();
-			}
-		}));
+		this._register(
+			extensionService.onDidRegisterExtensions(() => {
+				if (!this._handled) {
+					// there is no extension point registered for notebook content provider
+					// clear the memento and cache
+					this._clear();
+					mementoObject[NotebookProviderInfoStore.CUSTOM_EDITORS_ENTRY_ID] = [];
+					this._memento.saveMemento();
+				}
+			})
+		);
 
 		notebooksExtensionPoint.setHandler(extensions => this._setupHandler(extensions));
 	}
@@ -118,7 +153,6 @@ export class NotebookProviderInfoStore extends Disposable {
 
 		for (const extension of extensions) {
 			for (const notebookContribution of extension.value) {
-
 				if (!notebookContribution.type) {
 					extension.collector.error(`Notebook does not specify type-property`);
 					continue;
@@ -136,14 +170,16 @@ export class NotebookProviderInfoStore extends Disposable {
 					}
 				}
 
-				this.add(new NotebookProviderInfo({
-					extension: extension.description.identifier,
-					id: notebookContribution.type,
-					displayName: notebookContribution.displayName,
-					selectors: notebookContribution.selector || [],
-					priority: this._convertPriority(notebookContribution.priority),
-					providerDisplayName: extension.description.displayName ?? extension.description.identifier.value,
-				}));
+				this.add(
+					new NotebookProviderInfo({
+						extension: extension.description.identifier,
+						id: notebookContribution.type,
+						displayName: notebookContribution.displayName,
+						selectors: notebookContribution.selector || [],
+						priority: this._convertPriority(notebookContribution.priority),
+						providerDisplayName: extension.description.displayName ?? extension.description.identifier.value
+					})
+				);
 			}
 		}
 
@@ -168,23 +204,22 @@ export class NotebookProviderInfoStore extends Disposable {
 		}
 
 		return RegisteredEditorPriority.option;
-
 	}
 
 	private _registerContributionPoint(notebookProviderInfo: NotebookProviderInfo): IDisposable {
-
 		const disposables = new DisposableStore();
 
 		for (const selector of notebookProviderInfo.selectors) {
-			const globPattern = (selector as INotebookExclusiveDocumentFilter).include || selector as glob.IRelativePattern | string;
+			const globPattern = (selector as INotebookExclusiveDocumentFilter).include || (selector as glob.IRelativePattern | string);
 			const notebookEditorInfo: RegisteredEditorRegistrationInfo = {
 				id: notebookProviderInfo.id,
 				label: notebookProviderInfo.displayName,
 				detail: notebookProviderInfo.providerDisplayName,
-				priority: notebookProviderInfo.priority,
+				priority: notebookProviderInfo.priority
 			};
 			const notebookEditorOptions = {
-				canHandleDiff: () => !!this._configurationService.getValue(NotebookSetting.textDiffEditorPreview) && !this._accessibilityService.isScreenReaderOptimized(),
+				canHandleDiff: () =>
+					!!this._configurationService.getValue(NotebookSetting.textDiffEditorPreview) && !this._accessibilityService.isScreenReaderOptimized(),
 				canSupportResource: (resource: URI) => {
 					if (resource.scheme === Schemas.vscodeNotebookCellOutput) {
 						const params = new URLSearchParams(resource.query);
@@ -205,7 +240,6 @@ export class NotebookProviderInfoStore extends Disposable {
 						notebook: outputUriData.notebook,
 						handle: outputUriData.cellHandle
 					};
-
 				} else {
 					data = CellUri.parse(resource);
 				}
@@ -237,9 +271,10 @@ export class NotebookProviderInfoStore extends Disposable {
 
 					cellOptions = { resource: cellUri, options };
 
-					const cellIndex = await this._notebookEditorModelResolverService.resolve(notebookUri)
+					const cellIndex = await this._notebookEditorModelResolverService
+						.resolve(notebookUri)
 						.then(model => model.object.notebook.cells.findIndex(cell => cell.handle === data?.handle))
-						.then(index => index >= 0 ? index : 0);
+						.then(index => (index >= 0 ? index : 0));
 
 					const cellIndexesToRanges: ICellRange[] = [{ start: cellIndex, end: cellIndex + 1 }];
 
@@ -253,7 +288,7 @@ export class NotebookProviderInfoStore extends Disposable {
 					notebookOptions = {
 						...options,
 						cellOptions,
-						viewState: undefined,
+						viewState: undefined
 					};
 				}
 				const preferredResourceParam = cellOptions?.resource;
@@ -270,15 +305,36 @@ export class NotebookProviderInfoStore extends Disposable {
 					ref.dispose();
 				});
 
-				return { editor: NotebookEditorInput.getOrCreate(this._instantiationService, ref.object.resource, undefined, notebookProviderInfo.id), options };
+				return {
+					editor: NotebookEditorInput.getOrCreate(this._instantiationService, ref.object.resource, undefined, notebookProviderInfo.id),
+					options
+				};
 			};
 			const notebookDiffEditorInputFactory: DiffEditorInputFactoryFunction = (diffEditorInput: IResourceDiffEditorInput, group: IEditorGroup) => {
 				const { modified, original, label, description } = diffEditorInput;
 
 				if (this._configurationService.getValue('notebook.experimental.enableNewDiffEditor')) {
-					return { editor: NotebookMultiDiffEditorInput.create(this._instantiationService, modified.resource!, label, description, original.resource!, notebookProviderInfo.id) };
+					return {
+						editor: NotebookMultiDiffEditorInput.create(
+							this._instantiationService,
+							modified.resource!,
+							label,
+							description,
+							original.resource!,
+							notebookProviderInfo.id
+						)
+					};
 				}
-				return { editor: NotebookDiffEditorInput.create(this._instantiationService, modified.resource!, label, description, original.resource!, notebookProviderInfo.id) };
+				return {
+					editor: NotebookDiffEditorInput.create(
+						this._instantiationService,
+						modified.resource!,
+						label,
+						description,
+						original.resource!,
+						notebookProviderInfo.id
+					)
+				};
 			};
 			const mergeEditorInputFactory: MergeEditorInputFactoryFunction = (mergeEditor: IResourceMergeEditorInput): EditorInputWithOptions => {
 				return {
@@ -310,14 +366,32 @@ export class NotebookProviderInfoStore extends Disposable {
 			};
 			const notebookCellFactoryObject: EditorInputFactoryObject = {
 				createEditorInput: notebookEditorInputFactory,
-				createDiffEditorInput: notebookDiffEditorInputFactory,
+				createDiffEditorInput: notebookDiffEditorInputFactory
 			};
 
 			// TODO @lramos15 find a better way to toggle handling diff editors than needing these listeners for every registration
 			// This is a lot of event listeners especially if there are many notebooks
-			disposables.add(this._configurationService.onDidChangeConfiguration(e => {
-				if (e.affectsConfiguration(NotebookSetting.textDiffEditorPreview)) {
-					const canHandleDiff = !!this._configurationService.getValue(NotebookSetting.textDiffEditorPreview) && !this._accessibilityService.isScreenReaderOptimized();
+			disposables.add(
+				this._configurationService.onDidChangeConfiguration(e => {
+					if (e.affectsConfiguration(NotebookSetting.textDiffEditorPreview)) {
+						const canHandleDiff =
+							!!this._configurationService.getValue(NotebookSetting.textDiffEditorPreview) &&
+							!this._accessibilityService.isScreenReaderOptimized();
+						if (canHandleDiff) {
+							notebookFactoryObject.createDiffEditorInput = notebookDiffEditorInputFactory;
+							notebookCellFactoryObject.createDiffEditorInput = notebookDiffEditorInputFactory;
+						} else {
+							notebookFactoryObject.createDiffEditorInput = undefined;
+							notebookCellFactoryObject.createDiffEditorInput = undefined;
+						}
+					}
+				})
+			);
+
+			disposables.add(
+				this._accessibilityService.onDidChangeScreenReaderOptimized(() => {
+					const canHandleDiff =
+						!!this._configurationService.getValue(NotebookSetting.textDiffEditorPreview) && !this._accessibilityService.isScreenReaderOptimized();
 					if (canHandleDiff) {
 						notebookFactoryObject.createDiffEditorInput = notebookDiffEditorInputFactory;
 						notebookCellFactoryObject.createDiffEditorInput = notebookDiffEditorInputFactory;
@@ -325,39 +399,24 @@ export class NotebookProviderInfoStore extends Disposable {
 						notebookFactoryObject.createDiffEditorInput = undefined;
 						notebookCellFactoryObject.createDiffEditorInput = undefined;
 					}
-				}
-			}));
-
-			disposables.add(this._accessibilityService.onDidChangeScreenReaderOptimized(() => {
-				const canHandleDiff = !!this._configurationService.getValue(NotebookSetting.textDiffEditorPreview) && !this._accessibilityService.isScreenReaderOptimized();
-				if (canHandleDiff) {
-					notebookFactoryObject.createDiffEditorInput = notebookDiffEditorInputFactory;
-					notebookCellFactoryObject.createDiffEditorInput = notebookDiffEditorInputFactory;
-				} else {
-					notebookFactoryObject.createDiffEditorInput = undefined;
-					notebookCellFactoryObject.createDiffEditorInput = undefined;
-				}
-			}));
+				})
+			);
 
 			// Register the notebook editor
-			disposables.add(this._editorResolverService.registerEditor(
-				globPattern,
-				notebookEditorInfo,
-				notebookEditorOptions,
-				notebookFactoryObject,
-			));
+			disposables.add(this._editorResolverService.registerEditor(globPattern, notebookEditorInfo, notebookEditorOptions, notebookFactoryObject));
 			// Then register the schema handler as exclusive for that notebook
-			disposables.add(this._editorResolverService.registerEditor(
-				`${Schemas.vscodeNotebookCell}:/**/${globPattern}`,
-				{ ...notebookEditorInfo, priority: RegisteredEditorPriority.exclusive },
-				notebookEditorOptions,
-				notebookCellFactoryObject
-			));
+			disposables.add(
+				this._editorResolverService.registerEditor(
+					`${Schemas.vscodeNotebookCell}:/**/${globPattern}`,
+					{ ...notebookEditorInfo, priority: RegisteredEditorPriority.exclusive },
+					notebookEditorOptions,
+					notebookCellFactoryObject
+				)
+			);
 		}
 
 		return disposables;
 	}
-
 
 	private _clear(): void {
 		this._contributedEditors.clear();
@@ -387,13 +446,15 @@ export class NotebookProviderInfoStore extends Disposable {
 			this._memento.saveMemento();
 		}
 
-		return this._register(toDisposable(() => {
-			const mementoObject = this._memento.getMemento(StorageScope.PROFILE, StorageTarget.MACHINE);
-			mementoObject[NotebookProviderInfoStore.CUSTOM_EDITORS_ENTRY_ID] = Array.from(this._contributedEditors.values());
-			this._memento.saveMemento();
-			editorRegistration?.dispose();
-			this._contributedEditors.delete(info.id);
-		}));
+		return this._register(
+			toDisposable(() => {
+				const mementoObject = this._memento.getMemento(StorageScope.PROFILE, StorageTarget.MACHINE);
+				mementoObject[NotebookProviderInfoStore.CUSTOM_EDITORS_ENTRY_ID] = Array.from(this._contributedEditors.values());
+				this._memento.saveMemento();
+				editorRegistration?.dispose();
+				this._contributedEditors.delete(info.id);
+			})
+		);
 	}
 
 	getContributedNotebook(resource: URI): readonly NotebookProviderInfo[] {
@@ -422,12 +483,11 @@ interface NotebookOutputRendererInfoStoreMemento {
 export class NotebookOutputRendererInfoStore {
 	private readonly contributedRenderers = new Map</* rendererId */ string, NotebookOutputRendererInfo>();
 	private readonly preferredMimetypeMemento: Memento<NotebookOutputRendererInfoStoreMemento>;
-	private readonly preferredMimetype = new Lazy<NotebookOutputRendererInfoStoreMemento>(
-		() => this.preferredMimetypeMemento.getMemento(StorageScope.WORKSPACE, StorageTarget.MACHINE));
+	private readonly preferredMimetype = new Lazy<NotebookOutputRendererInfoStoreMemento>(() =>
+		this.preferredMimetypeMemento.getMemento(StorageScope.WORKSPACE, StorageTarget.MACHINE)
+	);
 
-	constructor(
-		@IStorageService storageService: IStorageService,
-	) {
+	constructor(@IStorageService storageService: IStorageService) {
 		this.preferredMimetypeMemento = new Memento('workbench.editor.notebook.preferredRenderer2', storageService);
 	}
 
@@ -463,13 +523,16 @@ export class NotebookOutputRendererInfoStore {
 		this.preferredMimetypeMemento.saveMemento();
 	}
 
-	findBestRenderers(notebookProviderInfo: NotebookProviderInfo | undefined, mimeType: string, kernelProvides: readonly string[] | undefined): IOrderedMimeType[] {
-
+	findBestRenderers(
+		notebookProviderInfo: NotebookProviderInfo | undefined,
+		mimeType: string,
+		kernelProvides: readonly string[] | undefined
+	): IOrderedMimeType[] {
 		const enum ReuseOrder {
 			PreviouslySelected = 1 << 8,
 			SameExtensionAsNotebook = 2 << 8,
 			OtherRenderer = 3 << 8,
-			BuiltIn = 4 << 8,
+			BuiltIn = 4 << 8
 		}
 
 		const preferred = notebookProviderInfo && this.preferredMimetype.value[notebookProviderInfo.id]?.[mimeType];
@@ -477,25 +540,27 @@ export class NotebookOutputRendererInfoStore {
 		const notebookId = notebookProviderInfo?.id;
 		const renderers: { ordered: IOrderedMimeType; score: number }[] = Array.from(this.contributedRenderers.values())
 			.map(renderer => {
-				const ownScore = kernelProvides === undefined
-					? renderer.matchesWithoutKernel(mimeType)
-					: renderer.matches(mimeType, kernelProvides);
+				const ownScore = kernelProvides === undefined ? renderer.matchesWithoutKernel(mimeType) : renderer.matches(mimeType, kernelProvides);
 
 				if (ownScore === NotebookRendererMatch.Never) {
 					return undefined;
 				}
 
 				const rendererExtId = renderer.extensionId.value;
-				const reuseScore = preferred === renderer.id
-					? ReuseOrder.PreviouslySelected
-					: rendererExtId === notebookExtId || RENDERER_EQUIVALENT_EXTENSIONS.get(rendererExtId)?.has(notebookId!)
-						? ReuseOrder.SameExtensionAsNotebook
-						: renderer.isBuiltin ? ReuseOrder.BuiltIn : ReuseOrder.OtherRenderer;
+				const reuseScore =
+					preferred === renderer.id
+						? ReuseOrder.PreviouslySelected
+						: rendererExtId === notebookExtId || RENDERER_EQUIVALENT_EXTENSIONS.get(rendererExtId)?.has(notebookId!)
+							? ReuseOrder.SameExtensionAsNotebook
+							: renderer.isBuiltin
+								? ReuseOrder.BuiltIn
+								: ReuseOrder.OtherRenderer;
 				return {
 					ordered: { mimeType, rendererId: renderer.id, isTrusted: true },
-					score: reuseScore | ownScore,
+					score: reuseScore | ownScore
 				};
-			}).filter(isDefined);
+			})
+			.filter(isDefined);
 
 		if (renderers.length === 0) {
 			return [{ mimeType, rendererId: RENDERER_NOT_AVAILABLE, isTrusted: true }];
@@ -507,7 +572,9 @@ export class NotebookOutputRendererInfoStore {
 
 class ModelData implements IDisposable, INotebookDocument {
 	private readonly _modelEventListeners = new DisposableStore();
-	get uri() { return this.model.uri; }
+	get uri() {
+		return this.model.uri;
+	}
 
 	constructor(
 		readonly model: NotebookTextModel,
@@ -530,7 +597,6 @@ interface NotebookServiceMemento {
 }
 
 export class NotebookService extends Disposable implements INotebookService {
-
 	declare readonly _serviceBrand: undefined;
 	private static _storageNotebookViewTypeProvider = 'notebook.viewTypeProvider';
 	private readonly _memento: Memento<NotebookServiceMemento>;
@@ -609,12 +675,13 @@ export class NotebookService extends Disposable implements INotebookService {
 		this.onDidChangeEditorTypes = this._onDidChangeEditorTypes.event;
 		this._lastClipboardIsCopy = true;
 
-		notebookRendererExtensionPoint.setHandler((renderers) => {
+		notebookRendererExtensionPoint.setHandler(renderers => {
 			this._notebookRenderersInfoStore.clear();
 
 			for (const extension of renderers) {
 				for (const notebookContribution of extension.value) {
-					if (!notebookContribution.entrypoint) { // avoid crashing
+					if (!notebookContribution.entrypoint) {
+						// avoid crashing
 						extension.collector.error(`Notebook renderer does not specify entry point`);
 						continue;
 					}
@@ -625,16 +692,18 @@ export class NotebookService extends Disposable implements INotebookService {
 						continue;
 					}
 
-					this._notebookRenderersInfoStore.add(new NotebookOutputRendererInfo({
-						id,
-						extension: extension.description,
-						entrypoint: notebookContribution.entrypoint,
-						displayName: notebookContribution.displayName,
-						mimeTypes: notebookContribution.mimeTypes || [],
-						dependencies: notebookContribution.dependencies,
-						optionalDependencies: notebookContribution.optionalDependencies,
-						requiresMessaging: notebookContribution.requiresMessaging,
-					}));
+					this._notebookRenderersInfoStore.add(
+						new NotebookOutputRendererInfo({
+							id,
+							extension: extension.description,
+							entrypoint: notebookContribution.entrypoint,
+							displayName: notebookContribution.displayName,
+							mimeTypes: notebookContribution.mimeTypes || [],
+							dependencies: notebookContribution.dependencies,
+							optionalDependencies: notebookContribution.optionalDependencies,
+							requiresMessaging: notebookContribution.requiresMessaging
+						})
+					);
 				}
 			}
 
@@ -650,7 +719,8 @@ export class NotebookService extends Disposable implements INotebookService {
 				}
 
 				for (const notebookContribution of extension.value) {
-					if (!notebookContribution.entrypoint) { // avoid crashing
+					if (!notebookContribution.entrypoint) {
+						// avoid crashing
 						extension.collector.error(`Notebook preload does not specify entry point`);
 						continue;
 					}
@@ -661,12 +731,14 @@ export class NotebookService extends Disposable implements INotebookService {
 						continue;
 					}
 
-					this._notebookStaticPreloadInfoStore.add(new NotebookStaticPreloadInfo({
-						type,
-						extension: extension.description,
-						entrypoint: notebookContribution.entrypoint,
-						localResourceRoots: notebookContribution.localResourceRoots ?? [],
-					}));
+					this._notebookStaticPreloadInfoStore.add(
+						new NotebookStaticPreloadInfo({
+							type,
+							extension: extension.description,
+							entrypoint: notebookContribution.entrypoint,
+							localResourceRoots: notebookContribution.localResourceRoots ?? []
+						})
+					);
 				}
 			}
 		});
@@ -674,28 +746,29 @@ export class NotebookService extends Disposable implements INotebookService {
 		const updateOrder = () => {
 			this._displayOrder = new MimeTypeDisplayOrder(
 				this._configurationService.getValue<string[]>(NotebookSetting.displayOrder) || [],
-				this._accessibilityService.isScreenReaderOptimized()
-					? ACCESSIBLE_NOTEBOOK_DISPLAY_ORDER
-					: NOTEBOOK_DISPLAY_ORDER,
+				this._accessibilityService.isScreenReaderOptimized() ? ACCESSIBLE_NOTEBOOK_DISPLAY_ORDER : NOTEBOOK_DISPLAY_ORDER
 			);
 		};
 
 		updateOrder();
 
-		this._register(this._configurationService.onDidChangeConfiguration(e => {
-			if (e.affectsConfiguration(NotebookSetting.displayOrder)) {
-				updateOrder();
-			}
-		}));
+		this._register(
+			this._configurationService.onDidChangeConfiguration(e => {
+				if (e.affectsConfiguration(NotebookSetting.displayOrder)) {
+					updateOrder();
+				}
+			})
+		);
 
-		this._register(this._accessibilityService.onDidChangeScreenReaderOptimized(() => {
-			updateOrder();
-		}));
+		this._register(
+			this._accessibilityService.onDidChangeScreenReaderOptimized(() => {
+				updateOrder();
+			})
+		);
 
 		this._memento = new Memento(NotebookService._storageNotebookViewTypeProvider, this._storageService);
 		this._viewTypeCache = this._memento.getMemento(StorageScope.WORKSPACE, StorageTarget.MACHINE);
 	}
-
 
 	getEditorTypes(): IEditorType[] {
 		return [...this.notebookProviderInfoStore].map(info => ({
@@ -727,7 +800,6 @@ export class NotebookService extends Disposable implements INotebookService {
 	}
 
 	registerContributedNotebookType(viewType: string, data: INotebookContributionData): IDisposable {
-
 		const info = new NotebookProviderInfo({
 			extension: data.extension,
 			id: viewType,
@@ -772,13 +844,17 @@ export class NotebookService extends Disposable implements INotebookService {
 		if (!selected) {
 			const knownProvider = this.getViewTypeProvider(viewType);
 
-			const actions = knownProvider ? [
-				toAction({
-					id: 'workbench.notebook.action.installMissingViewType', label: localize('notebookOpenInstallMissingViewType', "Install extension for '{0}'", viewType), run: async () => {
-						await this._instantiationService.createInstance(InstallRecommendedExtensionAction, knownProvider).run();
-					}
-				})
-			] : [];
+			const actions = knownProvider
+				? [
+						toAction({
+							id: 'workbench.notebook.action.installMissingViewType',
+							label: localize('notebookOpenInstallMissingViewType', "Install extension for '{0}'", viewType),
+							run: async () => {
+								await this._instantiationService.createInstance(InstallRecommendedExtensionAction, knownProvider).run();
+							}
+						})
+					]
+				: [];
 
 			throw createErrorWithActions(`UNKNOWN notebook type '${viewType}'`, actions);
 		}
@@ -797,7 +873,6 @@ export class NotebookService extends Disposable implements INotebookService {
 		}
 		return this._notebookProviders.get(selected.id);
 	}
-
 
 	private _persistMementos(): void {
 		this._memento.saveMemento();
@@ -848,12 +923,17 @@ export class NotebookService extends Disposable implements INotebookService {
 			throw new Error('CANNOT open file notebook with this provider');
 		}
 
-
 		const bytes = stream ? await streamToBuffer(stream) : VSBuffer.fromByteArray([]);
 		const data = await info.serializer.dataToNotebook(bytes);
 
-
-		const notebookModel = this._instantiationService.createInstance(NotebookTextModel, info.viewType, uri, data.cells, data.metadata, info.serializer.options);
+		const notebookModel = this._instantiationService.createInstance(
+			NotebookTextModel,
+			info.viewType,
+			uri,
+			data.cells,
+			data.metadata,
+			info.serializer.options
+		);
 		const modelData = new ModelData(notebookModel, this._onWillDisposeDocument.bind(this));
 		this._models.set(uri, modelData);
 		this._notebookDocumentService.addNotebookDocument(modelData);
@@ -964,8 +1044,8 @@ export class NotebookService extends Disposable implements INotebookService {
 		if (!contribution.length) {
 			return false;
 		}
-		return contribution.some(info => info.matches(resource) &&
-			(info.priority === RegisteredEditorPriority.default || info.priority === RegisteredEditorPriority.exclusive)
+		return contribution.some(
+			info => info.matches(resource) && (info.priority === RegisteredEditorPriority.default || info.priority === RegisteredEditorPriority.exclusive)
 		);
 	}
 
@@ -998,5 +1078,4 @@ export class NotebookService extends Disposable implements INotebookService {
 
 		return undefined;
 	}
-
 }

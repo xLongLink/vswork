@@ -48,7 +48,7 @@ export type { ArtifactDetailsItem };
 export function getArtifactDetailsDescription(details: ArtifactDetails): string {
 	return details.descriptionFormat === 'markdown'
 		? renderAsPlaintext(new MarkdownString(details.description ?? ''), { omitMarkdownSyntax: true }).trim()
-		: details.description?.trim() ?? '';
+		: (details.description?.trim() ?? '');
 }
 
 /** Supplies the actions shown at the end of a details item row while the row is hovered, focused, or selected. */
@@ -86,7 +86,11 @@ export class ArtifactDetailsItemRenderer implements IListRenderer<ArtifactDetail
 	readonly rowHeight: number;
 	private readonly templates = new Set<IArtifactDetailsItemTemplate>();
 
-	constructor(private readonly hoverService: IHoverService, private readonly showDescription = false, private readonly actionProvider?: IArtifactDetailsItemActionProvider) {
+	constructor(
+		private readonly hoverService: IHoverService,
+		private readonly showDescription = false,
+		private readonly actionProvider?: IArtifactDetailsItemActionProvider
+	) {
 		this.rowHeight = showDescription ? 40 : ArtifactDetailsItemRenderer.rowHeight;
 	}
 
@@ -96,30 +100,41 @@ export class ArtifactDetailsItemRenderer implements IListRenderer<ArtifactDetail
 		const icon = append(row, $('span.artifact-details-item-icon'));
 		const labels = append(row, $('.artifact-details-item-labels'));
 		const template: IArtifactDetailsItemTemplate = {
-			row, icon, label: append(labels, $('span.artifact-details-item-label')), store,
+			row,
+			icon,
+			label: append(labels, $('span.artifact-details-item-label')),
+			store,
 			description: this.showDescription ? append(labels, $('span.artifact-details-item-description')) : undefined,
-			actionBar: this.actionProvider ? store.add(new ActionBar(append(row, $('.artifact-details-item-actions')), { hoverDelegate: this.actionProvider.hoverDelegate })) : undefined,
+			actionBar: this.actionProvider
+				? store.add(new ActionBar(append(row, $('.artifact-details-item-actions')), { hoverDelegate: this.actionProvider.hoverDelegate }))
+				: undefined
 		};
 		const { actionBar } = template;
 		const actionProvider = this.actionProvider;
 		if (actionBar && actionProvider) {
 			this.templates.add(template);
 			store.add(toDisposable(() => this.templates.delete(template)));
-			store.add(actionProvider.onDidChange(() => {
-				if (template.item) {
-					this.renderActions(template, template.item, true);
-				}
-			}));
-			store.add(actionProvider.onDidChangeFocus(() => {
-				if (template.item) {
-					actionBar.setFocusable(actionProvider.isFocused(template.item));
-				}
-			}));
+			store.add(
+				actionProvider.onDidChange(() => {
+					if (template.item) {
+						this.renderActions(template, template.item, true);
+					}
+				})
+			);
+			store.add(
+				actionProvider.onDidChangeFocus(() => {
+					if (template.item) {
+						actionBar.setFocusable(actionProvider.isFocused(template.item));
+					}
+				})
+			);
 		}
 		// Anchored to the labels so the item hover does not compete with the row actions' hovers.
-		store.add(this.hoverService.setupDelayedHover(labels, () => ({
-			content: template.item ? getArtifactDetailsItemLabel(template.item) : '',
-		})));
+		store.add(
+			this.hoverService.setupDelayedHover(labels, () => ({
+				content: template.item ? getArtifactDetailsItemLabel(template.item) : ''
+			}))
+		);
 		return template;
 	}
 
@@ -146,7 +161,7 @@ export class ArtifactDetailsItemRenderer implements IListRenderer<ArtifactDetail
 		actionBar.clear();
 		actionBar.push(actions, { icon: true, label: false });
 		actionBar.setFocusable(this.actionProvider.isFocused(item));
-		actionBar.setAriaLabel(localize('artifactItemActions', "Actions for {0}", item.label));
+		actionBar.setAriaLabel(localize('artifactItemActions', 'Actions for {0}', item.label));
 		template.row.classList.toggle('has-actions', actions.length > 0);
 		if (focused) {
 			// Keep focus on the same action, or on the action now at its position, or return it to the list.
@@ -178,7 +193,8 @@ export class ArtifactDetailsItemRenderer implements IListRenderer<ArtifactDetail
 	/** Focuses an item's action if its row is rendered. */
 	focusAction(target: IArtifactDetailsItemActionFocus): boolean {
 		for (const template of this.templates) {
-			const index = template.item?.id === target.itemId ? template.actionBar?.viewItems.findIndex(item => item.action.id === target.actionId) ?? -1 : -1;
+			const index =
+				template.item?.id === target.itemId ? (template.actionBar?.viewItems.findIndex(item => item.action.id === target.actionId) ?? -1) : -1;
 			if (index >= 0) {
 				template.actionBar!.focus(index);
 				return true;
@@ -193,5 +209,5 @@ export class ArtifactDetailsItemRenderer implements IListRenderer<ArtifactDetail
 }
 
 export function getArtifactDetailsItemLabel(item: ArtifactDetailsItem): string {
-	return item.description ? localize('artifactItemDescription', "{0}: {1}", item.label, item.description) : item.label;
+	return item.description ? localize('artifactItemDescription', '{0}: {1}', item.label, item.description) : item.label;
 }

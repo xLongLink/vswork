@@ -16,10 +16,12 @@ export const IConfigurationService = createDecorator<IConfigurationService>('con
 
 export function isConfigurationOverrides(obj: unknown): obj is IConfigurationOverrides {
 	const thing = obj as IConfigurationOverrides;
-	return thing
-		&& typeof thing === 'object'
-		&& (!thing.overrideIdentifier || typeof thing.overrideIdentifier === 'string')
-		&& (!thing.resource || thing.resource instanceof URI);
+	return (
+		thing &&
+		typeof thing === 'object' &&
+		(!thing.overrideIdentifier || typeof thing.overrideIdentifier === 'string') &&
+		(!thing.resource || thing.resource instanceof URI)
+	);
 }
 
 export interface IConfigurationOverrides {
@@ -29,11 +31,13 @@ export interface IConfigurationOverrides {
 
 export function isConfigurationUpdateOverrides(obj: unknown): obj is IConfigurationUpdateOverrides {
 	const thing = obj as IConfigurationUpdateOverrides | IConfigurationOverrides;
-	return thing
-		&& typeof thing === 'object'
-		&& (!(thing as IConfigurationUpdateOverrides).overrideIdentifiers || Array.isArray((thing as IConfigurationUpdateOverrides).overrideIdentifiers))
-		&& !(thing as IConfigurationOverrides).overrideIdentifier
-		&& (!thing.resource || thing.resource instanceof URI);
+	return (
+		thing &&
+		typeof thing === 'object' &&
+		(!(thing as IConfigurationUpdateOverrides).overrideIdentifiers || Array.isArray((thing as IConfigurationUpdateOverrides).overrideIdentifiers)) &&
+		!(thing as IConfigurationOverrides).overrideIdentifier &&
+		(!thing.resource || thing.resource instanceof URI)
+	);
 }
 
 export type IConfigurationUpdateOverrides = Omit<IConfigurationOverrides, 'overrideIdentifier'> & { overrideIdentifiers?: string[] | null };
@@ -54,15 +58,24 @@ export const enum ConfigurationTarget {
 }
 export function ConfigurationTargetToString(configurationTarget: ConfigurationTarget) {
 	switch (configurationTarget) {
-		case ConfigurationTarget.APPLICATION: return 'APPLICATION';
-		case ConfigurationTarget.USER: return 'USER';
-		case ConfigurationTarget.USER_LOCAL: return 'USER_LOCAL';
-		case ConfigurationTarget.USER_REMOTE: return 'USER_REMOTE';
-		case ConfigurationTarget.WORKSPACE: return 'WORKSPACE';
-		case ConfigurationTarget.WORKSPACE_FOLDER: return 'WORKSPACE_FOLDER';
-		case ConfigurationTarget.DEFAULT: return 'DEFAULT';
-		case ConfigurationTarget.MEMORY: return 'MEMORY';
-		case ConfigurationTarget.LAYOUT: return 'LAYOUT';
+		case ConfigurationTarget.APPLICATION:
+			return 'APPLICATION';
+		case ConfigurationTarget.USER:
+			return 'USER';
+		case ConfigurationTarget.USER_LOCAL:
+			return 'USER_LOCAL';
+		case ConfigurationTarget.USER_REMOTE:
+			return 'USER_REMOTE';
+		case ConfigurationTarget.WORKSPACE:
+			return 'WORKSPACE';
+		case ConfigurationTarget.WORKSPACE_FOLDER:
+			return 'WORKSPACE_FOLDER';
+		case ConfigurationTarget.DEFAULT:
+			return 'DEFAULT';
+		case ConfigurationTarget.MEMORY:
+			return 'MEMORY';
+		case ConfigurationTarget.LAYOUT:
+			return 'LAYOUT';
 	}
 }
 
@@ -72,7 +85,6 @@ export interface IConfigurationChange {
 }
 
 export interface IConfigurationChangeEvent {
-
 	readonly source: ConfigurationTarget;
 	readonly affectedKeys: ReadonlySet<string>;
 	readonly change: IConfigurationChange;
@@ -87,7 +99,6 @@ export interface IInspectValue<T> {
 }
 
 export interface IConfigurationValue<T> {
-
 	readonly defaultValue?: T;
 	readonly applicationValue?: T;
 	readonly userValue?: T;
@@ -140,13 +151,15 @@ export function getConfigValueInTarget<T>(configValue: IConfigurationValue<T>, s
 }
 
 export function isConfigured<T>(configValue: IConfigurationValue<T>): configValue is IConfigurationValue<T> & { value: T } {
-	return configValue.applicationValue !== undefined ||
+	return (
+		configValue.applicationValue !== undefined ||
 		configValue.userValue !== undefined ||
 		configValue.userLocalValue !== undefined ||
 		configValue.userRemoteValue !== undefined ||
 		configValue.workspaceValue !== undefined ||
 		configValue.workspaceFolderValue !== undefined ||
-		configValue.layoutValue !== undefined;
+		configValue.layoutValue !== undefined
+	);
 }
 
 export interface IConfigurationUpdateOptions {
@@ -208,7 +221,13 @@ export interface IConfigurationService {
 	updateValue(key: string, value: unknown): Promise<void>;
 	updateValue(key: string, value: unknown, target: ConfigurationTarget): Promise<void>;
 	updateValue(key: string, value: unknown, overrides: IConfigurationOverrides | IConfigurationUpdateOverrides): Promise<void>;
-	updateValue(key: string, value: unknown, overrides: IConfigurationOverrides | IConfigurationUpdateOverrides, target: ConfigurationTarget, options?: IConfigurationUpdateOptions): Promise<void>;
+	updateValue(
+		key: string,
+		value: unknown,
+		overrides: IConfigurationOverrides | IConfigurationUpdateOverrides,
+		target: ConfigurationTarget,
+		options?: IConfigurationUpdateOptions
+	): Promise<void>;
 
 	inspect<T>(key: string, overrides?: IConfigurationOverrides): IConfigurationValue<Readonly<T>>;
 
@@ -356,7 +375,7 @@ export function getConfigurationValue<T>(config: IStringDictionary<unknown>, set
 	const path = settingPath.split('.');
 	const result = accessSetting(config, path);
 
-	return typeof result === 'undefined' ? defaultValue : result as T;
+	return typeof result === 'undefined' ? defaultValue : (result as T);
 }
 
 export function merge(base: IStringDictionary<unknown>, add: IStringDictionary<unknown>, overwrite: boolean): void {
@@ -376,8 +395,5 @@ export function merge(base: IStringDictionary<unknown>, add: IStringDictionary<u
 }
 
 export function getLanguageTagSettingPlainKey(settingKey: string) {
-	return settingKey
-		.replace(/^\[/, '')
-		.replace(/]$/g, '')
-		.replace(/\]\[/g, ', ');
+	return settingKey.replace(/^\[/, '').replace(/]$/g, '').replace(/\]\[/g, ', ');
 }

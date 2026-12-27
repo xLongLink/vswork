@@ -72,7 +72,7 @@ export function setupDictationMicGlow(
 	service: IChatSpeechToTextService,
 	accessibilityService: IAccessibilityService,
 	isActive?: IObservable<boolean>,
-	themeService?: IThemeService,
+	themeService?: IThemeService
 ): IDisposable {
 	const store = new DisposableStore();
 	const window = getWindow(target);
@@ -101,9 +101,8 @@ export function setupDictationMicGlow(
 	const animate = () => {
 		animationFrame = window.requestAnimationFrame(animate);
 		// Reuses Voice Mode's reduction, so both features agree on what "level" means.
-		const measured = service.state === ChatSpeechToTextState.Recording && service.analyserNode
-			? readVoiceGlowIntensity(service.analyserNode, dataArray)
-			: RESTING_LEVEL;
+		const measured =
+			service.state === ChatSpeechToTextState.Recording && service.analyserNode ? readVoiceGlowIntensity(service.analyserNode, dataArray) : RESTING_LEVEL;
 		setLevel(easeDictationMicLevel(level, shapeDictationMicLevel(measured)), true);
 	};
 
@@ -159,15 +158,19 @@ export function setupDictationMicGlow(
 		store.add(themeService.onDidColorThemeChange(() => update()));
 	}
 	if (isActive) {
-		store.add(autorun(reader => {
-			update(isActive.read(reader));
-		}));
+		store.add(
+			autorun(reader => {
+				update(isActive.read(reader));
+			})
+		);
 	}
-	store.add(toDisposable(() => {
-		stopAnimation();
-		target.classList.remove('dictation-mic-active', 'dictation-mic-settling');
-		target.style.removeProperty('--dictation-mic-level');
-	}));
+	store.add(
+		toDisposable(() => {
+			stopAnimation();
+			target.classList.remove('dictation-mic-active', 'dictation-mic-settling');
+			target.style.removeProperty('--dictation-mic-level');
+		})
+	);
 	update();
 
 	return store;

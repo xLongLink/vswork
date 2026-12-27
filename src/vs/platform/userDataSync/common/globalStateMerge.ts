@@ -13,9 +13,18 @@ export interface IMergeResult {
 	remote: { added: string[]; removed: string[]; updated: string[]; all: IStringDictionary<IStorageValue> | null };
 }
 
-export function merge(localStorage: IStringDictionary<IStorageValue>, remoteStorage: IStringDictionary<IStorageValue> | null, baseStorage: IStringDictionary<IStorageValue> | null, storageKeys: { machine: ReadonlyArray<string>; unregistered: ReadonlyArray<string> }, logService: ILogService): IMergeResult {
+export function merge(
+	localStorage: IStringDictionary<IStorageValue>,
+	remoteStorage: IStringDictionary<IStorageValue> | null,
+	baseStorage: IStringDictionary<IStorageValue> | null,
+	storageKeys: { machine: ReadonlyArray<string>; unregistered: ReadonlyArray<string> },
+	logService: ILogService
+): IMergeResult {
 	if (!remoteStorage) {
-		return { remote: { added: Object.keys(localStorage), removed: [], updated: [], all: Object.keys(localStorage).length > 0 ? localStorage : null }, local: { added: {}, removed: [], updated: {} } };
+		return {
+			remote: { added: Object.keys(localStorage), removed: [], updated: [], all: Object.keys(localStorage).length > 0 ? localStorage : null },
+			local: { added: {}, removed: [], updated: {} }
+		};
 	}
 
 	const localToRemote = compare(localStorage, remoteStorage);
@@ -24,10 +33,32 @@ export function merge(localStorage: IStringDictionary<IStorageValue>, remoteStor
 		return { remote: { added: [], removed: [], updated: [], all: null }, local: { added: {}, removed: [], updated: {} } };
 	}
 
-	const baseToRemote = baseStorage ? compare(baseStorage, remoteStorage) : { added: Object.keys(remoteStorage).reduce((r, k) => { r.add(k); return r; }, new Set<string>()), removed: new Set<string>(), updated: new Set<string>() };
-	const baseToLocal = baseStorage ? compare(baseStorage, localStorage) : { added: Object.keys(localStorage).reduce((r, k) => { r.add(k); return r; }, new Set<string>()), removed: new Set<string>(), updated: new Set<string>() };
+	const baseToRemote = baseStorage
+		? compare(baseStorage, remoteStorage)
+		: {
+				added: Object.keys(remoteStorage).reduce((r, k) => {
+					r.add(k);
+					return r;
+				}, new Set<string>()),
+				removed: new Set<string>(),
+				updated: new Set<string>()
+			};
+	const baseToLocal = baseStorage
+		? compare(baseStorage, localStorage)
+		: {
+				added: Object.keys(localStorage).reduce((r, k) => {
+					r.add(k);
+					return r;
+				}, new Set<string>()),
+				removed: new Set<string>(),
+				updated: new Set<string>()
+			};
 
-	const local: { added: IStringDictionary<IStorageValue>; removed: string[]; updated: IStringDictionary<IStorageValue> } = { added: {}, removed: [], updated: {} };
+	const local: { added: IStringDictionary<IStorageValue>; removed: string[]; updated: IStringDictionary<IStorageValue> } = {
+		added: {},
+		removed: [],
+		updated: {}
+	};
 	const remote: IStringDictionary<IStorageValue> = objects.deepClone(remoteStorage);
 
 	const isFirstTimeSync = !baseStorage;
@@ -117,14 +148,32 @@ export function merge(localStorage: IStringDictionary<IStorageValue>, remoteStor
 	}
 
 	const result = compare(remoteStorage, remote);
-	return { local, remote: { added: [...result.added], updated: [...result.updated], removed: [...result.removed], all: result.added.size === 0 && result.removed.size === 0 && result.updated.size === 0 ? null : remote } };
+	return {
+		local,
+		remote: {
+			added: [...result.added],
+			updated: [...result.updated],
+			removed: [...result.removed],
+			all: result.added.size === 0 && result.removed.size === 0 && result.updated.size === 0 ? null : remote
+		}
+	};
 }
 
 function compare(from: IStringDictionary<any>, to: IStringDictionary<any>): { added: Set<string>; removed: Set<string>; updated: Set<string> } {
 	const fromKeys = Object.keys(from);
 	const toKeys = Object.keys(to);
-	const added = toKeys.filter(key => !fromKeys.includes(key)).reduce((r, key) => { r.add(key); return r; }, new Set<string>());
-	const removed = fromKeys.filter(key => !toKeys.includes(key)).reduce((r, key) => { r.add(key); return r; }, new Set<string>());
+	const added = toKeys
+		.filter(key => !fromKeys.includes(key))
+		.reduce((r, key) => {
+			r.add(key);
+			return r;
+		}, new Set<string>());
+	const removed = fromKeys
+		.filter(key => !toKeys.includes(key))
+		.reduce((r, key) => {
+			r.add(key);
+			return r;
+		}, new Set<string>());
 	const updated: Set<string> = new Set<string>();
 
 	for (const key of fromKeys) {

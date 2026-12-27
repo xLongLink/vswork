@@ -4,13 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { CancellationToken } from '../../../base/common/cancellation.js';
-import {
-	GitHubFragmentError,
-	PullRequestInlineComment,
-	PullRequestMergeMethod,
-	PullRequestRef,
-	PullRequestSnapshot,
-} from './githubPullRequestService.js';
+import { GitHubFragmentError, PullRequestInlineComment, PullRequestMergeMethod, PullRequestRef, PullRequestSnapshot } from './githubPullRequestService.js';
 
 export interface PullRequestMutationResult<T> {
 	readonly outcome: 'succeeded' | 'reconciled' | 'indeterminate';
@@ -102,12 +96,24 @@ export interface PullRequestEnqueueResult {
 }
 
 export interface PullRequestMutationApi {
-	replyAndResolveThread(ref: PullRequestRef, options: PullRequestReplyAndResolveOptions, cancellationToken: CancellationToken): Promise<PullRequestReplyAndResolveResult>;
+	replyAndResolveThread(
+		ref: PullRequestRef,
+		options: PullRequestReplyAndResolveOptions,
+		cancellationToken: CancellationToken
+	): Promise<PullRequestReplyAndResolveResult>;
 	downloadWorkflowJobLog(ref: PullRequestRef, jobId: string, cancellationToken: CancellationToken): Promise<GitHubWorkflowLog>;
-	rerunWorkflow(ref: PullRequestRef, options: GitHubWorkflowRerunOptions, cancellationToken: CancellationToken): Promise<PullRequestMutationResult<GitHubWorkflowRun>>;
+	rerunWorkflow(
+		ref: PullRequestRef,
+		options: GitHubWorkflowRerunOptions,
+		cancellationToken: CancellationToken
+	): Promise<PullRequestMutationResult<GitHubWorkflowRun>>;
 	prepareMerge(ref: PullRequestRef, expectedHeadSha: string, cancellationToken: CancellationToken): Promise<PullRequestMergePreparation>;
 	/** Rejects with the original failure when GitHub may have applied the merge, even if reconciliation cannot read the result. */
 	merge(preparation: PullRequestMergePreparation, options: PullRequestMergeOptions, cancellationToken: CancellationToken): Promise<PullRequestMergeResult>;
 	/** Rejects with the original failure when GitHub may have enqueued the pull request, even if reconciliation cannot read the result. */
-	enqueue(preparation: PullRequestMergePreparation, authorization: PullRequestMergeAuthorization, cancellationToken: CancellationToken): Promise<PullRequestEnqueueResult>;
+	enqueue(
+		preparation: PullRequestMergePreparation,
+		authorization: PullRequestMergeAuthorization,
+		cancellationToken: CancellationToken
+	): Promise<PullRequestEnqueueResult>;
 }

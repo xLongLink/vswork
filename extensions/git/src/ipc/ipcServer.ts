@@ -33,7 +33,7 @@ export async function createIPCServer(context?: string): Promise<IPCServer> {
 	const hash = crypto.createHash('sha256');
 
 	if (!context) {
-		const buffer = await new Promise<Buffer>((c, e) => crypto.randomBytes(20, (err, buf) => err ? e(err) : c(buf)));
+		const buffer = await new Promise<Buffer>((c, e) => crypto.randomBytes(20, (err, buf) => (err ? e(err) : c(buf))));
 		hash.update(buffer);
 	} else {
 		hash.update(context);
@@ -67,11 +67,15 @@ export interface IIPCServer extends Disposable {
 }
 
 export class IPCServer implements IIPCServer, ITerminalEnvironmentProvider, Disposable {
-
 	private handlers = new Map<string, IIPCHandler>();
-	get ipcHandlePath(): string { return this._ipcHandlePath; }
+	get ipcHandlePath(): string {
+		return this._ipcHandlePath;
+	}
 
-	constructor(private server: http.Server, private _ipcHandlePath: string) {
+	constructor(
+		private server: http.Server,
+		private _ipcHandlePath: string
+	) {
 		this.server.on('request', this.onRequest.bind(this));
 	}
 
@@ -97,13 +101,16 @@ export class IPCServer implements IIPCServer, ITerminalEnvironmentProvider, Disp
 		req.on('data', d => chunks.push(d));
 		req.on('end', () => {
 			const request = JSON.parse(Buffer.concat(chunks).toString('utf8'));
-			handler.handle(request).then(result => {
-				res.writeHead(200);
-				res.end(JSON.stringify(result));
-			}, () => {
-				res.writeHead(500);
-				res.end();
-			});
+			handler.handle(request).then(
+				result => {
+					res.writeHead(200);
+					res.end(JSON.stringify(result));
+				},
+				() => {
+					res.writeHead(500);
+					res.end();
+				}
+			);
 		});
 	}
 

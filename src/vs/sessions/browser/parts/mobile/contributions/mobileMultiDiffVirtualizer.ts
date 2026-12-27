@@ -64,25 +64,19 @@ export function computeMobileMultiDiffItemHeight(item: IMobileMultiDiffVirtualIt
 	return metrics.fileHeaderHeight + bodyHeight;
 }
 
-function computeDiffBodyHeight(
-	hunkCount: number | undefined,
-	rowCount: number | undefined,
-	metrics: IMobileMultiDiffVirtualizerMetrics,
-): number | undefined {
+function computeDiffBodyHeight(hunkCount: number | undefined, rowCount: number | undefined, metrics: IMobileMultiDiffVirtualizerMetrics): number | undefined {
 	const normalizedHunkCount = Math.max(0, hunkCount ?? 0);
 	const normalizedRowCount = Math.max(0, rowCount ?? 0);
 	if (normalizedHunkCount === 0 && normalizedRowCount === 0) {
 		return undefined;
 	}
 
-	return metrics.bodyVerticalPadding
-		+ normalizedHunkCount * metrics.hunkHeaderHeight
-		+ normalizedRowCount * metrics.rowHeight;
+	return metrics.bodyVerticalPadding + normalizedHunkCount * metrics.hunkHeaderHeight + normalizedRowCount * metrics.rowHeight;
 }
 
 export function computeMobileMultiDiffVirtualLayout(
 	items: readonly IMobileMultiDiffVirtualItem[],
-	options: IMobileMultiDiffVirtualLayoutOptions,
+	options: IMobileMultiDiffVirtualLayoutOptions
 ): IMobileMultiDiffVirtualLayout {
 	const viewportHeight = Math.max(0, options.viewportHeight);
 	const scrollTop = Math.max(0, options.scrollTop);
@@ -111,13 +105,13 @@ export function computeMobileMultiDiffVirtualLayout(
 			virtualHeight,
 			renderTop: virtualTop,
 			renderHeight: virtualHeight,
-			innerOffset,
+			innerOffset
 		});
 	}
 
 	return {
 		totalHeight,
-		items: visibleItems,
+		items: visibleItems
 	};
 }
 

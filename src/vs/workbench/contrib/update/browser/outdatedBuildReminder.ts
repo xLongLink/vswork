@@ -50,7 +50,6 @@ function wasShownRecently(lastShown: string | undefined, now: number): boolean {
  * Editor windows show a banner; the Agents window has no banner, so it shows a notification.
  */
 export class OutdatedBuildReminderContribution extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.outdatedBuildReminder';
 
 	private readonly reminder = this._register(new MutableDisposable());
@@ -65,7 +64,7 @@ export class OutdatedBuildReminderContribution extends Disposable implements IWo
 		@IStorageService private readonly storageService: IStorageService,
 		@ITelemetryService private readonly telemetryService: ITelemetryService,
 		@IUpdateService private readonly updateService: IUpdateService,
-		@IWorkbenchEnvironmentService private readonly environmentService: IWorkbenchEnvironmentService,
+		@IWorkbenchEnvironmentService private readonly environmentService: IWorkbenchEnvironmentService
 	) {
 		super();
 
@@ -75,18 +74,22 @@ export class OutdatedBuildReminderContribution extends Disposable implements IWo
 		}
 
 		// Hide a visible reminder as soon as the setting is turned off, for example by an experiment.
-		this._register(configurationService.onDidChangeConfiguration(e => {
-			if (e.affectsConfiguration(OUTDATED_BUILD_REMINDER_SETTING) && !this.isEnabled()) {
-				this.reminder.clear();
-			}
-		}));
+		this._register(
+			configurationService.onDidChangeConfiguration(e => {
+				if (e.affectsConfiguration(OUTDATED_BUILD_REMINDER_SETTING) && !this.isEnabled()) {
+					this.reminder.clear();
+				}
+			})
+		);
 
 		// Checking on focus also covers windows that stay open while the build ages.
-		this._register(hostService.onDidChangeFocus(focused => {
-			if (focused) {
-				this.showReminderIfDue(buildDate);
-			}
-		}));
+		this._register(
+			hostService.onDidChangeFocus(focused => {
+				if (focused) {
+					this.showReminderIfDue(buildDate);
+				}
+			})
+		);
 
 		hostService.hadLastFocus().then(hadLastFocus => {
 			if (hadLastFocus && !this._store.isDisposed) {
@@ -127,7 +130,12 @@ export class OutdatedBuildReminderContribution extends Disposable implements IWo
 			return;
 		}
 
-		const message = localize('outdatedBuildReminder.message', "This version of {0} is {1} old. Update to get the latest features and fixes.", this.productService.nameLong, fromNow(buildDate, false, true));
+		const message = localize(
+			'outdatedBuildReminder.message',
+			'This version of {0} is {1} old. Update to get the latest features and fixes.',
+			this.productService.nameLong,
+			fromNow(buildDate, false, true)
+		);
 		this.reminder.clear();
 		this.reminder.value = this.environmentService.isSessionsWindow ? this.showNotification(message) : this.showBanner(message);
 	}
@@ -138,16 +146,17 @@ export class OutdatedBuildReminderContribution extends Disposable implements IWo
 
 	private showBanner(message: string): IDisposable {
 		const store = new DisposableStore();
-		const show = (actions: readonly IReminderAction[]) => this.bannerService.show({
-			id: OutdatedBuildReminderContribution.ID,
-			icon: Codicon.info,
-			message,
-			actions,
-			// Yield to more important banners, such as Restricted Mode or a required managed settings update.
-			priority: -2,
-			neutral: true,
-			onClose: () => store.dispose(),
-		});
+		const show = (actions: readonly IReminderAction[]) =>
+			this.bannerService.show({
+				id: OutdatedBuildReminderContribution.ID,
+				icon: Codicon.info,
+				message,
+				actions,
+				// Yield to more important banners, such as Restricted Mode or a required managed settings update.
+				priority: -2,
+				neutral: true,
+				onClose: () => store.dispose()
+			});
 
 		const actions = this.getActions(this.updateService.state) ?? [];
 		show(actions);
@@ -165,7 +174,7 @@ export class OutdatedBuildReminderContribution extends Disposable implements IWo
 			message,
 			actions: { primary: this.toNotificationActions(actions) },
 			sticky: true,
-			telemetry: NotificationTelemetryId.UpdateOutdatedBuildReminder,
+			telemetry: NotificationTelemetryId.UpdateOutdatedBuildReminder
 		});
 
 		store.add(Event.once(handle.onDidClose)(() => store.dispose()));
@@ -194,18 +203,18 @@ export class OutdatedBuildReminderContribution extends Disposable implements IWo
 	 */
 	private getActions(state: State): IReminderAction[] | undefined {
 		const downloadPage: IReminderAction[] = this.productService.downloadUrl
-			? [{ label: localize('outdatedBuildReminder.openDownloadPage', "Open Download Page"), href: this.productService.downloadUrl }]
+			? [{ label: localize('outdatedBuildReminder.openDownloadPage', 'Open Download Page'), href: this.productService.downloadUrl }]
 			: [];
 
 		switch (state.type) {
 			case StateType.Idle:
-				return [{ label: localize('outdatedBuildReminder.checkForUpdates', "Check for Updates"), href: 'command:update.check' }, ...downloadPage];
+				return [{ label: localize('outdatedBuildReminder.checkForUpdates', 'Check for Updates'), href: 'command:update.check' }, ...downloadPage];
 			case StateType.AvailableForDownload:
-				return [{ label: localize('outdatedBuildReminder.downloadUpdate', "Download Update"), href: 'command:update.downloadNow' }];
+				return [{ label: localize('outdatedBuildReminder.downloadUpdate', 'Download Update'), href: 'command:update.downloadNow' }];
 			case StateType.Downloaded:
-				return [{ label: localize('outdatedBuildReminder.installUpdate', "Install Update"), href: 'command:update.install' }];
+				return [{ label: localize('outdatedBuildReminder.installUpdate', 'Install Update'), href: 'command:update.install' }];
 			case StateType.Ready:
-				return [{ label: localize('outdatedBuildReminder.restartToUpdate', "Restart to Update"), href: 'command:update.restart' }];
+				return [{ label: localize('outdatedBuildReminder.restartToUpdate', 'Restart to Update'), href: 'command:update.restart' }];
 			case StateType.Disabled:
 				return downloadPage;
 			default:
@@ -214,10 +223,12 @@ export class OutdatedBuildReminderContribution extends Disposable implements IWo
 	}
 
 	private toNotificationActions(actions: readonly IReminderAction[]): IAction[] {
-		return actions.map(action => toAction({
-			id: action.href,
-			label: action.label,
-			run: () => this.openerService.open(action.href, { allowCommands: true }),
-		}));
+		return actions.map(action =>
+			toAction({
+				id: action.href,
+				label: action.label,
+				run: () => this.openerService.open(action.href, { allowCommands: true })
+			})
+		);
 	}
 }

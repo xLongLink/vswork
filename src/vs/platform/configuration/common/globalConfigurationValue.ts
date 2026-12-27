@@ -25,14 +25,22 @@ function matchesSchemaType(value: unknown, type: IConfigurationPropertySchema['t
 		return type.some(candidate => matchesSchemaType(value, candidate));
 	}
 	switch (type) {
-		case 'boolean': return typeof value === 'boolean';
-		case 'string': return typeof value === 'string';
-		case 'number': return typeof value === 'number';
-		case 'integer': return typeof value === 'number' && Number.isInteger(value);
-		case 'array': return Array.isArray(value);
-		case 'object': return typeof value === 'object' && value !== null && !Array.isArray(value);
-		case 'null': return value === null;
-		default: return true;
+		case 'boolean':
+			return typeof value === 'boolean';
+		case 'string':
+			return typeof value === 'string';
+		case 'number':
+			return typeof value === 'number';
+		case 'integer':
+			return typeof value === 'number' && Number.isInteger(value);
+		case 'array':
+			return Array.isArray(value);
+		case 'object':
+			return typeof value === 'object' && value !== null && !Array.isArray(value);
+		case 'null':
+			return value === null;
+		default:
+			return true;
 	}
 }
 
@@ -51,5 +59,5 @@ export function getGlobalConfigurationValue<T>(configurationService: IConfigurat
 	// Hidden experimental settings participate in the default-configuration model.
 	// Other settings hidden with `included: false` have no entry there, so fall
 	// back to their declared default.
-	return inspected.defaultValue ?? property?.default as T | undefined;
+	return inspected.defaultValue ?? (property?.default as T | undefined);
 }

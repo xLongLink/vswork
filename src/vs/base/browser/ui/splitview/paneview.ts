@@ -57,7 +57,6 @@ export function setGlobalPaneHeaderSize(size: number): void {
  * before the `render()` call, thus forbidding their use.
  */
 export abstract class Pane extends Disposable implements IView {
-
 	readonly element: HTMLElement;
 	private header: HTMLElement | undefined;
 	private body!: HTMLElement;
@@ -149,7 +148,7 @@ export abstract class Pane extends Disposable implements IView {
 	orthogonalSize: number = 0;
 
 	protected getAriaHeaderLabel(title: string): string {
-		return localize('viewSection', "{0} Section", title);
+		return localize('viewSection', '{0} Section', title);
 	}
 
 	constructor(options: IPaneOptions) {
@@ -157,7 +156,8 @@ export abstract class Pane extends Disposable implements IView {
 		this._expanded = typeof options.expanded === 'undefined' ? true : !!options.expanded;
 		this._orientation = typeof options.orientation === 'undefined' ? Orientation.VERTICAL : options.orientation;
 		this._ariaHeaderLabel = this.getAriaHeaderLabel(options.title);
-		this._minimumBodySize = typeof options.minimumBodySize === 'number' ? options.minimumBodySize : this._orientation === Orientation.HORIZONTAL ? 200 : 120;
+		this._minimumBodySize =
+			typeof options.minimumBodySize === 'number' ? options.minimumBodySize : this._orientation === Orientation.HORIZONTAL ? 200 : 120;
 		this._maximumBodySize = typeof options.maximumBodySize === 'number' ? options.maximumBodySize : Number.POSITIVE_INFINITY;
 
 		this.element = $('.pane');
@@ -274,7 +274,13 @@ export abstract class Pane extends Disposable implements IView {
 		const onKeyDown = this._register(new DomEmitter(this.header, 'keydown'));
 		const onHeaderKeyDown = Event.map(onKeyDown.event, e => new StandardKeyboardEvent(e), eventDisposables);
 
-		this._register(Event.filter(onHeaderKeyDown, e => e.keyCode === KeyCode.Enter || e.keyCode === KeyCode.Space, eventDisposables)(() => this.setExpanded(!this.isExpanded()), null));
+		this._register(
+			Event.filter(
+				onHeaderKeyDown,
+				e => e.keyCode === KeyCode.Enter || e.keyCode === KeyCode.Space,
+				eventDisposables
+			)(() => this.setExpanded(!this.isExpanded()), null)
+		);
 
 		this._register(Event.filter(onHeaderKeyDown, e => e.keyCode === KeyCode.LeftArrow, eventDisposables)(() => this.setExpanded(false), null));
 
@@ -284,11 +290,13 @@ export abstract class Pane extends Disposable implements IView {
 
 		const header = this.header;
 		[EventType.CLICK, TouchEventType.Tap].forEach(eventType => {
-			this._register(addDisposableListener(header, eventType, e => {
-				if (!e.defaultPrevented) {
-					this.setExpanded(!this.isExpanded());
-				}
-			}));
+			this._register(
+				addDisposableListener(header, eventType, e => {
+					if (!e.defaultPrevented) {
+						this.setExpanded(!this.isExpanded());
+					}
+				})
+			);
 		});
 
 		this.body = append(this.element, $('.pane-body'));
@@ -347,7 +355,7 @@ export abstract class Pane extends Disposable implements IView {
 		this.header.classList.toggle('not-collapsible', !this.collapsible);
 		this.header.setAttribute('aria-expanded', String(expanded));
 
-		this.header.style.color = this.collapsible ? this.styles.headerForeground ?? '' : '';
+		this.header.style.color = this.collapsible ? (this.styles.headerForeground ?? '') : '';
 		this.header.style.backgroundColor = (this.collapsible ? this.styles.headerBackground : 'transparent') ?? '';
 		this.header.style.borderTop = this.styles.headerBorder && this.orientation === Orientation.VERTICAL ? `1px solid ${this.styles.headerBorder}` : '';
 		this.element.style.borderLeft = this.styles.leftBorder && this.orientation === Orientation.HORIZONTAL ? `1px solid ${this.styles.leftBorder}` : '';
@@ -363,7 +371,6 @@ interface IDndContext {
 }
 
 class PaneDraggable extends Disposable {
-
 	private static readonly DefaultDragOverBackgroundColor = new Color(new RGBA(128, 128, 128, 0.5));
 
 	private dragOverCounter = 0; // see https://github.com/microsoft/vscode/issues/14470
@@ -371,7 +378,11 @@ class PaneDraggable extends Disposable {
 	private _onDidDrop = this._register(new Emitter<{ from: Pane; to: Pane }>());
 	readonly onDidDrop = this._onDidDrop.event;
 
-	constructor(private pane: Pane, private dnd: IPaneDndController, private context: IDndContext) {
+	constructor(
+		private pane: Pane,
+		private dnd: IPaneDndController,
+		private context: IDndContext
+	) {
 		super();
 
 		pane.draggableElement!.draggable = true;
@@ -476,7 +487,6 @@ export interface IPaneDndController {
 }
 
 export class DefaultPaneDndController implements IPaneDndController {
-
 	canDrag(pane: Pane): boolean {
 		return true;
 	}
@@ -497,7 +507,6 @@ interface IPaneItem {
 }
 
 export class PaneView extends Disposable {
-
 	private dnd: IPaneDndController | undefined;
 	private dndContext: IDndContext = { draggable: null };
 	readonly element: HTMLElement;
@@ -529,7 +538,11 @@ export class PaneView extends Disposable {
 
 		const eventDisposables = this._register(new DisposableStore());
 		const onKeyDown = this._register(new DomEmitter(this.element, 'keydown'));
-		const onHeaderKeyDown = Event.map(Event.filter(onKeyDown.event, e => isHTMLElement(e.target) && e.target.classList.contains('pane-header'), eventDisposables), e => new StandardKeyboardEvent(e), eventDisposables);
+		const onHeaderKeyDown = Event.map(
+			Event.filter(onKeyDown.event, e => isHTMLElement(e.target) && e.target.classList.contains('pane-header'), eventDisposables),
+			e => new StandardKeyboardEvent(e),
+			eventDisposables
+		);
 
 		this._register(Event.filter(onHeaderKeyDown, e => e.keyCode === KeyCode.UpArrow, eventDisposables)(() => this.focusPrevious()));
 		this._register(Event.filter(onHeaderKeyDown, e => e.keyCode === KeyCode.DownArrow, eventDisposables)(() => this.focusNext()));

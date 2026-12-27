@@ -34,9 +34,7 @@ export interface BackoffPolicy {
  * does not gather them into a single retry burst when the delay elapses.
  */
 export function backoffDelay(policy: BackoffPolicy, scheduler: IRequestScheduler, attempts: number, minimum = 0): number {
-	const escalated = attempts <= policy.immediateRetries
-		? 0
-		: Math.min(policy.base * 2 ** (attempts - policy.immediateRetries - 1), policy.maximum);
+	const escalated = attempts <= policy.immediateRetries ? 0 : Math.min(policy.base * 2 ** (attempts - policy.immediateRetries - 1), policy.maximum);
 	const delay = Math.max(escalated, minimum);
 	// An attempt that is free to run now must stay immediate rather than being
 	// pushed onto the jitter window.
@@ -61,7 +59,6 @@ interface IBackoffState {
  * therefore never logged -- so replacing it recovers immediately.
  */
 export class BackoffGate extends Disposable {
-
 	private readonly _lifetime = this._register(new CancellationTokenSource());
 	private _changed = new CancellationTokenSource();
 	private _state: IBackoffState | undefined;
@@ -70,7 +67,7 @@ export class BackoffGate extends Disposable {
 		private readonly _label: string,
 		private readonly _policy: BackoffPolicy,
 		private readonly _scheduler: IRequestScheduler,
-		private readonly _logService?: ILogService,
+		private readonly _logService?: ILogService
 	) {
 		super();
 	}
@@ -120,9 +117,7 @@ export class BackoffGate extends Disposable {
 		const state = this._state;
 		// A subject that has gone quiet for a whole decay window is treated as
 		// healthy again, so an isolated failure much later still retries at once.
-		const continues = state !== undefined
-			&& state.key === key
-			&& now - state.recordedAt <= (this._policy.decay ?? Number.POSITIVE_INFINITY);
+		const continues = state !== undefined && state.key === key && now - state.recordedAt <= (this._policy.decay ?? Number.POSITIVE_INFINITY);
 		const attempts = (continues ? state.attempts : 0) + 1;
 		const delay = backoffDelay(this._policy, this._scheduler, attempts, minimumDelay);
 		this._set({ key, attempts, recordedAt: now, blockedUntil: now + delay });

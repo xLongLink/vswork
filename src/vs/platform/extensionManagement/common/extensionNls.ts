@@ -13,7 +13,12 @@ export interface ITranslations {
 	[key: string]: string | { message: string; comment: string[] } | undefined;
 }
 
-export function localizeManifest(logger: ILogger, extensionManifest: IExtensionManifest, translations: ITranslations, fallbackTranslations?: ITranslations): IExtensionManifest {
+export function localizeManifest(
+	logger: ILogger,
+	extensionManifest: IExtensionManifest,
+	translations: ITranslations,
+	fallbackTranslations?: ITranslations
+): IExtensionManifest {
 	try {
 		replaceNLStrings(logger, extensionManifest, translations, fallbackTranslations);
 	} catch (error) {
@@ -56,9 +61,11 @@ function replaceNLStrings(logger: ILogger, extensionManifest: IExtensionManifest
 
 				if (
 					// if we are translating the title or category of a command
-					command && (key === 'title' || key === 'category') &&
+					command &&
+					(key === 'title' || key === 'category') &&
 					// and the original value is not the same as the translated value
-					originalMessage && originalMessage !== message
+					originalMessage &&
+					originalMessage !== message
 				) {
 					const localizedString: ILocalizedString = {
 						value: message,

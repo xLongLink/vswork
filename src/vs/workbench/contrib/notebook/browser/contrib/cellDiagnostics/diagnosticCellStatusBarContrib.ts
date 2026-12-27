@@ -21,20 +21,16 @@ import { ChatAgentLocation } from '../../../../chat/common/constants.js';
 export class DiagnosticCellStatusBarContrib extends Disposable implements INotebookEditorContribution {
 	static id: string = 'workbench.notebook.statusBar.diagtnostic';
 
-	constructor(
-		notebookEditor: INotebookEditor,
-		@IInstantiationService instantiationService: IInstantiationService
-	) {
+	constructor(notebookEditor: INotebookEditor, @IInstantiationService instantiationService: IInstantiationService) {
 		super();
-		this._register(new NotebookStatusBarController(notebookEditor, (vm, cell) =>
-			cell instanceof CodeCellViewModel ?
-				instantiationService.createInstance(DiagnosticCellStatusBarItem, vm, cell) :
-				Disposable.None
-		));
+		this._register(
+			new NotebookStatusBarController(notebookEditor, (vm, cell) =>
+				cell instanceof CodeCellViewModel ? instantiationService.createInstance(DiagnosticCellStatusBarItem, vm, cell) : Disposable.None
+			)
+		);
 	}
 }
 registerNotebookContribution(DiagnosticCellStatusBarContrib.id, DiagnosticCellStatusBarContrib);
-
 
 class DiagnosticCellStatusBarItem extends Disposable {
 	private _currentItemIds: string[] = [];
@@ -43,10 +39,10 @@ class DiagnosticCellStatusBarItem extends Disposable {
 		private readonly _notebookViewModel: INotebookViewModel,
 		private readonly cell: CodeCellViewModel,
 		@IKeybindingService private readonly keybindingService: IKeybindingService,
-		@IChatAgentService private readonly chatAgentService: IChatAgentService,
+		@IChatAgentService private readonly chatAgentService: IChatAgentService
 	) {
 		super();
-		this._register(autorun((reader) => this.updateSparkleItem(reader.readObservable(cell.executionErrorDiagnostic))));
+		this._register(autorun(reader => this.updateSparkleItem(reader.readObservable(cell.executionErrorDiagnostic))));
 	}
 
 	private hasNotebookAgent(): boolean {
@@ -59,8 +55,9 @@ class DiagnosticCellStatusBarItem extends Disposable {
 
 		if (error?.location && this.hasNotebookAgent()) {
 			const tooltip = this.keybindingService.appendKeybinding(
-				localize('notebook.cell.status.diagnostic', "Quick Actions"),
-				OPEN_CELL_FAILURE_ACTIONS_COMMAND_ID);
+				localize('notebook.cell.status.diagnostic', 'Quick Actions'),
+				OPEN_CELL_FAILURE_ACTIONS_COMMAND_ID
+			);
 
 			item = {
 				text: `$(sparkle)`,

@@ -11,15 +11,23 @@ export class CompositeArtifactModel implements IArtifactModel {
 	readonly snapshot: IObservable<ArtifactSnapshot>;
 	private readonly runOwners = new Map<string, IArtifactModel>();
 
-	constructor(private readonly primary: IArtifactModel, private readonly secondary: IObservable<IArtifactModel | undefined>) {
+	constructor(
+		private readonly primary: IArtifactModel,
+		private readonly secondary: IObservable<IArtifactModel | undefined>
+	) {
 		this.snapshot = derived(this, reader => {
 			const snapshots = this.models(reader).map(model => model.snapshot.read(reader));
-			const contributions = snapshots.flatMap(snapshot => snapshot.contributions.map(contribution => ({ ...contribution, authority: contribution.authority ?? snapshot.authority })));
+			const contributions = snapshots.flatMap(snapshot =>
+				snapshot.contributions.map(contribution => ({ ...contribution, authority: contribution.authority ?? snapshot.authority }))
+			);
 			return {
 				...snapshots[0],
 				contributions,
 				mainIntegrationId: snapshots.find(snapshot => snapshot.mainIntegrationId)?.mainIntegrationId,
-				runs: snapshots.flatMap(snapshot => snapshot.runs).sort((a, b) => a.createdAt - b.createdAt).slice(-50),
+				runs: snapshots
+					.flatMap(snapshot => snapshot.runs)
+					.sort((a, b) => a.createdAt - b.createdAt)
+					.slice(-50)
 			};
 		});
 	}
@@ -59,13 +67,16 @@ export class CompositeArtifactModel implements IArtifactModel {
 		const runs: ArtifactRun[] = [];
 		let found = before === undefined;
 		while (true) {
-			await Promise.all(sources.map(async source => {
-				if (source.index === source.page.runs.length && source.page.next) {
-					source.page = await source.model.getRuns(source.page.next, 200);
-					source.index = 0;
-				}
-			}));
-			const source = sources.filter(source => source.index < source.page.runs.length)
+			await Promise.all(
+				sources.map(async source => {
+					if (source.index === source.page.runs.length && source.page.next) {
+						source.page = await source.model.getRuns(source.page.next, 200);
+						source.index = 0;
+					}
+				})
+			);
+			const source = sources
+				.filter(source => source.index < source.page.runs.length)
 				.sort((a, b) => compareRuns(a.page.runs[a.index], b.page.runs[b.index]))[0];
 			if (!source) {
 				if (!found) {

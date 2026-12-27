@@ -24,7 +24,10 @@ function isRetryableStatus(status: number): boolean {
  * timeouts and transient statuses (408, 429, 5xx) with backoff, within a total
  * time bound. Any other response is returned to the caller unchanged.
  */
-export async function fetchFromUpdateServer<T extends Pick<Response, 'ok' | 'status' | 'statusText'> = Response>(url: string, options: IUpdateServerFetchOptions = {}): Promise<T> {
+export async function fetchFromUpdateServer<T extends Pick<Response, 'ok' | 'status' | 'statusText'> = Response>(
+	url: string,
+	options: IUpdateServerFetchOptions = {}
+): Promise<T> {
 	const totalTimeoutMs = options.totalTimeoutMs ?? 3 * 60 * 1000;
 	const attemptTimeoutMs = options.attemptTimeoutMs ?? 45 * 1000;
 	const fetch = options.fetch ?? ((target: string, init: { timeout: number }) => nodeFetch(target, init));

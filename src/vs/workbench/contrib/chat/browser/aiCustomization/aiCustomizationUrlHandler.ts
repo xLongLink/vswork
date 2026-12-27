@@ -22,7 +22,7 @@ const pageTargets: Readonly<Record<string, AICustomizationManagementOpenEditorTa
 	'mcp-servers': AICustomizationManagementSection.McpServers,
 	plugins: AICustomizationManagementSection.Plugins,
 	tools: AICustomizationManagementSection.Tools,
-	migrations: { migration: true },
+	migrations: { migration: true }
 };
 
 export function parseChatCustomizationsUrl(uri: URI): AICustomizationManagementOpenEditorTarget | undefined {
@@ -36,26 +36,27 @@ export function parseChatCustomizationsUrl(uri: URI): AICustomizationManagementO
 		return undefined;
 	}
 
-	const pageId = page.trim().replace(/([a-z])([A-Z])/g, '$1-$2').replace(/[\s_]+/g, '-').toLowerCase();
+	const pageId = page
+		.trim()
+		.replace(/([a-z])([A-Z])/g, '$1-$2')
+		.replace(/[\s_]+/g, '-')
+		.toLowerCase();
 	if (!Object.hasOwn(pageTargets, pageId)) {
 		return undefined;
 	}
 	const target = pageTargets[pageId];
 
-	const searchQuery = params.has('search') ? params.get('search') ?? '' : undefined;
-	return typeof target === 'string'
-		? { section: target, searchQuery }
-		: { ...target, searchQuery };
+	const searchQuery = params.has('search') ? (params.get('search') ?? '') : undefined;
+	return typeof target === 'string' ? { section: target, searchQuery } : { ...target, searchQuery };
 }
 
 export class AIChatCustomizationsUrlHandler extends Disposable implements IWorkbenchContribution, IURLHandler {
-
 	static readonly ID = 'workbench.contrib.aiChatCustomizationsUrlHandler';
 
 	constructor(
 		@IURLService urlService: IURLService,
 		@ICommandService private readonly commandService: ICommandService,
-		@ILogService private readonly logService: ILogService,
+		@ILogService private readonly logService: ILogService
 	) {
 		super();
 		this._register(urlService.registerHandler(this));

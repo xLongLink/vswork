@@ -34,7 +34,6 @@ export class DockedEditorSizeMemento {
  * docked size bookkeeping.
  */
 export class DesktopWorkbench extends Workbench {
-
 	override get agentWorkbenchLayout(): AgentWorkbenchLayout {
 		return AgentWorkbenchLayout.Desktop;
 	}
@@ -52,16 +51,12 @@ export class DesktopWorkbench extends Workbench {
 		if (this._editorPaneVisibleWhileGridMoves !== undefined) {
 			return this._editorPaneVisibleWhileGridMoves;
 		}
-		return this.workbenchGrid
-			? this.workbenchGrid.isViewVisible(this.editorPartView)
-			: super.isEditorPaneVisible();
+		return this.workbenchGrid ? this.workbenchGrid.isViewVisible(this.editorPartView) : super.isEditorPaneVisible();
 	}
 
 	override toggleSecondarySideBar(): void {
 		const visible = this.toggleSidePane();
-		alert(visible
-			? localize('sidePaneVisible', "Side pane shown")
-			: localize('sidePaneHidden', "Side pane hidden"));
+		alert(visible ? localize('sidePaneVisible', 'Side pane shown') : localize('sidePaneHidden', 'Side pane hidden'));
 	}
 
 	override isSecondarySideBarVisible(): boolean {
@@ -104,7 +99,7 @@ export class DesktopWorkbench extends Workbench {
 			this._runWithEditorVisibilitySyncSuspended(() => {
 				this.workbenchGrid.resizeView(this.editorPartView, {
 					width: this._dockedAuxiliaryBarWidth,
-					height: this.workbenchGrid.getViewSize(this.editorPartView).height,
+					height: this.workbenchGrid.getViewSize(this.editorPartView).height
 				});
 			});
 		}
@@ -249,18 +244,22 @@ export class DesktopWorkbench extends Workbench {
 	}
 
 	protected override get _isEditorPartAtDefaultWidth(): boolean {
-		return this._editorDefaultSize !== undefined && !!this.workbenchGrid && this._editorDefaultSize.width === this.workbenchGrid.getViewSize(this.editorPartView).width;
+		return (
+			this._editorDefaultSize !== undefined &&
+			!!this.workbenchGrid &&
+			this._editorDefaultSize.width === this.workbenchGrid.getViewSize(this.editorPartView).width
+		);
 	}
 
 	protected override _applyEditorSplitSize(): void {
 		const detailWidth = this.partVisibility.auxiliaryBar ? this._reservedDetailWidth() : 0;
 		this.workbenchGrid.resizeView(this.editorPartView, {
 			width: this._defaultEditorPartWidth + detailWidth,
-			height: this.workbenchGrid.getViewSize(this.editorPartView).height,
+			height: this.workbenchGrid.getViewSize(this.editorPartView).height
 		});
 		this._editorDefaultSize = {
 			width: this.workbenchGrid.getViewSize(this.editorPartView).width,
-			editorVisible: this.partVisibility.editor,
+			editorVisible: this.partVisibility.editor
 		};
 	}
 
@@ -270,12 +269,14 @@ export class DesktopWorkbench extends Workbench {
 		const detailOnly = !this.partVisibility.editor && this.partVisibility.auxiliaryBar;
 		const savedWidth = this._getSavedEditorWidth();
 		const nodeWidth = detailOnly
-			? this._isHorizontalDetailsPosition() ? this._dockedAuxiliaryBarWidth : savedWidth ?? this._defaultEditorPartWidth
+			? this._isHorizontalDetailsPosition()
+				? this._dockedAuxiliaryBarWidth
+				: (savedWidth ?? this._defaultEditorPartWidth)
 			: effectiveEditorWidth + (this._reservedDetailWidth() > 0 ? effectiveAuxBarWidth : 0);
-		this._editorDefaultSize = (this.partVisibility.editor || (detailOnly && !this._isHorizontalDetailsPosition()))
-			&& savedWidth === undefined
-			? { width: nodeWidth, editorVisible: this.partVisibility.editor }
-			: undefined;
+		this._editorDefaultSize =
+			(this.partVisibility.editor || (detailOnly && !this._isHorizontalDetailsPosition())) && savedWidth === undefined
+				? { width: nodeWidth, editorVisible: this.partVisibility.editor }
+				: undefined;
 		return nodeWidth;
 	}
 
@@ -290,7 +291,12 @@ export class DesktopWorkbench extends Workbench {
 		return super._minimumPartWidthForActivation(view);
 	}
 
-	protected override _topRightSectionChildren(sessionsNode: ISerializedNode, editorNode: ISerializedNode, _auxiliaryBarNode: ISerializedNode, customViewGridNode: ISerializedNode): ISerializedNode[] {
+	protected override _topRightSectionChildren(
+		sessionsNode: ISerializedNode,
+		editorNode: ISerializedNode,
+		_auxiliaryBarNode: ISerializedNode,
+		customViewGridNode: ISerializedNode
+	): ISerializedNode[] {
 		// The auxiliary bar is inside the editor part and omitted from the grid.
 		return [sessionsNode, editorNode, customViewGridNode];
 	}
@@ -317,11 +323,12 @@ export class DesktopWorkbench extends Workbench {
 		const sessionsSize = this.workbenchGrid.getViewSize(this.sessionsPartView);
 		const editorSize = this.workbenchGrid.getViewSize(this.editorPartView);
 		const defaultState = this._isEditorPartAtDefaultWidth ? this._editorDefaultSize : undefined;
-		const preserveRatio = this.partVisibility.editor
-			&& this.workbenchGrid.isViewVisible(this.sessionsPartView)
-			&& this.workbenchGrid.isViewVisible(this.editorPartView)
-			&& sessionsSize.width > 0
-			&& editorSize.width > 0;
+		const preserveRatio =
+			this.partVisibility.editor &&
+			this.workbenchGrid.isViewVisible(this.sessionsPartView) &&
+			this.workbenchGrid.isViewVisible(this.editorPartView) &&
+			sessionsSize.width > 0 &&
+			editorSize.width > 0;
 
 		super._layoutGrid();
 
@@ -332,7 +339,7 @@ export class DesktopWorkbench extends Workbench {
 		if (defaultState && this.workbenchGrid.isViewVisible(this.editorPartView) && this.partVisibility.editor === defaultState.editorVisible) {
 			this._editorDefaultSize = {
 				width: this.workbenchGrid.getViewSize(this.editorPartView).width,
-				editorVisible: defaultState.editorVisible,
+				editorVisible: defaultState.editorVisible
 			};
 		}
 	}
@@ -352,7 +359,7 @@ export class DesktopWorkbench extends Workbench {
 			return;
 		}
 
-		const proportionalEditorWidth = Math.round(totalWidth * previousEditorWidth / previousTotalWidth);
+		const proportionalEditorWidth = Math.round((totalWidth * previousEditorWidth) / previousTotalWidth);
 		const targetEditorWidth = Math.min(maximumEditorWidth, Math.max(minimumEditorWidth, proportionalEditorWidth));
 		if (targetEditorWidth === editorSize.width) {
 			return;
@@ -449,7 +456,7 @@ export class DesktopWorkbench extends Workbench {
 		} else if (revealing && savedWidth !== undefined) {
 			this.workbenchGrid.resizeView(this.editorPartView, {
 				width: savedWidth,
-				height: this.workbenchGrid.getViewSize(this.editorPartView).height,
+				height: this.workbenchGrid.getViewSize(this.editorPartView).height
 			});
 		} else if (!this.partVisibility.editor && this._isEditorPartAtDefaultWidth) {
 			this._editorDefaultSize = { width: this._editorDefaultSize!.width, editorVisible: false };
@@ -484,10 +491,7 @@ export class DesktopWorkbench extends Workbench {
 		const shouldRestoreSavedWidth = !hidden && !shouldRestoreDockedEditorSize && savedEditorWidth !== undefined;
 		const shouldApplyDefaultWidth = !hidden && !shouldRestoreDockedEditorSize && !shouldRestoreSavedWidth;
 
-		this.workbenchGrid.setViewVisible(
-			this.editorPartView,
-			this._editorNodeShouldBeVisible()
-		);
+		this.workbenchGrid.setViewVisible(this.editorPartView, this._editorNodeShouldBeVisible());
 
 		if (hidden) {
 			// Preserve the combined width before shrinking the shared node to Details-only.
@@ -525,8 +529,17 @@ export class DesktopWorkbench extends Workbench {
 
 	protected override _onWillHideAuxiliaryBar(hidden: boolean): void {
 		// In `chat`, a maximized pane keeps its side pane window-global, so the phone layout hiding Details as it starts does not reveal its Editor.
-		if (hidden && !this.partVisibility.editor && !this._isEditorPartAutoVisibilitySuppressed
-			&& !(this.layoutPolicy.viewportClass.get() === 'phone' && this._previousViewportClass !== 'phone' && this.sessionsPartService.isPaneMaximized.get() && this.chatLayoutPresentation.configured === 'chat')) {
+		if (
+			hidden &&
+			!this.partVisibility.editor &&
+			!this._isEditorPartAutoVisibilitySuppressed &&
+			!(
+				this.layoutPolicy.viewportClass.get() === 'phone' &&
+				this._previousViewportClass !== 'phone' &&
+				this.sessionsPartService.isPaneMaximized.get() &&
+				this.chatLayoutPresentation.configured === 'chat'
+			)
+		) {
 			this.setEditorHidden(false, /* explicit */ true);
 		}
 	}
@@ -588,5 +601,4 @@ export class DesktopWorkbench extends Workbench {
 	protected override _handleAllEditorsClosed(): void {
 		// Lifecycle strategies own empty-group behavior in the desktop layout.
 	}
-
 }

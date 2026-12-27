@@ -12,7 +12,6 @@ import { getFeedbackSessionCandidates, getSessionChangeForResource } from '../..
 import { IAgentFeedbackService } from '../../../browser/agentFeedback.js';
 
 suite('AgentFeedbackEditorUtils', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	const sessionA = URI.parse('test://session/a');
@@ -31,20 +30,25 @@ suite('AgentFeedbackEditorUtils', () => {
 	test('yields each session once for a large multi-diff', () => {
 		const candidates = multiDiffCandidates(2000);
 		let resolveCount = 0;
-		const resolved = [...getFeedbackSessionCandidates(candidates, resource => {
-			resolveCount++;
-			return resource.path.includes('file0.') ? sessionA : sessionB;
-		})];
+		const resolved = [
+			...getFeedbackSessionCandidates(candidates, resource => {
+				resolveCount++;
+				return resource.path.includes('file0.') ? sessionA : sessionB;
+			})
+		];
 
-		assert.deepStrictEqual({
-			sessions: resolved.map(candidate => candidate.sessionResource.toString()),
-			resources: resolved.map(candidate => candidate.resource.path),
-			resolveCount,
-		}, {
-			sessions: [sessionA.toString(), sessionB.toString()],
-			resources: ['/workspace/original/file0.ts', '/workspace/original/file1.ts'],
-			resolveCount: candidates.length,
-		});
+		assert.deepStrictEqual(
+			{
+				sessions: resolved.map(candidate => candidate.sessionResource.toString()),
+				resources: resolved.map(candidate => candidate.resource.path),
+				resolveCount
+			},
+			{
+				sessions: [sessionA.toString(), sessionB.toString()],
+				resources: ['/workspace/original/file0.ts', '/workspace/original/file1.ts'],
+				resolveCount: candidates.length
+			}
+		);
 	});
 
 	test('skips candidates without a session and stops resolving once the caller breaks', () => {
@@ -58,24 +62,17 @@ suite('AgentFeedbackEditorUtils', () => {
 			break;
 		}
 
-		assert.deepStrictEqual(resolvedResources, [
-			'/workspace/original/file0.ts',
-			'/workspace/modified/file0.ts',
-			'/workspace/original/file1.ts',
-		]);
+		assert.deepStrictEqual(resolvedResources, ['/workspace/original/file0.ts', '/workspace/modified/file0.ts', '/workspace/original/file1.ts']);
 	});
 
 	test('finds changes through the active-chat feedback projection', () => {
 		const activeChatChange = upcastPartial<ISessionFileChange>({
-			modifiedUri: URI.file('/workspace/active-chat.ts'),
+			modifiedUri: URI.file('/workspace/active-chat.ts')
 		});
 		const feedbackService = upcastPartial<IAgentFeedbackService>({
-			getChatChanges: () => [activeChatChange],
+			getChatChanges: () => [activeChatChange]
 		});
 
-		assert.strictEqual(
-			getSessionChangeForResource(sessionA, URI.file('/workspace/active-chat.ts'), feedbackService),
-			activeChatChange,
-		);
+		assert.strictEqual(getSessionChangeForResource(sessionA, URI.file('/workspace/active-chat.ts'), feedbackService), activeChatChange);
 	});
 });

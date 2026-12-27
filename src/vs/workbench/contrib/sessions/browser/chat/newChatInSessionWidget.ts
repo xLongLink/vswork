@@ -26,7 +26,12 @@ import { ISessionsProvidersService } from '../sessionsProvidersService.js';
 import { INestedChatWorkspace, INestedChatWorkspaceSupport, NestedChatWorkspaceError } from '../../common/sessionsProvider.js';
 import { getChatHarness, IChat, isSessionCreated, SessionStatus, ISession } from '../../../../services/sessions/common/session.js';
 import { getNoWorkspaceChoicePresentation } from './noWorkspaceChoice.js';
-import { getNestedChatSessionWorkspace, INestedChatFolderSources, isSameNestedChatWorkspace, NestedChatWorkspaceControls } from './nestedChatWorkspacePicker.js';
+import {
+	getNestedChatSessionWorkspace,
+	INestedChatFolderSources,
+	isSameNestedChatWorkspace,
+	NestedChatWorkspaceControls
+} from './nestedChatWorkspacePicker.js';
 import { ISessionsRecentWorkspacesService } from '../sessionsRecentWorkspacesService.js';
 import { IFileDialogService } from '../../../../../platform/dialogs/common/dialogs.js';
 import { FileSystemProviderErrorCode, IFileService, toFileSystemProviderErrorCode } from '../../../../../platform/files/common/files.js';
@@ -80,7 +85,6 @@ function getNewChatResource(session: ISession, reader: IReader | undefined, comp
  * chat's own workspace, which is applied to the composer's untitled chat when its first request is sent.
  */
 export class NewChatInSessionWidget extends Disposable {
-
 	private readonly _newChatInput: SharedChatInputComposer;
 	/** The harness switch in flight; a send waits for it so it reaches the chat of the picked harness. */
 	private _harnessSwitch: Promise<void> | undefined;
@@ -116,7 +120,7 @@ export class NewChatInSessionWidget extends Disposable {
 		@IFileService private readonly fileService: IFileService,
 		@ISessionsChatViewStateService private readonly viewStateService: ISessionsChatViewStateService,
 		@ISessionHost private readonly sessionHost: ISessionHost,
-		@ISessionWorkspacesService private readonly sessionWorkspacesService: ISessionWorkspacesService,
+		@ISessionWorkspacesService private readonly sessionWorkspacesService: ISessionWorkspacesService
 	) {
 		super();
 
@@ -132,53 +136,79 @@ export class NewChatInSessionWidget extends Disposable {
 			}
 			session.workspace.read(reader);
 			session.capabilities.read(reader);
-			return this.sessionsProvidersService.getProvider(session.providerId, session.sessionId)?.getNestedChatWorkspaceSupport(session.sessionId, getNewChatResource(session, reader, this._chat.read(reader) ?? this._paneChat.read(reader)), reader);
+			return this.sessionsProvidersService
+				.getProvider(session.providerId, session.sessionId)
+				?.getNestedChatWorkspaceSupport(
+					session.sessionId,
+					getNewChatResource(session, reader, this._chat.read(reader) ?? this._paneChat.read(reader)),
+					reader
+				);
 		});
-		this._workspaceControls = this._register(this.instantiationService.createInstance(NestedChatWorkspaceControls, {
-			support: this._workspaceSupport,
-			resolveFolder: (folder, token) => {
-				const session = this._requireSession();
-				return this._requireProvider().resolveNestedChatFolder(session.sessionId, getNewChatResource(session, undefined, this._chat.get() ?? this._paneChat.get()), folder, token);
-			},
-			getBranches: (folder, token) => {
-				const session = this._requireSession();
-				return this._requireProvider().getNestedChatBranches(session.sessionId, getNewChatResource(session, undefined, this._chat.get() ?? this._paneChat.get()), folder, '', token);
-			},
-			getFolderSources: () => this._getFolderSources(),
-			describeNoWorkspace: () => {
-				const session = this._session.get();
-				return getNoWorkspaceChoicePresentation(session && this.sessionsProvidersService.getProvider(session.providerId, session.sessionId));
-			},
-			describeFolder: folder => {
-				const session = this._session.get();
-				const workspace = session && this.sessionsProvidersService.getProvider(session.providerId, session.sessionId)?.resolveWorkspace(folder);
-				return workspace && { label: workspace.label, description: workspace.description };
-			},
-			sessionWorkspace: derived(reader => getNestedChatSessionWorkspace(this._session.read(reader)?.workspace.read(reader), this.sessionWorkspacesService, reader)),
-			folderExists: (folder, token) => this._folderExists(folder, token),
-			openLocalFolder: async () => (await this.fileDialogService.showOpenDialog({ canSelectFolders: true, canSelectFiles: false, canSelectMany: false }))?.[0],
-		}));
+		this._workspaceControls = this._register(
+			this.instantiationService.createInstance(NestedChatWorkspaceControls, {
+				support: this._workspaceSupport,
+				resolveFolder: (folder, token) => {
+					const session = this._requireSession();
+					return this._requireProvider().resolveNestedChatFolder(
+						session.sessionId,
+						getNewChatResource(session, undefined, this._chat.get() ?? this._paneChat.get()),
+						folder,
+						token
+					);
+				},
+				getBranches: (folder, token) => {
+					const session = this._requireSession();
+					return this._requireProvider().getNestedChatBranches(
+						session.sessionId,
+						getNewChatResource(session, undefined, this._chat.get() ?? this._paneChat.get()),
+						folder,
+						'',
+						token
+					);
+				},
+				getFolderSources: () => this._getFolderSources(),
+				describeNoWorkspace: () => {
+					const session = this._session.get();
+					return getNoWorkspaceChoicePresentation(session && this.sessionsProvidersService.getProvider(session.providerId, session.sessionId));
+				},
+				describeFolder: folder => {
+					const session = this._session.get();
+					const workspace = session && this.sessionsProvidersService.getProvider(session.providerId, session.sessionId)?.resolveWorkspace(folder);
+					return workspace && { label: workspace.label, description: workspace.description };
+				},
+				sessionWorkspace: derived(reader =>
+					getNestedChatSessionWorkspace(this._session.read(reader)?.workspace.read(reader), this.sessionWorkspacesService, reader)
+				),
+				folderExists: (folder, token) => this._folderExists(folder, token),
+				openLocalFolder: async () =>
+					(await this.fileDialogService.showOpenDialog({ canSelectFolders: true, canSelectFiles: false, canSelectMany: false }))?.[0]
+			})
+		);
 		// Another session starts over from its own default. The first session's default is selected by
 		// the controls themselves, so opening resolves the folder once.
 		let lastSessionId = this._session.get()?.sessionId;
-		this._register(autorun(reader => {
-			const sessionId = this._session.read(reader)?.sessionId;
-			if (sessionId !== lastSessionId) {
-				lastSessionId = sessionId;
-				this._workspaceControls.reset();
-			}
-		}));
+		this._register(
+			autorun(reader => {
+				const sessionId = this._session.read(reader)?.sessionId;
+				if (sessionId !== lastSessionId) {
+					lastSessionId = sessionId;
+					this._workspaceControls.reset();
+				}
+			})
+		);
 		// A harness switch replaces the draft with one of another agent: re-read what that agent allows and the
 		// folder's facts for it, keeping the user's choice where it still applies.
 		let lastChat = this._session.get() && getNewChatResource(this._session.get()!, undefined, this._chat.get() ?? this._paneChat.get());
-		this._register(autorun(reader => {
-			const session = this._session.read(reader);
-			const chat = session && getNewChatResource(session, reader, this._chat.read(reader) ?? this._paneChat.read(reader));
-			if (session?.sessionId === lastSessionId && chat && lastChat && !isEqual(chat, lastChat)) {
-				this._workspaceControls.refresh();
-			}
-			lastChat = chat;
-		}));
+		this._register(
+			autorun(reader => {
+				const session = this._session.read(reader);
+				const chat = session && getNewChatResource(session, reader, this._chat.read(reader) ?? this._paneChat.read(reader));
+				if (session?.sessionId === lastSessionId && chat && lastChat && !isEqual(chat, lastChat)) {
+					this._workspaceControls.refresh();
+				}
+				lastChat = chat;
+			})
+		);
 
 		const canSendRequest = derived(reader => {
 			const session = this._session.read(reader);
@@ -188,32 +218,34 @@ export class NewChatInSessionWidget extends Disposable {
 			return true;
 		});
 
-		this._newChatInput = this._register(this.instantiationService.createInstance(SharedChatInputComposer, {
-			inputEditorOptions: options.inputEditorOptions,
-			separateSessionControls: options.newSessionPresentation.separateSessionControls,
-			session: this._session,
-			chat: this._chat,
-			sendRequest: async ({ query, attachments, background, userInteraction }) => this._send(query, attachments, background, userInteraction),
-			inputVisible: options.inputVisible,
-			hostVisible: options.hostVisible,
-			canSendRequest,
-			loading: constObservable(false),
-			placeholder: localize('newChatInSessionPlaceholder', 'Ask a follow-up question or start a new topic within this session...'),
-			petHostPreferred: options.petHostPreferred,
-			renderChatPet: options.renderChatPet,
-			getChatPetPlatformElements: () => this._workspaceControls.getChatPetPlatformElements(),
-			onDidChangeChatPetPlatform: this._workspaceControls.onDidChangeChatPetPlatform,
-			renderRepositoryControls: (container, hoverDelegate) => this._workspaceControls.renderRepositoryControls(container, hoverDelegate),
-			supportsBackground: true,
-			voiceRoutesWhileSessionActive: true,
-			sessionTypePickerOptions: {
-				telemetrySource: NEW_CHAT_IN_SESSION_HARNESS_PICKER_TELEMETRY_SOURCE,
-				peerChat: {
-					chat: derived(reader => getUnsentPeerChat(this._session.read(reader), reader, this._chat.read(reader) ?? this._paneChat.read(reader))),
-					selectHarness: harness => this._selectHarness(harness),
-				},
-			},
-		}));
+		this._newChatInput = this._register(
+			this.instantiationService.createInstance(SharedChatInputComposer, {
+				inputEditorOptions: options.inputEditorOptions,
+				separateSessionControls: options.newSessionPresentation.separateSessionControls,
+				session: this._session,
+				chat: this._chat,
+				sendRequest: async ({ query, attachments, background, userInteraction }) => this._send(query, attachments, background, userInteraction),
+				inputVisible: options.inputVisible,
+				hostVisible: options.hostVisible,
+				canSendRequest,
+				loading: constObservable(false),
+				placeholder: localize('newChatInSessionPlaceholder', 'Ask a follow-up question or start a new topic within this session...'),
+				petHostPreferred: options.petHostPreferred,
+				renderChatPet: options.renderChatPet,
+				getChatPetPlatformElements: () => this._workspaceControls.getChatPetPlatformElements(),
+				onDidChangeChatPetPlatform: this._workspaceControls.onDidChangeChatPetPlatform,
+				renderRepositoryControls: (container, hoverDelegate) => this._workspaceControls.renderRepositoryControls(container, hoverDelegate),
+				supportsBackground: true,
+				voiceRoutesWhileSessionActive: true,
+				sessionTypePickerOptions: {
+					telemetrySource: NEW_CHAT_IN_SESSION_HARNESS_PICKER_TELEMETRY_SOURCE,
+					peerChat: {
+						chat: derived(reader => getUnsentPeerChat(this._session.read(reader), reader, this._chat.read(reader) ?? this._paneChat.read(reader))),
+						selectHarness: harness => this._selectHarness(harness)
+					}
+				}
+			})
+		);
 	}
 
 	// --- Rendering ---
@@ -270,26 +302,30 @@ export class NewChatInSessionWidget extends Disposable {
 		const workspacePickerContainer = dom.append(chatWidgetContent, dom.$('.new-session-workspace-picker-container'));
 		const row = dom.append(workspacePickerContainer, dom.$('.sessions-workspace-category-picker'));
 		this._workspaceControls.renderFolderPicker(row, this._newChatInput.pickerHoverDelegate);
-		const workspacePresentation = this._register(presentation.renderWorkspaceOptions(workspacePickerContainer, row, {
-			hoverDelegate: this._newChatInput.pickerHoverDelegate,
-			getRepositoryControlId: element => this._newChatInput.getRepositoryControlId(element),
-			// The harness picker shows only where the session offers its chats more than one harness: without
-			// it or a worktree to offer, the tray is empty.
-			hasDetails: derived(reader => this._workspaceControls.offersWorktree.read(reader) || harnessPicker.isVisible.read(reader)),
-		}));
+		const workspacePresentation = this._register(
+			presentation.renderWorkspaceOptions(workspacePickerContainer, row, {
+				hoverDelegate: this._newChatInput.pickerHoverDelegate,
+				getRepositoryControlId: element => this._newChatInput.getRepositoryControlId(element),
+				// The harness picker shows only where the session offers its chats more than one harness: without
+				// it or a worktree to offer, the tray is empty.
+				hasDetails: derived(reader => this._workspaceControls.offersWorktree.read(reader) || harnessPicker.isVisible.read(reader))
+			})
+		);
 		// Like New Session, the harness picker follows the repository controls in the session options.
 		harnessPicker.render(workspacePresentation.sessionTypePickerHost, {
 			className: 'sessions-chat-session-type-picker sessions-workspace-category-picker-slot',
-			hoverDelegate: this._newChatInput.pickerHoverDelegate,
+			hoverDelegate: this._newChatInput.pickerHoverDelegate
 		});
 		const harnessSlot = workspacePresentation.sessionTypePickerHost.lastElementChild;
 		if (harnessSlot) {
 			workspacePresentation.repositoryControlsHost?.after(harnessSlot);
 		}
-		this._register(autorun(reader => {
-			workspacePickerContainer.hidden = !this._workspaceSupport.read(reader) && !harnessPicker.isVisible.read(reader);
-			workspacePresentation.layout?.();
-		}));
+		this._register(
+			autorun(reader => {
+				workspacePickerContainer.hidden = !this._workspaceSupport.read(reader) && !harnessPicker.isVisible.read(reader);
+				workspacePresentation.layout?.();
+			})
+		);
 
 		// Files and other attachments can be dropped anywhere on the view, not only on the input.
 		this._newChatInput.render(chatWidgetContent, parent, { dropTarget: element });
@@ -330,12 +366,13 @@ export class NewChatInSessionWidget extends Disposable {
 			await this.sessionsService.openNewChatInSession(session, { harness, from: this.sessionHost });
 			// Only replace the draft while the user is still in this session's composer.
 			const current = this._session.get();
-			const replacement = current?.sessionId === session.sessionId ? getUnsentPeerChat(current, undefined, this._chat.get() ?? this._paneChat.get()) : undefined;
+			const replacement =
+				current?.sessionId === session.sessionId ? getUnsentPeerChat(current, undefined, this._chat.get() ?? this._paneChat.get()) : undefined;
 			if (replacement && !isEqual(replacement.resource, draft.resource) && draft.status.get() === SessionStatus.Untitled) {
 				await this.sessionsManagementService.deleteChat(session, draft.resource, { skipConfirmation: true });
 			}
 		} catch (error) {
-			this.logService.error('[NewChatInSessionWidget] Failed to switch the new chat\'s harness', error);
+			this.logService.error(`[NewChatInSessionWidget] Failed to switch the new chat's harness`, error);
 		}
 	}
 
@@ -352,19 +389,18 @@ export class NewChatInSessionWidget extends Disposable {
 		const store = new DisposableStore();
 		tipContainer.classList.add('sub-session-tip-container');
 
-		const message = localize(
-			'subSessionTip.message',
-			"Start a parallel conversation to build on all the changes made in this session."
-		);
+		const message = localize('subSessionTip.message', 'Start a parallel conversation to build on all the changes made in this session.');
 
 		// Named by what it says, like every other tip: the label is both what the
 		// landmark is called and what is spoken when the tip first appears.
-		const tip = store.add(new ChatInputNoticeWidget({
-			container: tipContainer,
-			variant: ChatInputNoticeVariant.Tip,
-			ariaLabel: message,
-			ariaRoleDescription: localize('subSessionTip.ariaLabel', "New chat tip"),
-		}));
+		const tip = store.add(
+			new ChatInputNoticeWidget({
+				container: tipContainer,
+				variant: ChatInputNoticeVariant.Tip,
+				ariaLabel: message,
+				ariaRoleDescription: localize('subSessionTip.ariaLabel', 'New chat tip')
+			})
+		);
 
 		const iconEl = dom.append(tip.domNode, renderIcon(Codicon.lightbulb));
 		iconEl.classList.add('sub-session-tip-icon');
@@ -387,8 +423,8 @@ export class NewChatInSessionWidget extends Disposable {
 		};
 
 		tip.addDismissAction({
-			ariaLabel: localize('subSessionTip.dismiss', "Dismiss tip"),
-			onActivate: dismiss,
+			ariaLabel: localize('subSessionTip.dismiss', 'Dismiss tip'),
+			onActivate: dismiss
 		});
 
 		// Claims the tip lane above this input, so the banner yields to a
@@ -398,24 +434,26 @@ export class NewChatInSessionWidget extends Disposable {
 		let leading = false;
 		let announced = false;
 		setChatInputStackSlot(tipContainer, ChatInputStackSlot.Empty);
-		store.add(this._newChatInput.noticeHost.occupy(ChatInputNoticeLane.Tip, {
-			focusTarget: {
-				hasFocus: () => tip.hasFocus(),
-				focus: () => tip.focus(),
-				canFocus: () => leading,
-			},
-			onDidChangeLeading: isLeading => {
-				leading = isLeading;
-				setChatInputStackSlot(tipContainer, isLeading ? ChatInputStackSlot.Docked : ChatInputStackSlot.Empty);
-				// Spoken once, the first time it actually reaches the screen. The
-				// lane can hand back and forth as notifications come and go, and
-				// re-announcing on every return would talk over the user.
-				if (isLeading && !announced) {
-					announced = true;
-					tip.announce();
+		store.add(
+			this._newChatInput.noticeHost.occupy(ChatInputNoticeLane.Tip, {
+				focusTarget: {
+					hasFocus: () => tip.hasFocus(),
+					focus: () => tip.focus(),
+					canFocus: () => leading
+				},
+				onDidChangeLeading: isLeading => {
+					leading = isLeading;
+					setChatInputStackSlot(tipContainer, isLeading ? ChatInputStackSlot.Docked : ChatInputStackSlot.Empty);
+					// Spoken once, the first time it actually reaches the screen. The
+					// lane can hand back and forth as notifications come and go, and
+					// re-announcing on every return would talk over the user.
+					if (isLeading && !announced) {
+						announced = true;
+						tip.announce();
+					}
 				}
-			},
-		}));
+			})
+		);
 		this._tipDisposable.value = store;
 	}
 
@@ -426,7 +464,8 @@ export class NewChatInSessionWidget extends Disposable {
 		if (!session || !provider) {
 			return { recentFolders: [], canOpenLocalFolder: false };
 		}
-		const recentFolders = this.recentWorkspacesService.getRecentWorkspaces(false)
+		const recentFolders = this.recentWorkspacesService
+			.getRecentWorkspaces(false)
 			.filter(recent => recent.providerId === session.providerId)
 			.map(recent => recent.workspace.folders[0]?.workingDirectory)
 			.filter((folder): folder is URI => !!folder);
@@ -435,14 +474,17 @@ export class NewChatInSessionWidget extends Disposable {
 
 	/** `false` only when the folder is definitely gone; `undefined` when that can't be told in time. */
 	private async _folderExists(folder: URI, token: CancellationToken): Promise<boolean | undefined> {
-		const stat = this.fileService.stat(folder).then(() => true, error => toFileSystemProviderErrorCode(error) === FileSystemProviderErrorCode.FileNotFound ? false : undefined);
+		const stat = this.fileService.stat(folder).then(
+			() => true,
+			error => (toFileSystemProviderErrorCode(error) === FileSystemProviderErrorCode.FileNotFound ? false : undefined)
+		);
 		return raceCancellation(raceTimeout(stat, FOLDER_EXISTS_TIMEOUT_MS), token);
 	}
 
 	private _requireSession(): ISession {
 		const session = this._session.get();
 		if (!session) {
-			throw new NestedChatWorkspaceError('notSupported', localize('nestedChat.noSession', "There is no session to add a nested session to."));
+			throw new NestedChatWorkspaceError('notSupported', localize('nestedChat.noSession', 'There is no session to add a nested session to.'));
 		}
 		return session;
 	}
@@ -450,14 +492,19 @@ export class NewChatInSessionWidget extends Disposable {
 	private _requireProvider() {
 		const provider = this.sessionsProvidersService.getProvider(this._requireSession().providerId, this._requireSession().sessionId);
 		if (!provider) {
-			throw new NestedChatWorkspaceError('notSupported', localize('nestedChat.noProvider', "The agent of this session is not available."));
+			throw new NestedChatWorkspaceError('notSupported', localize('nestedChat.noProvider', 'The agent of this session is not available.'));
 		}
 		return provider;
 	}
 
 	// --- Send ---
 
-	protected async _send(query: string, attachedContext?: IChatRequestVariableEntry[], background?: boolean, userInteraction?: NewChatUserInteraction): Promise<boolean> {
+	protected async _send(
+		query: string,
+		attachedContext?: IChatRequestVariableEntry[],
+		background?: boolean,
+		userInteraction?: NewChatUserInteraction
+	): Promise<boolean> {
 		// The picker already shows a picked harness while its chat is being opened: sending now would
 		// reach the draft being replaced (and then deleted), so wait until the picked chat is active.
 		if (this._harnessSwitch) {
@@ -478,9 +525,13 @@ export class NewChatInSessionWidget extends Disposable {
 		// so the nested session stays one chat. Refused or failed, the chat is left as it was and the
 		// composer keeps the draft.
 		let workspaceApplied = false;
-		const alreadyApplied = !!workspace && !!this._appliedWorkspace && isEqual(this._appliedWorkspace.chat, activeChat.resource) && isSameNestedChatWorkspace(this._appliedWorkspace.workspace, workspace);
+		const alreadyApplied =
+			!!workspace &&
+			!!this._appliedWorkspace &&
+			isEqual(this._appliedWorkspace.chat, activeChat.resource) &&
+			isSameNestedChatWorkspace(this._appliedWorkspace.workspace, workspace);
 		if (workspace && !alreadyApplied) {
-			if (!await this._applyWorkspace(activeSession, activeChat, workspace, query)) {
+			if (!(await this._applyWorkspace(activeSession, activeChat, workspace, query))) {
 				userInteraction?.cancel('error');
 				return false;
 			}
@@ -503,8 +554,10 @@ export class NewChatInSessionWidget extends Disposable {
 
 			userInteraction?.handoff(activeSession, activeChat);
 			await this.sessionsManagementService.sendRequest(activeSession, activeChat, {
-				query, attachedContext, background,
-				...(userInteraction ? { onDidCreateResponse: userInteraction.onDidCreateResponse } : {}),
+				query,
+				attachedContext,
+				background,
+				...(userInteraction ? { onDidCreateResponse: userInteraction.onDidCreateResponse } : {})
 			});
 			this._appliedWorkspace = undefined;
 			if ((workspaceApplied || alreadyApplied) && !this._store.isDisposed) {
@@ -525,16 +578,21 @@ export class NewChatInSessionWidget extends Disposable {
 	private async _applyWorkspace(activeSession: ISession, chat: IChat, workspace: INestedChatWorkspace, query: string): Promise<boolean> {
 		try {
 			if (chat.status.get() !== SessionStatus.Untitled) {
-				throw new NestedChatWorkspaceError('refused', localize('nestedChat.alreadyStarted', "The nested session already started, so its workspace can't change."));
+				throw new NestedChatWorkspaceError(
+					'refused',
+					localize('nestedChat.alreadyStarted', "The nested session already started, so its workspace can't change.")
+				);
 			}
 			await this.sessionsManagementService.applyNestedChatWorkspace(activeSession, chat, workspace, query);
 			return true;
 		} catch (e) {
 			if (!isCancellationError(e)) {
 				this.logService.error('Failed to apply the chosen workspace to the nested chat:', e);
-				this.notificationService.error(e instanceof NestedChatWorkspaceError
-					? e.message
-					: localize('nestedChat.createFailed', "The nested session could not be created: {0}", toErrorMessage(e)));
+				this.notificationService.error(
+					e instanceof NestedChatWorkspaceError
+						? e.message
+						: localize('nestedChat.createFailed', 'The nested session could not be created: {0}', toErrorMessage(e))
+				);
 			}
 			return false;
 		}

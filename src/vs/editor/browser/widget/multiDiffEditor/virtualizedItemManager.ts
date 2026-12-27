@@ -8,7 +8,11 @@ import { Emitter, Event } from '../../../../base/common/event.js';
 import { Disposable, DisposableStore, IDisposable, IReference, toDisposable } from '../../../../base/common/lifecycle.js';
 import { autorun, derived, IObservable, ITransaction, mapObservableArrayCached, observableValue, transaction } from '../../../../base/common/observable.js';
 import { OffsetRange } from '../../../common/core/ranges/offsetRange.js';
-import { ICompressedVirtualizedScrollItem, ICompressedVirtualizedScrollItemContext, ICompressedVirtualizedScrollViewContext } from './compressedVirtualizedScrollView.js';
+import {
+	ICompressedVirtualizedScrollItem,
+	ICompressedVirtualizedScrollItemContext,
+	ICompressedVirtualizedScrollViewContext
+} from './compressedVirtualizedScrollView.js';
 
 export interface IVirtualizedItemBindingContext {
 	readonly initialSize: number;
@@ -53,7 +57,10 @@ export interface IVirtualizedItemTemplate<TItem, TBinding extends IVirtualizedIt
 	bind(item: TItem, context: IVirtualizedItemBindingContext): TBinding;
 }
 
-export abstract class VirtualizedItemTemplate<TItem, TBinding extends IVirtualizedItemBinding<TItem>> extends Disposable implements IVirtualizedItemTemplate<TItem, TBinding> {
+export abstract class VirtualizedItemTemplate<TItem, TBinding extends IVirtualizedItemBinding<TItem>>
+	extends Disposable
+	implements IVirtualizedItemTemplate<TItem, TBinding>
+{
 	private readonly _currentBinding = observableValue<TBinding | undefined>(this, undefined);
 	readonly currentBinding: IObservable<TBinding | undefined> = this._currentBinding;
 	private readonly _bindingStore = this._register(new DisposableStore());
@@ -64,13 +71,15 @@ export abstract class VirtualizedItemTemplate<TItem, TBinding extends IVirtualiz
 		}
 		const binding = this.createBinding(item, context);
 		this._bindingStore.clear();
-		this._bindingStore.add(Event.once(binding.onDidDispose)(() => {
-			if (this._currentBinding.get() !== binding) {
-				throw new BugIndicatingError('Disposed binding does not own its virtualized template');
-			}
-			this._bindingStore.clear();
-			this._currentBinding.set(undefined, undefined);
-		}));
+		this._bindingStore.add(
+			Event.once(binding.onDidDispose)(() => {
+				if (this._currentBinding.get() !== binding) {
+					throw new BugIndicatingError('Disposed binding does not own its virtualized template');
+				}
+				this._bindingStore.clear();
+				this._currentBinding.set(undefined, undefined);
+			})
+		);
 		this._currentBinding.set(binding, undefined);
 		return binding;
 	}
@@ -92,28 +101,34 @@ export interface IVirtualizedItemDelegate<TItem, TBinding extends IVirtualizedIt
 	onWillUnbind?(binding: TBinding, tx: ITransaction): void;
 }
 
-export class VirtualizedItemManager<TItem, TBinding extends IVirtualizedItemBinding<TItem>, TTemplate extends IVirtualizedItemTemplate<TItem, TBinding>> extends Disposable {
+export class VirtualizedItemManager<
+	TItem,
+	TBinding extends IVirtualizedItemBinding<TItem>,
+	TTemplate extends IVirtualizedItemTemplate<TItem, TBinding>
+> extends Disposable {
 	private readonly _pools = new Map<string, VirtualizedTemplatePool<TItem, TBinding, TTemplate>>();
 	readonly virtualizedItems: IObservable<readonly ManagedVirtualizedItem<TItem, TBinding, TTemplate>[]>;
 
 	constructor(
 		items: IObservable<readonly TItem[]>,
 		private readonly _context: ICompressedVirtualizedScrollViewContext,
-		private readonly _delegate: IVirtualizedItemDelegate<TItem, TBinding, TTemplate>,
+		private readonly _delegate: IVirtualizedItemDelegate<TItem, TBinding, TTemplate>
 	) {
 		super();
 		this.virtualizedItems = mapObservableArrayCached(
 			this,
 			items,
 			(item, store) => store.add(new ManagedVirtualizedItem(item, this, _delegate)),
-			item => _delegate.getId(item),
+			item => _delegate.getId(item)
 		).recomputeInitiallyAndOnChange(this._store);
-		this._register(toDisposable(() => {
-			for (const pool of this._pools.values()) {
-				pool.dispose();
-			}
-			this._pools.clear();
-		}));
+		this._register(
+			toDisposable(() => {
+				for (const pool of this._pools.values()) {
+					pool.dispose();
+				}
+				this._pools.clear();
+			})
+		);
 	}
 
 	acquire(item: TItem): IReference<TTemplate> {
@@ -125,13 +140,23 @@ export class VirtualizedItemManager<TItem, TBinding extends IVirtualizedItemBind
 		}
 		return pool.acquire();
 	}
-
 }
 
-export class ManagedVirtualizedItem<TItem, TBinding extends IVirtualizedItemBinding<TItem>, TTemplate extends IVirtualizedItemTemplate<TItem, TBinding>> extends Disposable implements ICompressedVirtualizedScrollItem {
+export class ManagedVirtualizedItem<TItem, TBinding extends IVirtualizedItemBinding<TItem>, TTemplate extends IVirtualizedItemTemplate<TItem, TBinding>>
+	extends Disposable
+	implements ICompressedVirtualizedScrollItem
+{
 	private readonly _templateReference = observableValue<IReference<TTemplate> | undefined>(this, undefined);
 	private readonly _isHidden = observableValue(this, false);
-	private _lastRender: { renderedRange: OffsetRange; scrollOffset: number; width: number; renderedViewport: OffsetRange; context: ICompressedVirtualizedScrollItemContext | undefined } | undefined;
+	private _lastRender:
+		| {
+				renderedRange: OffsetRange;
+				scrollOffset: number;
+				width: number;
+				renderedViewport: OffsetRange;
+				context: ICompressedVirtualizedScrollItemContext | undefined;
+		  }
+		| undefined;
 	private _didRenderFail = false;
 	readonly template = derived(this, reader => this._templateReference.read(reader)?.object);
 	readonly binding = derived(this, reader => this.template.read(reader)?.currentBinding.read(reader));
@@ -141,22 +166,30 @@ export class ManagedVirtualizedItem<TItem, TBinding extends IVirtualizedItemBind
 	constructor(
 		readonly item: TItem,
 		private readonly _manager: VirtualizedItemManager<TItem, TBinding, TTemplate>,
-		private readonly _delegate: IVirtualizedItemDelegate<TItem, TBinding, TTemplate>,
+		private readonly _delegate: IVirtualizedItemDelegate<TItem, TBinding, TTemplate>
 	) {
 		super();
 		const unboundSize = _delegate.getUnboundSize(item);
 		this.size = derived(this, reader => this.binding.read(reader)?.size.read(reader) ?? unboundSize.read(reader));
 		this.maxScroll = derived(this, reader => this.binding.read(reader)?.maxScroll.read(reader) ?? { maxScroll: 0 });
-		this._register(autorun(reader => {
-			const binding = this.binding.read(reader);
-			if (!binding || !this._isHidden.read(reader) || binding.shouldKeepAlive.read(reader)) {
-				return;
-			}
-			this._clearBinding();
-		}));
+		this._register(
+			autorun(reader => {
+				const binding = this.binding.read(reader);
+				if (!binding || !this._isHidden.read(reader) || binding.shouldKeepAlive.read(reader)) {
+					return;
+				}
+				this._clearBinding();
+			})
+		);
 	}
 
-	render(renderedRange: OffsetRange, scrollOffset: number, width: number, renderedViewport: OffsetRange, context?: ICompressedVirtualizedScrollItemContext): void {
+	render(
+		renderedRange: OffsetRange,
+		scrollOffset: number,
+		width: number,
+		renderedViewport: OffsetRange,
+		context?: ICompressedVirtualizedScrollItemContext
+	): void {
 		this._lastRender = { renderedRange, scrollOffset, width, renderedViewport, context };
 		this._isHidden.set(false, undefined);
 		if (this._didRenderFail) {
@@ -170,7 +203,13 @@ export class ManagedVirtualizedItem<TItem, TBinding extends IVirtualizedItemBind
 		}
 	}
 
-	private _render(renderedRange: OffsetRange, scrollOffset: number, width: number, renderedViewport: OffsetRange, context?: ICompressedVirtualizedScrollItemContext): void {
+	private _render(
+		renderedRange: OffsetRange,
+		scrollOffset: number,
+		width: number,
+		renderedViewport: OffsetRange,
+		context?: ICompressedVirtualizedScrollItemContext
+	): void {
 		let binding = this.binding.get();
 		if (!binding) {
 			const templateReference = this._manager.acquire(this.item);
@@ -188,7 +227,7 @@ export class ManagedVirtualizedItem<TItem, TBinding extends IVirtualizedItemBind
 							throw new BugIndicatingError('Cannot preserve a virtualized item scroll anchor without a render context');
 						}
 						context.runWithScrollAnchor(getItemOffset, update);
-					},
+					}
 				});
 				if (newBinding.item !== this.item || template.currentBinding.get() !== newBinding) {
 					throw new BugIndicatingError('Virtualized template returned a binding for a different item');
@@ -249,11 +288,15 @@ export class ManagedVirtualizedItem<TItem, TBinding extends IVirtualizedItemBind
 	}
 }
 
-class VirtualizedTemplatePool<TItem, TBinding extends IVirtualizedItemBinding<TItem>, TTemplate extends IVirtualizedItemTemplate<TItem, TBinding>> implements IDisposable {
+class VirtualizedTemplatePool<
+	TItem,
+	TBinding extends IVirtualizedItemBinding<TItem>,
+	TTemplate extends IVirtualizedItemTemplate<TItem, TBinding>
+> implements IDisposable {
 	private readonly _unused = new Set<TTemplate>();
 	private readonly _used = new Set<TTemplate>();
 
-	constructor(private readonly _create: () => TTemplate) { }
+	constructor(private readonly _create: () => TTemplate) {}
 
 	acquire(): IReference<TTemplate> {
 		const template = this._unused.values().next().value ?? this._create();
@@ -279,7 +322,7 @@ class VirtualizedTemplatePool<TItem, TBinding extends IVirtualizedItemBinding<TI
 				} else {
 					this._unused.add(template);
 				}
-			},
+			}
 		};
 	}
 

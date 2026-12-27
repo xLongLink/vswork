@@ -3,7 +3,16 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { AnnotationEditorType, AnnotationMode, getDocument, GlobalWorkerOptions, PasswordResponses, type PageViewport, type PDFDocumentLoadingTask, type PDFDocumentProxy } from 'pdfjs-dist';
+import {
+	AnnotationEditorType,
+	AnnotationMode,
+	getDocument,
+	GlobalWorkerOptions,
+	PasswordResponses,
+	type PageViewport,
+	type PDFDocumentLoadingTask,
+	type PDFDocumentProxy
+} from 'pdfjs-dist';
 import { EventBus, FindState, PDFFindController, PDFLinkService, PDFViewer, RenderingStates } from 'pdfjs-dist/web/pdf_viewer.mjs';
 import 'pdfjs-dist/web/pdf_viewer.css';
 import './index.css';
@@ -30,9 +39,11 @@ const findStatus = document.getElementById('findStatus')!;
 
 // The worker can't load files through the service worker of the webview, so start it from its
 // source and let pdf.js load CMaps and fonts on the page (`useWorkerFetch: false`)
-const workerStarted = fetch(`${assets}pdf.worker.min.mjs`).then(response => response.text()).then(source => {
-	GlobalWorkerOptions.workerPort = new Worker(URL.createObjectURL(new Blob([source], { type: 'text/javascript' })), { type: 'module' });
-});
+const workerStarted = fetch(`${assets}pdf.worker.min.mjs`)
+	.then(response => response.text())
+	.then(source => {
+		GlobalWorkerOptions.workerPort = new Worker(URL.createObjectURL(new Blob([source], { type: 'text/javascript' })), { type: 'module' });
+	});
 
 const eventBus = new EventBus();
 const linkService = new PDFLinkService({ eventBus });
@@ -44,16 +55,16 @@ const viewer = new PDFViewer({
 	findController: new PDFFindController({ eventBus, linkService }),
 	annotationMode: AnnotationMode.ENABLE,
 	annotationEditorMode: AnnotationEditorType.DISABLE,
-	imageResourcesPath: new URL('images/', import.meta.url).href,
+	imageResourcesPath: new URL('images/', import.meta.url).href
 });
 linkService.setViewer(viewer);
 
 /** Sets the colors of the pages for the theme, and draws the pages again when they change. Unlike setting the document again, this keeps the search, position, zoom and focus. */
 function updatePageColors(): void {
 	// Show documents in the colors of high contrast themes, like other editors
-	const pageColors = viewer.pageColors = document.body.className.includes('vscode-high-contrast')
+	const pageColors = (viewer.pageColors = document.body.className.includes('vscode-high-contrast')
 		? { background: style.getPropertyValue('--vscode-editor-background'), foreground: style.getPropertyValue('--vscode-editor-foreground') }
-		: null;
+		: null);
 	(viewer.viewer as HTMLElement).style.setProperty('--page-bg-color', pageColors?.background ?? '');
 	// Pages get the colors that the viewer had when their document was set, and would be drawn blank once a newer document destroyed theirs
 	if (!viewer.pagesCount || JSON.stringify(viewer.getPageView(0).pageColors) === JSON.stringify(pageColors) || viewer.pdfDocument?.loadingTask.destroyed) {
@@ -100,7 +111,10 @@ function setToolbarDocument(pageCount: number, pageLabels: readonly string[] | n
 		container.focus();
 	}
 	toolbar.inert = !pageCount;
-	pageInput.size = Math.min(10, (pageLabels ?? []).reduce((size, label) => Math.max(size, label.length), Math.max(2, String(pageCount).length)));
+	pageInput.size = Math.min(
+		10,
+		(pageLabels ?? []).reduce((size, label) => Math.max(size, label.length), Math.max(2, String(pageCount).length))
+	);
 	showPage();
 	showToolbar();
 	if (pageCount && pendingFocusPage && document.hasFocus()) {
@@ -118,7 +132,10 @@ function showPage(keepTyped = false): void {
 		setPageState('', false);
 	}
 	// Like the viewer of pdf.js, show the page number next to a different page label
-	document.getElementById('pageCount')!.textContent = toolbar.dataset[label === page ? 'pageCount' : 'pageOfPages']!.replace('{0}', page).replace('{1}', String(viewer.pagesCount));
+	document.getElementById('pageCount')!.textContent = toolbar.dataset[label === page ? 'pageCount' : 'pageOfPages']!.replace('{0}', page).replace(
+		'{1}',
+		String(viewer.pagesCount)
+	);
 }
 
 /** Shows an error about the page field, or none, and whether it has a typed page instead of the current one. */
@@ -144,8 +161,12 @@ toolbar.addEventListener('keydown', event => {
 	const composing = event.isComposing || event.keyCode === 229;
 	const plain = !composing && !event.ctrlKey && !event.metaKey && !event.altKey && !event.shiftKey;
 	// The webview sends keys to the workbench's shortcuts and prevents undo: keep the toolbar's, IME, AltGr (Ctrl+Alt on Windows) and field undo keys
-	if (composing || (plain && ['Escape', 'Enter', ' '].includes(event.key)) || (event.key.length === 1 && event.getModifierState('AltGraph'))
-		|| (event.target === pageInput && (event.ctrlKey || event.metaKey) && !event.altKey && (event.keyCode === 90 || (event.keyCode === 89 && !event.shiftKey)))) {
+	if (
+		composing ||
+		(plain && ['Escape', 'Enter', ' '].includes(event.key)) ||
+		(event.key.length === 1 && event.getModifierState('AltGraph')) ||
+		(event.target === pageInput && (event.ctrlKey || event.metaKey) && !event.altKey && (event.keyCode === 90 || (event.keyCode === 89 && !event.shiftKey)))
+	) {
 		event.stopPropagation();
 	}
 	if (plain && (event.key === 'Escape' || (event.key === 'Enter' && event.target === pageInput))) {
@@ -173,10 +194,16 @@ toolbar.addEventListener('mousedown', event => {
 	}
 	refocusPage = false;
 });
-for (const [id, steps] of [['zoomOut', -1], ['zoomIn', 1]] as const) {
-	document.getElementById(id)!.addEventListener('click', () => { viewer.updateScale({ steps }); showZoom(); });
+for (const [id, steps] of [
+	['zoomOut', -1],
+	['zoomIn', 1]
+] as const) {
+	document.getElementById(id)!.addEventListener('click', () => {
+		viewer.updateScale({ steps });
+		showZoom();
+	});
 }
-zoomSelect.addEventListener('change', () => viewer.currentScaleValue = zoomSelect.value);
+zoomSelect.addEventListener('change', () => (viewer.currentScaleValue = zoomSelect.value));
 // After a pick with the pointer's primary button, return to the document, unlike when the keyboard browses the zoom levels
 const focusDocument = () => container.focus();
 zoomSelect.addEventListener('pointerdown', event => event.button === 0 && zoomSelect.addEventListener('change', focusDocument, { once: true }));
@@ -204,13 +231,13 @@ async function load(data: Uint8Array, id: number): Promise<void> {
 	}
 	// No `wasmUrl`: the preview doesn't ship the image decoders (see esbuild.webview.mts), so JPEG
 	// 2000 and JBIG2 images don't show, but the rest of the page does
-	const task = loadingTask = getDocument({
+	const task = (loadingTask = getDocument({
 		data,
 		cMapUrl: `${assets}cmaps/`,
 		standardFontDataUrl: `${assets}standard_fonts/`,
 		useWorkerFetch: false,
-		enableXfa: false,
-	});
+		enableXfa: false
+	}));
 	task.onPassword = (callback: (password: string) => void, reason: number) => {
 		setPassword = callback;
 		vscode.postMessage({ type: 'password', incorrect: reason === PasswordResponses.INCORRECT_PASSWORD, load: id });
@@ -230,12 +257,16 @@ async function load(data: Uint8Array, id: number): Promise<void> {
 				linkService.setHash(location.replace(/^page=\d+/, page => `page=${Math.min(Number(page.slice(5)), pdfDocument.numPages)}`));
 			}
 		};
-		eventBus.on('pagesinit', () => {
-			restore();
-			// Until all pages are known, pages have the size of the first one, so like the viewer of
-			// pdf.js, restore the position again when some pages have another size
-			void viewer.pagesPromise?.then(() => location && !viewer.hasEqualPageSizes && id === latestLoad && restore());
-		}, { once: true });
+		eventBus.on(
+			'pagesinit',
+			() => {
+				restore();
+				// Until all pages are known, pages have the size of the first one, so like the viewer of
+				// pdf.js, restore the position again when some pages have another size
+				void viewer.pagesPromise?.then(() => location && !viewer.hasEqualPageSizes && id === latestLoad && restore());
+			},
+			{ once: true }
+		);
 		// pdf.js drops the search of a document that another replaces, but keeps one made before the first
 		const rerun = !!viewer.pdfDocument && !findWidget.hidden && !!findInput.value;
 		sections = [];
@@ -260,7 +291,12 @@ async function load(data: Uint8Array, id: number): Promise<void> {
 			return;
 		}
 		sections = documentSections;
-		vscode.postMessage({ type: 'loaded', load: id, pageCount: pdfDocument.numPages, outline: sections.map(({ title, level, target }) => ({ title, level, page: target?.page })) });
+		vscode.postMessage({
+			type: 'loaded',
+			load: id,
+			pageCount: pdfDocument.numPages,
+			outline: sections.map(({ title, level, target }) => ({ title, level, page: target?.page }))
+		});
 		// Send the section of the view again, for the new outline
 		view = '';
 		sendView();
@@ -287,7 +323,13 @@ async function getSections(pdfDocument: PDFDocumentProxy) {
 		}
 	};
 	visit(await pdfDocument.getOutline(), 0);
-	return Promise.all(sections.map(async ({ title, level, destination }) => ({ title, level, target: await resolveDestination(pdfDocument, destination).catch(() => undefined) })));
+	return Promise.all(
+		sections.map(async ({ title, level, destination }) => ({
+			title,
+			level,
+			target: await resolveDestination(pdfDocument, destination).catch(() => undefined)
+		}))
+	);
 }
 
 /** Returns the explicit form of `destination` and the number of its page. */
@@ -296,22 +338,39 @@ async function resolveDestination(pdfDocument: PDFDocumentProxy, destination: De
 	const [page, mode, first] = explicit;
 	// For a FitH without a top, pdf.js keeps the place in the current page, and for a FitV without a left, goes to the start of the document: go to the top of the page as for a negative top, or to its left edge
 	const fit = typeof first !== 'number' && /^FitB?([HV])$/.exec((mode as { name?: string } | null)?.name ?? '')?.[1];
-	return { page: (typeof page === 'number' ? page : await pdfDocument.getPageIndex(page as Parameters<PDFDocumentProxy['getPageIndex']>[0])) + 1, destination: fit ? [page, mode, fit === 'H' ? -1 : 0] : explicit };
+	return {
+		page: (typeof page === 'number' ? page : await pdfDocument.getPageIndex(page as Parameters<PDFDocumentProxy['getPageIndex']>[0])) + 1,
+		destination: fit ? [page, mode, fit === 'H' ? -1 : 0] : explicit
+	};
 }
 
 /** Returns how far below the top of its page `PDFViewer.scrollPageIntoView` goes to `destination`, in pixels. */
 function getTopInPage(viewport: PageViewport, [, mode, ...args]: unknown[]): number {
 	// Like pdf.js, the size of the page as it shows, in page units
-	const width = viewport.width / viewport.scale, height = viewport.height / viewport.scale;
-	const [a, b, c, d] = args.map(arg => typeof arg === 'number' ? arg : undefined);
+	const width = viewport.width / viewport.scale,
+		height = viewport.height / viewport.scale;
+	const [a, b, c, d] = args.map(arg => (typeof arg === 'number' ? arg : undefined));
 	const name = (mode as { name?: string } | null)?.name ?? '';
 	// Like pdf.js, the corners of the place in page units, where null coordinates are 0, but a missing top, or a negative one of FitH, is the top of the page
-	const corners = new Map([
-		['XYZ', [[a ?? 0, b ?? height]]],
-		['FitH', [[0, a !== undefined && a >= 0 ? a : height]]],
-		['FitV', [[a ?? 0, 0], [(a ?? 0) + width, height]]],
-		['FitR', [[a ?? 0, b ?? 0], [c ?? 0, d ?? 0]]],
-	]).get(name.replace(/^FitB(?=[HV]$)/, 'Fit')) ?? []; // Fit and FitB go to the top of the page
+	const corners =
+		new Map([
+			['XYZ', [[a ?? 0, b ?? height]]],
+			['FitH', [[0, a !== undefined && a >= 0 ? a : height]]],
+			[
+				'FitV',
+				[
+					[a ?? 0, 0],
+					[(a ?? 0) + width, height]
+				]
+			],
+			[
+				'FitR',
+				[
+					[a ?? 0, b ?? 0],
+					[c ?? 0, d ?? 0]
+				]
+			]
+		]).get(name.replace(/^FitB(?=[HV]$)/, 'Fit')) ?? []; // Fit and FitB go to the top of the page
 	return corners.length ? Math.max(0, Math.min(...corners.map(([x, y]) => viewport.convertToViewportPoint(x, y)[1]))) : 0;
 }
 
@@ -324,14 +383,20 @@ function getCurrentSection(): number {
 	const atEnd = container.scrollTop > 0 && container.scrollTop + container.clientHeight >= container.scrollHeight - 1;
 	// The top of the view, or at the start of the document, of the first page, below its margin
 	const firstPage: HTMLDivElement | undefined = viewer.getPageView(0)?.div;
-	const viewTop = Math.max(container.getBoundingClientRect().top, firstPage?.isConnected ? firstPage.getBoundingClientRect().top + firstPage.clientTop : -Infinity);
+	const viewTop = Math.max(
+		container.getBoundingClientRect().top,
+		firstPage?.isConnected ? firstPage.getBoundingClientRect().top + firstPage.clientTop : -Infinity
+	);
 	// With room for the rounding of the position that pdf.js scrolls to
 	const limit = viewTop + (atEnd ? container.clientHeight : 2);
 	let current = -1;
 	let currentTop = -Infinity;
 	for (const [index, { target }] of sections.entries()) {
 		const pageView: { readonly div: HTMLDivElement; readonly viewport: PageViewport } | undefined = target && viewer.getPageView(target.page - 1);
-		const top = target && pageView?.div.isConnected ? pageView.div.getBoundingClientRect().top + pageView.div.clientTop + getTopInPage(pageView.viewport, target.destination) : Infinity;
+		const top =
+			target && pageView?.div.isConnected
+				? pageView.div.getBoundingClientRect().top + pageView.div.clientTop + getTopInPage(pageView.viewport, target.destination)
+				: Infinity;
 		// Of the sections that start at the same place, like a chapter and its first section, the last
 		if (top <= limit && top >= currentTop) {
 			current = index;
@@ -363,7 +428,16 @@ function find(type: '' | 'again', findPrevious = false): void {
 	backStepLoad = type && findPrevious ? latestLoad : 0;
 	// pdf.js extracts the text of every page first, so step only with a query, and search without one only to clear the search it holds
 	if (findInput.value || (!type && !!viewer.findController?.state)) {
-		eventBus.dispatch('find', { source: null, type, query: findInput.value, caseSensitive: false, entireWord: false, highlightAll: true, findPrevious, matchDiacritics: false });
+		eventBus.dispatch('find', {
+			source: null,
+			type,
+			query: findInput.value,
+			caseSensitive: false,
+			entireWord: false,
+			highlightAll: true,
+			findPrevious,
+			matchDiacritics: false
+		});
 	}
 }
 
@@ -409,8 +483,11 @@ for (const event of ['updatefindmatchescount', 'updatefindcontrolstate']) {
 		clearTimeout(statusTimer);
 		// A pending search still has the count of the previous one, and closed Find shows none
 		if (state !== FindState.PENDING && !findWidget.hidden) {
-			findCount.title = findCount.textContent = total ? findWidget.dataset.matches!.replace('{0}', String(current)).replace('{1}', String(total))
-				: state === FindState.NOT_FOUND ? findWidget.dataset.noResults! : '';
+			findCount.title = findCount.textContent = total
+				? findWidget.dataset.matches!.replace('{0}', String(current)).replace('{1}', String(total))
+				: state === FindState.NOT_FOUND
+					? findWidget.dataset.noResults!
+					: '';
 			findCount.classList.toggle('no-results', state === FindState.NOT_FOUND);
 			statusTimer = setTimeout(announceCount, 500);
 		}
@@ -431,9 +508,12 @@ document.addEventListener('keydown', event => {
 		}
 		// The webview also sends keys to the workbench, which could run a keybinding instead: Enter and
 		// Space press a button, undo and redo are matched by key code, and AltGr is Ctrl+Alt on Windows
-		if (composing || ((event.key === 'Enter' || event.key === ' ') && !ctrl && !event.altKey)
-			|| (ctrl && !event.altKey && (event.keyCode === 90 || (event.keyCode === 89 && !event.shiftKey)))
-			|| (event.getModifierState('AltGraph') && [...event.key].length === 1)) {
+		if (
+			composing ||
+			((event.key === 'Enter' || event.key === ' ') && !ctrl && !event.altKey) ||
+			(ctrl && !event.altKey && (event.keyCode === 90 || (event.keyCode === 89 && !event.shiftKey))) ||
+			(event.getModifierState('AltGraph') && [...event.key].length === 1)
+		) {
 			event.stopPropagation();
 		}
 	}
@@ -488,7 +568,7 @@ window.addEventListener('message', ({ data }: MessageEvent<ExtensionMessage>) =>
 				viewer.scrollPageIntoView({ pageNumber: target.page, destArray: target.destination });
 				if (!data.preserveFocus) {
 					// For screen readers, move the focus to the text of the page like links do, but without scrolling, once it is shown
-					const focus = sectionFocus = new AbortController();
+					const focus = (sectionFocus = new AbortController());
 					const focusText = () => {
 						const text: HTMLElement | undefined = viewer.getPageView(target.page - 1)?.textLayer?.div;
 						// Only while the preview has the focus, which can arrive after this message, and until the text takes it, which it can't while it is hidden to be drawn again
@@ -502,7 +582,9 @@ window.addEventListener('message', ({ data }: MessageEvent<ExtensionMessage>) =>
 							}
 						}
 					};
-					eventBus.on('textlayerrendered', ({ pageNumber }: { pageNumber: number }) => pageNumber === target.page && focusText(), { signal: focus.signal });
+					eventBus.on('textlayerrendered', ({ pageNumber }: { pageNumber: number }) => pageNumber === target.page && focusText(), {
+						signal: focus.signal
+					});
 					window.addEventListener('focus', focusText, { signal: focus.signal });
 					focusText();
 				}
@@ -537,20 +619,32 @@ window.addEventListener('message', ({ data }: MessageEvent<ExtensionMessage>) =>
 
 // Like the PDF viewer of Chrome, zoom with Ctrl and the mouse wheel, which is also what pinching on a
 // trackpad sends
-window.addEventListener('wheel', event => {
-	if (event.ctrlKey) {
-		event.preventDefault();
-		// Horizontal scrolling would leave Fit Width or Fit Page without zooming
-		if (event.deltaY) {
-			viewer.updateScale({ scaleFactor: Math.exp(-Math.max(-25, Math.min(25, event.deltaY)) / 100), origin: [event.clientX, event.clientY], drawingDelay: 400 });
-			showZoom(); // pdf.js reports no new zoom value when a small pinch rounds to the same scale
+window.addEventListener(
+	'wheel',
+	event => {
+		if (event.ctrlKey) {
+			event.preventDefault();
+			// Horizontal scrolling would leave Fit Width or Fit Page without zooming
+			if (event.deltaY) {
+				viewer.updateScale({
+					scaleFactor: Math.exp(-Math.max(-25, Math.min(25, event.deltaY)) / 100),
+					origin: [event.clientX, event.clientY],
+					drawingDelay: 400
+				});
+				showZoom(); // pdf.js reports no new zoom value when a small pinch rounds to the same scale
+			}
+		} else if (toolbar.contains(event.target as Node)) {
+			// The toolbar isn't in the document, so scroll the document under it, by pixels like scrollBy
+			const [x, y] = [
+				[1, 1],
+				[16, 16],
+				[container.clientWidth, container.clientHeight]
+			][event.deltaMode];
+			container.scrollBy(event.deltaX * x, event.deltaY * y);
 		}
-	} else if (toolbar.contains(event.target as Node)) {
-		// The toolbar isn't in the document, so scroll the document under it, by pixels like scrollBy
-		const [x, y] = [[1, 1], [16, 16], [container.clientWidth, container.clientHeight]][event.deltaMode];
-		container.scrollBy(event.deltaX * x, event.deltaY * y);
-	}
-}, { passive: false });
+	},
+	{ passive: false }
+);
 
 // Fit the pages to the editor again when it is resized
 window.addEventListener('resize', () => {
@@ -564,7 +658,11 @@ window.addEventListener('resize', () => {
 // Keyboard navigation scrolls the focused element, so move focus from the webview into the document, unless it is in there, e.g. on
 // the text of a section, or in the find widget or in the toolbar, where it stays while the webview doesn't have it
 window.addEventListener('focus', () => {
-	if (!container.contains(document.activeElement) && !findWidget.contains(document.activeElement) && (toolbar.inert || !toolbar.contains(document.activeElement))) {
+	if (
+		!container.contains(document.activeElement) &&
+		!findWidget.contains(document.activeElement) &&
+		(toolbar.inert || !toolbar.contains(document.activeElement))
+	) {
 		container.focus();
 	}
 });

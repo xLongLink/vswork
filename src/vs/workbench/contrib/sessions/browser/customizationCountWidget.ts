@@ -22,7 +22,7 @@ export class CustomizationCountWidget extends Disposable {
 
 	constructor(
 		private readonly container: HTMLElement,
-		@IAccessibilityService private readonly accessibilityService: IAccessibilityService,
+		@IAccessibilityService private readonly accessibilityService: IAccessibilityService
 	) {
 		super();
 		container.classList.add('customization-count');
@@ -30,28 +30,35 @@ export class CustomizationCountWidget extends Disposable {
 		this.displayValue = DOM.append(container, DOM.$('span.customization-count-display', { 'aria-hidden': 'true' }));
 		this.digits = DOM.append(container, DOM.$('span.customization-count-digits', { 'aria-hidden': 'true' }));
 		this._register(toDisposable(() => this.stopAnimation()));
-		const observer = new (DOM.getWindow(container).IntersectionObserver)(entries => {
-			this.visible = entries[entries.length - 1].intersectionRatio > 0;
-			if (!this.visible) {
-				this.renderCount(false);
-			}
-		}, { threshold: Number.EPSILON });
-		this._register(toDisposable(() => observer.disconnect()));
-		observer.observe(container);
-		this._register(DOM.addDisposableListener(container.ownerDocument, 'visibilitychange', () => {
-			if (container.ownerDocument.hidden) {
-				this.renderCount(false);
-			}
-		}));
-		this._register(accessibilityService.onDidChangeReducedMotion(() => {
-			if (accessibilityService.isMotionReduced()) {
-				if (this.count === 0 && this.countUpdate.isScheduled()) {
-					this.stopAnimation();
-				} else {
+		const observer = new (DOM.getWindow(container).IntersectionObserver)(
+			entries => {
+				this.visible = entries[entries.length - 1].intersectionRatio > 0;
+				if (!this.visible) {
 					this.renderCount(false);
 				}
-			}
-		}));
+			},
+			{ threshold: Number.EPSILON }
+		);
+		this._register(toDisposable(() => observer.disconnect()));
+		observer.observe(container);
+		this._register(
+			DOM.addDisposableListener(container.ownerDocument, 'visibilitychange', () => {
+				if (container.ownerDocument.hidden) {
+					this.renderCount(false);
+				}
+			})
+		);
+		this._register(
+			accessibilityService.onDidChangeReducedMotion(() => {
+				if (accessibilityService.isMotionReduced()) {
+					if (this.count === 0 && this.countUpdate.isScheduled()) {
+						this.stopAnimation();
+					} else {
+						this.renderCount(false);
+					}
+				}
+			})
+		);
 	}
 
 	setCount(count: number, animate = true): void {
@@ -72,8 +79,7 @@ export class CustomizationCountWidget extends Disposable {
 	}
 
 	private isVisible(): boolean {
-		return this.visible
-			&& this.container.ownerDocument.visibilityState === 'visible' && this.container.getClientRects().length > 0;
+		return this.visible && this.container.ownerDocument.visibilityState === 'visible' && this.container.getClientRects().length > 0;
 	}
 
 	private renderCount(animate: boolean): void {
@@ -103,23 +109,28 @@ export class CustomizationCountWidget extends Disposable {
 			const oldDigit = oldDigits[index];
 			const newDigit = newDigits[index];
 			const [first, last] = direction > 0 ? [oldDigit, newDigit] : [newDigit, oldDigit];
-			const cells = first === last ? [first] : first === ' ' || last === ' ' ? [first, last] : Array.from(
-				{ length: (Number(last) - Number(first) + 10) % 10 + 1 },
-				(_, step) => String((Number(first) + step) % 10),
-			);
+			const cells =
+				first === last
+					? [first]
+					: first === ' ' || last === ' '
+						? [first, last]
+						: Array.from({ length: ((Number(last) - Number(first) + 10) % 10) + 1 }, (_, step) => String((Number(first) + step) % 10));
 			for (const cell of cells) {
 				DOM.append(rail, DOM.$('span', undefined, cell));
 			}
 			const steps = cells.length - 1;
 			if (steps > 0) {
-				const offset = `${-100 * steps / (steps + 1)}%`;
+				const offset = `${(-100 * steps) / (steps + 1)}%`;
 				const start = direction > 0 ? '0' : offset;
 				const end = direction > 0 ? offset : '0';
 				rail.style.transform = `translateY(${end})`;
-				this.animations.push(rail.animate([
-					{ transform: `translateY(${start})` },
-					{ transform: `translateY(${end})` },
-				], { duration: 360, easing: 'cubic-bezier(0.2, 0.7, 0.2, 1)', fill: 'both' }));
+				this.animations.push(
+					rail.animate([{ transform: `translateY(${start})` }, { transform: `translateY(${end})` }], {
+						duration: 360,
+						easing: 'cubic-bezier(0.2, 0.7, 0.2, 1)',
+						fill: 'both'
+					})
+				);
 			}
 		}
 		if (this.animations.length > 0) {

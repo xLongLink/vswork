@@ -10,7 +10,6 @@ import { isWindows } from '../../common/platform.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from './utils.js';
 
 suite('Paths', () => {
-
 	test('toForwardSlashes', () => {
 		assert.strictEqual(extpath.toSlashes('\\\\server\\share\\some\\path'), '//server/share/some/path');
 		assert.strictEqual(extpath.toSlashes('c:\\test'), 'c:/test');

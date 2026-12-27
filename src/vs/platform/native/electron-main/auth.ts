@@ -35,7 +35,6 @@ export interface IProxyAuthService {
 }
 
 export class ProxyAuthService extends Disposable implements IProxyAuthService {
-
 	declare readonly _serviceBrand: undefined;
 
 	private readonly PROXY_CREDENTIALS_SERVICE_KEY = 'proxy-credentials://';
@@ -56,7 +55,7 @@ export class ProxyAuthService extends Disposable implements IProxyAuthService {
 		@IEncryptionMainService private readonly encryptionMainService: IEncryptionMainService,
 		@IApplicationStorageMainService private readonly applicationStorageMainService: IApplicationStorageMainService,
 		@IConfigurationService private readonly configurationService: IConfigurationService,
-		@IEnvironmentMainService private readonly environmentMainService: IEnvironmentMainService,
+		@IEnvironmentMainService private readonly environmentMainService: IEnvironmentMainService
 	) {
 		super();
 
@@ -64,7 +63,12 @@ export class ProxyAuthService extends Disposable implements IProxyAuthService {
 	}
 
 	private registerListeners(): void {
-		const onLogin = Event.fromNodeEventEmitter<LoginEvent>(app, 'login', (event: ElectronEvent, webContents: WebContents, req: AuthenticationResponseDetails, authInfo: ElectronAuthInfo, callback) => ({ event, webContents, authInfo: { ...authInfo, attempt: req.firstAuthAttempt ? 1 : 2 }, callback } satisfies LoginEvent));
+		const onLogin = Event.fromNodeEventEmitter<LoginEvent>(
+			app,
+			'login',
+			(event: ElectronEvent, webContents: WebContents, req: AuthenticationResponseDetails, authInfo: ElectronAuthInfo, callback) =>
+				({ event, webContents, authInfo: { ...authInfo, attempt: req.firstAuthAttempt ? 1 : 2 }, callback }) satisfies LoginEvent
+		);
 		this._register(onLogin(this.onLogin, this));
 	}
 
@@ -181,7 +185,9 @@ export class ProxyAuthService extends Disposable implements IProxyAuthService {
 				}
 
 				// The previous attempt used the config/envvar credentials.
-				this.logService.trace('auth#doResolveProxyCredentials (proxy) - config/envvar credentials were rejected, falling back to session or stored credentials');
+				this.logService.trace(
+					'auth#doResolveProxyCredentials (proxy) - config/envvar credentials were rejected, falling back to session or stored credentials'
+				);
 
 				state.rejected = true;
 				attempt = 1;
@@ -224,20 +230,21 @@ export class ProxyAuthService extends Disposable implements IProxyAuthService {
 		}
 
 		const previousDialog = this.currentDialog;
-		const currentDialog = this.currentDialog = (async () => {
+		const currentDialog = (this.currentDialog = (async () => {
 			await previousDialog;
 			const credentials = await this.showProxyCredentialsDialog(authInfo, authInfoHash, storedUsername, storedPassword);
 			if (this.currentDialog === currentDialog!) {
 				this.currentDialog = undefined;
 			}
 			return credentials;
-		})();
+		})());
 		return currentDialog;
 	}
 
 	private readConfiguredProxyCredentials(): Credentials | undefined {
-		const proxy = (this.configurationService.getValue<string>('http.proxy') || '').trim()
-			|| (process.env['https_proxy'] || process.env['HTTPS_PROXY'] || process.env['http_proxy'] || process.env['HTTP_PROXY'] || '').trim();
+		const proxy =
+			(this.configurationService.getValue<string>('http.proxy') || '').trim() ||
+			(process.env['https_proxy'] || process.env['HTTPS_PROXY'] || process.env['http_proxy'] || process.env['HTTP_PROXY'] || '').trim();
 		if (!proxy) {
 			return undefined;
 		}
@@ -248,12 +255,15 @@ export class ProxyAuthService extends Disposable implements IProxyAuthService {
 		}
 		const userinfo = authority.substring(0, i);
 		const j = userinfo.indexOf(':');
-		return j === -1
-			? { username: userinfo, password: '' }
-			: { username: userinfo.substring(0, j), password: userinfo.substring(j + 1) };
+		return j === -1 ? { username: userinfo, password: '' } : { username: userinfo.substring(0, j), password: userinfo.substring(j + 1) };
 	}
 
-	private async showProxyCredentialsDialog(authInfo: AuthInfo, authInfoHash: string, storedUsername: string | undefined, storedPassword: string | undefined): Promise<Credentials | undefined> {
+	private async showProxyCredentialsDialog(
+		authInfo: AuthInfo,
+		authInfoHash: string,
+		storedUsername: string | undefined,
+		storedPassword: string | undefined
+	): Promise<Credentials | undefined> {
 		if (this.cancelledAuthInfoHashes.has(authInfoHash)) {
 			this.logService.trace('auth#doResolveProxyCredentials (proxy) - exit - login dialog was cancelled before, not showing again');
 
@@ -284,7 +294,11 @@ export class ProxyAuthService extends Disposable implements IProxyAuthService {
 
 		// Handle reply
 		const loginDialogCredentials = await new Promise<Credentials | undefined>(resolve => {
-			const proxyAuthResponseHandler = async (event: ElectronEvent, channel: string, reply: Credentials & { remember: boolean } | undefined /* canceled */) => {
+			const proxyAuthResponseHandler = async (
+				event: ElectronEvent,
+				channel: string,
+				reply: (Credentials & { remember: boolean }) | undefined /* canceled */
+			) => {
 				if (channel === payload.replyChannel) {
 					this.logService.trace(`auth#doResolveProxyCredentials - exit - received credentials from window ${window.id}`);
 					window.win?.webContents.off('ipc-message', proxyAuthResponseHandler);

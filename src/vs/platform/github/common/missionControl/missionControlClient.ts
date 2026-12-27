@@ -56,11 +56,14 @@ export class ApiRequestError extends GitHubRequestError implements ApiError {
 		readonly outcome?: 'indeterminate',
 		metadata?: MissionControlErrorMetadata,
 		/** A task explicitly reported by a failed create operation; not inferred from the request. */
-		readonly createdTaskId?: string,
+		readonly createdTaskId?: string
 	) {
 		const code = metadata?.code ?? response?.error_code ?? (response && hasKey(response, { code: true }) ? response.code : undefined);
-		super(`API request failed (HTTP ${statusCode})${code ? ` code=${code}` : ''}${requestId ? ` requestId=${requestId}` : ''}`,
-			code === 'rate_limit_exceeded' ? 'rateLimit' : kind, statusCode);
+		super(
+			`API request failed (HTTP ${statusCode})${code ? ` code=${code}` : ''}${requestId ? ` requestId=${requestId}` : ''}`,
+			code === 'rate_limit_exceeded' ? 'rateLimit' : kind,
+			statusCode
+		);
 		this.name = 'ApiRequestError';
 		this.code = code;
 		this.limitedResource = metadata?.limitedResource ?? response?.limited_resource;
@@ -81,14 +84,22 @@ export class MutationUncertainError extends GitHubRequestError {
 export class MissionControlClient {
 	/** Validates and normalizes the approved endpoint and integration headers. */
 	static normalizeOptions(options: MissionControlClientOptions | undefined): MissionControlClientOptions | undefined {
-		return options && Object.freeze({
-			endpoint: normalizeEndpoint(options.endpoint),
-		});
+		return (
+			options &&
+			Object.freeze({
+				endpoint: normalizeEndpoint(options.endpoint)
+			})
+		);
 	}
 
-	constructor(private readonly _provider?: IApiRequestProvider) { }
+	constructor(private readonly _provider?: IApiRequestProvider) {}
 
-	async requestPages<T extends PaginatedResponse<unknown>>(request: PaginatedApiRequest, cancellationToken: CancellationToken, parser: (response: ApiResponse) => T, merge: (pages: readonly T[]) => T): Promise<T> {
+	async requestPages<T extends PaginatedResponse<unknown>>(
+		request: PaginatedApiRequest,
+		cancellationToken: CancellationToken,
+		parser: (response: ApiResponse) => T,
+		merge: (pages: readonly T[]) => T
+	): Promise<T> {
 		const { maxPages, pageLimitBehavior, ...options } = request.options ?? {};
 		if (maxPages === undefined) {
 			const data = await this.request({ ...request, options }, cancellationToken, parser);
@@ -100,23 +111,24 @@ export class MissionControlClient {
 		let retryAfterSeconds: number | undefined;
 		const response = await collectPages(
 			request.path,
-			path => this.request({ ...request, path: path ?? request.path, options }, cancellationToken, response => {
-				const date = response.metadata?.serverDate;
-				const dateMs = date === undefined ? Number.NaN : Date.parse(date);
-				if (Number.isFinite(dateMs) && (serverTimeMs === undefined || dateMs < serverTimeMs)) {
-					serverDate = date;
-					serverTimeMs = dateMs;
-				}
-				const retryAfter = response.metadata?.retryAfterSeconds;
-				if (retryAfter !== undefined) {
-					retryAfterSeconds = Math.max(retryAfterSeconds ?? 0, retryAfter);
-				}
-				return { ...response, data: parser(response) };
-			}),
+			path =>
+				this.request({ ...request, path: path ?? request.path, options }, cancellationToken, response => {
+					const date = response.metadata?.serverDate;
+					const dateMs = date === undefined ? Number.NaN : Date.parse(date);
+					if (Number.isFinite(dateMs) && (serverTimeMs === undefined || dateMs < serverTimeMs)) {
+						serverDate = date;
+						serverTimeMs = dateMs;
+					}
+					const retryAfter = response.metadata?.retryAfterSeconds;
+					if (retryAfter !== undefined) {
+						retryAfterSeconds = Math.max(retryAfterSeconds ?? 0, retryAfter);
+					}
+					return { ...response, data: parser(response) };
+				}),
 			page => nextPagePath(page.metadata),
 			pages => ({ ...pages[pages.length - 1], data: merge(pages.map(page => page.data)) }),
 			cancellationToken,
-			{ maxPages, pageLimitBehavior },
+			{ maxPages, pageLimitBehavior }
 		);
 		return { ...response.data, serverDate, ...(retryAfterSeconds !== undefined ? { retryAfterSeconds } : {}) };
 	}
@@ -131,20 +143,28 @@ export class MissionControlClient {
 		const operation: ApiRequest = {
 			...request,
 			authentication: 'required',
-			accept: request.accept ?? 'application/json',
+			accept: request.accept ?? 'application/json'
 		};
-		const response = request.responseBody === 'none'
-			? await provider.request({ ...operation, responseBody: 'none' }, cancellationToken)
-			: await provider.request({ ...operation, responseBody: 'text' }, cancellationToken, parse.string);
+		const response =
+			request.responseBody === 'none'
+				? await provider.request({ ...operation, responseBody: 'none' }, cancellationToken)
+				: await provider.request({ ...operation, responseBody: 'text' }, cancellationToken, parse.string);
 		try {
 			CancellationToken.throwIfCanceled(cancellationToken);
-			const data = request.responseBody === 'text' || typeof response.data !== 'string'
-				? response.data
-				: parseResponseJson<unknown>(response.data, () => new GitHubRequestError('API response was not valid JSON', 'malformedResponse', response.status));
+			const data =
+				request.responseBody === 'text' || typeof response.data !== 'string'
+					? response.data
+					: parseResponseJson<unknown>(
+							response.data,
+							() => new GitHubRequestError('API response was not valid JSON', 'malformedResponse', response.status)
+						);
 			return parser({ ...response, data });
 		} catch (error) {
 			if (missionControlRequestPolicy(operation).mutation && !(error instanceof MutationUncertainError)) {
-				throw new MutationUncertainError(error instanceof SchemaError ? 'schema' : error instanceof RequestError ? error.kind : 'unknown', response.status);
+				throw new MutationUncertainError(
+					error instanceof SchemaError ? 'schema' : error instanceof RequestError ? error.kind : 'unknown',
+					response.status
+				);
 			}
 			throw error;
 		}
@@ -153,12 +173,21 @@ export class MissionControlClient {
 
 export const parseMissionControlOptions = parse.object<MissionControlClientOptions>({
 	endpoint: parse.object<ApiEndpoint>({
-		apiBaseUri: parse.nonEmptyString, feedApiBaseUri: parse.optional(parse.nonEmptyString), identityApiBaseUri: parse.optional(parse.nonEmptyString), portsApiBaseUri: parse.optional(parse.nonEmptyString), integrationId: parse.nonEmptyString, apiVersion: parse.optional(parse.string),
-	}),
+		apiBaseUri: parse.nonEmptyString,
+		feedApiBaseUri: parse.optional(parse.nonEmptyString),
+		identityApiBaseUri: parse.optional(parse.nonEmptyString),
+		portsApiBaseUri: parse.optional(parse.nonEmptyString),
+		integrationId: parse.nonEmptyString,
+		apiVersion: parse.optional(parse.string)
+	})
 });
 
 /** Returns the mutation, sensitivity, and retry rules for a Mission Control request. */
-export function missionControlRequestPolicy(request: Pick<ApiRequest, 'method' | 'path' | 'policy'>): { mutation: boolean; sensitive: boolean; retry: false | undefined } {
+export function missionControlRequestPolicy(request: Pick<ApiRequest, 'method' | 'path' | 'policy'>): {
+	mutation: boolean;
+	sensitive: boolean;
+	retry: false | undefined;
+} {
 	let path: string;
 	try {
 		path = decodeURIComponent(new URL(`https://api.invalid${request.path}`).pathname);
@@ -166,12 +195,12 @@ export function missionControlRequestPolicy(request: Pick<ApiRequest, 'method' |
 		throw new GitHubRequestError('Invalid Mission Control path encoding', 'validation');
 	}
 	const environment = path === '/environments' || path.startsWith('/environments/');
-	const credential = request.policy?.credential === true || path === '/feed/connect' || environment && /\/(?:connect|reconnect)$/.test(path);
+	const credential = request.policy?.credential === true || path === '/feed/connect' || (environment && /\/(?:connect|reconnect)$/.test(path));
 	const mutation = request.method !== 'GET' || credential;
 	return {
 		mutation,
 		sensitive: environment || credential || request.policy?.sensitive === true,
-		retry: mutation || /^\/tasks\/[^/]+\/events$/.test(path) ? false : request.policy?.retry,
+		retry: mutation || /^\/tasks\/[^/]+\/events$/.test(path) ? false : request.policy?.retry
 	};
 }
 
@@ -183,7 +212,7 @@ export const parseUser = parse.object<User>({
 	id: parse.optional(parse.integer),
 	login: parse.optional(parse.string),
 	node_id: parse.optional(parse.string),
-	url: parse.optional(parse.string),
+	url: parse.optional(parse.string)
 });
 
 const activationContextSchema: parse.ObjectSchema<ActivationContext> = {
@@ -191,10 +220,10 @@ const activationContextSchema: parse.ObjectSchema<ActivationContext> = {
 	sequence: parse.refine(
 		parse.string,
 		sequence => /^[1-9]\d{0,19}$/.test(sequence) && BigInt(sequence) <= 18446744073709551615n,
-		'Invalid activation sequence',
+		'Invalid activation sequence'
 	),
 	traceparent: parse.string,
-	tracestate: parse.optional(parse.string),
+	tracestate: parse.optional(parse.string)
 };
 
 /** Parses activation trace metadata and validates the version and canonical positive uint64 sequence. */
@@ -207,24 +236,41 @@ export const parseApiError: parse.Parser<ApiErrorResponse | CodedApiErrorRespons
 	error_code: value => parseMissionControlErrorCode(value),
 	limited_resource: value => parseMissionControlErrorCode(value),
 	documentation_url: parse.string,
-	errors: parse.optional(parse.arrayOf(parse.copyObject({
-		code: parse.oneOf('missing', 'missing_field', 'invalid', 'already_exists', 'unprocessable', 'active_limit_reached', 'revision_limit_reached', 'custom'),
-		message: parse.optional(parse.string),
-	}))),
-	activation_context: parse.optional(parse.copyObject(activationContextSchema)),
+	errors: parse.optional(
+		parse.arrayOf(
+			parse.copyObject({
+				code: parse.oneOf(
+					'missing',
+					'missing_field',
+					'invalid',
+					'already_exists',
+					'unprocessable',
+					'active_limit_reached',
+					'revision_limit_reached',
+					'custom'
+				),
+				message: parse.optional(parse.string)
+			})
+		)
+	),
+	activation_context: parse.optional(parse.copyObject(activationContextSchema))
 });
 
 function normalizeEndpoint(endpoint: ApiEndpoint): ApiEndpoint {
 	const apiBaseUri = normalizeReadApiBaseUri(endpoint.apiBaseUri);
-	if (!/^[a-zA-Z0-9][a-zA-Z0-9._-]*$/.test(endpoint.integrationId)
-		|| endpoint.apiVersion !== undefined && !/^\d{4}-\d{2}-\d{2}$/.test(endpoint.apiVersion)) {
+	if (
+		!/^[a-zA-Z0-9][a-zA-Z0-9._-]*$/.test(endpoint.integrationId) ||
+		(endpoint.apiVersion !== undefined && !/^\d{4}-\d{2}-\d{2}$/.test(endpoint.apiVersion))
+	) {
 		throw new GitHubRequestError('Invalid API endpoint or headers', 'validation');
 	}
 	return Object.freeze({
-		apiBaseUri, integrationId: endpoint.integrationId, apiVersion: endpoint.apiVersion,
+		apiBaseUri,
+		integrationId: endpoint.integrationId,
+		apiVersion: endpoint.apiVersion,
 		...(endpoint.feedApiBaseUri ? { feedApiBaseUri: normalizeReadApiBaseUri(endpoint.feedApiBaseUri) } : {}),
 		...(endpoint.identityApiBaseUri ? { identityApiBaseUri: normalizeReadApiBaseUri(endpoint.identityApiBaseUri) } : {}),
-		...(endpoint.portsApiBaseUri ? { portsApiBaseUri: normalizeReadApiBaseUri(endpoint.portsApiBaseUri) } : {}),
+		...(endpoint.portsApiBaseUri ? { portsApiBaseUri: normalizeReadApiBaseUri(endpoint.portsApiBaseUri) } : {})
 	});
 }
 
@@ -234,6 +280,6 @@ export function paginated<T>(response: ApiResponse<unknown>, data: T): Paginated
 		data,
 		nextLink: response.metadata?.nextLink,
 		serverDate: response.metadata?.serverDate,
-		...(response.metadata?.retryAfterSeconds !== undefined ? { retryAfterSeconds: response.metadata.retryAfterSeconds } : {}),
+		...(response.metadata?.retryAfterSeconds !== undefined ? { retryAfterSeconds: response.metadata.retryAfterSeconds } : {})
 	};
 }

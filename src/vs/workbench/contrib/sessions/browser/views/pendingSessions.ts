@@ -54,20 +54,29 @@ export function isPendingSessionItem(item: SessionListItem): item is IPendingSes
 	return 'pendingSession' in item && item.pendingSession === true;
 }
 
-export function matchesPendingSession(item: IPendingSessionItem, filters: SessionsListFilters, options: {
-	readonly applyScope: boolean;
-	readonly ignoreEnvironmentExclusions: boolean;
-	readonly providerIds?: readonly string[];
-	/** Knows the folders of a picked workspace row. */
-	readonly workspaces?: Pick<ISessionWorkspacesService, 'getWorkspace'>;
-}): boolean {
+export function matchesPendingSession(
+	item: IPendingSessionItem,
+	filters: SessionsListFilters,
+	options: {
+		readonly applyScope: boolean;
+		readonly ignoreEnvironmentExclusions: boolean;
+		readonly providerIds?: readonly string[];
+		/** Knows the folders of a picked workspace row. */
+		readonly workspaces?: Pick<ISessionWorkspacesService, 'getWorkspace'>;
+	}
+): boolean {
 	const { applyScope, ignoreEnvironmentExclusions, providerIds, workspaces } = options;
 	if (providerIds && (!item.providerId || !providerIds.includes(item.providerId))) {
 		return false;
 	}
-	if (item.harness && filters.isExcluded({ kind: 'harness', id: item.harness })
-		|| !ignoreEnvironmentExclusions && item.environmentId && filters.isExcluded({ kind: 'environment', id: item.environmentId })
-		|| item.applicationId && item.applicationId !== UNKNOWN_SESSION_APPLICATION_ID && item.environmentId && filters.isExcluded({ kind: 'application', environment: item.environmentId, id: item.applicationId })) {
+	if (
+		(item.harness && filters.isExcluded({ kind: 'harness', id: item.harness })) ||
+		(!ignoreEnvironmentExclusions && item.environmentId && filters.isExcluded({ kind: 'environment', id: item.environmentId })) ||
+		(item.applicationId &&
+			item.applicationId !== UNKNOWN_SESSION_APPLICATION_ID &&
+			item.environmentId &&
+			filters.isExcluded({ kind: 'application', environment: item.environmentId, id: item.applicationId }))
+	) {
 		return false;
 	}
 	if (applyScope) {
@@ -86,7 +95,9 @@ export function matchesPendingSession(item: IPendingSessionItem, filters: Sessio
 			if (workspace.workspaceRow) {
 				// An unsent item records its folder, not its workspace file: it is of a workspace row when in one of its folders
 				const folders = workspaces?.getWorkspace(URI.parse(workspace.resource))?.folders ?? [];
-				return folders.some(folder => filters.isSameInboxWorkspace(itemFolder, { environment: workspace.environment, resource: getComparisonKey(folder) }));
+				return folders.some(folder =>
+					filters.isSameInboxWorkspace(itemFolder, { environment: workspace.environment, resource: getComparisonKey(folder) })
+				);
 			}
 			return filters.isSameInboxWorkspace(itemFolder, workspace);
 		}
@@ -95,35 +106,44 @@ export function matchesPendingSession(item: IPendingSessionItem, filters: Sessio
 }
 
 export function getPendingSessionActions(item: IPendingSessionItem, multiple: boolean): IAction[] {
-	const actions = item.actions.length > 0 ? item.actions : [toAction({
-		id: 'sessions.pending.open',
-		label: localize('openPendingSession', "Open"),
-		run: () => item.open(),
-	})];
-	return actions.map(action => action instanceof Separator ? action : toAction({
-		id: action.id,
-		label: action.label,
-		tooltip: action.tooltip,
-		class: action.class,
-		checked: action.checked,
-		enabled: !multiple && action.enabled,
-		run: () => !multiple && action.enabled ? action.run() : undefined,
-	}));
+	const actions =
+		item.actions.length > 0
+			? item.actions
+			: [
+					toAction({
+						id: 'sessions.pending.open',
+						label: localize('openPendingSession', 'Open'),
+						run: () => item.open()
+					})
+				];
+	return actions.map(action =>
+		action instanceof Separator
+			? action
+			: toAction({
+					id: action.id,
+					label: action.label,
+					tooltip: action.tooltip,
+					class: action.class,
+					checked: action.checked,
+					enabled: !multiple && action.enabled,
+					run: () => (!multiple && action.enabled ? action.run() : undefined)
+				})
+	);
 }
 
 export function getPendingSessionAriaLabel(item: IPendingSessionItem): string {
 	const description = getPendingSessionDescription(item);
 	return item.kind === 'draft'
 		? description
-			? localize('pendingDraftAria', "{0}, draft, {1}", item.title, description)
-			: localize('pendingDraftWithoutDescriptionAria', "{0}, draft", item.title)
-		: localize('pendingScheduledAria', "{0}, scheduled, {1}", item.title, description);
+			? localize('pendingDraftAria', '{0}, draft, {1}', item.title, description)
+			: localize('pendingDraftWithoutDescriptionAria', '{0}, draft', item.title)
+		: localize('pendingScheduledAria', '{0}, scheduled, {1}', item.title, description);
 }
 
 function getPendingSessionDescription(item: IPendingSessionItem): string {
 	const description = item.kind === 'scheduled' && item.runAt ? getScheduledRequestTimeLabel(item.runAt) : item.description;
 	return item.kind === 'scheduled' && item.folderUri
-		? localize('pendingScheduledWorkspace', "{0} - {1}", basename(item.folderUri), description)
+		? localize('pendingScheduledWorkspace', '{0} - {1}', basename(item.folderUri), description)
 		: description;
 }
 
@@ -146,8 +166,8 @@ export class PendingSessionRenderer implements ITreeRenderer<SessionListItem, Fu
 	constructor(
 		private readonly instantiationService: IInstantiationService,
 		private readonly showActions: (item: IPendingSessionItem, anchor: HTMLElement) => void,
-		private readonly onActionError: (error: Error) => void,
-	) { }
+		private readonly onActionError: (error: Error) => void
+	) {}
 
 	renderTemplate(container: HTMLElement): IPendingSessionTemplate {
 		const disposables = new DisposableStore();
@@ -158,14 +178,19 @@ export class PendingSessionRenderer implements ITreeRenderer<SessionListItem, Fu
 		const titleRow = DOM.append(main, DOM.$('.session-title-row'));
 		const title = disposables.add(new HighlightedLabel(DOM.append(titleRow, DOM.$('.session-title'))));
 		const compactDescription = DOM.append(titleRow, DOM.$('.session-compact-hover-description'));
-		const scheduledIndicator = DOM.append(titleRow, DOM.$(`span.session-scheduled-indicator${ThemeIcon.asCSSSelector(Codicon.clock)}`, { 'aria-hidden': 'true' }));
+		const scheduledIndicator = DOM.append(
+			titleRow,
+			DOM.$(`span.session-scheduled-indicator${ThemeIcon.asCSSSelector(Codicon.clock)}`, { 'aria-hidden': 'true' })
+		);
 		const toolbarContainer = DOM.append(titleRow, DOM.$('.session-title-toolbar'));
 		const actionRunner = disposables.add(new ActionRunner());
-		disposables.add(actionRunner.onDidRun(event => {
-			if (event.error) {
-				this.onActionError(event.error);
-			}
-		}));
+		disposables.add(
+			actionRunner.onDidRun(event => {
+				if (event.error) {
+					this.onActionError(event.error);
+				}
+			})
+		);
 		const toolbar = disposables.add(this.instantiationService.createInstance(WorkbenchToolBar, toolbarContainer, { actionRunner }));
 		for (const type of ['pointerdown', 'pointerup', 'click', 'dblclick'] as const) {
 			disposables.add(DOM.addDisposableListener(toolbarContainer, type, e => e.stopPropagation()));
@@ -197,12 +222,18 @@ export class PendingSessionRenderer implements ITreeRenderer<SessionListItem, Fu
 		} else {
 			updateDescription();
 		}
-		template.toolbar.setActions(item.kind === 'draft' ? getPendingSessionActions(item, false).filter(action => action.id !== 'sessions.drafts.resume') : [toAction({
-			id: 'sessions.pending.actions',
-			label: localize('pendingSessionActions', "More Actions..."),
-			class: ThemeIcon.asClassName(Codicon.ellipsis),
-			run: () => this.showActions(item, template.toolbarContainer),
-		})]);
+		template.toolbar.setActions(
+			item.kind === 'draft'
+				? getPendingSessionActions(item, false).filter(action => action.id !== 'sessions.drafts.resume')
+				: [
+						toAction({
+							id: 'sessions.pending.actions',
+							label: localize('pendingSessionActions', 'More Actions...'),
+							class: ThemeIcon.asClassName(Codicon.ellipsis),
+							run: () => this.showActions(item, template.toolbarContainer)
+						})
+					]
+		);
 	}
 
 	disposeElement(_node: ITreeNode<SessionListItem, FuzzyScore>, _index: number, template: IPendingSessionTemplate): void {

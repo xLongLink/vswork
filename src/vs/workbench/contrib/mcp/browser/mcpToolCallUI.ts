@@ -69,7 +69,7 @@ function readResourceContentToHtml(contents: readonly (MCP.TextResourceContents 
 	return {
 		...meta,
 		html,
-		mimeType,
+		mimeType
 	};
 }
 
@@ -85,15 +85,15 @@ class LocalMcpAppCallTransport extends Disposable implements IMcpAppCallTranspor
 	constructor(
 		private readonly _uiData: Extract<IMcpToolCallUIData, { kind: 'local' }>,
 		@IMcpService private readonly _mcpService: IMcpService,
-		@IMcpSamplingService private readonly _samplingService: IMcpSamplingService,
+		@IMcpSamplingService private readonly _samplingService: IMcpSamplingService
 	) {
 		super();
 	}
 
 	private async _getServer(token: CancellationToken): Promise<IMcpServer | undefined> {
-		return findMcpServer(this._mcpService, s =>
-			s.definition.id === this._uiData.serverDefinitionId &&
-			s.collection.id === this._uiData.collectionId,
+		return findMcpServer(
+			this._mcpService,
+			s => s.definition.id === this._uiData.serverDefinitionId && s.collection.id === this._uiData.collectionId,
 			token
 		);
 	}
@@ -133,7 +133,7 @@ class LocalMcpAppCallTransport extends Disposable implements IMcpAppCallTranspor
 			content: res.content,
 			isError: res.isError,
 			_meta: res._meta,
-			structuredContent: res.structuredContent,
+			structuredContent: res.structuredContent
 		};
 	}
 
@@ -151,11 +151,14 @@ class LocalMcpAppCallTransport extends Disposable implements IMcpAppCallTranspor
 		if (!server) {
 			throw new Error('MCP server not found for sampling');
 		}
-		const { sample } = await this._samplingService.sample({
-			server,
-			isDuringToolCall: true,
-			params,
-		}, token);
+		const { sample } = await this._samplingService.sample(
+			{
+				server,
+				isDuringToolCall: true,
+				params
+			},
+			token
+		);
 		return sample;
 	}
 }
@@ -179,25 +182,20 @@ export class McpToolCallUI extends Disposable {
 	constructor(
 		private readonly _uiData: IMcpToolCallUIData,
 		@IInstantiationService instantiationService: IInstantiationService,
-		@IThemeService themeService: IThemeService,
+		@IThemeService themeService: IThemeService
 	) {
 		super();
 
 		if (_uiData.kind === 'agentHost') {
 			throw new Error('Agent Host MCP apps are unavailable');
 		}
-		this._transport = this._register(
-			instantiationService.createInstance(LocalMcpAppCallTransport, _uiData)
-		);
+		this._transport = this._register(instantiationService.createInstance(LocalMcpAppCallTransport, _uiData));
 		this.onNotification = this._transport.onNotification;
 
-		const colorTheme = observableFromEvent(
-			themeService.onDidColorThemeChange,
-			() => {
-				const type = themeService.getColorTheme().type;
-				return type === ColorScheme.DARK || type === ColorScheme.HIGH_CONTRAST_DARK ? 'dark' : 'light';
-			}
-		);
+		const colorTheme = observableFromEvent(themeService.onDidColorThemeChange, () => {
+			const type = themeService.getColorTheme().type;
+			return type === ColorScheme.DARK || type === ColorScheme.HIGH_CONTRAST_DARK ? 'dark' : 'light';
+		});
 
 		this.hostContext = derived((reader): McpApps.McpUiHostContext => {
 			return {
@@ -291,7 +289,7 @@ export class McpToolCallUI extends Disposable {
 						'--shadow-hairline': '0 0 0 1px var(--vscode-widget-shadow)',
 						'--shadow-sm': '0 1px 2px 0 var(--vscode-widget-shadow)',
 						'--shadow-md': '0 4px 6px -1px var(--vscode-widget-shadow)',
-						'--shadow-lg': '0 10px 15px -3px var(--vscode-widget-shadow)',
+						'--shadow-lg': '0 10px 15px -3px var(--vscode-widget-shadow)'
 					}
 				},
 				displayMode: 'inline',
@@ -300,8 +298,8 @@ export class McpToolCallUI extends Disposable {
 				platform: isWeb ? 'web' : isMobile ? 'mobile' : 'desktop',
 				deviceCapabilities: {
 					touch: Gesture.isTouchDevice(),
-					hover: Gesture.isHoverDevice(),
-				},
+					hover: Gesture.isHoverDevice()
+				}
 			};
 		});
 	}

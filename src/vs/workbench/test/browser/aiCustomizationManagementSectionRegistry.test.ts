@@ -21,12 +21,12 @@ suite('AI Customization Management Section Registry', () => {
 			icon: Codicon.openai,
 			description: 'Codex settings',
 			supportsHarness: (harnessId: string) => harnessId === 'codex',
-			create: () => ({ dispose() { } }),
+			create: () => ({ dispose() {} })
 		};
 		const claude = {
 			...codex,
 			label: 'Claude Settings',
-			supportsHarness: (harnessId: string) => harnessId === 'claude',
+			supportsHarness: (harnessId: string) => harnessId === 'claude'
 		};
 		registrations.add(aiCustomizationManagementSectionRegistry.register(codex));
 		registrations.add(aiCustomizationManagementSectionRegistry.register(claude));

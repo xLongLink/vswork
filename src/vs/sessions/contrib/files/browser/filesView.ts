@@ -32,11 +32,13 @@ export class SessionsExplorerView extends ExplorerView {
 		super.renderBody(container);
 		this.setSizeToContent(this.isSizeToContent);
 		this._register(this.tree.onDidChangeContentHeight(() => this._onDidChangeOptimalHeight.fire()));
-		this._register(this.tree.onDidScroll(event => {
-			if (event.scrollHeightChanged) {
-				this._onDidChangeOptimalHeight.fire();
-			}
-		}));
+		this._register(
+			this.tree.onDidScroll(event => {
+				if (event.scrollHeightChanged) {
+					this._onDidChangeOptimalHeight.fire();
+				}
+			})
+		);
 	}
 
 	override setSizeToContent(enabled: boolean): void {
@@ -69,7 +71,7 @@ export class SessionsExplorerView extends ExplorerView {
 			background: agentsPanelBackground,
 			listOverrideStyles: {
 				...colors.listOverrideStyles,
-				listBackground: agentsPanelBackground,
+				listBackground: agentsPanelBackground
 			}
 		};
 	}
@@ -88,7 +90,18 @@ export class SessionsExplorerEmptyView extends ViewPane {
 		@IThemeService themeService: IThemeService,
 		@IHoverService hoverService: IHoverService
 	) {
-		super(options, keybindingService, contextMenuService, configurationService, contextKeyService, viewDescriptorService, instantiationService, openerService, themeService, hoverService);
+		super(
+			options,
+			keybindingService,
+			contextMenuService,
+			configurationService,
+			contextKeyService,
+			viewDescriptorService,
+			instantiationService,
+			openerService,
+			themeService,
+			hoverService
+		);
 	}
 
 	protected override renderBody(container: HTMLElement): void {
@@ -98,6 +111,6 @@ export class SessionsExplorerEmptyView extends ViewPane {
 		const welcomeContainer = dom.append(bodyContainer, $('.files-empty-welcome'));
 
 		const welcomeMessage = dom.append(welcomeContainer, $('.files-empty-welcome-message'));
-		welcomeMessage.textContent = localize('filesView.noFiles', "Folders and files will appear here.");
+		welcomeMessage.textContent = localize('filesView.noFiles', 'Folders and files will appear here.');
 	}
 }

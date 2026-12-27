@@ -6,7 +6,17 @@
 import { raceTimeout } from '../../../../../base/common/async.js';
 import { Emitter, Event } from '../../../../../base/common/event.js';
 import { Disposable, DisposableStore, IDisposable, MutableDisposable, toDisposable } from '../../../../../base/common/lifecycle.js';
-import { autorun, constObservable, derived, IObservable, IReader, ISettableObservable, observableSignal, observableValue, transaction } from '../../../../../base/common/observable.js';
+import {
+	autorun,
+	constObservable,
+	derived,
+	IObservable,
+	IReader,
+	ISettableObservable,
+	observableSignal,
+	observableValue,
+	transaction
+} from '../../../../../base/common/observable.js';
 import { extUri, isEqual } from '../../../../../base/common/resources.js';
 import { URI } from '../../../../../base/common/uri.js';
 import { localize } from '../../../../../nls.js';
@@ -49,27 +59,36 @@ export function resolveSessionChat(sessionsManagementService: ISessionsManagemen
 }
 
 /** What {@link resolveSessionChat} resolves `resource` as, once a session that names it is known, or undefined after `timeout`. */
-export async function waitForSessionChat(sessionsManagementService: ISessionsManagementService, resource: URI, timeout = SESSION_CHAT_WAIT_TIMEOUT): Promise<IResolvedSessionChat | undefined> {
+export async function waitForSessionChat(
+	sessionsManagementService: ISessionsManagementService,
+	resource: URI,
+	timeout = SESSION_CHAT_WAIT_TIMEOUT
+): Promise<IResolvedSessionChat | undefined> {
 	const resolved = resolveSessionChat(sessionsManagementService, resource);
 	if (resolved) {
 		return resolved;
 	}
 	const store = new DisposableStore();
 	try {
-		return await raceTimeout(new Promise<IResolvedSessionChat | undefined>(resolve => {
-			// Of every session, also one outside a listing scope, such as of another folder, which a host can show
-			store.add(sessionsManagementService.onDidChangeSession(changes => {
-				if (store.isDisposed || (changes.length > 0 && changes.every(({ kind }) => kind === 'removed'))) {
-					return;
-				}
-				const loaded = resolveSessionChat(sessionsManagementService, resource);
-				if (loaded) {
-					// Stop following the sessions as soon as it resolves
-					store.dispose();
-					resolve(loaded);
-				}
-			}));
-		}), timeout);
+		return await raceTimeout(
+			new Promise<IResolvedSessionChat | undefined>(resolve => {
+				// Of every session, also one outside a listing scope, such as of another folder, which a host can show
+				store.add(
+					sessionsManagementService.onDidChangeSession(changes => {
+						if (store.isDisposed || (changes.length > 0 && changes.every(({ kind }) => kind === 'removed'))) {
+							return;
+						}
+						const loaded = resolveSessionChat(sessionsManagementService, resource);
+						if (loaded) {
+							// Stop following the sessions as soon as it resolves
+							store.dispose();
+							resolve(loaded);
+						}
+					})
+				);
+			}),
+			timeout
+		);
 	} finally {
 		store.dispose();
 	}
@@ -85,7 +104,6 @@ export async function waitForSessionChat(sessionsManagementService: ISessionsMan
  * A subclass calls {@link start} once it is constructed: what it starts calls the subclass's hooks.
  */
 export abstract class SessionChatEditorEntry extends Disposable implements ISessionChatViewHost {
-
 	readonly chat: ISettableObservable<URI>;
 	readonly input: ChatEditorInput;
 	readonly title: IObservable<string>;
@@ -111,7 +129,9 @@ export abstract class SessionChatEditorEntry extends Disposable implements ISess
 	});
 
 	/** What its editor shows of a session: the chat once known, or the session its composer started, until the chat becomes it. */
-	readonly shown: IObservable<ISessionChatEditorShown | undefined> = derived(this, reader => this._composer.read(reader) ? this._composerShown.read(reader) : this._shown.read(reader));
+	readonly shown: IObservable<ISessionChatEditorShown | undefined> = derived(this, reader =>
+		this._composer.read(reader) ? this._composerShown.read(reader) : this._shown.read(reader)
+	);
 	/** The session of the chat, or of its composer, such as its draft. */
 	readonly session: IObservable<ISession | undefined> = derived(this, reader => {
 		const composer = this._composer.read(reader);
@@ -126,13 +146,21 @@ export abstract class SessionChatEditorEntry extends Disposable implements ISess
 	/** Whether it is a new-session composer that has not sent its session yet, which cannot leave its window. */
 	readonly isUnsentComposer: IObservable<boolean> = derived(this, reader => !!this._composer.read(reader));
 	/** Whether it is a new-session composer that has not sent its session yet. */
-	get isComposer(): boolean { return !!this._composer.get(); }
+	get isComposer(): boolean {
+		return !!this._composer.get();
+	}
 	/** Whether it is a new-session composer whose closing loses nothing (see {@link ChatWindowComposerModel.isPristine}). */
-	get isPristineComposer(): boolean { return !!this._composer.get()?.isPristine(); }
+	get isPristineComposer(): boolean {
+		return !!this._composer.get()?.isPristine();
+	}
 	/** Whether it is a new-session composer with nothing typed or attached, and no send of it under way. */
-	get isIdleComposer(): boolean { return !!this._composer.get()?.isIdle(); }
+	get isIdleComposer(): boolean {
+		return !!this._composer.get()?.isIdle();
+	}
 	/** The custom group of the sessions list that the sessions of its new-session composer join, while it is one. */
-	get composerGroupId(): string | undefined { return this._composer.get()?.groupId; }
+	get composerGroupId(): string | undefined {
+		return this._composer.get()?.groupId;
+	}
 
 	/** The session the chat was last known in, so that its end is known while the session no longer lists it. */
 	private _knownSession: ISession | undefined;
@@ -154,7 +182,7 @@ export abstract class SessionChatEditorEntry extends Disposable implements ISess
 		@ISessionsManagementService protected readonly sessionsManagementService: ISessionsManagementService,
 		@IChatService private readonly _chatService: IChatService,
 		@ISessionsListModelService private readonly _sessionsListModelService: ISessionsListModelService,
-		@ISessionAgentMergeService private readonly _sessionAgentMergeService: ISessionAgentMergeService,
+		@ISessionAgentMergeService private readonly _sessionAgentMergeService: ISessionAgentMergeService
 	) {
 		super();
 		this.chat = observableValue<URI>(this, chatResource);
@@ -167,7 +195,7 @@ export abstract class SessionChatEditorEntry extends Disposable implements ISess
 		this._register(registerSessionChatViewHost(this.input, this));
 		this.title = derived(this, reader => {
 			if (this._composer.read(reader)) {
-				return localize('sessionChatEditor.newSession', "New Session");
+				return localize('sessionChatEditor.newSession', 'New Session');
 			}
 			const session = this.session.read(reader);
 			return session ? chatWindowTitle(session, this.chat.read(reader), reader) : '';
@@ -185,22 +213,30 @@ export abstract class SessionChatEditorEntry extends Disposable implements ISess
 	protected start(composer: ChatWindowComposerModel | undefined, holdReason: string): void {
 		this._register(autorun(reader => this.input.setName(this.title.read(reader))));
 		// Its tab shows the status of the chat, as the sessions list does
-		this._register(autorun(reader => {
-			const shown = this._shown.read(reader);
-			this.input.setDetails(shown && getChatEditorInputDetails(shown.session, shown.chat, this.title.read(reader), reader, this._sessionsListModelService,
-				() => this._sessionAgentMergeService.getConfigurationObservable(shown.session, shown.chat)));
-		}));
+		this._register(
+			autorun(reader => {
+				const shown = this._shown.read(reader);
+				this.input.setDetails(
+					shown &&
+						getChatEditorInputDetails(shown.session, shown.chat, this.title.read(reader), reader, this._sessionsListModelService, () =>
+							this._sessionAgentMergeService.getConfigurationObservable(shown.session, shown.chat)
+						)
+				);
+			})
+		);
 		// It is read once it shows: while it is the active chat of its window, focused or not, and its editor shows it
 		const readMarker = new ShownChatReadMarker(this.sessionsManagementService, extUri);
-		this._register(autorun(reader => {
-			const shown = this._shown.read(reader);
-			if (!shown) {
-				readMarker.reset();
-				return;
-			}
-			const visible = this.active.read(reader) && !!this._view.read(reader)?.visible.read(reader);
-			readMarker.update(shown.session, visible ? shown.chat : undefined, reader);
-		}));
+		this._register(
+			autorun(reader => {
+				const shown = this._shown.read(reader);
+				if (!shown) {
+					readMarker.reset();
+					return;
+				}
+				const visible = this.active.read(reader) && !!this._view.read(reader)?.visible.read(reader);
+				readMarker.update(shown.session, visible ? shown.chat : undefined, reader);
+			})
+		);
 
 		// The loaded model of the chat bridges its opening, such as its move from another window, which lets go of it
 		const heldChat = this._register(new ChatModelHold(resource => this._chatService.acquireExistingSession(resource, holdReason)));
@@ -217,58 +253,66 @@ export abstract class SessionChatEditorEntry extends Disposable implements ISess
 
 		// A session replaced by one with another ID, such as one its host hands off to another connection, is removed right
 		// after: the chat follows to the chat of the replacement that continues it, rather than ending with the session.
-		this._register(this.sessionsManagementService.onDidReplaceSession(({ from, to, chats }) => {
-			const known = this._knownSession;
-			if (this._ended || this._composer.get() || !known || !isEqual(known.resource, from.resource)) {
-				return;
-			}
-			const current = this.chat.get();
-			const next = chats?.get(current) ?? (isEqual(current, from.mainChat.get().resource) ? to.mainChat.get().resource : undefined);
-			if (!next) {
-				return;
-			}
-			this._knownSession = to;
-			this._knownSessionRemoved = false;
-			if (isEqual(next, current)) {
-				// Its chat stays, such as in a session replaced under the same ID, whose change that follows passes it by as
-				// the change of the session it knows already
-				sessionsChanged.trigger(undefined);
-			} else {
-				this.chat.set(next, undefined);
-				heldChat.hold(next, this._boundCheck());
-			}
-		}));
+		this._register(
+			this.sessionsManagementService.onDidReplaceSession(({ from, to, chats }) => {
+				const known = this._knownSession;
+				if (this._ended || this._composer.get() || !known || !isEqual(known.resource, from.resource)) {
+					return;
+				}
+				const current = this.chat.get();
+				const next = chats?.get(current) ?? (isEqual(current, from.mainChat.get().resource) ? to.mainChat.get().resource : undefined);
+				if (!next) {
+					return;
+				}
+				this._knownSession = to;
+				this._knownSessionRemoved = false;
+				if (isEqual(next, current)) {
+					// Its chat stays, such as in a session replaced under the same ID, whose change that follows passes it by as
+					// the change of the session it knows already
+					sessionsChanged.trigger(undefined);
+				} else {
+					this.chat.set(next, undefined);
+					heldChat.hold(next, this._boundCheck());
+				}
+			})
+		);
 
 		// Of every session, also one outside a listing scope, such as of another folder, which its host can show
-		this._register(this.sessionsManagementService.onDidChangeSession(changes => {
-			const known = this._knownSession;
-			if (known && changes.some(({ session, kind }) => kind === 'removed' && isEqual(session.resource, known.resource))) {
-				this._knownSessionRemoved = true;
-			}
-			if (!known || changes.some(({ session, kind }) => kind !== 'changed' || (session !== known && session.sessionId === known.sessionId))) {
-				sessionsChanged.trigger(undefined);
-			}
-		}));
-		this._register(autorun(reader => {
-			sessionsChanged.read(reader);
-			this._update(reader);
-		}));
+		this._register(
+			this.sessionsManagementService.onDidChangeSession(changes => {
+				const known = this._knownSession;
+				if (known && changes.some(({ session, kind }) => kind === 'removed' && isEqual(session.resource, known.resource))) {
+					this._knownSessionRemoved = true;
+				}
+				if (!known || changes.some(({ session, kind }) => kind !== 'changed' || (session !== known && session.sessionId === known.sessionId))) {
+					sessionsChanged.trigger(undefined);
+				}
+			})
+		);
+		this._register(
+			autorun(reader => {
+				sessionsChanged.read(reader);
+				this._update(reader);
+			})
+		);
 	}
 
 	/** Closes the chat where it shows, from its editor's pane, such as by its close action. `resource` is the chat's own. */
 	protected abstract closeShown(resource: URI): void;
 
 	/** Called as the chat shows in another session than before, such as once it is first known. */
-	protected onDidShowSession(_shown: ISessionChatEditorShown): void { }
+	protected onDidShowSession(_shown: ISessionChatEditorShown): void {}
 
 	/** Called as it shows `composer`, with what it disposes once the composer goes. */
-	protected onDidSetComposer(_composer: ChatWindowComposerModel, _store: DisposableStore): void { }
+	protected onDidSetComposer(_composer: ChatWindowComposerModel, _store: DisposableStore): void {}
 
 	/**
 	 * Whether its editor's pane gives its title while it is a composer, such as with a session header of its own (see
 	 * `ISessionViewHostOptions.showComposerHeader`): otherwise its tab shows, also alone in its group.
 	 */
-	protected get composerRendersTitle(): boolean { return false; }
+	protected get composerRendersTitle(): boolean {
+		return false;
+	}
 
 	private _setComposer(composer: ChatWindowComposerModel): void {
 		const store = new DisposableStore();
@@ -277,14 +321,16 @@ export abstract class SessionChatEditorEntry extends Disposable implements ISess
 		// shows, it has no title of its own, as its session header hides, unless its host shows it for the composer too.
 		this.input.setRendersTitle(this.composerRendersTitle);
 		store.add(toDisposable(() => this.input.setRendersTitle(true)));
-		store.add(composer.onDidStart(session => {
-			const main = session.mainChat.get().resource;
-			transaction(tx => {
-				this._composer.set(undefined, tx);
-				this.chat.set(main, tx);
-			});
-			this._composerStore.clear();
-		}));
+		store.add(
+			composer.onDidStart(session => {
+				const main = session.mainChat.get().resource;
+				transaction(tx => {
+					this._composer.set(undefined, tx);
+					this.chat.set(main, tx);
+				});
+				this._composerStore.clear();
+			})
+		);
 		this.onDidSetComposer(composer, store);
 		this._composerStore.value = store;
 		this._composer.set(composer, undefined);
@@ -367,8 +413,14 @@ export abstract class SessionChatEditorEntry extends Disposable implements ISess
 			chat: constObservable(shown.chat),
 			state: {
 				sticky: constObservable(false),
-				tabs: { openChats: chats, closedChats: constObservable([]), lastClosedChat: undefined, visibleChatTabs: chats, shouldShowChatTabs: constObservable(true) },
-				isDetached: true,
+				tabs: {
+					openChats: chats,
+					closedChats: constObservable([]),
+					lastClosedChat: undefined,
+					visibleChatTabs: chats,
+					shouldShowChatTabs: constObservable(true)
+				},
+				isDetached: true
 			},
 			close: () => {
 				if (this._disposed || this._ended || !isShown()) {
@@ -376,7 +428,7 @@ export abstract class SessionChatEditorEntry extends Disposable implements ISess
 				}
 				// The chat's own resource while the composer shows its session, which its host knows the chat by
 				this.closeShown(this._composer.get() ? this.chat.get() : shown.chat.resource);
-			},
+			}
 		};
 	}
 

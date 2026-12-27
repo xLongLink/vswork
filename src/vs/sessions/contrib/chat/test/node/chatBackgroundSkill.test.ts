@@ -24,54 +24,63 @@ suite('Sessions - Generate Chat Background skill', () => {
 		const { header } = new PromptFileParser().parse(skillUri, content);
 		assert.ok(header);
 
-		assert.deepStrictEqual({
-			errors: header.errors,
-			name: header.name,
-			matchesFolder: header.name === basename(dirname(skillUri)),
-			discoverableForGeneration: /generate/i.test(header.description ?? '') && /chat background/i.test(header.description ?? ''),
-			descriptionWithinLimit: (header.description?.length ?? 0) <= 1024,
-			modelInvocable: header.disableModelInvocation !== true,
-			userInvocable: header.userInvocable !== false,
-		}, {
-			errors: [],
-			name: 'generate-chat-background',
-			matchesFolder: true,
-			discoverableForGeneration: true,
-			descriptionWithinLimit: true,
-			modelInvocable: true,
-			userInvocable: true,
-		});
+		assert.deepStrictEqual(
+			{
+				errors: header.errors,
+				name: header.name,
+				matchesFolder: header.name === basename(dirname(skillUri)),
+				discoverableForGeneration: /generate/i.test(header.description ?? '') && /chat background/i.test(header.description ?? ''),
+				descriptionWithinLimit: (header.description?.length ?? 0) <= 1024,
+				modelInvocable: header.disableModelInvocation !== true,
+				userInvocable: header.userInvocable !== false
+			},
+			{
+				errors: [],
+				name: 'generate-chat-background',
+				matchesFolder: true,
+				discoverableForGeneration: true,
+				descriptionWithinLimit: true,
+				modelInvocable: true,
+				userInvocable: true
+			}
+		);
 	});
 
-	test('keeps the user\'s request first and applies through the appearance tools', () => {
-		assert.deepStrictEqual({
-			userFirst: content.includes('user\'s requested subject, style, and colors take priority'),
-			existingImagesBypassGeneration: content.includes('Do not generate an image unless asked'),
-			unavailableToolsExplained: content.includes('explain that rather than generating an image you cannot apply'),
-			paletteIsContext: content.includes('Call `getThemeColors` and use the palette as context'),
-			appliesThroughTool: content.includes('pass its path to `setChatBackground`'),
-			appliesAfterWrites: content.includes('never in the same parallel batch'),
-		}, {
-			userFirst: true,
-			existingImagesBypassGeneration: true,
-			unavailableToolsExplained: true,
-			paletteIsContext: true,
-			appliesThroughTool: true,
-			appliesAfterWrites: true,
-		});
+	test(`keeps the user's request first and applies through the appearance tools`, () => {
+		assert.deepStrictEqual(
+			{
+				userFirst: content.includes(`user's requested subject, style, and colors take priority`),
+				existingImagesBypassGeneration: content.includes('Do not generate an image unless asked'),
+				unavailableToolsExplained: content.includes('explain that rather than generating an image you cannot apply'),
+				paletteIsContext: content.includes('Call `getThemeColors` and use the palette as context'),
+				appliesThroughTool: content.includes('pass its path to `setChatBackground`'),
+				appliesAfterWrites: content.includes('never in the same parallel batch')
+			},
+			{
+				userFirst: true,
+				existingImagesBypassGeneration: true,
+				unavailableToolsExplained: true,
+				paletteIsContext: true,
+				appliesThroughTool: true,
+				appliesAfterWrites: true
+			}
+		);
 	});
 
 	test('verifies the applied background in a window screenshot', () => {
-		assert.deepStrictEqual({
-			capturesAfterApplying: content.includes('After `setChatBackground` succeeds, call `screenshotWindow`'),
-			boundedRevisions: content.includes('for at most a couple of rounds'),
-			noUnrelatedContent: content.includes('do not comment on unrelated content'),
-			honestWithoutScreenshot: content.includes('say that the result was not visually verified'),
-		}, {
-			capturesAfterApplying: true,
-			boundedRevisions: true,
-			noUnrelatedContent: true,
-			honestWithoutScreenshot: true,
-		});
+		assert.deepStrictEqual(
+			{
+				capturesAfterApplying: content.includes('After `setChatBackground` succeeds, call `screenshotWindow`'),
+				boundedRevisions: content.includes('for at most a couple of rounds'),
+				noUnrelatedContent: content.includes('do not comment on unrelated content'),
+				honestWithoutScreenshot: content.includes('say that the result was not visually verified')
+			},
+			{
+				capturesAfterApplying: true,
+				boundedRevisions: true,
+				noUnrelatedContent: true,
+				honestWithoutScreenshot: true
+			}
+		);
 	});
 });

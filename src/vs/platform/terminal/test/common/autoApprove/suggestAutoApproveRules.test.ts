@@ -21,24 +21,30 @@ suite('suggestAutoApproveRuleKeys', () => {
 			{ commandLine: 'npm', unapprovedSubCommands: ['npm'] },
 			{ commandLine: 'python x.py', unapprovedSubCommands: ['python x.py'] },
 			{ commandLine: 'sudo rm', unapprovedSubCommands: ['sudo rm'] },
-			{ commandLine: 'grep foo && git log && grep bar && git log --oneline', unapprovedSubCommands: ['grep foo', 'git log', 'grep bar', 'git log --oneline'] },
+			{
+				commandLine: 'grep foo && git log && grep bar && git log --oneline',
+				unapprovedSubCommands: ['grep foo', 'git log', 'grep bar', 'git log --oneline']
+			},
 			{ commandLine: 'grep foo', unapprovedSubCommands: [] },
-			{ commandLine: '', unapprovedSubCommands: [] },
+			{ commandLine: '', unapprovedSubCommands: [] }
 		] as const;
 
-		assert.deepStrictEqual(cases.map(({ commandLine, unapprovedSubCommands }) => suggestAutoApproveRuleKeys(commandLine, unapprovedSubCommands)), [
-			{ subCommandKeys: ['grep'], offerExactCommandLine: true },
-			{ subCommandKeys: ['grep'], offerExactCommandLine: false },
-			{ subCommandKeys: ['git -C x'], offerExactCommandLine: true },
-			{ subCommandKeys: ['git log'], offerExactCommandLine: true },
-			{ subCommandKeys: ['npm run build'], offerExactCommandLine: true },
-			{ subCommandKeys: [], offerExactCommandLine: false },
-			{ subCommandKeys: [], offerExactCommandLine: false },
-			{ subCommandKeys: [], offerExactCommandLine: true },
-			{ subCommandKeys: [], offerExactCommandLine: true },
-			{ subCommandKeys: ['grep', 'git log'], offerExactCommandLine: true },
-			{ subCommandKeys: [], offerExactCommandLine: true },
-			{ subCommandKeys: [], offerExactCommandLine: false },
-		]);
+		assert.deepStrictEqual(
+			cases.map(({ commandLine, unapprovedSubCommands }) => suggestAutoApproveRuleKeys(commandLine, unapprovedSubCommands)),
+			[
+				{ subCommandKeys: ['grep'], offerExactCommandLine: true },
+				{ subCommandKeys: ['grep'], offerExactCommandLine: false },
+				{ subCommandKeys: ['git -C x'], offerExactCommandLine: true },
+				{ subCommandKeys: ['git log'], offerExactCommandLine: true },
+				{ subCommandKeys: ['npm run build'], offerExactCommandLine: true },
+				{ subCommandKeys: [], offerExactCommandLine: false },
+				{ subCommandKeys: [], offerExactCommandLine: false },
+				{ subCommandKeys: [], offerExactCommandLine: true },
+				{ subCommandKeys: [], offerExactCommandLine: true },
+				{ subCommandKeys: ['grep', 'git log'], offerExactCommandLine: true },
+				{ subCommandKeys: [], offerExactCommandLine: true },
+				{ subCommandKeys: [], offerExactCommandLine: false }
+			]
+		);
 	});
 });

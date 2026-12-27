@@ -12,9 +12,8 @@ import { PositionAffinity, TrackedRangeStickiness } from '../model.js';
 
 /**
  * Represents a single cursor.
-*/
+ */
 export class Cursor {
-
 	public modelState!: SingleCursorState;
 	public viewState!: SingleCursorState;
 
@@ -51,7 +50,11 @@ export class Cursor {
 			// don't track the selection
 			return;
 		}
-		this._selTrackedRange = context.model._setTrackedRange(this._selTrackedRange, this.modelState.selection, TrackedRangeStickiness.AlwaysGrowsWhenTypingAtEdges);
+		this._selTrackedRange = context.model._setTrackedRange(
+			this._selTrackedRange,
+			this.modelState.selection,
+			TrackedRangeStickiness.AlwaysGrowsWhenTypingAtEdges
+		);
 	}
 
 	private _removeTrackedRange(context: CursorContext): void {
@@ -107,7 +110,7 @@ export class Cursor {
 			viewState.selectionStartKind,
 			viewState.selectionStartLeftoverVisibleColumns + sStartPosition.column - validSStartPosition.column,
 			validPosition,
-			viewState.leftoverVisibleColumns + position.column - validPosition.column,
+			viewState.leftoverVisibleColumns + position.column - validPosition.column
 		);
 	}
 
@@ -121,40 +124,69 @@ export class Cursor {
 				return;
 			}
 			// We only have the view state => compute the model state
-			const selectionStart = context.model.validateRange(
-				context.coordinatesConverter.convertViewRangeToModelRange(viewState.selectionStart)
-			);
+			const selectionStart = context.model.validateRange(context.coordinatesConverter.convertViewRangeToModelRange(viewState.selectionStart));
 
-			const position = context.model.validatePosition(
-				context.coordinatesConverter.convertViewPositionToModelPosition(viewState.position)
-			);
+			const position = context.model.validatePosition(context.coordinatesConverter.convertViewPositionToModelPosition(viewState.position));
 
-			modelState = new SingleCursorState(selectionStart, viewState.selectionStartKind, viewState.selectionStartLeftoverVisibleColumns, position, viewState.leftoverVisibleColumns);
+			modelState = new SingleCursorState(
+				selectionStart,
+				viewState.selectionStartKind,
+				viewState.selectionStartLeftoverVisibleColumns,
+				position,
+				viewState.leftoverVisibleColumns
+			);
 		} else {
 			// Validate new model state
 			const selectionStart = context.model.validateRange(modelState.selectionStart);
-			const selectionStartLeftoverVisibleColumns = modelState.selectionStart.equalsRange(selectionStart) ? modelState.selectionStartLeftoverVisibleColumns : 0;
+			const selectionStartLeftoverVisibleColumns = modelState.selectionStart.equalsRange(selectionStart)
+				? modelState.selectionStartLeftoverVisibleColumns
+				: 0;
 
-			const position = context.model.validatePosition(
-				modelState.position
-			);
+			const position = context.model.validatePosition(modelState.position);
 			const leftoverVisibleColumns = modelState.position.equals(position) ? modelState.leftoverVisibleColumns : 0;
 
-			modelState = new SingleCursorState(selectionStart, modelState.selectionStartKind, selectionStartLeftoverVisibleColumns, position, leftoverVisibleColumns);
+			modelState = new SingleCursorState(
+				selectionStart,
+				modelState.selectionStartKind,
+				selectionStartLeftoverVisibleColumns,
+				position,
+				leftoverVisibleColumns
+			);
 		}
 
 		if (!viewState) {
 			// We only have the model state => compute the view state
-			const viewSelectionStart1 = context.coordinatesConverter.convertModelPositionToViewPosition(new Position(modelState.selectionStart.startLineNumber, modelState.selectionStart.startColumn));
-			const viewSelectionStart2 = context.coordinatesConverter.convertModelPositionToViewPosition(new Position(modelState.selectionStart.endLineNumber, modelState.selectionStart.endColumn));
-			const viewSelectionStart = new Range(viewSelectionStart1.lineNumber, viewSelectionStart1.column, viewSelectionStart2.lineNumber, viewSelectionStart2.column);
+			const viewSelectionStart1 = context.coordinatesConverter.convertModelPositionToViewPosition(
+				new Position(modelState.selectionStart.startLineNumber, modelState.selectionStart.startColumn)
+			);
+			const viewSelectionStart2 = context.coordinatesConverter.convertModelPositionToViewPosition(
+				new Position(modelState.selectionStart.endLineNumber, modelState.selectionStart.endColumn)
+			);
+			const viewSelectionStart = new Range(
+				viewSelectionStart1.lineNumber,
+				viewSelectionStart1.column,
+				viewSelectionStart2.lineNumber,
+				viewSelectionStart2.column
+			);
 			const viewPosition = context.coordinatesConverter.convertModelPositionToViewPosition(modelState.position);
-			viewState = new SingleCursorState(viewSelectionStart, modelState.selectionStartKind, modelState.selectionStartLeftoverVisibleColumns, viewPosition, modelState.leftoverVisibleColumns);
+			viewState = new SingleCursorState(
+				viewSelectionStart,
+				modelState.selectionStartKind,
+				modelState.selectionStartLeftoverVisibleColumns,
+				viewPosition,
+				modelState.leftoverVisibleColumns
+			);
 		} else {
 			// Validate new view state
 			const viewSelectionStart = context.coordinatesConverter.validateViewRange(viewState.selectionStart, modelState.selectionStart);
 			const viewPosition = context.coordinatesConverter.validateViewPosition(viewState.position, modelState.position);
-			viewState = new SingleCursorState(viewSelectionStart, modelState.selectionStartKind, modelState.selectionStartLeftoverVisibleColumns, viewPosition, modelState.leftoverVisibleColumns);
+			viewState = new SingleCursorState(
+				viewSelectionStart,
+				modelState.selectionStartKind,
+				modelState.selectionStartLeftoverVisibleColumns,
+				viewPosition,
+				modelState.leftoverVisibleColumns
+			);
 		}
 
 		this.modelState = modelState;

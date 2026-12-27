@@ -37,7 +37,6 @@ export interface ISessionOpener {
  * Explicit destination changes promote their entry without truncating the history.
  */
 export class SessionsNavigation extends Disposable {
-
 	/** Identity of the entry the cursor currently points at. */
 	private readonly _currentKey = observableValue<string | undefined>(this, undefined);
 	private readonly _currentDraftId = observableValue<string | undefined>(this, undefined);
@@ -63,63 +62,69 @@ export class SessionsNavigation extends Disposable {
 		private readonly _sessionsManagementService: ISessionsManagementService,
 		private readonly _recency: SessionsRecencyHistory,
 		contextKeyService: IContextKeyService,
-		private readonly _logService: ILogService,
+		private readonly _logService: ILogService
 	) {
 		super();
 
 		this._canGoBackCtx = CanGoBackContext.bindTo(contextKeyService);
 		this._canGoForwardCtx = CanGoForwardContext.bindTo(contextKeyService);
 
-		this._register(autorun(reader => {
-			const customViewOpen = this._customViewService.activeCustomViewOpen.read(reader);
-			if (customViewOpen) {
-				if (customViewOpen.source !== 'history') {
-					this.recordOpened(getCustomViewEntry(customViewOpen));
+		this._register(
+			autorun(reader => {
+				const customViewOpen = this._customViewService.activeCustomViewOpen.read(reader);
+				if (customViewOpen) {
+					if (customViewOpen.source !== 'history') {
+						this.recordOpened(getCustomViewEntry(customViewOpen));
+					}
+					return;
 				}
-				return;
-			}
 
-			const canvasOpen = this._windowCanvasService.activeCanvasOpen.read(reader);
-			const canvasRequest = this._windowCanvasService.navigationRequest.read(reader);
-			if (canvasRequest && canvasRequest !== canvasOpen) {
-				return;
-			}
-			if (canvasOpen) {
-				if (canvasOpen.source === 'explicit') {
-					this.recordOpened({ kind: 'canvas', id: canvasOpen.id });
+				const canvasOpen = this._windowCanvasService.activeCanvasOpen.read(reader);
+				const canvasRequest = this._windowCanvasService.navigationRequest.read(reader);
+				if (canvasRequest && canvasRequest !== canvasOpen) {
+					return;
 				}
-				return;
-			}
+				if (canvasOpen) {
+					if (canvasOpen.source === 'explicit') {
+						this.recordOpened({ kind: 'canvas', id: canvasOpen.id });
+					}
+					return;
+				}
 
-			// Keep tracking the destination while an asynchronous open is in progress.
-			const entry = this._getActiveEntry(reader);
-			const key = getRecencyEntryKey(entry);
-			if (key === this._currentKey.read(undefined) || (this._pendingOpen && !this._pendingOpen.token.isCancellationRequested)) {
-				return;
-			}
+				// Keep tracking the destination while an asynchronous open is in progress.
+				const entry = this._getActiveEntry(reader);
+				const key = getRecencyEntryKey(entry);
+				if (key === this._currentKey.read(undefined) || (this._pendingOpen && !this._pendingOpen.token.isCancellationRequested)) {
+					return;
+				}
 
-			this.recordOpened(entry);
-		}));
+				this.recordOpened(entry);
+			})
+		);
 
 		// Reconcile the cursor when entries are removed externally (e.g. a
 		// session deletion). If the current entry is gone, fall back to the most
 		// recent remaining entry.
-		this._register(autorun(reader => {
-			this._recency.version.read(reader);
-			// Untracked: we react to entry changes (version) only, not to our own
-			// cursor writes below, which would otherwise re-trigger this autorun.
-			const key = this._currentKey.read(undefined);
-			if (key !== undefined && this._indexOf(key) < 0) {
-				const front = this._recency.entries[0];
-				this._currentKey.set(front ? getRecencyEntryKey(front) : undefined, undefined);
-			}
-		}));
+		this._register(
+			autorun(reader => {
+				this._recency.version.read(reader);
+				// Untracked: we react to entry changes (version) only, not to our own
+				// cursor writes below, which would otherwise re-trigger this autorun.
+				const key = this._currentKey.read(undefined);
+				if (key !== undefined && this._indexOf(key) < 0) {
+					const front = this._recency.entries[0];
+					this._currentKey.set(front ? getRecencyEntryKey(front) : undefined, undefined);
+				}
+			})
+		);
 
 		// Sync context keys with observables
-		this._register(autorun(reader => {
-			this._canGoBackCtx.set(this._canGoBack.read(reader));
-			this._canGoForwardCtx.set(this._canGoForward.read(reader));
-		}));
+		this._register(
+			autorun(reader => {
+				this._canGoBackCtx.set(this._canGoBack.read(reader));
+				this._canGoForwardCtx.set(this._canGoForward.read(reader));
+			})
+		);
 	}
 
 	/** Records an explicit opening even when the displayed destination has not changed. */
@@ -155,7 +160,7 @@ export class SessionsNavigation extends Disposable {
 	/** Defers recording intermediate session/chat selections until the destination is ready. */
 	beginSessionOpen(intent: SessionNavigationIntent, token: CancellationToken): { complete(): void; cancel(): void } {
 		// Reactive fallbacks retain the initiating operation's history semantics.
-		const navigationIntent = intent === 'automatic' ? this._pendingOpen?.intent ?? intent : intent;
+		const navigationIntent = intent === 'automatic' ? (this._pendingOpen?.intent ?? intent) : intent;
 		if (navigationIntent !== 'history') {
 			this.cancelPendingDraftOpen();
 		}
@@ -167,7 +172,12 @@ export class SessionsNavigation extends Disposable {
 					return;
 				}
 				this._pendingOpen = undefined;
-				if (!token.isCancellationRequested && navigationIntent !== 'history' && !this._customViewService.activeCustomView.get() && !this._windowCanvasService.activeCanvasOpen.get()) {
+				if (
+					!token.isCancellationRequested &&
+					navigationIntent !== 'history' &&
+					!this._customViewService.activeCustomView.get() &&
+					!this._windowCanvasService.activeCanvasOpen.get()
+				) {
 					this.recordOpened(this._getActiveEntry());
 				}
 			},
@@ -175,7 +185,7 @@ export class SessionsNavigation extends Disposable {
 				if (this._pendingOpen === opening) {
 					this._pendingOpen = undefined;
 				}
-			},
+			}
 		};
 	}
 
@@ -223,7 +233,7 @@ export class SessionsNavigation extends Disposable {
 		return {
 			kind: 'session',
 			sessionResource: session.resource,
-			chatResource: chat && chat.status.read(reader) !== SessionStatus.Untitled ? chat.resource : undefined,
+			chatResource: chat && chat.status.read(reader) !== SessionStatus.Untitled ? chat.resource : undefined
 		};
 	}
 
@@ -302,7 +312,7 @@ export class SessionsNavigation extends Disposable {
 				let failed = false;
 				try {
 					if (entry.draftId !== undefined) {
-						opened = await this._opener.openSavedDraft?.(entry.draftId, source.token) ?? false;
+						opened = (await this._opener.openSavedDraft?.(entry.draftId, source.token)) ?? false;
 					} else {
 						await this._opener.openNewSession();
 						opened = true;

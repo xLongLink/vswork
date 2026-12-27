@@ -16,7 +16,17 @@ import { ContextKeyExpr } from '../../../../../../platform/contextkey/common/con
 import { Context } from '../../../../../../platform/contextkey/browser/contextKeyService.js';
 import { IContextMenuService } from '../../../../../../platform/contextview/browser/contextView.js';
 import { MockContextKeyService, MockKeybindingService } from '../../../../../../platform/keybinding/test/common/mockKeybindingService.js';
-import { FOCUS_NEW_SESSION_HARNESS_PICKER_KEYBINDING, FOCUS_NEW_SESSION_HARNESS_PICKER_WHEN, FOCUS_NEW_SESSION_WORKSPACE_PICKER_KEYBINDING, FOCUS_NEW_SESSION_WORKSPACE_PICKER_WHEN, FOCUS_NEW_SESSION_ENVIRONMENT_PICKER_WHEN, FOCUS_NEW_SESSION_BRANCH_PICKER_WHEN, FOCUS_NEW_SESSION_WORKTREE_PICKER_WHEN, FOCUS_SESSION_SYNC_ACTION_WHEN, registerPickerKeybindingPresentation } from '../../../browser/chat/newChatPickerKeybinding.js';
+import {
+	FOCUS_NEW_SESSION_HARNESS_PICKER_KEYBINDING,
+	FOCUS_NEW_SESSION_HARNESS_PICKER_WHEN,
+	FOCUS_NEW_SESSION_WORKSPACE_PICKER_KEYBINDING,
+	FOCUS_NEW_SESSION_WORKSPACE_PICKER_WHEN,
+	FOCUS_NEW_SESSION_ENVIRONMENT_PICKER_WHEN,
+	FOCUS_NEW_SESSION_BRANCH_PICKER_WHEN,
+	FOCUS_NEW_SESSION_WORKTREE_PICKER_WHEN,
+	FOCUS_SESSION_SYNC_ACTION_WHEN,
+	registerPickerKeybindingPresentation
+} from '../../../browser/chat/newChatPickerKeybinding.js';
 import { noSessionPickerVisibility, SessionInputPickerVisibility, SessionPickerVisibilityContextKeys } from '../../../common/sessionPickerVisibility.js';
 
 suite('New chat picker keybindings', () => {
@@ -29,7 +39,7 @@ suite('New chat picker keybindings', () => {
 			[FOCUS_NEW_SESSION_ENVIRONMENT_PICKER_WHEN, 'sessionEnvironmentPickerVisible'],
 			[FOCUS_NEW_SESSION_BRANCH_PICKER_WHEN, 'sessionBranchPickerVisible'],
 			[FOCUS_NEW_SESSION_WORKTREE_PICKER_WHEN, 'sessionWorktreePickerVisible'],
-			[FOCUS_SESSION_SYNC_ACTION_WHEN, 'sessionSyncActionVisible'],
+			[FOCUS_SESSION_SYNC_ACTION_WHEN, 'sessionSyncActionVisible']
 		] as const;
 		const results = rules.map(([rule, key]) => {
 			const context = new Context(0, null);
@@ -50,7 +60,10 @@ suite('New chat picker keybindings', () => {
 			context.setValue(key, false);
 			return [enabled, outsideInput, pickerFocused, existingSession, disabledAI, rule.evaluate(context)];
 		});
-		assert.deepStrictEqual(results, Array.from({ length: 6 }, () => [true, false, true, false, false, false]));
+		assert.deepStrictEqual(
+			results,
+			Array.from({ length: 6 }, () => [true, false, true, false, false, false])
+		);
 	});
 
 	test('registers repository controls per composer and clears visibility with their lifetime', () => {
@@ -69,28 +82,38 @@ suite('New chat picker keybindings', () => {
 		const visible = context.getContextKeyValue('sessionBranchPickerVisible');
 		current.dispose();
 		keys.set(first.visibility.get());
-		assert.deepStrictEqual({ calls, visible, hidden: context.getContextKeyValue('sessionBranchPickerVisible'), state: first.visibility.get() },
-			{ calls: ['first', 'second'], visible: true, hidden: false, state: noSessionPickerVisibility });
+		assert.deepStrictEqual(
+			{ calls, visible, hidden: context.getContextKeyValue('sessionBranchPickerVisible'), state: first.visibility.get() },
+			{ calls: ['first', 'second'], visible: true, hidden: false, state: noSessionPickerVisibility }
+		);
 	});
 
 	test('keep Ctrl/Cmd held for both chord strokes', () => {
-		assert.deepStrictEqual({
-			workspace: FOCUS_NEW_SESSION_WORKSPACE_PICKER_KEYBINDING,
-			harness: FOCUS_NEW_SESSION_HARNESS_PICKER_KEYBINDING,
-		}, {
-			workspace: KeyChord(KeyMod.CtrlCmd | KeyCode.KeyK, KeyMod.CtrlCmd | KeyCode.KeyF),
-			harness: KeyChord(KeyMod.CtrlCmd | KeyCode.KeyK, KeyMod.CtrlCmd | KeyCode.KeyH),
-		});
+		assert.deepStrictEqual(
+			{
+				workspace: FOCUS_NEW_SESSION_WORKSPACE_PICKER_KEYBINDING,
+				harness: FOCUS_NEW_SESSION_HARNESS_PICKER_KEYBINDING
+			},
+			{
+				workspace: KeyChord(KeyMod.CtrlCmd | KeyCode.KeyK, KeyMod.CtrlCmd | KeyCode.KeyF),
+				harness: KeyChord(KeyMod.CtrlCmd | KeyCode.KeyK, KeyMod.CtrlCmd | KeyCode.KeyH)
+			}
+		);
 	});
 
 	test('only enable picker shortcuts for visible pickers in a focused new-session composer', () => {
-		assert.deepStrictEqual({
-			workspace: FOCUS_NEW_SESSION_WORKSPACE_PICKER_WHEN.serialize(),
-			harness: FOCUS_NEW_SESSION_HARNESS_PICKER_WHEN.serialize(),
-		}, {
-			workspace: 'chatInputHasFocus && chatIsEnabled && isNewChatSession && isSessionsWindow && sessionWorkspacePickerVisible || chatIsEnabled && isNewChatSession && isSessionsWindow && newSessionComposerFocus && sessionWorkspacePickerVisible',
-			harness: 'chatInputHasFocus && chatIsEnabled && isNewChatSession && isSessionsWindow && sessionHarnessPickerVisible || chatIsEnabled && isNewChatSession && isSessionsWindow && newSessionComposerFocus && sessionHarnessPickerVisible',
-		});
+		assert.deepStrictEqual(
+			{
+				workspace: FOCUS_NEW_SESSION_WORKSPACE_PICKER_WHEN.serialize(),
+				harness: FOCUS_NEW_SESSION_HARNESS_PICKER_WHEN.serialize()
+			},
+			{
+				workspace:
+					'chatInputHasFocus && chatIsEnabled && isNewChatSession && isSessionsWindow && sessionWorkspacePickerVisible || chatIsEnabled && isNewChatSession && isSessionsWindow && newSessionComposerFocus && sessionWorkspacePickerVisible',
+				harness:
+					'chatInputHasFocus && chatIsEnabled && isNewChatSession && isSessionsWindow && sessionHarnessPickerVisible || chatIsEnabled && isNewChatSession && isSessionsWindow && newSessionComposerFocus && sessionHarnessPickerVisible'
+			}
+		);
 	});
 
 	test('updates picker hover and context menu presentation dynamically', () => {
@@ -101,15 +124,17 @@ suite('New chat picker keybindings', () => {
 		const hoverContents: string[] = [];
 		const state: { keybinding: string | undefined; contextMenuCount: number } = {
 			keybinding: undefined,
-			contextMenuCount: 0,
+			contextMenuCount: 0
 		};
 		const action = store.add(new Action('sessions.focusHarness'));
-		store.add(action.onDidChange(event => {
-			if (event.tooltip !== undefined) {
-				hoverContents.push(event.tooltip);
-			}
-		}));
-		const keybindingService = new class extends MockKeybindingService {
+		store.add(
+			action.onDidChange(event => {
+				if (event.tooltip !== undefined) {
+					hoverContents.push(event.tooltip);
+				}
+			})
+		);
+		const keybindingService = new (class extends MockKeybindingService {
 			override get onDidUpdateKeybindings() {
 				return keybindingsChanged.event;
 			}
@@ -117,12 +142,12 @@ suite('New chat picker keybindings', () => {
 			override appendKeybinding(label: string): string {
 				return state.keybinding ? `${label} (${state.keybinding})` : label;
 			}
-		}();
-		const contextMenuService = new class extends mock<IContextMenuService>() {
+		})();
+		const contextMenuService = new (class extends mock<IContextMenuService>() {
 			override showContextMenu(): void {
 				state.contextMenuCount++;
 			}
-		}();
+		})();
 		registerPickerKeybindingPresentation(
 			store,
 			element,
@@ -130,10 +155,10 @@ suite('New chat picker keybindings', () => {
 			'sessions.focusHarness',
 			ContextKeyExpr.has('test'),
 			enabled,
-			new class extends mock<ICommandService>() { }(),
+			new (class extends mock<ICommandService>() {})(),
 			contextMenuService,
 			action,
-			keybindingService,
+			keybindingService
 		);
 
 		element.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true }));
@@ -144,16 +169,15 @@ suite('New chat picker keybindings', () => {
 		enabled.set(false, undefined);
 		element.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true }));
 
-		assert.deepStrictEqual({
-			hoverContents,
-			contextMenuCount: state.contextMenuCount,
-		}, {
-			hoverContents: [
-				'Choose harness',
-				'Choose harness (Cmd+K Cmd+H)',
-				'Choose harness',
-			],
-			contextMenuCount: 1,
-		});
+		assert.deepStrictEqual(
+			{
+				hoverContents,
+				contextMenuCount: state.contextMenuCount
+			},
+			{
+				hoverContents: ['Choose harness', 'Choose harness (Cmd+K Cmd+H)', 'Choose harness'],
+				contextMenuCount: 1
+			}
+		);
 	});
 });

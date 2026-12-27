@@ -20,10 +20,17 @@ suite('SessionGroupAppearancePicker', () => {
 			const instantiationService = workbenchInstantiationService(undefined, disposables);
 			const icons: (string | undefined)[] = [];
 			let disposed = false;
-			instantiationService.stubInstance(IconPicker, new class extends mock<IconPicker>() {
-				override async pickIcons() { return result; }
-				override dispose() { disposed = true; }
-			}());
+			instantiationService.stubInstance(
+				IconPicker,
+				new (class extends mock<IconPicker>() {
+					override async pickIcons() {
+						return result;
+					}
+					override dispose() {
+						disposed = true;
+					}
+				})()
+			);
 			const picker = disposables.add(instantiationService.createInstance(SessionGroupAppearancePicker));
 			await picker.changeIcon(icon => icons.push(icon));
 			assert.deepStrictEqual({ icons, disposed }, { icons: result === undefined ? [] : [result?.id], disposed: true });
@@ -43,21 +50,27 @@ suite('SessionGroupAppearancePicker', () => {
 				activeItem = (await options?.activeItem)?.id;
 				const items = (await picks).filter(item => item.type !== 'separator');
 				offered = items;
-				return selection === 'cancel' ? undefined : items.find(item => selection === 'reset' ? item.id === undefined : item.id === selection);
+				return selection === 'cancel' ? undefined : items.find(item => (selection === 'reset' ? item.id === undefined : item.id === selection));
 			};
 			const picker = disposables.add(instantiationService.createInstance(SessionGroupAppearancePicker));
 			await picker.changeColor('terminal.ansiBlue', color => colors.push(color));
-			assert.deepStrictEqual({
-				colors,
-				optionKeys,
-				activeItem,
-				swatches: offered.filter(item => item.iconColor).map(item => ({ id: item.id, color: item.iconColor?.id })),
-			}, {
-				colors: selection === 'cancel' ? [] : [selection === 'reset' ? undefined : selection],
-				optionKeys: ['activeItem', 'matchOnDescription', 'placeHolder'],
-				activeItem: 'terminal.ansiBlue',
-				swatches: ['Black', 'Red', 'Green', 'Yellow', 'Blue', 'Magenta', 'Cyan', 'White'].map(color => ({ id: `terminal.ansi${color}`, color: `terminal.ansi${color}` })),
-			});
+			assert.deepStrictEqual(
+				{
+					colors,
+					optionKeys,
+					activeItem,
+					swatches: offered.filter(item => item.iconColor).map(item => ({ id: item.id, color: item.iconColor?.id }))
+				},
+				{
+					colors: selection === 'cancel' ? [] : [selection === 'reset' ? undefined : selection],
+					optionKeys: ['activeItem', 'matchOnDescription', 'placeHolder'],
+					activeItem: 'terminal.ansiBlue',
+					swatches: ['Black', 'Red', 'Green', 'Yellow', 'Blue', 'Magenta', 'Cyan', 'White'].map(color => ({
+						id: `terminal.ansi${color}`,
+						color: `terminal.ansi${color}`
+					}))
+				}
+			);
 		});
 	}
 });

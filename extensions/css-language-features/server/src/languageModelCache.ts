@@ -61,7 +61,6 @@ export function getLanguageModelCache<T>(maxEntries: number, cleanupIntervalTime
 				}
 			}
 			return languageModel;
-
 		},
 		onDocumentRemoved(document: TextDocument) {
 			const uri = document.uri;

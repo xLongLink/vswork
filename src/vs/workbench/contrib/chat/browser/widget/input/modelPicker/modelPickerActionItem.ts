@@ -107,7 +107,7 @@ export class ModelPickerActionItem extends BaseActionViewItem {
 		private readonly pickerOptions: IChatInputPickerOptions,
 		@IInstantiationService instantiationService: IInstantiationService,
 		@IContextKeyService private readonly _contextKeyService: IContextKeyService,
-		@IKeybindingService private readonly keybindingService: IKeybindingService,
+		@IKeybindingService private readonly keybindingService: IKeybindingService
 	) {
 		super(undefined, action);
 
@@ -120,11 +120,13 @@ export class ModelPickerActionItem extends BaseActionViewItem {
 		}
 
 		// Sync delegate → widget when model list or selection changes externally
-		this._register(autorun(t => {
-			const model = delegate.currentModel.read(t);
-			this._pickerWidget.setSelectedModel(model);
-			this._updateTooltip();
-		}));
+		this._register(
+			autorun(t => {
+				const model = delegate.currentModel.read(t);
+				this._pickerWidget.setSelectedModel(model);
+				this._updateTooltip();
+			})
+		);
 
 		// Sync widget → delegate when user picks a model
 		this._register(this._pickerWidget.onDidChangeSelection(model => delegate.setModel(model)));
@@ -169,20 +171,24 @@ export class ModelPickerActionItem extends BaseActionViewItem {
 		this._pickerWidget.show(anchor ?? this._getAnchorElement(), false, false, undefined, options);
 	}
 
-	public getModelPickerControl(): { readonly element: HTMLElement; readonly open: (options: IModelPickerOpenOptions) => void; readonly select: (identifier: string) => boolean } | undefined {
+	public getModelPickerControl():
+		| { readonly element: HTMLElement; readonly open: (options: IModelPickerOpenOptions) => void; readonly select: (identifier: string) => boolean }
+		| undefined {
 		const element = this._pickerWidget.nameButton;
-		return element && this._pickerWidget.canOpenWithFilter() ? {
-			element,
-			open: options => this.show(undefined, options),
-			select: identifier => {
-				const model = this.delegate.getModels().find(model => model.identifier === identifier && model.metadata.isUserSelectable !== false);
-				if (!model || !this._pickerWidget.canOpenWithFilter()) {
-					return false;
+		return element && this._pickerWidget.canOpenWithFilter()
+			? {
+					element,
+					open: options => this.show(undefined, options),
+					select: identifier => {
+						const model = this.delegate.getModels().find(model => model.identifier === identifier && model.metadata.isUserSelectable !== false);
+						if (!model || !this._pickerWidget.canOpenWithFilter()) {
+							return false;
+						}
+						this.delegate.setModel(model);
+						return true;
+					}
 				}
-				this.delegate.setModel(model);
-				return true;
-			},
-		} : undefined;
+			: undefined;
 	}
 
 	public setEnabled(enabled: boolean): void {
@@ -221,17 +227,13 @@ export class ModelPickerActionItem extends BaseActionViewItem {
 		// it is shown — in particular the Restricted Mode / sign-in messages, which
 		// depend on workspace trust / entitlement changing without this item being
 		// re-rendered.
-		this._managedHover.value = getBaseLayerHoverDelegate().setupManagedHover(
-			getDefaultHoverDelegate('mouse'),
-			target,
-			() => this._getHoverContents()
-		);
+		this._managedHover.value = getBaseLayerHoverDelegate().setupManagedHover(getDefaultHoverDelegate('mouse'), target, () => this._getHoverContents());
 	}
 
 	private _getHoverContents(): IManagedHoverContent {
 		// Keep the hover prefix in sync with the picker's visible "Models" label
 		// (the same localization key) so the hover doesn't read "Pick Model • …".
-		let label = localize('chat.modelPicker.modelsLabel', "Models");
+		let label = localize('chat.modelPicker.modelsLabel', 'Models');
 		const keybindingLabel = this.keybindingService.lookupKeybinding(this._action.id, this._contextKeyService)?.getLabel();
 		if (keybindingLabel) {
 			label += ` (${keybindingLabel})`;
@@ -239,29 +241,39 @@ export class ModelPickerActionItem extends BaseActionViewItem {
 		if (this._pickerWidget.isRestrictedMode()) {
 			// Suffix avoids a leading "Models" so the hover doesn't stutter as
 			// "Models • Models unavailable…" once the prefix is "Models".
-			return this._appendComparisonAction(localize('chat.modelPicker.restrictedHover', "{0} • Unavailable while in Restricted mode. Trust Workspace to enable models.", label));
+			return this._appendComparisonAction(
+				localize('chat.modelPicker.restrictedHover', '{0} • Unavailable while in Restricted mode. Trust Workspace to enable models.', label)
+			);
 		}
 		if (this._pickerWidget.isSetupRequired()) {
-			return this._appendComparisonAction(localize('chat.modelPicker.setupRequiredHover', "{0} • Sign in to GitHub Copilot to choose a model.", label));
+			return this._appendComparisonAction(localize('chat.modelPicker.setupRequiredHover', '{0} • Sign in to GitHub Copilot to choose a model.', label));
 		}
 		const comparisonSummary = this.delegate.comparison?.summary.get();
 		if (comparisonSummary) {
-			return this._appendComparisonAction(localize('chat.modelPicker.comparisonSummaryHover', "{0} • {1}", label, comparisonSummary));
+			return this._appendComparisonAction(localize('chat.modelPicker.comparisonSummaryHover', '{0} • {1}', label, comparisonSummary));
 		}
 		const selectedModel = this._pickerWidget.selectedModel;
 		const { statusIcon, tooltip } = selectedModel?.metadata || {};
 		if (selectedModel) {
-			label = localize('chat.modelPicker.selectedModelHover', "{0} • {1}", label, this._pickerWidget.fusionDisplayName ?? getLanguageModelDisplayNameWithSubscriptionSource(selectedModel));
+			label = localize(
+				'chat.modelPicker.selectedModelHover',
+				'{0} • {1}',
+				label,
+				this._pickerWidget.fusionDisplayName ?? getLanguageModelDisplayNameWithSubscriptionSource(selectedModel)
+			);
 		}
-		const status = selectedModel && getModelRouterWarning(selectedModel) || tooltip;
+		const status = (selectedModel && getModelRouterWarning(selectedModel)) || tooltip;
 		if (statusIcon && status) {
-			label = localize('chat.modelPicker.selectedModelStatusHover', "{0} • {1}", label, status);
+			label = localize('chat.modelPicker.selectedModelStatusHover', '{0} • {1}', label, status);
 		}
 		const organizationDefaultDescription = this._pickerWidget.organizationDefaultDescription;
 		const hover = organizationDefaultDescription
-			? localize('chat.modelPicker.organizationDefaultHover', "{0}\n\n{1}", label, organizationDefaultDescription)
+			? localize('chat.modelPicker.organizationDefaultHover', '{0}\n\n{1}', label, organizationDefaultDescription)
 			: label;
-		const fusionDescription = selectedModel?.metadata.autoModelFusion || this._pickerWidget.fusionDisplayName ? ILanguageModelChatMetadata.getAutoModelDescription(true) : undefined;
+		const fusionDescription =
+			selectedModel?.metadata.autoModelFusion || this._pickerWidget.fusionDisplayName
+				? ILanguageModelChatMetadata.getAutoModelDescription(true)
+				: undefined;
 		if (!fusionDescription) {
 			return this._appendComparisonAction(hover);
 		}
@@ -273,13 +285,15 @@ export class ModelPickerActionItem extends BaseActionViewItem {
 		}
 		return {
 			markdown,
-			markdownNotSupportedFallback: this._appendComparisonAction(localize('chat.modelPicker.fusionHover', "{0}\n\n{1}", hover, ILanguageModelChatMetadata.getFusionSummary())),
+			markdownNotSupportedFallback: this._appendComparisonAction(
+				localize('chat.modelPicker.fusionHover', '{0}\n\n{1}', hover, ILanguageModelChatMetadata.getFusionSummary())
+			)
 		};
 	}
 
 	private _appendComparisonAction(hover: string): string {
 		const action = this._getComparisonAction();
-		return action ? localize('chat.modelPicker.comparisonActionHover', "{0}\n\n{1}", hover, action) : hover;
+		return action ? localize('chat.modelPicker.comparisonActionHover', '{0}\n\n{1}', hover, action) : hover;
 	}
 
 	private _getComparisonAction(): string | undefined {
@@ -290,10 +304,8 @@ export class ModelPickerActionItem extends BaseActionViewItem {
 		const keybinding = comparison.startCommandId
 			? this.keybindingService.lookupKeybinding(comparison.startCommandId, this._contextKeyService)?.getLabel()
 			: undefined;
-		const label = keybinding
-			? localize('chat.modelPicker.comparisonActionWithKeybinding', "{0} ({1})", comparison.label, keybinding)
-			: comparison.label;
+		const label = keybinding ? localize('chat.modelPicker.comparisonActionWithKeybinding', '{0} ({1})', comparison.label, keybinding) : comparison.label;
 		const description = comparison.description?.get();
-		return description ? localize('chat.modelPicker.comparisonDescription', "{0}\n\n{1}", label, description) : label;
+		return description ? localize('chat.modelPicker.comparisonDescription', '{0}\n\n{1}', label, description) : label;
 	}
 }

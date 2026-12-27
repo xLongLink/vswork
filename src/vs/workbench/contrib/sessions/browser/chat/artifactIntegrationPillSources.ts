@@ -68,7 +68,7 @@ export interface IArtifactIntegrationAliasCandidate {
 export function getArtifactIntegrationAliasCandidate(snapshot: ArtifactSnapshot): Pick<IArtifactIntegrationAliasCandidate, 'aliasKey' | 'hasOwnState'> {
 	return {
 		aliasKey: getArtifactIntegrationAliasKey(snapshot),
-		hasOwnState: countEnabledArtifactAutomations(snapshot) > 0 || snapshot.runs.length > 0,
+		hasOwnState: countEnabledArtifactAutomations(snapshot) > 0 || snapshot.runs.length > 0
 	};
 }
 
@@ -77,7 +77,10 @@ export function getArtifactIntegrationAliasCandidate(snapshot: ArtifactSnapshot)
  * one pill. The first artifact among the aliases represents them, else the first reference, in its recorded position;
  * `merge` folds the aliases it hides, such as their pins, into it. Aliases with state of their own stay visible.
  */
-export function collapseArtifactIntegrationAliases<T extends IArtifactIntegrationAliasCandidate>(items: readonly T[], merge: (representative: T, hidden: readonly T[]) => T = representative => representative): readonly T[] {
+export function collapseArtifactIntegrationAliases<T extends IArtifactIntegrationAliasCandidate>(
+	items: readonly T[],
+	merge: (representative: T, hidden: readonly T[]) => T = representative => representative
+): readonly T[] {
 	const representatives = new Map<string, T>();
 	for (const item of items) {
 		if (item.aliasKey !== undefined) {
@@ -111,15 +114,17 @@ export interface IArtifactIntegrationPillCandidate {
 }
 
 export type ArtifactIntegrationPillLayout<T extends IArtifactIntegrationPillCandidate> =
-	| { readonly kind: 'single'; readonly item: T; readonly pinned: boolean }
-	| { readonly kind: 'group'; readonly key: string; readonly items: readonly T[] };
+	{ readonly kind: 'single'; readonly item: T; readonly pinned: boolean } | { readonly kind: 'group'; readonly key: string; readonly items: readonly T[] };
 
 /**
  * Arranges integrated artifacts into pills: two or more unpinned artifacts sharing a group key collapse into one
  * group, shown where the first of them would be. Pinned artifacts and artifacts without company keep pills of
  * their own, in their recorded order.
  */
-export function layoutArtifactIntegrationPills<T extends IArtifactIntegrationPillCandidate>(items: readonly T[], isPinned: (item: T) => boolean): readonly ArtifactIntegrationPillLayout<T>[] {
+export function layoutArtifactIntegrationPills<T extends IArtifactIntegrationPillCandidate>(
+	items: readonly T[],
+	isPinned: (item: T) => boolean
+): readonly ArtifactIntegrationPillLayout<T>[] {
 	const groups = new Map<string, T[]>();
 	for (const item of items) {
 		if (item.groupKey !== undefined && !isPinned(item)) {
@@ -161,7 +166,7 @@ export class ArtifactIntegrationPillSources extends Disposable {
 		items: IObservable<readonly IArtifactIntegrationPillItem[]>,
 		pinScope: IObservable<string | undefined>,
 		detailsHost: IArtifactDetailsHost,
-		@IInstantiationService instantiationService: IInstantiationService,
+		@IInstantiationService instantiationService: IInstantiationService
 	) {
 		super();
 		const pins = this._register(instantiationService.createInstance(ChatInputPillPins));
@@ -175,17 +180,28 @@ export class ArtifactIntegrationPillSources extends Disposable {
 					groupKey: getArtifactIntegrationGroupKey(item.kind, item.isArtifact, getArtifactIntegrationGroupId(snapshot)),
 					...getArtifactIntegrationAliasCandidate(snapshot),
 					pinned,
-					pins: [],
+					pins: []
 				};
 				return pinned ? { ...placement, pins: [placement] } : placement;
 			});
 		});
 		// A representative is pinned while any alias it hides is, so pinning one alias keeps the resource out of its group.
-		const mergeAliases = (representative: IArtifactIntegrationPillPlacement, hidden: readonly IArtifactIntegrationPillPlacement[]): IArtifactIntegrationPillPlacement => {
+		const mergeAliases = (
+			representative: IArtifactIntegrationPillPlacement,
+			hidden: readonly IArtifactIntegrationPillPlacement[]
+		): IArtifactIntegrationPillPlacement => {
 			const merged = [representative, ...hidden].flatMap(item => item.pins);
 			return merged.length === representative.pins.length ? representative : { ...representative, pinned: true, pins: merged };
 		};
-		const layout = derived(this, reader => layoutArtifactIntegrationPills(collapseArtifactIntegrationAliases(placements.read(reader).filter(item => item.visible), mergeAliases), item => item.pinned));
+		const layout = derived(this, reader =>
+			layoutArtifactIntegrationPills(
+				collapseArtifactIntegrationAliases(
+					placements.read(reader).filter(item => item.visible),
+					mergeAliases
+				),
+				item => item.pinned
+			)
+		);
 		const pinAction = (item: IArtifactIntegrationPillPlacement, scope: string | undefined, pinned: boolean) => {
 			if (!scope) {
 				return undefined;
@@ -198,20 +214,26 @@ export class ArtifactIntegrationPillSources extends Disposable {
 
 		// Groups keep their pill, and so an open dropdown, while their members change.
 		const groupKeys = derivedOpts<readonly string[]>({ owner: this, equalsFn: equals }, reader =>
-			layout.read(reader).flatMap(item => item.kind === 'group' ? [item.key] : []));
+			layout.read(reader).flatMap(item => (item.kind === 'group' ? [item.key] : []))
+		);
 		const groups = mapObservableArrayCached(this, groupKeys, (key, store) => {
 			const members = derived(reader => {
 				const scope = pinScope.read(reader);
 				const group = layout.read(reader).find(item => item.kind === 'group' && item.key === key);
 				return group?.kind === 'group'
-					? group.items.map((item): IArtifactIntegrationGroupMember => ({ presentation: item.presentation, entry: item.entry, pinAction: pinAction(item, scope, false) }))
+					? group.items.map((item): IArtifactIntegrationGroupMember => ({
+							presentation: item.presentation,
+							entry: item.entry,
+							pinAction: pinAction(item, scope, false)
+						}))
 					: [];
 			});
 			return { key, group: store.add(instantiationService.createInstance(ArtifactIntegrationGroup, members, detailsHost)) };
 		});
 		// A lone artifact keeps one pill whether or not it is pinned, which offers Unpin while it is.
 		const singleKeys = derivedOpts<readonly ArtifactIntegrationPresentation[]>({ owner: this, equalsFn: equals }, reader =>
-			layout.read(reader).flatMap(item => item.kind === 'single' ? [item.item.presentation] : []));
+			layout.read(reader).flatMap(item => (item.kind === 'single' ? [item.item.presentation] : []))
+		);
 		const singles = mapObservableArrayCached(this, singleKeys, presentation => {
 			const unpin = derived(reader => {
 				const item = layout.read(reader).find(item => item.kind === 'single' && item.item.presentation === presentation);
@@ -224,28 +246,36 @@ export class ArtifactIntegrationPillSources extends Disposable {
 			const groupsByKey = new Map(groups.read(reader).map(({ key, group }) => [key, group]));
 			const singlesByPresentation = new Map(singles.read(reader).map(single => [single.presentation, single]));
 			// Filtered-out artifacts keep a hidden source, so their pill kind's options stay reachable from the row.
-			const hidden = placements.read(reader).filter(item => !item.visible).map((item): IChatInputPillSource => ({
-				...createChatInputPillSource(item.presentation.inlinePill, item.kind),
-				isVisible: constObservable(false),
-			}));
-			return [...layout.read(reader).flatMap((item): IChatInputPillSource[] => {
-				if (item.kind === 'group') {
-					const group = groupsByKey.get(item.key);
-					return group ? [createChatInputPillSource(group.pill, item.items[0].kind)] : [];
-				}
-				const single = singlesByPresentation.get(item.item.presentation);
-				if (!single) {
-					return [];
-				}
-				const remove = item.item.entry.promotedAction;
-				return [{
-					...createChatInputPillSource(single.pill, item.item.kind),
-					getContextMenuPrimaryActions: () => {
-						const unpin = single.unpin.read(undefined);
-						return [...unpin ? [unpin] : [], ...remove ? [remove] : []];
-					},
-				}];
-			}), ...hidden];
+			const hidden = placements
+				.read(reader)
+				.filter(item => !item.visible)
+				.map((item): IChatInputPillSource => ({
+					...createChatInputPillSource(item.presentation.inlinePill, item.kind),
+					isVisible: constObservable(false)
+				}));
+			return [
+				...layout.read(reader).flatMap((item): IChatInputPillSource[] => {
+					if (item.kind === 'group') {
+						const group = groupsByKey.get(item.key);
+						return group ? [createChatInputPillSource(group.pill, item.items[0].kind)] : [];
+					}
+					const single = singlesByPresentation.get(item.item.presentation);
+					if (!single) {
+						return [];
+					}
+					const remove = item.item.entry.promotedAction;
+					return [
+						{
+							...createChatInputPillSource(single.pill, item.item.kind),
+							getContextMenuPrimaryActions: () => {
+								const unpin = single.unpin.read(undefined);
+								return [...(unpin ? [unpin] : []), ...(remove ? [remove] : [])];
+							}
+						}
+					];
+				}),
+				...hidden
+			];
 		});
 	}
 }

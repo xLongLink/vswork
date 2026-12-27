@@ -17,7 +17,6 @@ import { IWorkbenchMcpServer } from '../common/mcpTypes.js';
 const MCPServerEditorIcon = registerIcon('mcp-server-editor-icon', Codicon.mcp, localize('mcpServerEditorLabelIcon', 'Icon of the MCP Server editor.'));
 
 export class McpServerEditorInput extends EditorInput {
-
 	static readonly ID = 'workbench.mcpServer.input2';
 
 	override get typeId(): string {
@@ -39,10 +38,12 @@ export class McpServerEditorInput extends EditorInput {
 		super();
 	}
 
-	get mcpServer(): IWorkbenchMcpServer { return this._mcpServer; }
+	get mcpServer(): IWorkbenchMcpServer {
+		return this._mcpServer;
+	}
 
 	override getName(): string {
-		return localize('extensionsInputName', "MCP Server: {0}", this._mcpServer.label);
+		return localize('extensionsInputName', 'MCP Server: {0}', this._mcpServer.label);
 	}
 
 	override getIcon(): ThemeIcon | undefined {

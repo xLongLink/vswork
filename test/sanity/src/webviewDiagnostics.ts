@@ -12,8 +12,11 @@ export class WebviewDiagnostics {
 	private readonly failure: Promise<Error>;
 	private reportFailure!: (error: Error) => void;
 
-	constructor(private readonly page: Page, private readonly log: (message: string) => void) {
-		this.failure = new Promise(resolve => this.reportFailure = resolve);
+	constructor(
+		private readonly page: Page,
+		private readonly log: (message: string) => void
+	) {
+		this.failure = new Promise(resolve => (this.reportFailure = resolve));
 		page.on('response', this.onResponse);
 		page.on('requestfailed', this.onRequestFailed);
 		page.on('console', this.onConsole);
@@ -48,8 +51,7 @@ export class WebviewDiagnostics {
 
 	private isWebviewResource(value: string): boolean {
 		const url = new URL(value);
-		return url.hostname.includes('.vscode-resource.')
-			|| (url.hostname.endsWith('.vscode-cdn.net') && url.pathname.includes('/webview/browser/pre/'));
+		return url.hostname.includes('.vscode-resource.') || (url.hostname.endsWith('.vscode-cdn.net') && url.pathname.includes('/webview/browser/pre/'));
 	}
 
 	private safeUrl(value: string): string {
@@ -72,16 +74,24 @@ export class WebviewDiagnostics {
 
 	/** Interrupt a render/load wait when the browser reports a resource or fatal bootstrap failure. */
 	async waitFor<T>(operation: Promise<T>): Promise<T> {
-		return Promise.race([operation, this.failure.then(error => { throw error; })]);
+		return Promise.race([
+			operation,
+			this.failure.then(error => {
+				throw error;
+			})
+		]);
 	}
 
 	formatFailure(): string {
 		return [
 			'Markdown preview did not render.',
 			`Failed webview resources: ${this.failedResources.join(', ') || 'none observed'}`,
-			'For server-web artifact sanity, verify that the same commit\'s Web stage uploaded its webview assets before this test.',
-			`Frames: ${this.page.frames().map(frame => this.safeUrl(frame.url())).join(', ')}`,
-			...this.diagnostics.slice(0, 20),
+			`For server-web artifact sanity, verify that the same commit's Web stage uploaded its webview assets before this test.`,
+			`Frames: ${this.page
+				.frames()
+				.map(frame => this.safeUrl(frame.url()))
+				.join(', ')}`,
+			...this.diagnostics.slice(0, 20)
 		].join('\n');
 	}
 

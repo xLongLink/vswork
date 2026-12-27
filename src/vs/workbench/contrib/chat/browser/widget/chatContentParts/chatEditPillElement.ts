@@ -41,7 +41,6 @@ const $ = dom.$;
  *   pill from data already provided by the agent host.
  */
 export class ChatEditPillElement extends Disposable {
-
 	readonly element: HTMLElement;
 	protected readonly pillElement: HTMLElement;
 	protected readonly statusIndicatorContainer: HTMLElement;
@@ -56,7 +55,9 @@ export class ChatEditPillElement extends Disposable {
 	private _tooltip: string | undefined;
 
 	private _uri: URI | undefined;
-	get uri(): URI | undefined { return this._uri; }
+	get uri(): URI | undefined {
+		return this._uri;
+	}
 
 	private _statusIconClasses: string[] = [];
 	private _pillIconClasses: string[] = [];
@@ -76,7 +77,7 @@ export class ChatEditPillElement extends Disposable {
 		@ILabelService protected readonly labelService: ILabelService,
 		@IModelService protected readonly modelService: IModelService,
 		@ILanguageService protected readonly languageService: ILanguageService,
-		@IHoverService protected readonly hoverService: IHoverService,
+		@IHoverService protected readonly hoverService: IHoverService
 	) {
 		super();
 
@@ -103,11 +104,13 @@ export class ChatEditPillElement extends Disposable {
 		this.element.append(toolIcon, row);
 
 		this._register(registerOpenEditorListeners(this.pillElement, opts => this._onDidClick.fire(opts)));
-		this._register(dom.addDisposableListener(this.pillElement, dom.EventType.CONTEXT_MENU, e => {
-			const event = new StandardMouseEvent(dom.getWindow(e), e);
-			dom.EventHelper.stop(e, true);
-			this._onDidContextMenu.fire(event);
-		}));
+		this._register(
+			dom.addDisposableListener(this.pillElement, dom.EventType.CONTEXT_MENU, e => {
+				const event = new StandardMouseEvent(dom.getWindow(e), e);
+				dom.EventHelper.stop(e, true);
+				this._onDidContextMenu.fire(event);
+			})
+		);
 	}
 
 	/**
@@ -202,7 +205,7 @@ export class ChatEditPillElement extends Disposable {
 				content: this._tooltip!,
 				style: HoverStyle.Pointer,
 				position: { hoverPosition: HoverPosition.BELOW },
-				persistence: { hideOnKeyDown: true },
+				persistence: { hideOnKeyDown: true }
 			}));
 		}
 	}

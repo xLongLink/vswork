@@ -18,12 +18,9 @@ import { StopWatch } from '../../../../base/common/stopwatch.js';
  * Makes sure the ITextMateTokenizationService is instantiated
  */
 class TextMateTokenizationInstantiator implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.textMateTokenizationInstantiator';
 
-	constructor(
-		@ITextMateTokenizationService _textMateTokenizationService: ITextMateTokenizationService
-	) { }
+	constructor(@ITextMateTokenizationService _textMateTokenizationService: ITextMateTokenizationService) {}
 }
 
 registerSingleton(ITextMateTokenizationService, TextMateTokenizationFeature, InstantiationType.Eager);

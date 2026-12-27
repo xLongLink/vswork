@@ -41,7 +41,6 @@ const NEW_SESSION_BUTTON_TARGET = 'sessions.newSession.button';
  * tour can be triggered on demand for testing.
  */
 export class NewSessionTourContribution extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'sessions.contrib.onboardingTours.newSessionTour';
 
 	/** Only nudge users who are still in their first few sessions. */
@@ -61,7 +60,7 @@ export class NewSessionTourContribution extends Disposable implements IWorkbench
 		@IOnboardingScenarioService private readonly onboardingScenarioService: IOnboardingScenarioService,
 		@ISessionsService private readonly sessionsService: ISessionsService,
 		@IStorageService storageService: IStorageService,
-		@IConfigurationService private readonly configurationService: IConfigurationService,
+		@IConfigurationService private readonly configurationService: IConfigurationService
 	) {
 		super();
 		this._usage = new AgentsWindowUsage(storageService);
@@ -114,20 +113,24 @@ export class NewSessionTourContribution extends Disposable implements IWorkbench
 
 		const pulse = new DisposableStore();
 		pulse.add(pulseOnboardingTarget(target));
-		pulse.add(addDisposableListener(target, EventType.CLICK, () => {
-			if (this._trigger.get()) {
-				return;
-			}
-			this._pulse.clear();
-			this._trigger.set(true, undefined);
-		}));
-		pulse.add(addDisposableListener(target, 'tap', () => {
-			if (this._trigger.get()) {
-				return;
-			}
-			this._pulse.clear();
-			this._trigger.set(true, undefined);
-		}));
+		pulse.add(
+			addDisposableListener(target, EventType.CLICK, () => {
+				if (this._trigger.get()) {
+					return;
+				}
+				this._pulse.clear();
+				this._trigger.set(true, undefined);
+			})
+		);
+		pulse.add(
+			addDisposableListener(target, 'tap', () => {
+				if (this._trigger.get()) {
+					return;
+				}
+				this._pulse.clear();
+				this._trigger.set(true, undefined);
+			})
+		);
 
 		this._pulse.value = pulse;
 	}

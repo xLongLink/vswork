@@ -33,27 +33,16 @@ export const standardLanguageDescriptions: LanguageDescription[] = [
 		diagnosticLanguage: DiagnosticLanguage.TypeScript,
 		languageIds: [languageIds.typescript, languageIds.typescriptreact],
 		configFilePattern: /^tsconfig(\..*)?\.json$/i,
-		standardFileExtensions: [
-			'ts',
-			'tsx',
-			'cts',
-			'mts'
-		],
-	}, {
+		standardFileExtensions: ['ts', 'tsx', 'cts', 'mts']
+	},
+	{
 		id: 'javascript',
 		diagnosticOwner: 'typescript',
 		diagnosticSource: 'ts',
 		diagnosticLanguage: DiagnosticLanguage.JavaScript,
 		languageIds: [languageIds.javascript, languageIds.javascriptreact],
 		configFilePattern: /^jsconfig(\..*)?\.json$/i,
-		standardFileExtensions: [
-			'js',
-			'jsx',
-			'cjs',
-			'mjs',
-			'es6',
-			'pac',
-		],
+		standardFileExtensions: ['js', 'jsx', 'cjs', 'mjs', 'es6', 'pac']
 	}
 ];
 

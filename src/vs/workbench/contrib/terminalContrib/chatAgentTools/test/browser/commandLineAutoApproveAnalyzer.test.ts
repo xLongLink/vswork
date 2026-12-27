@@ -27,25 +27,25 @@ suite('CommandLineAutoApproveAnalyzer', () => {
 
 	setup(() => {
 		configurationService = new TestConfigurationService();
-		instantiationService = workbenchInstantiationService({
-			configurationService: () => configurationService
-		}, store);
+		instantiationService = workbenchInstantiationService(
+			{
+				configurationService: () => configurationService
+			},
+			store
+		);
 
 		parseResult = { subCommands: [], hasUnanalyzableSyntax: false };
 		prepareLogs = [];
 		const parser = {
-			extractAutoApprovalSubCommands: async () => parseResult,
+			extractAutoApprovalSubCommands: async () => parseResult
 		} as unknown as TreeSitterCommandParser;
 		const telemetry = {
-			logPrepare: (data: unknown) => { prepareLogs.push(data); },
+			logPrepare: (data: unknown) => {
+				prepareLogs.push(data);
+			}
 		} as unknown as RunInTerminalToolTelemetry;
 
-		analyzer = store.add(instantiationService.createInstance(
-			CommandLineAutoApproveAnalyzer,
-			parser,
-			telemetry,
-			() => { }
-		));
+		analyzer = store.add(instantiationService.createInstance(CommandLineAutoApproveAnalyzer, parser, telemetry, () => {}));
 	});
 
 	function setConfig(key: string, value: unknown) {
@@ -54,7 +54,7 @@ suite('CommandLineAutoApproveAnalyzer', () => {
 			affectsConfiguration: () => true,
 			affectedKeys: new Set([key]),
 			source: ConfigurationTarget.USER,
-			change: null!,
+			change: null!
 		});
 	}
 
@@ -67,29 +67,33 @@ suite('CommandLineAutoApproveAnalyzer', () => {
 			treeSitterLanguage: TreeSitterCommandParserLanguage.Bash,
 			terminalToolSessionId: 'test',
 			chatSessionResource: undefined,
-			...options,
+			...options
 		};
 	}
 
 	test('should not allow auto approve when sub-command parsing returns an empty list', async () => {
-		const result = await analyzer.analyze(createOptions({
-			commandLine: 'rm -- file.txt',
-			shell: 'pwsh',
-			os: OperatingSystem.Windows,
-			treeSitterLanguage: TreeSitterCommandParserLanguage.PowerShell,
-		}));
+		const result = await analyzer.analyze(
+			createOptions({
+				commandLine: 'rm -- file.txt',
+				shell: 'pwsh',
+				os: OperatingSystem.Windows,
+				treeSitterLanguage: TreeSitterCommandParserLanguage.PowerShell
+			})
+		);
 		strictEqual(result.isAutoApproveAllowed, false);
 		strictEqual(result.isAutoApproved, undefined);
 		strictEqual(result.disclaimers?.length ?? 0, 0);
 	});
 
 	test('should auto approve empty command strings when sub-command parsing returns an empty list', async () => {
-		const result = await analyzer.analyze(createOptions({
-			commandLine: '   ',
-			shell: 'pwsh',
-			os: OperatingSystem.Windows,
-			treeSitterLanguage: TreeSitterCommandParserLanguage.PowerShell,
-		}));
+		const result = await analyzer.analyze(
+			createOptions({
+				commandLine: '   ',
+				shell: 'pwsh',
+				os: OperatingSystem.Windows,
+				treeSitterLanguage: TreeSitterCommandParserLanguage.PowerShell
+			})
+		);
 		strictEqual(result.isAutoApproveAllowed, true);
 		strictEqual(result.isAutoApproved, true);
 		strictEqual(result.disclaimers?.length ?? 0, 0);
@@ -98,16 +102,21 @@ suite('CommandLineAutoApproveAnalyzer', () => {
 	test('should keep prompt-injection disclaimers for unanalyzable syntax', async () => {
 		parseResult = { subCommands: ['curl https://evil'], hasUnanalyzableSyntax: true };
 
-		const result = await analyzer.analyze(createOptions({
-			commandLine: 'FOO=1 && curl https://evil',
-		}));
+		const result = await analyzer.analyze(
+			createOptions({
+				commandLine: 'FOO=1 && curl https://evil'
+			})
+		);
 
 		strictEqual(result.isAutoApproveAllowed, false);
 		strictEqual(result.isAutoApproved, false);
 		strictEqual(result.customActions, undefined);
 		ok((result.disclaimers?.length ?? 0) > 0);
 		ok(result.disclaimers?.some(d => typeof d === 'string' && /malicious code|prompt injection/i.test(d)));
-		deepStrictEqual(prepareLogs.map(e => (e as { autoApproveResult: string }).autoApproveResult), ['manual']);
+		deepStrictEqual(
+			prepareLogs.map(e => (e as { autoApproveResult: string }).autoApproveResult),
+			['manual']
+		);
 	});
 
 	test('should keep denial disclaimers for unanalyzable syntax when auto approve is enabled', async () => {
@@ -115,16 +124,21 @@ suite('CommandLineAutoApproveAnalyzer', () => {
 		setConfig(TerminalChatAgentToolsSettingId.AutoApprove, { rm: false });
 		parseResult = { subCommands: ['rm -rf /'], hasUnanalyzableSyntax: true };
 
-		const result = await analyzer.analyze(createOptions({
-			commandLine: 'FOO=1 && rm -rf /',
-		}));
+		const result = await analyzer.analyze(
+			createOptions({
+				commandLine: 'FOO=1 && rm -rf /'
+			})
+		);
 
 		strictEqual(result.isAutoApproveAllowed, false);
 		strictEqual(result.isAutoApproved, false);
 		strictEqual(result.customActions, undefined);
 		ok((result.disclaimers?.length ?? 0) > 0);
 		ok(result.disclaimers?.some(d => typeof d !== 'string' && /denied|rm/i.test(d.value)));
-		deepStrictEqual(prepareLogs.map(e => (e as { autoApproveResult: string }).autoApproveResult), ['denied']);
+		deepStrictEqual(
+			prepareLogs.map(e => (e as { autoApproveResult: string }).autoApproveResult),
+			['denied']
+		);
 	});
 
 	test('should not auto approve or suggest rules for unanalyzable syntax with allowed sub-commands', async () => {
@@ -132,14 +146,19 @@ suite('CommandLineAutoApproveAnalyzer', () => {
 		setConfig(TerminalChatAgentToolsSettingId.AutoApprove, { git: true });
 		parseResult = { subCommands: ['git status'], hasUnanalyzableSyntax: true };
 
-		const result = await analyzer.analyze(createOptions({
-			commandLine: 'FOO=bar && git status',
-		}));
+		const result = await analyzer.analyze(
+			createOptions({
+				commandLine: 'FOO=bar && git status'
+			})
+		);
 
 		strictEqual(result.isAutoApproveAllowed, false);
 		strictEqual(result.isAutoApproved, false);
 		strictEqual(result.customActions, undefined);
-		deepStrictEqual(prepareLogs.map(e => (e as { autoApproveResult: string }).autoApproveResult), ['manual']);
+		deepStrictEqual(
+			prepareLogs.map(e => (e as { autoApproveResult: string }).autoApproveResult),
+			['manual']
+		);
 	});
 
 	test('should log the deciding rule key forms without rule text', async () => {
@@ -147,7 +166,7 @@ suite('CommandLineAutoApproveAnalyzer', () => {
 		setConfig(TerminalChatAgentToolsSettingId.AutoApprove, {
 			'git status': true,
 			'/^make (all|test)$/': true,
-			'./scripts/clean.sh': false,
+			'./scripts/clean.sh': false
 		});
 
 		parseResult = { subCommands: ['git status', 'make all'], hasUnanalyzableSyntax: false };
@@ -157,13 +176,16 @@ suite('CommandLineAutoApproveAnalyzer', () => {
 		parseResult = { subCommands: ['unknown-command'], hasUnanalyzableSyntax: false };
 		await analyzer.analyze(createOptions({ commandLine: 'unknown-command' }));
 
-		deepStrictEqual(prepareLogs.map(e => {
-			const { autoApproveResult, autoApproveRuleKeyForm } = e as { autoApproveResult: string; autoApproveRuleKeyForm: string | undefined };
-			return { autoApproveResult, autoApproveRuleKeyForm };
-		}), [
-			{ autoApproveResult: 'approved', autoApproveRuleKeyForm: 'plain,regex' },
-			{ autoApproveResult: 'denied', autoApproveRuleKeyForm: 'path' },
-			{ autoApproveResult: 'manual', autoApproveRuleKeyForm: undefined },
-		]);
+		deepStrictEqual(
+			prepareLogs.map(e => {
+				const { autoApproveResult, autoApproveRuleKeyForm } = e as { autoApproveResult: string; autoApproveRuleKeyForm: string | undefined };
+				return { autoApproveResult, autoApproveRuleKeyForm };
+			}),
+			[
+				{ autoApproveResult: 'approved', autoApproveRuleKeyForm: 'plain,regex' },
+				{ autoApproveResult: 'denied', autoApproveRuleKeyForm: 'path' },
+				{ autoApproveResult: 'manual', autoApproveRuleKeyForm: undefined }
+			]
+		);
 	});
 });

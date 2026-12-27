@@ -10,13 +10,26 @@ import { CancellationTokenSource } from '../../../../../base/common/cancellation
 import { equalsIfDefined, thisEqualsC } from '../../../../../base/common/equals.js';
 import { Disposable, DisposableStore, IDisposable, MutableDisposable, toDisposable } from '../../../../../base/common/lifecycle.js';
 import { cloneAndChange } from '../../../../../base/common/objects.js';
-import { derived, IObservable, IObservableWithChange, ITransaction, observableValue, recordChangesLazy, runOnChange, transaction } from '../../../../../base/common/observable.js';
+import {
+	derived,
+	IObservable,
+	IObservableWithChange,
+	ITransaction,
+	observableValue,
+	recordChangesLazy,
+	runOnChange,
+	transaction
+} from '../../../../../base/common/observable.js';
 // eslint-disable-next-line local/code-no-deep-import-of-internal
 import { observableReducerSettable } from '../../../../../base/common/observableInternal/experimental/reducer.js';
 import { isDefined, isObject } from '../../../../../base/common/types.js';
 import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
 import { IContextKeyService } from '../../../../../platform/contextkey/common/contextkey.js';
-import { DataChannelForwardingTelemetryService, forwardToChannelIf, isCopilotLikeExtension } from '../../../../../platform/dataChannel/browser/forwardingTelemetryService.js';
+import {
+	DataChannelForwardingTelemetryService,
+	forwardToChannelIf,
+	isCopilotLikeExtension
+} from '../../../../../platform/dataChannel/browser/forwardingTelemetryService.js';
 import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
 import { ILogService } from '../../../../../platform/log/common/log.js';
 import { observableConfigValue } from '../../../../../platform/observable/common/platformObservableUtils.js';
@@ -52,15 +65,17 @@ export class InlineCompletionsSource extends Disposable {
 	private readonly _state = observableReducerSettable(this, {
 		initial: () => ({
 			inlineCompletions: InlineCompletionsState.createEmpty(),
-			suggestWidgetInlineCompletions: InlineCompletionsState.createEmpty(),
+			suggestWidgetInlineCompletions: InlineCompletionsState.createEmpty()
 		}),
-		disposeFinal: (values) => {
+		disposeFinal: values => {
 			values.inlineCompletions.dispose();
 			values.suggestWidgetInlineCompletions.dispose();
 		},
 		changeTracker: recordChangesLazy(() => ({ versionId: this._versionId })),
 		update: (reader, previousValue, changes) => {
-			const edit = StringEdit.compose(changes.changes.map(c => c.change ? offsetEditFromContentChanges(c.change.changes) : StringEdit.empty).filter(isDefined));
+			const edit = StringEdit.compose(
+				changes.changes.map(c => (c.change ? offsetEditFromContentChanges(c.change.changes) : StringEdit.empty)).filter(isDefined)
+			);
 
 			if (edit.isEmpty()) {
 				return previousValue;
@@ -68,7 +83,7 @@ export class InlineCompletionsSource extends Disposable {
 			try {
 				return {
 					inlineCompletions: previousValue.inlineCompletions.createStateWithAppliedEdit(edit, this._textModel),
-					suggestWidgetInlineCompletions: previousValue.suggestWidgetInlineCompletions.createStateWithAppliedEdit(edit, this._textModel),
+					suggestWidgetInlineCompletions: previousValue.suggestWidgetInlineCompletions.createStateWithAppliedEdit(edit, this._textModel)
 				};
 			} finally {
 				previousValue.inlineCompletions.dispose();
@@ -96,18 +111,27 @@ export class InlineCompletionsSource extends Disposable {
 		@IConfigurationService private readonly _configurationService: IConfigurationService,
 		@IInstantiationService private readonly _instantiationService: IInstantiationService,
 		@IContextKeyService private readonly _contextKeyService: IContextKeyService,
-		@ITextModelService private readonly _textModelService: ITextModelService,
+		@ITextModelService private readonly _textModelService: ITextModelService
 	) {
 		super();
 		this._dataChannelTelemetryService = this._instantiationService.createInstance(DataChannelForwardingTelemetryService);
-		this._loggingEnabled = observableConfigValue('editor.inlineSuggest.logFetch', false, this._configurationService).recomputeInitiallyAndOnChange(this._store);
-		this._sendRequestData = observableConfigValue('editor.inlineSuggest.emptyResponseInformation', true, this._configurationService).recomputeInitiallyAndOnChange(this._store);
-		this._structuredFetchLogger = this._register(this._instantiationService.createInstance(StructuredLogger.cast<
-			{ kind: 'start'; requestId: number; context: unknown } & IRecordableEditorLogEntry
-			| { kind: 'end'; error: unknown; durationMs: number; result: unknown; requestId: number } & IRecordableLogEntry
-		>(),
-			'editor.inlineSuggest.logFetch.commandId'
-		));
+		this._loggingEnabled = observableConfigValue('editor.inlineSuggest.logFetch', false, this._configurationService).recomputeInitiallyAndOnChange(
+			this._store
+		);
+		this._sendRequestData = observableConfigValue(
+			'editor.inlineSuggest.emptyResponseInformation',
+			true,
+			this._configurationService
+		).recomputeInitiallyAndOnChange(this._store);
+		this._structuredFetchLogger = this._register(
+			this._instantiationService.createInstance(
+				StructuredLogger.cast<
+					| ({ kind: 'start'; requestId: number; context: unknown } & IRecordableEditorLogEntry)
+					| ({ kind: 'end'; error: unknown; durationMs: number; result: unknown; requestId: number } & IRecordableLogEntry)
+				>(),
+				'editor.inlineSuggest.logFetch.commandId'
+			)
+		);
 
 		this._renameProcessor = this._store.add(this._instantiationService.createInstance(RenameSymbolProcessor));
 
@@ -115,11 +139,13 @@ export class InlineCompletionsSource extends Disposable {
 
 		if (completionsEnablementSetting) {
 			this._updateCompletionsEnablement(completionsEnablementSetting);
-			this._register(this._configurationService.onDidChangeConfiguration(e => {
-				if (e.affectsConfiguration(completionsEnablementSetting)) {
-					this._updateCompletionsEnablement(completionsEnablementSetting);
-				}
-			}));
+			this._register(
+				this._configurationService.onDidChangeConfiguration(e => {
+					if (e.affectsConfiguration(completionsEnablementSetting)) {
+						this._updateCompletionsEnablement(completionsEnablementSetting);
+					}
+				})
+			);
 		}
 
 		this._state.recomputeInitiallyAndOnChange(this._store);
@@ -140,9 +166,18 @@ export class InlineCompletionsSource extends Disposable {
 		return undefined; // always constant
 	});
 
-	private _log(entry:
-		{ sourceId: string; kind: 'start'; requestId: number; context: unknown; provider: string | undefined } & IRecordableEditorLogEntry
-		| { sourceId: string; kind: 'end'; error: unknown; durationMs: number; result: unknown; requestId: number; didAllProvidersReturn: boolean } & IRecordableLogEntry
+	private _log(
+		entry:
+			| ({ sourceId: string; kind: 'start'; requestId: number; context: unknown; provider: string | undefined } & IRecordableEditorLogEntry)
+			| ({
+					sourceId: string;
+					kind: 'end';
+					error: unknown;
+					durationMs: number;
+					result: unknown;
+					requestId: number;
+					didAllProvidersReturn: boolean;
+			  } & IRecordableLogEntry)
 	) {
 		if (this._loggingEnabled.get()) {
 			this._logService.info(formatRecordableLogEntry(entry));
@@ -195,13 +230,13 @@ export class InlineCompletionsSource extends Disposable {
 			const inlineSuggestionsProviders = providers.filter(p => p.providerId);
 			const requestResponseInfo = new RequestResponseData(context, requestInfo, inlineSuggestionsProviders);
 
-
 			try {
 				const recommendedDebounceValue = this._debounceValue.get(this._textModel);
-				const debounceValue = findLastMax(
-					providers.map(p => p.debounceDelayMs),
-					compareUndefinedSmallest(numberComparator)
-				) ?? recommendedDebounceValue;
+				const debounceValue =
+					findLastMax(
+						providers.map(p => p.debounceDelayMs),
+						compareUndefinedSmallest(numberComparator)
+					) ?? recommendedDebounceValue;
 
 				// Debounce in any case if update is ongoing
 				const shouldDebounce = updateOngoing || (withDebounce && context.triggerKind === InlineCompletionTriggerKind.Automatic);
@@ -225,12 +260,19 @@ export class InlineCompletionsSource extends Disposable {
 						modelVersion: this._textModel.getVersionId(),
 						context: { triggerKind: context.triggerKind, suggestInfo: context.selectedSuggestionInfo ? true : undefined },
 						time: Date.now(),
-						provider: providersLabel,
+						provider: providersLabel
 					});
 				}
 
 				const startTime = new Date();
-				const providerResult = provideInlineCompletions(providers, this._cursorPosition.get(), this._textModel, context, requestInfo, this._languageConfigurationService);
+				const providerResult = provideInlineCompletions(
+					providers,
+					this._cursorPosition.get(),
+					this._textModel,
+					context,
+					requestInfo,
+					this._languageConfigurationService
+				);
 
 				runWhenCancelled(source.token, () => providerResult.cancelAndDispose({ kind: 'tokenCancellation' }));
 
@@ -298,9 +340,11 @@ export class InlineCompletionsSource extends Disposable {
 
 				providerSuggestions.forEach(s => s.addPerformanceMarker('providersResolved'));
 
-				const suggestions: InlineSuggestionItem[] = await Promise.all(providerSuggestions.map(async s => {
-					return this._renameProcessor.proposeRenameRefactoring(this._textModel, s, context);
-				}));
+				const suggestions: InlineSuggestionItem[] = await Promise.all(
+					providerSuggestions.map(async s => {
+						return this._renameProcessor.proposeRenameRefactoring(this._textModel, s, context);
+					})
+				);
 
 				suggestions.forEach(s => s.addPerformanceMarker('renameProcessed'));
 
@@ -312,47 +356,58 @@ export class InlineCompletionsSource extends Disposable {
 					if (source.token.isCancellationRequested || this._store.isDisposed || this._textModel.getVersionId() !== request.versionId) {
 						error = 'canceled';
 					}
-					const result = suggestions.map(c => {
-						const comp = c.getSourceCompletion();
-						if (comp.doNotLog) {
-							return undefined;
-						}
-						const obj = {
-							insertText: comp.insertText,
-							range: comp.range,
-							additionalTextEdits: comp.additionalTextEdits,
-							uri: comp.uri,
-							command: comp.command,
-							gutterMenuLinkAction: comp.gutterMenuLinkAction,
-							shownCommand: comp.shownCommand,
-							completeBracketPairs: comp.completeBracketPairs,
-							isInlineEdit: comp.isInlineEdit,
-							showInlineEditMenu: comp.showInlineEditMenu,
-							showRange: comp.showRange,
-							warning: comp.warning,
-							hint: comp.hint,
-							supportsRename: comp.supportsRename,
-							correlationId: comp.correlationId,
-							jumpToPosition: comp.jumpToPosition,
-						};
-						return {
-							...(cloneAndChange(obj, v => {
-								if (Range.isIRange(v)) {
-									return Range.lift(v).toString();
-								}
-								if (Position.isIPosition(v)) {
-									return Position.lift(v).toString();
-								}
-								if (Command.is(v)) {
-									return { $commandId: v.id };
-								}
-								return v;
-							}) as object),
-							$providerId: c.source.provider.providerId?.toString(),
-						};
-					}).filter(result => result !== undefined);
+					const result = suggestions
+						.map(c => {
+							const comp = c.getSourceCompletion();
+							if (comp.doNotLog) {
+								return undefined;
+							}
+							const obj = {
+								insertText: comp.insertText,
+								range: comp.range,
+								additionalTextEdits: comp.additionalTextEdits,
+								uri: comp.uri,
+								command: comp.command,
+								gutterMenuLinkAction: comp.gutterMenuLinkAction,
+								shownCommand: comp.shownCommand,
+								completeBracketPairs: comp.completeBracketPairs,
+								isInlineEdit: comp.isInlineEdit,
+								showInlineEditMenu: comp.showInlineEditMenu,
+								showRange: comp.showRange,
+								warning: comp.warning,
+								hint: comp.hint,
+								supportsRename: comp.supportsRename,
+								correlationId: comp.correlationId,
+								jumpToPosition: comp.jumpToPosition
+							};
+							return {
+								...(cloneAndChange(obj, v => {
+									if (Range.isIRange(v)) {
+										return Range.lift(v).toString();
+									}
+									if (Position.isIPosition(v)) {
+										return Position.lift(v).toString();
+									}
+									if (Command.is(v)) {
+										return { $commandId: v.id };
+									}
+									return v;
+								}) as object),
+								$providerId: c.source.provider.providerId?.toString()
+							};
+						})
+						.filter(result => result !== undefined);
 
-					this._log({ sourceId: 'InlineCompletions.fetch', kind: 'end', requestId, durationMs: (Date.now() - startTime.getTime()), error, result, time: Date.now(), didAllProvidersReturn });
+					this._log({
+						sourceId: 'InlineCompletions.fetch',
+						kind: 'end',
+						requestId,
+						durationMs: Date.now() - startTime.getTime(),
+						error,
+						result,
+						time: Date.now(),
+						didAllProvidersReturn
+					});
 				}
 
 				requestResponseInfo.setRequestUuid(providerResult.contextWithUuid.requestUuid);
@@ -377,14 +432,21 @@ export class InlineCompletionsSource extends Disposable {
 
 				suggestions.forEach(s => s.addPerformanceMarker('minShowDelayPassed'));
 
-				if (source.token.isCancellationRequested || this._store.isDisposed || this._textModel.getVersionId() !== request.versionId
-					|| userJumpedToActiveCompletion.get()  /* In the meantime the user showed interest for the active completion so dont hide it */) {
-					const notShownReason =
-						source.token.isCancellationRequested ? 'canceled:afterMinShowDelay' :
-							this._store.isDisposed ? 'canceled:disposed' :
-								this._textModel.getVersionId() !== request.versionId ? 'canceled:documentChanged' :
-									userJumpedToActiveCompletion.get() ? 'canceled:userJumped' :
-										'unknown';
+				if (
+					source.token.isCancellationRequested ||
+					this._store.isDisposed ||
+					this._textModel.getVersionId() !== request.versionId ||
+					userJumpedToActiveCompletion.get() /* In the meantime the user showed interest for the active completion so dont hide it */
+				) {
+					const notShownReason = source.token.isCancellationRequested
+						? 'canceled:afterMinShowDelay'
+						: this._store.isDisposed
+							? 'canceled:disposed'
+							: this._textModel.getVersionId() !== request.versionId
+								? 'canceled:documentChanged'
+								: userJumpedToActiveCompletion.get()
+									? 'canceled:userJumped'
+									: 'unknown';
 					suggestions.forEach(s => s.setNotShownReasonIfNotSet(notShownReason));
 					return false;
 				}
@@ -399,15 +461,33 @@ export class InlineCompletionsSource extends Disposable {
 					const v = this._state.get();
 
 					if (context.selectedSuggestionInfo) {
-						this._state.set({
-							inlineCompletions: InlineCompletionsState.createEmpty(),
-							suggestWidgetInlineCompletions: v.suggestWidgetInlineCompletions.createStateWithAppliedResults(suggestions, request, this._textModel, cursorPosition, activeInlineCompletion),
-						}, tx);
+						this._state.set(
+							{
+								inlineCompletions: InlineCompletionsState.createEmpty(),
+								suggestWidgetInlineCompletions: v.suggestWidgetInlineCompletions.createStateWithAppliedResults(
+									suggestions,
+									request,
+									this._textModel,
+									cursorPosition,
+									activeInlineCompletion
+								)
+							},
+							tx
+						);
 					} else {
-						this._state.set({
-							inlineCompletions: v.inlineCompletions.createStateWithAppliedResults(suggestions, request, this._textModel, cursorPosition, activeInlineCompletion),
-							suggestWidgetInlineCompletions: InlineCompletionsState.createEmpty(),
-						}, tx);
+						this._state.set(
+							{
+								inlineCompletions: v.inlineCompletions.createStateWithAppliedResults(
+									suggestions,
+									request,
+									this._textModel,
+									cursorPosition,
+									activeInlineCompletion
+								),
+								suggestWidgetInlineCompletions: InlineCompletionsState.createEmpty()
+							},
+							tx
+						);
 					}
 
 					v.inlineCompletions.dispose();
@@ -434,10 +514,13 @@ export class InlineCompletionsSource extends Disposable {
 		}
 		this._updateOperation.clear();
 		const v = this._state.get();
-		this._state.set({
-			inlineCompletions: InlineCompletionsState.createEmpty(),
-			suggestWidgetInlineCompletions: InlineCompletionsState.createEmpty()
-		}, tx);
+		this._state.set(
+			{
+				inlineCompletions: InlineCompletionsState.createEmpty(),
+				suggestWidgetInlineCompletions: InlineCompletionsState.createEmpty()
+			},
+			tx
+		);
 		v.inlineCompletions.dispose();
 		v.suggestWidgetInlineCompletions.dispose();
 	}
@@ -453,10 +536,13 @@ export class InlineCompletionsSource extends Disposable {
 			if (!inlineCompletions || (suggestWidgetInlineCompletions.request?.versionId ?? -1) > (inlineCompletions.request?.versionId ?? -1)) {
 				inlineCompletions?.dispose();
 				const s = this._state.get();
-				this._state.set({
-					inlineCompletions: suggestWidgetInlineCompletions.clone(),
-					suggestWidgetInlineCompletions: InlineCompletionsState.createEmpty(),
-				}, tx);
+				this._state.set(
+					{
+						inlineCompletions: suggestWidgetInlineCompletions.clone(),
+						suggestWidgetInlineCompletions: InlineCompletionsState.createEmpty()
+					},
+					tx
+				);
 				s.inlineCompletions.dispose();
 				s.suggestWidgetInlineCompletions.dispose();
 			}
@@ -470,17 +556,18 @@ export class InlineCompletionsSource extends Disposable {
 	 */
 	public seedWithCompletion(item: InlineSuggestionItem, tx: ITransaction): void {
 		const s = this._state.get();
-		this._state.set({
-			inlineCompletions: new InlineCompletionsState([item], undefined),
-			suggestWidgetInlineCompletions: InlineCompletionsState.createEmpty(),
-		}, tx);
+		this._state.set(
+			{
+				inlineCompletions: new InlineCompletionsState([item], undefined),
+				suggestWidgetInlineCompletions: InlineCompletionsState.createEmpty()
+			},
+			tx
+		);
 		s.inlineCompletions.dispose();
 		s.suggestWidgetInlineCompletions.dispose();
 	}
 
-	private _sendInlineCompletionsRequestTelemetry(
-		requestResponseInfo: RequestResponseData
-	): void {
+	private _sendInlineCompletionsRequestTelemetry(requestResponseInfo: RequestResponseData): void {
 		if (!this._sendRequestData.get() && !this._contextKeyService.getContextKeyValue<boolean>('isRunningUnificationExperiment')) {
 			return;
 		}
@@ -488,7 +575,6 @@ export class InlineCompletionsSource extends Disposable {
 		if (requestResponseInfo.requestUuid === undefined || requestResponseInfo.hasProducedSuggestion) {
 			return;
 		}
-
 
 		if (!isCompletionsEnabledFromObject(this._completionsEnabled, this._textModel.getLanguageId())) {
 			return;
@@ -513,7 +599,10 @@ export class InlineCompletionsSource extends Disposable {
 			typingIntervalCharacterCount: requestResponseInfo.requestInfo.typingIntervalCharacterCount,
 			languageId: requestResponseInfo.requestInfo.languageId,
 			selectedSuggestionInfo: !!requestResponseInfo.context.selectedSuggestionInfo,
-			availableProviders: requestResponseInfo.providers.map(p => p.providerId?.toString()).filter(isDefined).join(','),
+			availableProviders: requestResponseInfo.providers
+				.map(p => p.providerId?.toString())
+				.filter(isDefined)
+				.join(','),
 			...forwardToChannelIf(requestResponseInfo.providers.some(p => isCopilotLikeExtension(p.providerId?.extensionId))),
 			timeUntilProviderRequest: undefined,
 			timeUntilProviderResponse: undefined,
@@ -548,7 +637,7 @@ export class InlineCompletionsSource extends Disposable {
 			renameDroppedOtherEdits: undefined,
 			renameDroppedRenameEdits: undefined,
 			performanceMarkers: undefined,
-			editKind: undefined,
+			editKind: undefined
 		};
 
 		sendInlineCompletionsEndOfLifeTelemetry(this._dataChannelTelemetryService, emptyEndOfLifeEvent);
@@ -570,17 +659,17 @@ class UpdateRequest {
 		public readonly position: Position,
 		public readonly context: InlineCompletionContextWithoutUuid,
 		public readonly versionId: number,
-		public readonly providers: Set<InlineCompletionsProvider>,
-	) {
-	}
+		public readonly providers: Set<InlineCompletionsProvider>
+	) {}
 
 	public satisfies(other: UpdateRequest): boolean {
-		return this.position.equals(other.position)
-			&& equalsIfDefined(this.context.selectedSuggestionInfo, other.context.selectedSuggestionInfo, thisEqualsC())
-			&& (other.context.triggerKind === InlineCompletionTriggerKind.Automatic
-				|| this.context.triggerKind === InlineCompletionTriggerKind.Explicit)
-			&& this.versionId === other.versionId
-			&& isSubset(other.providers, this.providers);
+		return (
+			this.position.equals(other.position) &&
+			equalsIfDefined(this.context.selectedSuggestionInfo, other.context.selectedSuggestionInfo, thisEqualsC()) &&
+			(other.context.triggerKind === InlineCompletionTriggerKind.Automatic || this.context.triggerKind === InlineCompletionTriggerKind.Explicit) &&
+			this.versionId === other.versionId &&
+			isSubset(other.providers, this.providers)
+		);
 	}
 
 	public get isExplicitRequest() {
@@ -596,8 +685,8 @@ class RequestResponseData {
 	constructor(
 		public readonly context: InlineCompletionContextWithoutUuid,
 		public readonly requestInfo: InlineSuggestRequestInfo,
-		public readonly providers: InlineCompletionsProvider[],
-	) { }
+		public readonly providers: InlineCompletionsProvider[]
+	) {}
 
 	setRequestUuid(uuid: string) {
 		this.requestUuid = uuid;
@@ -620,9 +709,8 @@ class UpdateOperation implements IDisposable {
 	constructor(
 		public readonly request: UpdateRequest,
 		public readonly cancellationTokenSource: CancellationTokenSource,
-		public readonly promise: Promise<boolean>,
-	) {
-	}
+		public readonly promise: Promise<boolean>
+	) {}
 
 	dispose() {
 		this.cancellationTokenSource.cancel();
@@ -636,7 +724,7 @@ export class InlineCompletionsState extends Disposable {
 
 	constructor(
 		public readonly inlineCompletions: readonly InlineSuggestionItem[],
-		public readonly request: UpdateRequest | undefined,
+		public readonly request: UpdateRequest | undefined
 	) {
 		super();
 
@@ -663,13 +751,19 @@ export class InlineCompletionsState extends Disposable {
 
 	/**
 	 * Applies the edit on the state.
-	*/
+	 */
 	public createStateWithAppliedEdit(edit: StringEdit, textModel: ITextModel): InlineCompletionsState {
 		const newInlineCompletions = this.inlineCompletions.map(i => i.withEdit(edit, textModel)).filter(isDefined);
 		return new InlineCompletionsState(newInlineCompletions, this.request);
 	}
 
-	public createStateWithAppliedResults(updatedSuggestions: InlineSuggestionItem[], request: UpdateRequest, textModel: ITextModel, cursorPosition: Position, itemIdToPreserveAtTop: InlineSuggestionIdentity | undefined): InlineCompletionsState {
+	public createStateWithAppliedResults(
+		updatedSuggestions: InlineSuggestionItem[],
+		request: UpdateRequest,
+		textModel: ITextModel,
+		cursorPosition: Position,
+		itemIdToPreserveAtTop: InlineSuggestionIdentity | undefined
+	): InlineCompletionsState {
 		let itemToPreserve: InlineSuggestionItem | undefined = undefined;
 		if (itemIdToPreserveAtTop) {
 			const itemToPreserveCandidate = this._findById(itemIdToPreserveAtTop);
@@ -686,10 +780,10 @@ export class InlineCompletionsState extends Disposable {
 		}
 
 		const preferInlineCompletions = itemToPreserve
-			// itemToPreserve has precedence
-			? !itemToPreserve.isInlineEdit
-			// Otherwise: prefer inline completion if there is a visible one
-			: updatedSuggestions.some(i => !i.isInlineEdit && i.isVisible(textModel, cursorPosition));
+			? // itemToPreserve has precedence
+				!itemToPreserve.isInlineEdit
+			: // Otherwise: prefer inline completion if there is a visible one
+				updatedSuggestions.some(i => !i.isInlineEdit && i.isVisible(textModel, cursorPosition));
 
 		let updatedItems: InlineSuggestionItem[] = [];
 		for (const i of updatedSuggestions) {
@@ -698,7 +792,11 @@ export class InlineCompletionsState extends Disposable {
 			if (oldItem && oldItem !== i) {
 				item = i.withIdentity(oldItem.identity);
 				i.setIsPreceeded(oldItem);
-				oldItem.setEndOfLifeReason({ kind: InlineCompletionEndOfLifeReasonKind.Ignored, userTypingDisagreed: false, supersededBy: i.getSourceCompletion() });
+				oldItem.setEndOfLifeReason({
+					kind: InlineCompletionEndOfLifeReasonKind.Ignored,
+					userTypingDisagreed: false,
+					supersededBy: i.getSourceCompletion()
+				});
 			} else {
 				item = i;
 			}

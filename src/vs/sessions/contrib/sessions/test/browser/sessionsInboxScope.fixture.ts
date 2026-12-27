@@ -16,11 +16,20 @@ import { IUriIdentityService } from '../../../../../platform/uriIdentity/common/
 import { SessionsInboxScope } from '../../../../../workbench/contrib/sessions/browser/views/sessionsInboxScope.js';
 import { getInboxWorkspaceFilter, SessionsListFilters } from '../../../../../workbench/contrib/sessions/browser/views/sessionsListFilters.js';
 import { buildTestSession } from '../../../../../workbench/contrib/sessions/test/common/testSessionBuilder.js';
-import { ComponentFixtureContext, createEditorServices, defineComponentFixture, defineThemedFixtureGroup, registerWorkbenchServices } from '../../../../../workbench/test/browser/componentFixtures/fixtureUtils.js';
+import {
+	ComponentFixtureContext,
+	createEditorServices,
+	defineComponentFixture,
+	defineThemedFixtureGroup,
+	registerWorkbenchServices
+} from '../../../../../workbench/test/browser/componentFixtures/fixtureUtils.js';
 import { TestLayoutService } from '../../../../../workbench/test/browser/workbenchTestServices.js';
 import '../../../../../workbench/contrib/sessions/browser/media/sessionsViewPane.css';
 
-function renderScope({ container, disposableStore, theme }: ComponentFixtureContext, options: { selected?: boolean; disconnected?: boolean; unavailable?: boolean; width?: number; picker?: 'workspace' | 'environment' } = {}): void {
+function renderScope(
+	{ container, disposableStore, theme }: ComponentFixtureContext,
+	options: { selected?: boolean; disconnected?: boolean; unavailable?: boolean; width?: number; picker?: 'workspace' | 'environment' } = {}
+): void {
 	const width = options.width ?? 340;
 	const canvasWidth = options.picker ? 960 : width;
 	container.style.width = `${canvasWidth}px`;
@@ -38,18 +47,26 @@ function renderScope({ container, disposableStore, theme }: ComponentFixtureCont
 			reg.defineInstance(IUriIdentityService, upcastPartial<IUriIdentityService>({ extUri: extUriBiasedIgnorePathCase }));
 			reg.define(IContextViewService, ContextViewService);
 			reg.define(IActionWidgetService, ActionWidgetService);
-			reg.defineInstance(ILayoutService, new class extends TestLayoutService {
-				override mainContainer = container;
-				override activeContainer = container;
-				override containers = [container];
-				override mainContainerDimension = { width: canvasWidth, height: 400 };
-				override activeContainerDimension = this.mainContainerDimension;
-				override getContainer() { return container; }
-			}());
-		},
+			reg.defineInstance(
+				ILayoutService,
+				new (class extends TestLayoutService {
+					override mainContainer = container;
+					override activeContainer = container;
+					override containers = [container];
+					override mainContainerDimension = { width: canvasWidth, height: 400 };
+					override activeContainerDimension = this.mainContainerDimension;
+					override getContainer() {
+						return container;
+					}
+				})()
+			);
+		}
 	});
 	const session = buildTestSession({
-		id: 'workspace', title: 'Review navigation', workspace: 'agent-host-protocol-and-workbench-navigation', environment: 'ssh:work',
+		id: 'workspace',
+		title: 'Review navigation',
+		workspace: 'agent-host-protocol-and-workbench-navigation',
+		environment: 'ssh:work'
 	}).session;
 	const environment = { id: 'ssh:work', label: 'Development Workstation', isConnected: constObservable(!options.disconnected) };
 	const filters = disposableStore.add(instantiationService.createInstance(SessionsListFilters));
@@ -57,19 +74,45 @@ function renderScope({ container, disposableStore, theme }: ComponentFixtureCont
 		filters.setInboxEnvironment(environment);
 		filters.setInboxWorkspace(getInboxWorkspaceFilter(session));
 	}
-	const scope = disposableStore.add(instantiationService.createInstance(SessionsInboxScope, pane, filters,
-		constObservable(options.unavailable ? [] : [session]), constObservable(options.unavailable ? [] : [environment]), constObservable(new Set<string>()), constObservable(true), constObservable([]), constObservable(false)));
+	const scope = disposableStore.add(
+		instantiationService.createInstance(
+			SessionsInboxScope,
+			pane,
+			filters,
+			constObservable(options.unavailable ? [] : [session]),
+			constObservable(options.unavailable ? [] : [environment]),
+			constObservable(new Set<string>()),
+			constObservable(true),
+			constObservable([]),
+			constObservable(false)
+		)
+	);
 	if (options.picker) {
 		scope.element.querySelector<HTMLElement>(`.${options.picker}-picker .action-label`)!.click();
 	}
 }
 
-export default defineThemedFixtureGroup({ path: 'sessions/' }, {
-	All: defineComponentFixture({ render: context => renderScope(context), additionalThemes: ['darkHighContrast', 'lightHighContrast'] }),
-	Selected: defineComponentFixture({ render: context => renderScope(context, { selected: true }), additionalThemes: ['darkHighContrast', 'lightHighContrast'] }),
-	Disconnected: defineComponentFixture({ render: context => renderScope(context, { selected: true, disconnected: true }) }),
-	Unavailable: defineComponentFixture({ render: context => renderScope(context, { selected: true, unavailable: true }) }),
-	Narrow: defineComponentFixture({ render: context => renderScope(context, { selected: true, width: 220 }), additionalThemes: ['darkHighContrast', 'lightHighContrast'] }),
-	WorkspaceDropdown: defineComponentFixture({ render: context => renderScope(context, { selected: true, width: 480, picker: 'workspace' }), additionalThemes: ['darkHighContrast', 'lightHighContrast'] }),
-	EnvironmentDropdown: defineComponentFixture({ render: context => renderScope(context, { selected: true, picker: 'environment' }), additionalThemes: ['darkHighContrast', 'lightHighContrast'] }),
-});
+export default defineThemedFixtureGroup(
+	{ path: 'sessions/' },
+	{
+		All: defineComponentFixture({ render: context => renderScope(context), additionalThemes: ['darkHighContrast', 'lightHighContrast'] }),
+		Selected: defineComponentFixture({
+			render: context => renderScope(context, { selected: true }),
+			additionalThemes: ['darkHighContrast', 'lightHighContrast']
+		}),
+		Disconnected: defineComponentFixture({ render: context => renderScope(context, { selected: true, disconnected: true }) }),
+		Unavailable: defineComponentFixture({ render: context => renderScope(context, { selected: true, unavailable: true }) }),
+		Narrow: defineComponentFixture({
+			render: context => renderScope(context, { selected: true, width: 220 }),
+			additionalThemes: ['darkHighContrast', 'lightHighContrast']
+		}),
+		WorkspaceDropdown: defineComponentFixture({
+			render: context => renderScope(context, { selected: true, width: 480, picker: 'workspace' }),
+			additionalThemes: ['darkHighContrast', 'lightHighContrast']
+		}),
+		EnvironmentDropdown: defineComponentFixture({
+			render: context => renderScope(context, { selected: true, picker: 'environment' }),
+			additionalThemes: ['darkHighContrast', 'lightHighContrast']
+		})
+	}
+);

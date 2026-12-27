@@ -31,14 +31,18 @@ async function main(): Promise<void> {
 					client.applyEdits([{ kind: 'stringEdits', path: [], stringEdits: ordered }]);
 				}
 			},
-			reportSize: height => client.reportSize(height),
-		},
+			reportSize: height => client.reportSize(height)
+		}
 	});
 
-	window.addEventListener('pagehide', () => {
-		editor.dispose();
-		client.dispose();
-	}, { once: true });
+	window.addEventListener(
+		'pagehide',
+		() => {
+			editor.dispose();
+			client.dispose();
+		},
+		{ once: true }
+	);
 
 	await editor.ready;
 }

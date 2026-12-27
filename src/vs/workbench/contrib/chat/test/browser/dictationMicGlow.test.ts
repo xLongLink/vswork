@@ -16,11 +16,11 @@ suite('DictationMicGlow', () => {
 		assert.deepStrictEqual(
 			{
 				ready: states.map(state => getDictationMicGlowPhase(state, false)),
-				preparing: states.map(state => getDictationMicGlowPhase(state, true)),
+				preparing: states.map(state => getDictationMicGlowPhase(state, true))
 			},
 			{
 				ready: ['off', 'live', 'settling'],
-				preparing: ['off', 'off', 'off'],
+				preparing: ['off', 'off', 'off']
 			}
 		);
 	});

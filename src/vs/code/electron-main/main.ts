@@ -46,7 +46,14 @@ import { ServiceCollection } from '../../platform/instantiation/common/serviceCo
 import { ILaunchMainService } from '../../platform/launch/electron-main/launchMainService.js';
 import { ILifecycleMainService, LifecycleMainService } from '../../platform/lifecycle/electron-main/lifecycleMainService.js';
 import { BufferLogger } from '../../platform/log/common/bufferLog.js';
-import { ConsoleMainLogger, getLogLevel, ILoggerService, ILogService, isDevConsoleLogForwardingEnabled, registerDevConsoleLogForwarder } from '../../platform/log/common/log.js';
+import {
+	ConsoleMainLogger,
+	getLogLevel,
+	ILoggerService,
+	ILogService,
+	isDevConsoleLogForwardingEnabled,
+	registerDevConsoleLogForwarder
+} from '../../platform/log/common/log.js';
 import product from '../../platform/product/common/product.js';
 import { IProductService } from '../../platform/product/common/productService.js';
 import { IProtocolMainService } from '../../platform/protocol/electron-main/protocol.js';
@@ -66,7 +73,19 @@ import { IPolicyService, NullPolicyService } from '../../platform/policy/common/
 import { NativePolicyService } from '../../platform/policy/node/nativePolicyService.js';
 import { FilePolicyService } from '../../platform/policy/common/filePolicyService.js';
 import { MultiplexPolicyService } from '../../platform/policy/common/multiplexPolicyService.js';
-import { GITHUB_COPILOT_MACOS_BUNDLE_ID, GITHUB_COPILOT_WIN32_POLICY_NAME, GITHUB_COPILOT_WIN32_REGISTRY_PATH, INativeManagedSettingsService, IFileManagedSettingsService, MANAGED_SETTINGS_FILE_NAME, MANAGED_SETTINGS_LINUX_FILE_PATH, MANAGED_SETTINGS_MACOS_FILE_PATH, MANAGED_SETTINGS_WINDOWS_DIR, NullNativeManagedSettingsService, NullFileManagedSettingsService } from '../../platform/policy/common/copilotManagedSettings.js';
+import {
+	GITHUB_COPILOT_MACOS_BUNDLE_ID,
+	GITHUB_COPILOT_WIN32_POLICY_NAME,
+	GITHUB_COPILOT_WIN32_REGISTRY_PATH,
+	INativeManagedSettingsService,
+	IFileManagedSettingsService,
+	MANAGED_SETTINGS_FILE_NAME,
+	MANAGED_SETTINGS_LINUX_FILE_PATH,
+	MANAGED_SETTINGS_MACOS_FILE_PATH,
+	MANAGED_SETTINGS_WINDOWS_DIR,
+	NullNativeManagedSettingsService,
+	NullFileManagedSettingsService
+} from '../../platform/policy/common/copilotManagedSettings.js';
 import { FileManagedSettingsService } from '../../platform/policy/common/fileManagedSettingsService.js';
 import { NativeManagedSettingsService } from '../../platform/policy/node/nativeManagedSettingsService.js';
 import { DisposableStore } from '../../base/common/lifecycle.js';
@@ -90,7 +109,6 @@ import { LINUX_SYSTEM_POLICY_FILE_PATH } from '../../base/common/policy.js';
  * are running at the same time.
  */
 class CodeMain {
-
 	main(): void {
 		try {
 			this.startup();
@@ -101,25 +119,31 @@ class CodeMain {
 	}
 
 	private async startup(): Promise<void> {
-
 		// Set the error handler early enough so that we are not getting the
 		// default electron error dialog popping up
 		setUnexpectedErrorHandler(err => console.error(err));
 
 		// Create services
 		mark('code/willCreateMainServices');
-		const [instantiationService, instanceEnvironment, environmentMainService, configurationService, stateMainService, bufferLogger, productService, userDataProfilesMainService] = this.createServices();
+		const [
+			instantiationService,
+			instanceEnvironment,
+			environmentMainService,
+			configurationService,
+			stateMainService,
+			bufferLogger,
+			productService,
+			userDataProfilesMainService
+		] = this.createServices();
 		mark('code/didCreateMainServices');
 
 		try {
-
 			// Init services
 			try {
 				mark('code/willInitMainServices');
 				await this.initServices(environmentMainService, userDataProfilesMainService, configurationService, stateMainService, productService);
 				mark('code/didInitMainServices');
 			} catch (error) {
-
 				// Show a dialog for errors that can be resolved by the user
 				this.handleStartupDataDirError(environmentMainService, productService, error);
 
@@ -136,7 +160,14 @@ class CodeMain {
 				// Create the main IPC server by trying to be the server
 				// If this throws an error it means we are not the first
 				// instance of VS Code running and so we would quit.
-				const mainProcessNodeIpcServer = await this.claimInstance(logService, environmentMainService, lifecycleMainService, instantiationService, productService, true);
+				const mainProcessNodeIpcServer = await this.claimInstance(
+					logService,
+					environmentMainService,
+					lifecycleMainService,
+					instantiationService,
+					productService,
+					true
+				);
 
 				// Write a lockfile to indicate an instance is running
 				// (https://github.com/microsoft/vscode/issues/127861#issuecomment-877417451)
@@ -145,13 +176,18 @@ class CodeMain {
 				});
 
 				// Delay creation of spdlog for perf reasons (https://github.com/microsoft/vscode/issues/72906)
-				bufferLogger.logger = loggerService.createLogger('main', { name: localize('mainLog', "Main") });
+				bufferLogger.logger = loggerService.createLogger('main', { name: localize('mainLog', 'Main') });
 
 				// Lifecycle
 				Event.once(lifecycleMainService.onWillShutdown)(evt => {
 					fileService.dispose();
 					configurationService.dispose();
-					evt.join('instanceLockfile', promises.unlink(environmentMainService.mainLockfile).catch(() => { /* ignored */ }));
+					evt.join(
+						'instanceLockfile',
+						promises.unlink(environmentMainService.mainLockfile).catch(() => {
+							/* ignored */
+						})
+					);
 				});
 
 				return instantiationService.createInstance(CodeApplication, mainProcessNodeIpcServer, instanceEnvironment).startup();
@@ -161,7 +197,16 @@ class CodeMain {
 		}
 	}
 
-	private createServices(): [IInstantiationService, IProcessEnvironment, IEnvironmentMainService, ConfigurationService, StateService, BufferLogger, IProductService, UserDataProfilesMainService] {
+	private createServices(): [
+		IInstantiationService,
+		IProcessEnvironment,
+		IEnvironmentMainService,
+		ConfigurationService,
+		StateService,
+		BufferLogger,
+		IProductService,
+		UserDataProfilesMainService
+	] {
 		const services = new ServiceCollection();
 		const disposables = new DisposableStore();
 		process.once('exit', () => disposables.dispose());
@@ -208,12 +253,22 @@ class CodeMain {
 		services.set(IStateService, stateService);
 
 		// User Data Profiles
-		const userDataProfilesMainService = new UserDataProfilesMainService(stateService, uriIdentityService, environmentMainService, fileService, logService, productService);
+		const userDataProfilesMainService = new UserDataProfilesMainService(
+			stateService,
+			uriIdentityService,
+			environmentMainService,
+			fileService,
+			logService,
+			productService
+		);
 		services.set(IUserDataProfilesMainService, userDataProfilesMainService);
 
 		// Use FileUserDataProvider for user data to
 		// enable atomic read / write operations.
-		fileService.registerProvider(Schemas.vscodeUserData, new FileUserDataProvider(Schemas.file, diskFileSystemProvider, Schemas.vscodeUserData, userDataProfilesMainService, uriIdentityService, logService));
+		fileService.registerProvider(
+			Schemas.vscodeUserData,
+			new FileUserDataProvider(Schemas.file, diskFileSystemProvider, Schemas.vscodeUserData, userDataProfilesMainService, uriIdentityService, logService)
+		);
 
 		// Policy
 		let policyService: IPolicyService | undefined;
@@ -233,7 +288,9 @@ class CodeMain {
 
 		let nativeManagedSettingsService: NativeManagedSettingsService | undefined;
 		if (isWindows) {
-			nativeManagedSettingsService = disposables.add(new NativeManagedSettingsService(logService, GITHUB_COPILOT_WIN32_POLICY_NAME, { registryPath: GITHUB_COPILOT_WIN32_REGISTRY_PATH }));
+			nativeManagedSettingsService = disposables.add(
+				new NativeManagedSettingsService(logService, GITHUB_COPILOT_WIN32_POLICY_NAME, { registryPath: GITHUB_COPILOT_WIN32_REGISTRY_PATH })
+			);
 		} else if (isMacintosh) {
 			nativeManagedSettingsService = disposables.add(new NativeManagedSettingsService(logService, GITHUB_COPILOT_MACOS_BUNDLE_ID));
 		}
@@ -272,7 +329,12 @@ class CodeMain {
 		services.set(IPolicyService, policyService);
 
 		// Configuration
-		const configurationService = new ConfigurationService(userDataProfilesMainService.defaultProfile.settingsResource, fileService, policyService, logService);
+		const configurationService = new ConfigurationService(
+			userDataProfilesMainService.defaultProfile.settingsResource,
+			fileService,
+			policyService,
+			logService
+		);
 		services.set(IConfigurationService, configurationService);
 
 		// Lifecycle
@@ -293,7 +355,16 @@ class CodeMain {
 		// Protocol (instantiated early and not using sync descriptor for security reasons)
 		services.set(IProtocolMainService, new ProtocolMainService(environmentMainService, userDataProfilesMainService, logService));
 
-		return [new InstantiationService(services, true), instanceEnvironment, environmentMainService, configurationService, stateService, bufferLogger, productService, userDataProfilesMainService];
+		return [
+			new InstantiationService(services, true),
+			instanceEnvironment,
+			environmentMainService,
+			configurationService,
+			stateService,
+			bufferLogger,
+			productService,
+			userDataProfilesMainService
+		];
 	}
 
 	private patchEnvironment(environmentMainService: IEnvironmentMainService): IProcessEnvironment {
@@ -313,19 +384,26 @@ class CodeMain {
 		return instanceEnvironment;
 	}
 
-	private async initServices(environmentMainService: IEnvironmentMainService, userDataProfilesMainService: UserDataProfilesMainService, configurationService: ConfigurationService, stateService: StateService, productService: IProductService): Promise<void> {
+	private async initServices(
+		environmentMainService: IEnvironmentMainService,
+		userDataProfilesMainService: UserDataProfilesMainService,
+		configurationService: ConfigurationService,
+		stateService: StateService,
+		productService: IProductService
+	): Promise<void> {
 		await Promises.settled<unknown>([
-
 			// Environment service (paths)
-			Promise.all<string | undefined>([
-				this.allowWindowsUNCPath(environmentMainService.extensionsPath), // enable extension paths on UNC drives...
-				environmentMainService.codeCachePath,							 // ...other user-data-derived paths should already be enlisted from `main.js`
-				environmentMainService.logsHome.with({ scheme: Schemas.file }).fsPath,
-				userDataProfilesMainService.defaultProfile.globalStorageHome.with({ scheme: Schemas.file }).fsPath,
-				environmentMainService.workspaceStorageHome.with({ scheme: Schemas.file }).fsPath,
-				environmentMainService.localHistoryHome.with({ scheme: Schemas.file }).fsPath,
-				environmentMainService.backupHome
-			].map(path => path ? promises.mkdir(path, { recursive: true }) : undefined)),
+			Promise.all<string | undefined>(
+				[
+					this.allowWindowsUNCPath(environmentMainService.extensionsPath), // enable extension paths on UNC drives...
+					environmentMainService.codeCachePath, // ...other user-data-derived paths should already be enlisted from `main.js`
+					environmentMainService.logsHome.with({ scheme: Schemas.file }).fsPath,
+					userDataProfilesMainService.defaultProfile.globalStorageHome.with({ scheme: Schemas.file }).fsPath,
+					environmentMainService.workspaceStorageHome.with({ scheme: Schemas.file }).fsPath,
+					environmentMainService.localHistoryHome.with({ scheme: Schemas.file }).fsPath,
+					environmentMainService.backupHome
+				].map(path => (path ? promises.mkdir(path, { recursive: true }) : undefined))
+			),
 
 			// State service
 			stateService.init(),
@@ -349,8 +427,14 @@ class CodeMain {
 		return path;
 	}
 
-	private async claimInstance(logService: ILogService, environmentMainService: IEnvironmentMainService, lifecycleMainService: ILifecycleMainService, instantiationService: IInstantiationService, productService: IProductService, retry: boolean): Promise<NodeIPCServer> {
-
+	private async claimInstance(
+		logService: ILogService,
+		environmentMainService: IEnvironmentMainService,
+		lifecycleMainService: ILifecycleMainService,
+		instantiationService: IInstantiationService,
+		productService: IProductService,
+		retry: boolean
+	): Promise<NodeIPCServer> {
 		// Try to setup a server for running. If that succeeds it means
 		// we are the first instance to startup. Otherwise it is likely
 		// that another instance is already running.
@@ -366,7 +450,13 @@ class CodeMain {
 				releasedServerForUpdate = true;
 			});
 			if (innoSetupActive) {
-				throw new Error(localize('innoSetupActive', "{0} is currently being updated. Please wait for the update to complete before launching.", productService.nameShort));
+				throw new Error(
+					localize(
+						'innoSetupActive',
+						'{0} is currently being updated. Please wait for the update to complete before launching.',
+						productService.nameShort
+					)
+				);
 			}
 			if (releasedServerForUpdate) {
 				return this.claimInstance(logService, environmentMainService, lifecycleMainService, instantiationService, productService, retry);
@@ -374,11 +464,9 @@ class CodeMain {
 
 			Event.once(lifecycleMainService.onWillShutdown)(() => mainProcessNodeIpcServer.dispose());
 		} catch (error) {
-
 			// Handle unexpected errors (the only expected error is EADDRINUSE that
 			// indicates another instance of VS Code is running)
 			if (error.code !== 'EADDRINUSE') {
-
 				// Show a dialog for errors that can be resolved by the user
 				this.handleStartupDataDirError(environmentMainService, productService, error);
 
@@ -391,13 +479,12 @@ class CodeMain {
 			try {
 				client = await nodeIPCConnect(environmentMainService.mainIPCHandle, 'main');
 			} catch (error) {
-
 				// Handle unexpected connection errors by showing a dialog to the user
 				if (!retry || isWindows || error.code !== 'ECONNREFUSED') {
 					if (error.code === 'EPERM') {
 						this.showStartupWarningDialog(
-							localize('secondInstanceAdmin', "Another instance of {0} is already running as administrator.", productService.nameShort),
-							localize('secondInstanceAdminDetail', "Please close the other instance and try again."),
+							localize('secondInstanceAdmin', 'Another instance of {0} is already running as administrator.', productService.nameShort),
+							localize('secondInstanceAdminDetail', 'Please close the other instance and try again.'),
 							productService
 						);
 					}
@@ -435,22 +522,27 @@ class CodeMain {
 			if (!environmentMainService.args.wait && !environmentMainService.args.status) {
 				startupWarningDialogHandle = setTimeout(() => {
 					this.showStartupWarningDialog(
-						localize('secondInstanceNoResponse', "Another instance of {0} is running but not responding", productService.nameShort),
-						localize('secondInstanceNoResponseDetail', "Please close all other instances and try again."),
+						localize('secondInstanceNoResponse', 'Another instance of {0} is running but not responding', productService.nameShort),
+						localize('secondInstanceNoResponseDetail', 'Please close all other instances and try again.'),
 						productService
 					);
 				}, 10000);
 			}
 
 			const otherInstanceLaunchMainService = ProxyChannel.toService<ILaunchMainService>(client.getChannel('launch'), { disableMarshalling: true });
-			const otherInstanceDiagnosticsMainService = ProxyChannel.toService<IDiagnosticsMainService>(client.getChannel('diagnostics'), { disableMarshalling: true });
+			const otherInstanceDiagnosticsMainService = ProxyChannel.toService<IDiagnosticsMainService>(client.getChannel('diagnostics'), {
+				disableMarshalling: true
+			});
 
 			// Process Info
 			if (environmentMainService.args.status) {
 				return instantiationService.invokeFunction(async () => {
 					const diagnosticsService = new DiagnosticsService(NullTelemetryService, productService);
 					const mainDiagnostics = await otherInstanceDiagnosticsMainService.getMainDiagnostics();
-					const remoteDiagnostics = await otherInstanceDiagnosticsMainService.getRemoteDiagnostics({ includeProcesses: true, includeWorkspaceMetadata: true });
+					const remoteDiagnostics = await otherInstanceDiagnosticsMainService.getRemoteDiagnostics({
+						includeProcesses: true,
+						includeWorkspaceMetadata: true
+					});
 					const diagnostics = await diagnosticsService.getDiagnostics(mainDiagnostics, remoteDiagnostics);
 					console.log(diagnostics);
 
@@ -480,7 +572,13 @@ class CodeMain {
 
 		// Print --status usage info
 		if (environmentMainService.args.status) {
-			console.log(localize('statusWarning', "Warning: The --status argument can only be used if {0} is already running. Please run it again after {0} has started.", productService.nameShort));
+			console.log(
+				localize(
+					'statusWarning',
+					'Warning: The --status argument can only be used if {0} is already running. Please run it again after {0} has started.',
+					productService.nameShort
+				)
+			);
 
 			throw new ExpectedError('Terminating...');
 		}
@@ -494,28 +592,39 @@ class CodeMain {
 
 	private handleStartupDataDirError(environmentMainService: IEnvironmentMainService, productService: IProductService, error: NodeJS.ErrnoException): void {
 		if (error.code === 'EACCES' || error.code === 'EPERM') {
-			const directories = coalesce([environmentMainService.userDataPath, environmentMainService.extensionsPath, XDG_RUNTIME_DIR]).map(folder => getPathLabel(URI.file(folder), { os: OS, tildify: environmentMainService }));
+			const directories = coalesce([environmentMainService.userDataPath, environmentMainService.extensionsPath, XDG_RUNTIME_DIR]).map(folder =>
+				getPathLabel(URI.file(folder), { os: OS, tildify: environmentMainService })
+			);
 
 			this.showStartupWarningDialog(
-				localize('startupDataDirError', "Unable to write program user data."),
-				localize('startupUserDataAndExtensionsDirErrorDetail', "{0}\n\nPlease make sure the following directories are writeable:\n\n{1}", toErrorMessage(error), directories.join('\n')),
+				localize('startupDataDirError', 'Unable to write program user data.'),
+				localize(
+					'startupUserDataAndExtensionsDirErrorDetail',
+					'{0}\n\nPlease make sure the following directories are writeable:\n\n{1}',
+					toErrorMessage(error),
+					directories.join('\n')
+				),
 				productService
 			);
 		}
 	}
 
 	private showStartupWarningDialog(message: string, detail: string, productService: IProductService): void {
-
 		// use sync variant here because we likely exit after this method
 		// due to startup issues and otherwise the dialog seems to disappear
 		// https://github.com/microsoft/vscode/issues/104493
 
-		dialog.showMessageBoxSync(massageMessageBoxOptions({
-			type: 'warning',
-			buttons: [localize({ key: 'close', comment: ['&& denotes a mnemonic'] }, "&&Close")],
-			message,
-			detail
-		}, productService).options);
+		dialog.showMessageBoxSync(
+			massageMessageBoxOptions(
+				{
+					type: 'warning',
+					buttons: [localize({ key: 'close', comment: ['&& denotes a mnemonic'] }, '&&Close')],
+					message,
+					detail
+				},
+				productService
+			).options
+		);
 	}
 
 	private async windowsAllowSetForegroundWindow(launchMainService: ILaunchMainService, logService: ILogService): Promise<void> {
@@ -573,15 +682,20 @@ class CodeMain {
 			onActive();
 
 			// Wait briefly for setup teardown to release the mutex; Inno's `nowait postinstall` runcode can race the setup process exit.
-			const pollIntervalMs = 250, retries = 120; // 30s total
+			const pollIntervalMs = 250,
+				retries = 120; // 30s total
 			logService.info(`checkInnoSetupMutex: ${updatingMutexName} is held, waiting up to ${(pollIntervalMs * retries) / 1000}s for setup to finish...`);
 			const start = Date.now();
 			try {
-				await retry(async () => {
-					if (mutex.isActive(updatingMutexName)) {
-						throw new Error('mutex still held');
-					}
-				}, pollIntervalMs, retries);
+				await retry(
+					async () => {
+						if (mutex.isActive(updatingMutexName)) {
+							throw new Error('mutex still held');
+						}
+					},
+					pollIntervalMs,
+					retries
+				);
 				logService.info(`checkInnoSetupMutex: ${updatingMutexName} released after ${Date.now() - start}ms`);
 				return false;
 			} catch {
@@ -597,7 +711,6 @@ class CodeMain {
 	//#region Command line arguments utilities
 
 	private resolveArgs(): NativeParsedArgs {
-
 		// Parse arguments
 		const args = this.validatePaths(parseMainProcessArgv(process.argv));
 
@@ -672,13 +785,12 @@ class CodeMain {
 		});
 
 		const caseInsensitive = isWindows || isMacintosh;
-		const distinctPaths = distinct(result, path => path && caseInsensitive ? path.toLowerCase() : (path || ''));
+		const distinctPaths = distinct(result, path => (path && caseInsensitive ? path.toLowerCase() : path || ''));
 
 		return coalesce(distinctPaths);
 	}
 
 	private preparePath(cwd: string, path: string): string {
-
 		// Trim trailing quotes
 		if (isWindows) {
 			path = rtrim(path, '"'); // https://github.com/microsoft/vscode/issues/1498
@@ -688,7 +800,6 @@ class CodeMain {
 		path = trim(trim(path, ' '), '\t');
 
 		if (isWindows) {
-
 			// Resolve the path against cwd if it is relative
 			path = resolve(cwd, path);
 

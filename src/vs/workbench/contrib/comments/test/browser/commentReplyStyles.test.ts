@@ -48,28 +48,31 @@ suite('Floating comment reply styles', () => {
 				fontFamily: replyStyle.fontFamily,
 				fontSize: replyStyle.fontSize,
 				padding: replyStyle.padding,
-				fitsForm: reply.getBoundingClientRect().width === form.getBoundingClientRect().width,
+				fitsForm: reply.getBoundingClientRect().width === form.getBoundingClientRect().width
 			};
 		});
 
-		assert.deepStrictEqual({
-			measurements,
-			background: replyStyle.backgroundColor,
-			placeholder: replyStyle.color,
-			radius: replyStyle.borderRadius,
-			weight: replyStyle.fontWeight,
-		}, {
-			measurements: [200, 400].map(() => ({
-				fontFamily: inputStyle.fontFamily,
-				fontSize: inputStyle.fontSize,
-				padding: inputStyle.padding,
-				fitsForm: true,
-			})),
-			background: 'rgb(30, 40, 50)',
-			placeholder: 'rgb(140, 150, 160)',
-			radius: '4px',
-			weight: '400',
-		});
+		assert.deepStrictEqual(
+			{
+				measurements,
+				background: replyStyle.backgroundColor,
+				placeholder: replyStyle.color,
+				radius: replyStyle.borderRadius,
+				weight: replyStyle.fontWeight
+			},
+			{
+				measurements: [200, 400].map(() => ({
+					fontFamily: inputStyle.fontFamily,
+					fontSize: inputStyle.fontSize,
+					padding: inputStyle.padding,
+					fitsForm: true
+				})),
+				background: 'rgb(30, 40, 50)',
+				placeholder: 'rgb(140, 150, 160)',
+				radius: '4px',
+				weight: '400'
+			}
+		);
 	});
 
 	test('keeps the reply background and placeholder consistent with editor theme colors', () => {
@@ -100,27 +103,30 @@ suite('Floating comment reply styles', () => {
 		const replyStyle = mainWindow.getComputedStyle(reply);
 		const expandedStyle = mainWindow.getComputedStyle(expanded);
 
-		assert.deepStrictEqual({
-			background: expandedStyle.backgroundColor,
-			textBackground: mainWindow.getComputedStyle(background).backgroundColor,
-			text: mainWindow.getComputedStyle(text).color,
-			placeholder: mainWindow.getComputedStyle(placeholder).color,
-			radius: expandedStyle.borderRadius,
-			paddingLeft: expandedStyle.paddingLeft,
-			paddingRight: expandedStyle.paddingRight,
-			paddingTop: expandedStyle.paddingTop,
-			focus: [expandedStyle.outlineColor, expandedStyle.outlineStyle, expandedStyle.outlineWidth],
-		}, {
-			background: replyStyle.backgroundColor,
-			textBackground: replyStyle.backgroundColor,
-			text: 'rgb(255, 255, 255)',
-			placeholder: replyStyle.color,
-			radius: replyStyle.borderRadius,
-			paddingLeft: replyStyle.paddingLeft,
-			paddingRight: replyStyle.paddingRight,
-			paddingTop: '0px',
-			focus: ['rgb(0, 120, 200)', 'solid', '1px'],
-		});
+		assert.deepStrictEqual(
+			{
+				background: expandedStyle.backgroundColor,
+				textBackground: mainWindow.getComputedStyle(background).backgroundColor,
+				text: mainWindow.getComputedStyle(text).color,
+				placeholder: mainWindow.getComputedStyle(placeholder).color,
+				radius: expandedStyle.borderRadius,
+				paddingLeft: expandedStyle.paddingLeft,
+				paddingRight: expandedStyle.paddingRight,
+				paddingTop: expandedStyle.paddingTop,
+				focus: [expandedStyle.outlineColor, expandedStyle.outlineStyle, expandedStyle.outlineWidth]
+			},
+			{
+				background: replyStyle.backgroundColor,
+				textBackground: replyStyle.backgroundColor,
+				text: 'rgb(255, 255, 255)',
+				placeholder: replyStyle.color,
+				radius: replyStyle.borderRadius,
+				paddingLeft: replyStyle.paddingLeft,
+				paddingRight: replyStyle.paddingRight,
+				paddingTop: '0px',
+				focus: ['rgb(0, 120, 200)', 'solid', '1px']
+			}
+		);
 	});
 
 	test('shows the focus outline of a form button in full for keyboard focus, and not for pointer focus', function () {
@@ -134,7 +140,7 @@ suite('Floating comment reply styles', () => {
 		const body = dom.append(dom.append(floating, dom.$('.review-widget')), dom.$('.body'));
 		const forms = [
 			dom.append(dom.append(body, dom.$('.comment-form-container.expand')), dom.$('.form-actions')),
-			dom.append(dom.append(dom.append(body, dom.$('.review-comment')), dom.$('.edit-container')), dom.$('.form-actions')),
+			dom.append(dom.append(dom.append(body, dom.$('.review-comment')), dom.$('.edit-container')), dom.$('.form-actions'))
 		];
 
 		const results = forms.map(formActions => {
@@ -149,15 +155,18 @@ suite('Floating comment reply styles', () => {
 				pointer: focus(false),
 				keyboard: focus(true),
 				clipsOutline: mainWindow.getComputedStyle(formActions).overflow !== 'visible',
-				holdsButton: formActions.getBoundingClientRect().height === button.element.getBoundingClientRect().height,
+				holdsButton: formActions.getBoundingClientRect().height === button.element.getBoundingClientRect().height
 			};
 		});
 
-		assert.deepStrictEqual(results, forms.map(() => ({
-			pointer: { focusVisible: false, outline: 'none' },
-			keyboard: { focusVisible: true, outline: 'solid' },
-			clipsOutline: false,
-			holdsButton: true,
-		})));
+		assert.deepStrictEqual(
+			results,
+			forms.map(() => ({
+				pointer: { focusVisible: false, outline: 'none' },
+				keyboard: { focusVisible: true, outline: 'solid' },
+				clipsOutline: false,
+				holdsButton: true
+			}))
+		);
 	});
 });

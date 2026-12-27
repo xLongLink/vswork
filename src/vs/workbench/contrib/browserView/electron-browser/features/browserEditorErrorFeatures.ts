@@ -18,13 +18,7 @@ import { defaultButtonStyles } from '../../../../../platform/theme/browser/defau
 import { IBrowserViewCertificateError, IBrowserViewLoadError } from '../../../../../platform/browserView/common/browserView.js';
 import { IAgentNetworkFilterService } from '../../../../../platform/networkFilter/common/networkFilterService.js';
 import { IBrowserViewModel } from '../../common/browserView.js';
-import {
-	BrowserEditor,
-	BrowserEditorContribution,
-	BrowserWidgetLocation,
-	IBrowserEditorWidget,
-	IBrowserUrlRenderer,
-} from '../browserEditor.js';
+import { BrowserEditor, BrowserEditorContribution, BrowserWidgetLocation, IBrowserEditorWidget, IBrowserUrlRenderer } from '../browserEditor.js';
 
 /**
  * Renders the full-pane error overlay (load failures and certificate errors)
@@ -39,7 +33,6 @@ import {
  * `https:` prefix when a cert error is active.
  */
 class BrowserEditorErrorFeatures extends BrowserEditorContribution {
-
 	private readonly _element = $('.browser-error-container');
 	private readonly _certActionButton = this._register(new MutableDisposable<ButtonBar>());
 	private readonly _content: IBrowserEditorWidget;
@@ -52,7 +45,7 @@ class BrowserEditorErrorFeatures extends BrowserEditorContribution {
 	constructor(
 		editor: BrowserEditor,
 		@IInstantiationService instantiationService: IInstantiationService,
-		@IAgentNetworkFilterService private readonly agentNetworkFilterService: IAgentNetworkFilterService,
+		@IAgentNetworkFilterService private readonly agentNetworkFilterService: IAgentNetworkFilterService
 	) {
 		super(editor);
 		this._element.style.display = 'none';
@@ -130,8 +123,8 @@ class BrowserEditorErrorFeatures extends BrowserEditorContribution {
 
 		const errorTitle = $('.browser-error-title');
 		errorTitle.textContent = isCertError
-			? localize('browser.certErrorLabel', "Certificate Error")
-			: localize('browser.loadErrorLabel', "Failed to Load Page");
+			? localize('browser.certErrorLabel', 'Certificate Error')
+			: localize('browser.loadErrorLabel', 'Failed to Load Page');
 
 		const errorMessage = $('.browser-error-detail');
 		const errorText = $('span');
@@ -143,16 +136,20 @@ class BrowserEditorErrorFeatures extends BrowserEditorContribution {
 		// Show cert error name below description, above URL
 		if (error.certificateError) {
 			const extraWarning = $('b.browser-error-detail');
-			extraWarning.textContent = localize('browser.certErrorExtraWarning', " Your connection is not private.");
+			extraWarning.textContent = localize('browser.certErrorExtraWarning', ' Your connection is not private.');
 			errorMessage.appendChild(extraWarning);
 		}
 
 		// Failures to connect via remote proxy can surface as unusual errors.
 		// We add a readable label in these cases as a hint to the user.
 		if (this.editor.model?.network) {
-			const remoteWarning = error.errorCode === -111 || error.errorCode === -324
-				? localize('browser.remoteErrorExtraWarning', "This usually means the host could not be found.\nEnsure the URL is correct and the server is accessible from the remote machine.")
-				: '';
+			const remoteWarning =
+				error.errorCode === -111 || error.errorCode === -324
+					? localize(
+							'browser.remoteErrorExtraWarning',
+							'This usually means the host could not be found.\nEnsure the URL is correct and the server is accessible from the remote machine.'
+						)
+					: '';
 			if (remoteWarning) {
 				const remoteWarningEl = $('.browser-error-detail.hint');
 				remoteWarningEl.textContent = remoteWarning;
@@ -164,14 +161,14 @@ class BrowserEditorErrorFeatures extends BrowserEditorContribution {
 			const networkPolicyWarning = $('.browser-error-detail.hint');
 			networkPolicyWarning.textContent = localize(
 				'browser.networkPolicyErrorExtraWarning',
-				"The request was most likely blocked by network domain policy.\nCheck the configured allowed and denied network domains."
+				'The request was most likely blocked by network domain policy.\nCheck the configured allowed and denied network domains.'
 			);
 			errorMessage.appendChild(networkPolicyWarning);
 		}
 
 		const errorUrl = $('.browser-error-detail');
 		const urlLabel = $('strong');
-		urlLabel.textContent = localize('browser.errorUrlLabel', "URL:");
+		urlLabel.textContent = localize('browser.errorUrlLabel', 'URL:');
 		const urlValue = $('code');
 		urlValue.textContent = error.url;
 		errorUrl.appendChild(urlLabel);
@@ -195,7 +192,7 @@ class BrowserEditorErrorFeatures extends BrowserEditorContribution {
 		const certDetailsTable = $('.browser-cert-details-table');
 
 		const heading = $('.browser-cert-details-heading');
-		heading.textContent = localize('browser.certDetailsHeading', "Certificate Details");
+		heading.textContent = localize('browser.certDetailsHeading', 'Certificate Details');
 		certDetailsTable.appendChild(heading);
 
 		const addRow = (label: string, value: string) => {
@@ -209,17 +206,14 @@ class BrowserEditorErrorFeatures extends BrowserEditorContribution {
 			certDetailsTable.appendChild(row);
 		};
 
-		addRow(localize('browser.certError', "Error"), certError.error);
-		addRow(localize('browser.certIssuer', "Issuer"), certError.issuerName);
-		addRow(localize('browser.certSubject', "Subject"), certError.subjectName);
+		addRow(localize('browser.certError', 'Error'), certError.error);
+		addRow(localize('browser.certIssuer', 'Issuer'), certError.issuerName);
+		addRow(localize('browser.certSubject', 'Subject'), certError.subjectName);
 
 		const formatDate = (epoch: number) => new Date(epoch * 1000).toLocaleDateString();
-		addRow(
-			localize('browser.certValid', "Valid"),
-			`${formatDate(certError.validStart)} - ${formatDate(certError.validExpiry)}`
-		);
+		addRow(localize('browser.certValid', 'Valid'), `${formatDate(certError.validStart)} - ${formatDate(certError.validExpiry)}`);
 
-		addRow(localize('browser.certFingerprint', "Fingerprint"), certError.fingerprint);
+		addRow(localize('browser.certFingerprint', 'Fingerprint'), certError.fingerprint);
 
 		return certDetailsTable;
 	}
@@ -233,9 +227,7 @@ class BrowserEditorErrorFeatures extends BrowserEditorContribution {
 		this._certActionButton.value = buttonBar;
 
 		const primaryButton = buttonBar.addButton({ ...defaultButtonStyles });
-		primaryButton.label = canGoBack
-			? localize('browser.certGoBack', "Go Back")
-			: localize('browser.certCloseTab', "Close Tab");
+		primaryButton.label = canGoBack ? localize('browser.certGoBack', 'Go Back') : localize('browser.certCloseTab', 'Close Tab');
 		primaryButton.onDidClick(() => {
 			if (canGoBack) {
 				this.editor.model?.goBack();
@@ -245,7 +237,7 @@ class BrowserEditorErrorFeatures extends BrowserEditorContribution {
 		});
 
 		const secondaryButton = buttonBar.addButton({ ...defaultButtonStyles, secondary: true });
-		secondaryButton.label = localize('browser.certProceed', "Proceed anyway (unsafe)");
+		secondaryButton.label = localize('browser.certProceed', 'Proceed anyway (unsafe)');
 		secondaryButton.onDidClick(() => {
 			this.editor.model?.trustCertificate(certError.host, certError.fingerprint);
 		});
@@ -304,7 +296,6 @@ class CertUrlRenderer implements IBrowserUrlRenderer {
  * and (if the user has previously trusted the cert) a revoke action.
  */
 class SiteInfoWidget extends Disposable {
-
 	private readonly _container: HTMLElement;
 	private readonly _indicator: HTMLElement;
 	private _certError: IBrowserViewCertificateError | undefined;
@@ -312,7 +303,7 @@ class SiteInfoWidget extends Disposable {
 	constructor(
 		parent: HTMLElement,
 		private readonly _editor: BrowserEditor,
-		@IHoverService private readonly _hoverService: IHoverService,
+		@IHoverService private readonly _hoverService: IHoverService
 	) {
 		super();
 
@@ -322,19 +313,21 @@ class SiteInfoWidget extends Disposable {
 		this._indicator = $('.browser-site-info-indicator');
 		this._indicator.tabIndex = 0;
 		this._indicator.role = 'button';
-		this._indicator.ariaLabel = localize('browser.notSecure', "Not Secure");
+		this._indicator.ariaLabel = localize('browser.notSecure', 'Not Secure');
 		this._indicator.appendChild(renderIcon(Codicon.workspaceUntrusted));
 		this._container.appendChild(this._indicator);
 
 		parent.appendChild(this._container);
 
 		this._register(addDisposableListener(this._indicator, EventType.CLICK, () => this._showHover()));
-		this._register(addDisposableListener(this._indicator, EventType.KEY_DOWN, (e: KeyboardEvent) => {
-			if (e.key === 'Enter' || e.key === ' ') {
-				e.preventDefault();
-				this._showHover();
-			}
-		}));
+		this._register(
+			addDisposableListener(this._indicator, EventType.KEY_DOWN, (e: KeyboardEvent) => {
+				if (e.key === 'Enter' || e.key === ' ') {
+					e.preventDefault();
+					this._showHover();
+				}
+			})
+		);
 	}
 
 	/** Update visibility and state from a certificate error (or lack thereof). */
@@ -354,12 +347,12 @@ class SiteInfoWidget extends Disposable {
 
 		const heading = document.createElement('div');
 		heading.classList.add('browser-site-info-hover-heading');
-		heading.textContent = localize('browser.certHoverHeading', "Certificate Not Trusted");
+		heading.textContent = localize('browser.certHoverHeading', 'Certificate Not Trusted');
 		content.appendChild(heading);
 
 		const detail1 = document.createElement('div');
 		detail1.classList.add('browser-site-info-hover-detail');
-		detail1.textContent = localize('browser.certHoverDetail1', "Your connection to this site is not secure.");
+		detail1.textContent = localize('browser.certHoverDetail1', 'Your connection to this site is not secure.');
 		content.appendChild(detail1);
 
 		if (certError.hasTrustedException) {
@@ -375,7 +368,7 @@ class SiteInfoWidget extends Disposable {
 
 			const revokeLink = document.createElement('a');
 			revokeLink.classList.add('browser-site-info-hover-revoke');
-			revokeLink.textContent = localize('browser.certRevoke', "Revoke and Close");
+			revokeLink.textContent = localize('browser.certRevoke', 'Revoke and Close');
 			revokeLink.role = 'button';
 			revokeLink.tabIndex = 0;
 			revokeLink.addEventListener('click', () => {
@@ -383,7 +376,7 @@ class SiteInfoWidget extends Disposable {
 				// This automatically closes the browser view.
 				this._editor.model?.untrustCertificate(certError.host, certError.fingerprint);
 			});
-			revokeLink.addEventListener('keydown', (e) => {
+			revokeLink.addEventListener('keydown', e => {
 				if (e.key === 'Enter' || e.key === ' ') {
 					e.preventDefault();
 					hover?.dispose();
@@ -394,13 +387,16 @@ class SiteInfoWidget extends Disposable {
 			content.appendChild(revokeLink);
 		}
 
-		const hover = this._hoverService.showInstantHover({
-			content,
-			target: this._indicator,
-			container: this._container,
-			position: { hoverPosition: HoverPosition.BELOW },
-			persistence: { sticky: true }
-		}, true);
+		const hover = this._hoverService.showInstantHover(
+			{
+				content,
+				target: this._indicator,
+				container: this._container,
+				position: { hoverPosition: HoverPosition.BELOW },
+				persistence: { sticky: true }
+			},
+			true
+		);
 	}
 }
 

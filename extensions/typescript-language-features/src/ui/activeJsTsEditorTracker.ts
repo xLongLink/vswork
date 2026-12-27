@@ -17,7 +17,6 @@ import { coalesce } from '../utils/arrays';
  * instead of using `vscode.window.activeTextEditor`
  */
 export class ActiveJsTsEditorTracker extends Disposable {
-
 	private _activeJsTsEditor: vscode.TextEditor | undefined;
 
 	private readonly _onDidChangeActiveJsTsEditor = this._register(new vscode.EventEmitter<vscode.TextEditor | undefined>());
@@ -36,7 +35,6 @@ export class ActiveJsTsEditorTracker extends Disposable {
 	public get activeJsTsEditor(): vscode.TextEditor | undefined {
 		return this._activeJsTsEditor;
 	}
-
 
 	private update() {
 		// Use tabs to find the active editor.
@@ -61,8 +59,7 @@ export class ActiveJsTsEditorTracker extends Disposable {
 		if (tab.input instanceof vscode.TabInputText) {
 			const inputUri = tab.input.uri;
 			const editor = vscode.window.visibleTextEditors.find(editor => {
-				return editor.document.uri.toString() === inputUri.toString()
-					&& editor.viewColumn === tab.group.viewColumn;
+				return editor.document.uri.toString() === inputUri.toString() && editor.viewColumn === tab.group.viewColumn;
 			});
 			return editor ? [editor] : [];
 		}
@@ -76,8 +73,10 @@ export class ActiveJsTsEditorTracker extends Disposable {
 			// TODO: This may return incorrect editors incorrect as there does not seem to be a reliable way to map from an editor to the
 			// view column of its parent diff editor. See https://github.com/microsoft/vscode/issues/201845
 			return coalesce([vscode.window.activeTextEditor, ...vscode.window.visibleTextEditors]).filter(editor => {
-				return (editor.document.uri.toString() === original.toString() || editor.document.uri.toString() === modified.toString())
-					&& editor.viewColumn === undefined; // Editors in diff views have undefined view columns
+				return (
+					(editor.document.uri.toString() === original.toString() || editor.document.uri.toString() === modified.toString()) &&
+					editor.viewColumn === undefined
+				); // Editors in diff views have undefined view columns
 			});
 		}
 
@@ -93,9 +92,9 @@ export class ActiveJsTsEditorTracker extends Disposable {
 				return [];
 			}
 
-			const notebook = vscode.window.visibleNotebookEditors.find(editor =>
-				editor.notebook.uri.toString() === (tab.input as vscode.TabInputNotebook).uri.toString()
-				&& editor.viewColumn === tab.group.viewColumn);
+			const notebook = vscode.window.visibleNotebookEditors.find(
+				editor => editor.notebook.uri.toString() === (tab.input as vscode.TabInputNotebook).uri.toString() && editor.viewColumn === tab.group.viewColumn
+			);
 
 			return notebook?.notebook.getCells().some(cell => cell.document.uri.toString() === activeEditor.document.uri.toString()) ? [activeEditor] : [];
 		}

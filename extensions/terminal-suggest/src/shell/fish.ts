@@ -9,13 +9,11 @@ import { getAliasesHelper } from './common';
 import { type ExecOptionsWithStringEncoding } from 'node:child_process';
 import { fishBuiltinsCommandDescriptionsCache } from './fishBuiltinsCache';
 
-const commandDescriptionsCache: Map<string, { shortDescription?: string; description: string; args: string | undefined }> | undefined = parseCache(fishBuiltinsCommandDescriptionsCache);
+const commandDescriptionsCache: Map<string, { shortDescription?: string; description: string; args: string | undefined }> | undefined =
+	parseCache(fishBuiltinsCommandDescriptionsCache);
 
 export async function getFishGlobals(options: ExecOptionsWithStringEncoding, existingCommands?: Set<string>): Promise<(string | ICompletionResource)[]> {
-	return [
-		...await getAliases(options),
-		...await getBuiltins(options),
-	];
+	return [...(await getAliases(options)), ...(await getBuiltins(options))];
 }
 
 async function getBuiltins(options: ExecOptionsWithStringEncoding): Promise<(string | ICompletionResource)[]> {

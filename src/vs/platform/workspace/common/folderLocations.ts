@@ -90,7 +90,6 @@ export interface IWorkspaceFolderLocationProvider {
 export type FolderLocationChangeReason = 'user' | 'programmatic';
 
 export interface IFolderLocationChangeEvent {
-
 	/**
 	 * The workspace folder whose location changed, as it is after the change.
 	 */

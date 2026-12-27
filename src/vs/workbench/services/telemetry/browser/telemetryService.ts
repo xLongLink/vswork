@@ -14,7 +14,14 @@ import { ClassifiedEvent, IGDPRProperty, OmitMetadata, StrictPropertyCheck } fro
 import { ITelemetryData, ITelemetryService, TelemetryLevel, TELEMETRY_SETTING_ID } from '../../../../platform/telemetry/common/telemetry.js';
 import { TelemetryLogAppender } from '../../../../platform/telemetry/common/telemetryLogAppender.js';
 import { ITelemetryServiceConfig, TelemetryService as BaseTelemetryService } from '../../../../platform/telemetry/common/telemetryService.js';
-import { getTelemetryLevel, isInternalTelemetry, isLoggingOnly, ITelemetryAppender, NullTelemetryService, supportsTelemetry } from '../../../../platform/telemetry/common/telemetryUtils.js';
+import {
+	getTelemetryLevel,
+	isInternalTelemetry,
+	isLoggingOnly,
+	ITelemetryAppender,
+	NullTelemetryService,
+	supportsTelemetry
+} from '../../../../platform/telemetry/common/telemetryUtils.js';
 import { IBrowserWorkbenchEnvironmentService } from '../../environment/browser/environmentService.js';
 import { IRemoteAgentService } from '../../remote/common/remoteAgentService.js';
 import { IMeteredConnectionService } from '../../../../platform/meteredConnection/common/meteredConnection.js';
@@ -24,18 +31,29 @@ import { experimentsEnabled } from '../common/workbenchTelemetryUtils.js';
 import { IRequestService, NO_FETCH_TELEMETRY } from '../../../../platform/request/common/request.js';
 
 export class TelemetryService extends Disposable implements ITelemetryService {
-
 	declare readonly _serviceBrand: undefined;
 
 	private impl: ITelemetryService = NullTelemetryService;
 	public readonly sendErrorTelemetry = true;
 
-	get sessionId(): string { return this.impl.sessionId; }
-	get machineId(): string { return this.impl.machineId; }
-	get sqmId(): string { return this.impl.sqmId; }
-	get devDeviceId(): string { return this.impl.devDeviceId; }
-	get firstSessionDate(): string { return this.impl.firstSessionDate; }
-	get msftInternal(): boolean | undefined { return this.impl.msftInternal; }
+	get sessionId(): string {
+		return this.impl.sessionId;
+	}
+	get machineId(): string {
+		return this.impl.machineId;
+	}
+	get sqmId(): string {
+		return this.impl.sqmId;
+	}
+	get devDeviceId(): string {
+		return this.impl.devDeviceId;
+	}
+	get firstSessionDate(): string {
+		return this.impl.firstSessionDate;
+	}
+	get msftInternal(): boolean | undefined {
+		return this.impl.msftInternal;
+	}
 
 	constructor(
 		@IBrowserWorkbenchEnvironmentService environmentService: IBrowserWorkbenchEnvironmentService,
@@ -49,37 +67,67 @@ export class TelemetryService extends Disposable implements ITelemetryService {
 	) {
 		super();
 
-		this.impl = this.initializeService(environmentService, loggerService, configurationService, storageService, productService, remoteAgentService, meteredConnectionService);
+		this.impl = this.initializeService(
+			environmentService,
+			loggerService,
+			configurationService,
+			storageService,
+			productService,
+			remoteAgentService,
+			meteredConnectionService
+		);
 
 		// When the level changes it could change from off to on and we want to make sure telemetry is properly intialized
-		this._register(configurationService.onDidChangeConfiguration(e => {
-			if (e.affectsConfiguration(TELEMETRY_SETTING_ID)) {
-				this.impl = this.initializeService(environmentService, loggerService, configurationService, storageService, productService, remoteAgentService, meteredConnectionService);
-			}
-		}));
+		this._register(
+			configurationService.onDidChangeConfiguration(e => {
+				if (e.affectsConfiguration(TELEMETRY_SETTING_ID)) {
+					this.impl = this.initializeService(
+						environmentService,
+						loggerService,
+						configurationService,
+						storageService,
+						productService,
+						remoteAgentService,
+						meteredConnectionService
+					);
+				}
+			})
+		);
 
-		this._register(requestService.onDidCompleteRequest(e => {
-			if (e.callSite === NO_FETCH_TELEMETRY || productService.quality === 'stable') {
-				return;
-			}
-			type FetchCallClassification = {
-				owner: 'lramos15';
-				comment: 'Tracks fetch requests made through the request service';
-				callSite: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; comment: 'The call site that initiated the request.' };
-				latency: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; isMeasurement: true; comment: 'Time in milliseconds for the request to complete.' };
-				statusCode: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; isMeasurement: true; comment: 'HTTP status code of the response.' };
-			};
-			type FetchCallEvent = {
-				callSite: string;
-				latency: number;
-				statusCode: number | undefined;
-			};
-			this.publicLog2<FetchCallEvent, FetchCallClassification>('fetchCall', {
-				callSite: e.callSite,
-				latency: e.latency,
-				statusCode: e.statusCode,
-			});
-		}));
+		this._register(
+			requestService.onDidCompleteRequest(e => {
+				if (e.callSite === NO_FETCH_TELEMETRY || productService.quality === 'stable') {
+					return;
+				}
+				type FetchCallClassification = {
+					owner: 'lramos15';
+					comment: 'Tracks fetch requests made through the request service';
+					callSite: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; comment: 'The call site that initiated the request.' };
+					latency: {
+						classification: 'SystemMetaData';
+						purpose: 'PerformanceAndHealth';
+						isMeasurement: true;
+						comment: 'Time in milliseconds for the request to complete.';
+					};
+					statusCode: {
+						classification: 'SystemMetaData';
+						purpose: 'PerformanceAndHealth';
+						isMeasurement: true;
+						comment: 'HTTP status code of the response.';
+					};
+				};
+				type FetchCallEvent = {
+					callSite: string;
+					latency: number;
+					statusCode: number | undefined;
+				};
+				this.publicLog2<FetchCallEvent, FetchCallClassification>('fetchCall', {
+					callSite: e.callSite,
+					latency: e.latency,
+					statusCode: e.statusCode
+				});
+			})
+		);
 	}
 
 	/**
@@ -115,7 +163,13 @@ export class TelemetryService extends Disposable implements ITelemetryService {
 			appenders.push(new TelemetryLogAppender('', false, loggerService, environmentService, productService));
 			const config: ITelemetryServiceConfig = {
 				appenders,
-				commonProperties: resolveWorkbenchCommonProperties(storageService, productService, environmentService, isInternal, environmentService.options && environmentService.options.resolveCommonTelemetryProperties),
+				commonProperties: resolveWorkbenchCommonProperties(
+					storageService,
+					productService,
+					environmentService,
+					isInternal,
+					environmentService.options && environmentService.options.resolveCommonTelemetryProperties
+				),
 				// Use the web origin as a cleanup pattern (analogous to appRoot on desktop).
 				// This strips the origin from web URLs in stack traces so the useful
 				// relative path (e.g. /static/build/bundle.js:1:200953) is preserved
@@ -123,7 +177,7 @@ export class TelemetryService extends Disposable implements ITelemetryService {
 				piiPaths: [mainWindow.location.origin],
 				sendErrorTelemetry: this.sendErrorTelemetry,
 				waitForExperimentProperties: experimentsEnabled(configurationService, productService, environmentService),
-				meteredConnectionService,
+				meteredConnectionService
 			};
 
 			return this._register(new BaseTelemetryService(config, configurationService, productService));

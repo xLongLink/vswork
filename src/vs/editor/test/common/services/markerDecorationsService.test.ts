@@ -80,27 +80,37 @@ suite('MarkerDecorationsService', () => {
 		await changeMarkers(model, 5000);
 		const decorationIds = model.getAllDecorations().map(decoration => decoration.id);
 		const markerChanges: URI[] = [];
-		disposables.add(decorationService.onDidChangeMarker(model => {
-			markerChanges.push(model.uri);
-		}));
+		disposables.add(
+			decorationService.onDidChangeMarker(model => {
+				markerChanges.push(model.uri);
+			})
+		);
 		const exceededLimitChanges: { resource: URI; limited: number | undefined }[] = [];
-		disposables.add(decorationService.onDidChangeMarkerLimit(model => {
-			exceededLimitChanges.push({ resource: model.uri, limited: decorationService.getMarkerLimits(model.uri)?.isMarkersTruncated });
-		}));
+		disposables.add(
+			decorationService.onDidChangeMarkerLimit(model => {
+				exceededLimitChanges.push({ resource: model.uri, limited: decorationService.getMarkerLimits(model.uri)?.isMarkersTruncated });
+			})
+		);
 
 		await changeMarkers(model, 1, 'overflow');
 		await changeMarkers(model, 2, 'overflow');
 		await changeMarkers(model, 0, 'overflow');
 
-		assert.deepStrictEqual({
-			markerChanges,
-			exceededLimitChanges,
-			decorationIds: model.getAllDecorations().map(decoration => decoration.id)
-		}, {
-			markerChanges: [],
-			exceededLimitChanges: [{ resource: model.uri, limited: 5000 }, { resource: model.uri, limited: undefined }],
-			decorationIds
-		});
+		assert.deepStrictEqual(
+			{
+				markerChanges,
+				exceededLimitChanges,
+				decorationIds: model.getAllDecorations().map(decoration => decoration.id)
+			},
+			{
+				markerChanges: [],
+				exceededLimitChanges: [
+					{ resource: model.uri, limited: 5000 },
+					{ resource: model.uri, limited: undefined }
+				],
+				decorationIds
+			}
+		);
 	});
 
 	test('reports diagnostic truncation independently of the decoration limit', async () => {
@@ -108,13 +118,17 @@ suite('MarkerDecorationsService', () => {
 		await changeMarkers(model, 5001);
 		const decorationIds = model.getAllDecorations().map(decoration => decoration.id);
 		const markerChanges: URI[] = [];
-		disposables.add(decorationService.onDidChangeMarker(model => {
-			markerChanges.push(model.uri);
-		}));
+		disposables.add(
+			decorationService.onDidChangeMarker(model => {
+				markerChanges.push(model.uri);
+			})
+		);
 		const limitChanges: (IMarkerLimit | undefined)[] = [];
-		disposables.add(decorationService.onDidChangeMarkerLimit(model => {
-			limitChanges.push(decorationService.getMarkerLimits(model.uri));
-		}));
+		disposables.add(
+			decorationService.onDidChangeMarkerLimit(model => {
+				limitChanges.push(decorationService.getMarkerLimits(model.uri));
+			})
+		);
 
 		await changeMarkers(model, 1, 'truncated', true);
 		const truncatedDecorationIds = model.getAllDecorations().map(decoration => decoration.id);
@@ -123,20 +137,25 @@ suite('MarkerDecorationsService', () => {
 		await changeMarkers(model, 0);
 		await changeMarkers(model, 1, 'truncated', true);
 
-		assert.deepStrictEqual({
-			limitChanges,
-			markerChanges,
-			decorationsUnchangedWhileOverLimit: [truncatedDecorationIds, restoredDecorationIds].every(ids => ids.length === decorationIds.length && ids.every((id, index) => id === decorationIds[index]))
-		}, {
-			limitChanges: [
-				{ isMarkersSourceTruncated: true, isMarkersTruncated: 5000 },
-				{ isMarkersSourceTruncated: false, isMarkersTruncated: 5000 },
-				{ isMarkersSourceTruncated: false, isMarkersTruncated: undefined },
-				{ isMarkersSourceTruncated: true, isMarkersTruncated: undefined }
-			],
-			markerChanges: [model.uri, model.uri],
-			decorationsUnchangedWhileOverLimit: true
-		});
+		assert.deepStrictEqual(
+			{
+				limitChanges,
+				markerChanges,
+				decorationsUnchangedWhileOverLimit: [truncatedDecorationIds, restoredDecorationIds].every(
+					ids => ids.length === decorationIds.length && ids.every((id, index) => id === decorationIds[index])
+				)
+			},
+			{
+				limitChanges: [
+					{ isMarkersSourceTruncated: true, isMarkersTruncated: 5000 },
+					{ isMarkersSourceTruncated: false, isMarkersTruncated: 5000 },
+					{ isMarkersSourceTruncated: false, isMarkersTruncated: undefined },
+					{ isMarkersSourceTruncated: true, isMarkersTruncated: undefined }
+				],
+				markerChanges: [model.uri, model.uri],
+				decorationsUnchangedWhileOverLimit: true
+			}
+		);
 	});
 
 	test('honors resource filters and restores the limit when filtering ends', async () => {
@@ -156,16 +175,19 @@ suite('MarkerDecorationsService', () => {
 		filter.dispose();
 		await unfiltered;
 
-		assert.deepStrictEqual({
-			filtered: filteredState,
-			restored: {
-				limited: decorationService.getMarkerLimits(model.uri)?.isMarkersTruncated,
-				decorations: decorationService.getLiveMarkers(model.uri).length
+		assert.deepStrictEqual(
+			{
+				filtered: filteredState,
+				restored: {
+					limited: decorationService.getMarkerLimits(model.uri)?.isMarkersTruncated,
+					decorations: decorationService.getLiveMarkers(model.uri).length
+				}
+			},
+			{
+				filtered: { limited: undefined, decorations: 1, diagnostics: 5100 },
+				restored: { limited: 5000, decorations: 5000 }
 			}
-		}, {
-			filtered: { limited: undefined, decorations: 1, diagnostics: 5100 },
-			restored: { limited: 5000, decorations: 5000 }
-		});
+		);
 	});
 
 	test('preserves suppression after applying the decoration limit', async () => {
@@ -179,16 +201,19 @@ suite('MarkerDecorationsService', () => {
 
 		suppression.dispose();
 
-		assert.deepStrictEqual({
-			suppressed: suppressedState,
-			restored: {
-				limited: decorationService.getMarkerLimits(model.uri)?.isMarkersTruncated,
-				decorations: decorationService.getLiveMarkers(model.uri).length
+		assert.deepStrictEqual(
+			{
+				suppressed: suppressedState,
+				restored: {
+					limited: decorationService.getMarkerLimits(model.uri)?.isMarkersTruncated,
+					decorations: decorationService.getLiveMarkers(model.uri).length
+				}
+			},
+			{
+				suppressed: { limited: 5000, lines: Array.from({ length: 4900 }, (_, index) => index + 101) },
+				restored: { limited: 5000, decorations: 5000 }
 			}
-		}, {
-			suppressed: { limited: 5000, lines: Array.from({ length: 4900 }, (_, index) => index + 101) },
-			restored: { limited: 5000, decorations: 5000 }
-		});
+		);
 	});
 
 	test('keeps limits separate for resources with the same path', async () => {
@@ -212,15 +237,18 @@ suite('MarkerDecorationsService', () => {
 		const afterDisposal = decorationService.getMarkerLimits(model.uri)?.isMarkersTruncated;
 		const reopened = createModel(model.uri);
 
-		assert.deepStrictEqual({
-			afterDisposal,
-			afterReopening: decorationService.getMarkerLimits(reopened.uri)?.isMarkersTruncated,
-			decorations: decorationService.getLiveMarkers(reopened.uri).length
-		}, {
-			afterDisposal: undefined,
-			afterReopening: 5000,
-			decorations: 5000
-		});
+		assert.deepStrictEqual(
+			{
+				afterDisposal,
+				afterReopening: decorationService.getMarkerLimits(reopened.uri)?.isMarkersTruncated,
+				decorations: decorationService.getLiveMarkers(reopened.uri).length
+			},
+			{
+				afterDisposal: undefined,
+				afterReopening: 5000,
+				decorations: 5000
+			}
+		);
 	});
 
 	test('initializes limits for existing models and diagnostics', async () => {
@@ -230,12 +258,15 @@ suite('MarkerDecorationsService', () => {
 		decorationService.dispose();
 		const restoredService = serviceDisposables.add(new MarkerDecorationsService(modelService, markerService));
 
-		assert.deepStrictEqual({
-			limited: restoredService.getMarkerLimits(model.uri)?.isMarkersTruncated,
-			decorations: restoredService.getLiveMarkers(model.uri).length
-		}, {
-			limited: 5000,
-			decorations: 5000
-		});
+		assert.deepStrictEqual(
+			{
+				limited: restoredService.getMarkerLimits(model.uri)?.isMarkersTruncated,
+				decorations: restoredService.getLiveMarkers(model.uri).length
+			},
+			{
+				limited: 5000,
+				decorations: 5000
+			}
+		);
 	});
 });

@@ -58,11 +58,11 @@ function autoModel(fusion = false): ILanguageModelChatMetadataAndIdentifier {
 						title: fusion ? 'Effort Level' : 'Optimize for',
 						enum: fusion ? ['balance', 'hydrafusion'] : ['efficiency', 'balance'],
 						enumItemLabels: fusion ? ['Standard', 'High'] : ['Efficiency', 'Balance'],
-						default: fusion ? 'balance' : 'efficiency',
-					},
-				},
-			},
-		},
+						default: fusion ? 'balance' : 'efficiency'
+					}
+				}
+			}
+		}
 	};
 }
 
@@ -87,7 +87,7 @@ suite('Model picker startup rendering', () => {
 			lookupLanguageModel: identifier => registered.get(identifier),
 			getVendors: () => [],
 			getModelsControlManifest: () => ({ free: {}, paid: {} }),
-			getModelConfiguration: () => undefined,
+			getModelConfiguration: () => undefined
 		});
 		instantiationService.stub(IProductService, { version: '1.147.0' });
 		instantiationService.stub(IChatEntitlementService, {
@@ -97,7 +97,7 @@ suite('Model picker startup rendering', () => {
 			onDidChangeUsageBasedBilling: Event.None,
 			onDidChangeEntitlement: Event.None,
 			onDidChangeSentiment: Event.None,
-			onDidChangeAnonymous: Event.None,
+			onDidChangeAnonymous: Event.None
 		});
 		instantiationService.stub(IUpdateService, {});
 		instantiationService.stub(IUriIdentityService, {});
@@ -105,7 +105,7 @@ suite('Model picker startup rendering', () => {
 		instantiationService.stub(IWorkspaceTrustManagementService, {
 			workspaceTrustInitialized: Promise.resolve(),
 			isWorkspaceTrusted: () => true,
-			onDidChangeTrust: Event.None,
+			onDidChangeTrust: Event.None
 		});
 		instantiationService.stub(IWorkspaceTrustRequestService, {});
 		instantiationService.stub(IStorageService, disposables.add(new InMemoryStorageService()));
@@ -119,7 +119,13 @@ suite('Model picker startup rendering', () => {
 			currentModel: selected,
 			getModels: () => models,
 			setModel: value => selected.set(value, undefined),
-			getPresentationOptions: () => ({ hasLiveModelCatalog: source === 'providerCatalog', showAutoModel: true, showManageModelsAction: false, showUnavailableFeatured: false, showModelIcon: false }),
+			getPresentationOptions: () => ({
+				hasLiveModelCatalog: source === 'providerCatalog',
+				showAutoModel: true,
+				showManageModelsAction: false,
+				showUnavailableFeatured: false,
+				showModelIcon: false
+			})
 		};
 		const container = dom.append(document.body, dom.$('div'));
 		disposables.add(toDisposable(() => container.remove()));
@@ -148,9 +154,9 @@ suite('Model picker startup rendering', () => {
 					desktopAria: desktop.nameButton?.ariaLabel,
 					configuration: configuration?.style.display === 'none' ? undefined : configuration?.textContent,
 					phone: phoneTrigger?.querySelector('.chat-input-picker-label')?.textContent,
-					phoneAria: phoneTrigger?.ariaLabel,
+					phoneAria: phoneTrigger?.ariaLabel
 				};
-			},
+			}
 		};
 	}
 
@@ -159,7 +165,7 @@ suite('Model picker startup rendering', () => {
 		desktopAria: 'Models, Copilot Fusion',
 		configuration: undefined,
 		phone: 'Copilot Fusion',
-		phoneAria: 'Pick Mode and Model, Agent, Copilot Fusion',
+		phoneAria: 'Pick Mode and Model, Agent, Copilot Fusion'
 	};
 
 	test('empty startup names Copilot Fusion without an effort readout', () => {
@@ -170,10 +176,13 @@ suite('Model picker startup rendering', () => {
 		const pickers = createPickers(autoModel());
 		const beforeDiscovery = pickers.read();
 		pickers.publish(autoModel(true));
-		assert.deepStrictEqual({ beforeDiscovery, afterDiscovery: pickers.read() }, {
-			beforeDiscovery: pending,
-			afterDiscovery: { ...pending, configuration: 'Standard' },
-		});
+		assert.deepStrictEqual(
+			{ beforeDiscovery, afterDiscovery: pickers.read() },
+			{
+				beforeDiscovery: pending,
+				afterDiscovery: { ...pending, configuration: 'Standard' }
+			}
+		);
 	});
 
 	test('live legacy Auto keeps its provider name and configuration', () => {
@@ -182,7 +191,7 @@ suite('Model picker startup rendering', () => {
 			desktopAria: 'Models, Auto',
 			configuration: 'Efficiency',
 			phone: 'Auto',
-			phoneAria: 'Pick Mode and Model, Agent, Auto',
+			phoneAria: 'Pick Mode and Model, Agent, Auto'
 		});
 	});
 
@@ -194,7 +203,7 @@ suite('Model picker startup rendering', () => {
 			desktopAria: 'Models, Auto',
 			configuration: undefined,
 			phone: 'Auto',
-			phoneAria: 'Pick Mode and Model, Agent, Auto',
+			phoneAria: 'Pick Mode and Model, Agent, Auto'
 		});
 	});
 
@@ -203,14 +212,14 @@ suite('Model picker startup rendering', () => {
 		const custom = {
 			...auto,
 			identifier: 'custom/auto',
-			metadata: { ...auto.metadata, vendor: 'custom', modelGroup: { id: 'custom' }, name: 'My Auto' },
+			metadata: { ...auto.metadata, vendor: 'custom', modelGroup: { id: 'custom' }, name: 'My Auto' }
 		};
 		assert.deepStrictEqual(createPickers(custom).read(), {
 			desktop: 'My Auto',
 			desktopAria: 'Models, My Auto',
 			configuration: 'Efficiency',
 			phone: 'My Auto',
-			phoneAria: 'Pick Mode and Model, Agent, My Auto',
+			phoneAria: 'Pick Mode and Model, Agent, My Auto'
 		});
 	});
 });

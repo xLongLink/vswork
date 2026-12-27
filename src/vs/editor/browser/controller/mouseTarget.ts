@@ -4,7 +4,24 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { IPointerHandlerHelper, type IViewLineHitTestProvider } from './mouseHandler.js';
-import { IMouseTargetContentEmptyData, IMouseTargetMarginData, IMouseTarget, IMouseTargetContentEmpty, IMouseTargetContentText, IMouseTargetContentWidget, IMouseTargetMargin, IMouseTargetOutsideEditor, IMouseTargetOverlayWidget, IMouseTargetScrollbar, IMouseTargetTextarea, IMouseTargetUnknown, IMouseTargetViewZone, IMouseTargetContentTextData, IMouseTargetViewZoneData, MouseTargetType } from '../editorBrowser.js';
+import {
+	IMouseTargetContentEmptyData,
+	IMouseTargetMarginData,
+	IMouseTarget,
+	IMouseTargetContentEmpty,
+	IMouseTargetContentText,
+	IMouseTargetContentWidget,
+	IMouseTargetMargin,
+	IMouseTargetOutsideEditor,
+	IMouseTargetOverlayWidget,
+	IMouseTargetScrollbar,
+	IMouseTargetTextarea,
+	IMouseTargetUnknown,
+	IMouseTargetViewZone,
+	IMouseTargetContentTextData,
+	IMouseTargetViewZoneData,
+	MouseTargetType
+} from '../editorBrowser.js';
 import { ClientCoordinates, EditorMouseEvent, EditorPagePosition, PageCoordinates, CoordinatesRelativeToEditor } from '../editorDom.js';
 import { PartFingerprint, PartFingerprints } from '../view/viewPart.js';
 import { ViewLine } from '../viewParts/viewLines/viewLine.js';
@@ -25,26 +42,26 @@ import { Lazy } from '../../../base/common/lazy.js';
 
 const enum HitTestResultType {
 	Unknown,
-	Content,
+	Content
 }
 
 class UnknownHitTestResult {
 	readonly type = HitTestResultType.Unknown;
-	constructor(
-		readonly hitTarget: HTMLElement | null = null
-	) { }
+	constructor(readonly hitTarget: HTMLElement | null = null) {}
 }
 
 class ContentHitTestResult {
 	readonly type = HitTestResultType.Content;
 
-	get hitTarget(): HTMLElement { return this.spanNode; }
+	get hitTarget(): HTMLElement {
+		return this.spanNode;
+	}
 
 	constructor(
 		readonly position: Position,
 		readonly spanNode: HTMLElement,
-		readonly injectedText: InjectedText | null,
-	) { }
+		readonly injectedText: InjectedText | null
+	) {}
 }
 
 type HitTestResult = UnknownHitTestResult | ContentHitTestResult;
@@ -63,11 +80,10 @@ export class PointerHandlerLastRenderData {
 	constructor(
 		public readonly lastViewCursorsRenderData: IViewCursorRenderData[],
 		public readonly lastTextareaPosition: Position | null
-	) { }
+	) {}
 }
 
 export class MouseTarget {
-
 	private static _deduceRage(position: Position): EditorRange;
 	private static _deduceRage(position: Position, range: EditorRange | null): EditorRange;
 	private static _deduceRage(position: Position | null): EditorRange | null;
@@ -83,16 +99,40 @@ export class MouseTarget {
 	public static createTextarea(element: HTMLElement | null, mouseColumn: number): IMouseTargetTextarea {
 		return { type: MouseTargetType.TEXTAREA, element, mouseColumn, position: null, range: null };
 	}
-	public static createMargin(type: MouseTargetType.GUTTER_GLYPH_MARGIN | MouseTargetType.GUTTER_LINE_NUMBERS | MouseTargetType.GUTTER_LINE_DECORATIONS, element: HTMLElement | null, mouseColumn: number, position: Position, range: EditorRange, detail: IMouseTargetMarginData): IMouseTargetMargin {
+	public static createMargin(
+		type: MouseTargetType.GUTTER_GLYPH_MARGIN | MouseTargetType.GUTTER_LINE_NUMBERS | MouseTargetType.GUTTER_LINE_DECORATIONS,
+		element: HTMLElement | null,
+		mouseColumn: number,
+		position: Position,
+		range: EditorRange,
+		detail: IMouseTargetMarginData
+	): IMouseTargetMargin {
 		return { type, element, mouseColumn, position, range, detail };
 	}
-	public static createViewZone(type: MouseTargetType.GUTTER_VIEW_ZONE | MouseTargetType.CONTENT_VIEW_ZONE, element: HTMLElement | null, mouseColumn: number, position: Position, detail: IMouseTargetViewZoneData): IMouseTargetViewZone {
+	public static createViewZone(
+		type: MouseTargetType.GUTTER_VIEW_ZONE | MouseTargetType.CONTENT_VIEW_ZONE,
+		element: HTMLElement | null,
+		mouseColumn: number,
+		position: Position,
+		detail: IMouseTargetViewZoneData
+	): IMouseTargetViewZone {
 		return { type, element, mouseColumn, position, range: this._deduceRage(position), detail };
 	}
-	public static createContentText(element: HTMLElement | null, mouseColumn: number, position: Position, range: EditorRange | null, detail: IMouseTargetContentTextData): IMouseTargetContentText {
+	public static createContentText(
+		element: HTMLElement | null,
+		mouseColumn: number,
+		position: Position,
+		range: EditorRange | null,
+		detail: IMouseTargetContentTextData
+	): IMouseTargetContentText {
 		return { type: MouseTargetType.CONTENT_TEXT, element, mouseColumn, position, range: this._deduceRage(position, range), detail };
 	}
-	public static createContentEmpty(element: HTMLElement | null, mouseColumn: number, position: Position, detail: IMouseTargetContentEmptyData): IMouseTargetContentEmpty {
+	public static createContentEmpty(
+		element: HTMLElement | null,
+		mouseColumn: number,
+		position: Position,
+		detail: IMouseTargetContentEmptyData
+	): IMouseTargetContentEmpty {
 		return { type: MouseTargetType.CONTENT_EMPTY, element, mouseColumn, position, range: this._deduceRage(position), detail };
 	}
 	public static createContentWidget(element: HTMLElement | null, mouseColumn: number, detail: string): IMouseTargetContentWidget {
@@ -104,8 +144,21 @@ export class MouseTarget {
 	public static createOverlayWidget(element: HTMLElement | null, mouseColumn: number, detail: string): IMouseTargetOverlayWidget {
 		return { type: MouseTargetType.OVERLAY_WIDGET, element, mouseColumn, position: null, range: null, detail };
 	}
-	public static createOutsideEditor(mouseColumn: number, position: Position, outsidePosition: 'above' | 'below' | 'left' | 'right', outsideDistance: number): IMouseTargetOutsideEditor {
-		return { type: MouseTargetType.OUTSIDE_EDITOR, element: null, mouseColumn, position, range: this._deduceRage(position), outsidePosition, outsideDistance };
+	public static createOutsideEditor(
+		mouseColumn: number,
+		position: Position,
+		outsidePosition: 'above' | 'below' | 'left' | 'right',
+		outsideDistance: number
+	): IMouseTargetOutsideEditor {
+		return {
+			type: MouseTargetType.OUTSIDE_EDITOR,
+			element: null,
+			mouseColumn,
+			position,
+			range: this._deduceRage(position),
+			outsidePosition,
+			outsideDistance
+		};
 	}
 
 	private static _typeToString(type: MouseTargetType): string {
@@ -149,92 +202,61 @@ export class MouseTarget {
 	}
 
 	public static toString(target: IMouseTarget): string {
-		return this._typeToString(target.type) + ': ' + target.position + ' - ' + target.range + ' - ' + JSON.stringify((target as unknown as Record<string, unknown>).detail);
+		return (
+			this._typeToString(target.type) +
+			': ' +
+			target.position +
+			' - ' +
+			target.range +
+			' - ' +
+			JSON.stringify((target as unknown as Record<string, unknown>).detail)
+		);
 	}
 }
 
 class ElementPath {
-
 	public static isTextArea(path: Uint8Array): boolean {
-		return (
-			path.length === 2
-			&& path[0] === PartFingerprint.OverflowGuard
-			&& path[1] === PartFingerprint.TextArea
-		);
+		return path.length === 2 && path[0] === PartFingerprint.OverflowGuard && path[1] === PartFingerprint.TextArea;
 	}
 
 	public static isChildOfViewLines(path: Uint8Array): boolean {
-		return (
-			path.length >= 4
-			&& path[0] === PartFingerprint.OverflowGuard
-			&& path[3] === PartFingerprint.ViewLines
-		);
+		return path.length >= 4 && path[0] === PartFingerprint.OverflowGuard && path[3] === PartFingerprint.ViewLines;
 	}
 
 	public static isStrictChildOfViewLines(path: Uint8Array): boolean {
-		return (
-			path.length > 4
-			&& path[0] === PartFingerprint.OverflowGuard
-			&& path[3] === PartFingerprint.ViewLines
-		);
+		return path.length > 4 && path[0] === PartFingerprint.OverflowGuard && path[3] === PartFingerprint.ViewLines;
 	}
 
 	public static isChildOfScrollableElement(path: Uint8Array): boolean {
-		return (
-			path.length >= 2
-			&& path[0] === PartFingerprint.OverflowGuard
-			&& path[1] === PartFingerprint.ScrollableElement
-		);
+		return path.length >= 2 && path[0] === PartFingerprint.OverflowGuard && path[1] === PartFingerprint.ScrollableElement;
 	}
 
 	public static isChildOfMinimap(path: Uint8Array): boolean {
-		return (
-			path.length >= 2
-			&& path[0] === PartFingerprint.OverflowGuard
-			&& path[1] === PartFingerprint.Minimap
-		);
+		return path.length >= 2 && path[0] === PartFingerprint.OverflowGuard && path[1] === PartFingerprint.Minimap;
 	}
 
 	public static isChildOfContentWidgets(path: Uint8Array): boolean {
-		return (
-			path.length >= 4
-			&& path[0] === PartFingerprint.OverflowGuard
-			&& path[3] === PartFingerprint.ContentWidgets
-		);
+		return path.length >= 4 && path[0] === PartFingerprint.OverflowGuard && path[3] === PartFingerprint.ContentWidgets;
 	}
 
 	public static isChildOfOverflowGuard(path: Uint8Array): boolean {
-		return (
-			path.length >= 1
-			&& path[0] === PartFingerprint.OverflowGuard
-		);
+		return path.length >= 1 && path[0] === PartFingerprint.OverflowGuard;
 	}
 
 	public static isChildOfOverflowingContentWidgets(path: Uint8Array): boolean {
-		return (
-			path.length >= 1
-			&& path[0] === PartFingerprint.OverflowingContentWidgets
-		);
+		return path.length >= 1 && path[0] === PartFingerprint.OverflowingContentWidgets;
 	}
 
 	public static isChildOfOverlayWidgets(path: Uint8Array): boolean {
-		return (
-			path.length >= 2
-			&& path[0] === PartFingerprint.OverflowGuard
-			&& path[1] === PartFingerprint.OverlayWidgets
-		);
+		return path.length >= 2 && path[0] === PartFingerprint.OverflowGuard && path[1] === PartFingerprint.OverlayWidgets;
 	}
 
 	public static isChildOfOverflowingOverlayWidgets(path: Uint8Array): boolean {
-		return (
-			path.length >= 1
-			&& path[0] === PartFingerprint.OverflowingOverlayWidgets
-		);
+		return path.length >= 1 && path[0] === PartFingerprint.OverflowingOverlayWidgets;
 	}
 }
 
 export class HitTestContext {
-
 	public readonly viewModel: IViewModel;
 	public readonly layoutInfo: EditorLayoutInfo;
 	public readonly viewDomNode: HTMLElement;
@@ -368,7 +390,6 @@ export class HitTestContext {
 
 	public isRtl(lineNumber: number): boolean {
 		return this.viewModel.getTextDirection(lineNumber) === TextDirection.RTL;
-
 	}
 
 	public visibleRangeForPosition(lineNumber: number, column: number): HorizontalPosition | null {
@@ -389,7 +410,6 @@ export class HitTestContext {
 }
 
 abstract class BareHitTestRequest {
-
 	public readonly editorPos: EditorPagePosition;
 	public readonly pos: PageCoordinates;
 	public readonly relativePos: CoordinatesRelativeToEditor;
@@ -407,7 +427,7 @@ abstract class BareHitTestRequest {
 
 		this.mouseVerticalOffset = Math.max(0, ctx.getCurrentScrollTop() + this.relativePos.y);
 		this.mouseContentHorizontalOffset = ctx.getCurrentScrollLeft() + this.relativePos.x - ctx.layoutInfo.contentLeft;
-		this.isInMarginArea = (this.relativePos.x < ctx.layoutInfo.contentLeft && this.relativePos.x >= ctx.layoutInfo.glyphMarginLeft);
+		this.isInMarginArea = this.relativePos.x < ctx.layoutInfo.contentLeft && this.relativePos.x >= ctx.layoutInfo.glyphMarginLeft;
 		this.isInContentArea = !this.isInMarginArea;
 		this.mouseColumn = Math.max(0, MouseTargetFactory._getMouseColumn(this.mouseContentHorizontalOffset, ctx.typicalHalfwidthCharacterWidth));
 	}
@@ -436,7 +456,13 @@ class HitTestRequest extends BareHitTestRequest {
 		return this._targetPathCacheValue;
 	}
 
-	constructor(ctx: HitTestContext, editorPos: EditorPagePosition, pos: PageCoordinates, relativePos: CoordinatesRelativeToEditor, eventTarget: HTMLElement | null) {
+	constructor(
+		ctx: HitTestContext,
+		editorPos: EditorPagePosition,
+		pos: PageCoordinates,
+		relativePos: CoordinatesRelativeToEditor,
+		eventTarget: HTMLElement | null
+	) {
 		super(ctx, editorPos, pos, relativePos);
 		this._ctx = ctx;
 		this._eventTarget = eventTarget;
@@ -451,11 +477,7 @@ class HitTestRequest extends BareHitTestRequest {
 	}
 
 	public get wouldBenefitFromHitTestTargetSwitch(): boolean {
-		return (
-			!this._useHitTestTarget
-			&& this.hitTestResult.value.hitTarget !== null
-			&& this.target !== this.hitTestResult.value.hitTarget
-		);
+		return !this._useHitTestTarget && this.hitTestResult.value.hitTarget !== null && this.target !== this.hitTestResult.value.hitTarget;
 	}
 
 	public switchToHitTestTarget(): void {
@@ -465,7 +487,13 @@ class HitTestRequest extends BareHitTestRequest {
 	private _getMouseColumn(position: Position | null = null): number {
 		if (position && position.column < this._ctx.viewModel.getLineMaxColumn(position.lineNumber)) {
 			// Most likely, the line contains foreign decorations...
-			return CursorColumns.visibleColumnFromColumn(this._ctx.viewModel.getLineContent(position.lineNumber), position.column, this._ctx.viewModel.model.getOptions().tabSize) + 1;
+			return (
+				CursorColumns.visibleColumnFromColumn(
+					this._ctx.viewModel.getLineContent(position.lineNumber),
+					position.column,
+					this._ctx.viewModel.model.getOptions().tabSize
+				) + 1
+			);
 		}
 		return this.mouseColumn;
 	}
@@ -476,10 +504,19 @@ class HitTestRequest extends BareHitTestRequest {
 	public fulfillTextarea(): IMouseTargetTextarea {
 		return MouseTarget.createTextarea(this.target, this._getMouseColumn());
 	}
-	public fulfillMargin(type: MouseTargetType.GUTTER_GLYPH_MARGIN | MouseTargetType.GUTTER_LINE_NUMBERS | MouseTargetType.GUTTER_LINE_DECORATIONS, position: Position, range: EditorRange, detail: IMouseTargetMarginData): IMouseTargetMargin {
+	public fulfillMargin(
+		type: MouseTargetType.GUTTER_GLYPH_MARGIN | MouseTargetType.GUTTER_LINE_NUMBERS | MouseTargetType.GUTTER_LINE_DECORATIONS,
+		position: Position,
+		range: EditorRange,
+		detail: IMouseTargetMarginData
+	): IMouseTargetMargin {
 		return MouseTarget.createMargin(type, this.target, this._getMouseColumn(position), position, range, detail);
 	}
-	public fulfillViewZone(type: MouseTargetType.GUTTER_VIEW_ZONE | MouseTargetType.CONTENT_VIEW_ZONE, position: Position, detail: IMouseTargetViewZoneData): IMouseTargetViewZone {
+	public fulfillViewZone(
+		type: MouseTargetType.GUTTER_VIEW_ZONE | MouseTargetType.CONTENT_VIEW_ZONE,
+		position: Position,
+		detail: IMouseTargetViewZoneData
+	): IMouseTargetViewZone {
 		// Always return the usual mouse column for a view zone.
 		return MouseTarget.createViewZone(type, this.target, this._getMouseColumn(), position, detail);
 	}
@@ -514,7 +551,6 @@ function createEmptyContentDataInLines(horizontalDistanceToText: number): IMouse
 }
 
 export class MouseTargetFactory {
-
 	private readonly _context: ViewContext;
 	private readonly _viewHelper: IPointerHandlerHelper;
 
@@ -540,7 +576,13 @@ export class MouseTargetFactory {
 		return false;
 	}
 
-	public createMouseTarget(lastRenderData: PointerHandlerLastRenderData, editorPos: EditorPagePosition, pos: PageCoordinates, relativePos: CoordinatesRelativeToEditor, target: HTMLElement | null): IMouseTarget {
+	public createMouseTarget(
+		lastRenderData: PointerHandlerLastRenderData,
+		editorPos: EditorPagePosition,
+		pos: PageCoordinates,
+		relativePos: CoordinatesRelativeToEditor,
+		target: HTMLElement | null
+	): IMouseTarget {
 		const ctx = new HitTestContext(this._context, this._viewHelper, lastRenderData);
 		const request = new HitTestRequest(ctx, editorPos, pos, relativePos, target);
 		try {
@@ -564,7 +606,6 @@ export class MouseTargetFactory {
 	}
 
 	private static _createMouseTarget(ctx: HitTestContext, request: HitTestRequest): IMouseTarget {
-
 		// console.log(`${domHitTestExecuted ? '=>' : ''}CAME IN REQUEST: ${request}`);
 
 		if (request.target === null) {
@@ -577,7 +618,11 @@ export class MouseTargetFactory {
 
 		let result: IMouseTarget | null = null;
 
-		if (!ElementPath.isChildOfOverflowGuard(request.targetPath) && !ElementPath.isChildOfOverflowingContentWidgets(request.targetPath) && !ElementPath.isChildOfOverflowingOverlayWidgets(request.targetPath)) {
+		if (
+			!ElementPath.isChildOfOverflowGuard(request.targetPath) &&
+			!ElementPath.isChildOfOverflowingContentWidgets(request.targetPath) &&
+			!ElementPath.isChildOfOverflowingOverlayWidgets(request.targetPath)
+		) {
 			// We only render dom nodes inside the overflow guard or in the overflowing content widgets
 			result = result || request.fulfillUnknown();
 		}
@@ -593,7 +638,7 @@ export class MouseTargetFactory {
 		result = result || MouseTargetFactory._hitTestViewLines(ctx, resolvedRequest);
 		result = result || MouseTargetFactory._hitTestScrollbar(ctx, resolvedRequest);
 
-		return (result || request.fulfillUnknown());
+		return result || request.fulfillUnknown();
 	}
 
 	private static _hitTestContentWidget(ctx: HitTestContext, request: ResolvedHitTestRequest): IMouseTarget | null {
@@ -623,13 +668,11 @@ export class MouseTargetFactory {
 	}
 
 	private static _hitTestViewCursor(ctx: HitTestContext, request: ResolvedHitTestRequest): IMouseTarget | null {
-
 		if (request.target) {
 			// Check if we've hit a painted cursor
 			const lastViewCursorsRenderData = ctx.lastRenderData.lastViewCursorsRenderData;
 
 			for (const d of lastViewCursorsRenderData) {
-
 				if (request.target === d.domNode) {
 					return request.fulfillContentText(d.position, null, { mightBeForeignElement: false, injectedText: null });
 				}
@@ -647,7 +690,6 @@ export class MouseTargetFactory {
 			const mouseVerticalOffset = request.mouseVerticalOffset;
 
 			for (const d of lastViewCursorsRenderData) {
-
 				if (mouseContentHorizontalOffset < d.contentLeft) {
 					// mouse position is to the left of the cursor
 					continue;
@@ -659,10 +701,7 @@ export class MouseTargetFactory {
 
 				const cursorVerticalOffset = ctx.getVerticalOffsetForLineNumber(d.position.lineNumber);
 
-				if (
-					cursorVerticalOffset <= mouseVerticalOffset
-					&& mouseVerticalOffset <= cursorVerticalOffset + d.height
-				) {
+				if (cursorVerticalOffset <= mouseVerticalOffset && mouseVerticalOffset <= cursorVerticalOffset + d.height) {
 					return request.fulfillContentText(d.position, null, { mightBeForeignElement: false, injectedText: null });
 				}
 			}
@@ -674,7 +713,7 @@ export class MouseTargetFactory {
 	private static _hitTestViewZone(ctx: HitTestContext, request: ResolvedHitTestRequest): IMouseTarget | null {
 		const viewZoneData = ctx.getZoneAtCoord(request.mouseVerticalOffset);
 		if (viewZoneData) {
-			const mouseTargetType = (request.isInContentArea ? MouseTargetType.CONTENT_VIEW_ZONE : MouseTargetType.GUTTER_VIEW_ZONE);
+			const mouseTargetType = request.isInContentArea ? MouseTargetType.CONTENT_VIEW_ZONE : MouseTargetType.GUTTER_VIEW_ZONE;
 			return request.fulfillViewZone(mouseTargetType, viewZoneData.position, viewZoneData);
 		}
 
@@ -819,7 +858,13 @@ export class MouseTargetFactory {
 		const hitTestResult = request.hitTestResult.value;
 
 		if (hitTestResult.type === HitTestResultType.Content) {
-			return MouseTargetFactory.createMouseTargetFromHitTestPosition(ctx, request, hitTestResult.spanNode, hitTestResult.position, hitTestResult.injectedText);
+			return MouseTargetFactory.createMouseTargetFromHitTestPosition(
+				ctx,
+				request,
+				hitTestResult.spanNode,
+				hitTestResult.position,
+				hitTestResult.injectedText
+			);
 		}
 
 		// We didn't hit content...
@@ -880,10 +925,16 @@ export class MouseTargetFactory {
 			return 1;
 		}
 		const chars = Math.round(mouseContentHorizontalOffset / typicalHalfwidthCharacterWidth);
-		return (chars + 1);
+		return chars + 1;
 	}
 
-	private static createMouseTargetFromHitTestPosition(ctx: HitTestContext, request: HitTestRequest, spanNode: HTMLElement, pos: Position, injectedText: InjectedText | null): IMouseTarget {
+	private static createMouseTargetFromHitTestPosition(
+		ctx: HitTestContext,
+		request: HitTestRequest,
+		spanNode: HTMLElement,
+		pos: Position,
+		injectedText: InjectedText | null
+	): IMouseTarget {
 		const lineNumber = pos.lineNumber;
 		const column = pos.column;
 
@@ -907,7 +958,10 @@ export class MouseTargetFactory {
 		}
 
 		// Let's define a, b, c and check if the offset is in between them...
-		interface OffsetColumn { offset: number; column: number }
+		interface OffsetColumn {
+			offset: number;
+			column: number;
+		}
 
 		const points: OffsetColumn[] = [];
 		points.push({ offset: visibleRange.left, column: column });
@@ -929,7 +983,7 @@ export class MouseTargetFactory {
 
 		const mouseCoordinates = request.pos.toClientCoordinates(dom.getWindow(ctx.viewDomNode));
 		const spanNodeClientRect = spanNode.getBoundingClientRect();
-		const mouseIsOverSpanNode = (spanNodeClientRect.left <= mouseCoordinates.clientX && mouseCoordinates.clientX <= spanNodeClientRect.right);
+		const mouseIsOverSpanNode = spanNodeClientRect.left <= mouseCoordinates.clientX && mouseCoordinates.clientX <= spanNodeClientRect.right;
 
 		let rng: EditorRange | null = null;
 
@@ -946,11 +1000,7 @@ export class MouseTargetFactory {
 				const prevDelta = Math.abs(prev.offset - request.mouseContentHorizontalOffset);
 				const nextDelta = Math.abs(curr.offset - request.mouseContentHorizontalOffset);
 
-				pos = (
-					prevDelta < nextDelta
-						? new Position(lineNumber, prev.column)
-						: new Position(lineNumber, curr.column)
-				);
+				pos = prevDelta < nextDelta ? new Position(lineNumber, prev.column) : new Position(lineNumber, curr.column);
 
 				break;
 			}
@@ -963,17 +1013,13 @@ export class MouseTargetFactory {
 	 * Most probably WebKit browsers and Edge
 	 */
 	private static _doHitTestWithCaretRangeFromPoint(ctx: HitTestContext, request: BareHitTestRequest): HitTestResult {
-
 		// In Chrome, especially on Linux it is possible to click between lines,
 		// so try to adjust the `hity` below so that it lands in the center of a line
 		const lineNumber = ctx.getLineNumberAtVerticalOffset(request.mouseVerticalOffset);
 		const lineStartVerticalOffset = ctx.getVerticalOffsetForLineNumber(lineNumber);
 		const lineEndVerticalOffset = lineStartVerticalOffset + ctx.lineHeight;
 
-		const isBelowLastLine = (
-			lineNumber === ctx.viewModel.getLineCount()
-			&& request.mouseVerticalOffset > lineEndVerticalOffset
-		);
+		const isBelowLastLine = lineNumber === ctx.viewModel.getLineCount() && request.mouseVerticalOffset > lineEndVerticalOffset;
 
 		if (!isBelowLastLine) {
 			const lineCenteredVerticalOffset = Math.floor((lineStartVerticalOffset + lineEndVerticalOffset) / 2);
@@ -1104,7 +1150,6 @@ export class MouseTargetFactory {
 	}
 
 	public static doHitTest(ctx: HitTestContext, request: BareHitTestRequest): HitTestResult {
-
 		let result: HitTestResult = new UnknownHitTestResult();
 		// eslint-disable-next-line local/code-no-any-casts, @typescript-eslint/no-explicit-any
 		if (typeof (<any>ctx.viewDomNode.ownerDocument).caretRangeFromPoint === 'function') {

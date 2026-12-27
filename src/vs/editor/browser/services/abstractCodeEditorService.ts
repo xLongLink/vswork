@@ -14,13 +14,19 @@ import { URI } from '../../../base/common/uri.js';
 import { ICodeEditor, IDiffEditor } from '../editorBrowser.js';
 import { ICodeEditorOpenHandler, ICodeEditorService } from './codeEditorService.js';
 import { IContentDecorationRenderOptions, IDecorationRenderOptions, IThemeDecorationRenderOptions, isThemeColor } from '../../common/editorCommon.js';
-import { IModelDecorationOptions, IModelDecorationOverviewRulerOptions, InjectedTextOptions, ITextModel, OverviewRulerLane, TrackedRangeStickiness } from '../../common/model.js';
+import {
+	IModelDecorationOptions,
+	IModelDecorationOverviewRulerOptions,
+	InjectedTextOptions,
+	ITextModel,
+	OverviewRulerLane,
+	TrackedRangeStickiness
+} from '../../common/model.js';
 import { IResourceEditorInput } from '../../../platform/editor/common/editor.js';
 import { IColorTheme, IThemeService } from '../../../platform/theme/common/themeService.js';
 import { ThemeColor } from '../../../base/common/themables.js';
 
 export abstract class AbstractCodeEditorService extends Disposable implements ICodeEditorService {
-
 	declare readonly _serviceBrand: undefined;
 
 	private readonly _onWillCreateCodeEditor = this._register(new Emitter<void>());
@@ -54,9 +60,7 @@ export abstract class AbstractCodeEditorService extends Disposable implements IC
 	private readonly _editorStyleSheets = new Map<string, RefCountedStyleSheet>();
 	private readonly _codeEditorOpenHandlers = new LinkedList<ICodeEditorOpenHandler>();
 
-	constructor(
-		@IThemeService private readonly _themeService: IThemeService,
-	) {
+	constructor(@IThemeService private readonly _themeService: IThemeService) {
 		super();
 		this._codeEditors = Object.create(null);
 		this._diffEditors = Object.create(null);
@@ -106,7 +110,6 @@ export abstract class AbstractCodeEditorService extends Disposable implements IC
 
 		const editors = this.listCodeEditors();
 		for (const editor of editors) {
-
 			if (editor.hasTextFocus()) {
 				// bingo!
 				return editor;
@@ -119,7 +122,6 @@ export abstract class AbstractCodeEditorService extends Disposable implements IC
 
 		return editorWithWidgetFocus;
 	}
-
 
 	private _getOrCreateGlobalStyleSheet(): GlobalStyleSheet {
 		if (!this._globalStyleSheet) {
@@ -152,7 +154,13 @@ export abstract class AbstractCodeEditorService extends Disposable implements IC
 		this._editorStyleSheets.delete(editorId);
 	}
 
-	public registerDecorationType(description: string, key: string, options: IDecorationRenderOptions, parentTypeKey?: string, editor?: ICodeEditor): IDisposable {
+	public registerDecorationType(
+		description: string,
+		key: string,
+		options: IDecorationRenderOptions,
+		parentTypeKey?: string,
+		editor?: ICodeEditor
+	): IDisposable {
 		let provider = this._decorationOptionProviders.get(key);
 		if (!provider) {
 			const styleSheet = this._getOrCreateStyleSheet(editor);
@@ -189,7 +197,7 @@ export abstract class AbstractCodeEditorService extends Disposable implements IC
 			if (provider.refCount <= 0) {
 				this._decorationOptionProviders.delete(key);
 				provider.dispose();
-				this.listCodeEditors().forEach((ed) => ed.removeDecorationsByType(key));
+				this.listCodeEditors().forEach(ed => ed.removeDecorationsByType(key));
 			}
 		}
 	}
@@ -321,7 +329,6 @@ export class ModelTransientSettingWatcher extends Disposable {
 }
 
 class RefCountedStyleSheet {
-
 	private readonly _parent: AbstractCodeEditorService;
 	private readonly _editorId: string;
 	private readonly _styleSheet: HTMLStyleElement;
@@ -370,11 +377,9 @@ export class GlobalStyleSheet {
 		this._styleSheet = styleSheet;
 	}
 
-	public ref(): void {
-	}
+	public ref(): void {}
 
-	public unref(): void {
-	}
+	public unref(): void {}
 
 	public insertRule(selector: string, rule: string): void {
 		domStylesheets.createCSSRule(selector, rule, this._styleSheet);
@@ -392,7 +397,6 @@ interface IModelDecorationOptionsProvider extends IDisposable {
 }
 
 class DecorationSubTypeOptionsProvider implements IModelDecorationOptionsProvider {
-
 	private readonly _styleSheet: GlobalStyleSheet | RefCountedStyleSheet;
 	public refCount: number;
 
@@ -445,9 +449,7 @@ interface ProviderArguments {
 	options: IDecorationRenderOptions;
 }
 
-
 class DecorationTypeOptionsProvider implements IModelDecorationOptionsProvider {
-
 	private readonly _disposables = new DisposableStore();
 	private readonly _styleSheet: GlobalStyleSheet | RefCountedStyleSheet;
 	public refCount: number;
@@ -532,12 +534,9 @@ class DecorationTypeOptionsProvider implements IModelDecorationOptionsProvider {
 		this.fontStyle = options.fontStyle;
 		this.stickiness = options.rangeBehavior;
 
-		const lightOverviewRulerColor = options.light && options.light.overviewRulerColor || options.overviewRulerColor;
-		const darkOverviewRulerColor = options.dark && options.dark.overviewRulerColor || options.overviewRulerColor;
-		if (
-			typeof lightOverviewRulerColor !== 'undefined'
-			|| typeof darkOverviewRulerColor !== 'undefined'
-		) {
+		const lightOverviewRulerColor = (options.light && options.light.overviewRulerColor) || options.overviewRulerColor;
+		const darkOverviewRulerColor = (options.dark && options.dark.overviewRulerColor) || options.overviewRulerColor;
+		if (typeof lightOverviewRulerColor !== 'undefined' || typeof darkOverviewRulerColor !== 'undefined') {
 			this.overviewRuler = {
 				color: lightOverviewRulerColor || darkOverviewRulerColor,
 				darkColor: darkOverviewRulerColor || lightOverviewRulerColor,
@@ -581,7 +580,6 @@ class DecorationTypeOptionsProvider implements IModelDecorationOptionsProvider {
 	}
 }
 
-
 export const _CSS_MAP: { [prop: string]: string } = {
 	color: 'color:{0} !important;',
 	opacity: 'opacity:{0};',
@@ -610,19 +608,17 @@ export const _CSS_MAP: { [prop: string]: string } = {
 	gutterIconPath: 'background:{0} center center no-repeat;',
 	gutterIconSize: 'background-size:{0};',
 
-	contentText: 'content:\'{0}\';',
+	contentText: `content:'{0}';`,
 	contentIconPath: 'content:{0};',
 	margin: 'margin:{0};',
 	padding: 'padding:{0};',
 	width: 'width:{0};',
 	height: 'height:{0};',
 
-	verticalAlign: 'vertical-align:{0};',
+	verticalAlign: 'vertical-align:{0};'
 };
 
-
 class DecorationCSSRules {
-
 	private _theme: IColorTheme;
 	private readonly _className: string;
 	private readonly _unThemedSelector: string;
@@ -771,7 +767,11 @@ class DecorationCSSRules {
 			return '';
 		}
 		const cssTextArr: string[] = [];
-		this.collectCSSText(opts, ['fontStyle', 'fontWeight', 'fontFamily', 'fontSize', 'textDecoration', 'cursor', 'color', 'opacity', 'letterSpacing'], cssTextArr);
+		this.collectCSSText(
+			opts,
+			['fontStyle', 'fontWeight', 'fontFamily', 'fontSize', 'textDecoration', 'cursor', 'color', 'opacity', 'letterSpacing'],
+			cssTextArr
+		);
 		if (opts.letterSpacing) {
 			this._hasLetterSpacing = true;
 		}
@@ -798,7 +798,23 @@ class DecorationCSSRules {
 
 				cssTextArr.push(strings.format(_CSS_MAP.contentText, escaped));
 			}
-			this.collectCSSText(opts, ['verticalAlign', 'fontStyle', 'fontWeight', 'fontSize', 'fontFamily', 'textDecoration', 'color', 'opacity', 'backgroundColor', 'margin', 'padding'], cssTextArr);
+			this.collectCSSText(
+				opts,
+				[
+					'verticalAlign',
+					'fontStyle',
+					'fontWeight',
+					'fontSize',
+					'fontFamily',
+					'textDecoration',
+					'color',
+					'opacity',
+					'backgroundColor',
+					'margin',
+					'padding'
+				],
+				cssTextArr
+			);
 			if (this.collectCSSText(opts, ['width', 'height'], cssTextArr)) {
 				cssTextArr.push('display:inline-block;');
 			}
@@ -865,11 +881,10 @@ const enum ModelDecorationCSSRuleType {
 	BeforeContentClassName = 3,
 	AfterContentClassName = 4,
 	BeforeInjectedTextClassName = 5,
-	AfterInjectedTextClassName = 6,
+	AfterInjectedTextClassName = 6
 }
 
 class CSSNameHelper {
-
 	public static getClassName(key: string, type: ModelDecorationCSSRuleType): string {
 		return 'ced-' + key + '-' + type;
 	}

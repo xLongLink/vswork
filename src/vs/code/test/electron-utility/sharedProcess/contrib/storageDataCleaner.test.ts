@@ -22,7 +22,6 @@ import { getWorkspaceIdentifier } from '../../../../../platform/workspaces/commo
 import { UnusedWorkspaceStorageDataCleaner } from '../../../../electron-utility/sharedProcess/contrib/storageDataCleaner.js';
 
 suite('UnusedWorkspaceStorageDataCleaner', () => {
-
 	const disposables = ensureNoDisposablesAreLeakedInTestSuite();
 
 	let testDir: string;
@@ -64,7 +63,7 @@ suite('UnusedWorkspaceStorageDataCleaner', () => {
 		const mainProcessService: IMainProcessService = {
 			_serviceBrand: undefined,
 			getChannel: () => stubChannel,
-			registerChannel: () => { }
+			registerChannel: () => {}
 		};
 
 		const cleaner = disposables.add(new UnusedWorkspaceStorageDataCleaner(environmentService, new NullLogService(), nativeHostService, mainProcessService));

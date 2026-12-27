@@ -46,11 +46,7 @@ export class McpRegistryInputStorage extends Disposable {
 				}
 			}
 
-			const key = await crypto.subtle.generateKey(
-				{ name: MCP_ENCRYPTION_KEY_ALGORITHM, length: MCP_ENCRYPTION_KEY_LEN },
-				true,
-				['encrypt', 'decrypt'],
-			);
+			const key = await crypto.subtle.generateKey({ name: MCP_ENCRYPTION_KEY_ALGORITHM, length: MCP_ENCRYPTION_KEY_LEN }, true, ['encrypt', 'decrypt']);
 
 			const exported = await crypto.subtle.exportKey('jwk', key);
 			await this._secretStorageService.set(MCP_ENCRYPTION_KEY_NAME, JSON.stringify(exported));
@@ -65,26 +61,32 @@ export class McpRegistryInputStorage extends Disposable {
 		return stored?.version === MCP_DATA_STORED_VERSION ? { ...stored } : { version: MCP_DATA_STORED_VERSION, values: {} };
 	});
 
-
 	constructor(
 		private readonly _scope: StorageScope,
 		_target: StorageTarget,
 		@IStorageService private readonly _storageService: IStorageService,
 		@ISecretStorageService private readonly _secretStorageService: ISecretStorageService,
-		@ILogService private readonly _logService: ILogService,
+		@ILogService private readonly _logService: ILogService
 	) {
 		super();
 
-		this._register(_storageService.onWillSaveState(() => {
-			if (this._didChange) {
-				this._storageService.store(MCP_DATA_STORED_KEY, {
-					version: MCP_DATA_STORED_VERSION,
-					values: this._record.value.values,
-					secrets: this._record.value.secrets,
-				} satisfies IStoredData, this._scope, _target);
-				this._didChange = false;
-			}
-		}));
+		this._register(
+			_storageService.onWillSaveState(() => {
+				if (this._didChange) {
+					this._storageService.store(
+						MCP_DATA_STORED_KEY,
+						{
+							version: MCP_DATA_STORED_VERSION,
+							values: this._record.value.values,
+							secrets: this._record.value.secrets
+						} satisfies IStoredData,
+						this._scope,
+						_target
+					);
+					this._didChange = false;
+				}
+			})
+		);
 	}
 
 	/** Deletes all collection data from storage. */
@@ -139,7 +141,7 @@ export class McpRegistryInputStorage extends Disposable {
 			const encrypted = await crypto.subtle.encrypt(
 				{ name: MCP_ENCRYPTION_KEY_ALGORITHM, iv: iv.buffer },
 				key,
-				new TextEncoder().encode(toSeal).buffer as ArrayBuffer,
+				new TextEncoder().encode(toSeal).buffer as ArrayBuffer
 			);
 
 			const enc = encodeBase64(VSBuffer.wrap(new Uint8Array(encrypted)));
@@ -150,7 +152,7 @@ export class McpRegistryInputStorage extends Disposable {
 
 	private async _unsealSecrets(): Promise<Record<string, IResolvedValue>> {
 		if (!this._record.value.secrets) {
-			return this._record.value.unsealedSecrets ??= {};
+			return (this._record.value.unsealedSecrets ??= {});
 		}
 
 		if (this._record.value.unsealedSecrets) {
@@ -165,7 +167,7 @@ export class McpRegistryInputStorage extends Disposable {
 			const decrypted = await crypto.subtle.decrypt(
 				{ name: MCP_ENCRYPTION_KEY_ALGORITHM, iv: iv.buffer as Uint8Array<ArrayBuffer> },
 				key,
-				encrypted.buffer as Uint8Array<ArrayBuffer>,
+				encrypted.buffer as Uint8Array<ArrayBuffer>
 			);
 
 			const unsealedSecrets = JSON.parse(new TextDecoder().decode(decrypted));

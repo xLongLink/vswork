@@ -7,8 +7,23 @@ import { IStringDictionary } from '../../../../../../../base/common/collections.
 import { ThemeIcon } from '../../../../../../../base/common/themables.js';
 import { isDefined } from '../../../../../../../base/common/types.js';
 import { localize } from '../../../../../../../nls.js';
-import { COPILOT_VENDOR_ID, getLanguageModelProviderIcon, ILanguageModelChatMetadata, ILanguageModelChatMetadataAndIdentifier, ILanguageModelsService, IModelControlEntry, isUserProvidedModel, LanguageModelProviderIcon } from '../../../../common/languageModels.js';
-import { buildModelToProviderGroupMap, getProviderGroupForModel, getProviderGroupKey, IProviderGroupInfo, isVersionAtLeast } from './modelPickerItemPrimitives.js';
+import {
+	COPILOT_VENDOR_ID,
+	getLanguageModelProviderIcon,
+	ILanguageModelChatMetadata,
+	ILanguageModelChatMetadataAndIdentifier,
+	ILanguageModelsService,
+	IModelControlEntry,
+	isUserProvidedModel,
+	LanguageModelProviderIcon
+} from '../../../../common/languageModels.js';
+import {
+	buildModelToProviderGroupMap,
+	getProviderGroupForModel,
+	getProviderGroupKey,
+	IProviderGroupInfo,
+	isVersionAtLeast
+} from './modelPickerItemPrimitives.js';
 import { isDeprecated } from './modelPickerBadges.js';
 import { compareModelNames, isEarlyAccessModel, latestOfEachLine } from './modelPickerLineage.js';
 import { getProviderIconForIdentity } from './modelProviderIcons.js';
@@ -80,7 +95,7 @@ export interface IModelPickerSections {
 export function getModelProviderLabel(
 	model: ILanguageModelChatMetadataAndIdentifier,
 	languageModelsService: ILanguageModelsService,
-	modelToGroup = buildModelToProviderGroupMap(languageModelsService),
+	modelToGroup = buildModelToProviderGroupMap(languageModelsService)
 ): string {
 	return getProviderGroupForModel(model, modelToGroup, languageModelsService).groupName;
 }
@@ -98,17 +113,25 @@ export function buildModelPickerDestinations(
 	languageModelsService: ILanguageModelsService,
 	placeholders: readonly IModelPickerProviderPlaceholder[] = [],
 	hasOwnRow: (model: ILanguageModelChatMetadataAndIdentifier) => boolean = isAutoModel,
-	keepBuiltIn = false,
+	keepBuiltIn = false
 ): IModelPickerDestination[] {
 	const builtInVendor = languageModelsService.getVendors().find(vendor => vendor.isDefault);
 	const builtInGroup = {
 		vendor: builtInVendor?.vendor ?? COPILOT_VENDOR_ID,
-		groupName: builtInVendor?.displayName ?? localize('chat.modelPicker.builtInProvider', "GitHub Copilot"),
-		icon: builtInVendor?.icon,
+		groupName: builtInVendor?.displayName ?? localize('chat.modelPicker.builtInProvider', 'GitHub Copilot'),
+		icon: builtInVendor?.icon
 	};
 	const modelToGroup = buildModelToProviderGroupMap(languageModelsService);
 	// Provider identity keeps same-name providers distinct, with the built-in ID reserved.
-	const byProvider = new Map<string, { label: string; icon: LanguageModelProviderIcon | undefined; models: ILanguageModelChatMetadataAndIdentifier[]; placeholders: IModelPickerProviderPlaceholder[] }>();
+	const byProvider = new Map<
+		string,
+		{
+			label: string;
+			icon: LanguageModelProviderIcon | undefined;
+			models: ILanguageModelChatMetadataAndIdentifier[];
+			placeholders: IModelPickerProviderPlaceholder[];
+		}
+	>();
 	const providerEntry = (group: IProviderGroupInfo, isBuiltIn = false) => {
 		const key = isBuiltIn ? MODEL_PICKER_BUILT_IN_DESTINATION : `${PROVIDER_DESTINATION_PREFIX}${getProviderGroupKey(group.vendor, group.groupName)}`;
 		let entry = byProvider.get(key);
@@ -131,26 +154,31 @@ export function buildModelPickerDestinations(
 	// A provider still signing in has no models yet, but it has earned its tab.
 	for (const placeholder of placeholders) {
 		const isBuiltIn = placeholder.vendor === builtInGroup.vendor;
-		const group = isBuiltIn ? builtInGroup : {
-			vendor: placeholder.vendor,
-			groupName: placeholder.label,
-			icon: getLanguageModelProviderIcon(languageModelsService, placeholder.vendor),
-		};
+		const group = isBuiltIn
+			? builtInGroup
+			: {
+					vendor: placeholder.vendor,
+					groupName: placeholder.label,
+					icon: getLanguageModelProviderIcon(languageModelsService, placeholder.vendor)
+				};
 		providerEntry(group, isBuiltIn).placeholders.push(placeholder);
 	}
 	// Auto-only and curated-upgrade plans still need the built-in destination.
 	const retainBuiltIn = keepBuiltIn || models.some(hasOwnRow);
 	return [...byProvider]
 		.filter(([key, entry]) => entry.models.length || entry.placeholders.length || (key === MODEL_PICKER_BUILT_IN_DESTINATION && retainBuiltIn))
-		.sort(([leftKey, left], [rightKey, right]) =>
-			Number(rightKey === MODEL_PICKER_BUILT_IN_DESTINATION) - Number(leftKey === MODEL_PICKER_BUILT_IN_DESTINATION)
-			|| left.label.localeCompare(right.label) || leftKey.localeCompare(rightKey))
+		.sort(
+			([leftKey, left], [rightKey, right]) =>
+				Number(rightKey === MODEL_PICKER_BUILT_IN_DESTINATION) - Number(leftKey === MODEL_PICKER_BUILT_IN_DESTINATION) ||
+				left.label.localeCompare(right.label) ||
+				leftKey.localeCompare(rightKey)
+		)
 		.map(([key, entry]) => ({
 			id: key,
 			label: entry.label,
 			icon: entry.icon ?? getProviderIconForIdentity(key === MODEL_PICKER_BUILT_IN_DESTINATION ? `${entry.label} ${builtInGroup.vendor}` : entry.label),
 			models: entry.models,
-			placeholders: entry.placeholders,
+			placeholders: entry.placeholders
 		}));
 }
 
@@ -185,9 +213,7 @@ export function buildModelPickerSections(options: IModelPickerSectionsOptions): 
 	// surfaced only as the update it needs.
 	const unavailable = buildUnavailableEntries(options);
 	const gated = new Set(unavailable.filter(entry => entry.needsUpdate).map(entry => entry.id));
-	const available = gated.size === 0
-		? options.models
-		: options.models.filter(model => !gated.has(model.metadata.id) && !gated.has(model.identifier));
+	const available = gated.size === 0 ? options.models : options.models.filter(model => !gated.has(model.metadata.id) && !gated.has(model.identifier));
 	const speedVariants = buildSpeedVariants(available);
 	const selectable = collapseSpeedVariants(available, speedVariants, options.selectedModelId, options.preferredSpeedVariants);
 
@@ -202,7 +228,7 @@ export function buildModelPickerSections(options: IModelPickerSectionsOptions): 
 	}
 	const placed = new Set<string>();
 	const take = (id: string | undefined): ILanguageModelChatMetadataAndIdentifier | undefined => {
-		const model = id ? byIdentifier.get(id) ?? byMetadataId.get(id) : undefined;
+		const model = id ? (byIdentifier.get(id) ?? byMetadataId.get(id)) : undefined;
 		if (!model || placed.has(model.identifier)) {
 			return undefined;
 		}
@@ -261,7 +287,7 @@ export function buildModelPickerSections(options: IModelPickerSectionsOptions): 
 		// A retiring model stays pickable but sinks to the end.
 		other: [...byBrandThenCost(rest.filter(model => !isDeprecated(model))), ...byBrandThenCost(rest.filter(isDeprecated))],
 		unavailable,
-		speedVariants,
+		speedVariants
 	};
 }
 
@@ -274,13 +300,19 @@ function getModelBrand(model: ILanguageModelChatMetadataAndIdentifier): string {
 }
 
 /** Coarse price buckets, cheapest first. */
-const PRICE_CATEGORY_RANKS: ReadonlyMap<string, number> = new Map([['low', 0], ['medium', 1], ['high', 2], ['very_high', 3]]);
+const PRICE_CATEGORY_RANKS: ReadonlyMap<string, number> = new Map([
+	['low', 0],
+	['medium', 1],
+	['high', 2],
+	['very_high', 3]
+]);
 
 type CostMeasure = (metadata: ILanguageModelChatMetadata) => number | undefined;
 
-const tokenPriceCost: CostMeasure = metadata => metadata.inputCost !== undefined && metadata.outputCost !== undefined ? metadata.inputCost + metadata.outputCost : undefined;
+const tokenPriceCost: CostMeasure = metadata =>
+	metadata.inputCost !== undefined && metadata.outputCost !== undefined ? metadata.inputCost + metadata.outputCost : undefined;
 const multiplierCost: CostMeasure = metadata => metadata.multiplierNumeric;
-const priceCategoryCost: CostMeasure = metadata => metadata.priceCategory !== undefined ? PRICE_CATEGORY_RANKS.get(metadata.priceCategory) : undefined;
+const priceCategoryCost: CostMeasure = metadata => (metadata.priceCategory !== undefined ? PRICE_CATEGORY_RANKS.get(metadata.priceCategory) : undefined);
 
 /** Measures of what a model costs for an account billed by credits, the token prices it is shown first. */
 const TOKEN_PRICE_COST_MEASURES: readonly CostMeasure[] = [tokenPriceCost, multiplierCost, priceCategoryCost];
@@ -297,7 +329,7 @@ const MULTIPLIER_COST_MEASURES: readonly CostMeasure[] = [multiplierCost, tokenP
 function sortByBrandThenCost(
 	models: readonly ILanguageModelChatMetadataAndIdentifier[],
 	speedVariants: ReadonlyMap<string, IModelSpeedVariants>,
-	costMeasures: readonly CostMeasure[],
+	costMeasures: readonly CostMeasure[]
 ): ILanguageModelChatMetadataAndIdentifier[] {
 	const byBrand = new Map<string, ILanguageModelChatMetadataAndIdentifier[]>();
 	for (const model of models) {
@@ -310,14 +342,16 @@ function sortByBrandThenCost(
 		brandModels.push(model);
 	}
 	const costMetadata = (model: ILanguageModelChatMetadataAndIdentifier) => (speedVariants.get(model.identifier)?.standard ?? model).metadata;
-	return [...byBrand]
-		// Compared as names, so a brand that is also a version, like `o4`, keeps newer versions first.
-		.sort(([left], [right]) => compareModelNames(left, right))
-		.flatMap(([, brandModels]) => {
-			const measure = costMeasures.find(candidate => brandModels.every(model => candidate(costMetadata(model)) !== undefined));
-			const cost = (model: ILanguageModelChatMetadataAndIdentifier) => measure?.(costMetadata(model)) ?? 0;
-			return brandModels.sort((left, right) => cost(right) - cost(left) || compareModelNames(left.metadata.name, right.metadata.name));
-		});
+	return (
+		[...byBrand]
+			// Compared as names, so a brand that is also a version, like `o4`, keeps newer versions first.
+			.sort(([left], [right]) => compareModelNames(left, right))
+			.flatMap(([, brandModels]) => {
+				const measure = costMeasures.find(candidate => brandModels.every(model => candidate(costMetadata(model)) !== undefined));
+				const cost = (model: ILanguageModelChatMetadataAndIdentifier) => measure?.(costMetadata(model)) ?? 0;
+				return brandModels.sort((left, right) => cost(right) - cost(left) || compareModelNames(left.metadata.name, right.metadata.name));
+			})
+	);
 }
 
 /** Whether the model carries an offer worth leading with. */

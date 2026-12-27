@@ -19,7 +19,7 @@ export enum SuggestionFlag {
 	Subcommands = 1 << 0,
 	Options = 1 << 1,
 	Args = 1 << 2,
-	Any = (1 << 2) | (1 << 1) | (1 << 0),
+	Any = (1 << 2) | (1 << 1) | (1 << 0)
 }
 
 // Combination of suggestion flags.
@@ -27,17 +27,14 @@ export type SuggestionFlags = number;
 
 export enum SpecLocationSource {
 	GLOBAL = 'global',
-	LOCAL = 'local',
+	LOCAL = 'local'
 }
 
 export function makeArray<T>(object: T | T[]): T[] {
 	return Array.isArray(object) ? object : [object];
 }
 
-export function firstMatchingToken(
-	str: string,
-	chars: Set<string>,
-): string | undefined {
+export function firstMatchingToken(str: string, chars: Set<string>): string | undefined {
 	for (const char of str) {
 		if (chars.has(char)) {
 			return char;
@@ -48,10 +45,7 @@ export function firstMatchingToken(
 
 export const TimeoutError = createErrorInstance('TimeoutError');
 
-export async function withTimeout<T>(
-	time: number,
-	promise: Promise<T>,
-): Promise<T> {
+export async function withTimeout<T>(time: number, promise: Promise<T>): Promise<T> {
 	let timeout: NodeJS.Timeout;
 	return Promise.race<Promise<T>>([
 		promise,
@@ -59,14 +53,14 @@ export async function withTimeout<T>(
 			timeout = setTimeout(() => {
 				reject(new TimeoutError('Function timed out'));
 			}, time);
-		}),
+		})
 	]).finally(() => {
 		clearTimeout(timeout);
 	});
 }
 
 export const sleep = (ms: number): Promise<void> =>
-	new Promise((resolve) => {
+	new Promise(resolve => {
 		setTimeout(resolve, ms);
 	});
 
@@ -75,14 +69,10 @@ export const splitPath = (path: string): [string, string] => {
 	return [path.slice(0, idx), path.slice(idx)];
 };
 
-export const ensureTrailingSlash = (str: string) =>
-	str.endsWith('/') ? str : `${str}/`;
+export const ensureTrailingSlash = (str: string) => (str.endsWith('/') ? str : `${str}/`);
 
 // Outputs CWD with trailing `/`
-export const getCWDForFilesAndFolders = (
-	cwd: string | null,
-	searchTerm: string,
-): string => {
+export const getCWDForFilesAndFolders = (cwd: string | null, searchTerm: string): string => {
 	if (cwd === null) {
 		return '/';
 	}
@@ -92,7 +82,5 @@ export const getCWDForFilesAndFolders = (
 		return ensureTrailingSlash(cwd);
 	}
 
-	return dirname.startsWith('~/') || dirname.startsWith('/')
-		? dirname
-		: `${cwd}/${dirname}`;
+	return dirname.startsWith('~/') || dirname.startsWith('/') ? dirname : `${cwd}/${dirname}`;
 };

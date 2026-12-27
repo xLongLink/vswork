@@ -12,10 +12,12 @@ export const enum ProblemSeverity {
 }
 
 export class Problems {
-
 	static PROBLEMS_VIEW_SELECTOR = '.panel .markers-panel';
 
-	constructor(private code: Code, private quickAccess: QuickAccess) { }
+	constructor(
+		private code: Code,
+		private quickAccess: QuickAccess
+	) {}
 
 	async showProblemsView(): Promise<any> {
 		await this.quickAccess.runCommand('workbench.panel.markers.view.focus');

@@ -10,14 +10,27 @@ import { autorun, derivedOpts, IObservable, ISettableObservable, observableFromE
 import { URI } from '../../../../base/common/uri.js';
 import { generateUuid } from '../../../../base/common/uuid.js';
 import { IAgentConnection } from '../../../../platform/agentHost/common/agentService.js';
-import { LOCAL_MODEL_REQUEST_KEY, LocalModelUseInAutoSettingId, type ILocalModelConsent, type ILocalModelFamilyV1, type ILocalModelRequest, type ILocalModelStatusV1 } from '../../../../platform/agentHost/common/localModel.js';
+import {
+	LOCAL_MODEL_REQUEST_KEY,
+	LocalModelUseInAutoSettingId,
+	type ILocalModelConsent,
+	type ILocalModelFamilyV1,
+	type ILocalModelRequest,
+	type ILocalModelStatusV1
+} from '../../../../platform/agentHost/common/localModel.js';
 import { readLocalModelStatusFromRootState } from '../../../../platform/agentHost/common/meta/localModelStatus.js';
 import { ActionType } from '../../../../platform/agentHost/common/state/sessionActions.js';
 import { ROOT_STATE_URI } from '../../../../platform/agentHost/common/state/sessionState.js';
 import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
 import { InstantiationType, registerSingleton } from '../../../../platform/instantiation/common/extensions.js';
 import { ILogService } from '../../../../platform/log/common/log.js';
-import { getLocalModelServerStopId, getLocalModelStopNowId, ILocalModelInteractionHandler, ILocalModelService, LocalModelSendCheck } from '../common/localModelService.js';
+import {
+	getLocalModelServerStopId,
+	getLocalModelStopNowId,
+	ILocalModelInteractionHandler,
+	ILocalModelService,
+	LocalModelSendCheck
+} from '../common/localModelService.js';
 
 /** A pending stop is dropped after this long without a change, e.g. when the host couldn't stop the operation. */
 const PENDING_STOP_TIMEOUT_MS = 10_000;
@@ -34,7 +47,9 @@ function getOperationSignature(status: ILocalModelStatusV1 | undefined, operatio
 	if (active && operationId === getLocalModelServerStopId(active.familyId)) {
 		return active.server;
 	}
-	const operation = status?.families.find(family => family.operation && (family.operation.id === operationId || getLocalModelStopNowId(family.operation.id) === operationId))?.operation;
+	const operation = status?.families.find(
+		family => family.operation && (family.operation.id === operationId || getLocalModelStopNowId(family.operation.id) === operationId)
+	)?.operation;
 	return operation && `${operation.state}:${operation.phase ?? ''}`;
 }
 
@@ -55,7 +70,7 @@ export class LocalModelService extends Disposable implements ILocalModelService 
 
 	constructor(
 		@IConfigurationService private readonly _configurationService: IConfigurationService,
-		@ILogService private readonly _logService: ILogService,
+		@ILogService private readonly _logService: ILogService
 	) {
 		super();
 	}
@@ -66,7 +81,7 @@ export class LocalModelService extends Disposable implements ILocalModelService 
 			status = observableFromEventOpts<ILocalModelStatusV1 | undefined, unknown>(
 				{ owner: this, debugName: 'localModelStatus', equalsFn: structuralEquals },
 				connection.rootState.onDidChange,
-				() => readLocalModelStatusFromRootState(connection.rootState.value),
+				() => readLocalModelStatusFromRootState(connection.rootState.value)
 			);
 			this._statusByConnection.set(connection, status);
 		}
@@ -117,9 +132,14 @@ export class LocalModelService extends Disposable implements ILocalModelService 
 
 	async stopNow(connection: IAgentConnection): Promise<boolean> {
 		const status = this.getStatus(connection).get();
-		const confirmed = status && await this._handler('stopNow')?.confirmStopNow(connection, status);
+		const confirmed = status && (await this._handler('stopNow')?.confirmStopNow(connection, status));
 		// The drain is a phase of the operation that waits for it.
-		const draining = this.getStatus(connection).get()?.families.flatMap(family => family.operation?.state === 'running' && family.operation.phase === 'draining' ? [getLocalModelStopNowId(family.operation.id)] : []) ?? [];
+		const draining =
+			this.getStatus(connection)
+				.get()
+				?.families.flatMap(family =>
+					family.operation?.state === 'running' && family.operation.phase === 'draining' ? [getLocalModelStopNowId(family.operation.id)] : []
+				) ?? [];
 		return !!confirmed && this._stop(connection, draining, { action: 'stopNow' });
 	}
 
@@ -130,7 +150,12 @@ export class LocalModelService extends Disposable implements ILocalModelService 
 			const pending = this._getPendingStopList(connection);
 			pendingIds = derivedOpts<ReadonlySet<string>>({ owner: this, debugName: 'localModelPendingStops', equalsFn: setsEqual }, reader => {
 				const current = status.read(reader);
-				return new Set(pending.read(reader).filter(stop => getOperationSignature(current, stop.operationId) === stop.signature).map(stop => stop.operationId));
+				return new Set(
+					pending
+						.read(reader)
+						.filter(stop => getOperationSignature(current, stop.operationId) === stop.signature)
+						.map(stop => stop.operationId)
+				);
 			});
 			this._pendingStopIds.set(connection, pendingIds);
 		}
@@ -143,7 +168,7 @@ export class LocalModelService extends Disposable implements ILocalModelService 
 
 	async remove(connection: IAgentConnection, familyId: string): Promise<boolean> {
 		const target = this._findFamily(connection, familyId);
-		const confirmed = target && await this._handler('remove')?.confirmRemove(connection, target.status, target.family);
+		const confirmed = target && (await this._handler('remove')?.confirmRemove(connection, target.status, target.family));
 		return !!confirmed && this._send(connection, { action: 'remove', familyId });
 	}
 
@@ -157,7 +182,10 @@ export class LocalModelService extends Disposable implements ILocalModelService 
 
 	setContextSize(connection: IAgentConnection, familyId: string, tokens: number): boolean {
 		const target = this._findFamily(connection, familyId);
-		return !!target?.family.context?.options.some(option => option.tokens === tokens) && this._send(connection, { action: 'setContextSize', familyId, contextTokens: tokens });
+		return (
+			!!target?.family.context?.options.some(option => option.tokens === tokens) &&
+			this._send(connection, { action: 'setContextSize', familyId, contextTokens: tokens })
+		);
 	}
 
 	async setUseInAuto(value: boolean): Promise<void> {
@@ -173,7 +201,10 @@ export class LocalModelService extends Disposable implements ILocalModelService 
 		return { kind: 'block', reason: 'modelNotActive', familyId: family.familyId, activeFamilyId: status.active?.familyId };
 	}
 
-	private _findFamily(connection: IAgentConnection, familyId: string): { readonly status: ILocalModelStatusV1; readonly family: ILocalModelFamilyV1 } | undefined {
+	private _findFamily(
+		connection: IAgentConnection,
+		familyId: string
+	): { readonly status: ILocalModelStatusV1; readonly family: ILocalModelFamilyV1 } | undefined {
 		const status = this.getStatus(connection).get();
 		const family = status?.families.find(candidate => candidate.familyId === familyId);
 		return status && family ? { status, family } : undefined;
@@ -189,19 +220,21 @@ export class LocalModelService extends Disposable implements ILocalModelService 
 	private _getPendingStopList(connection: IAgentConnection): ISettableObservable<readonly IPendingStop[]> {
 		let pending = this._pendingStops.get(connection);
 		if (!pending) {
-			const created = pending = observableValue<readonly IPendingStop[]>(this, []);
+			const created = (pending = observableValue<readonly IPendingStop[]>(this, []));
 			this._pendingStops.set(connection, created);
 			// A stop that took effect is forgotten, so the same operation running again doesn't show it again.
 			const status = this.getStatus(connection);
-			this._register(autorun(reader => {
-				const current = status.read(reader);
-				// Untracked: only a status change can make a stop stale; new stops are live when added.
-				const stops = created.read(undefined);
-				const live = stops.filter(stop => getOperationSignature(current, stop.operationId) === stop.signature);
-				if (live.length !== stops.length) {
-					created.set(live, undefined);
-				}
-			}));
+			this._register(
+				autorun(reader => {
+					const current = status.read(reader);
+					// Untracked: only a status change can make a stop stale; new stops are live when added.
+					const stops = created.read(undefined);
+					const live = stops.filter(stop => getOperationSignature(current, stop.operationId) === stop.signature);
+					if (live.length !== stops.length) {
+						created.set(live, undefined);
+					}
+				})
+			);
 		}
 		return pending;
 	}
@@ -222,13 +255,22 @@ export class LocalModelService extends Disposable implements ILocalModelService 
 		}
 		const ids = new Set(stops.map(stop => stop.operationId));
 		// Stops that took effect, or are being replaced, are dropped as new ones come in.
-		pending.set([...pending.get().filter(stop => !ids.has(stop.operationId) && getOperationSignature(status, stop.operationId) === stop.signature), ...stops], undefined);
+		pending.set(
+			[...pending.get().filter(stop => !ids.has(stop.operationId) && getOperationSignature(status, stop.operationId) === stop.signature), ...stops],
+			undefined
+		);
 		for (const { operationId } of stops) {
 			const key = generateUuid();
-			this._pendingStopTimeouts.set(key, disposableTimeout(() => {
-				this._pendingStopTimeouts.deleteAndDispose(key);
-				pending.set(pending.get().filter(stop => stop.operationId !== operationId || !stops.includes(stop)), undefined);
-			}, PENDING_STOP_TIMEOUT_MS));
+			this._pendingStopTimeouts.set(
+				key,
+				disposableTimeout(() => {
+					this._pendingStopTimeouts.deleteAndDispose(key);
+					pending.set(
+						pending.get().filter(stop => stop.operationId !== operationId || !stops.includes(stop)),
+						undefined
+					);
+				}, PENDING_STOP_TIMEOUT_MS)
+			);
 		}
 		return true;
 	}
@@ -243,7 +285,7 @@ export class LocalModelService extends Disposable implements ILocalModelService 
 		const value: ILocalModelRequest = { ...request, nonce: generateUuid() };
 		connection.dispatch(ROOT_STATE_URI, {
 			type: ActionType.RootConfigChanged,
-			config: { [LOCAL_MODEL_REQUEST_KEY]: value },
+			config: { [LOCAL_MODEL_REQUEST_KEY]: value }
 		});
 		return true;
 	}

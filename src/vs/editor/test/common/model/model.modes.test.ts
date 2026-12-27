@@ -17,7 +17,6 @@ import { createTextModel } from '../testTextModel.js';
 // --------- utils
 
 suite('Editor Model - Model Modes 1', () => {
-
 	let calledFor: string[] = [];
 
 	function getAndClear(): string[] {
@@ -39,12 +38,7 @@ suite('Editor Model - Model Modes 1', () => {
 	let languageRegistration: IDisposable;
 
 	setup(() => {
-		const TEXT =
-			'1\r\n' +
-			'2\n' +
-			'3\n' +
-			'4\r\n' +
-			'5';
+		const TEXT = '1\r\n' + '2\n' + '3\n' + '4\r\n' + '5';
 		const LANGUAGE_ID = 'modelModeTest1';
 		calledFor = [];
 		languageRegistration = languages.TokenizationRegistry.register(LANGUAGE_ID, tokenizationSupport);
@@ -157,7 +151,6 @@ suite('Editor Model - Model Modes 1', () => {
 });
 
 suite('Editor Model - Model Modes 2', () => {
-
 	class ModelState2 implements languages.IState {
 		prevLineContent: string;
 
@@ -170,7 +163,7 @@ suite('Editor Model - Model Modes 2', () => {
 		}
 
 		equals(other: languages.IState): boolean {
-			return (other instanceof ModelState2) && other.prevLineContent === this.prevLineContent;
+			return other instanceof ModelState2 && other.prevLineContent === this.prevLineContent;
 		}
 	}
 
@@ -196,12 +189,7 @@ suite('Editor Model - Model Modes 2', () => {
 	let languageRegistration: IDisposable;
 
 	setup(() => {
-		const TEXT =
-			'Line1' + '\r\n' +
-			'Line2' + '\n' +
-			'Line3' + '\n' +
-			'Line4' + '\r\n' +
-			'Line5';
+		const TEXT = 'Line1' + '\r\n' + 'Line2' + '\n' + 'Line3' + '\n' + 'Line4' + '\r\n' + 'Line5';
 		const LANGUAGE_ID = 'modelModeTest2';
 		languageRegistration = languages.TokenizationRegistry.register(LANGUAGE_ID, tokenizationSupport);
 		thisModel = createTextModel(TEXT, LANGUAGE_ID);
@@ -225,10 +213,7 @@ suite('Editor Model - Model Modes 2', () => {
 	test('getTokensForInvalidLines two text insert', () => {
 		thisModel.tokenization.forceTokenization(5);
 		assert.deepStrictEqual(getAndClear(), ['Line1', 'Line2', 'Line3', 'Line4', 'Line5']);
-		thisModel.applyEdits([
-			EditOperation.insert(new Position(1, 6), '-'),
-			EditOperation.insert(new Position(3, 6), '-')
-		]);
+		thisModel.applyEdits([EditOperation.insert(new Position(1, 6), '-'), EditOperation.insert(new Position(3, 6), '-')]);
 
 		thisModel.tokenization.forceTokenization(5);
 		assert.deepStrictEqual(getAndClear(), ['Line1-', 'Line2', 'Line3-', 'Line4']);

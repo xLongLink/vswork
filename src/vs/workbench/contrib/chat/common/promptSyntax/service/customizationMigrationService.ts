@@ -23,7 +23,7 @@ export enum CustomizationMigrationType {
 	ChatParticipants = 'chatParticipants',
 	ToolSets = 'toolSets',
 	/** Hook files in the deprecated Local hook format. Migrated only with the agent. */
-	Hooks = 'hooks',
+	Hooks = 'hooks'
 }
 
 export type GuidanceCustomizationMigrationType = CustomizationMigrationType.ChatParticipants | CustomizationMigrationType.ToolSets;
@@ -57,21 +57,25 @@ export function getCustomizationMigrationTargetType(customization: MigratableCon
 }
 
 export function isPromptFileMigrationCandidate(customization: MigratableConfiguration): boolean {
-	return customization.type === PromptsType.prompt
-		&& (customization.storage === PromptsStorage.local || customization.storage === PromptsStorage.user);
+	return customization.type === PromptsType.prompt && (customization.storage === PromptsStorage.local || customization.storage === PromptsStorage.user);
 }
 
 export function isUserDataMigrationCandidate(customization: MigratableConfiguration): boolean {
-	return customization.source === PromptFileSource.UserData
-		&& (customization.type === PromptsType.agent || customization.type === PromptsType.instructions);
+	return customization.source === PromptFileSource.UserData && (customization.type === PromptsType.agent || customization.type === PromptsType.instructions);
 }
 
 export function isConfiguredLocationMigrationCandidate(customization: MigratableConfiguration): boolean {
-	return (customization.source === PromptFileSource.ConfigWorkspace || customization.source === PromptFileSource.ConfigPersonal)
-		&& (customization.type === PromptsType.agent || customization.type === PromptsType.instructions || customization.type === PromptsType.skill);
+	return (
+		(customization.source === PromptFileSource.ConfigWorkspace || customization.source === PromptFileSource.ConfigPersonal) &&
+		(customization.type === PromptsType.agent || customization.type === PromptsType.instructions || customization.type === PromptsType.skill)
+	);
 }
 
-export type FileCustomizationMigrationType = CustomizationMigrationType.UserData | CustomizationMigrationType.PromptFiles | CustomizationMigrationType.ConfiguredLocations | CustomizationMigrationType.Hooks;
+export type FileCustomizationMigrationType =
+	| CustomizationMigrationType.UserData
+	| CustomizationMigrationType.PromptFiles
+	| CustomizationMigrationType.ConfiguredLocations
+	| CustomizationMigrationType.Hooks;
 
 export interface FileCustomizationMigration {
 	readonly type: FileCustomizationMigrationType;
@@ -149,7 +153,7 @@ export interface IMcpServerCustomizationMigrationCandidate {
 	 */
 	readonly settingVariables?: readonly IMcpServerCustomizationMigrationSettingVariable[];
 	/** Raw values of properties removed with a warning, retained to revalidate the user's confirmation. */
-	readonly removedProperties?: Readonly<Partial<Record<typeof mcpServerCustomizationMigrationRemovableProperties[number], unknown>>>;
+	readonly removedProperties?: Readonly<Partial<Record<(typeof mcpServerCustomizationMigrationRemovableProperties)[number], unknown>>>;
 	/** The OAuth client of a remote server, which the projected configuration does not include. */
 	readonly oauth?: IMcpServerCustomizationMigrationOAuthClient;
 }
@@ -159,12 +163,7 @@ export interface IMcpServerCustomizationMigrationOAuthClient {
 }
 
 export function getMcpServerCustomizationMigrationCandidateKey(candidate: IMcpServerCustomizationMigrationCandidate): string {
-	return JSON.stringify([
-		candidate.id,
-		candidate.name,
-		getComparisonKey(candidate.sourceUri),
-		getComparisonKey(candidate.targetUri),
-	]);
+	return JSON.stringify([candidate.id, candidate.name, getComparisonKey(candidate.sourceUri), getComparisonKey(candidate.targetUri)]);
 }
 
 export interface IAgentHostMcpServerSupportCoverage {
@@ -231,7 +230,7 @@ export const enum McpServerCustomizationMigrationFailureReason {
 	/** Original file contents could not be safely restored; a newly created destination may be retained. */
 	RollbackFailed = 'rollbackFailed',
 	/** The source and destination do not match a supported workspace or user migration. */
-	InconsistentTarget = 'inconsistentTarget',
+	InconsistentTarget = 'inconsistentTarget'
 }
 
 export interface IMcpServerCustomizationMigrationFailure {
@@ -273,7 +272,7 @@ export interface PluginMarketplaceCustomizationMigration {
 export const enum PluginMarketplaceCustomizationMigrationFailureReason {
 	ProviderUnavailable = 'providerUnavailable',
 	NoLongerConfigured = 'noLongerConfigured',
-	AddFailed = 'addFailed',
+	AddFailed = 'addFailed'
 }
 
 /** A plugin marketplace that could not complete migration. */
@@ -305,18 +304,22 @@ export const enum FileCustomizationMigrationFailureReason {
 	/** The original customization could not be deleted after writing its replacement. */
 	SourceDeleteFailed = 'sourceDeleteFailed',
 	/** One or more partially written migration targets could not be removed. */
-	RollbackFailed = 'rollbackFailed',
+	RollbackFailed = 'rollbackFailed'
 }
 
-export type CustomizationMigrationFailureReason = FileCustomizationMigrationFailureReason | McpServerCustomizationMigrationFailureReason | PluginMarketplaceCustomizationMigrationFailureReason;
+export type CustomizationMigrationFailureReason =
+	FileCustomizationMigrationFailureReason | McpServerCustomizationMigrationFailureReason | PluginMarketplaceCustomizationMigrationFailureReason;
 
-export type CustomizationMigrationCandidate = MigratableConfiguration | IMcpServerCustomizationMigrationCandidate | IPluginMarketplaceCustomizationMigrationCandidate;
+export type CustomizationMigrationCandidate =
+	MigratableConfiguration | IMcpServerCustomizationMigrationCandidate | IPluginMarketplaceCustomizationMigrationCandidate;
 
 export function isMcpServerCustomizationMigrationCandidate(candidate: CustomizationMigrationCandidate): candidate is IMcpServerCustomizationMigrationCandidate {
 	return candidate.type === CustomizationMigrationType.McpServers;
 }
 
-export function isPluginMarketplaceCustomizationMigrationCandidate(candidate: CustomizationMigrationCandidate): candidate is IPluginMarketplaceCustomizationMigrationCandidate {
+export function isPluginMarketplaceCustomizationMigrationCandidate(
+	candidate: CustomizationMigrationCandidate
+): candidate is IPluginMarketplaceCustomizationMigrationCandidate {
 	return candidate.type === CustomizationMigrationType.PluginMarketplaces;
 }
 
@@ -324,7 +327,8 @@ export function isFileCustomizationMigrationCandidate(candidate: CustomizationMi
 	return !isMcpServerCustomizationMigrationCandidate(candidate) && !isPluginMarketplaceCustomizationMigrationCandidate(candidate);
 }
 
-export type CustomizationMigration = FileCustomizationMigration | McpServerCustomizationMigration | PluginMarketplaceCustomizationMigration | GuidanceCustomizationMigration;
+export type CustomizationMigration =
+	FileCustomizationMigration | McpServerCustomizationMigration | PluginMarketplaceCustomizationMigration | GuidanceCustomizationMigration;
 
 export interface ICustomizationMigrationHint {
 	readonly migrationFlowId: string;
@@ -349,10 +353,21 @@ export interface ICustomizationMigrationService {
 
 	computeMigration(sessionResource: URI, type: FileCustomizationMigrationType, token?: CancellationToken): Promise<FileCustomizationMigration>;
 	computeMigration(sessionResource: URI, type: CustomizationMigrationType.McpServers, token?: CancellationToken): Promise<McpServerCustomizationMigration>;
-	computeMigration(sessionResource: URI, type: CustomizationMigrationType.PluginMarketplaces, token?: CancellationToken): Promise<PluginMarketplaceCustomizationMigration>;
+	computeMigration(
+		sessionResource: URI,
+		type: CustomizationMigrationType.PluginMarketplaces,
+		token?: CancellationToken
+	): Promise<PluginMarketplaceCustomizationMigration>;
 	computeMigration(sessionResource: URI, type: GuidanceCustomizationMigrationType, token?: CancellationToken): Promise<GuidanceCustomizationMigration>;
 	migrateMcpServers(sessionResource: URI, candidates: readonly IMcpServerCustomizationMigrationCandidate[]): Promise<IMcpServerCustomizationMigrationResult>;
-	migratePluginMarketplaces(sessionResource: URI, candidates: readonly IPluginMarketplaceCustomizationMigrationCandidate[]): Promise<IPluginMarketplaceCustomizationMigrationResult>;
+	migratePluginMarketplaces(
+		sessionResource: URI,
+		candidates: readonly IPluginMarketplaceCustomizationMigrationCandidate[]
+	): Promise<IPluginMarketplaceCustomizationMigrationResult>;
 	computeMigrations(sessionResource: URI, token?: CancellationToken): Promise<CustomizationMigration[]>;
-	computeMigrationHint(sessionResource: URI, token?: CancellationToken, ignoredGroups?: readonly ICustomizationMigrationIgnoredGroup[]): Promise<ICustomizationMigrationHint | undefined>;
+	computeMigrationHint(
+		sessionResource: URI,
+		token?: CancellationToken,
+		ignoredGroups?: readonly ICustomizationMigrationIgnoredGroup[]
+	): Promise<ICustomizationMigrationHint | undefined>;
 }

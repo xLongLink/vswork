@@ -83,7 +83,7 @@ export {
 	type AutomationRunSessionRemovedAction,
 	type AutomationRunPrimarySessionChangedAction,
 	type AutomationRunCancelRequestedAction,
-	type StateAction,
+	type StateAction
 } from './protocol/actions.js';
 
 export {
@@ -91,7 +91,7 @@ export {
 	type SessionAddedParams,
 	type SessionRemovedParams,
 	type ProgressParams,
-	type AuthRequiredParams,
+	type AuthRequiredParams
 } from './protocol/notifications.js';
 
 /**
@@ -105,9 +105,9 @@ export const NotificationType = {
 	SessionRemoved: 'root/sessionRemoved',
 	SessionSummaryChanged: 'root/sessionSummaryChanged',
 	Progress: 'root/progress',
-	AuthRequired: 'auth/required',
+	AuthRequired: 'auth/required'
 } as const;
-export type NotificationType = typeof NotificationType[keyof typeof NotificationType];
+export type NotificationType = (typeof NotificationType)[keyof typeof NotificationType];
 
 // ---- Local aliases for short names ------------------------------------------
 // Consumers use these shorter names; they're type-only aliases.
@@ -145,12 +145,36 @@ import {
 	type SessionWorkingDirectoryReplacedAction,
 	type RootConfigChangedAction,
 	type RootModelSourceRegisterRequestedAction,
-	type RootModelSourceRemovedAction,
+	type RootModelSourceRemovedAction
 } from './protocol/actions.js';
 
 import type { SessionSummary } from './protocol/state.js';
-import type { SessionAddedParams, SessionRemovedParams, SessionSummaryChangedParams as ProtocolSessionSummaryChangedParams, ProgressParams, AuthRequiredParams } from './protocol/notifications.js';
-import type { RootAction as IRootAction_, SessionAction as ISessionAction_, ChatAction as IChatAction_, ClientSessionAction as IClientSessionAction_, ServerSessionAction as IServerSessionAction_, ClientChatAction as IClientChatAction_, ServerChatAction as IServerChatAction_, TerminalAction as ITerminalAction_, ClientTerminalAction as IClientTerminalAction_, ChangesetAction as IChangesetAction_, ClientChangesetAction as IClientChangesetAction_, AnnotationsAction as IAnnotationsAction_, ClientAnnotationsAction as IClientAnnotationsAction_, AutomationAction as IAutomationAction_, ClientAutomationAction as IClientAutomationAction_, AutomationRunAction as IAutomationRunAction_, ClientAutomationRunAction as IClientAutomationRunAction_ } from './protocol/action-origin.generated.js';
+import type {
+	SessionAddedParams,
+	SessionRemovedParams,
+	SessionSummaryChangedParams as ProtocolSessionSummaryChangedParams,
+	ProgressParams,
+	AuthRequiredParams
+} from './protocol/notifications.js';
+import type {
+	RootAction as IRootAction_,
+	SessionAction as ISessionAction_,
+	ChatAction as IChatAction_,
+	ClientSessionAction as IClientSessionAction_,
+	ServerSessionAction as IServerSessionAction_,
+	ClientChatAction as IClientChatAction_,
+	ServerChatAction as IServerChatAction_,
+	TerminalAction as ITerminalAction_,
+	ClientTerminalAction as IClientTerminalAction_,
+	ChangesetAction as IChangesetAction_,
+	ClientChangesetAction as IClientChangesetAction_,
+	AnnotationsAction as IAnnotationsAction_,
+	ClientAnnotationsAction as IClientAnnotationsAction_,
+	AutomationAction as IAutomationAction_,
+	ClientAutomationAction as IClientAutomationAction_,
+	AutomationRunAction as IAutomationRunAction_,
+	ClientAutomationRunAction as IClientAutomationRunAction_
+} from './protocol/action-origin.generated.js';
 
 export type SessionSummaryChanges = Omit<Partial<SessionSummary>, 'activity'> & {
 	/** `null` explicitly clears activity; omission leaves it unchanged. */
@@ -234,10 +258,7 @@ export type IIsReadChangedAction = SessionIsReadChangedAction;
 export type IIsArchivedChangedAction = SessionIsArchivedChangedAction;
 
 /** Session-level working-directory mutations. */
-export type SessionWorkingDirectoryAction =
-	| SessionWorkingDirectorySetAction
-	| SessionWorkingDirectoryRemovedAction
-	| SessionWorkingDirectoryReplacedAction;
+export type SessionWorkingDirectoryAction = SessionWorkingDirectorySetAction | SessionWorkingDirectoryRemovedAction | SessionWorkingDirectoryReplacedAction;
 
 // Notifications
 export type INotification = ProtocolNotification;
@@ -282,6 +303,5 @@ export function isAutomationRunAction(action: StateAction): action is Automation
  * session, so the host applies them without materializing it.
  */
 export function isPassiveSessionMetadataAction(action: StateAction): action is SessionIsArchivedChangedAction | SessionIsReadChangedAction {
-	return action.type === ActionType.SessionIsArchivedChanged
-		|| action.type === ActionType.SessionIsReadChanged;
+	return action.type === ActionType.SessionIsArchivedChanged || action.type === ActionType.SessionIsReadChanged;
 }

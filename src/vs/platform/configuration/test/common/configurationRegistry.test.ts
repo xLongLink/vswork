@@ -5,13 +5,17 @@
 
 import assert from 'assert';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
-import { Extensions as ConfigurationExtensions, IConfigurationNode, IConfigurationRegistry, isConfigurationDefaultSourceEquals } from '../../common/configurationRegistry.js';
+import {
+	Extensions as ConfigurationExtensions,
+	IConfigurationNode,
+	IConfigurationRegistry,
+	isConfigurationDefaultSourceEquals
+} from '../../common/configurationRegistry.js';
 import { Registry } from '../../../registry/common/platform.js';
 import { PolicyCategory } from '../../../../base/common/policy.js';
 import { recordConfigurationRegistry, restoreConfigurationRegistryAfterSuite } from './configurationRegistryTestUtils.js';
 
 suite('ConfigurationRegistry', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	const configurationRegistry = Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Configuration);
@@ -26,7 +30,7 @@ suite('ConfigurationRegistry', () => {
 			'type': 'object',
 			'properties': {
 				'config': {
-					'type': 'object',
+					'type': 'object'
 				}
 			}
 		});
@@ -68,7 +72,7 @@ suite('ConfigurationRegistry', () => {
 			'type': 'object',
 			'properties': {
 				'config': {
-					'type': 'object',
+					'type': 'object'
 				}
 			}
 		});
@@ -89,7 +93,7 @@ suite('ConfigurationRegistry', () => {
 						name: 'policy',
 						category: PolicyCategory.Extensions,
 						minimumVersion: '1.0.0',
-						localization: { description: { key: '', value: '' }, }
+						localization: { description: { key: '', value: '' } }
 					}
 				},
 				'policy2': {
@@ -98,7 +102,7 @@ suite('ConfigurationRegistry', () => {
 						name: 'policy',
 						category: PolicyCategory.Extensions,
 						minimumVersion: '1.0.0',
-						localization: { description: { key: '', value: '' }, }
+						localization: { description: { key: '', value: '' } }
 					}
 				}
 			}
@@ -119,13 +123,13 @@ suite('ConfigurationRegistry', () => {
 						name: 'sharedPolicy',
 						category: PolicyCategory.Extensions,
 						minimumVersion: '1.0.0',
-						localization: { description: { key: 'owner', value: '' }, }
+						localization: { description: { key: 'owner', value: '' } }
 					}
 				},
 				'policy.subordinate': {
 					'type': 'boolean',
 					policyReference: {
-						name: 'sharedPolicy',
+						name: 'sharedPolicy'
 					}
 				}
 			}
@@ -145,7 +149,7 @@ suite('ConfigurationRegistry', () => {
 				'policy.orphanReference': {
 					'type': 'boolean',
 					policyReference: {
-						name: 'externallyOwnedPolicy',
+						name: 'externallyOwnedPolicy'
 					}
 				}
 			}
@@ -167,10 +171,10 @@ suite('ConfigurationRegistry', () => {
 						name: 'policyBoth',
 						category: PolicyCategory.Extensions,
 						minimumVersion: '1.0.0',
-						localization: { description: { key: 'both', value: '' }, }
+						localization: { description: { key: 'both', value: '' } }
 					},
 					policyReference: {
-						name: 'policyBothReference',
+						name: 'policyBothReference'
 					}
 				}
 			}
@@ -187,7 +191,7 @@ suite('ConfigurationRegistry', () => {
 			'type': 'object',
 			'properties': {
 				'config': {
-					'type': 'object',
+					'type': 'object'
 				}
 			}
 		});
@@ -215,7 +219,7 @@ suite('ConfigurationRegistry', () => {
 			'type': 'object',
 			'properties': {
 				'config': {
-					'type': 'object',
+					'type': 'object'
 				}
 			}
 		});
@@ -243,7 +247,7 @@ suite('ConfigurationRegistry', () => {
 			'type': 'object',
 			'properties': {
 				'config': {
-					'type': 'object',
+					'type': 'object'
 				}
 			}
 		});
@@ -271,7 +275,7 @@ suite('ConfigurationRegistry', () => {
 			'type': 'object',
 			'properties': {
 				'config': {
-					'type': 'object',
+					'type': 'object'
 				}
 			}
 		});
@@ -300,7 +304,7 @@ suite('ConfigurationRegistry', () => {
 			'type': 'object',
 			'properties': {
 				'config': {
-					'type': 'object',
+					'type': 'object'
 				}
 			}
 		});
@@ -328,14 +332,14 @@ suite('ConfigurationRegistry', () => {
 			'type': 'object',
 			'properties': {
 				'restore.overridden': { 'type': 'boolean', 'default': false },
-				'restore.hiddenExperiment': { 'type': 'boolean', 'default': false, 'included': false, 'experiment': { mode: 'auto' } },
+				'restore.hiddenExperiment': { 'type': 'boolean', 'default': false, 'included': false, 'experiment': { mode: 'auto' } }
 			}
 		};
 		configurationRegistry.registerConfiguration(node);
 		configurationRegistry.registerDefaultConfigurations([{ overrides: { 'restore.overridden': true } }]);
 		const state = () => ({
 			overriddenDefault: configurationRegistry.getConfigurationProperties()['restore.overridden']?.default,
-			hiddenExperiment: configurationRegistry.getExcludedConfigurationProperties()['restore.hiddenExperiment']?.experiment,
+			hiddenExperiment: configurationRegistry.getExcludedConfigurationProperties()['restore.hiddenExperiment']?.experiment
 		});
 		const registered = state();
 
@@ -349,18 +353,20 @@ suite('ConfigurationRegistry', () => {
 		const withoutNode = state();
 
 		const hidden = { hiddenExperiment: { mode: 'auto' } };
-		assert.deepStrictEqual({ registered, restored, withoutOverride, withoutNode }, {
-			registered: { overriddenDefault: true, ...hidden },
-			restored: { overriddenDefault: true, ...hidden },
-			// The declared default, not the overridden one
-			withoutOverride: { overriddenDefault: false, ...hidden },
-			// The hidden settings belong to their node again
-			withoutNode: { overriddenDefault: undefined, hiddenExperiment: undefined },
-		});
+		assert.deepStrictEqual(
+			{ registered, restored, withoutOverride, withoutNode },
+			{
+				registered: { overriddenDefault: true, ...hidden },
+				restored: { overriddenDefault: true, ...hidden },
+				// The declared default, not the overridden one
+				withoutOverride: { overriddenDefault: false, ...hidden },
+				// The hidden settings belong to their node again
+				withoutNode: { overriddenDefault: undefined, hiddenExperiment: undefined }
+			}
+		);
 	});
 
 	suite('isConfigurationDefaultSourceEquals', () => {
-
 		test('both undefined', () => {
 			assert.strictEqual(isConfigurationDefaultSourceEquals(undefined, undefined), true);
 		});

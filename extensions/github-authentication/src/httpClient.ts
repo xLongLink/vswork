@@ -12,8 +12,7 @@ import { fetching } from './node/fetch';
  * web build swaps `node/fetch` for `browser/fetch` underneath it.
  */
 export class FetchHttpClient implements IHttpClient {
-
-	constructor(private readonly _logger: Log) { }
+	constructor(private readonly _logger: Log) {}
 
 	async send({ url, method, headers, body, retryFallbacks }: IHttpRequest): Promise<IHttpResponse> {
 		const response = await fetching(url, {

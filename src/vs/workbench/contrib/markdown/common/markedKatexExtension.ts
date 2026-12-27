@@ -16,16 +16,13 @@ export namespace MarkedKatexExtension {
 
 	// From https://github.com/UziTech/marked-katex-extension/blob/main/src/index.js
 	// From https://github.com/UziTech/marked-katex-extension/blob/main/src/index.js
-	export interface MarkedKatexOptions extends KatexOptions { }
+	export interface MarkedKatexOptions extends KatexOptions {}
 
 	const blockRule = /^(\${1,2})\n((?:\\[^]|[^\\])+?)\n\1(?:\n|$)/;
 
 	export function extension(katex: typeof import('katex').default, options: MarkedKatexOptions = {}): marked.MarkedExtension {
 		return {
-			extensions: [
-				inlineKatex(options, createRenderer(katex, options, false)),
-				blockKatex(options, createRenderer(katex, options, true)),
-			],
+			extensions: [inlineKatex(options, createRenderer(katex, options, false)), blockKatex(options, createRenderer(katex, options, true))]
 		};
 	}
 
@@ -36,7 +33,7 @@ export namespace MarkedKatexExtension {
 				const html = katex.renderToString(token.text, {
 					...options,
 					throwOnError: true,
-					displayMode: token.displayMode,
+					displayMode: token.displayMode
 				});
 
 				// Wrap in a container with attribute as a fallback for extracting the original LaTeX source
@@ -83,12 +80,12 @@ export namespace MarkedKatexExtension {
 						type: 'inlineKatex',
 						raw: match[0],
 						text: match[2].trim(),
-						displayMode: match[1].length === 2,
+						displayMode: match[1].length === 2
 					};
 				}
 				return;
 			},
-			renderer,
+			renderer
 		};
 	}
 
@@ -106,12 +103,12 @@ export namespace MarkedKatexExtension {
 						type: 'blockKatex',
 						raw: match[0],
 						text: match[2].trim(),
-						displayMode: match[1].length === 2,
+						displayMode: match[1].length === 2
 					};
 				}
 				return;
 			},
-			renderer,
+			renderer
 		};
 	}
 }

@@ -10,7 +10,21 @@ import { Emitter } from '../../../base/common/event.js';
 import { Disposable, DisposableStore, toDisposable } from '../../../base/common/lifecycle.js';
 import { URI, UriComponents } from '../../../base/common/uri.js';
 import { ExtHostChatDebugShape, IChatDebugEventDto, IChatDebugResolvedEventContentDto, MainContext, MainThreadChatDebugShape } from './extHost.protocol.js';
-import { ChatDebugGenericEvent, ChatDebugHookResult, ChatDebugLogLevel, ChatDebugMessageContentType, ChatDebugMessageSection, ChatDebugModelTurnEvent, ChatDebugSubagentInvocationEvent, ChatDebugSubagentStatus, ChatDebugToolCallEvent, ChatDebugToolCallResult, ChatDebugUserMessageEvent, ChatDebugAgentResponseEvent, ChatDebugEventHookContent } from './extHostTypes.js';
+import {
+	ChatDebugGenericEvent,
+	ChatDebugHookResult,
+	ChatDebugLogLevel,
+	ChatDebugMessageContentType,
+	ChatDebugMessageSection,
+	ChatDebugModelTurnEvent,
+	ChatDebugSubagentInvocationEvent,
+	ChatDebugSubagentStatus,
+	ChatDebugToolCallEvent,
+	ChatDebugToolCallResult,
+	ChatDebugUserMessageEvent,
+	ChatDebugAgentResponseEvent,
+	ChatDebugEventHookContent
+} from './extHostTypes.js';
 import { IExtHostRpcService } from './extHostRpcService.js';
 
 export class ExtHostChatDebug extends Disposable implements ExtHostChatDebugShape {
@@ -22,15 +36,15 @@ export class ExtHostChatDebug extends Disposable implements ExtHostChatDebugShap
 	/** Progress pipelines keyed by `${handle}:${sessionResource}` so multiple sessions can stream concurrently. */
 	private readonly _activeProgress = new Map<string, DisposableStore>();
 
-	private readonly _onDidAddCoreEvent = this._register(new Emitter<vscode.ChatDebugEvent>({
-		onWillAddFirstListener: () => this._proxy.$subscribeToCoreDebugEvents(),
-		onDidRemoveLastListener: () => this._proxy.$unsubscribeFromCoreDebugEvents(),
-	}));
+	private readonly _onDidAddCoreEvent = this._register(
+		new Emitter<vscode.ChatDebugEvent>({
+			onWillAddFirstListener: () => this._proxy.$subscribeToCoreDebugEvents(),
+			onDidRemoveLastListener: () => this._proxy.$unsubscribeFromCoreDebugEvents()
+		})
+	);
 	readonly onDidAddCoreEvent = this._onDidAddCoreEvent.event;
 
-	constructor(
-		@IExtHostRpcService extHostRpc: IExtHostRpcService,
-	) {
+	constructor(@IExtHostRpcService extHostRpc: IExtHostRpcService) {
 		super();
 		this._proxy = extHostRpc.getProxy(MainContext.MainThreadChatDebug);
 	}
@@ -83,22 +97,26 @@ export class ExtHostChatDebug extends Disposable implements ExtHostChatDebugShap
 		const emitter = store.add(new Emitter<vscode.ChatDebugEvent>());
 
 		// Forward progress events to the main thread
-		store.add(emitter.event(event => {
-			const dto = this._serializeEvent(event);
-			if (!dto.sessionResource) {
-				(dto as { sessionResource?: UriComponents }).sessionResource = sessionResource;
-			}
-			this._proxy.$acceptChatDebugEvent(handle, dto);
-		}));
+		store.add(
+			emitter.event(event => {
+				const dto = this._serializeEvent(event);
+				if (!dto.sessionResource) {
+					(dto as { sessionResource?: UriComponents }).sessionResource = sessionResource;
+				}
+				this._proxy.$acceptChatDebugEvent(handle, dto);
+			})
+		);
 
 		// Clean up when the token is cancelled
-		store.add(token.onCancellationRequested(() => {
-			this._cleanupProgress(key);
-		}));
+		store.add(
+			token.onCancellationRequested(() => {
+				this._cleanupProgress(key);
+			})
+		);
 
 		try {
 			const progress: vscode.Progress<vscode.ChatDebugEvent> = {
-				report: (value) => emitter.fire(value)
+				report: value => emitter.fire(value)
 			};
 
 			const sessionUri = URI.revive(sessionResource);
@@ -123,7 +141,7 @@ export class ExtHostChatDebug extends Disposable implements ExtHostChatDebugShap
 			id: event.id,
 			sessionResource: (event as { sessionResource?: vscode.Uri }).sessionResource,
 			created: event.created.getTime(),
-			parentEventId: event.parentEventId,
+			parentEventId: event.parentEventId
 		};
 
 		// Use the _kind discriminant set by all event class constructors.
@@ -140,10 +158,8 @@ export class ExtHostChatDebug extends Disposable implements ExtHostChatDebugShap
 					toolCallId: e.toolCallId,
 					input: e.input,
 					output: e.output,
-					result: e.result === ChatDebugToolCallResult.Success ? 'success'
-						: e.result === ChatDebugToolCallResult.Error ? 'error'
-							: undefined,
-					durationInMillis: e.durationInMillis,
+					result: e.result === ChatDebugToolCallResult.Success ? 'success' : e.result === ChatDebugToolCallResult.Error ? 'error' : undefined,
+					durationInMillis: e.durationInMillis
 				};
 			}
 			case 'modelTurn': {
@@ -158,7 +174,7 @@ export class ExtHostChatDebug extends Disposable implements ExtHostChatDebugShap
 					cachedTokens: e.cachedTokens,
 					totalTokens: e.totalTokens,
 					copilotUsageNanoAiu: e.copilotUsageNanoAiu,
-					durationInMillis: e.durationInMillis,
+					durationInMillis: e.durationInMillis
 				};
 			}
 			case 'generic': {
@@ -169,7 +185,7 @@ export class ExtHostChatDebug extends Disposable implements ExtHostChatDebugShap
 					name: e.name,
 					details: e.details,
 					level: e.level,
-					category: e.category,
+					category: e.category
 				};
 			}
 			case 'subagentInvocation': {
@@ -179,13 +195,17 @@ export class ExtHostChatDebug extends Disposable implements ExtHostChatDebugShap
 					kind: 'subagentInvocation',
 					agentName: e.agentName,
 					description: e.description,
-					status: e.status === ChatDebugSubagentStatus.Running ? 'running'
-						: e.status === ChatDebugSubagentStatus.Completed ? 'completed'
-							: e.status === ChatDebugSubagentStatus.Failed ? 'failed'
-								: undefined,
+					status:
+						e.status === ChatDebugSubagentStatus.Running
+							? 'running'
+							: e.status === ChatDebugSubagentStatus.Completed
+								? 'completed'
+								: e.status === ChatDebugSubagentStatus.Failed
+									? 'failed'
+									: undefined,
 					durationInMillis: e.durationInMillis,
 					toolCallCount: e.toolCallCount,
-					modelTurnCount: e.modelTurnCount,
+					modelTurnCount: e.modelTurnCount
 				};
 			}
 			case 'userMessage': {
@@ -194,7 +214,7 @@ export class ExtHostChatDebug extends Disposable implements ExtHostChatDebugShap
 					...base,
 					kind: 'userMessage',
 					message: e.message,
-					sections: e.sections.map(s => ({ name: s.name, content: s.content })),
+					sections: e.sections.map(s => ({ name: s.name, content: s.content }))
 				};
 			}
 			case 'agentResponse': {
@@ -203,7 +223,7 @@ export class ExtHostChatDebug extends Disposable implements ExtHostChatDebugShap
 					...base,
 					kind: 'agentResponse',
 					message: e.message,
-					sections: e.sections.map(s => ({ name: s.name, content: s.content })),
+					sections: e.sections.map(s => ({ name: s.name, content: s.content }))
 				};
 			}
 			default: {
@@ -216,7 +236,7 @@ export class ExtHostChatDebug extends Disposable implements ExtHostChatDebugShap
 					name: typeof rawName === 'string' ? rawName : '',
 					details: typeof rawDetails === 'string' ? rawDetails : undefined,
 					level: generic.level ?? 1,
-					category: generic.category,
+					category: generic.category
 				};
 			}
 		}
@@ -242,7 +262,7 @@ export class ExtHostChatDebug extends Disposable implements ExtHostChatDebugShap
 					kind: 'message',
 					type: msg.type === ChatDebugMessageContentType.User ? 'user' : 'agent',
 					message: msg.message,
-					sections: msg.sections.map(s => ({ name: s.name, content: s.content })),
+					sections: msg.sections.map(s => ({ name: s.name, content: s.content }))
 				};
 			}
 			case 'userMessage': {
@@ -251,7 +271,7 @@ export class ExtHostChatDebug extends Disposable implements ExtHostChatDebugShap
 					kind: 'message',
 					type: 'user',
 					message: msg.message,
-					sections: msg.sections.map(s => ({ name: s.name, content: s.content })),
+					sections: msg.sections.map(s => ({ name: s.name, content: s.content }))
 				};
 			}
 			case 'agentResponse': {
@@ -260,7 +280,7 @@ export class ExtHostChatDebug extends Disposable implements ExtHostChatDebugShap
 					kind: 'message',
 					type: 'agent',
 					message: msg.message,
-					sections: msg.sections.map(s => ({ name: s.name, content: s.content })),
+					sections: msg.sections.map(s => ({ name: s.name, content: s.content }))
 				};
 			}
 			case 'toolCallContent': {
@@ -268,12 +288,10 @@ export class ExtHostChatDebug extends Disposable implements ExtHostChatDebugShap
 				return {
 					kind: 'toolCall',
 					toolName: tc.toolName,
-					result: tc.result === ChatDebugToolCallResult.Success ? 'success'
-						: tc.result === ChatDebugToolCallResult.Error ? 'error'
-							: undefined,
+					result: tc.result === ChatDebugToolCallResult.Success ? 'success' : tc.result === ChatDebugToolCallResult.Error ? 'error' : undefined,
 					durationInMillis: tc.durationInMillis,
 					input: tc.input,
-					output: tc.output,
+					output: tc.output
 				};
 			}
 			case 'modelTurnContent': {
@@ -294,7 +312,7 @@ export class ExtHostChatDebug extends Disposable implements ExtHostChatDebugShap
 					totalTokens: mt.totalTokens,
 					requestOptions: mt.requestOptions,
 					errorMessage: mt.errorMessage,
-					sections: mt.sections?.map(s => ({ name: s.name, content: s.content })),
+					sections: mt.sections?.map(s => ({ name: s.name, content: s.content }))
 				};
 			}
 			case 'hookContent': {
@@ -303,15 +321,19 @@ export class ExtHostChatDebug extends Disposable implements ExtHostChatDebugShap
 					kind: 'hook',
 					hookType: hk.hookType,
 					command: hk.command,
-					result: hk.result === ChatDebugHookResult.Success ? 'success'
-						: hk.result === ChatDebugHookResult.Error ? 'error'
-							: hk.result === ChatDebugHookResult.NonBlockingError ? 'nonBlockingError'
-								: undefined,
+					result:
+						hk.result === ChatDebugHookResult.Success
+							? 'success'
+							: hk.result === ChatDebugHookResult.Error
+								? 'error'
+								: hk.result === ChatDebugHookResult.NonBlockingError
+									? 'nonBlockingError'
+									: undefined,
 					durationInMillis: hk.durationInMillis,
 					input: hk.input,
 					output: hk.output,
 					exitCode: hk.exitCode,
-					errorMessage: hk.errorMessage,
+					errorMessage: hk.errorMessage
 				};
 			}
 			default:
@@ -331,9 +353,7 @@ export class ExtHostChatDebug extends Disposable implements ExtHostChatDebugShap
 				evt.toolCallId = dto.toolCallId;
 				evt.input = dto.input;
 				evt.output = dto.output;
-				evt.result = dto.result === 'success' ? ChatDebugToolCallResult.Success
-					: dto.result === 'error' ? ChatDebugToolCallResult.Error
-						: undefined;
+				evt.result = dto.result === 'success' ? ChatDebugToolCallResult.Success : dto.result === 'error' ? ChatDebugToolCallResult.Error : undefined;
 				evt.durationInMillis = dto.durationInMillis;
 				return evt;
 			}
@@ -367,10 +387,14 @@ export class ExtHostChatDebug extends Disposable implements ExtHostChatDebugShap
 				evt.sessionResource = sessionResource;
 				evt.parentEventId = dto.parentEventId;
 				evt.description = dto.description;
-				evt.status = dto.status === 'running' ? ChatDebugSubagentStatus.Running
-					: dto.status === 'completed' ? ChatDebugSubagentStatus.Completed
-						: dto.status === 'failed' ? ChatDebugSubagentStatus.Failed
-							: undefined;
+				evt.status =
+					dto.status === 'running'
+						? ChatDebugSubagentStatus.Running
+						: dto.status === 'completed'
+							? ChatDebugSubagentStatus.Completed
+							: dto.status === 'failed'
+								? ChatDebugSubagentStatus.Failed
+								: undefined;
 				evt.durationInMillis = dto.durationInMillis;
 				evt.toolCallCount = dto.toolCallCount;
 				evt.modelTurnCount = dto.modelTurnCount;
@@ -404,7 +428,13 @@ export class ExtHostChatDebug extends Disposable implements ExtHostChatDebugShap
 		}
 	}
 
-	async $exportChatDebugLog(_handle: number, sessionResource: UriComponents, coreEventDtos: IChatDebugEventDto[], sessionTitle: string | undefined, token: CancellationToken): Promise<VSBuffer | undefined> {
+	async $exportChatDebugLog(
+		_handle: number,
+		sessionResource: UriComponents,
+		coreEventDtos: IChatDebugEventDto[],
+		sessionTitle: string | undefined,
+		token: CancellationToken
+	): Promise<VSBuffer | undefined> {
 		if (!this._provider?.provideChatDebugLogExport) {
 			return undefined;
 		}

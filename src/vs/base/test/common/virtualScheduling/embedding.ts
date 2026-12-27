@@ -40,10 +40,7 @@ import { VirtualEvent } from './virtualClock.js';
  * a named call to a single primitive (`api.setTimeout`, `setTimeout0`,
  * `api.requestAnimationFrame`, …) at exactly one site in this file.
  */
-export type Embedding = (
-	nextEvent: VirtualEvent,
-	then: () => void,
-) => 'continueSync' | 'cbScheduled';
+export type Embedding = (nextEvent: VirtualEvent, then: () => void) => 'continueSync' | 'cbScheduled';
 
 /**
  * Tasks never schedule via promise chains. The processor runs virtual events
@@ -83,7 +80,13 @@ export function drainMicrotasksEmbedding(realApi: TimeApi): Embedding {
  * one available on the host.
  */
 export function nextMacrotask(api: TimeApi, cb: () => void): void {
-	if (setTimeout0IsFaster) { setTimeout0(cb); return; }
-	if (api.setImmediate) { api.setImmediate(cb); return; }
+	if (setTimeout0IsFaster) {
+		setTimeout0(cb);
+		return;
+	}
+	if (api.setImmediate) {
+		api.setImmediate(cb);
+		return;
+	}
 	api.setTimeout(cb, 0);
 }

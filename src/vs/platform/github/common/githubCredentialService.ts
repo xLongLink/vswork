@@ -61,13 +61,18 @@ const defaultBackoffPolicy: BackoffPolicy = {
 	base: 5_000,
 	maximum: 120_000,
 	decay: 300_000,
-	jitter: 2_000,
+	jitter: 2_000
 };
 
 const credentialResolutionTimeout = 5 * 60_000;
 
 /** Bounds credential selection and resolution, including providers that do not honor cancellation. */
-export async function withGitHubCredentialDeadline<T>(cancellationToken: CancellationToken, task: (cancellationToken: CancellationToken, deadline: number) => Promise<T>, scheduler: IRequestScheduler = systemRequestScheduler, requestDeadline?: number): Promise<T> {
+export async function withGitHubCredentialDeadline<T>(
+	cancellationToken: CancellationToken,
+	task: (cancellationToken: CancellationToken, deadline: number) => Promise<T>,
+	scheduler: IRequestScheduler = systemRequestScheduler,
+	requestDeadline?: number
+): Promise<T> {
 	if (requestDeadline !== undefined && !Number.isFinite(requestDeadline)) {
 		throw new GitHubRequestError('Invalid GitHub request deadline', 'validation');
 	}
@@ -87,12 +92,17 @@ export async function withGitHubCredentialDeadline<T>(cancellationToken: Cancell
 	};
 	try {
 		checkDeadline();
-		lifetime.add(scheduler.schedule(() => {
-			if (!combinedToken.isCancellationRequested) {
-				timeoutError = new GitHubRequestTimeoutError();
-				controller.cancel();
-			}
-		}, Math.max(0, deadline - scheduler.now())));
+		lifetime.add(
+			scheduler.schedule(
+				() => {
+					if (!combinedToken.isCancellationRequested) {
+						timeoutError = new GitHubRequestTimeoutError();
+						controller.cancel();
+					}
+				},
+				Math.max(0, deadline - scheduler.now())
+			)
+		);
 		const result = await raceCancellationError(task(combinedToken, deadline), combinedToken);
 		checkDeadline();
 		return result;
@@ -119,7 +129,6 @@ interface IGitHubUserResponse {
 }
 
 export class GitHubCredentialService extends Disposable implements IGitHubCredentials {
-
 	static createBackoff(scheduler: IRequestScheduler = systemRequestScheduler, logService?: ILogService): BackoffGate {
 		return new BackoffGate('GitHub identity resolution', defaultBackoffPolicy, scheduler, logService);
 	}
@@ -142,7 +151,7 @@ export class GitHubCredentialService extends Disposable implements IGitHubCreden
 		private readonly _endpointProvider: IGitHubEndpointProvider,
 		private readonly _logService?: ILogService,
 		private readonly _bootstrapQuotaAccount?: AccountHandle,
-		backoff?: BackoffGate,
+		backoff?: BackoffGate
 	) {
 		super();
 		this._backoff = backoff ?? this._register(new BackoffGate('GitHub identity resolution', policy, this._scheduler, _logService));
@@ -180,9 +189,11 @@ export class GitHubCredentialService extends Disposable implements IGitHubCreden
 		if (!(error instanceof GitHubRequestError) || error.kind !== 'authentication') {
 			return;
 		}
-		if (credential.cancellationToken.isCancellationRequested
-			|| this._current?.generation !== credential.generation
-			|| this._current.token !== credential.token) {
+		if (
+			credential.cancellationToken.isCancellationRequested ||
+			this._current?.generation !== credential.generation ||
+			this._current.token !== credential.token
+		) {
 			this._logService?.trace(`[GitHubCredentialService] Ignoring authentication error for stale generation ${credential.generation}`);
 			return;
 		}
@@ -197,7 +208,10 @@ export class GitHubCredentialService extends Disposable implements IGitHubCreden
 		super.dispose();
 	}
 
-	private async _withDeadline(cancellationToken: CancellationToken, task: (cancellationToken: CancellationToken, deadline: number) => Promise<GitHubCredential>): Promise<GitHubCredential> {
+	private async _withDeadline(
+		cancellationToken: CancellationToken,
+		task: (cancellationToken: CancellationToken, deadline: number) => Promise<GitHubCredential>
+	): Promise<GitHubCredential> {
 		const lifetime = new DisposableStore();
 		try {
 			return await withGitHubCredentialDeadline(CancellationToken.any([cancellationToken, this._lifetime.token], lifetime), task, this._scheduler);
@@ -295,7 +309,9 @@ export class GitHubCredentialService extends Disposable implements IGitHubCreden
 							}
 							this._backoff.fail(this._backoffKey(token, host), cooldown);
 						}
-						this._logService?.debug(`[GitHubCredentialService] Account identity resolution failed for ${host} (generation ${generation}, ${credentialErrorKind(error)})`);
+						this._logService?.debug(
+							`[GitHubCredentialService] Account identity resolution failed for ${host} (generation ${generation}, ${credentialErrorKind(error)})`
+						);
 						controller.dispose();
 						throw error;
 					})
@@ -303,7 +319,7 @@ export class GitHubCredentialService extends Disposable implements IGitHubCreden
 						// Retain server delays in the credential gate before discarding the transient bootstrap identity.
 						this._transport.invalidateAccount(bootstrapAccount);
 						this._transport.rateLimits.clearAccount(bootstrapAccount);
-					}),
+					})
 			};
 			this._current = current;
 		}
@@ -323,17 +339,29 @@ export class GitHubCredentialService extends Disposable implements IGitHubCreden
 		return new URL(this._endpointProvider.getApiBaseUri()).host.toLowerCase();
 	}
 
-	private async _resolveIdentity(token: string, generation: number, bootstrapAccount: AccountHandle, apiBaseUri: string, cancellationToken: CancellationToken, getCancellationError: () => GitHubRequestError | undefined): Promise<GitHubCredential> {
+	private async _resolveIdentity(
+		token: string,
+		generation: number,
+		bootstrapAccount: AccountHandle,
+		apiBaseUri: string,
+		cancellationToken: CancellationToken,
+		getCancellationError: () => GitHubRequestError | undefined
+	): Promise<GitHubCredential> {
 		let response;
 		try {
-			response = await this._transport.rest<IGitHubUserResponse>(bootstrapAccount, token, {
-				caller: 'github.credentials',
-				domain: 'credentials',
-				method: 'GET',
-				url: `${apiBaseUri}/user`,
-				etag: false,
-				unconditional: true,
-			}, cancellationToken);
+			response = await this._transport.rest<IGitHubUserResponse>(
+				bootstrapAccount,
+				token,
+				{
+					caller: 'github.credentials',
+					domain: 'credentials',
+					method: 'GET',
+					url: `${apiBaseUri}/user`,
+					etag: false,
+					unconditional: true
+				},
+				cancellationToken
+			);
 		} catch (error) {
 			if (error instanceof GitHubRequestError && error.kind === 'authentication') {
 				this._tokenProvider.invalidateToken?.(token);
@@ -350,7 +378,9 @@ export class GitHubCredentialService extends Disposable implements IGitHubCreden
 			token,
 			generation,
 			cancellationToken,
-			get cancellationError() { return getCancellationError(); },
+			get cancellationError() {
+				return getCancellationError();
+			}
 		};
 	}
 
@@ -363,7 +393,12 @@ export class GitHubCredentialService extends Disposable implements IGitHubCreden
 	 */
 	private _handleTokenChange(): void {
 		const current = this._current;
-		if (current?.credential && !current.controller.token.isCancellationRequested && current.host === this._currentHost() && this._peekToken() === current.token) {
+		if (
+			current?.credential &&
+			!current.controller.token.isCancellationRequested &&
+			current.host === this._currentHost() &&
+			this._peekToken() === current.token
+		) {
 			this._logService?.debug(`[GitHubCredentialService] Retaining reauthorized generation ${current.generation} on ${current.host}`);
 			this._onDidInvalidate.fire({ credential: current.credential, reason: 'reauthorization' });
 			return;
@@ -397,7 +432,7 @@ export class GitHubCredentialService extends Disposable implements IGitHubCreden
 		this._preserveBootstrapCooldown();
 		const current = this._current;
 		if (!current) {
-			if (notifyWhenEmpty || reason === 'replacement' && this._lastCredential) {
+			if (notifyWhenEmpty || (reason === 'replacement' && this._lastCredential)) {
 				this._logService?.debug(`[GitHubCredentialService] Invalidating retained credential (${reason})`);
 				this._onDidInvalidate.fire({ credential: this._lastCredential, reason });
 			}
@@ -415,9 +450,10 @@ export class GitHubCredentialService extends Disposable implements IGitHubCreden
 			this._backoff.fail(this._backoffKey(current.token, current.host));
 		}
 		// Only a refusal makes the generation's work an authentication failure.
-		const cancellationError = reason === 'authentication'
-			? new GitHubRequestError('GitHub credential generation was invalidated', 'authentication')
-			: new GitHubCredentialSupersededError();
+		const cancellationError =
+			reason === 'authentication'
+				? new GitHubRequestError('GitHub credential generation was invalidated', 'authentication')
+				: new GitHubCredentialSupersededError();
 		current.cancellationError = cancellationError;
 		if (current.credential) {
 			this._transport.invalidateAccount(current.credential.account, cancellationError);
@@ -432,8 +468,7 @@ export class GitHubCredentialService extends Disposable implements IGitHubCreden
 
 	private _preserveBootstrapCooldown(): void {
 		const credential = this._current?.credential ?? this._lastCredential;
-		if (this._bootstrapQuotaAccount && credential
-			&& credential.account.host.toLowerCase() === this._bootstrapQuotaAccount.host.toLowerCase()) {
+		if (this._bootstrapQuotaAccount && credential && credential.account.host.toLowerCase() === this._bootstrapQuotaAccount.host.toLowerCase()) {
 			this._transport.rateLimits.preserveCooldown(this._bootstrapQuotaAccount, 'core', this._transport.rateLimits.getDelay(credential.account, 'core'));
 		}
 	}

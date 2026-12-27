@@ -11,7 +11,7 @@ import { IFeedbackPullRequest } from '../../../../../platform/agentHost/common/m
 
 export const enum SessionEditorCommentSource {
 	AgentFeedback = 'agentFeedback',
-	PRReview = 'prReview',
+	PRReview = 'prReview'
 }
 
 export interface ISessionEditorComment {
@@ -50,7 +50,7 @@ export function getSessionEditorComments(
 	agentFeedbackItems: readonly IAgentFeedback[],
 	prReviewState?: IPRReviewState,
 	visibleResolvedFeedbackIds?: ReadonlySet<string>,
-	includeRawPRReviewComments = true,
+	includeRawPRReviewComments = true
 ): readonly ISessionEditorComment[] {
 	const comments: ISessionEditorComment[] = [];
 
@@ -82,7 +82,7 @@ export function getSessionEditorComments(
 			sourcePullRequest: item.sourcePullRequest,
 			canConvertToAgentFeedback: false,
 			replies: item.replies,
-			state: item.state,
+			state: item.state
 		});
 	}
 
@@ -106,9 +106,9 @@ export function getSessionEditorComments(
 			sourcePullRequest: {
 				owner: item.pullRequest.owner,
 				repo: item.pullRequest.repo,
-				number: item.pullRequest.number,
+				number: item.pullRequest.number
 			},
-			canConvertToAgentFeedback: true,
+			canConvertToAgentFeedback: true
 		});
 	}
 
@@ -117,10 +117,12 @@ export function getSessionEditorComments(
 }
 
 export function compareSessionEditorComments(a: ISessionEditorComment, b: ISessionEditorComment): number {
-	return a.resourceUri.toString().localeCompare(b.resourceUri.toString())
-		|| Range.compareRangesUsingStarts(Range.lift(a.range), Range.lift(b.range))
-		|| a.source.localeCompare(b.source)
-		|| a.sourceId.localeCompare(b.sourceId);
+	return (
+		a.resourceUri.toString().localeCompare(b.resourceUri.toString()) ||
+		Range.compareRangesUsingStarts(Range.lift(a.range), Range.lift(b.range)) ||
+		a.source.localeCompare(b.source) ||
+		a.sourceId.localeCompare(b.sourceId)
+	);
 }
 
 /**

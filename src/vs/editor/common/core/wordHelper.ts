@@ -52,7 +52,7 @@ export const DEFAULT_WORD_REGEXP = createWordRegExp();
 export function ensureValidWordDefinition(wordDefinition?: RegExp | null): RegExp {
 	let result: RegExp = DEFAULT_WORD_REGEXP;
 
-	if (wordDefinition && (wordDefinition instanceof RegExp)) {
+	if (wordDefinition && wordDefinition instanceof RegExp) {
 		if (!wordDefinition.global) {
 			let flags = 'g';
 			if (wordDefinition.ignoreCase) {
@@ -75,13 +75,11 @@ export function ensureValidWordDefinition(wordDefinition?: RegExp | null): RegEx
 	return result;
 }
 
-
 export interface IGetWordAtTextConfig {
 	maxLen: number;
 	windowSize: number;
 	timeBudget: number;
 }
-
 
 const _defaultConfig = new LinkedList<IGetWordAtTextConfig>();
 _defaultConfig.unshift({
@@ -167,7 +165,7 @@ export function getWordAtText(column: number, wordDefinition: RegExp, text: stri
 
 function _findRegexMatchEnclosingPosition(wordDefinition: RegExp, text: string, pos: number, stopPos: number): RegExpExecArray | null {
 	let match: RegExpExecArray | null;
-	while (match = wordDefinition.exec(text)) {
+	while ((match = wordDefinition.exec(text))) {
 		const matchIndex = match.index || 0;
 		if (matchIndex <= pos && wordDefinition.lastIndex >= pos) {
 			return match;

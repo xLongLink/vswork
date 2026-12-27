@@ -13,7 +13,6 @@ import { ChatInputNoticeVariant, ChatInputNoticeWidget } from '../../../../brows
 import { registerTestIframe } from '../../../../../../../base/test/browser/testWindow.js';
 
 suite('ChatInputNoticeWidget', () => {
-
 	const disposables = ensureNoDisposablesAreLeakedInTestSuite();
 
 	function createContainer(store: Pick<DisposableStore, 'add'>): HTMLElement {
@@ -24,13 +23,15 @@ suite('ChatInputNoticeWidget', () => {
 	}
 
 	function createNotice(container?: HTMLElement): ChatInputNoticeWidget {
-		return disposables.add(new ChatInputNoticeWidget({
-			container,
-			variant: ChatInputNoticeVariant.Onboarding,
-			className: 'test-notice',
-			ariaLabel: 'Test notice',
-			ariaDescription: 'Test description.',
-		}));
+		return disposables.add(
+			new ChatInputNoticeWidget({
+				container,
+				variant: ChatInputNoticeVariant.Onboarding,
+				className: 'test-notice',
+				ariaLabel: 'Test notice',
+				ariaDescription: 'Test description.'
+			})
+		);
 	}
 
 	test('builds one shared frame carrying the variant and the producer class', () => {
@@ -44,7 +45,7 @@ suite('ChatInputNoticeWidget', () => {
 				role: notice.domNode.getAttribute('role'),
 				label: notice.domNode.getAttribute('aria-label'),
 				description: notice.domNode.getAttribute('aria-description'),
-				tabIndex: notice.domNode.tabIndex,
+				tabIndex: notice.domNode.tabIndex
 			},
 			{
 				classes: ['chat-input-notice', 'chat-input-notice-onboarding', 'test-notice'],
@@ -52,16 +53,15 @@ suite('ChatInputNoticeWidget', () => {
 				role: 'region',
 				label: 'Test notice',
 				description: 'Test description.',
-				tabIndex: 0,
-			});
+				tabIndex: 0
+			}
+		);
 	});
 
 	test('leaves the node unparented when no container is given', () => {
 		const notice = createNotice();
 
-		assert.deepStrictEqual(
-			{ parented: !!notice.domNode.parentElement, connected: notice.domNode.isConnected },
-			{ parented: false, connected: false });
+		assert.deepStrictEqual({ parented: !!notice.domNode.parentElement, connected: notice.domNode.isConnected }, { parented: false, connected: false });
 	});
 
 	test('creates the notice and its actions for an auxiliary window', () => {
@@ -77,26 +77,29 @@ suite('ChatInputNoticeWidget', () => {
 		auxiliaryDocument.createElement = () => {
 			throw new Error('Not allowed to create elements in child window JavaScript context.');
 		};
-		disposables.add(toDisposable(() => auxiliaryDocument.createElement = createElement));
+		disposables.add(toDisposable(() => (auxiliaryDocument.createElement = createElement)));
 
 		const notice = createNotice(container);
 		const action = notice.addAction({
 			ariaLabel: 'Continue',
 			icon: Codicon.check,
-			onActivate: () => { },
+			onActivate: () => {}
 		});
 
-		assert.deepStrictEqual({
-			noticeOwnerDocument: notice.domNode.ownerDocument === auxiliaryDocument,
-			actionOwnerDocument: action.ownerDocument === auxiliaryDocument,
-			mainRealmNotice: notice.domNode instanceof HTMLElement,
-			mainRealmAction: action instanceof HTMLElement,
-		}, {
-			noticeOwnerDocument: true,
-			actionOwnerDocument: true,
-			mainRealmNotice: true,
-			mainRealmAction: true,
-		});
+		assert.deepStrictEqual(
+			{
+				noticeOwnerDocument: notice.domNode.ownerDocument === auxiliaryDocument,
+				actionOwnerDocument: action.ownerDocument === auxiliaryDocument,
+				mainRealmNotice: notice.domNode instanceof HTMLElement,
+				mainRealmAction: action instanceof HTMLElement
+			},
+			{
+				noticeOwnerDocument: true,
+				actionOwnerDocument: true,
+				mainRealmNotice: true,
+				mainRealmAction: true
+			}
+		);
 	});
 
 	test('interrupts for an introduction, but waits its turn for a tip', () => {
@@ -105,39 +108,50 @@ suite('ChatInputNoticeWidget', () => {
 		setARIAContainer(ariaContainer);
 		const spoken = (selector: string) => ariaContainer.querySelector(selector)?.textContent ?? '';
 
-		disposables.add(new ChatInputNoticeWidget({
-			container,
-			variant: ChatInputNoticeVariant.Onboarding,
-			ariaLabel: 'An introduction',
-		})).announce();
-		disposables.add(new ChatInputNoticeWidget({
-			container,
-			variant: ChatInputNoticeVariant.Tip,
-			ariaLabel: 'A tip',
-		})).announce();
+		disposables
+			.add(
+				new ChatInputNoticeWidget({
+					container,
+					variant: ChatInputNoticeVariant.Onboarding,
+					ariaLabel: 'An introduction'
+				})
+			)
+			.announce();
+		disposables
+			.add(
+				new ChatInputNoticeWidget({
+					container,
+					variant: ChatInputNoticeVariant.Tip,
+					ariaLabel: 'A tip'
+				})
+			)
+			.announce();
 
 		assert.deepStrictEqual(
 			{ assertive: spoken('.monaco-alert'), polite: spoken('.monaco-status') },
 			{
 				assertive: 'An introduction. Use Shift+Tab to reach the notice.',
-				polite: 'A tip. Use Shift+Tab to reach the notice.',
-			});
+				polite: 'A tip. Use Shift+Tab to reach the notice.'
+			}
+		);
 	});
 
 	test('dismisses on unmodified Escape only, and activates its actions', () => {
 		const container = createContainer(disposables);
 		let dismissals = 0;
 		let activations = 0;
-		const notice = disposables.add(new ChatInputNoticeWidget({
-			container,
-			variant: ChatInputNoticeVariant.Onboarding,
-			ariaLabel: 'Test notice',
-			onEscape: () => dismissals++,
-		}));
+		const notice = disposables.add(
+			new ChatInputNoticeWidget({
+				container,
+				variant: ChatInputNoticeVariant.Onboarding,
+				ariaLabel: 'Test notice',
+				onEscape: () => dismissals++
+			})
+		);
 		const action = notice.addAction({
 			ariaLabel: 'Continue',
 			icon: Codicon.check,
-			onActivate: () => activations++,
+			onActivate: () => activations++
 		});
 
 		notice.domNode.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', keyCode: 27, shiftKey: true, bubbles: true }));
@@ -152,7 +166,7 @@ suite('ChatInputNoticeWidget', () => {
 		const notice = createNotice(container);
 		const header = dom.append(notice.domNode, dom.$('.header'));
 
-		const housing = notice.addDismissAction({ parent: header, onActivate: () => { } });
+		const housing = notice.addDismissAction({ parent: header, onActivate: () => {} });
 		const dismiss = housing.querySelector<HTMLElement>('.action-label')!;
 
 		assert.deepStrictEqual(
@@ -161,15 +175,16 @@ suite('ChatInputNoticeWidget', () => {
 				role: dismiss.getAttribute('role'),
 				label: dismiss.getAttribute('aria-label'),
 				tabIndex: dismiss.tabIndex,
-				inHeader: housing.parentElement === header,
+				inHeader: housing.parentElement === header
 			},
 			{
 				classes: ['action-label', 'codicon', 'codicon-close-compact', 'chat-input-notice-dismiss'],
 				role: 'button',
 				label: 'Dismiss',
 				tabIndex: 0,
-				inHeader: true,
-			});
+				inHeader: true
+			}
+		);
 	});
 
 	test('registers action listeners in the store it is given, so a rebuilt notice does not accumulate them', () => {
@@ -182,7 +197,7 @@ suite('ChatInputNoticeWidget', () => {
 			ariaLabel: 'Continue',
 			icon: Codicon.check,
 			store: renderStore,
-			onActivate: () => activations++,
+			onActivate: () => activations++
 		});
 		const button = () => action.querySelector<HTMLElement>('.action-label');
 		button()?.click();
@@ -200,7 +215,7 @@ suite('ChatInputNoticeWidget', () => {
 			role: notice.domNode.getAttribute('role'),
 			label: notice.domNode.getAttribute('aria-label'),
 			tabIndex: notice.domNode.getAttribute('tabindex'),
-			hidden: notice.domNode.style.display === 'none',
+			hidden: notice.domNode.style.display === 'none'
 		});
 
 		const shown = read();
@@ -214,8 +229,9 @@ suite('ChatInputNoticeWidget', () => {
 			{
 				shown: { role: 'region', label: 'Test notice', tabIndex: '0', hidden: false },
 				away: { role: null, label: null, tabIndex: null, hidden: true },
-				back: { role: 'region', label: 'Test notice', tabIndex: '0', hidden: false },
-			});
+				back: { role: 'region', label: 'Test notice', tabIndex: '0', hidden: false }
+			}
+		);
 	});
 
 	test('renames the region for notices whose message is only known per render', () => {
@@ -226,9 +242,7 @@ suite('ChatInputNoticeWidget', () => {
 		const named = notice.domNode.getAttribute('aria-label');
 		notice.setAriaLabel(undefined);
 
-		assert.deepStrictEqual(
-			{ named, cleared: notice.domNode.getAttribute('aria-label') },
-			{ named: 'Approaching your quota', cleared: null });
+		assert.deepStrictEqual({ named, cleared: notice.domNode.getAttribute('aria-label') }, { named: 'Approaching your quota', cleared: null });
 	});
 
 	test('reports focus through the notice host contract', () => {
@@ -244,11 +258,13 @@ suite('ChatInputNoticeWidget', () => {
 	test('takes itself out of the DOM when disposed', () => {
 		const container = createContainer(disposables);
 		const store = new DisposableStore();
-		const notice = store.add(new ChatInputNoticeWidget({
-			container,
-			variant: ChatInputNoticeVariant.Tip,
-			ariaLabel: 'Test tip',
-		}));
+		const notice = store.add(
+			new ChatInputNoticeWidget({
+				container,
+				variant: ChatInputNoticeVariant.Tip,
+				ariaLabel: 'Test tip'
+			})
+		);
 
 		const attached = notice.domNode.parentElement === container;
 		store.dispose();

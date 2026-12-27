@@ -27,7 +27,13 @@ import { ICodeBlockData } from './codeBlockPart.js';
 export type IChatWorkPresentationPart = IChatNativeComponentsPart;
 
 export interface IChatWorkPresentationRenderer {
-	createPart(instantiationService: IInstantiationService, data: ICodeBlockData, context: IChatContentPartRenderContext, editorPool: EditorPool, onDidChangeHeight: () => void): IChatWorkPresentationPart;
+	createPart(
+		instantiationService: IInstantiationService,
+		data: ICodeBlockData,
+		context: IChatContentPartRenderContext,
+		editorPool: EditorPool,
+		onDidChangeHeight: () => void
+	): IChatWorkPresentationPart;
 	/** Returns the text alternative of a block that renders as a presentation, or `undefined` for one that shows its source. */
 	describe(source: string): string | undefined;
 }
@@ -46,8 +52,8 @@ export function registerChatWorkPresentationRenderer(renderer: IChatWorkPresenta
 
 /** Returns the renderer when presentations are available and enabled. A chat surface must also opt in with its `renderNativeComponents` option. */
 export function getChatWorkPresentationRenderer(configurationService: IConfigurationService): IChatWorkPresentationRenderer | undefined {
-	const isEnabled = configurationService.getValue<boolean>(WorkPresentationSettingId) === true
-		&& configurationService.getValue<boolean>(ChatAIDisabledSettingId) !== true;
+	const isEnabled =
+		configurationService.getValue<boolean>(WorkPresentationSettingId) === true && configurationService.getValue<boolean>(ChatAIDisabledSettingId) !== true;
 	return isEnabled ? registeredRenderer : undefined;
 }
 

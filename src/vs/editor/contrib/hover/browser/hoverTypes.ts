@@ -49,14 +49,13 @@ export class HoverRangeAnchor {
 		public readonly priority: number,
 		public readonly range: Range,
 		public readonly initialMousePosX: number | undefined,
-		public readonly initialMousePosY: number | undefined,
-	) {
-	}
+		public readonly initialMousePosY: number | undefined
+	) {}
 	public equals(other: HoverAnchor) {
-		return (other.type === HoverAnchorType.Range && this.range.equalsRange(other.range));
+		return other.type === HoverAnchorType.Range && this.range.equalsRange(other.range);
 	}
 	public canAdoptVisibleHover(lastAnchor: HoverAnchor, showAtPosition: Position): boolean {
-		return (lastAnchor.type === HoverAnchorType.Range && showAtPosition.lineNumber === this.range.startLineNumber);
+		return lastAnchor.type === HoverAnchorType.Range && showAtPosition.lineNumber === this.range.startLineNumber;
 	}
 }
 
@@ -69,13 +68,12 @@ export class HoverForeignElementAnchor {
 		public readonly initialMousePosX: number | undefined,
 		public readonly initialMousePosY: number | undefined,
 		public readonly supportsMarkerHover: boolean | undefined
-	) {
-	}
+	) {}
 	public equals(other: HoverAnchor) {
-		return (other.type === HoverAnchorType.ForeignElement && this.owner === other.owner);
+		return other.type === HoverAnchorType.ForeignElement && this.owner === other.owner;
 	}
 	public canAdoptVisibleHover(lastAnchor: HoverAnchor, showAtPosition: Position): boolean {
-		return (lastAnchor.type === HoverAnchorType.ForeignElement && this.owner === lastAnchor.owner);
+		return lastAnchor.type === HoverAnchorType.ForeignElement && this.owner === lastAnchor.owner;
 	}
 }
 
@@ -146,8 +144,10 @@ export interface IRenderedHoverParts<T extends IHoverPart> extends IDisposable {
  * Default implementation of IRenderedHoverParts.
  */
 export class RenderedHoverParts<T extends IHoverPart> implements IRenderedHoverParts<T> {
-
-	constructor(public readonly renderedHoverParts: IRenderedHoverPart<T>[], private readonly disposables?: IDisposable) { }
+	constructor(
+		public readonly renderedHoverParts: IRenderedHoverPart<T>[],
+		private readonly disposables?: IDisposable
+	) {}
 
 	dispose() {
 		for (const part of this.renderedHoverParts) {
@@ -174,19 +174,17 @@ export interface IEditorHoverParticipant<T extends IHoverPart = IHoverPart> {
 
 export type IEditorHoverParticipantCtor = IConstructorSignature<IEditorHoverParticipant, [ICodeEditor]>;
 
-export const HoverParticipantRegistry = (new class HoverParticipantRegistry {
-
+export const HoverParticipantRegistry = new (class HoverParticipantRegistry {
 	_participants: IEditorHoverParticipantCtor[] = [];
 
-	public register<Services extends BrandedService[]>(ctor: { new(editor: ICodeEditor, ...services: Services): IEditorHoverParticipant }): void {
+	public register<Services extends BrandedService[]>(ctor: { new (editor: ICodeEditor, ...services: Services): IEditorHoverParticipant }): void {
 		this._participants.push(ctor as IEditorHoverParticipantCtor);
 	}
 
 	public getAll(): IEditorHoverParticipantCtor[] {
 		return this._participants;
 	}
-
-}());
+})();
 
 export interface IHoverWidget {
 	/**

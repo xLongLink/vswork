@@ -41,18 +41,35 @@ export abstract class FilterViewPaneContainer extends ViewPaneContainer {
 		@IExtensionService extensionService: IExtensionService,
 		@IWorkspaceContextService contextService: IWorkspaceContextService,
 		@IViewDescriptorService viewDescriptorService: IViewDescriptorService,
-		@ILogService logService: ILogService,
+		@ILogService logService: ILogService
 	) {
+		super(
+			viewletId,
+			{ mergeViewWithContainerWhenSingleView: false },
+			instantiationService,
+			configurationService,
+			layoutService,
+			contextMenuService,
+			telemetryService,
+			extensionService,
+			themeService,
+			storageService,
+			contextService,
+			viewDescriptorService,
+			logService
+		);
+		this._register(
+			onDidChangeFilterValue(newFilterValue => {
+				this.filterValue = newFilterValue;
+				this.onFilterChanged(newFilterValue);
+			})
+		);
 
-		super(viewletId, { mergeViewWithContainerWhenSingleView: false }, instantiationService, configurationService, layoutService, contextMenuService, telemetryService, extensionService, themeService, storageService, contextService, viewDescriptorService, logService);
-		this._register(onDidChangeFilterValue(newFilterValue => {
-			this.filterValue = newFilterValue;
-			this.onFilterChanged(newFilterValue);
-		}));
-
-		this._register(this.viewContainerModel.onDidChangeActiveViewDescriptors(() => {
-			this.updateAllViews(this.viewContainerModel.activeViewDescriptors);
-		}));
+		this._register(
+			this.viewContainerModel.onDidChangeActiveViewDescriptors(() => {
+				this.updateAllViews(this.viewContainerModel.activeViewDescriptors);
+			})
+		);
 	}
 
 	private updateAllViews(viewDescriptors: ReadonlyArray<IViewDescriptor>) {
@@ -144,5 +161,4 @@ export abstract class FilterViewPaneContainer extends ViewPaneContainer {
 	}
 
 	abstract override getTitle(): string;
-
 }

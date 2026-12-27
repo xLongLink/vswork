@@ -10,5 +10,7 @@ import { ICanvasReference } from '../../../common/canvasReference.js';
 
 /** Registers the commands through which chat surfaces such as canvas pills present canvases. */
 export function registerCanvasCommands(): IDisposable {
-	return CommandsRegistry.registerCommand(REVEAL_CANVAS_COMMAND_ID, (accessor, reference: ICanvasReference) => accessor.get(ICanvasService).revealCanvas(reference));
+	return CommandsRegistry.registerCommand(REVEAL_CANVAS_COMMAND_ID, (accessor, reference: ICanvasReference) =>
+		accessor.get(ICanvasService).revealCanvas(reference)
+	);
 }

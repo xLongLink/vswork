@@ -27,12 +27,33 @@ import { BatchedTestRunRpc } from '../../common/extHostTestingBatchedRpc.js';
 import { ExtHostTesting, TestRunCoordinator, TestRunDto, TestRunProfileImpl } from '../../common/extHostTesting.js';
 import { ExtHostTestItemCollection, TestItemImpl } from '../../common/extHostTestItem.js';
 import * as convert from '../../common/extHostTypeConverters.js';
-import { FileCoverage, Location, MarkdownString, Position, Range, TestMessage, TestRunProfileKind, TestRunRequest as TestRunRequestImpl, TestTag } from '../../common/extHostTypes.js';
+import {
+	FileCoverage,
+	Location,
+	MarkdownString,
+	Position,
+	Range,
+	TestMessage,
+	TestRunProfileKind,
+	TestRunRequest as TestRunRequestImpl,
+	TestTag
+} from '../../common/extHostTypes.js';
 import { MainThreadTesting } from '../../browser/mainThreadTesting.js';
 import { SingleProxyRPCProtocol, TestRPCProtocol } from '../common/testRPCProtocol.js';
 import { TestId } from '../../../contrib/testing/common/testId.js';
 import { LiveTestResult } from '../../../contrib/testing/common/testResult.js';
-import { ITestItem, ITestMessage, ITestRunTask, TestDiffOpType, TestItemExpandState, TestMessageType, TestResultState, TestRunProfileBitset, TestsDiff, TestsDiffOp } from '../../../contrib/testing/common/testTypes.js';
+import {
+	ITestItem,
+	ITestMessage,
+	ITestRunTask,
+	TestDiffOpType,
+	TestItemExpandState,
+	TestMessageType,
+	TestResultState,
+	TestRunProfileBitset,
+	TestsDiff,
+	TestsDiffOp
+} from '../../../contrib/testing/common/testTypes.js';
 import { nullExtensionDescription } from '../../../services/extensions/common/extensions.js';
 import type { TestController, TestItem, TestRun, TestRunProfile, TestRunRequest } from 'vscode';
 
@@ -40,7 +61,7 @@ const simplify = (item: TestItem) => ({
 	id: item.id,
 	label: item.label,
 	uri: item.uri,
-	range: item.range,
+	range: item.range
 });
 
 const assertTreesEqual = (a: TestItemImpl | undefined, b: TestItemImpl | undefined) => {
@@ -95,9 +116,11 @@ suite('ExtHost Testing', () => {
 	let resolveCalls: (string | undefined)[] = [];
 	setup(() => {
 		resolveCalls = [];
-		single = ds.add(new TestExtHostTestItemCollection('ctrlId', 'root', {
-			getDocument: () => undefined,
-		} as Partial<ExtHostDocumentsAndEditors> as ExtHostDocumentsAndEditors));
+		single = ds.add(
+			new TestExtHostTestItemCollection('ctrlId', 'root', {
+				getDocument: () => undefined
+			} as Partial<ExtHostDocumentsAndEditors> as ExtHostDocumentsAndEditors)
+		);
 		single.resolveHandler = item => {
 			resolveCalls.push(item?.id);
 			if (item === undefined) {
@@ -131,11 +154,19 @@ suite('ExtHost Testing', () => {
 				},
 				{
 					op: TestDiffOpType.Add,
-					item: { controllerId: 'ctrlId', expand: TestItemExpandState.NotExpandable, item: convert.TestItem.from(a.children.get('id-aa') as TestItemImpl) }
+					item: {
+						controllerId: 'ctrlId',
+						expand: TestItemExpandState.NotExpandable,
+						item: convert.TestItem.from(a.children.get('id-aa') as TestItemImpl)
+					}
 				},
 				{
 					op: TestDiffOpType.Add,
-					item: { controllerId: 'ctrlId', expand: TestItemExpandState.NotExpandable, item: convert.TestItem.from(a.children.get('id-ab') as TestItemImpl) }
+					item: {
+						controllerId: 'ctrlId',
+						expand: TestItemExpandState.NotExpandable,
+						item: convert.TestItem.from(a.children.get('id-ab') as TestItemImpl)
+					}
 				},
 				{
 					op: TestDiffOpType.Update,
@@ -148,7 +179,7 @@ suite('ExtHost Testing', () => {
 				{
 					op: TestDiffOpType.Update,
 					item: { extId: single.root.id, expand: TestItemExpandState.Expanded }
-				},
+				}
 			]);
 		});
 
@@ -170,7 +201,7 @@ suite('ExtHost Testing', () => {
 			assert.deepStrictEqual(single.collectDiff(), [
 				{
 					op: TestDiffOpType.Add,
-					item: { controllerId: 'ctrlId', expand: TestItemExpandState.NotExpandable, item: convert.TestItem.from(child) },
+					item: { controllerId: 'ctrlId', expand: TestItemExpandState.NotExpandable, item: convert.TestItem.from(child) }
 				}
 			]);
 		});
@@ -188,7 +219,7 @@ suite('ExtHost Testing', () => {
 			assert.deepStrictEqual(single.collectDiff(), [
 				{
 					op: TestDiffOpType.Update,
-					item: { extId: new TestId(['ctrlId', 'id-a']).toString(), item: { description: 'Hello world' } },
+					item: { extId: new TestId(['ctrlId', 'id-a']).toString(), item: { description: 'Hello world' } }
 				}
 			]);
 		});
@@ -198,13 +229,8 @@ suite('ExtHost Testing', () => {
 			single.collectDiff();
 			single.root.children.delete('id-a');
 
-			assert.deepStrictEqual(single.collectDiff(), [
-				{ op: TestDiffOpType.Remove, itemId: new TestId(['ctrlId', 'id-a']).toString() },
-			]);
-			assert.deepStrictEqual(
-				[...single.tree.keys()].sort(),
-				[single.root.id, new TestId(['ctrlId', 'id-b']).toString()],
-			);
+			assert.deepStrictEqual(single.collectDiff(), [{ op: TestDiffOpType.Remove, itemId: new TestId(['ctrlId', 'id-a']).toString() }]);
+			assert.deepStrictEqual([...single.tree.keys()].sort(), [single.root.id, new TestId(['ctrlId', 'id-b']).toString()]);
 			assert.strictEqual(single.tree.size, 2);
 		});
 
@@ -216,17 +242,15 @@ suite('ExtHost Testing', () => {
 
 			assert.deepStrictEqual(single.collectDiff(), [
 				{
-					op: TestDiffOpType.Add, item: {
+					op: TestDiffOpType.Add,
+					item: {
 						controllerId: 'ctrlId',
 						expand: TestItemExpandState.NotExpandable,
-						item: convert.TestItem.from(child),
+						item: convert.TestItem.from(child)
 					}
-				},
+				}
 			]);
-			assert.deepStrictEqual(
-				[...single.tree.values()].map(n => n.actual.id).sort(),
-				[single.root.id, 'id-a', 'id-aa', 'id-ab', 'id-ac', 'id-b'],
-			);
+			assert.deepStrictEqual([...single.tree.values()].map(n => n.actual.id).sort(), [single.root.id, 'id-a', 'id-aa', 'id-ab', 'id-ac', 'id-b']);
 			assert.strictEqual(single.tree.size, 6);
 		});
 
@@ -244,32 +268,35 @@ suite('ExtHost Testing', () => {
 				{ op: TestDiffOpType.AddTag, tag: { id: 'ctrlId\0tag1' } },
 				{ op: TestDiffOpType.AddTag, tag: { id: 'ctrlId\0tag2' } },
 				{
-					op: TestDiffOpType.Add, item: {
+					op: TestDiffOpType.Add,
+					item: {
 						controllerId: 'ctrlId',
 						expand: TestItemExpandState.NotExpandable,
-						item: convert.TestItem.from(child),
+						item: convert.TestItem.from(child)
 					}
-				},
+				}
 			]);
 
 			child.tags = [tag2, tag3];
 			assert.deepStrictEqual(single.collectDiff(), [
 				{ op: TestDiffOpType.AddTag, tag: { id: 'ctrlId\0tag3' } },
 				{
-					op: TestDiffOpType.Update, item: {
+					op: TestDiffOpType.Update,
+					item: {
 						extId: new TestId(['ctrlId', 'id-a', 'id-ac']).toString(),
 						item: { tags: ['ctrlId\0tag2', 'ctrlId\0tag3'] }
 					}
 				},
-				{ op: TestDiffOpType.RemoveTag, id: 'ctrlId\0tag1' },
+				{ op: TestDiffOpType.RemoveTag, id: 'ctrlId\0tag1' }
 			]);
 
 			const a = single.root.children.get('id-a')!;
 			a.tags = [tag2];
 			a.children.replace([]);
-			assert.deepStrictEqual(single.collectDiff().filter(t => t.op === TestDiffOpType.RemoveTag), [
-				{ op: TestDiffOpType.RemoveTag, id: 'ctrlId\0tag3' },
-			]);
+			assert.deepStrictEqual(
+				single.collectDiff().filter(t => t.op === TestDiffOpType.RemoveTag),
+				[{ op: TestDiffOpType.RemoveTag, id: 'ctrlId\0tag3' }]
+			);
 		});
 
 		test('replaces on uri change', () => {
@@ -280,7 +307,7 @@ suite('ExtHost Testing', () => {
 			const uri = single.root.children.get('id-a')!.uri?.with({ path: '/different' });
 			const newA = new TestItemImpl('ctrlId', 'id-a', 'Hello world', uri);
 			newA.children.replace([...oldA.children].map(([_, item]) => item));
-			single.root.children.replace([...single.root.children].map(([id, i]) => id === 'id-a' ? newA : i));
+			single.root.children.replace([...single.root.children].map(([id, i]) => (id === 'id-a' ? newA : i)));
 
 			assert.deepStrictEqual(single.collectDiff(), [
 				{ op: TestDiffOpType.Remove, itemId: new TestId(['ctrlId', 'id-a']).toString() },
@@ -290,12 +317,20 @@ suite('ExtHost Testing', () => {
 				},
 				{
 					op: TestDiffOpType.Add,
-					item: { controllerId: 'ctrlId', expand: TestItemExpandState.NotExpandable, item: convert.TestItem.from(newA.children.get('id-aa') as TestItemImpl) }
+					item: {
+						controllerId: 'ctrlId',
+						expand: TestItemExpandState.NotExpandable,
+						item: convert.TestItem.from(newA.children.get('id-aa') as TestItemImpl)
+					}
 				},
 				{
 					op: TestDiffOpType.Add,
-					item: { controllerId: 'ctrlId', expand: TestItemExpandState.NotExpandable, item: convert.TestItem.from(newA.children.get('id-ab') as TestItemImpl) }
-				},
+					item: {
+						controllerId: 'ctrlId',
+						expand: TestItemExpandState.NotExpandable,
+						item: convert.TestItem.from(newA.children.get('id-ab') as TestItemImpl)
+					}
+				}
 			]);
 		});
 
@@ -307,15 +342,12 @@ suite('ExtHost Testing', () => {
 			const uri = single.root.children.get('id-a')!.uri;
 			const newA = new TestItemImpl('ctrlId', 'id-a', 'Hello world', uri);
 			newA.children.replace([...oldA.children].map(([_, item]) => item));
-			single.root.children.replace([
-				newA,
-				new TestItemImpl('ctrlId', 'id-b', single.root.children.get('id-b')!.label, uri),
-			]);
+			single.root.children.replace([newA, new TestItemImpl('ctrlId', 'id-b', single.root.children.get('id-b')!.label, uri)]);
 
 			assert.deepStrictEqual(single.collectDiff(), [
 				{
 					op: TestDiffOpType.Update,
-					item: { extId: new TestId(['ctrlId', 'id-a']).toString(), item: { label: 'Hello world' } },
+					item: { extId: new TestId(['ctrlId', 'id-a']).toString(), item: { label: 'Hello world' } }
 				},
 				{
 					op: TestDiffOpType.DocumentSynced,
@@ -329,7 +361,7 @@ suite('ExtHost Testing', () => {
 				{
 					op: TestDiffOpType.Update,
 					item: { extId: new TestId(['ctrlId', 'id-a']).toString(), item: { label: 'still connected' } }
-				},
+				}
 			]);
 
 			oldA.label = 'no longer connected';
@@ -345,25 +377,32 @@ suite('ExtHost Testing', () => {
 
 			test('publishes synchronous failures without mutating the provider error', async () => {
 				const error = new Error('Discovery failed');
-				single.resolveHandler = () => { throw error; };
+				single.resolveHandler = () => {
+					throw error;
+				};
 				single.collectDiff();
 
 				await single.expand(single.root.id, 0);
 
-				assert.deepStrictEqual({
-					diff: single.collectDiff(),
-					providerError: single.root.error,
-					barrierOpen: single.tree.get(single.root.id)!.resolveBarrier!.isOpen(),
-					log: consoleError.args,
-				}, {
-					diff: [{
-						op: TestDiffOpType.Update,
-						item: { extId: single.root.id, expand: TestItemExpandState.Expanded, item: { error: 'Discovery failed' } },
-					}],
-					providerError: undefined,
-					barrierOpen: true,
-					log: [['Unhandled error in resolveHandler of test controller "ctrlId"', error]],
-				});
+				assert.deepStrictEqual(
+					{
+						diff: single.collectDiff(),
+						providerError: single.root.error,
+						barrierOpen: single.tree.get(single.root.id)!.resolveBarrier!.isOpen(),
+						log: consoleError.args
+					},
+					{
+						diff: [
+							{
+								op: TestDiffOpType.Update,
+								item: { extId: single.root.id, expand: TestItemExpandState.Expanded, item: { error: 'Discovery failed' } }
+							}
+						],
+						providerError: undefined,
+						barrierOpen: true,
+						log: [['Unhandled error in resolveHandler of test controller "ctrlId"', error]]
+					}
+				);
 			});
 
 			test('publishes asynchronous failures and completes expansion', async () => {
@@ -376,23 +415,30 @@ suite('ExtHost Testing', () => {
 				await resolution.error('Async discovery failed');
 				await expansion;
 
-				assert.deepStrictEqual({
-					pendingDiff,
-					diff: single.collectDiff(),
-					barrierOpen: single.tree.get(single.root.id)!.resolveBarrier!.isOpen(),
-					log: consoleError.args,
-				}, {
-					pendingDiff: [{
-						op: TestDiffOpType.Update,
-						item: { extId: single.root.id, expand: TestItemExpandState.BusyExpanding },
-					}],
-					diff: [{
-						op: TestDiffOpType.Update,
-						item: { extId: single.root.id, item: { error: 'Async discovery failed' }, expand: TestItemExpandState.Expanded },
-					}],
-					barrierOpen: true,
-					log: [['Unhandled error in resolveHandler of test controller "ctrlId"', 'Async discovery failed']],
-				});
+				assert.deepStrictEqual(
+					{
+						pendingDiff,
+						diff: single.collectDiff(),
+						barrierOpen: single.tree.get(single.root.id)!.resolveBarrier!.isOpen(),
+						log: consoleError.args
+					},
+					{
+						pendingDiff: [
+							{
+								op: TestDiffOpType.Update,
+								item: { extId: single.root.id, expand: TestItemExpandState.BusyExpanding }
+							}
+						],
+						diff: [
+							{
+								op: TestDiffOpType.Update,
+								item: { extId: single.root.id, item: { error: 'Async discovery failed' }, expand: TestItemExpandState.Expanded }
+							}
+						],
+						barrierOpen: true,
+						log: [['Unhandled error in resolveHandler of test controller "ctrlId"', 'Async discovery failed']]
+					}
+				);
 			});
 
 			test('waits for concurrent expansions of a resolving item', async () => {
@@ -411,17 +457,20 @@ suite('ExtHost Testing', () => {
 				await resolution.complete(undefined);
 				await Promise.all([expansion, concurrentExpansion]);
 
-				assert.deepStrictEqual({
-					finishedBeforeResolution,
-					concurrentFinished,
-					handlerCalls: handler.callCount,
-					expand: single.tree.get(single.root.id)!.expand,
-				}, {
-					finishedBeforeResolution: false,
-					concurrentFinished: true,
-					handlerCalls: 1,
-					expand: TestItemExpandState.Expanded,
-				});
+				assert.deepStrictEqual(
+					{
+						finishedBeforeResolution,
+						concurrentFinished,
+						handlerCalls: handler.callCount,
+						expand: single.tree.get(single.root.id)!.expand
+					},
+					{
+						finishedBeforeResolution: false,
+						concurrentFinished: true,
+						handlerCalls: 1,
+						expand: TestItemExpandState.Expanded
+					}
+				);
 			});
 
 			test('keeps rediscovery pending when an obsolete handler rejects', async () => {
@@ -443,31 +492,36 @@ suite('ExtHost Testing', () => {
 					finished,
 					expand: single.tree.get(single.root.id)!.expand,
 					barrierOpen: single.tree.get(single.root.id)!.resolveBarrier!.isOpen(),
-					diff: single.collectDiff(),
+					diff: single.collectDiff()
 				};
 
 				await resolution.complete(undefined);
 				await expansion;
 
-				assert.deepStrictEqual({
-					afterOldCompletion,
-					finished,
-					diff: single.collectDiff(),
-					log: consoleError.args,
-				}, {
-					afterOldCompletion: {
-						finished: false,
-						expand: TestItemExpandState.BusyExpanding,
-						barrierOpen: false,
-						diff: [],
+				assert.deepStrictEqual(
+					{
+						afterOldCompletion,
+						finished,
+						diff: single.collectDiff(),
+						log: consoleError.args
 					},
-					finished: true,
-					diff: [{
-						op: TestDiffOpType.Update,
-						item: { extId: single.root.id, expand: TestItemExpandState.Expanded },
-					}],
-					log: [['Unhandled error in resolveHandler of test controller "ctrlId"', 'Obsolete discovery failure']],
-				});
+					{
+						afterOldCompletion: {
+							finished: false,
+							expand: TestItemExpandState.BusyExpanding,
+							barrierOpen: false,
+							diff: []
+						},
+						finished: true,
+						diff: [
+							{
+								op: TestDiffOpType.Update,
+								item: { extId: single.root.id, expand: TestItemExpandState.Expanded }
+							}
+						],
+						log: [['Unhandled error in resolveHandler of test controller "ctrlId"', 'Obsolete discovery failure']]
+					}
+				);
 			});
 
 			test('clears failures when resetting the handler and rediscovering successfully', async () => {
@@ -485,55 +539,72 @@ suite('ExtHost Testing', () => {
 				single.resolveHandler = handler;
 				await single.expand(single.root.id, 0);
 
-				assert.deepStrictEqual(single.collectDiff(), [{
-					op: TestDiffOpType.Update,
-					item: { extId: single.root.id, item: { error: null }, expand: TestItemExpandState.Expanded },
-				}]);
+				assert.deepStrictEqual(single.collectDiff(), [
+					{
+						op: TestDiffOpType.Update,
+						item: { extId: single.root.id, item: { error: null }, expand: TestItemExpandState.Expanded }
+					}
+				]);
 			});
 
 			test('clears failures when removing the handler', async () => {
-				single.resolveHandler = () => { throw new Error('Discovery failed'); };
+				single.resolveHandler = () => {
+					throw new Error('Discovery failed');
+				};
 				await single.expand(single.root.id, 0);
 				single.collectDiff();
 
 				single.resolveHandler = undefined;
 
-				assert.deepStrictEqual(single.collectDiff(), [{
-					op: TestDiffOpType.Update,
-					item: { extId: single.root.id, item: { error: null }, expand: TestItemExpandState.NotExpandable },
-				}]);
+				assert.deepStrictEqual(single.collectDiff(), [
+					{
+						op: TestDiffOpType.Update,
+						item: { extId: single.root.id, item: { error: null }, expand: TestItemExpandState.NotExpandable }
+					}
+				]);
 			});
 
 			test('preserves provider errors on failure and successful rediscovery', async () => {
 				const providerError = new MarkdownString('Provider error');
 				single.root.error = providerError;
-				single.resolveHandler = () => { throw new Error('Discovery failed'); };
+				single.resolveHandler = () => {
+					throw new Error('Discovery failed');
+				};
 				single.collectDiff();
 				await single.expand(single.root.id, 0);
 				const failedDiff = single.collectDiff();
 
-				single.resolveHandler = async () => { };
+				single.resolveHandler = async () => {};
 				await single.expand(single.root.id, 0);
 
-				assert.deepStrictEqual({
-					failedDiff,
-					recoveredDiff: single.collectDiff(),
-					providerError: single.root.error,
-				}, {
-					failedDiff: [{
-						op: TestDiffOpType.Update,
-						item: { extId: single.root.id, expand: TestItemExpandState.Expanded },
-					}],
-					recoveredDiff: [{
-						op: TestDiffOpType.Update,
-						item: { extId: single.root.id, expand: TestItemExpandState.Expanded },
-					}],
-					providerError,
-				});
+				assert.deepStrictEqual(
+					{
+						failedDiff,
+						recoveredDiff: single.collectDiff(),
+						providerError: single.root.error
+					},
+					{
+						failedDiff: [
+							{
+								op: TestDiffOpType.Update,
+								item: { extId: single.root.id, expand: TestItemExpandState.Expanded }
+							}
+						],
+						recoveredDiff: [
+							{
+								op: TestDiffOpType.Update,
+								item: { extId: single.root.id, expand: TestItemExpandState.Expanded }
+							}
+						],
+						providerError
+					}
+				);
 			});
 
 			test('uses provider errors in preference to a discovery failure', async () => {
-				single.resolveHandler = () => { throw new Error('Discovery failed'); };
+				single.resolveHandler = () => {
+					throw new Error('Discovery failed');
+				};
 				await single.expand(single.root.id, 0);
 				single.collectDiff();
 
@@ -542,19 +613,26 @@ suite('ExtHost Testing', () => {
 				const providerDiff = single.collectDiff();
 				root.error = undefined;
 
-				assert.deepStrictEqual({
-					providerDiff,
-					clearedProviderDiff: single.collectDiff(),
-				}, {
-					providerDiff: [{
-						op: TestDiffOpType.Update,
-						item: { extId: single.root.id, item: { error: 'Provider error' } },
-					}],
-					clearedProviderDiff: [{
-						op: TestDiffOpType.Update,
-						item: { extId: single.root.id, item: { error: 'Discovery failed' } },
-					}],
-				});
+				assert.deepStrictEqual(
+					{
+						providerDiff,
+						clearedProviderDiff: single.collectDiff()
+					},
+					{
+						providerDiff: [
+							{
+								op: TestDiffOpType.Update,
+								item: { extId: single.root.id, item: { error: 'Provider error' } }
+							}
+						],
+						clearedProviderDiff: [
+							{
+								op: TestDiffOpType.Update,
+								item: { extId: single.root.id, item: { error: 'Discovery failed' } }
+							}
+						]
+					}
+				);
 			});
 
 			test('clears failures when replacing an item', async () => {
@@ -577,9 +655,9 @@ suite('ExtHost Testing', () => {
 				assert.deepStrictEqual(single.collectDiff(), [
 					{
 						op: TestDiffOpType.Update,
-						item: { extId: id, item: { error: null }, expand: TestItemExpandState.Expanded },
+						item: { extId: id, item: { error: null }, expand: TestItemExpandState.Expanded }
 					},
-					{ op: TestDiffOpType.DocumentSynced, uri: item.uri, docv: undefined },
+					{ op: TestDiffOpType.DocumentSynced, uri: item.uri, docv: undefined }
 				]);
 			});
 
@@ -603,20 +681,23 @@ suite('ExtHost Testing', () => {
 							single.dispose();
 							break;
 						case 'reset':
-							single.resolveHandler = () => { };
+							single.resolveHandler = () => {};
 							break;
 					}
 					single.collectDiff();
 					await resolution.error('Obsolete discovery failure');
 					await expansion;
 
-					assert.deepStrictEqual({
-						diff: single.collectDiff(),
-						log: consoleError.args,
-					}, {
-						diff: [],
-						log: [['Unhandled error in resolveHandler of test controller "ctrlId"', 'Obsolete discovery failure']],
-					});
+					assert.deepStrictEqual(
+						{
+							diff: single.collectDiff(),
+							log: consoleError.args
+						},
+						{
+							diff: [],
+							log: [['Unhandled error in resolveHandler of test controller "ctrlId"', 'Obsolete discovery failure']]
+						}
+					);
 				});
 			}
 		});
@@ -626,10 +707,7 @@ suite('ExtHost Testing', () => {
 				const uri = single.root.children.get('id-a')!.uri;
 				const newA = new TestItemImpl('ctrlId', 'id-a', 'Hello world', uri);
 				newA.canResolveChildren = canResolveChildren;
-				single.root.children.replace([
-					newA,
-					new TestItemImpl('ctrlId', 'id-b', single.root.children.get('id-b')!.label, uri),
-				]);
+				single.root.children.replace([newA, new TestItemImpl('ctrlId', 'id-b', single.root.children.get('id-b')!.label, uri)]);
 				await timeout(0); // drain microtasks
 			};
 
@@ -671,7 +749,7 @@ suite('ExtHost Testing', () => {
 			assert.deepStrictEqual(single.collectDiff(), [
 				{
 					op: TestDiffOpType.Update,
-					item: { extId: TestId.fromExtHostTestItem(oldAB, 'ctrlId').toString(), item: { label: 'Hello world' } },
+					item: { extId: TestId.fromExtHostTestItem(oldAB, 'ctrlId').toString(), item: { label: 'Hello world' } }
 				},
 				{
 					op: TestDiffOpType.DocumentSynced,
@@ -691,7 +769,7 @@ suite('ExtHost Testing', () => {
 				{
 					op: TestDiffOpType.Update,
 					item: { extId: new TestId(['ctrlId', 'id-a', 'id-ab']).toString(), item: { label: 'still connected2' } }
-				},
+				}
 			]);
 
 			assert.strictEqual(newAB.parent, newA);
@@ -708,12 +786,12 @@ suite('ExtHost Testing', () => {
 			assert.deepStrictEqual(single.collectDiff(), [
 				{
 					op: TestDiffOpType.Remove,
-					itemId: new TestId(['ctrlId', 'id-b']).toString(),
+					itemId: new TestId(['ctrlId', 'id-b']).toString()
 				},
 				{
 					op: TestDiffOpType.Add,
 					item: { controllerId: 'ctrlId', expand: TestItemExpandState.NotExpandable, item: convert.TestItem.from(b) }
-				},
+				}
 			]);
 
 			b.label = 'still connected';
@@ -721,10 +799,13 @@ suite('ExtHost Testing', () => {
 				{
 					op: TestDiffOpType.Update,
 					item: { extId: new TestId(['ctrlId', 'id-a', 'id-b']).toString(), item: { label: 'still connected' } }
-				},
+				}
 			]);
 
-			assert.deepStrictEqual([...single.root.children].map(([_, item]) => item), [single.root.children.get('id-a')]);
+			assert.deepStrictEqual(
+				[...single.root.children].map(([_, item]) => item),
+				[single.root.children.get('id-a')]
+			);
 			assert.deepStrictEqual(b.parent, a);
 		});
 
@@ -753,8 +834,8 @@ suite('ExtHost Testing', () => {
 								startLineNumber: 1
 							})
 						}
-					},
-				},
+					}
+				}
 			]);
 
 			// sends on replace even if it's a no-op
@@ -764,7 +845,7 @@ suite('ExtHost Testing', () => {
 					op: TestDiffOpType.DocumentSynced,
 					docv: undefined,
 					uri: URI.file('/')
-				},
+				}
 			]);
 
 			// sends on a child replacement
@@ -777,17 +858,15 @@ suite('ExtHost Testing', () => {
 					op: TestDiffOpType.DocumentSynced,
 					docv: undefined,
 					uri
-				},
+				}
 			]);
 		});
 	});
-
 
 	suite('MirroredTestCollection', () => {
 		// todo@connor4312: re-renable when we figure out what observing looks like we async children
 		// 	let m: TestMirroredCollection;
 		// 	setup(() => m = new TestMirroredCollection());
-
 		// 	test('mirrors creation of the root', () => {
 		// 		const tests = testStubs.nested();
 		// 		single.addRoot(tests, 'pid');
@@ -796,7 +875,6 @@ suite('ExtHost Testing', () => {
 		// 		assertTreesEqual(m.rootTestItems[0], owned.getTestById(single.root.id)![1].actual);
 		// 		assert.strictEqual(m.length, single.itemToInternal.size);
 		// 	});
-
 		// 	test('mirrors node deletion', () => {
 		// 		const tests = testStubs.nested();
 		// 		single.addRoot(tests, 'pid');
@@ -806,11 +884,9 @@ suite('ExtHost Testing', () => {
 		// 		single.onItemChange(tests, 'pid');
 		// 		single.expand(single.root.id, Infinity);
 		// 		m.apply(single.collectDiff());
-
 		// 		assertTreesEqual(m.rootTestItems[0], owned.getTestById(single.root.id)![1].actual);
 		// 		assert.strictEqual(m.length, single.itemToInternal.size);
 		// 	});
-
 		// 	test('mirrors node addition', () => {
 		// 		const tests = testStubs.nested();
 		// 		single.addRoot(tests, 'pid');
@@ -818,11 +894,9 @@ suite('ExtHost Testing', () => {
 		// 		tests.children![0].children!.push(stubTest('ac'));
 		// 		single.onItemChange(tests, 'pid');
 		// 		m.apply(single.collectDiff());
-
 		// 		assertTreesEqual(m.rootTestItems[0], owned.getTestById(single.root.id)![1].actual);
 		// 		assert.strictEqual(m.length, single.itemToInternal.size);
 		// 	});
-
 		// 	test('mirrors node update', () => {
 		// 		const tests = testStubs.nested();
 		// 		single.addRoot(tests, 'pid');
@@ -830,10 +904,8 @@ suite('ExtHost Testing', () => {
 		// 		tests.children![0].description = 'Hello world'; /* item a */
 		// 		single.onItemChange(tests, 'pid');
 		// 		m.apply(single.collectDiff());
-
 		// 		assertTreesEqual(m.rootTestItems[0], owned.getTestById(single.root.id)![1].actual);
 		// 	});
-
 		// 	suite('MirroredChangeCollector', () => {
 		// 		let tests = testStubs.nested();
 		// 		setup(() => {
@@ -841,7 +913,6 @@ suite('ExtHost Testing', () => {
 		// 			single.addRoot(tests, 'pid');
 		// 			m.apply(single.collectDiff());
 		// 		});
-
 		// 		test('creates change for root', () => {
 		// 			assertTreeListEqual(m.changeEvent.added, [
 		// 				tests,
@@ -853,12 +924,10 @@ suite('ExtHost Testing', () => {
 		// 			assertTreeListEqual(m.changeEvent.removed, []);
 		// 			assertTreeListEqual(m.changeEvent.updated, []);
 		// 		});
-
 		// 		test('creates change for delete', () => {
 		// 			const rm = tests.children.shift()!;
 		// 			single.onItemChange(tests, 'pid');
 		// 			m.apply(single.collectDiff());
-
 		// 			assertTreeListEqual(m.changeEvent.added, []);
 		// 			assertTreeListEqual(m.changeEvent.removed, [
 		// 				{ ...rm },
@@ -867,17 +936,14 @@ suite('ExtHost Testing', () => {
 		// 			]);
 		// 			assertTreeListEqual(m.changeEvent.updated, []);
 		// 		});
-
 		// 		test('creates change for update', () => {
 		// 			tests.children[0].label = 'updated!';
 		// 			single.onItemChange(tests, 'pid');
 		// 			m.apply(single.collectDiff());
-
 		// 			assertTreeListEqual(m.changeEvent.added, []);
 		// 			assertTreeListEqual(m.changeEvent.removed, []);
 		// 			assertTreeListEqual(m.changeEvent.updated, [tests.children[0]]);
 		// 		});
-
 		// 		test('is a no-op if a node is added and removed', () => {
 		// 			const nested = testStubs.nested('id2-');
 		// 			tests.children.push(nested);
@@ -888,7 +954,6 @@ suite('ExtHost Testing', () => {
 		// 			m.apply(single.collectDiff());
 		// 			assert.strictEqual(m.changeEvent, previousEvent);
 		// 		});
-
 		// 		test('is a single-op if a node is added and changed', () => {
 		// 			const child = stubTest('c');
 		// 			tests.children.push(child);
@@ -896,20 +961,16 @@ suite('ExtHost Testing', () => {
 		// 			child.label = 'd';
 		// 			single.onItemChange(tests, 'pid');
 		// 			m.apply(single.collectDiff());
-
 		// 			assertTreeListEqual(m.changeEvent.added, [child]);
 		// 			assertTreeListEqual(m.changeEvent.removed, []);
 		// 			assertTreeListEqual(m.changeEvent.updated, []);
 		// 		});
-
 		// 		test('gets the common ancestor (1)', () => {
 		// 			tests.children![0].children![0].label = 'za';
 		// 			tests.children![0].children![1].label = 'zb';
 		// 			single.onItemChange(tests, 'pid');
 		// 			m.apply(single.collectDiff());
-
 		// 		});
-
 		// 		test('gets the common ancestor (2)', () => {
 		// 			tests.children![0].children![0].label = 'za';
 		// 			tests.children![1].label = 'ab';
@@ -921,7 +982,7 @@ suite('ExtHost Testing', () => {
 
 	test('transfers ordered test updates and output through RPC', async () => {
 		const calls: string[] = [];
-		const receiver = new class extends mock<MainThreadTesting>() {
+		const receiver = new (class extends mock<MainThreadTesting>() {
 			override $addTestsToRun = sinon.stub().callsFake(() => calls.push('tests'));
 			override $updateTestStateInRun = sinon.stub().callsFake(() => calls.push('state'));
 			override $appendOutputToRun = sinon.stub().callsFake(() => calls.push('output'));
@@ -929,35 +990,39 @@ suite('ExtHost Testing', () => {
 			override $applyTestRunUpdates(controllerId: string, runId: string, updates: SerializableObjectWithBuffers<TestRunUpdate[]>) {
 				MainThreadTesting.prototype.$applyTestRunUpdates.call(this, controllerId, runId, updates);
 			}
-		};
+		})();
 		const rpc = new TestRPCProtocol();
 		rpc.set(MainContext.MainThreadTesting, receiver);
-		await rpc.getProxy(MainContext.MainThreadTesting).$applyTestRunUpdates('ctrl', 'run', new SerializableObjectWithBuffers<TestRunUpdate[]>([
-			{ type: 'tests', tests: [] },
-			{ type: 'state', taskId: 'task', testId: 'test', state: TestResultState.Running },
-			{ type: 'output', taskId: 'task', testId: 'test', output: 'hello \u2713' },
-			{ type: 'output', taskId: 'task', testId: 'test', output: VSBuffer.wrap(new Uint8Array([0x00, 0xe2, 0x9c])) },
-			{ type: 'output', taskId: 'task', testId: 'test', output: VSBuffer.wrap(new Uint8Array([0x93, 0xff])) },
-			{ type: 'messages', taskId: 'task', testId: 'test', messages: [] },
-			{ type: 'state', taskId: 'task', testId: 'test', state: TestResultState.Passed, duration: 2 },
-		]));
+		await rpc.getProxy(MainContext.MainThreadTesting).$applyTestRunUpdates(
+			'ctrl',
+			'run',
+			new SerializableObjectWithBuffers<TestRunUpdate[]>([
+				{ type: 'tests', tests: [] },
+				{ type: 'state', taskId: 'task', testId: 'test', state: TestResultState.Running },
+				{ type: 'output', taskId: 'task', testId: 'test', output: 'hello \u2713' },
+				{ type: 'output', taskId: 'task', testId: 'test', output: VSBuffer.wrap(new Uint8Array([0x00, 0xe2, 0x9c])) },
+				{ type: 'output', taskId: 'task', testId: 'test', output: VSBuffer.wrap(new Uint8Array([0x93, 0xff])) },
+				{ type: 'messages', taskId: 'task', testId: 'test', messages: [] },
+				{ type: 'state', taskId: 'task', testId: 'test', state: TestResultState.Passed, duration: 2 }
+			])
+		);
 		assert.deepStrictEqual(calls, ['tests', 'state', 'output', 'output', 'output', 'messages', 'state']);
 		assert.deepStrictEqual(receiver.$appendOutputToRun.args, [
 			['run', 'task', VSBuffer.fromString('hello \u2713'), undefined, 'test'],
 			['run', 'task', VSBuffer.wrap(new Uint8Array([0x00, 0xe2, 0x9c])), undefined, 'test'],
-			['run', 'task', VSBuffer.wrap(new Uint8Array([0x93, 0xff])), undefined, 'test'],
+			['run', 'task', VSBuffer.wrap(new Uint8Array([0x93, 0xff])), undefined, 'test']
 		]);
 	});
 
 	test('batched RPC owns byte output and flushes once on disposal', async () => {
 		const batches: string[][] = [];
-		const receiver = new class extends mock<MainThreadTesting>() {
+		const receiver = new (class extends mock<MainThreadTesting>() {
 			override $appendOutputToRun = sinon.stub();
 			override $applyTestRunUpdates(controllerId: string, runId: string, updates: SerializableObjectWithBuffers<TestRunUpdate[]>) {
 				batches.push(updates.value.map(update => update.type));
 				MainThreadTesting.prototype.$applyTestRunUpdates.call(this, controllerId, runId, updates);
 			}
-		};
+		})();
 		const rpc = new TestRPCProtocol();
 		rpc.set(MainContext.MainThreadTesting, receiver);
 		const batchedRpc = ds.add(new BatchedTestRunRpc(rpc.getProxy(MainContext.MainThreadTesting)));
@@ -968,15 +1033,17 @@ suite('ExtHost Testing', () => {
 		batchedRpc.dispose();
 		batchedRpc.add('ctrl', 'run', { type: 'output', taskId: 'task', output: 'ignored' });
 		await rpc.sync();
-		assert.deepStrictEqual({ batches, output: receiver.$appendOutputToRun.args }, {
-			batches: [['output', 'output']],
-			output: [
-				['run', 'task', VSBuffer.wrap(new Uint8Array([0xff, 0xe2])), undefined, undefined],
-				['run', 'task', VSBuffer.fromString('after'), undefined, undefined],
-			],
-		});
+		assert.deepStrictEqual(
+			{ batches, output: receiver.$appendOutputToRun.args },
+			{
+				batches: [['output', 'output']],
+				output: [
+					['run', 'task', VSBuffer.wrap(new Uint8Array([0xff, 0xe2])), undefined, undefined],
+					['run', 'task', VSBuffer.fromString('after'), undefined, undefined]
+				]
+			}
+		);
 	});
-
 
 	test('flushes controller boundaries in call order within a shared run', () => {
 		const proxy = mockObject<MainThreadTestingShape>()();
@@ -985,37 +1052,50 @@ suite('ExtHost Testing', () => {
 		rpc.add('second', 'run', { type: 'output', taskId: 'two', output: 'two' });
 		rpc.add('first', 'run', { type: 'output', taskId: 'three', output: 'three' });
 		rpc.flush();
-		assert.deepStrictEqual(proxy.$applyTestRunUpdates.args.map(([controllerId, runId, updates]) => ({ controllerId, runId, taskIds: updates.value.map((update: TestRunUpdate) => update.type === 'tests' ? undefined : update.taskId) })), [
-			{ controllerId: 'first', runId: 'run', taskIds: ['one'] },
-			{ controllerId: 'second', runId: 'run', taskIds: ['two'] },
-			{ controllerId: 'first', runId: 'run', taskIds: ['three'] },
-		]);
+		assert.deepStrictEqual(
+			proxy.$applyTestRunUpdates.args.map(([controllerId, runId, updates]) => ({
+				controllerId,
+				runId,
+				taskIds: updates.value.map((update: TestRunUpdate) => (update.type === 'tests' ? undefined : update.taskId))
+			})),
+			[
+				{ controllerId: 'first', runId: 'run', taskIds: ['one'] },
+				{ controllerId: 'second', runId: 'run', taskIds: ['two'] },
+				{ controllerId: 'first', runId: 'run', taskIds: ['three'] }
+			]
+		);
 	});
 
 	test('continues applying a batch after an update handler throws', async () => {
 		const calls: string[] = [];
 		const error = new Error('Unknown task');
 		const reportError = sinon.stub(errorHandler, 'onUnexpectedError');
-		const receiver = new class extends mock<MainThreadTesting>() {
+		const receiver = new (class extends mock<MainThreadTesting>() {
 			override $updateTestStateInRun(_runId: string, taskId: string) {
 				if (taskId === 'unknown') {
 					throw error;
 				}
 				calls.push(taskId);
 			}
-			override $appendOutputToRun() { calls.push('output'); }
+			override $appendOutputToRun() {
+				calls.push('output');
+			}
 			override $applyTestRunUpdates(controllerId: string, runId: string, updates: SerializableObjectWithBuffers<TestRunUpdate[]>) {
 				MainThreadTesting.prototype.$applyTestRunUpdates.call(this, controllerId, runId, updates);
 			}
-		};
+		})();
 		const rpc = new TestRPCProtocol();
 		rpc.set(MainContext.MainThreadTesting, receiver);
-		await rpc.getProxy(MainContext.MainThreadTesting).$applyTestRunUpdates('ctrl', 'run', new SerializableObjectWithBuffers<TestRunUpdate[]>([
-			{ type: 'state', taskId: 'first', testId: 'test', state: TestResultState.Running },
-			{ type: 'state', taskId: 'unknown', testId: 'test', state: TestResultState.Running },
-			{ type: 'output', taskId: 'first', output: 'still delivered' },
-			{ type: 'state', taskId: 'last', testId: 'test', state: TestResultState.Passed },
-		]));
+		await rpc.getProxy(MainContext.MainThreadTesting).$applyTestRunUpdates(
+			'ctrl',
+			'run',
+			new SerializableObjectWithBuffers<TestRunUpdate[]>([
+				{ type: 'state', taskId: 'first', testId: 'test', state: TestResultState.Running },
+				{ type: 'state', taskId: 'unknown', testId: 'test', state: TestResultState.Running },
+				{ type: 'output', taskId: 'first', output: 'still delivered' },
+				{ type: 'state', taskId: 'last', testId: 'test', state: TestResultState.Passed }
+			])
+		);
 		assert.deepStrictEqual({ calls, errors: reportError.args }, { calls: ['first', 'output', 'last'], errors: [[error]] });
 	});
 
@@ -1054,7 +1134,13 @@ suite('ExtHost Testing', () => {
 							proxy.$appendTestMessagesInRun(runId, update.taskId, update.testId, update.messages);
 							break;
 						case 'output':
-							proxy.$appendOutputToRun(runId, update.taskId, typeof update.output === 'string' ? VSBuffer.fromString(update.output) : update.output, update.location, update.testId);
+							proxy.$appendOutputToRun(
+								runId,
+								update.taskId,
+								typeof update.output === 'string' ? VSBuffer.fromString(update.output) : update.output,
+								update.location,
+								update.testId
+							);
 							break;
 					}
 				}
@@ -1062,7 +1148,18 @@ suite('ExtHost Testing', () => {
 			cts = new CancellationTokenSource();
 			c = ds.add(new TestRunCoordinator(proxy, new NullLogService()));
 
-			configuration = new TestRunProfileImpl(mockObject<MainThreadTestingShape>()(), new Map(), new Set(), Event.None, 'ctrlId', 42, 'Do Run', TestRunProfileKind.Run, () => { }, false);
+			configuration = new TestRunProfileImpl(
+				mockObject<MainThreadTestingShape>()(),
+				new Map(),
+				new Set(),
+				Event.None,
+				'ctrlId',
+				42,
+				'Do Run',
+				TestRunProfileKind.Run,
+				() => {},
+				false
+			);
 
 			await single.expand(single.root.id, Infinity);
 			single.collectDiff();
@@ -1071,16 +1168,19 @@ suite('ExtHost Testing', () => {
 				include: undefined,
 				exclude: [single.root.children.get('id-b')!],
 				profile: configuration,
-				preserveFocus: false,
+				preserveFocus: false
 			};
 
-			dto = TestRunDto.fromInternal({
-				controllerId: 'ctrl',
-				profileId: configuration.profileId,
-				excludeExtIds: ['id-b'],
-				runId: 'run-id',
-				testIds: [single.root.id],
-			}, single);
+			dto = TestRunDto.fromInternal(
+				{
+					controllerId: 'ctrl',
+					profileId: configuration.profileId,
+					excludeExtIds: ['id-b'],
+					runId: 'run-id',
+					testIds: [single.root.id]
+				},
+				single
+			);
 			clock = sinon.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
 		});
 
@@ -1092,7 +1192,10 @@ suite('ExtHost Testing', () => {
 			task.failed(test, new TestMessage('failure'), 2);
 			assert.strictEqual(proxy.$applyTestRunUpdates.callCount, 0);
 			clock.tick(0);
-			assert.deepStrictEqual(proxy.$applyTestRunUpdates.args.map(([, , updates]) => updates.value.map((update: TestRunUpdate) => update.type)), [['tests', 'state', 'output', 'messages', 'state']]);
+			assert.deepStrictEqual(
+				proxy.$applyTestRunUpdates.args.map(([, , updates]) => updates.value.map((update: TestRunUpdate) => update.type)),
+				[['tests', 'state', 'output', 'messages', 'state']]
+			);
 			task.passed(test, 3);
 			task.end();
 			assert.strictEqual(proxy.$applyTestRunUpdates.callCount, 2);
@@ -1127,14 +1230,20 @@ suite('ExtHost Testing', () => {
 				task.started(test);
 			}
 			task.end();
-			assert.deepStrictEqual(proxy.$applyTestRunUpdates.args.map(([, , updates]) => updates.value.length), [1024, 1024, 1]);
+			assert.deepStrictEqual(
+				proxy.$applyTestRunUpdates.args.map(([, , updates]) => updates.value.length),
+				[1024, 1024, 1]
+			);
 		});
 
 		for (const kind of ['string', 'bytes'] as const) {
 			test(`flushes large ${kind} output without waiting for a timer`, () => {
 				const task = c.createTestRun(ext, 'ctrlId', single, req, 'run', false);
 				task.appendOutput(kind === 'string' ? 'x'.repeat(64 * 1024) : new Uint8Array(64 * 1024));
-				assert.deepStrictEqual(proxy.$appendOutputToRun.args.map(args => args[2].byteLength), [64 * 1024]);
+				assert.deepStrictEqual(
+					proxy.$appendOutputToRun.args.map(args => args[2].byteLength),
+					[64 * 1024]
+				);
 				task.end();
 				clock.tick(0);
 				assert.strictEqual(proxy.$applyTestRunUpdates.callCount, 1);
@@ -1150,11 +1259,16 @@ suite('ExtHost Testing', () => {
 				task.appendOutput(output);
 				assert.strictEqual(proxy.$applyTestRunUpdates.callCount, 1);
 				task.end();
-				assert.deepStrictEqual({
-					batchLengths: proxy.$applyTestRunUpdates.args.map(([, , updates]) => updates.value.length),
-					binaryOutput: proxy.$applyTestRunUpdates.args.every(([, , updates]) => updates.value.every((update: TestRunUpdate) => update.type === 'output' && update.output instanceof VSBuffer)),
-					outputSizes: proxy.$appendOutputToRun.args.map(args => args[2].byteLength),
-				}, { batchLengths: [1, 1], binaryOutput: true, outputSizes: [42 * 1024, 42 * 1024] });
+				assert.deepStrictEqual(
+					{
+						batchLengths: proxy.$applyTestRunUpdates.args.map(([, , updates]) => updates.value.length),
+						binaryOutput: proxy.$applyTestRunUpdates.args.every(([, , updates]) =>
+							updates.value.every((update: TestRunUpdate) => update.type === 'output' && update.output instanceof VSBuffer)
+						),
+						outputSizes: proxy.$appendOutputToRun.args.map(args => args[2].byteLength)
+					},
+					{ batchLengths: [1, 1], binaryOutput: true, outputSizes: [42 * 1024, 42 * 1024] }
+				);
 			});
 		}
 
@@ -1171,12 +1285,15 @@ suite('ExtHost Testing', () => {
 			assert.strictEqual(proxy.$applyTestRunUpdates.callCount, 0);
 			task.end();
 
-			assert.deepStrictEqual({
-				output: VSBuffer.concat(proxy.$appendOutputToRun.args.map(args => args[2])).toString(),
-				registeredBeforeOutput: proxy.$addTestsToRun.calledBefore(proxy.$appendOutputToRun),
-				byteTestIds: proxy.$appendOutputToRun.args.slice(1, 3).map(args => args[4]),
-				batches: proxy.$applyTestRunUpdates.callCount,
-			}, { output: 'before \u2713 after', registeredBeforeOutput: true, byteTestIds: ['ctrlId\0id-a', 'ctrlId\0id-a'], batches: 1 });
+			assert.deepStrictEqual(
+				{
+					output: VSBuffer.concat(proxy.$appendOutputToRun.args.map(args => args[2])).toString(),
+					registeredBeforeOutput: proxy.$addTestsToRun.calledBefore(proxy.$appendOutputToRun),
+					byteTestIds: proxy.$appendOutputToRun.args.slice(1, 3).map(args => args[4]),
+					batches: proxy.$applyTestRunUpdates.callCount
+				},
+				{ output: 'before \u2713 after', registeredBeforeOutput: true, byteTestIds: ['ctrlId\0id-a', 'ctrlId\0id-a'], batches: 1 }
+			);
 		});
 
 		test('ignores byte output after the tracker is disposed', () => {
@@ -1185,7 +1302,6 @@ suite('ExtHost Testing', () => {
 			task.appendOutput(new Uint8Array([0x61]));
 			assert.strictEqual(proxy.$appendOutputToRun.called, false);
 		});
-
 
 		for (const outputLength of [100, 64 * 1024]) {
 			test(`encodes ${outputLength} string bytes once while snapshotting extension bytes`, () => {
@@ -1198,7 +1314,10 @@ suite('ExtHost Testing', () => {
 				assert.strictEqual(clone.callCount, 1);
 				bytes.fill(0);
 				task.end();
-				assert.deepStrictEqual(proxy.$appendOutputToRun.args.map(args => args[2].toString()), ['x'.repeat(outputLength), 'ab']);
+				assert.deepStrictEqual(
+					proxy.$appendOutputToRun.args.map(args => args[2].toString()),
+					['x'.repeat(outputLength), 'ab']
+				);
 			});
 		}
 
@@ -1220,9 +1339,10 @@ suite('ExtHost Testing', () => {
 				trust.enabledCommands = ['replacement'];
 				markdown.value = 'Changed message';
 				clock.tick(0);
-				const actual = target === 'message'
-					? proxy.$appendTestMessagesInRun.firstCall.args[3][0].message
-					: proxy.$addTestsToRun.firstCall.args[2].find((test: ITestItem.Serialized) => test.extId === 'ctrlId\0id-a')!.error;
+				const actual =
+					target === 'message'
+						? proxy.$appendTestMessagesInRun.firstCall.args[3][0].message
+						: proxy.$addTestsToRun.firstCall.args[2].find((test: ITestItem.Serialized) => test.extId === 'ctrlId\0id-a')!.error;
 				assert.ok(actual && typeof actual !== 'string');
 				assert.strictEqual(actual.value, 'Original message');
 				assert.deepStrictEqual(actual.isTrusted, { enabledCommands: ['original'] });
@@ -1241,20 +1361,30 @@ suite('ExtHost Testing', () => {
 			assert.strictEqual(proxy.$applyTestRunUpdates.callCount, 1);
 			task.end();
 
-			assert.deepStrictEqual(proxy.$applyTestRunUpdates.args.map(([, , updates]) => updates.value.map((update: TestRunUpdate) => update.type)), [
-				['tests', 'messages', 'state'], ['messages', 'state'],
-			]);
+			assert.deepStrictEqual(
+				proxy.$applyTestRunUpdates.args.map(([, , updates]) => updates.value.map((update: TestRunUpdate) => update.type)),
+				[
+					['tests', 'messages', 'state'],
+					['messages', 'state']
+				]
+			);
 		});
 
 		test('flushes oversized failure messages separately and resets the payload budget', () => {
 			const task = c.createTestRun(ext, 'ctrlId', single, req, 'run', false);
 			const test = single.root.children.get('id-a')!;
 			task.failed(test, new TestMessage('x'.repeat(64 * 1024)));
-			assert.deepStrictEqual(proxy.$applyTestRunUpdates.args.map(([, , updates]) => updates.value.map((update: TestRunUpdate) => update.type)), [['tests'], ['messages']]);
+			assert.deepStrictEqual(
+				proxy.$applyTestRunUpdates.args.map(([, , updates]) => updates.value.map((update: TestRunUpdate) => update.type)),
+				[['tests'], ['messages']]
+			);
 			task.appendOutput('small');
 			assert.strictEqual(proxy.$applyTestRunUpdates.callCount, 2);
 			task.end();
-			assert.deepStrictEqual(proxy.$applyTestRunUpdates.lastCall.args[2].value.map((update: TestRunUpdate) => update.type), ['state', 'output']);
+			assert.deepStrictEqual(
+				proxy.$applyTestRunUpdates.lastCall.args[2].value.map((update: TestRunUpdate) => update.type),
+				['state', 'output']
+			);
 		});
 
 		test('counts registration payloads toward the batch limit', () => {
@@ -1262,7 +1392,10 @@ suite('ExtHost Testing', () => {
 			const test = single.root.children.get('id-a')!;
 			test.label = 'x'.repeat(64 * 1024);
 			task.started(test);
-			assert.deepStrictEqual(proxy.$applyTestRunUpdates.args.map(([, , updates]) => updates.value.map((update: TestRunUpdate) => update.type)), [['tests']]);
+			assert.deepStrictEqual(
+				proxy.$applyTestRunUpdates.args.map(([, , updates]) => updates.value.map((update: TestRunUpdate) => update.type)),
+				[['tests']]
+			);
 			task.end();
 		});
 
@@ -1300,7 +1433,6 @@ suite('ExtHost Testing', () => {
 			assert.strictEqual(tracker.hasRunningTasks, false);
 		});
 
-
 		for (const flush of ['timer', 'task end', 'result disposal'] as const) {
 			test(`preserves interleaved independent run updates on ${flush}`, () => {
 				const first = c.createTestRun(ext, 'ctrlId', single, req, 'first', true);
@@ -1318,10 +1450,17 @@ suite('ExtHost Testing', () => {
 				} else {
 					c.disposeTestRun(proxy.$startedExtensionTestRun.firstCall.args[0].id);
 				}
-				assert.deepStrictEqual(proxy.$updateTestStateInRun.args.map(args => args[2]), [one, two, three].map(test => TestId.fromExtHostTestItem(test, 'ctrlId').toString()));
+				assert.deepStrictEqual(
+					proxy.$updateTestStateInRun.args.map(args => args[2]),
+					[one, two, three].map(test => TestId.fromExtHostTestItem(test, 'ctrlId').toString())
+				);
 				second.passed(two, 1);
 				clock.tick(0);
-				assert.deepStrictEqual(proxy.$updateTestStateInRun.lastCall.args.slice(2), [TestId.fromExtHostTestItem(two, 'ctrlId').toString(), TestResultState.Passed, 1]);
+				assert.deepStrictEqual(proxy.$updateTestStateInRun.lastCall.args.slice(2), [
+					TestId.fromExtHostTestItem(two, 'ctrlId').toString(),
+					TestResultState.Passed,
+					1
+				]);
 				first.end();
 				second.end();
 			});
@@ -1338,18 +1477,23 @@ suite('ExtHost Testing', () => {
 			c.flushUpdates();
 			c.markTestRetired(undefined);
 			clock.tick(0);
-			assert.deepStrictEqual({
-				historicalFlushes: historicalFlushes.reduce((sum, spy) => sum + spy.callCount, 0),
-				updates: proxy.$updateTestStateInRun.args.map(args => args[2]),
-				batches: proxy.$applyTestRunUpdates.callCount,
-			}, { historicalFlushes: 0, updates: [TestId.fromExtHostTestItem(test, 'ctrlId').toString()], batches: 1 });
+			assert.deepStrictEqual(
+				{
+					historicalFlushes: historicalFlushes.reduce((sum, spy) => sum + spy.callCount, 0),
+					updates: proxy.$updateTestStateInRun.args.map(args => args[2]),
+					batches: proxy.$applyTestRunUpdates.callCount
+				},
+				{ historicalFlushes: 0, updates: [TestId.fromExtHostTestItem(test, 'ctrlId').toString()], batches: 1 }
+			);
 			active.end();
 		});
 
 		for (const flush of ['timer', 'task end', 'result disposal'] as const) {
 			test(`preserves interleaved profile updates on ${flush}`, () => {
 				const sharedDto = new TestRunDto('ctrlId', dto.id, true, single);
-				const secondProfile = ds.add(new TestRunProfileImpl(proxy, new Map(), new Set(), Event.None, 'ctrlId', 43, 'Second', TestRunProfileKind.Run, () => { }, false));
+				const secondProfile = ds.add(
+					new TestRunProfileImpl(proxy, new Map(), new Set(), Event.None, 'ctrlId', 43, 'Second', TestRunProfileKind.Run, () => {}, false)
+				);
 				const secondRequest = { ...req, profile: secondProfile };
 				c.prepareForMainThreadTestRun(ext, req, sharedDto, configuration, cts.token);
 				c.prepareForMainThreadTestRun(ext, secondRequest, sharedDto, secondProfile, cts.token);
@@ -1380,7 +1524,10 @@ suite('ExtHost Testing', () => {
 					first.started(one);
 					second.appendOutput('ignored');
 				}
-				assert.deepStrictEqual(proxy.$updateTestStateInRun.args.slice(0, 3).map(args => args[2]), [one, two, three].map(item => TestId.fromExtHostTestItem(item, 'ctrlId').toString()));
+				assert.deepStrictEqual(
+					proxy.$updateTestStateInRun.args.slice(0, 3).map(args => args[2]),
+					[one, two, three].map(item => TestId.fromExtHostTestItem(item, 'ctrlId').toString())
+				);
 				const count = proxy.$applyTestRunUpdates.callCount;
 				clock.tick(0);
 				assert.strictEqual(proxy.$applyTestRunUpdates.callCount, count);
@@ -1398,15 +1545,24 @@ suite('ExtHost Testing', () => {
 				const uriIdentity = { asCanonicalUri: (uri: URI) => uri };
 				proxy.$startedTestRunTask.callsFake((_runId: string, task: ITestRunTask) => result.addTask(task));
 				proxy.$finishedTestRunTask.callsFake((_runId: string, taskId: string) => result.markTaskComplete(taskId));
-				proxy.$addTestsToRun.callsFake((controllerId: string, _runId: string, tests: ITestItem.Serialized[]) => result.addTestChainToRun(controllerId, tests.map(test => ITestItem.deserialize(uriIdentity, test))));
-				proxy.$updateTestStateInRun.callsFake((_runId: string, taskId: string, testId: string, state: TestResultState, duration?: number) => result.updateState(testId, taskId, state, duration));
+				proxy.$addTestsToRun.callsFake((controllerId: string, _runId: string, tests: ITestItem.Serialized[]) =>
+					result.addTestChainToRun(
+						controllerId,
+						tests.map(test => ITestItem.deserialize(uriIdentity, test))
+					)
+				);
+				proxy.$updateTestStateInRun.callsFake((_runId: string, taskId: string, testId: string, state: TestResultState, duration?: number) =>
+					result.updateState(testId, taskId, state, duration)
+				);
 				proxy.$appendTestMessagesInRun.callsFake((_runId: string, taskId: string, testId: string, messages: ITestMessage.Serialized[]) => {
 					for (const message of messages) {
 						result.appendMessage(testId, taskId, ITestMessage.deserialize(uriIdentity, message));
 					}
 				});
 
-				const secondProfile = ds.add(new TestRunProfileImpl(proxy, new Map(), new Set(), Event.None, 'ctrlId', 43, 'Second', TestRunProfileKind.Run, () => { }, false));
+				const secondProfile = ds.add(
+					new TestRunProfileImpl(proxy, new Map(), new Set(), Event.None, 'ctrlId', 43, 'Second', TestRunProfileKind.Run, () => {}, false)
+				);
 				const secondRequest = { ...req, profile: secondProfile };
 				ds.add(c.prepareForMainThreadTestRun(ext, req, sharedDto, configuration, cts.token));
 				ds.add(c.prepareForMainThreadTestRun(ext, secondRequest, sharedDto, secondProfile, cts.token));
@@ -1423,33 +1579,43 @@ suite('ExtHost Testing', () => {
 				const endingOrder = firstToEnd === 'first' ? [first, second] : [second, first];
 				endingOrder[0].end();
 				const registered = result.getStateById(testId)!;
-				assert.deepStrictEqual(registered.tasks.map(task => task.state), [TestResultState.Failed, TestResultState.Passed]);
+				assert.deepStrictEqual(
+					registered.tasks.map(task => task.state),
+					[TestResultState.Failed, TestResultState.Passed]
+				);
 				endingOrder[1].end();
 				clock.tick(0);
 				const actual = result.getStateById(testId)!;
-				assert.deepStrictEqual({
-					sameItem: actual === registered,
-					states: actual.tasks.map(task => task.state),
-					durations: actual.tasks.map(task => task.duration),
-					messages: actual.tasks.map(task => task.messages.map(message => message.type === TestMessageType.Error ? message.message : undefined)),
-					computedState: actual.computedState,
-					rootState: result.getStateById('ctrlId')!.computedState,
-					counts: [result.counts[TestResultState.Unset], result.counts[TestResultState.Failed], result.counts[TestResultState.Passed]],
-				}, {
-					sameItem: true,
-					states: [TestResultState.Failed, TestResultState.Passed],
-					durations: [2, 3],
-					messages: [['first profile failure'], []],
-					computedState: TestResultState.Failed,
-					rootState: TestResultState.Failed,
-					counts: [2, 1, 0],
-				});
+				assert.deepStrictEqual(
+					{
+						sameItem: actual === registered,
+						states: actual.tasks.map(task => task.state),
+						durations: actual.tasks.map(task => task.duration),
+						messages: actual.tasks.map(task =>
+							task.messages.map(message => (message.type === TestMessageType.Error ? message.message : undefined))
+						),
+						computedState: actual.computedState,
+						rootState: result.getStateById('ctrlId')!.computedState,
+						counts: [result.counts[TestResultState.Unset], result.counts[TestResultState.Failed], result.counts[TestResultState.Passed]]
+					},
+					{
+						sameItem: true,
+						states: [TestResultState.Failed, TestResultState.Passed],
+						durations: [2, 3],
+						messages: [['first profile failure'], []],
+						computedState: TestResultState.Failed,
+						rootState: TestResultState.Failed,
+						counts: [2, 1, 0]
+					}
+				);
 			});
 		}
 
 		for (const invalidateAll of [false, true]) {
 			test(`flushes every profile sharing a run ID before retiring ${invalidateAll ? 'all results' : 'a test'}`, () => {
-				const secondProfile = ds.add(new TestRunProfileImpl(proxy, new Map(), new Set(), Event.None, 'ctrlId', 43, 'Second', TestRunProfileKind.Run, () => { }, false));
+				const secondProfile = ds.add(
+					new TestRunProfileImpl(proxy, new Map(), new Set(), Event.None, 'ctrlId', 43, 'Second', TestRunProfileKind.Run, () => {}, false)
+				);
 				const secondRequest = { ...req, profile: secondProfile };
 				ds.add(c.prepareForMainThreadTestRun(ext, req, dto, configuration, cts.token));
 				ds.add(c.prepareForMainThreadTestRun(ext, secondRequest, dto, secondProfile, cts.token));
@@ -1463,9 +1629,13 @@ suite('ExtHost Testing', () => {
 
 				c.markTestRetired(invalidateAll ? undefined : ['ctrlId\0id-a']);
 
-				assert.deepStrictEqual({ calls, runIds: proxy.$applyTestRunUpdates.args.map(args => args[1]) }, {
-					calls: ['updates', 'retire'], runIds: ['run-id'],
-				});
+				assert.deepStrictEqual(
+					{ calls, runIds: proxy.$applyTestRunUpdates.args.map(args => args[1]) },
+					{
+						calls: ['updates', 'retire'],
+						runIds: ['run-id']
+					}
+				);
 				clock.tick(0);
 				assert.deepStrictEqual(calls, ['updates', 'retire']);
 				first.end();
@@ -1520,16 +1690,18 @@ suite('ExtHost Testing', () => {
 			const tracker = Iterable.first(c.trackers)!;
 			assert.strictEqual(tracker.hasRunningTasks, true);
 			assert.deepStrictEqual(proxy.$startedExtensionTestRun.args, [
-				[{
-					profile: { group: 2, id: 42 },
-					controllerId: 'ctrl',
-					id: tracker.id,
-					include: [single.root.id],
-					exclude: [new TestId(['ctrlId', 'id-b']).toString()],
-					persist: false,
-					continuous: false,
-					preserveFocus: false,
-				}]
+				[
+					{
+						profile: { group: 2, id: 42 },
+						controllerId: 'ctrl',
+						id: tracker.id,
+						include: [single.root.id],
+						exclude: [new TestId(['ctrlId', 'id-b']).toString()],
+						persist: false,
+						continuous: false,
+						preserveFocus: false
+					}
+				]
 			]);
 
 			const task2 = c.createTestRun(ext, 'ctrl', single, req, 'run2', true);
@@ -1560,7 +1732,7 @@ suite('ExtHost Testing', () => {
 				[
 					convert.TestItem.from(single.root),
 					convert.TestItem.from(single.root.children.get('id-a') as TestItemImpl),
-					convert.TestItem.from(single.root.children.get('id-a')!.children.get('id-aa') as TestItemImpl),
+					convert.TestItem.from(single.root.children.get('id-a')!.children.get('id-aa') as TestItemImpl)
 				]
 			]);
 			assert.deepStrictEqual(proxy.$addTestsToRun.args, expectedArgs);
@@ -1572,8 +1744,8 @@ suite('ExtHost Testing', () => {
 				tracker.id,
 				[
 					convert.TestItem.from(single.root.children.get('id-a') as TestItemImpl),
-					convert.TestItem.from(single.root.children.get('id-a')!.children.get('id-ab') as TestItemImpl),
-				],
+					convert.TestItem.from(single.root.children.get('id-a')!.children.get('id-ab') as TestItemImpl)
+				]
 			]);
 			assert.deepStrictEqual(proxy.$addTestsToRun.args, expectedArgs);
 
@@ -1601,15 +1773,17 @@ suite('ExtHost Testing', () => {
 				args[0],
 				args[1],
 				new TestId(['ctrlId', 'id-c']).toString(),
-				[{
-					message: 'some message',
-					type: TestMessageType.Error,
-					expected: undefined,
-					contextValue: undefined,
-					actual: undefined,
-					location: convert.location.from(message1.location),
-					stackTrace: undefined,
-				}]
+				[
+					{
+						message: 'some message',
+						type: TestMessageType.Error,
+						expected: undefined,
+						contextValue: undefined,
+						actual: undefined,
+						location: convert.location.from(message1.location),
+						stackTrace: undefined
+					}
+				]
 			]);
 
 			// should use test location as default
@@ -1619,15 +1793,17 @@ suite('ExtHost Testing', () => {
 				args[0],
 				args[1],
 				new TestId(['ctrlId', 'id-d']).toString(),
-				[{
-					message: 'some message',
-					type: TestMessageType.Error,
-					contextValue: undefined,
-					expected: undefined,
-					actual: undefined,
-					location: convert.location.from({ uri: test2.uri!, range: test2.range }),
-					stackTrace: undefined,
-				}]
+				[
+					{
+						message: 'some message',
+						type: TestMessageType.Error,
+						contextValue: undefined,
+						expected: undefined,
+						actual: undefined,
+						location: convert.location.from({ uri: test2.uri!, range: test2.range }),
+						stackTrace: undefined
+					}
+				]
 			]);
 
 			task.end();
@@ -1664,16 +1840,8 @@ suite('ExtHost Testing', () => {
 			task1.passed(childB);
 			clock.tick(0);
 			assert.deepStrictEqual(proxy.$addTestsToRun.args, [
-				[
-					'ctrl',
-					tracker.id,
-					[single.root, testA, childA].map(t => convert.TestItem.from(t as TestItemImpl)),
-				],
-				[
-					'ctrl',
-					tracker.id,
-					[single.root, testB, childB].map(t => convert.TestItem.from(t as TestItemImpl)),
-				],
+				['ctrl', tracker.id, [single.root, testA, childA].map(t => convert.TestItem.from(t as TestItemImpl))],
+				['ctrl', tracker.id, [single.root, testB, childB].map(t => convert.TestItem.from(t as TestItemImpl))]
 			]);
 
 			task1.end();
@@ -1700,17 +1868,18 @@ suite('ExtHost Testing', () => {
 		setup(() => {
 			proxy = mockObject<MainThreadTestingShape & MainThreadCommandsShape>()();
 			const rpcProtocol = SingleProxyRPCProtocol(proxy);
-			commands = new ExtHostCommands(rpcProtocol, new NullLogService(), new class extends mock<IExtHostTelemetry>() {
-				override onExtensionError(): boolean {
-					return true;
-				}
-			});
-			ctrl = ds.add(new TestExtHostTesting(
+			commands = new ExtHostCommands(
 				rpcProtocol,
 				new NullLogService(),
-				commands,
-				new ExtHostDocumentsAndEditors(rpcProtocol, new NullLogService()),
-			));
+				new (class extends mock<IExtHostTelemetry>() {
+					override onExtensionError(): boolean {
+						return true;
+					}
+				})()
+			);
+			ctrl = ds.add(
+				new TestExtHostTesting(rpcProtocol, new NullLogService(), commands, new ExtHostDocumentsAndEditors(rpcProtocol, new NullLogService()))
+			);
 		});
 
 		for (const command of ['vscode.peekTestError', 'testing.openOutputPeek']) {
@@ -1723,13 +1892,23 @@ suite('ExtHost Testing', () => {
 				try {
 					const calls: string[] = [];
 					proxy.$applyTestRunUpdates.callsFake(() => calls.push('updates'));
-					proxy.$executeCommand.callsFake(async id => { calls.push(id); return undefined; });
+					proxy.$executeCommand.callsFake(async id => {
+						calls.push(id);
+						return undefined;
+					});
 					run.failed(item, new TestMessage('failure'));
 					await commands.executeCommand('unrelated.command');
 					await commands.executeCommand(command, 'ctrl\0test');
-					assert.deepStrictEqual({ calls, updates: proxy.$applyTestRunUpdates.args.flatMap(([, , updates]) => updates.value.map((update: TestRunUpdate) => update.type)) }, {
-						calls: ['unrelated.command', 'updates', command], updates: ['tests', 'messages', 'state'],
-					});
+					assert.deepStrictEqual(
+						{
+							calls,
+							updates: proxy.$applyTestRunUpdates.args.flatMap(([, , updates]) => updates.value.map((update: TestRunUpdate) => update.type))
+						},
+						{
+							calls: ['unrelated.command', 'updates', command],
+							updates: ['tests', 'messages', 'state']
+						}
+					);
 					clock.tick(0);
 					assert.strictEqual(proxy.$applyTestRunUpdates.callCount, 1);
 				} finally {
@@ -1748,32 +1927,45 @@ suite('ExtHost Testing', () => {
 				const started = new DeferredPromise<void>();
 				const finish = new DeferredPromise<void>();
 				let run: TestRun | undefined;
-				const profile = ds.add(controller.createRunProfile('run', TestRunProfileKind.Run, async request => {
-					run = controller.createTestRun(request);
-					await started.complete();
-					await finish.p;
-					run.failed(item, new TestMessage('final failure'));
-					run.appendOutput('final output', undefined, item);
-					if (rejects) {
-						throw new Error('handler failure');
-					}
-				}));
+				const profile = ds.add(
+					controller.createRunProfile('run', TestRunProfileKind.Run, async request => {
+						run = controller.createTestRun(request);
+						await started.complete();
+						await finish.p;
+						run.failed(item, new TestMessage('final failure'));
+						run.appendOutput('final output', undefined, item);
+						if (rejects) {
+							throw new Error('handler failure');
+						}
+					})
+				);
 				const cts = ds.add(new CancellationTokenSource());
 				const clock = sinon.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
 				try {
-					const result = ctrl.$runControllerTests([{
-						controllerId: 'ctrl', runId: 'run', profileId: ctrl.getProfileInternalId(controller, profile),
-						testIds: ['ctrl\0test'], excludeExtIds: [],
-					}], cts.token);
+					const result = ctrl.$runControllerTests(
+						[
+							{
+								controllerId: 'ctrl',
+								runId: 'run',
+								profileId: ctrl.getProfileInternalId(controller, profile),
+								testIds: ['ctrl\0test'],
+								excludeExtIds: []
+							}
+						],
+						cts.token
+					);
 					await started.p;
 					cts.cancel();
 					await finish.complete();
 					const response = await result;
-					assert.deepStrictEqual({
-						response,
-						updates: proxy.$applyTestRunUpdates.args.map(([, , updates]) => updates.value.map((update: TestRunUpdate) => update.type)),
-						ended: proxy.$finishedTestRunTask.called,
-					}, { response: [rejects ? { error: 'Error: handler failure' } : {}], updates: [['tests', 'messages', 'state', 'output']], ended: false });
+					assert.deepStrictEqual(
+						{
+							response,
+							updates: proxy.$applyTestRunUpdates.args.map(([, , updates]) => updates.value.map((update: TestRunUpdate) => update.type)),
+							ended: proxy.$finishedTestRunTask.called
+						},
+						{ response: [rejects ? { error: 'Error: handler failure' } : {}], updates: [['tests', 'messages', 'state', 'output']], ended: false }
+					);
 					clock.tick(0);
 					assert.strictEqual(proxy.$applyTestRunUpdates.callCount, 1);
 				} finally {
@@ -1799,10 +1991,13 @@ suite('ExtHost Testing', () => {
 					runs[0].started(item);
 					runs[1].passed(item, 1);
 					controller.invalidateTestResults(invalidateAll ? undefined : [item]);
-					assert.deepStrictEqual({ calls, ids: proxy.$markTestRetired.firstCall.args }, {
-						calls: ['updates', 'updates', 'retire'],
-						ids: [invalidateAll ? undefined : ['ctrl\0test']],
-					});
+					assert.deepStrictEqual(
+						{ calls, ids: proxy.$markTestRetired.firstCall.args },
+						{
+							calls: ['updates', 'updates', 'retire'],
+							ids: [invalidateAll ? undefined : ['ctrl\0test']]
+						}
+					);
 					clock.tick(0);
 					assert.deepStrictEqual(calls, ['updates', 'updates', 'retire']);
 				} finally {
@@ -1829,7 +2024,10 @@ suite('ExtHost Testing', () => {
 
 			await single.expand(single.root.id, Infinity);
 			ctrl.$acceptDiff(single.collectDiff().map(TestsDiffOp.serialize));
-			assert.deepStrictEqual({ retiredChanges, liveChanges, roots: live.tests.map(test => test.label) }, { retiredChanges: 0, liveChanges: 1, roots: ['root'] });
+			assert.deepStrictEqual(
+				{ retiredChanges, liveChanges, roots: live.tests.map(test => test.label) },
+				{ retiredChanges: 0, liveChanges: 1, roots: ['root'] }
+			);
 		});
 
 		test('subscribing to a disposed observer does not reattach its events', async () => {
@@ -1854,7 +2052,10 @@ suite('ExtHost Testing', () => {
 			ds.add(observer.onDidChangeTest(() => currentChanges++));
 			single.root.label = 'Updated root';
 			ctrl.$acceptDiff(single.collectDiff().map(TestsDiffOp.serialize));
-			assert.deepStrictEqual({ removedChanges, currentChanges, roots: observer.tests.map(test => test.label) }, { removedChanges: 0, currentChanges: 1, roots: ['Updated root'] });
+			assert.deepStrictEqual(
+				{ removedChanges, currentChanges, roots: observer.tests.map(test => test.label) },
+				{ removedChanges: 0, currentChanges: 1, roots: ['Updated root'] }
+			);
 		});
 
 		test('a new observer starts a fresh collection after the last observer closes', async () => {
@@ -1868,7 +2069,10 @@ suite('ExtHost Testing', () => {
 			let changes = 0;
 			ds.add(replacement.onDidChangeTest(() => changes++));
 			ctrl.$acceptDiff(initialDiff);
-			assert.deepStrictEqual({ initialRoots, changes, roots: replacement.tests.map(test => test.label) }, { initialRoots: [], changes: 1, roots: ['root'] });
+			assert.deepStrictEqual(
+				{ initialRoots, changes, roots: replacement.tests.map(test => test.label) },
+				{ initialRoots: [], changes: 1, roots: ['root'] }
+			);
 		});
 
 		test('exposes active profiles correctly', async () => {
@@ -1876,12 +2080,12 @@ suite('ExtHost Testing', () => {
 			const extB = { ...nullExtensionDescription, identifier: new ExtensionIdentifier('ext.b'), enabledApiProposals: ['testingActiveProfile'] };
 
 			const ctrlA = ds.add(ctrl.createTestController(extA, 'a', 'ctrla'));
-			const profAA = ds.add(ctrlA.createRunProfile('aa', TestRunProfileKind.Run, () => { }));
-			const profAB = ds.add(ctrlA.createRunProfile('ab', TestRunProfileKind.Run, () => { }));
+			const profAA = ds.add(ctrlA.createRunProfile('aa', TestRunProfileKind.Run, () => {}));
+			const profAB = ds.add(ctrlA.createRunProfile('ab', TestRunProfileKind.Run, () => {}));
 
 			const ctrlB = ds.add(ctrl.createTestController(extB, 'b', 'ctrlb'));
-			const profBA = ds.add(ctrlB.createRunProfile('ba', TestRunProfileKind.Run, () => { }));
-			const profBB = ds.add(ctrlB.createRunProfile('bb', TestRunProfileKind.Run, () => { }));
+			const profBA = ds.add(ctrlB.createRunProfile('ba', TestRunProfileKind.Run, () => {}));
+			const profBB = ds.add(ctrlB.createRunProfile('bb', TestRunProfileKind.Run, () => {}));
 			const neverCalled = sinon.stub();
 
 			// empty default state:
@@ -1915,7 +2119,7 @@ suite('ExtHost Testing', () => {
 			// no-ops if equal
 			ds.add(profAA.onDidChangeDefault(neverCalled));
 			ctrl.$setDefaultRunProfiles({
-				a: [ctrl.getProfileInternalId(ctrlA, profAA)],
+				a: [ctrl.getProfileInternalId(ctrlA, profAA)]
 			});
 			assert.strictEqual(neverCalled.called, false);
 		});

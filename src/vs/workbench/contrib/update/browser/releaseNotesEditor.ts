@@ -115,16 +115,18 @@ export class ReleaseNotesManager extends Disposable {
 		@IHostService private readonly _hostService: IHostService,
 		@ILifecycleService private readonly _lifecycleService: ILifecycleService,
 		@ILogService private readonly _logService: ILogService,
-		@ITelemetryService private readonly _telemetryService: ITelemetryService,
+		@ITelemetryService private readonly _telemetryService: ITelemetryService
 	) {
 		super();
 
-		this._register(TokenizationRegistry.onDidChange(() => {
-			this.updateTokenization().catch(onUnexpectedError);
-		}));
+		this._register(
+			TokenizationRegistry.onDidChange(() => {
+				this.updateTokenization().catch(onUnexpectedError);
+			})
+		);
 
-		this._register(_configurationService.onDidChangeConfiguration((e) => this.onDidChangeConfiguration(e)));
-		this._register(_webviewWorkbenchService.onDidChangeActiveWebviewEditor((e) => this.onDidChangeActiveWebviewEditor(e)));
+		this._register(_configurationService.onDidChangeConfiguration(e => this.onDidChangeConfiguration(e)));
+		this._register(_webviewWorkbenchService.onDidChangeActiveWebviewEditor(e => this.onDidChangeActiveWebviewEditor(e)));
 		this._simpleSettingRenderer = this._instantiationService.createInstance(SimpleSettingRenderer);
 	}
 
@@ -135,13 +137,16 @@ export class ReleaseNotesManager extends Disposable {
 			return;
 		}
 		const request = ++this._tokenizationRequest;
-		const codeBlocks = await Promise.all(this._codeBlocks.map(async block => {
-			const languageId = block.language
-				? this._languageService.getLanguageIdByLanguageName(block.language) ?? this._languageService.getLanguageIdByLanguageName(block.language.split(/\s+|:|,|(?!^)\{|\?]/, 1)[0])
-				: null;
-			const html = block.language === undefined ? escape(block.text) : await tokenizeToString(this._languageService, block.text, languageId);
-			return { id: block.id, html: html.replace(/\n$/, '') + '\n' };
-		}));
+		const codeBlocks = await Promise.all(
+			this._codeBlocks.map(async block => {
+				const languageId = block.language
+					? (this._languageService.getLanguageIdByLanguageName(block.language) ??
+						this._languageService.getLanguageIdByLanguageName(block.language.split(/\s+|:|,|(?!^)\{|\?]/, 1)[0]))
+					: null;
+				const html = block.language === undefined ? escape(block.text) : await tokenizeToString(this._languageService, block.text, languageId);
+				return { id: block.id, html: html.replace(/\n$/, '') + '\n' };
+			})
+		);
 		if (request !== this._tokenizationRequest || this._currentDocument.value !== document || this._store.isDisposed) {
 			return;
 		}
@@ -150,7 +155,7 @@ export class ReleaseNotesManager extends Disposable {
 			type: 'releaseNotesTokenization',
 			documentId: document.documentId,
 			value: colorMap ? generateTokensCSSForColorMap(colorMap) : '',
-			codeBlocks,
+			codeBlocks
 		});
 	}
 
@@ -166,10 +171,12 @@ export class ReleaseNotesManager extends Disposable {
 
 	public async show(version: string, useCurrentFile: boolean, source: ReleaseNotesSource = 'other'): Promise<boolean> {
 		const context: { tryouts?: ReleaseNotesTryouts } = {};
-		const telemetry = useCurrentFile ? undefined : this._instantiationService.createInstance(ReleaseNotesTelemetry, version, this._productService.quality, source, {
-			now: () => performance.now(),
-			getTryout: index => context.tryouts?.getTelemetryState(index),
-		});
+		const telemetry = useCurrentFile
+			? undefined
+			: this._instantiationService.createInstance(ReleaseNotesTelemetry, version, this._productService.quality, source, {
+					now: () => performance.now(),
+					getTryout: index => context.tryouts?.getTelemetryState(index)
+				});
 		try {
 			const result = await this.showContent(version, useCurrentFile, telemetry, context);
 			telemetry?.opened(result ? 'rendered' : 'superseded');
@@ -184,7 +191,12 @@ export class ReleaseNotesManager extends Disposable {
 		}
 	}
 
-	private async showContent(version: string, useCurrentFile: boolean, telemetry: ReleaseNotesTelemetry | undefined, context: { tryouts?: ReleaseNotesTryouts }): Promise<boolean> {
+	private async showContent(
+		version: string,
+		useCurrentFile: boolean,
+		telemetry: ReleaseNotesTelemetry | undefined,
+		context: { tryouts?: ReleaseNotesTryouts }
+	): Promise<boolean> {
 		const request = ++this._showRequest;
 		this._pendingDocument.clear();
 		const releaseNotes = await this.loadReleaseNotes(version, useCurrentFile);
@@ -202,7 +214,17 @@ export class ReleaseNotesManager extends Disposable {
 		const codeBlocks: IReleaseNotesCodeBlock[] = [];
 		let html: string;
 		try {
-			html = await this.renderBody({ text: releaseNotes.text, base, mediaBaseUrl: useCurrentFile ? undefined : 'https://code.visualstudio.com/assets/updates/', isPreview: useCurrentFile }, tryouts, codeBlocks, telemetry);
+			html = await this.renderBody(
+				{
+					text: releaseNotes.text,
+					base,
+					mediaBaseUrl: useCurrentFile ? undefined : 'https://code.visualstudio.com/assets/updates/',
+					isPreview: useCurrentFile
+				},
+				tryouts,
+				codeBlocks,
+				telemetry
+			);
 		} catch (error) {
 			if (this._pendingDocument.value === tryouts) {
 				this._pendingDocument.clear();
@@ -215,7 +237,7 @@ export class ReleaseNotesManager extends Disposable {
 			}
 			return false;
 		}
-		const title = nls.localize('releaseNotesInputName', "Release Notes: {0}", version);
+		const title = nls.localize('releaseNotesInputName', 'Release Notes: {0}', version);
 
 		const activeEditorPane = this._editorService.activeEditorPane;
 		const reuseWebview = !!this._currentReleaseNotes;
@@ -229,7 +251,7 @@ export class ReleaseNotesManager extends Disposable {
 						tryRestoreScrollPosition: true,
 						enableFindWidget: true,
 						disableServiceWorker: useCurrentFile ? false : true,
-						allowFullscreen: true,
+						allowFullscreen: true
 					},
 					contentOptions: {
 						localResourceRoots: useCurrentFile ? [base] : [],
@@ -240,7 +262,8 @@ export class ReleaseNotesManager extends Disposable {
 				'releaseNotes',
 				title,
 				Codicon.vscode,
-				{ group: ACTIVE_GROUP, preserveFocus: false });
+				{ group: ACTIVE_GROUP, preserveFocus: false }
+			);
 
 			const input = this._currentReleaseNotes;
 			const disposables = new DisposableStore();
@@ -263,48 +286,56 @@ export class ReleaseNotesManager extends Disposable {
 
 			disposables.add(input.webview.onDidClickLink(uri => this.onDidClickLink(URI.parse(uri)).catch(onUnexpectedError)));
 
-			disposables.add(input.webview.onMessage(e => {
-				if (this._currentReleaseNotes !== input || e.message?.documentId !== this._currentDocument.value?.documentId) {
-					return;
-				}
-				if (e.message.type === 'releaseNotesReady') {
-					this._telemetryDocument.value?.tracker.waitForPresentation();
-					if (this._telemetryDocument.value) {
-						void input.webview.postMessage({ type: 'releaseNotesTelemetryMeasure', documentId: e.message.documentId });
+			disposables.add(
+				input.webview.onMessage(e => {
+					if (this._currentReleaseNotes !== input || e.message?.documentId !== this._currentDocument.value?.documentId) {
+						return;
 					}
-					this.updateCheckboxWebview();
-					this.updateTokenization().catch(onUnexpectedError);
-				} else if (e.message.type === 'showReleaseNotes') {
-					if (typeof e.message.value === 'boolean') {
-						this._telemetryDocument.value?.tracker.checkbox(e.message.value);
-						this._configurationService.updateValue('update.showReleaseNotes', e.message.value);
+					if (e.message.type === 'releaseNotesReady') {
+						this._telemetryDocument.value?.tracker.waitForPresentation();
+						if (this._telemetryDocument.value) {
+							void input.webview.postMessage({ type: 'releaseNotesTelemetryMeasure', documentId: e.message.documentId });
+						}
+						this.updateCheckboxWebview();
+						this.updateTokenization().catch(onUnexpectedError);
+					} else if (e.message.type === 'showReleaseNotes') {
+						if (typeof e.message.value === 'boolean') {
+							this._telemetryDocument.value?.tracker.checkbox(e.message.value);
+							this._configurationService.updateValue('update.showReleaseNotes', e.message.value);
+						}
+					} else if (e.message.type === 'clickSetting') {
+						if (this._telemetryDocument.value && !this._telemetryDocument.value.tracker.setting(e.message.value.uri, e.message.value.index)) {
+							this._logService.warn('[ReleaseNotes] Rejected invalid setting engagement occurrence');
+						}
+						const x = input.webview.container.offsetLeft + e.message.value.x;
+						const y = input.webview.container.offsetTop + e.message.value.y;
+						this._simpleSettingRenderer.updateSetting(URI.parse(e.message.value.uri), x, y);
+					} else if (typeof e.message.type === 'string' && e.message.type.startsWith('releaseNotesTelemetry')) {
+						if (this._telemetryDocument.value && !this._telemetryDocument.value.tracker.receive(e.message)) {
+							this._logService.warn('[ReleaseNotes] Rejected invalid engagement message');
+						}
+						this._telemetryDocument.value?.refresh();
 					}
-				} else if (e.message.type === 'clickSetting') {
-					if (this._telemetryDocument.value && !this._telemetryDocument.value.tracker.setting(e.message.value.uri, e.message.value.index)) {
-						this._logService.warn('[ReleaseNotes] Rejected invalid setting engagement occurrence');
-					}
-					const x = input.webview.container.offsetLeft + e.message.value.x;
-					const y = input.webview.container.offsetTop + e.message.value.y;
-					this._simpleSettingRenderer.updateSetting(URI.parse(e.message.value.uri), x, y);
-				} else if (typeof e.message.type === 'string' && e.message.type.startsWith('releaseNotesTelemetry')) {
-					if (this._telemetryDocument.value && !this._telemetryDocument.value.tracker.receive(e.message)) {
-						this._logService.warn('[ReleaseNotes] Rejected invalid engagement message');
-					}
-					this._telemetryDocument.value?.refresh();
-				}
-			}));
+				})
+			);
 
 			let accessibilityHintAnnounced = false;
-			const hint = disposables.add(new RunOnceScheduler(() => {
-				if (!accessibilityHintAnnounced && input.webview.isFocused && this._accessibilityService.isScreenReaderOptimized()
-					&& this._configurationService.getValue(AccessibilityVerbositySettingId.ReleaseNotes)) {
-					const keybinding = this._keybindingService.lookupKeybinding(AccessibilityCommandId.OpenAccessibilityHelp)?.getAriaLabel();
-					if (keybinding) {
-						accessibilityHintAnnounced = true;
-						status(nls.localize('releaseNotes.accessibilityHint', "Press {0} for release notes accessibility help.", keybinding));
+			const hint = disposables.add(
+				new RunOnceScheduler(() => {
+					if (
+						!accessibilityHintAnnounced &&
+						input.webview.isFocused &&
+						this._accessibilityService.isScreenReaderOptimized() &&
+						this._configurationService.getValue(AccessibilityVerbositySettingId.ReleaseNotes)
+					) {
+						const keybinding = this._keybindingService.lookupKeybinding(AccessibilityCommandId.OpenAccessibilityHelp)?.getAriaLabel();
+						if (keybinding) {
+							accessibilityHintAnnounced = true;
+							status(nls.localize('releaseNotes.accessibilityHint', 'Press {0} for release notes accessibility help.', keybinding));
+						}
 					}
-				}
-			}, 1000));
+				}, 1000)
+			);
 			disposables.add(input.webview.onDidFocus(() => hint.schedule()));
 			disposables.add(input.webview.onDidBlur(() => hint.cancel()));
 			hint.schedule();
@@ -319,8 +350,10 @@ export class ReleaseNotesManager extends Disposable {
 			this.attachTelemetry(input, telemetry);
 			tryouts.onInteraction = (index, action, runId) => telemetry.tryout(index, action, runId);
 		}
-		tryouts.attach(input.webview, () => this._currentReleaseNotes === input
-			&& this._editorService.activeEditor === input && getWindow(input.webview.container).document.hasFocus());
+		tryouts.attach(
+			input.webview,
+			() => this._currentReleaseNotes === input && this._editorService.activeEditor === input && getWindow(input.webview.container).document.hasFocus()
+		);
 		input.webview.setHtml(html);
 		if (reuseWebview) {
 			this._webviewWorkbenchService.revealWebview(input, activeEditorPane ? activeEditorPane.group : this._editorGroupService.activeGroup, false);
@@ -336,12 +369,19 @@ export class ReleaseNotesManager extends Disposable {
 		const refresh = () => {
 			const targetWindow = getWindow(input.webview.container);
 			const bounds = input.webview.container.getBoundingClientRect();
-			const visible = this._editorService.visibleEditorPanes.some(pane => pane.input === input)
-				&& targetWindow.document.visibilityState === 'visible' && targetWindow.document.hasFocus()
-				&& bounds.width > 0 && bounds.height > 0 && bounds.bottom > 0 && bounds.right > 0
-				&& bounds.top < targetWindow.innerHeight && bounds.left < targetWindow.innerWidth;
-			const active = this._editorService.activeEditor === input
-				&& (input.webview.isFocused || input.webview.container.contains(targetWindow.document.activeElement));
+			const visible =
+				this._editorService.visibleEditorPanes.some(pane => pane.input === input) &&
+				targetWindow.document.visibilityState === 'visible' &&
+				targetWindow.document.hasFocus() &&
+				bounds.width > 0 &&
+				bounds.height > 0 &&
+				bounds.bottom > 0 &&
+				bounds.right > 0 &&
+				bounds.top < targetWindow.innerHeight &&
+				bounds.left < targetWindow.innerWidth;
+			const active =
+				this._editorService.activeEditor === input &&
+				(input.webview.isFocused || input.webview.container.contains(targetWindow.document.activeElement));
 			if (visible && !wasVisible) {
 				telemetry.waitForPresentation();
 			}
@@ -368,11 +408,13 @@ export class ReleaseNotesManager extends Disposable {
 		const targetWindow = getWindow(input.webview.container);
 		store.add(addDisposableListener(targetWindow.document, 'visibilitychange', refresh));
 		for (const type of ['keydown', 'pointerdown', 'wheel']) {
-			store.add(addDisposableListener(input.webview.container, type, event => {
-				if (event.isTrusted) {
-					telemetry.activity();
-				}
-			}));
+			store.add(
+				addDisposableListener(input.webview.container, type, event => {
+					if (event.isTrusted) {
+						telemetry.activity();
+					}
+				})
+			);
 		}
 		refresh();
 	}
@@ -386,7 +428,7 @@ export class ReleaseNotesManager extends Disposable {
 		const versionLabel = match[1].replace(/\./g, '_');
 		const baseUrl = 'https://code.visualstudio.com/raw';
 		const url = `${baseUrl}/v${versionLabel}.md`;
-		const unassigned = nls.localize('unassigned', "unassigned");
+		const unassigned = nls.localize('unassigned', 'unassigned');
 
 		const escapeMdHtml = (text: string): string => {
 			return escape(text).replace(/\\/g, '\\\\');
@@ -448,17 +490,22 @@ export class ReleaseNotesManager extends Disposable {
 					const file = this._codeEditorService.getActiveCodeEditor()?.getModel()?.getValue();
 					text = file ? file.substring(file.indexOf('#')) : undefined;
 				} else {
-					text = await asTextOrError(await this._requestService.request({ url, callSite: 'releaseNotesEditor.fetchReleaseNotes' }, CancellationToken.None));
+					text = await asTextOrError(
+						await this._requestService.request({ url, callSite: 'releaseNotesEditor.fetchReleaseNotes' }, CancellationToken.None)
+					);
 				}
 			} catch {
 				throw new Error('Failed to fetch release notes');
 			}
 
-			if (!text || (!/^#\s/.test(text) && !useCurrentFile)) { // release notes always starts with `#` followed by whitespace, except when using the current file
+			if (!text || (!/^#\s/.test(text) && !useCurrentFile)) {
+				// release notes always starts with `#` followed by whitespace, except when using the current file
 				throw new Error('Invalid release notes');
 			}
 
-			const revision = useCurrentFile ? '' : encodeHex(VSBuffer.wrap(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)))));
+			const revision = useCurrentFile
+				? ''
+				: encodeHex(VSBuffer.wrap(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)))));
 			return { text: patchKeybindings(text), revision };
 		};
 
@@ -467,14 +514,17 @@ export class ReleaseNotesManager extends Disposable {
 			return fetchReleaseNotes();
 		}
 		if (!this._releaseNotesCache.has(version)) {
-			this._releaseNotesCache.set(version, (async () => {
-				try {
-					return await fetchReleaseNotes();
-				} catch (err) {
-					this._releaseNotesCache.delete(version);
-					throw err;
-				}
-			})());
+			this._releaseNotesCache.set(
+				version,
+				(async () => {
+					try {
+						return await fetchReleaseNotes();
+					} catch (err) {
+						this._releaseNotesCache.delete(version);
+						throw err;
+					}
+				})()
+			);
 		}
 
 		return this._releaseNotesCache.get(version)!;
@@ -487,33 +537,60 @@ export class ReleaseNotesManager extends Disposable {
 			await this._currentDocument.value?.openLink(uri);
 		} else {
 			const updated = await this.addGAParameters(uri, 'ReleaseNotes');
-			await this._openerService.open(updated, { allowCommands: ['workbench.action.openSettings', 'summarize.release.notes', RUN_ONBOARDING_TRYOUT_COMMAND_ID] });
+			await this._openerService.open(updated, {
+				allowCommands: ['workbench.action.openSettings', 'summarize.release.notes', RUN_ONBOARDING_TRYOUT_COMMAND_ID]
+			});
 		}
 	}
 
 	private async addGAParameters(uri: URI, origin: string, experiment = '1'): Promise<URI> {
 		if (supportsTelemetry(this._productService, this._environmentService) && getTelemetryLevel(this._configurationService) === TelemetryLevel.USAGE) {
 			if (uri.scheme === 'https' && uri.authority === 'code.visualstudio.com') {
-				return uri.with({ query: `${uri.query ? uri.query + '&' : ''}utm_source=VsCode&utm_medium=${encodeURIComponent(origin)}&utm_content=${encodeURIComponent(experiment)}` });
+				return uri.with({
+					query: `${uri.query ? uri.query + '&' : ''}utm_source=VsCode&utm_medium=${encodeURIComponent(origin)}&utm_content=${encodeURIComponent(experiment)}`
+				});
 			}
 		}
 		return uri;
 	}
 
-	private async renderBody(fileContent: { text: string; base: URI; mediaBaseUrl?: string; isPreview: boolean }, tryouts: ReleaseNotesTryouts, codeBlocks: IReleaseNotesCodeBlock[], telemetry?: ReleaseNotesTelemetry) {
+	private async renderBody(
+		fileContent: { text: string; base: URI; mediaBaseUrl?: string; isPreview: boolean },
+		tryouts: ReleaseNotesTryouts,
+		codeBlocks: IReleaseNotesCodeBlock[],
+		telemetry?: ReleaseNotesTelemetry
+	) {
 		const nonce = generateUuid();
 
 		const supported = !isWeb && !this._environmentService.isSessionsWindow;
 		const preference = this._configurationService.inspect<boolean>(highlightsVideoSetting);
-		const processedContent = await renderReleaseNotesMarkdown(fileContent.text, this._extensionService, this._languageService, this._simpleSettingRenderer, this._productService.quality, tryouts, codeBlocks, telemetry, fileContent.mediaBaseUrl, {
-			enabled: supported && this._configurationService.getValue<boolean>(highlightsVideoSetting) === true,
-			onDidResolve: available => {
-				if (available && supported && !fileContent.isPreview && !isConfigured(preference) && preference.policyValue === undefined && preference.memoryValue === undefined) {
-					logSettingExperimentTrigger(this._telemetryService, highlightsVideoSetting);
-				}
-			},
-			onInvalid: () => this._logService.warn('[ReleaseNotes] Invalid highlights video candidate'),
-		});
+		const processedContent = await renderReleaseNotesMarkdown(
+			fileContent.text,
+			this._extensionService,
+			this._languageService,
+			this._simpleSettingRenderer,
+			this._productService.quality,
+			tryouts,
+			codeBlocks,
+			telemetry,
+			fileContent.mediaBaseUrl,
+			{
+				enabled: supported && this._configurationService.getValue<boolean>(highlightsVideoSetting) === true,
+				onDidResolve: available => {
+					if (
+						available &&
+						supported &&
+						!fileContent.isPreview &&
+						!isConfigured(preference) &&
+						preference.policyValue === undefined &&
+						preference.memoryValue === undefined
+					) {
+						logSettingExperimentTrigger(this._telemetryService, highlightsVideoSetting);
+					}
+				},
+				onInvalid: () => this._logService.warn('[ReleaseNotes] Invalid highlights video candidate')
+			}
+		);
 
 		const colorMap = TokenizationRegistry.getColorMap();
 		const css = colorMap ? generateTokensCSSForColorMap(colorMap) : '';
@@ -1001,7 +1078,7 @@ export class ReleaseNotesManager extends Disposable {
 
 					const label = document.createElement('label');
 					label.htmlFor = 'showReleaseNotes';
-					label.textContent = ${JSON.stringify(nls.localize('showOnUpdate', "Show release notes after an update")).replace(/</g, '\\u003c')};
+					label.textContent = ${JSON.stringify(nls.localize('showOnUpdate', 'Show release notes after an update')).replace(/</g, '\\u003c')};
 					container.appendChild(label);
 
 					const beforeElement = document.querySelector("body > h1")?.nextElementSibling;
@@ -1085,7 +1162,7 @@ const standaloneModifiers: ReadonlyMap<string, keyof Modifiers> = new Map([
 	['alt', 'altKey'],
 	['meta', 'metaKey'],
 	['win', 'metaKey'],
-	['cmd', 'metaKey'],
+	['cmd', 'metaKey']
 ]);
 
 /**
@@ -1121,17 +1198,14 @@ export function getStandaloneModifierLabel(binding: string, os: OperatingSystem)
  * `WEB` blocks by stripping the comment markers.
  */
 export function processConditionalBlocks(text: string, activeConditions: ReadonlySet<string>): string {
-	return text.replace(
-		/<!--\s*%IF\s+(\w+)\s*%([\s\S]*?)%ENDIF\s*%\s*-->/gi,
-		(_match, condition: string, content: string) => {
-			if (activeConditions.has(condition.toUpperCase())) {
-				// Strip comment markers, reveal content
-				return content;
-			}
-			// Remove the entire block
-			return '';
+	return text.replace(/<!--\s*%IF\s+(\w+)\s*%([\s\S]*?)%ENDIF\s*%\s*-->/gi, (_match, condition: string, content: string) => {
+		if (activeConditions.has(condition.toUpperCase())) {
+			// Strip comment markers, reveal content
+			return content;
 		}
-	);
+		// Remove the entire block
+		return '';
+	});
 }
 
 /** Renders release notes, optionally resolving images/ media paths against mediaBaseUrl without changing links. */
@@ -1145,7 +1219,7 @@ export async function renderReleaseNotesMarkdown(
 	codeBlocks?: IReleaseNotesCodeBlock[],
 	telemetry?: ReleaseNotesTelemetry,
 	mediaBaseUrl?: string,
-	highlightsVideo?: IHighlightsVideoOptions,
+	highlightsVideo?: IHighlightsVideoOptions
 ): Promise<TrustedHTML> {
 	// Remove HTML comment markers around table of contents navigation
 	text = text
@@ -1163,10 +1237,28 @@ export async function renderReleaseNotesMarkdown(
 		const candidate = mainWindow.document.implementation.createHTMLDocument().body;
 		safeSetInnerHtml(candidate, block, {
 			allowedTags: { override: ['details', 'summary', 'video', 'source', 'track', 'p', 'a'] },
-			allowedAttributes: { override: ['class', 'open', 'src', 'poster', 'title', 'aria-label', 'controls', 'preload', 'playsinline', 'crossorigin', 'kind', 'srclang', 'label', 'default', 'href'] },
+			allowedAttributes: {
+				override: [
+					'class',
+					'open',
+					'src',
+					'poster',
+					'title',
+					'aria-label',
+					'controls',
+					'preload',
+					'playsinline',
+					'crossorigin',
+					'kind',
+					'srclang',
+					'label',
+					'default',
+					'href'
+				]
+			},
 			allowedLinkProtocols: { override: [Schemas.https] },
 			allowedMediaProtocols: { override: [Schemas.https] },
-			allowRelativeMediaPaths: true,
+			allowRelativeMediaPaths: true
 		});
 		if (!candidate.children.length && !candidate.textContent?.trim()) {
 			return '';
@@ -1185,7 +1277,7 @@ export async function renderReleaseNotesMarkdown(
 		if (summary?.textContent?.trim()) {
 			caption.append(...Array.from(summary.childNodes));
 		} else {
-			caption.textContent = nls.localize('releaseNotes.highlightsVideoSummary', "Watch release highlights");
+			caption.textContent = nls.localize('releaseNotes.highlightsVideoSummary', 'Watch release highlights');
 		}
 		summary?.remove();
 		const media = candidate.ownerDocument.createElement('figure');
@@ -1196,7 +1288,7 @@ export async function renderReleaseNotesMarkdown(
 		video.replaceWith(player);
 		player.append(video);
 		if (!video.getAttribute('title')?.trim() && !video.getAttribute('aria-label')?.trim()) {
-			video.setAttribute('aria-label', nls.localize('releaseNotes.highlightsVideoLabel', "Release highlights video"));
+			video.setAttribute('aria-label', nls.localize('releaseNotes.highlightsVideoLabel', 'Release highlights video'));
 		}
 		video.setAttribute('controls', '');
 		video.setAttribute('preload', 'none');
@@ -1209,7 +1301,7 @@ export async function renderReleaseNotesMarkdown(
 		highlightsVideo?.onDidResolve?.(false);
 	}
 	if (telemetry) {
-		telemetry.metadata.highlightsVideoVariant = videoAvailable ? highlightsVideo?.enabled ? 'video' : 'text' : 'unavailable';
+		telemetry.metadata.highlightsVideoVariant = videoAvailable ? (highlightsVideo?.enabled ? 'video' : 'text') : 'unavailable';
 	}
 
 	// Process conditional blocks based on active conditions
@@ -1225,7 +1317,7 @@ export async function renderReleaseNotesMarkdown(
 	text = processConditionalBlocks(text, activeConditions);
 	text = text.replace(
 		/<!--\s*RELEASE_HIGHLIGHTS_START\s*-->([\s\S]*?)<!--\s*RELEASE_HIGHLIGHTS_END\s*-->/g,
-		(_match, highlights: string) => `<div class="release-notes-highlights">\n\n${highlights.trim()}\n\n</div>\n\n`,
+		(_match, highlights: string) => `<div class="release-notes-highlights">\n\n${highlights.trim()}\n\n</div>\n\n`
 	);
 
 	const sanitizerConfig = {
@@ -1234,7 +1326,9 @@ export async function renderReleaseNotesMarkdown(
 			override: [Schemas.http, Schemas.https, Schemas.command, Schemas.codeSetting]
 		},
 		allowedTags: { augment: ['nav', 'svg', 'path', 'track'] },
-		allowedAttributes: { augment: ['aria-role', 'viewBox', 'fill', 'xmlns', 'd', 'open', 'preload', 'crossorigin', 'kind', 'srclang', 'label', 'default', 'aria-label'] }
+		allowedAttributes: {
+			augment: ['aria-role', 'viewBox', 'fill', 'xmlns', 'd', 'open', 'preload', 'crossorigin', 'kind', 'srclang', 'label', 'default', 'aria-label']
+		}
 	};
 	const codeBlockIds = new WeakMap<marked.Token, string>();
 	const tryoutCodeSpans = new WeakSet<marked.Tokens.Codespan>();
@@ -1242,29 +1336,31 @@ export async function renderReleaseNotesMarkdown(
 	const renderer = new marked.Renderer();
 	const content = await renderMarkdownDocument(text, extensionService, languageService, {
 		sanitizerConfig,
-		markedExtensions: [{
-			tokenizer: {
-				codespan(source) {
-					const token = marked.Tokenizer.prototype.codespan.call(this, source);
-					if (token && !this.lexer.state.inLink && !this.lexer.state.inRawBlock) {
-						tryoutCodeSpans.add(token);
+		markedExtensions: [
+			{
+				tokenizer: {
+					codespan(source) {
+						const token = marked.Tokenizer.prototype.codespan.call(this, source);
+						if (token && !this.lexer.state.inLink && !this.lexer.state.inRawBlock) {
+							tryoutCodeSpans.add(token);
+						}
+						return token;
 					}
-					return token;
 				},
-			},
-			walkTokens: token => {
-				if (codeBlocks && token.type === 'code') {
-					const id = `release-notes-code-${generateUuid()}`;
-					codeBlockIds.set(token, id);
-					codeBlocks.push({ id, text: token.text, language: token.lang });
+				walkTokens: token => {
+					if (codeBlocks && token.type === 'code') {
+						const id = `release-notes-code-${generateUuid()}`;
+						codeBlockIds.set(token, id);
+						codeBlocks.push({ id, text: token.text, language: token.lang });
+					}
+				},
+				renderer: {
+					html: simpleSettingRenderer.getHtmlRenderer(),
+					codespan: token => (tryoutCodeSpans.has(token) ? tryouts?.renderCodeSpan(token.text) : undefined) ?? renderCodeSpan(token),
+					code: token => (codeBlocks ? renderer.code(token).replace('<code', `<code id="${codeBlockIds.get(token)}"`) : false)
 				}
-			},
-			renderer: {
-				html: simpleSettingRenderer.getHtmlRenderer(),
-				codespan: token => (tryoutCodeSpans.has(token) ? tryouts?.renderCodeSpan(token.text) : undefined) ?? renderCodeSpan(token),
-				code: token => codeBlocks ? renderer.code(token).replace('<code', `<code id="${codeBlockIds.get(token)}"`) : false,
 			}
-		}]
+		]
 	});
 	const hasHighlightsVideo = videoAvailable && highlightsVideo?.enabled === true;
 	if (!hasHighlightsVideo && !mediaBaseUrl && !telemetry && (!tryouts || !tryouts.needsRender(content))) {
@@ -1275,8 +1371,18 @@ export async function renderReleaseNotesMarkdown(
 		allowedTags: { override: allowedMarkdownHtmlTags, augment: [...sanitizerConfig.allowedTags.augment, 'button'] },
 		allowedAttributes: {
 			override: [...allowedMarkdownHtmlAttributes, 'name', 'id', 'class', 'role', 'tabindex', 'placeholder'],
-			augment: [...sanitizerConfig.allowedAttributes.augment, 'type', 'hidden', 'aria-label', 'aria-disabled', 'data-release-notes-tryout-id', 'data-release-notes-tryout-index', 'data-release-notes-content-index', 'data-release-notes-link-index'],
-		},
+			augment: [
+				...sanitizerConfig.allowedAttributes.augment,
+				'type',
+				'hidden',
+				'aria-label',
+				'aria-disabled',
+				'data-release-notes-tryout-id',
+				'data-release-notes-tryout-index',
+				'data-release-notes-content-index',
+				'data-release-notes-link-index'
+			]
+		}
 	};
 	const container = $('div');
 	safeSetInnerHtml(container, content.toString(), tryoutSanitizerConfig);
@@ -1363,7 +1469,7 @@ function layoutReleaseHighlights(container: HTMLElement): void {
 export function initializeReleaseNotesNavigation(targetDocument: Document, targetWindow: Window & typeof globalThis): () => void {
 	const navigation = targetDocument.getElementById('toc-nav');
 	if (!navigation) {
-		return () => { };
+		return () => {};
 	}
 
 	const sections: { link: HTMLAnchorElement; target: HTMLElement }[] = [];
@@ -1382,9 +1488,9 @@ export function initializeReleaseNotesNavigation(targetDocument: Document, targe
 			sections.push({ link, target });
 		}
 	}
-	sections.sort((a, b) => a.target.compareDocumentPosition(b.target) & targetWindow.Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1);
+	sections.sort((a, b) => (a.target.compareDocumentPosition(b.target) & targetWindow.Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1));
 	if (!sections.length) {
-		return () => { };
+		return () => {};
 	}
 
 	// Includes the scroll margin left above headings by native anchor navigation.
@@ -1397,7 +1503,11 @@ export function initializeReleaseNotesNavigation(targetDocument: Document, targe
 		frame = undefined;
 		let next: HTMLAnchorElement | undefined;
 		const scrollingElement = targetDocument.scrollingElement;
-		if (scrollingElement && scrollingElement.scrollTop > 0 && scrollingElement.scrollTop + scrollingElement.clientHeight >= scrollingElement.scrollHeight - bottomScrollTolerance) {
+		if (
+			scrollingElement &&
+			scrollingElement.scrollTop > 0 &&
+			scrollingElement.scrollTop + scrollingElement.clientHeight >= scrollingElement.scrollHeight - bottomScrollTolerance
+		) {
 			next = sections[sections.length - 1].link;
 		} else {
 			// Search live positions so content resizing cannot leave cached offsets stale.
@@ -1451,7 +1561,7 @@ export function initializeReleaseNotesNavigation(targetDocument: Document, targe
 export function initializeReleaseNotesHighlightsVideo(targetDocument: Document, targetWindow: Window & typeof globalThis): () => void {
 	const video = targetDocument.querySelector('.release-highlights-video video');
 	if (!(video instanceof targetWindow.HTMLVideoElement)) {
-		return () => { };
+		return () => {};
 	}
 	const onClick = (event: MouseEvent) => {
 		if (event.button !== 0 || event.detail === 0 || event.defaultPrevented) {
@@ -1459,7 +1569,7 @@ export function initializeReleaseNotesHighlightsVideo(targetDocument: Document, 
 		}
 		event.preventDefault();
 		if (video.paused) {
-			void video.play().catch(() => { });
+			void video.play().catch(() => {});
 		} else {
 			video.pause();
 		}

@@ -38,17 +38,20 @@ suite('TerminalStickyScrollOverlay', () => {
 		await Promise.all([importer.importAddon('serialize'), importer.importAddon('ligatures')]);
 	});
 
-	async function createOverlay(modernUI: boolean, {
-		promptRowCount = 1,
-		show = true,
-		location = 'panel',
-		fontSize = 14
-	}: {
-		promptRowCount?: number;
-		show?: boolean;
-		location?: 'panel' | 'side' | 'editor' | 'fixed' | 'upper split';
-		fontSize?: number;
-	} = {}) {
+	async function createOverlay(
+		modernUI: boolean,
+		{
+			promptRowCount = 1,
+			show = true,
+			location = 'panel',
+			fontSize = 14
+		}: {
+			promptRowCount?: number;
+			show?: boolean;
+			location?: 'panel' | 'side' | 'editor' | 'fixed' | 'upper split';
+			fontSize?: number;
+		} = {}
+	) {
 		const configurationService = new TestConfigurationService({
 			terminal: {
 				integrated: {
@@ -58,9 +61,14 @@ suite('TerminalStickyScrollOverlay', () => {
 			}
 		});
 		const instantiationService = workbenchInstantiationService({ configurationService: () => configurationService }, store);
-		instantiationService.stub(IViewDescriptorService, new class extends mock<IViewDescriptorService>() {
-			override getViewLocationById() { return location === 'side' ? ViewContainerLocation.Sidebar : ViewContainerLocation.Panel; }
-		});
+		instantiationService.stub(
+			IViewDescriptorService,
+			new (class extends mock<IViewDescriptorService>() {
+				override getViewLocationById() {
+					return location === 'side' ? ViewContainerLocation.Sidebar : ViewContainerLocation.Panel;
+				}
+			})()
+		);
 		const root = $('.monaco-workbench');
 		root.classList.toggle('modern-ui', modernUI);
 		root.style.setProperty('--vscode-spacing-size80', '8px');
@@ -73,21 +81,27 @@ suite('TerminalStickyScrollOverlay', () => {
 		const splitView = store.add(new SplitView(pane, { orientation: Orientation.VERTICAL }));
 		const wrapper = $('.terminal-wrapper');
 		wrapper.classList.toggle('fixed-dims', location === 'fixed');
-		splitView.addView({
-			element: wrapper,
-			minimumSize: 0,
-			maximumSize: Number.POSITIVE_INFINITY,
-			onDidChange: Event.None,
-			layout: () => { }
-		}, 237);
-		if (location === 'upper split') {
-			splitView.addView({
-				element: $('.terminal-wrapper'),
+		splitView.addView(
+			{
+				element: wrapper,
 				minimumSize: 0,
 				maximumSize: Number.POSITIVE_INFINITY,
 				onDidChange: Event.None,
-				layout: () => { }
-			}, 100);
+				layout: () => {}
+			},
+			237
+		);
+		if (location === 'upper split') {
+			splitView.addView(
+				{
+					element: $('.terminal-wrapper'),
+					minimumSize: 0,
+					maximumSize: Number.POSITIVE_INFINITY,
+					onDidChange: Event.None,
+					layout: () => {}
+				},
+				100
+			);
 		}
 		splitView.layout(237);
 		const host = wrapper.appendChild($('.terminal-xterm-host'));
@@ -100,14 +114,16 @@ suite('TerminalStickyScrollOverlay', () => {
 		};
 		const clock = useFakeTimers(clockOptions);
 		store.add(toDisposable(() => clock.restore()));
-		const raw = store.add(new TerminalCtor({
-			allowProposedApi: true,
-			cols: 80,
-			rows: 10,
-			fontSize,
-			fontFamily: 'monospace',
-			logger: TestXtermLogger
-		}));
+		const raw = store.add(
+			new TerminalCtor({
+				allowProposedApi: true,
+				cols: 80,
+				rows: 10,
+				fontSize,
+				fontFamily: 'monospace',
+				logger: TestXtermLogger
+			})
+		);
 		raw.open(host);
 
 		async function write(data: string) {
@@ -127,34 +143,44 @@ suite('TerminalStickyScrollOverlay', () => {
 		await write('next command\r\n' + 'next output\r\n'.repeat(20));
 		raw.scrollToLine(10);
 
-		const command = new class extends mock<ITerminalCommand>() {
+		const command = new (class extends mock<ITerminalCommand>() {
 			override readonly command = 'command';
 			override readonly marker = marker;
 			override readonly promptStartMarker = promptStartMarker;
 			override readonly endMarker = endMarker;
-			override hasOutput() { return true; }
-			override getPromptRowCount() { return promptRowCount; }
-			override getCommandRowCount() { return 1; }
-		};
-		const commandDetection = new class extends mock<ICommandDetectionCapability>() {
+			override hasOutput() {
+				return true;
+			}
+			override getPromptRowCount() {
+				return promptRowCount;
+			}
+			override getCommandRowCount() {
+				return 1;
+			}
+		})();
+		const commandDetection = new (class extends mock<ICommandDetectionCapability>() {
 			override readonly hasRichCommandDetection = true;
-			override getCommandForLine() { return command; }
-		};
+			override getCommandForLine() {
+				return command;
+			}
+		})();
 		const capabilities = store.add(new TerminalCapabilityStore());
 		capabilities.add(TerminalCapability.CommandDetection, commandDetection);
-		const instance = new class extends mock<ITerminalInstance>() {
+		const instance = new (class extends mock<ITerminalInstance>() {
 			override readonly capabilities = capabilities;
-			override readonly targetRef = store.add({ object: location === 'editor' ? TerminalLocation.Editor : TerminalLocation.Panel, dispose: () => { } });
+			override readonly targetRef = store.add({ object: location === 'editor' ? TerminalLocation.Editor : TerminalLocation.Panel, dispose: () => {} });
 			override readonly onDidChangeTarget = Event.None;
 			override readonly onDidChangeVisibility = Event.None;
-		};
-		const xterm = new class extends mock<IXtermTerminal & { raw: Terminal }>() {
+		})();
+		const xterm = new (class extends mock<IXtermTerminal & { raw: Terminal }>() {
 			override readonly raw = raw;
-			override getXtermTheme() { return {}; }
-		};
-		const context = new class extends mock<ITerminalContributionContext>() {
+			override getXtermTheme() {
+				return {};
+			}
+		})();
+		const context = new (class extends mock<ITerminalContributionContext>() {
 			override readonly instance = instance;
-		};
+		})();
 		const contribution = store.add(instantiationService.createInstance(TerminalStickyScrollContribution, context));
 		contribution.xtermReady(xterm);
 		await clock.tickAsync(show ? 100 : 0);
@@ -180,13 +206,16 @@ suite('TerminalStickyScrollOverlay', () => {
 				const { raw, pane, element, screen, terminalScreen } = await createOverlay(modernUI);
 				ok(raw.dimensions);
 				ok(pane.clientHeight % raw.dimensions.css.cell.height !== 0, 'The pane must not fit an integral number of rows');
-				deepStrictEqual({
-					visible: element.classList.contains('visible'),
-					offset: screen.getBoundingClientRect().top - terminalScreen.getBoundingClientRect().top
-				}, {
-					visible: true,
-					offset: 0
-				});
+				deepStrictEqual(
+					{
+						visible: element.classList.contains('visible'),
+						offset: screen.getBoundingClientRect().top - terminalScreen.getBoundingClientRect().top
+					},
+					{
+						visible: true,
+						offset: 0
+					}
+				);
 			});
 
 			test('keeps the header aligned after scrolling', async () => {
@@ -200,13 +229,16 @@ suite('TerminalStickyScrollOverlay', () => {
 				const { raw, layout, screen, terminalScreen, clock } = await createOverlay(modernUI);
 				layout(240);
 				await clock.tickAsync(100);
-				deepStrictEqual({
-					rows: raw.rows,
-					offset: screen.getBoundingClientRect().top - terminalScreen.getBoundingClientRect().top
-				}, {
-					rows: 10,
-					offset: 0
-				});
+				deepStrictEqual(
+					{
+						rows: raw.rows,
+						offset: screen.getBoundingClientRect().top - terminalScreen.getBoundingClientRect().top
+					},
+					{
+						rows: 10,
+						offset: 0
+					}
+				);
 			});
 
 			test('pushes a multiline header out by cell heights at the next command', async () => {
@@ -214,13 +246,16 @@ suite('TerminalStickyScrollOverlay', () => {
 				raw.scrollToLine(endMarker.line - 1);
 				await clock.tickAsync(100);
 				ok(raw.dimensions);
-				deepStrictEqual({
-					height: screen.getBoundingClientRect().height,
-					offset: screen.getBoundingClientRect().top - terminalScreen.getBoundingClientRect().top
-				}, {
-					height: 3 * raw.dimensions.css.cell.height,
-					offset: -2 * raw.dimensions.css.cell.height
-				});
+				deepStrictEqual(
+					{
+						height: screen.getBoundingClientRect().height,
+						offset: screen.getBoundingClientRect().top - terminalScreen.getBoundingClientRect().top
+					},
+					{
+						height: 3 * raw.dimensions.css.cell.height,
+						offset: -2 * raw.dimensions.css.cell.height
+					}
+				);
 			});
 
 			test('cancels the delayed first show when scrolling back to the prompt', async () => {
@@ -228,13 +263,16 @@ suite('TerminalStickyScrollOverlay', () => {
 				const initiallyVisible = element.classList.contains('visible');
 				raw.scrollToTop();
 				await clock.tickAsync(100);
-				deepStrictEqual({
-					initiallyVisible,
-					visible: element.classList.contains('visible')
-				}, {
-					initiallyVisible: false,
-					visible: false
-				});
+				deepStrictEqual(
+					{
+						initiallyVisible,
+						visible: element.classList.contains('visible')
+					},
+					{
+						initiallyVisible: false,
+						visible: false
+					}
+				);
 			});
 
 			test('keeps the header hidden when laying out the alternate buffer', async () => {
@@ -242,13 +280,16 @@ suite('TerminalStickyScrollOverlay', () => {
 				await write('\x1b[?1049h');
 				contribution.layout();
 				await clock.tickAsync(100);
-				deepStrictEqual({
-					buffer: raw.buffer.active.type,
-					visible: element.classList.contains('visible')
-				}, {
-					buffer: 'alternate',
-					visible: false
-				});
+				deepStrictEqual(
+					{
+						buffer: raw.buffer.active.type,
+						visible: element.classList.contains('visible')
+					},
+					{
+						buffer: 'alternate',
+						visible: false
+					}
+				);
 			});
 
 			test('cancels a pending show in the alternate buffer and restores it on return', async () => {
@@ -260,17 +301,20 @@ suite('TerminalStickyScrollOverlay', () => {
 				await write('\x1b[?1049l');
 				raw.scrollToLine(10);
 				await clock.tickAsync(100);
-				deepStrictEqual({
-					visibleInAlternateBuffer,
-					buffer: raw.buffer.active.type,
-					visible: element.classList.contains('visible'),
-					offset: screen.getBoundingClientRect().top - terminalScreen.getBoundingClientRect().top
-				}, {
-					visibleInAlternateBuffer: false,
-					buffer: 'normal',
-					visible: true,
-					offset: 0
-				});
+				deepStrictEqual(
+					{
+						visibleInAlternateBuffer,
+						buffer: raw.buffer.active.type,
+						visible: element.classList.contains('visible'),
+						offset: screen.getBoundingClientRect().top - terminalScreen.getBoundingClientRect().top
+					},
+					{
+						visibleInAlternateBuffer: false,
+						buffer: 'normal',
+						visible: true,
+						offset: 0
+					}
+				);
 			});
 
 			for (const location of ['side', 'editor', 'fixed', 'upper split'] as const) {
@@ -282,13 +326,16 @@ suite('TerminalStickyScrollOverlay', () => {
 					const initialOffset = screen.getBoundingClientRect().top - terminalScreen.getBoundingClientRect().top;
 					layout(240);
 					await clock.tickAsync(100);
-					deepStrictEqual({
-						initialOffset,
-						resizedOffset: screen.getBoundingClientRect().top - terminalScreen.getBoundingClientRect().top
-					}, {
-						initialOffset: 0,
-						resizedOffset: 0
-					});
+					deepStrictEqual(
+						{
+							initialOffset,
+							resizedOffset: screen.getBoundingClientRect().top - terminalScreen.getBoundingClientRect().top
+						},
+						{
+							initialOffset: 0,
+							resizedOffset: 0
+						}
+					);
 				});
 			}
 

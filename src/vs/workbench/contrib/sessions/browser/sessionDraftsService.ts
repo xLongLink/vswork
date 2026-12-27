@@ -58,7 +58,12 @@ export interface ISessionDraftsService {
 	readonly sections: IObservable<readonly IPendingSessionSection[]>;
 	readonly onDidOpenDraft: Event<string>;
 	createComposer(): SessionDraftComposer;
-	registerComposer(composer: SessionDraftComposer, restore: (draft: ISavedSessionDraft, token?: CancellationToken, preserveFocus?: boolean) => Promise<void>, clear: () => void, focus?: () => void): IDisposable;
+	registerComposer(
+		composer: SessionDraftComposer,
+		restore: (draft: ISavedSessionDraft, token?: CancellationToken, preserveFocus?: boolean) => Promise<void>,
+		clear: () => void,
+		focus?: () => void
+	): IDisposable;
 	stowAndClear(composer?: SessionDraftComposer): ISavedSessionDraft | undefined;
 	open(id: string, options?: { removeFromDrafts?: boolean }): Promise<void>;
 	save(input: IChatDraft, target: ISavedSessionDraftTarget, id?: string): ISavedSessionDraft;
@@ -112,7 +117,12 @@ export class SessionDraftComposer implements IDisposable {
 	}
 
 	private updateScheduledChanges(): void {
-		this.hasScheduledChanges.set(!!this.preview.get() && !!this.scheduledSnapshot && !equals(this.scheduledSnapshot, { input: { ...this.input, references: this.input.references ?? [] }, target: this.target }), undefined);
+		this.hasScheduledChanges.set(
+			!!this.preview.get() &&
+				!!this.scheduledSnapshot &&
+				!equals(this.scheduledSnapshot, { input: { ...this.input, references: this.input.references ?? [] }, target: this.target }),
+			undefined
+		);
 	}
 
 	willSend(input: IChatDraft): void {
@@ -159,7 +169,15 @@ export class SessionDraftsService extends Disposable implements ISessionDraftsSe
 	private readonly _onDidOpenDraft = this._register(new Emitter<string>());
 	readonly onDidOpenDraft = this._onDidOpenDraft.event;
 	private readonly model: SavedSessionDrafts;
-	private current: { composer: SessionDraftComposer; restore: (draft: ISavedSessionDraft, token?: CancellationToken) => Promise<void>; clear: () => void; focus?: () => void; restoredId?: string } | undefined;
+	private current:
+		| {
+				composer: SessionDraftComposer;
+				restore: (draft: ISavedSessionDraft, token?: CancellationToken) => Promise<void>;
+				clear: () => void;
+				focus?: () => void;
+				restoredId?: string;
+		  }
+		| undefined;
 	private readonly sends = new Map<ISendRequestOptions, { draft: ISavedSessionDraft; sessionId: string }>();
 	private readonly openQueue = new Sequencer();
 	private readonly pendingOpen = this._register(new MutableDisposable<IDisposable>());
@@ -179,7 +197,7 @@ export class SessionDraftsService extends Disposable implements ISessionDraftsSe
 		@ILogService private readonly logService: ILogService,
 		@ISessionGroupsService private readonly groupsService: ISessionGroupsService,
 		@IChatEntitlementService entitlementService: IChatEntitlementService,
-		@ILifecycleService private readonly lifecycleService: ILifecycleService,
+		@ILifecycleService private readonly lifecycleService: ILifecycleService
 	) {
 		super();
 		const configured = observableConfigValue(SESSIONS_DRAFTS_ENABLED_SETTING, false, configurationService);
@@ -187,41 +205,62 @@ export class SessionDraftsService extends Disposable implements ISessionDraftsSe
 		this.enabled = derived(this, reader => configured.read(reader) && !hidden.read(reader));
 		this.model = this._register(new SavedSessionDrafts(storageService));
 		this._register(storageService.onWillSaveState(() => this.persistSavedDraft()));
-		this._register(lifecycleService.onBeforeShutdown(event => {
-			if (this.hasUnsavedScheduledChanges()) {
-				event.veto((async () => !(await this.dialogService.confirm({
-					message: localize('scheduledDraft.discardOnClose', "Discard unsaved changes to this scheduled request?"),
-					detail: this.current?.composer.preview.get()?.request.get()?.runAt
-						? localize('scheduledDraft.originalStillScheduled', "The last saved version will still be sent at its scheduled time.")
-						: localize('scheduledDraft.unavailableDiscard', "Your unsaved changes will be lost. Check Automations for the request's current status."),
-					primaryButton: localize('scheduledDraft.discard', "Discard Changes"),
-				})).confirmed)(), 'veto.scheduledDraft');
-			}
-		}));
-		this._register(CommandsRegistry.registerCommand(openDraftCommandId, async (_accessor, id: string) => {
-			if (!await this.openDraft(id, CancellationToken.None)) {
-				throw new Error(localize('draft.noLongerAvailable', "This draft is no longer available."));
-			}
-		}));
-		this._register(autorun(reader => {
-			const error = this.model.error.read(reader);
-			if (error && this.enabled.read(reader)) {
-				this.logService.error('[SessionDrafts] Could not read saved drafts', error);
-				this.notificationService.error(localize('draft.storageFailed', "Could not read saved drafts. Their stored content has not been changed: {0}", error.message));
-			}
-		}));
-		this._register(sessionsService.registerSavedDraftOpener(async (id, token) => {
-			if (!this.enabled.get() || !this.model.drafts.get().some(draft => draft.id === id) || token.isCancellationRequested) {
-				return false;
-			}
-			return this.openDraft(id, token);
-		}));
-		this._register(autorun(reader => {
-			this.enabled.read(reader);
-			if (this.current) {
-				this.updateNavigation(this.current.composer);
-			}
-		}));
+		this._register(
+			lifecycleService.onBeforeShutdown(event => {
+				if (this.hasUnsavedScheduledChanges()) {
+					event.veto(
+						(async () =>
+							!(
+								await this.dialogService.confirm({
+									message: localize('scheduledDraft.discardOnClose', 'Discard unsaved changes to this scheduled request?'),
+									detail: this.current?.composer.preview.get()?.request.get()?.runAt
+										? localize('scheduledDraft.originalStillScheduled', 'The last saved version will still be sent at its scheduled time.')
+										: localize(
+												'scheduledDraft.unavailableDiscard',
+												"Your unsaved changes will be lost. Check Automations for the request's current status."
+											),
+									primaryButton: localize('scheduledDraft.discard', 'Discard Changes')
+								})
+							).confirmed)(),
+						'veto.scheduledDraft'
+					);
+				}
+			})
+		);
+		this._register(
+			CommandsRegistry.registerCommand(openDraftCommandId, async (_accessor, id: string) => {
+				if (!(await this.openDraft(id, CancellationToken.None))) {
+					throw new Error(localize('draft.noLongerAvailable', 'This draft is no longer available.'));
+				}
+			})
+		);
+		this._register(
+			autorun(reader => {
+				const error = this.model.error.read(reader);
+				if (error && this.enabled.read(reader)) {
+					this.logService.error('[SessionDrafts] Could not read saved drafts', error);
+					this.notificationService.error(
+						localize('draft.storageFailed', 'Could not read saved drafts. Their stored content has not been changed: {0}', error.message)
+					);
+				}
+			})
+		);
+		this._register(
+			sessionsService.registerSavedDraftOpener(async (id, token) => {
+				if (!this.enabled.get() || !this.model.drafts.get().some(draft => draft.id === id) || token.isCancellationRequested) {
+					return false;
+				}
+				return this.openDraft(id, token);
+			})
+		);
+		this._register(
+			autorun(reader => {
+				this.enabled.read(reader);
+				if (this.current) {
+					this.updateNavigation(this.current.composer);
+				}
+			})
+		);
 		this.sections = derived(this, reader => {
 			if (!this.enabled.read(reader)) {
 				return [];
@@ -233,7 +272,7 @@ export class SessionDraftsService extends Disposable implements ISessionDraftsSe
 					pendingSession: true as const,
 					id: draft.id,
 					kind: 'draft' as const,
-					title: draft.input.inputText.trim().split('\n')[0] || localize('draft.attachmentTitle', "Attached Context"),
+					title: draft.input.inputText.trim().split('\n')[0] || localize('draft.attachmentTitle', 'Attached Context'),
 					description: draft.target.folderUri ? basename(draft.target.folderUri) : '',
 					folderUri: draft.target.folderUri,
 					providerId: draft.target.providerId,
@@ -244,34 +283,50 @@ export class SessionDraftsService extends Disposable implements ISessionDraftsSe
 					isQuickChat: !draft.target.folderUri,
 					open: () => this.open(draft.id),
 					actions: [
-						toAction({ id: 'sessions.drafts.resume', label: localize('draft.resume', "Resume Draft"), class: ThemeIcon.asClassName(Codicon.play), run: () => this.open(draft.id) }),
-						toAction({ id: 'sessions.drafts.delete', label: localize('draft.delete', "Delete Draft"), class: ThemeIcon.asClassName(Codicon.trash), run: () => this.delete(draft.id) }),
-					],
+						toAction({
+							id: 'sessions.drafts.resume',
+							label: localize('draft.resume', 'Resume Draft'),
+							class: ThemeIcon.asClassName(Codicon.play),
+							run: () => this.open(draft.id)
+						}),
+						toAction({
+							id: 'sessions.drafts.delete',
+							label: localize('draft.delete', 'Delete Draft'),
+							class: ThemeIcon.asClassName(Codicon.trash),
+							run: () => this.delete(draft.id)
+						})
+					]
 				};
 			});
-			return items.length ? [{ id: 'drafts', label: localize('drafts', "Drafts"), items }] : [];
+			return items.length ? [{ id: 'drafts', label: localize('drafts', 'Drafts'), items }] : [];
 		});
-		this._register(sessionsManagementService.onDidSendRequest(event => {
-			const send = this.sends.get(event.options);
-			if (send) {
-				this.model.remove(send.draft.id, send.draft.revision);
-				this.sends.delete(event.options);
-			}
-		}));
-		this._register(sessionsManagementService.onDidEndNewSessionRequest(event => {
-			for (const [options, send] of this.sends) {
-				if (send.sessionId === event.session.sessionId) {
-					this.sends.delete(options);
+		this._register(
+			sessionsManagementService.onDidSendRequest(event => {
+				const send = this.sends.get(event.options);
+				if (send) {
+					this.model.remove(send.draft.id, send.draft.revision);
+					this.sends.delete(event.options);
 				}
-			}
-		}));
-		this._register(sessionsManagementService.onDidReplaceNewDraftSession(event => {
-			for (const send of this.sends.values()) {
-				if (send.sessionId === event.from.sessionId) {
-					send.sessionId = event.to.sessionId;
+			})
+		);
+		this._register(
+			sessionsManagementService.onDidEndNewSessionRequest(event => {
+				for (const [options, send] of this.sends) {
+					if (send.sessionId === event.session.sessionId) {
+						this.sends.delete(options);
+					}
 				}
-			}
-		}));
+			})
+		);
+		this._register(
+			sessionsManagementService.onDidReplaceNewDraftSession(event => {
+				for (const send of this.sends.values()) {
+					if (send.sessionId === event.from.sessionId) {
+						send.sessionId = event.to.sessionId;
+					}
+				}
+			})
+		);
 	}
 
 	createComposer(): SessionDraftComposer {
@@ -294,7 +349,12 @@ export class SessionDraftsService extends Disposable implements ISessionDraftsSe
 		return composer;
 	}
 
-	registerComposer(composer: SessionDraftComposer, restore: (draft: ISavedSessionDraft, token?: CancellationToken, preserveFocus?: boolean) => Promise<void>, clear: () => void, focus?: () => void): IDisposable {
+	registerComposer(
+		composer: SessionDraftComposer,
+		restore: (draft: ISavedSessionDraft, token?: CancellationToken, preserveFocus?: boolean) => Promise<void>,
+		clear: () => void,
+		focus?: () => void
+	): IDisposable {
 		const restoreComposer = async (draft: ISavedSessionDraft, token?: CancellationToken, preserveFocus?: boolean) => {
 			const current = this.current;
 			if (current) {
@@ -367,7 +427,7 @@ export class SessionDraftsService extends Disposable implements ISessionDraftsSe
 		if (current && current.composer === composer) {
 			this.cancelRecovery(composer);
 			if ((this.opening && !this.opening.isCancellationRequested) || composer.isRestoring || composer.isScheduling) {
-				throw new Error(localize('draft.newSessionBusy', "Wait for the draft to finish opening or scheduling before starting a new session."));
+				throw new Error(localize('draft.newSessionBusy', 'Wait for the draft to finish opening or scheduling before starting a new session.'));
 			}
 		}
 		if (current && current.composer === composer && composer.preview.get()) {
@@ -415,10 +475,12 @@ export class SessionDraftsService extends Disposable implements ISessionDraftsSe
 		const saved = this.model.save(composer.input, composer.target, composer.id);
 		this.clearPendingSave(composer);
 		if (isNew && options?.notifyCreated && !this.storageService.getBoolean(draftCreationNotificationShownKey, StorageScope.PROFILE, false)) {
-			this.notificationService.info(NotificationText.format(
-				localize('draft.created', "Created draft. {0}"),
-				NotificationText.link(localize('draft.open', "Open Draft"), createCommandUri(openDraftCommandId, saved.id).toString()),
-			));
+			this.notificationService.info(
+				NotificationText.format(
+					localize('draft.created', 'Created draft. {0}'),
+					NotificationText.link(localize('draft.open', 'Open Draft'), createCommandUri(openDraftCommandId, saved.id).toString())
+				)
+			);
 			this.storageService.store(draftCreationNotificationShownKey, true, StorageScope.PROFILE, StorageTarget.USER);
 		}
 		return saved;
@@ -426,12 +488,12 @@ export class SessionDraftsService extends Disposable implements ISessionDraftsSe
 
 	reportSaveError(error: unknown): void {
 		this.logService.error('[SessionDrafts] Save failed', error);
-		this.notificationService.error(localize('draft.saveFailed', "Could not save this draft. The current input has been kept: {0}", String(error)));
+		this.notificationService.error(localize('draft.saveFailed', 'Could not save this draft. The current input has been kept: {0}', String(error)));
 	}
 
 	save(input: IChatDraft, target: ISavedSessionDraftTarget, id?: string): ISavedSessionDraft {
 		if (!this.enabled.get()) {
-			throw new Error(localize('drafts.disabled', "Saved drafts are disabled."));
+			throw new Error(localize('drafts.disabled', 'Saved drafts are disabled.'));
 		}
 		return this.model.save(input, target, id);
 	}
@@ -441,7 +503,16 @@ export class SessionDraftsService extends Disposable implements ISessionDraftsSe
 	}
 
 	updateSavedDraft(composer: SessionDraftComposer): void {
-		if (!this.enabled.get() || composer.isSending || composer.isScheduling || composer.isRestoring || composer.preview.get() || this.current?.composer !== composer || !hasSessionDraftContent(composer.input) || !this.getDraftRevision(composer)) {
+		if (
+			!this.enabled.get() ||
+			composer.isSending ||
+			composer.isScheduling ||
+			composer.isRestoring ||
+			composer.preview.get() ||
+			this.current?.composer !== composer ||
+			!hasSessionDraftContent(composer.input) ||
+			!this.getDraftRevision(composer)
+		) {
 			return;
 		}
 		this.liveDraft.set({ id: composer.id, input: composer.input, target: composer.target }, undefined);
@@ -450,7 +521,17 @@ export class SessionDraftsService extends Disposable implements ISessionDraftsSe
 
 	private persistSavedDraft(): void {
 		const composer = this.current?.composer;
-		if (!composer || this.liveDraft.get()?.id !== composer.id || !this.enabled.get() || composer.isSending || composer.isScheduling || composer.isRestoring || composer.preview.get() || !hasSessionDraftContent(composer.input) || !this.getDraftRevision(composer)) {
+		if (
+			!composer ||
+			this.liveDraft.get()?.id !== composer.id ||
+			!this.enabled.get() ||
+			composer.isSending ||
+			composer.isScheduling ||
+			composer.isRestoring ||
+			composer.preview.get() ||
+			!hasSessionDraftContent(composer.input) ||
+			!this.getDraftRevision(composer)
+		) {
 			return;
 		}
 		try {
@@ -481,11 +562,21 @@ export class SessionDraftsService extends Disposable implements ISessionDraftsSe
 			this.stowAndClear();
 		}
 		if (this.current && (this.current.composer.isSending || hasSessionDraftContent(this.current.composer.input))) {
-			throw new Error(localize('draft.recoveryOccupied', "The schedule is cancelled and its content is retained. Open an empty New Session and choose Edit as Draft again to recover it without replacing your current input."));
+			throw new Error(
+				localize(
+					'draft.recoveryOccupied',
+					'The schedule is cancelled and its content is retained. Open an empty New Session and choose Edit as Draft again to recover it without replacing your current input.'
+				)
+			);
 		}
 		await this.sessionsService.openNewSession();
 		if (!this.current || hasSessionDraftContent(this.current.composer.input)) {
-			throw new Error(localize('draft.recoveryNotReady', "The schedule is cancelled and its content is retained. Clear the new-session input before recovering this request."));
+			throw new Error(
+				localize(
+					'draft.recoveryNotReady',
+					'The schedule is cancelled and its content is retained. Clear the new-session input before recovering this request.'
+				)
+			);
 		}
 		const now = Date.now();
 		await this.current.restore({ id: generateUuid(), revision: generateUuid(), createdAt: now, updatedAt: now, input, target });
@@ -495,11 +586,11 @@ export class SessionDraftsService extends Disposable implements ISessionDraftsSe
 		return this.queueRestore(async () => {
 			this.prepareToReplaceScheduledDraft();
 			if (this.current?.composer.isSending || this.current?.composer.isScheduling) {
-				throw new Error(localize('draft.busy', "Wait for the current request to start or finish scheduling before opening a draft."));
+				throw new Error(localize('draft.busy', 'Wait for the current request to start or finish scheduling before opening a draft.'));
 			}
 			if (this.current) {
 				if (!this.enabled.get() && !this.current.composer.preview.get() && hasSessionDraftContent(this.current.composer.input)) {
-					throw new Error(localize('draft.previewOccupied', "Open an empty New Session before previewing this scheduled request."));
+					throw new Error(localize('draft.previewOccupied', 'Open an empty New Session before previewing this scheduled request.'));
 				}
 				this.stow(this.current.composer);
 				this.clearLegacyInput(this.current.composer);
@@ -507,7 +598,7 @@ export class SessionDraftsService extends Disposable implements ISessionDraftsSe
 			await this.sessionsService.openNewSession({ preserveNavigation: true });
 			const current = this.current;
 			if (!current) {
-				throw new Error(localize('draft.noComposer', "Could not open the new-session composer."));
+				throw new Error(localize('draft.noComposer', 'Could not open the new-session composer.'));
 			}
 			current.composer.preview.set(scheduled, undefined);
 			current.composer.target = target;
@@ -526,7 +617,9 @@ export class SessionDraftsService extends Disposable implements ISessionDraftsSe
 
 	updateNavigation(composer: SessionDraftComposer): void {
 		if ((!this.opening || this.opening.isCancellationRequested) && !this.stowing && this.current?.composer === composer) {
-			this.sessionsService.setCurrentDraftId(this.enabled.get() && !composer.preview.get() && hasSessionDraftContent(composer.input) ? composer.id : undefined);
+			this.sessionsService.setCurrentDraftId(
+				this.enabled.get() && !composer.preview.get() && hasSessionDraftContent(composer.input) ? composer.id : undefined
+			);
 		}
 	}
 
@@ -586,7 +679,7 @@ export class SessionDraftsService extends Disposable implements ISessionDraftsSe
 			return false;
 		}
 		if (!this.enabled.get()) {
-			throw new Error(localize('drafts.disabled', "Saved drafts are disabled."));
+			throw new Error(localize('drafts.disabled', 'Saved drafts are disabled.'));
 		}
 		let draft = this.model.drafts.get().find(candidate => candidate.id === id);
 		if (!draft) {
@@ -594,7 +687,7 @@ export class SessionDraftsService extends Disposable implements ISessionDraftsSe
 		}
 		this.prepareToReplaceScheduledDraft();
 		if (this.current?.composer.isSending || this.current?.composer.isScheduling) {
-			throw new Error(localize('draft.busy', "Wait for the current request to start or finish scheduling before opening a draft."));
+			throw new Error(localize('draft.busy', 'Wait for the current request to start or finish scheduling before opening a draft.'));
 		}
 		if (this.current) {
 			const currentDraft = this.stow(this.current.composer, { notifyCreated: this.current.composer.id !== id });
@@ -611,7 +704,7 @@ export class SessionDraftsService extends Disposable implements ISessionDraftsSe
 		}
 		const current = this.current;
 		if (!current) {
-			throw new Error(localize('draft.noComposer', "Could not open the new-session composer."));
+			throw new Error(localize('draft.noComposer', 'Could not open the new-session composer.'));
 		}
 		current.composer.preview.set(undefined, undefined);
 		if (alreadyRestored) {
@@ -644,20 +737,30 @@ export class SessionDraftsService extends Disposable implements ISessionDraftsSe
 	private prepareToReplaceScheduledDraft(): void {
 		const composer = this.current?.composer;
 		if (composer?.preview.get() && composer.isScheduling) {
-			throw new Error(localize('scheduledDraft.saving', "Wait for the scheduled request to finish saving."));
+			throw new Error(localize('scheduledDraft.saving', 'Wait for the scheduled request to finish saving.'));
 		}
 		if (this.hasUnsavedScheduledChanges()) {
 			if (composer && !composer.preview.get()?.request.get()?.runAt) {
 				if (!this.enabled.get()) {
 					composer.preview.set(undefined, undefined);
 					composer.updateInput(composer.input);
-					throw new Error(localize('scheduledDraft.keptAsInput', "This scheduled request is no longer editable here. Your changes have been kept in New Session and can be sent as a separate request. Check Automations before sending again."));
+					throw new Error(
+						localize(
+							'scheduledDraft.keptAsInput',
+							'This scheduled request is no longer editable here. Your changes have been kept in New Session and can be sent as a separate request. Check Automations before sending again.'
+						)
+					);
 				}
 				this.save(composer.input, composer.target);
 				composer.markScheduledSaved();
 				return;
 			}
-			throw new Error(localize('scheduledDraft.unsaved', "Use the Send control to save your changes before replacing this scheduled draft, or clear its input to discard local edits. The last saved version remains scheduled."));
+			throw new Error(
+				localize(
+					'scheduledDraft.unsaved',
+					'Use the Send control to save your changes before replacing this scheduled draft, or clear its input to discard local edits. The last saved version remains scheduled.'
+				)
+			);
 		}
 	}
 
@@ -665,7 +768,14 @@ export class SessionDraftsService extends Disposable implements ISessionDraftsSe
 		if (!this.enabled.get()) {
 			return;
 		}
-		if ((await this.dialogService.confirm({ message: localize('draft.deleteConfirm', "Delete this unsent draft?"), primaryButton: localize('draft.delete', "Delete Draft") })).confirmed) {
+		if (
+			(
+				await this.dialogService.confirm({
+					message: localize('draft.deleteConfirm', 'Delete this unsent draft?'),
+					primaryButton: localize('draft.delete', 'Delete Draft')
+				})
+			).confirmed
+		) {
 			this.model.remove(id);
 			if (this.current?.composer.id === id) {
 				const composer = this.current.composer;

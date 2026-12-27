@@ -19,14 +19,15 @@ import { NullLogService } from '../../../log/common/log.js';
 import { TestConfigurationService } from '../../../configuration/test/common/testConfigurationService.js';
 import { IAddressProvider } from '../../../remote/common/remoteAgentConnection.js';
 
-
 suite('Tunnel', () => {
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 
-	function portMappingDoTest(uri: string,
+	function portMappingDoTest(
+		uri: string,
 		func: (uri: URI) => { address: string; port: number } | undefined,
 		expectedAddress?: string,
-		expectedPort?: number) {
+		expectedPort?: number
+	) {
 		const res = func(URI.parse(uri));
 		assert.strictEqual(!expectedAddress, !res);
 		assert.strictEqual(res?.address, expectedAddress);
@@ -62,7 +63,16 @@ suite('Tunnel', () => {
 			return false;
 		}
 
-		protected retainOrCreateTunnel(addressOrTunnelProvider: IAddressProvider | ITunnelProvider, remoteHost: string, remotePort: number, _localHost: string, localPort: number | undefined, elevateIfNeeded: boolean, privacy?: string, protocol?: string): Promise<RemoteTunnel | string | undefined> | undefined {
+		protected retainOrCreateTunnel(
+			addressOrTunnelProvider: IAddressProvider | ITunnelProvider,
+			remoteHost: string,
+			remotePort: number,
+			_localHost: string,
+			localPort: number | undefined,
+			elevateIfNeeded: boolean,
+			privacy?: string,
+			protocol?: string
+		): Promise<RemoteTunnel | string | undefined> | undefined {
 			const existing = this.getTunnelFromMap(remoteHost, remotePort);
 			if (existing) {
 				++existing.refcount;
@@ -86,7 +96,13 @@ suite('Tunnel', () => {
 	test('reports a tunnel that fails to be created to everything waiting for it and lets the port be forwarded again', async () => {
 		const service = createTunnelService();
 		const creation = new DeferredPromise<RemoteTunnel | string | undefined>();
-		const tunnel: RemoteTunnel = { tunnelRemoteHost: '127.0.0.1', tunnelRemotePort: 3000, localAddress: 'localhost:3000', privacy: TunnelPrivacyId.Private, dispose: async () => { } };
+		const tunnel: RemoteTunnel = {
+			tunnelRemoteHost: '127.0.0.1',
+			tunnelRemotePort: 3000,
+			localAddress: 'localhost:3000',
+			privacy: TunnelPrivacyId.Private,
+			dispose: async () => {}
+		};
 		service.creations.push(creation.p, Promise.resolve(tunnel));
 
 		const failed = service.openTunnel(addressProvider, 'localhost', 3000);
@@ -99,13 +115,16 @@ suite('Tunnel', () => {
 		const actual = { failed: await failed, joined: await joined, existing: await existing, tunnels: await tunnels, retried: await retried };
 		await service.closeTunnel('127.0.0.1', 3000);
 
-		assert.deepStrictEqual({ ...actual, retried: typeof actual.retried === 'object' ? actual.retried.localAddress : actual.retried }, {
-			failed: 'listen EADDRINUSE',
-			joined: 'listen EADDRINUSE',
-			existing: 'listen EADDRINUSE',
-			tunnels: [],
-			retried: 'localhost:3000'
-		});
+		assert.deepStrictEqual(
+			{ ...actual, retried: typeof actual.retried === 'object' ? actual.retried.localAddress : actual.retried },
+			{
+				failed: 'listen EADDRINUSE',
+				joined: 'listen EADDRINUSE',
+				existing: 'listen EADDRINUSE',
+				tunnels: [],
+				retried: 'localhost:3000'
+			}
+		);
 	});
 
 	test('closes a tunnel that the tunnel provider fails to create', async () => {

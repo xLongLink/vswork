@@ -13,7 +13,11 @@ import { TestConfigurationService } from '../../../../../platform/configuration/
 import { IEditorService } from '../../../../services/editor/common/editorService.js';
 import { ChatContentMarkdownRenderer } from '../../../../contrib/chat/browser/widget/chatContentMarkdownRenderer.js';
 import { DiffEditorPool, EditorPool } from '../../../../contrib/chat/browser/widget/chatContentParts/chatContentCodePools.js';
-import { IChatContentPartDiffData, IChatContentPartRenderContext, InlineTextModelCollection } from '../../../../contrib/chat/browser/widget/chatContentParts/chatContentParts.js';
+import {
+	IChatContentPartDiffData,
+	IChatContentPartRenderContext,
+	InlineTextModelCollection
+} from '../../../../contrib/chat/browser/widget/chatContentParts/chatContentParts.js';
 import { ChatThinkingContentPart } from '../../../../contrib/chat/browser/widget/chatContentParts/chatThinkingContentPart.js';
 import { IChatThinkingPart } from '../../../../contrib/chat/common/chatService/chatService.js';
 import { ChatConfiguration, ThinkingDisplayMode } from '../../../../contrib/chat/common/constants.js';
@@ -29,19 +33,24 @@ function renderUsedContextLabel(context: ComponentFixtureContext, hovered: boole
 		colorTheme: context.theme,
 		additionalServices: reg => {
 			registerChatFixtureServices(reg);
-			reg.defineInstance(IEditorService, new class extends mock<IEditorService>() {
-				override onDidActiveEditorChange = Event.None;
-				override async openEditor() { return undefined; }
-			}());
-		},
+			reg.defineInstance(
+				IEditorService,
+				new (class extends mock<IEditorService>() {
+					override onDidActiveEditorChange = Event.None;
+					override async openEditor() {
+						return undefined;
+					}
+				})()
+			);
+		}
 	});
 	const configurationService = instantiationService.get(IConfigurationService) as TestConfigurationService;
 	configurationService.setUserConfiguration(ChatConfiguration.ThinkingStyle, ThinkingDisplayMode.Collapsed);
 
-	const element = new class extends mock<IChatResponseViewModel>() {
+	const element = new (class extends mock<IChatResponseViewModel>() {
 		override readonly isComplete = true;
 		override readonly sessionResource = URI.parse('vscode-chat-session://fixture/session');
-	}();
+	})();
 	const renderContext: IChatContentPartRenderContext = {
 		element,
 		inlineTextModels: upcastPartial<InlineTextModelCollection>({}),
@@ -54,38 +63,31 @@ function renderUsedContextLabel(context: ComponentFixtureContext, hovered: boole
 		treeStartIndex: 0,
 		diffEditorPool: upcastPartial<DiffEditorPool>({}),
 		currentWidth: observableValue('currentWidth', 420),
-		onDidChangeVisibility: Event.None,
+		onDidChangeVisibility: Event.None
 	};
 	const content: IChatThinkingPart = {
 		kind: 'thinking',
 		id: 'fixture-thinking',
 		value: '**Read and edited several files**',
-		generatedTitle: 'Read and edited several files',
+		generatedTitle: 'Read and edited several files'
 	};
 	const markdownRenderer = instantiationService.createInstance(ChatContentMarkdownRenderer);
-	const part = disposableStore.add(instantiationService.createInstance(
-		ChatThinkingContentPart,
-		content,
-		renderContext,
-		markdownRenderer,
-		true,
-	));
+	const part = disposableStore.add(instantiationService.createInstance(ChatThinkingContentPart, content, renderContext, markdownRenderer, true));
 	const diffEmitter = disposableStore.add(new Emitter<IChatContentPartDiffData>());
-	part.appendItem(
-		() => ({ domNode: dom.$('.fixture-edit-pill') }),
-		'fixture-edits',
-		undefined,
-		undefined,
-		{ onDidChangeDiff: diffEmitter.event, diffData: undefined },
-	);
+	part.appendItem(() => ({ domNode: dom.$('.fixture-edit-pill') }), 'fixture-edits', undefined, undefined, {
+		onDidChangeDiff: diffEmitter.event,
+		diffData: undefined
+	});
 	diffEmitter.fire({
 		added: 42,
 		removed: 7,
-		resources: [{
-			resource: URI.file('/workspace/src/chat.ts'),
-			originalURI: URI.file('/snapshots/chat-before.ts'),
-			modifiedURI: URI.file('/snapshots/chat-after.ts'),
-		}],
+		resources: [
+			{
+				resource: URI.file('/workspace/src/chat.ts'),
+				originalURI: URI.file('/snapshots/chat-before.ts'),
+				modifiedURI: URI.file('/snapshots/chat-after.ts')
+			}
+		]
 	});
 	part.finalizeTitleIfDefault();
 
@@ -102,13 +104,16 @@ function renderUsedContextLabel(context: ComponentFixtureContext, hovered: boole
 	}
 }
 
-export default defineThemedFixtureGroup({ path: 'chat/' }, {
-	Normal: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		render: context => renderUsedContextLabel(context, false),
-	}),
-	DiffHovered: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		render: context => renderUsedContextLabel(context, true),
-	}),
-});
+export default defineThemedFixtureGroup(
+	{ path: 'chat/' },
+	{
+		Normal: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			render: context => renderUsedContextLabel(context, false)
+		}),
+		DiffHovered: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			render: context => renderUsedContextLabel(context, true)
+		})
+	}
+);

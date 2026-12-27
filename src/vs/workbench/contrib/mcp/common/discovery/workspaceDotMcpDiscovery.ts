@@ -11,7 +11,11 @@ import { isEqual, joinPath } from '../../../../../base/common/resources.js';
 import { ConfigurationTarget } from '../../../../../platform/configuration/common/configuration.js';
 import { IFileService } from '../../../../../platform/files/common/files.js';
 import { McpServerType } from '../../../../../platform/mcp/common/mcpPlatformTypes.js';
-import { parseWorkspaceRootMcpConfiguration, WORKSPACE_ROOT_MCP_COLLECTION_ID_PREFIX, WORKSPACE_ROOT_MCP_CONFIG_FILE } from '../../../../../platform/mcp/common/mcpWorkspaceConfiguration.js';
+import {
+	parseWorkspaceRootMcpConfiguration,
+	WORKSPACE_ROOT_MCP_COLLECTION_ID_PREFIX,
+	WORKSPACE_ROOT_MCP_CONFIG_FILE
+} from '../../../../../platform/mcp/common/mcpWorkspaceConfiguration.js';
 import { StorageScope } from '../../../../../platform/storage/common/storage.js';
 import { IWorkspaceContextService, IWorkspaceFolder } from '../../../../../platform/workspace/common/workspace.js';
 import { IRemoteAgentService } from '../../../../services/remote/common/remoteAgentService.js';
@@ -30,26 +34,28 @@ export class WorkspaceDotMcpDiscovery extends Disposable implements IMcpDiscover
 		@IFileService private readonly _fileService: IFileService,
 		@IWorkspaceContextService private readonly _workspaceContextService: IWorkspaceContextService,
 		@IMcpRegistry private readonly _mcpRegistry: IMcpRegistry,
-		@IRemoteAgentService private readonly _remoteAgentService: IRemoteAgentService,
+		@IRemoteAgentService private readonly _remoteAgentService: IRemoteAgentService
 	) {
 		super();
 	}
 
 	start(): void {
-		this._register(this._workspaceContextService.onDidChangeWorkspaceFolders(e => {
-			for (const removed of [...e.removed, ...e.changed]) {
-				this._collections.deleteAndDispose(removed.uri.toString());
-			}
-			for (const added of e.added) {
-				this._watchFolder(added);
-			}
-			for (const changed of e.changed) {
-				const current = this._workspaceContextService.getWorkspace().folders.find(folder => isEqual(folder.uri, changed.uri));
-				if (current) {
-					this._watchFolder(current);
+		this._register(
+			this._workspaceContextService.onDidChangeWorkspaceFolders(e => {
+				for (const removed of [...e.removed, ...e.changed]) {
+					this._collections.deleteAndDispose(removed.uri.toString());
 				}
-			}
-		}));
+				for (const added of e.added) {
+					this._watchFolder(added);
+				}
+				for (const changed of e.changed) {
+					const current = this._workspaceContextService.getWorkspace().folders.find(folder => isEqual(folder.uri, changed.uri));
+					if (current) {
+						this._watchFolder(current);
+					}
+				}
+			})
+		);
 
 		for (const folder of this._workspaceContextService.getWorkspace().folders) {
 			this._watchFolder(folder);
@@ -72,8 +78,8 @@ export class WorkspaceDotMcpDiscovery extends Disposable implements IMcpDiscover
 			configTarget: ConfigurationTarget.WORKSPACE_FOLDER,
 			order: McpCollectionSortOrder.WorkspaceFolder + 1,
 			presentation: {
-				origin: configFile,
-			},
+				origin: configFile
+			}
 		};
 
 		const store = new DisposableStore();
@@ -87,7 +93,9 @@ export class WorkspaceDotMcpDiscovery extends Disposable implements IMcpDiscover
 			try {
 				const contents = await this._fileService.readFile(configFile);
 				const { servers } = parseWorkspaceRootMcpConfiguration(contents.value.toString());
-				const defs = await claudeConfigToServerDefinition(collectionId, VSBuffer.fromString(JSON.stringify({ mcpServers: servers })), { defaultCwd: folder.uri });
+				const defs = await claudeConfigToServerDefinition(collectionId, VSBuffer.fromString(JSON.stringify({ mcpServers: servers })), {
+					defaultCwd: folder.uri
+				});
 				if (defs) {
 					for (const d of defs) {
 						d.roots = [folder.uri];
@@ -118,18 +126,20 @@ export class WorkspaceDotMcpDiscovery extends Disposable implements IMcpDiscover
 
 		const throttler = store.add(new RunOnceScheduler(updateFile, 500));
 		const watcher = store.add(this._fileService.createWatcher(configFile, { recursive: false, excludes: [] }));
-		store.add(watcher.onDidChange(() => {
-			updateSequence++;
-			throttler.schedule();
-		}));
+		store.add(
+			watcher.onDidChange(() => {
+				updateSequence++;
+				throttler.schedule();
+			})
+		);
 		let initialUpdate: Promise<void> | undefined;
-		const loadInitial = () => initialUpdate ??= updateFile();
+		const loadInitial = () => (initialUpdate ??= updateFile());
 		collectionRegistration.value = this._mcpRegistry.registerCollection({
 			...collection,
 			lazy: {
 				isCached: false,
-				load: loadInitial,
-			},
+				load: loadInitial
+			}
 		});
 		void loadInitial();
 

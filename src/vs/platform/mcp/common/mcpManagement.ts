@@ -204,7 +204,7 @@ export const enum McpGalleryResolveStatus {
 	/** The active registry authoritatively does not contain the server. */
 	NotFound,
 	/** Membership could not be determined (e.g. registry unreachable). */
-	Failed,
+	Failed
 }
 
 export type IMcpGalleryServerResolveResult =
@@ -350,11 +350,11 @@ export interface IMcpGalleryConfig {
 export const enum McpAutoStartValue {
 	Never = 'never',
 	OnlyNew = 'onlyNew',
-	NewAndOutdated = 'newAndOutdated',
+	NewAndOutdated = 'newAndOutdated'
 }
 
 export const enum McpAccessValue {
 	None = 'none',
 	Registry = 'registry',
-	All = 'all',
+	All = 'all'
 }

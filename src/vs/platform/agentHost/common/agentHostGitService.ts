@@ -72,7 +72,11 @@ export function getBaseBranchLabel(baseBranch: string): string {
  * default branch (no remotes, or a remote without a `HEAD`), `fallbackBranch` resolved the way git does, or its name when it names
  * no branch yet (an unborn branch), which readers resolve the same way.
  */
-export async function resolveDefaultBaseBranchRef(gitService: IAgentHostGitService, repositoryRoot: URI, fallbackBranch: string | undefined): Promise<string | undefined> {
+export async function resolveDefaultBaseBranchRef(
+	gitService: IAgentHostGitService,
+	repositoryRoot: URI,
+	fallbackBranch: string | undefined
+): Promise<string | undefined> {
 	const defaultBranch = await gitService.getDefaultBranch2(repositoryRoot);
 	if (defaultBranch?.kind === GitRefType.Head) {
 		return defaultBranch.upstream?.ref ?? defaultBranch.ref;
@@ -196,7 +200,7 @@ class PrimaryWorktreeRootResolver {
 	private readonly _roots = new LRUCache<string, URI>(100);
 	private readonly _sequencer = new Sequencer();
 
-	constructor(private readonly _gitService: IAgentHostGitService) { }
+	constructor(private readonly _gitService: IAgentHostGitService) {}
 
 	async resolve(checkoutRoot: URI): Promise<URI | undefined> {
 		const key = checkoutRoot.toString();
@@ -364,7 +368,14 @@ export interface IAgentHostGitService {
 	 * `node_modules` is copied as one recursive unit, so its files all land in
 	 * a single step.
 	 */
-	copyWorktreeIncludeFiles(repositoryRoot: URI, worktree: URI, patterns: readonly string[], sessionId: string, onProgress?: (progress: IWorktreeFileProgress) => void, excludedFolders?: readonly string[]): Promise<void>;
+	copyWorktreeIncludeFiles(
+		repositoryRoot: URI,
+		worktree: URI,
+		patterns: readonly string[],
+		sessionId: string,
+		onProgress?: (progress: IWorktreeFileProgress) => void,
+		excludedFolders?: readonly string[]
+	): Promise<void>;
 	/**
 	 * Symlinks git-ignored folders matching `patterns` from `repositoryRoot`
 	 * into the worktree. `patterns` use `.gitignore` syntax and are matched by
@@ -393,7 +404,11 @@ export interface IAgentHostGitService {
 	 * Creates a new branch and optionally checks it out while preserving the working tree. The branch starts at
 	 * `startPoint`, or at `HEAD` without one; with `track`, it tracks `startPoint`, a remote-tracking branch.
 	 */
-	createBranch(workingDirectory: URI, branchName: string, options?: { readonly checkout?: boolean; readonly startPoint?: string; readonly track?: boolean }): Promise<void>;
+	createBranch(
+		workingDirectory: URI,
+		branchName: string,
+		options?: { readonly checkout?: boolean; readonly startPoint?: string; readonly track?: boolean }
+	): Promise<void>;
 	/** Checks out an existing local branch, throwing {@link CheckoutBlockedByLocalChangesError} when local changes would be overwritten. */
 	checkout(workingDirectory: URI, treeish: string): Promise<void>;
 	/**
@@ -577,7 +592,13 @@ export interface IAgentHostGitService {
 	 * and returns its OID. Does NOT update any ref. `useInternalIdentity`
 	 * avoids requiring user Git identity for VS Code-owned commits.
 	 */
-	commitTree(repositoryRoot: URI, treeOid: string, parentOid: string | undefined, message: string, options?: { readonly useInternalIdentity?: boolean }): Promise<string | undefined>;
+	commitTree(
+		repositoryRoot: URI,
+		treeOid: string,
+		parentOid: string | undefined,
+		message: string,
+		options?: { readonly useInternalIdentity?: boolean }
+	): Promise<string | undefined>;
 
 	/**
 	 * Updates a ref to point at `newOid`. Creates the ref if missing.
@@ -610,7 +631,11 @@ export interface IAgentHostGitService {
 	 * array when none match. Set `throwOnError` to distinguish a failed lookup
 	 * from an empty result.
 	 */
-	listRefNamesWithOids(repositoryRoot: URI, pattern: string, options?: { readonly throwOnError?: boolean }): Promise<Array<{ readonly ref: string; readonly oid: string }>>;
+	listRefNamesWithOids(
+		repositoryRoot: URI,
+		pattern: string,
+		options?: { readonly throwOnError?: boolean }
+	): Promise<Array<{ readonly ref: string; readonly oid: string }>>;
 
 	/**
 	 * Builds a new tree from `baseTreeOid` in which the single repo-relative
@@ -647,11 +672,17 @@ export interface IAgentHostGitService {
 	 * checkpoint refs when they are available — that path captures
 	 * terminal-tool edits the FileEditTracker pipeline misses.
 	 */
-	computeFileDiffsBetweenRefs(workingDirectory: URI, options: { readonly sessionUri: string; readonly fromRef: string; readonly toRef: string }): Promise<readonly ISessionFileDiff[] | undefined>;
+	computeFileDiffsBetweenRefs(
+		workingDirectory: URI,
+		options: { readonly sessionUri: string; readonly fromRef: string; readonly toRef: string }
+	): Promise<readonly ISessionFileDiff[] | undefined>;
 	/** Reads bounded facts needed before computing an expensive branch diff. */
 	getBranchDiffSafetyInfo(workingDirectory: URI, baselineCommit: string): Promise<IBranchDiffSafetyInfo | undefined>;
 	/** Computes a unified patch for paths between immutable tree-ish values. */
-	getDiffPatchBetweenRefs(workingDirectory: URI, options: { readonly fromRef: string; readonly toRef: string; readonly paths: readonly string[]; readonly maxBuffer: number }): Promise<IDiffPatchResult | undefined>;
+	getDiffPatchBetweenRefs(
+		workingDirectory: URI,
+		options: { readonly fromRef: string; readonly toRef: string; readonly paths: readonly string[]; readonly maxBuffer: number }
+	): Promise<IDiffPatchResult | undefined>;
 }
 
 function getBranchPriority(branch: string, currentBranch: string | undefined, defaultBranch: string | undefined): number {
@@ -676,10 +707,12 @@ export function parseUpstreamBranchName(upstreamBranchName: string | undefined):
 	}
 	return {
 		remote: upstreamBranchName.substring(0, separatorIndex),
-		branch: upstreamBranchName.substring(separatorIndex + 1),
+		branch: upstreamBranchName.substring(separatorIndex + 1)
 	};
 }
 
 export function getBranchCompletions(branches: readonly string[], options?: { readonly currentBranch?: string; readonly defaultBranch?: string }): string[] {
-	return [...branches].sort((a, b) => getBranchPriority(a, options?.currentBranch, options?.defaultBranch) - getBranchPriority(b, options?.currentBranch, options?.defaultBranch));
+	return [...branches].sort(
+		(a, b) => getBranchPriority(a, options?.currentBranch, options?.defaultBranch) - getBranchPriority(b, options?.currentBranch, options?.defaultBranch)
+	);
 }

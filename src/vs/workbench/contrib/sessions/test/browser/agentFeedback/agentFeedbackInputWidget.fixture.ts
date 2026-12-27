@@ -19,7 +19,14 @@ import { MockContextKeyService } from '../../../../../../platform/keybinding/tes
 import { AgentFeedbackEditorInputContribution, AgentFeedbackInputWidget } from '../../../browser/agentFeedback/agentFeedbackEditorInputContribution.js';
 import { IAgentFeedbackService } from '../../../browser/agentFeedback.js';
 import { ISession, ISessionFileChange } from '../../../../../services/sessions/common/session.js';
-import { ComponentFixtureContext, createEditorServices, createTextModel, defineComponentFixture, defineThemedFixtureGroup, registerWorkbenchServices } from '../../../../../test/browser/componentFixtures/fixtureUtils.js';
+import {
+	ComponentFixtureContext,
+	createEditorServices,
+	createTextModel,
+	defineComponentFixture,
+	defineThemedFixtureGroup,
+	registerWorkbenchServices
+} from '../../../../../test/browser/componentFixtures/fixtureUtils.js';
 import '../../../../../../base/browser/ui/codicons/codiconStyles.js';
 import { ICodeReviewService } from '../../../browser/codeReviewService.js';
 import { createMockCodeReviewService } from '../../../../../test/browser/componentFixtures/sessions/mockCodeReviewService.js';
@@ -38,7 +45,7 @@ const sampleCode = [
 	'\tconst second = 2;',
 	'\tconst third = second + 1;',
 	'\treturn third;',
-	'}',
+	'}'
 ].join('\n');
 
 function ensureTokenColorMap(): void {
@@ -52,7 +59,7 @@ function ensureTokenColorMap(): void {
 		Color.fromHex('#ce9178'),
 		Color.fromHex('#b5cea8'),
 		Color.fromHex('#569cd6'),
-		Color.fromHex('#dcdcaa'),
+		Color.fromHex('#dcdcaa')
 	]);
 }
 
@@ -70,14 +77,14 @@ interface IInputFixtureOptions {
  * mock that provides just those two is enough to render it on its own.
  */
 function createFakeEditor(): ICodeEditor {
-	return new class extends mock<ICodeEditor>() {
+	return new (class extends mock<ICodeEditor>() {
 		override getLayoutInfo(): EditorLayoutInfo {
 			// Only `width` and `contentLeft` are read (to clamp the input width).
 			// eslint-disable-next-line local/code-no-dangerous-type-assertions
 			return { width: 520, contentLeft: 64 } as EditorLayoutInfo;
 		}
-		override layoutOverlayWidget(): void { }
-	}();
+		override layoutOverlayWidget(): void {}
+	})();
 }
 
 /** Renders the input widget on its own — the widget's own DOM/CSS in isolation. */
@@ -116,9 +123,9 @@ function renderInputWidget(context: ComponentFixtureContext, options: IInputFixt
 
 /** A session whose feedback scopes {@link fileResource}, for the mock service. */
 function createFixtureSession(): ISession {
-	return new class extends mock<ISession>() {
+	return new (class extends mock<ISession>() {
 		override readonly resource = sessionResource;
-	}();
+	})();
 }
 
 /**
@@ -140,13 +147,15 @@ function renderInEditor(context: ComponentFixtureContext): Promise<void> {
 	ensureTokenColorMap();
 
 	const session = createFixtureSession();
-	const agentFeedbackService = new class extends mock<IAgentFeedbackService>() {
+	const agentFeedbackService = new (class extends mock<IAgentFeedbackService>() {
 		override readonly onDidChangeFeedback = Event.None;
 		override readonly onDidChangeFeedbackVisibility = Event.None;
 		override readonly onDidChangeNavigation = Event.None;
 		override readonly onDidChangeFeedbackScope = Event.None;
 		override readonly onDidRevealSessionComment = Event.None;
-		override isAgentHostSession(): boolean { return false; }
+		override isAgentHostSession(): boolean {
+			return false;
+		}
 		override getVisibleResolvedFeedbackIds(): ReadonlySet<string> {
 			return new Set();
 		}
@@ -162,14 +171,16 @@ function renderInEditor(context: ComponentFixtureContext): Promise<void> {
 		override getFeedback() {
 			return [];
 		}
-	}();
+	})();
 
 	// The contribution only offers the input when chat is enabled. The fixtures'
 	// default MockContextKeyService reports every rule as unmatched, so provide a
 	// variant that reports the chat-enabled gate as satisfied.
-	const contextKeyService = new class extends MockContextKeyService {
-		override contextMatchesRules(): boolean { return true; }
-	}();
+	const contextKeyService = new (class extends MockContextKeyService {
+		override contextMatchesRules(): boolean {
+			return true;
+		}
+	})();
 
 	const instantiationService = createEditorServices(scopedDisposables, {
 		colorTheme: context.theme,
@@ -178,23 +189,25 @@ function renderInEditor(context: ComponentFixtureContext): Promise<void> {
 			reg.defineInstance(IAgentFeedbackService, agentFeedbackService);
 			reg.defineInstance(ICodeReviewService, createMockCodeReviewService());
 			reg.defineInstance(IContextKeyService, contextKeyService);
-		},
+		}
 	});
 
 	const model = scopedDisposables.add(createTextModel(instantiationService, sampleCode, fileResource, 'typescript'));
-	const editor = scopedDisposables.add(instantiationService.createInstance(
-		CodeEditorWidget,
-		context.container,
-		{
-			automaticLayout: false,
-			lineNumbers: 'on',
-			minimap: { enabled: false },
-			scrollBeyondLastLine: false,
-			fontSize: 13,
-			lineHeight: 20,
-		},
-		{ contributions: [] },
-	));
+	const editor = scopedDisposables.add(
+		instantiationService.createInstance(
+			CodeEditorWidget,
+			context.container,
+			{
+				automaticLayout: false,
+				lineNumbers: 'on',
+				minimap: { enabled: false },
+				scrollBeyondLastLine: false,
+				fontSize: 13,
+				lineHeight: 20
+			},
+			{ contributions: [] }
+		)
+	);
 	editor.setModel(model);
 	// Lay out synchronously so the contribution positions/sizes the widget
 	// against real geometry (automaticLayout would settle asynchronously, after
@@ -222,31 +235,35 @@ function renderInEditor(context: ComponentFixtureContext): Promise<void> {
 	});
 }
 
-export default defineThemedFixtureGroup({ path: 'sessions/agentFeedback/' }, {
-	Empty: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		render: context => renderInputWidget(context, {}),
-	}),
-
-	AddComment: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		render: context => renderInputWidget(context, { placeholder: 'Add Comment' }),
-	}),
-
-	WithText: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		render: context => renderInputWidget(context, { text: 'Prefer a clearer variable name on this line.' }),
-	}),
-
-	MultilineText: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		render: context => renderInputWidget(context, {
-			text: 'This branch needs a stronger explanation.\nAlso consider extracting it into a helper so the intent is explicit.',
+export default defineThemedFixtureGroup(
+	{ path: 'sessions/agentFeedback/' },
+	{
+		Empty: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			render: context => renderInputWidget(context, {})
 		}),
-	}),
 
-	InEditor: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		render: context => renderInEditor(context),
-	}),
-});
+		AddComment: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			render: context => renderInputWidget(context, { placeholder: 'Add Comment' })
+		}),
+
+		WithText: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			render: context => renderInputWidget(context, { text: 'Prefer a clearer variable name on this line.' })
+		}),
+
+		MultilineText: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			render: context =>
+				renderInputWidget(context, {
+					text: 'This branch needs a stronger explanation.\nAlso consider extracting it into a helper so the intent is explicit.'
+				})
+		}),
+
+		InEditor: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			render: context => renderInEditor(context)
+		})
+	}
+);

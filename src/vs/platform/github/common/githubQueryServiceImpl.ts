@@ -30,9 +30,20 @@ import {
 	GitHubRepositoryResource,
 	GitHubRepositorySubscription,
 	GitHubResourcePriority,
-	GitHubResourceSubscriptionOptions,
+	GitHubResourceSubscriptionOptions
 } from './githubQueryService.js';
-import { arrayProperty, asObject, idProperty, nullableStringProperty, numberProperty, objectProperty, optionalObjectProperty, requiredNumber, requiredString, stringProperty } from './githubResponse.js';
+import {
+	arrayProperty,
+	asObject,
+	idProperty,
+	nullableStringProperty,
+	numberProperty,
+	objectProperty,
+	optionalObjectProperty,
+	requiredNumber,
+	requiredString,
+	stringProperty
+} from './githubResponse.js';
 import { GitHubGraphQLError, GitHubRequestError, IGitHubTransport } from './githubTransport.js';
 import { IGitHubEndpointProvider } from './githubTypes.js';
 import { PullRequestScheduler } from './pullRequestScheduler.js';
@@ -54,7 +65,7 @@ const defaultPollingPolicy: GitHubEntityPollingPolicy = {
 	visible: 60_000,
 	background: 300_000,
 	failureBackoff: { immediateRetries: 0, base: 60_000, maximum: 900_000, jitter: 5_000 },
-	jitter: 5_000,
+	jitter: 5_000
 };
 
 const maximumHydrationBatchSize = 25;
@@ -89,7 +100,6 @@ interface IEntityOperation {
 }
 
 class EntityEntry<TRef extends EntityRef, TValue extends EntityValue> {
-
 	readonly state: ISettableObservable<FragmentState<TValue>>;
 	readonly resource: GitHubRepositoryResource | GitHubIssueResource | GitHubCommitResource;
 	readonly subscriptions = new Set<EntitySubscription<TRef, TValue>>();
@@ -104,42 +114,48 @@ class EntityEntry<TRef extends EntityRef, TValue extends EntityValue> {
 	constructor(
 		readonly id: number,
 		readonly kind: EntityKind,
-		ref: TRef,
+		ref: TRef
 	) {
 		this.ref = ref;
 		this.state = observableValue(this, { status: 'missing', complete: false });
-		this.resource = kind === 'repository'
-			? new RepositoryResourceImpl(this as EntityEntry<GitHubRepositoryRef, GitHubRepository>)
-			: kind === 'issue'
-				? new IssueResourceImpl(this as EntityEntry<GitHubIssueRef, GitHubIssue>)
-				: new CommitResourceImpl(this as EntityEntry<GitHubCommitRef, GitHubCommit>);
+		this.resource =
+			kind === 'repository'
+				? new RepositoryResourceImpl(this as EntityEntry<GitHubRepositoryRef, GitHubRepository>)
+				: kind === 'issue'
+					? new IssueResourceImpl(this as EntityEntry<GitHubIssueRef, GitHubIssue>)
+					: new CommitResourceImpl(this as EntityEntry<GitHubCommitRef, GitHubCommit>);
 	}
 
 	setLoading(attemptedAt: string): void {
-		this.state.set({
-			...this.state.get(),
-			status: 'loading',
-			complete: false,
-			attemptedAt,
-			error: undefined,
-		}, undefined);
+		this.state.set(
+			{
+				...this.state.get(),
+				status: 'loading',
+				complete: false,
+				attemptedAt,
+				error: undefined
+			},
+			undefined
+		);
 	}
 
 	setError(error: NonNullable<FragmentState<TValue>['error']>): void {
-		this.state.set({
-			...this.state.get(),
-			status: 'error',
-			complete: false,
-			error,
-		}, undefined);
+		this.state.set(
+			{
+				...this.state.get(),
+				status: 'error',
+				complete: false,
+				error
+			},
+			undefined
+		);
 	}
 
 	ref: TRef;
 }
 
 class RepositoryResourceImpl implements GitHubRepositoryResource {
-
-	constructor(private readonly _entry: EntityEntry<GitHubRepositoryRef, GitHubRepository>) { }
+	constructor(private readonly _entry: EntityEntry<GitHubRepositoryRef, GitHubRepository>) {}
 
 	get ref(): GitHubRepositoryRef {
 		return this._entry.ref;
@@ -151,8 +167,7 @@ class RepositoryResourceImpl implements GitHubRepositoryResource {
 }
 
 class IssueResourceImpl implements GitHubIssueResource {
-
-	constructor(private readonly _entry: EntityEntry<GitHubIssueRef, GitHubIssue>) { }
+	constructor(private readonly _entry: EntityEntry<GitHubIssueRef, GitHubIssue>) {}
 
 	get ref(): GitHubIssueRef {
 		return this._entry.ref;
@@ -164,8 +179,7 @@ class IssueResourceImpl implements GitHubIssueResource {
 }
 
 class CommitResourceImpl implements GitHubCommitResource {
-
-	constructor(private readonly _entry: EntityEntry<GitHubCommitRef, GitHubCommit>) { }
+	constructor(private readonly _entry: EntityEntry<GitHubCommitRef, GitHubCommit>) {}
 
 	get ref(): GitHubCommitRef {
 		return this._entry.ref;
@@ -177,14 +191,13 @@ class CommitResourceImpl implements GitHubCommitResource {
 }
 
 class EntitySubscription<TRef extends EntityRef, TValue extends EntityValue> {
-
 	private _disposed = false;
 
 	constructor(
 		readonly resource: TRef extends GitHubIssueRef ? GitHubIssueResource : TRef extends GitHubCommitRef ? GitHubCommitResource : GitHubRepositoryResource,
 		readonly entry: EntityEntry<TRef, TValue>,
 		private readonly _service: GitHubQueryService,
-		options: GitHubResourceSubscriptionOptions,
+		options: GitHubResourceSubscriptionOptions
 	) {
 		this.options = options;
 	}
@@ -216,7 +229,6 @@ class EntitySubscription<TRef extends EntityRef, TValue extends EntityValue> {
 }
 
 export class GitHubQueryService extends Disposable implements GitHubQueryApi {
-
 	private readonly _entriesByKey = new Map<string, EntityEntry<EntityRef, EntityValue>>();
 	private readonly _entries = new Set<EntityEntry<EntityRef, EntityValue>>();
 	private readonly _dormant = new Map<number, EntityEntry<EntityRef, EntityValue>>();
@@ -232,7 +244,7 @@ export class GitHubQueryService extends Disposable implements GitHubQueryApi {
 		private readonly _transport: IGitHubTransport,
 		private readonly _endpoint: IGitHubEndpointProvider,
 		private readonly _capabilities: IGitHubCapabilities,
-		private readonly _logService: ILogService,
+		private readonly _logService: ILogService
 	) {
 		super();
 		this._clock = scheduler ?? systemRequestScheduler;
@@ -245,7 +257,9 @@ export class GitHubQueryService extends Disposable implements GitHubQueryApi {
 		const entry = this._getOrCreateEntity<GitHubRepositoryRef, GitHubRepository>('repository', normalized);
 		const subscription = new EntitySubscription(entry.resource as GitHubRepositoryResource, entry, this, options);
 		entry.subscriptions.add(subscription);
-		this._logService.trace(`[GitHubQueryService] Added repository subscription for ${formatEntityRef(entry.ref)} (entry ${entry.id}, subscriptions: ${entry.subscriptions.size})`);
+		this._logService.trace(
+			`[GitHubQueryService] Added repository subscription for ${formatEntityRef(entry.ref)} (entry ${entry.id}, subscriptions: ${entry.subscriptions.size})`
+		);
 		this._activateEntity(entry);
 		return subscription;
 	}
@@ -260,15 +274,19 @@ export class GitHubQueryService extends Disposable implements GitHubQueryApi {
 		if (refs.length === 0) {
 			return;
 		}
-		const resources = refs.map(item => ({
-			item,
-			entry: item.kind === 'repository'
-				? this._getOrCreateEntity<GitHubRepositoryRef, GitHubRepository>('repository', normalizeRepositoryRef(item.ref))
-				: this._getOrCreateEntity<GitHubIssueRef, GitHubIssue>('issue', normalizeIssueRef(item.ref)),
-		})).filter(resource => {
-			const status = resource.entry.state.get().status;
-			return status !== 'ready' && status !== 'loading';
-		}).map(resource => ({ ...resource, generation: ++resource.entry.generation }));
+		const resources = refs
+			.map(item => ({
+				item,
+				entry:
+					item.kind === 'repository'
+						? this._getOrCreateEntity<GitHubRepositoryRef, GitHubRepository>('repository', normalizeRepositoryRef(item.ref))
+						: this._getOrCreateEntity<GitHubIssueRef, GitHubIssue>('issue', normalizeIssueRef(item.ref))
+			}))
+			.filter(resource => {
+				const status = resource.entry.state.get().status;
+				return status !== 'ready' && status !== 'loading';
+			})
+			.map(resource => ({ ...resource, generation: ++resource.entry.generation }));
 		if (resources.length === 0) {
 			return;
 		}
@@ -296,7 +314,9 @@ export class GitHubQueryService extends Disposable implements GitHubQueryApi {
 			} else {
 				definitions.push(`$number${index}: Int!`);
 				variables[`number${index}`] = item.ref.number;
-				selections.push(`r${index}: repository(owner: $owner${index}, name: $repo${index}) { issue(number: $number${index}) { ${issueHydrationFields} } }`);
+				selections.push(
+					`r${index}: repository(owner: $owner${index}, name: $repo${index}) { issue(number: $number${index}) { ${issueHydrationFields} } }`
+				);
 			}
 		}
 		const query = `query HydrateGitHubResources(${definitions.join(', ')}) { ${selections.join('\n')} rateLimit { limit remaining used resetAt } }`;
@@ -327,7 +347,7 @@ export class GitHubQueryService extends Disposable implements GitHubQueryApi {
 						variables,
 						combinedToken,
 						'interactive',
-						{ caller: 'github.query' },
+						{ caller: 'github.query' }
 					);
 					throwGraphQLErrors(response.errors);
 					responseData = response.data;
@@ -407,12 +427,15 @@ export class GitHubQueryService extends Disposable implements GitHubQueryApi {
 	}
 
 	private _handleHydrationError(entry: EntityEntry<EntityRef, EntityValue>, error: unknown): void {
-		entry.state.set({
-			...entry.state.get(),
-			status: 'error',
-			complete: false,
-			error: toFragmentError(error),
-		}, undefined);
+		entry.state.set(
+			{
+				...entry.state.get(),
+				status: 'error',
+				complete: false,
+				error: toFragmentError(error)
+			},
+			undefined
+		);
 		if (entry.subscriptions.size > 0) {
 			this._scheduleEntity(entry, this._clock.now());
 		} else {
@@ -421,12 +444,15 @@ export class GitHubQueryService extends Disposable implements GitHubQueryApi {
 	}
 
 	private _handleMissingHydrationResult(entry: EntityEntry<EntityRef, EntityValue>): void {
-		entry.state.set({
-			...entry.state.get(),
-			status: 'error',
-			complete: false,
-			error: { kind: 'notFound', message: 'GitHub resource was not found' },
-		}, undefined);
+		entry.state.set(
+			{
+				...entry.state.get(),
+				status: 'error',
+				complete: false,
+				error: { kind: 'notFound', message: 'GitHub resource was not found' }
+			},
+			undefined
+		);
 		if (entry.subscriptions.size === 0) {
 			this._makeEntityDormant(entry);
 		}
@@ -437,7 +463,9 @@ export class GitHubQueryService extends Disposable implements GitHubQueryApi {
 		const entry = this._getOrCreateEntity<GitHubIssueRef, GitHubIssue>('issue', normalized);
 		const subscription = new EntitySubscription(entry.resource as GitHubIssueResource, entry, this, options);
 		entry.subscriptions.add(subscription);
-		this._logService.trace(`[GitHubQueryService] Added issue subscription for ${formatEntityRef(entry.ref)} (entry ${entry.id}, subscriptions: ${entry.subscriptions.size})`);
+		this._logService.trace(
+			`[GitHubQueryService] Added issue subscription for ${formatEntityRef(entry.ref)} (entry ${entry.id}, subscriptions: ${entry.subscriptions.size})`
+		);
 		this._activateEntity(entry);
 		return subscription;
 	}
@@ -447,7 +475,9 @@ export class GitHubQueryService extends Disposable implements GitHubQueryApi {
 		const entry = this._getOrCreateEntity<GitHubCommitRef, GitHubCommit>('commit', normalized);
 		const subscription = new EntitySubscription(entry.resource as GitHubCommitResource, entry, this, options);
 		entry.subscriptions.add(subscription);
-		this._logService.trace(`[GitHubQueryService] Added commit subscription for ${formatEntityRef(entry.ref)} (entry ${entry.id}, subscriptions: ${entry.subscriptions.size})`);
+		this._logService.trace(
+			`[GitHubQueryService] Added commit subscription for ${formatEntityRef(entry.ref)} (entry ${entry.id}, subscriptions: ${entry.subscriptions.size})`
+		);
 		this._activateEntity(entry);
 		return subscription;
 	}
@@ -479,7 +509,7 @@ export class GitHubQueryService extends Disposable implements GitHubQueryApi {
 				if (entry.operation === operation) {
 					entry.operation = undefined;
 				}
-			}),
+			})
 		};
 		entry.operation = operation;
 		await raceCancellationError(operation.promise, token);
@@ -544,10 +574,12 @@ export class GitHubQueryService extends Disposable implements GitHubQueryApi {
 			resumed = true;
 		}
 		const state = entry.state.get();
-		if (state.status === 'missing'
-			|| state.status === 'stale'
-			|| state.status === 'error'
-			|| resumed && entry.operation === undefined && state.status !== 'ready') {
+		if (
+			state.status === 'missing' ||
+			state.status === 'stale' ||
+			state.status === 'error' ||
+			(resumed && entry.operation === undefined && state.status !== 'ready')
+		) {
 			this._scheduleEntity(entry, this._clock.now());
 		} else if (resumed && this._shouldPollEntity(entry)) {
 			this._scheduleEntity(entry, this._clock.now() + this._pollDelay(entry));
@@ -556,13 +588,16 @@ export class GitHubQueryService extends Disposable implements GitHubQueryApi {
 
 	private async _runEntityFetch(entry: EntityEntry<EntityRef, EntityValue>, controller: CancellationTokenSource): Promise<void> {
 		const previous = entry.state.get();
-		entry.state.set({
-			...previous,
-			status: 'loading',
-			complete: false,
-			attemptedAt: new Date(this._clock.now()).toISOString(),
-			error: undefined,
-		}, undefined);
+		entry.state.set(
+			{
+				...previous,
+				status: 'loading',
+				complete: false,
+				attemptedAt: new Date(this._clock.now()).toISOString(),
+				error: undefined
+			},
+			undefined
+		);
 		let credential: GitHubCredential | undefined;
 		const startedAt = this._clock.now();
 		this._logService.trace(`[GitHubQueryService] Refreshing ${entry.kind} ${formatEntityRef(entry.ref)} (entry ${entry.id})`);
@@ -572,41 +607,48 @@ export class GitHubQueryService extends Disposable implements GitHubQueryApi {
 			if (!sameAccount(entry.ref, credential)) {
 				throw new GitHubRequestError('GitHub resource account does not match the current credential', 'authentication');
 			}
-			const route = entry.kind === 'repository'
-				? ''
-				: entry.kind === 'issue'
-					? `issues/${(entry.ref as GitHubIssueRef).number}`
-					: `commits/${encodeURIComponent((entry.ref as GitHubCommitRef).sha)}`;
+			const route =
+				entry.kind === 'repository'
+					? ''
+					: entry.kind === 'issue'
+						? `issues/${(entry.ref as GitHubIssueRef).number}`
+						: `commits/${encodeURIComponent((entry.ref as GitHubCommitRef).sha)}`;
 			const cancellationToken = CancellationToken.any([controller.token, credential.cancellationToken], lifetime);
 			if (entry.operation?.controller === controller) {
 				entry.operation.requestToken = cancellationToken;
 			}
-			const response = await this._transport.rest<unknown>(credential.account, credential.token, {
-				caller: 'github.query',
-				method: 'GET',
-				url: this._restUrl(entry.ref, route),
-				etag: true,
-				priority: toRequestPriority(this._effectivePriority(entry)),
-			}, cancellationToken);
+			const response = await this._transport.rest<unknown>(
+				credential.account,
+				credential.token,
+				{
+					caller: 'github.query',
+					method: 'GET',
+					url: this._restUrl(entry.ref, route),
+					etag: true,
+					priority: toRequestPriority(this._effectivePriority(entry))
+				},
+				cancellationToken
+			);
 			if (entry.disposed || controller.token.isCancellationRequested || entry.subscriptions.size === 0) {
 				return;
 			}
-			const value = entry.kind === 'repository'
-				? toRepository(response.data)
-				: entry.kind === 'issue'
-					? toIssue(response.data)
-					: toCommit(response.data);
-			entry.state.set({
-				value,
-				status: 'ready',
-				complete: true,
-				observedAt: new Date(this._clock.now()).toISOString(),
-				attemptedAt: new Date(this._clock.now()).toISOString(),
-			}, undefined);
+			const value = entry.kind === 'repository' ? toRepository(response.data) : entry.kind === 'issue' ? toIssue(response.data) : toCommit(response.data);
+			entry.state.set(
+				{
+					value,
+					status: 'ready',
+					complete: true,
+					observedAt: new Date(this._clock.now()).toISOString(),
+					attemptedAt: new Date(this._clock.now()).toISOString()
+				},
+				undefined
+			);
 			if (entry.kind === 'repository') {
 				this._canonicalizeRepository(entry as EntityEntry<GitHubRepositoryRef, GitHubRepository>, value as GitHubRepository);
 			}
-			this._logService.trace(`[GitHubQueryService] Refreshed ${entry.kind} ${formatEntityRef(entry.ref)} in ${this._clock.now() - startedAt}ms (entry ${entry.id})`);
+			this._logService.trace(
+				`[GitHubQueryService] Refreshed ${entry.kind} ${formatEntityRef(entry.ref)} in ${this._clock.now() - startedAt}ms (entry ${entry.id})`
+			);
 			entry.failureCount = 0;
 			if (this._shouldPollEntity(entry)) {
 				this._scheduleEntity(entry, this._clock.now() + this._pollDelay(entry) + this._clock.jitter(this._policy.jitter));
@@ -620,18 +662,23 @@ export class GitHubQueryService extends Disposable implements GitHubQueryApi {
 					this._scheduleEntity(entry, this._clock.now());
 					throw error;
 				}
-				entry.state.set({
-					...previous,
-					status: 'error',
-					complete: false,
-					attemptedAt: new Date(this._clock.now()).toISOString(),
-					error: toFragmentError(error),
-				}, undefined);
+				entry.state.set(
+					{
+						...previous,
+						status: 'error',
+						complete: false,
+						attemptedAt: new Date(this._clock.now()).toISOString(),
+						error: toFragmentError(error)
+					},
+					undefined
+				);
 				if (!(error instanceof GitHubRequestError) || error.kind !== 'authentication') {
 					this._scheduleAfterFailure(entry);
 				}
 			}
-			this._logService.debug(`[GitHubQueryService] Refresh ${entry.kind} ${formatEntityRef(entry.ref)} ${controller.token.isCancellationRequested ? 'cancelled' : 'failed'} after ${this._clock.now() - startedAt}ms (${queryErrorKind(error)})`);
+			this._logService.debug(
+				`[GitHubQueryService] Refresh ${entry.kind} ${formatEntityRef(entry.ref)} ${controller.token.isCancellationRequested ? 'cancelled' : 'failed'} after ${this._clock.now() - startedAt}ms (${queryErrorKind(error)})`
+			);
 			throw error;
 		} finally {
 			lifetime.dispose();
@@ -648,7 +695,9 @@ export class GitHubQueryService extends Disposable implements GitHubQueryApi {
 		if (!this._entriesByKey.has(alias)) {
 			this._entriesByKey.set(alias, entry as EntityEntry<EntityRef, EntityValue>);
 			entry.keys.add(alias);
-			this._logService.debug(`[GitHubQueryService] Canonicalized repository ${formatEntityRef(entry.ref)} (entry ${entry.id}, aliases: ${entry.keys.size})`);
+			this._logService.debug(
+				`[GitHubQueryService] Canonicalized repository ${formatEntityRef(entry.ref)} (entry ${entry.id}, aliases: ${entry.keys.size})`
+			);
 		}
 	}
 
@@ -662,12 +711,15 @@ export class GitHubQueryService extends Disposable implements GitHubQueryApi {
 					if (event.reason === 'reauthorization' && current.status !== 'error') {
 						continue;
 					}
-					entry.state.set({
-						...current,
-						status: current.value ? 'stale' : 'missing',
-						complete: false,
-						error: undefined,
-					}, undefined);
+					entry.state.set(
+						{
+							...current,
+							status: current.value ? 'stale' : 'missing',
+							complete: false,
+							error: undefined
+						},
+						undefined
+					);
 					if (entry.subscriptions.size > 0) {
 						this._scheduleEntity(entry, this._clock.now());
 					}
@@ -699,8 +751,7 @@ export class GitHubQueryService extends Disposable implements GitHubQueryApi {
 
 	private _trimDormant(): void {
 		while (this._dormant.size > this._policy.maximumDormantEntries) {
-			const oldest = [...this._dormant.values()]
-				.sort((left, right) => (left.dormantAt ?? 0) - (right.dormantAt ?? 0) || left.id - right.id)[0];
+			const oldest = [...this._dormant.values()].sort((left, right) => (left.dormantAt ?? 0) - (right.dormantAt ?? 0) || left.id - right.id)[0];
 			this._disposeEntity(oldest);
 		}
 	}
@@ -807,14 +858,11 @@ function entityKey(kind: EntityKind, ref: EntityRef): string {
 		ref.owner.toLowerCase(),
 		ref.repo.toLowerCase(),
 		hasKey(ref, { number: true }) ? ref.number : '',
-		hasKey(ref, { sha: true }) ? ref.sha.toLowerCase() : '',
+		hasKey(ref, { sha: true }) ? ref.sha.toLowerCase() : ''
 	].join('\x00');
 }
 
-function sameAccount(
-	ref: AccountHandle,
-	credential: { readonly account: { readonly host: string; readonly accountId: string } },
-): boolean {
+function sameAccount(ref: AccountHandle, credential: { readonly account: { readonly host: string; readonly accountId: string } }): boolean {
 	return ref.host.toLowerCase() === credential.account.host.toLowerCase() && ref.accountId === credential.account.accountId;
 }
 
@@ -829,7 +877,7 @@ function toRepository(value: unknown): GitHubRepository {
 	return {
 		nameWithOwner: requiredString(item, 'full_name'),
 		...(language !== undefined ? { language } : {}),
-		...(stars !== undefined ? { stars } : {}),
+		...(stars !== undefined ? { stars } : {})
 	};
 }
 
@@ -839,7 +887,7 @@ function toGraphQLRepository(value: object): GitHubRepository {
 	return {
 		nameWithOwner: requiredString(value, 'nameWithOwner'),
 		...(primaryLanguage ? { language: requiredString(primaryLanguage, 'name') } : {}),
-		...(stars !== undefined ? { stars } : {}),
+		...(stars !== undefined ? { stars } : {})
 	};
 }
 
@@ -855,15 +903,16 @@ function toGraphQLIssue(value: object): GitHubIssue {
 		body: nullableStringProperty(value, 'body') ?? '',
 		url: requiredString(value, 'url'),
 		state: requiredString(value, 'state') === 'CLOSED' ? 'closed' : 'open',
-		stateReason: stateReason === 'completed' || stateReason === 'not_planned' || stateReason === 'duplicate' || stateReason === 'reopened'
-			? stateReason
-			: undefined,
+		stateReason:
+			stateReason === 'completed' || stateReason === 'not_planned' || stateReason === 'duplicate' || stateReason === 'reopened' ? stateReason : undefined,
 		author: author ? requiredActor(author) : { login: 'ghost' },
 		assignees: arrayProperty(assignees, 'nodes').filter(isObject).map(requiredActor),
-		labels: arrayProperty(labels, 'nodes').filter(isObject).map(label => requiredString(label, 'name')),
+		labels: arrayProperty(labels, 'nodes')
+			.filter(isObject)
+			.map(label => requiredString(label, 'name')),
 		createdAt: requiredString(value, 'createdAt'),
 		updatedAt: requiredString(value, 'updatedAt'),
-		closedAt: nullableStringProperty(value, 'closedAt'),
+		closedAt: nullableStringProperty(value, 'closedAt')
 	};
 }
 
@@ -895,7 +944,7 @@ function toIssue(value: unknown): GitHubIssue {
 		}),
 		createdAt: requiredString(item, 'created_at'),
 		updatedAt: requiredString(item, 'updated_at'),
-		closedAt: nullableStringProperty(item, 'closed_at'),
+		closedAt: nullableStringProperty(item, 'closed_at')
 	};
 }
 
@@ -909,7 +958,7 @@ function toCommit(value: unknown): GitHubCommit {
 		message: requiredString(commit, 'message'),
 		url: requiredString(item, 'html_url'),
 		author: author ? requiredActor(author) : { login: requiredString(commitAuthor, 'name') },
-		committedAt: requiredString(commitAuthor, 'date'),
+		committedAt: requiredString(commitAuthor, 'date')
 	};
 }
 
@@ -922,7 +971,7 @@ function throwGraphQLErrors(errors: readonly GitHubGraphQLError[]): void {
 		getGraphQLErrorKind(errors),
 		200,
 		undefined,
-		errors,
+		errors
 	);
 }
 
@@ -932,7 +981,7 @@ function isObject(value: unknown): value is object {
 
 function enumProperty<T extends string>(value: object, key: string, allowed: readonly T[]): T | undefined {
 	const property = stringProperty(value, key);
-	return property && allowed.includes(property as T) ? property as T : undefined;
+	return property && allowed.includes(property as T) ? (property as T) : undefined;
 }
 
 function requiredActor(value: object): GitHubActor {

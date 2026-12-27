@@ -31,27 +31,27 @@ export type RemoteAgentHostConnectionStatus =
 	 * `disconnected` (no connection, nothing in flight).
 	 */
 	| {
-		readonly kind: 'reconnecting';
-		/** When the next automatic attempt fires, if one is scheduled. Absent while an attempt is in flight. */
-		readonly nextAttemptAt?: number;
-	}
+			readonly kind: 'reconnecting';
+			/** When the next automatic attempt fires, if one is scheduled. Absent while an attempt is in flight. */
+			readonly nextAttemptAt?: number;
+	  }
 	| { readonly kind: 'disconnected'; readonly reason: AgentHostTransportFailureReason }
 	| {
-		readonly kind: 'incompatible';
-		/** Human-readable reason from the host (or a synthesised one when the host did not send one). */
-		readonly message: string;
-		/** Protocol versions the client offered. */
-		readonly supportedByClient: readonly string[];
-		/** Protocol versions the server reported it can speak, if available. */
-		readonly offeredByServer?: readonly string[];
-		/**
-		 * JSON-RPC method the server has advertised via `_meta` that the
-		 * client may invoke to ask the hosting CLI to upgrade the server.
-		 * Set only when the server was spawned by a VS Code CLI willing
-		 * to receive upgrade signals.
-		 */
-		readonly vscodeUpgradeMethod?: string;
-	};
+			readonly kind: 'incompatible';
+			/** Human-readable reason from the host (or a synthesised one when the host did not send one). */
+			readonly message: string;
+			/** Protocol versions the client offered. */
+			readonly supportedByClient: readonly string[];
+			/** Protocol versions the server reported it can speak, if available. */
+			readonly offeredByServer?: readonly string[];
+			/**
+			 * JSON-RPC method the server has advertised via `_meta` that the
+			 * client may invoke to ask the hosting CLI to upgrade the server.
+			 * Set only when the server was spawned by a VS Code CLI willing
+			 * to receive upgrade signals.
+			 */
+			readonly vscodeUpgradeMethod?: string;
+	  };
 
 export namespace RemoteAgentHostConnectionStatus {
 	/** Singleton "connected" status. */
@@ -62,20 +62,21 @@ export namespace RemoteAgentHostConnectionStatus {
 	export const reconnecting: RemoteAgentHostConnectionStatus = Object.freeze({ kind: 'reconnecting' });
 	/** Build a reconnecting status carrying its backoff deadline. */
 	export function reconnectingUntil(nextAttemptAt: number | undefined): RemoteAgentHostConnectionStatus {
-		return nextAttemptAt === undefined
-			? reconnecting
-			: Object.freeze({ kind: 'reconnecting', nextAttemptAt });
+		return nextAttemptAt === undefined ? reconnecting : Object.freeze({ kind: 'reconnecting', nextAttemptAt });
 	}
 	/** Singleton "disconnected" status. */
 	export const disconnected: RemoteAgentHostConnectionStatus = Object.freeze({ kind: 'disconnected', reason: AgentHostTransportFailureReason.Unknown });
 	/** Build a disconnected status with a machine-readable reason. */
 	export function disconnectedBecause(reason: AgentHostTransportFailureReason): RemoteAgentHostConnectionStatus {
-		return reason === AgentHostTransportFailureReason.Unknown
-			? disconnected
-			: Object.freeze({ kind: 'disconnected', reason });
+		return reason === AgentHostTransportFailureReason.Unknown ? disconnected : Object.freeze({ kind: 'disconnected', reason });
 	}
 	/** Build an "incompatible" status from a host-supplied message and the versions involved. */
-	export function incompatible(message: string, supportedByClient: readonly string[], offeredByServer?: readonly string[], vscodeUpgradeMethod?: string): RemoteAgentHostConnectionStatus {
+	export function incompatible(
+		message: string,
+		supportedByClient: readonly string[],
+		offeredByServer?: readonly string[],
+		vscodeUpgradeMethod?: string
+	): RemoteAgentHostConnectionStatus {
 		return Object.freeze({ kind: 'incompatible', message, supportedByClient, offeredByServer, vscodeUpgradeMethod });
 	}
 	/** Whether the connection is fully established and ready for traffic. */
@@ -132,7 +133,7 @@ export const enum RemoteAgentHostEntryType {
 	Tunnel = 'tunnel',
 	CloudSandbox = 'cloudSandbox',
 	DevContainer = 'devContainer',
-	Extension = 'extension',
+	Extension = 'extension'
 }
 
 export interface IRemoteAgentHostWebSocketConnection {
@@ -243,10 +244,10 @@ export type IRemoteAgentHostDevContainerConnection = {
 	/** VS Code SSH, tunnel, or WSL authority of the source host, absent for local containers. */
 	readonly hostAuthority?: string;
 } & (
-		| { readonly hostPath: string; readonly repository?: never; readonly environmentId?: never }
-		| { readonly repository: IDevContainerRepository; readonly hostPath?: never; readonly environmentId?: never }
-		/** A Dev Container environment, which has no source folder or repository. */
-		| {
+	| { readonly hostPath: string; readonly repository?: never; readonly environmentId?: never }
+	| { readonly repository: IDevContainerRepository; readonly hostPath?: never; readonly environmentId?: never }
+	/** A Dev Container environment, which has no source folder or repository. */
+	| {
 			readonly environmentId: string;
 			/** The volume folder that the Dev Containers extension opens the environment's container by, once known from its workspace. */
 			readonly volume?: IDevContainerVolumeFolder;
@@ -254,10 +255,17 @@ export type IRemoteAgentHostDevContainerConnection = {
 			readonly volumeOnLocalDockerEngine?: boolean;
 			readonly hostPath?: never;
 			readonly repository?: never;
-		}
-	);
+	  }
+);
 
-export type RemoteAgentHostConnection = IRemoteAgentHostWebSocketConnection | IRemoteAgentHostSSHConnection | IRemoteAgentHostWSLConnection | IRemoteAgentHostTunnelConnection | IRemoteAgentHostCloudSandboxConnection | IRemoteAgentHostDevContainerConnection | IRemoteAgentHostExtensionConnection;
+export type RemoteAgentHostConnection =
+	| IRemoteAgentHostWebSocketConnection
+	| IRemoteAgentHostSSHConnection
+	| IRemoteAgentHostWSLConnection
+	| IRemoteAgentHostTunnelConnection
+	| IRemoteAgentHostCloudSandboxConnection
+	| IRemoteAgentHostDevContainerConnection
+	| IRemoteAgentHostExtensionConnection;
 
 /** A configured remote agent host entry. WebSocket entries are persisted in {@link RemoteAgentHostsSettingId}; SSH entries are persisted in storage. */
 export interface IRemoteAgentHostEntry {
@@ -291,25 +299,24 @@ export function isRawRemoteAgentHostEntry(value: unknown): value is IRawRemoteAg
 	}
 
 	const candidate = value as Partial<Record<keyof IRawRemoteAgentHostEntry, unknown>>;
-	return typeof candidate.address === 'string'
-		&& typeof candidate.name === 'string'
-		&& (candidate.connectionToken === undefined || typeof candidate.connectionToken === 'string')
-		&& (candidate.sshConfigHost === undefined || typeof candidate.sshConfigHost === 'string')
-		&& (candidate.sshHostName === undefined || typeof candidate.sshHostName === 'string')
-		&& (candidate.sshUser === undefined || typeof candidate.sshUser === 'string')
-		&& (candidate.sshPort === undefined || typeof candidate.sshPort === 'number')
-		&& (candidate.sshServerType === undefined || candidate.sshServerType === 'editor' || candidate.sshServerType === 'standalone')
-		&& (candidate.sshInstanceId === undefined || typeof candidate.sshInstanceId === 'string')
-		&& (candidate.sshPrimary === undefined || typeof candidate.sshPrimary === 'boolean')
-		&& (candidate.sshLifecycle === undefined || candidate.sshLifecycle === 'managed' || candidate.sshLifecycle === 'external');
+	return (
+		typeof candidate.address === 'string' &&
+		typeof candidate.name === 'string' &&
+		(candidate.connectionToken === undefined || typeof candidate.connectionToken === 'string') &&
+		(candidate.sshConfigHost === undefined || typeof candidate.sshConfigHost === 'string') &&
+		(candidate.sshHostName === undefined || typeof candidate.sshHostName === 'string') &&
+		(candidate.sshUser === undefined || typeof candidate.sshUser === 'string') &&
+		(candidate.sshPort === undefined || typeof candidate.sshPort === 'number') &&
+		(candidate.sshServerType === undefined || candidate.sshServerType === 'editor' || candidate.sshServerType === 'standalone') &&
+		(candidate.sshInstanceId === undefined || typeof candidate.sshInstanceId === 'string') &&
+		(candidate.sshPrimary === undefined || typeof candidate.sshPrimary === 'boolean') &&
+		(candidate.sshLifecycle === undefined || candidate.sshLifecycle === 'managed' || candidate.sshLifecycle === 'external')
+	);
 }
 
 /** Tests whether a persisted entry uses the legacy SSH-in-settings shape. */
 export function isLegacySshRawEntry(entry: IRawRemoteAgentHostEntry): boolean {
-	return entry.sshConfigHost !== undefined
-		|| entry.sshHostName !== undefined
-		|| entry.sshUser !== undefined
-		|| entry.sshPort !== undefined;
+	return entry.sshConfigHost !== undefined || entry.sshHostName !== undefined || entry.sshUser !== undefined || entry.sshPort !== undefined;
 }
 
 /**
@@ -341,7 +348,9 @@ interface IRemoteAgentHostEntryTypeConfigBase<TConnection extends RemoteAgentHos
  * An entry type with a durable home. Narrowing a config on
  * `store !== 'runtime'` guarantees both converters are present.
  */
-export interface IPersistedEntryTypeConfig<TConnection extends RemoteAgentHostConnection = RemoteAgentHostConnection> extends IRemoteAgentHostEntryTypeConfigBase<TConnection> {
+export interface IPersistedEntryTypeConfig<
+	TConnection extends RemoteAgentHostConnection = RemoteAgentHostConnection
+> extends IRemoteAgentHostEntryTypeConfigBase<TConnection> {
 	readonly store: 'settings' | 'storage';
 	/** Serialize for persistence. */
 	toRaw(entry: IRemoteAgentHostEntry, connection: TConnection): IRawRemoteAgentHostEntry;
@@ -350,7 +359,9 @@ export interface IPersistedEntryTypeConfig<TConnection extends RemoteAgentHostCo
 }
 
 /** An entry type that lives only for the lifetime of its connection and is never written to disk. */
-interface IRuntimeEntryTypeConfig<TConnection extends RemoteAgentHostConnection = RemoteAgentHostConnection> extends IRemoteAgentHostEntryTypeConfigBase<TConnection> {
+interface IRuntimeEntryTypeConfig<
+	TConnection extends RemoteAgentHostConnection = RemoteAgentHostConnection
+> extends IRemoteAgentHostEntryTypeConfigBase<TConnection> {
 	readonly store: 'runtime';
 	readonly toRaw?: never;
 	readonly fromRaw?: never;
@@ -368,9 +379,11 @@ export const WEBSOCKET_ENTRY_TYPE_CONFIG: IPersistedEntryTypeConfig<IRemoteAgent
 	reconnect: DEFAULT_RECONNECT_POLICY,
 	address: connection => connection.address,
 	toRaw: (entry, connection) => ({
-		address: connection.address, name: entry.name, connectionToken: entry.connectionToken,
+		address: connection.address,
+		name: entry.name,
+		connectionToken: entry.connectionToken
 	}),
-	fromRaw: raw => ({ name: raw.name, connectionToken: raw.connectionToken, connection: { type: RemoteAgentHostEntryType.WebSocket, address: raw.address } }),
+	fromRaw: raw => ({ name: raw.name, connectionToken: raw.connectionToken, connection: { type: RemoteAgentHostEntryType.WebSocket, address: raw.address } })
 };
 
 export const SSH_ENTRY_TYPE_CONFIG: IPersistedEntryTypeConfig<IRemoteAgentHostSSHConnection> = {
@@ -382,12 +395,21 @@ export const SSH_ENTRY_TYPE_CONFIG: IPersistedEntryTypeConfig<IRemoteAgentHostSS
 	reconnect: DEFAULT_RECONNECT_POLICY,
 	address: connection => connection.address,
 	toRaw: (entry, connection) => ({
-		address: connection.address, name: entry.name, connectionToken: entry.connectionToken,
-		sshConfigHost: connection.sshConfigHost, sshHostName: connection.hostName, sshUser: connection.user, sshPort: connection.port,
-		sshServerType: connection.serverType, sshInstanceId: connection.instanceId, sshPrimary: connection.primary, sshLifecycle: connection.lifecycle,
+		address: connection.address,
+		name: entry.name,
+		connectionToken: entry.connectionToken,
+		sshConfigHost: connection.sshConfigHost,
+		sshHostName: connection.hostName,
+		sshUser: connection.user,
+		sshPort: connection.port,
+		sshServerType: connection.serverType,
+		sshInstanceId: connection.instanceId,
+		sshPrimary: connection.primary,
+		sshLifecycle: connection.lifecycle
 	}),
 	fromRaw: raw => ({
-		name: raw.name, connectionToken: raw.connectionToken,
+		name: raw.name,
+		connectionToken: raw.connectionToken,
 		connection: {
 			type: RemoteAgentHostEntryType.SSH,
 			address: raw.address,
@@ -398,9 +420,9 @@ export const SSH_ENTRY_TYPE_CONFIG: IPersistedEntryTypeConfig<IRemoteAgentHostSS
 			...(raw.sshServerType ? { serverType: raw.sshServerType } : undefined),
 			...(raw.sshInstanceId ? { instanceId: raw.sshInstanceId } : undefined),
 			...(raw.sshPrimary !== undefined ? { primary: raw.sshPrimary } : undefined),
-			...(raw.sshLifecycle ? { lifecycle: raw.sshLifecycle } : undefined),
-		},
-	}),
+			...(raw.sshLifecycle ? { lifecycle: raw.sshLifecycle } : undefined)
+		}
+	})
 };
 
 /** The resolved configuration target and raw remote agent host entries at that target. */
@@ -412,18 +434,20 @@ export interface IRemoteAgentHostSettings {
 /** Reads raw remote agent host settings from the configuration target that owns them. */
 export function readRemoteAgentHostSettings(configurationService: IConfigurationService): IRemoteAgentHostSettings {
 	const inspected = configurationService.inspect<IRawRemoteAgentHostEntry[]>(RemoteAgentHostsSettingId);
-	const target = inspected.userLocalValue !== undefined
-		? ConfigurationTarget.USER_LOCAL
-		: inspected.userRemoteValue !== undefined
-			? ConfigurationTarget.USER_REMOTE
-			: ConfigurationTarget.USER;
+	const target =
+		inspected.userLocalValue !== undefined
+			? ConfigurationTarget.USER_LOCAL
+			: inspected.userRemoteValue !== undefined
+				? ConfigurationTarget.USER_REMOTE
+				: ConfigurationTarget.USER;
 	return {
 		target,
-		entries: target === ConfigurationTarget.USER_LOCAL
-			? inspected.userLocalValue ?? []
-			: target === ConfigurationTarget.USER_REMOTE
-				? inspected.userRemoteValue ?? []
-				: inspected.userValue ?? [],
+		entries:
+			target === ConfigurationTarget.USER_LOCAL
+				? (inspected.userLocalValue ?? [])
+				: target === ConfigurationTarget.USER_REMOTE
+					? (inspected.userRemoteValue ?? [])
+					: (inspected.userValue ?? [])
 	};
 }
 
@@ -431,7 +455,7 @@ export function readRemoteAgentHostSettings(configurationService: IConfiguration
 export function readWebSocketRemoteAgentHostEntries(configurationService: IConfigurationService, targetOnly = false): IRemoteAgentHostEntry[] {
 	const entries = targetOnly
 		? readRemoteAgentHostSettings(configurationService).entries
-		: getGlobalConfigurationValue<IRawRemoteAgentHostEntry[]>(configurationService, RemoteAgentHostsSettingId) ?? [];
+		: (getGlobalConfigurationValue<IRawRemoteAgentHostEntry[]>(configurationService, RemoteAgentHostsSettingId) ?? []);
 	return entries
 		.filter(isRawRemoteAgentHostEntry)
 		.filter(entry => !isLegacySshRawEntry(entry))
@@ -447,39 +471,56 @@ export function readSSHRemoteAgentHostEntries(storageService: IStorageService): 
 	try {
 		const parsed: unknown = JSON.parse(raw);
 		return Array.isArray(parsed)
-			? parsed.filter(isRawRemoteAgentHostEntry).filter(isLegacySshRawEntry).map(entry => SSH_ENTRY_TYPE_CONFIG.fromRaw(entry))
+			? parsed
+					.filter(isRawRemoteAgentHostEntry)
+					.filter(isLegacySshRawEntry)
+					.map(entry => SSH_ENTRY_TYPE_CONFIG.fromRaw(entry))
 			: [];
 	} catch {
 		return [];
 	}
 }
 
-function runtimeEntryTypeConfig<TConnection extends RemoteAgentHostConnection>(type: TConnection['type'], normalizedAddress: boolean, address: (connection: TConnection) => string, reconnect: IRemoteAgentHostReconnectPolicy = DEFAULT_RECONNECT_POLICY): IRuntimeEntryTypeConfig<TConnection> {
+function runtimeEntryTypeConfig<TConnection extends RemoteAgentHostConnection>(
+	type: TConnection['type'],
+	normalizedAddress: boolean,
+	address: (connection: TConnection) => string,
+	reconnect: IRemoteAgentHostReconnectPolicy = DEFAULT_RECONNECT_POLICY
+): IRuntimeEntryTypeConfig<TConnection> {
 	return { type, store: 'runtime', dialedFromEntries: false, normalizedAddress, reconnect, address };
 }
 
 const WSL_ENTRY_TYPE_CONFIG: IRemoteAgentHostEntryTypeConfig<IRemoteAgentHostWSLConnection> = {
 	...runtimeEntryTypeConfig<IRemoteAgentHostWSLConnection>(RemoteAgentHostEntryType.WSL, true, connection => connection.address),
 	dialedFromEntries: true,
-	autoConnectGated: true,
+	autoConnectGated: true
 };
 const TUNNEL_ENTRY_TYPE_CONFIG: IRemoteAgentHostEntryTypeConfig<IRemoteAgentHostTunnelConnection> = {
 	...runtimeEntryTypeConfig<IRemoteAgentHostTunnelConnection>(RemoteAgentHostEntryType.Tunnel, false, connection => `tunnel:${connection.tunnelId}`),
 	dialedFromEntries: true,
-	autoConnectGated: true,
+	autoConnectGated: true
 };
-const CLOUD_SANDBOX_ENTRY_TYPE_CONFIG = runtimeEntryTypeConfig<IRemoteAgentHostCloudSandboxConnection>(RemoteAgentHostEntryType.CloudSandbox, true, connection => connection.address);
+const CLOUD_SANDBOX_ENTRY_TYPE_CONFIG = runtimeEntryTypeConfig<IRemoteAgentHostCloudSandboxConnection>(
+	RemoteAgentHostEntryType.CloudSandbox,
+	true,
+	connection => connection.address
+);
 // Relay failures are cheap, but a cold container can make `devcontainer up` rebuild Docker for minutes; retry slower and favor explicit recovery.
 const DEV_CONTAINER_RECONNECT_POLICY: IRemoteAgentHostReconnectPolicy = {
 	autoRestore: true,
 	initialDelayMs: 2000,
 	maxDelayMs: 60_000,
-	maxAttempts: 3,
+	maxAttempts: 3
 };
-const DEV_CONTAINER_ENTRY_TYPE_CONFIG = runtimeEntryTypeConfig<IRemoteAgentHostDevContainerConnection>(RemoteAgentHostEntryType.DevContainer, true, connection => connection.address, DEV_CONTAINER_RECONNECT_POLICY);
+const DEV_CONTAINER_ENTRY_TYPE_CONFIG = runtimeEntryTypeConfig<IRemoteAgentHostDevContainerConnection>(
+	RemoteAgentHostEntryType.DevContainer,
+	true,
+	connection => connection.address,
+	DEV_CONTAINER_RECONNECT_POLICY
+);
 const EXTENSION_ENTRY_TYPE_CONFIG: IRemoteAgentHostEntryTypeConfig<IRemoteAgentHostExtensionConnection> = {
 	...runtimeEntryTypeConfig<IRemoteAgentHostExtensionConnection>(RemoteAgentHostEntryType.Extension, true, connection => connection.address),
-	dialedFromEntries: true,
+	dialedFromEntries: true
 };
 
 const ENTRY_TYPE_CONFIGS: { readonly [K in RemoteAgentHostEntryType]: IRemoteAgentHostEntryTypeConfig<Extract<RemoteAgentHostConnection, { type: K }>> } = {
@@ -489,7 +530,7 @@ const ENTRY_TYPE_CONFIGS: { readonly [K in RemoteAgentHostEntryType]: IRemoteAge
 	[RemoteAgentHostEntryType.Tunnel]: TUNNEL_ENTRY_TYPE_CONFIG,
 	[RemoteAgentHostEntryType.CloudSandbox]: CLOUD_SANDBOX_ENTRY_TYPE_CONFIG,
 	[RemoteAgentHostEntryType.DevContainer]: DEV_CONTAINER_ENTRY_TYPE_CONFIG,
-	[RemoteAgentHostEntryType.Extension]: EXTENSION_ENTRY_TYPE_CONFIG,
+	[RemoteAgentHostEntryType.Extension]: EXTENSION_ENTRY_TYPE_CONFIG
 };
 
 /** Gets the static persistence and connection policy for an entry type. */

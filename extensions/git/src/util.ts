@@ -17,7 +17,7 @@ export const isLinux = process.platform === 'linux';
 export const isLinuxSnap = isLinux && !!process.env['SNAP'] && !!process.env['SNAP_REVISION'];
 
 export type Mutable<T> = {
-	-readonly [P in keyof T]: T[P]
+	-readonly [P in keyof T]: T[P];
 };
 
 export function log(...args: any[]): void {
@@ -74,10 +74,14 @@ export function done<T>(promise: Promise<T>): Promise<void> {
 
 export function onceEvent<T>(event: Event<T>): Event<T> {
 	return (listener: (e: T) => any, thisArgs?: any, disposables?: Disposable[]) => {
-		const result = event(e => {
-			result.dispose();
-			return listener.call(thisArgs, e);
-		}, null, disposables);
+		const result = event(
+			e => {
+				result.dispose();
+				return listener.call(thisArgs, e);
+			},
+			null,
+			disposables
+		);
 
 		return result;
 	};
@@ -86,10 +90,14 @@ export function onceEvent<T>(event: Event<T>): Event<T> {
 export function debounceEvent<T>(event: Event<T>, delay: number): Event<T> {
 	return (listener: (e: T) => any, thisArgs?: any, disposables?: Disposable[]) => {
 		let timer: NodeJS.Timeout;
-		return event(e => {
-			clearTimeout(timer);
-			timer = setTimeout(() => listener.call(thisArgs, e), delay);
-		}, null, disposables);
+		return event(
+			e => {
+				clearTimeout(timer);
+				timer = setTimeout(() => listener.call(thisArgs, e), delay);
+			},
+			null,
+			disposables
+		);
 	};
 }
 
@@ -111,8 +119,7 @@ export function once(fn: (...args: any[]) => any): (...args: any[]) => any {
 
 export function assign<T>(destination: T, ...sources: any[]): T {
 	for (const source of sources) {
-		Object.keys(source).forEach(key =>
-			(destination as Record<string, unknown>)[key] = source[key]);
+		Object.keys(source).forEach(key => ((destination as Record<string, unknown>)[key] = source[key]));
 	}
 
 	return destination;
@@ -275,11 +282,11 @@ export function detectUnicodeEncoding(buffer: Buffer): Encoding | null {
 	const b0 = buffer.readUInt8(0);
 	const b1 = buffer.readUInt8(1);
 
-	if (b0 === 0xFE && b1 === 0xFF) {
+	if (b0 === 0xfe && b1 === 0xff) {
 		return Encoding.UTF16be;
 	}
 
-	if (b0 === 0xFF && b1 === 0xFE) {
+	if (b0 === 0xff && b1 === 0xfe) {
 		return Encoding.UTF16le;
 	}
 
@@ -289,7 +296,7 @@ export function detectUnicodeEncoding(buffer: Buffer): Encoding | null {
 
 	const b2 = buffer.readUInt8(2);
 
-	if (b0 === 0xEF && b1 === 0xBB && b2 === 0xBF) {
+	if (b0 === 0xef && b1 === 0xbb && b2 === 0xbf) {
 		return Encoding.UTF8;
 	}
 
@@ -404,14 +411,14 @@ export function isDefined<T>(arg: T | null | undefined): arg is T {
  * @returns whether the provided parameter is undefined or null.
  */
 export function isUndefinedOrNull(obj: unknown): obj is undefined | null {
-	return (isUndefined(obj) || obj === null);
+	return isUndefined(obj) || obj === null;
 }
 
 /**
  * @returns whether the provided parameter is undefined.
  */
 export function isUndefined(obj: unknown): obj is undefined {
-	return (typeof obj === 'undefined');
+	return typeof obj === 'undefined';
 }
 
 interface ILimitedTaskFactory<T> {
@@ -421,7 +428,6 @@ interface ILimitedTaskFactory<T> {
 }
 
 export class Limiter<T> {
-
 	private runningPromises: number;
 	private maxDegreeOfParalellism: number;
 	private outstandingPromises: ILimitedTaskFactory<T>[];
@@ -446,7 +452,10 @@ export class Limiter<T> {
 
 			const promise = iLimitedTask.factory();
 			promise.then(iLimitedTask.c, iLimitedTask.e);
-			promise.then(() => this.consumed(), () => this.consumed());
+			promise.then(
+				() => this.consumed(),
+				() => this.consumed()
+			);
 		}
 	}
 
@@ -464,7 +473,6 @@ export class Limiter<T> {
  * all of them, including ones started while waiting, have finished.
  */
 export class PendingOperations {
-
 	private readonly pending = new Set<Promise<unknown>>();
 
 	track<T>(operation: Promise<T>): Promise<T> {
@@ -484,7 +492,6 @@ export class PendingOperations {
 type Completion<T> = { success: true; value: T } | { success: false; err: any };
 
 export class PromiseSource<T> {
-
 	private _onDidComplete = new EventEmitter<Completion<T>>();
 
 	private _promise: Promise<T> | undefined;
@@ -535,17 +542,33 @@ export namespace Versions {
 			v2 = fromString(v2);
 		}
 
-		if (v1.major > v2.major) { return 1; }
-		if (v1.major < v2.major) { return -1; }
+		if (v1.major > v2.major) {
+			return 1;
+		}
+		if (v1.major < v2.major) {
+			return -1;
+		}
 
-		if (v1.minor > v2.minor) { return 1; }
-		if (v1.minor < v2.minor) { return -1; }
+		if (v1.minor > v2.minor) {
+			return 1;
+		}
+		if (v1.minor < v2.minor) {
+			return -1;
+		}
 
-		if (v1.patch > v2.patch) { return 1; }
-		if (v1.patch < v2.patch) { return -1; }
+		if (v1.patch > v2.patch) {
+			return 1;
+		}
+		if (v1.patch < v2.patch) {
+			return -1;
+		}
 
-		if (v1.pre === undefined && v2.pre !== undefined) { return 1; }
-		if (v1.pre !== undefined && v2.pre === undefined) { return -1; }
+		if (v1.pre === undefined && v2.pre !== undefined) {
+			return 1;
+		}
+		if (v1.pre !== undefined && v2.pre === undefined) {
+			return -1;
+		}
 
 		if (v1.pre !== undefined && v2.pre !== undefined) {
 			return v1.pre.localeCompare(v2.pre) as VersionComparisonResult;
@@ -559,7 +582,7 @@ export namespace Versions {
 			major: typeof major === 'string' ? parseInt(major, 10) : major,
 			minor: typeof minor === 'string' ? parseInt(minor, 10) : minor,
 			patch: patch === undefined || patch === null ? 0 : typeof patch === 'string' ? parseInt(patch, 10) : patch,
-			pre: pre,
+			pre: pre
 		};
 	}
 
@@ -570,7 +593,10 @@ export namespace Versions {
 	}
 }
 
-export function deltaHistoryItemRefs(before: SourceControlHistoryItemRef[], after: SourceControlHistoryItemRef[]): {
+export function deltaHistoryItemRefs(
+	before: SourceControlHistoryItemRef[],
+	after: SourceControlHistoryItemRef[]
+): {
 	added: SourceControlHistoryItemRef[];
 	modified: SourceControlHistoryItemRef[];
 	removed: SourceControlHistoryItemRef[];
@@ -661,23 +687,15 @@ export function fromNow(date: number | Date, appendAgoLabel?: boolean, useFullTi
 
 		if (appendAgoLabel) {
 			if (value === 1) {
-				return useFullTimeWords
-					? l10n.t('{0} second ago', value)
-					: l10n.t('{0} sec ago', value);
+				return useFullTimeWords ? l10n.t('{0} second ago', value) : l10n.t('{0} sec ago', value);
 			} else {
-				return useFullTimeWords
-					? l10n.t('{0} seconds ago', value)
-					: l10n.t('{0} secs ago', value);
+				return useFullTimeWords ? l10n.t('{0} seconds ago', value) : l10n.t('{0} secs ago', value);
 			}
 		} else {
 			if (value === 1) {
-				return useFullTimeWords
-					? l10n.t('{0} second', value)
-					: l10n.t('{0} sec', value);
+				return useFullTimeWords ? l10n.t('{0} second', value) : l10n.t('{0} sec', value);
 			} else {
-				return useFullTimeWords
-					? l10n.t('{0} seconds', value)
-					: l10n.t('{0} secs', value);
+				return useFullTimeWords ? l10n.t('{0} seconds', value) : l10n.t('{0} secs', value);
 			}
 		}
 	}
@@ -686,23 +704,15 @@ export function fromNow(date: number | Date, appendAgoLabel?: boolean, useFullTi
 		value = Math.floor(seconds / minute);
 		if (appendAgoLabel) {
 			if (value === 1) {
-				return useFullTimeWords
-					? l10n.t('{0} minute ago', value)
-					: l10n.t('{0} min ago', value);
+				return useFullTimeWords ? l10n.t('{0} minute ago', value) : l10n.t('{0} min ago', value);
 			} else {
-				return useFullTimeWords
-					? l10n.t('{0} minutes ago', value)
-					: l10n.t('{0} mins ago', value);
+				return useFullTimeWords ? l10n.t('{0} minutes ago', value) : l10n.t('{0} mins ago', value);
 			}
 		} else {
 			if (value === 1) {
-				return useFullTimeWords
-					? l10n.t('{0} minute', value)
-					: l10n.t('{0} min', value);
+				return useFullTimeWords ? l10n.t('{0} minute', value) : l10n.t('{0} min', value);
 			} else {
-				return useFullTimeWords
-					? l10n.t('{0} minutes', value)
-					: l10n.t('{0} mins', value);
+				return useFullTimeWords ? l10n.t('{0} minutes', value) : l10n.t('{0} mins', value);
 			}
 		}
 	}
@@ -711,23 +721,15 @@ export function fromNow(date: number | Date, appendAgoLabel?: boolean, useFullTi
 		value = Math.floor(seconds / hour);
 		if (appendAgoLabel) {
 			if (value === 1) {
-				return useFullTimeWords
-					? l10n.t('{0} hour ago', value)
-					: l10n.t('{0} hr ago', value);
+				return useFullTimeWords ? l10n.t('{0} hour ago', value) : l10n.t('{0} hr ago', value);
 			} else {
-				return useFullTimeWords
-					? l10n.t('{0} hours ago', value)
-					: l10n.t('{0} hrs ago', value);
+				return useFullTimeWords ? l10n.t('{0} hours ago', value) : l10n.t('{0} hrs ago', value);
 			}
 		} else {
 			if (value === 1) {
-				return useFullTimeWords
-					? l10n.t('{0} hour', value)
-					: l10n.t('{0} hr', value);
+				return useFullTimeWords ? l10n.t('{0} hour', value) : l10n.t('{0} hr', value);
 			} else {
-				return useFullTimeWords
-					? l10n.t('{0} hours', value)
-					: l10n.t('{0} hrs', value);
+				return useFullTimeWords ? l10n.t('{0} hours', value) : l10n.t('{0} hrs', value);
 			}
 		}
 	}
@@ -735,13 +737,9 @@ export function fromNow(date: number | Date, appendAgoLabel?: boolean, useFullTi
 	if (seconds < week) {
 		value = Math.floor(seconds / day);
 		if (appendAgoLabel) {
-			return value === 1
-				? l10n.t('{0} day ago', value)
-				: l10n.t('{0} days ago', value);
+			return value === 1 ? l10n.t('{0} day ago', value) : l10n.t('{0} days ago', value);
 		} else {
-			return value === 1
-				? l10n.t('{0} day', value)
-				: l10n.t('{0} days', value);
+			return value === 1 ? l10n.t('{0} day', value) : l10n.t('{0} days', value);
 		}
 	}
 
@@ -749,23 +747,15 @@ export function fromNow(date: number | Date, appendAgoLabel?: boolean, useFullTi
 		value = Math.floor(seconds / week);
 		if (appendAgoLabel) {
 			if (value === 1) {
-				return useFullTimeWords
-					? l10n.t('{0} week ago', value)
-					: l10n.t('{0} wk ago', value);
+				return useFullTimeWords ? l10n.t('{0} week ago', value) : l10n.t('{0} wk ago', value);
 			} else {
-				return useFullTimeWords
-					? l10n.t('{0} weeks ago', value)
-					: l10n.t('{0} wks ago', value);
+				return useFullTimeWords ? l10n.t('{0} weeks ago', value) : l10n.t('{0} wks ago', value);
 			}
 		} else {
 			if (value === 1) {
-				return useFullTimeWords
-					? l10n.t('{0} week', value)
-					: l10n.t('{0} wk', value);
+				return useFullTimeWords ? l10n.t('{0} week', value) : l10n.t('{0} wk', value);
 			} else {
-				return useFullTimeWords
-					? l10n.t('{0} weeks', value)
-					: l10n.t('{0} wks', value);
+				return useFullTimeWords ? l10n.t('{0} weeks', value) : l10n.t('{0} wks', value);
 			}
 		}
 	}
@@ -774,23 +764,15 @@ export function fromNow(date: number | Date, appendAgoLabel?: boolean, useFullTi
 		value = Math.floor(seconds / month);
 		if (appendAgoLabel) {
 			if (value === 1) {
-				return useFullTimeWords
-					? l10n.t('{0} month ago', value)
-					: l10n.t('{0} mo ago', value);
+				return useFullTimeWords ? l10n.t('{0} month ago', value) : l10n.t('{0} mo ago', value);
 			} else {
-				return useFullTimeWords
-					? l10n.t('{0} months ago', value)
-					: l10n.t('{0} mos ago', value);
+				return useFullTimeWords ? l10n.t('{0} months ago', value) : l10n.t('{0} mos ago', value);
 			}
 		} else {
 			if (value === 1) {
-				return useFullTimeWords
-					? l10n.t('{0} month', value)
-					: l10n.t('{0} mo', value);
+				return useFullTimeWords ? l10n.t('{0} month', value) : l10n.t('{0} mo', value);
 			} else {
-				return useFullTimeWords
-					? l10n.t('{0} months', value)
-					: l10n.t('{0} mos', value);
+				return useFullTimeWords ? l10n.t('{0} months', value) : l10n.t('{0} mos', value);
 			}
 		}
 	}
@@ -798,23 +780,15 @@ export function fromNow(date: number | Date, appendAgoLabel?: boolean, useFullTi
 	value = Math.floor(seconds / year);
 	if (appendAgoLabel) {
 		if (value === 1) {
-			return useFullTimeWords
-				? l10n.t('{0} year ago', value)
-				: l10n.t('{0} yr ago', value);
+			return useFullTimeWords ? l10n.t('{0} year ago', value) : l10n.t('{0} yr ago', value);
 		} else {
-			return useFullTimeWords
-				? l10n.t('{0} years ago', value)
-				: l10n.t('{0} yrs ago', value);
+			return useFullTimeWords ? l10n.t('{0} years ago', value) : l10n.t('{0} yrs ago', value);
 		}
 	} else {
 		if (value === 1) {
-			return useFullTimeWords
-				? l10n.t('{0} year', value)
-				: l10n.t('{0} yr', value);
+			return useFullTimeWords ? l10n.t('{0} year', value) : l10n.t('{0} yr', value);
 		} else {
-			return useFullTimeWords
-				? l10n.t('{0} years', value)
-				: l10n.t('{0} yrs', value);
+			return useFullTimeWords ? l10n.t('{0} years', value) : l10n.t('{0} yrs', value);
 		}
 	}
 }
@@ -826,9 +800,7 @@ export function getCommitShortHash(scope: Uri, hash: string): string {
 }
 
 export function getHistoryItemDisplayName(historyItem: SourceControlHistoryItem): string {
-	return historyItem.references?.length
-		? historyItem.references[0].name
-		: historyItem.displayId ?? historyItem.id;
+	return historyItem.references?.length ? historyItem.references[0].name : (historyItem.displayId ?? historyItem.id);
 }
 
 export type DiagnosticSeverityConfig = 'error' | 'warning' | 'information' | 'hint' | 'none';

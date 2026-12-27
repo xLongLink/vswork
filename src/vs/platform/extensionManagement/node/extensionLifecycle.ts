@@ -16,7 +16,6 @@ import { ILogService } from '../../log/common/log.js';
 import { IUserDataProfilesService } from '../../userDataProfile/common/userDataProfile.js';
 
 export class ExtensionsLifecycle extends Disposable {
-
 	private processesLimiter: Limiter<void> = new Limiter(5); // Run max 5 processes in parallel
 
 	constructor(
@@ -50,8 +49,13 @@ export class ExtensionsLifecycle extends Disposable {
 
 	private parseScript(extension: ILocalExtension, type: string): { script: string; args: string[] } | null {
 		const scriptKey = `vscode:${type}`;
-		if (extension.location.scheme === Schemas.file && extension.manifest && extension.manifest.scripts && typeof extension.manifest.scripts[scriptKey] === 'string') {
-			const script = (extension.manifest.scripts[scriptKey]).split(' ');
+		if (
+			extension.location.scheme === Schemas.file &&
+			extension.manifest &&
+			extension.manifest.scripts &&
+			typeof extension.manifest.scripts[scriptKey] === 'string'
+		) {
+			const script = extension.manifest.scripts[scriptKey].split(' ');
 			if (script.length < 2 || script[0] !== 'node' || !script[1]) {
 				this.logService.warn(extension.identifier.id, extension.manifest.version, `${scriptKey} should be a node script`);
 				return null;
@@ -63,7 +67,6 @@ export class ExtensionsLifecycle extends Disposable {
 
 	private runLifecycleHook(lifecycleHook: string, lifecycleType: string, args: string[], timeout: boolean, extension: ILocalExtension): Promise<void> {
 		return new Promise<void>((c, e) => {
-
 			const extensionLifecycleProcess = this.start(lifecycleHook, lifecycleType, args, extension);
 			let timeoutHandler: Timeout | null;
 
@@ -80,7 +83,7 @@ export class ExtensionsLifecycle extends Disposable {
 			};
 
 			// on error
-			extensionLifecycleProcess.on('error', (err) => {
+			extensionLifecycleProcess.on('error', err => {
 				onexit(toErrorMessage(err) || 'Unknown');
 			});
 
@@ -124,11 +127,17 @@ export class ExtensionsLifecycle extends Disposable {
 			Event.map(onStderr, o => ({ data: `%c${o}`, format: ['color: red'] }), this._store)
 		);
 		// Debounce all output, so we can render it in the Chrome console as a group
-		const onDebouncedOutput = Event.debounce<Output>(onOutput, (r, o) => {
-			return r
-				? { data: r.data + o.data, format: [...r.format, ...o.format] }
-				: { data: o.data, format: o.format };
-		}, 100, undefined, undefined, undefined, this._store);
+		const onDebouncedOutput = Event.debounce<Output>(
+			onOutput,
+			(r, o) => {
+				return r ? { data: r.data + o.data, format: [...r.format, ...o.format] } : { data: o.data, format: o.format };
+			},
+			100,
+			undefined,
+			undefined,
+			undefined,
+			this._store
+		);
 
 		// Print out output
 		onDebouncedOutput(data => {

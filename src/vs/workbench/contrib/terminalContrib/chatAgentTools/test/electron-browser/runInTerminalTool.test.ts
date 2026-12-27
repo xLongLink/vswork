@@ -41,14 +41,40 @@ import { ChatAgentLocation, ChatConfiguration, ChatModeKind, ChatPermissionLevel
 import { ChatModel, type IChatRequestModeInfo } from '../../../../chat/common/model/chatModel.js';
 import { LocalChatSessionUri } from '../../../../chat/common/model/chatUri.js';
 import { ChatRequestTextPart } from '../../../../chat/common/requestParser/chatParserTypes.js';
-import { ITerminalSandboxService, TerminalSandboxPrerequisiteCheck, TerminalSandboxPreCheckRemediation, type ITerminalSandboxCommand, type ITerminalSandboxPrecheckInputs, type ITerminalSandboxPrerequisiteCheckResult } from '../../common/terminalSandboxService.js';
-import { ILanguageModelToolsService, IPreparedToolInvocation, IToolData, IToolImpl, IToolInvocation, IToolInvocationPreparationContext, IToolResult, ToolDataSource, ToolProgress, ToolSet, type ToolConfirmationAction } from '../../../../chat/common/tools/languageModelToolsService.js';
+import {
+	ITerminalSandboxService,
+	TerminalSandboxPrerequisiteCheck,
+	TerminalSandboxPreCheckRemediation,
+	type ITerminalSandboxCommand,
+	type ITerminalSandboxPrecheckInputs,
+	type ITerminalSandboxPrerequisiteCheckResult
+} from '../../common/terminalSandboxService.js';
+import {
+	ILanguageModelToolsService,
+	IPreparedToolInvocation,
+	IToolData,
+	IToolImpl,
+	IToolInvocation,
+	IToolInvocationPreparationContext,
+	IToolResult,
+	ToolDataSource,
+	ToolProgress,
+	ToolSet,
+	type ToolConfirmationAction
+} from '../../../../chat/common/tools/languageModelToolsService.js';
 import { ILanguageModelToolsConfirmationService } from '../../../../chat/common/tools/languageModelToolsConfirmationService.js';
 import { IToolResultCompressor } from '../../../../chat/common/tools/toolResultCompressor.js';
 import { ITerminalChatService, ITerminalService, type ITerminalInstance } from '../../../../terminal/browser/terminal.js';
 import { ITerminalProfileResolverService } from '../../../../terminal/common/terminal.js';
 import type { ICommandLinePresenter } from '../../browser/tools/commandLinePresenter/commandLinePresenter.js';
-import { createRunInTerminalToolData, outputLooksBubblewrapHostRestricted, RunInTerminalTool, shouldAutomaticallyRetryAllowNetworkInSandboxed, shouldAutomaticallyRetryUnsandboxed, type IRunInTerminalInputParams } from '../../browser/tools/runInTerminalTool.js';
+import {
+	createRunInTerminalToolData,
+	outputLooksBubblewrapHostRestricted,
+	RunInTerminalTool,
+	shouldAutomaticallyRetryAllowNetworkInSandboxed,
+	shouldAutomaticallyRetryUnsandboxed,
+	type IRunInTerminalInputParams
+} from '../../browser/tools/runInTerminalTool.js';
 import { ShellIntegrationQuality } from '../../browser/toolTerminalCreator.js';
 import { terminalChatAgentToolsConfiguration, TerminalChatAgentToolsSettingId } from '../../common/terminalChatAgentToolsConfiguration.js';
 import { AgentNetworkDomainSettingId } from '../../../../../../platform/networkFilter/common/settings.js';
@@ -68,15 +94,23 @@ import { IChatSessionsService } from '../../../../chat/common/chatSessionsServic
 class TestRunInTerminalTool extends RunInTerminalTool {
 	protected override _osBackend: Promise<OperatingSystem> = Promise.resolve(OperatingSystem.Windows);
 
-	get sessionTerminalAssociations() { return this._sessionTerminalAssociations; }
-	get sessionTerminalInstances() { return this._sessionTerminalInstances; }
-	get profileFetcher() { return this._profileFetcher; }
-	get commandLinePresenters(): ICommandLinePresenter[] { return (this as unknown as Record<string, ICommandLinePresenter[]>)._commandLinePresenters; }
+	get sessionTerminalAssociations() {
+		return this._sessionTerminalAssociations;
+	}
+	get sessionTerminalInstances() {
+		return this._sessionTerminalInstances;
+	}
+	get profileFetcher() {
+		return this._profileFetcher;
+	}
+	get commandLinePresenters(): ICommandLinePresenter[] {
+		return (this as unknown as Record<string, ICommandLinePresenter[]>)._commandLinePresenters;
+	}
 	getBubblewrapHostRestrictedResult(): IToolResult {
 		return (this as unknown as Record<string, () => IToolResult>)._getBubblewrapHostRestrictedResult();
 	}
 	disableProcessIdAssociation(): void {
-		(this as unknown as Record<string, () => Promise<void>>)._setupProcessIdAssociation = async () => { };
+		(this as unknown as Record<string, () => Promise<void>>)._setupProcessIdAssociation = async () => {};
 	}
 
 	setBackendOs(os: OperatingSystem) {
@@ -130,7 +164,7 @@ suite('RunInTerminalTool', () => {
 		sandboxPrereqResult = {
 			enabled: false,
 			sandboxConfigPath: undefined,
-			failedCheck: undefined,
+			failedCheck: undefined
 		};
 
 		const commandFinishedEmitter = new Emitter<{ exitCode: number | undefined; getOutput(): string }>();
@@ -141,8 +175,8 @@ suite('RunInTerminalTool', () => {
 		onDataEmitter = new Emitter<string>();
 		const marker = {
 			line: 0,
-			dispose: () => { },
-			onDispose: Event.None,
+			dispose: () => {},
+			onDispose: Event.None
 		};
 		const xterm = {
 			getContentsAsText: () => '',
@@ -152,9 +186,9 @@ suite('RunInTerminalTool', () => {
 				buffer: {
 					active: {},
 					alternate: {},
-					onBufferChange: Event.None,
-				},
-			},
+					onBufferChange: Event.None
+				}
+			}
 		};
 		createTerminalCallCount = 0;
 		createdTerminalInstance = {
@@ -171,18 +205,18 @@ suite('RunInTerminalTool', () => {
 					commandFinishedEmitter.fire({ exitCode: 0, getOutput: () => '' });
 				});
 			},
-			focus: () => { },
+			focus: () => {},
 			capabilities: {
 				get: (cap: TerminalCapability) => {
 					if (cap === TerminalCapability.CommandDetection) {
 						return {
 							commands: [],
-							onCommandFinished: commandFinishedEmitter.event,
+							onCommandFinished: commandFinishedEmitter.event
 						};
 					}
 					return undefined;
 				},
-				onDidAddCapability: onDidAddCapabilityEmitter.event,
+				onDidAddCapability: onDidAddCapabilityEmitter.event
 			},
 			onDidInputData: onDidInputDataEmitter.event,
 			onDisposed: onDisposedEmitter.event,
@@ -191,7 +225,7 @@ suite('RunInTerminalTool', () => {
 				onDisposedEmitter.fire(createdTerminalInstance);
 			},
 			getCwdResource: async () => undefined,
-			isDisposed: false,
+			isDisposed: false
 		} as unknown as ITerminalInstance;
 		terminalServiceDisposeEmitter = new Emitter<ITerminalInstance>();
 		chatServiceDisposeEmitter = new Emitter<{ sessionResources: URI[]; reason: 'cleared' }>();
@@ -200,10 +234,13 @@ suite('RunInTerminalTool', () => {
 		chatSessions = new Map<string, ChatModel>();
 		chatSessionContribution = undefined;
 
-		instantiationService = workbenchInstantiationService({
-			configurationService: () => configurationService,
-			fileService: () => fileService,
-		}, store);
+		instantiationService = workbenchInstantiationService(
+			{
+				configurationService: () => configurationService,
+				fileService: () => fileService
+			},
+			store
+		);
 
 		const chatServiceStub = {
 			onDidDisposeSession: chatServiceDisposeEmitter.event,
@@ -212,24 +249,25 @@ suite('RunInTerminalTool', () => {
 				capturedSteeringRequests.push({ sessionResource, message, options });
 				return { kind: 'rejected', reason: 'test' };
 			},
-			acquireExistingSession: () => ({
-				object: {
-					lastRequest: undefined,
-					lastRequestObs: constObservable(undefined),
-					onDidChange: Event.None,
-				},
-				dispose: () => { },
-			}) as unknown as NonNullable<ReturnType<IChatService['acquireExistingSession']>>,
+			acquireExistingSession: () =>
+				({
+					object: {
+						lastRequest: undefined,
+						lastRequestObs: constObservable(undefined),
+						onDidChange: Event.None
+					},
+					dispose: () => {}
+				}) as unknown as NonNullable<ReturnType<IChatService['acquireExistingSession']>>
 		} as unknown as IChatService;
 		instantiationService.stub(IChatService, chatServiceStub);
 		instantiationService.stub(IAgentSessionsService, {
 			onDidChangeSessionArchivedState: chatSessionArchivedEmitter.event,
 			model: {
-				onDidChangeSessionArchivedState: chatSessionArchivedEmitter.event,
+				onDidChangeSessionArchivedState: chatSessionArchivedEmitter.event
 			} as IAgentSessionsService['model']
 		});
 		instantiationService.stub(IChatSessionsService, {
-			getChatSessionContribution: () => chatSessionContribution,
+			getChatSessionContribution: () => chatSessionContribution
 		});
 		instantiationService.stub(ITerminalService, {
 			createTerminal: async () => {
@@ -237,12 +275,12 @@ suite('RunInTerminalTool', () => {
 				return createdTerminalInstance;
 			},
 			foregroundInstances: [],
-			createOnInstanceCapabilityEvent: () => ({ event: Event.None, dispose: () => { } }),
+			createOnInstanceCapabilityEvent: () => ({ event: Event.None, dispose: () => {} }),
 			onDidDisposeInstance: terminalServiceDisposeEmitter.event,
 			onDidChangeInstances: Event.None,
-			revealTerminal: async () => { },
-			setActiveInstance: () => { },
-			setNextCommandId: async () => { }
+			revealTerminal: async () => {},
+			setActiveInstance: () => {},
+			setNextCommandId: async () => {}
 		});
 		instantiationService.stub(ITerminalChatService, store.add(instantiationService.createInstance(TerminalChatService)));
 		instantiationService.stub(IWorkspaceContextService, workspaceContextService);
@@ -251,19 +289,20 @@ suite('RunInTerminalTool', () => {
 		});
 		terminalSandboxService = {
 			_serviceBrand: undefined,
-			isEnabled: async (precheckInputs) => sandboxEnabled && isDefaultChatPermissionSandboxPrecheckInputs(precheckInputs),
+			isEnabled: async precheckInputs => sandboxEnabled && isDefaultChatPermissionSandboxPrecheckInputs(precheckInputs),
 			isSandboxAllowNetworkEnabled: async () => false,
 			wrapCommand: async (command: string, requestUnsandboxedExecution?: boolean) => ({
 				command: requestUnsandboxedExecution ? `unsandboxed:${command}` : `sandbox:${command}`,
-				isSandboxWrapped: !requestUnsandboxedExecution,
+				isSandboxWrapped: !requestUnsandboxedExecution
 			}),
 			checkFileAccess: async () => ({ allowed: true, denied: [] }),
-			getSandboxConfigPath: async () => sandboxEnabled ? '/tmp/sandbox.json' : undefined,
-			checkForSandboxingPrereqs: async (_forceRefresh?: boolean, precheckInputs?: ITerminalSandboxPrecheckInputs) => isDefaultChatPermissionSandboxPrecheckInputs(precheckInputs)
-				? sandboxPrereqResult
-				: { enabled: false, sandboxConfigPath: undefined, failedCheck: undefined },
+			getSandboxConfigPath: async () => (sandboxEnabled ? '/tmp/sandbox.json' : undefined),
+			checkForSandboxingPrereqs: async (_forceRefresh?: boolean, precheckInputs?: ITerminalSandboxPrecheckInputs) =>
+				isDefaultChatPermissionSandboxPrecheckInputs(precheckInputs)
+					? sandboxPrereqResult
+					: { enabled: false, sandboxConfigPath: undefined, failedCheck: undefined },
 			getTempDir: () => undefined,
-			setNeedsForceUpdateConfigFile: () => { },
+			setNeedsForceUpdateConfigFile: () => {},
 			getOS: async () => OperatingSystem.Linux,
 			getResolvedNetworkDomains: () => ({ allowedDomains: [], deniedDomains: [] }),
 			getMissingSandboxDependencies: async () => [],
@@ -274,7 +313,7 @@ suite('RunInTerminalTool', () => {
 				return { exitCode: 0 };
 			},
 			runSandboxRemediation: async () => ({ exitCode: 0 }),
-			runSandboxCommand: async () => ({ exitCode: 0 }),
+			runSandboxCommand: async () => ({ exitCode: 0 })
 		};
 		instantiationService.stub(ITerminalSandboxService, terminalSandboxService);
 
@@ -285,13 +324,13 @@ suite('RunInTerminalTool', () => {
 		instantiationService.stub(ILanguageModelToolsService, {
 			getTools() {
 				return [];
-			},
+			}
 		});
 		instantiationService.stub(ILanguageModelsService, {
-			selectLanguageModels: async () => ['copilot/copilot-utility-small'],
+			selectLanguageModels: async () => ['copilot/copilot-utility-small']
 		} as unknown as ILanguageModelsService);
 		instantiationService.stub(ITerminalProfileResolverService, {
-			getDefaultProfile: async () => ({ path: 'bash' } as ITerminalProfile)
+			getDefaultProfile: async () => ({ path: 'bash' }) as ITerminalProfile
 		});
 
 		storageService = instantiationService.get(IStorageService);
@@ -310,7 +349,7 @@ suite('RunInTerminalTool', () => {
 			affectsConfiguration: () => true,
 			affectedKeys: new Set([key]),
 			source: ConfigurationTarget.USER,
-			change: null!,
+			change: null!
 		});
 	}
 
@@ -321,9 +360,7 @@ suite('RunInTerminalTool', () => {
 	/**
 	 * Executes a test scenario for the RunInTerminalTool
 	 */
-	async function executeToolTest(
-		params: Partial<IRunInTerminalInputParams>
-	): Promise<IPreparedToolInvocation | undefined> {
+	async function executeToolTest(params: Partial<IRunInTerminalInputParams>): Promise<IPreparedToolInvocation | undefined> {
 		const context: IToolInvocationPreparationContext = {
 			parameters: {
 				command: 'echo hello',
@@ -337,10 +374,7 @@ suite('RunInTerminalTool', () => {
 		return result;
 	}
 
-	async function invokeToolTest(
-		params: Partial<IRunInTerminalInputParams>,
-		selectedCustomButton?: string,
-	): Promise<IToolResult> {
+	async function invokeToolTest(params: Partial<IRunInTerminalInputParams>, selectedCustomButton?: string): Promise<IToolResult> {
 		const parameters = {
 			command: 'echo hello',
 			explanation: 'Print hello to the console',
@@ -351,15 +385,20 @@ suite('RunInTerminalTool', () => {
 		ok(preparedInvocation?.toolSpecificData, 'Expected toolSpecificData to be defined');
 
 		const countTokens = async () => 0;
-		const noProgress: ToolProgress = { report() { } };
-		return runInTerminalTool.invoke({
-			callId: 'test-call',
-			toolId: TerminalToolId.RunInTerminal,
-			parameters,
-			context: { sessionResource: LocalChatSessionUri.forSession('run-in-terminal-test') },
-			toolSpecificData: preparedInvocation.toolSpecificData,
-			selectedCustomButton,
-		} as IToolInvocation, countTokens, noProgress, CancellationToken.None);
+		const noProgress: ToolProgress = { report() {} };
+		return runInTerminalTool.invoke(
+			{
+				callId: 'test-call',
+				toolId: TerminalToolId.RunInTerminal,
+				parameters,
+				context: { sessionResource: LocalChatSessionUri.forSession('run-in-terminal-test') },
+				toolSpecificData: preparedInvocation.toolSpecificData,
+				selectedCustomButton
+			} as IToolInvocation,
+			countTokens,
+			noProgress,
+			CancellationToken.None
+		);
 	}
 
 	function isSeparator(action: ToolConfirmationAction): action is Separator {
@@ -392,33 +431,85 @@ suite('RunInTerminalTool', () => {
 			modeInstructions: undefined,
 			telemetryModeId: 'agent',
 			applyCodeBlockSuggestionId: undefined,
-			permissionLevel,
+			permissionLevel
 		};
 	}
 
 	function createChatModelWithRequest(sessionResource: URI, modeInfo?: IChatRequestModeInfo, requestId?: string): ChatModel {
 		const model = store.add(instantiationService.createInstance(ChatModel, undefined, { initialLocation: ChatAgentLocation.Chat, canUseTools: true }));
 		const text = 'retry';
-		model.addRequest({ text, parts: [new ChatRequestTextPart(new OffsetRange(0, text.length), new Range(1, text.length, 1, text.length), text)] }, { variables: [] }, 0, modeInfo, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, requestId);
+		model.addRequest(
+			{ text, parts: [new ChatRequestTextPart(new OffsetRange(0, text.length), new Range(1, text.length, 1, text.length), text)] },
+			{ variables: [] },
+			0,
+			modeInfo,
+			undefined,
+			undefined,
+			undefined,
+			undefined,
+			undefined,
+			undefined,
+			undefined,
+			undefined,
+			requestId
+		);
 		chatSessions.set(sessionResource.toString(), model);
 		return model;
 	}
 
 	type AutomaticSandboxRetryKindForTest = 'unsandboxed' | 'allowNetwork';
 
-	function confirmAutomaticSandboxRetry(tool: RunInTerminalTool, retryKind: AutomaticSandboxRetryKindForTest, sessionResource: URI | undefined, command: string, shell: string, blockedDomains: string[] | undefined): Promise<boolean> {
-		return (tool as unknown as Record<string, (retryKind: AutomaticSandboxRetryKindForTest, sessionResource: URI | undefined, command: string, shell: string, blockedDomains: string[] | undefined, riskAssessment: { toolId: string; parameters: unknown } | undefined, token: CancellationToken) => Promise<boolean>>)._confirmAutomaticSandboxRetry(retryKind, sessionResource, command, shell, blockedDomains, undefined, CancellationToken.None);
+	function confirmAutomaticSandboxRetry(
+		tool: RunInTerminalTool,
+		retryKind: AutomaticSandboxRetryKindForTest,
+		sessionResource: URI | undefined,
+		command: string,
+		shell: string,
+		blockedDomains: string[] | undefined
+	): Promise<boolean> {
+		return (
+			tool as unknown as Record<
+				string,
+				(
+					retryKind: AutomaticSandboxRetryKindForTest,
+					sessionResource: URI | undefined,
+					command: string,
+					shell: string,
+					blockedDomains: string[] | undefined,
+					riskAssessment: { toolId: string; parameters: unknown } | undefined,
+					token: CancellationToken
+				) => Promise<boolean>
+			>
+		)._confirmAutomaticSandboxRetry(retryKind, sessionResource, command, shell, blockedDomains, undefined, CancellationToken.None);
 	}
 
-	function confirmAutomaticUnsandboxRetry(tool: RunInTerminalTool, sessionResource: URI | undefined, command: string, shell: string, blockedDomains: string[] | undefined): Promise<boolean> {
+	function confirmAutomaticUnsandboxRetry(
+		tool: RunInTerminalTool,
+		sessionResource: URI | undefined,
+		command: string,
+		shell: string,
+		blockedDomains: string[] | undefined
+	): Promise<boolean> {
 		return confirmAutomaticSandboxRetry(tool, 'unsandboxed', sessionResource, command, shell, blockedDomains);
 	}
 
-	function confirmAutomaticAllowNetworkRetry(tool: RunInTerminalTool, sessionResource: URI | undefined, command: string, shell: string, blockedDomains: string[] | undefined): Promise<boolean> {
+	function confirmAutomaticAllowNetworkRetry(
+		tool: RunInTerminalTool,
+		sessionResource: URI | undefined,
+		command: string,
+		shell: string,
+		blockedDomains: string[] | undefined
+	): Promise<boolean> {
 		return confirmAutomaticSandboxRetry(tool, 'allowNetwork', sessionResource, command, shell, blockedDomains);
 	}
 
-	async function assertAutomaticUnsandboxRetryElicitation(tool: RunInTerminalTool, sessionResource: URI, command: string, shell: string, blockedDomains: string[] | undefined): Promise<void> {
+	async function assertAutomaticUnsandboxRetryElicitation(
+		tool: RunInTerminalTool,
+		sessionResource: URI,
+		command: string,
+		shell: string,
+		blockedDomains: string[] | undefined
+	): Promise<void> {
 		const model = createChatModelWithRequest(sessionResource);
 		const shouldRetry = confirmAutomaticUnsandboxRetry(tool, sessionResource, command, shell, blockedDomains);
 		const request = model.getRequests().at(-1);
@@ -433,7 +524,14 @@ suite('RunInTerminalTool', () => {
 		strictEqual(await shouldRetry, false);
 	}
 
-	async function assertAutomaticAllowNetworkRetryElicitation(tool: RunInTerminalTool, sessionResource: URI, command: string, shell: string, blockedDomains: string[] | undefined, expectedTitle: string): Promise<void> {
+	async function assertAutomaticAllowNetworkRetryElicitation(
+		tool: RunInTerminalTool,
+		sessionResource: URI,
+		command: string,
+		shell: string,
+		blockedDomains: string[] | undefined,
+		expectedTitle: string
+	): Promise<void> {
 		const model = createChatModelWithRequest(sessionResource);
 		const shouldRetry = confirmAutomaticAllowNetworkRetry(tool, sessionResource, command, shell, blockedDomains);
 		const request = model.getRequests().at(-1);
@@ -451,8 +549,18 @@ suite('RunInTerminalTool', () => {
 		strictEqual(await shouldRetry, false);
 	}
 
-	function getAutomaticSandboxRetryTitle(tool: RunInTerminalTool, retryKind: AutomaticSandboxRetryKindForTest, shellType: string, blockedDomains: string[] | undefined): IMarkdownString {
-		return (tool as unknown as Record<string, (retryKind: AutomaticSandboxRetryKindForTest, shellType: string, blockedDomains: string[] | undefined) => IMarkdownString>)._getAutomaticSandboxRetryTitle(retryKind, shellType, blockedDomains);
+	function getAutomaticSandboxRetryTitle(
+		tool: RunInTerminalTool,
+		retryKind: AutomaticSandboxRetryKindForTest,
+		shellType: string,
+		blockedDomains: string[] | undefined
+	): IMarkdownString {
+		return (
+			tool as unknown as Record<
+				string,
+				(retryKind: AutomaticSandboxRetryKindForTest, shellType: string, blockedDomains: string[] | undefined) => IMarkdownString
+			>
+		)._getAutomaticSandboxRetryTitle(retryKind, shellType, blockedDomains);
 	}
 
 	function getAutomaticUnsandboxRetryTitle(tool: RunInTerminalTool, shellType: string, blockedDomains: string[] | undefined): IMarkdownString {
@@ -483,7 +591,8 @@ suite('RunInTerminalTool', () => {
 			const requestUnsandboxedExecutionReasonProperty = properties?.requestUnsandboxedExecutionReason as { description?: string } | undefined;
 			const requestAllowNetworkProperty = properties?.requestAllowNetwork as { description?: string } | undefined;
 			const requestAllowNetworkReasonProperty = properties?.requestAllowNetworkReason as { description?: string } | undefined;
-			const requestFileValidationCheckProperty = properties?.requestFileValidationCheck as { description?: string; type?: string; items?: { type?: string } } | undefined;
+			const requestFileValidationCheckProperty = properties?.requestFileValidationCheck as
+				{ description?: string; type?: string; items?: { type?: string } } | undefined;
 			const requestFileValidationCheckReasonProperty = properties?.requestFileValidationCheckReason as { description?: string } | undefined;
 
 			ok(properties?.requestUnsandboxedExecution, 'Expected requestUnsandboxedExecution in schema when sandbox is enabled');
@@ -492,14 +601,32 @@ suite('RunInTerminalTool', () => {
 			ok(properties?.requestAllowNetworkReason, 'Expected requestAllowNetworkReason in schema when sandbox is enabled');
 			ok(properties?.requestFileValidationCheck, 'Expected requestFileValidationCheck in schema when sandbox is enabled');
 			ok(properties?.requestFileValidationCheckReason, 'Expected requestFileValidationCheckReason in schema when sandbox is enabled');
-			ok(requestUnsandboxedExecutionProperty?.description?.includes('Only set this when the command clearly needs unsandboxed access'), 'Expected schema description to require a clear need for unsandboxed access');
-			ok(requestUnsandboxedExecutionReasonProperty?.description?.includes('why this command must run outside the terminal sandbox'), 'Expected reason schema description to require concrete sandbox justification');
-			ok(requestAllowNetworkProperty?.description?.includes('remain in the terminal sandbox but run with unrestricted network access'), 'Expected network schema description to retain sandboxing');
-			ok(requestAllowNetworkReasonProperty?.description?.includes('needs unrestricted network access'), 'Expected network reason schema description to request justification');
+			ok(
+				requestUnsandboxedExecutionProperty?.description?.includes('Only set this when the command clearly needs unsandboxed access'),
+				'Expected schema description to require a clear need for unsandboxed access'
+			);
+			ok(
+				requestUnsandboxedExecutionReasonProperty?.description?.includes('why this command must run outside the terminal sandbox'),
+				'Expected reason schema description to require concrete sandbox justification'
+			);
+			ok(
+				requestAllowNetworkProperty?.description?.includes('remain in the terminal sandbox but run with unrestricted network access'),
+				'Expected network schema description to retain sandboxing'
+			);
+			ok(
+				requestAllowNetworkReasonProperty?.description?.includes('needs unrestricted network access'),
+				'Expected network reason schema description to request justification'
+			);
 			strictEqual(requestFileValidationCheckProperty?.type, 'array', 'Expected file validation schema to accept file paths');
 			strictEqual(requestFileValidationCheckProperty?.items?.type, 'string', 'Expected file validation paths to be strings');
-			ok(requestFileValidationCheckProperty?.description?.includes('before running the command'), 'Expected file validation schema description to describe pre-execution access checks');
-			ok(requestFileValidationCheckReasonProperty?.description?.includes('these file paths'), 'Expected file validation reason schema description to request justification');
+			ok(
+				requestFileValidationCheckProperty?.description?.includes('before running the command'),
+				'Expected file validation schema description to describe pre-execution access checks'
+			);
+			ok(
+				requestFileValidationCheckReasonProperty?.description?.includes('these file paths'),
+				'Expected file validation reason schema description to request justification'
+			);
 		});
 
 		test('should omit unsandboxed execution requests from schema when unsandboxed commands are disabled', async () => {
@@ -511,10 +638,16 @@ suite('RunInTerminalTool', () => {
 			const properties = toolData.inputSchema?.properties as Record<string, object> | undefined;
 
 			ok(!properties?.requestUnsandboxedExecution, 'Expected no requestUnsandboxedExecution in schema when unsandboxed commands are disabled');
-			ok(!properties?.requestUnsandboxedExecutionReason, 'Expected no requestUnsandboxedExecutionReason in schema when unsandboxed commands are disabled');
+			ok(
+				!properties?.requestUnsandboxedExecutionReason,
+				'Expected no requestUnsandboxedExecutionReason in schema when unsandboxed commands are disabled'
+			);
 			ok(properties?.requestAllowNetwork, 'Expected requestAllowNetwork to remain in schema when per-command network access is enabled');
 			ok(properties?.requestAllowNetworkReason, 'Expected requestAllowNetworkReason to remain in schema when per-command network access is enabled');
-			ok(toolData.modelDescription?.includes('Running commands outside the sandbox is disabled'), 'Expected model description to explain that unsandboxed commands are disabled');
+			ok(
+				toolData.modelDescription?.includes('Running commands outside the sandbox is disabled'),
+				'Expected model description to explain that unsandboxed commands are disabled'
+			);
 		});
 
 		test('should not recommend allow-network requests in model description when per-command network access is disabled', async () => {
@@ -526,7 +659,10 @@ suite('RunInTerminalTool', () => {
 
 			ok(!properties?.requestAllowNetwork, 'Expected no requestAllowNetwork in schema when per-command network access is disabled');
 			ok(!properties?.requestAllowNetworkReason, 'Expected no requestAllowNetworkReason in schema when per-command network access is disabled');
-			ok(!toolData.modelDescription?.includes('requestAllowNetwork=true'), 'Expected model description not to recommend allow-network requests when per-command network access is disabled');
+			ok(
+				!toolData.modelDescription?.includes('requestAllowNetwork=true'),
+				'Expected model description not to recommend allow-network requests when per-command network access is disabled'
+			);
 		});
 
 		test('should not include requestUnsandboxedExecution in schema when sandbox is disabled', async () => {
@@ -555,7 +691,7 @@ suite('RunInTerminalTool', () => {
 			sandboxPrereqResult = {
 				enabled: true,
 				sandboxConfigPath: '/tmp/sandbox.json',
-				failedCheck: undefined,
+				failedCheck: undefined
 			};
 
 			const toolDataAfter = await instantiationService.invokeFunction(createRunInTerminalToolData);
@@ -571,7 +707,7 @@ suite('RunInTerminalTool', () => {
 				sandboxConfigPath: '/tmp/sandbox.json',
 				failedCheck: TerminalSandboxPrerequisiteCheck.Dependencies,
 				missingDependencies: ['bubblewrap'],
-				canInstallMissingDependencies: true,
+				canInstallMissingDependencies: true
 			};
 
 			const result = await executeToolTest({
@@ -595,7 +731,7 @@ suite('RunInTerminalTool', () => {
 				sandboxConfigPath: '/tmp/sandbox.json',
 				failedCheck: TerminalSandboxPrerequisiteCheck.Dependencies,
 				missingDependencies: ['bubblewrap'],
-				canInstallMissingDependencies: false,
+				canInstallMissingDependencies: false
 			};
 
 			const prepared = await executeToolTest({ command: 'echo hello' });
@@ -612,7 +748,7 @@ suite('RunInTerminalTool', () => {
 				enabled: true,
 				sandboxConfigPath: '/tmp/sandbox.json',
 				failedCheck: TerminalSandboxPrerequisiteCheck.Bubblewrap,
-				remediations: [TerminalSandboxPreCheckRemediation.DisableUnprivilagedusernamespaceRestriction],
+				remediations: [TerminalSandboxPreCheckRemediation.DisableUnprivilagedusernamespaceRestriction]
 			};
 
 			const result = await executeToolTest({ command: 'echo hello' });
@@ -632,7 +768,7 @@ suite('RunInTerminalTool', () => {
 						enabled: true,
 						sandboxConfigPath: '/tmp/sandbox.json',
 						failedCheck: TerminalSandboxPrerequisiteCheck.Bubblewrap,
-						remediations: [TerminalSandboxPreCheckRemediation.DisableUnprivilagedusernamespaceRestriction],
+						remediations: [TerminalSandboxPreCheckRemediation.DisableUnprivilagedusernamespaceRestriction]
 					};
 				}
 				return {
@@ -640,7 +776,7 @@ suite('RunInTerminalTool', () => {
 					sandboxConfigPath: '/tmp/sandbox.json',
 					failedCheck: TerminalSandboxPrerequisiteCheck.Dependencies,
 					missingDependencies: ['bubblewrap'],
-					canInstallMissingDependencies: true,
+					canInstallMissingDependencies: true
 				};
 			};
 
@@ -652,24 +788,28 @@ suite('RunInTerminalTool', () => {
 		});
 
 		test('should suggest reloading and retrying if the issue persists after sandbox dependency installation', async () => {
-			terminalSandboxService.checkForSandboxingPrereqs = async forceRefresh => forceRefresh
-				? {
-					enabled: true,
-					sandboxConfigPath: '/tmp/sandbox.json',
-					failedCheck: undefined,
-				}
-				: {
-					enabled: true,
-					sandboxConfigPath: '/tmp/sandbox.json',
-					failedCheck: TerminalSandboxPrerequisiteCheck.Dependencies,
-					missingDependencies: ['bubblewrap', 'socat'],
-					canInstallMissingDependencies: true,
-				};
+			terminalSandboxService.checkForSandboxingPrereqs = async forceRefresh =>
+				forceRefresh
+					? {
+							enabled: true,
+							sandboxConfigPath: '/tmp/sandbox.json',
+							failedCheck: undefined
+						}
+					: {
+							enabled: true,
+							sandboxConfigPath: '/tmp/sandbox.json',
+							failedCheck: TerminalSandboxPrerequisiteCheck.Dependencies,
+							missingDependencies: ['bubblewrap', 'socat'],
+							canInstallMissingDependencies: true
+						};
 
 			const result = await invokeToolTest({ command: 'echo hello' }, 'install');
 
 			strictEqual(createTerminalCallCount, 1, 'Expected only the installation terminal, not original command execution');
-			ok((result.content[0] as { value?: string }).value?.includes('If the issue persists, reload the window and try running the command again'), 'Expected conditional reload and retry guidance');
+			ok(
+				(result.content[0] as { value?: string }).value?.includes('If the issue persists, reload the window and try running the command again'),
+				'Expected conditional reload and retry guidance'
+			);
 		});
 
 		test('should automatically repair AppArmor, probe again, and execute', async () => {
@@ -679,16 +819,18 @@ suite('RunInTerminalTool', () => {
 			let forceRefreshCalled = false;
 			terminalSandboxService.checkForSandboxingPrereqs = async forceRefresh => {
 				forceRefreshCalled ||= forceRefresh === true;
-				return forceRefresh ? {
-					enabled: true,
-					sandboxConfigPath: '/tmp/sandbox.json',
-					failedCheck: undefined,
-				} : {
-					enabled: true,
-					sandboxConfigPath: '/tmp/sandbox.json',
-					failedCheck: TerminalSandboxPrerequisiteCheck.Bubblewrap,
-					remediations: [TerminalSandboxPreCheckRemediation.DisableUnprivilagedusernamespaceRestriction],
-				};
+				return forceRefresh
+					? {
+							enabled: true,
+							sandboxConfigPath: '/tmp/sandbox.json',
+							failedCheck: undefined
+						}
+					: {
+							enabled: true,
+							sandboxConfigPath: '/tmp/sandbox.json',
+							failedCheck: TerminalSandboxPrerequisiteCheck.Bubblewrap,
+							remediations: [TerminalSandboxPreCheckRemediation.DisableUnprivilagedusernamespaceRestriction]
+						};
 			};
 			let remediationCalled = false;
 			terminalSandboxService.runSandboxRemediation = async () => {
@@ -710,7 +852,7 @@ suite('RunInTerminalTool', () => {
 				enabled: true,
 				sandboxConfigPath: '/tmp/sandbox.json',
 				failedCheck: TerminalSandboxPrerequisiteCheck.Bubblewrap,
-				remediations: [TerminalSandboxPreCheckRemediation.DisableUnprivilagedusernamespaceRestriction],
+				remediations: [TerminalSandboxPreCheckRemediation.DisableUnprivilagedusernamespaceRestriction]
 			};
 
 			let previousMessage: string | undefined;
@@ -720,13 +862,19 @@ suite('RunInTerminalTool', () => {
 
 				strictEqual(createTerminalCallCount, 0, 'Expected the original command not to execute');
 				const message = (result.content[0] as { value?: string }).value ?? '';
-				ok(message.includes('Sandboxing is not supported in this environment'), 'Expected unsupported environment guidance after repair execution failure');
+				ok(
+					message.includes('Sandboxing is not supported in this environment'),
+					'Expected unsupported environment guidance after repair execution failure'
+				);
 				ok(message.includes('chat.agent.sandbox.enabled'), 'Expected guidance to identify the sandbox setting');
 				if (previousMessage !== undefined) {
 					strictEqual(message, previousMessage, 'Expected the same message irrespective of the remediation exit code');
 				}
 				previousMessage = message;
-				ok(typeof result.toolResultMessage !== 'string' && result.toolResultMessage?.value.includes('command:workbench.action.openSettings'), 'Expected a settings command link in the user-facing message');
+				ok(
+					typeof result.toolResultMessage !== 'string' && result.toolResultMessage?.value.includes('command:workbench.action.openSettings'),
+					'Expected a settings command link in the user-facing message'
+				);
 			}
 		});
 
@@ -734,7 +882,7 @@ suite('RunInTerminalTool', () => {
 			sandboxPrereqResult = {
 				enabled: true,
 				sandboxConfigPath: '/tmp/sandbox.json',
-				failedCheck: TerminalSandboxPrerequisiteCheck.Bubblewrap,
+				failedCheck: TerminalSandboxPrerequisiteCheck.Bubblewrap
 			};
 
 			const result = await invokeToolTest({ command: 'echo hello' });
@@ -748,29 +896,41 @@ suite('RunInTerminalTool', () => {
 			sandboxEnabled = true;
 			terminalSandboxService.getResolvedNetworkDomains = () => ({
 				allowedDomains: ['github.com', 'npmjs.org'],
-				deniedDomains: ['evil.com'],
+				deniedDomains: ['evil.com']
 			});
 
 			const toolData = await instantiationService.invokeFunction(createRunInTerminalToolData);
 
 			ok(toolData.modelDescription?.includes('github.com, npmjs.org'), 'Expected allowed domains in description');
 			ok(toolData.modelDescription?.includes('evil.com'), 'Expected denied domains in description');
-			ok(toolData.modelDescription?.includes('requestAllowNetwork=true'), 'Expected model description to recommend network-enabled sandbox execution first');
-			ok(toolData.modelDescription?.includes('reactively after a network failure'), 'Expected model description to allow reactive allow-network requests after a sandbox network failure');
-			ok(toolData.modelDescription?.includes('HTTP code 403'), 'Expected model description to contain HTTP code 403 as evidence of blocked network access');
+			ok(
+				toolData.modelDescription?.includes('requestAllowNetwork=true'),
+				'Expected model description to recommend network-enabled sandbox execution first'
+			);
+			ok(
+				toolData.modelDescription?.includes('reactively after a network failure'),
+				'Expected model description to allow reactive allow-network requests after a sandbox network failure'
+			);
+			ok(
+				toolData.modelDescription?.includes('HTTP code 403'),
+				'Expected model description to contain HTTP code 403 as evidence of blocked network access'
+			);
 		});
 
 		test('should exclude denied domains from effective allowed list', async () => {
 			sandboxEnabled = true;
 			terminalSandboxService.getResolvedNetworkDomains = () => ({
 				allowedDomains: ['github.com', 'evil.com', 'npmjs.org'],
-				deniedDomains: ['evil.com'],
+				deniedDomains: ['evil.com']
 			});
 
 			const toolData = await instantiationService.invokeFunction(createRunInTerminalToolData);
 
 			ok(toolData.modelDescription?.includes('github.com, npmjs.org'), 'Expected effective allowed list without denied domain');
-			ok(!toolData.modelDescription?.includes('accessible in the sandbox (all other network access is blocked): github.com, evil.com'), 'Expected denied domain removed from allowed list');
+			ok(
+				!toolData.modelDescription?.includes('accessible in the sandbox (all other network access is blocked): github.com, evil.com'),
+				'Expected denied domain removed from allowed list'
+			);
 		});
 
 		test('should use sandbox labels when command is sandbox wrapped', async () => {
@@ -778,11 +938,11 @@ suite('RunInTerminalTool', () => {
 			sandboxPrereqResult = {
 				enabled: true,
 				sandboxConfigPath: '/tmp/vscode-sandbox-settings.json',
-				failedCheck: undefined,
+				failedCheck: undefined
 			};
 			terminalSandboxService.wrapCommand = async (command: string) => ({
 				command: `sandbox-runtime ${command}`,
-				isSandboxWrapped: true,
+				isSandboxWrapped: true
 			});
 
 			const preparedInvocation = await executeToolTest({ command: 'echo hello' });
@@ -799,24 +959,29 @@ suite('RunInTerminalTool', () => {
 			sandboxPrereqResult = {
 				enabled: true,
 				sandboxConfigPath: '/tmp/vscode-sandbox-settings.json',
-				failedCheck: undefined,
+				failedCheck: undefined
 			};
 			const sessionResource = LocalChatSessionUri.forSession('sandbox-default-permission-session');
 			instantiationService.stub(IChatWidgetService, {
-				getWidgetBySessionResource: (() => ({ input: { currentModeInfo: { permissionLevel: ChatPermissionLevel.Default } } })) as unknown as IChatWidgetService['getWidgetBySessionResource'],
-				lastFocusedWidget: undefined,
+				getWidgetBySessionResource: (() => ({
+					input: { currentModeInfo: { permissionLevel: ChatPermissionLevel.Default } }
+				})) as unknown as IChatWidgetService['getWidgetBySessionResource'],
+				lastFocusedWidget: undefined
 			});
 			const defaultPermissionTool = store.add(instantiationService.createInstance(TestRunInTerminalTool));
 
-			const preparedInvocation = await defaultPermissionTool.prepareToolInvocation({
-				parameters: {
-					command: 'echo hello',
-					explanation: 'Print hello',
-					goal: 'Print hello',
-					mode: 'sync',
-				} as IRunInTerminalInputParams,
-				chatSessionResource: sessionResource,
-			} as IToolInvocationPreparationContext, CancellationToken.None);
+			const preparedInvocation = await defaultPermissionTool.prepareToolInvocation(
+				{
+					parameters: {
+						command: 'echo hello',
+						explanation: 'Print hello',
+						goal: 'Print hello',
+						mode: 'sync'
+					} as IRunInTerminalInputParams,
+					chatSessionResource: sessionResource
+				} as IToolInvocationPreparationContext,
+				CancellationToken.None
+			);
 
 			const terminalData = preparedInvocation!.toolSpecificData as IChatTerminalToolInvocationData;
 			strictEqual(terminalData.commandLine.isSandboxWrapped, true);
@@ -828,7 +993,7 @@ suite('RunInTerminalTool', () => {
 			sandboxPrereqResult = {
 				enabled: true,
 				sandboxConfigPath: '/tmp/vscode-sandbox-settings.json',
-				failedCheck: undefined,
+				failedCheck: undefined
 			};
 
 			const originalWrapCommand = terminalSandboxService.wrapCommand.bind(terminalSandboxService);
@@ -841,20 +1006,25 @@ suite('RunInTerminalTool', () => {
 
 				const sessionResource = LocalChatSessionUri.forSession(`sandbox-${permissionLevel}-permission-session`);
 				instantiationService.stub(IChatWidgetService, {
-					getWidgetBySessionResource: (() => ({ input: { currentModeInfo: { permissionLevel } } })) as unknown as IChatWidgetService['getWidgetBySessionResource'],
-					lastFocusedWidget: undefined,
+					getWidgetBySessionResource: (() => ({
+						input: { currentModeInfo: { permissionLevel } }
+					})) as unknown as IChatWidgetService['getWidgetBySessionResource'],
+					lastFocusedWidget: undefined
 				});
 				const elevatedPermissionTool = store.add(instantiationService.createInstance(TestRunInTerminalTool));
 
-				const preparedInvocation = await elevatedPermissionTool.prepareToolInvocation({
-					parameters: {
-						command: 'echo hello',
-						explanation: 'Print hello',
-						goal: 'Print hello',
-						mode: 'sync',
-					} as IRunInTerminalInputParams,
-					chatSessionResource: sessionResource,
-				} as IToolInvocationPreparationContext, CancellationToken.None);
+				const preparedInvocation = await elevatedPermissionTool.prepareToolInvocation(
+					{
+						parameters: {
+							command: 'echo hello',
+							explanation: 'Print hello',
+							goal: 'Print hello',
+							mode: 'sync'
+						} as IRunInTerminalInputParams,
+						chatSessionResource: sessionResource
+					} as IToolInvocationPreparationContext,
+					CancellationToken.None
+				);
 
 				const terminalData = preparedInvocation!.toolSpecificData as IChatTerminalToolInvocationData;
 				strictEqual(terminalData.commandLine.isSandboxWrapped, false, `Expected no sandbox wrapping for ${permissionLevel}`);
@@ -870,28 +1040,33 @@ suite('RunInTerminalTool', () => {
 			sandboxPrereqResult = {
 				enabled: true,
 				sandboxConfigPath: '/tmp/vscode-sandbox-settings.json',
-				failedCheck: undefined,
+				failedCheck: undefined
 			};
 
 			const sessionResource = LocalChatSessionUri.forSession('sandbox-request-permission-session');
 			const requestId = 'sandbox-request-permission-request';
 			createChatModelWithRequest(sessionResource, createChatModeInfo(ChatPermissionLevel.AutoApprove), requestId);
 			instantiationService.stub(IChatWidgetService, {
-				getWidgetBySessionResource: (() => ({ input: { currentModeInfo: { permissionLevel: ChatPermissionLevel.Default } } })) as unknown as IChatWidgetService['getWidgetBySessionResource'],
-				lastFocusedWidget: undefined,
+				getWidgetBySessionResource: (() => ({
+					input: { currentModeInfo: { permissionLevel: ChatPermissionLevel.Default } }
+				})) as unknown as IChatWidgetService['getWidgetBySessionResource'],
+				lastFocusedWidget: undefined
 			});
 			const requestPermissionTool = store.add(instantiationService.createInstance(TestRunInTerminalTool));
 
-			const preparedInvocation = await requestPermissionTool.prepareToolInvocation({
-				parameters: {
-					command: 'echo hello',
-					explanation: 'Print hello',
-					goal: 'Print hello',
-					mode: 'sync',
-				} as IRunInTerminalInputParams,
-				chatSessionResource: sessionResource,
-				chatRequestId: requestId,
-			} as IToolInvocationPreparationContext, CancellationToken.None);
+			const preparedInvocation = await requestPermissionTool.prepareToolInvocation(
+				{
+					parameters: {
+						command: 'echo hello',
+						explanation: 'Print hello',
+						goal: 'Print hello',
+						mode: 'sync'
+					} as IRunInTerminalInputParams,
+					chatSessionResource: sessionResource,
+					chatRequestId: requestId
+				} as IToolInvocationPreparationContext,
+				CancellationToken.None
+			);
 
 			const terminalData = preparedInvocation!.toolSpecificData as IChatTerminalToolInvocationData;
 			strictEqual(terminalData.commandLine.isSandboxWrapped, false);
@@ -905,11 +1080,11 @@ suite('RunInTerminalTool', () => {
 			sandboxPrereqResult = {
 				enabled: true,
 				sandboxConfigPath: '/tmp/vscode-sandbox-settings.json',
-				failedCheck: undefined,
+				failedCheck: undefined
 			};
 			terminalSandboxService.wrapCommand = async (command: string) => ({
 				command: `sandbox-runtime ${command}`,
-				isSandboxWrapped: true,
+				isSandboxWrapped: true
 			});
 
 			const preparedInvocation = await executeToolTest({ command: 'echo hello', mode: 'async' });
@@ -932,7 +1107,7 @@ suite('RunInTerminalTool', () => {
 			isBackgroundExecution: false,
 			didTimeout: false,
 			exitCode: 1,
-			output: '/bin/bash: /workspace/out.txt: Operation not permitted',
+			output: '/bin/bash: /workspace/out.txt: Operation not permitted'
 		};
 		const baseAllowNetworkRetryOptions = {
 			retryWithAllowNetworkRequests: true,
@@ -943,7 +1118,7 @@ suite('RunInTerminalTool', () => {
 			isBackgroundExecution: false,
 			didTimeout: false,
 			exitCode: 1,
-			output: 'connect: Operation not permitted',
+			output: 'connect: Operation not permitted'
 		};
 
 		test('should retry completed foreground sandbox commands when output indicates sandbox block', () => {
@@ -965,24 +1140,33 @@ suite('RunInTerminalTool', () => {
 		});
 
 		test('should not retry when unsandboxed commands are disabled', () => {
-			strictEqual(shouldAutomaticallyRetryUnsandboxed({
-				...baseRetryOptions,
-				allowUnsandboxedCommands: false,
-			}), false);
+			strictEqual(
+				shouldAutomaticallyRetryUnsandboxed({
+					...baseRetryOptions,
+					allowUnsandboxedCommands: false
+				}),
+				false
+			);
 		});
 
 		test('should not retry when the command is already unsandboxed', () => {
-			strictEqual(shouldAutomaticallyRetryUnsandboxed({
-				...baseRetryOptions,
-				requestUnsandboxedExecution: true,
-			}), false);
+			strictEqual(
+				shouldAutomaticallyRetryUnsandboxed({
+					...baseRetryOptions,
+					requestUnsandboxedExecution: true
+				}),
+				false
+			);
 		});
 
 		test('should not automatically retry outside the sandbox for apparent network failures', () => {
-			strictEqual(shouldAutomaticallyRetryUnsandboxed({
-				...baseRetryOptions,
-				output: 'connect: Operation not permitted',
-			}), false);
+			strictEqual(
+				shouldAutomaticallyRetryUnsandboxed({
+					...baseRetryOptions,
+					output: 'connect: Operation not permitted'
+				}),
+				false
+			);
 		});
 
 		test('should retry in the sandbox by allowing network for apparent network failures', () => {
@@ -990,41 +1174,65 @@ suite('RunInTerminalTool', () => {
 		});
 
 		test('should not retry with allow-network when disabled or already requested', () => {
-			strictEqual(shouldAutomaticallyRetryAllowNetworkInSandboxed({
-				...baseAllowNetworkRetryOptions,
-				retryWithAllowNetworkRequests: false,
-			}), false);
-			strictEqual(shouldAutomaticallyRetryAllowNetworkInSandboxed({
-				...baseAllowNetworkRetryOptions,
-				requestAllowNetwork: true,
-			}), false);
-			strictEqual(shouldAutomaticallyRetryAllowNetworkInSandboxed({
-				...baseAllowNetworkRetryOptions,
-				requestUnsandboxedExecution: true,
-			}), false);
-			strictEqual(shouldAutomaticallyRetryAllowNetworkInSandboxed({
-				...baseAllowNetworkRetryOptions,
-				output: 'regular command failure',
-			}), false);
+			strictEqual(
+				shouldAutomaticallyRetryAllowNetworkInSandboxed({
+					...baseAllowNetworkRetryOptions,
+					retryWithAllowNetworkRequests: false
+				}),
+				false
+			);
+			strictEqual(
+				shouldAutomaticallyRetryAllowNetworkInSandboxed({
+					...baseAllowNetworkRetryOptions,
+					requestAllowNetwork: true
+				}),
+				false
+			);
+			strictEqual(
+				shouldAutomaticallyRetryAllowNetworkInSandboxed({
+					...baseAllowNetworkRetryOptions,
+					requestUnsandboxedExecution: true
+				}),
+				false
+			);
+			strictEqual(
+				shouldAutomaticallyRetryAllowNetworkInSandboxed({
+					...baseAllowNetworkRetryOptions,
+					output: 'regular command failure'
+				}),
+				false
+			);
 		});
 
 		test('should not retry background, timed-out, successful, or non-sandbox-blocked results', () => {
-			strictEqual(shouldAutomaticallyRetryUnsandboxed({
-				...baseRetryOptions,
-				isBackgroundExecution: true,
-			}), false);
-			strictEqual(shouldAutomaticallyRetryUnsandboxed({
-				...baseRetryOptions,
-				didTimeout: true,
-			}), false);
-			strictEqual(shouldAutomaticallyRetryUnsandboxed({
-				...baseRetryOptions,
-				exitCode: 0,
-			}), false);
-			strictEqual(shouldAutomaticallyRetryUnsandboxed({
-				...baseRetryOptions,
-				output: 'regular command failure',
-			}), false);
+			strictEqual(
+				shouldAutomaticallyRetryUnsandboxed({
+					...baseRetryOptions,
+					isBackgroundExecution: true
+				}),
+				false
+			);
+			strictEqual(
+				shouldAutomaticallyRetryUnsandboxed({
+					...baseRetryOptions,
+					didTimeout: true
+				}),
+				false
+			);
+			strictEqual(
+				shouldAutomaticallyRetryUnsandboxed({
+					...baseRetryOptions,
+					exitCode: 0
+				}),
+				false
+			);
+			strictEqual(
+				shouldAutomaticallyRetryUnsandboxed({
+					...baseRetryOptions,
+					output: 'regular command failure'
+				}),
+				false
+			);
 		});
 
 		test('should show retry elicitation when prepared invocation was auto-approved', async () => {
@@ -1040,27 +1248,35 @@ suite('RunInTerminalTool', () => {
 		test('should auto-retry without elicitation when session is in auto-approve permission level', async () => {
 			const sessionResource = LocalChatSessionUri.forSession('auto-retry-approval-session');
 			instantiationService.stub(IChatWidgetService, {
-				getWidgetBySessionResource: (() => ({ input: { currentModeInfo: { permissionLevel: ChatPermissionLevel.AutoApprove } } })) as unknown as IChatWidgetService['getWidgetBySessionResource'],
-				lastFocusedWidget: undefined,
+				getWidgetBySessionResource: (() => ({
+					input: { currentModeInfo: { permissionLevel: ChatPermissionLevel.AutoApprove } }
+				})) as unknown as IChatWidgetService['getWidgetBySessionResource'],
+				lastFocusedWidget: undefined
 			});
 			const autoApproveRunInTerminalTool = store.add(instantiationService.createInstance(TestRunInTerminalTool));
-			const preparedInvocation = await autoApproveRunInTerminalTool.prepareToolInvocation({
-				parameters: {
-					command: 'rm dangerous-file.txt',
-					explanation: 'Remove a file',
-					goal: 'Remove a file',
-					mode: 'sync',
-					timeout: 30000,
-				} as IRunInTerminalInputParams,
-				chatSessionResource: sessionResource,
-			} as IToolInvocationPreparationContext, CancellationToken.None);
+			const preparedInvocation = await autoApproveRunInTerminalTool.prepareToolInvocation(
+				{
+					parameters: {
+						command: 'rm dangerous-file.txt',
+						explanation: 'Remove a file',
+						goal: 'Remove a file',
+						mode: 'sync',
+						timeout: 30000
+					} as IRunInTerminalInputParams,
+					chatSessionResource: sessionResource
+				} as IToolInvocationPreparationContext,
+				CancellationToken.None
+			);
 
 			assertAutoApproved(preparedInvocation);
 
 			const model = createChatModelWithRequest(sessionResource);
 			const shouldRetry = await confirmAutomaticUnsandboxRetry(autoApproveRunInTerminalTool, sessionResource, 'rm dangerous-file.txt', 'bash', undefined);
 			strictEqual(shouldRetry, true, 'Expected auto-approve session to retry without prompting');
-			const elicitation = model.getRequests().at(-1)?.response?.response.value.find(part => part.kind === 'elicitation2');
+			const elicitation = model
+				.getRequests()
+				.at(-1)
+				?.response?.response.value.find(part => part.kind === 'elicitation2');
 			ok(!elicitation, 'Expected no elicitation in auto-approve session');
 		});
 
@@ -1070,7 +1286,13 @@ suite('RunInTerminalTool', () => {
 			const preparedInvocation = await executeToolTest({ command: 'rm dangerous-file.txt' });
 			assertConfirmationRequired(preparedInvocation);
 
-			await assertAutomaticUnsandboxRetryElicitation(runInTerminalTool, LocalChatSessionUri.forSession('auto-retry-confirmation-required-session'), 'rm dangerous-file.txt', 'bash', undefined);
+			await assertAutomaticUnsandboxRetryElicitation(
+				runInTerminalTool,
+				LocalChatSessionUri.forSession('auto-retry-confirmation-required-session'),
+				'rm dangerous-file.txt',
+				'bash',
+				undefined
+			);
 		});
 
 		test('should use retry confirmation title without sandbox link', () => {
@@ -1114,7 +1336,7 @@ suite('RunInTerminalTool', () => {
 			sandboxPrereqResult = {
 				enabled: true,
 				sandboxConfigPath: '/tmp/vscode-sandbox-settings.json',
-				failedCheck: undefined,
+				failedCheck: undefined
 			};
 
 			const preparedInvocation = await executeToolTest({ command: 'rm dangerous-file.txt' });
@@ -1123,13 +1345,21 @@ suite('RunInTerminalTool', () => {
 			const terminalData = preparedInvocation!.toolSpecificData as IChatTerminalToolInvocationData;
 			strictEqual(terminalData.commandLine.isSandboxWrapped, true);
 
-			await assertAutomaticUnsandboxRetryElicitation(runInTerminalTool, LocalChatSessionUri.forSession('auto-retry-sandbox-force-approved-session'), 'rm dangerous-file.txt', 'bash', undefined);
+			await assertAutomaticUnsandboxRetryElicitation(
+				runInTerminalTool,
+				LocalChatSessionUri.forSession('auto-retry-sandbox-force-approved-session'),
+				'rm dangerous-file.txt',
+				'bash',
+				undefined
+			);
 		});
-
 	});
 
 	suite('default auto-approve rules', () => {
-		const defaults = terminalChatAgentToolsConfiguration[TerminalChatAgentToolsSettingId.AutoApprove].default as Record<string, boolean | { approve: boolean; matchCommandLine?: boolean }>;
+		const defaults = terminalChatAgentToolsConfiguration[TerminalChatAgentToolsSettingId.AutoApprove].default as Record<
+			string,
+			boolean | { approve: boolean; matchCommandLine?: boolean }
+		>;
 
 		suiteSetup(() => {
 			// Sanity check on entries to make sure that the defaults are actually pulled in
@@ -1143,7 +1373,7 @@ suite('RunInTerminalTool', () => {
 			// Safe commands
 			'echo abc',
 			'echo "abc"',
-			'echo \'abc\'',
+			`echo 'abc'`,
 			'ls -la',
 			'dir',
 			'pwd',
@@ -1207,8 +1437,8 @@ suite('RunInTerminalTool', () => {
 			'rg -i --color=never "TODO" src/',
 			'sed "s/foo/bar/g"',
 			'sed -n "1,10p" file.txt',
-			'sed -n \'45,80p\' /foo/bar/Example.java',
-			'sed -n \'45,80p\' extensions/markdown-language-features/src/test/copyFile.test.ts',
+			`sed -n '45,80p' /foo/bar/Example.java`,
+			`sed -n '45,80p' extensions/markdown-language-features/src/test/copyFile.test.ts`,
 			'sort file.txt',
 			'tree directory',
 
@@ -1260,7 +1490,7 @@ suite('RunInTerminalTool', () => {
 			'docker compose config',
 			'docker compose version',
 			'docker compose port',
-			'docker compose events',
+			'docker compose events'
 		];
 		const confirmationRequiredTestCases = [
 			// git log file output
@@ -1318,7 +1548,7 @@ suite('RunInTerminalTool', () => {
 			'Set-Acl file.txt $acl',
 
 			// Command execution
-			'jq \'.name\' file.json',
+			`jq '.name' file.json`,
 			'xargs rm',
 			'eval "echo hello"',
 			'Invoke-Expression "Get-Date"',
@@ -1372,7 +1602,7 @@ suite('RunInTerminalTool', () => {
 			'docker push myimage',
 			'docker pull nginx',
 			'docker compose up',
-			'docker compose down',
+			'docker compose down'
 		];
 
 		suite.skip('auto approved', () => {
@@ -1397,7 +1627,7 @@ suite('RunInTerminalTool', () => {
 			sandboxPrereqResult = {
 				enabled: true,
 				sandboxConfigPath: '/tmp/sandbox.json',
-				failedCheck: undefined,
+				failedCheck: undefined
 			};
 			runInTerminalTool.setBackendOs(OperatingSystem.Linux);
 			terminalSandboxService.wrapCommand = async (command: string) => ({
@@ -1405,7 +1635,7 @@ suite('RunInTerminalTool', () => {
 				isSandboxWrapped: false,
 				requiresUnsandboxConfirmation: true,
 				blockedDomains: ['evil.com'],
-				deniedDomains: ['evil.com'],
+				deniedDomains: ['evil.com']
 			});
 
 			const result = await executeToolTest({ command: 'curl https://evil.com' });
@@ -1416,7 +1646,11 @@ suite('RunInTerminalTool', () => {
 			if (!confirmationMessage || typeof confirmationMessage === 'string') {
 				throw new Error('Expected markdown confirmation message');
 			}
-			ok(confirmationMessage.value.includes('Reason for leaving the sandbox: This command accesses evil.com, which is blocked by chat.agent.sandbox.network.deniedDomains.'));
+			ok(
+				confirmationMessage.value.includes(
+					'Reason for leaving the sandbox: This command accesses evil.com, which is blocked by chat.agent.sandbox.network.deniedDomains.'
+				)
+			);
 		});
 
 		test('should force confirmation for explicit sandboxed allow-network requests', async () => {
@@ -1425,17 +1659,24 @@ suite('RunInTerminalTool', () => {
 			sandboxPrereqResult = {
 				enabled: true,
 				sandboxConfigPath: '/tmp/sandbox.json',
-				failedCheck: undefined,
+				failedCheck: undefined
 			};
-			terminalSandboxService.wrapCommand = async (command: string, _requestUnsandboxedExecution?: boolean, _shell?: string, _cwd?: URI, _details?: readonly ITerminalSandboxCommand[], requestAllowNetwork?: boolean) => ({
+			terminalSandboxService.wrapCommand = async (
+				command: string,
+				_requestUnsandboxedExecution?: boolean,
+				_shell?: string,
+				_cwd?: URI,
+				_details?: readonly ITerminalSandboxCommand[],
+				requestAllowNetwork?: boolean
+			) => ({
 				command: requestAllowNetwork ? `network-sandbox:${command}` : `sandbox:${command}`,
 				isSandboxWrapped: true,
-				requiresAllowNetworkConfirmation: requestAllowNetwork ? true : undefined,
+				requiresAllowNetworkConfirmation: requestAllowNetwork ? true : undefined
 			});
 
 			const result = await executeToolTest({
 				requestAllowNetwork: true,
-				requestAllowNetworkReason: 'Needs registry access while remaining sandboxed',
+				requestAllowNetworkReason: 'Needs registry access while remaining sandboxed'
 			});
 
 			assertConfirmationRequired(result, 'Allow bash command to access the network?');
@@ -1448,7 +1689,11 @@ suite('RunInTerminalTool', () => {
 			if (!confirmationMessage || typeof confirmationMessage === 'string') {
 				throw new Error('Expected markdown confirmation message');
 			}
-			ok(confirmationMessage.value.includes('Reason for allowing unrestricted network access in the sandbox: Needs registry access while remaining sandboxed'));
+			ok(
+				confirmationMessage.value.includes(
+					'Reason for allowing unrestricted network access in the sandbox: Needs registry access while remaining sandboxed'
+				)
+			);
 		});
 
 		test('should use allow-network confirmation for blocked domains selected before execution', async () => {
@@ -1457,14 +1702,14 @@ suite('RunInTerminalTool', () => {
 			sandboxPrereqResult = {
 				enabled: true,
 				sandboxConfigPath: '/tmp/sandbox.json',
-				failedCheck: undefined,
+				failedCheck: undefined
 			};
 			terminalSandboxService.wrapCommand = async (command: string) => ({
 				command: `network-sandbox:${command}`,
 				isSandboxWrapped: true,
 				requiresAllowNetworkConfirmation: true,
 				blockedDomains: ['evil.com'],
-				deniedDomains: ['evil.com'],
+				deniedDomains: ['evil.com']
 			});
 
 			const result = await executeToolTest({ command: 'curl https://evil.com' });
@@ -1478,7 +1723,11 @@ suite('RunInTerminalTool', () => {
 			if (!confirmationMessage || typeof confirmationMessage === 'string') {
 				throw new Error('Expected markdown confirmation message');
 			}
-			ok(confirmationMessage.value.includes('Reason for allowing unrestricted network access in the sandbox: This command accesses evil.com, which is blocked by chat.agent.sandbox.network.deniedDomains.'));
+			ok(
+				confirmationMessage.value.includes(
+					'Reason for allowing unrestricted network access in the sandbox: This command accesses evil.com, which is blocked by chat.agent.sandbox.network.deniedDomains.'
+				)
+			);
 		});
 
 		test('should reject explicit allow-network requests when per-command network access is disabled', async () => {
@@ -1487,7 +1736,7 @@ suite('RunInTerminalTool', () => {
 			sandboxPrereqResult = {
 				enabled: true,
 				sandboxConfigPath: '/tmp/sandbox.json',
-				failedCheck: undefined,
+				failedCheck: undefined
 			};
 
 			const prepared = await executeToolTest({ requestAllowNetwork: true, requestAllowNetworkReason: 'Needs registry access' });
@@ -1506,7 +1755,7 @@ suite('RunInTerminalTool', () => {
 			sandboxPrereqResult = {
 				enabled: true,
 				sandboxConfigPath: '/tmp/sandbox.json',
-				failedCheck: undefined,
+				failedCheck: undefined
 			};
 			terminalSandboxService.checkFileAccess = async (permission, paths) => {
 				strictEqual(permission, 'write', 'Expected file validation to check write access');
@@ -1515,7 +1764,7 @@ suite('RunInTerminalTool', () => {
 
 			const result = await invokeToolTest({
 				requestFileValidationCheck: ['/home/user/outside-workspace-file'],
-				requestFileValidationCheckReason: 'The command writes an outside-workspace file',
+				requestFileValidationCheckReason: 'The command writes an outside-workspace file'
 			});
 
 			strictEqual(createTerminalCallCount, 0, 'Expected no terminal to be created');
@@ -1529,13 +1778,13 @@ suite('RunInTerminalTool', () => {
 			sandboxPrereqResult = {
 				enabled: true,
 				sandboxConfigPath: '/tmp/sandbox.json',
-				failedCheck: undefined,
+				failedCheck: undefined
 			};
 			runInTerminalTool.setBackendOs(OperatingSystem.Linux);
 
 			const result = await executeToolTest({
 				requestUnsandboxedExecution: true,
-				requestUnsandboxedExecutionReason: 'Needs network access outside the sandbox',
+				requestUnsandboxedExecutionReason: 'Needs network access outside the sandbox'
 			});
 
 			assertConfirmationRequired(result, 'Run `bash` command outside the [sandbox](https://aka.ms/vscode-sandboxing)?');
@@ -1570,13 +1819,13 @@ suite('RunInTerminalTool', () => {
 			sandboxPrereqResult = {
 				enabled: true,
 				sandboxConfigPath: '/tmp/sandbox.json',
-				failedCheck: undefined,
+				failedCheck: undefined
 			};
 			runInTerminalTool.setBackendOs(OperatingSystem.Linux);
 
 			const result = await executeToolTest({
 				requestUnsandboxedExecution: true,
-				requestUnsandboxedExecutionReason: 'Needs network access outside the sandbox',
+				requestUnsandboxedExecutionReason: 'Needs network access outside the sandbox'
 			});
 
 			ok(result, 'Expected prepared invocation to be defined');
@@ -1593,14 +1842,14 @@ suite('RunInTerminalTool', () => {
 			sandboxPrereqResult = {
 				enabled: true,
 				sandboxConfigPath: '/tmp/sandbox.json',
-				failedCheck: undefined,
+				failedCheck: undefined
 			};
 			runInTerminalTool.setBackendOs(OperatingSystem.Linux);
 
 			const result = await executeToolTest({
 				allowToRunUnsandboxedCommands: false,
 				requestUnsandboxedExecution: true,
-				requestUnsandboxedExecutionReason: 'Needs network access outside the sandbox',
+				requestUnsandboxedExecutionReason: 'Needs network access outside the sandbox'
 			});
 
 			ok(result, 'Expected prepared invocation to be defined');
@@ -1618,13 +1867,13 @@ suite('RunInTerminalTool', () => {
 			sandboxPrereqResult = {
 				enabled: true,
 				sandboxConfigPath: '/tmp/sandbox.json',
-				failedCheck: undefined,
+				failedCheck: undefined
 			};
 			runInTerminalTool.setBackendOs(OperatingSystem.Linux);
 
 			const result = await invokeToolTest({
 				requestUnsandboxedExecution: true,
-				requestUnsandboxedExecutionReason: 'Needs network access outside the sandbox',
+				requestUnsandboxedExecutionReason: 'Needs network access outside the sandbox'
 			});
 
 			strictEqual(createTerminalCallCount, 0, 'Expected no terminal to be created');
@@ -1639,7 +1888,7 @@ suite('RunInTerminalTool', () => {
 			sandboxPrereqResult = {
 				enabled: true,
 				sandboxConfigPath: '/tmp/sandbox.json',
-				failedCheck: undefined,
+				failedCheck: undefined
 			};
 			runInTerminalTool.setBackendOs(OperatingSystem.Linux);
 
@@ -1649,11 +1898,9 @@ suite('RunInTerminalTool', () => {
 			const terminalData = result!.toolSpecificData as IChatTerminalToolInvocationData;
 			strictEqual(terminalData.commandLine.isSandboxWrapped, true);
 		});
-
 	});
 
 	suite('prepareToolInvocation - auto approval behavior', () => {
-
 		test('should auto-approve commands in allow list', async () => {
 			setAutoApprove({
 				echo: true
@@ -1810,7 +2057,7 @@ suite('RunInTerminalTool', () => {
 		test('should only approve when neither sub-commands or command lines are denied', async () => {
 			setAutoApprove({
 				'foo': true,
-				'/^foo$/': { approve: false, matchCommandLine: true },
+				'/^foo$/': { approve: false, matchCommandLine: true }
 			});
 
 			const result1 = await executeToolTest({ command: 'foo' });
@@ -1825,11 +2072,11 @@ suite('RunInTerminalTool', () => {
 		function injectMockPresenter(tool: TestRunInTerminalTool, languageDisplayName?: string) {
 			// Inject a mock presenter at the start that always returns a result
 			tool.commandLinePresenters.unshift({
-				present: (options) => ({
+				present: options => ({
 					commandLine: options.commandLine.forDisplay,
 					processOtherPresenters: false,
-					languageDisplayName,
-				}),
+					languageDisplayName
+				})
 			});
 		}
 
@@ -1892,7 +2139,7 @@ suite('RunInTerminalTool', () => {
 					explanation: 'Remove a file in /tmp',
 					goal: 'Remove a file in /tmp',
 					mode: 'sync',
-					timeout: 30000,
+					timeout: 30000
 				} as IRunInTerminalInputParams
 			} as IToolInvocationPreparationContext;
 			const result = await toolWithWorkspace.prepareToolInvocation(context, CancellationToken.None);
@@ -1901,7 +2148,7 @@ suite('RunInTerminalTool', () => {
 
 		test('should not show undefined in confirmation message when explanation and goal are missing', async () => {
 			const params: Partial<IRunInTerminalInputParams> = {
-				command: 'rm file.txt',
+				command: 'rm file.txt'
 			};
 			delete params.explanation;
 			delete params.goal;
@@ -1929,7 +2176,7 @@ suite('RunInTerminalTool', () => {
 					explanation: 'Run node command in /tmp',
 					goal: 'Run node command in /tmp',
 					mode: 'sync',
-					timeout: 30000,
+					timeout: 30000
 				} as IRunInTerminalInputParams
 			} as IToolInvocationPreparationContext;
 			const result = await toolWithWorkspace.prepareToolInvocation(context, CancellationToken.None);
@@ -1938,8 +2185,12 @@ suite('RunInTerminalTool', () => {
 	});
 
 	suite('prepareToolInvocation - custom actions for dropdown', () => {
-
-		type ActionItemType = { subCommand: SingleOrMany<string>; scope: 'session' | 'workspace' | 'user' } | { commandLine: true; scope: 'session' | 'workspace' | 'user' } | '---' | 'configure' | 'sessionApproval';
+		type ActionItemType =
+			| { subCommand: SingleOrMany<string>; scope: 'session' | 'workspace' | 'user' }
+			| { commandLine: true; scope: 'session' | 'workspace' | 'user' }
+			| '---'
+			| 'configure'
+			| 'sessionApproval';
 
 		function assertDropdownActions(result: IPreparedToolInvocation | undefined, items: ActionItemType[]) {
 			const actions = result?.confirmationMessages?.terminalCustomActions!;
@@ -1960,9 +2211,12 @@ suite('RunInTerminalTool', () => {
 						strictEqual(action.label, 'Allow All Commands in this Session');
 						strictEqual(action.data.type, 'sessionApproval');
 					} else if (hasKey(item, { commandLine: true })) {
-						const expectedLabel = item.scope === 'session' ? 'Allow Exact Command Line in this Session'
-							: item.scope === 'workspace' ? 'Allow Exact Command Line in this Workspace'
-								: 'Always Allow Exact Command Line';
+						const expectedLabel =
+							item.scope === 'session'
+								? 'Allow Exact Command Line in this Session'
+								: item.scope === 'workspace'
+									? 'Allow Exact Command Line in this Workspace'
+									: 'Always Allow Exact Command Line';
 						strictEqual(action.label, expectedLabel);
 						strictEqual(action.data.type, 'newRule');
 						ok(!Array.isArray(action.data.rule), 'Expected rule to be an object');
@@ -1970,9 +2224,12 @@ suite('RunInTerminalTool', () => {
 						const subCommandLabel = Array.isArray(item.subCommand)
 							? `Commands ${item.subCommand.map(e => `\`${e} \u2026\``).join(', ')}`
 							: `\`${item.subCommand} \u2026\``;
-						const expectedLabel = item.scope === 'session' ? `Allow ${subCommandLabel} in this Session`
-							: item.scope === 'workspace' ? `Allow ${subCommandLabel} in this Workspace`
-								: `Always Allow ${subCommandLabel}`;
+						const expectedLabel =
+							item.scope === 'session'
+								? `Allow ${subCommandLabel} in this Session`
+								: item.scope === 'workspace'
+									? `Allow ${subCommandLabel} in this Workspace`
+									: `Always Allow ${subCommandLabel}`;
 						strictEqual(action.label, expectedLabel);
 						strictEqual(action.data.type, 'newRule');
 						ok(Array.isArray(action.data.rule), 'Expected rule to be an array');
@@ -1983,7 +2240,7 @@ suite('RunInTerminalTool', () => {
 
 		test('should generate custom actions for non-auto-approved commands', async () => {
 			setAutoApprove({
-				ls: true,
+				ls: true
 			});
 			const result = await executeToolTest({
 				command: 'npm run build',
@@ -2003,7 +2260,7 @@ suite('RunInTerminalTool', () => {
 				'---',
 				'sessionApproval',
 				'---',
-				'configure',
+				'configure'
 			]);
 		});
 
@@ -2023,7 +2280,7 @@ suite('RunInTerminalTool', () => {
 				'---',
 				'sessionApproval',
 				'---',
-				'configure',
+				'configure'
 			]);
 		});
 
@@ -2051,11 +2308,7 @@ suite('RunInTerminalTool', () => {
 			});
 
 			assertConfirmationRequired(result, 'Run `bash` command?');
-			assertDropdownActions(result, [
-				'sessionApproval',
-				'---',
-				'configure',
-			]);
+			assertDropdownActions(result, ['sessionApproval', '---', 'configure']);
 		});
 
 		test('should handle && in command line labels with proper mnemonic escaping', async () => {
@@ -2077,13 +2330,13 @@ suite('RunInTerminalTool', () => {
 				'---',
 				'sessionApproval',
 				'---',
-				'configure',
+				'configure'
 			]);
 		});
 
 		test('should not show approved commands in custom actions dropdown', async () => {
 			setAutoApprove({
-				head: true  // head is approved by default in real scenario
+				head: true // head is approved by default in real scenario
 			});
 			const result = await executeToolTest({
 				command: 'foo | head -20',
@@ -2103,7 +2356,7 @@ suite('RunInTerminalTool', () => {
 				'---',
 				'sessionApproval',
 				'---',
-				'configure',
+				'configure'
 			]);
 		});
 
@@ -2144,7 +2397,7 @@ suite('RunInTerminalTool', () => {
 				'---',
 				'sessionApproval',
 				'---',
-				'configure',
+				'configure'
 			]);
 		});
 
@@ -2167,7 +2420,7 @@ suite('RunInTerminalTool', () => {
 				'---',
 				'sessionApproval',
 				'---',
-				'configure',
+				'configure'
 			]);
 		});
 
@@ -2190,7 +2443,7 @@ suite('RunInTerminalTool', () => {
 				'---',
 				'sessionApproval',
 				'---',
-				'configure',
+				'configure'
 			]);
 		});
 
@@ -2213,7 +2466,7 @@ suite('RunInTerminalTool', () => {
 				'---',
 				'sessionApproval',
 				'---',
-				'configure',
+				'configure'
 			]);
 		});
 
@@ -2236,7 +2489,7 @@ suite('RunInTerminalTool', () => {
 				'---',
 				'sessionApproval',
 				'---',
-				'configure',
+				'configure'
 			]);
 		});
 
@@ -2259,7 +2512,7 @@ suite('RunInTerminalTool', () => {
 				'---',
 				'sessionApproval',
 				'---',
-				'configure',
+				'configure'
 			]);
 		});
 
@@ -2282,7 +2535,7 @@ suite('RunInTerminalTool', () => {
 				'---',
 				'sessionApproval',
 				'---',
-				'configure',
+				'configure'
 			]);
 		});
 
@@ -2305,7 +2558,7 @@ suite('RunInTerminalTool', () => {
 				'---',
 				'sessionApproval',
 				'---',
-				'configure',
+				'configure'
 			]);
 		});
 
@@ -2328,7 +2581,7 @@ suite('RunInTerminalTool', () => {
 				'---',
 				'sessionApproval',
 				'---',
-				'configure',
+				'configure'
 			]);
 		});
 
@@ -2351,7 +2604,7 @@ suite('RunInTerminalTool', () => {
 				'---',
 				'sessionApproval',
 				'---',
-				'configure',
+				'configure'
 			]);
 		});
 
@@ -2374,7 +2627,7 @@ suite('RunInTerminalTool', () => {
 				'---',
 				'sessionApproval',
 				'---',
-				'configure',
+				'configure'
 			]);
 		});
 
@@ -2386,11 +2639,7 @@ suite('RunInTerminalTool', () => {
 			});
 
 			assertConfirmationRequired(result);
-			assertDropdownActions(result, [
-				'sessionApproval',
-				'---',
-				'configure',
-			]);
+			assertDropdownActions(result, ['sessionApproval', '---', 'configure']);
 		});
 
 		test('should deduplicate identical subcommand suggestions', async () => {
@@ -2412,7 +2661,7 @@ suite('RunInTerminalTool', () => {
 				'---',
 				'sessionApproval',
 				'---',
-				'configure',
+				'configure'
 			]);
 		});
 
@@ -2435,7 +2684,7 @@ suite('RunInTerminalTool', () => {
 				'---',
 				'sessionApproval',
 				'---',
-				'configure',
+				'configure'
 			]);
 		});
 
@@ -2454,11 +2703,11 @@ suite('RunInTerminalTool', () => {
 				'---',
 				'sessionApproval',
 				'---',
-				'configure',
+				'configure'
 			]);
 		});
 
-		test('should not show command line option when it\'s rejected', async () => {
+		test(`should not show command line option when it's rejected`, async () => {
 			setAutoApprove({
 				echo: true,
 				'/\\(.+\\)/s': { approve: false, matchCommandLine: true }
@@ -2469,11 +2718,7 @@ suite('RunInTerminalTool', () => {
 			});
 
 			assertConfirmationRequired(result);
-			assertDropdownActions(result, [
-				'sessionApproval',
-				'---',
-				'configure',
-			]);
+			assertDropdownActions(result, ['sessionApproval', '---', 'configure']);
 		});
 
 		test('should prevent auto approval when writing to a file outside the workspace', async () => {
@@ -2514,7 +2759,7 @@ suite('RunInTerminalTool', () => {
 				{ name: 'trusted', cwdDetection: { isTrusted: true, hasVerifiedCwd: true } },
 				{ name: 'untrusted', cwdDetection: { isTrusted: false, hasVerifiedCwd: true } },
 				{ name: 'shell never signs', cwdDetection: { isTrusted: false, hasVerifiedCwd: false } },
-				{ name: 'no cwd detection', cwdDetection: undefined },
+				{ name: 'no cwd detection', cwdDetection: undefined }
 			];
 			const results: { name: string; confirmationRequired: boolean; cwd: string | undefined }[] = [];
 			for (const { name, cwdDetection } of cases) {
@@ -2523,27 +2768,30 @@ suite('RunInTerminalTool', () => {
 					instance: {
 						...createdTerminalInstance,
 						capabilities: {
-							get: (capability: TerminalCapability) => capability === TerminalCapability.CwdDetection ? cwdDetection : undefined,
+							get: (capability: TerminalCapability) => (capability === TerminalCapability.CwdDetection ? cwdDetection : undefined)
 						},
-						getCwdResource: async () => cwdDetection ? workspaceFolder : undefined,
+						getCwdResource: async () => (cwdDetection ? workspaceFolder : undefined)
 					} as unknown as ITerminalInstance,
 					shellIntegrationQuality: ShellIntegrationQuality.Rich,
-					isBackground: false,
+					isBackground: false
 				});
 
-				const prepared = await toolWithWorkspace.prepareToolInvocation({
-					parameters: {
-						command: 'echo "abc" > file.txt',
-						explanation: 'Write a file',
-						goal: 'Write a file',
-					} as IRunInTerminalInputParams,
-					chatSessionResource: sessionResource,
-				} as IToolInvocationPreparationContext, CancellationToken.None);
+				const prepared = await toolWithWorkspace.prepareToolInvocation(
+					{
+						parameters: {
+							command: 'echo "abc" > file.txt',
+							explanation: 'Write a file',
+							goal: 'Write a file'
+						} as IRunInTerminalInputParams,
+						chatSessionResource: sessionResource
+					} as IToolInvocationPreparationContext,
+					CancellationToken.None
+				);
 				const terminalData = prepared?.toolSpecificData as IChatTerminalToolInvocationData | undefined;
 				results.push({
 					name,
 					confirmationRequired: !!prepared?.confirmationMessages,
-					cwd: terminalData?.cwd ? URI.revive(terminalData.cwd).path : undefined,
+					cwd: terminalData?.cwd ? URI.revive(terminalData.cwd).path : undefined
 				});
 			}
 
@@ -2551,16 +2799,19 @@ suite('RunInTerminalTool', () => {
 				{ name: 'trusted', confirmationRequired: false, cwd: workspaceFolder.path },
 				{ name: 'untrusted', confirmationRequired: true, cwd: undefined },
 				{ name: 'shell never signs', confirmationRequired: false, cwd: workspaceFolder.path },
-				{ name: 'no cwd detection', confirmationRequired: false, cwd: workspaceFolder.path },
+				{ name: 'no cwd detection', confirmationRequired: false, cwd: workspaceFolder.path }
 			]);
 		});
 	});
 
 	suite('chat session disposal cleanup', () => {
-		const createMockTerminal = (processId: number): ITerminalInstance => ({
-			dispose: () => { /* Mock dispose */ },
-			processId
-		} as unknown as ITerminalInstance);
+		const createMockTerminal = (processId: number): ITerminalInstance =>
+			({
+				dispose: () => {
+					/* Mock dispose */
+				},
+				processId
+			}) as unknown as ITerminalInstance;
 
 		test('should restore all terminals into the session terminal map and dispose them when archived', () => {
 			const sessionId = 'test-session-restored-archive';
@@ -2576,7 +2827,7 @@ suite('RunInTerminalTool', () => {
 					terminal1DisposedEmitter.fire();
 				},
 				onDisposed: terminal1DisposedEmitter.event,
-				processId: 55555,
+				processId: 55555
 			} as unknown as ITerminalInstance;
 			const mockTerminal2 = {
 				dispose: () => {
@@ -2584,29 +2835,34 @@ suite('RunInTerminalTool', () => {
 					terminal2DisposedEmitter.fire();
 				},
 				onDisposed: terminal2DisposedEmitter.event,
-				processId: 66666,
+				processId: 66666
 			} as unknown as ITerminalInstance;
 
-			storageService.store('chat.terminalSessions', JSON.stringify({
-				[mockTerminal1.processId!]: {
-					sessionId,
-					id: 'restored-1',
-					shellIntegrationQuality: ShellIntegrationQuality.None,
-					isBackground: true,
-				},
-				[mockTerminal2.processId!]: {
-					sessionId,
-					id: 'restored-2',
-					shellIntegrationQuality: ShellIntegrationQuality.None,
-					isBackground: false,
-				}
-			}), StorageScope.WORKSPACE, StorageTarget.USER);
+			storageService.store(
+				'chat.terminalSessions',
+				JSON.stringify({
+					[mockTerminal1.processId!]: {
+						sessionId,
+						id: 'restored-1',
+						shellIntegrationQuality: ShellIntegrationQuality.None,
+						isBackground: true
+					},
+					[mockTerminal2.processId!]: {
+						sessionId,
+						id: 'restored-2',
+						shellIntegrationQuality: ShellIntegrationQuality.None,
+						isBackground: false
+					}
+				}),
+				StorageScope.WORKSPACE,
+				StorageTarget.USER
+			);
 
 			instantiationService.stub(ITerminalService, {
 				onDidDisposeInstance: terminalServiceDisposeEmitter.event,
 				instances: [mockTerminal1, mockTerminal2],
 				foregroundInstances: [],
-				setNextCommandId: async () => { }
+				setNextCommandId: async () => {}
 			});
 
 			const restoredRunInTerminalTool = store.add(instantiationService.createInstance(TestRunInTerminalTool));
@@ -2615,25 +2871,42 @@ suite('RunInTerminalTool', () => {
 
 			chatSessionArchivedEmitter.fire({
 				resource: sessionResource,
-				isArchived: () => true,
+				isArchived: () => true
 			} as unknown as IAgentSession);
 
 			strictEqual(terminal1Disposed, true, 'Restored background terminal should have been disposed');
 			strictEqual(terminal2Disposed, true, 'Restored foreground terminal should have been disposed');
 			ok(!restoredRunInTerminalTool.sessionTerminalAssociations.has(sessionResource), 'Foreground terminal association should be removed after archive');
-			ok(!restoredRunInTerminalTool.sessionTerminalInstances.has(sessionResource), 'All restored terminals for the session should be removed after archive');
+			ok(
+				!restoredRunInTerminalTool.sessionTerminalInstances.has(sessionResource),
+				'All restored terminals for the session should be removed after archive'
+			);
 		});
 
 		test('should dispose all terminals associated with a single chat session when archived', () => {
 			const sessionId = 'test-session-archive';
 			const sessionResource = LocalChatSessionUri.forSession(sessionId);
-			const mockTerminal1 = { dispose: () => { /* Mock dispose */ }, processId: 33333 } as unknown as ITerminalInstance;
-			const mockTerminal2 = { dispose: () => { /* Mock dispose */ }, processId: 44444 } as unknown as ITerminalInstance;
+			const mockTerminal1 = {
+				dispose: () => {
+					/* Mock dispose */
+				},
+				processId: 33333
+			} as unknown as ITerminalInstance;
+			const mockTerminal2 = {
+				dispose: () => {
+					/* Mock dispose */
+				},
+				processId: 44444
+			} as unknown as ITerminalInstance;
 
 			let terminal1Disposed = false;
 			let terminal2Disposed = false;
-			mockTerminal1.dispose = () => { terminal1Disposed = true; };
-			mockTerminal2.dispose = () => { terminal2Disposed = true; };
+			mockTerminal1.dispose = () => {
+				terminal1Disposed = true;
+			};
+			mockTerminal2.dispose = () => {
+				terminal2Disposed = true;
+			};
 
 			runInTerminalTool.sessionTerminalAssociations.set(sessionResource, {
 				instance: mockTerminal2,
@@ -2647,7 +2920,7 @@ suite('RunInTerminalTool', () => {
 
 			chatSessionArchivedEmitter.fire({
 				resource: sessionResource,
-				isArchived: () => true,
+				isArchived: () => true
 			} as unknown as IAgentSession);
 
 			strictEqual(terminal1Disposed, true, 'Terminal 1 should have been disposed');
@@ -2663,7 +2936,7 @@ suite('RunInTerminalTool', () => {
 				get model() {
 					modelAccessed = true;
 					throw new Error('model should not be accessed when wiring archive listener');
-				},
+				}
 			} as unknown as IAgentSessionsService);
 
 			const noModelAccessRunInTerminalTool = store.add(instantiationService.createInstance(TestRunInTerminalTool));
@@ -2680,8 +2953,12 @@ suite('RunInTerminalTool', () => {
 
 			let terminal1Disposed = false;
 			let terminal2Disposed = false;
-			mockTerminal1.dispose = () => { terminal1Disposed = true; };
-			mockTerminal2.dispose = () => { terminal2Disposed = true; };
+			mockTerminal1.dispose = () => {
+				terminal1Disposed = true;
+			};
+			mockTerminal2.dispose = () => {
+				terminal2Disposed = true;
+			};
 
 			const sessionResource = LocalChatSessionUri.forSession(sessionId);
 			runInTerminalTool.sessionTerminalAssociations.set(sessionResource, {
@@ -2702,7 +2979,9 @@ suite('RunInTerminalTool', () => {
 			const sessionId = 'test-session-123';
 			const mockTerminal = createMockTerminal(12345);
 			let terminalDisposed = false;
-			mockTerminal.dispose = () => { terminalDisposed = true; };
+			mockTerminal.dispose = () => {
+				terminalDisposed = true;
+			};
 
 			const sessionResource = LocalChatSessionUri.forSession(sessionId);
 			runInTerminalTool.sessionTerminalAssociations.set(sessionResource, {
@@ -2726,8 +3005,12 @@ suite('RunInTerminalTool', () => {
 
 			let terminal1Disposed = false;
 			let terminal2Disposed = false;
-			mockTerminal1.dispose = () => { terminal1Disposed = true; };
-			mockTerminal2.dispose = () => { terminal2Disposed = true; };
+			mockTerminal1.dispose = () => {
+				terminal1Disposed = true;
+			};
+			mockTerminal2.dispose = () => {
+				terminal2Disposed = true;
+			};
 
 			const sessionResource1 = LocalChatSessionUri.forSession(sessionId1);
 			const sessionResource2 = LocalChatSessionUri.forSession(sessionId2);
@@ -2758,8 +3041,12 @@ suite('RunInTerminalTool', () => {
 
 			let terminal1Disposed = false;
 			let terminal2Disposed = false;
-			mockTerminal1.dispose = () => { terminal1Disposed = true; };
-			mockTerminal2.dispose = () => { terminal2Disposed = true; };
+			mockTerminal1.dispose = () => {
+				terminal1Disposed = true;
+			};
+			mockTerminal2.dispose = () => {
+				terminal2Disposed = true;
+			};
 
 			const sessionResource = LocalChatSessionUri.forSession(sessionId);
 			runInTerminalTool.sessionTerminalInstances.set(sessionResource, new Set([mockTerminal1, mockTerminal2]));
@@ -2785,8 +3072,12 @@ suite('RunInTerminalTool', () => {
 
 			let terminal1Disposed = false;
 			let terminal2Disposed = false;
-			mockTerminal1.dispose = () => { terminal1Disposed = true; };
-			mockTerminal2.dispose = () => { terminal2Disposed = true; };
+			mockTerminal1.dispose = () => {
+				terminal1Disposed = true;
+			};
+			mockTerminal2.dispose = () => {
+				terminal2Disposed = true;
+			};
 
 			const sessionResource = LocalChatSessionUri.forSession(sessionId);
 			runInTerminalTool.sessionTerminalInstances.set(sessionResource, new Set([mockTerminal1, mockTerminal2]));
@@ -2807,13 +3098,13 @@ suite('RunInTerminalTool', () => {
 			const sessionResource = LocalChatSessionUri.forSession('disposed-terminal-session');
 			const disposedTerminal = {
 				isDisposed: true,
-				dispose: () => { },
-				processId: 99999,
+				dispose: () => {},
+				processId: 99999
 			} as unknown as ITerminalInstance;
 			runInTerminalTool.sessionTerminalAssociations.set(sessionResource, {
 				instance: disposedTerminal,
 				shellIntegrationQuality: ShellIntegrationQuality.None,
-				isBackground: false,
+				isBackground: false
 			});
 
 			// A disposed cached terminal should not be returned by the association lookup
@@ -2837,11 +3128,12 @@ suite('RunInTerminalTool', () => {
 
 		const terminalInstance = {
 			capabilities: {
-				get: (cap: TerminalCapability) => cap === TerminalCapability.CommandDetection ? { onCommandFinished: commandFinishedEmitter.event } : undefined,
+				get: (cap: TerminalCapability) =>
+					cap === TerminalCapability.CommandDetection ? { onCommandFinished: commandFinishedEmitter.event } : undefined
 			},
-			dispose: () => { },
+			dispose: () => {},
 			onDisposed: terminalDisposedEmitter.event,
-			onDidInputData: inputDataEmitter.event,
+			onDidInputData: inputDataEmitter.event
 		} as unknown as ITerminalInstance;
 
 		const previousModelId = 'claude-opus-4-8';
@@ -2851,31 +3143,50 @@ suite('RunInTerminalTool', () => {
 			isBuiltin: true,
 			modeInstructions: undefined,
 			telemetryModeId: 'agent',
-			applyCodeBlockSuggestionId: undefined,
+			applyCodeBlockSuggestionId: undefined
 		};
-		const previousRequest = { modelId: previousModelId, modeInfo: previousModeInfo, userSelectedTools: previousTools, response: { agent: { id: previousAgentId }, isCanceled: false, onDidChange: Event.None } };
+		const previousRequest = {
+			modelId: previousModelId,
+			modeInfo: previousModeInfo,
+			userSelectedTools: previousTools,
+			response: { agent: { id: previousAgentId }, isCanceled: false, onDidChange: Event.None }
+		};
 		const chatService = instantiationService.get(IChatService) as unknown as {
 			acquireExistingSession: () => NonNullable<ReturnType<IChatService['acquireExistingSession']>>;
 		};
-		chatService.acquireExistingSession = () => ({
-			object: {
-				lastRequest: previousRequest,
-				lastRequestObs: constObservable(previousRequest),
-				onDidChange: Event.None,
-			},
-			dispose: () => { },
-		}) as unknown as NonNullable<ReturnType<IChatService['acquireExistingSession']>>;
+		chatService.acquireExistingSession = () =>
+			({
+				object: {
+					lastRequest: previousRequest,
+					lastRequestObs: constObservable(previousRequest),
+					onDidChange: Event.None
+				},
+				dispose: () => {}
+			}) as unknown as NonNullable<ReturnType<IChatService['acquireExistingSession']>>;
 
-		(runInTerminalTool.constructor as unknown as { _activeExecutions: Map<string, { getOutput(): string; dispose(): void; instance: ITerminalInstance }> })._activeExecutions.set(termId, {
+		(
+			runInTerminalTool.constructor as unknown as {
+				_activeExecutions: Map<string, { getOutput(): string; dispose(): void; instance: ITerminalInstance }>;
+			}
+		)._activeExecutions.set(termId, {
 			getOutput: () => 'done',
-			dispose: () => { },
-			instance: terminalInstance,
+			dispose: () => {},
+			instance: terminalInstance
 		});
 
 		const toolSpecificData = { kind: 'terminal', commandLine: { original: 'npm test' }, language: 'bash' } as IChatTerminalToolInvocationData;
-		// eslint-disable-next-line ts-eslint-js/naming-convention
-		(runInTerminalTool as unknown as { _registerCompletionNotification: (terminal: ITerminalInstance, termId: string, session: URI, commandName: string, toolSpecificData: IChatTerminalToolInvocationData) => void })
-			._registerCompletionNotification(terminalInstance, termId, sessionResource, 'npm test', toolSpecificData);
+		(
+			runInTerminalTool as unknown as {
+				// eslint-disable-next-line ts-eslint-js/naming-convention
+				_registerCompletionNotification: (
+					terminal: ITerminalInstance,
+					termId: string,
+					session: URI,
+					commandName: string,
+					toolSpecificData: IChatTerminalToolInvocationData
+				) => void;
+			}
+		)._registerCompletionNotification(terminalInstance, termId, sessionResource, 'npm test', toolSpecificData);
 		await new Promise<void>(resolve => setTimeout(resolve, 0));
 
 		commandFinishedEmitter.fire({ exitCode: 0 });
@@ -2912,28 +3223,49 @@ suite('RunInTerminalTool', () => {
 
 		const terminalInstance = {
 			capabilities: {
-				get: (cap: TerminalCapability) => cap === TerminalCapability.CommandDetection ? { onCommandFinished: commandFinishedEmitter.event } : undefined,
+				get: (cap: TerminalCapability) =>
+					cap === TerminalCapability.CommandDetection ? { onCommandFinished: commandFinishedEmitter.event } : undefined
 			},
 			onDisposed: terminalDisposedEmitter.event,
-			onDidInputData: inputDataEmitter.event,
+			onDidInputData: inputDataEmitter.event
 		} as unknown as ITerminalInstance;
 
 		const outputMonitor = {
 			onDidDetectInputNeeded: inputNeededEmitter.event,
 			onDidDetectSensitiveInputNeeded: Event.None,
-			continueMonitoringAsync: () => { },
-			dispose: () => { },
-		} as unknown as { onDidDetectInputNeeded: Event<void>; onDidDetectSensitiveInputNeeded: Event<void>; continueMonitoringAsync: () => void; dispose: () => void };
+			continueMonitoringAsync: () => {},
+			dispose: () => {}
+		} as unknown as {
+			onDidDetectInputNeeded: Event<void>;
+			onDidDetectSensitiveInputNeeded: Event<void>;
+			continueMonitoringAsync: () => void;
+			dispose: () => void;
+		};
 
 		const toolSpecificData = { kind: 'terminal', commandLine: { original: 'npm init' }, language: 'bash' } as IChatTerminalToolInvocationData;
 
 		(runInTerminalTool.constructor as unknown as { _activeExecutions: Map<string, { getOutput(): string }> })._activeExecutions.set(termId, {
-			getOutput: () => output,
+			getOutput: () => output
 		});
 
-		// eslint-disable-next-line ts-eslint-js/naming-convention
-		(runInTerminalTool as unknown as { _registerCompletionNotification: (terminal: ITerminalInstance, termId: string, session: URI, commandName: string, toolSpecificData: IChatTerminalToolInvocationData, outputMonitor: { onDidDetectInputNeeded: Event<void>; onDidDetectSensitiveInputNeeded: Event<void>; continueMonitoringAsync: () => void; dispose: () => void }) => void })
-			._registerCompletionNotification(terminalInstance, termId, sessionResource, 'npm init', toolSpecificData, outputMonitor);
+		(
+			runInTerminalTool as unknown as {
+				// eslint-disable-next-line ts-eslint-js/naming-convention
+				_registerCompletionNotification: (
+					terminal: ITerminalInstance,
+					termId: string,
+					session: URI,
+					commandName: string,
+					toolSpecificData: IChatTerminalToolInvocationData,
+					outputMonitor: {
+						onDidDetectInputNeeded: Event<void>;
+						onDidDetectSensitiveInputNeeded: Event<void>;
+						continueMonitoringAsync: () => void;
+						dispose: () => void;
+					}
+				) => void;
+			}
+		)._registerCompletionNotification(terminalInstance, termId, sessionResource, 'npm init', toolSpecificData, outputMonitor);
 
 		inputNeededEmitter.fire();
 		inputNeededEmitter.fire();
@@ -2957,30 +3289,57 @@ suite('RunInTerminalTool', () => {
 		let isDisposed = false;
 		const terminalInstance = {
 			capabilities: {
-				get: (cap: TerminalCapability) => cap === TerminalCapability.CommandDetection ? { onCommandFinished: commandFinishedEmitter.event } : undefined,
+				get: (cap: TerminalCapability) =>
+					cap === TerminalCapability.CommandDetection ? { onCommandFinished: commandFinishedEmitter.event } : undefined
 			},
 			onDisposed: terminalDisposedEmitter.event,
 			onDidInputData: inputDataEmitter.event,
 			exitCode: 0,
-			get isDisposed() { return isDisposed; },
+			get isDisposed() {
+				return isDisposed;
+			}
 		} as unknown as ITerminalInstance;
 
 		const outputMonitor = {
 			onDidDetectInputNeeded: inputNeededEmitter.event,
 			onDidDetectSensitiveInputNeeded: Event.None,
-			continueMonitoringAsync: () => { },
-			dispose: () => { },
-		} as unknown as { onDidDetectInputNeeded: Event<void>; onDidDetectSensitiveInputNeeded: Event<void>; continueMonitoringAsync: () => void; dispose: () => void };
+			continueMonitoringAsync: () => {},
+			dispose: () => {}
+		} as unknown as {
+			onDidDetectInputNeeded: Event<void>;
+			onDidDetectSensitiveInputNeeded: Event<void>;
+			continueMonitoringAsync: () => void;
+			dispose: () => void;
+		};
 
-		const toolSpecificData = { kind: 'terminal', commandLine: { original: 'git --no-pager diff -- foo.ts' }, language: 'bash' } as IChatTerminalToolInvocationData;
+		const toolSpecificData = {
+			kind: 'terminal',
+			commandLine: { original: 'git --no-pager diff -- foo.ts' },
+			language: 'bash'
+		} as IChatTerminalToolInvocationData;
 
 		(runInTerminalTool.constructor as unknown as { _activeExecutions: Map<string, { getOutput(): string }> })._activeExecutions.set(termId, {
-			getOutput: () => output,
+			getOutput: () => output
 		});
 
-		// eslint-disable-next-line ts-eslint-js/naming-convention
-		(runInTerminalTool as unknown as { _registerCompletionNotification: (terminal: ITerminalInstance, termId: string, session: URI, commandName: string, toolSpecificData: IChatTerminalToolInvocationData, outputMonitor: { onDidDetectInputNeeded: Event<void>; onDidDetectSensitiveInputNeeded: Event<void>; continueMonitoringAsync: () => void; dispose: () => void }) => void })
-			._registerCompletionNotification(terminalInstance, termId, sessionResource, 'git --no-pager diff -- foo.ts', toolSpecificData, outputMonitor);
+		(
+			runInTerminalTool as unknown as {
+				// eslint-disable-next-line ts-eslint-js/naming-convention
+				_registerCompletionNotification: (
+					terminal: ITerminalInstance,
+					termId: string,
+					session: URI,
+					commandName: string,
+					toolSpecificData: IChatTerminalToolInvocationData,
+					outputMonitor: {
+						onDidDetectInputNeeded: Event<void>;
+						onDidDetectSensitiveInputNeeded: Event<void>;
+						continueMonitoringAsync: () => void;
+						dispose: () => void;
+					}
+				) => void;
+			}
+		)._registerCompletionNotification(terminalInstance, termId, sessionResource, 'git --no-pager diff -- foo.ts', toolSpecificData, outputMonitor);
 
 		// Simulate the user closing the terminal. The output monitor may still
 		// fire `inputNeeded` because the buffered output looks like a pager
@@ -3008,32 +3367,66 @@ suite('RunInTerminalTool', () => {
 
 		const terminalInstance = {
 			capabilities: {
-				get: (cap: TerminalCapability) => cap === TerminalCapability.CommandDetection ? { onCommandFinished: commandFinishedEmitter.event } : undefined,
+				get: (cap: TerminalCapability) =>
+					cap === TerminalCapability.CommandDetection ? { onCommandFinished: commandFinishedEmitter.event } : undefined
 			},
 			onDisposed: terminalDisposedEmitter.event,
-			onDidInputData: inputDataEmitter.event,
+			onDidInputData: inputDataEmitter.event
 		} as unknown as ITerminalInstance;
 
 		const outputMonitor = {
 			onDidDetectInputNeeded: inputNeededEmitter.event,
 			onDidDetectSensitiveInputNeeded: Event.None,
-			continueMonitoringAsync: () => { },
-			dispose: () => { },
-		} as unknown as { onDidDetectInputNeeded: Event<void>; onDidDetectSensitiveInputNeeded: Event<void>; continueMonitoringAsync: () => void; dispose: () => void };
+			continueMonitoringAsync: () => {},
+			dispose: () => {}
+		} as unknown as {
+			onDidDetectInputNeeded: Event<void>;
+			onDidDetectSensitiveInputNeeded: Event<void>;
+			continueMonitoringAsync: () => void;
+			dispose: () => void;
+		};
 
-		const toolSpecificData = { kind: 'terminal', commandLine: { original: 'mkdir -p foo && cd foo && npm init' }, language: 'bash' } as IChatTerminalToolInvocationData;
+		const toolSpecificData = {
+			kind: 'terminal',
+			commandLine: { original: 'mkdir -p foo && cd foo && npm init' },
+			language: 'bash'
+		} as IChatTerminalToolInvocationData;
 
 		(runInTerminalTool.constructor as unknown as { _activeExecutions: Map<string, { getOutput(): string }> })._activeExecutions.set(termId, {
-			getOutput: () => output,
+			getOutput: () => output
 		});
 
 		// Simulate the foreground tool just returning via the `inputNeeded` race —
 		// the agent has already received `output` as the tool result, so the BG
 		// monitor's first re-detection of the same prompt must not fire a steering
 		// message that would yield the agent's in-flight `send_to_terminal` reply.
-		// eslint-disable-next-line ts-eslint-js/naming-convention
-		(runInTerminalTool as unknown as { _registerCompletionNotification: (terminal: ITerminalInstance, termId: string, session: URI, commandName: string, toolSpecificData: IChatTerminalToolInvocationData, outputMonitor: { onDidDetectInputNeeded: Event<void>; onDidDetectSensitiveInputNeeded: Event<void>; continueMonitoringAsync: () => void; dispose: () => void }, alreadyNotifiedInputNeededOutput?: string) => void })
-			._registerCompletionNotification(terminalInstance, termId, sessionResource, 'mkdir -p foo && cd foo && npm init', toolSpecificData, outputMonitor, output);
+		(
+			runInTerminalTool as unknown as {
+				// eslint-disable-next-line ts-eslint-js/naming-convention
+				_registerCompletionNotification: (
+					terminal: ITerminalInstance,
+					termId: string,
+					session: URI,
+					commandName: string,
+					toolSpecificData: IChatTerminalToolInvocationData,
+					outputMonitor: {
+						onDidDetectInputNeeded: Event<void>;
+						onDidDetectSensitiveInputNeeded: Event<void>;
+						continueMonitoringAsync: () => void;
+						dispose: () => void;
+					},
+					alreadyNotifiedInputNeededOutput?: string
+				) => void;
+			}
+		)._registerCompletionNotification(
+			terminalInstance,
+			termId,
+			sessionResource,
+			'mkdir -p foo && cd foo && npm init',
+			toolSpecificData,
+			outputMonitor,
+			output
+		);
 
 		inputNeededEmitter.fire();
 		strictEqual(capturedSteeringRequests.length, 0, 'Should not re-notify for output the agent already received via the foreground inputNeeded race');
@@ -3056,19 +3449,25 @@ suite('RunInTerminalTool', () => {
 
 		const terminalInstance = {
 			capabilities: {
-				get: (cap: TerminalCapability) => cap === TerminalCapability.CommandDetection ? { onCommandFinished: commandFinishedEmitter.event } : undefined,
+				get: (cap: TerminalCapability) =>
+					cap === TerminalCapability.CommandDetection ? { onCommandFinished: commandFinishedEmitter.event } : undefined
 			},
 			shellLaunchConfig: { hideFromUser: false },
 			onDisposed: terminalDisposedEmitter.event,
-			onDidInputData: inputDataEmitter.event,
+			onDidInputData: inputDataEmitter.event
 		} as unknown as ITerminalInstance;
 
 		const outputMonitor = {
 			onDidDetectInputNeeded: inputNeededEmitter.event,
 			onDidDetectSensitiveInputNeeded: Event.None,
-			continueMonitoringAsync: () => { },
-			dispose: () => { },
-		} as unknown as { onDidDetectInputNeeded: Event<void>; onDidDetectSensitiveInputNeeded: Event<void>; continueMonitoringAsync: () => void; dispose: () => void };
+			continueMonitoringAsync: () => {},
+			dispose: () => {}
+		} as unknown as {
+			onDidDetectInputNeeded: Event<void>;
+			onDidDetectSensitiveInputNeeded: Event<void>;
+			continueMonitoringAsync: () => void;
+			dispose: () => void;
+		};
 
 		const toolSpecificData = { kind: 'terminal', commandLine: { original: 'ssh host' }, language: 'bash' } as IChatTerminalToolInvocationData;
 
@@ -3079,17 +3478,35 @@ suite('RunInTerminalTool', () => {
 		runInTerminalTool.sessionTerminalAssociations.set(sessionResource, {
 			instance: terminalInstance,
 			shellIntegrationQuality: ShellIntegrationQuality.Rich,
-			isBackground: false,
+			isBackground: false
 		});
 
-		(runInTerminalTool.constructor as unknown as { _activeExecutions: Map<string, { getOutput(): string; dispose(): void }> })._activeExecutions.set(termId, {
-			getOutput: () => 'Password:',
-			dispose: () => { },
-		});
+		(runInTerminalTool.constructor as unknown as { _activeExecutions: Map<string, { getOutput(): string; dispose(): void }> })._activeExecutions.set(
+			termId,
+			{
+				getOutput: () => 'Password:',
+				dispose: () => {}
+			}
+		);
 
-		// eslint-disable-next-line ts-eslint-js/naming-convention
-		(runInTerminalTool as unknown as { _registerCompletionNotification: (terminal: ITerminalInstance, termId: string, session: URI, commandName: string, toolSpecificData: IChatTerminalToolInvocationData, outputMonitor: { onDidDetectInputNeeded: Event<void>; onDidDetectSensitiveInputNeeded: Event<void>; continueMonitoringAsync: () => void; dispose: () => void }) => void })
-			._registerCompletionNotification(terminalInstance, termId, sessionResource, 'ssh host', toolSpecificData, outputMonitor);
+		(
+			runInTerminalTool as unknown as {
+				// eslint-disable-next-line ts-eslint-js/naming-convention
+				_registerCompletionNotification: (
+					terminal: ITerminalInstance,
+					termId: string,
+					session: URI,
+					commandName: string,
+					toolSpecificData: IChatTerminalToolInvocationData,
+					outputMonitor: {
+						onDidDetectInputNeeded: Event<void>;
+						onDidDetectSensitiveInputNeeded: Event<void>;
+						continueMonitoringAsync: () => void;
+						dispose: () => void;
+					}
+				) => void;
+			}
+		)._registerCompletionNotification(terminalInstance, termId, sessionResource, 'ssh host', toolSpecificData, outputMonitor);
 
 		// Fire inputNeeded — this simulates the output monitor detecting a prompt
 		inputNeededEmitter.fire();
@@ -3105,7 +3522,11 @@ suite('RunInTerminalTool', () => {
 		ok(capturedSteeringRequests[1].message.includes('command completed.'), 'Successful completion should be reported without qualification');
 		ok(!capturedSteeringRequests[1].message.includes('exit code 0'), 'Successful completion should not print exit code 0 to chat');
 		ok(runInTerminalTool.sessionTerminalAssociations.has(sessionResource), 'Session terminal association should still be preserved after command finishes');
-		strictEqual(runInTerminalTool.sessionTerminalAssociations.get(sessionResource)!.isBackground, false, 'Terminal should still be foreground after command finishes');
+		strictEqual(
+			runInTerminalTool.sessionTerminalAssociations.get(sessionResource)!.isBackground,
+			false,
+			'Terminal should still be foreground after command finishes'
+		);
 	});
 
 	test('should only treat data written to the terminal as pending input, not shell output', async () => {
@@ -3178,9 +3599,11 @@ suite('RunInTerminalTool', () => {
 	suite('input-needed steering text', () => {
 		function buildSteeringText(hungHint: 'none' | 'timeout' | 'idleSilence'): string {
 			const sessionResource = LocalChatSessionUri.forSession('input-needed-steering-session');
-			// eslint-disable-next-line ts-eslint-js/naming-convention
-			return (runInTerminalTool as unknown as { _buildInputNeededSteeringText(s: URI, t: string, h: 'none' | 'timeout' | 'idleSilence'): string })
-				._buildInputNeededSteeringText(sessionResource, 'test-term-id', hungHint);
+			const tool = runInTerminalTool as unknown as {
+				// eslint-disable-next-line ts-eslint-js/naming-convention
+				_buildInputNeededSteeringText(s: URI, t: string, h: 'none' | 'timeout' | 'idleSilence'): string;
+			};
+			return tool._buildInputNeededSteeringText(sessionResource, 'test-term-id', hungHint);
 		}
 
 		test('none mode does not mention timeout, idle silence, or kill_terminal', () => {
@@ -3232,7 +3655,7 @@ suite('RunInTerminalTool', () => {
 					explanation: 'Remove a file',
 					goal: 'Remove a file',
 					mode: 'sync',
-					timeout: 30000,
+					timeout: 30000
 				} as IRunInTerminalInputParams,
 				chatSessionResource: sessionResource
 			} as IToolInvocationPreparationContext;
@@ -3257,21 +3680,26 @@ suite('RunInTerminalTool', () => {
 
 			const sessionResource = LocalChatSessionUri.forSession('autopilot-session');
 			instantiationService.stub(IChatWidgetService, {
-				getWidgetBySessionResource: (() => ({ input: { currentModeInfo: { permissionLevel: ChatPermissionLevel.Autopilot } } })) as unknown as IChatWidgetService['getWidgetBySessionResource'],
-				lastFocusedWidget: undefined,
+				getWidgetBySessionResource: (() => ({
+					input: { currentModeInfo: { permissionLevel: ChatPermissionLevel.Autopilot } }
+				})) as unknown as IChatWidgetService['getWidgetBySessionResource'],
+				lastFocusedWidget: undefined
 			});
 
 			const autopilotRunInTerminalTool = store.add(instantiationService.createInstance(TestRunInTerminalTool));
-			const result = await autopilotRunInTerminalTool.prepareToolInvocation({
-				parameters: {
-					command: 'curl https://example.com',
-					explanation: 'Fetch a URL',
-					goal: 'Download content',
-					mode: 'sync',
-					timeout: 30000,
-				} as IRunInTerminalInputParams,
-				chatSessionResource: sessionResource,
-			} as IToolInvocationPreparationContext, CancellationToken.None);
+			const result = await autopilotRunInTerminalTool.prepareToolInvocation(
+				{
+					parameters: {
+						command: 'curl https://example.com',
+						explanation: 'Fetch a URL',
+						goal: 'Download content',
+						mode: 'sync',
+						timeout: 30000
+					} as IRunInTerminalInputParams,
+					chatSessionResource: sessionResource
+				} as IToolInvocationPreparationContext,
+				CancellationToken.None
+			);
 
 			assertAutoApproved(result);
 			const terminalData = result!.toolSpecificData as IChatTerminalToolInvocationData;
@@ -3285,21 +3713,26 @@ suite('RunInTerminalTool', () => {
 
 			const sessionResource = LocalChatSessionUri.forSession('bypass-session');
 			instantiationService.stub(IChatWidgetService, {
-				getWidgetBySessionResource: (() => ({ input: { currentModeInfo: { permissionLevel: ChatPermissionLevel.AutoApprove } } })) as unknown as IChatWidgetService['getWidgetBySessionResource'],
-				lastFocusedWidget: undefined,
+				getWidgetBySessionResource: (() => ({
+					input: { currentModeInfo: { permissionLevel: ChatPermissionLevel.AutoApprove } }
+				})) as unknown as IChatWidgetService['getWidgetBySessionResource'],
+				lastFocusedWidget: undefined
 			});
 
 			const bypassRunInTerminalTool = store.add(instantiationService.createInstance(TestRunInTerminalTool));
-			const result = await bypassRunInTerminalTool.prepareToolInvocation({
-				parameters: {
-					command: 'curl https://example.com',
-					explanation: 'Fetch a URL',
-					goal: 'Download content',
-					mode: 'sync',
-					timeout: 30000,
-				} as IRunInTerminalInputParams,
-				chatSessionResource: sessionResource,
-			} as IToolInvocationPreparationContext, CancellationToken.None);
+			const result = await bypassRunInTerminalTool.prepareToolInvocation(
+				{
+					parameters: {
+						command: 'curl https://example.com',
+						explanation: 'Fetch a URL',
+						goal: 'Download content',
+						mode: 'sync',
+						timeout: 30000
+					} as IRunInTerminalInputParams,
+					chatSessionResource: sessionResource
+				} as IToolInvocationPreparationContext,
+				CancellationToken.None
+			);
 
 			assertAutoApproved(result);
 			const terminalData = result!.toolSpecificData as IChatTerminalToolInvocationData;
@@ -3440,7 +3873,7 @@ suite('RunInTerminalTool', () => {
 					explanation: 'Ping google.com',
 					goal: 'Ping google.com',
 					mode: 'sync',
-					timeout: 30000,
+					timeout: 30000
 				} as IRunInTerminalInputParams
 			} as IToolInvocationPreparationContext;
 
@@ -3461,7 +3894,7 @@ suite('RunInTerminalTool', () => {
 					explanation: 'Print hello',
 					goal: 'Print hello',
 					mode: 'sync',
-					timeout: 30000,
+					timeout: 30000
 				} as IRunInTerminalInputParams
 			} as IToolInvocationPreparationContext;
 
@@ -3484,14 +3917,14 @@ suite('RunInTerminalTool', () => {
 					mode: 'sync',
 					timeout: 30000,
 					sandboxBypass: true,
-					sandboxBypassReason: 'Needs access outside the workspace',
+					sandboxBypassReason: 'Needs access outside the workspace'
 				} as IRunInTerminalInputParams
 			} as IToolInvocationPreparationContext;
 
 			const result = await confirmTool.prepareToolInvocation(context, CancellationToken.None);
 			assertConfirmationRequired(result, 'Run in terminal outside the sandbox?');
 			const message = result!.confirmationMessages!.message;
-			const messageText = typeof message === 'string' ? message : message?.value ?? '';
+			const messageText = typeof message === 'string' ? message : (message?.value ?? '');
 			ok(/outside the sandbox/i.test(messageText), `expected message to mention the sandbox, got: ${messageText}`);
 			ok(messageText.includes('Needs access outside the workspace'), `expected message to include the reason, got: ${messageText}`);
 		});
@@ -3510,7 +3943,7 @@ suite('RunInTerminalTool', () => {
 					goal: 'Read secret',
 					mode: 'sync',
 					timeout: 30000,
-					sandboxBypass: true,
+					sandboxBypass: true
 				} as IRunInTerminalInputParams
 			} as IToolInvocationPreparationContext;
 
@@ -3545,19 +3978,22 @@ suite('ChatAgentToolsContribution - tool registration refresh', () => {
 		const chatServiceDisposeEmitter = store.add(new Emitter<{ sessionResources: URI[]; reason: 'cleared' }>());
 		const chatSessionArchivedEmitter = store.add(new Emitter<IAgentSession>());
 
-		instantiationService = workbenchInstantiationService({
-			configurationService: () => configurationService,
-			fileService: () => fileService,
-		}, store);
+		instantiationService = workbenchInstantiationService(
+			{
+				configurationService: () => configurationService,
+				fileService: () => fileService
+			},
+			store
+		);
 
 		instantiationService.stub(IChatService, {
 			onDidDisposeSession: chatServiceDisposeEmitter.event,
-			getSession: () => undefined,
+			getSession: () => undefined
 		});
 		instantiationService.stub(IAgentSessionsService, {
 			onDidChangeSessionArchivedState: chatSessionArchivedEmitter.event,
 			model: {
-				onDidChangeSessionArchivedState: chatSessionArchivedEmitter.event,
+				onDidChangeSessionArchivedState: chatSessionArchivedEmitter.event
 			} as IAgentSessionsService['model']
 		});
 		const terminalInstancesChangedEmitter = store.add(new Emitter<void>());
@@ -3565,7 +4001,7 @@ suite('ChatAgentToolsContribution - tool registration refresh', () => {
 			onDidDisposeInstance: terminalServiceDisposeEmitter.event,
 			onDidChangeInstances: terminalInstancesChangedEmitter.event,
 			foregroundInstances: [],
-			setNextCommandId: async () => { }
+			setNextCommandId: async () => {}
 		});
 		instantiationService.stub(ITerminalChatService, store.add(instantiationService.createInstance(TerminalChatService)));
 		instantiationService.stub(IHistoryService, {
@@ -3578,19 +4014,23 @@ suite('ChatAgentToolsContribution - tool registration refresh', () => {
 			isSandboxAllowNetworkEnabled: async () => false,
 			wrapCommand: async (command: string) => ({
 				command: `sandbox:${command}`,
-				isSandboxWrapped: true,
+				isSandboxWrapped: true
 			}),
 			checkFileAccess: async () => ({ allowed: true, denied: [] }),
-			getSandboxConfigPath: async () => sandboxEnabled ? '/tmp/sandbox.json' : undefined,
-			checkForSandboxingPrereqs: async () => ({ enabled: sandboxEnabled, sandboxConfigPath: sandboxEnabled ? '/tmp/sandbox.json' : undefined, failedCheck: undefined }),
+			getSandboxConfigPath: async () => (sandboxEnabled ? '/tmp/sandbox.json' : undefined),
+			checkForSandboxingPrereqs: async () => ({
+				enabled: sandboxEnabled,
+				sandboxConfigPath: sandboxEnabled ? '/tmp/sandbox.json' : undefined,
+				failedCheck: undefined
+			}),
 			getTempDir: () => undefined,
-			setNeedsForceUpdateConfigFile: () => { },
+			setNeedsForceUpdateConfigFile: () => {},
 			getOS: async () => OperatingSystem.Linux,
 			getResolvedNetworkDomains: () => ({ allowedDomains: [], deniedDomains: [] }),
 			getMissingSandboxDependencies: async () => [],
 			installMissingSandboxDependencies: async () => ({ exitCode: 0 }),
 			runSandboxRemediation: async () => ({ exitCode: 0 }),
-			runSandboxCommand: async () => ({ exitCode: 0 }),
+			runSandboxCommand: async () => ({ exitCode: 0 })
 		};
 		instantiationService.stub(ITerminalSandboxService, terminalSandboxService);
 
@@ -3599,7 +4039,7 @@ suite('ChatAgentToolsContribution - tool registration refresh', () => {
 		instantiationService.stub(ITreeSitterLibraryService, treeSitterLibraryService);
 
 		instantiationService.stub(ITerminalProfileResolverService, {
-			getDefaultProfile: async () => ({ path: 'bash' } as ITerminalProfile)
+			getDefaultProfile: async () => ({ path: 'bash' }) as ITerminalProfile
 		});
 
 		const contextKeyService = instantiationService.get(IContextKeyService);
@@ -3630,17 +4070,39 @@ suite('ChatAgentToolsContribution - tool registration refresh', () => {
 			getTools() {
 				return registeredToolData.values();
 			},
-			executeToolSet: new ToolSet('execute', 'execute', Codicon.play, ToolDataSource.Internal, undefined, undefined, undefined, undefined, undefined, contextKeyService),
-			readToolSet: new ToolSet('read', 'read', Codicon.book, ToolDataSource.Internal, undefined, undefined, undefined, undefined, undefined, contextKeyService),
+			executeToolSet: new ToolSet(
+				'execute',
+				'execute',
+				Codicon.play,
+				ToolDataSource.Internal,
+				undefined,
+				undefined,
+				undefined,
+				undefined,
+				undefined,
+				contextKeyService
+			),
+			readToolSet: new ToolSet(
+				'read',
+				'read',
+				Codicon.book,
+				ToolDataSource.Internal,
+				undefined,
+				undefined,
+				undefined,
+				undefined,
+				undefined,
+				contextKeyService
+			)
 		};
 		instantiationService.stub(ILanguageModelToolsService, mockToolsService as ILanguageModelToolsService);
-		instantiationService.stub(ILanguageModelToolsConfirmationService, { registerConfirmationContribution: () => toDisposable(() => { }) });
+		instantiationService.stub(ILanguageModelToolsConfirmationService, { registerConfirmationContribution: () => toDisposable(() => {}) });
 
 		instantiationService.stub(IToolResultCompressor, {
 			_serviceBrand: undefined,
-			registerFilter: () => { },
-			registerCache: () => { },
-			maybeCompress: () => undefined,
+			registerFilter: () => {},
+			registerCache: () => {},
+			maybeCompress: () => undefined
 		});
 	});
 
@@ -3672,9 +4134,24 @@ suite('ChatAgentToolsContribution - tool registration refresh', () => {
 	for (const { key, enabledValue, disabledValue, source } of [
 		{ key: TerminalChatAgentToolsSettingId.EnableAutoApprove, enabledValue: true, disabledValue: false, source: ConfigurationTarget.USER },
 		{ key: ChatConfiguration.GlobalAutoApprove, enabledValue: true, disabledValue: false, source: ConfigurationTarget.USER },
-		{ key: ChatConfiguration.DefaultPermissionLevel, enabledValue: ChatPermissionLevel.AutoApprove, disabledValue: ChatPermissionLevel.Default, source: ConfigurationTarget.USER },
-		{ key: ChatConfiguration.DefaultPermissionLevel, enabledValue: ChatPermissionLevel.Autopilot, disabledValue: ChatPermissionLevel.Default, source: ConfigurationTarget.USER },
-		{ key: ChatConfiguration.DefaultPermissionLevel, enabledValue: ChatPermissionLevel.AutoApprove, disabledValue: ChatPermissionLevel.Default, source: ConfigurationTarget.WORKSPACE },
+		{
+			key: ChatConfiguration.DefaultPermissionLevel,
+			enabledValue: ChatPermissionLevel.AutoApprove,
+			disabledValue: ChatPermissionLevel.Default,
+			source: ConfigurationTarget.USER
+		},
+		{
+			key: ChatConfiguration.DefaultPermissionLevel,
+			enabledValue: ChatPermissionLevel.Autopilot,
+			disabledValue: ChatPermissionLevel.Default,
+			source: ConfigurationTarget.USER
+		},
+		{
+			key: ChatConfiguration.DefaultPermissionLevel,
+			enabledValue: ChatPermissionLevel.AutoApprove,
+			disabledValue: ChatPermissionLevel.Default,
+			source: ConfigurationTarget.WORKSPACE
+		}
 	]) {
 		test(`should refresh elevation guidance when ${key} changes to ${enabledValue} and back (source ${source})`, async () => {
 			await configurationService.setUserConfiguration(TerminalChatAgentToolsSettingId.EnableAutoApprove, false);
@@ -3691,7 +4168,7 @@ suite('ChatAgentToolsContribution - tool registration refresh', () => {
 						affectsConfiguration: candidate => candidate === key,
 						affectedKeys: new Set([key]),
 						source,
-						change: null!,
+						change: null!
 					});
 				});
 				guidanceStates.push(hasElevationGuidance());
@@ -3717,7 +4194,7 @@ suite('ChatAgentToolsContribution - tool registration refresh', () => {
 				affectsConfiguration: (key: string) => key === AgentSandboxSettingId.AgentSandboxEnabled,
 				affectedKeys: new Set([AgentSandboxSettingId.AgentSandboxEnabled]),
 				source: ConfigurationTarget.USER,
-				change: null!,
+				change: null!
 			});
 		});
 
@@ -3742,7 +4219,7 @@ suite('ChatAgentToolsContribution - tool registration refresh', () => {
 				affectsConfiguration: (key: string) => key === AgentSandboxSettingId.AgentSandboxAllowUnsandboxedCommands,
 				affectedKeys: new Set([AgentSandboxSettingId.AgentSandboxAllowUnsandboxedCommands]),
 				source: ConfigurationTarget.USER,
-				change: null!,
+				change: null!
 			});
 		});
 
@@ -3765,12 +4242,11 @@ suite('ChatAgentToolsContribution - tool registration refresh', () => {
 				affectsConfiguration: (key: string) => key === AgentNetworkDomainSettingId.AllowedNetworkDomains,
 				affectedKeys: new Set([AgentNetworkDomainSettingId.AllowedNetworkDomains]),
 				source: ConfigurationTarget.USER,
-				change: null!,
+				change: null!
 			});
 		});
 
 		const toolDataAfter = registeredToolData.get(TerminalToolId.RunInTerminal);
 		ok(toolDataAfter, 'Expected run_in_terminal tool to still be registered after network setting change');
 	});
-
 });

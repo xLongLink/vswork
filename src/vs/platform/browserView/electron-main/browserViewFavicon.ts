@@ -5,15 +5,14 @@
 
 /** Retains the last successful document's favicon while a failed navigation is displayed. */
 export class BrowserViewFavicon {
-
 	private _documentFavicon: string | undefined;
 	private _value: string | undefined;
 	private _failedLoad = false;
 
 	constructor(
 		private _lastSuccessfulUrl: string,
-		private readonly onDidChange: (favicon: string | undefined) => void,
-	) { }
+		private readonly onDidChange: (favicon: string | undefined) => void
+	) {}
 
 	get value(): string | undefined {
 		return this._value;

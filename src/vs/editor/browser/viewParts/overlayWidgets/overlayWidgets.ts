@@ -13,7 +13,6 @@ import * as viewEvents from '../../../common/viewEvents.js';
 import { EditorOption } from '../../../common/config/editorOptions.js';
 import * as dom from '../../../../base/browser/dom.js';
 
-
 interface IWidgetData {
 	widget: IOverlayWidget;
 	preference: OverlayWidgetPositionPreference | IOverlayWidgetPositionCoordinates | null;
@@ -31,7 +30,6 @@ interface IWidgetMap {
  * such as the find widget.
  */
 export class ViewOverlayWidgets extends ViewPart {
-
 	private readonly _viewDomNode: FastDomNode<HTMLElement>;
 	private _widgets: IWidgetMap;
 	private _viewDomNodeRect: dom.IDomNodePagePosition;
@@ -180,11 +178,14 @@ export class ViewOverlayWidgets extends ViewPart {
 			return;
 		}
 
-		const maxRight = (2 * this._verticalScrollbarWidth) + this._minimapWidth;
-		if (widgetData.preference === OverlayWidgetPositionPreference.TOP_RIGHT_CORNER || widgetData.preference === OverlayWidgetPositionPreference.BOTTOM_RIGHT_CORNER) {
+		const maxRight = 2 * this._verticalScrollbarWidth + this._minimapWidth;
+		if (
+			widgetData.preference === OverlayWidgetPositionPreference.TOP_RIGHT_CORNER ||
+			widgetData.preference === OverlayWidgetPositionPreference.BOTTOM_RIGHT_CORNER
+		) {
 			if (widgetData.preference === OverlayWidgetPositionPreference.BOTTOM_RIGHT_CORNER) {
 				const widgetHeight = domNode.domNode.clientHeight;
-				domNode.setTop((this._editorHeight - widgetHeight - 2 * this._horizontalScrollbarHeight));
+				domNode.setTop(this._editorHeight - widgetHeight - 2 * this._horizontalScrollbarHeight);
 			} else {
 				domNode.setTop(0);
 			}
@@ -212,7 +213,6 @@ export class ViewOverlayWidgets extends ViewPart {
 				domNode.setTop(top + editorBoundingBox.top);
 				domNode.setLeft(left + editorBoundingBox.left);
 				domNode.setPosition('fixed');
-
 			} else {
 				domNode.setTop(top);
 				domNode.setLeft(left);

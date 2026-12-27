@@ -18,9 +18,22 @@ import { workbenchInstantiationService } from '../../../../../test/browser/workb
 import { LocalAgentsSessionsController } from '../../../browser/agentSessions/localAgentSessionsController.js';
 import { IChatDetail, IChatService, ResponseModelState } from '../../../common/chatService/chatService.js';
 import { chatModelToChatDetail } from '../../../common/chatService/chatServiceImpl.js';
-import { ChatSessionStatus, IChatSessionItem, IChatSessionItemsDelta, IChatSessionsService, localChatSessionType } from '../../../common/chatSessionsService.js';
+import {
+	ChatSessionStatus,
+	IChatSessionItem,
+	IChatSessionItemsDelta,
+	IChatSessionsService,
+	localChatSessionType
+} from '../../../common/chatSessionsService.js';
 import { ChatEditingSessionState, IModifiedFileEntry, ModifiedFileEntryState } from '../../../common/editing/chatEditingService.js';
-import { ChatRequestRemovalReason, IChatChangedRequestEvent, IChatChangeEvent, IChatModel, IChatRequestModel, IChatResponseModel } from '../../../common/model/chatModel.js';
+import {
+	ChatRequestRemovalReason,
+	IChatChangedRequestEvent,
+	IChatChangeEvent,
+	IChatModel,
+	IChatRequestModel,
+	IChatResponseModel
+} from '../../../common/model/chatModel.js';
 import { LocalChatSessionUri } from '../../../common/model/chatUri.js';
 import { MockChatService } from '../../common/chatService/mockChatService.js';
 import { MockChatSessionsService } from '../../common/mockChatSessionsService.js';
@@ -34,7 +47,7 @@ function createTestTiming(options?: {
 	return {
 		created: options?.created ?? now,
 		lastRequestStarted: options?.lastRequestStarted,
-		lastRequestEnded: options?.lastRequestEnded,
+		lastRequestEnded: options?.lastRequestEnded
 	};
 }
 
@@ -79,7 +92,7 @@ function createMockChatModel(options: {
 				value: [],
 				getMarkdown: () => '',
 				getFinalResponse: () => '',
-				toString: () => options.customTitle ? '' : 'Test response content'
+				toString: () => (options.customTitle ? '' : 'Test response content')
 			}
 		};
 
@@ -100,13 +113,15 @@ function createMockChatModel(options: {
 		linesRemoved: observableValue('linesRemoved', entry.linesRemoved),
 		originalURI: entry.modifiedURI,
 		modifiedURI: entry.modifiedURI,
-		getDiffInfo: entry.getDiffInfo,
+		getDiffInfo: entry.getDiffInfo
 	}));
 
-	const mockEditingSession = options.editingSession ? {
-		entries: observableValue('entries', editingSessionEntries ?? []),
-		state: observableValue('state', ChatEditingSessionState.Idle)
-	} : undefined;
+	const mockEditingSession = options.editingSession
+		? {
+				entries: observableValue('entries', editingSessionEntries ?? []),
+				state: observableValue('state', ChatEditingSessionState.Idle)
+			}
+		: undefined;
 
 	const _onDidChange = new Emitter<IChatChangeEvent>();
 
@@ -156,7 +171,7 @@ function createMockChatModel(options: {
 			hasRequests = false;
 			const [request] = requests.splice(0, requests.length);
 			_onDidChange.fire({ kind: 'removeRequest', requestId: request.id, reason: ChatRequestRemovalReason.Removal });
-		},
+		}
 	} as Partial<IChatModel> as MockChatModel;
 }
 
@@ -192,7 +207,7 @@ suite('LocalAgentsSessionsController', () => {
 			lastMessageDate: timing.created,
 			isActive: false,
 			lastResponseState: ResponseModelState.Complete,
-			timing,
+			timing
 		};
 	}
 
@@ -237,14 +252,16 @@ suite('LocalAgentsSessionsController', () => {
 			});
 
 			mockChatService.addSession(mockModel);
-			mockChatService.setLiveSessionItems([{
-				sessionResource,
-				title: 'Test Session',
-				lastMessageDate: Date.now(),
-				isActive: true,
-				timing: createTestTiming(),
-				lastResponseState: ResponseModelState.Complete
-			}]);
+			mockChatService.setLiveSessionItems([
+				{
+					sessionResource,
+					title: 'Test Session',
+					lastMessageDate: Date.now(),
+					isActive: true,
+					timing: createTestTiming(),
+					lastResponseState: ResponseModelState.Complete
+				}
+			]);
 
 			await controller.refresh(CancellationToken.None);
 			const sessions = controller.items;
@@ -261,14 +278,16 @@ suite('LocalAgentsSessionsController', () => {
 			const sessionResource = LocalChatSessionUri.forSession('history-session');
 
 			mockChatService.setLiveSessionItems([]);
-			mockChatService.setHistorySessionItems([{
-				sessionResource,
-				title: 'History Session',
-				lastMessageDate: Date.now() - 10000,
-				isActive: false,
-				lastResponseState: ResponseModelState.Complete,
-				timing: createTestTiming()
-			}]);
+			mockChatService.setHistorySessionItems([
+				{
+					sessionResource,
+					title: 'History Session',
+					lastMessageDate: Date.now() - 10000,
+					isActive: false,
+					lastResponseState: ResponseModelState.Complete,
+					timing: createTestTiming()
+				}
+			]);
 
 			await controller.refresh(CancellationToken.None);
 			const sessions = controller.items;
@@ -288,22 +307,26 @@ suite('LocalAgentsSessionsController', () => {
 			});
 
 			mockChatService.addSession(mockModel);
-			mockChatService.setLiveSessionItems([{
-				sessionResource,
-				title: 'Live Session',
-				lastMessageDate: Date.now(),
-				isActive: true,
-				lastResponseState: ResponseModelState.Complete,
-				timing: createTestTiming()
-			}]);
-			mockChatService.setHistorySessionItems([{
-				sessionResource,
-				title: 'History Session',
-				lastMessageDate: Date.now() - 10000,
-				isActive: false,
-				lastResponseState: ResponseModelState.Complete,
-				timing: createTestTiming()
-			}]);
+			mockChatService.setLiveSessionItems([
+				{
+					sessionResource,
+					title: 'Live Session',
+					lastMessageDate: Date.now(),
+					isActive: true,
+					lastResponseState: ResponseModelState.Complete,
+					timing: createTestTiming()
+				}
+			]);
+			mockChatService.setHistorySessionItems([
+				{
+					sessionResource,
+					title: 'History Session',
+					lastMessageDate: Date.now() - 10000,
+					isActive: false,
+					lastResponseState: ResponseModelState.Complete,
+					timing: createTestTiming()
+				}
+			]);
 
 			await controller.refresh(CancellationToken.None);
 			const sessions = controller.items;
@@ -325,14 +348,16 @@ suite('LocalAgentsSessionsController', () => {
 				});
 
 				mockChatService.addSession(mockModel);
-				mockChatService.setLiveSessionItems([{
-					sessionResource,
-					title: 'In Progress Session',
-					lastMessageDate: Date.now(),
-					isActive: true,
-					lastResponseState: ResponseModelState.Complete,
-					timing: createTestTiming()
-				}]);
+				mockChatService.setLiveSessionItems([
+					{
+						sessionResource,
+						title: 'In Progress Session',
+						lastMessageDate: Date.now(),
+						isActive: true,
+						lastResponseState: ResponseModelState.Complete,
+						timing: createTestTiming()
+					}
+				]);
 
 				await controller.refresh(CancellationToken.None);
 				const sessions = controller.items;
@@ -356,14 +381,16 @@ suite('LocalAgentsSessionsController', () => {
 				});
 
 				mockChatService.addSession(mockModel);
-				mockChatService.setLiveSessionItems([{
-					sessionResource,
-					title: 'Completed Session',
-					lastMessageDate: Date.now(),
-					isActive: true,
-					lastResponseState: ResponseModelState.Complete,
-					timing: createTestTiming(),
-				}]);
+				mockChatService.setLiveSessionItems([
+					{
+						sessionResource,
+						title: 'Completed Session',
+						lastMessageDate: Date.now(),
+						isActive: true,
+						lastResponseState: ResponseModelState.Complete,
+						timing: createTestTiming()
+					}
+				]);
 
 				await controller.refresh(CancellationToken.None);
 				const sessions = controller.items;
@@ -386,14 +413,16 @@ suite('LocalAgentsSessionsController', () => {
 				});
 
 				mockChatService.addSession(mockModel);
-				mockChatService.setLiveSessionItems([{
-					sessionResource,
-					title: 'Canceled Session',
-					lastMessageDate: Date.now(),
-					isActive: true,
-					lastResponseState: ResponseModelState.Complete,
-					timing: createTestTiming(),
-				}]);
+				mockChatService.setLiveSessionItems([
+					{
+						sessionResource,
+						title: 'Canceled Session',
+						lastMessageDate: Date.now(),
+						isActive: true,
+						lastResponseState: ResponseModelState.Complete,
+						timing: createTestTiming()
+					}
+				]);
 
 				await controller.refresh(CancellationToken.None);
 				const sessions = controller.items;
@@ -416,14 +445,16 @@ suite('LocalAgentsSessionsController', () => {
 				});
 
 				mockChatService.addSession(mockModel);
-				mockChatService.setLiveSessionItems([{
-					sessionResource,
-					title: 'Error Session',
-					lastMessageDate: Date.now(),
-					isActive: true,
-					lastResponseState: ResponseModelState.Complete,
-					timing: createTestTiming(),
-				}]);
+				mockChatService.setLiveSessionItems([
+					{
+						sessionResource,
+						title: 'Error Session',
+						lastMessageDate: Date.now(),
+						isActive: true,
+						lastResponseState: ResponseModelState.Complete,
+						timing: createTestTiming()
+					}
+				]);
 
 				await controller.refresh(CancellationToken.None);
 				const sessions = controller.items;
@@ -461,19 +492,21 @@ suite('LocalAgentsSessionsController', () => {
 				});
 
 				mockChatService.addSession(mockModel);
-				mockChatService.setLiveSessionItems([{
-					sessionResource,
-					title: 'Stats Session',
-					lastMessageDate: Date.now(),
-					isActive: true,
-					lastResponseState: ResponseModelState.Complete,
-					timing: createTestTiming(),
-					stats: {
-						added: 30,
-						removed: 8,
-						fileCount: 2
+				mockChatService.setLiveSessionItems([
+					{
+						sessionResource,
+						title: 'Stats Session',
+						lastMessageDate: Date.now(),
+						isActive: true,
+						lastResponseState: ResponseModelState.Complete,
+						timing: createTestTiming(),
+						stats: {
+							added: 30,
+							removed: 8,
+							fileCount: 2
+						}
 					}
-				}]);
+				]);
 
 				await controller.refresh(CancellationToken.None);
 				const sessions = controller.items;
@@ -507,14 +540,16 @@ suite('LocalAgentsSessionsController', () => {
 				});
 
 				mockChatService.addSession(mockModel);
-				mockChatService.setLiveSessionItems([{
-					sessionResource,
-					title: 'No Stats Session',
-					lastMessageDate: Date.now(),
-					isActive: true,
-					lastResponseState: ResponseModelState.Complete,
-					timing: createTestTiming()
-				}]);
+				mockChatService.setLiveSessionItems([
+					{
+						sessionResource,
+						title: 'No Stats Session',
+						lastMessageDate: Date.now(),
+						isActive: true,
+						lastResponseState: ResponseModelState.Complete,
+						timing: createTestTiming()
+					}
+				]);
 
 				await controller.refresh(CancellationToken.None);
 				const sessions = controller.items;
@@ -538,14 +573,16 @@ suite('LocalAgentsSessionsController', () => {
 				});
 
 				mockChatService.addSession(mockModel);
-				mockChatService.setLiveSessionItems([{
-					sessionResource,
-					title: 'Timing Session',
-					lastMessageDate: Date.now(),
-					isActive: true,
-					lastResponseState: ResponseModelState.Complete,
-					timing: createTestTiming({ created: modelTimestamp })
-				}]);
+				mockChatService.setLiveSessionItems([
+					{
+						sessionResource,
+						title: 'Timing Session',
+						lastMessageDate: Date.now(),
+						isActive: true,
+						lastResponseState: ResponseModelState.Complete,
+						timing: createTestTiming({ created: modelTimestamp })
+					}
+				]);
 
 				await controller.refresh(CancellationToken.None);
 				const sessions = controller.items;
@@ -562,14 +599,16 @@ suite('LocalAgentsSessionsController', () => {
 				const lastMessageDate = Date.now() - 10000;
 
 				mockChatService.setLiveSessionItems([]);
-				mockChatService.setHistorySessionItems([{
-					sessionResource,
-					title: 'History Timing Session',
-					lastMessageDate,
-					isActive: false,
-					lastResponseState: ResponseModelState.Complete,
-					timing: createTestTiming({ created: lastMessageDate })
-				}]);
+				mockChatService.setHistorySessionItems([
+					{
+						sessionResource,
+						title: 'History Timing Session',
+						lastMessageDate,
+						isActive: false,
+						lastResponseState: ResponseModelState.Complete,
+						timing: createTestTiming({ created: lastMessageDate })
+					}
+				]);
 
 				await controller.refresh(CancellationToken.None);
 				const sessions = controller.items;
@@ -592,14 +631,16 @@ suite('LocalAgentsSessionsController', () => {
 				});
 
 				mockChatService.addSession(mockModel);
-				mockChatService.setLiveSessionItems([{
-					sessionResource,
-					title: 'EndTime Session',
-					lastMessageDate: Date.now(),
-					isActive: true,
-					lastResponseState: ResponseModelState.Complete,
-					timing: createTestTiming({ lastRequestEnded: completedAt })
-				}]);
+				mockChatService.setLiveSessionItems([
+					{
+						sessionResource,
+						title: 'EndTime Session',
+						lastMessageDate: Date.now(),
+						isActive: true,
+						lastResponseState: ResponseModelState.Complete,
+						timing: createTestTiming({ lastRequestEnded: completedAt })
+					}
+				]);
 
 				await controller.refresh(CancellationToken.None);
 				const sessions = controller.items;
@@ -632,10 +673,13 @@ suite('LocalAgentsSessionsController', () => {
 			history.complete([item]);
 			await Promise.all([first, second, third]);
 
-			assert.deepStrictEqual({
-				reads,
-				titles: controller.items.map(item => item.label),
-			}, { reads: 2, titles: ['Latest title'] });
+			assert.deepStrictEqual(
+				{
+					reads,
+					titles: controller.items.map(item => item.label)
+				},
+				{ reads: 2, titles: ['Latest title'] }
+			);
 		});
 
 		for (const cancelAll of [false, true]) {
@@ -680,13 +724,16 @@ suite('LocalAgentsSessionsController', () => {
 					queuedHistory.complete([item]);
 					await Promise.all([active, first, latest, refreshed.p]);
 
-					assert.deepStrictEqual({
-						reads,
-						items: controller.items.map(item => item.resource),
-					}, {
-						reads: 2,
-						items: [item.sessionResource],
-					});
+					assert.deepStrictEqual(
+						{
+							reads,
+							items: controller.items.map(item => item.resource)
+						},
+						{
+							reads: 2,
+							items: [item.sessionResource]
+						}
+					);
 				});
 			}
 		}
@@ -715,10 +762,13 @@ suite('LocalAgentsSessionsController', () => {
 			history.complete([]);
 			await Promise.all([active, cancelled, latest]);
 
-			assert.deepStrictEqual({
-				reads,
-				items: controller.items.map(item => item.resource),
-			}, { reads: 2, items: [item.sessionResource] });
+			assert.deepStrictEqual(
+				{
+					reads,
+					items: controller.items.map(item => item.resource)
+				},
+				{ reads: 2, items: [item.sessionResource] }
+			);
 		});
 
 		test('preserves the required unload refresh when a later caller cancels', async () => {
@@ -740,12 +790,14 @@ suite('LocalAgentsSessionsController', () => {
 			};
 			const removed: URI[] = [];
 			const removal = new DeferredPromise<void>();
-			disposables.add(controller.onDidChangeChatSessionItems(delta => {
-				removed.push(...delta.removed ?? []);
-				if (removed.length > 0) {
-					removal.complete();
-				}
-			}));
+			disposables.add(
+				controller.onDidChangeChatSessionItems(delta => {
+					removed.push(...(delta.removed ?? []));
+					if (removed.length > 0) {
+						removal.complete();
+					}
+				})
+			);
 
 			const active = controller.refresh(CancellationToken.None);
 			await started.p;
@@ -759,11 +811,14 @@ suite('LocalAgentsSessionsController', () => {
 			history.complete([]);
 			await Promise.all([active, removal.p]);
 
-			assert.deepStrictEqual({
-				reads,
-				items: controller.items,
-				removed,
-			}, { reads: 2, items: [], removed: [item.sessionResource] });
+			assert.deepStrictEqual(
+				{
+					reads,
+					items: controller.items,
+					removed
+				},
+				{ reads: 2, items: [], removed: [item.sessionResource] }
+			);
 		});
 
 		test('publishes changed history items but not unchanged refreshes', async () => {
@@ -778,10 +833,13 @@ suite('LocalAgentsSessionsController', () => {
 			await controller.refresh(CancellationToken.None);
 			await controller.refresh(CancellationToken.None);
 
-			assert.deepStrictEqual(updates.map(delta => ({
-				titles: delta.addedOrUpdated?.map(item => item.label),
-				removed: delta.removed,
-			})), [{ titles: ['Updated title'], removed: undefined }]);
+			assert.deepStrictEqual(
+				updates.map(delta => ({
+					titles: delta.addedOrUpdated?.map(item => item.label),
+					removed: delta.removed
+				})),
+				[{ titles: ['Updated title'], removed: undefined }]
+			);
 		});
 
 		test('publishes working directory metadata changes and removals', async () => {
@@ -800,13 +858,16 @@ suite('LocalAgentsSessionsController', () => {
 			}
 			await controller.refresh(CancellationToken.None);
 
-			assert.deepStrictEqual(updates.map(delta => ({
-				metadata: delta.addedOrUpdated?.map(item => item.metadata),
-				removed: delta.removed,
-			})), [
-				{ metadata: [{ workingDirectoryPath: changedDirectory.fsPath }], removed: undefined },
-				{ metadata: [undefined], removed: undefined },
-			]);
+			assert.deepStrictEqual(
+				updates.map(delta => ({
+					metadata: delta.addedOrUpdated?.map(item => item.metadata),
+					removed: delta.removed
+				})),
+				[
+					{ metadata: [{ workingDirectoryPath: changedDirectory.fsPath }], removed: undefined },
+					{ metadata: [undefined], removed: undefined }
+				]
+			);
 		});
 
 		test('skips refresh requests that are already cancelled', async () => {
@@ -838,7 +899,9 @@ suite('LocalAgentsSessionsController', () => {
 				};
 				const cts = disposables.add(new CancellationTokenSource());
 				let finishedWaiting = false;
-				const refresh = controller.refresh(cts.token).then(() => { finishedWaiting = true; });
+				const refresh = controller.refresh(cts.token).then(() => {
+					finishedWaiting = true;
+				});
 				await started.p;
 				cts.cancel();
 				await timeout(0);
@@ -847,10 +910,13 @@ suite('LocalAgentsSessionsController', () => {
 				await refresh;
 				await timeout(0);
 
-				assert.deepStrictEqual({
-					stoppedWaitingWhileReading,
-					items: controller.items,
-				}, { stoppedWaitingWhileReading: true, items: [] });
+				assert.deepStrictEqual(
+					{
+						stoppedWaitingWhileReading,
+						items: controller.items
+					},
+					{ stoppedWaitingWhileReading: true, items: [] }
+				);
 			});
 		});
 
@@ -896,7 +962,7 @@ suite('LocalAgentsSessionsController', () => {
 					return [added];
 				};
 				const updates: URI[] = [];
-				disposables.add(controller.onDidChangeChatSessionItems(delta => updates.push(...delta.addedOrUpdated?.map(item => item.resource) ?? [])));
+				disposables.add(controller.onDidChangeChatSessionItems(delta => updates.push(...(delta.addedOrUpdated?.map(item => item.resource) ?? []))));
 				const refresh = controller.refresh(CancellationToken.None);
 				await started.p;
 				mockChatService.fireDidDisposeSession([deleted.sessionResource], 'cleared');
@@ -905,11 +971,14 @@ suite('LocalAgentsSessionsController', () => {
 				await refresh;
 				await timeout(0);
 
-				assert.deepStrictEqual({
-					immediate,
-					items: controller.items.map(item => item.resource),
-					updates,
-				}, { immediate: [], items: [added.sessionResource], updates: [added.sessionResource] });
+				assert.deepStrictEqual(
+					{
+						immediate,
+						items: controller.items.map(item => item.resource),
+						updates
+					},
+					{ immediate: [], items: [added.sessionResource], updates: [added.sessionResource] }
+				);
 			});
 		});
 
@@ -931,7 +1000,7 @@ suite('LocalAgentsSessionsController', () => {
 					return [item];
 				};
 				const removed: URI[] = [];
-				disposables.add(controller.onDidChangeChatSessionItems(delta => removed.push(...delta.removed ?? [])));
+				disposables.add(controller.onDidChangeChatSessionItems(delta => removed.push(...(delta.removed ?? []))));
 				const refresh = controller.refresh(CancellationToken.None);
 				await started.p;
 				mockChatService.fireDidDisposeSession([item.sessionResource], 'disposed');
@@ -939,10 +1008,13 @@ suite('LocalAgentsSessionsController', () => {
 				await refresh;
 				await timeout(0);
 
-				assert.deepStrictEqual({
-					items: controller.items.map(item => item.resource),
-					removed,
-				}, { items: [item.sessionResource], removed: [] });
+				assert.deepStrictEqual(
+					{
+						items: controller.items.map(item => item.resource),
+						removed
+					},
+					{ items: [item.sessionResource], removed: [] }
+				);
 			});
 		});
 
@@ -958,20 +1030,22 @@ suite('LocalAgentsSessionsController', () => {
 						sessionResource: item.sessionResource,
 						customTitle: item.title,
 						editingSession: {
-							entries: [{
-								state: ModifiedFileEntryState.Modified,
-								linesAdded: 1,
-								linesRemoved: 0,
-								modifiedURI: URI.file('/test/file.ts'),
-								getDiffInfo: async () => {
-									if (holdDetail) {
-										started.complete();
-										await detail.p;
+							entries: [
+								{
+									state: ModifiedFileEntryState.Modified,
+									linesAdded: 1,
+									linesRemoved: 0,
+									modifiedURI: URI.file('/test/file.ts'),
+									getDiffInfo: async () => {
+										if (holdDetail) {
+											started.complete();
+											await detail.p;
+										}
+										return nullDocumentDiff;
 									}
-									return nullDocumentDiff;
-								},
-							}],
-						},
+								}
+							]
+						}
 					});
 					mockChatService.setLiveSessionItems([item]);
 					mockChatService.addSession(model);
@@ -990,7 +1064,10 @@ suite('LocalAgentsSessionsController', () => {
 					detail.complete();
 					await timeout(0);
 
-					assert.deepStrictEqual(controller.items.map(item => item.label), reason === 'disposed' ? [item.title] : []);
+					assert.deepStrictEqual(
+						controller.items.map(item => item.label),
+						reason === 'disposed' ? [item.title] : []
+					);
 				});
 			});
 		}
@@ -1046,9 +1123,11 @@ suite('LocalAgentsSessionsController', () => {
 				await timeout(0);
 
 				let changeEventCount = 0;
-				disposables.add(controller.onDidChangeChatSessionItems(() => {
-					changeEventCount++;
-				}));
+				disposables.add(
+					controller.onDidChangeChatSessionItems(() => {
+						changeEventCount++;
+					})
+				);
 
 				const onDidChangeChatSessionItems = Event.toPromise(controller.onDidChangeChatSessionItems);
 
@@ -1076,9 +1155,11 @@ suite('LocalAgentsSessionsController', () => {
 				mockChatService.setLiveSessionItems([await chatModelToChatDetail(mockModel)]);
 
 				let changeEventCount = 0;
-				disposables.add(controller.onDidChangeChatSessionItems(() => {
-					changeEventCount++;
-				}));
+				disposables.add(
+					controller.onDidChangeChatSessionItems(() => {
+						changeEventCount++;
+					})
+				);
 				await controller.refresh(CancellationToken.None);
 				assert.strictEqual(changeEventCount, 1); // 1 from refresh detecting the new session
 
@@ -1108,10 +1189,7 @@ suite('LocalAgentsSessionsController', () => {
 				const sessionResource2 = LocalChatSessionUri.forSession('session-2-forked');
 				const mockModel2 = createMockChatModel({ sessionResource: sessionResource2, hasRequests: true, customTitle: 'Forked: Test Chat Title' });
 				mockChatService.addSession(mockModel2);
-				mockChatService.setLiveSessionItems([
-					await chatModelToChatDetail(mockModel1),
-					await chatModelToChatDetail(mockModel2),
-				]);
+				mockChatService.setLiveSessionItems([await chatModelToChatDetail(mockModel1), await chatModelToChatDetail(mockModel2)]);
 
 				const fired: { addedOrUpdated?: readonly IChatSessionItem[]; removed?: readonly URI[] }[] = [];
 				disposables.add(controller.onDidChangeChatSessionItems(delta => fired.push(delta)));
@@ -1170,18 +1248,23 @@ suite('LocalAgentsSessionsController', () => {
 				assert.strictEqual(controller.items.length, 1);
 
 				const removedResources: URI[] = [];
-				disposables.add(controller.onDidChangeChatSessionItems(delta => {
-					if (delta.removed) {
-						removedResources.push(...delta.removed);
-					}
-				}));
+				disposables.add(
+					controller.onDidChangeChatSessionItems(delta => {
+						if (delta.removed) {
+							removedResources.push(...delta.removed);
+						}
+					})
+				);
 
 				// All requests are removed, so the session no longer qualifies as a list item.
 				mockModel.removeRequests();
 				await timeout(0);
 
 				assert.strictEqual(controller.items.length, 0, 'session should be dropped once it has no requests');
-				assert.ok(removedResources.some(r => r.toString() === sessionResource.toString()), 'emptied session should be removed without a manual refresh');
+				assert.ok(
+					removedResources.some(r => r.toString() === sessionResource.toString()),
+					'emptied session should be removed without a manual refresh'
+				);
 			});
 		});
 
@@ -1205,9 +1288,11 @@ suite('LocalAgentsSessionsController', () => {
 				// The onDidChangeChatSessionItems from registerModelListeners cleanup should fire once
 				// but after that, title changes should NOT fire onDidChangeChatSessionItems
 				let changeEventCount = 0;
-				disposables.add(controller.onDidChangeChatSessionItems(() => {
-					changeEventCount++;
-				}));
+				disposables.add(
+					controller.onDidChangeChatSessionItems(() => {
+						changeEventCount++;
+					})
+				);
 
 				mockModel.setCustomTitle('New Title');
 
@@ -1233,11 +1318,13 @@ suite('LocalAgentsSessionsController', () => {
 
 				// Listen for the removed event
 				const removedResources: URI[] = [];
-				disposables.add(controller.onDidChangeChatSessionItems(delta => {
-					if (delta.removed) {
-						removedResources.push(...delta.removed);
-					}
-				}));
+				disposables.add(
+					controller.onDidChangeChatSessionItems(delta => {
+						if (delta.removed) {
+							removedResources.push(...delta.removed);
+						}
+					})
+				);
 
 				// Fire onDidDisposeSession (simulates removeHistoryEntry)
 				mockChatService.fireDidDisposeSession([sessionResource]);
@@ -1295,17 +1382,20 @@ suite('LocalAgentsSessionsController', () => {
 				await timeout(0);
 
 				const removed: URI[] = [];
-				disposables.add(controller.onDidChangeChatSessionItems(delta => removed.push(...delta.removed ?? [])));
+				disposables.add(controller.onDidChangeChatSessionItems(delta => removed.push(...(delta.removed ?? []))));
 				mockChatService.setLiveSessionItems([]);
 				mockChatService.setHistorySessionItems([{ ...detail, isActive: false }]);
 				mockChatService.removeSession(sessionResource);
 				mockChatService.fireDidDisposeSession([sessionResource], 'disposed');
 				await timeout(0);
 
-				assert.deepStrictEqual({
-					items: controller.items.map(item => item.resource),
-					removed,
-				}, { items: [sessionResource], removed: [] });
+				assert.deepStrictEqual(
+					{
+						items: controller.items.map(item => item.resource),
+						removed
+					},
+					{ items: [sessionResource], removed: [] }
+				);
 			});
 		});
 

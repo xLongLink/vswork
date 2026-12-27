@@ -21,11 +21,10 @@ export interface IActionTarget {
 
 /** Activates the pane of the grid that the originating host is in before running a session-scoped action. */
 export class SessionActivatingActionRunner extends ActionRunner {
-
 	constructor(
 		private readonly _host: ISessionHost,
 		private readonly _sessionsService: IPaneActivator,
-		private readonly _getTarget?: () => IActionTarget,
+		private readonly _getTarget?: () => IActionTarget
 	) {
 		super();
 	}
@@ -52,7 +51,10 @@ export function activateHostPane(sessionsService: IPaneActivator, host: ISession
 			return;
 		}
 	}
-	const pane = candidate && candidate === sessionsService.gridHost && target?.session ? paneOfTarget(sessionsService.panes.get(), target.session, target.chatResource) : undefined;
+	const pane =
+		candidate && candidate === sessionsService.gridHost && target?.session
+			? paneOfTarget(sessionsService.panes.get(), target.session, target.chatResource)
+			: undefined;
 	if (pane) {
 		sessionsService.activatePane(pane);
 	}
@@ -60,6 +62,8 @@ export function activateHostPane(sessionsService: IPaneActivator, host: ISession
 
 function paneOfTarget(panes: readonly ISessionGridPane[], session: ISession, chatResource: URI | undefined): ISessionGridPane | undefined {
 	const ofSession = panes.filter(pane => pane.session.get()?.sessionId === session.sessionId);
-	return ofSession.find(pane => pane.kind === SessionGridPaneKind.Detached && isEqual(pane.chat.get()?.resource, chatResource))
-		?? ofSession.find(pane => pane.kind === SessionGridPaneKind.Slot);
+	return (
+		ofSession.find(pane => pane.kind === SessionGridPaneKind.Detached && isEqual(pane.chat.get()?.resource, chatResource)) ??
+		ofSession.find(pane => pane.kind === SessionGridPaneKind.Slot)
+	);
 }

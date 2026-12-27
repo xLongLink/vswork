@@ -53,7 +53,7 @@ export const globalfunctions: IEntries = {
 		signature: '( string $error_msg [, int $error_type = E_USER_NOTICE ]): bool'
 	},
 	user_error: {
-		description: 'Alias of trigger_error',
+		description: 'Alias of trigger_error'
 	},
 	opcache_compile_file: {
 		description: 'Compiles and caches a PHP script without executing it',
@@ -232,7 +232,7 @@ export const globalfunctions: IEntries = {
 		signature: '(void): bool'
 	},
 	get_required_files: {
-		description: 'Alias of get_included_files',
+		description: 'Alias of get_included_files'
 	},
 	get_resources: {
 		description: 'Returns active resources',
@@ -247,7 +247,7 @@ export const globalfunctions: IEntries = {
 		signature: '(void): int'
 	},
 	getmygid: {
-		description: 'Get PHP script owner\'s GID',
+		description: `Get PHP script owner's GID`,
 		signature: '(void): int'
 	},
 	getmyinode: {
@@ -255,11 +255,11 @@ export const globalfunctions: IEntries = {
 		signature: '(void): int'
 	},
 	getmypid: {
-		description: 'Gets PHP\'s process ID',
+		description: `Gets PHP's process ID`,
 		signature: '(void): int'
 	},
 	getmyuid: {
-		description: 'Gets PHP script owner\'s UID',
+		description: `Gets PHP script owner's UID`,
 		signature: '(void): int'
 	},
 	getopt: {
@@ -271,7 +271,7 @@ export const globalfunctions: IEntries = {
 		signature: '([ int $who = 0 ]): array'
 	},
 	ini_alter: {
-		description: 'Alias of ini_set',
+		description: 'Alias of ini_set'
 	},
 	ini_get_all: {
 		description: 'Gets all configuration options',
@@ -290,10 +290,10 @@ export const globalfunctions: IEntries = {
 		signature: '( string $varname , string $newvalue ): string'
 	},
 	magic_quotes_runtime: {
-		description: 'Alias of set_magic_quotes_runtime',
+		description: 'Alias of set_magic_quotes_runtime'
 	},
 	main: {
-		description: 'Dummy for main',
+		description: 'Dummy for main'
 	},
 	memory_get_peak_usage: {
 		description: 'Returns the peak of memory allocated by PHP',
@@ -328,7 +328,7 @@ export const globalfunctions: IEntries = {
 		signature: '([ int $flag = CREDITS_ALL ]): bool'
 	},
 	phpinfo: {
-		description: 'Outputs information about PHP\'s configuration',
+		description: `Outputs information about PHP's configuration`,
 		signature: '([ int $what = INFO_ALL ]): bool'
 	},
 	phpversion: {
@@ -416,7 +416,7 @@ export const globalfunctions: IEntries = {
 		signature: '( resource $bz , string $data [, int $length ]): int'
 	},
 	PharException: {
-		description: 'The PharException class provides a phar-specific exception class    for try/catch blocks',
+		description: 'The PharException class provides a phar-specific exception class    for try/catch blocks'
 	},
 	zip_close: {
 		description: 'Close a ZIP file archive',
@@ -519,7 +519,7 @@ export const globalfunctions: IEntries = {
 		signature: '( resource $zp ): int'
 	},
 	gzputs: {
-		description: 'Alias of gzwrite',
+		description: 'Alias of gzwrite'
 	},
 	gzread: {
 		description: 'Binary-safe gz-file read',
@@ -607,7 +607,7 @@ export const globalfunctions: IEntries = {
 	},
 	hash_hkdf: {
 		description: 'Generate a HKDF key derivation of a supplied key input',
-		signature: '( string $algo , string $ikm [, int $length = 0 [, string $info = \'\' [, string $salt = \'\' ]]]): string'
+		signature: `( string $algo , string $ikm [, int $length = 0 [, string $info = '' [, string $salt = '' ]]]): string`
 	},
 	hash_hmac_algos: {
 		description: 'Return a list of registered hashing algorithms suitable for hash_hmac',
@@ -687,7 +687,8 @@ export const globalfunctions: IEntries = {
 	},
 	openssl_encrypt: {
 		description: 'Encrypts data',
-		signature: '( string $data , string $method , string $key [, int $options = 0 [, string $iv = "" [, string $tag = NULL [, string $aad = "" [, int $tag_length = 16 ]]]]]): string'
+		signature:
+			'( string $data , string $method , string $key [, int $options = 0 [, string $iv = "" [, string $tag = NULL [, string $aad = "" [, int $tag_length = 16 ]]]]]): string'
 	},
 	openssl_error_string: {
 		description: 'Return openSSL error message',
@@ -714,10 +715,10 @@ export const globalfunctions: IEntries = {
 		signature: '([ bool $aliases ]): array'
 	},
 	openssl_get_privatekey: {
-		description: 'Alias of openssl_pkey_get_private',
+		description: 'Alias of openssl_pkey_get_private'
 	},
 	openssl_get_publickey: {
-		description: 'Alias of openssl_pkey_get_public',
+		description: 'Alias of openssl_pkey_get_public'
 	},
 	openssl_open: {
 		description: 'Open sealed data',
@@ -745,7 +746,8 @@ export const globalfunctions: IEntries = {
 	},
 	openssl_pkcs7_encrypt: {
 		description: 'Encrypt an S/MIME message',
-		signature: '( string $infile , string $outfile , mixed $recipcerts , array $headers [, int $flags = 0 [, int $cipherid = OPENSSL_CIPHER_RC2_40 ]]): bool'
+		signature:
+			'( string $infile , string $outfile , mixed $recipcerts , array $headers [, int $flags = 0 [, int $cipherid = OPENSSL_CIPHER_RC2_40 ]]): bool'
 	},
 	openssl_pkcs7_read: {
 		description: 'Export the PKCS7 file to an array of PEM certificates',
@@ -753,11 +755,13 @@ export const globalfunctions: IEntries = {
 	},
 	openssl_pkcs7_sign: {
 		description: 'Sign an S/MIME message',
-		signature: '( string $infilename , string $outfilename , mixed $signcert , mixed $privkey , array $headers [, int $flags = PKCS7_DETACHED [, string $extracerts ]]): bool'
+		signature:
+			'( string $infilename , string $outfilename , mixed $signcert , mixed $privkey , array $headers [, int $flags = PKCS7_DETACHED [, string $extracerts ]]): bool'
 	},
 	openssl_pkcs7_verify: {
 		description: 'Verifies the signature of an S/MIME signed message',
-		signature: '( string $filename , int $flags [, string $outfilename [, array $cainfo [, string $extracerts [, string $content [, string $p7bfilename ]]]]]): mixed'
+		signature:
+			'( string $filename , int $flags [, string $outfilename [, array $cainfo [, string $extracerts [, string $content [, string $p7bfilename ]]]]]): mixed'
 	},
 	openssl_pkey_export_to_file: {
 		description: 'Gets an exportable representation of a key into a file',
@@ -1088,10 +1092,10 @@ export const globalfunctions: IEntries = {
 		signature: '( int $length , string $password , string $salt , int $opslimit , int $memlimit [, int $alg ]): string'
 	},
 	sodium_crypto_scalarmult_base: {
-		description: 'Alias of sodium_crypto_box_publickey_from_secretkey',
+		description: 'Alias of sodium_crypto_box_publickey_from_secretkey'
 	},
 	sodium_crypto_scalarmult: {
-		description: 'Compute a shared secret given a user\'s secret key and another user\'s public key',
+		description: `Compute a shared secret given a user's secret key and another user's public key`,
 		signature: '( string $n , string $p ): string'
 	},
 	sodium_crypto_secretbox_keygen: {
@@ -1471,10 +1475,10 @@ export const globalfunctions: IEntries = {
 		signature: '( string $timezone_identifier ): bool'
 	},
 	date_interval_create_from_date_string: {
-		description: 'Alias of DateInterval::createFromDateString',
+		description: 'Alias of DateInterval::createFromDateString'
 	},
 	date_interval_format: {
-		description: 'Alias of DateInterval::format',
+		description: 'Alias of DateInterval::format'
 	},
 	date_parse_from_format: {
 		description: 'Get info about given date formatted according to the specified format',
@@ -1490,11 +1494,13 @@ export const globalfunctions: IEntries = {
 	},
 	date_sunrise: {
 		description: 'Returns time of sunrise for a given day and location',
-		signature: '( int $timestamp [, int $format = SUNFUNCS_RET_STRING [, float $latitude = ini_get("date.default_latitude") [, float $longitude = ini_get("date.default_longitude") [, float $zenith = ini_get("date.sunrise_zenith") [, float $gmt_offset = 0 ]]]]]): mixed'
+		signature:
+			'( int $timestamp [, int $format = SUNFUNCS_RET_STRING [, float $latitude = ini_get("date.default_latitude") [, float $longitude = ini_get("date.default_longitude") [, float $zenith = ini_get("date.sunrise_zenith") [, float $gmt_offset = 0 ]]]]]): mixed'
 	},
 	date_sunset: {
 		description: 'Returns time of sunset for a given day and location',
-		signature: '( int $timestamp [, int $format = SUNFUNCS_RET_STRING [, float $latitude = ini_get("date.default_latitude") [, float $longitude = ini_get("date.default_longitude") [, float $zenith = ini_get("date.sunset_zenith") [, float $gmt_offset = 0 ]]]]]): mixed'
+		signature:
+			'( int $timestamp [, int $format = SUNFUNCS_RET_STRING [, float $latitude = ini_get("date.default_latitude") [, float $longitude = ini_get("date.default_longitude") [, float $zenith = ini_get("date.sunset_zenith") [, float $gmt_offset = 0 ]]]]]): mixed'
 	},
 	date: {
 		description: 'Format a local time/date',
@@ -1514,7 +1520,8 @@ export const globalfunctions: IEntries = {
 	},
 	gmmktime: {
 		description: 'Get Unix timestamp for a GMT date',
-		signature: '([ int $hour = gmdate("H") [, int $minute = gmdate("i") [, int $second = gmdate("s") [, int $month = gmdate("n") [, int $day = gmdate("j") [, int $year = gmdate("Y") [, int $is_dst = -1 ]]]]]]]): int'
+		signature:
+			'([ int $hour = gmdate("H") [, int $minute = gmdate("i") [, int $second = gmdate("s") [, int $month = gmdate("n") [, int $day = gmdate("j") [, int $year = gmdate("Y") [, int $is_dst = -1 ]]]]]]]): int'
 	},
 	gmstrftime: {
 		description: 'Format a GMT/UTC time/date according to locale settings',
@@ -1534,7 +1541,8 @@ export const globalfunctions: IEntries = {
 	},
 	mktime: {
 		description: 'Get Unix timestamp for a date',
-		signature: '([ int $hour = date("H") [, int $minute = date("i") [, int $second = date("s") [, int $month = date("n") [, int $day = date("j") [, int $year = date("Y") [, int $is_dst = -1 ]]]]]]]): int'
+		signature:
+			'([ int $hour = date("H") [, int $minute = date("i") [, int $second = date("s") [, int $month = date("n") [, int $day = date("j") [, int $year = date("Y") [, int $is_dst = -1 ]]]]]]]): int'
 	},
 	strftime: {
 		description: 'Format a local time/date according to locale settings',
@@ -1645,10 +1653,10 @@ export const globalfunctions: IEntries = {
 		signature: '( string $source , string $dest [, resource $context ]): bool'
 	},
 	delete: {
-		description: 'See unlink or unset',
+		description: 'See unlink or unset'
 	},
 	dirname: {
-		description: 'Returns a parent directory\'s path',
+		description: `Returns a parent directory's path`,
 		signature: '( string $path [, int $levels = 1 ]): string'
 	},
 	disk_free_space: {
@@ -1660,7 +1668,7 @@ export const globalfunctions: IEntries = {
 		signature: '( string $directory ): float'
 	},
 	diskfreespace: {
-		description: 'Alias of disk_free_space',
+		description: 'Alias of disk_free_space'
 	},
 	fclose: {
 		description: 'Closes an open file pointer',
@@ -1684,7 +1692,8 @@ export const globalfunctions: IEntries = {
 	},
 	fgetcsv: {
 		description: 'Gets line from file pointer and parse for CSV fields',
-		signature: '( resource $stream [, ?int $length = null [, string $separator = "," [, string $enclosure = \'"\' [, string $escape = "\\" ]]]]): array|false'
+		signature:
+			'( resource $stream [, ?int $length = null [, string $separator = "," [, string $enclosure = \'"\' [, string $escape = "\\" ]]]]): array|false'
 	},
 	fgets: {
 		description: 'Gets line from file pointer',
@@ -1700,7 +1709,8 @@ export const globalfunctions: IEntries = {
 	},
 	file_get_contents: {
 		description: 'Reads entire file into a string',
-		signature: '( string $filename [, bool $use_include_path = false [, ?resource $context = null [, int $offset = 0 [, ?int $maxlen = null ]]]]): string|false'
+		signature:
+			'( string $filename [, bool $use_include_path = false [, ?resource $context = null [, int $offset = 0 [, ?int $maxlen = null ]]]]): string|false'
 	},
 	file_put_contents: {
 		description: 'Write data to a file',
@@ -1764,10 +1774,11 @@ export const globalfunctions: IEntries = {
 	},
 	fputcsv: {
 		description: 'Format line as CSV and write to file pointer',
-		signature: '( resource $stream , array $fields [, string $separator = "," [, string $enclosure = \'"\' [, string $escape = "\\" [, string $eol = "\n" ]]]]): int|false'
+		signature:
+			'( resource $stream , array $fields [, string $separator = "," [, string $enclosure = \'"\' [, string $escape = "\\" [, string $eol = "\n" ]]]]): int|false'
 	},
 	fputs: {
-		description: 'Alias of fwrite',
+		description: 'Alias of fwrite'
 	},
 	fread: {
 		description: 'Binary-safe file read',
@@ -1834,7 +1845,7 @@ export const globalfunctions: IEntries = {
 		signature: '( string $filename ): bool'
 	},
 	is_writeable: {
-		description: 'Alias of is_writable',
+		description: 'Alias of is_writable'
 	},
 	lchgrp: {
 		description: 'Changes group ownership of symlink',
@@ -1917,7 +1928,7 @@ export const globalfunctions: IEntries = {
 		signature: '( string $dirname [, resource $context ]): bool'
 	},
 	set_file_buffer: {
-		description: 'Alias of stream_set_write_buffer',
+		description: 'Alias of stream_set_write_buffer'
 	},
 	stat: {
 		description: 'Gives information about a file',
@@ -1981,7 +1992,8 @@ export const globalfunctions: IEntries = {
 	},
 	iconv_substr: {
 		description: 'Cut out part of a string',
-		signature: '( string $str , int $offset [, int $length = iconv_strlen($str, $charset) [, string $charset = ini_get("iconv.internal_encoding") ]]): string'
+		signature:
+			'( string $str , int $offset [, int $length = iconv_strlen($str, $charset) [, string $charset = ini_get("iconv.internal_encoding") ]]): string'
 	},
 	iconv: {
 		description: 'Convert string to requested character encoding',
@@ -2008,11 +2020,11 @@ export const globalfunctions: IEntries = {
 		signature: '( int $attr , Collator $coll ): int'
 	},
 	collator_get_error_code: {
-		description: 'Get collator\'s last error code',
+		description: `Get collator's last error code`,
 		signature: '( Collator $coll ): int'
 	},
 	collator_get_error_message: {
-		description: 'Get text for collator\'s last error code',
+		description: `Get text for collator's last error code`,
 		signature: '( Collator $coll ): string'
 	},
 	collator_get_locale: {
@@ -2060,11 +2072,11 @@ export const globalfunctions: IEntries = {
 		signature: '( int $attr , NumberFormatter $fmt ): int'
 	},
 	numfmt_get_error_code: {
-		description: 'Get formatter\'s last error code',
+		description: `Get formatter's last error code`,
 		signature: '( NumberFormatter $fmt ): int'
 	},
 	numfmt_get_error_message: {
-		description: 'Get formatter\'s last error message',
+		description: `Get formatter's last error message`,
 		signature: '( NumberFormatter $fmt ): string'
 	},
 	numfmt_get_locale: {
@@ -2128,7 +2140,7 @@ export const globalfunctions: IEntries = {
 		signature: '( string $locale ): array'
 	},
 	locale_get_default: {
-		description: 'Gets the default locale value from the INTL global \'default_locale\'',
+		description: `Gets the default locale value from the INTL global 'default_locale'`,
 		signature: '(void): string'
 	},
 	locale_get_display_language: {
@@ -2249,7 +2261,8 @@ export const globalfunctions: IEntries = {
 	},
 	datefmt_create: {
 		description: 'Create a date formatter',
-		signature: '( string $locale , int $datetype , int $timetype [, mixed $timezone = NULL [, mixed $calendar = NULL [, string $pattern = "" ]]]): IntlDateFormatter'
+		signature:
+			'( string $locale , int $datetype , int $timetype [, mixed $timezone = NULL [, mixed $calendar = NULL [, string $pattern = "" ]]]): IntlDateFormatter'
 	},
 	datefmt_format: {
 		description: 'Format the date/time value as a string',
@@ -2340,11 +2353,11 @@ export const globalfunctions: IEntries = {
 		signature: '( string $locale , string $bundlename [, bool $fallback ]): ResourceBundle'
 	},
 	resourcebundle_get_error_code: {
-		description: 'Get bundle\'s last error code',
+		description: `Get bundle's last error code`,
 		signature: '( ResourceBundle $r ): int'
 	},
 	resourcebundle_get_error_message: {
-		description: 'Get bundle\'s last error message',
+		description: `Get bundle's last error message`,
 		signature: '( ResourceBundle $r ): string'
 	},
 	resourcebundle_get: {
@@ -2485,7 +2498,8 @@ export const globalfunctions: IEntries = {
 	},
 	mb_encode_mimeheader: {
 		description: 'Encode string for MIME header',
-		signature: '( string $str [, string $charset = determined by mb_language() [, string $transfer_encoding = "B" [, string $linefeed = "\r\n" [, int $indent = 0 ]]]]): string'
+		signature:
+			'( string $str [, string $charset = determined by mb_language() [, string $transfer_encoding = "B" [, string $linefeed = "\r\n" [, int $indent = 0 ]]]]): string'
 	},
 	mb_encode_numericentity: {
 		description: 'Encode character to HTML numeric string reference',
@@ -2692,7 +2706,7 @@ export const globalfunctions: IEntries = {
 		signature: '( mixed $stream [, int $width [, int $height [, int $imagetype ]]]): string'
 	},
 	read_exif_data: {
-		description: 'Alias of exif_read_data',
+		description: 'Alias of exif_read_data'
 	},
 	ezmlm_hash: {
 		description: 'Calculate the hash value needed by EZMLM',
@@ -2947,7 +2961,7 @@ export const globalfunctions: IEntries = {
 		signature: '([ bool $on ]): bool'
 	},
 	pcntl_errno: {
-		description: 'Alias of pcntl_get_last_error',
+		description: 'Alias of pcntl_get_last_error'
 	},
 	pcntl_exec: {
 		description: 'Executes specified program in current process space',
@@ -3038,7 +3052,7 @@ export const globalfunctions: IEntries = {
 		signature: '(void): string'
 	},
 	posix_errno: {
-		description: 'Alias of posix_get_last_error',
+		description: 'Alias of posix_get_last_error'
 	},
 	posix_get_last_error: {
 		description: 'Retrieve the error number set by the last posix function that failed',
@@ -3234,7 +3248,8 @@ export const globalfunctions: IEntries = {
 	},
 	msg_receive: {
 		description: 'Receive a message from a message queue',
-		signature: '( resource $queue , int $desiredmsgtype , int $msgtype , int $maxsize , mixed $message [, bool $unserialize [, int $flags = 0 [, int $errorcode ]]]): bool'
+		signature:
+			'( resource $queue , int $desiredmsgtype , int $msgtype , int $maxsize , mixed $message [, bool $unserialize [, int $flags = 0 [, int $errorcode ]]]): bool'
 	},
 	msg_remove_queue: {
 		description: 'Destroy a message queue',
@@ -3357,7 +3372,7 @@ export const globalfunctions: IEntries = {
 		signature: '( string $name ): bool'
 	},
 	die: {
-		description: 'Equivalent to exit',
+		description: 'Equivalent to exit'
 	},
 	eval: {
 		description: 'Evaluate a string as PHP code',
@@ -3368,7 +3383,7 @@ export const globalfunctions: IEntries = {
 		signature: '( int $status ): void'
 	},
 	get_browser: {
-		description: 'Tells what the user\'s browser is capable of',
+		description: `Tells what the user's browser is capable of`,
 		signature: '([ string $user_agent [, bool $return_array ]]): mixed'
 	},
 	__halt_compiler: {
@@ -3384,7 +3399,7 @@ export const globalfunctions: IEntries = {
 		signature: '( string $str [, bool $return ]): mixed'
 	},
 	hrtime: {
-		description: 'Get the system\'s high resolution time',
+		description: `Get the system's high resolution time`,
 		signature: '([ bool $get_as_number ]): mixed'
 	},
 	ignore_user_abort: {
@@ -3424,7 +3439,7 @@ export const globalfunctions: IEntries = {
 		signature: '( resource $stream [, bool $enable ]): bool'
 	},
 	show_source: {
-		description: 'Alias of highlight_file',
+		description: 'Alias of highlight_file'
 	},
 	sleep: {
 		description: 'Delay execution',
@@ -3515,7 +3530,7 @@ export const globalfunctions: IEntries = {
 		signature: '( object $obj ): int'
 	},
 	set_socket_blocking: {
-		description: 'Alias of stream_set_blocking',
+		description: 'Alias of stream_set_blocking'
 	},
 	stream_bucket_append: {
 		description: 'Append bucket to brigade',
@@ -3618,7 +3633,7 @@ export const globalfunctions: IEntries = {
 		signature: '( int $notification_code , int $severity , string $message , int $message_code , int $bytes_transferred , int $bytes_max ): callable'
 	},
 	stream_register_wrapper: {
-		description: 'Alias of stream_wrapper_register',
+		description: 'Alias of stream_wrapper_register'
 	},
 	stream_resolve_include_path: {
 		description: 'Resolve filename against the include path',
@@ -3654,7 +3669,8 @@ export const globalfunctions: IEntries = {
 	},
 	stream_socket_client: {
 		description: 'Open Internet or Unix domain socket connection',
-		signature: '( string $remote_socket [, int $errno [, string $errstr [, float $timeout = ini_get("default_socket_timeout") [, int $flags = STREAM_CLIENT_CONNECT [, resource $context ]]]]]): resource'
+		signature:
+			'( string $remote_socket [, int $errno [, string $errstr [, float $timeout = ini_get("default_socket_timeout") [, int $flags = STREAM_CLIENT_CONNECT [, resource $context ]]]]]): resource'
 	},
 	stream_socket_enable_crypto: {
 		description: 'Turns encryption on/off on an already connected socket',
@@ -3678,7 +3694,8 @@ export const globalfunctions: IEntries = {
 	},
 	stream_socket_server: {
 		description: 'Create an Internet or Unix domain server socket',
-		signature: '( string $local_socket [, int $errno [, string $errstr [, int $flags = STREAM_SERVER_BIND | STREAM_SERVER_LISTEN [, resource $context ]]]]): resource'
+		signature:
+			'( string $local_socket [, int $errno [, string $errstr [, int $flags = STREAM_SERVER_BIND | STREAM_SERVER_LISTEN [, resource $context ]]]]): resource'
 	},
 	stream_socket_shutdown: {
 		description: 'Shutdown a full-duplex connection',
@@ -3981,7 +3998,7 @@ export const globalfunctions: IEntries = {
 		signature: '( resource $ftp_stream ): string'
 	},
 	ftp_quit: {
-		description: 'Alias of ftp_close',
+		description: 'Alias of ftp_close'
 	},
 	ftp_raw: {
 		description: 'Sends an arbitrary command to an FTP server',
@@ -4032,10 +4049,10 @@ export const globalfunctions: IEntries = {
 		signature: '(void): void'
 	},
 	dns_check_record: {
-		description: 'Alias of checkdnsrr',
+		description: 'Alias of checkdnsrr'
 	},
 	dns_get_mx: {
-		description: 'Alias of getmxrr',
+		description: 'Alias of getmxrr'
 	},
 	dns_get_record: {
 		description: 'Fetch DNS Resource Records associated with a hostname',
@@ -4131,20 +4148,22 @@ export const globalfunctions: IEntries = {
 	},
 	setcookie: {
 		description: 'Send a cookie',
-		signature: '( string $name [, string $value = "" [, int $expires = 0 [, string $path = "" [, string $domain = "" [, bool $secure [, bool $httponly [, array $options = [] ]]]]]]]): bool'
+		signature:
+			'( string $name [, string $value = "" [, int $expires = 0 [, string $path = "" [, string $domain = "" [, bool $secure [, bool $httponly [, array $options = [] ]]]]]]]): bool'
 	},
 	setrawcookie: {
 		description: 'Send a cookie without urlencoding the cookie value',
-		signature: '( string $name [, string $value [, int $expires = 0 [, string $path [, string $domain [, bool $secure [, bool $httponly [, array $options = [] ]]]]]]]): bool'
+		signature:
+			'( string $name [, string $value [, int $expires = 0 [, string $path [, string $domain [, bool $secure [, bool $httponly [, array $options = [] ]]]]]]]): bool'
 	},
 	socket_get_status: {
-		description: 'Alias of stream_get_meta_data',
+		description: 'Alias of stream_get_meta_data'
 	},
 	socket_set_blocking: {
-		description: 'Alias of stream_set_blocking',
+		description: 'Alias of stream_set_blocking'
 	},
 	socket_set_timeout: {
-		description: 'Alias of stream_set_timeout',
+		description: 'Alias of stream_set_timeout'
 	},
 	syslog: {
 		description: 'Generate a system log message',
@@ -4211,7 +4230,7 @@ export const globalfunctions: IEntries = {
 		signature: '( resource $socket , int $level , int $optname ): mixed'
 	},
 	socket_getopt: {
-		description: 'Alias of socket_get_option',
+		description: 'Alias of socket_get_option'
 	},
 	socket_getpeername: {
 		description: 'Queries the remote side of the given socket which may either result in host/port or in a Unix filesystem path, dependent on its type',
@@ -4278,7 +4297,7 @@ export const globalfunctions: IEntries = {
 		signature: '( resource $socket , int $level , int $optname , mixed $optval ): bool'
 	},
 	socket_setopt: {
-		description: 'Alias of socket_set_option',
+		description: 'Alias of socket_set_option'
 	},
 	socket_shutdown: {
 		description: 'Shuts down a socket for receiving, sending, or both',
@@ -4365,7 +4384,7 @@ export const globalfunctions: IEntries = {
 		signature: '([ string $cache_limiter ]): string'
 	},
 	session_commit: {
-		description: 'Alias of session_write_close',
+		description: 'Alias of session_write_close'
 	},
 	session_create_id: {
 		description: 'Create new session id',
@@ -4433,7 +4452,8 @@ export const globalfunctions: IEntries = {
 	},
 	session_set_save_handler: {
 		description: 'Sets user-level session storage functions',
-		signature: '( callable $open , callable $close , callable $read , callable $write , callable $destroy , callable $gc [, callable $create_sid [, callable $validate_sid [, callable $update_timestamp , object $sessionhandler [, bool $register_shutdown ]]]]): bool'
+		signature:
+			'( callable $open , callable $close , callable $read , callable $write , callable $destroy , callable $gc [, callable $create_sid [, callable $validate_sid [, callable $update_timestamp , object $sessionhandler [, bool $register_shutdown ]]]]): bool'
 	},
 	session_start: {
 		description: 'Start new or resume existing session',
@@ -4508,7 +4528,7 @@ export const globalfunctions: IEntries = {
 		signature: '( string $str ): string'
 	},
 	chop: {
-		description: 'Alias of rtrim',
+		description: 'Alias of rtrim'
 	},
 	chr: {
 		description: 'Generate a single-byte string from a number',
@@ -4576,7 +4596,8 @@ export const globalfunctions: IEntries = {
 	},
 	htmlentities: {
 		description: 'Convert all applicable characters to HTML entities',
-		signature: '( string $string [, int $flags = ENT_COMPAT | ENT_HTML401 [, string $encoding = ini_get("default_charset") [, bool $double_encode ]]]): string'
+		signature:
+			'( string $string [, int $flags = ENT_COMPAT | ENT_HTML401 [, string $encoding = ini_get("default_charset") [, bool $double_encode ]]]): string'
 	},
 	htmlspecialchars_decode: {
 		description: 'Convert special HTML entities back to characters',
@@ -4584,17 +4605,18 @@ export const globalfunctions: IEntries = {
 	},
 	htmlspecialchars: {
 		description: 'Convert special characters to HTML entities',
-		signature: '( string $string [, int $flags = ENT_COMPAT | ENT_HTML401 [, string $encoding = ini_get("default_charset") [, bool $double_encode ]]]): string'
+		signature:
+			'( string $string [, int $flags = ENT_COMPAT | ENT_HTML401 [, string $encoding = ini_get("default_charset") [, bool $double_encode ]]]): string'
 	},
 	implode: {
 		description: 'Join array elements with a string',
 		signature: '( string $glue , array $pieces ): string'
 	},
 	join: {
-		description: 'Alias of implode',
+		description: 'Alias of implode'
 	},
 	lcfirst: {
-		description: 'Make a string\'s first character lowercase',
+		description: `Make a string's first character lowercase`,
 		signature: '( string $str ): string'
 	},
 	levenshtein: {
@@ -4738,7 +4760,7 @@ export const globalfunctions: IEntries = {
 		signature: '( string $str1 , string $str2 ): int'
 	},
 	strchr: {
-		description: 'Alias of strstr',
+		description: 'Alias of strstr'
 	},
 	strcmp: {
 		description: 'Binary safe string comparison',
@@ -4861,7 +4883,7 @@ export const globalfunctions: IEntries = {
 		signature: '( string $str [, string $character_mask = " \t\n\r\0\x0B" ]): string'
 	},
 	ucfirst: {
-		description: 'Make a string\'s first character uppercase',
+		description: `Make a string's first character uppercase`,
 		signature: '( string $str ): string'
 	},
 	ucwords: {
@@ -5133,7 +5155,7 @@ export const globalfunctions: IEntries = {
 		signature: '( mixed $needle , array $haystack [, bool $strict ]): bool'
 	},
 	key_exists: {
-		description: 'Alias of array_key_exists',
+		description: 'Alias of array_key_exists'
 	},
 	key: {
 		description: 'Fetch a key from an array',
@@ -5164,7 +5186,7 @@ export const globalfunctions: IEntries = {
 		signature: '( array $array ): mixed'
 	},
 	pos: {
-		description: 'Alias of current',
+		description: 'Alias of current'
 	},
 	prev: {
 		description: 'Rewind the internal array pointer',
@@ -5187,7 +5209,7 @@ export const globalfunctions: IEntries = {
 		signature: '( array $array ): bool'
 	},
 	sizeof: {
-		description: 'Alias of count',
+		description: 'Alias of count'
 	},
 	sort: {
 		description: 'Sort an array',
@@ -5230,7 +5252,7 @@ export const globalfunctions: IEntries = {
 		signature: '(void): string'
 	},
 	get_class_methods: {
-		description: 'Gets the class methods\' names',
+		description: `Gets the class methods' names`,
 		signature: '( mixed $class_name ): array'
 	},
 	get_class_vars: {
@@ -5382,7 +5404,7 @@ export const globalfunctions: IEntries = {
 		signature: '( int $arg_num ): mixed'
 	},
 	func_get_args: {
-		description: 'Returns an array comprising a function\'s argument list',
+		description: `Returns an array comprising a function's argument list`,
 		signature: '(void): array'
 	},
 	func_num_args: {
@@ -5418,7 +5440,7 @@ export const globalfunctions: IEntries = {
 		signature: '( mixed $variable [, mixed $... ]): void'
 	},
 	doubleval: {
-		description: 'Alias of floatval',
+		description: 'Alias of floatval'
 	},
 	empty: {
 		description: 'Determine whether a variable is empty',
@@ -5465,7 +5487,7 @@ export const globalfunctions: IEntries = {
 		signature: '( mixed $var ): array'
 	},
 	is_double: {
-		description: 'Alias of is_float',
+		description: 'Alias of is_float'
 	},
 	is_float: {
 		description: 'Finds whether the type of a variable is float',
@@ -5476,14 +5498,14 @@ export const globalfunctions: IEntries = {
 		signature: '( mixed $var ): bool'
 	},
 	is_integer: {
-		description: 'Alias of is_int',
+		description: 'Alias of is_int'
 	},
 	is_iterable: {
 		description: 'Verify that the contents of a variable is an iterable value',
 		signature: '( mixed $var ): array'
 	},
 	is_long: {
-		description: 'Alias of is_int',
+		description: 'Alias of is_int'
 	},
 	is_null: {
 		description: 'Finds whether a variable is NULL',
@@ -5498,7 +5520,7 @@ export const globalfunctions: IEntries = {
 		signature: '( mixed $var ): bool'
 	},
 	is_real: {
-		description: 'Alias of is_float',
+		description: 'Alias of is_float'
 	},
 	is_resource: {
 		description: 'Finds whether a variable is a resource',
@@ -5766,7 +5788,8 @@ export const globalfunctions: IEntries = {
 	},
 	simplexml_load_file: {
 		description: 'Interprets an XML file into an object',
-		signature: '( string $filename [, string $class_name = "SimpleXMLElement" [, int $options = 0 [, string $ns = "" [, bool $is_prefix ]]]]): SimpleXMLElement'
+		signature:
+			'( string $filename [, string $class_name = "SimpleXMLElement" [, int $options = 0 [, string $ns = "" [, bool $is_prefix ]]]]): SimpleXMLElement'
 	},
 	simplexml_load_string: {
 		description: 'Interprets a string of XML into an object',
@@ -6035,5 +6058,5 @@ export const globalfunctions: IEntries = {
 	xmlwriter_write_raw: {
 		description: 'Write a raw XML text',
 		signature: '( string $content , resource $xmlwriter ): bool'
-	},
+	}
 };

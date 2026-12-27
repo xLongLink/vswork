@@ -21,7 +21,14 @@ import { CommandsRegistry, ICommandService } from '../../../../../../platform/co
 import { IConfigurationChangeEvent, IConfigurationService } from '../../../../../../platform/configuration/common/configuration.js';
 import { TestConfigurationService as BaseTestConfigurationService } from '../../../../../../platform/configuration/test/common/testConfigurationService.js';
 import { NullLogService } from '../../../../../../platform/log/common/log.js';
-import { INotification, INotificationHandle, INotificationService, IPromptChoice, NoOpNotification, Severity } from '../../../../../../platform/notification/common/notification.js';
+import {
+	INotification,
+	INotificationHandle,
+	INotificationService,
+	IPromptChoice,
+	NoOpNotification,
+	Severity
+} from '../../../../../../platform/notification/common/notification.js';
 import { TestNotificationService } from '../../../../../../platform/notification/test/common/testNotificationService.js';
 import { InMemoryStorageService } from '../../../../../../platform/storage/common/storage.js';
 import { NullTelemetryService, NullTelemetryServiceShape } from '../../../../../../platform/telemetry/common/telemetryUtils.js';
@@ -39,9 +46,42 @@ import { IMicCaptureService } from '../../../browser/voiceClient/micCaptureServi
 import { ITtsPlaybackService } from '../../../browser/voiceClient/ttsPlaybackService.js';
 import { isVoiceSessionActiveForInput, VoiceNewSessionPreparationResult, VoiceSessionController } from '../../../browser/voiceClient/voiceSessionController.js';
 import { IVoiceToolDispatchDelegate, IVoiceToolDispatchService } from '../../../browser/voiceClient/voiceToolDispatchService.js';
-import { ChatRequestQueueKind, ChatSendResult, ConfirmedReason, ElicitationState, IChatConfirmation, IChatModelReference, IChatSendRequestOptions, IChatService, IChatToolInvocation, ToolConfirmKind } from '../../../common/chatService/chatService.js';
+import {
+	ChatRequestQueueKind,
+	ChatSendResult,
+	ConfirmedReason,
+	ElicitationState,
+	IChatConfirmation,
+	IChatModelReference,
+	IChatSendRequestOptions,
+	IChatService,
+	IChatToolInvocation,
+	ToolConfirmKind
+} from '../../../common/chatService/chatService.js';
 import { IPromptsService } from '../../../common/promptSyntax/service/promptsService.js';
-import { derivePendingId, isPendingIdResolved, IVoiceAudioResponse, IVoiceBargeIn, IVoiceCheckpointNarrationMetadata, IVoiceClientService, IVoiceDispatchResult, IVoiceFatalDisconnect, IVoiceNarrationAck, IVoiceNarrationSignal, IVoicePttStartOptions, IVoiceSessionContext, IVoiceSpeechStarted, IVoiceToolCall, IVoiceTranscription, IVoiceTurnAutoEnded, markPendingIdResolved, peekPendingId, VoiceConfirmationType, VoiceNarrationKind, VOICE_AGENT_PROGRESS_SETTING } from '../../../common/voiceClient/voiceClientService.js';
+import {
+	derivePendingId,
+	isPendingIdResolved,
+	IVoiceAudioResponse,
+	IVoiceBargeIn,
+	IVoiceCheckpointNarrationMetadata,
+	IVoiceClientService,
+	IVoiceDispatchResult,
+	IVoiceFatalDisconnect,
+	IVoiceNarrationAck,
+	IVoiceNarrationSignal,
+	IVoicePttStartOptions,
+	IVoiceSessionContext,
+	IVoiceSpeechStarted,
+	IVoiceToolCall,
+	IVoiceTranscription,
+	IVoiceTurnAutoEnded,
+	markPendingIdResolved,
+	peekPendingId,
+	VoiceConfirmationType,
+	VoiceNarrationKind,
+	VOICE_AGENT_PROGRESS_SETTING
+} from '../../../common/voiceClient/voiceClientService.js';
 import { IChatModel, IChatProgressResponseContent, IChatRequestModel, IChatResponseModel } from '../../../common/model/chatModel.js';
 import { ChatElicitationRequestPart } from '../../../common/model/chatProgressTypes/chatElicitationRequestPart.js';
 import { ChatPlanReviewData } from '../../../common/model/chatProgressTypes/chatPlanReviewData.js';
@@ -64,21 +104,24 @@ suite('Voice Mode input ownership', () => {
 	const other = URI.parse('agent-host-copilot:/session-2');
 
 	test('follows a pinned session target independently of input focus', () => {
-		assert.deepStrictEqual({
-			matchingUnfocused: isVoiceSessionActiveForInput(false, target, false, target),
-			mismatchedFocused: isVoiceSessionActiveForInput(true, target, false, other),
-			targetlessFocused: isVoiceSessionActiveForInput(true, undefined, false, target),
-			targetlessUnfocused: isVoiceSessionActiveForInput(false, undefined, false, target),
-			draft: isVoiceSessionActiveForInput(true, undefined, true, target),
-			ownedDraft: isVoiceSessionActiveForInput(false, undefined, true, target, true),
-		}, {
-			matchingUnfocused: true,
-			mismatchedFocused: false,
-			targetlessFocused: true,
-			targetlessUnfocused: false,
-			draft: false,
-			ownedDraft: true,
-		});
+		assert.deepStrictEqual(
+			{
+				matchingUnfocused: isVoiceSessionActiveForInput(false, target, false, target),
+				mismatchedFocused: isVoiceSessionActiveForInput(true, target, false, other),
+				targetlessFocused: isVoiceSessionActiveForInput(true, undefined, false, target),
+				targetlessUnfocused: isVoiceSessionActiveForInput(false, undefined, false, target),
+				draft: isVoiceSessionActiveForInput(true, undefined, true, target),
+				ownedDraft: isVoiceSessionActiveForInput(false, undefined, true, target, true)
+			},
+			{
+				matchingUnfocused: true,
+				mismatchedFocused: false,
+				targetlessFocused: true,
+				targetlessUnfocused: false,
+				draft: false,
+				ownedDraft: true
+			}
+		);
 	});
 
 	test('updates when a chat input materializes its pinned session resource', () => {
@@ -87,9 +130,11 @@ suite('Voice Mode input ownership', () => {
 		const sessionResource = observableFromEvent(store, viewModelChange.event, () => viewModel.resource);
 		const active = derived(store, reader => isVoiceSessionActiveForInput(false, target, false, sessionResource.read(reader)));
 		let current = false;
-		store.add(autorun(reader => {
-			current = active.read(reader);
-		}));
+		store.add(
+			autorun(reader => {
+				current = active.read(reader);
+			})
+		);
 
 		viewModel.resource = target;
 		viewModelChange.fire();
@@ -100,7 +145,15 @@ suite('Voice Mode input ownership', () => {
 
 class TestVoiceClientService extends mock<IVoiceClientService>() {
 	private narrationCounter = 0;
-	readonly requests: { sessionId: string; kind: VoiceNarrationKind; text: string; narrationId: string; pendingId?: string; checkpoint?: IVoiceCheckpointNarrationMetadata; confirmationType?: VoiceConfirmationType }[] = [];
+	readonly requests: {
+		sessionId: string;
+		kind: VoiceNarrationKind;
+		text: string;
+		narrationId: string;
+		pendingId?: string;
+		checkpoint?: IVoiceCheckpointNarrationMetadata;
+		confirmationType?: VoiceConfirmationType;
+	}[] = [];
 	readonly sessionCommands: ('start' | 'resume')[] = [];
 	readonly sessionCommandSent = new DeferredPromise<void>();
 	private readonly audioResponseEmitter = new Emitter<IVoiceAudioResponse>();
@@ -140,19 +193,36 @@ class TestVoiceClientService extends mock<IVoiceClientService>() {
 	connectCalls = 0;
 	stopSpeakingCalls = 0;
 	prepareForInputTargetChangeCalls = 0;
-	override stopSpeaking(): void { this.stopSpeakingCalls++; }
-	override prepareForInputTargetChange(): void { this.prepareForInputTargetChangeCalls++; }
+	override stopSpeaking(): void {
+		this.stopSpeakingCalls++;
+	}
+	override prepareForInputTargetChange(): void {
+		this.prepareForInputTargetChangeCalls++;
+	}
 
-	override get isConnected(): boolean { return this.connected; }
-	override get isResuming(): boolean { return this.resuming; }
-	override get willReconnect(): boolean { return this.reconnecting; }
+	override get isConnected(): boolean {
+		return this.connected;
+	}
+	override get isResuming(): boolean {
+		return this.resuming;
+	}
+	override get willReconnect(): boolean {
+		return this.reconnecting;
+	}
 	override hasGptLiveByok(): Promise<boolean> {
 		this.availabilityChecks++;
 		return this.gptLiveAvailability ?? Promise.resolve(this.gptLiveByok);
 	}
-	override disconnect(): void { this.connected = false; }
-	override async connect(): Promise<void> { this.connectCalls++; }
-	readonly wireEvents: ({ type: 'session_context'; context: IVoiceSessionContext } | { type: 'request_narration'; kind: VoiceNarrationKind; text: string; confirmationType?: VoiceConfirmationType })[] = [];
+	override disconnect(): void {
+		this.connected = false;
+	}
+	override async connect(): Promise<void> {
+		this.connectCalls++;
+	}
+	readonly wireEvents: (
+		| { type: 'session_context'; context: IVoiceSessionContext }
+		| { type: 'request_narration'; kind: VoiceNarrationKind; text: string; confirmationType?: VoiceConfirmationType }
+	)[] = [];
 	readonly pttStarts: { turnId: string; hasActiveSession: boolean; passive: boolean }[] = [];
 	pttEndCalls = 0;
 	private pendingContext: IVoiceSessionContext | undefined;
@@ -165,7 +235,7 @@ class TestVoiceClientService extends mock<IVoiceClientService>() {
 			this.pendingContext = undefined;
 		}
 	}
-	override invalidateSessionCache(): void { }
+	override invalidateSessionCache(): void {}
 	override sendStartSession(): void {
 		this.sessionCommands.push('start');
 		this.sessionCommandSent.complete();
@@ -179,18 +249,35 @@ class TestVoiceClientService extends mock<IVoiceClientService>() {
 		this.playbackCompletions.push({ sessionId: codingSessionId, narrationId, playbackId });
 	}
 	readonly toolResults: { callId: string; result: string | IVoiceDispatchResult }[] = [];
-	readonly toolResultDetails: { callId: string; result: string | IVoiceDispatchResult; toolName?: string; toolArgs?: Readonly<Record<string, unknown>> }[] = [];
+	readonly toolResultDetails: { callId: string; result: string | IVoiceDispatchResult; toolName?: string; toolArgs?: Readonly<Record<string, unknown>> }[] =
+		[];
 	private toolResultResolver: (() => void) | undefined;
-	readonly toolResultReceived = new Promise<void>(resolve => this.toolResultResolver = resolve);
+	readonly toolResultReceived = new Promise<void>(resolve => (this.toolResultResolver = resolve));
 	override sendToolResult(callId: string, result: string | IVoiceDispatchResult, toolName?: string, toolArgs?: Readonly<Record<string, unknown>>): void {
 		this.toolResults.push({ callId, result });
 		this.toolResultDetails.push({ callId, result, toolName, toolArgs });
 		this.toolResultResolver?.();
 	}
 
-	override requestNarration(codingSessionId: string, kind: VoiceNarrationKind, text: string, narrationId?: string, checkpoint?: IVoiceCheckpointNarrationMetadata, confirmationType?: VoiceConfirmationType, pending?: { pendingId: string }): string | undefined {
+	override requestNarration(
+		codingSessionId: string,
+		kind: VoiceNarrationKind,
+		text: string,
+		narrationId?: string,
+		checkpoint?: IVoiceCheckpointNarrationMetadata,
+		confirmationType?: VoiceConfirmationType,
+		pending?: { pendingId: string }
+	): string | undefined {
 		const id = narrationId ?? `narration-${++this.narrationCounter}`;
-		this.requests.push({ sessionId: codingSessionId, kind, text, narrationId: id, ...(pending ? { pendingId: pending.pendingId } : {}), ...(checkpoint ? { checkpoint } : {}), ...(confirmationType ? { confirmationType } : {}) });
+		this.requests.push({
+			sessionId: codingSessionId,
+			kind,
+			text,
+			narrationId: id,
+			...(pending ? { pendingId: pending.pendingId } : {}),
+			...(checkpoint ? { checkpoint } : {}),
+			...(confirmationType ? { confirmationType } : {})
+		});
 		this.wireEvents.push({ type: 'request_narration', kind, text, ...(confirmationType ? { confirmationType } : {}) });
 		return id;
 	}
@@ -283,7 +370,9 @@ class RecordingMicCaptureService extends mock<IMicCaptureService>() {
 	override readonly onPttDiagnostic = Event.None;
 	override readonly analyserNode = undefined;
 	override isMuted = false;
-	override prepare(): void { this.prepareCalls++; }
+	override prepare(): void {
+		this.prepareCalls++;
+	}
 	override async startCapture(): Promise<void> {
 		this.startCaptureCalls++;
 		if (this.startCaptureCalls === 1) {
@@ -291,10 +380,14 @@ class RecordingMicCaptureService extends mock<IMicCaptureService>() {
 		}
 		await this.captureBarrier;
 	}
-	override stopCapture(): void { this.stopCaptureCalls++; }
-	override abortPtt(): void { this.abortCalls++; }
-	override pttUp(): void { }
-	override suppressUntil(): void { }
+	override stopCapture(): void {
+		this.stopCaptureCalls++;
+	}
+	override abortPtt(): void {
+		this.abortCalls++;
+	}
+	override pttUp(): void {}
+	override suppressUntil(): void {}
 	override async pttDown(turnId: string, passive?: boolean): Promise<void> {
 		this.pttDownCalls.push({ turnId, passive });
 	}
@@ -343,14 +436,18 @@ class TestTtsPlaybackService extends mock<ITtsPlaybackService>() {
 	private playing = false;
 	private readonly playbackStoppedEmitter = new Emitter<void>();
 
-	override get isPlaying(): boolean { return this.playing; }
+	override get isPlaying(): boolean {
+		return this.playing;
+	}
 	override readonly onPlaybackStarted = Event.None;
 	override readonly onPlaybackStopped = this.playbackStoppedEmitter.event;
 	override readonly analyserNode = undefined;
 	override ensureContext(): AudioContext {
-		return new class extends mock<AudioContext>() {
-			override resume(): Promise<void> { return Promise.resolve(); }
-		}();
+		return new (class extends mock<AudioContext>() {
+			override resume(): Promise<void> {
+				return Promise.resolve();
+			}
+		})();
 	}
 	override playAudioChunk(audio: string): void {
 		if (audio) {
@@ -366,8 +463,10 @@ class TestTtsPlaybackService extends mock<ITtsPlaybackService>() {
 			this.playbackStoppedEmitter.fire();
 		}
 	}
-	override getLastPlayedSamples(): Float32Array | null { return null; }
-	override closeContext(): void { }
+	override getLastPlayedSamples(): Float32Array | null {
+		return null;
+	}
+	override closeContext(): void {}
 	dispose(): void {
 		this.playbackStoppedEmitter.dispose();
 	}
@@ -376,8 +475,8 @@ class TestTtsPlaybackService extends mock<ITtsPlaybackService>() {
 class RecordingVoicePlaybackService extends mock<IVoicePlaybackService>() {
 	readonly pendingSessions = new Set<string>();
 
-	override notifyPlaybackStart(): void { }
-	override notifyPlaybackEnd(): void { }
+	override notifyPlaybackStart(): void {}
+	override notifyPlaybackEnd(): void {}
 	override setPendingResponse(sessionResource: URI, pending: boolean): void {
 		if (pending) {
 			this.pendingSessions.add(sessionResource.toString());
@@ -410,15 +509,15 @@ class TestMicCaptureService extends mock<IMicCaptureService>() {
 	override isMuted = false;
 	readonly pttTurns: string[] = [];
 
-	override prepare(): void { }
-	override async startCapture(): Promise<void> { }
-	override stopCapture(): void { }
-	override suppressUntil(): void { }
+	override prepare(): void {}
+	override async startCapture(): Promise<void> {}
+	override stopCapture(): void {}
+	override suppressUntil(): void {}
 	override async pttDown(turnId: string): Promise<void> {
 		this.pttTurns.push(turnId);
 	}
-	override pttUp(): void { }
-	override abortPtt(): void { }
+	override pttUp(): void {}
+	override abortPtt(): void {}
 	dispose(): void {
 		this.pttStartEmitter.dispose();
 	}
@@ -443,7 +542,7 @@ class TestAgentSessionsService extends mock<IAgentSessionsService>() {
 			resolved: true,
 			getSession: () => undefined,
 			observeSession: () => observableValue('session', undefined),
-			resolve: async () => { },
+			resolve: async () => {}
 		};
 	}
 }
@@ -455,7 +554,7 @@ function agentSessionEntry(id: string, label: string | undefined, status: AgentS
 		label,
 		status,
 		isArchived: () => false,
-		timing: { created: Date.now(), lastRequestEnded: Date.now() },
+		timing: { created: Date.now(), lastRequestEnded: Date.now() }
 	};
 }
 
@@ -466,7 +565,7 @@ function sentChatSendResult(id: string, newSessionResource?: URI): ChatSendResul
 		isComplete: false,
 		isCanceled: false,
 		onDidChange: Event.None,
-		response: { value: [] as readonly IChatProgressResponseContent[] },
+		response: { value: [] as readonly IChatProgressResponseContent[] }
 	} as unknown as IChatResponseModel;
 	return {
 		kind: 'sent',
@@ -474,22 +573,26 @@ function sentChatSendResult(id: string, newSessionResource?: URI): ChatSendResul
 		data: {
 			agent: {} as never,
 			responseCreatedPromise: Promise.resolve(response),
-			responseCompletePromise: Promise.resolve(),
-		},
+			responseCompletePromise: Promise.resolve()
+		}
 	};
 }
 
 class TestChatService extends mock<IChatService>() {
 	override readonly chatModels = observableValue('chatModels', []);
 	readonly sendRequestOptions: (IChatSendRequestOptions | undefined)[] = [];
-	override getSession(): IChatModel | undefined { return undefined; }
+	override getSession(): IChatModel | undefined {
+		return undefined;
+	}
 	override async sendRequest(_sessionResource: URI, _message: string, options?: IChatSendRequestOptions): Promise<ChatSendResult> {
 		this.sendRequestOptions.push(options);
 		return { kind: 'rejected', reason: 'test' };
 	}
 
 	/** A session that never loads: the controller eagerly loads models for waiting sessions. */
-	override async acquireOrLoadSession(): Promise<undefined> { return undefined; }
+	override async acquireOrLoadSession(): Promise<undefined> {
+		return undefined;
+	}
 }
 
 /**
@@ -500,14 +603,16 @@ class NewSessionChatService extends mock<IChatService>() {
 	override readonly chatModels = observableValue<readonly IChatModel[]>('chatModels', []);
 	readonly created: URI[] = [];
 	readonly sent: { resource: string; message: string }[] = [];
-	override getSession(): undefined { return undefined; }
+	override getSession(): undefined {
+		return undefined;
+	}
 	override startNewLocalSession(): IChatModelReference {
 		const resource = URI.parse(`chat-session://new/${this.created.length + 1}`);
 		this.created.push(resource);
-		return { object: { sessionResource: resource }, dispose: () => { } } as unknown as IChatModelReference;
+		return { object: { sessionResource: resource }, dispose: () => {} } as unknown as IChatModelReference;
 	}
 	override async acquireOrLoadSession(_resource: URI, _location: ChatAgentLocation, _token: CancellationToken): Promise<IChatModelReference> {
-		return { object: {}, dispose: () => { } } as unknown as IChatModelReference;
+		return { object: {}, dispose: () => {} } as unknown as IChatModelReference;
 	}
 	override async sendRequest(resource: URI, message: string): Promise<ChatSendResult> {
 		this.sent.push({ resource: resource.toString(), message });
@@ -529,7 +634,9 @@ class RefCountingChatService extends mock<IChatService>() {
 	private readonly _refCounts = new Map<string, number>();
 	private _createdCount = 0;
 
-	override getSession(): undefined { return undefined; }
+	override getSession(): undefined {
+		return undefined;
+	}
 
 	override startNewLocalSession(): IChatModelReference {
 		const resource = URI.parse(`chat-session://new/${++this._createdCount}`);
@@ -559,7 +666,7 @@ class RefCountingChatService extends mock<IChatService>() {
 					// Last reference gone: an empty untitled local session is deleted.
 					this.live.delete(key);
 				}
-			},
+			}
 		} as unknown as IChatModelReference;
 	}
 }
@@ -576,15 +683,15 @@ class NonVisibleTargetChatService extends mock<IChatService>() {
 		onDidChange: this.responseEmitter.event,
 		response: {
 			value: [] as readonly IChatProgressResponseContent[],
-			getMarkdown: () => '',
-		},
+			getMarkdown: () => ''
+		}
 	} as unknown as IChatResponseModel;
 	private readonly _model = {
 		sessionResource: this._resource,
 		requestInProgress: observableValue('requestInProgress', true),
 		onDidChange: Event.None,
 		lastRequest: { id: 'held-request', response: this.response },
-		getRequests: () => [{ id: 'held-request', response: this.response }],
+		getRequests: () => [{ id: 'held-request', response: this.response }]
 	} as unknown as IChatModel;
 	private _retainedRefs = 0;
 
@@ -610,7 +717,7 @@ class NonVisibleTargetChatService extends mock<IChatService>() {
 				}
 				disposed = true;
 				this._retainedRefs--;
-			},
+			}
 		};
 	}
 
@@ -623,8 +730,8 @@ class NonVisibleTargetChatService extends mock<IChatService>() {
 			data: {
 				agent: {} as never,
 				responseCreatedPromise: Promise.resolve(this.response),
-				responseCompletePromise: Promise.resolve(),
-			},
+				responseCompletePromise: Promise.resolve()
+			}
 		};
 	}
 }
@@ -634,10 +741,14 @@ class NonVisibleTargetChatService extends mock<IChatService>() {
  * controller's always-on pending-confirmation tracker can be exercised.
  */
 class ControllableChatService extends mock<IChatService>() {
-	override async acquireOrLoadSession(): Promise<undefined> { return undefined; }
+	override async acquireOrLoadSession(): Promise<undefined> {
+		return undefined;
+	}
 	override readonly chatModels = observableValue<readonly IChatModel[]>('chatModels', []);
 	private readonly _sessions = new Map<string, IChatModel>();
-	override getSession(resource: URI): IChatModel | undefined { return this._sessions.get(resource.toString()); }
+	override getSession(resource: URI): IChatModel | undefined {
+		return this._sessions.get(resource.toString());
+	}
 	setModels(models: readonly IChatModel[]): void {
 		this._sessions.clear();
 		for (const model of models) {
@@ -656,12 +767,12 @@ function pendingPartsModel(parts: object | object[], requestId = 'req-1', pendin
 			response: { value },
 			isPendingConfirmation: observableValue<{ detail?: string } | undefined>(
 				'pending',
-				pendingDetail === undefined ? undefined : { detail: pendingDetail },
-			),
-		},
+				pendingDetail === undefined ? undefined : { detail: pendingDetail }
+			)
+		}
 	};
 	return {
-		getRequests: () => [lastRequest],
+		getRequests: () => [lastRequest]
 	} as unknown as IChatModel;
 }
 
@@ -672,35 +783,44 @@ function pendingPartsModel(parts: object | object[], requestId = 'req-1', pendin
 function pendingConfirmationModel(resource: URI): IChatModel {
 	const response = {
 		isPendingConfirmation: observableValue<{ detail?: string } | undefined>('pending', { detail: 'Needs approval' }),
-		response: { value: [] as readonly { kind: string }[] },
+		response: { value: [] as readonly { kind: string }[] }
 	};
 	const lastRequest = { response };
 	return {
 		sessionResource: resource,
 		title: 'Chat',
 		getRequests: () => [lastRequest],
-		lastRequestObs: observableValue('lastRequest', lastRequest),
+		lastRequestObs: observableValue('lastRequest', lastRequest)
 	} as unknown as IChatModel;
 }
 
-function pendingResponsePartModel(resource: URI, part: IChatProgressResponseContent, detail = 'Needs approval', reportPending = true, requestId = 'req-1'): IChatModel {
+function pendingResponsePartModel(
+	resource: URI,
+	part: IChatProgressResponseContent,
+	detail = 'Needs approval',
+	reportPending = true,
+	requestId = 'req-1'
+): IChatModel {
 	const response = {
 		onDidChange: Event.None,
 		isPendingConfirmation: observableValue<{ detail?: string } | undefined>('pending', reportPending ? { detail } : undefined),
 		isIncomplete: observableValue('incomplete', false),
-		response: { value: [part], getMarkdown: () => '' },
+		response: { value: [part], getMarkdown: () => '' }
 	};
 	const lastRequest = { id: requestId, response };
 	return {
 		sessionResource: resource,
 		title: 'Chat',
 		getRequests: () => [lastRequest],
-		lastRequestObs: observableValue('lastRequest', lastRequest),
+		lastRequestObs: observableValue('lastRequest', lastRequest)
 	} as unknown as IChatModel;
 }
 
-function waitingTerminalTool(toolCallId: string, command = 'npm run build'): IChatToolInvocation & { readonly state: ISettableObservable<IChatToolInvocation.State> } {
-	return new class extends mock<IChatToolInvocation>() {
+function waitingTerminalTool(
+	toolCallId: string,
+	command = 'npm run build'
+): IChatToolInvocation & { readonly state: ISettableObservable<IChatToolInvocation.State> } {
+	return new (class extends mock<IChatToolInvocation>() {
 		override readonly kind = 'toolInvocation' as const;
 		override readonly toolCallId = toolCallId;
 		override readonly toolId = 'runInTerminal';
@@ -710,11 +830,11 @@ function waitingTerminalTool(toolCallId: string, command = 'npm run build'): ICh
 			parameters: { command },
 			confirmationMessages: {
 				title: 'Run zsh command?',
-				message: 'Installs dependencies - pulls untrusted third-party code.',
+				message: 'Installs dependencies - pulls untrusted third-party code.'
 			},
-			confirm: () => { },
+			confirm: () => {}
 		});
-	}();
+	})();
 }
 
 function completedResponseModel(markdown: string, errorMessage?: string, isCanceled = false): IChatModel {
@@ -724,12 +844,12 @@ function completedResponseModel(markdown: string, errorMessage?: string, isCance
 		isCanceled,
 		response: {
 			value: [],
-			getMarkdown: () => markdown,
+			getMarkdown: () => markdown
 		},
-		result: errorMessage ? { errorDetails: { message: errorMessage } } : undefined,
+		result: errorMessage ? { errorDetails: { message: errorMessage } } : undefined
 	};
 	return {
-		getRequests: () => [{ response }],
+		getRequests: () => [{ response }]
 	} as unknown as IChatModel;
 }
 
@@ -740,17 +860,24 @@ class TestChatWidgetService extends mock<IChatWidgetService>() {
 	override readonly onDidAddWidget = Event.None;
 	override readonly onDidRemoveWidget: Event<IChatWidget>;
 	override lastFocusedWidget: IChatWidgetService['lastFocusedWidget'];
-	constructor(private readonly widgets: IChatWidget[] = [], onDidRemoveWidget = Event.None) {
+	constructor(
+		private readonly widgets: IChatWidget[] = [],
+		onDidRemoveWidget = Event.None
+	) {
 		super();
 		this.onDidRemoveWidget = onDidRemoveWidget;
 	}
 
-	override getAllWidgets() { return this.widgets; }
-	override getWidgetBySessionResource(_resource: URI): IChatWidget | undefined { return undefined; }
+	override getAllWidgets() {
+		return this.widgets;
+	}
+	override getWidgetBySessionResource(_resource: URI): IChatWidget | undefined {
+		return undefined;
+	}
 
 	focus(resource: URI): void {
 		this.lastFocusedWidget = {
-			viewModel: { sessionResource: resource },
+			viewModel: { sessionResource: resource }
 		} as IChatWidgetService['lastFocusedWidget'];
 		this.focusedSessionChanged.fire();
 	}
@@ -765,7 +892,7 @@ class MaterializingChatWidget extends mock<IChatWidget>() {
 		super();
 		this.viewModel = upcastPartial<NonNullable<IChatWidget['viewModel']>>({
 			sessionResource: resource,
-			model: upcastPartial<IChatModel>({ requestInProgress: observableValue('requestInProgress', false) }),
+			model: upcastPartial<IChatModel>({ requestInProgress: observableValue('requestInProgress', false) })
 		});
 	}
 
@@ -773,7 +900,7 @@ class MaterializingChatWidget extends mock<IChatWidget>() {
 		const previousSessionResource = this.viewModel?.sessionResource;
 		this.viewModel = upcastPartial<NonNullable<IChatWidget['viewModel']>>({
 			sessionResource: resource,
-			model: upcastPartial<IChatModel>({ requestInProgress: observableValue('requestInProgress', false) }),
+			model: upcastPartial<IChatModel>({ requestInProgress: observableValue('requestInProgress', false) })
 		});
 		this._onDidChangeViewModel.fire({ previousSessionResource, currentSessionResource: resource });
 	}
@@ -881,23 +1008,29 @@ suite('VoiceSessionController', () => {
 		micCaptureService: IMicCaptureService = new TestMicCaptureService(),
 		configurationService: IConfigurationService = new TestConfigurationService({ 'agents.voice.handsFree': false, [VOICE_AGENT_PROGRESS_SETTING]: true }),
 		chatService: IChatService = new TestChatService(),
-		promptsService: IPromptsService = new class extends mock<IPromptsService>() {
-			override async getVoiceInstructions(): Promise<undefined> { return undefined; }
-		}(),
+		promptsService: IPromptsService = new (class extends mock<IPromptsService>() {
+			override async getVoiceInstructions(): Promise<undefined> {
+				return undefined;
+			}
+		})(),
 		agentSessionsService: IAgentSessionsService = new TestAgentSessionsService(),
 		notificationService: INotificationService = new VoiceTestNotificationService(),
 		chatEntitlementService: IChatEntitlementService = Object.assign(new TestChatEntitlementService(), { entitlement: ChatEntitlement.Pro }),
-		voicePlaybackService: IVoicePlaybackService = new class extends mock<IVoicePlaybackService>() {
-			override notifyPlaybackStart(): void { }
-			override notifyPlaybackEnd(): void { }
-		}(),
+		voicePlaybackService: IVoicePlaybackService = new (class extends mock<IVoicePlaybackService>() {
+			override notifyPlaybackStart(): void {}
+			override notifyPlaybackEnd(): void {}
+		})(),
 		chatWidgetService: IChatWidgetService = new TestChatWidgetService(),
-		toolDispatchService: IVoiceToolDispatchService = new class extends mock<IVoiceToolDispatchService>() {
-			override setDelegate(): void { }
-			override async createChatSession(): Promise<IChatModelReference> { return chatService.startNewLocalSession(ChatAgentLocation.Chat); }
-			override async respondToSession(): Promise<IVoiceDispatchResult> { return { ok: true }; }
-		}(),
-		persisted?: IVoiceTranscriptTurn[],
+		toolDispatchService: IVoiceToolDispatchService = new (class extends mock<IVoiceToolDispatchService>() {
+			override setDelegate(): void {}
+			override async createChatSession(): Promise<IChatModelReference> {
+				return chatService.startNewLocalSession(ChatAgentLocation.Chat);
+			}
+			override async respondToSession(): Promise<IVoiceDispatchResult> {
+				return { ok: true };
+			}
+		})(),
+		persisted?: IVoiceTranscriptTurn[]
 	): VoiceSessionController {
 		if (chatWidgetService instanceof TestChatWidgetService) {
 			store.add(chatWidgetService.focusedSessionChanged);
@@ -907,36 +1040,44 @@ suite('VoiceSessionController', () => {
 		if (micCaptureService instanceof TestMicCaptureService) {
 			store.add(micCaptureService);
 		}
-		return store.add(new VoiceSessionController(
-			voiceClientService,
-			micCaptureService,
-			ttsPlaybackService,
-			toolDispatchService,
-			voicePlaybackService,
-			agentSessionsService,
-			chatService,
-			commandService,
-			new class extends mock<IAuthenticationService>() {
-				override async getSessions() { return persisted ? [{ id: 'voice', account: { id: 'user', label: 'test-user' }, accessToken: 'token', scopes: [] }] : []; }
-			}(),
-			new class extends mock<IVoiceTranscriptStore>() {
-				override async loadTurns(): Promise<[]> { return []; }
-				override async appendTurn(_user: string, turn: IVoiceTranscriptTurn): Promise<void> { persisted?.push(turn); }
-			}(),
-			new NullLogService(),
-			new class extends mock<IWorkbenchEnvironmentService>() { }(),
-			telemetryService,
-			configurationService,
-			new class extends mock<IAccessibilitySignalService>() {
-				override async playSignal(): Promise<void> { }
-			}(),
-			new TestAccessibilityService(),
-			chatWidgetService,
-			notificationService,
-			promptsService,
-			chatEntitlementService,
-			storageService,
-		));
+		return store.add(
+			new VoiceSessionController(
+				voiceClientService,
+				micCaptureService,
+				ttsPlaybackService,
+				toolDispatchService,
+				voicePlaybackService,
+				agentSessionsService,
+				chatService,
+				commandService,
+				new (class extends mock<IAuthenticationService>() {
+					override async getSessions() {
+						return persisted ? [{ id: 'voice', account: { id: 'user', label: 'test-user' }, accessToken: 'token', scopes: [] }] : [];
+					}
+				})(),
+				new (class extends mock<IVoiceTranscriptStore>() {
+					override async loadTurns(): Promise<[]> {
+						return [];
+					}
+					override async appendTurn(_user: string, turn: IVoiceTranscriptTurn): Promise<void> {
+						persisted?.push(turn);
+					}
+				})(),
+				new NullLogService(),
+				new (class extends mock<IWorkbenchEnvironmentService>() {})(),
+				telemetryService,
+				configurationService,
+				new (class extends mock<IAccessibilitySignalService>() {
+					override async playSignal(): Promise<void> {}
+				})(),
+				new TestAccessibilityService(),
+				chatWidgetService,
+				notificationService,
+				promptsService,
+				chatEntitlementService,
+				storageService
+			)
+		);
 	}
 
 	async function connectVoice(controller: VoiceSessionController, client: TestVoiceClientService): Promise<void> {
@@ -956,7 +1097,7 @@ suite('VoiceSessionController', () => {
 			isComplete: false,
 			isCanceled: false,
 			onDidChange: changeEmitter.event,
-			response: { value: parts },
+			response: { value: parts }
 		};
 		return { changeEmitter, parts, response: state as unknown as IChatResponseModel, state };
 	}
@@ -966,12 +1107,12 @@ suite('VoiceSessionController', () => {
 		const micCaptureService = new TestMicCaptureService();
 		const focusedSession = agentSessionEntry('vscode-chat://focused', 'Focused session', AgentSessionStatus.Completed);
 		const backgroundSession = agentSessionEntry('vscode-chat://background', 'Background session', AgentSessionStatus.InProgress);
-		const loadedModel = new class extends mock<IChatModel>() { };
-		const chatService = new class extends TestChatService {
+		const loadedModel = new (class extends mock<IChatModel>() {})();
+		const chatService = new (class extends TestChatService {
 			override getSession(): IChatModel | undefined {
 				return focusedSession.status === AgentSessionStatus.InProgress ? loadedModel : undefined;
 			}
-		};
+		})();
 		const controller = createController(
 			voiceClientService,
 			undefined,
@@ -981,7 +1122,7 @@ suite('VoiceSessionController', () => {
 			undefined,
 			chatService,
 			undefined,
-			new TestAgentSessionsService([focusedSession, backgroundSession]),
+			new TestAgentSessionsService([focusedSession, backgroundSession])
 		);
 		await controller.connect(mainWindow);
 		voiceClientService.fireConnectionState(true);
@@ -998,7 +1139,7 @@ suite('VoiceSessionController', () => {
 
 		assert.deepStrictEqual(voiceClientService.pttStarts, [
 			{ turnId: micCaptureService.pttTurns[0], hasActiveSession: false, passive: false },
-			{ turnId: micCaptureService.pttTurns[1], hasActiveSession: true, passive: true },
+			{ turnId: micCaptureService.pttTurns[1], hasActiveSession: true, passive: true }
 		]);
 	});
 
@@ -1018,14 +1159,17 @@ suite('VoiceSessionController', () => {
 			undefined,
 			undefined,
 			notificationService,
-			chatEntitlementService,
+			chatEntitlementService
 		);
 
 		await controller.connect(mainWindow);
 
 		assert.strictEqual(controller.isConnecting.get(), false);
 		assert.strictEqual(controller.isConnected.get(), false);
-		assert.deepStrictEqual(notificationService.notifications.map(notification => notification.message), ['Voice Mode requires a paid GitHub Copilot plan.']);
+		assert.deepStrictEqual(
+			notificationService.notifications.map(notification => notification.message),
+			['Voice Mode requires a paid GitHub Copilot plan.']
+		);
 	});
 
 	test('confirms the OpenAI model only on the first successful GPT-Live connection', async () => {
@@ -1045,7 +1189,7 @@ suite('VoiceSessionController', () => {
 				undefined,
 				undefined,
 				undefined,
-				notificationService,
+				notificationService
 			);
 			providerStates.push(controller.isUsingGptLive);
 			await controller.connect(mainWindow);
@@ -1062,15 +1206,18 @@ suite('VoiceSessionController', () => {
 			controller.dispose();
 			providerStates.push(controller.isUsingGptLive);
 		}
-		assert.deepStrictEqual({
-			snapshots,
-			providerStates,
-			messages: notificationService.notifications.map(notification => notification.message),
-		}, {
-			snapshots: [0, 0, 0, 1, 1, 1],
-			providerStates: [false, true, false, false, true, false, false, true, false],
-			messages: ['Using gpt-live-1 from your OpenAI provider for Voice Mode.'],
-		});
+		assert.deepStrictEqual(
+			{
+				snapshots,
+				providerStates,
+				messages: notificationService.notifications.map(notification => notification.message)
+			},
+			{
+				snapshots: [0, 0, 0, 1, 1, 1],
+				providerStates: [false, true, false, false, true, false, false, true, false],
+				messages: ['Using gpt-live-1 from your OpenAI provider for Voice Mode.']
+			}
+		);
 	});
 
 	test('stops startup when the configured GPT-Live model is unavailable', async () => {
@@ -1086,20 +1233,25 @@ suite('VoiceSessionController', () => {
 			undefined,
 			undefined,
 			undefined,
-			notificationService,
+			notificationService
 		);
 
 		await controller.connect(mainWindow);
 
-		assert.deepStrictEqual({
-			connectCalls: voiceClientService.connectCalls,
-			connecting: controller.isConnecting.get(),
-			notifications: notificationService.notifications.map(notification => notification.message),
-		}, {
-			connectCalls: 0,
-			connecting: false,
-			notifications: ['The configured OpenAI GPT-Live model \'gpt-live-1\' is unavailable. Check your OpenAI API key and model setting, then try again.'],
-		});
+		assert.deepStrictEqual(
+			{
+				connectCalls: voiceClientService.connectCalls,
+				connecting: controller.isConnecting.get(),
+				notifications: notificationService.notifications.map(notification => notification.message)
+			},
+			{
+				connectCalls: 0,
+				connecting: false,
+				notifications: [
+					`The configured OpenAI GPT-Live model 'gpt-live-1' is unavailable. Check your OpenAI API key and model setting, then try again.`
+				]
+			}
+		);
 	});
 
 	test('stops startup safely when configured GPT-Live availability throws', async () => {
@@ -1116,20 +1268,23 @@ suite('VoiceSessionController', () => {
 			undefined,
 			undefined,
 			undefined,
-			notificationService,
+			notificationService
 		);
 
 		await controller.connect(mainWindow);
 
-		assert.deepStrictEqual({
-			connectCalls: voiceClientService.connectCalls,
-			notifications: notificationService.notifications.map(notification => notification.message),
-			exposesKey: notificationService.notifications.some(notification => String(notification.message).includes('secret-key')),
-		}, {
-			connectCalls: 0,
-			notifications: ['Couldn\'t verify the configured OpenAI GPT-Live model. Check your OpenAI API key and model setting, then try again.'],
-			exposesKey: false,
-		});
+		assert.deepStrictEqual(
+			{
+				connectCalls: voiceClientService.connectCalls,
+				notifications: notificationService.notifications.map(notification => notification.message),
+				exposesKey: notificationService.notifications.some(notification => String(notification.message).includes('secret-key'))
+			},
+			{
+				connectCalls: 0,
+				notifications: [`Couldn't verify the configured OpenAI GPT-Live model. Check your OpenAI API key and model setting, then try again.`],
+				exposesKey: false
+			}
+		);
 	});
 
 	test('uses hosted voice when no GPT-Live model is configured', async () => {
@@ -1138,13 +1293,16 @@ suite('VoiceSessionController', () => {
 
 		await controller.connect(mainWindow);
 
-		assert.deepStrictEqual({
-			availabilityChecks: voiceClientService.availabilityChecks,
-			connectCalls: voiceClientService.connectCalls,
-		}, {
-			availabilityChecks: 1,
-			connectCalls: 1,
-		});
+		assert.deepStrictEqual(
+			{
+				availabilityChecks: voiceClientService.availabilityChecks,
+				connectCalls: voiceClientService.connectCalls
+			},
+			{
+				availabilityChecks: 1,
+				connectCalls: 1
+			}
+		);
 	});
 
 	test('does not report a stale configured GPT-Live availability failure', async () => {
@@ -1162,7 +1320,7 @@ suite('VoiceSessionController', () => {
 			undefined,
 			undefined,
 			undefined,
-			notificationService,
+			notificationService
 		);
 		const connection = controller.connect(mainWindow);
 		controller.disconnect();
@@ -1170,13 +1328,16 @@ suite('VoiceSessionController', () => {
 
 		await connection;
 
-		assert.deepStrictEqual({
-			connectCalls: voiceClientService.connectCalls,
-			notifications: notificationService.notifications.map(notification => notification.message),
-		}, {
-			connectCalls: 0,
-			notifications: [],
-		});
+		assert.deepStrictEqual(
+			{
+				connectCalls: voiceClientService.connectCalls,
+				notifications: notificationService.notifications.map(notification => notification.message)
+			},
+			{
+				connectCalls: 0,
+				notifications: []
+			}
+		);
 	});
 
 	test('restarts startup when the configured GPT-Live model changes during availability checking', async () => {
@@ -1195,7 +1356,7 @@ suite('VoiceSessionController', () => {
 			undefined,
 			undefined,
 			undefined,
-			notificationService,
+			notificationService
 		);
 		const connection = controller.connect(mainWindow);
 		await configurationService.setUserConfiguration(AgentsVoiceSettingId.UseBYOKVoiceModel, '');
@@ -1203,15 +1364,18 @@ suite('VoiceSessionController', () => {
 
 		await connection;
 
-		assert.deepStrictEqual({
-			availabilityChecks: voiceClientService.availabilityChecks,
-			connectCalls: voiceClientService.connectCalls,
-			notifications: notificationService.notifications.map(notification => notification.message),
-		}, {
-			availabilityChecks: 2,
-			connectCalls: 1,
-			notifications: [],
-		});
+		assert.deepStrictEqual(
+			{
+				availabilityChecks: voiceClientService.availabilityChecks,
+				connectCalls: voiceClientService.connectCalls,
+				notifications: notificationService.notifications.map(notification => notification.message)
+			},
+			{
+				availabilityChecks: 2,
+				connectCalls: 1,
+				notifications: []
+			}
+		);
 	});
 
 	test('serializes availability checks and does not connect after a preflight disconnect', async () => {
@@ -1225,12 +1389,15 @@ suite('VoiceSessionController', () => {
 		controller.disconnect();
 		availability.complete(true);
 		await first;
-		assert.deepStrictEqual({
-			connectingDuringPreflight,
-			connectingAfterDisconnect: controller.isConnecting.get(),
-			availabilityChecks: voiceClientService.availabilityChecks,
-			connectCalls: voiceClientService.connectCalls,
-		}, { connectingDuringPreflight: true, connectingAfterDisconnect: false, availabilityChecks: 1, connectCalls: 0 });
+		assert.deepStrictEqual(
+			{
+				connectingDuringPreflight,
+				connectingAfterDisconnect: controller.isConnecting.get(),
+				availabilityChecks: voiceClientService.availabilityChecks,
+				connectCalls: voiceClientService.connectCalls
+			},
+			{ connectingDuringPreflight: true, connectingAfterDisconnect: false, availabilityChecks: 1, connectCalls: 0 }
+		);
 	});
 
 	test('bounds a stalled availability check with the connect watchdog', async () => {
@@ -1244,7 +1411,10 @@ suite('VoiceSessionController', () => {
 		await clock.tickAsync(60_000);
 		availability.complete(true);
 		await connection;
-		assert.deepStrictEqual({ connecting: controller.isConnecting.get(), connectCalls: voiceClientService.connectCalls }, { connecting: false, connectCalls: 0 });
+		assert.deepStrictEqual(
+			{ connecting: controller.isConnecting.get(), connectCalls: voiceClientService.connectCalls },
+			{ connecting: false, connectCalls: 0 }
+		);
 	});
 
 	test('keeps a BYOK session on a free plan when the Copilot entitlement refreshes', async () => {
@@ -1252,7 +1422,19 @@ suite('VoiceSessionController', () => {
 		voiceClientService.gptLiveByok = true;
 		const entitlementService = new MutableTestChatEntitlementService();
 		entitlementService.entitlement = ChatEntitlement.Free;
-		const controller = createController(voiceClientService, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, entitlementService);
+		const controller = createController(
+			voiceClientService,
+			undefined,
+			undefined,
+			undefined,
+			undefined,
+			undefined,
+			undefined,
+			undefined,
+			undefined,
+			undefined,
+			entitlementService
+		);
 		await controller.connect(mainWindow);
 		voiceClientService.fireConnectionState(true);
 		voiceClientService.fireSessionInit();
@@ -1289,7 +1471,7 @@ suite('VoiceSessionController', () => {
 		}
 		assert.deepStrictEqual(results, [
 			{ passive: false, during: 'listening', after: 'listening' },
-			{ passive: true, during: 'speaking', after: 'listening' },
+			{ passive: true, during: 'speaking', after: 'listening' }
 		]);
 	});
 
@@ -1303,7 +1485,7 @@ suite('VoiceSessionController', () => {
 			undefined,
 			undefined,
 			micCaptureService,
-			new TestConfigurationService({ 'agents.voice.handsFree': true }),
+			new TestConfigurationService({ 'agents.voice.handsFree': true })
 		);
 		await controller.connect(mainWindow);
 		voiceClientService.fireConnectionState(true);
@@ -1314,17 +1496,20 @@ suite('VoiceSessionController', () => {
 
 		voiceClientService.fireRemoteAudioState(true);
 
-		assert.deepStrictEqual({
-			state: controller.voiceState.get(),
-			turnsStarted: micCaptureService.pttTurns.length - turnsBeforePlayback,
-			held: Reflect.get(controller, '_pttHeld'),
-			passive: Reflect.get(controller, '_bargeInListenActive'),
-		}, {
-			state: 'speaking',
-			turnsStarted: 1,
-			held: true,
-			passive: true,
-		});
+		assert.deepStrictEqual(
+			{
+				state: controller.voiceState.get(),
+				turnsStarted: micCaptureService.pttTurns.length - turnsBeforePlayback,
+				held: Reflect.get(controller, '_pttHeld'),
+				passive: Reflect.get(controller, '_bargeInListenActive')
+			},
+			{
+				state: 'speaking',
+				turnsStarted: 1,
+				held: true,
+				passive: true
+			}
+		);
 	});
 
 	test('keeps remote speaking visible when an asynchronous chat send completes', async () => {
@@ -1332,7 +1517,7 @@ suite('VoiceSessionController', () => {
 		const voiceClientService = new TestVoiceClientService();
 		voiceClientService.gptLiveByok = true;
 		const session = URI.parse('chat-session:/voice-owner');
-		const commandService = new class extends TestCommandService {
+		const commandService = new (class extends TestCommandService {
 			override async executeCommand<T>(id: string): Promise<T> {
 				if (id === '_chat.voice.getCurrentSession') {
 					return session.toString() as T;
@@ -1342,7 +1527,7 @@ suite('VoiceSessionController', () => {
 				}
 				return super.executeCommand<T>(id);
 			}
-		}();
+		})();
 		const controller = createController(voiceClientService, undefined, commandService);
 		controller.setTargetSession(session);
 		await controller.connect(mainWindow);
@@ -1353,9 +1538,13 @@ suite('VoiceSessionController', () => {
 		voiceClientService.fireRemoteAudioState(true);
 		accepted.complete(true);
 		await voiceClientService.toolResultReceived;
-		assert.deepStrictEqual({ state: controller.voiceState.get(), results: voiceClientService.toolResults }, {
-			state: 'speaking', results: [{ callId: 'send', result: 'ok' }],
-		});
+		assert.deepStrictEqual(
+			{ state: controller.voiceState.get(), results: voiceClientService.toolResults },
+			{
+				state: 'speaking',
+				results: [{ callId: 'send', result: 'ok' }]
+			}
+		);
 	});
 
 	test('does not connect when Voice Mode is disabled', async () => {
@@ -1370,20 +1559,23 @@ suite('VoiceSessionController', () => {
 			undefined,
 			undefined,
 			undefined,
-			notificationService,
+			notificationService
 		);
 
 		await controller.connect(mainWindow);
 
-		assert.deepStrictEqual({
-			connecting: controller.isConnecting.get(),
-			connected: controller.isConnected.get(),
-			notifications: notificationService.notifications.map(notification => notification.message),
-		}, {
-			connecting: false,
-			connected: false,
-			notifications: ['Voice Mode is disabled.'],
-		});
+		assert.deepStrictEqual(
+			{
+				connecting: controller.isConnecting.get(),
+				connected: controller.isConnected.get(),
+				notifications: notificationService.notifications.map(notification => notification.message)
+			},
+			{
+				connecting: false,
+				connected: false,
+				notifications: ['Voice Mode is disabled.']
+			}
+		);
 	});
 
 	test('disconnects active and in-flight connections when Voice Mode becomes disabled', async () => {
@@ -1391,14 +1583,7 @@ suite('VoiceSessionController', () => {
 		for (const state of ['connecting', 'connected'] as const) {
 			const configurationService = new TestConfigurationService({ 'agents.voice.enabled': true });
 			const client = new TestVoiceClientService();
-			const controller = createController(
-				client,
-				undefined,
-				undefined,
-				undefined,
-				undefined,
-				configurationService,
-			);
+			const controller = createController(client, undefined, undefined, undefined, undefined, configurationService);
 			if (state === 'connecting') {
 				await controller.connect(mainWindow);
 				assert.ok(controller.isConnecting.get());
@@ -1407,21 +1592,23 @@ suite('VoiceSessionController', () => {
 			}
 
 			await configurationService.setUserConfiguration('agents.voice.enabled', false);
-			configurationService.onDidChangeConfigurationEmitter.fire(new class extends mock<IConfigurationChangeEvent>() {
-				override affectsConfiguration(section: string): boolean {
-					return section === 'agents.voice.enabled';
-				}
-			});
+			configurationService.onDidChangeConfigurationEmitter.fire(
+				new (class extends mock<IConfigurationChangeEvent>() {
+					override affectsConfiguration(section: string): boolean {
+						return section === 'agents.voice.enabled';
+					}
+				})()
+			);
 			results.push({
 				state,
 				connecting: controller.isConnecting.get(),
-				connected: controller.isConnected.get(),
+				connected: controller.isConnected.get()
 			});
 		}
 
 		assert.deepStrictEqual(results, [
 			{ state: 'connecting', connecting: false, connected: false },
-			{ state: 'connected', connecting: false, connected: false },
+			{ state: 'connected', connecting: false, connected: false }
 		]);
 	});
 
@@ -1442,7 +1629,7 @@ suite('VoiceSessionController', () => {
 				undefined,
 				undefined,
 				undefined,
-				chatEntitlementService,
+				chatEntitlementService
 			);
 			await connectVoice(controller, client);
 
@@ -1454,7 +1641,7 @@ suite('VoiceSessionController', () => {
 		assert.deepStrictEqual(results, [
 			{ entitlement: ChatEntitlement.Free, connected: false },
 			{ entitlement: ChatEntitlement.Business, connected: false },
-			{ entitlement: ChatEntitlement.Enterprise, connected: false },
+			{ entitlement: ChatEntitlement.Enterprise, connected: false }
 		]);
 	});
 
@@ -1473,7 +1660,7 @@ suite('VoiceSessionController', () => {
 			undefined,
 			undefined,
 			undefined,
-			chatEntitlementService,
+			chatEntitlementService
 		);
 		await connectVoice(controller, client);
 
@@ -1500,13 +1687,13 @@ suite('VoiceSessionController', () => {
 				undefined,
 				undefined,
 				notifications,
-				entitlementService,
+				entitlementService
 			);
 			await controller.connect(mainWindow);
 			externalResults.push({
 				entitlement,
 				connecting: controller.isConnecting.get(),
-				notifications: notifications.notifications.map(notification => notification.message),
+				notifications: notifications.notifications.map(notification => notification.message)
 			});
 		}
 
@@ -1524,56 +1711,61 @@ suite('VoiceSessionController', () => {
 			undefined,
 			undefined,
 			internalNotifications,
-			internalEntitlement,
+			internalEntitlement
 		);
 
 		await internalController.connect(mainWindow);
 
-		assert.deepStrictEqual({
-			externalResults,
-			internalConnecting: internalController.isConnecting.get(),
-			internalNotifications: internalNotifications.notifications.map(notification => notification.message),
-		}, {
-			externalResults: [
-				{
-					entitlement: ChatEntitlement.Business,
-					connecting: false,
-					notifications: ['Voice Mode is not available for GitHub Copilot Business or Enterprise accounts.'],
-				},
-				{
-					entitlement: ChatEntitlement.Enterprise,
-					connecting: false,
-					notifications: ['Voice Mode is not available for GitHub Copilot Business or Enterprise accounts.'],
-				},
-			],
-			internalConnecting: true,
-			internalNotifications: [],
-		});
+		assert.deepStrictEqual(
+			{
+				externalResults,
+				internalConnecting: internalController.isConnecting.get(),
+				internalNotifications: internalNotifications.notifications.map(notification => notification.message)
+			},
+			{
+				externalResults: [
+					{
+						entitlement: ChatEntitlement.Business,
+						connecting: false,
+						notifications: ['Voice Mode is not available for GitHub Copilot Business or Enterprise accounts.']
+					},
+					{
+						entitlement: ChatEntitlement.Enterprise,
+						connecting: false,
+						notifications: ['Voice Mode is not available for GitHub Copilot Business or Enterprise accounts.']
+					}
+				],
+				internalConnecting: true,
+				internalNotifications: []
+			}
+		);
 	});
 
 	test('includes response errors in the summary sent to the voice backend', () => {
 		const controller = createController(new TestVoiceClientService());
 		const getAgentStateInfo = Reflect.get(controller, '_getAgentStateInfo') as (model: IChatModel) => { state: string; last_response_summary?: string };
 
-		assert.deepStrictEqual([
-			getAgentStateInfo.call(controller, completedResponseModel('', 'The branch main was not found.')),
-			getAgentStateInfo.call(controller, completedResponseModel('I could not rebase the branch.', 'The branch main was not found.')),
-			getAgentStateInfo.call(controller, completedResponseModel('The rebase completed.')),
-		], [
-			{ state: 'idle', last_response_summary: 'The branch main was not found.' },
-			{ state: 'idle', last_response_summary: 'I could not rebase the branch.\n\nThe branch main was not found.' },
-			{ state: 'idle', last_response_summary: 'The rebase completed.' },
-		]);
+		assert.deepStrictEqual(
+			[
+				getAgentStateInfo.call(controller, completedResponseModel('', 'The branch main was not found.')),
+				getAgentStateInfo.call(controller, completedResponseModel('I could not rebase the branch.', 'The branch main was not found.')),
+				getAgentStateInfo.call(controller, completedResponseModel('The rebase completed.'))
+			],
+			[
+				{ state: 'idle', last_response_summary: 'The branch main was not found.' },
+				{ state: 'idle', last_response_summary: 'I could not rebase the branch.\n\nThe branch main was not found.' },
+				{ state: 'idle', last_response_summary: 'The rebase completed.' }
+			]
+		);
 	});
 
 	test('does not narrate a summary for a cancelled turn', () => {
 		const controller = createController(new TestVoiceClientService());
 		const getAgentStateInfo = Reflect.get(controller, '_getAgentStateInfo') as (model: IChatModel) => { state: string; last_response_summary?: string };
 
-		assert.deepStrictEqual(
-			getAgentStateInfo.call(controller, completedResponseModel('Some partial work the user interrupted.', undefined, true)),
-			{ state: 'idle' },
-		);
+		assert.deepStrictEqual(getAgentStateInfo.call(controller, completedResponseModel('Some partial work the user interrupted.', undefined, true)), {
+			state: 'idle'
+		});
 	});
 
 	test('does not finish connecting after voice instructions resolve for a stale attempt', async () => {
@@ -1581,22 +1773,13 @@ suite('VoiceSessionController', () => {
 		const micCaptureService = new RecordingMicCaptureService();
 		const voiceInstructionsStarted = new DeferredPromise<void>();
 		const voiceInstructions = new DeferredPromise<string | undefined>();
-		const promptsService = new class extends mock<IPromptsService>() {
+		const promptsService = new (class extends mock<IPromptsService>() {
 			override getVoiceInstructions(): Promise<string | undefined> {
 				voiceInstructionsStarted.complete();
 				return voiceInstructions.p;
 			}
-		}();
-		const controller = createController(
-			voiceClientService,
-			undefined,
-			undefined,
-			undefined,
-			micCaptureService,
-			undefined,
-			undefined,
-			promptsService,
-		);
+		})();
+		const controller = createController(voiceClientService, undefined, undefined, undefined, micCaptureService, undefined, undefined, promptsService);
 		await controller.connect(mainWindow);
 
 		voiceClientService.fireConnectionState(true);
@@ -1605,13 +1788,16 @@ suite('VoiceSessionController', () => {
 		voiceInstructions.complete('Use Contoso DB.');
 		await Promise.resolve();
 
-		assert.deepStrictEqual({
-			connected: controller.isConnected.get(),
-			prepareCalls: micCaptureService.prepareCalls,
-		}, {
-			connected: false,
-			prepareCalls: 0,
-		});
+		assert.deepStrictEqual(
+			{
+				connected: controller.isConnected.get(),
+				prepareCalls: micCaptureService.prepareCalls
+			},
+			{
+				connected: false,
+				prepareCalls: 0
+			}
+		);
 	});
 
 	test('warms hands-free capture before starting or resuming the backend session', async () => {
@@ -1637,7 +1823,7 @@ suite('VoiceSessionController', () => {
 				undefined,
 				undefined,
 				micCaptureService,
-				new TestConfigurationService({ 'agents.voice.handsFree': true }),
+				new TestConfigurationService({ 'agents.voice.handsFree': true })
 			);
 			await controller.connect(mainWindow);
 
@@ -1648,7 +1834,7 @@ suite('VoiceSessionController', () => {
 				startCaptureCalls: micCaptureService.startCaptureCalls,
 				stopCaptureCalls: micCaptureService.stopCaptureCalls,
 				sessionCommands: [...voiceClientService.sessionCommands],
-				socketConnected: voiceClientService.isConnected,
+				socketConnected: voiceClientService.isConnected
 			};
 
 			captureBarrier.complete();
@@ -1656,27 +1842,30 @@ suite('VoiceSessionController', () => {
 			results.push({ command, beforeWarmup, afterWarmup: voiceClientService.sessionCommands });
 		}
 
-		assert.deepStrictEqual(results, [{
-			command: 'start',
-			beforeWarmup: {
-				prepareCalls: 1,
-				startCaptureCalls: 1,
-				stopCaptureCalls: 0,
-				sessionCommands: [],
-				socketConnected: true,
+		assert.deepStrictEqual(results, [
+			{
+				command: 'start',
+				beforeWarmup: {
+					prepareCalls: 1,
+					startCaptureCalls: 1,
+					stopCaptureCalls: 0,
+					sessionCommands: [],
+					socketConnected: true
+				},
+				afterWarmup: ['start']
 			},
-			afterWarmup: ['start'],
-		}, {
-			command: 'resume',
-			beforeWarmup: {
-				prepareCalls: 1,
-				startCaptureCalls: 1,
-				stopCaptureCalls: 1,
-				sessionCommands: [],
-				socketConnected: true,
-			},
-			afterWarmup: ['resume'],
-		}]);
+			{
+				command: 'resume',
+				beforeWarmup: {
+					prepareCalls: 1,
+					startCaptureCalls: 1,
+					stopCaptureCalls: 1,
+					sessionCommands: [],
+					socketConnected: true
+				},
+				afterWarmup: ['resume']
+			}
+		]);
 	});
 
 	test('keeps microphone acquisition lazy when hands-free mode is disabled', async () => {
@@ -1688,40 +1877,45 @@ suite('VoiceSessionController', () => {
 			undefined,
 			undefined,
 			micCaptureService,
-			new TestConfigurationService({ 'agents.voice.handsFree': false }),
+			new TestConfigurationService({ 'agents.voice.handsFree': false })
 		);
 		await controller.connect(mainWindow);
 
 		voiceClientService.fireConnectionState(true);
 		await voiceClientService.sessionCommandSent.p;
 
-		assert.deepStrictEqual({
-			prepareCalls: micCaptureService.prepareCalls,
-			startCaptureCalls: micCaptureService.startCaptureCalls,
-			sessionCommands: voiceClientService.sessionCommands,
-		}, {
-			prepareCalls: 1,
-			startCaptureCalls: 0,
-			sessionCommands: ['start'],
-		});
+		assert.deepStrictEqual(
+			{
+				prepareCalls: micCaptureService.prepareCalls,
+				startCaptureCalls: micCaptureService.startCaptureCalls,
+				sessionCommands: voiceClientService.sessionCommands
+			},
+			{
+				prepareCalls: 1,
+				startCaptureCalls: 0,
+				sessionCommands: ['start']
+			}
+		);
 	});
 
 	test('setMuted gates outgoing audio while keeping the session connected', async () => {
 		const sentChunks: string[] = [];
-		const voiceClientService = new class extends TestVoiceClientService {
-			override sendPttAudioChunk(chunk: string): void { sentChunks.push(chunk); }
-		}();
+		const voiceClientService = new (class extends TestVoiceClientService {
+			override sendPttAudioChunk(chunk: string): void {
+				sentChunks.push(chunk);
+			}
+		})();
 		const audioChunkEmitter = store.add(new Emitter<string>());
-		const micCaptureService = new class extends TestMicCaptureService {
+		const micCaptureService = new (class extends TestMicCaptureService {
 			override readonly onPttAudioChunk = audioChunkEmitter.event;
-		}();
+		})();
 		const controller = createController(
 			voiceClientService,
 			undefined,
 			undefined,
 			undefined,
 			micCaptureService,
-			new TestConfigurationService({ 'agents.voice.handsFree': false }),
+			new TestConfigurationService({ 'agents.voice.handsFree': false })
 		);
 		await controller.connect(mainWindow);
 		voiceClientService.fireConnectionState(true);
@@ -1737,30 +1931,33 @@ suite('VoiceSessionController', () => {
 		controller.setMuted(false);
 		audioChunkEmitter.fire('chunk-3');
 
-		assert.deepStrictEqual({
-			sentChunks,
-			micMuted: micCaptureService.isMuted,
-			isMuted: controller.isMuted.get(),
-			connected: controller.isConnected.get(),
-		}, {
-			sentChunks: ['chunk-1', 'chunk-3'],
-			micMuted: false,
-			isMuted: false,
-			connected: true,
-		});
+		assert.deepStrictEqual(
+			{
+				sentChunks,
+				micMuted: micCaptureService.isMuted,
+				isMuted: controller.isMuted.get(),
+				connected: controller.isConnected.get()
+			},
+			{
+				sentChunks: ['chunk-1', 'chunk-3'],
+				micMuted: false,
+				isMuted: false,
+				connected: true
+			}
+		);
 	});
 
 	test('hands-free warm-up failure returns to idle and allows retry', async () => {
 		const voiceClientService = new TestVoiceClientService();
 		const resetObserved = new DeferredPromise<void>();
-		const micCaptureService = new class extends RecordingMicCaptureService {
+		const micCaptureService = new (class extends RecordingMicCaptureService {
 			override async startCapture(): Promise<void> {
 				this.startCaptureCalls++;
 				if (this.startCaptureCalls === 1) {
 					throw new Error('microphone unavailable');
 				}
 			}
-		}();
+		})();
 		const controller = createController(
 			voiceClientService,
 			undefined,
@@ -1771,12 +1968,12 @@ suite('VoiceSessionController', () => {
 			undefined,
 			undefined,
 			undefined,
-			new class extends VoiceTestNotificationService {
+			new (class extends VoiceTestNotificationService {
 				override notify(notification: INotification): INotificationHandle {
 					resetObserved.complete();
 					return super.notify(notification);
 				}
-			}(),
+			})()
 		);
 		await controller.connect(mainWindow);
 
@@ -1789,29 +1986,32 @@ suite('VoiceSessionController', () => {
 			sessionCommands: [...voiceClientService.sessionCommands],
 			connecting: controller.isConnecting.get(),
 			connected: controller.isConnected.get(),
-			status: controller.statusText.get(),
+			status: controller.statusText.get()
 		};
 
 		await controller.connect(mainWindow);
 		voiceClientService.fireConnectionState(true);
 		await Promise.resolve();
 		await Promise.resolve();
-		assert.deepStrictEqual({
-			afterFailure,
-			startCaptureCalls: micCaptureService.startCaptureCalls,
-			sessionCommands: voiceClientService.sessionCommands,
-		}, {
-			afterFailure: {
-				startCaptureCalls: 1,
-				stopCaptureCalls: 1,
-				sessionCommands: [],
-				connecting: false,
-				connected: false,
-				status: 'Tap to start',
+		assert.deepStrictEqual(
+			{
+				afterFailure,
+				startCaptureCalls: micCaptureService.startCaptureCalls,
+				sessionCommands: voiceClientService.sessionCommands
 			},
-			startCaptureCalls: 2,
-			sessionCommands: ['start'],
-		});
+			{
+				afterFailure: {
+					startCaptureCalls: 1,
+					stopCaptureCalls: 1,
+					sessionCommands: [],
+					connecting: false,
+					connected: false,
+					status: 'Tap to start'
+				},
+				startCaptureCalls: 2,
+				sessionCommands: ['start']
+			}
+		);
 	});
 
 	test('hands-free permission denial does not add a generic connection notification', async () => {
@@ -1819,12 +2019,12 @@ suite('VoiceSessionController', () => {
 		const notificationService = new VoiceTestNotificationService();
 		const permissionError = new Error('Permission denied');
 		permissionError.name = 'NotAllowedError';
-		const micCaptureService = new class extends RecordingMicCaptureService {
+		const micCaptureService = new (class extends RecordingMicCaptureService {
 			override async startCapture(): Promise<void> {
 				this.startCaptureCalls++;
 				throw permissionError;
 			}
-		}();
+		})();
 		const controller = createController(
 			voiceClientService,
 			undefined,
@@ -1835,27 +2035,30 @@ suite('VoiceSessionController', () => {
 			undefined,
 			undefined,
 			undefined,
-			notificationService,
+			notificationService
 		);
 		await controller.connect(mainWindow);
 		voiceClientService.fireConnectionState(true);
 		await clock.tickAsync(0);
 
-		assert.deepStrictEqual({
-			startCaptureCalls: micCaptureService.startCaptureCalls,
-			notifications: notificationService.notifications.map(notification => notification.message),
-			sessionCommands: voiceClientService.sessionCommands,
-			connecting: controller.isConnecting.get(),
-			connected: controller.isConnected.get(),
-			status: controller.statusText.get(),
-		}, {
-			startCaptureCalls: 1,
-			notifications: [],
-			sessionCommands: [],
-			connecting: false,
-			connected: false,
-			status: 'Tap to start',
-		});
+		assert.deepStrictEqual(
+			{
+				startCaptureCalls: micCaptureService.startCaptureCalls,
+				notifications: notificationService.notifications.map(notification => notification.message),
+				sessionCommands: voiceClientService.sessionCommands,
+				connecting: controller.isConnecting.get(),
+				connected: controller.isConnected.get(),
+				status: controller.statusText.get()
+			},
+			{
+				startCaptureCalls: 1,
+				notifications: [],
+				sessionCommands: [],
+				connecting: false,
+				connected: false,
+				status: 'Tap to start'
+			}
+		);
 	});
 
 	test('connect watchdog covers a stalled hands-free warm-up', async () => {
@@ -1868,7 +2071,7 @@ suite('VoiceSessionController', () => {
 			undefined,
 			undefined,
 			micCaptureService,
-			new TestConfigurationService({ 'agents.voice.handsFree': true }),
+			new TestConfigurationService({ 'agents.voice.handsFree': true })
 		);
 		await controller.connect(mainWindow);
 
@@ -1878,19 +2081,22 @@ suite('VoiceSessionController', () => {
 		captureBarrier.complete();
 		await Promise.resolve();
 
-		assert.deepStrictEqual({
-			stopCaptureCalls: micCaptureService.stopCaptureCalls,
-			sessionCommands: voiceClientService.sessionCommands,
-			connecting: controller.isConnecting.get(),
-			connected: controller.isConnected.get(),
-			status: controller.statusText.get(),
-		}, {
-			stopCaptureCalls: 1,
-			sessionCommands: [],
-			connecting: false,
-			connected: false,
-			status: 'Tap to start',
-		});
+		assert.deepStrictEqual(
+			{
+				stopCaptureCalls: micCaptureService.stopCaptureCalls,
+				sessionCommands: voiceClientService.sessionCommands,
+				connecting: controller.isConnecting.get(),
+				connected: controller.isConnected.get(),
+				status: controller.statusText.get()
+			},
+			{
+				stopCaptureCalls: 1,
+				sessionCommands: [],
+				connecting: false,
+				connected: false,
+				status: 'Tap to start'
+			}
+		);
 	});
 
 	test('clean socket close during acquisition aborts initialization and allows explicit retry', async () => {
@@ -1903,7 +2109,7 @@ suite('VoiceSessionController', () => {
 			undefined,
 			undefined,
 			micCaptureService,
-			new TestConfigurationService({ 'agents.voice.handsFree': true }),
+			new TestConfigurationService({ 'agents.voice.handsFree': true })
 		);
 		await controller.connect(mainWindow);
 
@@ -1918,7 +2124,7 @@ suite('VoiceSessionController', () => {
 			stopCaptureCalls: micCaptureService.stopCaptureCalls,
 			sessionCommands: [...voiceClientService.sessionCommands],
 			connected: controller.isConnected.get(),
-			status: controller.statusText.get(),
+			status: controller.statusText.get()
 		};
 
 		await controller.connect(mainWindow);
@@ -1926,29 +2132,32 @@ suite('VoiceSessionController', () => {
 		await voiceClientService.sessionCommandSent.p;
 		voiceClientService.fireSessionInit();
 
-		assert.deepStrictEqual({
-			afterDrop,
-			afterRetry: {
-				startCaptureCalls: micCaptureService.startCaptureCalls,
-				stopCaptureCalls: micCaptureService.stopCaptureCalls,
-				sessionCommands: voiceClientService.sessionCommands,
-				connected: controller.isConnected.get(),
+		assert.deepStrictEqual(
+			{
+				afterDrop,
+				afterRetry: {
+					startCaptureCalls: micCaptureService.startCaptureCalls,
+					stopCaptureCalls: micCaptureService.stopCaptureCalls,
+					sessionCommands: voiceClientService.sessionCommands,
+					connected: controller.isConnected.get()
+				}
 			},
-		}, {
-			afterDrop: {
-				startCaptureCalls: 1,
-				stopCaptureCalls: 1,
-				sessionCommands: [],
-				connected: false,
-				status: 'Tap to start',
-			},
-			afterRetry: {
-				startCaptureCalls: 2,
-				stopCaptureCalls: 1,
-				sessionCommands: ['start'],
-				connected: true,
-			},
-		});
+			{
+				afterDrop: {
+					startCaptureCalls: 1,
+					stopCaptureCalls: 1,
+					sessionCommands: [],
+					connected: false,
+					status: 'Tap to start'
+				},
+				afterRetry: {
+					startCaptureCalls: 2,
+					stopCaptureCalls: 1,
+					sessionCommands: ['start'],
+					connected: true
+				}
+			}
+		);
 	});
 
 	test('transient socket drop during acquisition retries warm-up before starting the session', async () => {
@@ -1961,7 +2170,7 @@ suite('VoiceSessionController', () => {
 			undefined,
 			undefined,
 			micCaptureService,
-			new TestConfigurationService({ 'agents.voice.handsFree': true }),
+			new TestConfigurationService({ 'agents.voice.handsFree': true })
 		);
 		await controller.connect(mainWindow);
 
@@ -1975,87 +2184,112 @@ suite('VoiceSessionController', () => {
 			reconnecting: controller.isReconnecting.get(),
 			stopCaptureCalls: micCaptureService.stopCaptureCalls,
 			sessionCommands: [...voiceClientService.sessionCommands],
-			status: controller.statusText.get(),
+			status: controller.statusText.get()
 		};
 
 		voiceClientService.fireConnectionState(true);
 		await voiceClientService.sessionCommandSent.p;
 		voiceClientService.fireSessionInit();
 
-		assert.deepStrictEqual({
-			afterDrop,
-			afterRetry: {
-				startCaptureCalls: micCaptureService.startCaptureCalls,
-				sessionCommands: voiceClientService.sessionCommands,
-				connected: controller.isConnected.get(),
+		assert.deepStrictEqual(
+			{
+				afterDrop,
+				afterRetry: {
+					startCaptureCalls: micCaptureService.startCaptureCalls,
+					sessionCommands: voiceClientService.sessionCommands,
+					connected: controller.isConnected.get()
+				}
 			},
-		}, {
-			afterDrop: {
-				connecting: false,
-				reconnecting: true,
-				stopCaptureCalls: 1,
-				sessionCommands: [],
-				status: 'Reconnecting...',
-			},
-			afterRetry: {
-				startCaptureCalls: 2,
-				sessionCommands: ['start'],
-				connected: true,
-			},
-		});
+			{
+				afterDrop: {
+					connecting: false,
+					reconnecting: true,
+					stopCaptureCalls: 1,
+					sessionCommands: [],
+					status: 'Reconnecting...'
+				},
+				afterRetry: {
+					startCaptureCalls: 2,
+					sessionCommands: ['start'],
+					connected: true
+				}
+			}
+		);
 	});
 
 	test('narrates visible questionnaire prompts and choices immediately without internal ids', () => {
 		const voiceClientService = new TestVoiceClientService();
 		const controller = createController(voiceClientService);
 		const sessionResource = URI.parse('chat-session:/mars-questionnaire');
-		const carousel = new ChatQuestionCarouselData([
-			{
-				id: 'mars_feature_scope',
-				type: 'singleSelect',
-				title: 'mars_feature_scope',
-				message: new MarkdownString('Which Mars features should the experience include?'),
-				description: 'Choose the main exploration scope.',
-				options: [
-					{ id: 'surface_only', label: 'Surface explorer - Drive between landmarks', value: 'surface_only' },
-					{ id: 'science_missions', label: 'Science missions - Collect samples and run experiments', value: 'science_missions' },
-				],
-			},
-			{
-				id: 'mars_navigation_mode',
-				type: 'singleSelect',
-				title: 'mars_navigation_mode',
-				message: 'How should people navigate Mars?',
-				options: [
-					{ id: 'guided', label: 'Guided route', value: 'guided' },
-					{ id: 'free_roam', label: 'Free roam', value: 'free_roam' },
-				],
-			},
-			{
-				id: 'mars_data_approach',
-				type: 'multiSelect',
-				title: 'mars_data_approach',
-				message: 'Which Mars data should be available?',
-				options: [
-					{ id: 'terrain', label: 'Terrain maps', value: 'terrain' },
-					{ id: 'weather', label: 'Weather readings', value: 'weather' },
-				],
-			},
-			{
-				id: 'mars_rendering_style',
-				type: 'singleSelect',
-				title: 'mars_rendering_style',
-				message: 'What visual style should Mars use?',
-				options: [
-					{ id: 'realistic', label: 'Photorealistic', value: 'realistic' },
-					{ id: 'illustrated', label: 'Illustrated', value: 'illustrated' },
-				],
-				allowFreeformInput: true,
-			},
-		], true, 'mars_internal_resolve_id', undefined, false, new MarkdownString('Help shape the Mars experience.'));
-		const model = pendingResponsePartModel(sessionResource, carousel, 'questions: mars_feature_scope, mars_navigation_mode, mars_data_approach, mars_rendering_style');
-		const getAgentStateInfo = Reflect.get(controller, '_getAgentStateInfo') as (model: IChatModel) => { state: string; detail?: string; confirmation_type?: VoiceConfirmationType };
-		const handleStateChange = Reflect.get(controller, '_handleNarratableStateChange') as (sessionId: string, state: string, detail: string | undefined, summary: string | undefined, shown: string, confirmationType?: VoiceConfirmationType) => void;
+		const carousel = new ChatQuestionCarouselData(
+			[
+				{
+					id: 'mars_feature_scope',
+					type: 'singleSelect',
+					title: 'mars_feature_scope',
+					message: new MarkdownString('Which Mars features should the experience include?'),
+					description: 'Choose the main exploration scope.',
+					options: [
+						{ id: 'surface_only', label: 'Surface explorer - Drive between landmarks', value: 'surface_only' },
+						{ id: 'science_missions', label: 'Science missions - Collect samples and run experiments', value: 'science_missions' }
+					]
+				},
+				{
+					id: 'mars_navigation_mode',
+					type: 'singleSelect',
+					title: 'mars_navigation_mode',
+					message: 'How should people navigate Mars?',
+					options: [
+						{ id: 'guided', label: 'Guided route', value: 'guided' },
+						{ id: 'free_roam', label: 'Free roam', value: 'free_roam' }
+					]
+				},
+				{
+					id: 'mars_data_approach',
+					type: 'multiSelect',
+					title: 'mars_data_approach',
+					message: 'Which Mars data should be available?',
+					options: [
+						{ id: 'terrain', label: 'Terrain maps', value: 'terrain' },
+						{ id: 'weather', label: 'Weather readings', value: 'weather' }
+					]
+				},
+				{
+					id: 'mars_rendering_style',
+					type: 'singleSelect',
+					title: 'mars_rendering_style',
+					message: 'What visual style should Mars use?',
+					options: [
+						{ id: 'realistic', label: 'Photorealistic', value: 'realistic' },
+						{ id: 'illustrated', label: 'Illustrated', value: 'illustrated' }
+					],
+					allowFreeformInput: true
+				}
+			],
+			true,
+			'mars_internal_resolve_id',
+			undefined,
+			false,
+			new MarkdownString('Help shape the Mars experience.')
+		);
+		const model = pendingResponsePartModel(
+			sessionResource,
+			carousel,
+			'questions: mars_feature_scope, mars_navigation_mode, mars_data_approach, mars_rendering_style'
+		);
+		const getAgentStateInfo = Reflect.get(controller, '_getAgentStateInfo') as (model: IChatModel) => {
+			state: string;
+			detail?: string;
+			confirmation_type?: VoiceConfirmationType;
+		};
+		const handleStateChange = Reflect.get(controller, '_handleNarratableStateChange') as (
+			sessionId: string,
+			state: string,
+			detail: string | undefined,
+			summary: string | undefined,
+			shown: string,
+			confirmationType?: VoiceConfirmationType
+		) => void;
 		const isConnected = Reflect.get(controller, '_isConnected') as { set(value: boolean, tx: undefined): void };
 		const watchVoiceProgress = Reflect.get(controller, '_watchVoiceProgress') as (resource: URI, response: IChatResponseModel) => void;
 		const progress = createVoiceProgressResponse('mars-progress');
@@ -2066,56 +2300,75 @@ suite('VoiceSessionController', () => {
 		progress.parts.push({ kind: 'voiceProgress', id: 'editing', value: 'Updating the Mars experience.' });
 		progress.changeEmitter.fire({ reason: 'other' });
 		const stateInfo = getAgentStateInfo.call(controller, model);
-		handleStateChange.call(controller, sessionResource.toString(), stateInfo.state, stateInfo.detail, undefined, sessionResource.toString(), stateInfo.confirmation_type);
+		handleStateChange.call(
+			controller,
+			sessionResource.toString(),
+			stateInfo.state,
+			stateInfo.detail,
+			undefined,
+			sessionResource.toString(),
+			stateInfo.confirmation_type
+		);
 		const immediateRequestCount = voiceClientService.requests.length;
 		clock.tick(5_000);
 
-		assert.deepStrictEqual({
-			stateInfo,
-			immediateRequestCount,
-			request: voiceClientService.requests.map(request => ({ kind: request.kind, text: request.text, confirmationType: request.confirmationType })),
-			containsInternalIds: ['mars_feature_scope', 'mars_navigation_mode', 'mars_data_approach', 'mars_rendering_style', 'surface_only', 'free_roam']
-				.some(id => stateInfo.detail?.includes(id)),
-		}, {
-			stateInfo: {
-				state: 'waiting_for_confirmation',
-				confirmation_type: 'questionnaire',
-				detail: [
-					'questionnaire: 4 questions',
-					'context: Help shape the Mars experience.',
-					'1. Which Mars features should the experience include?',
-					'details: Choose the main exploration scope.',
-					'options: Surface explorer - Drive between landmarks; Science missions - Collect samples and run experiments; a custom response is also available',
-					'2. How should people navigate Mars?',
-					'options: Guided route; Free roam; a custom response is also available',
-					'3. Which Mars data should be available?',
-					'options: Terrain maps; Weather readings; a custom response is also available',
-					'4. What visual style should Mars use?',
-					'options: Photorealistic; Illustrated; a custom response is also available',
-					'The questionnaire is open in GitHub Copilot.',
-				].join('\n'),
+		assert.deepStrictEqual(
+			{
+				stateInfo,
+				immediateRequestCount,
+				request: voiceClientService.requests.map(request => ({ kind: request.kind, text: request.text, confirmationType: request.confirmationType })),
+				containsInternalIds: [
+					'mars_feature_scope',
+					'mars_navigation_mode',
+					'mars_data_approach',
+					'mars_rendering_style',
+					'surface_only',
+					'free_roam'
+				].some(id => stateInfo.detail?.includes(id))
 			},
-			immediateRequestCount: 1,
-			request: [{
-				kind: 'confirmation',
-				confirmationType: 'questionnaire',
-				text: [
-					'questionnaire: 4 questions',
-					'context: Help shape the Mars experience.',
-					'1. Which Mars features should the experience include?',
-					'details: Choose the main exploration scope.',
-					'options: Surface explorer - Drive between landmarks; Science missions - Collect samples and run experiments; a custom response is also available',
-					'2. How should people navigate Mars?',
-					'options: Guided route; Free roam; a custom response is also available',
-					'3. Which Mars data should be available?',
-					'options: Terrain maps; Weather readings; a custom response is also available',
-					'4. What visual style should Mars use?',
-					'options: Photorealistic; Illustrated; a custom response is also available',
-					'The questionnaire is open in GitHub Copilot.',
-				].join('\n'),
-			}],
-			containsInternalIds: false,
-		});
+			{
+				stateInfo: {
+					state: 'waiting_for_confirmation',
+					confirmation_type: 'questionnaire',
+					detail: [
+						'questionnaire: 4 questions',
+						'context: Help shape the Mars experience.',
+						'1. Which Mars features should the experience include?',
+						'details: Choose the main exploration scope.',
+						'options: Surface explorer - Drive between landmarks; Science missions - Collect samples and run experiments; a custom response is also available',
+						'2. How should people navigate Mars?',
+						'options: Guided route; Free roam; a custom response is also available',
+						'3. Which Mars data should be available?',
+						'options: Terrain maps; Weather readings; a custom response is also available',
+						'4. What visual style should Mars use?',
+						'options: Photorealistic; Illustrated; a custom response is also available',
+						'The questionnaire is open in GitHub Copilot.'
+					].join('\n')
+				},
+				immediateRequestCount: 1,
+				request: [
+					{
+						kind: 'confirmation',
+						confirmationType: 'questionnaire',
+						text: [
+							'questionnaire: 4 questions',
+							'context: Help shape the Mars experience.',
+							'1. Which Mars features should the experience include?',
+							'details: Choose the main exploration scope.',
+							'options: Surface explorer - Drive between landmarks; Science missions - Collect samples and run experiments; a custom response is also available',
+							'2. How should people navigate Mars?',
+							'options: Guided route; Free roam; a custom response is also available',
+							'3. Which Mars data should be available?',
+							'options: Terrain maps; Weather readings; a custom response is also available',
+							'4. What visual style should Mars use?',
+							'options: Photorealistic; Illustrated; a custom response is also available',
+							'The questionnaire is open in GitHub Copilot.'
+						].join('\n')
+					}
+				],
+				containsInternalIds: false
+			}
+		);
 	});
 
 	test('extracts visible runtime askQuestions data before carousel persistence', () => {
@@ -2130,50 +2383,53 @@ suite('VoiceSessionController', () => {
 			options: { label: string; description: string }[];
 			multiSelect?: boolean;
 		}[] = [
-				{
-					header: 'mars_scope',
-					question: 'What\'s the scope for Mars integration?',
-					message: 'This optional detail appears only after the carousel is appended.',
-					options: [
-						{ label: 'Full parallel system', description: 'Mars as a complete alternative view with its own layers, data, and panels (like a separate mode)' },
-						{ label: 'Comparison view', description: 'Earth and Mars side-by-side for comparison purposes' },
-						{ label: 'Solar system integration', description: 'Mars as part of an expandable planetary system (Earth, Mars, potentially others)' },
-						{ label: 'Just 3D Mars visualization', description: 'Focus on rendering Mars with minimal data layers for now' },
-					],
-				},
-				{
-					header: 'mars_data',
-					question: 'What data should Mars display?',
-					options: [
-						{ label: 'Rovers & missions', description: 'Show NASA/international rovers, landing sites, and active missions' },
-						{ label: 'Geological features', description: 'Volcanoes, canyons, polar caps, water ice deposits' },
-						{ label: 'Real-time data', description: 'Current rover telemetry, atmospheric data, dust storms' },
-						{ label: 'Habitability layers', description: 'Radiation, temperature, water availability zones' },
-						{ label: 'All of the above', description: 'Full comprehensive Mars visualization' },
-					],
-					multiSelect: true,
-				},
-				{
-					header: 'mars_textures',
-					question: 'How should Mars be textured?',
-					options: [
-						{ label: 'Procedurally generated (like Earth)', description: 'Canvas-based procedural generation matching current Earth approach' },
-						{ label: 'Real NASA imagery', description: 'Use actual Mars satellite imagery (requires downloading/hosting image files)' },
-						{ label: 'Simplified stylized', description: 'Simple color palette (red/orange) like a simplified Earth' },
-					],
-				},
-				{
-					header: 'mars_timeline',
-					question: 'Should Mars have historical/future data?',
-					options: [
-						{ label: 'Current only', description: 'Show current rovers and active missions' },
-						{ label: 'Historical missions', description: 'Include past rovers (Spirit, Opportunity, etc.) and historical landing sites' },
-						{ label: 'Future missions', description: 'Include planned future missions and colonization zones' },
-						{ label: 'All timeframes', description: 'Full timeline from first landing to future missions' },
-					],
-				},
-			];
-		const backingTool = new class extends mock<IChatToolInvocation>() {
+			{
+				header: 'mars_scope',
+				question: `What's the scope for Mars integration?`,
+				message: 'This optional detail appears only after the carousel is appended.',
+				options: [
+					{
+						label: 'Full parallel system',
+						description: 'Mars as a complete alternative view with its own layers, data, and panels (like a separate mode)'
+					},
+					{ label: 'Comparison view', description: 'Earth and Mars side-by-side for comparison purposes' },
+					{ label: 'Solar system integration', description: 'Mars as part of an expandable planetary system (Earth, Mars, potentially others)' },
+					{ label: 'Just 3D Mars visualization', description: 'Focus on rendering Mars with minimal data layers for now' }
+				]
+			},
+			{
+				header: 'mars_data',
+				question: 'What data should Mars display?',
+				options: [
+					{ label: 'Rovers & missions', description: 'Show NASA/international rovers, landing sites, and active missions' },
+					{ label: 'Geological features', description: 'Volcanoes, canyons, polar caps, water ice deposits' },
+					{ label: 'Real-time data', description: 'Current rover telemetry, atmospheric data, dust storms' },
+					{ label: 'Habitability layers', description: 'Radiation, temperature, water availability zones' },
+					{ label: 'All of the above', description: 'Full comprehensive Mars visualization' }
+				],
+				multiSelect: true
+			},
+			{
+				header: 'mars_textures',
+				question: 'How should Mars be textured?',
+				options: [
+					{ label: 'Procedurally generated (like Earth)', description: 'Canvas-based procedural generation matching current Earth approach' },
+					{ label: 'Real NASA imagery', description: 'Use actual Mars satellite imagery (requires downloading/hosting image files)' },
+					{ label: 'Simplified stylized', description: 'Simple color palette (red/orange) like a simplified Earth' }
+				]
+			},
+			{
+				header: 'mars_timeline',
+				question: 'Should Mars have historical/future data?',
+				options: [
+					{ label: 'Current only', description: 'Show current rovers and active missions' },
+					{ label: 'Historical missions', description: 'Include past rovers (Spirit, Opportunity, etc.) and historical landing sites' },
+					{ label: 'Future missions', description: 'Include planned future missions and colonization zones' },
+					{ label: 'All timeframes', description: 'Full timeline from first landing to future missions' }
+				]
+			}
+		];
+		const backingTool = new (class extends mock<IChatToolInvocation>() {
 			override readonly kind = 'toolInvocation' as const;
 			override readonly toolId = AskQuestionsToolId;
 			override readonly toolCallId = 'toolu_runtime';
@@ -2182,15 +2438,15 @@ suite('VoiceSessionController', () => {
 				type: IChatToolInvocation.StateKind.WaitingForConfirmation,
 				parameters: { questions: rawQuestions },
 				confirmationMessages: undefined,
-				confirm: () => { },
+				confirm: () => {}
 			});
-		}();
+		})();
 		const parts: IChatProgressResponseContent[] = [backingTool];
 		const pendingConfirmation = observableValue<{ detail?: string } | undefined>('pending', { detail: 'Asked 4 questions' });
 		const response = {
 			isPendingConfirmation: pendingConfirmation,
 			isIncomplete: observableValue('incomplete', false),
-			response: { value: parts, getMarkdown: () => '' },
+			response: { value: parts, getMarkdown: () => '' }
 		};
 		const lastRequest = { id: 'request-runtime-questionnaire', response };
 		const model = {
@@ -2198,7 +2454,7 @@ suite('VoiceSessionController', () => {
 			title: 'Chat',
 			lastMessageDate: Date.now(),
 			getRequests: () => [lastRequest],
-			lastRequestObs: observableValue('lastRequest', lastRequest),
+			lastRequestObs: observableValue('lastRequest', lastRequest)
 		} as unknown as IChatModel;
 		const getAgentStateInfo = Reflect.get(controller, '_getAgentStateInfo') as (model: IChatModel) => {
 			state: string;
@@ -2206,12 +2462,15 @@ suite('VoiceSessionController', () => {
 			confirmation_type?: VoiceConfirmationType;
 		};
 		const checkSessionStateChanges = Reflect.get(controller, '_checkSessionStateChanges') as () => void;
-		const previousStates = Reflect.get(controller, '_prevSessionStates') as Map<string, {
-			state: string;
-			detail: string;
-			confirmationType?: VoiceConfirmationType;
-			lastResponseSummary: string;
-		}>;
+		const previousStates = Reflect.get(controller, '_prevSessionStates') as Map<
+			string,
+			{
+				state: string;
+				detail: string;
+				confirmationType?: VoiceConfirmationType;
+				lastResponseSummary: string;
+			}
+		>;
 
 		controller.setActiveSessionShown(sessionResource);
 		chatService.setModels([model]);
@@ -2221,58 +2480,66 @@ suite('VoiceSessionController', () => {
 		const requestsBeforeCarousel = voiceClientService.requests.length;
 		const narrationBeforeCarousel = voiceClientService.requests.at(-1);
 
-		const runtimeCarousel = new ChatQuestionCarouselData(rawQuestions.map((question, index) => ({
-			id: `toolu_runtime:${index}`,
-			type: question.multiSelect ? 'multiSelect' : 'singleSelect',
-			title: question.header,
-			message: question.question,
-			detailedMessage: question.message,
-			options: question.options.map(option => ({
-				id: option.label,
-				label: `${option.label} - ${option.description}`,
-				value: option.label,
+		const runtimeCarousel = new ChatQuestionCarouselData(
+			rawQuestions.map((question, index) => ({
+				id: `toolu_runtime:${index}`,
+				type: question.multiSelect ? 'multiSelect' : 'singleSelect',
+				title: question.header,
+				message: question.question,
+				detailedMessage: question.message,
+				options: question.options.map(option => ({
+					id: option.label,
+					label: `${option.label} - ${option.description}`,
+					value: option.label
+				})),
+				allowFreeformInput: true
 			})),
-			allowFreeformInput: true,
-		})), true, 'toolu_runtime');
+			true,
+			'toolu_runtime'
+		);
 		parts.push(runtimeCarousel);
 		checkSessionStateChanges.call(controller);
 		const requestsAfterCarousel = voiceClientService.requests.length;
 		const narrationAfterCarousel = voiceClientService.requests.at(-1);
 
-		assert.deepStrictEqual({
-			pendingState: pendingInfo.state,
-			pendingType: pendingInfo.confirmation_type,
-			pendingHasVisibleDetail: pendingInfo.detail?.startsWith('questionnaire: 4 questions'),
-			requestsBeforeCarousel,
-			requestsAfterCarousel,
-			initialNarrationKind: narrationBeforeCarousel?.kind,
-			initialNarrationType: narrationBeforeCarousel?.confirmationType,
-			initialHasQuestionCount: narrationBeforeCarousel?.text.startsWith('questionnaire: 4 questions'),
-			initialHasFirstPrompt: narrationBeforeCarousel?.text.includes('1. What\'s the scope for Mars integration?'),
-			initialHasLastPrompt: narrationBeforeCarousel?.text.includes('4. Should Mars have historical/future data?'),
-			followupNarrationKind: narrationAfterCarousel?.kind,
-			followupHasVisibleOptionDescription: narrationAfterCarousel?.text.includes('Full parallel system - Mars as a complete alternative view'),
-			includesLateDetails: narrationAfterCarousel?.text.includes('This optional detail appears only after the carousel is appended.'),
-			usedFallback: narrationBeforeCarousel?.text === 'I need your input in the open questionnaire.',
-			containsHiddenIds: ['mars_scope', 'mars_data', 'mars_textures', 'mars_timeline', 'toolu_runtime']
-				.some(value => narrationBeforeCarousel?.text.includes(value) || narrationAfterCarousel?.text.includes(value)),
-		}, {
-			pendingState: 'waiting_for_confirmation',
-			pendingType: 'questionnaire',
-			pendingHasVisibleDetail: true,
-			requestsBeforeCarousel: 1,
-			requestsAfterCarousel: 2,
-			initialNarrationKind: 'confirmation',
-			initialNarrationType: 'questionnaire',
-			initialHasQuestionCount: true,
-			initialHasFirstPrompt: true,
-			initialHasLastPrompt: true,
-			followupNarrationKind: 'question',
-			followupHasVisibleOptionDescription: true,
-			includesLateDetails: false,
-			usedFallback: false,
-			containsHiddenIds: false,
-		});
+		assert.deepStrictEqual(
+			{
+				pendingState: pendingInfo.state,
+				pendingType: pendingInfo.confirmation_type,
+				pendingHasVisibleDetail: pendingInfo.detail?.startsWith('questionnaire: 4 questions'),
+				requestsBeforeCarousel,
+				requestsAfterCarousel,
+				initialNarrationKind: narrationBeforeCarousel?.kind,
+				initialNarrationType: narrationBeforeCarousel?.confirmationType,
+				initialHasQuestionCount: narrationBeforeCarousel?.text.startsWith('questionnaire: 4 questions'),
+				initialHasFirstPrompt: narrationBeforeCarousel?.text.includes(`1. What's the scope for Mars integration?`),
+				initialHasLastPrompt: narrationBeforeCarousel?.text.includes('4. Should Mars have historical/future data?'),
+				followupNarrationKind: narrationAfterCarousel?.kind,
+				followupHasVisibleOptionDescription: narrationAfterCarousel?.text.includes('Full parallel system - Mars as a complete alternative view'),
+				includesLateDetails: narrationAfterCarousel?.text.includes('This optional detail appears only after the carousel is appended.'),
+				usedFallback: narrationBeforeCarousel?.text === 'I need your input in the open questionnaire.',
+				containsHiddenIds: ['mars_scope', 'mars_data', 'mars_textures', 'mars_timeline', 'toolu_runtime'].some(
+					value => narrationBeforeCarousel?.text.includes(value) || narrationAfterCarousel?.text.includes(value)
+				)
+			},
+			{
+				pendingState: 'waiting_for_confirmation',
+				pendingType: 'questionnaire',
+				pendingHasVisibleDetail: true,
+				requestsBeforeCarousel: 1,
+				requestsAfterCarousel: 2,
+				initialNarrationKind: 'confirmation',
+				initialNarrationType: 'questionnaire',
+				initialHasQuestionCount: true,
+				initialHasFirstPrompt: true,
+				initialHasLastPrompt: true,
+				followupNarrationKind: 'question',
+				followupHasVisibleOptionDescription: true,
+				includesLateDetails: false,
+				usedFallback: false,
+				containsHiddenIds: false
+			}
+		);
 	});
 
 	test('defers runtime askQuestions narration until visible parameters populate', () => {
@@ -2284,19 +2551,19 @@ suite('VoiceSessionController', () => {
 			type: IChatToolInvocation.StateKind.WaitingForConfirmation,
 			parameters: { questions: [] },
 			confirmationMessages: undefined,
-			confirm: () => { },
+			confirm: () => {}
 		});
-		const backingTool = new class extends mock<IChatToolInvocation>() {
+		const backingTool = new (class extends mock<IChatToolInvocation>() {
 			override readonly kind = 'toolInvocation' as const;
 			override readonly toolId = AskQuestionsToolId;
 			override readonly invocationMessage = 'Asking a clarifying question';
 			override readonly state = toolState;
-		}();
+		})();
 		const pendingConfirmation = observableValue<{ detail?: string } | undefined>('pending', { detail: 'Asking a clarifying question' });
 		const response = {
 			isPendingConfirmation: pendingConfirmation,
 			isIncomplete: observableValue('incomplete', false),
-			response: { value: [backingTool], getMarkdown: () => '' },
+			response: { value: [backingTool], getMarkdown: () => '' }
 		};
 		const lastRequest = { id: 'request-late-questionnaire', response };
 		const model = {
@@ -2304,7 +2571,7 @@ suite('VoiceSessionController', () => {
 			title: 'Chat',
 			lastMessageDate: Date.now(),
 			getRequests: () => [lastRequest],
-			lastRequestObs: observableValue('lastRequest', lastRequest),
+			lastRequestObs: observableValue('lastRequest', lastRequest)
 		} as unknown as IChatModel;
 		const getAgentStateInfo = Reflect.get(controller, '_getAgentStateInfo') as (model: IChatModel) => {
 			state: string;
@@ -2312,12 +2579,15 @@ suite('VoiceSessionController', () => {
 			confirmation_type?: VoiceConfirmationType;
 		};
 		const checkSessionStateChanges = Reflect.get(controller, '_checkSessionStateChanges') as () => void;
-		const previousStates = Reflect.get(controller, '_prevSessionStates') as Map<string, {
-			state: string;
-			detail: string;
-			confirmationType?: VoiceConfirmationType;
-			lastResponseSummary: string;
-		}>;
+		const previousStates = Reflect.get(controller, '_prevSessionStates') as Map<
+			string,
+			{
+				state: string;
+				detail: string;
+				confirmationType?: VoiceConfirmationType;
+				lastResponseSummary: string;
+			}
+		>;
 
 		controller.setActiveSessionShown(sessionResource);
 		chatService.setModels([model]);
@@ -2326,64 +2596,86 @@ suite('VoiceSessionController', () => {
 		checkSessionStateChanges.call(controller);
 		const requestsBeforePopulation = voiceClientService.requests.length;
 
-		toolState.set({
-			type: IChatToolInvocation.StateKind.WaitingForConfirmation,
-			parameters: {
-				questions: [{
-					header: 'internal_scope',
-					question: 'Which Mars scope should GitHub Copilot use?',
-					options: [{
-						label: 'Comparison view',
-						description: 'Show Earth and Mars side-by-side',
-						value: 'hidden-value',
-					}],
-					recommended: true,
-				}],
+		toolState.set(
+			{
+				type: IChatToolInvocation.StateKind.WaitingForConfirmation,
+				parameters: {
+					questions: [
+						{
+							header: 'internal_scope',
+							question: 'Which Mars scope should GitHub Copilot use?',
+							options: [
+								{
+									label: 'Comparison view',
+									description: 'Show Earth and Mars side-by-side',
+									value: 'hidden-value'
+								}
+							],
+							recommended: true
+						}
+					]
+				},
+				confirmationMessages: undefined,
+				confirm: () => {}
 			},
-			confirmationMessages: undefined,
-			confirm: () => { },
-		}, undefined);
+			undefined
+		);
 		checkSessionStateChanges.call(controller);
 		const narration = voiceClientService.requests.at(-1);
 
-		assert.deepStrictEqual({
-			pendingInfo,
-			requestsBeforePopulation,
-			narration: narration ? {
-				kind: narration.kind,
-				confirmationType: narration.confirmationType,
-				text: narration.text,
-			} : undefined,
-			containsHiddenMetadata: ['internal_scope', 'hidden-value', 'recommended']
-				.some(value => narration?.text.includes(value)),
-		}, {
-			pendingInfo: {
-				state: 'waiting_for_confirmation',
-				confirmation_type: 'questionnaire',
+		assert.deepStrictEqual(
+			{
+				pendingInfo,
+				requestsBeforePopulation,
+				narration: narration
+					? {
+							kind: narration.kind,
+							confirmationType: narration.confirmationType,
+							text: narration.text
+						}
+					: undefined,
+				containsHiddenMetadata: ['internal_scope', 'hidden-value', 'recommended'].some(value => narration?.text.includes(value))
 			},
-			requestsBeforePopulation: 0,
-			narration: {
-				kind: 'confirmation',
-				confirmationType: 'questionnaire',
-				text: [
-					'questionnaire: 1 question',
-					'1. Which Mars scope should GitHub Copilot use?',
-					'options: Comparison view - Show Earth and Mars side-by-side; a custom response is also available',
-					'The questionnaire is open in GitHub Copilot.',
-				].join('\n'),
-			},
-			containsHiddenMetadata: false,
-		});
+			{
+				pendingInfo: {
+					state: 'waiting_for_confirmation',
+					confirmation_type: 'questionnaire'
+				},
+				requestsBeforePopulation: 0,
+				narration: {
+					kind: 'confirmation',
+					confirmationType: 'questionnaire',
+					text: [
+						'questionnaire: 1 question',
+						'1. Which Mars scope should GitHub Copilot use?',
+						'options: Comparison view - Show Earth and Mars side-by-side; a custom response is also available',
+						'The questionnaire is open in GitHub Copilot.'
+					].join('\n')
+				},
+				containsHiddenMetadata: false
+			}
+		);
 	});
 
 	test('includes active recent conversation and accurate background waiting state only for aware GPT Live', () => {
 		const results = [];
-		for (const [gptLive, awareness] of [[true, true], [true, false], [false, true]]) {
+		for (const [gptLive, awareness] of [
+			[true, true],
+			[true, false],
+			[false, true]
+		]) {
 			const chatService = new ControllableChatService();
 			const voiceClientService = new TestVoiceClientService();
 			voiceClientService.isSessionAwarenessEnabled = gptLive && awareness;
-			const controller = createController(voiceClientService, undefined, undefined, undefined, undefined,
-				new TestConfigurationService({ [AgentsVoiceSettingId.SessionAwareness]: awareness }), chatService);
+			const controller = createController(
+				voiceClientService,
+				undefined,
+				undefined,
+				undefined,
+				undefined,
+				new TestConfigurationService({ [AgentsVoiceSettingId.SessionAwareness]: awareness }),
+				chatService
+			);
 			const resource = URI.parse('chat-session:/recent-context');
 			const request = upcastDeepPartial<IChatRequestModel>({
 				id: 'request-context',
@@ -2395,57 +2687,77 @@ suite('VoiceSessionController', () => {
 					response: {
 						value: [{ kind: 'markdownContent', content: new MarkdownString('Added a briefing.') }],
 						getMarkdown: () => 'Added a briefing.',
-						getFinalResponse: () => 'Added a briefing.',
-					},
-				},
+						getFinalResponse: () => 'Added a briefing.'
+					}
+				}
 			});
-			const model = new class extends mock<IChatModel>() {
+			const model = new (class extends mock<IChatModel>() {
 				override readonly sessionResource = resource;
 				override readonly title = 'Context';
 				override readonly lastMessageDate = Date.now();
 				override readonly lastRequestObs = observableValue('lastRequest', request);
-				override getRequests(): IChatRequestModel[] { return [request]; }
-			}();
+				override getRequests(): IChatRequestModel[] {
+					return [request];
+				}
+			})();
 			controller.setActiveSessionShown(resource);
 			chatService.setModels([model]);
 			Reflect.set(controller, '_usingGptLiveByok', gptLive);
 			const buildContext = Reflect.get(controller, '_buildSessionContext') as () => IVoiceSessionContext;
-			const reportState = Reflect.get(controller, '_reportedAgentState') as (state: string, active: boolean) => { state: string; hideConfirmationDetail: boolean };
+			const reportState = Reflect.get(controller, '_reportedAgentState') as (
+				state: string,
+				active: boolean
+			) => { state: string; hideConfirmationDetail: boolean };
 			results.push({
-				gptLive, awareness,
+				gptLive,
+				awareness,
 				turns: buildContext.call(controller).sessions[0].recent_turns,
-				background: reportState.call(controller, 'waiting_for_confirmation', false),
+				background: reportState.call(controller, 'waiting_for_confirmation', false)
 			});
 		}
-		assert.deepStrictEqual(results, [{
-			gptLive: true, awareness: true,
-			turns: [{ user: 'Where were we?', assistant: 'Added a briefing.' }],
-			background: { state: 'waiting_for_confirmation', hideConfirmationDetail: false },
-		}, {
-			gptLive: true, awareness: false, turns: undefined,
-			background: { state: 'thinking', hideConfirmationDetail: true },
-		}, {
-			gptLive: false, awareness: true, turns: undefined,
-			background: { state: 'thinking', hideConfirmationDetail: true },
-		}]);
+		assert.deepStrictEqual(results, [
+			{
+				gptLive: true,
+				awareness: true,
+				turns: [{ user: 'Where were we?', assistant: 'Added a briefing.' }],
+				background: { state: 'waiting_for_confirmation', hideConfirmationDetail: false }
+			},
+			{
+				gptLive: true,
+				awareness: false,
+				turns: undefined,
+				background: { state: 'thinking', hideConfirmationDetail: true }
+			},
+			{
+				gptLive: false,
+				awareness: true,
+				turns: undefined,
+				background: { state: 'thinking', hideConfirmationDetail: true }
+			}
+		]);
 	});
 
 	test('carries questionnaire type in session context and clears it when resolved', () => {
 		const chatService = new ControllableChatService();
 		const controller = createController(new TestVoiceClientService(), undefined, undefined, undefined, undefined, undefined, chatService);
 		const sessionResource = URI.parse('chat-session:/durable-questionnaire');
-		const carousel = new ChatQuestionCarouselData([{
-			id: 'hidden-question-id',
-			type: 'singleSelect',
-			title: 'Hidden title key',
-			message: 'Which deployment should GitHub Copilot use?',
-			options: [{ id: 'hidden-option-id', label: 'Preview deployment', value: 'hidden-option-value' }],
-		}], true);
+		const carousel = new ChatQuestionCarouselData(
+			[
+				{
+					id: 'hidden-question-id',
+					type: 'singleSelect',
+					title: 'Hidden title key',
+					message: 'Which deployment should GitHub Copilot use?',
+					options: [{ id: 'hidden-option-id', label: 'Preview deployment', value: 'hidden-option-value' }]
+				}
+			],
+			true
+		);
 		const pendingConfirmation = observableValue<{ detail?: string } | undefined>('pending', { detail: 'Needs approval' });
 		const response = {
 			isPendingConfirmation: pendingConfirmation,
 			isIncomplete: observableValue('incomplete', false),
-			response: { value: [carousel], getMarkdown: () => '' },
+			response: { value: [carousel], getMarkdown: () => '' }
 		};
 		const lastRequest = { id: 'request-questionnaire', response };
 		const model = {
@@ -2453,7 +2765,7 @@ suite('VoiceSessionController', () => {
 			title: 'Chat',
 			lastMessageDate: Date.now(),
 			getRequests: () => [lastRequest],
-			lastRequestObs: observableValue('lastRequest', lastRequest),
+			lastRequestObs: observableValue('lastRequest', lastRequest)
 		} as unknown as IChatModel;
 		const buildSessionContext = Reflect.get(controller, '_buildSessionContext') as () => { sessions: readonly Record<string, unknown>[] };
 
@@ -2466,88 +2778,106 @@ suite('VoiceSessionController', () => {
 		const resolvedContext = buildSessionContext.call(controller).sessions[0];
 
 		const pending = pendingContext?.pending as Record<string, unknown> | undefined;
-		assert.deepStrictEqual({
-			pendingContext: pendingContext ? {
-				id: pendingContext.id,
-				session_type: pendingContext.session_type,
-				is_active: pendingContext.is_active,
-				agent_state: pendingContext.agent_state,
-				agent_state_detail: pendingContext.agent_state_detail,
-				confirmation_type: pendingContext.confirmation_type,
-				pending: pending ? {
-					type: pending.type,
-					request_id: pending.request_id,
-					pendingIdMatchesRequest: typeof pending.pending_id === 'string' && pending.pending_id.startsWith('request-questionnaire#'),
-					allow_skip: pending.allow_skip,
-					questions: pending.questions,
-				} : undefined,
-			} : undefined,
-			resolvedContext,
-		}, {
-			pendingContext: {
-				id: sessionResource.toString(),
-				session_type: 'chat',
-				is_active: true,
-				agent_state: 'waiting_for_confirmation',
-				agent_state_detail: [
-					'questionnaire: 1 question',
-					'1. Which deployment should GitHub Copilot use?',
-					'options: Preview deployment; a custom response is also available',
-					'The questionnaire is open in GitHub Copilot.',
-				].join('\n'),
-				confirmation_type: 'questionnaire',
-				pending: {
-					type: 'questions',
-					request_id: 'request-questionnaire',
-					pendingIdMatchesRequest: true,
-					allow_skip: true,
-					questions: [{
-						id: 'hidden-question-id',
-						type: 'singleSelect',
-						title: 'Which deployment should GitHub Copilot use?',
-						allow_freeform: true,
-						options: [{ label: 'Preview deployment', value: 'hidden-option-value' }],
-					}],
+		assert.deepStrictEqual(
+			{
+				pendingContext: pendingContext
+					? {
+							id: pendingContext.id,
+							session_type: pendingContext.session_type,
+							is_active: pendingContext.is_active,
+							agent_state: pendingContext.agent_state,
+							agent_state_detail: pendingContext.agent_state_detail,
+							confirmation_type: pendingContext.confirmation_type,
+							pending: pending
+								? {
+										type: pending.type,
+										request_id: pending.request_id,
+										pendingIdMatchesRequest:
+											typeof pending.pending_id === 'string' && pending.pending_id.startsWith('request-questionnaire#'),
+										allow_skip: pending.allow_skip,
+										questions: pending.questions
+									}
+								: undefined
+						}
+					: undefined,
+				resolvedContext
+			},
+			{
+				pendingContext: {
+					id: sessionResource.toString(),
+					session_type: 'chat',
+					is_active: true,
+					agent_state: 'waiting_for_confirmation',
+					agent_state_detail: [
+						'questionnaire: 1 question',
+						'1. Which deployment should GitHub Copilot use?',
+						'options: Preview deployment; a custom response is also available',
+						'The questionnaire is open in GitHub Copilot.'
+					].join('\n'),
+					confirmation_type: 'questionnaire',
+					pending: {
+						type: 'questions',
+						request_id: 'request-questionnaire',
+						pendingIdMatchesRequest: true,
+						allow_skip: true,
+						questions: [
+							{
+								id: 'hidden-question-id',
+								type: 'singleSelect',
+								title: 'Which deployment should GitHub Copilot use?',
+								allow_freeform: true,
+								options: [{ label: 'Preview deployment', value: 'hidden-option-value' }]
+							}
+						]
+					}
 				},
-			},
-			resolvedContext: {
-				id: sessionResource.toString(),
-				label: 'Chat',
-				session_type: 'chat',
-				is_active: true,
-				agent_state: 'idle',
-			},
-		});
+				resolvedContext: {
+					id: sessionResource.toString(),
+					label: 'Chat',
+					session_type: 'chat',
+					is_active: true,
+					agent_state: 'idle'
+				}
+			}
+		);
 	});
 
 	test('routes structured pending responses to the same action that is narrated', () => {
 		const chatService = new ControllableChatService();
 		const controller = createController(new TestVoiceClientService(), undefined, undefined, undefined, undefined, undefined, chatService);
-		const buildSessionContext = Reflect.get(controller, '_buildSessionContext') as () => { sessions: readonly { pending?: { type: string; pending_id: string; message?: string } }[] };
-		const waitingTool = (id: string, postApproval = false) => new class extends mock<IChatToolInvocation>() {
-			override readonly kind = 'toolInvocation' as const;
-			override readonly toolId = id;
-			override readonly invocationMessage = `Run ${id}`;
-			override readonly state = observableValue<IChatToolInvocation.State>(`${id}State`, postApproval ? {
-				type: IChatToolInvocation.StateKind.WaitingForPostApproval,
-				parameters: {},
-				confirmationMessages: { title: `Approve ${id}?`, message: `Review ${id}.` },
-				confirmed: { type: ToolConfirmKind.UserAction },
-				resultDetails: undefined,
-				confirm: () => { },
-				contentForModel: [],
-			} : {
-				type: IChatToolInvocation.StateKind.WaitingForConfirmation,
-				parameters: {},
-				confirmationMessages: { title: `Approve ${id}?`, message: `Review ${id}.` },
-				confirm: () => { },
-			});
-		}();
+		const buildSessionContext = Reflect.get(controller, '_buildSessionContext') as () => {
+			sessions: readonly { pending?: { type: string; pending_id: string; message?: string } }[];
+		};
+		const waitingTool = (id: string, postApproval = false) =>
+			new (class extends mock<IChatToolInvocation>() {
+				override readonly kind = 'toolInvocation' as const;
+				override readonly toolId = id;
+				override readonly invocationMessage = `Run ${id}`;
+				override readonly state = observableValue<IChatToolInvocation.State>(
+					`${id}State`,
+					postApproval
+						? {
+								type: IChatToolInvocation.StateKind.WaitingForPostApproval,
+								parameters: {},
+								confirmationMessages: { title: `Approve ${id}?`, message: `Review ${id}.` },
+								confirmed: { type: ToolConfirmKind.UserAction },
+								resultDetails: undefined,
+								confirm: () => {},
+								contentForModel: []
+							}
+						: {
+								type: IChatToolInvocation.StateKind.WaitingForConfirmation,
+								parameters: {},
+								confirmationMessages: { title: `Approve ${id}?`, message: `Review ${id}.` },
+								confirm: () => {}
+							}
+				);
+			})();
 		const pendingFor = (resource: URI, requestId: string, parts: IChatProgressResponseContent[]) => {
 			const response = {
 				isPendingConfirmation: observableValue<{ detail?: string } | undefined>(`${requestId}Pending`, { detail: 'Needs input' }),
 				isIncomplete: observableValue(`${requestId}Incomplete`, false),
-				response: { value: parts, getMarkdown: () => '' },
+				response: { value: parts, getMarkdown: () => '' }
 			};
 			const lastRequest = { id: requestId, response };
 			const model = {
@@ -2555,20 +2885,25 @@ suite('VoiceSessionController', () => {
 				title: 'Chat',
 				lastMessageDate: Date.now(),
 				getRequests: () => [lastRequest],
-				lastRequestObs: observableValue(`${requestId}LastRequest`, lastRequest),
+				lastRequestObs: observableValue(`${requestId}LastRequest`, lastRequest)
 			} as unknown as IChatModel;
 			controller.setActiveSessionShown(resource);
 			chatService.setModels([model]);
 			return buildSessionContext.call(controller).sessions[0]?.pending;
 		};
 
-		const questionnaire = new ChatQuestionCarouselData([{
-			id: 'region',
-			type: 'singleSelect',
-			title: 'Region',
-			message: 'Which region?',
-			options: [{ id: 'west', label: 'West US', value: 'westus' }],
-		}], true);
+		const questionnaire = new ChatQuestionCarouselData(
+			[
+				{
+					id: 'region',
+					type: 'singleSelect',
+					title: 'Region',
+					message: 'Which region?',
+					options: [{ id: 'west', label: 'West US', value: 'westus' }]
+				}
+			],
+			true
+		);
 		const unrelatedTool = waitingTool('unrelated');
 		const questionnairePending = pendingFor(URI.parse('chat-session:/questionnaire-route'), 'request-questionnaire-route', [questionnaire, unrelatedTool]);
 
@@ -2580,38 +2915,46 @@ suite('VoiceSessionController', () => {
 		const postApprovalPending = pendingFor(URI.parse('chat-session:/post-route'), 'request-post-route', [postApprovalTool]);
 
 		const askQuestionsTool = waitingTool(AskQuestionsToolId);
-		const olderQuestionnaire = new ChatQuestionCarouselData([{
-			id: 'older-region',
-			type: 'singleSelect',
-			title: 'Older region',
-			message: 'Which older region?',
-			options: [{ id: 'east', label: 'East US', value: 'eastus' }],
-		}], true);
+		const olderQuestionnaire = new ChatQuestionCarouselData(
+			[
+				{
+					id: 'older-region',
+					type: 'singleSelect',
+					title: 'Older region',
+					message: 'Which older region?',
+					options: [{ id: 'east', label: 'East US', value: 'eastus' }]
+				}
+			],
+			true
+		);
 		const askQuestionsPending = pendingFor(URI.parse('chat-session:/ask-route'), 'request-ask-route', [olderQuestionnaire, askQuestionsTool]);
 
-		assert.deepStrictEqual({
-			questionnaire: {
-				type: questionnairePending?.type,
-				idMatches: questionnairePending?.pending_id === peekPendingId('request-questionnaire-route', questionnaire),
+		assert.deepStrictEqual(
+			{
+				questionnaire: {
+					type: questionnairePending?.type,
+					idMatches: questionnairePending?.pending_id === peekPendingId('request-questionnaire-route', questionnaire)
+				},
+				plan: {
+					type: planPending?.type,
+					idMatches: planPending?.pending_id === peekPendingId('request-plan-route', olderTool)
+				},
+				postApproval: {
+					type: postApprovalPending?.type,
+					idMatches: postApprovalPending?.pending_id === peekPendingId('request-post-route', postApprovalTool)
+				},
+				askQuestionsBeforeCarousel: {
+					type: askQuestionsPending?.type,
+					idMatches: askQuestionsPending?.pending_id === peekPendingId('request-ask-route', olderQuestionnaire)
+				}
 			},
-			plan: {
-				type: planPending?.type,
-				idMatches: planPending?.pending_id === peekPendingId('request-plan-route', olderTool),
-			},
-			postApproval: {
-				type: postApprovalPending?.type,
-				idMatches: postApprovalPending?.pending_id === peekPendingId('request-post-route', postApprovalTool),
-			},
-			askQuestionsBeforeCarousel: {
-				type: askQuestionsPending?.type,
-				idMatches: askQuestionsPending?.pending_id === peekPendingId('request-ask-route', olderQuestionnaire),
-			},
-		}, {
-			questionnaire: { type: 'questions', idMatches: true },
-			plan: { type: 'approval', idMatches: true },
-			postApproval: { type: 'approval', idMatches: true },
-			askQuestionsBeforeCarousel: { type: 'questions', idMatches: true },
-		});
+			{
+				questionnaire: { type: 'questions', idMatches: true },
+				plan: { type: 'approval', idMatches: true },
+				postApproval: { type: 'approval', idMatches: true },
+				askQuestionsBeforeCarousel: { type: 'questions', idMatches: true }
+			}
+		);
 	});
 
 	test('flushes exact typed context before fresh and changed confirmation narration', () => {
@@ -2624,61 +2967,48 @@ suite('VoiceSessionController', () => {
 			expectedType: VoiceConfirmationType;
 			expectedDetail: string;
 		}[] = [
-				{
-					name: 'fresh-generic',
-					part: {
-						kind: 'confirmation',
-						title: 'Install extensions?',
-						message: 'Review the visible extension approval.',
-						data: {},
-					},
-					fromState: 'thinking',
-					fromDetail: '',
-					expectedType: 'generic',
-					expectedDetail: [
-						'confirmation: Install extensions?',
-						'Review the visible extension approval.',
-					].join('\n'),
+			{
+				name: 'fresh-generic',
+				part: {
+					kind: 'confirmation',
+					title: 'Install extensions?',
+					message: 'Review the visible extension approval.',
+					data: {}
 				},
-				{
-					name: 'plan-to-generic',
-					part: {
-						kind: 'confirmation',
-						title: 'Confirm the revised plan?',
-						message: 'Review the revised plan confirmation.',
-						data: {},
-					},
-					fromState: 'waiting_for_confirmation',
-					fromDetail: [
-						'plan approval: Review the implementation plan',
-						'choices: Implement Plan',
-						'The plan is open in GitHub Copilot.',
-					].join('\n'),
-					fromType: 'plan',
-					expectedType: 'generic',
-					expectedDetail: [
-						'confirmation: Confirm the revised plan?',
-						'Review the revised plan confirmation.',
-					].join('\n'),
+				fromState: 'thinking',
+				fromDetail: '',
+				expectedType: 'generic',
+				expectedDetail: ['confirmation: Install extensions?', 'Review the visible extension approval.'].join('\n')
+			},
+			{
+				name: 'plan-to-generic',
+				part: {
+					kind: 'confirmation',
+					title: 'Confirm the revised plan?',
+					message: 'Review the revised plan confirmation.',
+					data: {}
 				},
-				{
-					name: 'detail-change',
-					part: {
-						kind: 'confirmation',
-						title: 'Approve the updated extension set?',
-						message: 'Review the updated visible extension approval.',
-						data: {},
-					},
-					fromState: 'waiting_for_confirmation',
-					fromDetail: 'confirmation: Approve the old extension set?',
-					fromType: 'generic',
-					expectedType: 'generic',
-					expectedDetail: [
-						'confirmation: Approve the updated extension set?',
-						'Review the updated visible extension approval.',
-					].join('\n'),
+				fromState: 'waiting_for_confirmation',
+				fromDetail: ['plan approval: Review the implementation plan', 'choices: Implement Plan', 'The plan is open in GitHub Copilot.'].join('\n'),
+				fromType: 'plan',
+				expectedType: 'generic',
+				expectedDetail: ['confirmation: Confirm the revised plan?', 'Review the revised plan confirmation.'].join('\n')
+			},
+			{
+				name: 'detail-change',
+				part: {
+					kind: 'confirmation',
+					title: 'Approve the updated extension set?',
+					message: 'Review the updated visible extension approval.',
+					data: {}
 				},
-			];
+				fromState: 'waiting_for_confirmation',
+				fromDetail: 'confirmation: Approve the old extension set?',
+				fromType: 'generic',
+				expectedType: 'generic',
+				expectedDetail: ['confirmation: Approve the updated extension set?', 'Review the updated visible extension approval.'].join('\n')
+			}
+		];
 		const results: {
 			name: string;
 			contextBeforeRequest: boolean;
@@ -2697,19 +3027,22 @@ suite('VoiceSessionController', () => {
 				detail?: string;
 				confirmation_type?: VoiceConfirmationType;
 			};
-			const pendingChanges = Reflect.get(controller, '_pendingStateChanges') as Map<string, {
-				sessionId: string;
-				currentState: string;
-				label: string;
-				detail?: string;
-				confirmationType?: VoiceConfirmationType;
-				fromState: string;
-				fromDetail: string;
-				fromConfirmationType?: VoiceConfirmationType;
-				fromResponseSummary: string;
-				pendingId: string;
-				fromPendingId: string;
-			}>;
+			const pendingChanges = Reflect.get(controller, '_pendingStateChanges') as Map<
+				string,
+				{
+					sessionId: string;
+					currentState: string;
+					label: string;
+					detail?: string;
+					confirmationType?: VoiceConfirmationType;
+					fromState: string;
+					fromDetail: string;
+					fromConfirmationType?: VoiceConfirmationType;
+					fromResponseSummary: string;
+					pendingId: string;
+					fromPendingId: string;
+				}
+			>;
 			const emitPendingStateChanges = Reflect.get(controller, '_emitPendingStateChanges') as () => void;
 			const pendingIdFor = Reflect.get(controller, '_pendingIdFor') as (sessionId: string) => string;
 
@@ -2728,7 +3061,7 @@ suite('VoiceSessionController', () => {
 				fromConfirmationType: scenario.fromType,
 				fromResponseSummary: '',
 				pendingId: pendingIdFor.call(controller, sessionResource.toString()),
-				fromPendingId: '',
+				fromPendingId: ''
 			});
 			emitPendingStateChanges.call(controller);
 
@@ -2740,30 +3073,33 @@ suite('VoiceSessionController', () => {
 				name: scenario.name,
 				contextBeforeRequest: requestIndex > 0 && contextEvents.length > 0,
 				contextSession,
-				request: request?.type === 'request_narration' ? request : undefined,
+				request: request?.type === 'request_narration' ? request : undefined
 			});
 		}
 
-		assert.deepStrictEqual(results.map(result => ({
-			name: result.name,
-			contextBeforeRequest: result.contextBeforeRequest,
-			contextState: result.contextSession?.agent_state,
-			contextDetail: result.contextSession?.agent_state_detail,
-			contextType: result.contextSession?.confirmation_type,
-			request: result.request,
-		})), scenarios.map(scenario => ({
-			name: scenario.name,
-			contextBeforeRequest: true,
-			contextState: 'waiting_for_confirmation',
-			contextDetail: scenario.expectedDetail,
-			contextType: scenario.expectedType,
-			request: {
-				type: 'request_narration',
-				kind: 'confirmation',
-				text: scenario.expectedDetail,
-				confirmationType: scenario.expectedType,
-			},
-		})));
+		assert.deepStrictEqual(
+			results.map(result => ({
+				name: result.name,
+				contextBeforeRequest: result.contextBeforeRequest,
+				contextState: result.contextSession?.agent_state,
+				contextDetail: result.contextSession?.agent_state_detail,
+				contextType: result.contextSession?.confirmation_type,
+				request: result.request
+			})),
+			scenarios.map(scenario => ({
+				name: scenario.name,
+				contextBeforeRequest: true,
+				contextState: 'waiting_for_confirmation',
+				contextDetail: scenario.expectedDetail,
+				contextType: scenario.expectedType,
+				request: {
+					type: 'request_narration',
+					kind: 'confirmation',
+					text: scenario.expectedDetail,
+					confirmationType: scenario.expectedType
+				}
+			}))
+		);
 	});
 
 	test('assigns occurrence ids to same-text generic confirmations', () => {
@@ -2775,7 +3111,7 @@ suite('VoiceSessionController', () => {
 			kind: 'confirmation',
 			title: 'Allow this action?',
 			message: 'Review the requested action.',
-			data: {},
+			data: {}
 		});
 		const pendingIdFor = Reflect.get(controller, '_pendingIdFor') as (sessionId: string) => string;
 		chatService.setModels([pendingResponsePartModel(sessionResource, confirmation(), 'Needs approval', true, 'routed-request')]);
@@ -2802,7 +3138,7 @@ suite('VoiceSessionController', () => {
 			detail: string | undefined,
 			summary: string | undefined,
 			shown: string | undefined,
-			confirmationType?: VoiceConfirmationType,
+			confirmationType?: VoiceConfirmationType
 		) => void;
 
 		controller.setActiveSessionShown(sessionResource);
@@ -2811,7 +3147,15 @@ suite('VoiceSessionController', () => {
 		const firstModel = pendingResponsePartModel(sessionResource, firstTool, 'Needs approval', true, 'routed-request');
 		chatService.setModels([firstModel]);
 		const firstState = getAgentStateInfo.call(controller, firstModel);
-		handleStateChange.call(controller, sessionResource.toString(), firstState.state, firstState.detail, undefined, sessionResource.toString(), firstState.confirmation_type);
+		handleStateChange.call(
+			controller,
+			sessionResource.toString(),
+			firstState.state,
+			firstState.detail,
+			undefined,
+			sessionResource.toString(),
+			firstState.confirmation_type
+		);
 
 		const secondTool = waitingTerminalTool('second-tool');
 		const secondModel = pendingResponsePartModel(sessionResource, secondTool, 'Needs approval', true, 'routed-request');
@@ -2820,18 +3164,29 @@ suite('VoiceSessionController', () => {
 		Reflect.set(controller, '_pttHeld', true);
 		Reflect.set(controller, '_pttCurrentTurnPassive', true);
 		(Reflect.get(controller, '_voiceState') as { set(value: string, tx: undefined): void }).set('listening', undefined);
-		handleStateChange.call(controller, sessionResource.toString(), secondState.state, secondState.detail, undefined, sessionResource.toString(), secondState.confirmation_type);
+		handleStateChange.call(
+			controller,
+			sessionResource.toString(),
+			secondState.state,
+			secondState.detail,
+			undefined,
+			sessionResource.toString(),
+			secondState.confirmation_type
+		);
 
-		assert.deepStrictEqual({
-			requests: voiceClientService.requests.map(request => ({ kind: request.kind, pendingId: request.pendingId })),
-			listeningTurnHeld: Reflect.get(controller, '_pttHeld'),
-		}, {
-			requests: [
-				{ kind: 'confirmation', pendingId: derivePendingId('routed-request', firstTool) },
-				{ kind: 'confirmation', pendingId: derivePendingId('routed-request', secondTool) },
-			],
-			listeningTurnHeld: false,
-		});
+		assert.deepStrictEqual(
+			{
+				requests: voiceClientService.requests.map(request => ({ kind: request.kind, pendingId: request.pendingId })),
+				listeningTurnHeld: Reflect.get(controller, '_pttHeld')
+			},
+			{
+				requests: [
+					{ kind: 'confirmation', pendingId: derivePendingId('routed-request', firstTool) },
+					{ kind: 'confirmation', pendingId: derivePendingId('routed-request', secondTool) }
+				],
+				listeningTurnHeld: false
+			}
+		);
 	});
 
 	test('narrates three approvals when one tool invocation is re-armed', () => {
@@ -2855,7 +3210,7 @@ suite('VoiceSessionController', () => {
 			detail: string | undefined,
 			summary: string | undefined,
 			shown: string | undefined,
-			confirmationType?: VoiceConfirmationType,
+			confirmationType?: VoiceConfirmationType
 		) => void;
 		const markNarrationHeard = Reflect.get(controller, '_markNarrationHeard') as (narrationId: string) => void;
 		const pendingIds: (string | undefined)[] = [];
@@ -2866,20 +3221,32 @@ suite('VoiceSessionController', () => {
 
 		const narrateCurrentApproval = () => {
 			const state = getAgentStateInfo.call(controller, model);
-			handleStateChange.call(controller, sessionResource.toString(), state.state, state.detail, undefined, sessionResource.toString(), state.confirmation_type);
+			handleStateChange.call(
+				controller,
+				sessionResource.toString(),
+				state.state,
+				state.detail,
+				undefined,
+				sessionResource.toString(),
+				state.confirmation_type
+			);
 			const request = voiceClientService.requests.at(-1)!;
 			pendingIds.push(request.pendingId);
 			markNarrationHeard.call(controller, request.narrationId);
 		};
-		const rearm = (command: string) => toolState.set({
-			type: IChatToolInvocation.StateKind.WaitingForConfirmation,
-			parameters: { command },
-			confirmationMessages: {
-				title: 'Run zsh command?',
-				message: 'Installs dependencies - pulls untrusted third-party code.',
-			},
-			confirm: () => { },
-		}, undefined);
+		const rearm = (command: string) =>
+			toolState.set(
+				{
+					type: IChatToolInvocation.StateKind.WaitingForConfirmation,
+					parameters: { command },
+					confirmationMessages: {
+						title: 'Run zsh command?',
+						message: 'Installs dependencies - pulls untrusted third-party code.'
+					},
+					confirm: () => {}
+				},
+				undefined
+			);
 
 		narrateCurrentApproval();
 		rearm('npm install');
@@ -2887,15 +3254,18 @@ suite('VoiceSessionController', () => {
 		rearm('npm test');
 		narrateCurrentApproval();
 
-		assert.deepStrictEqual({
-			requestCount: voiceClientService.requests.length,
-			uniquePendingIds: new Set(pendingIds).size,
-			kinds: voiceClientService.requests.map(request => request.kind),
-		}, {
-			requestCount: 3,
-			uniquePendingIds: 3,
-			kinds: ['confirmation', 'confirmation', 'confirmation'],
-		});
+		assert.deepStrictEqual(
+			{
+				requestCount: voiceClientService.requests.length,
+				uniquePendingIds: new Set(pendingIds).size,
+				kinds: voiceClientService.requests.map(request => request.kind)
+			},
+			{
+				requestCount: 3,
+				uniquePendingIds: 3,
+				kinds: ['confirmation', 'confirmation', 'confirmation']
+			}
+		);
 	});
 
 	test('confirmation watchdog narrates a sequential approval missed by the transition path', () => {
@@ -2914,10 +3284,14 @@ suite('VoiceSessionController', () => {
 			detail: string | undefined,
 			summary: string | undefined,
 			shown: string | undefined,
-			confirmationType?: VoiceConfirmationType,
+			confirmationType?: VoiceConfirmationType
 		) => void;
 		const markNarrationHeard = Reflect.get(controller, '_markNarrationHeard') as (narrationId: string) => void;
-		const armConfirmationFlushWatchdog = Reflect.get(controller, '_armConfirmationFlushWatchdog') as (sessionId: string, label: string, isTransition: boolean) => void;
+		const armConfirmationFlushWatchdog = Reflect.get(controller, '_armConfirmationFlushWatchdog') as (
+			sessionId: string,
+			label: string,
+			isTransition: boolean
+		) => void;
 
 		controller.setActiveSessionShown(sessionResource);
 		controller.setTargetSession(sessionResource);
@@ -2925,7 +3299,15 @@ suite('VoiceSessionController', () => {
 		const firstModel = pendingResponsePartModel(sessionResource, firstTool, 'Needs approval', true, 'routed-request');
 		chatService.setModels([firstModel]);
 		const firstState = getAgentStateInfo.call(controller, firstModel);
-		handleStateChange.call(controller, sessionResource.toString(), firstState.state, firstState.detail, undefined, sessionResource.toString(), firstState.confirmation_type);
+		handleStateChange.call(
+			controller,
+			sessionResource.toString(),
+			firstState.state,
+			firstState.detail,
+			undefined,
+			sessionResource.toString(),
+			firstState.confirmation_type
+		);
 		markNarrationHeard.call(controller, voiceClientService.requests[0].narrationId);
 
 		const secondTool = waitingTerminalTool('second-watchdog-tool', 'npm install');
@@ -2936,16 +3318,19 @@ suite('VoiceSessionController', () => {
 		armConfirmationFlushWatchdog.call(controller, sessionResource.toString(), 'Chat', true);
 		clock.tick(1_500);
 
-		assert.deepStrictEqual({
-			requests: voiceClientService.requests.map(request => ({ kind: request.kind, pendingId: request.pendingId })),
-			listeningTurnHeld: Reflect.get(controller, '_pttHeld'),
-		}, {
-			requests: [
-				{ kind: 'confirmation', pendingId: derivePendingId('routed-request', firstTool) },
-				{ kind: 'confirmation', pendingId: derivePendingId('routed-request', secondTool) },
-			],
-			listeningTurnHeld: false,
-		});
+		assert.deepStrictEqual(
+			{
+				requests: voiceClientService.requests.map(request => ({ kind: request.kind, pendingId: request.pendingId })),
+				listeningTurnHeld: Reflect.get(controller, '_pttHeld')
+			},
+			{
+				requests: [
+					{ kind: 'confirmation', pendingId: derivePendingId('routed-request', firstTool) },
+					{ kind: 'confirmation', pendingId: derivePendingId('routed-request', secondTool) }
+				],
+				listeningTurnHeld: false
+			}
+		);
 	});
 
 	test('same confirmation text with a new type is not deduplicated', async () => {
@@ -2958,7 +3343,7 @@ suite('VoiceSessionController', () => {
 			text: string,
 			reuseId?: string,
 			checkpoint?: IVoiceCheckpointNarrationMetadata,
-			confirmationType?: VoiceConfirmationType,
+			confirmationType?: VoiceConfirmationType
 		) => boolean;
 		await controller.connect(mainWindow);
 
@@ -2966,17 +3351,20 @@ suite('VoiceSessionController', () => {
 		const duplicateQuestionnaireSent = narrate.call(controller, sessionId, 'confirmation', 'I need your input.', undefined, undefined, 'questionnaire');
 		const planSent = narrate.call(controller, sessionId, 'confirmation', 'I need your input.', undefined, undefined, 'plan');
 
-		assert.deepStrictEqual({
-			questionnaireSent,
-			duplicateQuestionnaireSent,
-			planSent,
-			types: voiceClientService.requests.map(request => request.confirmationType),
-		}, {
-			questionnaireSent: true,
-			duplicateQuestionnaireSent: false,
-			planSent: true,
-			types: ['questionnaire', 'plan'],
-		});
+		assert.deepStrictEqual(
+			{
+				questionnaireSent,
+				duplicateQuestionnaireSent,
+				planSent,
+				types: voiceClientService.requests.map(request => request.confirmationType)
+			},
+			{
+				questionnaireSent: true,
+				duplicateQuestionnaireSent: false,
+				planSent: true,
+				types: ['questionnaire', 'plan']
+			}
+		);
 	});
 
 	test('reconnect replays only confirmations matching current text and type', async () => {
@@ -2985,47 +3373,47 @@ suite('VoiceSessionController', () => {
 			pending: { kind: 'response' | 'confirmation'; text: string; confirmationType?: VoiceConfirmationType };
 			current: { kind: 'response' | 'confirmation'; text: string; confirmationType?: VoiceConfirmationType } | undefined;
 		}[] = [
-				{
-					name: 'generic-to-plan',
-					pending: { kind: 'confirmation', text: 'Review this item.', confirmationType: 'generic' },
-					current: { kind: 'confirmation', text: 'Review this item.', confirmationType: 'plan' },
-				},
-				{
-					name: 'generic-to-idle',
-					pending: { kind: 'confirmation', text: 'Review this item.', confirmationType: 'generic' },
-					current: { kind: 'response', text: 'Done.' },
-				},
-				{
-					name: 'legacy-to-generic',
-					pending: { kind: 'confirmation', text: 'Review this item.' },
-					current: { kind: 'confirmation', text: 'Review this item.', confirmationType: 'generic' },
-				},
-				{
-					name: 'matching-generic',
-					pending: { kind: 'confirmation', text: 'Review this item.', confirmationType: 'generic' },
-					current: { kind: 'confirmation', text: 'Review this item.', confirmationType: 'generic' },
-				},
-				{
-					name: 'matching-legacy',
-					pending: { kind: 'confirmation', text: 'Legacy confirmation.' },
-					current: { kind: 'confirmation', text: 'Legacy confirmation.' },
-				},
-				{
-					name: 'response-conflicts-with-generic',
-					pending: { kind: 'response', text: 'Old final response.' },
-					current: { kind: 'confirmation', text: 'Current confirmation.', confirmationType: 'generic' },
-				},
-				{
-					name: 'response-summary-changed',
-					pending: { kind: 'response', text: 'Old final response.' },
-					current: { kind: 'response', text: 'New final response.' },
-				},
-				{
-					name: 'matching-response',
-					pending: { kind: 'response', text: 'Final response.' },
-					current: { kind: 'response', text: 'Final response.' },
-				},
-			];
+			{
+				name: 'generic-to-plan',
+				pending: { kind: 'confirmation', text: 'Review this item.', confirmationType: 'generic' },
+				current: { kind: 'confirmation', text: 'Review this item.', confirmationType: 'plan' }
+			},
+			{
+				name: 'generic-to-idle',
+				pending: { kind: 'confirmation', text: 'Review this item.', confirmationType: 'generic' },
+				current: { kind: 'response', text: 'Done.' }
+			},
+			{
+				name: 'legacy-to-generic',
+				pending: { kind: 'confirmation', text: 'Review this item.' },
+				current: { kind: 'confirmation', text: 'Review this item.', confirmationType: 'generic' }
+			},
+			{
+				name: 'matching-generic',
+				pending: { kind: 'confirmation', text: 'Review this item.', confirmationType: 'generic' },
+				current: { kind: 'confirmation', text: 'Review this item.', confirmationType: 'generic' }
+			},
+			{
+				name: 'matching-legacy',
+				pending: { kind: 'confirmation', text: 'Legacy confirmation.' },
+				current: { kind: 'confirmation', text: 'Legacy confirmation.' }
+			},
+			{
+				name: 'response-conflicts-with-generic',
+				pending: { kind: 'response', text: 'Old final response.' },
+				current: { kind: 'confirmation', text: 'Current confirmation.', confirmationType: 'generic' }
+			},
+			{
+				name: 'response-summary-changed',
+				pending: { kind: 'response', text: 'Old final response.' },
+				current: { kind: 'response', text: 'New final response.' }
+			},
+			{
+				name: 'matching-response',
+				pending: { kind: 'response', text: 'Final response.' },
+				current: { kind: 'response', text: 'Final response.' }
+			}
+		];
 		const results: { name: string; requests: { kind: VoiceNarrationKind; text: string; confirmationType?: VoiceConfirmationType }[] }[] = [];
 
 		for (const testCase of cases) {
@@ -3044,8 +3432,8 @@ suite('VoiceSessionController', () => {
 				requests: voiceClientService.requests.map(request => ({
 					kind: request.kind,
 					text: request.text,
-					...(request.confirmationType ? { confirmationType: request.confirmationType } : {}),
-				})),
+					...(request.confirmationType ? { confirmationType: request.confirmationType } : {})
+				}))
 			});
 		}
 
@@ -3057,7 +3445,7 @@ suite('VoiceSessionController', () => {
 			{ name: 'matching-legacy', requests: [{ kind: 'confirmation', text: 'Legacy confirmation.' }] },
 			{ name: 'response-conflicts-with-generic', requests: [] },
 			{ name: 'response-summary-changed', requests: [] },
-			{ name: 'matching-response', requests: [{ kind: 'response', text: 'Final response.' }] },
+			{ name: 'matching-response', requests: [{ kind: 'response', text: 'Final response.' }] }
 		]);
 	});
 
@@ -3066,13 +3454,16 @@ suite('VoiceSessionController', () => {
 		const controller = createController(voiceClientService);
 		const sessionId = 'chat-session:/deferred-confirmation';
 		const sessionKey = (Reflect.get(controller, '_sessionKey') as (sessionId: string) => string).call(controller, sessionId);
-		const deferred = Reflect.get(controller, '_deferredNarrations') as Map<string, {
-			narrationId: string;
-			kind: 'confirmation';
-			text: string;
-			reuseNarrationId: boolean;
-			confirmationType?: VoiceConfirmationType;
-		}>;
+		const deferred = Reflect.get(controller, '_deferredNarrations') as Map<
+			string,
+			{
+				narrationId: string;
+				kind: 'confirmation';
+				text: string;
+				reuseNarrationId: boolean;
+				confirmationType?: VoiceConfirmationType;
+			}
+		>;
 		const retry = Reflect.get(controller, '_retryDeferredNarration') as (sessionKey: string) => boolean;
 		controller.setActiveSessionShown(URI.parse(sessionId));
 
@@ -3081,7 +3472,7 @@ suite('VoiceSessionController', () => {
 			kind: 'confirmation',
 			text: 'Review this item.',
 			reuseNarrationId: true,
-			confirmationType: 'generic',
+			confirmationType: 'generic'
 		});
 		Reflect.set(controller, '_currentNarratable', () => ({ kind: 'confirmation', text: 'Review this item.', confirmationType: 'plan' }));
 		const staleTypeRetried = retry.call(controller, sessionKey);
@@ -3091,7 +3482,7 @@ suite('VoiceSessionController', () => {
 			kind: 'confirmation',
 			text: 'Old detail.',
 			reuseNarrationId: true,
-			confirmationType: 'generic',
+			confirmationType: 'generic'
 		});
 		Reflect.set(controller, '_currentNarratable', () => ({ kind: 'confirmation', text: 'New detail.', confirmationType: 'generic' }));
 		const staleTextRetried = retry.call(controller, sessionKey);
@@ -3101,72 +3492,86 @@ suite('VoiceSessionController', () => {
 			kind: 'confirmation',
 			text: 'Current detail.',
 			reuseNarrationId: true,
-			confirmationType: 'generic',
+			confirmationType: 'generic'
 		});
 		Reflect.set(controller, '_currentNarratable', () => ({ kind: 'confirmation', text: 'Current detail.', confirmationType: 'generic' }));
 		const matchingRetried = retry.call(controller, sessionKey);
 
-		assert.deepStrictEqual({
-			staleTypeRetried,
-			staleTextRetried,
-			matchingRetried,
-			requests: voiceClientService.requests.map(request => ({
-				narrationId: request.narrationId,
-				text: request.text,
-				confirmationType: request.confirmationType,
-			})),
-			deferredCount: deferred.size,
-		}, {
-			staleTypeRetried: false,
-			staleTextRetried: false,
-			matchingRetried: true,
-			requests: [{
-				narrationId: 'matching',
-				text: 'Current detail.',
-				confirmationType: 'generic',
-			}],
-			deferredCount: 0,
-		});
+		assert.deepStrictEqual(
+			{
+				staleTypeRetried,
+				staleTextRetried,
+				matchingRetried,
+				requests: voiceClientService.requests.map(request => ({
+					narrationId: request.narrationId,
+					text: request.text,
+					confirmationType: request.confirmationType
+				})),
+				deferredCount: deferred.size
+			},
+			{
+				staleTypeRetried: false,
+				staleTextRetried: false,
+				matchingRetried: true,
+				requests: [
+					{
+						narrationId: 'matching',
+						text: 'Current detail.',
+						confirmationType: 'generic'
+					}
+				],
+				deferredCount: 0
+			}
+		);
 	});
 
 	test('auto-approve ignores questionnaire backing tools', () => {
 		const controller = createController(new TestVoiceClientService());
 		const confirmed: ConfirmedReason[] = [];
-		const toolInvocation = new class extends mock<IChatToolInvocation>() {
+		const toolInvocation = new (class extends mock<IChatToolInvocation>() {
 			override readonly kind = 'toolInvocation' as const;
 			override readonly state = observableValue<IChatToolInvocation.State>('toolState', {
 				type: IChatToolInvocation.StateKind.WaitingForConfirmation,
 				parameters: {},
 				confirmationMessages: {
 					title: 'Submit questionnaire?',
-					message: 'Submits the questionnaire answers.',
+					message: 'Submits the questionnaire answers.'
 				},
-				confirm: reason => confirmed.push(reason),
+				confirm: reason => confirmed.push(reason)
 			});
 			override readonly invocationMessage = 'Submit questionnaire';
-		}();
-		const questionnaire = new ChatQuestionCarouselData([{
-			id: 'hidden-question-id',
-			type: 'singleSelect',
-			title: 'Choose an option',
-			options: [{ id: 'hidden-option-id', label: 'Visible option', value: 'hidden-value' }],
-		}], true);
+		})();
+		const questionnaire = new ChatQuestionCarouselData(
+			[
+				{
+					id: 'hidden-question-id',
+					type: 'singleSelect',
+					title: 'Choose an option',
+					options: [{ id: 'hidden-option-id', label: 'Visible option', value: 'hidden-value' }]
+				}
+			],
+			true
+		);
 		const pendingConfirmation = observableValue<{ detail?: string } | undefined>('pending', { detail: 'Needs input' });
 		const modelWithQuestionnaire = {
-			getRequests: () => [{
-				response: {
-					isPendingConfirmation: pendingConfirmation,
-					response: { value: [toolInvocation, questionnaire] },
-				},
-			}],
+			getRequests: () => [
+				{
+					response: {
+						isPendingConfirmation: pendingConfirmation,
+						response: { value: [toolInvocation, questionnaire] }
+					}
+				}
+			]
 		} as unknown as IChatModel;
 		const modelWithTool = {
-			getRequests: () => [{
-				response: {
-					isPendingConfirmation: pendingConfirmation,
-					response: { value: [toolInvocation] },
-				},
-			}],
+			getRequests: () => [
+				{
+					response: {
+						isPendingConfirmation: pendingConfirmation,
+						response: { value: [toolInvocation] }
+					}
+				}
+			]
 		} as unknown as IChatModel;
 		const autoApprovePendingTools = Reflect.get(controller, '_autoApprovePendingTools') as (model: IChatModel) => void;
 
@@ -3189,13 +3594,26 @@ suite('VoiceSessionController', () => {
 			chatService.setModels([pendingResponsePartModel(session.resource, tool)]);
 		};
 		const captured: { delegate?: IVoiceToolDispatchDelegate } = {};
-		const toolDispatchService = new class extends mock<IVoiceToolDispatchService>() {
-			override setDelegate(value: IVoiceToolDispatchDelegate): void { captured.delegate = value; }
-		}();
+		const toolDispatchService = new (class extends mock<IVoiceToolDispatchService>() {
+			override setDelegate(value: IVoiceToolDispatchDelegate): void {
+				captured.delegate = value;
+			}
+		})();
 		const controller = createController(
-			voiceClientService, undefined, undefined, undefined, undefined, undefined,
-			chatService, undefined, new TestAgentSessionsService([session]),
-			undefined, undefined, undefined, undefined, toolDispatchService,
+			voiceClientService,
+			undefined,
+			undefined,
+			undefined,
+			undefined,
+			undefined,
+			chatService,
+			undefined,
+			new TestAgentSessionsService([session]),
+			undefined,
+			undefined,
+			undefined,
+			undefined,
+			toolDispatchService
 		);
 		assert.ok(captured.delegate);
 
@@ -3225,163 +3643,197 @@ suite('VoiceSessionController', () => {
 			{ toolCallId: 'fallback-reject', reason: { type: ToolConfirmKind.Denied, source: 'user' } },
 			{ toolCallId: 'approve-all', reason: { type: ToolConfirmKind.UserAction } },
 			{ toolCallId: 'automatic-sweep', reason: { type: ToolConfirmKind.ConfirmationNotNeeded, reason: 'auto-approve-all' } },
-			{ toolCallId: 'automatic-observer', reason: { type: ToolConfirmKind.ConfirmationNotNeeded, reason: 'auto-approve-all' } },
+			{ toolCallId: 'automatic-observer', reason: { type: ToolConfirmKind.ConfirmationNotNeeded, reason: 'auto-approve-all' } }
 		]);
 	});
 
 	test('handles freeform and defers empty questionnaire data', () => {
 		const controller = createController(new TestVoiceClientService());
 		const getAgentStateInfo = Reflect.get(controller, '_getAgentStateInfo') as (model: IChatModel) => { state: string; detail?: string };
-		const freeform = new ChatQuestionCarouselData([{
-			id: 'internal_name_key',
-			type: 'text',
-			title: 'internal_name_key',
-			message: 'What should we call the Mars explorer?',
-		}], false);
+		const freeform = new ChatQuestionCarouselData(
+			[
+				{
+					id: 'internal_name_key',
+					type: 'text',
+					title: 'internal_name_key',
+					message: 'What should we call the Mars explorer?'
+				}
+			],
+			false
+		);
 		const missing = new ChatQuestionCarouselData([], true, 'hidden_resolve_id');
-		const internalTitleOnly = new ChatQuestionCarouselData([{
-			id: 'internal_prompt_key',
-			type: 'text',
-			title: 'internal_prompt_key',
-		}], true);
-		const noCustomOption = new ChatQuestionCarouselData([{
-			id: 'navigation',
-			type: 'singleSelect',
-			title: 'Navigation',
-			message: 'Choose a navigation mode.',
-			options: [{ id: 'guided', label: 'Guided route', value: 'guided' }],
-			allowFreeformInput: false,
-		}], true);
+		const internalTitleOnly = new ChatQuestionCarouselData(
+			[
+				{
+					id: 'internal_prompt_key',
+					type: 'text',
+					title: 'internal_prompt_key'
+				}
+			],
+			true
+		);
+		const noCustomOption = new ChatQuestionCarouselData(
+			[
+				{
+					id: 'navigation',
+					type: 'singleSelect',
+					title: 'Navigation',
+					message: 'Choose a navigation mode.',
+					options: [{ id: 'guided', label: 'Guided route', value: 'guided' }],
+					allowFreeformInput: false
+				}
+			],
+			true
+		);
 
-		assert.deepStrictEqual([
-			getAgentStateInfo.call(controller, pendingResponsePartModel(URI.parse('chat-session:/freeform'), freeform, undefined, false)),
-			getAgentStateInfo.call(controller, pendingResponsePartModel(URI.parse('chat-session:/missing'), missing, undefined, false)),
-			getAgentStateInfo.call(controller, pendingResponsePartModel(URI.parse('chat-session:/internal-title'), internalTitleOnly, undefined, false)),
-			getAgentStateInfo.call(controller, pendingResponsePartModel(URI.parse('chat-session:/no-custom'), noCustomOption, undefined, false)),
-		], [
-			{
-				state: 'waiting_for_confirmation',
-				confirmation_type: 'questionnaire',
-				detail: [
-					'questionnaire: 1 question',
-					'1. What should we call the Mars explorer?',
-					'response: enter a free-form answer in GitHub Copilot',
-					'The questionnaire is open in GitHub Copilot.',
-				].join('\n'),
-			},
-			{
-				state: 'waiting_for_confirmation',
-				confirmation_type: 'questionnaire'
-			},
-			{
-				state: 'waiting_for_confirmation',
-				confirmation_type: 'questionnaire',
-				detail: [
-					'questionnaire: 1 question',
-					'1. I need your input in the open questionnaire.',
-					'response: enter a free-form answer in GitHub Copilot',
-					'The questionnaire is open in GitHub Copilot.',
-				].join('\n'),
-			},
-			{
-				state: 'waiting_for_confirmation',
-				confirmation_type: 'questionnaire',
-				detail: [
-					'questionnaire: 1 question',
-					'1. Choose a navigation mode.',
-					'options: Guided route',
-					'The questionnaire is open in GitHub Copilot.',
-				].join('\n'),
-			},
-		]);
+		assert.deepStrictEqual(
+			[
+				getAgentStateInfo.call(controller, pendingResponsePartModel(URI.parse('chat-session:/freeform'), freeform, undefined, false)),
+				getAgentStateInfo.call(controller, pendingResponsePartModel(URI.parse('chat-session:/missing'), missing, undefined, false)),
+				getAgentStateInfo.call(controller, pendingResponsePartModel(URI.parse('chat-session:/internal-title'), internalTitleOnly, undefined, false)),
+				getAgentStateInfo.call(controller, pendingResponsePartModel(URI.parse('chat-session:/no-custom'), noCustomOption, undefined, false))
+			],
+			[
+				{
+					state: 'waiting_for_confirmation',
+					confirmation_type: 'questionnaire',
+					detail: [
+						'questionnaire: 1 question',
+						'1. What should we call the Mars explorer?',
+						'response: enter a free-form answer in GitHub Copilot',
+						'The questionnaire is open in GitHub Copilot.'
+					].join('\n')
+				},
+				{
+					state: 'waiting_for_confirmation',
+					confirmation_type: 'questionnaire'
+				},
+				{
+					state: 'waiting_for_confirmation',
+					confirmation_type: 'questionnaire',
+					detail: [
+						'questionnaire: 1 question',
+						'1. I need your input in the open questionnaire.',
+						'response: enter a free-form answer in GitHub Copilot',
+						'The questionnaire is open in GitHub Copilot.'
+					].join('\n')
+				},
+				{
+					state: 'waiting_for_confirmation',
+					confirmation_type: 'questionnaire',
+					detail: [
+						'questionnaire: 1 question',
+						'1. Choose a navigation mode.',
+						'options: Guided route',
+						'The questionnaire is open in GitHub Copilot.'
+					].join('\n')
+				}
+			]
+		);
 	});
 
 	test('bounds questionnaire questions and options with omission counts', () => {
 		const controller = createController(new TestVoiceClientService());
 		const getAgentStateInfo = Reflect.get(controller, '_getAgentStateInfo') as (model: IChatModel) => { detail?: string };
-		const carousel = new ChatQuestionCarouselData(Array.from({ length: 8 }, (_, questionIndex) => ({
-			id: `internal_question_${questionIndex}`,
-			type: 'singleSelect' as const,
-			title: `Internal question ${questionIndex}`,
-			message: `Visible question ${questionIndex + 1}?`,
-			options: Array.from({ length: 8 }, (_, optionIndex) => ({
-				id: `internal_option_${questionIndex}_${optionIndex}`,
-				label: `Visible option ${optionIndex + 1}`,
-				value: `hidden_value_${optionIndex}`,
+		const carousel = new ChatQuestionCarouselData(
+			Array.from({ length: 8 }, (_, questionIndex) => ({
+				id: `internal_question_${questionIndex}`,
+				type: 'singleSelect' as const,
+				title: `Internal question ${questionIndex}`,
+				message: `Visible question ${questionIndex + 1}?`,
+				options: Array.from({ length: 8 }, (_, optionIndex) => ({
+					id: `internal_option_${questionIndex}_${optionIndex}`,
+					label: `Visible option ${optionIndex + 1}`,
+					value: `hidden_value_${optionIndex}`
+				}))
 			})),
-		})), true);
+			true
+		);
 		const detail = getAgentStateInfo.call(controller, pendingResponsePartModel(URI.parse('chat-session:/bounded'), carousel)).detail ?? '';
 
-		assert.deepStrictEqual({
-			withinLimit: detail.length <= 2_400,
-			includesOptionOmission: detail.includes('3 more options'),
-			includesQuestionOmission: detail.includes('2 more questions are open in GitHub Copilot.'),
-			containsInternalIds: detail.includes('internal_question_') || detail.includes('internal_option_') || detail.includes('hidden_value_'),
-		}, {
-			withinLimit: true,
-			includesOptionOmission: true,
-			includesQuestionOmission: true,
-			containsInternalIds: false,
-		});
+		assert.deepStrictEqual(
+			{
+				withinLimit: detail.length <= 2_400,
+				includesOptionOmission: detail.includes('3 more options'),
+				includesQuestionOmission: detail.includes('2 more questions are open in GitHub Copilot.'),
+				containsInternalIds: detail.includes('internal_question_') || detail.includes('internal_option_') || detail.includes('hidden_value_')
+			},
+			{
+				withinLimit: true,
+				includesOptionOmission: true,
+				includesQuestionOmission: true,
+				containsInternalIds: false
+			}
+		);
 	});
 
 	test('distinguishes plan, elicitation, and tool approval using visible text', () => {
 		const controller = createController(new TestVoiceClientService());
 		const getAgentStateInfo = Reflect.get(controller, '_getAgentStateInfo') as (model: IChatModel) => { state: string; detail?: string };
-		const plan = new ChatPlanReviewData('Review the Mars implementation plan', '# Hidden plan body', [
-			{ id: 'internal_implement', label: 'Implement Plan', description: 'Start making the changes' },
-			{ id: 'internal_autopilot', label: 'Continue in Autopilot', description: 'Proceed automatically' },
-		], true, undefined, 'internal_plan_resolve_id');
+		const plan = new ChatPlanReviewData(
+			'Review the Mars implementation plan',
+			'# Hidden plan body',
+			[
+				{ id: 'internal_implement', label: 'Implement Plan', description: 'Start making the changes' },
+				{ id: 'internal_autopilot', label: 'Continue in Autopilot', description: 'Proceed automatically' }
+			],
+			true,
+			undefined,
+			'internal_plan_resolve_id'
+		);
 		const elicitation = new ChatElicitationRequestPart(
 			new MarkdownString('Choose a deployment target'),
 			'Select where GitHub Copilot should deploy the preview.',
 			'Your choice is required before continuing.',
 			'Continue',
 			'Cancel',
-			async () => ElicitationState.Accepted,
+			async () => ElicitationState.Accepted
 		);
 		const confirmation: IChatConfirmation = {
 			kind: 'confirmation',
 			title: 'Install recommended extensions?',
 			message: new MarkdownString('This installs the extensions shown in the open approval.'),
 			buttons: ['Install', 'Cancel'],
-			data: { hiddenInternalId: 'extension_install' },
+			data: { hiddenInternalId: 'extension_install' }
 		};
 
-		assert.deepStrictEqual([
-			getAgentStateInfo.call(controller, pendingResponsePartModel(URI.parse('chat-session:/plan'), plan)),
-			getAgentStateInfo.call(controller, pendingResponsePartModel(URI.parse('chat-session:/elicitation'), elicitation)),
-			getAgentStateInfo.call(controller, pendingResponsePartModel(URI.parse('chat-session:/confirmation'), confirmation)),
-		], [
-			{
-				state: 'waiting_for_confirmation',
-				confirmation_type: 'plan',
-				detail: [
-					'plan approval: Review the Mars implementation plan',
-					'choices: Implement Plan - Start making the changes; Continue in Autopilot - Proceed automatically',
-					'The plan is open in GitHub Copilot.',
-				].join('\n'),
-			},
-			{
-				state: 'waiting_for_confirmation',
-				confirmation_type: 'elicitation',
-				detail: [
-					'input request: Choose a deployment target',
-					'Your choice is required before continuing.',
-					'Select where GitHub Copilot should deploy the preview.',
-					'choices: Continue; Cancel',
-				].join('\n'),
-			},
-			{
-				state: 'waiting_for_confirmation',
-				confirmation_type: 'generic',
-				detail: [
-					'confirmation: Install recommended extensions?',
-					'This installs the extensions shown in the open approval.',
-					'choices: Install; Cancel',
-				].join('\n'),
-			},
-		]);
+		assert.deepStrictEqual(
+			[
+				getAgentStateInfo.call(controller, pendingResponsePartModel(URI.parse('chat-session:/plan'), plan)),
+				getAgentStateInfo.call(controller, pendingResponsePartModel(URI.parse('chat-session:/elicitation'), elicitation)),
+				getAgentStateInfo.call(controller, pendingResponsePartModel(URI.parse('chat-session:/confirmation'), confirmation))
+			],
+			[
+				{
+					state: 'waiting_for_confirmation',
+					confirmation_type: 'plan',
+					detail: [
+						'plan approval: Review the Mars implementation plan',
+						'choices: Implement Plan - Start making the changes; Continue in Autopilot - Proceed automatically',
+						'The plan is open in GitHub Copilot.'
+					].join('\n')
+				},
+				{
+					state: 'waiting_for_confirmation',
+					confirmation_type: 'elicitation',
+					detail: [
+						'input request: Choose a deployment target',
+						'Your choice is required before continuing.',
+						'Select where GitHub Copilot should deploy the preview.',
+						'choices: Continue; Cancel'
+					].join('\n')
+				},
+				{
+					state: 'waiting_for_confirmation',
+					confirmation_type: 'generic',
+					detail: [
+						'confirmation: Install recommended extensions?',
+						'This installs the extensions shown in the open approval.',
+						'choices: Install; Cancel'
+					].join('\n')
+				}
+			]
+		);
 	});
 
 	test('uses visible tool confirmation messages instead of hidden parameters', () => {
@@ -3391,35 +3843,35 @@ suite('VoiceSessionController', () => {
 			type: IChatToolInvocation.StateKind.WaitingForConfirmation,
 			parameters: {
 				command: 'hidden-internal-command',
-				explanation: 'hidden-internal-explanation',
+				explanation: 'hidden-internal-explanation'
 			},
 			confirmationMessages: {
 				title: new MarkdownString('Run the workspace build?'),
-				message: 'This runs the build task shown in the approval.',
+				message: 'This runs the build task shown in the approval.'
 			},
-			confirm: () => { },
+			confirm: () => {}
 		});
-		const toolInvocation = new class extends mock<IChatToolInvocation>() {
+		const toolInvocation = new (class extends mock<IChatToolInvocation>() {
 			override readonly kind = 'toolInvocation' as const;
 			override readonly state = toolState;
 			override readonly invocationMessage = 'Run the workspace build';
-		}();
+		})();
 		const stateInfo = getAgentStateInfo.call(controller, pendingResponsePartModel(URI.parse('chat-session:/tool'), toolInvocation));
 
-		assert.deepStrictEqual({
-			stateInfo,
-			containsHiddenParameters: stateInfo.detail?.includes('hidden-internal'),
-		}, {
-			stateInfo: {
-				state: 'waiting_for_confirmation',
-				confirmation_type: 'tool',
-				detail: [
-					'tool approval: Run the workspace build?',
-					'This runs the build task shown in the approval.',
-				].join('\n'),
+		assert.deepStrictEqual(
+			{
+				stateInfo,
+				containsHiddenParameters: stateInfo.detail?.includes('hidden-internal')
 			},
-			containsHiddenParameters: false,
-		});
+			{
+				stateInfo: {
+					state: 'waiting_for_confirmation',
+					confirmation_type: 'tool',
+					detail: ['tool approval: Run the workspace build?', 'This runs the build task shown in the approval.'].join('\n')
+				},
+				containsHiddenParameters: false
+			}
+		);
 	});
 
 	test('narrates authentication using the visible server name without hidden server metadata', () => {
@@ -3433,33 +3885,38 @@ suite('VoiceSessionController', () => {
 			server: {
 				id: 'hidden-server-id',
 				name: 'Mars Data MCP',
-				resource: 'hidden-server-resource',
+				resource: 'hidden-server-resource'
 			},
-			cancel: () => { },
+			cancel: () => {}
 		});
-		const toolInvocation = new class extends mock<IChatToolInvocation>() {
+		const toolInvocation = new (class extends mock<IChatToolInvocation>() {
 			override readonly kind = 'toolInvocation' as const;
 			override readonly state = authenticationState;
 			override readonly invocationMessage = 'Authenticate the Mars data server';
-		}();
-		const stateInfo = getAgentStateInfo.call(controller, pendingResponsePartModel(URI.parse('chat-session:/authentication'), toolInvocation, 'Authenticate Mars Data MCP to continue...'));
+		})();
+		const stateInfo = getAgentStateInfo.call(
+			controller,
+			pendingResponsePartModel(URI.parse('chat-session:/authentication'), toolInvocation, 'Authenticate Mars Data MCP to continue...')
+		);
 
-		assert.deepStrictEqual({
-			stateInfo,
-			containsHiddenMetadata: ['hidden-server-id', 'hidden-server-resource', 'secret-internal-value']
-				.some(value => stateInfo.detail?.includes(value)),
-		}, {
-			stateInfo: {
-				state: 'waiting_for_confirmation',
-				confirmation_type: 'generic',
-				detail: [
-					'authentication request: MCP authentication required',
-					'The MCP server Mars Data MCP requires authentication to continue this tool call.',
-					'choices: Authenticate; Cancel',
-				].join('\n'),
+		assert.deepStrictEqual(
+			{
+				stateInfo,
+				containsHiddenMetadata: ['hidden-server-id', 'hidden-server-resource', 'secret-internal-value'].some(value => stateInfo.detail?.includes(value))
 			},
-			containsHiddenMetadata: false,
-		});
+			{
+				stateInfo: {
+					state: 'waiting_for_confirmation',
+					confirmation_type: 'generic',
+					detail: [
+						'authentication request: MCP authentication required',
+						'The MCP server Mars Data MCP requires authentication to continue this tool call.',
+						'choices: Authenticate; Cancel'
+					].join('\n')
+				},
+				containsHiddenMetadata: false
+			}
+		);
 	});
 
 	test('does not watch progress when agent progress is not enabled', () => {
@@ -3470,7 +3927,7 @@ suite('VoiceSessionController', () => {
 			undefined,
 			undefined,
 			undefined,
-			new TestConfigurationService({ 'agents.voice.handsFree': false }),
+			new TestConfigurationService({ 'agents.voice.handsFree': false })
 		);
 		const sessionResource = URI.parse('chat-session:/disabled-progress');
 		const { changeEmitter, parts, response } = createVoiceProgressResponse('response-disabled');
@@ -3496,7 +3953,7 @@ suite('VoiceSessionController', () => {
 			undefined,
 			undefined,
 			new TestConfigurationService({ 'agents.voice.handsFree': false }),
-			disabledChatService,
+			disabledChatService
 		);
 		const enabledChatService = new TestChatService();
 		const enabledController = createController(
@@ -3506,41 +3963,51 @@ suite('VoiceSessionController', () => {
 			undefined,
 			undefined,
 			new TestConfigurationService({ 'agents.voice.handsFree': false, [VOICE_AGENT_PROGRESS_SETTING]: true }),
-			enabledChatService,
+			enabledChatService
 		);
 		const sendVoiceRequest = Reflect.get(disabledController, '_sendVoiceRequest') as (resource: URI, text: string) => Promise<ChatSendResult | undefined>;
 
 		await sendVoiceRequest.call(disabledController, URI.parse('chat-session:/disabled'), 'Check the code.');
 		await sendVoiceRequest.call(enabledController, URI.parse('chat-session:/enabled'), 'Check the code.');
 
-		assert.deepStrictEqual({
-			disabled: disabledChatService.sendRequestOptions[0]?.isVoiceModeInput,
-			enabled: enabledChatService.sendRequestOptions[0]?.isVoiceModeInput,
-		}, {
-			disabled: false,
-			enabled: true,
-		});
+		assert.deepStrictEqual(
+			{
+				disabled: disabledChatService.sendRequestOptions[0]?.isVoiceModeInput,
+				enabled: enabledChatService.sendRequestOptions[0]?.isVoiceModeInput
+			},
+			{
+				disabled: false,
+				enabled: true
+			}
+		);
 	});
 
 	for (const inProgress of [false, true]) {
 		test(`direct voice requests ${inProgress ? 'steer ongoing work' : 'send normally when idle'}`, async () => {
-			const chatService = new class extends TestChatService {
+			const chatService = new (class extends TestChatService {
 				override getSession(): IChatModel {
 					return upcastPartial<IChatModel>({
-						requestInProgress: observableValue('requestInProgress', inProgress),
+						requestInProgress: observableValue('requestInProgress', inProgress)
 					});
 				}
-			}();
+			})();
 			const controller = createController(
-				new TestVoiceClientService(), undefined, undefined, undefined, undefined,
-				new TestConfigurationService({ 'agents.voice.handsFree': false }), chatService,
+				new TestVoiceClientService(),
+				undefined,
+				undefined,
+				undefined,
+				undefined,
+				new TestConfigurationService({ 'agents.voice.handsFree': false }),
+				chatService
 			);
 			const sendVoiceRequest = Reflect.get(controller, '_sendVoiceRequest') as (resource: URI, text: string) => Promise<ChatSendResult | undefined>;
 			await sendVoiceRequest.call(controller, URI.parse('chat-session:/target'), 'Use TypeScript instead.');
-			assert.deepStrictEqual(chatService.sendRequestOptions, [{
-				isVoiceModeInput: false,
-				...(inProgress ? { queue: ChatRequestQueueKind.Steering } : {}),
-			}]);
+			assert.deepStrictEqual(chatService.sendRequestOptions, [
+				{
+					isVoiceModeInput: false,
+					...(inProgress ? { queue: ChatRequestQueueKind.Steering } : {})
+				}
+			]);
 		});
 	}
 
@@ -3581,22 +4048,25 @@ suite('VoiceSessionController', () => {
 		assert.strictEqual(voiceClientService.requests.length, 1);
 		clock.tick(1);
 
-		assert.deepStrictEqual(voiceClientService.requests.map(request => ({
-			kind: request.kind,
-			text: request.text,
-			checkpoint: request.checkpoint,
-		})), [
-			{
-				kind: 'checkpoint',
-				text: 'Validating the changes.',
-				checkpoint: { requestId: 'request-response-1', checkpointId: 'validating', sequence: 1 },
-			},
-			{
-				kind: 'checkpoint',
-				text: 'Trying a different approach.',
-				checkpoint: { requestId: 'request-response-1', checkpointId: 'recovering', sequence: 2 },
-			},
-		]);
+		assert.deepStrictEqual(
+			voiceClientService.requests.map(request => ({
+				kind: request.kind,
+				text: request.text,
+				checkpoint: request.checkpoint
+			})),
+			[
+				{
+					kind: 'checkpoint',
+					text: 'Validating the changes.',
+					checkpoint: { requestId: 'request-response-1', checkpointId: 'validating', sequence: 1 }
+				},
+				{
+					kind: 'checkpoint',
+					text: 'Trying a different approach.',
+					checkpoint: { requestId: 'request-response-1', checkpointId: 'recovering', sequence: 2 }
+				}
+			]
+		);
 	});
 
 	test('sends the first semantic checkpoint after five seconds without prior speech', () => {
@@ -3616,11 +4086,16 @@ suite('VoiceSessionController', () => {
 		assert.strictEqual(voiceClientService.requests.length, 0);
 		clock.tick(1);
 
-		assert.deepStrictEqual(voiceClientService.requests.map(request => request.checkpoint), [{
-			requestId: 'request-response-initial-delay',
-			checkpointId: 'editing',
-			sequence: 1,
-		}]);
+		assert.deepStrictEqual(
+			voiceClientService.requests.map(request => request.checkpoint),
+			[
+				{
+					requestId: 'request-response-initial-delay',
+					checkpointId: 'editing',
+					sequence: 1
+				}
+			]
+		);
 	});
 
 	test('schedules all five semantic stages once at the existing cadence', () => {
@@ -3644,17 +4119,20 @@ suite('VoiceSessionController', () => {
 		changeEmitter.fire({ reason: 'other' });
 		clock.tick(10_000);
 
-		assert.deepStrictEqual(voiceClientService.requests.map(request => ({
-			text: request.text,
-			checkpoint: request.checkpoint,
-		})), stages.map((stage, index) => ({
-			text: `${stage} update`,
-			checkpoint: {
-				requestId: 'request-response-five-stages',
-				checkpointId: stage,
-				sequence: index + 1,
-			},
-		})));
+		assert.deepStrictEqual(
+			voiceClientService.requests.map(request => ({
+				text: request.text,
+				checkpoint: request.checkpoint
+			})),
+			stages.map((stage, index) => ({
+				text: `${stage} update`,
+				checkpoint: {
+					requestId: 'request-response-five-stages',
+					checkpointId: stage,
+					sequence: index + 1
+				}
+			}))
+		);
 	});
 
 	test('final response cancels pending voice progress', () => {
@@ -3664,7 +4142,13 @@ suite('VoiceSessionController', () => {
 		const { changeEmitter, parts, response } = createVoiceProgressResponse('response-final');
 		const isConnected = Reflect.get(controller, '_isConnected') as { set(value: boolean, tx: undefined): void };
 		const watchVoiceProgress = Reflect.get(controller, '_watchVoiceProgress') as (resource: URI, response: IChatResponseModel) => void;
-		const handleStateChange = Reflect.get(controller, '_handleNarratableStateChange') as (sessionId: string, state: string, detail: string | undefined, summary: string | undefined, shown: string) => void;
+		const handleStateChange = Reflect.get(controller, '_handleNarratableStateChange') as (
+			sessionId: string,
+			state: string,
+			detail: string | undefined,
+			summary: string | undefined,
+			shown: string
+		) => void;
 
 		isConnected.set(true, undefined);
 		controller.setActiveSessionShown(sessionResource);
@@ -3674,7 +4158,10 @@ suite('VoiceSessionController', () => {
 		handleStateChange.call(controller, sessionResource.toString(), 'idle', undefined, 'Finished successfully.', sessionResource.toString());
 		clock.tick(5_000);
 
-		assert.deepStrictEqual(voiceClientService.requests.map(request => request.kind), ['response']);
+		assert.deepStrictEqual(
+			voiceClientService.requests.map(request => request.kind),
+			['response']
+		);
 	});
 
 	test('confirmation cancels pending voice progress', () => {
@@ -3684,17 +4171,33 @@ suite('VoiceSessionController', () => {
 		const { changeEmitter, parts, response } = createVoiceProgressResponse('response-confirmation');
 		const isConnected = Reflect.get(controller, '_isConnected') as { set(value: boolean, tx: undefined): void };
 		const watchVoiceProgress = Reflect.get(controller, '_watchVoiceProgress') as (resource: URI, response: IChatResponseModel) => void;
-		const handleStateChange = Reflect.get(controller, '_handleNarratableStateChange') as (sessionId: string, state: string, detail: string | undefined, summary: string | undefined, shown: string) => void;
+		const handleStateChange = Reflect.get(controller, '_handleNarratableStateChange') as (
+			sessionId: string,
+			state: string,
+			detail: string | undefined,
+			summary: string | undefined,
+			shown: string
+		) => void;
 
 		isConnected.set(true, undefined);
 		controller.setActiveSessionShown(sessionResource);
 		watchVoiceProgress.call(controller, sessionResource, response);
 		parts.push({ kind: 'voiceProgress', id: 'validating', value: 'Validating the changes.' });
 		changeEmitter.fire({ reason: 'other' });
-		handleStateChange.call(controller, sessionResource.toString(), 'waiting_for_confirmation', 'Approve the command.', undefined, sessionResource.toString());
+		handleStateChange.call(
+			controller,
+			sessionResource.toString(),
+			'waiting_for_confirmation',
+			'Approve the command.',
+			undefined,
+			sessionResource.toString()
+		);
 		clock.tick(5_000);
 
-		assert.deepStrictEqual(voiceClientService.requests.map(request => request.kind), ['confirmation']);
+		assert.deepStrictEqual(
+			voiceClientService.requests.map(request => request.kind),
+			['confirmation']
+		);
 	});
 
 	test('narrates resident questions and approvals when transition detail is absent or blank', async () => {
@@ -3705,18 +4208,34 @@ suite('VoiceSessionController', () => {
 				const chatService = new ControllableChatService();
 				const sessionResource = URI.parse(`chat-session:/empty-detail-${kind}-${outcomes.length}`);
 				const sessions = new TestAgentSessionsService([agentSessionEntry(sessionResource.toString(), 'Chat', AgentSessionStatus.InProgress)]);
-				const controller = createController(voiceClientService, undefined, undefined, undefined, undefined, undefined, chatService, undefined, sessions);
+				const controller = createController(
+					voiceClientService,
+					undefined,
+					undefined,
+					undefined,
+					undefined,
+					undefined,
+					chatService,
+					undefined,
+					sessions
+				);
 				await connectVoice(controller, voiceClientService);
 				controller.setActiveSessionShown(sessionResource);
-				const part = kind === 'question'
-					? new ChatQuestionCarouselData([{
-						id: 'region',
-						type: 'singleSelect',
-						title: 'Which region?',
-						options: [{ id: 'west', label: 'West', value: 'westus' }],
-						allowFreeformInput: false,
-					}], false)
-					: waitingTerminalTool('empty-detail-tool', 'npm run build');
+				const part =
+					kind === 'question'
+						? new ChatQuestionCarouselData(
+								[
+									{
+										id: 'region',
+										type: 'singleSelect',
+										title: 'Which region?',
+										options: [{ id: 'west', label: 'West', value: 'westus' }],
+										allowFreeformInput: false
+									}
+								],
+								false
+							)
+						: waitingTerminalTool('empty-detail-tool', 'npm run build');
 				const model = pendingResponsePartModel(sessionResource, part, detail ?? '');
 				chatService.setModels([model]);
 
@@ -3724,15 +4243,21 @@ suite('VoiceSessionController', () => {
 				const pending = peekPendingId('req-1', part);
 				outcomes.push({
 					kind: voiceClientService.requests[0]?.kind,
-					textIncludesPrompt: voiceClientService.requests[0]?.text.includes(kind === 'question' ? 'Which region? Options: 1, West.' : 'tool approval: Run zsh command?') === true,
-					exactPending: !!pending && voiceClientService.requests[0]?.pendingId === pending,
+					textIncludesPrompt:
+						voiceClientService.requests[0]?.text.includes(
+							kind === 'question' ? 'Which region? Options: 1, West.' : 'tool approval: Run zsh command?'
+						) === true,
+					exactPending: !!pending && voiceClientService.requests[0]?.pendingId === pending
 				});
 			}
 		}
-		assert.deepStrictEqual(outcomes, Array.from({ length: 3 }, () => [
-			{ kind: 'question', textIncludesPrompt: true, exactPending: true },
-			{ kind: 'confirmation', textIncludesPrompt: true, exactPending: true },
-		]).flat());
+		assert.deepStrictEqual(
+			outcomes,
+			Array.from({ length: 3 }, () => [
+				{ kind: 'question', textIncludesPrompt: true, exactPending: true },
+				{ kind: 'confirmation', textIncludesPrompt: true, exactPending: true }
+			]).flat()
+		);
 	});
 
 	test('empty transition detail neither invents an approval nor narrates another bound session', async () => {
@@ -3740,7 +4265,17 @@ suite('VoiceSessionController', () => {
 		const chatService = new ControllableChatService();
 		const shown = URI.parse('chat-session:/empty-detail-shown');
 		const session = agentSessionEntry(shown.toString(), 'Chat', AgentSessionStatus.InProgress);
-		const controller = createController(voiceClientService, undefined, undefined, undefined, undefined, undefined, chatService, undefined, new TestAgentSessionsService([session]));
+		const controller = createController(
+			voiceClientService,
+			undefined,
+			undefined,
+			undefined,
+			undefined,
+			undefined,
+			chatService,
+			undefined,
+			new TestAgentSessionsService([session])
+		);
 		await connectVoice(controller, voiceClientService);
 		controller.setActiveSessionShown(shown);
 		session.status = AgentSessionStatus.NeedsInput;
@@ -3790,11 +4325,16 @@ suite('VoiceSessionController', () => {
 		assert.strictEqual(voiceClientService.requests.length, 0);
 		isConnected.set(true, undefined);
 
-		assert.deepStrictEqual(voiceClientService.requests.map(request => request.checkpoint), [{
-			requestId: 'request-response-reconnect',
-			checkpointId: 'editing',
-			sequence: 1,
-		}]);
+		assert.deepStrictEqual(
+			voiceClientService.requests.map(request => request.checkpoint),
+			[
+				{
+					requestId: 'request-response-reconnect',
+					checkpointId: 'editing',
+					sequence: 1
+				}
+			]
+		);
 	});
 
 	test('a new voice request cancels only the shown session checkpoint', () => {
@@ -3819,7 +4359,10 @@ suite('VoiceSessionController', () => {
 		controller.setActiveSessionShown(backgroundSession);
 		clock.tick(5_000);
 
-		assert.deepStrictEqual(voiceClientService.requests.map(request => request.checkpoint?.requestId), ['request-response-background']);
+		assert.deepStrictEqual(
+			voiceClientService.requests.map(request => request.checkpoint?.requestId),
+			['request-response-background']
+		);
 	});
 
 	test('barge-in and a new explicit voice request cancel pending voice progress', () => {
@@ -3853,13 +4396,16 @@ suite('VoiceSessionController', () => {
 		pttController.pttDown('explicit');
 		clock.tick(5_000);
 
-		assert.deepStrictEqual({
-			bargeRequests: bargeVoiceClient.requests,
-			pttRequests: pttVoiceClient.requests,
-		}, {
-			bargeRequests: [],
-			pttRequests: [],
-		});
+		assert.deepStrictEqual(
+			{
+				bargeRequests: bargeVoiceClient.requests,
+				pttRequests: pttVoiceClient.requests
+			},
+			{
+				bargeRequests: [],
+				pttRequests: []
+			}
+		);
 	});
 
 	test('busy, invalid, and legacy suppressed checkpoints are never retried', () => {
@@ -3869,7 +4415,13 @@ suite('VoiceSessionController', () => {
 			const voiceClientService = new TestVoiceClientService();
 			const controller = createController(voiceClientService);
 			const sessionId = `chat-session:/${disposition}`;
-			const narrate = Reflect.get(controller, '_narrate') as (sessionId: string, kind: VoiceNarrationKind, text: string, reuseId?: string, checkpoint?: IVoiceCheckpointNarrationMetadata) => boolean;
+			const narrate = Reflect.get(controller, '_narrate') as (
+				sessionId: string,
+				kind: VoiceNarrationKind,
+				text: string,
+				reuseId?: string,
+				checkpoint?: IVoiceCheckpointNarrationMetadata
+			) => boolean;
 			const handleAck = Reflect.get(controller, '_handleNarrationAck') as (event: IVoiceNarrationAck) => void;
 			const retryDeferred = Reflect.get(controller, '_retryDeferredNarration') as (sessionKey: string, narrationId?: string) => boolean;
 			const sessionKey = (Reflect.get(controller, '_sessionKey') as (sessionId: string) => string).call(controller, sessionId);
@@ -3877,13 +4429,13 @@ suite('VoiceSessionController', () => {
 			narrate.call(controller, sessionId, 'checkpoint', 'Updating the code.', undefined, {
 				requestId: `request-${disposition}`,
 				checkpointId: 'editing',
-				sequence: 1,
+				sequence: 1
 			});
 			const request = voiceClientService.requests[0];
 			handleAck.call(controller, {
 				narrationId: request.narrationId,
 				codingSessionId: sessionId,
-				disposition,
+				disposition
 			});
 			results.push(retryDeferred.call(controller, sessionKey, request.narrationId));
 		}
@@ -3896,19 +4448,27 @@ suite('VoiceSessionController', () => {
 			disposition: IVoiceNarrationAck['disposition'];
 			reason?: string;
 		}[] = [
-				{ disposition: 'invalid', reason: 'stale_pending' },
-				{ disposition: 'invalid' },
-				{ disposition: 'invalid', reason: '' },
-				{ disposition: 'invalid', reason: 'backend details that must not be logged' },
-				{ disposition: 'accepted', reason: 'stale_pending' },
-				{ disposition: 'busy', reason: 'speaking' },
-			];
+			{ disposition: 'invalid', reason: 'stale_pending' },
+			{ disposition: 'invalid' },
+			{ disposition: 'invalid', reason: '' },
+			{ disposition: 'invalid', reason: 'backend details that must not be logged' },
+			{ disposition: 'accepted', reason: 'stale_pending' },
+			{ disposition: 'busy', reason: 'speaking' }
+		];
 		const events = cases.map(({ disposition, reason }, index) => {
 			const voiceClientService = new TestVoiceClientService();
 			const telemetryService = new TestTelemetryService();
 			const controller = createController(voiceClientService, undefined, undefined, telemetryService);
 			const sessionId = `chat-session:/confirmation-ack-${index}`;
-			const narrate = Reflect.get(controller, '_narrate') as (sessionId: string, kind: VoiceNarrationKind, text: string, reuseId?: string, checkpoint?: IVoiceCheckpointNarrationMetadata, confirmationType?: VoiceConfirmationType, pending?: { pendingId: string }) => boolean;
+			const narrate = Reflect.get(controller, '_narrate') as (
+				sessionId: string,
+				kind: VoiceNarrationKind,
+				text: string,
+				reuseId?: string,
+				checkpoint?: IVoiceCheckpointNarrationMetadata,
+				confirmationType?: VoiceConfirmationType,
+				pending?: { pendingId: string }
+			) => boolean;
 			const handleAck = Reflect.get(controller, '_handleNarrationAck') as (event: IVoiceNarrationAck) => void;
 
 			narrate.call(controller, sessionId, 'confirmation', 'Allow this command?', undefined, undefined, 'tool', { pendingId: `pending-${index}` });
@@ -3916,7 +4476,7 @@ suite('VoiceSessionController', () => {
 				narrationId: voiceClientService.requests[0].narrationId,
 				codingSessionId: sessionId,
 				disposition,
-				reason,
+				reason
 			});
 			return telemetryService.events;
 		});
@@ -3927,7 +4487,7 @@ suite('VoiceSessionController', () => {
 			[{ name: 'voiceNarrationDropped', data: { kind: 'confirmation', reason: 'invalid', rejectionReason: 'unknown' } }],
 			[{ name: 'voiceNarrationDropped', data: { kind: 'confirmation', reason: 'invalid', rejectionReason: 'unknown' } }],
 			[],
-			[{ name: 'voiceNarrationDeferred', data: { kind: 'confirmation', reason: 'busy' } }],
+			[{ name: 'voiceNarrationDeferred', data: { kind: 'confirmation', reason: 'busy' } }]
 		]);
 	});
 
@@ -3936,14 +4496,20 @@ suite('VoiceSessionController', () => {
 		const ttsPlaybackService = new TestTtsPlaybackService();
 		const controller = createController(voiceClientService, ttsPlaybackService);
 		const sessionId = 'chat-session:/checkpoint-final';
-		const narrate = Reflect.get(controller, '_narrate') as (sessionId: string, kind: VoiceNarrationKind, text: string, reuseId?: string, checkpoint?: IVoiceCheckpointNarrationMetadata) => boolean;
+		const narrate = Reflect.get(controller, '_narrate') as (
+			sessionId: string,
+			kind: VoiceNarrationKind,
+			text: string,
+			reuseId?: string,
+			checkpoint?: IVoiceCheckpointNarrationMetadata
+		) => boolean;
 		await controller.connect(mainWindow);
 		controller.setActiveSessionShown(URI.parse(sessionId));
 
 		narrate.call(controller, sessionId, 'checkpoint', 'Updating the code.', undefined, {
 			requestId: 'request-1',
 			checkpointId: 'editing',
-			sequence: 1,
+			sequence: 1
 		});
 		const checkpointId = voiceClientService.requests[0].narrationId;
 		voiceClientService.fireAudioResponse({
@@ -3951,7 +4517,7 @@ suite('VoiceSessionController', () => {
 			isFirstChunk: true,
 			isFinal: false,
 			codingSessionId: sessionId,
-			responseId: checkpointId,
+			responseId: checkpointId
 		});
 		narrate.call(controller, sessionId, 'response', 'Everything is complete.');
 		assert.strictEqual(ttsPlaybackService.stopCount, 0);
@@ -3961,25 +4527,28 @@ suite('VoiceSessionController', () => {
 			isFirstChunk: true,
 			isFinal: true,
 			codingSessionId: sessionId,
-			responseId: finalId,
+			responseId: finalId
 		});
 		voiceClientService.fireAudioResponse({
 			audio: 'stale-checkpoint',
 			isFirstChunk: false,
 			isFinal: true,
 			codingSessionId: sessionId,
-			responseId: checkpointId,
+			responseId: checkpointId
 		});
 
-		assert.deepStrictEqual({
-			stopCount: ttsPlaybackService.stopCount,
-			playedAudio: ttsPlaybackService.playedAudio,
-			playbackCompletions: voiceClientService.playbackCompletions,
-		}, {
-			stopCount: 1,
-			playedAudio: ['checkpoint', 'final'],
-			playbackCompletions: [],
-		});
+		assert.deepStrictEqual(
+			{
+				stopCount: ttsPlaybackService.stopCount,
+				playedAudio: ttsPlaybackService.playedAudio,
+				playbackCompletions: voiceClientService.playbackCompletions
+			},
+			{
+				stopCount: 1,
+				playedAudio: ['checkpoint', 'final'],
+				playbackCompletions: []
+			}
+		);
 	});
 
 	test('empty final response does not preempt active checkpoint playback', async () => {
@@ -3987,14 +4556,20 @@ suite('VoiceSessionController', () => {
 		const ttsPlaybackService = new TestTtsPlaybackService();
 		const controller = createController(voiceClientService, ttsPlaybackService);
 		const sessionId = 'chat-session:/checkpoint-empty-response';
-		const narrate = Reflect.get(controller, '_narrate') as (sessionId: string, kind: VoiceNarrationKind, text: string, reuseId?: string, checkpoint?: IVoiceCheckpointNarrationMetadata) => boolean;
+		const narrate = Reflect.get(controller, '_narrate') as (
+			sessionId: string,
+			kind: VoiceNarrationKind,
+			text: string,
+			reuseId?: string,
+			checkpoint?: IVoiceCheckpointNarrationMetadata
+		) => boolean;
 		await controller.connect(mainWindow);
 		controller.setActiveSessionShown(URI.parse(sessionId));
 
 		narrate.call(controller, sessionId, 'checkpoint', 'Updating the code.', undefined, {
 			requestId: 'request-1',
 			checkpointId: 'editing',
-			sequence: 1,
+			sequence: 1
 		});
 		const checkpointId = voiceClientService.requests[0].narrationId;
 		voiceClientService.fireAudioResponse({
@@ -4002,7 +4577,7 @@ suite('VoiceSessionController', () => {
 			isFirstChunk: true,
 			isFinal: false,
 			codingSessionId: sessionId,
-			responseId: checkpointId,
+			responseId: checkpointId
 		});
 		narrate.call(controller, sessionId, 'response', 'Progress-only final summary.');
 		const responseId = voiceClientService.requests[1].narrationId;
@@ -4011,18 +4586,21 @@ suite('VoiceSessionController', () => {
 			isFirstChunk: true,
 			isFinal: true,
 			codingSessionId: sessionId,
-			responseId,
+			responseId
 		});
 
-		assert.deepStrictEqual({
-			stopCount: ttsPlaybackService.stopCount,
-			playedAudio: ttsPlaybackService.playedAudio,
-			isPlaying: ttsPlaybackService.isPlaying,
-		}, {
-			stopCount: 0,
-			playedAudio: ['checkpoint'],
-			isPlaying: true,
-		});
+		assert.deepStrictEqual(
+			{
+				stopCount: ttsPlaybackService.stopCount,
+				playedAudio: ttsPlaybackService.playedAudio,
+				isPlaying: ttsPlaybackService.isPlaying
+			},
+			{
+				stopCount: 0,
+				playedAudio: ['checkpoint'],
+				isPlaying: true
+			}
+		);
 	});
 
 	test('completed checkpoint playback acknowledges the correlated playback id', async () => {
@@ -4030,14 +4608,20 @@ suite('VoiceSessionController', () => {
 		const ttsPlaybackService = new TestTtsPlaybackService();
 		const controller = createController(voiceClientService, ttsPlaybackService);
 		const sessionId = 'chat-session:/checkpoint-complete';
-		const narrate = Reflect.get(controller, '_narrate') as (sessionId: string, kind: VoiceNarrationKind, text: string, reuseId?: string, checkpoint?: IVoiceCheckpointNarrationMetadata) => boolean;
+		const narrate = Reflect.get(controller, '_narrate') as (
+			sessionId: string,
+			kind: VoiceNarrationKind,
+			text: string,
+			reuseId?: string,
+			checkpoint?: IVoiceCheckpointNarrationMetadata
+		) => boolean;
 		await controller.connect(mainWindow);
 		controller.setActiveSessionShown(URI.parse(sessionId));
 
 		narrate.call(controller, sessionId, 'checkpoint', 'Updating the code.', undefined, {
 			requestId: 'request-1',
 			checkpointId: 'editing',
-			sequence: 1,
+			sequence: 1
 		});
 		const narrationId = voiceClientService.requests[0].narrationId;
 		voiceClientService.fireAudioResponse({
@@ -4050,15 +4634,17 @@ suite('VoiceSessionController', () => {
 			checkpointId: 'editing',
 			sequence: 1,
 			narrationKind: 'checkpoint',
-			playbackId: 'playback-1',
+			playbackId: 'playback-1'
 		});
 		ttsPlaybackService.stopPlayback();
 
-		assert.deepStrictEqual(voiceClientService.playbackCompletions, [{
-			sessionId,
-			narrationId,
-			playbackId: 'playback-1',
-		}]);
+		assert.deepStrictEqual(voiceClientService.playbackCompletions, [
+			{
+				sessionId,
+				narrationId,
+				playbackId: 'playback-1'
+			}
+		]);
 	});
 
 	test('dropped re-narration does not preempt active checkpoint playback', async () => {
@@ -4066,7 +4652,13 @@ suite('VoiceSessionController', () => {
 		const ttsPlaybackService = new TestTtsPlaybackService();
 		const controller = createController(voiceClientService, ttsPlaybackService);
 		const sessionId = 'chat-session:/checkpoint-reread';
-		const narrate = Reflect.get(controller, '_narrate') as (sessionId: string, kind: VoiceNarrationKind, text: string, reuseId?: string, checkpoint?: IVoiceCheckpointNarrationMetadata) => boolean;
+		const narrate = Reflect.get(controller, '_narrate') as (
+			sessionId: string,
+			kind: VoiceNarrationKind,
+			text: string,
+			reuseId?: string,
+			checkpoint?: IVoiceCheckpointNarrationMetadata
+		) => boolean;
 		const lastHeard = Reflect.get(controller, '_lastHeardTranscriptById') as Map<string, string>;
 		await controller.connect(mainWindow);
 		controller.setActiveSessionShown(URI.parse(sessionId));
@@ -4074,7 +4666,7 @@ suite('VoiceSessionController', () => {
 		narrate.call(controller, sessionId, 'checkpoint', 'Updating the code.', undefined, {
 			requestId: 'request-1',
 			checkpointId: 'editing',
-			sequence: 1,
+			sequence: 1
 		});
 		const checkpointId = voiceClientService.requests[0].narrationId;
 		voiceClientService.fireAudioResponse({
@@ -4082,7 +4674,7 @@ suite('VoiceSessionController', () => {
 			isFirstChunk: true,
 			isFinal: false,
 			codingSessionId: sessionId,
-			responseId: checkpointId,
+			responseId: checkpointId
 		});
 		lastHeard.set(sessionId, 'already heard');
 		voiceClientService.fireAudioResponse({
@@ -4091,16 +4683,19 @@ suite('VoiceSessionController', () => {
 			isFinal: true,
 			codingSessionId: sessionId,
 			responseId: 'duplicate-response',
-			transcript: 'Already heard.',
+			transcript: 'Already heard.'
 		});
 
-		assert.deepStrictEqual({
-			stopCount: ttsPlaybackService.stopCount,
-			playedAudio: ttsPlaybackService.playedAudio,
-		}, {
-			stopCount: 0,
-			playedAudio: ['checkpoint'],
-		});
+		assert.deepStrictEqual(
+			{
+				stopCount: ttsPlaybackService.stopCount,
+				playedAudio: ttsPlaybackService.playedAudio
+			},
+			{
+				stopCount: 0,
+				playedAudio: ['checkpoint']
+			}
+		);
 	});
 
 	test('active checkpoint playback is preempted by confirmation', async () => {
@@ -4108,14 +4703,20 @@ suite('VoiceSessionController', () => {
 		const ttsPlaybackService = new TestTtsPlaybackService();
 		const controller = createController(voiceClientService, ttsPlaybackService);
 		const sessionId = 'chat-session:/checkpoint-confirmation';
-		const narrate = Reflect.get(controller, '_narrate') as (sessionId: string, kind: VoiceNarrationKind, text: string, reuseId?: string, checkpoint?: IVoiceCheckpointNarrationMetadata) => boolean;
+		const narrate = Reflect.get(controller, '_narrate') as (
+			sessionId: string,
+			kind: VoiceNarrationKind,
+			text: string,
+			reuseId?: string,
+			checkpoint?: IVoiceCheckpointNarrationMetadata
+		) => boolean;
 		await controller.connect(mainWindow);
 		controller.setActiveSessionShown(URI.parse(sessionId));
 
 		narrate.call(controller, sessionId, 'checkpoint', 'Validating the changes.', undefined, {
 			requestId: 'request-1',
 			checkpointId: 'validating',
-			sequence: 1,
+			sequence: 1
 		});
 		const checkpointId = voiceClientService.requests[0].narrationId;
 		voiceClientService.fireAudioResponse({
@@ -4123,7 +4724,7 @@ suite('VoiceSessionController', () => {
 			isFirstChunk: true,
 			isFinal: false,
 			codingSessionId: sessionId,
-			responseId: checkpointId,
+			responseId: checkpointId
 		});
 		narrate.call(controller, sessionId, 'confirmation', 'Approve the command.');
 		const confirmationId = voiceClientService.requests[1].narrationId;
@@ -4132,16 +4733,19 @@ suite('VoiceSessionController', () => {
 			isFirstChunk: true,
 			isFinal: true,
 			codingSessionId: sessionId,
-			responseId: confirmationId,
+			responseId: confirmationId
 		});
 
-		assert.deepStrictEqual({
-			stopCount: ttsPlaybackService.stopCount,
-			playedAudio: ttsPlaybackService.playedAudio,
-		}, {
-			stopCount: 1,
-			playedAudio: ['checkpoint', 'confirmation'],
-		});
+		assert.deepStrictEqual(
+			{
+				stopCount: ttsPlaybackService.stopCount,
+				playedAudio: ttsPlaybackService.playedAudio
+			},
+			{
+				stopCount: 1,
+				playedAudio: ['checkpoint', 'confirmation']
+			}
+		);
 	});
 
 	test('direct substantive audio preempts active checkpoint playback', async () => {
@@ -4149,14 +4753,20 @@ suite('VoiceSessionController', () => {
 		const ttsPlaybackService = new TestTtsPlaybackService();
 		const controller = createController(voiceClientService, ttsPlaybackService);
 		const sessionId = 'chat-session:/checkpoint-direct-reply';
-		const narrate = Reflect.get(controller, '_narrate') as (sessionId: string, kind: VoiceNarrationKind, text: string, reuseId?: string, checkpoint?: IVoiceCheckpointNarrationMetadata) => boolean;
+		const narrate = Reflect.get(controller, '_narrate') as (
+			sessionId: string,
+			kind: VoiceNarrationKind,
+			text: string,
+			reuseId?: string,
+			checkpoint?: IVoiceCheckpointNarrationMetadata
+		) => boolean;
 		await controller.connect(mainWindow);
 		controller.setActiveSessionShown(URI.parse(sessionId));
 
 		narrate.call(controller, sessionId, 'checkpoint', 'Updating the code.', undefined, {
 			requestId: 'request-1',
 			checkpointId: 'editing',
-			sequence: 1,
+			sequence: 1
 		});
 		const checkpointId = voiceClientService.requests[0].narrationId;
 		voiceClientService.fireAudioResponse({
@@ -4164,7 +4774,7 @@ suite('VoiceSessionController', () => {
 			isFirstChunk: true,
 			isFinal: false,
 			codingSessionId: sessionId,
-			responseId: checkpointId,
+			responseId: checkpointId
 		});
 		voiceClientService.fireAudioResponse({
 			audio: 'direct-reply',
@@ -4172,16 +4782,19 @@ suite('VoiceSessionController', () => {
 			isFinal: true,
 			codingSessionId: sessionId,
 			responseId: 'direct-response',
-			transcript: 'Here is the substantive result.',
+			transcript: 'Here is the substantive result.'
 		});
 
-		assert.deepStrictEqual({
-			stopCount: ttsPlaybackService.stopCount,
-			playedAudio: ttsPlaybackService.playedAudio,
-		}, {
-			stopCount: 1,
-			playedAudio: ['checkpoint', 'direct-reply'],
-		});
+		assert.deepStrictEqual(
+			{
+				stopCount: ttsPlaybackService.stopCount,
+				playedAudio: ttsPlaybackService.playedAudio
+			},
+			{
+				stopCount: 1,
+				playedAudio: ['checkpoint', 'direct-reply']
+			}
+		);
 	});
 
 	test('cross-session substantive audio stays deferred while another session owns voice', async () => {
@@ -4190,14 +4803,20 @@ suite('VoiceSessionController', () => {
 		const controller = createController(voiceClientService, ttsPlaybackService);
 		const checkpointSessionId = 'chat-session:/checkpoint-background';
 		const responseSessionId = 'chat-session:/response-foreground';
-		const narrate = Reflect.get(controller, '_narrate') as (sessionId: string, kind: VoiceNarrationKind, text: string, reuseId?: string, checkpoint?: IVoiceCheckpointNarrationMetadata) => boolean;
+		const narrate = Reflect.get(controller, '_narrate') as (
+			sessionId: string,
+			kind: VoiceNarrationKind,
+			text: string,
+			reuseId?: string,
+			checkpoint?: IVoiceCheckpointNarrationMetadata
+		) => boolean;
 		await controller.connect(mainWindow);
 		controller.setActiveSessionShown(URI.parse(checkpointSessionId));
 
 		narrate.call(controller, checkpointSessionId, 'checkpoint', 'Updating the code.', undefined, {
 			requestId: 'request-1',
 			checkpointId: 'editing',
-			sequence: 1,
+			sequence: 1
 		});
 		const checkpointId = voiceClientService.requests[0].narrationId;
 		voiceClientService.fireAudioResponse({
@@ -4205,7 +4824,7 @@ suite('VoiceSessionController', () => {
 			isFirstChunk: true,
 			isFinal: false,
 			codingSessionId: checkpointSessionId,
-			responseId: checkpointId,
+			responseId: checkpointId
 		});
 		controller.setActiveSessionShown(URI.parse(responseSessionId));
 		voiceClientService.fireAudioResponse({
@@ -4214,16 +4833,19 @@ suite('VoiceSessionController', () => {
 			isFinal: true,
 			codingSessionId: responseSessionId,
 			responseId: 'direct-response',
-			transcript: 'The foreground task is complete.',
+			transcript: 'The foreground task is complete.'
 		});
 
-		assert.deepStrictEqual({
-			stopCount: ttsPlaybackService.stopCount,
-			playedAudio: ttsPlaybackService.playedAudio,
-		}, {
-			stopCount: 1,
-			playedAudio: ['checkpoint'],
-		});
+		assert.deepStrictEqual(
+			{
+				stopCount: ttsPlaybackService.stopCount,
+				playedAudio: ttsPlaybackService.playedAudio
+			},
+			{
+				stopCount: 1,
+				playedAudio: ['checkpoint']
+			}
+		);
 	});
 
 	test('newer checkpoint preempts active older checkpoint and discards stale chunks', async () => {
@@ -4231,14 +4853,20 @@ suite('VoiceSessionController', () => {
 		const ttsPlaybackService = new TestTtsPlaybackService();
 		const controller = createController(voiceClientService, ttsPlaybackService);
 		const sessionId = 'chat-session:/checkpoint-replacement';
-		const narrate = Reflect.get(controller, '_narrate') as (sessionId: string, kind: VoiceNarrationKind, text: string, reuseId?: string, checkpoint?: IVoiceCheckpointNarrationMetadata) => boolean;
+		const narrate = Reflect.get(controller, '_narrate') as (
+			sessionId: string,
+			kind: VoiceNarrationKind,
+			text: string,
+			reuseId?: string,
+			checkpoint?: IVoiceCheckpointNarrationMetadata
+		) => boolean;
 		await controller.connect(mainWindow);
 		controller.setActiveSessionShown(URI.parse(sessionId));
 
 		narrate.call(controller, sessionId, 'checkpoint', 'Updating the code.', undefined, {
 			requestId: 'request-1',
 			checkpointId: 'editing',
-			sequence: 1,
+			sequence: 1
 		});
 		const firstId = voiceClientService.requests[0].narrationId;
 		voiceClientService.fireAudioResponse({
@@ -4246,12 +4874,12 @@ suite('VoiceSessionController', () => {
 			isFirstChunk: true,
 			isFinal: false,
 			codingSessionId: sessionId,
-			responseId: firstId,
+			responseId: firstId
 		});
 		narrate.call(controller, sessionId, 'checkpoint', 'Validating the result.', undefined, {
 			requestId: 'request-1',
 			checkpointId: 'validating',
-			sequence: 2,
+			sequence: 2
 		});
 		const secondId = voiceClientService.requests[1].narrationId;
 		voiceClientService.fireAudioResponse({
@@ -4259,14 +4887,14 @@ suite('VoiceSessionController', () => {
 			isFirstChunk: false,
 			isFinal: true,
 			codingSessionId: sessionId,
-			responseId: firstId,
+			responseId: firstId
 		});
 		voiceClientService.fireAudioResponse({
 			audio: 'validating',
 			isFirstChunk: true,
 			isFinal: true,
 			codingSessionId: sessionId,
-			responseId: secondId,
+			responseId: secondId
 		});
 
 		assert.deepStrictEqual(ttsPlaybackService.playedAudio, ['editing', 'validating']);
@@ -4278,14 +4906,20 @@ suite('VoiceSessionController', () => {
 		const controller = createController(voiceClientService, ttsPlaybackService);
 		const firstSessionId = 'chat-session:/checkpoint-first-session';
 		const secondSessionId = 'chat-session:/checkpoint-second-session';
-		const narrate = Reflect.get(controller, '_narrate') as (sessionId: string, kind: VoiceNarrationKind, text: string, reuseId?: string, checkpoint?: IVoiceCheckpointNarrationMetadata) => boolean;
+		const narrate = Reflect.get(controller, '_narrate') as (
+			sessionId: string,
+			kind: VoiceNarrationKind,
+			text: string,
+			reuseId?: string,
+			checkpoint?: IVoiceCheckpointNarrationMetadata
+		) => boolean;
 		await controller.connect(mainWindow);
 		controller.setActiveSessionShown(URI.parse(firstSessionId));
 
 		narrate.call(controller, firstSessionId, 'checkpoint', 'Updating the first task.', undefined, {
 			requestId: 'request-1',
 			checkpointId: 'editing',
-			sequence: 1,
+			sequence: 1
 		});
 		const firstId = voiceClientService.requests[0].narrationId;
 		voiceClientService.fireAudioResponse({
@@ -4293,12 +4927,12 @@ suite('VoiceSessionController', () => {
 			isFirstChunk: true,
 			isFinal: false,
 			codingSessionId: firstSessionId,
-			responseId: firstId,
+			responseId: firstId
 		});
 		narrate.call(controller, secondSessionId, 'checkpoint', 'Validating the second task.', undefined, {
 			requestId: 'request-2',
 			checkpointId: 'validating',
-			sequence: 1,
+			sequence: 1
 		});
 		const secondId = voiceClientService.requests[1].narrationId;
 		controller.setActiveSessionShown(URI.parse(secondSessionId));
@@ -4307,16 +4941,19 @@ suite('VoiceSessionController', () => {
 			isFirstChunk: true,
 			isFinal: true,
 			codingSessionId: secondSessionId,
-			responseId: secondId,
+			responseId: secondId
 		});
 
-		assert.deepStrictEqual({
-			stopCount: ttsPlaybackService.stopCount,
-			playedAudio: ttsPlaybackService.playedAudio,
-		}, {
-			stopCount: 1,
-			playedAudio: ['first-checkpoint'],
-		});
+		assert.deepStrictEqual(
+			{
+				stopCount: ttsPlaybackService.stopCount,
+				playedAudio: ttsPlaybackService.playedAudio
+			},
+			{
+				stopCount: 1,
+				playedAudio: ['first-checkpoint']
+			}
+		);
 	});
 
 	test('pre-decode checkpoint preemption does not poison replacement completion', async () => {
@@ -4324,14 +4961,20 @@ suite('VoiceSessionController', () => {
 		const ttsPlaybackService = new DeferredFirstTtsPlaybackService();
 		const controller = createController(voiceClientService, ttsPlaybackService);
 		const sessionId = 'chat-session:/checkpoint-predecode';
-		const narrate = Reflect.get(controller, '_narrate') as (sessionId: string, kind: VoiceNarrationKind, text: string, reuseId?: string, checkpoint?: IVoiceCheckpointNarrationMetadata) => boolean;
+		const narrate = Reflect.get(controller, '_narrate') as (
+			sessionId: string,
+			kind: VoiceNarrationKind,
+			text: string,
+			reuseId?: string,
+			checkpoint?: IVoiceCheckpointNarrationMetadata
+		) => boolean;
 		await controller.connect(mainWindow);
 		controller.setActiveSessionShown(URI.parse(sessionId));
 
 		narrate.call(controller, sessionId, 'checkpoint', 'Updating the code.', undefined, {
 			requestId: 'request-1',
 			checkpointId: 'editing',
-			sequence: 1,
+			sequence: 1
 		});
 		const firstId = voiceClientService.requests[0].narrationId;
 		voiceClientService.fireAudioResponse({
@@ -4341,12 +4984,12 @@ suite('VoiceSessionController', () => {
 			codingSessionId: sessionId,
 			responseId: firstId,
 			narrationKind: 'checkpoint',
-			playbackId: 'playback-1',
+			playbackId: 'playback-1'
 		});
 		narrate.call(controller, sessionId, 'checkpoint', 'Validating the result.', undefined, {
 			requestId: 'request-1',
 			checkpointId: 'validating',
-			sequence: 2,
+			sequence: 2
 		});
 		const secondId = voiceClientService.requests[1].narrationId;
 		voiceClientService.fireAudioResponse({
@@ -4356,17 +4999,20 @@ suite('VoiceSessionController', () => {
 			codingSessionId: sessionId,
 			responseId: secondId,
 			narrationKind: 'checkpoint',
-			playbackId: 'playback-2',
+			playbackId: 'playback-2'
 		});
 		ttsPlaybackService.stopPlayback();
 
-		assert.deepStrictEqual({
-			stopCount: ttsPlaybackService.stopCount,
-			playbackCompletions: voiceClientService.playbackCompletions,
-		}, {
-			stopCount: 2,
-			playbackCompletions: [{ sessionId, narrationId: secondId, playbackId: 'playback-2' }],
-		});
+		assert.deepStrictEqual(
+			{
+				stopCount: ttsPlaybackService.stopCount,
+				playbackCompletions: voiceClientService.playbackCompletions
+			},
+			{
+				stopCount: 2,
+				playbackCompletions: [{ sessionId, narrationId: secondId, playbackId: 'playback-2' }]
+			}
+		);
 	});
 
 	test('scheduled newer checkpoint replaces active checkpoint at the cadence boundary', async () => {
@@ -4391,7 +5037,7 @@ suite('VoiceSessionController', () => {
 			isFirstChunk: true,
 			isFinal: false,
 			codingSessionId: sessionResource.toString(),
-			responseId: firstId,
+			responseId: firstId
 		});
 
 		parts.push({ kind: 'voiceProgress', id: 'validating', value: 'Validating the result.' });
@@ -4403,28 +5049,31 @@ suite('VoiceSessionController', () => {
 			isFirstChunk: false,
 			isFinal: true,
 			codingSessionId: sessionResource.toString(),
-			responseId: firstId,
+			responseId: firstId
 		});
 		voiceClientService.fireAudioResponse({
 			audio: 'validating',
 			isFirstChunk: true,
 			isFinal: true,
 			codingSessionId: sessionResource.toString(),
-			responseId: secondId,
+			responseId: secondId
 		});
 
-		assert.deepStrictEqual({
-			checkpoints: voiceClientService.requests.map(request => request.checkpoint),
-			stopCount: ttsPlaybackService.stopCount,
-			playedAudio: ttsPlaybackService.playedAudio,
-		}, {
-			checkpoints: [
-				{ requestId: 'request-response-scheduled-replacement', checkpointId: 'editing', sequence: 1 },
-				{ requestId: 'request-response-scheduled-replacement', checkpointId: 'validating', sequence: 2 },
-			],
-			stopCount: 1,
-			playedAudio: ['editing', 'validating'],
-		});
+		assert.deepStrictEqual(
+			{
+				checkpoints: voiceClientService.requests.map(request => request.checkpoint),
+				stopCount: ttsPlaybackService.stopCount,
+				playedAudio: ttsPlaybackService.playedAudio
+			},
+			{
+				checkpoints: [
+					{ requestId: 'request-response-scheduled-replacement', checkpointId: 'editing', sequence: 1 },
+					{ requestId: 'request-response-scheduled-replacement', checkpointId: 'validating', sequence: 2 }
+				],
+				stopCount: 1,
+				playedAudio: ['editing', 'validating']
+			}
+		);
 	});
 
 	test('explicit PTT retires checkpoint tracking before clearing playback correlation', async () => {
@@ -4432,7 +5081,13 @@ suite('VoiceSessionController', () => {
 		const controller = createController(voiceClientService);
 		const sessionId = 'chat-session:/checkpoint-ptt-tracking';
 		const isConnected = Reflect.get(controller, '_isConnected') as { set(value: boolean, tx: undefined): void };
-		const narrate = Reflect.get(controller, '_narrate') as (sessionId: string, kind: VoiceNarrationKind, text: string, reuseId?: string, checkpoint?: IVoiceCheckpointNarrationMetadata) => boolean;
+		const narrate = Reflect.get(controller, '_narrate') as (
+			sessionId: string,
+			kind: VoiceNarrationKind,
+			text: string,
+			reuseId?: string,
+			checkpoint?: IVoiceCheckpointNarrationMetadata
+		) => boolean;
 		await controller.connect(mainWindow);
 		isConnected.set(true, undefined);
 		controller.setActiveSessionShown(URI.parse(sessionId));
@@ -4440,7 +5095,7 @@ suite('VoiceSessionController', () => {
 		narrate.call(controller, sessionId, 'checkpoint', 'Updating the code.', undefined, {
 			requestId: 'request-1',
 			checkpointId: 'editing',
-			sequence: 1,
+			sequence: 1
 		});
 		const firstId = voiceClientService.requests[0].narrationId;
 		voiceClientService.fireAudioResponse({
@@ -4448,22 +5103,25 @@ suite('VoiceSessionController', () => {
 			isFirstChunk: true,
 			isFinal: false,
 			codingSessionId: sessionId,
-			responseId: firstId,
+			responseId: firstId
 		});
 		controller.pttDown('explicit');
 		const sentNextCheckpoint = narrate.call(controller, sessionId, 'checkpoint', 'Updating the code.', undefined, {
 			requestId: 'request-2',
 			checkpointId: 'editing',
-			sequence: 1,
+			sequence: 1
 		});
 
-		assert.deepStrictEqual({
-			sentNextCheckpoint,
-			requestIds: voiceClientService.requests.map(request => request.checkpoint?.requestId),
-		}, {
-			sentNextCheckpoint: true,
-			requestIds: ['request-1', 'request-2'],
-		});
+		assert.deepStrictEqual(
+			{
+				sentNextCheckpoint,
+				requestIds: voiceClientService.requests.map(request => request.checkpoint?.requestId)
+			},
+			{
+				sentNextCheckpoint: true,
+				requestIds: ['request-1', 'request-2']
+			}
+		);
 	});
 
 	test('barge-in stops active checkpoint playback and discards trailing chunks', async () => {
@@ -4471,7 +5129,13 @@ suite('VoiceSessionController', () => {
 		const ttsPlaybackService = new TestTtsPlaybackService();
 		const controller = createController(voiceClientService, ttsPlaybackService);
 		const sessionId = 'chat-session:/checkpoint-barge';
-		const narrate = Reflect.get(controller, '_narrate') as (sessionId: string, kind: VoiceNarrationKind, text: string, reuseId?: string, checkpoint?: IVoiceCheckpointNarrationMetadata) => boolean;
+		const narrate = Reflect.get(controller, '_narrate') as (
+			sessionId: string,
+			kind: VoiceNarrationKind,
+			text: string,
+			reuseId?: string,
+			checkpoint?: IVoiceCheckpointNarrationMetadata
+		) => boolean;
 		const handleBargeIn = Reflect.get(controller, '_handleBargeIn') as (event: IVoiceBargeIn) => void;
 		await controller.connect(mainWindow);
 		controller.setActiveSessionShown(URI.parse(sessionId));
@@ -4479,7 +5143,7 @@ suite('VoiceSessionController', () => {
 		narrate.call(controller, sessionId, 'checkpoint', 'Updating the code.', undefined, {
 			requestId: 'request-1',
 			checkpointId: 'editing',
-			sequence: 1,
+			sequence: 1
 		});
 		const checkpointId = voiceClientService.requests[0].narrationId;
 		voiceClientService.fireAudioResponse({
@@ -4488,7 +5152,7 @@ suite('VoiceSessionController', () => {
 			isFinal: false,
 			codingSessionId: sessionId,
 			responseId: checkpointId,
-			turnId: 'checkpoint-turn',
+			turnId: 'checkpoint-turn'
 		});
 		handleBargeIn.call(controller, { turnId: 'user-turn', interruptedTurnId: checkpointId });
 		voiceClientService.fireAudioResponse({
@@ -4497,16 +5161,19 @@ suite('VoiceSessionController', () => {
 			isFinal: true,
 			codingSessionId: sessionId,
 			responseId: checkpointId,
-			turnId: 'checkpoint-turn',
+			turnId: 'checkpoint-turn'
 		});
 
-		assert.deepStrictEqual({
-			stopCount: ttsPlaybackService.stopCount,
-			playedAudio: ttsPlaybackService.playedAudio,
-		}, {
-			stopCount: 1,
-			playedAudio: ['checkpoint'],
-		});
+		assert.deepStrictEqual(
+			{
+				stopCount: ttsPlaybackService.stopCount,
+				playedAudio: ttsPlaybackService.playedAudio
+			},
+			{
+				stopCount: 1,
+				playedAudio: ['checkpoint']
+			}
+		);
 	});
 
 	test('backend interruption stops only the matching active checkpoint', async () => {
@@ -4514,14 +5181,20 @@ suite('VoiceSessionController', () => {
 		const ttsPlaybackService = new TestTtsPlaybackService();
 		const controller = createController(voiceClientService, ttsPlaybackService);
 		const sessionId = 'chat-session:/checkpoint-server-interruption';
-		const narrate = Reflect.get(controller, '_narrate') as (sessionId: string, kind: VoiceNarrationKind, text: string, reuseId?: string, checkpoint?: IVoiceCheckpointNarrationMetadata) => boolean;
+		const narrate = Reflect.get(controller, '_narrate') as (
+			sessionId: string,
+			kind: VoiceNarrationKind,
+			text: string,
+			reuseId?: string,
+			checkpoint?: IVoiceCheckpointNarrationMetadata
+		) => boolean;
 		await controller.connect(mainWindow);
 		controller.setActiveSessionShown(URI.parse(sessionId));
 
 		narrate.call(controller, sessionId, 'checkpoint', 'Updating the code.', undefined, {
 			requestId: 'request-1',
 			checkpointId: 'editing',
-			sequence: 1,
+			sequence: 1
 		});
 		const narrationId = voiceClientService.requests[0].narrationId;
 		voiceClientService.fireAudioResponse({
@@ -4529,31 +5202,34 @@ suite('VoiceSessionController', () => {
 			isFirstChunk: true,
 			isFinal: false,
 			codingSessionId: sessionId,
-			responseId: narrationId,
+			responseId: narrationId
 		});
 		voiceClientService.fireNarrationInterrupted({
 			narrationId,
 			codingSessionId: sessionId,
 			retryable: false,
-			reason: 'superseded_by_response',
+			reason: 'superseded_by_response'
 		});
 		voiceClientService.fireAudioResponse({
 			audio: 'stale-checkpoint',
 			isFirstChunk: false,
 			isFinal: true,
 			codingSessionId: sessionId,
-			responseId: narrationId,
+			responseId: narrationId
 		});
 
-		assert.deepStrictEqual({
-			stopCount: ttsPlaybackService.stopCount,
-			playedAudio: ttsPlaybackService.playedAudio,
-			playbackCompletions: voiceClientService.playbackCompletions,
-		}, {
-			stopCount: 1,
-			playedAudio: ['checkpoint'],
-			playbackCompletions: [],
-		});
+		assert.deepStrictEqual(
+			{
+				stopCount: ttsPlaybackService.stopCount,
+				playedAudio: ttsPlaybackService.playedAudio,
+				playbackCompletions: voiceClientService.playbackCompletions
+			},
+			{
+				stopCount: 1,
+				playedAudio: ['checkpoint'],
+				playbackCompletions: []
+			}
+		);
 	});
 
 	test('late backend interruption does not stop a replacement checkpoint', async () => {
@@ -4561,14 +5237,20 @@ suite('VoiceSessionController', () => {
 		const ttsPlaybackService = new TestTtsPlaybackService();
 		const controller = createController(voiceClientService, ttsPlaybackService);
 		const sessionId = 'chat-session:/checkpoint-late-server-interruption';
-		const narrate = Reflect.get(controller, '_narrate') as (sessionId: string, kind: VoiceNarrationKind, text: string, reuseId?: string, checkpoint?: IVoiceCheckpointNarrationMetadata) => boolean;
+		const narrate = Reflect.get(controller, '_narrate') as (
+			sessionId: string,
+			kind: VoiceNarrationKind,
+			text: string,
+			reuseId?: string,
+			checkpoint?: IVoiceCheckpointNarrationMetadata
+		) => boolean;
 		await controller.connect(mainWindow);
 		controller.setActiveSessionShown(URI.parse(sessionId));
 
 		narrate.call(controller, sessionId, 'checkpoint', 'Updating the code.', undefined, {
 			requestId: 'request-1',
 			checkpointId: 'editing',
-			sequence: 1,
+			sequence: 1
 		});
 		const firstId = voiceClientService.requests[0].narrationId;
 		voiceClientService.fireAudioResponse({
@@ -4576,12 +5258,12 @@ suite('VoiceSessionController', () => {
 			isFirstChunk: true,
 			isFinal: false,
 			codingSessionId: sessionId,
-			responseId: firstId,
+			responseId: firstId
 		});
 		narrate.call(controller, sessionId, 'checkpoint', 'Validating the result.', undefined, {
 			requestId: 'request-1',
 			checkpointId: 'validating',
-			sequence: 2,
+			sequence: 2
 		});
 		const secondId = voiceClientService.requests[1].narrationId;
 		voiceClientService.fireAudioResponse({
@@ -4591,23 +5273,26 @@ suite('VoiceSessionController', () => {
 			codingSessionId: sessionId,
 			responseId: secondId,
 			narrationKind: 'checkpoint',
-			playbackId: 'playback-2',
+			playbackId: 'playback-2'
 		});
 		voiceClientService.fireNarrationInterrupted({
 			narrationId: firstId,
 			codingSessionId: sessionId,
 			retryable: false,
-			reason: 'superseded_by_checkpoint',
+			reason: 'superseded_by_checkpoint'
 		});
 		ttsPlaybackService.stopPlayback();
 
-		assert.deepStrictEqual({
-			stopCount: ttsPlaybackService.stopCount,
-			playbackCompletions: voiceClientService.playbackCompletions,
-		}, {
-			stopCount: 2,
-			playbackCompletions: [{ sessionId, narrationId: secondId, playbackId: 'playback-2' }],
-		});
+		assert.deepStrictEqual(
+			{
+				stopCount: ttsPlaybackService.stopCount,
+				playbackCompletions: voiceClientService.playbackCompletions
+			},
+			{
+				stopCount: 2,
+				playbackCompletions: [{ sessionId, narrationId: secondId, playbackId: 'playback-2' }]
+			}
+		);
 	});
 
 	test('checkpoint sequence restarts for the next chat request', () => {
@@ -4629,7 +5314,7 @@ suite('VoiceSessionController', () => {
 		handleAck.call(controller, {
 			narrationId: voiceClientService.requests[0].narrationId,
 			codingSessionId: sessionResource.toString(),
-			disposition: 'suppressed',
+			disposition: 'suppressed'
 		});
 		first.state.isComplete = true;
 		first.changeEmitter.fire({ reason: 'other' });
@@ -4639,24 +5324,33 @@ suite('VoiceSessionController', () => {
 		second.changeEmitter.fire({ reason: 'other' });
 		clock.tick(5_000);
 
-		assert.deepStrictEqual(voiceClientService.requests.map(request => request.checkpoint), [
-			{ requestId: 'request-1', checkpointId: 'editing', sequence: 1 },
-			{ requestId: 'request-2', checkpointId: 'validating', sequence: 1 },
-		]);
+		assert.deepStrictEqual(
+			voiceClientService.requests.map(request => request.checkpoint),
+			[
+				{ requestId: 'request-1', checkpointId: 'editing', sequence: 1 },
+				{ requestId: 'request-2', checkpointId: 'validating', sequence: 1 }
+			]
+		);
 	});
 
 	test('first-and-final empty checkpoint clears without acknowledging playback', async () => {
 		const voiceClientService = new TestVoiceClientService();
 		const controller = createController(voiceClientService);
 		const sessionId = 'chat-session:/checkpoint-empty-final';
-		const narrate = Reflect.get(controller, '_narrate') as (sessionId: string, kind: VoiceNarrationKind, text: string, reuseId?: string, checkpoint?: IVoiceCheckpointNarrationMetadata) => boolean;
+		const narrate = Reflect.get(controller, '_narrate') as (
+			sessionId: string,
+			kind: VoiceNarrationKind,
+			text: string,
+			reuseId?: string,
+			checkpoint?: IVoiceCheckpointNarrationMetadata
+		) => boolean;
 		await controller.connect(mainWindow);
 		controller.setActiveSessionShown(URI.parse(sessionId));
 
 		narrate.call(controller, sessionId, 'checkpoint', 'Updating the code.', undefined, {
 			requestId: 'request-1',
 			checkpointId: 'editing',
-			sequence: 1,
+			sequence: 1
 		});
 		const narrationId = voiceClientService.requests[0].narrationId;
 		voiceClientService.fireAudioResponse({
@@ -4669,32 +5363,41 @@ suite('VoiceSessionController', () => {
 			checkpointId: 'editing',
 			sequence: 1,
 			narrationKind: 'checkpoint',
-			playbackId: 'playback-empty',
+			playbackId: 'playback-empty'
 		});
 
-		assert.deepStrictEqual({
-			pending: [...(Reflect.get(controller, '_pendingSolicitedNarrations') as Map<string, unknown>).keys()],
-			deferred: [...(Reflect.get(controller, '_deferredNarrations') as Map<string, unknown>).keys()],
-			playbackCompletions: voiceClientService.playbackCompletions,
-		}, {
-			pending: [],
-			deferred: [],
-			playbackCompletions: [],
-		});
+		assert.deepStrictEqual(
+			{
+				pending: [...(Reflect.get(controller, '_pendingSolicitedNarrations') as Map<string, unknown>).keys()],
+				deferred: [...(Reflect.get(controller, '_deferredNarrations') as Map<string, unknown>).keys()],
+				playbackCompletions: voiceClientService.playbackCompletions
+			},
+			{
+				pending: [],
+				deferred: [],
+				playbackCompletions: []
+			}
+		);
 	});
 
 	test('empty checkpoint terminal without playback id clears without acknowledgement', async () => {
 		const voiceClientService = new TestVoiceClientService();
 		const controller = createController(voiceClientService);
 		const sessionId = 'chat-session:/checkpoint-empty-final-no-playback';
-		const narrate = Reflect.get(controller, '_narrate') as (sessionId: string, kind: VoiceNarrationKind, text: string, reuseId?: string, checkpoint?: IVoiceCheckpointNarrationMetadata) => boolean;
+		const narrate = Reflect.get(controller, '_narrate') as (
+			sessionId: string,
+			kind: VoiceNarrationKind,
+			text: string,
+			reuseId?: string,
+			checkpoint?: IVoiceCheckpointNarrationMetadata
+		) => boolean;
 		await controller.connect(mainWindow);
 		controller.setActiveSessionShown(URI.parse(sessionId));
 
 		narrate.call(controller, sessionId, 'checkpoint', 'Updating the code.', undefined, {
 			requestId: 'request-1',
 			checkpointId: 'editing',
-			sequence: 1,
+			sequence: 1
 		});
 		const narrationId = voiceClientService.requests[0].narrationId;
 		voiceClientService.fireAudioResponse({
@@ -4706,16 +5409,19 @@ suite('VoiceSessionController', () => {
 			requestId: 'request-1',
 			checkpointId: 'editing',
 			sequence: 1,
-			narrationKind: 'checkpoint',
+			narrationKind: 'checkpoint'
 		});
 
-		assert.deepStrictEqual({
-			pending: [...(Reflect.get(controller, '_pendingSolicitedNarrations') as Map<string, unknown>).keys()],
-			playbackCompletions: voiceClientService.playbackCompletions,
-		}, {
-			pending: [],
-			playbackCompletions: [],
-		});
+		assert.deepStrictEqual(
+			{
+				pending: [...(Reflect.get(controller, '_pendingSolicitedNarrations') as Map<string, unknown>).keys()],
+				playbackCompletions: voiceClientService.playbackCompletions
+			},
+			{
+				pending: [],
+				playbackCompletions: []
+			}
+		);
 	});
 
 	test('checkpoint audio prefix followed by empty failure final acknowledges after playback drains', async () => {
@@ -4723,14 +5429,20 @@ suite('VoiceSessionController', () => {
 		const ttsPlaybackService = new TestTtsPlaybackService();
 		const controller = createController(voiceClientService, ttsPlaybackService);
 		const sessionId = 'chat-session:/checkpoint-partial-failure';
-		const narrate = Reflect.get(controller, '_narrate') as (sessionId: string, kind: VoiceNarrationKind, text: string, reuseId?: string, checkpoint?: IVoiceCheckpointNarrationMetadata) => boolean;
+		const narrate = Reflect.get(controller, '_narrate') as (
+			sessionId: string,
+			kind: VoiceNarrationKind,
+			text: string,
+			reuseId?: string,
+			checkpoint?: IVoiceCheckpointNarrationMetadata
+		) => boolean;
 		await controller.connect(mainWindow);
 		controller.setActiveSessionShown(URI.parse(sessionId));
 
 		narrate.call(controller, sessionId, 'checkpoint', 'Updating the code.', undefined, {
 			requestId: 'request-1',
 			checkpointId: 'editing',
-			sequence: 1,
+			sequence: 1
 		});
 		const narrationId = voiceClientService.requests[0].narrationId;
 		const correlation = {
@@ -4740,28 +5452,30 @@ suite('VoiceSessionController', () => {
 			checkpointId: 'editing' as const,
 			sequence: 1,
 			narrationKind: 'checkpoint' as const,
-			playbackId: 'playback-partial',
+			playbackId: 'playback-partial'
 		};
 		voiceClientService.fireAudioResponse({
 			...correlation,
 			audio: 'checkpoint-prefix',
 			isFirstChunk: true,
-			isFinal: false,
+			isFinal: false
 		});
 		voiceClientService.fireAudioResponse({
 			...correlation,
 			audio: '',
 			isFirstChunk: false,
-			isFinal: true,
+			isFinal: true
 		});
 
 		assert.deepStrictEqual(voiceClientService.playbackCompletions, []);
 		ttsPlaybackService.stopPlayback();
-		assert.deepStrictEqual(voiceClientService.playbackCompletions, [{
-			sessionId,
-			narrationId,
-			playbackId: 'playback-partial',
-		}]);
+		assert.deepStrictEqual(voiceClientService.playbackCompletions, [
+			{
+				sessionId,
+				narrationId,
+				playbackId: 'playback-partial'
+			}
+		]);
 	});
 
 	test('explicit disconnect clears routing target and pending confirmations and the tracker cannot repopulate them before reconnect', () => {
@@ -4806,15 +5520,18 @@ suite('VoiceSessionController', () => {
 		controller.setActiveSessionShown(voiceSession);
 		controller.setActiveSessionShown(null);
 
-		assert.deepStrictEqual({
-			targetSession: controller.targetSession.get()?.toString(),
-			shownSession: shownSessionId.call(controller),
-			defersVoiceSession: shouldDeferForSession.call(controller, voiceSession.toString()),
-		}, {
-			targetSession: voiceSession.toString(),
-			shownSession: undefined,
-			defersVoiceSession: true,
-		});
+		assert.deepStrictEqual(
+			{
+				targetSession: controller.targetSession.get()?.toString(),
+				shownSession: shownSessionId.call(controller),
+				defersVoiceSession: shouldDeferForSession.call(controller, voiceSession.toString())
+			},
+			{
+				targetSession: voiceSession.toString(),
+				shownSession: undefined,
+				defersVoiceSession: true
+			}
+		);
 
 		voiceClientService.fireAudioResponse({
 			audio: 'saved voice-session response',
@@ -4822,7 +5539,7 @@ suite('VoiceSessionController', () => {
 			isFinal: true,
 			codingSessionId: voiceSession.toString(),
 			responseId: 'voice-response',
-			transcript: 'Saved voice-session response.',
+			transcript: 'Saved voice-session response.'
 		});
 		voiceClientService.fireAudioResponse({
 			audio: 'other-session response',
@@ -4830,40 +5547,48 @@ suite('VoiceSessionController', () => {
 			isFinal: true,
 			codingSessionId: otherSession.toString(),
 			responseId: 'other-response',
-			transcript: 'Other-session response.',
+			transcript: 'Other-session response.'
 		});
 		assert.deepStrictEqual(ttsPlaybackService.playedAudio, []);
 
 		controller.setActiveSessionShown(otherSession);
 
-		assert.deepStrictEqual({
-			targetSession: controller.targetSession.get()?.toString(),
-			shownSession: shownSessionId.call(controller),
-			defersVoiceSession: shouldDeferForSession.call(controller, voiceSession.toString()),
-		}, {
-			targetSession: voiceSession.toString(),
-			shownSession: otherSession.toString(),
-			defersVoiceSession: true,
-		});
+		assert.deepStrictEqual(
+			{
+				targetSession: controller.targetSession.get()?.toString(),
+				shownSession: shownSessionId.call(controller),
+				defersVoiceSession: shouldDeferForSession.call(controller, voiceSession.toString())
+			},
+			{
+				targetSession: voiceSession.toString(),
+				shownSession: otherSession.toString(),
+				defersVoiceSession: true
+			}
+		);
 
-		Reflect.set(controller, '_currentNarratable', (resource: URI) => resource.toString() === voiceSession.toString()
-			? { kind: 'confirmation', text: 'Approve the saved command.' }
-			: { kind: 'confirmation', text: 'Approve the other command.' });
+		Reflect.set(controller, '_currentNarratable', (resource: URI) =>
+			resource.toString() === voiceSession.toString()
+				? { kind: 'confirmation', text: 'Approve the saved command.' }
+				: { kind: 'confirmation', text: 'Approve the other command.' }
+		);
 		controller.setActiveSessionShown(voiceSession);
 
-		assert.deepStrictEqual({
-			targetSession: controller.targetSession.get()?.toString(),
-			shownSession: shownSessionId.call(controller),
-			defersVoiceSession: shouldDeferForSession.call(controller, voiceSession.toString()),
-			playedAudio: ttsPlaybackService.playedAudio,
-			narrations: voiceClientService.requests.map(request => ({ sessionId: request.sessionId, kind: request.kind, text: request.text })),
-		}, {
-			targetSession: voiceSession.toString(),
-			shownSession: voiceSession.toString(),
-			defersVoiceSession: false,
-			playedAudio: ['saved voice-session response'],
-			narrations: [{ sessionId: voiceSession.toString(), kind: 'confirmation', text: 'Approve the saved command.' }],
-		});
+		assert.deepStrictEqual(
+			{
+				targetSession: controller.targetSession.get()?.toString(),
+				shownSession: shownSessionId.call(controller),
+				defersVoiceSession: shouldDeferForSession.call(controller, voiceSession.toString()),
+				playedAudio: ttsPlaybackService.playedAudio,
+				narrations: voiceClientService.requests.map(request => ({ sessionId: request.sessionId, kind: request.kind, text: request.text }))
+			},
+			{
+				targetSession: voiceSession.toString(),
+				shownSession: voiceSession.toString(),
+				defersVoiceSession: false,
+				playedAudio: ['saved voice-session response'],
+				narrations: [{ sessionId: voiceSession.toString(), kind: 'confirmation', text: 'Approve the saved command.' }]
+			}
+		);
 	});
 
 	test('switching away mid-response defers the remaining audio until the voice session returns', async () => {
@@ -4883,7 +5608,7 @@ suite('VoiceSessionController', () => {
 			isFinal: false,
 			codingSessionId: voiceSession.toString(),
 			responseId: 'streaming-response',
-			transcript: 'Response beginning.',
+			transcript: 'Response beginning.'
 		});
 		controller.setActiveSessionShown(null);
 		voiceClientService.fireAudioResponse({
@@ -4892,7 +5617,7 @@ suite('VoiceSessionController', () => {
 			isFinal: true,
 			codingSessionId: voiceSession.toString(),
 			responseId: 'streaming-response',
-			transcript: 'Response beginning response ending.',
+			transcript: 'Response beginning response ending.'
 		});
 
 		assert.deepStrictEqual(ttsPlaybackService.playedAudio, ['response beginning']);
@@ -4911,24 +5636,30 @@ suite('VoiceSessionController', () => {
 
 		controller.setActiveSessionShown(null);
 		controller.setActiveSessionShown(otherSession);
-		assert.deepStrictEqual({
-			hasDraftTarget: controller.hasDraftTarget.get(),
-			targetSession: controller.targetSession.get(),
-		}, {
-			hasDraftTarget: true,
-			targetSession: undefined,
-		});
+		assert.deepStrictEqual(
+			{
+				hasDraftTarget: controller.hasDraftTarget.get(),
+				targetSession: controller.targetSession.get()
+			},
+			{
+				hasDraftTarget: true,
+				targetSession: undefined
+			}
+		);
 
 		controller.setActiveSessionShown(null);
 		controller.promoteDraftTarget(createdDraft);
 		controller.setActiveSessionShown(createdDraft);
-		assert.deepStrictEqual({
-			hasDraftTarget: controller.hasDraftTarget.get(),
-			targetSession: controller.targetSession.get()?.toString(),
-		}, {
-			hasDraftTarget: false,
-			targetSession: createdDraft.toString(),
-		});
+		assert.deepStrictEqual(
+			{
+				hasDraftTarget: controller.hasDraftTarget.get(),
+				targetSession: controller.targetSession.get()?.toString()
+			},
+			{
+				hasDraftTarget: false,
+				targetSession: createdDraft.toString()
+			}
+		);
 	});
 
 	test('publishes the promoted draft as active before its chat view is shown', async () => {
@@ -4943,14 +5674,20 @@ suite('VoiceSessionController', () => {
 		controller.promoteDraftTarget(session);
 		voiceClientService.flushSessionContext();
 		const context = voiceClientService.wireEvents.filter(event => event.type === 'session_context').at(-1)?.context;
-		assert.deepStrictEqual({
-			connected: controller.isConnected.get(),
-			draft: controller.hasDraftTarget.get(),
-			target: controller.targetSession.get()?.toString(),
-			active: context?.sessions.filter(entry => entry.is_active).map(entry => entry.id),
-		}, {
-			connected: true, draft: false, target: session.toString(), active: [session.toString()],
-		});
+		assert.deepStrictEqual(
+			{
+				connected: controller.isConnected.get(),
+				draft: controller.hasDraftTarget.get(),
+				target: controller.targetSession.get()?.toString(),
+				active: context?.sessions.filter(entry => entry.is_active).map(entry => entry.id)
+			},
+			{
+				connected: true,
+				draft: false,
+				target: session.toString(),
+				active: [session.toString()]
+			}
+		);
 	});
 
 	test('untagged solicited narration dropped after retargeting retries when its session returns', async () => {
@@ -4960,9 +5697,9 @@ suite('VoiceSessionController', () => {
 		const firstSession = URI.parse('agent-host-copilot:/first-session');
 		const secondSession = URI.parse('agent-host-copilot:/second-session');
 		const narrate = Reflect.get(controller, '_narrate') as (sessionId: string, kind: 'response', text: string) => boolean;
-		Reflect.set(controller, '_currentNarratable', (resource: URI) => resource.toString() === firstSession.toString()
-			? { kind: 'response', text: 'The first task is complete.' }
-			: undefined);
+		Reflect.set(controller, '_currentNarratable', (resource: URI) =>
+			resource.toString() === firstSession.toString() ? { kind: 'response', text: 'The first task is complete.' } : undefined
+		);
 		await controller.connect(mainWindow);
 		voiceClientService.fireConnectionState(true);
 		await voiceClientService.sessionCommandSent.p;
@@ -4978,27 +5715,30 @@ suite('VoiceSessionController', () => {
 			isFirstChunk: true,
 			isFinal: false,
 			responseId: firstNarrationId,
-			transcript: 'The first task',
+			transcript: 'The first task'
 		});
 		voiceClientService.fireAudioResponse({
 			audio: 'stale first-session continuation',
 			isFirstChunk: false,
 			isFinal: true,
 			responseId: firstNarrationId,
-			transcript: 'The first task is complete.',
+			transcript: 'The first task is complete.'
 		});
 		assert.deepStrictEqual(ttsPlaybackService.playedAudio, []);
 
 		controller.setTargetSession(firstSession);
 		controller.setActiveSessionShown(firstSession);
-		assert.deepStrictEqual(voiceClientService.requests.map(request => ({
-			sessionId: request.sessionId,
-			kind: request.kind,
-			text: request.text,
-		})), [
-			{ sessionId: firstSession.toString(), kind: 'response', text: 'The first task is complete.' },
-			{ sessionId: firstSession.toString(), kind: 'response', text: 'The first task is complete.' },
-		]);
+		assert.deepStrictEqual(
+			voiceClientService.requests.map(request => ({
+				sessionId: request.sessionId,
+				kind: request.kind,
+				text: request.text
+			})),
+			[
+				{ sessionId: firstSession.toString(), kind: 'response', text: 'The first task is complete.' },
+				{ sessionId: firstSession.toString(), kind: 'response', text: 'The first task is complete.' }
+			]
+		);
 	});
 
 	test('switching away interrupts active owner playback and defers queued audio', async () => {
@@ -5018,7 +5758,7 @@ suite('VoiceSessionController', () => {
 			isFinal: false,
 			codingSessionId: voiceSession.toString(),
 			responseId: 'current-response',
-			transcript: 'Currently playing.',
+			transcript: 'Currently playing.'
 		});
 		voiceClientService.fireAudioResponse({
 			audio: 'first queued response',
@@ -5026,7 +5766,7 @@ suite('VoiceSessionController', () => {
 			isFinal: true,
 			codingSessionId: voiceSession.toString(),
 			responseId: 'first-queued-response',
-			transcript: 'First queued response.',
+			transcript: 'First queued response.'
 		});
 		voiceClientService.fireAudioResponse({
 			audio: 'second queued response',
@@ -5034,17 +5774,20 @@ suite('VoiceSessionController', () => {
 			isFinal: true,
 			codingSessionId: voiceSession.toString(),
 			responseId: 'second-queued-response',
-			transcript: 'Second queued response.',
+			transcript: 'Second queued response.'
 		});
 		controller.setActiveSessionShown(null);
 
-		assert.deepStrictEqual({
-			playedAudio: ttsPlaybackService.playedAudio,
-			stopCount: ttsPlaybackService.stopCount,
-		}, {
-			playedAudio: ['currently playing'],
-			stopCount: 1,
-		});
+		assert.deepStrictEqual(
+			{
+				playedAudio: ttsPlaybackService.playedAudio,
+				stopCount: ttsPlaybackService.stopCount
+			},
+			{
+				playedAudio: ['currently playing'],
+				stopCount: 1
+			}
+		);
 
 		controller.setActiveSessionShown(voiceSession);
 		assert.deepStrictEqual(ttsPlaybackService.playedAudio, ['currently playing', 'first queued response']);
@@ -5065,28 +5808,40 @@ suite('VoiceSessionController', () => {
 			voiceClientService.fireToolCall({
 				callId: `call-${type}`,
 				name: 'respond_to_session',
-				args: { coding_session_id: 'session-1', response: { type } },
+				args: { coding_session_id: 'session-1', response: { type } }
 			});
 			await voiceClientService.toolResultReceived;
 		}
 
 		assert.deepStrictEqual(
 			telemetryService.events.filter(event => event.name === 'voiceToolApproval').map(event => (event.data as { approved: boolean }).approved),
-			[true, false],
+			[true, false]
 		);
 	});
 
 	test('forwards generic tool metadata with the dispatch result', async () => {
 		const voiceClientService = new TestVoiceClientService();
-		const toolDispatchService = new class extends mock<IVoiceToolDispatchService>() {
-			override setDelegate(): void { }
+		const toolDispatchService = new (class extends mock<IVoiceToolDispatchService>() {
+			override setDelegate(): void {}
 			override async dispatchToolCall(): Promise<string> {
 				return JSON.stringify({ ok: false, reason: 'session_not_found' });
 			}
-		}();
+		})();
 		const controller = createController(
-			voiceClientService, undefined, undefined, undefined, undefined, undefined, undefined,
-			undefined, undefined, undefined, undefined, undefined, undefined, toolDispatchService,
+			voiceClientService,
+			undefined,
+			undefined,
+			undefined,
+			undefined,
+			undefined,
+			undefined,
+			undefined,
+			undefined,
+			undefined,
+			undefined,
+			undefined,
+			undefined,
+			toolDispatchService
 		);
 		await controller.connect(mainWindow);
 		const args = { coding_session_id: 'missing-session', session_label: 'Favorite chocolate' };
@@ -5094,37 +5849,53 @@ suite('VoiceSessionController', () => {
 		voiceClientService.fireToolCall({ callId: 'focus', name: 'focus_session', args });
 		await voiceClientService.toolResultReceived;
 
-		assert.deepStrictEqual(voiceClientService.toolResultDetails, [{
-			callId: 'focus',
-			result: JSON.stringify({ ok: false, reason: 'session_not_found' }),
-			toolName: 'focus_session',
-			toolArgs: args,
-		}]);
+		assert.deepStrictEqual(voiceClientService.toolResultDetails, [
+			{
+				callId: 'focus',
+				result: JSON.stringify({ ok: false, reason: 'session_not_found' }),
+				toolName: 'focus_session',
+				toolArgs: args
+			}
+		]);
 	});
 
 	test('forwards passive session tool metadata with the dispatch result', async () => {
 		const voiceClientService = new TestVoiceClientService();
-		const toolDispatchService = new class extends mock<IVoiceToolDispatchService>() {
-			override setDelegate(): void { }
+		const toolDispatchService = new (class extends mock<IVoiceToolDispatchService>() {
+			override setDelegate(): void {}
 			override async dispatchToolCall(): Promise<string> {
 				return JSON.stringify({ ok: true, sessions: [{ label: 'Alpha' }] });
 			}
-		}();
+		})();
 		const controller = createController(
-			voiceClientService, undefined, undefined, undefined, undefined, undefined, undefined,
-			undefined, undefined, undefined, undefined, undefined, undefined, toolDispatchService,
+			voiceClientService,
+			undefined,
+			undefined,
+			undefined,
+			undefined,
+			undefined,
+			undefined,
+			undefined,
+			undefined,
+			undefined,
+			undefined,
+			undefined,
+			undefined,
+			toolDispatchService
 		);
 		await controller.connect(mainWindow);
 
 		voiceClientService.fireToolCall({ callId: 'session-info', name: 'get_session_info', args: {} });
 		await voiceClientService.toolResultReceived;
 
-		assert.deepStrictEqual(voiceClientService.toolResultDetails, [{
-			callId: 'session-info',
-			result: '{"ok":true,"sessions":[{"label":"Alpha"}]}',
-			toolName: 'get_session_info',
-			toolArgs: {},
-		}]);
+		assert.deepStrictEqual(voiceClientService.toolResultDetails, [
+			{
+				callId: 'session-info',
+				result: '{"ok":true,"sessions":[{"label":"Alpha"}]}',
+				toolName: 'get_session_info',
+				toolArgs: {}
+			}
+		]);
 	});
 
 	test('publishes a question form as a structured pending payload', () => {
@@ -5136,17 +5907,19 @@ suite('VoiceSessionController', () => {
 		const part = {
 			kind: 'questionCarousel',
 			allowSkip: true,
-			questions: [{
-				id: 'region',
-				type: 'singleSelect',
-				title: 'Deploy settings',
-				message: 'Which region should this deploy to?',
-				defaultValue: 'east',
-				options: [
-					{ id: 'west', label: 'West US', value: 'westus' },
-					{ id: 'east', label: 'East US', value: 'eastus' },
-				],
-			}],
+			questions: [
+				{
+					id: 'region',
+					type: 'singleSelect',
+					title: 'Deploy settings',
+					message: 'Which region should this deploy to?',
+					defaultValue: 'east',
+					options: [
+						{ id: 'west', label: 'West US', value: 'westus' },
+						{ id: 'east', label: 'East US', value: 'eastus' }
+					]
+				}
+			]
 		};
 
 		const payload = buildPendingPayload.call(controller, pendingPartsModel(part));
@@ -5156,18 +5929,20 @@ suite('VoiceSessionController', () => {
 			pending_id: derivePendingId('req-1', part),
 			request_id: 'req-1',
 			allow_skip: true,
-			questions: [{
-				id: 'region',
-				type: 'singleSelect',
-				// The question the widget shows, not its header.
-				title: 'Which region should this deploy to?',
-				allow_freeform: true,
-				// Default first, matching what the widget renders and the user hears.
-				options: [
-					{ label: 'East US', value: 'eastus' },
-					{ label: 'West US', value: 'westus' },
-				],
-			}],
+			questions: [
+				{
+					id: 'region',
+					type: 'singleSelect',
+					// The question the widget shows, not its header.
+					title: 'Which region should this deploy to?',
+					allow_freeform: true,
+					// Default first, matching what the widget renders and the user hears.
+					options: [
+						{ label: 'East US', value: 'eastus' },
+						{ label: 'West US', value: 'westus' }
+					]
+				}
+			]
 		});
 	});
 
@@ -5177,37 +5952,60 @@ suite('VoiceSessionController', () => {
 		const questions = [{ id: 'region', type: 'singleSelect', title: 'Which region?', options: [{ id: 'west', label: 'West US', value: 'westus' }] }];
 
 		assert.strictEqual(buildPendingPayload.call(controller, pendingPartsModel({ kind: 'questionCarousel', isUsed: true, questions })), undefined);
-		assert.strictEqual(buildPendingPayload.call(controller, pendingPartsModel({ kind: 'questionCarousel', answeredExternally: true, questions })), undefined);
+		assert.strictEqual(
+			buildPendingPayload.call(controller, pendingPartsModel({ kind: 'questionCarousel', answeredExternally: true, questions })),
+			undefined
+		);
 		assert.strictEqual(buildPendingPayload.call(controller, pendingPartsModel({ kind: 'questionCarousel', questions: [] })), undefined);
 	});
 
 	test('narrates the carousel-level question as well as the field title and choices', () => {
 		const controller = createController(new TestVoiceClientService());
 		const questionNarratable = Reflect.get(controller, '_questionNarratable') as (model: IChatModel) => { text: string } | undefined;
-		const carousel = new ChatQuestionCarouselData([{
-			id: 'behavior',
-			type: 'singleSelect',
-			title: 'Function behavior',
-			options: [
-				{ id: 'name', label: 'Accept a name and return { name }, like createTurtle', value: 'name' },
-				{ id: 'empty', label: 'Leave the function empty for now', value: 'empty' },
+		const carousel = new ChatQuestionCarouselData(
+			[
+				{
+					id: 'behavior',
+					type: 'singleSelect',
+					title: 'Function behavior',
+					options: [
+						{ id: 'name', label: 'Accept a name and return { name }, like createTurtle', value: 'name' },
+						{ id: 'empty', label: 'Leave the function empty for now', value: 'empty' }
+					]
+				}
 			],
-		}], false, undefined, undefined, undefined, new MarkdownString('What should candyFactory do?'));
+			false,
+			undefined,
+			undefined,
+			undefined,
+			new MarkdownString('What should candyFactory do?')
+		);
 
-		assert.strictEqual(questionNarratable.call(controller, pendingPartsModel(carousel))?.text,
-			'What should candyFactory do? Function behavior Options: 1, Accept a name and return { name }, like createTurtle. 2, Leave the function empty for now. You can also give your own answer.');
+		assert.strictEqual(
+			questionNarratable.call(controller, pendingPartsModel(carousel))?.text,
+			'What should candyFactory do? Function behavior Options: 1, Accept a name and return { name }, like createTurtle. 2, Leave the function empty for now. You can also give your own answer.'
+		);
 	});
 
 	test('narrates only the first numbered field when the carousel asks multiple questions', () => {
 		const controller = createController(new TestVoiceClientService());
 		const questionNarratable = Reflect.get(controller, '_questionNarratable') as (model: IChatModel) => { text: string } | undefined;
-		const carousel = new ChatQuestionCarouselData([
-			{ id: 'filename', type: 'text', title: 'File name' },
-			{ id: 'contents', type: 'text', title: 'File contents' },
-		], false, undefined, undefined, undefined, new MarkdownString('What should the new file be named, and what should it contain?'));
+		const carousel = new ChatQuestionCarouselData(
+			[
+				{ id: 'filename', type: 'text', title: 'File name' },
+				{ id: 'contents', type: 'text', title: 'File contents' }
+			],
+			false,
+			undefined,
+			undefined,
+			undefined,
+			new MarkdownString('What should the new file be named, and what should it contain?')
+		);
 
-		assert.strictEqual(questionNarratable.call(controller, pendingPartsModel(carousel))?.text,
-			'Please answer one question at a time. Question 1 of 2: File name');
+		assert.strictEqual(
+			questionNarratable.call(controller, pendingPartsModel(carousel))?.text,
+			'Please answer one question at a time. Question 1 of 2: File name'
+		);
 	});
 
 	test('selects the oldest still-open pending part, not the newest', () => {
@@ -5216,7 +6014,9 @@ suite('VoiceSessionController', () => {
 		// answering. Oldest-first is also what the chat model itself does when it
 		// decides what a response is waiting on.
 		const controller = createController(new TestVoiceClientService());
-		const selectPendingPart = Reflect.get(controller, '_selectPendingPart') as (model: IChatModel) => { requestId: string; part: { kind: string } } | undefined;
+		const selectPendingPart = Reflect.get(controller, '_selectPendingPart') as (
+			model: IChatModel
+		) => { requestId: string; part: { kind: string } } | undefined;
 		const older = { kind: 'questionCarousel', questions: [{ id: 'a', type: 'singleSelect', title: 'A?', options: [] }] };
 		const newer = { kind: 'questionCarousel', questions: [{ id: 'b', type: 'singleSelect', title: 'B?', options: [] }] };
 
@@ -5246,7 +6046,7 @@ suite('VoiceSessionController', () => {
 		const selectPendingPart = Reflect.get(controller, '_selectPendingPart') as (model: IChatModel) => { part: { kind: string } } | undefined;
 		const executingTool = {
 			kind: 'toolInvocation',
-			state: observableValue('state', { type: IChatToolInvocation.StateKind.Executing }),
+			state: observableValue('state', { type: IChatToolInvocation.StateKind.Executing })
 		};
 		const carousel = { kind: 'questionCarousel', questions: [{ id: 'a', type: 'singleSelect', title: 'A?', options: [] }] };
 
@@ -5257,13 +6057,24 @@ suite('VoiceSessionController', () => {
 		// Without this the payload flips to the newest form with no narration, so
 		// an answer meant for the first form is applied to the second.
 		const controller = createController(new TestVoiceClientService());
-		const buildPendingPayload = Reflect.get(controller, '_buildPendingPayload') as (model: IChatModel) => { pending_id?: string; questions?: { id: string }[] } | undefined;
-		const older = { kind: 'questionCarousel', questions: [{ id: 'region', type: 'singleSelect', title: 'Which region?', options: [{ id: 'w', label: 'West US', value: 'westus' }] }] };
-		const newer = { kind: 'questionCarousel', questions: [{ id: 'tier', type: 'singleSelect', title: 'Which tier?', options: [{ id: 'p', label: 'Premium', value: 'premium' }] }] };
+		const buildPendingPayload = Reflect.get(controller, '_buildPendingPayload') as (
+			model: IChatModel
+		) => { pending_id?: string; questions?: { id: string }[] } | undefined;
+		const older = {
+			kind: 'questionCarousel',
+			questions: [{ id: 'region', type: 'singleSelect', title: 'Which region?', options: [{ id: 'w', label: 'West US', value: 'westus' }] }]
+		};
+		const newer = {
+			kind: 'questionCarousel',
+			questions: [{ id: 'tier', type: 'singleSelect', title: 'Which tier?', options: [{ id: 'p', label: 'Premium', value: 'premium' }] }]
+		};
 
 		const payload = buildPendingPayload.call(controller, pendingPartsModel([older, newer]));
 
-		assert.deepStrictEqual(payload?.questions?.map(question => question.id), ['region']);
+		assert.deepStrictEqual(
+			payload?.questions?.map(question => question.id),
+			['region']
+		);
 		assert.strictEqual(payload?.pending_id, derivePendingId('req-1', older));
 	});
 
@@ -5282,7 +6093,10 @@ suite('VoiceSessionController', () => {
 		assert.strictEqual(info.state, 'waiting_for_confirmation');
 		assert.ok(info.detail?.includes('Which region?'));
 		assert.ok(!info.detail?.includes('Which tier?'));
-		assert.deepStrictEqual(buildPendingPayload.call(controller, model)?.questions?.map(question => question.title), ['Which region?']);
+		assert.deepStrictEqual(
+			buildPendingPayload.call(controller, model)?.questions?.map(question => question.title),
+			['Which region?']
+		);
 	});
 
 	test('a late retired approval does not mask the final response', () => {
@@ -5293,11 +6107,14 @@ suite('VoiceSessionController', () => {
 		const pendingId = derivePendingId(requestId, original);
 
 		assert.strictEqual(markPendingIdResolved(pendingId), true);
-		original.state.set({
-			type: IChatToolInvocation.StateKind.Cancelled,
-			reason: ToolConfirmKind.Skipped,
-			parameters: {},
-		}, undefined);
+		original.state.set(
+			{
+				type: IChatToolInvocation.StateKind.Cancelled,
+				reason: ToolConfirmKind.Skipped,
+				parameters: {}
+			},
+			undefined
+		);
 
 		// The authoritative response is complete, but a provider/model refresh has
 		// rehydrated the already-handled confirmation as a different object.
@@ -5305,7 +6122,7 @@ suite('VoiceSessionController', () => {
 		const response = {
 			isPendingConfirmation: observableValue<{ detail?: string } | undefined>('pending', { detail: 'Needs approval' }),
 			isIncomplete: observableValue('incomplete', false),
-			response: { value: [lateCopy], getMarkdown: () => 'Done — output was high.' },
+			response: { value: [lateCopy], getMarkdown: () => 'Done — output was high.' }
 		};
 		const lastRequest = { id: requestId, response };
 		const model = { getRequests: () => [lastRequest] } as unknown as IChatModel;
@@ -5315,16 +6132,19 @@ suite('VoiceSessionController', () => {
 
 		assert.deepStrictEqual(info, {
 			state: 'idle',
-			last_response_summary: 'Done — output was high.',
+			last_response_summary: 'Done — output was high.'
 		});
 		assert.strictEqual(latePendingId, pendingId);
 		assert.strictEqual(isPendingIdResolved(latePendingId), true);
 
-		lateCopy.state.set({
-			type: IChatToolInvocation.StateKind.Cancelled,
-			reason: ToolConfirmKind.Skipped,
-			parameters: {},
-		}, undefined);
+		lateCopy.state.set(
+			{
+				type: IChatToolInvocation.StateKind.Cancelled,
+				reason: ToolConfirmKind.Skipped,
+				parameters: {}
+			},
+			undefined
+		);
 	});
 
 	test('sends each agent session label so two waiting sessions can be told apart', () => {
@@ -5332,11 +6152,18 @@ suite('VoiceSessionController', () => {
 		// every session is "Untitled" and naming one out loud cannot disambiguate
 		// which of two open forms an answer is for.
 		const controller = createController(
-			new TestVoiceClientService(), undefined, undefined, undefined, undefined, undefined, undefined, undefined,
+			new TestVoiceClientService(),
+			undefined,
+			undefined,
+			undefined,
+			undefined,
+			undefined,
+			undefined,
+			undefined,
 			new TestAgentSessionsService([
 				agentSessionEntry('vscode-chat://a', 'Auth fix', AgentSessionStatus.NeedsInput),
-				agentSessionEntry('vscode-chat://b', 'Billing refactor', AgentSessionStatus.InProgress),
-			]),
+				agentSessionEntry('vscode-chat://b', 'Billing refactor', AgentSessionStatus.InProgress)
+			])
 		);
 		const buildSessionContext = Reflect.get(controller, '_buildSessionContext') as () => { sessions: { id: string; label?: string }[] };
 
@@ -5349,8 +6176,15 @@ suite('VoiceSessionController', () => {
 		// An empty string would render as a nameless label the model might try to
 		// quote back at the user; absent lets the backend fall back to "Untitled".
 		const controller = createController(
-			new TestVoiceClientService(), undefined, undefined, undefined, undefined, undefined, undefined, undefined,
-			new TestAgentSessionsService([agentSessionEntry('vscode-chat://a', undefined, AgentSessionStatus.NeedsInput)]),
+			new TestVoiceClientService(),
+			undefined,
+			undefined,
+			undefined,
+			undefined,
+			undefined,
+			undefined,
+			undefined,
+			new TestAgentSessionsService([agentSessionEntry('vscode-chat://a', undefined, AgentSessionStatus.NeedsInput)])
 		);
 		const buildSessionContext = Reflect.get(controller, '_buildSessionContext') as () => { sessions: { id: string; label?: string }[] };
 
@@ -5369,10 +6203,19 @@ suite('VoiceSessionController', () => {
 		const resource = URI.parse('vscode-chat://a');
 		chatService.setModels([pendingConfirmationModel(resource)]);
 		const controller = createController(
-			new TestVoiceClientService(), undefined, undefined, undefined, undefined, undefined, chatService, undefined,
-			new TestAgentSessionsService([agentSessionEntry(resource.toString(), 'Auth fix', AgentSessionStatus.NeedsInput)]),
+			new TestVoiceClientService(),
+			undefined,
+			undefined,
+			undefined,
+			undefined,
+			undefined,
+			chatService,
+			undefined,
+			new TestAgentSessionsService([agentSessionEntry(resource.toString(), 'Auth fix', AgentSessionStatus.NeedsInput)])
 		);
-		const buildSessionContext = Reflect.get(controller, '_buildSessionContext') as () => { sessions: { id: string; label?: string; agent_state: string }[] };
+		const buildSessionContext = Reflect.get(controller, '_buildSessionContext') as () => {
+			sessions: { id: string; label?: string; agent_state: string }[];
+		};
 		// Make it the active session: a background confirmation is deliberately
 		// downgraded to `thinking`, which would hide whether the resident branch
 		// ran at all.
@@ -5389,8 +6232,19 @@ suite('VoiceSessionController', () => {
 		const voicePlaybackService = new RecordingVoicePlaybackService();
 		const chatWidgetService = new TestChatWidgetService();
 		const controller = createController(
-			voiceClientService, undefined, undefined, undefined, undefined, undefined,
-			undefined, undefined, undefined, undefined, undefined, voicePlaybackService, chatWidgetService,
+			voiceClientService,
+			undefined,
+			undefined,
+			undefined,
+			undefined,
+			undefined,
+			undefined,
+			undefined,
+			undefined,
+			undefined,
+			undefined,
+			voicePlaybackService,
+			chatWidgetService
 		);
 		const focusedSession = URI.parse('vscode-chat://focused-panel-session');
 		const backgroundSession = URI.parse('vscode-chat://background-panel-session');
@@ -5399,7 +6253,7 @@ suite('VoiceSessionController', () => {
 			state: string,
 			detail: string | undefined,
 			summary: string | undefined,
-			shown: string | undefined,
+			shown: string | undefined
 		) => void;
 		await controller.connect(mainWindow);
 		voiceClientService.fireConnectionState(true);
@@ -5410,13 +6264,19 @@ suite('VoiceSessionController', () => {
 		handleStateChange.call(controller, focusedSession.toString(), 'idle', undefined, 'Focused response.', focusedSession.toString());
 		handleStateChange.call(controller, backgroundSession.toString(), 'idle', undefined, 'Background response.', focusedSession.toString());
 
-		assert.deepStrictEqual(voiceClientService.requests.map(request => request.text), ['Focused response.']);
+		assert.deepStrictEqual(
+			voiceClientService.requests.map(request => request.text),
+			['Focused response.']
+		);
 		assert.ok(voicePlaybackService.pendingSessions.has(backgroundSession.toString()));
 
 		chatWidgetService.focus(backgroundSession);
 		(Reflect.get(controller, '_onFocusedSessionChanged') as () => void).call(controller);
 
-		assert.deepStrictEqual(voiceClientService.requests.map(request => request.text), ['Focused response.', 'Background response.']);
+		assert.deepStrictEqual(
+			voiceClientService.requests.map(request => request.text),
+			['Focused response.', 'Background response.']
+		);
 		assert.strictEqual(controller.targetSession.get()?.toString(), backgroundSession.toString());
 	});
 
@@ -5429,8 +6289,19 @@ suite('VoiceSessionController', () => {
 			const widget = store.add(new MaterializingChatWidget(untitledSession));
 			const chatWidgetService = new TestChatWidgetService([widget]);
 			const controller = createController(
-				voiceClientService, undefined, undefined, undefined, undefined, undefined,
-				undefined, undefined, undefined, undefined, undefined, undefined, chatWidgetService,
+				voiceClientService,
+				undefined,
+				undefined,
+				undefined,
+				undefined,
+				undefined,
+				undefined,
+				undefined,
+				undefined,
+				undefined,
+				undefined,
+				undefined,
+				chatWidgetService
 			);
 			await controller.connect(mainWindow);
 			voiceClientService.fireConnectionState(true);
@@ -5440,9 +6311,13 @@ suite('VoiceSessionController', () => {
 
 			widget.materialize(materializedSession);
 
-			assert.deepStrictEqual({ connected: controller.isConnected.get(), target: controller.targetSession.get()?.toString() }, {
-				connected: true, target: materializedSession.toString(),
-			});
+			assert.deepStrictEqual(
+				{ connected: controller.isConnected.get(), target: controller.targetSession.get()?.toString() },
+				{
+					connected: true,
+					target: materializedSession.toString()
+				}
+			);
 		});
 	}
 
@@ -5454,8 +6329,19 @@ suite('VoiceSessionController', () => {
 		const widgetRemovals = store.add(new Emitter<IChatWidget>());
 		const chatWidgetService = new TestChatWidgetService([widget], widgetRemovals.event);
 		const controller = createController(
-			voiceClientService, undefined, undefined, undefined, undefined, undefined,
-			undefined, undefined, undefined, undefined, undefined, undefined, chatWidgetService,
+			voiceClientService,
+			undefined,
+			undefined,
+			undefined,
+			undefined,
+			undefined,
+			undefined,
+			undefined,
+			undefined,
+			undefined,
+			undefined,
+			undefined,
+			chatWidgetService
 		);
 
 		widgetRemovals.fire(widget);
@@ -5473,8 +6359,8 @@ suite('VoiceSessionController', () => {
 			response: {
 				isPendingConfirmation: observableValue('pending', undefined),
 				isIncomplete: observableValue('incomplete', false),
-				response: { value: [], getMarkdown: () => '' },
-			},
+				response: { value: [], getMarkdown: () => '' }
+			}
 		};
 		const model = {
 			sessionResource: resource,
@@ -5486,11 +6372,14 @@ suite('VoiceSessionController', () => {
 				state: observableValue('inputState', {
 					selectedModel: {
 						identifier: 'copilot/gpt-5',
-						metadata: { name: 'GPT-5', vendor: 'copilot' },
+						metadata: { name: 'GPT-5', vendor: 'copilot' }
 					},
-					attachments: [{ kind: 'file', name: 'voiceSessionController.ts' }, { kind: 'file', name: 'README.md' }],
-				}),
-			},
+					attachments: [
+						{ kind: 'file', name: 'voiceSessionController.ts' },
+						{ kind: 'file', name: 'README.md' }
+					]
+				})
+			}
 		} as unknown as IChatModel;
 		chatService.setModels([model]);
 		const controller = createController(new TestVoiceClientService(), undefined, undefined, undefined, undefined, undefined, chatService);
@@ -5499,19 +6388,22 @@ suite('VoiceSessionController', () => {
 
 		const [session] = buildSessionContext.call(controller).sessions;
 
-		assert.deepStrictEqual({
-			session_type: session.session_type,
-			is_active: session.is_active,
-			selected_model: session.selected_model,
-			attachment_names: session.attachment_names,
-			attachment_count: session.attachment_count,
-		}, {
-			session_type: 'chat',
-			is_active: true,
-			selected_model: { identifier: 'copilot/gpt-5', name: 'GPT-5', vendor: 'copilot' },
-			attachment_names: ['voiceSessionController.ts', 'README.md'],
-			attachment_count: 2,
-		});
+		assert.deepStrictEqual(
+			{
+				session_type: session.session_type,
+				is_active: session.is_active,
+				selected_model: session.selected_model,
+				attachment_names: session.attachment_names,
+				attachment_count: session.attachment_count
+			},
+			{
+				session_type: 'chat',
+				is_active: true,
+				selected_model: { identifier: 'copilot/gpt-5', name: 'GPT-5', vendor: 'copilot' },
+				attachment_names: ['voiceSessionController.ts', 'README.md'],
+				attachment_count: 2
+			}
+		);
 	});
 
 	test('an older tool confirmation holds the turn ahead of a newer form', () => {
@@ -5525,8 +6417,8 @@ suite('VoiceSessionController', () => {
 			invocationMessage: 'Run a command',
 			state: observableValue('state', {
 				type: IChatToolInvocation.StateKind.WaitingForConfirmation,
-				parameters: { command: 'docker push myapp:latest' },
-			}),
+				parameters: { command: 'docker push myapp:latest' }
+			})
 		};
 		const form = { kind: 'questionCarousel', questions: [{ id: 'tier', type: 'singleSelect', title: 'Which tier?', options: [] }] };
 		const model = pendingPartsModel([approval, form], 'req-1', 'Run command?');
@@ -5560,7 +6452,10 @@ suite('VoiceSessionController', () => {
 		const newerAnswered = { kind: 'questionCarousel', isUsed: true, questions: [{ id: 'tier', type: 'singleSelect', title: 'Which tier?', options: [] }] };
 		const model = pendingPartsModel([older, newerAnswered], 'req-1', 'Answer questions to continue...');
 
-		assert.deepStrictEqual(buildPendingPayload.call(controller, model)?.questions?.map(question => question.id), ['region']);
+		assert.deepStrictEqual(
+			buildPendingPayload.call(controller, model)?.questions?.map(question => question.id),
+			['region']
+		);
 		const detail = getAgentStateInfo.call(controller, model).detail;
 		assert.ok(detail?.includes('Which region?'));
 		assert.ok(!detail?.includes('Which tier?'));
@@ -5596,7 +6491,7 @@ suite('VoiceSessionController', () => {
 			commandService,
 			NullTelemetryService,
 			undefined,
-			new TestConfigurationService({ 'agents.voice.handsFree': true }),
+			new TestConfigurationService({ 'agents.voice.handsFree': true })
 		);
 		await controller.connect(mainWindow);
 
@@ -5605,30 +6500,30 @@ suite('VoiceSessionController', () => {
 			isFirstChunk: true,
 			isFinal: false,
 			turnId: 'story-turn',
-			responseId: 'story-response-1',
+			responseId: 'story-response-1'
 		});
 		voiceClientService.fireAudioResponse({
 			audio: 'queued-story-segment',
 			isFirstChunk: true,
 			isFinal: false,
 			turnId: 'story-turn',
-			responseId: 'story-response-2',
+			responseId: 'story-response-2'
 		});
 		voiceClientService.fireSpeechStarted();
 		voiceClientService.fireBargeIn({
 			turnId: 'follow-up-turn',
-			interruptedTurnId: 'story-turn',
+			interruptedTurnId: 'story-turn'
 		});
 		voiceClientService.fireTranscription({
 			text: 'actually scratch that and check the code in the repository',
 			status: 'final',
 			turnId: 'follow-up-turn',
-			revision: 1,
+			revision: 1
 		});
 		voiceClientService.fireToolCall({
 			callId: 'send-follow-up',
 			name: 'send_to_chat',
-			args: { text: 'actually scratch that and check the code in the repository' },
+			args: { text: 'actually scratch that and check the code in the repository' }
 		});
 		await voiceClientService.toolResultReceived;
 
@@ -5637,34 +6532,37 @@ suite('VoiceSessionController', () => {
 			isFirstChunk: true,
 			isFinal: false,
 			turnId: 'story-turn',
-			responseId: 'story-response-2',
+			responseId: 'story-response-2'
 		});
 		voiceClientService.fireAudioResponse({
 			audio: 'follow-up-acknowledgement',
 			isFirstChunk: true,
 			isFinal: false,
 			turnId: 'follow-up-turn',
-			responseId: 'follow-up-response',
+			responseId: 'follow-up-response'
 		});
 
-		assert.deepStrictEqual({
-			playedAudio: ttsPlaybackService.playedAudio,
-			stopCount: ttsPlaybackService.stopCount,
-			transcript: controller.transcriptTurns.get().at(-1),
-			acceptedInputs: commandService.acceptedInputs,
-			toolResults: voiceClientService.toolResults,
-		}, {
-			playedAudio: ['story-start', 'follow-up-acknowledgement'],
-			stopCount: 2,
-			transcript: {
-				speaker: 'user',
-				text: 'actually scratch that and check the code in the repository',
-				committed: '',
-				isPartial: false,
+		assert.deepStrictEqual(
+			{
+				playedAudio: ttsPlaybackService.playedAudio,
+				stopCount: ttsPlaybackService.stopCount,
+				transcript: controller.transcriptTurns.get().at(-1),
+				acceptedInputs: commandService.acceptedInputs,
+				toolResults: voiceClientService.toolResults
 			},
-			acceptedInputs: ['actually scratch that and check the code in the repository'],
-			toolResults: [{ callId: 'send-follow-up', result: 'ok' }],
-		});
+			{
+				playedAudio: ['story-start', 'follow-up-acknowledgement'],
+				stopCount: 2,
+				transcript: {
+					speaker: 'user',
+					text: 'actually scratch that and check the code in the repository',
+					committed: '',
+					isPartial: false
+				},
+				acceptedInputs: ['actually scratch that and check the code in the repository'],
+				toolResults: [{ callId: 'send-follow-up', result: 'ok' }]
+			}
+		);
 	});
 
 	test('speech-started alone interrupts playback and accepts the scoped passive turn', async () => {
@@ -5678,44 +6576,47 @@ suite('VoiceSessionController', () => {
 			isFirstChunk: true,
 			isFinal: false,
 			turnId: 'story-turn',
-			responseId: 'story-response',
+			responseId: 'story-response'
 		});
 		voiceClientService.fireSpeechStarted('follow-up-turn');
 		voiceClientService.fireTranscription({
 			text: 'check the repository instead',
 			status: 'final',
 			turnId: 'follow-up-turn',
-			revision: 1,
+			revision: 1
 		});
 		voiceClientService.fireAudioResponse({
 			audio: 'stale-story',
 			isFirstChunk: false,
 			isFinal: true,
 			turnId: 'story-turn',
-			responseId: 'story-response',
+			responseId: 'story-response'
 		});
 		voiceClientService.fireAudioResponse({
 			audio: 'follow-up',
 			isFirstChunk: true,
 			isFinal: false,
 			turnId: 'follow-up-turn',
-			responseId: 'follow-up-response',
+			responseId: 'follow-up-response'
 		});
 
-		assert.deepStrictEqual({
-			playedAudio: ttsPlaybackService.playedAudio,
-			stopCount: ttsPlaybackService.stopCount,
-			transcript: controller.transcriptTurns.get().at(-1),
-		}, {
-			playedAudio: ['story-start', 'follow-up'],
-			stopCount: 1,
-			transcript: {
-				speaker: 'user',
-				text: 'check the repository instead',
-				committed: '',
-				isPartial: false,
+		assert.deepStrictEqual(
+			{
+				playedAudio: ttsPlaybackService.playedAudio,
+				stopCount: ttsPlaybackService.stopCount,
+				transcript: controller.transcriptTurns.get().at(-1)
 			},
-		});
+			{
+				playedAudio: ['story-start', 'follow-up'],
+				stopCount: 1,
+				transcript: {
+					speaker: 'user',
+					text: 'check the repository instead',
+					committed: '',
+					isPartial: false
+				}
+			}
+		);
 	});
 
 	test('stale interrupted audio does not consume follow-up latency telemetry', async () => {
@@ -5726,7 +6627,7 @@ suite('VoiceSessionController', () => {
 		voiceClientService.fireSpeechStarted();
 		voiceClientService.fireBargeIn({
 			turnId: 'follow-up-turn',
-			interruptedTurnId: 'story-turn',
+			interruptedTurnId: 'story-turn'
 		});
 		clock.setSystemTime(5_000);
 		Reflect.set(controller, '_telemetryPttDownMs', 500);
@@ -5738,7 +6639,7 @@ suite('VoiceSessionController', () => {
 			isFirstChunk: true,
 			isFinal: false,
 			turnId: 'story-turn',
-			responseId: 'story-response',
+			responseId: 'story-response'
 		});
 		clock.tick(1_000);
 		voiceClientService.fireAudioResponse({
@@ -5746,22 +6647,27 @@ suite('VoiceSessionController', () => {
 			isFirstChunk: true,
 			isFinal: false,
 			turnId: 'follow-up-turn',
-			responseId: 'follow-up-response',
+			responseId: 'follow-up-response'
 		});
 
-		assert.deepStrictEqual({
-			latencyEvents: telemetryService.events.filter(event => event.name === 'voiceLatency'),
-			pendingLatencyStart: Reflect.get(controller, '_telemetryPttUpMs'),
-		}, {
-			latencyEvents: [{
-				name: 'voiceLatency',
-				data: {
-					timeToFirstTranscriptionMs: 250,
-					endToEndTurnMs: 5_000,
-				},
-			}],
-			pendingLatencyStart: undefined,
-		});
+		assert.deepStrictEqual(
+			{
+				latencyEvents: telemetryService.events.filter(event => event.name === 'voiceLatency'),
+				pendingLatencyStart: Reflect.get(controller, '_telemetryPttUpMs')
+			},
+			{
+				latencyEvents: [
+					{
+						name: 'voiceLatency',
+						data: {
+							timeToFirstTranscriptionMs: 250,
+							endToEndTurnMs: 5_000
+						}
+					}
+				],
+				pendingLatencyStart: undefined
+			}
+		);
 	});
 
 	test('barge-in purges deferred audio before the interrupted session is focused', async () => {
@@ -5777,12 +6683,12 @@ suite('VoiceSessionController', () => {
 			isFinal: true,
 			codingSessionId: backgroundSession.toString(),
 			turnId: 'story-turn',
-			responseId: 'story-response',
+			responseId: 'story-response'
 		});
 		voiceClientService.fireSpeechStarted();
 		voiceClientService.fireBargeIn({
 			turnId: 'follow-up-turn',
-			interruptedTurnId: 'story-turn',
+			interruptedTurnId: 'story-turn'
 		});
 		controller.setActiveSessionShown(backgroundSession);
 		voiceClientService.fireAudioResponse({
@@ -5791,7 +6697,7 @@ suite('VoiceSessionController', () => {
 			isFinal: false,
 			codingSessionId: backgroundSession.toString(),
 			turnId: 'follow-up-turn',
-			responseId: 'follow-up-response',
+			responseId: 'follow-up-response'
 		});
 
 		assert.deepStrictEqual(ttsPlaybackService.playedAudio, ['follow-up']);
@@ -5813,17 +6719,17 @@ suite('VoiceSessionController', () => {
 			audio: 'narration',
 			isFirstChunk: true,
 			isFinal: false,
-			responseId: 'narration-1',
+			responseId: 'narration-1'
 		});
 		voiceClientService.fireSpeechStarted(Reflect.get(controller, '_activePassiveTurnId'));
 		voiceClientService.fireNarrationInterrupted({
 			narrationId: 'narration-1',
-			codingSessionId: sessionId,
+			codingSessionId: sessionId
 		});
 		Reflect.set(controller, '_currentNarratable', () => ({ kind: 'response', text: 'Done' }));
 		voiceClientService.fireNarrationUnblocked({
 			narrationId: 'narration-1',
-			codingSessionId: sessionId,
+			codingSessionId: sessionId
 		});
 		const retryRequest = voiceClientService.requests.at(-1);
 		if (!retryRequest) {
@@ -5834,45 +6740,45 @@ suite('VoiceSessionController', () => {
 			isFirstChunk: true,
 			isFinal: false,
 			turnId: 'retry-turn',
-			responseId: retryRequest.narrationId,
+			responseId: retryRequest.narrationId
 		});
 
 		const pendingSolicitedNarrations = Reflect.get(controller, '_pendingSolicitedNarrations') as Map<string, unknown>;
 		const deferredNarrations = Reflect.get(controller, '_deferredNarrations') as Map<string, unknown>;
-		assert.deepStrictEqual({
-			requests: voiceClientService.requests,
-			playedAudio: ttsPlaybackService.playedAudio,
-			pendingSolicitedNarrations: [...pendingSolicitedNarrations.keys()],
-			deferredNarrations: deferredNarrations.size,
-		}, {
-			requests: [{
-				sessionId,
-				kind: 'response',
-				text: 'Done',
-				narrationId: 'narration-1',
-			}, {
-				sessionId,
-				kind: 'response',
-				text: 'Done',
-				narrationId: 'narration-2',
-			}],
-			playedAudio: ['narration', 'retry'],
-			pendingSolicitedNarrations: ['narration-2'],
-			deferredNarrations: 0,
-		});
+		assert.deepStrictEqual(
+			{
+				requests: voiceClientService.requests,
+				playedAudio: ttsPlaybackService.playedAudio,
+				pendingSolicitedNarrations: [...pendingSolicitedNarrations.keys()],
+				deferredNarrations: deferredNarrations.size
+			},
+			{
+				requests: [
+					{
+						sessionId,
+						kind: 'response',
+						text: 'Done',
+						narrationId: 'narration-1'
+					},
+					{
+						sessionId,
+						kind: 'response',
+						text: 'Done',
+						narrationId: 'narration-2'
+					}
+				],
+				playedAudio: ['narration', 'retry'],
+				pendingSolicitedNarrations: ['narration-2'],
+				deferredNarrations: 0
+			}
+		);
 	});
 
 	test('explicit PTT drops stale first chunks before the backend barge-in arrives', async () => {
 		const voiceClientService = new TestVoiceClientService();
 		const ttsPlaybackService = new TestTtsPlaybackService();
 		const micCaptureService = new TestMicCaptureService();
-		const controller = createController(
-			voiceClientService,
-			ttsPlaybackService,
-			new TestCommandService(),
-			NullTelemetryService,
-			micCaptureService,
-		);
+		const controller = createController(voiceClientService, ttsPlaybackService, new TestCommandService(), NullTelemetryService, micCaptureService);
 		await controller.connect(mainWindow);
 		Reflect.get(controller, '_isConnected').set(true, undefined);
 
@@ -5881,7 +6787,7 @@ suite('VoiceSessionController', () => {
 			isFirstChunk: true,
 			isFinal: false,
 			turnId: 'story-turn',
-			responseId: 'story-response',
+			responseId: 'story-response'
 		});
 		controller.pttDown();
 		voiceClientService.fireAudioResponse({
@@ -5889,16 +6795,19 @@ suite('VoiceSessionController', () => {
 			isFirstChunk: true,
 			isFinal: false,
 			turnId: 'story-turn',
-			responseId: 'story-response',
+			responseId: 'story-response'
 		});
 
-		assert.deepStrictEqual({
-			playedAudio: ttsPlaybackService.playedAudio,
-			pttTurns: micCaptureService.pttTurns.length,
-		}, {
-			playedAudio: ['story-start'],
-			pttTurns: 1,
-		});
+		assert.deepStrictEqual(
+			{
+				playedAudio: ttsPlaybackService.playedAudio,
+				pttTurns: micCaptureService.pttTurns.length
+			},
+			{
+				playedAudio: ['story-start'],
+				pttTurns: 1
+			}
+		);
 	});
 
 	test('manual PTT promotes passive hands-free capture without replaying stale audio', async () => {
@@ -5911,7 +6820,7 @@ suite('VoiceSessionController', () => {
 			new TestCommandService(),
 			NullTelemetryService,
 			micCaptureService,
-			new TestConfigurationService({ 'agents.voice.handsFree': true }),
+			new TestConfigurationService({ 'agents.voice.handsFree': true })
 		);
 		await controller.connect(mainWindow);
 		Reflect.get(controller, '_isConnected').set(true, undefined);
@@ -5925,7 +6834,7 @@ suite('VoiceSessionController', () => {
 			isFirstChunk: true,
 			isFinal: false,
 			turnId: 'story-turn',
-			responseId: 'story-response',
+			responseId: 'story-response'
 		});
 		const passiveTurnId = micCaptureService.pttTurns[0];
 		controller.pttDown();
@@ -5934,18 +6843,21 @@ suite('VoiceSessionController', () => {
 			isFirstChunk: true,
 			isFinal: false,
 			turnId: 'story-turn',
-			responseId: 'story-response',
+			responseId: 'story-response'
 		});
 
-		assert.deepStrictEqual({
-			playedAudio: ttsPlaybackService.playedAudio,
-			pttTurns: micCaptureService.pttTurns,
-			passiveTurnPromoted: Reflect.get(controller, '_pttHeld') && !Reflect.get(controller, '_bargeInListenActive'),
-		}, {
-			playedAudio: ['story-start'],
-			pttTurns: [passiveTurnId],
-			passiveTurnPromoted: true,
-		});
+		assert.deepStrictEqual(
+			{
+				playedAudio: ttsPlaybackService.playedAudio,
+				pttTurns: micCaptureService.pttTurns,
+				passiveTurnPromoted: Reflect.get(controller, '_pttHeld') && !Reflect.get(controller, '_bargeInListenActive')
+			},
+			{
+				playedAudio: ['story-start'],
+				pttTurns: [passiveTurnId],
+				passiveTurnPromoted: true
+			}
+		);
 	});
 
 	test('forced pttDown cancels pending toggle mode and keeps the turn recording instead of finishing it', async () => {
@@ -5963,19 +6875,27 @@ suite('VoiceSessionController', () => {
 		// the mic recording until the next tap.
 		controller.pttDown();
 		controller.pttUp();
-		assert.deepStrictEqual({
-			toggle: Reflect.get(controller, '_pttToggleMode'),
-			held: Reflect.get(controller, '_pttHeld'),
-		}, { toggle: true, held: true }, 'short tap enters toggle mode while still recording');
+		assert.deepStrictEqual(
+			{
+				toggle: Reflect.get(controller, '_pttToggleMode'),
+				held: Reflect.get(controller, '_pttHeld')
+			},
+			{ toggle: true, held: true },
+			'short tap enters toggle mode while still recording'
+		);
 
 		// A forced press (the hold-to-talk gesture) cancels the pending toggle mode
 		// and keeps recording the same turn, rather than finishing it as a normal
 		// second tap would.
 		controller.pttDown('explicit', true);
-		assert.deepStrictEqual({
-			toggle: Reflect.get(controller, '_pttToggleMode'),
-			held: Reflect.get(controller, '_pttHeld'),
-		}, { toggle: false, held: true }, 'forced pttDown bypasses toggle mode and stays recording');
+		assert.deepStrictEqual(
+			{
+				toggle: Reflect.get(controller, '_pttToggleMode'),
+				held: Reflect.get(controller, '_pttHeld')
+			},
+			{ toggle: false, held: true },
+			'forced pttDown bypasses toggle mode and stays recording'
+		);
 	});
 
 	test('forced pttUp finishes a sub-threshold turn instead of entering toggle mode', async () => {
@@ -5991,10 +6911,14 @@ suite('VoiceSessionController', () => {
 		// for a short hold, instead of dropping into toggle mode and leaving `_pttHeld`
 		// active with the mic still open.
 		controller.pttUp('explicit', true);
-		assert.deepStrictEqual({
-			toggle: Reflect.get(controller, '_pttToggleMode'),
-			held: Reflect.get(controller, '_pttHeld'),
-		}, { toggle: false, held: false }, 'forced pttUp finishes the turn rather than entering toggle mode');
+		assert.deepStrictEqual(
+			{
+				toggle: Reflect.get(controller, '_pttToggleMode'),
+				held: Reflect.get(controller, '_pttHeld')
+			},
+			{ toggle: false, held: false },
+			'forced pttUp finishes the turn rather than entering toggle mode'
+		);
 	});
 
 	test('restores idle state when solicited narration never starts returning audio', () => {
@@ -6004,12 +6928,14 @@ suite('VoiceSessionController', () => {
 		const pendingSolicitedNarrations = Reflect.get(controller, '_pendingSolicitedNarrations') as Map<string, unknown>;
 
 		assert.strictEqual(narrate.call(controller, 'agent-host-copilot:/session-1', 'response', 'Done'), true);
-		assert.deepStrictEqual(voiceClientService.requests, [{
-			sessionId: 'agent-host-copilot:/session-1',
-			kind: 'response',
-			text: 'Done',
-			narrationId: 'narration-1',
-		}]);
+		assert.deepStrictEqual(voiceClientService.requests, [
+			{
+				sessionId: 'agent-host-copilot:/session-1',
+				kind: 'response',
+				text: 'Done',
+				narrationId: 'narration-1'
+			}
+		]);
 
 		clock.tick(30_000);
 
@@ -6103,24 +7029,39 @@ suite('VoiceSessionController', () => {
 
 	test('connect only arms listening automatically in hands-free mode', () => {
 		const manualVoiceClientService = new TestVoiceClientService();
-		const manualController = createController(manualVoiceClientService, undefined, undefined, undefined, undefined,
-			new TestConfigurationService({ 'agents.voice.handsFree': false }));
+		const manualController = createController(
+			manualVoiceClientService,
+			undefined,
+			undefined,
+			undefined,
+			undefined,
+			new TestConfigurationService({ 'agents.voice.handsFree': false })
+		);
 
 		const handsFreeVoiceClientService = new TestVoiceClientService();
-		const handsFreeController = createController(handsFreeVoiceClientService, undefined, undefined, undefined, undefined,
-			new TestConfigurationService({ 'agents.voice.handsFree': true }));
+		const handsFreeController = createController(
+			handsFreeVoiceClientService,
+			undefined,
+			undefined,
+			undefined,
+			undefined,
+			new TestConfigurationService({ 'agents.voice.handsFree': true })
+		);
 		const manualShouldArm = Reflect.get(manualController, '_shouldEnterListenOnSessionInit') as (isResuming: boolean) => boolean;
 		const handsFreeShouldArm = Reflect.get(handsFreeController, '_shouldEnterListenOnSessionInit') as (isResuming: boolean) => boolean;
 
-		assert.deepStrictEqual({
-			manualFreshConnect: manualShouldArm.call(manualController, false),
-			handsFreeFreshConnect: handsFreeShouldArm.call(handsFreeController, false),
-			handsFreeResume: handsFreeShouldArm.call(handsFreeController, true),
-		}, {
-			manualFreshConnect: false,
-			handsFreeFreshConnect: true,
-			handsFreeResume: false,
-		});
+		assert.deepStrictEqual(
+			{
+				manualFreshConnect: manualShouldArm.call(manualController, false),
+				handsFreeFreshConnect: handsFreeShouldArm.call(handsFreeController, false),
+				handsFreeResume: handsFreeShouldArm.call(handsFreeController, true)
+			},
+			{
+				manualFreshConnect: false,
+				handsFreeFreshConnect: true,
+				handsFreeResume: false
+			}
+		);
 	});
 
 	test('stopping listening in manual mode submits the transcript', async () => {
@@ -6135,19 +7076,22 @@ suite('VoiceSessionController', () => {
 		voiceClientService.fireToolCall({
 			callId: 'manual-transcription',
 			name: 'send_to_chat',
-			args: { text: 'send this when listening stops' },
+			args: { text: 'send this when listening stops' }
 		});
 		await voiceClientService.toolResultReceived;
 
-		assert.deepStrictEqual({
-			acceptedInputs: commandService.acceptedInputs,
-			toolResults: voiceClientService.toolResults,
-			awaitingReply: Reflect.get(controller, '_awaitingReplyAudio'),
-		}, {
-			acceptedInputs: ['send this when listening stops'],
-			toolResults: [{ callId: 'manual-transcription', result: 'ok' }],
-			awaitingReply: true,
-		});
+		assert.deepStrictEqual(
+			{
+				acceptedInputs: commandService.acceptedInputs,
+				toolResults: voiceClientService.toolResults,
+				awaitingReply: Reflect.get(controller, '_awaitingReplyAudio')
+			},
+			{
+				acceptedInputs: ['send this when listening stops'],
+				toolResults: [{ callId: 'manual-transcription', result: 'ok' }],
+				awaitingReply: true
+			}
+		);
 	});
 
 	test('send_to_chat with new_session routes the text to the freshly created session', async () => {
@@ -6161,23 +7105,26 @@ suite('VoiceSessionController', () => {
 		voiceClientService.fireToolCall({
 			callId: 'new-session-send',
 			name: 'send_to_chat',
-			args: { text: 'refactor the upload service', new_session: true },
+			args: { text: 'refactor the upload service', new_session: true }
 		});
 		await voiceClientService.toolResultReceived;
 
-		assert.deepStrictEqual({
-			created: chatService.created.length,
-			sent: chatService.sent,
-			acceptedInputs: commandService.acceptedInputs,
-			toolResults: voiceClientService.toolResults,
-			awaitingReply: Reflect.get(controller, '_awaitingReplyAudio'),
-		}, {
-			created: 1,
-			sent: [{ resource: 'chat-session://new/1', message: 'refactor the upload service' }],
-			acceptedInputs: [],
-			toolResults: [{ callId: 'new-session-send', result: 'ok' }],
-			awaitingReply: true,
-		});
+		assert.deepStrictEqual(
+			{
+				created: chatService.created.length,
+				sent: chatService.sent,
+				acceptedInputs: commandService.acceptedInputs,
+				toolResults: voiceClientService.toolResults,
+				awaitingReply: Reflect.get(controller, '_awaitingReplyAudio')
+			},
+			{
+				created: 1,
+				sent: [{ resource: 'chat-session://new/1', message: 'refactor the upload service' }],
+				acceptedInputs: [],
+				toolResults: [{ callId: 'new-session-send', result: 'ok' }],
+				awaitingReply: true
+			}
+		);
 	});
 
 	test('send_to_chat with new_session lets the host prepare its own session', async () => {
@@ -6192,21 +7139,24 @@ suite('VoiceSessionController', () => {
 		voiceClientService.fireToolCall({
 			callId: 'host-new-session-send',
 			name: 'send_to_chat',
-			args: { text: 'refactor the upload service', new_session: true },
+			args: { text: 'refactor the upload service', new_session: true }
 		});
 		await voiceClientService.toolResultReceived;
 
-		assert.deepStrictEqual({
-			created: chatService.created.length,
-			sent: chatService.sent,
-			acceptedInputs: commandService.acceptedInputs,
-			toolResults: voiceClientService.toolResults,
-		}, {
-			created: 0,
-			sent: [],
-			acceptedInputs: [],
-			toolResults: [{ callId: 'host-new-session-send', result: 'ok' }],
-		});
+		assert.deepStrictEqual(
+			{
+				created: chatService.created.length,
+				sent: chatService.sent,
+				acceptedInputs: commandService.acceptedInputs,
+				toolResults: voiceClientService.toolResults
+			},
+			{
+				created: 0,
+				sent: [],
+				acceptedInputs: [],
+				toolResults: [{ callId: 'host-new-session-send', result: 'ok' }]
+			}
+		);
 	});
 
 	test('send_to_chat with new_session does not fall back when host preparation fails', async () => {
@@ -6221,21 +7171,24 @@ suite('VoiceSessionController', () => {
 		voiceClientService.fireToolCall({
 			callId: 'host-new-session-failed',
 			name: 'send_to_chat',
-			args: { text: 'refactor the upload service', new_session: true },
+			args: { text: 'refactor the upload service', new_session: true }
 		});
 		await voiceClientService.toolResultReceived;
 
-		assert.deepStrictEqual({
-			created: chatService.created.length,
-			sent: chatService.sent,
-			acceptedInputs: commandService.acceptedInputs,
-			toolResults: voiceClientService.toolResults,
-		}, {
-			created: 0,
-			sent: [],
-			acceptedInputs: [],
-			toolResults: [{ callId: 'host-new-session-failed', result: 'error' }],
-		});
+		assert.deepStrictEqual(
+			{
+				created: chatService.created.length,
+				sent: chatService.sent,
+				acceptedInputs: commandService.acceptedInputs,
+				toolResults: voiceClientService.toolResults
+			},
+			{
+				created: 0,
+				sent: [],
+				acceptedInputs: [],
+				toolResults: [{ callId: 'host-new-session-failed', result: 'error' }]
+			}
+		);
 	});
 
 	test('send_to_chat with new_session does not fall back when the host command rejects', async () => {
@@ -6250,21 +7203,24 @@ suite('VoiceSessionController', () => {
 		voiceClientService.fireToolCall({
 			callId: 'host-new-session-rejected',
 			name: 'send_to_chat',
-			args: { text: 'refactor the upload service', new_session: true },
+			args: { text: 'refactor the upload service', new_session: true }
 		});
 		await voiceClientService.toolResultReceived;
 
-		assert.deepStrictEqual({
-			created: chatService.created.length,
-			sent: chatService.sent,
-			acceptedInputs: commandService.acceptedInputs,
-			toolResults: voiceClientService.toolResults,
-		}, {
-			created: 0,
-			sent: [],
-			acceptedInputs: [],
-			toolResults: [{ callId: 'host-new-session-rejected', result: 'error' }],
-		});
+		assert.deepStrictEqual(
+			{
+				created: chatService.created.length,
+				sent: chatService.sent,
+				acceptedInputs: commandService.acceptedInputs,
+				toolResults: voiceClientService.toolResults
+			},
+			{
+				created: 0,
+				sent: [],
+				acceptedInputs: [],
+				toolResults: [{ callId: 'host-new-session-rejected', result: 'error' }]
+			}
+		);
 	});
 
 	test('send_to_chat with new_session and no text creates and targets a session without sending', async () => {
@@ -6278,30 +7234,33 @@ suite('VoiceSessionController', () => {
 		voiceClientService.fireToolCall({
 			callId: 'new-session-empty',
 			name: 'send_to_chat',
-			args: { text: '', new_session: true },
+			args: { text: '', new_session: true }
 		});
 		await voiceClientService.toolResultReceived;
 
 		const target = (Reflect.get(controller, '_targetSession') as { get(): URI | undefined }).get();
-		assert.deepStrictEqual({
-			created: chatService.created.length,
-			sent: chatService.sent,
-			acceptedInputs: commandService.acceptedInputs,
-			target: target?.toString(),
-			toolResults: voiceClientService.toolResults,
-			awaitingReply: Reflect.get(controller, '_awaitingReplyAudio'),
-			voiceState: controller.voiceState.get(),
-			status: controller.statusText.get(),
-		}, {
-			created: 1,
-			sent: [],
-			acceptedInputs: [],
-			target: 'chat-session://new/1',
-			toolResults: [{ callId: 'new-session-empty', result: 'ok' }],
-			awaitingReply: false,
-			voiceState: 'idle',
-			status: 'Hold to speak...',
-		});
+		assert.deepStrictEqual(
+			{
+				created: chatService.created.length,
+				sent: chatService.sent,
+				acceptedInputs: commandService.acceptedInputs,
+				target: target?.toString(),
+				toolResults: voiceClientService.toolResults,
+				awaitingReply: Reflect.get(controller, '_awaitingReplyAudio'),
+				voiceState: controller.voiceState.get(),
+				status: controller.statusText.get()
+			},
+			{
+				created: 1,
+				sent: [],
+				acceptedInputs: [],
+				target: 'chat-session://new/1',
+				toolResults: [{ callId: 'new-session-empty', result: 'ok' }],
+				awaitingReply: false,
+				voiceState: 'idle',
+				status: 'Hold to speak...'
+			}
+		);
 	});
 
 	test('send_to_chat without new_session keeps the request in the current session', async () => {
@@ -6315,23 +7274,26 @@ suite('VoiceSessionController', () => {
 		voiceClientService.fireToolCall({
 			callId: 'same-session-send',
 			name: 'send_to_chat',
-			args: { text: 'refactor the upload service' },
+			args: { text: 'refactor the upload service' }
 		});
 		await voiceClientService.toolResultReceived;
 
-		assert.deepStrictEqual({
-			created: chatService.created.length,
-			sent: chatService.sent,
-			acceptedInputs: commandService.acceptedInputs,
-			toolResults: voiceClientService.toolResults,
-			awaitingReply: Reflect.get(controller, '_awaitingReplyAudio'),
-		}, {
-			created: 0,
-			sent: [],
-			acceptedInputs: ['refactor the upload service'],
-			toolResults: [{ callId: 'same-session-send', result: 'ok' }],
-			awaitingReply: true,
-		});
+		assert.deepStrictEqual(
+			{
+				created: chatService.created.length,
+				sent: chatService.sent,
+				acceptedInputs: commandService.acceptedInputs,
+				toolResults: voiceClientService.toolResults,
+				awaitingReply: Reflect.get(controller, '_awaitingReplyAudio')
+			},
+			{
+				created: 0,
+				sent: [],
+				acceptedInputs: ['refactor the upload service'],
+				toolResults: [{ callId: 'same-session-send', result: 'ok' }],
+				awaitingReply: true
+			}
+		);
 	});
 
 	test('send_to_chat reports an error and clears awaiting reply when pane delivery fails', async () => {
@@ -6344,23 +7306,26 @@ suite('VoiceSessionController', () => {
 		voiceClientService.fireToolCall({
 			callId: 'failed-pane-send',
 			name: 'send_to_chat',
-			args: { text: 'refactor the upload service' },
+			args: { text: 'refactor the upload service' }
 		});
 		await voiceClientService.toolResultReceived;
 
-		assert.deepStrictEqual({
-			acceptedInputs: commandService.acceptedInputs,
-			toolResults: voiceClientService.toolResults,
-			awaitingReply: Reflect.get(controller, '_awaitingReplyAudio'),
-			voiceState: controller.voiceState.get(),
-			status: controller.statusText.get(),
-		}, {
-			acceptedInputs: [],
-			toolResults: [{ callId: 'failed-pane-send', result: 'error' }],
-			awaitingReply: false,
-			voiceState: 'idle',
-			status: 'Hold to speak...',
-		});
+		assert.deepStrictEqual(
+			{
+				acceptedInputs: commandService.acceptedInputs,
+				toolResults: voiceClientService.toolResults,
+				awaitingReply: Reflect.get(controller, '_awaitingReplyAudio'),
+				voiceState: controller.voiceState.get(),
+				status: controller.statusText.get()
+			},
+			{
+				acceptedInputs: [],
+				toolResults: [{ callId: 'failed-pane-send', result: 'error' }],
+				awaitingReply: false,
+				voiceState: 'idle',
+				status: 'Hold to speak...'
+			}
+		);
 	});
 
 	test('direct-provider send_to_chat keeps the captured input target instead of using the newly focused session', async () => {
@@ -6372,13 +7337,20 @@ suite('VoiceSessionController', () => {
 		controller.setTargetSession(URI.parse('chat-session:/b'));
 		voiceClientService.fireToolCall({ callId: 'captured-a', name: 'send_to_chat', args: { text: 'Fix A', coding_session_id: 'chat-session:/a' } });
 		await voiceClientService.toolResultReceived;
-		assert.deepStrictEqual({
-			sent: chatService.sent, target: controller.targetSession.get()?.toString(),
-			awaitingSession: Reflect.get(controller, '_awaitingReplyForSession'), results: voiceClientService.toolResults,
-		}, {
-			sent: [{ resource: 'chat-session:/a', message: 'Fix A' }], target: 'chat-session:/b',
-			awaitingSession: 'chat-session:/a', results: [{ callId: 'captured-a', result: 'ok' }],
-		});
+		assert.deepStrictEqual(
+			{
+				sent: chatService.sent,
+				target: controller.targetSession.get()?.toString(),
+				awaitingSession: Reflect.get(controller, '_awaitingReplyForSession'),
+				results: voiceClientService.toolResults
+			},
+			{
+				sent: [{ resource: 'chat-session:/a', message: 'Fix A' }],
+				target: 'chat-session:/b',
+				awaitingSession: 'chat-session:/a',
+				results: [{ callId: 'captured-a', result: 'ok' }]
+			}
+		);
 	});
 
 	test('disconnect cancels a pending session load and prevents late delivery or stale tool acknowledgement', async () => {
@@ -6387,9 +7359,9 @@ suite('VoiceSessionController', () => {
 		const loaded = new DeferredPromise<IChatModelReference>();
 		let canceled = false;
 		let released = 0;
-		const chatService = new class extends NewSessionChatService {
+		const chatService = new (class extends NewSessionChatService {
 			override async acquireOrLoadSession(_resource: URI, _location: ChatAgentLocation, token: CancellationToken): Promise<IChatModelReference> {
-				const listener = token.onCancellationRequested(() => canceled = true);
+				const listener = token.onCancellationRequested(() => (canceled = true));
 				started.complete();
 				try {
 					return await loaded.p;
@@ -6397,76 +7369,110 @@ suite('VoiceSessionController', () => {
 					listener.dispose();
 				}
 			}
-		}();
+		})();
 		const controller = createController(voiceClientService, undefined, undefined, undefined, undefined, undefined, chatService);
 		await controller.connect(mainWindow);
 		(Reflect.get(controller, '_isConnected') as { set(value: boolean, tx: undefined): void }).set(true, undefined);
 		voiceClientService.fireToolCall({ callId: 'late-send', name: 'send_to_chat', args: { text: 'Fix A', coding_session_id: 'chat-session:/a' } });
 		await started.p;
 		controller.disconnect();
-		await loaded.complete({ object: new class extends mock<IChatModel>() { }(), dispose: () => released++ });
+		await loaded.complete({ object: new (class extends mock<IChatModel>() {})(), dispose: () => released++ });
 		await clock.tickAsync(0);
-		assert.deepStrictEqual({ canceled, released, sent: chatService.sent, results: voiceClientService.toolResults, connected: controller.isConnected.get() }, {
-			canceled: true, released: 1, sent: [], results: [], connected: false,
-		});
+		assert.deepStrictEqual(
+			{ canceled, released, sent: chatService.sent, results: voiceClientService.toolResults, connected: controller.isConnected.get() },
+			{
+				canceled: true,
+				released: 1,
+				sent: [],
+				results: [],
+				connected: false
+			}
+		);
 	});
 
 	test('a captured input with a resident widget uses that exact input even after another widget takes focus', async () => {
 		const voiceClientService = new TestVoiceClientService();
-		const commandService = new class extends TestCommandService {
+		const commandService = new (class extends TestCommandService {
 			override async executeCommand<T>(id: string, ...args: unknown[]): Promise<T> {
 				if (id.startsWith('_chat.voice.')) {
 					throw new Error('Sidebar voice bridge is not registered');
 				}
 				return super.executeCommand<T>(id, ...args);
 			}
-		}();
+		})();
 		const chatService = new NewSessionChatService();
 		const resource = URI.parse('chat-session:/a');
 		const inputs: { text: string | undefined; options: Parameters<IChatWidget['acceptInput']>[1] }[] = [];
-		const widget = store.add(new class extends MaterializingChatWidget {
-			override getInput(): string { return 'Typed draft'; }
-			override async acceptInput(text?: string, options?: Parameters<IChatWidget['acceptInput']>[1]): Promise<IChatResponseModel> {
-				inputs.push({ text, options });
-				return new class extends mock<IChatResponseModel>() {
-					override readonly id = 'response-a';
-					override readonly onDidChange = Event.None;
-					override readonly isComplete = true;
-				}();
-			}
-		}(resource));
-		const widgetService = new class extends TestChatWidgetService {
+		const widget = store.add(
+			new (class extends MaterializingChatWidget {
+				override getInput(): string {
+					return 'Typed draft';
+				}
+				override async acceptInput(text?: string, options?: Parameters<IChatWidget['acceptInput']>[1]): Promise<IChatResponseModel> {
+					inputs.push({ text, options });
+					return new (class extends mock<IChatResponseModel>() {
+						override readonly id = 'response-a';
+						override readonly onDidChange = Event.None;
+						override readonly isComplete = true;
+					})();
+				}
+			})(resource)
+		);
+		const widgetService = new (class extends TestChatWidgetService {
 			override getWidgetBySessionResource(target: URI) {
 				return target.toString() === resource.toString() ? widget : undefined;
 			}
-		}();
+		})();
 		widgetService.focus(URI.parse('chat-session:/b'));
-		const controller = createController(voiceClientService, undefined, commandService, undefined, undefined, undefined, chatService, undefined, undefined, undefined, undefined, undefined, widgetService);
+		const controller = createController(
+			voiceClientService,
+			undefined,
+			commandService,
+			undefined,
+			undefined,
+			undefined,
+			chatService,
+			undefined,
+			undefined,
+			undefined,
+			undefined,
+			undefined,
+			widgetService
+		);
 		await controller.connect(mainWindow);
 		(Reflect.get(controller, '_isConnected') as { set(value: boolean, tx: undefined): void }).set(true, undefined);
 		voiceClientService.fireToolCall({ callId: 'resident-a', name: 'send_to_chat', args: { text: 'Fix A', coding_session_id: resource.toString() } });
 		await voiceClientService.toolResultReceived;
-		assert.deepStrictEqual({ inputs, sidebarInputs: commandService.acceptedInputs, directSends: chatService.sent, results: voiceClientService.toolResults }, {
-			inputs: [{ text: 'Typed draft Fix A', options: { preserveFocus: true, isVoiceModeInput: true } }],
-			sidebarInputs: [], directSends: [], results: [{ callId: 'resident-a', result: 'ok' }],
-		});
+		assert.deepStrictEqual(
+			{ inputs, sidebarInputs: commandService.acceptedInputs, directSends: chatService.sent, results: voiceClientService.toolResults },
+			{
+				inputs: [{ text: 'Typed draft Fix A', options: { preserveFocus: true, isVoiceModeInput: true } }],
+				sidebarInputs: [],
+				directSends: [],
+				results: [{ callId: 'resident-a', result: 'ok' }]
+			}
+		);
 	});
 
 	test('send_to_chat reports failure when the command silently refuses a stale or unavailable input', async () => {
 		const voiceClientService = new TestVoiceClientService();
-		const commandService = new class extends TestCommandService {
+		const commandService = new (class extends TestCommandService {
 			override async executeCommand<T>(id: string, ...args: unknown[]): Promise<T> {
-				return id === '_chat.voice.acceptInput' ? undefined as T : super.executeCommand<T>(id, ...args);
+				return id === '_chat.voice.acceptInput' ? (undefined as T) : super.executeCommand<T>(id, ...args);
 			}
-		}();
+		})();
 		const controller = createController(voiceClientService, undefined, commandService);
 		await controller.connect(mainWindow);
 		(Reflect.get(controller, '_isConnected') as { set(value: boolean, tx: undefined): void }).set(true, undefined);
 		voiceClientService.fireToolCall({ callId: 'missing-input', name: 'send_to_chat', args: { text: 'Fix A' } });
 		await voiceClientService.toolResultReceived;
-		assert.deepStrictEqual({ results: voiceClientService.toolResults, awaiting: Reflect.get(controller, '_awaitingReplyAudio') }, {
-			results: [{ callId: 'missing-input', result: 'error' }], awaiting: false,
-		});
+		assert.deepStrictEqual(
+			{ results: voiceClientService.toolResults, awaiting: Reflect.get(controller, '_awaitingReplyAudio') },
+			{
+				results: [{ callId: 'missing-input', result: 'error' }],
+				awaiting: false
+			}
+		);
 	});
 
 	test('a discarded voice turn cannot approve a prompt after another PTT turn starts', async () => {
@@ -6482,13 +7488,19 @@ suite('VoiceSessionController', () => {
 		await clock.tickAsync(6000);
 		controller.pttDown();
 		voiceClientService.fireToolCall({
-			callId: 'discarded-approval', name: 'respond_to_session', turnId: discardedTurn,
-			args: { coding_session_id: 'chat-session:/a', request_id: 'request', pending_id: 'pending', response: { type: 'approve' } },
+			callId: 'discarded-approval',
+			name: 'respond_to_session',
+			turnId: discardedTurn,
+			args: { coding_session_id: 'chat-session:/a', request_id: 'request', pending_id: 'pending', response: { type: 'approve' } }
 		});
 		await voiceClientService.toolResultReceived;
-		assert.deepStrictEqual({ dispatched: respond.callCount, results: voiceClientService.toolResults }, {
-			dispatched: 0, results: [{ callId: 'discarded-approval', result: { ok: false, reason: 'stale_pending' } }],
-		});
+		assert.deepStrictEqual(
+			{ dispatched: respond.callCount, results: voiceClientService.toolResults },
+			{
+				dispatched: 0,
+				results: [{ callId: 'discarded-approval', result: { ok: false, reason: 'stale_pending' } }]
+			}
+		);
 	});
 
 	test('discarding direct-provider input retires the connection to prevent buffered remote replies', async () => {
@@ -6498,9 +7510,13 @@ suite('VoiceSessionController', () => {
 		await controller.connect(mainWindow);
 		(Reflect.get(controller, '_isConnected') as { set(value: boolean, tx: undefined): void }).set(true, undefined);
 		controller.discardListening();
-		assert.deepStrictEqual({ connected: controller.isConnected.get(), providerConnected: voiceClientService.isConnected }, {
-			connected: false, providerConnected: false,
-		});
+		assert.deepStrictEqual(
+			{ connected: controller.isConnected.get(), providerConnected: voiceClientService.isConnected },
+			{
+				connected: false,
+				providerConnected: false
+			}
+		);
 	});
 
 	for (const toDraft of [false, true]) {
@@ -6519,35 +7535,55 @@ suite('VoiceSessionController', () => {
 			} else {
 				controller.setTargetSession(URI.parse('chat-session:/b'));
 			}
-			assert.deepStrictEqual({
-				unchanged, connected: controller.isConnected.get(), target: controller.targetSession.get()?.toString(), draft: controller.hasDraftTarget.get(),
-				prepareForInputTargetChangeCalls: voiceClientService.prepareForInputTargetChangeCalls,
-			}, {
-				unchanged: true, connected: true, target: toDraft ? undefined : 'chat-session:/b', draft: toDraft,
-				prepareForInputTargetChangeCalls: 1,
-			});
+			assert.deepStrictEqual(
+				{
+					unchanged,
+					connected: controller.isConnected.get(),
+					target: controller.targetSession.get()?.toString(),
+					draft: controller.hasDraftTarget.get(),
+					prepareForInputTargetChangeCalls: voiceClientService.prepareForInputTargetChangeCalls
+				},
+				{
+					unchanged: true,
+					connected: true,
+					target: toDraft ? undefined : 'chat-session:/b',
+					draft: toDraft,
+					prepareForInputTargetChangeCalls: 1
+				}
+			);
 		});
 	}
 
 	test('creating a new target preserves BYOK Voice Mode', async () => {
 		const voiceClientService = new TestVoiceClientService();
 		voiceClientService.gptLiveByok = true;
-		const controller = createController(voiceClientService, undefined, new TestCommandService(), undefined, undefined, undefined, new RefCountingChatService());
+		const controller = createController(
+			voiceClientService,
+			undefined,
+			new TestCommandService(),
+			undefined,
+			undefined,
+			undefined,
+			new RefCountingChatService()
+		);
 		controller.setTargetSession(URI.parse('chat-session:/a'));
 		await controller.connect(mainWindow);
 		(Reflect.get(controller, '_isConnected') as { set(value: boolean, tx: undefined): void }).set(true, undefined);
 
 		await controller.newSessionAsTarget();
 
-		assert.deepStrictEqual({
-			connected: controller.isConnected.get(),
-			prepareForInputTargetChangeCalls: voiceClientService.prepareForInputTargetChangeCalls,
-			hasTarget: !!controller.targetSession.get(),
-		}, {
-			connected: true,
-			prepareForInputTargetChangeCalls: 1,
-			hasTarget: true,
-		});
+		assert.deepStrictEqual(
+			{
+				connected: controller.isConnected.get(),
+				prepareForInputTargetChangeCalls: voiceClientService.prepareForInputTargetChangeCalls,
+				hasTarget: !!controller.targetSession.get()
+			},
+			{
+				connected: true,
+				prepareForInputTargetChangeCalls: 1,
+				hasTarget: true
+			}
+		);
 	});
 
 	test('send_to_chat with new_session keeps the created session alive when no pane adopts it', async () => {
@@ -6563,22 +7599,25 @@ suite('VoiceSessionController', () => {
 		voiceClientService.fireToolCall({
 			callId: 'new-session-unadopted',
 			name: 'send_to_chat',
-			args: { text: '', new_session: true },
+			args: { text: '', new_session: true }
 		});
 		await voiceClientService.toolResultReceived;
 		await Promise.resolve();
 		await Promise.resolve();
 
 		const target = (Reflect.get(controller, '_targetSession') as { get(): URI | undefined }).get();
-		assert.deepStrictEqual({
-			target: target?.toString(),
-			targetStillExists: target ? chatService.live.has(target.toString()) : false,
-			retainedRefs: chatService.refCount('chat-session://new/1'),
-		}, {
-			target: 'chat-session://new/1',
-			targetStillExists: true,
-			retainedRefs: 1,
-		});
+		assert.deepStrictEqual(
+			{
+				target: target?.toString(),
+				targetStillExists: target ? chatService.live.has(target.toString()) : false,
+				retainedRefs: chatService.refCount('chat-session://new/1')
+			},
+			{
+				target: 'chat-session://new/1',
+				targetStillExists: true,
+				retainedRefs: 1
+			}
+		);
 	});
 
 	test('newSessionAsTarget releases an unadopted session on retarget', async () => {
@@ -6589,13 +7628,16 @@ suite('VoiceSessionController', () => {
 		await controller.newSessionAsTarget();
 		controller.setTargetSession(URI.parse('chat-session://existing/1'));
 
-		assert.deepStrictEqual({
-			targetStillExists: chatService.live.has('chat-session://new/1'),
-			retainedRefs: chatService.refCount('chat-session://new/1'),
-		}, {
-			targetStillExists: false,
-			retainedRefs: 0,
-		});
+		assert.deepStrictEqual(
+			{
+				targetStillExists: chatService.live.has('chat-session://new/1'),
+				retainedRefs: chatService.refCount('chat-session://new/1')
+			},
+			{
+				targetStillExists: false,
+				retainedRefs: 0
+			}
+		);
 	});
 
 	test('newSessionAsTarget releases an unadopted session on disconnect', async () => {
@@ -6606,13 +7648,16 @@ suite('VoiceSessionController', () => {
 		await controller.newSessionAsTarget();
 		controller.disconnect();
 
-		assert.deepStrictEqual({
-			targetStillExists: chatService.live.has('chat-session://new/1'),
-			retainedRefs: chatService.refCount('chat-session://new/1'),
-		}, {
-			targetStillExists: false,
-			retainedRefs: 0,
-		});
+		assert.deepStrictEqual(
+			{
+				targetStillExists: chatService.live.has('chat-session://new/1'),
+				retainedRefs: chatService.refCount('chat-session://new/1')
+			},
+			{
+				targetStillExists: false,
+				retainedRefs: 0
+			}
+		);
 	});
 
 	function sendHello(client: TestVoiceClientService): void {
@@ -6624,7 +7669,7 @@ suite('VoiceSessionController', () => {
 			store.add(CommandsRegistry.registerCommand('_chat.voice.switchToSession', () => undefined));
 			const resource = URI.parse(`${SessionType.AgentHostCopilot}:/untitled-voice`);
 			let shown: URI | undefined;
-			const commandService = new class extends TestCommandService {
+			const commandService = new (class extends TestCommandService {
 				override async executeCommand<T>(id: string, ...args: unknown[]): Promise<T> {
 					if (id === '_chat.voice.getCurrentSession') {
 						return shown?.toString() as T;
@@ -6635,23 +7680,32 @@ suite('VoiceSessionController', () => {
 					}
 					return super.executeCommand<T>(id, ...args);
 				}
-			}();
+			})();
 			const chatService = new NewSessionChatService();
 			const client = new TestVoiceClientService();
 			const controller = createController(client, undefined, commandService, undefined, undefined, undefined, chatService);
 			await connectVoice(controller, client);
-			sinon.stub(chatService, 'startNewLocalSession').returns({ object: upcastPartial<IChatModel>({ sessionResource: resource }), dispose: () => { } });
+			sinon.stub(chatService, 'startNewLocalSession').returns({ object: upcastPartial<IChatModel>({ sessionResource: resource }), dispose: () => {} });
 			if (newSession) {
 				await controller.newSessionAsTarget();
 			} else {
 				sendHello(client);
 				await client.toolResultReceived;
 			}
-			assert.deepStrictEqual({
-				target: controller.targetSession.get()?.toString(), shown: shown?.toString(), local: chatService.created, sent: chatService.sent,
-			}, {
-				target: resource.toString(), shown: resource.toString(), local: [], sent: newSession ? [] : [{ resource: resource.toString(), message: 'Hello' }],
-			});
+			assert.deepStrictEqual(
+				{
+					target: controller.targetSession.get()?.toString(),
+					shown: shown?.toString(),
+					local: chatService.created,
+					sent: chatService.sent
+				},
+				{
+					target: resource.toString(),
+					shown: resource.toString(),
+					local: [],
+					sent: newSession ? [] : [{ resource: resource.toString(), message: 'Hello' }]
+				}
+			);
 		});
 	}
 
@@ -6666,7 +7720,7 @@ suite('VoiceSessionController', () => {
 			const sent = new DeferredPromise<ChatSendResult>();
 			const calls: string[] = [];
 			let shown: URI | undefined;
-			const commandService = new class extends TestCommandService {
+			const commandService = new (class extends TestCommandService {
 				override async executeCommand<T>(id: string, ...args: unknown[]): Promise<T> {
 					if (id === '_chat.voice.getCurrentSession') {
 						return shown?.toString() as T;
@@ -6693,7 +7747,7 @@ suite('VoiceSessionController', () => {
 					}
 					return super.executeCommand<T>(id, ...args);
 				}
-			}();
+			})();
 			const chatService = new NewSessionChatService();
 			sinon.stub(chatService, 'sendRequest').callsFake(async (resource): Promise<ChatSendResult> => {
 				calls.push(`send:${resource}`);
@@ -6704,7 +7758,8 @@ suite('VoiceSessionController', () => {
 			const controller = createController(client, undefined, commandService, undefined, undefined, undefined, chatService);
 			await connectVoice(controller, client);
 			sinon.stub(chatService, 'startNewLocalSession').returns({
-				object: upcastPartial<IChatModel>({ sessionResource: draft }), dispose: () => { },
+				object: upcastPartial<IChatModel>({ sessionResource: draft }),
+				dispose: () => {}
 			});
 			sendHello(client);
 			await started.p;
@@ -6714,19 +7769,30 @@ suite('VoiceSessionController', () => {
 			} else if (outcome === 'disconnected') {
 				controller.disconnect();
 			}
-			await sent.complete(outcome === 'rejected' ? { kind: 'rejected', reason: 'read-only', newSessionResource: materialized } : sentChatSendResult('materialized', materialized));
+			await sent.complete(
+				outcome === 'rejected'
+					? { kind: 'rejected', reason: 'read-only', newSessionResource: materialized }
+					: sentChatSendResult('materialized', materialized)
+			);
 			await clock.tickAsync(0);
 			const failedSwitch = outcome === 'refused' || outcome === 'error';
 			const stale = outcome === 'retargeted' || outcome === 'disconnected';
 			const retargeted = outcome === 'retargeted' || outcome === 'retargeted-during-switch';
-			assert.deepStrictEqual({
-				result: client.toolResults, target: controller.targetSession.get()?.toString(), shown: shown?.toString(), calls,
-			}, {
-				result: outcome === 'disconnected' ? [] : [{ callId: 'send', result: failedSwitch || retargeted || outcome === 'rejected' ? 'error' : 'ok' }],
-				target: outcome === 'disconnected' ? undefined : (retargeted ? other : failedSwitch ? draft : materialized).toString(),
-				shown: (retargeted ? other : stale || failedSwitch ? draft : materialized).toString(),
-				calls: [`show:${draft}`, `send:${draft}`, ...(!stale ? [`show:${materialized}`] : [])],
-			});
+			assert.deepStrictEqual(
+				{
+					result: client.toolResults,
+					target: controller.targetSession.get()?.toString(),
+					shown: shown?.toString(),
+					calls
+				},
+				{
+					result:
+						outcome === 'disconnected' ? [] : [{ callId: 'send', result: failedSwitch || retargeted || outcome === 'rejected' ? 'error' : 'ok' }],
+					target: outcome === 'disconnected' ? undefined : (retargeted ? other : failedSwitch ? draft : materialized).toString(),
+					shown: (retargeted ? other : stale || failedSwitch ? draft : materialized).toString(),
+					calls: [`show:${draft}`, `send:${draft}`, ...(!stale ? [`show:${materialized}`] : [])]
+				}
+			);
 		});
 	}
 
@@ -6742,7 +7808,7 @@ suite('VoiceSessionController', () => {
 			sinon.stub(chatService, 'sendRequest').resolves(sentChatSendResult('materialized', materialized));
 			sinon.stub(chatService, 'acquireOrLoadSession').callsFake(async resource => {
 				if (resource.toString() === draft.toString()) {
-					return { object: upcastPartial<IChatModel>({ sessionResource: draft }), dispose: () => { } };
+					return { object: upcastPartial<IChatModel>({ sessionResource: draft }), dispose: () => {} };
 				}
 				started.complete();
 				return acquired.p;
@@ -6751,7 +7817,8 @@ suite('VoiceSessionController', () => {
 			const controller = createController(client, undefined, undefined, undefined, undefined, undefined, chatService);
 			await connectVoice(controller, client);
 			sinon.stub(chatService, 'startNewLocalSession').returns({
-				object: upcastPartial<IChatModel>({ sessionResource: draft }), dispose: () => released.draft++,
+				object: upcastPartial<IChatModel>({ sessionResource: draft }),
+				dispose: () => released.draft++
 			});
 			await controller.newSessionAsTarget();
 			sendHello(client);
@@ -6762,19 +7829,24 @@ suite('VoiceSessionController', () => {
 				controller.disconnect();
 			}
 			await acquired.complete({
-				object: upcastPartial<IChatModel>({ sessionResource: materialized }), dispose: () => released.materialized++,
+				object: upcastPartial<IChatModel>({ sessionResource: materialized }),
+				dispose: () => released.materialized++
 			});
 			await clock.tickAsync(0);
 			const delivered = client.toolResults[0]?.result === 'ok';
 			const state = { delivered, target: controller.targetSession.get()?.toString(), released: { ...released } };
 			controller.disconnect();
-			assert.deepStrictEqual({ state, released }, {
-				state: {
-					delivered: outcome === 'adopted', target: outcome === 'disconnected' ? undefined : (outcome === 'retargeted' ? other : materialized).toString(),
-					released: { draft: 1, materialized: outcome === 'adopted' ? 0 : 1 },
-				},
-				released: { draft: 1, materialized: 1 },
-			});
+			assert.deepStrictEqual(
+				{ state, released },
+				{
+					state: {
+						delivered: outcome === 'adopted',
+						target: outcome === 'disconnected' ? undefined : (outcome === 'retargeted' ? other : materialized).toString(),
+						released: { draft: 1, materialized: outcome === 'adopted' ? 0 : 1 }
+					},
+					released: { draft: 1, materialized: 1 }
+				}
+			);
 		});
 	}
 
@@ -6797,9 +7869,14 @@ suite('VoiceSessionController', () => {
 		sendHello(client);
 		await client.toolResultReceived;
 		const error = client.toolResults[0].result;
-		assert.deepStrictEqual({ error, released, target: controller.targetSession.get()?.toString() }, {
-			error: 'error', released: 1, target: draft.toString(),
-		});
+		assert.deepStrictEqual(
+			{ error, released, target: controller.targetSession.get()?.toString() },
+			{
+				error: 'error',
+				released: 1,
+				target: draft.toString()
+			}
+		);
 	});
 
 	for (const binding of ['focused', 'external']) {
@@ -6809,7 +7886,7 @@ suite('VoiceSessionController', () => {
 			const chatService = new NewSessionChatService();
 			const widgets = new TestChatWidgetService();
 			const notifications = new VoiceTestNotificationService();
-			const commandService = new class extends TestCommandService {
+			const commandService = new (class extends TestCommandService {
 				override async executeCommand<T>(id: string, ...args: unknown[]): Promise<T> {
 					if (id === '_chat.voice.switchToSession') {
 						const resource = URI.parse(args[0] as string);
@@ -6822,16 +7899,35 @@ suite('VoiceSessionController', () => {
 					}
 					return super.executeCommand<T>(id, ...args);
 				}
-			}();
-			const controller = createController(voiceClientService, undefined, commandService, undefined, undefined, undefined, chatService, undefined, undefined, notifications, undefined, undefined, widgets);
+			})();
+			const controller = createController(
+				voiceClientService,
+				undefined,
+				commandService,
+				undefined,
+				undefined,
+				undefined,
+				chatService,
+				undefined,
+				undefined,
+				notifications,
+				undefined,
+				undefined,
+				widgets
+			);
 			await connectVoice(controller, voiceClientService);
 			if (binding === 'external') {
 				controller.setActiveSessionShown(URI.parse('chat-session:/previous'));
 			}
 			const created = await controller.newSessionAsTarget();
-			assert.deepStrictEqual({
-				created, target: controller.targetSession.get()?.toString(), notifications: notifications.notifications,
-			}, { created: true, target: chatService.created[0].toString(), notifications: [] });
+			assert.deepStrictEqual(
+				{
+					created,
+					target: controller.targetSession.get()?.toString(),
+					notifications: notifications.notifications
+				},
+				{ created: true, target: chatService.created[0].toString(), notifications: [] }
+			);
 		});
 	}
 
@@ -6839,15 +7935,15 @@ suite('VoiceSessionController', () => {
 		store.add(CommandsRegistry.registerCommand('_chat.voice.switchToSession', () => undefined));
 		const switching = new DeferredPromise<void>();
 		const switched = new DeferredPromise<boolean>();
-		const commandService = new class extends TestCommandService {
+		const commandService = new (class extends TestCommandService {
 			override async executeCommand<T>(id: string, ...args: unknown[]): Promise<T> {
 				if (id === '_chat.voice.switchToSession') {
 					switching.complete();
-					return await switched.p as T;
+					return (await switched.p) as T;
 				}
 				return super.executeCommand<T>(id, ...args);
 			}
-		}();
+		})();
 		const chatService = new RefCountingChatService();
 		const controller = createController(new TestVoiceClientService(), undefined, commandService, undefined, undefined, undefined, chatService);
 		const creating = controller.newSessionAsTarget();
@@ -6855,15 +7951,20 @@ suite('VoiceSessionController', () => {
 		const other = URI.parse('chat-session:/other');
 		controller.setTargetSession(other);
 		await switched.complete(true);
-		assert.deepStrictEqual({
-			created: await creating, target: controller.targetSession.get()?.toString(), live: [...chatService.live],
-		}, { created: false, target: other.toString(), live: [] });
+		assert.deepStrictEqual(
+			{
+				created: await creating,
+				target: controller.targetSession.get()?.toString(),
+				live: [...chatService.live]
+			},
+			{ created: false, target: other.toString(), live: [] }
+		);
 	});
 
 	for (const failure of ['refused', 'error']) {
 		test(`newSessionAsTarget preserves the previous target and reports a ${failure} switch`, async () => {
 			const switchError = new Error('host switch failed');
-			const commandService = new class extends TestCommandService {
+			const commandService = new (class extends TestCommandService {
 				override async executeCommand<T>(id: string, ...args: unknown[]): Promise<T> {
 					if (id === '_chat.voice.switchToSession') {
 						if (failure === 'error') {
@@ -6873,7 +7974,7 @@ suite('VoiceSessionController', () => {
 					}
 					return super.executeCommand<T>(id, ...args);
 				}
-			}();
+			})();
 			const chatService = new RefCountingChatService();
 			const controller = createController(new TestVoiceClientService(), undefined, commandService, undefined, undefined, undefined, chatService);
 			await controller.newSessionAsTarget();
@@ -6884,15 +7985,26 @@ suite('VoiceSessionController', () => {
 			const created = await controller.newSessionAsTarget();
 			const notifications = Reflect.get(controller, 'notificationService') as VoiceTestNotificationService;
 			const reportedError = log.firstCall.args[1];
-			assert.deepStrictEqual({
-				created, target: controller.targetSession.get()?.toString(), shown: shown?.toString(),
-				live: [...chatService.live], retained: chatService.refCount(previous),
-				error: reportedError instanceof Error ? reportedError.message : reportedError, notifications: notifications.notifications.map(notification => notification.message),
-			}, {
-				created: false, target: previous, shown: previous, live: [previous], retained: 1,
-				error: failure === 'error' ? switchError.message : 'Unable to show the new voice conversation.',
-				notifications: ['Unable to start a new voice conversation. Try again.'],
-			});
+			assert.deepStrictEqual(
+				{
+					created,
+					target: controller.targetSession.get()?.toString(),
+					shown: shown?.toString(),
+					live: [...chatService.live],
+					retained: chatService.refCount(previous),
+					error: reportedError instanceof Error ? reportedError.message : reportedError,
+					notifications: notifications.notifications.map(notification => notification.message)
+				},
+				{
+					created: false,
+					target: previous,
+					shown: previous,
+					live: [previous],
+					retained: 1,
+					error: failure === 'error' ? switchError.message : 'Unable to show the new voice conversation.',
+					notifications: ['Unable to start a new voice conversation. Try again.']
+				}
+			);
 		});
 	}
 
@@ -6907,11 +8019,16 @@ suite('VoiceSessionController', () => {
 		controller.setTargetSession(existing);
 		await acquired.complete({
 			object: upcastPartial<IChatModel>({ sessionResource: URI.parse(`${SessionType.AgentHostCopilot}:/new`) }),
-			dispose: () => released++,
+			dispose: () => released++
 		});
-		assert.deepStrictEqual({ created: await creating, target: controller.targetSession.get()?.toString(), released }, {
-			created: false, target: existing.toString(), released: 1,
-		});
+		assert.deepStrictEqual(
+			{ created: await creating, target: controller.targetSession.get()?.toString(), released },
+			{
+				created: false,
+				target: existing.toString(),
+				released: 1
+			}
+		);
 	});
 
 	test('send_to_chat with new_session releases the reference once a pane adopts the session', async () => {
@@ -6926,7 +8043,7 @@ suite('VoiceSessionController', () => {
 		voiceClientService.fireToolCall({
 			callId: 'new-session-adopted',
 			name: 'send_to_chat',
-			args: { text: '', new_session: true },
+			args: { text: '', new_session: true }
 		});
 		await voiceClientService.toolResultReceived;
 		await Promise.resolve();
@@ -6945,23 +8062,29 @@ suite('VoiceSessionController', () => {
 		controller.setTargetSession(URI.parse('chat-session://existing/1'));
 		await Reflect.get(controller, '_sendTranscriptionToChat').call(controller, 'review the indexing flow');
 
-		assert.deepStrictEqual({
-			retainedRefsBeforeDisconnect: chatService.retainedRefs,
-			hasResponseListenerBeforeDisconnect: chatService.responseEmitter.hasListeners(),
-		}, {
-			retainedRefsBeforeDisconnect: 1,
-			hasResponseListenerBeforeDisconnect: true,
-		});
+		assert.deepStrictEqual(
+			{
+				retainedRefsBeforeDisconnect: chatService.retainedRefs,
+				hasResponseListenerBeforeDisconnect: chatService.responseEmitter.hasListeners()
+			},
+			{
+				retainedRefsBeforeDisconnect: 1,
+				hasResponseListenerBeforeDisconnect: true
+			}
+		);
 
 		controller.disconnect();
 
-		assert.deepStrictEqual({
-			retainedRefsAfterDisconnect: chatService.retainedRefs,
-			hasResponseListenerAfterDisconnect: chatService.responseEmitter.hasListeners(),
-		}, {
-			retainedRefsAfterDisconnect: 0,
-			hasResponseListenerAfterDisconnect: false,
-		});
+		assert.deepStrictEqual(
+			{
+				retainedRefsAfterDisconnect: chatService.retainedRefs,
+				hasResponseListenerAfterDisconnect: chatService.responseEmitter.hasListeners()
+			},
+			{
+				retainedRefsAfterDisconnect: 0,
+				hasResponseListenerAfterDisconnect: false
+			}
+		);
 	});
 
 	test('send_to_chat with new_session outranks a pinned submit session', async () => {
@@ -6978,17 +8101,20 @@ suite('VoiceSessionController', () => {
 		voiceClientService.fireToolCall({
 			callId: 'new-session-over-pin',
 			name: 'send_to_chat',
-			args: { text: 'refactor the upload service', new_session: true },
+			args: { text: 'refactor the upload service', new_session: true }
 		});
 		await voiceClientService.toolResultReceived;
 
-		assert.deepStrictEqual({
-			sent: chatService.sent,
-			pinned: (Reflect.get(controller, '_pinnedSubmitSession') as URI | undefined)?.toString(),
-		}, {
-			sent: [{ resource: 'chat-session://new/1', message: 'refactor the upload service' }],
-			pinned: undefined,
-		});
+		assert.deepStrictEqual(
+			{
+				sent: chatService.sent,
+				pinned: (Reflect.get(controller, '_pinnedSubmitSession') as URI | undefined)?.toString()
+			},
+			{
+				sent: [{ resource: 'chat-session://new/1', message: 'refactor the upload service' }],
+				pinned: undefined
+			}
+		);
 	});
 
 	test('auto-listen is skipped when window does not have focus (multi-window hands-free)', () => {
@@ -7039,8 +8165,14 @@ suite('VoiceSessionController', () => {
 	test('window focus re-arms hands-free auto-listen in the focused window', () => {
 		const voiceClientService = new TestVoiceClientService();
 		const mic = new RecordingMicCaptureService();
-		const controller = createController(voiceClientService, undefined, undefined, undefined, mic,
-			new TestConfigurationService({ 'agents.voice.handsFree': true }));
+		const controller = createController(
+			voiceClientService,
+			undefined,
+			undefined,
+			undefined,
+			mic,
+			new TestConfigurationService({ 'agents.voice.handsFree': true })
+		);
 		(Reflect.get(controller, '_isConnected') as { set(value: boolean, tx: undefined): void }).set(true, undefined);
 		Reflect.set(controller, '_window', { document: { hasFocus: () => true } });
 
@@ -7053,8 +8185,14 @@ suite('VoiceSessionController', () => {
 	test('window focus does not re-arm auto-listen when hands-free is disabled', () => {
 		const voiceClientService = new TestVoiceClientService();
 		const mic = new RecordingMicCaptureService();
-		const controller = createController(voiceClientService, undefined, undefined, undefined, mic,
-			new TestConfigurationService({ 'agents.voice.handsFree': false }));
+		const controller = createController(
+			voiceClientService,
+			undefined,
+			undefined,
+			undefined,
+			mic,
+			new TestConfigurationService({ 'agents.voice.handsFree': false })
+		);
 		(Reflect.get(controller, '_isConnected') as { set(value: boolean, tx: undefined): void }).set(true, undefined);
 		Reflect.set(controller, '_window', { document: { hasFocus: () => true } });
 
@@ -7120,14 +8258,23 @@ suite('VoiceSessionController', () => {
 		Reflect.set(controller, '_pttHeld', true);
 
 		// Buffer a finished response for a session that is now focused.
-		const deferred = Reflect.get(controller, '_deferredResponses') as Map<string, { responseId?: string; finalized: boolean; chunks: { audio: string; isFirstChunk: boolean; isFinal: boolean; transcript: string | undefined }[] }[]>;
-		deferred.set('session-1', [{
-			responseId: 'r1',
-			finalized: true,
-			chunks: [{ audio: 'AAAA', isFirstChunk: true, isFinal: true, transcript: 'hello there' }],
-		}]);
+		const deferred = Reflect.get(controller, '_deferredResponses') as Map<
+			string,
+			{ responseId?: string; finalized: boolean; chunks: { audio: string; isFirstChunk: boolean; isFinal: boolean; transcript: string | undefined }[] }[]
+		>;
+		deferred.set('session-1', [
+			{
+				responseId: 'r1',
+				finalized: true,
+				chunks: [{ audio: 'AAAA', isFirstChunk: true, isFinal: true, transcript: 'hello there' }]
+			}
+		]);
 
-		const flush = Reflect.get(controller, '_flushDeferredResponse') as (sessionId: string) => { flushed: boolean; retained?: boolean; finalTranscripts: readonly string[] };
+		const flush = Reflect.get(controller, '_flushDeferredResponse') as (sessionId: string) => {
+			flushed: boolean;
+			retained?: boolean;
+			finalTranscripts: readonly string[];
+		};
 		const result = flush.call(controller, 'session-1');
 
 		// The press is preserved, so nothing plays and the response stays buffered
@@ -7158,12 +8305,17 @@ suite('VoiceSessionController', () => {
 
 		// The session has a completed reply present BOTH as buffered audio and as
 		// a pending summary - the same reply the focus path would otherwise speak.
-		const deferred = Reflect.get(controller, '_deferredResponses') as Map<string, { responseId?: string; finalized: boolean; chunks: { audio: string; isFirstChunk: boolean; isFinal: boolean; transcript: string | undefined }[] }[]>;
-		deferred.set(key, [{
-			responseId: 'r1',
-			finalized: true,
-			chunks: [{ audio: 'AAAA', isFirstChunk: true, isFinal: true, transcript: 'all done' }],
-		}]);
+		const deferred = Reflect.get(controller, '_deferredResponses') as Map<
+			string,
+			{ responseId?: string; finalized: boolean; chunks: { audio: string; isFirstChunk: boolean; isFinal: boolean; transcript: string | undefined }[] }[]
+		>;
+		deferred.set(key, [
+			{
+				responseId: 'r1',
+				finalized: true,
+				chunks: [{ audio: 'AAAA', isFirstChunk: true, isFinal: true, transcript: 'all done' }]
+			}
+		]);
 		(Reflect.get(controller, '_pendingResponseSummaries') as Map<string, string>).set(key, 'all done');
 
 		// Focus the session while the press is still held.
@@ -7193,12 +8345,17 @@ suite('VoiceSessionController', () => {
 		// The buffer holds an OLDER reply, but the session's current pending
 		// summary is a DIFFERENT, newer reply (the buffer survived a new turn -
 		// a `thinking` transition clears _deferredNarrations, not _deferredResponses).
-		const deferred = Reflect.get(controller, '_deferredResponses') as Map<string, { responseId?: string; finalized: boolean; chunks: { audio: string; isFirstChunk: boolean; isFinal: boolean; transcript: string | undefined }[] }[]>;
-		deferred.set(key, [{
-			responseId: 'r1',
-			finalized: true,
-			chunks: [{ audio: 'AAAA', isFirstChunk: true, isFinal: true, transcript: 'old reply' }],
-		}]);
+		const deferred = Reflect.get(controller, '_deferredResponses') as Map<
+			string,
+			{ responseId?: string; finalized: boolean; chunks: { audio: string; isFirstChunk: boolean; isFinal: boolean; transcript: string | undefined }[] }[]
+		>;
+		deferred.set(key, [
+			{
+				responseId: 'r1',
+				finalized: true,
+				chunks: [{ audio: 'AAAA', isFirstChunk: true, isFinal: true, transcript: 'old reply' }]
+			}
+		]);
 		(Reflect.get(controller, '_pendingResponseSummaries') as Map<string, string>).set(key, 'a different newer reply');
 
 		(Reflect.get(controller, '_activateShownSession') as (resource: URI) => void).call(controller, URI.parse(key));
@@ -7237,7 +8394,18 @@ suite('VoiceSessionController', () => {
 
 	test('names the cause when the account is not permitted', () => {
 		const notificationService = new VoiceTestNotificationService();
-		const controller = createController(new TestVoiceClientService(), undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, notificationService);
+		const controller = createController(
+			new TestVoiceClientService(),
+			undefined,
+			undefined,
+			undefined,
+			undefined,
+			undefined,
+			undefined,
+			undefined,
+			undefined,
+			notificationService
+		);
 		const handleFatalDisconnect = Reflect.get(controller, '_handleFatalDisconnect') as (event: IVoiceFatalDisconnect) => void;
 
 		handleFatalDisconnect.call(controller, { code: 4003, reason: 'not allowed', kind: 'fatal' });
@@ -7250,7 +8418,18 @@ suite('VoiceSessionController', () => {
 
 	test('treats an idle timeout as expected rather than an error', () => {
 		const notificationService = new VoiceTestNotificationService();
-		const controller = createController(new TestVoiceClientService(), undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, notificationService);
+		const controller = createController(
+			new TestVoiceClientService(),
+			undefined,
+			undefined,
+			undefined,
+			undefined,
+			undefined,
+			undefined,
+			undefined,
+			undefined,
+			notificationService
+		);
 		const handleFatalDisconnect = Reflect.get(controller, '_handleFatalDisconnect') as (event: IVoiceFatalDisconnect) => void;
 
 		handleFatalDisconnect.call(controller, { code: 1001, reason: 'Session idle timeout', kind: 'expected' });
@@ -7280,44 +8459,72 @@ suite('VoiceSessionController', () => {
 
 	test('does not offer an action when no configurable backend URL is available', () => {
 		const notificationService = new VoiceTestNotificationService();
-		const controller = createController(new TestVoiceClientService(), undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, notificationService);
+		const controller = createController(
+			new TestVoiceClientService(),
+			undefined,
+			undefined,
+			undefined,
+			undefined,
+			undefined,
+			undefined,
+			undefined,
+			undefined,
+			notificationService
+		);
 		const handleFatalDisconnect = Reflect.get(controller, '_handleFatalDisconnect') as (event: IVoiceFatalDisconnect) => void;
 
 		handleFatalDisconnect.call(controller, { code: 0, reason: '', kind: 'fatal', clientSide: true });
 
-		assert.deepStrictEqual({
-			status: controller.statusText.get(),
-			prompts: notificationService.prompts,
-		}, {
-			status: 'Voice Mode has no backend URL configured.',
-			prompts: [{ severity: Severity.Error, message: 'Voice Mode has no backend URL configured.', choices: [] }],
-		});
+		assert.deepStrictEqual(
+			{
+				status: controller.statusText.get(),
+				prompts: notificationService.prompts
+			},
+			{
+				status: 'Voice Mode has no backend URL configured.',
+				prompts: [{ severity: Severity.Error, message: 'Voice Mode has no backend URL configured.', choices: [] }]
+			}
+		);
 	});
 
 	for (const reason of [
 		'OpenAI GPT-Live session creation failed with status 429: You exceeded your current quota, please check your plan and billing details.',
-		'The OpenAI GPT-Live connection was lost.',
+		'The OpenAI GPT-Live connection was lost.'
 	]) {
 		test(`shows the specific GPT-Live failure and offers retry: ${reason}`, () => {
 			const notificationService = new VoiceTestNotificationService();
-			const controller = createController(new TestVoiceClientService(), undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, notificationService);
+			const controller = createController(
+				new TestVoiceClientService(),
+				undefined,
+				undefined,
+				undefined,
+				undefined,
+				undefined,
+				undefined,
+				undefined,
+				undefined,
+				notificationService
+			);
 			const handleFatalDisconnect = Reflect.get(controller, '_handleFatalDisconnect') as (event: IVoiceFatalDisconnect) => void;
 
 			handleFatalDisconnect.call(controller, { code: 0, reason, kind: 'fatal' });
 
-			assert.deepStrictEqual({
-				status: controller.statusText.get(),
-				state: controller.voiceState.get(),
-				prompts: notificationService.prompts.map(prompt => ({
-					severity: prompt.severity,
-					message: prompt.message,
-					choices: prompt.choices.map(choice => choice.label),
-				})),
-			}, {
-				status: reason,
-				state: 'error',
-				prompts: [{ severity: Severity.Error, message: reason, choices: ['Retry'] }],
-			});
+			assert.deepStrictEqual(
+				{
+					status: controller.statusText.get(),
+					state: controller.voiceState.get(),
+					prompts: notificationService.prompts.map(prompt => ({
+						severity: prompt.severity,
+						message: prompt.message,
+						choices: prompt.choices.map(choice => choice.label)
+					}))
+				},
+				{
+					status: reason,
+					state: 'error',
+					prompts: [{ severity: Severity.Error, message: reason, choices: ['Retry'] }]
+				}
+			);
 		});
 	}
 
@@ -7340,7 +8547,18 @@ suite('VoiceSessionController', () => {
 		// timeout must not be mistaken for a hung handshake. Before this guard the
 		// first slow retry was killed ~10s in and reported as unreachable.
 		const notificationService = new VoiceTestNotificationService();
-		const controller = createController(new TestVoiceClientService(), undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, notificationService);
+		const controller = createController(
+			new TestVoiceClientService(),
+			undefined,
+			undefined,
+			undefined,
+			undefined,
+			undefined,
+			undefined,
+			undefined,
+			undefined,
+			notificationService
+		);
 		const armWatchdog = Reflect.get(controller, '_armConnectWatchdog') as () => void;
 
 		Reflect.set(controller, '_isConnecting', observableValue('isConnecting', false));
@@ -7386,10 +8604,29 @@ suite('VoiceSessionController', () => {
 		const mic = new TestMicCaptureService();
 		const persisted: IVoiceTranscriptTurn[] = [];
 		const configuration = new TestConfigurationService({ 'agents.voice.liveTranscript': liveTranscript, 'agents.voice.handsFree': false });
-		const controller = createController(client, undefined, undefined, undefined, mic, configuration, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, persisted);
+		const controller = createController(
+			client,
+			undefined,
+			undefined,
+			undefined,
+			mic,
+			configuration,
+			undefined,
+			undefined,
+			undefined,
+			undefined,
+			undefined,
+			undefined,
+			undefined,
+			undefined,
+			persisted
+		);
 		await connectVoice(controller, client);
 		return {
-			controller, persisted, client, beginTurn() {
+			controller,
+			persisted,
+			client,
+			beginTurn() {
 				controller.pttDown();
 				const turnId = mic.pttTurns.at(-1);
 				assert.ok(turnId);
@@ -7411,18 +8648,23 @@ suite('VoiceSessionController', () => {
 		client.fireTranscription({ text: 'late partial', status: 'partial', turnId, revision: 4 });
 		client.fireTranscription({ text: 'duplicate final', status: 'final', turnId, revision: 5 });
 
-		assert.deepStrictEqual({
-			turns: controller.transcriptTurns.get(),
-			persisted: persisted.map(turn => turn.text),
-		}, {
-			turns: [{
-				speaker: 'user',
-				text: 'delete the file instead',
-				committed: '',
-				isPartial: false,
-			}],
-			persisted: ['delete the file instead'],
-		});
+		assert.deepStrictEqual(
+			{
+				turns: controller.transcriptTurns.get(),
+				persisted: persisted.map(turn => turn.text)
+			},
+			{
+				turns: [
+					{
+						speaker: 'user',
+						text: 'delete the file instead',
+						committed: '',
+						isPartial: false
+					}
+				],
+				persisted: ['delete the file instead']
+			}
+		);
 	});
 
 	test('ignores a scoped event for another turn', async () => {
@@ -7432,13 +8674,16 @@ suite('VoiceSessionController', () => {
 		client.fireTranscription({ text: 'wrong turn', status: 'final', turnId: `${turnId}-other`, revision: 1 });
 		controller.pttUp('explicit', true);
 
-		assert.deepStrictEqual({
-			turns: controller.transcriptTurns.get(),
-			persisted,
-		}, {
-			turns: [{ speaker: 'user', text: '', committed: '', isPartial: true }],
-			persisted: [],
-		});
+		assert.deepStrictEqual(
+			{
+				turns: controller.transcriptTurns.get(),
+				persisted
+			},
+			{
+				turns: [{ speaker: 'user', text: '', committed: '', isPartial: true }],
+				persisted: []
+			}
+		);
 	});
 
 	test('accepts the final after auto-end', async () => {
@@ -7449,13 +8694,16 @@ suite('VoiceSessionController', () => {
 		client.turnAutoEnded.fire({ reason: 'vad_silence', turnId });
 		client.fireTranscription({ text: 'run the focused tests', status: 'final', turnId, revision: 2 });
 
-		assert.deepStrictEqual({
-			turns: controller.transcriptTurns.get(),
-			persisted: persisted.map(turn => turn.text),
-		}, {
-			turns: [{ speaker: 'user', text: 'run the focused tests', committed: '', isPartial: false }],
-			persisted: ['run the focused tests'],
-		});
+		assert.deepStrictEqual(
+			{
+				turns: controller.transcriptTurns.get(),
+				persisted: persisted.map(turn => turn.text)
+			},
+			{
+				turns: [{ speaker: 'user', text: 'run the focused tests', committed: '', isPartial: false }],
+				persisted: ['run the focused tests']
+			}
+		);
 	});
 
 	test('a new turn resets revision tracking', async () => {
@@ -7470,7 +8718,7 @@ suite('VoiceSessionController', () => {
 
 		assert.deepStrictEqual(controller.transcriptTurns.get(), [
 			{ speaker: 'user', text: 'first turn', committed: '', isPartial: true },
-			{ speaker: 'user', text: 'second turn', committed: 'second ', isPartial: true },
+			{ speaker: 'user', text: 'second turn', committed: 'second ', isPartial: true }
 		]);
 	});
 
@@ -7480,13 +8728,16 @@ suite('VoiceSessionController', () => {
 		client.fireTranscription({ text: 'legacy partial', committed: 'legacy ', status: 'partial' });
 		client.fireTranscription({ text: 'legacy final corrected', status: 'final' });
 
-		assert.deepStrictEqual({
-			turns: controller.transcriptTurns.get(),
-			persisted: persisted.map(turn => turn.text),
-		}, {
-			turns: [{ speaker: 'user', text: 'legacy final corrected', committed: '', isPartial: false }],
-			persisted: ['legacy final corrected'],
-		});
+		assert.deepStrictEqual(
+			{
+				turns: controller.transcriptTurns.get(),
+				persisted: persisted.map(turn => turn.text)
+			},
+			{
+				turns: [{ speaker: 'user', text: 'legacy final corrected', committed: '', isPartial: false }],
+				persisted: ['legacy final corrected']
+			}
+		);
 	});
 
 	test('barge-in and reconnect clear scoped turn tracking', async () => {
@@ -7513,13 +8764,15 @@ suite('VoiceSessionController', () => {
 		controller.pttUp('explicit', true);
 		client.fireTranscription({ text: 'open the file', status: 'final', turnId, revision: 3 });
 
-		assert.deepStrictEqual({
-			turns: controller.transcriptTurns.get(),
-			persisted: persisted.map(turn => turn.text),
-		}, {
-			turns: [{ speaker: 'user', text: 'open the file', committed: '', isPartial: false }],
-			persisted: ['open the file'],
-		});
+		assert.deepStrictEqual(
+			{
+				turns: controller.transcriptTurns.get(),
+				persisted: persisted.map(turn => turn.text)
+			},
+			{
+				turns: [{ speaker: 'user', text: 'open the file', committed: '', isPartial: false }],
+				persisted: ['open the file']
+			}
+		);
 	});
-
 });

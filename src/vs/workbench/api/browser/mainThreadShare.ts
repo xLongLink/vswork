@@ -12,7 +12,6 @@ import { IExtHostContext, extHostNamedCustomer } from '../../services/extensions
 
 @extHostNamedCustomer(MainContext.MainThreadShare)
 export class MainThreadShare implements MainThreadShareShape {
-
 	private readonly proxy: ExtHostShareShape;
 	private providerDisposables = new DisposableMap<number>();
 

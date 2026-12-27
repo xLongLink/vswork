@@ -107,7 +107,10 @@ suite('McpPrefixGenerator', () => {
 		for (const ref of refs) {
 			assert.ok(ref.object.startsWith(McpToolName.Prefix));
 			assert.ok(ref.object.endsWith('_'));
-			assert.ok(ref.object.length <= McpToolName.MaxPrefixLen, `prefix ${ref.object} (length ${ref.object.length}) exceeds MaxPrefixLen ${McpToolName.MaxPrefixLen}`);
+			assert.ok(
+				ref.object.length <= McpToolName.MaxPrefixLen,
+				`prefix ${ref.object} (length ${ref.object.length}) exceeds MaxPrefixLen ${McpToolName.MaxPrefixLen}`
+			);
 		}
 		// All 12 must be unique so they remain distinguishable.
 		assert.strictEqual(new Set(refs.map(r => r.object)).size, refs.length);

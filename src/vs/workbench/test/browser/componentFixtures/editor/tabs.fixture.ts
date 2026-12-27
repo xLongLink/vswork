@@ -33,7 +33,13 @@ import { EditorInput } from '../../../../common/editor/editorInput.js';
 import { EditorInputCapabilities, EditorsOrder, IEditorPartOptions, IToolbarActions, Verbosity } from '../../../../common/editor.js';
 import { EditorGroupModel } from '../../../../common/editor/editorGroupModel.js';
 import { EDITOR_GROUP_HEADER_NO_TABS_BACKGROUND, EDITOR_GROUP_HEADER_TABS_BACKGROUND } from '../../../../common/theme.js';
-import { DEFAULT_EDITOR_PART_OPTIONS, IEditorGroupMenuIds, IEditorGroupsView, IEditorGroupView, IEditorPartsView } from '../../../../browser/parts/editor/editor.js';
+import {
+	DEFAULT_EDITOR_PART_OPTIONS,
+	IEditorGroupMenuIds,
+	IEditorGroupsView,
+	IEditorGroupView,
+	IEditorPartsView
+} from '../../../../browser/parts/editor/editor.js';
 import { BreadcrumbsService, IBreadcrumbsService } from '../../../../browser/parts/editor/breadcrumbs.js';
 import { EditorTitleControl } from '../../../../browser/parts/editor/editorTitleControl.js';
 import { IDecorationData, IDecorationsProvider, IDecorationsService } from '../../../../services/decorations/common/decorations.js';
@@ -45,7 +51,14 @@ import { LayoutSettings, ModernUIEditorTabStyle } from '../../../../services/lay
 import { TestContextService } from '../../../common/workbenchTestServices.js';
 import { workbenchInstantiationService } from '../../workbenchTestServices.js';
 import { CHAT_PART_OPTIONS } from '../../../../contrib/chatWindow/browser/chatWindow.js';
-import { ComponentFixtureContext, createEditorServices, createTextModel, defineComponentFixture, defineThemedFixtureGroup, waitForFixtureCondition } from '../fixtureUtils.js';
+import {
+	ComponentFixtureContext,
+	createEditorServices,
+	createTextModel,
+	defineComponentFixture,
+	defineThemedFixtureGroup,
+	waitForFixtureCondition
+} from '../fixtureUtils.js';
 import '../../../../contrib/modernUI/browser/media/tabs.css';
 import '../../../../contrib/modernUI/browser/media/editorBorder.css';
 import '../../../../contrib/modernUI/browser/connectedEditorTabs.js';
@@ -70,7 +83,6 @@ interface IFixtureEditorInputOptions {
  * renders.
  */
 class FixtureEditorInput extends EditorInput {
-
 	constructor(
 		readonly resource: URI,
 		private readonly _options: IFixtureEditorInputOptions = {}
@@ -78,8 +90,12 @@ class FixtureEditorInput extends EditorInput {
 		super();
 	}
 
-	override get typeId(): string { return this._options.typeId ?? 'workbench.editors.fixtureEditorInput'; }
-	override get editorId(): string | undefined { return this.typeId; }
+	override get typeId(): string {
+		return this._options.typeId ?? 'workbench.editors.fixtureEditorInput';
+	}
+	override get editorId(): string | undefined {
+		return this.typeId;
+	}
 
 	override get capabilities(): EditorInputCapabilities {
 		return this._options.capabilities ?? EditorInputCapabilities.None;
@@ -149,25 +165,43 @@ function defaultEditorSpecs(): IEditorSpec[] {
 		{ resource: file('/project/src/app/index.ts'), pinned: true },
 		{ resource: file('/project/README.md'), icon: ThemeIcon.fromId(Codicon.markdown.id), pinned: true },
 		{ resource: file('/project/package.json'), icon: ThemeIcon.fromId(Codicon.json.id), pinned: true, dirty: true, active: true },
-		{ resource: URI.from({ scheme: Schemas.untitled, path: 'Untitled-1' }), typeId: 'workbench.editors.untitledFixture', icon: ThemeIcon.fromId(Codicon.file.id), pinned: false /* preview */ },
+		{
+			resource: URI.from({ scheme: Schemas.untitled, path: 'Untitled-1' }),
+			typeId: 'workbench.editors.untitledFixture',
+			icon: ThemeIcon.fromId(Codicon.file.id),
+			pinned: false /* preview */
+		},
 		{ resource: file('/project/.vscode/settings.json'), icon: ThemeIcon.fromId(Codicon.settingsGear.id), pinned: true },
 		{ resource: file('/project/src/app/components/button.tsx'), pinned: true },
-		{ resource: file('/project/tests/app/main.test.ts'), pinned: true },
+		{ resource: file('/project/tests/app/main.test.ts'), pinned: true }
 	];
 }
 
 /** A larger set of editors, useful for wrapping / scrollbar / label variants. */
 function manyEditorSpecs(activeIndex = 0): IEditorSpec[] {
 	const names = [
-		'main.ts', 'index.ts', 'button.tsx', 'input.tsx', 'list.tsx', 'tree.tsx',
-		'model.ts', 'service.ts', 'view.ts', 'controller.ts', 'utils.ts', 'types.ts',
-		'app.css', 'theme.css', 'README.md', 'package.json',
+		'main.ts',
+		'index.ts',
+		'button.tsx',
+		'input.tsx',
+		'list.tsx',
+		'tree.tsx',
+		'model.ts',
+		'service.ts',
+		'view.ts',
+		'controller.ts',
+		'utils.ts',
+		'types.ts',
+		'app.css',
+		'theme.css',
+		'README.md',
+		'package.json'
 	];
 	return names.map((name, index) => ({
 		resource: file(`/project/src/module${index % 4}/${name}`),
 		pinned: true,
 		active: index === activeIndex,
-		dirty: index % 5 === 0,
+		dirty: index % 5 === 0
 	}));
 }
 
@@ -178,7 +212,7 @@ function stickyEditorSpecs(): IEditorSpec[] {
 		{ resource: file('/project/README.md'), icon: ThemeIcon.fromId(Codicon.markdown.id), sticky: true, pinned: true },
 		{ resource: file('/project/package.json'), icon: ThemeIcon.fromId(Codicon.json.id), sticky: true, pinned: true },
 		{ resource: file('/project/src/app/index.ts'), pinned: true, active: true },
-		{ resource: file('/project/src/app/components/button.tsx'), pinned: true },
+		{ resource: file('/project/src/app/components/button.tsx'), pinned: true }
 	];
 }
 
@@ -190,7 +224,7 @@ function multiSelectEditorSpecs(): IEditorSpec[] {
 		{ resource: file('/project/README.md'), icon: ThemeIcon.fromId(Codicon.markdown.id), pinned: true, selected: true },
 		{ resource: file('/project/package.json'), icon: ThemeIcon.fromId(Codicon.json.id), pinned: true, dirty: true, active: true, selected: true },
 		{ resource: file('/project/src/app/components/button.tsx'), pinned: true },
-		{ resource: file('/project/tests/app/main.test.ts'), pinned: true, selected: true },
+		{ resource: file('/project/tests/app/main.test.ts'), pinned: true, selected: true }
 	];
 }
 
@@ -199,7 +233,11 @@ function longLabelEditorSpecs(): IEditorSpec[] {
 	return [
 		{ resource: file('/project/src/features/authentication/providers/veryLongAuthenticationProviderImplementation.ts'), pinned: true, active: true },
 		{ resource: file('/project/src/features/authentication/providers/anotherExtremelyLongProviderFactoryModule.ts'), pinned: true },
-		{ resource: file('/project/documentation/architecture/decisions/0001-use-a-really-long-descriptive-file-name.md'), icon: ThemeIcon.fromId(Codicon.markdown.id), pinned: true },
+		{
+			resource: file('/project/documentation/architecture/decisions/0001-use-a-really-long-descriptive-file-name.md'),
+			icon: ThemeIcon.fromId(Codicon.markdown.id),
+			pinned: true
+		}
 	];
 }
 
@@ -208,8 +246,13 @@ function longChatTitleEditorSpecs(): IEditorSpec[] {
 	const chat = (path: string) => URI.from({ scheme: 'fixture-chat', path });
 	return [
 		{ resource: chat('/1'), name: 'Chat Windows', icon: ThemeIcon.fromId(Codicon.gitPullRequest.id), pinned: true, active: true },
-		{ resource: chat('/2'), name: 'Bug: Changes pill shows wrong chat\'s diffs; canvas error', icon: ThemeIcon.fromId(Codicon.gitPullRequest.id), pinned: true },
-		{ resource: chat('/3'), name: 'Fix #346721: workspace child of a no-workspace session', icon: ThemeIcon.fromId(Codicon.copilot.id), pinned: true },
+		{
+			resource: chat('/2'),
+			name: `Bug: Changes pill shows wrong chat's diffs; canvas error`,
+			icon: ThemeIcon.fromId(Codicon.gitPullRequest.id),
+			pinned: true
+		},
+		{ resource: chat('/3'), name: 'Fix #346721: workspace child of a no-workspace session', icon: ThemeIcon.fromId(Codicon.copilot.id), pinned: true }
 	];
 }
 
@@ -225,7 +268,7 @@ function longChatTitleEditorSpecs(): IEditorSpec[] {
 const FIXTURE_DECORATIONS = new Map<string, IDecorationData>([
 	['/project/package.json', { weight: 10, letter: 'M', color: listWarningForeground, tooltip: 'Modified', bubble: false }],
 	['/project/src/app/main.ts', { weight: 20, letter: '2', color: listErrorForeground, tooltip: '2 problems', bubble: false }],
-	['/project/src/app/index.ts', { weight: 20, letter: 'U', color: listWarningForeground, tooltip: 'Untracked', bubble: false }],
+	['/project/src/app/index.ts', { weight: 20, letter: 'U', color: listWarningForeground, tooltip: 'Untracked', bubble: false }]
 ]);
 
 function registerFixtureDecorations(decorationsService: IDecorationsService, store: DisposableStore): void {
@@ -234,7 +277,7 @@ function registerFixtureDecorations(decorationsService: IDecorationsService, sto
 		onDidChange: Event.None,
 		provideDecorations(uri: URI, _token: CancellationToken): IDecorationData | undefined {
 			return FIXTURE_DECORATIONS.get(uri.path);
-		},
+		}
 	};
 	store.add(decorationsService.registerDecorationsProvider(provider));
 }
@@ -250,19 +293,15 @@ function createFixtureEditorTitleActions(store: DisposableStore, menuId: MenuId)
 
 	return {
 		primary: [
-			store.add(new Action(
-				'fixture.splitEditorRight',
-				localize('fixtureSplitEditorRight', "Split Editor Right"),
-				ThemeIcon.asClassName(Codicon.splitHorizontal)
-			))
+			store.add(
+				new Action(
+					'fixture.splitEditorRight',
+					localize('fixtureSplitEditorRight', 'Split Editor Right'),
+					ThemeIcon.asClassName(Codicon.splitHorizontal)
+				)
+			)
 		],
-		secondary: [
-			store.add(new Action(
-				'fixture.openEditor',
-				localize('fixtureOpenEditor', "Open Editor..."),
-				ThemeIcon.asClassName(Codicon.goToFile)
-			))
-		]
+		secondary: [store.add(new Action('fixture.openEditor', localize('fixtureOpenEditor', 'Open Editor...'), ThemeIcon.asClassName(Codicon.goToFile)))]
 	};
 }
 
@@ -297,28 +336,30 @@ function createPartOptions(overrides?: Partial<IEditorPartOptions>): IEditorPart
 	return {
 		...DEFAULT_EDITOR_PART_OPTIONS,
 		hasIcons: true,
-		...overrides,
+		...overrides
 	};
 }
 
 function populateModel(model: EditorGroupModel, specs: IEditorSpec[], disposableStore: DisposableStore): void {
 	// Open sticky editors first so their indices stay at the front.
-	const ordered = [...specs].sort((a, b) => (a.sticky === b.sticky) ? 0 : a.sticky ? -1 : 1);
+	const ordered = [...specs].sort((a, b) => (a.sticky === b.sticky ? 0 : a.sticky ? -1 : 1));
 	const inputBySpec = new Map<IEditorSpec, FixtureEditorInput>();
 	for (const [index, spec] of ordered.entries()) {
-		const input = disposableStore.add(new FixtureEditorInput(spec.resource, {
-			typeId: spec.typeId,
-			name: spec.name,
-			dirty: spec.dirty,
-			icon: spec.icon,
-			capabilities: spec.capabilities,
-		}));
+		const input = disposableStore.add(
+			new FixtureEditorInput(spec.resource, {
+				typeId: spec.typeId,
+				name: spec.name,
+				dirty: spec.dirty,
+				icon: spec.icon,
+				capabilities: spec.capabilities
+			})
+		);
 		inputBySpec.set(spec, input);
 		model.openEditor(input, {
 			index,
 			pinned: spec.pinned ?? true,
 			sticky: spec.sticky,
-			active: spec.active,
+			active: spec.active
 		});
 	}
 
@@ -341,14 +382,17 @@ export function renderEditorTabsFixture(ctx: ComponentFixtureContext, options: I
 		enabled: Boolean(options.breadcrumbs),
 		filePath: options.breadcrumbs?.filePath ?? 'on',
 		symbolPath: 'off',
-		icons: options.breadcrumbs?.icons ?? true,
+		icons: options.breadcrumbs?.icons ?? true
 	});
 	configurationService.setUserConfiguration(LayoutSettings.MODERN_UI, options.modernUI);
 	configurationService.setUserConfiguration(LayoutSettings.MODERN_UI_EDITOR_TAB_STYLE, options.editorTabStyle ?? ModernUIEditorTabStyle.Connected);
 
-	const instantiationService = workbenchInstantiationService({
-		configurationService: () => configurationService,
-	}, disposableStore);
+	const instantiationService = workbenchInstantiationService(
+		{
+			configurationService: () => configurationService
+		},
+		disposableStore
+	);
 
 	// Feed the fixture's themes to the shared theme service so tab-bar theme lookups resolve.
 	const themeService = instantiationService.get(IThemeService) as TestThemeService;
@@ -368,7 +412,7 @@ export function renderEditorTabsFixture(ctx: ComponentFixtureContext, options: I
 
 	if (options.breadcrumbs) {
 		instantiationService.stub(IBreadcrumbsService, new BreadcrumbsService());
-		instantiationService.stub(IOutlineService, new class extends mock<IOutlineService>() { }());
+		instantiationService.stub(IOutlineService, new (class extends mock<IOutlineService>() {})());
 		instantiationService.stub(IWorkspaceContextService, new TestContextService(testWorkspace(file('/project'))));
 	}
 
@@ -392,46 +436,90 @@ export function renderEditorTabsFixture(ctx: ComponentFixtureContext, options: I
 	};
 
 	// Lightweight stand-ins for the production `EditorGroupView` / `EditorPart` views.
-	const groupView = new class extends mock<IEditorGroupView>() {
-		relayoutFn: () => void = () => { };
-		override get id() { return model.id; }
-		override get count() { return model.count; }
-		override get stickyCount() { return model.stickyCount; }
-		override get activeEditor() { return model.activeEditor; }
-		override get activeEditorPane() { return undefined; }
-		override get selectedEditors() { return model.selectedEditors; }
-		override get ariaLabel() { return 'Editor Group 1'; }
-		override get groupsView(): IEditorGroupsView { return groupsView; }
-		override getEditorByIndex(index: number) { return model.getEditorByIndex(index); }
-		override getIndexOfEditor(editor: EditorInput) { return model.indexOf(editor); }
-		override getEditors(order: EditorsOrder, opts?: { excludeSticky?: boolean }) { return model.getEditors(order, opts); }
-		override isActive(editor: EditorInput) { return model.isActive(editor); }
-		override isPinned(editorOrIndex: EditorInput | number) { return model.isPinned(editorOrIndex); }
-		override isSticky(editorOrIndex: EditorInput | number) { return model.isSticky(editorOrIndex); }
-		override isSelected(editorOrIndex: EditorInput | number) { return model.isSelected(editorOrIndex); }
-		override createEditorActions(disposables: DisposableStore, menuId = MenuId.EditorTitle) { return createEditorActions(disposables, menuId); }
-		override relayout() { this.relayoutFn(); }
+	const groupView = new (class extends mock<IEditorGroupView>() {
+		relayoutFn: () => void = () => {};
+		override get id() {
+			return model.id;
+		}
+		override get count() {
+			return model.count;
+		}
+		override get stickyCount() {
+			return model.stickyCount;
+		}
+		override get activeEditor() {
+			return model.activeEditor;
+		}
+		override get activeEditorPane() {
+			return undefined;
+		}
+		override get selectedEditors() {
+			return model.selectedEditors;
+		}
+		override get ariaLabel() {
+			return 'Editor Group 1';
+		}
+		override get groupsView(): IEditorGroupsView {
+			return groupsView;
+		}
+		override getEditorByIndex(index: number) {
+			return model.getEditorByIndex(index);
+		}
+		override getIndexOfEditor(editor: EditorInput) {
+			return model.indexOf(editor);
+		}
+		override getEditors(order: EditorsOrder, opts?: { excludeSticky?: boolean }) {
+			return model.getEditors(order, opts);
+		}
+		override isActive(editor: EditorInput) {
+			return model.isActive(editor);
+		}
+		override isPinned(editorOrIndex: EditorInput | number) {
+			return model.isPinned(editorOrIndex);
+		}
+		override isSticky(editorOrIndex: EditorInput | number) {
+			return model.isSticky(editorOrIndex);
+		}
+		override isSelected(editorOrIndex: EditorInput | number) {
+			return model.isSelected(editorOrIndex);
+		}
+		override createEditorActions(disposables: DisposableStore, menuId = MenuId.EditorTitle) {
+			return createEditorActions(disposables, menuId);
+		}
+		override relayout() {
+			this.relayoutFn();
+		}
 		override readonly onDidActiveEditorChange = Event.None;
-	};
+	})();
 
 	// Separate reference returned as the active group when this group is inactive, so that
 	// `groupsView.activeGroup === groupView` is false and inactive-group behavior is exercised.
-	const otherActiveGroup = new class extends mock<IEditorGroupView>() {
-		override focus() { }
-	};
+	const otherActiveGroup = new (class extends mock<IEditorGroupView>() {
+		override focus() {}
+	})();
 
-	const groupsView = new class extends mock<IEditorGroupsView>() {
-		override get partOptions() { return partOptions; }
-		override get activeGroup(): IEditorGroupView { return isGroupActive ? groupView : otherActiveGroup; }
-		override get groups(): IEditorGroupView[] { return [groupView]; }
+	const groupsView = new (class extends mock<IEditorGroupsView>() {
+		override get partOptions() {
+			return partOptions;
+		}
+		override get activeGroup(): IEditorGroupView {
+			return isGroupActive ? groupView : otherActiveGroup;
+		}
+		override get groups(): IEditorGroupView[] {
+			return [groupView];
+		}
 		override readonly onDidChangeEditorPartOptions = Event.None;
 		override readonly onDidVisibilityChange = Event.None;
-	};
+	})();
 
-	const editorPartsView = new class extends mock<IEditorPartsView>() {
-		override get count() { return 1; }
-		override getGroup() { return groupView; }
-	};
+	const editorPartsView = new (class extends mock<IEditorPartsView>() {
+		override get count() {
+			return 1;
+		}
+		override getGroup() {
+			return groupView;
+		}
+	})();
 
 	// Recreate the ancestor chain the tab-bar CSS is scoped to; the fixture container already
 	// carries `.monaco-workbench` + theme classes.
@@ -442,7 +530,10 @@ export function renderEditorTabsFixture(ctx: ComponentFixtureContext, options: I
 	const titleContainer = $('.title');
 	container.classList.toggle('modern-ui', options.modernUI);
 	container.classList.toggle('modern-ui-tabs', options.modernUI);
-	container.classList.toggle('modern-ui-connected-editor-tabs', options.modernUI && (options.editorTabStyle ?? ModernUIEditorTabStyle.Connected) === ModernUIEditorTabStyle.Connected);
+	container.classList.toggle(
+		'modern-ui-connected-editor-tabs',
+		options.modernUI && (options.editorTabStyle ?? ModernUIEditorTabStyle.Connected) === ModernUIEditorTabStyle.Connected
+	);
 	titleContainer.classList.toggle('tabs', partOptions.showTabs === 'multiple');
 	titleContainer.classList.toggle('show-file-icons', partOptions.showIcons);
 
@@ -475,38 +566,50 @@ export function renderEditorTabsFixture(ctx: ComponentFixtureContext, options: I
 		editorContainer.style.height = '240px';
 		const editorServices = createEditorServices(disposableStore, { colorTheme: theme });
 		const textModel = disposableStore.add(createTextModel(editorServices, options.editorContents, model.activeEditor.resource, 'typescript'));
-		const editor = disposableStore.add(editorServices.createInstance(CodeEditorWidget, editorContainer, {
-			readOnly: true,
-			minimap: { enabled: false },
-			scrollBeyondLastLine: false,
-			lineNumbers: 'on',
-			folding: false,
-			renderLineHighlight: 'none',
-			padding: { top: 16 },
-		}, { contributions: [] }));
+		const editor = disposableStore.add(
+			editorServices.createInstance(
+				CodeEditorWidget,
+				editorContainer,
+				{
+					readOnly: true,
+					minimap: { enabled: false },
+					scrollBeyondLastLine: false,
+					lineNumbers: 'on',
+					folding: false,
+					renderLineHighlight: 'none',
+					padding: { top: 16 }
+				},
+				{ contributions: [] }
+			)
+		);
 		editor.setModel(textModel);
 		editor.layout(new Dimension(layoutWidth, 240));
 	}
 
-	const titleControl = disposableStore.add(instantiationService.createInstance(
-		EditorTitleControl,
-		titleContainer,
-		editorPartsView,
-		groupsView,
-		groupView,
-		model,
-		options.headerMenuIds,
-		options.showHeader ?? false,
-		options.reserveHeaderSpace ? () => true : undefined,
-		options.useModernUITabs ?? false,
-		undefined,
-	));
+	const titleControl = disposableStore.add(
+		instantiationService.createInstance(
+			EditorTitleControl,
+			titleContainer,
+			editorPartsView,
+			groupsView,
+			groupView,
+			model,
+			options.headerMenuIds,
+			options.showHeader ?? false,
+			options.reserveHeaderSpace ? () => true : undefined,
+			options.useModernUITabs ?? false,
+			undefined
+		)
+	);
 
 	const layout = () => {
-		titleControl.layout({
-			container: new Dimension(layoutWidth, titleControl.getHeight().total),
-			available: new Dimension(layoutWidth, 200),
-		}, options.headerWidth);
+		titleControl.layout(
+			{
+				container: new Dimension(layoutWidth, titleControl.getHeight().total),
+				available: new Dimension(layoutWidth, 200)
+			},
+			options.headerWidth
+		);
 	};
 	groupView.relayoutFn = layout;
 
@@ -514,29 +617,31 @@ export function renderEditorTabsFixture(ctx: ComponentFixtureContext, options: I
 	titleControl.setActive(isGroupActive);
 	layout();
 	if (options.activeTabClipping) {
-		disposableStore.add(scheduleAtNextAnimationFrame(getWindow(container), () => {
-			const tabsContainer = titleContainer.querySelector<HTMLElement>('.tabs-container');
-			const activeTab = tabsContainer?.querySelector<HTMLElement>('.tab.active');
-			if (!tabsContainer || !activeTab) {
-				throw new Error('The clipped tab fixture requires an active tab');
-			}
-			tabsContainer.classList.add('scroll');
-			switch (options.activeTabClipping) {
-				case 'left':
-					tabsContainer.scrollLeft = activeTab.offsetLeft + activeTab.offsetWidth / 2;
-					break;
-				case 'right':
-					tabsContainer.scrollLeft = activeTab.offsetLeft + activeTab.offsetWidth / 2 - tabsContainer.clientWidth;
-					break;
-				case 'left-shoulder':
-					tabsContainer.scrollLeft = activeTab.offsetLeft - 4;
-					break;
-				case 'right-shoulder':
-					tabsContainer.scrollLeft = activeTab.offsetLeft + activeTab.offsetWidth - tabsContainer.clientWidth;
-					break;
-			}
-			tabsContainer.dispatchEvent(new UIEvent('scroll'));
-		}));
+		disposableStore.add(
+			scheduleAtNextAnimationFrame(getWindow(container), () => {
+				const tabsContainer = titleContainer.querySelector<HTMLElement>('.tabs-container');
+				const activeTab = tabsContainer?.querySelector<HTMLElement>('.tab.active');
+				if (!tabsContainer || !activeTab) {
+					throw new Error('The clipped tab fixture requires an active tab');
+				}
+				tabsContainer.classList.add('scroll');
+				switch (options.activeTabClipping) {
+					case 'left':
+						tabsContainer.scrollLeft = activeTab.offsetLeft + activeTab.offsetWidth / 2;
+						break;
+					case 'right':
+						tabsContainer.scrollLeft = activeTab.offsetLeft + activeTab.offsetWidth / 2 - tabsContainer.clientWidth;
+						break;
+					case 'left-shoulder':
+						tabsContainer.scrollLeft = activeTab.offsetLeft - 4;
+						break;
+					case 'right-shoulder':
+						tabsContainer.scrollLeft = activeTab.offsetLeft + activeTab.offsetWidth - tabsContainer.clientWidth;
+						break;
+				}
+				tabsContainer.dispatchEvent(new UIEvent('scroll'));
+			})
+		);
 	}
 }
 
@@ -549,7 +654,7 @@ function renderTabStyleDensityComparison(tabHeight: IEditorPartOptions['tabHeigh
 		for (const [name, modernUI, editorTabStyle] of [
 			['Legacy', false, undefined],
 			['Pill', true, ModernUIEditorTabStyle.Pill],
-			['Connected', true, ModernUIEditorTabStyle.Connected],
+			['Connected', true, ModernUIEditorTabStyle.Connected]
 		] as const) {
 			const label = $('div');
 			label.textContent = name;
@@ -557,29 +662,37 @@ function renderTabStyleDensityComparison(tabHeight: IEditorPartOptions['tabHeigh
 			const container = $('div');
 			container.className = ctx.container.className;
 			ctx.container.append(label, container);
-			renderEditorTabsFixture({ ...ctx, container }, {
-				modernUI,
-				editorTabStyle,
-				partOptions: { tabHeight, titleScrollbarVisibility: showScrollbar ? 'visible' : 'auto' },
-				width: showScrollbar ? 520 : undefined,
-				breadcrumbs: showScrollbar ? {} : undefined,
-				editors: showScrollbar ? manyEditorSpecs(5) : [
-					{ resource: file('/project/alpha.ts'), pinned: true },
-					{ resource: file('/project/beta.ts'), pinned: true, active: true },
-					{ resource: file('/project/gamma.ts'), pinned: true },
-				],
-			});
+			renderEditorTabsFixture(
+				{ ...ctx, container },
+				{
+					modernUI,
+					editorTabStyle,
+					partOptions: { tabHeight, titleScrollbarVisibility: showScrollbar ? 'visible' : 'auto' },
+					width: showScrollbar ? 520 : undefined,
+					breadcrumbs: showScrollbar ? {} : undefined,
+					editors: showScrollbar
+						? manyEditorSpecs(5)
+						: [
+								{ resource: file('/project/alpha.ts'), pinned: true },
+								{ resource: file('/project/beta.ts'), pinned: true, active: true },
+								{ resource: file('/project/gamma.ts'), pinned: true }
+							]
+				}
+			);
 		}
 	};
 }
 
-function renderDensityLayout(layout: 'singleRow' | 'wrapped' | 'wrappedBottomActive', tabHeight: IEditorPartOptions['tabHeight']): (ctx: ComponentFixtureContext) => Promise<void> | void {
+function renderDensityLayout(
+	layout: 'singleRow' | 'wrapped' | 'wrappedBottomActive',
+	tabHeight: IEditorPartOptions['tabHeight']
+): (ctx: ComponentFixtureContext) => Promise<void> | void {
 	const wrapped = layout === 'wrapped' || layout === 'wrappedBottomActive';
 	const bottomActive = layout === 'wrappedBottomActive';
 	const renderFixture = render(true, {
 		partOptions: { wrapTabs: wrapped, tabHeight, ...(bottomActive ? { editorActionsLocation: 'hidden' } : {}) },
 		editors: bottomActive ? manyEditorSpecs(8).slice(0, 10) : wrapped ? manyEditorSpecs() : undefined,
-		width: bottomActive ? 820 : wrapped ? 520 : undefined,
+		width: bottomActive ? 820 : wrapped ? 520 : undefined
 	});
 	if (!wrapped) {
 		return renderFixture;
@@ -596,16 +709,30 @@ function renderDensityLayout(layout: 'singleRow' | 'wrapped' | 'wrappedBottomAct
 			}
 			const layout = JSON.stringify({
 				heights: strips.map(strip => strip.offsetHeight),
-				tabs: tabs.map(tab => [tab.offsetLeft, tab.offsetTop, tab.offsetWidth, tab.offsetHeight]),
+				tabs: tabs.map(tab => [tab.offsetLeft, tab.offsetTop, tab.offsetWidth, tab.offsetHeight])
 			});
 			if (layout === previousLayout) {
-				if (strips.filter(strip => strip.classList.contains('wrapping')).some(strip => {
-					const rowTabs = Array.from(strip.querySelectorAll<HTMLElement>('.tabs-container > .tab'));
-					return rowTabs.some((tab, index) => tab.classList.contains('last-in-row') !== (index === rowTabs.length - 1 || tab.offsetTop !== rowTabs[index + 1].offsetTop));
-				})) {
+				if (
+					strips
+						.filter(strip => strip.classList.contains('wrapping'))
+						.some(strip => {
+							const rowTabs = Array.from(strip.querySelectorAll<HTMLElement>('.tabs-container > .tab'));
+							return rowTabs.some(
+								(tab, index) =>
+									tab.classList.contains('last-in-row') !== (index === rowTabs.length - 1 || tab.offsetTop !== rowTabs[index + 1].offsetTop)
+							);
+						})
+				) {
 					throw new Error('Wrapped tab row markers do not match the rendered rows');
 				}
-				if (bottomActive && tabs.some(tab => tab.classList.contains('active') && (tab.offsetTop !== Math.max(...tabs.map(tab => tab.offsetTop)) || tab.classList.contains('connected-tab-upper-row')))) {
+				if (
+					bottomActive &&
+					tabs.some(
+						tab =>
+							tab.classList.contains('active') &&
+							(tab.offsetTop !== Math.max(...tabs.map(tab => tab.offsetTop)) || tab.classList.contains('connected-tab-upper-row'))
+					)
+				) {
 					throw new Error('The active tab must be connected to the bottom wrapped row');
 				}
 				return;
@@ -621,83 +748,97 @@ function createDensityFixtures() {
 		Compact: defineThemedFixtureGroup({
 			AcrossTabStyles: defineComponentFixture({
 				render: renderTabStyleDensityComparison('compact'),
-				expectedVisualDescriptions: ['Legacy, pill, and connected tabs use the same compact tab-height setting, preserving each style and accessible action target.'],
+				expectedVisualDescriptions: [
+					'Legacy, pill, and connected tabs use the same compact tab-height setting, preserving each style and accessible action target.'
+				]
 			}),
 			SingleRow: defineComponentFixture({
 				render: renderDensityLayout('singleRow', 'compact'),
-				expectedVisualDescriptions: ['Compact-density tabs preserve the same structure with shorter hitboxes and centered actions.'],
+				expectedVisualDescriptions: ['Compact-density tabs preserve the same structure with shorter hitboxes and centered actions.']
 			}),
 			SingleTab: defineComponentFixture({
 				render: render(true, {
 					editors: [{ resource: file('/project/README.md'), pinned: true, active: true }],
-					partOptions: { editorActionsLocation: 'hidden', tabHeight: 'compact' },
+					partOptions: { editorActionsLocation: 'hidden', tabHeight: 'compact' }
 				}),
-				expectedVisualDescriptions: ['A compact single editor retains balanced label spacing without crowding either connected shoulder.'],
+				expectedVisualDescriptions: ['A compact single editor retains balanced label spacing without crowding either connected shoulder.']
 			}),
 			WrappedBottomActive: defineComponentFixture({
 				render: renderDensityLayout('wrappedBottomActive', 'compact'),
-				expectedVisualDescriptions: ['Compact bottom-row tabs preserve the same continuous shoulder stroke as default density; upper rows remain separate pills.'],
+				expectedVisualDescriptions: [
+					'Compact bottom-row tabs preserve the same continuous shoulder stroke as default density; upper rows remain separate pills.'
+				]
 			}),
 			WrappedUpperActive: defineComponentFixture({
 				render: renderDensityLayout('wrapped', 'compact'),
-				expectedVisualDescriptions: ['Compact-density tabs wrap into equal-height rows while labels and actions remain vertically centered.'],
-			}),
+				expectedVisualDescriptions: ['Compact-density tabs wrap into equal-height rows while labels and actions remain vertically centered.']
+			})
 		}),
 		Default: defineThemedFixtureGroup({
 			AcrossTabStyles: defineComponentFixture({
 				render: renderTabStyleDensityComparison('default'),
-				expectedVisualDescriptions: ['Legacy, pill, and connected tabs use the same default tab-height setting. Painted heights may differ by style; labels and actions remain centered.'],
+				expectedVisualDescriptions: [
+					'Legacy, pill, and connected tabs use the same default tab-height setting. Painted heights may differ by style; labels and actions remain centered.'
+				]
 			}),
 			SingleRow: defineComponentFixture({
 				render: renderDensityLayout('singleRow', 'default'),
-				expectedVisualDescriptions: ['Default-density tabs preserve their standard hitbox height and centered actions.'],
+				expectedVisualDescriptions: ['Default-density tabs preserve their standard hitbox height and centered actions.']
 			}),
 			SingleTab: defineComponentFixture({
 				render: render(true, {
 					editors: [{ resource: file('/project/README.md'), pinned: true, active: true }],
-					partOptions: { editorActionsLocation: 'hidden' },
+					partOptions: { editorActionsLocation: 'hidden' }
 				}),
-				expectedVisualDescriptions: ['A single editor retains balanced label and Close action spacing without crowding either connected shoulder.'],
+				expectedVisualDescriptions: ['A single editor retains balanced label and Close action spacing without crowding either connected shoulder.']
 			}),
 			WrappedBottomActive: defineComponentFixture({
 				render: renderDensityLayout('wrappedBottomActive', 'default'),
-				expectedVisualDescriptions: ['The active bottom-row tab joins the body separator with a continuous curved stroke on both sides, without changing the height of any row.'],
+				expectedVisualDescriptions: [
+					'The active bottom-row tab joins the body separator with a continuous curved stroke on both sides, without changing the height of any row.'
+				]
 			}),
 			WrappedUpperActive: defineComponentFixture({
 				render: renderDensityLayout('wrapped', 'default'),
-				expectedVisualDescriptions: ['Default-density tabs wrap into equal-height rows. Upper connected rows remain separate pills and the bottom selected tab joins the editor.'],
-			}),
-		}),
+				expectedVisualDescriptions: [
+					'Default-density tabs wrap into equal-height rows. Upper connected rows remain separate pills and the bottom selected tab joins the editor.'
+				]
+			})
+		})
 	};
 }
 
 function createLayoutFixtures() {
 	const narrowFixedEditors = ['a.ts', 'b.ts', 'c.ts'].map((name, index) => ({
-		resource: file(`/project/${name}`), pinned: true, active: index === 1,
+		resource: file(`/project/${name}`),
+		pinned: true,
+		active: index === 1
 	}));
 	return {
 		ActionsHidden: defineComponentFixture({
 			render: render(true, { partOptions: { tabActionCloseVisibility: false } }),
-			expectedVisualDescriptions: ['Hiding Close actions removes their reserved controls without changing tab height or modified indicators.'],
+			expectedVisualDescriptions: ['Hiding Close actions removes their reserved controls without changing tab height or modified indicators.']
 		}),
 		ActionsOnLeft: defineComponentFixture({
 			render: render(true, { partOptions: { tabActionLocation: 'left' } }),
-			expectedVisualDescriptions: ['Leading tab actions mirror the default trailing-action spacing without changing label alignment.'],
+			expectedVisualDescriptions: ['Leading tab actions mirror the default trailing-action spacing without changing label alignment.']
 		}),
 		ActionsUnreserved: defineComponentFixture({
 			render: render(true, {
 				editors: [
 					{ resource: file('/project/main.ts'), pinned: true },
 					{ resource: file('/project/README.md'), pinned: true, active: true },
-					{ resource: file('/project/package.json'), pinned: true },
+					{ resource: file('/project/package.json'), pinned: true }
 				],
-				partOptions: { tabActionReserveSpace: false },
+				partOptions: { tabActionReserveSpace: false }
 			}),
-			expectedVisualDescriptions: ['Without reserved action space, the active clean tab keeps its Close action visible while inactive clean tabs hide theirs until hover or focus.'],
+			expectedVisualDescriptions: [
+				'Without reserved action space, the active clean tab keeps its Close action visible while inactive clean tabs hide theirs until hover or focus.'
+			]
 		}),
 		FileIconsMinimal: defineComponentFixture({
 			fileIconTheme: 'vs-minimal',
-			render: render(true, {}),
+			render: render(true, {})
 		}),
 		FileIconsModernColor: defineComponentFixture({
 			fileIconTheme: 'vscode-modern-color-icons',
@@ -717,44 +858,50 @@ function createLayoutFixtures() {
 					{
 						resource: URI.from({ scheme: Schemas.walkThrough, authority: 'vscode_getting_started_page' }),
 						name: 'Welcome',
-						pinned: true,
-					},
+						pinned: true
+					}
 				],
-				width: 1170,
+				width: 1170
 			}),
 			expectedVisualDescriptions: [
 				'CSS and JavaScript use their recognizable project marks, while Less uses its compact brace icon in Less navy.',
 				'Neutral icon shapes follow the tab foreground, while the CSV, PDF and Cake icons retain their brand colors.',
 				'The Git and npm ignore slashes follow the tab foreground without recoloring their logos.',
 				'White details in neutral shapes remain readable as transparent cutouts in both themes.',
-				'The Welcome tab shows one product icon without an overlapping generic file icon.',
-			],
+				'The Welcome tab shows one product icon without an overlapping generic file icon.'
+			]
 		}),
 		FileIconsModernWelcome: defineComponentFixture({
 			fileIconTheme: 'vscode-modern-icons',
 			render: render(true, {
-				editors: [{
-					resource: URI.from({ scheme: Schemas.walkThrough, authority: 'vscode_getting_started_page' }),
-					name: 'Welcome',
-					pinned: true,
-					active: true,
-				}],
-				width: 320,
+				editors: [
+					{
+						resource: URI.from({ scheme: Schemas.walkThrough, authority: 'vscode_getting_started_page' }),
+						name: 'Welcome',
+						pinned: true,
+						active: true
+					}
+				],
+				width: 320
 			}),
-			expectedVisualDescriptions: ['The Welcome tab displays one full-color product icon without a generic file mask or overlapping artwork.'],
+			expectedVisualDescriptions: ['The Welcome tab displays one full-color product icon without a generic file mask or overlapping artwork.']
 		}),
 		FileIconsNone: defineComponentFixture({
 			fileIconTheme: 'none',
 			render: render(true, {}),
-			expectedVisualDescriptions: ['Tabs without a file icon theme use the same balanced iconless leading spacing as the Show Icons disabled setting.'],
+			expectedVisualDescriptions: ['Tabs without a file icon theme use the same balanced iconless leading spacing as the Show Icons disabled setting.']
 		}),
 		LongNamesFit: defineComponentFixture({
 			render: render(true, { partOptions: { tabSizing: 'fit' }, editors: longLabelEditorSpecs(), width: 520 }),
-			expectedVisualDescriptions: ['Fit-sized long labels use their natural widths and scroll rather than overlap actions.'],
+			expectedVisualDescriptions: ['Fit-sized long labels use their natural widths and scroll rather than overlap actions.']
 		}),
 		LongNamesFixed: defineComponentFixture({
-			render: render(true, { partOptions: { tabSizing: 'fixed', tabSizingFixedMinWidth: 120, tabSizingFixedMaxWidth: 120 }, editors: longLabelEditorSpecs(), width: 520 }),
-			expectedVisualDescriptions: ['Fixed-size long labels use equal tab widths, real ellipses, and stable action columns.'],
+			render: render(true, {
+				partOptions: { tabSizing: 'fixed', tabSizingFixedMinWidth: 120, tabSizingFixedMaxWidth: 120 },
+				editors: longLabelEditorSpecs(),
+				width: 520
+			}),
+			expectedVisualDescriptions: ['Fixed-size long labels use equal tab widths, real ellipses, and stable action columns.']
 		}),
 		FixedWidthMaximum: defineComponentFixture({
 			fileIconTheme: 'none',
@@ -763,9 +910,9 @@ function createLayoutFixtures() {
 			render: render(true, {
 				editors: narrowFixedEditors,
 				partOptions: { tabSizing: 'fixed', tabSizingFixedMinWidth: 50, tabSizingFixedMaxWidth: 60, editorActionsLocation: 'hidden' },
-				width: 420,
+				width: 420
 			}),
-			expectedVisualDescriptions: ['Fixed Connected tabs honor a maximum below 80px while keeping the active Close action inside its tab.'],
+			expectedVisualDescriptions: ['Fixed Connected tabs honor a maximum below 80px while keeping the active Close action inside its tab.']
 		}),
 		FixedWidthMinimum: defineComponentFixture({
 			fileIconTheme: 'none',
@@ -774,39 +921,43 @@ function createLayoutFixtures() {
 			render: render(true, {
 				editors: narrowFixedEditors,
 				partOptions: { tabSizing: 'fixed', tabSizingFixedMinWidth: 50, tabSizingFixedMaxWidth: 160, editorActionsLocation: 'hidden' },
-				width: 150,
+				width: 150
 			}),
-			expectedVisualDescriptions: ['Fixed Connected tabs shrink to the configured minimum before overflowing a narrow editor group.'],
+			expectedVisualDescriptions: ['Fixed Connected tabs shrink to the configured minimum before overflowing a narrow editor group.']
 		}),
 		LongNamesShrink: defineComponentFixture({
 			render: render(true, { partOptions: { tabSizing: 'shrink' }, editors: longLabelEditorSpecs(), width: 520 }),
-			expectedVisualDescriptions: ['Shrink-sized long labels ellipsize while preserving extensions and action targets.'],
+			expectedVisualDescriptions: ['Shrink-sized long labels ellipsize while preserving extensions and action targets.']
 		}),
 		ChatPartLongTitles: defineComponentFixture({
 			render: render(true, { partOptions: CHAT_PART_OPTIONS, editors: longChatTitleEditorSpecs(), width: 640 }),
-			expectedVisualDescriptions: ['The tabs of a chat window\'s chat part are equally wide, at most as wide as fixed-size editor tabs by default, keep each chat\'s status icon, and ellipsize long chat titles before the Close action.'],
+			expectedVisualDescriptions: [
+				`The tabs of a chat window's chat part are equally wide, at most as wide as fixed-size editor tabs by default, keep each chat's status icon, and ellipsize long chat titles before the Close action.`
+			]
 		}),
 		ModifiedAndMultiSelected: defineComponentFixture({
 			render: render(true, { editors: multiSelectEditorSpecs() }),
-			expectedVisualDescriptions: ['Modified and multi-selected tabs retain their indicators, selected boundaries, and active document connection.'],
+			expectedVisualDescriptions: ['Modified and multi-selected tabs retain their indicators, selected boundaries, and active document connection.']
 		}),
 		PinnedIconOnly: defineComponentFixture({
 			render: render(true, { partOptions: { pinnedTabSizing: 'compact' }, editors: stickyEditorSpecs() }),
-			expectedVisualDescriptions: ['Compact pinned tabs remain distinct from the normal active tab and preserve their icon-only hit targets.'],
+			expectedVisualDescriptions: ['Compact pinned tabs remain distinct from the normal active tab and preserve their icon-only hit targets.']
 		}),
 		PinnedSeparateRow: defineComponentFixture({
 			render: renderPinnedSeparateRow(),
-			expectedVisualDescriptions: ['Pinned tabs appear in a separate row above ordinary tabs with balanced labels and actions.'],
+			expectedVisualDescriptions: ['Pinned tabs appear in a separate row above ordinary tabs with balanced labels and actions.']
 		}),
 		ShowBreadCrumbs: defineComponentFixture({
 			render: render(true, {
 				partOptions: { titleScrollbarVisibility: 'visible' },
 				breadcrumbs: {},
 				editors: manyEditorSpecs(5),
-				width: 360,
+				width: 360
 			}),
-			expectedVisualDescriptions: ['The horizontal tab scrollbar, connected strip separator, and breadcrumb border remain distinct and aligned while the active tab is revealed within an overflowing strip.'],
-		}),
+			expectedVisualDescriptions: [
+				'The horizontal tab scrollbar, connected strip separator, and breadcrumb border remain distinct and aligned while the active tab is revealed within an overflowing strip.'
+			]
+		})
 	};
 }
 
@@ -815,7 +966,11 @@ function createLayoutFixtures() {
 // ============================================================================
 
 const newTabButtonMenu = MenuId.for('fixture.editorTabs.newTabButton');
-const newTabButtonAction = { id: 'fixture.editorTabs.newUntitledFile', title: localize2('fixture.editorTabs.newUntitledFile', "New Untitled Text File"), icon: Codicon.newFile };
+const newTabButtonAction = {
+	id: 'fixture.editorTabs.newUntitledFile',
+	title: localize2('fixture.editorTabs.newUntitledFile', 'New Untitled Text File'),
+	icon: Codicon.newFile
+};
 MenuRegistry.addCommand(newTabButtonAction);
 MenuRegistry.appendMenuItem(newTabButtonMenu, { command: newTabButtonAction, group: 'navigation' });
 
@@ -823,7 +978,12 @@ MenuRegistry.appendMenuItem(newTabButtonMenu, { command: newTabButtonAction, gro
  * Wrapped tabs with the new tab (+) button. Fixed-width tabs fill their rows exactly, so that the button would be alone
  * on the last row; it follows the last tab instead, unless the width does not fit the last tab next to it.
  */
-function renderNewTabButtonWrapped(modernUI: boolean, editorTabStyle: ModernUIEditorTabStyle | undefined, width: number, expected: 'followsLastTab' | 'ownRow'): (ctx: ComponentFixtureContext) => Promise<void> {
+function renderNewTabButtonWrapped(
+	modernUI: boolean,
+	editorTabStyle: ModernUIEditorTabStyle | undefined,
+	width: number,
+	expected: 'followsLastTab' | 'ownRow'
+): (ctx: ComponentFixtureContext) => Promise<void> {
 	return async ctx => {
 		renderEditorTabsFixture(ctx, {
 			modernUI,
@@ -831,7 +991,7 @@ function renderNewTabButtonWrapped(modernUI: boolean, editorTabStyle: ModernUIEd
 			width,
 			partOptions: { wrapTabs: true, tabSizing: 'fixed', tabSizingFixedMinWidth: 120, tabSizingFixedMaxWidth: 120 },
 			headerMenuIds: { tabsBarAddTab: newTabButtonMenu },
-			editors: manyEditorSpecs(3).slice(0, 4),
+			editors: manyEditorSpecs(3).slice(0, 4)
 		});
 		let previousLayout: string | undefined;
 		await waitForFixtureCondition(() => {
@@ -851,82 +1011,95 @@ function renderNewTabButtonWrapped(modernUI: boolean, editorTabStyle: ModernUIEd
 }
 
 function renderPinnedSeparateRow(): (ctx: ComponentFixtureContext) => void {
-	const editors = defaultEditorSpecs().slice(0, 3).map((spec, index) => ({
-		...spec,
-		sticky: index === 0,
-		pinned: true,
-		dirty: false,
-		active: index === 1,
-	}));
+	const editors = defaultEditorSpecs()
+		.slice(0, 3)
+		.map((spec, index) => ({
+			...spec,
+			sticky: index === 0,
+			pinned: true,
+			dirty: false,
+			active: index === 1
+		}));
 	return render(true, {
 		editors,
 		partOptions: {
 			editorActionsLocation: 'hidden',
 			pinnedTabsOnSeparateRow: true,
 			pinnedTabSizing: 'normal',
-			tabActionUnpinVisibility: true,
-		},
+			tabActionUnpinVisibility: true
+		}
 	});
 }
 
-export default defineThemedFixtureGroup({ path: 'editor/' }, {
-	Density: defineThemedFixtureGroup(createDensityFixtures()),
-	Layout: defineThemedFixtureGroup(createLayoutFixtures()),
-	NewTabButton: defineThemedFixtureGroup({
-		WrappedConnected: defineComponentFixture({
-			render: renderNewTabButtonWrapped(true, ModernUIEditorTabStyle.Connected, 300, 'followsLastTab'),
-			expectedVisualDescriptions: ['When tabs wrap, the new tab (+) button sits right after the last tab on the last row, never alone on a row of its own.'],
+export default defineThemedFixtureGroup(
+	{ path: 'editor/' },
+	{
+		Density: defineThemedFixtureGroup(createDensityFixtures()),
+		Layout: defineThemedFixtureGroup(createLayoutFixtures()),
+		NewTabButton: defineThemedFixtureGroup({
+			WrappedConnected: defineComponentFixture({
+				render: renderNewTabButtonWrapped(true, ModernUIEditorTabStyle.Connected, 300, 'followsLastTab'),
+				expectedVisualDescriptions: [
+					'When tabs wrap, the new tab (+) button sits right after the last tab on the last row, never alone on a row of its own.'
+				]
+			}),
+			WrappedPill: defineComponentFixture({
+				render: renderNewTabButtonWrapped(true, ModernUIEditorTabStyle.Pill, 300, 'followsLastTab')
+			}),
+			WrappedLegacy: defineComponentFixture({
+				render: renderNewTabButtonWrapped(false, undefined, 300, 'followsLastTab')
+			}),
+			WrappedTooNarrow: defineComponentFixture({
+				render: renderNewTabButtonWrapped(true, ModernUIEditorTabStyle.Connected, 170, 'ownRow'),
+				expectedVisualDescriptions: [
+					'When the last tab does not fit next to the new tab (+) button and the editor actions, the button keeps a row of its own without overlapping the actions.'
+				]
+			})
 		}),
-		WrappedPill: defineComponentFixture({
-			render: renderNewTabButtonWrapped(true, ModernUIEditorTabStyle.Pill, 300, 'followsLastTab'),
-		}),
-		WrappedLegacy: defineComponentFixture({
-			render: renderNewTabButtonWrapped(false, undefined, 300, 'followsLastTab'),
-		}),
-		WrappedTooNarrow: defineComponentFixture({
-			render: renderNewTabButtonWrapped(true, ModernUIEditorTabStyle.Connected, 170, 'ownRow'),
-			expectedVisualDescriptions: ['When the last tab does not fit next to the new tab (+) button and the editor actions, the button keeps a row of its own without overlapping the actions.'],
-		}),
-	}),
-	ScrollbarPlacement: defineComponentFixture({
-		render: renderTabStyleDensityComparison('default', true),
-		additionalThemes: ['darkHighContrast', 'lightHighContrast'],
-		expectedVisualDescriptions: [
-			'Overflowing Modern UI Pill and Connected tabs show the scrollbar at the top, keeping a consistent tab-strip treatment.',
-			'Legacy tabs retain their bottom scrollbar; the breadcrumb bar and editor body remain below each tab strip in all styles.',
-		],
-	}),
-	Styles: defineThemedFixtureGroup({
-		Connected: defineComponentFixture({
-			render: render(true, {}),
-			additionalThemes: ['light2026', 'darkHighContrast', 'lightHighContrast'],
-			expectedVisualDescriptions: [
-				'Connected tabs use the dedicated connected strip color while the active tab remains joined to the editor surface.',
-			],
-		}),
-		Legacy: defineComponentFixture({
-			render: render(false, {}),
+		ScrollbarPlacement: defineComponentFixture({
+			render: renderTabStyleDensityComparison('default', true),
 			additionalThemes: ['darkHighContrast', 'lightHighContrast'],
 			expectedVisualDescriptions: [
-				'With Modern UI disabled, the legacy tab strip and inactive tabs retain the theme legacy background instead of adopting the connected-tab strip color.',
-			],
+				'Overflowing Modern UI Pill and Connected tabs show the scrollbar at the top, keeping a consistent tab-strip treatment.',
+				'Legacy tabs retain their bottom scrollbar; the breadcrumb bar and editor body remain below each tab strip in all styles.'
+			]
 		}),
-		Pill: defineComponentFixture({
-			render: render(true, { editorTabStyle: ModernUIEditorTabStyle.Pill }),
-			additionalThemes: ['darkHighContrast', 'lightHighContrast'],
-			expectedVisualDescriptions: [
-				'Pill tabs retain their transparent modern surface and separate rounded geometry instead of adopting the connected-tab strip color.',
-			],
-		}),
-		PillMultiSelected: defineComponentFixture({
-			render: render(true, { editorTabStyle: ModernUIEditorTabStyle.Pill, editors: multiSelectEditorSpecs() }),
-			additionalThemes: ['darkHighContrast', 'lightHighContrast'],
-			expectedVisualDescriptions: ['Multi-selected Pill tabs keep a single outer stroke around their fill, including the action area.'],
-		}),
-		PillMultiSelectedActionsOnLeft: defineComponentFixture({
-			render: render(true, { editorTabStyle: ModernUIEditorTabStyle.Pill, editors: multiSelectEditorSpecs(), partOptions: { tabActionLocation: 'left' } }),
-			additionalThemes: ['darkHighContrast', 'lightHighContrast'],
-			expectedVisualDescriptions: ['Multi-selected Pill tabs with leading actions keep the same outer stroke ownership as trailing actions.'],
-		}),
-	}),
-});
+		Styles: defineThemedFixtureGroup({
+			Connected: defineComponentFixture({
+				render: render(true, {}),
+				additionalThemes: ['light2026', 'darkHighContrast', 'lightHighContrast'],
+				expectedVisualDescriptions: [
+					'Connected tabs use the dedicated connected strip color while the active tab remains joined to the editor surface.'
+				]
+			}),
+			Legacy: defineComponentFixture({
+				render: render(false, {}),
+				additionalThemes: ['darkHighContrast', 'lightHighContrast'],
+				expectedVisualDescriptions: [
+					'With Modern UI disabled, the legacy tab strip and inactive tabs retain the theme legacy background instead of adopting the connected-tab strip color.'
+				]
+			}),
+			Pill: defineComponentFixture({
+				render: render(true, { editorTabStyle: ModernUIEditorTabStyle.Pill }),
+				additionalThemes: ['darkHighContrast', 'lightHighContrast'],
+				expectedVisualDescriptions: [
+					'Pill tabs retain their transparent modern surface and separate rounded geometry instead of adopting the connected-tab strip color.'
+				]
+			}),
+			PillMultiSelected: defineComponentFixture({
+				render: render(true, { editorTabStyle: ModernUIEditorTabStyle.Pill, editors: multiSelectEditorSpecs() }),
+				additionalThemes: ['darkHighContrast', 'lightHighContrast'],
+				expectedVisualDescriptions: ['Multi-selected Pill tabs keep a single outer stroke around their fill, including the action area.']
+			}),
+			PillMultiSelectedActionsOnLeft: defineComponentFixture({
+				render: render(true, {
+					editorTabStyle: ModernUIEditorTabStyle.Pill,
+					editors: multiSelectEditorSpecs(),
+					partOptions: { tabActionLocation: 'left' }
+				}),
+				additionalThemes: ['darkHighContrast', 'lightHighContrast'],
+				expectedVisualDescriptions: ['Multi-selected Pill tabs with leading actions keep the same outer stroke ownership as trailing actions.']
+			})
+		})
+	}
+);

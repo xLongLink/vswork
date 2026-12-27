@@ -6,12 +6,10 @@
 import * as vscode from 'vscode';
 import { getLocation, getNodeValue, parseTree, findNodeAtLocation, visit } from 'jsonc-parser';
 
-
 const packageJsonSelector: vscode.DocumentSelector = { language: 'json', pattern: '**/package.json' };
 const packageNlsJsonSelector: vscode.DocumentSelector = { language: 'json', pattern: '**/package.nls.json' };
 
 export class PackageDocumentL10nSupport implements vscode.DefinitionProvider, vscode.ReferenceProvider, vscode.Disposable {
-
 	private readonly _disposables: vscode.Disposable[] = [];
 
 	constructor() {
@@ -28,7 +26,11 @@ export class PackageDocumentL10nSupport implements vscode.DefinitionProvider, vs
 		}
 	}
 
-	public async provideDefinition(document: vscode.TextDocument, position: vscode.Position, _token: vscode.CancellationToken): Promise<vscode.DefinitionLink[] | undefined> {
+	public async provideDefinition(
+		document: vscode.TextDocument,
+		position: vscode.Position,
+		_token: vscode.CancellationToken
+	): Promise<vscode.DefinitionLink[] | undefined> {
 		const basename = document.uri.path.split('/').pop()?.toLowerCase();
 		if (basename === 'package.json') {
 			return this.provideNlsValueDefinition(document, position);
@@ -65,11 +67,13 @@ export class PackageDocumentL10nSupport implements vscode.DefinitionProvider, vs
 			return undefined;
 		}
 
-		return [{
-			originSelectionRange: origin.range,
-			targetUri: target.uri,
-			targetRange: target.range,
-		}];
+		return [
+			{
+				originSelectionRange: origin.range,
+				targetUri: target.uri,
+				targetRange: target.range
+			}
+		];
 	}
 
 	private getNlsReferenceAtPosition(packageJsonDoc: vscode.TextDocument, position: vscode.Position): { key: string; range: vscode.Range } | undefined {
@@ -93,7 +97,12 @@ export class PackageDocumentL10nSupport implements vscode.DefinitionProvider, vs
 		return { key: match[1], range: new vscode.Range(nodeStart, nodeEnd) };
 	}
 
-	public async provideReferences(document: vscode.TextDocument, position: vscode.Position, context: vscode.ReferenceContext, _token: vscode.CancellationToken): Promise<vscode.Location[] | undefined> {
+	public async provideReferences(
+		document: vscode.TextDocument,
+		position: vscode.Position,
+		context: vscode.ReferenceContext,
+		_token: vscode.CancellationToken
+	): Promise<vscode.Location[] | undefined> {
 		const basename = document.uri.path.split('/').pop()?.toLowerCase();
 		if (basename === 'package.nls.json') {
 			return this.provideNlsKeyReferences(document, position, context);
@@ -104,7 +113,11 @@ export class PackageDocumentL10nSupport implements vscode.DefinitionProvider, vs
 		return undefined;
 	}
 
-	private async provideNlsKeyReferences(nlsDoc: vscode.TextDocument, position: vscode.Position, context: vscode.ReferenceContext): Promise<vscode.Location[] | undefined> {
+	private async provideNlsKeyReferences(
+		nlsDoc: vscode.TextDocument,
+		position: vscode.Position,
+		context: vscode.ReferenceContext
+	): Promise<vscode.Location[] | undefined> {
 		const nlsKey = this.getNlsKeyDefinitionAtPosition(nlsDoc, position);
 		if (!nlsKey) {
 			return undefined;
@@ -114,7 +127,11 @@ export class PackageDocumentL10nSupport implements vscode.DefinitionProvider, vs
 		return this.findAllNlsReferences(nlsKey.key, packageJsonUri, nlsDoc.uri, context);
 	}
 
-	private async provideNlsValueReferences(packageJsonDoc: vscode.TextDocument, position: vscode.Position, context: vscode.ReferenceContext): Promise<vscode.Location[] | undefined> {
+	private async provideNlsValueReferences(
+		packageJsonDoc: vscode.TextDocument,
+		position: vscode.Position,
+		context: vscode.ReferenceContext
+	): Promise<vscode.Location[] | undefined> {
 		const nlsRef = this.getNlsReferenceAtPosition(packageJsonDoc, position);
 		if (!nlsRef) {
 			return undefined;
@@ -124,7 +141,12 @@ export class PackageDocumentL10nSupport implements vscode.DefinitionProvider, vs
 		return this.findAllNlsReferences(nlsRef.key, packageJsonDoc.uri, nlsUri, context);
 	}
 
-	private async findAllNlsReferences(nlsKey: string, packageJsonUri: vscode.Uri, nlsUri: vscode.Uri, context: vscode.ReferenceContext): Promise<vscode.Location[]> {
+	private async findAllNlsReferences(
+		nlsKey: string,
+		packageJsonUri: vscode.Uri,
+		nlsUri: vscode.Uri,
+		context: vscode.ReferenceContext
+	): Promise<vscode.Location[]> {
 		const locations = await this.findNlsReferencesInPackageJson(nlsKey, packageJsonUri);
 
 		if (context.includeDeclaration) {

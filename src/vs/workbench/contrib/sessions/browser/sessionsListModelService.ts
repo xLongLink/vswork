@@ -9,7 +9,16 @@ import { onUnexpectedError } from '../../../../base/common/errors.js';
 import { Codicon } from '../../../../base/common/codicons.js';
 import { equalSets } from '../../../../base/common/collections.js';
 import { Disposable, IDisposable, toDisposable } from '../../../../base/common/lifecycle.js';
-import { autorun, IObservable, IReader, observableFromEvent, observableSignalFromEvent, observableValue, runOnChange, transaction } from '../../../../base/common/observable.js';
+import {
+	autorun,
+	IObservable,
+	IReader,
+	observableFromEvent,
+	observableSignalFromEvent,
+	observableValue,
+	runOnChange,
+	transaction
+} from '../../../../base/common/observable.js';
 import { ThemeIcon, themeColorFromId } from '../../../../base/common/themables.js';
 import { isStringArray } from '../../../../base/common/types.js';
 import { localize } from '../../../../nls.js';
@@ -33,7 +42,7 @@ export const enum SessionListModelChangeKind {
 	/** Whether a session is left out of the sessions list for a while; see {@link ISessionsListModelService.hideSessionsProvisionally}. */
 	ProvisionallyHidden = 'provisionallyHidden',
 	/** Whether a session whose canvas is in the sidebar is left out of the sessions list; see {@link ISessionsListModelService.hideCanvasSessions}. */
-	CanvasListing = 'canvasListing',
+	CanvasListing = 'canvasListing'
 }
 
 /**
@@ -218,7 +227,7 @@ const PINNED_SECTIONS_KEY = 'sessionsListControl.pinnedSections';
 export function readSessionPinnedIds(storageService: IStorageService): readonly string[] {
 	const ids = storageService.getObject(PINNED_SESSIONS_KEY, StorageScope.PROFILE, []);
 	if (!isStringArray(ids)) {
-		throw new Error(localize('sessionsList.invalidStoredPins', "Unable to read stored session pins."));
+		throw new Error(localize('sessionsList.invalidStoredPins', 'Unable to read stored session pins.'));
 	}
 	return ids;
 }
@@ -237,7 +246,6 @@ interface ISessionInboxUndoToken {
 }
 
 export class SessionsListModelService extends Disposable implements ISessionsListModelService {
-
 	declare readonly _serviceBrand: undefined;
 
 	private static readonly INBOX_STATE_KEY = 'sessionsListControl.inboxState';
@@ -283,48 +291,78 @@ export class SessionsListModelService extends Disposable implements ISessionsLis
 		@IStorageService private readonly storageService: IStorageService,
 		@ISessionsManagementService private readonly sessionsManagementService: ISessionsManagementService,
 		@IConfigurationService configurationService: IConfigurationService,
-		@ISessionAttentionService private readonly sessionAttentionService: ISessionAttentionService,
+		@ISessionAttentionService private readonly sessionAttentionService: ISessionAttentionService
 	) {
 		super();
 
 		this._pinnedSessionIds = this.loadSet(PINNED_SESSIONS_KEY);
 		this._pinnedSectionIds.set([...this.loadSet(PINNED_SECTIONS_KEY)], undefined);
 		// Another window of the profile may pin headers too; edit the latest list so neither overwrites the other.
-		this._register(this.storageService.onDidChangeValue(StorageScope.PROFILE, PINNED_SECTIONS_KEY, this._store)(e => {
-			if (e.external) {
-				this._pinnedSectionIds.set([...this.loadSet(PINNED_SECTIONS_KEY)], undefined);
-			}
-		}));
-		this.highPrioritySessionIds = observableFromEvent(this, this.storageService.onDidChangeValue(StorageScope.PROFILE, SessionsListModelService.HIGH_PRIORITY_KEY, this._store), () => this.loadSet(SessionsListModelService.HIGH_PRIORITY_KEY));
+		this._register(
+			this.storageService.onDidChangeValue(
+				StorageScope.PROFILE,
+				PINNED_SECTIONS_KEY,
+				this._store
+			)(e => {
+				if (e.external) {
+					this._pinnedSectionIds.set([...this.loadSet(PINNED_SECTIONS_KEY)], undefined);
+				}
+			})
+		);
+		this.highPrioritySessionIds = observableFromEvent(
+			this,
+			this.storageService.onDidChangeValue(StorageScope.PROFILE, SessionsListModelService.HIGH_PRIORITY_KEY, this._store),
+			() => this.loadSet(SessionsListModelService.HIGH_PRIORITY_KEY)
+		);
 		this.loadInboxState();
-		this._register(this.storageService.onDidChangeValue(StorageScope.PROFILE, SessionsListModelService.INBOX_STATE_KEY, this._store)(e => {
-			if (e.external) {
-				this.loadInboxState();
-			}
-		}));
+		this._register(
+			this.storageService.onDidChangeValue(
+				StorageScope.PROFILE,
+				SessionsListModelService.INBOX_STATE_KEY,
+				this._store
+			)(e => {
+				if (e.external) {
+					this.loadInboxState();
+				}
+			})
+		);
 		this._shownAutomationSessionIds.set(this.loadSet(SessionsListModelService.SHOWN_AUTOMATION_SESSIONS_KEY), undefined);
 		this._hiddenAutomationSessionIds.set(this.loadSet(SessionsListModelService.HIDDEN_AUTOMATION_SESSIONS_KEY), undefined);
 		this._hiddenCanvasSessions.set(this.loadHiddenCanvasSessions(), undefined);
 		this._canvasesEnabled = observableConfigValue(CanvasesEnabledSettingId, true, configurationService);
-		this._register(runOnChange(this._canvasesEnabled, () => {
-			const hiddenCanvas = this._hiddenCanvasSessions.get();
-			if (hiddenCanvas.size === 0) {
-				return;
-			}
-			this.fireChanges(this.sessionsManagementService.getSessions()
-				.filter(session => !session.isAutomation?.get() && hiddenCanvas.has(session.sessionId))
-				.map(session => ({ sessionId: session.sessionId, kind: SessionListModelChangeKind.CanvasListing })));
-		}));
-		this._automationSessionsMode = observableConfigValue(SESSIONS_LIST_SHOW_AUTOMATION_SESSIONS_SETTING, AutomationSessionsListMode.AfterReply, configurationService);
-		this._register(runOnChange(this._automationSessionsMode, (mode, previous) => {
-			if ((mode === AutomationSessionsListMode.Always) !== (previous === AutomationSessionsListMode.Always)) {
-				const shown = this._shownAutomationSessionIds.get();
-				const hidden = this._hiddenAutomationSessionIds.get();
-				this.fireChanges(this.sessionsManagementService.getSessions()
-					.filter(session => session.isAutomation?.get() && !shown.has(session.sessionId) && !hidden.has(session.sessionId))
-					.map(session => ({ sessionId: session.sessionId, kind: SessionListModelChangeKind.AutomationListing })));
-			}
-		}));
+		this._register(
+			runOnChange(this._canvasesEnabled, () => {
+				const hiddenCanvas = this._hiddenCanvasSessions.get();
+				if (hiddenCanvas.size === 0) {
+					return;
+				}
+				this.fireChanges(
+					this.sessionsManagementService
+						.getSessions()
+						.filter(session => !session.isAutomation?.get() && hiddenCanvas.has(session.sessionId))
+						.map(session => ({ sessionId: session.sessionId, kind: SessionListModelChangeKind.CanvasListing }))
+				);
+			})
+		);
+		this._automationSessionsMode = observableConfigValue(
+			SESSIONS_LIST_SHOW_AUTOMATION_SESSIONS_SETTING,
+			AutomationSessionsListMode.AfterReply,
+			configurationService
+		);
+		this._register(
+			runOnChange(this._automationSessionsMode, (mode, previous) => {
+				if ((mode === AutomationSessionsListMode.Always) !== (previous === AutomationSessionsListMode.Always)) {
+					const shown = this._shownAutomationSessionIds.get();
+					const hidden = this._hiddenAutomationSessionIds.get();
+					this.fireChanges(
+						this.sessionsManagementService
+							.getSessions()
+							.filter(session => session.isAutomation?.get() && !shown.has(session.sessionId) && !hidden.has(session.sessionId))
+							.map(session => ({ sessionId: session.sessionId, kind: SessionListModelChangeKind.AutomationListing }))
+					);
+				}
+			})
+		);
 		this._sortOverrides = this.loadSortOverrides();
 		this._updatedDefaultPlacements = this.loadUpdatedDefaultPlacements();
 		this.storageService.remove(SessionsListModelService.RETIRED_CHAT_ORDER_KEY, StorageScope.PROFILE);
@@ -335,68 +373,90 @@ export class SessionsListModelService extends Disposable implements ISessionsLis
 		this.migratePreviousIdentities(this.sessionsManagementService.getSessions());
 		// A session replaced by one with another ID, such as one its host hands off to another connection, continues as it
 		this._register(this.sessionsManagementService.onDidReplaceSession(({ from, to }) => this.migrateIdentities([[from.sessionId, to.sessionId]])));
-		this._register(this.sessionsManagementService.onDidChangeSessions(() => {
-			const sessions = this.sessionsManagementService.getSessions();
-			this.migratePreviousIdentities(sessions);
-			this.updateDefaultPlacement(sessions);
-		}));
+		this._register(
+			this.sessionsManagementService.onDidChangeSessions(() => {
+				const sessions = this.sessionsManagementService.getSessions();
+				this.migratePreviousIdentities(sessions);
+				this.updateDefaultPlacement(sessions);
+			})
+		);
 		this.updateDefaultPlacement(this.sessionsManagementService.getSessions());
 
 		// Read the sessions afresh: a replacement migrates its state before the change event, and a stale list would admit the replaced session.
 		const sessionsChanged = observableSignalFromEvent(this, this.sessionsManagementService.onDidChangeSessions);
-		this._register(autorun(reader => {
-			sessionsChanged.read(reader);
-			const sessions = new Map(this.sessionsManagementService.getSessions().map(session => [session.sessionId, session]));
-			const state = this._inboxState.read(reader);
-			const attention = this.sessionAttentionService.sessionAttention.read(reader);
-			const next = new Map(state);
-			for (const [id, value] of state) {
-				if (value.kind === 'resumed') {
-					continue;
-				}
-				const session = sessions.get(id);
-				const currentAttention = attention.get(id);
-				if (!isSessionInboxStateCurrent(value, session, Date.now(), reader, currentAttention)) {
-					next.set(id, { kind: 'resumed' });
-					continue;
-				}
-				const pendingInput = currentAttention?.pendingInput;
-				if ((value.kind === 'done' || value.kind === 'untilActivity') && session && !session.loading.read(reader)
-					&& pendingInput && pendingInput.notificationId !== pendingInput.provisionalId && value.notificationIds?.includes(pendingInput.provisionalId)) {
-					// Hydration acknowledges this input, not future inputs sharing the provider timestamp.
-					const hydrated = { ...value, notificationIds: value.notificationIds.map(id => id === pendingInput.provisionalId ? pendingInput.notificationId : id) };
-					next.set(id, hydrated);
-					const undoToken = this._inboxUndoTokens.get(id);
-					if (undoToken?.state === value) {
-						undoToken.state = hydrated;
+		this._register(
+			autorun(reader => {
+				sessionsChanged.read(reader);
+				const sessions = new Map(this.sessionsManagementService.getSessions().map(session => [session.sessionId, session]));
+				const state = this._inboxState.read(reader);
+				const attention = this.sessionAttentionService.sessionAttention.read(reader);
+				const next = new Map(state);
+				for (const [id, value] of state) {
+					if (value.kind === 'resumed') {
+						continue;
+					}
+					const session = sessions.get(id);
+					const currentAttention = attention.get(id);
+					if (!isSessionInboxStateCurrent(value, session, Date.now(), reader, currentAttention)) {
+						next.set(id, { kind: 'resumed' });
+						continue;
+					}
+					const pendingInput = currentAttention?.pendingInput;
+					if (
+						(value.kind === 'done' || value.kind === 'untilActivity') &&
+						session &&
+						!session.loading.read(reader) &&
+						pendingInput &&
+						pendingInput.notificationId !== pendingInput.provisionalId &&
+						value.notificationIds?.includes(pendingInput.provisionalId)
+					) {
+						// Hydration acknowledges this input, not future inputs sharing the provider timestamp.
+						const hydrated = {
+							...value,
+							notificationIds: value.notificationIds.map(id => (id === pendingInput.provisionalId ? pendingInput.notificationId : id))
+						};
+						next.set(id, hydrated);
+						const undoToken = this._inboxUndoTokens.get(id);
+						if (undoToken?.state === value) {
+							undoToken.state = hydrated;
+						}
 					}
 				}
-			}
-			for (const [id, session] of sessions) {
-				if (!next.has(id) && attention.has(id) && !session.isArchived.read(reader)
-					&& session.status.read(reader) === SessionStatus.Completed && !this.getInboxState(session, reader)) {
-					next.set(id, { kind: 'resumed' });
+				for (const [id, session] of sessions) {
+					if (
+						!next.has(id) &&
+						attention.has(id) &&
+						!session.isArchived.read(reader) &&
+						session.status.read(reader) === SessionStatus.Completed &&
+						!this.getInboxState(session, reader)
+					) {
+						next.set(id, { kind: 'resumed' });
+					}
 				}
-			}
-			if ([...next].some(([id, value]) => state.get(id) !== value)) {
-				this.saveInboxState(next);
-			}
-		}));
+				if ([...next].some(([id, value]) => state.get(id) !== value)) {
+					this.saveInboxState(next);
+				}
+			})
+		);
 
 		// Only a definitive deletion discards pin, sort, and listing
 		// state. A session merely dropping out of the provider's list is an
 		// eviction (e.g. an agent that cannot answer `listSessions` yet reports
 		// no sessions), and discarding state there would permanently unpin
 		// sessions that come back on the next refresh.
-		this._register(this.sessionsManagementService.onDidDeleteSession(session => {
-			this.deleteSession(session);
-		}));
+		this._register(
+			this.sessionsManagementService.onDidDeleteSession(session => {
+				this.deleteSession(session);
+			})
+		);
 	}
 
 	// -- Legacy read-state migration --
 
 	private migratePreviousIdentities(sessions: readonly ISession[]): void {
-		this.migrateIdentities(sessions.flatMap(session => (session.previousIdentities ?? []).map((previous): [string, string] => [previous.sessionId, session.sessionId])));
+		this.migrateIdentities(
+			sessions.flatMap(session => (session.previousIdentities ?? []).map((previous): [string, string] => [previous.sessionId, session.sessionId]))
+		);
 	}
 
 	/**
@@ -414,7 +474,14 @@ export class SessionsListModelService extends Disposable implements ISessionsLis
 		const hidden = new Set(this._hiddenAutomationSessionIds.get());
 		const hiddenCanvas = new Map(this._hiddenCanvasSessions.get());
 		const highPriority = new Set(this.highPrioritySessionIds.get());
-		const sets = [this._pinnedSessionIds, highPriority, this._migratedReadSessionIds, shown, hidden, ...(this._legacyReadSessionIds ? [this._legacyReadSessionIds] : [])];
+		const sets = [
+			this._pinnedSessionIds,
+			highPriority,
+			this._migratedReadSessionIds,
+			shown,
+			hidden,
+			...(this._legacyReadSessionIds ? [this._legacyReadSessionIds] : [])
+		];
 		const move = <T>(map: Map<string, T>, from: string, to: string) => {
 			if (map.has(from)) {
 				if (!map.has(to)) {
@@ -451,9 +518,12 @@ export class SessionsListModelService extends Disposable implements ISessionsLis
 				if ((inbox.get(to)?.kind ?? 'resumed') === 'resumed') {
 					// Acknowledged notification IDs are prefixed with the session ID.
 					const prefix = `${from}:`;
-					inbox.set(to, (state.kind === 'done' || state.kind === 'untilActivity') && state.notificationIds
-						? { ...state, notificationIds: state.notificationIds.map(id => id.startsWith(prefix) ? `${to}:${id.slice(prefix.length)}` : id) }
-						: state);
+					inbox.set(
+						to,
+						(state.kind === 'done' || state.kind === 'untilActivity') && state.notificationIds
+							? { ...state, notificationIds: state.notificationIds.map(id => (id.startsWith(prefix) ? `${to}:${id.slice(prefix.length)}` : id)) }
+							: state
+					);
 				}
 				inbox.delete(from);
 				changed = true;
@@ -488,8 +558,7 @@ export class SessionsListModelService extends Disposable implements ISessionsLis
 		if (this._migratedReadSessionIds.has(sessionId)) {
 			return;
 		}
-		const wasRead = (this._legacyReadSessionIds?.has(sessionId) ?? false)
-			|| session.updatedAt.get() < SessionsListModelService.UNREAD_DEFAULT_CUTOFF;
+		const wasRead = (this._legacyReadSessionIds?.has(sessionId) ?? false) || session.updatedAt.get() < SessionsListModelService.UNREAD_DEFAULT_CUTOFF;
 		if (!wasRead) {
 			return;
 		}
@@ -585,7 +654,12 @@ export class SessionsListModelService extends Disposable implements ISessionsLis
 		}
 		if (attention?.isHistoricalCompletion) {
 			if (!isUnreadSessionModifiedRecently(session, reader)) {
-				return { kind: 'done', activity: getSessionInboxActivity(session, reader), notificationIds: attention.notificationIds, isHistoricalCompletion: true };
+				return {
+					kind: 'done',
+					activity: getSessionInboxActivity(session, reader),
+					notificationIds: attention.notificationIds,
+					isHistoricalCompletion: true
+				};
 			}
 		}
 		return undefined;
@@ -606,10 +680,18 @@ export class SessionsListModelService extends Disposable implements ISessionsLis
 			}
 			previous.set(session.sessionId, next.get(session.sessionId));
 			previousTokens.set(session.sessionId, this._inboxUndoTokens.get(session.sessionId));
-			const state: StoredSessionInboxState = action === undefined ? { kind: 'resumed' }
-				: typeof action === 'number' ? { kind: 'snoozed', until: action }
-					: action === 'hold' ? { kind: 'hold' }
-						: { kind: action, activity: getSessionInboxActivity(session), notificationIds: this.sessionAttentionService.sessionAttention.get().get(session.sessionId)?.notificationIds };
+			const state: StoredSessionInboxState =
+				action === undefined
+					? { kind: 'resumed' }
+					: typeof action === 'number'
+						? { kind: 'snoozed', until: action }
+						: action === 'hold'
+							? { kind: 'hold' }
+							: {
+									kind: action,
+									activity: getSessionInboxActivity(session),
+									notificationIds: this.sessionAttentionService.sessionAttention.get().get(session.sessionId)?.notificationIds
+								};
 			applied.set(session.sessionId, { state });
 			next.set(session.sessionId, state);
 		}
@@ -679,13 +761,15 @@ export class SessionsListModelService extends Disposable implements ISessionsLis
 		}
 		this._inboxState.set(state, undefined);
 		this._snoozeTimer.cancel();
-		const deadlines = [...state.values()].flatMap(value => value.kind === 'snoozed' ? [value.until] : []);
+		const deadlines = [...state.values()].flatMap(value => (value.kind === 'snoozed' ? [value.until] : []));
 		if (deadlines.length) {
 			this._snoozeTimer.schedule(Math.min(0x7fffffff, Math.max(0, Math.min(...deadlines) - Date.now())));
 		}
-		this.fireChanges([...new Set([...previous.keys(), ...state.keys()])]
-			.filter(id => previous.get(id) !== state.get(id))
-			.map(sessionId => ({ sessionId, kind: SessionListModelChangeKind.Inbox })));
+		this.fireChanges(
+			[...new Set([...previous.keys(), ...state.keys()])]
+				.filter(id => previous.get(id) !== state.get(id))
+				.map(sessionId => ({ sessionId, kind: SessionListModelChangeKind.Inbox }))
+		);
 	}
 
 	private expireSnoozes(): void {
@@ -713,15 +797,19 @@ export class SessionsListModelService extends Disposable implements ISessionsLis
 		if (session.isScheduledChat?.read(reader)) {
 			return true;
 		}
-		return this._shownAutomationSessionIds.read(reader).has(session.sessionId)
-			|| this._automationSessionsMode.read(reader) === AutomationSessionsListMode.Always;
+		return (
+			this._shownAutomationSessionIds.read(reader).has(session.sessionId) ||
+			this._automationSessionsMode.read(reader) === AutomationSessionsListMode.Always
+		);
 	}
 
 	showAutomationSessions(sessions: readonly ISession[]): void {
-		this.fireChanges(this.updateAutomationListing(sessions, (shown, hidden, sessionId) => {
-			shown.add(sessionId);
-			hidden.delete(sessionId);
-		}));
+		this.fireChanges(
+			this.updateAutomationListing(sessions, (shown, hidden, sessionId) => {
+				shown.add(sessionId);
+				hidden.delete(sessionId);
+			})
+		);
 	}
 
 	showRepliedAutomationSession(session: ISession): void {
@@ -733,23 +821,31 @@ export class SessionsListModelService extends Disposable implements ISessionsLis
 	hideAutomationSessions(sessions: readonly ISession[]): () => void {
 		const shownBefore = this._shownAutomationSessionIds.get();
 		const hiddenBefore = this._hiddenAutomationSessionIds.get();
-		const previous = new Map(sessions.map(session => [session.sessionId, { shown: shownBefore.has(session.sessionId), hidden: hiddenBefore.has(session.sessionId) }]));
-		this.fireChanges(this.updateAutomationListing(sessions, (shown, hidden, sessionId) => {
-			shown.delete(sessionId);
-			hidden.add(sessionId);
-		}));
+		const previous = new Map(
+			sessions.map(session => [session.sessionId, { shown: shownBefore.has(session.sessionId), hidden: hiddenBefore.has(session.sessionId) }])
+		);
+		this.fireChanges(
+			this.updateAutomationListing(sessions, (shown, hidden, sessionId) => {
+				shown.delete(sessionId);
+				hidden.add(sessionId);
+			})
+		);
 		return () => {
 			// A session the user has shown since keeps that choice.
-			const stillHidden = sessions.filter(session => this._hiddenAutomationSessionIds.get().has(session.sessionId) && !this._shownAutomationSessionIds.get().has(session.sessionId));
-			this.fireChanges(this.updateAutomationListing(stillHidden, (shown, hidden, sessionId) => {
-				const { shown: wasShown, hidden: wasHidden } = previous.get(sessionId)!;
-				if (wasShown) {
-					shown.add(sessionId);
-				}
-				if (!wasHidden) {
-					hidden.delete(sessionId);
-				}
-			}));
+			const stillHidden = sessions.filter(
+				session => this._hiddenAutomationSessionIds.get().has(session.sessionId) && !this._shownAutomationSessionIds.get().has(session.sessionId)
+			);
+			this.fireChanges(
+				this.updateAutomationListing(stillHidden, (shown, hidden, sessionId) => {
+					const { shown: wasShown, hidden: wasHidden } = previous.get(sessionId)!;
+					if (wasShown) {
+						shown.add(sessionId);
+					}
+					if (!wasHidden) {
+						hidden.delete(sessionId);
+					}
+				})
+			);
 		};
 	}
 
@@ -764,11 +860,13 @@ export class SessionsListModelService extends Disposable implements ISessionsLis
 	}
 
 	showCanvasSessions(sessions: readonly ISession[]): void {
-		this.fireChanges(this.updateCanvasListing(hidden => {
-			for (const session of sessions) {
-				hidden.delete(session.sessionId);
-			}
-		}));
+		this.fireChanges(
+			this.updateCanvasListing(hidden => {
+				for (const session of sessions) {
+					hidden.delete(session.sessionId);
+				}
+			})
+		);
 	}
 
 	showRepliedCanvasSession(session: ISession): void {
@@ -780,27 +878,31 @@ export class SessionsListModelService extends Disposable implements ISessionsLis
 	hideCanvasSessions(sessions: readonly ISession[]): () => void {
 		const before = this._hiddenCanvasSessions.get();
 		const previous = new Map(sessions.map(session => [session.sessionId, before.get(session.sessionId)]));
-		this.fireChanges(this.updateCanvasListing(hidden => {
-			for (const sessionId of previous.keys()) {
-				hidden.set(sessionId, 'explicit');
-			}
-		}));
+		this.fireChanges(
+			this.updateCanvasListing(hidden => {
+				for (const sessionId of previous.keys()) {
+					hidden.set(sessionId, 'explicit');
+				}
+			})
+		);
 		this._canvasListingUndoTargets.add(previous);
 		return () => {
 			this._canvasListingUndoTargets.delete(previous);
-			this.fireChanges(this.updateCanvasListing(hidden => {
-				for (const [sessionId, reason] of previous) {
-					// A session whose listing has changed since keeps that change.
-					if (hidden.get(sessionId) !== 'explicit') {
-						continue;
+			this.fireChanges(
+				this.updateCanvasListing(hidden => {
+					for (const [sessionId, reason] of previous) {
+						// A session whose listing has changed since keeps that change.
+						if (hidden.get(sessionId) !== 'explicit') {
+							continue;
+						}
+						if (reason) {
+							hidden.set(sessionId, reason);
+						} else {
+							hidden.delete(sessionId);
+						}
 					}
-					if (reason) {
-						hidden.set(sessionId, reason);
-					} else {
-						hidden.delete(sessionId);
-					}
-				}
-			}));
+				})
+			);
 		};
 	}
 
@@ -843,16 +945,21 @@ export class SessionsListModelService extends Disposable implements ISessionsLis
 				}
 			}
 			this._provisionallyHiddenSessionIds.set(holds, undefined);
-			this.fireChanges(sessionIds
-				.filter(sessionId => previous.has(sessionId) !== holds.has(sessionId))
-				.map(sessionId => ({ sessionId, kind: SessionListModelChangeKind.ProvisionallyHidden })));
+			this.fireChanges(
+				sessionIds
+					.filter(sessionId => previous.has(sessionId) !== holds.has(sessionId))
+					.map(sessionId => ({ sessionId, kind: SessionListModelChangeKind.ProvisionallyHidden }))
+			);
 		};
 		update(1);
 		return toDisposable(() => update(-1));
 	}
 
 	/** Applies `update` to each session's explicit listing state, persists it, and returns the sessions whose listing changed. */
-	private updateAutomationListing(sessions: readonly ISession[], update: (shown: Set<string>, hidden: Set<string>, sessionId: string) => void): ISessionListModelChangeEvent['changes'] {
+	private updateAutomationListing(
+		sessions: readonly ISession[],
+		update: (shown: Set<string>, hidden: Set<string>, sessionId: string) => void
+	): ISessionListModelChangeEvent['changes'] {
 		const unique = [...new Map(sessions.map(session => [session.sessionId, session])).values()];
 		const wasListed = unique.map(session => this.isSessionListed(session));
 		const previousShown = this._shownAutomationSessionIds.get();
@@ -875,10 +982,12 @@ export class SessionsListModelService extends Disposable implements ISessionsLis
 			}
 		});
 		return unique
-			.filter((session, index) =>
-				this.isSessionListed(session) !== wasListed[index]
-				|| shown.has(session.sessionId) !== wasExplicitlyShown[index]
-				|| hidden.has(session.sessionId) !== wasExplicitlyHidden[index])
+			.filter(
+				(session, index) =>
+					this.isSessionListed(session) !== wasListed[index] ||
+					shown.has(session.sessionId) !== wasExplicitlyShown[index] ||
+					hidden.has(session.sessionId) !== wasExplicitlyHidden[index]
+			)
 			.map(session => ({ sessionId: session.sessionId, kind: SessionListModelChangeKind.AutomationListing }));
 	}
 
@@ -908,12 +1017,18 @@ export class SessionsListModelService extends Disposable implements ISessionsLis
 		}
 		if (changedSessionIds.size > 0) {
 			this._onDidChange.fire({
-				changes: [...changedSessionIds].map(sessionId => ({ sessionId, kind: SessionListModelChangeKind.Sort })),
+				changes: [...changedSessionIds].map(sessionId => ({ sessionId, kind: SessionListModelChangeKind.Sort }))
 			});
 		}
 	}
 
-	private ensureCreatorAdjacentSortOverride(session: ISession, mode: SessionSortMode, sessions: readonly ISession[], visiting: Set<string>, changedSessionIds: Set<string>): boolean {
+	private ensureCreatorAdjacentSortOverride(
+		session: ISession,
+		mode: SessionSortMode,
+		sessions: readonly ISession[],
+		visiting: Set<string>,
+		changedSessionIds: Set<string>
+	): boolean {
 		if (this._sortOverrides[mode].has(session.sessionId) || (mode === 'updated' && this._updatedDefaultPlacements.has(session.sessionId))) {
 			return false;
 		}
@@ -942,9 +1057,7 @@ export class SessionsListModelService extends Disposable implements ISessionsLis
 		}
 		const below = sorted[creatorIndex + 1];
 		const belowKey = below ? this.getSortKey(below, mode) : undefined;
-		const createdSessionKey = belowKey !== undefined && creatorKey > belowKey
-			? (creatorKey + belowKey) / 2
-			: creatorKey - 60_000;
+		const createdSessionKey = belowKey !== undefined && creatorKey > belowKey ? (creatorKey + belowKey) / 2 : creatorKey - 60_000;
 		this._sortOverrides[mode].set(session.sessionId, createdSessionKey);
 		if (mode === 'updated') {
 			this._updatedDefaultPlacements.set(session.sessionId, this.getNaturalSortKey(session, mode));
@@ -1057,10 +1170,12 @@ export class SessionsListModelService extends Disposable implements ISessionsLis
 			this.saveSet(PINNED_SESSIONS_KEY, this._pinnedSessionIds);
 			changes.push({ sessionId: session.sessionId, kind: SessionListModelChangeKind.Pinned });
 		}
-		changes.push(...this.updateAutomationListing([session], (shown, hidden, sessionId) => {
-			shown.delete(sessionId);
-			hidden.delete(sessionId);
-		}));
+		changes.push(
+			...this.updateAutomationListing([session], (shown, hidden, sessionId) => {
+				shown.delete(sessionId);
+				hidden.delete(sessionId);
+			})
+		);
 		changes.push(...this.updateCanvasListing(hidden => hidden.delete(session.sessionId)));
 		let sortChanged = false;
 		if (this._sortOverrides.created.delete(session.sessionId)) {
@@ -1131,7 +1246,12 @@ export class SessionsListModelService extends Disposable implements ISessionsLis
 		if (hidden.size === 0) {
 			this.storageService.remove(SessionsListModelService.HIDDEN_CANVAS_SESSIONS_KEY, StorageScope.PROFILE);
 		} else {
-			this.storageService.store(SessionsListModelService.HIDDEN_CANVAS_SESSIONS_KEY, JSON.stringify([...hidden]), StorageScope.PROFILE, StorageTarget.MACHINE);
+			this.storageService.store(
+				SessionsListModelService.HIDDEN_CANVAS_SESSIONS_KEY,
+				JSON.stringify([...hidden]),
+				StorageScope.PROFILE,
+				StorageTarget.MACHINE
+			);
 		}
 	}
 
@@ -1165,7 +1285,7 @@ export class SessionsListModelService extends Disposable implements ISessionsLis
 		}
 		const serialized = {
 			created: Object.fromEntries(this._sortOverrides.created),
-			updated: Object.fromEntries(this._sortOverrides.updated),
+			updated: Object.fromEntries(this._sortOverrides.updated)
 		};
 		this.storageService.store(SessionsListModelService.SORT_OVERRIDES_KEY, JSON.stringify(serialized), StorageScope.PROFILE, StorageTarget.USER);
 	}
@@ -1198,7 +1318,7 @@ export class SessionsListModelService extends Disposable implements ISessionsLis
 			SessionsListModelService.UPDATED_DEFAULT_PLACEMENTS_KEY,
 			JSON.stringify(Object.fromEntries(this._updatedDefaultPlacements)),
 			StorageScope.PROFILE,
-			StorageTarget.USER,
+			StorageTarget.USER
 		);
 	}
 }

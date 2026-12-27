@@ -8,7 +8,15 @@ import { AsyncIterableProducer, raceCancellation, raceCancellationError, RunOnce
 import { CancellationToken, CancellationTokenSource } from '../../../../../base/common/cancellation.js';
 import { Codicon } from '../../../../../base/common/codicons.js';
 import { Emitter, Event } from '../../../../../base/common/event.js';
-import { combinedDisposable, Disposable, DisposableMap, DisposableStore, IDisposable, MutableDisposable, toDisposable } from '../../../../../base/common/lifecycle.js';
+import {
+	combinedDisposable,
+	Disposable,
+	DisposableMap,
+	DisposableStore,
+	IDisposable,
+	MutableDisposable,
+	toDisposable
+} from '../../../../../base/common/lifecycle.js';
 import { ResourceMap, ResourceSet } from '../../../../../base/common/map.js';
 import { Schemas } from '../../../../../base/common/network.js';
 import * as resources from '../../../../../base/common/resources.js';
@@ -31,7 +39,39 @@ import { ExtensionsRegistry } from '../../../../services/extensions/common/exten
 import { ChatEditorInput } from '../widgetHosts/editor/chatEditorInput.js';
 import { IChatAgentAttachmentCapabilities, IChatAgentData, IChatAgentService } from '../../common/participants/chatAgents.js';
 import { ChatContextKeys } from '../../common/actions/chatContextKeys.js';
-import { ChatSessionOptionsMap, ChatSessionRefreshReason, ChatSessionStatus, ChatSessionsExtensions, IAsyncChatSessionActivationRegistry, IChatNewSessionRequest, IChatSession, IChatSessionCommitEvent, IChatSessionContentProvider, IChatSessionCustomizationItemGroup, IChatSessionCustomizationsProvider, IChatSessionForkOptions, IChatSessionHistoryItem, IChatSessionItem, IChatSessionItemArchiveProvider, IChatSessionItemArchiveState, IChatSessionItemController, IChatSessionItemsDelta, IChatSessionOptionsChangeEvent, IChatSessionProviderOptionGroup, IChatSessionProviderOptionItem, IChatSessionRequestHistoryItem, IChatSessionsExtensionPoint, IChatSessionsService, IChatInputCompletionsParams, IChatInputCompletionsResult, isSessionInProgressStatus, localChatSessionType, ReadonlyChatSessionOptionsMap, ResolvedChatSessionsExtensionPoint, SessionType } from '../../common/chatSessionsService.js';
+import {
+	ChatSessionOptionsMap,
+	ChatSessionRefreshReason,
+	ChatSessionStatus,
+	ChatSessionsExtensions,
+	IAsyncChatSessionActivationRegistry,
+	IChatNewSessionRequest,
+	IChatSession,
+	IChatSessionCommitEvent,
+	IChatSessionContentProvider,
+	IChatSessionCustomizationItemGroup,
+	IChatSessionCustomizationsProvider,
+	IChatSessionForkOptions,
+	IChatSessionHistoryItem,
+	IChatSessionItem,
+	IChatSessionItemArchiveProvider,
+	IChatSessionItemArchiveState,
+	IChatSessionItemController,
+	IChatSessionItemsDelta,
+	IChatSessionOptionsChangeEvent,
+	IChatSessionProviderOptionGroup,
+	IChatSessionProviderOptionItem,
+	IChatSessionRequestHistoryItem,
+	IChatSessionsExtensionPoint,
+	IChatSessionsService,
+	IChatInputCompletionsParams,
+	IChatInputCompletionsResult,
+	isSessionInProgressStatus,
+	localChatSessionType,
+	ReadonlyChatSessionOptionsMap,
+	ResolvedChatSessionsExtensionPoint,
+	SessionType
+} from '../../common/chatSessionsService.js';
 import { IChatSideChatOrigin, IChatSideChatSelection } from '../../common/chatSideChatService.js';
 import { ChatAgentLocation, ChatModeKind } from '../../common/constants.js';
 import { CHAT_CATEGORY } from '../actions/chatActions.js';
@@ -70,16 +110,19 @@ const extensionPoint = ExtensionsRegistry.registerExtensionPoint<IChatSessionsEx
 			properties: {
 				type: {
 					description: localize('chatSessionsExtPoint.chatSessionType', 'Unique identifier for the type of chat session.'),
-					type: 'string',
+					type: 'string'
 				},
 				name: {
-					description: localize('chatSessionsExtPoint.name', 'Name of the dynamically registered chat participant (eg: @agent). Must not contain whitespace.'),
+					description: localize(
+						'chatSessionsExtPoint.name',
+						'Name of the dynamically registered chat participant (eg: @agent). Must not contain whitespace.'
+					),
 					type: 'string',
 					pattern: '^[\\w-]+$'
 				},
 				displayName: {
 					description: localize('chatSessionsExtPoint.displayName', 'A longer name for this item which is used for display in menus.'),
-					type: 'string',
+					type: 'string'
 				},
 				description: {
 					description: localize('chatSessionsExtPoint.description', 'Description of the chat session for use in menus and tooltips.'),
@@ -90,23 +133,30 @@ const extensionPoint = ExtensionsRegistry.registerExtensionPoint<IChatSessionsEx
 					type: 'string'
 				},
 				icon: {
-					description: localize('chatSessionsExtPoint.icon', 'Icon identifier (codicon ID) for the chat session editor tab. For example, "{0}" or "{1}".', '$(github)', '$(cloud)'),
-					anyOf: [{
-						type: 'string'
-					},
-					{
-						type: 'object',
-						properties: {
-							light: {
-								description: localize('icon.light', 'Icon path when a light theme is used'),
-								type: 'string'
-							},
-							dark: {
-								description: localize('icon.dark', 'Icon path when a dark theme is used'),
-								type: 'string'
+					description: localize(
+						'chatSessionsExtPoint.icon',
+						'Icon identifier (codicon ID) for the chat session editor tab. For example, "{0}" or "{1}".',
+						'$(github)',
+						'$(cloud)'
+					),
+					anyOf: [
+						{
+							type: 'string'
+						},
+						{
+							type: 'object',
+							properties: {
+								light: {
+									description: localize('icon.light', 'Icon path when a light theme is used'),
+									type: 'string'
+								},
+								dark: {
+									description: localize('icon.dark', 'Icon path when a dark theme is used'),
+									type: 'string'
+								}
 							}
 						}
-					}]
+					]
 				},
 				order: {
 					description: localize('chatSessionsExtPoint.order', 'Order in which this item should be displayed.'),
@@ -124,11 +174,17 @@ const extensionPoint = ExtensionsRegistry.registerExtensionPoint<IChatSessionsEx
 					type: 'string'
 				},
 				welcomeMessage: {
-					description: localize('chatSessionsExtPoint.welcomeMessage', 'Message text (supports markdown) to display in the chat welcome view for this session type.'),
+					description: localize(
+						'chatSessionsExtPoint.welcomeMessage',
+						'Message text (supports markdown) to display in the chat welcome view for this session type.'
+					),
 					type: 'string'
 				},
 				welcomeTips: {
-					description: localize('chatSessionsExtPoint.welcomeTips', 'Tips text (supports markdown and theme icons) to display in the chat welcome view for this session type.'),
+					description: localize(
+						'chatSessionsExtPoint.welcomeTips',
+						'Tips text (supports markdown and theme icons) to display in the chat welcome view for this session type.'
+					),
 					type: 'string'
 				},
 				inputPlaceholder: {
@@ -141,11 +197,17 @@ const extensionPoint = ExtensionsRegistry.registerExtensionPoint<IChatSessionsEx
 					additionalProperties: false,
 					properties: {
 						supportsFileAttachments: {
-							description: localize('chatSessionsExtPoint.supportsFileAttachments', 'Whether this chat session supports attaching files or file references.'),
+							description: localize(
+								'chatSessionsExtPoint.supportsFileAttachments',
+								'Whether this chat session supports attaching files or file references.'
+							),
 							type: 'boolean'
 						},
 						supportsToolAttachments: {
-							description: localize('chatSessionsExtPoint.supportsToolAttachments', 'Whether this chat session supports attaching tools or tool references.'),
+							description: localize(
+								'chatSessionsExtPoint.supportsToolAttachments',
+								'Whether this chat session supports attaching tools or tool references.'
+							),
 							type: 'boolean'
 						},
 						supportsMCPAttachments: {
@@ -157,15 +219,24 @@ const extensionPoint = ExtensionsRegistry.registerExtensionPoint<IChatSessionsEx
 							type: 'boolean'
 						},
 						supportsSearchResultAttachments: {
-							description: localize('chatSessionsExtPoint.supportsSearchResultAttachments', 'Whether this chat session supports attaching search results.'),
+							description: localize(
+								'chatSessionsExtPoint.supportsSearchResultAttachments',
+								'Whether this chat session supports attaching search results.'
+							),
 							type: 'boolean'
 						},
 						supportsInstructionAttachments: {
-							description: localize('chatSessionsExtPoint.supportsInstructionAttachments', 'Whether this chat session supports attaching instructions.'),
+							description: localize(
+								'chatSessionsExtPoint.supportsInstructionAttachments',
+								'Whether this chat session supports attaching instructions.'
+							),
 							type: 'boolean'
 						},
 						supportsSourceControlAttachments: {
-							description: localize('chatSessionsExtPoint.supportsSourceControlAttachments', 'Whether this chat session supports attaching source control changes.'),
+							description: localize(
+								'chatSessionsExtPoint.supportsSourceControlAttachments',
+								'Whether this chat session supports attaching source control changes.'
+							),
 							type: 'boolean'
 						},
 						supportsProblemAttachments: {
@@ -187,7 +258,7 @@ const extensionPoint = ExtensionsRegistry.registerExtensionPoint<IChatSessionsEx
 					}
 				},
 				commands: {
-					markdownDescription: localize('chatCommandsDescription', "Commands available for this chat session, which the user can invoke with a `/`."),
+					markdownDescription: localize('chatCommandsDescription', 'Commands available for this chat session, which the user can invoke with a `/`.'),
 					type: 'array',
 					items: {
 						additionalProperties: false,
@@ -196,56 +267,80 @@ const extensionPoint = ExtensionsRegistry.registerExtensionPoint<IChatSessionsEx
 						required: ['name'],
 						properties: {
 							name: {
-								description: localize('chatCommand', "A short name by which this command is referred to in the UI, e.g. `fix` or `explain` for commands that fix an issue or explain code. The name should be unique among the commands provided by this participant."),
+								description: localize(
+									'chatCommand',
+									'A short name by which this command is referred to in the UI, e.g. `fix` or `explain` for commands that fix an issue or explain code. The name should be unique among the commands provided by this participant.'
+								),
 								type: 'string'
 							},
 							description: {
-								description: localize('chatCommandDescription', "A description of this command."),
+								description: localize('chatCommandDescription', 'A description of this command.'),
 								type: 'string'
 							},
 							when: {
-								description: localize('chatCommandWhen', "A condition which must be true to enable this command."),
+								description: localize('chatCommandWhen', 'A condition which must be true to enable this command.'),
 								type: 'string'
-							},
+							}
 						}
 					}
 				},
 				canDelegate: {
-					description: localize('chatSessionsExtPoint.canDelegate', 'Whether delegation is supported. Default is false. Note that enabling this is experimental and may not be respected at all times.'),
+					description: localize(
+						'chatSessionsExtPoint.canDelegate',
+						'Whether delegation is supported. Default is false. Note that enabling this is experimental and may not be respected at all times.'
+					),
 					type: 'boolean',
 					default: false
 				},
 				customAgentTarget: {
-					description: localize('chatSessionsExtPoint.customAgentTarget', 'When set, the chat session will show a filtered mode picker that prefers custom agents whose target property matches this value. Custom agents without a target property are still shown in all session types. This enables the use of standard agent/mode with contributed sessions.'),
+					description: localize(
+						'chatSessionsExtPoint.customAgentTarget',
+						'When set, the chat session will show a filtered mode picker that prefers custom agents whose target property matches this value. Custom agents without a target property are still shown in all session types. This enables the use of standard agent/mode with contributed sessions.'
+					),
 					type: 'string'
 				},
 				requiresCustomModels: {
-					description: localize('chatSessionsExtPoint.requiresCustomModels', 'When set, the chat session will show a filtered model picker that prefers custom models. This enables the use of standard model picker with contributed sessions.'),
+					description: localize(
+						'chatSessionsExtPoint.requiresCustomModels',
+						'When set, the chat session will show a filtered model picker that prefers custom models. This enables the use of standard model picker with contributed sessions.'
+					),
 					type: 'boolean',
 					default: false
 				},
 				supportsAutoModel: {
-					description: localize('chatSessionsExtPoint.supportsAutoModel', 'Whether the chat session supports the synthetic "Auto" model fallback. Defaults to false. When true and no models are available, the picker shows "Auto" instead of a "No models available" state.'),
+					description: localize(
+						'chatSessionsExtPoint.supportsAutoModel',
+						'Whether the chat session supports the synthetic "Auto" model fallback. Defaults to false. When true and no models are available, the picker shows "Auto" instead of a "No models available" state.'
+					),
 					type: 'boolean',
 					default: false
 				},
 				requiresCopilotSignIn: {
-					description: localize('chatSessionsExtPoint.requiresCopilotSignIn', 'Whether the chat session relies on a GitHub Copilot account and so cannot be used until the user signs in. Defaults to false.'),
+					description: localize(
+						'chatSessionsExtPoint.requiresCopilotSignIn',
+						'Whether the chat session relies on a GitHub Copilot account and so cannot be used until the user signs in. Defaults to false.'
+					),
 					type: 'boolean',
 					default: false
 				},
 				autoAttachReferences: {
-					description: localize('chatSessionsExtPoint.autoAttachReferences', 'Whether to automatically attach instruction files to chat requests for this session type.'),
+					description: localize(
+						'chatSessionsExtPoint.autoAttachReferences',
+						'Whether to automatically attach instruction files to chat requests for this session type.'
+					),
 					type: 'boolean',
 					default: false
 				},
 				useRequestToPopulateBuiltInPickers: {
-					description: localize('chatSessionsExtPoint.useRequestToPopulateBuiltInPickers', 'Whether to use ChatRequestTurn2 to populate built-in pickers such as the Agent and Model pickers.'),
+					description: localize(
+						'chatSessionsExtPoint.useRequestToPopulateBuiltInPickers',
+						'Whether to use ChatRequestTurn2 to populate built-in pickers such as the Agent and Model pickers.'
+					),
 					type: 'boolean',
 					default: false
 				}
 			},
-			required: ['type', 'name', 'displayName', 'description'],
+			required: ['type', 'name', 'displayName', 'description']
 		}
 	},
 	activationEventsGenerator: function* (contribs) {
@@ -256,7 +351,6 @@ const extensionPoint = ExtensionsRegistry.registerExtensionPoint<IChatSessionsEx
 });
 
 class ContributedChatSessionData extends Disposable {
-
 	private readonly _optionsCache: ChatSessionOptionsMap;
 	public getOption(optionId: string): string | IChatSessionProviderOptionItem | undefined {
 		return this._optionsCache.get(optionId);
@@ -279,9 +373,11 @@ class ContributedChatSessionData extends Disposable {
 
 		this._optionsCache = new Map(options);
 
-		this._register(this.session.onWillDispose(() => {
-			this.onWillDispose(this.resource);
-		}));
+		this._register(
+			this.session.onWillDispose(() => {
+				this.onWillDispose(this.resource);
+			})
+		);
 	}
 }
 
@@ -302,7 +398,7 @@ export class ChatSessionsService extends Disposable implements IChatSessionsServ
 		const states = providers.map(provider => provider.state.read(reader));
 		return {
 			available: providers.length > 0,
-			state: states.includes('loading') ? 'loading' : states.includes('error') ? 'error' : states.includes('idle') ? 'idle' : 'loaded',
+			state: states.includes('loading') ? 'loading' : states.includes('error') ? 'error' : states.includes('idle') ? 'idle' : 'loaded'
 		};
 	});
 
@@ -313,7 +409,10 @@ export class ChatSessionsService extends Disposable implements IChatSessionsServ
 		}
 		return toDisposable(() => {
 			provider.setRequested(false);
-			this._archiveProviders.set(this._archiveProviders.get().filter(candidate => candidate !== provider), undefined);
+			this._archiveProviders.set(
+				this._archiveProviders.get().filter(candidate => candidate !== provider),
+				undefined
+			);
 		});
 	}
 
@@ -332,10 +431,16 @@ export class ChatSessionsService extends Disposable implements IChatSessionsServ
 		});
 	}
 
-	private readonly _itemControllers = new Map</* type */ string, { readonly controller: IChatSessionItemController; readonly initialRefresh: Promise<void> }>();
+	private readonly _itemControllers = new Map<
+		/* type */ string,
+		{ readonly controller: IChatSessionItemController; readonly initialRefresh: Promise<void> }
+	>();
 	private readonly _asyncActivationRegistry = Registry.as<IAsyncChatSessionActivationRegistry>(ChatSessionsExtensions.AsyncActivation);
 
-	private readonly _contributions: Map</* type */ string, { readonly contribution: IChatSessionsExtensionPoint; readonly extension: IRelaxedExtensionDescription | undefined }> = new Map();
+	private readonly _contributions: Map<
+		/* type */ string,
+		{ readonly contribution: IChatSessionsExtensionPoint; readonly extension: IRelaxedExtensionDescription | undefined }
+	> = new Map();
 	private readonly _contributionDisposables = this._register(new DisposableMap</* type */ string>());
 
 	private readonly _contentProviders: Map</* scheme */ string, IChatSessionContentProvider> = new Map();
@@ -357,14 +462,24 @@ export class ChatSessionsService extends Disposable implements IChatSessionsServ
 	readonly onDidChangeAvailability: Event<void> = this._onDidChangeAvailability.event;
 
 	private readonly _onDidChangeInProgress = this._register(new Emitter<void>());
-	public get onDidChangeInProgress() { return this._onDidChangeInProgress.event; }
+	public get onDidChangeInProgress() {
+		return this._onDidChangeInProgress.event;
+	}
 
-	private readonly _onDidChangeContentProviderSchemes = this._register(new Emitter<{ readonly added: string[]; readonly removed: string[]; readonly changed?: readonly string[] }>());
-	public get onDidChangeContentProviderSchemes() { return this._onDidChangeContentProviderSchemes.event; }
+	private readonly _onDidChangeContentProviderSchemes = this._register(
+		new Emitter<{ readonly added: string[]; readonly removed: string[]; readonly changed?: readonly string[] }>()
+	);
+	public get onDidChangeContentProviderSchemes() {
+		return this._onDidChangeContentProviderSchemes.event;
+	}
 	private readonly _onDidChangeSessionOptions = this._register(new Emitter<IChatSessionOptionsChangeEvent>());
-	public get onDidChangeSessionOptions() { return this._onDidChangeSessionOptions.event; }
+	public get onDidChangeSessionOptions() {
+		return this._onDidChangeSessionOptions.event;
+	}
 	private readonly _onDidChangeOptionGroups = this._register(new Emitter<string>());
-	public get onDidChangeOptionGroups() { return this._onDidChangeOptionGroups.event; }
+	public get onDidChangeOptionGroups() {
+		return this._onDidChangeOptionGroups.event;
+	}
 
 	private readonly inProgressMap = new Map</* chatSessionType */ string, number>();
 	private readonly _sessionTypeOptions = new Map<string, IChatSessionProviderOptionGroup[]>();
@@ -387,68 +502,75 @@ export class ChatSessionsService extends Disposable implements IChatSessionsServ
 		@IMenuService private readonly _menuService: IMenuService,
 		@IThemeService private readonly _themeService: IThemeService,
 		@ILabelService private readonly _labelService: ILabelService,
-		@IInstantiationService private readonly _instantiationService: IInstantiationService,
+		@IInstantiationService private readonly _instantiationService: IInstantiationService
 	) {
 		super();
 
-		this._register(extensionPoint.setHandler(extensions => {
-			for (const ext of extensions) {
-				if (!isProposedApiEnabled(ext.description, 'chatSessionsProvider')) {
-					continue;
-				}
-				if (!Array.isArray(ext.value)) {
-					continue;
-				}
-				for (const contribution of ext.value) {
-					this._register(this.registerContribution(contribution, ext.description));
-				}
-			}
-		}));
-
-		// Listen for context changes and re-evaluate contributions
-		this._register(Event.filter(this._contextKeyService.onDidChangeContext, e => e.affectsSome(this._contextKeys))(() => {
-			this._evaluateAvailability();
-		}));
-
-		const builtinSessionProviders = [AgentSessionProviders.Local];
-		const contributedSessionProviders = observableFromEvent(
-			this.onDidChangeAvailability,
-			() => Array.from(this._contributions.keys()).filter(key => this._contributionDisposables.has(key)),
-		).recomputeInitiallyAndOnChange(this._store);
-
-		this._register(autorun(reader => {
-			const activatedProviders = contributedSessionProviders.read(reader);
-
-			// Register in-place actions for built-in enum providers
-			for (const provider of builtinSessionProviders) {
-				reader.store.add(registerNewSessionInPlaceAction(provider, getAgentSessionProviderName(provider)));
-			}
-
-			for (const type of activatedProviders) {
-				// TODO: Remove hardcoded providers from core
-				const knownProvider = getAgentSessionProvider(type);
-				if (knownProvider) {
-					// Well-known provider — use hardcoded name
-					const label = getAgentSessionProviderName(knownProvider);
-					reader.store.add(registerNewSessionInPlaceAction(type, label));
-				} else {
-					// Extension-contributed — use contribution metadata
-					const contrib = this._contributions.get(type);
-					if (contrib) {
-						reader.store.add(registerNewSessionInPlaceAction(type, contrib.contribution.displayName ?? contrib.contribution.name ?? type));
+		this._register(
+			extensionPoint.setHandler(extensions => {
+				for (const ext of extensions) {
+					if (!isProposedApiEnabled(ext.description, 'chatSessionsProvider')) {
+						continue;
+					}
+					if (!Array.isArray(ext.value)) {
+						continue;
+					}
+					for (const contribution of ext.value) {
+						this._register(this.registerContribution(contribution, ext.description));
 					}
 				}
-			}
-		}));
+			})
+		);
 
-		this._register(this._labelService.registerFormatter({
-			scheme: Schemas.copilotPr,
-			formatting: {
-				label: '${authority}${path}',
-				separator: sep,
-				stripPathStartingSeparator: true,
-			}
-		}));
+		// Listen for context changes and re-evaluate contributions
+		this._register(
+			Event.filter(this._contextKeyService.onDidChangeContext, e => e.affectsSome(this._contextKeys))(() => {
+				this._evaluateAvailability();
+			})
+		);
+
+		const builtinSessionProviders = [AgentSessionProviders.Local];
+		const contributedSessionProviders = observableFromEvent(this.onDidChangeAvailability, () =>
+			Array.from(this._contributions.keys()).filter(key => this._contributionDisposables.has(key))
+		).recomputeInitiallyAndOnChange(this._store);
+
+		this._register(
+			autorun(reader => {
+				const activatedProviders = contributedSessionProviders.read(reader);
+
+				// Register in-place actions for built-in enum providers
+				for (const provider of builtinSessionProviders) {
+					reader.store.add(registerNewSessionInPlaceAction(provider, getAgentSessionProviderName(provider)));
+				}
+
+				for (const type of activatedProviders) {
+					// TODO: Remove hardcoded providers from core
+					const knownProvider = getAgentSessionProvider(type);
+					if (knownProvider) {
+						// Well-known provider — use hardcoded name
+						const label = getAgentSessionProviderName(knownProvider);
+						reader.store.add(registerNewSessionInPlaceAction(type, label));
+					} else {
+						// Extension-contributed — use contribution metadata
+						const contrib = this._contributions.get(type);
+						if (contrib) {
+							reader.store.add(registerNewSessionInPlaceAction(type, contrib.contribution.displayName ?? contrib.contribution.name ?? type));
+						}
+					}
+				}
+			})
+		);
+
+		this._register(
+			this._labelService.registerFormatter({
+				scheme: Schemas.copilotPr,
+				formatting: {
+					label: '${authority}${path}',
+					separator: sep,
+					stripPathStartingSeparator: true
+				}
+			})
+		);
 	}
 
 	private reportInProgress(chatSessionType: string, count: number): void {
@@ -527,7 +649,9 @@ export class ChatSessionsService extends Disposable implements IChatSessionsServ
 			const when = contribution.when ? ContextKeyExpr.deserialize(contribution.when) : undefined;
 			contribution = { ...contribution, when: ContextKeyExpr.and(when, IsSessionsWindowContext.negate())?.serialize() };
 		}
-		this._logService.trace(`[ChatSessionsService] registerContribution called for type='${contribution.type}', canDelegate=${contribution.canDelegate}, when='${contribution.when}', extension='${ext.identifier.value}'`);
+		this._logService.trace(
+			`[ChatSessionsService] registerContribution called for type='${contribution.type}', canDelegate=${contribution.canDelegate}, when='${contribution.when}', extension='${ext.identifier.value}'`
+		);
 		if (this._contributions.has(contribution.type)) {
 			this._logService.trace(`[ChatSessionsService] registerContribution: type='${contribution.type}' already registered, skipping`);
 			return Disposable.None;
@@ -549,7 +673,9 @@ export class ChatSessionsService extends Disposable implements IChatSessionsServ
 		if (contribution.alternativeIds) {
 			for (const altId of contribution.alternativeIds) {
 				if (this._alternativeIdMap.has(altId)) {
-					this._logService.warn(`Alternative ID '${altId}' is already mapped to '${this._alternativeIdMap.get(altId)}'. Remapping to '${contribution.type}'.`);
+					this._logService.warn(
+						`Alternative ID '${altId}' is already mapped to '${this._alternativeIdMap.get(altId)}'. Remapping to '${contribution.type}'.`
+					);
 				}
 				this._alternativeIdMap.set(altId, contribution.type);
 			}
@@ -638,17 +764,13 @@ export class ChatSessionsService extends Disposable implements IChatSessionsServ
 		// where the extension's create-submenu entry isn't registered yet at
 		// enable time.
 		if (!contribution.canDelegate) {
-			disposables.add(registerNewSessionExternalAction(
-				contribution.type,
-				contribution.displayName,
-				() => this._resolveCreateSubMenuCommandId(contribution.type),
-			));
+			disposables.add(
+				registerNewSessionExternalAction(contribution.type, contribution.displayName, () => this._resolveCreateSubMenuCommandId(contribution.type))
+			);
 		}
 
 		// If provider registers anything for the create submenu, let it fully control the creation
-		const contextKeyService = this._contextKeyService.createOverlay([
-			['chatSessionType', contribution.type]
-		]);
+		const contextKeyService = this._contextKeyService.createOverlay([['chatSessionType', contribution.type]]);
 
 		const rawMenuActions = this._menuService.getMenuActions(MenuId.AgentSessionsCreateSubMenu, contextKeyService);
 		const menuActions = rawMenuActions.map(value => value[1]).flat();
@@ -659,10 +781,12 @@ export class ChatSessionsService extends Disposable implements IChatSessionsServ
 		const menuItemActions = menuActions.filter((action): action is MenuItemAction => action instanceof MenuItemAction);
 		const actionsToMirror = contribution.canDelegate ? menuItemActions : menuItemActions.slice(1);
 		for (const action of actionsToMirror) {
-			disposables.add(MenuRegistry.appendMenuItem(MenuId.ChatNewMenu, {
-				command: action.item,
-				group: '4_externally_contributed',
-			}));
+			disposables.add(
+				MenuRegistry.appendMenuItem(MenuId.ChatNewMenu, {
+					command: action.item,
+					group: '4_externally_contributed'
+				})
+			);
 		}
 		return {
 			dispose: () => disposables.dispose()
@@ -676,9 +800,7 @@ export class ChatSessionsService extends Disposable implements IChatSessionsServ
 	 * time so it is unaffected by the ordering of extension menu registration.
 	 */
 	private _resolveCreateSubMenuCommandId(type: string): string | undefined {
-		const contextKeyService = this._contextKeyService.createOverlay([
-			['chatSessionType', type]
-		]);
+		const contextKeyService = this._contextKeyService.createOverlay([['chatSessionType', type]]);
 		const rawMenuActions = this._menuService.getMenuActions(MenuId.AgentSessionsCreateSubMenu, contextKeyService);
 		const menuActions = rawMenuActions.map(value => value[1]).flat();
 		for (const action of menuActions) {
@@ -693,87 +815,108 @@ export class ChatSessionsService extends Disposable implements IChatSessionsServ
 		const isAvailableInSessionTypePicker = isAgentSessionProviderType(contribution.type);
 
 		return combinedDisposable(
-			registerAction2(class OpenChatSessionAction extends Action2 {
-				constructor() {
-					super({
-						id: `workbench.action.chat.openSessionWithPrompt.${contribution.type}`,
-						title: localize2('interactiveSession.openSessionWithPrompt', "New {0} with Prompt", contribution.displayName),
-						category: CHAT_CATEGORY,
-						icon: Codicon.plus,
-						f1: false,
-						precondition: ChatContextKeys.enabled
-					});
-				}
+			registerAction2(
+				class OpenChatSessionAction extends Action2 {
+					constructor() {
+						super({
+							id: `workbench.action.chat.openSessionWithPrompt.${contribution.type}`,
+							title: localize2('interactiveSession.openSessionWithPrompt', 'New {0} with Prompt', contribution.displayName),
+							category: CHAT_CATEGORY,
+							icon: Codicon.plus,
+							f1: false,
+							precondition: ChatContextKeys.enabled
+						});
+					}
 
-				async run(accessor: ServicesAccessor, chatOptions?: { resource: UriComponents; prompt: string; attachedContext?: IChatRequestVariableEntry[] }): Promise<void> {
-					const chatService = accessor.get(IChatService);
-					const customizationHarnessService = accessor.get(ICustomizationHarnessService);
-					const toolsService = accessor.get(ILanguageModelToolsService);
-					const { type } = contribution;
+					async run(
+						accessor: ServicesAccessor,
+						chatOptions?: { resource: UriComponents; prompt: string; attachedContext?: IChatRequestVariableEntry[] }
+					): Promise<void> {
+						const chatService = accessor.get(IChatService);
+						const customizationHarnessService = accessor.get(ICustomizationHarnessService);
+						const toolsService = accessor.get(ILanguageModelToolsService);
+						const { type } = contribution;
 
-					if (chatOptions) {
-						let attachedContext = chatOptions.attachedContext;
+						if (chatOptions) {
+							let attachedContext = chatOptions.attachedContext;
 
-						const sessionResource = URI.revive(chatOptions.resource);
-						const ref = await chatService.acquireOrLoadSession(sessionResource, ChatAgentLocation.Chat, CancellationToken.None, 'ChatSessionsContribution#sendPrompt');
-						try {
-							const promptFile = await resolvePromptSlashCommand(chatOptions.prompt, sessionResource, customizationHarnessService, toolsService);
-							if (promptFile) {
-								attachedContext = [promptFile, ...(attachedContext ?? [])];
+							const sessionResource = URI.revive(chatOptions.resource);
+							const ref = await chatService.acquireOrLoadSession(
+								sessionResource,
+								ChatAgentLocation.Chat,
+								CancellationToken.None,
+								'ChatSessionsContribution#sendPrompt'
+							);
+							try {
+								const promptFile = await resolvePromptSlashCommand(
+									chatOptions.prompt,
+									sessionResource,
+									customizationHarnessService,
+									toolsService
+								);
+								if (promptFile) {
+									attachedContext = [promptFile, ...(attachedContext ?? [])];
+								}
+
+								const result = await chatService.sendRequest(sessionResource, chatOptions.prompt, { agentIdSilent: type, attachedContext });
+								if (result.kind === 'queued') {
+									await result.deferred;
+								} else if (result.kind === 'sent') {
+									await result.data.responseCompletePromise;
+								}
+							} finally {
+								ref?.dispose();
 							}
-
-							const result = await chatService.sendRequest(sessionResource, chatOptions.prompt, { agentIdSilent: type, attachedContext });
-							if (result.kind === 'queued') {
-								await result.deferred;
-							} else if (result.kind === 'sent') {
-								await result.data.responseCompletePromise;
-							}
-						} finally {
-							ref?.dispose();
 						}
 					}
 				}
-			}),
+			),
 			// Creates a chat editor
-			registerAction2(class OpenNewChatSessionEditorAction extends Action2 {
-				constructor() {
-					super({
-						id: `workbench.action.chat.openNewSessionEditor.${contribution.type}`,
-						title: localize2('interactiveSession.openNewSessionEditor', "New {0} Session", contribution.displayName),
-						category: CHAT_CATEGORY,
-						icon: Codicon.plus,
-						f1: true,
-						precondition: ChatContextKeys.enabled,
-					});
-				}
+			registerAction2(
+				class OpenNewChatSessionEditorAction extends Action2 {
+					constructor() {
+						super({
+							id: `workbench.action.chat.openNewSessionEditor.${contribution.type}`,
+							title: localize2('interactiveSession.openNewSessionEditor', 'New {0} Session', contribution.displayName),
+							category: CHAT_CATEGORY,
+							icon: Codicon.plus,
+							f1: true,
+							precondition: ChatContextKeys.enabled
+						});
+					}
 
-				async run(accessor: ServicesAccessor, chatOptions?: NewChatSessionSendOptions): Promise<URI | undefined> {
-					const { type, displayName } = contribution;
-					return openChatSession(accessor, { type, displayName, position: ChatSessionPosition.Editor }, chatOptions);
+					async run(accessor: ServicesAccessor, chatOptions?: NewChatSessionSendOptions): Promise<URI | undefined> {
+						const { type, displayName } = contribution;
+						return openChatSession(accessor, { type, displayName, position: ChatSessionPosition.Editor }, chatOptions);
+					}
 				}
-			}),
+			),
 			// New chat in sidebar chat (+ button)
-			registerAction2(class OpenNewChatSessionSidebarAction extends Action2 {
-				constructor() {
-					super({
-						id: `workbench.action.chat.openNewSessionSidebar.${contribution.type}`,
-						title: localize2('interactiveSession.openNewSessionSidebar', "New {0} Session", contribution.displayName),
-						category: CHAT_CATEGORY,
-						icon: Codicon.plus,
-						f1: false, // Hide from Command Palette
-						precondition: ChatContextKeys.enabled,
-						menu: !isAvailableInSessionTypePicker ? {
-							id: MenuId.ChatNewMenu,
-							group: '3_new_special',
-						} : undefined,
-					});
-				}
+			registerAction2(
+				class OpenNewChatSessionSidebarAction extends Action2 {
+					constructor() {
+						super({
+							id: `workbench.action.chat.openNewSessionSidebar.${contribution.type}`,
+							title: localize2('interactiveSession.openNewSessionSidebar', 'New {0} Session', contribution.displayName),
+							category: CHAT_CATEGORY,
+							icon: Codicon.plus,
+							f1: false, // Hide from Command Palette
+							precondition: ChatContextKeys.enabled,
+							menu: !isAvailableInSessionTypePicker
+								? {
+										id: MenuId.ChatNewMenu,
+										group: '3_new_special'
+									}
+								: undefined
+						});
+					}
 
-				async run(accessor: ServicesAccessor, chatOptions?: NewChatSessionSendOptions): Promise<URI | undefined> {
-					const { type, displayName } = contribution;
-					return openChatSession(accessor, { type, displayName, position: ChatSessionPosition.Sidebar }, chatOptions);
+					async run(accessor: ServicesAccessor, chatOptions?: NewChatSessionSendOptions): Promise<URI | undefined> {
+						const { type, displayName } = contribution;
+						return openChatSession(accessor, { type, displayName, position: ChatSessionPosition.Sidebar }, chatOptions);
+					}
 				}
-			})
+			)
 		);
 	}
 
@@ -786,7 +929,9 @@ export class ChatSessionsService extends Disposable implements IChatSessionsServ
 		for (const { contribution, extension } of this._contributions.values()) {
 			const isCurrentlyRegistered = this._contributionDisposables.has(contribution.type);
 			const shouldBeRegistered = this._isContributionAvailable(contribution);
-			this._logService.trace(`[ChatSessionsService] _evaluateAvailability: type='${contribution.type}', isCurrentlyRegistered=${isCurrentlyRegistered}, shouldBeRegistered=${shouldBeRegistered}, when='${contribution.when}'`);
+			this._logService.trace(
+				`[ChatSessionsService] _evaluateAvailability: type='${contribution.type}', isCurrentlyRegistered=${isCurrentlyRegistered}, shouldBeRegistered=${shouldBeRegistered}, when='${contribution.when}'`
+			);
 			if (isCurrentlyRegistered && !shouldBeRegistered) {
 				// Disable the contribution by disposing its disposable store
 				this._contributionDisposables.deleteAndDispose(contribution.type);
@@ -877,14 +1022,14 @@ export class ChatSessionsService extends Disposable implements IChatSessionsServ
 			modes: [ChatModeKind.Agent, ChatModeKind.Ask],
 			disambiguation: [],
 			metadata: {
-				...icons,
+				...icons
 			},
 			capabilities: contribution.capabilities,
 			canAccessPreviousChatHistory: true,
 			extensionId: ext.identifier,
 			extensionVersion: ext.version,
 			extensionDisplayName: ext.displayName || ext.name,
-			extensionPublisherId: ext.publisher,
+			extensionPublisherId: ext.publisher
 		};
 
 		return this._chatAgentService.registerAgent(id, agentData);
@@ -912,11 +1057,14 @@ export class ChatSessionsService extends Disposable implements IChatSessionsServ
 	private resolveChatSessionContribution(ext: IRelaxedExtensionDescription | undefined, contribution: IChatSessionsExtensionPoint) {
 		return {
 			...contribution,
-			icon: this.resolveIconForCurrentColorTheme(this.getContributionIcon(ext, contribution)),
+			icon: this.resolveIconForCurrentColorTheme(this.getContributionIcon(ext, contribution))
 		};
 	}
 
-	private getContributionIcon(ext: IRelaxedExtensionDescription | undefined, contribution: IChatSessionsExtensionPoint): ThemeIcon | { light: URI; dark: URI } | undefined {
+	private getContributionIcon(
+		ext: IRelaxedExtensionDescription | undefined,
+		contribution: IChatSessionsExtensionPoint
+	): ThemeIcon | { light: URI; dark: URI } | undefined {
 		if (!contribution.icon) {
 			return undefined;
 		}
@@ -947,7 +1095,7 @@ export class ChatSessionsService extends Disposable implements IChatSessionsServ
 
 	registerChatSessionContribution(contribution: IChatSessionsExtensionPoint): IDisposable {
 		if (this._contributions.has(contribution.type)) {
-			return { dispose: () => { } };
+			return { dispose: () => {} };
 		}
 
 		this._contributions.set(contribution.type, { contribution, extension: undefined });
@@ -1032,7 +1180,10 @@ export class ChatSessionsService extends Disposable implements IChatSessionsServ
 					return false;
 				}
 				const activated = await raceCancellation(
-					this._instantiationService.invokeFunction(accessor => activator.waitForActivation(accessor, sessionType)), token, false);
+					this._instantiationService.invokeFunction(accessor => activator.waitForActivation(accessor, sessionType)),
+					token,
+					false
+				);
 				if (token.isCancellationRequested) {
 					return false;
 				}
@@ -1040,7 +1191,13 @@ export class ChatSessionsService extends Disposable implements IChatSessionsServ
 					const store = new DisposableStore();
 					try {
 						while (!this._contentProviders.has(sessionType)) {
-							await raceCancellation(Event.toPromise(Event.filter(this.onDidChangeContentProviderSchemes, event => event.added.includes(sessionType)), store), token);
+							await raceCancellation(
+								Event.toPromise(
+									Event.filter(this.onDidChangeContentProviderSchemes, event => event.added.includes(sessionType)),
+									store
+								),
+								token
+							);
 							if (token.isCancellationRequested) {
 								return false;
 							}
@@ -1058,7 +1215,11 @@ export class ChatSessionsService extends Disposable implements IChatSessionsServ
 		return this._contentProviders.has(sessionType);
 	}
 
-	async provideChatInputCompletions(sessionResource: URI, params: IChatInputCompletionsParams, token: CancellationToken): Promise<IChatInputCompletionsResult | undefined> {
+	async provideChatInputCompletions(
+		sessionResource: URI,
+		params: IChatInputCompletionsParams,
+		token: CancellationToken
+	): Promise<IChatInputCompletionsResult | undefined> {
 		const sessionType = getChatSessionType(sessionResource);
 		const resolvedType = this._resolveToPrimaryType(sessionType) || sessionType;
 		const provider = this._contentProviders.get(resolvedType);
@@ -1098,47 +1259,83 @@ export class ChatSessionsService extends Disposable implements IChatSessionsServ
 	}
 
 	private async tryActivateControllers(providersToResolve: readonly string[] | undefined): Promise<void> {
-		await Promise.all(this.getAllChatSessionContributions().map(async (contrib) => {
-			if (providersToResolve && !providersToResolve.includes(contrib.type)) {
-				return; // skip: not considered for resolving
-			}
-
-			if (!await this.doActivateChatSessionItemController(contrib.type)) {
-				// We requested this provider but it is not available
-				if (providersToResolve?.includes(contrib.type)) {
-					this._logService.trace(`[ChatSessionsService] No enabled provider found for chat session type ${contrib.type}`);
+		await Promise.all(
+			this.getAllChatSessionContributions().map(async contrib => {
+				if (providersToResolve && !providersToResolve.includes(contrib.type)) {
+					return; // skip: not considered for resolving
 				}
-			}
-		}));
+
+				if (!(await this.doActivateChatSessionItemController(contrib.type))) {
+					// We requested this provider but it is not available
+					if (providersToResolve?.includes(contrib.type)) {
+						this._logService.trace(`[ChatSessionsService] No enabled provider found for chat session type ${contrib.type}`);
+					}
+				}
+			})
+		);
 	}
 
-	public getChatSessionItems(providersToResolve: readonly string[] | undefined, token: CancellationToken, onError?: (error: unknown) => void): AsyncIterable<{ readonly chatSessionType: string; readonly items: readonly IChatSessionItem[] }> {
+	public getChatSessionItems(
+		providersToResolve: readonly string[] | undefined,
+		token: CancellationToken,
+		onError?: (error: unknown) => void
+	): AsyncIterable<{ readonly chatSessionType: string; readonly items: readonly IChatSessionItem[] }> {
 		return new AsyncIterableProducer(async writer => {
 			// First, make sure contributed controller are active
 			await raceCancellationError(this.tryActivateControllers(providersToResolve), token);
 
 			// Then actually resolve items for all active controllers
-			await Promise.all(Array.from(this._itemControllers, async ([chatSessionType, controllerEntry]) => {
+			await Promise.all(
+				Array.from(this._itemControllers, async ([chatSessionType, controllerEntry]) => {
+					const resolvedType = this._resolveToPrimaryType(chatSessionType) ?? chatSessionType;
+					if (providersToResolve && !providersToResolve.includes(resolvedType)) {
+						return; // skip: not considered for resolving
+					}
+
+					// Skip controllers whose contribution is gated off by its `when`
+					// clause. The item controller is registered independently of the
+					// contribution (e.g. by the extension host), so without this check
+					// its sessions would still be listed even though they can no longer
+					// be resolved/opened (which obeys the same `when` via canResolveChatSession).
+					if (!this._isContributionAvailableForType(chatSessionType)) {
+						return; // skip: contribution disabled by its `when` clause
+					}
+
+					try {
+						await raceCancellationError(controllerEntry.initialRefresh, token); // Ensure initial refresh is complete before accessing items
+
+						const providerSessions = controllerEntry.controller.items;
+						this._logService.trace(`[ChatSessionsService] Resolved ${providerSessions.length} sessions for provider ${resolvedType}`);
+						writer.emitOne({ chatSessionType: resolvedType, items: providerSessions });
+					} catch (err) {
+						if (!isCancellationError(err)) {
+							// Log error but continue with other providers
+							this._logService.error(`[ChatSessionsService] Failed to resolve sessions for provider ${resolvedType}`, err);
+						}
+						onError?.(err);
+					}
+				})
+			);
+		});
+	}
+
+	public async refreshChatSessionItems(
+		providersToResolve: readonly string[] | undefined,
+		token: CancellationToken,
+		onError?: (error: unknown) => void,
+		reason: ChatSessionRefreshReason = 'manual'
+	): Promise<void> {
+		await this.tryActivateControllers(providersToResolve);
+
+		await Promise.all(
+			Array.from(this._itemControllers).map(async ([chatSessionType, controllerEntry]) => {
 				const resolvedType = this._resolveToPrimaryType(chatSessionType) ?? chatSessionType;
 				if (providersToResolve && !providersToResolve.includes(resolvedType)) {
 					return; // skip: not considered for resolving
 				}
 
-				// Skip controllers whose contribution is gated off by its `when`
-				// clause. The item controller is registered independently of the
-				// contribution (e.g. by the extension host), so without this check
-				// its sessions would still be listed even though they can no longer
-				// be resolved/opened (which obeys the same `when` via canResolveChatSession).
-				if (!this._isContributionAvailableForType(chatSessionType)) {
-					return; // skip: contribution disabled by its `when` clause
-				}
-
 				try {
-					await raceCancellationError(controllerEntry.initialRefresh, token); // Ensure initial refresh is complete before accessing items
-
-					const providerSessions = controllerEntry.controller.items;
-					this._logService.trace(`[ChatSessionsService] Resolved ${providerSessions.length} sessions for provider ${resolvedType}`);
-					writer.emitOne({ chatSessionType: resolvedType, items: providerSessions });
+					await controllerEntry.controller.refresh(token, reason);
 				} catch (err) {
 					if (!isCancellationError(err)) {
 						// Log error but continue with other providers
@@ -1146,29 +1343,8 @@ export class ChatSessionsService extends Disposable implements IChatSessionsServ
 					}
 					onError?.(err);
 				}
-			}));
-		});
-	}
-
-	public async refreshChatSessionItems(providersToResolve: readonly string[] | undefined, token: CancellationToken, onError?: (error: unknown) => void, reason: ChatSessionRefreshReason = 'manual'): Promise<void> {
-		await this.tryActivateControllers(providersToResolve);
-
-		await Promise.all(Array.from(this._itemControllers).map(async ([chatSessionType, controllerEntry]) => {
-			const resolvedType = this._resolveToPrimaryType(chatSessionType) ?? chatSessionType;
-			if (providersToResolve && !providersToResolve.includes(resolvedType)) {
-				return; // skip: not considered for resolving
-			}
-
-			try {
-				await controllerEntry.controller.refresh(token, reason);
-			} catch (err) {
-				if (!isCancellationError(err)) {
-					// Log error but continue with other providers
-					this._logService.error(`[ChatSessionsService] Failed to resolve sessions for provider ${resolvedType}`, err);
-				}
-				onError?.(err);
-			}
-		}));
+			})
+		);
 	}
 
 	getRegisteredChatSessionItemProviders(): readonly string[] {
@@ -1187,31 +1363,35 @@ export class ChatSessionsService extends Disposable implements IChatSessionsServ
 		// re-count in-progress sessions once per interval instead of once per event.
 		const pendingUpdated = new ResourceMap<IChatSessionItem>();
 		const pendingRemoved = new ResourceSet();
-		const flushScheduler = disposables.add(new RunOnceScheduler(() => {
-			const delta: IChatSessionItemsDelta = {
-				addedOrUpdated: pendingUpdated.size ? Array.from(pendingUpdated.values()) : undefined,
-				removed: pendingRemoved.size ? Array.from(pendingRemoved) : undefined,
-			};
-			pendingUpdated.clear();
-			pendingRemoved.clear();
-			this._onDidChangeSessionItems.fire(delta);
-			this.updateInProgressStatus(chatSessionType);
-		}, ChatSessionsService.ITEM_CHANGE_DEBOUNCE_MS));
+		const flushScheduler = disposables.add(
+			new RunOnceScheduler(() => {
+				const delta: IChatSessionItemsDelta = {
+					addedOrUpdated: pendingUpdated.size ? Array.from(pendingUpdated.values()) : undefined,
+					removed: pendingRemoved.size ? Array.from(pendingRemoved) : undefined
+				};
+				pendingUpdated.clear();
+				pendingRemoved.clear();
+				this._onDidChangeSessionItems.fire(delta);
+				this.updateInProgressStatus(chatSessionType);
+			}, ChatSessionsService.ITEM_CHANGE_DEBOUNCE_MS)
+		);
 
-		disposables.add(controller.onDidChangeChatSessionItems(e => {
-			for (const sessionResource of e.removed ?? []) {
-				this._disposeSession(sessionResource);
-				pendingUpdated.delete(sessionResource);
-				pendingRemoved.add(sessionResource);
-			}
-			for (const item of e.addedOrUpdated ?? []) {
-				pendingRemoved.delete(item.resource);
-				pendingUpdated.set(item.resource, item);
-			}
-			if (!flushScheduler.isScheduled()) {
-				flushScheduler.schedule();
-			}
-		}));
+		disposables.add(
+			controller.onDidChangeChatSessionItems(e => {
+				for (const sessionResource of e.removed ?? []) {
+					this._disposeSession(sessionResource);
+					pendingUpdated.delete(sessionResource);
+					pendingRemoved.add(sessionResource);
+				}
+				for (const item of e.addedOrUpdated ?? []) {
+					pendingRemoved.delete(item.resource);
+					pendingUpdated.set(item.resource, item);
+				}
+				if (!flushScheduler.isScheduled()) {
+					flushScheduler.schedule();
+				}
+			})
+		);
 
 		return {
 			dispose: () => {
@@ -1239,8 +1419,11 @@ export class ChatSessionsService extends Disposable implements IChatSessionsServ
 		this._contentProviders.set(chatSessionType, provider);
 		const listeners = new DisposableStore();
 		if (provider.onDidChangeChatInputCompletionTriggerCharacters) {
-			listeners.add(provider.onDidChangeChatInputCompletionTriggerCharacters(() =>
-				this._onDidChangeContentProviderSchemes.fire({ added: [], removed: [], changed: [chatSessionType] })));
+			listeners.add(
+				provider.onDidChangeChatInputCompletionTriggerCharacters(() =>
+					this._onDidChangeContentProviderSchemes.fire({ added: [], removed: [], changed: [chatSessionType] })
+				)
+			);
 		}
 		this._onDidChangeContentProviderSchemes.fire({ added: [chatSessionType], removed: [] });
 
@@ -1351,7 +1534,10 @@ export class ChatSessionsService extends Disposable implements IChatSessionsServ
 		let pendingSession = this._pendingSessionResolutions.get(resourceKey);
 		// Cancelled resolutions can still own cached content until their cleanup settles.
 		while (pendingSession?.cancellationTokenSource.token.isCancellationRequested) {
-			await raceCancellationError(pendingSession.promise.then(undefined, () => undefined), token);
+			await raceCancellationError(
+				pendingSession.promise.then(undefined, () => undefined),
+				token
+			);
 			if (token.isCancellationRequested) {
 				throw new CancellationError();
 			}
@@ -1402,10 +1588,14 @@ export class ChatSessionsService extends Disposable implements IChatSessionsServ
 		});
 	}
 
-	private async _resolvePendingSession(sessionResource: URI, token: CancellationToken, providerAttempt: MutableDisposable<CancellationTokenSource>): Promise<IChatSession> {
+	private async _resolvePendingSession(
+		sessionResource: URI,
+		token: CancellationToken,
+		providerAttempt: MutableDisposable<CancellationTokenSource>
+	): Promise<IChatSession> {
 		const sessionType = getChatSessionType(sessionResource);
 		while (!token.isCancellationRequested) {
-			const attempt = providerAttempt.value = new CancellationTokenSource(token);
+			const attempt = (providerAttempt.value = new CancellationTokenSource(token));
 			try {
 				const session = await this._getOrCreateChatSession(sessionResource, attempt.token);
 				if (attempt.token.isCancellationRequested) {
@@ -1415,7 +1605,12 @@ export class ChatSessionsService extends Disposable implements IChatSessionsServ
 				return session;
 			} catch (error) {
 				const resolvedType = this._resolveToPrimaryType(sessionType) ?? sessionType;
-				if (!isCancellationError(error) || !attempt.token.isCancellationRequested || token.isCancellationRequested || !this._contentProviders.has(resolvedType)) {
+				if (
+					!isCancellationError(error) ||
+					!attempt.token.isCancellationRequested ||
+					token.isCancellationRequested ||
+					!this._contentProviders.has(resolvedType)
+				) {
 					throw error;
 				}
 			} finally {
@@ -1452,7 +1647,10 @@ export class ChatSessionsService extends Disposable implements IChatSessionsServ
 		const newSessionOptionGroups = isUntitledChatSession(sessionResource)
 			? await raceCancellationError(this.getNewChatSessionInputState(resolvedType, sessionResource), token)
 			: undefined;
-		if (isUntitledChatSession(sessionResource) && (newSessionOptionGroups || resolvedType.startsWith('agent-host-') || isRemoteAgentHostSessionType(resolvedType))) {
+		if (
+			isUntitledChatSession(sessionResource) &&
+			(newSessionOptionGroups || resolvedType.startsWith('agent-host-') || isRemoteAgentHostSessionType(resolvedType))
+		) {
 			const options: ChatSessionOptionsMap = new Map();
 			for (const group of newSessionOptionGroups ?? []) {
 				const selected = group.selected ?? group.items.find(item => item.default) ?? group.items[0];
@@ -1465,19 +1663,26 @@ export class ChatSessionsService extends Disposable implements IChatSessionsServ
 				onWillDispose: Event.None,
 				history: [],
 				options: options.size > 0 ? options : undefined,
-				dispose: () => { }
+				dispose: () => {}
 			};
 		} else {
-			this._logService.trace(`[ChatSessionsService] getOrCreateChatSession: resolving content from provider '${resolvedType}' for ${sessionResource.toString()}`);
+			this._logService.trace(
+				`[ChatSessionsService] getOrCreateChatSession: resolving content from provider '${resolvedType}' for ${sessionResource.toString()}`
+			);
 			const contentPromise = provider.provideChatSessionContent(sessionResource, token);
 			try {
 				session = await raceCancellationError(contentPromise, token);
 			} catch (error) {
 				// The provider may still return content after cancellation.
-				void contentPromise.then(session => session.dispose(), () => { });
+				void contentPromise.then(
+					session => session.dispose(),
+					() => {}
+				);
 				throw error;
 			}
-			this._logService.trace(`[ChatSessionsService] getOrCreateChatSession: provider returned ${session.history.length} history item(s) for ${sessionResource.toString()}`);
+			this._logService.trace(
+				`[ChatSessionsService] getOrCreateChatSession: provider returned ${session.history.length} history item(s) for ${sessionResource.toString()}`
+			);
 		}
 
 		if (token.isCancellationRequested) {
@@ -1725,16 +1930,23 @@ export class ChatSessionsService extends Disposable implements IChatSessionsServ
 	}
 
 	public sessionSupportsFork(sessionResource: URI): boolean {
-		const session = this._sessions.get(sessionResource)
+		const session =
+			this._sessions.get(sessionResource) ??
 			// Try to resolve in case an alias was used
-			?? this._sessions.get(this._resolveResource(sessionResource));
+			this._sessions.get(this._resolveResource(sessionResource));
 		return !!session?.session.forkSession;
 	}
 
-	public async forkChatSession(sessionResource: URI, request: IChatSessionRequestHistoryItem | undefined, token: CancellationToken, options?: IChatSessionForkOptions): Promise<IChatSessionItem> {
-		const session = this._sessions.get(sessionResource)
+	public async forkChatSession(
+		sessionResource: URI,
+		request: IChatSessionRequestHistoryItem | undefined,
+		token: CancellationToken,
+		options?: IChatSessionForkOptions
+	): Promise<IChatSessionItem> {
+		const session =
+			this._sessions.get(sessionResource) ??
 			// Try to resolve in case an alias was used
-			?? this._sessions.get(this._resolveResource(sessionResource));
+			this._sessions.get(this._resolveResource(sessionResource));
 		if (!session?.session.forkSession) {
 			throw new Error(`Session ${sessionResource.toString()} does not support forking`);
 		}
@@ -1754,19 +1966,26 @@ export class ChatSessionsService extends Disposable implements IChatSessionsServ
 		});
 	}
 
-	public async createSideChat(sessionResource: URI, turnId: string, token: CancellationToken, selection?: IChatSideChatSelection, includeSourceContext?: boolean): Promise<IChatSessionItem> {
+	public async createSideChat(
+		sessionResource: URI,
+		turnId: string,
+		token: CancellationToken,
+		selection?: IChatSideChatSelection,
+		includeSourceContext?: boolean
+	): Promise<IChatSessionItem> {
 		const session = this._sessions.get(sessionResource) ?? this._sessions.get(this._resolveResource(sessionResource));
 		if (!session?.session.createSideChat) {
 			this._logService.trace(`[ChatSessionsService] Cannot create a side chat for unsupported session '${sessionResource.toString()}'`);
-			throw new Error(localize('chatSessions.sideChatsUnsupported', "This conversation does not support side chats."));
+			throw new Error(localize('chatSessions.sideChatsUnsupported', 'This conversation does not support side chats.'));
 		}
 		return session.session.createSideChat(turnId, token, selection, includeSourceContext);
 	}
 
 	public sessionSupportsRename(sessionResource: URI): boolean {
-		const session = this._sessions.get(sessionResource)
+		const session =
+			this._sessions.get(sessionResource) ??
 			// Try to resolve in case an alias was used
-			?? this._sessions.get(this._resolveResource(sessionResource));
+			this._sessions.get(this._resolveResource(sessionResource));
 		return !!session?.session.renameSession;
 	}
 
@@ -1788,60 +2007,66 @@ export class ChatSessionsService extends Disposable implements IChatSessionsServ
 registerSingleton(IChatSessionsService, ChatSessionsService, InstantiationType.Delayed);
 
 function registerNewSessionInPlaceAction(type: string, displayName: string): IDisposable {
-	return registerAction2(class NewChatSessionInPlaceAction extends Action2 {
-		constructor() {
-			super({
-				id: `workbench.action.chat.openNewChatSessionInPlace.${type}`,
-				title: localize2('interactiveSession.openNewChatSessionInPlace', "New {0} Session", displayName),
-				category: CHAT_CATEGORY,
-				f1: false,
-				precondition: ChatContextKeys.enabled,
-			});
-		}
-
-		// Expected args: [chatSessionPosition: 'sidebar' | 'editor']
-		async run(accessor: ServicesAccessor, ...args: unknown[]): Promise<void> {
-			if (args.length === 0) {
-				throw new BugIndicatingError('Expected chat session position argument');
+	return registerAction2(
+		class NewChatSessionInPlaceAction extends Action2 {
+			constructor() {
+				super({
+					id: `workbench.action.chat.openNewChatSessionInPlace.${type}`,
+					title: localize2('interactiveSession.openNewChatSessionInPlace', 'New {0} Session', displayName),
+					category: CHAT_CATEGORY,
+					f1: false,
+					precondition: ChatContextKeys.enabled
+				});
 			}
 
-			const chatSessionPosition = args[0];
-			if (chatSessionPosition !== ChatSessionPosition.Sidebar && chatSessionPosition !== ChatSessionPosition.Editor) {
-				throw new BugIndicatingError(`Invalid chat session position argument: ${chatSessionPosition}`);
-			}
+			// Expected args: [chatSessionPosition: 'sidebar' | 'editor']
+			async run(accessor: ServicesAccessor, ...args: unknown[]): Promise<void> {
+				if (args.length === 0) {
+					throw new BugIndicatingError('Expected chat session position argument');
+				}
 
-			// Resolve the editor to replace up front from the currently active
-			// chat editor, so the replacement targets that specific tab rather
-			// than whatever becomes active during the async open.
-			const activeEditor = accessor.get(IEditorGroupsService).activeGroup.activeEditor;
-			const replaceEditorForResource = activeEditor instanceof ChatEditorInput ? activeEditor.sessionResource : undefined;
-			await openChatSession(accessor, { type: type, displayName: localize('chat', "Chat"), position: chatSessionPosition, replaceEditorForResource });
+				const chatSessionPosition = args[0];
+				if (chatSessionPosition !== ChatSessionPosition.Sidebar && chatSessionPosition !== ChatSessionPosition.Editor) {
+					throw new BugIndicatingError(`Invalid chat session position argument: ${chatSessionPosition}`);
+				}
+
+				// Resolve the editor to replace up front from the currently active
+				// chat editor, so the replacement targets that specific tab rather
+				// than whatever becomes active during the async open.
+				const activeEditor = accessor.get(IEditorGroupsService).activeGroup.activeEditor;
+				const replaceEditorForResource = activeEditor instanceof ChatEditorInput ? activeEditor.sessionResource : undefined;
+				await openChatSession(accessor, { type: type, displayName: localize('chat', 'Chat'), position: chatSessionPosition, replaceEditorForResource });
+			}
 		}
-	});
+	);
 }
 
 function registerNewSessionExternalAction(type: string, displayName: string, resolveCommandId: () => string | undefined): IDisposable {
-	return registerAction2(class NewChatSessionExternalAction extends Action2 {
-		constructor() {
-			super({
-				id: `workbench.action.chat.openNewChatSessionExternal.${type}`,
-				title: localize2('interactiveSession.openNewChatSessionExternal', "New {0} Session", displayName),
-				category: CHAT_CATEGORY,
-				f1: false,
-				precondition: ChatContextKeys.enabled,
-			});
-		}
-		async run(accessor: ServicesAccessor): Promise<void> {
-			const commandService = accessor.get(ICommandService);
-			const logService = accessor.get(ILogService);
-			const commandId = resolveCommandId();
-			if (!commandId) {
-				logService.warn(`[ChatSessionsService] No create command contributed to '${MenuId.AgentSessionsCreateSubMenu.id}' for chat session type '${type}'; cannot open a new session.`);
-				return;
+	return registerAction2(
+		class NewChatSessionExternalAction extends Action2 {
+			constructor() {
+				super({
+					id: `workbench.action.chat.openNewChatSessionExternal.${type}`,
+					title: localize2('interactiveSession.openNewChatSessionExternal', 'New {0} Session', displayName),
+					category: CHAT_CATEGORY,
+					f1: false,
+					precondition: ChatContextKeys.enabled
+				});
 			}
-			await commandService.executeCommand(commandId);
+			async run(accessor: ServicesAccessor): Promise<void> {
+				const commandService = accessor.get(ICommandService);
+				const logService = accessor.get(ILogService);
+				const commandId = resolveCommandId();
+				if (!commandId) {
+					logService.warn(
+						`[ChatSessionsService] No create command contributed to '${MenuId.AgentSessionsCreateSubMenu.id}' for chat session type '${type}'; cannot open a new session.`
+					);
+					return;
+				}
+				await commandService.executeCommand(commandId);
+			}
 		}
-	});
+	);
 }
 
 export enum ChatSessionPosition {
@@ -1879,7 +2104,11 @@ export type NewChatSessionOpenOptions = {
 	readonly beforeOpen?: () => void;
 };
 
-export async function openChatSession(accessor: ServicesAccessor, openOptions: NewChatSessionOpenOptions, chatSendOptions?: NewChatSessionSendOptions): Promise<URI | undefined> {
+export async function openChatSession(
+	accessor: ServicesAccessor,
+	openOptions: NewChatSessionOpenOptions,
+	chatSendOptions?: NewChatSessionSendOptions
+): Promise<URI | undefined> {
 	return (await openChatSessionAndSend(accessor, openOptions, chatSendOptions))?.resource;
 }
 
@@ -1893,7 +2122,11 @@ export type NewChatSessionSendOutcome = 'none' | 'sent' | 'queued' | 'rejected' 
  * Like {@link openChatSession}, but also reports whether the initial request was sent, since the
  * session stays open (and its resource is returned) when that request is rejected or fails.
  */
-export async function openChatSessionAndSend(accessor: ServicesAccessor, openOptions: NewChatSessionOpenOptions, chatSendOptions?: NewChatSessionSendOptions): Promise<{ readonly resource: URI; readonly sendOutcome: NewChatSessionSendOutcome } | undefined> {
+export async function openChatSessionAndSend(
+	accessor: ServicesAccessor,
+	openOptions: NewChatSessionOpenOptions,
+	chatSendOptions?: NewChatSessionSendOptions
+): Promise<{ readonly resource: URI; readonly sendOutcome: NewChatSessionSendOutcome } | undefined> {
 	const chatService = accessor.get(IChatService);
 	const chatSessionService = accessor.get(IChatSessionsService);
 	const logService = accessor.get(ILogService);
@@ -1906,8 +2139,10 @@ export async function openChatSessionAndSend(accessor: ServicesAccessor, openOpt
 	const chatViewHostService = accessor.get(IChatViewHostService);
 	const notificationService = accessor.get(INotificationService);
 
-	const position = openOptions.position === ChatSessionPosition.Sidebar && chatViewHostService.newChatsOpenInEditor.get()
-		? ChatSessionPosition.Editor : openOptions.position;
+	const position =
+		openOptions.position === ChatSessionPosition.Sidebar && chatViewHostService.newChatsOpenInEditor.get()
+			? ChatSessionPosition.Editor
+			: openOptions.position;
 	const sessionResource = openOptions.sessionResource ?? getResourceForNewChatSession({ ...openOptions, position });
 	let openedSessionResource = sessionResource;
 	let sendOutcome: NewChatSessionSendOutcome = 'none';
@@ -1933,7 +2168,7 @@ export async function openChatSessionAndSend(accessor: ServicesAccessor, openOpt
 				hostSessionStart = await chatViewHostService.startSession(sessionResource, {
 					local: openOptions.type === AgentSessionProviders.Local,
 					importingConversation: !!chatSendOptions?.importConversation,
-					beforeOpen: openOptions.beforeOpen,
+					beforeOpen: openOptions.beforeOpen
 				});
 				break;
 			}
@@ -1944,7 +2179,7 @@ export async function openChatSessionAndSend(accessor: ServicesAccessor, openOpt
 					sessionTypeSelectionReason: 'explicitOverride',
 					...(openOptions.type === AgentSessionProviders.Local ? { explicitSessionType: localChatSessionType } : {}),
 					title: {
-						fallback: localize('chatEditorContributionName', "{0}", openOptions.displayName),
+						fallback: localize('chatEditorContributionName', '{0}', openOptions.displayName)
 					}
 				};
 				if (openOptions.replaceEditorForResource) {
@@ -1974,7 +2209,8 @@ export async function openChatSessionAndSend(accessor: ServicesAccessor, openOpt
 				}
 				break;
 			}
-			default: assertNever(position, `Unknown chat session position: ${position}`);
+			default:
+				assertNever(position, `Unknown chat session position: ${position}`);
 		}
 	} catch (e) {
 		activeClientService?.clearSessionTools(sessionResource);
@@ -2015,13 +2251,17 @@ export async function openChatSessionAndSend(accessor: ServicesAccessor, openOpt
 						for (const group of editorGroupService.groups) {
 							const editor = group.editors.find(e => e instanceof ChatEditorInput && resources.isEqual(e.sessionResource, sessionResource));
 							if (editor) {
-								await editorService.replaceEditors([{ editor, replacement: { resource: newSessionResource, options: { override: ChatEditorInput.EditorID, pinned: true } } }], group);
+								await editorService.replaceEditors(
+									[{ editor, replacement: { resource: newSessionResource, options: { override: ChatEditorInput.EditorID, pinned: true } } }],
+									group
+								);
 								break;
 							}
 						}
 						break;
 					}
-					default: assertNever(position, `Unknown chat session position: ${position}`);
+					default:
+						assertNever(position, `Unknown chat session position: ${position}`);
 				}
 			}
 			if (result.kind === 'rejected') {
@@ -2052,9 +2292,11 @@ export async function openChatSessionAndSend(accessor: ServicesAccessor, openOpt
 					if (chatSendOptions.attachedContext?.length) {
 						composer.attachmentModel.addContext(...chatSendOptions.attachedContext);
 					}
-					notificationService.warn(localize('chatSessions.requestRestored', "The request could not be sent. It was restored in a new session so you can send it again."));
+					notificationService.warn(
+						localize('chatSessions.requestRestored', 'The request could not be sent. It was restored in a new session so you can send it again.')
+					);
 				} else {
-					notificationService.error(localize('chatSessions.requestNotSent', "The request could not be sent."));
+					notificationService.error(localize('chatSessions.requestNotSent', 'The request could not be sent.'));
 				}
 			}
 		} finally {
@@ -2075,7 +2317,9 @@ export async function openChatSessionAndSend(accessor: ServicesAccessor, openOpt
  *   — e.g. from JSON deserialization across process boundaries where a Map
  *   loses its prototype.
  */
-function normalizeSessionOptions(options: ReadonlyChatSessionOptionsMap | ReadonlyArray<{ optionId: string; value: string | IChatSessionProviderOptionItem }>): ReadonlyChatSessionOptionsMap {
+function normalizeSessionOptions(
+	options: ReadonlyChatSessionOptionsMap | ReadonlyArray<{ optionId: string; value: string | IChatSessionProviderOptionItem }>
+): ReadonlyChatSessionOptionsMap {
 	if (options instanceof Map) {
 		return options;
 	}
@@ -2089,7 +2333,12 @@ function normalizeSessionOptions(options: ReadonlyChatSessionOptionsMap | Readon
 /**
  * Returns the variable entry for a slash command if the prompt starts with a slash command that can be resolved to a prompt file, otherwise returns undefined.
  */
-async function resolvePromptSlashCommand(prompt: string, sessionResource: URI, customizationHarnessService: ICustomizationHarnessService, toolsService: ILanguageModelToolsService): Promise<IChatRequestVariableEntry | undefined> {
+async function resolvePromptSlashCommand(
+	prompt: string,
+	sessionResource: URI,
+	customizationHarnessService: ICustomizationHarnessService,
+	toolsService: ILanguageModelToolsService
+): Promise<IChatRequestVariableEntry | undefined> {
 	const slashMatch = prompt.match(slashReg);
 	// starts with a slash command, add the corresponding prompt file to the context if it exists
 	if (slashMatch) {
@@ -2098,7 +2347,9 @@ async function resolvePromptSlashCommand(prompt: string, sessionResource: URI, c
 		const parseResult = slashCommand?.parsedPromptFile;
 		if (parseResult) {
 			// add the prompt file to the context
-			const refs = parseResult.body?.variableReferences.map(({ name, offset, fullLength }) => ({ name, range: new OffsetRange(offset, offset + fullLength) })) ?? [];
+			const refs =
+				parseResult.body?.variableReferences.map(({ name, offset, fullLength }) => ({ name, range: new OffsetRange(offset, offset + fullLength) })) ??
+				[];
 			const toolReferences = toolsService.toToolReferences(refs);
 			return toPromptFileVariableEntry(parseResult.uri, PromptFileVariableKind.PromptFile, undefined, true, toolReferences);
 		}
@@ -2111,7 +2362,7 @@ export function getResourceForNewChatSession(options: NewChatSessionOpenOptions)
 	if (isRemoteSession) {
 		return URI.from({
 			scheme: options.type,
-			path: `/untitled-${generateUuid()}`,
+			path: `/untitled-${generateUuid()}`
 		});
 	}
 

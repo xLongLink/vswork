@@ -7,7 +7,14 @@ import assert from 'assert';
 import { URI } from '../../../../../base/common/uri.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
 import { IChatDebugModelTurnEvent } from '../../common/chatDebugService.js';
-import { agentKey, alignSignatureChunks, computeAgentCounts, defaultAgentSelection, ISignatureSegment, resolveFilteredSelectionIndex } from '../../browser/chatDebug/chatDebugCacheExplorerView.js';
+import {
+	agentKey,
+	alignSignatureChunks,
+	computeAgentCounts,
+	defaultAgentSelection,
+	ISignatureSegment,
+	resolveFilteredSelectionIndex
+} from '../../browser/chatDebug/chatDebugCacheExplorerView.js';
 
 function turn(requestName?: string): IChatDebugModelTurnEvent {
 	return { kind: 'modelTurn', sessionResource: URI.parse('vscode-chat://session/1'), created: new Date(0), requestName };
@@ -24,7 +31,7 @@ function turnNoId(opts: { created?: number; parentEventId?: string; requestName?
 		created: new Date(opts.created ?? 0),
 		parentEventId: opts.parentEventId,
 		requestName: opts.requestName,
-		model: opts.model,
+		model: opts.model
 	};
 }
 
@@ -38,7 +45,7 @@ suite('chatDebugCacheExplorerView agent filter', () => {
 	test('agentKey trims and falls back for missing names', () => {
 		assert.deepStrictEqual(
 			[agentKey(turn('panel/editAgent')), agentKey(turn('  backgroundTodoAgent  ')), agentKey(turn(undefined)), agentKey(turn('   '))],
-			['panel/editAgent', 'backgroundTodoAgent', '(unnamed)', '(unnamed)'],
+			['panel/editAgent', 'backgroundTodoAgent', '(unnamed)', '(unnamed)']
 		);
 	});
 
@@ -48,13 +55,16 @@ suite('chatDebugCacheExplorerView agent filter', () => {
 			turn('backgroundTodoAgent'),
 			turn('panel/editAgent'),
 			turn('title'),
-			turn('panel/editAgent'),
+			turn('panel/editAgent')
 		]);
-		assert.deepStrictEqual([...counts], [
-			['panel/editAgent', 3],
-			['backgroundTodoAgent', 1],
-			['title', 1],
-		]);
+		assert.deepStrictEqual(
+			[...counts],
+			[
+				['panel/editAgent', 3],
+				['backgroundTodoAgent', 1],
+				['title', 1]
+			]
+		);
 	});
 
 	test('defaultAgentSelection focuses the edit agent when present, else all agents', () => {
@@ -62,7 +72,7 @@ suite('chatDebugCacheExplorerView agent filter', () => {
 		const withoutEditAgent = computeAgentCounts([turn('backgroundTodoAgent'), turn('title')]);
 		assert.deepStrictEqual(
 			[[...defaultAgentSelection(withEditAgent)], [...defaultAgentSelection(withoutEditAgent)]],
-			[['panel/editAgent'], ['backgroundTodoAgent', 'title']],
+			[['panel/editAgent'], ['backgroundTodoAgent', 'title']]
 		);
 	});
 
@@ -93,7 +103,7 @@ suite('chatDebugCacheExplorerView agent filter', () => {
 			// (the second pass) rather than falling through to the default.
 			const filtered = [
 				turnNoId({ created: 10, parentEventId: 'p0', requestName: 'panel/editAgent', model: 'gpt' }),
-				turnNoId({ created: 20, parentEventId: 'p1', requestName: 'panel/editAgent', model: 'gpt' }),
+				turnNoId({ created: 20, parentEventId: 'p1', requestName: 'panel/editAgent', model: 'gpt' })
 			];
 			const sameAsIndex1 = turnNoId({ created: 20, parentEventId: 'p1', requestName: 'panel/editAgent', model: 'gpt' });
 			assert.strictEqual(resolveFilteredSelectionIndex(filtered, sameAsIndex1), 1);
@@ -114,7 +124,15 @@ suite('chatDebugCacheExplorerView agent filter', () => {
 			// Composite matching requires both sides to lack an id. A surviving
 			// turn that shares the composite fields but carries an id must not
 			// fuzzy-match the id-less stored turn; fall back to most recent.
-			const withId: IChatDebugModelTurnEvent = { kind: 'modelTurn', id: 'x', sessionResource: URI.parse('vscode-chat://session/1'), created: new Date(20), parentEventId: 'p1', requestName: 'panel/editAgent', model: 'gpt' };
+			const withId: IChatDebugModelTurnEvent = {
+				kind: 'modelTurn',
+				id: 'x',
+				sessionResource: URI.parse('vscode-chat://session/1'),
+				created: new Date(20),
+				parentEventId: 'p1',
+				requestName: 'panel/editAgent',
+				model: 'gpt'
+			};
 			const filtered = [withId, turnNoId({ created: 99, parentEventId: 'pZ', requestName: 'title' })];
 			const storedNoId = turnNoId({ created: 20, parentEventId: 'p1', requestName: 'panel/editAgent', model: 'gpt' });
 			assert.strictEqual(resolveFilteredSelectionIndex(filtered, storedNoId), 1);
@@ -123,7 +141,7 @@ suite('chatDebugCacheExplorerView agent filter', () => {
 		test('falls back to the most recent turn when a turn without an id is filtered out', () => {
 			const filtered = [
 				turnNoId({ created: 10, parentEventId: 'p0', requestName: 'panel/editAgent' }),
-				turnNoId({ created: 20, parentEventId: 'p1', requestName: 'panel/editAgent' }),
+				turnNoId({ created: 20, parentEventId: 'p1', requestName: 'panel/editAgent' })
 			];
 			const filteredOut = turnNoId({ created: 5, parentEventId: 'pX', requestName: 'backgroundTodoAgent' });
 			assert.strictEqual(resolveFilteredSelectionIndex(filtered, filteredOut), 1);
@@ -145,7 +163,7 @@ suite('chatDebugCacheExplorerView agent filter', () => {
 			assert.deepStrictEqual(alignSignatureChunks(a, b), [
 				{ role: 'system', label: 'system', aChars: 100, bChars: 100, drift: false },
 				{ role: 'tools', label: 'tools', aChars: 200, bChars: 250, drift: true },
-				{ role: 'user', label: 'user', aChars: 50, bChars: 60, drift: false },
+				{ role: 'user', label: 'user', aChars: 50, bChars: 60, drift: false }
 			]);
 		});
 
@@ -158,7 +176,7 @@ suite('chatDebugCacheExplorerView agent filter', () => {
 			assert.deepStrictEqual(alignSignatureChunks(a, b), [
 				{ role: 'system', label: 'system', aChars: 100, bChars: 100, drift: false },
 				{ role: 'tools', label: 'tools', aChars: 200, bChars: undefined, drift: true },
-				{ role: 'user', label: 'user', aChars: 50, bChars: 50, drift: false },
+				{ role: 'user', label: 'user', aChars: 50, bChars: 50, drift: false }
 			]);
 		});
 
@@ -167,7 +185,7 @@ suite('chatDebugCacheExplorerView agent filter', () => {
 			const b = [seg('user', 10, false, false, 'user'), seg('assistant', 30, false, true, 'assistant')];
 			assert.deepStrictEqual(alignSignatureChunks(a, b), [
 				{ role: 'user', label: 'user', aChars: 10, bChars: 10, drift: false },
-				{ role: 'assistant', label: 'assistant', aChars: undefined, bChars: 30, drift: true },
+				{ role: 'assistant', label: 'assistant', aChars: undefined, bChars: 30, drift: true }
 			]);
 		});
 	});

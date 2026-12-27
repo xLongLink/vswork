@@ -41,7 +41,10 @@ export function getEndPositionsAfterApplying(edits: readonly TextReplacement[]):
 }
 
 export function getModifiedRangesAfterApplying(edits: readonly TextReplacement[]): Range[] {
-	const sortPerm = Permutation.createSortPermutation(edits, compareBy(e => e.range, Range.compareRangesUsingStarts));
+	const sortPerm = Permutation.createSortPermutation(
+		edits,
+		compareBy(e => e.range, Range.compareRangesUsingStarts)
+	);
 	const edit = new TextEdit(sortPerm.apply(edits));
 	const sortedNewRanges = edit.getNewRanges();
 	return sortPerm.inverse().apply(sortedNewRanges);
@@ -59,31 +62,30 @@ export function convertItemsToStableObservables<T>(items: IObservable<readonly T
 	const result = observableValue<IObservable<T>[]>('result', []);
 	const innerObservables: ISettableObservable<T>[] = [];
 
-	store.add(autorun(reader => {
-		const itemsValue = items.read(reader);
+	store.add(
+		autorun(reader => {
+			const itemsValue = items.read(reader);
 
-		transaction(tx => {
-			if (itemsValue.length !== innerObservables.length) {
-				innerObservables.length = itemsValue.length;
-				for (let i = 0; i < innerObservables.length; i++) {
-					if (!innerObservables[i]) {
-						innerObservables[i] = observableValue<T>('item', itemsValue[i]);
+			transaction(tx => {
+				if (itemsValue.length !== innerObservables.length) {
+					innerObservables.length = itemsValue.length;
+					for (let i = 0; i < innerObservables.length; i++) {
+						if (!innerObservables[i]) {
+							innerObservables[i] = observableValue<T>('item', itemsValue[i]);
+						}
 					}
+					result.set([...innerObservables], tx);
 				}
-				result.set([...innerObservables], tx);
-			}
-			innerObservables.forEach((o, i) => o.set(itemsValue[i], tx));
-		});
-	}));
+				innerObservables.forEach((o, i) => o.set(itemsValue[i], tx));
+			});
+		})
+	);
 
 	return result;
 }
 
 export class ObservableContextKeyService {
-	constructor(
-		private readonly _contextKeyService: IContextKeyService,
-	) {
-	}
+	constructor(private readonly _contextKeyService: IContextKeyService) {}
 
 	bind<T extends ContextKeyValue>(key: RawContextKey<T>, obs: IObservable<T>): IDisposable;
 	bind<T extends ContextKeyValue>(key: RawContextKey<T>, fn: (reader: IReader) => T): IDisposable;
@@ -96,13 +98,17 @@ export function wait(ms: number, cancellationToken?: CancellationToken): Promise
 	return new Promise(resolve => {
 		let d: IDisposable | undefined = undefined;
 		const handle = setTimeout(() => {
-			if (d) { d.dispose(); }
+			if (d) {
+				d.dispose();
+			}
 			resolve();
 		}, ms);
 		if (cancellationToken) {
 			d = cancellationToken.onCancellationRequested(() => {
 				clearTimeout(handle);
-				if (d) { d.dispose(); }
+				if (d) {
+					d.dispose();
+				}
 				resolve();
 			});
 		}
@@ -114,7 +120,10 @@ export class ErrorResult<T = void> {
 		return new ErrorResult(undefined, message);
 	}
 
-	constructor(public readonly error: T, public readonly message: string | undefined = undefined) { }
+	constructor(
+		public readonly error: T,
+		public readonly message: string | undefined = undefined
+	) {}
 
 	public static is<TOther>(obj: TOther | ErrorResult): obj is ErrorResult {
 		return obj instanceof ErrorResult;

@@ -12,12 +12,7 @@ import { FilePermission } from '../../../platform/files/common/files.js';
 import { isLinux } from '../../../base/common/platform.js';
 
 export class ExtHostDiskFileSystemProvider {
-
-	constructor(
-		@IExtHostConsumerFileSystem extHostConsumerFileSystem: IExtHostConsumerFileSystem,
-		@ILogService logService: ILogService
-	) {
-
+	constructor(@IExtHostConsumerFileSystem extHostConsumerFileSystem: IExtHostConsumerFileSystem, @ILogService logService: ILogService) {
 		// Register disk file system provider so that certain
 		// file operations can execute fast within the extension
 		// host without roundtripping.
@@ -26,7 +21,6 @@ export class ExtHostDiskFileSystemProvider {
 }
 
 class DiskFileSystemProviderAdapter implements vscode.FileSystemProvider {
-
 	private readonly impl: DiskFileSystemProvider;
 
 	constructor(logService: ILogService) {
@@ -75,6 +69,10 @@ class DiskFileSystemProviderAdapter implements vscode.FileSystemProvider {
 
 	// --- Not Implemented ---
 
-	get onDidChangeFile(): never { throw new Error('Method not implemented.'); }
-	watch(uri: vscode.Uri, options: { readonly recursive: boolean; readonly excludes: readonly string[] }): vscode.Disposable { throw new Error('Method not implemented.'); }
+	get onDidChangeFile(): never {
+		throw new Error('Method not implemented.');
+	}
+	watch(uri: vscode.Uri, options: { readonly recursive: boolean; readonly excludes: readonly string[] }): vscode.Disposable {
+		throw new Error('Method not implemented.');
+	}
 }

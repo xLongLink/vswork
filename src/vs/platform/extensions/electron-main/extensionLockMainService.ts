@@ -18,7 +18,6 @@ export const IExtensionLockMainService = createDecorator<IExtensionLockMainServi
  * that makes it.
  */
 export interface IExtensionLockMainService {
-
 	readonly _serviceBrand: undefined;
 
 	acquire(windowId: number, requestId: string, extensionId: string): Promise<void>;
@@ -31,7 +30,6 @@ export interface IExtensionLockMainService {
  * make an extension's lock exclusive across windows and take it back from a window that is gone.
  */
 export class ExtensionLockMainService extends Disposable implements IExtensionLockMainService {
-
 	declare readonly _serviceBrand: undefined;
 
 	private readonly queue = this._register(new ExtensionLockQueue());
@@ -40,7 +38,7 @@ export class ExtensionLockMainService extends Disposable implements IExtensionLo
 	constructor(
 		@IWindowsMainService windowsMainService: IWindowsMainService,
 		@ILifecycleMainService lifecycleMainService: ILifecycleMainService,
-		@ILogService private readonly logService: ILogService,
+		@ILogService private readonly logService: ILogService
 	) {
 		super();
 

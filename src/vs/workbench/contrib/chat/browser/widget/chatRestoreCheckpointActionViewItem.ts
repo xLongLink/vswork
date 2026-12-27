@@ -26,7 +26,6 @@ import { IThemeService } from '../../../../../platform/theme/common/themeService
  * sessions) where the modal removal-confirmation dialog does not apply.
  */
 export class ChatRestoreCheckpointActionViewItem extends MenuEntryActionViewItem {
-
 	private _confirming = false;
 	private _cancelButton: HTMLElement | undefined;
 	private readonly _confirmDisposables = this._register(new DisposableStore());
@@ -42,7 +41,7 @@ export class ChatRestoreCheckpointActionViewItem extends MenuEntryActionViewItem
 		@IContextKeyService contextKeyService: IContextKeyService,
 		@IThemeService themeService: IThemeService,
 		@IContextMenuService contextMenuService: IContextMenuService,
-		@IAccessibilityService accessibilityService: IAccessibilityService,
+		@IAccessibilityService accessibilityService: IAccessibilityService
 	) {
 		super(action, options, keybindingService, notificationService, contextKeyService, themeService, contextMenuService, accessibilityService);
 	}
@@ -51,7 +50,7 @@ export class ChatRestoreCheckpointActionViewItem extends MenuEntryActionViewItem
 		super.render(container);
 		container.classList.add('chat-restore-checkpoint-item');
 
-		const cancelButton = this._cancelButton = dom.append(container, dom.$('a.action-label.chat-restore-checkpoint-cancel'));
+		const cancelButton = (this._cancelButton = dom.append(container, dom.$('a.action-label.chat-restore-checkpoint-cancel')));
 		cancelButton.setAttribute('role', 'button');
 		// Keep the cancel affordance out of the tab order so it does not break
 		// the ActionBar roving-tabindex pattern; keyboard users can use Escape to
@@ -60,35 +59,39 @@ export class ChatRestoreCheckpointActionViewItem extends MenuEntryActionViewItem
 		dom.reset(cancelButton, ...renderLabelWithIcons(`$(close-compact)`));
 		cancelButton.title = this._cancelLabel;
 		cancelButton.setAttribute('aria-label', this._cancelLabel);
-		this._register(dom.addDisposableListener(cancelButton, dom.EventType.CLICK, e => {
-			dom.EventHelper.stop(e, true);
-			this._setConfirming(false);
-			// The cancel button is hidden once confirmation is dismissed, so move
-			// focus back to the main action label to avoid losing keyboard focus.
-			this.label?.focus();
-		}));
+		this._register(
+			dom.addDisposableListener(cancelButton, dom.EventType.CLICK, e => {
+				dom.EventHelper.stop(e, true);
+				this._setConfirming(false);
+				// The cancel button is hidden once confirmation is dismissed, so move
+				// focus back to the main action label to avoid losing keyboard focus.
+				this.label?.focus();
+			})
+		);
 
 		// The action bar runs the action directly on keyboard trigger (Enter /
 		// Space) via its own keydown/keyup handling, bypassing onClick. Intercept
 		// it here so keyboard activation respects the inline confirmation state
 		// just like a mouse click does.
-		this._register(dom.addDisposableListener(container, dom.EventType.KEY_DOWN, e => {
-			const event = new StandardKeyboardEvent(e);
-			if (!event.equals(KeyCode.Enter) && !event.equals(KeyCode.Space)) {
-				return;
-			}
-			if (this._confirming) {
-				dom.EventHelper.stop(e, true);
-				this._setConfirming(false);
-				void super.onClick(new MouseEvent('click'));
-				return;
-			}
-			if (this._needsConfirmation(this._context)) {
-				dom.EventHelper.stop(e, true);
-				this._setConfirming(true);
-			}
-			// Otherwise fall through so the action bar runs the restore as usual.
-		}));
+		this._register(
+			dom.addDisposableListener(container, dom.EventType.KEY_DOWN, e => {
+				const event = new StandardKeyboardEvent(e);
+				if (!event.equals(KeyCode.Enter) && !event.equals(KeyCode.Space)) {
+					return;
+				}
+				if (this._confirming) {
+					dom.EventHelper.stop(e, true);
+					this._setConfirming(false);
+					void super.onClick(new MouseEvent('click'));
+					return;
+				}
+				if (this._needsConfirmation(this._context)) {
+					dom.EventHelper.stop(e, true);
+					this._setConfirming(true);
+				}
+				// Otherwise fall through so the action bar runs the restore as usual.
+			})
+		);
 
 		this._updateConfirmUI();
 	}
@@ -119,20 +122,24 @@ export class ChatRestoreCheckpointActionViewItem extends MenuEntryActionViewItem
 		if (value && this.element) {
 			// Revert to the default state when focus leaves the button or
 			// when the user presses Escape.
-			this._confirmDisposables.add(dom.addDisposableListener(this.element, dom.EventType.FOCUS_OUT, e => {
-				const next = e.relatedTarget as HTMLElement | null;
-				if (!next || !this.element?.contains(next)) {
-					this._setConfirming(false);
-				}
-			}));
-			this._confirmDisposables.add(dom.addDisposableListener(this.element, dom.EventType.KEY_DOWN, e => {
-				const event = new StandardKeyboardEvent(e);
-				if (event.equals(KeyCode.Escape)) {
-					dom.EventHelper.stop(e, true);
-					this._setConfirming(false);
-					this.label?.focus();
-				}
-			}));
+			this._confirmDisposables.add(
+				dom.addDisposableListener(this.element, dom.EventType.FOCUS_OUT, e => {
+					const next = e.relatedTarget as HTMLElement | null;
+					if (!next || !this.element?.contains(next)) {
+						this._setConfirming(false);
+					}
+				})
+			);
+			this._confirmDisposables.add(
+				dom.addDisposableListener(this.element, dom.EventType.KEY_DOWN, e => {
+					const event = new StandardKeyboardEvent(e);
+					if (event.equals(KeyCode.Escape)) {
+						dom.EventHelper.stop(e, true);
+						this._setConfirming(false);
+						this.label?.focus();
+					}
+				})
+			);
 		}
 
 		this._updateConfirmUI();
@@ -147,7 +154,7 @@ export class ChatRestoreCheckpointActionViewItem extends MenuEntryActionViewItem
 
 	protected override updateLabel(): void {
 		if (this._confirming && this.label) {
-			dom.reset(this.label, ...renderLabelWithIcons(`${localize('chat.restoreCheckpoint.confirm', "Discard Edits")}`));
+			dom.reset(this.label, ...renderLabelWithIcons(`${localize('chat.restoreCheckpoint.confirm', 'Discard Edits')}`));
 			return;
 		}
 		super.updateLabel();

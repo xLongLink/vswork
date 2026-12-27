@@ -83,19 +83,12 @@ export class NotebookFindFilters extends Disposable {
 		}
 	}
 
-
 	private readonly _initialMarkupInput: boolean;
 	private readonly _initialMarkupPreview: boolean;
 	private readonly _initialCodeInput: boolean;
 	private readonly _initialCodeOutput: boolean;
 
-	constructor(
-		markupInput: boolean,
-		markupPreview: boolean,
-		codeInput: boolean,
-		codeOutput: boolean,
-		findScope: INotebookFindScope
-	) {
+	constructor(markupInput: boolean, markupPreview: boolean, codeInput: boolean, codeOutput: boolean, findScope: INotebookFindScope) {
 		super();
 
 		this._markupInput = markupInput;
@@ -113,10 +106,10 @@ export class NotebookFindFilters extends Disposable {
 	isModified(): boolean {
 		// do not include findInSelection or either selectedRanges in the check. This will incorrectly mark the filter icon as modified
 		return (
-			this._markupInput !== this._initialMarkupInput
-			|| this._markupPreview !== this._initialMarkupPreview
-			|| this._codeInput !== this._initialCodeInput
-			|| this._codeOutput !== this._initialCodeOutput
+			this._markupInput !== this._initialMarkupInput ||
+			this._markupPreview !== this._initialMarkupPreview ||
+			this._codeInput !== this._initialCodeInput ||
+			this._codeOutput !== this._initialCodeOutput
 		);
 	}
 

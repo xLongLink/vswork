@@ -4,7 +4,18 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { ChatEntitlement } from '../../../services/chat/common/chatEntitlementService.js';
-import { AiTool, AiToolConfidence, AiToolSignal, AiToolWorkflow, allAiTools, CopilotPlan, IAiToolAssessment, IAiToolSignalScore, IAiToolUsageObservations, IAiToolUsageProfile } from './aiToolUsage.js';
+import {
+	AiTool,
+	AiToolConfidence,
+	AiToolSignal,
+	AiToolWorkflow,
+	allAiTools,
+	CopilotPlan,
+	IAiToolAssessment,
+	IAiToolSignalScore,
+	IAiToolUsageObservations,
+	IAiToolUsageProfile
+} from './aiToolUsage.js';
 
 interface ISignalWeight {
 	/** Points for the first occurrence. */
@@ -30,7 +41,7 @@ const signalWeights: { readonly [S in AiToolSignal]: ISignalWeight } = {
 	[AiToolSignal.Branch]: { base: 20, perExtra: 0, max: 20 },
 	[AiToolSignal.PersonalConfig]: { base: 20, perExtra: 0, max: 20 },
 	[AiToolSignal.Extension]: { base: 15, perExtra: 0, max: 15 },
-	[AiToolSignal.ProjectConfig]: { base: 5, perExtra: 0, max: 5 },
+	[AiToolSignal.ProjectConfig]: { base: 5, perExtra: 0, max: 5 }
 };
 
 /** A tool counts as used from this score on. */
@@ -74,11 +85,18 @@ function assessTool(tool: AiTool, observations: IAiToolUsageObservations): IAiTo
 		return undefined;
 	}
 	signals.sort((a, b) => b.points - a.points || b.strength - a.strength);
-	const score = Math.min(100, signals.reduce((sum, s) => sum + s.points, 0));
+	const score = Math.min(
+		100,
+		signals.reduce((sum, s) => sum + s.points, 0)
+	);
 	return { tool, score, confidence: getConfidence(score), signals };
 }
 
-function getWorkflow(observations: IAiToolUsageObservations): { workflow: AiToolWorkflow; externalSharePercent: number | undefined; inEditorAiSharePercent: number | undefined } {
+function getWorkflow(observations: IAiToolUsageObservations): {
+	workflow: AiToolWorkflow;
+	externalSharePercent: number | undefined;
+	inEditorAiSharePercent: number | undefined;
+} {
 	const { user, ai, external } = observations.authoredCharacters;
 	const total = user + ai + external;
 	if (total < MIN_AUTHORED_CHARACTERS) {
@@ -124,23 +142,34 @@ export function classifyAiToolUsage(observations: IAiToolUsageObservations, copi
 		...getWorkflow(observations),
 		externalChangeBursts: observations.externalChangeBursts,
 		diffViews: observations.diffViews,
-		copilotPlan,
+		copilotPlan
 	};
 }
 
 export function toCopilotPlan(entitlement: ChatEntitlement): CopilotPlan {
 	switch (entitlement) {
-		case ChatEntitlement.Unknown: return 'signedOut';
-		case ChatEntitlement.Unresolved: return 'unresolved';
-		case ChatEntitlement.Available: return 'notSignedUp';
-		case ChatEntitlement.Unavailable: return 'unavailable';
-		case ChatEntitlement.Free: return 'free';
-		case ChatEntitlement.EDU: return 'edu';
-		case ChatEntitlement.Pro: return 'pro';
-		case ChatEntitlement.ProPlus: return 'proPlus';
-		case ChatEntitlement.Max: return 'max';
-		case ChatEntitlement.Business: return 'business';
-		case ChatEntitlement.Enterprise: return 'enterprise';
+		case ChatEntitlement.Unknown:
+			return 'signedOut';
+		case ChatEntitlement.Unresolved:
+			return 'unresolved';
+		case ChatEntitlement.Available:
+			return 'notSignedUp';
+		case ChatEntitlement.Unavailable:
+			return 'unavailable';
+		case ChatEntitlement.Free:
+			return 'free';
+		case ChatEntitlement.EDU:
+			return 'edu';
+		case ChatEntitlement.Pro:
+			return 'pro';
+		case ChatEntitlement.ProPlus:
+			return 'proPlus';
+		case ChatEntitlement.Max:
+			return 'max';
+		case ChatEntitlement.Business:
+			return 'business';
+		case ChatEntitlement.Enterprise:
+			return 'enterprise';
 	}
 }
 
@@ -200,28 +229,103 @@ export type AiToolUsageTelemetryEvent = {
 	copilotExternalSessions7d: number;
 };
 
-type ToolScoreClassification = { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Evidence score (0-100) that the user works with this AI coding tool.' };
-type ToolSignalsClassification = { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Comma-separated signal identifiers with their capped strength, strongest first, for example "terminal=3,commitAttribution=2". Identifiers come from a fixed list.' };
-type SessionsCreatedClassification = { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of this tool\'s agent sessions known to the local agent host that were created in the last 7 days.' };
-type SessionsActive1dClassification = { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of this tool\'s agent sessions known to the local agent host with activity in the last day.' };
-type SessionsActive7dClassification = { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of this tool\'s agent sessions known to the local agent host with activity in the last 7 days.' };
-type ExternalSessionsClassification = { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of this tool\'s agent sessions with activity in the last 7 days that were started outside VS Code and not continued in VS Code.' };
+type ToolScoreClassification = {
+	classification: 'SystemMetaData';
+	purpose: 'FeatureInsight';
+	isMeasurement: true;
+	comment: 'Evidence score (0-100) that the user works with this AI coding tool.';
+};
+type ToolSignalsClassification = {
+	classification: 'SystemMetaData';
+	purpose: 'FeatureInsight';
+	comment: 'Comma-separated signal identifiers with their capped strength, strongest first, for example "terminal=3,commitAttribution=2". Identifiers come from a fixed list.';
+};
+type SessionsCreatedClassification = {
+	classification: 'SystemMetaData';
+	purpose: 'FeatureInsight';
+	isMeasurement: true;
+	comment: `Number of this tool's agent sessions known to the local agent host that were created in the last 7 days.`;
+};
+type SessionsActive1dClassification = {
+	classification: 'SystemMetaData';
+	purpose: 'FeatureInsight';
+	isMeasurement: true;
+	comment: `Number of this tool's agent sessions known to the local agent host with activity in the last day.`;
+};
+type SessionsActive7dClassification = {
+	classification: 'SystemMetaData';
+	purpose: 'FeatureInsight';
+	isMeasurement: true;
+	comment: `Number of this tool's agent sessions known to the local agent host with activity in the last 7 days.`;
+};
+type ExternalSessionsClassification = {
+	classification: 'SystemMetaData';
+	purpose: 'FeatureInsight';
+	isMeasurement: true;
+	comment: `Number of this tool's agent sessions with activity in the last 7 days that were started outside VS Code and not continued in VS Code.`;
+};
 
 export type AiToolUsageTelemetryClassification = {
 	owner: 'benibenj';
 	comment: 'Daily summary of which AI coding tools the user works with, inferred from signals on this machine, and which signals led to that. Sent at most once a day. Contains only fixed identifiers and counts: no paths, names, branch names, commit text or environment values.';
 
-	schemaVersion: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Version of the scoring and field definitions.' };
-	periodHours: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Hours covered by this report, since the previous report or since observation started.' };
-	primaryTool: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The AI coding tool with the most evidence (claudeCode, codex, copilot, gemini, cursor, aider), or none.' };
+	schemaVersion: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Version of the scoring and field definitions.';
+	};
+	periodHours: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Hours covered by this report, since the previous report or since observation started.';
+	};
+	primaryTool: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'The AI coding tool with the most evidence (claudeCode, codex, copilot, gemini, cursor, aider), or none.';
+	};
 	confidence: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Confidence in the primary tool: none, low, medium or high.' };
-	detectedTools: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Comma-separated tools that reached the detection threshold, highest score first.' };
-	workflow: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Where code comes from: externalAgent (written outside VS Code, reviewed in it), inEditorAi, manual, mixed or unknown.' };
-	externalSharePercent: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Percentage of retained edited characters that changed outside VS Code, or -1 without enough edits.' };
-	inEditorAiSharePercent: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Percentage of retained edited characters that AI wrote inside VS Code, or -1 without enough edits.' };
-	externalChangeBursts: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of bursts of tracked workspace files changing outside VS Code, excluding branch switches and VS Code chat requests.' };
-	diffViews: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of different diffs and multi-file diffs the user viewed. Viewing the same diff again counts only a day after it was counted.' };
-	copilotPlan: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The GitHub Copilot plan of the signed-in user, or their sign-in state.' };
+	detectedTools: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Comma-separated tools that reached the detection threshold, highest score first.';
+	};
+	workflow: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Where code comes from: externalAgent (written outside VS Code, reviewed in it), inEditorAi, manual, mixed or unknown.';
+	};
+	externalSharePercent: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Percentage of retained edited characters that changed outside VS Code, or -1 without enough edits.';
+	};
+	inEditorAiSharePercent: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Percentage of retained edited characters that AI wrote inside VS Code, or -1 without enough edits.';
+	};
+	externalChangeBursts: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Number of bursts of tracked workspace files changing outside VS Code, excluding branch switches and VS Code chat requests.';
+	};
+	diffViews: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Number of different diffs and multi-file diffs the user viewed. Viewing the same diff again counts only a day after it was counted.';
+	};
+	copilotPlan: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'The GitHub Copilot plan of the signed-in user, or their sign-in state.';
+	};
 
 	claudeCodeScore: ToolScoreClassification;
 	claudeCodeSignals: ToolSignalsClassification;
@@ -255,7 +359,7 @@ export function toAiToolUsageTelemetryEvent(profile: IAiToolUsageProfile): AiToo
 		const assessment = profile.tools.find(a => a.tool === t);
 		return {
 			score: assessment?.score ?? 0,
-			signals: assessment?.signals.map(s => `${s.signal}=${cap(s.strength)}`).join(',') ?? '',
+			signals: assessment?.signals.map(s => `${s.signal}=${cap(s.strength)}`).join(',') ?? ''
 		};
 	};
 	const sessions = (t: AiTool) => {
@@ -264,17 +368,27 @@ export function toAiToolUsageTelemetryEvent(profile: IAiToolUsageProfile): AiToo
 			created7d: cap(activity?.created7d ?? 0),
 			active1d: cap(activity?.active1d ?? 0),
 			active7d: cap(activity?.active7d ?? 0),
-			external7d: cap(activity?.external7d ?? 0),
+			external7d: cap(activity?.external7d ?? 0)
 		};
 	};
-	const claudeCode = tool(AiTool.ClaudeCode), codex = tool(AiTool.Codex), copilot = tool(AiTool.Copilot), gemini = tool(AiTool.Gemini), cursor = tool(AiTool.Cursor), aider = tool(AiTool.Aider);
-	const claudeCodeSessions = sessions(AiTool.ClaudeCode), codexSessions = sessions(AiTool.Codex), copilotSessions = sessions(AiTool.Copilot);
+	const claudeCode = tool(AiTool.ClaudeCode),
+		codex = tool(AiTool.Codex),
+		copilot = tool(AiTool.Copilot),
+		gemini = tool(AiTool.Gemini),
+		cursor = tool(AiTool.Cursor),
+		aider = tool(AiTool.Aider);
+	const claudeCodeSessions = sessions(AiTool.ClaudeCode),
+		codexSessions = sessions(AiTool.Codex),
+		copilotSessions = sessions(AiTool.Copilot);
 	return {
 		schemaVersion: AI_TOOL_USAGE_SCHEMA_VERSION,
 		periodHours: profile.periodHours,
 		primaryTool: profile.primaryTool ?? 'none',
 		confidence: profile.confidence,
-		detectedTools: profile.tools.filter(a => a.score >= AI_TOOL_DETECTION_THRESHOLD).map(a => a.tool).join(','),
+		detectedTools: profile.tools
+			.filter(a => a.score >= AI_TOOL_DETECTION_THRESHOLD)
+			.map(a => a.tool)
+			.join(','),
 		workflow: profile.workflow,
 		externalSharePercent: profile.externalSharePercent ?? -1,
 		inEditorAiSharePercent: profile.inEditorAiSharePercent ?? -1,
@@ -306,7 +420,7 @@ export function toAiToolUsageTelemetryEvent(profile: IAiToolUsageProfile): AiToo
 		copilotSessionsCreated7d: copilotSessions.created7d,
 		copilotSessionsActive1d: copilotSessions.active1d,
 		copilotSessionsActive7d: copilotSessions.active7d,
-		copilotExternalSessions7d: copilotSessions.external7d,
+		copilotExternalSessions7d: copilotSessions.external7d
 	};
 }
 

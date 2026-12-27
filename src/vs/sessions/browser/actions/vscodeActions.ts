@@ -35,13 +35,22 @@ export class OpenInVSCodeAction extends Action2 {
 			id: OpenInVSCodeAction.ID,
 			title: localize2('openInVSCode', 'Open in Editor'),
 			icon: Codicon.vscodeInsiders,
-			precondition: ContextKeyExpr.and(ContextKeyExpr.or(IsAuxiliaryWindowContext.toNegated(), LayoutModeContext)!, SessionsWelcomeVisibleContext.toNegated()),
-			menu: [{
-				id: AgentsWindowMenus.TitleBarCenterRight,
-				group: 'navigation',
-				order: 7,
-				when: ContextKeyExpr.and(ContextKeyExpr.or(IsAuxiliaryWindowContext.toNegated(), LayoutModeContext)!, SessionsWelcomeVisibleContext.toNegated(), IsPhoneLayoutContext.negate()),
-			}]
+			precondition: ContextKeyExpr.and(
+				ContextKeyExpr.or(IsAuxiliaryWindowContext.toNegated(), LayoutModeContext)!,
+				SessionsWelcomeVisibleContext.toNegated()
+			),
+			menu: [
+				{
+					id: AgentsWindowMenus.TitleBarCenterRight,
+					group: 'navigation',
+					order: 7,
+					when: ContextKeyExpr.and(
+						ContextKeyExpr.or(IsAuxiliaryWindowContext.toNegated(), LayoutModeContext)!,
+						SessionsWelcomeVisibleContext.toNegated(),
+						IsPhoneLayoutContext.negate()
+					)
+				}
+			]
 		});
 	}
 
@@ -51,13 +60,14 @@ export class OpenInVSCodeAction extends Action2 {
 
 		const openerService = accessor.get(IOpenerService);
 		const productService = accessor.get(IProductService);
-		const scheme = productService.quality === 'stable'
-			? 'vscode'
-			: productService.quality === 'exploration'
-				? 'vscode-exploration'
-				: productService.quality === 'insider'
-					? 'vscode-insiders'
-					: productService.urlProtocol;
+		const scheme =
+			productService.quality === 'stable'
+				? 'vscode'
+				: productService.quality === 'exploration'
+					? 'vscode-exploration'
+					: productService.quality === 'insider'
+						? 'vscode-insiders'
+						: productService.urlProtocol;
 
 		const params = new URLSearchParams();
 		params.set('windowId', '_blank');
@@ -85,26 +95,32 @@ export class OpenInVSCodeAction extends Action2 {
 		const folderUri = rawFolderUri.scheme === AGENT_HOST_SCHEME ? fromAgentHostUri(rawFolderUri) : rawFolderUri;
 		params.set('session', (context?.chat.resource ?? activeSession.resource).toString());
 
-		await openerService.open(URI.from({
-			scheme,
-			authority: Schemas.file,
-			path: folderUri.path,
-			query: params.toString(),
-		}), { openExternal: true });
+		await openerService.open(
+			URI.from({
+				scheme,
+				authority: Schemas.file,
+				path: folderUri.path,
+				query: params.toString()
+			}),
+			{ openExternal: true }
+		);
 	}
 }
 
 export class OpenInVSCodeWidgetContribution extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.openInVSCode.widget';
 
-	constructor(
-		@IActionViewItemService actionViewItemService: IActionViewItemService,
-		@IInstantiationService instantiationService: IInstantiationService,
-	) {
+	constructor(@IActionViewItemService actionViewItemService: IActionViewItemService, @IInstantiationService instantiationService: IInstantiationService) {
 		super();
-		this._register(actionViewItemService.register(AgentsWindowMenus.TitleBarCenterRight, OpenInVSCodeAction.ID, (action, options) => {
-			return instantiationService.createInstance(OpenInVSCodeTitleBarWidget, action, options, OpenInVSCodeAction.ID);
-		}, undefined));
+		this._register(
+			actionViewItemService.register(
+				AgentsWindowMenus.TitleBarCenterRight,
+				OpenInVSCodeAction.ID,
+				(action, options) => {
+					return instantiationService.createInstance(OpenInVSCodeTitleBarWidget, action, options, OpenInVSCodeAction.ID);
+				},
+				undefined
+			)
+		);
 	}
 }

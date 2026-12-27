@@ -9,8 +9,18 @@ import { Disposable, DisposableStore, MutableDisposable, toDisposable, type IDis
 import { Schemas } from '../../../../../base/common/network.js';
 import { IClipboardService } from '../../../../../platform/clipboard/common/clipboardService.js';
 import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
-import { IDetachedTerminalInstance, ITerminalConfigurationService, ITerminalContribution, ITerminalInstance, type IXtermTerminal } from '../../../terminal/browser/terminal.js';
-import { registerTerminalContribution, type IDetachedCompatibleTerminalContributionContext, type ITerminalContributionContext } from '../../../terminal/browser/terminalExtensions.js';
+import {
+	IDetachedTerminalInstance,
+	ITerminalConfigurationService,
+	ITerminalContribution,
+	ITerminalInstance,
+	type IXtermTerminal
+} from '../../../terminal/browser/terminal.js';
+import {
+	registerTerminalContribution,
+	type IDetachedCompatibleTerminalContributionContext,
+	type ITerminalContributionContext
+} from '../../../terminal/browser/terminalExtensions.js';
 import { shouldPasteTerminalText } from './terminalClipboard.js';
 import { Emitter } from '../../../../../base/common/event.js';
 import { BrowserFeatures } from '../../../../../base/browser/canIUse.js';
@@ -38,7 +48,7 @@ export class TerminalClipboardContribution extends Disposable implements ITermin
 		return instance.getContribution<TerminalClipboardContribution>(TerminalClipboardContribution.ID);
 	}
 
-	private _xterm: IXtermTerminal & { raw: RawXtermTerminal } | undefined;
+	private _xterm: (IXtermTerminal & { raw: RawXtermTerminal }) | undefined;
 
 	private _overrideCopySelection: boolean | undefined = undefined;
 	private readonly _middleClickRelease = this._register(new MutableDisposable<DisposableStore>());
@@ -54,7 +64,7 @@ export class TerminalClipboardContribution extends Disposable implements ITermin
 		@IConfigurationService private readonly _configurationService: IConfigurationService,
 		@IInstantiationService private readonly _instantiationService: IInstantiationService,
 		@INotificationService private readonly _notificationService: INotificationService,
-		@ITerminalConfigurationService private readonly _terminalConfigurationService: ITerminalConfigurationService,
+		@ITerminalConfigurationService private readonly _terminalConfigurationService: ITerminalConfigurationService
 	) {
 		super();
 	}
@@ -63,33 +73,49 @@ export class TerminalClipboardContribution extends Disposable implements ITermin
 		this._xterm = xterm;
 		// TODO: This should be a different event on xterm, copying html should not share the requesting run command event
 		this._register(xterm.onDidRequestCopyAsHtml(e => this.copySelection(true, e.command)));
-		this._register(xterm.raw.onSelectionChange(async () => {
-			if (this._configurationService.getValue(TerminalSettingId.CopyOnSelection)) {
-				if (this._overrideCopySelection === false) {
-					return;
+		this._register(
+			xterm.raw.onSelectionChange(async () => {
+				if (this._configurationService.getValue(TerminalSettingId.CopyOnSelection)) {
+					if (this._overrideCopySelection === false) {
+						return;
+					}
+					if (this._ctx.instance.hasSelection()) {
+						await this.copySelection();
+					}
 				}
-				if (this._ctx.instance.hasSelection()) {
-					await this.copySelection();
-				}
-			}
-		}));
+			})
+		);
 	}
 
 	private _suppressMiddleClickPaste(event: MouseEvent): void {
 		const targetWindow = getWindow(event);
-		const listeners = this._middleClickRelease.value = new DisposableStore();
-		listeners.add(addDisposableListener(targetWindow, EventType.MOUSE_UP, release => {
-			if (release.button === 1) {
-				release.preventDefault();
-				this._middleClickRelease.clear();
-			}
-		}, true));
+		const listeners = (this._middleClickRelease.value = new DisposableStore());
+		listeners.add(
+			addDisposableListener(
+				targetWindow,
+				EventType.MOUSE_UP,
+				release => {
+					if (release.button === 1) {
+						release.preventDefault();
+						this._middleClickRelease.clear();
+					}
+				},
+				true
+			)
+		);
 		// A release outside the window must not suppress a later, unrelated selection paste.
-		listeners.add(addDisposableListener(targetWindow, EventType.MOUSE_DOWN, press => {
-			if (press.button === 1) {
-				this._middleClickRelease.clear();
-			}
-		}, true));
+		listeners.add(
+			addDisposableListener(
+				targetWindow,
+				EventType.MOUSE_DOWN,
+				press => {
+					if (press.button === 1) {
+						this._middleClickRelease.clear();
+					}
+				},
+				true
+			)
+		);
 		listeners.add(addDisposableListener(targetWindow, EventType.BLUR, () => this._middleClickRelease.clear()));
 	}
 
@@ -127,7 +153,11 @@ export class TerminalClipboardContribution extends Disposable implements ITermin
 		}
 
 		let currentText = value;
-		const shouldPasteText = await this._instantiationService.invokeFunction(shouldPasteTerminalText, currentText, this._xterm?.raw.modes.bracketedPasteMode);
+		const shouldPasteText = await this._instantiationService.invokeFunction(
+			shouldPasteTerminalText,
+			currentText,
+			this._xterm?.raw.modes.bracketedPasteMode
+		);
 		if (!shouldPasteText) {
 			return;
 		}
@@ -145,12 +175,17 @@ export class TerminalClipboardContribution extends Disposable implements ITermin
 
 	async handleMouseEvent(event: MouseEvent): Promise<{ handled: boolean } | void> {
 		switch (event.button) {
-			case 1: { // Middle click
+			case 1: {
+				// Middle click
 				const pasteClipboard = this._terminalConfigurationService.config.middleClickBehavior === 'paste';
 				if (isLinux) {
 					const raw = this._xterm?.raw;
-					const reportMouse = raw && raw.modes.mouseTrackingMode !== 'none' && isHTMLElement(event.target) && raw.element?.contains(event.target)
-						&& (raw.options.mouseEventsRequireAlt ? event.altKey : !event.shiftKey);
+					const reportMouse =
+						raw &&
+						raw.modes.mouseTrackingMode !== 'none' &&
+						isHTMLElement(event.target) &&
+						raw.element?.contains(event.target) &&
+						(raw.options.mouseEventsRequireAlt ? event.altKey : !event.shiftKey);
 					if (pasteClipboard || reportMouse) {
 						// xterm routes on press; Chromium pastes PRIMARY on release, possibly with different modifiers.
 						this._suppressMiddleClickPaste(event);
@@ -162,7 +197,8 @@ export class TerminalClipboardContribution extends Disposable implements ITermin
 				}
 				break;
 			}
-			case 2: { // Right click
+			case 2: {
+				// Right click
 				// Ignore shift click as it forces the context menu
 				if (event.shiftKey) {
 					return;
@@ -178,7 +214,9 @@ export class TerminalClipboardContribution extends Disposable implements ITermin
 					if (BrowserFeatures.clipboard.readText) {
 						this.paste();
 					} else {
-						this._notificationService.info(`This browser doesn't support the clipboard.readText API needed to trigger a paste, try ${isMacintosh ? '⌘' : 'Ctrl'}+V instead.`);
+						this._notificationService.info(
+							`This browser doesn't support the clipboard.readText API needed to trigger a paste, try ${isMacintosh ? '⌘' : 'Ctrl'}+V instead.`
+						);
 					}
 				}
 				// Clear selection after all click event bubbling is finished on Mac to prevent
@@ -202,7 +240,7 @@ export class TerminalClipboardContribution extends Disposable implements ITermin
 			throw new Error('Cannot set a copy on selection override multiple times');
 		}
 		this._overrideCopySelection = value;
-		return toDisposable(() => this._overrideCopySelection = undefined);
+		return toDisposable(() => (this._overrideCopySelection = undefined));
 	}
 }
 
@@ -216,7 +254,7 @@ const terminalAvailableWhenClause = ContextKeyExpr.or(TerminalContextKeys.proces
 
 registerActiveInstanceAction({
 	id: TerminalCommandId.CopyLastCommand,
-	title: localize2('workbench.action.terminal.copyLastCommand', "Copy Last Command"),
+	title: localize2('workbench.action.terminal.copyLastCommand', 'Copy Last Command'),
 	precondition: terminalAvailableWhenClause,
 	run: async (instance, c, accessor) => {
 		const clipboardService = accessor.get(IClipboardService);
@@ -234,7 +272,7 @@ registerActiveInstanceAction({
 
 registerActiveInstanceAction({
 	id: TerminalCommandId.CopyLastCommandOutput,
-	title: localize2('workbench.action.terminal.copyLastCommandOutput', "Copy Last Command Output"),
+	title: localize2('workbench.action.terminal.copyLastCommandOutput', 'Copy Last Command Output'),
 	precondition: terminalAvailableWhenClause,
 	run: async (instance, c, accessor) => {
 		const clipboardService = accessor.get(IClipboardService);
@@ -255,7 +293,7 @@ registerActiveInstanceAction({
 
 registerActiveInstanceAction({
 	id: TerminalCommandId.CopyLastCommandAndLastCommandOutput,
-	title: localize2('workbench.action.terminal.copyLastCommandAndOutput', "Copy Last Command and Output"),
+	title: localize2('workbench.action.terminal.copyLastCommandAndOutput', 'Copy Last Command and Output'),
 	precondition: terminalAvailableWhenClause,
 	run: async (instance, c, accessor) => {
 		const clipboardService = accessor.get(IClipboardService);
@@ -280,32 +318,42 @@ if (BrowserFeatures.clipboard.writeText) {
 		id: TerminalCommandId.CopySelection,
 		title: localize2('workbench.action.terminal.copySelection', 'Copy Selection'),
 		// TODO: Why is copy still showing up when text isn't selected?
-		precondition: ContextKeyExpr.or(TerminalContextKeys.textSelectedInFocused, ContextKeyExpr.and(terminalAvailableWhenClause, TerminalContextKeys.textSelected)),
-		keybinding: [{
-			primary: KeyMod.CtrlCmd | KeyMod.Shift | KeyCode.KeyC,
-			mac: { primary: KeyMod.CtrlCmd | KeyCode.KeyC },
-			weight: KeybindingWeight.WorkbenchContrib,
-			when: ContextKeyExpr.or(
-				ContextKeyExpr.and(TerminalContextKeys.textSelected, TerminalContextKeys.focus),
-				TerminalContextKeys.textSelectedInFocused,
-			)
-		}],
-		run: (activeInstance) => activeInstance.copySelection()
+		precondition: ContextKeyExpr.or(
+			TerminalContextKeys.textSelectedInFocused,
+			ContextKeyExpr.and(terminalAvailableWhenClause, TerminalContextKeys.textSelected)
+		),
+		keybinding: [
+			{
+				primary: KeyMod.CtrlCmd | KeyMod.Shift | KeyCode.KeyC,
+				mac: { primary: KeyMod.CtrlCmd | KeyCode.KeyC },
+				weight: KeybindingWeight.WorkbenchContrib,
+				when: ContextKeyExpr.or(
+					ContextKeyExpr.and(TerminalContextKeys.textSelected, TerminalContextKeys.focus),
+					TerminalContextKeys.textSelectedInFocused
+				)
+			}
+		],
+		run: activeInstance => activeInstance.copySelection()
 	});
 
 	registerActiveXtermAction({
 		id: TerminalCommandId.CopyAndClearSelection,
 		title: localize2('workbench.action.terminal.copyAndClearSelection', 'Copy and Clear Selection'),
-		precondition: ContextKeyExpr.or(TerminalContextKeys.textSelectedInFocused, ContextKeyExpr.and(terminalAvailableWhenClause, TerminalContextKeys.textSelected)),
-		keybinding: [{
-			win: { primary: KeyMod.CtrlCmd | KeyCode.KeyC },
-			weight: KeybindingWeight.WorkbenchContrib,
-			when: ContextKeyExpr.or(
-				ContextKeyExpr.and(TerminalContextKeys.textSelected, TerminalContextKeys.focus),
-				TerminalContextKeys.textSelectedInFocused,
-			)
-		}],
-		run: async (xterm) => {
+		precondition: ContextKeyExpr.or(
+			TerminalContextKeys.textSelectedInFocused,
+			ContextKeyExpr.and(terminalAvailableWhenClause, TerminalContextKeys.textSelected)
+		),
+		keybinding: [
+			{
+				win: { primary: KeyMod.CtrlCmd | KeyCode.KeyC },
+				weight: KeybindingWeight.WorkbenchContrib,
+				when: ContextKeyExpr.or(
+					ContextKeyExpr.and(TerminalContextKeys.textSelected, TerminalContextKeys.focus),
+					TerminalContextKeys.textSelectedInFocused
+				)
+			}
+		],
+		run: async xterm => {
 			await xterm.copySelection();
 			xterm.clearSelection();
 		}
@@ -316,8 +364,11 @@ if (BrowserFeatures.clipboard.writeText) {
 		title: localize2('workbench.action.terminal.copySelectionAsHtml', 'Copy Selection as HTML'),
 		f1: true,
 		category: terminalStrings.actionCategory,
-		precondition: ContextKeyExpr.or(TerminalContextKeys.textSelectedInFocused, ContextKeyExpr.and(terminalAvailableWhenClause, TerminalContextKeys.textSelected)),
-		run: (xterm) => xterm.copySelection(true)
+		precondition: ContextKeyExpr.or(
+			TerminalContextKeys.textSelectedInFocused,
+			ContextKeyExpr.and(terminalAvailableWhenClause, TerminalContextKeys.textSelected)
+		),
+		run: xterm => xterm.copySelection(true)
 	});
 }
 
@@ -326,14 +377,16 @@ if (BrowserFeatures.clipboard.readText) {
 		id: TerminalCommandId.Paste,
 		title: localize2('workbench.action.terminal.paste', 'Paste into Active Terminal'),
 		precondition: terminalAvailableWhenClause,
-		keybinding: [{
-			primary: KeyMod.CtrlCmd | KeyCode.KeyV,
-			win: { primary: KeyMod.CtrlCmd | KeyCode.KeyV, secondary: [KeyMod.CtrlCmd | KeyMod.Shift | KeyCode.KeyV] },
-			linux: { primary: KeyMod.CtrlCmd | KeyMod.Shift | KeyCode.KeyV },
-			weight: KeybindingWeight.WorkbenchContrib,
-			when: TerminalContextKeys.focus
-		}],
-		run: (activeInstance) => TerminalClipboardContribution.get(activeInstance)?.paste()
+		keybinding: [
+			{
+				primary: KeyMod.CtrlCmd | KeyCode.KeyV,
+				win: { primary: KeyMod.CtrlCmd | KeyCode.KeyV, secondary: [KeyMod.CtrlCmd | KeyMod.Shift | KeyCode.KeyV] },
+				linux: { primary: KeyMod.CtrlCmd | KeyMod.Shift | KeyCode.KeyV },
+				weight: KeybindingWeight.WorkbenchContrib,
+				when: TerminalContextKeys.focus
+			}
+		],
+		run: activeInstance => TerminalClipboardContribution.get(activeInstance)?.paste()
 	});
 }
 
@@ -342,12 +395,14 @@ if (BrowserFeatures.clipboard.readText && isLinux) {
 		id: TerminalCommandId.PasteSelection,
 		title: localize2('workbench.action.terminal.pasteSelection', 'Paste Selection into Active Terminal'),
 		precondition: terminalAvailableWhenClause,
-		keybinding: [{
-			linux: { primary: KeyMod.Shift | KeyCode.Insert },
-			weight: KeybindingWeight.WorkbenchContrib,
-			when: TerminalContextKeys.focus
-		}],
-		run: (activeInstance) => TerminalClipboardContribution.get(activeInstance)?.pasteSelection()
+		keybinding: [
+			{
+				linux: { primary: KeyMod.Shift | KeyCode.Insert },
+				weight: KeybindingWeight.WorkbenchContrib,
+				when: TerminalContextKeys.focus
+			}
+		],
+		run: activeInstance => TerminalClipboardContribution.get(activeInstance)?.pasteSelection()
 	});
 }
 

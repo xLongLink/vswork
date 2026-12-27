@@ -16,7 +16,6 @@ export const enum WordCharacterClass {
 }
 
 export class WordCharacterClassifier extends CharacterClassifier<WordCharacterClass> {
-
 	public readonly intlSegmenterLocales: Intl.UnicodeBCP47LocaleIdentifier[];
 	private readonly _segmenter: Lazy<Intl.Segmenter> | null = null;
 	private _cachedLine: string | null = null;

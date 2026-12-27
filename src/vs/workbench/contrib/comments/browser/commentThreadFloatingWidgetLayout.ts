@@ -213,7 +213,9 @@ function getRoundedPath(corners: readonly IPoint[], cornerRadius: number, closed
 		const current = corners[i];
 		const next = corners[(i + 1) % corners.length];
 		const isEndpoint = !closed && (i === 0 || i === corners.length - 1);
-		const radius = isEndpoint ? 0 : Math.min(cornerRadius, Math.hypot(current.x - previous.x, current.y - previous.y) / 2, Math.hypot(next.x - current.x, next.y - current.y) / 2);
+		const radius = isEndpoint
+			? 0
+			: Math.min(cornerRadius, Math.hypot(current.x - previous.x, current.y - previous.y) / 2, Math.hypot(next.x - current.x, next.y - current.y) / 2);
 		const command = i === 0 ? 'M' : 'L';
 		if (radius <= 0) {
 			commands.push(`${command} ${current.x} ${current.y}`);
@@ -222,8 +224,8 @@ function getRoundedPath(corners: readonly IPoint[], cornerRadius: number, closed
 		const towards = (target: IPoint): IPoint => {
 			const length = Math.hypot(target.x - current.x, target.y - current.y);
 			return {
-				x: roundCoordinate(current.x + (target.x - current.x) / length * radius),
-				y: roundCoordinate(current.y + (target.y - current.y) / length * radius)
+				x: roundCoordinate(current.x + ((target.x - current.x) / length) * radius),
+				y: roundCoordinate(current.y + ((target.y - current.y) / length) * radius)
 			};
 		};
 		const start = towards(previous);
@@ -308,7 +310,14 @@ export function getViewZoneOffset(zones: readonly IViewZoneSpace[], id: string):
  * @param maxRight The rightmost position the right edge of the widget may take.
  * @param obstacles The areas, in document coordinates, that the widget should not cover.
  */
-export function getWidthBesideCode(code: IRect, height: number, preferredWidth: number, minWidth: number, maxRight: number, obstacles: readonly IRect[]): number | undefined {
+export function getWidthBesideCode(
+	code: IRect,
+	height: number,
+	preferredWidth: number,
+	minWidth: number,
+	maxRight: number,
+	obstacles: readonly IRect[]
+): number | undefined {
 	const left = code.left + code.width + CODE_GAP;
 	let right = maxRight - EDGE_MARGIN;
 	for (const obstacle of obstacles) {
@@ -340,7 +349,15 @@ export interface IBesideLinesPlacement {
  * @param codeRight Where the commented code ends, which the widget never hides.
  * @param maxRight The rightmost position the right edge of the widget may take.
  */
-export function getPlacementBesideLines(lines: readonly IRect[], top: number, bottom: number, codeRight: number, maxRight: number, defaultWidth: number, naturalWidth: number): IBesideLinesPlacement | undefined {
+export function getPlacementBesideLines(
+	lines: readonly IRect[],
+	top: number,
+	bottom: number,
+	codeRight: number,
+	maxRight: number,
+	defaultWidth: number,
+	naturalWidth: number
+): IBesideLinesPlacement | undefined {
 	// The widget has room for its default width after lines that end up to here.
 	const maxLinesRight = maxRight - EDGE_MARGIN - CODE_GAP - defaultWidth;
 	let linesRight = codeRight;
@@ -367,7 +384,12 @@ export function getPlacementBesideLines(lines: readonly IRect[], top: number, bo
  * no scrolling is needed. When they don't fit in the viewport together, the widget is shown in full, with as much of
  * the start of the code as fits.
  */
-export function getRevealScrollTop(code: { top: number; bottom: number }, widget: { top: number; bottom: number }, scrollTop: number, viewportHeight: number): number | undefined {
+export function getRevealScrollTop(
+	code: { top: number; bottom: number },
+	widget: { top: number; bottom: number },
+	scrollTop: number,
+	viewportHeight: number
+): number | undefined {
 	const top = Math.min(code.top, widget.top);
 	const bottom = Math.max(code.bottom, widget.bottom);
 	if (bottom - top <= viewportHeight) {
@@ -497,8 +519,11 @@ export function computeFloatingWidgetPlacement(request: IFloatingWidgetPlacement
 		let closest: number | undefined;
 		for (const candidate of candidates) {
 			const candidateTop = clamp(candidate, 0, maxTop);
-			if ((closest === undefined || Math.abs(candidateTop - preferredTop) < Math.abs(closest - preferredTop))
-				&& isAllowed(candidateTop) && !areas.some(area => rectsIntersect({ top: candidateTop, left, width, height }, area))) {
+			if (
+				(closest === undefined || Math.abs(candidateTop - preferredTop) < Math.abs(closest - preferredTop)) &&
+				isAllowed(candidateTop) &&
+				!areas.some(area => rectsIntersect({ top: candidateTop, left, width, height }, area))
+			) {
 				closest = candidateTop;
 			}
 		}
@@ -514,9 +539,7 @@ export function computeFloatingWidgetPlacement(request: IFloatingWidgetPlacement
 	const unmovedTop = clamp(preferredTop, 0, maxTop);
 	const orderedObstacles = request.obstacles.filter(obstacle => !isOutOfOrder(unmovedTop, obstacle));
 	// When no position is free, the widget stays as close to the preferred position as it can.
-	const top = getClosestFreeTop(top => !orderedObstacles.some(obstacle => isOutOfOrder(top, obstacle)))
-		?? getClosestFreeTop(() => true)
-		?? unmovedTop;
+	const top = getClosestFreeTop(top => !orderedObstacles.some(obstacle => isOutOfOrder(top, obstacle))) ?? getClosestFreeTop(() => true) ?? unmovedTop;
 	return { top, left, centered: centered && top === preferredTop };
 }
 
@@ -551,7 +574,6 @@ export interface IFloatingWidgetContentHeights {
  * has room for, so that the reply stays in view while it's being written.
  */
 export class FloatingWidgetSizeModel {
-
 	private _editorSize: ISize = { width: 0, height: 0 };
 	/**
 	 * The height of an editor that became shorter after its size was captured, which the widget is kept within while its

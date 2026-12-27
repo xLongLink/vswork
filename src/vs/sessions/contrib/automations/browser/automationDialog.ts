@@ -22,7 +22,17 @@ import { Emitter, Event } from '../../../../base/common/event.js';
 import { getErrorMessage, isCancellationError, onUnexpectedError } from '../../../../base/common/errors.js';
 import { KeyCode } from '../../../../base/common/keyCodes.js';
 import { Disposable, DisposableStore, IDisposable, MutableDisposable, toDisposable } from '../../../../base/common/lifecycle.js';
-import { autorun, constObservable, derived, IObservable, IReader, observableSignalFromEvent, observableValue, transaction, waitForState } from '../../../../base/common/observable.js';
+import {
+	autorun,
+	constObservable,
+	derived,
+	IObservable,
+	IReader,
+	observableSignalFromEvent,
+	observableValue,
+	transaction,
+	waitForState
+} from '../../../../base/common/observable.js';
 import { extUriIgnorePathCase, getComparisonKey, isEqual } from '../../../../base/common/resources.js';
 import { URI } from '../../../../base/common/uri.js';
 import { isStringArray } from '../../../../base/common/types.js';
@@ -39,7 +49,10 @@ import { IConfigurationService } from '../../../../platform/configuration/common
 import { ContextKeyExpr, IContextKeyService } from '../../../../platform/contextkey/common/contextkey.js';
 import { IContextViewService } from '../../../../platform/contextview/browser/contextView.js';
 import { isAutomationAfterDate, isAutomationAfterDateExpired } from '../../../../platform/agentHost/common/automationDisableConditions.js';
-import { AutomationDisableConditionKind, type AutomationAfterDateCondition } from '../../../../platform/agentHost/common/state/protocol/channels-automation/state.js';
+import {
+	AutomationDisableConditionKind,
+	type AutomationAfterDateCondition
+} from '../../../../platform/agentHost/common/state/protocol/channels-automation/state.js';
 import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
 import { IHoverService } from '../../../../platform/hover/browser/hover.js';
 import { HoverStyle } from '../../../../base/browser/ui/hover/hover.js';
@@ -58,11 +71,22 @@ import { IResolvedFolderWorkspace, IWorkspacePickerItem, WorkspacePicker } from 
 import { BranchPicker, IBranchPickerBranch, NEW_WORKTREE_LABEL } from '../../../../workbench/contrib/sessions/browser/chat/branchPicker.js';
 import { MobileSessionTypePicker } from '../../../../workbench/contrib/sessions/browser/chat/mobile/mobileSessionTypePicker.js';
 import { isMobilePickerSheetTarget } from '../../../../workbench/contrib/sessions/browser/mobile/mobilePickerSheet.js';
-import { GITHUB_REMOTE_FILE_SCHEME, ISession, ISessionWorkspaceBrowseAction, SESSION_WORKSPACE_GROUP_LOCAL } from '../../../../workbench/services/sessions/common/session.js';
+import {
+	GITHUB_REMOTE_FILE_SCHEME,
+	ISession,
+	ISessionWorkspaceBrowseAction,
+	SESSION_WORKSPACE_GROUP_LOCAL
+} from '../../../../workbench/services/sessions/common/session.js';
 import { DEFAULT_SESSION_WORKSPACE_ICON } from '../../../../workbench/services/sessions/common/sessionWorkspaceAppearance.js';
 import { IGitRepository, IGitService } from '../../../../workbench/contrib/git/common/gitService.js';
 import { AutomationInterval, AutomationTarget, IAutomationDescriptor } from '../../../../workbench/contrib/chat/common/automations/automation.js';
-import { AutomationToolCatalog, IAutomationCustomizationChoice, IAutomationProviderConfiguration, IAutomationService, IAutomationTool } from '../../../../workbench/contrib/chat/common/automations/automationService.js';
+import {
+	AutomationToolCatalog,
+	IAutomationCustomizationChoice,
+	IAutomationProviderConfiguration,
+	IAutomationService,
+	IAutomationTool
+} from '../../../../workbench/contrib/chat/common/automations/automationService.js';
 import { automationScheduleToUTC, DAYS_OF_WEEK, getAutomationCronValidationError } from '../../../../workbench/contrib/chat/common/automations/schedule.js';
 import { describeAutomationCron } from '../../../../platform/agentHost/common/automationCron.js';
 import { automationTriggerFamily, AutomationTriggerFamily } from '../../../../workbench/contrib/chat/common/automations/automationTriggers.js';
@@ -73,13 +97,23 @@ import { SessionType } from '../../../../workbench/contrib/chat/common/chatSessi
 import { AgentSessionTarget } from '../../../../workbench/contrib/chat/browser/agentSessions/agentSessions.js';
 import { IChatWidget, ISessionTypePickerDelegate } from '../../../../workbench/contrib/chat/browser/chat.js';
 import { ChatInputPart, IChatInputPartOptions, IChatInputStyles } from '../../../../workbench/contrib/chat/browser/widget/input/chatInputPart.js';
-import { ChatInputPickerResponsiveLayout, IChatInputPickerResponsiveLayoutItem } from '../../../../workbench/contrib/chat/browser/widget/input/chatInputPickerResponsiveLayout.js';
-import { settingsTextInputBackground, settingsTextInputBorder, settingsTextInputForeground } from '../../../../workbench/contrib/preferences/common/settingsEditorColorRegistry.js';
+import {
+	ChatInputPickerResponsiveLayout,
+	IChatInputPickerResponsiveLayoutItem
+} from '../../../../workbench/contrib/chat/browser/widget/input/chatInputPickerResponsiveLayout.js';
+import {
+	settingsTextInputBackground,
+	settingsTextInputBorder,
+	settingsTextInputForeground
+} from '../../../../workbench/contrib/preferences/common/settingsEditorColorRegistry.js';
 import { IWorkbenchLayoutService } from '../../../../workbench/services/layout/browser/layoutService.js';
 import { AutomationIsolationModel, normalizeAutomationBranchNames } from '../common/isolationGroupModel.js';
 import { ISessionsManagementService } from '../../../../workbench/contrib/sessions/common/sessionsManagement.js';
 import { IAutomationSessionConfiguration } from '../../../../workbench/contrib/sessions/common/sessionsProvider.js';
-import { showMobileWorkspacePickerSheet, shouldUseMobileWorkspacePickerSheet } from '../../../../workbench/contrib/sessions/browser/chat/mobile/mobileWorkspacePickerSheet.js';
+import {
+	showMobileWorkspacePickerSheet,
+	shouldUseMobileWorkspacePickerSheet
+} from '../../../../workbench/contrib/sessions/browser/chat/mobile/mobileWorkspacePickerSheet.js';
 import { AutomationInputCompletions } from './automationInputCompletions.js';
 import { AutomationTriggerEditor, IAutomationTriggerFormState } from './automationTriggerEditor.js';
 import { AutomationCronInput } from './automationCronInput.js';
@@ -87,7 +121,13 @@ import { AUTOMATIONS_MODAL_SETTING } from './automationsEditorInput.js';
 import { NewChatModelPickerService, INewChatModelPickerService } from '../../../../workbench/contrib/sessions/browser/chat/newChatModelPicker.js';
 import { createNewSessionControlToolbar } from '../../../../workbench/contrib/sessions/browser/chat/newSessionConfigToolbars.js';
 import { ISessionModelSelection, SessionModelSelection } from '../../../../workbench/contrib/sessions/browser/chat/sessionModelSelection.js';
-import { createSessionHostServices, getMainWindowHost, ISessionHostService, SessionHost, SessionHostKind } from '../../../../workbench/services/sessions/browser/sessionHost.js';
+import {
+	createSessionHostServices,
+	getMainWindowHost,
+	ISessionHostService,
+	SessionHost,
+	SessionHostKind
+} from '../../../../workbench/services/sessions/browser/sessionHost.js';
 import { setHostSessionContextKeys } from '../../../../workbench/contrib/sessions/common/sessionContextKeys.js';
 import { SessionUsesCombinedConfigPickerContext } from '../../../../workbench/contrib/sessions/common/contextkeys.js';
 import { Menus } from '../../../../workbench/contrib/sessions/browser/menus.js';
@@ -100,35 +140,35 @@ const $ = DOM.$;
 const automationNameInputBoxStyles = getInputBoxStyle({
 	inputBackground: settingsTextInputBackground,
 	inputForeground: settingsTextInputForeground,
-	inputBorder: settingsTextInputBorder,
+	inputBorder: settingsTextInputBorder
 });
 
 const INTERVALS: { readonly value: AutomationInterval; readonly label: string }[] = [
-	{ value: 'manual', label: localize('automation.interval.manual', "Manual") },
-	{ value: 'hourly', label: localize('automation.interval.hourly', "Hourly") },
-	{ value: 'daily', label: localize('automation.interval.daily', "Daily") },
-	{ value: 'weekdays', label: localize('automation.interval.weekdays', "Weekdays") },
-	{ value: 'weekly', label: localize('automation.interval.weekly', "Weekly") },
-	{ value: 'cron', label: localize('automation.interval.cron', "Cron") },
+	{ value: 'manual', label: localize('automation.interval.manual', 'Manual') },
+	{ value: 'hourly', label: localize('automation.interval.hourly', 'Hourly') },
+	{ value: 'daily', label: localize('automation.interval.daily', 'Daily') },
+	{ value: 'weekdays', label: localize('automation.interval.weekdays', 'Weekdays') },
+	{ value: 'weekly', label: localize('automation.interval.weekly', 'Weekly') },
+	{ value: 'cron', label: localize('automation.interval.cron', 'Cron') }
 ];
 
 // Picker popups mount outside the dialog, so allow their focus targets through its focus trap.
 export function isAutomationDialogPopupTarget(relatedTarget: HTMLElement): boolean {
-	return isMobilePickerSheetTarget(relatedTarget) || !!relatedTarget.closest(
-		'.context-view, .quick-input-widget, .monaco-menu-container, .monaco-hover, .monaco-hover-content, .suggest-widget'
+	return (
+		isMobilePickerSheetTarget(relatedTarget) ||
+		!!relatedTarget.closest('.context-view, .quick-input-widget, .monaco-menu-container, .monaco-hover, .monaco-hover-content, .suggest-widget')
 	);
 }
 
 export function shouldPassThroughAutomationDialogCommand(commandId: string, target: HTMLElement): boolean {
-	return commandId === 'acceptSelectedSuggestion'
-		|| ((commandId === 'undo' || commandId === 'redo') && DOM.isEditableElement(target));
+	return commandId === 'acceptSelectedSuggestion' || ((commandId === 'undo' || commandId === 'redo') && DOM.isEditableElement(target));
 }
 
 export async function canSelectAutomationWorkspace(
 	folderUri: URI,
 	preferredProviderId: string | undefined,
 	sessionsManagementService: ISessionsManagementService,
-	workspaceTrustRequestService: IWorkspaceTrustRequestService,
+	workspaceTrustRequestService: IWorkspaceTrustRequestService
 ): Promise<boolean> {
 	const resolved = sessionsManagementService.resolveWorkspace(folderUri, preferredProviderId);
 	if (!resolved) {
@@ -137,11 +177,11 @@ export async function canSelectAutomationWorkspace(
 	if (!resolved.workspace.requiresWorkspaceTrust) {
 		return true;
 	}
-	return !!await workspaceTrustRequestService.requestResourcesTrust({
+	return !!(await workspaceTrustRequestService.requestResourcesTrust({
 		uri: folderUri,
-		message: localize('automation.form.trustFolderMessage', "An agent session will be able to read files, run commands, and make changes in this folder."),
-		remoteHostLabel: sessionsManagementService.getRemoteHostLabel(resolved.workspace, resolved.providerId),
-	});
+		message: localize('automation.form.trustFolderMessage', 'An agent session will be able to read files, run commands, and make changes in this folder.'),
+		remoteHostLabel: sessionsManagementService.getRemoteHostLabel(resolved.workspace, resolved.providerId)
+	}));
 }
 
 interface IAutomationDialogKeyboardNavigation extends IDisposable {
@@ -159,88 +199,103 @@ export function registerAutomationDialogKeyboardNavigation(
 	isPopupTarget: (target: HTMLElement) => boolean,
 	acceptPromptSuggestion: () => boolean = () => false,
 	cancelInputPopup: () => boolean = () => false,
-	isInScope?: (target: HTMLElement) => boolean,
+	isInScope?: (target: HTMLElement) => boolean
 ): IAutomationDialogKeyboardNavigation {
 	const store = new DisposableStore();
 	let suppressPopupEscapeKeyUp = false;
 
-	const visibleFocusableElements = (): readonly HTMLElement[] => getFocusableElements().filter(element => {
-		if (!element.isConnected || element.tabIndex < 0 || element.hasAttribute('disabled') || element.getAttribute('aria-disabled') === 'true') {
-			return false;
-		}
-		for (let current: HTMLElement | null = element; current; current = current.parentElement) {
-			if (current.hidden || current.hasAttribute('inert') || current.getAttribute('aria-hidden') === 'true') {
+	const visibleFocusableElements = (): readonly HTMLElement[] =>
+		getFocusableElements().filter(element => {
+			if (!element.isConnected || element.tabIndex < 0 || element.hasAttribute('disabled') || element.getAttribute('aria-disabled') === 'true') {
 				return false;
 			}
-			const style = targetWindow.getComputedStyle(current);
-			if (style.display === 'none' || style.visibility === 'hidden') {
-				return false;
+			for (let current: HTMLElement | null = element; current; current = current.parentElement) {
+				if (current.hidden || current.hasAttribute('inert') || current.getAttribute('aria-hidden') === 'true') {
+					return false;
+				}
+				const style = targetWindow.getComputedStyle(current);
+				if (style.display === 'none' || style.visibility === 'hidden') {
+					return false;
+				}
 			}
-		}
-		return true;
-	});
+			return true;
+		});
 
-	store.add(DOM.addDisposableListener(targetWindow, DOM.EventType.KEY_DOWN, (event: KeyboardEvent) => {
-		const target = event.target;
-		const isPopup = target instanceof targetWindow.HTMLElement && isPopupTarget(target);
-		if (isInScope && !isPopup && !(target instanceof targetWindow.HTMLElement && isInScope(target))) {
-			return;
-		}
-		// Keep ownership of the Escape press when the popup closes and key repeat targets the form.
-		if (event.key === 'Escape' && !event.repeat) {
-			const inputPopupCancelled = !isPopup && !event.altKey && !event.ctrlKey && !event.metaKey && cancelInputPopup();
-			suppressPopupEscapeKeyUp = isPopup || inputPopupCancelled;
-			if (inputPopupCancelled) {
+	store.add(
+		DOM.addDisposableListener(
+			targetWindow,
+			DOM.EventType.KEY_DOWN,
+			(event: KeyboardEvent) => {
+				const target = event.target;
+				const isPopup = target instanceof targetWindow.HTMLElement && isPopupTarget(target);
+				if (isInScope && !isPopup && !(target instanceof targetWindow.HTMLElement && isInScope(target))) {
+					return;
+				}
+				// Keep ownership of the Escape press when the popup closes and key repeat targets the form.
+				if (event.key === 'Escape' && !event.repeat) {
+					const inputPopupCancelled = !isPopup && !event.altKey && !event.ctrlKey && !event.metaKey && cancelInputPopup();
+					suppressPopupEscapeKeyUp = isPopup || inputPopupCancelled;
+					if (inputPopupCancelled) {
+						event.preventDefault();
+						event.stopImmediatePropagation();
+						return;
+					}
+				}
+				if (isPopup) {
+					return;
+				}
+				if (event.key !== 'Tab') {
+					return;
+				}
+				if (!event.shiftKey && acceptPromptSuggestion()) {
+					event.preventDefault();
+					event.stopImmediatePropagation();
+					return;
+				}
+
+				const focusableElements = visibleFocusableElements();
+				if (focusableElements.length === 0) {
+					return;
+				}
+				const activeElement = targetWindow.document.activeElement;
+				let focusedIndex = focusableElements.findIndex(element => element === activeElement);
+				if (focusedIndex < 0) {
+					focusedIndex = focusableElements.findIndex(element => !!activeElement && element.contains(activeElement));
+				}
+				if (focusedIndex < 0) {
+					focusedIndex = event.shiftKey ? 0 : -1;
+				}
+				const nextIndex = event.shiftKey ? focusedIndex - 1 : focusedIndex + 1;
+				if (isInScope && (nextIndex < 0 || nextIndex >= focusableElements.length)) {
+					return;
+				}
 				event.preventDefault();
 				event.stopImmediatePropagation();
-				return;
-			}
-		}
-		if (isPopup) {
-			return;
-		}
-		if (event.key !== 'Tab') {
-			return;
-		}
-		if (!event.shiftKey && acceptPromptSuggestion()) {
-			event.preventDefault();
-			event.stopImmediatePropagation();
-			return;
-		}
+				focusableElements[(nextIndex + focusableElements.length) % focusableElements.length].focus();
+			},
+			true
+		)
+	);
 
-		const focusableElements = visibleFocusableElements();
-		if (focusableElements.length === 0) {
-			return;
-		}
-		const activeElement = targetWindow.document.activeElement;
-		let focusedIndex = focusableElements.findIndex(element => element === activeElement);
-		if (focusedIndex < 0) {
-			focusedIndex = focusableElements.findIndex(element => !!activeElement && element.contains(activeElement));
-		}
-		if (focusedIndex < 0) {
-			focusedIndex = event.shiftKey ? 0 : -1;
-		}
-		const nextIndex = event.shiftKey ? focusedIndex - 1 : focusedIndex + 1;
-		if (isInScope && (nextIndex < 0 || nextIndex >= focusableElements.length)) {
-			return;
-		}
-		event.preventDefault();
-		event.stopImmediatePropagation();
-		focusableElements[(nextIndex + focusableElements.length) % focusableElements.length].focus();
-	}, true));
-
-	store.add(DOM.addDisposableListener(targetWindow, DOM.EventType.KEY_UP, (event: KeyboardEvent) => {
-		if (event.key === 'Escape') {
-			if (suppressPopupEscapeKeyUp) {
-				event.stopImmediatePropagation();
-			}
-			suppressPopupEscapeKeyUp = false;
-		}
-	}, true));
+	store.add(
+		DOM.addDisposableListener(
+			targetWindow,
+			DOM.EventType.KEY_UP,
+			(event: KeyboardEvent) => {
+				if (event.key === 'Escape') {
+					if (suppressPopupEscapeKeyUp) {
+						event.stopImmediatePropagation();
+					}
+					suppressPopupEscapeKeyUp = false;
+				}
+			},
+			true
+		)
+	);
 
 	return {
 		focusFirst: () => visibleFocusableElements()[0]?.focus(),
-		dispose: () => store.dispose(),
+		dispose: () => store.dispose()
 	};
 }
 
@@ -281,7 +336,10 @@ export interface IValidationState {
 	branchError: string | undefined;
 }
 
-export function getAutomationDialogProviders(automationService: IAutomationService, existing: IAutomationDescriptor | undefined): IObservable<readonly string[]> {
+export function getAutomationDialogProviders(
+	automationService: IAutomationService,
+	existing: IAutomationDescriptor | undefined
+): IObservable<readonly string[]> {
 	return derived(reader => {
 		if (existing === undefined) {
 			return automationService.availableProviders.read(reader).map(provider => provider.id);
@@ -305,10 +363,10 @@ export function getAutomationEndDateError(endDate: string | undefined, initial: 
 		return undefined;
 	}
 	if (!isAutomationAfterDate(endDate)) {
-		return localize('automation.form.invalidEndDate', "The saved end date is invalid. In Advanced Settings, change or clear End date.");
+		return localize('automation.form.invalidEndDate', 'The saved end date is invalid. In Advanced Settings, change or clear End date.');
 	}
 	return endDate !== initial && Date.parse(endDate) <= Date.now()
-		? localize('automation.form.futureEndDate', "The end date has passed. In Advanced Settings, change or clear End date.")
+		? localize('automation.form.futureEndDate', 'The end date has passed. In Advanced Settings, change or clear End date.')
 		: undefined;
 }
 
@@ -334,7 +392,10 @@ interface IRenderFormHandle {
 	readonly waitForCustomizationChoices: (token: CancellationToken) => Promise<void>;
 	readonly showTargetValidationError: (message: string | undefined) => void;
 	/** Returns the reason Create is blocked, with the id of the element showing it. */
-	readonly getSaveBlockedReason: (targetMessage: string | undefined, scheduleMessage: string | undefined) => { readonly message: string; readonly elementId: string } | undefined;
+	readonly getSaveBlockedReason: (
+		targetMessage: string | undefined,
+		scheduleMessage: string | undefined
+	) => { readonly message: string; readonly elementId: string } | undefined;
 	readonly showScheduleValidationError: (message: string | undefined) => void;
 	readonly showSaveError: (message: string | undefined) => void;
 	readonly focusSaveError: () => void;
@@ -344,7 +405,15 @@ interface IRenderFormHandle {
 	readonly refreshDisableConditionsWarning: () => void;
 }
 
-export type AutomationDialogMessageSource = 'immutableSettings' | 'repositoryWarning' | 'targetValidation' | 'scheduleValidation' | 'toolCatalogError' | 'customizationsError' | 'operationError' | 'saveError';
+export type AutomationDialogMessageSource =
+	| 'immutableSettings'
+	| 'repositoryWarning'
+	| 'targetValidation'
+	| 'scheduleValidation'
+	| 'toolCatalogError'
+	| 'customizationsError'
+	| 'operationError'
+	| 'saveError';
 
 export interface IAutomationDialogMessage {
 	readonly severity: 'info' | 'warning' | 'error';
@@ -356,12 +425,30 @@ export interface IAutomationDialogMessage {
 }
 
 export type AutomationSessionDraftTarget =
-	| { readonly kind: 'workspace'; readonly folderUri: URI; readonly providerId: string | undefined; readonly sessionTypeId: string; readonly sessionConfiguration?: IAutomationSessionConfiguration }
-	| { readonly kind: 'quickChat'; readonly providerId: string; readonly sessionTypeId: string; readonly sessionConfiguration?: IAutomationSessionConfiguration };
+	| {
+			readonly kind: 'workspace';
+			readonly folderUri: URI;
+			readonly providerId: string | undefined;
+			readonly sessionTypeId: string;
+			readonly sessionConfiguration?: IAutomationSessionConfiguration;
+	  }
+	| {
+			readonly kind: 'quickChat';
+			readonly providerId: string;
+			readonly sessionTypeId: string;
+			readonly sessionConfiguration?: IAutomationSessionConfiguration;
+	  };
 
 type AutomationSessionDraftService = Pick<
 	ISessionsManagementService,
-	'automationSession' | 'createAutomationSession' | 'createAutomationQuickChat' | 'discardAutomationSession' | 'getAutomationSessionConfiguration' | 'supportsAutomationSessionConfiguration' | 'isNewSessionTargetAvailable' | 'isQuickChatTargetAvailable'
+	| 'automationSession'
+	| 'createAutomationSession'
+	| 'createAutomationQuickChat'
+	| 'discardAutomationSession'
+	| 'getAutomationSessionConfiguration'
+	| 'supportsAutomationSessionConfiguration'
+	| 'isNewSessionTargetAvailable'
+	| 'isQuickChatTargetAvailable'
 >;
 
 export type AutomationSessionConfigurationCapture =
@@ -392,14 +479,19 @@ export class AutomationSessionDraftSynchronizer extends Disposable {
 		private readonly canSelectWorkspace: (folderUri: URI, preferredProviderId: string | undefined) => Promise<boolean>,
 		private readonly onError: (error: unknown) => void,
 		private readonly configurationCaptureTimeoutMs = AUTOMATION_CONFIGURATION_CAPTURE_TIMEOUT_MS,
-		private readonly retargetConfigurationCaptureTimeoutMs = AUTOMATION_CONFIGURATION_RETARGET_CAPTURE_TIMEOUT_MS,
+		private readonly retargetConfigurationCaptureTimeoutMs = AUTOMATION_CONFIGURATION_RETARGET_CAPTURE_TIMEOUT_MS
 	) {
 		super();
 	}
 
 	update(target: AutomationSessionDraftTarget | undefined): void {
-		if (this.targetsEqual(this.requestedTarget, target)
-			&& (!target || this.syncScheduled || this.syncInProgress || !!this.session && this.sessionsManagementService.automationSession.get()?.sessionId === this.session.sessionId)) {
+		if (
+			this.targetsEqual(this.requestedTarget, target) &&
+			(!target ||
+				this.syncScheduled ||
+				this.syncInProgress ||
+				(!!this.session && this.sessionsManagementService.automationSession.get()?.sessionId === this.session.sessionId))
+		) {
 			return;
 		}
 		if (target?.sessionConfiguration) {
@@ -428,7 +520,9 @@ export class AutomationSessionDraftSynchronizer extends Disposable {
 		while (!this.disposed) {
 			const synchronized = await this.waitForResultBeforeDeadline(this.waitForSync(token), deadline, token);
 			if (!synchronized) {
-				return this.captureFailed(new Error(`Timed out after ${this.configurationCaptureTimeoutMs}ms while synchronizing the Automation session configuration.`));
+				return this.captureFailed(
+					new Error(`Timed out after ${this.configurationCaptureTimeoutMs}ms while synchronizing the Automation session configuration.`)
+				);
 			}
 			const generation = this.generation;
 			const session = this.session;
@@ -441,7 +535,9 @@ export class AutomationSessionDraftSynchronizer extends Disposable {
 			}
 			const remaining = deadline - Date.now();
 			if (remaining <= 0) {
-				return this.captureFailed(new Error(`Timed out after ${this.configurationCaptureTimeoutMs}ms while capturing the Automation session configuration.`));
+				return this.captureFailed(
+					new Error(`Timed out after ${this.configurationCaptureTimeoutMs}ms while capturing the Automation session configuration.`)
+				);
 			}
 			const captured = await this.captureSessionConfiguration(session, target, remaining, token);
 			if (generation !== this.generation || session !== this.session) {
@@ -482,7 +578,7 @@ export class AutomationSessionDraftSynchronizer extends Disposable {
 			return;
 		}
 		try {
-			if (target.kind === 'workspace' && !await this.canSelectWorkspace(target.folderUri, target.providerId)) {
+			if (target.kind === 'workspace' && !(await this.canSelectWorkspace(target.folderUri, target.providerId))) {
 				if (generation === this.generation) {
 					this.discardSession();
 					this.availability.set('unavailable', undefined);
@@ -498,34 +594,36 @@ export class AutomationSessionDraftSynchronizer extends Disposable {
 					return;
 				}
 			}
-			const targetAvailable = target.kind === 'quickChat'
-				? this.sessionsManagementService.isQuickChatTargetAvailable({
-					providerId: target.providerId,
-					sessionTypeId: target.sessionTypeId,
-				})
-				: this.sessionsManagementService.isNewSessionTargetAvailable(target.folderUri, {
-					providerId: target.providerId,
-					sessionTypeId: target.sessionTypeId,
-				});
+			const targetAvailable =
+				target.kind === 'quickChat'
+					? this.sessionsManagementService.isQuickChatTargetAvailable({
+							providerId: target.providerId,
+							sessionTypeId: target.sessionTypeId
+						})
+					: this.sessionsManagementService.isNewSessionTargetAvailable(target.folderUri, {
+							providerId: target.providerId,
+							sessionTypeId: target.sessionTypeId
+						});
 			if (!targetAvailable) {
 				this.discardSession();
 				this.availability.set('unavailable', undefined);
 				return;
 			}
 			const sessionConfiguration = this.configurationForTarget(target);
-			this.session = target.kind === 'quickChat'
-				? this.sessionsManagementService.createAutomationQuickChat({
-					providerId: target.providerId,
-					sessionTypeId: target.sessionTypeId,
-					sessionTemplate: sessionConfiguration?.sessionTemplate,
-					automationConfiguration: sessionConfiguration,
-				})
-				: this.sessionsManagementService.createAutomationSession(target.folderUri, {
-					providerId: target.providerId,
-					sessionTypeId: target.sessionTypeId,
-					sessionTemplate: sessionConfiguration?.sessionTemplate,
-					automationConfiguration: sessionConfiguration,
-				});
+			this.session =
+				target.kind === 'quickChat'
+					? this.sessionsManagementService.createAutomationQuickChat({
+							providerId: target.providerId,
+							sessionTypeId: target.sessionTypeId,
+							sessionTemplate: sessionConfiguration?.sessionTemplate,
+							automationConfiguration: sessionConfiguration
+						})
+					: this.sessionsManagementService.createAutomationSession(target.folderUri, {
+							providerId: target.providerId,
+							sessionTypeId: target.sessionTypeId,
+							sessionTemplate: sessionConfiguration?.sessionTemplate,
+							automationConfiguration: sessionConfiguration
+						});
 			this.appliedTarget = target;
 			this.appliedConfiguration = sessionConfiguration;
 			this.availability.set(this.sessionsManagementService.supportsAutomationSessionConfiguration(this.session) ? 'available' : 'unavailable', undefined);
@@ -540,17 +638,18 @@ export class AutomationSessionDraftSynchronizer extends Disposable {
 	}
 
 	private matchesAppliedTarget(target: AutomationSessionDraftTarget): boolean {
-		if (!this.session
-			|| !this.appliedTarget
-			|| this.sessionsManagementService.automationSession.get()?.sessionId !== this.session.sessionId
-			|| this.appliedTarget.kind !== target.kind
-			|| this.appliedTarget.providerId !== target.providerId
-			|| this.appliedTarget.sessionTypeId !== target.sessionTypeId
-			|| this.appliedConfiguration !== this.configurationForTarget(target)) {
+		if (
+			!this.session ||
+			!this.appliedTarget ||
+			this.sessionsManagementService.automationSession.get()?.sessionId !== this.session.sessionId ||
+			this.appliedTarget.kind !== target.kind ||
+			this.appliedTarget.providerId !== target.providerId ||
+			this.appliedTarget.sessionTypeId !== target.sessionTypeId ||
+			this.appliedConfiguration !== this.configurationForTarget(target)
+		) {
 			return false;
 		}
-		return target.kind === 'quickChat'
-			|| (this.appliedTarget.kind === 'workspace' && isEqual(this.appliedTarget.folderUri, target.folderUri));
+		return target.kind === 'quickChat' || (this.appliedTarget.kind === 'workspace' && isEqual(this.appliedTarget.folderUri, target.folderUri));
 	}
 
 	private discardSession(): void {
@@ -562,11 +661,19 @@ export class AutomationSessionDraftSynchronizer extends Disposable {
 		this.appliedConfiguration = undefined;
 	}
 
-	private async captureSessionConfiguration(session: ISession, target: AutomationSessionDraftTarget, timeoutMs: number, token: CancellationToken = CancellationToken.None): Promise<AutomationSessionConfigurationCapture> {
+	private async captureSessionConfiguration(
+		session: ISession,
+		target: AutomationSessionDraftTarget,
+		timeoutMs: number,
+		token: CancellationToken = CancellationToken.None
+	): Promise<AutomationSessionConfigurationCapture> {
 		try {
 			const result = await raceTimeout(
-				raceCancellationError(this.sessionsManagementService.getAutomationSessionConfiguration(session).then(configuration => ({ configuration })), token),
-				timeoutMs,
+				raceCancellationError(
+					this.sessionsManagementService.getAutomationSessionConfiguration(session).then(configuration => ({ configuration })),
+					token
+				),
+				timeoutMs
 			);
 			if (!result) {
 				throw new Error(`Timed out after ${timeoutMs}ms while capturing Automation session configuration.`);
@@ -597,18 +704,33 @@ export class AutomationSessionDraftSynchronizer extends Disposable {
 		if (remaining <= 0) {
 			return false;
 		}
-		return await raceTimeout(raceCancellationError(promise.then(() => true), token), remaining) ?? false;
+		return (
+			(await raceTimeout(
+				raceCancellationError(
+					promise.then(() => true),
+					token
+				),
+				remaining
+			)) ?? false
+		);
 	}
 
 	private configurationForTarget(target: AutomationSessionDraftTarget | undefined): IAutomationSessionConfiguration | undefined {
-		return target ? this.configurationsByTarget.get(this.targetKey(target)) ?? target.sessionConfiguration : undefined;
+		return target ? (this.configurationsByTarget.get(this.targetKey(target)) ?? target.sessionConfiguration) : undefined;
 	}
 
 	private targetsEqual(first: AutomationSessionDraftTarget | undefined, second: AutomationSessionDraftTarget | undefined): boolean {
 		if (first === second) {
 			return true;
 		}
-		if (!first || !second || first.kind !== second.kind || first.providerId !== second.providerId || first.sessionTypeId !== second.sessionTypeId || first.sessionConfiguration !== second.sessionConfiguration) {
+		if (
+			!first ||
+			!second ||
+			first.kind !== second.kind ||
+			first.providerId !== second.providerId ||
+			first.sessionTypeId !== second.sessionTypeId ||
+			first.sessionConfiguration !== second.sessionConfiguration
+		) {
 			return false;
 		}
 		return first.kind === 'quickChat' || (second.kind === 'workspace' && isEqual(first.folderUri, second.folderUri));
@@ -643,7 +765,10 @@ function setAutomationControlVisible(container: HTMLElement, visible: boolean): 
 	}
 }
 
-function getAutomationToolbarResponsiveItems(toolbar: MenuWorkbenchToolBar, options: { readonly canShrink?: boolean } = {}): IChatInputPickerResponsiveLayoutItem[] {
+function getAutomationToolbarResponsiveItems(
+	toolbar: MenuWorkbenchToolBar,
+	options: { readonly canShrink?: boolean } = {}
+): IChatInputPickerResponsiveLayoutItem[] {
 	const items: IChatInputPickerResponsiveLayoutItem[] = [];
 	for (let index = 0; index < toolbar.getItemsLength(); index++) {
 		const element = toolbar.getItemElement(index);
@@ -657,7 +782,7 @@ function getAutomationToolbarResponsiveItems(toolbar: MenuWorkbenchToolBar, opti
 			isCompact: () => element.classList.contains('compact-picker'),
 			setCompact: compact => {
 				element.classList.toggle('compact-picker', compact);
-			},
+			}
 		});
 	}
 	return items;
@@ -689,35 +814,37 @@ export class AutomationIsolationGroupActionViewItem extends BaseActionViewItem {
 		@IGitService private readonly gitService: IGitService,
 		@ISessionsManagementService private readonly sessionsManagementService: ISessionsManagementService,
 		@ILogService private readonly pickerLogService: ILogService,
-		@IInstantiationService instantiationService: IInstantiationService,
+		@IInstantiationService instantiationService: IInstantiationService
 	) {
 		super(undefined, action, options);
-		this.branchPicker = this._register(instantiationService.createInstance(BranchPicker, {
-			user: 'automationBranchPicker',
-			hoverDelegate: options?.hoverDelegate,
-			slotClassName: 'automation-form-branch-picker-slot',
-			triggerClassName: 'automation-form-branch-slot',
-			labelClassName: 'automation-form-branch-name',
-			descriptionClassName: 'automation-form-branch-description',
-			keepDisabledFocusable: true,
-			renderDisabledAsStatic: true,
-			ariaLive: 'polite',
-			onSelectBranch: branch => {
-				this.isolationModel.selectBranch(branch);
-				this.renderBranchControl();
-			},
-			onRetry: () => {
-				void this.reloadRepository(this.isolationModel.folderUri);
-			},
-			isolation: {
-				label: NEW_WORKTREE_LABEL,
-				ariaLabel: localize('automation.form.isolation.checkboxAriaLabel', "Worktree isolation"),
-				onToggle: checked => {
-					this.isolationModel.selectIsolationMode(checked ? 'worktree' : 'workspace');
+		this.branchPicker = this._register(
+			instantiationService.createInstance(BranchPicker, {
+				user: 'automationBranchPicker',
+				hoverDelegate: options?.hoverDelegate,
+				slotClassName: 'automation-form-branch-picker-slot',
+				triggerClassName: 'automation-form-branch-slot',
+				labelClassName: 'automation-form-branch-name',
+				descriptionClassName: 'automation-form-branch-description',
+				keepDisabledFocusable: true,
+				renderDisabledAsStatic: true,
+				ariaLive: 'polite',
+				onSelectBranch: branch => {
+					this.isolationModel.selectBranch(branch);
 					this.renderBranchControl();
 				},
-			},
-		}));
+				onRetry: () => {
+					void this.reloadRepository(this.isolationModel.folderUri);
+				},
+				isolation: {
+					label: NEW_WORKTREE_LABEL,
+					ariaLabel: localize('automation.form.isolation.checkboxAriaLabel', 'Worktree isolation'),
+					onToggle: checked => {
+						this.isolationModel.selectIsolationMode(checked ? 'worktree' : 'workspace');
+						this.renderBranchControl();
+					}
+				}
+			})
+		);
 	}
 
 	override render(container: HTMLElement): void {
@@ -729,10 +856,12 @@ export class AutomationIsolationGroupActionViewItem extends BaseActionViewItem {
 		this.container = container;
 		const visible = this.visible;
 		if (visible) {
-			this.renderDisposables.add(autorun(reader => {
-				this.visibleFromInput = visible.read(reader);
-				this.updateVisibility();
-			}));
+			this.renderDisposables.add(
+				autorun(reader => {
+					this.visibleFromInput = visible.read(reader);
+					this.updateVisibility();
+				})
+			);
 		}
 
 		const isolationGroup = DOM.append(container, $('span.automation-form-isolation-group'));
@@ -740,14 +869,18 @@ export class AutomationIsolationGroupActionViewItem extends BaseActionViewItem {
 
 		this.refreshTargetCapability();
 		this.renderBranchControl();
-		this.renderDisposables.add(autorun(reader => {
-			const folderUri = this.workspaceFolder.read(reader);
-			this.refreshTargetAndRender();
-			void this.reloadRepository(folderUri);
-		}));
-		this.renderDisposables.add(this.onDidChangeTarget(() => {
-			this.refreshTargetAndRender();
-		}));
+		this.renderDisposables.add(
+			autorun(reader => {
+				const folderUri = this.workspaceFolder.read(reader);
+				this.refreshTargetAndRender();
+				void this.reloadRepository(folderUri);
+			})
+		);
+		this.renderDisposables.add(
+			this.onDidChangeTarget(() => {
+				this.refreshTargetAndRender();
+			})
+		);
 		this.renderDisposables.add(this.sessionsManagementService.onDidChangeSessionTypes(() => this.refreshTargetAndRender()));
 		this.renderDisposables.add({
 			dispose: () => {
@@ -775,10 +908,12 @@ export class AutomationIsolationGroupActionViewItem extends BaseActionViewItem {
 			this.isolationModel.setSupportsWorktreeConfiguration(false);
 			return;
 		}
-		const sessionType = this.sessionsManagementService.getSessionTypesForFolder(folderUri).find(candidate =>
-			candidate.sessionType.id === sessionTypeId
-			&& (this.state.providerId === undefined || candidate.providerId === this.state.providerId)
-		)?.sessionType;
+		const sessionType = this.sessionsManagementService
+			.getSessionTypesForFolder(folderUri)
+			.find(
+				candidate =>
+					candidate.sessionType.id === sessionTypeId && (this.state.providerId === undefined || candidate.providerId === this.state.providerId)
+			)?.sessionType;
 		if (!sessionType) {
 			this.worktreeCapabilityResolved = false;
 			this.isolationModel.setSupportsWorktreeConfiguration(false);
@@ -803,29 +938,29 @@ export class AutomationIsolationGroupActionViewItem extends BaseActionViewItem {
 		const selectedBranch = this.isolationModel.selectedBranch ?? this.isolationModel.headBranch;
 		const branches: IBranchPickerBranch[] = this.branches.map(branch => ({
 			name: branch,
-			selected: branch === selectedBranch,
+			selected: branch === selectedBranch
 		}));
 		if (selectedBranch && !this.branches.includes(selectedBranch)) {
 			branches.unshift({
 				name: selectedBranch,
 				selected: true,
-				unavailable: true,
+				unavailable: true
 			});
 		}
 		const worktreeUnavailableReason = this.getWorktreeUnavailableReason();
-		const isolationState: 'enabled' | 'disabled' | 'hidden' =
-			worktreeUnavailableReason === undefined ? 'enabled' : 'disabled';
+		const isolationState: 'enabled' | 'disabled' | 'hidden' = worktreeUnavailableReason === undefined ? 'enabled' : 'disabled';
 
 		this.branchPicker.update({
 			label: presentation.label,
 			branches,
-			status: this.branchLoadState === 'loadingRepository' || this.branchLoadState === 'loadingBranches'
-				? 'loading'
-				: this.branchLoadState === 'error'
-					? 'error'
-					: this.branchLoadState === 'ready'
-						? 'ready'
-						: 'empty',
+			status:
+				this.branchLoadState === 'loadingRepository' || this.branchLoadState === 'loadingBranches'
+					? 'loading'
+					: this.branchLoadState === 'error'
+						? 'error'
+						: this.branchLoadState === 'ready'
+							? 'ready'
+							: 'empty',
 			canOpen,
 			disabledReason: presentation.reason,
 			missing: presentation.missing,
@@ -833,8 +968,8 @@ export class AutomationIsolationGroupActionViewItem extends BaseActionViewItem {
 			isolation: {
 				checked: this.isolationModel.isolationMode === 'worktree',
 				state: isolationState,
-				disabledReason: worktreeUnavailableReason,
-			},
+				disabledReason: worktreeUnavailableReason
+			}
 		});
 		this.updateVisibility();
 		this.revalidate();
@@ -844,70 +979,70 @@ export class AutomationIsolationGroupActionViewItem extends BaseActionViewItem {
 		const displayBranch = this.isolationModel.displayBranch;
 		if (!this.isolationModel.folderUri) {
 			return {
-				label: localize('automation.form.branch.unknown', "—"),
-				reason: localize('automation.form.branch.noFolderReason', "Select a folder to determine its Git branch."),
-				missing: true,
+				label: localize('automation.form.branch.unknown', '—'),
+				reason: localize('automation.form.branch.noFolderReason', 'Select a folder to determine its Git branch.'),
+				missing: true
 			};
 		}
 		if (!this.worktreeCapabilityResolved) {
 			return {
-				label: displayBranch ?? localize('automation.form.branch.unknown', "—"),
-				reason: localize('automation.form.branch.capabilityLoadingReason', "Session capabilities are loading."),
-				missing: !displayBranch,
+				label: displayBranch ?? localize('automation.form.branch.unknown', '—'),
+				reason: localize('automation.form.branch.capabilityLoadingReason', 'Session capabilities are loading.'),
+				missing: !displayBranch
 			};
 		}
 		if (!this.isolationModel.supportsWorktreeConfiguration) {
 			return {
-				label: displayBranch ?? localize('automation.form.branch.unknown', "—"),
-				reason: localize('automation.form.branch.unsupportedReason', "The selected session type does not support Worktree branch configuration."),
-				missing: !displayBranch,
+				label: displayBranch ?? localize('automation.form.branch.unknown', '—'),
+				reason: localize('automation.form.branch.unsupportedReason', 'The selected session type does not support Worktree branch configuration.'),
+				missing: !displayBranch
 			};
 		}
 		if (this.branchLoadState === 'error') {
 			return {
-				label: displayBranch ?? localize('automation.form.branch.loadError', "Unable to load branches"),
-				reason: localize('automation.form.branch.loadErrorReason', "Open the branch picker to retry loading local branches."),
-				missing: !displayBranch,
+				label: displayBranch ?? localize('automation.form.branch.loadError', 'Unable to load branches'),
+				reason: localize('automation.form.branch.loadErrorReason', 'Open the branch picker to retry loading local branches.'),
+				missing: !displayBranch
 			};
 		}
 		if (this.isolationModel.isolationMode !== 'worktree') {
 			return {
-				label: displayBranch ?? this.detachedCommit ?? localize('automation.form.branch.unknown', "—"),
-				reason: localize('automation.form.branch.folderModeReason', "Select Worktree to choose a branch."),
-				missing: !displayBranch && !this.detachedCommit,
+				label: displayBranch ?? this.detachedCommit ?? localize('automation.form.branch.unknown', '—'),
+				reason: localize('automation.form.branch.folderModeReason', 'Select Worktree to choose a branch.'),
+				missing: !displayBranch && !this.detachedCommit
 			};
 		}
 		switch (this.branchLoadState) {
 			case 'loadingRepository':
 			case 'loadingBranches':
 				return {
-					label: displayBranch ?? localize('automation.form.branch.loading', "Loading branches…"),
-					reason: localize('automation.form.branch.loadingReason', "Local branches are loading."),
-					missing: !displayBranch,
+					label: displayBranch ?? localize('automation.form.branch.loading', 'Loading branches…'),
+					reason: localize('automation.form.branch.loadingReason', 'Local branches are loading.'),
+					missing: !displayBranch
 				};
 			case 'noRepository':
 				return {
-					label: displayBranch ?? localize('automation.form.branch.noRepo', "no git repo"),
-					reason: localize('automation.form.branch.noRepoReason', "No Git repository was found for the selected folder."),
-					missing: !displayBranch,
+					label: displayBranch ?? localize('automation.form.branch.noRepo', 'no git repo'),
+					reason: localize('automation.form.branch.noRepoReason', 'No Git repository was found for the selected folder.'),
+					missing: !displayBranch
 				};
 			case 'empty':
 				return {
-					label: displayBranch ?? localize('automation.form.branch.noBranches', "No local branches"),
-					reason: localize('automation.form.branch.noBranchesReason', "No local branches were found in this repository."),
-					missing: !displayBranch,
+					label: displayBranch ?? localize('automation.form.branch.noBranches', 'No local branches'),
+					reason: localize('automation.form.branch.noBranchesReason', 'No local branches were found in this repository.'),
+					missing: !displayBranch
 				};
 			case 'ready':
 				return {
-					label: displayBranch ?? localize('automation.form.branch.select', "Select branch"),
-					reason: localize('automation.form.branch.chooseReason', "Choose the local branch to use as the Worktree base."),
-					missing: !displayBranch,
+					label: displayBranch ?? localize('automation.form.branch.select', 'Select branch'),
+					reason: localize('automation.form.branch.chooseReason', 'Choose the local branch to use as the Worktree base.'),
+					missing: !displayBranch
 				};
 			case 'noFolder':
 				return {
-					label: localize('automation.form.branch.unknown', "—"),
-					reason: localize('automation.form.branch.noFolderReason', "Select a folder to determine its Git branch."),
-					missing: true,
+					label: localize('automation.form.branch.unknown', '—'),
+					reason: localize('automation.form.branch.noFolderReason', 'Select a folder to determine its Git branch.'),
+					missing: true
 				};
 		}
 	}
@@ -916,22 +1051,24 @@ export class AutomationIsolationGroupActionViewItem extends BaseActionViewItem {
 		if (this.branchLoadState === 'error') {
 			return !!this.isolationModel.folderUri && this.worktreeCapabilityResolved && this.isolationModel.supportsWorktreeConfiguration;
 		}
-		return this.isolationModel.branchPickerAvailable
-			&& this.branchLoadState !== 'noFolder'
-			&& this.branchLoadState !== 'noRepository'
-			&& this.branchLoadState !== 'loadingRepository'
-			&& this.branchLoadState !== 'loadingBranches';
+		return (
+			this.isolationModel.branchPickerAvailable &&
+			this.branchLoadState !== 'noFolder' &&
+			this.branchLoadState !== 'noRepository' &&
+			this.branchLoadState !== 'loadingRepository' &&
+			this.branchLoadState !== 'loadingBranches'
+		);
 	}
 
 	private getWorktreeUnavailableReason(): string | undefined {
 		if (!this.isolationModel.folderUri) {
-			return localize('automation.form.isolation.worktreeNoFolder', "Select a folder to use Worktree isolation.");
+			return localize('automation.form.isolation.worktreeNoFolder', 'Select a folder to use Worktree isolation.');
 		}
 		if (!this.worktreeCapabilityResolved) {
-			return localize('automation.form.branch.capabilityLoadingReason', "Session capabilities are loading.");
+			return localize('automation.form.branch.capabilityLoadingReason', 'Session capabilities are loading.');
 		}
 		if (!this.isolationModel.supportsWorktreeConfiguration) {
-			return localize('automation.form.isolation.worktreeUnavailable', "Not supported by the selected session type");
+			return localize('automation.form.isolation.worktreeUnavailable', 'Not supported by the selected session type');
 		}
 		if (this.isolationModel.selectedBranch) {
 			return undefined;
@@ -939,19 +1076,19 @@ export class AutomationIsolationGroupActionViewItem extends BaseActionViewItem {
 		switch (this.branchLoadState) {
 			case 'loadingRepository':
 			case 'loadingBranches':
-				return localize('automation.form.branch.loadingReason', "Local branches are loading.");
+				return localize('automation.form.branch.loadingReason', 'Local branches are loading.');
 			case 'noRepository':
-				return localize('automation.form.branch.noRepoReason', "No Git repository was found for the selected folder.");
+				return localize('automation.form.branch.noRepoReason', 'No Git repository was found for the selected folder.');
 			case 'error':
-				return localize('automation.form.branch.loadErrorReason', "Open the branch picker to retry loading local branches.");
+				return localize('automation.form.branch.loadErrorReason', 'Open the branch picker to retry loading local branches.');
 			case 'empty':
-				return localize('automation.form.branch.noBranchesReason', "No local branches were found in this repository.");
+				return localize('automation.form.branch.noBranchesReason', 'No local branches were found in this repository.');
 			case 'ready':
 				return this.branches.length > 0
 					? undefined
-					: localize('automation.form.branch.noBranchesReason', "No local branches were found in this repository.");
+					: localize('automation.form.branch.noBranchesReason', 'No local branches were found in this repository.');
 			case 'noFolder':
-				return localize('automation.form.isolation.worktreeNoFolder', "Select a folder to use Worktree isolation.");
+				return localize('automation.form.isolation.worktreeNoFolder', 'Select a folder to use Worktree isolation.');
 		}
 	}
 
@@ -1002,20 +1139,22 @@ export class AutomationIsolationGroupActionViewItem extends BaseActionViewItem {
 		}
 		this.repository = repo;
 		const watcher = new DisposableStore();
-		watcher.add(autorun(reader => {
-			const head = repo.state.read(reader).HEAD;
-			if (head?.commit && head.name) {
-				this.detachedCommit = undefined;
-				this.isolationModel.setHeadBranch(head.name);
-			} else if (head?.commit) {
-				this.detachedCommit = localize('automation.form.branch.detached', "({0})", head.commit.slice(0, 7));
-				this.isolationModel.setHeadBranch(undefined);
-			} else {
-				this.detachedCommit = undefined;
-				this.isolationModel.setHeadBranch(undefined);
-			}
-			this.renderBranchControl();
-		}));
+		watcher.add(
+			autorun(reader => {
+				const head = repo.state.read(reader).HEAD;
+				if (head?.commit && head.name) {
+					this.detachedCommit = undefined;
+					this.isolationModel.setHeadBranch(head.name);
+				} else if (head?.commit) {
+					this.detachedCommit = localize('automation.form.branch.detached', '({0})', head.commit.slice(0, 7));
+					this.isolationModel.setHeadBranch(undefined);
+				} else {
+					this.detachedCommit = undefined;
+					this.isolationModel.setHeadBranch(undefined);
+				}
+				this.renderBranchControl();
+			})
+		);
 		this.branchRepoDisposable.value = watcher;
 		this.branchLoadState = 'loadingBranches';
 		this.renderBranchControl();
@@ -1045,7 +1184,7 @@ class AutomationPickerActionViewItem extends BaseActionViewItem {
 		action: IAction,
 		private readonly renderPicker: (container: HTMLElement) => void,
 		private readonly visible: IObservable<boolean> | undefined,
-		options?: IBaseActionViewItemOptions,
+		options?: IBaseActionViewItemOptions
 	) {
 		super(undefined, action, options);
 	}
@@ -1055,68 +1194,88 @@ class AutomationPickerActionViewItem extends BaseActionViewItem {
 		DOM.clearNode(container);
 		this.renderPicker(container);
 		const visible = this.visible;
-		this.visibilityWatch.value = visible ? autorun(reader => {
-			setAutomationControlVisible(container, visible.read(reader));
-		}) : undefined;
+		this.visibilityWatch.value = visible
+			? autorun(reader => {
+					setAutomationControlVisible(container, visible.read(reader));
+				})
+			: undefined;
 	}
 }
 
-registerAction2(class OpenAutomationsHarnessChipAction extends Action2 {
-	constructor() {
-		super({
-			id: AUTOMATIONS_HARNESS_CHIP_ACTION_ID,
-			title: localize2('automation.form.harnessChip.action', "Automations Harness Chip"),
-			f1: false,
-			precondition: ChatContextKeys.enabled,
-			menu: [{
-				id: AgentsWindowMenus.AutomationsDialogTargetToolbar,
-				group: 'navigation',
-				order: -1,
-				when: ChatContextKeys.inAutomationsDialog,
-			}],
-		});
+registerAction2(
+	class OpenAutomationsHarnessChipAction extends Action2 {
+		constructor() {
+			super({
+				id: AUTOMATIONS_HARNESS_CHIP_ACTION_ID,
+				title: localize2('automation.form.harnessChip.action', 'Automations Harness Chip'),
+				f1: false,
+				precondition: ChatContextKeys.enabled,
+				menu: [
+					{
+						id: AgentsWindowMenus.AutomationsDialogTargetToolbar,
+						group: 'navigation',
+						order: -1,
+						when: ChatContextKeys.inAutomationsDialog
+					}
+				]
+			});
+		}
+
+		override async run(): Promise<void> {
+			/* handled by action view item */
+		}
 	}
+);
 
-	override async run(): Promise<void> { /* handled by action view item */ }
-});
+registerAction2(
+	class OpenAutomationsWorkspacePickerAction extends Action2 {
+		constructor() {
+			super({
+				id: AUTOMATIONS_WORKSPACE_PICKER_ACTION_ID,
+				title: localize2('automation.form.workspacePicker.action', 'Automations Workspace Picker'),
+				f1: false,
+				precondition: ChatContextKeys.enabled,
+				menu: [
+					{
+						id: AgentsWindowMenus.AutomationsDialogTargetToolbar,
+						group: 'navigation',
+						order: -2,
+						when: ChatContextKeys.inAutomationsDialog
+					}
+				]
+			});
+		}
 
-registerAction2(class OpenAutomationsWorkspacePickerAction extends Action2 {
-	constructor() {
-		super({
-			id: AUTOMATIONS_WORKSPACE_PICKER_ACTION_ID,
-			title: localize2('automation.form.workspacePicker.action', "Automations Workspace Picker"),
-			f1: false,
-			precondition: ChatContextKeys.enabled,
-			menu: [{
-				id: AgentsWindowMenus.AutomationsDialogTargetToolbar,
-				group: 'navigation',
-				order: -2,
-				when: ChatContextKeys.inAutomationsDialog,
-			}],
-		});
+		override async run(): Promise<void> {
+			/* handled by action view item */
+		}
 	}
+);
 
-	override async run(): Promise<void> { /* handled by action view item */ }
-});
+registerAction2(
+	class OpenAutomationsIsolationGroupAction extends Action2 {
+		constructor() {
+			super({
+				id: AUTOMATIONS_ISOLATION_GROUP_ACTION_ID,
+				title: localize2('automation.form.isolationGroup.action', 'Automations Isolation Group'),
+				f1: false,
+				precondition: ChatContextKeys.enabled,
+				menu: [
+					{
+						id: AgentsWindowMenus.AutomationsDialogTargetToolbar,
+						group: 'navigation',
+						order: 2,
+						when: ChatContextKeys.inAutomationsDialog
+					}
+				]
+			});
+		}
 
-registerAction2(class OpenAutomationsIsolationGroupAction extends Action2 {
-	constructor() {
-		super({
-			id: AUTOMATIONS_ISOLATION_GROUP_ACTION_ID,
-			title: localize2('automation.form.isolationGroup.action', "Automations Isolation Group"),
-			f1: false,
-			precondition: ChatContextKeys.enabled,
-			menu: [{
-				id: AgentsWindowMenus.AutomationsDialogTargetToolbar,
-				group: 'navigation',
-				order: 2,
-				when: ChatContextKeys.inAutomationsDialog,
-			}],
-		});
+		override async run(): Promise<void> {
+			/* handled by action view item */
+		}
 	}
-
-	override async run(): Promise<void> { /* handled by action view item */ }
-});
+);
 
 export function renderForm(
 	form: HTMLElement,
@@ -1141,13 +1300,13 @@ export function renderForm(
 	customizations?: { readonly service: IAutomationService; readonly hoverService: IHoverService; readonly existingId?: string },
 	notifyError: (error: Error) => void = onUnexpectedError,
 	quickInputService?: IQuickInputService,
-	setRepositoryWarningVisible: (visible: boolean) => void = () => { },
-	setDialogMessage: (source: AutomationDialogMessageSource, message: IAutomationDialogMessage | undefined) => void = () => { },
-	focusDialogMessage: () => void = () => { },
+	setRepositoryWarningVisible: (visible: boolean) => void = () => {},
+	setDialogMessage: (source: AutomationDialogMessageSource, message: IAutomationDialogMessage | undefined) => void = () => {},
+	focusDialogMessage: () => void = () => {},
 	inputEditorOptions?: IChatInputPartOptions['inputEditorOptions'],
-	presentation: IAutomationFormPresentation = {},
+	presentation: IAutomationFormPresentation = {}
 ): IRenderFormHandle {
-	let reloadCustomizations: () => void = () => { };
+	let reloadCustomizations: () => void = () => {};
 	const validateForm = revalidate;
 	revalidate = () => {
 		reloadCustomizations();
@@ -1155,110 +1314,156 @@ export function renderForm(
 	};
 	const formContent = DOM.append(form, $('.automation-form-content'));
 	const nameRow = DOM.append(formContent, $('.automation-form-row'));
-	DOM.append(nameRow, $('span.automation-form-label', undefined, localize('automation.form.name', "Name")));
+	DOM.append(nameRow, $('span.automation-form-label', undefined, localize('automation.form.name', 'Name')));
 	const nameInputContainer = DOM.append(nameRow, $('.automation-form-input-host'));
-	const nameInput = disposables.add(new InputBox(nameInputContainer, contextViewService, {
-		inputBoxStyles: automationNameInputBoxStyles,
-		placeholder: localize('automation.form.namePlaceholder', "e.g. Morning standup notes"),
-		ariaLabel: localize('automation.form.name', "Name"),
-	}));
+	const nameInput = disposables.add(
+		new InputBox(nameInputContainer, contextViewService, {
+			inputBoxStyles: automationNameInputBoxStyles,
+			placeholder: localize('automation.form.namePlaceholder', 'e.g. Morning standup notes'),
+			ariaLabel: localize('automation.form.name', 'Name')
+		})
+	);
 	nameInput.value = state.name;
-	disposables.add(nameInput.onDidChange(value => {
-		state.name = value;
-		revalidate();
-	}));
+	disposables.add(
+		nameInput.onDidChange(value => {
+			state.name = value;
+			revalidate();
+		})
+	);
 
 	// The dialog cancels key-up events, which suppresses a native button's Space activation.
-	const activateOnSpace = (toggle: Switch) => disposables.add(DOM.addDisposableListener(toggle.domNode, DOM.EventType.KEY_DOWN, e => {
-		if (new StandardKeyboardEvent(e).equals(KeyCode.Space)) {
-			DOM.EventHelper.stop(e, true);
-			toggle.domNode.click();
-		}
-	}));
+	const activateOnSpace = (toggle: Switch) =>
+		disposables.add(
+			DOM.addDisposableListener(toggle.domNode, DOM.EventType.KEY_DOWN, e => {
+				if (new StandardKeyboardEvent(e).equals(KeyCode.Space)) {
+					DOM.EventHelper.stop(e, true);
+					toggle.domNode.click();
+				}
+			})
+		);
 	const runOptionsRow = DOM.append(formContent, $('.automation-run-options-row'));
 	const cloudRow = DOM.append(runOptionsRow, $('.automation-cloud-row'));
 	DOM.append(cloudRow, renderIcon(Codicon.cloud)).setAttribute('aria-hidden', 'true');
-	const cloudLabel = DOM.append(cloudRow, $('span.automation-cloud-label', { id: 'automation-cloud-label' }, localize('automation.form.runInCloud', "Run in the Cloud")));
+	const cloudLabel = DOM.append(
+		cloudRow,
+		$('span.automation-cloud-label', { id: 'automation-cloud-label' }, localize('automation.form.runInCloud', 'Run in the Cloud'))
+	);
 	const cloudSwitch = disposables.add(new Switch({ ariaLabel: cloudLabel.textContent! }));
 	cloudSwitch.domNode.setAttribute('aria-labelledby', 'automation-cloud-label');
 	activateOnSpace(cloudSwitch);
 	DOM.append(cloudRow, cloudSwitch.domNode);
 	if (!isEdit) {
-		DOM.append(cloudRow, $('span.automation-cloud-preview', { id: 'automation-cloud-preview' }, localize('automation.form.cloudPreview', "Preview")));
+		DOM.append(cloudRow, $('span.automation-cloud-preview', { id: 'automation-cloud-preview' }, localize('automation.form.cloudPreview', 'Preview')));
 		cloudSwitch.domNode.setAttribute('aria-describedby', 'automation-cloud-preview');
 	}
 	const loadingHoverLifecycleOptions = { groupId: generateUuid() };
-	const cloudLoading = DOM.append(cloudRow, $('.automation-loading-spinner', {
-		role: 'status',
-		'aria-live': 'polite',
-		'aria-atomic': 'true',
-	}));
+	const cloudLoading = DOM.append(
+		cloudRow,
+		$('.automation-loading-spinner', {
+			role: 'status',
+			'aria-live': 'polite',
+			'aria-atomic': 'true'
+		})
+	);
 	const cloudLoadingIcon = DOM.append(cloudLoading, renderIcon(Codicon.loading));
 	cloudLoadingIcon.classList.add('codicon-modifier-spin');
 	DOM.hide(cloudLoading);
 	let cloudLoadingMessage = '';
 	if (customizations?.hoverService) {
-		disposables.add(customizations.hoverService.setupDelayedHover(cloudLoading, () => ({
-			content: cloudLoadingMessage,
-			style: HoverStyle.Pointer,
-		}), loadingHoverLifecycleOptions));
+		disposables.add(
+			customizations.hoverService.setupDelayedHover(
+				cloudLoading,
+				() => ({
+					content: cloudLoadingMessage,
+					style: HoverStyle.Pointer
+				}),
+				loadingHoverLifecycleOptions
+			)
+		);
 	}
 
 	const continueSessionRow = DOM.append(runOptionsRow, $('.automation-continue-session-row'));
 	DOM.append(continueSessionRow, renderIcon(Codicon.history)).setAttribute('aria-hidden', 'true');
-	const continueSessionLabel = DOM.append(continueSessionRow, $('span.automation-cloud-label', { id: 'automation-continue-session-label' }, localize('automation.form.continueSession', "Same Chat")));
-	const continueSessionDescription = localize('automation.form.continueSessionDescription', "Each run continues the previous run's chat instead of starting a new one.");
+	const continueSessionLabel = DOM.append(
+		continueSessionRow,
+		$('span.automation-cloud-label', { id: 'automation-continue-session-label' }, localize('automation.form.continueSession', 'Same Chat'))
+	);
+	const continueSessionDescription = localize(
+		'automation.form.continueSessionDescription',
+		"Each run continues the previous run's chat instead of starting a new one."
+	);
 	const continueSessionSwitch = disposables.add(new Switch({ ariaLabel: continueSessionLabel.textContent!, title: continueSessionDescription }));
 	continueSessionSwitch.domNode.setAttribute('aria-labelledby', 'automation-continue-session-label');
 	activateOnSpace(continueSessionSwitch);
-	disposables.add(continueSessionSwitch.onChange(checked => state.continueSession = checked));
+	disposables.add(continueSessionSwitch.onChange(checked => (state.continueSession = checked)));
 	DOM.append(continueSessionRow, continueSessionSwitch.domNode);
 	DOM.append(continueSessionRow, $('span.automation-visually-hidden', { id: 'automation-continue-session-description' }, continueSessionDescription));
-	const continueSessionReason = DOM.append(continueSessionRow, $('span.automation-continue-session-reason', { id: 'automation-continue-session-reason' }, localize('automation.form.continueSessionCloud', "Not available in the cloud")));
+	const continueSessionReason = DOM.append(
+		continueSessionRow,
+		$(
+			'span.automation-continue-session-reason',
+			{ id: 'automation-continue-session-reason' },
+			localize('automation.form.continueSessionCloud', 'Not available in the cloud')
+		)
+	);
 
 	const sessionSection = DOM.append(formContent, $('.automation-session-section'));
 	const scheduleRow = DOM.append(formContent, $('.automation-form-row.automation-form-schedule-row'));
 	const scheduleSelectOptions: ISelectBoxOptions = {
 		useCustomDrawn: !hasNativeContextMenu(configurationService),
 		anchorPosition: AnchorPosition.ABOVE,
-		maxVisibleOptions: 6,
+		maxVisibleOptions: 6
 	};
-	const scheduleSelect = (options: ISelectOptionItem[], selected: number, ariaLabel: string) => disposables.add(presentation.createScheduleSelect?.(options, selected, ariaLabel)
-		?? new SelectBox(options, selected, contextViewService, defaultSelectBoxStyles, { ...scheduleSelectOptions, ariaLabel }));
+	const scheduleSelect = (options: ISelectOptionItem[], selected: number, ariaLabel: string) =>
+		disposables.add(
+			presentation.createScheduleSelect?.(options, selected, ariaLabel) ??
+				new SelectBox(options, selected, contextViewService, defaultSelectBoxStyles, { ...scheduleSelectOptions, ariaLabel })
+		);
 
 	const intervalGroup = DOM.append(scheduleRow, $('.automation-form-schedule-group'));
-	DOM.append(intervalGroup, $('span.automation-form-label', undefined, localize('automation.form.trigger', "Trigger")));
+	DOM.append(intervalGroup, $('span.automation-form-label', undefined, localize('automation.form.trigger', 'Trigger')));
 	let intervals: { readonly value: AutomationInterval | AutomationTriggerFamily; readonly label: string }[] = INTERVALS;
 	const intervalOptions: ISelectOptionItem[] = intervals.map(item => ({ text: item.label }));
-	const intervalIndex = Math.max(0, INTERVALS.findIndex(item => item.value === state.interval));
-	const intervalSelect = scheduleSelect(intervalOptions, intervalIndex, localize('automation.form.trigger', "Trigger"));
+	const intervalIndex = Math.max(
+		0,
+		INTERVALS.findIndex(item => item.value === state.interval)
+	);
+	const intervalSelect = scheduleSelect(intervalOptions, intervalIndex, localize('automation.form.trigger', 'Trigger'));
 	const intervalSelectContainer = DOM.append(intervalGroup, $('.automation-form-schedule-select-container'));
 	intervalSelect.render(intervalSelectContainer);
 
 	const timeGroup = DOM.append(scheduleRow, $('.automation-form-schedule-group.automation-form-time-group'));
-	const timeLabel = DOM.append(timeGroup, $('span.automation-form-label', undefined, localize('automation.form.time', "Time")));
+	const timeLabel = DOM.append(timeGroup, $('span.automation-form-label', undefined, localize('automation.form.time', 'Time')));
 	const timeOptions = buildTimeOptions(state.hour, state.minute);
 	const initialTimeIndex = timeOptions.findIndex(option => option.hour === state.hour && option.minute === state.minute);
-	const timeSelect = scheduleSelect(timeOptions.map(opt => ({ text: opt.label })), initialTimeIndex, localize('automation.form.time', "Time"));
+	const timeSelect = scheduleSelect(
+		timeOptions.map(opt => ({ text: opt.label })),
+		initialTimeIndex,
+		localize('automation.form.time', 'Time')
+	);
 	const timeSelectContainer = DOM.append(timeGroup, $('.automation-form-schedule-select-container.automation-form-time-select-container'));
 	timeSelect.render(timeSelectContainer);
-	disposables.add(timeSelect.onDidSelect(e => {
-		const opt = timeOptions[e.index];
-		state.hour = opt.hour;
-		state.minute = opt.minute;
-		revalidate();
-	}));
+	disposables.add(
+		timeSelect.onDidSelect(e => {
+			const opt = timeOptions[e.index];
+			state.hour = opt.hour;
+			state.minute = opt.minute;
+			revalidate();
+		})
+	);
 
 	const dayGroup = DOM.append(scheduleRow, $('.automation-form-schedule-group.automation-form-day-group'));
-	DOM.append(dayGroup, $('span.automation-form-label', undefined, localize('automation.form.day', "Day of week")));
+	DOM.append(dayGroup, $('span.automation-form-label', undefined, localize('automation.form.day', 'Day of week')));
 	const dayOptions: ISelectOptionItem[] = DAYS_OF_WEEK.map(d => ({ text: d }));
-	const daySelect = scheduleSelect(dayOptions, Math.min(Math.max(state.day, 0), DAYS_OF_WEEK.length - 1), localize('automation.form.day', "Day of week"));
+	const daySelect = scheduleSelect(dayOptions, Math.min(Math.max(state.day, 0), DAYS_OF_WEEK.length - 1), localize('automation.form.day', 'Day of week'));
 	const daySelectContainer = DOM.append(dayGroup, $('.automation-form-schedule-select-container'));
 	daySelect.render(daySelectContainer);
-	disposables.add(daySelect.onDidSelect(e => {
-		state.day = e.index;
-		revalidate();
-	}));
+	disposables.add(
+		daySelect.onDidSelect(e => {
+			state.day = e.index;
+			revalidate();
+		})
+	);
 	const triggerContainer = DOM.append(formContent, $('.automation-trigger-editor'));
 	const requiredTriggerFields = DOM.append(formContent, $('.automation-trigger-required-fields'));
 	const eventGroup = DOM.append(scheduleRow, $('.automation-form-schedule-group.automation-form-event-group'));
@@ -1267,10 +1472,19 @@ export function renderForm(
 	scheduleError.id = 'automation-schedule-error';
 	DOM.hide(scheduleError);
 	const durationContent = $('.automation-duration-settings');
-	const customizationSelection = disposables.add(new AutomationCustomizationSelection(
-		formContent, customizations?.service, customizations?.hoverService, logService, customizations?.existingId, triggerFields, durationContent,
-		setDialogMessage, () => configurationService.getValue<boolean>(AUTOMATIONS_MODAL_SETTING) === true,
-	));
+	const customizationSelection = disposables.add(
+		new AutomationCustomizationSelection(
+			formContent,
+			customizations?.service,
+			customizations?.hoverService,
+			logService,
+			customizations?.existingId,
+			triggerFields,
+			durationContent,
+			setDialogMessage,
+			() => configurationService.getValue<boolean>(AUTOMATIONS_MODAL_SETTING) === true
+		)
+	);
 
 	const cronGroup = DOM.append(scheduleRow, $('.automation-form-schedule-group.automation-form-cron-group'));
 	const cronTimeZone = state.cronTimeZone ?? Intl.DateTimeFormat().resolvedOptions().timeZone;
@@ -1279,17 +1493,20 @@ export function renderForm(
 	scheduleRow.after(cronDescription);
 	const updateCronDescription = () => {
 		const expression = state.cronExpression ?? '';
-		const description = state.interval === 'cron' && expression.trim() && !getAutomationCronValidationError(expression, cronTimeZone)
-			? describeAutomationCron(expression)
-			: '';
+		const description =
+			state.interval === 'cron' && expression.trim() && !getAutomationCronValidationError(expression, cronTimeZone)
+				? describeAutomationCron(expression)
+				: '';
 		cronDescription.textContent = description;
 		DOM.setVisibility(!!description, cronDescription);
 	};
-	disposables.add(cronInput.onDidChange(value => {
-		state.cronExpression = value;
-		updateCronDescription();
-		revalidate();
-	}));
+	disposables.add(
+		cronInput.onDidChange(value => {
+			state.cronExpression = value;
+			updateCronDescription();
+			revalidate();
+		})
+	);
 	const applyIntervalVisibility = () => {
 		const showTime = state.interval === 'daily' || state.interval === 'weekdays' || state.interval === 'weekly';
 		const showDay = state.interval === 'weekly';
@@ -1305,99 +1522,142 @@ export function renderForm(
 			intervals = ['weekly', 'daily', 'hourly'].flatMap(value => INTERVALS.filter(item => item.value === value));
 			const families = triggerEditor.families;
 			intervals.push(
-				...(families.includes('issue') ? [{ value: 'issue' as const, label: localize('automation.trigger.issue', "Issue") }] : []),
-				...(families.includes('pullRequest') ? [{ value: 'pullRequest' as const, label: localize('automation.trigger.pr', "Pull Request") }] : []),
-				...INTERVALS.filter(item => item.value === 'manual'),
+				...(families.includes('issue') ? [{ value: 'issue' as const, label: localize('automation.trigger.issue', 'Issue') }] : []),
+				...(families.includes('pullRequest') ? [{ value: 'pullRequest' as const, label: localize('automation.trigger.pr', 'Pull Request') }] : []),
+				...INTERVALS.filter(item => item.value === 'manual')
 			);
 		}
-		const selected = cloud && state.cloudTrigger ? automationTriggerFamily(state.cloudTrigger.triggers) ?? state.interval : state.interval;
+		const selected = cloud && state.cloudTrigger ? (automationTriggerFamily(state.cloudTrigger.triggers) ?? state.interval) : state.interval;
 		const unsupportedInterval = !intervals.some(item => item.value === selected);
 		if (unsupportedInterval) {
-			intervals = [{ value: selected, label: localize('automation.trigger.choose', "Choose a trigger") }, ...intervals];
+			intervals = [{ value: selected, label: localize('automation.trigger.choose', 'Choose a trigger') }, ...intervals];
 		}
-		intervalSelect.setOptions(intervals.map(item => ({
-			text: item.label,
-			isDisabled: unsupportedInterval && item.value === selected,
-		})), Math.max(0, intervals.findIndex(item => item.value === selected)));
+		intervalSelect.setOptions(
+			intervals.map(item => ({
+				text: item.label,
+				isDisabled: unsupportedInterval && item.value === selected
+			})),
+			Math.max(
+				0,
+				intervals.findIndex(item => item.value === selected)
+			)
+		);
 		applyIntervalVisibility();
 	};
 	applyIntervalVisibility();
 	revalidate();
-	disposables.add(intervalSelect.onDidSelect(e => {
-		const value = intervals[e.index].value;
-		if (value === 'issue' || value === 'pullRequest') {
-			triggerEditor.selectFamily(value);
-		} else {
-			state.interval = value;
-			triggerEditor.selectFamily(undefined);
-		}
-		updateIntervalOptions(getProviderConfiguration(state.providerId) !== undefined);
-		revalidate();
-	}));
+	disposables.add(
+		intervalSelect.onDidSelect(e => {
+			const value = intervals[e.index].value;
+			if (value === 'issue' || value === 'pullRequest') {
+				triggerEditor.selectFamily(value);
+			} else {
+				state.interval = value;
+				triggerEditor.selectFamily(undefined);
+			}
+			updateIntervalOptions(getProviderConfiguration(state.providerId) !== undefined);
+			revalidate();
+		})
+	);
 
 	// The execution mode constrains the harness before workspace selection.
 	const initialProviderConfiguration = getProviderConfiguration(state.providerId);
 	const runInCloud = observableValue(form, initialProviderConfiguration !== undefined);
 	// New automations keep an enabled cloud provider reachable before its catalogue is ready, so the switch can
 	// offer to connect; saving stays gated on allowedProviders.
-	const findCloudProvider = (reader: IReader | undefined) => allowedProviders.read(reader).find(id => getProviderConfiguration(id) !== undefined)
-		?? (isEdit ? undefined : sessionsManagementService.getAllProviderSessionTypes()
-			.find(type => getProviderConfiguration(type.providerId)?.sessionTypes.includes(type.sessionType.id))?.providerId);
+	const findCloudProvider = (reader: IReader | undefined) =>
+		allowedProviders.read(reader).find(id => getProviderConfiguration(id) !== undefined) ??
+		(isEdit
+			? undefined
+			: sessionsManagementService
+					.getAllProviderSessionTypes()
+					.find(type => getProviderConfiguration(type.providerId)?.sessionTypes.includes(type.sessionType.id))?.providerId);
 	// Cloud stays selected if it becomes unavailable while the dialog is open; it never falls back to a local provider.
 	const openCloudProvider = isEdit ? (initialProviderConfiguration ? state.providerId : undefined) : findCloudProvider(undefined);
 	const cloudProvider = derived(reader => findCloudProvider(reader) ?? (runInCloud.read(reader) ? openCloudProvider : undefined));
 	const cloudCreatable = () => allowedProviders.get().some(id => getProviderConfiguration(id) !== undefined);
-	const cloudUnavailableMessage = () => isEdit
-		? localize('automation.form.cloudUnavailableEdit', "Cloud automations are unavailable. Try again in a few moments.")
-		: configurationService.getValue<boolean>(CHAT_CLOUD_AUTOMATIONS_ENABLED_SETTING) !== true
-			? localize('automation.form.cloudDisabled', "Cloud automations are disabled. To create this automation, enable the {0} setting or turn off Run in the cloud.", CHAT_CLOUD_AUTOMATIONS_ENABLED_SETTING)
-			: localize('automation.form.cloudUnavailableRetry', "Cloud automations are unavailable. Try again in a few moments, or turn off Run in the cloud.");
+	const cloudUnavailableMessage = () =>
+		isEdit
+			? localize('automation.form.cloudUnavailableEdit', 'Cloud automations are unavailable. Try again in a few moments.')
+			: configurationService.getValue<boolean>(CHAT_CLOUD_AUTOMATIONS_ENABLED_SETTING) !== true
+				? localize(
+						'automation.form.cloudDisabled',
+						'Cloud automations are disabled. To create this automation, enable the {0} setting or turn off Run in the cloud.',
+						CHAT_CLOUD_AUTOMATIONS_ENABLED_SETTING
+					)
+				: localize(
+						'automation.form.cloudUnavailableRetry',
+						'Cloud automations are unavailable. Try again in a few moments, or turn off Run in the cloud.'
+					);
 	// Provider configurations are not observable; the allowed providers change whenever the cloud gate does.
 	const availableCloudConfiguration = derived(reader => {
 		allowedProviders.read(reader);
 		return getProviderConfiguration(cloudProvider.read(reader));
 	});
-	const cloudConfiguration = derived(reader => runInCloud.read(reader) ? availableCloudConfiguration.read(reader) : undefined);
+	const cloudConfiguration = derived(reader => (runInCloud.read(reader) ? availableCloudConfiguration.read(reader) : undefined));
 	let eventModeActive = runInCloud.get() && !!state.cloudTrigger;
-	const triggerEditor = disposables.add(instantiationService.createInstance(AutomationTriggerEditor,
-		triggerContainer, eventGroup, requiredTriggerFields, triggerFields, state, isEdit ? state.cloudTrigger : undefined, state.triggerExternalResource, scheduleSelectOptions, () => {
-			const eventMode = runInCloud.get() && !!state.cloudTrigger;
-			const leftEventMode = eventModeActive && !eventMode;
-			eventModeActive = eventMode;
-			if (eventMode) {
-				state.interval = 'custom';
-			} else if (leftEventMode && state.interval === 'custom' && !state.triggerReadOnly) {
-				state.interval = 'daily';
-			}
-			scheduleRow.style.display = eventMode && state.triggerReadOnly ? 'none' : '';
-			customizationSelection.setAdditionalContentVisible(eventMode && !state.triggerReadOnly);
-			updateIntervalOptions(runInCloud.get());
-			revalidate();
-		}, () => cloudConfiguration.get()?.loadTriggers?.()));
+	const triggerEditor = disposables.add(
+		instantiationService.createInstance(
+			AutomationTriggerEditor,
+			triggerContainer,
+			eventGroup,
+			requiredTriggerFields,
+			triggerFields,
+			state,
+			isEdit ? state.cloudTrigger : undefined,
+			state.triggerExternalResource,
+			scheduleSelectOptions,
+			() => {
+				const eventMode = runInCloud.get() && !!state.cloudTrigger;
+				const leftEventMode = eventModeActive && !eventMode;
+				eventModeActive = eventMode;
+				if (eventMode) {
+					state.interval = 'custom';
+				} else if (leftEventMode && state.interval === 'custom' && !state.triggerReadOnly) {
+					state.interval = 'daily';
+				}
+				scheduleRow.style.display = eventMode && state.triggerReadOnly ? 'none' : '';
+				customizationSelection.setAdditionalContentVisible(eventMode && !state.triggerReadOnly);
+				updateIntervalOptions(runInCloud.get());
+				revalidate();
+			},
+			() => cloudConfiguration.get()?.loadTriggers?.()
+		)
+	);
 	// Shown whenever cloud automations are enabled, decided once so the switch never appears or disappears
 	// while the dialog is open. Turning it on connects to the provider when it cannot create yet.
 	const showCloudSwitch = isEdit ? initialProviderConfiguration !== undefined : cloudProvider.get() !== undefined;
 	setAutomationControlVisible(cloudRow, showCloudSwitch);
 	cloudSwitch.disabled = isEdit;
-	disposables.add(autorun(reader => {
-		cloudSwitch.checked = runInCloud.read(reader);
-	}));
+	disposables.add(
+		autorun(reader => {
+			cloudSwitch.checked = runInCloud.read(reader);
+		})
+	);
 	const sessionConfigurationErrorMessage = observableValue<string | undefined>(form, undefined);
 	let switchingTarget = false;
 	let connectingCloud = false;
 	// A cloud draft (for example a duplicated cloud automation) has no local target to restore.
 	let localTarget = initialProviderConfiguration ? { ...state, folderUri: undefined, providerId: undefined, sessionTypeId: undefined } : { ...state };
 	const isolationModel = new AutomationIsolationModel(state);
-	disposables.add(autorun(reader => {
-		const configuration = cloudConfiguration.read(reader);
-		const catalog = configuration?.triggers?.read(reader);
-		const target = configuration?.getWorkspaceTarget(isolationModel.folderUriObs.read(reader)).read(reader);
-		if (catalog?.kind === 'loading') {
-			configuration?.loadTriggers?.();
-		}
-		triggerEditor.update(catalog, configuration !== undefined && configuration.triggers !== undefined, target?.allowReadAccessTriggers);
-	}));
-	const workspaceControlsVisible = derived(reader => !runInCloud.read(reader) && !isolationModel.isQuickChatObs.read(reader) && isolationModel.folderUriObs.read(reader)?.scheme !== GITHUB_REMOTE_FILE_SCHEME && isolationModel.folderUriObs.read(reader) !== undefined);
+	disposables.add(
+		autorun(reader => {
+			const configuration = cloudConfiguration.read(reader);
+			const catalog = configuration?.triggers?.read(reader);
+			const target = configuration?.getWorkspaceTarget(isolationModel.folderUriObs.read(reader)).read(reader);
+			if (catalog?.kind === 'loading') {
+				configuration?.loadTriggers?.();
+			}
+			triggerEditor.update(catalog, configuration !== undefined && configuration.triggers !== undefined, target?.allowReadAccessTriggers);
+		})
+	);
+	const workspaceControlsVisible = derived(
+		reader =>
+			!runInCloud.read(reader) &&
+			!isolationModel.isQuickChatObs.read(reader) &&
+			isolationModel.folderUriObs.read(reader)?.scheme !== GITHUB_REMOTE_FILE_SCHEME &&
+			isolationModel.folderUriObs.read(reader) !== undefined
+	);
 	const sessionTypesChanged = observableSignalFromEvent(form, sessionsManagementService.onDidChangeSessionTypes);
 	const sessionTypes = derived(reader => {
 		sessionTypesChanged.read(reader);
@@ -1411,32 +1671,31 @@ export function renderForm(
 	const pickerProviders = derived(reader => {
 		const allowed = allowedProviders.read(reader);
 		const cloud = cloudProvider.read(reader);
-		return [...allowed, ...(cloud && !allowed.includes(cloud) ? [cloud] : [])]
-			.filter(id => runInCloud.read(reader)
-				? id === cloud
-				: !getProviderConfiguration(id));
+		return [...allowed, ...(cloud && !allowed.includes(cloud) ? [cloud] : [])].filter(id =>
+			runInCloud.read(reader) ? id === cloud : !getProviderConfiguration(id)
+		);
 	});
-	const sessionTypePicker = disposables.add(instantiationService.createInstance(MobileSessionTypePicker, constObservable<ISession | undefined>(undefined), {
-		persistSelection: false,
-		preserveUnavailableSelection: true,
-		telemetrySource: 'AutomationSessionTypePicker',
-		allowedProviders: pickerProviders,
-		providerId: derived(reader => runInCloud.read(reader) ? cloudProvider.read(reader) : undefined),
-		prepareSessionTypeSelection: () => workspacePicker.onWillSelectWorkspace(),
-	}));
+	const sessionTypePicker = disposables.add(
+		instantiationService.createInstance(MobileSessionTypePicker, constObservable<ISession | undefined>(undefined), {
+			persistSelection: false,
+			preserveUnavailableSelection: true,
+			telemetrySource: 'AutomationSessionTypePicker',
+			allowedProviders: pickerProviders,
+			providerId: derived(reader => (runInCloud.read(reader) ? cloudProvider.read(reader) : undefined)),
+			prepareSessionTypeSelection: () => workspacePicker.onWillSelectWorkspace()
+		})
+	);
 	sessionTypePicker.setQuickChatSource(isolationModel.isQuickChatObs);
 	sessionTypePicker.setFolderSource(isolationModel.folderUriObs, {
-		initialPick: state.sessionTypeId
-			? { providerId: state.providerId, sessionTypeId: state.sessionTypeId }
-			: undefined,
-		preserveUnavailableInitialPick: true,
+		initialPick: state.sessionTypeId ? { providerId: state.providerId, sessionTypeId: state.sessionTypeId } : undefined,
+		preserveUnavailableInitialPick: true
 	});
 	// The dialog has no session, so the input part reads the active session type from the picker via this delegate.
 	const onDidChangeSessionType = disposables.add(new Emitter<AgentSessionTarget>());
 	const onDidChangeSessionTarget = disposables.add(new Emitter<void>());
 	const sessionTypeDelegate: ISessionTypePickerDelegate = {
 		getActiveSessionProvider: () => sessionTypePicker.modelTargetChatSessionType.get(),
-		onDidChangeActiveSessionProvider: onDidChangeSessionType.event,
+		onDidChangeActiveSessionProvider: onDidChangeSessionType.event
 	};
 	const syncStateFromPicker = () => {
 		if (switchingTarget) {
@@ -1447,10 +1706,12 @@ export function renderForm(
 		state.sessionTypeId = pick?.sessionTypeId;
 		const configuration = cloudConfiguration.get();
 		const target = configuration?.getWorkspaceTarget(state.folderUri).get();
-		const preservesExistingPublicTarget = isEdit && initialTarget?.kind === 'workspace'
-			&& isEqual(state.folderUri, initialTarget.folderUri) && target?.isPrivateRepository === false;
+		const preservesExistingPublicTarget =
+			isEdit && initialTarget?.kind === 'workspace' && isEqual(state.folderUri, initialTarget.folderUri) && target?.isPrivateRepository === false;
 		state.resolvedFolderUri = preservesExistingPublicTarget ? initialTarget.folderUri : target?.workspace;
-		state.targetPending = target?.pending ? { message: target.disabledReason ?? localize('automation.form.checkingTarget', "Checking target availability...") } : undefined;
+		state.targetPending = target?.pending
+			? { message: target.disabledReason ?? localize('automation.form.checkingTarget', 'Checking target availability...') }
+			: undefined;
 		state.targetDisabledReason = target?.pending || preservesExistingPublicTarget ? undefined : target?.disabledReason;
 		state.timeZone = configuration?.timeZone;
 		if (runInCloud.get()) {
@@ -1466,29 +1727,34 @@ export function renderForm(
 		}
 		if (connectingCloud) {
 			state.targetDisabledReason = undefined;
-			state.targetPending = { message: localize('automation.form.connectingCloud', "Connecting to cloud automations...") };
+			state.targetPending = { message: localize('automation.form.connectingCloud', 'Connecting to cloud automations...') };
 		}
 		onDidChangeSessionTarget.fire();
 	};
-	disposables.add(autorun(reader => {
-		const modelTarget = sessionTypePicker.modelTargetChatSessionType.read(reader);
-		if (modelTarget) {
-			onDidChangeSessionType.fire(modelTarget);
-		}
-	}));
+	disposables.add(
+		autorun(reader => {
+			const modelTarget = sessionTypePicker.modelTargetChatSessionType.read(reader);
+			if (modelTarget) {
+				onDidChangeSessionType.fire(modelTarget);
+			}
+		})
+	);
 	// Seed state from the picker's initial default (edit: saved type; create: folder default).
 	syncStateFromPicker();
 	// Covers both explicit user picks and recomputes (e.g. an agent host
 	// advertising its session types after the dialog opened), so the saved
 	// automation always matches the chip the picker displays.
 
-	const workspacePicker = disposables.add(instantiationService.createInstance(MobileAutomationsWorkspacePicker, {
-		restoreFromSessions: false,
-		canRestoreWorkspace: () => false,
-		canSelectWorkspace: (folderUri, preferredProviderId) => folderUri.scheme === GITHUB_REMOTE_FILE_SCHEME
-			? Promise.resolve(availableCloudConfiguration.get()?.getWorkspaceTarget(folderUri).get().workspace !== undefined)
-			: canSelectAutomationWorkspace(folderUri, preferredProviderId, sessionsManagementService, workspaceTrustRequestService),
-	}));
+	const workspacePicker = disposables.add(
+		instantiationService.createInstance(MobileAutomationsWorkspacePicker, {
+			restoreFromSessions: false,
+			canRestoreWorkspace: () => false,
+			canSelectWorkspace: (folderUri, preferredProviderId) =>
+				folderUri.scheme === GITHUB_REMOTE_FILE_SCHEME
+					? Promise.resolve(availableCloudConfiguration.get()?.getWorkspaceTarget(folderUri).get().workspace !== undefined)
+					: canSelectAutomationWorkspace(folderUri, preferredProviderId, sessionsManagementService, workspaceTrustRequestService)
+		})
+	);
 	workspacePicker.setTargetModel(isolationModel);
 	workspacePicker.setLayoutService(layoutService);
 	workspacePicker.setCloudConfiguration(availableCloudConfiguration);
@@ -1501,11 +1767,14 @@ export function renderForm(
 		notifyError(error);
 	};
 
-	const automationSessionDraftSynchronizer = disposables.add(new AutomationSessionDraftSynchronizer(
-		sessionsManagementService,
-		(folderUri, preferredProviderId) => canSelectAutomationWorkspace(folderUri, preferredProviderId, sessionsManagementService, workspaceTrustRequestService),
-		error => logService.error('[AutomationDialog] Failed to synchronize the automation session draft.', error),
-	));
+	const automationSessionDraftSynchronizer = disposables.add(
+		new AutomationSessionDraftSynchronizer(
+			sessionsManagementService,
+			(folderUri, preferredProviderId) =>
+				canSelectAutomationWorkspace(folderUri, preferredProviderId, sessionsManagementService, workspaceTrustRequestService),
+			error => logService.error('[AutomationDialog] Failed to synchronize the automation session draft.', error)
+		)
+	);
 	let resolvedInitialProviderId = initialTarget?.providerId;
 	let resolvedInitialSessionTypeId = initialTarget?.sessionTypeId;
 	const getInitialSessionConfiguration = (folderUri: URI | undefined, providerId: string | undefined, sessionTypeId: string, isQuickChat: boolean) => {
@@ -1539,13 +1808,20 @@ export function renderForm(
 			hasWorkspace: !!folderUri,
 			targetDisabled: !!state.targetDisabledReason,
 			targetPending: !!state.targetPending,
-			providerAllowed: pick?.providerId !== undefined && allowedProviders.get().includes(pick.providerId),
+			providerAllowed: pick?.providerId !== undefined && allowedProviders.get().includes(pick.providerId)
 		});
 		if (diagnostic !== lastDraftTargetDiagnostic) {
 			lastDraftTargetDiagnostic = diagnostic;
 			logService.trace('[AutomationDialog] Session draft target', diagnostic);
 		}
-		if (!pick || state.targetDisabledReason || state.targetPending || pick.providerId === undefined || !allowedProviders.get().includes(pick.providerId) || (!isQuickChat && !folderUri)) {
+		if (
+			!pick ||
+			state.targetDisabledReason ||
+			state.targetPending ||
+			pick.providerId === undefined ||
+			!allowedProviders.get().includes(pick.providerId) ||
+			(!isQuickChat && !folderUri)
+		) {
 			automationSessionDraftSynchronizer.update(undefined);
 			return;
 		}
@@ -1556,7 +1832,7 @@ export function renderForm(
 					kind: 'quickChat',
 					providerId,
 					sessionTypeId: pick.sessionTypeId,
-					sessionConfiguration: getInitialSessionConfiguration(undefined, providerId, pick.sessionTypeId, true),
+					sessionConfiguration: getInitialSessionConfiguration(undefined, providerId, pick.sessionTypeId, true)
 				});
 			}
 		} else if (folderUri) {
@@ -1565,28 +1841,34 @@ export function renderForm(
 				folderUri,
 				providerId: pick.providerId,
 				sessionTypeId: pick.sessionTypeId,
-				sessionConfiguration: getInitialSessionConfiguration(folderUri, pick.providerId, pick.sessionTypeId, false),
+				sessionConfiguration: getInitialSessionConfiguration(folderUri, pick.providerId, pick.sessionTypeId, false)
 			});
 		}
 	};
-	disposables.add(sessionTypePicker.onDidChangeSelectedPick(() => {
-		syncStateFromPicker();
-		updateAutomationSessionTarget();
-		revalidate();
-	}));
-	disposables.add(sessionsManagementService.onDidChangeSessionTypes(() => {
-		updateAutomationSessionTarget();
-		revalidate();
-	}));
-	disposables.add(autorun(reader => {
-		allowedProviders.read(reader);
-		pickerProviders.read(reader);
-		sessionTypes.read(reader);
-		cloudConfiguration.read(reader)?.getWorkspaceTarget(isolationModel.folderUriObs.read(reader)).read(reader);
-		syncStateFromPicker();
-		updateAutomationSessionTarget();
-		revalidate();
-	}));
+	disposables.add(
+		sessionTypePicker.onDidChangeSelectedPick(() => {
+			syncStateFromPicker();
+			updateAutomationSessionTarget();
+			revalidate();
+		})
+	);
+	disposables.add(
+		sessionsManagementService.onDidChangeSessionTypes(() => {
+			updateAutomationSessionTarget();
+			revalidate();
+		})
+	);
+	disposables.add(
+		autorun(reader => {
+			allowedProviders.read(reader);
+			pickerProviders.read(reader);
+			sessionTypes.read(reader);
+			cloudConfiguration.read(reader)?.getWorkspaceTarget(isolationModel.folderUriObs.read(reader)).read(reader);
+			syncStateFromPicker();
+			updateAutomationSessionTarget();
+			revalidate();
+		})
+	);
 
 	if (state.folderUri) {
 		workspacePicker.setSelectedWorkspace(state.folderUri, { fireEvent: false, persist: false });
@@ -1608,7 +1890,7 @@ export function renderForm(
 		formContent.toggleAttribute('inert', true);
 		formContent.setAttribute('aria-busy', 'true');
 		state.targetDisabledReason = undefined;
-		state.targetPending = { message: localize('automation.form.switchingTarget', "Saving the current session configuration...") };
+		state.targetPending = { message: localize('automation.form.switchingTarget', 'Saving the current session configuration...') };
 		revalidate();
 		try {
 			const capture = await automationSessionDraftSynchronizer.getSessionConfiguration(targetSwitchCancellation);
@@ -1647,11 +1929,9 @@ export function renderForm(
 			const types = sessionTypes.get().filter(type => pickerProviders.get().includes(type.providerId));
 			const preferred = workspacePicker.isSelectingRepository
 				? types.find(type => getProviderConfiguration(type.providerId)?.sessionTypes.includes(type.sessionType.id))
-				: types.find(type => type.providerId === currentPick?.providerId && type.sessionType.id === currentPick.sessionTypeId)
-				?? types.find(type => type.providerId === localTarget.providerId && type.sessionType.id === localTarget.sessionTypeId);
-			const first = preferred
-				?? (restoreLocalTarget ? types.find(type => type.sessionType.id === SessionType.CopilotCLI) : undefined)
-				?? types[0];
+				: (types.find(type => type.providerId === currentPick?.providerId && type.sessionType.id === currentPick.sessionTypeId) ??
+					types.find(type => type.providerId === localTarget.providerId && type.sessionType.id === localTarget.sessionTypeId));
+			const first = preferred ?? (restoreLocalTarget ? types.find(type => type.sessionType.id === SessionType.CopilotCLI) : undefined) ?? types[0];
 			const pick = first ? { providerId: first.providerId, sessionTypeId: first.sessionType.id } : undefined;
 			sessionTypePicker.setFolderSource(isolationModel.folderUriObs, { initialPick: pick });
 			state.providerId = pick?.providerId;
@@ -1670,16 +1950,20 @@ export function renderForm(
 	};
 	disposables.add(workspacePicker.onDidSelectWorkspace(uri => applyWorkspaceTarget(uri)));
 	// As in the workspace picker, a checkout that no provider can run Cloud from is selected through its repository.
-	const cloudFolderFor = (folder: URI, repository: URI | undefined) => repository && folder.scheme !== GITHUB_REMOTE_FILE_SCHEME
-		&& !sessionsManagementService.getSessionTypesForFolder(folder).some(type => availableCloudConfiguration.get()?.sessionTypes.includes(type.sessionType.id))
-		? repository
-		: folder;
+	const cloudFolderFor = (folder: URI, repository: URI | undefined) =>
+		repository &&
+		folder.scheme !== GITHUB_REMOTE_FILE_SCHEME &&
+		!sessionsManagementService.getSessionTypesForFolder(folder).some(type => availableCloudConfiguration.get()?.sessionTypes.includes(type.sessionType.id))
+			? repository
+			: folder;
 	const setRunInCloud = (checked: boolean) => {
 		// A folder whose repository access is still being checked stays selected; validation blocks Create until it resolves.
 		const current = checked ? state.folderUri : undefined;
 		const target = current ? availableCloudConfiguration.get()?.getWorkspaceTarget(current).get() : undefined;
 		const folder = checked
-			? current && (target?.workspace || target?.pending) ? cloudFolderFor(current, target?.workspace) : undefined
+			? current && (target?.workspace || target?.pending)
+				? cloudFolderFor(current, target?.workspace)
+				: undefined
 			: localTarget.folderUri;
 		switchingTarget = true;
 		if (checked && state.interval === 'weekdays') {
@@ -1695,25 +1979,27 @@ export function renderForm(
 		applyWorkspaceTarget(folder, !checked);
 	};
 	// Repository access that resolves after switching replaces such a checkout too. Editing never changes the saved target.
-	disposables.add(autorun(reader => {
-		const folder = isolationModel.folderUriObs.read(reader);
-		const target = !isEdit && folder ? cloudConfiguration.read(reader)?.getWorkspaceTarget(folder).read(reader) : undefined;
-		if (!folder || !target || target.pending || switchingTarget) {
-			return;
-		}
-		const cloudFolder = cloudFolderFor(folder, target.workspace);
-		if (!isEqual(cloudFolder, folder)) {
-			workspacePicker.setSelectedWorkspace(cloudFolder, { fireEvent: false, persist: false });
-			applyWorkspaceTarget(cloudFolder);
-		}
-	}));
+	disposables.add(
+		autorun(reader => {
+			const folder = isolationModel.folderUriObs.read(reader);
+			const target = !isEdit && folder ? cloudConfiguration.read(reader)?.getWorkspaceTarget(folder).read(reader) : undefined;
+			if (!folder || !target || target.pending || switchingTarget) {
+				return;
+			}
+			const cloudFolder = cloudFolderFor(folder, target.workspace);
+			if (!isEqual(cloudFolder, folder)) {
+				workspacePicker.setSelectedWorkspace(cloudFolder, { fireEvent: false, persist: false });
+				applyWorkspaceTarget(cloudFolder);
+			}
+		})
+	);
 	const connectCloud = async (): Promise<boolean> => {
 		if (cloudCreatable()) {
 			return true;
 		}
 		// Disabling the switch while connecting drops its focus, so return focus once it is usable again.
 		const hadFocus = DOM.isActiveElement(cloudSwitch.domNode);
-		cloudLoadingMessage = localize('automation.form.connectingCloud', "Connecting to cloud automations...");
+		cloudLoadingMessage = localize('automation.form.connectingCloud', 'Connecting to cloud automations...');
 		cloudLoading.setAttribute('aria-label', cloudLoadingMessage);
 		DOM.show(cloudLoading);
 		cloudSwitch.disabled = true;
@@ -1723,7 +2009,10 @@ export function renderForm(
 		revalidate();
 		try {
 			const refresh = customizations?.service.refresh?.() ?? Promise.resolve();
-			await raceTimeout(refresh.catch(error => logService.warn('[AutomationDialog] Cloud automations could not connect', error)), CLOUD_CONNECT_TIMEOUT_MS);
+			await raceTimeout(
+				refresh.catch(error => logService.warn('[AutomationDialog] Cloud automations could not connect', error)),
+				CLOUD_CONNECT_TIMEOUT_MS
+			);
 		} finally {
 			connectingCloud = false;
 			if (!disposables.isDisposed) {
@@ -1742,19 +2031,19 @@ export function renderForm(
 		return !disposables.isDisposed && cloudCreatable();
 	};
 	const showConnectFailure = () => {
-		const message = localize('automation.form.runInCloudUnavailable', "Unable to load cloud automations. Please try again in a few moments.");
+		const message = localize('automation.form.runInCloudUnavailable', 'Unable to load cloud automations. Please try again in a few moments.');
 		setDialogMessage('operationError', { severity: 'error', text: message });
 	};
 	const switchCloud = async (checked: boolean) => {
 		setDialogMessage('operationError', undefined);
-		if (checked && !await connectCloud()) {
+		if (checked && !(await connectCloud())) {
 			if (!disposables.isDisposed) {
 				cloudSwitch.checked = runInCloud.get();
 				showConnectFailure();
 			}
 			return;
 		}
-		if (!await workspacePicker.onWillSelectWorkspace() || (checked && !availableCloudConfiguration.get())) {
+		if (!(await workspacePicker.onWillSelectWorkspace()) || (checked && !availableCloudConfiguration.get())) {
 			cloudSwitch.checked = runInCloud.get();
 			return;
 		}
@@ -1766,30 +2055,43 @@ export function renderForm(
 		cloudSwitch.checked = true;
 		void switchCloud(true);
 	}
-	disposables.add(autorun(reader => {
-		if (isolationModel.isQuickChatObs.read(reader)) {
-			applyWorkspaceTarget(undefined);
-		}
-	}));
+	disposables.add(
+		autorun(reader => {
+			if (isolationModel.isQuickChatObs.read(reader)) {
+				applyWorkspaceTarget(undefined);
+			}
+		})
+	);
 
 	const targetRow = DOM.append(sessionSection, $('.automation-form-row.automation-target-row'));
-	const targetContainer = DOM.append(targetRow, $('.automation-target-toolbar', {
-		role: 'group',
-		'aria-label': localize('automation.form.target', "Target"),
-	}));
-	disposables.add(autorun(reader => {
-		targetContainer.classList.toggle('cloud-target', runInCloud.read(reader));
-	}));
-	const targetError = DOM.append(targetRow, $('span.automation-target-error.automation-visually-hidden', {
-		id: 'automation-target-error',
-	}));
+	const targetContainer = DOM.append(
+		targetRow,
+		$('.automation-target-toolbar', {
+			role: 'group',
+			'aria-label': localize('automation.form.target', 'Target')
+		})
+	);
+	disposables.add(
+		autorun(reader => {
+			targetContainer.classList.toggle('cloud-target', runInCloud.read(reader));
+		})
+	);
+	const targetError = DOM.append(
+		targetRow,
+		$('span.automation-target-error.automation-visually-hidden', {
+			id: 'automation-target-error'
+		})
+	);
 	DOM.hide(targetError);
-	const targetProgress = DOM.append(targetRow, $('span.automation-target-progress.automation-visually-hidden', {
-		id: 'automation-target-progress',
-		role: 'status',
-		'aria-live': 'polite',
-		'aria-atomic': 'true',
-	}));
+	const targetProgress = DOM.append(
+		targetRow,
+		$('span.automation-target-progress.automation-visually-hidden', {
+			id: 'automation-target-progress',
+			role: 'status',
+			'aria-live': 'polite',
+			'aria-atomic': 'true'
+		})
+	);
 	DOM.hide(targetProgress);
 	if (isEdit && initialProviderConfiguration) {
 		setDialogMessage('immutableSettings', { severity: 'info', text: initialProviderConfiguration.targetChangeDisabledReason });
@@ -1797,10 +2099,12 @@ export function renderForm(
 	const promptSection = DOM.append(sessionSection, $('.automation-prompt-section'));
 	const promptRow = DOM.append(promptSection, $('.automation-form-row'));
 	if (presentation.showPromptLabel) {
-		DOM.append(promptRow, $('span.automation-form-label', undefined, localize('automation.form.prompt', "Prompt")));
+		DOM.append(promptRow, $('span.automation-form-label', undefined, localize('automation.form.prompt', 'Prompt')));
 	}
 	const promptHost = DOM.append(promptRow, $('.automation-form-prompt-host.interactive-session'));
-	const editorOverflowWidgetsDomNode = layoutService.getContainer(DOM.getWindow(promptHost)).appendChild($('.chat-editor-overflow.automation-dialog-editor-overflow.monaco-editor'));
+	const editorOverflowWidgetsDomNode = layoutService
+		.getContainer(DOM.getWindow(promptHost))
+		.appendChild($('.chat-editor-overflow.automation-dialog-editor-overflow.monaco-editor'));
 	disposables.add(toDisposable(() => editorOverflowWidgetsDomNode.remove()));
 	// The dialog's draft: the provider's session, which the dialog observes but does not own.
 	const activeAutomationSession = sessionsManagementService.automationSession;
@@ -1810,12 +2114,24 @@ export function renderForm(
 	ChatContextKeys.inChatSession.bindTo(scopedContextKeyService).set(true);
 	ChatContextKeys.inAutomationsDialog.bindTo(scopedContextKeyService).set(true);
 	const newChatModelPickerService = new NewChatModelPickerService();
-	const sessionModelSelection = disposables.add(instantiationService.createInstance(SessionModelSelection, { session: activeAutomationSession, chat: activeAutomationChat }, { modelConfiguration: true }));
+	const sessionModelSelection = disposables.add(
+		instantiationService.createInstance(
+			SessionModelSelection,
+			{ session: activeAutomationSession, chat: activeAutomationChat },
+			{ modelConfiguration: true }
+		)
+	);
 	// The dialog drafts in the host of the window it shows in: the window of its form.
 	const automationHost = instantiationService.invokeFunction(accessor => {
 		const sessionHostService = accessor.get(ISessionHostService);
 		const parent = sessionHostService.getHostOfWindow(DOM.getWindow(form).vscodeWindowId) ?? getMainWindowHost(sessionHostService);
-		return new SessionHost({ kind: SessionHostKind.AutomationDialog, parent, session: activeAutomationSession, chat: activeAutomationChat, contextKeyService: scopedContextKeyService });
+		return new SessionHost({
+			kind: SessionHostKind.AutomationDialog,
+			parent,
+			session: activeAutomationSession,
+			chat: activeAutomationChat,
+			contextKeyService: scopedContextKeyService
+		});
 	});
 	disposables.add(instantiationService.invokeFunction(accessor => accessor.get(ISessionHostService).registerHost(automationHost)));
 	const services = createSessionHostServices(scopedContextKeyService, automationHost);
@@ -1823,77 +2139,101 @@ export function renderForm(
 	services.set(ISessionModelSelection, sessionModelSelection);
 	const scopedInstantiationService = disposables.add(instantiationService.createChild(services));
 	const usesCombinedConfigPicker = SessionUsesCombinedConfigPickerContext.bindTo(scopedContextKeyService);
-	disposables.add(autorun(reader => {
-		sessionTypesChanged.read(reader);
-		const session = activeAutomationSession.read(reader);
-		// A dialog's draft shows in no pane: it is not pinned and shows no tab strip.
-		setHostSessionContextKeys(session, activeAutomationChat.read(reader), undefined, scopedContextKeyService, reader);
-		usesCombinedConfigPicker.set(!!session && sessionsManagementService.usesCombinedNewSessionConfigPicker(session));
-	}));
+	disposables.add(
+		autorun(reader => {
+			sessionTypesChanged.read(reader);
+			const session = activeAutomationSession.read(reader);
+			// A dialog's draft shows in no pane: it is not pinned and shows no tab strip.
+			setHostSessionContextKeys(session, activeAutomationChat.read(reader), undefined, scopedContextKeyService, reader);
+			usesCombinedConfigPicker.set(!!session && sessionsManagementService.usesCombinedNewSessionConfigPicker(session));
+		})
+	);
 
 	const pickerHoverDelegate = disposables.add(createInstantHoverDelegate());
-	const targetToolbar = disposables.add(scopedInstantiationService.createInstance(MenuWorkbenchToolBar, targetContainer, AgentsWindowMenus.AutomationsDialogTargetToolbar, {
-		hoverDelegate: pickerHoverDelegate,
-		ariaLabel: localize('automation.form.targetOptions', "Automation target options"),
-		telemetrySource: 'automations.dialog',
-		hiddenItemStrategy: HiddenItemStrategy.NoHide,
-		responsiveBehavior: {
-			enabled: true,
-			kind: 'all',
-			actionMinWidth: 22,
-			allowOverflow: false,
-		},
-		actionViewItemProvider: (action, itemOptions) => {
-			if (action.id === AUTOMATIONS_HARNESS_CHIP_ACTION_ID) {
-				return new AutomationPickerActionViewItem(action, container => {
-					container.classList.add('automation-harness-picker');
-					sessionTypePicker.render(container, { hoverDelegate: itemOptions.hoverDelegate });
-				}, undefined, itemOptions);
-
+	const targetToolbar = disposables.add(
+		scopedInstantiationService.createInstance(MenuWorkbenchToolBar, targetContainer, AgentsWindowMenus.AutomationsDialogTargetToolbar, {
+			hoverDelegate: pickerHoverDelegate,
+			ariaLabel: localize('automation.form.targetOptions', 'Automation target options'),
+			telemetrySource: 'automations.dialog',
+			hiddenItemStrategy: HiddenItemStrategy.NoHide,
+			responsiveBehavior: {
+				enabled: true,
+				kind: 'all',
+				actionMinWidth: 22,
+				allowOverflow: false
+			},
+			actionViewItemProvider: (action, itemOptions) => {
+				if (action.id === AUTOMATIONS_HARNESS_CHIP_ACTION_ID) {
+					return new AutomationPickerActionViewItem(
+						action,
+						container => {
+							container.classList.add('automation-harness-picker');
+							sessionTypePicker.render(container, { hoverDelegate: itemOptions.hoverDelegate });
+						},
+						undefined,
+						itemOptions
+					);
+				}
+				if (action.id === AUTOMATIONS_WORKSPACE_PICKER_ACTION_ID) {
+					return new AutomationPickerActionViewItem(
+						action,
+						container => workspacePicker.render(container, itemOptions.hoverDelegate),
+						undefined,
+						itemOptions
+					);
+				}
+				if (action.id === AUTOMATIONS_ISOLATION_GROUP_ACTION_ID) {
+					return instantiationService.createInstance(
+						AutomationIsolationGroupActionViewItem,
+						action,
+						state,
+						isolationModel,
+						isolationModel.folderUriObs,
+						onDidChangeSessionTarget.event,
+						revalidate,
+						itemOptions,
+						workspaceControlsVisible
+					);
+				}
+				return undefined;
 			}
-			if (action.id === AUTOMATIONS_WORKSPACE_PICKER_ACTION_ID) {
-				return new AutomationPickerActionViewItem(action, container => workspacePicker.render(container, itemOptions.hoverDelegate), undefined, itemOptions);
-			}
-			if (action.id === AUTOMATIONS_ISOLATION_GROUP_ACTION_ID) {
-				return instantiationService.createInstance(
-					AutomationIsolationGroupActionViewItem,
-					action,
-					state,
-					isolationModel,
-					isolationModel.folderUriObs,
-					onDidChangeSessionTarget.event,
-					revalidate,
-					itemOptions,
-					workspaceControlsVisible,
-				);
-			}
-			return undefined;
-		},
-	}));
-	const targetLayout = disposables.add(new ChatInputPickerResponsiveLayout('AutomationDialog.target', targetContainer, {
-		getItems: () => getAutomationToolbarResponsiveItems(targetToolbar, { canShrink: false }),
-		hasOverflow: () => targetToolbar.hasOverflow(),
-		relayout: () => targetToolbar.relayout(),
-	}));
+		})
+	);
+	const targetLayout = disposables.add(
+		new ChatInputPickerResponsiveLayout('AutomationDialog.target', targetContainer, {
+			getItems: () => getAutomationToolbarResponsiveItems(targetToolbar, { canShrink: false }),
+			hasOverflow: () => targetToolbar.hasOverflow(),
+			relayout: () => targetToolbar.relayout()
+		})
+	);
 	targetLayout.layout();
-	const targetLoading = DOM.append(targetContainer, $('.automation-loading-spinner', {
-		role: 'img',
-	}));
+	const targetLoading = DOM.append(
+		targetContainer,
+		$('.automation-loading-spinner', {
+			role: 'img'
+		})
+	);
 	const targetLoadingIcon = DOM.append(targetLoading, renderIcon(Codicon.loading));
 	targetLoadingIcon.classList.add('codicon-modifier-spin');
 	DOM.hide(targetLoading);
 	let targetLoadingMessage = '';
 	if (customizations?.hoverService) {
-		disposables.add(customizations.hoverService.setupDelayedHover(targetLoading, () => ({
-			content: targetLoadingMessage,
-			style: HoverStyle.Pointer,
-		}), loadingHoverLifecycleOptions));
+		disposables.add(
+			customizations.hoverService.setupDelayedHover(
+				targetLoading,
+				() => ({
+					content: targetLoadingMessage,
+					style: HoverStyle.Pointer
+				}),
+				loadingHoverLifecycleOptions
+			)
+		);
 	}
 
 	const chatInputStyles: IChatInputStyles = {
 		overlayBackground: 'var(--vscode-input-background)',
 		listForeground: 'var(--vscode-foreground)',
-		listBackground: 'var(--vscode-input-background)',
+		listBackground: 'var(--vscode-input-background)'
 	};
 	const chatInputOptions: IChatInputPartOptions = {
 		renderFollowups: false,
@@ -1906,7 +2246,7 @@ export function renderForm(
 		menus: {
 			executeToolbar: MenuId.AutomationsDialogInput,
 			inputToolbar: Menus.AutomationsDialogInputToolbar,
-			telemetrySource: 'automations.dialog',
+			telemetrySource: 'automations.dialog'
 		},
 		widgetViewKindTag: 'automations-dialog',
 		// A scheduling form, not a chat about to be sent: keep promos out.
@@ -1921,11 +2261,14 @@ export function renderForm(
 		// leaving its scrollbar floating ~24px in from the right wall.
 		inputPartHorizontalPadding: 0,
 		editorOverflowWidgetsDomNode,
-		sessionTypePickerDelegate: sessionTypeDelegate,
+		sessionTypePickerDelegate: sessionTypeDelegate
 	};
 
 	// Minimal subset of IChatWidget needed by ChatInputPart in dialog context
-	type IMinimalChatWidget = Pick<IChatWidget, 'onDidChangeViewModel' | 'viewModel' | 'contribs' | 'location' | 'viewContext' | 'lockToCodingAgent' | 'unlockFromCodingAgent'>;
+	type IMinimalChatWidget = Pick<
+		IChatWidget,
+		'onDidChangeViewModel' | 'viewModel' | 'contribs' | 'location' | 'viewContext' | 'lockToCodingAgent' | 'unlockFromCodingAgent'
+	>;
 
 	const stubWidget: IMinimalChatWidget = {
 		onDidChangeViewModel: Event.None,
@@ -1933,62 +2276,73 @@ export function renderForm(
 		contribs: [],
 		location: ChatAgentLocation.Chat,
 		viewContext: {},
-		lockToCodingAgent: () => { },
-		unlockFromCodingAgent: () => { },
+		lockToCodingAgent: () => {},
+		unlockFromCodingAgent: () => {}
 	};
 
 	const chatInput = disposables.add(
-		scopedInstantiationService.createInstance(ChatInputPart, ChatAgentLocation.Chat, chatInputOptions, chatInputStyles, false),
+		scopedInstantiationService.createInstance(ChatInputPart, ChatAgentLocation.Chat, chatInputOptions, chatInputStyles, false)
 	);
 	chatInput.render(promptHost, initialPrompt, stubWidget as IChatWidget);
-	chatInput.inputEditor.updateOptions({ placeholder: localize('automation.form.prompt.placeholder', "Describe what you want to automate") });
+	chatInput.inputEditor.updateOptions({ placeholder: localize('automation.form.prompt.placeholder', 'Describe what you want to automate') });
 	disposables.add(scopedInstantiationService.createInstance(AutomationInputCompletions, chatInput.inputEditor));
 	const sessionConfigContainer = chatInput.inputToolbarElement;
 	sessionConfigContainer.classList.add('automation-session-config', 'sessions-chat-config-toolbar');
-	chatInput.setInputToolbarAriaLabel(localize('automation.form.sessionConfigurationOptions', "Session configuration options"));
+	chatInput.setInputToolbarAriaLabel(localize('automation.form.sessionConfigurationOptions', 'Session configuration options'));
 	const sessionConfiguration = DOM.append(promptSection, $('.automation-session-configuration'));
 	const sessionControlsContainer = DOM.append(sessionConfiguration, $('.automation-session-controls'));
-	const sessionControlsToolbar = disposables.add(createNewSessionControlToolbar(
-		sessionControlsContainer,
-		scopedInstantiationService,
-		localize('automation.form.sessionControls', "Session controls"),
-		pickerHoverDelegate,
-	));
-	const sessionControlsLayout = disposables.add(new ChatInputPickerResponsiveLayout('AutomationDialog.sessionControls', sessionControlsContainer, {
-		getItems: () => getAutomationToolbarResponsiveItems(sessionControlsToolbar),
-		hasOverflow: () => sessionControlsToolbar.hasOverflow(),
-		relayout: () => sessionControlsToolbar.relayout(),
-	}));
+	const sessionControlsToolbar = disposables.add(
+		createNewSessionControlToolbar(
+			sessionControlsContainer,
+			scopedInstantiationService,
+			localize('automation.form.sessionControls', 'Session controls'),
+			pickerHoverDelegate
+		)
+	);
+	const sessionControlsLayout = disposables.add(
+		new ChatInputPickerResponsiveLayout('AutomationDialog.sessionControls', sessionControlsContainer, {
+			getItems: () => getAutomationToolbarResponsiveItems(sessionControlsToolbar),
+			hasOverflow: () => sessionControlsToolbar.hasOverflow(),
+			relayout: () => sessionControlsToolbar.relayout()
+		})
+	);
 	sessionControlsLayout.layout();
-	const sessionConfigurationUnavailable = DOM.append(sessionConfiguration, $('span.automation-session-configuration-unavailable', {
-		role: 'status',
-		'aria-atomic': 'true',
-	}));
-	disposables.add(autorun(reader => {
-		const hasTarget = isolationModel.isQuickChatObs.read(reader) || isolationModel.folderUriObs.read(reader) !== undefined;
-		const cloud = runInCloud.read(reader);
-		setAutomationControlVisible(sessionConfigContainer, hasTarget);
-		setAutomationControlVisible(sessionControlsContainer, hasTarget && !cloud);
-		const availability = automationSessionDraftSynchronizer.availability.read(reader);
-		const pending = availability === 'pending';
-		const controlsUnavailable = availability !== 'available';
-		setAutomationControlVisible(sessionConfiguration, hasTarget && (!cloud || controlsUnavailable));
-		for (const container of [sessionConfigContainer, sessionControlsContainer]) {
-			container.classList.toggle('controls-unavailable', controlsUnavailable);
-			container.toggleAttribute('inert', controlsUnavailable);
-			container.setAttribute('aria-hidden', String(!hasTarget || controlsUnavailable || cloud && container === sessionControlsContainer));
-			container.setAttribute('aria-busy', String(pending));
-		}
-		sessionConfigurationUnavailable.textContent = pending
-			? localize('automation.form.sessionConfigurationLoading', "Loading session configuration…")
-			: hasTarget && controlsUnavailable
-				? localize('automation.form.sessionConfigurationUnavailable', "Session configuration unavailable")
-				: '';
-	}));
+	const sessionConfigurationUnavailable = DOM.append(
+		sessionConfiguration,
+		$('span.automation-session-configuration-unavailable', {
+			role: 'status',
+			'aria-atomic': 'true'
+		})
+	);
+	disposables.add(
+		autorun(reader => {
+			const hasTarget = isolationModel.isQuickChatObs.read(reader) || isolationModel.folderUriObs.read(reader) !== undefined;
+			const cloud = runInCloud.read(reader);
+			setAutomationControlVisible(sessionConfigContainer, hasTarget);
+			setAutomationControlVisible(sessionControlsContainer, hasTarget && !cloud);
+			const availability = automationSessionDraftSynchronizer.availability.read(reader);
+			const pending = availability === 'pending';
+			const controlsUnavailable = availability !== 'available';
+			setAutomationControlVisible(sessionConfiguration, hasTarget && (!cloud || controlsUnavailable));
+			for (const container of [sessionConfigContainer, sessionControlsContainer]) {
+				container.classList.toggle('controls-unavailable', controlsUnavailable);
+				container.toggleAttribute('inert', controlsUnavailable);
+				container.setAttribute('aria-hidden', String(!hasTarget || controlsUnavailable || (cloud && container === sessionControlsContainer)));
+				container.setAttribute('aria-busy', String(pending));
+			}
+			sessionConfigurationUnavailable.textContent = pending
+				? localize('automation.form.sessionConfigurationLoading', 'Loading session configuration…')
+				: hasTarget && controlsUnavailable
+					? localize('automation.form.sessionConfigurationUnavailable', 'Session configuration unavailable')
+					: '';
+		})
+	);
 
-	disposables.add(chatInput.inputEditor.onDidChangeModelContent(() => {
-		revalidate();
-	}));
+	disposables.add(
+		chatInput.inputEditor.onDidChangeModelContent(() => {
+			revalidate();
+		})
+	);
 
 	const layoutChatInput = () => {
 		const width = promptHost.getBoundingClientRect().width;
@@ -2003,84 +2357,114 @@ export function renderForm(
 		}
 	});
 
-	const resizeObserver = disposables.add(new DOM.DisposableResizeObserver('automationDialog.promptHost', entries => {
-		for (const entry of entries) {
-			const width = entry.contentRect.width;
-			if (width > 0) {
-				chatInput.layout(width);
-			}
-		}
-	}, DOM.getWindow(promptHost)));
+	const resizeObserver = disposables.add(
+		new DOM.DisposableResizeObserver(
+			'automationDialog.promptHost',
+			entries => {
+				for (const entry of entries) {
+					const width = entry.contentRect.width;
+					if (width > 0) {
+						chatInput.layout(width);
+					}
+				}
+			},
+			DOM.getWindow(promptHost)
+		)
+	);
 	disposables.add(resizeObserver.observe(promptHost));
 
 	const durationRow = DOM.append(durationContent, $('.automation-form-row.automation-form-duration-row'));
-	const endDateError = DOM.append(formContent, $('span.automation-form-error', {
-		id: 'automation-end-date-error', role: 'status', 'aria-live': 'polite',
-	}));
-	DOM.append(durationRow, $('span.automation-form-label', { id: 'automation-end-date-label' }, localize('automation.form.disableAfter', "Disable after")));
+	const endDateError = DOM.append(
+		formContent,
+		$('span.automation-form-error', {
+			id: 'automation-end-date-error',
+			role: 'status',
+			'aria-live': 'polite'
+		})
+	);
+	DOM.append(durationRow, $('span.automation-form-label', { id: 'automation-end-date-label' }, localize('automation.form.disableAfter', 'Disable after')));
 	const endDateButton = disposables.add(new Button(durationRow, { ...defaultButtonStyles, secondary: true }));
 	endDateButton.element.id = 'automation-end-date';
 	endDateButton.element.setAttribute('aria-haspopup', 'dialog');
 	endDateButton.element.setAttribute('aria-expanded', 'false');
 	endDateButton.element.setAttribute('aria-describedby', endDateError.id);
 	const clearEndDateButton = disposables.add(new Button(durationRow, { ...defaultButtonStyles, secondary: true }));
-	clearEndDateButton.label = localize('automation.form.clearEndDate', "Clear");
-	clearEndDateButton.element.setAttribute('aria-label', localize('automation.form.clearEndDateAria', "Clear End Date"));
+	clearEndDateButton.label = localize('automation.form.clearEndDate', 'Clear');
+	clearEndDateButton.element.setAttribute('aria-label', localize('automation.form.clearEndDateAria', 'Clear End Date'));
 	const pickerCancellation = cancelOnDispose(disposables);
-	disposables.add(endDateButton.onDidClick(async () => {
-		endDateButton.element.setAttribute('aria-expanded', 'true');
-		try {
-			const options = {
-				title: localize('automation.form.pickEndDate', "End Date"),
-				confirmLabel: localize('automation.form.selectEndDate', "Select"),
-				hint: localize('automation.form.endDateHint', "Pick a day and time. Times use this device's time zone."),
-				summary: (date: Date) => localize('automation.form.endDateSummary', "Ends {0}", date.toLocaleString(undefined, { timeZoneName: 'short' })),
-				initialValue: state.endDate && isAutomationAfterDate(state.endDate) ? new Date(state.endDate) : undefined,
-			};
-			// A phone shows its pickers as sheets at the bottom of the screen, which Quick Input does there.
-			const date = quickInputService && isPhoneLayout(layoutService)
-				? await pickDateTime(quickInputService, options, pickerCancellation)
-				: await pickDateTimeAtAnchor(contextViewService, endDateButton.element, options, pickerCancellation);
-			if (date && !disposables.isDisposed) {
-				state.endDate = date.toISOString();
-				revalidate();
-			}
-		} catch (error) {
-			notifyError(error);
-		} finally {
-			if (!disposables.isDisposed) {
-				endDateButton.element.setAttribute('aria-expanded', 'false');
-				const activeElement = DOM.getActiveElement();
-				if (!activeElement || activeElement === DOM.getWindow(endDateButton.element).document.body) {
-					endDateButton.focus();
+	disposables.add(
+		endDateButton.onDidClick(async () => {
+			endDateButton.element.setAttribute('aria-expanded', 'true');
+			try {
+				const options = {
+					title: localize('automation.form.pickEndDate', 'End Date'),
+					confirmLabel: localize('automation.form.selectEndDate', 'Select'),
+					hint: localize('automation.form.endDateHint', "Pick a day and time. Times use this device's time zone."),
+					summary: (date: Date) => localize('automation.form.endDateSummary', 'Ends {0}', date.toLocaleString(undefined, { timeZoneName: 'short' })),
+					initialValue: state.endDate && isAutomationAfterDate(state.endDate) ? new Date(state.endDate) : undefined
+				};
+				// A phone shows its pickers as sheets at the bottom of the screen, which Quick Input does there.
+				const date =
+					quickInputService && isPhoneLayout(layoutService)
+						? await pickDateTime(quickInputService, options, pickerCancellation)
+						: await pickDateTimeAtAnchor(contextViewService, endDateButton.element, options, pickerCancellation);
+				if (date && !disposables.isDisposed) {
+					state.endDate = date.toISOString();
+					revalidate();
+				}
+			} catch (error) {
+				notifyError(error);
+			} finally {
+				if (!disposables.isDisposed) {
+					endDateButton.element.setAttribute('aria-expanded', 'false');
+					const activeElement = DOM.getActiveElement();
+					if (!activeElement || activeElement === DOM.getWindow(endDateButton.element).document.body) {
+						endDateButton.focus();
+					}
 				}
 			}
-		}
-	}));
-	disposables.add(clearEndDateButton.onDidClick(() => {
-		state.endDate = undefined;
-		revalidate();
-		endDateButton.focus();
-	}));
+		})
+	);
+	disposables.add(
+		clearEndDateButton.onDidClick(() => {
+			state.endDate = undefined;
+			revalidate();
+			endDateButton.focus();
+		})
+	);
 
-	const conditionsWarning = DOM.append(formContent, $('span.automation-form-hint', {
-		id: 'automation-conditions-warning', role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true',
-	}));
+	const conditionsWarning = DOM.append(
+		formContent,
+		$('span.automation-form-hint', {
+			id: 'automation-conditions-warning',
+			role: 'status',
+			'aria-live': 'polite',
+			'aria-atomic': 'true'
+		})
+	);
 	const initialEndDate = isEdit ? state.endDate : undefined;
 	const refreshDisableConditionsWarning = () => {
 		const supportsEndDate = !runInCloud.get();
 		customizationSelection.setEndDateContentVisible(supportsEndDate);
-		endDateButton.label = state.endDate === undefined
-			? localize('automation.form.chooseEndDate', "Select End Date")
-			: isAutomationAfterDate(state.endDate)
-				? new Date(state.endDate).toLocaleString(undefined, { year: 'numeric', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZoneName: 'short' })
-				: localize('automation.form.changeInvalidEndDate', "Change End Date...");
-		endDateButton.element.setAttribute('aria-label', localize('automation.form.disableAfterAria', "Disable after: {0}", endDateButton.label));
+		endDateButton.label =
+			state.endDate === undefined
+				? localize('automation.form.chooseEndDate', 'Select End Date')
+				: isAutomationAfterDate(state.endDate)
+					? new Date(state.endDate).toLocaleString(undefined, {
+							year: 'numeric',
+							month: 'short',
+							day: 'numeric',
+							hour: 'numeric',
+							minute: '2-digit',
+							timeZoneName: 'short'
+						})
+					: localize('automation.form.changeInvalidEndDate', 'Change End Date...');
+		endDateButton.element.setAttribute('aria-label', localize('automation.form.disableAfterAria', 'Disable after: {0}', endDateButton.label));
 		DOM.setVisibility(state.endDate !== undefined, clearEndDateButton.element);
 		validation.endDateError = supportsEndDate
 			? getAutomationEndDateError(state.endDate, initialEndDate)
 			: state.endDate !== undefined
-				? localize('automation.form.cloudEndDate', "Cloud automations do not support end dates. Clear End date before switching to the cloud.")
+				? localize('automation.form.cloudEndDate', 'Cloud automations do not support end dates. Clear End date before switching to the cloud.')
 				: undefined;
 		endDateButton.element.setAttribute('aria-invalid', String(!!validation.endDateError));
 		DOM.setVisibility(!!validation.endDateError, endDateError);
@@ -2091,7 +2475,10 @@ export function renderForm(
 		const expired = state.enabled && isAutomationAfterDateExpired(buildAutomationDisableConditions(state.endDate));
 		DOM.setVisibility(expired, conditionsWarning);
 		const message = expired
-			? localize('automation.form.expiredDuration', "The end date has passed. Scheduling will stop immediately. Change or clear End date before re-enabling scheduling.")
+			? localize(
+					'automation.form.expiredDuration',
+					'The end date has passed. Scheduling will stop immediately. Change or clear End date before re-enabling scheduling.'
+				)
 			: '';
 		if (conditionsWarning.textContent !== message) {
 			conditionsWarning.textContent = message;
@@ -2099,111 +2486,146 @@ export function renderForm(
 	};
 	refreshDisableConditionsWarning();
 	const providerOptions = DOM.append(promptSection, $('.automation-provider-options'));
-	const providerDetails = DOM.append(providerOptions, $('.automation-provider-details.automation-form-row', { role: 'group', 'aria-labelledby': 'automation-tools-label' }));
-	DOM.append(providerDetails, $('span.automation-form-label', { id: 'automation-tools-label' }, localize('automation.tools', "Tools")));
+	const providerDetails = DOM.append(
+		providerOptions,
+		$('.automation-provider-details.automation-form-row', { role: 'group', 'aria-labelledby': 'automation-tools-label' })
+	);
+	DOM.append(providerDetails, $('span.automation-form-label', { id: 'automation-tools-label' }, localize('automation.tools', 'Tools')));
 	const toolsContainer = DOM.append(providerDetails, $('.automation-provider-tools'));
-	const toolsButton = disposables.add(new Button(toolsContainer, { ...defaultButtonStyles, secondary: true, buttonSecondaryBorder: asCssVariable(selectBorder) }));
-	toolsButton.label = localize('automation.configureAllowedTools', "Configure allowed tools");
+	const toolsButton = disposables.add(
+		new Button(toolsContainer, { ...defaultButtonStyles, secondary: true, buttonSecondaryBorder: asCssVariable(selectBorder) })
+	);
+	toolsButton.label = localize('automation.configureAllowedTools', 'Configure allowed tools');
 	toolsButton.element.setAttribute('aria-haspopup', 'dialog');
-	const toolsNotReported = DOM.append(toolsContainer, $('p', undefined, localize('automation.toolsNotReported', "GitHub did not report the saved tool selection. Unchanged permissions will be preserved. Select tools to replace it explicitly.")));
+	const toolsNotReported = DOM.append(
+		toolsContainer,
+		$(
+			'p',
+			undefined,
+			localize(
+				'automation.toolsNotReported',
+				'GitHub did not report the saved tool selection. Unchanged permissions will be preserved. Select tools to replace it explicitly.'
+			)
+		)
+	);
 	const toolsStatus = DOM.append(providerDetails, $('.automation-provider-tools-status', { role: 'status', 'aria-live': 'polite' }));
 	const toolsStatusText = DOM.append(toolsStatus, $('span'));
 	const toolsPicker = disposables.add(new MutableDisposable<DisposableStore>());
 	let selectedTools: string[] | undefined;
 	let toolsInitialized = false;
 	let toolCatalog: AutomationToolCatalog = { kind: 'loading' };
-	const catalogToolIds = (catalog: AutomationToolCatalog) => catalog.kind === 'ready'
-		? [...new Set(catalog.groups.flatMap(group => group.tools.map(tool => tool.id)))]
-		: [];
+	const catalogToolIds = (catalog: AutomationToolCatalog) =>
+		catalog.kind === 'ready' ? [...new Set(catalog.groups.flatMap(group => group.tools.map(tool => tool.id)))] : [];
 	const updateToolsControls = () => {
 		const ready = toolCatalog.kind === 'ready';
 		toolsButton.enabled = ready && !!quickInputService;
-		const ids = new Set([...catalogToolIds(toolCatalog), ...selectedTools ?? []]);
+		const ids = new Set([...catalogToolIds(toolCatalog), ...(selectedTools ?? [])]);
 		if (ready && selectedTools) {
-			toolsButton.label = selectedTools.length > 0 && ids.size === new Set(selectedTools).size
-				? localize('automation.allToolsAllowed', "All tools allowed")
-				: selectedTools.length === 1
-					? localize('automation.oneToolAllowed', "1 tool allowed")
-					: localize('automation.toolsAllowedCount', "{0} tools allowed", selectedTools.length);
-			toolsButton.element.setAttribute('aria-description', localize('automation.toolsSelectedCount', "{0} of {1} tools selected", selectedTools.length, ids.size));
+			toolsButton.label =
+				selectedTools.length > 0 && ids.size === new Set(selectedTools).size
+					? localize('automation.allToolsAllowed', 'All tools allowed')
+					: selectedTools.length === 1
+						? localize('automation.oneToolAllowed', '1 tool allowed')
+						: localize('automation.toolsAllowedCount', '{0} tools allowed', selectedTools.length);
+			toolsButton.element.setAttribute(
+				'aria-description',
+				localize('automation.toolsSelectedCount', '{0} of {1} tools selected', selectedTools.length, ids.size)
+			);
 		} else {
-			toolsButton.label = localize('automation.configureAllowedTools', "Configure allowed tools");
+			toolsButton.label = localize('automation.configureAllowedTools', 'Configure allowed tools');
 			toolsButton.element.removeAttribute('aria-description');
 		}
 		setAutomationControlVisible(toolsNotReported, selectedTools === undefined);
-		toolsStatusText.textContent = toolCatalog.kind === 'loading' ? localize('automation.toolsLoading', "Loading available tools...") : '';
+		toolsStatusText.textContent = toolCatalog.kind === 'loading' ? localize('automation.toolsLoading', 'Loading available tools...') : '';
 		setAutomationControlVisible(toolsStatus, toolCatalog.kind === 'loading');
-		setDialogMessage('toolCatalogError', toolCatalog.kind === 'error' ? {
-			severity: 'error',
-			text: toolCatalog.message,
-			action: {
-				label: localize('automation.retryTools', "Retry"),
-				run: () => cloudConfiguration.get()?.loadTools(),
-			},
-		} : undefined);
+		setDialogMessage(
+			'toolCatalogError',
+			toolCatalog.kind === 'error'
+				? {
+						severity: 'error',
+						text: toolCatalog.message,
+						action: {
+							label: localize('automation.retryTools', 'Retry'),
+							run: () => cloudConfiguration.get()?.loadTools()
+						}
+					}
+				: undefined
+		);
 	};
-	disposables.add(toolsButton.onDidClick(() => {
-		if (!quickInputService || toolCatalog.kind !== 'ready') {
-			return;
-		}
-		const store = new DisposableStore();
-		let disposing = false;
-		store.add(toDisposable(() => disposing = true));
-		toolsPicker.value = store;
-		const shown = new Set<string>();
-		const toItem = (tool: IAutomationTool): IQuickTreeItem => {
-			shown.add(tool.id);
-			return { id: tool.id, label: tool.label, description: tool.description, checked: selectedTools?.includes(tool.id) === true };
-		};
-		const items: IQuickTreeItem[] = [];
-		for (const group of toolCatalog.groups) {
-			const children = group.tools.filter(tool => !shown.has(tool.id)).map(toItem);
-			if (children.length) {
-				items.push({ label: group.label, children, collapsed: true });
-			}
-		}
-		const unknown = (selectedTools ?? []).filter(id => !shown.has(id));
-		if (unknown.length) {
-			items.push({
-				label: localize('automation.savedToolsNotInCatalog', "Other Saved Tools"),
-				children: unknown.map(id => toItem({ id, label: id })),
-				collapsed: true,
-			});
-		}
-		const picker = store.add(quickInputService.createQuickTree<IQuickTreeItem>());
-		picker.title = localize('automation.allowedToolsTitle', "Allowed Tools");
-		picker.placeholder = localize('automation.searchTools', "Search tools");
-		picker.matchOnDescription = true;
-		picker.sortByLabel = false;
-		picker.setItemTree(items);
-		store.add(picker.onDidChangeCheckedLeafItems(items => {
-			selectedTools = items.flatMap(item => item.id ? [item.id] : []);
-			updateToolsControls();
-		}));
-		store.add(picker.onDidAccept(() => picker.hide()));
-		store.add(picker.onDidHide(() => {
-			if (disposing) {
+	disposables.add(
+		toolsButton.onDidClick(() => {
+			if (!quickInputService || toolCatalog.kind !== 'ready') {
 				return;
 			}
-			toolsPicker.clear();
-			toolsButton.focus();
-		}));
-		picker.show();
-	}));
-	const ownerRow = DOM.append(providerOptions, $('.automation-provider-details.automation-form-row.automation-owner', { role: 'group', 'aria-labelledby': 'automation-owner-label' }));
+			const store = new DisposableStore();
+			let disposing = false;
+			store.add(toDisposable(() => (disposing = true)));
+			toolsPicker.value = store;
+			const shown = new Set<string>();
+			const toItem = (tool: IAutomationTool): IQuickTreeItem => {
+				shown.add(tool.id);
+				return { id: tool.id, label: tool.label, description: tool.description, checked: selectedTools?.includes(tool.id) === true };
+			};
+			const items: IQuickTreeItem[] = [];
+			for (const group of toolCatalog.groups) {
+				const children = group.tools.filter(tool => !shown.has(tool.id)).map(toItem);
+				if (children.length) {
+					items.push({ label: group.label, children, collapsed: true });
+				}
+			}
+			const unknown = (selectedTools ?? []).filter(id => !shown.has(id));
+			if (unknown.length) {
+				items.push({
+					label: localize('automation.savedToolsNotInCatalog', 'Other Saved Tools'),
+					children: unknown.map(id => toItem({ id, label: id })),
+					collapsed: true
+				});
+			}
+			const picker = store.add(quickInputService.createQuickTree<IQuickTreeItem>());
+			picker.title = localize('automation.allowedToolsTitle', 'Allowed Tools');
+			picker.placeholder = localize('automation.searchTools', 'Search tools');
+			picker.matchOnDescription = true;
+			picker.sortByLabel = false;
+			picker.setItemTree(items);
+			store.add(
+				picker.onDidChangeCheckedLeafItems(items => {
+					selectedTools = items.flatMap(item => (item.id ? [item.id] : []));
+					updateToolsControls();
+				})
+			);
+			store.add(picker.onDidAccept(() => picker.hide()));
+			store.add(
+				picker.onDidHide(() => {
+					if (disposing) {
+						return;
+					}
+					toolsPicker.clear();
+					toolsButton.focus();
+				})
+			);
+			picker.show();
+		})
+	);
+	const ownerRow = DOM.append(
+		providerOptions,
+		$('.automation-provider-details.automation-form-row.automation-owner', { role: 'group', 'aria-labelledby': 'automation-owner-label' })
+	);
 	const ownerLabel = DOM.append(ownerRow, $('.automation-owner-label'));
-	DOM.append(ownerLabel, $('span.automation-form-label', { id: 'automation-owner-label' }, localize('automation.owner', "Owner")));
+	DOM.append(ownerLabel, $('span.automation-form-label', { id: 'automation-owner-label' }, localize('automation.owner', 'Owner')));
 	const ownerInfo = DOM.append(ownerLabel, renderIcon(Codicon.info));
 	ownerInfo.classList.add('automation-owner-info');
 	ownerInfo.setAttribute('aria-hidden', 'true');
-	const ownerLabels = [localize('automation.owner.user', "Only me"), localize('automation.owner.repository', "Repository")];
+	const ownerLabels = [localize('automation.owner.user', 'Only me'), localize('automation.owner.repository', 'Repository')];
 	const ownerDescriptions = [
-		localize('automation.owner.userDescription', "Only you can see and edit it. Runs act as you."),
-		localize('automation.owner.repositoryDescription', "Anyone who can read the repository can see it, and anyone with write access can edit it. Runs act as Copilot."),
+		localize('automation.owner.userDescription', 'Only you can see and edit it. Runs act as you.'),
+		localize(
+			'automation.owner.repositoryDescription',
+			'Anyone who can read the repository can see it, and anyone with write access can edit it. Runs act as Copilot.'
+		)
 	];
 	const ownerActionDescriptions = [
-		localize('automation.owner.userActionDescription', "This automation will act as you."),
-		localize('automation.owner.repositoryActionDescription', "This automation will act as Copilot."),
+		localize('automation.owner.userActionDescription', 'This automation will act as you.'),
+		localize('automation.owner.repositoryActionDescription', 'This automation will act as Copilot.')
 	];
 	const ownerIndex = state.ownership === 'repository' ? 1 : 0;
 	const ownerHoverLifecycleOptions = { groupId: generateUuid() };
@@ -2212,15 +2634,21 @@ export function renderForm(
 		const description = ownerActionDescriptions[index];
 		ownerRow.setAttribute('aria-description', description);
 		ownerInfoHover.clear();
-		ownerInfoHover.value = customizations?.hoverService.setupDelayedHover(ownerInfo, { content: description, style: HoverStyle.Pointer }, ownerHoverLifecycleOptions);
+		ownerInfoHover.value = customizations?.hoverService.setupDelayedHover(
+			ownerInfo,
+			{ content: description, style: HoverStyle.Pointer },
+			ownerHoverLifecycleOptions
+		);
 	};
 	updateOwnerInfo(ownerIndex);
 	const ownerControl = DOM.append(ownerRow, $('.automation-owner-control'));
-	const ownerRadio = disposables.add(new Radio({
-		ariaLabel: localize('automation.owner', "Owner"),
-		className: 'segmented',
-		items: ownerLabels.map((text, index) => ({ text, isActive: index === ownerIndex, disabled: isEdit })),
-	}));
+	const ownerRadio = disposables.add(
+		new Radio({
+			ariaLabel: localize('automation.owner', 'Owner'),
+			className: 'segmented',
+			items: ownerLabels.map((text, index) => ({ text, isActive: index === ownerIndex, disabled: isEdit }))
+		})
+	);
 	DOM.append(ownerControl, ownerRadio.domNode);
 	const setOwnership = (ownership: IFormState['ownership']) => {
 		const index = ownership === 'repository' ? 1 : 0;
@@ -2236,58 +2664,71 @@ export function renderForm(
 			: ownerDescriptions[index];
 		element.setAttribute('aria-description', description);
 		if (customizations) {
-			disposables.add(customizations.hoverService.setupDelayedHover(element, { content: description, style: HoverStyle.Pointer }, ownerHoverLifecycleOptions));
+			disposables.add(
+				customizations.hoverService.setupDelayedHover(element, { content: description, style: HoverStyle.Pointer }, ownerHoverLifecycleOptions)
+			);
 		}
 	}
 	setRepositoryWarningVisible(ownerIndex === 1);
 	if (!isEdit) {
 		disposables.add(ownerRadio.onDidActivate(index => setOwnership(index === 1 ? 'repository' : 'user')));
 		// The modal captures arrow keys before the Radio receives them.
-		disposables.add(DOM.addDisposableListener(DOM.getWindow(form), DOM.EventType.KEY_DOWN, (event: KeyboardEvent) => {
-			const elements = ownerRadio.optionElements;
-			const index = elements.findIndex(element => element === event.target);
-			const delta = event.key === 'ArrowRight' || event.key === 'ArrowDown' ? 1
-				: event.key === 'ArrowLeft' || event.key === 'ArrowUp' ? -1 : 0;
-			if (index < 0 || delta === 0 || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || formContent.hasAttribute('inert')) {
+		disposables.add(
+			DOM.addDisposableListener(
+				DOM.getWindow(form),
+				DOM.EventType.KEY_DOWN,
+				(event: KeyboardEvent) => {
+					const elements = ownerRadio.optionElements;
+					const index = elements.findIndex(element => element === event.target);
+					const delta = event.key === 'ArrowRight' || event.key === 'ArrowDown' ? 1 : event.key === 'ArrowLeft' || event.key === 'ArrowUp' ? -1 : 0;
+					if (index < 0 || delta === 0 || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || formContent.hasAttribute('inert')) {
+						return;
+					}
+					const next = elements[(index + delta + elements.length) % elements.length];
+					next.click();
+					next.focus();
+					event.preventDefault();
+					event.stopImmediatePropagation();
+				},
+				true
+			)
+		);
+	}
+	disposables.add(
+		autorun(reader => {
+			const configuration = cloudConfiguration.read(reader);
+			toolsPicker.clear();
+			updateIntervalOptions(configuration !== undefined);
+			setAutomationControlVisible(providerOptions, configuration !== undefined);
+			setRepositoryWarningVisible(configuration !== undefined && state.ownership === 'repository');
+			timeLabel.textContent =
+				configuration?.timeZone === 'UTC' ? localize('automation.form.timeLocal', 'Time (Local)') : localize('automation.form.time', 'Time');
+			timeSelect.setAriaLabel(timeLabel.textContent);
+			if (!configuration) {
 				return;
 			}
-			const next = elements[(index + delta + elements.length) % elements.length];
-			next.click();
-			next.focus();
-			event.preventDefault();
-			event.stopImmediatePropagation();
-		}, true));
-	}
-	disposables.add(autorun(reader => {
-		const configuration = cloudConfiguration.read(reader);
-		toolsPicker.clear();
-		updateIntervalOptions(configuration !== undefined);
-		setAutomationControlVisible(providerOptions, configuration !== undefined);
-		setRepositoryWarningVisible(configuration !== undefined && state.ownership === 'repository');
-		timeLabel.textContent = configuration?.timeZone === 'UTC' ? localize('automation.form.timeLocal', "Time (Local)") : localize('automation.form.time', "Time");
-		timeSelect.setAriaLabel(timeLabel.textContent);
-		if (!configuration) {
-			return;
-		}
-		if (!toolsInitialized) {
-			const stored = initialProviderConfiguration ? initialSessionConfiguration?.sessionTemplate?.config?.tools : undefined;
-			selectedTools = isStringArray(stored) ? [...stored] : isEdit && initialProviderConfiguration ? undefined : [];
-			toolsInitialized = true;
-		}
-	}));
-	disposables.add(autorun(reader => {
-		const configuration = cloudConfiguration.read(reader);
-		toolCatalog = configuration?.tools.read(reader) ?? { kind: 'loading' };
-		if (toolCatalog.kind === 'loading') {
-			configuration?.loadTools();
-		}
-		updateToolsControls();
-	}));
+			if (!toolsInitialized) {
+				const stored = initialProviderConfiguration ? initialSessionConfiguration?.sessionTemplate?.config?.tools : undefined;
+				selectedTools = isStringArray(stored) ? [...stored] : isEdit && initialProviderConfiguration ? undefined : [];
+				toolsInitialized = true;
+			}
+		})
+	);
+	disposables.add(
+		autorun(reader => {
+			const configuration = cloudConfiguration.read(reader);
+			toolCatalog = configuration?.tools.read(reader) ?? { kind: 'loading' };
+			if (toolCatalog.kind === 'loading') {
+				configuration?.loadTools();
+			}
+			updateToolsControls();
+		})
+	);
 	reloadCustomizations = () => {
 		customizationSelection?.updateTarget(
 			state.providerId && state.sessionTypeId && allowedProviders.get().includes(state.providerId)
 				? createAutomationTarget(state, isolationModel.persistedBranch)
-				: undefined,
+				: undefined
 		);
 		// Cloud runs cannot continue a session, so while Run in the Cloud is on the option stays visible for the local target, disabled with its reason.
 		const cloud = runInCloud.get();
@@ -2299,17 +2740,21 @@ export function renderForm(
 		continueSessionSwitch.domNode.setAttribute('aria-describedby', cloud ? continueSessionReason.id : 'automation-continue-session-description');
 	};
 	disposables.add(onDidChangeSessionTarget.event(reloadCustomizations));
-	disposables.add(autorun(reader => {
-		isolationModel.isQuickChatObs.read(reader);
-		isolationModel.folderUriObs.read(reader);
-		allowedProviders.read(reader);
-		reloadCustomizations();
-	}));
+	disposables.add(
+		autorun(reader => {
+			isolationModel.isQuickChatObs.read(reader);
+			isolationModel.folderUriObs.read(reader);
+			allowedProviders.read(reader);
+			reloadCustomizations();
+		})
+	);
 
-	disposables.add(autorun(reader => {
-		const message = sessionConfigurationErrorMessage.read(reader);
-		setDialogMessage('saveError', message ? { severity: 'error', text: message } : undefined);
-	}));
+	disposables.add(
+		autorun(reader => {
+			const message = sessionConfigurationErrorMessage.read(reader);
+			setDialogMessage('saveError', message ? { severity: 'error', text: message } : undefined);
+		})
+	);
 
 	return {
 		getPrompt: () => chatInput.inputEditor.getValue(),
@@ -2329,9 +2774,9 @@ export function renderForm(
 					...captured.configuration,
 					sessionTemplate: {
 						...captured.configuration?.sessionTemplate,
-						config: { ...captured.configuration?.sessionTemplate?.config, tools },
-					},
-				},
+						config: { ...captured.configuration?.sessionTemplate?.config, tools }
+					}
+				}
 			};
 		},
 		getBranch: () => isolationModel.persistedBranch,
@@ -2348,9 +2793,7 @@ export function renderForm(
 				message = undefined;
 			}
 			const text = message ?? '';
-			const pending = connectingCloud
-				? undefined
-				: state.targetPending;
+			const pending = connectingCloud ? undefined : state.targetPending;
 			targetLoadingMessage = pending?.message ?? '';
 			targetLoading.setAttribute('aria-label', targetLoadingMessage);
 			setAutomationControlVisible(targetLoading, !!pending && message === undefined);
@@ -2378,13 +2821,14 @@ export function renderForm(
 			}
 			setDialogMessage('targetValidation', message ? { severity: 'error', text: message } : undefined);
 		},
-		getSaveBlockedReason: (targetMessage, scheduleMessage) => validation.endDateError
-			? { message: validation.endDateError, elementId: endDateError.id }
-			: scheduleMessage
-				? { message: scheduleMessage, elementId: scheduleError.id }
-				: !isEdit && targetMessage === cloudUnavailableMessage()
-					? { message: targetMessage, elementId: targetError.id }
-					: undefined,
+		getSaveBlockedReason: (targetMessage, scheduleMessage) =>
+			validation.endDateError
+				? { message: validation.endDateError, elementId: endDateError.id }
+				: scheduleMessage
+					? { message: scheduleMessage, elementId: scheduleError.id }
+					: !isEdit && targetMessage === cloudUnavailableMessage()
+						? { message: targetMessage, elementId: targetError.id }
+						: undefined,
 		waitForAutomationSessionSync: token => {
 			updateAutomationSessionTarget();
 			return automationSessionDraftSynchronizer.waitForSync(token);
@@ -2422,7 +2866,7 @@ export function renderForm(
 			}
 			suggestController.cancelSuggestWidget();
 			return true;
-		},
+		}
 	};
 }
 
@@ -2455,9 +2899,9 @@ export class AutomationCustomizationSelection extends Disposable {
 		private readonly existingId?: string,
 		private readonly additionalContent?: HTMLElement,
 		private readonly endDateContent?: HTMLElement,
-		private readonly setDialogMessage: (source: AutomationDialogMessageSource, message: IAutomationDialogMessage | undefined) => void = () => { },
+		private readonly setDialogMessage: (source: AutomationDialogMessageSource, message: IAutomationDialogMessage | undefined) => void = () => {},
 		/** Whether a failed load says so and offers Retry, as it does with chat.automations.modal on, instead of hiding the section. */
-		private readonly reportsLoadErrors: () => boolean = () => true,
+		private readonly reportsLoadErrors: () => boolean = () => true
 	) {
 		super();
 		this._register(toDisposable(() => this.request.value?.cancel()));
@@ -2466,7 +2910,7 @@ export class AutomationCustomizationSelection extends Disposable {
 		this.disclosure.element.classList.add('automation-advanced-disclosure', 'automation-form-label');
 		this.chevron = DOM.append(this.disclosure.element, $('span.automation-advanced-chevron', { 'aria-hidden': 'true' }));
 		DOM.append(this.chevron, renderIcon(Codicon.chevronRight));
-		DOM.append(this.disclosure.element, $('span', undefined, localize('automation.advanced', "Advanced Settings")));
+		DOM.append(this.disclosure.element, $('span', undefined, localize('automation.advanced', 'Advanced Settings')));
 		this.summary = DOM.append(this.disclosure.element, $('span.automation-advanced-summary'));
 		this.body = DOM.append(this.section, $('.automation-advanced-content', { id: 'automation-advanced-content' }));
 		if (additionalContent) {
@@ -2479,12 +2923,14 @@ export class AutomationCustomizationSelection extends Disposable {
 		this.disclosure.element.setAttribute('aria-controls', this.body.id);
 		this.disclosure.element.setAttribute('aria-expanded', 'false');
 		DOM.hide(this.section, this.body);
-		this._register(this.disclosure.onDidClick(() => {
-			this.expanded = !this.expanded;
-			this.disclosure.element.setAttribute('aria-expanded', String(this.expanded));
-			DOM.reset(this.chevron, renderIcon(this.expanded ? Codicon.chevronDown : Codicon.chevronRight));
-			this.updateVisibility();
-		}));
+		this._register(
+			this.disclosure.onDidClick(() => {
+				this.expanded = !this.expanded;
+				this.disclosure.element.setAttribute('aria-expanded', String(this.expanded));
+				DOM.reset(this.chevron, renderIcon(this.expanded ? Codicon.chevronDown : Codicon.chevronRight));
+				this.updateVisibility();
+			})
+		);
 	}
 
 	setAdditionalContentVisible(visible: boolean): void {
@@ -2525,14 +2971,16 @@ export class AutomationCustomizationSelection extends Disposable {
 	}
 
 	updateTarget(target: AutomationTarget | undefined): void {
-		const key = target ? JSON.stringify({
-			kind: target.kind,
-			providerId: target.providerId,
-			sessionTypeId: target.sessionTypeId,
-			folder: target.kind === 'workspace' ? getComparisonKey(target.folderUri) : undefined,
-			// Isolation changes count as a new target for the saved selection, as in the provider.
-			isolation: target.kind === 'workspace' ? target.isolation : undefined,
-		}) : undefined;
+		const key = target
+			? JSON.stringify({
+					kind: target.kind,
+					providerId: target.providerId,
+					sessionTypeId: target.sessionTypeId,
+					folder: target.kind === 'workspace' ? getComparisonKey(target.folderUri) : undefined,
+					// Isolation changes count as a new target for the saved selection, as in the provider.
+					isolation: target.kind === 'workspace' ? target.isolation : undefined
+				})
+			: undefined;
 		if (key === this.targetKey) {
 			return;
 		}
@@ -2556,12 +3004,12 @@ export class AutomationCustomizationSelection extends Disposable {
 		}
 		this.customizationsVisible = true;
 		this.updateVisibility();
-		this.summary.textContent = localize('automation.customizations.loadingSummary', "Loading…");
+		this.summary.textContent = localize('automation.customizations.loadingSummary', 'Loading…');
 		const loading = DOM.append(this.content, $('.automation-customizations-message', { role: 'status' }));
 		const icon = DOM.append(loading, renderIcon(Codicon.loading));
 		icon.classList.add('codicon-modifier-spin');
 		icon.setAttribute('aria-hidden', 'true');
-		DOM.append(loading, $('span', undefined, localize('automation.customizations.loading', "Loading customizations…")));
+		DOM.append(loading, $('span', undefined, localize('automation.customizations.loading', 'Loading customizations…')));
 		const request = new CancellationTokenSource();
 		this.request.value = request;
 		this.loading = this.load(target, request);
@@ -2602,18 +3050,21 @@ export class AutomationCustomizationSelection extends Disposable {
 	private renderLoadError(): void {
 		DOM.clearNode(this.content);
 		const heading = DOM.append(this.content, $('.automation-customizations-message'));
-		DOM.append(heading, $('span.automation-form-label', undefined, localize('automation.customizations.heading', "Customizations")));
-		const notLoaded = localize('automation.customizations.notLoaded', "Not loaded");
+		DOM.append(heading, $('span.automation-form-label', undefined, localize('automation.customizations.heading', 'Customizations')));
+		const notLoaded = localize('automation.customizations.notLoaded', 'Not loaded');
 		DOM.append(heading, $('span', undefined, notLoaded));
 		this.summary.textContent = notLoaded;
-		const saved = this.existingId !== undefined ? this.service?.getAutomation?.(this.existingId)?.target ?? this.savedTarget : undefined;
+		const saved = this.existingId !== undefined ? (this.service?.getAutomation?.(this.existingId)?.target ?? this.savedTarget) : undefined;
 		const keepsSaved = !!this.target && !!saved && keepsSavedCustomizations(this.target, saved);
 		this.setDialogMessage('customizationsError', {
 			severity: 'error',
 			text: keepsSaved
-				? localize('automation.customizations.errorKeepsSaved', "Customizations couldn't be loaded. Saving keeps the customizations this automation already uses.")
+				? localize(
+						'automation.customizations.errorKeepsSaved',
+						"Customizations couldn't be loaded. Saving keeps the customizations this automation already uses."
+					)
 				: localize('automation.customizations.errorUsesAll', "Customizations couldn't be loaded. Saving includes every enabled customization."),
-			action: { label: localize('automation.customizations.retry', "Retry"), run: () => this.retry() },
+			action: { label: localize('automation.customizations.retry', 'Retry'), run: () => this.retry() }
 		});
 	}
 
@@ -2626,16 +3077,36 @@ export class AutomationCustomizationSelection extends Disposable {
 	private updateSummary(): void {
 		const outdated = this.choices?.filter(choice => choice.outdated).length ?? 0;
 		this.summary.textContent = outdated
-			? localize('automation.customizations.summaryOutdated', "{0} of {1} customizations · {2} outdated", this.getSelectedIds()?.length ?? 0, this.choices?.length ?? 0, outdated)
-			: localize('automation.customizations.summary', "{0} of {1} customizations", this.getSelectedIds()?.length ?? 0, this.choices?.length ?? 0);
+			? localize(
+					'automation.customizations.summaryOutdated',
+					'{0} of {1} customizations · {2} outdated',
+					this.getSelectedIds()?.length ?? 0,
+					this.choices?.length ?? 0,
+					outdated
+				)
+			: localize('automation.customizations.summary', '{0} of {1} customizations', this.getSelectedIds()?.length ?? 0, this.choices?.length ?? 0);
 	}
 
 	private renderChoices(choices: readonly IAutomationCustomizationChoice[]): void {
 		DOM.clearNode(this.content);
-		DOM.append(this.content, $('span.automation-form-label', undefined, localize('automation.customizations.heading', "Customizations")));
-		DOM.append(this.content, $('p.automation-customizations-description', undefined, localize('automation.customizations.description', "Choose which plugins and customizations runs of this automation can use.")));
+		DOM.append(this.content, $('span.automation-form-label', undefined, localize('automation.customizations.heading', 'Customizations')));
+		DOM.append(
+			this.content,
+			$(
+				'p.automation-customizations-description',
+				undefined,
+				localize('automation.customizations.description', 'Choose which plugins and customizations runs of this automation can use.')
+			)
+		);
 		if (!choices.length) {
-			DOM.append(this.content, $('p.automation-customizations-description', undefined, localize('automation.customizations.empty', "No customizations are available for this target.")));
+			DOM.append(
+				this.content,
+				$(
+					'p.automation-customizations-description',
+					undefined,
+					localize('automation.customizations.empty', 'No customizations are available for this target.')
+				)
+			);
 		}
 		for (const [index, choice] of choices.entries()) {
 			const row = DOM.append(this.content, $('.automation-customization-row'));
@@ -2648,33 +3119,55 @@ export class AutomationCustomizationSelection extends Disposable {
 				this.rows.add(this.hoverService.setupDelayedHoverAtMouse(label, { content: choice.label }));
 			}
 			if (choice.description) {
-				const description = DOM.append(text, $('span.automation-customization-description', { id: `automation-customization-description-${index}` }, choice.description));
+				const description = DOM.append(
+					text,
+					$('span.automation-customization-description', { id: `automation-customization-description-${index}` }, choice.description)
+				);
 				checkbox.domNode.setAttribute('aria-describedby', description.id);
 				if (this.hoverService) {
 					this.rows.add(this.hoverService.setupDelayedHoverAtMouse(description, { content: choice.description }));
 				}
 			}
 			if (choice.outdated) {
-				const outdated = DOM.append(row, $('span.automation-customization-outdated', { id: `automation-customization-outdated-${index}` }, localize('automation.customizations.outdated', "Outdated")));
-				checkbox.domNode.setAttribute('aria-describedby', choice.description
-					? `automation-customization-description-${index} ${outdated.id}`
-					: outdated.id);
+				const outdated = DOM.append(
+					row,
+					$(
+						'span.automation-customization-outdated',
+						{ id: `automation-customization-outdated-${index}` },
+						localize('automation.customizations.outdated', 'Outdated')
+					)
+				);
+				checkbox.domNode.setAttribute(
+					'aria-describedby',
+					choice.description ? `automation-customization-description-${index} ${outdated.id}` : outdated.id
+				);
 			}
-			this.rows.add(checkbox.onChange(() => {
-				this.toggles.set(choice.id, checkbox.checked);
-				this.updateSummary();
-			}));
-			this.rows.add(DOM.addDisposableListener(text, DOM.EventType.CLICK, () => {
-				checkbox.checked = !checkbox.checked;
-				this.toggles.set(choice.id, checkbox.checked);
-				this.updateSummary();
-				checkbox.focus();
-			}));
+			this.rows.add(
+				checkbox.onChange(() => {
+					this.toggles.set(choice.id, checkbox.checked);
+					this.updateSummary();
+				})
+			);
+			this.rows.add(
+				DOM.addDisposableListener(text, DOM.EventType.CLICK, () => {
+					checkbox.checked = !checkbox.checked;
+					this.toggles.set(choice.id, checkbox.checked);
+					this.updateSummary();
+					checkbox.focus();
+				})
+			);
 		}
 		if (choices.some(choice => choice.outdated)) {
 			const hint = DOM.append(this.content, $('.automation-customizations-message'));
 			DOM.append(hint, renderIcon(Codicon.info)).setAttribute('aria-hidden', 'true');
-			DOM.append(hint, $('span', undefined, localize('automation.customizations.outdatedHint', "Outdated customizations will be updated when the automation is saved.")));
+			DOM.append(
+				hint,
+				$(
+					'span',
+					undefined,
+					localize('automation.customizations.outdatedHint', 'Outdated customizations will be updated when the automation is saved.')
+				)
+			);
 		}
 		this.updateSummary();
 	}
@@ -2687,28 +3180,37 @@ export class AutomationCustomizationSelection extends Disposable {
  * that loads customizations always has.
  */
 function keepsSavedCustomizations(target: AutomationTarget, saved: AutomationTarget): boolean {
-	return target.kind === saved.kind
-		&& target.providerId === saved.providerId
-		&& target.sessionTypeId === saved.sessionTypeId
-		&& (target.kind !== 'workspace' || saved.kind !== 'workspace' || isEqual(target.folderUri, saved.folderUri));
+	return (
+		target.kind === saved.kind &&
+		target.providerId === saved.providerId &&
+		target.sessionTypeId === saved.sessionTypeId &&
+		(target.kind !== 'workspace' || saved.kind !== 'workspace' || isEqual(target.folderUri, saved.folderUri))
+	);
 }
 
 export function createAutomationTarget(state: IFormState, branch: string | undefined): AutomationTarget | undefined {
 	if (state.isQuickChat) {
-		return state.providerId && state.sessionTypeId
-			? { kind: 'quickChat', providerId: state.providerId, sessionTypeId: state.sessionTypeId }
-			: undefined;
+		return state.providerId && state.sessionTypeId ? { kind: 'quickChat', providerId: state.providerId, sessionTypeId: state.sessionTypeId } : undefined;
 	}
 	if (!state.folderUri) {
 		return undefined;
 	}
-	const isolation = state.isolationMode === 'worktree'
-		? (branch ? { kind: 'worktree' as const, branch } : undefined)
-		: state.isolationMode === 'workspace'
-			? { kind: 'folder' as const }
-			: { kind: 'default' as const };
+	const isolation =
+		state.isolationMode === 'worktree'
+			? branch
+				? { kind: 'worktree' as const, branch }
+				: undefined
+			: state.isolationMode === 'workspace'
+				? { kind: 'folder' as const }
+				: { kind: 'default' as const };
 	return isolation
-		? { kind: 'workspace', folderUri: state.resolvedFolderUri ?? state.folderUri, providerId: state.providerId, sessionTypeId: state.sessionTypeId, isolation }
+		? {
+				kind: 'workspace',
+				folderUri: state.resolvedFolderUri ?? state.folderUri,
+				providerId: state.providerId,
+				sessionTypeId: state.sessionTypeId,
+				isolation
+			}
 		: undefined;
 }
 
@@ -2726,12 +3228,12 @@ function buildTimeOptions(initialHour: number, initialMinute: number): readonly 
 				continue;
 			}
 			const period = hour < 12 ? 'AM' : 'PM';
-			const hour12 = hour === 0 ? 12 : (hour > 12 ? hour - 12 : hour);
+			const hour12 = hour === 0 ? 12 : hour > 12 ? hour - 12 : hour;
 			const minuteText = minute.toString().padStart(2, '0');
 			options.push({
 				hour,
 				minute,
-				label: `${hour12}:${minuteText} ${period}`,
+				label: `${hour12}:${minuteText} ${period}`
 			});
 		}
 	}
@@ -2748,61 +3250,88 @@ export function updateSaveButtonState(
 	sessionsManagementService: ISessionsManagementService,
 	providerAvailable = true,
 	originalProviderId?: string,
-	requireName = true,
+	requireName = true
 ): void {
-	validation.nameError = requireName && state.name.trim() === ''
-		? localize('automation.form.nameRequired', "Name is required.")
-		: undefined;
-	validation.promptError = getPrompt().trim() === ''
-		? localize('automation.form.promptRequired', "Prompt is required.")
-		: undefined;
-	validation.folderError = !state.folderUri
-		&& !state.isQuickChat
-		? localize('automation.form.folderRequired', "Workspace folder is required.")
-		: undefined;
+	validation.nameError = requireName && state.name.trim() === '' ? localize('automation.form.nameRequired', 'Name is required.') : undefined;
+	validation.promptError = getPrompt().trim() === '' ? localize('automation.form.promptRequired', 'Prompt is required.') : undefined;
+	validation.folderError = !state.folderUri && !state.isQuickChat ? localize('automation.form.folderRequired', 'Workspace folder is required.') : undefined;
 	if (originalProviderId !== undefined && state.providerId !== originalProviderId) {
-		validation.sessionTypeError = localize('automation.form.hostChanged', "To use another Agent Host, duplicate this automation. The original keeps its schedule until you disable it.");
+		validation.sessionTypeError = localize(
+			'automation.form.hostChanged',
+			'To use another Agent Host, duplicate this automation. The original keeps its schedule until you disable it.'
+		);
 	} else if (state.targetPending) {
 		validation.sessionTypeError = undefined;
 	} else if (state.targetDisabledReason !== undefined) {
 		validation.sessionTypeError = state.targetDisabledReason;
 	} else if (!providerAvailable) {
-		validation.sessionTypeError = localize('automation.form.hostUnavailable', "Choose an available Agent Host that supports automations.");
+		validation.sessionTypeError = localize('automation.form.hostUnavailable', 'Choose an available Agent Host that supports automations.');
 	} else if (!state.sessionTypeId || !state.providerId) {
-		validation.sessionTypeError = localize('automation.form.sessionTypeRequired', "Session type is required.");
+		validation.sessionTypeError = localize('automation.form.sessionTypeRequired', 'Session type is required.');
 	} else {
 		const target = { providerId: state.providerId, sessionTypeId: state.sessionTypeId };
 		if (state.isQuickChat && !sessionsManagementService.isQuickChatTargetAvailable(target)) {
-			validation.sessionTypeError = localize('automation.form.quickChatUnavailable', "The selected Agent Host and session type cannot run without a workspace. Choose a workspace or another session type.");
-		} else if (!state.isQuickChat && state.folderUri !== undefined && !sessionsManagementService.isNewSessionTargetAvailable(state.resolvedFolderUri ?? state.folderUri, target)) {
-			validation.sessionTypeError = localize('automation.form.workspaceTargetUnavailable', "The selected Agent Host and session type cannot use this workspace. Choose another workspace or session type.");
+			validation.sessionTypeError = localize(
+				'automation.form.quickChatUnavailable',
+				'The selected Agent Host and session type cannot run without a workspace. Choose a workspace or another session type.'
+			);
+		} else if (
+			!state.isQuickChat &&
+			state.folderUri !== undefined &&
+			!sessionsManagementService.isNewSessionTargetAvailable(state.resolvedFolderUri ?? state.folderUri, target)
+		) {
+			validation.sessionTypeError = localize(
+				'automation.form.workspaceTargetUnavailable',
+				'The selected Agent Host and session type cannot use this workspace. Choose another workspace or session type.'
+			);
 		} else {
 			validation.sessionTypeError = undefined;
 		}
 	}
-	validation.branchError = !state.isQuickChat && state.isolationMode === 'worktree' && !getBranch()
-		? localize('automation.form.branchRequired', "A branch is required for Worktree isolation.")
-		: undefined;
+	validation.branchError =
+		!state.isQuickChat && state.isolationMode === 'worktree' && !getBranch()
+			? localize('automation.form.branchRequired', 'A branch is required for Worktree isolation.')
+			: undefined;
 
-	const utcSchedule = state.timeZone === 'UTC' ? automationScheduleToUTC({
-		interval: state.interval, scheduleHour: state.hour, scheduleMinute: state.minute, scheduleDay: state.day,
-	}, state.timezoneOffset) : undefined;
-	validation.scheduleError = state.timeZone === 'UTC' && state.cloudTrigger
-		? state.triggerError
-		: !INTERVALS.some(item => item.value === state.interval)
-			? localize('automation.form.scheduleRequired', "Choose a supported schedule.")
-			: utcSchedule && state.interval === 'weekdays'
-				? localize('automation.form.cloudWeekdays', "Weekdays is only available for local automations. Choose a supported schedule for Cloud.")
-				: utcSchedule && state.interval === 'cron'
-					? localize('automation.form.cloudCron', "Cron is only available for local automations. Choose a supported schedule for Cloud.")
-					: utcSchedule && (state.interval === 'daily' || state.interval === 'weekly') && utcSchedule.scheduleMinute % 15 !== 0
-						? localize('automation.form.cloudScheduleMinute', "Choose a time that corresponds to minute 00, 15, 30, or 45 in UTC.")
-						: undefined;
-	validation.cronError = state.interval === 'cron'
-		? getAutomationCronValidationError(state.cronExpression ?? '', state.cronTimeZone ?? Intl.DateTimeFormat().resolvedOptions().timeZone)
-		: undefined;
+	const utcSchedule =
+		state.timeZone === 'UTC'
+			? automationScheduleToUTC(
+					{
+						interval: state.interval,
+						scheduleHour: state.hour,
+						scheduleMinute: state.minute,
+						scheduleDay: state.day
+					},
+					state.timezoneOffset
+				)
+			: undefined;
+	validation.scheduleError =
+		state.timeZone === 'UTC' && state.cloudTrigger
+			? state.triggerError
+			: !INTERVALS.some(item => item.value === state.interval)
+				? localize('automation.form.scheduleRequired', 'Choose a supported schedule.')
+				: utcSchedule && state.interval === 'weekdays'
+					? localize('automation.form.cloudWeekdays', 'Weekdays is only available for local automations. Choose a supported schedule for Cloud.')
+					: utcSchedule && state.interval === 'cron'
+						? localize('automation.form.cloudCron', 'Cron is only available for local automations. Choose a supported schedule for Cloud.')
+						: utcSchedule && (state.interval === 'daily' || state.interval === 'weekly') && utcSchedule.scheduleMinute % 15 !== 0
+							? localize('automation.form.cloudScheduleMinute', 'Choose a time that corresponds to minute 00, 15, 30, or 45 in UTC.')
+							: undefined;
+	validation.cronError =
+		state.interval === 'cron'
+			? getAutomationCronValidationError(state.cronExpression ?? '', state.cronTimeZone ?? Intl.DateTimeFormat().resolvedOptions().timeZone)
+			: undefined;
 	const cronComplete = state.interval !== 'cron' || !!state.cronExpression?.trim();
-	const valid = cronComplete && !validation.cronError && !validation.nameError && !validation.promptError && !validation.folderError && !validation.sessionTypeError && !validation.branchError && !validation.scheduleError && !validation.endDateError;
+	const valid =
+		cronComplete &&
+		!validation.cronError &&
+		!validation.nameError &&
+		!validation.promptError &&
+		!validation.folderError &&
+		!validation.sessionTypeError &&
+		!validation.branchError &&
+		!validation.scheduleError &&
+		!validation.endDateError;
 	if (saveButton) {
 		saveButton.enabled = valid && !state.targetPending;
 	}
@@ -2821,7 +3350,9 @@ export class AutomationsWorkspacePicker extends WorkspacePicker {
 	private selectionGeneration = 0;
 	private selectingRepository = false;
 	protected disabledReason: string | undefined;
-	get isSelectingRepository(): boolean { return this.selectingRepository; }
+	get isSelectingRepository(): boolean {
+		return this.selectingRepository;
+	}
 	onSelectionError: (error: Error) => void = onUnexpectedError;
 	onWillSelectWorkspace: () => Promise<boolean> = async () => true;
 
@@ -2893,9 +3424,15 @@ export class AutomationsWorkspacePicker extends WorkspacePicker {
 		if (!configuration || !this.cloudMode?.get()) {
 			return true;
 		}
-		await Promise.all(super._buildItems().flatMap(item => item.item?.folderUri && this.isGitWorkspace(item.item.folderUri)
-			? [waitForState(configuration.getWorkspaceTarget(item.item.folderUri), target => !target.pending, undefined, token)]
-			: []));
+		await Promise.all(
+			super
+				._buildItems()
+				.flatMap(item =>
+					item.item?.folderUri && this.isGitWorkspace(item.item.folderUri)
+						? [waitForState(configuration.getWorkspaceTarget(item.item.folderUri), target => !target.pending, undefined, token)]
+						: []
+				)
+		);
 		return !token.isCancellationRequested && configuration === this.cloudConfiguration.get();
 	}
 
@@ -2909,24 +3446,28 @@ export class AutomationsWorkspacePicker extends WorkspacePicker {
 
 	protected override _buildListOptions(items: readonly IActionListItem<IWorkspacePickerItem>[], pickerWidth: number | undefined): IActionListOptions {
 		const options = super._buildListOptions(items, pickerWidth);
-		return this.cloudMode?.get() ? {
-			...options,
-			widgetClassName: 'automation-cloud-repository-picker',
-			headerText: localize('automation.form.privateRepositoriesOnly', "Cloud automations are only supported for private repositories."),
-			headerIcon: Codicon.info,
-		} : options;
+		return this.cloudMode?.get()
+			? {
+					...options,
+					widgetClassName: 'automation-cloud-repository-picker',
+					headerText: localize('automation.form.privateRepositoriesOnly', 'Cloud automations are only supported for private repositories.'),
+					headerIcon: Codicon.info
+				}
+			: options;
 	}
 
 	private isGitWorkspace(folder: URI, reader?: IReader): boolean {
 		if (folder.scheme === GITHUB_REMOTE_FILE_SCHEME) {
 			return true;
 		}
-		return this.sessionsProvidersService.getProviders().some(provider =>
-			provider.resolveWorkspace(folder)?.folders.some(folder => {
-				const repository = folder.gitRepository;
-				repository?.resolveRepository?.();
-				return repository !== undefined && repository.isRepository?.read(reader) === true;
-			}) === true);
+		return this.sessionsProvidersService.getProviders().some(
+			provider =>
+				provider.resolveWorkspace(folder)?.folders.some(folder => {
+					const repository = folder.gitRepository;
+					repository?.resolveRepository?.();
+					return repository !== undefined && repository.isRepository?.read(reader) === true;
+				}) === true
+		);
 	}
 
 	/** Cloud mode lists Git-backed workspaces and any workspace whose cloud target is already known. */
@@ -2953,9 +3494,7 @@ export class AutomationsWorkspacePicker extends WorkspacePicker {
 			const repository = target?.workspace;
 			return [{ recent, key: repository ? extUriIgnorePathCase.getComparisonKey(repository) : getComparisonKey(folder) }];
 		});
-		const localRepositoryKeys = new Set(candidates
-			.filter(({ recent }) => recent.workspace.group === SESSION_WORKSPACE_GROUP_LOCAL)
-			.map(({ key }) => key));
+		const localRepositoryKeys = new Set(candidates.filter(({ recent }) => recent.workspace.group === SESSION_WORKSPACE_GROUP_LOCAL).map(({ key }) => key));
 		const seen = new Set<string>();
 		return candidates.flatMap(({ recent, key }) => {
 			if (recent.workspace.group !== SESSION_WORKSPACE_GROUP_LOCAL && localRepositoryKeys.has(key)) {
@@ -2982,66 +3521,80 @@ export class AutomationsWorkspacePicker extends WorkspacePicker {
 					return [];
 				}
 				const reason = target?.pending
-					? localize('automation.form.checkingRepository', "Checking repository access...")
-					: target?.disabledReason
-					?? (!target?.workspace ? localize('automation.form.githubRepositoryRequired', "Cloud automations require a supported repository on GitHub.com.") : undefined)
-					?? (item.disabled ? localize('automation.form.workspaceUnavailable', "The workspace provider is unavailable.") : undefined);
+					? localize('automation.form.checkingRepository', 'Checking repository access...')
+					: (target?.disabledReason ??
+						(!target?.workspace
+							? localize('automation.form.githubRepositoryRequired', 'Cloud automations require a supported repository on GitHub.com.')
+							: undefined) ??
+						(item.disabled ? localize('automation.form.workspaceUnavailable', 'The workspace provider is unavailable.') : undefined));
 				const repositoryLabel = target?.repositoryLabel;
-				const availabilityDescription = repositoryLabel && reason
-					? localize('automation.form.repositoryAvailabilityDescription', "{0}. {1}", repositoryLabel, reason)
-					: repositoryLabel ?? reason;
+				const availabilityDescription =
+					repositoryLabel && reason
+						? localize('automation.form.repositoryAvailabilityDescription', '{0}. {1}', repositoryLabel, reason)
+						: (repositoryLabel ?? reason);
 				const location = typeof item.description === 'string' && item.description ? item.description : undefined;
 				// The location is not shown inline, but it distinguishes repositories with the same name.
-				const name = location ? localize('automation.form.repositoryAriaLabel', "{0}, {1}", item.label ?? '', location) : item.label ?? '';
+				const name = location ? localize('automation.form.repositoryAriaLabel', '{0}, {1}', item.label ?? '', location) : (item.label ?? '');
 				const ariaLabel = reason
-					? localize('automation.form.disabledRepositoryAriaLabel', "{0}, unavailable. {1}", name, reason)
-					: location ? name : item.item?.ariaLabel;
-				return [{
-					...item,
-					item: { ...item.item, ariaLabel },
-					submenuActions: undefined,
-					onRemove: undefined,
-					toolbarActions: undefined,
-					iconClasses: undefined,
-					disabled: reason !== undefined,
-					description: undefined,
-					filterText: repositoryLabel ?? location,
-					ariaDescription: availabilityDescription,
-					tooltip: availabilityDescription,
-					hover: availabilityDescription ? { content: availabilityDescription, panelClassName: 'automation-cloud-repository-hover' } : undefined,
-					className: 'automation-cloud-repository',
-					group: { title: '', icon: Codicon.repo },
-				}];
+					? localize('automation.form.disabledRepositoryAriaLabel', '{0}, unavailable. {1}', name, reason)
+					: location
+						? name
+						: item.item?.ariaLabel;
+				return [
+					{
+						...item,
+						item: { ...item.item, ariaLabel },
+						submenuActions: undefined,
+						onRemove: undefined,
+						toolbarActions: undefined,
+						iconClasses: undefined,
+						disabled: reason !== undefined,
+						description: undefined,
+						filterText: repositoryLabel ?? location,
+						ariaDescription: availabilityDescription,
+						tooltip: availabilityDescription,
+						hover: availabilityDescription ? { content: availabilityDescription, panelClassName: 'automation-cloud-repository-hover' } : undefined,
+						className: 'automation-cloud-repository',
+						group: { title: '', icon: Codicon.repo }
+					}
+				];
 			});
-			const items: IActionListItem<IWorkspacePickerItem>[] = repositories.length ? repositories : [{
-				kind: ActionListItemKind.Action,
-				label: localize('automation.form.noGitRepositories', "No known Git repositories"),
-				disabled: true,
-				item: { id: 'automation.noGitRepositories' },
-			}];
-			items.push({ kind: ActionListItemKind.Separator, label: '' }, {
-				kind: ActionListItemKind.Action,
-				label: localize('automation.form.addRepository', "Add repository"),
-				group: { title: '', icon: Codicon.github },
-				item: { id: 'automation.addRepository' },
-			});
+			const items: IActionListItem<IWorkspacePickerItem>[] = repositories.length
+				? repositories
+				: [
+						{
+							kind: ActionListItemKind.Action,
+							label: localize('automation.form.noGitRepositories', 'No known Git repositories'),
+							disabled: true,
+							item: { id: 'automation.noGitRepositories' }
+						}
+					];
+			items.push(
+				{ kind: ActionListItemKind.Separator, label: '' },
+				{
+					kind: ActionListItemKind.Action,
+					label: localize('automation.form.addRepository', 'Add repository'),
+					group: { title: '', icon: Codicon.github },
+					item: { id: 'automation.addRepository' }
+				}
+			);
 			return items;
 		}
 		// An automation runs in a folder, not in a workspace file
-		const items = super._buildItems().filter(item => item.item?.folderUri?.scheme !== GITHUB_REMOTE_FILE_SCHEME && !item.item?.opensWorkspaceFile && !item.item?.createsWorkspace);
+		const items = super
+			._buildItems()
+			.filter(item => item.item?.folderUri?.scheme !== GITHUB_REMOTE_FILE_SCHEME && !item.item?.opensWorkspaceFile && !item.item?.createsWorkspace);
 		const noWorkspace: IActionListItem<IWorkspacePickerItem> = {
 			kind: ActionListItemKind.Action,
 			label: this._getNoWorkspaceLabel(),
-			description: localize('automation.form.noWorkspace.description', "Run without a backing workspace"),
+			description: localize('automation.form.noWorkspace.description', 'Run without a backing workspace'),
 			group: { title: '', icon: Codicon.commentDiscussion },
 			item: {
 				checked: this.targetModel?.isQuickChat || undefined,
-				run: () => this.targetModel?.setQuickChat(true),
-			},
+				run: () => this.targetModel?.setQuickChat(true)
+			}
 		};
-		return items.length > 0
-			? [noWorkspace, { kind: ActionListItemKind.Separator, label: '' }, ...items]
-			: [noWorkspace];
+		return items.length > 0 ? [noWorkspace, { kind: ActionListItemKind.Separator, label: '' }, ...items] : [noWorkspace];
 	}
 
 	protected override async _dispatchPickerItem(item: IWorkspacePickerItem): Promise<boolean> {
@@ -3058,7 +3611,9 @@ export class AutomationsWorkspacePicker extends WorkspacePicker {
 			if (this.cloudMode?.get() && item.folderUri) {
 				const target = configuration?.getWorkspaceTarget(item.folderUri).get();
 				if (!target?.workspace || target.pending || target.disabledReason) {
-					throw new Error(target?.disabledReason ?? localize('automation.form.repositoryRequired', "Cloud automations cannot be managed for this repository."));
+					throw new Error(
+						target?.disabledReason ?? localize('automation.form.repositoryRequired', 'Cloud automations cannot be managed for this repository.')
+					);
 				}
 				// A checkout that no provider can run Cloud from is selected through its repository instead.
 				if (item.folderUri.scheme !== GITHUB_REMOTE_FILE_SCHEME && !this.offersCloud(item.folderUri, configuration)) {
@@ -3067,7 +3622,7 @@ export class AutomationsWorkspacePicker extends WorkspacePicker {
 			}
 			if (item.id === 'automation.addRepository') {
 				if (!configuration) {
-					throw new Error(localize('automation.form.cloudUnavailable', "Cloud automations are unavailable."));
+					throw new Error(localize('automation.form.cloudUnavailable', 'Cloud automations are unavailable.'));
 				}
 				const folderUri = await configuration.pickWorkspace(token);
 				if (!folderUri || token.isCancellationRequested || generation !== this.selectionGeneration) {
@@ -3077,23 +3632,26 @@ export class AutomationsWorkspacePicker extends WorkspacePicker {
 			}
 			if (item.folderUri?.scheme === GITHUB_REMOTE_FILE_SCHEME) {
 				if (!configuration) {
-					throw new Error(localize('automation.form.cloudUnavailable', "Cloud automations are unavailable."));
+					throw new Error(localize('automation.form.cloudUnavailable', 'Cloud automations are unavailable.'));
 				}
 				const target = await waitForState(configuration.getWorkspaceTarget(item.folderUri), target => !target.pending, undefined, token);
 				if (!target.workspace || target.disabledReason) {
-					throw new Error(target.disabledReason ?? localize('automation.form.repositoryUnsupported', "Cloud automations cannot be managed for this repository."));
+					throw new Error(
+						target.disabledReason ?? localize('automation.form.repositoryUnsupported', 'Cloud automations cannot be managed for this repository.')
+					);
 				}
 				if (configuration !== this.cloudConfiguration.get()) {
 					return false;
 				}
 			}
-			if (!await this.onWillSelectWorkspace() || token.isCancellationRequested || generation !== this.selectionGeneration) {
+			if (!(await this.onWillSelectWorkspace()) || token.isCancellationRequested || generation !== this.selectionGeneration) {
 				return false;
 			}
 			this.selectingRepository = item.folderUri?.scheme === GITHUB_REMOTE_FILE_SCHEME;
 			if (this.selectingRepository && item.folderUri) {
 				const repositoryUri = item.folderUri;
-				const workspace = this.sessionsProvidersService.getProviders()
+				const workspace = this.sessionsProvidersService
+					.getProviders()
 					.map(provider => provider.resolveWorkspace(repositoryUri))
 					.find(workspace => workspace !== undefined);
 				const related = workspace && this._findRelatedLocalWorkspace(workspace);
@@ -3129,17 +3687,26 @@ export class AutomationsWorkspacePicker extends WorkspacePicker {
 	 * instead of the info icon. Add repository comes first because the sheet focuses its first row, which may be disabled.
 	 */
 	protected _buildMobileItems(): IActionListItem<IWorkspacePickerItem>[] {
-		const items = this._buildItems().map(item => item.className === 'automation-cloud-repository' && item.ariaDescription
-			? { ...item, description: item.ariaDescription }
-			: item);
+		const items = this._buildItems().map(item =>
+			item.className === 'automation-cloud-repository' && item.ariaDescription ? { ...item, description: item.ariaDescription } : item
+		);
 		const addRepository = items.findIndex(item => item.item?.id === 'automation.addRepository');
-		return addRepository < 0 ? items : [items[addRepository], ...items.filter((item, index) => index !== addRepository && item.kind !== ActionListItemKind.Separator)];
+		return addRepository < 0
+			? items
+			: [items[addRepository], ...items.filter((item, index) => index !== addRepository && item.kind !== ActionListItemKind.Separator)];
 	}
 
 	/** A matching checkout is only usable when a provider can still run the cloud session type from it. */
 	private offersCloud(folderUri: URI, configuration: IAutomationProviderConfiguration | undefined): boolean {
-		return !!configuration && this.sessionsProvidersService.getProviders().some(provider => provider.resolveWorkspace(folderUri)
-			&& provider.getSessionTypes(folderUri).some(type => configuration.sessionTypes.includes(type.id)));
+		return (
+			!!configuration &&
+			this.sessionsProvidersService
+				.getProviders()
+				.some(
+					provider =>
+						provider.resolveWorkspace(folderUri) && provider.getSessionTypes(folderUri).some(type => configuration.sessionTypes.includes(type.id))
+				)
+		);
 	}
 
 	protected override _renderTriggerLabel(trigger: HTMLElement): void {
@@ -3148,16 +3715,20 @@ export class AutomationsWorkspacePicker extends WorkspacePicker {
 		const noWorkspace = this.targetModel?.isQuickChat === true;
 		const label = noWorkspace
 			? this._getNoWorkspaceLabel()
-			: workspace?.label ?? (this.cloudMode?.get()
-				? localize('automation.form.selectRepository', "Select a repository")
-				: localize('automation.form.selectWorkspace', "Select workspace"));
-		const icon = noWorkspace ? Codicon.commentDiscussion : workspace?.icon ?? DEFAULT_SESSION_WORKSPACE_ICON;
+			: (workspace?.label ??
+				(this.cloudMode?.get()
+					? localize('automation.form.selectRepository', 'Select a repository')
+					: localize('automation.form.selectWorkspace', 'Select workspace')));
+		const icon = noWorkspace ? Codicon.commentDiscussion : (workspace?.icon ?? DEFAULT_SESSION_WORKSPACE_ICON);
 
-		trigger.setAttribute('aria-label', workspace || noWorkspace
-			? localize('automation.form.workspacePicker.selectedAriaLabel', "Automation target, {0}", label)
-			: this.cloudMode?.get()
-				? localize('automation.form.workspacePicker.pickRepositoryAriaLabel', "Pick a repository for this automation")
-				: localize('automation.form.workspacePicker.pickAriaLabel', "Pick a workspace for this automation"));
+		trigger.setAttribute(
+			'aria-label',
+			workspace || noWorkspace
+				? localize('automation.form.workspacePicker.selectedAriaLabel', 'Automation target, {0}', label)
+				: this.cloudMode?.get()
+					? localize('automation.form.workspacePicker.pickRepositoryAriaLabel', 'Pick a repository for this automation')
+					: localize('automation.form.workspacePicker.pickAriaLabel', 'Pick a workspace for this automation')
+		);
 		const disabled = this.disabledReason !== undefined;
 		trigger.setAttribute('aria-disabled', String(disabled));
 		trigger.tabIndex = disabled ? -1 : 0;
@@ -3165,7 +3736,10 @@ export class AutomationsWorkspacePicker extends WorkspacePicker {
 		if (disabled) {
 			trigger.removeAttribute('aria-haspopup');
 			trigger.setAttribute('aria-expanded', 'false');
-			trigger.setAttribute('aria-label', localize('automation.form.workspacePicker.disabledAriaLabel', "Automation target, {0}. {1}", label, this.disabledReason));
+			trigger.setAttribute(
+				'aria-label',
+				localize('automation.form.workspacePicker.disabledAriaLabel', 'Automation target, {0}. {1}', label, this.disabledReason)
+			);
 		} else {
 			trigger.setAttribute('aria-haspopup', 'listbox');
 		}
@@ -3206,32 +3780,43 @@ export class MobileAutomationsWorkspacePicker extends AutomationsWorkspacePicker
 		const pending = new DisposableStore();
 		this.pendingPicker.value = pending;
 		const cancellation = cancelOnDispose(pending);
-		pending.add(toDisposable(() => {
-			triggerElement.removeAttribute('aria-busy');
-		}));
+		pending.add(
+			toDisposable(() => {
+				triggerElement.removeAttribute('aria-busy');
+			})
+		);
 		triggerElement.setAttribute('aria-busy', 'true');
-		void this.showReadyMobilePicker(triggerElement, this.layoutService, cancellation).catch(error => {
-			if (!isCancellationError(error)) {
-				this.onSelectionError(error instanceof Error ? error : new Error(getErrorMessage(error)));
-			}
-		}).finally(() => {
-			if (this.pendingPicker.value === pending) {
-				this.pendingPicker.clear();
-			}
-		});
+		void this.showReadyMobilePicker(triggerElement, this.layoutService, cancellation)
+			.catch(error => {
+				if (!isCancellationError(error)) {
+					this.onSelectionError(error instanceof Error ? error : new Error(getErrorMessage(error)));
+				}
+			})
+			.finally(() => {
+				if (this.pendingPicker.value === pending) {
+					this.pendingPicker.clear();
+				}
+			});
 	}
 
 	private async showReadyMobilePicker(trigger: HTMLElement, layoutService: IWorkbenchLayoutService, token: CancellationToken): Promise<void> {
-		if (!await this.waitForWorkspaceTargets(token) || !trigger.isConnected || this.disabledReason !== undefined) {
+		if (!(await this.waitForWorkspaceTargets(token)) || !trigger.isConnected || this.disabledReason !== undefined) {
 			return;
 		}
 		trigger.removeAttribute('aria-busy');
 		await showMobileWorkspacePickerSheet(
-			layoutService, trigger, this._buildMobileItems(),
-			item => { void this._dispatchPickerItem(item); }, this._getAllBrowseActions(),
-			false, token, this.cloudMode?.get()
-			? localize('automation.form.privateRepositoriesOnly', "Cloud automations are only supported for private repositories.")
-			: undefined,
+			layoutService,
+			trigger,
+			this._buildMobileItems(),
+			item => {
+				void this._dispatchPickerItem(item);
+			},
+			this._getAllBrowseActions(),
+			false,
+			token,
+			this.cloudMode?.get()
+				? localize('automation.form.privateRepositoriesOnly', 'Cloud automations are only supported for private repositories.')
+				: undefined
 		);
 	}
 }
@@ -3240,14 +3825,10 @@ export class MobileAutomationsWorkspacePicker extends AutomationsWorkspacePicker
 KeybindingsRegistry.registerCommandAndKeybindingRule({
 	id: 'workbench.action.chat.automationsDialog.insertNewline',
 	weight: KeybindingWeight.EditorContrib + 100,
-	when: ContextKeyExpr.and(
-		EditorContextKeys.textInputFocus,
-		ChatContextKeys.inAutomationsDialog,
-		SuggestContext.Visible.toNegated(),
-	),
+	when: ContextKeyExpr.and(EditorContextKeys.textInputFocus, ChatContextKeys.inAutomationsDialog, SuggestContext.Visible.toNegated()),
 	primary: KeyCode.Enter,
-	handler: (accessor) => {
+	handler: accessor => {
 		const editor = accessor.get(ICodeEditorService).getFocusedCodeEditor();
 		editor?.trigger('keyboard', 'type', { text: '\n' });
-	},
+	}
 });

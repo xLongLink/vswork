@@ -24,8 +24,24 @@ import { IObservable, observableValue } from '../../../../../../base/common/obse
 import { resolveAgentModelPreference, resolveAgentReasoningEffort } from '../../../common/promptSyntax/languageProviders/promptModelResolver.js';
 import { ILanguageModelChatMetadataAndIdentifier } from '../../../common/languageModels.js';
 import { IIntendedModelHolder } from '../../../common/model/chatModel.js';
-import { IIntendedModelSelection, InitialModelSelectionResult, isInConversationModelChoice, isRestoredModelReason, ModelSelectionReason, resolveConfiguredModel, resolveInitialModelSelection, resolveModelIdentifier, RestoredModelReason } from '../../../common/modelSelection.js';
-import { findBestMatchingModel, IsModelSupportedHere, resolveModelFromSyncState, shouldResetModelToDefault, shouldResetOnModelListChange } from './chatInputModelUtils.js';
+import {
+	IIntendedModelSelection,
+	InitialModelSelectionResult,
+	isInConversationModelChoice,
+	isRestoredModelReason,
+	ModelSelectionReason,
+	resolveConfiguredModel,
+	resolveInitialModelSelection,
+	resolveModelIdentifier,
+	RestoredModelReason
+} from '../../../common/modelSelection.js';
+import {
+	findBestMatchingModel,
+	IsModelSupportedHere,
+	resolveModelFromSyncState,
+	shouldResetModelToDefault,
+	shouldResetOnModelListChange
+} from './chatInputModelUtils.js';
 import { isByokModel } from '../../../common/chatSelectedModel.js';
 import { IChatModelSelectionDiagnostics, NullChatModelSelectionDiagnostics } from './chatModelSelectionDiagnostics.js';
 
@@ -82,7 +98,6 @@ interface IPendingProgrammaticSelection {
 
 /** The one implementation of "pick and remember the chat model", shared by both surfaces. */
 export class ChatInputModelSelectionController extends Disposable {
-
 	private readonly _currentModel = observableValue<ILanguageModelChatMetadataAndIdentifier | undefined>(this, undefined);
 	readonly currentModel: IObservable<ILanguageModelChatMetadataAndIdentifier | undefined> = this._currentModel;
 	private readonly _onDidChangeUserSelectedModel = this._register(new Emitter<{ readonly fromModelId: string; readonly toModelId: string }>());
@@ -94,7 +109,7 @@ export class ChatInputModelSelectionController extends Disposable {
 
 	constructor(
 		private readonly _runtime: IChatInputModelSelectionRuntime,
-		private readonly _diagnostics: IChatModelSelectionDiagnostics = NullChatModelSelectionDiagnostics,
+		private readonly _diagnostics: IChatModelSelectionDiagnostics = NullChatModelSelectionDiagnostics
 	) {
 		super();
 		const subscribe = this._runtime.subscribeToModelChanges;
@@ -130,12 +145,7 @@ export class ChatInputModelSelectionController extends Disposable {
 	}
 
 	/** A user action claims the conversation and rolls back if `apply` throws; anything else does not. */
-	applySelection(
-		model: ILanguageModelChatMetadataAndIdentifier,
-		apply: () => void,
-		isUserAction: boolean,
-		rollbackOnError = false,
-	): void {
+	applySelection(model: ILanguageModelChatMetadataAndIdentifier, apply: () => void, isUserAction: boolean, rollbackOnError = false): void {
 		if (!isUserAction) {
 			if (this._display(model)) {
 				apply();
@@ -208,14 +218,18 @@ export class ChatInputModelSelectionController extends Disposable {
 		if (intended && currentModel && intended.modelId === currentModel.identifier) {
 			this._remember({ modelId: model.identifier, model, reason: intended.reason });
 		}
-		this._diagnostics.report('equivalent-selection', { model: model.identifier, replaces: currentModel?.identifier, reason: this._selectionReason }, 'info');
+		this._diagnostics.report(
+			'equivalent-selection',
+			{ model: model.identifier, replaces: currentModel?.identifier, reason: this._selectionReason },
+			'info'
+		);
 		this._applyModel(model, this._selectionReason);
 		this._equivalentOf = currentModel?.identifier;
 	}
 
 	requestProgrammaticSelection(
 		resolveModel: () => ILanguageModelChatMetadataAndIdentifier | undefined,
-		conversationKey: string | undefined,
+		conversationKey: string | undefined
 	): Promise<boolean> {
 		this._clearPendingProgrammaticSelection();
 		this._selectionReason = ModelSelectionReason.ProgrammaticSelection;
@@ -226,8 +240,8 @@ export class ChatInputModelSelectionController extends Disposable {
 				conversationKey,
 				complete: applied => {
 					complete(applied);
-					complete = () => { };
-				},
+					complete = () => {};
+				}
 			};
 			this._reconcilePendingProgrammaticSelection();
 		});
@@ -259,7 +273,7 @@ export class ChatInputModelSelectionController extends Disposable {
 				// Unless that model is gone for good. The default only stands in for it then, so the
 				// model is still reclaimed should it come back.
 				fallbackModel: (resolution.kind === 'unavailable' ? configuredModel : undefined) ?? this._defaultModel(models),
-				fallbackReason: ModelSelectionReason.FirstAvailable,
+				fallbackReason: ModelSelectionReason.FirstAvailable
 			});
 		};
 
@@ -283,11 +297,15 @@ export class ChatInputModelSelectionController extends Disposable {
 		const sessionType = this._runtime.getCurrentSessionType();
 		const models = this._pool(sessionType);
 		const willReset = shouldResetModelToDefault(currentModel, models, this._runtime.isModelSupportedHere, this._runtime.getAllModels(), sessionType);
-		this._diagnostics.report('compatibility-check', {
-			currentModel: currentModel?.identifier,
-			sessionType,
-			willReset,
-		}, willReset ? 'info' : 'debug');
+		this._diagnostics.report(
+			'compatibility-check',
+			{
+				currentModel: currentModel?.identifier,
+				sessionType,
+				willReset
+			},
+			willReset ? 'info' : 'debug'
+		);
 		if (willReset) {
 			const equivalent = this._equivalentModel(currentModel, models);
 			if (equivalent) {
@@ -306,11 +324,15 @@ export class ChatInputModelSelectionController extends Disposable {
 		const models = this._pool(sessionType);
 		const configuredModel = this._configuredModel(models);
 		const defaultModel = configuredModel ?? this._defaultModel(models);
-		this._diagnostics.report('select-default', {
-			configuredModel: configuredModel?.identifier,
-			defaultModel: defaultModel?.identifier,
-			currentModel: this._currentModel.get()?.identifier,
-		}, defaultModel ? 'info' : 'debug');
+		this._diagnostics.report(
+			'select-default',
+			{
+				configuredModel: configuredModel?.identifier,
+				defaultModel: defaultModel?.identifier,
+				currentModel: this._currentModel.get()?.identifier
+			},
+			defaultModel ? 'info' : 'debug'
+		);
 		if (!defaultModel) {
 			return;
 		}
@@ -322,7 +344,9 @@ export class ChatInputModelSelectionController extends Disposable {
 		// A pending request keeps its reason: this default is only standing in until its model lands.
 		const reason = this.hasPendingProgrammaticSelection()
 			? this._selectionReason
-			: (configuredModel && !standsIn ? ModelSelectionReason.ConfiguredDefault : ModelSelectionReason.FirstAvailable);
+			: configuredModel && !standsIn
+				? ModelSelectionReason.ConfiguredDefault
+				: ModelSelectionReason.FirstAvailable;
 		this._applyModel(defaultModel, reason);
 	}
 
@@ -333,11 +357,12 @@ export class ChatInputModelSelectionController extends Disposable {
 	 * whether to wait for one this controller has not been given yet. Omit to use what it applied.
 	 */
 	configuredDefaultToSeed(conversationModelReason?: RestoredModelReason): ILanguageModelChatMetadataAndIdentifier | undefined {
-		const claimedByConversation = conversationModelReason !== undefined
-			? isInConversationModelChoice(conversationModelReason)
-			: (isInConversationModelChoice(this._selectionReason)
-				|| isInConversationModelChoice(this._intendedModel?.reason)
-				|| !!this._pendingProgrammaticSelection);
+		const claimedByConversation =
+			conversationModelReason !== undefined
+				? isInConversationModelChoice(conversationModelReason)
+				: isInConversationModelChoice(this._selectionReason) ||
+					isInConversationModelChoice(this._intendedModel?.reason) ||
+					!!this._pendingProgrammaticSelection;
 		if (!this._runtime.isEmpty() || claimedByConversation) {
 			return undefined;
 		}
@@ -345,9 +370,11 @@ export class ChatInputModelSelectionController extends Disposable {
 	}
 
 	private _configuredModel(models: readonly ILanguageModelChatMetadataAndIdentifier[]): ILanguageModelChatMetadataAndIdentifier | undefined {
-		return resolveConfiguredModel(this._runtime.getPersonalDefaultModelValue?.(), models)
-			?? (this._runtime.getOrganizationFallbackModelValue?.() ? undefined : this._hostManagedModel(models))
-			?? resolveConfiguredModel(this._runtime.getConfiguredModelValue(), models);
+		return (
+			resolveConfiguredModel(this._runtime.getPersonalDefaultModelValue?.(), models) ??
+			(this._runtime.getOrganizationFallbackModelValue?.() ? undefined : this._hostManagedModel(models)) ??
+			resolveConfiguredModel(this._runtime.getConfiguredModelValue(), models)
+		);
 	}
 
 	/** The model a host marks as the organization's default. */
@@ -368,10 +395,12 @@ export class ChatInputModelSelectionController extends Disposable {
 	 * reconciliation.
 	 */
 	releaseSupersededConfiguredDefault(): void {
-		if (this._selectionReason === ModelSelectionReason.ConfiguredDefault
-			&& this._runtime.isEmpty()
-			&& this._runtime.getOrganizationFallbackModelValue?.()
-			&& !this.configuredDefaultToSeed()) {
+		if (
+			this._selectionReason === ModelSelectionReason.ConfiguredDefault &&
+			this._runtime.isEmpty() &&
+			this._runtime.getOrganizationFallbackModelValue?.() &&
+			!this.configuredDefaultToSeed()
+		) {
 			// Already on the model it would start over on, which it keeps, recorded as that model is.
 			const intended = this._intendedModel;
 			this._selectionReason = intended && this._isSelected(intended.modelId) ? intended.reason : ModelSelectionReason.FirstAvailable;
@@ -409,10 +438,12 @@ export class ChatInputModelSelectionController extends Disposable {
 		}
 		const reconciledCurrentModel = this._currentModel.get();
 		const fallbackDefault = this._fallbackDefaultModel(models);
-		if (this._runtime.isEmpty()
-			&& this._selectionReason === ModelSelectionReason.FirstAvailable
-			&& fallbackDefault
-			&& !this._isSelected(fallbackDefault.identifier)) {
+		if (
+			this._runtime.isEmpty() &&
+			this._selectionReason === ModelSelectionReason.FirstAvailable &&
+			fallbackDefault &&
+			!this._isSelected(fallbackDefault.identifier)
+		) {
 			// Still the first thing on offer, only now the pool or the organization has said which that is.
 			this._applyModel(fallbackDefault, ModelSelectionReason.FirstAvailable);
 			return;
@@ -469,16 +500,20 @@ export class ChatInputModelSelectionController extends Disposable {
 		conversationKey: string,
 		isRemoteEdit = false,
 		restoredAs: RestoredModelReason = ModelSelectionReason.SessionRestore,
-		configurationIsTransient = false,
+		configurationIsTransient = false
 	): void {
 		// Ignore a late sync for a conversation this input has left. Not yet bound is not "left".
 		const boundConversationKey = this._runtime.getBoundConversationKey();
 		if (boundConversationKey !== undefined && boundConversationKey !== conversationKey) {
-			this._diagnostics.report('conversation-restore-stale-ignored', {
-				desiredModel: desiredModel.identifier,
-				conversation: conversationKey,
-				boundConversation: boundConversationKey,
-			}, 'info');
+			this._diagnostics.report(
+				'conversation-restore-stale-ignored',
+				{
+					desiredModel: desiredModel.identifier,
+					conversation: conversationKey,
+					boundConversation: boundConversationKey
+				},
+				'info'
+			);
 			return;
 		}
 		// A carried-over model is not an answer for the conversation, so it must not replace one the
@@ -486,26 +521,38 @@ export class ChatInputModelSelectionController extends Disposable {
 		// it, and leave the conversation open to `chat.defaultModel`.
 		const keepsAwaitedModel = this._keepsAwaitedModel(desiredModel, restoredAs, isRemoteEdit);
 		if (keepsAwaitedModel) {
-			this._diagnostics.report('conversation-restore-keeps-awaited-model', {
-				desiredModel: desiredModel.identifier,
-				awaitingModel: this._intendedModel?.modelId,
-			}, 'info');
+			this._diagnostics.report(
+				'conversation-restore-keeps-awaited-model',
+				{
+					desiredModel: desiredModel.identifier,
+					awaitingModel: this._intendedModel?.modelId
+				},
+				'info'
+			);
 		}
 		if (keepsAwaitedModel) {
-			this._diagnostics.report('conversation-restore-keeps-awaited-model', {
-				desiredModel: desiredModel.identifier,
-				awaitingModel: this._intendedModel?.modelId,
-			}, 'info');
+			this._diagnostics.report(
+				'conversation-restore-keeps-awaited-model',
+				{
+					desiredModel: desiredModel.identifier,
+					awaitingModel: this._intendedModel?.modelId
+				},
+				'info'
+			);
 		}
 		const allModels = this._runtime.getAllModels();
 		const currentModel = this._currentModel.get();
 		const syncResult = resolveModelFromSyncState(desiredModel, currentModel, allModels, sessionType, this._runtime.isModelSupportedHere);
-		this._diagnostics.report('conversation-restore', {
-			desiredModel: desiredModel.identifier,
-			currentModel: currentModel?.identifier,
-			sessionType,
-			action: syncResult.action,
-		}, syncResult.action === 'keep' ? 'debug' : 'info');
+		this._diagnostics.report(
+			'conversation-restore',
+			{
+				desiredModel: desiredModel.identifier,
+				currentModel: currentModel?.identifier,
+				sessionType,
+				action: syncResult.action
+			},
+			syncResult.action === 'keep' ? 'debug' : 'info'
+		);
 		if (syncResult.action === 'apply' || syncResult.action === 'keep') {
 			this._applySessionRestore(desiredModel, syncResult.action === 'apply', modelConfiguration, restoredAs, keepsAwaitedModel, configurationIsTransient);
 			return;
@@ -539,21 +586,18 @@ export class ChatInputModelSelectionController extends Disposable {
 	 * Anything else is a real statement about the conversation and supersedes the wait. A remote
 	 * edit is a peer answering for the conversation, so it always does.
 	 */
-	private _keepsAwaitedModel(
-		desiredModel: ILanguageModelChatMetadataAndIdentifier,
-		restoredAs: RestoredModelReason,
-		isRemoteEdit: boolean,
-	): boolean {
+	private _keepsAwaitedModel(desiredModel: ILanguageModelChatMetadataAndIdentifier, restoredAs: RestoredModelReason, isRemoteEdit: boolean): boolean {
 		const awaited = this._intendedModel;
-		if (isRemoteEdit
-			|| restoredAs !== ModelSelectionReason.SessionRestore
-			|| !awaited
-			|| awaited.modelId === desiredModel.identifier
-			|| !this.isAwaitingRememberedModel()) {
+		if (
+			isRemoteEdit ||
+			restoredAs !== ModelSelectionReason.SessionRestore ||
+			!awaited ||
+			awaited.modelId === desiredModel.identifier ||
+			!this.isAwaitingRememberedModel()
+		) {
 			return false;
 		}
-		return isInConversationModelChoice(awaited.reason)
-			|| desiredModel.identifier === this._currentModel.get()?.identifier;
+		return isInConversationModelChoice(awaited.reason) || desiredModel.identifier === this._currentModel.get()?.identifier;
 	}
 
 	/** Replaces the bound conversation's intended model. */
@@ -572,9 +616,11 @@ export class ChatInputModelSelectionController extends Disposable {
 	 * conversation is still awaiting.
 	 */
 	private _defaultModel(models: readonly ILanguageModelChatMetadataAndIdentifier[]): ILanguageModelChatMetadataAndIdentifier | undefined {
-		return this._fallbackDefaultModel(models)
-			?? models.find(model => !isByokModel(model.metadata))
-			?? (this.isAwaitingRememberedModel() ? undefined : models[0]);
+		return (
+			this._fallbackDefaultModel(models) ??
+			models.find(model => !isByokModel(model.metadata)) ??
+			(this.isAwaitingRememberedModel() ? undefined : models[0])
+		);
 	}
 
 	/**
@@ -584,9 +630,10 @@ export class ChatInputModelSelectionController extends Disposable {
 	 */
 	private _fallbackDefaultModel(models: readonly ILanguageModelChatMetadataAndIdentifier[]): ILanguageModelChatMetadataAndIdentifier | undefined {
 		const organizationFallback = this._runtime.getOrganizationFallbackModelValue?.();
-		const organizationModel = organizationFallback ? this._hostManagedModel(models) ?? resolveConfiguredModel(organizationFallback, models) : undefined;
+		const organizationModel = organizationFallback ? (this._hostManagedModel(models) ?? resolveConfiguredModel(organizationFallback, models)) : undefined;
 		// Like `_defaultModel`, never a billable stand-in for a model the conversation is still awaiting.
-		const usableOrganizationModel = organizationModel && !(isByokModel(organizationModel.metadata) && this.isAwaitingRememberedModel()) ? organizationModel : undefined;
+		const usableOrganizationModel =
+			organizationModel && !(isByokModel(organizationModel.metadata) && this.isAwaitingRememberedModel()) ? organizationModel : undefined;
 		return usableOrganizationModel ?? this._declaredDefaultModel(models);
 	}
 
@@ -606,9 +653,12 @@ export class ChatInputModelSelectionController extends Disposable {
 	/** `model` as another identifier in `models` publishes it, when this surface can run it. */
 	private _equivalentModel(
 		model: ILanguageModelChatMetadataAndIdentifier | undefined,
-		models: readonly ILanguageModelChatMetadataAndIdentifier[],
+		models: readonly ILanguageModelChatMetadataAndIdentifier[]
 	): ILanguageModelChatMetadataAndIdentifier | undefined {
-		return findBestMatchingModel(model, models.filter(candidate => candidate.identifier !== model?.identifier && this._runtime.isModelSupportedHere(candidate)));
+		return findBestMatchingModel(
+			model,
+			models.filter(candidate => candidate.identifier !== model?.identifier && this._runtime.isModelSupportedHere(candidate))
+		);
 	}
 
 	/** The models selectable for the bound session right now. */
@@ -622,7 +672,7 @@ export class ChatInputModelSelectionController extends Disposable {
 		configuration: Record<string, unknown> | undefined,
 		conversationKey: string,
 		restoredAs: RestoredModelReason,
-		configurationIsTransient: boolean,
+		configurationIsTransient: boolean
 	): void {
 		if (this._runtime.getBoundConversationKey() !== conversationKey) {
 			return;
@@ -657,7 +707,7 @@ export class ChatInputModelSelectionController extends Disposable {
 		configuration: Record<string, unknown> | undefined,
 		restoredAs: RestoredModelReason,
 		keepsAwaitedModel = false,
-		configurationIsTransient = false,
+		configurationIsTransient = false
 	): void {
 		this._clearPendingProgrammaticSelection();
 		this._selectionReason = restoredAs;
@@ -743,16 +793,22 @@ export class ChatInputModelSelectionController extends Disposable {
 	}
 
 	private _reportInitialization(configuredModel: string | undefined, rememberedModel: string | undefined, selection: InitialModelSelectionResult): void {
-		this._diagnostics.report('initialize', {
-			configuredModel,
-			personalDefaultModel: this._runtime.getPersonalDefaultModelValue?.(),
-			organizationFallbackModel: this._runtime.getOrganizationFallbackModelValue?.(),
-			rememberedModel,
-			availableModels: this._pool().map(model => model.identifier).join(','),
-			selection: selection.kind,
-			resultModel: selection.kind === 'apply' ? selection.model.identifier : undefined,
-			resultReason: selection.kind === 'apply' ? selection.reason : undefined,
-			pendingReference: selection.kind === 'pending' ? selection.selection.reference : undefined,
-		}, selection.kind === 'none' ? 'debug' : 'info');
+		this._diagnostics.report(
+			'initialize',
+			{
+				configuredModel,
+				personalDefaultModel: this._runtime.getPersonalDefaultModelValue?.(),
+				organizationFallbackModel: this._runtime.getOrganizationFallbackModelValue?.(),
+				rememberedModel,
+				availableModels: this._pool()
+					.map(model => model.identifier)
+					.join(','),
+				selection: selection.kind,
+				resultModel: selection.kind === 'apply' ? selection.model.identifier : undefined,
+				resultReason: selection.kind === 'apply' ? selection.reason : undefined,
+				pendingReference: selection.kind === 'pending' ? selection.selection.reference : undefined
+			},
+			selection.kind === 'none' ? 'debug' : 'info'
+		);
 	}
 }

@@ -21,26 +21,23 @@ export interface IChatSubagentPillEntry {
 const SUBAGENT_LABEL_MAX_LENGTH = 30;
 
 /** Groups direct subagents newest first, using the shared status filter and presentation. */
-export function createSessionSubagentsPillData(
-	subagents: IObservable<readonly IChatSubagentPillEntry[]>,
-	filter: ISessionChatPillFilter,
-) {
+export function createSessionSubagentsPillData(subagents: IObservable<readonly IChatSubagentPillEntry[]>, filter: ISessionChatPillFilter) {
 	const groupedSections = derived(reader => {
 		const inProgress: IChatPillEntry[] = [];
 		const completed: IChatPillEntry[] = [];
 		for (const subagent of [...subagents.read(reader)].reverse()) {
-			const name = subagent.title.trim() || localize('backgroundActivities.subagent', "Subagent");
+			const name = subagent.title.trim() || localize('backgroundActivities.subagent', 'Subagent');
 			const entries = subagent.isActive ? inProgress : completed;
 			entries.push({
 				id: subagent.id,
 				label: name.length > SUBAGENT_LABEL_MAX_LENGTH ? `${name.slice(0, SUBAGENT_LABEL_MAX_LENGTH)}...` : name,
 				icon: Codicon.agent,
-				open: () => subagent.open(),
+				open: () => subagent.open()
 			});
 		}
 		return {
-			inProgress: { title: localize('backgroundActivities.subagents.inProgress', "Subagents: In Progress"), entries: inProgress },
-			completed: { title: localize('backgroundActivities.subagents.completed', "Subagents: Completed"), entries: completed },
+			inProgress: { title: localize('backgroundActivities.subagents.inProgress', 'Subagents: In Progress'), entries: inProgress },
+			completed: { title: localize('backgroundActivities.subagents.completed', 'Subagents: Completed'), entries: completed }
 		};
 	});
 	return {
@@ -51,14 +48,12 @@ export function createSessionSubagentsPillData(
 		}),
 		sections: derived(reader => {
 			const { inProgress, completed } = groupedSections.read(reader);
-			return [
-				inProgress,
-				...(filter.showAll.read(reader) ? [completed] : []),
-			].filter(section => section.entries.length > 0);
+			return [inProgress, ...(filter.showAll.read(reader) ? [completed] : [])].filter(section => section.entries.length > 0);
 		}),
-		getContextMenuActions: () => getSessionChatPillFilterActions(SessionChatPillKind.Subagents, filter, {
-			id: 'showInProgress',
-			label: localize('backgroundActivities.subagents.showInProgress', "Show In Progress"),
-		}),
+		getContextMenuActions: () =>
+			getSessionChatPillFilterActions(SessionChatPillKind.Subagents, filter, {
+				id: 'showInProgress',
+				label: localize('backgroundActivities.subagents.showInProgress', 'Show In Progress')
+			})
 	} satisfies IStandardChatInputPillSections & { readonly inProgressSections: IObservable<readonly IChatPillSection[]> };
 }

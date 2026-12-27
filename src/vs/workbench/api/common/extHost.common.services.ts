@@ -16,7 +16,7 @@ import { IExtHostDebugService, WorkerExtHostDebugService } from './extHostDebugS
 import { IExtHostSearch, ExtHostSearch } from './extHostSearch.js';
 import { IExtHostStorage, ExtHostStorage } from './extHostStorage.js';
 import { IExtHostTunnelService, ExtHostTunnelService } from './extHostTunnelService.js';
-import { IExtHostApiDeprecationService, ExtHostApiDeprecationService, } from './extHostApiDeprecationService.js';
+import { IExtHostApiDeprecationService, ExtHostApiDeprecationService } from './extHostApiDeprecationService.js';
 import { IExtHostWindow, ExtHostWindow } from './extHostWindow.js';
 import { IExtHostPower, ExtHostPower } from './extHostPower.js';
 import { IExtHostConsumerFileSystem, ExtHostConsumerFileSystem } from './extHostFileSystemConsumer.js';

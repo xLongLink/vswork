@@ -32,10 +32,8 @@ const pluginSourceMap: MarkdownIt.PluginSimple = (md): void => {
 	// The 'html_block' renderer doesn't respect `attrs`. We need to insert a marker.
 	const originalHtmlBlockRenderer = md.renderer.rules.html_block;
 	if (originalHtmlBlockRenderer) {
-		md.renderer.rules.html_block = (tokens, idx, options, env, self) => (
-			`<div ${self.renderAttrs(tokens[idx])} ></div>\n` +
-			originalHtmlBlockRenderer(tokens, idx, options, env, self)
-		);
+		md.renderer.rules.html_block = (tokens, idx, options, env, self) =>
+			`<div ${self.renderAttrs(tokens[idx])} ></div>\n` + originalHtmlBlockRenderer(tokens, idx, options, env, self);
 	}
 };
 
@@ -53,11 +51,13 @@ class TokenCache {
 	#tokens?: MarkdownIt.Token[];
 
 	public tryGetCached(document: ITextDocument, config: MarkdownItConfig): MarkdownIt.Token[] | undefined {
-		if (this.#cachedDocument
-			&& this.#cachedDocument.uri.toString() === document.uri.toString()
-			&& document.version >= 0 && this.#cachedDocument.version === document.version
-			&& this.#cachedDocument.config.breaks === config.breaks
-			&& this.#cachedDocument.config.linkify === config.linkify
+		if (
+			this.#cachedDocument &&
+			this.#cachedDocument.uri.toString() === document.uri.toString() &&
+			document.version >= 0 &&
+			this.#cachedDocument.version === document.version &&
+			this.#cachedDocument.config.breaks === config.breaks &&
+			this.#cachedDocument.config.linkify === config.linkify
 		) {
 			return this.#tokens;
 		}
@@ -68,7 +68,7 @@ class TokenCache {
 		this.#cachedDocument = {
 			uri: document.uri,
 			version: document.version,
-			config,
+			config
 		};
 		this.#tokens = tokens;
 	}
@@ -98,7 +98,6 @@ export interface IMdParser {
 }
 
 export class MarkdownItEngine implements IMdParser {
-
 	#md?: Promise<MarkdownIt>;
 
 	readonly #tokenCache = new TokenCache();
@@ -108,11 +107,7 @@ export class MarkdownItEngine implements IMdParser {
 	readonly #contributionProvider: MarkdownContributionProvider;
 	readonly #logger: ILogger;
 
-	public constructor(
-		contributionProvider: MarkdownContributionProvider,
-		slugifier: ISlugifier,
-		logger: ILogger,
-	) {
+	public constructor(contributionProvider: MarkdownContributionProvider, slugifier: ISlugifier, logger: ILogger) {
 		this.#contributionProvider = contributionProvider;
 		this.slugifier = slugifier;
 		this.#logger = logger;
@@ -123,7 +118,6 @@ export class MarkdownItEngine implements IMdParser {
 			this.#tokenCache.clean();
 		});
 	}
-
 
 	public async getEngine(resource: vscode.Uri | undefined): Promise<MarkdownIt> {
 		const config = this.#getConfig(resource);
@@ -167,11 +161,7 @@ export class MarkdownItEngine implements IMdParser {
 		this.#md = undefined;
 	}
 
-	#tokenizeDocument(
-		document: ITextDocument,
-		config: MarkdownItConfig,
-		engine: MarkdownIt
-	): MarkdownIt.Token[] {
+	#tokenizeDocument(document: ITextDocument, config: MarkdownItConfig, engine: MarkdownIt): MarkdownIt.Token[] {
 		const cached = this.#tokenCache.tryGetCached(document, config);
 		if (cached) {
 			return cached;
@@ -188,7 +178,7 @@ export class MarkdownItEngine implements IMdParser {
 			currentDocument: undefined,
 			containingImages: new Set<string>(),
 			slugifier: this.slugifier.createBuilder(),
-			resourceProvider: undefined,
+			resourceProvider: undefined
 		};
 		return engine.parse(text, env);
 	}
@@ -197,21 +187,23 @@ export class MarkdownItEngine implements IMdParser {
 		const config = this.#getConfig(typeof input === 'string' ? undefined : input.uri);
 		const engine = await this.#getEngine(config);
 
-		const tokens = typeof input === 'string'
-			? this.#tokenizeString(input, engine)
-			: this.#tokenizeDocument(input, config, engine);
+		const tokens = typeof input === 'string' ? this.#tokenizeString(input, engine) : this.#tokenizeDocument(input, config, engine);
 
 		const env: RenderEnv = {
 			containingImages: new Set<string>(),
 			currentDocument: typeof input === 'string' ? undefined : input.uri,
 			resourceProvider,
-			slugifier: this.slugifier.createBuilder(),
+			slugifier: this.slugifier.createBuilder()
 		};
 
-		const html = engine.renderer.render(tokens, {
-			...engine.options,
-			...config
-		}, env);
+		const html = engine.renderer.render(
+			tokens,
+			{
+				...engine.options,
+				...config
+			},
+			env
+		);
 
 		return {
 			html,
@@ -234,7 +226,7 @@ export class MarkdownItEngine implements IMdParser {
 		return {
 			breaks: config.previewLineBreaks,
 			linkify: config.previewLinkify,
-			typographer: config.previewTypographer,
+			typographer: config.previewTypographer
 		};
 	}
 
@@ -284,7 +276,6 @@ export class MarkdownItEngine implements IMdParser {
 				if (isOfScheme(Schemes.vscode, link) || isOfScheme(Schemes['vscode-insiders'], link)) {
 					return normalizeLink(vscode.Uri.parse(link).with({ scheme: vscode.env.uriScheme }).toString());
 				}
-
 			} catch (e) {
 				// noop
 			}
@@ -295,10 +286,7 @@ export class MarkdownItEngine implements IMdParser {
 	#addLinkValidator(md: MarkdownIt): void {
 		const validateLink = md.validateLink;
 		md.validateLink = (link: string) => {
-			return validateLink(link)
-				|| isOfScheme(Schemes.vscode, link)
-				|| isOfScheme(Schemes['vscode-insiders'], link)
-				|| /^data:image\/.*?;/.test(link);
+			return validateLink(link) || isOfScheme(Schemes.vscode, link) || isOfScheme(Schemes['vscode-insiders'], link) || /^data:image\/.*?;/.test(link);
 		};
 	}
 
@@ -374,7 +362,7 @@ export class MarkdownItEngine implements IMdParser {
 					if (root) {
 						uri = vscode.Uri.joinPath(root.uri, uri.fsPath).with({
 							fragment: uri.fragment,
-							query: uri.query,
+							query: uri.query
 						});
 
 						if (resourceProvider) {
@@ -405,10 +393,9 @@ async function getMarkdownOptions(md: () => MarkdownIt): Promise<MarkdownIt.Opti
 				try {
 					return hljs.highlight(str, {
 						language: lang,
-						ignoreIllegals: true,
+						ignoreIllegals: true
 					}).value;
-				}
-				catch (error) { }
+				} catch (error) {}
 			}
 			return md().utils.escapeHtml(str);
 		}

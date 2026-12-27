@@ -31,11 +31,8 @@ import { ITerminalGroupService, ITerminalInstance, ITerminalService } from '../.
 import { IMcpPrompt } from '../common/mcpTypes.js';
 import { MCP } from '../common/modelContextProtocol.js';
 
-type PickItem = IQuickPickItem & (
-	| { action: 'text' | 'command' | 'suggest' }
-	| { action: 'file'; uri: URI }
-	| { action: 'selectedText'; uri: URI; selectedText: string }
-);
+type PickItem = IQuickPickItem &
+	({ action: 'text' | 'command' | 'suggest' } | { action: 'file'; uri: URI } | { action: 'selectedText'; uri: URI; selectedText: string });
 
 const SHELL_INTEGRATION_TIMEOUT = 5000;
 const NO_SHELL_INTEGRATION_IDLE = 1000;
@@ -60,7 +57,7 @@ export class McpPromptArgumentPick extends Disposable {
 		@ITerminalGroupService private readonly _terminalGroupService: ITerminalGroupService,
 		@IInstantiationService private readonly _instantiationService: IInstantiationService,
 		@ICodeEditorService private readonly _codeEditorService: ICodeEditorService,
-		@IEditorService private readonly _editorService: IEditorService,
+		@IEditorService private readonly _editorService: IEditorService
 	) {
 		super();
 		this.quickPick = this._register(_quickInputService.createQuickPick({ useSeparators: true }));
@@ -107,7 +104,12 @@ export class McpPromptArgumentPick extends Disposable {
 		return args;
 	}
 
-	private async _getArg(arg: MCP.PromptArgument, didRestoreState: boolean, argsSoFar: Record<string, string | undefined>, token?: CancellationToken): Promise<Action> {
+	private async _getArg(
+		arg: MCP.PromptArgument,
+		didRestoreState: boolean,
+		argsSoFar: Record<string, string | undefined>,
+		token?: CancellationToken
+	): Promise<Action> {
 		const { quickPick } = this;
 		const store = new DisposableStore();
 
@@ -115,84 +117,109 @@ export class McpPromptArgumentPick extends Disposable {
 		const asyncPicks = [
 			{
 				name: localize('mcp.arg.suggestions', 'Suggestions'),
-				observer: this._promptCompletions(arg, input$, argsSoFar),
+				observer: this._promptCompletions(arg, input$, argsSoFar)
 			},
 			{
 				name: localize('mcp.arg.activeFiles', 'Active File'),
-				observer: this._activeFileCompletions(),
+				observer: this._activeFileCompletions()
 			},
 			{
 				name: localize('mcp.arg.files', 'Files'),
-				observer: this._fileCompletions(input$),
+				observer: this._fileCompletions(input$)
 			}
 		];
 
-		store.add(autorun(reader => {
-			if (didRestoreState) {
-				input$.read(reader);
-				return; // don't overwrite initial items until the user types
-			}
-
-			let items: (PickItem | IQuickPickSeparator)[] = [];
-			items.push({ id: 'insert-text', label: localize('mcp.arg.asText', 'Insert as text'), iconClass: ThemeIcon.asClassName(Codicon.textSize), action: 'text', alwaysShow: true });
-			items.push({ id: 'run-command', label: localize('mcp.arg.asCommand', 'Run as Command'), description: localize('mcp.arg.asCommand.description', 'Inserts the command output as the prompt argument'), iconClass: ThemeIcon.asClassName(Codicon.terminal), action: 'command', alwaysShow: true });
-
-			let busy = false;
-			for (const pick of asyncPicks) {
-				const state = pick.observer.read(reader);
-				busy ||= state.busy;
-				if (state.picks) {
-					items.push({ label: pick.name, type: 'separator' });
-					items = items.concat(state.picks);
+		store.add(
+			autorun(reader => {
+				if (didRestoreState) {
+					input$.read(reader);
+					return; // don't overwrite initial items until the user types
 				}
-			}
 
-			const previouslyActive = quickPick.activeItems;
-			quickPick.busy = busy;
-			quickPick.items = items;
+				let items: (PickItem | IQuickPickSeparator)[] = [];
+				items.push({
+					id: 'insert-text',
+					label: localize('mcp.arg.asText', 'Insert as text'),
+					iconClass: ThemeIcon.asClassName(Codicon.textSize),
+					action: 'text',
+					alwaysShow: true
+				});
+				items.push({
+					id: 'run-command',
+					label: localize('mcp.arg.asCommand', 'Run as Command'),
+					description: localize('mcp.arg.asCommand.description', 'Inserts the command output as the prompt argument'),
+					iconClass: ThemeIcon.asClassName(Codicon.terminal),
+					action: 'command',
+					alwaysShow: true
+				});
 
-			const lastActive = items.find(i => previouslyActive.some(a => a.id === i.id)) as PickItem | undefined;
-			const serverSuggestions = asyncPicks[0].observer;
-			// Keep any selection state, but otherwise select the first completion item, and avoid default-selecting the top item unless there are no compltions
-			if (lastActive) {
-				quickPick.activeItems = [lastActive];
-			} else if (serverSuggestions.read(reader).picks?.length) {
-				quickPick.activeItems = [items[3] as PickItem];
-			} else if (busy) {
-				quickPick.activeItems = [];
-			} else {
-				quickPick.activeItems = [items[0] as PickItem];
-			}
-		}));
+				let busy = false;
+				for (const pick of asyncPicks) {
+					const state = pick.observer.read(reader);
+					busy ||= state.busy;
+					if (state.picks) {
+						items.push({ label: pick.name, type: 'separator' });
+						items = items.concat(state.picks);
+					}
+				}
+
+				const previouslyActive = quickPick.activeItems;
+				quickPick.busy = busy;
+				quickPick.items = items;
+
+				const lastActive = items.find(i => previouslyActive.some(a => a.id === i.id)) as PickItem | undefined;
+				const serverSuggestions = asyncPicks[0].observer;
+				// Keep any selection state, but otherwise select the first completion item, and avoid default-selecting the top item unless there are no compltions
+				if (lastActive) {
+					quickPick.activeItems = [lastActive];
+				} else if (serverSuggestions.read(reader).picks?.length) {
+					quickPick.activeItems = [items[3] as PickItem];
+				} else if (busy) {
+					quickPick.activeItems = [];
+				} else {
+					quickPick.activeItems = [items[0] as PickItem];
+				}
+			})
+		);
 
 		try {
 			const value = await new Promise<PickItem | 'back' | undefined>(resolve => {
 				if (token) {
-					store.add(token.onCancellationRequested(() => {
-						resolve(undefined);
-					}));
+					store.add(
+						token.onCancellationRequested(() => {
+							resolve(undefined);
+						})
+					);
 				}
-				store.add(quickPick.onDidChangeValue(value => {
-					quickPick.validationMessage = undefined;
-					input$.set(value, undefined);
-				}));
-				store.add(quickPick.onDidAccept(() => {
-					const item = quickPick.selectedItems[0];
-					if (!quickPick.value && arg.required && (!item || item.action === 'text' || item.action === 'command')) {
-						quickPick.validationMessage = localize('mcp.arg.required', "This argument is required");
-					} else if (!item) {
-						// For optional arguments when no item is selected, return empty text action
-						resolve({ id: 'insert-text', label: '', action: 'text' });
-					} else {
-						resolve(item);
-					}
-				}));
-				store.add(quickPick.onDidTriggerButton(() => {
-					resolve('back');
-				}));
-				store.add(quickPick.onDidHide(() => {
-					resolve(undefined);
-				}));
+				store.add(
+					quickPick.onDidChangeValue(value => {
+						quickPick.validationMessage = undefined;
+						input$.set(value, undefined);
+					})
+				);
+				store.add(
+					quickPick.onDidAccept(() => {
+						const item = quickPick.selectedItems[0];
+						if (!quickPick.value && arg.required && (!item || item.action === 'text' || item.action === 'command')) {
+							quickPick.validationMessage = localize('mcp.arg.required', 'This argument is required');
+						} else if (!item) {
+							// For optional arguments when no item is selected, return empty text action
+							resolve({ id: 'insert-text', label: '', action: 'text' });
+						} else {
+							resolve(item);
+						}
+					})
+				);
+				store.add(
+					quickPick.onDidTriggerButton(() => {
+						resolve('back');
+					})
+				);
+				store.add(
+					quickPick.onDidHide(() => {
+						resolve(undefined);
+					})
+				);
 				quickPick.show();
 			});
 
@@ -256,7 +283,7 @@ export class McpPromptArgumentPick extends Disposable {
 
 			const query = qb.file(this._workspaceContextService.getWorkspace().folders, {
 				filePattern: i,
-				maxResults: 10,
+				maxResults: 10
 			});
 
 			const { results } = await this._searchService.fileSearch(query, token);
@@ -267,7 +294,7 @@ export class McpPromptArgumentPick extends Disposable {
 				description: this._labelService.getUriLabel(i.resource),
 				iconClasses: getIconClasses(this._modelService, this._languageService, i.resource),
 				uri: i.resource,
-				action: 'file',
+				action: 'file'
 			}));
 		});
 	}
@@ -280,10 +307,12 @@ export class McpPromptArgumentPick extends Disposable {
 		});
 
 		const resourceObs = activeEditor
-			.map(e => e ? observableSignalFromEvent(this, e.onDidChangeModel).map(() => e.getModel()?.uri) : undefined)
+			.map(e => (e ? observableSignalFromEvent(this, e.onDidChangeModel).map(() => e.getModel()?.uri) : undefined))
 			.map((o, reader) => o?.read(reader));
 		const selectionObs = activeEditor
-			.map(e => e ? observableSignalFromEvent(this, e.onDidChangeCursorSelection).map(() => ({ range: e.getSelection(), model: e.getModel() })) : undefined)
+			.map(e =>
+				e ? observableSignalFromEvent(this, e.onDidChangeCursorSelection).map(() => ({ range: e.getSelection(), model: e.getModel() })) : undefined
+			)
 			.map((o, reader) => o?.read(reader));
 
 		return derived(reader => {
@@ -301,7 +330,7 @@ export class McpPromptArgumentPick extends Disposable {
 				description: this._labelService.getUriLabel(resource),
 				iconClasses: getIconClasses(this._modelService, this._languageService, resource),
 				uri: resource,
-				action: 'file',
+				action: 'file'
 			});
 
 			const selection = selectionObs.read(reader);
@@ -309,9 +338,10 @@ export class McpPromptArgumentPick extends Disposable {
 			if (selection && selection.model && selection.range && !selection.range.isEmpty()) {
 				const selectedText = selection.model.getValueInRange(selection.range);
 				const lineCount = selection.range.endLineNumber - selection.range.startLineNumber + 1;
-				const description = lineCount === 1
-					? localize('mcp.arg.selectedText.singleLine', 'line {0}', selection.range.startLineNumber)
-					: localize('mcp.arg.selectedText.multiLine', '{0} lines', lineCount);
+				const description =
+					lineCount === 1
+						? localize('mcp.arg.selectedText.singleLine', 'line {0}', selection.range.startLineNumber)
+						: localize('mcp.arg.selectedText.multiLine', '{0} lines', lineCount);
 
 				items.push({
 					id: 'selected-text',
@@ -320,7 +350,7 @@ export class McpPromptArgumentPick extends Disposable {
 					selectedText,
 					iconClass: ThemeIcon.asClassName(Codicon.selection),
 					uri: resource,
-					action: 'selectedText',
+					action: 'selectedText'
 				});
 			}
 
@@ -328,7 +358,10 @@ export class McpPromptArgumentPick extends Disposable {
 		});
 	}
 
-	private _asyncCompletions(input: IObservable<string>, mapper: (input: string, token: CancellationToken) => Promise<PickItem[]>): IObservable<{ busy: boolean; picks: PickItem[] | undefined }> {
+	private _asyncCompletions(
+		input: IObservable<string>,
+		mapper: (input: string, token: CancellationToken) => Promise<PickItem[]>
+	): IObservable<{ busy: boolean; picks: PickItem[] | undefined }> {
 		const promise = derived(reader => {
 			const queryValue = input.read(reader);
 			const cts = new CancellationTokenSource();
@@ -352,15 +385,17 @@ export class McpPromptArgumentPick extends Disposable {
 		// Bug workaround: if we dispose the terminal here and that results in the panel
 		// closing, then focus moves out of the quickpick and into the active editor pane (chat input)
 		// https://github.com/microsoft/vscode/blob/6a016f2507cd200b12ca6eecdab2f59da15aacb1/src/vs/workbench/browser/parts/editor/editorGroupView.ts#L1084
-		const terminal = (this._terminal ??= this._register(await this._terminalService.createTerminal({
-			config: {
-				name: localize('mcp.terminal.name', "MCP Terminal"),
-				isTransient: true,
-				forceShellIntegration: true,
-				isFeatureTerminal: true,
-			},
-			location: TerminalLocation.Panel,
-		})));
+		const terminal = (this._terminal ??= this._register(
+			await this._terminalService.createTerminal({
+				config: {
+					name: localize('mcp.terminal.name', 'MCP Terminal'),
+					isTransient: true,
+					forceShellIntegration: true,
+					isFeatureTerminal: true
+				},
+				location: TerminalLocation.Panel
+			})
+		));
 
 		this._terminalService.setActiveInstance(terminal);
 		this._terminalGroupService.showPanel(false);
@@ -372,28 +407,39 @@ export class McpPromptArgumentPick extends Disposable {
 
 		const store = new DisposableStore();
 		return await new Promise<string | undefined>(resolve => {
-			store.add(terminal.capabilities.onDidAddCapability(e => {
-				if (e.id === TerminalCapability.CommandDetection) {
+			store.add(
+				terminal.capabilities.onDidAddCapability(e => {
+					if (e.id === TerminalCapability.CommandDetection) {
+						store.dispose();
+						resolve(this._getTerminalOutputInner(terminal, command, e.capability, token));
+					}
+				})
+			);
+			store.add(
+				token.onCancellationRequested(() => {
 					store.dispose();
-					resolve(this._getTerminalOutputInner(terminal, command, e.capability, token));
-				}
-			}));
-			store.add(token.onCancellationRequested(() => {
-				store.dispose();
-				resolve(undefined);
-			}));
-			store.add(disposableTimeout(() => {
-				store.dispose();
-				resolve(this._getTerminalOutputInner(terminal, command, undefined, token));
-			}, SHELL_INTEGRATION_TIMEOUT));
+					resolve(undefined);
+				})
+			);
+			store.add(
+				disposableTimeout(() => {
+					store.dispose();
+					resolve(this._getTerminalOutputInner(terminal, command, undefined, token));
+				}, SHELL_INTEGRATION_TIMEOUT)
+			);
 		});
 	}
 
-	private async _getTerminalOutputInner(terminal: ITerminalInstance, command: string, shellIntegration: ICommandDetectionCapability | undefined, token: CancellationToken) {
+	private async _getTerminalOutputInner(
+		terminal: ITerminalInstance,
+		command: string,
+		shellIntegration: ICommandDetectionCapability | undefined,
+		token: CancellationToken
+	) {
 		const store = new DisposableStore();
 		return new Promise<string | undefined>(resolve => {
 			let allData: string = '';
-			store.add(terminal.onLineData(d => allData += d + '\n'));
+			store.add(terminal.onLineData(d => (allData += d + '\n')));
 			if (shellIntegration) {
 				store.add(shellIntegration.onCommandFinished(e => resolve(e.getOutput() || allData)));
 			} else {

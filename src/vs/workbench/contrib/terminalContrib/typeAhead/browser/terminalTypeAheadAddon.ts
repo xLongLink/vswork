@@ -22,7 +22,7 @@ const enum VT {
 	ShowCursor = `\x1b[?25h`,
 	HideCursor = `\x1b[?25l`,
 	DeleteChar = `\x1b[X`,
-	DeleteRestOfLine = `\x1b[K`,
+	DeleteRestOfLine = `\x1b[K`
 }
 
 const CSI_STYLE_RE = /^\x1b\[[0-9;:]*m/;
@@ -35,7 +35,7 @@ const enum StatsConstants {
 	StatsSendTelemetryEvery = 1000 * 60 * 5, // how often to collect stats
 	StatsMinSamplesToTurnOn = 5,
 	StatsMinAccuracyToTurnOn = 0.3,
-	StatsToggleOffThreshold = 0.5, // if latency is less than `threshold * this`, turn off
+	StatsToggleOffThreshold = 0.5 // if latency is less than `threshold * this`, turn off
 }
 
 /**
@@ -73,7 +73,7 @@ const flushOutput = (terminal: Terminal) => {
 
 const enum CursorMoveDirection {
 	Back = 'D',
-	Forwards = 'C',
+	Forwards = 'C'
 }
 
 interface ICoordinate {
@@ -155,7 +155,7 @@ class Cursor implements ICoordinate {
 
 	moveTo(coordinate: ICoordinate) {
 		this._x = coordinate.x;
-		this._y = (coordinate.y + coordinate.baseY) - this._baseY;
+		this._y = coordinate.y + coordinate.baseY - this._baseY;
 		return this.moveInstruction();
 	}
 
@@ -231,7 +231,7 @@ const enum MatchResult {
 	/** failed to match */
 	Failure,
 	/** buffer data, it might match in the future one more data comes in */
-	Buffer,
+	Buffer
 }
 
 export interface IPrediction {
@@ -358,8 +358,14 @@ class EscapeSequenceScanner {
 				this._state = undefined;
 			} else if (this._state === 'csi') {
 				if (char >= '@' && char <= '~') {
-					if ((char === 'h' || char === 'l') && /^\?[0-9;]*$/.test(this._csiParameters)
-						&& this._csiParameters.slice(1).split(';').some(value => Number(value) === 25)) {
+					if (
+						(char === 'h' || char === 'l') &&
+						/^\?[0-9;]*$/.test(this._csiParameters) &&
+						this._csiParameters
+							.slice(1)
+							.split(';')
+							.some(value => Number(value) === 25)
+					) {
 						this.cursorVisibility = char === 'l' ? VT.HideCursor : VT.ShowCursor;
 					} else if (char === 'p' && /^[0-9;]*!$/.test(this._csiParameters)) {
 						this.cursorVisibility = VT.ShowCursor;
@@ -404,8 +410,8 @@ class StringReader {
 
 	constructor(
 		private readonly _input: string,
-		readonly hasPendingInput = false,
-	) { }
+		readonly hasPendingInput = false
+	) {}
 
 	/**
 	 * Advances the reader and returns the character if it matches.
@@ -512,7 +518,7 @@ class HardBoundary implements IPrediction {
 class UnpredictedInputBoundary implements IPrediction {
 	readonly clearAfterTimeout = false;
 
-	constructor(private readonly _echo?: CharacterPrediction) { }
+	constructor(private readonly _echo?: CharacterPrediction) {}
 
 	apply() {
 		return '';
@@ -538,7 +544,7 @@ class UnpredictedInputBoundary implements IPrediction {
 class TentativeBoundary implements IPrediction {
 	private _appliedCursor?: Cursor;
 
-	constructor(readonly inner: IPrediction) { }
+	constructor(readonly inner: IPrediction) {}
 
 	get confirmedCells() {
 		return this.inner.confirmedCells;
@@ -580,10 +586,10 @@ class TentativeBoundary implements IPrediction {
 	}
 }
 
-const isTenativeCharacterPrediction = (p: unknown): p is (TentativeBoundary & { inner: CharacterPrediction }) =>
+const isTenativeCharacterPrediction = (p: unknown): p is TentativeBoundary & { inner: CharacterPrediction } =>
 	p instanceof TentativeBoundary && p.inner instanceof CharacterPrediction;
 
-const isUnpredictedInputBoundary = (p: unknown): p is (TentativeBoundary & { inner: UnpredictedInputBoundary }) =>
+const isUnpredictedInputBoundary = (p: unknown): p is TentativeBoundary & { inner: UnpredictedInputBoundary } =>
 	p instanceof TentativeBoundary && p.inner instanceof UnpredictedInputBoundary;
 
 /**
@@ -611,7 +617,10 @@ class CharacterPrediction implements IPrediction {
 		return !!this.appliedAt && isSameCell({ ...row, x: this.appliedAt.pos.x }, this.appliedAt.pos) && cells.get(this.appliedAt.pos.x)?.chars === this._char;
 	}
 
-	constructor(private readonly _style: TypeAheadStyle, private readonly _char: string) { }
+	constructor(
+		private readonly _style: TypeAheadStyle,
+		private readonly _char: string
+	) {}
 
 	apply(_: IBuffer, cursor: Cursor) {
 		const cell = cursor.getCell();
@@ -642,8 +651,7 @@ class CharacterPrediction implements IPrediction {
 		}
 
 		this.confirmedCells = [this.appliedAt.pos];
-		if (lookBehind instanceof CharacterPrediction && lookBehind.appliedAt
-			&& input.endsWith(`\b${lookBehind._char}${this._char}`)) {
+		if (lookBehind instanceof CharacterPrediction && lookBehind.appliedAt && input.endsWith(`\b${lookBehind._char}${this._char}`)) {
 			cursor.setCellAt(lookBehind.appliedAt.pos, lookBehind._char, attributes);
 			this.confirmedCells.unshift(lookBehind.appliedAt.pos);
 		}
@@ -667,7 +675,7 @@ class CharacterPrediction implements IPrediction {
 		const startIndex = input.index;
 
 		// remove any styling CSI before checking the char
-		while (input.eatRe(CSI_STYLE_RE) || input.eatRe(PREDICTION_OMIT_RE)) { }
+		while (input.eatRe(CSI_STYLE_RE) || input.eatRe(PREDICTION_OMIT_RE)) {}
 
 		if (input.eof) {
 			return MatchResult.Buffer;
@@ -713,7 +721,7 @@ class BackspacePrediction implements IPrediction {
 		return !!target && isSameCell({ ...row, x: target.x }, target) && cells.has(target.x);
 	}
 
-	constructor(private readonly _terminal: Terminal) { }
+	constructor(private readonly _terminal: Terminal) {}
 
 	apply(_: IBuffer, cursor: Cursor) {
 		// at eol if everything to the right is whitespace (zsh will emit a "clear line" code in this case)
@@ -722,9 +730,7 @@ class BackspacePrediction implements IPrediction {
 		const pos = cursor.coordinate;
 		const move = cursor.shift(cursor.x > 0 ? -1 : 0);
 		const cell = cursor.getCell();
-		this._appliedAt = cell
-			? { isLastChar, pos, oldAttributes: cell.attributes, oldChar: cell.chars }
-			: { isLastChar, pos, oldAttributes: '', oldChar: '' };
+		this._appliedAt = cell ? { isLastChar, pos, oldAttributes: cell.attributes, oldChar: cell.chars } : { isLastChar, pos, oldAttributes: '', oldChar: '' };
 
 		cursor.setCell('', '');
 		return move + VT.DeleteChar;
@@ -817,9 +823,7 @@ class NewlinePrediction implements IPrediction {
 	}
 
 	rollForwards(cursor: Cursor) {
-		return this._prevPosition
-			? cursor.clone().moveTo({ ...this._prevPosition, x: 0, y: this._prevPosition.y + 1 })
-			: '';
+		return this._prevPosition ? cursor.clone().moveTo({ ...this._prevPosition, x: 0, y: this._prevPosition.y + 1 }) : '';
 	}
 
 	matches(input: StringReader) {
@@ -882,8 +886,8 @@ class CursorMovePrediction implements IPrediction {
 	constructor(
 		private readonly _direction: CursorMoveDirection,
 		private readonly _moveByWords: boolean,
-		private readonly _amount: number,
-	) { }
+		private readonly _amount: number
+	) {}
 
 	apply(buffer: IBuffer, cursor: Cursor) {
 		const prevPosition = cursor.x;
@@ -893,7 +897,7 @@ class CursorMovePrediction implements IPrediction {
 			prevPosition,
 			start: cursor.coordinate,
 			target: target.coordinate,
-			rollForward: cursor.moveTo(target),
+			rollForward: cursor.moveTo(target)
 		};
 
 		return this._applied.rollForward;
@@ -954,7 +958,6 @@ class CursorMovePrediction implements IPrediction {
 			}
 		}
 
-
 		// arg can be omitted to move one character. We don't eatGradually() here
 		// or below moves that don't go as far as the cursor would be buffered
 		// indefinitely
@@ -1014,13 +1017,16 @@ export class PredictionStats extends Disposable {
 	 * Gets latency stats of successful predictions.
 	 */
 	get latency() {
-		const latencies = this._stats.filter(([, correct]) => correct).map(([s]) => s).sort((a, b) => a - b);
+		const latencies = this._stats
+			.filter(([, correct]) => correct)
+			.map(([s]) => s)
+			.sort((a, b) => a - b);
 
 		return {
 			count: latencies.length,
 			min: latencies[0],
 			median: latencies[Math.floor(latencies.length / 2)],
-			max: latencies[latencies.length - 1],
+			max: latencies[latencies.length - 1]
 		};
 	}
 
@@ -1061,7 +1067,7 @@ export class PredictionTimeline extends Disposable {
 	 * Expected queue of events. Only predictions for the lowest are
 	 * written into the terminal.
 	 */
-	private _expected: ({ gen: number; p: IPrediction })[] = [];
+	private _expected: { gen: number; p: IPrediction }[] = [];
 
 	/**
 	 * Current prediction generation.
@@ -1142,13 +1148,18 @@ export class PredictionTimeline extends Disposable {
 		this._escapeScanner.cursorVisibility = undefined;
 	}
 
-	constructor(readonly terminal: Terminal, private readonly _style: TypeAheadStyle) {
+	constructor(
+		readonly terminal: Terminal,
+		private readonly _style: TypeAheadStyle
+	) {
 		super();
-		this._register(terminal.onWriteParsed(() => {
-			if (!hasPendingWrites(terminal)) {
-				this._pendingAttributes = undefined;
-			}
-		}));
+		this._register(
+			terminal.onWriteParsed(() => {
+				if (!hasPendingWrites(terminal)) {
+					this._pendingAttributes = undefined;
+				}
+			})
+		);
 	}
 
 	private get _currentAttributes() {
@@ -1221,7 +1232,10 @@ export class PredictionTimeline extends Disposable {
 	private _abandonIncompleteEscape(input: string, originalInput: string): string {
 		const buffer = this._getActiveBuffer();
 		const output = this._showPredictions
-			? (buffer ? this._rollbackPredictions(this._currentGenerationPredictions, buffer) : '') + (this._inputBuffer ?? '') + input + this._incompleteEscapeChunks.join('')
+			? (buffer ? this._rollbackPredictions(this._currentGenerationPredictions, buffer) : '') +
+				(this._inputBuffer ?? '') +
+				input +
+				this._incompleteEscapeChunks.join('')
 			: originalInput;
 		this._inputBuffer = undefined;
 		this._incompleteEscapeChunks = [];
@@ -1229,11 +1243,19 @@ export class PredictionTimeline extends Disposable {
 		return output;
 	}
 
-	private _rollbackPredictions(predictions: IPrediction[], buffer: IBuffer, cursor = this.physicalCursor(buffer), attributes = this._currentAttributes): string {
-		const restoreStyle = predictions.some(p => p.affectsStyle)
-			? attributes
-			: '';
-		return predictions.reverse().map(p => p.rollback(cursor, attributes)).join('') + restoreStyle;
+	private _rollbackPredictions(
+		predictions: IPrediction[],
+		buffer: IBuffer,
+		cursor = this.physicalCursor(buffer),
+		attributes = this._currentAttributes
+	): string {
+		const restoreStyle = predictions.some(p => p.affectsStyle) ? attributes : '';
+		return (
+			predictions
+				.reverse()
+				.map(p => p.rollback(cursor, attributes))
+				.join('') + restoreStyle
+		);
 	}
 
 	/**
@@ -1263,9 +1285,7 @@ export class PredictionTimeline extends Disposable {
 		if (this._incompleteEscapeChunks.length) {
 			if (incompleteEscape === 0) {
 				this._incompleteEscapeChunks.push(input);
-				return this._hasLongIncompleteEscape()
-					? this._abandonIncompleteEscape('', originalInput)
-					: this._showPredictions ? '' : originalInput;
+				return this._hasLongIncompleteEscape() ? this._abandonIncompleteEscape('', originalInput) : this._showPredictions ? '' : originalInput;
 			}
 			const complete = incompleteEscape === -1 ? input : input.slice(0, incompleteEscape);
 			input = this._incompleteEscapeChunks.join('') + complete;
@@ -1373,7 +1393,12 @@ export class PredictionTimeline extends Disposable {
 				case MatchResult.Failure: {
 					// on a failure, roll back all remaining items in this generation
 					// and clear predictions, since they are no longer valid
-					output += this._rollbackPredictions(this._expected.filter(p => p.gen === startingGen).map(({ p }) => p), buffer, cursor, attributes);
+					output += this._rollbackPredictions(
+						this._expected.filter(p => p.gen === startingGen).map(({ p }) => p),
+						buffer,
+						cursor,
+						attributes
+					);
 					this._clearPredictionState();
 					this._failedEmitter.fire(prediction);
 					break ReadLoop;
@@ -1420,8 +1445,7 @@ export class PredictionTimeline extends Disposable {
 		}
 
 		// prevent cursor flickering while typing
-		const cursorVisibility = this._escapeScanner.cursorVisibility
-			?? (core(this.terminal).coreService.isCursorHidden ? VT.HideCursor : VT.ShowCursor);
+		const cursorVisibility = this._escapeScanner.cursorVisibility ?? (core(this.terminal).coreService.isCursorHidden ? VT.HideCursor : VT.ShowCursor);
 		output = VT.HideCursor + output + cursorVisibility;
 
 		return output;
@@ -1470,7 +1494,8 @@ export class PredictionTimeline extends Disposable {
 				}
 			}
 			// A repaint confirming nothing may recolor text before the cursor, but not change it.
-			const unchanged = () => [...cells].every(([column, cell]) => column >= origin.x || (cursor.getCellAt({ ...origin, x: column })?.chars || ' ') === (cell.chars || ' '));
+			const unchanged = () =>
+				[...cells].every(([column, cell]) => column >= origin.x || (cursor.getCellAt({ ...origin, x: column })?.chars || ' ') === (cell.chars || ' '));
 			return confirmed || (x === origin.x && unchanged()) ? { origin, end, attributes, cells, confirmed } : undefined;
 		};
 		while (!input.eof && input.index - start < cursor.cols * 16) {
@@ -1645,7 +1670,7 @@ export class PredictionTimeline extends Disposable {
 const foregroundArgs = (cell: XtermAttributes) => {
 	const color = cell.getFgColor();
 	if (cell.isFgRGB()) {
-		return [38, 2, (color >>> 16) & 0xFF, (color >>> 8) & 0xFF, color & 0xFF];
+		return [38, 2, (color >>> 16) & 0xff, (color >>> 8) & 0xff, color & 0xff];
 	}
 	return cell.isFgPalette() ? [38, 5, color] : [39];
 };
@@ -1654,12 +1679,20 @@ const foregroundArgs = (cell: XtermAttributes) => {
  * Gets the escape sequence args to restore state/appearance in the cell.
  */
 const attributesToArgs = (cell: XtermAttributes) => {
-	if (cell.isAttributeDefault()) { return [0]; }
+	if (cell.isAttributeDefault()) {
+		return [0];
+	}
 
 	const args: SingleOrMany<number>[] = [0];
-	if (cell.isBold()) { args.push(1); }
-	if (cell.isDim()) { args.push(2); }
-	if (cell.isItalic()) { args.push(3); }
+	if (cell.isBold()) {
+		args.push(1);
+	}
+	if (cell.isDim()) {
+		args.push(2);
+	}
+	if (cell.isItalic()) {
+		args.push(3);
+	}
 	const underlineStyle = cell.getUnderlineStyle();
 	if (underlineStyle) {
 		args.push(4);
@@ -1667,21 +1700,41 @@ const attributesToArgs = (cell: XtermAttributes) => {
 			args.push([underlineStyle]);
 		}
 	}
-	if (cell.isBlink()) { args.push(5); }
-	if (cell.isInverse()) { args.push(7); }
-	if (cell.isInvisible()) { args.push(8); }
-	if (cell.isStrikethrough()) { args.push(9); }
-	if (cell.isOverline()) { args.push(53); }
+	if (cell.isBlink()) {
+		args.push(5);
+	}
+	if (cell.isInverse()) {
+		args.push(7);
+	}
+	if (cell.isInvisible()) {
+		args.push(8);
+	}
+	if (cell.isStrikethrough()) {
+		args.push(9);
+	}
+	if (cell.isOverline()) {
+		args.push(53);
+	}
 
 	args.push(...foregroundArgs(cell));
 
-	if (cell.isBgRGB()) { args.push(48, 2, (cell.getBgColor() >>> 16) & 0xFF, (cell.getBgColor() >>> 8) & 0xFF, cell.getBgColor() & 0xFF); }
-	if (cell.isBgPalette()) { args.push(48, 5, cell.getBgColor()); }
-	if (cell.isBgDefault()) { args.push(49); }
+	if (cell.isBgRGB()) {
+		args.push(48, 2, (cell.getBgColor() >>> 16) & 0xff, (cell.getBgColor() >>> 8) & 0xff, cell.getBgColor() & 0xff);
+	}
+	if (cell.isBgPalette()) {
+		args.push(48, 5, cell.getBgColor());
+	}
+	if (cell.isBgDefault()) {
+		args.push(49);
+	}
 
 	if (cell.hasExtendedAttrs?.()) {
-		if (cell.isUnderlineColorRGB()) { args.push(58, 2, (cell.getUnderlineColor() >>> 16) & 0xFF, (cell.getUnderlineColor() >>> 8) & 0xFF, cell.getUnderlineColor() & 0xFF); }
-		if (cell.isUnderlineColorPalette()) { args.push(58, 5, cell.getUnderlineColor()); }
+		if (cell.isUnderlineColorRGB()) {
+			args.push(58, 2, (cell.getUnderlineColor() >>> 16) & 0xff, (cell.getUnderlineColor() >>> 8) & 0xff, cell.getUnderlineColor() & 0xff);
+		}
+		if (cell.isUnderlineColorPalette()) {
+			args.push(58, 5, cell.getUnderlineColor());
+		}
 	}
 
 	return args;
@@ -1693,7 +1746,7 @@ const styleArgsToSeq = (args: ReadonlyArray<SingleOrMany<number>>) => {
 		if (isNumber(arg)) {
 			params += `${params ? ';' : ''}${arg}`;
 		} else {
-			params += `:${arg.map(value => value === -1 ? '' : value).join(':')}`;
+			params += `:${arg.map(value => (value === -1 ? '' : value)).join(':')}`;
 		}
 	}
 	return `${VT.Csi}${params}m`;
@@ -1740,7 +1793,10 @@ class TypeAheadStyle {
 		}
 	}
 
-	constructor(value: ITerminalTypeAheadConfiguration['localEchoStyle'], private readonly _terminal: Terminal) {
+	constructor(
+		value: ITerminalTypeAheadConfiguration['localEchoStyle'],
+		private readonly _terminal: Terminal
+	) {
 		this.onUpdate(value);
 	}
 
@@ -1779,8 +1835,7 @@ class TypeAheadStyle {
 	}
 }
 
-const compileExcludeRegexp = (programs = DEFAULT_LOCAL_ECHO_EXCLUDE) =>
-	new RegExp(`\\b(${programs.map(escapeRegExpCharacters).join('|')})\\b`, 'i');
+const compileExcludeRegexp = (programs = DEFAULT_LOCAL_ECHO_EXCLUDE) => new RegExp(`\\b(${programs.map(escapeRegExpCharacters).join('|')})\\b`, 'i');
 
 export const enum CharPredictState {
 	/** No characters typed on this line yet */
@@ -1788,7 +1843,7 @@ export const enum CharPredictState {
 	/** Has a pending character prediction */
 	HasPendingChar,
 	/** Character validated on this line */
-	Validated,
+	Validated
 }
 
 export class TypeAheadAddon extends Disposable implements ITerminalAddon {
@@ -1808,20 +1863,24 @@ export class TypeAheadAddon extends Disposable implements ITerminalAddon {
 	 * Debounce that clears predictions after a timeout if the PTY doesn't apply them.
 	 */
 	private _clearPredictionDebounce?: IDisposable;
-	private readonly _reevaluatePredictorState = this._register(new RunOnceScheduler(() => {
-		if (this.stats && this._timeline) {
-			this._reevaluatePredictorStateNow(this.stats, this._timeline);
-		}
-	}, 100));
+	private readonly _reevaluatePredictorState = this._register(
+		new RunOnceScheduler(() => {
+			if (this.stats && this._timeline) {
+				this._reevaluatePredictorStateNow(this.stats, this._timeline);
+			}
+		}, 100)
+	);
 
 	constructor(
 		private _processManager: ITerminalProcessManager,
 		@IConfigurationService private readonly _configurationService: IConfigurationService,
-		@ITelemetryService private readonly _telemetryService: ITelemetryService,
+		@ITelemetryService private readonly _telemetryService: ITelemetryService
 	) {
 		super();
 		this._typeaheadThreshold = this._configurationService.getValue<ITerminalTypeAheadConfiguration>(TERMINAL_CONFIG_SECTION).localEchoLatencyThreshold;
-		this._excludeProgramRe = compileExcludeRegexp(this._configurationService.getValue<ITerminalTypeAheadConfiguration>(TERMINAL_CONFIG_SECTION).localEchoExcludePrograms);
+		this._excludeProgramRe = compileExcludeRegexp(
+			this._configurationService.getValue<ITerminalTypeAheadConfiguration>(TERMINAL_CONFIG_SECTION).localEchoExcludePrograms
+		);
 		this._register(toDisposable(() => this._clearPredictionDebounce?.dispose()));
 	}
 
@@ -1831,55 +1890,75 @@ export class TypeAheadAddon extends Disposable implements ITerminalAddon {
 	}
 
 	activate(terminal: Terminal): void {
-		const style = this._typeaheadStyle = new TypeAheadStyle(this._configurationService.getValue<ITerminalTypeAheadConfiguration>(TERMINAL_CONFIG_SECTION).localEchoStyle, terminal);
-		const timeline = this._timeline = this._register(new PredictionTimeline(terminal, this._typeaheadStyle));
-		const stats = this.stats = this._register(new PredictionStats(this._timeline));
+		const style = (this._typeaheadStyle = new TypeAheadStyle(
+			this._configurationService.getValue<ITerminalTypeAheadConfiguration>(TERMINAL_CONFIG_SECTION).localEchoStyle,
+			terminal
+		));
+		const timeline = (this._timeline = this._register(new PredictionTimeline(terminal, this._typeaheadStyle)));
+		const stats = (this.stats = this._register(new PredictionStats(this._timeline)));
 
 		timeline.setShowPredictions(this._typeaheadThreshold === 0);
 		// xterm.js signals typed, pasted and composed input right before its data event, but not replies to terminal queries.
-		this._register(core(terminal).coreService.onUserInput(() => {
-			this._isUserInput = true;
-		}));
+		this._register(
+			core(terminal).coreService.onUserInput(() => {
+				this._isUserInput = true;
+			})
+		);
 		this._register(terminal.onData(e => this._onUserData(e)));
-		this._register(terminal.onTitleChange(title => {
-			this._terminalTitle = title;
-			this._reevaluatePredictorState.schedule();
-		}));
-		this._register(terminal.onResize(() => {
-			timeline.setShowPredictions(false);
-			timeline.clearCursor();
-			this._reevaluatePredictorState.schedule();
-		}));
-		this._register(this._configurationService.onDidChangeConfiguration(e => {
-			if (e.affectsConfiguration(TERMINAL_CONFIG_SECTION)) {
-				style.onUpdate(this._configurationService.getValue<ITerminalTypeAheadConfiguration>(TERMINAL_CONFIG_SECTION).localEchoStyle);
-				this._typeaheadThreshold = this._configurationService.getValue<ITerminalTypeAheadConfiguration>(TERMINAL_CONFIG_SECTION).localEchoLatencyThreshold;
-				this._excludeProgramRe = compileExcludeRegexp(this._configurationService.getValue<ITerminalTypeAheadConfiguration>(TERMINAL_CONFIG_SECTION).localEchoExcludePrograms);
+		this._register(
+			terminal.onTitleChange(title => {
+				this._terminalTitle = title;
 				this._reevaluatePredictorState.schedule();
-			}
-		}));
-		this._register(this._timeline.onPredictionSucceeded(p => {
-			if (this._lastRow?.charState === CharPredictState.HasPendingChar && isTenativeCharacterPrediction(p) && p.inner.appliedAt) {
-				if (p.inner.appliedAt.pos.y + p.inner.appliedAt.pos.baseY === this._lastRow.y) {
-					this._lastRow.charState = CharPredictState.Validated;
+			})
+		);
+		this._register(
+			terminal.onResize(() => {
+				timeline.setShowPredictions(false);
+				timeline.clearCursor();
+				this._reevaluatePredictorState.schedule();
+			})
+		);
+		this._register(
+			this._configurationService.onDidChangeConfiguration(e => {
+				if (e.affectsConfiguration(TERMINAL_CONFIG_SECTION)) {
+					style.onUpdate(this._configurationService.getValue<ITerminalTypeAheadConfiguration>(TERMINAL_CONFIG_SECTION).localEchoStyle);
+					this._typeaheadThreshold =
+						this._configurationService.getValue<ITerminalTypeAheadConfiguration>(TERMINAL_CONFIG_SECTION).localEchoLatencyThreshold;
+					this._excludeProgramRe = compileExcludeRegexp(
+						this._configurationService.getValue<ITerminalTypeAheadConfiguration>(TERMINAL_CONFIG_SECTION).localEchoExcludePrograms
+					);
+					this._reevaluatePredictorState.schedule();
 				}
-			}
-		}));
-		this._register(timeline.onPredictionFailed(() => {
-			if (this._lastRow?.charState === CharPredictState.HasPendingChar) {
-				this._lastRow.charState = CharPredictState.Unknown;
-			}
-		}));
+			})
+		);
+		this._register(
+			this._timeline.onPredictionSucceeded(p => {
+				if (this._lastRow?.charState === CharPredictState.HasPendingChar && isTenativeCharacterPrediction(p) && p.inner.appliedAt) {
+					if (p.inner.appliedAt.pos.y + p.inner.appliedAt.pos.baseY === this._lastRow.y) {
+						this._lastRow.charState = CharPredictState.Validated;
+					}
+				}
+			})
+		);
+		this._register(
+			timeline.onPredictionFailed(() => {
+				if (this._lastRow?.charState === CharPredictState.HasPendingChar) {
+					this._lastRow.charState = CharPredictState.Unknown;
+				}
+			})
+		);
 		this._register(this._processManager.onBeforeProcessData(e => this._onBeforeProcessData(e)));
 
 		const nextStatsSend = this._register(new RunOnceScheduler(() => this._sendLatencyStats(stats), StatsConstants.StatsSendTelemetryEvery));
-		this._register(stats.onChange(() => {
-			if (!nextStatsSend.isScheduled()) {
-				nextStatsSend.schedule();
-			}
+		this._register(
+			stats.onChange(() => {
+				if (!nextStatsSend.isScheduled()) {
+					nextStatsSend.schedule();
+				}
 
-			this._reevaluatePredictorState.schedule();
-		}));
+				this._reevaluatePredictorState.schedule();
+			})
+		);
 	}
 
 	reset() {
@@ -1929,7 +2008,7 @@ export class TypeAheadAddon extends Disposable implements ITerminalAddon {
 					this._lastRow.charState = CharPredictState.Unknown;
 				}
 			},
-			Math.max(500, this.stats.maxLatency * 3 / 2),
+			Math.max(500, (this.stats.maxLatency * 3) / 2),
 			this._store
 		);
 	}
@@ -1964,7 +2043,7 @@ export class TypeAheadAddon extends Disposable implements ITerminalAddon {
 		 */
 		this._telemetryService.publicLog('terminalLatencyStats', {
 			...stats.latency,
-			predictionAccuracy: stats.accuracy,
+			predictionAccuracy: stats.accuracy
 		});
 	}
 
@@ -2008,7 +2087,12 @@ export class TypeAheadAddon extends Disposable implements ITerminalAddon {
 		// Detect programs like git log/less that use the normal buffer but don't
 		// take input by deafult (fixes #109541)
 		if (buffer.cursorX === 1 && buffer.cursorY === terminal.rows - 1) {
-			if (buffer.getLine(buffer.cursorY + buffer.baseY)?.getCell(0)?.getChars() === ':') {
+			if (
+				buffer
+					.getLine(buffer.cursorY + buffer.baseY)
+					?.getCell(0)
+					?.getChars() === ':'
+			) {
 				return;
 			}
 		}
@@ -2042,7 +2126,8 @@ export class TypeAheadAddon extends Disposable implements ITerminalAddon {
 		/** @see https://github.com/xtermjs/xterm.js/blob/1913e9512c048e3cf56bb5f5df51bfff6899c184/src/common/input/Keyboard.ts */
 		const reader = new StringReader(data);
 		while (reader.remaining > 0) {
-			if (reader.eatCharCode(127)) { // backspace
+			if (reader.eatCharCode(127)) {
+				// backspace
 				const cursor = this._timeline.tentativeCursor(buffer);
 				if (cursor.getCell(cursor.x > 0 ? -1 : 0)?.width === 0) {
 					this._timeline.addBoundary(buffer, new HardBoundary());
@@ -2070,7 +2155,8 @@ export class TypeAheadAddon extends Disposable implements ITerminalAddon {
 				continue;
 			}
 
-			if (reader.eatCharCode(32, 127)) { // alphanum
+			if (reader.eatCharCode(32, 127)) {
+				// alphanum
 				if (this._timeline.tentativeCursor(buffer).getCell()?.width === 0) {
 					this._timeline.addBoundary(buffer, new HardBoundary());
 					break;

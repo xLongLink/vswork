@@ -18,11 +18,17 @@ suite('LanguageModelsConfiguration', () => {
 	});
 
 	test('parseLanguageModelsConfiguration - simple', () => {
-		const content = JSON.stringify([{
-			vendor: 'vendor',
-			name: 'group',
-			configurations: []
-		}], null, '\t');
+		const content = JSON.stringify(
+			[
+				{
+					vendor: 'vendor',
+					name: 'group',
+					configurations: []
+				}
+			],
+			null,
+			'\t'
+		);
 		const model = testDisposables.add(createTextModel(content));
 		const result = parseLanguageModelsProviderGroups(model);
 
@@ -125,19 +131,22 @@ suite('LanguageModelsConfiguration', () => {
 	test('parseLanguageModelsConfiguration - __proto__ is an own data property', () => {
 		const model = testDisposables.add(createTextModel('[{ "name": "group", "__proto__": { "vendor": "polluted" } }]'));
 		const result = parseLanguageModelsProviderGroups(model);
-		const group = result[0] as typeof result[0] & { __proto__: { vendor: string } };
+		const group = result[0] as (typeof result)[0] & { __proto__: { vendor: string } };
 
-		assert.deepStrictEqual({
-			prototype: Object.getPrototypeOf(group),
-			hasOwnProto: Object.hasOwn(group, '__proto__'),
-			protoVendor: group.__proto__.vendor,
-			vendor: group.vendor,
-		}, {
-			prototype: Object.prototype,
-			hasOwnProto: true,
-			protoVendor: 'polluted',
-			vendor: undefined,
-		});
+		assert.deepStrictEqual(
+			{
+				prototype: Object.getPrototypeOf(group),
+				hasOwnProto: Object.hasOwn(group, '__proto__'),
+				protoVendor: group.__proto__.vendor,
+				vendor: group.vendor
+			},
+			{
+				prototype: Object.prototype,
+				hasOwnProto: true,
+				protoVendor: 'polluted',
+				vendor: undefined
+			}
+		);
 	});
 
 	test('parseLanguageModelsConfiguration - ranges', () => {
@@ -181,21 +190,30 @@ suite('LanguageModelsConfiguration', () => {
 		const model = testDisposables.add(createTextModel(content));
 		const result = parseLanguageModelsProviderGroups(model);
 
-		assert.deepStrictEqual({
-			startLineNumber: result[0].modelsRange?.startLineNumber,
-			endLineNumber: result[0].modelsRange?.endLineNumber
-		}, {
-			startLineNumber: 5,
-			endLineNumber: 8
-		});
+		assert.deepStrictEqual(
+			{
+				startLineNumber: result[0].modelsRange?.startLineNumber,
+				endLineNumber: result[0].modelsRange?.endLineNumber
+			},
+			{
+				startLineNumber: 5,
+				endLineNumber: 8
+			}
+		);
 	});
 
 	test('parseLanguageModelsConfiguration - empty models range', () => {
-		const content = JSON.stringify([{
-			vendor: 'vendor',
-			name: 'group',
-			models: []
-		}], null, '\t');
+		const content = JSON.stringify(
+			[
+				{
+					vendor: 'vendor',
+					name: 'group',
+					models: []
+				}
+			],
+			null,
+			'\t'
+		);
 		const model = testDisposables.add(createTextModel(content));
 		const result = parseLanguageModelsProviderGroups(model);
 

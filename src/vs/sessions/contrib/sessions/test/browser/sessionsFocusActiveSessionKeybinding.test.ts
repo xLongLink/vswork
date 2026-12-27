@@ -14,7 +14,6 @@ import { FOCUS_ACTIVE_SESSION_COMMAND_ID } from '../../../../../workbench/contri
 import '../../browser/sessionsActions.js';
 
 suite('Sessions - Focus Active Session keybinding', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	function getKeybindings(os: OperatingSystem) {
@@ -28,28 +27,33 @@ suite('Sessions - Focus Active Session keybinding', () => {
 	}
 
 	test('aliases the platform Open Chat (Agent) keybinding, leaving the Open Chat keybinding to the Sessions view', () => {
-		assert.deepStrictEqual({
-			windows: getKeybindings(OperatingSystem.Windows),
-			mac: getKeybindings(OperatingSystem.Macintosh),
-			linux: getKeybindings(OperatingSystem.Linux),
-		}, {
-			windows: expected(KeyMod.CtrlCmd | KeyMod.Shift | KeyCode.KeyI, OperatingSystem.Windows),
-			mac: expected(KeyMod.CtrlCmd | KeyMod.Shift | KeyCode.KeyI, OperatingSystem.Macintosh),
-			linux: expected(KeyMod.CtrlCmd | KeyMod.Alt | KeyMod.Shift | KeyCode.KeyI, OperatingSystem.Linux),
-		});
+		assert.deepStrictEqual(
+			{
+				windows: getKeybindings(OperatingSystem.Windows),
+				mac: getKeybindings(OperatingSystem.Macintosh),
+				linux: getKeybindings(OperatingSystem.Linux)
+			},
+			{
+				windows: expected(KeyMod.CtrlCmd | KeyMod.Shift | KeyCode.KeyI, OperatingSystem.Windows),
+				mac: expected(KeyMod.CtrlCmd | KeyMod.Shift | KeyCode.KeyI, OperatingSystem.Macintosh),
+				linux: expected(KeyMod.CtrlCmd | KeyMod.Alt | KeyMod.Shift | KeyCode.KeyI, OperatingSystem.Linux)
+			}
+		);
 	});
 
 	test('preserves the Linux Format Document keybinding', () => {
 		const hash = decodeKeybinding(KeyMod.CtrlCmd | KeyMod.Shift | KeyCode.KeyI, OperatingSystem.Linux)!.getHashCode();
-		const rules = KeybindingsRegistry.getDefaultKeybindingsForOS(OperatingSystem.Linux)
-			.filter(item => item.keybinding?.getHashCode() === hash);
+		const rules = KeybindingsRegistry.getDefaultKeybindingsForOS(OperatingSystem.Linux).filter(item => item.keybinding?.getHashCode() === hash);
 
-		assert.deepStrictEqual({
-			formatDocument: rules.some(item => item.command === 'editor.action.formatDocument'),
-			focusActiveSession: rules.some(item => item.command === FOCUS_ACTIVE_SESSION_COMMAND_ID),
-		}, {
-			formatDocument: true,
-			focusActiveSession: false,
-		});
+		assert.deepStrictEqual(
+			{
+				formatDocument: rules.some(item => item.command === 'editor.action.formatDocument'),
+				focusActiveSession: rules.some(item => item.command === FOCUS_ACTIVE_SESSION_COMMAND_ID)
+			},
+			{
+				formatDocument: true,
+				focusActiveSession: false
+			}
+		);
 	});
 });

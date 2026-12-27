@@ -23,7 +23,6 @@ import { IExtensionService } from '../../../../services/extensions/common/extens
 import { SettingsChangeRelauncher, WorkspaceChangeExtHostRelauncher } from '../../browser/relauncher.contribution.js';
 
 suite('SettingsChangeRelauncher', () => {
-
 	const disposables = ensureNoDisposablesAreLeakedInTestSuite();
 
 	let restartCount: number;
@@ -36,14 +35,34 @@ suite('SettingsChangeRelauncher', () => {
 		initialConfiguration.window ??= {};
 		const configurationService = new TestConfigurationService(initialConfiguration);
 
-		const hostService = { hasFocus: true, restart: async () => { restartCount++; } } as Partial<IHostService> as IHostService;
-		const dialogService = { confirm: async () => { confirmCount++; return { confirmed: confirmResult }; } } as Partial<IDialogService> as IDialogService;
+		const hostService = {
+			hasFocus: true,
+			restart: async () => {
+				restartCount++;
+			}
+		} as Partial<IHostService> as IHostService;
+		const dialogService = {
+			confirm: async () => {
+				confirmCount++;
+				return { confirmed: confirmResult };
+			}
+		} as Partial<IDialogService> as IDialogService;
 		const userDataSyncService = { status: SyncStatus.Idle } as Partial<IUserDataSyncService> as IUserDataSyncService;
 		const userDataSyncEnablementService = { isEnabled: () => true } as Partial<IUserDataSyncEnablementService> as IUserDataSyncEnablementService;
 		const userDataSyncWorkbenchService = { onDidTurnOnSync: Event.None } as Partial<IUserDataSyncWorkbenchService> as IUserDataSyncWorkbenchService;
 		const productService = { nameLong: 'Test Product' } as Partial<IProductService> as IProductService;
 
-		disposables.add(new SettingsChangeRelauncher(hostService, configurationService, userDataSyncService, userDataSyncEnablementService, userDataSyncWorkbenchService, productService, dialogService));
+		disposables.add(
+			new SettingsChangeRelauncher(
+				hostService,
+				configurationService,
+				userDataSyncService,
+				userDataSyncEnablementService,
+				userDataSyncWorkbenchService,
+				productService,
+				dialogService
+			)
+		);
 
 		return configurationService;
 	}
@@ -53,11 +72,16 @@ suite('SettingsChangeRelauncher', () => {
 			source,
 			affectedKeys: new Set([key]),
 			change: { keys: [key], overrides: [] },
-			affectsConfiguration: (configuration: string) => configuration === key,
+			affectsConfiguration: (configuration: string) => configuration === key
 		});
 	}
 
-	async function changeSetting<T extends Record<string, unknown>>(key: string, createConfiguration: () => T, applyChange: (configuration: T) => void, source = ConfigurationTarget.USER): Promise<void> {
+	async function changeSetting<T extends Record<string, unknown>>(
+		key: string,
+		createConfiguration: () => T,
+		applyChange: (configuration: T) => void,
+		source = ConfigurationTarget.USER
+	): Promise<void> {
 		const configuration = createConfiguration();
 		const configurationService = createRelauncher(configuration);
 
@@ -77,14 +101,19 @@ suite('SettingsChangeRelauncher', () => {
 		await changeSetting(
 			'chat.viewSessions.sessionsList.enabled',
 			() => ({ chat: { viewSessions: { sessionsList: { enabled: false } } } }),
-			c => c.chat.viewSessions.sessionsList.enabled = true);
+			c => (c.chat.viewSessions.sessionsList.enabled = true)
+		);
 		const turnedOn = { confirmCount, restartCount };
 		await changeSetting(
 			'chat.viewSessions.sessionsList.enabled',
 			() => ({ chat: { viewSessions: { sessionsList: { enabled: true } } } }),
-			c => c.chat.viewSessions.sessionsList.enabled = false);
+			c => (c.chat.viewSessions.sessionsList.enabled = false)
+		);
 
-		assert.deepStrictEqual({ turnedOn, turnedOff: { confirmCount, restartCount } }, { turnedOn: { confirmCount: 0, restartCount: 0 }, turnedOff: { confirmCount: 0, restartCount: 0 } });
+		assert.deepStrictEqual(
+			{ turnedOn, turnedOff: { confirmCount, restartCount } },
+			{ turnedOn: { confirmCount: 0, restartCount: 0 }, turnedOff: { confirmCount: 0, restartCount: 0 } }
+		);
 	});
 
 	test('does not restart when the confirmation is declined', async () => {
@@ -92,7 +121,8 @@ suite('SettingsChangeRelauncher', () => {
 		await changeSetting(
 			'telemetry.feedback.enabled',
 			() => ({ telemetry: { feedback: { enabled: true } } }),
-			c => c.telemetry.feedback.enabled = false);
+			c => (c.telemetry.feedback.enabled = false)
+		);
 
 		assert.strictEqual(confirmCount, 1, 'should prompt to restart');
 		assert.strictEqual(restartCount, 0, 'should not restart when declined');
@@ -103,13 +133,13 @@ suite('SettingsChangeRelauncher', () => {
 		await changeSetting(
 			'telemetry.feedback.enabled',
 			() => ({ telemetry: { feedback: { enabled: true } } }),
-			c => c.telemetry.feedback.enabled = false,
-			ConfigurationTarget.DEFAULT);
+			c => (c.telemetry.feedback.enabled = false),
+			ConfigurationTarget.DEFAULT
+		);
 
 		assert.strictEqual(confirmCount, 0, 'should not prompt for default changes');
 		assert.strictEqual(restartCount, 0);
 	});
-
 });
 
 suite('WorkspaceChangeExtHostRelauncher', () => {
@@ -125,9 +155,13 @@ suite('WorkspaceChangeExtHostRelauncher', () => {
 			getWorkbenchState: () => state.workbenchState,
 			getWorkbenchMode: () => state.mode,
 			onDidChangeWorkbenchState: workbenchStateChanged.event,
-			onDidChangeWorkspaceFolders: foldersChanged.event,
+			onDidChangeWorkspaceFolders: foldersChanged.event
 		} as Partial<IWorkspaceContextService> as IWorkspaceContextService;
-		const hostService = { reload: async () => { state.restarts++; } } as Partial<IHostService> as IHostService;
+		const hostService = {
+			reload: async () => {
+				state.restarts++;
+			}
+		} as Partial<IHostService> as IHostService;
 		const environmentService = { remoteAuthority: 'test' } as Partial<IWorkbenchEnvironmentService> as IWorkbenchEnvironmentService;
 		store.add(new WorkspaceChangeExtHostRelauncher(contextService, {} as IExtensionService, hostService, environmentService));
 		await timeout(0);
@@ -142,22 +176,27 @@ suite('WorkspaceChangeExtHostRelauncher', () => {
 		return { state, changeFolder, foldersChanged };
 	}
 
-	test('preserves the editor folder through Agents mode and restarts only for a real editor folder change', () => runWithFakedTimers({ useFakeTimers: true }, async () => {
-		const { changeFolder } = await createRelauncher();
-		const entering = await changeFolder('/session-one', WorkbenchMode.Agents);
-		const switching = await changeFolder('/session-two', WorkbenchMode.Agents);
-		const leaving = await changeFolder('/first', WorkbenchMode.Editor);
-		const editorChange = await changeFolder('/second', WorkbenchMode.Editor);
-		const leavingEmpty = await changeFolder(undefined, WorkbenchMode.Editor, WorkbenchState.EMPTY);
-		assert.deepStrictEqual({ entering, switching, leaving, editorChange, leavingEmpty }, { entering: 0, switching: 0, leaving: 0, editorChange: 1, leavingEmpty: 1 });
-	}));
+	test('preserves the editor folder through Agents mode and restarts only for a real editor folder change', () =>
+		runWithFakedTimers({ useFakeTimers: true }, async () => {
+			const { changeFolder } = await createRelauncher();
+			const entering = await changeFolder('/session-one', WorkbenchMode.Agents);
+			const switching = await changeFolder('/session-two', WorkbenchMode.Agents);
+			const leaving = await changeFolder('/first', WorkbenchMode.Editor);
+			const editorChange = await changeFolder('/second', WorkbenchMode.Editor);
+			const leavingEmpty = await changeFolder(undefined, WorkbenchMode.Editor, WorkbenchState.EMPTY);
+			assert.deepStrictEqual(
+				{ entering, switching, leaving, editorChange, leavingEmpty },
+				{ entering: 0, switching: 0, leaving: 0, editorChange: 1, leavingEmpty: 1 }
+			);
+		}));
 
-	test('does not run an already scheduled restart after entering Agents mode', () => runWithFakedTimers({ useFakeTimers: true }, async () => {
-		const { state, foldersChanged } = await createRelauncher();
-		state.workspace = testWorkspace(URI.file('/second'));
-		foldersChanged.fire({ added: [], removed: [], changed: [] });
-		state.mode = WorkbenchMode.Agents;
-		await timeout(20);
-		assert.strictEqual(state.restarts, 0);
-	}));
+	test('does not run an already scheduled restart after entering Agents mode', () =>
+		runWithFakedTimers({ useFakeTimers: true }, async () => {
+			const { state, foldersChanged } = await createRelauncher();
+			state.workspace = testWorkspace(URI.file('/second'));
+			foldersChanged.fire({ added: [], removed: [], changed: [] });
+			state.mode = WorkbenchMode.Agents;
+			await timeout(20);
+			assert.strictEqual(state.restarts, 0);
+		}));
 });

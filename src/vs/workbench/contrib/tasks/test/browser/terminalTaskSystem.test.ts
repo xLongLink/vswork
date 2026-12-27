@@ -23,7 +23,19 @@ import { writeP } from '../../../terminal/browser/terminalTestHelpers.js';
 import { TestWorkspaceTrustManagementService } from '../../../../test/common/workbenchTestServices.js';
 import { TerminalTaskSystem } from '../../browser/terminalTaskSystem.js';
 import { assertTaskWorkspaceTrust, ITaskResolver, ITaskSummary } from '../../common/taskSystem.js';
-import { ContributedTask, DependsOrder, ITaskEvent, PanelKind, PresentationOptions, RuntimeType, Task, TaskEvent, TaskEventKind, TaskScope, TaskSourceKind } from '../../common/tasks.js';
+import {
+	ContributedTask,
+	DependsOrder,
+	ITaskEvent,
+	PanelKind,
+	PresentationOptions,
+	RuntimeType,
+	Task,
+	TaskEvent,
+	TaskEventKind,
+	TaskScope,
+	TaskSourceKind
+} from '../../common/tasks.js';
 import { ApplyToKind, FileLocationKind, ProblemMatcher } from '../../common/problemMatcher.js';
 
 suite('TerminalTaskSystem shell integration', () => {
@@ -51,11 +63,27 @@ suite('TerminalTaskSystem workspace trust', () => {
 	const folder = new WorkspaceFolder({ uri: URI.file('/workspace'), name: 'workspace', index: 0 });
 
 	function createTask(id: string): ContributedTask {
-		return new ContributedTask(id, {
-			kind: TaskSourceKind.Extension, label: 'test', extension: 'test', scope: TaskScope.Folder, workspaceFolder: folder
-		}, id, 'test', { type: 'test', _key: id }, {
-			runtime: RuntimeType.Process, name: 'recorder', presentation: { ...PresentationOptions.defaults, panel: PanelKind.New }
-		}, false, {}, {});
+		return new ContributedTask(
+			id,
+			{
+				kind: TaskSourceKind.Extension,
+				label: 'test',
+				extension: 'test',
+				scope: TaskScope.Folder,
+				workspaceFolder: folder
+			},
+			id,
+			'test',
+			{ type: 'test', _key: id },
+			{
+				runtime: RuntimeType.Process,
+				name: 'recorder',
+				presentation: { ...PresentationOptions.defaults, panel: PanelKind.New }
+			},
+			false,
+			{},
+			{}
+		);
 	}
 
 	for (const preparation of ['dependency resolution', 'dependency completion', 'input'] as const) {
@@ -87,9 +115,9 @@ suite('TerminalTaskSystem workspace trust', () => {
 				_activeTasks: {},
 				_taskDependencies: {},
 				_getInstances: () => [],
-				_showTaskLoadErrors: () => { },
-				_fireTaskEvent: () => { },
-				_adoptConfigurationForDependencyTask: () => { },
+				_showTaskLoadErrors: () => {},
+				_fireTaskEvent: () => {},
+				_adoptConfigurationForDependencyTask: () => {},
 				_executeDependencyTask: async () => {
 					launches.push('dependency');
 					await pause();
@@ -104,7 +132,7 @@ suite('TerminalTaskSystem workspace trust', () => {
 					launches.push(task._id);
 					return { exitCode: 0 };
 				},
-				_logService: { error: () => { } }
+				_logService: { error: () => {} }
 			}) as TerminalTaskSystem;
 			const execution = system.run(task, resolver).promise;
 			const rejected = assert.rejects(execution, /workspace is no longer trusted/);
@@ -130,7 +158,13 @@ suite('TerminalTaskSystem workspace trust', () => {
 				return { exitCode: 0 };
 			}
 		}) as {
-			_executeDependencyTask(task: Task, resolver: ITaskResolver, trigger: string, liveDependencies: Set<string>, encounteredTasks: Map<string, Promise<ITaskSummary>>): Promise<ITaskSummary>;
+			_executeDependencyTask(
+				task: Task,
+				resolver: ITaskResolver,
+				trigger: string,
+				liveDependencies: Set<string>,
+				encounteredTasks: Map<string, Promise<ITaskSummary>>
+			): Promise<ITaskSummary>;
 		};
 		const execution = system._executeDependencyTask(task, { resolve: async () => undefined }, 'command', new Set(), new Map());
 		const rejected = assert.rejects(execution, /workspace is no longer trusted/);
@@ -149,7 +183,10 @@ suite('TerminalTaskSystem workspace trust', () => {
 		const entered = new DeferredPromise<void>();
 		const task = createTask('background');
 		const matcher: ProblemMatcher = {
-			owner: 'test', applyTo: ApplyToKind.allDocuments, fileLocation: FileLocationKind.Relative, filePrefix: '/workspace',
+			owner: 'test',
+			applyTo: ApplyToKind.allDocuments,
+			fileLocation: FileLocationKind.Relative,
+			filePrefix: '/workspace',
 			pattern: { regexp: /^(.*):(\d+): (.*)$/, file: 1, line: 2, message: 3 },
 			watching: { activeOnStart: true, beginsPattern: { regexp: /^begin$/ }, endsPattern: { regexp: /^end$/ } }
 		};
@@ -163,14 +200,16 @@ suite('TerminalTaskSystem workspace trust', () => {
 			_taskDependencies: {},
 			_taskErrors: {},
 			_getInstances: () => [],
-			_showTaskLoadErrors: () => { },
+			_showTaskLoadErrors: () => {},
 			_logService: store.add(new NullLogService()),
 			_markerService: store.add(new MarkerService()),
-			_modelService: new class extends mock<IModelService>() {
+			_modelService: new (class extends mock<IModelService>() {
 				override readonly onModelAdded = Event.None;
 				override readonly onModelRemoved = Event.None;
-				override getModels() { return []; }
-			},
+				override getModels() {
+					return [];
+				}
+			})(),
 			_resolveMatchers: async () => [matcher, { ...matcher, owner: 'second' }],
 			_executeCommand: () => system._executeInTerminal(task, 'command', { values: new Map() }, folder),
 			_createTerminal: async () => {
@@ -182,25 +221,39 @@ suite('TerminalTaskSystem workspace trust', () => {
 		}) as {
 			getBusyTasks(): Task[];
 			_executeInTerminal(task: Task, trigger: string, resolver: { values: Map<string, string> }, folder: WorkspaceFolder): Promise<ITaskSummary>;
-			_executeDependencyTask(task: Task, resolver: ITaskResolver, trigger: string, liveDependencies: Set<string>, encounteredTasks: Map<string, Promise<ITaskSummary>>): Promise<ITaskSummary>;
+			_executeDependencyTask(
+				task: Task,
+				resolver: ITaskResolver,
+				trigger: string,
+				liveDependencies: Set<string>,
+				encounteredTasks: Map<string, Promise<ITaskSummary>>
+			): Promise<ITaskSummary>;
 			_getDependencyPromise(task: { task: Task; state: TaskEventKind; promise: Promise<ITaskSummary> }): Promise<ITaskSummary>;
 		};
 		const execution = system._executeDependencyTask(task, { resolve: async () => undefined }, 'command', new Set(), new Map());
 		const rejected = assert.rejects(execution, /workspace is no longer trusted/);
 		await entered.p;
 		assert.deepStrictEqual(system.getBusyTasks(), [task]);
-		const alreadyActiveRejected = assert.rejects(system._getDependencyPromise({ task, state: TaskEventKind.Active, promise: execution }), /workspace is no longer trusted/);
+		const alreadyActiveRejected = assert.rejects(
+			system._getDependencyPromise({ task, state: TaskEventKind.Active, promise: execution }),
+			/workspace is no longer trusted/
+		);
 		await trust.setWorkspaceTrust(false);
 		await pending.complete();
 		await Promise.all([rejected, alreadyActiveRejected]);
 		observer.dispose();
-		assert.deepStrictEqual({
-			busyTasks: system.getBusyTasks(), events, hasListeners: emitter.hasListeners()
-		}, {
-			busyTasks: [],
-			events: [TaskEventKind.Active, TaskEventKind.Active, TaskEventKind.End, TaskEventKind.Inactive, TaskEventKind.Inactive],
-			hasListeners: false
-		});
+		assert.deepStrictEqual(
+			{
+				busyTasks: system.getBusyTasks(),
+				events,
+				hasListeners: emitter.hasListeners()
+			},
+			{
+				busyTasks: [],
+				events: [TaskEventKind.Active, TaskEventKind.Active, TaskEventKind.End, TaskEventKind.Inactive, TaskEventKind.Inactive],
+				hasListeners: false
+			}
+		);
 	});
 
 	for (const outcome of ['ready', 'exit successfully', 'exit unsuccessfully'] as const) {
@@ -224,9 +277,13 @@ suite('TerminalTaskSystem workspace trust', () => {
 			if (outcome === 'ready') {
 				await pending.complete({ exitCode: 7 });
 			}
-			assert.deepStrictEqual({ summary, hasListeners: emitter.hasListeners() }, {
-				summary: { exitCode: outcome === 'exit unsuccessfully' ? 7 : 0 }, hasListeners: false
-			});
+			assert.deepStrictEqual(
+				{ summary, hasListeners: emitter.hasListeners() },
+				{
+					summary: { exitCode: outcome === 'exit unsuccessfully' ? 7 : 0 },
+					hasListeners: false
+				}
+			);
 		});
 	}
 
@@ -246,9 +303,9 @@ suite('TerminalTaskSystem workspace trust', () => {
 			_activeTasks: {},
 			_taskDependencies: {},
 			_getInstances: () => [],
-			_showTaskLoadErrors: () => { },
-			_fireTaskEvent: () => { },
-			_adoptConfigurationForDependencyTask: () => { },
+			_showTaskLoadErrors: () => {},
+			_fireTaskEvent: () => {},
+			_adoptConfigurationForDependencyTask: () => {},
 			_executeDependencyTask: () => dependencyResult.p,
 			_logService: { error: (_message: string, error: Error) => errors.push(error) }
 		}) as TerminalTaskSystem;
@@ -268,7 +325,10 @@ suite('TerminalTaskSystem workspace trust', () => {
 		await rejected;
 		await dependencyResult.error(new Error('dependency cancelled'));
 		await timeout(0);
-		assert.deepStrictEqual(errors.map(error => error.message.includes('workspace is no longer trusted') ? 'parent cancelled' : error.message), ['parent cancelled', 'dependency cancelled']);
+		assert.deepStrictEqual(
+			errors.map(error => (error.message.includes('workspace is no longer trusted') ? 'parent cancelled' : error.message)),
+			['parent cancelled', 'dependency cancelled']
+		);
 	});
 
 	test('rechecks trust after launch configuration resolution before reusing a terminal', async () => {
@@ -289,9 +349,15 @@ suite('TerminalTaskSystem workspace trust', () => {
 			},
 			_sameTaskTerminals: { [task.getMapKey()]: '1' },
 			_terminals: {
-				'1': { terminal: { scrollToBottom: () => { }, reuseTerminal: async () => launches.push('reuse') } }
+				'1': { terminal: { scrollToBottom: () => {}, reuseTerminal: async () => launches.push('reuse') } }
 			}
-		}) as { _createTerminal(task: Task, resolver: { taskSystemInfo: undefined }, folder: WorkspaceFolder): Promise<[ITerminalInstance | undefined, Error | undefined]> };
+		}) as {
+			_createTerminal(
+				task: Task,
+				resolver: { taskSystemInfo: undefined },
+				folder: WorkspaceFolder
+			): Promise<[ITerminalInstance | undefined, Error | undefined]>;
+		};
 		const execution = system._createTerminal(task, { taskSystemInfo: undefined }, folder);
 		const rejected = assert.rejects(execution, /workspace is no longer trusted/);
 		await entered.p;
@@ -325,8 +391,14 @@ suite('TerminalTaskSystem workspace trust', () => {
 					return { instanceId: 1, shellLaunchConfig: { type: 'Task' }, onDisposed: Event.None };
 				}
 			},
-			_logService: { trace: () => { } }
-		}) as { _createTerminal(task: Task, resolver: { taskSystemInfo: undefined }, folder: WorkspaceFolder): Promise<[ITerminalInstance | undefined, Error | undefined]> };
+			_logService: { trace: () => {} }
+		}) as {
+			_createTerminal(
+				task: Task,
+				resolver: { taskSystemInfo: undefined },
+				folder: WorkspaceFolder
+			): Promise<[ITerminalInstance | undefined, Error | undefined]>;
+		};
 		const execution = system._createTerminal(createTask('test'), { taskSystemInfo: undefined }, folder);
 		const rejected = assert.rejects(execution, /workspace is no longer trusted/);
 		await entered.p;
@@ -347,26 +419,45 @@ suite('TerminalTaskSystem terminate', () => {
 	const folder = new WorkspaceFolder({ uri: URI.file('/workspace'), name: 'workspace', index: 0 });
 
 	test('stops a task whose terminate was requested before its terminal was attached', async () => {
-		const task = new ContributedTask('early', {
-			kind: TaskSourceKind.Extension, label: 'test', extension: 'test', scope: TaskScope.Folder, workspaceFolder: folder
-		}, 'early', 'test', { type: 'test', _key: 'early' }, {
-			runtime: RuntimeType.Process, name: 'recorder', presentation: PresentationOptions.defaults
-		}, false, {}, {});
+		const task = new ContributedTask(
+			'early',
+			{
+				kind: TaskSourceKind.Extension,
+				label: 'test',
+				extension: 'test',
+				scope: TaskScope.Folder,
+				workspaceFolder: folder
+			},
+			'early',
+			'test',
+			{ type: 'test', _key: 'early' },
+			{
+				runtime: RuntimeType.Process,
+				name: 'recorder',
+				presentation: PresentationOptions.defaults
+			},
+			false,
+			{},
+			{}
+		);
 		const onExit = new Emitter<number | undefined>();
 		const log: string[] = [];
-		const terminal = new class extends mock<ITerminalInstance>() {
+		const terminal = new (class extends mock<ITerminalInstance>() {
 			override instanceId = 1;
 			override onExit = onExit.event;
 			override dispose() {
 				log.push('dispose');
 				onExit.fire(undefined);
 			}
-		};
-		const activeTask = { task, promise: new Promise<ITaskSummary>(() => { }), count: { count: 1 } };
+		})();
+		const activeTask = { task, promise: new Promise<ITaskSummary>(() => {}), count: { count: 1 } };
 		const system = Object.assign(Object.create(TerminalTaskSystem.prototype), {
 			_activeTasks: { [task.getMapKey()]: activeTask },
-			_fireTaskEvent: (event: ITaskEvent) => log.push(event.kind),
-		}) as { terminate(task: Task): Promise<{ success: boolean; task: Task | undefined }>; _attachTerminal(activeTask: object, terminal: ITerminalInstance): void };
+			_fireTaskEvent: (event: ITaskEvent) => log.push(event.kind)
+		}) as {
+			terminate(task: Task): Promise<{ success: boolean; task: Task | undefined }>;
+			_attachTerminal(activeTask: object, terminal: ITerminalInstance): void;
+		};
 
 		const response = system.terminate(task);
 		system._attachTerminal(activeTask, terminal);

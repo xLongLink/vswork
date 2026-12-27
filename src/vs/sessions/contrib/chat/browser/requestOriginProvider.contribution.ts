@@ -11,24 +11,25 @@ import { IChatRequestOriginService } from '../../../../workbench/contrib/chat/co
 import { ISessionsService } from '../../../../workbench/contrib/sessions/browser/sessionsService.js';
 
 class SessionsChatRequestOriginProviderContribution extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'sessions.contrib.chatRequestOriginProvider';
 
 	constructor(
 		@IChatRequestOriginService requestOriginService: IChatRequestOriginService,
 		@ISessionsService sessionsService: ISessionsService,
-		@IOpenerService openerService: IOpenerService,
+		@IOpenerService openerService: IOpenerService
 	) {
 		super();
-		this._register(requestOriginService.registerOpener({
-			open: async origin => {
-				if (origin.sourceSessionResource.scheme === AGENT_HOST_SESSION_LINK_SCHEME) {
-					return openerService.open(origin.sourceSessionResource);
+		this._register(
+			requestOriginService.registerOpener({
+				open: async origin => {
+					if (origin.sourceSessionResource.scheme === AGENT_HOST_SESSION_LINK_SCHEME) {
+						return openerService.open(origin.sourceSessionResource);
+					}
+					await sessionsService.openSession(origin.sourceSessionResource, { source: 'chat' });
+					return true;
 				}
-				await sessionsService.openSession(origin.sourceSessionResource, { source: 'chat' });
-				return true;
-			},
-		}));
+			})
+		);
 	}
 }
 

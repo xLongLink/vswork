@@ -77,9 +77,7 @@ export class MarkdownPreviewConfiguration {
 export class MarkdownPreviewConfigurationManager {
 	readonly #previewConfigurationsForWorkspaces = new Map<string, MarkdownPreviewConfiguration>();
 
-	public loadAndCacheConfiguration(
-		resource: vscode.Uri
-	): MarkdownPreviewConfiguration {
+	public loadAndCacheConfiguration(resource: vscode.Uri): MarkdownPreviewConfiguration {
 		const config = MarkdownPreviewConfiguration.getForResource(resource);
 		this.#previewConfigurationsForWorkspaces.set(this.#getKey(resource), config);
 		return config;
@@ -92,9 +90,7 @@ export class MarkdownPreviewConfigurationManager {
 		return !currentConfig?.isEqualTo(newConfig);
 	}
 
-	#getKey(
-		resource: vscode.Uri
-	): string {
+	#getKey(resource: vscode.Uri): string {
 		const folder = vscode.workspace.getWorkspaceFolder(resource);
 		return folder ? folder.uri.toString() : '';
 	}

@@ -69,13 +69,15 @@ class VisibleTextAreaData {
 		public readonly modelLineNumber: number,
 		public readonly distanceToModelLineStart: number,
 		public readonly widthOfHiddenLineTextBefore: number,
-		public readonly distanceToModelLineEnd: number,
-	) {
-	}
+		public readonly distanceToModelLineEnd: number
+	) {}
 
 	prepareRender(visibleRangeProvider: IVisibleRangeProvider): void {
 		const startModelPosition = new Position(this.modelLineNumber, this.distanceToModelLineStart + 1);
-		const endModelPosition = new Position(this.modelLineNumber, this._context.viewModel.model.getLineMaxColumn(this.modelLineNumber) - this.distanceToModelLineEnd);
+		const endModelPosition = new Position(
+			this.modelLineNumber,
+			this._context.viewModel.model.getLineMaxColumn(this.modelLineNumber) - this.distanceToModelLineEnd
+		);
 
 		this.startPosition = this._context.viewModel.coordinatesConverter.convertModelPositionToViewPosition(startModelPosition);
 		this.endPosition = this._context.viewModel.coordinatesConverter.convertModelPositionToViewPosition(endModelPosition);
@@ -101,7 +103,7 @@ class VisibleTextAreaData {
 					italic: false,
 					bold: false,
 					underline: false,
-					strikethrough: false,
+					strikethrough: false
 				};
 			}
 		}
@@ -109,10 +111,9 @@ class VisibleTextAreaData {
 	}
 }
 
-const canUseZeroSizeTextarea = (browser.isFirefox);
+const canUseZeroSizeTextarea = browser.isFirefox;
 
 export class TextAreaEditContext extends AbstractEditContext {
-
 	private readonly _viewController: ViewController;
 	private readonly _visibleRangeProvider: IVisibleRangeProvider;
 	private _scrollLeft: number;
@@ -191,7 +192,7 @@ export class TextAreaEditContext extends AbstractEditContext {
 		this.textArea.setAttribute('aria-required', options.get(EditorOption.ariaRequired) ? 'true' : 'false');
 		this.textArea.setAttribute('tabindex', String(options.get(EditorOption.tabIndex)));
 		this.textArea.setAttribute('role', 'textbox');
-		this.textArea.setAttribute('aria-roledescription', nls.localize('editor', "editor"));
+		this.textArea.setAttribute('aria-roledescription', nls.localize('editor', 'editor'));
 		this.textArea.setAttribute('aria-multiline', 'true');
 		this.textArea.setAttribute('aria-autocomplete', options.get(EditorOption.readOnly) ? 'none' : 'both');
 
@@ -230,7 +231,11 @@ export class TextAreaEditContext extends AbstractEditContext {
 					// thousand chars
 					// (https://github.com/microsoft/vscode/issues/27799)
 					const LIMIT_CHARS = 500;
-					if (platform.isMacintosh && !selection.isEmpty() && this._context.viewModel.getValueLengthInRange(selection, EndOfLinePreference.TextDefined) < LIMIT_CHARS) {
+					if (
+						platform.isMacintosh &&
+						!selection.isEmpty() &&
+						this._context.viewModel.getValueLengthInRange(selection, EndOfLinePreference.TextDefined) < LIMIT_CHARS
+					) {
 						const text = this._context.viewModel.getValueInRange(selection, EndOfLinePreference.TextDefined);
 						return new TextAreaState(text, 0, text.length, selection, 0);
 					}
@@ -262,7 +267,12 @@ export class TextAreaEditContext extends AbstractEditContext {
 					return TextAreaState.EMPTY;
 				}
 
-				const screenReaderContentState = simplePagedScreenReaderStrategy.fromEditorSelection(this._context.viewModel, this._selections[0], this._accessibilityPageSize, this._accessibilitySupport === AccessibilitySupport.Unknown);
+				const screenReaderContentState = simplePagedScreenReaderStrategy.fromEditorSelection(
+					this._context.viewModel,
+					this._selections[0],
+					this._accessibilityPageSize,
+					this._accessibilitySupport === AccessibilitySupport.Unknown
+				);
 				return TextAreaState.fromScreenReaderContentState(screenReaderContentState);
 			},
 
@@ -272,185 +282,213 @@ export class TextAreaEditContext extends AbstractEditContext {
 		};
 
 		const textAreaWrapper = this._register(new TextAreaWrapper(this.textArea.domNode));
-		this._textAreaInput = this._register(this._instantiationService.createInstance(TextAreaInput, textAreaInputHost, textAreaWrapper, platform.OS, {
-			isAndroid: browser.isAndroid,
-			isChrome: browser.isChrome,
-			isFirefox: browser.isFirefox,
-			isSafari: browser.isSafari,
-		}));
+		this._textAreaInput = this._register(
+			this._instantiationService.createInstance(TextAreaInput, textAreaInputHost, textAreaWrapper, platform.OS, {
+				isAndroid: browser.isAndroid,
+				isChrome: browser.isChrome,
+				isFirefox: browser.isFirefox,
+				isSafari: browser.isSafari
+			})
+		);
 
 		// Relay clipboard events from TextAreaInput
 		this._register(this._textAreaInput.onWillCopy(e => this._onWillCopy.fire(e)));
 		this._register(this._textAreaInput.onWillCut(e => this._onWillCut.fire(e)));
 		this._register(this._textAreaInput.onWillPaste(e => this._onWillPaste.fire(e)));
 
-		this._register(this._textAreaInput.onKeyDown((e: IKeyboardEvent) => {
-			this._viewController.emitKeyDown(e);
-		}));
+		this._register(
+			this._textAreaInput.onKeyDown((e: IKeyboardEvent) => {
+				this._viewController.emitKeyDown(e);
+			})
+		);
 
-		this._register(this._textAreaInput.onKeyUp((e: IKeyboardEvent) => {
-			this._viewController.emitKeyUp(e);
-		}));
+		this._register(
+			this._textAreaInput.onKeyUp((e: IKeyboardEvent) => {
+				this._viewController.emitKeyUp(e);
+			})
+		);
 
-		this._register(this._textAreaInput.onPaste((e: IPasteData) => {
-			let isBlock = false;
-			let pasteOnNewLine = false;
-			let multicursorText: string[] | null = null;
-			let mode: string | null = null;
-			if (e.metadata) {
-				isBlock = !!e.metadata.isBlock;
-				pasteOnNewLine = (this._emptySelectionClipboard && !!e.metadata.isFromEmptySelection);
-				multicursorText = (typeof e.metadata.multicursorText !== 'undefined' ? e.metadata.multicursorText : null);
-				mode = e.metadata.mode;
-			}
-			this._viewController.paste(e.text, pasteOnNewLine, multicursorText, mode, isBlock);
-		}));
-
-		this._register(this._textAreaInput.onCut(() => {
-			this._viewController.cut();
-		}));
-
-		this._register(this._textAreaInput.onType((e: ITypeData) => {
-			if (e.replacePrevCharCnt || e.replaceNextCharCnt || e.positionDelta) {
-				// must be handled through the new command
-				if (_debugComposition) {
-					console.log(` => compositionType: <<${e.text}>>, ${e.replacePrevCharCnt}, ${e.replaceNextCharCnt}, ${e.positionDelta}`);
+		this._register(
+			this._textAreaInput.onPaste((e: IPasteData) => {
+				let isBlock = false;
+				let pasteOnNewLine = false;
+				let multicursorText: string[] | null = null;
+				let mode: string | null = null;
+				if (e.metadata) {
+					isBlock = !!e.metadata.isBlock;
+					pasteOnNewLine = this._emptySelectionClipboard && !!e.metadata.isFromEmptySelection;
+					multicursorText = typeof e.metadata.multicursorText !== 'undefined' ? e.metadata.multicursorText : null;
+					mode = e.metadata.mode;
 				}
-				this._viewController.compositionType(e.text, e.replacePrevCharCnt, e.replaceNextCharCnt, e.positionDelta);
-			} else {
-				if (_debugComposition) {
-					console.log(` => type: <<${e.text}>>`);
+				this._viewController.paste(e.text, pasteOnNewLine, multicursorText, mode, isBlock);
+			})
+		);
+
+		this._register(
+			this._textAreaInput.onCut(() => {
+				this._viewController.cut();
+			})
+		);
+
+		this._register(
+			this._textAreaInput.onType((e: ITypeData) => {
+				if (e.replacePrevCharCnt || e.replaceNextCharCnt || e.positionDelta) {
+					// must be handled through the new command
+					if (_debugComposition) {
+						console.log(` => compositionType: <<${e.text}>>, ${e.replacePrevCharCnt}, ${e.replaceNextCharCnt}, ${e.positionDelta}`);
+					}
+					this._viewController.compositionType(e.text, e.replacePrevCharCnt, e.replaceNextCharCnt, e.positionDelta);
+				} else {
+					if (_debugComposition) {
+						console.log(` => type: <<${e.text}>>`);
+					}
+					this._viewController.type(e.text);
 				}
-				this._viewController.type(e.text);
-			}
-		}));
+			})
+		);
 
-		this._register(this._textAreaInput.onSelectionChangeRequest((modelSelection: Selection) => {
-			this._viewController.setSelection(modelSelection);
-		}));
+		this._register(
+			this._textAreaInput.onSelectionChangeRequest((modelSelection: Selection) => {
+				this._viewController.setSelection(modelSelection);
+			})
+		);
 
-		this._register(this._textAreaInput.onCompositionStart((e) => {
+		this._register(
+			this._textAreaInput.onCompositionStart(e => {
+				// The textarea might contain some content when composition starts.
+				//
+				// When we make the textarea visible, it always has a height of 1 line,
+				// so we don't need to worry too much about content on lines above or below
+				// the selection.
+				//
+				// However, the text on the current line needs to be made visible because
+				// some IME methods allow to move to other glyphs on the current line
+				// (by pressing arrow keys).
+				//
+				// (1) The textarea might contain only some parts of the current line,
+				// like the word before the selection. Also, the content inside the textarea
+				// can grow or shrink as composition occurs. We therefore anchor the textarea
+				// in terms of distance to a certain line start and line end.
+				//
+				// (2) Also, we should not make \t characters visible, because their rendering
+				// inside the <textarea> will not align nicely with our rendering. We therefore
+				// will hide (if necessary) some of the leading text on the current line.
 
-			// The textarea might contain some content when composition starts.
-			//
-			// When we make the textarea visible, it always has a height of 1 line,
-			// so we don't need to worry too much about content on lines above or below
-			// the selection.
-			//
-			// However, the text on the current line needs to be made visible because
-			// some IME methods allow to move to other glyphs on the current line
-			// (by pressing arrow keys).
-			//
-			// (1) The textarea might contain only some parts of the current line,
-			// like the word before the selection. Also, the content inside the textarea
-			// can grow or shrink as composition occurs. We therefore anchor the textarea
-			// in terms of distance to a certain line start and line end.
-			//
-			// (2) Also, we should not make \t characters visible, because their rendering
-			// inside the <textarea> will not align nicely with our rendering. We therefore
-			// will hide (if necessary) some of the leading text on the current line.
+				const ta = this.textArea.domNode;
+				const modelSelection = this._modelSelections[0];
 
-			const ta = this.textArea.domNode;
-			const modelSelection = this._modelSelections[0];
+				const { distanceToModelLineStart, widthOfHiddenTextBefore } = (() => {
+					// Find the text that is on the current line before the selection
+					const textBeforeSelection = ta.value.substring(0, Math.min(ta.selectionStart, ta.selectionEnd));
+					const lineFeedOffset1 = textBeforeSelection.lastIndexOf('\n');
+					const lineTextBeforeSelection = textBeforeSelection.substring(lineFeedOffset1 + 1);
 
-			const { distanceToModelLineStart, widthOfHiddenTextBefore } = (() => {
-				// Find the text that is on the current line before the selection
-				const textBeforeSelection = ta.value.substring(0, Math.min(ta.selectionStart, ta.selectionEnd));
-				const lineFeedOffset1 = textBeforeSelection.lastIndexOf('\n');
-				const lineTextBeforeSelection = textBeforeSelection.substring(lineFeedOffset1 + 1);
+					// We now search to see if we should hide some part of it (if it contains \t)
+					const tabOffset1 = lineTextBeforeSelection.lastIndexOf('\t');
+					const desiredVisibleBeforeCharCount = lineTextBeforeSelection.length - tabOffset1 - 1;
+					const startModelPosition = modelSelection.getStartPosition();
+					const visibleBeforeCharCount = Math.min(startModelPosition.column - 1, desiredVisibleBeforeCharCount);
+					const distanceToModelLineStart = startModelPosition.column - 1 - visibleBeforeCharCount;
+					const hiddenLineTextBefore = lineTextBeforeSelection.substring(0, lineTextBeforeSelection.length - visibleBeforeCharCount);
+					const { tabSize } = this._context.viewModel.model.getOptions();
+					const widthOfHiddenTextBefore = measureText(this.textArea.domNode.ownerDocument, hiddenLineTextBefore, this._fontInfo, tabSize);
 
-				// We now search to see if we should hide some part of it (if it contains \t)
-				const tabOffset1 = lineTextBeforeSelection.lastIndexOf('\t');
-				const desiredVisibleBeforeCharCount = lineTextBeforeSelection.length - tabOffset1 - 1;
-				const startModelPosition = modelSelection.getStartPosition();
-				const visibleBeforeCharCount = Math.min(startModelPosition.column - 1, desiredVisibleBeforeCharCount);
-				const distanceToModelLineStart = startModelPosition.column - 1 - visibleBeforeCharCount;
-				const hiddenLineTextBefore = lineTextBeforeSelection.substring(0, lineTextBeforeSelection.length - visibleBeforeCharCount);
-				const { tabSize } = this._context.viewModel.model.getOptions();
-				const widthOfHiddenTextBefore = measureText(this.textArea.domNode.ownerDocument, hiddenLineTextBefore, this._fontInfo, tabSize);
+					return { distanceToModelLineStart, widthOfHiddenTextBefore };
+				})();
 
-				return { distanceToModelLineStart, widthOfHiddenTextBefore };
-			})();
+				const { distanceToModelLineEnd } = (() => {
+					// Find the text that is on the current line after the selection
+					const textAfterSelection = ta.value.substring(Math.max(ta.selectionStart, ta.selectionEnd));
+					const lineFeedOffset2 = textAfterSelection.indexOf('\n');
+					const lineTextAfterSelection = lineFeedOffset2 === -1 ? textAfterSelection : textAfterSelection.substring(0, lineFeedOffset2);
 
-			const { distanceToModelLineEnd } = (() => {
-				// Find the text that is on the current line after the selection
-				const textAfterSelection = ta.value.substring(Math.max(ta.selectionStart, ta.selectionEnd));
-				const lineFeedOffset2 = textAfterSelection.indexOf('\n');
-				const lineTextAfterSelection = lineFeedOffset2 === -1 ? textAfterSelection : textAfterSelection.substring(0, lineFeedOffset2);
+					const tabOffset2 = lineTextAfterSelection.indexOf('\t');
+					const desiredVisibleAfterCharCount = tabOffset2 === -1 ? lineTextAfterSelection.length : lineTextAfterSelection.length - tabOffset2 - 1;
+					const endModelPosition = modelSelection.getEndPosition();
+					const visibleAfterCharCount = Math.min(
+						this._context.viewModel.model.getLineMaxColumn(endModelPosition.lineNumber) - endModelPosition.column,
+						desiredVisibleAfterCharCount
+					);
+					const distanceToModelLineEnd =
+						this._context.viewModel.model.getLineMaxColumn(endModelPosition.lineNumber) - endModelPosition.column - visibleAfterCharCount;
 
-				const tabOffset2 = lineTextAfterSelection.indexOf('\t');
-				const desiredVisibleAfterCharCount = (tabOffset2 === -1 ? lineTextAfterSelection.length : lineTextAfterSelection.length - tabOffset2 - 1);
-				const endModelPosition = modelSelection.getEndPosition();
-				const visibleAfterCharCount = Math.min(this._context.viewModel.model.getLineMaxColumn(endModelPosition.lineNumber) - endModelPosition.column, desiredVisibleAfterCharCount);
-				const distanceToModelLineEnd = this._context.viewModel.model.getLineMaxColumn(endModelPosition.lineNumber) - endModelPosition.column - visibleAfterCharCount;
+					return { distanceToModelLineEnd };
+				})();
 
-				return { distanceToModelLineEnd };
-			})();
+				// Scroll to reveal the location in the editor where composition occurs
+				this._context.viewModel.revealRange(
+					'keyboard',
+					true,
+					Range.fromPositions(this._selections[0].getStartPosition()),
+					viewEvents.VerticalRevealType.Simple,
+					ScrollType.Immediate
+				);
 
-			// Scroll to reveal the location in the editor where composition occurs
-			this._context.viewModel.revealRange(
-				'keyboard',
-				true,
-				Range.fromPositions(this._selections[0].getStartPosition()),
-				viewEvents.VerticalRevealType.Simple,
-				ScrollType.Immediate
-			);
+				this._visibleTextArea = new VisibleTextAreaData(
+					this._context,
+					modelSelection.startLineNumber,
+					distanceToModelLineStart,
+					widthOfHiddenTextBefore,
+					distanceToModelLineEnd
+				);
 
-			this._visibleTextArea = new VisibleTextAreaData(
-				this._context,
-				modelSelection.startLineNumber,
-				distanceToModelLineStart,
-				widthOfHiddenTextBefore,
-				distanceToModelLineEnd,
-			);
+				// We turn off wrapping if the <textarea> becomes visible for composition
+				this.textArea.setAttribute('wrap', this._textAreaWrapping && !this._visibleTextArea ? 'on' : 'off');
 
-			// We turn off wrapping if the <textarea> becomes visible for composition
-			this.textArea.setAttribute('wrap', this._textAreaWrapping && !this._visibleTextArea ? 'on' : 'off');
+				this._visibleTextArea.prepareRender(this._visibleRangeProvider);
+				this._render();
 
-			this._visibleTextArea.prepareRender(this._visibleRangeProvider);
-			this._render();
+				// Show the textarea
+				this.textArea.setClassName(`inputarea ${MOUSE_CURSOR_TEXT_CSS_CLASS_NAME} ime-input`);
 
-			// Show the textarea
-			this.textArea.setClassName(`inputarea ${MOUSE_CURSOR_TEXT_CSS_CLASS_NAME} ime-input`);
+				this._viewController.compositionStart();
+				this._context.viewModel.onCompositionStart();
+			})
+		);
 
-			this._viewController.compositionStart();
-			this._context.viewModel.onCompositionStart();
-		}));
+		this._register(
+			this._textAreaInput.onCompositionUpdate((e: ICompositionData) => {
+				if (!this._visibleTextArea) {
+					return;
+				}
 
-		this._register(this._textAreaInput.onCompositionUpdate((e: ICompositionData) => {
-			if (!this._visibleTextArea) {
-				return;
-			}
+				this._visibleTextArea.prepareRender(this._visibleRangeProvider);
+				this._render();
+			})
+		);
 
-			this._visibleTextArea.prepareRender(this._visibleRangeProvider);
-			this._render();
-		}));
+		this._register(
+			this._textAreaInput.onCompositionEnd(() => {
+				this._visibleTextArea = null;
 
-		this._register(this._textAreaInput.onCompositionEnd(() => {
+				// We turn on wrapping as necessary if the <textarea> hides after composition
+				this.textArea.setAttribute('wrap', this._textAreaWrapping && !this._visibleTextArea ? 'on' : 'off');
 
-			this._visibleTextArea = null;
+				this._render();
 
-			// We turn on wrapping as necessary if the <textarea> hides after composition
-			this.textArea.setAttribute('wrap', this._textAreaWrapping && !this._visibleTextArea ? 'on' : 'off');
+				this.textArea.setClassName(`inputarea ${MOUSE_CURSOR_TEXT_CSS_CLASS_NAME}`);
+				this._viewController.compositionEnd();
+				this._context.viewModel.onCompositionEnd();
+			})
+		);
 
-			this._render();
+		this._register(
+			this._textAreaInput.onFocus(() => {
+				this._context.viewModel.setHasFocus(true);
+			})
+		);
 
-			this.textArea.setClassName(`inputarea ${MOUSE_CURSOR_TEXT_CSS_CLASS_NAME}`);
-			this._viewController.compositionEnd();
-			this._context.viewModel.onCompositionEnd();
-		}));
+		this._register(
+			this._textAreaInput.onBlur(() => {
+				this._context.viewModel.setHasFocus(false);
+			})
+		);
 
-		this._register(this._textAreaInput.onFocus(() => {
-			this._context.viewModel.setHasFocus(true);
-		}));
-
-		this._register(this._textAreaInput.onBlur(() => {
-			this._context.viewModel.setHasFocus(false);
-		}));
-
-		this._register(IME.onDidChange(() => {
-			this._ensureReadOnlyAttribute();
-		}));
+		this._register(
+			IME.onDidChange(() => {
+				this._ensureReadOnlyAttribute();
+			})
+		);
 
 		this._register(TextAreaEditContextRegistry.register(ownerID, this));
 	}
@@ -574,7 +612,7 @@ export class TextAreaEditContext extends AbstractEditContext {
 			this._textAreaWidth = Math.round(wrappingColumn * fontInfo.typicalHalfwidthCharacterWidth);
 		} else {
 			this._textAreaWrapping = false;
-			this._textAreaWidth = (canUseZeroSizeTextarea ? 0 : 1);
+			this._textAreaWidth = canUseZeroSizeTextarea ? 0 : 1;
 		}
 	}
 
@@ -712,12 +750,19 @@ export class TextAreaEditContext extends AbstractEditContext {
 			const visibleEnd = this._visibleTextArea.visibleTextareaEnd;
 			const startPosition = this._visibleTextArea.startPosition;
 			const endPosition = this._visibleTextArea.endPosition;
-			if (startPosition && endPosition && visibleStart && visibleEnd && visibleEnd.left >= this._scrollLeft && visibleStart.left <= this._scrollLeft + this._contentWidth) {
-				const top = (this._context.viewLayout.getVerticalOffsetForLineNumber(this._primaryCursorPosition.lineNumber) - this._scrollTop);
+			if (
+				startPosition &&
+				endPosition &&
+				visibleStart &&
+				visibleEnd &&
+				visibleEnd.left >= this._scrollLeft &&
+				visibleStart.left <= this._scrollLeft + this._contentWidth
+			) {
+				const top = this._context.viewLayout.getVerticalOffsetForLineNumber(this._primaryCursorPosition.lineNumber) - this._scrollTop;
 				const lineCount = newlinecount(this.textArea.domNode.value.substr(0, this.textArea.domNode.selectionStart));
 
 				let scrollLeft = this._visibleTextArea.widthOfHiddenLineTextBefore;
-				let left = (this._contentLeft + visibleStart.left - this._scrollLeft);
+				let left = this._contentLeft + visibleStart.left - this._scrollLeft;
 				// See https://github.com/microsoft/vscode/issues/141725#issuecomment-1050670841
 				// Here we are adding +1 to avoid flickering that might be caused by having a width that is too small.
 				// This could be caused by rounding errors that might only show up with certain font families.
@@ -730,7 +775,7 @@ export class TextAreaEditContext extends AbstractEditContext {
 					// the textarea would be rendered on top of the margin,
 					// so reduce its width. We use the same technique as
 					// for hiding text before
-					const delta = (this._contentLeft - left);
+					const delta = this._contentLeft - left;
 					left += delta;
 					scrollLeft += delta;
 					width -= delta;
@@ -747,9 +792,9 @@ export class TextAreaEditContext extends AbstractEditContext {
 				const viewLineData = this._context.viewModel.getViewLineData(startPosition.lineNumber);
 				const startTokenIndex = viewLineData.tokens.findTokenIndexAtOffset(startPosition.column - 1);
 				const endTokenIndex = viewLineData.tokens.findTokenIndexAtOffset(endPosition.column - 1);
-				const textareaSpansSingleToken = (startTokenIndex === endTokenIndex);
+				const textareaSpansSingleToken = startTokenIndex === endTokenIndex;
 				const presentation = this._visibleTextArea.definePresentation(
-					(textareaSpansSingleToken ? viewLineData.tokens.getPresentation(startTokenIndex) : null)
+					textareaSpansSingleToken ? viewLineData.tokens.getPresentation(startTokenIndex) : null
 				);
 
 				this.textArea.domNode.scrollTop = lineCount * lineHeight;
@@ -811,7 +856,9 @@ export class TextAreaEditContext extends AbstractEditContext {
 			// In case the textarea contains a word, we're going to try to align the textarea's cursor
 			// with our cursor by scrolling the textarea as much as possible
 			this.textArea.domNode.scrollLeft = this._primaryCursorVisibleRange.left;
-			const lineCount = this._textAreaInput.textAreaState.newlineCountBeforeSelection ?? newlinecount(this.textArea.domNode.value.substring(0, this.textArea.domNode.selectionStart));
+			const lineCount =
+				this._textAreaInput.textAreaState.newlineCountBeforeSelection ??
+				newlinecount(this.textArea.domNode.value.substring(0, this.textArea.domNode.selectionStart));
 			this.textArea.domNode.scrollTop = lineCount * lineHeight;
 			return;
 		}
@@ -821,7 +868,7 @@ export class TextAreaEditContext extends AbstractEditContext {
 			top: top,
 			left: this._textAreaWrapping ? this._contentLeft : left,
 			width: this._textAreaWidth,
-			height: (canUseZeroSizeTextarea ? 0 : 1),
+			height: canUseZeroSizeTextarea ? 0 : 1,
 			useCover: false
 		});
 	}
@@ -834,7 +881,7 @@ export class TextAreaEditContext extends AbstractEditContext {
 			top: 0,
 			left: 0,
 			width: this._textAreaWidth,
-			height: (canUseZeroSizeTextarea ? 0 : 1),
+			height: canUseZeroSizeTextarea ? 0 : 1,
 			useCover: true
 		});
 	}

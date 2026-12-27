@@ -17,7 +17,6 @@ import { StatusBarCommands } from './statusbar';
 import { Status } from './api/git.constants';
 
 class ProgressManager {
-
 	private enabled = false;
 	private disposable: IDisposable = EmptyDisposable;
 	private readonly disposables: IDisposable[] = [];
@@ -91,9 +90,10 @@ export interface GitSourceControlOptions {
  * from the Source Control view without disposing the repository.
  */
 export class GitSourceControl implements Disposable {
-
 	readonly sourceControl: SourceControl;
-	get inputBox(): SourceControlInputBox { return this.sourceControl.inputBox; }
+	get inputBox(): SourceControlInputBox {
+		return this.sourceControl.inputBox;
+	}
 	readonly artifactProvider: GitArtifactProvider;
 
 	/**
@@ -122,34 +122,33 @@ export class GitSourceControl implements Disposable {
 		// is closed. The repository of a workspace folder location has no
 		// parent either: a switch of the folder detaches the repository of
 		// the location it leaves, which closes the ones shown under it.
-		const parentRoot = workspace.isAgentManaged || options.isFolderLocation
-			? undefined
-			: repository.kind === 'submodule'
-				? repository.dotGit.superProjectPath
-				: repository.kind === 'worktree' && repository.dotGit.commonPath
-					? path.dirname(repository.dotGit.commonPath)
-					: undefined;
-		const parent = parentRoot
-			? repositoryResolver.getRepository(parentRoot)?.sourceControl.sourceControl
-			: undefined;
+		const parentRoot =
+			workspace.isAgentManaged || options.isFolderLocation
+				? undefined
+				: repository.kind === 'submodule'
+					? repository.dotGit.superProjectPath
+					: repository.kind === 'worktree' && repository.dotGit.commonPath
+						? path.dirname(repository.dotGit.commonPath)
+						: undefined;
+		const parent = parentRoot ? repositoryResolver.getRepository(parentRoot)?.sourceControl.sourceControl : undefined;
 		this.parentRoot = parent ? parentRoot : undefined;
 
 		// Icon
-		const icon = repository.kind === 'submodule'
-			? new ThemeIcon('archive')
-			: repository.kind === 'worktree'
-				? isCopilotWorktreeFolder(repository.root)
-					? new ThemeIcon('chat-sparkle')
-					: new ThemeIcon('worktree')
-				: new ThemeIcon('repo');
+		const icon =
+			repository.kind === 'submodule'
+				? new ThemeIcon('archive')
+				: repository.kind === 'worktree'
+					? isCopilotWorktreeFolder(repository.root)
+						? new ThemeIcon('chat-sparkle')
+						: new ThemeIcon('worktree')
+					: new ThemeIcon('repo');
 
 		const root = Uri.file(repository.root);
 		this.sourceControl = scm.createSourceControl('git', 'Git', root, icon, parent);
 		this.sourceControl.contextValue = repository.kind;
 		const activeRepositoryRoot = repository.dotGit.isBare ? repository.dotGit.commonPath : parentRoot;
-		this.sourceControl.activeRepositoryName = repository.kind === 'worktree' && activeRepositoryRoot
-			? path.basename(activeRepositoryRoot) || undefined
-			: undefined;
+		this.sourceControl.activeRepositoryName =
+			repository.kind === 'worktree' && activeRepositoryRoot ? path.basename(activeRepositoryRoot) || undefined : undefined;
 
 		this.sourceControl.quickDiffProvider = new GitQuickDiffProvider(repository, repositoryResolver, logger);
 		this.sourceControl.secondaryQuickDiffProvider = new StagedResourceQuickDiffProvider(repository, logger);
@@ -170,14 +169,20 @@ export class GitSourceControl implements Disposable {
 		this.updateInputBoxPlaceholder();
 		this.disposables.push(repository.onDidRunGitStatus(() => this.updateInputBoxPlaceholder()));
 
-		const updateCommitTemplate = () => this.sourceControl.commitTemplate = repository.commitTemplate;
+		const updateCommitTemplate = () => (this.sourceControl.commitTemplate = repository.commitTemplate);
 		repository.onDidChangeCommitTemplate(updateCommitTemplate, null, this.disposables);
 		updateCommitTemplate();
 
 		this.mergeGroup = this.sourceControl.createResourceGroup('merge', l10n.t('Merge Changes')) as GitResourceGroup;
-		this.indexGroup = this.sourceControl.createResourceGroup('index', l10n.t('Staged Changes'), { multiDiffEditorEnableViewChanges: true }) as GitResourceGroup;
-		this.workingTreeGroup = this.sourceControl.createResourceGroup('workingTree', l10n.t('Changes'), { multiDiffEditorEnableViewChanges: true }) as GitResourceGroup;
-		this.untrackedGroup = this.sourceControl.createResourceGroup('untracked', l10n.t('Untracked Changes'), { multiDiffEditorEnableViewChanges: true }) as GitResourceGroup;
+		this.indexGroup = this.sourceControl.createResourceGroup('index', l10n.t('Staged Changes'), {
+			multiDiffEditorEnableViewChanges: true
+		}) as GitResourceGroup;
+		this.workingTreeGroup = this.sourceControl.createResourceGroup('workingTree', l10n.t('Changes'), {
+			multiDiffEditorEnableViewChanges: true
+		}) as GitResourceGroup;
+		this.untrackedGroup = this.sourceControl.createResourceGroup('untracked', l10n.t('Untracked Changes'), {
+			multiDiffEditorEnableViewChanges: true
+		}) as GitResourceGroup;
 
 		const updateIndexGroupVisibility = () => {
 			const config = workspace.getConfiguration('git', root);
@@ -211,23 +216,23 @@ export class GitSourceControl implements Disposable {
 		this.updateResourceStates();
 
 		// Shows or clears the validation warning of a repository with too many changes
-		repository.onDidCheckStatusLimit(() => this.sourceControl.inputBox.validateInput = this.sourceControl.inputBox.validateInput, null, this.disposables);
+		repository.onDidCheckStatusLimit(() => (this.sourceControl.inputBox.validateInput = this.sourceControl.inputBox.validateInput), null, this.disposables);
 
 		const statusBar = new StatusBarCommands(repository, this.sourceControl, remoteSourcePublisherRegistry);
 		this.disposables.push(statusBar);
-		statusBar.onDidChange(() => this.sourceControl.statusBarCommands = statusBar.commands, null, this.disposables);
+		statusBar.onDidChange(() => (this.sourceControl.statusBarCommands = statusBar.commands), null, this.disposables);
 		this.sourceControl.statusBarCommands = statusBar.commands;
 
 		const actionButton = new ActionButton(repository, this.sourceControl, commitCommandsCenter, logger);
 		this.disposables.push(actionButton);
-		actionButton.onDidChange(() => this.sourceControl.actionButton = actionButton.button, null, this.disposables);
+		actionButton.onDidChange(() => (this.sourceControl.actionButton = actionButton.button), null, this.disposables);
 		this.sourceControl.actionButton = actionButton.button;
 
 		this.disposables.push(new ProgressManager(repository));
 
 		if (!workspace.isAgentManaged) {
 			// Disable input box when the commit operation is running
-			const updateInputBoxEnablement = () => this.sourceControl.inputBox.enabled = !repository.operations.isRunning(OperationKind.Commit);
+			const updateInputBoxEnablement = () => (this.sourceControl.inputBox.enabled = !repository.operations.isRunning(OperationKind.Commit));
 			repository.onDidChangeOperations(updateInputBoxEnablement, null, this.disposables);
 			updateInputBoxEnablement();
 		}
@@ -246,13 +251,12 @@ export class GitSourceControl implements Disposable {
 		const countBadge = config.get<'all' | 'tracked' | 'off'>('countBadge');
 		const untrackedChanges = config.get<'mixed' | 'separate' | 'hidden'>('untrackedChanges');
 
-		let count =
-			this.repository.mergeChanges.length +
-			this.repository.indexChanges.length +
-			this.repository.workingTreeChanges.length;
+		let count = this.repository.mergeChanges.length + this.repository.indexChanges.length + this.repository.workingTreeChanges.length;
 
 		switch (countBadge) {
-			case 'off': count = 0; break;
+			case 'off':
+				count = 0;
+				break;
 			case 'tracked':
 				if (untrackedChanges === 'mixed') {
 					count -= this.repository.workingTreeChanges.filter(r => r.type === Status.UNTRACKED || r.type === Status.IGNORED).length;

@@ -15,7 +15,6 @@ import { createTextModel } from '../../../../test/common/testTextModel.js';
 import { ColorDetector } from '../../browser/colorDetector.js';
 
 suite('ColorDetector', () => {
-
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 
 	const widthProperty = '--vscode-colorPicker-colorDecoratorWidth';
@@ -46,7 +45,12 @@ suite('ColorDetector', () => {
 	test('does not restyle the editor container when there are no color decorations', async () => {
 		await withAsyncTestCodeEditor(['#ff0000', 'plain text'], {}, async (editor, _viewModel, instantiationService) => {
 			const didProvide = new DeferredPromise<void>();
-			store.add(instantiationService.get(ILanguageFeaturesService).colorProvider.register('*', colorProvider(0, () => didProvide.complete())));
+			store.add(
+				instantiationService.get(ILanguageFeaturesService).colorProvider.register(
+					'*',
+					colorProvider(0, () => didProvide.complete())
+				)
+			);
 
 			const style = useStyledContainer(editor);
 			const detector = store.add(instantiationService.createInstance(ColorDetector, editor));
@@ -68,27 +72,30 @@ suite('ColorDetector', () => {
 			const detector = instantiationService.createInstance(ColorDetector, editor);
 			await Event.toPromise(detector.limitReporter.onDidChange);
 
-			const shown = { width: style.getPropertyValue(widthProperty), margin: style.getPropertyValue(marginProperty), decorations: detector.limitReporter.computed };
+			const shown = {
+				width: style.getPropertyValue(widthProperty),
+				margin: style.getPropertyValue(marginProperty),
+				decorations: detector.limitReporter.computed
+			};
 			detector.dispose();
 			const disposed = { width: style.getPropertyValue(widthProperty), margin: style.getPropertyValue(marginProperty) };
 
-			assert.deepStrictEqual(
-				{ shown, disposed },
-				{ shown: { width: '0.8em', margin: '0.2em', decorations: 2 }, disposed: { width: '', margin: '' } }
-			);
+			assert.deepStrictEqual({ shown, disposed }, { shown: { width: '0.8em', margin: '0.2em', decorations: 2 }, disposed: { width: '', margin: '' } });
 		});
 	});
 
 	test('sets the decorator size properties when the editor switches to a model with colors', async () => {
 		await withAsyncTestCodeEditor(['plain text'], {}, async (editor, _viewModel, instantiationService) => {
 			const didProvide = new DeferredPromise<void>();
-			store.add(instantiationService.get(ILanguageFeaturesService).colorProvider.register('*', {
-				provideDocumentColors: model => {
-					didProvide.complete();
-					return model.getValue().startsWith('#') ? [{ range: new Range(1, 1, 1, 8), color: { red: 1, green: 0, blue: 0, alpha: 1 } }] : [];
-				},
-				provideColorPresentations: () => []
-			}));
+			store.add(
+				instantiationService.get(ILanguageFeaturesService).colorProvider.register('*', {
+					provideDocumentColors: model => {
+						didProvide.complete();
+						return model.getValue().startsWith('#') ? [{ range: new Range(1, 1, 1, 8), color: { red: 1, green: 0, blue: 0, alpha: 1 } }] : [];
+					},
+					provideColorPresentations: () => []
+				})
+			);
 
 			const style = useStyledContainer(editor);
 			const detector = store.add(instantiationService.createInstance(ColorDetector, editor));
@@ -99,7 +106,11 @@ suite('ColorDetector', () => {
 			const didShowColors = Event.toPromise(detector.limitReporter.onDidChange);
 			editor.setModel(store.add(createTextModel('#ff0000')));
 			await didShowColors;
-			const withColors = { width: style.getPropertyValue(widthProperty), margin: style.getPropertyValue(marginProperty), decorations: detector.limitReporter.computed };
+			const withColors = {
+				width: style.getPropertyValue(widthProperty),
+				margin: style.getPropertyValue(marginProperty),
+				decorations: detector.limitReporter.computed
+			};
 
 			assert.deepStrictEqual(
 				{ withoutColors, withColors },
@@ -119,8 +130,14 @@ suite('ColorDetector', () => {
 			editor.executeEdits('test', [{ range: new Range(2, 1, 3, 8), text: '' }]);
 			editor.executeEdits('test', [{ range: new Range(2, 1, 2, 1), text: 'some text' }]);
 
-			const visibleColorDecorations = editor.getModel()!.getAllDecorations().filter(decoration => detector.isColorDecoration(decoration) && !decoration.range.isEmpty());
-			assert.deepStrictEqual(visibleColorDecorations.map(decoration => decoration.range), [new Range(1, 1, 1, 8)]);
+			const visibleColorDecorations = editor
+				.getModel()!
+				.getAllDecorations()
+				.filter(decoration => detector.isColorDecoration(decoration) && !decoration.range.isEmpty());
+			assert.deepStrictEqual(
+				visibleColorDecorations.map(decoration => decoration.range),
+				[new Range(1, 1, 1, 8)]
+			);
 		});
 	});
 });

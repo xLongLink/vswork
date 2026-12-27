@@ -9,7 +9,20 @@ import { SessionType } from './chatSessionsService.js';
 import { EDITOR_AGENT_HOST_SESSIONS_STORAGE_KEY } from '../../../../platform/chat/common/agentsWindowInvitation.js';
 
 const storagePrefix = 'chat.editorUsage.';
-const providers = ['local', 'copilotcli', 'cloud', 'copilot', 'claude', 'codex', 'codexExtension', 'growth', 'remoteCopilot', 'remoteClaude', 'remoteCodex', 'other'] as const;
+const providers = [
+	'local',
+	'copilotcli',
+	'cloud',
+	'copilot',
+	'claude',
+	'codex',
+	'codexExtension',
+	'growth',
+	'remoteCopilot',
+	'remoteClaude',
+	'remoteCodex',
+	'other'
+] as const;
 
 export interface IEditorChatUsageTelemetry {
 	editorSessionsByProvider: string;
@@ -19,35 +32,51 @@ export interface IEditorChatUsageTelemetry {
 	editorLastMessageSecondsAgo: number | undefined;
 }
 
-function getProvider(sessionType: string): typeof providers[number] {
+function getProvider(sessionType: string): (typeof providers)[number] {
 	switch (sessionType) {
-		case SessionType.Local: return 'local';
-		case SessionType.CopilotCLI: return 'copilotcli';
-		case SessionType.CopilotCloud: return 'cloud';
-		case SessionType.AgentHostCopilot: return 'copilot';
-		case SessionType.AgentHostClaude: return 'claude';
-		case SessionType.AgentHostCodex: return 'codex';
-		case SessionType.Codex: return 'codexExtension';
-		case SessionType.Growth: return 'growth';
+		case SessionType.Local:
+			return 'local';
+		case SessionType.CopilotCLI:
+			return 'copilotcli';
+		case SessionType.CopilotCloud:
+			return 'cloud';
+		case SessionType.AgentHostCopilot:
+			return 'copilot';
+		case SessionType.AgentHostClaude:
+			return 'claude';
+		case SessionType.AgentHostCodex:
+			return 'codex';
+		case SessionType.Codex:
+			return 'codexExtension';
+		case SessionType.Growth:
+			return 'growth';
 	}
 	const remoteProvider = parseRemoteAgentHostHarness(sessionType);
 	if (isCopilotAgentHostProvider(remoteProvider)) {
 		return 'remoteCopilot';
 	}
 	switch (remoteProvider) {
-		case 'claude': return 'remoteClaude';
-		case 'codex': return 'remoteCodex';
-		default: return 'other';
+		case 'claude':
+			return 'remoteClaude';
+		case 'codex':
+			return 'remoteCodex';
+		default:
+			return 'other';
 	}
 }
 
 /** Best-effort editor-only usage shared across profiles and applications; overlapping window writes can lose increments. */
 export class EditorChatUsage {
-	constructor(private readonly storageService: IStorageService) { }
+	constructor(private readonly storageService: IStorageService) {}
 
 	get agentHostSessionCount(): number {
-		return this.storageService.getNumber(EDITOR_AGENT_HOST_SESSIONS_STORAGE_KEY, StorageScope.APPLICATION)
-			?? ['copilot', 'claude', 'codex', 'remoteCopilot', 'remoteClaude', 'remoteCodex'].reduce((total, provider) => total + this.getNumber(`sessions.${provider}`), 0);
+		return (
+			this.storageService.getNumber(EDITOR_AGENT_HOST_SESSIONS_STORAGE_KEY, StorageScope.APPLICATION) ??
+			['copilot', 'claude', 'codex', 'remoteCopilot', 'remoteClaude', 'remoteCodex'].reduce(
+				(total, provider) => total + this.getNumber(`sessions.${provider}`),
+				0
+			)
+		);
 	}
 
 	/** When the user last sent an editor chat message, or `undefined` if no message was recorded. */
@@ -63,7 +92,13 @@ export class EditorChatUsage {
 		return providers.reduce((total, provider) => total + this.getNumber(`sessions.${provider}`), 0);
 	}
 
-	recordSubmission(sessionType: string, isNewSession: boolean, otherSessionInProgress: boolean, otherWindowSessionInProgress: boolean, timestamp: number): void {
+	recordSubmission(
+		sessionType: string,
+		isNewSession: boolean,
+		otherSessionInProgress: boolean,
+		otherWindowSessionInProgress: boolean,
+		timestamp: number
+	): void {
 		if (isNewSession) {
 			this.increment(`sessions.${getProvider(sessionType)}`);
 		}
@@ -74,7 +109,12 @@ export class EditorChatUsage {
 		if (otherSessionInProgress || otherWindowSessionInProgress) {
 			this.increment('messagesWithOtherSessionInProgressAcrossWindows');
 		}
-		this.storageService.store(`${storagePrefix}lastMessageDate`, Math.max(this.getNumber('lastMessageDate'), timestamp), StorageScope.APPLICATION_SHARED, StorageTarget.MACHINE);
+		this.storageService.store(
+			`${storagePrefix}lastMessageDate`,
+			Math.max(this.getNumber('lastMessageDate'), timestamp),
+			StorageScope.APPLICATION_SHARED,
+			StorageTarget.MACHINE
+		);
 	}
 
 	private getNumber(key: string): number {
@@ -100,7 +140,7 @@ export class EditorChatUsage {
 			editorMessages: messages,
 			editorMessagesWithOtherSessionInProgress: this.getNumber('messagesWithOtherSessionInProgress'),
 			editorMessagesWithOtherSessionInProgressAcrossWindows: this.getNumber('messagesWithOtherSessionInProgressAcrossWindows'),
-			editorLastMessageSecondsAgo: lastMessageDate !== undefined ? Math.max(0, Math.floor((now - lastMessageDate) / 1000)) : undefined,
+			editorLastMessageSecondsAgo: lastMessageDate !== undefined ? Math.max(0, Math.floor((now - lastMessageDate) / 1000)) : undefined
 		};
 	}
 }

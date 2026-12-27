@@ -13,9 +13,10 @@ import { status } from '../aria/aria.js';
  * Call `show` only after a successful clipboard write.
  */
 export class CopyFeedback extends Disposable {
-
 	private _copied = false;
-	get copied(): boolean { return this._copied; }
+	get copied(): boolean {
+		return this._copied;
+	}
 
 	private readonly reset = this._register(new RunOnceScheduler(() => this.clear(), 1200));
 
@@ -30,7 +31,7 @@ export class CopyFeedback extends Disposable {
 
 	constructor(
 		private readonly render: (copied: boolean) => void,
-		private readonly statusMessage = localize('copyFeedback.status', "Copied to clipboard"),
+		private readonly statusMessage = localize('copyFeedback.status', 'Copied to clipboard')
 	) {
 		super();
 	}

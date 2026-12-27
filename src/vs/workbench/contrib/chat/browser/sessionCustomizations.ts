@@ -32,7 +32,7 @@ const customizationIcons: ReadonlyMap<SessionCustomizationKind, ThemeIcon> = new
 	[SessionCustomizationKind.Hook, Codicon.plug],
 	[SessionCustomizationKind.Prompt, Codicon.commentDiscussion],
 	[SessionCustomizationKind.McpServer, Codicon.mcp],
-	[SessionCustomizationKind.Plugin, Codicon.extensions],
+	[SessionCustomizationKind.Plugin, Codicon.extensions]
 ]);
 
 /** The customizations editor section each customization kind is revealed in. */
@@ -43,25 +43,25 @@ const customizationSections: ReadonlyMap<SessionCustomizationKind, AICustomizati
 	[SessionCustomizationKind.Hook, AICustomizationManagementSection.Hooks],
 	[SessionCustomizationKind.Prompt, AICustomizationManagementSection.Prompts],
 	[SessionCustomizationKind.McpServer, AICustomizationManagementSection.McpServers],
-	[SessionCustomizationKind.Plugin, AICustomizationManagementSection.Plugins],
+	[SessionCustomizationKind.Plugin, AICustomizationManagementSection.Plugins]
 ]);
 
 /** Section order and titles for the customizations dropdown. */
 const sectionOrder: readonly { readonly kind: SessionCustomizationKind; readonly title: string }[] = [
-	{ kind: SessionCustomizationKind.Agent, title: localize('sessionCustomizations.agents', "Agents") },
-	{ kind: SessionCustomizationKind.Skill, title: localize('sessionCustomizations.skills', "Skills") },
-	{ kind: SessionCustomizationKind.Instruction, title: localize('sessionCustomizations.instructions', "Instructions") },
-	{ kind: SessionCustomizationKind.Hook, title: localize('sessionCustomizations.hooks', "Hooks") },
-	{ kind: SessionCustomizationKind.Prompt, title: localize('sessionCustomizations.prompts', "Prompts") },
-	{ kind: SessionCustomizationKind.McpServer, title: localize('sessionCustomizations.mcpServers', "MCP Servers") },
-	{ kind: SessionCustomizationKind.Plugin, title: localize('sessionCustomizations.plugins', "Plugins") },
+	{ kind: SessionCustomizationKind.Agent, title: localize('sessionCustomizations.agents', 'Agents') },
+	{ kind: SessionCustomizationKind.Skill, title: localize('sessionCustomizations.skills', 'Skills') },
+	{ kind: SessionCustomizationKind.Instruction, title: localize('sessionCustomizations.instructions', 'Instructions') },
+	{ kind: SessionCustomizationKind.Hook, title: localize('sessionCustomizations.hooks', 'Hooks') },
+	{ kind: SessionCustomizationKind.Prompt, title: localize('sessionCustomizations.prompts', 'Prompts') },
+	{ kind: SessionCustomizationKind.McpServer, title: localize('sessionCustomizations.mcpServers', 'MCP Servers') },
+	{ kind: SessionCustomizationKind.Plugin, title: localize('sessionCustomizations.plugins', 'Plugins') }
 ];
 
 /** Builds the dropdown sections, preserving the order customizations appeared in. */
 export function buildSessionCustomizationSections(
 	customizations: readonly ISessionChatCustomization[],
 	sessionFolders: readonly ICustomizationFolder[],
-	reveal: (customization: ISessionChatCustomization) => void,
+	reveal: (customization: ISessionChatCustomization) => void
 ): readonly IChatPillSection[] {
 	const entriesByKind = new Map<SessionCustomizationKind, IChatPillEntry[]>();
 	for (const customization of customizations) {
@@ -73,7 +73,7 @@ export function buildSessionCustomizationSections(
 			icon: customizationIcons.get(customization.kind) ?? Codicon.bookmark,
 			ariaDescription: path,
 			hover: path ? getChatPillLocationHover(path) : undefined,
-			open: () => reveal(customization),
+			open: () => reveal(customization)
 		});
 		entriesByKind.set(customization.kind, entries);
 	}
@@ -118,7 +118,7 @@ export class SessionCustomizations extends Disposable {
 		sessionFolders: IObservable<readonly ICustomizationFolder[]>,
 		@ICommandService private readonly _commandService: ICommandService,
 		@IContextKeyService contextKeyService: IContextKeyService,
-		@INotificationService private readonly _notificationService: INotificationService,
+		@INotificationService private readonly _notificationService: INotificationService
 	) {
 		super();
 
@@ -132,10 +132,12 @@ export class SessionCustomizations extends Disposable {
 	}
 
 	private _reveal(customization: ISessionChatCustomization): void {
-		void this._commandService.executeCommand(AICustomizationManagementCommands.OpenEditor, {
-			section: customizationSections.get(customization.kind),
-			revealUri: customization.uri,
-		}).catch(error => this._notificationService.error(error));
+		void this._commandService
+			.executeCommand(AICustomizationManagementCommands.OpenEditor, {
+				section: customizationSections.get(customization.kind),
+				revealUri: customization.uri
+			})
+			.catch(error => this._notificationService.error(error));
 	}
 }
 
@@ -144,9 +146,16 @@ export class SessionCustomizations extends Disposable {
  * compare the identity that actually drives rendering.
  */
 function sectionsEqual(a: readonly IChatPillSection[], b: readonly IChatPillSection[]): boolean {
-	return a.length === b.length && a.every((section, i) => section.title === b[i].title
-		&& section.entries.length === b[i].entries.length
-		&& section.entries.every((entry, j) => entry.id === b[i].entries[j].id
-			&& entry.label === b[i].entries[j].label
-			&& entry.ariaDescription === b[i].entries[j].ariaDescription));
+	return (
+		a.length === b.length &&
+		a.every(
+			(section, i) =>
+				section.title === b[i].title &&
+				section.entries.length === b[i].entries.length &&
+				section.entries.every(
+					(entry, j) =>
+						entry.id === b[i].entries[j].id && entry.label === b[i].entries[j].label && entry.ariaDescription === b[i].entries[j].ariaDescription
+				)
+		)
+	);
 }

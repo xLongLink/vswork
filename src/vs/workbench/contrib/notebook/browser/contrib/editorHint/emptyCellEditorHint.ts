@@ -24,16 +24,9 @@ export class EmptyCellEditorHintContribution extends EmptyTextEditorHintContribu
 		@IInlineChatSessionService inlineChatSessionService: IInlineChatSessionService,
 		@IChatAgentService chatAgentService: IChatAgentService,
 		@IInstantiationService instantiationService: IInstantiationService,
-		@IEditorResolverService editorResolverService: IEditorResolverService,
+		@IEditorResolverService editorResolverService: IEditorResolverService
 	) {
-		super(
-			editor,
-			configurationService,
-			inlineChatSessionService,
-			chatAgentService,
-			instantiationService,
-			editorResolverService,
-		);
+		super(editor, configurationService, inlineChatSessionService, chatAgentService, instantiationService, editorResolverService);
 
 		const activeEditor = getNotebookEditorFromEditorPane(this._editorService.activeEditorPane);
 		if (!activeEditor) {

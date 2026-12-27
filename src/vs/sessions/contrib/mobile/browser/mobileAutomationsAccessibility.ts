@@ -18,8 +18,16 @@ import { SESSIONS_SEND_LATER_ENABLED_SETTING } from '../../../../workbench/contr
 import { ISessionsManagementService } from '../../../../workbench/contrib/sessions/common/sessionsManagement.js';
 import { IWorkbenchLayoutService } from '../../../../workbench/services/layout/browser/layoutService.js';
 import { AutomationsCustomViewFocusContext } from '../../../common/agentsWindowContextKeys.js';
-import { createAutomationsFocusRestorer, getAccessibleAutomationRuns, getAccessibleRunLines } from '../../sessions/browser/views/automationAccessibleContent.js';
-import { describeAutomationSchedule, getAutomationsViewContent, hasOtherSharedSchedules } from '../../sessions/browser/views/automationCataloguePresentation.js';
+import {
+	createAutomationsFocusRestorer,
+	getAccessibleAutomationRuns,
+	getAccessibleRunLines
+} from '../../sessions/browser/views/automationAccessibleContent.js';
+import {
+	describeAutomationSchedule,
+	getAutomationsViewContent,
+	hasOtherSharedSchedules
+} from '../../sessions/browser/views/automationCataloguePresentation.js';
 import { getAutomationsCatalogueMessage, getAutomationsHistoryMessage } from './mobileAutomationsView.js';
 
 export class MobileAutomationsAccessibilityHelp implements IAccessibleViewImplementation {
@@ -32,9 +40,13 @@ export class MobileAutomationsAccessibilityHelp implements IAccessibleViewImplem
 		return new AccessibleContentProvider(
 			AccessibleViewProviderId.Automations,
 			{ type: AccessibleViewType.Help },
-			() => localize('automationsHelp', "Your schedules appear first. Open a schedule for its available actions or details. Use Filter to show or hide schedules when available. New Automation appears when you can create a schedule. Start from scratch or choose a template. Create or Save confirms the form; Cancel discards the draft. Open a recent run to read its chat without starting another run. If loading fails, choose Retry. Use Tab to move between controls, Enter to activate one, and Escape to go back."),
+			() =>
+				localize(
+					'automationsHelp',
+					'Your schedules appear first. Open a schedule for its available actions or details. Use Filter to show or hide schedules when available. New Automation appears when you can create a schedule. Start from scratch or choose a template. Create or Save confirms the form; Cancel discards the draft. Open a recent run to read its chat without starting another run. If loading fails, choose Retry. Use Tab to move between controls, Enter to activate one, and Escape to go back.'
+				),
 			createAutomationsFocusRestorer(accessor.get(IWorkbenchLayoutService)),
-			AccessibilityVerbositySettingId.Automations,
+			AccessibilityVerbositySettingId.Automations
 		);
 	}
 }
@@ -58,21 +70,38 @@ export class MobileAutomationsAccessibleView implements IAccessibleViewImplement
 			() => {
 				const allAutomations = automationService.automations.get();
 				const sendLater = configurationService.getValue<boolean>(SESSIONS_SEND_LATER_ENABLED_SETTING) === true;
-				const { automations, runs } = getAutomationsViewContent(allAutomations, automationService.runs.get(), getShowSharedAutomationsByOthers(storageService), sendLater);
+				const { automations, runs } = getAutomationsViewContent(
+					allAutomations,
+					automationService.runs.get(),
+					getShowSharedAutomationsByOthers(storageService),
+					sendLater
+				);
 				const { historyRuns, startingAutomationIds } = getAccessibleAutomationRuns(runs, automationService, sessionsManagementService);
 				const catalogueState = automationService.catalogueState.get();
 				const historyState = automationService.historyState?.get();
 				const showDisabled = getShowDisabledAutomations(storageService);
 				const visible = automations.filter(item => showDisabled || item.enabled);
-				const canFilter = automations.some(item => !item.enabled) ||
+				const canFilter =
+					automations.some(item => !item.enabled) ||
 					(configurationService.getValue<boolean>(CHAT_CLOUD_AUTOMATIONS_ENABLED_SETTING) && hasOtherSharedSchedules(allAutomations, sendLater));
-				const catalogueMessage = getAutomationsCatalogueMessage(catalogueState, automationService.unavailableProviders.get(), visible.length > 0, canFilter);
-				const historyMessage = getAutomationsHistoryMessage(startingAutomationIds.size > 0, automations.length > 0 && historyState === 'unavailable' && catalogueState !== 'unavailable', historyRuns.length === 0 && runs.length > 0);
-				const lines = [localize('automationsTitle', "Automations")];
+				const catalogueMessage = getAutomationsCatalogueMessage(
+					catalogueState,
+					automationService.unavailableProviders.get(),
+					visible.length > 0,
+					canFilter
+				);
+				const historyMessage = getAutomationsHistoryMessage(
+					startingAutomationIds.size > 0,
+					automations.length > 0 && historyState === 'unavailable' && catalogueState !== 'unavailable',
+					historyRuns.length === 0 && runs.length > 0
+				);
+				const lines = [localize('automationsTitle', 'Automations')];
 				for (const item of visible) {
-					lines.push(item.enabled ? localize('automationEnabled', "{0}, enabled", item.name) : localize('automationDisabled', "{0}, disabled", item.name));
+					lines.push(
+						item.enabled ? localize('automationEnabled', '{0}, enabled', item.name) : localize('automationDisabled', '{0}, disabled', item.name)
+					);
 					if (item.ownership === 'repository') {
-						lines.push(localize('sharedSchedule', "Shared schedule"));
+						lines.push(localize('sharedSchedule', 'Shared schedule'));
 					}
 					lines.push(describeAutomationSchedule(item), item.prompt);
 					if (item.targetDisplay) {
@@ -83,19 +112,28 @@ export class MobileAutomationsAccessibleView implements IAccessibleViewImplement
 					lines.push(catalogueMessage);
 				}
 				if (catalogueState === 'error' || historyState === 'error') {
-					lines.push(localize('retry', "Choose Retry to refresh schedules and recent runs."));
+					lines.push(localize('retry', 'Choose Retry to refresh schedules and recent runs.'));
 				}
 				if (historyRuns.length || historyMessage) {
-					lines.push(localize('recentRuns', "Recent runs"));
+					lines.push(localize('recentRuns', 'Recent runs'));
 					if (historyMessage) {
 						lines.push(historyMessage);
 					}
-					lines.push(...getAccessibleRunLines(automations, historyRuns, chatService.chatModels.get(), id => automationService.getAutomationHistoryName?.(id), id => automationService.getAutomationHistoryState?.(id), id => automationService.canDeleteAutomationHistory?.(id) === true));
+					lines.push(
+						...getAccessibleRunLines(
+							automations,
+							historyRuns,
+							chatService.chatModels.get(),
+							id => automationService.getAutomationHistoryName?.(id),
+							id => automationService.getAutomationHistoryState?.(id),
+							id => automationService.canDeleteAutomationHistory?.(id) === true
+						)
+					);
 				}
 				return lines.join('\n');
 			},
 			restoreFocus,
-			AccessibilityVerbositySettingId.Automations,
+			AccessibilityVerbositySettingId.Automations
 		);
 	}
 }

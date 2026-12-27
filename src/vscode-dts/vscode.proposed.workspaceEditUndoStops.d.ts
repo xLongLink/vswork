@@ -6,7 +6,6 @@
 // https://github.com/microsoft/vscode/issues/328933
 
 declare module 'vscode' {
-
 	export interface WorkspaceEditMetadata {
 		/**
 		 * Controls whether an undo stop is created before applying this edit.

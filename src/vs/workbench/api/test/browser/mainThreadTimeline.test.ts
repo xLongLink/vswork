@@ -21,19 +21,26 @@ import { TestViewsService } from '../../../test/browser/workbenchTestServices.js
 import { SingleProxyRPCProtocol } from '../common/testRPCProtocol.js';
 
 suite('MainThreadTimeline', () => {
-
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 	function createCustomer() {
-		const service = store.add(new TimelineService(new NullLogService(), new TestViewsService(), new TestConfigurationService(), new MockContextKeyService()));
-		const proxy = new class extends mock<ExtHostTimelineShape>() {
+		const service = store.add(
+			new TimelineService(new NullLogService(), new TestViewsService(), new TestConfigurationService(), new MockContextKeyService())
+		);
+		const proxy = new (class extends mock<ExtHostTimelineShape>() {
 			override async $getTimeline(id: string, uri: UriComponents | undefined) {
 				return { source: id, items: [{ handle: 'item', source: id, label: uri ? 'Timeline item' : 'Workspace item', timestamp: 1 }] };
 			}
-		};
+		})();
 		const customer = store.add(new MainThreadTimeline(SingleProxyRPCProtocol(proxy), new NullLogService(), service));
 		const emitters: DisposableMap<string, Emitter<readonly URI[] | undefined>> = Reflect.get(customer, '_providerEmitters');
 		// Cleanup the unfixed allocations after red assertions, without hiding their observed lifetime.
-		store.add({ dispose: () => { for (const emitter of emitters.values()) { emitter.dispose(); } } });
+		store.add({
+			dispose: () => {
+				for (const emitter of emitters.values()) {
+					emitter.dispose();
+				}
+			}
+		});
 		return { customer, service, emitters };
 	}
 
@@ -45,16 +52,24 @@ suite('MainThreadTimeline', () => {
 		const { customer, service, emitters } = createCustomer();
 		register(customer, 'live');
 		const changes: unknown[] = [];
-		store.add(service.onDidChangeTimeline(event => changes.push({ id: event.id, workspace: event.workspace, uris: event.uris?.map(uri => uri.toString()) })));
+		store.add(
+			service.onDidChangeTimeline(event => changes.push({ id: event.id, workspace: event.workspace, uris: event.uris?.map(uri => uri.toString()) }))
+		);
 		customer.$emitTimelineChangeEvent('live', undefined);
 		customer.$emitTimelineChangeEvent('live', [URI.file('/timeline.txt')]);
 		const token = store.add(new CancellationTokenSource());
 		const result = await service.getTimeline('live', URI.file('/timeline.txt'), { triggerKind: TimelineTriggerKind.Automatic }, token)?.result;
-		assert.deepStrictEqual({ changes, labels: result?.items.map(item => item.label), emitters: emitters.size }, {
-			changes: [{ id: 'live', workspace: false, uris: undefined }, { id: 'live', workspace: false, uris: ['file:///timeline.txt'] }],
-			labels: ['Timeline item'],
-			emitters: 1
-		});
+		assert.deepStrictEqual(
+			{ changes, labels: result?.items.map(item => item.label), emitters: emitters.size },
+			{
+				changes: [
+					{ id: 'live', workspace: false, uris: undefined },
+					{ id: 'live', workspace: false, uris: ['file:///timeline.txt'] }
+				],
+				labels: ['Timeline item'],
+				emitters: 1
+			}
+		);
 		customer.$unregisterTimelineProvider('live');
 	});
 
@@ -69,13 +84,22 @@ suite('MainThreadTimeline', () => {
 		const result = await service.getTimeline('shared', undefined, { triggerKind: TimelineTriggerKind.Automatic }, token)?.result;
 		const sources = service.getSources().map(source => source.id);
 		customer.$unregisterWorkspaceTimelineProvider('shared');
-		assert.deepStrictEqual({ changes, labels: result?.items.map(item => item.label), sources, hasWorkspaceProviders: service.hasWorkspaceProviders(), remaining: service.getSources().map(source => source.id) }, {
-			changes: [{ id: 'shared', workspace: true }],
-			labels: ['Workspace item'],
-			sources: ['shared'],
-			hasWorkspaceProviders: false,
-			remaining: ['shared'],
-		});
+		assert.deepStrictEqual(
+			{
+				changes,
+				labels: result?.items.map(item => item.label),
+				sources,
+				hasWorkspaceProviders: service.hasWorkspaceProviders(),
+				remaining: service.getSources().map(source => source.id)
+			},
+			{
+				changes: [{ id: 'shared', workspace: true }],
+				labels: ['Workspace item'],
+				sources: ['shared'],
+				hasWorkspaceProviders: false,
+				remaining: ['shared']
+			}
+		);
 		customer.$unregisterTimelineProvider('shared');
 	});
 
@@ -103,7 +127,10 @@ suite('MainThreadTimeline', () => {
 		register(customer, 'live');
 		const liveEmitter = emitters.get('live');
 		customer.$unregisterTimelineProvider('retired');
-		assert.deepStrictEqual({ sources: service.getSources().map(source => source.id), keys: [...emitters.keys()], sameLive: emitters.get('live') === liveEmitter }, { sources: ['live'], keys: ['live'], sameLive: true });
+		assert.deepStrictEqual(
+			{ sources: service.getSources().map(source => source.id), keys: [...emitters.keys()], sameLive: emitters.get('live') === liveEmitter },
+			{ sources: ['live'], keys: ['live'], sameLive: true }
+		);
 		customer.$unregisterTimelineProvider('live');
 	});
 
@@ -148,7 +175,15 @@ suite('MainThreadTimeline', () => {
 
 	test('customer disposal preserves providers owned by another customer', () => {
 		const { customer, service, emitters } = createCustomer();
-		const other = store.add(service.registerTimelineProvider({ id: 'other', label: 'Other', scheme: 'file', provideTimeline: async () => ({ source: 'other', items: [] }), dispose() { } }));
+		const other = store.add(
+			service.registerTimelineProvider({
+				id: 'other',
+				label: 'Other',
+				scheme: 'file',
+				provideTimeline: async () => ({ source: 'other', items: [] }),
+				dispose() {}
+			})
+		);
 		register(customer, 'retired');
 		customer.dispose();
 		assert.deepStrictEqual({ sources: service.getSources().map(source => source.id), emitters: emitters.size }, { sources: ['other'], emitters: 0 });

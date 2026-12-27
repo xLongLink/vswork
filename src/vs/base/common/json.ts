@@ -6,9 +6,23 @@
 import * as jsonc from './jsonc-parser.js';
 
 export {
-	createScanner, findNodeAtOffset, getLocation, getNodePath, getNodeValue,
-	ParseErrorCode, ScanError, SyntaxKind, type JSONPath, type JSONScanner, type JSONVisitor,
-	type Location, type Node, type NodeType, type ParseError, type ParseOptions, type Segment
+	createScanner,
+	findNodeAtOffset,
+	getLocation,
+	getNodePath,
+	getNodeValue,
+	ParseErrorCode,
+	ScanError,
+	SyntaxKind,
+	type JSONPath,
+	type JSONScanner,
+	type JSONVisitor,
+	type Location,
+	type Node,
+	type NodeType,
+	type ParseError,
+	type ParseOptions,
+	type Segment
 } from './jsonc-parser.js';
 
 const defaults = { allowTrailingComma: true };
@@ -54,24 +68,41 @@ export function parse(text: string, errors: jsonc.ParseError[] = [], options?: j
 		key = undefined;
 	}
 
-	visit(text, {
-		onObjectBegin: () => begin({}),
-		onObjectProperty: name => { key = name; },
-		onObjectEnd: () => { stack.pop(); },
-		onArrayBegin: () => begin([]),
-		onArrayEnd: () => { stack.pop(); },
-		onLiteralValue: onValue,
-		onError: (error, offset, length) => { errors.push({ error, offset, length }); }
-	}, options);
+	visit(
+		text,
+		{
+			onObjectBegin: () => begin({}),
+			onObjectProperty: name => {
+				key = name;
+			},
+			onObjectEnd: () => {
+				stack.pop();
+			},
+			onArrayBegin: () => begin([]),
+			onArrayEnd: () => {
+				stack.pop();
+			},
+			onLiteralValue: onValue,
+			onError: (error, offset, length) => {
+				errors.push({ error, offset, length });
+			}
+		},
+		options
+	);
 	return root[0];
 }
 
 export function getNodeType(value: unknown): jsonc.NodeType {
 	switch (typeof value) {
-		case 'boolean': return 'boolean';
-		case 'number': return 'number';
-		case 'string': return 'string';
-		case 'object': return value === null ? 'null' : Array.isArray(value) ? 'array' : 'object';
-		default: return 'null';
+		case 'boolean':
+			return 'boolean';
+		case 'number':
+			return 'number';
+		case 'string':
+			return 'string';
+		case 'object':
+			return value === null ? 'null' : Array.isArray(value) ? 'array' : 'object';
+		default:
+			return 'null';
 	}
 }

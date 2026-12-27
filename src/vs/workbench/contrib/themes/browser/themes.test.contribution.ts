@@ -71,20 +71,23 @@ class ThemeDocument {
 	}
 
 	public explainTokenColor(scopes: string, color: Color): string {
-
 		const matchingRule = this._findMatchingThemeRule(scopes);
 		if (!matchingRule) {
 			const expected = Color.fromHex(this._defaultColor);
 			// No matching rule
 			if (!color.equals(expected)) {
-				throw new Error(`[${this._theme.label}]: Unexpected color ${Color.Format.CSS.formatHexA(color)} for ${scopes}. Expected default ${Color.Format.CSS.formatHexA(expected)}`);
+				throw new Error(
+					`[${this._theme.label}]: Unexpected color ${Color.Format.CSS.formatHexA(color)} for ${scopes}. Expected default ${Color.Format.CSS.formatHexA(expected)}`
+				);
 			}
 			return this._generateExplanation('default', color);
 		}
 
 		const expected = Color.fromHex(matchingRule.settings.foreground!);
 		if (!color.equals(expected)) {
-			throw new Error(`[${this._theme.label}]: Unexpected color ${Color.Format.CSS.formatHexA(color)} for ${scopes}. Expected ${Color.Format.CSS.formatHexA(expected)} coming in from ${matchingRule.rawSelector}`);
+			throw new Error(
+				`[${this._theme.label}]: Unexpected color ${Color.Format.CSS.formatHexA(color)} for ${scopes}. Expected ${Color.Format.CSS.formatHexA(expected)} coming in from ${matchingRule.rawSelector}`
+			);
 		}
 		return this._generateExplanation(matchingRule.rawSelector, color);
 	}
@@ -98,14 +101,12 @@ class ThemeDocument {
 }
 
 class Snapper {
-
 	constructor(
 		@ILanguageService private readonly languageService: ILanguageService,
 		@IWorkbenchThemeService private readonly themeService: IWorkbenchThemeService,
 		@ITextMateTokenizationService private readonly textMateService: ITextMateTokenizationService,
-		@IModelService private readonly modelService: IModelService,
-	) {
-	}
+		@IModelService private readonly modelService: IModelService
+	) {}
 
 	private _themedTokenize(grammar: IGrammar, lines: string[]): IThemedToken[] {
 		const colorMap = TokenizationRegistry.getColorMap();
@@ -118,9 +119,9 @@ class Snapper {
 			const tokenizationResult = grammar.tokenizeLine2(line, state);
 
 			for (let j = 0, lenJ = tokenizationResult.tokens.length >>> 1; j < lenJ; j++) {
-				const startOffset = tokenizationResult.tokens[(j << 1)];
+				const startOffset = tokenizationResult.tokens[j << 1];
 				const metadata = tokenizationResult.tokens[(j << 1) + 1];
-				const endOffset = j + 1 < lenJ ? tokenizationResult.tokens[((j + 1) << 1)] : line.length;
+				const endOffset = j + 1 < lenJ ? tokenizationResult.tokens[(j + 1) << 1] : line.length;
 				const tokenText = line.substring(startOffset, endOffset);
 
 				const color = TokenMetadata.getForeground(metadata);
@@ -183,7 +184,7 @@ class Snapper {
 							light_plus: undefined,
 							dark_vs: undefined,
 							light_vs: undefined,
-							hc_black: undefined,
+							hc_black: undefined
 						}
 					};
 				}
@@ -256,7 +257,6 @@ class Snapper {
 		return result;
 	}
 
-
 	private _enrichResult(result: IToken[], themesResult: IThemesResult): void {
 		const index: { [themeName: string]: number } = {};
 		const themeNames = Object.keys(themesResult);
@@ -284,7 +284,7 @@ class Snapper {
 	private _moveInjectionCursorToRange(cursor: Parser.TreeCursor, injectionRange: { startIndex: number; endIndex: number }): void {
 		let continueCursor = cursor.gotoFirstChild();
 		// Get into the first "real" child node, as the root nodes can extend outside the range.
-		while (((cursor.startIndex < injectionRange.startIndex) || (cursor.endIndex > injectionRange.endIndex)) && continueCursor) {
+		while ((cursor.startIndex < injectionRange.startIndex || cursor.endIndex > injectionRange.endIndex) && continueCursor) {
 			if (cursor.endIndex < injectionRange.startIndex) {
 				continueCursor = cursor.gotoNextSibling();
 			} else {
@@ -303,25 +303,39 @@ class Snapper {
 		let cursorResult: boolean = true;
 		const tokens: IToken[] = [];
 
-		const cursors: { cursor: Parser.TreeCursor; languageId: string; startOffset: number; endOffset: number }[] = [{ cursor, languageId, startOffset: 0, endOffset: treeSitterTree.textModel.getValueLength() }];
+		const cursors: { cursor: Parser.TreeCursor; languageId: string; startOffset: number; endOffset: number }[] = [
+			{ cursor, languageId, startOffset: 0, endOffset: treeSitterTree.textModel.getValueLength() }
+		];
 		do {
 			const current = cursors[cursors.length - 1];
 			const currentCursor = current.cursor;
 			const currentLanguageId = current.languageId;
-			const isOutsideRange: boolean = (currentCursor.currentNode.endIndex > current.endOffset);
+			const isOutsideRange: boolean = currentCursor.currentNode.endIndex > current.endOffset;
 
-			if (!isOutsideRange && (currentCursor.currentNode.childCount === 0)) {
-				const range = new Range(currentCursor.currentNode.startPosition.row + 1, currentCursor.currentNode.startPosition.column + 1, currentCursor.currentNode.endPosition.row + 1, currentCursor.currentNode.endPosition.column + 1);
+			if (!isOutsideRange && currentCursor.currentNode.childCount === 0) {
+				const range = new Range(
+					currentCursor.currentNode.startPosition.row + 1,
+					currentCursor.currentNode.startPosition.column + 1,
+					currentCursor.currentNode.endPosition.row + 1,
+					currentCursor.currentNode.endPosition.column + 1
+				);
 				const injection = treeSitterTree.getInjectionTrees(currentCursor.currentNode.startIndex, currentLanguageId);
-				const treeSitterRange = injection?.ranges!.find(r => r.startIndex <= currentCursor.currentNode.startIndex && r.endIndex >= currentCursor.currentNode.endIndex);
+				const treeSitterRange = injection?.ranges!.find(
+					r => r.startIndex <= currentCursor.currentNode.startIndex && r.endIndex >= currentCursor.currentNode.endIndex
+				);
 
 				const injectionTree = injection?.tree.get();
 				const injectionLanguageId = injection?.languageId;
-				if (injectionTree && injectionLanguageId && treeSitterRange && (treeSitterRange.startIndex === currentCursor.currentNode.startIndex)) {
+				if (injectionTree && injectionLanguageId && treeSitterRange && treeSitterRange.startIndex === currentCursor.currentNode.startIndex) {
 					const injectionCursor = injectionTree.walk();
 					this._moveInjectionCursorToRange(injectionCursor, treeSitterRange);
-					cursors.push({ cursor: injectionCursor, languageId: injectionLanguageId, startOffset: treeSitterRange.startIndex, endOffset: treeSitterRange.endIndex });
-					while ((currentCursor.endIndex <= treeSitterRange.endIndex) && (currentCursor.gotoNextSibling() || currentCursor.gotoParent())) { }
+					cursors.push({
+						cursor: injectionCursor,
+						languageId: injectionLanguageId,
+						startOffset: treeSitterRange.startIndex,
+						endOffset: treeSitterRange.endIndex
+					});
+					while (currentCursor.endIndex <= treeSitterRange.endIndex && (currentCursor.gotoNextSibling() || currentCursor.gotoParent())) {}
 				} else {
 					const capture = tokenizationModel.captureAtRangeTree(range);
 					tokens.push({
@@ -332,7 +346,7 @@ class Snapper {
 							light_plus: undefined,
 							dark_vs: undefined,
 							light_vs: undefined,
-							hc_black: undefined,
+							hc_black: undefined
 						}
 					});
 					while (!(cursorResult = currentCursor.gotoNextSibling())) {
@@ -341,7 +355,6 @@ class Snapper {
 						}
 					}
 				}
-
 			} else {
 				cursorResult = currentCursor.gotoFirstChild();
 			}
@@ -357,14 +370,14 @@ class Snapper {
 
 	public captureSyntaxTokens(fileName: string, content: string): Promise<IToken[]> {
 		const languageId = this.languageService.guessLanguageIdByFilepathOrFirstLine(URI.file(fileName));
-		return this.textMateService.createTokenizer(languageId!).then((grammar) => {
+		return this.textMateService.createTokenizer(languageId!).then(grammar => {
 			if (!grammar) {
 				return [];
 			}
 			const lines = splitLines(content);
 
 			const result = this._tokenize(grammar, lines);
-			return this._getThemesResult(grammar, lines).then((themesResult) => {
+			return this._getThemesResult(grammar, lines).then(themesResult => {
 				this._enrichResult(result, themesResult);
 				return result.filter(t => t.c.length > 0);
 			});
@@ -385,8 +398,8 @@ class Snapper {
 
 		const treeObs = tokenizationPart.tree;
 		const tokenizationImplObs = tokenizationPart.tokenizationImpl;
-		const treeSitterTree = treeObs.get() ?? await waitForState(treeObs);
-		const tokenizationImpl = tokenizationImplObs.get() ?? await waitForState(tokenizationImplObs);
+		const treeSitterTree = treeObs.get() ?? (await waitForState(treeObs));
+		const tokenizationImpl = tokenizationImplObs.get() ?? (await waitForState(tokenizationImplObs));
 		// TODO: injections
 		if (!treeSitterTree) {
 			return [];
@@ -395,7 +408,6 @@ class Snapper {
 		const themeTokens = await this._getTreeSitterThemesResult(result, languageId);
 		this._enrichResult(result, themeTokens);
 		return result;
-
 	}
 }
 
@@ -429,7 +441,6 @@ async function captureTokens(accessor: ServicesAccessor, resource: URI | undefin
 		return processResult;
 	}
 	return undefined;
-
 }
 
 CommandsRegistry.registerCommand('_workbench.captureSyntaxTokens', function (accessor: ServicesAccessor, resource: URI) {

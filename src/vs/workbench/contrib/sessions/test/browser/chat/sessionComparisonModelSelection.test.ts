@@ -24,7 +24,7 @@ suite('SessionComparisonModelSelection', () => {
 		getModelLabel: ((modelId: string) => string | undefined) | undefined = undefined,
 		reviewAvailable: IObservable<boolean> = constObservable(true),
 		showPickerHint: IObservable<boolean> = constObservable(false),
-		pending: IObservable<boolean> = constObservable(false),
+		pending: IObservable<boolean> = constObservable(false)
 	): SessionComparisonModelSelection {
 		return instantiationService.createInstance(SessionComparisonModelSelection, available, getModelLabel, reviewAvailable, showPickerHint, pending);
 	}
@@ -50,10 +50,13 @@ suite('SessionComparisonModelSelection', () => {
 		const recreated = createSelection();
 		hints.push(recreated.showPickerHint.get());
 		recreated.start();
-		assert.deepStrictEqual({ hints, setupAvailable: !!recreated.state.get() }, {
-			hints: [true, true, false, false, false, false, false],
-			setupAvailable: true,
-		});
+		assert.deepStrictEqual(
+			{ hints, setupAvailable: !!recreated.state.get() },
+			{
+				hints: [true, true, false, false, false, false, false],
+				setupAvailable: true
+			}
+		);
 	});
 
 	test('starting comparison retires the hint even while its setting is disabled', () => {
@@ -83,7 +86,13 @@ suite('SessionComparisonModelSelection', () => {
 		selection.start();
 		const actions = () => {
 			const state = selection.state.get();
-			return { selected: state?.selectedModelIds.length, canFinish: state?.canFinish, canGoNext: state?.canGoNext, hasNextStep: state?.hasNextStep, status: state?.status };
+			return {
+				selected: state?.selectedModelIds.length,
+				canFinish: state?.canFinish,
+				canGoNext: state?.canGoNext,
+				hasNextStep: state?.hasNextStep,
+				status: state?.status
+			};
 		};
 		const none = actions();
 		selection.select('model-0');
@@ -101,14 +110,17 @@ suite('SessionComparisonModelSelection', () => {
 		assert.throws(() => selection.finish(), /not ready/);
 		selection.select('model-10');
 		const deselected = actions();
-		assert.deepStrictEqual({ none, one, two, ten, eleven, deselected }, {
-			none: { selected: 0, canFinish: false, canGoNext: false, hasNextStep: true, status: undefined },
-			one: { selected: 1, canFinish: false, canGoNext: false, hasNextStep: true, status: { text: '1 selected' } },
-			two: { selected: 2, canFinish: true, canGoNext: true, hasNextStep: true, status: { text: '2 selected' } },
-			ten: { selected: 10, canFinish: true, canGoNext: true, hasNextStep: true, status: { text: '10 selected' } },
-			eleven: { selected: 11, canFinish: false, canGoNext: false, hasNextStep: true, status: { text: '11 selected · 10 max', warning: true } },
-			deselected: { selected: 10, canFinish: true, canGoNext: true, hasNextStep: true, status: { text: '10 selected' } },
-		});
+		assert.deepStrictEqual(
+			{ none, one, two, ten, eleven, deselected },
+			{
+				none: { selected: 0, canFinish: false, canGoNext: false, hasNextStep: true, status: undefined },
+				one: { selected: 1, canFinish: false, canGoNext: false, hasNextStep: true, status: { text: '1 selected' } },
+				two: { selected: 2, canFinish: true, canGoNext: true, hasNextStep: true, status: { text: '2 selected' } },
+				ten: { selected: 10, canFinish: true, canGoNext: true, hasNextStep: true, status: { text: '10 selected' } },
+				eleven: { selected: 11, canFinish: false, canGoNext: false, hasNextStep: true, status: { text: '11 selected · 10 max', warning: true } },
+				deselected: { selected: 10, canFinish: true, canGoNext: true, hasNextStep: true, status: { text: '10 selected' } }
+			}
+		);
 	});
 
 	test('comparison description explains the available workflow before opening setup', () => {
@@ -118,11 +130,14 @@ suite('SessionComparisonModelSelection', () => {
 		reviewAvailable.set(false, undefined);
 		const withoutReview = selection.description.get();
 		selection.start();
-		assert.deepStrictEqual({ withReview, withoutReview, setupDescription: selection.state.get()?.description }, {
-			withReview: 'Select two or more models to run one prompt in parallel. Compare results or have them judged and combined.',
-			withoutReview: 'Select two or more models to run one prompt in parallel and compare their responses side by side.',
-			setupDescription: withoutReview,
-		});
+		assert.deepStrictEqual(
+			{ withReview, withoutReview, setupDescription: selection.state.get()?.description },
+			{
+				withReview: 'Select two or more models to run one prompt in parallel. Compare results or have them judged and combined.',
+				withoutReview: 'Select two or more models to run one prompt in parallel and compare their responses side by side.',
+				setupDescription: withoutReview
+			}
+		);
 	});
 
 	test('comparison navigation labels describe the configuration step', () => {
@@ -137,17 +152,20 @@ suite('SessionComparisonModelSelection', () => {
 		selection.next();
 		const synthesizer = selection.state.get();
 
-		assert.deepStrictEqual({
-			attempts: { backLabel: attempts?.backLabel, nextLabel: attempts?.nextLabel },
-			judgeBeforeSelection: { backLabel: judgeBeforeSelection?.backLabel, nextLabel: judgeBeforeSelection?.nextLabel },
-			judge: { backLabel: judge?.backLabel, nextLabel: judge?.nextLabel },
-			synthesizer: { backLabel: synthesizer?.backLabel, nextLabel: synthesizer?.nextLabel },
-		}, {
-			attempts: { backLabel: 'Configure Judge', nextLabel: 'Configure Judge' },
-			judgeBeforeSelection: { backLabel: 'Configure Attempts', nextLabel: 'Configure Synthesis' },
-			judge: { backLabel: 'Configure Attempts', nextLabel: 'Configure Synthesis' },
-			synthesizer: { backLabel: 'Configure Judge', nextLabel: 'Configure Synthesis' },
-		});
+		assert.deepStrictEqual(
+			{
+				attempts: { backLabel: attempts?.backLabel, nextLabel: attempts?.nextLabel },
+				judgeBeforeSelection: { backLabel: judgeBeforeSelection?.backLabel, nextLabel: judgeBeforeSelection?.nextLabel },
+				judge: { backLabel: judge?.backLabel, nextLabel: judge?.nextLabel },
+				synthesizer: { backLabel: synthesizer?.backLabel, nextLabel: synthesizer?.nextLabel }
+			},
+			{
+				attempts: { backLabel: 'Configure Judge', nextLabel: 'Configure Judge' },
+				judgeBeforeSelection: { backLabel: 'Configure Attempts', nextLabel: 'Configure Synthesis' },
+				judge: { backLabel: 'Configure Attempts', nextLabel: 'Configure Synthesis' },
+				synthesizer: { backLabel: 'Configure Judge', nextLabel: 'Configure Synthesis' }
+			}
+		);
 	});
 
 	test('multiple models run once each, up to ten', () => {
@@ -157,7 +175,10 @@ suite('SessionComparisonModelSelection', () => {
 			selection.select(`model-${index}`);
 		}
 		selection.finish();
-		assert.deepStrictEqual(selection.attemptModelIds.get(), Array.from({ length: 10 }, (_, index) => `model-${index}`));
+		assert.deepStrictEqual(
+			selection.attemptModelIds.get(),
+			Array.from({ length: 10 }, (_, index) => `model-${index}`)
+		);
 	});
 
 	test('folderless comparisons finish after Attempts without offering review steps', () => {
@@ -167,17 +188,24 @@ suite('SessionComparisonModelSelection', () => {
 		const state = selection.state.get();
 		assert.throws(() => selection.next(), /not ready/);
 		selection.finish();
-		assert.deepStrictEqual({
-			canFinish: state?.canFinish,
-			canGoNext: state?.canGoNext,
-			hasNextStep: state?.hasNextStep,
-			attempts: selection.attemptModelIds.get(),
-			judge: selection.judgeModelId.get(),
-			synthesizer: selection.synthesizerModelId.get(),
-		}, {
-			canFinish: true, canGoNext: false, hasNextStep: false,
-			attempts: ['first', 'second'], judge: undefined, synthesizer: undefined,
-		});
+		assert.deepStrictEqual(
+			{
+				canFinish: state?.canFinish,
+				canGoNext: state?.canGoNext,
+				hasNextStep: state?.hasNextStep,
+				attempts: selection.attemptModelIds.get(),
+				judge: selection.judgeModelId.get(),
+				synthesizer: selection.synthesizerModelId.get()
+			},
+			{
+				canFinish: true,
+				canGoNext: false,
+				hasNextStep: false,
+				attempts: ['first', 'second'],
+				judge: undefined,
+				synthesizer: undefined
+			}
+		);
 	});
 
 	test('a selected model can add variant attempts at other configurations, counted toward Done/Next and run alongside the default attempt', () => {
@@ -189,19 +217,26 @@ suite('SessionComparisonModelSelection', () => {
 		assert.deepStrictEqual({ canFinish: selection.state.get()?.canFinish, variants: selection.getVariants('gpt-5.5') }, { canFinish: false, variants: [] });
 
 		selection.addVariant('gpt-5.5', { effort: 'max' }, 'Max');
-		const withOneVariant = { canFinish: selection.state.get()?.canFinish, status: selection.state.get()?.status, variants: selection.getVariants('gpt-5.5') };
+		const withOneVariant = {
+			canFinish: selection.state.get()?.canFinish,
+			status: selection.state.get()?.status,
+			variants: selection.getVariants('gpt-5.5')
+		};
 		selection.finish();
-		assert.deepStrictEqual({
-			withOneVariant,
-			attempts: selection.attempts.get(),
-			attemptModelIds: selection.attemptModelIds.get(),
-			summary: selection.summary.get(),
-		}, {
-			withOneVariant: { canFinish: true, status: { text: '2 selected' }, variants: [{ configuration: { effort: 'max' }, label: 'Max' }] },
-			attempts: [{ modelId: 'gpt-5.5' }, { modelId: 'gpt-5.5', configuration: { effort: 'max' }, variantLabel: 'Max' }],
-			attemptModelIds: ['gpt-5.5', 'gpt-5.5'],
-			summary: '2 Attempts',
-		});
+		assert.deepStrictEqual(
+			{
+				withOneVariant,
+				attempts: selection.attempts.get(),
+				attemptModelIds: selection.attemptModelIds.get(),
+				summary: selection.summary.get()
+			},
+			{
+				withOneVariant: { canFinish: true, status: { text: '2 selected' }, variants: [{ configuration: { effort: 'max' }, label: 'Max' }] },
+				attempts: [{ modelId: 'gpt-5.5' }, { modelId: 'gpt-5.5', configuration: { effort: 'max' }, variantLabel: 'Max' }],
+				attemptModelIds: ['gpt-5.5', 'gpt-5.5'],
+				summary: '2 Attempts'
+			}
+		);
 
 		// Deselecting the model discards its queued variants; reselecting starts fresh.
 		selection.start();
@@ -228,36 +263,36 @@ suite('SessionComparisonModelSelection', () => {
 		selection.addVariant('gpt-5.5', { effort: 'high' }, 'High duplicate', { effort: 'low' });
 		const beforeBaseChange = {
 			variants: selection.getVariants('gpt-5.5'),
-			canFinish: selection.state.get()?.canFinish,
+			canFinish: selection.state.get()?.canFinish
 		};
 
 		selection.reconcileVariants('gpt-5.5', { effort: 'high' });
 		const afterBaseChange = {
 			variants: selection.getVariants('gpt-5.5'),
-			canFinish: selection.state.get()?.canFinish,
+			canFinish: selection.state.get()?.canFinish
 		};
 		assert.throws(() => selection.finish(), /not ready/);
 
 		selection.addVariant('gpt-5.5', { effort: 'max' }, 'Max', { effort: 'high' });
 		selection.finish();
-		assert.deepStrictEqual({
-			beforeBaseChange,
-			afterBaseChange,
-			attempts: selection.attempts.get(),
-		}, {
-			beforeBaseChange: {
-				variants: [{ configuration: { effort: 'high' }, label: 'High' }],
-				canFinish: true,
+		assert.deepStrictEqual(
+			{
+				beforeBaseChange,
+				afterBaseChange,
+				attempts: selection.attempts.get()
 			},
-			afterBaseChange: {
-				variants: [],
-				canFinish: false,
-			},
-			attempts: [
-				{ modelId: 'gpt-5.5' },
-				{ modelId: 'gpt-5.5', configuration: { effort: 'max' }, variantLabel: 'Max' },
-			],
-		});
+			{
+				beforeBaseChange: {
+					variants: [{ configuration: { effort: 'high' }, label: 'High' }],
+					canFinish: true
+				},
+				afterBaseChange: {
+					variants: [],
+					canFinish: false
+				},
+				attempts: [{ modelId: 'gpt-5.5' }, { modelId: 'gpt-5.5', configuration: { effort: 'max' }, variantLabel: 'Max' }]
+			}
+		);
 	});
 
 	test('persisted base changes reconcile committed variants even when editing is cancelled', () => {
@@ -272,25 +307,31 @@ suite('SessionComparisonModelSelection', () => {
 		const during = {
 			configured: selection.configured.get(),
 			canFinish: selection.state.get()?.canFinish,
-			variants: selection.getVariants('gpt-5.5'),
+			variants: selection.getVariants('gpt-5.5')
 		};
 		selection.cancel();
 
-		assert.deepStrictEqual({
-			during,
-			configured: selection.configured.get(),
-			attempts: selection.attempts.get(),
-			summary: selection.summary.get(),
-		}, {
-			during: { configured: false, canFinish: false, variants: [] },
-			configured: false,
-			attempts: [],
-			summary: undefined,
-		});
+		assert.deepStrictEqual(
+			{
+				during,
+				configured: selection.configured.get(),
+				attempts: selection.attempts.get(),
+				summary: selection.summary.get()
+			},
+			{
+				during: { configured: false, canFinish: false, variants: [] },
+				configured: false,
+				attempts: [],
+				summary: undefined
+			}
+		);
 	});
 
 	test('the composer summary names the attempt models, falling back to a count when a label is missing', () => {
-		const labels = new Map([['model-a', 'Claude Haiku 4.5'], ['model-b', 'GPT-5.4 mini']]);
+		const labels = new Map([
+			['model-a', 'Claude Haiku 4.5'],
+			['model-b', 'GPT-5.4 mini']
+		]);
 		const named = store.add(createModelSelection(constObservable(true), modelId => labels.get(modelId)));
 		named.start();
 		selectAttempts(named, 'model-a', 'model-b');
@@ -316,8 +357,11 @@ suite('SessionComparisonModelSelection', () => {
 		selectAttempts(selection, 'one', 'two');
 		selection.finish();
 		const attemptsOnly = {
-			state: selection.state.get(), summary: selection.summary.get(), configured: selection.configured.get(),
-			judge: selection.judgeModelId.get(), synthesizer: selection.synthesizerModelId.get(),
+			state: selection.state.get(),
+			summary: selection.summary.get(),
+			configured: selection.configured.get(),
+			judge: selection.judgeModelId.get(),
+			synthesizer: selection.synthesizerModelId.get()
 		};
 		selection.start();
 		selection.next();
@@ -325,15 +369,22 @@ suite('SessionComparisonModelSelection', () => {
 		selection.select('judge');
 		const judgeWithChoice = { canFinish: selection.state.get()?.canFinish, canGoNext: selection.state.get()?.canGoNext };
 		selection.finish();
-		assert.deepStrictEqual({
-			attemptsOnly, judgeWithoutChoice, judgeWithChoice,
-			judge: selection.judgeModelId.get(), synthesizer: selection.synthesizerModelId.get(),
-		}, {
-			attemptsOnly: { state: undefined, summary: '2 Attempts', configured: true, judge: undefined, synthesizer: undefined },
-			judgeWithoutChoice: { canFinish: true, canGoNext: false },
-			judgeWithChoice: { canFinish: true, canGoNext: true },
-			judge: 'judge', synthesizer: undefined,
-		});
+		assert.deepStrictEqual(
+			{
+				attemptsOnly,
+				judgeWithoutChoice,
+				judgeWithChoice,
+				judge: selection.judgeModelId.get(),
+				synthesizer: selection.synthesizerModelId.get()
+			},
+			{
+				attemptsOnly: { state: undefined, summary: '2 Attempts', configured: true, judge: undefined, synthesizer: undefined },
+				judgeWithoutChoice: { canFinish: true, canGoNext: false },
+				judgeWithChoice: { canFinish: true, canGoNext: true },
+				judge: 'judge',
+				synthesizer: undefined
+			}
+		);
 	});
 
 	test('Judge and Synthesizer selections survive back navigation', () => {
@@ -349,12 +400,15 @@ suite('SessionComparisonModelSelection', () => {
 		selection.next();
 		selection.next();
 		selection.finish();
-		assert.deepStrictEqual({
-			models: selection.attemptModelIds.get(),
-			judge: selection.judgeModelId.get(),
-			synthesizer: selection.synthesizerModelId.get(),
-			configured: selection.configured.get(),
-		}, { models: ['one', 'two'], judge: 'judge', synthesizer: 'synthesizer', configured: true });
+		assert.deepStrictEqual(
+			{
+				models: selection.attemptModelIds.get(),
+				judge: selection.judgeModelId.get(),
+				synthesizer: selection.synthesizerModelId.get(),
+				configured: selection.configured.get()
+			},
+			{ models: ['one', 'two'], judge: 'judge', synthesizer: 'synthesizer', configured: true }
+		);
 	});
 
 	test('Synthesizer can be skipped, and removing Judge clears Synthesizer', () => {
@@ -374,10 +428,15 @@ suite('SessionComparisonModelSelection', () => {
 		selection.select('judge');
 		const canFinish = selection.state.get()?.canFinish;
 		selection.finish();
-		assert.deepStrictEqual({
-			withoutSynthesizer, judge: selection.judgeModelId.get(),
-			synthesizer: selection.synthesizerModelId.get(), canFinish,
-		}, { withoutSynthesizer: undefined, judge: undefined, synthesizer: undefined, canFinish: true });
+		assert.deepStrictEqual(
+			{
+				withoutSynthesizer,
+				judge: selection.judgeModelId.get(),
+				synthesizer: selection.synthesizerModelId.get(),
+				canFinish
+			},
+			{ withoutSynthesizer: undefined, judge: undefined, synthesizer: undefined, canFinish: true }
+		);
 	});
 
 	test('unavailable committed models return the composer to single-model sending', () => {
@@ -390,9 +449,14 @@ suite('SessionComparisonModelSelection', () => {
 		selection.retainModels(new Set(['two']));
 		const retained = { attempts: selection.attemptModelIds.get(), configured: selection.configured.get(), page: selection.state.get()?.title };
 		available.set(false, undefined);
-		assert.deepStrictEqual({ retained, enabled: selection.enabled.get(), state: selection.state.get() }, {
-			retained: { attempts: [], configured: false, page: undefined }, enabled: false, state: undefined,
-		});
+		assert.deepStrictEqual(
+			{ retained, enabled: selection.enabled.get(), state: selection.state.get() },
+			{
+				retained: { attempts: [], configured: false, page: undefined },
+				enabled: false,
+				state: undefined
+			}
+		);
 	});
 
 	test('preserves comparison selections while draft configuration resolves', () => {
@@ -410,15 +474,26 @@ suite('SessionComparisonModelSelection', () => {
 		resolving.set(true, undefined);
 		const during = { enabled: selection.enabled.get(), configured: selection.configured.get(), available: selection.available.get() };
 		resolving.set(false, undefined);
-		assert.deepStrictEqual({
-			during,
-			enabled: selection.enabled.get(), configured: selection.configured.get(), available: selection.available.get(),
-			attempts: selection.attemptModelIds.get(), judge: selection.judgeModelId.get(), synthesizer: selection.synthesizerModelId.get(),
-		}, {
-			during: { enabled: true, configured: true, available: false },
-			enabled: true, configured: true, available: true,
-			attempts: ['one', 'two', 'three'], judge: 'judge', synthesizer: 'synthesizer',
-		});
+		assert.deepStrictEqual(
+			{
+				during,
+				enabled: selection.enabled.get(),
+				configured: selection.configured.get(),
+				available: selection.available.get(),
+				attempts: selection.attemptModelIds.get(),
+				judge: selection.judgeModelId.get(),
+				synthesizer: selection.synthesizerModelId.get()
+			},
+			{
+				during: { enabled: true, configured: true, available: false },
+				enabled: true,
+				configured: true,
+				available: true,
+				attempts: ['one', 'two', 'three'],
+				judge: 'judge',
+				synthesizer: 'synthesizer'
+			}
+		);
 	});
 
 	test('suspends committed comparisons in unsupported workspaces and restores all choices when available again', () => {
@@ -438,16 +513,19 @@ suite('SessionComparisonModelSelection', () => {
 			summary: selection.summary.get(),
 			attempts: selection.attempts.get(),
 			judge: selection.judgeModelId.get(),
-			synthesizer: selection.synthesizerModelId.get(),
+			synthesizer: selection.synthesizerModelId.get()
 		});
 		const before = snapshot();
 		available.set(false, undefined);
 		const suspended = snapshot();
 		available.set(true, undefined);
-		assert.deepStrictEqual({ suspended, restored: snapshot() }, {
-			suspended: { ...before, enabled: false, summary: undefined },
-			restored: before,
-		});
+		assert.deepStrictEqual(
+			{ suspended, restored: snapshot() },
+			{
+				suspended: { ...before, enabled: false, summary: undefined },
+				restored: before
+			}
+		);
 	});
 
 	test('unavailable review preserves choices without using or pruning them', () => {
@@ -468,17 +546,21 @@ suite('SessionComparisonModelSelection', () => {
 		const withoutReview = {
 			attempts: selection.attemptModelIds.get(),
 			judge: selection.judgeModelId.get(),
-			synthesizer: selection.synthesizerModelId.get(),
+			synthesizer: selection.synthesizerModelId.get()
 		};
 		reviewAvailable.set(true, undefined);
-		assert.deepStrictEqual({
-			withoutReview,
-			judge: selection.judgeModelId.get(),
-			synthesizer: selection.synthesizerModelId.get(),
-		}, {
-			withoutReview: { attempts: ['one', 'two'], judge: undefined, synthesizer: undefined },
-			judge: 'judge', synthesizer: 'synthesizer',
-		});
+		assert.deepStrictEqual(
+			{
+				withoutReview,
+				judge: selection.judgeModelId.get(),
+				synthesizer: selection.synthesizerModelId.get()
+			},
+			{
+				withoutReview: { attempts: ['one', 'two'], judge: undefined, synthesizer: undefined },
+				judge: 'judge',
+				synthesizer: 'synthesizer'
+			}
+		);
 	});
 
 	for (const configured of [false, true]) {
@@ -498,21 +580,26 @@ suite('SessionComparisonModelSelection', () => {
 			assert.throws(() => selection.start(), /not available/);
 			const unavailableState = selection.state.get();
 			available.set(true, undefined);
-			assert.deepStrictEqual({
-				unavailableState,
-				enabled: selection.enabled.get(),
-				configured: selection.configured.get(),
-				attempts: selection.attemptModelIds.get(),
-				judge: selection.judgeModelId.get(),
-				synthesizer: selection.synthesizerModelId.get(),
-				selected: selection.state.get()?.selectedModelIds,
-			}, {
-				unavailableState: undefined,
-				enabled: configured, configured, attempts: configured ? ['one', 'two'] : [],
-				judge: configured ? 'judge' : undefined,
-				synthesizer: configured ? 'synthesizer' : undefined,
-				selected: configured ? undefined : ['synthesizer'],
-			});
+			assert.deepStrictEqual(
+				{
+					unavailableState,
+					enabled: selection.enabled.get(),
+					configured: selection.configured.get(),
+					attempts: selection.attemptModelIds.get(),
+					judge: selection.judgeModelId.get(),
+					synthesizer: selection.synthesizerModelId.get(),
+					selected: selection.state.get()?.selectedModelIds
+				},
+				{
+					unavailableState: undefined,
+					enabled: configured,
+					configured,
+					attempts: configured ? ['one', 'two'] : [],
+					judge: configured ? 'judge' : undefined,
+					synthesizer: configured ? 'synthesizer' : undefined,
+					selected: configured ? undefined : ['synthesizer']
+				}
+			);
 		});
 	}
 
@@ -526,11 +613,15 @@ suite('SessionComparisonModelSelection', () => {
 		selection.cancel();
 		const closed = selection.state.get();
 		selection.start();
-		assert.deepStrictEqual({
-			during, closed,
-			reopened: selection.state.get()?.selectedModelIds,
-			configured: selection.configured.get(),
-		}, { during: { enabled: false, summary: undefined, attempts: [] }, closed: undefined, reopened: [], configured: false });
+		assert.deepStrictEqual(
+			{
+				during,
+				closed,
+				reopened: selection.state.get()?.selectedModelIds,
+				configured: selection.configured.get()
+			},
+			{ during: { enabled: false, summary: undefined, attempts: [] }, closed: undefined, reopened: [], configured: false }
+		);
 	});
 
 	test('editing a comparison preserves committed choices until Done and cancellation restores them', () => {
@@ -548,8 +639,11 @@ suite('SessionComparisonModelSelection', () => {
 		selection.next();
 		selection.select('judge');
 		const during = {
-			configured: selection.configured.get(), attempts: selection.attemptModelIds.get(),
-			judge: selection.judgeModelId.get(), synthesizer: selection.synthesizerModelId.get(), summary: selection.summary.get(),
+			configured: selection.configured.get(),
+			attempts: selection.attemptModelIds.get(),
+			judge: selection.judgeModelId.get(),
+			synthesizer: selection.synthesizerModelId.get(),
+			summary: selection.summary.get()
 		};
 		selection.cancel();
 		selection.start();
@@ -559,14 +653,22 @@ suite('SessionComparisonModelSelection', () => {
 		selection.next();
 		selection.next();
 		selection.finish();
-		assert.deepStrictEqual({
-			during, reopened,
-			attempts: selection.attemptModelIds.get(), summary: selection.summary.get(), state: selection.state.get(),
-		}, {
-			during: { configured: true, attempts: ['one', 'two'], judge: 'judge', synthesizer: 'synthesizer', summary: '2 Attempts' },
-			reopened: ['one', 'two'],
-			attempts: ['one', 'two', 'three'], summary: '3 Attempts', state: undefined,
-		});
+		assert.deepStrictEqual(
+			{
+				during,
+				reopened,
+				attempts: selection.attemptModelIds.get(),
+				summary: selection.summary.get(),
+				state: selection.state.get()
+			},
+			{
+				during: { configured: true, attempts: ['one', 'two'], judge: 'judge', synthesizer: 'synthesizer', summary: '2 Attempts' },
+				reopened: ['one', 'two'],
+				attempts: ['one', 'two', 'three'],
+				summary: '3 Attempts',
+				state: undefined
+			}
+		);
 	});
 
 	test('reset clears both committed and working selections', () => {
@@ -576,8 +678,14 @@ suite('SessionComparisonModelSelection', () => {
 		selection.finish();
 		selection.start();
 		selection.reset();
-		assert.deepStrictEqual({
-			enabled: selection.enabled.get(), summary: selection.summary.get(), state: selection.state.get(), attempts: selection.attemptModelIds.get(),
-		}, { enabled: false, summary: undefined, state: undefined, attempts: [] });
+		assert.deepStrictEqual(
+			{
+				enabled: selection.enabled.get(),
+				summary: selection.summary.get(),
+				state: selection.state.get(),
+				attempts: selection.attemptModelIds.get()
+			},
+			{ enabled: false, summary: undefined, state: undefined, attempts: [] }
+		);
 	});
 });

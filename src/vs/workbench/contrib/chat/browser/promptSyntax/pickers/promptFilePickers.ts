@@ -7,7 +7,13 @@ import { localize } from '../../../../../../nls.js';
 import { URI } from '../../../../../../base/common/uri.js';
 import { Codicon } from '../../../../../../base/common/codicons.js';
 import { ThemeIcon } from '../../../../../../base/common/themables.js';
-import { AgentInstructionFileType, IExtensionPromptPath, IPromptPath, IPromptsService, PromptsStorage } from '../../../common/promptSyntax/service/promptsService.js';
+import {
+	AgentInstructionFileType,
+	IExtensionPromptPath,
+	IPromptPath,
+	IPromptsService,
+	PromptsStorage
+} from '../../../common/promptSyntax/service/promptsService.js';
 import { basename, dirname, extUri, joinPath } from '../../../../../../base/common/resources.js';
 import { DisposableStore } from '../../../../../../base/common/lifecycle.js';
 import { IFileService } from '../../../../../../platform/files/common/files.js';
@@ -17,8 +23,22 @@ import { ICommandService } from '../../../../../../platform/commands/common/comm
 import { getCleanPromptName, getSkillFolderName } from '../../../common/promptSyntax/config/promptFileLocations.js';
 import { getDocumentationUrl, PromptsType } from '../../../common/promptSyntax/promptTypes.js';
 import { NEW_PROMPT_COMMAND_ID, NEW_INSTRUCTIONS_COMMAND_ID, NEW_AGENT_COMMAND_ID, NEW_SKILL_COMMAND_ID } from '../newPromptFileActions.js';
-import { GENERATE_AGENT_INSTRUCTIONS_COMMAND_ID, GENERATE_ON_DEMAND_INSTRUCTIONS_COMMAND_ID, GENERATE_PROMPT_COMMAND_ID, GENERATE_SKILL_COMMAND_ID, GENERATE_AGENT_COMMAND_ID } from '../../actions/chatActions.js';
-import { IKeyMods, IQuickInputButton, IQuickInputService, IQuickPick, IQuickPickItem, IQuickPickItemButtonEvent, IQuickPickSeparator } from '../../../../../../platform/quickinput/common/quickInput.js';
+import {
+	GENERATE_AGENT_INSTRUCTIONS_COMMAND_ID,
+	GENERATE_ON_DEMAND_INSTRUCTIONS_COMMAND_ID,
+	GENERATE_PROMPT_COMMAND_ID,
+	GENERATE_SKILL_COMMAND_ID,
+	GENERATE_AGENT_COMMAND_ID
+} from '../../actions/chatActions.js';
+import {
+	IKeyMods,
+	IQuickInputButton,
+	IQuickInputService,
+	IQuickPick,
+	IQuickPickItem,
+	IQuickPickItemButtonEvent,
+	IQuickPickSeparator
+} from '../../../../../../platform/quickinput/common/quickInput.js';
 import { askForPromptFileName } from './askForPromptName.js';
 import { IInstantiationService } from '../../../../../../platform/instantiation/common/instantiation.js';
 import { CancellationToken, CancellationTokenSource } from '../../../../../../base/common/cancellation.js';
@@ -33,7 +53,6 @@ import { assertNever } from '../../../../../../base/common/assert.js';
  * Options for the {@link askToSelectInstructions} function.
  */
 export interface ISelectOptions {
-
 	/**
 	 * The text shows as placeholder in the selection dialog.
 	 */
@@ -78,31 +97,31 @@ function newHelpButton(type: PromptsType): IQuickInputButton & { helpURI: URI } 
 	switch (type) {
 		case PromptsType.prompt:
 			return {
-				tooltip: localize('help.prompt', "Show help on prompt files"),
+				tooltip: localize('help.prompt', 'Show help on prompt files'),
 				helpURI,
 				iconClass
 			};
 		case PromptsType.instructions:
 			return {
-				tooltip: localize('help.instructions', "Show help on instruction files"),
+				tooltip: localize('help.instructions', 'Show help on instruction files'),
 				helpURI,
 				iconClass
 			};
 		case PromptsType.agent:
 			return {
-				tooltip: localize('help.agent', "Show help on custom agent files"),
+				tooltip: localize('help.agent', 'Show help on custom agent files'),
 				helpURI,
 				iconClass
 			};
 		case PromptsType.skill:
 			return {
-				tooltip: localize('help.skill', "Show help on skill files"),
+				tooltip: localize('help.skill', 'Show help on skill files'),
 				helpURI,
 				iconClass
 			};
 		case PromptsType.hook:
 			return {
-				tooltip: localize('help.hook', "Show help on hook files"),
+				tooltip: localize('help.hook', 'Show help on hook files'),
 				helpURI,
 				iconClass
 			};
@@ -114,7 +133,6 @@ function isHelpButton(button: IQuickInputButton): button is IQuickInputButton & 
 }
 
 interface IPromptPickerQuickPickItem extends IQuickPickItem {
-
 	type: 'item';
 
 	/**
@@ -146,14 +164,11 @@ type IPromptQuickPick = IQuickPick<IPromptPickerQuickPickItem, { useSeparators: 
  */
 const NEW_PROMPT_FILE_OPTION: IPromptPickerQuickPickItem = {
 	type: 'item',
-	label: `$(plus) ${localize(
-		'commands.new-promptfile.select-dialog.label',
-		'New prompt file...'
-	)}`,
+	label: `$(plus) ${localize('commands.new-promptfile.select-dialog.label', 'New prompt file...')}`,
 	pickable: false,
 	alwaysShow: true,
 	buttons: [newHelpButton(PromptsType.prompt)],
-	commandId: NEW_PROMPT_COMMAND_ID,
+	commandId: NEW_PROMPT_COMMAND_ID
 };
 
 /**
@@ -161,14 +176,11 @@ const NEW_PROMPT_FILE_OPTION: IPromptPickerQuickPickItem = {
  */
 const NEW_INSTRUCTIONS_FILE_OPTION: IPromptPickerQuickPickItem = {
 	type: 'item',
-	label: `$(plus) ${localize(
-		'commands.new-instructionsfile.select-dialog.label',
-		'New instruction file...',
-	)}`,
+	label: `$(plus) ${localize('commands.new-instructionsfile.select-dialog.label', 'New instruction file...')}`,
 	pickable: false,
 	alwaysShow: true,
 	buttons: [newHelpButton(PromptsType.instructions)],
-	commandId: NEW_INSTRUCTIONS_COMMAND_ID,
+	commandId: NEW_INSTRUCTIONS_COMMAND_ID
 };
 
 /**
@@ -176,14 +188,11 @@ const NEW_INSTRUCTIONS_FILE_OPTION: IPromptPickerQuickPickItem = {
  */
 const GENERATE_AGENT_INSTRUCTIONS_OPTION: IPromptPickerQuickPickItem = {
 	type: 'item',
-	label: `$(sparkle) ${localize(
-		'commands.generate-agent-instructions.select-dialog.label',
-		'Generate agent instructions...',
-	)}`,
+	label: `$(sparkle) ${localize('commands.generate-agent-instructions.select-dialog.label', 'Generate agent instructions...')}`,
 	pickable: false,
 	alwaysShow: true,
 	buttons: [newHelpButton(PromptsType.instructions)],
-	commandId: GENERATE_AGENT_INSTRUCTIONS_COMMAND_ID,
+	commandId: GENERATE_AGENT_INSTRUCTIONS_COMMAND_ID
 };
 
 /**
@@ -191,14 +200,11 @@ const GENERATE_AGENT_INSTRUCTIONS_OPTION: IPromptPickerQuickPickItem = {
  */
 const GENERATE_ON_DEMAND_INSTRUCTIONS_OPTION: IPromptPickerQuickPickItem = {
 	type: 'item',
-	label: `$(sparkle) ${localize(
-		'commands.generate-on-demand-instructions.select-dialog.label',
-		'Generate on-demand instructions...',
-	)}`,
+	label: `$(sparkle) ${localize('commands.generate-on-demand-instructions.select-dialog.label', 'Generate on-demand instructions...')}`,
 	pickable: false,
 	alwaysShow: true,
 	buttons: [newHelpButton(PromptsType.instructions)],
-	commandId: GENERATE_ON_DEMAND_INSTRUCTIONS_COMMAND_ID,
+	commandId: GENERATE_ON_DEMAND_INSTRUCTIONS_COMMAND_ID
 };
 
 /**
@@ -206,14 +212,11 @@ const GENERATE_ON_DEMAND_INSTRUCTIONS_OPTION: IPromptPickerQuickPickItem = {
  */
 const NEW_AGENT_FILE_OPTION: IPromptPickerQuickPickItem = {
 	type: 'item',
-	label: `$(plus) ${localize(
-		'commands.new-agentfile.select-dialog.label',
-		'Create new custom agent...',
-	)}`,
+	label: `$(plus) ${localize('commands.new-agentfile.select-dialog.label', 'Create new custom agent...')}`,
 	pickable: false,
 	alwaysShow: true,
 	buttons: [newHelpButton(PromptsType.agent)],
-	commandId: NEW_AGENT_COMMAND_ID,
+	commandId: NEW_AGENT_COMMAND_ID
 };
 
 /**
@@ -221,14 +224,11 @@ const NEW_AGENT_FILE_OPTION: IPromptPickerQuickPickItem = {
  */
 const NEW_SKILL_FILE_OPTION: IPromptPickerQuickPickItem = {
 	type: 'item',
-	label: `$(plus) ${localize(
-		'commands.new-skill.select-dialog.label',
-		'New skill...',
-	)}`,
+	label: `$(plus) ${localize('commands.new-skill.select-dialog.label', 'New skill...')}`,
 	pickable: false,
 	alwaysShow: true,
 	buttons: [newHelpButton(PromptsType.skill)],
-	commandId: NEW_SKILL_COMMAND_ID,
+	commandId: NEW_SKILL_COMMAND_ID
 };
 
 /**
@@ -236,14 +236,11 @@ const NEW_SKILL_FILE_OPTION: IPromptPickerQuickPickItem = {
  */
 const GENERATE_PROMPT_OPTION: IPromptPickerQuickPickItem = {
 	type: 'item',
-	label: `$(sparkle) ${localize(
-		'commands.generate-prompt.select-dialog.label',
-		'Generate prompt...',
-	)}`,
+	label: `$(sparkle) ${localize('commands.generate-prompt.select-dialog.label', 'Generate prompt...')}`,
 	pickable: false,
 	alwaysShow: true,
 	buttons: [newHelpButton(PromptsType.prompt)],
-	commandId: GENERATE_PROMPT_COMMAND_ID,
+	commandId: GENERATE_PROMPT_COMMAND_ID
 };
 
 /**
@@ -251,14 +248,11 @@ const GENERATE_PROMPT_OPTION: IPromptPickerQuickPickItem = {
  */
 const GENERATE_SKILL_OPTION: IPromptPickerQuickPickItem = {
 	type: 'item',
-	label: `$(sparkle) ${localize(
-		'commands.generate-skill.select-dialog.label',
-		'Generate skill...',
-	)}`,
+	label: `$(sparkle) ${localize('commands.generate-skill.select-dialog.label', 'Generate skill...')}`,
 	pickable: false,
 	alwaysShow: true,
 	buttons: [newHelpButton(PromptsType.skill)],
-	commandId: GENERATE_SKILL_COMMAND_ID,
+	commandId: GENERATE_SKILL_COMMAND_ID
 };
 
 /**
@@ -266,68 +260,65 @@ const GENERATE_SKILL_OPTION: IPromptPickerQuickPickItem = {
  */
 const GENERATE_AGENT_OPTION: IPromptPickerQuickPickItem = {
 	type: 'item',
-	label: `$(sparkle) ${localize(
-		'commands.generate-agent.select-dialog.label',
-		'Generate agent...',
-	)}`,
+	label: `$(sparkle) ${localize('commands.generate-agent.select-dialog.label', 'Generate agent...')}`,
 	pickable: false,
 	alwaysShow: true,
 	buttons: [newHelpButton(PromptsType.agent)],
-	commandId: GENERATE_AGENT_COMMAND_ID,
+	commandId: GENERATE_AGENT_COMMAND_ID
 };
 
 /**
  * Button that opens a prompt file in the editor.
  */
 const EDIT_BUTTON: IQuickInputButton = {
-	tooltip: localize('open', "Open in Editor"),
-	iconClass: ThemeIcon.asClassName(Codicon.fileCode),
+	tooltip: localize('open', 'Open in Editor'),
+	iconClass: ThemeIcon.asClassName(Codicon.fileCode)
 };
 
 /**
  * Button that deletes a prompt file.
  */
 const DELETE_BUTTON: IQuickInputButton = {
-	tooltip: localize('delete', "Delete"),
-	iconClass: ThemeIcon.asClassName(Codicon.trash),
+	tooltip: localize('delete', 'Delete'),
+	iconClass: ThemeIcon.asClassName(Codicon.trash)
 };
 
 /**
  * Button that renames a prompt file.
  */
 const RENAME_BUTTON: IQuickInputButton = {
-	tooltip: localize('rename', "Move and/or Rename"),
-	iconClass: ThemeIcon.asClassName(Codicon.replace),
+	tooltip: localize('rename', 'Move and/or Rename'),
+	iconClass: ThemeIcon.asClassName(Codicon.replace)
 };
 
 /**
  * Button that copies a prompt file.
  */
 const COPY_BUTTON: IQuickInputButton = {
-	tooltip: localize('makeACopy', "Make a Copy"),
-	iconClass: ThemeIcon.asClassName(Codicon.copy),
+	tooltip: localize('makeACopy', 'Make a Copy'),
+	iconClass: ThemeIcon.asClassName(Codicon.copy)
 };
 
 /**
  * Button that sets a prompt file to be visible.
  */
 const MAKE_VISIBLE_BUTTON: IQuickInputButton = {
-	tooltip: localize('makeVisible', "Hidden from chat view agent picker. Click to show."),
+	tooltip: localize('makeVisible', 'Hidden from chat view agent picker. Click to show.'),
 	iconClass: ThemeIcon.asClassName(Codicon.eyeClosed),
-	alwaysVisible: true,
+	alwaysVisible: true
 };
 
 /**
  * Button that sets a prompt file to be invisible.
  */
 const MAKE_INVISIBLE_BUTTON: IQuickInputButton = {
-	tooltip: localize('makeInvisible', "Shown in chat view agent picker. Click to hide."),
-	iconClass: ThemeIcon.asClassName(Codicon.eye),
+	tooltip: localize('makeInvisible', 'Shown in chat view agent picker. Click to hide.'),
+	iconClass: ThemeIcon.asClassName(Codicon.eye)
 };
 
 const RUN_IN_CHAT_BUTTON: IQuickInputButton = {
-	tooltip: localize('runInChat', "Run in Chat View"),
-	iconClass: ThemeIcon.asClassName(Codicon.play),
+	tooltip: localize('runInChat', 'Run in Chat View'),
+	iconClass: ThemeIcon.asClassName(Codicon.play)
 };
 
 export class PromptFilePickers {
@@ -340,9 +331,8 @@ export class PromptFilePickers {
 		@IInstantiationService private readonly _instaService: IInstantiationService,
 		@IPromptsService private readonly _promptsService: IPromptsService,
 		@ILabelService private readonly _labelService: ILabelService,
-		@IProductService private readonly _productService: IProductService,
-	) {
-	}
+		@IProductService private readonly _productService: IProductService
+	) {}
 
 	/**
 	 * Shows the prompt file selection dialog to the user that allows to run a prompt file(s).
@@ -351,7 +341,6 @@ export class PromptFilePickers {
 	 * the resource pre-selected in the prompts list.
 	 */
 	async selectPromptFile(options: ISelectOptions): Promise<ISelectPromptResult | undefined> {
-
 		const cts = new CancellationTokenSource();
 		const quickPick: IPromptQuickPick = this._quickInputService.createQuickPick<IPromptPickerQuickPickItem>({ useSeparators: true });
 		quickPick.busy = true;
@@ -359,7 +348,9 @@ export class PromptFilePickers {
 
 		try {
 			const fileOptions = await this._createPromptPickItems(options, cts.token);
-			const activeItem = options.resource && fileOptions.find(f => f.type === 'item' && extUri.isEqual(f.promptFileUri, options.resource)) as IPromptPickerQuickPickItem | undefined;
+			const activeItem =
+				options.resource &&
+				(fileOptions.find(f => f.type === 'item' && extUri.isEqual(f.promptFileUri, options.resource)) as IPromptPickerQuickPickItem | undefined);
 			if (activeItem) {
 				quickPick.activeItems = [activeItem];
 			}
@@ -387,48 +378,53 @@ export class PromptFilePickers {
 			};
 
 			// handle the prompt `accept` event
-			disposables.add(quickPick.onDidAccept(async () => {
-				const { selectedItems } = quickPick;
-				const { keyMods } = quickPick;
+			disposables.add(
+				quickPick.onDidAccept(async () => {
+					const { selectedItems } = quickPick;
+					const { keyMods } = quickPick;
 
-				const selectedItem = selectedItems[0];
-				if (isPromptFileItem(selectedItem)) {
-					resolve({ promptFile: selectedItem.promptFileUri, keyMods: { ...keyMods } });
-					isResolved = true;
-				} else {
-					if (selectedItem.commandId) {
-						await this._commandService.executeCommand(selectedItem.commandId);
-						return;
+					const selectedItem = selectedItems[0];
+					if (isPromptFileItem(selectedItem)) {
+						resolve({ promptFile: selectedItem.promptFileUri, keyMods: { ...keyMods } });
+						isResolved = true;
+					} else {
+						if (selectedItem.commandId) {
+							await this._commandService.executeCommand(selectedItem.commandId);
+							return;
+						}
 					}
-				}
 
-				quickPick.hide();
-			}));
+					quickPick.hide();
+				})
+			);
 
 			// handle the `button click` event on a list item (edit, delete, etc.)
-			disposables.add(quickPick.onDidTriggerItemButton(async e => {
-				const shouldRefresh = await this._handleButtonClick(quickPick, e, options);
-				if (!isClosed && shouldRefresh) {
-					await refreshItems();
-				}
-			}));
-
-			disposables.add(quickPick.onDidHide(() => {
-				if (!quickPick.ignoreFocusOut) {
-					disposables.dispose();
-					isClosed = true;
-					if (!isResolved) {
-						resolve(undefined);
-						isResolved = true;
+			disposables.add(
+				quickPick.onDidTriggerItemButton(async e => {
+					const shouldRefresh = await this._handleButtonClick(quickPick, e, options);
+					if (!isClosed && shouldRefresh) {
+						await refreshItems();
 					}
-				}
-			}));
+				})
+			);
+
+			disposables.add(
+				quickPick.onDidHide(() => {
+					if (!quickPick.ignoreFocusOut) {
+						disposables.dispose();
+						isClosed = true;
+						if (!isResolved) {
+							resolve(undefined);
+							isResolved = true;
+						}
+					}
+				})
+			);
 
 			// finally, reveal the dialog
 			quickPick.show();
 		});
 	}
-
 
 	private async _createPromptPickItems(options: ISelectOptions, token: CancellationToken): Promise<(IPromptPickerQuickPickItem | IQuickPickSeparator)[]> {
 		const buttons: IQuickInputButton[] = [];
@@ -462,7 +458,7 @@ export class PromptFilePickers {
 
 		const locals = await this._promptsService.listPromptFilesForStorage(options.type, PromptsStorage.local, token);
 		if (locals.length) {
-			result.push({ type: 'separator', label: localize('separator.workspace', "Workspace") });
+			result.push({ type: 'separator', label: localize('separator.workspace', 'Workspace') });
 			result.push(...sortByLabel(await Promise.all(locals.map(l => this._createPromptPickItem(l, buttons, getVisibility(l), token)))));
 		}
 
@@ -484,8 +480,10 @@ export class PromptFilePickers {
 		}
 		if (agentInstructionFiles.length) {
 			const agentButtons = buttons.filter(b => b !== RENAME_BUTTON);
-			result.push({ type: 'separator', label: localize('separator.workspace-agent-instructions', "Agent Instructions") });
-			result.push(...sortByLabel(await Promise.all(agentInstructionFiles.map(l => this._createPromptPickItem(l, agentButtons, getVisibility(l), token)))));
+			result.push({ type: 'separator', label: localize('separator.workspace-agent-instructions', 'Agent Instructions') });
+			result.push(
+				...sortByLabel(await Promise.all(agentInstructionFiles.map(l => this._createPromptPickItem(l, agentButtons, getVisibility(l), token))))
+			);
 		}
 
 		const exts = (await this._promptsService.listPromptFilesForStorage(options.type, PromptsStorage.extension, token)).filter(isExtensionPromptPath);
@@ -518,7 +516,7 @@ export class PromptFilePickers {
 		}
 		const users = await this._promptsService.listPromptFilesForStorage(options.type, PromptsStorage.user, token);
 		if (users.length) {
-			result.push({ type: 'separator', label: localize('separator.user', "User Data") });
+			result.push({ type: 'separator', label: localize('separator.user', 'User Data') });
 			result.push(...sortByLabel(await Promise.all(users.map(u => this._createPromptPickItem(u, buttons, getVisibility(u), token)))));
 		}
 
@@ -529,7 +527,7 @@ export class PromptFilePickers {
 			if (options.optionCopy !== false) {
 				pluginButtons.push(COPY_BUTTON);
 			}
-			result.push({ type: 'separator', label: localize('separator.plugins', "Plugins") });
+			result.push({ type: 'separator', label: localize('separator.plugins', 'Plugins') });
 			result.push(...sortByLabel(await Promise.all(plugins.map(p => this._createPromptPickItem(p, pluginButtons, getVisibility(p), token)))));
 		}
 
@@ -538,12 +536,11 @@ export class PromptFilePickers {
 
 	private _getExtensionGroupLabel(extPath: IExtensionPromptPath): string {
 		if (isOrganizationPromptFile(extPath.uri, extPath.extension.identifier, this._productService)) {
-			return localize('separator.organization', "Organization");
+			return localize('separator.organization', 'Organization');
 		}
 
 		// By default, extension prompt files are grouped under "Extensions"
-		return localize('separator.extensions', "Extensions");
-
+		return localize('separator.extensions', 'Extensions');
 	}
 
 	private _getNewItems(type: PromptsType): IPromptPickerQuickPickItem[] {
@@ -561,9 +558,16 @@ export class PromptFilePickers {
 		}
 	}
 
-	private async _createPromptPickItem(promptFile: IPromptPath, buttons: IQuickInputButton[] | undefined, visibility: boolean | undefined, token: CancellationToken): Promise<IPromptPickerQuickPickItem> {
+	private async _createPromptPickItem(
+		promptFile: IPromptPath,
+		buttons: IQuickInputButton[] | undefined,
+		visibility: boolean | undefined,
+		token: CancellationToken
+	): Promise<IPromptPickerQuickPickItem> {
 		const parsedPromptFile = await this._promptsService.parseNew(promptFile.uri, token).catch(() => undefined);
-		let promptName = (parsedPromptFile?.header?.name ?? promptFile.name) || (promptFile.type === PromptsType.skill ? getSkillFolderName(promptFile.uri) : getCleanPromptName(promptFile.uri));
+		let promptName =
+			(parsedPromptFile?.header?.name ?? promptFile.name) ||
+			(promptFile.type === PromptsType.skill ? getSkillFolderName(promptFile.uri) : getCleanPromptName(promptFile.uri));
 		const promptDescription = parsedPromptFile?.header?.description ?? promptFile.description;
 
 		let tooltip: string | undefined;
@@ -590,8 +594,8 @@ export class PromptFilePickers {
 		let iconClass: string | undefined;
 		if (visibility === false) {
 			buttons = (buttons ?? []).concat(MAKE_VISIBLE_BUTTON);
-			promptName = localize('hiddenLabelInfo', "{0} (hidden)", promptName);
-			tooltip = localize('hiddenInAgentPicker', "Hidden from chat view agent picker");
+			promptName = localize('hiddenLabelInfo', '{0} (hidden)', promptName);
+			tooltip = localize('hiddenInAgentPicker', 'Hidden from chat view agent picker');
 		} else if (visibility === true) {
 			buttons = (buttons ?? []).concat(MAKE_INVISIBLE_BUTTON);
 		}
@@ -603,10 +607,9 @@ export class PromptFilePickers {
 			iconClass,
 			tooltip,
 			promptFileUri: promptFile.uri,
-			buttons,
+			buttons
 		} satisfies IPromptPickerQuickPickItem;
 	}
-
 
 	private async keepQuickPickOpen<T>(quickPick: IPromptQuickPick, work: () => Promise<T>): Promise<T> {
 		const previousIgnoreFocusOut = quickPick.ignoreFocusOut;
@@ -619,7 +622,11 @@ export class PromptFilePickers {
 		}
 	}
 
-	private async _handleButtonClick(quickPick: IPromptQuickPick, context: IQuickPickItemButtonEvent<IPromptPickerQuickPickItem>, options: ISelectOptions): Promise<boolean> {
+	private async _handleButtonClick(
+		quickPick: IPromptQuickPick,
+		context: IQuickPickItemButtonEvent<IPromptPickerQuickPickItem>,
+		options: ISelectOptions
+	): Promise<boolean> {
 		const { item, button } = context;
 		if (!isPromptFileItem(item)) {
 			if (isHelpButton(button)) {
@@ -631,9 +638,8 @@ export class PromptFilePickers {
 		const value = item.promptFileUri;
 
 		if (button === RUN_IN_CHAT_BUTTON) {
-			const commandId = quickPick.keyMods.ctrlCmd === true
-				? 'workbench.action.chat.run-in-new-chat.prompt.current'
-				: 'workbench.action.chat.run.prompt.current';
+			const commandId =
+				quickPick.keyMods.ctrlCmd === true ? 'workbench.action.chat.run-in-new-chat.prompt.current' : 'workbench.action.chat.run.prompt.current';
 			await this._commandService.executeCommand(commandId, value);
 			quickPick.hide();
 			return false;
@@ -676,13 +682,16 @@ export class PromptFilePickers {
 		if (button === DELETE_BUTTON) {
 			// don't close the main prompt selection dialog by the confirmation dialog
 			return await this.keepQuickPickOpen(quickPick, async () => {
-
 				const isSkill = options.type === PromptsType.skill;
 				// For skills, use the parent folder name as the display name
 				// since skills are structured as <skillname>/SKILL.md.
 				const filename = isSkill ? basename(dirname(value)) : item.label;
 				const message = isSkill
-					? localize('commands.prompts.use.select-dialog.delete-skill.confirm.message', "Are you sure you want to delete skill '{0}' and its folder?", filename)
+					? localize(
+							'commands.prompts.use.select-dialog.delete-skill.confirm.message',
+							"Are you sure you want to delete skill '{0}' and its folder?",
+							filename
+						)
 					: localize('commands.prompts.use.select-dialog.delete-prompt.confirm.message', "Are you sure you want to delete '{0}'?", filename);
 				const { confirmed } = await this._dialogService.confirm({ message });
 				// if prompt deletion was not confirmed, nothing to do
@@ -696,7 +705,6 @@ export class PromptFilePickers {
 				await this._fileService.del(deleteTarget, { recursive: isSkill, useTrash: true });
 				return true;
 			});
-
 		}
 
 		if (button === MAKE_VISIBLE_BUTTON || button === MAKE_INVISIBLE_BUTTON) {
@@ -712,5 +720,4 @@ export class PromptFilePickers {
 
 		throw new Error(`Unknown button '${JSON.stringify(button)}'.`);
 	}
-
 }

@@ -26,7 +26,11 @@ suite('SearchEditorModel', () => {
 		stylesheet.textContent = '.test-search-syntax { color: rgb(180, 102, 149); }';
 		const match = append(editor, $('span.test-search-syntax.search-editor-find-match-inline'));
 		const colors = [mainWindow.getComputedStyle(match).color];
-		for (const [theme, foreground] of [['hc-black', '#ffffff'], ['hc-light', '#000000'], ['vs', '']] as const) {
+		for (const [theme, foreground] of [
+			['hc-black', '#ffffff'],
+			['hc-light', '#000000'],
+			['vs', '']
+		] as const) {
 			editor.className = `monaco-editor ${theme}`;
 			editor.style.setProperty('--vscode-editor-findMatchHighlightForeground', foreground);
 			colors.push(mainWindow.getComputedStyle(match).color);

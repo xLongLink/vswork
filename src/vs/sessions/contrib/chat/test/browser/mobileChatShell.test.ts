@@ -58,23 +58,26 @@ suite('Sessions - Mobile Chat Shell', () => {
 				const inputBounds = input.getBoundingClientRect();
 				const hero = targetWindow.getComputedStyle(content, '::before');
 
-				assert.deepStrictEqual({
-					pickerInputGap: inputBounds.top - pickerBounds.bottom,
-					pickerMatchesInputWidth: pickerBounds.left === inputBounds.left && pickerBounds.right === inputBounds.right,
-					noticesAbovePickers: !notices || surfaces.getBoundingClientRect().bottom <= pickerBounds.top,
-					inputBottomInset: content.getBoundingClientRect().bottom - inputBounds.bottom,
-					workspaceGrows: targetWindow.getComputedStyle(workspace).flexGrow,
-					heroVisible: hero.content === '""' && parseFloat(hero.height) >= 64,
-					workspaceLogo: targetWindow.getComputedStyle(workspace, '::before').display,
-				}, {
-					pickerInputGap: 0,
-					pickerMatchesInputWidth: true,
-					noticesAbovePickers: true,
-					inputBottomInset: 16,
-					workspaceGrows: '0',
-					heroVisible: true,
-					workspaceLogo: 'none',
-				});
+				assert.deepStrictEqual(
+					{
+						pickerInputGap: inputBounds.top - pickerBounds.bottom,
+						pickerMatchesInputWidth: pickerBounds.left === inputBounds.left && pickerBounds.right === inputBounds.right,
+						noticesAbovePickers: !notices || surfaces.getBoundingClientRect().bottom <= pickerBounds.top,
+						inputBottomInset: content.getBoundingClientRect().bottom - inputBounds.bottom,
+						workspaceGrows: targetWindow.getComputedStyle(workspace).flexGrow,
+						heroVisible: hero.content === '""' && parseFloat(hero.height) >= 64,
+						workspaceLogo: targetWindow.getComputedStyle(workspace, '::before').display
+					},
+					{
+						pickerInputGap: 0,
+						pickerMatchesInputWidth: true,
+						noticesAbovePickers: true,
+						inputBottomInset: 16,
+						workspaceGrows: '0',
+						heroVisible: true,
+						workspaceLogo: 'none'
+					}
+				);
 			});
 
 			test(`keeps welcome phrases above the phone composer at height ${height} with notices ${notices}`, () => {
@@ -83,19 +86,22 @@ suite('Sessions - Mobile Chat Shell', () => {
 				const pickerBounds = pickers.getBoundingClientRect();
 				const inputBounds = input.getBoundingClientRect();
 
-				assert.deepStrictEqual({
-					greetingVisible: welcomeBounds.height > 0 && welcomeBounds.top >= content.getBoundingClientRect().top,
-					greetingAbovePickers: welcomeBounds.bottom <= pickerBounds.top,
-					greetingAboveNotices: !notices || welcomeBounds.bottom <= surfaces.getBoundingClientRect().top,
-					pickerInputGap: inputBounds.top - pickerBounds.bottom,
-					inputBottomInset: content.getBoundingClientRect().bottom - inputBounds.bottom,
-				}, {
-					greetingVisible: true,
-					greetingAbovePickers: true,
-					greetingAboveNotices: true,
-					pickerInputGap: 0,
-					inputBottomInset: 16,
-				});
+				assert.deepStrictEqual(
+					{
+						greetingVisible: welcomeBounds.height > 0 && welcomeBounds.top >= content.getBoundingClientRect().top,
+						greetingAbovePickers: welcomeBounds.bottom <= pickerBounds.top,
+						greetingAboveNotices: !notices || welcomeBounds.bottom <= surfaces.getBoundingClientRect().top,
+						pickerInputGap: inputBounds.top - pickerBounds.bottom,
+						inputBottomInset: content.getBoundingClientRect().bottom - inputBounds.bottom
+					},
+					{
+						greetingVisible: true,
+						greetingAbovePickers: true,
+						greetingAboveNotices: true,
+						pickerInputGap: 0,
+						inputBottomInset: 16
+					}
+				);
 			});
 		}
 	}
@@ -105,17 +111,20 @@ suite('Sessions - Mobile Chat Shell', () => {
 		workbench.classList.remove('phone-layout');
 		const targetWindow = dom.getWindow(workbench);
 
-		assert.deepStrictEqual({
-			workspaceOrder: targetWindow.getComputedStyle(workspace).order,
-			workspaceGrows: targetWindow.getComputedStyle(workspace).flexGrow,
-			workspaceMarginTop: targetWindow.getComputedStyle(workspace).marginTop,
-			hero: targetWindow.getComputedStyle(content, '::before').content,
-		}, {
-			workspaceOrder: '0',
-			workspaceGrows: '0',
-			workspaceMarginTop: '12px',
-			hero: 'none',
-		});
+		assert.deepStrictEqual(
+			{
+				workspaceOrder: targetWindow.getComputedStyle(workspace).order,
+				workspaceGrows: targetWindow.getComputedStyle(workspace).flexGrow,
+				workspaceMarginTop: targetWindow.getComputedStyle(workspace).marginTop,
+				hero: targetWindow.getComputedStyle(content, '::before').content
+			},
+			{
+				workspaceOrder: '0',
+				workspaceGrows: '0',
+				workspaceMarginTop: '12px',
+				hero: 'none'
+			}
+		);
 	});
 
 	test('does not add a phone hero to the in-session composer', () => {

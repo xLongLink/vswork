@@ -37,15 +37,7 @@ const toolsParametersSchemaSchema: IJSONSchema = {
 			]
 		},
 		simpleTypes: {
-			enum: [
-				'array',
-				'boolean',
-				'integer',
-				'null',
-				'number',
-				'object',
-				'string'
-			]
+			enum: ['array', 'boolean', 'integer', 'null', 'number', 'object', 'string']
 		},
 		stringArray: {
 			type: 'array',
@@ -243,17 +235,19 @@ const toolsParametersSchemaSchema: IJSONSchema = {
 			$ref: '#'
 		}
 	},
-	defaultSnippets: [{
-		body: {
-			type: 'object',
-			properties: {
-				'${1:paramName}': {
-					type: 'string',
-					description: '${2:description}'
+	defaultSnippets: [
+		{
+			body: {
+				type: 'object',
+				properties: {
+					'${1:paramName}': {
+						type: 'string',
+						description: '${2:description}'
+					}
 				}
 			}
-		},
-	}],
+		}
+	]
 };
 const contributionRegistry = Registry.as<IJSONContributionRegistry>(JSONExtensions.JSONContribution);
 contributionRegistry.registerSchema(toolsParametersSchemaSchemaId, toolsParametersSchemaSchema);

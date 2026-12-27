@@ -8,7 +8,13 @@ import { autorun, derived, IObservable, observableSignalFromEvent } from '../../
 import { isString } from '../../../../base/common/types.js';
 import { IModelService } from '../../../../editor/common/services/model.js';
 import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { ExtensionIdentifier, EXTENSIONS_AGENTS_WINDOW_AUTO_ENABLE, EXTENSIONS_AGENTS_WINDOW_AUTO_ENABLE_EXTENSIONS, EXTENSIONS_AGENTS_WINDOW_MANAGEMENT, IExtensionManifest } from '../../../../platform/extensions/common/extensions.js';
+import {
+	ExtensionIdentifier,
+	EXTENSIONS_AGENTS_WINDOW_AUTO_ENABLE,
+	EXTENSIONS_AGENTS_WINDOW_AUTO_ENABLE_EXTENSIONS,
+	EXTENSIONS_AGENTS_WINDOW_MANAGEMENT,
+	IExtensionManifest
+} from '../../../../platform/extensions/common/extensions.js';
 import { observableConfigValue } from '../../../../platform/observable/common/platformObservableUtils.js';
 import { logSettingExperimentTrigger } from '../../../../platform/telemetry/common/experimentTrigger.js';
 import { ITelemetryService } from '../../../../platform/telemetry/common/telemetry.js';
@@ -16,7 +22,10 @@ import { IWorkbenchContribution } from '../../../../workbench/common/contributio
 import { ILanguageModelToolsService } from '../../../../workbench/contrib/chat/common/tools/languageModelToolsService.js';
 import { ExtensionState, IExtensionsWorkbenchService } from '../../../../workbench/contrib/extensions/common/extensions.js';
 import { EnablementState } from '../../../../workbench/services/extensionManagement/common/extensionManagement.js';
-import { getSessionsWindowSuggestedContributions, IExtensionManifestPropertiesService } from '../../../../workbench/services/extensions/common/extensionManifestPropertiesService.js';
+import {
+	getSessionsWindowSuggestedContributions,
+	IExtensionManifestPropertiesService
+} from '../../../../workbench/services/extensions/common/extensionManifestPropertiesService.js';
 import { IExtensionService } from '../../../../workbench/services/extensions/common/extensions.js';
 
 type EnabledBy = 'automatic' | 'user';
@@ -32,8 +41,16 @@ type AutoEnableCandidateEnabledClassification = {
 	owner: 'alexr00';
 	comment: 'Logged once per Agents window for each enabled extension that the Agents window can enable automatically, to learn whether such extensions are used there.';
 	extensionId: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The identifier of the extension.' };
-	enabledBy: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Whether the extension was enabled in the Agents window automatically or by the user.' };
-	suggestedContributions: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The comma-separated contribution points, from a fixed list, that make the extension useful in the Agents window.' };
+	enabledBy: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Whether the extension was enabled in the Agents window automatically or by the user.';
+	};
+	suggestedContributions: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'The comma-separated contribution points, from a fixed list, that make the extension useful in the Agents window.';
+	};
 };
 
 type AutoEnableCandidateUsedEvent = {
@@ -47,9 +64,21 @@ type AutoEnableCandidateUsedClassification = {
 	owner: 'alexr00';
 	comment: 'Logged at most once per Agents window for each way that an enabled extension, which the Agents window can enable automatically, is used there.';
 	extensionId: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The identifier of the extension.' };
-	enabledBy: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Whether the extension was enabled in the Agents window automatically or by the user.' };
-	usage: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'How the extension was used: activated, toolInvoked when the agent invoked one of its tools, or languageUsed when a file in one of its languages was opened.' };
-	activationEvent: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'For activated, the kind of activation event that activated the extension, such as onLanguage, without its argument. Otherwise none.' };
+	enabledBy: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Whether the extension was enabled in the Agents window automatically or by the user.';
+	};
+	usage: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'How the extension was used: activated, toolInvoked when the agent invoked one of its tools, or languageUsed when a file in one of its languages was opened.';
+	};
+	activationEvent: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'For activated, the kind of activation event that activated the extension, such as onLanguage, without its argument. Otherwise none.';
+	};
 };
 
 interface IEnabledCandidate {
@@ -72,7 +101,7 @@ function getEnabledBy(enablementState: EnablementState): EnabledBy | undefined {
 function getLanguageIds(manifest: IExtensionManifest): string[] {
 	return [
 		...(manifest.contributes?.languages ?? []).map(language => language.id),
-		...(manifest.contributes?.grammars ?? []).map(grammar => grammar.language),
+		...(manifest.contributes?.grammars ?? []).map(grammar => grammar.language)
 	].filter(isString);
 }
 
@@ -82,7 +111,6 @@ function getLanguageIds(manifest: IExtensionManifest): string[] {
  * them, are enabled and used, together with the trigger of the {@link EXTENSIONS_AGENTS_WINDOW_AUTO_ENABLE} experiment.
  */
 export class AgentsWindowExtensionAutoEnablementTelemetry extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.agentsWindowExtensionAutoEnablementTelemetry';
 
 	private readonly enabledCandidates: IObservable<ReadonlyMap<string, IEnabledCandidate>>;
@@ -96,7 +124,7 @@ export class AgentsWindowExtensionAutoEnablementTelemetry extends Disposable imp
 		@ILanguageModelToolsService toolsService: ILanguageModelToolsService,
 		@IModelService modelService: IModelService,
 		@IConfigurationService configurationService: IConfigurationService,
-		@ITelemetryService private readonly telemetryService: ITelemetryService,
+		@ITelemetryService private readonly telemetryService: ITelemetryService
 	) {
 		super();
 
@@ -109,13 +137,17 @@ export class AgentsWindowExtensionAutoEnablementTelemetry extends Disposable imp
 				return [];
 			}
 			extensionsChanged.read(reader);
-			return extensionsWorkbenchService.local.flatMap(extension => !extension.isBuiltin && extension.local && extension.state === ExtensionState.Installed
-				? [{ extension, manifest: extension.local.manifest }]
-				: []);
+			return extensionsWorkbenchService.local.flatMap(extension =>
+				!extension.isBuiltin && extension.local && extension.state === ExtensionState.Installed
+					? [{ extension, manifest: extension.local.manifest }]
+					: []
+			);
 		});
 		// Extensions that could be useful don't depend on the experiment, which only decides whether they are enabled
 		// automatically, so every arm logs the trigger alike.
-		const hasCandidates = derived(this, reader => installed.read(reader).some(({ manifest }) => extensionManifestPropertiesService.canAutoEnableOnSessionsWindow(manifest)));
+		const hasCandidates = derived(this, reader =>
+			installed.read(reader).some(({ manifest }) => extensionManifestPropertiesService.canAutoEnableOnSessionsWindow(manifest))
+		);
 		this.enabledCandidates = derived(this, reader => {
 			autoEnable.read(reader);
 			autoEnableExtensions.read(reader);
@@ -123,37 +155,45 @@ export class AgentsWindowExtensionAutoEnablementTelemetry extends Disposable imp
 			for (const { extension, manifest } of installed.read(reader)) {
 				const enabledBy = getEnabledBy(extension.enablementState);
 				// Listed extensions are enabled automatically even when they don't look useful.
-				if (enabledBy && (extensionManifestPropertiesService.canAutoEnableOnSessionsWindow(manifest) || extensionManifestPropertiesService.shouldAutoEnableOnSessionsWindow(manifest))) {
+				if (
+					enabledBy &&
+					(extensionManifestPropertiesService.canAutoEnableOnSessionsWindow(manifest) ||
+						extensionManifestPropertiesService.shouldAutoEnableOnSessionsWindow(manifest))
+				) {
 					enabledCandidates.set(ExtensionIdentifier.toKey(extension.identifier.id), { enabledBy, manifest });
 				}
 			}
 			return enabledCandidates;
 		});
 
-		this._register(autorun(reader => {
-			if (hasCandidates.read(reader)) {
-				logSettingExperimentTrigger(this.telemetryService, EXTENSIONS_AGENTS_WINDOW_AUTO_ENABLE);
-			}
-			let newlyEnabled = false;
-			for (const [id, candidate] of this.enabledCandidates.read(reader)) {
-				newlyEnabled = this.logEnabled(id, candidate) || newlyEnabled;
-			}
-			// Extensions might have been used before they were known to be enabled, for example while the window was restored.
-			if (newlyEnabled) {
-				this.logActivations(Object.values(this.extensionService.getExtensionsStatus()).map(status => status.id));
-				for (const model of modelService.getModels()) {
-					this.logLanguageUsed(model.getLanguageId());
+		this._register(
+			autorun(reader => {
+				if (hasCandidates.read(reader)) {
+					logSettingExperimentTrigger(this.telemetryService, EXTENSIONS_AGENTS_WINDOW_AUTO_ENABLE);
 				}
-			}
-		}));
+				let newlyEnabled = false;
+				for (const [id, candidate] of this.enabledCandidates.read(reader)) {
+					newlyEnabled = this.logEnabled(id, candidate) || newlyEnabled;
+				}
+				// Extensions might have been used before they were known to be enabled, for example while the window was restored.
+				if (newlyEnabled) {
+					this.logActivations(Object.values(this.extensionService.getExtensionsStatus()).map(status => status.id));
+					for (const model of modelService.getModels()) {
+						this.logLanguageUsed(model.getLanguageId());
+					}
+				}
+			})
+		);
 
 		this._register(this.extensionService.onDidChangeExtensionsStatus(ids => this.logActivations(ids)));
-		this._register(toolsService.onDidInvokeTool(event => {
-			const source = toolsService.getTool(event.toolId)?.source;
-			if (source?.type === 'extension') {
-				this.logUsed(ExtensionIdentifier.toKey(source.extensionId), 'toolInvoked');
-			}
-		}));
+		this._register(
+			toolsService.onDidInvokeTool(event => {
+				const source = toolsService.getTool(event.toolId)?.source;
+				if (source?.type === 'extension') {
+					this.logUsed(ExtensionIdentifier.toKey(source.extensionId), 'toolInvoked');
+				}
+			})
+		);
 		this._register(modelService.onModelAdded(model => this.logLanguageUsed(model.getLanguageId())));
 		this._register(modelService.onModelLanguageChanged(({ model }) => this.logLanguageUsed(model.getLanguageId())));
 	}
@@ -170,7 +210,7 @@ export class AgentsWindowExtensionAutoEnablementTelemetry extends Disposable imp
 		this.telemetryService.publicLog2<AutoEnableCandidateEnabledEvent, AutoEnableCandidateEnabledClassification>('agentsWindowAutoEnableCandidateEnabled', {
 			extensionId: id,
 			enabledBy: candidate.enabledBy,
-			suggestedContributions: getSessionsWindowSuggestedContributions(candidate.manifest).sort().join(','),
+			suggestedContributions: getSessionsWindowSuggestedContributions(candidate.manifest).sort().join(',')
 		});
 		return true;
 	}
@@ -210,7 +250,7 @@ export class AgentsWindowExtensionAutoEnablementTelemetry extends Disposable imp
 			extensionId: id,
 			enabledBy: candidate.enabledBy,
 			usage,
-			activationEvent,
+			activationEvent
 		});
 	}
 }

@@ -25,7 +25,7 @@ function stubSelection(
 	startNode: Node,
 	endNode: Node,
 	text: string,
-	options?: { startOffset?: number; endOffset?: number; direction?: 'forward' | 'backward' },
+	options?: { startOffset?: number; endOffset?: number; direction?: 'forward' | 'backward' }
 ): void {
 	const doc = startNode.ownerDocument!;
 	const startOffset = options?.startOffset ?? 0;
@@ -38,17 +38,22 @@ function stubSelection(
 	const targetWindow = dom.getWindow(startNode);
 	const original = targetWindow.getSelection.bind(targetWindow);
 	const mutableWindow = targetWindow as typeof targetWindow & { getSelection: () => Selection | null };
-	mutableWindow.getSelection = () => upcastPartial<Selection>({
-		toString: () => text,
-		isCollapsed: text.length === 0,
-		anchorNode: direction === 'forward' ? startNode : endNode,
-		anchorOffset: direction === 'forward' ? startOffset : endOffset,
-		focusNode: direction === 'forward' ? endNode : startNode,
-		focusOffset: direction === 'forward' ? endOffset : startOffset,
-		rangeCount: 1,
-		getRangeAt: () => range,
-	});
-	store.add(toDisposable(() => { mutableWindow.getSelection = original; }));
+	mutableWindow.getSelection = () =>
+		upcastPartial<Selection>({
+			toString: () => text,
+			isCollapsed: text.length === 0,
+			anchorNode: direction === 'forward' ? startNode : endNode,
+			anchorOffset: direction === 'forward' ? startOffset : endOffset,
+			focusNode: direction === 'forward' ? endNode : startNode,
+			focusOffset: direction === 'forward' ? endOffset : startOffset,
+			rangeCount: 1,
+			getRangeAt: () => range
+		});
+	store.add(
+		toDisposable(() => {
+			mutableWindow.getSelection = original;
+		})
+	);
 }
 
 suite('resolveResponseSelection', () => {
@@ -77,28 +82,31 @@ suite('resolveResponseSelection', () => {
 		stubSelection(store, textNode, textNode, 'hello world');
 		const widget = upcastPartial<IChatWidget>({
 			domNode: widgetDomNode,
-			getElementFromNode: () => response,
+			getElementFromNode: () => response
 		});
 
 		const resolved = resolveResponseSelection(widget);
 		assert.ok(resolved);
-		assert.deepStrictEqual({
-			response: resolved.response,
-			text: resolved.text,
-			direction: resolved.direction,
-			focusContainer: resolved.focusRange.startContainer,
-			focusStartOffset: resolved.focusRange.startOffset,
-			focusEndOffset: resolved.focusRange.endOffset,
-			focusEdge: resolved.focusEdge,
-		}, {
-			response,
-			text: 'hello world',
-			direction: 'forward',
-			focusContainer: textNode,
-			focusStartOffset: textNode.data.length - 1,
-			focusEndOffset: textNode.data.length,
-			focusEdge: 'right',
-		});
+		assert.deepStrictEqual(
+			{
+				response: resolved.response,
+				text: resolved.text,
+				direction: resolved.direction,
+				focusContainer: resolved.focusRange.startContainer,
+				focusStartOffset: resolved.focusRange.startOffset,
+				focusEndOffset: resolved.focusRange.endOffset,
+				focusEdge: resolved.focusEdge
+			},
+			{
+				response,
+				text: 'hello world',
+				direction: 'forward',
+				focusContainer: textNode,
+				focusStartOffset: textNode.data.length - 1,
+				focusEndOffset: textNode.data.length,
+				focusEdge: 'right'
+			}
+		);
 	});
 
 	test('captures a partial forward same-node selection focus character', () => {
@@ -110,29 +118,32 @@ suite('resolveResponseSelection', () => {
 		widgetDomNode.appendChild(markdown);
 
 		stubSelection(store, textNode, textNode, 'hello', {
-			endOffset: 5,
+			endOffset: 5
 		});
 		const response = makeResponse('turn-1');
 		const widget = upcastPartial<IChatWidget>({
 			domNode: widgetDomNode,
-			getElementFromNode: () => response,
+			getElementFromNode: () => response
 		});
 
 		const resolved = resolveResponseSelection(widget);
 		assert.ok(resolved);
-		assert.deepStrictEqual({
-			direction: resolved.direction,
-			focusContainer: resolved.focusRange.startContainer,
-			focusStartOffset: resolved.focusRange.startOffset,
-			focusEndOffset: resolved.focusRange.endOffset,
-			focusEdge: resolved.focusEdge,
-		}, {
-			direction: 'forward',
-			focusContainer: textNode,
-			focusStartOffset: 4,
-			focusEndOffset: 5,
-			focusEdge: 'right',
-		});
+		assert.deepStrictEqual(
+			{
+				direction: resolved.direction,
+				focusContainer: resolved.focusRange.startContainer,
+				focusStartOffset: resolved.focusRange.startOffset,
+				focusEndOffset: resolved.focusRange.endOffset,
+				focusEdge: resolved.focusEdge
+			},
+			{
+				direction: 'forward',
+				focusContainer: textNode,
+				focusStartOffset: 4,
+				focusEndOffset: 5,
+				focusEdge: 'right'
+			}
+		);
 	});
 
 	test('captures a backward same-node selection focus endpoint', () => {
@@ -146,29 +157,32 @@ suite('resolveResponseSelection', () => {
 		stubSelection(store, textNode, textNode, 'ello worl', {
 			startOffset: 1,
 			endOffset: 10,
-			direction: 'backward',
+			direction: 'backward'
 		});
 		const response = makeResponse('turn-1');
 		const widget = upcastPartial<IChatWidget>({
 			domNode: widgetDomNode,
-			getElementFromNode: () => response,
+			getElementFromNode: () => response
 		});
 
 		const resolved = resolveResponseSelection(widget);
 		assert.ok(resolved);
-		assert.deepStrictEqual({
-			direction: resolved.direction,
-			focusContainer: resolved.focusRange.startContainer,
-			focusStartOffset: resolved.focusRange.startOffset,
-			focusEndOffset: resolved.focusRange.endOffset,
-			focusEdge: resolved.focusEdge,
-		}, {
-			direction: 'backward',
-			focusContainer: textNode,
-			focusStartOffset: 1,
-			focusEndOffset: 2,
-			focusEdge: 'left',
-		});
+		assert.deepStrictEqual(
+			{
+				direction: resolved.direction,
+				focusContainer: resolved.focusRange.startContainer,
+				focusStartOffset: resolved.focusRange.startOffset,
+				focusEndOffset: resolved.focusRange.endOffset,
+				focusEdge: resolved.focusEdge
+			},
+			{
+				direction: 'backward',
+				focusContainer: textNode,
+				focusStartOffset: 1,
+				focusEndOffset: 2,
+				focusEdge: 'left'
+			}
+		);
 	});
 
 	test('captures the first contributing character for a backward element-boundary selection', () => {
@@ -187,29 +201,32 @@ suite('resolveResponseSelection', () => {
 		stubSelection(store, markdown, selectedText, ' selected', {
 			startOffset: 1,
 			endOffset: selectedText.data.length,
-			direction: 'backward',
+			direction: 'backward'
 		});
 		const response = makeResponse('turn-1');
 		const widget = upcastPartial<IChatWidget>({
 			domNode: widgetDomNode,
-			getElementFromNode: () => response,
+			getElementFromNode: () => response
 		});
 
 		const resolved = resolveResponseSelection(widget);
 		assert.ok(resolved);
-		assert.deepStrictEqual({
-			direction: resolved.direction,
-			focusContainer: resolved.focusRange.startContainer,
-			focusStartOffset: resolved.focusRange.startOffset,
-			focusEndOffset: resolved.focusRange.endOffset,
-			focusEdge: resolved.focusEdge,
-		}, {
-			direction: 'backward',
-			focusContainer: selectedText,
-			focusStartOffset: 1,
-			focusEndOffset: 2,
-			focusEdge: 'left',
-		});
+		assert.deepStrictEqual(
+			{
+				direction: resolved.direction,
+				focusContainer: resolved.focusRange.startContainer,
+				focusStartOffset: resolved.focusRange.startOffset,
+				focusEndOffset: resolved.focusRange.endOffset,
+				focusEdge: resolved.focusEdge
+			},
+			{
+				direction: 'backward',
+				focusContainer: selectedText,
+				focusStartOffset: 1,
+				focusEndOffset: 2,
+				focusEdge: 'left'
+			}
+		);
 	});
 
 	test('skips a trailing bidi control when choosing the focus character', () => {
@@ -224,22 +241,25 @@ suite('resolveResponseSelection', () => {
 		const response = makeResponse('turn-1');
 		const widget = upcastPartial<IChatWidget>({
 			domNode: widgetDomNode,
-			getElementFromNode: () => response,
+			getElementFromNode: () => response
 		});
 
 		const resolved = resolveResponseSelection(widget);
 		assert.ok(resolved);
-		assert.deepStrictEqual({
-			text: resolved.text,
-			focusStartOffset: resolved.focusRange.startOffset,
-			focusEndOffset: resolved.focusRange.endOffset,
-			focusEdge: resolved.focusEdge,
-		}, {
-			text: 'hello\u200F',
-			focusStartOffset: 4,
-			focusEndOffset: 5,
-			focusEdge: 'right',
-		});
+		assert.deepStrictEqual(
+			{
+				text: resolved.text,
+				focusStartOffset: resolved.focusRange.startOffset,
+				focusEndOffset: resolved.focusRange.endOffset,
+				focusEdge: resolved.focusEdge
+			},
+			{
+				text: 'hello\u200F',
+				focusStartOffset: 4,
+				focusEndOffset: 5,
+				focusEdge: 'right'
+			}
+		);
 	});
 
 	test('finds endpoint characters across a long interior whitespace run', () => {
@@ -254,18 +274,21 @@ suite('resolveResponseSelection', () => {
 		const response = makeResponse('turn-1');
 		const widget = upcastPartial<IChatWidget>({
 			domNode: widgetDomNode,
-			getElementFromNode: () => response,
+			getElementFromNode: () => response
 		});
 
 		const resolved = resolveResponseSelection(widget);
 		assert.ok(resolved);
-		assert.deepStrictEqual({
-			focusStartOffset: resolved.focusRange.startOffset,
-			focusEndOffset: resolved.focusRange.endOffset,
-		}, {
-			focusStartOffset: textNode.data.length - 1,
-			focusEndOffset: textNode.data.length,
-		});
+		assert.deepStrictEqual(
+			{
+				focusStartOffset: resolved.focusRange.startOffset,
+				focusEndOffset: resolved.focusRange.endOffset
+			},
+			{
+				focusStartOffset: textNode.data.length - 1,
+				focusEndOffset: textNode.data.length
+			}
+		);
 	});
 
 	test('preserves leading whitespace while dropping the trailing newline artifact', () => {
@@ -283,7 +306,7 @@ suite('resolveResponseSelection', () => {
 		const response = makeResponse('turn-1');
 		const widget = upcastPartial<IChatWidget>({
 			domNode: widgetDomNode,
-			getElementFromNode: () => response,
+			getElementFromNode: () => response
 		});
 
 		assert.strictEqual(resolveResponseSelection(widget)?.text, '    indented text');
@@ -310,28 +333,31 @@ suite('resolveResponseSelection', () => {
 		await nextAnimationFrame(widgetDomNode);
 		const widget = upcastPartial<IChatWidget>({
 			domNode: widgetDomNode,
-			getElementFromNode: () => response,
+			getElementFromNode: () => response
 		});
 
 		const resolved = resolveResponseSelection(widget);
 		assert.ok(resolved);
-		assert.deepStrictEqual({
-			response: resolved.response,
-			text: resolved.text,
-			direction: resolved.direction,
-			focusContainer: resolved.focusRange.startContainer,
-			focusStartOffset: resolved.focusRange.startOffset,
-			focusEndOffset: resolved.focusRange.endOffset,
-			focusEdge: resolved.focusEdge,
-		}, {
-			response,
-			text: 'hello world',
-			direction: 'forward',
-			focusContainer: textNode,
-			focusStartOffset: textNode.data.length - 1,
-			focusEndOffset: textNode.data.length,
-			focusEdge: 'right',
-		});
+		assert.deepStrictEqual(
+			{
+				response: resolved.response,
+				text: resolved.text,
+				direction: resolved.direction,
+				focusContainer: resolved.focusRange.startContainer,
+				focusStartOffset: resolved.focusRange.startOffset,
+				focusEndOffset: resolved.focusRange.endOffset,
+				focusEdge: resolved.focusEdge
+			},
+			{
+				response,
+				text: 'hello world',
+				direction: 'forward',
+				focusContainer: textNode,
+				focusStartOffset: textNode.data.length - 1,
+				focusEndOffset: textNode.data.length,
+				focusEdge: 'right'
+			}
+		);
 	});
 
 	test('rejects a selection that genuinely extends into content after the markdown', () => {
@@ -349,7 +375,7 @@ suite('resolveResponseSelection', () => {
 		stubSelection(store, textNode, footerText, 'hello world response toolbar');
 		const widget = upcastPartial<IChatWidget>({
 			domNode: widgetDomNode,
-			getElementFromNode: () => makeResponse('turn-1'),
+			getElementFromNode: () => makeResponse('turn-1')
 		});
 
 		assert.strictEqual(resolveResponseSelection(widget), undefined);
@@ -366,7 +392,7 @@ suite('resolveResponseSelection', () => {
 		stubSelection(store, textNode, textNode, '');
 		const widget = upcastPartial<IChatWidget>({
 			domNode: widgetDomNode,
-			getElementFromNode: () => makeResponse('turn-1'),
+			getElementFromNode: () => makeResponse('turn-1')
 		});
 
 		assert.strictEqual(resolveResponseSelection(widget), undefined);
@@ -386,7 +412,7 @@ suite('resolveResponseSelection', () => {
 		stubSelection(store, textNode, textNode, 'const x = 1;');
 		const widget = upcastPartial<IChatWidget>({
 			domNode: widgetDomNode,
-			getElementFromNode: () => makeResponse('turn-1'),
+			getElementFromNode: () => makeResponse('turn-1')
 		});
 
 		assert.strictEqual(resolveResponseSelection(widget), undefined);
@@ -406,7 +432,7 @@ suite('resolveResponseSelection', () => {
 		stubSelection(store, textNode, textNode, 'ran a tool');
 		const widget = upcastPartial<IChatWidget>({
 			domNode: widgetDomNode,
-			getElementFromNode: () => makeResponse('turn-1'),
+			getElementFromNode: () => makeResponse('turn-1')
 		});
 
 		assert.strictEqual(resolveResponseSelection(widget), undefined);
@@ -431,7 +457,7 @@ suite('resolveResponseSelection', () => {
 		const responseB = makeResponse('turn-2');
 		const widget = upcastPartial<IChatWidget>({
 			domNode: widgetDomNode,
-			getElementFromNode: (node: HTMLElement) => node === partA ? responseA : responseB,
+			getElementFromNode: (node: HTMLElement) => (node === partA ? responseA : responseB)
 		});
 
 		assert.strictEqual(resolveResponseSelection(widget), undefined);
@@ -463,7 +489,7 @@ suite('resolveResponseSelection', () => {
 		stubSelection(store, firstText, lastText, 'hello world');
 		const widget = upcastPartial<IChatWidget>({
 			domNode: widgetDomNode,
-			getElementFromNode: () => response,
+			getElementFromNode: () => response
 		});
 
 		assert.strictEqual(resolveResponseSelection(widget)?.text, 'hello world');
@@ -497,7 +523,7 @@ suite('resolveResponseSelection', () => {
 		await nextAnimationFrame(widgetDomNode);
 		const widget = upcastPartial<IChatWidget>({
 			domNode: widgetDomNode,
-			getElementFromNode: () => response,
+			getElementFromNode: () => response
 		});
 
 		assert.strictEqual(resolveResponseSelection(widget)?.text, 'hello world');
@@ -522,32 +548,35 @@ suite('resolveResponseSelection', () => {
 				textNode,
 				direction === 'backward' ? textNode.data.length : 0,
 				metadata,
-				direction === 'backward' ? 0 : metadata.childNodes.length,
+				direction === 'backward' ? 0 : metadata.childNodes.length
 			);
 			const response = makeResponse('turn-1');
 			const widget = upcastPartial<IChatWidget>({
 				domNode: widgetDomNode,
-				getElementFromNode: () => response,
+				getElementFromNode: () => response
 			});
 			const resolved = resolveResponseSelection(widget);
 
-			assert.deepStrictEqual({
-				nativeText: selection.toString().trim(),
-				rangeIncludesMetadata: selection.getRangeAt(0).toString().includes('Completed 10 steps'),
-				response: resolved?.response,
-				text: resolved?.text,
-				direction: resolved?.direction,
-				focusContainer: resolved?.focusRange.startContainer,
-				focusOffset: resolved?.focusRange.startOffset,
-			}, {
-				nativeText: 'hello world',
-				rangeIncludesMetadata: true,
-				response,
-				text: selection.toString().trimEnd(),
-				direction,
-				focusContainer: textNode,
-				focusOffset: direction === 'backward' ? 0 : textNode.data.length - 1,
-			});
+			assert.deepStrictEqual(
+				{
+					nativeText: selection.toString().trim(),
+					rangeIncludesMetadata: selection.getRangeAt(0).toString().includes('Completed 10 steps'),
+					response: resolved?.response,
+					text: resolved?.text,
+					direction: resolved?.direction,
+					focusContainer: resolved?.focusRange.startContainer,
+					focusOffset: resolved?.focusRange.startOffset
+				},
+				{
+					nativeText: 'hello world',
+					rangeIncludesMetadata: true,
+					response,
+					text: selection.toString().trimEnd(),
+					direction,
+					focusContainer: textNode,
+					focusOffset: direction === 'backward' ? 0 : textNode.data.length - 1
+				}
+			);
 		});
 	}
 
@@ -570,23 +599,26 @@ suite('resolveResponseSelection', () => {
 		const response = makeResponse('turn-1');
 		const widget = upcastPartial<IChatWidget>({
 			domNode: widgetDomNode,
-			getElementFromNode: () => response,
+			getElementFromNode: () => response
 		});
 		const resolved = resolveResponseSelection(widget);
 
-		assert.deepStrictEqual({
-			nativeText: selection.toString(),
-			response: resolved?.response,
-			text: resolved?.text,
-			direction: resolved?.direction,
-			focusContainer: resolved?.focusRange.startContainer,
-		}, {
-			nativeText: 'hello world',
-			response,
-			text: 'hello world',
-			direction: 'backward',
-			focusContainer: textNode,
-		});
+		assert.deepStrictEqual(
+			{
+				nativeText: selection.toString(),
+				response: resolved?.response,
+				text: resolved?.text,
+				direction: resolved?.direction,
+				focusContainer: resolved?.focusRange.startContainer
+			},
+			{
+				nativeText: 'hello world',
+				response,
+				text: 'hello world',
+				direction: 'backward',
+				focusContainer: textNode
+			}
+		);
 	});
 
 	test('rejects a selection outside the markdown scope', () => {
@@ -599,7 +631,7 @@ suite('resolveResponseSelection', () => {
 		stubSelection(store, textNode, textNode, 'not markdown');
 		const widget = upcastPartial<IChatWidget>({
 			domNode: widgetDomNode,
-			getElementFromNode: () => makeResponse('turn-1'),
+			getElementFromNode: () => makeResponse('turn-1')
 		});
 
 		assert.strictEqual(resolveResponseSelection(widget), undefined);

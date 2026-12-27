@@ -8,7 +8,6 @@ import { Disposable } from '../../../base/common/lifecycle.js';
 import { IGPUProcessMainService } from '../../gpu/electron-main/gpuProcessMainService.js';
 
 export class GPUCompositingState extends Disposable {
-
 	private readonly _onDidChange = this._register(new Emitter<boolean>());
 	readonly onDidChange = this._onDidChange.event;
 
@@ -21,12 +20,14 @@ export class GPUCompositingState extends Disposable {
 		super();
 
 		this._enabled = gpuProcessMainService.featureStatus?.gpu_compositing === 'enabled';
-		this._register(gpuProcessMainService.onDidUpdateFeatureStatus(status => {
-			const enabled = status?.gpu_compositing === 'enabled';
-			if (this._enabled !== enabled) {
-				this._enabled = enabled;
-				this._onDidChange.fire(enabled);
-			}
-		}));
+		this._register(
+			gpuProcessMainService.onDidUpdateFeatureStatus(status => {
+				const enabled = status?.gpu_compositing === 'enabled';
+				if (this._enabled !== enabled) {
+					this._enabled = enabled;
+					this._onDidChange.fire(enabled);
+				}
+			})
+		);
 	}
 }

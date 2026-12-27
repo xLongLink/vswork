@@ -29,7 +29,13 @@ import { IStorageService, StorageScope, StorageTarget } from '../../../../../pla
 import { ITelemetryService } from '../../../../../platform/telemetry/common/telemetry.js';
 import { IChatSessionsService } from '../../../chat/common/chatSessionsService.js';
 import { ILanguageModelsService } from '../../../chat/common/languageModels.js';
-import { getSessionTypeAvailability, getSessionTypePickerAvailability, getSessionTypeUnavailableDescription, getSessionTypeUnavailableHover, SessionTypeAvailability } from '../../../chat/browser/agentSessions/sessionTypeAvailability.js';
+import {
+	getSessionTypeAvailability,
+	getSessionTypePickerAvailability,
+	getSessionTypeUnavailableDescription,
+	getSessionTypeUnavailableHover,
+	SessionTypeAvailability
+} from '../../../chat/browser/agentSessions/sessionTypeAvailability.js';
 import { IChatEntitlementService } from '../../../../services/chat/common/chatEntitlementService.js';
 import { markOnboardingTarget } from '../../../onboarding/browser/spotlight/onboardingTarget.js';
 import { reportNewChatPickerClosed } from '../newChatPickerTelemetry.js';
@@ -160,7 +166,6 @@ interface ISessionTypePickerAdditionalActionItem {
 type ISessionTypePickerItem = ISessionTypePickerSessionItem | ISessionTypePickerAdditionalActionItem;
 
 export class SessionTypePicker extends Disposable {
-
 	/**
 	 * The currently displayed pick. May be missing `providerId` when restored
 	 * from legacy storage that only persisted the session type id — it will
@@ -227,7 +232,7 @@ export class SessionTypePicker extends Disposable {
 		@IContextMenuService private readonly contextMenuService: IContextMenuService,
 		@IHoverService _hoverService: IHoverService,
 		@IKeybindingService private readonly keybindingService: IKeybindingService,
-		@IInstantiationService private readonly instantiationService: IInstantiationService,
+		@IInstantiationService private readonly instantiationService: IInstantiationService
 	) {
 		super();
 
@@ -236,17 +241,19 @@ export class SessionTypePicker extends Disposable {
 		// Restore the previously selected session type from storage
 		this._picked = this._readStoredPick();
 
-		this._register(autorun(reader => {
-			const session = this._session.read(reader);
-			if (this._options?.peerChat) {
-				this._options.peerChat.chat.read(reader);
-				session?.capabilities.read(reader);
-			}
-			this._options?.providerId?.read(reader);
-			this._options?.allowedProviders?.read(reader);
-			this._options?.presentation?.read(reader);
-			this._recompute();
-		}));
+		this._register(
+			autorun(reader => {
+				const session = this._session.read(reader);
+				if (this._options?.peerChat) {
+					this._options.peerChat.chat.read(reader);
+					session?.capabilities.read(reader);
+				}
+				this._options?.providerId?.read(reader);
+				this._options?.allowedProviders?.read(reader);
+				this._options?.presentation?.read(reader);
+				this._recompute();
+			})
+		);
 		// Re-read when a provider advertises/removes session types at runtime
 		// (e.g. a remote agent host discovers a new agent).
 		this._register(this.sessionsManagementService.onDidChangeSessionTypes(() => this._recompute()));
@@ -286,7 +293,7 @@ export class SessionTypePicker extends Disposable {
 		const presentation = this._options?.presentation?.get();
 		return this._resolveUnfilteredSessionTypes()
 			.filter(type => this._isProviderAllowed(type.providerId))
-			.map(type => presentation ? { ...type, sessionType: { ...type.sessionType, ...presentation } } : type);
+			.map(type => (presentation ? { ...type, sessionType: { ...type.sessionType, ...presentation } } : type));
 	}
 
 	private _isProviderAllowed(providerId: string): boolean {
@@ -419,9 +426,10 @@ export class SessionTypePicker extends Disposable {
 	}
 
 	protected _pickServedByFolder(pick: IPreferredSessionType | undefined): boolean {
-		return !!pick && this._folderSessionTypes.some(t =>
-			t.sessionType.id === pick.sessionTypeId &&
-			(pick.providerId === undefined || t.providerId === pick.providerId));
+		return (
+			!!pick &&
+			this._folderSessionTypes.some(t => t.sessionType.id === pick.sessionTypeId && (pick.providerId === undefined || t.providerId === pick.providerId))
+		);
 	}
 
 	/**
@@ -445,7 +453,10 @@ export class SessionTypePicker extends Disposable {
 	}
 
 	/** Drive the picker from a folder instead of the active session, optionally seeding the initial pick. */
-	setFolderSource(source: IObservable<URI | undefined>, options?: { readonly initialPick?: IPreferredSessionType; readonly preserveUnavailableInitialPick?: boolean }): void {
+	setFolderSource(
+		source: IObservable<URI | undefined>,
+		options?: { readonly initialPick?: IPreferredSessionType; readonly preserveUnavailableInitialPick?: boolean }
+	): void {
 		this._folderSource = source;
 		this._hasResolvedFolderPick = false;
 		this._picked = options?.initialPick ?? this._readStoredPick();
@@ -488,8 +499,10 @@ export class SessionTypePicker extends Disposable {
 
 	get selectedSessionType(): IProviderSessionType | undefined {
 		const pick = this._picked;
-		return pick && this._folderSessionTypes.find(type =>
-			(!pick.providerId || type.providerId === pick.providerId) && type.sessionType.id === pick.sessionTypeId);
+		return (
+			pick &&
+			this._folderSessionTypes.find(type => (!pick.providerId || type.providerId === pick.providerId) && type.sessionType.id === pick.sessionTypeId)
+		);
 	}
 
 	/**
@@ -526,7 +539,9 @@ export class SessionTypePicker extends Disposable {
 	 */
 	getPreferredSessionType(folderUri: URI): IPreferredSessionType | undefined {
 		const providerId = this._options?.providerId?.get();
-		const first = this.sessionsManagementService.getSessionTypesForFolder(folderUri).find(type => (!providerId || type.providerId === providerId) && this._isProviderAllowed(type.providerId));
+		const first = this.sessionsManagementService
+			.getSessionTypesForFolder(folderUri)
+			.find(type => (!providerId || type.providerId === providerId) && this._isProviderAllowed(type.providerId));
 		return first ? { providerId: first.providerId, sessionTypeId: first.sessionType.id } : undefined;
 	}
 
@@ -537,7 +552,7 @@ export class SessionTypePicker extends Disposable {
 		return getSessionTypePickerAvailability(
 			modelTarget,
 			getSessionTypeAvailability(this.chatSessionsService, this.chatEntitlementService, this.languageModelsService, modelTarget),
-			initialization !== undefined,
+			initialization !== undefined
 		);
 	}
 
@@ -553,9 +568,15 @@ export class SessionTypePicker extends Disposable {
 		}
 		this._renderDisposables.add({ dispose: () => slot.remove() });
 
-		const { trigger, action } = createSessionPickerToolbar(this._renderDisposables, slot, this.instantiationService,
-			this._options?.focusCommand?.id ?? 'sessions.sessionTypePicker', localize('sessionTypePicker.choose', "Choose Harness"),
-			() => this._showPicker(), options?.hoverDelegate);
+		const { trigger, action } = createSessionPickerToolbar(
+			this._renderDisposables,
+			slot,
+			this.instantiationService,
+			this._options?.focusCommand?.id ?? 'sessions.sessionTypePicker',
+			localize('sessionTypePicker.choose', 'Choose Harness'),
+			() => this._showPicker(),
+			options?.hoverDelegate
+		);
 		trigger.tabIndex = 0;
 		trigger.role = 'button';
 		trigger.setAttribute('aria-haspopup', 'listbox');
@@ -570,19 +591,19 @@ export class SessionTypePicker extends Disposable {
 					this._triggerSlot = undefined;
 					this._triggerAction = undefined;
 				}
-			},
+			}
 		});
-		const platformObserver = this._renderDisposables.add(new dom.DisposableResizeObserver(
-			'SessionTypePicker.chatPetPlatform',
-			() => this._onDidChangeChatPetPlatform.fire(),
-			dom.getWindow(trigger),
-		));
+		const platformObserver = this._renderDisposables.add(
+			new dom.DisposableResizeObserver('SessionTypePicker.chatPetPlatform', () => this._onDidChangeChatPetPlatform.fire(), dom.getWindow(trigger))
+		);
 		this._renderDisposables.add(platformObserver.observe(trigger));
 		// Onboarding spotlight target — id is referenced by the "new session view"
 		// tour in vs/sessions/contrib/onboardingTours.
-		this._renderDisposables.add(markOnboardingTarget(trigger, 'sessions.newSession.harnessPicker', {
-			open: () => this._showPicker(),
-		}));
+		this._renderDisposables.add(
+			markOnboardingTarget(trigger, 'sessions.newSession.harnessPicker', {
+				open: () => this._showPicker()
+			})
+		);
 		this._updateTriggerLabel();
 		if (this._options?.focusCommand) {
 			registerPickerKeybindingPresentation(
@@ -595,24 +616,28 @@ export class SessionTypePicker extends Disposable {
 				this.commandService,
 				this.contextMenuService,
 				action,
-				this.keybindingService,
+				this.keybindingService
 			);
 		}
 
 		this._renderDisposables.add(Gesture.addTarget(trigger));
 		for (const eventType of [dom.EventType.CLICK, TouchEventType.Tap]) {
-			this._renderDisposables.add(dom.addDisposableListener(trigger, eventType, (e) => {
-				dom.EventHelper.stop(e, true);
-				this._showPicker();
-			}));
+			this._renderDisposables.add(
+				dom.addDisposableListener(trigger, eventType, e => {
+					dom.EventHelper.stop(e, true);
+					this._showPicker();
+				})
+			);
 		}
 
-		this._renderDisposables.add(dom.addDisposableListener(trigger, dom.EventType.KEY_DOWN, (e) => {
-			if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowDown') {
-				dom.EventHelper.stop(e, true);
-				this._showPicker();
-			}
-		}));
+		this._renderDisposables.add(
+			dom.addDisposableListener(trigger, dom.EventType.KEY_DOWN, e => {
+				if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowDown') {
+					dom.EventHelper.stop(e, true);
+					this._showPicker();
+				}
+			})
+		);
 	}
 
 	getChatPetPlatformElements(): readonly HTMLElement[] {
@@ -681,7 +706,7 @@ export class SessionTypePicker extends Disposable {
 				groupedItems.push({
 					kind: ActionListItemKind.Header,
 					group: { title: groupTitle },
-					label: groupTitle,
+					label: groupTitle
 				});
 			}
 			for (const { providerId, sessionType } of types) {
@@ -694,23 +719,25 @@ export class SessionTypePicker extends Disposable {
 					sessionTypeId: sessionType.id,
 					label: sessionType.label,
 					...(isCurrent ? { checked: true } : {}),
-					...(showSectionHeaders ? { groupLabel: groupTitle } : {}),
+					...(showSectionHeaders ? { groupLabel: groupTitle } : {})
 				};
 				groupedItems.push({
 					kind: ActionListItemKind.Action,
 					label: sessionType.label,
 					disabled: unavailable,
-					...(unavailable ? {
-						description: getSessionTypeUnavailableDescription(availability),
-						hover: {
-							content: getSessionTypeUnavailableHover(availability),
-						},
-					} : {}),
+					...(unavailable
+						? {
+								description: getSessionTypeUnavailableDescription(availability),
+								hover: {
+									content: getSessionTypeUnavailableHover(availability)
+								}
+							}
+						: {}),
 					group: {
 						title: '',
-						icon: sessionType.icon,
+						icon: sessionType.icon
 					},
-					item,
+					item
 				});
 			}
 		}
@@ -728,8 +755,8 @@ export class SessionTypePicker extends Disposable {
 				className: 'sessions-run-multiple-agents-action',
 				item: {
 					kind: 'additionalAction',
-					run: additionalAction.run,
-				},
+					run: additionalAction.run
+				}
 			});
 		}
 
@@ -748,7 +775,7 @@ export class SessionTypePicker extends Disposable {
 				if (triggerElement?.isConnected) {
 					triggerElement.focus();
 				}
-			},
+			}
 		};
 
 		triggerElement?.setAttribute('aria-expanded', 'true');
@@ -761,12 +788,16 @@ export class SessionTypePicker extends Disposable {
 			undefined,
 			[],
 			{
-				getAriaLabel: (element) => element.item?.kind === 'sessionType' && element.item.groupLabel
-					? localize('sessionTypePicker.itemAriaLabel', "{0}, {1}", element.label ?? '', element.item.groupLabel)
-					: (element.label ?? ''),
-				getWidgetAriaLabel: () => this._options?.peerChat ? localize('sessionTypePicker.peerChatAriaLabel', "Harness for New Chat") : localize('sessionTypePicker.ariaLabel', "Session Type"),
+				getAriaLabel: element =>
+					element.item?.kind === 'sessionType' && element.item.groupLabel
+						? localize('sessionTypePicker.itemAriaLabel', '{0}, {1}', element.label ?? '', element.item.groupLabel)
+						: (element.label ?? ''),
+				getWidgetAriaLabel: () =>
+					this._options?.peerChat
+						? localize('sessionTypePicker.peerChatAriaLabel', 'Harness for New Chat')
+						: localize('sessionTypePicker.ariaLabel', 'Session Type')
 			},
-			{ className: 'sessions-new-chat-picker-list', minWidth: 200 },
+			{ className: 'sessions-new-chat-picker-list', minWidth: 200 }
 		);
 	}
 
@@ -787,7 +818,7 @@ export class SessionTypePicker extends Disposable {
 		}
 		const visiblePickChanged = pick.providerId !== this._picked?.providerId || pick.sessionTypeId !== this._picked?.sessionTypeId;
 		if (this._options?.prepareSessionTypeSelection) {
-			if (!await this._options.prepareSessionTypeSelection(pick)) {
+			if (!(await this._options.prepareSessionTypeSelection(pick))) {
 				return;
 			}
 			if (this._isProviderAllowed(pick.providerId)) {
@@ -810,7 +841,7 @@ export class SessionTypePicker extends Disposable {
 	 */
 	protected _handleSelectedSessionType(
 		pick: IPickedSessionType,
-		visiblePickChanged = pick.providerId !== this._picked?.providerId || pick.sessionTypeId !== this._picked?.sessionTypeId,
+		visiblePickChanged = pick.providerId !== this._picked?.providerId || pick.sessionTypeId !== this._picked?.sessionTypeId
 	): void {
 		if (!this._isProviderAllowed(pick.providerId)) {
 			this._recompute();
@@ -831,7 +862,7 @@ export class SessionTypePicker extends Disposable {
 			optionIdAfter: pick.sessionTypeId,
 			optionLabelBefore: beforeLabel,
 			optionLabelAfter: afterLabel,
-			isPII: false,
+			isPII: false
 		});
 
 		// Persist the explicit selection regardless of whether the visible
@@ -876,21 +907,26 @@ export class SessionTypePicker extends Disposable {
 
 	private _updateModelTargetChatSessionType(): void {
 		const selected = this._getPickedSessionType();
-		this._modelTargetChatSessionType.set(selected ? selected.chatSessionType ?? selected.id : undefined, undefined);
+		this._modelTargetChatSessionType.set(selected ? (selected.chatSessionType ?? selected.id) : undefined, undefined);
 	}
 
 	private _getPickedSessionType(): ISessionType | undefined {
 		const pick = this._picked;
-		const selected = pick ? this._folderSessionTypes.find(type =>
-			type.sessionType.id === pick.sessionTypeId
-			&& (pick.providerId === undefined || type.providerId === pick.providerId)
-		) : undefined;
+		const selected = pick
+			? this._folderSessionTypes.find(
+					type => type.sessionType.id === pick.sessionTypeId && (pick.providerId === undefined || type.providerId === pick.providerId)
+				)
+			: undefined;
 		if (selected) {
 			return selected.sessionType;
 		}
 		const session = this._session.get();
-		if (session && session.status.get() !== SessionStatus.Untitled
-			&& session.providerId === pick?.providerId && session.sessionType === pick.sessionTypeId) {
+		if (
+			session &&
+			session.status.get() !== SessionStatus.Untitled &&
+			session.providerId === pick?.providerId &&
+			session.sessionType === pick.sessionTypeId
+		) {
 			return this.sessionsProvidersService.getProvider(session.providerId, session.sessionId)?.sessionTypes.find(type => type.id === session.sessionType);
 		}
 		return undefined;
@@ -958,8 +994,7 @@ export class SessionTypePicker extends Disposable {
 		this._triggerElement.tabIndex = disabled ? -1 : 0;
 		this._triggerElement.setAttribute('aria-disabled', String(disabled));
 		this._isVisible.set(!disabled, undefined);
-		const currentType = this._getPickedSessionType()
-			?? this._folderSessionTypes.find(t => t.sessionType.id === this._picked?.sessionTypeId)?.sessionType;
+		const currentType = this._getPickedSessionType() ?? this._folderSessionTypes.find(t => t.sessionType.id === this._picked?.sessionTypeId)?.sessionType;
 		const modeIcon = currentType?.icon ?? Codicon.terminal;
 		const modeLabel = currentType?.label ?? this._picked?.sessionTypeId ?? '';
 
@@ -973,9 +1008,9 @@ export class SessionTypePicker extends Disposable {
 		}
 
 		this._triggerElement.ariaLabel = this._options?.peerChat
-			? localize('sessionTypePicker.peerChatTriggerAriaLabel', "Pick Harness for New Chat, {0}", modeLabel)
+			? localize('sessionTypePicker.peerChatTriggerAriaLabel', 'Pick Harness for New Chat, {0}', modeLabel)
 			: disabled
-				? localize('sessionTypePicker.disabledTriggerAriaLabel', "Session Type, {0}", modeLabel)
-				: localize('sessionTypePicker.triggerAriaLabel', "Pick Session Type, {0}", modeLabel);
+				? localize('sessionTypePicker.disabledTriggerAriaLabel', 'Session Type, {0}', modeLabel)
+				: localize('sessionTypePicker.triggerAriaLabel', 'Pick Session Type, {0}', modeLabel);
 	}
 }

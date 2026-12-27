@@ -14,31 +14,45 @@ import { ITypeScriptServiceClient } from '../typescriptService';
 
 const getSymbolKind = (kind: string): vscode.SymbolKind => {
 	switch (kind) {
-		case PConst.Kind.module: return vscode.SymbolKind.Module;
-		case PConst.Kind.class: return vscode.SymbolKind.Class;
-		case PConst.Kind.enum: return vscode.SymbolKind.Enum;
-		case PConst.Kind.interface: return vscode.SymbolKind.Interface;
-		case PConst.Kind.method: return vscode.SymbolKind.Method;
-		case PConst.Kind.memberVariable: return vscode.SymbolKind.Property;
-		case PConst.Kind.memberGetAccessor: return vscode.SymbolKind.Property;
-		case PConst.Kind.memberSetAccessor: return vscode.SymbolKind.Property;
-		case PConst.Kind.variable: return vscode.SymbolKind.Variable;
-		case PConst.Kind.const: return vscode.SymbolKind.Variable;
-		case PConst.Kind.localVariable: return vscode.SymbolKind.Variable;
-		case PConst.Kind.function: return vscode.SymbolKind.Function;
-		case PConst.Kind.localFunction: return vscode.SymbolKind.Function;
-		case PConst.Kind.constructSignature: return vscode.SymbolKind.Constructor;
-		case PConst.Kind.constructorImplementation: return vscode.SymbolKind.Constructor;
+		case PConst.Kind.module:
+			return vscode.SymbolKind.Module;
+		case PConst.Kind.class:
+			return vscode.SymbolKind.Class;
+		case PConst.Kind.enum:
+			return vscode.SymbolKind.Enum;
+		case PConst.Kind.interface:
+			return vscode.SymbolKind.Interface;
+		case PConst.Kind.method:
+			return vscode.SymbolKind.Method;
+		case PConst.Kind.memberVariable:
+			return vscode.SymbolKind.Property;
+		case PConst.Kind.memberGetAccessor:
+			return vscode.SymbolKind.Property;
+		case PConst.Kind.memberSetAccessor:
+			return vscode.SymbolKind.Property;
+		case PConst.Kind.variable:
+			return vscode.SymbolKind.Variable;
+		case PConst.Kind.const:
+			return vscode.SymbolKind.Variable;
+		case PConst.Kind.localVariable:
+			return vscode.SymbolKind.Variable;
+		case PConst.Kind.function:
+			return vscode.SymbolKind.Function;
+		case PConst.Kind.localFunction:
+			return vscode.SymbolKind.Function;
+		case PConst.Kind.constructSignature:
+			return vscode.SymbolKind.Constructor;
+		case PConst.Kind.constructorImplementation:
+			return vscode.SymbolKind.Constructor;
 	}
 	return vscode.SymbolKind.Variable;
 };
 
 class TypeScriptDocumentSymbolProvider implements vscode.DocumentSymbolProvider {
-
 	public constructor(
 		private readonly client: ITypeScriptServiceClient,
-		private readonly cachedResponse: CachedResponse<Proto.NavTreeResponse>,
-	) { }
+		private readonly cachedResponse: CachedResponse<Proto.NavTreeResponse>
+	) {}
 
 	public async provideDocumentSymbols(document: vscode.TextDocument, token: vscode.CancellationToken): Promise<vscode.DocumentSymbol[] | undefined> {
 		const file = this.client.toOpenTsFilePath(document);
@@ -60,11 +74,7 @@ class TypeScriptDocumentSymbolProvider implements vscode.DocumentSymbolProvider 
 		return result;
 	}
 
-	private static convertNavTree(
-		resource: vscode.Uri,
-		output: vscode.DocumentSymbol[],
-		item: Proto.NavigationTree,
-	): boolean {
+	private static convertNavTree(resource: vscode.Uri, output: vscode.DocumentSymbol[], item: Proto.NavigationTree): boolean {
 		let shouldInclude = TypeScriptDocumentSymbolProvider.shouldInclueEntry(item);
 		if (!shouldInclude && !item.childItems?.length) {
 			return false;
@@ -96,17 +106,15 @@ class TypeScriptDocumentSymbolProvider implements vscode.DocumentSymbolProvider 
 		let label = item.text;
 
 		switch (item.kind) {
-			case PConst.Kind.memberGetAccessor: label = `(get) ${label}`; break;
-			case PConst.Kind.memberSetAccessor: label = `(set) ${label}`; break;
+			case PConst.Kind.memberGetAccessor:
+				label = `(get) ${label}`;
+				break;
+			case PConst.Kind.memberSetAccessor:
+				label = `(set) ${label}`;
+				break;
 		}
 
-		const symbolInfo = new vscode.DocumentSymbol(
-			label,
-			'',
-			getSymbolKind(item.kind),
-			range,
-			range.contains(selectionRange) ? selectionRange : range);
-
+		const symbolInfo = new vscode.DocumentSymbol(label, '', getSymbolKind(item.kind), range, range.contains(selectionRange) ? selectionRange : range);
 
 		const kindModifiers = parseKindModifier(item.kindModifiers);
 		if (kindModifiers.has(PConst.KindModifiers.deprecated)) {
@@ -124,11 +132,8 @@ class TypeScriptDocumentSymbolProvider implements vscode.DocumentSymbolProvider 
 	}
 }
 
-export function register(
-	selector: DocumentSelector,
-	client: ITypeScriptServiceClient,
-	cachedResponse: CachedResponse<Proto.NavTreeResponse>,
-) {
-	return vscode.languages.registerDocumentSymbolProvider(selector.syntax,
-		new TypeScriptDocumentSymbolProvider(client, cachedResponse), { label: 'TypeScript' });
+export function register(selector: DocumentSelector, client: ITypeScriptServiceClient, cachedResponse: CachedResponse<Proto.NavTreeResponse>) {
+	return vscode.languages.registerDocumentSymbolProvider(selector.syntax, new TypeScriptDocumentSymbolProvider(client, cachedResponse), {
+		label: 'TypeScript'
+	});
 }

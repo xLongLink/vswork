@@ -23,7 +23,7 @@ export class BannerController extends Disposable {
 
 	constructor(
 		private readonly _editor: ICodeEditor,
-		@IInstantiationService private readonly instantiationService: IInstantiationService,
+		@IInstantiationService private readonly instantiationService: IInstantiationService
 	) {
 		super();
 
@@ -57,7 +57,7 @@ class Banner extends Disposable {
 
 	constructor(
 		@IInstantiationService private readonly instantiationService: IInstantiationService,
-		@IMarkdownRendererService private readonly markdownRendererService: IMarkdownRendererService,
+		@IMarkdownRendererService private readonly markdownRendererService: IMarkdownRendererService
 	) {
 		super();
 
@@ -124,19 +124,16 @@ class Banner extends Disposable {
 		// Action
 		const actionBarContainer = append(this.element, $('div.action-container'));
 		this.actionBar = this._register(new ActionBar(actionBarContainer));
-		this.actionBar.push(this._register(
-			new Action(
-				'banner.close',
-				localize('closeBanner', "Close Banner"),
-				ThemeIcon.asClassName(widgetClose),
-				true,
-				() => {
+		this.actionBar.push(
+			this._register(
+				new Action('banner.close', localize('closeBanner', 'Close Banner'), ThemeIcon.asClassName(widgetClose), true, () => {
 					if (typeof item.onClose === 'function') {
 						item.onClose();
 					}
-				}
-			)
-		), { icon: true, label: false });
+				})
+			),
+			{ icon: true, label: false }
+		);
 		this.actionBar.setFocusable(false);
 	}
 }

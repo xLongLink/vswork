@@ -7,9 +7,11 @@ import { join } from 'path';
 import { Application, ApplicationOptions, Logger, Quality } from '../../../../automation';
 import { createApp, timeout, installDiagnosticsHandler, installAppAfterHandler, getRandomUserDataDir, suiteLogsPath, suiteCrashPath } from '../../utils';
 
-export function setup(ensureStableCode: () => { stableCodePath: string | undefined; stableCodeVersion: { major: number; minor: number; patch: number } | undefined }, logger: Logger) {
+export function setup(
+	ensureStableCode: () => { stableCodePath: string | undefined; stableCodeVersion: { major: number; minor: number; patch: number } | undefined },
+	logger: Logger
+) {
 	describe('Data Loss (insiders -> insiders)', function () {
-
 		// Double the timeout since these tests involve 2 startups
 		this.timeout(4 * 60 * 1000);
 
@@ -26,7 +28,6 @@ export function setup(ensureStableCode: () => { stableCodePath: string | undefin
 				crashesPath: suiteCrashPath(this.defaultOptions, 'test_verifies_opened_editors_are_restored')
 			});
 			await app.start();
-
 
 			// Open 3 editors
 			await app.workbench.quickaccess.openFile(join(app.workspacePathOrFolder, 'bin', 'www'));
@@ -139,7 +140,6 @@ export function setup(ensureStableCode: () => { stableCodePath: string | undefin
 	});
 
 	describe('Data Loss (stable -> insiders)', function () {
-
 		// Double the timeout since these tests involve 2 startups
 		this.timeout(4 * 60 * 1000);
 
@@ -148,7 +148,10 @@ export function setup(ensureStableCode: () => { stableCodePath: string | undefin
 
 		// Shared before/after handling
 		installDiagnosticsHandler(logger, () => insidersApp ?? stableApp);
-		installAppAfterHandler(() => insidersApp ?? stableApp, async () => stableApp?.stop());
+		installAppAfterHandler(
+			() => insidersApp ?? stableApp,
+			async () => stableApp?.stop()
+		);
 
 		it('verifies opened editors are restored', async function () {
 			const { stableCodePath, stableCodeVersion } = ensureStableCode();

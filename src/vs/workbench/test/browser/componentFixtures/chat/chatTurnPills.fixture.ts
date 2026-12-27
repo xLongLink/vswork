@@ -32,11 +32,11 @@ function fileDiff(name: string, added: number, removed: number, created: boolean
 }
 
 function stubFileChangesService(diffs: readonly IEditSessionEntryDiff[]): IChatResponseFileChangesService {
-	return new class extends mock<IChatResponseFileChangesService>() {
+	return new (class extends mock<IChatResponseFileChangesService>() {
 		override getChangesForRequest() {
 			return constObservable(diffs);
 		}
-	}();
+	})();
 }
 
 // ============================================================================
@@ -54,22 +54,24 @@ function renderTurnPills(ctx: ComponentFixtureContext, options: IRenderTurnPills
 
 	const instantiationService = createEditorServices(disposableStore, {
 		colorTheme: ctx.theme,
-		additionalServices: (reg) => {
+		additionalServices: reg => {
 			registerChatFixtureServices(reg);
 			reg.defineInstance(IChatResponseFileChangesService, stubFileChangesService(options.diffs));
-		},
+		}
 	});
 
 	const content: IChatTurnPillsPart = {
 		kind: 'turnPills',
 		requestId: 'request-1',
 		sessionResource: URI.parse('vscode-chat-session://agent-host/session-1'),
-		isLastTurn: true,
+		isLastTurn: true
 	};
 	const partContext = upcastPartial<IChatContentPartRenderContext>({ container });
 
 	const listPool = disposableStore.add(instantiationService.createInstance(ChangesSummaryFileListPool, undefined));
-	const part = disposableStore.add(instantiationService.createInstance(ChatTurnPillsContentPart, content, partContext, listPool, { open: !!options.expanded }));
+	const part = disposableStore.add(
+		instantiationService.createInstance(ChatTurnPillsContentPart, content, partContext, listPool, { open: !!options.expanded })
+	);
 
 	// The turn changes summary reuses the checkpoint summary styling, which is
 	// scoped under `.interactive-session` (and relies on `.monaco-workbench` for
@@ -84,87 +86,89 @@ function renderTurnPills(ctx: ComponentFixtureContext, options: IRenderTurnPills
 // Fixtures
 // ============================================================================
 
-export default defineThemedFixtureGroup({ path: 'chat/' }, {
+export default defineThemedFixtureGroup(
+	{ path: 'chat/' },
+	{
+		// --- Standalone content part in each of its states ---
 
-	// --- Standalone content part in each of its states ---
-
-	part: defineThemedFixtureGroup({
-		ChangesOnly_SingleFile: defineComponentFixture({
-			render: (ctx) => renderTurnPills(ctx, { diffs: [fileDiff('app.ts', 12, 5, false)] }),
-		}),
-
-		ChangesOnly_MultipleFiles: defineComponentFixture({
-			render: (ctx) => renderTurnPills(ctx, {
-				diffs: [
-					fileDiff('app.ts', 42, 7, false),
-					fileDiff('util.ts', 118, 64, false),
-					fileDiff('index.ts', 5, 0, true),
-				],
+		part: defineThemedFixtureGroup({
+			ChangesOnly_SingleFile: defineComponentFixture({
+				render: ctx => renderTurnPills(ctx, { diffs: [fileDiff('app.ts', 12, 5, false)] })
 			}),
-		}),
 
-		ChangesOnly_Expanded: defineComponentFixture({
-			render: (ctx) => renderTurnPills(ctx, {
-				expanded: true,
-				diffs: [
-					fileDiff('app.ts', 42, 7, false),
-					fileDiff('util.ts', 118, 64, false),
-					fileDiff('index.ts', 5, 0, true),
-				],
+			ChangesOnly_MultipleFiles: defineComponentFixture({
+				render: ctx =>
+					renderTurnPills(ctx, {
+						diffs: [fileDiff('app.ts', 42, 7, false), fileDiff('util.ts', 118, 64, false), fileDiff('index.ts', 5, 0, true)]
+					})
 			}),
-		}),
 
-		WorkspaceMarkdown: defineComponentFixture({
-			render: (ctx) => renderTurnPills(ctx, {
-				diffs: [
-					fileDiff('README.md', 20, 0, true),
-					fileDiff('app.ts', 8, 3, false),
-				],
+			ChangesOnly_Expanded: defineComponentFixture({
+				render: ctx =>
+					renderTurnPills(ctx, {
+						expanded: true,
+						diffs: [fileDiff('app.ts', 42, 7, false), fileDiff('util.ts', 118, 64, false), fileDiff('index.ts', 5, 0, true)]
+					})
 			}),
-		}),
 
-		NoChanges_Hidden: defineComponentFixture({
-			render: (ctx) => renderTurnPills(ctx, { diffs: [] }),
-		}),
-	}),
-
-	// --- Turn changes summary inside the entire chat ---
-
-	inChat: defineThemedFixtureGroup({
-		Changes: defineComponentFixture({
-			render: (ctx) => renderChatWidget(ctx, {
-				agentHostSession: true,
-				messages: [
-					{
-						user: 'Refactor the fibonacci helper to be iterative',
-						assistant: [
-							{ kind: 'markdown', text: 'I rewrote `fibonacci(n)` to use an iterative loop and updated its callers, avoiding the exponential recursion.' },
-						],
-						fileChanges: [
-							{ name: 'fibon.ts', added: 12, removed: 8, created: false },
-							{ name: 'app.ts', added: 3, removed: 1, created: false },
-						],
-					},
-				],
+			WorkspaceMarkdown: defineComponentFixture({
+				render: ctx =>
+					renderTurnPills(ctx, {
+						diffs: [fileDiff('README.md', 20, 0, true), fileDiff('app.ts', 8, 3, false)]
+					})
 			}),
+
+			NoChanges_Hidden: defineComponentFixture({
+				render: ctx => renderTurnPills(ctx, { diffs: [] })
+			})
 		}),
 
-		ChangesWithExternalFileIgnored: defineComponentFixture({
-			render: (ctx) => renderChatWidget(ctx, {
-				agentHostSession: true,
-				messages: [
-					{
-						user: 'Create a Markdown handoff note in my home folder',
-						assistant: [
-							{ kind: 'markdown', text: 'I added `/home/user/session-notes.md` with the handoff details and updated `app.ts` in the workspace.' },
-						],
-						fileChanges: [
-							{ name: 'session-notes.md', added: 42, removed: 0, created: true, isOutsideWorkspace: true },
-							{ name: 'app.ts', added: 4, removed: 1, created: false },
-						],
-					},
-				],
+		// --- Turn changes summary inside the entire chat ---
+
+		inChat: defineThemedFixtureGroup({
+			Changes: defineComponentFixture({
+				render: ctx =>
+					renderChatWidget(ctx, {
+						agentHostSession: true,
+						messages: [
+							{
+								user: 'Refactor the fibonacci helper to be iterative',
+								assistant: [
+									{
+										kind: 'markdown',
+										text: 'I rewrote `fibonacci(n)` to use an iterative loop and updated its callers, avoiding the exponential recursion.'
+									}
+								],
+								fileChanges: [
+									{ name: 'fibon.ts', added: 12, removed: 8, created: false },
+									{ name: 'app.ts', added: 3, removed: 1, created: false }
+								]
+							}
+						]
+					})
 			}),
-		}),
-	}),
-});
+
+			ChangesWithExternalFileIgnored: defineComponentFixture({
+				render: ctx =>
+					renderChatWidget(ctx, {
+						agentHostSession: true,
+						messages: [
+							{
+								user: 'Create a Markdown handoff note in my home folder',
+								assistant: [
+									{
+										kind: 'markdown',
+										text: 'I added `/home/user/session-notes.md` with the handoff details and updated `app.ts` in the workspace.'
+									}
+								],
+								fileChanges: [
+									{ name: 'session-notes.md', added: 42, removed: 0, created: true, isOutsideWorkspace: true },
+									{ name: 'app.ts', added: 4, removed: 1, created: false }
+								]
+							}
+						]
+					})
+			})
+		})
+	}
+);

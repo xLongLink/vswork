@@ -16,7 +16,7 @@ import '../../../../contrib/chat/browser/widget/media/chat.css';
 
 function createMockContext(): IChatContentPartRenderContext {
 	return {
-		element: new class extends mock<IChatResponseViewModel>() { }(),
+		element: new (class extends mock<IChatResponseViewModel>() {})(),
 		elementIndex: 0,
 		container: document.createElement('div'),
 		content: [],
@@ -27,15 +27,23 @@ function createMockContext(): IChatContentPartRenderContext {
 		diffEditorPool: undefined!,
 		currentWidth: observableValue('currentWidth', 400),
 		onDidChangeVisibility: Event.None,
-		inlineTextModels: upcastPartial<InlineTextModelCollection>({}),
+		inlineTextModels: upcastPartial<InlineTextModelCollection>({})
 	};
 }
 
-function renderCollapsible(context: ComponentFixtureContext, commandText: string, isSandboxWrapped: boolean, isComplete: boolean, isSkipped: boolean = false, isRunningInBackground: boolean = false, intention: string | undefined = undefined): void {
+function renderCollapsible(
+	context: ComponentFixtureContext,
+	commandText: string,
+	isSandboxWrapped: boolean,
+	isComplete: boolean,
+	isSkipped: boolean = false,
+	isRunningInBackground: boolean = false,
+	intention: string | undefined = undefined
+): void {
 	const { container, disposableStore } = context;
 
 	const instantiationService = createEditorServices(disposableStore, {
-		colorTheme: context.theme,
+		colorTheme: context.theme
 	});
 
 	container.style.width = '500px';
@@ -50,74 +58,98 @@ function renderCollapsible(context: ComponentFixtureContext, commandText: string
 	contentElement.style.padding = '8px';
 	contentElement.style.color = 'var(--vscode-descriptionForeground)';
 
-	const wrapper = disposableStore.add(instantiationService.createInstance(
-		ChatTerminalThinkingCollapsibleWrapper,
-		commandText,
-		intention,
-		isSandboxWrapped,
-		contentElement,
-		createMockContext(),
-		false,
-		isComplete,
-		isSkipped,
-		isRunningInBackground,
-		undefined,
-		true,
-	));
+	const wrapper = disposableStore.add(
+		instantiationService.createInstance(
+			ChatTerminalThinkingCollapsibleWrapper,
+			commandText,
+			intention,
+			isSandboxWrapped,
+			contentElement,
+			createMockContext(),
+			false,
+			isComplete,
+			isSkipped,
+			isRunningInBackground,
+			undefined,
+			true
+		)
+	);
 
 	itemContainer.appendChild(wrapper.domNode);
 }
 
-export default defineThemedFixtureGroup({ path: 'chat/terminalCollapsible/' }, {
-	'Ran - simple command': defineComponentFixture({
-		render: ctx => renderCollapsible(ctx, 'ls -lh', false, true),
-	}),
-	'Running - simple command': defineComponentFixture({
-		render: ctx => renderCollapsible(ctx, 'ls -lh', false, false),
-	}),
-	'Ran sandbox - simple command': defineComponentFixture({
-		render: ctx => renderCollapsible(ctx, 'ls -lh', true, true),
-	}),
-	'Running sandbox - simple command': defineComponentFixture({
-		render: ctx => renderCollapsible(ctx, 'ls -lh', true, false),
-	}),
-	'Ran - special chars': defineComponentFixture({
-		render: ctx => renderCollapsible(ctx, 'grep -rn "hello" ./src --include="*.ts"', false, true),
-	}),
-	'Ran sandbox - special chars': defineComponentFixture({
-		render: ctx => renderCollapsible(ctx, 'grep -rn "hello" ./src --include="*.ts"', true, true),
-	}),
-	'Ran - backticks': defineComponentFixture({
-		render: ctx => renderCollapsible(ctx, 'echo `date` && echo `hostname`', false, true),
-	}),
-	'Ran sandbox - backticks': defineComponentFixture({
-		render: ctx => renderCollapsible(ctx, 'echo `date` && echo `hostname`', true, true),
-	}),
-	'Ran sandbox - powershell backticks': defineComponentFixture({
-		render: ctx => renderCollapsible(ctx, 'Get-Process | Where-Object {$_.Name -eq `"notepad`"}', true, true),
-	}),
-	'Ran - with intention': defineComponentFixture({
-		render: ctx => renderCollapsible(ctx, 'ls -lh', false, true, false, false, 'List files in the repo root'),
-	}),
-	'Height parity - with and without intention': defineComponentFixture({
-		render: ctx => {
-			renderCollapsible(ctx, 'ls -lh', false, true);
-			renderCollapsible(ctx, 'ls -lh', false, true, false, false, 'List files in the repo root');
-		},
-	}),
-	'Running - with intention': defineComponentFixture({
-		render: ctx => renderCollapsible(ctx, 'npm test', false, false, false, false, 'Run the test suite'),
-	}),
-	'Ran sandbox - with intention': defineComponentFixture({
-		render: ctx => renderCollapsible(ctx, 'ls -lh', true, true, false, false, 'List files in the repo root'),
-	}),
-	'Ran - long intention and command': defineComponentFixture({
-		render: ctx => renderCollapsible(ctx, 'grep -rn deprecatedHelper ./src --include=*.ts --color=never | head -50', false, true, false, false, 'Search the entire repository for references to the deprecated helper function'),
-	}),
-	'Ran - long intention short command': defineComponentFixture({
-		render: ctx => renderCollapsible(ctx, 'pwd', false, true, false, false, 'Print the absolute path of the current working directory so I know where I am'),
-	}),
-	'Ran - short intention long command': defineComponentFixture({
-		render: ctx => renderCollapsible(ctx, 'find . -type f -name "*.ts" -not -path "*/node_modules/*" -newer package.json', false, true, false, false, 'Find changed files'),
-	}),
-});
+export default defineThemedFixtureGroup(
+	{ path: 'chat/terminalCollapsible/' },
+	{
+		'Ran - simple command': defineComponentFixture({
+			render: ctx => renderCollapsible(ctx, 'ls -lh', false, true)
+		}),
+		'Running - simple command': defineComponentFixture({
+			render: ctx => renderCollapsible(ctx, 'ls -lh', false, false)
+		}),
+		'Ran sandbox - simple command': defineComponentFixture({
+			render: ctx => renderCollapsible(ctx, 'ls -lh', true, true)
+		}),
+		'Running sandbox - simple command': defineComponentFixture({
+			render: ctx => renderCollapsible(ctx, 'ls -lh', true, false)
+		}),
+		'Ran - special chars': defineComponentFixture({
+			render: ctx => renderCollapsible(ctx, 'grep -rn "hello" ./src --include="*.ts"', false, true)
+		}),
+		'Ran sandbox - special chars': defineComponentFixture({
+			render: ctx => renderCollapsible(ctx, 'grep -rn "hello" ./src --include="*.ts"', true, true)
+		}),
+		'Ran - backticks': defineComponentFixture({
+			render: ctx => renderCollapsible(ctx, 'echo `date` && echo `hostname`', false, true)
+		}),
+		'Ran sandbox - backticks': defineComponentFixture({
+			render: ctx => renderCollapsible(ctx, 'echo `date` && echo `hostname`', true, true)
+		}),
+		'Ran sandbox - powershell backticks': defineComponentFixture({
+			render: ctx => renderCollapsible(ctx, 'Get-Process | Where-Object {$_.Name -eq `"notepad`"}', true, true)
+		}),
+		'Ran - with intention': defineComponentFixture({
+			render: ctx => renderCollapsible(ctx, 'ls -lh', false, true, false, false, 'List files in the repo root')
+		}),
+		'Height parity - with and without intention': defineComponentFixture({
+			render: ctx => {
+				renderCollapsible(ctx, 'ls -lh', false, true);
+				renderCollapsible(ctx, 'ls -lh', false, true, false, false, 'List files in the repo root');
+			}
+		}),
+		'Running - with intention': defineComponentFixture({
+			render: ctx => renderCollapsible(ctx, 'npm test', false, false, false, false, 'Run the test suite')
+		}),
+		'Ran sandbox - with intention': defineComponentFixture({
+			render: ctx => renderCollapsible(ctx, 'ls -lh', true, true, false, false, 'List files in the repo root')
+		}),
+		'Ran - long intention and command': defineComponentFixture({
+			render: ctx =>
+				renderCollapsible(
+					ctx,
+					'grep -rn deprecatedHelper ./src --include=*.ts --color=never | head -50',
+					false,
+					true,
+					false,
+					false,
+					'Search the entire repository for references to the deprecated helper function'
+				)
+		}),
+		'Ran - long intention short command': defineComponentFixture({
+			render: ctx =>
+				renderCollapsible(ctx, 'pwd', false, true, false, false, 'Print the absolute path of the current working directory so I know where I am')
+		}),
+		'Ran - short intention long command': defineComponentFixture({
+			render: ctx =>
+				renderCollapsible(
+					ctx,
+					'find . -type f -name "*.ts" -not -path "*/node_modules/*" -newer package.json',
+					false,
+					true,
+					false,
+					false,
+					'Find changed files'
+				)
+		})
+	}
+);

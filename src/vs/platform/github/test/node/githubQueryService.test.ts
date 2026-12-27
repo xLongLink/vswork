@@ -22,14 +22,7 @@ import { GitHubTransport } from '../../common/githubTransport.js';
 import { GitHubHostCapabilities } from '../../common/githubTypes.js';
 import { FakeScheduler } from './fakeScheduler.js';
 import { nodeFetch } from './nodeFetch.js';
-import {
-	ProgrammableGitHubServer,
-	gitHubGraphQLResponse,
-	gitHubGraphQLStep,
-	gitHubJsonResponse,
-	gitHubRestStep,
-} from './programmableGitHubServer.js';
-
+import { ProgrammableGitHubServer, gitHubGraphQLResponse, gitHubGraphQLStep, gitHubJsonResponse, gitHubRestStep } from './programmableGitHubServer.js';
 
 const policy: GitHubEntityPollingPolicy = {
 	dormantGrace: 20,
@@ -37,7 +30,7 @@ const policy: GitHubEntityPollingPolicy = {
 	visible: 10,
 	background: 100,
 	failureBackoff: { immediateRetries: 0, base: 30, maximum: 300, jitter: 0 },
-	jitter: 0,
+	jitter: 0
 };
 
 const availableCapabilities: GitHubHostCapabilities = {
@@ -45,37 +38,33 @@ const availableCapabilities: GitHubHostCapabilities = {
 	mergeQueue: true,
 	mergeQueueRemovals: true,
 	reviewThreads: true,
-	checkContextRequiredness: true,
+	checkContextRequiredness: true
 };
 
 class TestCapabilitiesService implements IGitHubCapabilities {
-
-	constructor(readonly value: GitHubHostCapabilities = availableCapabilities) { }
+	constructor(readonly value: GitHubHostCapabilities = availableCapabilities) {}
 
 	getCapabilities(): Promise<GitHubHostCapabilities> {
 		return Promise.resolve(this.value);
 	}
-
 }
 
 class SequencedCapabilitiesService implements IGitHubCapabilities {
 	private _index = 0;
 
-	constructor(private readonly _values: readonly GitHubHostCapabilities[]) { }
+	constructor(private readonly _values: readonly GitHubHostCapabilities[]) {}
 
 	getCapabilities(): Promise<GitHubHostCapabilities> {
 		return Promise.resolve(this._values[Math.min(this._index++, this._values.length - 1)]);
 	}
-
 }
 
 class TestCredentialService implements IGitHubCredentials, IDisposable {
-
 	private readonly _onDidInvalidate = new Emitter<GitHubCredentialInvalidation>();
 	readonly onDidInvalidate = this._onDidInvalidate.event;
 	private readonly _controller = new CancellationTokenSource();
 
-	constructor(private readonly _account: { readonly host: string; readonly accountId: string }) { }
+	constructor(private readonly _account: { readonly host: string; readonly accountId: string }) {}
 
 	getCredential(cancellationToken: CancellationToken): Promise<GitHubCredential> {
 		if (cancellationToken.isCancellationRequested) {
@@ -85,18 +74,18 @@ class TestCredentialService implements IGitHubCredentials, IDisposable {
 			account: this._account,
 			token: 'token',
 			generation: 1,
-			cancellationToken: this._controller.token,
+			cancellationToken: this._controller.token
 		});
 	}
 
-	handleRequestError(): void { }
+	handleRequestError(): void {}
 
 	invalidate(): void {
 		const credential: GitHubCredential = {
 			account: this._account,
 			token: 'token',
 			generation: 1,
-			cancellationToken: this._controller.token,
+			cancellationToken: this._controller.token
 		};
 		this._controller.cancel();
 		this._onDidInvalidate.fire({ credential, reason: 'account' });
@@ -120,7 +109,10 @@ suite('GitHubQueryService', () => {
 		}
 	}
 
-	function setup(server: ProgrammableGitHubServer, capabilities: GitHubHostCapabilities | IGitHubCapabilities = availableCapabilities): {
+	function setup(
+		server: ProgrammableGitHubServer,
+		capabilities: GitHubHostCapabilities | IGitHubCapabilities = availableCapabilities
+	): {
 		readonly account: { readonly host: string; readonly accountId: string };
 		readonly ref: GitHubRepositoryRef;
 		readonly clock: FakeScheduler;
@@ -134,15 +126,9 @@ suite('GitHubQueryService', () => {
 		const credentials = disposables.add(new TestCredentialService(account));
 		const transport = disposables.add(new GitHubTransport(nodeFetch));
 		const capabilityService = hasKey(capabilities, { getCapabilities: true }) ? capabilities : new TestCapabilitiesService(capabilities);
-		const service = disposables.add(new GitHubQueryService(
-			clock,
-			policy,
-			credentials,
-			transport,
-			server.createEndpointService(),
-			capabilityService,
-			new NullLogService(),
-		));
+		const service = disposables.add(
+			new GitHubQueryService(clock, policy, credentials, transport, server.createEndpointService(), capabilityService, new NullLogService())
+		);
 		return { account, ref, clock, credentials, service, transport };
 	}
 
@@ -150,7 +136,7 @@ suite('GitHubQueryService', () => {
 		return {
 			nameWithOwner: 'octo/repo',
 			primaryLanguage: { name: 'TypeScript' },
-			stargazerCount: 42,
+			stargazerCount: 42
 		};
 	}
 
@@ -168,91 +154,111 @@ suite('GitHubQueryService', () => {
 			labels: { nodes: [{ name: 'bug' }] },
 			createdAt: '2026-08-18T00:00:00Z',
 			updatedAt: '2026-08-18T01:00:00Z',
-			closedAt: '2026-08-18T02:00:00Z',
+			closedAt: '2026-08-18T02:00:00Z'
 		};
 	}
 
 	test('requests only the repository fields needed for canonicalization and link presentation', async () => {
 		await withServer(async server => {
-			server.enqueue(gitHubGraphQLStep({
-				assert: request => assert.strictEqual(request.graphQl?.query?.replace(/\s+/g, ' ').trim(),
-					'query HydrateGitHubResources($owner0: String!, $repo0: String!) { r0: repository(owner: $owner0, name: $repo0) { nameWithOwner primaryLanguage { name } stargazerCount } rateLimit { limit remaining used resetAt } }'),
-				response: gitHubGraphQLResponse({ r0: graphQLRepository() }),
-			}));
+			server.enqueue(
+				gitHubGraphQLStep({
+					assert: request =>
+						assert.strictEqual(
+							request.graphQl?.query?.replace(/\s+/g, ' ').trim(),
+							'query HydrateGitHubResources($owner0: String!, $repo0: String!) { r0: repository(owner: $owner0, name: $repo0) { nameWithOwner primaryLanguage { name } stargazerCount } rateLimit { limit remaining used resetAt } }'
+						),
+					response: gitHubGraphQLResponse({ r0: graphQLRepository() })
+				})
+			);
 			const { ref, service, transport } = setup(server);
 			const request = spy(transport, 'graphql');
 			disposables.add(toDisposable(() => request.restore()));
 			const subscription = disposables.add(service.subscribeRepository(ref, { priority: 'visible' }));
 			await service.hydrateResources([{ kind: 'repository', ref }], cancellationToken());
-			assert.deepStrictEqual({
-				repository: subscription.resource.state.get().value,
-				requests: request.getCalls().map(call => ({ priority: call.args[6], caller: call.args[7]?.caller })),
-			}, {
-				repository: { nameWithOwner: 'octo/repo', language: 'TypeScript', stars: 42 },
-				requests: [{ priority: 'interactive', caller: 'github.query' }],
-			});
+			assert.deepStrictEqual(
+				{
+					repository: subscription.resource.state.get().value,
+					requests: request.getCalls().map(call => ({ priority: call.args[6], caller: call.args[7]?.caller }))
+				},
+				{
+					repository: { nameWithOwner: 'octo/repo', language: 'TypeScript', stars: 42 },
+					requests: [{ priority: 'interactive', caller: 'github.query' }]
+				}
+			);
 			server.assertSatisfied();
 		});
 	});
 
 	test('hydrates repository and issue resources in one GraphQL request', async () => {
 		await withServer(async server => {
-			server.enqueue(gitHubGraphQLStep({
-				queryIncludes: 'HydrateGitHubResources',
-				assert: request => assert.deepStrictEqual(request.graphQl?.variables, {
-					owner0: 'octo',
-					repo0: 'repo',
-					owner1: 'octo',
-					repo1: 'repo',
-					number1: 7,
-				}),
-				response: gitHubGraphQLResponse({
-					r0: graphQLRepository(),
-					r1: {
-						issue: graphQLIssue(),
-					},
-				}),
-			}));
+			server.enqueue(
+				gitHubGraphQLStep({
+					queryIncludes: 'HydrateGitHubResources',
+					assert: request =>
+						assert.deepStrictEqual(request.graphQl?.variables, {
+							owner0: 'octo',
+							repo0: 'repo',
+							owner1: 'octo',
+							repo1: 'repo',
+							number1: 7
+						}),
+					response: gitHubGraphQLResponse({
+						r0: graphQLRepository(),
+						r1: {
+							issue: graphQLIssue()
+						}
+					})
+				})
+			);
 			const { account, service } = setup(server);
 			const repositoryRef = { ...account, owner: 'octo', repo: 'repo' };
 			const issueRef = { ...account, owner: 'octo', repo: 'repo', number: 7 };
 			const repository = service.subscribeRepository(repositoryRef, { priority: 'visible' });
 			const issue = service.subscribeIssue(issueRef, { priority: 'visible' });
 
-			await service.hydrateResources([
-				{ kind: 'repository', ref: repositoryRef },
-				{ kind: 'issue', ref: issueRef },
-			], cancellationToken());
-			await service.hydrateResources([
-				{ kind: 'repository', ref: repositoryRef },
-				{ kind: 'issue', ref: issueRef },
-			], cancellationToken());
+			await service.hydrateResources(
+				[
+					{ kind: 'repository', ref: repositoryRef },
+					{ kind: 'issue', ref: issueRef }
+				],
+				cancellationToken()
+			);
+			await service.hydrateResources(
+				[
+					{ kind: 'repository', ref: repositoryRef },
+					{ kind: 'issue', ref: issueRef }
+				],
+				cancellationToken()
+			);
 
-			assert.deepStrictEqual({
-				repository: repository.resource.state.get().value,
-				issue: issue.resource.state.get().value,
-			}, {
-				repository: {
-					nameWithOwner: 'octo/repo',
-					language: 'TypeScript',
-					stars: 42,
+			assert.deepStrictEqual(
+				{
+					repository: repository.resource.state.get().value,
+					issue: issue.resource.state.get().value
 				},
-				issue: {
-					id: 'I7',
-					number: 7,
-					title: 'Issue',
-					body: 'Body',
-					url: 'https://example.test/octo/repo/issues/7',
-					state: 'closed',
-					stateReason: 'not_planned',
-					author: { login: 'ghost' },
-					assignees: [{ id: 'U3', login: 'assignee' }],
-					labels: ['bug'],
-					createdAt: '2026-08-18T00:00:00Z',
-					updatedAt: '2026-08-18T01:00:00Z',
-					closedAt: '2026-08-18T02:00:00Z',
-				},
-			});
+				{
+					repository: {
+						nameWithOwner: 'octo/repo',
+						language: 'TypeScript',
+						stars: 42
+					},
+					issue: {
+						id: 'I7',
+						number: 7,
+						title: 'Issue',
+						body: 'Body',
+						url: 'https://example.test/octo/repo/issues/7',
+						state: 'closed',
+						stateReason: 'not_planned',
+						author: { login: 'ghost' },
+						assignees: [{ id: 'U3', login: 'assignee' }],
+						labels: ['bug'],
+						createdAt: '2026-08-18T00:00:00Z',
+						updatedAt: '2026-08-18T01:00:00Z',
+						closedAt: '2026-08-18T02:00:00Z'
+					}
+				}
+			);
 			server.assertSatisfied();
 		});
 	});
@@ -260,23 +266,30 @@ suite('GitHubQueryService', () => {
 	test('selects issue author IDs through the Node interface', async () => {
 		await withServer(async server => {
 			let query: string | undefined;
-			server.enqueue(gitHubGraphQLStep({
-				assert: request => { query = request.graphQl?.query; },
-				response: gitHubGraphQLResponse({
-					r0: { issue: { ...graphQLIssue(), author: { id: 'U2', login: 'author' } } },
-				}),
-			}));
+			server.enqueue(
+				gitHubGraphQLStep({
+					assert: request => {
+						query = request.graphQl?.query;
+					},
+					response: gitHubGraphQLResponse({
+						r0: { issue: { ...graphQLIssue(), author: { id: 'U2', login: 'author' } } }
+					})
+				})
+			);
 			const { ref, service } = setup(server);
 			const issueRef = { ...ref, number: 7 };
 			const subscription = disposables.add(service.subscribeIssue(issueRef, { priority: 'visible' }));
 			await service.hydrateResources([{ kind: 'issue', ref: issueRef }], cancellationToken());
-			assert.deepStrictEqual({
-				authorIdOnNode: query?.replace(/\s+/g, ' ').includes('author { login ... on Node { id } }'),
-				author: subscription.resource.state.get().value?.author,
-			}, {
-				authorIdOnNode: true,
-				author: { id: 'U2', login: 'author' },
-			});
+			assert.deepStrictEqual(
+				{
+					authorIdOnNode: query?.replace(/\s+/g, ' ').includes('author { login ... on Node { id } }'),
+					author: subscription.resource.state.get().value?.author
+				},
+				{
+					authorIdOnNode: true,
+					author: { id: 'U2', login: 'author' }
+				}
+			);
 			server.assertSatisfied();
 		});
 	});
@@ -287,11 +300,12 @@ suite('GitHubQueryService', () => {
 				server.enqueue(
 					gitHubGraphQLStep({
 						queryIncludes: 'HydrateGitHubResources',
-						response: failure === 'batch'
-							? gitHubGraphQLResponse(undefined, [{ message: 'denied', type: 'FORBIDDEN' }])
-							: gitHubGraphQLResponse({ r0: {} }),
+						response:
+							failure === 'batch'
+								? gitHubGraphQLResponse(undefined, [{ message: 'denied', type: 'FORBIDDEN' }])
+								: gitHubGraphQLResponse({ r0: {} })
 					}),
-					gitHubRestStep({ method: 'GET', path: '/repos/octo/repo', response: gitHubJsonResponse(repositoryResponse('octo/repo')) }),
+					gitHubRestStep({ method: 'GET', path: '/repos/octo/repo', response: gitHubJsonResponse(repositoryResponse('octo/repo')) })
 				);
 				const { ref, clock, service } = setup(server);
 				const repository = disposables.add(service.subscribeRepository(ref, { priority: 'visible' }));
@@ -304,15 +318,29 @@ suite('GitHubQueryService', () => {
 				const failed = repository.resource.state.get();
 				const retryAt = clock.nextDueTime;
 				clock.flushDue();
-				await waitForState(repository.resource.state, state => state.status === 'ready', state => state.error);
-				assert.deepStrictEqual({
-					status: failed.status, complete: failed.complete, error: failed.error?.kind, retryAt,
-					recovered: repository.resource.state.get().value?.nameWithOwner,
-					requests: server.requests.map(request => request.graphQl ? 'graphql' : request.servicePath),
-				}, {
-					status: 'error', complete: false, error: failure === 'batch' ? 'authorization' : 'malformedResponse', retryAt: 0,
-					recovered: 'octo/repo', requests: ['graphql', '/repos/octo/repo'],
-				});
+				await waitForState(
+					repository.resource.state,
+					state => state.status === 'ready',
+					state => state.error
+				);
+				assert.deepStrictEqual(
+					{
+						status: failed.status,
+						complete: failed.complete,
+						error: failed.error?.kind,
+						retryAt,
+						recovered: repository.resource.state.get().value?.nameWithOwner,
+						requests: server.requests.map(request => (request.graphQl ? 'graphql' : request.servicePath))
+					},
+					{
+						status: 'error',
+						complete: false,
+						error: failure === 'batch' ? 'authorization' : 'malformedResponse',
+						retryAt: 0,
+						recovered: 'octo/repo',
+						requests: ['graphql', '/repos/octo/repo']
+					}
+				);
 				server.assertSatisfied();
 			});
 		});
@@ -320,29 +348,45 @@ suite('GitHubQueryService', () => {
 
 	test('marks missing repository and issue hydration results incomplete without polling them', async () => {
 		await withServer(async server => {
-			server.enqueue(gitHubGraphQLStep({
-				queryIncludes: 'HydrateGitHubResources',
-				response: gitHubGraphQLResponse({ r0: null, r1: { issue: null } }),
-			}));
+			server.enqueue(
+				gitHubGraphQLStep({
+					queryIncludes: 'HydrateGitHubResources',
+					response: gitHubGraphQLResponse({ r0: null, r1: { issue: null } })
+				})
+			);
 			const { ref, clock, service } = setup(server);
 			const issueRef = { ...ref, number: 7 };
 			const repository = disposables.add(service.subscribeRepository(ref, { priority: 'visible' }));
 			const issue = disposables.add(service.subscribeIssue(issueRef, { priority: 'visible' }));
-			await service.hydrateResources([{ kind: 'repository', ref }, { kind: 'issue', ref: issueRef }], cancellationToken());
-			assert.deepStrictEqual({
-				states: [repository.resource.state.get(), issue.resource.state.get()].map(state => ({
-					status: state.status, complete: state.complete, error: state.error?.kind, value: state.value,
-				})),
-				issueRef: issue.resource.ref,
-				timers: clock.pendingCount,
-				requests: server.requests.length,
-			}, {
-				states: [
-					{ status: 'error', complete: false, error: 'notFound', value: undefined },
-					{ status: 'error', complete: false, error: 'notFound', value: undefined },
+			await service.hydrateResources(
+				[
+					{ kind: 'repository', ref },
+					{ kind: 'issue', ref: issueRef }
 				],
-				issueRef, timers: 0, requests: 1,
-			});
+				cancellationToken()
+			);
+			assert.deepStrictEqual(
+				{
+					states: [repository.resource.state.get(), issue.resource.state.get()].map(state => ({
+						status: state.status,
+						complete: state.complete,
+						error: state.error?.kind,
+						value: state.value
+					})),
+					issueRef: issue.resource.ref,
+					timers: clock.pendingCount,
+					requests: server.requests.length
+				},
+				{
+					states: [
+						{ status: 'error', complete: false, error: 'notFound', value: undefined },
+						{ status: 'error', complete: false, error: 'notFound', value: undefined }
+					],
+					issueRef,
+					timers: 0,
+					requests: 1
+				}
+			);
 			server.assertSatisfied();
 		});
 	});
@@ -351,7 +395,7 @@ suite('GitHubQueryService', () => {
 		await withServer(async server => {
 			server.enqueue(
 				gitHubRestStep({ method: 'GET', path: '/repos/octo/repo/issues/7', response: gitHubJsonResponse(issueResponse('open')) }),
-				gitHubRestStep({ method: 'GET', path: '/repos/octo/repo/issues/7', response: gitHubJsonResponse(issueResponse('open')) }),
+				gitHubRestStep({ method: 'GET', path: '/repos/octo/repo/issues/7', response: gitHubJsonResponse(issueResponse('open')) })
 			);
 			const { ref, clock, service } = setup(server);
 			const issue = disposables.add(service.subscribeIssue({ ...ref, number: 7 }, { priority: 'background' }));
@@ -368,9 +412,14 @@ suite('GitHubQueryService', () => {
 			issue.dispose();
 			assert.throws(() => issue.update({ priority: 'visible' }), /disposed/);
 			clock.advanceBy(20);
-			assert.deepStrictEqual({ dueTimes, requests: server.requests.length, timers: clock.pendingCount }, {
-				dueTimes: [100, 10, 20, 110], requests: 2, timers: 0,
-			});
+			assert.deepStrictEqual(
+				{ dueTimes, requests: server.requests.length, timers: clock.pendingCount },
+				{
+					dueTimes: [100, 10, 20, 110],
+					requests: 2,
+					timers: 0
+				}
+			);
 			server.assertSatisfied();
 		});
 	});
@@ -386,15 +435,15 @@ suite('GitHubQueryService', () => {
 					queryIncludes: 'HydrateGitHubResources',
 					assert: async () => hydrationStarted.complete(),
 					waitFor: releaseHydration.p,
-					response: gitHubGraphQLResponse({ r0: { issue: graphQLIssue() } }),
+					response: gitHubGraphQLResponse({ r0: { issue: graphQLIssue() } })
 				}),
 				gitHubRestStep({
 					method: 'GET',
 					path: '/repos/octo/repo/issues/7',
 					assert: async () => refreshStarted.complete(),
 					waitFor: releaseRefresh.p,
-					response: gitHubJsonResponse({ ...issueResponse('open'), title: 'REST issue' }),
-				}),
+					response: gitHubJsonResponse({ ...issueResponse('open'), title: 'REST issue' })
+				})
 			);
 			const { account, service } = setup(server);
 			const ref = { ...account, owner: 'octo', repo: 'repo', number: 7 };
@@ -422,26 +471,30 @@ suite('GitHubQueryService', () => {
 				gitHubRestStep({
 					method: 'GET',
 					path: '/repos/octo/repo',
-					response: gitHubJsonResponse(repositoryResponse('new-owner/new-repo'), { etag: '"repo"' }),
+					response: gitHubJsonResponse(repositoryResponse('new-owner/new-repo'), { etag: '"repo"' })
 				}),
 				gitHubRestStep({
 					method: 'GET',
 					path: '/repos/octo/repo/issues/7',
-					response: gitHubJsonResponse(issueResponse('closed'), { etag: '"issue"' }),
+					response: gitHubJsonResponse(issueResponse('closed'), { etag: '"issue"' })
 				}),
 				gitHubRestStep({
 					method: 'GET',
 					path: '/repos/new-owner/new-repo',
 					assert: async () => repositoryPolled.complete(),
-					response: gitHubJsonResponse(repositoryResponse('new-owner/new-repo'), { etag: '"repo-2"' }),
-				}),
+					response: gitHubJsonResponse(repositoryResponse('new-owner/new-repo'), { etag: '"repo-2"' })
+				})
 			);
 			const { account, clock, service } = setup(server);
 			const repositoryA = service.subscribeRepository({ ...account, owner: 'octo', repo: 'repo' }, { priority: 'visible' });
 			const repositoryB = service.subscribeRepository({ ...account, owner: 'OCTO', repo: 'REPO' }, { priority: 'background' });
 			assert.strictEqual(repositoryA.resource, repositoryB.resource);
 			clock.flushDue();
-			await waitForState(repositoryA.resource.state, state => state.status === 'ready', state => state.error);
+			await waitForState(
+				repositoryA.resource.state,
+				state => state.status === 'ready',
+				state => state.error
+			);
 
 			// The server answers requests in arrival order, so poll the issue only once the repository has loaded.
 			const issueA = service.subscribeIssue({ ...account, owner: 'octo', repo: 'repo', number: 7 }, { priority: 'visible' });
@@ -451,53 +504,55 @@ suite('GitHubQueryService', () => {
 			await issueA.refresh();
 			const canonical = service.subscribeRepository({ ...account, owner: 'new-owner', repo: 'new-repo' }, { priority: 'background' });
 
-			assert.deepStrictEqual({
-				canonicalShared: canonical.resource === repositoryA.resource,
-				repositoryRef: repositoryA.resource.ref,
-				repository: repositoryA.resource.state.get(),
-				issue: issueA.resource.state.get(),
-			}, {
-				canonicalShared: true,
-				repositoryRef: { ...account, owner: 'new-owner', repo: 'new-repo' },
-				repository: {
-					value: {
-						nameWithOwner: 'new-owner/new-repo',
-					},
-					status: 'ready',
-					complete: true,
-					observedAt: new Date(0).toISOString(),
-					attemptedAt: new Date(0).toISOString(),
+			assert.deepStrictEqual(
+				{
+					canonicalShared: canonical.resource === repositoryA.resource,
+					repositoryRef: repositoryA.resource.ref,
+					repository: repositoryA.resource.state.get(),
+					issue: issueA.resource.state.get()
 				},
-				issue: {
-					value: {
-						id: 'I7',
-						number: 7,
-						title: 'Issue',
-						body: 'Body',
-						url: 'https://example.test/issues/7',
-						state: 'closed',
-						stateReason: 'completed',
-						author: { id: '2', login: 'author' },
-						assignees: [{ id: '3', login: 'assignee' }],
-						labels: ['bug'],
-						createdAt: '2026-01-01T00:00:00Z',
-						updatedAt: '2026-01-02T00:00:00Z',
-						closedAt: '2026-01-03T00:00:00Z',
+				{
+					canonicalShared: true,
+					repositoryRef: { ...account, owner: 'new-owner', repo: 'new-repo' },
+					repository: {
+						value: {
+							nameWithOwner: 'new-owner/new-repo'
+						},
+						status: 'ready',
+						complete: true,
+						observedAt: new Date(0).toISOString(),
+						attemptedAt: new Date(0).toISOString()
 					},
-					status: 'ready',
-					complete: true,
-					observedAt: new Date(0).toISOString(),
-					attemptedAt: new Date(0).toISOString(),
-				},
-			});
+					issue: {
+						value: {
+							id: 'I7',
+							number: 7,
+							title: 'Issue',
+							body: 'Body',
+							url: 'https://example.test/issues/7',
+							state: 'closed',
+							stateReason: 'completed',
+							author: { id: '2', login: 'author' },
+							assignees: [{ id: '3', login: 'assignee' }],
+							labels: ['bug'],
+							createdAt: '2026-01-01T00:00:00Z',
+							updatedAt: '2026-01-02T00:00:00Z',
+							closedAt: '2026-01-03T00:00:00Z'
+						},
+						status: 'ready',
+						complete: true,
+						observedAt: new Date(0).toISOString(),
+						attemptedAt: new Date(0).toISOString()
+					}
+				}
+			);
 
 			clock.advanceBy(10);
 			await repositoryPolled.p;
-			assert.deepStrictEqual(server.requests.map(request => request.servicePath), [
-				'/repos/octo/repo',
-				'/repos/octo/repo/issues/7',
-				'/repos/new-owner/new-repo',
-			]);
+			assert.deepStrictEqual(
+				server.requests.map(request => request.servicePath),
+				['/repos/octo/repo', '/repos/octo/repo/issues/7', '/repos/new-owner/new-repo']
+			);
 
 			repositoryA.dispose();
 			repositoryB.dispose();
@@ -510,19 +565,24 @@ suite('GitHubQueryService', () => {
 
 	test('loads and shares immutable commit resources without polling', async () => {
 		await withServer(async server => {
-			server.enqueue(gitHubRestStep({
-				method: 'GET',
-				path: '/repos/octo/repo/commits/abc123',
-				response: gitHubJsonResponse({
-					sha: 'abc123',
-					html_url: 'https://example.test/octo/repo/commit/abc123',
-					author: { id: 2, login: 'author' },
-					commit: {
-						message: 'Commit subject\n\nCommit body',
-						author: { name: 'Author Name', date: '2026-09-22T12:00:00Z' },
-					},
-				}, { etag: '"commit"' }),
-			}));
+			server.enqueue(
+				gitHubRestStep({
+					method: 'GET',
+					path: '/repos/octo/repo/commits/abc123',
+					response: gitHubJsonResponse(
+						{
+							sha: 'abc123',
+							html_url: 'https://example.test/octo/repo/commit/abc123',
+							author: { id: 2, login: 'author' },
+							commit: {
+								message: 'Commit subject\n\nCommit body',
+								author: { name: 'Author Name', date: '2026-09-22T12:00:00Z' }
+							}
+						},
+						{ etag: '"commit"' }
+					)
+				})
+			);
 			const { account, clock, service } = setup(server);
 			const commitA = service.subscribeCommit({ ...account, owner: 'octo', repo: 'repo', sha: 'abc123' }, { priority: 'visible' });
 			const commitB = service.subscribeCommit({ ...account, owner: 'OCTO', repo: 'REPO', sha: 'ABC123' }, { priority: 'background' });
@@ -536,9 +596,12 @@ suite('GitHubQueryService', () => {
 				message: 'Commit subject\n\nCommit body',
 				url: 'https://example.test/octo/repo/commit/abc123',
 				author: { id: '2', login: 'author' },
-				committedAt: '2026-09-22T12:00:00Z',
+				committedAt: '2026-09-22T12:00:00Z'
 			});
-			assert.deepStrictEqual(server.requests.map(request => request.servicePath), ['/repos/octo/repo/commits/abc123']);
+			assert.deepStrictEqual(
+				server.requests.map(request => request.servicePath),
+				['/repos/octo/repo/commits/abc123']
+			);
 			commitA.dispose();
 			commitB.dispose();
 			server.assertSatisfied();
@@ -552,14 +615,14 @@ suite('GitHubQueryService', () => {
 				gitHubRestStep({
 					method: 'GET',
 					path: '/repos/octo/repo/issues/7',
-					response: gitHubJsonResponse(issueResponse('open')),
+					response: gitHubJsonResponse(issueResponse('open'))
 				}),
 				gitHubRestStep({
 					method: 'GET',
 					path: '/repos/octo/repo/issues/7',
 					assert: async () => resumedPoll.complete(),
-					response: gitHubJsonResponse(issueResponse('open')),
-				}),
+					response: gitHubJsonResponse(issueResponse('open'))
+				})
 			);
 			const { credentials, clock, ref, service } = setup(server);
 			const issueRef = { ...ref, number: 7 };
@@ -594,14 +657,14 @@ suite('GitHubQueryService', () => {
 					path: '/repos/octo/repo/issues/7',
 					assert: async () => firstStarted.complete(),
 					waitFor: releaseFirst.p,
-					response: gitHubJsonResponse(issueResponse('open')),
+					response: gitHubJsonResponse(issueResponse('open'))
 				}),
 				gitHubRestStep({
 					method: 'GET',
 					path: '/repos/octo/repo/issues/7',
 					assert: async () => resumedStarted.complete(),
-					response: gitHubJsonResponse(issueResponse('open')),
-				}),
+					response: gitHubJsonResponse(issueResponse('open'))
+				})
 			);
 			const { clock, ref, service } = setup(server);
 			const issueRef = { ...ref, number: 7 };
@@ -617,15 +680,18 @@ suite('GitHubQueryService', () => {
 			await resumed.refresh();
 			await releaseFirst.complete();
 
-			assert.deepStrictEqual({
-				sameResource: resumed.resource === first.resource,
-				status: resumed.resource.state.get().status,
-				requestCount: server.requests.length,
-			}, {
-				sameResource: true,
-				status: 'ready',
-				requestCount: 2,
-			});
+			assert.deepStrictEqual(
+				{
+					sameResource: resumed.resource === first.resource,
+					status: resumed.resource.state.get().status,
+					requestCount: server.requests.length
+				},
+				{
+					sameResource: true,
+					status: 'ready',
+					requestCount: 2
+				}
+			);
 			resumed.dispose();
 			server.assertSatisfied();
 		});
@@ -638,27 +704,29 @@ suite('GitHubQueryService', () => {
 				mergeQueue: false,
 				mergeQueueRemovals: false,
 				reviewThreads: false,
-				checkContextRequiredness: false,
+				checkContextRequiredness: false
 			};
 			const disabled = setup(server, unavailable);
 			await assert.rejects(
 				() => disabled.service.hydrateResources([{ kind: 'repository', ref: disabled.ref }], cancellationToken()),
-				error => error instanceof Error && error.message.includes('GraphQL is unavailable'),
+				error => error instanceof Error && error.message.includes('GraphQL is unavailable')
 			);
 			assert.strictEqual(server.requests.length, 0);
 
-			server.enqueue(gitHubGraphQLStep({
-				queryIncludes: 'HydrateGitHubResources',
-				response: gitHubGraphQLResponse(undefined, [{ message: 'Unknown field', extensions: { code: 'undefinedField' } }]),
-			}));
+			server.enqueue(
+				gitHubGraphQLStep({
+					queryIncludes: 'HydrateGitHubResources',
+					response: gitHubGraphQLResponse(undefined, [{ message: 'Unknown field', extensions: { code: 'undefinedField' } }])
+				})
+			);
 			const enabled = setup(server);
 			await assert.rejects(
 				() => enabled.service.hydrateResources([{ kind: 'repository', ref: enabled.ref }], cancellationToken()),
-				error => error instanceof Error && error.message.includes('Unknown field'),
+				error => error instanceof Error && error.message.includes('Unknown field')
 			);
 			await assert.rejects(
 				() => enabled.service.hydrateResources([{ kind: 'repository', ref: enabled.ref }], cancellationToken()),
-				error => error instanceof Error && error.message.includes('unsupported'),
+				error => error instanceof Error && error.message.includes('unsupported')
 			);
 
 			assert.strictEqual(server.requests.length, 1);
@@ -670,14 +738,19 @@ suite('GitHubQueryService', () => {
 		test(`surfaces GraphQL ${type} without accepting partial query data`, async () => {
 			await withServer(async server => {
 				const errors = [{ type, message: 'Query rate limited' }];
-				server.enqueue(gitHubGraphQLStep({
-					queryIncludes: 'HydrateGitHubResources',
-					response: gitHubGraphQLResponse({ r0: graphQLRepository() }, errors),
-				}));
+				server.enqueue(
+					gitHubGraphQLStep({
+						queryIncludes: 'HydrateGitHubResources',
+						response: gitHubGraphQLResponse({ r0: graphQLRepository() }, errors)
+					})
+				);
 				const { service, ref } = setup(server);
 
 				await assert.rejects(() => service.hydrateResources([{ kind: 'repository', ref }], cancellationToken()), {
-					name: 'GitHubRequestError', kind: 'rateLimit', statusCode: 200, graphQLErrors: errors,
+					name: 'GitHubRequestError',
+					kind: 'rateLimit',
+					statusCode: 200,
+					graphQLErrors: errors
 				});
 				server.assertSatisfied();
 			});
@@ -689,41 +762,46 @@ suite('GitHubQueryService', () => {
 			server.enqueue(
 				gitHubGraphQLStep({
 					queryIncludes: 'HydrateGitHubResources',
-					response: gitHubGraphQLResponse(undefined, [{ message: 'Something went wrong while executing your query' }]),
+					response: gitHubGraphQLResponse(undefined, [{ message: 'Something went wrong while executing your query' }])
 				}),
 				gitHubGraphQLStep({
 					queryIncludes: 'HydrateGitHubResources',
-					response: gitHubGraphQLResponse({ r0: graphQLRepository() }),
+					response: gitHubGraphQLResponse({ r0: graphQLRepository() })
 				}),
 				gitHubGraphQLStep({
 					queryIncludes: 'HydrateGitHubResources',
-					response: gitHubGraphQLResponse({ r0: graphQLRepository() }),
-				}),
+					response: gitHubGraphQLResponse({ r0: graphQLRepository() })
+				})
 			);
 			const transientQuery = setup(server);
 			const queryRepository = disposables.add(transientQuery.service.subscribeRepository(transientQuery.ref, { priority: 'background' }));
 			await assert.rejects(
 				() => transientQuery.service.hydrateResources([{ kind: 'repository', ref: transientQuery.ref }], cancellationToken()),
-				error => error instanceof Error && error.message.includes('Something went wrong'),
+				error => error instanceof Error && error.message.includes('Something went wrong')
 			);
 			await transientQuery.service.hydrateResources([{ kind: 'repository', ref: transientQuery.ref }], cancellationToken());
 
-			const transientCapabilities = setup(server, new SequencedCapabilitiesService([
-				{ ...availableCapabilities, graphql: false },
-				availableCapabilities,
-			]));
-			const capabilitiesRepository = disposables.add(transientCapabilities.service.subscribeRepository(transientCapabilities.ref, { priority: 'background' }));
+			const transientCapabilities = setup(
+				server,
+				new SequencedCapabilitiesService([{ ...availableCapabilities, graphql: false }, availableCapabilities])
+			);
+			const capabilitiesRepository = disposables.add(
+				transientCapabilities.service.subscribeRepository(transientCapabilities.ref, { priority: 'background' })
+			);
 			await assert.rejects(
 				() => transientCapabilities.service.hydrateResources([{ kind: 'repository', ref: transientCapabilities.ref }], cancellationToken()),
-				error => error instanceof Error && error.message.includes('GraphQL is unavailable'),
+				error => error instanceof Error && error.message.includes('GraphQL is unavailable')
 			);
 			await transientCapabilities.service.hydrateResources([{ kind: 'repository', ref: transientCapabilities.ref }], cancellationToken());
 
-			assert.deepStrictEqual({
-				queryRepository: queryRepository.resource.state.get().value?.nameWithOwner,
-				capabilitiesRepository: capabilitiesRepository.resource.state.get().value?.nameWithOwner,
-				requests: server.requests.length,
-			}, { queryRepository: 'octo/repo', capabilitiesRepository: 'octo/repo', requests: 3 });
+			assert.deepStrictEqual(
+				{
+					queryRepository: queryRepository.resource.state.get().value?.nameWithOwner,
+					capabilitiesRepository: capabilitiesRepository.resource.state.get().value?.nameWithOwner,
+					requests: server.requests.length
+				},
+				{ queryRepository: 'octo/repo', capabilitiesRepository: 'octo/repo', requests: 3 }
+			);
 			server.assertSatisfied();
 		});
 	});
@@ -731,11 +809,15 @@ suite('GitHubQueryService', () => {
 	test('spaces out retries the longer an entity keeps failing', async () => {
 		await withServer(async server => {
 			const { clock, ref, service } = setup(server);
-			server.enqueue(...Array.from({ length: 3 }, () => gitHubRestStep({
-				method: 'GET',
-				path: '/repos/octo/repo/issues/7',
-				response: gitHubJsonResponse({ message: 'Not Found' }, { status: 404 }),
-			})));
+			server.enqueue(
+				...Array.from({ length: 3 }, () =>
+					gitHubRestStep({
+						method: 'GET',
+						path: '/repos/octo/repo/issues/7',
+						response: gitHubJsonResponse({ message: 'Not Found' }, { status: 404 })
+					})
+				)
+			);
 			const subscription = service.subscribeIssue({ ...ref, number: 7 }, { priority: 'visible' });
 
 			await assert.rejects(() => subscription.refresh());
@@ -747,17 +829,20 @@ suite('GitHubQueryService', () => {
 			await assert.rejects(() => subscription.refresh());
 
 			// The visible cadence is 10ms, so a failure must never be retried at it.
-			assert.deepStrictEqual({
-				firstRetryAt,
-				secondRetryAt,
-				thirdRetryAt: clock.nextDueTime,
-				requestCount: server.requests.length,
-			}, {
-				firstRetryAt: 30,
-				secondRetryAt: 90,
-				thirdRetryAt: 210,
-				requestCount: 3,
-			});
+			assert.deepStrictEqual(
+				{
+					firstRetryAt,
+					secondRetryAt,
+					thirdRetryAt: clock.nextDueTime,
+					requestCount: server.requests.length
+				},
+				{
+					firstRetryAt: 30,
+					secondRetryAt: 90,
+					thirdRetryAt: 210,
+					requestCount: 3
+				}
+			);
 			subscription.dispose();
 			server.assertSatisfied();
 		});
@@ -772,21 +857,28 @@ suite('GitHubQueryService', () => {
 			const jittered = disposables.add(new FakeScheduler({ now: 0, jitterValues: [7] }));
 			const credentials = disposables.add(new TestCredentialService({ host: new URL(server.apiBaseUrl).host, accountId: '101' }));
 			const transport = disposables.add(new GitHubTransport(nodeFetch));
-			const service = disposables.add(new GitHubQueryService(
-				jittered,
-				{ ...policy, failureBackoff: { ...policy.failureBackoff, jitter: 10 } },
-				credentials,
-				transport,
-				server.createEndpointService(),
-				new TestCapabilitiesService(),
-				new NullLogService(),
-			));
-			server.enqueue(gitHubRestStep({
-				method: 'GET',
-				path: '/repos/octo/repo/issues/7',
-				response: gitHubJsonResponse({ message: 'Not Found' }, { status: 404 }),
-			}));
-			const subscription = service.subscribeIssue({ host: new URL(server.apiBaseUrl).host, accountId: '101', owner: 'octo', repo: 'repo', number: 7 }, { priority: 'background' });
+			const service = disposables.add(
+				new GitHubQueryService(
+					jittered,
+					{ ...policy, failureBackoff: { ...policy.failureBackoff, jitter: 10 } },
+					credentials,
+					transport,
+					server.createEndpointService(),
+					new TestCapabilitiesService(),
+					new NullLogService()
+				)
+			);
+			server.enqueue(
+				gitHubRestStep({
+					method: 'GET',
+					path: '/repos/octo/repo/issues/7',
+					response: gitHubJsonResponse({ message: 'Not Found' }, { status: 404 })
+				})
+			);
+			const subscription = service.subscribeIssue(
+				{ host: new URL(server.apiBaseUrl).host, accountId: '101', owner: 'octo', repo: 'repo', number: 7 },
+				{ priority: 'background' }
+			);
 
 			await assert.rejects(() => subscription.refresh());
 
@@ -820,6 +912,6 @@ function issueResponse(state: 'open' | 'closed'): object {
 		labels: [{ name: 'bug' }],
 		created_at: '2026-01-01T00:00:00Z',
 		updated_at: '2026-01-02T00:00:00Z',
-		closed_at: state === 'closed' ? '2026-01-03T00:00:00Z' : null,
+		closed_at: state === 'closed' ? '2026-01-03T00:00:00Z' : null
 	};
 }

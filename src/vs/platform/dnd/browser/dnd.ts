@@ -26,7 +26,6 @@ import { extractSelection } from '../../opener/common/opener.js';
 import { Registry } from '../../registry/common/platform.js';
 import { IMarker } from '../../markers/common/markers.js';
 
-
 //#region Editor / Resources DND
 
 export const CodeDataTransfers = {
@@ -36,7 +35,7 @@ export const CodeDataTransfers = {
 	MARKERS: 'application/vnd.code.diagnostics',
 	NOTEBOOK_CELL_OUTPUT: 'notebook-cell-output',
 	SCM_HISTORY_ITEM: 'scm-history-item',
-	CHAT_REFERENCE: 'application/vnd.code.chat-reference',
+	CHAT_REFERENCE: 'application/vnd.code.chat-reference'
 };
 
 export interface IDraggedResourceEditorInput extends IBaseTextResourceEditorInput {
@@ -59,7 +58,6 @@ export interface IDraggedResourceEditorInput extends IBaseTextResourceEditorInpu
 export function extractEditorsDropData(e: DragEvent): Array<IDraggedResourceEditorInput> {
 	const editors: IDraggedResourceEditorInput[] = [];
 	if (e.dataTransfer && e.dataTransfer.types.length > 0) {
-
 		// Data Transfer: Code Editors
 		const rawEditorsData = e.dataTransfer.getData(CodeDataTransfers.EDITORS);
 		if (rawEditorsData) {
@@ -149,7 +147,12 @@ export async function extractEditorsAndFilesDropData(accessor: ServicesAccessor,
 			const instantiationService = accessor.get(IInstantiationService);
 			const filesData = await instantiationService.invokeFunction(accessor => extractFilesDropData(accessor, e));
 			for (const fileData of filesData) {
-				editors.push({ resource: fileData.resource, contents: fileData.contents?.toString(), isExternal: true, allowWorkspaceOpen: fileData.isDirectory });
+				editors.push({
+					resource: fileData.resource,
+					contents: fileData.contents?.toString(),
+					isExternal: true,
+					allowWorkspaceOpen: fileData.isDirectory
+				});
 			}
 		}
 	}
@@ -163,7 +166,8 @@ export function createDraggedEditorInputFromRawResourcesData(rawResourcesData: s
 	if (rawResourcesData) {
 		const resourcesRaw: string[] = JSON.parse(rawResourcesData);
 		for (const resourceRaw of resourcesRaw) {
-			if (resourceRaw.indexOf(':') > 0) { // mitigate https://github.com/microsoft/vscode/issues/124946
+			if (resourceRaw.indexOf(':') > 0) {
+				// mitigate https://github.com/microsoft/vscode/issues/124946
 				const { selection, uri } = extractSelection(URI.parse(resourceRaw));
 				editors.push({ resource: uri, options: { selection } });
 			}
@@ -173,7 +177,6 @@ export function createDraggedEditorInputFromRawResourcesData(rawResourcesData: s
 	return editors;
 }
 
-
 interface IFileTransferData {
 	resource: URI;
 	isDirectory?: boolean;
@@ -181,7 +184,6 @@ interface IFileTransferData {
 }
 
 async function extractFilesDropData(accessor: ServicesAccessor, event: DragEvent): Promise<IFileTransferData[]> {
-
 	// Try to extract via `FileSystemHandle`
 	if (WebFileSystemAccess.supported(mainWindow)) {
 		const items = event.dataTransfer?.items;
@@ -253,10 +255,11 @@ export async function extractFileListData(accessor: ServicesAccessor, files: Fil
 	for (let i = 0; i < files.length; i++) {
 		const file = files.item(i);
 		if (file) {
-
 			// Skip for very large files because this operation is unbuffered
 			if (file.size > 100 * ByteSize.MB) {
-				dialogService.warn(localize('fileTooLarge', "File is too large to open as untitled editor. Please upload it first into the file explorer and then try again."));
+				dialogService.warn(
+					localize('fileTooLarge', 'File is too large to open as untitled editor. Please upload it first into the file explorer and then try again.')
+				);
 				continue;
 			}
 
@@ -406,7 +409,6 @@ Registry.add(Extensions.DragAndDropContribution, new DragAndDropContributionRegi
  * A singleton to store transfer data during drag & drop operations that are only valid within the application.
  */
 export class LocalSelectionTransfer<T> {
-
 	private static readonly INSTANCE = new LocalSelectionTransfer();
 
 	private data?: T[];

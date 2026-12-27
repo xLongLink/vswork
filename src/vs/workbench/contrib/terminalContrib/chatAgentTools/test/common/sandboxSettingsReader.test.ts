@@ -20,10 +20,7 @@ suite('sandboxSettingsReader', () => {
 		const cfg = new TestConfigurationService();
 		cfg.setUserConfiguration(AgentSandboxSettingId.AgentSandboxEnabled, AgentSandboxEnabledValue.On);
 
-		assert.strictEqual(
-			readSandboxSetting<string>(cfg, new NullLogService(), AgentSandboxSettingId.AgentSandboxEnabled),
-			AgentSandboxEnabledValue.On,
-		);
+		assert.strictEqual(readSandboxSetting<string>(cfg, new NullLogService(), AgentSandboxSettingId.AgentSandboxEnabled), AgentSandboxEnabledValue.On);
 	});
 
 	test('forwards the network default and explicit network restrictions to the agent host', async () => {
@@ -33,18 +30,12 @@ suite('sandboxSettingsReader', () => {
 		const values = [readAgentHostSandboxValues(cfg, logService)];
 		await cfg.setUserConfiguration(settingId, false);
 		values.push(readAgentHostSandboxValues(cfg, logService));
-		assert.deepStrictEqual(values, [
-			{ [AgentHostSandboxKey.AllowNetwork]: true },
-			{ [AgentHostSandboxKey.AllowNetwork]: false },
-		]);
+		assert.deepStrictEqual(values, [{ [AgentHostSandboxKey.AllowNetwork]: true }, { [AgentHostSandboxKey.AllowNetwork]: false }]);
 	});
 
 	test('returns undefined when nothing is configured', () => {
 		const cfg = new TestConfigurationService();
-		assert.strictEqual(
-			readSandboxSetting<string>(cfg, new NullLogService(), AgentSandboxSettingId.AgentSandboxEnabled),
-			undefined,
-		);
+		assert.strictEqual(readSandboxSetting<string>(cfg, new NullLogService(), AgentSandboxSettingId.AgentSandboxEnabled), undefined);
 	});
 
 	for (const [settingId, key, defaultValue] of [
@@ -54,7 +45,7 @@ suite('sandboxSettingsReader', () => {
 		[AgentSandboxSettingId.AgentSandboxAuthenticateGit, AgentHostSandboxKey.AuthenticateGit, true],
 		[AgentSandboxSettingId.AgentSandboxAuthenticateGh, AgentHostSandboxKey.AuthenticateGh, true],
 		[AgentSandboxSettingId.AgentSandboxAllowDevToolAccess, AgentHostSandboxKey.AllowDevToolAccess, true],
-		[AgentSandboxSettingId.AgentSandboxAllowLocalNetwork, AgentHostSandboxKey.AllowLocalNetwork, true],
+		[AgentSandboxSettingId.AgentSandboxAllowLocalNetwork, AgentHostSandboxKey.AllowLocalNetwork, true]
 	] as const) {
 		test(`forwards ${settingId} default and explicit choices to the agent host`, async () => {
 			const cfg = new TestConfigurationService({ [settingId]: terminalChatAgentToolsConfiguration[settingId].default });
@@ -70,26 +61,26 @@ suite('sandboxSettingsReader', () => {
 
 	test('does not forward policy authority through ordinary sandbox settings', () => {
 		const settingId = AgentSandboxSettingId.AgentSandboxEnabled;
-		const cfg = new class extends TestConfigurationService {
+		const cfg = new (class extends TestConfigurationService {
 			override inspect<T>(key: string) {
 				const value = super.inspect<T>(key);
 				return { ...value, policyValue: key === settingId ? value.value : undefined };
 			}
-		}({ [settingId]: AgentSandboxEnabledValue.On });
+		})({ [settingId]: AgentSandboxEnabledValue.On });
 		assert.deepStrictEqual(readAgentHostSandboxValues(cfg, new NullLogService()), {
-			enabled: 'on',
+			enabled: 'on'
 		});
 	});
 
 	test('does not turn an off policy or a user opt-in into a mandatory sandbox floor', () => {
 		const settingId = AgentSandboxSettingId.AgentSandboxEnabled;
 		for (const value of [AgentSandboxEnabledValue.Off, false]) {
-			const cfg = new class extends TestConfigurationService {
+			const cfg = new (class extends TestConfigurationService {
 				override inspect<T>(key: string) {
 					const inspected = super.inspect<T>(key);
 					return { ...inspected, policyValue: key === settingId ? inspected.value : undefined };
 				}
-			}({ [settingId]: value });
+			})({ [settingId]: value });
 			assert.deepStrictEqual(readAgentHostSandboxValues(cfg, new NullLogService()), { enabled: 'off' });
 		}
 		const personal = new TestConfigurationService({ [settingId]: AgentSandboxEnabledValue.On });
@@ -99,17 +90,11 @@ suite('sandboxSettingsReader', () => {
 	test('normalizes legacy boolean form of chat.agent.sandbox.enabled', () => {
 		const cfgOn = new TestConfigurationService();
 		cfgOn.setUserConfiguration(AgentSandboxSettingId.AgentSandboxEnabled, true);
-		assert.strictEqual(
-			readSandboxSetting<string>(cfgOn, new NullLogService(), AgentSandboxSettingId.AgentSandboxEnabled),
-			AgentSandboxEnabledValue.On,
-		);
+		assert.strictEqual(readSandboxSetting<string>(cfgOn, new NullLogService(), AgentSandboxSettingId.AgentSandboxEnabled), AgentSandboxEnabledValue.On);
 
 		const cfgOff = new TestConfigurationService();
 		cfgOff.setUserConfiguration(AgentSandboxSettingId.AgentSandboxEnabled, false);
-		assert.strictEqual(
-			readSandboxSetting<string>(cfgOff, new NullLogService(), AgentSandboxSettingId.AgentSandboxEnabled),
-			AgentSandboxEnabledValue.Off,
-		);
+		assert.strictEqual(readSandboxSetting<string>(cfgOff, new NullLogService(), AgentSandboxSettingId.AgentSandboxEnabled), AgentSandboxEnabledValue.Off);
 	});
 
 	test('readAgentHostSandboxValues builds a bag keyed by prefix-free agent-host sandbox sub-keys', () => {
@@ -123,7 +108,7 @@ suite('sandboxSettingsReader', () => {
 		assert.deepStrictEqual(bag, {
 			[AgentHostSandboxKey.Enabled]: AgentSandboxEnabledValue.On,
 			[AgentHostSandboxKey.AllowUnsandboxedCommands]: true,
-			[AgentHostSandboxKey.AllowedNetworkDomains]: ['example.com'],
+			[AgentHostSandboxKey.AllowedNetworkDomains]: ['example.com']
 		});
 	});
 

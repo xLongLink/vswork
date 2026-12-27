@@ -6,52 +6,52 @@
 export const ansiColorIdentifiers: { colorName: string; colorValue: string }[] = [];
 export const ansiColorMap: { [key: string]: { index: number } } = {
 	'terminal.ansiBlack': {
-		index: 0,
+		index: 0
 	},
 	'terminal.ansiRed': {
-		index: 1,
+		index: 1
 	},
 	'terminal.ansiGreen': {
-		index: 2,
+		index: 2
 	},
 	'terminal.ansiYellow': {
-		index: 3,
+		index: 3
 	},
 	'terminal.ansiBlue': {
-		index: 4,
+		index: 4
 	},
 	'terminal.ansiMagenta': {
-		index: 5,
+		index: 5
 	},
 	'terminal.ansiCyan': {
-		index: 6,
+		index: 6
 	},
 	'terminal.ansiWhite': {
-		index: 7,
+		index: 7
 	},
 	'terminal.ansiBrightBlack': {
-		index: 8,
+		index: 8
 	},
 	'terminal.ansiBrightRed': {
-		index: 9,
+		index: 9
 	},
 	'terminal.ansiBrightGreen': {
-		index: 10,
+		index: 10
 	},
 	'terminal.ansiBrightYellow': {
-		index: 11,
+		index: 11
 	},
 	'terminal.ansiBrightBlue': {
-		index: 12,
+		index: 12
 	},
 	'terminal.ansiBrightMagenta': {
-		index: 13,
+		index: 13
 	},
 	'terminal.ansiBrightCyan': {
-		index: 14,
+		index: 14
 	},
 	'terminal.ansiBrightWhite': {
-		index: 15,
+		index: 15
 	}
 };
 

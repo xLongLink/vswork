@@ -15,7 +15,15 @@ import { ILanguageService } from '../../../common/languages/language.js';
 import { ILanguageConfigurationService } from '../../../common/languages/languageConfigurationRegistry.js';
 import { NullState } from '../../../common/languages/nullTokenize.js';
 import { TextModel } from '../../../common/model/textModel.js';
-import { InternalModelContentChangeEvent, ModelInjectedTextChangedEvent, ModelRawContentChangedEvent, ModelRawFlush, ModelRawLineChanged, ModelRawLinesDeleted, ModelRawLinesInserted } from '../../../common/textModelEvents.js';
+import {
+	InternalModelContentChangeEvent,
+	ModelInjectedTextChangedEvent,
+	ModelRawContentChangedEvent,
+	ModelRawFlush,
+	ModelRawLineChanged,
+	ModelRawLinesDeleted,
+	ModelRawLinesInserted
+} from '../../../common/textModelEvents.js';
 import { createModelServices, createTextModel, instantiateTextModel } from '../testTextModel.js';
 import { mock } from '../../../../base/test/common/mock.js';
 import { IViewModel } from '../../../common/viewModel.js';
@@ -29,16 +37,10 @@ const LINE4 = '';
 const LINE5 = '1';
 
 suite('Editor Model - Model', () => {
-
 	let thisModel: TextModel;
 
 	setup(() => {
-		const text =
-			LINE1 + '\r\n' +
-			LINE2 + '\n' +
-			LINE3 + '\n' +
-			LINE4 + '\r\n' +
-			LINE5;
+		const text = LINE1 + '\r\n' + LINE2 + '\n' + LINE3 + '\n' + LINE4 + '\r\n' + LINE5;
 		thisModel = createTextModel(text);
 	});
 
@@ -97,20 +99,19 @@ suite('Editor Model - Model', () => {
 		assert.strictEqual(thisModel.getLineContent(5), ' First Line');
 	});
 
-
 	// --------- insert text eventing
 
 	function withEventCapturing(callback: () => void): ModelRawContentChangedEvent | null {
 		let e: ModelRawContentChangedEvent | null = null;
-		const spyViewModel = new class extends mock<IViewModel>() {
+		const spyViewModel = new (class extends mock<IViewModel>() {
 			override onDidChangeContentOrInjectedText(_e: InternalModelContentChangeEvent | ModelInjectedTextChangedEvent) {
 				if (e !== null || !(_e instanceof InternalModelContentChangeEvent)) {
 					assert.fail('Unexpected assertion error');
 				}
 				e = _e.rawContentChangedEvent;
 			}
-			override emitContentChangeEvent(e: InternalModelContentChangeEvent | ModelInjectedTextChangedEvent): void { }
-		};
+			override emitContentChangeEvent(e: InternalModelContentChangeEvent | ModelInjectedTextChangedEvent): void {}
+		})();
 		thisModel.registerViewModel(spyViewModel);
 		callback();
 		thisModel.unregisterViewModel(spyViewModel);
@@ -128,31 +129,15 @@ suite('Editor Model - Model', () => {
 		const e = withEventCapturing(() => {
 			thisModel.applyEdits([EditOperation.insert(new Position(1, 1), 'foo ')]);
 		});
-		assert.deepStrictEqual(e, new ModelRawContentChangedEvent(
-			[
-				new ModelRawLineChanged(1, 1)
-			],
-			2,
-			false,
-			false
-		));
+		assert.deepStrictEqual(e, new ModelRawContentChangedEvent([new ModelRawLineChanged(1, 1)], 2, false, false));
 	});
 
 	test('model insert text with one newline eventing', () => {
 		const e = withEventCapturing(() => {
 			thisModel.applyEdits([EditOperation.insert(new Position(1, 3), ' new line\nNo longer')]);
 		});
-		assert.deepStrictEqual(e, new ModelRawContentChangedEvent(
-			[
-				new ModelRawLineChanged(1, 1),
-				new ModelRawLinesInserted(2, 2, 1),
-			],
-			2,
-			false,
-			false
-		));
+		assert.deepStrictEqual(e, new ModelRawContentChangedEvent([new ModelRawLineChanged(1, 1), new ModelRawLinesInserted(2, 2, 1)], 2, false, false));
 	});
-
 
 	// --------- delete text
 
@@ -214,58 +199,28 @@ suite('Editor Model - Model', () => {
 		const e = withEventCapturing(() => {
 			thisModel.applyEdits([EditOperation.delete(new Range(1, 1, 1, 2))]);
 		});
-		assert.deepStrictEqual(e, new ModelRawContentChangedEvent(
-			[
-				new ModelRawLineChanged(1, 1),
-			],
-			2,
-			false,
-			false
-		));
+		assert.deepStrictEqual(e, new ModelRawContentChangedEvent([new ModelRawLineChanged(1, 1)], 2, false, false));
 	});
 
 	test('model delete all text from a line eventing', () => {
 		const e = withEventCapturing(() => {
 			thisModel.applyEdits([EditOperation.delete(new Range(1, 1, 1, 14))]);
 		});
-		assert.deepStrictEqual(e, new ModelRawContentChangedEvent(
-			[
-				new ModelRawLineChanged(1, 1),
-			],
-			2,
-			false,
-			false
-		));
+		assert.deepStrictEqual(e, new ModelRawContentChangedEvent([new ModelRawLineChanged(1, 1)], 2, false, false));
 	});
 
 	test('model delete text from two lines eventing', () => {
 		const e = withEventCapturing(() => {
 			thisModel.applyEdits([EditOperation.delete(new Range(1, 4, 2, 6))]);
 		});
-		assert.deepStrictEqual(e, new ModelRawContentChangedEvent(
-			[
-				new ModelRawLineChanged(1, 1),
-				new ModelRawLinesDeleted(2, 2, 1),
-			],
-			2,
-			false,
-			false
-		));
+		assert.deepStrictEqual(e, new ModelRawContentChangedEvent([new ModelRawLineChanged(1, 1), new ModelRawLinesDeleted(2, 2, 1)], 2, false, false));
 	});
 
 	test('model delete text from many lines eventing', () => {
 		const e = withEventCapturing(() => {
 			thisModel.applyEdits([EditOperation.delete(new Range(1, 4, 3, 5))]);
 		});
-		assert.deepStrictEqual(e, new ModelRawContentChangedEvent(
-			[
-				new ModelRawLineChanged(1, 1),
-				new ModelRawLinesDeleted(2, 3, 1),
-			],
-			2,
-			false,
-			false
-		));
+		assert.deepStrictEqual(e, new ModelRawContentChangedEvent([new ModelRawLineChanged(1, 1), new ModelRawLinesDeleted(2, 3, 1)], 2, false, false));
 	});
 
 	// --------- getValueInRange
@@ -303,40 +258,29 @@ suite('Editor Model - Model', () => {
 		const e = withEventCapturing(() => {
 			thisModel.setValue('new value');
 		});
-		assert.deepStrictEqual(e, new ModelRawContentChangedEvent(
-			[
-				new ModelRawFlush()
-			],
-			2,
-			false,
-			false
-		));
+		assert.deepStrictEqual(e, new ModelRawContentChangedEvent([new ModelRawFlush()], 2, false, false));
 	});
 
 	test('issue #46342: Maintain edit operation order in applyEdits', () => {
-		const res = thisModel.applyEdits([
-			{ range: new Range(2, 1, 2, 1), text: 'a' },
-			{ range: new Range(1, 1, 1, 1), text: 'b' },
-		], true);
+		const res = thisModel.applyEdits(
+			[
+				{ range: new Range(2, 1, 2, 1), text: 'a' },
+				{ range: new Range(1, 1, 1, 1), text: 'b' }
+			],
+			true
+		);
 
 		assert.deepStrictEqual(res[0].range, new Range(2, 1, 2, 2));
 		assert.deepStrictEqual(res[1].range, new Range(1, 1, 1, 2));
 	});
 });
 
-
 // --------- Special Unicode LINE SEPARATOR character
 suite('Editor Model - Model Line Separators', () => {
-
 	let thisModel: TextModel;
 
 	setup(() => {
-		const text =
-			LINE1 + '\u2028' +
-			LINE2 + '\n' +
-			LINE3 + '\u2028' +
-			LINE4 + '\r\n' +
-			LINE5;
+		const text = LINE1 + '\u2028' + LINE2 + '\n' + LINE3 + '\u2028' + LINE4 + '\r\n' + LINE5;
 		thisModel = createTextModel(text);
 	});
 
@@ -362,16 +306,13 @@ suite('Editor Model - Model Line Separators', () => {
 	});
 });
 
-
 // --------- Words
 
 suite('Editor Model - Words', () => {
-
 	const OUTER_LANGUAGE_ID = 'outerMode';
 	const INNER_LANGUAGE_ID = 'innerMode';
 
 	class OuterMode extends Disposable {
-
 		public readonly languageId = OUTER_LANGUAGE_ID;
 
 		constructor(
@@ -383,34 +324,35 @@ suite('Editor Model - Words', () => {
 			this._register(languageConfigurationService.register(this.languageId, {}));
 
 			const languageIdCodec = languageService.languageIdCodec;
-			this._register(TokenizationRegistry.register(this.languageId, {
-				getInitialState: (): IState => NullState,
-				tokenize: undefined!,
-				tokenizeEncoded: (line: string, hasEOL: boolean, state: IState): EncodedTokenizationResult => {
-					const tokensArr: number[] = [];
-					let prevLanguageId: string | undefined = undefined;
-					for (let i = 0; i < line.length; i++) {
-						const languageId = (line.charAt(i) === 'x' ? INNER_LANGUAGE_ID : OUTER_LANGUAGE_ID);
-						const encodedLanguageId = languageIdCodec.encodeLanguageId(languageId);
-						if (prevLanguageId !== languageId) {
-							tokensArr.push(i);
-							tokensArr.push((encodedLanguageId << MetadataConsts.LANGUAGEID_OFFSET));
+			this._register(
+				TokenizationRegistry.register(this.languageId, {
+					getInitialState: (): IState => NullState,
+					tokenize: undefined!,
+					tokenizeEncoded: (line: string, hasEOL: boolean, state: IState): EncodedTokenizationResult => {
+						const tokensArr: number[] = [];
+						let prevLanguageId: string | undefined = undefined;
+						for (let i = 0; i < line.length; i++) {
+							const languageId = line.charAt(i) === 'x' ? INNER_LANGUAGE_ID : OUTER_LANGUAGE_ID;
+							const encodedLanguageId = languageIdCodec.encodeLanguageId(languageId);
+							if (prevLanguageId !== languageId) {
+								tokensArr.push(i);
+								tokensArr.push(encodedLanguageId << MetadataConsts.LANGUAGEID_OFFSET);
+							}
+							prevLanguageId = languageId;
 						}
-						prevLanguageId = languageId;
-					}
 
-					const tokens = new Uint32Array(tokensArr.length);
-					for (let i = 0; i < tokens.length; i++) {
-						tokens[i] = tokensArr[i];
+						const tokens = new Uint32Array(tokensArr.length);
+						for (let i = 0; i < tokens.length; i++) {
+							tokens[i] = tokensArr[i];
+						}
+						return new EncodedTokenizationResult(tokens, [], state);
 					}
-					return new EncodedTokenizationResult(tokens, [], state);
-				}
-			}));
+				})
+			);
 		}
 	}
 
 	class InnerMode extends Disposable {
-
 		public readonly languageId = INNER_LANGUAGE_ID;
 
 		constructor(
@@ -481,9 +423,11 @@ suite('Editor Model - Words', () => {
 		const languageService = instantiationService.get(ILanguageService);
 
 		disposables.add(languageService.registerLanguage({ id: MODE_ID }));
-		disposables.add(languageConfigurationService.register(MODE_ID, {
-			wordPattern: /(#?-?\d*\.\d\w*%?)|(::?[\w-]*(?=[^,{;]*[,{]))|(([@#.!])?[\w-?]+%?|[@#!.])/g
-		}));
+		disposables.add(
+			languageConfigurationService.register(MODE_ID, {
+				wordPattern: /(#?-?\d*\.\d\w*%?)|(::?[\w-]*(?=[^,{;]*[,{]))|(([@#.!])?[\w-?]+%?|[@#!.])/g
+			})
+		);
 
 		const thisModel = disposables.add(instantiateTextModel(instantiationService, '.🐷-a-b', MODE_ID));
 

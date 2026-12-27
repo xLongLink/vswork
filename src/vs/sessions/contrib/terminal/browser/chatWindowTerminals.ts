@@ -15,7 +15,12 @@ import { TerminalLocation } from '../../../../platform/terminal/common/terminal.
 import { GroupModelChangeKind } from '../../../../workbench/common/editor.js';
 import { EditorInput } from '../../../../workbench/common/editor/editorInput.js';
 import { IChatWindow, IChatWindowService } from '../../../../workbench/contrib/chatWindow/browser/chatWindow.js';
-import { ITerminalGroupService, ITerminalInstance, ITerminalLocationOptions, ITerminalService } from '../../../../workbench/contrib/terminal/browser/terminal.js';
+import {
+	ITerminalGroupService,
+	ITerminalInstance,
+	ITerminalLocationOptions,
+	ITerminalService
+} from '../../../../workbench/contrib/terminal/browser/terminal.js';
 import { TerminalEditorInput } from '../../../../workbench/contrib/terminal/browser/terminalEditorInput.js';
 import { editorGroupToColumn } from '../../../../workbench/services/editor/common/editorGroupColumn.js';
 import { GroupsOrder, IEditorGroup, IEditorGroupsService, IEditorPart } from '../../../../workbench/services/editor/common/editorGroupsService.js';
@@ -87,7 +92,6 @@ function isTerminalEditor(editor: EditorInput | undefined): boolean {
  * - Terminals the window showed as it closed show again as it is restored.
  */
 export class ChatWindowTerminals extends Disposable implements IChatWindowTerminalsService {
-
 	declare readonly _serviceBrand: undefined;
 
 	private readonly _terminals = new Map<IChatWindow, Set<ITerminalInstance>>();
@@ -115,7 +119,10 @@ export class ChatWindowTerminals extends Disposable implements IChatWindowTermin
 	 * The windows that get terminals for a session, how many times at once, and the terminals that opened in them meanwhile
 	 * with no session: one of those may be a terminal an acquisition is creating, which knows its session once it has it.
 	 */
-	private readonly _acquisitions = new Map<IChatWindow, { count: number; readonly claimed: Set<ITerminalInstance>; readonly deferred: Set<ITerminalInstance> }>();
+	private readonly _acquisitions = new Map<
+		IChatWindow,
+		{ count: number; readonly claimed: Set<ITerminalInstance>; readonly deferred: Set<ITerminalInstance> }
+	>();
 	/**
 	 * The order of the terminals a window of each session showed as they last hid, and the active one, by instance id: they
 	 * show so again, also in another window, such as when the chat opens in a window again.
@@ -131,72 +138,86 @@ export class ChatWindowTerminals extends Disposable implements IChatWindowTermin
 		@IEditorGroupsService private readonly _editorGroupsService: IEditorGroupsService,
 		@IChatWindowService private readonly _chatWindowService: IChatWindowService,
 		@ISessionsManagementService sessionsManagementService: ISessionsManagementService,
-		@ISessionHostService private readonly _sessionHostService: ISessionHostService,
+		@ISessionHostService private readonly _sessionHostService: ISessionHostService
 	) {
 		super();
 		// What sessions that went away, or were archived, showed their terminals with goes with them
-		this._register(sessionsManagementService.onDidChangeSessions(e => {
-			for (const session of [...e.removed, ...e.changed.filter(changed => isSessionArchiveConfirmed(changed))]) {
-				this._arrangements.delete(session.sessionId);
-			}
-		}));
-		this._register(autorun(reader => {
-			const windows = this._chatWindowService.windows.read(reader);
-			for (const window of windows) {
-				if (!this._windows.has(window)) {
-					this._windows.set(window, this._trackWindow(window));
+		this._register(
+			sessionsManagementService.onDidChangeSessions(e => {
+				for (const session of [...e.removed, ...e.changed.filter(changed => isSessionArchiveConfirmed(changed))]) {
+					this._arrangements.delete(session.sessionId);
 				}
-			}
-			for (const [window] of this._windows) {
-				if (!windows.includes(window)) {
-					this._windows.deleteAndDispose(window);
+			})
+		);
+		this._register(
+			autorun(reader => {
+				const windows = this._chatWindowService.windows.read(reader);
+				for (const window of windows) {
+					if (!this._windows.has(window)) {
+						this._windows.set(window, this._trackWindow(window));
+					}
 				}
-			}
-		}));
+				for (const [window] of this._windows) {
+					if (!windows.includes(window)) {
+						this._windows.deleteAndDispose(window);
+					}
+				}
+			})
+		);
 	}
 
 	private _trackWindow(window: IChatWindow): IDisposable {
 		const store = new DisposableStore();
 		// Its terminals keep running for their session as it closes, before the part that holds them closes.
 		// Until it closes: its editors then go with its close.
-		const onlyTerminals = store.add(autorun(reader => {
-			const part = window.terminalsPart.read(reader);
-			if (part) {
-				reader.store.add(this._returnChat(window, part));
-			}
-		}));
+		const onlyTerminals = store.add(
+			autorun(reader => {
+				const part = window.terminalsPart.read(reader);
+				if (part) {
+					reader.store.add(this._returnChat(window, part));
+				}
+			})
+		);
 		// Those beside the chat, or in its main part or the parts it created, leave it before those parts close, rather than
 		// closing with them.
-		store.add(window.onWillCloseParts(() => {
-			for (const instance of this._terminalsInEditorsOf(window, true)) {
-				this._releaseToPanel(instance);
-			}
-		}));
+		store.add(
+			window.onWillCloseParts(() => {
+				for (const instance of this._terminalsInEditorsOf(window, true)) {
+					this._releaseToPanel(instance);
+				}
+			})
+		);
 		// A terminal entering any of its parts, such as one dragged next to the chat from another session, is the window's,
 		// and its session's. Until it closes.
-		const incoming = store.add(this._trackWindowGroups(window, (group, editor) => {
-			const instance = this._instanceOf(editor);
-			const terminals = this._getTerminals(window);
-			if (instance && !instance.isDisposed && !terminals.has(instance)) {
-				terminals.add(instance);
-				this._adopt(window, instance);
-			}
-		}));
-		store.add(window.onWillClose(() => {
-			onlyTerminals.dispose();
-			incoming.dispose();
-			this.release(window);
-		}));
+		const incoming = store.add(
+			this._trackWindowGroups(window, (group, editor) => {
+				const instance = this._instanceOf(editor);
+				const terminals = this._getTerminals(window);
+				if (instance && !instance.isDisposed && !terminals.has(instance)) {
+					terminals.add(instance);
+					this._adopt(window, instance);
+				}
+			})
+		);
+		store.add(
+			window.onWillClose(() => {
+				onlyTerminals.dispose();
+				incoming.dispose();
+				this.release(window);
+			})
+		);
 		store.add(this._trackMainPart(window));
 		// Showing, they follow the session of the chat the window shows, such as when a chat of another session of the window
 		// becomes its active one. Hidden, they wait: they show the session the window shows by then.
-		store.add(autorun(reader => {
-			const session = this._hostOf(window, reader)?.session.read(reader);
-			const shownFor = this._sessionIds.get(window);
-			if (session && shownFor && session.sessionId !== shownFor && window.terminalsVisible.read(undefined)) {
-				void this._switchSession(window, session);
-			}
-		}));
+		store.add(
+			autorun(reader => {
+				const session = this._hostOf(window, reader)?.session.read(reader);
+				const shownFor = this._sessionIds.get(window);
+				if (session && shownFor && session.sessionId !== shownFor && window.terminalsVisible.read(undefined)) {
+					void this._switchSession(window, session);
+				}
+			})
+		);
 		// Restored with its terminals: the part that holds them is there, waiting for them.
 		const part = window.terminalsPart.get();
 		if (part && part.groups.every(group => group.isEmpty)) {
@@ -269,7 +290,13 @@ export class ChatWindowTerminals extends Disposable implements IChatWindowTermin
 		if (!toShow.length) {
 			// A new one is created in the window's part, rather than in the panel of the main window and moved.
 			const location = { viewColumn: editorGroupToColumn(this._editorGroupsService, part.activeGroup) };
-			const instances = (await this._acquire(window, () => this._source.getChatWindowTerminals(session, chat, location), acquired => acquired)).filter(instance => !instance.isDisposed);
+			const instances = (
+				await this._acquire(
+					window,
+					() => this._source.getChatWindowTerminals(session, chat, location),
+					acquired => acquired
+				)
+			).filter(instance => !instance.isDisposed);
 			if (!instances.length) {
 				return false;
 			}
@@ -344,7 +371,7 @@ export class ChatWindowTerminals extends Disposable implements IChatWindowTermin
 			return park([]);
 		}
 		const editors = ordered.map(instance => group.editors.find(editor => isEqual(editor.resource, instance.resource)));
-		const start = Math.min(...editors.map(editor => editor ? group.editors.indexOf(editor) : Number.MAX_SAFE_INTEGER));
+		const start = Math.min(...editors.map(editor => (editor ? group.editors.indexOf(editor) : Number.MAX_SAFE_INTEGER)));
 		editors.forEach((editor, index) => {
 			if (editor && group.editors.indexOf(editor) !== start + index) {
 				group.moveEditor(editor, group, { index: start + index, preserveFocus: true, inactive: true });
@@ -415,7 +442,10 @@ export class ChatWindowTerminals extends Disposable implements IChatWindowTermin
 	/** Whether `instance` shows in the part that holds the terminals of `window`. */
 	private _isInTerminalsPart(window: IChatWindow, instance: ITerminalInstance): boolean {
 		const terminalsGroups = window.terminalsPart.get()?.groups ?? [];
-		return instance.target === TerminalLocation.Editor && terminalsGroups.some(group => group.editors.some(editor => isEqual(editor.resource, instance.resource)));
+		return (
+			instance.target === TerminalLocation.Editor &&
+			terminalsGroups.some(group => group.editors.some(editor => isEqual(editor.resource, instance.resource)))
+		);
 	}
 
 	/** Whether the latest show of the terminals of `window`, while it is still current, shows `instance`, a terminal of its session. */
@@ -441,7 +471,12 @@ export class ChatWindowTerminals extends Disposable implements IChatWindowTermin
 			return false;
 		}
 		const terminalsGroups = window.terminalsPart.get()?.groups ?? [];
-		return this._editorGroupsService.groups.some(group => group.windowId === window.windowId && !terminalsGroups.includes(group) && group.editors.some(editor => isEqual(editor.resource, instance.resource)));
+		return this._editorGroupsService.groups.some(
+			group =>
+				group.windowId === window.windowId &&
+				!terminalsGroups.includes(group) &&
+				group.editors.some(editor => isEqual(editor.resource, instance.resource))
+		);
 	}
 
 	/** The chat window other than `window` that shows `instance` in an editor of one of its groups, if any. */
@@ -449,7 +484,9 @@ export class ChatWindowTerminals extends Disposable implements IChatWindowTermin
 		if (instance.target !== TerminalLocation.Editor) {
 			return undefined;
 		}
-		const group = this._editorGroupsService.groups.find(candidate => candidate.windowId !== window.windowId && candidate.editors.some(editor => isEqual(editor.resource, instance.resource)));
+		const group = this._editorGroupsService.groups.find(
+			candidate => candidate.windowId !== window.windowId && candidate.editors.some(editor => isEqual(editor.resource, instance.resource))
+		);
 		return group && this._chatWindowService.windows.get().find(candidate => candidate.windowId === group.windowId);
 	}
 
@@ -501,7 +538,7 @@ export class ChatWindowTerminals extends Disposable implements IChatWindowTermin
 
 	/** The terminals that show in editors of `window`; `outsideTerminalsPart`: but those of the part that holds its terminals. */
 	private _terminalsInEditorsOf(window: IChatWindow, outsideTerminalsPart = false): ITerminalInstance[] {
-		const terminalsGroups = outsideTerminalsPart ? window.terminalsPart.get()?.groups ?? [] : [];
+		const terminalsGroups = outsideTerminalsPart ? (window.terminalsPart.get()?.groups ?? []) : [];
 		return this._editorGroupsService.groups
 			.filter(group => group.windowId === window.windowId && !terminalsGroups.includes(group))
 			.flatMap(group => group.editors.map(editor => this._instanceOf(editor)).filter(isDefined));
@@ -518,7 +555,9 @@ export class ChatWindowTerminals extends Disposable implements IChatWindowTermin
 			// editor of a terminal that moves between groups, until the editor shows, such as one beside the chat that moves
 			// into the main part as the window closes. That editor closing with its part would end the terminal, and left
 			// open, it would show a terminal it no longer has.
-			const editors = this._editorGroupsService.groups.flatMap(group => group.editors).filter((editor): editor is TerminalEditorInput => editor instanceof TerminalEditorInput && editor.terminalInstance === instance);
+			const editors = this._editorGroupsService.groups
+				.flatMap(group => group.editors)
+				.filter((editor): editor is TerminalEditorInput => editor instanceof TerminalEditorInput && editor.terminalInstance === instance);
 			for (const editor of editors) {
 				editor.detachInstance();
 				editor.dispose();
@@ -544,7 +583,11 @@ export class ChatWindowTerminals extends Disposable implements IChatWindowTermin
 		const generation = this._generations.get(window) ?? 0;
 		// A terminal of the window's session, in its working directory, with its profile, rather than of the main window's.
 		const location = { viewColumn: editorGroupToColumn(this._editorGroupsService, part.activeGroup) };
-		const instance = await this._acquire(window, () => this._source.createChatWindowTerminal(session, host?.chat.get(), location), created => created ? [created] : []);
+		const instance = await this._acquire(
+			window,
+			() => this._source.createChatWindowTerminal(session, host?.chat.get(), location),
+			created => (created ? [created] : [])
+		);
 		if (!instance || instance.isDisposed) {
 			return;
 		}
@@ -564,7 +607,9 @@ export class ChatWindowTerminals extends Disposable implements IChatWindowTermin
 
 	/** Whether `instance` shows in an editor of a group of `window`. */
 	private _isInWindow(window: IChatWindow, instance: ITerminalInstance): boolean {
-		return this._editorGroupsService.groups.some(group => group.windowId === window.windowId && group.editors.some(editor => isEqual(editor.resource, instance.resource)));
+		return this._editorGroupsService.groups.some(
+			group => group.windowId === window.windowId && group.editors.some(editor => isEqual(editor.resource, instance.resource))
+		);
 	}
 
 	/** Whether `window` shows a chat of `session`. */
@@ -665,13 +710,15 @@ export class ChatWindowTerminals extends Disposable implements IChatWindowTermin
 
 	holdsSessionTerminal(session: ISession, instanceId: number): boolean {
 		const window = this._activeWindowShowing(session);
-		return !!window && [...this._terminals.get(window) ?? []].some(instance => instance.instanceId === instanceId && !instance.isDisposed);
+		return !!window && [...(this._terminals.get(window) ?? [])].some(instance => instance.instanceId === instanceId && !instance.isDisposed);
 	}
 
 	/** The chat window that shows `session` while it is the active window, such as one a task was run from with its Run menu. */
 	private _activeWindowShowing(session: ISession): IChatWindow | undefined {
 		const activeWindowId = getActiveWindow().vscodeWindowId;
-		return this._chatWindowService.windows.get().find(candidate => candidate.windowId === activeWindowId && this._hostOf(candidate)?.session.get()?.sessionId === session.sessionId);
+		return this._chatWindowService.windows
+			.get()
+			.find(candidate => candidate.windowId === activeWindowId && this._hostOf(candidate)?.session.get()?.sessionId === session.sessionId);
 	}
 
 	/** Gives the terminals of `window` back to their session, still running, as it closes. */
@@ -694,7 +741,12 @@ export class ChatWindowTerminals extends Disposable implements IChatWindowTermin
 			// Shown in an editor elsewhere, such as in the window's main part: it moves from that group to the window's, rather
 			// than through the panel, which would show and focus the main window's panel.
 			// Only from the main window or this window: a terminal another chat window shows stays its own
-			const source = this._editorGroupsService.groups.find(candidate => candidate !== group && (candidate.windowId === group.windowId || candidate.windowId === mainWindow.vscodeWindowId) && candidate.editors.some(editor => isEqual(editor.resource, instance.resource)));
+			const source = this._editorGroupsService.groups.find(
+				candidate =>
+					candidate !== group &&
+					(candidate.windowId === group.windowId || candidate.windowId === mainWindow.vscodeWindowId) &&
+					candidate.editors.some(editor => isEqual(editor.resource, instance.resource))
+			);
 			const editor = source?.editors.find(candidate => isEqual(candidate.resource, instance.resource));
 			if (source && editor) {
 				source.moveEditor(editor, group, { preserveFocus: !focus });
@@ -732,11 +784,18 @@ export class ChatWindowTerminals extends Disposable implements IChatWindowTermin
 		}
 		const store = new DisposableStore();
 		try {
-			await raceTimeout(new Promise<void>(resolve => store.add(group.onDidModelChange(e => {
-				if (e.kind === GroupModelChangeKind.EDITOR_OPEN && shows()) {
-					resolve();
-				}
-			}))), 2000);
+			await raceTimeout(
+				new Promise<void>(resolve =>
+					store.add(
+						group.onDidModelChange(e => {
+							if (e.kind === GroupModelChangeKind.EDITOR_OPEN && shows()) {
+								resolve();
+							}
+						})
+					)
+				),
+				2000
+			);
 		} finally {
 			store.dispose();
 		}
@@ -764,14 +823,17 @@ export class ChatWindowTerminals extends Disposable implements IChatWindowTermin
 				this._adopt(window, instance);
 			}
 		};
-		this._partListeners.set(window, this._trackGroups(part, group => {
-			group.editors.forEach(track);
-			return group.onDidModelChange(e => {
-				if (e.kind === GroupModelChangeKind.EDITOR_OPEN) {
-					track(e.editor);
-				}
-			});
-		}));
+		this._partListeners.set(
+			window,
+			this._trackGroups(part, group => {
+				group.editors.forEach(track);
+				return group.onDidModelChange(e => {
+					if (e.kind === GroupModelChangeKind.EDITOR_OPEN) {
+						track(e.editor);
+					}
+				});
+			})
+		);
 	}
 
 	/**
@@ -806,25 +868,27 @@ export class ChatWindowTerminals extends Disposable implements IChatWindowTermin
 	 * moves into the main part from another group, such as by merging the terminals into it, stays where they put it.
 	 */
 	private _trackMainPart(window: IChatWindow): IDisposable {
-		return this._trackGroups(window.mainPart, group => group.onDidModelChange(e => {
-			const editor = e.editor;
-			if (e.kind !== GroupModelChangeKind.EDITOR_OPEN || !editor || !isTerminalEditor(editor)) {
-				return;
-			}
-			// A move to another group opens the editor there before it closes where it was
-			if (this._editorGroupsService.getGroups(GroupsOrder.CREATION_TIME).some(candidate => candidate !== group && candidate.contains(editor))) {
-				return;
-			}
-			// After the open completes: moving it meanwhile would leave it in no group.
-			void timeout(0).then(() => {
-				if (this._store.isDisposed || !group.contains(editor) || !this._windows.has(window)) {
+		return this._trackGroups(window.mainPart, group =>
+			group.onDidModelChange(e => {
+				const editor = e.editor;
+				if (e.kind !== GroupModelChangeKind.EDITOR_OPEN || !editor || !isTerminalEditor(editor)) {
 					return;
 				}
-				const part = window.getOrCreateTerminalsPart();
-				this._trackPart(window, part);
-				group.moveEditor(editor, part.activeGroup);
-			});
-		}));
+				// A move to another group opens the editor there before it closes where it was
+				if (this._editorGroupsService.getGroups(GroupsOrder.CREATION_TIME).some(candidate => candidate !== group && candidate.contains(editor))) {
+					return;
+				}
+				// After the open completes: moving it meanwhile would leave it in no group.
+				void timeout(0).then(() => {
+					if (this._store.isDisposed || !group.contains(editor) || !this._windows.has(window)) {
+						return;
+					}
+					const part = window.getOrCreateTerminalsPart();
+					this._trackPart(window, part);
+					group.moveEditor(editor, part.activeGroup);
+				});
+			})
+		);
 	}
 
 	/** Calls `onOpen` for each editor of the groups of `window`, of all its parts, and each that opens in them. */
@@ -836,11 +900,14 @@ export class ChatWindowTerminals extends Disposable implements IChatWindowTermin
 				return;
 			}
 			group.editors.forEach(editor => onOpen(group, editor));
-			groups.set(group, group.onDidModelChange(e => {
-				if (e.kind === GroupModelChangeKind.EDITOR_OPEN && e.editor) {
-					onOpen(group, e.editor);
-				}
-			}));
+			groups.set(
+				group,
+				group.onDidModelChange(e => {
+					if (e.kind === GroupModelChangeKind.EDITOR_OPEN && e.editor) {
+						onOpen(group, e.editor);
+					}
+				})
+			);
 		};
 		this._editorGroupsService.groups.forEach(add);
 		store.add(this._editorGroupsService.onDidAddGroup(add));

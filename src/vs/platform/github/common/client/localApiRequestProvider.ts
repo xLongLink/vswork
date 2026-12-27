@@ -24,13 +24,17 @@ export class LocalApiRequestProvider extends BufferedApiRequestProvider {
 		private readonly credentials?: IGitHubCredentials,
 		private readonly target: 'rest' | 'graphql' | 'rawContent' = 'rest',
 		clientToken?: CancellationToken,
-		clientError?: () => Error | undefined,
+		clientError?: () => Error | undefined
 	) {
 		super(clientToken, clientError);
 		this.apiBaseUri = normalizeReadApiBaseUri(apiBaseUri);
 	}
 
-	protected async execute(request: Omit<ApiRequest, 'body'>, cancellationToken: CancellationToken, bodyText?: string): Promise<ApiResponse<string | undefined>> {
+	protected async execute(
+		request: Omit<ApiRequest, 'body'>,
+		cancellationToken: CancellationToken,
+		bodyText?: string
+	): Promise<ApiResponse<string | undefined>> {
 		const metadata = parseRequest(request);
 		const read = metadata.method === 'GET' || metadata.method === 'HEAD';
 		if (bodyText !== undefined && (read || typeof bodyText !== 'string')) {
@@ -44,13 +48,20 @@ export class LocalApiRequestProvider extends BufferedApiRequestProvider {
 				throw new GitHubRequestError('GitHub raw content downloads must be anonymous', 'authentication');
 			}
 			const { url, basePath } = resolveRawContentUrl(this.apiBaseUri, metadata.path);
-			const response = await this.transport.anonymousDownload({ kind: 'anonymous', host: url.host, origin: url.origin }, basePath, {
-				url: url.href, maximumBytes: 1024 * 1024, timeout: 5 * 60_000,
-				caller: metadata.options?.caller,
-				deadline: metadata.options?.deadline,
-				priority: metadata.options?.priority,
-				domain: metadata.domain,
-			}, cancellationToken);
+			const response = await this.transport.anonymousDownload(
+				{ kind: 'anonymous', host: url.host, origin: url.origin },
+				basePath,
+				{
+					url: url.href,
+					maximumBytes: 1024 * 1024,
+					timeout: 5 * 60_000,
+					caller: metadata.options?.caller,
+					deadline: metadata.options?.deadline,
+					priority: metadata.options?.priority,
+					domain: metadata.domain
+				},
+				cancellationToken
+			);
 			if (response.truncated) {
 				throw new GitHubRequestError('GitHub repository file exceeded its byte limit.', 'responseTooLarge');
 			}
@@ -58,10 +69,15 @@ export class LocalApiRequestProvider extends BufferedApiRequestProvider {
 		}
 		let graphQLBody: string | undefined;
 		if (this.target === 'graphql') {
-			if (metadata.method !== 'POST' || metadata.path !== '/' || metadata.redirect
-				|| metadata.responseBody !== undefined && metadata.responseBody !== 'json'
-				|| metadata.accept !== undefined && metadata.accept !== 'application/json'
-				|| bodyText === undefined || bodyText.length === 0) {
+			if (
+				metadata.method !== 'POST' ||
+				metadata.path !== '/' ||
+				metadata.redirect ||
+				(metadata.responseBody !== undefined && metadata.responseBody !== 'json') ||
+				(metadata.accept !== undefined && metadata.accept !== 'application/json') ||
+				bodyText === undefined ||
+				bodyText.length === 0
+			) {
 				throw new GitHubRequestError('GitHub GraphQL requires a JSON POST to its fixed endpoint', 'validation');
 			}
 			graphQLBody = bodyText;
@@ -82,7 +98,7 @@ export class LocalApiRequestProvider extends BufferedApiRequestProvider {
 			etag: metadata.options?.noCache ? false : undefined,
 			caller: metadata.options?.caller,
 			deadline: metadata.options?.deadline,
-			priority: metadata.options?.priority,
+			priority: metadata.options?.priority
 		};
 		const credentials = this.credentials;
 		if (!credentials) {
@@ -90,20 +106,28 @@ export class LocalApiRequestProvider extends BufferedApiRequestProvider {
 				throw new GitHubRequestError('GitHub authentication is required', 'authentication');
 			}
 			const response = await this.transport.anonymousRestText(
-				{ kind: 'anonymous', host: url.host, origin: url.origin }, apiBasePath,
-				{ ...operation, method: metadata.method }, cancellationToken,
+				{ kind: 'anonymous', host: url.host, origin: url.origin },
+				apiBasePath,
+				{ ...operation, method: metadata.method },
+				cancellationToken
 			);
 			CancellationToken.throwIfCanceled(cancellationToken);
 			const nextPath = getNextPagePath(this.apiBaseUri, response.finalUrl, response.link);
 			return {
 				data: metadata.redirect === 'manual' ? response.redirectUrl : response.data,
 				status: response.revalidatedStatusCode ?? response.statusCode,
-				...(nextPath === undefined ? {} : { metadata: { nextPath } }),
+				...(nextPath === undefined ? {} : { metadata: { nextPath } })
 			};
 		}
-		const { credential, deadline } = await withGitHubCredentialDeadline(cancellationToken, async (cancellationToken, deadline) => ({
-			credential: await credentials.getCredential(cancellationToken), deadline,
-		}), undefined, metadata.options?.deadline);
+		const { credential, deadline } = await withGitHubCredentialDeadline(
+			cancellationToken,
+			async (cancellationToken, deadline) => ({
+				credential: await credentials.getCredential(cancellationToken),
+				deadline
+			}),
+			undefined,
+			metadata.options?.deadline
+		);
 		CancellationToken.throwIfCanceled(cancellationToken);
 		if (credential.cancellationToken.isCancellationRequested) {
 			throw credential.cancellationError ?? new CancellationError();
@@ -116,12 +140,24 @@ export class LocalApiRequestProvider extends BufferedApiRequestProvider {
 			const operationToken = CancellationToken.any([cancellationToken, credential.cancellationToken], lifetime);
 			CancellationToken.throwIfCanceled(operationToken);
 			if (graphQLBody !== undefined) {
-				const response = await this.transport.graphqlText(credential.account, credential.token, url.href, graphQLBody, operationToken, metadata.options?.priority, {
-					caller: metadata.options?.caller, domain: metadata.domain, deadline,
-				});
+				const response = await this.transport.graphqlText(
+					credential.account,
+					credential.token,
+					url.href,
+					graphQLBody,
+					operationToken,
+					metadata.options?.priority,
+					{
+						caller: metadata.options?.caller,
+						domain: metadata.domain,
+						deadline
+					}
+				);
 				CancellationToken.throwIfCanceled(operationToken);
 				throwGraphQLErrors(response.errors, response.statusCode, response.data, {
-					serverDate: response.serverDate, requestId: response.requestId, retryAfterSeconds: response.retryAfterSeconds,
+					serverDate: response.serverDate,
+					requestId: response.requestId,
+					retryAfterSeconds: response.retryAfterSeconds
 				});
 				return { data: response.data, status: response.statusCode };
 			}
@@ -131,11 +167,11 @@ export class LocalApiRequestProvider extends BufferedApiRequestProvider {
 			return {
 				data: metadata.redirect === 'manual' ? response.redirectUrl : response.data,
 				status: response.revalidatedStatusCode ?? response.statusCode,
-				...(nextPath === undefined ? {} : { metadata: { nextPath } }),
+				...(nextPath === undefined ? {} : { metadata: { nextPath } })
 			};
 		} catch (error) {
 			credentials.handleRequestError(credential, error);
-			throw !cancellationToken.isCancellationRequested && isCancellationError(error) ? credential.cancellationError ?? error : error;
+			throw !cancellationToken.isCancellationRequested && isCancellationError(error) ? (credential.cancellationError ?? error) : error;
 		} finally {
 			lifetime.dispose();
 		}

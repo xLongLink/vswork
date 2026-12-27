@@ -12,7 +12,19 @@ import { InstantiationType, registerSingleton } from '../../../../platform/insta
 import { IProductService } from '../../../../platform/product/common/productService.js';
 import { ISecretStorageService } from '../../../../platform/secrets/common/secrets.js';
 import { IAuthenticationAccessService } from './authenticationAccessService.js';
-import { AuthenticationProviderInformation, AuthenticationSession, AuthenticationSessionAccount, AuthenticationSessionsChangeEvent, IAuthenticationCreateSessionOptions, IAuthenticationGetSessionsOptions, IAuthenticationProvider, IAuthenticationProviderHostDelegate, IAuthenticationService, IAuthenticationWwwAuthenticateRequest, isAuthenticationWwwAuthenticateRequest } from '../common/authentication.js';
+import {
+	AuthenticationProviderInformation,
+	AuthenticationSession,
+	AuthenticationSessionAccount,
+	AuthenticationSessionsChangeEvent,
+	IAuthenticationCreateSessionOptions,
+	IAuthenticationGetSessionsOptions,
+	IAuthenticationProvider,
+	IAuthenticationProviderHostDelegate,
+	IAuthenticationService,
+	IAuthenticationWwwAuthenticateRequest,
+	isAuthenticationWwwAuthenticateRequest
+} from '../common/authentication.js';
 import { IBrowserWorkbenchEnvironmentService } from '../../environment/browser/environmentService.js';
 import { ActivationKind, IExtensionService } from '../../extensions/common/extensions.js';
 import { ILogService } from '../../../../platform/log/common/log.js';
@@ -24,7 +36,9 @@ import { IAuthorizationProtectedResourceMetadata, IAuthorizationServerMetadata, 
 import { raceCancellation, raceTimeout } from '../../../../base/common/async.js';
 import { CancellationTokenSource } from '../../../../base/common/cancellation.js';
 
-export function getAuthenticationProviderActivationEvent(id: string): string { return `onAuthenticationRequest:${id}`; }
+export function getAuthenticationProviderActivationEvent(id: string): string {
+	return `onAuthenticationRequest:${id}`;
+}
 
 // TODO: pull this out into its own service
 export type AuthenticationSessionInfo = { readonly id: string; readonly accessToken: string; readonly providerId: string; readonly canSignOut?: boolean };
@@ -36,10 +50,11 @@ export async function getCurrentAuthenticationSessionInfo(
 	if (authenticationSessionValue) {
 		try {
 			const authenticationSessionInfo: AuthenticationSessionInfo = JSON.parse(authenticationSessionValue);
-			if (authenticationSessionInfo
-				&& isString(authenticationSessionInfo.id)
-				&& isString(authenticationSessionInfo.accessToken)
-				&& isString(authenticationSessionInfo.providerId)
+			if (
+				authenticationSessionInfo &&
+				isString(authenticationSessionInfo.id) &&
+				isString(authenticationSessionInfo.accessToken) &&
+				isString(authenticationSessionInfo.providerId)
 			) {
 				return authenticationSessionInfo;
 			}
@@ -61,15 +76,21 @@ const authenticationDefinitionSchema: IJSONSchema = {
 		},
 		label: {
 			type: 'string',
-			description: localize('authentication.label', 'The human readable name of the authentication provider.'),
+			description: localize('authentication.label', 'The human readable name of the authentication provider.')
 		},
 		authorizationServerGlobs: {
 			type: 'array',
 			items: {
 				type: 'string',
-				description: localize('authentication.authorizationServerGlobs', 'A list of globs that match the authorization servers that this provider supports.'),
+				description: localize(
+					'authentication.authorizationServerGlobs',
+					'A list of globs that match the authorization servers that this provider supports.'
+				)
 			},
-			description: localize('authentication.authorizationServerGlobsDescription', 'A list of globs that match the authorization servers that this provider supports.')
+			description: localize(
+				'authentication.authorizationServerGlobsDescription',
+				'A list of globs that match the authorization servers that this provider supports.'
+			)
 		}
 	}
 };
@@ -96,10 +117,14 @@ export class AuthenticationService extends Disposable implements IAuthentication
 	private _onDidRegisterAuthenticationProvider: Emitter<AuthenticationProviderInformation> = this._register(new Emitter<AuthenticationProviderInformation>());
 	readonly onDidRegisterAuthenticationProvider: Event<AuthenticationProviderInformation> = this._onDidRegisterAuthenticationProvider.event;
 
-	private _onDidUnregisterAuthenticationProvider: Emitter<AuthenticationProviderInformation> = this._register(new Emitter<AuthenticationProviderInformation>());
+	private _onDidUnregisterAuthenticationProvider: Emitter<AuthenticationProviderInformation> = this._register(
+		new Emitter<AuthenticationProviderInformation>()
+	);
 	readonly onDidUnregisterAuthenticationProvider: Event<AuthenticationProviderInformation> = this._onDidUnregisterAuthenticationProvider.event;
 
-	private _onDidChangeSessions: Emitter<{ providerId: string; label: string; event: AuthenticationSessionsChangeEvent }> = this._register(new Emitter<{ providerId: string; label: string; event: AuthenticationSessionsChangeEvent }>());
+	private _onDidChangeSessions: Emitter<{ providerId: string; label: string; event: AuthenticationSessionsChangeEvent }> = this._register(
+		new Emitter<{ providerId: string; label: string; event: AuthenticationSessionsChangeEvent }>()
+	);
 	readonly onDidChangeSessions: Event<{ providerId: string; label: string; event: AuthenticationSessionsChangeEvent }> = this._onDidChangeSessions.event;
 
 	private _onDidChangeDeclaredProviders: Emitter<void> = this._register(new Emitter<void>());
@@ -121,19 +146,21 @@ export class AuthenticationService extends Disposable implements IAuthentication
 	) {
 		super();
 		this._register(toDisposable(() => this._disposedSource.dispose(true)));
-		this._register(authenticationAccessService.onDidChangeExtensionSessionAccess(e => {
-			// The access has changed, not the actual session itself but extensions depend on this event firing
-			// when they have gained access to an account so this fires that event.
-			this._onDidChangeSessions.fire({
-				providerId: e.providerId,
-				label: e.accountName,
-				event: {
-					added: [],
-					changed: [],
-					removed: []
-				}
-			});
-		}));
+		this._register(
+			authenticationAccessService.onDidChangeExtensionSessionAccess(e => {
+				// The access has changed, not the actual session itself but extensions depend on this event firing
+				// when they have gained access to an account so this fires that event.
+				this._onDidChangeSessions.fire({
+					providerId: e.providerId,
+					label: e.accountName,
+					event: {
+						added: [],
+						changed: [],
+						removed: []
+					}
+				});
+			})
+		);
 
 		this._registerEnvContributedAuthenticationProviders();
 		this._registerAuthenticationExtensionPointHandler();
@@ -155,38 +182,42 @@ export class AuthenticationService extends Disposable implements IAuthentication
 	}
 
 	private _registerAuthenticationExtensionPointHandler(): void {
-		this._register(authenticationExtPoint.setHandler((_extensions, { added, removed }) => {
-			this._logService.debug(`Found authentication providers. added: ${added.length}, removed: ${removed.length}`);
-			added.forEach(point => {
-				for (const provider of point.value) {
-					if (isFalsyOrWhitespace(provider.id)) {
-						point.collector.error(localize('authentication.missingId', 'An authentication contribution must specify an id.'));
-						continue;
-					}
+		this._register(
+			authenticationExtPoint.setHandler((_extensions, { added, removed }) => {
+				this._logService.debug(`Found authentication providers. added: ${added.length}, removed: ${removed.length}`);
+				added.forEach(point => {
+					for (const provider of point.value) {
+						if (isFalsyOrWhitespace(provider.id)) {
+							point.collector.error(localize('authentication.missingId', 'An authentication contribution must specify an id.'));
+							continue;
+						}
 
-					if (isFalsyOrWhitespace(provider.label)) {
-						point.collector.error(localize('authentication.missingLabel', 'An authentication contribution must specify a label.'));
-						continue;
-					}
+						if (isFalsyOrWhitespace(provider.label)) {
+							point.collector.error(localize('authentication.missingLabel', 'An authentication contribution must specify a label.'));
+							continue;
+						}
 
-					if (!this.declaredProviders.some(p => p.id === provider.id)) {
-						this.registerDeclaredAuthenticationProvider(provider);
-						this._logService.debug(`Declared authentication provider: ${provider.id}`);
-					} else {
-						point.collector.error(localize('authentication.idConflict', "This authentication id '{0}' has already been registered", provider.id));
+						if (!this.declaredProviders.some(p => p.id === provider.id)) {
+							this.registerDeclaredAuthenticationProvider(provider);
+							this._logService.debug(`Declared authentication provider: ${provider.id}`);
+						} else {
+							point.collector.error(
+								localize('authentication.idConflict', "This authentication id '{0}' has already been registered", provider.id)
+							);
+						}
 					}
-				}
-			});
+				});
 
-			const removedExtPoints = removed.flatMap(r => r.value);
-			removedExtPoints.forEach(point => {
-				const provider = this.declaredProviders.find(provider => provider.id === point.id);
-				if (provider) {
-					this.unregisterDeclaredAuthenticationProvider(provider.id);
-					this._logService.debug(`Undeclared authentication provider: ${provider.id}`);
-				}
-			});
-		}));
+				const removedExtPoints = removed.flatMap(r => r.value);
+				removedExtPoints.forEach(point => {
+					const provider = this.declaredProviders.find(provider => provider.id === point.id);
+					if (provider) {
+						this.unregisterDeclaredAuthenticationProvider(provider.id);
+						this._logService.debug(`Undeclared authentication provider: ${provider.id}`);
+					}
+				});
+			})
+		);
 	}
 
 	registerDeclaredAuthenticationProvider(provider: AuthenticationProviderInformation): void {
@@ -222,11 +253,15 @@ export class AuthenticationService extends Disposable implements IAuthentication
 	registerAuthenticationProvider(id: string, authenticationProvider: IAuthenticationProvider): void {
 		this._authenticationProviders.set(id, authenticationProvider);
 		const disposableStore = new DisposableStore();
-		disposableStore.add(authenticationProvider.onDidChangeSessions(e => this._onDidChangeSessions.fire({
-			providerId: id,
-			label: authenticationProvider.label,
-			event: e
-		})));
+		disposableStore.add(
+			authenticationProvider.onDidChangeSessions(e =>
+				this._onDidChangeSessions.fire({
+					providerId: id,
+					label: authenticationProvider.label,
+					event: e
+				})
+			)
+		);
 		if (isDisposable(authenticationProvider)) {
 			disposableStore.add(authenticationProvider);
 		}
@@ -274,12 +309,17 @@ export class AuthenticationService extends Disposable implements IAuthentication
 		return accounts;
 	}
 
-	async getSessions(id: string, scopeListOrRequest?: ReadonlyArray<string> | IAuthenticationWwwAuthenticateRequest, options?: IAuthenticationGetSessionsOptions, activateImmediate: boolean = false): Promise<ReadonlyArray<AuthenticationSession>> {
+	async getSessions(
+		id: string,
+		scopeListOrRequest?: ReadonlyArray<string> | IAuthenticationWwwAuthenticateRequest,
+		options?: IAuthenticationGetSessionsOptions,
+		activateImmediate: boolean = false
+	): Promise<ReadonlyArray<AuthenticationSession>> {
 		if (this._disposedSource.token.isCancellationRequested) {
 			return [];
 		}
 
-		const authProvider = this._authenticationProviders.get(id) || await this.tryActivateProvider(id, activateImmediate);
+		const authProvider = this._authenticationProviders.get(id) || (await this.tryActivateProvider(id, activateImmediate));
 		if (authProvider) {
 			// Check if the authorization server is in the list of supported authorization servers
 			const server = options?.authorizationServer;
@@ -305,12 +345,16 @@ export class AuthenticationService extends Disposable implements IAuthentication
 		}
 	}
 
-	async createSession(id: string, scopeListOrRequest: ReadonlyArray<string> | IAuthenticationWwwAuthenticateRequest, options?: IAuthenticationCreateSessionOptions): Promise<AuthenticationSession> {
+	async createSession(
+		id: string,
+		scopeListOrRequest: ReadonlyArray<string> | IAuthenticationWwwAuthenticateRequest,
+		options?: IAuthenticationCreateSessionOptions
+	): Promise<AuthenticationSession> {
 		if (this._disposedSource.token.isCancellationRequested) {
 			throw new Error('Authentication service is disposed.');
 		}
 
-		const authProvider = this._authenticationProviders.get(id) || await this.tryActivateProvider(id, !!options?.activateImmediate);
+		const authProvider = this._authenticationProviders.get(id) || (await this.tryActivateProvider(id, !!options?.activateImmediate));
 		if (authProvider) {
 			if (isAuthenticationWwwAuthenticateRequest(scopeListOrRequest)) {
 				if (!authProvider.createSessionFromChallenges) {
@@ -364,7 +408,14 @@ export class AuthenticationService extends Disposable implements IAuthentication
 		return undefined;
 	}
 
-	async createDynamicAuthenticationProvider(authorizationServer: URI, serverMetadata: IAuthorizationServerMetadata, resource: IAuthorizationProtectedResourceMetadata | undefined, clientId?: string, clientSecret?: string, providerId?: string): Promise<IAuthenticationProvider | undefined> {
+	async createDynamicAuthenticationProvider(
+		authorizationServer: URI,
+		serverMetadata: IAuthorizationServerMetadata,
+		resource: IAuthorizationProtectedResourceMetadata | undefined,
+		clientId?: string,
+		clientSecret?: string,
+		providerId?: string
+	): Promise<IAuthenticationProvider | undefined> {
 		const delegate = this._delegates[0];
 		if (!delegate) {
 			this._logService.error('No authentication provider host delegate found');
@@ -458,11 +509,7 @@ export class AuthenticationService extends Disposable implements IAuthentication
 
 			const providerRegistered = raceCancellation(
 				Event.toPromise(
-					Event.filter(
-						this.onDidRegisterAuthenticationProvider,
-						e => e.id === providerId,
-						store
-					),
+					Event.filter(this.onDidRegisterAuthenticationProvider, e => e.id === providerId, store),
 					store
 				),
 				this._disposedSource.token

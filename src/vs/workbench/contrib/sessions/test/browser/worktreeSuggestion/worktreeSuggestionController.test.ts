@@ -30,7 +30,9 @@ suite('WorktreeSuggestionController', () => {
 
 	function createController(variant: WorktreeSuggestionVariant, options: { isolationPicker?: boolean; createdSessions?: number } = {}) {
 		const service = new TestWorktreeSuggestionService(variant);
-		const session = new class extends mock<ITestSessionWithChat>() { override readonly sessionId = 'draft'; }();
+		const session = new (class extends mock<ITestSessionWithChat>() {
+			override readonly sessionId = 'draft';
+		})();
 		const composer: string[] = [];
 		const onDidChangeInput = store.add(new Emitter<void>());
 		let input = '';
@@ -44,19 +46,26 @@ suite('WorktreeSuggestionController', () => {
 		const container = mainWindow.document.body.appendChild(document.createElement('div'));
 		store.add(toDisposable(() => container.remove()));
 		const storage = store.add(new InMemoryStorageService());
-		storage.store(AGENTS_WINDOW_TOTAL_SESSIONS_STORAGE_KEY, options.createdSessions ?? NEW_SESSION_BANNERS_MIN_CREATED_SESSIONS, StorageScope.APPLICATION, StorageTarget.MACHINE);
+		storage.store(
+			AGENTS_WINDOW_TOTAL_SESSIONS_STORAGE_KEY,
+			options.createdSessions ?? NEW_SESSION_BANNERS_MIN_CREATED_SESSIONS,
+			StorageScope.APPLICATION,
+			StorageTarget.MACHINE
+		);
 		const banners = store.add(new NewSessionBanners(storage));
-		const controller = store.add(instantiationService.createInstance(WorktreeSuggestionController, container, {
-			session: constObservable(session),
-			pickerVisibility,
-			visible: constObservable(true),
-			getInputValue: () => input,
-			onDidChangeInput: onDidChangeInput.event,
-			focusInput: () => composer.push('focusInput'),
-			revealIsolationPicker: () => composer.push('revealIsolationPicker'),
-			openIsolationPicker: () => composer.push('openIsolationPicker'),
-			banners,
-		}));
+		const controller = store.add(
+			instantiationService.createInstance(WorktreeSuggestionController, container, {
+				session: constObservable(session),
+				pickerVisibility,
+				visible: constObservable(true),
+				getInputValue: () => input,
+				onDidChangeInput: onDidChangeInput.event,
+				focusInput: () => composer.push('focusInput'),
+				revealIsolationPicker: () => composer.push('revealIsolationPicker'),
+				openIsolationPicker: () => composer.push('openIsolationPicker'),
+				banners
+			})
+		);
 		const hint = container.querySelector<HTMLElement>('.new-session-worktree-suggestion')!;
 		return {
 			controller,
@@ -68,7 +77,7 @@ suite('WorktreeSuggestionController', () => {
 				input = text;
 				onDidChangeInput.fire();
 			},
-			hint: () => hint.style.display === 'none' ? undefined : hint.querySelector('.new-session-worktree-suggestion-message')?.textContent,
+			hint: () => (hint.style.display === 'none' ? undefined : hint.querySelector('.new-session-worktree-suggestion-message')?.textContent),
 			clickUseWorktree: () => hint.querySelector<HTMLElement>('.monaco-button')!.click(),
 			focusUseWorktree: () => hint.querySelector<HTMLElement>('.monaco-button')!.focus(),
 			filesLink: () => hint.querySelector<HTMLElement>('.new-session-worktree-suggestion-message .monaco-link')!,
@@ -80,17 +89,24 @@ suite('WorktreeSuggestionController', () => {
 				button.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', keyCode: 27, bubbles: true, cancelable: true }));
 			},
 			closeLabel: () => hint.querySelector<HTMLElement>('.monaco-action-bar .action-label')!.getAttribute('aria-label'),
-			buttonLabel: () => hint.querySelector<HTMLElement>('.monaco-button')!.textContent,
+			buttonLabel: () => hint.querySelector<HTMLElement>('.monaco-button')!.textContent
 		};
 	}
 
 	test('reports that a suggestion would appear in every arm, once the isolation picker shows Branch', () => {
-		const reports = Object.fromEntries([WorktreeSuggestionVariant.Off, WorktreeSuggestionVariant.SpotlightOnSend, WorktreeSuggestionVariant.InlineHint, WorktreeSuggestionVariant.UncommittedFilesCount].map(variant => {
-			const { service, pickerVisibility } = createController(variant, { isolationPicker: false });
-			const before = service.wouldShowReports;
-			pickerVisibility.setVisible('worktree', true);
-			return [variant, { before, after: service.wouldShowReports > 0 }];
-		}));
+		const reports = Object.fromEntries(
+			[
+				WorktreeSuggestionVariant.Off,
+				WorktreeSuggestionVariant.SpotlightOnSend,
+				WorktreeSuggestionVariant.InlineHint,
+				WorktreeSuggestionVariant.UncommittedFilesCount
+			].map(variant => {
+				const { service, pickerVisibility } = createController(variant, { isolationPicker: false });
+				const before = service.wouldShowReports;
+				pickerVisibility.setVisible('worktree', true);
+				return [variant, { before, after: service.wouldShowReports > 0 }];
+			})
+		);
 
 		const expected = { before: 0, after: true };
 		assert.deepStrictEqual(reports, { off: expected, spotlightOnSend: expected, inlineHint: expected, uncommittedFilesCount: expected });
@@ -109,19 +125,32 @@ suite('WorktreeSuggestionController', () => {
 		closed.clickClose();
 		closed.type('Add a light theme');
 
-		assert.deepStrictEqual({
-			beforeTyping: createController(WorktreeSuggestionVariant.InlineHint).hint(),
-			shown,
-			escaped: { hint: escaped.hint(), composer: escaped.composer, calls: escaped.service.calls, closedForGood: escaped.service.isHintClosed(undefined) },
-			closeLabel,
-			closed: { hint: closed.hint(), calls: closed.service.calls, closedForGood: closed.service.isHintClosed(undefined) },
-		}, {
-			beforeTyping: undefined,
-			shown: { message: 'main has 3 uncommitted files. Worktrees allow agents to run on a separate copy of the files.', button: 'Use Worktree' },
-			escaped: { hint: undefined, composer: ['openIsolationPicker', 'focusInput'], calls: ['shown:inlineHint', 'opened:inlineHint', 'declined:inlineHint'], closedForGood: false },
-			closeLabel: 'Close and Don\'t Show Again',
-			closed: { hint: undefined, calls: ['shown:inlineHint', 'hintClosed'], closedForGood: true },
-		});
+		assert.deepStrictEqual(
+			{
+				beforeTyping: createController(WorktreeSuggestionVariant.InlineHint).hint(),
+				shown,
+				escaped: {
+					hint: escaped.hint(),
+					composer: escaped.composer,
+					calls: escaped.service.calls,
+					closedForGood: escaped.service.isHintClosed(undefined)
+				},
+				closeLabel,
+				closed: { hint: closed.hint(), calls: closed.service.calls, closedForGood: closed.service.isHintClosed(undefined) }
+			},
+			{
+				beforeTyping: undefined,
+				shown: { message: 'main has 3 uncommitted files. Worktrees allow agents to run on a separate copy of the files.', button: 'Use Worktree' },
+				escaped: {
+					hint: undefined,
+					composer: ['openIsolationPicker', 'focusInput'],
+					calls: ['shown:inlineHint', 'opened:inlineHint', 'declined:inlineHint'],
+					closedForGood: false
+				},
+				closeLabel: `Close and Don't Show Again`,
+				closed: { hint: undefined, calls: ['shown:inlineHint', 'hintClosed'], closedForGood: true }
+			}
+		);
 	});
 
 	test('the inline hint waits until the user started 3 sessions, unless it is a developer preview', () => {
@@ -130,10 +159,13 @@ suite('WorktreeSuggestionController', () => {
 		const twoSessions = hint();
 		service.isPreviewing.set(true, undefined);
 
-		assert.deepStrictEqual({ twoSessions, preview: hint() }, {
-			twoSessions: undefined,
-			preview: 'main has 3 uncommitted files. Worktrees allow agents to run on a separate copy of the files.',
-		});
+		assert.deepStrictEqual(
+			{ twoSessions, preview: hint() },
+			{
+				twoSessions: undefined,
+				preview: 'main has 3 uncommitted files. Worktrees allow agents to run on a separate copy of the files.'
+			}
+		);
 	});
 
 	test('the inline hint shows instead of lower banners below the input, and makes way for a higher one', () => {
@@ -148,12 +180,15 @@ suite('WorktreeSuggestionController', () => {
 		const outranked = { hint: !!hint(), composer: [...composer] };
 		higherWantsToShow.set(false, undefined);
 
-		assert.deepStrictEqual({ shown, outranked, back: !!hint() }, {
-			shown: { hint: true, migration: false },
-			// Focus inside the hint returns to the input as it makes way.
-			outranked: { hint: false, composer: ['focusInput'] },
-			back: true,
-		});
+		assert.deepStrictEqual(
+			{ shown, outranked, back: !!hint() },
+			{
+				shown: { hint: true, migration: false },
+				// Focus inside the hint returns to the input as it makes way.
+				outranked: { hint: false, composer: ['focusInput'] },
+				back: true
+			}
+		);
 	});
 
 	test('the inline hint links its number of uncommitted files to the changes', () => {
@@ -164,16 +199,27 @@ suite('WorktreeSuggestionController', () => {
 		link.click();
 		link.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', keyCode: 13, bubbles: true, cancelable: true }));
 
-		assert.deepStrictEqual({ shown, calls: service.calls, hint: hint() }, {
-			shown: { message: 'main has 3 uncommitted files. Worktrees allow agents to run on a separate copy of the files.', link: '3 uncommitted files', role: 'button', tabIndex: 0 },
-			calls: ['shown:inlineHint', 'reviewChanges:inlineHint', 'reviewChanges:inlineHint'],
-			// Showing the changes keeps the hint, whose choice is still open.
-			hint: 'main has 3 uncommitted files. Worktrees allow agents to run on a separate copy of the files.',
-		});
+		assert.deepStrictEqual(
+			{ shown, calls: service.calls, hint: hint() },
+			{
+				shown: {
+					message: 'main has 3 uncommitted files. Worktrees allow agents to run on a separate copy of the files.',
+					link: '3 uncommitted files',
+					role: 'button',
+					tabIndex: 0
+				},
+				calls: ['shown:inlineHint', 'reviewChanges:inlineHint', 'reviewChanges:inlineHint'],
+				// Showing the changes keeps the hint, whose choice is still open.
+				hint: 'main has 3 uncommitted files. Worktrees allow agents to run on a separate copy of the files.'
+			}
+		);
 	});
 
 	test('the spotlight asks once, as the request is sent, and switches to a new worktree before sending when chosen', async () => {
-		const send = async (choice: WorktreeSpotlightChoice | undefined, options: { query?: string; available?: boolean; variant?: WorktreeSuggestionVariant } = {}) => {
+		const send = async (
+			choice: WorktreeSpotlightChoice | undefined,
+			options: { query?: string; available?: boolean; variant?: WorktreeSuggestionVariant } = {}
+		) => {
 			const { controller, service, composer } = createController(options.variant ?? WorktreeSuggestionVariant.SpotlightOnSend);
 			service.spotlightChoice = choice;
 			service.spotlightAvailable = options.available ?? true;
@@ -181,20 +227,23 @@ suite('WorktreeSuggestionController', () => {
 			return { sends, calls: service.calls, composer };
 		};
 
-		assert.deepStrictEqual({
-			sendInWorktree: await send(WorktreeSpotlightChoice.Worktree),
-			send: await send(WorktreeSpotlightChoice.Branch),
-			notShown: await send(undefined),
-			alreadyShown: await send(WorktreeSpotlightChoice.Worktree, { available: false }),
-			command: await send(WorktreeSpotlightChoice.Worktree, { query: '/compact' }),
-			otherArm: await send(WorktreeSpotlightChoice.Worktree, { variant: WorktreeSuggestionVariant.InlineHint }),
-		}, {
-			sendInWorktree: { sends: true, calls: ['spotlight:worktree', 'useWorktree:spotlightOnSend'], composer: ['revealIsolationPicker'] },
-			send: { sends: true, calls: ['spotlight:branch'], composer: ['revealIsolationPicker'] },
-			notShown: { sends: true, calls: ['spotlight:notShown'], composer: ['revealIsolationPicker'] },
-			alreadyShown: { sends: true, calls: [], composer: [] },
-			command: { sends: true, calls: [], composer: [] },
-			otherArm: { sends: true, calls: [], composer: [] },
-		});
+		assert.deepStrictEqual(
+			{
+				sendInWorktree: await send(WorktreeSpotlightChoice.Worktree),
+				send: await send(WorktreeSpotlightChoice.Branch),
+				notShown: await send(undefined),
+				alreadyShown: await send(WorktreeSpotlightChoice.Worktree, { available: false }),
+				command: await send(WorktreeSpotlightChoice.Worktree, { query: '/compact' }),
+				otherArm: await send(WorktreeSpotlightChoice.Worktree, { variant: WorktreeSuggestionVariant.InlineHint })
+			},
+			{
+				sendInWorktree: { sends: true, calls: ['spotlight:worktree', 'useWorktree:spotlightOnSend'], composer: ['revealIsolationPicker'] },
+				send: { sends: true, calls: ['spotlight:branch'], composer: ['revealIsolationPicker'] },
+				notShown: { sends: true, calls: ['spotlight:notShown'], composer: ['revealIsolationPicker'] },
+				alreadyShown: { sends: true, calls: [], composer: [] },
+				command: { sends: true, calls: [], composer: [] },
+				otherArm: { sends: true, calls: [], composer: [] }
+			}
+		);
 	});
 });

@@ -26,30 +26,44 @@ suite('DropdownMenu', () => {
 
 		const defaultContainer = $('.default');
 		disposables.add(toDisposable(() => defaultContainer.remove()));
-		disposables.add(new DropdownMenu(defaultContainer, {
-			contextMenuProvider,
-			actions: [],
-			menuClassName: 'custom-menu'
-		})).show();
+		disposables
+			.add(
+				new DropdownMenu(defaultContainer, {
+					contextMenuProvider,
+					actions: [],
+					menuClassName: 'custom-menu'
+				})
+			)
+			.show();
 
 		const overriddenContainer = $('.overridden');
 		disposables.add(toDisposable(() => overriddenContainer.remove()));
-		disposables.add(new DropdownMenu(overriddenContainer, {
-			contextMenuProvider,
-			actions: [],
-			menuClassName: CONTEXT_VIEW_MENU_MOTION_CLASS,
-			closeAnimation: customCloseAnimation
-		})).show();
+		disposables
+			.add(
+				new DropdownMenu(overriddenContainer, {
+					contextMenuProvider,
+					actions: [],
+					menuClassName: CONTEXT_VIEW_MENU_MOTION_CLASS,
+					closeAnimation: customCloseAnimation
+				})
+			)
+			.show();
 
-		assert.deepStrictEqual(delegates.map(delegate => ({
-			menuClassName: delegate.getMenuClassName?.(),
-			closeAnimation: delegate.closeAnimation
-		})), [{
-			menuClassName: `custom-menu ${CONTEXT_VIEW_MENU_MOTION_CLASS}`,
-			closeAnimation: contextViewMenuCloseAnimation
-		}, {
-			menuClassName: CONTEXT_VIEW_MENU_MOTION_CLASS,
-			closeAnimation: customCloseAnimation
-		}]);
+		assert.deepStrictEqual(
+			delegates.map(delegate => ({
+				menuClassName: delegate.getMenuClassName?.(),
+				closeAnimation: delegate.closeAnimation
+			})),
+			[
+				{
+					menuClassName: `custom-menu ${CONTEXT_VIEW_MENU_MOTION_CLASS}`,
+					closeAnimation: contextViewMenuCloseAnimation
+				},
+				{
+					menuClassName: CONTEXT_VIEW_MENU_MOTION_CLASS,
+					closeAnimation: customCloseAnimation
+				}
+			]
+		);
 	});
 });

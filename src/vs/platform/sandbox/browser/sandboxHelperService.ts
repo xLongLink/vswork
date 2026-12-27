@@ -16,7 +16,7 @@ class NullSandboxHelperService implements ISandboxHelperService {
 		return {
 			bubblewrapInstalled: true,
 			bubblewrapUsable: true,
-			socatInstalled: true,
+			socatInstalled: true
 		};
 	}
 }

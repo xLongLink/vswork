@@ -16,7 +16,7 @@ import { URI } from '../../../../base/common/uri.js';
  */
 export const enum MultiDiffEditorItemLabelKind {
 	Primary = 'primary',
-	Secondary = 'secondary',
+	Secondary = 'secondary'
 }
 
 /**

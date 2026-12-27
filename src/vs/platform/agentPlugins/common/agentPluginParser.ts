@@ -23,7 +23,7 @@ export interface IAgentPluginManifest {
 
 export async function readAgentPluginManifest(pluginUri: URI, fileService: IFileService): Promise<IAgentPluginManifest | undefined> {
 	const manifestUri = joinPath(pluginUri, 'plugin.json');
-	if (!await fileService.exists(manifestUri)) {
+	if (!(await fileService.exists(manifestUri))) {
 		return undefined;
 	}
 	let parsed: unknown;
@@ -37,7 +37,7 @@ export async function readAgentPluginManifest(pluginUri: URI, fileService: IFile
 	}
 
 	const manifest: IAgentPluginManifest = {
-		$schema: parsed.$schema,
+		$schema: parsed.$schema
 	};
 	const name = asNonEmptyString(parsed.name);
 	const version = asString(parsed.version);
@@ -48,14 +48,12 @@ export async function readAgentPluginManifest(pluginUri: URI, fileService: IFile
 		...(name ? { name } : {}),
 		...(version ? { version } : {}),
 		...(description ? { description } : {}),
-		...(extensions ? { extensions } : {}),
+		...(extensions ? { extensions } : {})
 	};
 }
 
 function isAgentPluginSchema(value: unknown): value is string {
-	return typeof value === 'string'
-		&& value.startsWith(agentPluginSchemaPrefix)
-		&& value.endsWith('/plugin.schema.json');
+	return typeof value === 'string' && value.startsWith(agentPluginSchemaPrefix) && value.endsWith('/plugin.schema.json');
 }
 
 function asString(value: unknown): string | undefined {

@@ -15,7 +15,6 @@ import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../common/utils.j
 function getButtonElementByAriaLabel(menubarElement: HTMLElement, ariaLabel: string): HTMLElement | null {
 	let i;
 	for (i = 0; i < menubarElement.childElementCount; i++) {
-
 		if (menubarElement.children[i].getAttribute('aria-label') === ariaLabel) {
 			return menubarElement.children[i] as HTMLElement;
 		}
@@ -69,10 +68,14 @@ suite('Menubar', () => {
 	const container = $('.container');
 
 	const withMenuMenubar = (callback: (menubar: MenuBar) => void) => {
-		const menubar = new MenuBar(container, {
-			enableMnemonics: true,
-			visibility: 'visible'
-		}, unthemedMenuStyles);
+		const menubar = new MenuBar(
+			container,
+			{
+				enableMnemonics: true,
+				visibility: 'visible'
+			},
+			unthemedMenuStyles
+		);
 
 		callback(menubar);
 
@@ -100,7 +103,10 @@ suite('Menubar', () => {
 
 	test('opens title bar menus below the title on whole device pixels, including when counter-zoomed (#347796)', async () => {
 		const result: Record<string, unknown> = {};
-		for (const [name, titleZoom] of [['plain', 1], ['counterZoomed', 1 / 1.25]] as const) {
+		for (const [name, titleZoom] of [
+			['plain', 1],
+			['counterZoomed', 1 / 1.25]
+		] as const) {
 			const titlebar = mainWindow.document.body.appendChild($('.titlebar'));
 			// Mirrors the menubar layout in menubar.css and the title bar's counter-zoom in titlebarpart.css, whose selectors
 			// need a `.menubar` inside the workbench title bar, which this fixture does not build. The counter-zoomed holder
@@ -121,8 +127,8 @@ suite('Menubar', () => {
 			try {
 				// A single menu would only be shown in the overflow menu
 				menubar.push([
-					{ label: '&File', actions: [toAction({ id: 'save', label: 'Save', run: () => { } })] },
-					{ label: '&View', actions: [toAction({ id: 'zoomIn', label: 'Zoom In', run: () => { } })] }
+					{ label: '&File', actions: [toAction({ id: 'save', label: 'Save', run: () => {} })] },
+					{ label: '&View', actions: [toAction({ id: 'zoomIn', label: 'Zoom In', run: () => {} })] }
 				]);
 				menubar.update();
 				await new Promise<void>(resolve => getWindow(titlebar).requestAnimationFrame(() => resolve()));
@@ -139,7 +145,7 @@ suite('Menubar', () => {
 				// Aligning must keep the holder's top at the device pixel the title's bottom is painted at, neither covering the title nor leaving a gap.
 				const unalignedTop = getTitleDivFromButtonDiv(button)!.getBoundingClientRect().bottom;
 				// Chromium lays out in 1/64 device pixels, so an aligned edge is only on a device pixel to within that
-				const precision = Math.max(dpr, 1) / 64 * 1.05;
+				const precision = (Math.max(dpr, 1) / 64) * 1.05;
 				result[name] = {
 					aligned: misalignment(rect.left) <= precision && misalignment(rect.top) <= precision,
 					horizontalInset: holder.style.left.endsWith('px') ? 'left' : 'right',
@@ -164,17 +170,18 @@ suite('Menubar', () => {
 		host.style.cssText = 'position: fixed; width: 400px; height: 30px;';
 		const menubar = new MenuBar(host, { enableMnemonics: true, visibility: 'classic' }, unthemedMenuStyles);
 		const states: { open: string | null; marked: boolean }[] = [];
-		const record = () => states.push({
-			open: host.querySelector('.menubar-menu-button.open')?.getAttribute('aria-label') ?? null,
-			marked: host.classList.contains('menu-open')
-		});
+		const record = () =>
+			states.push({
+				open: host.querySelector('.menubar-menu-button.open')?.getAttribute('aria-label') ?? null,
+				marked: host.classList.contains('menu-open')
+			});
 		// Hosts must not be notified while the menubar is disposed, or they could re-create it
 		const eventsDuringDispose: string[] = [];
 		try {
 			// A single menu would only be shown in the overflow menu
 			menubar.push([
-				{ label: '&File', actions: [toAction({ id: 'save', label: 'Save', run: () => { } })] },
-				{ label: '&View', actions: [toAction({ id: 'zoomIn', label: 'Zoom In', run: () => { } })] }
+				{ label: '&File', actions: [toAction({ id: 'save', label: 'Save', run: () => {} })] },
+				{ label: '&View', actions: [toAction({ id: 'zoomIn', label: 'Zoom In', run: () => {} })] }
 			]);
 			menubar.update();
 			await new Promise<void>(resolve => getWindow(host).requestAnimationFrame(() => resolve()));
@@ -200,16 +207,19 @@ suite('Menubar', () => {
 			ModifierKeyEmitter.disposeInstance();
 		}
 
-		assert.deepStrictEqual({ states, eventsDuringDispose }, {
-			states: [
-				{ open: 'File', marked: true },
-				{ open: 'View', marked: true },
-				{ open: null, marked: false },
-				{ open: 'File', marked: true },
-				{ open: null, marked: false }
-			],
-			eventsDuringDispose: []
-		});
+		assert.deepStrictEqual(
+			{ states, eventsDuringDispose },
+			{
+				states: [
+					{ open: 'File', marked: true },
+					{ open: 'View', marked: true },
+					{ open: null, marked: false },
+					{ open: 'File', marked: true },
+					{ open: null, marked: false }
+				],
+				eventsDuringDispose: []
+			}
+		);
 	});
 
 	suite('compact mode', () => {
@@ -225,12 +235,16 @@ suite('Menubar', () => {
 		});
 
 		function createCompactMenubar(): MenuBar {
-			return new MenuBar(compactContainer, {
-				enableMnemonics: true,
-				visibility: 'classic',
-				compactMode: { horizontal: HorizontalDirection.Right, vertical: VerticalDirection.Below },
-				getCompactMenuActions: () => [toAction({ id: 'web.nav', label: 'Go Home', run: () => { } })]
-			}, unthemedMenuStyles);
+			return new MenuBar(
+				compactContainer,
+				{
+					enableMnemonics: true,
+					visibility: 'classic',
+					compactMode: { horizontal: HorizontalDirection.Right, vertical: VerticalDirection.Below },
+					getCompactMenuActions: () => [toAction({ id: 'web.nav', label: 'Go Home', run: () => {} })]
+				},
+				unthemedMenuStyles
+			);
 		}
 
 		function nextAnimationFrame(): Promise<void> {
@@ -243,7 +257,9 @@ suite('Menubar', () => {
 
 		function getItemLabels(menuElement: Element): string[] {
 			const actionsContainer = menuElement.querySelector('.actions-container');
-			return [...actionsContainer?.querySelectorAll(':scope > .action-item') ?? []].map(item => item.querySelector('.action-label')?.textContent?.trim() ?? '');
+			return [...(actionsContainer?.querySelectorAll(':scope > .action-item') ?? [])].map(
+				item => item.querySelector('.action-label')?.textContent?.trim() ?? ''
+			);
 		}
 
 		/**
@@ -257,7 +273,9 @@ suite('Menubar', () => {
 
 			const overflowMenu = overflowButton.querySelector('.monaco-menu');
 			assert.ok(overflowMenu);
-			const submenuItem = [...overflowMenu.querySelectorAll<HTMLElement>('.action-item')].find(item => item.querySelector('.action-label')?.textContent?.trim() === submenuLabel);
+			const submenuItem = [...overflowMenu.querySelectorAll<HTMLElement>('.action-item')].find(
+				item => item.querySelector('.action-label')?.textContent?.trim() === submenuLabel
+			);
 			assert.ok(submenuItem);
 			dispatchKeyUp(submenuItem);
 
@@ -278,8 +296,8 @@ suite('Menubar', () => {
 		test('updateMenu refreshes menus already placed in the overflow menu (#160894)', async () => {
 			const menubar = store.add(createCompactMenubar());
 			menubar.push([
-				{ label: '&File', actions: [toAction({ id: 'autoSave', label: 'Auto Save', checked: true, run: () => { } })] },
-				{ label: '&Edit', actions: [toAction({ id: 'undo', label: 'Undo', run: () => { } })] }
+				{ label: '&File', actions: [toAction({ id: 'autoSave', label: 'Auto Save', checked: true, run: () => {} })] },
+				{ label: '&Edit', actions: [toAction({ id: 'undo', label: 'Undo', run: () => {} })] }
 			]);
 
 			// Lay out first so the overflow menu captures the initial actions
@@ -288,7 +306,7 @@ suite('Menubar', () => {
 
 			const states: ReturnType<typeof readOverflowMenu>[] = [];
 			for (const checked of [false, true]) {
-				menubar.updateMenu({ label: '&File', actions: [toAction({ id: 'autoSave', label: 'Auto Save', checked, run: () => { } })] });
+				menubar.updateMenu({ label: '&File', actions: [toAction({ id: 'autoSave', label: 'Auto Save', checked, run: () => {} })] });
 				states.push(readOverflowMenu(menubar, 'File'));
 				states.push(readOverflowMenu(menubar, 'Edit'));
 			}
@@ -298,7 +316,7 @@ suite('Menubar', () => {
 				{ topLevel, submenu: [{ label: 'Auto Save', checked: 'false' }] },
 				{ topLevel, submenu: [{ label: 'Undo', checked: '' }] },
 				{ topLevel, submenu: [{ label: 'Auto Save', checked: 'true' }] },
-				{ topLevel, submenu: [{ label: 'Undo', checked: '' }] },
+				{ topLevel, submenu: [{ label: 'Undo', checked: '' }] }
 			]);
 		});
 
@@ -316,20 +334,24 @@ suite('Menubar', () => {
 			const dpr = getWindow(compactContainer).devicePixelRatio;
 			const misalignment = (value: number) => Math.abs(value * dpr - Math.round(value * dpr));
 			// Chromium lays out in 1/64 device pixels, so an aligned edge is only on a device pixel to within that
-			const precision = Math.max(dpr, 1) / 64 * 1.05;
+			const precision = (Math.max(dpr, 1) / 64) * 1.05;
 			const result: Record<string, unknown> = {};
 			for (const [name, horizontal, vertical] of [
 				['expandsRight', HorizontalDirection.Right, VerticalDirection.Below],
 				['expandsLeft', HorizontalDirection.Left, VerticalDirection.Below],
 				['expandsAbove', HorizontalDirection.Right, VerticalDirection.Above]
 			] as const) {
-				const menubar = new MenuBar(compactContainer, {
-					enableMnemonics: true,
-					visibility: 'classic',
-					compactMode: { horizontal, vertical },
-					getCompactMenuActions: () => [toAction({ id: 'web.nav', label: 'Go Home', run: () => { } })]
-				}, unthemedMenuStyles);
-				menubar.push([{ label: '&File', actions: [toAction({ id: 'undo', label: 'Undo', run: () => { } })] }]);
+				const menubar = new MenuBar(
+					compactContainer,
+					{
+						enableMnemonics: true,
+						visibility: 'classic',
+						compactMode: { horizontal, vertical },
+						getCompactMenuActions: () => [toAction({ id: 'web.nav', label: 'Go Home', run: () => {} })]
+					},
+					unthemedMenuStyles
+				);
+				menubar.push([{ label: '&File', actions: [toAction({ id: 'undo', label: 'Undo', run: () => {} })] }]);
 				menubar.update();
 				await nextAnimationFrame();
 
@@ -343,10 +365,12 @@ suite('Menubar', () => {
 				// Where the menubar placed the holder's edge facing the title before alignment. Left-expanding menus use the
 				// integer innerWidth, which at fractional DPRs can already overlap the title by less than a pixel. Aligning must
 				// keep that edge at the device pixel it was painted at, neither covering the title further nor leaving a gap.
-				const unaligned = horizontal === HorizontalDirection.Right
-					? button.left + compactContainer.clientWidth
-					: getWindow(holder).visualViewport!.width - getWindow(holder).innerWidth + button.left;
-				const paintedFacingEdge = horizontal === HorizontalDirection.Right ? Math.round(rect.left * dpr) : Math.round(rect.left * dpr) + Math.round(rect.width * dpr);
+				const unaligned =
+					horizontal === HorizontalDirection.Right
+						? button.left + compactContainer.clientWidth
+						: getWindow(holder).visualViewport!.width - getWindow(holder).innerWidth + button.left;
+				const paintedFacingEdge =
+					horizontal === HorizontalDirection.Right ? Math.round(rect.left * dpr) : Math.round(rect.left * dpr) + Math.round(rect.width * dpr);
 				let upward = {};
 				if (vertical === VerticalDirection.Above) {
 					// Menus opening upwards line their bottom edge up with the title, so it must stay where it was painted before alignment
@@ -385,7 +409,7 @@ suite('Menubar', () => {
 			const classicHost = zoomedWrapper.appendChild($('.menubar'));
 			classicHost.style.cssText = 'width: 200px; height: 32px;';
 			const classic = store.add(new MenuBar(classicHost, { enableMnemonics: true, visibility: 'classic' }, unthemedMenuStyles));
-			classic.push([{ label: '&File', actions: [toAction({ id: 'open', label: 'Open', run: () => { } })] }]);
+			classic.push([{ label: '&File', actions: [toAction({ id: 'open', label: 'Open', run: () => {} })] }]);
 			classic.update();
 			await nextAnimationFrame();
 
@@ -401,12 +425,18 @@ suite('Menubar', () => {
 
 			const compactHost = zoomedWrapper.appendChild($('.menubar'));
 			compactHost.style.cssText = 'width: 36px; height: 32px;';
-			const compact = store.add(new MenuBar(compactHost, {
-				enableMnemonics: true,
-				visibility: 'classic',
-				compactMode: { horizontal: HorizontalDirection.Right, vertical: VerticalDirection.Below },
-			}, unthemedMenuStyles));
-			compact.push([{ label: '&File', actions: [toAction({ id: 'open', label: 'Open', run: () => { } })] }]);
+			const compact = store.add(
+				new MenuBar(
+					compactHost,
+					{
+						enableMnemonics: true,
+						visibility: 'classic',
+						compactMode: { horizontal: HorizontalDirection.Right, vertical: VerticalDirection.Below }
+					},
+					unthemedMenuStyles
+				)
+			);
+			compact.push([{ label: '&File', actions: [toAction({ id: 'open', label: 'Open', run: () => {} })] }]);
 			compact.update();
 			await nextAnimationFrame();
 
@@ -423,17 +453,20 @@ suite('Menubar', () => {
 
 			// Aligning menus to device pixels can move them by up to half a device pixel
 			const tolerance = Math.max(0.5, 0.5 / mainWindow.devicePixelRatio) + 0.01;
-			assert.deepStrictEqual({
-				classicAlignedLeft: Math.abs(classicHolderRect.left - classicTitleRect.left) < tolerance,
-				classicAlignedTop: Math.abs(classicHolderRect.top - classicTitleRect.bottom) < tolerance,
-				compactAlignedLeft: Math.abs(compactHolderRect.left - (compactTitleRect.left + compactHostRect.width)) < tolerance,
-				compactAlignedTop: Math.abs(compactHolderRect.top - compactTitleRect.top) < tolerance,
-			}, {
-				classicAlignedLeft: true,
-				classicAlignedTop: true,
-				compactAlignedLeft: true,
-				compactAlignedTop: true,
-			});
+			assert.deepStrictEqual(
+				{
+					classicAlignedLeft: Math.abs(classicHolderRect.left - classicTitleRect.left) < tolerance,
+					classicAlignedTop: Math.abs(classicHolderRect.top - classicTitleRect.bottom) < tolerance,
+					compactAlignedLeft: Math.abs(compactHolderRect.left - (compactTitleRect.left + compactHostRect.width)) < tolerance,
+					compactAlignedTop: Math.abs(compactHolderRect.top - compactTitleRect.top) < tolerance
+				},
+				{
+					classicAlignedLeft: true,
+					classicAlignedTop: true,
+					compactAlignedLeft: true,
+					compactAlignedTop: true
+				}
+			);
 		});
 	});
 });

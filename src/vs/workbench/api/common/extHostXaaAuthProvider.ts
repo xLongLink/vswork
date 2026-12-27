@@ -5,7 +5,15 @@
 
 import type * as vscode from 'vscode';
 import { stringHash } from '../../../base/common/hash.js';
-import { buildIdJagExchangeBody, buildResourceRedemptionBody, fetchAuthorizationServerMetadata, getClaimsFromJWT, IAuthorizationJWTClaims, IAuthorizationTokenResponse, isAuthorizationTokenResponse } from '../../../base/common/oauth.js';
+import {
+	buildIdJagExchangeBody,
+	buildResourceRedemptionBody,
+	fetchAuthorizationServerMetadata,
+	getClaimsFromJWT,
+	IAuthorizationJWTClaims,
+	IAuthorizationTokenResponse,
+	isAuthorizationTokenResponse
+} from '../../../base/common/oauth.js';
 import { DynamicAuthProvider } from './extHostAuthentication.js';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -48,7 +56,7 @@ export function isExpired(entry: { token: { expires_in?: number }; created_at: n
 	if (entry.token.expires_in === undefined) {
 		return false;
 	}
-	return now > entry.created_at + (entry.token.expires_in * 1000) - 60_000;
+	return now > entry.created_at + entry.token.expires_in * 1000 - 60_000;
 }
 
 /**
@@ -103,10 +111,15 @@ export function XaaifyAuthProvider<TBase extends Ctor<DynamicAuthProvider>>(Base
 			// base constructor signature changes.
 			const issuer = this.authorizationServer;
 			this.id = `xaa:${issuer.toString(true)}`;
-			this._logger.trace(`[XAA] Provider constructed for issuer ${issuer.toString(true)}. authorization_endpoint=${this._serverMetadata.authorization_endpoint}, token_endpoint=${this._serverMetadata.token_endpoint}`);
+			this._logger.trace(
+				`[XAA] Provider constructed for issuer ${issuer.toString(true)}. authorization_endpoint=${this._serverMetadata.authorization_endpoint}, token_endpoint=${this._serverMetadata.token_endpoint}`
+			);
 		}
 
-		override async getSessions(scopes: readonly string[] | undefined, options: vscode.AuthenticationProviderSessionOptions): Promise<vscode.AuthenticationSession[]> {
+		override async getSessions(
+			scopes: readonly string[] | undefined,
+			options: vscode.AuthenticationProviderSessionOptions
+		): Promise<vscode.AuthenticationSession[]> {
 			const resource = options.resource;
 			const audience = options.audience;
 			// Account-enumeration call (getAccounts): no resource to mint against, so surface the IdP
@@ -155,10 +168,14 @@ export function XaaifyAuthProvider<TBase extends Ctor<DynamicAuthProvider>>(Base
 			const resource = options.resource;
 			this._logger.trace(`[XAA] createSession scopes=[${scopes.join(' ')}] audience=${audience} resource=${resource}`);
 			if (!audience) {
-				throw new Error('Enterprise-managed authentication requires `options.audience` (the resource\'s authorization server URL) but none was provided.');
+				throw new Error(
+					`Enterprise-managed authentication requires \`options.audience\` (the resource's authorization server URL) but none was provided.`
+				);
 			}
 			if (!resource) {
-				throw new Error('Enterprise-managed authentication requires `options.resource` (the resource indicator / MCP server URL) but none was provided.');
+				throw new Error(
+					'Enterprise-managed authentication requires `options.resource` (the resource indicator / MCP server URL) but none was provided.'
+				);
 			}
 
 			// Ensure IdP session via the base class (may interact). Don't pass the XAA options through —
@@ -199,7 +216,7 @@ export function XaaifyAuthProvider<TBase extends Ctor<DynamicAuthProvider>>(Base
 			audience: string,
 			resource: string,
 			options: vscode.AuthenticationProviderSessionOptions,
-			silent: boolean,
+			silent: boolean
 		): Promise<IResourceCacheEntry | undefined> {
 			// Leg 2: id_token → ID-JAG
 			const jag = await this._exchangeForIdJag(idpSession.idToken!, audience, resource, scopes);
@@ -228,7 +245,9 @@ export function XaaifyAuthProvider<TBase extends Ctor<DynamicAuthProvider>>(Base
 						resourceClientIdFromJag = resourceClientId !== this._clientId;
 					}
 				} catch (err) {
-					this._logger.warn(`[XAA] Could not decode ID-JAG to read resource client_id; falling back to IdP client_id. Error: ${(err as Error).message}`);
+					this._logger.warn(
+						`[XAA] Could not decode ID-JAG to read resource client_id; falling back to IdP client_id. Error: ${(err as Error).message}`
+					);
 				}
 			}
 
@@ -241,7 +260,8 @@ export function XaaifyAuthProvider<TBase extends Ctor<DynamicAuthProvider>>(Base
 			// user. We pass `undefined` if the user leaves the prompt blank — that's valid for
 			// clients registered with `token_endpoint_auth_method=none`.
 			let resourceClientSecret: string | undefined = this._clientSecret;
-			const configuredResourceClientSecret = typeof options.clientSecret === 'string' && options.clientSecret.length > 0 ? options.clientSecret : undefined;
+			const configuredResourceClientSecret =
+				typeof options.clientSecret === 'string' && options.clientSecret.length > 0 ? options.clientSecret : undefined;
 			const secretCacheKey = this._resourceClientSecretKey(resource, resourceClientId);
 			if (configuredResourceClientSecret) {
 				resourceClientSecret = configuredResourceClientSecret;
@@ -253,7 +273,9 @@ export function XaaifyAuthProvider<TBase extends Ctor<DynamicAuthProvider>>(Base
 					// Silent path: the only way to obtain the resource client_secret here is to
 					// prompt the user — which we can't do. Bail; the caller will escalate to
 					// createSession (allowed to interact) if it needs the token.
-					this._logger.info(`[XAA] Silent mint requires resource client_secret for '${resourceClientId}' but none is cached or configured; deferring to interactive flow.`);
+					this._logger.info(
+						`[XAA] Silent mint requires resource client_secret for '${resourceClientId}' but none is cached or configured; deferring to interactive flow.`
+					);
 					return undefined;
 				} else {
 					this._logger.info(`[XAA] Resource AS requires a distinct client_id '${resourceClientId}' — prompting for matching client_secret.`);
@@ -278,7 +300,7 @@ export function XaaifyAuthProvider<TBase extends Ctor<DynamicAuthProvider>>(Base
 				token: resourceToken,
 				// Fallback identity, used when the resource token carries no id_token of its own (the usual case).
 				account: idpSession.account,
-				created_at: Date.now(),
+				created_at: Date.now()
 			};
 			this._resourceTokens.set(cacheKey(resource, scopes), entry);
 			return entry;
@@ -296,7 +318,9 @@ export function XaaifyAuthProvider<TBase extends Ctor<DynamicAuthProvider>>(Base
 		}
 
 		private async _ensureIdpSession(): Promise<vscode.AuthenticationSession> {
-			this._logger.trace(`[XAA] _ensureIdpSession: scopes=[${IDP_SCOPES.join(' ')}] authorization_endpoint=${this._serverMetadata.authorization_endpoint}`);
+			this._logger.trace(
+				`[XAA] _ensureIdpSession: scopes=[${IDP_SCOPES.join(' ')}] authorization_endpoint=${this._serverMetadata.authorization_endpoint}`
+			);
 			const silent = await this._tryGetSilentIdpSession();
 			if (silent?.idToken) {
 				this._logger.trace(`[XAA] _ensureIdpSession: reusing existing IdP session`);
@@ -317,17 +341,18 @@ export function XaaifyAuthProvider<TBase extends Ctor<DynamicAuthProvider>>(Base
 				method: 'POST',
 				headers: {
 					'Content-Type': 'application/x-www-form-urlencoded',
-					'Accept': 'application/json',
+					'Accept': 'application/json'
 				},
-				body: body.toString(),
+				body: body.toString()
 			});
 			if (!response.ok) {
 				throw new Error(`XAA token exchange (IdP) failed: ${response.status} ${await safeText(response)}`);
 			}
 			const data: unknown = await response.json();
-			const issued = (data && typeof data === 'object' && typeof (data as { access_token?: unknown }).access_token === 'string')
-				? (data as { access_token: string }).access_token
-				: undefined;
+			const issued =
+				data && typeof data === 'object' && typeof (data as { access_token?: unknown }).access_token === 'string'
+					? (data as { access_token: string }).access_token
+					: undefined;
 			if (!issued) {
 				throw new Error(`XAA token exchange (IdP) returned no access_token. Response: ${JSON.stringify(data)}`);
 			}
@@ -337,21 +362,30 @@ export function XaaifyAuthProvider<TBase extends Ctor<DynamicAuthProvider>>(Base
 		private async _discoverResourceTokenEndpoint(audience: string): Promise<string> {
 			const { metadata, errors } = await fetchAuthorizationServerMetadata(audience);
 			if (!metadata?.token_endpoint) {
-				throw new Error(`Failed to discover resource authorization server metadata for '${audience}': ${errors.map(e => e.message).join('; ') || 'no token_endpoint in metadata'}`);
+				throw new Error(
+					`Failed to discover resource authorization server metadata for '${audience}': ${errors.map(e => e.message).join('; ') || 'no token_endpoint in metadata'}`
+				);
 			}
 			return metadata.token_endpoint;
 		}
 
-		private async _redeemAtResource(tokenEndpoint: string, idJag: string, resource: string, scopes: string[], resourceClientId: string, resourceClientSecret: string | undefined): Promise<IAuthorizationTokenResponse> {
+		private async _redeemAtResource(
+			tokenEndpoint: string,
+			idJag: string,
+			resource: string,
+			scopes: string[],
+			resourceClientId: string,
+			resourceClientSecret: string | undefined
+		): Promise<IAuthorizationTokenResponse> {
 			const body = buildResourceRedemptionBody(resourceClientId, resourceClientSecret, idJag, resource, scopes);
 			this._logger.trace(`[XAA] POST ${tokenEndpoint} (ID-JAG redemption) client_id=${resourceClientId} resource=${resource} scope=${scopes.join(' ')}`);
 			const response = await fetch(tokenEndpoint, {
 				method: 'POST',
 				headers: {
 					'Content-Type': 'application/x-www-form-urlencoded',
-					'Accept': 'application/json',
+					'Accept': 'application/json'
 				},
-				body: body.toString(),
+				body: body.toString()
 			});
 			if (!response.ok) {
 				throw new Error(`XAA token exchange (resource) failed: ${response.status} ${await safeText(response)}`);
@@ -370,14 +404,18 @@ export function XaaifyAuthProvider<TBase extends Ctor<DynamicAuthProvider>>(Base
  * `fallbackAccount` (the IdP login identity), then a generic default. Never the `access_token`, which
  * for XAA is an opaque resource credential. Exported for testing.
  */
-export function toSession(token: IAuthorizationTokenResponse, scopes: readonly string[], fallbackAccount?: vscode.AuthenticationSessionAccountInformation): vscode.AuthenticationSession {
+export function toSession(
+	token: IAuthorizationTokenResponse,
+	scopes: readonly string[],
+	fallbackAccount?: vscode.AuthenticationSessionAccountInformation
+): vscode.AuthenticationSession {
 	let account: vscode.AuthenticationSessionAccountInformation | undefined;
 	if (token.id_token) {
 		try {
 			const claims: IAuthorizationJWTClaims = getClaimsFromJWT(token.id_token);
 			account = {
 				id: claims.sub || 'unknown',
-				label: claims.preferred_username || claims.name || claims.email || 'XAA',
+				label: claims.preferred_username || claims.name || claims.email || 'XAA'
 			};
 		} catch {
 			// ignore — the id_token wasn't a decodable JWT
@@ -389,7 +427,7 @@ export function toSession(token: IAuthorizationTokenResponse, scopes: readonly s
 		accessToken: token.access_token,
 		account,
 		scopes: [...scopes],
-		idToken: token.id_token,
+		idToken: token.id_token
 	};
 }
 

@@ -19,7 +19,6 @@ import { ICustomEditorLabelService } from '../../services/editor/common/customEd
  * The base class for all editor inputs that open resources.
  */
 export abstract class AbstractResourceEditorInput extends EditorInput implements EditorInputWithPreferredResource {
-
 	override get capabilities(): EditorInputCapabilities {
 		let capabilities = EditorInputCapabilities.CanSplitInGroup;
 
@@ -39,7 +38,9 @@ export abstract class AbstractResourceEditorInput extends EditorInput implements
 	}
 
 	private _preferredResource: URI;
-	get preferredResource(): URI { return this._preferredResource; }
+	get preferredResource(): URI {
+		return this._preferredResource;
+	}
 
 	constructor(
 		readonly resource: URI,
@@ -58,7 +59,6 @@ export abstract class AbstractResourceEditorInput extends EditorInput implements
 	}
 
 	private registerListeners(): void {
-
 		// Clear our labels on certain label related events
 		this._register(this.labelService.onDidChangeFormatters(e => this.onLabelEvent(e.scheme)));
 		this._register(this.fileService.onDidChangeFileSystemProviderRegistrations(e => this.onLabelEvent(e.scheme)));
@@ -74,7 +74,6 @@ export abstract class AbstractResourceEditorInput extends EditorInput implements
 	}
 
 	private updateLabel(): void {
-
 		// Clear any cached labels from before
 		this._name = undefined;
 		this._shortDescription = undefined;

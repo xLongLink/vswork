@@ -14,7 +14,6 @@ const TOP_HEIGHT = 30;
 const BOTTOM_HEIGHT = 24;
 
 export abstract class ResizableContentWidget extends Disposable implements IContentWidget {
-
 	readonly allowEditorOverflow: boolean = true;
 	readonly suppressMouseDown: boolean = false;
 
@@ -32,15 +31,19 @@ export abstract class ResizableContentWidget extends Disposable implements ICont
 		this._resizableNode.minSize = dom.Dimension.lift(minimumSize);
 		this._resizableNode.layout(minimumSize.height, minimumSize.width);
 		this._resizableNode.enableSashes(true, true, true, true);
-		this._register(this._resizableNode.onDidResize(e => {
-			this._resize(new dom.Dimension(e.dimension.width, e.dimension.height));
-			if (e.done) {
-				this._isResizing = false;
-			}
-		}));
-		this._register(this._resizableNode.onDidWillResize(() => {
-			this._isResizing = true;
-		}));
+		this._register(
+			this._resizableNode.onDidResize(e => {
+				this._resize(new dom.Dimension(e.dimension.width, e.dimension.height));
+				if (e.done) {
+					this._isResizing = false;
+				}
+			})
+		);
+		this._register(
+			this._resizableNode.onDidWillResize(() => {
+				this._isResizing = true;
+			})
+		);
 	}
 
 	get isResizing() {

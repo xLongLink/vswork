@@ -10,7 +10,10 @@ import { DocumentPasteEdit } from '../../../common/languages.js';
 export class PasteEditSession<T extends DocumentPasteEdit = DocumentPasteEdit> extends Disposable {
 	private readonly _disposables = this._register(new MutableDisposable<IDisposable>());
 
-	constructor(readonly edits: readonly T[], disposables: IDisposable | undefined) {
+	constructor(
+		readonly edits: readonly T[],
+		disposables: IDisposable | undefined
+	) {
 		super();
 		this._disposables.value = disposables;
 	}

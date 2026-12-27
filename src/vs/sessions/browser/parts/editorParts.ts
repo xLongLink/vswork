@@ -23,7 +23,6 @@ import { createMainWindowInstantiationService } from '../../../workbench/service
 import { IDialogService } from '../../../platform/dialogs/common/dialogs.js';
 
 export class EditorParts extends EditorPartsBase {
-
 	/**
 	 * The editor parts' scope is the main window's: the main part, floating editor windows and modal editors show the
 	 * main window's session host. A part created with services of its own, such as a chat window's, provides its own host.
@@ -35,7 +34,7 @@ export class EditorParts extends EditorPartsBase {
 		@IAuxiliaryWindowService auxiliaryWindowService: IAuxiliaryWindowService,
 		@IContextKeyService contextKeyService: IContextKeyService,
 		@ILifecycleService lifecycleService: ILifecycleService,
-		@IDialogService dialogService: IDialogService,
+		@IDialogService dialogService: IDialogService
 	) {
 		const mainWindowInstantiationService = createMainWindowInstantiationService(instantiationService);
 		super(mainWindowInstantiationService, storageService, themeService, auxiliaryWindowService, contextKeyService, lifecycleService, dialogService);
@@ -66,8 +65,7 @@ export class EditorParts extends EditorPartsBase {
 	}
 
 	private involvesDesktopMainPart(group: IEditorGroupView | GroupIdentifier, location: IEditorGroupView | GroupIdentifier): boolean {
-		return this.mainPart instanceof DesktopMainEditorPart
-			&& (this.getPart(group) === this.mainPart || this.getPart(location) === this.mainPart);
+		return this.mainPart instanceof DesktopMainEditorPart && (this.getPart(group) === this.mainPart || this.getPart(location) === this.mainPart);
 	}
 
 	private resolveGroup(group: IEditorGroupView | GroupIdentifier): IEditorGroupView {

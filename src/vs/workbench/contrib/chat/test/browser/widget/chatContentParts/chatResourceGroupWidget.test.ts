@@ -55,7 +55,7 @@ suite('ChatResourceGroupWidget', () => {
 					imageHovers.push(options.content);
 				}
 				return Disposable.None;
-			},
+			}
 		});
 	});
 
@@ -65,30 +65,47 @@ suite('ChatResourceGroupWidget', () => {
 		const destination = URI.from({ scheme: Schemas.inMemory, path: '/saved' });
 		await fileService.createFolder(destination);
 		const suggested: string[] = [];
-		instantiationService.stub(IFileDialogService, new class extends mock<IFileDialogService>() {
-			override async defaultFilePath() { return destination; }
-			override async pickFileToSave(resource: URI) { suggested.push(resource.path); return resource; }
-		}());
+		instantiationService.stub(
+			IFileDialogService,
+			new (class extends mock<IFileDialogService>() {
+				override async defaultFilePath() {
+					return destination;
+				}
+				override async pickFileToSave(resource: URI) {
+					suggested.push(resource.path);
+					return resource;
+				}
+			})()
+		);
 		const command = CommandsRegistry.getCommand('chat.toolOutput.save')!;
 		for (const [index, toolCallId] of ['image-call-1', 'image-call-2'].entries()) {
 			const uri = URI.from({ scheme: Schemas.inMemory, path: `/source-${index}/generated-image.png` });
 			await fileService.createFolder(dirname(uri));
 			await fileService.writeFile(uri, VSBuffer.fromString(`image-${index}`));
-			const parts = getGeneratedImageResultParts({ input: '', output: [{ type: 'ref', uri, mimeType: 'image/png' }] }, URI.parse('agent-host://local/session'), toolCallId);
+			const parts = getGeneratedImageResultParts(
+				{ input: '', output: [{ type: 'ref', uri, mimeType: 'image/png' }] },
+				URI.parse('agent-host://local/session'),
+				toolCallId
+			);
 			await instantiationService.invokeFunction(accessor => command.handler(accessor, { parts }));
 		}
 		const saved = await fileService.resolve(destination);
-		const contents = await Promise.all((saved.children ?? []).map(async file => ({
-			name: file.name,
-			value: (await fileService.readFile(file.resource)).value.toString(),
-		})));
-		assert.deepStrictEqual({ suggested, contents: contents.sort((a, b) => a.name.localeCompare(b.name)) }, {
-			suggested: ['/saved/generated-image-3c41e71d9ac9.png', '/saved/generated-image-dc4b1335ceec.png'],
-			contents: [
-				{ name: 'generated-image-3c41e71d9ac9.png', value: 'image-0' },
-				{ name: 'generated-image-dc4b1335ceec.png', value: 'image-1' },
-			],
-		});
+		const contents = await Promise.all(
+			(saved.children ?? []).map(async file => ({
+				name: file.name,
+				value: (await fileService.readFile(file.resource)).value.toString()
+			}))
+		);
+		assert.deepStrictEqual(
+			{ suggested, contents: contents.sort((a, b) => a.name.localeCompare(b.name)) },
+			{
+				suggested: ['/saved/generated-image-3c41e71d9ac9.png', '/saved/generated-image-dc4b1335ceec.png'],
+				contents: [
+					{ name: 'generated-image-3c41e71d9ac9.png', value: 'image-0' },
+					{ name: 'generated-image-dc4b1335ceec.png', value: 'image-1' }
+				]
+			}
+		);
 	});
 
 	for (const { names, savedNames, caseSensitive = true } of [
@@ -96,22 +113,36 @@ suite('ChatResourceGroupWidget', () => {
 		{ names: ['image.png', 'image.png', 'image-2.png'], savedNames: ['image.png', 'image-3.png', 'image-2.png'] },
 		{ names: ['image', 'image'], savedNames: ['image', 'image-2'] },
 		{ names: ['IMAGE.PNG', 'image.png'], savedNames: ['IMAGE.PNG', 'image.png'], caseSensitive: true },
-		{ names: ['IMAGE.PNG', 'image.png'], savedNames: ['IMAGE.PNG', 'image-2.png'], caseSensitive: false },
+		{ names: ['IMAGE.PNG', 'image.png'], savedNames: ['IMAGE.PNG', 'image-2.png'], caseSensitive: false }
 	]) {
 		test(`saving a gallery preserves every resource with duplicate names (${names.join(', ')}, caseSensitive=${caseSensitive})`, async () => {
 			const fileService = store.add(new FileService(new NullLogService()));
-			store.add(fileService.registerProvider(Schemas.inMemory, store.add(new class extends InMemoryFileSystemProvider {
-				override get capabilities() {
-					return caseSensitive ? super.capabilities : super.capabilities & ~FileSystemProviderCapabilities.PathCaseSensitive;
-				}
-			}())));
+			store.add(
+				fileService.registerProvider(
+					Schemas.inMemory,
+					store.add(
+						new (class extends InMemoryFileSystemProvider {
+							override get capabilities() {
+								return caseSensitive ? super.capabilities : super.capabilities & ~FileSystemProviderCapabilities.PathCaseSensitive;
+							}
+						})()
+					)
+				)
+			);
 			instantiationService.stub(IFileService, fileService);
 			const destination = URI.from({ scheme: Schemas.inMemory, path: '/saved' });
 			await fileService.createFolder(destination);
-			instantiationService.stub(IFileDialogService, new class extends mock<IFileDialogService>() {
-				override async defaultFilePath() { return destination; }
-				override async showOpenDialog() { return [destination]; }
-			}());
+			instantiationService.stub(
+				IFileDialogService,
+				new (class extends mock<IFileDialogService>() {
+					override async defaultFilePath() {
+						return destination;
+					}
+					override async showOpenDialog() {
+						return [destination];
+					}
+				})()
+			);
 			const parts: IChatCollapsibleIODataPart[] = [];
 			for (const [index, name] of names.entries()) {
 				const uri = URI.from({ scheme: Schemas.inMemory, path: `/source-${index}/${name}` });
@@ -123,22 +154,41 @@ suite('ChatResourceGroupWidget', () => {
 			assert.ok(command);
 			await instantiationService.invokeFunction(accessor => command.handler(accessor, { parts }));
 			const saved = await fileService.resolve(destination);
-			const contents = await Promise.all((saved.children ?? []).map(async file => ({
-				name: file.name,
-				value: (await fileService.readFile(file.resource)).value.toString(),
-			})));
-			assert.deepStrictEqual(contents.sort((a, b) => a.name.localeCompare(b.name)), savedNames.map((name, index) => ({
-				name,
-				value: `image-${index}`,
-			})).sort((a, b) => a.name.localeCompare(b.name)));
+			const contents = await Promise.all(
+				(saved.children ?? []).map(async file => ({
+					name: file.name,
+					value: (await fileService.readFile(file.resource)).value.toString()
+				}))
+			);
+			assert.deepStrictEqual(
+				contents.sort((a, b) => a.name.localeCompare(b.name)),
+				savedNames
+					.map((name, index) => ({
+						name,
+						value: `image-${index}`
+					}))
+					.sort((a, b) => a.name.localeCompare(b.name))
+			);
 		});
 	}
 
-	function render(parts: IChatCollapsibleIODataPart[], inline = true, animateImageReveal = false, imageDimensions?: ResourceMap<dom.IDimension>, revealSize?: number): ChatResourceGroupWidget {
+	function render(
+		parts: IChatCollapsibleIODataPart[],
+		inline = true,
+		animateImageReveal = false,
+		imageDimensions?: ResourceMap<dom.IDimension>,
+		revealSize?: number
+	): ChatResourceGroupWidget {
 		const host = dom.append(mainWindow.document.body, dom.$(animateImageReveal ? '.chat-image-generation-single' : 'div'));
 		const container = dom.append(host, dom.$(inline ? '.chat-generated-image-result' : 'div'));
 		const imageReveal = animateImageReveal ? { container: host, size: revealSize } : undefined;
-		const widget = store.add(instantiationService.createInstance(ChatResourceGroupWidget, parts, inline ? { imagePresentation: 'inline', showImageInHover: false, imageReveal, imageDimensions } : undefined));
+		const widget = store.add(
+			instantiationService.createInstance(
+				ChatResourceGroupWidget,
+				parts,
+				inline ? { imagePresentation: 'inline', showImageInHover: false, imageReveal, imageDimensions } : undefined
+			)
+		);
 		container.appendChild(widget.domNode);
 		store.add(toDisposable(() => host.remove()));
 		return widget;
@@ -146,12 +196,14 @@ suite('ChatResourceGroupWidget', () => {
 
 	function deferImageRead() {
 		const content = new DeferredPromise<VSBuffer>();
-		const fileService = store.add(new class extends TestFileService {
-			override async readFile(uri: URI) {
-				const file = await super.readFile(uri);
-				return { ...file, value: await content.p };
-			}
-		}());
+		const fileService = store.add(
+			new (class extends TestFileService {
+				override async readFile(uri: URI) {
+					const file = await super.readFile(uri);
+					return { ...file, value: await content.p };
+				}
+			})()
+		);
 		instantiationService.stub(IFileService, fileService);
 		return { content, fileService };
 	}
@@ -184,7 +236,7 @@ suite('ChatResourceGroupWidget', () => {
 			warnings: widget.domNode.querySelectorAll('.codicon-warning, .codicon-warning-compact').length,
 			busy: attachment?.getAttribute('aria-busy'),
 			error: attachment?.classList.contains('image-load-error'),
-			hasSource: !!image?.getAttribute('src'),
+			hasSource: !!image?.getAttribute('src')
 		};
 	}
 
@@ -199,21 +251,24 @@ suite('ChatResourceGroupWidget', () => {
 		await image.decode();
 		await retry(async () => assert.strictEqual(snapshot(widget).busy, 'false'), 10, 50);
 
-		assert.deepStrictEqual({
-			initial,
-			browserSource: image.src === `data:image/png;base64,${base64Value}`,
-			final: snapshot(widget),
-			dimensions: [image.naturalWidth, image.naturalHeight],
-			hoverImages: imageHovers.flatMap(hover => [...hover.querySelectorAll('img')]).length,
-			status: widget.domNode.querySelector('.chat-attached-context-image-status')?.textContent,
-		}, {
-			initial: { images: 1, filePills: 0, warnings: 0, busy: 'true', error: false, hasSource: true },
-			browserSource: true,
-			final: { images: 1, filePills: 0, warnings: 0, busy: 'false', error: false, hasSource: true },
-			dimensions: [1200, 600],
-			hoverImages: 0,
-			status: undefined,
-		});
+		assert.deepStrictEqual(
+			{
+				initial,
+				browserSource: image.src === `data:image/png;base64,${base64Value}`,
+				final: snapshot(widget),
+				dimensions: [image.naturalWidth, image.naturalHeight],
+				hoverImages: imageHovers.flatMap(hover => [...hover.querySelectorAll('img')]).length,
+				status: widget.domNode.querySelector('.chat-attached-context-image-status')?.textContent
+			},
+			{
+				initial: { images: 1, filePills: 0, warnings: 0, busy: 'true', error: false, hasSource: true },
+				browserSource: true,
+				final: { images: 1, filePills: 0, warnings: 0, busy: 'false', error: false, hasSource: true },
+				dimensions: [1200, 600],
+				hoverImages: 0,
+				status: undefined
+			}
+		);
 	});
 
 	test('referenced images stay in a loading state and retain their image node when bytes arrive', async () => {
@@ -226,22 +281,28 @@ suite('ChatResourceGroupWidget', () => {
 		// WebKit can finish decoding before the load handler updates the widget.
 		await retry(async () => assert.ok(image.complete && image.naturalWidth > 0 && snapshot(widget).busy === 'false'), 10, 50);
 
-		assert.deepStrictEqual({
-			initial,
-			loadingBorder,
-			final: snapshot(widget),
-			sameImage: widget.domNode.querySelector('img') === image,
-			reads: fileService.readOperations.map(read => read.resource.toString()),
-		}, {
-			initial: { images: 1, filePills: 0, warnings: 0, busy: 'true', error: false, hasSource: false },
-			loadingBorder: 'rgba(0, 0, 0, 0)',
-			final: { images: 1, filePills: 0, warnings: 0, busy: 'false', error: false, hasSource: true },
-			sameImage: true,
-			reads: [resource.toString()],
-		});
+		assert.deepStrictEqual(
+			{
+				initial,
+				loadingBorder,
+				final: snapshot(widget),
+				sameImage: widget.domNode.querySelector('img') === image,
+				reads: fileService.readOperations.map(read => read.resource.toString())
+			},
+			{
+				initial: { images: 1, filePills: 0, warnings: 0, busy: 'true', error: false, hasSource: false },
+				loadingBorder: 'rgba(0, 0, 0, 0)',
+				final: { images: 1, filePills: 0, warnings: 0, busy: 'false', error: false, hasSource: true },
+				sameImage: true,
+				reads: [resource.toString()]
+			}
+		);
 	});
 
-	for (const [width, height] of [[800, 1600], [1600, 800]]) {
+	for (const [width, height] of [
+		[800, 1600],
+		[1600, 800]
+	]) {
 		test(`known image dimensions reserve responsive space until a ${width}x${height} image reloads`, async () => {
 			const canvas = dom.$<HTMLCanvasElement>('canvas', { width, height });
 			const base64Value = canvas.toDataURL('image/png').split(',')[1];
@@ -268,23 +329,26 @@ suite('ChatResourceGroupWidget', () => {
 				resized: narrow[0] < wide[0] && narrow[1] < wide[1],
 				visibility: mainWindow.getComputedStyle(image).visibility,
 				status: mainWindow.getComputedStyle(next.domNode.querySelector('.chat-attached-context-image-status')!).display,
-				busy: snapshot(next).busy,
+				busy: snapshot(next).busy
 			};
 			await content.complete(decodeBase64(base64Value));
 			await retry(async () => assert.ok(image.complete && snapshot(next).busy === 'false'), 20, 50);
-			assert.deepStrictEqual({
-				pending,
-				stableDimensions: bounds().every((value, index) => Math.abs(value - narrow[index]) <= 1),
-				naturalDimensions: imageDimensions.get(resource),
-				visibility: mainWindow.getComputedStyle(image).visibility,
-				sizeHintCleared: image.style.width === '' && image.style.maxWidth === '' && image.style.aspectRatio === '',
-			}, {
-				pending: { reserved: true, resized: true, visibility: 'hidden', status: 'none', busy: 'true' },
-				stableDimensions: true,
-				naturalDimensions: { width, height },
-				visibility: 'visible',
-				sizeHintCleared: true,
-			});
+			assert.deepStrictEqual(
+				{
+					pending,
+					stableDimensions: bounds().every((value, index) => Math.abs(value - narrow[index]) <= 1),
+					naturalDimensions: imageDimensions.get(resource),
+					visibility: mainWindow.getComputedStyle(image).visibility,
+					sizeHintCleared: image.style.width === '' && image.style.maxWidth === '' && image.style.aspectRatio === ''
+				},
+				{
+					pending: { reserved: true, resized: true, visibility: 'hidden', status: 'none', busy: 'true' },
+					stableDimensions: true,
+					naturalDimensions: { width, height },
+					visibility: 'visible',
+					sizeHintCleared: true
+				}
+			);
 		});
 	}
 
@@ -296,12 +360,15 @@ suite('ChatResourceGroupWidget', () => {
 		await retry(async () => assert.strictEqual(snapshot(widget).error, true), 10, 50);
 		const image = widget.domNode.querySelector<HTMLImageElement>('img')!;
 		const status = widget.domNode.querySelector<HTMLElement>('.chat-attached-context-image-status')!;
-		assert.deepStrictEqual({
-			cached: imageDimensions.has(resource),
-			sizeHintCleared: image.style.width === '' && image.style.maxWidth === '' && image.style.aspectRatio === '',
-			visibleError: !!status.textContent && mainWindow.getComputedStyle(status).display !== 'none',
-			hiddenImage: mainWindow.getComputedStyle(image).display === 'none',
-		}, { cached: false, sizeHintCleared: true, visibleError: true, hiddenImage: true });
+		assert.deepStrictEqual(
+			{
+				cached: imageDimensions.has(resource),
+				sizeHintCleared: image.style.width === '' && image.style.maxWidth === '' && image.style.aspectRatio === '',
+				visibleError: !!status.textContent && mainWindow.getComputedStyle(status).display !== 'none',
+				hiddenImage: mainWindow.getComputedStyle(image).display === 'none'
+			},
+			{ cached: false, sizeHintCleared: true, visibleError: true, hiddenImage: true }
+		);
 	});
 
 	test('a changed referenced image replaces its remembered natural dimensions', async () => {
@@ -320,7 +387,7 @@ suite('ChatResourceGroupWidget', () => {
 		const { content } = deferImageRead();
 		const widget = render([
 			{ kind: 'data', uri: resource, mimeType: 'image/png' },
-			{ kind: 'data', uri: URI.file('/generated/embedded.png'), mimeType: 'image/png', base64Value: imageData },
+			{ kind: 'data', uri: URI.file('/generated/embedded.png'), mimeType: 'image/png', base64Value: imageData }
 		]);
 		const images = [...widget.domNode.querySelectorAll<HTMLImageElement>('img')];
 		assert.strictEqual(images.length, 2);
@@ -329,10 +396,13 @@ suite('ChatResourceGroupWidget', () => {
 		await content.complete(decodeBase64(imageData));
 		await retry(async () => assert.ok(images[0].complete && images[0].naturalWidth > 0), 10, 50);
 
-		assert.deepStrictEqual({
-			beforeReferenceLoads,
-			sameImages: [...widget.domNode.querySelectorAll('img')].every((image, index) => image === images[index]),
-		}, { beforeReferenceLoads: [false, true], sameImages: true });
+		assert.deepStrictEqual(
+			{
+				beforeReferenceLoads,
+				sameImages: [...widget.domNode.querySelectorAll('img')].every((image, index) => image === images[index])
+			},
+			{ beforeReferenceLoads: [false, true], sameImages: true }
+		);
 	});
 
 	test('the glyph band stays pending until referenced image bytes load', async () => {
@@ -344,24 +414,37 @@ suite('ChatResourceGroupWidget', () => {
 		container.style.setProperty('--chat-generated-image-max-height', '300px');
 		const reveal = widget.domNode.querySelector('.chat-image-reveal')!;
 		const image = reveal.querySelector<HTMLImageElement>('img')!;
-		const initial = { pending: reveal.classList.contains('pending'), busy: snapshot(widget).busy, hasSource: !!image.getAttribute('src'), width: reveal.getBoundingClientRect().width };
+		const initial = {
+			pending: reveal.classList.contains('pending'),
+			busy: snapshot(widget).busy,
+			hasSource: !!image.getAttribute('src'),
+			width: reveal.getBoundingClientRect().width
+		};
 		await content.complete(decodeBase64(imageData));
 		await retry(async () => assert.ok(image.complete && image.naturalWidth > 0 && snapshot(widget).busy === 'false'), 10, 50);
 
-		assert.deepStrictEqual({
-			initial,
-			loaded: { pending: reveal.classList.contains('pending'), busy: snapshot(widget).busy, sameImage: reveal.querySelector('img') === image },
-		}, {
-			initial: { pending: true, busy: 'true', hasSource: false, width: 200 },
-			loaded: { pending: false, busy: 'false', sameImage: true },
-		});
+		assert.deepStrictEqual(
+			{
+				initial,
+				loaded: { pending: reveal.classList.contains('pending'), busy: snapshot(widget).busy, sameImage: reveal.querySelector('img') === image }
+			},
+			{
+				initial: { pending: true, busy: 'true', hasSource: false, width: 200 },
+				loaded: { pending: false, busy: 'false', sameImage: true }
+			}
+		);
 	});
 
 	for (const width of [320, 760]) {
 		test(`the glyph band stays painted while image bytes load and the reveal expands in a ${width}px container`, async () => {
-			instantiationService.stub(IAccessibilityService, new class extends TestAccessibilityService {
-				override isMotionReduced(): boolean { return false; }
-			}());
+			instantiationService.stub(
+				IAccessibilityService,
+				new (class extends TestAccessibilityService {
+					override isMotionReduced(): boolean {
+						return false;
+					}
+				})()
+			);
 			const { content } = deferImageRead();
 			const imageDimensions = new ResourceMap<dom.IDimension>([[resource, { width: 400, height: 240 }]]);
 			const widget = render([{ kind: 'data', uri: resource, mimeType: 'image/png' }], true, true, imageDimensions);
@@ -375,8 +458,8 @@ suite('ChatResourceGroupWidget', () => {
 				const visible = bounds.width > 0 && bounds.width <= width && bounds.height > 0;
 				let painted = false;
 				if (visible && field.clientWidth && field.clientHeight) {
-					const paintWidth = Math.min(field.width, Math.ceil(bounds.width * field.width / field.clientWidth));
-					const paintHeight = Math.min(field.height, Math.ceil(bounds.height * field.height / field.clientHeight));
+					const paintWidth = Math.min(field.width, Math.ceil((bounds.width * field.width) / field.clientWidth));
+					const paintHeight = Math.min(field.height, Math.ceil((bounds.height * field.height) / field.clientHeight));
 					const pixels = field.getContext('2d')!.getImageData(0, 0, paintWidth, paintHeight).data;
 					painted = pixels.some((value, index) => index % 4 === 3 && value > 0);
 				}
@@ -401,24 +484,32 @@ suite('ChatResourceGroupWidget', () => {
 				await frame();
 				states.push(bandState());
 			}
-			assert.deepStrictEqual({
-				waiting,
-				waitingSquare: Math.round(waitingBounds.width) === Math.round(waitingBounds.height),
-				sameField: reveal.querySelector('.chat-image-loading-glyphs') === field,
-				expansion: states,
-			}, {
-				waiting: { visible: true, painted: true },
-				waitingSquare: true,
-				sameField: true,
-				expansion: Array.from({ length: 4 }, () => ({ visible: true, painted: true })),
-			});
+			assert.deepStrictEqual(
+				{
+					waiting,
+					waitingSquare: Math.round(waitingBounds.width) === Math.round(waitingBounds.height),
+					sameField: reveal.querySelector('.chat-image-loading-glyphs') === field,
+					expansion: states
+				},
+				{
+					waiting: { visible: true, painted: true },
+					waitingSquare: true,
+					sameField: true,
+					expansion: Array.from({ length: 4 }, () => ({ visible: true, painted: true }))
+				}
+			);
 		});
 	}
 
 	test('a pending glyph square narrows with the chat while referenced image bytes load, so the image only grows from it', async () => {
-		instantiationService.stub(IAccessibilityService, new class extends TestAccessibilityService {
-			override isMotionReduced(): boolean { return false; }
-		}());
+		instantiationService.stub(
+			IAccessibilityService,
+			new (class extends TestAccessibilityService {
+				override isMotionReduced(): boolean {
+					return false;
+				}
+			})()
+		);
 		const { content } = deferImageRead();
 		// The loader measured 200px where it loaded, in a 760px chat.
 		const widget = render([{ kind: 'data', uri: resource, mimeType: 'image/png' }], true, true, undefined, 200);
@@ -452,19 +543,22 @@ suite('ChatResourceGroupWidget', () => {
 
 		// The square narrows to two thirds of the width beside the save action, 140px give or take the engine's rounding, which is the shortest edge any image shape is shown at, so this 240x160 image only grows from it.
 		const [narrowSize] = narrow;
-		assert.deepStrictEqual({
-			wide,
-			narrowSquare: narrow[0] === narrow[1],
-			narrowToShortestEdge: Math.abs(narrowSize - 140) <= 1,
-			revealStartsFromSquare: frames[0][0] === narrowSize && frames[0][1] === narrowSize,
-			revealEnd: frames[1],
-		}, {
-			wide: [200, 200],
-			narrowSquare: true,
-			narrowToShortestEdge: true,
-			revealStartsFromSquare: true,
-			revealEnd: [240, 160],
-		});
+		assert.deepStrictEqual(
+			{
+				wide,
+				narrowSquare: narrow[0] === narrow[1],
+				narrowToShortestEdge: Math.abs(narrowSize - 140) <= 1,
+				revealStartsFromSquare: frames[0][0] === narrowSize && frames[0][1] === narrowSize,
+				revealEnd: frames[1]
+			},
+			{
+				wide: [200, 200],
+				narrowSquare: true,
+				narrowToShortestEdge: true,
+				revealStartsFromSquare: true,
+				revealEnd: [240, 160]
+			}
+		);
 	});
 
 	test('an image read failure removes the glyph band and keeps the error visible', async () => {
@@ -474,12 +568,15 @@ suite('ChatResourceGroupWidget', () => {
 		await retry(async () => assert.strictEqual(snapshot(widget).error, true), 10, 50);
 		const status = widget.domNode.querySelector<HTMLElement>('.chat-attached-context-image-status')!;
 
-		assert.deepStrictEqual({
-			error: snapshot(widget).error,
-			pending: widget.domNode.querySelectorAll('.chat-image-reveal.pending, .chat-image-generation-line').length,
-			effects: widget.domNode.querySelectorAll('.chat-image-loading-glyphs').length,
-			visibleError: !!status.textContent && mainWindow.getComputedStyle(status).display !== 'none',
-		}, { error: true, pending: 0, effects: 0, visibleError: true });
+		assert.deepStrictEqual(
+			{
+				error: snapshot(widget).error,
+				pending: widget.domNode.querySelectorAll('.chat-image-reveal.pending, .chat-image-generation-line').length,
+				effects: widget.domNode.querySelectorAll('.chat-image-loading-glyphs').length,
+				visibleError: !!status.textContent && mainWindow.getComputedStyle(status).display !== 'none'
+			},
+			{ error: true, pending: 0, effects: 0, visibleError: true }
+		);
 	});
 
 	test('a missing referenced image reports a genuine load failure with its details', async () => {
@@ -488,39 +585,50 @@ suite('ChatResourceGroupWidget', () => {
 		await content.error(new Error('The generated image file is unavailable.'));
 		await timeout(0);
 
-		assert.deepStrictEqual({
-			state: snapshot(widget),
-			label: widget.domNode.querySelector('.image-attachment')?.ariaLabel,
-			status: widget.domNode.querySelector('.chat-attached-context-image-status')?.textContent,
-			hover: imageHovers[0].textContent,
-		}, {
-			state: { images: 1, filePills: 0, warnings: 0, busy: 'false', error: true, hasSource: false },
-			label: 'Unable to load image: image.png',
-			status: 'Unable to load image: image.png',
-			hover: 'Unable to load image: image.png\nThe generated image file is unavailable.',
-		});
+		assert.deepStrictEqual(
+			{
+				state: snapshot(widget),
+				label: widget.domNode.querySelector('.image-attachment')?.ariaLabel,
+				status: widget.domNode.querySelector('.chat-attached-context-image-status')?.textContent,
+				hover: imageHovers[0].textContent
+			},
+			{
+				state: { images: 1, filePills: 0, warnings: 0, busy: 'false', error: true, hasSource: false },
+				label: 'Unable to load image: image.png',
+				status: 'Unable to load image: image.png',
+				hover: 'Unable to load image: image.png\nThe generated image file is unavailable.'
+			}
+		);
 	});
 
 	for (const base64Value of ['invalid!base64', 'aW1hZ2U=', '']) {
 		test(`invalid inline image data shows a load error, not a file pill (${JSON.stringify(base64Value)})`, async () => {
 			const warnings: string[] = [];
-			instantiationService.stub(ILogService, new class extends NullLogService {
-				override warn(message: string) { warnings.push(message); }
-			}());
+			instantiationService.stub(
+				ILogService,
+				new (class extends NullLogService {
+					override warn(message: string) {
+						warnings.push(message);
+					}
+				})()
+			);
 			const widget = render([{ kind: 'data', uri: resource, mimeType: 'image/png', base64Value }]);
 			await retry(async () => assert.ok(widget.domNode.querySelector('.image-load-error')), 10, 50);
 
-			assert.deepStrictEqual({
-				filePills: snapshot(widget).filePills,
-				busy: snapshot(widget).busy,
-				status: widget.domNode.querySelector('.chat-attached-context-image-status')?.textContent,
-				warnings,
-			}, {
-				filePills: 0,
-				busy: 'false',
-				status: 'Unable to load image: image.png',
-				warnings: [],
-			});
+			assert.deepStrictEqual(
+				{
+					filePills: snapshot(widget).filePills,
+					busy: snapshot(widget).busy,
+					status: widget.domNode.querySelector('.chat-attached-context-image-status')?.textContent,
+					warnings
+				},
+				{
+					filePills: 0,
+					busy: 'false',
+					status: 'Unable to load image: image.png',
+					warnings: []
+				}
+			);
 		});
 	}
 
@@ -556,28 +664,34 @@ suite('ChatResourceGroupWidget', () => {
 		const image = await waitForElement<HTMLImageElement>(widget.domNode, 'img.chat-attached-context-pill-image');
 		await image.decode();
 
-		assert.deepStrictEqual({
-			initialFilePills: initial.filePills,
-			initialImages: initial.images,
-			finalImages: snapshot(widget).images,
-			decoded: image.naturalWidth > 0,
-			hoverImages: imageHovers.flatMap(hover => [...hover.querySelectorAll('img')]).length,
-		}, { initialFilePills: 1, initialImages: 0, finalImages: 1, decoded: true, hoverImages: 1 });
+		assert.deepStrictEqual(
+			{
+				initialFilePills: initial.filePills,
+				initialImages: initial.images,
+				finalImages: snapshot(widget).images,
+				decoded: image.naturalWidth > 0,
+				hoverImages: imageHovers.flatMap(hover => [...hover.querySelectorAll('img')]).length
+			},
+			{ initialFilePills: 1, initialImages: 0, finalImages: 1, decoded: true, hoverImages: 1 }
+		);
 	});
 
 	test('tool result thumbnails show an image placeholder, not a warning, until they are ready', async () => {
 		const widget = render([{ kind: 'data', uri: resource, mimeType: 'image/png', value: decodeBase64(imageData).buffer }], false);
 		const state = () => ({
 			icons: [...widget.domNode.querySelectorAll('.image-attachment .chat-attached-context-pill .codicon')].map(icon => icon.className),
-			images: snapshot(widget).images,
+			images: snapshot(widget).images
 		});
 		const loading = state();
 		await waitForElement(widget.domNode, 'img.chat-attached-context-pill-image');
 
-		assert.deepStrictEqual({ loading, ready: state() }, {
-			loading: { icons: ['codicon codicon-file-media-compact'], images: 0 },
-			ready: { icons: [], images: 1 },
-		});
+		assert.deepStrictEqual(
+			{ loading, ready: state() },
+			{
+				loading: { icons: ['codicon codicon-file-media-compact'], images: 0 },
+				ready: { icons: [], images: 1 }
+			}
+		);
 	});
 
 	for (const inline of [false, true]) {
@@ -585,20 +699,31 @@ suite('ChatResourceGroupWidget', () => {
 			const menus: Parameters<IContextMenuService['showContextMenu']>[0][] = [];
 			const clipboard = new TestClipboardService();
 			instantiationService.stub(IClipboardService, clipboard);
-			instantiationService.stub(IWebWorkerService, new class extends mock<IWebWorkerService>() {
-				override createWorkerClient(): never {
-					throw new Error('No worker in this test');
-				}
-			}());
-			instantiationService.stub(IContextMenuService, upcastPartial<IContextMenuService>({
-				showContextMenu: delegate => { menus.push(delegate); }
-			}));
+			instantiationService.stub(
+				IWebWorkerService,
+				new (class extends mock<IWebWorkerService>() {
+					override createWorkerClient(): never {
+						throw new Error('No worker in this test');
+					}
+				})()
+			);
+			instantiationService.stub(
+				IContextMenuService,
+				upcastPartial<IContextMenuService>({
+					showContextMenu: delegate => {
+						menus.push(delegate);
+					}
+				})
+			);
 			const widget = render([{ kind: 'data', uri: resource, mimeType: 'image/png', base64Value: imageData }], inline);
 			const image = await waitForElement<HTMLImageElement>(widget.domNode, 'img.chat-attached-context-pill-image');
 			await image.decode();
 			image.dispatchEvent(new mainWindow.MouseEvent('contextmenu', { bubbles: true, cancelable: true }));
 			await timeout(0);
-			assert.deepStrictEqual(menus.map(menu => menu.getActions?.().map(action => action.label)), [['Copy Image', 'Copy Image Path']]);
+			assert.deepStrictEqual(
+				menus.map(menu => menu.getActions?.().map(action => action.label)),
+				[['Copy Image', 'Copy Image Path']]
+			);
 			await menus[0].getActions!()[0].run();
 			const bytes = clipboard.writtenImage!;
 			const bitmap = await createImageBitmap(new Blob([bytes as Uint8Array<ArrayBuffer>]));
@@ -612,9 +737,14 @@ suite('ChatResourceGroupWidget', () => {
 
 	test('closing a detached hover image menu returns focus to its owning tool attachment', async () => {
 		let menu: Parameters<IContextMenuService['showContextMenu']>[0] | undefined;
-		instantiationService.stub(IContextMenuService, upcastPartial<IContextMenuService>({
-			showContextMenu: delegate => { menu = delegate; }
-		}));
+		instantiationService.stub(
+			IContextMenuService,
+			upcastPartial<IContextMenuService>({
+				showContextMenu: delegate => {
+					menu = delegate;
+				}
+			})
+		);
 		const widget = render([{ kind: 'data', uri: resource, mimeType: 'image/png', base64Value: imageData }], false);
 		await waitForElement(widget.domNode, 'img.chat-attached-context-pill-image');
 		const hover = imageHovers[0];
@@ -632,13 +762,23 @@ suite('ChatResourceGroupWidget', () => {
 
 	test('non-image tool results retain their resource save menu', async () => {
 		const menus: Parameters<IContextMenuService['showContextMenu']>[0][] = [];
-		instantiationService.stub(IContextMenuService, upcastPartial<IContextMenuService>({
-			showContextMenu: delegate => { menus.push(delegate); }
-		}));
+		instantiationService.stub(
+			IContextMenuService,
+			upcastPartial<IContextMenuService>({
+				showContextMenu: delegate => {
+					menus.push(delegate);
+				}
+			})
+		);
 		const part: IChatCollapsibleIODataPart = { kind: 'data', uri: URI.file('/output/result.txt'), mimeType: 'text/plain' };
 		const widget = render([part], false);
-		widget.domNode.querySelector('.chat-attached-context-attachment')!.dispatchEvent(new mainWindow.MouseEvent('contextmenu', { bubbles: true, cancelable: true }));
+		widget.domNode
+			.querySelector('.chat-attached-context-attachment')!
+			.dispatchEvent(new mainWindow.MouseEvent('contextmenu', { bubbles: true, cancelable: true }));
 		await timeout(0);
-		assert.deepStrictEqual(menus.filter(menu => !menu.getActions).map(menu => menu.getActionsContext?.()), [{ parts: [part] }]);
+		assert.deepStrictEqual(
+			menus.filter(menu => !menu.getActions).map(menu => menu.getActionsContext?.()),
+			[{ parts: [part] }]
+		);
 	});
 });

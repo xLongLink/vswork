@@ -3,7 +3,6 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-
 import { groupBy } from '../../../../base/common/arrays.js';
 import { CancellationToken } from '../../../../base/common/cancellation.js';
 import { Codicon } from '../../../../base/common/codicons.js';
@@ -17,12 +16,17 @@ import { IQuickPickSeparator } from '../../../../platform/quickinput/common/quic
 import { EditorResourceAccessor } from '../../../common/editor.js';
 import { IWorkbenchContribution } from '../../../common/contributions.js';
 import { IEditorService } from '../../../services/editor/common/editorService.js';
-import { IChatContextPickerItem, IChatContextPickerPickItem, IChatContextPickService, IChatContextPicker, picksWithPromiseFn } from '../../chat/browser/attachments/chatContextPickService.js';
+import {
+	IChatContextPickerItem,
+	IChatContextPickerPickItem,
+	IChatContextPickService,
+	IChatContextPicker,
+	picksWithPromiseFn
+} from '../../chat/browser/attachments/chatContextPickService.js';
 import { IDiagnosticVariableEntryFilterData } from '../../chat/common/attachments/chatVariableEntries.js';
 import { IChatWidget } from '../../chat/browser/chat.js';
 
 class MarkerChatContextPick implements IChatContextPickerItem {
-
 	readonly type = 'pickerPick';
 	readonly label = localize('chatContext.diagnstic', 'Problems...');
 	readonly icon = Codicon.error;
@@ -31,8 +35,8 @@ class MarkerChatContextPick implements IChatContextPickerItem {
 	constructor(
 		@IMarkerService private readonly _markerService: IMarkerService,
 		@ILabelService private readonly _labelService: ILabelService,
-		@IEditorService private readonly _editorService: IEditorService,
-	) { }
+		@IEditorService private readonly _editorService: IEditorService
+	) {}
 
 	isEnabled(widget: IChatWidget): Promise<boolean> | boolean {
 		return !!widget.attachmentCapabilities.supportsProblemAttachments;
@@ -95,7 +99,7 @@ class MarkerChatContextPick implements IChatContextPickerItem {
 
 				items.push({
 					label: marker.message,
-					description: localize('markers.panel.at.ln.col.number', "[Ln {0}, Col {1}]", '' + marker.startLineNumber, '' + marker.startColumn),
+					description: localize('markers.panel.at.ln.col.number', '[Ln {0}, Col {1}]', '' + marker.startLineNumber, '' + marker.startColumn),
 					asAttachment() {
 						return IDiagnosticVariableEntryFilterData.toEntry(IDiagnosticVariableEntryFilterData.fromMarker(marker));
 					}
@@ -109,22 +113,17 @@ class MarkerChatContextPick implements IChatContextPickerItem {
 				return IDiagnosticVariableEntryFilterData.toEntry({
 					filterSeverity: MarkerSeverity.Info
 				});
-			},
+			}
 		});
 
 		return items;
 	}
 }
 
-
 export class MarkerChatContextContribution extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.chat.markerChatContextContribution';
 
-	constructor(
-		@IChatContextPickService contextPickService: IChatContextPickService,
-		@IInstantiationService instantiationService: IInstantiationService,
-	) {
+	constructor(@IChatContextPickService contextPickService: IChatContextPickService, @IInstantiationService instantiationService: IInstantiationService) {
 		super();
 		this._store.add(contextPickService.registerChatContextItem(instantiationService.createInstance(MarkerChatContextPick)));
 	}

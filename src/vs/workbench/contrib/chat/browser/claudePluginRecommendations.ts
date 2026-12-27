@@ -26,16 +26,18 @@ export class AgentPluginRecommendations extends Disposable implements IWorkbench
 		@IChatService private readonly _chatService: IChatService,
 		@IPluginMarketplaceService private readonly _pluginMarketplaceService: IPluginMarketplaceService,
 		@INotificationService private readonly _notificationService: INotificationService,
-		@IExtensionsWorkbenchService private readonly _extensionsWorkbenchService: IExtensionsWorkbenchService,
+		@IExtensionsWorkbenchService private readonly _extensionsWorkbenchService: IExtensionsWorkbenchService
 	) {
 		super();
 
-		this._register(this._chatService.onDidSubmitRequest(() => {
-			if (!this._hasNotified) {
-				this._hasNotified = true;
-				this._checkForRecommendedPlugins();
-			}
-		}));
+		this._register(
+			this._chatService.onDidSubmitRequest(() => {
+				if (!this._hasNotified) {
+					this._hasNotified = true;
+					this._checkForRecommendedPlugins();
+				}
+			})
+		);
 	}
 
 	private async _checkForRecommendedPlugins(): Promise<void> {
@@ -80,19 +82,21 @@ export class AgentPluginRecommendations extends Disposable implements IWorkbench
 		this._notificationService.prompt(
 			Severity.Info,
 			uninstalledCount === 1
-				? localize('agentPluginRecommendation.one', "This workspace recommends 1 agent plugin.")
-				: localize('agentPluginRecommendation.many', "This workspace recommends {0} agent plugins.", uninstalledCount),
-			[{
-				label: localize('showPlugins', "Show Plugins"),
-				run: () => {
-					this._extensionsWorkbenchService.openSearch('@agentPlugins @recommended');
+				? localize('agentPluginRecommendation.one', 'This workspace recommends 1 agent plugin.')
+				: localize('agentPluginRecommendation.many', 'This workspace recommends {0} agent plugins.', uninstalledCount),
+			[
+				{
+					label: localize('showPlugins', 'Show Plugins'),
+					run: () => {
+						this._extensionsWorkbenchService.openSearch('@agentPlugins @recommended');
+					}
 				}
-			}],
+			],
 			{
 				neverShowAgain: {
 					id: 'agentPluginRecommendations.dismissed',
 					scope: NeverShowAgainScope.WORKSPACE,
-					isSecondary: true,
+					isSecondary: true
 				}
 			}
 		);

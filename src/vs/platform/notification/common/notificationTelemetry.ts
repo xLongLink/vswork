@@ -51,7 +51,7 @@ export enum NotificationTelemetryId {
 	UpdateOutdatedBuildReminder = 'update.outdatedBuildReminder',
 	AppleContainerInstall = 'appleContainer.install',
 	AppleContainerInstallResult = 'appleContainer.install.result',
-	AppleContainerInstallError = 'appleContainer.install.error',
+	AppleContainerInstallError = 'appleContainer.install.error'
 }
 
 export enum NotificationActionTelemetryId {
@@ -64,7 +64,7 @@ export enum NotificationActionTelemetryId {
 	Continue = 'continue',
 	Decline = 'decline',
 	Copy = 'copy',
-	Configure = 'configure',
+	Configure = 'configure'
 }
 
 export enum ExtensionNotificationTelemetryId {
@@ -88,39 +88,45 @@ export enum ExtensionNotificationTelemetryId {
 	TypeScriptWorkspaceVersion = 'typescript.workspaceVersion',
 	TypeScriptWorkspaceNode = 'typescript.workspaceNode',
 	TypeScriptNativePreview = 'typescript.nativePreview',
-	TypeScriptInvalidServerPath = 'typescript.invalidServerPath',
+	TypeScriptInvalidServerPath = 'typescript.invalidServerPath'
 }
 
 const extensionNotificationIds = new Map<string, readonly ExtensionNotificationTelemetryId[]>([
-	['vscode.github-authentication/message', [
-		ExtensionNotificationTelemetryId.GitHubSignInRetryAfterCancel,
-		ExtensionNotificationTelemetryId.GitHubSignInRetryAfterFailure,
-		ExtensionNotificationTelemetryId.GitHubSignInFailed,
-		ExtensionNotificationTelemetryId.GitHubSignOutFailed,
-		ExtensionNotificationTelemetryId.GitHubEnterpriseInvalidUri,
-		ExtensionNotificationTelemetryId.GitHubEnterpriseUpdateFailed,
-		ExtensionNotificationTelemetryId.GitHubEnterpriseInitializationFailed,
-	]],
-	['vscode.github-authentication/progress', [
-		ExtensionNotificationTelemetryId.GitHubSignInBrowser,
-		ExtensionNotificationTelemetryId.GitHubSignInDeviceCode,
-	]],
-	['vscode.git/message', [
-		ExtensionNotificationTelemetryId.GitMissing,
-		ExtensionNotificationTelemetryId.GitLegacyVersion,
-		ExtensionNotificationTelemetryId.GitWindowsVersion,
-		ExtensionNotificationTelemetryId.GitParentRepository,
-		ExtensionNotificationTelemetryId.GitUnsafeRepository,
-		ExtensionNotificationTelemetryId.GitSubmoduleLimit,
-		ExtensionNotificationTelemetryId.GitWorktreeLimit,
-		ExtensionNotificationTelemetryId.GitAutoFetch,
-	]],
-	['vscode.typescript-language-features/message', [
-		ExtensionNotificationTelemetryId.TypeScriptWorkspaceVersion,
-		ExtensionNotificationTelemetryId.TypeScriptWorkspaceNode,
-		ExtensionNotificationTelemetryId.TypeScriptNativePreview,
-		ExtensionNotificationTelemetryId.TypeScriptInvalidServerPath,
-	]],
+	[
+		'vscode.github-authentication/message',
+		[
+			ExtensionNotificationTelemetryId.GitHubSignInRetryAfterCancel,
+			ExtensionNotificationTelemetryId.GitHubSignInRetryAfterFailure,
+			ExtensionNotificationTelemetryId.GitHubSignInFailed,
+			ExtensionNotificationTelemetryId.GitHubSignOutFailed,
+			ExtensionNotificationTelemetryId.GitHubEnterpriseInvalidUri,
+			ExtensionNotificationTelemetryId.GitHubEnterpriseUpdateFailed,
+			ExtensionNotificationTelemetryId.GitHubEnterpriseInitializationFailed
+		]
+	],
+	['vscode.github-authentication/progress', [ExtensionNotificationTelemetryId.GitHubSignInBrowser, ExtensionNotificationTelemetryId.GitHubSignInDeviceCode]],
+	[
+		'vscode.git/message',
+		[
+			ExtensionNotificationTelemetryId.GitMissing,
+			ExtensionNotificationTelemetryId.GitLegacyVersion,
+			ExtensionNotificationTelemetryId.GitWindowsVersion,
+			ExtensionNotificationTelemetryId.GitParentRepository,
+			ExtensionNotificationTelemetryId.GitUnsafeRepository,
+			ExtensionNotificationTelemetryId.GitSubmoduleLimit,
+			ExtensionNotificationTelemetryId.GitWorktreeLimit,
+			ExtensionNotificationTelemetryId.GitAutoFetch
+		]
+	],
+	[
+		'vscode.typescript-language-features/message',
+		[
+			ExtensionNotificationTelemetryId.TypeScriptWorkspaceVersion,
+			ExtensionNotificationTelemetryId.TypeScriptWorkspaceNode,
+			ExtensionNotificationTelemetryId.TypeScriptNativePreview,
+			ExtensionNotificationTelemetryId.TypeScriptInvalidServerPath
+		]
+	]
 ]);
 
 const extensionTelemetryBrand = Symbol('extensionNotificationTelemetry');
@@ -143,14 +149,24 @@ const extensionSources = new WeakMap<IExtensionNotificationTelemetry, INotificat
 const unknownSource: INotificationTelemetrySource = Object.freeze({ origin: 'unknown', notificationId: 'unknown', extensionId: 'unknown' });
 
 /** Only call from extension bridges with an identifier from the extension description, never a display source. */
-export function extensionNotificationTelemetry(extensionId: string | undefined, kind: 'message' | 'progress', notificationId?: string): IExtensionNotificationTelemetry {
+export function extensionNotificationTelemetry(
+	extensionId: string | undefined,
+	kind: 'message' | 'progress',
+	notificationId?: string
+): IExtensionNotificationTelemetry {
 	const telemetry = Object.freeze({ [extensionTelemetryBrand]: true } as const);
-	const source = typeof extensionId === 'string' && extensionId.length <= 255 && EXTENSION_IDENTIFIER_REGEX.test(extensionId) ? extensionId.toLowerCase() : 'unknown';
-	extensionSources.set(telemetry, Object.freeze({
-		origin: 'extension',
-		notificationId: extensionNotificationIds.get(`${source}/${kind}`)?.find(id => id === notificationId) ?? (kind === 'message' ? 'extension.message' : 'extension.progress'),
-		extensionId: source
-	}));
+	const source =
+		typeof extensionId === 'string' && extensionId.length <= 255 && EXTENSION_IDENTIFIER_REGEX.test(extensionId) ? extensionId.toLowerCase() : 'unknown';
+	extensionSources.set(
+		telemetry,
+		Object.freeze({
+			origin: 'extension',
+			notificationId:
+				extensionNotificationIds.get(`${source}/${kind}`)?.find(id => id === notificationId) ??
+				(kind === 'message' ? 'extension.message' : 'extension.progress'),
+			extensionId: source
+		})
+	);
 	return telemetry;
 }
 
@@ -172,7 +188,13 @@ const actionTelemetry = new WeakMap<IAction, NotificationActionTelemetry>();
 export function withNotificationActionTelemetry<T extends IAction>(action: T, telemetry: NotificationActionTelemetry | undefined): T {
 	if (typeof telemetry === 'string' && actionIds.has(telemetry)) {
 		actionTelemetry.set(action, telemetry);
-	} else if (typeof telemetry === 'object' && telemetry !== null && Number.isSafeInteger(telemetry.extensionButtonIndex) && telemetry.extensionButtonIndex >= 0 && telemetry.extensionButtonIndex <= 1000) {
+	} else if (
+		typeof telemetry === 'object' &&
+		telemetry !== null &&
+		Number.isSafeInteger(telemetry.extensionButtonIndex) &&
+		telemetry.extensionButtonIndex >= 0 &&
+		telemetry.extensionButtonIndex <= 1000
+	) {
 		actionTelemetry.set(action, Object.freeze({ extensionButtonIndex: telemetry.extensionButtonIndex }));
 	}
 	return action;

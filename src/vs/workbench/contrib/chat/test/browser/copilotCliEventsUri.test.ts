@@ -8,10 +8,16 @@ import { Schemas } from '../../../../../base/common/network.js';
 import { URI } from '../../../../../base/common/uri.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
 import { TestCopilotHomeService } from '../../../../../platform/environment/test/common/testCopilotHomeService.js';
-import { buildLocalEventsUri, COPILOT_CLI_EH_SCHEME, COPILOT_CLI_LOCAL_AH_SCHEME, dedupeMigratedCopilotCliSessions, legacyCopilotCliResource, migratedCopilotCliResource } from '../../browser/copilotCliEventsUri.js';
+import {
+	buildLocalEventsUri,
+	COPILOT_CLI_EH_SCHEME,
+	COPILOT_CLI_LOCAL_AH_SCHEME,
+	dedupeMigratedCopilotCliSessions,
+	legacyCopilotCliResource,
+	migratedCopilotCliResource
+} from '../../browser/copilotCliEventsUri.js';
 
 suite('copilotCliEventsUri', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	const RAW_ID = 'sess-abc';
@@ -23,13 +29,16 @@ suite('copilotCliEventsUri', () => {
 		const home = URI.from({ scheme: Schemas.inMemory, authority: 'test-host', path: '/copilot' });
 		const service = new TestCopilotHomeService(URI.file('/unused'), home);
 
-		assert.deepStrictEqual({
-			home: service.home,
-			events: buildLocalEventsUri(service.home, RAW_ID),
-		}, {
-			home,
-			events: URI.joinPath(home, 'session-state', RAW_ID, 'events.jsonl'),
-		});
+		assert.deepStrictEqual(
+			{
+				home: service.home,
+				events: buildLocalEventsUri(service.home, RAW_ID)
+			},
+			{
+				home,
+				events: URI.joinPath(home, 'session-state', RAW_ID, 'events.jsonl')
+			}
+		);
 	});
 
 	function dedupe(...resources: URI[]): string[] {
@@ -37,7 +46,6 @@ suite('copilotCliEventsUri', () => {
 	}
 
 	suite('dedupeMigratedCopilotCliSessions', () => {
-
 		test('drops the legacy row once its agent-host twin is present', () => {
 			assert.deepStrictEqual(dedupe(legacy, twin), [twin.toString()]);
 		});
@@ -63,19 +71,26 @@ suite('copilotCliEventsUri', () => {
 		});
 
 		test('keeps the legacy row instead of an un-opened twin, and the un-opened twin once the legacy row is gone', () => {
-			const unopened = (...resources: URI[]) => dedupeMigratedCopilotCliSessions(resources, resource => resource, resource => resource === twin).map(resource => resource.toString());
-			assert.deepStrictEqual({
-				withLegacy: unopened(legacy, twin),
-				withoutLegacy: unopened(twin),
-			}, {
-				withLegacy: [legacy.toString()],
-				withoutLegacy: [twin.toString()],
-			});
+			const unopened = (...resources: URI[]) =>
+				dedupeMigratedCopilotCliSessions(
+					resources,
+					resource => resource,
+					resource => resource === twin
+				).map(resource => resource.toString());
+			assert.deepStrictEqual(
+				{
+					withLegacy: unopened(legacy, twin),
+					withoutLegacy: unopened(twin)
+				},
+				{
+					withLegacy: [legacy.toString()],
+					withoutLegacy: [twin.toString()]
+				}
+			);
 		});
 	});
 
 	suite('migratedCopilotCliResource', () => {
-
 		test('maps a legacy resource to its agent-host twin', () => {
 			assert.strictEqual(migratedCopilotCliResource(legacy)?.toString(), twin.toString());
 		});
@@ -83,21 +98,22 @@ suite('copilotCliEventsUri', () => {
 		test('declines resources that are not legacy Copilot CLI sessions', () => {
 			assert.deepStrictEqual(
 				[twin, remote, URI.from({ scheme: 'agent-host-claude', path: '/c1' }), undefined].map(resource => migratedCopilotCliResource(resource)),
-				[undefined, undefined, undefined, undefined],
+				[undefined, undefined, undefined, undefined]
 			);
 		});
 	});
 
 	suite('legacyCopilotCliResource', () => {
-
 		test('maps a local agent-host twin back to its legacy resource', () => {
 			assert.strictEqual(legacyCopilotCliResource(twin)?.toString(), legacy.toString());
 		});
 
 		test('declines resources that are not local agent-host Copilot CLI sessions', () => {
 			assert.deepStrictEqual(
-				[legacy, remote, twin.with({ fragment: 'peer' }), URI.from({ scheme: 'agent-host-claude', path: '/c1' }), undefined].map(resource => legacyCopilotCliResource(resource)),
-				[undefined, undefined, undefined, undefined, undefined],
+				[legacy, remote, twin.with({ fragment: 'peer' }), URI.from({ scheme: 'agent-host-claude', path: '/c1' }), undefined].map(resource =>
+					legacyCopilotCliResource(resource)
+				),
+				[undefined, undefined, undefined, undefined, undefined]
 			);
 		});
 	});

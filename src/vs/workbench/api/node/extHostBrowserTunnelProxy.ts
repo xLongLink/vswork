@@ -43,7 +43,7 @@ export class NodeExtHostBrowserTunnelProxy extends Disposable implements IExtHos
 		@ISignService private readonly _signService: ISignService,
 		@ILogService private readonly _logService: ILogService,
 		@IExtHostManagedSockets private readonly _managedSockets: IExtHostManagedSockets,
-		@IExtHostExtensionService extHostExtensionService: IExtHostExtensionService,
+		@IExtHostExtensionService extHostExtensionService: IExtHostExtensionService
 	) {
 		super();
 		this._setConnection(extHostExtensionService.getRemoteConnectionData());
@@ -112,7 +112,7 @@ export class NodeExtHostBrowserTunnelProxy extends Disposable implements IExtHos
 				// This adapter only dials the already-established remote connection (see
 				// connect); it is never used to register socket factories.
 				throw new Error('BrowserTunnelProxy socket factory does not support register()');
-			},
+			}
 		};
 
 		return {
@@ -122,7 +122,7 @@ export class NodeExtHostBrowserTunnelProxy extends Disposable implements IExtHos
 			remoteSocketFactoryService,
 			signService: this._signService,
 			logService: this._logService,
-			ipcLogger: null,
+			ipcLogger: null
 		};
 	}
 }

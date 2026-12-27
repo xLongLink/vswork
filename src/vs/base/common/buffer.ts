@@ -26,14 +26,13 @@ interface Uint8ArrayConstructorWithEncoding {
 
 declare const Buffer: NodeBuffer;
 
-const hasBuffer = (typeof Buffer !== 'undefined');
+const hasBuffer = typeof Buffer !== 'undefined';
 const indexOfTable = new Lazy(() => new Uint8Array(256));
 
 let textEncoder: { encode: (input: string) => Uint8Array; encodeInto?: (source: string, destination: Uint8Array) => { read: number; written: number } } | null;
 let textDecoder: { decode: (input: Uint8Array) => string } | null;
 
 export class VSBuffer {
-
 	/**
 	 * When running in a nodejs context, the backing store for the returned `VSBuffer` instance
 	 * might use a nodejs Buffer allocated from node's Buffer pool, which is not transferrable.
@@ -52,7 +51,7 @@ export class VSBuffer {
 	 * which is not transferrable.
 	 */
 	static wrap(actual: Uint8Array): VSBuffer {
-		if (hasBuffer && !(Buffer.isBuffer(actual))) {
+		if (hasBuffer && !Buffer.isBuffer(actual)) {
 			// https://nodejs.org/dist/latest-v10.x/docs/api/buffer.html#buffer_class_method_buffer_from_arraybuffer_byteoffset_length
 			// Create a zero-copy Buffer wrapper around the ArrayBuffer pointed to by the Uint8Array
 			actual = Buffer.from(actual.buffer, actual.byteOffset, actual.byteLength);
@@ -80,7 +79,7 @@ export class VSBuffer {
 					let end = Math.min(i + 65536, source.length);
 					if (end < source.length) {
 						const last = source.charCodeAt(end - 1);
-						if (last >= 0xD800 && last <= 0xDBFF) {
+						if (last >= 0xd800 && last <= 0xdbff) {
 							end--;
 						}
 					}
@@ -147,9 +146,9 @@ export class VSBuffer {
 				bytes += 1;
 			} else if (code < 0x800) {
 				bytes += 2;
-			} else if (code >= 0xD800 && code <= 0xDBFF && i + 1 < len) {
+			} else if (code >= 0xd800 && code <= 0xdbff && i + 1 < len) {
 				const next = source.charCodeAt(i + 1);
-				if (next >= 0xDC00 && next <= 0xDFFF) {
+				if (next >= 0xdc00 && next <= 0xdfff) {
 					bytes += 4;
 					i++;
 				} else {
@@ -307,25 +306,17 @@ export function binaryIndexOf(haystack: Uint8Array, needle: Uint8Array, offset =
 }
 
 export function readUInt16LE(source: Uint8Array, offset: number): number {
-	return (
-		((source[offset + 0] << 0) >>> 0) |
-		((source[offset + 1] << 8) >>> 0)
-	);
+	return ((source[offset + 0] << 0) >>> 0) | ((source[offset + 1] << 8) >>> 0);
 }
 
 export function writeUInt16LE(destination: Uint8Array, value: number, offset: number): void {
-	destination[offset + 0] = (value & 0b11111111);
+	destination[offset + 0] = value & 0b11111111;
 	value = value >>> 8;
-	destination[offset + 1] = (value & 0b11111111);
+	destination[offset + 1] = value & 0b11111111;
 }
 
 export function readUInt32BE(source: Uint8Array, offset: number): number {
-	return (
-		source[offset] * 2 ** 24
-		+ source[offset + 1] * 2 ** 16
-		+ source[offset + 2] * 2 ** 8
-		+ source[offset + 3]
-	);
+	return source[offset] * 2 ** 24 + source[offset + 1] * 2 ** 16 + source[offset + 2] * 2 ** 8 + source[offset + 3];
 }
 
 export function writeUInt32BE(destination: Uint8Array, value: number, offset: number): void {
@@ -339,22 +330,17 @@ export function writeUInt32BE(destination: Uint8Array, value: number, offset: nu
 }
 
 export function readUInt32LE(source: Uint8Array, offset: number): number {
-	return (
-		((source[offset + 0] << 0) >>> 0) |
-		((source[offset + 1] << 8) >>> 0) |
-		((source[offset + 2] << 16) >>> 0) |
-		((source[offset + 3] << 24) >>> 0)
-	);
+	return ((source[offset + 0] << 0) >>> 0) | ((source[offset + 1] << 8) >>> 0) | ((source[offset + 2] << 16) >>> 0) | ((source[offset + 3] << 24) >>> 0);
 }
 
 export function writeUInt32LE(destination: Uint8Array, value: number, offset: number): void {
-	destination[offset + 0] = (value & 0b11111111);
+	destination[offset + 0] = value & 0b11111111;
 	value = value >>> 8;
-	destination[offset + 1] = (value & 0b11111111);
+	destination[offset + 1] = value & 0b11111111;
 	value = value >>> 8;
-	destination[offset + 2] = (value & 0b11111111);
+	destination[offset + 2] = value & 0b11111111;
 	value = value >>> 8;
-	destination[offset + 3] = (value & 0b11111111);
+	destination[offset + 3] = value & 0b11111111;
 }
 
 export function readUInt8(source: Uint8Array, offset: number): number {
@@ -365,16 +351,16 @@ export function writeUInt8(destination: Uint8Array, value: number, offset: numbe
 	destination[offset] = value;
 }
 
-export interface VSBufferReadable extends streams.Readable<VSBuffer> { }
+export interface VSBufferReadable extends streams.Readable<VSBuffer> {}
 
-export interface VSBufferReadableStream extends streams.ReadableStream<VSBuffer> { }
+export interface VSBufferReadableStream extends streams.ReadableStream<VSBuffer> {}
 
-export interface VSBufferWriteableStream extends streams.WriteableStream<VSBuffer> { }
+export interface VSBufferWriteableStream extends streams.WriteableStream<VSBuffer> {}
 
-export interface VSBufferReadableBufferedStream extends streams.ReadableBufferedStream<VSBuffer> { }
+export interface VSBufferReadableBufferedStream extends streams.ReadableBufferedStream<VSBuffer> {}
 
 export function readableToBuffer(readable: VSBufferReadable): VSBuffer {
-	return streams.consumeReadable<VSBuffer>(readable, chunks => chunks.length === 1 ? chunks[0] : VSBuffer.concat(chunks));
+	return streams.consumeReadable<VSBuffer>(readable, chunks => (chunks.length === 1 ? chunks[0] : VSBuffer.concat(chunks)));
 }
 
 export function bufferToReadable(buffer: VSBuffer): VSBufferReadable {
@@ -382,7 +368,7 @@ export function bufferToReadable(buffer: VSBuffer): VSBufferReadable {
 }
 
 export function streamToBuffer(stream: streams.ReadableStream<VSBuffer>): Promise<VSBuffer> {
-	return streams.consumeStream<VSBuffer>(stream, chunks => chunks.length === 1 ? chunks[0] : VSBuffer.concat(chunks));
+	return streams.consumeStream<VSBuffer>(stream, chunks => (chunks.length === 1 ? chunks[0] : VSBuffer.concat(chunks)));
 }
 
 export async function bufferedStreamToBuffer(bufferedStream: streams.ReadableBufferedStream<VSBuffer>): Promise<VSBuffer> {
@@ -391,7 +377,6 @@ export async function bufferedStreamToBuffer(bufferedStream: streams.ReadableBuf
 	}
 
 	return VSBuffer.concat([
-
 		// Include already read chunks...
 		...bufferedStream.buffer,
 
@@ -405,7 +390,11 @@ export function bufferToStream(buffer: VSBuffer): streams.ReadableStream<VSBuffe
 }
 
 export function streamToBufferReadableStream(stream: streams.ReadableStreamEvents<Uint8Array | string>): streams.ReadableStream<VSBuffer> {
-	return streams.transform<Uint8Array | string, VSBuffer>(stream, { data: data => typeof data === 'string' ? VSBuffer.fromString(data) : VSBuffer.wrap(data) }, chunks => VSBuffer.concat(chunks));
+	return streams.transform<Uint8Array | string, VSBuffer>(
+		stream,
+		{ data: data => (typeof data === 'string' ? VSBuffer.fromString(data) : VSBuffer.wrap(data)) },
+		chunks => VSBuffer.concat(chunks)
+	);
 }
 
 export function newWriteableBufferStream(options?: streams.WriteableStreamOptions): streams.WriteableStream<VSBuffer> {
@@ -425,7 +414,7 @@ export function decodeBase64(encoded: string) {
 	const fromBase64 = (Uint8Array as unknown as Uint8ArrayConstructorWithEncoding).fromBase64;
 	if (typeof fromBase64 === 'function' && encoded.length >= 64 && !/[\t\n\f\r ]/.test(encoded)) {
 		try {
-			const alphabet = (encoded.includes('-') || encoded.includes('_')) ? 'base64url' : 'base64';
+			const alphabet = encoded.includes('-') || encoded.includes('_') ? 'base64url' : 'base64';
 			return VSBuffer.wrap(fromBase64.call(Uint8Array, encoded, { alphabet, lastChunkHandling: 'loose' }));
 		} catch {
 			// Fall back to the permissive character loop below (e.g. mixed alphabet or trailing chars after '=').
@@ -439,7 +428,7 @@ export function decodeBase64(encoded: string) {
 	// The simpler way to do this is `Uint8Array.from(atob(str), c => c.charCodeAt(0))`,
 	// but that's about 10-20x slower than this function in current Chromium versions.
 
-	const buffer = new Uint8Array(Math.floor(encoded.length / 4 * 3));
+	const buffer = new Uint8Array(Math.floor((encoded.length / 4) * 3));
 	const append = (value: number) => {
 		switch (remainder) {
 			case 3:
@@ -514,8 +503,8 @@ export function encodeBase64({ buffer }: VSBuffer, padded = true, urlSafe = fals
 		const c = buffer[i + 2];
 
 		output += dictionary[a >>> 2];
-		output += dictionary[(a << 4 | b >>> 4) & 0b111111];
-		output += dictionary[(b << 2 | c >>> 6) & 0b111111];
+		output += dictionary[((a << 4) | (b >>> 4)) & 0b111111];
+		output += dictionary[((b << 2) | (c >>> 6)) & 0b111111];
 		output += dictionary[c & 0b111111];
 	}
 
@@ -523,14 +512,18 @@ export function encodeBase64({ buffer }: VSBuffer, padded = true, urlSafe = fals
 		const a = buffer[i + 0];
 		output += dictionary[a >>> 2];
 		output += dictionary[(a << 4) & 0b111111];
-		if (padded) { output += '=='; }
+		if (padded) {
+			output += '==';
+		}
 	} else if (remainder === 2) {
 		const a = buffer[i + 0];
 		const b = buffer[i + 1];
 		output += dictionary[a >>> 2];
-		output += dictionary[(a << 4 | b >>> 4) & 0b111111];
+		output += dictionary[((a << 4) | (b >>> 4)) & 0b111111];
 		output += dictionary[(b << 2) & 0b111111];
-		if (padded) { output += '='; }
+		if (padded) {
+			output += '=';
+		}
 	}
 
 	return output;
@@ -570,11 +563,14 @@ export function decodeHex(hex: string): VSBuffer {
 
 function decodeHexChar(str: string, position: number) {
 	const s = str.charCodeAt(position);
-	if (s >= 48 && s <= 57) { // '0'-'9'
+	if (s >= 48 && s <= 57) {
+		// '0'-'9'
 		return s - 48;
-	} else if (s >= 97 && s <= 102) { // 'a'-'f'
+	} else if (s >= 97 && s <= 102) {
+		// 'a'-'f'
 		return s - 87;
-	} else if (s >= 65 && s <= 70) { // 'A'-'F'
+	} else if (s >= 65 && s <= 70) {
+		// 'A'-'F'
 		return s - 55;
 	} else {
 		throw new SyntaxError(`Invalid hex character at position ${position}`);

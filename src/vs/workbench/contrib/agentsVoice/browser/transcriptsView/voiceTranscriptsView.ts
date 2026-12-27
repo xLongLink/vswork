@@ -33,7 +33,6 @@ type Group = { label: string; pairs: Pair[] };
  * voiceTranscriptStore (JSONL on disk).
  */
 export class VoiceTranscriptsViewPane extends ViewPane {
-
 	static readonly ID = 'workbench.view.voiceTranscripts';
 
 	private contentContainer: HTMLElement | undefined;
@@ -56,7 +55,7 @@ export class VoiceTranscriptsViewPane extends ViewPane {
 		@IVoiceTranscriptStore private readonly voiceTranscriptStore: IVoiceTranscriptStore,
 		@IAuthenticationService private readonly authenticationService: IAuthenticationService,
 		@IVoiceSessionController private readonly voiceSessionController: IVoiceSessionController,
-		@ILogService private readonly logService: ILogService,
+		@ILogService private readonly logService: ILogService
 	) {
 		super(
 			options,
@@ -68,22 +67,24 @@ export class VoiceTranscriptsViewPane extends ViewPane {
 			instantiationService,
 			openerService,
 			themeService,
-			hoverService,
+			hoverService
 		);
 
 		// Auto-refresh when a voice turn completes: state goes from a
 		// mid-turn value (speaking/processing) back to idle/listening. The
 		// transcript store has been written by then.
 		let lastState: VoiceState | undefined;
-		this._register(autorun(reader => {
-			const state = this.voiceSessionController.voiceState.read(reader);
-			const wasMidTurn = lastState === 'speaking' || lastState === 'processing';
-			const nowIdle = state === 'idle' || state === 'listening';
-			lastState = state;
-			if (wasMidTurn && nowIdle && this.isBodyVisible()) {
-				void this.refresh();
-			}
-		}));
+		this._register(
+			autorun(reader => {
+				const state = this.voiceSessionController.voiceState.read(reader);
+				const wasMidTurn = lastState === 'speaking' || lastState === 'processing';
+				const nowIdle = state === 'idle' || state === 'listening';
+				lastState = state;
+				if (wasMidTurn && nowIdle && this.isBodyVisible()) {
+					void this.refresh();
+				}
+			})
+		);
 	}
 
 	protected override renderBody(container: HTMLElement): void {
@@ -105,10 +106,7 @@ export class VoiceTranscriptsViewPane extends ViewPane {
 		this.emptyState.style.textAlign = 'center';
 		this.emptyState.style.color = 'var(--vscode-descriptionForeground)';
 		this.emptyState.style.fontSize = '13px';
-		this.emptyState.textContent = localize(
-			'voiceTranscripts.empty',
-			"No transcripts yet. Start a voice conversation to populate this view."
-		);
+		this.emptyState.textContent = localize('voiceTranscripts.empty', 'No transcripts yet. Start a voice conversation to populate this view.');
 
 		void this.refresh();
 	}
@@ -142,9 +140,7 @@ export class VoiceTranscriptsViewPane extends ViewPane {
 			// would clutter the transcript view (and a user reading the
 			// transcript expects only the spoken conversation).
 			const spoken = turns.filter(t => t.kind === 'user_voice' || t.kind === 'agent_voice');
-			const visible = archiveCutoff
-				? spoken.filter(t => t.timestamp >= archiveCutoff)
-				: spoken;
+			const visible = archiveCutoff ? spoken.filter(t => t.timestamp >= archiveCutoff) : spoken;
 			const archivedCount = spoken.length - visible.length;
 
 			if (visible.length === 0 && archivedCount === 0) {
@@ -203,14 +199,18 @@ export class VoiceTranscriptsViewPane extends ViewPane {
 	}
 
 	private renderEmpty(): void {
-		if (!this.contentContainer || !this.emptyState) { return; }
+		if (!this.contentContainer || !this.emptyState) {
+			return;
+		}
 		DOM.clearNode(this.contentContainer);
 		this.contentContainer.style.display = 'none';
 		this.emptyState.style.display = 'block';
 	}
 
 	private renderTurns(turns: readonly IVoiceTranscriptTurn[], archivedCount: number): void {
-		if (!this.contentContainer || !this.emptyState) { return; }
+		if (!this.contentContainer || !this.emptyState) {
+			return;
+		}
 		this.emptyState.style.display = 'none';
 		this.contentContainer.style.display = 'block';
 		DOM.clearNode(this.contentContainer);
@@ -227,17 +227,14 @@ export class VoiceTranscriptsViewPane extends ViewPane {
 			archived.style.fontSize = '11px';
 			archived.style.color = 'var(--vscode-descriptionForeground)';
 			archived.style.fontStyle = 'italic';
-			archived.textContent = localize(
-				'voiceTranscripts.archivedNote',
-				"{0} archived turn{1} hidden.",
-				archivedCount,
-				archivedCount === 1 ? '' : 's'
-			);
+			archived.textContent = localize('voiceTranscripts.archivedNote', '{0} archived turn{1} hidden.', archivedCount, archivedCount === 1 ? '' : 's');
 		}
 	}
 
 	private renderGroup(group: Group): void {
-		if (!this.contentContainer) { return; }
+		if (!this.contentContainer) {
+			return;
+		}
 		const groupEl = DOM.append(this.contentContainer, $('.voice-transcripts-group'));
 		groupEl.style.marginBottom = '14px';
 
@@ -332,11 +329,11 @@ function groupTurnsByTime(turns: readonly IVoiceTranscriptTurn[]): Group[] {
 	const monthStart = new Date(today.getTime() - 30 * 24 * 60 * 60 * 1000);
 
 	const buckets: Group[] = [
-		{ label: localize('voiceTranscripts.today', "Today"), pairs: [] },
-		{ label: localize('voiceTranscripts.yesterday', "Yesterday"), pairs: [] },
-		{ label: localize('voiceTranscripts.earlierWeek', "Earlier this week"), pairs: [] },
-		{ label: localize('voiceTranscripts.earlierMonth', "Earlier this month"), pairs: [] },
-		{ label: localize('voiceTranscripts.older', "Older"), pairs: [] },
+		{ label: localize('voiceTranscripts.today', 'Today'), pairs: [] },
+		{ label: localize('voiceTranscripts.yesterday', 'Yesterday'), pairs: [] },
+		{ label: localize('voiceTranscripts.earlierWeek', 'Earlier this week'), pairs: [] },
+		{ label: localize('voiceTranscripts.earlierMonth', 'Earlier this month'), pairs: [] },
+		{ label: localize('voiceTranscripts.older', 'Older'), pairs: [] }
 	];
 
 	for (const turn of turns) {

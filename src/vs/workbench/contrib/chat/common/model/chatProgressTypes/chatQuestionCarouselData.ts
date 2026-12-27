@@ -35,8 +35,12 @@ export class ChatQuestionCarouselData implements IChatQuestionCarousel {
 	private readonly _isUsed = observableValue<boolean | undefined>(this, undefined);
 	/** Whether the carousel is settled: answered, skipped or dismissed, through any widget that shows its chat, or elsewhere. */
 	public readonly used: IObservable<boolean> = derived(this, reader => !!this._isUsed.read(reader));
-	get isUsed(): boolean | undefined { return this._isUsed.get(); }
-	set isUsed(value: boolean | undefined) { this._isUsed.set(value, undefined); }
+	get isUsed(): boolean | undefined {
+		return this._isUsed.get();
+	}
+	set isUsed(value: boolean | undefined) {
+		this._isUsed.set(value, undefined);
+	}
 	public draftAnswers: IChatQuestionAnswers | undefined;
 	public draftCurrentIndex: number | undefined;
 	public draftCollapsed: boolean | undefined;
@@ -88,7 +92,7 @@ export class ChatQuestionCarouselData implements IChatQuestionCarousel {
 		public message?: string | IMarkdownString,
 		public source?: ToolDataSource,
 		public terminalId?: string,
-		public answerPresentation?: 'conversation',
+		public answerPresentation?: 'conversation'
 	) {
 		this.isUsed = isUsed;
 	}
@@ -106,7 +110,7 @@ export class ChatQuestionCarouselData implements IChatQuestionCarousel {
 			message: this.message,
 			source: this.source,
 			terminalId: this.terminalId,
-			answerPresentation: this.answerPresentation,
+			answerPresentation: this.answerPresentation
 		};
 	}
 }

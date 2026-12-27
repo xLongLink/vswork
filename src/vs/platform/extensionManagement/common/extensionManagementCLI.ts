@@ -10,27 +10,35 @@ import { basename } from '../../../base/common/resources.js';
 import { gt } from '../../../base/common/semver/semver.js';
 import { URI } from '../../../base/common/uri.js';
 import { localize } from '../../../nls.js';
-import { EXTENSION_IDENTIFIER_REGEX, IExtensionGalleryService, IExtensionInfo, IExtensionManagementService, IGalleryExtension, ILocalExtension, InstallOptions, InstallExtensionInfo, InstallOperation } from './extensionManagement.js';
+import {
+	EXTENSION_IDENTIFIER_REGEX,
+	IExtensionGalleryService,
+	IExtensionInfo,
+	IExtensionManagementService,
+	IGalleryExtension,
+	ILocalExtension,
+	InstallOptions,
+	InstallExtensionInfo,
+	InstallOperation
+} from './extensionManagement.js';
 import { areSameExtensions, getExtensionId, getGalleryExtensionId, getIdAndVersion } from './extensionManagementUtil.js';
 import { ExtensionType, EXTENSION_CATEGORIES, IExtensionManifest } from '../../extensions/common/extensions.js';
 import { ILogger } from '../../log/common/log.js';
 import { IProductService } from '../../product/common/productService.js';
 
-
 const notFound = (id: string) => localize('notFound', "Extension '{0}' not found.", id);
-const useId = localize('useId', "Make sure you use the full extension ID, including the publisher, e.g.: {0}", 'ms-dotnettools.csharp');
+const useId = localize('useId', 'Make sure you use the full extension ID, including the publisher, e.g.: {0}', 'ms-dotnettools.csharp');
 
 type InstallVSIXInfo = { vsix: URI; installOptions: InstallOptions };
 type InstallGalleryExtensionInfo = { id: string; version?: string; installOptions: InstallOptions };
 
 export class ExtensionManagementCLI {
-
 	constructor(
 		private readonly extensionsForceVersionByQuality: readonly string[],
 		protected readonly logger: ILogger,
 		@IExtensionManagementService private readonly extensionManagementService: IExtensionManagementService,
 		@IExtensionGalleryService private readonly extensionGalleryService: IExtensionGalleryService,
-		@IProductService private readonly productService: IProductService,
+		@IProductService private readonly productService: IProductService
 	) {
 		this.extensionsForceVersionByQuality = this.extensionsForceVersionByQuality.map(e => e.toLowerCase());
 	}
@@ -62,7 +70,7 @@ export class ExtensionManagementCLI {
 			return;
 		}
 		if (this.location) {
-			this.logger.info(localize('listFromLocation', "Extensions installed on {0}:", this.location));
+			this.logger.info(localize('listFromLocation', 'Extensions installed on {0}:', this.location));
 		}
 
 		extensions = extensions.sort((e1, e2) => e1.identifier.id.localeCompare(e2.identifier.id));
@@ -75,12 +83,21 @@ export class ExtensionManagementCLI {
 		}
 	}
 
-	public async installExtensions(extensions: (string | URI)[], builtinExtensions: (string | URI)[], installOptions: InstallOptions, force: boolean): Promise<void> {
+	public async installExtensions(
+		extensions: (string | URI)[],
+		builtinExtensions: (string | URI)[],
+		installOptions: InstallOptions,
+		force: boolean
+	): Promise<void> {
 		const failed: string[] = [];
 
 		try {
 			if (extensions.length) {
-				this.logger.info(this.location ? localize('installingExtensionsOnLocation', "Installing extensions on {0}...", this.location) : localize('installingExtensions', "Installing extensions..."));
+				this.logger.info(
+					this.location
+						? localize('installingExtensionsOnLocation', 'Installing extensions on {0}...', this.location)
+						: localize('installingExtensions', 'Installing extensions...')
+				);
 			}
 
 			const installVSIXInfos: InstallVSIXInfo[] = [];
@@ -89,7 +106,15 @@ export class ExtensionManagementCLI {
 				if (this.extensionsForceVersionByQuality?.some(e => e === id.toLowerCase())) {
 					version = this.productService.quality !== 'stable' ? 'prerelease' : undefined;
 				}
-				installExtensionInfos.push({ id, version: version !== 'prerelease' ? version : undefined, installOptions: { ...installOptions, isBuiltin, installPreReleaseVersion: version === 'prerelease' || installOptions.installPreReleaseVersion } });
+				installExtensionInfos.push({
+					id,
+					version: version !== 'prerelease' ? version : undefined,
+					installOptions: {
+						...installOptions,
+						isBuiltin,
+						installPreReleaseVersion: version === 'prerelease' || installOptions.installPreReleaseVersion
+					}
+				});
 			};
 			for (const extension of extensions) {
 				if (extension instanceof URI) {
@@ -111,14 +136,16 @@ export class ExtensionManagementCLI {
 			const installed = await this.extensionManagementService.getInstalled(undefined, installOptions.profileLocation);
 
 			if (installVSIXInfos.length) {
-				await Promise.all(installVSIXInfos.map(async ({ vsix, installOptions }) => {
-					try {
-						await this.installVSIX(vsix, installOptions, force, installed);
-					} catch (err) {
-						this.logger.error(err);
-						failed.push(vsix.toString());
-					}
-				}));
+				await Promise.all(
+					installVSIXInfos.map(async ({ vsix, installOptions }) => {
+						try {
+							await this.installVSIX(vsix, installOptions, force, installed);
+						} catch (err) {
+							this.logger.error(err);
+							failed.push(vsix.toString());
+						}
+					})
+				);
 			}
 
 			if (installExtensionInfos.length) {
@@ -126,12 +153,12 @@ export class ExtensionManagementCLI {
 				failed.push(...failedGalleryExtensions);
 			}
 		} catch (error) {
-			this.logger.error(localize('error while installing extensions', "Error while installing extensions: {0}", getErrorMessage(error)));
+			this.logger.error(localize('error while installing extensions', 'Error while installing extensions: {0}', getErrorMessage(error)));
 			throw error;
 		}
 
 		if (failed.length) {
-			throw new Error(localize('installation failed', "Failed Installing Extensions: {0}", failed.join(', ')));
+			throw new Error(localize('installation failed', 'Failed Installing Extensions: {0}', failed.join(', ')));
 		}
 	}
 
@@ -140,12 +167,19 @@ export class ExtensionManagementCLI {
 
 		const installedExtensionsQuery: IExtensionInfo[] = [];
 		for (const extension of installedExtensions) {
-			if (!!extension.identifier.uuid) { // No need to check new version for an unpublished extension
+			if (!!extension.identifier.uuid) {
+				// No need to check new version for an unpublished extension
 				installedExtensionsQuery.push({ ...extension.identifier, preRelease: extension.preRelease });
 			}
 		}
 
-		this.logger.trace(localize({ key: 'updateExtensionsQuery', comment: ['Placeholder is for the count of extensions'] }, "Fetching latest versions for {0} extensions", installedExtensionsQuery.length));
+		this.logger.trace(
+			localize(
+				{ key: 'updateExtensionsQuery', comment: ['Placeholder is for the count of extensions'] },
+				'Fetching latest versions for {0} extensions',
+				installedExtensionsQuery.length
+			)
+		);
 		const availableVersions = await this.extensionGalleryService.getExtensions(installedExtensionsQuery, { compatible: true }, CancellationToken.None);
 
 		const extensionsToUpdate: InstallExtensionInfo[] = [];
@@ -154,30 +188,55 @@ export class ExtensionManagementCLI {
 				if (areSameExtensions(oldVersion.identifier, newVersion.identifier) && gt(newVersion.version, oldVersion.manifest.version)) {
 					extensionsToUpdate.push({
 						extension: newVersion,
-						options: { operation: InstallOperation.Update, installPreReleaseVersion: oldVersion.preRelease, profileLocation, isApplicationScoped: oldVersion.isApplicationScoped }
+						options: {
+							operation: InstallOperation.Update,
+							installPreReleaseVersion: oldVersion.preRelease,
+							profileLocation,
+							isApplicationScoped: oldVersion.isApplicationScoped
+						}
 					});
 				}
 			}
 		}
 
 		if (!extensionsToUpdate.length) {
-			this.logger.info(localize('updateExtensionsNoExtensions', "No extension to update"));
+			this.logger.info(localize('updateExtensionsNoExtensions', 'No extension to update'));
 			return;
 		}
 
-		this.logger.info(localize('updateExtensionsNewVersionsAvailable', "Updating extensions: {0}", extensionsToUpdate.map(ext => ext.extension.identifier.id).join(', ')));
+		this.logger.info(
+			localize('updateExtensionsNewVersionsAvailable', 'Updating extensions: {0}', extensionsToUpdate.map(ext => ext.extension.identifier.id).join(', '))
+		);
 		const installationResult = await this.extensionManagementService.installGalleryExtensions(extensionsToUpdate);
 
 		for (const extensionResult of installationResult) {
 			if (extensionResult.error) {
-				this.logger.error(localize('errorUpdatingExtension', "Error while updating extension {0}: {1}", extensionResult.identifier.id, getErrorMessage(extensionResult.error)));
+				this.logger.error(
+					localize(
+						'errorUpdatingExtension',
+						'Error while updating extension {0}: {1}',
+						extensionResult.identifier.id,
+						getErrorMessage(extensionResult.error)
+					)
+				);
 			} else {
-				this.logger.info(localize('successUpdate', "Extension '{0}' v{1} was successfully updated.", extensionResult.identifier.id, extensionResult.local?.manifest.version));
+				this.logger.info(
+					localize(
+						'successUpdate',
+						"Extension '{0}' v{1} was successfully updated.",
+						extensionResult.identifier.id,
+						extensionResult.local?.manifest.version
+					)
+				);
 			}
 		}
 	}
 
-	private async installGalleryExtensions(installExtensionInfos: InstallGalleryExtensionInfo[], installed: ILocalExtension[], force: boolean): Promise<string[]> {
+	private async installGalleryExtensions(
+		installExtensionInfos: InstallGalleryExtensionInfo[],
+		installed: ILocalExtension[],
+		force: boolean
+	): Promise<string[]> {
 		installExtensionInfos = installExtensionInfos.filter(installExtensionInfo => {
 			const { id, version, installOptions } = installExtensionInfo;
 			const installedExtension = installed.find(i => areSameExtensions(i.identifier, { id }));
@@ -188,7 +247,15 @@ export class ExtensionManagementCLI {
 					return false;
 				}
 				if (!force && (!version || (version === 'prerelease' && installedExtension.preRelease))) {
-					this.logger.info(localize('alreadyInstalled-checkAndUpdate', "Extension '{0}' v{1} is already installed. Use '--force' option to update to latest version or provide '@<version>' to install a specific version, for example: '{2}@1.2.3'.", id, installedExtension.manifest.version, id));
+					this.logger.info(
+						localize(
+							'alreadyInstalled-checkAndUpdate',
+							"Extension '{0}' v{1} is already installed. Use '--force' option to update to latest version or provide '@<version>' to install a specific version, for example: '{2}@1.2.3'.",
+							id,
+							installedExtension.manifest.version,
+							id
+						)
+					);
 					return false;
 				}
 				if (version && installedExtension.manifest.version === version) {
@@ -209,50 +276,78 @@ export class ExtensionManagementCLI {
 		const failed: string[] = [];
 		const extensionsToInstall: InstallExtensionInfo[] = [];
 		const galleryExtensions = await this.getGalleryExtensions(installExtensionInfos);
-		await Promise.all(installExtensionInfos.map(async ({ id, version, installOptions }) => {
-			const gallery = galleryExtensions.get(id.toLowerCase());
-			if (!gallery) {
-				this.logger.error(`${notFound(version ? `${id}@${version}` : id)}\n${useId}`);
-				failed.push(id);
-				return;
-			}
-			try {
-				const manifest = await this.extensionGalleryService.getManifest(gallery, CancellationToken.None);
-				if (manifest && !this.validateExtensionKind(manifest)) {
+		await Promise.all(
+			installExtensionInfos.map(async ({ id, version, installOptions }) => {
+				const gallery = galleryExtensions.get(id.toLowerCase());
+				if (!gallery) {
+					this.logger.error(`${notFound(version ? `${id}@${version}` : id)}\n${useId}`);
+					failed.push(id);
 					return;
 				}
-			} catch (err) {
-				this.logger.error(err.message || err.stack || err);
-				failed.push(id);
-				return;
-			}
-			const installedExtension = installed.find(e => areSameExtensions(e.identifier, gallery.identifier));
-			if (installedExtension) {
-				if (gallery.version === installedExtension.manifest.version) {
-					this.logger.info(localize('alreadyInstalled', "Extension '{0}' is already installed.", version ? `${id}@${version}` : id));
+				try {
+					const manifest = await this.extensionGalleryService.getManifest(gallery, CancellationToken.None);
+					if (manifest && !this.validateExtensionKind(manifest)) {
+						return;
+					}
+				} catch (err) {
+					this.logger.error(err.message || err.stack || err);
+					failed.push(id);
 					return;
 				}
-				this.logger.info(localize('updateMessage', "Updating the extension '{0}' to the version {1}", id, gallery.version));
-			}
-			if (installOptions.isBuiltin) {
-				this.logger.info(version ? localize('installing builtin with version', "Installing builtin extension '{0}' v{1}...", id, version) : localize('installing builtin ', "Installing builtin extension '{0}'...", id));
-			} else {
-				this.logger.info(version ? localize('installing with version', "Installing extension '{0}' v{1}...", id, version) : localize('installing', "Installing extension '{0}'...", id));
-			}
-			extensionsToInstall.push({
-				extension: gallery,
-				options: { ...installOptions, installGivenVersion: !!version, isApplicationScoped: installOptions.isApplicationScoped || installedExtension?.isApplicationScoped },
-			});
-		}));
+				const installedExtension = installed.find(e => areSameExtensions(e.identifier, gallery.identifier));
+				if (installedExtension) {
+					if (gallery.version === installedExtension.manifest.version) {
+						this.logger.info(localize('alreadyInstalled', "Extension '{0}' is already installed.", version ? `${id}@${version}` : id));
+						return;
+					}
+					this.logger.info(localize('updateMessage', "Updating the extension '{0}' to the version {1}", id, gallery.version));
+				}
+				if (installOptions.isBuiltin) {
+					this.logger.info(
+						version
+							? localize('installing builtin with version', "Installing builtin extension '{0}' v{1}...", id, version)
+							: localize('installing builtin ', "Installing builtin extension '{0}'...", id)
+					);
+				} else {
+					this.logger.info(
+						version
+							? localize('installing with version', "Installing extension '{0}' v{1}...", id, version)
+							: localize('installing', "Installing extension '{0}'...", id)
+					);
+				}
+				extensionsToInstall.push({
+					extension: gallery,
+					options: {
+						...installOptions,
+						installGivenVersion: !!version,
+						isApplicationScoped: installOptions.isApplicationScoped || installedExtension?.isApplicationScoped
+					}
+				});
+			})
+		);
 
 		if (extensionsToInstall.length) {
 			const installationResult = await this.extensionManagementService.installGalleryExtensions(extensionsToInstall);
 			for (const extensionResult of installationResult) {
 				if (extensionResult.error) {
-					this.logger.error(localize('errorInstallingExtension', "Error while installing extension {0}: {1}", extensionResult.identifier.id, getErrorMessage(extensionResult.error)));
+					this.logger.error(
+						localize(
+							'errorInstallingExtension',
+							'Error while installing extension {0}: {1}',
+							extensionResult.identifier.id,
+							getErrorMessage(extensionResult.error)
+						)
+					);
 					failed.push(extensionResult.identifier.id);
 				} else {
-					this.logger.info(localize('successInstall', "Extension '{0}' v{1} was successfully installed.", extensionResult.identifier.id, extensionResult.local?.manifest.version));
+					this.logger.info(
+						localize(
+							'successInstall',
+							"Extension '{0}' v{1} was successfully installed.",
+							extensionResult.identifier.id,
+							extensionResult.local?.manifest.version
+						)
+					);
 				}
 			}
 		}
@@ -261,7 +356,6 @@ export class ExtensionManagementCLI {
 	}
 
 	private async installVSIX(vsix: URI, installOptions: InstallOptions, force: boolean, installedExtensions: ILocalExtension[]): Promise<void> {
-
 		const manifest = await this.extensionManagementService.getManifest(vsix);
 		if (!manifest) {
 			throw new Error('Invalid vsix');
@@ -305,7 +399,12 @@ export class ExtensionManagementCLI {
 		return true;
 	}
 
-	private async validateVSIX(manifest: IExtensionManifest, force: boolean, profileLocation: URI | undefined, installedExtensions: ILocalExtension[]): Promise<boolean> {
+	private async validateVSIX(
+		manifest: IExtensionManifest,
+		force: boolean,
+		profileLocation: URI | undefined,
+		installedExtensions: ILocalExtension[]
+	): Promise<boolean> {
 		const extensionIdentifier = { id: getGalleryExtensionId(manifest.publisher, manifest.name) };
 		const existingExtension = installedExtensions.find(local => areSameExtensions(extensionIdentifier, local.identifier));
 
@@ -318,7 +417,15 @@ export class ExtensionManagementCLI {
 
 			if (!force) {
 				if (gt(existingExtension.manifest.version, manifest.version)) {
-					this.logger.info(localize('forceDowngrade', "A newer version of extension '{0}' v{1} is already installed. Use '--force' option to downgrade to older version.", existingExtension.identifier.id, existingExtension.manifest.version, manifest.version));
+					this.logger.info(
+						localize(
+							'forceDowngrade',
+							"A newer version of extension '{0}' v{1} is already installed. Use '--force' option to downgrade to older version.",
+							existingExtension.identifier.id,
+							existingExtension.manifest.version,
+							manifest.version
+						)
+					);
 					return false;
 				}
 			}
@@ -349,10 +456,12 @@ export class ExtensionManagementCLI {
 				return;
 			}
 			if (!force && extensionsToUninstall.some(e => e.isBuiltin)) {
-				this.logger.info(localize('forceUninstall', "Extension '{0}' is marked as a Built-in extension by user. Please use '--force' option to uninstall it.", id));
+				this.logger.info(
+					localize('forceUninstall', "Extension '{0}' is marked as a Built-in extension by user. Please use '--force' option to uninstall it.", id)
+				);
 				return;
 			}
-			this.logger.info(localize('uninstalling', "Uninstalling {0}...", id));
+			this.logger.info(localize('uninstalling', 'Uninstalling {0}...', id));
 			for (const extensionToUninstall of extensionsToUninstall) {
 				await this.extensionManagementService.uninstall(extensionToUninstall, { profileLocation });
 				uninstalledExtensions.push(extensionToUninstall);
@@ -363,7 +472,6 @@ export class ExtensionManagementCLI {
 			} else {
 				this.logger.info(localize('successUninstall', "Extension '{0}' was successfully uninstalled!", id));
 			}
-
 		}
 	}
 
@@ -382,14 +490,24 @@ export class ExtensionManagementCLI {
 	}
 
 	private notInstalled(id: string) {
-		return this.location ? localize('notInstalleddOnLocation', "Extension '{0}' is not installed on {1}.", id, this.location) : localize('notInstalled', "Extension '{0}' is not installed.", id);
+		return this.location
+			? localize('notInstalleddOnLocation', "Extension '{0}' is not installed on {1}.", id, this.location)
+			: localize('notInstalled', "Extension '{0}' is not installed.", id);
 	}
 
 	private validateBuiltinExtensionEnabledWithAutoUpdates(extension: ILocalExtension): string | undefined {
-		if (extension.isBuiltin && this.productService.builtInExtensionsEnabledWithAutoUpdates.some(e => e.toLowerCase() === extension.identifier.id.toLowerCase()) && !extension.forceAutoUpdate) {
-			return localize('builtinAutoUpdate', "Extension '{0}' is a built-in extension and not allowed to be updated in the current product quality '{1}'.", extension.identifier.id, this.productService.quality);
+		if (
+			extension.isBuiltin &&
+			this.productService.builtInExtensionsEnabledWithAutoUpdates.some(e => e.toLowerCase() === extension.identifier.id.toLowerCase()) &&
+			!extension.forceAutoUpdate
+		) {
+			return localize(
+				'builtinAutoUpdate',
+				"Extension '{0}' is a built-in extension and not allowed to be updated in the current product quality '{1}'.",
+				extension.identifier.id,
+				this.productService.quality
+			);
 		}
 		return undefined;
 	}
-
 }

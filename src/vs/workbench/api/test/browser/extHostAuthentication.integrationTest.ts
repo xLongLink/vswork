@@ -18,7 +18,13 @@ import { TestDialogService } from '../../../../platform/dialogs/test/common/test
 import { TestInstantiationService } from '../../../../platform/instantiation/test/common/instantiationServiceMock.js';
 import { INotificationService } from '../../../../platform/notification/common/notification.js';
 import { TestNotificationService } from '../../../../platform/notification/test/common/testNotificationService.js';
-import { IQuickInputHideEvent, IQuickInputService, IQuickPickDidAcceptEvent, IQuickPickItem, QuickInputHideReason } from '../../../../platform/quickinput/common/quickInput.js';
+import {
+	IQuickInputHideEvent,
+	IQuickInputService,
+	IQuickPickDidAcceptEvent,
+	IQuickPickItem,
+	QuickInputHideReason
+} from '../../../../platform/quickinput/common/quickInput.js';
 import { IStorageService } from '../../../../platform/storage/common/storage.js';
 import { ITelemetryService } from '../../../../platform/telemetry/common/telemetry.js';
 import { NullTelemetryService } from '../../../../platform/telemetry/common/telemetryUtils.js';
@@ -27,13 +33,29 @@ import { ExtHostContext, MainContext, MainThreadAuthenticationShape } from '../.
 import { DynamicAuthProvider, ExtHostAuthentication } from '../../common/extHostAuthentication.js';
 import { IActivityService } from '../../../services/activity/common/activity.js';
 import { AuthenticationService } from '../../../services/authentication/browser/authenticationService.js';
-import { IAuthenticationExtensionsService, IAuthenticationProviderSessionOptions, IAuthenticationService } from '../../../services/authentication/common/authentication.js';
+import {
+	IAuthenticationExtensionsService,
+	IAuthenticationProviderSessionOptions,
+	IAuthenticationService
+} from '../../../services/authentication/common/authentication.js';
 import { IExtensionService, nullExtensionDescription as extensionDescription } from '../../../services/extensions/common/extensions.js';
 import { IRemoteAgentService } from '../../../services/remote/common/remoteAgentService.js';
 import { TestRPCProtocol } from '../common/testRPCProtocol.js';
 import { TestEnvironmentService, TestHostService, TestQuickInputService, TestRemoteAgentService } from '../../../test/browser/workbenchTestServices.js';
-import { TestActivityService, TestExtensionService, TestLoggerService, TestProductService, TestStorageService } from '../../../test/common/workbenchTestServices.js';
-import type { AuthenticationConstraint, AuthenticationGetSessionOptions, AuthenticationProvider, AuthenticationProviderAuthenticationSessionsChangeEvent, AuthenticationSession } from 'vscode';
+import {
+	TestActivityService,
+	TestExtensionService,
+	TestLoggerService,
+	TestProductService,
+	TestStorageService
+} from '../../../test/common/workbenchTestServices.js';
+import type {
+	AuthenticationConstraint,
+	AuthenticationGetSessionOptions,
+	AuthenticationProvider,
+	AuthenticationProviderAuthenticationSessionsChangeEvent,
+	AuthenticationSession
+} from 'vscode';
 import { IBrowserWorkbenchEnvironmentService } from '../../../services/environment/browser/environmentService.js';
 import { IProductService } from '../../../../platform/product/common/productService.js';
 import { AuthenticationAccessService, IAuthenticationAccessService } from '../../../services/authentication/browser/authenticationAccessService.js';
@@ -65,7 +87,7 @@ class AuthQuickPick {
 	private hide: ((e: IQuickInputHideEvent) => any) | undefined;
 	public items: IQuickPickItem[] = [];
 
-	constructor(private readonly selectedItemIndex = 0) { }
+	constructor(private readonly selectedItemIndex = 0) {}
 
 	public get selectedItems(): IQuickPickItem[] {
 		const selected = this.items.at(this.selectedItemIndex);
@@ -79,9 +101,7 @@ class AuthQuickPick {
 		this.hide = listener;
 	}
 
-	dispose() {
-
-	}
+	dispose() {}
 	show() {
 		this.accept?.({ inBackground: false });
 		this.hide?.({ reason: QuickInputHideReason.Other });
@@ -98,18 +118,26 @@ class AuthTestQuickInputService extends TestQuickInputService {
 
 class TestAuthUsageService implements IAuthenticationUsageService {
 	_serviceBrand: undefined;
-	initializeExtensionUsageCache(): Promise<void> { return Promise.resolve(); }
-	extensionUsesAuth(extensionId: string): Promise<boolean> { return Promise.resolve(false); }
-	readAccountUsages(providerId: string, accountName: string): IAccountUsage[] { return []; }
-	removeAccountUsage(providerId: string, accountName: string): void { }
-	addAccountUsage(providerId: string, accountName: string, scopes: ReadonlyArray<string>, extensionId: string, extensionName: string): void { }
+	initializeExtensionUsageCache(): Promise<void> {
+		return Promise.resolve();
+	}
+	extensionUsesAuth(extensionId: string): Promise<boolean> {
+		return Promise.resolve(false);
+	}
+	readAccountUsages(providerId: string, accountName: string): IAccountUsage[] {
+		return [];
+	}
+	removeAccountUsage(providerId: string, accountName: string): void {}
+	addAccountUsage(providerId: string, accountName: string, scopes: ReadonlyArray<string>, extensionId: string, extensionName: string): void {}
 }
 
 class TestAuthProvider implements AuthenticationProvider {
 	private id = 1;
 	private sessions = new Map<string, AuthenticationSession>();
-	onDidChangeSessions = () => { return { dispose() { } }; };
-	constructor(private readonly authProviderName: string) { }
+	onDidChangeSessions = () => {
+		return { dispose() {} };
+	};
+	constructor(private readonly authProviderName: string) {}
 	async getSessions(scopes?: readonly string[]): Promise<AuthenticationSession[]> {
 		if (!scopes) {
 			return [...this.sessions.values()];
@@ -128,9 +156,9 @@ class TestAuthProvider implements AuthenticationProvider {
 			id: `${this.id}`,
 			account: {
 				label: this.authProviderName,
-				id: `${this.id}`,
+				id: `${this.id}`
 			},
-			accessToken: Math.random() + '',
+			accessToken: Math.random() + ''
 		};
 		this.sessions.set(scopesStr, session);
 		this.id++;
@@ -139,7 +167,6 @@ class TestAuthProvider implements AuthenticationProvider {
 	async removeSession(sessionId: string): Promise<void> {
 		this.sessions.delete(sessionId);
 	}
-
 }
 
 class ContextAuthProvider extends Disposable implements AuthenticationProvider {
@@ -156,8 +183,11 @@ class ContextAuthProvider extends Disposable implements AuthenticationProvider {
 	async getSessions(scopes: readonly string[] | undefined, options: IAuthenticationProviderSessionOptions = {}): Promise<AuthenticationSession[]> {
 		this.requests.push({ operation: 'get', options });
 		return this.sessions
-			.filter(entry => (!options.account || entry.session.account.id === options.account.id)
-				&& (!scopes || (entry.context === this.contextKey(options) && scopes.every(scope => entry.session.scopes.includes(scope)))))
+			.filter(
+				entry =>
+					(!options.account || entry.session.account.id === options.account.id) &&
+					(!scopes || (entry.context === this.contextKey(options) && scopes.every(scope => entry.session.scopes.includes(scope))))
+			)
 			.map(entry => entry.session);
 	}
 
@@ -234,13 +264,13 @@ suite('ExtHostAuthentication', () => {
 				appName: 'Test'
 			}
 		} as any;
-		extHostAuthentication = new class extends ExtHostAuthentication {
+		extHostAuthentication = new (class extends ExtHostAuthentication {
 			override registerAuthenticationProvider(...args: Parameters<ExtHostAuthentication['registerAuthenticationProvider']>) {
 				const registration = super.registerAuthenticationProvider(...args);
 				registrations.push(registration);
 				return registration;
 			}
-		}(
+		})(
 			rpcProtocol,
 			// eslint-disable-next-line local/code-no-any-casts
 			{
@@ -257,11 +287,11 @@ suite('ExtHostAuthentication', () => {
 		);
 		rpcProtocol.set(ExtHostContext.ExtHostAuthentication, extHostAuthentication);
 		disposables.add(extHostAuthentication.registerAuthenticationProvider('test', 'test provider', new TestAuthProvider('test')));
-		disposables.add(extHostAuthentication.registerAuthenticationProvider(
-			'test-multiple',
-			'test multiple provider',
-			new TestAuthProvider('test-multiple'),
-			{ supportsMultipleAccounts: true }));
+		disposables.add(
+			extHostAuthentication.registerAuthenticationProvider('test-multiple', 'test multiple provider', new TestAuthProvider('test-multiple'), {
+				supportsMultipleAccounts: true
+			})
+		);
 	});
 
 	suite('request context', () => {
@@ -276,11 +306,13 @@ suite('ExtHostAuthentication', () => {
 		};
 
 		function registerProvider(id: string, provider: AuthenticationProvider, supportsMultipleAccounts = false, supportsChallenges = false): void {
-			const disposable = disposables.add(extHostAuthentication.registerAuthenticationProvider(id, id, provider, {
-				supportsMultipleAccounts,
-				supportsChallenges,
-				supportedAuthorizationServers: [authorizationServer, otherAuthorizationServer]
-			}));
+			const disposable = disposables.add(
+				extHostAuthentication.registerAuthenticationProvider(id, id, provider, {
+					supportsMultipleAccounts,
+					supportsChallenges,
+					supportedAuthorizationServers: [authorizationServer, otherAuthorizationServer]
+				})
+			);
 			registrations.push({ id, disposable });
 		}
 
@@ -328,10 +360,12 @@ suite('ExtHostAuthentication', () => {
 					onDidChangeSessions: changes.event,
 					getSessions: async (scopes, options = {}) => {
 						lookups.push(options);
-						return storedSessions.filter(session =>
-							(!scopes || scopes.every(scope => session.scopes.includes(scope)))
-							&& (!options.account || options.account.id === session.account.id && options.account.label === session.account.label)
-							&& (!options.authorizationServer || isEqual(options.authorizationServer, session.authorizationServer)));
+						return storedSessions.filter(
+							session =>
+								(!scopes || scopes.every(scope => session.scopes.includes(scope))) &&
+								(!options.account || (options.account.id === session.account.id && options.account.label === session.account.label)) &&
+								(!options.authorizationServer || isEqual(options.authorizationServer, session.authorizationServer))
+						);
 					},
 					createSession: async (scopes, options = {}) => {
 						creations.push(options);
@@ -362,8 +396,14 @@ suite('ExtHostAuthentication', () => {
 					const added = Event.toPromise(Event.filter(events, e => !!e.event.added?.length));
 					const request = challenges ? { wwwAuthenticate: 'Bearer realm="enterprise"', fallbackScopes: ['read'] } : ['read'];
 					const options = { authorizationServer: otherAuthorizationServer };
-					const created = await extHostAuthentication.getSession(extensionDescription, 'multi-server-provider', request, { ...options, createIfNone: true });
-					const retrieved = await extHostAuthentication.getSession(extensionDescription, 'multi-server-provider', request, { ...options, silent: true });
+					const created = await extHostAuthentication.getSession(extensionDescription, 'multi-server-provider', request, {
+						...options,
+						createIfNone: true
+					});
+					const retrieved = await extHostAuthentication.getSession(extensionDescription, 'multi-server-provider', request, {
+						...options,
+						silent: true
+					});
 					const mainThreadSessions = await authenticationService.getSessions('multi-server-provider', request, options);
 
 					const changed = Event.toPromise(Event.filter(events, e => !!e.event.changed?.length));
@@ -372,21 +412,24 @@ suite('ExtHostAuthentication', () => {
 					const removed = Event.toPromise(Event.filter(events, e => !!e.event.removed?.length));
 					await authenticationService.removeSession('multi-server-provider', sessions[1].id);
 
-					assert.deepStrictEqual({
-						created,
-						retrieved,
-						mainThreadSessions,
-						added: (await added).event.added,
-						changed: changedEvent.event.changed,
-						removed: (await removed).event.removed
-					}, {
-						created: sessions[1],
-						retrieved: sessions[1],
-						mainThreadSessions: [sessions[1]],
-						added: [sessions[1]],
-						changed: [sessions[1]],
-						removed: [sessions[1]]
-					});
+					assert.deepStrictEqual(
+						{
+							created,
+							retrieved,
+							mainThreadSessions,
+							added: (await added).event.added,
+							changed: changedEvent.event.changed,
+							removed: (await removed).event.removed
+						},
+						{
+							created: sessions[1],
+							retrieved: sessions[1],
+							mainThreadSessions: [sessions[1]],
+							added: [sessions[1]],
+							changed: [sessions[1]],
+							removed: [sessions[1]]
+						}
+					);
 				});
 			}
 
@@ -396,7 +439,10 @@ suite('ExtHostAuthentication', () => {
 					const accessService = mainInstantiationService.get(IAuthenticationAccessService);
 					const preferences = mainInstantiationService.get(IAuthenticationExtensionsService);
 					const extensionId = extensionDescription.identifier.value;
-					const allow = (session: AuthenticationSession) => accessService.updateAllowedExtensions('multi-server-provider', session.account.label, [{ id: extensionId, name: extensionId, allowed: true }]);
+					const allow = (session: AuthenticationSession) =>
+						accessService.updateAllowedExtensions('multi-server-provider', session.account.label, [
+							{ id: extensionId, name: extensionId, allowed: true }
+						]);
 					allow(sessions[1]);
 
 					const accounts = await extHostAuthentication.getAccounts('multi-server-provider');
@@ -409,23 +455,26 @@ suite('ExtHostAuthentication', () => {
 					preferences.updateAccountPreference(extensionId, 'multi-server-provider', sessions[1].account);
 					const switched = await extHostAuthentication.getSession(extensionDescription, 'multi-server-provider', ['read'], { silent });
 
-					assert.deepStrictEqual({
-						accounts,
-						soleAuthorized,
-						ambiguous,
-						accessRequests,
-						preferred,
-						switched,
-						pinnedLookups: lookups.filter(options => options.authorizationServer || options.account)
-					}, {
-						accounts: sessions.map(session => session.account),
-						soleAuthorized: sessions[1],
-						ambiguous: undefined,
-						accessRequests: silent ? 0 : 1,
-						preferred: sessions[0],
-						switched: sessions[1],
-						pinnedLookups: []
-					});
+					assert.deepStrictEqual(
+						{
+							accounts,
+							soleAuthorized,
+							ambiguous,
+							accessRequests,
+							preferred,
+							switched,
+							pinnedLookups: lookups.filter(options => options.authorizationServer || options.account)
+						},
+						{
+							accounts: sessions.map(session => session.account),
+							soleAuthorized: sessions[1],
+							ambiguous: undefined,
+							accessRequests: silent ? 0 : 1,
+							preferred: sessions[0],
+							switched: sessions[1],
+							pinnedLookups: []
+						}
+					);
 				});
 			}
 
@@ -435,18 +484,36 @@ suite('ExtHostAuthentication', () => {
 				const accessService = mainInstantiationService.get(IAuthenticationAccessService);
 				const extensionId = extensionDescription.identifier.value;
 				for (const session of sessions) {
-					accessService.updateAllowedExtensions('multi-server-provider', session.account.label, [{ id: extensionId, name: extensionId, allowed: true }]);
+					accessService.updateAllowedExtensions('multi-server-provider', session.account.label, [
+						{ id: extensionId, name: extensionId, allowed: true }
+					]);
 				}
 				preferences.updateAccountPreference(extensionId, 'multi-server-provider', sessions[0].account);
 
-				const byServer = await extHostAuthentication.getSession(extensionDescription, 'multi-server-provider', ['read'], { authorizationServer: otherAuthorizationServer, silent: true });
-				const byAccount = await extHostAuthentication.getSession(extensionDescription, 'multi-server-provider', ['read'], { account: sessions[1].account, silent: true });
-				const conflicting = await extHostAuthentication.getSession(extensionDescription, 'multi-server-provider', ['read'], { authorizationServer, account: sessions[1].account, silent: true });
+				const byServer = await extHostAuthentication.getSession(extensionDescription, 'multi-server-provider', ['read'], {
+					authorizationServer: otherAuthorizationServer,
+					silent: true
+				});
+				const byAccount = await extHostAuthentication.getSession(extensionDescription, 'multi-server-provider', ['read'], {
+					account: sessions[1].account,
+					silent: true
+				});
+				const conflicting = await extHostAuthentication.getSession(extensionDescription, 'multi-server-provider', ['read'], {
+					authorizationServer,
+					account: sessions[1].account,
+					silent: true
+				});
 				const preferred = await extHostAuthentication.getSession(extensionDescription, 'multi-server-provider', ['read'], { silent: true });
 
-				assert.deepStrictEqual({ byServer, byAccount, conflicting, preferred }, {
-					byServer: sessions[1], byAccount: sessions[1], conflicting: undefined, preferred: sessions[0]
-				});
+				assert.deepStrictEqual(
+					{ byServer, byAccount, conflicting, preferred },
+					{
+						byServer: sessions[1],
+						byAccount: sessions[1],
+						conflicting: undefined,
+						preferred: sessions[0]
+					}
+				);
 			});
 
 			test('delegates new-account creation without guessing an authorization server', async () => {
@@ -458,15 +525,18 @@ suite('ExtHostAuthentication', () => {
 				const created = await extHostAuthentication.getSession(extensionDescription, 'multi-server-provider', ['read'], { createIfNone: true });
 				const preferred = await extHostAuthentication.getSession(extensionDescription, 'multi-server-provider', ['read'], { silent: true });
 
-				assert.deepStrictEqual({
-					created,
-					preferred,
-					hints: creations.map(options => ({ account: options.account, authorizationServer: options.authorizationServer }))
-				}, {
-					created: sessions[1],
-					preferred: sessions[1],
-					hints: [{ account: undefined, authorizationServer: undefined }]
-				});
+				assert.deepStrictEqual(
+					{
+						created,
+						preferred,
+						hints: creations.map(options => ({ account: options.account, authorizationServer: options.authorizationServer }))
+					},
+					{
+						created: sessions[1],
+						preferred: sessions[1],
+						hints: [{ account: undefined, authorizationServer: undefined }]
+					}
+				);
 			});
 
 			test('retains the preferred host account when forcing a new session', async () => {
@@ -476,18 +546,23 @@ suite('ExtHostAuthentication', () => {
 
 				const created = await extHostAuthentication.getSession(extensionDescription, 'multi-server-provider', ['read'], { forceNewSession: true });
 
-				assert.deepStrictEqual({
-					created,
-					hints: creations.map(options => ({ account: options.account, authorizationServer: options.authorizationServer }))
-				}, {
-					created: sessions[1],
-					hints: [{ account: sessions[1].account, authorizationServer: undefined }]
-				});
+				assert.deepStrictEqual(
+					{
+						created,
+						hints: creations.map(options => ({ account: options.account, authorizationServer: options.authorizationServer }))
+					},
+					{
+						created: sessions[1],
+						hints: [{ account: sessions[1].account, authorizationServer: undefined }]
+					}
+				);
 			});
 
 			test('provider cancellation preserves the previous account preference', async () => {
 				const { provider } = await registerSessionProvider();
-				provider.createSession = async () => { throw new CancellationError(); };
+				provider.createSession = async () => {
+					throw new CancellationError();
+				};
 				const preferences = mainInstantiationService.get(IAuthenticationExtensionsService);
 				const extensionId = extensionDescription.identifier.value;
 				preferences.updateAccountPreference(extensionId, 'multi-server-provider', sessions[1].account);
@@ -498,7 +573,6 @@ suite('ExtHostAuthentication', () => {
 				);
 				assert.strictEqual(preferences.getAccountPreference(extensionId, 'multi-server-provider'), sessions[1].account.label);
 			});
-
 		});
 
 		const distinctContexts: { name: string; first: AuthenticationGetSessionOptions; second: AuthenticationGetSessionOptions }[] = [
@@ -530,7 +604,11 @@ suite('ExtHostAuthentication', () => {
 			await Promise.all([
 				extHostAuthentication.getSession(extensionDescription, 'context-provider', ['read', 'write'], { ...context, silent: true }),
 				extHostAuthentication.getSession(extensionDescription, 'context-provider', ['write', 'read'], {
-					silent: true, audience: context.audience, resource: context.resource, clientId: context.clientId, authorizationServer
+					silent: true,
+					audience: context.audience,
+					resource: context.resource,
+					clientId: context.clientId,
+					authorizationServer
 				})
 			]);
 
@@ -556,30 +634,35 @@ suite('ExtHostAuthentication', () => {
 				const account = { id: 'selected-account', label: 'Selected Account' };
 
 				await extHostAuthentication.getSession(extensionDescription, 'context-provider', ['read'], {
-					...context, account, [mode]: true
+					...context,
+					account,
+					[mode]: true
 				});
 
-				assert.deepStrictEqual(provider.requests.map(({ operation, options }) => ({
-					operation,
-					authorizationServer: options.authorizationServer?.toString(true),
-					clientId: options.clientId,
-					resource: options.resource,
-					audience: options.audience,
-					accountId: options.account?.id,
-					silent: options.silent,
-					createIfNone: options.createIfNone,
-					forceNewSession: options.forceNewSession
-				})), ['get', 'create'].map(operation => ({
-					operation,
-					authorizationServer: authorizationServer.toString(true),
-					clientId: context.clientId,
-					resource: context.resource,
-					audience: context.audience,
-					accountId: account.id,
-					silent: operation === 'get' ? false : undefined,
-					createIfNone: undefined,
-					forceNewSession: undefined
-				})));
+				assert.deepStrictEqual(
+					provider.requests.map(({ operation, options }) => ({
+						operation,
+						authorizationServer: options.authorizationServer?.toString(true),
+						clientId: options.clientId,
+						resource: options.resource,
+						audience: options.audience,
+						accountId: options.account?.id,
+						silent: options.silent,
+						createIfNone: options.createIfNone,
+						forceNewSession: options.forceNewSession
+					})),
+					['get', 'create'].map(operation => ({
+						operation,
+						authorizationServer: authorizationServer.toString(true),
+						clientId: context.clientId,
+						resource: context.resource,
+						audience: context.audience,
+						accountId: account.id,
+						silent: operation === 'get' ? false : undefined,
+						createIfNone: undefined,
+						forceNewSession: undefined
+					}))
+				);
 			});
 		}
 
@@ -595,41 +678,70 @@ suite('ExtHostAuthentication', () => {
 			await extHostAuthentication.getSession(extensionDescription, 'context-provider', ['read'], { ...context, createIfNone: true });
 
 			const creates = provider.requests.filter(request => request.operation === 'create');
-			assert.deepStrictEqual(creates.map(({ options }) => [options.authorizationServer?.toString(true), options.clientId, options.resource, options.audience]), [
-				[authorizationServer.toString(true), context.clientId, context.resource, context.audience]
-			]);
+			assert.deepStrictEqual(
+				creates.map(({ options }) => [options.authorizationServer?.toString(true), options.clientId, options.resource, options.audience]),
+				[[authorizationServer.toString(true), context.clientId, context.resource, context.audience]]
+			);
 		});
 
 		test('forwards context through challenge lookup and creation', async () => {
 			const constraints: AuthenticationConstraint[] = [];
-			const provider = disposables.add(new class extends ContextAuthProvider {
-				async getSessionsFromChallenges(constraint: AuthenticationConstraint, options: IAuthenticationProviderSessionOptions): Promise<AuthenticationSession[]> {
-					constraints.push(constraint);
-					return this.getSessions(constraint.fallbackScopes, options);
-				}
+			const provider = disposables.add(
+				new (class extends ContextAuthProvider {
+					async getSessionsFromChallenges(
+						constraint: AuthenticationConstraint,
+						options: IAuthenticationProviderSessionOptions
+					): Promise<AuthenticationSession[]> {
+						constraints.push(constraint);
+						return this.getSessions(constraint.fallbackScopes, options);
+					}
 
-				async createSessionFromChallenges(constraint: AuthenticationConstraint, options: IAuthenticationProviderSessionOptions): Promise<AuthenticationSession> {
-					constraints.push(constraint);
-					return this.createSession([...(constraint.fallbackScopes ?? [])], options);
-				}
-			}());
+					async createSessionFromChallenges(
+						constraint: AuthenticationConstraint,
+						options: IAuthenticationProviderSessionOptions
+					): Promise<AuthenticationSession> {
+						constraints.push(constraint);
+						return this.createSession([...(constraint.fallbackScopes ?? [])], options);
+					}
+				})()
+			);
 			registerProvider('context-provider', provider, false, true);
 
-			await extHostAuthentication.getSession(extensionDescription, 'context-provider', {
-				wwwAuthenticate: 'Bearer realm="resource"',
-				fallbackScopes: ['read']
-			}, { ...context, createIfNone: true });
+			await extHostAuthentication.getSession(
+				extensionDescription,
+				'context-provider',
+				{
+					wwwAuthenticate: 'Bearer realm="resource"',
+					fallbackScopes: ['read']
+				},
+				{ ...context, createIfNone: true }
+			);
 
-			assert.deepStrictEqual({
-				constraints,
-				contexts: provider.requests.map(({ operation, options }) => [operation, options.authorizationServer?.toString(true), options.clientId, options.resource, options.audience])
-			}, {
-				constraints: [
-					{ challenges: [{ scheme: 'Bearer', params: { realm: 'resource' } }], fallbackScopes: ['read'] },
-					{ challenges: [{ scheme: 'Bearer', params: { realm: 'resource' } }], fallbackScopes: ['read'] }
-				],
-				contexts: ['get', 'create'].map(operation => [operation, authorizationServer.toString(true), context.clientId, context.resource, context.audience])
-			});
+			assert.deepStrictEqual(
+				{
+					constraints,
+					contexts: provider.requests.map(({ operation, options }) => [
+						operation,
+						options.authorizationServer?.toString(true),
+						options.clientId,
+						options.resource,
+						options.audience
+					])
+				},
+				{
+					constraints: [
+						{ challenges: [{ scheme: 'Bearer', params: { realm: 'resource' } }], fallbackScopes: ['read'] },
+						{ challenges: [{ scheme: 'Bearer', params: { realm: 'resource' } }], fallbackScopes: ['read'] }
+					],
+					contexts: ['get', 'create'].map(operation => [
+						operation,
+						authorizationServer.toString(true),
+						context.clientId,
+						context.resource,
+						context.audience
+					])
+				}
+			);
 		});
 
 		test('rejects incompatible interaction options before calling the provider', async () => {
@@ -656,13 +768,16 @@ suite('ExtHostAuthentication', () => {
 			assert.deepStrictEqual(getRequests('context-provider', '2_signInRequests'), [requests[1]]);
 			await runRequest(requests[1]);
 
-			assert.deepStrictEqual({
-				createdResources: provider.requests.filter(request => request.operation === 'create').map(request => request.options.resource),
-				pending: getRequests('context-provider', '2_signInRequests')
-			}, {
-				createdResources: [context.resource, 'https://resource.example/b'],
-				pending: []
-			});
+			assert.deepStrictEqual(
+				{
+					createdResources: provider.requests.filter(request => request.operation === 'create').map(request => request.options.resource),
+					pending: getRequests('context-provider', '2_signInRequests')
+				},
+				{
+					createdResources: [context.resource, 'https://resource.example/b'],
+					pending: []
+				}
+			);
 		});
 
 		test('keeps a default-context request when only a resource-bound session exists', async () => {
@@ -694,7 +809,10 @@ suite('ExtHostAuthentication', () => {
 				return lookupResult.p;
 			};
 			const session: AuthenticationSession = {
-				id: 'session', accessToken: 'token', account: { id: 'account', label: 'Account' }, scopes: ['read']
+				id: 'session',
+				accessToken: 'token',
+				account: { id: 'account', label: 'Account' },
+				scopes: ['read']
 			};
 			const firstUpdate = extensionsService.updateNewSessionRequests('context-provider', [session]);
 			await lookupStarted.p;
@@ -710,10 +828,13 @@ suite('ExtHostAuthentication', () => {
 			lookupResult.complete([session]);
 			await Promise.all([firstUpdate, queuedUpdate]);
 
-			assert.deepStrictEqual({
-				lookups,
-				pending: getRequests('context-provider', '2_signInRequests')
-			}, { lookups: 1, pending });
+			assert.deepStrictEqual(
+				{
+					lookups,
+					pending: getRequests('context-provider', '2_signInRequests')
+				},
+				{ lookups: 1, pending }
+			);
 		});
 
 		for (const invalidate of ['unregister', 'dispose'] as const) {
@@ -721,7 +842,10 @@ suite('ExtHostAuthentication', () => {
 				const provider = disposables.add(new ContextAuthProvider());
 				registerProvider('context-provider', provider);
 				await extHostAuthentication.getSession(extensionDescription, 'context-provider', ['read'], context);
-				await extHostAuthentication.getSession(extensionDescription, 'context-provider', ['read'], { ...context, resource: 'https://resource.example/b' });
+				await extHostAuthentication.getSession(extensionDescription, 'context-provider', ['read'], {
+					...context,
+					resource: 'https://resource.example/b'
+				});
 				const extensionsService = mainInstantiationService.get(IAuthenticationExtensionsService);
 				const authenticationService = mainInstantiationService.get(IAuthenticationService);
 				const lookupStarted = new DeferredPromise<void>();
@@ -734,7 +858,10 @@ suite('ExtHostAuthentication', () => {
 					return lookupResult.p;
 				};
 				const session: AuthenticationSession = {
-					id: 'session', accessToken: 'token', account: { id: 'account', label: 'Account' }, scopes: ['read']
+					id: 'session',
+					accessToken: 'token',
+					account: { id: 'account', label: 'Account' },
+					scopes: ['read']
 				};
 				const update = extensionsService.updateNewSessionRequests('context-provider', [session]);
 				await lookupStarted.p;
@@ -766,7 +893,10 @@ suite('ExtHostAuthentication', () => {
 				return lookupResult.p;
 			};
 			const session: AuthenticationSession = {
-				id: 'session', accessToken: 'token', account: { id: 'account', label: 'Account' }, scopes: ['read']
+				id: 'session',
+				accessToken: 'token',
+				account: { id: 'account', label: 'Account' },
+				scopes: ['read']
 			};
 			const update = extensionsService.updateNewSessionRequests('context-provider', [session]);
 			await lookupStarted.p;
@@ -784,17 +914,22 @@ suite('ExtHostAuthentication', () => {
 			const lookupResult = new DeferredPromise<void>();
 			disposables.add(toDisposable(() => lookupResult.complete()));
 			const otherResource = 'https://resource.example/b';
-			const provider = disposables.add(new class extends ContextAuthProvider {
-				holdLookups = false;
+			const provider = disposables.add(
+				new (class extends ContextAuthProvider {
+					holdLookups = false;
 
-				override async getSessions(scopes: readonly string[] | undefined, options: IAuthenticationProviderSessionOptions = {}): Promise<AuthenticationSession[]> {
-					if (this.holdLookups && options.resource === otherResource) {
-						lookupStarted.complete();
-						await lookupResult.p;
+					override async getSessions(
+						scopes: readonly string[] | undefined,
+						options: IAuthenticationProviderSessionOptions = {}
+					): Promise<AuthenticationSession[]> {
+						if (this.holdLookups && options.resource === otherResource) {
+							lookupStarted.complete();
+							await lookupResult.p;
+						}
+						return super.getSessions(scopes, options);
 					}
-					return super.getSessions(scopes, options);
-				}
-			}());
+				})()
+			);
 			registerProvider('context-provider', provider);
 			await extHostAuthentication.getSession(extensionDescription, 'context-provider', ['read'], { ...context, resource: otherResource });
 			await extHostAuthentication.getSession(extensionDescription, 'context-provider', ['read'], context);
@@ -824,15 +959,18 @@ suite('ExtHostAuthentication', () => {
 			assert.strictEqual(requests.length, 1);
 			await runRequest(requests[0]);
 
-			assert.deepStrictEqual({
-				createdContexts: provider.requests.filter(request => request.operation === 'create').map(({ options }) => [
-					options.authorizationServer?.toString(true), options.clientId, options.resource, options.audience
-				]),
-				pending: getRequests('context-provider', '3_accessRequests')
-			}, {
-				createdContexts: [[authorizationServer.toString(true), context.clientId, context.resource, context.audience]],
-				pending: []
-			});
+			assert.deepStrictEqual(
+				{
+					createdContexts: provider.requests
+						.filter(request => request.operation === 'create')
+						.map(({ options }) => [options.authorizationServer?.toString(true), options.clientId, options.resource, options.audience]),
+					pending: getRequests('context-provider', '3_accessRequests')
+				},
+				{
+					createdContexts: [[authorizationServer.toString(true), context.clientId, context.resource, context.audience]],
+					pending: []
+				}
+			);
 		});
 
 		test('retains context when selecting a new MCP account', async () => {
@@ -840,10 +978,13 @@ suite('ExtHostAuthentication', () => {
 			const existing = await provider.createSession(['read'], context);
 			registerProvider('context-provider', provider, true);
 			await extHostAuthentication.$getSessions('context-provider', undefined, {});
-			mainInstantiationService.stub(IAuthenticationMcpAccessService, new class extends mock<IAuthenticationMcpAccessService>() {
-				override updateAllowedMcpServers(): void { }
-			}());
-			mainInstantiationService.stub(IAuthenticationMcpUsageService, new class extends mock<IAuthenticationMcpUsageService>() { }());
+			mainInstantiationService.stub(
+				IAuthenticationMcpAccessService,
+				new (class extends mock<IAuthenticationMcpAccessService>() {
+					override updateAllowedMcpServers(): void {}
+				})()
+			);
+			mainInstantiationService.stub(IAuthenticationMcpUsageService, new (class extends mock<IAuthenticationMcpUsageService>() {})());
 			const mcpAuthentication = disposables.add(mainInstantiationService.createInstance(AuthenticationMcpService));
 			const quickInput = mainInstantiationService.get(IQuickInputService);
 			assert.ok(quickInput instanceof AuthTestQuickInputService);
@@ -852,11 +993,12 @@ suite('ExtHostAuthentication', () => {
 
 			await mcpAuthentication.selectSession('context-provider', 'mcp-server', 'MCP Server', ['read'], [existing], context);
 
-			assert.deepStrictEqual(provider.requests.filter(request => request.operation === 'create').map(({ options }) => [
-				options.authorizationServer?.toString(true), options.clientId, options.resource, options.audience
-			]), [
-				[authorizationServer.toString(true), context.clientId, context.resource, context.audience]
-			]);
+			assert.deepStrictEqual(
+				provider.requests
+					.filter(request => request.operation === 'create')
+					.map(({ options }) => [options.authorizationServer?.toString(true), options.clientId, options.resource, options.audience]),
+				[[authorizationServer.toString(true), context.clientId, context.resource, context.audience]]
+			);
 		});
 
 		test('account-wide consent clears access requests but preserves another resource sign-in', async () => {
@@ -874,13 +1016,16 @@ suite('ExtHostAuthentication', () => {
 			assert.deepStrictEqual([accessRequests.length, signInRequests.length], [2, 1]);
 			await runRequest(accessRequests[0]);
 
-			assert.deepStrictEqual({
-				access: getRequests('context-provider', '3_accessRequests'),
-				signIn: getRequests('context-provider', '2_signInRequests')
-			}, {
-				access: [],
-				signIn: signInRequests
-			});
+			assert.deepStrictEqual(
+				{
+					access: getRequests('context-provider', '3_accessRequests'),
+					signIn: getRequests('context-provider', '2_signInRequests')
+				},
+				{
+					access: [],
+					signIn: signInRequests
+				}
+			);
 		});
 
 		test('surfaces provider failures from deferred account selection', async () => {
@@ -910,27 +1055,35 @@ suite('ExtHostAuthentication', () => {
 			assert.strictEqual(requests.length, 1);
 			mainInstantiationService.get(IAuthenticationService).unregisterAuthenticationProvider('context-provider');
 
-			assert.deepStrictEqual({
-				pending: getRequests('context-provider', '2_signInRequests'),
-				command: CommandsRegistry.getCommand(requests[0])
-			}, {
-				pending: [],
-				command: undefined
-			});
+			assert.deepStrictEqual(
+				{
+					pending: getRequests('context-provider', '2_signInRequests'),
+					command: CommandsRegistry.getCommand(requests[0])
+				},
+				{
+					pending: [],
+					command: undefined
+				}
+			);
 		});
 
 		test('an unrelated deferred lookup failure does not fail a completed sign-in', async () => {
 			const otherResource = 'https://resource.example/b';
-			const provider = disposables.add(new class extends ContextAuthProvider {
-				failLookup = false;
+			const provider = disposables.add(
+				new (class extends ContextAuthProvider {
+					failLookup = false;
 
-				override async getSessions(scopes: readonly string[] | undefined, options: IAuthenticationProviderSessionOptions = {}): Promise<AuthenticationSession[]> {
-					if (this.failLookup && options.resource === otherResource) {
-						throw new Error('Resource B is temporarily unavailable');
+					override async getSessions(
+						scopes: readonly string[] | undefined,
+						options: IAuthenticationProviderSessionOptions = {}
+					): Promise<AuthenticationSession[]> {
+						if (this.failLookup && options.resource === otherResource) {
+							throw new Error('Resource B is temporarily unavailable');
+						}
+						return super.getSessions(scopes, options);
 					}
-					return super.getSessions(scopes, options);
-				}
-			}());
+				})()
+			);
 			registerProvider('context-provider', provider);
 			await extHostAuthentication.getSession(extensionDescription, 'context-provider', ['read'], { ...context, resource: otherResource });
 			const pending = getRequests('context-provider', '2_signInRequests');
@@ -939,13 +1092,16 @@ suite('ExtHostAuthentication', () => {
 
 			const session = await extHostAuthentication.getSession(extensionDescription, 'context-provider', ['read'], { ...context, createIfNone: true });
 
-			assert.deepStrictEqual({
-				accessToken: session.accessToken,
-				pending: getRequests('context-provider', '2_signInRequests')
-			}, {
-				accessToken: 'token-session-1',
-				pending
-			});
+			assert.deepStrictEqual(
+				{
+					accessToken: session.accessToken,
+					pending: getRequests('context-provider', '2_signInRequests')
+				},
+				{
+					accessToken: 'token-session-1',
+					pending
+				}
+			);
 		});
 
 		test('does not wait for pending request revalidation before returning a session', async () => {
@@ -964,85 +1120,84 @@ suite('ExtHostAuthentication', () => {
 			test(`does not request interactive client recovery during a ${silent ? 'silent' : 'passive'} lookup`, async () => {
 				let registrationPrompts = 0;
 				let refreshRequests = 0;
-				const loggerService = new class extends mock<ILoggerService>() {
-					override createLogger(): ILogger { return new NullLogger(); }
-				}();
-				const proxy = new class extends mock<Proxied<MainThreadAuthenticationShape>>() {
-					override $setSessionsForDynamicAuthProvider = async (): Promise<void> => { };
+				const loggerService = new (class extends mock<ILoggerService>() {
+					override createLogger(): ILogger {
+						return new NullLogger();
+					}
+				})();
+				const proxy = new (class extends mock<Proxied<MainThreadAuthenticationShape>>() {
+					override $setSessionsForDynamicAuthProvider = async (): Promise<void> => {};
 					override $promptForClientRegistration = async (): Promise<{ clientId: string }> => {
 						registrationPrompts++;
 						return { clientId: 'replacement-client' };
 					};
-				}();
-				const provider = disposables.add(new DynamicAuthProvider(
-					new class extends mock<IExtHostWindow>() { }(),
-					new class extends mock<IExtHostUrlsService>() { }(),
-					new class extends mock<IExtHostInitDataService>() {
-						override readonly environment = new class extends mock<IExtHostInitDataService['environment']>() {
-							override readonly appName = 'Test';
-						}();
-					}(),
-					new class extends mock<IExtHostProgress>() { }(),
-					loggerService, proxy, authorizationServer,
-					{ issuer: authorizationServer.toString(true), response_types_supported: ['code'], token_endpoint: 'https://issuer.example/token' },
-					undefined, 'original-client', undefined, disposables.add(new Emitter()),
-					[{ access_token: 'expired-token', token_type: 'Bearer', scope: 'read', refresh_token: 'refresh-token', expires_in: 1, created_at: 0 }],
-					undefined,
-					async () => {
-						refreshRequests++;
-						return new Response(JSON.stringify({ error: 'invalid_client' }), { status: 400 });
-					}
-				));
+				})();
+				const provider = disposables.add(
+					new DynamicAuthProvider(
+						new (class extends mock<IExtHostWindow>() {})(),
+						new (class extends mock<IExtHostUrlsService>() {})(),
+						new (class extends mock<IExtHostInitDataService>() {
+							override readonly environment = new (class extends mock<IExtHostInitDataService['environment']>() {
+								override readonly appName = 'Test';
+							})();
+						})(),
+						new (class extends mock<IExtHostProgress>() {})(),
+						loggerService,
+						proxy,
+						authorizationServer,
+						{ issuer: authorizationServer.toString(true), response_types_supported: ['code'], token_endpoint: 'https://issuer.example/token' },
+						undefined,
+						'original-client',
+						undefined,
+						disposables.add(new Emitter()),
+						[{ access_token: 'expired-token', token_type: 'Bearer', scope: 'read', refresh_token: 'refresh-token', expires_in: 1, created_at: 0 }],
+						undefined,
+						async () => {
+							refreshRequests++;
+							return new Response(JSON.stringify({ error: 'invalid_client' }), { status: 400 });
+						}
+					)
+				);
 				registerProvider('context-provider', provider);
 
 				const session = await extHostAuthentication.getSession(extensionDescription, 'context-provider', ['read'], { silent });
 
-				assert.deepStrictEqual({ session, registrationPrompts, refreshRequests, clientId: provider.clientId }, {
-					session: undefined, registrationPrompts: 0, refreshRequests: 1, clientId: 'original-client'
-				});
+				assert.deepStrictEqual(
+					{ session, registrationPrompts, refreshRequests, clientId: provider.clientId },
+					{
+						session: undefined,
+						registrationPrompts: 0,
+						refreshRequests: 1,
+						clientId: 'original-client'
+					}
+				);
 			});
 		}
 	});
 
 	test('createIfNone - true', async () => {
 		const scopes = ['foo'];
-		const session = await extHostAuthentication.getSession(
-			extensionDescription,
-			'test',
-			scopes,
-			{
-				createIfNone: true
-			});
+		const session = await extHostAuthentication.getSession(extensionDescription, 'test', scopes, {
+			createIfNone: true
+		});
 		assert.strictEqual(session?.id, '1');
 		assert.strictEqual(session?.scopes[0], 'foo');
 	});
 
 	test('createIfNone - false', async () => {
 		const scopes = ['foo'];
-		const nosession = await extHostAuthentication.getSession(
-			extensionDescription,
-			'test',
-			scopes,
-			{});
+		const nosession = await extHostAuthentication.getSession(extensionDescription, 'test', scopes, {});
 		assert.strictEqual(nosession, undefined);
 
 		// Now create the session
-		const session = await extHostAuthentication.getSession(
-			extensionDescription,
-			'test',
-			scopes,
-			{
-				createIfNone: true
-			});
+		const session = await extHostAuthentication.getSession(extensionDescription, 'test', scopes, {
+			createIfNone: true
+		});
 
 		assert.strictEqual(session?.id, '1');
 		assert.strictEqual(session?.scopes[0], 'foo');
 
-		const session2 = await extHostAuthentication.getSession(
-			extensionDescription,
-			'test',
-			scopes,
-			{});
+		const session2 = await extHostAuthentication.getSession(extensionDescription, 'test', scopes, {});
 
 		assert.strictEqual(session2?.id, session.id);
 		assert.strictEqual(session2?.scopes[0], session.scopes[0]);
@@ -1052,34 +1207,22 @@ suite('ExtHostAuthentication', () => {
 	// should behave the same as createIfNone: false
 	test('silent - true', async () => {
 		const scopes = ['foo'];
-		const nosession = await extHostAuthentication.getSession(
-			extensionDescription,
-			'test',
-			scopes,
-			{
-				silent: true
-			});
+		const nosession = await extHostAuthentication.getSession(extensionDescription, 'test', scopes, {
+			silent: true
+		});
 		assert.strictEqual(nosession, undefined);
 
 		// Now create the session
-		const session = await extHostAuthentication.getSession(
-			extensionDescription,
-			'test',
-			scopes,
-			{
-				createIfNone: true
-			});
+		const session = await extHostAuthentication.getSession(extensionDescription, 'test', scopes, {
+			createIfNone: true
+		});
 
 		assert.strictEqual(session?.id, '1');
 		assert.strictEqual(session?.scopes[0], 'foo');
 
-		const session2 = await extHostAuthentication.getSession(
-			extensionDescription,
-			'test',
-			scopes,
-			{
-				silent: true
-			});
+		const session2 = await extHostAuthentication.getSession(extensionDescription, 'test', scopes, {
+			silent: true
+		});
 
 		assert.strictEqual(session.id, session2?.id);
 		assert.strictEqual(session.scopes[0], session2?.scopes[0]);
@@ -1087,22 +1230,14 @@ suite('ExtHostAuthentication', () => {
 
 	test('forceNewSession - true - existing session', async () => {
 		const scopes = ['foo'];
-		const session1 = await extHostAuthentication.getSession(
-			extensionDescription,
-			'test',
-			scopes,
-			{
-				createIfNone: true
-			});
+		const session1 = await extHostAuthentication.getSession(extensionDescription, 'test', scopes, {
+			createIfNone: true
+		});
 
 		// Now create the session
-		const session2 = await extHostAuthentication.getSession(
-			extensionDescription,
-			'test',
-			scopes,
-			{
-				forceNewSession: true
-			});
+		const session2 = await extHostAuthentication.getSession(extensionDescription, 'test', scopes, {
+			forceNewSession: true
+		});
 
 		assert.strictEqual(session2?.id, '2');
 		assert.strictEqual(session2?.scopes[0], 'foo');
@@ -1112,35 +1247,23 @@ suite('ExtHostAuthentication', () => {
 	// Should behave like createIfNone: true
 	test('forceNewSession - true - no existing session', async () => {
 		const scopes = ['foo'];
-		const session = await extHostAuthentication.getSession(
-			extensionDescription,
-			'test',
-			scopes,
-			{
-				forceNewSession: true
-			});
+		const session = await extHostAuthentication.getSession(extensionDescription, 'test', scopes, {
+			forceNewSession: true
+		});
 		assert.strictEqual(session?.id, '1');
 		assert.strictEqual(session?.scopes[0], 'foo');
 	});
 
 	test('forceNewSession - detail', async () => {
 		const scopes = ['foo'];
-		const session1 = await extHostAuthentication.getSession(
-			extensionDescription,
-			'test',
-			scopes,
-			{
-				createIfNone: true
-			});
+		const session1 = await extHostAuthentication.getSession(extensionDescription, 'test', scopes, {
+			createIfNone: true
+		});
 
 		// Now create the session
-		const session2 = await extHostAuthentication.getSession(
-			extensionDescription,
-			'test',
-			scopes,
-			{
-				forceNewSession: { detail: 'bar' }
-			});
+		const session2 = await extHostAuthentication.getSession(extensionDescription, 'test', scopes, {
+			forceNewSession: { detail: 'bar' }
+		});
 
 		assert.strictEqual(session2?.id, '2');
 		assert.strictEqual(session2?.scopes[0], 'foo');
@@ -1152,36 +1275,24 @@ suite('ExtHostAuthentication', () => {
 	test('clearSessionPreference - true', async () => {
 		const scopes = ['foo'];
 		// Now create the session
-		const session = await extHostAuthentication.getSession(
-			extensionDescription,
-			'test-multiple',
-			scopes,
-			{
-				createIfNone: true
-			});
+		const session = await extHostAuthentication.getSession(extensionDescription, 'test-multiple', scopes, {
+			createIfNone: true
+		});
 
 		assert.strictEqual(session?.id, '1');
 		assert.strictEqual(session?.scopes[0], scopes[0]);
 
 		const scopes2 = ['bar'];
-		const session2 = await extHostAuthentication.getSession(
-			extensionDescription,
-			'test-multiple',
-			scopes2,
-			{
-				createIfNone: true
-			});
+		const session2 = await extHostAuthentication.getSession(extensionDescription, 'test-multiple', scopes2, {
+			createIfNone: true
+		});
 		assert.strictEqual(session2?.id, '2');
 		assert.strictEqual(session2?.scopes[0], scopes2[0]);
 
-		const session3 = await extHostAuthentication.getSession(
-			extensionDescription,
-			'test-multiple',
-			['return multiple'],
-			{
-				clearSessionPreference: true,
-				createIfNone: true
-			});
+		const session3 = await extHostAuthentication.getSession(extensionDescription, 'test-multiple', ['return multiple'], {
+			clearSessionPreference: true,
+			createIfNone: true
+		});
 
 		// clearing session preference causes us to get the first session
 		// because it would normally show a quick pick for the user to choose
@@ -1193,42 +1304,26 @@ suite('ExtHostAuthentication', () => {
 	test('silently getting session should return a session (if any) regardless of preference - fixes #137819', async () => {
 		const scopes = ['foo'];
 		// Now create the session
-		const session = await extHostAuthentication.getSession(
-			extensionDescription,
-			'test-multiple',
-			scopes,
-			{
-				createIfNone: true
-			});
+		const session = await extHostAuthentication.getSession(extensionDescription, 'test-multiple', scopes, {
+			createIfNone: true
+		});
 
 		assert.strictEqual(session?.id, '1');
 		assert.strictEqual(session?.scopes[0], scopes[0]);
 
 		const scopes2 = ['bar'];
-		const session2 = await extHostAuthentication.getSession(
-			extensionDescription,
-			'test-multiple',
-			scopes2,
-			{
-				createIfNone: true
-			});
+		const session2 = await extHostAuthentication.getSession(extensionDescription, 'test-multiple', scopes2, {
+			createIfNone: true
+		});
 		assert.strictEqual(session2?.id, '2');
 		assert.strictEqual(session2?.scopes[0], scopes2[0]);
 
-		const shouldBeSession1 = await extHostAuthentication.getSession(
-			extensionDescription,
-			'test-multiple',
-			scopes,
-			{});
+		const shouldBeSession1 = await extHostAuthentication.getSession(extensionDescription, 'test-multiple', scopes, {});
 		assert.strictEqual(shouldBeSession1?.id, session.id);
 		assert.strictEqual(shouldBeSession1?.scopes[0], session.scopes[0]);
 		assert.strictEqual(shouldBeSession1?.accessToken, session.accessToken);
 
-		const shouldBeSession2 = await extHostAuthentication.getSession(
-			extensionDescription,
-			'test-multiple',
-			scopes2,
-			{});
+		const shouldBeSession2 = await extHostAuthentication.getSession(extensionDescription, 'test-multiple', scopes2, {});
 		assert.strictEqual(shouldBeSession2?.id, session2.id);
 		assert.strictEqual(shouldBeSession2?.scopes[0], session2.scopes[0]);
 		assert.strictEqual(shouldBeSession2?.accessToken, session2.accessToken);
@@ -1240,11 +1335,8 @@ suite('ExtHostAuthentication', () => {
 
 	test('createIfNone and forceNewSession', async () => {
 		await assert.rejects(
-			() => extHostAuthentication.getSession(
-				extensionDescription,
-				'test',
-				['foo'],
-				{
+			() =>
+				extHostAuthentication.getSession(extensionDescription, 'test', ['foo'], {
 					createIfNone: true,
 					forceNewSession: true
 				}),
@@ -1254,11 +1346,8 @@ suite('ExtHostAuthentication', () => {
 
 	test('forceNewSession and silent', async () => {
 		await assert.rejects(
-			() => extHostAuthentication.getSession(
-				extensionDescription,
-				'test',
-				['foo'],
-				{
+			() =>
+				extHostAuthentication.getSession(extensionDescription, 'test', ['foo'], {
 					forceNewSession: true,
 					silent: true
 				}),
@@ -1268,11 +1357,8 @@ suite('ExtHostAuthentication', () => {
 
 	test('createIfNone and silent', async () => {
 		await assert.rejects(
-			() => extHostAuthentication.getSession(
-				extensionDescription,
-				'test',
-				['foo'],
-				{
+			() =>
+				extHostAuthentication.getSession(extensionDescription, 'test', ['foo'], {
 					createIfNone: true,
 					silent: true
 				}),
@@ -1281,80 +1367,48 @@ suite('ExtHostAuthentication', () => {
 	});
 
 	test('Can get multiple sessions (with different scopes) in one extension', async () => {
-		let session: AuthenticationSession | undefined = await extHostAuthentication.getSession(
-			extensionDescription,
-			'test-multiple',
-			['foo'],
-			{
-				createIfNone: true
-			});
-		session = await extHostAuthentication.getSession(
-			extensionDescription,
-			'test-multiple',
-			['bar'],
-			{
-				createIfNone: true
-			});
+		let session: AuthenticationSession | undefined = await extHostAuthentication.getSession(extensionDescription, 'test-multiple', ['foo'], {
+			createIfNone: true
+		});
+		session = await extHostAuthentication.getSession(extensionDescription, 'test-multiple', ['bar'], {
+			createIfNone: true
+		});
 		assert.strictEqual(session?.id, '2');
 		assert.strictEqual(session?.scopes[0], 'bar');
 
-		session = await extHostAuthentication.getSession(
-			extensionDescription,
-			'test-multiple',
-			['foo'],
-			{
-				createIfNone: false
-			});
+		session = await extHostAuthentication.getSession(extensionDescription, 'test-multiple', ['foo'], {
+			createIfNone: false
+		});
 		assert.strictEqual(session?.id, '1');
 		assert.strictEqual(session?.scopes[0], 'foo');
 	});
 
 	test('Can get multiple sessions (from different providers) in one extension', async () => {
-		let session: AuthenticationSession | undefined = await extHostAuthentication.getSession(
-			extensionDescription,
-			'test-multiple',
-			['foo'],
-			{
-				createIfNone: true
-			});
-		session = await extHostAuthentication.getSession(
-			extensionDescription,
-			'test',
-			['foo'],
-			{
-				createIfNone: true
-			});
+		let session: AuthenticationSession | undefined = await extHostAuthentication.getSession(extensionDescription, 'test-multiple', ['foo'], {
+			createIfNone: true
+		});
+		session = await extHostAuthentication.getSession(extensionDescription, 'test', ['foo'], {
+			createIfNone: true
+		});
 		assert.strictEqual(session?.id, '1');
 		assert.strictEqual(session?.scopes[0], 'foo');
 		assert.strictEqual(session?.account.label, 'test');
 
-		const session2 = await extHostAuthentication.getSession(
-			extensionDescription,
-			'test-multiple',
-			['foo'],
-			{
-				createIfNone: false
-			});
+		const session2 = await extHostAuthentication.getSession(extensionDescription, 'test-multiple', ['foo'], {
+			createIfNone: false
+		});
 		assert.strictEqual(session2?.id, '1');
 		assert.strictEqual(session2?.scopes[0], 'foo');
 		assert.strictEqual(session2?.account.label, 'test-multiple');
 	});
 
 	test('Can get multiple sessions (from different providers) in one extension at the same time', async () => {
-		const sessionP: Promise<AuthenticationSession | undefined> = extHostAuthentication.getSession(
-			extensionDescription,
-			'test',
-			['foo'],
-			{
-				createIfNone: true
-			});
-		const session2P: Promise<AuthenticationSession | undefined> = extHostAuthentication.getSession(
-			extensionDescription,
-			'test-multiple',
-			['foo'],
-			{
-				createIfNone: true
-			});
+		const sessionP: Promise<AuthenticationSession | undefined> = extHostAuthentication.getSession(extensionDescription, 'test', ['foo'], {
+			createIfNone: true
+		});
+		const session2P: Promise<AuthenticationSession | undefined> = extHostAuthentication.getSession(extensionDescription, 'test-multiple', ['foo'], {
+			createIfNone: true
+		});
 		const session = await sessionP;
 		assert.strictEqual(session?.id, '1');
 		assert.strictEqual(session?.scopes[0], 'foo');
@@ -1365,7 +1419,6 @@ suite('ExtHostAuthentication', () => {
 		assert.strictEqual(session2?.scopes[0], 'foo');
 		assert.strictEqual(session2?.account.label, 'test-multiple');
 	});
-
 
 	//#endregion
 
@@ -1379,7 +1432,7 @@ suite('ExtHostAuthentication', () => {
 		const originalCreateSession = provider.createSession.bind(provider);
 		const originalGetSessions = provider.getSessions.bind(provider);
 
-		provider.createSession = async (scopes) => {
+		provider.createSession = async scopes => {
 			operationOrder.push(`create-start-${scopes[0]}`);
 			await new Promise(resolve => setTimeout(resolve, 20)); // Simulate async work
 			const result = await originalCreateSession(scopes);
@@ -1387,7 +1440,7 @@ suite('ExtHostAuthentication', () => {
 			return result;
 		};
 
-		provider.getSessions = async (scopes) => {
+		provider.getSessions = async scopes => {
 			const scopeKey = scopes ? scopes[0] : 'all';
 			operationOrder.push(`get-start-${scopeKey}`);
 			await new Promise(resolve => setTimeout(resolve, 10)); // Simulate async work
@@ -1440,10 +1493,12 @@ suite('ExtHostAuthentication', () => {
 				const op1EndsBeforeOp2Starts = op1.end < op2.start;
 				const op2EndsBeforeOp1Starts = op2.end < op1.start;
 
-				assert.ok(op1EndsBeforeOp2Starts || op2EndsBeforeOp1Starts,
+				assert.ok(
+					op1EndsBeforeOp2Starts || op2EndsBeforeOp1Starts,
 					`Operations ${op1.operation} and ${op2.operation} should not overlap. ` +
-					`Op1: ${op1.start}-${op1.end}, Op2: ${op2.start}-${op2.end}. ` +
-					`Order: [${operationOrder.join(', ')}]`);
+						`Op1: ${op1.start}-${op1.end}, Op2: ${op2.start}-${op2.end}. ` +
+						`Order: [${operationOrder.join(', ')}]`
+				);
 			}
 		}
 
@@ -1478,10 +1533,7 @@ suite('ExtHostAuthentication', () => {
 		await assert.rejects(getSession, expectedError);
 
 		const session = await getSession();
-		assert.deepStrictEqual(
-			{ lookupAttempts, accessToken: session.accessToken },
-			{ lookupAttempts: 2, accessToken: expectedSession.accessToken }
-		);
+		assert.deepStrictEqual({ lookupAttempts, accessToken: session.accessToken }, { lookupAttempts: 2, accessToken: expectedSession.accessToken });
 	});
 
 	test('provider registration and immediate disposal race condition', async () => {
@@ -1505,16 +1557,26 @@ suite('ExtHostAuthentication', () => {
 				id: 'initial',
 				account: { id: 'account', label: 'Account' },
 				accessToken: 'fake-token',
-				scopes: ['scope'],
+				scopes: ['scope']
 			};
 			let reads = 0;
 			const provider: AuthenticationProvider = {
 				onDidChangeSessions: changes.event,
-				getSessions: async () => { reads++; return [session]; },
+				getSessions: async () => {
+					reads++;
+					return [session];
+				},
 				createSession: async () => session,
-				removeSession: async () => { }
+				removeSession: async () => {}
 			};
-			return { changes, provider, session, get reads() { return reads; } };
+			return {
+				changes,
+				provider,
+				session,
+				get reads() {
+					return reads;
+				}
+			};
 		}
 
 		test('delivers immediate initial events without requiring a session read', async () => {
@@ -1522,20 +1584,25 @@ suite('ExtHostAuthentication', () => {
 			const { changes, provider, session } = state;
 			const received: AuthenticationProviderAuthenticationSessionsChangeEvent[] = [];
 			const notified = new DeferredPromise<void>();
-			disposables.add(mainInstantiationService.get(IAuthenticationService).onDidChangeSessions(event => {
-				if (event.providerId === 'early-events') {
-					received.push(event.event);
-					notified.complete();
-				}
-			}));
+			disposables.add(
+				mainInstantiationService.get(IAuthenticationService).onDidChangeSessions(event => {
+					if (event.providerId === 'early-events') {
+						received.push(event.event);
+						notified.complete();
+					}
+				})
+			);
 			disposables.add(extHostAuthentication.registerAuthenticationProvider('early-events', 'Early Events', provider));
 			const event = { added: [session], removed: [], changed: [] };
 			changes.fire(event);
 			await notified.p;
-			assert.deepStrictEqual({ received, reads: state.reads }, {
-				received: [{ ...event, added: [{ ...session, account: { ...session.account, icon: undefined }, authorizationServer: undefined }] }],
-				reads: 0
-			});
+			assert.deepStrictEqual(
+				{ received, reads: state.reads },
+				{
+					received: [{ ...event, added: [{ ...session, account: { ...session.account, icon: undefined }, authorizationServer: undefined }] }],
+					reads: 0
+				}
+			);
 		});
 
 		test('waits for registration acknowledgment before forwarding buffered events', async () => {
@@ -1543,16 +1610,19 @@ suite('ExtHostAuthentication', () => {
 			const started = new DeferredPromise<void>();
 			const registered = new DeferredPromise<void>();
 			const received: AuthenticationProviderAuthenticationSessionsChangeEvent[] = [];
-			rpcProtocol.set(MainContext.MainThreadAuthentication, new class extends mock<MainThreadAuthenticationShape>() {
-				override async $registerAuthenticationProvider(): Promise<void> {
-					started.complete();
-					await registered.p;
-				}
-				override async $sendDidChangeSessions(_id: string, event: AuthenticationProviderAuthenticationSessionsChangeEvent): Promise<void> {
-					received.push(event);
-				}
-				override async $unregisterAuthenticationProvider(): Promise<void> { }
-			}());
+			rpcProtocol.set(
+				MainContext.MainThreadAuthentication,
+				new (class extends mock<MainThreadAuthenticationShape>() {
+					override async $registerAuthenticationProvider(): Promise<void> {
+						started.complete();
+						await registered.p;
+					}
+					override async $sendDidChangeSessions(_id: string, event: AuthenticationProviderAuthenticationSessionsChangeEvent): Promise<void> {
+						received.push(event);
+					}
+					override async $unregisterAuthenticationProvider(): Promise<void> {}
+				})()
+			);
 			const { changes, provider, session } = createProvider();
 			disposables.add(extHostAuthentication.registerAuthenticationProvider('pending-events', 'Pending Events', provider));
 			const added = { added: [session], removed: [], changed: [] };
@@ -1570,14 +1640,21 @@ suite('ExtHostAuthentication', () => {
 			await rpcProtocol.sync();
 			const operations: string[] = [];
 			const unregistered = new DeferredPromise<void>();
-			rpcProtocol.set(MainContext.MainThreadAuthentication, new class extends mock<MainThreadAuthenticationShape>() {
-				override async $registerAuthenticationProvider(): Promise<void> { operations.push('register'); }
-				override async $sendDidChangeSessions(): Promise<void> { operations.push('event'); }
-				override async $unregisterAuthenticationProvider(): Promise<void> {
-					operations.push('unregister');
-					unregistered.complete();
-				}
-			}());
+			rpcProtocol.set(
+				MainContext.MainThreadAuthentication,
+				new (class extends mock<MainThreadAuthenticationShape>() {
+					override async $registerAuthenticationProvider(): Promise<void> {
+						operations.push('register');
+					}
+					override async $sendDidChangeSessions(): Promise<void> {
+						operations.push('event');
+					}
+					override async $unregisterAuthenticationProvider(): Promise<void> {
+						operations.push('unregister');
+						unregistered.complete();
+					}
+				})()
+			);
 			const { changes, provider, session } = createProvider();
 			const registration = disposables.add(extHostAuthentication.registerAuthenticationProvider('disposed-events', 'Disposed Events', provider));
 			changes.fire({ added: [session], removed: [], changed: [] });
@@ -1593,18 +1670,21 @@ suite('ExtHostAuthentication', () => {
 			let attempts = 0;
 			const received: AuthenticationProviderAuthenticationSessionsChangeEvent[] = [];
 			const notified = new DeferredPromise<void>();
-			rpcProtocol.set(MainContext.MainThreadAuthentication, new class extends mock<MainThreadAuthenticationShape>() {
-				override async $registerAuthenticationProvider(): Promise<void> {
-					if (++attempts === 1) {
-						throw new Error('Registration failed');
+			rpcProtocol.set(
+				MainContext.MainThreadAuthentication,
+				new (class extends mock<MainThreadAuthenticationShape>() {
+					override async $registerAuthenticationProvider(): Promise<void> {
+						if (++attempts === 1) {
+							throw new Error('Registration failed');
+						}
 					}
-				}
-				override async $sendDidChangeSessions(_id: string, event: AuthenticationProviderAuthenticationSessionsChangeEvent): Promise<void> {
-					received.push(event);
-					notified.complete();
-				}
-				override async $unregisterAuthenticationProvider(): Promise<void> { }
-			}());
+					override async $sendDidChangeSessions(_id: string, event: AuthenticationProviderAuthenticationSessionsChangeEvent): Promise<void> {
+						received.push(event);
+						notified.complete();
+					}
+					override async $unregisterAuthenticationProvider(): Promise<void> {}
+				})()
+			);
 			const first = createProvider();
 			disposables.add(extHostAuthentication.registerAuthenticationProvider('retry-registration', 'Retry', first.provider));
 			first.changes.fire({ added: [first.session], removed: [], changed: [] });
@@ -1614,7 +1694,10 @@ suite('ExtHostAuthentication', () => {
 			const event = { added: [second.session], removed: [], changed: [] };
 			second.changes.fire(event);
 			await notified.p;
-			assert.deepStrictEqual({ attempts, received, firstListening: first.changes.hasListeners() }, { attempts: 2, received: [event], firstListening: false });
+			assert.deepStrictEqual(
+				{ attempts, received, firstListening: first.changes.hasListeners() },
+				{ attempts: 2, received: [event], firstListening: false }
+			);
 		});
 
 		test('retains replacement events while the preceding registration is pending', async () => {
@@ -1624,21 +1707,24 @@ suite('ExtHostAuthentication', () => {
 			const notified = new DeferredPromise<void>();
 			let registrations = 0;
 			const received: string[] = [];
-			rpcProtocol.set(MainContext.MainThreadAuthentication, new class extends mock<MainThreadAuthenticationShape>() {
-				override async $registerAuthenticationProvider(): Promise<void> {
-					if (++registrations === 1) {
-						started.complete();
-						await registered.p;
+			rpcProtocol.set(
+				MainContext.MainThreadAuthentication,
+				new (class extends mock<MainThreadAuthenticationShape>() {
+					override async $registerAuthenticationProvider(): Promise<void> {
+						if (++registrations === 1) {
+							started.complete();
+							await registered.p;
+						}
 					}
-				}
-				override async $sendDidChangeSessions(_id: string, event: AuthenticationProviderAuthenticationSessionsChangeEvent): Promise<void> {
-					received.push(...(event.added ?? []).map(session => session.id));
-					if (received.length === 2) {
-						notified.complete();
+					override async $sendDidChangeSessions(_id: string, event: AuthenticationProviderAuthenticationSessionsChangeEvent): Promise<void> {
+						received.push(...(event.added ?? []).map(session => session.id));
+						if (received.length === 2) {
+							notified.complete();
+						}
 					}
-				}
-				override async $unregisterAuthenticationProvider(): Promise<void> { }
-			}());
+					override async $unregisterAuthenticationProvider(): Promise<void> {}
+				})()
+			);
 			const first = createProvider();
 			const registration = disposables.add(extHostAuthentication.registerAuthenticationProvider('replaced-registration', 'First', first.provider));
 			first.changes.fire({ added: [{ ...first.session, id: 'first' }], removed: [], changed: [] });
@@ -1649,9 +1735,14 @@ suite('ExtHostAuthentication', () => {
 			second.changes.fire({ added: [{ ...second.session, id: 'second' }], removed: [], changed: [] });
 			registered.complete();
 			await notified.p;
-			assert.deepStrictEqual({ registrations, received, firstListening: first.changes.hasListeners() }, {
-				registrations: 2, received: ['first', 'second'], firstListening: false
-			});
+			assert.deepStrictEqual(
+				{ registrations, received, firstListening: first.changes.hasListeners() },
+				{
+					registrations: 2,
+					received: ['first', 'second'],
+					firstListening: false
+				}
+			);
 		});
 
 		test('disposing an ignored duplicate does not unregister the original provider', async () => {
@@ -1662,11 +1753,14 @@ suite('ExtHostAuthentication', () => {
 			await rpcProtocol.sync();
 			ignored.dispose();
 			await extHostAuthentication.$getSessions('duplicate-registration', undefined, {});
-			assert.deepStrictEqual({
-				originalListening: first.changes.hasListeners(),
-				duplicateListening: duplicate.changes.hasListeners(),
-				label: mainInstantiationService.get(IAuthenticationService).getProvider('duplicate-registration').label
-			}, { originalListening: true, duplicateListening: false, label: 'Original' });
+			assert.deepStrictEqual(
+				{
+					originalListening: first.changes.hasListeners(),
+					duplicateListening: duplicate.changes.hasListeners(),
+					label: mainInstantiationService.get(IAuthenticationService).getProvider('duplicate-registration').label
+				},
+				{ originalListening: true, duplicateListening: false, label: 'Original' }
+			);
 		});
 	});
 
@@ -1708,7 +1802,7 @@ suite('ExtHostAuthentication', () => {
 		const originalCreate1 = provider1.createSession.bind(provider1);
 		const originalCreate2 = provider2.createSession.bind(provider2);
 
-		provider1.createSession = async (scopes) => {
+		provider1.createSession = async scopes => {
 			provider1Started = true;
 			await new Promise(resolve => setTimeout(resolve, 20));
 			const result = await originalCreate1(scopes);
@@ -1716,7 +1810,7 @@ suite('ExtHostAuthentication', () => {
 			return result;
 		};
 
-		provider2.createSession = async (scopes) => {
+		provider2.createSession = async scopes => {
 			provider2Started = true;
 			// Provider 2 should start before provider 1 finishes (concurrent execution)
 			if (provider1Started && !provider1Finished) {

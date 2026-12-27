@@ -98,7 +98,9 @@ export interface IAuthenticationMcpAccessService {
 export class AuthenticationMcpAccessService extends Disposable implements IAuthenticationMcpAccessService {
 	_serviceBrand: undefined;
 
-	private _onDidChangeMcpSessionAccess: Emitter<{ providerId: string; accountName: string }> = this._register(new Emitter<{ providerId: string; accountName: string }>());
+	private _onDidChangeMcpSessionAccess: Emitter<{ providerId: string; accountName: string }> = this._register(
+		new Emitter<{ providerId: string; accountName: string }>()
+	);
 	readonly onDidChangeMcpSessionAccess: Event<{ providerId: string; accountName: string }> = this._onDidChangeMcpSessionAccess.event;
 
 	constructor(
@@ -137,9 +139,7 @@ export class AuthenticationMcpAccessService extends Disposable implements IAuthe
 			return undefined;
 		}
 		// This property didn't exist on this data previously, inclusion in the list at all indicates allowance
-		return mcpServerData.allowed !== undefined
-			? mcpServerData.allowed
-			: true;
+		return mcpServerData.allowed !== undefined ? mcpServerData.allowed : true;
 	}
 
 	readAllowedMcpServers(providerId: string, accountName: string): AllowedMcpServer[] {
@@ -149,7 +149,7 @@ export class AuthenticationMcpAccessService extends Disposable implements IAuthe
 			if (trustedMCPServerSrc) {
 				trustedMCPServers = JSON.parse(trustedMCPServerSrc);
 			}
-		} catch (err) { }
+		} catch (err) {}
 
 		// Add trusted MCP servers from product.json if they're not already in the list
 		const trustedMcpServerAuthAccess = this._productService.trustedMcpAuthAccess;
@@ -157,9 +157,9 @@ export class AuthenticationMcpAccessService extends Disposable implements IAuthe
 			// Case 1: trustedMcpServerAuthAccess is an array
 			Array.isArray(trustedMcpServerAuthAccess)
 				? trustedMcpServerAuthAccess
-				// Case 2: trustedMcpServerAuthAccess is an object
-				: typeof trustedMcpServerAuthAccess === 'object'
-					? trustedMcpServerAuthAccess[providerId] ?? []
+				: // Case 2: trustedMcpServerAuthAccess is an object
+					typeof trustedMcpServerAuthAccess === 'object'
+					? (trustedMcpServerAuthAccess[providerId] ?? [])
 					: [];
 
 		for (const mcpServerId of trustedMcpServerIds) {

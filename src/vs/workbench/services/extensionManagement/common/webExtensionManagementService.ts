@@ -3,15 +3,39 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { ExtensionIdentifier, ExtensionType, IExtension, IExtensionIdentifier, IExtensionManifest, TargetPlatform } from '../../../../platform/extensions/common/extensions.js';
-import { ILocalExtension, IGalleryExtension, InstallOperation, IExtensionGalleryService, Metadata, InstallOptions, IProductVersion, IAllowedExtensionsService } from '../../../../platform/extensionManagement/common/extensionManagement.js';
+import {
+	ExtensionIdentifier,
+	ExtensionType,
+	IExtension,
+	IExtensionIdentifier,
+	IExtensionManifest,
+	TargetPlatform
+} from '../../../../platform/extensions/common/extensions.js';
+import {
+	ILocalExtension,
+	IGalleryExtension,
+	InstallOperation,
+	IExtensionGalleryService,
+	Metadata,
+	InstallOptions,
+	IProductVersion,
+	IAllowedExtensionsService
+} from '../../../../platform/extensionManagement/common/extensionManagement.js';
 import { URI } from '../../../../base/common/uri.js';
 import { Emitter, Event } from '../../../../base/common/event.js';
 import { areSameExtensions, getGalleryExtensionId } from '../../../../platform/extensionManagement/common/extensionManagementUtil.js';
 import { IProfileAwareExtensionManagementService, IScannedExtension, IWebExtensionsScannerService } from './extensionManagement.js';
 import { ILogService } from '../../../../platform/log/common/log.js';
 import { CancellationToken } from '../../../../base/common/cancellation.js';
-import { AbstractExtensionManagementService, AbstractExtensionTask, IInstallExtensionTask, InstallExtensionTaskOptions, IUninstallExtensionTask, toExtensionManagementError, UninstallExtensionTaskOptions } from '../../../../platform/extensionManagement/common/abstractExtensionManagementService.js';
+import {
+	AbstractExtensionManagementService,
+	AbstractExtensionTask,
+	IInstallExtensionTask,
+	InstallExtensionTaskOptions,
+	IUninstallExtensionTask,
+	toExtensionManagementError,
+	UninstallExtensionTaskOptions
+} from '../../../../platform/extensionManagement/common/abstractExtensionManagementService.js';
 import { ITelemetryService } from '../../../../platform/telemetry/common/telemetry.js';
 import { IExtensionManifestPropertiesService } from '../../extensions/common/extensionManifestPropertiesService.js';
 import { IProductService } from '../../../../platform/product/common/productService.js';
@@ -24,31 +48,48 @@ import { IUriIdentityService } from '../../../../platform/uriIdentity/common/uri
 import { DisposableStore } from '../../../../base/common/lifecycle.js';
 
 export class WebExtensionManagementService extends AbstractExtensionManagementService implements IProfileAwareExtensionManagementService {
-
 	declare readonly _serviceBrand: undefined;
 
 	private readonly disposables = this._register(new DisposableStore());
 
-	get onProfileAwareInstallExtension() { return super.onInstallExtension; }
-	override get onInstallExtension() { return Event.filter(this.onProfileAwareInstallExtension, e => this.filterEvent(e), this.disposables); }
+	get onProfileAwareInstallExtension() {
+		return super.onInstallExtension;
+	}
+	override get onInstallExtension() {
+		return Event.filter(this.onProfileAwareInstallExtension, e => this.filterEvent(e), this.disposables);
+	}
 
-	get onProfileAwareDidInstallExtensions() { return super.onDidInstallExtensions; }
+	get onProfileAwareDidInstallExtensions() {
+		return super.onDidInstallExtensions;
+	}
 	override get onDidInstallExtensions() {
 		return Event.filter(
 			Event.map(this.onProfileAwareDidInstallExtensions, results => results.filter(e => this.filterEvent(e)), this.disposables),
-			results => results.length > 0, this.disposables);
+			results => results.length > 0,
+			this.disposables
+		);
 	}
 
-	get onProfileAwareUninstallExtension() { return super.onUninstallExtension; }
-	override get onUninstallExtension() { return Event.filter(this.onProfileAwareUninstallExtension, e => this.filterEvent(e), this.disposables); }
+	get onProfileAwareUninstallExtension() {
+		return super.onUninstallExtension;
+	}
+	override get onUninstallExtension() {
+		return Event.filter(this.onProfileAwareUninstallExtension, e => this.filterEvent(e), this.disposables);
+	}
 
-	get onProfileAwareDidUninstallExtension() { return super.onDidUninstallExtension; }
-	override get onDidUninstallExtension() { return Event.filter(this.onProfileAwareDidUninstallExtension, e => this.filterEvent(e), this.disposables); }
+	get onProfileAwareDidUninstallExtension() {
+		return super.onDidUninstallExtension;
+	}
+	override get onDidUninstallExtension() {
+		return Event.filter(this.onProfileAwareDidUninstallExtension, e => this.filterEvent(e), this.disposables);
+	}
 
 	private readonly _onDidChangeProfile = this._register(new Emitter<{ readonly added: ILocalExtension[]; readonly removed: ILocalExtension[] }>());
 	readonly onDidChangeProfile = this._onDidChangeProfile.event;
 
-	get onProfileAwareDidUpdateExtensionMetadata() { return super.onDidUpdateExtensionMetadata; }
+	get onProfileAwareDidUpdateExtensionMetadata() {
+		return super.onDidUpdateExtensionMetadata;
+	}
 
 	constructor(
 		@IExtensionGalleryService extensionGalleryService: IExtensionGalleryService,
@@ -60,14 +101,16 @@ export class WebExtensionManagementService extends AbstractExtensionManagementSe
 		@IProductService productService: IProductService,
 		@IAllowedExtensionsService allowedExtensionsService: IAllowedExtensionsService,
 		@IUserDataProfilesService userDataProfilesService: IUserDataProfilesService,
-		@IUriIdentityService uriIdentityService: IUriIdentityService,
+		@IUriIdentityService uriIdentityService: IUriIdentityService
 	) {
 		super(extensionGalleryService, telemetryService, uriIdentityService, logService, productService, allowedExtensionsService, userDataProfilesService);
-		this._register(userDataProfileService.onDidChangeCurrentProfile(e => {
-			if (!this.uriIdentityService.extUri.isEqual(e.previous.extensionsResource, e.profile.extensionsResource)) {
-				e.join(this.whenProfileChanged(e));
-			}
-		}));
+		this._register(
+			userDataProfileService.onDidChangeCurrentProfile(e => {
+				if (!this.uriIdentityService.extUri.isEqual(e.previous.extensionsResource, e.profile.extensionsResource)) {
+					e.join(this.whenProfileChanged(e));
+				}
+			})
+		);
 	}
 
 	private filterEvent({ profileLocation, applicationScoped }: { profileLocation?: URI; applicationScoped?: boolean }): boolean {
@@ -93,7 +136,9 @@ export class WebExtensionManagementService extends AbstractExtensionManagementSe
 			extensions.push(...systemExtensions);
 		}
 		if (type === undefined || type === ExtensionType.User) {
-			const userExtensions = await this.webExtensionsScannerService.scanUserExtensions(profileLocation ?? this.userDataProfileService.currentProfile.extensionsResource);
+			const userExtensions = await this.webExtensionsScannerService.scanUserExtensions(
+				profileLocation ?? this.userDataProfileService.currentProfile.extensionsResource
+			);
 			extensions.push(...userExtensions);
 		}
 		return extensions.map(e => toLocalExtension(e));
@@ -123,7 +168,12 @@ export class WebExtensionManagementService extends AbstractExtensionManagementSe
 		// do nothing
 	}
 
-	protected async copyExtension(extension: ILocalExtension, fromProfileLocation: URI, toProfileLocation: URI, metadata: Partial<Metadata>): Promise<ILocalExtension> {
+	protected async copyExtension(
+		extension: ILocalExtension,
+		fromProfileLocation: URI,
+		toProfileLocation: URI,
+		metadata: Partial<Metadata>
+	): Promise<ILocalExtension> {
 		const target = await this.webExtensionsScannerService.scanExistingExtension(extension.location, extension.type, toProfileLocation);
 		const source = await this.webExtensionsScannerService.scanExistingExtension(extension.location, extension.type, fromProfileLocation);
 		metadata = { ...source?.metadata, ...metadata };
@@ -137,7 +187,12 @@ export class WebExtensionManagementService extends AbstractExtensionManagementSe
 		return toLocalExtension(scanned);
 	}
 
-	protected async moveExtension(extension: ILocalExtension, fromProfileLocation: URI, toProfileLocation: URI, metadata: Partial<Metadata>): Promise<ILocalExtension> {
+	protected async moveExtension(
+		extension: ILocalExtension,
+		fromProfileLocation: URI,
+		toProfileLocation: URI,
+		metadata: Partial<Metadata>
+	): Promise<ILocalExtension> {
 		const target = await this.webExtensionsScannerService.scanExistingExtension(extension.location, extension.type, toProfileLocation);
 		const source = await this.webExtensionsScannerService.scanExistingExtension(extension.location, extension.type, fromProfileLocation);
 		metadata = { ...source?.metadata, ...metadata };
@@ -163,16 +218,19 @@ export class WebExtensionManagementService extends AbstractExtensionManagementSe
 
 	async installExtensionsFromProfile(extensions: IExtensionIdentifier[], fromProfileLocation: URI, toProfileLocation: URI): Promise<ILocalExtension[]> {
 		const result: ILocalExtension[] = [];
-		const extensionsToInstall = (await this.webExtensionsScannerService.scanUserExtensions(fromProfileLocation))
-			.filter(e => extensions.some(id => areSameExtensions(id, e.identifier)));
+		const extensionsToInstall = (await this.webExtensionsScannerService.scanUserExtensions(fromProfileLocation)).filter(e =>
+			extensions.some(id => areSameExtensions(id, e.identifier))
+		);
 		if (extensionsToInstall.length) {
-			await Promise.allSettled(extensionsToInstall.map(async e => {
-				let local = await this.installFromLocation(e.location, toProfileLocation);
-				if (e.metadata) {
-					local = await this.updateMetadata(local, e.metadata, fromProfileLocation);
-				}
-				result.push(local);
-			}));
+			await Promise.allSettled(
+				extensionsToInstall.map(async e => {
+					let local = await this.installFromLocation(e.location, toProfileLocation);
+					if (e.metadata) {
+						local = await this.updateMetadata(local, e.metadata, fromProfileLocation);
+					}
+					result.push(local);
+				})
+			);
 		}
 		return result;
 	}
@@ -198,7 +256,12 @@ export class WebExtensionManagementService extends AbstractExtensionManagementSe
 		await this.webExtensionsScannerService.copyExtensions(fromProfileLocation, toProfileLocation, e => !e.metadata?.isApplicationScoped);
 	}
 
-	protected override async getCompatibleVersion(extension: IGalleryExtension, sameVersion: boolean, includePreRelease: boolean, productVersion: IProductVersion): Promise<IGalleryExtension | null> {
+	protected override async getCompatibleVersion(
+		extension: IGalleryExtension,
+		sameVersion: boolean,
+		includePreRelease: boolean,
+		productVersion: IProductVersion
+	): Promise<IGalleryExtension | null> {
 		const compatibleExtension = await super.getCompatibleVersion(extension, sameVersion, includePreRelease, productVersion);
 		if (compatibleExtension) {
 			return compatibleExtension;
@@ -218,7 +281,11 @@ export class WebExtensionManagementService extends AbstractExtensionManagementSe
 		return this.userDataProfileService.currentProfile.extensionsResource;
 	}
 
-	protected createInstallExtensionTask(manifest: IExtensionManifest, extension: URI | IGalleryExtension, options: InstallExtensionTaskOptions): IInstallExtensionTask {
+	protected createInstallExtensionTask(
+		manifest: IExtensionManifest,
+		extension: URI | IGalleryExtension,
+		options: InstallExtensionTaskOptions
+	): IInstallExtensionTask {
 		return new InstallExtensionTask(manifest, extension, options, this.webExtensionsScannerService, this.userDataProfilesService);
 	}
 
@@ -226,11 +293,17 @@ export class WebExtensionManagementService extends AbstractExtensionManagementSe
 		return new UninstallExtensionTask(extension, options, this.webExtensionsScannerService);
 	}
 
-	zip(extension: ILocalExtension): Promise<URI> { throw new Error('unsupported'); }
-	getManifest(vsix: URI): Promise<IExtensionManifest> { throw new Error('unsupported'); }
-	download(): Promise<URI> { throw new Error('unsupported'); }
+	zip(extension: ILocalExtension): Promise<URI> {
+		throw new Error('unsupported');
+	}
+	getManifest(vsix: URI): Promise<IExtensionManifest> {
+		throw new Error('unsupported');
+	}
+	download(): Promise<URI> {
+		throw new Error('unsupported');
+	}
 
-	async cleanUp(): Promise<void> { }
+	async cleanUp(): Promise<void> {}
 
 	private async whenProfileChanged(e: DidChangeUserDataProfileEvent): Promise<void> {
 		const previousProfileLocation = e.previous.extensionsResource;
@@ -240,7 +313,12 @@ export class WebExtensionManagementService extends AbstractExtensionManagementSe
 		}
 		const oldExtensions = await this.webExtensionsScannerService.scanUserExtensions(previousProfileLocation);
 		const newExtensions = await this.webExtensionsScannerService.scanUserExtensions(currentProfileLocation);
-		const { added, removed } = delta(oldExtensions, newExtensions, (a, b) => compare(`${ExtensionIdentifier.toKey(a.identifier.id)}@${a.manifest.version}`, `${ExtensionIdentifier.toKey(b.identifier.id)}@${b.manifest.version}`));
+		const { added, removed } = delta(oldExtensions, newExtensions, (a, b) =>
+			compare(
+				`${ExtensionIdentifier.toKey(a.identifier.id)}@${a.manifest.version}`,
+				`${ExtensionIdentifier.toKey(b.identifier.id)}@${b.manifest.version}`
+			)
+		);
 		this._onDidChangeProfile.fire({ added: added.map(e => toLocalExtension(e)), removed: removed.map(e => toLocalExtension(e)) });
 	}
 }
@@ -265,7 +343,7 @@ function toLocalExtension(extension: IExtension): ILocalExtension {
 		private: !!metadata.private,
 		isWorkspaceScoped: false,
 		source: metadata?.source ?? (extension.identifier.uuid ? 'gallery' : 'resource'),
-		size: metadata.size ?? 0,
+		size: metadata.size ?? 0
 	};
 }
 
@@ -276,22 +354,25 @@ function getMetadata(options?: InstallOptions, existingExtension?: IExtension): 
 }
 
 class InstallExtensionTask extends AbstractExtensionTask<ILocalExtension> implements IInstallExtensionTask {
-
 	readonly identifier: IExtensionIdentifier;
 	readonly source: URI | IGalleryExtension;
 
 	private _profileLocation: URI;
-	get profileLocation() { return this._profileLocation; }
+	get profileLocation() {
+		return this._profileLocation;
+	}
 
 	private _operation = InstallOperation.Install;
-	get operation() { return isUndefined(this.options.operation) ? this._operation : this.options.operation; }
+	get operation() {
+		return isUndefined(this.options.operation) ? this._operation : this.options.operation;
+	}
 
 	constructor(
 		readonly manifest: IExtensionManifest,
 		private readonly extension: URI | IGalleryExtension,
 		readonly options: InstallExtensionTaskOptions,
 		private readonly webExtensionsScannerService: IWebExtensionsScannerService,
-		private readonly userDataProfilesService: IUserDataProfilesService,
+		private readonly userDataProfilesService: IUserDataProfilesService
 	) {
 		super();
 		this._profileLocation = options.profileLocation;
@@ -327,18 +408,18 @@ class InstallExtensionTask extends AbstractExtensionTask<ILocalExtension> implem
 		metadata.pinned = this.options.installGivenVersion ? true : (this.options.pinned ?? metadata.pinned);
 
 		this._profileLocation = metadata.isApplicationScoped ? this.userDataProfilesService.defaultProfile.extensionsResource : this.options.profileLocation;
-		const scannedExtension = URI.isUri(this.extension) ? await this.webExtensionsScannerService.addExtension(this.extension, metadata, this.profileLocation)
+		const scannedExtension = URI.isUri(this.extension)
+			? await this.webExtensionsScannerService.addExtension(this.extension, metadata, this.profileLocation)
 			: await this.webExtensionsScannerService.addExtensionFromGallery(this.extension, metadata, this.profileLocation);
 		return toLocalExtension(scannedExtension);
 	}
 }
 
 class UninstallExtensionTask extends AbstractExtensionTask<void> implements IUninstallExtensionTask {
-
 	constructor(
 		readonly extension: ILocalExtension,
 		readonly options: UninstallExtensionTaskOptions,
-		private readonly webExtensionsScannerService: IWebExtensionsScannerService,
+		private readonly webExtensionsScannerService: IWebExtensionsScannerService
 	) {
 		super();
 	}

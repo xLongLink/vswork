@@ -36,17 +36,49 @@ import { Schemas } from '../../../../../base/common/network.js';
 import { ICustomizationPlugin, ICustomizationPluginOperations } from '../../common/customizationHarness/customizationPluginOperations.js';
 import { ICustomizationHarnessOperations } from '../../common/customizationHarness/customizationHarness.js';
 import { ICustomizationInventory } from '../../common/customizationHarness/customizationHarnessTypes.js';
-import { getMarketplacePluginName, ICustomizationMarketplace, ICustomizationMarketplaceOperations } from '../../common/customizationHarness/customizationMarketplaceOperations.js';
+import {
+	getMarketplacePluginName,
+	ICustomizationMarketplace,
+	ICustomizationMarketplaceOperations
+} from '../../common/customizationHarness/customizationMarketplaceOperations.js';
 import { customizationSearchMatchesAny } from '../../common/aiCustomizationSearch.js';
 import { OpenPluginFolderAction, OpenPluginReadmeAction, UninstallPluginAction } from '../agentPluginActions.js';
 import { getOrganizationManagedTooltip, OrganizationManagedTag, withOrganizationManagedAriaLabel } from './customizationOrganizationPolicy.js';
 import { getTeamProvidedPluginTooltip, isTeamProvidedVisible, TeamProvidedTag, withTeamProvidedPluginAriaLabel } from './customizationTeamProvenance.js';
-import { getHarnessPluginContentGroups, getHarnessPluginEnablementActions, getHarnessPluginOrganizationControl, getMarketplacePluginOrganizationControl, getMarketplacePluginRecommendationTooltip, getPluginInstallBlockedByOrganizationMessage, HarnessPluginContentGroup, IHarnessMarketplacePluginItem, IHarnessPluginDetailInput, installHarnessMarketplacePlugin, isInstalledFromMarketplacePlugin, PluginDetailInput, whenMarketplacesListed } from './customizationHarnessPlugins.js';
+import {
+	getHarnessPluginContentGroups,
+	getHarnessPluginEnablementActions,
+	getHarnessPluginOrganizationControl,
+	getMarketplacePluginOrganizationControl,
+	getMarketplacePluginRecommendationTooltip,
+	getPluginInstallBlockedByOrganizationMessage,
+	HarnessPluginContentGroup,
+	IHarnessMarketplacePluginItem,
+	IHarnessPluginDetailInput,
+	installHarnessMarketplacePlugin,
+	isInstalledFromMarketplacePlugin,
+	PluginDetailInput,
+	whenMarketplacesListed
+} from './customizationHarnessPlugins.js';
 import { formatDisplayName, truncateToFirstLine } from './aiCustomizationListWidget.js';
 import { MiddleEllipsisPathLabel } from './aiCustomizationListWidgetUtils.js';
 import { ILabelService } from '../../../../../platform/label/common/label.js';
-import { CustomizationGroupHeaderRenderer, getCustomizationGroupAriaLabel, ICustomizationGroupHeaderEntry, CUSTOMIZATION_GROUP_HEADER_HEIGHT, CUSTOMIZATION_GROUP_HEADER_HEIGHT_WITH_SEPARATOR } from './customizationGroupHeaderRenderer.js';
-import { getCustomizationDisabledLabel, ICustomizationHarnessService, isPluginCustomizationItem, isSyncedFromClientCustomizationItem, type ICustomizationItem, type ICustomizationItemAction, type ICustomizationPluginUpdateResult } from '../../common/customizationHarnessService.js';
+import {
+	CustomizationGroupHeaderRenderer,
+	getCustomizationGroupAriaLabel,
+	ICustomizationGroupHeaderEntry,
+	CUSTOMIZATION_GROUP_HEADER_HEIGHT,
+	CUSTOMIZATION_GROUP_HEADER_HEIGHT_WITH_SEPARATOR
+} from './customizationGroupHeaderRenderer.js';
+import {
+	getCustomizationDisabledLabel,
+	ICustomizationHarnessService,
+	isPluginCustomizationItem,
+	isSyncedFromClientCustomizationItem,
+	type ICustomizationItem,
+	type ICustomizationItemAction,
+	type ICustomizationPluginUpdateResult
+} from '../../common/customizationHarnessService.js';
 import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
 import { observableConfigValue } from '../../../../../platform/observable/common/platformObservableUtils.js';
 import { CustomizationMarketplaceConfiguration } from '../../../../../platform/customizationMarketplace/common/customizationMarketplaceSources.js';
@@ -61,11 +93,21 @@ import { AICustomizationScope, AICustomizationScopes, IAICustomizationWorkspaceS
 import { status } from '../../../../../base/browser/ui/aria/aria.js';
 import { focusFirstCustomizationTreeItem, setVirtualizedRowActionsTabbable, stopListRowActionKeyDownPropagation } from './customizationCardList.js';
 import { getCustomizationContributionSourceLabel } from './customizationContributionSource.js';
-import { asTreeRenderer, customizationTreeStyles, getCustomizationTreeContentHeight, ICustomizationTreeGroup, isCustomizationTreeEntryVisible } from './customizationTree.js';
+import {
+	asTreeRenderer,
+	customizationTreeStyles,
+	getCustomizationTreeContentHeight,
+	ICustomizationTreeGroup,
+	isCustomizationTreeEntryVisible
+} from './customizationTree.js';
 import { CustomizationToggle } from './customizationToggle.js';
 import { affectsCustomizationDiscoveryAvailability, isCustomizationDiscoveryAvailable } from './customizationMarketplaceConfiguration.js';
 import { IWorkspaceContextService } from '../../../../../platform/workspace/common/workspace.js';
-import { getAICustomizationWorkspaceGroupForResource, getAICustomizationWorkspaceGroups, isAICustomizationWorkspaceGroupKey } from './aiCustomizationWorkspaceGroups.js';
+import {
+	getAICustomizationWorkspaceGroupForResource,
+	getAICustomizationWorkspaceGroups,
+	isAICustomizationWorkspaceGroupKey
+} from './aiCustomizationWorkspaceGroups.js';
 import { MANAGE_PLUGIN_MARKETPLACES_COMMAND_ID } from '../actions/chatPluginActions.js';
 import { getDefaultHoverDelegate } from '../../../../../base/browser/ui/hover/hoverDelegateFactory.js';
 
@@ -74,11 +116,9 @@ const $ = DOM.$;
 const PLUGIN_ITEM_HEIGHT = 58;
 const PLUGIN_MARKETPLACE_ITEM_HEIGHT = 58;
 
-
 type PluginMarketplaceSnapshotState = 'uninitialized' | 'loading' | 'loaded' | 'failed';
 
 export class PluginMarketplaceSnapshotModel {
-
 	private _state: PluginMarketplaceSnapshotState = 'uninitialized';
 	private _items: readonly IHarnessMarketplacePluginItem[] = [];
 
@@ -132,12 +172,9 @@ export function isCurrentPluginMarketplaceRequest(
 	requestBrowseMode: boolean,
 	currentBrowseMode: boolean,
 	isActiveRequest: boolean,
-	isCancellationRequested: boolean,
+	isCancellationRequested: boolean
 ): boolean {
-	return isActiveRequest
-		&& !isCancellationRequested
-		&& requestQuery === currentQuery
-		&& requestBrowseMode === currentBrowseMode;
+	return isActiveRequest && !isCancellationRequested && requestQuery === currentQuery && requestBrowseMode === currentBrowseMode;
 }
 
 //#region Entry types
@@ -249,7 +286,7 @@ class PluginSearchHeaderRenderer implements IListRenderer<IPluginSearchHeaderEnt
 		templateData.container.classList.toggle('available-to-install', element.id === 'plugin-search-available');
 	}
 
-	disposeTemplate(): void { }
+	disposeTemplate(): void {}
 }
 
 //#endregion
@@ -279,8 +316,8 @@ export class PluginInstalledItemRenderer implements IListRenderer<IPluginInstall
 		private readonly _harnessService: ICustomizationHarnessService,
 		private readonly _hoverService: IHoverService,
 		private readonly _renderActions: (item: IHarnessPluginItem, container: HTMLElement, actions: HTMLElement, disposables: DisposableStore) => void,
-		private readonly _showSyncToggle = true,
-	) { }
+		private readonly _showSyncToggle = true
+	) {}
 
 	renderTemplate(container: HTMLElement): IPluginInstalledItemTemplateData {
 		container.classList.add('plugin-list-item', 'plugin-installed-item');
@@ -298,7 +335,19 @@ export class PluginInstalledItemRenderer implements IListRenderer<IPluginInstall
 		templateDisposables.add(stopListRowActionKeyDownPropagation(syncToggleContainer));
 		templateDisposables.add(stopListRowActionKeyDownPropagation(actions));
 
-		const template = { container, syncToggleContainer, name, managedTag, teamTag, location, metadata, actions, templateDisposables, disposables: new DisposableStore(), currentItemId: undefined };
+		const template = {
+			container,
+			syncToggleContainer,
+			name,
+			managedTag,
+			teamTag,
+			location,
+			metadata,
+			actions,
+			templateDisposables,
+			disposables: new DisposableStore(),
+			currentItemId: undefined
+		};
 		this._templates.add(template);
 		return template;
 	}
@@ -329,13 +378,15 @@ export class PluginInstalledItemRenderer implements IListRenderer<IPluginInstall
 			templateData.syncToggleContainer.style.display = '';
 			const disabled = syncProvider.isDisabled(pluginUri);
 			const title = disabled
-				? localize('enablePlugin', "Enable {0} for sync", element.item.name)
-				: localize('disablePlugin', "Disable {0} from sync", element.item.name);
+				? localize('enablePlugin', 'Enable {0} for sync', element.item.name)
+				: localize('disablePlugin', 'Disable {0} from sync', element.item.name);
 			const toggle = templateData.disposables.add(new CustomizationToggle({ ariaLabel: title, checked: !disabled }));
 			templateData.syncToggleContainer.replaceChildren(toggle.domNode);
-			templateData.disposables.add(toggle.onChange(checked => {
-				syncProvider.setDisabled(pluginUri, !checked);
-			}));
+			templateData.disposables.add(
+				toggle.onChange(checked => {
+					syncProvider.setDisabled(pluginUri, !checked);
+				})
+			);
 		} else {
 			templateData.syncToggleContainer.style.display = 'none';
 			templateData.syncToggleContainer.replaceChildren();
@@ -387,7 +438,7 @@ function getRemotePluginDescription(item: ICustomizationItem): string | undefine
 	if (item.origin?.kind !== 'account') {
 		return item.description;
 	}
-	const sourceLabel = item.origin.label ?? localize('pluginOrganizationSource', "Organization");
+	const sourceLabel = item.origin.label ?? localize('pluginOrganizationSource', 'Organization');
 	return getCustomizationContributionSourceLabel('organization', sourceLabel);
 }
 
@@ -398,8 +449,8 @@ export class PluginRemoteItemRenderer implements IListRenderer<IPluginRemoteItem
 
 	constructor(
 		private readonly _renderActions: (item: ICustomizationItem, actions: HTMLElement, disposables: DisposableStore) => void,
-		private readonly _hoverService: IHoverService,
-	) { }
+		private readonly _hoverService: IHoverService
+	) {}
 
 	renderTemplate(container: HTMLElement): IPluginRemoteItemTemplateData {
 		container.classList.add('plugin-list-item', 'plugin-remote-item');
@@ -417,7 +468,20 @@ export class PluginRemoteItemRenderer implements IListRenderer<IPluginRemoteItem
 		const actions = DOM.append(container, $('.plugin-list-item-action'));
 		templateDisposables.add(stopListRowActionKeyDownPropagation(actions));
 
-		const template = { container, name, badge, managedTag, teamTag, description, metadata, statusIcon, actions, templateDisposables, disposables: new DisposableStore(), currentItemId: undefined };
+		const template = {
+			container,
+			name,
+			badge,
+			managedTag,
+			teamTag,
+			description,
+			metadata,
+			statusIcon,
+			actions,
+			templateDisposables,
+			disposables: new DisposableStore(),
+			currentItemId: undefined
+		};
 		this._templates.add(template);
 		return template;
 	}
@@ -450,8 +514,8 @@ export class PluginRemoteItemRenderer implements IListRenderer<IPluginRemoteItem
 
 		templateData.container.classList.toggle('disabled', element.item.enabled === false);
 		templateData.metadata.textContent = isSyncedFromClientCustomizationItem(element.item)
-			? localize('clientPluginMetadata', "VS Code")
-			: localize('sessionPluginMetadata', "Agent host");
+			? localize('clientPluginMetadata', 'VS Code')
+			: localize('sessionPluginMetadata', 'Agent host');
 		renderRemotePluginStatusIcon(templateData.statusIcon, element.item, this._hoverService, templateData.disposables);
 		DOM.clearNode(templateData.actions);
 		this._renderActions(element.item, templateData.actions, templateData.disposables);
@@ -505,8 +569,8 @@ export class PluginMarketplaceItemRenderer implements IListRenderer<IPluginMarke
 		private readonly isInstalled: (item: IHarnessMarketplacePluginItem) => boolean,
 		private readonly install: (item: IHarnessMarketplacePluginItem) => Promise<void>,
 		private readonly notificationService: INotificationService,
-		private readonly hoverService: IHoverService,
-	) { }
+		private readonly hoverService: IHoverService
+	) {}
 
 	renderTemplate(container: HTMLElement): IPluginMarketplaceItemTemplateData {
 		container.classList.add('plugin-list-item', 'plugin-marketplace-item');
@@ -514,7 +578,7 @@ export class PluginMarketplaceItemRenderer implements IListRenderer<IPluginMarke
 		const nameRow = DOM.append(details, $('.plugin-list-item-name-row'));
 		const name = DOM.append(nameRow, $('.plugin-list-item-name'));
 		const recommendedBadge = DOM.append(nameRow, $('.inline-badge.plugin-recommended-badge'));
-		recommendedBadge.textContent = localize('recommendedBadge', "Recommended");
+		recommendedBadge.textContent = localize('recommendedBadge', 'Recommended');
 		const templateDisposables = new DisposableStore();
 		const managedTag = templateDisposables.add(new OrganizationManagedTag(nameRow, this.hoverService));
 		const description = DOM.append(details, $('.plugin-list-item-description'));
@@ -523,7 +587,7 @@ export class PluginMarketplaceItemRenderer implements IListRenderer<IPluginMarke
 		const actionContainer = DOM.append(container, $('.plugin-list-item-action'));
 		const installButton = new Button(actionContainer, {
 			...getButtonStyles({ buttonSecondaryHoverBackground: undefined }),
-			secondary: true,
+			secondary: true
 		});
 		installButton.element.classList.add('plugin-list-item-install-button');
 
@@ -531,7 +595,19 @@ export class PluginMarketplaceItemRenderer implements IListRenderer<IPluginMarke
 		templateDisposables.add(DOM.addDisposableGenericMouseDownListener(installButton.element, event => DOM.EventHelper.stop(event, true)));
 		templateDisposables.add(stopListRowActionKeyDownPropagation(actionContainer));
 
-		const template = { container, name, recommendedBadge, managedTag, publisher, description, metadata, installButton, elementDisposables: new DisposableStore(), templateDisposables, currentItemId: undefined };
+		const template = {
+			container,
+			name,
+			recommendedBadge,
+			managedTag,
+			publisher,
+			description,
+			metadata,
+			installButton,
+			elementDisposables: new DisposableStore(),
+			templateDisposables,
+			currentItemId: undefined
+		};
 		this._templates.add(template);
 		return template;
 	}
@@ -544,7 +620,11 @@ export class PluginMarketplaceItemRenderer implements IListRenderer<IPluginMarke
 		templateData.name.textContent = entry.displayName;
 		templateData.recommendedBadge.style.display = entry.recommendation ? '' : 'none';
 		if (entry.recommendation) {
-			templateData.elementDisposables.add(this.hoverService.setupDelayedHoverAtMouse(templateData.recommendedBadge, { content: getMarketplacePluginRecommendationTooltip(entry.recommendation) }));
+			templateData.elementDisposables.add(
+				this.hoverService.setupDelayedHoverAtMouse(templateData.recommendedBadge, {
+					content: getMarketplacePluginRecommendationTooltip(entry.recommendation)
+				})
+			);
 		}
 		templateData.managedTag.update(getMarketplacePluginOrganizationControl(entry));
 		templateData.publisher.textContent = '';
@@ -555,13 +635,13 @@ export class PluginMarketplaceItemRenderer implements IListRenderer<IPluginMarke
 		templateData.installButton.setTitle('');
 
 		if (this.isInstalled(element.item)) {
-			templateData.installButton.label = localize('installed', "Installed");
+			templateData.installButton.label = localize('installed', 'Installed');
 			templateData.installButton.enabled = false;
 			this.updateInstallButtonTabbability(templateData);
 			return;
 		}
 
-		templateData.installButton.label = localize('install', "Install");
+		templateData.installButton.label = localize('install', 'Install');
 		if (entry.organizationRequiredEnabled === false) {
 			templateData.installButton.enabled = false;
 			templateData.installButton.setTitle(getPluginInstallBlockedByOrganizationMessage());
@@ -571,23 +651,25 @@ export class PluginMarketplaceItemRenderer implements IListRenderer<IPluginMarke
 		templateData.installButton.enabled = true;
 		this.updateInstallButtonTabbability(templateData);
 
-		templateData.elementDisposables.add(templateData.installButton.onDidClick(async event => {
-			DOM.EventHelper.stop(event, true);
-			templateData.installButton.label = localize('installing', "Installing...");
-			templateData.installButton.enabled = false;
-			try {
-				await this.install(element.item);
-				templateData.installButton.label = localize('installed', "Installed");
-				this.updateInstallButtonTabbability(templateData);
-			} catch (error) {
-				templateData.installButton.label = localize('install', "Install");
-				templateData.installButton.enabled = true;
-				this.updateInstallButtonTabbability(templateData);
-				if (!isCancellationError(error)) {
-					this.notificationService.error(localize('pluginInstallFailed', "Unable to install plugin: {0}", getErrorMessage(error)));
+		templateData.elementDisposables.add(
+			templateData.installButton.onDidClick(async event => {
+				DOM.EventHelper.stop(event, true);
+				templateData.installButton.label = localize('installing', 'Installing...');
+				templateData.installButton.enabled = false;
+				try {
+					await this.install(element.item);
+					templateData.installButton.label = localize('installed', 'Installed');
+					this.updateInstallButtonTabbability(templateData);
+				} catch (error) {
+					templateData.installButton.label = localize('install', 'Install');
+					templateData.installButton.enabled = true;
+					this.updateInstallButtonTabbability(templateData);
+					if (!isCancellationError(error)) {
+						this.notificationService.error(localize('pluginInstallFailed', 'Unable to install plugin: {0}', getErrorMessage(error)));
+					}
 				}
-			}
-		}));
+			})
+		);
 	}
 
 	setFocusedItemId(itemId: string | undefined): void {
@@ -627,7 +709,7 @@ export function harnessPluginToItem(plugin: ICustomizationPlugin, labelService: 
 		plugin,
 		name: getHarnessPluginDisplayName(plugin),
 		description: plugin.description ?? location,
-		location,
+		location
 	};
 }
 
@@ -648,17 +730,19 @@ export function getHarnessPluginMetadata(plugin: ICustomizationPlugin): string {
 function getContentGroupCountLabel({ kind, items: { length } }: Exclude<HarnessPluginContentGroup, { kind: 'automations' }>): string {
 	switch (kind) {
 		case 'agents':
-			return length === 1 ? localize('oneAgentContribution', "1 agent") : localize('manyAgentContributions', "{0} agents", length);
+			return length === 1 ? localize('oneAgentContribution', '1 agent') : localize('manyAgentContributions', '{0} agents', length);
 		case 'skills':
-			return length === 1 ? localize('oneSkillContribution', "1 skill") : localize('manySkillContributions', "{0} skills", length);
+			return length === 1 ? localize('oneSkillContribution', '1 skill') : localize('manySkillContributions', '{0} skills', length);
 		case 'commands':
-			return length === 1 ? localize('oneCommandContribution', "1 command") : localize('manyCommandContributions', "{0} commands", length);
+			return length === 1 ? localize('oneCommandContribution', '1 command') : localize('manyCommandContributions', '{0} commands', length);
 		case 'instructions':
-			return length === 1 ? localize('oneInstructionContribution', "1 instruction") : localize('manyInstructionContributions', "{0} instructions", length);
+			return length === 1
+				? localize('oneInstructionContribution', '1 instruction')
+				: localize('manyInstructionContributions', '{0} instructions', length);
 		case 'mcp':
-			return length === 1 ? localize('oneMcpContribution', "1 MCP server") : localize('manyMcpContributions', "{0} MCP servers", length);
+			return length === 1 ? localize('oneMcpContribution', '1 MCP server') : localize('manyMcpContributions', '{0} MCP servers', length);
 		case 'hooks':
-			return length === 1 ? localize('oneHookContribution', "1 hook") : localize('manyHookContributions', "{0} hooks", length);
+			return length === 1 ? localize('oneHookContribution', '1 hook') : localize('manyHookContributions', '{0} hooks', length);
 	}
 }
 
@@ -671,36 +755,44 @@ async function queryHarnessMarketplacePlugins(
 	operations: ICustomizationMarketplaceOperations,
 	inventory: ICustomizationInventory<ICustomizationMarketplace>,
 	query: string,
-	token: CancellationToken,
+	token: CancellationToken
 ): Promise<IHarnessMarketplacePluginItem[]> {
-	const results = await Promise.allSettled(inventory.items.filter(marketplace => marketplace.available).map(async marketplace => {
-		const items: IHarnessMarketplacePluginItem[] = [];
-		let cursor: string | undefined;
-		do {
-			const page = await operations.query(marketplace.id, { query, cursor }, token);
-			items.push(...page.items.map(entry => ({ marketplace, entry, pluginName: getMarketplacePluginName(entry), harnessOperations })));
-			cursor = page.nextCursor !== cursor ? page.nextCursor : undefined;
-		} while (cursor !== undefined && !token.isCancellationRequested);
-		return items;
-	}));
+	const results = await Promise.allSettled(
+		inventory.items
+			.filter(marketplace => marketplace.available)
+			.map(async marketplace => {
+				const items: IHarnessMarketplacePluginItem[] = [];
+				let cursor: string | undefined;
+				do {
+					const page = await operations.query(marketplace.id, { query, cursor }, token);
+					items.push(...page.items.map(entry => ({ marketplace, entry, pluginName: getMarketplacePluginName(entry), harnessOperations })));
+					cursor = page.nextCursor !== cursor ? page.nextCursor : undefined;
+				} while (cursor !== undefined && !token.isCancellationRequested);
+				return items;
+			})
+	);
 	const rejected = results.find(result => result.status === 'rejected');
 	if (rejected && results.every(result => result.status === 'rejected')) {
 		throw rejected.reason;
 	}
-	return results.flatMap(result => result.status === 'fulfilled' ? result.value : []);
+	return results.flatMap(result => (result.status === 'fulfilled' ? result.value : []));
 }
 function compareHarnessPluginItems(a: IHarnessPluginItem, b: IHarnessPluginItem): number {
 	return formatDisplayName(a.name).localeCompare(formatDisplayName(b.name));
 }
 
 /** Splits the plugins by the level that decides their activation: a workspace override, the harness itself, or the user. */
-export function partitionHarnessPluginItemsByScope(items: readonly IHarnessPluginItem[]): { readonly user: IHarnessPluginItem[]; readonly workspace: IHarnessPluginItem[]; readonly builtin: IHarnessPluginItem[] } {
+export function partitionHarnessPluginItemsByScope(items: readonly IHarnessPluginItem[]): {
+	readonly user: IHarnessPluginItem[];
+	readonly workspace: IHarnessPluginItem[];
+	readonly builtin: IHarnessPluginItem[];
+} {
 	const workspace = items.filter(item => typeof item.plugin.enablement.workspace === 'boolean' || item.plugin.scope === AICustomizationScopes.workspace);
 	const builtin = items.filter(item => !workspace.includes(item) && item.plugin.scope === AICustomizationScopes.application);
 	return {
 		user: items.filter(item => !workspace.includes(item) && !builtin.includes(item)),
 		workspace,
-		builtin,
+		builtin
 	};
 }
 
@@ -712,13 +804,13 @@ function getRemotePluginStatusLabel(item: ICustomizationItem): string {
 
 	switch (item.status) {
 		case 'loading':
-			return localize('remotePluginLoading', "Loading");
+			return localize('remotePluginLoading', 'Loading');
 		case 'loaded':
-			return hasEnablementToggle ? '' : localize('remotePluginLoaded', "Loaded");
+			return hasEnablementToggle ? '' : localize('remotePluginLoaded', 'Loaded');
 		case 'degraded':
-			return localize('remotePluginDegraded', "Warning");
+			return localize('remotePluginDegraded', 'Warning');
 		case 'error':
-			return localize('remotePluginError', "Error");
+			return localize('remotePluginError', 'Error');
 		default:
 			return '';
 	}
@@ -729,9 +821,7 @@ function getRemotePluginStatusDescription(item: ICustomizationItem): string {
 		return item.statusMessage;
 	}
 	const label = getRemotePluginStatusLabel(item);
-	return label && item.statusMessage
-		? localize('remotePluginStatusWithMessage', "{0}: {1}", label, item.statusMessage)
-		: label;
+	return label && item.statusMessage ? localize('remotePluginStatusWithMessage', '{0}: {1}', label, item.statusMessage) : label;
 }
 
 function renderRemotePluginStatusIcon(statusIcon: HTMLElement, item: ICustomizationItem, hoverService: IHoverService, disposables: DisposableStore): void {
@@ -762,17 +852,17 @@ function renderRemotePluginStatusIcon(statusIcon: HTMLElement, item: ICustomizat
 function getRemotePluginAriaLabel(item: ICustomizationItem): string {
 	const name = formatDisplayName(item.name);
 	const description = getRemotePluginDescription(item);
-	const nameAndDescription = description ? localize('pluginItemAriaLabel', "{0}. {1}", name, truncateToFirstLine(description)) : name;
+	const nameAndDescription = description ? localize('pluginItemAriaLabel', '{0}. {1}', name, truncateToFirstLine(description)) : name;
 	const statusDescription = getRemotePluginStatusDescription(item);
 	const label = isSyncedFromClientCustomizationItem(item)
 		? statusDescription
-			? localize('pluginClientItemAriaLabelWithStatus', "{0}. VS Code. Status: {1}", nameAndDescription, statusDescription)
-			: localize('pluginClientItemAriaLabel', "{0}. VS Code", nameAndDescription)
+			? localize('pluginClientItemAriaLabelWithStatus', '{0}. VS Code. Status: {1}', nameAndDescription, statusDescription)
+			: localize('pluginClientItemAriaLabel', '{0}. VS Code', nameAndDescription)
 		: statusDescription
-			? localize('pluginSessionItemAriaLabelWithStatus', "{0}. Agent host. Status: {1}", nameAndDescription, statusDescription)
-			: localize('pluginSessionItemAriaLabel', "{0}. Agent host", nameAndDescription);
+			? localize('pluginSessionItemAriaLabelWithStatus', '{0}. Agent host. Status: {1}', nameAndDescription, statusDescription)
+			: localize('pluginSessionItemAriaLabel', '{0}. Agent host', nameAndDescription);
 	const reason = item.actions?.find(action => action.checked !== undefined && action.enabled === false)?.tooltip;
-	const enablementLabel = reason ? localize('pluginEnablementUnavailableAria', "{0}. {1}", label, reason) : label;
+	const enablementLabel = reason ? localize('pluginEnablementUnavailableAria', '{0}. {1}', label, reason) : label;
 	return withTeamProvidedPluginAriaLabel(withOrganizationManagedAriaLabel(enablementLabel, item.organizationControl), isRemotePluginTeamProvided(item));
 }
 
@@ -783,7 +873,6 @@ function getRemotePluginAriaLabel(item: ICustomizationItem): string {
  * Follows the same patterns as {@link McpListWidget}.
  */
 export class PluginListWidget extends Disposable {
-
 	readonly element: HTMLElement;
 
 	private readonly _onDidSelectPlugin = this._register(new Emitter<PluginDetailInput>());
@@ -836,7 +925,13 @@ export class PluginListWidget extends Disposable {
 	private readonly collapsedGroups = new Set<string>();
 	private readonly visible = observableValue(this, false);
 	/** The plugins of the harness's marketplaces that matched the last query, until the marketplaces change. */
-	private marketplaceQueryResults: { readonly inventory: ICustomizationInventory<ICustomizationMarketplace>; readonly query: string; readonly items: readonly IHarnessMarketplacePluginItem[] } | undefined;
+	private marketplaceQueryResults:
+		| {
+				readonly inventory: ICustomizationInventory<ICustomizationMarketplace>;
+				readonly query: string;
+				readonly items: readonly IHarnessMarketplacePluginItem[];
+		  }
+		| undefined;
 	private narrowLayout = false;
 	private wideLayout = false;
 	private lastHeight: number = 0;
@@ -867,47 +962,55 @@ export class PluginListWidget extends Disposable {
 		@INotificationService private readonly notificationService: INotificationService,
 		@IWorkspaceContextService private readonly workspaceContextService: IWorkspaceContextService,
 		@IManagedSettingsService private readonly managedSettingsService: IManagedSettingsService,
-		@IPluginUpdatesService private readonly pluginUpdatesService: IPluginUpdatesService,
+		@IPluginUpdatesService private readonly pluginUpdatesService: IPluginUpdatesService
 	) {
 		super();
 		this.harnessOperations = this.harnessService.activeOperations;
 		this.pluginOperations = derived(this, reader => this.harnessOperations.read(reader)?.plugins.read(reader));
-		const legacyMarketplaceEnabled = observableConfigValue<boolean | undefined>(CustomizationMarketplaceConfiguration.MarketplaceEnabled, undefined, this.configurationService);
+		const legacyMarketplaceEnabled = observableConfigValue<boolean | undefined>(
+			CustomizationMarketplaceConfiguration.MarketplaceEnabled,
+			undefined,
+			this.configurationService
+		);
 		// Browse reads the harness's marketplaces only while it can show them.
-		this.marketplaceOperations = derived(this, reader => this.visible.read(reader) && this.isBrowseMarketplaceAvailable() && legacyMarketplaceEnabled.read(reader) !== true
-			? this.harnessOperations.read(reader)?.marketplaces.read(reader)
-			: undefined);
+		this.marketplaceOperations = derived(this, reader =>
+			this.visible.read(reader) && this.isBrowseMarketplaceAvailable() && legacyMarketplaceEnabled.read(reader) !== true
+				? this.harnessOperations.read(reader)?.marketplaces.read(reader)
+				: undefined
+		);
 		this.element = $('.mcp-list-widget.plugin-list-widget'); // reuse MCP shell, add plugin-specific row styling
 		this.create();
-		const resizeObserver = this._register(new DOM.DisposableResizeObserver(
-			'PluginListWidget',
-			() => this.updateResponsiveLayout(this.element.offsetWidth),
-			DOM.getWindow(this.element),
-		));
+		const resizeObserver = this._register(
+			new DOM.DisposableResizeObserver('PluginListWidget', () => this.updateResponsiveLayout(this.element.offsetWidth), DOM.getWindow(this.element))
+		);
 		this._register(resizeObserver.observe(this.element));
 		this.updateAccessState();
 		this._register(this.managedSettingsService.onDidChangeManagedSettings(() => this.updateAccessState()));
-		this._register(this.configurationService.onDidChangeConfiguration(e => {
-			if (e.affectsConfiguration(ChatConfiguration.PluginsEnabled)) {
-				this.updateAccessState();
-			}
-			if (affectsCustomizationDiscoveryAvailability(e, this.customizationMarketplaceService)) {
-				this.updateHeaderActions();
-				this.marketplaceCts?.dispose(true);
-				this.marketplaceSnapshotCts?.dispose(true);
-				this.marketplaceSnapshot.reset();
-				this.marketplaceItems = [];
-				if (!shouldShowLegacyPluginMarketplace(this.configurationService) && this.browseMode) {
-					this.toggleBrowseMode(false);
+		this._register(
+			this.configurationService.onDidChangeConfiguration(e => {
+				if (e.affectsConfiguration(ChatConfiguration.PluginsEnabled)) {
+					this.updateAccessState();
 				}
-				void this.refresh();
-			}
-		}));
+				if (affectsCustomizationDiscoveryAvailability(e, this.customizationMarketplaceService)) {
+					this.updateHeaderActions();
+					this.marketplaceCts?.dispose(true);
+					this.marketplaceSnapshotCts?.dispose(true);
+					this.marketplaceSnapshot.reset();
+					this.marketplaceItems = [];
+					if (!shouldShowLegacyPluginMarketplace(this.configurationService) && this.browseMode) {
+						this.toggleBrowseMode(false);
+					}
+					void this.refresh();
+				}
+			})
+		);
 		if (this.customizationMarketplaceService.onDidChangeSources) {
-			this._register(this.customizationMarketplaceService.onDidChangeSources(() => {
-				this.updateHeaderActions();
-				void this.refresh();
-			}));
+			this._register(
+				this.customizationMarketplaceService.onDidChangeSources(() => {
+					this.updateHeaderActions();
+					void this.refresh();
+				})
+			);
 		}
 		this._register(this.workspaceContextService.onDidChangeWorkspaceFolders(() => this.renderPluginTree()));
 		this._register({
@@ -927,82 +1030,95 @@ export class PluginListWidget extends Disposable {
 		this.sectionTitleHeader = DOM.append(this.element, $('.section-title-header'));
 		const titleRow = DOM.append(this.sectionTitleHeader, $('.section-title-row'));
 		const sectionTitle = DOM.append(titleRow, $('h2.section-title'));
-		sectionTitle.textContent = localize('plugins', "Plugins");
+		sectionTitle.textContent = localize('plugins', 'Plugins');
 		const titleActions = DOM.append(titleRow, $('.section-title-actions'));
-		const browseLabel = localize('browsePlugins', "Browse");
-		this.browseCustomizationsButton = this._register(new Button(titleActions, {
-			...defaultButtonStyles,
-			secondary: true,
-			small: true,
-			title: browseLabel,
-			ariaLabel: browseLabel,
-		}));
+		const browseLabel = localize('browsePlugins', 'Browse');
+		this.browseCustomizationsButton = this._register(
+			new Button(titleActions, {
+				...defaultButtonStyles,
+				secondary: true,
+				small: true,
+				title: browseLabel,
+				ariaLabel: browseLabel
+			})
+		);
 		this.browseCustomizationsButton.label = browseLabel;
 		this._register(this.browseCustomizationsButton.onDidClick(() => this._onDidRequestBrowse.fire()));
-		const manageLabel = localize('manageMarketplaces', "Manage Marketplaces");
-		this.manageMarketplacesButton = this._register(new Button(titleActions, {
-			...defaultButtonStyles,
-			secondary: true,
-			small: true,
-			title: manageLabel,
-			ariaLabel: manageLabel,
-		}));
+		const manageLabel = localize('manageMarketplaces', 'Manage Marketplaces');
+		this.manageMarketplacesButton = this._register(
+			new Button(titleActions, {
+				...defaultButtonStyles,
+				secondary: true,
+				small: true,
+				title: manageLabel,
+				ariaLabel: manageLabel
+			})
+		);
 		this.manageMarketplacesButton.label = manageLabel;
 		this._register(this.manageMarketplacesButton.onDidClick(() => this.commandService.executeCommand(MANAGE_PLUGIN_MARKETPLACES_COMMAND_ID)));
 		this.updateHeaderActions();
 		const sectionTitleDescription = DOM.append(this.sectionTitleHeader, $('p.section-title-description'));
 		const sectionTitleDescriptionText = DOM.append(sectionTitleDescription, $('span.section-title-description-text'));
-		sectionTitleDescriptionText.textContent = localize('pluginsDescription', "Extend your AI agent with plugins that add commands, skills, agents, hooks, and MCP servers from reusable packages.");
+		sectionTitleDescriptionText.textContent = localize(
+			'pluginsDescription',
+			'Extend your AI agent with plugins that add commands, skills, agents, hooks, and MCP servers from reusable packages.'
+		);
 		// Real whitespace text node between description and link so the gap collapses
 		// when the link wraps to a new line (a CSS margin-left would push it inward).
 		sectionTitleDescription.appendChild(document.createTextNode(' '));
 		this.sectionLink = DOM.append(sectionTitleDescription, $('a.section-title-link')) as HTMLAnchorElement;
-		this.sectionLink.textContent = localize('learnMorePlugins', "Learn more about agent plugins");
+		this.sectionLink.textContent = localize('learnMorePlugins', 'Learn more about agent plugins');
 		this.sectionLink.href = 'https://code.visualstudio.com/docs/agent-customization/agent-plugins?referrer=in-product';
-		this._register(DOM.addDisposableListener(this.sectionLink, 'click', (e) => {
-			e.preventDefault();
-			const href = this.sectionLink.href;
-			if (href) {
-				this.openerService.open(URI.parse(href));
-			}
-		}));
+		this._register(
+			DOM.addDisposableListener(this.sectionLink, 'click', e => {
+				e.preventDefault();
+				const href = this.sectionLink.href;
+				if (href) {
+					this.openerService.open(URI.parse(href));
+				}
+			})
+		);
 		// Re-layout when the header height changes so the list's allotted
 		// height stays in sync with the actual on-screen header size. Only
 		// relayout when the header height actually changed to avoid redundant
 		// work on DPR changes or width-only resizes.
 		const targetWindow = DOM.getWindow(this.element);
-		const headerObserver = this._register(new DOM.DisposableResizeObserver(
-			'PluginListWidget.sectionTitleHeader',
-			() => {
-				if (this.lastWidth <= 0 || this.lastHeight <= 0) {
-					return;
-				}
-				const headerHeight = this.sectionTitleHeader.offsetHeight;
-				if (headerHeight === this.lastHeaderHeight) {
-					return;
-				}
-				this.layout(this.lastHeight, this.lastWidth);
-			},
-			targetWindow,
-		));
+		const headerObserver = this._register(
+			new DOM.DisposableResizeObserver(
+				'PluginListWidget.sectionTitleHeader',
+				() => {
+					if (this.lastWidth <= 0 || this.lastHeight <= 0) {
+						return;
+					}
+					const headerHeight = this.sectionTitleHeader.offsetHeight;
+					if (headerHeight === this.lastHeaderHeight) {
+						return;
+					}
+					this.layout(this.lastHeight, this.lastWidth);
+				},
+				targetWindow
+			)
+		);
 		this._register(headerObserver.observe(this.sectionTitleHeader));
 
 		this.marketplaceBackContainer = DOM.append(this.element, $('.plugin-marketplace-back-container'));
 		this.marketplaceBackContainer.style.display = 'none';
-		const backToInstalledLabel = localize('backToInstalledPlugins', "Back to Installed");
+		const backToInstalledLabel = localize('backToInstalledPlugins', 'Back to Installed');
 		this.backButtonContainer = DOM.append(this.marketplaceBackContainer, $('.list-add-button-container'));
-		this.backButton = this._register(new Button(this.backButtonContainer, {
-			...getButtonStyles({
-				buttonSecondaryBackground: undefined,
-				buttonSecondaryForeground: undefined,
-				buttonSecondaryHoverBackground: undefined,
-				buttonSecondaryBorder: undefined,
-			}),
-			secondary: true,
-			supportIcons: true,
-			title: backToInstalledLabel,
-			ariaLabel: backToInstalledLabel,
-		}));
+		this.backButton = this._register(
+			new Button(this.backButtonContainer, {
+				...getButtonStyles({
+					buttonSecondaryBackground: undefined,
+					buttonSecondaryForeground: undefined,
+					buttonSecondaryHoverBackground: undefined,
+					buttonSecondaryBorder: undefined
+				}),
+				secondary: true,
+				supportIcons: true,
+				title: backToInstalledLabel,
+				ariaLabel: backToInstalledLabel
+			})
+		);
 		this.backButton.element.classList.add('list-add-button', 'plugin-card-ghost-button');
 		this.backButton.label = `$(${Codicon.arrowLeft.id}) ${backToInstalledLabel}`;
 		this._register(this.backButton.onDidClick(() => this.toggleBrowseMode(false)));
@@ -1012,27 +1128,31 @@ export class PluginListWidget extends Disposable {
 
 		// Search container
 		const searchContainer = DOM.append(this.searchAndButtonContainer, $('.list-search-container'));
-		this.searchInput = this._register(new InputBox(searchContainer, this.contextViewService, {
-			placeholder: localize('searchPluginsPlaceholder', "Search plugins..."),
-			ariaLabel: localize('searchPluginsAriaLabel', "Search plugins..."),
-			inputBoxStyles: defaultInputBoxStyles,
-		}));
+		this.searchInput = this._register(
+			new InputBox(searchContainer, this.contextViewService, {
+				placeholder: localize('searchPluginsPlaceholder', 'Search plugins...'),
+				ariaLabel: localize('searchPluginsAriaLabel', 'Search plugins...'),
+				inputBoxStyles: defaultInputBoxStyles
+			})
+		);
 
-		this._register(this.searchInput.onDidChange(() => {
-			this.searchQuery = this.searchInput.value;
-			this.marketplaceCts?.dispose(true);
-			this.marketplaceCts = undefined;
-			if (this.browseMode) {
-				this.delayedMarketplaceSearch.trigger(() => this.queryMarketplace());
-			} else if (this.searchQuery.trim()) {
-				this.delayedMarketplaceSearch.trigger(() => this.queryPluginSearch());
-			} else {
-				this.delayedMarketplaceSearch.cancel();
-				this.marketplaceItems = [];
-				this.searchInput.hideMessage();
-				this.delayedFilter.trigger(() => this.filterPlugins());
-			}
-		}));
+		this._register(
+			this.searchInput.onDidChange(() => {
+				this.searchQuery = this.searchInput.value;
+				this.marketplaceCts?.dispose(true);
+				this.marketplaceCts = undefined;
+				if (this.browseMode) {
+					this.delayedMarketplaceSearch.trigger(() => this.queryMarketplace());
+				} else if (this.searchQuery.trim()) {
+					this.delayedMarketplaceSearch.trigger(() => this.queryPluginSearch());
+				} else {
+					this.delayedMarketplaceSearch.cancel();
+					this.marketplaceItems = [];
+					this.searchInput.hideMessage();
+					this.delayedFilter.trigger(() => this.filterPlugins());
+				}
+			})
+		);
 
 		// Empty state
 		this.emptyContainer = DOM.append(this.element, $('.mcp-empty-state'));
@@ -1048,7 +1168,7 @@ export class PluginListWidget extends Disposable {
 		const disabledHeader = DOM.append(this.disabledContainer, $('.empty-state-header'));
 		this.disabledIcon = DOM.append(disabledHeader, $('.empty-icon'));
 		const disabledText = DOM.append(disabledHeader, $('.empty-text'));
-		disabledText.textContent = localize('pluginsDisabledTitle', "Plugins are disabled");
+		disabledText.textContent = localize('pluginsDisabledTitle', 'Plugins are disabled');
 		this.disabledMessage = DOM.append(this.disabledContainer, $('.empty-subtext'));
 
 		// List container
@@ -1061,114 +1181,152 @@ export class PluginListWidget extends Disposable {
 		const groupHeaderRenderer = new CustomizationGroupHeaderRenderer<IPluginGroupHeaderEntry>(
 			'pluginGroupHeader',
 			this.hoverService,
-			(entry, container, disposables) => this.renderPluginTreeGroupActions(entry, container, disposables),
+			(entry, container, disposables) => this.renderPluginTreeGroupActions(entry, container, disposables)
 		);
 		const searchHeaderRenderer = new PluginSearchHeaderRenderer();
-		const installedRenderer = new PluginInstalledItemRenderer(this.harnessService, this.hoverService, (item, container, actions, disposables) => this.renderInstalledListActions(item, container, actions, disposables), false);
-		const remoteRenderer = new PluginRemoteItemRenderer((item, actions, disposables) => this.renderRemoteListActions(item, actions, disposables), this.hoverService);
-		const marketplaceRenderer = new PluginMarketplaceItemRenderer(item => this.isInstalledFromMarketplace(item), async item => { await installHarnessMarketplacePlugin(item); }, this.notificationService, this.hoverService);
+		const installedRenderer = new PluginInstalledItemRenderer(
+			this.harnessService,
+			this.hoverService,
+			(item, container, actions, disposables) => this.renderInstalledListActions(item, container, actions, disposables),
+			false
+		);
+		const remoteRenderer = new PluginRemoteItemRenderer(
+			(item, actions, disposables) => this.renderRemoteListActions(item, actions, disposables),
+			this.hoverService
+		);
+		const marketplaceRenderer = new PluginMarketplaceItemRenderer(
+			item => this.isInstalledFromMarketplace(item),
+			async item => {
+				await installHarnessMarketplacePlugin(item);
+			},
+			this.notificationService,
+			this.hoverService
+		);
 
-		this.list = this._register(this.instantiationService.createInstance(
-			WorkbenchObjectTree<IPluginListEntry>,
-			'PluginManagementList',
-			this.listContainer,
-			delegate,
-			[
-				asTreeRenderer(groupHeaderRenderer),
-				asTreeRenderer(searchHeaderRenderer),
-				asTreeRenderer(installedRenderer),
-				asTreeRenderer(remoteRenderer),
-				asTreeRenderer(marketplaceRenderer),
-			],
-			{
-				indent: 8,
-				renderIndentGuides: RenderIndentGuides.None,
-				hideTwistiesOfChildlessElements: false,
-				overrideStyles: customizationTreeStyles,
-				multipleSelectionSupport: false,
-				setRowLineHeight: false,
-				horizontalScrolling: false,
-				accessibilityProvider: {
-					getAriaLabel: element => this.getPluginEntryAriaLabel(element),
-					getWidgetAriaLabel: () => {
-						return localize('pluginsListAriaLabel', "Plugins");
-					}
-				},
-				openOnSingleClick: true,
-				identityProvider: { getId: element => this.getPluginEntryId(element) },
-			}
-		));
-
-		this._register(this.list.onDidOpen(e => {
-			if (e.element) {
-				this.openPluginEntry(e.element);
-			}
-		}));
-		this._register(this.list.onDidChangeFocus(event => {
-			const entry = event.elements[0];
-			installedRenderer.setFocusedItemId(entry?.type === 'plugin-item' ? entry.item.plugin.id : undefined);
-			remoteRenderer.setFocusedItemId(entry?.type === 'remote-item' ? getRemotePluginEntryId(entry) : undefined);
-			marketplaceRenderer.setFocusedItemId(entry?.type === 'marketplace-item' ? getMarketplacePluginEntryId(entry) : undefined);
-		}));
-		this._register(this.list.onDidChangeCollapseState(event => {
-			const entry = event.node.element;
-			if (entry?.type === 'group-header' && !this.isFilteringPluginTree()) {
-				if (event.node.collapsed) {
-					this.collapsedGroups.add(entry.group);
-				} else {
-					this.collapsedGroups.delete(entry.group);
+		this.list = this._register(
+			this.instantiationService.createInstance(
+				WorkbenchObjectTree<IPluginListEntry>,
+				'PluginManagementList',
+				this.listContainer,
+				delegate,
+				[
+					asTreeRenderer(groupHeaderRenderer),
+					asTreeRenderer(searchHeaderRenderer),
+					asTreeRenderer(installedRenderer),
+					asTreeRenderer(remoteRenderer),
+					asTreeRenderer(marketplaceRenderer)
+				],
+				{
+					indent: 8,
+					renderIndentGuides: RenderIndentGuides.None,
+					hideTwistiesOfChildlessElements: false,
+					overrideStyles: customizationTreeStyles,
+					multipleSelectionSupport: false,
+					setRowLineHeight: false,
+					horizontalScrolling: false,
+					accessibilityProvider: {
+						getAriaLabel: element => this.getPluginEntryAriaLabel(element),
+						getWidgetAriaLabel: () => {
+							return localize('pluginsListAriaLabel', 'Plugins');
+						}
+					},
+					openOnSingleClick: true,
+					identityProvider: { getId: element => this.getPluginEntryId(element) }
 				}
-			}
-		}));
-		this._register(this.list.onDidFocus(() => {
-			focusFirstCustomizationTreeItem<IPluginListEntry>(this.list, this.getVisiblePluginEntries(), entry => entry.type !== 'group-header', entry => isCustomizationTreeEntryVisible(this.list, entry));
-		}));
+			)
+		);
+
+		this._register(
+			this.list.onDidOpen(e => {
+				if (e.element) {
+					this.openPluginEntry(e.element);
+				}
+			})
+		);
+		this._register(
+			this.list.onDidChangeFocus(event => {
+				const entry = event.elements[0];
+				installedRenderer.setFocusedItemId(entry?.type === 'plugin-item' ? entry.item.plugin.id : undefined);
+				remoteRenderer.setFocusedItemId(entry?.type === 'remote-item' ? getRemotePluginEntryId(entry) : undefined);
+				marketplaceRenderer.setFocusedItemId(entry?.type === 'marketplace-item' ? getMarketplacePluginEntryId(entry) : undefined);
+			})
+		);
+		this._register(
+			this.list.onDidChangeCollapseState(event => {
+				const entry = event.node.element;
+				if (entry?.type === 'group-header' && !this.isFilteringPluginTree()) {
+					if (event.node.collapsed) {
+						this.collapsedGroups.add(entry.group);
+					} else {
+						this.collapsedGroups.delete(entry.group);
+					}
+				}
+			})
+		);
+		this._register(
+			this.list.onDidFocus(() => {
+				focusFirstCustomizationTreeItem<IPluginListEntry>(
+					this.list,
+					this.getVisiblePluginEntries(),
+					entry => entry.type !== 'group-header',
+					entry => isCustomizationTreeEntryVisible(this.list, entry)
+				);
+			})
+		);
 
 		// Handle context menu
 		this._register(this.list.onContextMenu(e => this.onContextMenu(e)));
 
 		// Listen to the harness's plugins
-		this._register(autorun(reader => {
-			this.pluginOperations.read(reader)?.plugins.read(reader);
-			// The marketplace results only change which plugins they leave out, so they don't show as loading again.
-			void this.refresh({ quiet: true });
-		}));
-		this._register(autorun(reader => {
-			const operations = this.marketplaceOperations.read(reader);
-			// Adding, removing, or refreshing a marketplace changes what Browse lists.
-			operations?.marketplaces.read(reader);
-			this.marketplaceItems = [];
-			this.marketplaceSnapshotCts?.dispose(true);
-			this.marketplaceSnapshot.reset();
-			if (operations) {
-				void this.refresh();
-			}
-		}));
+		this._register(
+			autorun(reader => {
+				this.pluginOperations.read(reader)?.plugins.read(reader);
+				// The marketplace results only change which plugins they leave out, so they don't show as loading again.
+				void this.refresh({ quiet: true });
+			})
+		);
+		this._register(
+			autorun(reader => {
+				const operations = this.marketplaceOperations.read(reader);
+				// Adding, removing, or refreshing a marketplace changes what Browse lists.
+				operations?.marketplaces.read(reader);
+				this.marketplaceItems = [];
+				this.marketplaceSnapshotCts?.dispose(true);
+				this.marketplaceSnapshot.reset();
+				if (operations) {
+					void this.refresh();
+				}
+			})
+		);
 
 		// Re-render when the active harness changes (sync checkboxes may appear/disappear)
-		this._register(autorun(reader => {
-			this.harnessService.activeHarness.read(reader);
-			this.updateToolbarActions();
-			if (!this.browseMode) {
-				void this.refresh();
-			}
-		}));
+		this._register(
+			autorun(reader => {
+				this.harnessService.activeHarness.read(reader);
+				this.updateToolbarActions();
+				if (!this.browseMode) {
+					void this.refresh();
+				}
+			})
+		);
 
 		// Re-render when the active harness's remote item provider reports changes
 		const itemProviderChangeDisposable = this._register(new MutableDisposable());
-		this._register(autorun(reader => {
-			this.harnessService.activeHarness.read(reader);
-			const itemProvider = this.harnessService.getActiveDescriptor().itemProvider;
-			if (itemProvider) {
-				itemProviderChangeDisposable.value = itemProvider.onDidChange(() => {
-					if (!this.browseMode) {
-						void this.refresh();
-					}
-				});
-			} else {
-				itemProviderChangeDisposable.clear();
-			}
-		}));
+		this._register(
+			autorun(reader => {
+				this.harnessService.activeHarness.read(reader);
+				const itemProvider = this.harnessService.getActiveDescriptor().itemProvider;
+				if (itemProvider) {
+					itemProviderChangeDisposable.value = itemProvider.onDidChange(() => {
+						if (!this.browseMode) {
+							void this.refresh();
+						}
+					});
+				} else {
+					itemProviderChangeDisposable.clear();
+				}
+			})
+		);
 
 		this.updateToolbarActions();
 
@@ -1221,19 +1379,30 @@ export class PluginListWidget extends Disposable {
 				this.disabledLinkListener.clear();
 				let link: HTMLElement | undefined;
 				if (supportUrl) {
-					this.disabledMessage.appendChild(document.createTextNode(localize('pluginsDisabledByPolicyPrefix', "Plugin integration in chat is disabled by your organization. ")));
-					const supportLink = appendContactAdministratorLink(this.disabledMessage, 'mcp-disabled-settings-link', supportUrl, this.openerService, this.hoverService);
+					this.disabledMessage.appendChild(
+						document.createTextNode(localize('pluginsDisabledByPolicyPrefix', 'Plugin integration in chat is disabled by your organization. '))
+					);
+					const supportLink = appendContactAdministratorLink(
+						this.disabledMessage,
+						'mcp-disabled-settings-link',
+						supportUrl,
+						this.openerService,
+						this.hoverService
+					);
 					this.disabledLinkListener.value = supportLink;
 					link = supportLink.element;
 				} else if (policyLocked) {
-					this.disabledMessage.textContent = localize('pluginsDisabledByPolicy', "Plugin integration in chat is disabled by your organization. Contact your administrator for more information.");
+					this.disabledMessage.textContent = localize(
+						'pluginsDisabledByPolicy',
+						'Plugin integration in chat is disabled by your organization. Contact your administrator for more information.'
+					);
 				} else {
-					this.disabledMessage.appendChild(document.createTextNode(localize('pluginsDisabledBySettingPrefix', "Plugins are disabled in settings. ")));
+					this.disabledMessage.appendChild(document.createTextNode(localize('pluginsDisabledBySettingPrefix', 'Plugins are disabled in settings. ')));
 					const settingsLink = DOM.append(this.disabledMessage, $('a.mcp-disabled-settings-link')) as HTMLAnchorElement;
-					settingsLink.textContent = localize('pluginsDisabledSettingLink', "Configure in settings.");
+					settingsLink.textContent = localize('pluginsDisabledSettingLink', 'Configure in settings.');
 					settingsLink.href = '#';
 					settingsLink.setAttribute('role', 'button');
-					this.disabledLinkListener.value = DOM.addDisposableListener(settingsLink, 'click', (e) => {
+					this.disabledLinkListener.value = DOM.addDisposableListener(settingsLink, 'click', e => {
 						e.preventDefault();
 						this.commandService.executeCommand('workbench.action.openSettings', `@id:${ChatConfiguration.PluginsEnabled}`);
 					});
@@ -1257,9 +1426,7 @@ export class PluginListWidget extends Disposable {
 			return action.label;
 		}
 
-		return iconOnly
-			? `$(${action.icon.id})`
-			: `$(${action.icon.id}) ${action.label}`;
+		return iconOnly ? `$(${action.icon.id})` : `$(${action.icon.id}) ${action.label}`;
 	}
 
 	private updateToolbarActions(): void {
@@ -1274,9 +1441,7 @@ export class PluginListWidget extends Disposable {
 
 	private updateInstalledCreateButtonLabel(): void {
 		if (this.installedCreateButton) {
-			this.installedCreateButton.label = this.narrowLayout
-				? localize('createPluginNarrow', "Create")
-				: localize('createPlugin', "Create Plugin");
+			this.installedCreateButton.label = this.narrowLayout ? localize('createPluginNarrow', 'Create') : localize('createPlugin', 'Create Plugin');
 		}
 	}
 
@@ -1306,8 +1471,8 @@ export class PluginListWidget extends Disposable {
 			...this.pluginActions,
 			{
 				id: 'plugin.installFromSource',
-				label: localize('installFromSourceShort', "Install from Source"),
-				tooltip: localize('installFromSource', "Install Plugin from Source"),
+				label: localize('installFromSourceShort', 'Install from Source'),
+				tooltip: localize('installFromSource', 'Install Plugin from Source'),
 				run: async () => {
 					const installed = await this.commandService.executeCommand<boolean>('workbench.action.chat.installPluginFromSource', { skipReveal: true });
 					// Return to the installed list so the newly installed plugin is
@@ -1315,8 +1480,8 @@ export class PluginListWidget extends Disposable {
 					if (installed && this.browseMode) {
 						this.exitBrowseMode();
 					}
-				},
-			},
+				}
+			}
 		];
 	}
 
@@ -1339,10 +1504,10 @@ export class PluginListWidget extends Disposable {
 			}
 			const updated = await operations.update();
 			if (updated.length === 0) {
-				this.notificationService.info(localize('pluginsUpToDate', "Plugins are up to date."));
+				this.notificationService.info(localize('pluginsUpToDate', 'Plugins are up to date.'));
 			}
 		} catch (error) {
-			this.notificationService.error(localize('pluginsUpdateFailed', "Failed to update plugins: {0}", getErrorMessage(error)));
+			this.notificationService.error(localize('pluginsUpdateFailed', 'Failed to update plugins: {0}', getErrorMessage(error)));
 		} finally {
 			this.updateCommandRunning.set(false, undefined);
 			// The command can return while SDK updates continue in the background, so don't re-enable over the service's busy state.
@@ -1371,14 +1536,17 @@ export class PluginListWidget extends Disposable {
 		if (element.type === 'plugin-item') {
 			const { plugin } = element.item;
 			const details = [element.item.location, getHarnessPluginMetadata(plugin)].filter(detail => !!detail);
-			const withDetails = details.reduce((label, detail) => localize('pluginInstalledItemAriaLabelWithDetail', "{0}. {1}", label, detail), formatDisplayName(element.item.name));
+			const withDetails = details.reduce(
+				(label, detail) => localize('pluginInstalledItemAriaLabelWithDetail', '{0}. {1}', label, detail),
+				formatDisplayName(element.item.name)
+			);
 			const label = plugin.enablement.effective
-				? localize('pluginInstalledItemAriaLabelEnabled', "{0}. Enabled", withDetails)
-				: localize('pluginInstalledItemAriaLabelDisabled', "{0}. Disabled", withDetails);
+				? localize('pluginInstalledItemAriaLabelEnabled', '{0}. Enabled', withDetails)
+				: localize('pluginInstalledItemAriaLabelDisabled', '{0}. Disabled', withDetails);
 			const organizationControl = getHarnessPluginOrganizationControl(plugin);
 			return withTeamProvidedPluginAriaLabel(
 				withOrganizationManagedAriaLabel(label, organizationControl),
-				isTeamProvidedVisible(plugin.teamProvided, organizationControl !== undefined),
+				isTeamProvidedVisible(plugin.teamProvided, organizationControl !== undefined)
 			);
 		}
 		if (element.type === 'remote-item') {
@@ -1386,11 +1554,11 @@ export class PluginListWidget extends Disposable {
 		}
 		const name = formatDisplayName(element.item.entry.displayName);
 		const description = element.item.entry.description ? truncateToFirstLine(element.item.entry.description) : undefined;
-		const nameAndDescription = description ? localize('pluginItemAriaLabel', "{0}. {1}", name, description) : name;
-		const marketplaceLabel = localize('pluginMarketplaceItemAriaLabel', "{0}. From {1}", nameAndDescription, element.item.marketplace.label);
+		const nameAndDescription = description ? localize('pluginItemAriaLabel', '{0}. {1}', name, description) : name;
+		const marketplaceLabel = localize('pluginMarketplaceItemAriaLabel', '{0}. From {1}', nameAndDescription, element.item.marketplace.label);
 		const recommendation = element.item.entry.recommendation;
 		const label = recommendation
-			? localize('pluginMarketplaceItemAriaLabelRecommended', "{0}. {1}", marketplaceLabel, getMarketplacePluginRecommendationTooltip(recommendation))
+			? localize('pluginMarketplaceItemAriaLabelRecommended', '{0}. {1}', marketplaceLabel, getMarketplacePluginRecommendationTooltip(recommendation))
 			: marketplaceLabel;
 		return withOrganizationManagedAriaLabel(label, getMarketplacePluginOrganizationControl(element.item.entry));
 	}
@@ -1414,23 +1582,27 @@ export class PluginListWidget extends Disposable {
 			this.renderRemotePluginToggle(this.toHarnessPluginActionsTarget(item, operations), actions, disposables);
 		}
 
-		const more = disposables.add(new Button(actions, {
-			...getButtonStyles({
-				buttonSecondaryBackground: undefined,
-				buttonSecondaryForeground: undefined,
-				buttonSecondaryHoverBackground: undefined,
-				buttonSecondaryBorder: undefined,
-			}),
-			secondary: true,
-			ariaLabel: localize('pluginMoreActionsAria', "More actions for {0}", item.name),
-		}));
+		const more = disposables.add(
+			new Button(actions, {
+				...getButtonStyles({
+					buttonSecondaryBackground: undefined,
+					buttonSecondaryForeground: undefined,
+					buttonSecondaryHoverBackground: undefined,
+					buttonSecondaryBorder: undefined
+				}),
+				secondary: true,
+				ariaLabel: localize('pluginMoreActionsAria', 'More actions for {0}', item.name)
+			})
+		);
 		more.element.classList.add('plugin-card-icon-button');
 		more.icon = Codicon.ellipsis;
 		disposables.add(DOM.addDisposableGenericMouseDownListener(more.element, event => DOM.EventHelper.stop(event, true)));
-		disposables.add(more.onDidClick(event => {
-			DOM.EventHelper.stop(event, true);
-			this.showInstalledPluginActions(item, more.element);
-		}));
+		disposables.add(
+			more.onDidClick(event => {
+				DOM.EventHelper.stop(event, true);
+				this.showInstalledPluginActions(item, more.element);
+			})
+		);
 	}
 
 	private renderRemoteListActions(item: ICustomizationItem, actions: HTMLElement, disposables: DisposableStore): void {
@@ -1440,120 +1612,148 @@ export class PluginListWidget extends Disposable {
 		}
 		actions.style.display = '';
 		this.renderRemotePluginToggle(item, actions, disposables);
-		const more = disposables.add(new Button(actions, {
-			...getButtonStyles({
-				buttonSecondaryBackground: undefined,
-				buttonSecondaryForeground: undefined,
-				buttonSecondaryHoverBackground: undefined,
-				buttonSecondaryBorder: undefined,
-			}),
-			secondary: true,
-			ariaLabel: localize('pluginMoreActionsAria', "More actions for {0}", item.name),
-		}));
+		const more = disposables.add(
+			new Button(actions, {
+				...getButtonStyles({
+					buttonSecondaryBackground: undefined,
+					buttonSecondaryForeground: undefined,
+					buttonSecondaryHoverBackground: undefined,
+					buttonSecondaryBorder: undefined
+				}),
+				secondary: true,
+				ariaLabel: localize('pluginMoreActionsAria', 'More actions for {0}', item.name)
+			})
+		);
 		more.element.classList.add('plugin-card-icon-button');
 		more.icon = Codicon.ellipsis;
 		disposables.add(DOM.addDisposableGenericMouseDownListener(more.element, event => DOM.EventHelper.stop(event, true)));
-		disposables.add(more.onDidClick(event => {
-			DOM.EventHelper.stop(event, true);
-			this.showRemotePluginActions(item, more.element);
-		}));
+		disposables.add(
+			more.onDidClick(event => {
+				DOM.EventHelper.stop(event, true);
+				this.showRemotePluginActions(item, more.element);
+			})
+		);
 	}
 
-	private renderRemotePluginToggle(item: IPluginActionsTarget, actions: HTMLElement, disposables: DisposableStore, scopeBadges?: HTMLElement[]): HTMLElement | undefined {
+	private renderRemotePluginToggle(
+		item: IPluginActionsTarget,
+		actions: HTMLElement,
+		disposables: DisposableStore,
+		scopeBadges?: HTMLElement[]
+	): HTMLElement | undefined {
 		const itemActions = this.getRemotePluginItemActions(item);
 		const action = itemActions.find(action => action.checked !== undefined);
 		if (!action) {
 			return undefined;
 		}
-		const label = action.scope === 'workspace'
-			? localize('pluginWorkspaceEnablementAria', "Plugin enablement for {0}. Workspace scope. {1}", item.name, action.tooltip ?? action.label)
-			: localize('pluginEnablementAria', "Plugin enablement for {0}. {1}", item.name, action.tooltip ?? action.label);
+		const label =
+			action.scope === 'workspace'
+				? localize('pluginWorkspaceEnablementAria', 'Plugin enablement for {0}. Workspace scope. {1}', item.name, action.tooltip ?? action.label)
+				: localize('pluginEnablementAria', 'Plugin enablement for {0}. {1}', item.name, action.tooltip ?? action.label);
 		let scopeBadge: Button | undefined;
 		const scopeAction = itemActions.find(candidate => candidate.checked === undefined && candidate.scope === 'global');
 		if (action.scope === 'workspace') {
-			const badge = disposables.add(new Button(actions, {
-				...getButtonStyles({
-					buttonSecondaryBackground: undefined,
-					buttonSecondaryForeground: undefined,
-					buttonSecondaryHoverBackground: undefined,
-					buttonSecondaryBorder: undefined,
-				}),
-				secondary: true,
-				ariaLabel: localize('pluginWorkspaceScopeAria', "Manage enablement scope for {0}. Current scope: this workspace.", item.name),
-				title: false,
-			}));
+			const badge = disposables.add(
+				new Button(actions, {
+					...getButtonStyles({
+						buttonSecondaryBackground: undefined,
+						buttonSecondaryForeground: undefined,
+						buttonSecondaryHoverBackground: undefined,
+						buttonSecondaryBorder: undefined
+					}),
+					secondary: true,
+					ariaLabel: localize('pluginWorkspaceScopeAria', 'Manage enablement scope for {0}. Current scope: this workspace.', item.name),
+					title: false
+				})
+			);
 			scopeBadge = badge;
 			badge.element.classList.add('inline-badge', 'plugin-scope-badge');
 			scopeBadges?.push(badge.element);
 			badge.element.setAttribute('aria-haspopup', 'menu');
 			badge.element.setAttribute('aria-expanded', 'false');
-			badge.label = localize('pluginWorkspaceScopeBadge', "This Workspace");
+			badge.label = localize('pluginWorkspaceScopeBadge', 'This Workspace');
 			badge.enabled = scopeAction !== undefined && scopeAction.enabled !== false;
-			disposables.add(this.hoverService.setupDelayedHover(badge.element, {
-				content: scopeAction?.enabled === false && scopeAction.tooltip ? scopeAction.tooltip
-					: localize('pluginWorkspaceScopeDescription', "Enablement is managed separately for this workspace."),
-				style: HoverStyle.Pointer,
-			}));
+			disposables.add(
+				this.hoverService.setupDelayedHover(badge.element, {
+					content:
+						scopeAction?.enabled === false && scopeAction.tooltip
+							? scopeAction.tooltip
+							: localize('pluginWorkspaceScopeDescription', 'Enablement is managed separately for this workspace.'),
+					style: HoverStyle.Pointer
+				})
+			);
 			disposables.add(DOM.addDisposableGenericMouseDownListener(badge.element, event => DOM.EventHelper.stop(event, true)));
-			disposables.add(badge.onDidClick(event => {
-				DOM.EventHelper.stop(event, true);
-				if (!scopeAction) {
-					return;
-				}
-				const menuDisposables = new DisposableStore();
-				badge.element.setAttribute('aria-expanded', 'true');
-				this.contextMenuService.showContextMenu({
-					getAnchor: () => badge.element,
-					getActions: () => this.getRemotePluginActions({ ...item, actions: [scopeAction] }).map(action => menuDisposables.add(action)),
-					onHide: () => {
-						menuDisposables.dispose();
-						badge.element.setAttribute('aria-expanded', 'false');
-						if (badge.element.isConnected) {
-							badge.focus();
+			disposables.add(
+				badge.onDidClick(event => {
+					DOM.EventHelper.stop(event, true);
+					if (!scopeAction) {
+						return;
+					}
+					const menuDisposables = new DisposableStore();
+					badge.element.setAttribute('aria-expanded', 'true');
+					this.contextMenuService.showContextMenu({
+						getAnchor: () => badge.element,
+						getActions: () => this.getRemotePluginActions({ ...item, actions: [scopeAction] }).map(action => menuDisposables.add(action)),
+						onHide: () => {
+							menuDisposables.dispose();
+							badge.element.setAttribute('aria-expanded', 'false');
+							if (badge.element.isConnected) {
+								badge.focus();
+							}
 						}
-					},
-				});
-			}));
+					});
+				})
+			);
 		}
 		const progress = DOM.append(actions, $('span.plugin-scope-progress', { 'aria-hidden': 'true' }));
 		progress.classList.add(...ThemeIcon.asClassNameArray(ThemeIcon.modify(Codicon.loading, 'spin')));
-		disposables.add(this.hoverService.setupDelayedHover(progress, {
-			content: localize('pluginScopeChanging', "Changing scope..."),
-			style: HoverStyle.Pointer,
-		}));
-		const toggle = disposables.add(new CustomizationToggle({
-			ariaLabel: label,
-			checked: item.enabled ?? action.checked,
-			disabled: action.enabled === false,
-			title: false,
-		}));
+		disposables.add(
+			this.hoverService.setupDelayedHover(progress, {
+				content: localize('pluginScopeChanging', 'Changing scope...'),
+				style: HoverStyle.Pointer
+			})
+		);
+		const toggle = disposables.add(
+			new CustomizationToggle({
+				ariaLabel: label,
+				checked: item.enabled ?? action.checked,
+				disabled: action.enabled === false,
+				title: false
+			})
+		);
 		DOM.append(actions, toggle.domNode);
 		const pending = this.getPendingPluginScopeChanges();
 		const key = this.getPluginScopeChangeKey(item);
-		disposables.add(autorun(reader => {
-			const busy = pending.read(reader).has(key);
-			progress.style.display = busy ? '' : 'none';
-			actions.setAttribute('aria-busy', String(busy));
-			toggle.disabled = busy || action.enabled === false;
-			if (scopeBadge) {
-				scopeBadge.enabled = !busy && scopeAction !== undefined && scopeAction.enabled !== false;
-			}
-		}));
-		disposables.add(this.hoverService.setupDelayedHover(toggle.domNode, {
-			content: action.tooltip ?? action.label,
-			style: HoverStyle.Pointer,
-		}));
+		disposables.add(
+			autorun(reader => {
+				const busy = pending.read(reader).has(key);
+				progress.style.display = busy ? '' : 'none';
+				actions.setAttribute('aria-busy', String(busy));
+				toggle.disabled = busy || action.enabled === false;
+				if (scopeBadge) {
+					scopeBadge.enabled = !busy && scopeAction !== undefined && scopeAction.enabled !== false;
+				}
+			})
+		);
+		disposables.add(
+			this.hoverService.setupDelayedHover(toggle.domNode, {
+				content: action.tooltip ?? action.label,
+				style: HoverStyle.Pointer
+			})
+		);
 		disposables.add(DOM.addDisposableGenericMouseDownListener(toggle.domNode, event => DOM.EventHelper.stop(event, true)));
-		disposables.add(toggle.onChange(async () => {
-			toggle.disabled = true;
-			try {
-				await action.run();
-			} catch (error) {
-				toggle.checked = item.enabled ?? action.checked ?? false;
-				toggle.disabled = action.enabled === false;
-				this.notificationService.error(localize('pluginEnablementFailed', "Unable to change plugin enablement: {0}", getErrorMessage(error)));
-			}
-		}));
+		disposables.add(
+			toggle.onChange(async () => {
+				toggle.disabled = true;
+				try {
+					await action.run();
+				} catch (error) {
+					toggle.checked = item.enabled ?? action.checked ?? false;
+					toggle.disabled = action.enabled === false;
+					this.notificationService.error(localize('pluginEnablementFailed', 'Unable to change plugin enablement: {0}', getErrorMessage(error)));
+				}
+			})
+		);
 		return toggle.domNode;
 	}
 
@@ -1567,87 +1767,114 @@ export class PluginListWidget extends Disposable {
 		// Plugins the harness reports itself belong to the scope they apply to
 		// (a host-level install is the user's), not to a separate "remote" group.
 		const { host: hostItems, client: clientItems } = this.getSessionPluginEntries();
-		const hostEntriesFor = (scope: AICustomizationScope) => hostItems
-			.filter(item => (item.scope ?? AICustomizationScopes.user) === scope)
-			.map(item => ({ type: 'remote-item' as const, item }));
+		const hostEntriesFor = (scope: AICustomizationScope) =>
+			hostItems.filter(item => (item.scope ?? AICustomizationScopes.user) === scope).map(item => ({ type: 'remote-item' as const, item }));
 		const workspaceHostEntries = hostEntriesFor(AICustomizationScopes.workspace);
 		const builtinEntries = [
 			...partitionedInstalledItems.builtin.map(item => ({ type: 'plugin-item' as const, item })),
-			...hostEntriesFor(AICustomizationScopes.application),
+			...hostEntriesFor(AICustomizationScopes.application)
 		];
-		const folderGroupOf = (item: IHarnessPluginItem) => item.plugin.contentUri && getAICustomizationWorkspaceGroupForResource(item.plugin.contentUri, this.workspaceContextService)?.key;
-		const workspaceDefinitions = workspaceGroups.length > 0
-			? workspaceGroups.map(group => ({
-				id: group.key,
-				label: localize('workspaceFolderPluginsGroup', "Workspace · {0}", group.label),
-				description: localize('workspacePluginsGroupDescription', "Plugins included or excluded specifically for this workspace."),
-				icon: Codicon.folder,
-				children: partitionedInstalledItems.workspace
-					.filter(item => folderGroupOf(item) === group.key)
-					.map(item => ({ type: 'plugin-item' as const, item })),
-			}))
-			: [{
-				id: 'workspace',
-				label: localize('workspacePluginsGroup', "Workspace"),
-				description: localize('workspacePluginsGroupDescription', "Plugins included or excluded specifically for this workspace."),
-				icon: Codicon.folder,
-				children: [...partitionedInstalledItems.workspace.map(item => ({ type: 'plugin-item' as const, item })), ...workspaceHostEntries],
-			}];
+		const folderGroupOf = (item: IHarnessPluginItem) =>
+			item.plugin.contentUri && getAICustomizationWorkspaceGroupForResource(item.plugin.contentUri, this.workspaceContextService)?.key;
+		const workspaceDefinitions =
+			workspaceGroups.length > 0
+				? workspaceGroups.map(group => ({
+						id: group.key,
+						label: localize('workspaceFolderPluginsGroup', 'Workspace · {0}', group.label),
+						description: localize('workspacePluginsGroupDescription', 'Plugins included or excluded specifically for this workspace.'),
+						icon: Codicon.folder,
+						children: partitionedInstalledItems.workspace
+							.filter(item => folderGroupOf(item) === group.key)
+							.map(item => ({ type: 'plugin-item' as const, item }))
+					}))
+				: [
+						{
+							id: 'workspace',
+							label: localize('workspacePluginsGroup', 'Workspace'),
+							description: localize('workspacePluginsGroupDescription', 'Plugins included or excluded specifically for this workspace.'),
+							icon: Codicon.folder,
+							children: [...partitionedInstalledItems.workspace.map(item => ({ type: 'plugin-item' as const, item })), ...workspaceHostEntries]
+						}
+					];
 		// A workspace decision for a plugin whose content location the harness doesn't report belongs to no folder.
-		const workspaceFallbackEntries = workspaceGroups.length > 0
-			? [
-				...partitionedInstalledItems.workspace
-					.filter(item => !workspaceGroups.some(group => group.key === folderGroupOf(item)))
-					.map(item => ({ type: 'plugin-item' as const, item })),
-				...workspaceHostEntries,
-			]
-			: [];
-		const userEntries = [...partitionedInstalledItems.user.map(item => ({ type: 'plugin-item' as const, item })), ...hostEntriesFor(AICustomizationScopes.user)];
+		const workspaceFallbackEntries =
+			workspaceGroups.length > 0
+				? [
+						...partitionedInstalledItems.workspace
+							.filter(item => !workspaceGroups.some(group => group.key === folderGroupOf(item)))
+							.map(item => ({ type: 'plugin-item' as const, item })),
+						...workspaceHostEntries
+					]
+				: [];
+		const userEntries = [
+			...partitionedInstalledItems.user.map(item => ({ type: 'plugin-item' as const, item })),
+			...hostEntriesFor(AICustomizationScopes.user)
+		];
 		const clientEntries = clientItems.map(item => ({ type: 'remote-item' as const, item }));
 		const showLegacyMarketplace = shouldShowLegacyPluginMarketplace(this.configurationService);
-		const availableItems = !showLegacyMarketplace ? [] : this.browseMode || this.searchQuery.trim()
-			? this.marketplaceItems : this.getUninstalledMarketplaceItems(this.marketplaceSnapshot.items);
+		const availableItems = !showLegacyMarketplace
+			? []
+			: this.browseMode || this.searchQuery.trim()
+				? this.marketplaceItems
+				: this.getUninstalledMarketplaceItems(this.marketplaceSnapshot.items);
 		const availableEntries = availableItems.map(item => ({ type: 'marketplace-item' as const, item }));
 		const definitions = [
 			...workspaceDefinitions,
-			...(workspaceGroups.length > 0 ? [{
-				id: 'workspace',
-				label: localize('workspacePluginsGroup', "Workspace"),
-				description: localize('workspacePluginsGroupDescription', "Plugins included or excluded specifically for this workspace."),
-				icon: Codicon.folder,
-				children: workspaceFallbackEntries,
-			}] : []),
+			...(workspaceGroups.length > 0
+				? [
+						{
+							id: 'workspace',
+							label: localize('workspacePluginsGroup', 'Workspace'),
+							description: localize('workspacePluginsGroupDescription', 'Plugins included or excluded specifically for this workspace.'),
+							icon: Codicon.folder,
+							children: workspaceFallbackEntries
+						}
+					]
+				: []),
 			{
 				id: 'user',
-				label: localize('userPluginsGroup', "User"),
-				description: localize('userPluginsGroupDescription', "Plugins installed for your profile and available across workspaces."),
+				label: localize('userPluginsGroup', 'User'),
+				description: localize('userPluginsGroupDescription', 'Plugins installed for your profile and available across workspaces.'),
 				icon: Codicon.account,
-				children: userEntries,
+				children: userEntries
 			},
-			...(clientEntries.length > 0 ? [{
-				id: 'client',
-				label: localize('clientPluginsGroup', "From VS Code"),
-				description: localize('clientPluginsGroupDescription', "Plugins that VS Code provides to this session."),
-				icon: Codicon.vscode,
-				children: clientEntries,
-			}] : []),
-			...(builtinEntries.length > 0 ? [{
-				id: 'builtin',
-				label: localize('builtinPluginsGroup', "Built-in"),
-				description: localize('builtinPluginsGroupDescription', "Plugins built into the agent."),
-				icon: Codicon.vscode,
-				children: builtinEntries,
-			}] : []),
+			...(clientEntries.length > 0
+				? [
+						{
+							id: 'client',
+							label: localize('clientPluginsGroup', 'From VS Code'),
+							description: localize('clientPluginsGroupDescription', 'Plugins that VS Code provides to this session.'),
+							icon: Codicon.vscode,
+							children: clientEntries
+						}
+					]
+				: []),
+			...(builtinEntries.length > 0
+				? [
+						{
+							id: 'builtin',
+							label: localize('builtinPluginsGroup', 'Built-in'),
+							description: localize('builtinPluginsGroupDescription', 'Plugins built into the agent.'),
+							icon: Codicon.vscode,
+							children: builtinEntries
+						}
+					]
+				: []),
 			{
 				id: 'available',
-				label: localize('availablePluginsSection', "Available"),
-				description: localize('availablePluginsSectionDescription', "Browse and install plugins from your marketplaces."),
+				label: localize('availablePluginsSection', 'Available'),
+				description: localize('availablePluginsSectionDescription', 'Browse and install plugins from your marketplaces.'),
 				icon: Codicon.extensions,
-				children: availableEntries,
-			},
-		].filter(group => group.id === 'available'
-			? showLegacyMarketplace
-			: group.id === 'user' || (group.id === 'workspace' && workspaceGroups.length === 0) || workspaceGroups.some(workspace => workspace.key === group.id) || group.children.length > 0);
+				children: availableEntries
+			}
+		].filter(group =>
+			group.id === 'available'
+				? showLegacyMarketplace
+				: group.id === 'user' ||
+					(group.id === 'workspace' && workspaceGroups.length === 0) ||
+					workspaceGroups.some(workspace => workspace.key === group.id) ||
+					group.children.length > 0
+		);
 
 		this.currentTreeGroups = definitions.map((group, index): ICustomizationTreeGroup<IPluginListEntry> => {
 			const element: IPluginGroupHeaderEntry = {
@@ -1659,7 +1886,7 @@ export class PluginListWidget extends Disposable {
 				count: group.children.length,
 				isFirst: index === 0,
 				description: group.description,
-				collapsed: false,
+				collapsed: false
 			};
 			return {
 				id: group.id,
@@ -1667,7 +1894,7 @@ export class PluginListWidget extends Disposable {
 				description: group.description,
 				count: group.children.length,
 				element,
-				children: group.children,
+				children: group.children
 			};
 		});
 
@@ -1676,7 +1903,7 @@ export class PluginListWidget extends Disposable {
 			element: group.element,
 			collapsible: true,
 			collapsed: !isFiltering && this.collapsedGroups.has(group.id),
-			children: group.children.map(element => ({ element })),
+			children: group.children.map(element => ({ element }))
 		}));
 		this.list.setChildren(null, children);
 		this.updateToolbarActions();
@@ -1695,7 +1922,11 @@ export class PluginListWidget extends Disposable {
 		const actions = DOM.append(container, $('.plugin-card-section-actions'));
 		const isMultiRootWorkspaceFallback = entry.group === 'workspace' && getAICustomizationWorkspaceGroups(this.workspaceContextService).length > 0;
 		if (entry.group === 'user' || (entry.group === 'workspace' && !isMultiRootWorkspaceFallback) || isAICustomizationWorkspaceGroupKey(entry.group)) {
-			if (this.hasPluginUpdateProvider() ? entry.group === 'user' : this.pluginOperations.get()?.update && this.installedItems.some(item => item.plugin.marketplaceId !== undefined)) {
+			if (
+				this.hasPluginUpdateProvider()
+					? entry.group === 'user'
+					: this.pluginOperations.get()?.update && this.installedItems.some(item => item.plugin.marketplaceId !== undefined)
+			) {
 				this.renderPluginUpdateAction(actions, disposables);
 			}
 			this.renderPluginAddAction(actions, disposables);
@@ -1715,28 +1946,30 @@ export class PluginListWidget extends Disposable {
 		}
 		const actionLabel = primary.tooltip ?? primary.label;
 		if (secondary.length > 0) {
-			const secondaryActions = secondary.map((action, index) => disposables.add(new Action(
-				`plugin_tree_add_${index}`,
-				this.formatActionLabel(action),
-				undefined,
-				action.enabled !== false,
-				() => this.runPluginAction(action),
-			)));
-			const button = disposables.add(new ButtonWithDropdown(container, {
-				...getButtonStyles({
-					buttonSecondaryBackground: undefined,
-					buttonSecondaryForeground: undefined,
-					buttonSecondaryHoverBackground: undefined,
-					buttonSecondaryBorder: undefined,
-				}),
-				secondary: true,
-				supportIcons: true,
-				contextMenuProvider: this.contextMenuService,
-				addPrimaryActionToDropdown: false,
-				actions: { getActions: () => secondaryActions },
-				title: actionLabel,
-				ariaLabel: actionLabel,
-			}));
+			const secondaryActions = secondary.map((action, index) =>
+				disposables.add(
+					new Action(`plugin_tree_add_${index}`, this.formatActionLabel(action), undefined, action.enabled !== false, () =>
+						this.runPluginAction(action)
+					)
+				)
+			);
+			const button = disposables.add(
+				new ButtonWithDropdown(container, {
+					...getButtonStyles({
+						buttonSecondaryBackground: undefined,
+						buttonSecondaryForeground: undefined,
+						buttonSecondaryHoverBackground: undefined,
+						buttonSecondaryBorder: undefined
+					}),
+					secondary: true,
+					supportIcons: true,
+					contextMenuProvider: this.contextMenuService,
+					addPrimaryActionToDropdown: false,
+					actions: { getActions: () => secondaryActions },
+					title: actionLabel,
+					ariaLabel: actionLabel
+				})
+			);
 			button.element.classList.add('plugin-installed-action', 'plugin-card-split-button');
 			button.primaryButton.element.classList.add('plugin-card-ghost-button');
 			button.dropdownButton.element.classList.add('plugin-card-ghost-button');
@@ -1748,18 +1981,20 @@ export class PluginListWidget extends Disposable {
 			disposables.add(button.onDidClick(() => this.runPluginAction(primary)));
 			return;
 		}
-		const button = disposables.add(new Button(container, {
-			...getButtonStyles({
-				buttonSecondaryBackground: undefined,
-				buttonSecondaryForeground: undefined,
-				buttonSecondaryHoverBackground: undefined,
-				buttonSecondaryBorder: undefined,
-			}),
-			secondary: true,
-			supportIcons: true,
-			title: actionLabel,
-			ariaLabel: actionLabel,
-		}));
+		const button = disposables.add(
+			new Button(container, {
+				...getButtonStyles({
+					buttonSecondaryBackground: undefined,
+					buttonSecondaryForeground: undefined,
+					buttonSecondaryHoverBackground: undefined,
+					buttonSecondaryBorder: undefined
+				}),
+				secondary: true,
+				supportIcons: true,
+				title: actionLabel,
+				ariaLabel: actionLabel
+			})
+		);
 		button.element.classList.add('plugin-installed-action', 'plugin-card-ghost-button', 'plugin-card-icon-button');
 		button.icon = Codicon.add;
 		button.enabled = primary.enabled !== false;
@@ -1767,20 +2002,22 @@ export class PluginListWidget extends Disposable {
 	}
 
 	private renderPluginUpdateAction(container: HTMLElement, disposables: DisposableStore): void {
-		const label = localize('updatePluginsFromPluginList', "Update Plugins");
-		const button = disposables.add(new Button(container, {
-			...getButtonStyles({
-				buttonSecondaryBackground: undefined,
-				buttonSecondaryForeground: undefined,
-				buttonSecondaryHoverBackground: undefined,
-				buttonSecondaryBorder: undefined,
-			}),
-			secondary: true,
-			supportIcons: true,
-			title: label,
-			ariaLabel: label,
-			hoverDelegate: getDefaultHoverDelegate('element'),
-		}));
+		const label = localize('updatePluginsFromPluginList', 'Update Plugins');
+		const button = disposables.add(
+			new Button(container, {
+				...getButtonStyles({
+					buttonSecondaryBackground: undefined,
+					buttonSecondaryForeground: undefined,
+					buttonSecondaryHoverBackground: undefined,
+					buttonSecondaryBorder: undefined
+				}),
+				secondary: true,
+				supportIcons: true,
+				title: label,
+				ariaLabel: label,
+				hoverDelegate: getDefaultHoverDelegate('element')
+			})
+		);
 		button.element.classList.add('plugin-card-icon-button', 'plugin-card-ghost-button', 'plugin-update-button');
 		const setIcon = (icon: ThemeIcon) => {
 			if (this.workspaceService.isSessionsWindow) {
@@ -1791,30 +2028,34 @@ export class PluginListWidget extends Disposable {
 		};
 		setIcon(Codicon.refresh);
 		disposables.add(button.onDidClick(() => this.runUpdatePluginsAction(button)));
-		disposables.add(autorun(reader => {
-			const commandRunning = this.updateCommandRunning.read(reader);
-			const updating = this.pluginUpdatesService.updating.read(reader);
-			const state = this.pluginUpdatesService.state.read(reader);
-			const busy = commandRunning || updating;
-			button.enabled = !busy && !state.loading;
-			setIcon(busy ? ThemeIcon.modify(Codicon.sync, 'spin') : Codicon.refresh);
-		}));
+		disposables.add(
+			autorun(reader => {
+				const commandRunning = this.updateCommandRunning.read(reader);
+				const updating = this.pluginUpdatesService.updating.read(reader);
+				const state = this.pluginUpdatesService.state.read(reader);
+				const busy = commandRunning || updating;
+				button.enabled = !busy && !state.loading;
+				setIcon(busy ? ThemeIcon.modify(Codicon.sync, 'spin') : Codicon.refresh);
+			})
+		);
 	}
 
 	private renderBrowseMarketplaceAction(container: HTMLElement, disposables: DisposableStore): void {
-		const label = localize('browseMarketplace', "Browse Marketplace");
-		const button = disposables.add(new Button(container, {
-			...getButtonStyles({
-				buttonSecondaryBackground: undefined,
-				buttonSecondaryForeground: undefined,
-				buttonSecondaryHoverBackground: undefined,
-				buttonSecondaryBorder: undefined,
-			}),
-			secondary: true,
-			supportIcons: true,
-			title: label,
-			ariaLabel: label,
-		}));
+		const label = localize('browseMarketplace', 'Browse Marketplace');
+		const button = disposables.add(
+			new Button(container, {
+				...getButtonStyles({
+					buttonSecondaryBackground: undefined,
+					buttonSecondaryForeground: undefined,
+					buttonSecondaryHoverBackground: undefined,
+					buttonSecondaryBorder: undefined
+				}),
+				secondary: true,
+				supportIcons: true,
+				title: label,
+				ariaLabel: label
+			})
+		);
 		button.element.classList.add('plugin-installed-action', 'plugin-card-ghost-button');
 		button.label = `$(${Codicon.library.id}) ${label}`;
 		disposables.add(button.onDidClick(() => this.toggleBrowseMode(true)));
@@ -1832,7 +2073,7 @@ export class PluginListWidget extends Disposable {
 		this.emptyContainer.style.display = showTree ? 'none' : 'flex';
 		if (!showTree) {
 			this.emptyText.textContent = localize('noMatchingPlugins', "No plugins match '{0}'", this.searchQuery);
-			this.emptySubtext.textContent = localize('tryDifferentSearch', "Try a different search term");
+			this.emptySubtext.textContent = localize('tryDifferentSearch', 'Try a different search term');
 		}
 	}
 
@@ -1847,7 +2088,13 @@ export class PluginListWidget extends Disposable {
 
 		this.renderPluginTree();
 
-		if (shouldLoadPluginMarketplaceSnapshot(this.visible.get(), this.marketplaceSnapshot.state, this.isBrowseMarketplaceAvailable() && shouldShowLegacyPluginMarketplace(this.configurationService))) {
+		if (
+			shouldLoadPluginMarketplaceSnapshot(
+				this.visible.get(),
+				this.marketplaceSnapshot.state,
+				this.isBrowseMarketplaceAvailable() && shouldShowLegacyPluginMarketplace(this.configurationService)
+			)
+		) {
 			void this.queryMarketplaceSnapshot();
 		}
 	}
@@ -1858,7 +2105,12 @@ export class PluginListWidget extends Disposable {
 
 	/** Whether the active harness lists a plugin installed from the marketplace plugin `item`. */
 	private isInstalledFromMarketplace(item: IHarnessMarketplacePluginItem): boolean {
-		return this.pluginOperations.get()?.plugins.get().items.some(plugin => isInstalledFromMarketplacePlugin(plugin, item)) ?? false;
+		return (
+			this.pluginOperations
+				.get()
+				?.plugins.get()
+				.items.some(plugin => isInstalledFromMarketplacePlugin(plugin, item)) ?? false
+		);
 	}
 
 	/**
@@ -1893,7 +2145,7 @@ export class PluginListWidget extends Disposable {
 			return;
 		}
 		this.marketplaceSnapshotCts?.dispose(true);
-		const cts = this.marketplaceSnapshotCts = new CancellationTokenSource();
+		const cts = (this.marketplaceSnapshotCts = new CancellationTokenSource());
 		try {
 			const items = await this.getMarketplacePlugins('', cts.token);
 			if (this.marketplaceSnapshotCts !== cts) {
@@ -1949,8 +2201,8 @@ export class PluginListWidget extends Disposable {
 		this.updateToolbarActions();
 
 		const searchLabel = browse
-			? localize('searchMarketplacePlaceholder', "Search plugin marketplace...")
-			: localize('searchPluginsPlaceholder', "Search plugins...");
+			? localize('searchMarketplacePlaceholder', 'Search plugin marketplace...')
+			: localize('searchPluginsPlaceholder', 'Search plugins...');
 		this.searchInput.setPlaceHolder(searchLabel);
 		this.searchInput.setAriaLabel(searchLabel);
 
@@ -1972,13 +2224,13 @@ export class PluginListWidget extends Disposable {
 			return;
 		}
 		this.marketplaceCts?.dispose(true);
-		const cts = this.marketplaceCts = new CancellationTokenSource();
+		const cts = (this.marketplaceCts = new CancellationTokenSource());
 		const query = this.searchQuery.toLowerCase().trim();
 		const browseMode = this.browseMode;
 
 		if (!options?.quiet) {
 			this.showEmptySurface();
-			this.emptyText.textContent = localize('loadingMarketplace', "Loading marketplace...");
+			this.emptyText.textContent = localize('loadingMarketplace', 'Loading marketplace...');
 			this.emptySubtext.textContent = '';
 		}
 
@@ -2010,8 +2262,8 @@ export class PluginListWidget extends Disposable {
 			if (this.isCurrentMarketplaceRequest(cts, query, browseMode)) {
 				this.marketplaceItems = [];
 				this.showEmptySurface();
-				this.emptyText.textContent = localize('marketplaceError', "Unable to load marketplace");
-				this.emptySubtext.textContent = localize('tryAgainLater', "Check your connection and try again");
+				this.emptyText.textContent = localize('marketplaceError', 'Unable to load marketplace');
+				this.emptySubtext.textContent = localize('tryAgainLater', 'Check your connection and try again');
 			}
 		}
 	}
@@ -2028,7 +2280,7 @@ export class PluginListWidget extends Disposable {
 			return;
 		}
 		this.marketplaceCts?.dispose(true);
-		const cts = this.marketplaceCts = new CancellationTokenSource();
+		const cts = (this.marketplaceCts = new CancellationTokenSource());
 		try {
 			const items = await this.getMarketplacePlugins(query, cts.token);
 			if (!this.isCurrentMarketplaceRequest(cts, query, false)) {
@@ -2049,8 +2301,8 @@ export class PluginListWidget extends Disposable {
 			}
 			this.marketplaceItems = [];
 			this.searchInput.showMessage({
-				content: localize('pluginSearchMarketplaceUnavailable', "Marketplace results are unavailable. Showing installed plugins only."),
-				type: MessageType.WARNING,
+				content: localize('pluginSearchMarketplaceUnavailable', 'Marketplace results are unavailable. Showing installed plugins only.'),
+				type: MessageType.WARNING
 			});
 			await this.filterPlugins();
 			return;
@@ -2068,7 +2320,7 @@ export class PluginListWidget extends Disposable {
 			browseMode,
 			this.browseMode,
 			this.marketplaceCts === cts,
-			cts.token.isCancellationRequested,
+			cts.token.isCancellationRequested
 		);
 	}
 
@@ -2235,9 +2487,9 @@ export class PluginListWidget extends Disposable {
 			this.delayedFilter.cancel();
 		}
 		await this.filterPlugins();
-		const entry = this.getVisiblePluginEntries().find(entry =>
-			entry.type === 'plugin-item' && isEqual(entry.item.plugin.contentUri, uri)
-			|| entry.type === 'remote-item' && isEqual(entry.item.uri, uri)
+		const entry = this.getVisiblePluginEntries().find(
+			entry =>
+				(entry.type === 'plugin-item' && isEqual(entry.item.plugin.contentUri, uri)) || (entry.type === 'remote-item' && isEqual(entry.item.uri, uri))
 		);
 		if (!entry) {
 			return false;
@@ -2287,7 +2539,7 @@ export class PluginListWidget extends Disposable {
 			name: item.name,
 			enabled: item.plugin.enablement.effective,
 			organizationControl: getHarnessPluginOrganizationControl(item.plugin),
-			actions: getHarnessPluginEnablementActions(item.plugin, operations),
+			actions: getHarnessPluginEnablementActions(item.plugin, operations)
 		};
 	}
 
@@ -2306,17 +2558,21 @@ export class PluginListWidget extends Disposable {
 		if (contentUri?.scheme === Schemas.file) {
 			groups.push([
 				disposables.add(this.instantiationService.createInstance(OpenPluginFolderAction, contentUri)),
-				disposables.add(this.instantiationService.createInstance(OpenPluginReadmeAction, joinPath(contentUri, 'README.md'))),
+				disposables.add(this.instantiationService.createInstance(OpenPluginReadmeAction, joinPath(contentUri, 'README.md')))
 			]);
 		}
 		const requiredByOrganization = item.plugin.enablement.organizationRequiredEnabled === true;
 		if (operations && (item.plugin.removable || requiredByOrganization)) {
-			groups.push([disposables.add(new UninstallPluginAction(async () => {
-				await operations.uninstall(item.plugin.id);
-				return true;
-			}, !item.plugin.removable && requiredByOrganization))]);
+			groups.push([
+				disposables.add(
+					new UninstallPluginAction(async () => {
+						await operations.uninstall(item.plugin.id);
+						return true;
+					}, !item.plugin.removable && requiredByOrganization)
+				)
+			]);
 		}
-		return groups.filter(group => group.length > 0).flatMap((group, index) => index === 0 ? group : [new Separator(), ...group]);
+		return groups.filter(group => group.length > 0).flatMap((group, index) => (index === 0 ? group : [new Separator(), ...group]));
 	}
 
 	/**
@@ -2335,24 +2591,26 @@ export class PluginListWidget extends Disposable {
 		const target = { name: plugin.label, marketplace: plugin.marketplaceId };
 		return new Action(
 			'agentPlugin.checkAndApplyUpdates',
-			localize('pluginList.checkAndApplyUpdates', "Check for and Apply Updates"),
+			localize('pluginList.checkAndApplyUpdates', 'Check for and Apply Updates'),
 			undefined,
 			!this.pluginUpdatesService.state.get().loading && !this.pluginUpdatesService.updating.get(),
-			() => this.checkAndApplyPluginUpdates(target, session),
+			() => this.checkAndApplyPluginUpdates(target, session)
 		);
 	}
 
 	private async checkAndApplyPluginUpdates(plugin: { readonly name: string; readonly marketplace: string }, session: URI): Promise<void> {
 		if (!isEqual(this.harnessService.activeSessionResource.get(), session) || !this.pluginUpdatesService.state.get().provider) {
-			this.notificationService.warn(localize('pluginList.checkNoLongerAvailable', "Plugin update checking is no longer available for the selected chat."));
+			this.notificationService.warn(
+				localize('pluginList.checkNoLongerAvailable', 'Plugin update checking is no longer available for the selected chat.')
+			);
 			return;
 		}
-		status(localize('pluginList.checkingAndUpdatingPlugin', "Checking for and applying updates for {0}.", plugin.name));
+		status(localize('pluginList.checkingAndUpdatingPlugin', 'Checking for and applying updates for {0}.', plugin.name));
 
 		try {
 			this.reportPluginUpdates(await this.pluginUpdatesService.checkAndApply(plugin));
 		} catch (error) {
-			this.notificationService.error(localize('pluginList.updateFailed', "Could not update plugins: {0}", getErrorMessage(error)));
+			this.notificationService.error(localize('pluginList.updateFailed', 'Could not update plugins: {0}', getErrorMessage(error)));
 		}
 	}
 
@@ -2361,17 +2619,34 @@ export class PluginListWidget extends Disposable {
 		const warnings = results.flatMap(result => result.warnings ?? []);
 		const updated = results.filter(result => result.success && result.changed === true);
 		if (failures.length > 0) {
-			this.notificationService.error(localize('pluginList.updatesFailed', "Could not update plugins: {0}", failures.map(result => localize('pluginList.pluginUpdateError', "{0}: {1}", result.name, result.error ?? localize('pluginList.unknownUpdateError', "Unknown error"))).join('; ')));
+			this.notificationService.error(
+				localize(
+					'pluginList.updatesFailed',
+					'Could not update plugins: {0}',
+					failures
+						.map(result =>
+							localize(
+								'pluginList.pluginUpdateError',
+								'{0}: {1}',
+								result.name,
+								result.error ?? localize('pluginList.unknownUpdateError', 'Unknown error')
+							)
+						)
+						.join('; ')
+				)
+			);
 		}
 		if (warnings.length > 0) {
 			this.notificationService.warn(warnings);
 		}
 		if (updated.length > 0) {
-			this.notificationService.info(localize('pluginList.updatedPlugins', "Updated plugins: {0}", updated.map(result => result.name).join(', ')));
+			this.notificationService.info(localize('pluginList.updatedPlugins', 'Updated plugins: {0}', updated.map(result => result.name).join(', ')));
 		} else if (failures.length === 0 && warnings.length === 0) {
-			this.notificationService.info(results.some(result => result.changed === undefined)
-				? localize('pluginList.updatesComplete', "Plugin update complete.")
-				: localize('pluginList.noUpdatesToApply', "No plugin updates to apply."));
+			this.notificationService.info(
+				results.some(result => result.changed === undefined)
+					? localize('pluginList.updatesComplete', 'Plugin update complete.')
+					: localize('pluginList.noUpdatesToApply', 'No plugin updates to apply.')
+			);
 		}
 	}
 
@@ -2380,9 +2655,9 @@ export class PluginListWidget extends Disposable {
 		if (control?.requiredEnabled === undefined) {
 			return item.actions ?? [];
 		}
-		return (item.actions ?? []).map(action => action.checked !== undefined || action.scope !== undefined
-			? { ...action, enabled: false, tooltip: getOrganizationManagedTooltip(control) }
-			: action);
+		return (item.actions ?? []).map(action =>
+			action.checked !== undefined || action.scope !== undefined ? { ...action, enabled: false, tooltip: getOrganizationManagedTooltip(control) } : action
+		);
 	}
 
 	private getRemotePluginActions(item: IPluginActionsTarget): Action[] {
@@ -2396,15 +2671,13 @@ export class PluginListWidget extends Disposable {
 				!busy && itemAction.enabled !== false,
 				() => {
 					if (itemAction.enabled === false) {
-						throw new Error(itemAction.tooltip ?? localize('pluginScopeUnavailable', "Plugin scope cannot be changed right now."));
+						throw new Error(itemAction.tooltip ?? localize('pluginScopeUnavailable', 'Plugin scope cannot be changed right now.'));
 					}
 					if (this.getPendingPluginScopeChanges().get().has(this.getPluginScopeChangeKey(item))) {
-						throw new Error(localize('pluginScopeUnavailable', "Plugin scope cannot be changed right now."));
+						throw new Error(localize('pluginScopeUnavailable', 'Plugin scope cannot be changed right now.'));
 					}
-					return itemAction.scope !== undefined && itemAction.checked === undefined
-						? this.runPluginScopeAction(item, itemAction)
-						: itemAction.run();
-				},
+					return itemAction.scope !== undefined && itemAction.checked === undefined ? this.runPluginScopeAction(item, itemAction) : itemAction.run();
+				}
 			);
 			action.tooltip = itemAction.tooltip ?? '';
 			actions.push(action);
@@ -2413,7 +2686,7 @@ export class PluginListWidget extends Disposable {
 	}
 
 	private getPendingPluginScopeChanges(): ISettableObservable<ReadonlySet<string>> {
-		return this._pendingPluginScopeChanges ??= observableValue<ReadonlySet<string>>(this, new Set());
+		return (this._pendingPluginScopeChanges ??= observableValue<ReadonlySet<string>>(this, new Set()));
 	}
 
 	private getPluginScopeChangeKey(item: IPluginActionsTarget): string {
@@ -2424,16 +2697,16 @@ export class PluginListWidget extends Disposable {
 		const pending = this.getPendingPluginScopeChanges();
 		const key = this.getPluginScopeChangeKey(item);
 		if (pending.get().has(key) || action.enabled === false) {
-			throw new Error(localize('pluginScopeUnavailable', "Plugin scope cannot be changed right now."));
+			throw new Error(localize('pluginScopeUnavailable', 'Plugin scope cannot be changed right now.'));
 		}
 		pending.set(new Set([...pending.get(), key]), undefined);
-		status(localize('pluginScopeChangingStatus', "Changing scope for {0}...", item.name));
+		status(localize('pluginScopeChangingStatus', 'Changing scope for {0}...', item.name));
 		try {
 			await action.run();
 			await this.filterPlugins();
-			status(localize('pluginScopeChangedStatus', "Scope changed for {0}.", item.name));
+			status(localize('pluginScopeChangedStatus', 'Scope changed for {0}.', item.name));
 		} catch (error) {
-			this.notificationService.error(localize('pluginScopeChangeFailed', "Unable to change plugin scope: {0}", getErrorMessage(error)));
+			this.notificationService.error(localize('pluginScopeChangeFailed', 'Unable to change plugin scope: {0}', getErrorMessage(error)));
 		} finally {
 			const remaining = new Set(pending.get());
 			remaining.delete(key);
@@ -2446,7 +2719,7 @@ export class PluginListWidget extends Disposable {
 		this.contextMenuService.showContextMenu({
 			getAnchor: () => anchor,
 			getActions: () => this.getInstalledPluginActions(item, disposables),
-			onHide: () => disposables.dispose(),
+			onHide: () => disposables.dispose()
 		});
 	}
 
@@ -2455,7 +2728,7 @@ export class PluginListWidget extends Disposable {
 		this.contextMenuService.showContextMenu({
 			getAnchor: () => anchor,
 			getActions: () => this.getRemotePluginActions(item).map(action => disposables.add(action)),
-			onHide: () => disposables.dispose(),
+			onHide: () => disposables.dispose()
 		});
 	}
 
@@ -2466,17 +2739,19 @@ export class PluginListWidget extends Disposable {
 		if (e.element.type === 'group-header') {
 			if (e.element.group === 'user' && this.hasPluginUpdateProvider()) {
 				const disposables = new DisposableStore();
-				const action = disposables.add(new Action(
-					'agentPlugin.updateAll',
-					localize('updatePlugins', "Update Plugins"),
-					undefined,
-					!this.pluginUpdatesService.state.get().loading && !this.pluginUpdatesService.updating.get(),
-					() => this.commandService.executeCommand(UpdateAgentPluginsCommandId),
-				));
+				const action = disposables.add(
+					new Action(
+						'agentPlugin.updateAll',
+						localize('updatePlugins', 'Update Plugins'),
+						undefined,
+						!this.pluginUpdatesService.state.get().loading && !this.pluginUpdatesService.updating.get(),
+						() => this.commandService.executeCommand(UpdateAgentPluginsCommandId)
+					)
+				);
 				this.contextMenuService.showContextMenu({
 					getAnchor: () => e.anchor,
 					getActions: () => [action],
-					onHide: () => disposables.dispose(),
+					onHide: () => disposables.dispose()
 				});
 			}
 			return;
@@ -2484,9 +2759,10 @@ export class PluginListWidget extends Disposable {
 
 		const entry = e.element;
 		const disposables = new DisposableStore();
-		const actions = entry.type === 'plugin-item'
-			? this.getInstalledPluginActions(entry.item, disposables)
-			: this.getRemotePluginActions(entry.item).map(action => disposables.add(action));
+		const actions =
+			entry.type === 'plugin-item'
+				? this.getInstalledPluginActions(entry.item, disposables)
+				: this.getRemotePluginActions(entry.item).map(action => disposables.add(action));
 
 		this.contextMenuService.showContextMenu({
 			getAnchor: () => e.anchor,

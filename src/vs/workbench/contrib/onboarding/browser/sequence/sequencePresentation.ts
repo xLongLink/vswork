@@ -8,7 +8,13 @@ import { onUnexpectedError } from '../../../../../base/common/errors.js';
 import { Disposable, DisposableStore } from '../../../../../base/common/lifecycle.js';
 import { IOnboardingPresentation, IOnboardingRunContext } from '../../common/onboardingPresentation.js';
 import { IOnboardingRunResult, IOnboardingScenario, OnboardingDismissReason, OnboardingOutcome } from '../../common/onboardingScenario.js';
-import { IOnboardingSequencePayload, IOnboardingSequenceStep, IOnboardingSequenceStepPresentation, ONBOARDING_SEQUENCE_PRESENTATION_KIND, onboardingSequenceStepPresentationRegistry } from '../../common/onboardingSequence.js';
+import {
+	IOnboardingSequencePayload,
+	IOnboardingSequenceStep,
+	IOnboardingSequenceStepPresentation,
+	ONBOARDING_SEQUENCE_PRESENTATION_KIND,
+	onboardingSequenceStepPresentationRegistry
+} from '../../common/onboardingSequence.js';
 
 /** Runs a heterogeneous sequence while leaving each step's rendering to its registered kind. */
 export class OnboardingSequencePresentation extends Disposable implements IOnboardingPresentation {
@@ -39,7 +45,13 @@ export class OnboardingSequencePresentation extends Disposable implements IOnboa
 				const presentation = this._presentation(step);
 				if (!presentation) {
 					onUnexpectedError(new Error(`No onboarding sequence step presentation registered for '${step.kind}'.`));
-					return { outcome: OnboardingOutcome.Aborted, shown, dismissReason: OnboardingDismissReason.Aborted, lastStepIndex, stepCount: steps.length };
+					return {
+						outcome: OnboardingOutcome.Aborted,
+						shown,
+						dismissReason: OnboardingDismissReason.Aborted,
+						lastStepIndex,
+						stepCount: steps.length
+					};
 				}
 
 				if (!presentation.countsAsVisualStep && direction === -1) {
@@ -69,10 +81,16 @@ export class OnboardingSequencePresentation extends Disposable implements IOnboa
 					visualStepIndex,
 					visualStepCount: currentVisualStepCount,
 					canGoBack: Array.from(shownVisualSteps).some(stepIndex => stepIndex < index),
-					isLastVisualStep: visualStepIndex === currentVisualStepCount - 1,
+					isLastVisualStep: visualStepIndex === currentVisualStepCount - 1
 				});
 				if (cancellation.token.isCancellationRequested || result.action === 'abort') {
-					return { outcome: OnboardingOutcome.Aborted, shown, dismissReason: OnboardingDismissReason.Aborted, lastStepIndex, stepCount: steps.length };
+					return {
+						outcome: OnboardingOutcome.Aborted,
+						shown,
+						dismissReason: OnboardingDismissReason.Aborted,
+						lastStepIndex,
+						stepCount: steps.length
+					};
 				}
 
 				if (result.shown) {
@@ -105,7 +123,7 @@ export class OnboardingSequencePresentation extends Disposable implements IOnboa
 							shown,
 							dismissReason: result.dismissReason ?? OnboardingDismissReason.SkipButton,
 							lastStepIndex,
-							stepCount: steps.length,
+							stepCount: steps.length
 						};
 				}
 			}

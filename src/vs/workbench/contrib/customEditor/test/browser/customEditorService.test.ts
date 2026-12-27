@@ -29,56 +29,66 @@ suite('CustomEditorService', () => {
 
 	test('activeCustomEditorId reports built-in editors that replaced a custom editor', () => {
 		const contextKeyProviders = new Map<string, IEditorGroupContextKeyProvider<ContextKeyValue>>();
-		const editorGroupsService = new class extends mock<IEditorGroupsService>() {
+		const editorGroupsService = new (class extends mock<IEditorGroupsService>() {
 			override registerContextKeyProvider<T extends ContextKeyValue>(provider: IEditorGroupContextKeyProvider<T>): IDisposable {
 				contextKeyProviders.set(provider.contextKey.key, provider);
 				return Disposable.None;
 			}
-		}();
-		const fileService = new class extends mock<IFileService>() {
+		})();
+		const fileService = new (class extends mock<IFileService>() {
 			override readonly onDidRunOperation = Event.None;
-		}();
-		disposables.add(new CustomEditorService(fileService, new class extends mock<IEditorService>() { }(), editorGroupsService));
+		})();
+		disposables.add(new CustomEditorService(fileService, new (class extends mock<IEditorService>() {})(), editorGroupsService));
 
 		class CompatibleEditorInput extends TestEditorInput implements ICustomEditorCompatibleInput {
 			readonly customEditorViewType = 'test.replacedCustomEditor';
 		}
-		const activeCustomEditorId = (input: EditorInput) => contextKeyProviders.get(CONTEXT_ACTIVE_CUSTOM_EDITOR_ID.key)?.getGroupContextKeyValue(new class extends mock<IEditorGroup>() {
-			override readonly activeEditorPane = new class extends mock<IVisibleEditorPane>() {
-				override readonly input = input;
-			}();
-		}());
+		const activeCustomEditorId = (input: EditorInput) =>
+			contextKeyProviders.get(CONTEXT_ACTIVE_CUSTOM_EDITOR_ID.key)?.getGroupContextKeyValue(
+				new (class extends mock<IEditorGroup>() {
+					override readonly activeEditorPane = new (class extends mock<IVisibleEditorPane>() {
+						override readonly input = input;
+					})();
+				})()
+			);
 
-		assert.deepStrictEqual({
-			compatible: activeCustomEditorId(disposables.add(new CompatibleEditorInput(URI.file('/test/pic.png'), 'testEditor'))),
-			other: activeCustomEditorId(disposables.add(new TestEditorInput(URI.file('/test/readme.md'), 'testEditor'))),
-		}, {
-			compatible: 'test.replacedCustomEditor',
-			other: '',
-		});
+		assert.deepStrictEqual(
+			{
+				compatible: activeCustomEditorId(disposables.add(new CompatibleEditorInput(URI.file('/test/pic.png'), 'testEditor'))),
+				other: activeCustomEditorId(disposables.add(new TestEditorInput(URI.file('/test/readme.md'), 'testEditor')))
+			},
+			{
+				compatible: 'test.replacedCustomEditor',
+				other: ''
+			}
+		);
 	});
 
 	test('blocks workbench undo and redo when active custom editor is read-only', () => {
-		const editorGroupsService = new class extends mock<IEditorGroupsService>() {
+		const editorGroupsService = new (class extends mock<IEditorGroupsService>() {
 			override registerContextKeyProvider(): IDisposable {
 				return Disposable.None;
 			}
-		}();
-		const fileService = new class extends mock<IFileService>() {
+		})();
+		const fileService = new (class extends mock<IFileService>() {
 			override readonly onDidRunOperation = Event.None;
-		}();
+		})();
 		let readonly = true;
 		const calls: string[] = [];
 		const activeEditor = Object.create(CustomEditorInput.prototype) as CustomEditorInput;
 		Object.assign(activeEditor, {
 			isReadonly: () => readonly,
-			undo: () => { calls.push('undo'); },
-			redo: () => { calls.push('redo'); },
+			undo: () => {
+				calls.push('undo');
+			},
+			redo: () => {
+				calls.push('redo');
+			}
 		});
-		const editorService = new class extends mock<IEditorService>() {
+		const editorService = new (class extends mock<IEditorService>() {
 			override readonly activeEditor = activeEditor;
 			override readonly activeEditorPane = undefined;
-		}();
+		})();
 		disposables.add(new CustomEditorService(fileService, editorService, editorGroupsService));
 
 		const instantiationService = disposables.add(new TestInstantiationService());

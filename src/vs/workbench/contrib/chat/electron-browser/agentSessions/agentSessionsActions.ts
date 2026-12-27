@@ -44,12 +44,31 @@ import { IChatSessionsService, isAgentHostTarget, isLocalAgentHostTarget, Sessio
 import { IChatViewTitleActionContext } from '../../common/actions/chatActions.js';
 import { getChatSessionType, isUntitledChatSession } from '../../common/model/chatUri.js';
 import { ChatInputNotificationSeverity, IChatInputNotificationService } from '../../browser/widget/input/chatInputNotificationService.js';
-import { AGENTS_LAUNCHER_COMMAND_ID, AGENTS_LAUNCHER_COMMAND_METADATA, OPEN_WORKSPACE_IN_AGENTS_WINDOW_COMMAND_ID, OPEN_AGENTS_WINDOW_PRECONDITION, OPEN_AGENTS_WINDOW_COMMAND_ID, ChatAgentLocation, ChatConfiguration, CopilotHarnessIntroductionMode, getCopilotHarnessIntroductionMode } from '../../common/constants.js';
+import {
+	AGENTS_LAUNCHER_COMMAND_ID,
+	AGENTS_LAUNCHER_COMMAND_METADATA,
+	OPEN_WORKSPACE_IN_AGENTS_WINDOW_COMMAND_ID,
+	OPEN_AGENTS_WINDOW_PRECONDITION,
+	OPEN_AGENTS_WINDOW_COMMAND_ID,
+	ChatAgentLocation,
+	ChatConfiguration,
+	CopilotHarnessIntroductionMode,
+	getCopilotHarnessIntroductionMode
+} from '../../common/constants.js';
 import { CommandsRegistry, ICommandService } from '../../../../../platform/commands/common/commands.js';
 import { ITelemetryService } from '../../../../../platform/telemetry/common/telemetry.js';
-import { logExperimentTrigger, logSettingExperimentTrigger, logUnconfiguredSettingExperimentTrigger } from '../../../../../platform/telemetry/common/experimentTrigger.js';
+import {
+	logExperimentTrigger,
+	logSettingExperimentTrigger,
+	logUnconfiguredSettingExperimentTrigger
+} from '../../../../../platform/telemetry/common/experimentTrigger.js';
 import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
-import { AgentsWindowOpenSource, IAgentsLauncherOptions, IAgentsWindowWorkspace, isAgentsWindowOpenSource } from '../../../../../platform/window/common/window.js';
+import {
+	AgentsWindowOpenSource,
+	IAgentsLauncherOptions,
+	IAgentsWindowWorkspace,
+	isAgentsWindowOpenSource
+} from '../../../../../platform/window/common/window.js';
 import { IEditorService } from '../../../../services/editor/common/editorService.js';
 import { IWorkbenchEnvironmentService } from '../../../../services/environment/common/environmentService.js';
 import { EditorResourceAccessor, SideBySideEditor } from '../../../../common/editor.js';
@@ -65,21 +84,33 @@ import { IWorkbenchAssignmentService } from '../../../../services/assignment/com
 import { serializeChatDraft, UnsupportedChatDraftAttachmentError } from '../../common/attachments/chatDraft.js';
 import { ResourceMap } from '../../../../../base/common/map.js';
 import { isEqual } from '../../../../../base/common/resources.js';
-import { CopilotHarnessIntroductionButtonVariant, copilotHarnessIntroductionButtonVariants, CopilotHarnessIntroductionCopyVariant, copilotHarnessIntroductionCopyVariants, copilotHarnessIntroductionFeedbackCommandId, copilotHarnessIntroductionLearnMoreCommandId, getCopilotHarnessIntroductionContent } from '../../browser/agentSessions/copilotHarnessIntroduction.js';
+import {
+	CopilotHarnessIntroductionButtonVariant,
+	copilotHarnessIntroductionButtonVariants,
+	CopilotHarnessIntroductionCopyVariant,
+	copilotHarnessIntroductionCopyVariants,
+	copilotHarnessIntroductionFeedbackCommandId,
+	copilotHarnessIntroductionLearnMoreCommandId,
+	getCopilotHarnessIntroductionContent
+} from '../../browser/agentSessions/copilotHarnessIntroduction.js';
 import { isNewConversation } from '../../browser/widget/input/chatInputModelUtils.js';
 import { AgentsWindowUsage } from '../../common/agentsWindowUsage.js';
 import { registerExperimentTreatments } from '../../../../services/assignment/common/experimentTreatments.js';
 import { IAgentHostEditorActivityService } from './agentHostEditorActivity.js';
 
-const OPEN_WORKSPACE_IN_AGENTS_WINDOW_TITLE = localize2('openWorkspaceInAgentsWindow', "Open in Agents");
+const OPEN_WORKSPACE_IN_AGENTS_WINDOW_TITLE = localize2('openWorkspaceInAgentsWindow', 'Open in Agents');
 const OPEN_WORKSPACE_IN_AGENTS_WINDOW_CHAT_TITLE_COMMAND_ID = 'workbench.action.chat.openWorkspaceInAgentsWindow.chatTitle';
 const OPEN_WORKSPACE_IN_AGENTS_WINDOW_TITLE_BAR_COMMAND_ID = 'workbench.action.chat.openWorkspaceInAgentsWindow.titleBar';
 const COPILOT_HARNESS_INTRODUCTION_IGNORED_STORAGE_KEY = 'chat.agentsParallelWork.copilotHarnessIntroductionIgnored';
-const openInAgentsWindowIcon = registerIcon('open-in-agents-window', Codicon.agent, localize('openInAgentsWindowIcon', "Icon for the Open in Agents Window button in the title bar."));
+const openInAgentsWindowIcon = registerIcon(
+	'open-in-agents-window',
+	Codicon.agent,
+	localize('openInAgentsWindowIcon', 'Icon for the Open in Agents Window button in the title bar.')
+);
 
 function ensureAgentModeEnabled(configurationService: IConfigurationService): void {
 	if (configurationService.getValue<boolean>(ChatConfiguration.AgentEnabled) === false) {
-		throw new Error(localize('agentsWindow.agentModeDisabled', "The Agents window is unavailable because agent mode is disabled."));
+		throw new Error(localize('agentsWindow.agentModeDisabled', 'The Agents window is unavailable because agent mode is disabled.'));
 	}
 }
 
@@ -101,21 +132,29 @@ export function getActiveWorkspaceFolder(workspaceContextService: IWorkspaceCont
  * A remote window's own agent host runs on its remote machine. For a session of that agent host, names the machine
  * so the Agents Window can open the session there, and passes the window's folder, which it opens where it can't.
  */
-export function getRemoteSessionHandoff(sessionResource: URI, remoteAuthority: string | undefined, folderUri: URI | undefined): Pick<IOpenAgentsWindowOptions, 'folderUri' | 'revealRemoteAuthority'> | undefined {
-	return remoteAuthority && isLocalAgentHostTarget(getChatSessionType(sessionResource)) ? { folderUri: folderUri?.toJSON(), revealRemoteAuthority: remoteAuthority } : undefined;
+export function getRemoteSessionHandoff(
+	sessionResource: URI,
+	remoteAuthority: string | undefined,
+	folderUri: URI | undefined
+): Pick<IOpenAgentsWindowOptions, 'folderUri' | 'revealRemoteAuthority'> | undefined {
+	return remoteAuthority && isLocalAgentHostTarget(getChatSessionType(sessionResource))
+		? { folderUri: folderUri?.toJSON(), revealRemoteAuthority: remoteAuthority }
+		: undefined;
 }
 
 function isChatWidget(widget: IChatWidget | undefined): widget is IChatWidget {
 	const viewModel = widget?.viewModel;
-	return !!widget && !!viewModel
-		&& widget.location === ChatAgentLocation.Chat
-		&& !(isIChatResourceViewContext(widget.viewContext) && (widget.viewContext.isQuickChat || widget.viewContext.isInlineChat));
+	return (
+		!!widget &&
+		!!viewModel &&
+		widget.location === ChatAgentLocation.Chat &&
+		!(isIChatResourceViewContext(widget.viewContext) && (widget.viewContext.isQuickChat || widget.viewContext.isInlineChat))
+	);
 }
 
 function isDraftWidget(widget: IChatWidget | undefined): widget is IChatWidget {
 	const viewModel = widget?.viewModel;
-	return isChatWidget(widget) && !!viewModel
-		&& isNewConversation(viewModel.sessionResource, viewModel.model.hasRequests === false);
+	return isChatWidget(widget) && !!viewModel && isNewConversation(viewModel.sessionResource, viewModel.model.hasRequests === false);
 }
 
 export function isAgentHostChatWidget(widget: IChatWidget | undefined): widget is IChatWidget {
@@ -129,13 +168,24 @@ function isAgentHostDraftWidget(widget: IChatWidget | undefined): widget is ICha
 }
 
 function isCopilotHarnessSessionType(chatSessionsService: IChatSessionsService, sessionType: string): boolean {
-	return sessionType === SessionType.AgentHostCopilot
-		|| chatSessionsService.getChatSessionContribution(sessionType)?.agentHostProviderId === SessionType.CopilotCLI;
+	return (
+		sessionType === SessionType.AgentHostCopilot ||
+		chatSessionsService.getChatSessionContribution(sessionType)?.agentHostProviderId === SessionType.CopilotCLI
+	);
 }
 
-function getDraftHandoffOptions(accessor: ServicesAccessor, sessionResource?: URI, forceTransfer = false, inputUri?: URI): Pick<IOpenAgentsWindowOptions, 'draft' | 'folderUriIsDefault'> {
+function getDraftHandoffOptions(
+	accessor: ServicesAccessor,
+	sessionResource?: URI,
+	forceTransfer = false,
+	inputUri?: URI
+): Pick<IOpenAgentsWindowOptions, 'draft' | 'folderUriIsDefault'> {
 	const widgets = accessor.get(IChatWidgetService);
-	const widget = inputUri ? widgets.getWidgetByInputUri(inputUri) : sessionResource ? widgets.getWidgetBySessionResource(sessionResource) : widgets.lastFocusedWidget;
+	const widget = inputUri
+		? widgets.getWidgetByInputUri(inputUri)
+		: sessionResource
+			? widgets.getWidgetBySessionResource(sessionResource)
+			: widgets.lastFocusedWidget;
 	if (sessionResource && !isEqual(widget?.viewModel?.sessionResource, sessionResource)) {
 		return {};
 	}
@@ -152,31 +202,46 @@ function getDraftHandoffOptions(accessor: ServicesAccessor, sessionResource?: UR
 }
 
 function canHandOffDraft(widget: IChatWidget | undefined): widget is IChatWidget {
-	return isDraftWidget(widget) && widget.scopedContextKeyService.contextMatchesRules(ContextKeyExpr.and(OPEN_AGENTS_WINDOW_PRECONDITION, ChatContextKeys.enabled));
+	return (
+		isDraftWidget(widget) &&
+		widget.scopedContextKeyService.contextMatchesRules(ContextKeyExpr.and(OPEN_AGENTS_WINDOW_PRECONDITION, ChatContextKeys.enabled))
+	);
 }
 
-function captureDraftHandoffOptions(accessor: ServicesAccessor, widget: IChatWidget | undefined): Pick<IOpenAgentsWindowOptions, 'draft' | 'folderUriIsDefault'> {
+function captureDraftHandoffOptions(
+	accessor: ServicesAccessor,
+	widget: IChatWidget | undefined
+): Pick<IOpenAgentsWindowOptions, 'draft' | 'folderUriIsDefault'> {
 	if (!canHandOffDraft(widget)) {
 		return {};
 	}
 	try {
 		const modelService = accessor.get(IModelService);
 		return {
-			draft: serializeChatDraft({ inputText: widget.getInput(), attachments: widget.attachmentModel.attachments }, resource => modelService.getModel(resource)),
+			draft: serializeChatDraft({ inputText: widget.getInput(), attachments: widget.attachmentModel.attachments }, resource =>
+				modelService.getModel(resource)
+			)
 		};
 	} catch (error) {
 		if (!(error instanceof UnsupportedChatDraftAttachmentError)) {
 			throw error;
 		}
-		accessor.get(INotificationService).warn(localize('agentsWindow.unsupportedDraftAttachment', "This draft contains context that is only available in this window. Your prompt and attachments have been kept here instead of copied to the Agents Window."));
+		accessor
+			.get(INotificationService)
+			.warn(
+				localize(
+					'agentsWindow.unsupportedDraftAttachment',
+					'This draft contains context that is only available in this window. Your prompt and attachments have been kept here instead of copied to the Agents Window.'
+				)
+			);
 		return { folderUriIsDefault: true };
 	}
 }
 
-function isOpenChatSessionInAgentsWindowOptions(value: unknown): value is { readonly agentsWindowOpenSource: AgentsWindowOpenSource; readonly reveal?: 'new'; readonly transferDraft?: boolean } {
-	return !!value
-		&& typeof value === 'object'
-		&& isAgentsWindowOpenSource((value as { readonly agentsWindowOpenSource?: unknown }).agentsWindowOpenSource);
+function isOpenChatSessionInAgentsWindowOptions(
+	value: unknown
+): value is { readonly agentsWindowOpenSource: AgentsWindowOpenSource; readonly reveal?: 'new'; readonly transferDraft?: boolean } {
+	return !!value && typeof value === 'object' && isAgentsWindowOpenSource((value as { readonly agentsWindowOpenSource?: unknown }).agentsWindowOpenSource);
 }
 
 export class OpenWorkspaceInAgentsWindowAction extends Action2 {
@@ -186,7 +251,7 @@ export class OpenWorkspaceInAgentsWindowAction extends Action2 {
 			title: OPEN_WORKSPACE_IN_AGENTS_WINDOW_TITLE,
 			category: CHAT_CATEGORY,
 			precondition: OPEN_AGENTS_WINDOW_PRECONDITION,
-			f1: true,
+			f1: true
 		});
 	}
 
@@ -205,19 +270,34 @@ export class OpenWorkspaceInAgentsWindowAction extends Action2 {
 		return { ...(file ? { file: file.toJSON() } : {}), folders: workspace.folders.map(folder => folder.uri.toJSON()) };
 	}
 
-	async run(accessor: ServicesAccessor, options?: { readonly source?: AgentsWindowOpenSource; readonly sessionResource?: URI; readonly inputUri?: URI; readonly reveal?: IOpenAgentsWindowOptions['reveal'] }): Promise<void> {
+	async run(
+		accessor: ServicesAccessor,
+		options?: {
+			readonly source?: AgentsWindowOpenSource;
+			readonly sessionResource?: URI;
+			readonly inputUri?: URI;
+			readonly reveal?: IOpenAgentsWindowOptions['reveal'];
+		}
+	): Promise<void> {
 		ensureAgentModeEnabled(accessor.get(IConfigurationService));
 		const draftOptions = options?.reveal === 'new' ? getDraftHandoffOptions(accessor, options.sessionResource, false, options.inputUri) : {};
 		const windowWorkspace = accessor.get(IWorkspaceContextService).getWorkspace();
 		// Only a workspace with a configuration file is sent, which needs the environment
 		const environmentService = windowWorkspace.configuration ? accessor.get(IWorkbenchEnvironmentService) : undefined;
-		const workspace = environmentService && windowWorkspace.configuration ? OpenWorkspaceInAgentsWindowAction.getMultiRootWorkspace(windowWorkspace, environmentService.remoteAuthority, isUntitledWorkspace(windowWorkspace.configuration, environmentService)) : undefined;
+		const workspace =
+			environmentService && windowWorkspace.configuration
+				? OpenWorkspaceInAgentsWindowAction.getMultiRootWorkspace(
+						windowWorkspace,
+						environmentService.remoteAuthority,
+						isUntitledWorkspace(windowWorkspace.configuration, environmentService)
+					)
+				: undefined;
 		await accessor.get(INativeHostService).openAgentsWindow({
 			folderUri: getInvokingWorkspaceFolder(accessor) ?? accessor.get(IWorkspaceContextService).getWorkspace().folders[0]?.uri,
 			...(workspace ? { workspace } : undefined),
 			reveal: options?.reveal,
 			source: options?.source ?? AgentsWindowOpenSource.CommandPalette,
-			...draftOptions,
+			...draftOptions
 		});
 	}
 }
@@ -233,8 +313,8 @@ export class OpenWorkspaceInAgentsWindowChatTitleAction extends Action2 {
 				id: MenuId.ChatTitleBarMenu,
 				group: 'c_sessions',
 				order: 1,
-				when: OPEN_AGENTS_WINDOW_PRECONDITION,
-			},
+				when: OPEN_AGENTS_WINDOW_PRECONDITION
+			}
 		});
 	}
 
@@ -242,7 +322,7 @@ export class OpenWorkspaceInAgentsWindowChatTitleAction extends Action2 {
 		await accessor.get(ICommandService).executeCommand(OPEN_WORKSPACE_IN_AGENTS_WINDOW_COMMAND_ID, {
 			source: AgentsWindowOpenSource.ChatTitleBar,
 			...(context?.sessionResource ? { sessionResource: context.sessionResource } : {}),
-			...(context?.inputUri ? { inputUri: context.inputUri } : {}),
+			...(context?.inputUri ? { inputUri: context.inputUri } : {})
 		});
 	}
 }
@@ -259,9 +339,9 @@ export class OpenWorkspaceInAgentsWindowTitleBarAction extends Action2 {
 				order: -1000,
 				when: ContextKeyExpr.and(
 					OPEN_AGENTS_WINDOW_PRECONDITION,
-					ContextKeyExpr.notEquals(`config.${ChatConfiguration.TitleBarOpenInAgentsWindowEnabled}`, false),
-				),
-			},
+					ContextKeyExpr.notEquals(`config.${ChatConfiguration.TitleBarOpenInAgentsWindowEnabled}`, false)
+				)
+			}
 		});
 	}
 
@@ -270,9 +350,17 @@ export class OpenWorkspaceInAgentsWindowTitleBarAction extends Action2 {
 		const sessionResource = getRevealableChatSession(accessor.get(IChatWidgetService));
 		if (sessionResource) {
 			const configurationService = accessor.get(IConfigurationService);
-			logUnconfiguredSettingExperimentTrigger(accessor.get(ITelemetryService), configurationService, ChatConfiguration.TitleBarOpenInAgentsWindowRevealCurrentSession);
+			logUnconfiguredSettingExperimentTrigger(
+				accessor.get(ITelemetryService),
+				configurationService,
+				ChatConfiguration.TitleBarOpenInAgentsWindowRevealCurrentSession
+			);
 			if (configurationService.getValue<boolean>(ChatConfiguration.TitleBarOpenInAgentsWindowRevealCurrentSession) === true) {
-				await commandService.executeCommand(OpenChatSessionInAgentsWindowAction.ID, { agentsWindowOpenSource: AgentsWindowOpenSource.TitleBar }, sessionResource);
+				await commandService.executeCommand(
+					OpenChatSessionInAgentsWindowAction.ID,
+					{ agentsWindowOpenSource: AgentsWindowOpenSource.TitleBar },
+					sessionResource
+				);
 				return;
 			}
 		}
@@ -299,9 +387,9 @@ export class ToggleOpenInAgentsWindowTitleBarAction extends ToggleTitleBarConfig
 		super(
 			ChatConfiguration.TitleBarOpenInAgentsWindowEnabled,
 			localize('toggle.openInAgentsWindow', 'Open in Agents Window'),
-			localize('toggle.openInAgentsWindowDescription', "Toggle visibility of the Open in Agents Window button in title bar"),
+			localize('toggle.openInAgentsWindowDescription', 'Toggle visibility of the Open in Agents Window button in title bar'),
 			6,
-			OPEN_AGENTS_WINDOW_PRECONDITION,
+			OPEN_AGENTS_WINDOW_PRECONDITION
 		);
 	}
 }
@@ -312,10 +400,10 @@ export class ResetCopilotHarnessIntroductionAction extends Action2 {
 	constructor() {
 		super({
 			id: ResetCopilotHarnessIntroductionAction.ID,
-			title: localize2('chat.resetCopilotHarnessIntroduction', "Reset Copilot Harness Introduction"),
+			title: localize2('chat.resetCopilotHarnessIntroduction', 'Reset Copilot Harness Introduction'),
 			category: Categories.Developer,
 			f1: true,
-			precondition: ChatContextKeys.enabled,
+			precondition: ChatContextKeys.enabled
 		});
 	}
 
@@ -328,11 +416,11 @@ export class AgentsLauncherAction extends Action2 {
 	constructor() {
 		super({
 			id: AGENTS_LAUNCHER_COMMAND_ID,
-			title: localize2('agentsLauncher', "Show Agents Launcher"),
+			title: localize2('agentsLauncher', 'Show Agents Launcher'),
 			category: CHAT_CATEGORY,
 			precondition: ContextKeyExpr.and(OPEN_AGENTS_WINDOW_PRECONDITION, ChatContextKeys.enabled),
 			f1: true,
-			metadata: AGENTS_LAUNCHER_COMMAND_METADATA,
+			metadata: AGENTS_LAUNCHER_COMMAND_METADATA
 		});
 	}
 
@@ -346,46 +434,67 @@ export class OpenAgentsWindowAction extends Action2 {
 	constructor() {
 		super({
 			id: OPEN_AGENTS_WINDOW_COMMAND_ID,
-			title: localize2('openAgentsWindow', "Open Agents Window"),
+			title: localize2('openAgentsWindow', 'Open Agents Window'),
 			category: CHAT_CATEGORY,
 			precondition: OPEN_AGENTS_WINDOW_PRECONDITION,
 			f1: true,
-			keybinding: [{
-				primary: KeyMod.CtrlCmd | KeyMod.Shift | KeyCode.KeyA,
-				weight: KeybindingWeight.WorkbenchContrib,
-				// On Linux, Ctrl+Shift+A is Toggle Block Comment, so defer to it in a focused writable editor.
-				when: ContextKeyExpr.and(ChatContextKeys.hasCreatedSessionInAgentsWindow, IsSessionsWindowContext.toNegated(), CONTEXT_ACCESSIBILITY_MODE_ENABLED.toNegated(), ContextKeyExpr.or(IsLinuxContext.toNegated(), EditorAreaFocusContext.toNegated(), EditorContextKeys.readOnly)),
-				args: { source: AgentsWindowOpenSource.KeyboardShortcut },
-			}, {
-				// In screen reader mode, Cmd/Ctrl+Shift+A conflicts with many screen reader keybindings,
-				// so require an additional Alt modifier.
-				primary: KeyMod.CtrlCmd | KeyMod.Shift | KeyMod.Alt | KeyCode.KeyA,
-				weight: KeybindingWeight.WorkbenchContrib,
-				when: ContextKeyExpr.and(ChatContextKeys.hasCreatedSessionInAgentsWindow, IsSessionsWindowContext.toNegated(), CONTEXT_ACCESSIBILITY_MODE_ENABLED),
-				args: { source: AgentsWindowOpenSource.KeyboardShortcut },
-			}],
+			keybinding: [
+				{
+					primary: KeyMod.CtrlCmd | KeyMod.Shift | KeyCode.KeyA,
+					weight: KeybindingWeight.WorkbenchContrib,
+					// On Linux, Ctrl+Shift+A is Toggle Block Comment, so defer to it in a focused writable editor.
+					when: ContextKeyExpr.and(
+						ChatContextKeys.hasCreatedSessionInAgentsWindow,
+						IsSessionsWindowContext.toNegated(),
+						CONTEXT_ACCESSIBILITY_MODE_ENABLED.toNegated(),
+						ContextKeyExpr.or(IsLinuxContext.toNegated(), EditorAreaFocusContext.toNegated(), EditorContextKeys.readOnly)
+					),
+					args: { source: AgentsWindowOpenSource.KeyboardShortcut }
+				},
+				{
+					// In screen reader mode, Cmd/Ctrl+Shift+A conflicts with many screen reader keybindings,
+					// so require an additional Alt modifier.
+					primary: KeyMod.CtrlCmd | KeyMod.Shift | KeyMod.Alt | KeyCode.KeyA,
+					weight: KeybindingWeight.WorkbenchContrib,
+					when: ContextKeyExpr.and(
+						ChatContextKeys.hasCreatedSessionInAgentsWindow,
+						IsSessionsWindowContext.toNegated(),
+						CONTEXT_ACCESSIBILITY_MODE_ENABLED
+					),
+					args: { source: AgentsWindowOpenSource.KeyboardShortcut }
+				}
+			]
 		});
 	}
 
 	async run(accessor: ServicesAccessor, args?: IOpenAgentsWindowOptions): Promise<void> {
 		ensureAgentModeEnabled(accessor.get(IConfigurationService));
 		const nativeHostService = accessor.get(INativeHostService);
-		const draftOptions: Pick<IOpenAgentsWindowOptions, 'draft' | 'folderUriIsDefault'> = args?.reveal === 'new' && !args.folderUri && !args.draft ? getDraftHandoffOptions(accessor) : {};
+		const draftOptions: Pick<IOpenAgentsWindowOptions, 'draft' | 'folderUriIsDefault'> =
+			args?.reveal === 'new' && !args.folderUri && !args.draft ? getDraftHandoffOptions(accessor) : {};
 		const invokedFromWindow = !args?.folderUri && (!args?.reveal || args.reveal === 'new');
 		const windowWorkspace = invokedFromWindow ? accessor.get(IWorkspaceContextService).getWorkspace() : undefined;
 		// Only a workspace with a configuration file is sent, which needs the environment
 		const environmentService = windowWorkspace?.configuration ? accessor.get(IWorkbenchEnvironmentService) : undefined;
-		const workspace = environmentService && windowWorkspace?.configuration ? OpenWorkspaceInAgentsWindowAction.getMultiRootWorkspace(windowWorkspace, environmentService.remoteAuthority, isUntitledWorkspace(windowWorkspace.configuration, environmentService)) : undefined;
+		const workspace =
+			environmentService && windowWorkspace?.configuration
+				? OpenWorkspaceInAgentsWindowAction.getMultiRootWorkspace(
+						windowWorkspace,
+						environmentService.remoteAuthority,
+						isUntitledWorkspace(windowWorkspace.configuration, environmentService)
+					)
+				: undefined;
 		// Where workspaces are off, the Agents window selects this folder: the active editor's, else the workspace's first.
 		const folderUri = invokedFromWindow
-			? getInvokingWorkspaceFolder(accessor) ?? (draftOptions.draft || workspace ? accessor.get(IWorkspaceContextService).getWorkspace().folders[0]?.uri : undefined)
+			? (getInvokingWorkspaceFolder(accessor) ??
+				(draftOptions.draft || workspace ? accessor.get(IWorkspaceContextService).getWorkspace().folders[0]?.uri : undefined))
 			: undefined;
 		await nativeHostService.openAgentsWindow({
 			...args,
 			...(folderUri ? { folderUri, folderUriIsDefault: !draftOptions.draft } : undefined),
 			...(workspace ? { workspace } : undefined),
 			...draftOptions,
-			source: args?.source ?? AgentsWindowOpenSource.CommandPalette,
+			source: args?.source ?? AgentsWindowOpenSource.CommandPalette
 		});
 	}
 }
@@ -398,29 +507,30 @@ export class OpenAgentsWindowAction extends Action2 {
  * window-level menus such as the title-bar Chat menu cannot show this action.
  */
 export class OpenChatSessionInAgentsWindowAction extends Action2 {
-
 	static readonly ID = 'workbench.action.chat.openSessionInAgentsWindow';
 
 	constructor() {
 		super({
 			id: OpenChatSessionInAgentsWindowAction.ID,
-			title: localize2('openSessionInAgentsWindow', "Open in Agents Window"),
+			title: localize2('openSessionInAgentsWindow', 'Open in Agents Window'),
 			category: CHAT_CATEGORY,
 			precondition: OPEN_AGENTS_WINDOW_PRECONDITION,
 			f1: false,
-			menu: [{
-				id: MenuId.ViewTitle,
-				group: '1_open',
-				order: 1,
-				when: ContextKeyExpr.and(
-					ContextKeyExpr.equals('view', ChatViewId),
-					OPEN_AGENTS_WINDOW_PRECONDITION,
-					ContextKeyExpr.or(
-						ChatContextKeys.chatSessionType.isEqualTo(SessionType.CopilotCLI),
-						ChatContextKeys.chatSessionType.isEqualTo(SessionType.AgentHostCopilot),
-					),
-				),
-			}],
+			menu: [
+				{
+					id: MenuId.ViewTitle,
+					group: '1_open',
+					order: 1,
+					when: ContextKeyExpr.and(
+						ContextKeyExpr.equals('view', ChatViewId),
+						OPEN_AGENTS_WINDOW_PRECONDITION,
+						ContextKeyExpr.or(
+							ChatContextKeys.chatSessionType.isEqualTo(SessionType.CopilotCLI),
+							ChatContextKeys.chatSessionType.isEqualTo(SessionType.AgentHostCopilot)
+						)
+					)
+				}
+			]
 		});
 	}
 
@@ -454,21 +564,36 @@ export class OpenChatSessionInAgentsWindowAction extends Action2 {
 		}
 
 		// A persisted session carries its own workspace; otherwise retain the folder for a cold open or explicit new-session reveal.
-		const draftOptions = commandOptions?.reveal === 'new' ? getDraftHandoffOptions(accessor, sessionResource, commandOptions.transferDraft === true, inputUri) : {};
+		const draftOptions =
+			commandOptions?.reveal === 'new' ? getDraftHandoffOptions(accessor, sessionResource, commandOptions.transferDraft === true, inputUri) : {};
 		const hasRealSession = sessionResource && !isUntitledChatSession(sessionResource) && commandOptions?.reveal !== 'new';
 		const folderUri = getInvokingWorkspaceFolder(accessor) ?? workspaceContextService.getWorkspace().folders[0]?.uri;
-		const remote = sessionResource && hasRealSession ? getRemoteSessionHandoff(sessionResource, accessor.get(IWorkbenchEnvironmentService).remoteAuthority, folderUri) : undefined;
+		const remote =
+			sessionResource && hasRealSession
+				? getRemoteSessionHandoff(sessionResource, accessor.get(IWorkbenchEnvironmentService).remoteAuthority, folderUri)
+				: undefined;
 		const windowWorkspace = !hasRealSession ? workspaceContextService.getWorkspace() : undefined;
 		// Only a workspace with a configuration file is sent, which needs the environment
 		const environmentService = windowWorkspace?.configuration ? accessor.get(IWorkbenchEnvironmentService) : undefined;
-		const workspace = environmentService && windowWorkspace?.configuration ? OpenWorkspaceInAgentsWindowAction.getMultiRootWorkspace(windowWorkspace, environmentService.remoteAuthority, isUntitledWorkspace(windowWorkspace.configuration, environmentService)) : undefined;
+		const workspace =
+			environmentService && windowWorkspace?.configuration
+				? OpenWorkspaceInAgentsWindowAction.getMultiRootWorkspace(
+						windowWorkspace,
+						environmentService.remoteAuthority,
+						isUntitledWorkspace(windowWorkspace.configuration, environmentService)
+					)
+				: undefined;
 		await nativeHostService.openAgentsWindow({
-			folderUri: remote ? remote.folderUri : !hasRealSession && (draftOptions.draft || folderUri?.scheme === Schemas.file) ? folderUri?.toJSON() : undefined,
+			folderUri: remote
+				? remote.folderUri
+				: !hasRealSession && (draftOptions.draft || folderUri?.scheme === Schemas.file)
+					? folderUri?.toJSON()
+					: undefined,
 			...(workspace ? { workspace } : undefined),
 			reveal: hasRealSession ? sessionResource?.toJSON() : commandOptions?.reveal,
 			revealRemoteAuthority: remote?.revealRemoteAuthority,
 			source,
-			...draftOptions,
+			...draftOptions
 		});
 	}
 }
@@ -478,7 +603,6 @@ export class OpenChatSessionInAgentsWindowAction extends Action2 {
  * expand on hover, and always expands on keyboard focus.
  */
 class OpenWorkspaceInAgentsTitleBarWidget extends BaseActionViewItem {
-
 	private static readonly LABEL_TREATMENT = 'chatOpenInAgentsTitleBarLabel';
 	private static readonly EXPAND_ON_HOVER_TREATMENT = 'chatOpenInAgentsTitleBarExpandOnHover';
 	private readonly treatments = this._register(new MutableDisposable());
@@ -502,21 +626,25 @@ class OpenWorkspaceInAgentsTitleBarWidget extends BaseActionViewItem {
 		@IWorkbenchAssignmentService private readonly assignmentService: IWorkbenchAssignmentService,
 		@ILogService private readonly logService: ILogService,
 		@ITelemetryService private readonly telemetryService: ITelemetryService,
-		@IConfigurationService private readonly configurationService: IConfigurationService,
+		@IConfigurationService private readonly configurationService: IConfigurationService
 	) {
 		super(undefined, action, options);
 		this.usage = new AgentsWindowUsage(storageService);
-		this._register(this.usage.onDidChangeCreatedSessionCount(this._store)(() => {
-			if (!this.isEligible) {
-				this.treatments.clear();
-			}
-			this.updateLabel();
-		}));
-		this._register(configurationService.onDidChangeConfiguration(e => {
-			if (e.affectsConfiguration(AGENTS_WINDOW_TITLE_BAR_ICONS_SETTING)) {
-				this.updateIcon();
-			}
-		}));
+		this._register(
+			this.usage.onDidChangeCreatedSessionCount(this._store)(() => {
+				if (!this.isEligible) {
+					this.treatments.clear();
+				}
+				this.updateLabel();
+			})
+		);
+		this._register(
+			configurationService.onDidChangeConfiguration(e => {
+				if (e.affectsConfiguration(AGENTS_WINDOW_TITLE_BAR_ICONS_SETTING)) {
+					this.updateIcon();
+				}
+			})
+		);
 	}
 
 	private get isEligible(): boolean {
@@ -529,37 +657,45 @@ class OpenWorkspaceInAgentsTitleBarWidget extends BaseActionViewItem {
 		container.classList.add('open-in-agents-titlebar-widget', 'expand-on-hover');
 		container.setAttribute('role', 'button');
 		this._register(markOnboardingTarget(container, AGENTS_WINDOW_TITLE_BAR_ONBOARDING_TARGET_ID));
-		this._register(addDisposableListener(container, EventType.MOUSE_ENTER, () => {
-			this.isHovered = true;
-			this.logExpansionExperimentTrigger();
-		}));
-		this._register(addDisposableListener(container, EventType.MOUSE_LEAVE, () => {
-			this.isHovered = false;
-		}));
-		this._register(registerExperimentTreatments<boolean>(
-			[OpenWorkspaceInAgentsTitleBarWidget.EXPAND_ON_HOVER_TREATMENT],
-			'OpenWorkspaceInAgentsTitleBarWidget',
-			([expandOnHover]) => {
-				this.expansionTreatmentResolved = true;
-				this.expansionTreatment = expandOnHover;
-				this.updateHoverExpansion();
-			},
-			this.assignmentService,
-			this.logService,
-			value => typeof value === 'boolean',
-		));
-		this._register(registerExperimentTreatments<boolean>(
-			[AGENTS_WINDOW_SWITCHER_EXPAND_ON_HOVER_TREATMENT],
-			'OpenWorkspaceInAgentsTitleBarWidget',
-			([expandOnHover]) => {
-				this.sharedExpansionTreatment = expandOnHover;
-				this.sharedExpansionTreatmentResolved = true;
-				this.updateHoverExpansion();
-			},
-			this.assignmentService,
-			this.logService,
-			value => typeof value === 'boolean',
-		));
+		this._register(
+			addDisposableListener(container, EventType.MOUSE_ENTER, () => {
+				this.isHovered = true;
+				this.logExpansionExperimentTrigger();
+			})
+		);
+		this._register(
+			addDisposableListener(container, EventType.MOUSE_LEAVE, () => {
+				this.isHovered = false;
+			})
+		);
+		this._register(
+			registerExperimentTreatments<boolean>(
+				[OpenWorkspaceInAgentsTitleBarWidget.EXPAND_ON_HOVER_TREATMENT],
+				'OpenWorkspaceInAgentsTitleBarWidget',
+				([expandOnHover]) => {
+					this.expansionTreatmentResolved = true;
+					this.expansionTreatment = expandOnHover;
+					this.updateHoverExpansion();
+				},
+				this.assignmentService,
+				this.logService,
+				value => typeof value === 'boolean'
+			)
+		);
+		this._register(
+			registerExperimentTreatments<boolean>(
+				[AGENTS_WINDOW_SWITCHER_EXPAND_ON_HOVER_TREATMENT],
+				'OpenWorkspaceInAgentsTitleBarWidget',
+				([expandOnHover]) => {
+					this.sharedExpansionTreatment = expandOnHover;
+					this.sharedExpansionTreatmentResolved = true;
+					this.updateHoverExpansion();
+				},
+				this.assignmentService,
+				this.logService,
+				value => typeof value === 'boolean'
+			)
+		);
 
 		this.hover = this._register(this.hoverService.setupManagedHover(getDefaultHoverDelegate('element'), container, ''));
 
@@ -580,7 +716,7 @@ class OpenWorkspaceInAgentsTitleBarWidget extends BaseActionViewItem {
 					this.updateLabel();
 				},
 				this.assignmentService,
-				this.logService,
+				this.logService
 			);
 		}
 	}
@@ -628,14 +764,16 @@ class OpenWorkspaceInAgentsTitleBarWidget extends BaseActionViewItem {
 		}
 		const treatmentLabel = eligible ? this.treatmentLabel : undefined;
 		this.labelElement.textContent = treatmentLabel ?? this.action.label;
-		const hoverText = this.keybindingService.appendKeybinding(treatmentLabel ?? localize('openInAgentsHover', "Open in Agents Window"), OPEN_AGENTS_WINDOW_COMMAND_ID);
+		const hoverText = this.keybindingService.appendKeybinding(
+			treatmentLabel ?? localize('openInAgentsHover', 'Open in Agents Window'),
+			OPEN_AGENTS_WINDOW_COMMAND_ID
+		);
 		this.element.setAttribute('aria-label', hoverText);
 		this.hover?.update(hoverText);
 	}
 }
 
 export class OpenWorkspaceInAgentsContribution extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.openWorkspaceInAgents.desktop';
 
 	constructor(
@@ -643,7 +781,7 @@ export class OpenWorkspaceInAgentsContribution extends Disposable implements IWo
 		@IInstantiationService instantiationService: IInstantiationService,
 		@IContextKeyService contextKeyService: IContextKeyService,
 		@IProductService productService: IProductService,
-		@IStorageService storageService: IStorageService,
+		@IStorageService storageService: IStorageService
 	) {
 		super();
 		const usage = new AgentsWindowUsage(storageService);
@@ -652,9 +790,16 @@ export class OpenWorkspaceInAgentsContribution extends Disposable implements IWo
 		updateHasCreatedSession();
 		this._register(usage.onDidChangeCreatedSessionCount(this._store)(updateHasCreatedSession));
 
-		this._register(actionViewItemService.register(MenuId.TitleBarAdjacentCenter, OPEN_WORKSPACE_IN_AGENTS_WINDOW_TITLE_BAR_COMMAND_ID, (action, options) => {
-			return instantiationService.createInstance(OpenWorkspaceInAgentsTitleBarWidget, action, options);
-		}, undefined));
+		this._register(
+			actionViewItemService.register(
+				MenuId.TitleBarAdjacentCenter,
+				OPEN_WORKSPACE_IN_AGENTS_WINDOW_TITLE_BAR_COMMAND_ID,
+				(action, options) => {
+					return instantiationService.createInstance(OpenWorkspaceInAgentsTitleBarWidget, action, options);
+				},
+				undefined
+			)
+		);
 	}
 }
 
@@ -668,12 +813,20 @@ type CopilotHarnessIntroductionLifecycleEvent = {
 };
 
 type CopilotHarnessIntroductionLifecycleClassification = {
-	stage: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Whether an eligible Copilot harness introduction opportunity was observed or the introduction was actually shown.' };
+	stage: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Whether an eligible Copilot harness introduction opportunity was observed or the introduction was actually shown.';
+	};
 	mode: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The effective Copilot harness introduction experiment mode.' };
 	chatSessionId: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The random identifier of the eligible chat session.' };
 	sessionType: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The telemetry-safe chat session type.' };
 	harness: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The underlying Agent Host harness, when applicable.' };
-	committedChatSessionId?: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The random identifier assigned when an untitled opportunity materializes, used to join later request telemetry.' };
+	committedChatSessionId?: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'The random identifier assigned when an untitled opportunity materializes, used to join later request telemetry.';
+	};
 	owner: 'justschen';
 	comment: 'Tracks eligible opportunities and actual exposure for the Copilot harness introduction experiment.';
 };
@@ -692,7 +845,16 @@ export class CopilotHarnessIntroductionContribution extends Disposable implement
 	private buttons: CopilotHarnessIntroductionButtonVariant = 'dismiss';
 	private treatmentsReady = false;
 	private updating = false;
-	private posted: { widget: IChatWidget; resource: URI; inputUri: URI; mode: CopilotHarnessIntroductionMode; copy: CopilotHarnessIntroductionCopyVariant; buttons: CopilotHarnessIntroductionButtonVariant } | undefined;
+	private posted:
+		| {
+				widget: IChatWidget;
+				resource: URI;
+				inputUri: URI;
+				mode: CopilotHarnessIntroductionMode;
+				copy: CopilotHarnessIntroductionCopyVariant;
+				buttons: CopilotHarnessIntroductionButtonVariant;
+		  }
+		| undefined;
 
 	constructor(
 		@IChatWidgetService private readonly chatWidgetService: IChatWidgetService,
@@ -706,71 +868,95 @@ export class CopilotHarnessIntroductionContribution extends Disposable implement
 		@ITelemetryService private readonly telemetryService: ITelemetryService,
 		@IWorkbenchAssignmentService assignmentService: IWorkbenchAssignmentService,
 		@ILogService private readonly logService: ILogService,
-		@IAgentHostEditorActivityService private readonly editorActivity: IAgentHostEditorActivityService,
+		@IAgentHostEditorActivityService private readonly editorActivity: IAgentHostEditorActivityService
 	) {
 		super();
-		this._register(CommandsRegistry.registerCommand(copilotHarnessIntroductionLearnMoreCommandId, (_accessor, inputUri: URI, resource: URI) => {
-			if (this.isCurrent(inputUri, resource)) {
-				return openerService.open('https://aka.ms/vscode-copilot-harness', { openExternal: true });
-			}
-			return undefined;
-		}));
-		this._register(CommandsRegistry.registerCommand(copilotHarnessIntroductionFeedbackCommandId, (_accessor, inputUri: URI, resource: URI, helpful: boolean) => {
-			if (typeof helpful === 'boolean' && this.isCurrent(inputUri, resource)) {
-				this.ignore();
-			}
-		}));
+		this._register(
+			CommandsRegistry.registerCommand(copilotHarnessIntroductionLearnMoreCommandId, (_accessor, inputUri: URI, resource: URI) => {
+				if (this.isCurrent(inputUri, resource)) {
+					return openerService.open('https://aka.ms/vscode-copilot-harness', { openExternal: true });
+				}
+				return undefined;
+			})
+		);
+		this._register(
+			CommandsRegistry.registerCommand(copilotHarnessIntroductionFeedbackCommandId, (_accessor, inputUri: URI, resource: URI, helpful: boolean) => {
+				if (typeof helpful === 'boolean' && this.isCurrent(inputUri, resource)) {
+					this.ignore();
+				}
+			})
+		);
 		this._register(chatWidgetService.onDidChangeFocusedSession(() => this.onSessionChanged()));
 		this._register(chatWidgetService.onDidAddWidget(() => this.onSessionChanged()));
 		this._register(chatWidgetService.onDidChangeWidgetVisibility(() => this.update()));
-		this._register(chatWidgetService.onDidRemoveWidget(widget => {
-			this.eligibleWidgets.delete(widget);
-			this.recentWidgets.delete(widget);
-			this.shownModes.delete(widget);
-			this.update();
-		}));
-		this._register(chatSessionsService.onDidCommitSession(({ original, committed }) => {
-			const mode = this.opportunities.get(original);
-			if (mode !== undefined && !this._store.isDisposed) {
-				this.telemetryService.publicLog2<CopilotHarnessIntroductionLifecycleEvent, CopilotHarnessIntroductionLifecycleClassification>('copilotHarnessIntroductionLifecycle', {
-					stage: 'materialized', mode, ...getChatSessionTelemetryContext(original),
-					committedChatSessionId: getChatSessionTelemetryContext(committed).chatSessionId,
-				});
-				this.opportunities.set(committed, mode);
-			}
-		}));
+		this._register(
+			chatWidgetService.onDidRemoveWidget(widget => {
+				this.eligibleWidgets.delete(widget);
+				this.recentWidgets.delete(widget);
+				this.shownModes.delete(widget);
+				this.update();
+			})
+		);
+		this._register(
+			chatSessionsService.onDidCommitSession(({ original, committed }) => {
+				const mode = this.opportunities.get(original);
+				if (mode !== undefined && !this._store.isDisposed) {
+					this.telemetryService.publicLog2<CopilotHarnessIntroductionLifecycleEvent, CopilotHarnessIntroductionLifecycleClassification>(
+						'copilotHarnessIntroductionLifecycle',
+						{
+							stage: 'materialized',
+							mode,
+							...getChatSessionTelemetryContext(original),
+							committedChatSessionId: getChatSessionTelemetryContext(committed).chatSessionId
+						}
+					);
+					this.opportunities.set(committed, mode);
+				}
+			})
+		);
 		this._register(contextKeyService.onDidChangeContext(() => this.update()));
 		this._register(workspaceContextService.onDidChangeWorkbenchState(() => this.update()));
-		this._register(storageService.onDidChangeValue(StorageScope.APPLICATION, COPILOT_HARNESS_INTRODUCTION_IGNORED_STORAGE_KEY, this._store)(() => {
-			if (!this.ignored) {
-				this.shownModes.clear();
-			}
-			this.update();
-		}));
-		this._register(configurationService.onDidChangeConfiguration(event => {
-			if (event.affectsConfiguration(ChatConfiguration.CopilotHarnessIntroductionMode)) {
-				this.update();
-			}
-		}));
-		this._register(registerExperimentTreatments(
-			[CopilotHarnessIntroductionContribution.COPY_TREATMENT, CopilotHarnessIntroductionContribution.BUTTONS_TREATMENT],
-			'CopilotHarnessIntroduction',
-			([copy, buttons]) => {
-				const copyVariant = copilotHarnessIntroductionCopyVariants.find(variant => variant === copy);
-				const buttonVariant = copilotHarnessIntroductionButtonVariants.find(variant => variant === buttons);
-				if (copy !== undefined && !copyVariant) {
-					logService.warn(`[CopilotHarnessIntroduction] Ignoring invalid ${CopilotHarnessIntroductionContribution.COPY_TREATMENT} treatment`);
+		this._register(
+			storageService.onDidChangeValue(
+				StorageScope.APPLICATION,
+				COPILOT_HARNESS_INTRODUCTION_IGNORED_STORAGE_KEY,
+				this._store
+			)(() => {
+				if (!this.ignored) {
+					this.shownModes.clear();
 				}
-				if (buttons !== undefined && !buttonVariant) {
-					logService.warn(`[CopilotHarnessIntroduction] Ignoring invalid ${CopilotHarnessIntroductionContribution.BUTTONS_TREATMENT} treatment`);
-				}
-				this.copy = copyVariant ?? 'current';
-				this.buttons = buttonVariant ?? 'dismiss';
-				this.treatmentsReady = true;
 				this.update();
-			},
-			assignmentService, logService,
-		));
+			})
+		);
+		this._register(
+			configurationService.onDidChangeConfiguration(event => {
+				if (event.affectsConfiguration(ChatConfiguration.CopilotHarnessIntroductionMode)) {
+					this.update();
+				}
+			})
+		);
+		this._register(
+			registerExperimentTreatments(
+				[CopilotHarnessIntroductionContribution.COPY_TREATMENT, CopilotHarnessIntroductionContribution.BUTTONS_TREATMENT],
+				'CopilotHarnessIntroduction',
+				([copy, buttons]) => {
+					const copyVariant = copilotHarnessIntroductionCopyVariants.find(variant => variant === copy);
+					const buttonVariant = copilotHarnessIntroductionButtonVariants.find(variant => variant === buttons);
+					if (copy !== undefined && !copyVariant) {
+						logService.warn(`[CopilotHarnessIntroduction] Ignoring invalid ${CopilotHarnessIntroductionContribution.COPY_TREATMENT} treatment`);
+					}
+					if (buttons !== undefined && !buttonVariant) {
+						logService.warn(`[CopilotHarnessIntroduction] Ignoring invalid ${CopilotHarnessIntroductionContribution.BUTTONS_TREATMENT} treatment`);
+					}
+					this.copy = copyVariant ?? 'current';
+					this.buttons = buttonVariant ?? 'dismiss';
+					this.treatmentsReady = true;
+					this.update();
+				},
+				assignmentService,
+				logService
+			)
+		);
 		this.onSessionChanged();
 	}
 
@@ -805,17 +991,28 @@ export class CopilotHarnessIntroductionContribution extends Disposable implement
 
 	private isEligible(widget: IChatWidget): boolean {
 		const resource = isAgentHostChatWidget(widget) ? widget.viewModel?.sessionResource : undefined;
-		return !!resource && widget.visible && this.treatmentsReady && !this.ignored && this.eligibleWidgets.has(widget)
-			&& getCopilotHarnessIntroductionMode(this.configurationService) !== CopilotHarnessIntroductionMode.Off
-			&& isCopilotHarnessSessionType(this.chatSessionsService, getChatSessionType(resource))
-			&& !(getChatSessionType(resource) === SessionType.AgentHostCopilot && this.workspaceContextService.getWorkbenchState() === WorkbenchState.EMPTY)
-			&& widget.scopedContextKeyService.contextMatchesRules(ContextKeyExpr.and(OPEN_AGENTS_WINDOW_PRECONDITION, ChatContextKeys.enabled));
+		return (
+			!!resource &&
+			widget.visible &&
+			this.treatmentsReady &&
+			!this.ignored &&
+			this.eligibleWidgets.has(widget) &&
+			getCopilotHarnessIntroductionMode(this.configurationService) !== CopilotHarnessIntroductionMode.Off &&
+			isCopilotHarnessSessionType(this.chatSessionsService, getChatSessionType(resource)) &&
+			!(getChatSessionType(resource) === SessionType.AgentHostCopilot && this.workspaceContextService.getWorkbenchState() === WorkbenchState.EMPTY) &&
+			widget.scopedContextKeyService.contextMatchesRules(ContextKeyExpr.and(OPEN_AGENTS_WINDOW_PRECONDITION, ChatContextKeys.enabled))
+		);
 	}
 
 	private isCurrent(inputUri: URI, resource: URI): boolean {
 		const posted = this.posted;
-		return !!posted && this.isEligible(posted.widget) && isEqual(posted.inputUri, inputUri)
-			&& isEqual(posted.resource, resource) && isEqual(posted.widget.viewModel?.sessionResource, resource);
+		return (
+			!!posted &&
+			this.isEligible(posted.widget) &&
+			isEqual(posted.inputUri, inputUri) &&
+			isEqual(posted.resource, resource) &&
+			isEqual(posted.widget.viewModel?.sessionResource, resource)
+		);
 	}
 
 	private update(): void {
@@ -826,9 +1023,12 @@ export class CopilotHarnessIntroductionContribution extends Disposable implement
 		try {
 			const widgets = this.chatWidgetService.getAllWidgets();
 			const focused = this.chatWidgetService.lastFocusedWidget;
-			const widget = focused && widgets.includes(focused) && focused.visible
-				? this.isEligible(focused) ? focused : undefined
-				: [...this.recentWidgets].reverse().find(widget => widgets.includes(widget) && this.isEligible(widget));
+			const widget =
+				focused && widgets.includes(focused) && focused.visible
+					? this.isEligible(focused)
+						? focused
+						: undefined
+					: [...this.recentWidgets].reverse().find(widget => widgets.includes(widget) && this.isEligible(widget));
 			const resource = widget?.viewModel?.sessionResource;
 			const inputUri = widget?.inputPart.inputUri;
 			if (!widget || !resource || !inputUri) {
@@ -837,8 +1037,14 @@ export class CopilotHarnessIntroductionContribution extends Disposable implement
 				return;
 			}
 			const mode = getCopilotHarnessIntroductionMode(this.configurationService);
-			if (this.posted?.widget === widget && isEqual(this.posted.resource, resource) && isEqual(this.posted.inputUri, inputUri)
-				&& this.posted.mode === mode && this.posted.copy === this.copy && this.posted.buttons === this.buttons) {
+			if (
+				this.posted?.widget === widget &&
+				isEqual(this.posted.resource, resource) &&
+				isEqual(this.posted.inputUri, inputUri) &&
+				this.posted.mode === mode &&
+				this.posted.copy === this.copy &&
+				this.posted.buttons === this.buttons
+			) {
 				return;
 			}
 			const previous = this.posted;
@@ -857,7 +1063,8 @@ export class CopilotHarnessIntroductionContribution extends Disposable implement
 				message: content.title,
 				description: new MarkdownString(content.description),
 				sessionResources: [resource],
-				when: context => this.posted === posted && !context.isTransientChat && (mode === CopilotHarnessIntroductionMode.NewSession || context.sessionStarted),
+				when: context =>
+					this.posted === posted && !context.isTransientChat && (mode === CopilotHarnessIntroductionMode.NewSession || context.sessionStarted),
 				dismissible: content.dismissible,
 				onDismiss: content.dismissible ? () => this.ignore() : undefined,
 				onDidShow: () => {
@@ -866,11 +1073,12 @@ export class CopilotHarnessIntroductionContribution extends Disposable implement
 					}
 					shown = true;
 					this.logLifecycle('shown', widget, resource, mode);
-					void this.editorActivity.recordCopilotHarnessIntroductionShown()
+					void this.editorActivity
+						.recordCopilotHarnessIntroductionShown()
 						.catch(error => this.logService.error('[CopilotHarnessIntroduction] Failed to record impression', error));
 				},
 				autoDismissOnMessage: false,
-				actions: content.actions.map(action => ({ ...action, commandArgs: [inputUri, resource, ...(action.commandArgs ?? [])] })),
+				actions: content.actions.map(action => ({ ...action, commandArgs: [inputUri, resource, ...(action.commandArgs ?? [])] }))
 			});
 		} finally {
 			this.updating = false;
@@ -894,9 +1102,14 @@ export class CopilotHarnessIntroductionContribution extends Disposable implement
 			}
 			shown.add(mode);
 		}
-		this.telemetryService.publicLog2<CopilotHarnessIntroductionLifecycleEvent, CopilotHarnessIntroductionLifecycleClassification>('copilotHarnessIntroductionLifecycle', {
-			stage, mode, ...getChatSessionTelemetryContext(resource),
-		});
+		this.telemetryService.publicLog2<CopilotHarnessIntroductionLifecycleEvent, CopilotHarnessIntroductionLifecycleClassification>(
+			'copilotHarnessIntroductionLifecycle',
+			{
+				stage,
+				mode,
+				...getChatSessionTelemetryContext(resource)
+			}
+		);
 	}
 
 	override dispose(): void {

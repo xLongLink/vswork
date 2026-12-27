@@ -17,7 +17,16 @@ import * as pfs from '../../../base/node/pfs.js';
 import { enumeratePowerShellInstallations } from '../../../base/node/powershell.js';
 import { IConfigurationService } from '../../configuration/common/configuration.js';
 import { ILogService } from '../../log/common/log.js';
-import { ITerminalEnvironment, ITerminalExecutable, ITerminalProfile, ITerminalProfileSource, ITerminalUnsafePath, ProfileSource, TerminalIcon, TerminalSettingId } from '../common/terminal.js';
+import {
+	ITerminalEnvironment,
+	ITerminalExecutable,
+	ITerminalProfile,
+	ITerminalProfileSource,
+	ITerminalUnsafePath,
+	ProfileSource,
+	TerminalIcon,
+	TerminalSettingId
+} from '../common/terminal.js';
 import { ThemeIcon } from '../../../base/common/themables.js';
 import { getWindowsBuildNumberAsync } from '../../../base/node/windowsVersion.js';
 
@@ -51,7 +60,9 @@ export function detectAvailableProfiles(
 			shellEnv,
 			logService,
 			configurationService.getValue(TerminalSettingId.UseWslProfiles) !== false,
-			profiles && isObject(profiles) ? { ...profiles } : configurationService.getValue<{ [key: string]: IUnresolvedTerminalProfile }>(TerminalSettingId.ProfilesWindows),
+			profiles && isObject(profiles)
+				? { ...profiles }
+				: configurationService.getValue<{ [key: string]: IUnresolvedTerminalProfile }>(TerminalSettingId.ProfilesWindows),
 			isString(defaultProfile) ? defaultProfile : configurationService.getValue<string>(TerminalSettingId.DefaultProfileWindows),
 			testPwshSourcePaths,
 			variableResolver
@@ -61,8 +72,14 @@ export function detectAvailableProfiles(
 		fsProvider,
 		logService,
 		includeDetectedProfiles,
-		profiles && isObject(profiles) ? { ...profiles } : configurationService.getValue<{ [key: string]: IUnresolvedTerminalProfile }>(isLinux ? TerminalSettingId.ProfilesLinux : TerminalSettingId.ProfilesMacOs),
-		isString(defaultProfile) ? defaultProfile : configurationService.getValue<string>(isLinux ? TerminalSettingId.DefaultProfileLinux : TerminalSettingId.DefaultProfileMacOs),
+		profiles && isObject(profiles)
+			? { ...profiles }
+			: configurationService.getValue<{ [key: string]: IUnresolvedTerminalProfile }>(
+					isLinux ? TerminalSettingId.ProfilesLinux : TerminalSettingId.ProfilesMacOs
+				),
+		isString(defaultProfile)
+			? defaultProfile
+			: configurationService.getValue<string>(isLinux ? TerminalSettingId.DefaultProfileLinux : TerminalSettingId.DefaultProfileMacOs),
 		testPwshSourcePaths,
 		variableResolver,
 		shellEnv,
@@ -90,7 +107,7 @@ async function detectAvailableWindowsProfiles(
 
 	// WSL 2 released in the May 2020 Update, this is where the `-d` flag was added that we depend
 	// upon
-	const allowWslDiscovery = await getWindowsBuildNumberAsync() >= 19041;
+	const allowWslDiscovery = (await getWindowsBuildNumberAsync()) >= 19041;
 
 	await initializeWindowsProfiles(testPwshSourcePaths);
 
@@ -127,9 +144,7 @@ async function detectAvailableWindowsProfiles(
 			isAutoDetected: true
 		});
 		detectedProfiles.set('bash (MSYS2)', {
-			path: [
-				{ path: `${process.env['HOMEDRIVE']}\\msys64\\usr\\bin\\bash.exe`, isUnsafe: true },
-			],
+			path: [{ path: `${process.env['HOMEDRIVE']}\\msys64\\usr\\bin\\bash.exe`, isUnsafe: true }],
 			args: ['--login', '-i'],
 			// CHERE_INVOKING retains current working directory
 			env: { CHERE_INVOKING: '1' },
@@ -148,7 +163,14 @@ async function detectAvailableWindowsProfiles(
 
 	applyConfigProfilesToMap(configProfiles, detectedProfiles);
 
-	const resultProfiles: ITerminalProfile[] = await transformToTerminalProfiles(detectedProfiles.entries(), defaultProfileName, fsProvider, shellEnv, logService, variableResolver);
+	const resultProfiles: ITerminalProfile[] = await transformToTerminalProfiles(
+		detectedProfiles.entries(),
+		defaultProfileName,
+		fsProvider,
+		shellEnv,
+		logService,
+		variableResolver
+	);
 
 	if (includeDetectedProfiles && useWslProfiles && allowWslDiscovery) {
 		try {
@@ -225,7 +247,7 @@ async function getValidatedProfile(
 	let paths: (string | ITerminalUnsafePath)[];
 	if (variableResolver) {
 		// Convert to string[] for resolve
-		const mapped = originalPaths.map(e => isString(e) ? e : e.path);
+		const mapped = originalPaths.map(e => (isString(e) ? e : e.path));
 
 		const resolved = await variableResolver(mapped);
 		// Convert resolved back to (T | string)[]
@@ -266,7 +288,18 @@ async function getValidatedProfile(
 		}
 	}
 
-	const validatedProfile = await validateProfilePaths(profileName, defaultProfileName, paths, fsProvider, shellEnv, args, profile.env, profile.overrideName, profile.isAutoDetected, requiresUnsafePath);
+	const validatedProfile = await validateProfilePaths(
+		profileName,
+		defaultProfileName,
+		paths,
+		fsProvider,
+		shellEnv,
+		args,
+		profile.env,
+		profile.overrideName,
+		profile.isAutoDetected,
+		requiresUnsafePath
+	);
 	if (!validatedProfile) {
 		logService?.debug('Terminal profile not validated', profileName, originalPaths);
 		return undefined;
@@ -293,8 +326,7 @@ async function initializeWindowsProfiles(testPwshSourcePaths?: string[]): Promis
 	const [gitBashPaths, pwshPaths] = await Promise.all([getGitBashPaths(), testPwshSourcePaths || getPowershellPaths()]);
 
 	profileSources = new Map();
-	profileSources.set(
-		ProfileSource.GitBash, {
+	profileSources.set(ProfileSource.GitBash, {
 		profileName: 'Git Bash',
 		paths: gitBashPaths,
 		args: ['--login', '-i']
@@ -422,16 +454,14 @@ async function detectAvailableUnixProfiles(
 	const detectedProfiles: Map<string, IUnresolvedTerminalProfile> = new Map();
 
 	// Add non-quick launch profiles
-	if (includeDetectedProfiles && await fsProvider.existsFile(Constants.UnixShellsPath)) {
+	if (includeDetectedProfiles && (await fsProvider.existsFile(Constants.UnixShellsPath))) {
 		const contents = (await fsProvider.readFile(Constants.UnixShellsPath)).toString();
-		const profiles = (
-			(testPaths || contents.split('\n'))
-				.map(e => {
-					const index = e.indexOf('#');
-					return index === -1 ? e : e.substring(0, index);
-				})
-				.filter(e => e.trim().length > 0)
-		);
+		const profiles = (testPaths || contents.split('\n'))
+			.map(e => {
+				const index = e.indexOf('#');
+				return index === -1 ? e : e.substring(0, index);
+			})
+			.filter(e => e.trim().length > 0);
 		const counts: Map<string, number> = new Map();
 		for (const profile of profiles) {
 			let profileName = basename(profile);
@@ -464,7 +494,10 @@ function getLoginShells(shellEnv: typeof process.env): string[] {
 	return distinct(shells.filter((e): e is string => !!e && isAbsolute(e)));
 }
 
-function applyConfigProfilesToMap(configProfiles: { [key: string]: IUnresolvedTerminalProfile } | undefined, profilesMap: Map<string, IUnresolvedTerminalProfile>) {
+function applyConfigProfilesToMap(
+	configProfiles: { [key: string]: IUnresolvedTerminalProfile } | undefined,
+	profilesMap: Map<string, IUnresolvedTerminalProfile>
+) {
 	if (!configProfiles) {
 		return;
 	}
@@ -478,7 +511,18 @@ function applyConfigProfilesToMap(configProfiles: { [key: string]: IUnresolvedTe
 	}
 }
 
-async function validateProfilePaths(profileName: string, defaultProfileName: string | undefined, potentialPaths: (string | ITerminalUnsafePath)[], fsProvider: IFsProvider, shellEnv: typeof process.env, args?: string[] | string, env?: ITerminalEnvironment, overrideName?: boolean, isAutoDetected?: boolean, requiresUnsafePath?: string): Promise<ITerminalProfile | undefined> {
+async function validateProfilePaths(
+	profileName: string,
+	defaultProfileName: string | undefined,
+	potentialPaths: (string | ITerminalUnsafePath)[],
+	fsProvider: IFsProvider,
+	shellEnv: typeof process.env,
+	args?: string[] | string,
+	env?: ITerminalEnvironment,
+	overrideName?: boolean,
+	isAutoDetected?: boolean,
+	requiresUnsafePath?: string
+): Promise<ITerminalProfile | undefined> {
 	if (potentialPaths.length === 0) {
 		return Promise.resolve(undefined);
 	}

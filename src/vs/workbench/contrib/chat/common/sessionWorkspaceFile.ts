@@ -16,7 +16,11 @@ import { URI } from '../../../../base/common/uri.js';
  * @param windowWorkspaceFile The `.code-workspace` file the window has open, `undefined` for a single-folder window.
  * @param sessionWorkspaceFile The workspace file the session records, `undefined` for a session created for folders alone.
  */
-export function matchesWindowWorkspaceFile(windowWorkspaceFile: URI | undefined, sessionWorkspaceFile: URI | undefined, extUri: IExtUri = extUriBiasedIgnorePathCase): boolean | undefined {
+export function matchesWindowWorkspaceFile(
+	windowWorkspaceFile: URI | undefined,
+	sessionWorkspaceFile: URI | undefined,
+	extUri: IExtUri = extUriBiasedIgnorePathCase
+): boolean | undefined {
 	if (windowWorkspaceFile) {
 		return !!sessionWorkspaceFile && extUri.isEqual(windowWorkspaceFile, sessionWorkspaceFile);
 	}

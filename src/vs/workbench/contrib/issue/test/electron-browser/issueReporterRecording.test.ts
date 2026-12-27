@@ -31,7 +31,7 @@ suite('Issue reporter recording recovery', () => {
 		const messages: string[] = [];
 		const requestStarted = new DeferredPromise<void>();
 		const captureStarted = new DeferredPromise<void>();
-		const service = new class extends mock<IRecordingService>() {
+		const service = new (class extends mock<IRecordingService>() {
 			override readonly onDidChangeState = Event.None;
 			override readonly onDidFailRecording = Event.None;
 			override state = RecordingState.Idle;
@@ -107,14 +107,20 @@ suite('Issue reporter recording recovery', () => {
 					throw this.settingsError;
 				}
 			}
-		}();
-		const wizard = new class extends mock<IssueReporterOverlay>() {
+		})();
+		const wizard = new (class extends mock<IssueReporterOverlay>() {
 			private currentState = RecordingState.Idle;
-			override get recordingState(): RecordingState { return this.currentState; }
-			override reserveRecordingSlot(): boolean { return true; }
-			override setRecordingState(state: RecordingState): void { this.currentState = state; }
-			override dispose(): void { }
-		}();
+			override get recordingState(): RecordingState {
+				return this.currentState;
+			}
+			override reserveRecordingSlot(): boolean {
+				return true;
+			}
+			override setRecordingState(state: RecordingState): void {
+				this.currentState = state;
+			}
+			override dispose(): void {}
+		})();
 		const instantiationService = store.add(new TestInstantiationService());
 		for (const dependency of _util.getServiceDependencies(IssueReporterController as typeof IssueReporterController & _util.DI_TARGET_OBJ)) {
 			instantiationService.stub(dependency.id, {});
@@ -128,13 +134,21 @@ suite('Issue reporter recording recovery', () => {
 				choices.push(...promptChoices);
 				return new NoOpNotification();
 			},
-			warn: message => { calls.push('guidance'); messages.push(String(message)); },
-			error: message => { calls.push('error'); messages.push(String(message)); },
+			warn: message => {
+				calls.push('guidance');
+				messages.push(String(message));
+			},
+			error: message => {
+				calls.push('error');
+				messages.push(String(message));
+			}
 		});
-		const pane = store.add(instantiationService.createInstance(IssueReporterController, document.createElement('div'), {
-			reveal: async () => { },
-			close: () => { },
-		}));
+		const pane = store.add(
+			instantiationService.createInstance(IssueReporterController, document.createElement('div'), {
+				reveal: async () => {},
+				close: () => {}
+			})
+		);
 		pane['wizard'] = wizard;
 		pane['inputDisposables'].add(wizard);
 		return { pane, service, wizard, calls, choices, messages, requestStarted, captureStarted };
@@ -143,18 +157,26 @@ suite('Issue reporter recording recovery', () => {
 	test('registers denied access on explicit Record before showing guidance', async () => {
 		const { pane, calls, wizard } = createPane('denied');
 		await pane['startRecording']();
-		assert.deepStrictEqual({ calls, state: wizard.recordingState }, {
-			calls: ['status', 'request', 'status'], state: RecordingState.Idle,
-		});
+		assert.deepStrictEqual(
+			{ calls, state: wizard.recordingState },
+			{
+				calls: ['status', 'request', 'status'],
+				state: RecordingState.Idle
+			}
+		);
 	});
 
 	test('starts recording after the native request grants access', async () => {
 		const { pane, service, calls, wizard } = createPane('not-determined');
 		service.grantedOnRequest = true;
 		await pane['startRecording']();
-		assert.deepStrictEqual({ calls, state: wizard.recordingState }, {
-			calls: ['status', 'request', 'start'], state: RecordingState.Recording,
-		});
+		assert.deepStrictEqual(
+			{ calls, state: wizard.recordingState },
+			{
+				calls: ['status', 'request', 'start'],
+				state: RecordingState.Recording
+			}
+		);
 	});
 
 	for (const status of ['denied', 'not-determined', 'unknown'] as const) {
@@ -169,9 +191,14 @@ suite('Issue reporter recording recovery', () => {
 	test('restricted access explains the restriction without requesting access', async () => {
 		const { pane, calls, messages, wizard } = createPane('restricted');
 		await pane['startRecording']();
-		assert.deepStrictEqual({ calls, state: wizard.recordingState, restricted: !isMacintosh || messages[0].includes('restricted by macOS') }, {
-			calls: ['status', 'guidance'], state: RecordingState.Idle, restricted: true,
-		});
+		assert.deepStrictEqual(
+			{ calls, state: wizard.recordingState, restricted: !isMacintosh || messages[0].includes('restricted by macOS') },
+			{
+				calls: ['status', 'guidance'],
+				state: RecordingState.Idle,
+				restricted: true
+			}
+		);
 	});
 
 	test('reads the updated status after a denied native request', async () => {
@@ -189,7 +216,7 @@ suite('Issue reporter recording recovery', () => {
 
 	test('overlapping Record actions share one pending native request', async () => {
 		const { pane, service, calls } = createPane('denied');
-		const requestGate = service.requestGate = new DeferredPromise<void>();
+		const requestGate = (service.requestGate = new DeferredPromise<void>());
 		const start = pane['startRecording']();
 		assert.strictEqual(pane['startRecording'](), start);
 		await requestGate.complete();
@@ -216,10 +243,14 @@ suite('Issue reporter recording recovery', () => {
 		const { pane, service, calls, messages, wizard } = createPane('granted');
 		service.startError = new Error('No live capture');
 		await pane['startRecording']();
-		assert.deepStrictEqual({
-			calls, state: wizard.recordingState,
-			recovery: !isMacintosh || /quit and reopen.*remove.*grant access again/.test(messages[0]),
-		}, { calls: ['status', 'start', 'status', 'error'], state: RecordingState.Idle, recovery: true });
+		assert.deepStrictEqual(
+			{
+				calls,
+				state: wizard.recordingState,
+				recovery: !isMacintosh || /quit and reopen.*remove.*grant access again/.test(messages[0])
+			},
+			{ calls: ['status', 'start', 'status', 'error'], state: RecordingState.Idle, recovery: true }
+		);
 		service.startError = undefined;
 		await pane['startRecording']();
 		assert.strictEqual(wizard.recordingState, RecordingState.Recording);
@@ -249,7 +280,7 @@ suite('Issue reporter recording recovery', () => {
 	for (const action of ['dispose', 'stop'] as const) {
 		test(`${action} while permission is pending cannot start recording later`, async () => {
 			const { pane, service, calls, requestStarted } = createPane('denied');
-			const requestGate = service.requestGate = new DeferredPromise<void>();
+			const requestGate = (service.requestGate = new DeferredPromise<void>());
 			service.grantedOnRequest = true;
 			const start = pane['startRecording']();
 			await requestStarted.p;
@@ -266,7 +297,7 @@ suite('Issue reporter recording recovery', () => {
 
 	test('closing the pane cancels an acquired or pending capture', async () => {
 		const { pane, service, calls, captureStarted } = createPane('granted');
-		const captureGate = service.captureGate = new DeferredPromise<void>();
+		const captureGate = (service.captureGate = new DeferredPromise<void>());
 		const start = pane['startRecording']();
 		await captureStarted.p;
 		pane.dispose();
@@ -277,7 +308,7 @@ suite('Issue reporter recording recovery', () => {
 
 	test('duplicate stop actions do not collect or save the same recording twice', async () => {
 		const { pane, service, calls, wizard } = createPane('granted');
-		const stopGate = service.stopGate = new DeferredPromise<void>();
+		const stopGate = (service.stopGate = new DeferredPromise<void>());
 		await pane['startRecording']();
 		const stop = pane['stopRecording']();
 		assert.strictEqual(pane['stopRecording'](), stop);

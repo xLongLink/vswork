@@ -15,7 +15,16 @@ import { CustomEditorInput } from './customEditorInput.js';
 import { CustomEditorDiffInput, CustomEditorSideBySideDiffInput, CustomEditorSideBySideDiffSide } from './customEditorDiffInput.js';
 import { NotebookEditorInput } from '../../notebook/common/notebookEditorInput.js';
 import { IWebviewService, WebviewContentOptions, WebviewContentPurpose, WebviewExtensionDescription, WebviewOptions } from '../../webview/browser/webview.js';
-import { DeserializedWebview, restoreWebviewContentOptions, restoreWebviewOptions, reviveWebviewExtensionDescription, reviveWebviewIconPath, SerializedWebview, SerializedWebviewOptions, WebviewEditorInputSerializer } from '../../webviewPanel/browser/webviewEditorInputSerializer.js';
+import {
+	DeserializedWebview,
+	restoreWebviewContentOptions,
+	restoreWebviewOptions,
+	reviveWebviewExtensionDescription,
+	reviveWebviewIconPath,
+	SerializedWebview,
+	SerializedWebviewOptions,
+	WebviewEditorInputSerializer
+} from '../../webviewPanel/browser/webviewEditorInputSerializer.js';
 import { IWebviewWorkbenchService } from '../../webviewPanel/browser/webviewWorkbenchService.js';
 import { IWorkingCopyBackupMeta, IWorkingCopyIdentifier } from '../../../services/workingCopy/common/workingCopy.js';
 import { IWorkingCopyBackupService } from '../../../services/workingCopy/common/workingCopyBackup.js';
@@ -31,10 +40,12 @@ export interface CustomDocumentBackupData extends IWorkingCopyBackupMeta {
 
 	backupId: string;
 
-	readonly extension: undefined | {
-		readonly location: UriComponents;
-		readonly id: string;
-	};
+	readonly extension:
+		| undefined
+		| {
+				readonly location: UriComponents;
+				readonly id: string;
+		  };
 
 	readonly webview: {
 		readonly origin: string | undefined;
@@ -56,13 +67,12 @@ interface DeserializedCustomEditor extends DeserializedWebview {
 }
 
 export class CustomEditorInputSerializer extends WebviewEditorInputSerializer {
-
 	public static override readonly ID = CustomEditorInput.typeId;
 
 	public constructor(
 		@IWebviewWorkbenchService webviewWorkbenchService: IWebviewWorkbenchService,
 		@IInstantiationService private readonly _instantiationService: IInstantiationService,
-		@IWebviewService private readonly _webviewService: IWebviewService,
+		@IWebviewService private readonly _webviewService: IWebviewService
 	) {
 		super(webviewWorkbenchService);
 	}
@@ -73,7 +83,7 @@ export class CustomEditorInputSerializer extends WebviewEditorInputSerializer {
 			...this.toJson(input),
 			editorResource: input.resource.toJSON(),
 			dirty,
-			backupId: dirty ? input.backupId : undefined,
+			backupId: dirty ? input.backupId : undefined
 		};
 
 		try {
@@ -87,24 +97,26 @@ export class CustomEditorInputSerializer extends WebviewEditorInputSerializer {
 		return {
 			...super.fromJson(data),
 			editorResource: URI.from(data.editorResource),
-			dirty: data.dirty,
+			dirty: data.dirty
 		};
 	}
 
-	public override deserialize(
-		_instantiationService: IInstantiationService,
-		serializedEditorInput: string
-	): CustomEditorInput {
+	public override deserialize(_instantiationService: IInstantiationService, serializedEditorInput: string): CustomEditorInput {
 		const data = this.fromJson(JSON.parse(serializedEditorInput));
 
 		const webview = reviveWebview(this._webviewService, data);
-		const customInput = this._instantiationService.createInstance(CustomEditorInput, {
-			resource: data.editorResource,
-			viewType: data.viewType,
-			webviewTitle: data.title,
-			preferredName: undefined,
-			iconPath: data.iconPath,
-		}, webview, { startsDirty: data.dirty, backupId: data.backupId });
+		const customInput = this._instantiationService.createInstance(
+			CustomEditorInput,
+			{
+				resource: data.editorResource,
+				viewType: data.viewType,
+				webviewTitle: data.title,
+				preferredName: undefined,
+				iconPath: data.iconPath
+			},
+			webview,
+			{ startsDirty: data.dirty, backupId: data.backupId }
+		);
 		if (typeof data.group === 'number') {
 			customInput.updateGroup(data.group);
 		}
@@ -122,12 +134,9 @@ interface SerializedCustomEditorDiff {
 }
 
 export class CustomEditorDiffInputSerializer implements IEditorSerializer {
-
 	public static readonly ID = CustomEditorDiffInput.typeId;
 
-	public constructor(
-		@IInstantiationService private readonly _instantiationService: IInstantiationService,
-	) { }
+	public constructor(@IInstantiationService private readonly _instantiationService: IInstantiationService) {}
 
 	canSerialize(input: EditorInput): boolean {
 		return input instanceof CustomEditorDiffInput;
@@ -140,7 +149,7 @@ export class CustomEditorDiffInputSerializer implements IEditorSerializer {
 			viewType: input.viewType,
 			label: input.getName(),
 			description: input.getDescription(),
-			dirty: input.isDirty(),
+			dirty: input.isDirty()
 		};
 		try {
 			return JSON.stringify(data);
@@ -151,14 +160,18 @@ export class CustomEditorDiffInputSerializer implements IEditorSerializer {
 
 	deserialize(_instantiationService: IInstantiationService, serializedEditorInput: string): EditorInput {
 		const data: SerializedCustomEditorDiff = JSON.parse(serializedEditorInput);
-		return CustomEditorDiffInput.create(this._instantiationService, {
-			originalResource: URI.revive(data.originalResource),
-			modifiedResource: URI.revive(data.modifiedResource),
-			viewType: data.viewType,
-			label: data.label,
-			description: data.description,
-			iconPath: undefined,
-		}, undefined);
+		return CustomEditorDiffInput.create(
+			this._instantiationService,
+			{
+				originalResource: URI.revive(data.originalResource),
+				modifiedResource: URI.revive(data.modifiedResource),
+				viewType: data.viewType,
+				label: data.label,
+				description: data.description,
+				iconPath: undefined
+			},
+			undefined
+		);
 	}
 }
 
@@ -168,12 +181,9 @@ interface SerializedCustomEditorSideBySideDiff extends SerializedCustomEditorDif
 }
 
 export class CustomEditorSideBySideDiffInputSerializer implements IEditorSerializer {
-
 	public static readonly ID = CustomEditorSideBySideDiffInput.typeId;
 
-	public constructor(
-		@IInstantiationService private readonly _instantiationService: IInstantiationService,
-	) { }
+	public constructor(@IInstantiationService private readonly _instantiationService: IInstantiationService) {}
 
 	canSerialize(input: EditorInput): boolean {
 		return input instanceof CustomEditorSideBySideDiffInput;
@@ -188,7 +198,7 @@ export class CustomEditorSideBySideDiffInputSerializer implements IEditorSeriali
 			description: input.getDescription(),
 			dirty: input.isDirty(),
 			diffId: input.diffId,
-			side: input.side,
+			side: input.side
 		};
 		try {
 			return JSON.stringify(data);
@@ -199,20 +209,35 @@ export class CustomEditorSideBySideDiffInputSerializer implements IEditorSeriali
 
 	deserialize(_instantiationService: IInstantiationService, serializedEditorInput: string): EditorInput {
 		const data: SerializedCustomEditorSideBySideDiff = JSON.parse(serializedEditorInput);
-		return CustomEditorSideBySideDiffInput.create(this._instantiationService, {
-			originalResource: URI.revive(data.originalResource),
-			modifiedResource: URI.revive(data.modifiedResource),
-			viewType: data.viewType,
-			label: data.label,
-			description: data.description,
-			iconPath: undefined,
-			diffId: data.diffId,
-			side: data.side,
-		}, undefined);
+		return CustomEditorSideBySideDiffInput.create(
+			this._instantiationService,
+			{
+				originalResource: URI.revive(data.originalResource),
+				modifiedResource: URI.revive(data.modifiedResource),
+				viewType: data.viewType,
+				label: data.label,
+				description: data.description,
+				iconPath: undefined,
+				diffId: data.diffId,
+				side: data.side
+			},
+			undefined
+		);
 	}
 }
 
-function reviveWebview(webviewService: IWebviewService, data: { origin: string | undefined; viewType: string; state: any; webviewOptions: WebviewOptions; contentOptions: WebviewContentOptions; extension?: WebviewExtensionDescription; title: string | undefined }) {
+function reviveWebview(
+	webviewService: IWebviewService,
+	data: {
+		origin: string | undefined;
+		viewType: string;
+		state: any;
+		webviewOptions: WebviewOptions;
+		contentOptions: WebviewContentOptions;
+		extension?: WebviewExtensionDescription;
+		title: string | undefined;
+	}
+) {
 	const webview = webviewService.createWebviewOverlay({
 		providedViewType: data.viewType,
 		origin: data.origin,
@@ -220,24 +245,23 @@ function reviveWebview(webviewService: IWebviewService, data: { origin: string |
 		options: {
 			purpose: WebviewContentPurpose.CustomEditor,
 			enableFindWidget: data.webviewOptions.enableFindWidget,
-			retainContextWhenHidden: data.webviewOptions.retainContextWhenHidden,
+			retainContextWhenHidden: data.webviewOptions.retainContextWhenHidden
 		},
 		contentOptions: data.contentOptions,
-		extension: data.extension,
+		extension: data.extension
 	});
 	webview.state = data.state;
 	return webview;
 }
 
 export class ComplexCustomWorkingCopyEditorHandler extends Disposable implements IWorkbenchContribution, IWorkingCopyEditorHandler {
-
 	static readonly ID = 'workbench.contrib.complexCustomWorkingCopyEditorHandler';
 
 	constructor(
 		@IInstantiationService private readonly _instantiationService: IInstantiationService,
 		@IWorkingCopyEditorService _workingCopyEditorService: IWorkingCopyEditorService,
 		@IWorkingCopyBackupService private readonly _workingCopyBackupService: IWorkingCopyBackupService,
-		@IWebviewService private readonly _webviewService: IWebviewService,
+		@IWebviewService private readonly _webviewService: IWebviewService
 	) {
 		super();
 
@@ -296,16 +320,21 @@ export class ComplexCustomWorkingCopyEditorHandler extends Disposable implements
 			contentOptions: restoreWebviewContentOptions(backupData.webview.options),
 			state: backupData.webview.state,
 			extension,
-			title: backupData.customTitle,
+			title: backupData.customTitle
 		});
 
-		const editor = this._instantiationService.createInstance(CustomEditorInput, {
-			resource: URI.revive(backupData.editorResource),
-			viewType: backupData.viewType,
-			webviewTitle: backupData.customTitle,
-			preferredName: undefined,
-			iconPath: reviveWebviewIconPath(backupData.iconPath)
-		}, webview, { backupId: backupData.backupId });
+		const editor = this._instantiationService.createInstance(
+			CustomEditorInput,
+			{
+				resource: URI.revive(backupData.editorResource),
+				viewType: backupData.viewType,
+				webviewTitle: backupData.customTitle,
+				preferredName: undefined,
+				iconPath: reviveWebviewIconPath(backupData.iconPath)
+			},
+			webview,
+			{ backupId: backupData.backupId }
+		);
 		editor.updateGroup(0);
 		return editor;
 	}

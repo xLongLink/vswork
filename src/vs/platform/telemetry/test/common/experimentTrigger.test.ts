@@ -12,7 +12,6 @@ import { logExperimentTrigger, logSettingExperimentTrigger } from '../../common/
 import { TestExperimentTriggerTelemetryService } from './experimentTriggerTestUtils.js';
 
 suite('ExperimentTrigger', () => {
-
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('logs each treatment once per telemetry service', () => {
@@ -24,10 +23,13 @@ suite('ExperimentTrigger', () => {
 		logExperimentTrigger(window, 'first');
 		logExperimentTrigger(otherWindow, 'first');
 
-		assert.deepStrictEqual({ window: window.triggers, otherWindow: otherWindow.triggers }, {
-			window: ['first', 'second'],
-			otherWindow: ['first'],
-		});
+		assert.deepStrictEqual(
+			{ window: window.triggers, otherWindow: otherWindow.triggers },
+			{
+				window: ['first', 'second'],
+				otherWindow: ['first']
+			}
+		);
 	});
 
 	test('names setting triggers after the treatment that assigns the setting', () => {
@@ -36,8 +38,8 @@ suite('ExperimentTrigger', () => {
 			id: 'experimentTriggerTest',
 			properties: {
 				'experimentTriggerTest.default': { type: 'boolean', default: false, experiment: { mode: 'auto' } },
-				'experimentTriggerTest.named': { type: 'boolean', default: false, experiment: { mode: 'auto', name: 'customTreatment' } },
-			},
+				'experimentTriggerTest.named': { type: 'boolean', default: false, experiment: { mode: 'auto', name: 'customTreatment' } }
+			}
 		};
 		configurationRegistry.registerConfiguration(configuration);
 		store.add(toDisposable(() => configurationRegistry.deregisterConfigurations([configuration])));
@@ -50,7 +52,7 @@ suite('ExperimentTrigger', () => {
 		assert.deepStrictEqual(telemetryService.triggers, [
 			'config.experimentTriggerTest.default',
 			'customTreatment',
-			'config.experimentTriggerTest.unregistered',
+			'config.experimentTriggerTest.unregistered'
 		]);
 	});
 });

@@ -37,33 +37,36 @@ suite('Chat new actions', () => {
 		const chatContext = {
 			[ChatContextKeys.enabled.key]: true,
 			[ChatContextKeys.inChatSession.key]: true,
-			[ChatContextKeys.location.key]: ChatAgentLocation.Chat,
+			[ChatContextKeys.location.key]: ChatAgentLocation.Chat
 		};
 		const chatViewContext = context({
 			...chatContext,
-			[ChatContextKeys.inChatEditor.key]: false,
+			[ChatContextKeys.inChatEditor.key]: false
 		});
 		const chatEditorContext = context({
 			...chatContext,
-			[ChatContextKeys.inChatEditor.key]: true,
+			[ChatContextKeys.inChatEditor.key]: true
 		});
 		const sessionsListContext = context({
 			[ChatContextKeys.enabled.key]: true,
 			[FocusedViewContext.key]: ChatViewId,
-			[ChatContextKeys.chatViewNewChatsOpenInEditor.key]: true,
+			[ChatContextKeys.chatViewNewChatsOpenInEditor.key]: true
 		});
 
-		assert.deepStrictEqual({
-			primary: keybinding.primary,
-			newChatInView: keybinding.when.evaluate(chatViewContext),
-			newChatInEditor: keybinding.when.evaluate(chatEditorContext),
-			newChatInSessionsList: action.desc.precondition?.evaluate(sessionsListContext) && keybinding.when.evaluate(sessionsListContext),
-		}, {
-			primary: KeyMod.CtrlCmd | KeyCode.KeyN,
-			newChatInView: true,
-			newChatInEditor: false,
-			newChatInSessionsList: true,
-		});
+		assert.deepStrictEqual(
+			{
+				primary: keybinding.primary,
+				newChatInView: keybinding.when.evaluate(chatViewContext),
+				newChatInEditor: keybinding.when.evaluate(chatEditorContext),
+				newChatInSessionsList: action.desc.precondition?.evaluate(sessionsListContext) && keybinding.when.evaluate(sessionsListContext)
+			},
+			{
+				primary: KeyMod.CtrlCmd | KeyCode.KeyN,
+				newChatInView: true,
+				newChatInEditor: false,
+				newChatInSessionsList: true
+			}
+		);
 	});
 
 	test('New Chat of every icon lets the host that replaces the Chat view start the new chat', async () => {
@@ -71,8 +74,14 @@ suite('Chat new actions', () => {
 		const accessor = upcastPartial<ServicesAccessor>({
 			get: (<T>(id: unknown) => {
 				assert.ok(id === IChatViewHostService || id === IInstantiationService);
-				return { replaced: constObservable(true), newChat: async () => { started++; return true; } } as T;
-			}) as ServicesAccessor['get'],
+				return {
+					replaced: constObservable(true),
+					newChat: async () => {
+						started++;
+						return true;
+					}
+				} as T;
+			}) as ServicesAccessor['get']
 		});
 		for (const action of [new NewChatAction(), ...NEW_CHAT_ICON_VARIANTS.map(variant => new (newChatIconVariantAction(variant))())]) {
 			await action.run(accessor);
@@ -85,7 +94,7 @@ suite('Chat new actions', () => {
 		const shows = new DeferredPromise<boolean>();
 		const steps: string[] = [];
 		const accessor = upcastPartial<ServicesAccessor>({
-			get: (<T>() => ({ replaced: constObservable(true), newChat: () => shows.p }) as T) as ServicesAccessor['get'],
+			get: (<T>() => ({ replaced: constObservable(true), newChat: () => shows.p }) as T) as ServicesAccessor['get']
 		});
 
 		const run = new NewChatAction().run(accessor).then(() => steps.push('New Chat completes'));
@@ -100,9 +109,22 @@ suite('Chat new actions', () => {
 	test('without a host that replaces the Chat view, New Chat runs as it always did, without asking the Chat view to start it', async () => {
 		const steps: string[] = [];
 		const accessor = upcastPartial<ServicesAccessor>({
-			get: (<T>(id: unknown) => (id === IChatViewHostService
-				? { replaced: constObservable(false), newChatsOpenInEditor: constObservable(false), chatsOpenElsewhere: constObservable(false), newChat: async () => { steps.push('Chat view host asked'); return true; } }
-				: { invokeFunction: () => { steps.push('New Chat runs'); } }) as T) as ServicesAccessor['get'],
+			get: (<T>(id: unknown) =>
+				(id === IChatViewHostService
+					? {
+							replaced: constObservable(false),
+							newChatsOpenInEditor: constObservable(false),
+							chatsOpenElsewhere: constObservable(false),
+							newChat: async () => {
+								steps.push('Chat view host asked');
+								return true;
+							}
+						}
+					: {
+							invokeFunction: () => {
+								steps.push('New Chat runs');
+							}
+						}) as T) as ServicesAccessor['get']
 		});
 
 		await new NewChatAction().run(accessor);
@@ -113,9 +135,22 @@ suite('Chat new actions', () => {
 	test('a legacy host can still open its own composer when chats open elsewhere', async () => {
 		const steps: string[] = [];
 		const accessor = upcastPartial<ServicesAccessor>({
-			get: (<T>(id: unknown) => (id === IChatViewHostService
-				? { replaced: constObservable(false), newChatsOpenInEditor: constObservable(false), chatsOpenElsewhere: constObservable(true), newChat: async (_target: unknown, options?: { ownChat?: boolean }) => { steps.push(`Chat view host asked for ${options?.ownChat ? 'its own' : 'a'} new chat`); return true; } }
-				: { invokeFunction: () => { steps.push('New Chat runs'); } }) as T) as ServicesAccessor['get'],
+			get: (<T>(id: unknown) =>
+				(id === IChatViewHostService
+					? {
+							replaced: constObservable(false),
+							newChatsOpenInEditor: constObservable(false),
+							chatsOpenElsewhere: constObservable(true),
+							newChat: async (_target: unknown, options?: { ownChat?: boolean }) => {
+								steps.push(`Chat view host asked for ${options?.ownChat ? 'its own' : 'a'} new chat`);
+								return true;
+							}
+						}
+					: {
+							invokeFunction: () => {
+								steps.push('New Chat runs');
+							}
+						}) as T) as ServicesAccessor['get']
 		});
 
 		await new NewChatAction().run(accessor);
@@ -128,17 +163,24 @@ suite('Chat new actions', () => {
 		const accessor = upcastPartial<ServicesAccessor>({
 			get: (<T>(id: unknown) => {
 				if (id === ICommandService) {
-					return { executeCommand: async (command: string) => { commands.push(command); } } as T;
+					return {
+						executeCommand: async (command: string) => {
+							commands.push(command);
+						}
+					} as T;
 				}
 				assert.ok(id === IChatViewHostService || id === IInstantiationService);
 				return { replaced: constObservable(false), newChatsOpenInEditor: constObservable(true) } as T;
-			}) as ServicesAccessor['get'],
+			}) as ServicesAccessor['get']
 		});
 		const actions = [new NewChatAction(), ...NEW_CHAT_ICON_VARIANTS.map(variant => new (newChatIconVariantAction(variant))())];
 		for (const action of actions) {
 			await action.run(accessor);
 			await action.run(accessor, { $mid: MarshalledId.ChatViewContext, sessionResource: URI.parse('test:/current-chat') });
 		}
-		assert.deepStrictEqual(commands, actions.flatMap(() => [ACTION_ID_OPEN_CHAT, ACTION_ID_OPEN_CHAT]));
+		assert.deepStrictEqual(
+			commands,
+			actions.flatMap(() => [ACTION_ID_OPEN_CHAT, ACTION_ID_OPEN_CHAT])
+		);
 	});
 });

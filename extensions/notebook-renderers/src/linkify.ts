@@ -6,14 +6,17 @@
 import { ttPolicy } from './htmlHelper';
 
 const CONTROL_CODES = '\\u0000-\\u0020\\u007f-\\u009f';
-const WEB_LINK_REGEX = new RegExp('(?:[a-zA-Z][a-zA-Z0-9+.-]{2,}:\\/\\/|data:|www\\.)[^\\s' + CONTROL_CODES + '"]{2,}[^\\s' + CONTROL_CODES + '"\')}\\],:;.!?]', 'ug');
+const WEB_LINK_REGEX = new RegExp(
+	'(?:[a-zA-Z][a-zA-Z0-9+.-]{2,}:\\/\\/|data:|www\\.)[^\\s' + CONTROL_CODES + '"]{2,}[^\\s' + CONTROL_CODES + '"\')}\\],:;.!?]',
+	'ug'
+);
 
 const WIN_ABSOLUTE_PATH = /(?<=^|\s)(?:[a-zA-Z]:(?:(?:\\|\/)[\w\.-]*)+)/;
 const WIN_RELATIVE_PATH = /(?<=^|\s)(?:(?:\~|\.)(?:(?:\\|\/)[\w\.-]*)+)/;
 const WIN_PATH = new RegExp(`(${WIN_ABSOLUTE_PATH.source}|${WIN_RELATIVE_PATH.source})`);
 const POSIX_PATH = /(?<=^|\s)((?:\~|\.)?(?:\/[\w\.-]*)+)/;
 const LINE_COLUMN = /(?:\:([\d]+))?(?:\:([\d]+))?/;
-const isWindows = (typeof navigator !== 'undefined') ? navigator.userAgent && navigator.userAgent.indexOf('Windows') >= 0 : false;
+const isWindows = typeof navigator !== 'undefined' ? navigator.userAgent && navigator.userAgent.indexOf('Windows') >= 0 : false;
 const PATH_LINK_REGEX = new RegExp(`${isWindows ? WIN_PATH.source : POSIX_PATH.source}${LINE_COLUMN.source}`, 'g');
 const HTML_LINK_REGEX = /<a\s+(?:[^>]*?\s+)?href=(["'])(.*?)\1[^>]*?>.*?<\/a>/gi;
 
@@ -32,7 +35,6 @@ export type LinkOptions = {
 };
 
 export class LinkDetector {
-
 	// used by unit tests
 	static injectedHtmlCreator: (value: string) => string;
 
@@ -43,8 +45,7 @@ export class LinkDetector {
 	private createHtml(value: string) {
 		if (LinkDetector.injectedHtmlCreator) {
 			return LinkDetector.injectedHtmlCreator(value);
-		}
-		else {
+		} else {
 			return ttPolicy?.createHTML(value).toString();
 		}
 	}
@@ -170,7 +171,6 @@ export class LinkDetector {
 			regexes.push(PATH_LINK_REGEX);
 			kinds.push('path');
 		}
-
 
 		const splitOne = (text: string, regexIndex: number) => {
 			if (regexIndex >= regexes.length) {

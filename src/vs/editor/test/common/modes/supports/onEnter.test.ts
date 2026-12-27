@@ -10,7 +10,6 @@ import { EditorAutoIndentStrategy } from '../../../../common/config/editorOption
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
 
 suite('OnEnter', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('uses brackets', () => {
@@ -50,7 +49,6 @@ suite('OnEnter', () => {
 		testIndentAction('begin', '', IndentAction.Indent);
 	});
 
-
 	test('Issue #121125: onEnterRules with global modifier', () => {
 		const support = new OnEnterSupport({
 			onEnterRules: [
@@ -64,7 +62,14 @@ suite('OnEnter', () => {
 			]
 		});
 
-		const testIndentAction = (previousLineText: string, beforeText: string, afterText: string, expectedIndentAction: IndentAction | null, expectedAppendText: string | null, removeText: number = 0) => {
+		const testIndentAction = (
+			previousLineText: string,
+			beforeText: string,
+			afterText: string,
+			expectedIndentAction: IndentAction | null,
+			expectedAppendText: string | null,
+			removeText: number = 0
+		) => {
 			const actual = support.onEnter(EditorAutoIndentStrategy.Advanced, previousLineText, beforeText, afterText);
 			if (expectedIndentAction === null) {
 				assert.strictEqual(actual, null, 'isNull:' + beforeText);
@@ -88,7 +93,14 @@ suite('OnEnter', () => {
 		const support = new OnEnterSupport({
 			onEnterRules: javascriptOnEnterRules
 		});
-		const testIndentAction = (previousLineText: string, beforeText: string, afterText: string, expectedIndentAction: IndentAction | null, expectedAppendText: string | null, removeText: number = 0) => {
+		const testIndentAction = (
+			previousLineText: string,
+			beforeText: string,
+			afterText: string,
+			expectedIndentAction: IndentAction | null,
+			expectedAppendText: string | null,
+			removeText: number = 0
+		) => {
 			const actual = support.onEnter(EditorAutoIndentStrategy.Advanced, previousLineText, beforeText, afterText);
 			if (expectedIndentAction === null) {
 				assert.strictEqual(actual, null, 'isNull:' + beforeText);
@@ -161,7 +173,14 @@ suite('OnEnter', () => {
 		testIndentAction('', '   */', '', IndentAction.None, null, 1);
 		testIndentAction('', '     */', '', IndentAction.None, null, 1);
 		testIndentAction('', '\t     */', '', IndentAction.None, null, 1);
-		testIndentAction('', ' *--------------------------------------------------------------------------------------------*/', '', IndentAction.None, null, 1);
+		testIndentAction(
+			'',
+			' *--------------------------------------------------------------------------------------------*/',
+			'',
+			IndentAction.None,
+			null,
+			1
+		);
 
 		// issue #43469
 		testIndentAction('class A {', '    * test() {', '', IndentAction.Indent, null, 0);

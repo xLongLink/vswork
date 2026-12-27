@@ -15,12 +15,11 @@ import { IGitHubUploadResult, IGitHubUploadService } from '../browser/githubUplo
  * Uploads files via the main process (Electron net.fetch) to bypass CORS.
  */
 export class NativeGitHubUploadService extends Disposable implements IGitHubUploadService {
-
 	readonly _serviceBrand: undefined;
 
 	constructor(
 		@ILogService private readonly logService: ILogService,
-		@INativeHostService private readonly nativeHostService: INativeHostService,
+		@INativeHostService private readonly nativeHostService: INativeHostService
 	) {
 		super();
 	}
@@ -42,9 +41,7 @@ export class NativeGitHubUploadService extends Disposable implements IGitHubUplo
 	async uploadViaMobileApi(token: string, repoId: string, files: { name: string; bytes: Uint8Array; contentType: string }[]): Promise<IGitHubUploadResult[]> {
 		const results: IGitHubUploadResult[] = [];
 		for (const file of files) {
-			const result = await this.nativeHostService.uploadFileViaMobileApi(
-				token, repoId, file.name, VSBuffer.wrap(file.bytes), file.contentType
-			);
+			const result = await this.nativeHostService.uploadFileViaMobileApi(token, repoId, file.name, VSBuffer.wrap(file.bytes), file.contentType);
 			this.logService.info(`[GitHubUpload] Uploaded ${file.name} (${file.bytes.length} bytes) -> ${result.assetUrl}`);
 			results.push(result);
 		}

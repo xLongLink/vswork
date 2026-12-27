@@ -14,8 +14,11 @@ import { IWorkspacesManagementMainService } from './workspacesManagementMainServ
 import { IWorkspaceBackupInfo, IFolderBackupInfo } from '../../backup/common/backup.js';
 import { Event } from '../../../base/common/event.js';
 
-export class WorkspacesMainService implements AddFirstParameterToFunctions<IWorkspacesService, Promise<unknown> /* only methods, not events */, number /* window ID */> {
-
+export class WorkspacesMainService implements AddFirstParameterToFunctions<
+	IWorkspacesService,
+	Promise<unknown> /* only methods, not events */,
+	number /* window ID */
+> {
 	declare readonly _serviceBrand: undefined;
 
 	constructor(
@@ -73,7 +76,6 @@ export class WorkspacesMainService implements AddFirstParameterToFunctions<IWork
 	}
 
 	//#endregion
-
 
 	//#region Dirty Workspaces
 

@@ -6,8 +6,19 @@
 import type { LinkPresentation } from '@vscode/markdown-editor';
 import type { IObservable } from '@vscode/observables';
 import * as vscode from 'vscode';
-import { buildGitCommitLookupFailurePresentation, buildGitCommitPresentation, buildLoadingLinkPresentation, type GitCommitPresentationData } from './linkPresentationBuilders';
-import { createAsyncLinkPresentation, decodeUrlPathSegments, ImmutableLinkPresentationCache, type LinkPresentationResolver, type LinkPresentationResolverContext } from './linkPresentationResolver';
+import {
+	buildGitCommitLookupFailurePresentation,
+	buildGitCommitPresentation,
+	buildLoadingLinkPresentation,
+	type GitCommitPresentationData
+} from './linkPresentationBuilders';
+import {
+	createAsyncLinkPresentation,
+	decodeUrlPathSegments,
+	ImmutableLinkPresentationCache,
+	type LinkPresentationResolver,
+	type LinkPresentationResolverContext
+} from './linkPresentationResolver';
 
 export class GitLinkPresentationResolver implements LinkPresentationResolver {
 	readonly refreshOnInterval = false;
@@ -20,7 +31,7 @@ export class GitLinkPresentationResolver implements LinkPresentationResolver {
 
 	constructor(
 		cache: ImmutableLinkPresentationCache,
-		activateGit: () => Promise<GitExtension | undefined> = async () => vscode.extensions.getExtension<GitExtension>('vscode.git')?.activate(),
+		activateGit: () => Promise<GitExtension | undefined> = async () => vscode.extensions.getExtension<GitExtension>('vscode.git')?.activate()
 	) {
 		this.#cache = cache;
 		this.#activateGit = activateGit;
@@ -37,11 +48,12 @@ export class GitLinkPresentationResolver implements LinkPresentationResolver {
 			{ ...buildLoadingLinkPresentation('commit'), title: target.sha.slice(0, 7) },
 			context,
 			() => this.#cache.get(href, () => this.#resolve(target)),
-			error => buildGitCommitLookupFailurePresentation(
-				target.sha.slice(0, 7),
-				error instanceof Error ? error.message : 'The Git commit could not be resolved.',
-			),
-			[context.onDidRequestRefresh, this.#onDidChangeRepositories.event],
+			error =>
+				buildGitCommitLookupFailurePresentation(
+					target.sha.slice(0, 7),
+					error instanceof Error ? error.message : 'The Git commit could not be resolved.'
+				),
+			[context.onDidRequestRefresh, this.#onDidChangeRepositories.event]
 		);
 	}
 
@@ -53,20 +65,13 @@ export class GitLinkPresentationResolver implements LinkPresentationResolver {
 
 		try {
 			const result = await this.#findCommit(target);
-			await vscode.commands.executeCommand(
-				'git.viewCommit',
-				result.repository.rootUri,
-				result.commit.hash,
-			);
+			await vscode.commands.executeCommand('git.viewCommit', result.repository.rootUri, result.commit.hash);
 			return true;
 		} catch (error) {
 			if (target.repository && !target.pathHint) {
 				return false;
 			}
-			await vscode.window.showWarningMessage(vscode.l10n.t(
-				"The commit could not be opened. {0}",
-				error instanceof Error ? error.message : '',
-			));
+			await vscode.window.showWarningMessage(vscode.l10n.t('The commit could not be opened. {0}', error instanceof Error ? error.message : ''));
 			return true;
 		}
 	}
@@ -102,33 +107,39 @@ export class GitLinkPresentationResolver implements LinkPresentationResolver {
 			if (!repository) {
 				throw new Error(`No Git repository was found at ${uri.fsPath}.`);
 			}
-			if (target.repository && !repository.state.remotes.some(remote => (
-				[remote.fetchUrl, remote.pushUrl].some(url => url && normalizeGitRemoteUrl(url) === target.repository)
-			))) {
+			if (
+				target.repository &&
+				!repository.state.remotes.some(remote => [remote.fetchUrl, remote.pushUrl].some(url => url && normalizeGitRemoteUrl(url) === target.repository))
+			) {
 				throw new Error(`The repository at ${uri.fsPath} does not match ${target.repository}.`);
 			}
 			return { repository, commit: await repository.getCommit(target.sha) };
 		}
-		const repositories = api?.repositories.filter(repository => !target.repository || repository.state.remotes.some(remote => (
-			[remote.fetchUrl, remote.pushUrl].some(url => url && normalizeGitRemoteUrl(url) === target.repository)
-		))) ?? [];
+		const repositories =
+			api?.repositories.filter(
+				repository =>
+					!target.repository ||
+					repository.state.remotes.some(remote =>
+						[remote.fetchUrl, remote.pushUrl].some(url => url && normalizeGitRemoteUrl(url) === target.repository)
+					)
+			) ?? [];
 		if (!repositories.length) {
-			throw new Error(target.repository
-				? `No open Git repository matches ${target.repository}.`
-				: 'No Git repositories are open.');
+			throw new Error(target.repository ? `No open Git repository matches ${target.repository}.` : 'No Git repositories are open.');
 		}
 
-		const results = await Promise.allSettled(repositories.map(async repository => ({
-			repository,
-			commit: await repository.getCommit(target.sha),
-		})));
+		const results = await Promise.allSettled(
+			repositories.map(async repository => ({
+				repository,
+				commit: await repository.getCommit(target.sha)
+			}))
+		);
 		const match = results.find((result): result is PromiseFulfilledResult<GitCommitResult> => result.status === 'fulfilled');
 		if (match) {
 			return match.value;
 		}
 		throw new AggregateError(
-			results.map(result => result.status === 'rejected' ? result.reason : undefined).filter(error => error !== undefined),
-			`Commit ${target.sha} was not found in the open Git repositories.`,
+			results.map(result => (result.status === 'rejected' ? result.reason : undefined)).filter(error => error !== undefined),
+			`Commit ${target.sha} was not found in the open Git repositories.`
 		);
 	}
 
@@ -141,7 +152,7 @@ export class GitLinkPresentationResolver implements LinkPresentationResolver {
 			const api = git.getAPI(1);
 			const subscriptions = vscode.Disposable.from(
 				api.onDidOpenRepository(() => this.#onDidChangeRepositories.fire()),
-				api.onDidCloseRepository(() => this.#onDidChangeRepositories.fire()),
+				api.onDidCloseRepository(() => this.#onDidChangeRepositories.fire())
 			);
 			if (this.#isDisposed) {
 				subscriptions.dispose();
@@ -183,9 +194,7 @@ function parseGitCommitTarget(href: string): GitCommitTarget | undefined {
 	if (commitIndex < 1 || commitIndex === segments.length - 1) {
 		return undefined;
 	}
-	const repositorySegments = segments[commitIndex - 1] === '-'
-		? segments.slice(0, commitIndex - 1)
-		: segments.slice(0, commitIndex);
+	const repositorySegments = segments[commitIndex - 1] === '-' ? segments.slice(0, commitIndex - 1) : segments.slice(0, commitIndex);
 	if (!repositorySegments.length) {
 		return undefined;
 	}
@@ -196,7 +205,7 @@ function parseGitCommitTarget(href: string): GitCommitTarget | undefined {
 	return {
 		repository: `${uri.hostname.toLowerCase()}/${repositorySegments.join('/').replace(/\.git$/i, '')}`,
 		pathHint: uri.searchParams.get('path') ?? undefined,
-		sha,
+		sha
 	};
 }
 
@@ -278,7 +287,7 @@ interface GitRemote {
 	readonly pushUrl?: string;
 }
 
-interface GitCommit extends GitCommitPresentationData { }
+interface GitCommit extends GitCommitPresentationData {}
 
 interface GitCommitResult {
 	readonly repository: GitRepository;

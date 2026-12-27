@@ -14,8 +14,8 @@ export class DecorationCssRuleExtractor extends Disposable {
 	private _container: HTMLElement;
 	private _dummyElement: HTMLSpanElement;
 
-	private _ruleCache: Map</* className */string, CSSStyleRule[]> = new Map();
-	private _cssVariableCache: Map</* variableName */string, /* value */string> = new Map();
+	private _ruleCache: Map</* className */ string, CSSStyleRule[]> = new Map();
+	private _cssVariableCache: Map</* variableName */ string, /* value */ string> = new Map();
 
 	constructor() {
 		super();

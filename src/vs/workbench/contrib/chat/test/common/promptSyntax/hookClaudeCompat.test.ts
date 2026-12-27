@@ -29,9 +29,7 @@ suite('HookClaudeCompat', () => {
 		test('extracts from nested matcher structure', () => {
 			const item = {
 				matcher: 'Bash',
-				hooks: [
-					{ type: 'command', command: 'echo "nested"' }
-				]
+				hooks: [{ type: 'command', command: 'echo "nested"' }]
 			};
 
 			const result = extractHookCommandsFromItem(item, workspaceRoot, userHome);
@@ -68,9 +66,7 @@ suite('HookClaudeCompat', () => {
 		test('handles nested command without type field', () => {
 			const item = {
 				matcher: 'Bash',
-				hooks: [
-					{ command: 'echo "no type nested"' }
-				]
+				hooks: [{ command: 'echo "no type nested"' }]
 			};
 
 			const result = extractHookCommandsFromItem(item, workspaceRoot, userHome);
@@ -124,9 +120,7 @@ suite('HookClaudeCompat', () => {
 			test('parses simple hook with command', () => {
 				const json = {
 					hooks: {
-						PreToolUse: [
-							{ type: 'command', command: 'echo "pre-tool"' }
-						]
+						PreToolUse: [{ type: 'command', command: 'echo "pre-tool"' }]
 					}
 				};
 
@@ -180,9 +174,7 @@ suite('HookClaudeCompat', () => {
 				const json = {
 					disableAllHooks: true,
 					hooks: {
-						PreToolUse: [
-							{ type: 'command', command: 'echo "should be ignored"' }
-						]
+						PreToolUse: [{ type: 'command', command: 'echo "should be ignored"' }]
 					}
 				};
 
@@ -196,9 +188,7 @@ suite('HookClaudeCompat', () => {
 				const json = {
 					disableAllHooks: false,
 					hooks: {
-						PreToolUse: [
-							{ type: 'command', command: 'echo "should be parsed"' }
-						]
+						PreToolUse: [{ type: 'command', command: 'echo "should be parsed"' }]
 					}
 				};
 
@@ -211,9 +201,7 @@ suite('HookClaudeCompat', () => {
 			test('parses hooks normally when disableAllHooks is not present', () => {
 				const json = {
 					hooks: {
-						PreToolUse: [
-							{ type: 'command', command: 'echo "should be parsed"' }
-						]
+						PreToolUse: [{ type: 'command', command: 'echo "should be parsed"' }]
 					}
 				};
 
@@ -231,9 +219,7 @@ suite('HookClaudeCompat', () => {
 						PreToolUse: [
 							{
 								matcher: 'Bash',
-								hooks: [
-									{ type: 'command', command: 'echo "bash hook"' }
-								]
+								hooks: [{ type: 'command', command: 'echo "bash hook"' }]
 							}
 						]
 					}
@@ -373,11 +359,7 @@ suite('HookClaudeCompat', () => {
 			test('skips invalid command entries', () => {
 				const json = {
 					hooks: {
-						PreToolUse: [
-							'invalid string',
-							null,
-							{ type: 'command', command: 'valid' }
-						]
+						PreToolUse: ['invalid string', null, { type: 'command', command: 'valid' }]
 					}
 				};
 
@@ -410,9 +392,7 @@ suite('HookClaudeCompat', () => {
 			test('resolves cwd relative to workspace', () => {
 				const json = {
 					hooks: {
-						PreToolUse: [
-							{ type: 'command', command: 'echo "test"', cwd: 'src' }
-						]
+						PreToolUse: [{ type: 'command', command: 'echo "test"', cwd: 'src' }]
 					}
 				};
 
@@ -425,9 +405,7 @@ suite('HookClaudeCompat', () => {
 			test('preserves env variables', () => {
 				const json = {
 					hooks: {
-						PreToolUse: [
-							{ type: 'command', command: 'echo "test"', env: { NODE_ENV: 'production' } }
-						]
+						PreToolUse: [{ type: 'command', command: 'echo "test"', env: { NODE_ENV: 'production' } }]
 					}
 				};
 
@@ -440,9 +418,7 @@ suite('HookClaudeCompat', () => {
 			test('preserves timeout', () => {
 				const json = {
 					hooks: {
-						PreToolUse: [
-							{ type: 'command', command: 'echo "test"', timeout: 60 }
-						]
+						PreToolUse: [{ type: 'command', command: 'echo "test"', timeout: 60 }]
 					}
 				};
 
@@ -455,9 +431,7 @@ suite('HookClaudeCompat', () => {
 			test('supports Claude timeout alias', () => {
 				const json = {
 					hooks: {
-						PreToolUse: [
-							{ type: 'command', command: 'echo "test"', timeout: 1 }
-						]
+						PreToolUse: [{ type: 'command', command: 'echo "test"', timeout: 1 }]
 					}
 				};
 
@@ -510,10 +484,12 @@ suite('HookSourceFormat', () => {
 		test('builds Claude format entry with matcher wrapper', () => {
 			assert.deepStrictEqual(buildNewHookEntry(HookSourceFormat.Claude), {
 				matcher: '',
-				hooks: [{
-					type: 'command',
-					command: ''
-				}]
+				hooks: [
+					{
+						type: 'command',
+						command: ''
+					}
+				]
 			});
 		});
 
@@ -528,10 +504,12 @@ suite('HookSourceFormat', () => {
 			const parsed = JSON.parse(json);
 			assert.deepStrictEqual(parsed.hooks.SubagentStart[0], {
 				matcher: '',
-				hooks: [{
-					type: 'command',
-					command: ''
-				}]
+				hooks: [
+					{
+						type: 'command',
+						command: ''
+					}
+				]
 			});
 		});
 

@@ -27,7 +27,8 @@ export async function manageExtension(accessor: ServicesAccessor, extensionId: s
 
 	if (configurationService.getValue<boolean>(EXTENSIONS_AGENTS_WINDOW_MANAGEMENT)) {
 		await commandService.executeCommand(AICustomizationManagementCommands.OpenEditor, AICustomizationManagementSection.Extensions);
-		const section = editorService.activeEditorPane instanceof AICustomizationManagementEditor ? editorService.activeEditorPane.getActiveSectionWidget() : undefined;
+		const section =
+			editorService.activeEditorPane instanceof AICustomizationManagementEditor ? editorService.activeEditorPane.getActiveSectionWidget() : undefined;
 		if (section?.showExtension) {
 			section.showExtension(extensionId);
 			return;

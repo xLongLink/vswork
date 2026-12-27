@@ -49,36 +49,50 @@ export class UrlFinder extends Disposable {
 		terminalService.instances.forEach(instance => {
 			this.registerTerminalInstance(instance);
 		});
-		this._register(terminalService.onDidCreateInstance(instance => {
-			this.registerTerminalInstance(instance);
-		}));
-		this._register(terminalService.onDidDisposeInstance(instance => {
-			this.listeners.get(instance)?.dispose();
-			this.listeners.delete(instance);
-			this.terminalDataWorkers.deleteAndDispose(instance);
-		}));
+		this._register(
+			terminalService.onDidCreateInstance(instance => {
+				this.registerTerminalInstance(instance);
+			})
+		);
+		this._register(
+			terminalService.onDidDisposeInstance(instance => {
+				this.listeners.get(instance)?.dispose();
+				this.listeners.delete(instance);
+				this.terminalDataWorkers.deleteAndDispose(instance);
+			})
+		);
 
 		// Debug
-		this._register(debugService.onDidNewSession(session => {
-			if (!session.parentSession || (session.parentSession && session.hasSeparateRepl())) {
-				this.listeners.set(session.getId(), session.onDidChangeReplElements(() => {
-					this.processNewReplElements(session);
-				}));
-			}
-		}));
-		this._register(debugService.onDidEndSession(({ session }) => {
-			if (this.listeners.has(session.getId())) {
-				this.listeners.get(session.getId())?.dispose();
-				this.listeners.delete(session.getId());
-			}
-		}));
+		this._register(
+			debugService.onDidNewSession(session => {
+				if (!session.parentSession || (session.parentSession && session.hasSeparateRepl())) {
+					this.listeners.set(
+						session.getId(),
+						session.onDidChangeReplElements(() => {
+							this.processNewReplElements(session);
+						})
+					);
+				}
+			})
+		);
+		this._register(
+			debugService.onDidEndSession(({ session }) => {
+				if (this.listeners.has(session.getId())) {
+					this.listeners.get(session.getId())?.dispose();
+					this.listeners.delete(session.getId());
+				}
+			})
+		);
 	}
 
 	private registerTerminalInstance(instance: ITerminalInstance) {
 		if (!UrlFinder.excludeTerminals.includes(instance.title)) {
-			this.listeners.set(instance, instance.onData(data => {
-				this.getOrCreateWorker(instance).work(data);
-			}));
+			this.listeners.set(
+				instance,
+				instance.onData(data => {
+					this.getOrCreateWorker(instance).work(data);
+				})
+			);
 		}
 	}
 
@@ -108,7 +122,7 @@ export class UrlFinder extends Disposable {
 
 		if (!oldReplPosition && replElements.length > 0) {
 			replElements.forEach(element => this.processData(element.toString()));
-		} else if (oldReplPosition && (replElements.length - 1 !== oldReplPosition.position)) {
+		} else if (oldReplPosition && replElements.length - 1 !== oldReplPosition.position) {
 			// Process lines until we reach the old "tail"
 			for (let i = replElements.length - 1; i >= 0; i--) {
 				const element = replElements[i];
@@ -133,7 +147,7 @@ export class UrlFinder extends Disposable {
 		data = removeAnsiEscapeCodes(data);
 		const urlMatches = data.match(UrlFinder.localUrlRegex) || [];
 		if (urlMatches && urlMatches.length > 0) {
-			urlMatches.forEach((match) => {
+			urlMatches.forEach(match => {
 				// check if valid url
 				let serverUrl;
 				try {
@@ -144,7 +158,7 @@ export class UrlFinder extends Disposable {
 				if (serverUrl) {
 					// check if the port is a valid integer value
 					const portMatch = match.match(UrlFinder.extractPortRegex);
-					const port = parseFloat(serverUrl.port ? serverUrl.port : (portMatch ? portMatch[2] : 'NaN'));
+					const port = parseFloat(serverUrl.port ? serverUrl.port : portMatch ? portMatch[2] : 'NaN');
 					if (!isNaN(port) && Number.isInteger(port) && port > 0 && port <= 65535) {
 						// normalize the host name
 						let host = serverUrl.hostname;

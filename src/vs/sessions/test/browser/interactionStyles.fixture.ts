@@ -54,10 +54,13 @@ function renderInteractionStyles(context: ComponentFixtureContext): void {
 	}
 }
 
-export default defineThemedFixtureGroup({ path: 'sessions/interactionStyles/' }, {
-	StateMatrix: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		additionalThemes: ['darkHighContrast', 'lightHighContrast'],
-		render: renderInteractionStyles,
-	}),
-});
+export default defineThemedFixtureGroup(
+	{ path: 'sessions/interactionStyles/' },
+	{
+		StateMatrix: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			additionalThemes: ['darkHighContrast', 'lightHighContrast'],
+			render: renderInteractionStyles
+		})
+	}
+);

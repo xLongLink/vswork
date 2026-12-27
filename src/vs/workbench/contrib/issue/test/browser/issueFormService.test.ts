@@ -38,9 +38,23 @@ import { IWorkbenchGitHubService } from '../../../../services/github/common/gith
 import { IGitHubUploadService } from '../../browser/githubUploadService.js';
 import { IssueFormService } from '../../browser/issueFormService.js';
 import { IssueWebReporter } from '../../browser/issueReporterService.js';
-import { IIssueReporterAttachmentUpload, IIssueReporterFileAttachment, IIssueReporterScreenshot, IIssueSubmissionHost, IssueReporterAttachment, IssueReporterData, IssueSource } from '../../common/issue.js';
+import {
+	IIssueReporterAttachmentUpload,
+	IIssueReporterFileAttachment,
+	IIssueReporterScreenshot,
+	IIssueSubmissionHost,
+	IssueReporterAttachment,
+	IssueReporterData,
+	IssueSource
+} from '../../common/issue.js';
 import { internalIssueReporterUrl, parseGitHubRepository } from '../../common/issueReporterTarget.js';
-import { issueReporterAvifFixture, issueReporterGifFixture, issueReporterImageFixture, issueReporterVideoFixtures, issueReporterWebpFixture } from '../common/issueReporterMediaFixtures.js';
+import {
+	issueReporterAvifFixture,
+	issueReporterGifFixture,
+	issueReporterImageFixture,
+	issueReporterVideoFixtures,
+	issueReporterWebpFixture
+} from '../common/issueReporterMediaFixtures.js';
 import { registerTestIframe } from '../../../../../base/test/browser/testWindow.js';
 
 suite('IssueFormService', () => {
@@ -80,26 +94,35 @@ suite('IssueFormService', () => {
 	function createSearchService(search: IGitHubAnonymousClient['search']['issues']) {
 		const instantiationService = createInstantiationService();
 		const leases = { acquired: 0, released: 0 };
-		instantiationService.stub(IWorkbenchGitHubService, new class extends mock<IWorkbenchGitHubService>() {
-			override async acquireAnonymousApiClient() {
-				leases.acquired++;
-				return upcastPartial<IGitHubAnonymousClient>({
-					search: { issues: search },
-					dispose: () => { leases.released++; },
-				});
-			}
-		}());
+		instantiationService.stub(
+			IWorkbenchGitHubService,
+			new (class extends mock<IWorkbenchGitHubService>() {
+				override async acquireAnonymousApiClient() {
+					leases.acquired++;
+					return upcastPartial<IGitHubAnonymousClient>({
+						search: { issues: search },
+						dispose: () => {
+							leases.released++;
+						}
+					});
+				}
+			})()
+		);
 		instantiationService.stub(ILogService, new NullLogService());
 		return {
 			service: store.add(instantiationService.createInstance(IssueFormService)),
-			leases,
+			leases
 		};
 	}
 
-	function createSubmissionService(withScreenshot = false, failUploads = false, media?: {
-		attachments: readonly IssueReporterAttachment[];
-		contents?: Uint8Array;
-	}) {
+	function createSubmissionService(
+		withScreenshot = false,
+		failUploads = false,
+		media?: {
+			attachments: readonly IssueReporterAttachment[];
+			contents?: Uint8Array;
+		}
+	) {
 		const instantiationService = createInstantiationService();
 		const opened: string[] = [];
 		const repositories: string[] = [];
@@ -127,25 +150,47 @@ suite('IssueFormService', () => {
 			writeText: async value => {
 				clipboardWrites.push(value);
 				await controls.clipboard?.();
-			},
-		});
-		instantiationService.stub(ILogService, new class extends NullLogService {
-			override error(message: string | Error, error?: Error): void {
-				errors.logged.push(String(message));
-				if (error) {
-					loggedFailures.push(error);
-				}
 			}
-		}());
-		instantiationService.stub(IDialogService, { error: async message => { errors.shown.push(message); } });
-		instantiationService.stub(IOpenerService, { open: async resource => { opened.push(resource.toString()); return true; } });
+		});
+		instantiationService.stub(
+			ILogService,
+			new (class extends NullLogService {
+				override error(message: string | Error, error?: Error): void {
+					errors.logged.push(String(message));
+					if (error) {
+						loggedFailures.push(error);
+					}
+				}
+			})()
+		);
+		instantiationService.stub(IDialogService, {
+			error: async message => {
+				errors.shown.push(message);
+			}
+		});
+		instantiationService.stub(IOpenerService, {
+			open: async resource => {
+				opened.push(resource.toString());
+				return true;
+			}
+		});
 		instantiationService.stub(IFileService, {
 			readFile: async resource => {
 				fileReads.push(resource);
 				await controls.read?.();
-				const value = media?.contents ? VSBuffer.wrap(media.contents) : decodeBase64(resource.path.endsWith('.webm') ? issueReporterVideoFixtures.webm : resource.path.endsWith('.mov') ? issueReporterVideoFixtures.mov : issueReporterVideoFixtures.mp4);
-				return new class extends mock<IFileContent>() { override readonly value = value; }();
-			},
+				const value = media?.contents
+					? VSBuffer.wrap(media.contents)
+					: decodeBase64(
+							resource.path.endsWith('.webm')
+								? issueReporterVideoFixtures.webm
+								: resource.path.endsWith('.mov')
+									? issueReporterVideoFixtures.mov
+									: issueReporterVideoFixtures.mp4
+						);
+				return new (class extends mock<IFileContent>() {
+					override readonly value = value;
+				})();
+			}
 		});
 		instantiationService.stub(IGitHubUploadService, {
 			resolveRepositoryId: async (owner, repository) => {
@@ -164,26 +209,62 @@ suite('IssueFormService', () => {
 					failures.remaining--;
 					throw new Error(failures.message);
 				}
-				return files.map(file => ({ fileName: file.name, contentType: file.contentType, assetUrl: `https://github.com/attachments/${repository}/${file.name}` }));
-			},
+				return files.map(file => ({
+					fileName: file.name,
+					contentType: file.contentType,
+					assetUrl: `https://github.com/attachments/${repository}/${file.name}`
+				}));
+			}
 		});
 		const attachments = media?.attachments ?? (withScreenshot ? [capturedScreenshot({ dataUrl: 'data:image/png;base64,aGVsbG8=' })] : []);
-		const host = new class extends mock<IIssueSubmissionHost>() {
-			override getAttachments() { return attachments; }
-			override setUploading(value: boolean) { uploading.push(value); }
+		const host = new (class extends mock<IIssueSubmissionHost>() {
+			override getAttachments() {
+				return attachments;
+			}
+			override setUploading(value: boolean) {
+				uploading.push(value);
+			}
 			override setAttachmentUploadState(attachment: IssueReporterAttachment, upload: IIssueReporterAttachmentUpload) {
 				progress.push({ id: attachment.id, state: upload.state });
 				controls.progress?.(upload.state);
 			}
-			override setAttachmentUploadError(message: string | undefined, details?: string) { uploadErrors.push(message); uploadErrorDetails.push(details); }
-		}();
+			override setAttachmentUploadError(message: string | undefined, details?: string) {
+				uploadErrors.push(message);
+				uploadErrorDetails.push(details);
+			}
+		})();
 		const data: IssueReporterData = {
-			styles: {}, zoomLevel: 0, enabledExtensions: [], restrictedMode: false,
-			isInstallationPure: true, isSessionsWindow: false, githubAccessToken: 'test-token',
+			styles: {},
+			zoomLevel: 0,
+			enabledExtensions: [],
+			restrictedMode: false,
+			isInstallationPure: true,
+			isSessionsWindow: false,
+			githubAccessToken: 'test-token',
 			issueSource: IssueSource.VSCode,
-			privateUri: URI.parse(internalIssueReporterUrl),
+			privateUri: URI.parse(internalIssueReporterUrl)
 		};
-		return { service: store.add(instantiationService.createInstance(IssueFormService)), host, data, opened, repositories, uploads, uploadTokens, errors, mediaUploads, fileReads, payloads, uploadErrors, uploadErrorDetails, loggedFailures, progress, uploading, failures, controls, clipboardWrites };
+		return {
+			service: store.add(instantiationService.createInstance(IssueFormService)),
+			host,
+			data,
+			opened,
+			repositories,
+			uploads,
+			uploadTokens,
+			errors,
+			mediaUploads,
+			fileReads,
+			payloads,
+			uploadErrors,
+			uploadErrorDetails,
+			loggedFailures,
+			progress,
+			uploading,
+			failures,
+			controls,
+			clipboardWrites
+		};
 	}
 
 	for (const hasAttachments of [false, true]) {
@@ -202,9 +283,17 @@ suite('IssueFormService', () => {
 					await token.complete('late-token');
 				}
 				await rejected;
-				assert.deepStrictEqual({ opened, uploads, errors, uploadErrors, uploading, token: data.githubAccessToken }, {
-					opened: [], uploads: [], errors: { logged: [], shown: [] }, uploadErrors: [undefined], uploading: [true, false], token: 'test-token',
-				});
+				assert.deepStrictEqual(
+					{ opened, uploads, errors, uploadErrors, uploading, token: data.githubAccessToken },
+					{
+						opened: [],
+						uploads: [],
+						errors: { logged: [], shown: [] },
+						uploadErrors: [undefined],
+						uploading: [true, false],
+						token: 'test-token'
+					}
+				);
 			});
 		}
 	}
@@ -212,7 +301,7 @@ suite('IssueFormService', () => {
 	for (const phase of ['read', 'repository', 'upload'] as const) {
 		test(`does not resume attachment submission after cancellation during ${phase}`, async () => {
 			const { service, host, data, controls, opened, uploads, errors, uploadErrors, progress } = createSubmissionService(false, false, {
-				attachments: [attachedFile({ filePath: '/owned/report.json', name: 'report.json', mimeType: 'application/json' })],
+				attachments: [attachedFile({ filePath: '/owned/report.json', name: 'report.json', mimeType: 'application/json' })]
 			});
 			const started = new DeferredPromise<void>();
 			const gate = new DeferredPromise<void>();
@@ -227,9 +316,16 @@ suite('IssueFormService', () => {
 			cancellation.cancel();
 			await gate.complete();
 			await rejected;
-			assert.deepStrictEqual({
-				opened, uploads: uploads.length, errors, uploadErrors, completed: progress.filter(item => item.state === 'done'),
-			}, { opened: [], uploads: phase === 'upload' ? 1 : 0, errors: { logged: [], shown: [] }, uploadErrors: [undefined], completed: [] });
+			assert.deepStrictEqual(
+				{
+					opened,
+					uploads: uploads.length,
+					errors,
+					uploadErrors,
+					completed: progress.filter(item => item.state === 'done')
+				},
+				{ opened: [], uploads: phase === 'upload' ? 1 : 0, errors: { logged: [], shown: [] }, uploadErrors: [undefined], completed: [] }
+			);
 		});
 	}
 
@@ -255,9 +351,14 @@ suite('IssueFormService', () => {
 			}
 		};
 		await assert.rejects(service.submitIssue(host, data, 'Cancelled retry', 'Description', cancellation.token), isCancellationError);
-		assert.deepStrictEqual({ uploads: uploads.length, previews: opened.map(url => new URL(url).searchParams.get('title')), errors }, {
-			uploads: 1, previews: ['First preview'], errors: { logged: [], shown: [] },
-		});
+		assert.deepStrictEqual(
+			{ uploads: uploads.length, previews: opened.map(url => new URL(url).searchParams.get('title')), errors },
+			{
+				uploads: 1,
+				previews: ['First preview'],
+				errors: { logged: [], shown: [] }
+			}
+		);
 	});
 
 	for (const cached of [false, true]) {
@@ -281,9 +382,16 @@ suite('IssueFormService', () => {
 			cancellation.cancel();
 			await gate.complete();
 			await rejected;
-			assert.deepStrictEqual({ uploads: uploads.length, opened: opened.length, errors, clipboardWrites, confirmations: confirmation.callCount }, {
-				uploads: 1, opened: cached ? 1 : 0, errors: { logged: [], shown: [] }, clipboardWrites: [], confirmations: 0,
-			});
+			assert.deepStrictEqual(
+				{ uploads: uploads.length, opened: opened.length, errors, clipboardWrites, confirmations: confirmation.callCount },
+				{
+					uploads: 1,
+					opened: cached ? 1 : 0,
+					errors: { logged: [], shown: [] },
+					clipboardWrites: [],
+					confirmations: 0
+				}
+			);
 		});
 	}
 
@@ -312,9 +420,14 @@ suite('IssueFormService', () => {
 			cancellation.cancel();
 			await gate.complete();
 			await rejected;
-			assert.deepStrictEqual({ opened, errors, clipboardWrites: clipboardWrites.length }, {
-				opened: [], errors: { logged: [], shown: [] }, clipboardWrites: phase === 'clipboard' ? 1 : 0,
-			});
+			assert.deepStrictEqual(
+				{ opened, errors, clipboardWrites: clipboardWrites.length },
+				{
+					opened: [],
+					errors: { logged: [], shown: [] },
+					clipboardWrites: phase === 'clipboard' ? 1 : 0
+				}
+			);
 		});
 	}
 
@@ -334,8 +447,16 @@ suite('IssueFormService', () => {
 		const canvas = mainWindow.document.createElement('canvas');
 		canvas.width = 48;
 		canvas.height = 32;
-		const sources = [issueReporterImageFixture, canvas.toDataURL('image/jpeg'), issueReporterGifFixture, issueReporterWebpFixture, issueReporterAvifFixture];
-		const { service, host, data, mediaUploads } = createSubmissionService(false, false, { attachments: sources.map((dataUrl, index) => capturedScreenshot({ dataUrl }, String(index))) });
+		const sources = [
+			issueReporterImageFixture,
+			canvas.toDataURL('image/jpeg'),
+			issueReporterGifFixture,
+			issueReporterWebpFixture,
+			issueReporterAvifFixture
+		];
+		const { service, host, data, mediaUploads } = createSubmissionService(false, false, {
+			attachments: sources.map((dataUrl, index) => capturedScreenshot({ dataUrl }, String(index)))
+		});
 		const productRepository = getProductIssueRepository();
 		await service.submitIssue(host, data, 'Imported images', 'Description');
 		assert.deepStrictEqual(mediaUploads, [
@@ -343,7 +464,7 @@ suite('IssueFormService', () => {
 			{ repository: productRepository, name: 'screenshot-2.jpg', contentType: 'image/jpeg' },
 			{ repository: productRepository, name: 'screenshot-3.gif', contentType: 'image/gif' },
 			{ repository: productRepository, name: 'screenshot-4.webp', contentType: 'image/webp' },
-			{ repository: productRepository, name: 'screenshot-5.avif', contentType: 'image/avif' },
+			{ repository: productRepository, name: 'screenshot-5.avif', contentType: 'image/avif' }
 		]);
 	});
 
@@ -356,62 +477,96 @@ suite('IssueFormService', () => {
 		await service.submitIssue(host, data, 'After annotation', 'Description');
 		assert.deepStrictEqual(mediaUploads, [
 			{ repository: productRepository, name: 'screenshot-1.gif', contentType: 'image/gif' },
-			{ repository: productRepository, name: 'screenshot-1.png', contentType: 'image/png' },
+			{ repository: productRepository, name: 'screenshot-1.png', contentType: 'image/png' }
 		]);
 	});
 
 	test('keeps distinct capture filenames when their image bytes match', async () => {
 		const { service, host, data, mediaUploads } = createSubmissionService(false, false, {
-			attachments: [capturedScreenshot({ dataUrl: issueReporterImageFixture }, 'first'), capturedScreenshot({ dataUrl: issueReporterImageFixture }, 'second')],
+			attachments: [
+				capturedScreenshot({ dataUrl: issueReporterImageFixture }, 'first'),
+				capturedScreenshot({ dataUrl: issueReporterImageFixture }, 'second')
+			]
 		});
 		await service.submitIssue(host, data, 'Matching captures', 'Description');
-		assert.deepStrictEqual(mediaUploads.map(file => file.name), ['screenshot-1.png', 'screenshot-2.png']);
+		assert.deepStrictEqual(
+			mediaUploads.map(file => file.name),
+			['screenshot-1.png', 'screenshot-2.png']
+		);
 	});
 
 	test('does not reuse a differently named capture upload after an earlier capture is removed', async () => {
-		const attachments = [capturedScreenshot({ dataUrl: issueReporterGifFixture }, 'first'), capturedScreenshot({ dataUrl: issueReporterImageFixture }, 'second')];
+		const attachments = [
+			capturedScreenshot({ dataUrl: issueReporterGifFixture }, 'first'),
+			capturedScreenshot({ dataUrl: issueReporterImageFixture }, 'second')
+		];
 		const { service, host, data, mediaUploads, opened } = createSubmissionService(false, false, { attachments });
 		await service.submitIssue(host, data, 'Before removal', 'Description');
 		attachments.shift();
 		await service.submitIssue(host, data, 'After removal', 'Description');
-		assert.deepStrictEqual({
-			uploads: mediaUploads.map(file => file.name),
-			lastPreview: new URL(opened.at(-1)!).searchParams.get('body')?.includes('![screenshot-1.png]('),
-		}, { uploads: ['screenshot-1.gif', 'screenshot-2.png', 'screenshot-1.png'], lastPreview: true });
+		assert.deepStrictEqual(
+			{
+				uploads: mediaUploads.map(file => file.name),
+				lastPreview: new URL(opened.at(-1)!).searchParams.get('body')?.includes('![screenshot-1.png](')
+			},
+			{ uploads: ['screenshot-1.gif', 'screenshot-2.png', 'screenshot-1.png'], lastPreview: true }
+		);
 	});
 
 	test('keeps imported videos and their cached uploads isolated by repository and preserves query overrides', async () => {
 		const { service, host, data, opened, mediaUploads } = createSubmissionService(false, false, {
-			attachments: ['mp4', 'webm', 'mov'].map(extension => attachedFile({ filePath: `/owned/import.${extension}`, name: `original.${extension}`, mimeType: extension === 'mov' ? 'video/quicktime' : `video/${extension}` })),
+			attachments: ['mp4', 'webm', 'mov'].map(extension =>
+				attachedFile({
+					filePath: `/owned/import.${extension}`,
+					name: `original.${extension}`,
+					mimeType: extension === 'mov' ? 'video/quicktime' : `video/${extension}`
+				})
+			)
 		});
 		const productRepository = getProductIssueRepository();
 		const privateUri = URI.parse('https://github.com/owner/private-reports/issues/new?labels=internal&assignees=maintainer');
 		for (const issueRepository of ['owner/private-reports', productRepository, 'owner/private-reports']) {
 			await service.submitIssue(host, { ...data, privateUri, issueRepository }, 'Imported videos', 'Description');
 		}
-		assert.deepStrictEqual({
-			mediaUploads,
-			previews: opened.map(value => {
-				const url = new URL(value);
-				return { path: url.pathname, labels: url.searchParams.get('labels'), assignees: url.searchParams.get('assignees'), template: url.searchParams.get('template'), privateLinks: url.searchParams.get('body')?.includes('/attachments/owner/private-reports/') };
-			}),
-		}, {
-			mediaUploads: ['owner/private-reports', productRepository].flatMap(repository => [
-				{ repository, name: 'original.mp4', contentType: 'video/mp4' },
-				{ repository, name: 'original.webm', contentType: 'video/webm' },
-				{ repository, name: 'original.mov', contentType: 'video/quicktime' },
-			]),
-			previews: [
-				{ path: '/owner/private-reports/issues/new', labels: 'internal', assignees: 'maintainer', template: null, privateLinks: true },
-				{ path: `/${productRepository}/issues/new`, labels: null, assignees: null, template: 'bug_report.md', privateLinks: false },
-				{ path: '/owner/private-reports/issues/new', labels: 'internal', assignees: 'maintainer', template: null, privateLinks: true },
-			],
-		});
+		assert.deepStrictEqual(
+			{
+				mediaUploads,
+				previews: opened.map(value => {
+					const url = new URL(value);
+					return {
+						path: url.pathname,
+						labels: url.searchParams.get('labels'),
+						assignees: url.searchParams.get('assignees'),
+						template: url.searchParams.get('template'),
+						privateLinks: url.searchParams.get('body')?.includes('/attachments/owner/private-reports/')
+					};
+				})
+			},
+			{
+				mediaUploads: ['owner/private-reports', productRepository].flatMap(repository => [
+					{ repository, name: 'original.mp4', contentType: 'video/mp4' },
+					{ repository, name: 'original.webm', contentType: 'video/webm' },
+					{ repository, name: 'original.mov', contentType: 'video/quicktime' }
+				]),
+				previews: [
+					{ path: '/owner/private-reports/issues/new', labels: 'internal', assignees: 'maintainer', template: null, privateLinks: true },
+					{ path: `/${productRepository}/issues/new`, labels: null, assignees: null, template: 'bug_report.md', privateLinks: false },
+					{ path: '/owner/private-reports/issues/new', labels: 'internal', assignees: 'maintainer', template: null, privateLinks: true }
+				]
+			}
+		);
 	});
 
 	test('does not read or upload imported videos for a fail-closed private destination', async () => {
-		const { service, host, data, fileReads, mediaUploads, opened } = createSubmissionService(false, false, { attachments: [attachedFile({ filePath: '/owned/import.mp4', name: 'original.mp4', mimeType: 'video/mp4' })] });
-		const openedPreview = await service.submitIssue(host, { ...data, issueRepository: 'owner/missing', privateUri: undefined }, 'Private report', 'Private diagnostics');
+		const { service, host, data, fileReads, mediaUploads, opened } = createSubmissionService(false, false, {
+			attachments: [attachedFile({ filePath: '/owned/import.mp4', name: 'original.mp4', mimeType: 'video/mp4' })]
+		});
+		const openedPreview = await service.submitIssue(
+			host,
+			{ ...data, issueRepository: 'owner/missing', privateUri: undefined },
+			'Private report',
+			'Private diagnostics'
+		);
 		assert.deepStrictEqual({ openedPreview, fileReads, mediaUploads, opened }, { openedPreview: false, fileReads: [], mediaUploads: [], opened: [] });
 	});
 
@@ -419,34 +574,39 @@ suite('IssueFormService', () => {
 		['vscode-recording.mp4', 'video/mp4;codecs=avc1', 'video/mp4'],
 		['vscode-recording.webm', 'video/webm;codecs=vp9', 'video/webm'],
 		['imported.mp4', ' VIDEO/MP4 ; codecs="avc1.42E01E,mp4a.40.2"', 'video/mp4'],
-		['notes.txt', 'text/plain; charset=utf-8', 'text/plain'],
+		['notes.txt', 'text/plain; charset=utf-8', 'text/plain']
 	]) {
 		test(`uploads ${mimeType} with a bare MIME type for the upload policy`, async () => {
 			const file = { filePath: `/owned/${name}`, name, mimeType };
 			const contents = new Uint8Array([0, 255, 42, 10]);
 			const { service, host, data, controls, payloads, uploadErrors } = createSubmissionService(false, false, {
 				attachments: [attachedFile(file)],
-				contents,
+				contents
 			});
 			controls.upload = async () => {
 				if (payloads.at(-1)?.contentType !== contentType) {
-					throw new Error('Policy request failed 422: {"message":"Validation Failed","errors":[{"resource":"RepositoryFile","code":"custom","field":"content_type","message":"content_type is not included in the list"}]}');
+					throw new Error(
+						'Policy request failed 422: {"message":"Validation Failed","errors":[{"resource":"RepositoryFile","code":"custom","field":"content_type","message":"content_type is not included in the list"}]}'
+					);
 				}
 			};
 
 			const result = await service.submitIssue(host, data, 'Captured recording', 'Description');
 
-			assert.deepStrictEqual({
-				result,
-				payloads,
-				storedMimeType: file.mimeType,
-				error: uploadErrors.at(-1),
-			}, {
-				result: true,
-				payloads: [{ name, contentType, bytes: [...contents] }],
-				storedMimeType: mimeType,
-				error: undefined,
-			});
+			assert.deepStrictEqual(
+				{
+					result,
+					payloads,
+					storedMimeType: file.mimeType,
+					error: uploadErrors.at(-1)
+				},
+				{
+					result: true,
+					payloads: [{ name, contentType, bytes: [...contents] }],
+					storedMimeType: mimeType,
+					error: undefined
+				}
+			);
 		});
 	}
 
@@ -454,32 +614,44 @@ suite('IssueFormService', () => {
 		const name = 'bundle [a](b)\\&<x>.zip';
 		const { service, host, data, payloads, opened } = createSubmissionService(false, false, {
 			attachments: [attachedFile({ filePath: '/owned/unique.bin', name, mimeType: 'application/x-original' })],
-			contents: new Uint8Array([0, 255, 42, 10]),
+			contents: new Uint8Array([0, 255, 42, 10])
 		});
 		await service.submitIssue(host, data, 'File report', 'Description');
 		const body = new URL(opened[0]).searchParams.get('body')!;
 		const link = body.slice(body.lastIndexOf('](') + 2, body.lastIndexOf(')'));
-		assert.deepStrictEqual({
-			payloads,
-			linkLabel: body.includes('[bundle \\[a\\]\\(b\\)\\\\&amp;&lt;x&gt;.zip]('),
-			imageSyntax: body.includes('!['),
-			originalLinkName: decodeURIComponent(link).endsWith(name),
-			unsafeLinkCharacters: /[()<>\\\s]/.test(link),
-		}, {
-			payloads: [{ name, contentType: 'application/x-original', bytes: [0, 255, 42, 10] }],
-			linkLabel: true, imageSyntax: false, originalLinkName: true, unsafeLinkCharacters: false,
-		});
+		assert.deepStrictEqual(
+			{
+				payloads,
+				linkLabel: body.includes('[bundle \\[a\\]\\(b\\)\\\\&amp;&lt;x&gt;.zip]('),
+				imageSyntax: body.includes('!['),
+				originalLinkName: decodeURIComponent(link).endsWith(name),
+				unsafeLinkCharacters: /[()<>\\\s]/.test(link)
+			},
+			{
+				payloads: [{ name, contentType: 'application/x-original', bytes: [0, 255, 42, 10] }],
+				linkLabel: true,
+				imageSyntax: false,
+				originalLinkName: true,
+				unsafeLinkCharacters: false
+			}
+		);
 	});
 
 	test('matches upload progress identities to the ordered attachments', async () => {
 		const { service, host, data, progress } = createSubmissionService(false, false, {
-			attachments: [attachedFile({ filePath: '/owned/report.zip', name: 'report.zip', mimeType: 'application/zip' }), capturedScreenshot({ dataUrl: issueReporterImageFixture })],
+			attachments: [
+				attachedFile({ filePath: '/owned/report.zip', name: 'report.zip', mimeType: 'application/zip' }),
+				capturedScreenshot({ dataUrl: issueReporterImageFixture })
+			]
 		});
 		await service.submitIssue(host, data, 'Progress', 'Description');
 		assert.deepStrictEqual(progress, [
-			{ id: '/owned/report.zip', state: 'pending' }, { id: 'screenshot', state: 'pending' },
-			{ id: '/owned/report.zip', state: 'uploading' }, { id: '/owned/report.zip', state: 'done' },
-			{ id: 'screenshot', state: 'uploading' }, { id: 'screenshot', state: 'done' },
+			{ id: '/owned/report.zip', state: 'pending' },
+			{ id: 'screenshot', state: 'pending' },
+			{ id: '/owned/report.zip', state: 'uploading' },
+			{ id: '/owned/report.zip', state: 'done' },
+			{ id: 'screenshot', state: 'uploading' },
+			{ id: 'screenshot', state: 'done' }
 		]);
 	});
 
@@ -487,31 +659,37 @@ suite('IssueFormService', () => {
 		const attachments = [
 			attachedFile({ filePath: '/owned/A.png', name: 'A.png', mimeType: 'image/png' }),
 			attachedFile({ filePath: '/owned/B.png', name: 'B.png', mimeType: 'image/png' }),
-			capturedScreenshot({ dataUrl: issueReporterImageFixture }, 'C'),
+			capturedScreenshot({ dataUrl: issueReporterImageFixture }, 'C')
 		];
 		const { service, host, data, mediaUploads, opened, progress } = createSubmissionService(false, false, { attachments });
 		await service.submitIssue(host, data, 'Chronological attachments', 'Description');
 		const body = new URL(opened[0]).searchParams.get('body')!;
-		assert.deepStrictEqual({
-			uploads: mediaUploads.map(upload => upload.name),
-			markdown: [...body.matchAll(/!\[(?<name>[^\]]+)\]\(/g)].map(match => match.groups?.name),
-			feedback: progress.filter(item => item.state === 'done').map(item => item.id),
-		}, {
-			uploads: ['A.png', 'B.png', 'screenshot-1.png'],
-			markdown: ['A.png', 'B.png', 'screenshot-1.png'],
-			feedback: ['/owned/A.png', '/owned/B.png', 'C'],
-		});
+		assert.deepStrictEqual(
+			{
+				uploads: mediaUploads.map(upload => upload.name),
+				markdown: [...body.matchAll(/!\[(?<name>[^\]]+)\]\(/g)].map(match => match.groups?.name),
+				feedback: progress.filter(item => item.state === 'done').map(item => item.id)
+			},
+			{
+				uploads: ['A.png', 'B.png', 'screenshot-1.png'],
+				markdown: ['A.png', 'B.png', 'screenshot-1.png'],
+				feedback: ['/owned/A.png', '/owned/B.png', 'C']
+			}
+		);
 	});
 
 	test('uploads an image file that was marked up under its name, and numbers only the other screenshots', async () => {
 		const attachments = [
 			capturedScreenshot({ dataUrl: issueReporterImageFixture }, 'first'),
 			capturedScreenshot({ dataUrl: issueReporterGifFixture, annotatedDataUrl: issueReporterImageFixture, name: 'diagram.gif' }, 'diagram'),
-			capturedScreenshot({ dataUrl: issueReporterImageFixture }, 'second'),
+			capturedScreenshot({ dataUrl: issueReporterImageFixture }, 'second')
 		];
 		const { service, host, data, mediaUploads } = createSubmissionService(false, false, { attachments });
 		await service.submitIssue(host, data, 'Marked-up image file', 'Description');
-		assert.deepStrictEqual(mediaUploads.map(upload => upload.name), ['screenshot-1.png', 'diagram.png', 'screenshot-2.png']);
+		assert.deepStrictEqual(
+			mediaUploads.map(upload => upload.name),
+			['screenshot-1.png', 'diagram.png', 'screenshot-2.png']
+		);
 	});
 
 	test('keeps mixed file, capture and recording order through cached retries', async () => {
@@ -519,53 +697,95 @@ suite('IssueFormService', () => {
 			attachedFile({ filePath: '/owned/report.zip', name: 'report.zip', mimeType: 'application/zip' }),
 			capturedScreenshot({ dataUrl: issueReporterImageFixture }, 'capture'),
 			attachedFile({ filePath: '/owned/recording.mp4', name: 'recording.mp4', mimeType: 'video/mp4' }),
-			attachedFile({ filePath: '/owned/final.png', name: 'final.png', mimeType: 'image/png' }),
+			attachedFile({ filePath: '/owned/final.png', name: 'final.png', mimeType: 'image/png' })
 		];
 		const { service, host, data, uploads, opened, progress } = createSubmissionService(false, false, { attachments });
 		await service.submitIssue(host, data, 'Mixed attachments', 'Description');
 		await service.submitIssue(host, data, 'Mixed attachments', 'Description');
-		assert.deepStrictEqual({
-			uploads: uploads.flatMap(upload => upload.names),
-			bodyOrder: opened.map(url => [...new URL(url).searchParams.get('body')!.matchAll(/https:\/\/github\.com\/attachments\/[^/]+\/[^/]+\/(?<name>[^)\s]+)/g)].map(match => match.groups?.name)),
-			retry: progress.slice(-8).filter(item => item.state === 'done').map(item => item.id),
-		}, {
-			uploads: ['report.zip', 'screenshot-1.png', 'recording.mp4', 'final.png'],
-			bodyOrder: [['report.zip', 'screenshot-1.png', 'recording.mp4', 'final.png'], ['report.zip', 'screenshot-1.png', 'recording.mp4', 'final.png']],
-			retry: ['/owned/report.zip', 'capture', '/owned/recording.mp4', '/owned/final.png'],
-		});
+		assert.deepStrictEqual(
+			{
+				uploads: uploads.flatMap(upload => upload.names),
+				bodyOrder: opened.map(url =>
+					[...new URL(url).searchParams.get('body')!.matchAll(/https:\/\/github\.com\/attachments\/[^/]+\/[^/]+\/(?<name>[^)\s]+)/g)].map(
+						match => match.groups?.name
+					)
+				),
+				retry: progress
+					.slice(-8)
+					.filter(item => item.state === 'done')
+					.map(item => item.id)
+			},
+			{
+				uploads: ['report.zip', 'screenshot-1.png', 'recording.mp4', 'final.png'],
+				bodyOrder: [
+					['report.zip', 'screenshot-1.png', 'recording.mp4', 'final.png'],
+					['report.zip', 'screenshot-1.png', 'recording.mp4', 'final.png']
+				],
+				retry: ['/owned/report.zip', 'capture', '/owned/recording.mp4', '/owned/final.png']
+			}
+		);
 	});
 
 	test('reports a rejected ZIP concisely while preserving the original 422 in logs and details', async () => {
 		const attachment = attachedFile({ filePath: '/owned/test.zip', name: 'test.zip', mimeType: 'application/zip' });
-		const { service, host, data, failures, uploadErrors, uploadErrorDetails, loggedFailures, progress, opened, payloads } = createSubmissionService(false, true, { attachments: [attachment], contents: new Uint8Array([80, 75]) });
-		failures.message = 'Policy request failed 422:\n{\n"message":"Invalid content type",\n"documentation_url":"https://docs.github.com/rest",\n"status":"422"\n}';
+		const { service, host, data, failures, uploadErrors, uploadErrorDetails, loggedFailures, progress, opened, payloads } = createSubmissionService(
+			false,
+			true,
+			{ attachments: [attachment], contents: new Uint8Array([80, 75]) }
+		);
+		failures.message =
+			'Policy request failed 422:\n{\n"message":"Invalid content type",\n"documentation_url":"https://docs.github.com/rest",\n"status":"422"\n}';
 		const result = await service.submitIssue(host, data, 'ZIP report', 'Description');
-		assert.deepStrictEqual({
-			result, opened, primary: uploadErrors.at(-1), details: uploadErrorDetails.at(-1), logged: loggedFailures.map(error => error.message),
-			done: progress.filter(item => item.state === 'done'), attachments: host.getAttachments(), payloads,
-		}, {
-			result: false, opened: [], primary: 'Could not upload test.zip. Try again, or remove this file and attach it on GitHub.',
-			details: failures.message, logged: [failures.message], done: [], attachments: [attachment],
-			payloads: [{ name: 'test.zip', contentType: 'application/zip', bytes: [80, 75] }],
-		});
+		assert.deepStrictEqual(
+			{
+				result,
+				opened,
+				primary: uploadErrors.at(-1),
+				details: uploadErrorDetails.at(-1),
+				logged: loggedFailures.map(error => error.message),
+				done: progress.filter(item => item.state === 'done'),
+				attachments: host.getAttachments(),
+				payloads
+			},
+			{
+				result: false,
+				opened: [],
+				primary: 'Could not upload test.zip. Try again, or remove this file and attach it on GitHub.',
+				details: failures.message,
+				logged: [failures.message],
+				done: [],
+				attachments: [attachment],
+				payloads: [{ name: 'test.zip', contentType: 'application/zip', bytes: [80, 75] }]
+			}
+		);
 	});
 
 	test('reports a failed upload without opening preview and permits retry with the same attachment', async () => {
 		const attachment = { filePath: '/owned/report.zip', name: 'report.zip', mimeType: 'application/zip' };
-		const { service, host, data, failures, uploadErrors, opened, uploading } = createSubmissionService(false, false, { attachments: [attachedFile(attachment)] });
+		const { service, host, data, failures, uploadErrors, opened, uploading } = createSubmissionService(false, false, {
+			attachments: [attachedFile(attachment)]
+		});
 		failures.remaining = 1;
 		const failed = await service.submitIssue(host, data, 'Retry', 'Description');
 		const first = { result: failed, opened: opened.length, error: uploadErrors.at(-1) };
 		const retried = await service.submitIssue(host, data, 'Retry', 'Description');
-		assert.deepStrictEqual({ first, retried, opened: opened.length, error: uploadErrors.at(-1), uploading, remaining: host.getAttachments() }, {
-			first: { result: false, opened: 0, error: 'Could not upload report.zip. Try again, or remove this file and attach it on GitHub.' }, retried: true, opened: 1, error: undefined, uploading: [true, false, true, false], remaining: [attachedFile(attachment)],
-		});
+		assert.deepStrictEqual(
+			{ first, retried, opened: opened.length, error: uploadErrors.at(-1), uploading, remaining: host.getAttachments() },
+			{
+				first: { result: false, opened: 0, error: 'Could not upload report.zip. Try again, or remove this file and attach it on GitHub.' },
+				retried: true,
+				opened: 1,
+				error: undefined,
+				uploading: [true, false, true, false],
+				remaining: [attachedFile(attachment)]
+			}
+		);
 	});
 
 	test('uploads changed file bytes instead of reusing a path-only cached asset', async () => {
 		const media = {
 			attachments: [attachedFile({ filePath: '/owned/notes.txt', name: 'notes.txt', mimeType: 'text/plain' })],
-			contents: new Uint8Array([65, 66, 67]),
+			contents: new Uint8Array([65, 66, 67])
 		};
 		const { service, host, data, payloads } = createSubmissionService(false, false, media);
 		await service.submitIssue(host, data, 'Original', 'Description');
@@ -574,13 +794,15 @@ suite('IssueFormService', () => {
 		await service.submitIssue(host, data, 'Updated again', 'Description');
 		assert.deepStrictEqual(payloads, [
 			{ name: 'notes.txt', contentType: 'text/plain', bytes: [65, 66, 67] },
-			{ name: 'notes.txt', contentType: 'text/plain', bytes: [88, 89, 90] },
+			{ name: 'notes.txt', contentType: 'text/plain', bytes: [88, 89, 90] }
 		]);
 	});
 
 	test('refreshes a GitHub session on retry without losing attachments or changing private destination', async () => {
 		const attachment = { filePath: '/owned/report.zip', name: 'report.zip', mimeType: 'application/zip' };
-		const { service, host, data, opened, uploadTokens, repositories, fileReads } = createSubmissionService(false, false, { attachments: [attachedFile(attachment)] });
+		const { service, host, data, opened, uploadTokens, repositories, fileReads } = createSubmissionService(false, false, {
+			attachments: [attachedFile(attachment)]
+		});
 		let token = '';
 		data.githubAccessToken = '';
 		data.issueRepository = 'microsoft/vscode-internalbacklog';
@@ -589,53 +811,108 @@ suite('IssueFormService', () => {
 		const readsBeforeSignIn = fileReads.length;
 		token = 'new-session-token';
 		const signedIn = await service.submitIssue(host, data, 'Private report', 'Private description');
-		assert.deepStrictEqual({
-			signedOut, signedIn, readsBeforeSignIn, uploadTokens, repositories,
-			destinations: opened.map(url => new URL(url).pathname), retained: host.getAttachments(),
-		}, {
-			signedOut: false, signedIn: true, readsBeforeSignIn: 0, uploadTokens: ['new-session-token'],
-			repositories: ['microsoft/vscode-internalbacklog'], destinations: ['/microsoft/vscode-internalbacklog/issues/new'], retained: [attachedFile(attachment)],
-		});
+		assert.deepStrictEqual(
+			{
+				signedOut,
+				signedIn,
+				readsBeforeSignIn,
+				uploadTokens,
+				repositories,
+				destinations: opened.map(url => new URL(url).pathname),
+				retained: host.getAttachments()
+			},
+			{
+				signedOut: false,
+				signedIn: true,
+				readsBeforeSignIn: 0,
+				uploadTokens: ['new-session-token'],
+				repositories: ['microsoft/vscode-internalbacklog'],
+				destinations: ['/microsoft/vscode-internalbacklog/issues/new'],
+				retained: [attachedFile(attachment)]
+			}
+		);
 	});
 
 	test('reports session lookup failure without reusing stale credentials or losing attachments', async () => {
 		const attachment = { filePath: '/owned/report.zip', name: 'report.zip', mimeType: 'application/zip' };
-		const { service, host, data, opened, uploadTokens, uploadErrors, uploading } = createSubmissionService(false, false, { attachments: [attachedFile(attachment)] });
-		data.getGitHubAccessToken = async () => { throw new Error('Authentication provider unavailable'); };
-		const result = await service.submitIssue(host, data, 'Report', 'Description');
-		assert.deepStrictEqual({
-			result, opened, uploadTokens, token: data.githubAccessToken, error: uploadErrors.at(-1),
-			uploading, retained: host.getAttachments(),
-		}, {
-			result: false, opened: [], uploadTokens: [], token: '',
-			error: 'Could not access your GitHub session. Try signing in again, or remove the attachments and add them on GitHub.',
-			uploading: [true, false], retained: [attachedFile(attachment)],
+		const { service, host, data, opened, uploadTokens, uploadErrors, uploading } = createSubmissionService(false, false, {
+			attachments: [attachedFile(attachment)]
 		});
+		data.getGitHubAccessToken = async () => {
+			throw new Error('Authentication provider unavailable');
+		};
+		const result = await service.submitIssue(host, data, 'Report', 'Description');
+		assert.deepStrictEqual(
+			{
+				result,
+				opened,
+				uploadTokens,
+				token: data.githubAccessToken,
+				error: uploadErrors.at(-1),
+				uploading,
+				retained: host.getAttachments()
+			},
+			{
+				result: false,
+				opened: [],
+				uploadTokens: [],
+				token: '',
+				error: 'Could not access your GitHub session. Try signing in again, or remove the attachments and add them on GitHub.',
+				uploading: [true, false],
+				retained: [attachedFile(attachment)]
+			}
+		);
 	});
 
 	test('does not silently skip an unreadable screenshot or mark later attachments as uploaded', async () => {
 		const { service, host, data, opened, uploads, uploadErrors, uploadErrorDetails, progress } = createSubmissionService(false, false, {
-			attachments: [capturedScreenshot({ dataUrl: 'not-a-data-url' }), attachedFile({ filePath: '/owned/report.zip', name: 'report.zip', mimeType: 'application/zip' })],
+			attachments: [
+				capturedScreenshot({ dataUrl: 'not-a-data-url' }),
+				attachedFile({ filePath: '/owned/report.zip', name: 'report.zip', mimeType: 'application/zip' })
+			]
 		});
 		const result = await service.submitIssue(host, data, 'Invalid screenshot', 'Description');
-		assert.deepStrictEqual({ result, opened, uploads, progress, error: uploadErrors.at(-1), details: uploadErrorDetails.at(-1) }, {
-			result: false, opened: [], uploads: [], progress: [{ id: 'screenshot', state: 'pending' }, { id: '/owned/report.zip', state: 'pending' }],
-			error: 'Could not upload Screenshot 1. Try again, or remove this file and attach it on GitHub.', details: 'The screenshot could not be read.',
-		});
+		assert.deepStrictEqual(
+			{ result, opened, uploads, progress, error: uploadErrors.at(-1), details: uploadErrorDetails.at(-1) },
+			{
+				result: false,
+				opened: [],
+				uploads: [],
+				progress: [
+					{ id: 'screenshot', state: 'pending' },
+					{ id: '/owned/report.zip', state: 'pending' }
+				],
+				error: 'Could not upload Screenshot 1. Try again, or remove this file and attach it on GitHub.',
+				details: 'The screenshot could not be read.'
+			}
+		);
 	});
 
 	test('rejects an unavailable destination before upload or open and reports the failure', async () => {
 		const { service, host, data, opened, repositories, uploads, errors } = createSubmissionService(true);
-		const result = await service.submitIssue(host, {
-			...data, issueRepository: 'owner/missing', privateUri: URI.parse('https://github.com/microsoft/vscode'),
-		}, 'Private title', 'Private diagnostics');
-		assert.deepStrictEqual({ result, opened, repositories, uploads, errors }, {
-			result: false, opened: [], repositories: [], uploads: [],
-			errors: {
-				logged: ['[IssueFormService] Invalid issue reporting destination.'],
-				shown: ['The selected issue destination is invalid. No issue data was sent.'],
+		const result = await service.submitIssue(
+			host,
+			{
+				...data,
+				issueRepository: 'owner/missing',
+				privateUri: URI.parse('https://github.com/microsoft/vscode')
 			},
-		});
+			'Private title',
+			'Private diagnostics'
+		);
+		assert.deepStrictEqual(
+			{ result, opened, repositories, uploads, errors },
+			{
+				result: false,
+				opened: [],
+				repositories: [],
+				uploads: [],
+				errors: {
+					logged: ['[IssueFormService] Invalid issue reporting destination.'],
+					shown: ['The selected issue destination is invalid. No issue data was sent.']
+				}
+			}
+		);
 	});
 
 	test('public and internal previews upload screenshots to their own repository, including after a retry', async () => {
@@ -644,31 +921,34 @@ suite('IssueFormService', () => {
 		for (const issueRepository of [productRepository, 'microsoft/vscode-internalbacklog', productRepository]) {
 			await service.submitIssue(host, { ...data, issueRepository }, 'Title #1', 'Description & details');
 		}
-		assert.deepStrictEqual({
-			repositories,
-			uploads,
-			previews: opened.map(value => {
-				const url = new URL(value);
-				return {
-					path: url.pathname,
-					title: url.searchParams.get('title'),
-					body: url.searchParams.get('body'),
-					template: url.searchParams.get('template'),
-				};
-			}),
-		}, {
-			repositories: [productRepository, 'microsoft/vscode-internalbacklog'],
-			uploads: [
-				{ repository: productRepository, names: ['screenshot-1.png'] },
-				{ repository: 'microsoft/vscode-internalbacklog', names: ['screenshot-1.png'] },
-			],
-			previews: [productRepository, 'microsoft/vscode-internalbacklog', productRepository].map(repository => ({
-				path: `/${repository}/issues/new`,
-				title: 'Title #1',
-				body: `Description & details\n\n### Attachments\n\n![screenshot-1.png](https://github.com/attachments/${repository}/screenshot-1.png)\n\n`,
-				template: 'bug_report.md',
-			})),
-		});
+		assert.deepStrictEqual(
+			{
+				repositories,
+				uploads,
+				previews: opened.map(value => {
+					const url = new URL(value);
+					return {
+						path: url.pathname,
+						title: url.searchParams.get('title'),
+						body: url.searchParams.get('body'),
+						template: url.searchParams.get('template')
+					};
+				})
+			},
+			{
+				repositories: [productRepository, 'microsoft/vscode-internalbacklog'],
+				uploads: [
+					{ repository: productRepository, names: ['screenshot-1.png'] },
+					{ repository: 'microsoft/vscode-internalbacklog', names: ['screenshot-1.png'] }
+				],
+				previews: [productRepository, 'microsoft/vscode-internalbacklog', productRepository].map(repository => ({
+					path: `/${repository}/issues/new`,
+					title: 'Title #1',
+					body: `Description & details\n\n### Attachments\n\n![screenshot-1.png](https://github.com/attachments/${repository}/screenshot-1.png)\n\n`,
+					template: 'bug_report.md'
+				}))
+			}
+		);
 	});
 
 	test('configured second and third repositories use matching preview and upload targets with repository-bound retry caches', async () => {
@@ -677,20 +957,33 @@ suite('IssueFormService', () => {
 		for (const issueRepository of ['owner/second', 'team/third', 'OWNER/SECOND']) {
 			await service.submitIssue(host, { ...data, additionalRepositories, issueRepository }, 'Title #1', 'Description');
 		}
-		assert.deepStrictEqual({
-			repositories, uploads,
-			previews: opened.map(value => {
-				const url = new URL(value);
-				return { origin: url.origin, path: url.pathname, title: url.searchParams.get('title'), body: url.searchParams.get('body'), template: url.searchParams.get('template') };
-			}),
-		}, {
-			repositories: additionalRepositories,
-			uploads: additionalRepositories.map(repository => ({ repository, names: ['screenshot-1.png'] })),
-			previews: ['owner/second', 'team/third', 'owner/second'].map(repository => ({
-				origin: 'https://github.com', path: `/${repository}/issues/new`, title: 'Title #1', template: null,
-				body: `Description\n\n### Attachments\n\n![screenshot-1.png](https://github.com/attachments/${repository}/screenshot-1.png)\n\n`,
-			})),
-		});
+		assert.deepStrictEqual(
+			{
+				repositories,
+				uploads,
+				previews: opened.map(value => {
+					const url = new URL(value);
+					return {
+						origin: url.origin,
+						path: url.pathname,
+						title: url.searchParams.get('title'),
+						body: url.searchParams.get('body'),
+						template: url.searchParams.get('template')
+					};
+				})
+			},
+			{
+				repositories: additionalRepositories,
+				uploads: additionalRepositories.map(repository => ({ repository, names: ['screenshot-1.png'] })),
+				previews: ['owner/second', 'team/third', 'owner/second'].map(repository => ({
+					origin: 'https://github.com',
+					path: `/${repository}/issues/new`,
+					title: 'Title #1',
+					template: null,
+					body: `Description\n\n### Attachments\n\n![screenshot-1.png](https://github.com/attachments/${repository}/screenshot-1.png)\n\n`
+				}))
+			}
+		);
 	});
 
 	test('large issue-data attachments are also isolated by destination', async () => {
@@ -700,36 +993,51 @@ suite('IssueFormService', () => {
 		for (const issueRepository of [productRepository, 'microsoft/vscode-internalbacklog', 'microsoft/vscode-internalbacklog']) {
 			await service.submitIssue(host, { ...data, issueRepository }, 'Large issue', body);
 		}
-		assert.deepStrictEqual({
-			repositories,
-			uploads,
-			previews: opened.map(value => {
-				const url = new URL(value);
-				return { path: url.pathname, body: url.searchParams.get('body') };
-			}),
-		}, {
-			repositories: [productRepository, 'microsoft/vscode-internalbacklog', 'microsoft/vscode-internalbacklog'],
-			uploads: [
-				{ repository: productRepository, names: ['issue-data.md'] },
-				{ repository: 'microsoft/vscode-internalbacklog', names: ['issue-data.md'] },
-			],
-			previews: [productRepository, 'microsoft/vscode-internalbacklog', 'microsoft/vscode-internalbacklog'].map(repository => ({
-				path: `/${repository}/issues/new`,
-				body: `Description\n\n### Additional Issue Data\n\n[issue-data.md](https://github.com/attachments/${repository}/issue-data.md)\n\n<!-- generated by issue reporter -->`,
-			})),
-		});
+		assert.deepStrictEqual(
+			{
+				repositories,
+				uploads,
+				previews: opened.map(value => {
+					const url = new URL(value);
+					return { path: url.pathname, body: url.searchParams.get('body') };
+				})
+			},
+			{
+				repositories: [productRepository, 'microsoft/vscode-internalbacklog', 'microsoft/vscode-internalbacklog'],
+				uploads: [
+					{ repository: productRepository, names: ['issue-data.md'] },
+					{ repository: 'microsoft/vscode-internalbacklog', names: ['issue-data.md'] }
+				],
+				previews: [productRepository, 'microsoft/vscode-internalbacklog', 'microsoft/vscode-internalbacklog'].map(repository => ({
+					path: `/${repository}/issues/new`,
+					body: `Description\n\n### Additional Issue Data\n\n[issue-data.md](https://github.com/attachments/${repository}/issue-data.md)\n\n<!-- generated by issue reporter -->`
+				}))
+			}
+		);
 	});
 
 	for (const useToken of [false, true]) {
 		test(`explicitly private diagnostics stay private ${useToken ? 'after upload failure' : 'without authentication'}`, async () => {
 			const { service, host, data, opened, repositories, uploadErrors } = createSubmissionService(true, true);
-			const result = await service.submitIssue(host, {
-				...data, uri: URI.parse(internalIssueReporterUrl), githubAccessToken: useToken ? 'test-token' : '',
-			}, 'Private title', 'Private diagnostics');
-			assert.deepStrictEqual({ result, opened, error: !!uploadErrors.at(-1), repositories }, {
-				result: false, opened: [], error: true,
-				repositories: useToken ? ['microsoft/vscode-internalbacklog'] : [],
-			});
+			const result = await service.submitIssue(
+				host,
+				{
+					...data,
+					uri: URI.parse(internalIssueReporterUrl),
+					githubAccessToken: useToken ? 'test-token' : ''
+				},
+				'Private title',
+				'Private diagnostics'
+			);
+			assert.deepStrictEqual(
+				{ result, opened, error: !!uploadErrors.at(-1), repositories },
+				{
+					result: false,
+					opened: [],
+					error: true,
+					repositories: useToken ? ['microsoft/vscode-internalbacklog'] : []
+				}
+			);
 		});
 	}
 
@@ -743,100 +1051,190 @@ suite('IssueFormService', () => {
 		const { service, host, data, opened, repositories } = createSubmissionService(true);
 		await service.submitIssue(host, { ...data, uri: URI.parse('https://github.com/owner/custom?labels=bug') }, 'Title #1', 'Body');
 		const url = new URL(opened[0]);
-		assert.deepStrictEqual({
-			path: url.pathname, labels: url.searchParams.get('labels'), title: url.searchParams.get('title'), repositories,
-		}, { path: '/owner/custom/issues/new', labels: 'bug', title: 'Title #1', repositories: ['owner/custom'] });
+		assert.deepStrictEqual(
+			{
+				path: url.pathname,
+				labels: url.searchParams.get('labels'),
+				title: url.searchParams.get('title'),
+				repositories
+			},
+			{ path: '/owner/custom/issues/new', labels: 'bug', title: 'Title #1', repositories: ['owner/custom'] }
+		);
 	});
 
 	test('preview preserves an explicit template and fragment while encoding title and body once', async () => {
 		const { service, host, data, opened } = createSubmissionService();
-		const result = await service.submitIssue(host, {
-			...data, uri: URI.parse('https://github.com/microsoft/vscode/issues/new?labels=area%2Fissue+reporter&template=custom.yml#details'),
-		}, 'Title #1 & 50%', '## Details\nA + B & café? #');
-		assert.deepStrictEqual({ result, opened }, {
-			result: true,
-			opened: ['https://github.com/microsoft/vscode/issues/new?labels=area%2Fissue+reporter&template=custom.yml&title=Title+%231+%26+50%25&body=%23%23+Details%0AA+%2B+B+%26+caf%C3%A9%3F+%23#details'],
-		});
+		const result = await service.submitIssue(
+			host,
+			{
+				...data,
+				uri: URI.parse('https://github.com/microsoft/vscode/issues/new?labels=area%2Fissue+reporter&template=custom.yml#details')
+			},
+			'Title #1 & 50%',
+			'## Details\nA + B & café? #'
+		);
+		assert.deepStrictEqual(
+			{ result, opened },
+			{
+				result: true,
+				opened: [
+					'https://github.com/microsoft/vscode/issues/new?labels=area%2Fissue+reporter&template=custom.yml&title=Title+%231+%26+50%25&body=%23%23+Details%0AA+%2B+B+%26+caf%C3%A9%3F+%23#details'
+				]
+			}
+		);
 	});
 
 	test('explicit private diagnostics retain custom query parameters and fragment instead of using a configured public target', async () => {
 		const { service, host, data, opened, repositories } = createSubmissionService(true);
 		const uri = URI.parse('https://github.com/owner/private?labels=diagnostics&template=private.yml#context');
-		await service.submitIssue(host, {
-			...data, uri, privateUri: uri, additionalRepositories: ['microsoft/vscode'], issueRepository: 'microsoft/vscode',
-		}, 'Private report', 'Private diagnostics');
-		const url = new URL(opened[0]);
-		assert.deepStrictEqual({
-			path: url.pathname, query: Object.fromEntries(url.searchParams), fragment: url.hash, repositories,
-		}, {
-			path: '/owner/private/issues/new', fragment: '#context', repositories: ['owner/private'],
-			query: {
-				labels: 'diagnostics', template: 'private.yml', title: 'Private report',
-				body: 'Private diagnostics\n\n### Attachments\n\n![screenshot-1.png](https://github.com/attachments/owner/private/screenshot-1.png)\n\n',
+		await service.submitIssue(
+			host,
+			{
+				...data,
+				uri,
+				privateUri: uri,
+				additionalRepositories: ['microsoft/vscode'],
+				issueRepository: 'microsoft/vscode'
 			},
-		});
+			'Private report',
+			'Private diagnostics'
+		);
+		const url = new URL(opened[0]);
+		assert.deepStrictEqual(
+			{
+				path: url.pathname,
+				query: Object.fromEntries(url.searchParams),
+				fragment: url.hash,
+				repositories
+			},
+			{
+				path: '/owner/private/issues/new',
+				fragment: '#context',
+				repositories: ['owner/private'],
+				query: {
+					labels: 'diagnostics',
+					template: 'private.yml',
+					title: 'Private report',
+					body: 'Private diagnostics\n\n### Attachments\n\n![screenshot-1.png](https://github.com/attachments/owner/private/screenshot-1.png)\n\n'
+				}
+			}
+		);
 	});
 
 	test('Marketplace and extension reports ignore the product repository choice', async () => {
 		const { service, host, data, opened, repositories } = createSubmissionService(true);
 		const privateData = { ...data, uri: URI.parse(internalIssueReporterUrl), additionalRepositories: ['owner/second'], issueRepository: 'owner/second' };
 		await service.submitIssue(host, { ...privateData, issueSource: IssueSource.Marketplace }, 'Marketplace', 'Body');
-		await service.submitIssue(host, {
-			...privateData, issueSource: IssueSource.Extension, extensionId: 'publisher.extension',
-			enabledExtensions: [{
-				id: 'publisher.extension', name: 'extension', displayName: 'Extension', publisher: 'publisher',
-				version: '1', isTheme: false, isBuiltin: false, bugsUrl: 'https://github.com/owner/extension/issues', repositoryUrl: undefined,
-			}],
-		}, 'Extension', 'Body');
+		await service.submitIssue(
+			host,
+			{
+				...privateData,
+				issueSource: IssueSource.Extension,
+				extensionId: 'publisher.extension',
+				enabledExtensions: [
+					{
+						id: 'publisher.extension',
+						name: 'extension',
+						displayName: 'Extension',
+						publisher: 'publisher',
+						version: '1',
+						isTheme: false,
+						isBuiltin: false,
+						bugsUrl: 'https://github.com/owner/extension/issues',
+						repositoryUrl: undefined
+					}
+				]
+			},
+			'Extension',
+			'Body'
+		);
 		const marketplacePath = new URL(product.reportMarketplaceIssueUrl ?? product.reportIssueUrl!).pathname.replace(/\/issues(?:\/new)?\/?$/, '');
-		assert.deepStrictEqual({ paths: opened.map(value => new URL(value).pathname), repositories }, {
-			paths: [`${marketplacePath}/issues/new`, '/owner/extension/issues/new'],
-			repositories: [marketplacePath.slice(1), 'owner/extension'],
-		});
+		assert.deepStrictEqual(
+			{ paths: opened.map(value => new URL(value).pathname), repositories },
+			{
+				paths: [`${marketplacePath}/issues/new`, '/owner/extension/issues/new'],
+				repositories: [marketplacePath.slice(1), 'owner/extension']
+			}
+		);
 	});
 
 	test('external extension handlers receive no issue body or attachment uploads', async () => {
 		const { service, host, data, opened, repositories } = createSubmissionService(true);
 		let sessionLookups = 0;
-		data.getGitHubAccessToken = async () => { sessionLookups++; return 'unused'; };
-		await service.submitIssue(host, {
-			...data, issueRepository: 'owner/second', issueSource: IssueSource.Extension, extensionId: 'publisher.extension',
-			enabledExtensions: [{
-				id: 'publisher.extension', name: 'extension', displayName: 'Extension', publisher: 'publisher',
-				version: '1', isTheme: false, isBuiltin: false, bugsUrl: 'https://example.com/feedback', repositoryUrl: undefined,
-			}],
-		}, 'Title', 'Body');
+		data.getGitHubAccessToken = async () => {
+			sessionLookups++;
+			return 'unused';
+		};
+		await service.submitIssue(
+			host,
+			{
+				...data,
+				issueRepository: 'owner/second',
+				issueSource: IssueSource.Extension,
+				extensionId: 'publisher.extension',
+				enabledExtensions: [
+					{
+						id: 'publisher.extension',
+						name: 'extension',
+						displayName: 'Extension',
+						publisher: 'publisher',
+						version: '1',
+						isTheme: false,
+						isBuiltin: false,
+						bugsUrl: 'https://example.com/feedback',
+						repositoryUrl: undefined
+					}
+				]
+			},
+			'Title',
+			'Body'
+		);
 		assert.deepStrictEqual({ opened, repositories, sessionLookups }, { opened: ['https://example.com/feedback'], repositories: [], sessionLookups: 0 });
 	});
 
-	test('search uses the anonymous client with a ten-second deadline and returns its items', () => runWithFakedTimers({ useFakeTimers: true }, async () => {
-		const requests: { query: string; options: ApiRequestOptions | undefined }[] = [];
-		const deadline = Date.now() + 10_000;
-		const items = [{
-			id: 1, node_id: 'I_1', number: 1, html_url: 'https://github.com/owner/repo/issues/1',
-			repository_url: 'https://api.github.com/repos/owner/repo', title: 'Issue title', state: 'open', user: null, score: 1,
-			updated_at: '2026-10-14T01:00:00Z',
-		}];
-		const { service, leases } = createSearchService(async (query, _signal, options) => {
-			requests.push({ query, options });
-			return { total_count: 1, incomplete_results: false, items };
-		});
-		const query = 'title & labels #1';
-		const results = await Promise.all([
-			service.searchGitHubIssues('owner/repo', query, CancellationToken.None),
-			service.searchGitHubIssues('owner/repo', query, CancellationToken.None),
-		]);
-		assert.deepStrictEqual({ requests, returnedItems: results.map(result => result === items), leases }, {
-			requests: [0, 1].map(() => ({ query: `repo:owner/repo ${query}`, options: { caller: 'github.query', deadline } })),
-			returnedItems: [true, true],
-			leases: { acquired: 2, released: 2 },
-		});
-	}));
+	test('search uses the anonymous client with a ten-second deadline and returns its items', () =>
+		runWithFakedTimers({ useFakeTimers: true }, async () => {
+			const requests: { query: string; options: ApiRequestOptions | undefined }[] = [];
+			const deadline = Date.now() + 10_000;
+			const items = [
+				{
+					id: 1,
+					node_id: 'I_1',
+					number: 1,
+					html_url: 'https://github.com/owner/repo/issues/1',
+					repository_url: 'https://api.github.com/repos/owner/repo',
+					title: 'Issue title',
+					state: 'open',
+					user: null,
+					score: 1,
+					updated_at: '2026-10-14T01:00:00Z'
+				}
+			];
+			const { service, leases } = createSearchService(async (query, _signal, options) => {
+				requests.push({ query, options });
+				return { total_count: 1, incomplete_results: false, items };
+			});
+			const query = 'title & labels #1';
+			const results = await Promise.all([
+				service.searchGitHubIssues('owner/repo', query, CancellationToken.None),
+				service.searchGitHubIssues('owner/repo', query, CancellationToken.None)
+			]);
+			assert.deepStrictEqual(
+				{ requests, returnedItems: results.map(result => result === items), leases },
+				{
+					requests: [0, 1].map(() => ({ query: `repo:owner/repo ${query}`, options: { caller: 'github.query', deadline } })),
+					returnedItems: [true, true],
+					leases: { acquired: 2, released: 2 }
+				}
+			);
+		}));
 
 	test('malformed and failed searches remain failures rather than empty successful results', async () => {
 		const errors = [new GitHubRequestError('Not Found', 'notFound', 404), new SchemaError('Malformed search response')];
 		let calls = 0;
-		const { service, leases } = createSearchService(async () => { throw errors[calls++]; });
+		const { service, leases } = createSearchService(async () => {
+			throw errors[calls++];
+		});
 		for (const [index, expected] of errors.entries()) {
 			await assert.rejects(service.searchGitHubIssues('owner/repo', String(index), CancellationToken.None), error => error === expected);
 		}
@@ -855,7 +1253,10 @@ suite('IssueFormService', () => {
 
 	suite('GitHub creation', () => {
 		const session: AuthenticationSession = {
-			id: 'selected-session', account: { id: 'selected-account', label: 'Selected' }, scopes: ['public_repo'], accessToken: 'selected-token',
+			id: 'selected-session',
+			account: { id: 'selected-account', label: 'Selected' },
+			scopes: ['public_repo'],
+			accessToken: 'selected-token'
 		};
 		const repository = { owner: 'publisher', repo: 'extension' };
 		const request = { title: 'Title', body: 'Body' };
@@ -866,17 +1267,22 @@ suite('IssueFormService', () => {
 			const acquisitions: { providerId: string; session: AuthenticationSession }[] = [];
 			const signals: CancellationToken[] = [];
 			const leases = { released: 0 };
-			instantiationService.stub(IWorkbenchGitHubService, new class extends mock<IWorkbenchGitHubService>() {
-				override async acquireAccountApiClient(providerId: string, session: AuthenticationSession, cancellationToken: CancellationToken) {
-					acquisitions.push({ providerId, session });
-					signals.push(cancellationToken);
-					await acquire?.();
-					return upcastPartial<IGitHubAccountClient>({
-						issues: upcastPartial<IGitHubAccountClient['issues']>({ create }),
-						dispose: () => { leases.released++; },
-					});
-				}
-			}());
+			instantiationService.stub(
+				IWorkbenchGitHubService,
+				new (class extends mock<IWorkbenchGitHubService>() {
+					override async acquireAccountApiClient(providerId: string, session: AuthenticationSession, cancellationToken: CancellationToken) {
+						acquisitions.push({ providerId, session });
+						signals.push(cancellationToken);
+						await acquire?.();
+						return upcastPartial<IGitHubAccountClient>({
+							issues: upcastPartial<IGitHubAccountClient['issues']>({ create }),
+							dispose: () => {
+								leases.released++;
+							}
+						});
+					}
+				})()
+			);
 			return { service: store.add(instantiationService.createInstance(IssueFormService)), acquisitions, signals, leases };
 		}
 
@@ -887,17 +1293,31 @@ suite('IssueFormService', () => {
 				return upcastPartial<Issue>({ html_url: issueUrl });
 			});
 			const result = await service.createGitHubIssue('github', session, repository, request, CancellationToken.None);
-			assert.deepStrictEqual({ result, acquisitions, calls: calls.map(([repository, request, , options]) => ({ repository, request, options })), sameSignal: calls[0][2] === signals[0], leases }, {
-				result: issueUrl, acquisitions: [{ providerId: 'github', session }],
-				calls: [{ repository, request, options: { caller: 'issueReporter', priority: 'mutation' } }],
-				sameSignal: true, leases: { released: 1 },
-			});
+			assert.deepStrictEqual(
+				{
+					result,
+					acquisitions,
+					calls: calls.map(([repository, request, , options]) => ({ repository, request, options })),
+					sameSignal: calls[0][2] === signals[0],
+					leases
+				},
+				{
+					result: issueUrl,
+					acquisitions: [{ providerId: 'github', session }],
+					calls: [{ repository, request, options: { caller: 'issueReporter', priority: 'mutation' } }],
+					sameSignal: true,
+					leases: { released: 1 }
+				}
+			);
 		});
 
 		test('releases the client and propagates a failed write without retrying', async () => {
 			let calls = 0;
 			const error = new GitHubRequestError('Connection lost', 'network');
-			const { service, acquisitions, leases } = createService(async () => { calls++; throw error; });
+			const { service, acquisitions, leases } = createService(async () => {
+				calls++;
+				throw error;
+			});
 			await assert.rejects(service.createGitHubIssue('github', session, repository, request, CancellationToken.None), candidate => candidate === error);
 			assert.deepStrictEqual({ calls, acquisitions, leases }, { calls: 1, acquisitions: [{ providerId: 'github', session }], leases: { released: 1 } });
 		});
@@ -907,7 +1327,10 @@ suite('IssueFormService', () => {
 			const pending = new DeferredPromise<void>();
 			const { service, signals, leases } = createService(
 				async () => assert.fail('Unexpected issue creation'),
-				() => { void started.complete(); return pending.p; },
+				() => {
+					void started.complete();
+					return pending.p;
+				}
 			);
 			const controller = store.add(new CancellationTokenSource());
 			const rejected = assert.rejects(service.createGitHubIssue('github', session, repository, request, controller.token), isCancellationError);
@@ -928,21 +1351,33 @@ suite('IssueFormService', () => {
 		const targetWindow = iframe.contentWindow as CodeWindow;
 		const events: string[] = [];
 		instantiationService.stub(IAuxiliaryWindowService, {
-			open: async () => new class extends mock<IAuxiliaryWindow>() {
-				override readonly window = targetWindow;
-				override readonly container = document.createElement('div');
-				override readonly whenStylesHaveLoaded = Promise.resolve();
-				override dispose(): void { events.push('window disposed'); }
-			}()
+			open: async () =>
+				new (class extends mock<IAuxiliaryWindow>() {
+					override readonly window = targetWindow;
+					override readonly container = document.createElement('div');
+					override readonly whenStylesHaveLoaded = Promise.resolve();
+					override dispose(): void {
+						events.push('window disposed');
+					}
+				})()
 		});
 		instantiationService.stubInstance(IssueWebReporter, {
-			render: () => { events.push('reporter rendered'); },
-			dispose: () => { events.push('reporter disposed'); }
+			render: () => {
+				events.push('reporter rendered');
+			},
+			dispose: () => {
+				events.push('reporter disposed');
+			}
 		});
 		const service = store.add(instantiationService.createInstance(IssueFormService));
 		await service.openAuxIssueReporterLegacy({
-			styles: {}, zoomLevel: 0, enabledExtensions: [], restrictedMode: false,
-			isInstallationPure: true, isSessionsWindow: false, githubAccessToken: '',
+			styles: {},
+			zoomLevel: 0,
+			enabledExtensions: [],
+			restrictedMode: false,
+			isInstallationPure: true,
+			isSessionsWindow: false,
+			githubAccessToken: ''
 		});
 		targetWindow.dispatchEvent(new Event('beforeunload'));
 		assert.deepStrictEqual(events, ['reporter rendered', 'window disposed', 'reporter disposed']);

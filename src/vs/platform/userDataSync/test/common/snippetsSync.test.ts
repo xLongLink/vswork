@@ -147,7 +147,6 @@ const globalSnippet = `{
 }`;
 
 suite('SnippetsSync', () => {
-
 	const server = new UserDataSyncTestServer();
 	let testClient: UserDataSyncClient;
 	let client2: UserDataSyncClient;
@@ -179,7 +178,7 @@ suite('SnippetsSync', () => {
 		await testObject.sync(manifest);
 
 		assert.deepStrictEqual(server.requests, []);
-		assert.ok(!await fileService.exists(snippetsResource));
+		assert.ok(!(await fileService.exists(snippetsResource)));
 
 		const lastSyncUserData = await testObject.getLastSyncUserData();
 		const remoteUserData = await testObject.getRemoteUserData(null);
@@ -208,7 +207,7 @@ suite('SnippetsSync', () => {
 		await testObject.sync(manifest);
 
 		assert.deepStrictEqual(server.requests, [
-			{ type: 'POST', url: `${server.url}/v1/resource/${testObject.resource}`, headers: { 'If-Match': lastSyncUserData?.ref } },
+			{ type: 'POST', url: `${server.url}/v1/resource/${testObject.resource}`, headers: { 'If-Match': lastSyncUserData?.ref } }
 		]);
 
 		lastSyncUserData = await testObject.getLastSyncUserData();
@@ -669,7 +668,7 @@ suite('SnippetsSync', () => {
 		await testObject.apply(false);
 
 		const fileService = testClient.instantiationService.get(IFileService);
-		assert.ok(!await fileService.exists(dirname(conflicts[0].previewResource)));
+		assert.ok(!(await fileService.exists(dirname(conflicts[0].previewResource))));
 	});
 
 	test('merge when there are multiple snippets and all snippets are merged', async () => {
@@ -680,11 +679,10 @@ suite('SnippetsSync', () => {
 		const preview = await testObject.sync(await testClient.getLatestRef(SyncResource.Snippets), true);
 
 		assert.strictEqual(testObject.status, SyncStatus.Syncing);
-		assertPreviews(preview!.resourcePreviews,
-			[
-				joinPath(environmentService.userDataSyncHome, testObject.resource, PREVIEW_DIR_NAME, 'html.json'),
-				joinPath(environmentService.userDataSyncHome, testObject.resource, PREVIEW_DIR_NAME, 'typescript.json'),
-			]);
+		assertPreviews(preview!.resourcePreviews, [
+			joinPath(environmentService.userDataSyncHome, testObject.resource, PREVIEW_DIR_NAME, 'html.json'),
+			joinPath(environmentService.userDataSyncHome, testObject.resource, PREVIEW_DIR_NAME, 'typescript.json')
+		]);
 		assert.deepStrictEqual(testObject.conflicts.conflicts, []);
 	});
 
@@ -710,11 +708,10 @@ suite('SnippetsSync', () => {
 		const preview = await testObject.sync(await testClient.getLatestRef(SyncResource.Snippets), true);
 
 		assert.strictEqual(testObject.status, SyncStatus.Syncing);
-		assertPreviews(preview!.resourcePreviews,
-			[
-				joinPath(environmentService.userDataSyncHome, testObject.resource, PREVIEW_DIR_NAME, 'typescript.json'),
-				joinPath(environmentService.userDataSyncHome, testObject.resource, PREVIEW_DIR_NAME, 'html.json'),
-			]);
+		assertPreviews(preview!.resourcePreviews, [
+			joinPath(environmentService.userDataSyncHome, testObject.resource, PREVIEW_DIR_NAME, 'typescript.json'),
+			joinPath(environmentService.userDataSyncHome, testObject.resource, PREVIEW_DIR_NAME, 'html.json')
+		]);
 		assert.deepStrictEqual(testObject.conflicts.conflicts, []);
 	});
 
@@ -745,16 +742,14 @@ suite('SnippetsSync', () => {
 		const preview = await testObject.sync(await testClient.getLatestRef(SyncResource.Snippets), true);
 
 		assert.strictEqual(testObject.status, SyncStatus.HasConflicts);
-		assertPreviews(preview!.resourcePreviews,
-			[
-				joinPath(environmentService.userDataSyncHome, testObject.resource, PREVIEW_DIR_NAME, 'html.json'),
-				joinPath(environmentService.userDataSyncHome, testObject.resource, PREVIEW_DIR_NAME, 'typescript.json'),
-			]);
-		assertPreviews(testObject.conflicts.conflicts,
-			[
-				joinPath(environmentService.userDataSyncHome, testObject.resource, PREVIEW_DIR_NAME, 'html.json'),
-				joinPath(environmentService.userDataSyncHome, testObject.resource, PREVIEW_DIR_NAME, 'typescript.json'),
-			]);
+		assertPreviews(preview!.resourcePreviews, [
+			joinPath(environmentService.userDataSyncHome, testObject.resource, PREVIEW_DIR_NAME, 'html.json'),
+			joinPath(environmentService.userDataSyncHome, testObject.resource, PREVIEW_DIR_NAME, 'typescript.json')
+		]);
+		assertPreviews(testObject.conflicts.conflicts, [
+			joinPath(environmentService.userDataSyncHome, testObject.resource, PREVIEW_DIR_NAME, 'html.json'),
+			joinPath(environmentService.userDataSyncHome, testObject.resource, PREVIEW_DIR_NAME, 'typescript.json')
+		]);
 	});
 
 	test('accept when there are multiple snippets with conflicts and only one snippet is accepted', async () => {
@@ -769,29 +764,25 @@ suite('SnippetsSync', () => {
 		let preview = await testObject.sync(await testClient.getLatestRef(SyncResource.Snippets), true);
 
 		assert.strictEqual(testObject.status, SyncStatus.HasConflicts);
-		assertPreviews(preview!.resourcePreviews,
-			[
-				joinPath(environmentService.userDataSyncHome, testObject.resource, PREVIEW_DIR_NAME, 'html.json'),
-				joinPath(environmentService.userDataSyncHome, testObject.resource, PREVIEW_DIR_NAME, 'typescript.json'),
-			]);
-		assertPreviews(testObject.conflicts.conflicts,
-			[
-				joinPath(environmentService.userDataSyncHome, testObject.resource, PREVIEW_DIR_NAME, 'html.json'),
-				joinPath(environmentService.userDataSyncHome, testObject.resource, PREVIEW_DIR_NAME, 'typescript.json'),
-			]);
+		assertPreviews(preview!.resourcePreviews, [
+			joinPath(environmentService.userDataSyncHome, testObject.resource, PREVIEW_DIR_NAME, 'html.json'),
+			joinPath(environmentService.userDataSyncHome, testObject.resource, PREVIEW_DIR_NAME, 'typescript.json')
+		]);
+		assertPreviews(testObject.conflicts.conflicts, [
+			joinPath(environmentService.userDataSyncHome, testObject.resource, PREVIEW_DIR_NAME, 'html.json'),
+			joinPath(environmentService.userDataSyncHome, testObject.resource, PREVIEW_DIR_NAME, 'typescript.json')
+		]);
 
 		preview = await testObject.accept(preview!.resourcePreviews[0].previewResource, htmlSnippet2);
 
 		assert.strictEqual(testObject.status, SyncStatus.HasConflicts);
-		assertPreviews(preview!.resourcePreviews,
-			[
-				joinPath(environmentService.userDataSyncHome, testObject.resource, PREVIEW_DIR_NAME, 'html.json'),
-				joinPath(environmentService.userDataSyncHome, testObject.resource, PREVIEW_DIR_NAME, 'typescript.json'),
-			]);
-		assertPreviews(testObject.conflicts.conflicts,
-			[
-				joinPath(environmentService.userDataSyncHome, testObject.resource, PREVIEW_DIR_NAME, 'typescript.json'),
-			]);
+		assertPreviews(preview!.resourcePreviews, [
+			joinPath(environmentService.userDataSyncHome, testObject.resource, PREVIEW_DIR_NAME, 'html.json'),
+			joinPath(environmentService.userDataSyncHome, testObject.resource, PREVIEW_DIR_NAME, 'typescript.json')
+		]);
+		assertPreviews(testObject.conflicts.conflicts, [
+			joinPath(environmentService.userDataSyncHome, testObject.resource, PREVIEW_DIR_NAME, 'typescript.json')
+		]);
 	});
 
 	test('accept when there are multiple snippets with conflicts and all snippets are accepted', async () => {
@@ -806,26 +797,23 @@ suite('SnippetsSync', () => {
 		let preview = await testObject.sync(await testClient.getLatestRef(SyncResource.Snippets), true);
 
 		assert.strictEqual(testObject.status, SyncStatus.HasConflicts);
-		assertPreviews(preview!.resourcePreviews,
-			[
-				joinPath(environmentService.userDataSyncHome, testObject.resource, PREVIEW_DIR_NAME, 'html.json'),
-				joinPath(environmentService.userDataSyncHome, testObject.resource, PREVIEW_DIR_NAME, 'typescript.json'),
-			]);
-		assertPreviews(testObject.conflicts.conflicts,
-			[
-				joinPath(environmentService.userDataSyncHome, testObject.resource, PREVIEW_DIR_NAME, 'html.json'),
-				joinPath(environmentService.userDataSyncHome, testObject.resource, PREVIEW_DIR_NAME, 'typescript.json'),
-			]);
+		assertPreviews(preview!.resourcePreviews, [
+			joinPath(environmentService.userDataSyncHome, testObject.resource, PREVIEW_DIR_NAME, 'html.json'),
+			joinPath(environmentService.userDataSyncHome, testObject.resource, PREVIEW_DIR_NAME, 'typescript.json')
+		]);
+		assertPreviews(testObject.conflicts.conflicts, [
+			joinPath(environmentService.userDataSyncHome, testObject.resource, PREVIEW_DIR_NAME, 'html.json'),
+			joinPath(environmentService.userDataSyncHome, testObject.resource, PREVIEW_DIR_NAME, 'typescript.json')
+		]);
 
 		preview = await testObject.accept(preview!.resourcePreviews[0].previewResource, htmlSnippet2);
 		preview = await testObject.accept(preview!.resourcePreviews[1].previewResource, tsSnippet2);
 
 		assert.strictEqual(testObject.status, SyncStatus.Syncing);
-		assertPreviews(preview!.resourcePreviews,
-			[
-				joinPath(environmentService.userDataSyncHome, testObject.resource, PREVIEW_DIR_NAME, 'html.json'),
-				joinPath(environmentService.userDataSyncHome, testObject.resource, PREVIEW_DIR_NAME, 'typescript.json'),
-			]);
+		assertPreviews(preview!.resourcePreviews, [
+			joinPath(environmentService.userDataSyncHome, testObject.resource, PREVIEW_DIR_NAME, 'html.json'),
+			joinPath(environmentService.userDataSyncHome, testObject.resource, PREVIEW_DIR_NAME, 'typescript.json')
+		]);
 		assert.deepStrictEqual(testObject.conflicts.conflicts, []);
 	});
 
@@ -840,16 +828,14 @@ suite('SnippetsSync', () => {
 		let preview = await testObject.sync(await testClient.getLatestRef(SyncResource.Snippets), true);
 
 		assert.strictEqual(testObject.status, SyncStatus.HasConflicts);
-		assertPreviews(preview!.resourcePreviews,
-			[
-				joinPath(environmentService.userDataSyncHome, testObject.resource, PREVIEW_DIR_NAME, 'html.json'),
-				joinPath(environmentService.userDataSyncHome, testObject.resource, PREVIEW_DIR_NAME, 'typescript.json'),
-			]);
-		assertPreviews(testObject.conflicts.conflicts,
-			[
-				joinPath(environmentService.userDataSyncHome, testObject.resource, PREVIEW_DIR_NAME, 'html.json'),
-				joinPath(environmentService.userDataSyncHome, testObject.resource, PREVIEW_DIR_NAME, 'typescript.json'),
-			]);
+		assertPreviews(preview!.resourcePreviews, [
+			joinPath(environmentService.userDataSyncHome, testObject.resource, PREVIEW_DIR_NAME, 'html.json'),
+			joinPath(environmentService.userDataSyncHome, testObject.resource, PREVIEW_DIR_NAME, 'typescript.json')
+		]);
+		assertPreviews(testObject.conflicts.conflicts, [
+			joinPath(environmentService.userDataSyncHome, testObject.resource, PREVIEW_DIR_NAME, 'html.json'),
+			joinPath(environmentService.userDataSyncHome, testObject.resource, PREVIEW_DIR_NAME, 'typescript.json')
+		]);
 
 		preview = await testObject.accept(preview!.resourcePreviews[0].previewResource, htmlSnippet2);
 		preview = await testObject.accept(preview!.resourcePreviews[1].previewResource, tsSnippet2);
@@ -905,7 +891,9 @@ suite('SnippetsSync', () => {
 	}
 
 	function assertPreviews(actual: IResourcePreview[], expected: URI[]) {
-		assert.deepStrictEqual(actual.map(({ previewResource }) => previewResource.toString()), expected.map(uri => uri.toString()));
+		assert.deepStrictEqual(
+			actual.map(({ previewResource }) => previewResource.toString()),
+			expected.map(uri => uri.toString())
+		);
 	}
-
 });

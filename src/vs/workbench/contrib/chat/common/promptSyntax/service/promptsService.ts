@@ -53,7 +53,16 @@ export type InstructionsCollectionDebugInfo = {
 };
 
 export function newInstructionsCollectionEvent(): InstructionsCollectionEvent {
-	return { applyingInstructionsCount: 0, referencedInstructionsCount: 0, agentInstructionsCount: 0, listedInstructionsCount: 0, totalInstructionsCount: 0, claudeRulesCount: 0, claudeMdCount: 0, claudeAgentsCount: 0 };
+	return {
+		applyingInstructionsCount: 0,
+		referencedInstructionsCount: 0,
+		agentInstructionsCount: 0,
+		listedInstructionsCount: 0,
+		totalInstructionsCount: 0,
+		claudeRulesCount: 0,
+		claudeMdCount: 0,
+		claudeAgentsCount: 0
+	};
 }
 
 export function newInstructionsCollectionDebugInfo(): InstructionsCollectionDebugInfo {
@@ -71,7 +80,7 @@ export const SKILL_PROVIDER_ACTIVATION_EVENT = 'onSkillProvider';
 /**
  * Context for querying prompt files.
  */
-export interface IPromptFileContext { }
+export interface IPromptFileContext {}
 
 /**
  * Represents a prompt file resource from an external provider.
@@ -119,7 +128,7 @@ export enum PromptsStorage {
 	user = 'user',
 	extension = 'extension',
 	plugin = 'plugin',
-	builtIn = 'builtin',
+	builtIn = 'builtin'
 }
 
 /**
@@ -127,7 +136,6 @@ export enum PromptsStorage {
  * This is used for both prompt files and prompt source folders.
  */
 export type IPromptPath = IExtensionPromptPath | ILocalPromptPath | IUserPromptPath | IPluginPromptPath | IBuiltinPromptPath;
-
 
 export interface IPromptPathBase {
 	/**
@@ -206,15 +214,19 @@ export interface IBuiltinPromptPath extends IPromptPathBase {
 	readonly storage: PromptsStorage.builtIn;
 }
 
-export type IAgentSource = ({
-	readonly storage: PromptsStorage.extension;
-	readonly extensionId: ExtensionIdentifier;
-} | {
-	readonly storage: PromptsStorage.local | PromptsStorage.user | PromptsStorage.builtIn;
-} | {
-	readonly storage: PromptsStorage.plugin;
-	readonly pluginUri: URI;
-}) & {
+export type IAgentSource = (
+	| {
+			readonly storage: PromptsStorage.extension;
+			readonly extensionId: ExtensionIdentifier;
+	  }
+	| {
+			readonly storage: PromptsStorage.local | PromptsStorage.user | PromptsStorage.builtIn;
+	  }
+	| {
+			readonly storage: PromptsStorage.plugin;
+			readonly pluginUri: URI;
+	  }
+) & {
 	readonly label?: string;
 };
 
@@ -269,7 +281,6 @@ export function isCustomAgentVisibility(obj: unknown): obj is ICustomAgentVisibi
 }
 
 export interface ICustomAgent {
-
 	readonly id: string;
 	/** Optional Ask semantics for a host-provided read-only agent. */
 	readonly kind?: ChatModeKind.Ask;
@@ -362,9 +373,7 @@ export interface ICustomAgent {
 }
 
 export function isAgentAllowedAsSubagent(agent: ICustomAgent, allowedSubagents: readonly string[] | undefined): boolean {
-	return !allowedSubagents || allowedSubagents.includes('*')
-		? agent.visibility.agentInvocable
-		: allowedSubagents.includes(agent.name);
+	return !allowedSubagents || allowedSubagents.includes('*') ? agent.visibility.agentInvocable : allowedSubagents.includes(agent.name);
 }
 
 export interface IAgentInstructions {
@@ -394,7 +403,6 @@ export interface IChatPromptSlashCommand {
 export interface IResolvedChatPromptSlashCommand extends IChatPromptSlashCommand {
 	readonly parsedPromptFile?: ParsedPromptFile;
 }
-
 
 /**
  * A fully resolved instruction file with parsed header metadata and provenance information.
@@ -484,7 +492,7 @@ export interface IAgentSkill {
 export enum AgentInstructionFileType {
 	agentsMd = 'agentsMd',
 	claudeMd = 'claudeMd',
-	copilotInstructionsMd = 'copilotInstructionsMd',
+	copilotInstructionsMd = 'copilotInstructionsMd'
 }
 
 /**

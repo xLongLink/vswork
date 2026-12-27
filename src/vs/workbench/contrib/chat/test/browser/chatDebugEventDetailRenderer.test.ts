@@ -6,7 +6,15 @@
 import assert from 'assert';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
 import { URI } from '../../../../../base/common/uri.js';
-import { ChatDebugLogLevel, IChatDebugAgentResponseEvent, IChatDebugGenericEvent, IChatDebugModelTurnEvent, IChatDebugSubagentInvocationEvent, IChatDebugToolCallEvent, IChatDebugUserMessageEvent } from '../../common/chatDebugService.js';
+import {
+	ChatDebugLogLevel,
+	IChatDebugAgentResponseEvent,
+	IChatDebugGenericEvent,
+	IChatDebugModelTurnEvent,
+	IChatDebugSubagentInvocationEvent,
+	IChatDebugToolCallEvent,
+	IChatDebugUserMessageEvent
+} from '../../common/chatDebugService.js';
 import { formatEventDetail } from '../../browser/chatDebug/chatDebugEventDetailRenderer.js';
 
 suite('formatEventDetail', () => {
@@ -17,7 +25,7 @@ suite('formatEventDetail', () => {
 			kind: 'toolCall',
 			sessionResource: URI.parse('test://s1'),
 			created: new Date(),
-			toolName: 'readFile',
+			toolName: 'readFile'
 		};
 		const result = formatEventDetail(event);
 		assert.ok(result.includes('readFile'));
@@ -33,7 +41,7 @@ suite('formatEventDetail', () => {
 			input: '{"query": "test"}',
 			output: '5 results',
 			result: 'success',
-			durationInMillis: 250,
+			durationInMillis: 250
 		};
 		const result = formatEventDetail(event);
 		assert.ok(result.includes('grep_search'));
@@ -48,7 +56,7 @@ suite('formatEventDetail', () => {
 		const event: IChatDebugModelTurnEvent = {
 			kind: 'modelTurn',
 			sessionResource: URI.parse('test://s1'),
-			created: new Date(),
+			created: new Date()
 		};
 		const result = formatEventDetail(event);
 		assert.ok(result.length > 0);
@@ -64,7 +72,7 @@ suite('formatEventDetail', () => {
 			outputTokens: 50,
 			cachedTokens: 80,
 			totalTokens: 150,
-			durationInMillis: 320,
+			durationInMillis: 320
 		};
 		const result = formatEventDetail(event);
 		assert.ok(result.includes('gpt-4o'));
@@ -82,7 +90,7 @@ suite('formatEventDetail', () => {
 			created: new Date(),
 			name: 'Discovery Start',
 			details: 'Loading instructions',
-			level: ChatDebugLogLevel.Info,
+			level: ChatDebugLogLevel.Info
 		};
 		const result = formatEventDetail(event);
 		assert.ok(result.includes('Discovery Start'));
@@ -95,7 +103,7 @@ suite('formatEventDetail', () => {
 			sessionResource: URI.parse('test://s1'),
 			created: new Date(),
 			name: 'Something',
-			level: ChatDebugLogLevel.Trace,
+			level: ChatDebugLogLevel.Trace
 		};
 		const result = formatEventDetail(event);
 		assert.ok(result.includes('Something'));
@@ -106,7 +114,7 @@ suite('formatEventDetail', () => {
 			kind: 'subagentInvocation',
 			sessionResource: URI.parse('test://s1'),
 			created: new Date(),
-			agentName: 'Explore',
+			agentName: 'Explore'
 		};
 		const result = formatEventDetail(event);
 		assert.ok(result.includes('Explore'));
@@ -122,7 +130,7 @@ suite('formatEventDetail', () => {
 			status: 'completed',
 			durationInMillis: 500,
 			toolCallCount: 3,
-			modelTurnCount: 2,
+			modelTurnCount: 2
 		};
 		const result = formatEventDetail(event);
 		assert.ok(result.includes('Data'));
@@ -141,8 +149,8 @@ suite('formatEventDetail', () => {
 			message: 'Help me fix this bug',
 			sections: [
 				{ name: 'System Prompt', content: 'You are a helpful assistant.' },
-				{ name: 'Context', content: 'file.ts attached' },
-			],
+				{ name: 'Context', content: 'file.ts attached' }
+			]
 		};
 		const result = formatEventDetail(event);
 		assert.ok(result.includes('Help me fix this bug'));
@@ -158,7 +166,7 @@ suite('formatEventDetail', () => {
 			sessionResource: URI.parse('test://s1'),
 			created: new Date(),
 			message: 'Simple prompt',
-			sections: [],
+			sections: []
 		};
 		const result = formatEventDetail(event);
 		assert.ok(result.includes('Simple prompt'));
@@ -170,9 +178,7 @@ suite('formatEventDetail', () => {
 			sessionResource: URI.parse('test://s1'),
 			created: new Date(),
 			message: 'Here is the fix',
-			sections: [
-				{ name: 'Code', content: 'const x = 1;' },
-			],
+			sections: [{ name: 'Code', content: 'const x = 1;' }]
 		};
 		const result = formatEventDetail(event);
 		assert.ok(result.includes('Here is the fix'));

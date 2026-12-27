@@ -18,7 +18,6 @@ import { WorkbenchActionExecutedClassification, WorkbenchActionExecutedEvent } f
 
 export const showStartEntryInWeb = new RawContextKey<boolean>('showRemoteStartEntryInWeb', false);
 export class RemoteStartEntry extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.remoteStartEntry';
 
 	private static readonly REMOTE_WEB_START_ENTRY_ACTIONS_COMMAND_ID = 'workbench.action.remote.showWebStartEntryActions';
@@ -32,8 +31,8 @@ export class RemoteStartEntry extends Disposable implements IWorkbenchContributi
 		@IExtensionManagementService private readonly extensionManagementService: IExtensionManagementService,
 		@IWorkbenchExtensionEnablementService private readonly extensionEnablementService: IWorkbenchExtensionEnablementService,
 		@ITelemetryService private readonly telemetryService: ITelemetryService,
-		@IContextKeyService private readonly contextKeyService: IContextKeyService) {
-
+		@IContextKeyService private readonly contextKeyService: IContextKeyService
+	) {
 		super();
 
 		const remoteExtensionTips = this.productService.remoteExtensionTips?.tunnel;
@@ -46,45 +45,51 @@ export class RemoteStartEntry extends Disposable implements IWorkbenchContributi
 	}
 
 	private registerActions(): void {
-		const category = nls.localize2('remote.category', "Remote");
+		const category = nls.localize2('remote.category', 'Remote');
 
 		// Show Remote Start Action
 		const startEntry = this;
-		this._register(registerAction2(class extends Action2 {
-			constructor() {
-				super({
-					id: RemoteStartEntry.REMOTE_WEB_START_ENTRY_ACTIONS_COMMAND_ID,
-					category,
-					title: nls.localize2('remote.showWebStartEntryActions', "Show Remote Start Entry for web"),
-					f1: false
-				});
-			}
+		this._register(
+			registerAction2(
+				class extends Action2 {
+					constructor() {
+						super({
+							id: RemoteStartEntry.REMOTE_WEB_START_ENTRY_ACTIONS_COMMAND_ID,
+							category,
+							title: nls.localize2('remote.showWebStartEntryActions', 'Show Remote Start Entry for web'),
+							f1: false
+						});
+					}
 
-			async run(): Promise<void> {
-				await startEntry.showWebRemoteStartActions();
-			}
-		}));
+					async run(): Promise<void> {
+						await startEntry.showWebRemoteStartActions();
+					}
+				}
+			)
+		);
 	}
 
 	private registerListeners(): void {
-		this._register(this.extensionEnablementService.onEnablementChanged(async (result) => {
-
-			for (const ext of result) {
-				if (ExtensionIdentifier.equals(this.remoteExtensionId, ext.identifier.id)) {
-					if (this.extensionEnablementService.isEnabled(ext)) {
-						showStartEntryInWeb.bindTo(this.contextKeyService).set(true);
-					} else {
-						showStartEntryInWeb.bindTo(this.contextKeyService).set(false);
+		this._register(
+			this.extensionEnablementService.onEnablementChanged(async result => {
+				for (const ext of result) {
+					if (ExtensionIdentifier.equals(this.remoteExtensionId, ext.identifier.id)) {
+						if (this.extensionEnablementService.isEnabled(ext)) {
+							showStartEntryInWeb.bindTo(this.contextKeyService).set(true);
+						} else {
+							showStartEntryInWeb.bindTo(this.contextKeyService).set(false);
+						}
 					}
 				}
-			}
-		}));
+			})
+		);
 	}
 
 	private async _init(): Promise<void> {
-
 		// Check if installed and enabled
-		const installed = (await this.extensionManagementService.getInstalled()).find(value => ExtensionIdentifier.equals(value.identifier.id, this.remoteExtensionId));
+		const installed = (await this.extensionManagementService.getInstalled()).find(value =>
+			ExtensionIdentifier.equals(value.identifier.id, this.remoteExtensionId)
+		);
 		if (installed) {
 			if (this.extensionEnablementService.isEnabled(installed)) {
 				showStartEntryInWeb.bindTo(this.contextKeyService).set(true);

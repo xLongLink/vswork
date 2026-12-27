@@ -30,9 +30,9 @@ interface IAchievementsEditorFixtureOptions extends IChatPetFixtureOptions {
 }
 
 function createMockEditorGroup(): IEditorGroup {
-	return new class extends mock<IEditorGroup>() {
+	return new (class extends mock<IEditorGroup>() {
 		override windowId = mainWindow.vscodeWindowId;
-	}();
+	})();
 }
 
 async function renderAchievementsEditor(context: ComponentFixtureContext, options: IAchievementsEditorFixtureOptions): Promise<void> {
@@ -51,7 +51,7 @@ async function renderAchievementsEditor(context: ComponentFixtureContext, option
 			registerWorkbenchServices(registry);
 			registry.defineInstance(IChatPetService, chatPetService);
 			registry.defineInstance(IChatEntitlementService, new TestChatEntitlementService());
-		},
+		}
 	});
 	const editor = context.disposableStore.add(instantiationService.createInstance(ChatPetAchievementsEditor, createMockEditorGroup()));
 	editor.create(context.container);
@@ -66,160 +66,177 @@ async function renderAchievementsEditor(context: ComponentFixtureContext, option
 	await waitForChatPetAchievementPreviews(context.container, options.tab === 'color' ? chatPetColorPresets.length + 1 : chatPetAchievements.length + 1);
 }
 
-export default defineThemedFixtureGroup({ path: 'chat/petAchievements/standaloneModal/' }, {
-	ColorLocked: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		virtualTime: { enabled: false },
-		render: context => renderAchievementsEditor(context, { enabled: true, tab: 'color' }),
-	}),
-	ColorUnlocked: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		virtualTime: { enabled: false },
-		render: context => renderAchievementsEditor(context, {
-			enabled: true,
-			tab: 'color',
-			unlockedAchievements: [ChatPetAchievementIds.Blobby],
-			color: '#a277e6',
+export default defineThemedFixtureGroup(
+	{ path: 'chat/petAchievements/standaloneModal/' },
+	{
+		ColorLocked: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			virtualTime: { enabled: false },
+			render: context => renderAchievementsEditor(context, { enabled: true, tab: 'color' })
 		}),
-	}),
-	ColorNarrow: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		virtualTime: { enabled: false },
-		render: context => renderAchievementsEditor(context, {
-			enabled: true,
-			tab: 'color',
-			unlockedAchievements: [ChatPetAchievementIds.Blobby],
-			color: '#abc123',
-			width: 360,
-			height: 640,
+		ColorUnlocked: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			virtualTime: { enabled: false },
+			render: context =>
+				renderAchievementsEditor(context, {
+					enabled: true,
+					tab: 'color',
+					unlockedAchievements: [ChatPetAchievementIds.Blobby],
+					color: '#a277e6'
+				})
 		}),
-	}),
-	AllLocked: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		render: context => renderAchievementsEditor(context, { enabled: true }),
-	}),
-	MixedNoHat: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		render: context => renderAchievementsEditor(context, {
-			enabled: true,
-			unlockedAchievements: [ChatPetAchievementIds.RequestRevision, ChatPetAchievementIds.FirstChatMessage],
-			unseenAchievements: [ChatPetAchievementIds.FirstChatMessage],
+		ColorNarrow: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			virtualTime: { enabled: false },
+			render: context =>
+				renderAchievementsEditor(context, {
+					enabled: true,
+					tab: 'color',
+					unlockedAchievements: [ChatPetAchievementIds.Blobby],
+					color: '#abc123',
+					width: 360,
+					height: 640
+				})
 		}),
-	}),
-	MixedSelected: defineComponentFixture({
-		labels: { kind: 'screenshot', blocksCi: true },
-		render: context => renderAchievementsEditor(context, {
-			enabled: true,
-			unlockedAchievements: [ChatPetAchievementIds.RequestRevision, ChatPetAchievementIds.FirstChatMessage],
-			unseenAchievements: [ChatPetAchievementIds.FirstChatMessage],
-			selectedAccessory: ChatPetAccessoryIds.TopHatMonocle,
+		AllLocked: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			render: context => renderAchievementsEditor(context, { enabled: true })
 		}),
-	}),
-	MediumMixed: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		render: context => renderAchievementsEditor(context, {
-			enabled: true,
-			unlockedAchievements: [ChatPetAchievementIds.RequestRevision, ChatPetAchievementIds.FirstChatMessage],
-			unseenAchievements: [ChatPetAchievementIds.FirstChatMessage],
-			selectedAccessory: ChatPetAccessoryIds.CowboyHat,
-			width: 700,
-			height: 500,
+		MixedNoHat: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			render: context =>
+				renderAchievementsEditor(context, {
+					enabled: true,
+					unlockedAchievements: [ChatPetAchievementIds.RequestRevision, ChatPetAchievementIds.FirstChatMessage],
+					unseenAchievements: [ChatPetAchievementIds.FirstChatMessage]
+				})
 		}),
-	}),
-	AllUnlocked: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		render: context => renderAchievementsEditor(context, {
-			enabled: true,
-			unlockedAchievements: chatPetAchievements.map(achievement => achievement.id),
-			selectedAccessory: ChatPetAccessoryIds.Crown,
-			variant: 'insiders',
+		MixedSelected: defineComponentFixture({
+			labels: { kind: 'screenshot', blocksCi: true },
+			render: context =>
+				renderAchievementsEditor(context, {
+					enabled: true,
+					unlockedAchievements: [ChatPetAchievementIds.RequestRevision, ChatPetAchievementIds.FirstChatMessage],
+					unseenAchievements: [ChatPetAchievementIds.FirstChatMessage],
+					selectedAccessory: ChatPetAccessoryIds.TopHatMonocle
+				})
 		}),
-	}),
-	NarrowMixed: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		render: context => renderAchievementsEditor(context, {
-			enabled: true,
-			unlockedAchievements: [ChatPetAchievementIds.IntegratedBrowserShared],
-			width: 550,
-			height: 500,
+		MediumMixed: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			render: context =>
+				renderAchievementsEditor(context, {
+					enabled: true,
+					unlockedAchievements: [ChatPetAchievementIds.RequestRevision, ChatPetAchievementIds.FirstChatMessage],
+					unseenAchievements: [ChatPetAchievementIds.FirstChatMessage],
+					selectedAccessory: ChatPetAccessoryIds.CowboyHat,
+					width: 700,
+					height: 500
+				})
 		}),
-	}),
-	ModernUIPillAchievements: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		render: context => renderAchievementsEditor(context, {
-			enabled: true,
-			modernUITabs: 'pill',
-			unlockedAchievements: [ChatPetAchievementIds.RequestRevision, ChatPetAchievementIds.FirstChatMessage],
-			unseenAchievements: [ChatPetAchievementIds.FirstChatMessage],
-			selectedAccessory: ChatPetAccessoryIds.TopHatMonocle,
+		AllUnlocked: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			render: context =>
+				renderAchievementsEditor(context, {
+					enabled: true,
+					unlockedAchievements: chatPetAchievements.map(achievement => achievement.id),
+					selectedAccessory: ChatPetAccessoryIds.Crown,
+					variant: 'insiders'
+				})
 		}),
-	}),
-	ModernUIAchievements: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		additionalThemes: ['darkHighContrast'],
-		render: context => renderAchievementsEditor(context, {
-			enabled: true,
-			modernUITabs: 'connected',
-			unlockedAchievements: [ChatPetAchievementIds.RequestRevision, ChatPetAchievementIds.FirstChatMessage],
-			unseenAchievements: [ChatPetAchievementIds.FirstChatMessage],
-			selectedAccessory: ChatPetAccessoryIds.TopHatMonocle,
+		NarrowMixed: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			render: context =>
+				renderAchievementsEditor(context, {
+					enabled: true,
+					unlockedAchievements: [ChatPetAchievementIds.IntegratedBrowserShared],
+					width: 550,
+					height: 500
+				})
 		}),
-	}),
-	ModernUIColor: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		virtualTime: { enabled: false },
-		render: context => renderAchievementsEditor(context, {
-			enabled: true,
-			modernUITabs: 'connected',
-			tab: 'color',
-			unlockedAchievements: [ChatPetAchievementIds.Blobby],
-			color: '#a277e6',
+		ModernUIPillAchievements: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			render: context =>
+				renderAchievementsEditor(context, {
+					enabled: true,
+					modernUITabs: 'pill',
+					unlockedAchievements: [ChatPetAchievementIds.RequestRevision, ChatPetAchievementIds.FirstChatMessage],
+					unseenAchievements: [ChatPetAchievementIds.FirstChatMessage],
+					selectedAccessory: ChatPetAccessoryIds.TopHatMonocle
+				})
 		}),
-	}),
-	ColorSeparateWindows: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		virtualTime: { enabled: false },
-		render: context => renderAchievementsEditor(context, {
-			enabled: true,
-			tab: 'color',
-			unlockedAchievements: [ChatPetAchievementIds.Blobby],
-			color: '#a277e6',
-			agentsColor: '#e6536f',
+		ModernUIAchievements: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			additionalThemes: ['darkHighContrast'],
+			render: context =>
+				renderAchievementsEditor(context, {
+					enabled: true,
+					modernUITabs: 'connected',
+					unlockedAchievements: [ChatPetAchievementIds.RequestRevision, ChatPetAchievementIds.FirstChatMessage],
+					unseenAchievements: [ChatPetAchievementIds.FirstChatMessage],
+					selectedAccessory: ChatPetAccessoryIds.TopHatMonocle
+				})
 		}),
-	}),
-	ColorAgentsWindowNarrow: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		virtualTime: { enabled: false },
-		render: context => renderAchievementsEditor(context, {
-			enabled: true,
-			tab: 'color',
-			unlockedAchievements: [ChatPetAchievementIds.Blobby],
-			color: '#a277e6',
-			agentsColor: '#e6536f',
-			target: 'agents',
-			width: 360,
-			height: 640,
+		ModernUIColor: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			virtualTime: { enabled: false },
+			render: context =>
+				renderAchievementsEditor(context, {
+					enabled: true,
+					modernUITabs: 'connected',
+					tab: 'color',
+					unlockedAchievements: [ChatPetAchievementIds.Blobby],
+					color: '#a277e6'
+				})
 		}),
-	}),
-	HatsSeparateWindows: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		render: context => renderAchievementsEditor(context, {
-			enabled: true,
-			unlockedAchievements: [ChatPetAchievementIds.RequestRevision, ChatPetAchievementIds.FirstChatMessage],
-			selectedAccessory: ChatPetAccessoryIds.TopHatMonocle,
-			agentsAccessory: ChatPetAccessoryIds.CowboyHat,
-			agentsColor: 'insiders',
+		ColorSeparateWindows: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			virtualTime: { enabled: false },
+			render: context =>
+				renderAchievementsEditor(context, {
+					enabled: true,
+					tab: 'color',
+					unlockedAchievements: [ChatPetAchievementIds.Blobby],
+					color: '#a277e6',
+					agentsColor: '#e6536f'
+				})
 		}),
-	}),
-	HatsAgentsWindow: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		render: context => renderAchievementsEditor(context, {
-			enabled: true,
-			unlockedAchievements: [ChatPetAchievementIds.RequestRevision, ChatPetAchievementIds.FirstChatMessage],
-			selectedAccessory: ChatPetAccessoryIds.TopHatMonocle,
-			agentsAccessory: ChatPetAccessoryIds.CowboyHat,
-			agentsColor: 'insiders',
-			target: 'agents',
+		ColorAgentsWindowNarrow: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			virtualTime: { enabled: false },
+			render: context =>
+				renderAchievementsEditor(context, {
+					enabled: true,
+					tab: 'color',
+					unlockedAchievements: [ChatPetAchievementIds.Blobby],
+					color: '#a277e6',
+					agentsColor: '#e6536f',
+					target: 'agents',
+					width: 360,
+					height: 640
+				})
 		}),
-	}),
-});
+		HatsSeparateWindows: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			render: context =>
+				renderAchievementsEditor(context, {
+					enabled: true,
+					unlockedAchievements: [ChatPetAchievementIds.RequestRevision, ChatPetAchievementIds.FirstChatMessage],
+					selectedAccessory: ChatPetAccessoryIds.TopHatMonocle,
+					agentsAccessory: ChatPetAccessoryIds.CowboyHat,
+					agentsColor: 'insiders'
+				})
+		}),
+		HatsAgentsWindow: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			render: context =>
+				renderAchievementsEditor(context, {
+					enabled: true,
+					unlockedAchievements: [ChatPetAchievementIds.RequestRevision, ChatPetAchievementIds.FirstChatMessage],
+					selectedAccessory: ChatPetAccessoryIds.TopHatMonocle,
+					agentsAccessory: ChatPetAccessoryIds.CowboyHat,
+					agentsColor: 'insiders',
+					target: 'agents'
+				})
+		})
+	}
+);

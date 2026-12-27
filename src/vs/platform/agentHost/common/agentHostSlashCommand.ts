@@ -20,6 +20,6 @@ export function parseLeadingSlashCommand(prompt: string): IParsedLeadingSlashCom
 	return {
 		command: match[1],
 		rest: rawRest.trim(),
-		rawRest,
+		rawRest
 	};
 }

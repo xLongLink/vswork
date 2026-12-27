@@ -19,7 +19,14 @@ import { Disposable, DisposableStore, MutableDisposable, toDisposable } from '..
 import { autorun, derived, observableFromEvent, observableValue } from '../../../../base/common/observable.js';
 import { ThemeIcon } from '../../../../base/common/themables.js';
 import { isUriComponents, URI } from '../../../../base/common/uri.js';
-import { ICodeEditor, IOverlayWidget, IOverlayWidgetPosition, isCodeEditor, MouseTargetType, OverlayWidgetPositionPreference } from '../../../../editor/browser/editorBrowser.js';
+import {
+	ICodeEditor,
+	IOverlayWidget,
+	IOverlayWidgetPosition,
+	isCodeEditor,
+	MouseTargetType,
+	OverlayWidgetPositionPreference
+} from '../../../../editor/browser/editorBrowser.js';
 import { ICodeEditorService } from '../../../../editor/browser/services/codeEditorService.js';
 import { EditorOption } from '../../../../editor/common/config/editorOptions.js';
 import { Position } from '../../../../editor/common/core/position.js';
@@ -60,8 +67,8 @@ const CLASS_MISS = 'coverage-deco-miss';
 const TOGGLE_INLINE_COMMAND_TEXT = localize('testing.toggleInlineCoverage', 'Toggle Inline');
 const TOGGLE_INLINE_COMMAND_ID = 'testing.toggleInlineCoverage';
 const BRANCH_MISS_INDICATOR_CHARS = 4;
-const GO_TO_NEXT_MISSED_LINE_TITLE = localize2('testing.goToNextMissedLine', "Go to Next Uncovered Line");
-const GO_TO_PREVIOUS_MISSED_LINE_TITLE = localize2('testing.goToPreviousMissedLine', "Go to Previous Uncovered Line");
+const GO_TO_NEXT_MISSED_LINE_TITLE = localize2('testing.goToNextMissedLine', 'Go to Next Uncovered Line');
+const GO_TO_PREVIOUS_MISSED_LINE_TITLE = localize2('testing.goToPreviousMissedLine', 'Go to Previous Uncovered Line');
 
 export class CodeCoverageDecorations extends Disposable implements IEditorContribution {
 	public static readonly ID = Testing.CoverageDecorationsContributionId;
@@ -70,11 +77,14 @@ export class CodeCoverageDecorations extends Disposable implements IEditorContri
 	private readonly displayedStore = this._register(new DisposableStore());
 	private readonly hoveredStore = this._register(new DisposableStore());
 	private readonly summaryWidget: Lazy<CoverageToolbarWidget>;
-	private decorationIds = new Map<string, {
-		detail: DetailRange;
-		options: IModelDecorationOptions;
-		applyHoverOptions(target: IModelDecorationOptions): void;
-	}>();
+	private decorationIds = new Map<
+		string,
+		{
+			detail: DetailRange;
+			options: IModelDecorationOptions;
+			applyHoverOptions(target: IModelDecorationOptions): void;
+		}
+	>();
 	private hoveredSubject?: unknown;
 	private details?: CoverageDetailsModel;
 	private readonly hasInlineCoverageDetails = observableValue('hasInlineCoverageDetails', false);
@@ -85,7 +95,7 @@ export class CodeCoverageDecorations extends Disposable implements IEditorContri
 		@ITestCoverageService private readonly coverage: ITestCoverageService,
 		@IConfigurationService configurationService: IConfigurationService,
 		@ILogService private readonly log: ILogService,
-		@IContextKeyService contextKeyService: IContextKeyService,
+		@IContextKeyService contextKeyService: IContextKeyService
 	) {
 		super();
 
@@ -114,79 +124,77 @@ export class CodeCoverageDecorations extends Disposable implements IEditorContri
 			return { file, testId: coverage.filterToTest.read(reader) };
 		});
 
-		this._register(bindContextKey(
-			TestingContextKeys.hasPerTestCoverage,
-			contextKeyService,
-			reader => !!fileCoverage.read(reader)?.file.perTestData?.size,
-		));
+		this._register(bindContextKey(TestingContextKeys.hasPerTestCoverage, contextKeyService, reader => !!fileCoverage.read(reader)?.file.perTestData?.size));
 
-		this._register(bindContextKey(
-			TestingContextKeys.hasCoverageInFile,
-			contextKeyService,
-			reader => !!fileCoverage.read(reader)?.file,
-		));
+		this._register(bindContextKey(TestingContextKeys.hasCoverageInFile, contextKeyService, reader => !!fileCoverage.read(reader)?.file));
 
-		this._register(bindContextKey(
-			TestingContextKeys.hasInlineCoverageDetails,
-			contextKeyService,
-			reader => this.hasInlineCoverageDetails.read(reader),
-		));
+		this._register(bindContextKey(TestingContextKeys.hasInlineCoverageDetails, contextKeyService, reader => this.hasInlineCoverageDetails.read(reader)));
 
 		const minimapEnabled = observableConfigValue(TestingConfigKeys.CoverageMinimapEnabled, true, configurationService);
-		this._register(autorun(reader => {
-			const c = fileCoverage.read(reader);
-			if (c) {
-				this.apply(editor.getModel()!, c.file, c.testId, coverage.showInline.read(reader), minimapEnabled.read(reader));
-			} else {
-				this.clear();
-			}
-		}));
+		this._register(
+			autorun(reader => {
+				const c = fileCoverage.read(reader);
+				if (c) {
+					this.apply(editor.getModel()!, c.file, c.testId, coverage.showInline.read(reader), minimapEnabled.read(reader));
+				} else {
+					this.clear();
+				}
+			})
+		);
 
 		const toolbarEnabled = observableConfigValue(TestingConfigKeys.CoverageToolbarEnabled, true, configurationService);
-		this._register(autorun(reader => {
-			const c = fileCoverage.read(reader);
-			if (c && toolbarEnabled.read(reader)) {
-				this.summaryWidget.value.setCoverage(c.file, c.testId);
-			} else {
-				this.summaryWidget.rawValue?.clearCoverage();
-			}
-		}));
-
-		this._register(autorun(reader => {
-			const c = fileCoverage.read(reader);
-			if (c) {
-				const evt = configObs.read(reader);
-				if (evt?.hasChanged(EditorOption.lineHeight) !== false) {
-					this.updateEditorStyles();
+		this._register(
+			autorun(reader => {
+				const c = fileCoverage.read(reader);
+				if (c && toolbarEnabled.read(reader)) {
+					this.summaryWidget.value.setCoverage(c.file, c.testId);
+				} else {
+					this.summaryWidget.rawValue?.clearCoverage();
 				}
-			}
-		}));
+			})
+		);
 
-		this._register(editor.onMouseMove(e => {
-			const model = editor.getModel();
-			if (e.target.type === MouseTargetType.GUTTER_LINE_NUMBERS && model) {
-				this.hoverLineNumber(editor.getModel()!);
-			} else if (coverage.showInline.get() && e.target.type === MouseTargetType.CONTENT_TEXT && model) {
-				this.hoverInlineDecoration(model, e.target.position);
-			} else {
-				this.hoveredStore.clear();
-			}
-		}));
-
-		this._register(editor.onWillChangeModel(() => {
-			const model = editor.getModel();
-			if (!this.details || !model) {
-				return;
-			}
-
-			// Decorations adjust to local changes made in-editor, keep them synced in case the file is reopened:
-			for (const decoration of model.getAllDecorations()) {
-				const own = this.decorationIds.get(decoration.id);
-				if (own) {
-					own.detail.range = decoration.range;
+		this._register(
+			autorun(reader => {
+				const c = fileCoverage.read(reader);
+				if (c) {
+					const evt = configObs.read(reader);
+					if (evt?.hasChanged(EditorOption.lineHeight) !== false) {
+						this.updateEditorStyles();
+					}
 				}
-			}
-		}));
+			})
+		);
+
+		this._register(
+			editor.onMouseMove(e => {
+				const model = editor.getModel();
+				if (e.target.type === MouseTargetType.GUTTER_LINE_NUMBERS && model) {
+					this.hoverLineNumber(editor.getModel()!);
+				} else if (coverage.showInline.get() && e.target.type === MouseTargetType.CONTENT_TEXT && model) {
+					this.hoverInlineDecoration(model, e.target.position);
+				} else {
+					this.hoveredStore.clear();
+				}
+			})
+		);
+
+		this._register(
+			editor.onWillChangeModel(() => {
+				const model = editor.getModel();
+				if (!this.details || !model) {
+					return;
+				}
+
+				// Decorations adjust to local changes made in-editor, keep them synced in case the file is reopened:
+				for (const decoration of model.getAllDecorations()) {
+					const own = this.decorationIds.get(decoration.id);
+					if (own) {
+						own.detail.range = decoration.range;
+					}
+				}
+			})
+		);
 	}
 
 	private updateEditorStyles() {
@@ -197,7 +205,7 @@ export class CodeCoverageDecorations extends Disposable implements IEditorContri
 
 	private hoverInlineDecoration(model: ITextModel, position: Position) {
 		const allDecorations = model.getDecorationsInRange(Range.fromPositions(position));
-		const decoration = mapFindFirst(allDecorations, ({ id }) => this.decorationIds.has(id) ? { id, deco: this.decorationIds.get(id)! } : undefined);
+		const decoration = mapFindFirst(allDecorations, ({ id }) => (this.decorationIds.has(id) ? { id, deco: this.decorationIds.get(id)! } : undefined));
 		if (decoration === this.hoveredSubject) {
 			return;
 		}
@@ -212,16 +220,18 @@ export class CodeCoverageDecorations extends Disposable implements IEditorContri
 		model.changeDecorations(e => {
 			e.changeDecorationOptions(decoration.id, {
 				...decoration.deco.options,
-				className: `${decoration.deco.options.className} coverage-deco-hovered`,
+				className: `${decoration.deco.options.className} coverage-deco-hovered`
 			});
 		});
 
-		this.hoveredStore.add(toDisposable(() => {
-			this.hoveredSubject = undefined;
-			model.changeDecorations(e => {
-				e.changeDecorationOptions(decoration!.id, decoration!.deco.options);
-			});
-		}));
+		this.hoveredStore.add(
+			toDisposable(() => {
+				this.hoveredSubject = undefined;
+				model.changeDecorations(e => {
+					e.changeDecorationOptions(decoration!.id, decoration!.deco.options);
+				});
+			})
+		);
 	}
 
 	private hoverLineNumber(model: ITextModel) {
@@ -241,19 +251,23 @@ export class CodeCoverageDecorations extends Disposable implements IEditorContri
 			}
 		});
 
-		this.hoveredStore.add(this.editor.onMouseLeave(() => {
-			this.hoveredStore.clear();
-		}));
+		this.hoveredStore.add(
+			this.editor.onMouseLeave(() => {
+				this.hoveredStore.clear();
+			})
+		);
 
-		this.hoveredStore.add(toDisposable(() => {
-			this.hoveredSubject = undefined;
+		this.hoveredStore.add(
+			toDisposable(() => {
+				this.hoveredSubject = undefined;
 
-			model.changeDecorations(e => {
-				for (const [id, decoration] of this.decorationIds) {
-					e.changeDecorationOptions(id, decoration.options);
-				}
-			});
-		}));
+				model.changeDecorations(e => {
+					for (const [id, decoration] of this.decorationIds) {
+						e.changeDecorationOptions(id, decoration.options);
+					}
+				});
+			})
+		);
 	}
 
 	/**
@@ -320,8 +334,8 @@ export class CodeCoverageDecorations extends Disposable implements IEditorContri
 
 		// Determine target line based on direction
 		const targetLine = next
-			? (closestAfter || firstMissed)  // Next: closest after, or wrap to first
-			: (closestBefore || lastMissed);  // Previous: closest before, or wrap to last
+			? closestAfter || firstMissed // Next: closest after, or wrap to first
+			: closestBefore || lastMissed; // Previous: closest before, or wrap to last
 
 		if (targetLine) {
 			this.editor.setPosition(new Position(targetLine.lineNumber, 1));
@@ -333,7 +347,7 @@ export class CodeCoverageDecorations extends Disposable implements IEditorContri
 	}
 
 	private async apply(model: ITextModel, coverage: FileCoverage, testId: TestId | undefined, showInlineByDefault: boolean, showMinimap: boolean) {
-		const details = this.details = await this.loadDetails(coverage, testId, model);
+		const details = (this.details = await this.loadDetails(coverage, testId, model));
 		if (!details) {
 			this.hasInlineCoverageDetails.set(false, undefined);
 			return this.clear();
@@ -346,7 +360,11 @@ export class CodeCoverageDecorations extends Disposable implements IEditorContri
 
 		model.changeDecorations(e => {
 			for (const detailRange of details.ranges) {
-				const { metadata: { detail, description }, range, primary } = detailRange;
+				const {
+					metadata: { detail, description },
+					range,
+					primary
+				} = detailRange;
 				if (detail.type === DetailType.Branch) {
 					const hits = detail.detail.branches![detail.branch].count;
 					const cls = hits ? CLASS_HIT : CLASS_MISS;
@@ -356,10 +374,12 @@ export class CodeCoverageDecorations extends Disposable implements IEditorContri
 						showIfCollapsed: showMissIndicator, // only avoid collapsing if we want to show the miss indicator
 						description: 'coverage-gutter',
 						lineNumberClassName: `coverage-deco-gutter ${cls}`,
-						minimap: showMinimap ? {
-							color: themeColorFromId(hits ? testingCoveredMinimapBackground : testingUncoveredMinimapBackground),
-							position: MinimapPosition.Gutter,
-						} : undefined,
+						minimap: showMinimap
+							? {
+									color: themeColorFromId(hits ? testingCoveredMinimapBackground : testingUncoveredMinimapBackground),
+									position: MinimapPosition.Gutter
+								}
+							: undefined
 					};
 
 					const applyHoverOptions = (target: IModelDecorationOptions) => {
@@ -369,7 +389,7 @@ export class CodeCoverageDecorations extends Disposable implements IEditorContri
 								content: '\xa0'.repeat(BRANCH_MISS_INDICATOR_CHARS), // nbsp
 								inlineClassName: `coverage-deco-branch-miss-indicator ${ThemeIcon.asClassName(testingCoverageMissingBranch)}`,
 								inlineClassNameAffectsLetterSpacing: true,
-								cursorStops: InjectedTextCursorStops.None,
+								cursorStops: InjectedTextCursorStops.None
 							};
 						} else {
 							target.className = `coverage-deco-inline ${cls}`;
@@ -390,10 +410,12 @@ export class CodeCoverageDecorations extends Disposable implements IEditorContri
 						showIfCollapsed: false,
 						description: 'coverage-inline',
 						lineNumberClassName: `coverage-deco-gutter ${cls}`,
-						minimap: showMinimap ? {
-							color: themeColorFromId(detail.count ? testingCoveredMinimapBackground : testingUncoveredMinimapBackground),
-							position: MinimapPosition.Gutter,
-						} : undefined,
+						minimap: showMinimap
+							? {
+									color: themeColorFromId(detail.count ? testingCoveredMinimapBackground : testingUncoveredMinimapBackground),
+									position: MinimapPosition.Gutter
+								}
+							: undefined
 					};
 
 					const applyHoverOptions = (target: IModelDecorationOptions) => {
@@ -413,14 +435,16 @@ export class CodeCoverageDecorations extends Disposable implements IEditorContri
 			}
 		});
 
-		this.displayedStore.add(toDisposable(() => {
-			model.changeDecorations(e => {
-				for (const decoration of this.decorationIds.keys()) {
-					e.removeDecoration(decoration);
-				}
-				this.decorationIds.clear();
-			});
-		}));
+		this.displayedStore.add(
+			toDisposable(() => {
+				model.changeDecorations(e => {
+					for (const decoration of this.decorationIds.keys()) {
+						e.removeDecoration(decoration);
+					}
+					this.decorationIds.clear();
+				});
+			})
+		);
 	}
 
 	private clear() {
@@ -432,7 +456,7 @@ export class CodeCoverageDecorations extends Disposable implements IEditorContri
 	}
 
 	private async loadDetails(coverage: FileCoverage, testId: TestId | undefined, textModel: ITextModel) {
-		const cts = this.loadingCancellation = new CancellationTokenSource();
+		const cts = (this.loadingCancellation = new CancellationTokenSource());
 		this.displayedStore.add(this.loadingCancellation);
 
 		try {
@@ -460,7 +484,7 @@ const countBadge = (count: number): InjectedTextOptions | undefined => {
 		content: `${count > 99 ? '99+' : count}x`,
 		cursorStops: InjectedTextCursorStops.None,
 		inlineClassName: `coverage-deco-inline-count`,
-		inlineClassNameAffectsLetterSpacing: true,
+		inlineClassNameAffectsLetterSpacing: true
 	};
 };
 
@@ -470,8 +494,10 @@ type DetailRange = { range: Range; primary: boolean; metadata: { detail: Coverag
 export class CoverageDetailsModel {
 	public readonly ranges: DetailRange[] = [];
 
-	constructor(public readonly details: CoverageDetails[], textModel: ITextModel) {
-
+	constructor(
+		public readonly details: CoverageDetails[],
+		textModel: ITextModel
+	) {
 		//#region decoration generation
 		// Coverage from a provider can have a range that contains smaller ranges,
 		// such as a function declaration that has nested statements. In this we
@@ -483,7 +509,10 @@ export class CoverageDetailsModel {
 			metadata: { detail, description: this.describe(detail, textModel) }
 		}));
 
-		for (const { range, metadata: { detail } } of detailRanges) {
+		for (const {
+			range,
+			metadata: { detail }
+		} of detailRanges) {
 			if (detail.type === DetailType.Statement && detail.branches) {
 				for (let i = 0; i < detail.branches.length; i++) {
 					const branch: CoverageDetailsWithBranch = { type: DetailType.Branch, branch: i, detail };
@@ -492,8 +521,8 @@ export class CoverageDetailsModel {
 						primary: true,
 						metadata: {
 							detail: branch,
-							description: this.describe(branch, textModel),
-						},
+							description: this.describe(branch, textModel)
+						}
 					});
 				}
 			}
@@ -504,7 +533,7 @@ export class CoverageDetailsModel {
 		detailRanges.sort((a, b) => Range.compareRangesUsingStarts(a.range, b.range) || a.metadata.detail.type - b.metadata.detail.type);
 
 		const stack: DetailRange[] = [];
-		const result: DetailRange[] = this.ranges = [];
+		const result: DetailRange[] = (this.ranges = []);
 		const pop = () => {
 			const next = stack.pop()!;
 			const prev = stack[stack.length - 1];
@@ -539,7 +568,9 @@ export class CoverageDetailsModel {
 				prev.range = prev.range.setStartPosition(item.range.endLineNumber, item.range.endColumn);
 				prev.primary = false;
 				// discard the previous range if it became empty, e.g. a nested statement
-				if (prev.range.isEmpty()) { stack.pop(); }
+				if (prev.range.isEmpty()) {
+					stack.pop();
+				}
 				result.push({ range: si, primary, metadata: prev.metadata });
 			}
 
@@ -559,7 +590,9 @@ export class CoverageDetailsModel {
 			const text = wrapName(model.getValueInRange(tidyLocation(detail.location)).trim() || `<empty statement>`);
 			if (detail.branches?.length) {
 				const covered = detail.branches.filter(b => !!b.count).length;
-				return new MarkdownString().appendMarkdown(localize('coverage.branches', '{0} of {1} of branches in {2} were covered.', covered, detail.branches.length, text));
+				return new MarkdownString().appendMarkdown(
+					localize('coverage.branches', '{0} of {1} of branches in {2} were covered.', covered, detail.branches.length, text)
+				);
 			} else {
 				return namedDetailLabel(text, detail);
 			}
@@ -572,7 +605,9 @@ export class CoverageDetailsModel {
 			} else if (count === true) {
 				return new MarkdownString().appendMarkdown(localize('coverage.branchCoveredYes', 'Branch {0} in {1} was executed.', label2, text));
 			} else {
-				return new MarkdownString().appendMarkdown(localize('coverage.branchCovered', 'Branch {0} in {1} was executed {2} time(s).', label2, text, count));
+				return new MarkdownString().appendMarkdown(
+					localize('coverage.branchCovered', 'Branch {0} in {1} was executed {2} time(s).', label2, text, count)
+				);
 			}
 		}
 
@@ -594,7 +629,7 @@ function namedDetailLabel(name: string, detail: IStatementCoverage | IDeclaratio
 // and trailing whitespace.
 function tidyLocation(location: Range | Position): Range {
 	if (location instanceof Position) {
-		return Range.fromPositions(location, new Position(location.lineNumber, 0x7FFFFFFF));
+		return Range.fromPositions(location, new Position(location.lineNumber, 0x7fffffff));
 	}
 
 	return location;
@@ -617,12 +652,7 @@ class CoverageToolbarWidget extends Disposable implements IOverlayWidget {
 	private isRunning = false;
 	private readonly showStore = this._register(new DisposableStore());
 	private readonly actionBar: ActionBar;
-	private readonly _domNode = dom.h('div.coverage-summary-widget', [
-		dom.h('div', [
-			dom.h('span.bars@bars'),
-			dom.h('span.toolbar@toolbar'),
-		]),
-	]);
+	private readonly _domNode = dom.h('div.coverage-summary-widget', [dom.h('div', [dom.h('span.bars@bars'), dom.h('span.toolbar@toolbar')])]);
 
 	private readonly bars: ManagedTestCoverageBars;
 
@@ -634,46 +664,53 @@ class CoverageToolbarWidget extends Disposable implements IOverlayWidget {
 		@IKeybindingService private readonly keybindingService: IKeybindingService,
 		@ICommandService private readonly commandService: ICommandService,
 		@ITestCoverageService private readonly coverage: ITestCoverageService,
-		@IInstantiationService instaService: IInstantiationService,
+		@IInstantiationService instaService: IInstantiationService
 	) {
 		super();
 
-		this.bars = this._register(instaService.createInstance(ManagedTestCoverageBars, {
-			compact: false,
-			overall: false,
-			container: this._domNode.bars,
-		}));
+		this.bars = this._register(
+			instaService.createInstance(ManagedTestCoverageBars, {
+				compact: false,
+				overall: false,
+				container: this._domNode.bars
+			})
+		);
 
-		this.actionBar = this._register(instaService.createInstance(ActionBar, this._domNode.toolbar, {
-			orientation: ActionsOrientation.HORIZONTAL,
-			actionViewItemProvider: (action, options) => {
-				if (action instanceof ActionWithIcon) {
-					if (action.iconOnly) {
-						action.class = ThemeIcon.asClassName(action.icon);
-						return new ActionViewItem(undefined, action, { ...options, label: false, icon: true });
+		this.actionBar = this._register(
+			instaService.createInstance(ActionBar, this._domNode.toolbar, {
+				orientation: ActionsOrientation.HORIZONTAL,
+				actionViewItemProvider: (action, options) => {
+					if (action instanceof ActionWithIcon) {
+						if (action.iconOnly) {
+							action.class = ThemeIcon.asClassName(action.icon);
+							return new ActionViewItem(undefined, action, { ...options, label: false, icon: true });
+						}
+
+						const vm = new CodiconActionViewItem(undefined, action, options);
+						vm.themeIcon = action.icon;
+						return vm;
 					}
 
-					const vm = new CodiconActionViewItem(undefined, action, options);
-					vm.themeIcon = action.icon;
-					return vm;
+					return undefined;
 				}
+			})
+		);
 
-				return undefined;
-			}
-		}));
+		this._register(
+			autorun(reader => {
+				coverage.showInline.read(reader);
+				this.setActions();
+			})
+		);
 
-
-		this._register(autorun(reader => {
-			coverage.showInline.read(reader);
-			this.setActions();
-		}));
-
-		this._register(dom.addStandardDisposableListener(this._domNode.root, dom.EventType.CONTEXT_MENU, e => {
-			this.contextMenuService.showContextMenu({
-				menuId: MenuId.StickyScrollContext,
-				getAnchor: () => e,
-			});
-		}));
+		this._register(
+			dom.addStandardDisposableListener(this._domNode.root, dom.EventType.CONTEXT_MENU, e => {
+				this.contextMenuService.showContextMenu({
+					menuId: MenuId.StickyScrollContext,
+					getAnchor: () => e
+				});
+			})
+		);
 	}
 
 	/** @inheritdoc */
@@ -690,7 +727,7 @@ class CoverageToolbarWidget extends Disposable implements IOverlayWidget {
 	public getPosition(): IOverlayWidgetPosition | null {
 		return {
 			preference: OverlayWidgetPositionPreference.TOP_CENTER,
-			stackOrdinal: 9,
+			stackOrdinal: 9
 		};
 	}
 
@@ -721,63 +758,61 @@ class CoverageToolbarWidget extends Disposable implements IOverlayWidget {
 
 		const toggleAction = new ActionWithIcon(
 			'toggleInline',
-			this.coverage.showInline.get()
-				? localize('testing.hideInlineCoverage', 'Hide Inline')
-				: localize('testing.showInlineCoverage', 'Show Inline'),
+			this.coverage.showInline.get() ? localize('testing.hideInlineCoverage', 'Hide Inline') : localize('testing.showInlineCoverage', 'Show Inline'),
 			testingCoverageReport,
 			undefined,
-			() => this.coverage.showInline.set(!this.coverage.showInline.get(), undefined),
+			() => this.coverage.showInline.set(!this.coverage.showInline.get(), undefined)
 		);
 
 		toggleAction.tooltip = this.keybindingService.appendKeybinding(TOGGLE_INLINE_COMMAND_TEXT, TOGGLE_INLINE_COMMAND_ID);
 
 		const hasUncoveredStmt = current.coverage.statement.covered < current.coverage.statement.total;
 		// Navigation buttons for missed coverage lines
-		this.actionBar.push(new ActionWithIcon(
-			'goToPreviousMissed',
-			GO_TO_PREVIOUS_MISSED_LINE_TITLE.value,
-			Codicon.arrowUp,
-			hasUncoveredStmt,
-			() => this.commandService.executeCommand(TestCommandId.CoverageGoToPreviousMissedLine),
-			true,
-		));
+		this.actionBar.push(
+			new ActionWithIcon(
+				'goToPreviousMissed',
+				GO_TO_PREVIOUS_MISSED_LINE_TITLE.value,
+				Codicon.arrowUp,
+				hasUncoveredStmt,
+				() => this.commandService.executeCommand(TestCommandId.CoverageGoToPreviousMissedLine),
+				true
+			)
+		);
 
-		this.actionBar.push(new ActionWithIcon(
-			'goToNextMissed',
-			GO_TO_NEXT_MISSED_LINE_TITLE.value,
-			Codicon.arrowDown,
-			hasUncoveredStmt,
-			() => this.commandService.executeCommand(TestCommandId.CoverageGoToNextMissedLine),
-			true,
-		));
+		this.actionBar.push(
+			new ActionWithIcon(
+				'goToNextMissed',
+				GO_TO_NEXT_MISSED_LINE_TITLE.value,
+				Codicon.arrowDown,
+				hasUncoveredStmt,
+				() => this.commandService.executeCommand(TestCommandId.CoverageGoToNextMissedLine),
+				true
+			)
+		);
 
 		this.actionBar.push(toggleAction);
 
 		if (current.testId) {
 			const testItem = current.coverage.fromResult.getTestById(current.testId.toString());
 			assert(!!testItem, 'got coverage for an unreported test');
-			this.actionBar.push(new ActionWithIcon('perTestFilter',
-				coverUtils.labels.showingFilterFor(testItem.label),
-				testingFilterIcon,
-				undefined,
-				() => this.commandService.executeCommand(TestCommandId.CoverageFilterToTestInEditor, this.current, this.editor),
-			));
+			this.actionBar.push(
+				new ActionWithIcon('perTestFilter', coverUtils.labels.showingFilterFor(testItem.label), testingFilterIcon, undefined, () =>
+					this.commandService.executeCommand(TestCommandId.CoverageFilterToTestInEditor, this.current, this.editor)
+				)
+			);
 		} else if (current.coverage.perTestData?.size) {
-			this.actionBar.push(new ActionWithIcon('perTestFilter',
-				localize('testing.coverageForTestAvailable', "{0} test(s) ran code in this file", current.coverage.perTestData.size),
-				testingFilterIcon,
-				undefined,
-				() => this.commandService.executeCommand(TestCommandId.CoverageFilterToTestInEditor, this.current, this.editor),
-			));
+			this.actionBar.push(
+				new ActionWithIcon(
+					'perTestFilter',
+					localize('testing.coverageForTestAvailable', '{0} test(s) ran code in this file', current.coverage.perTestData.size),
+					testingFilterIcon,
+					undefined,
+					() => this.commandService.executeCommand(TestCommandId.CoverageFilterToTestInEditor, this.current, this.editor)
+				)
+			);
 		}
 
-		this.actionBar.push(new ActionWithIcon(
-			'rerun',
-			localize('testing.rerun', 'Rerun'),
-			testingRerunIcon,
-			!this.isRunning,
-			() => this.rerunTest()
-		));
+		this.actionBar.push(new ActionWithIcon('rerun', localize('testing.rerun', 'Rerun'), testingRerunIcon, !this.isRunning, () => this.rerunTest()));
 	}
 
 	private show() {
@@ -791,28 +826,36 @@ class CoverageToolbarWidget extends Disposable implements IOverlayWidget {
 
 		this.editor.addOverlayWidget(this);
 		this.editor.changeViewZones(accessor => {
-			viewZoneId = accessor.addZone({ // make space for the widget
+			viewZoneId = accessor.addZone({
+				// make space for the widget
 				afterLineNumber: 0,
 				afterColumn: 0,
 				domNode: document.createElement('div'),
 				heightInPx: 30,
-				ordinal: -1, // show before code lenses
+				ordinal: -1 // show before code lenses
 			});
 		});
 
-		ds.add(toDisposable(() => {
-			this.registered = false;
-			this.editor.removeOverlayWidget(this);
-			this.editor.changeViewZones(accessor => {
-				accessor.removeZone(viewZoneId);
-			});
-		}));
+		ds.add(
+			toDisposable(() => {
+				this.registered = false;
+				this.editor.removeOverlayWidget(this);
+				this.editor.changeViewZones(accessor => {
+					accessor.removeZone(viewZoneId);
+				});
+			})
+		);
 
-		ds.add(this.configurationService.onDidChangeConfiguration(e => {
-			if (this.current && (e.affectsConfiguration(TestingConfigKeys.CoverageBarThresholds) || e.affectsConfiguration(TestingConfigKeys.CoveragePercent))) {
-				this.setCoverage(this.current.coverage, this.current.testId);
-			}
-		}));
+		ds.add(
+			this.configurationService.onDidChangeConfiguration(e => {
+				if (
+					this.current &&
+					(e.affectsConfiguration(TestingConfigKeys.CoverageBarThresholds) || e.affectsConfiguration(TestingConfigKeys.CoveragePercent))
+				) {
+					this.setCoverage(this.current.coverage, this.current.testId);
+				}
+			})
+		);
 	}
 
 	private rerunTest() {
@@ -832,271 +875,299 @@ class CoverageToolbarWidget extends Disposable implements IOverlayWidget {
 	}
 }
 
-registerAction2(class ToggleInlineCoverage extends Action2 {
-	constructor() {
-		super({
-			id: TOGGLE_INLINE_COMMAND_ID,
-			// note: ideally this would be "show inline", but the command palette does
-			// not use the 'toggled' titles, so we need to make this generic.
-			title: localize2('coverage.toggleInline', "Toggle Inline Coverage"),
-			category: Categories.Test,
-			keybinding: {
-				weight: KeybindingWeight.WorkbenchContrib,
-				primary: KeyChord(KeyMod.CtrlCmd | KeyCode.Semicolon, KeyMod.CtrlCmd | KeyMod.Shift | KeyCode.KeyI),
-			},
-			toggled: {
-				condition: TestingContextKeys.inlineCoverageEnabled,
-				title: localize('coverage.hideInline', "Hide Inline Coverage"),
-			},
-			icon: testingCoverageReport,
-			menu: [
-				{ id: MenuId.CommandPalette, when: TestingContextKeys.isTestCoverageOpen },
-				{ id: MenuId.EditorTitle, when: ContextKeyExpr.and(TestingContextKeys.hasInlineCoverageDetails, TestingContextKeys.coverageToolbarEnabled.notEqualsTo(true)), group: 'navigation' },
-			]
-		});
-	}
-
-	public run(accessor: ServicesAccessor): void {
-		const coverage = accessor.get(ITestCoverageService);
-		coverage.showInline.set(!coverage.showInline.get(), undefined);
-	}
-});
-
-registerAction2(class ToggleCoverageToolbar extends Action2 {
-	constructor() {
-		super({
-			id: TestCommandId.CoverageToggleToolbar,
-			title: localize2('testing.toggleToolbarTitle', "Show Test Coverage Toolbar"),
-			metadata: {
-				description: localize2('testing.toggleToolbarDesc', 'Toggle the sticky coverage bar in the editor.')
-			},
-			category: Categories.Test,
-			toggled: {
-				condition: TestingContextKeys.coverageToolbarEnabled,
-			},
-			menu: [
-				{ id: MenuId.CommandPalette, when: TestingContextKeys.isTestCoverageOpen },
-				{ id: MenuId.StickyScrollContext, when: TestingContextKeys.isTestCoverageOpen },
-				{ id: MenuId.EditorTitle, when: TestingContextKeys.hasCoverageInFile, group: 'coverage', order: 1 },
-			]
-		});
-	}
-
-	run(accessor: ServicesAccessor): void {
-		const config = accessor.get(IConfigurationService);
-		const value = getTestingConfiguration(config, TestingConfigKeys.CoverageToolbarEnabled);
-		config.updateValue(TestingConfigKeys.CoverageToolbarEnabled, !value);
-	}
-});
-
-registerAction2(class FilterCoverageToTestInEditor extends Action2 {
-	constructor() {
-		super({
-			id: TestCommandId.CoverageFilterToTestInEditor,
-			title: localize2('testing.filterActionLabel', "Filter Coverage to Test"),
-			category: Categories.Test,
-			icon: Codicon.filter,
-			toggled: {
-				icon: Codicon.filterFilled,
-				condition: TestingContextKeys.isCoverageFilteredToTest,
-			},
-			menu: [
-				{
-					id: MenuId.EditorTitle,
-					when: ContextKeyExpr.and(
-						TestingContextKeys.hasCoverageInFile,
-						TestingContextKeys.coverageToolbarEnabled.notEqualsTo(true),
-						TestingContextKeys.hasPerTestCoverage,
-						ActiveEditorContext.isEqualTo(TEXT_FILE_EDITOR_ID),
-					),
-					group: 'navigation',
+registerAction2(
+	class ToggleInlineCoverage extends Action2 {
+		constructor() {
+			super({
+				id: TOGGLE_INLINE_COMMAND_ID,
+				// note: ideally this would be "show inline", but the command palette does
+				// not use the 'toggled' titles, so we need to make this generic.
+				title: localize2('coverage.toggleInline', 'Toggle Inline Coverage'),
+				category: Categories.Test,
+				keybinding: {
+					weight: KeybindingWeight.WorkbenchContrib,
+					primary: KeyChord(KeyMod.CtrlCmd | KeyCode.Semicolon, KeyMod.CtrlCmd | KeyMod.Shift | KeyCode.KeyI)
 				},
-			]
-		});
+				toggled: {
+					condition: TestingContextKeys.inlineCoverageEnabled,
+					title: localize('coverage.hideInline', 'Hide Inline Coverage')
+				},
+				icon: testingCoverageReport,
+				menu: [
+					{ id: MenuId.CommandPalette, when: TestingContextKeys.isTestCoverageOpen },
+					{
+						id: MenuId.EditorTitle,
+						when: ContextKeyExpr.and(TestingContextKeys.hasInlineCoverageDetails, TestingContextKeys.coverageToolbarEnabled.notEqualsTo(true)),
+						group: 'navigation'
+					}
+				]
+			});
+		}
+
+		public run(accessor: ServicesAccessor): void {
+			const coverage = accessor.get(ITestCoverageService);
+			coverage.showInline.set(!coverage.showInline.get(), undefined);
+		}
 	}
+);
 
-	run(accessor: ServicesAccessor, coverageOrUri?: FileCoverage | URI, editor?: ICodeEditor): void {
-		const testCoverageService = accessor.get(ITestCoverageService);
-		const quickInputService = accessor.get(IQuickInputService);
-		const commandService = accessor.get(ICommandService);
-		const activeEditor = isCodeEditor(editor) ? editor : accessor.get(ICodeEditorService).getActiveCodeEditor();
-		let coverage: FileCoverage | undefined;
-		if (coverageOrUri instanceof FileCoverage) {
-			coverage = coverageOrUri;
-		} else if (isUriComponents(coverageOrUri)) {
-			coverage = testCoverageService.selected.get()?.getUri(URI.from(coverageOrUri));
-		} else {
-			const uri = activeEditor?.getModel()?.uri;
-			coverage = uri && testCoverageService.selected.get()?.getUri(uri);
+registerAction2(
+	class ToggleCoverageToolbar extends Action2 {
+		constructor() {
+			super({
+				id: TestCommandId.CoverageToggleToolbar,
+				title: localize2('testing.toggleToolbarTitle', 'Show Test Coverage Toolbar'),
+				metadata: {
+					description: localize2('testing.toggleToolbarDesc', 'Toggle the sticky coverage bar in the editor.')
+				},
+				category: Categories.Test,
+				toggled: {
+					condition: TestingContextKeys.coverageToolbarEnabled
+				},
+				menu: [
+					{ id: MenuId.CommandPalette, when: TestingContextKeys.isTestCoverageOpen },
+					{ id: MenuId.StickyScrollContext, when: TestingContextKeys.isTestCoverageOpen },
+					{ id: MenuId.EditorTitle, when: TestingContextKeys.hasCoverageInFile, group: 'coverage', order: 1 }
+				]
+			});
 		}
 
-		if (!coverage || !coverage.perTestData?.size) {
-			return;
+		run(accessor: ServicesAccessor): void {
+			const config = accessor.get(IConfigurationService);
+			const value = getTestingConfiguration(config, TestingConfigKeys.CoverageToolbarEnabled);
+			config.updateValue(TestingConfigKeys.CoverageToolbarEnabled, !value);
+		}
+	}
+);
+
+registerAction2(
+	class FilterCoverageToTestInEditor extends Action2 {
+		constructor() {
+			super({
+				id: TestCommandId.CoverageFilterToTestInEditor,
+				title: localize2('testing.filterActionLabel', 'Filter Coverage to Test'),
+				category: Categories.Test,
+				icon: Codicon.filter,
+				toggled: {
+					icon: Codicon.filterFilled,
+					condition: TestingContextKeys.isCoverageFilteredToTest
+				},
+				menu: [
+					{
+						id: MenuId.EditorTitle,
+						when: ContextKeyExpr.and(
+							TestingContextKeys.hasCoverageInFile,
+							TestingContextKeys.coverageToolbarEnabled.notEqualsTo(true),
+							TestingContextKeys.hasPerTestCoverage,
+							ActiveEditorContext.isEqualTo(TEXT_FILE_EDITOR_ID)
+						),
+						group: 'navigation'
+					}
+				]
+			});
 		}
 
-		const tests = [...coverage.perTestData].map(TestId.fromString);
-		const commonPrefix = TestId.getLengthOfCommonPrefix(tests.length, i => tests[i]);
-		const result = coverage.fromResult;
-		const previousSelection = testCoverageService.filterToTest.get();
-
-		type TItem = { label: string; description?: string; testId: TestId | undefined; buttons?: IQuickInputButton[] };
-
-		const buttons: IQuickInputButton[] = [{
-			iconClass: 'codicon-go-to-file',
-			tooltip: 'Go to Test',
-		}];
-		const items: QuickPickInput<TItem>[] = [
-			{ label: coverUtils.labels.allTests, testId: undefined },
-			{ type: 'separator' },
-			...tests.map(id => ({ ...coverUtils.getLabelForItem(result, id, commonPrefix), testId: id, buttons })),
-		];
-
-		// These handle the behavior that reveals the start of coverage when the
-		// user picks from the quickpick. Scroll position is restored if the user
-		// exits without picking an item, or picks "all tests".
-		const scrollTop = activeEditor?.getScrollTop() || 0;
-		const revealScrollCts = new MutableDisposable<CancellationTokenSource>();
-
-		quickInputService.pick(items, {
-			activeItem: items.find((item): item is TItem => 'testId' in item && item.testId?.toString() === previousSelection?.toString()),
-			placeHolder: coverUtils.labels.pickShowCoverage,
-			onDidTriggerItemButton: (context) => {
-				commandService.executeCommand('vscode.revealTest', context.item.testId?.toString());
-			},
-			onDidFocus: (entry) => {
-				if (!entry.testId) {
-					revealScrollCts.clear();
-					activeEditor?.setScrollTop(scrollTop);
-					testCoverageService.filterToTest.set(undefined, undefined);
-				} else {
-					const cts = revealScrollCts.value = new CancellationTokenSource();
-					coverage.detailsForTest(entry.testId, cts.token).then(
-						details => {
-							const first = details.find(d => d.type === DetailType.Statement);
-							if (!cts.token.isCancellationRequested && first) {
-								activeEditor?.revealLineNearTop(first.location instanceof Position ? first.location.lineNumber : first.location.startLineNumber);
-							}
-						},
-						() => { /* ignored */ }
-					);
-					testCoverageService.filterToTest.set(entry.testId, undefined);
-				}
-			},
-		}).then(selected => {
-			if (!selected) {
-				activeEditor?.setScrollTop(scrollTop);
+		run(accessor: ServicesAccessor, coverageOrUri?: FileCoverage | URI, editor?: ICodeEditor): void {
+			const testCoverageService = accessor.get(ITestCoverageService);
+			const quickInputService = accessor.get(IQuickInputService);
+			const commandService = accessor.get(ICommandService);
+			const activeEditor = isCodeEditor(editor) ? editor : accessor.get(ICodeEditorService).getActiveCodeEditor();
+			let coverage: FileCoverage | undefined;
+			if (coverageOrUri instanceof FileCoverage) {
+				coverage = coverageOrUri;
+			} else if (isUriComponents(coverageOrUri)) {
+				coverage = testCoverageService.selected.get()?.getUri(URI.from(coverageOrUri));
+			} else {
+				const uri = activeEditor?.getModel()?.uri;
+				coverage = uri && testCoverageService.selected.get()?.getUri(uri);
 			}
 
-			revealScrollCts.dispose();
-			testCoverageService.filterToTest.set(selected ? selected.testId : previousSelection, undefined);
-		});
-	}
-});
+			if (!coverage || !coverage.perTestData?.size) {
+				return;
+			}
 
-registerAction2(class ToggleCoverageInExplorer extends Action2 {
-	constructor() {
-		super({
-			id: TestCommandId.CoverageToggleInExplorer,
-			title: localize2('testing.toggleCoverageInExplorerTitle', "Toggle Coverage in Explorer"),
-			metadata: {
-				description: localize2('testing.toggleCoverageInExplorerDesc', 'Toggle the display of test coverage in the File Explorer view.')
-			},
-			category: Categories.Test,
-			toggled: {
-				condition: ContextKeyExpr.equals('config.testing.showCoverageInExplorer', true),
-				title: localize('testing.hideCoverageInExplorer', "Hide Coverage in Explorer"),
-			},
-			menu: [
-				{ id: MenuId.CommandPalette, when: TestingContextKeys.isTestCoverageOpen },
-			]
-		});
-	}
+			const tests = [...coverage.perTestData].map(TestId.fromString);
+			const commonPrefix = TestId.getLengthOfCommonPrefix(tests.length, i => tests[i]);
+			const result = coverage.fromResult;
+			const previousSelection = testCoverageService.filterToTest.get();
 
-	run(accessor: ServicesAccessor): void {
-		const config = accessor.get(IConfigurationService);
-		const value = getTestingConfiguration(config, TestingConfigKeys.ShowCoverageInExplorer);
-		config.updateValue(TestingConfigKeys.ShowCoverageInExplorer, !value);
-	}
-});
+			type TItem = { label: string; description?: string; testId: TestId | undefined; buttons?: IQuickInputButton[] };
 
-registerAction2(class GoToNextMissedCoverageLine extends Action2 {
-	constructor() {
-		super({
-			id: TestCommandId.CoverageGoToNextMissedLine,
-			title: GO_TO_NEXT_MISSED_LINE_TITLE,
-			metadata: {
-				description: localize2('testing.goToNextMissedLineDesc', 'Navigate to the next line that is not covered by tests.')
-			},
-			category: Categories.Test,
-			icon: Codicon.arrowDown,
-			precondition: TestingContextKeys.hasCoverageInFile,
-			keybinding: {
-				when: ActiveEditorContext,
-				weight: KeybindingWeight.EditorContrib,
-				primary: KeyMod.Alt | KeyCode.F9,
-			},
-			menu: [
-				{ id: MenuId.CommandPalette, when: TestingContextKeys.isTestCoverageOpen },
-				{ id: MenuId.EditorTitle, when: TestingContextKeys.hasCoverageInFile, group: 'coverage', order: 2 },
-			]
-		});
-	}
+			const buttons: IQuickInputButton[] = [
+				{
+					iconClass: 'codicon-go-to-file',
+					tooltip: 'Go to Test'
+				}
+			];
+			const items: QuickPickInput<TItem>[] = [
+				{ label: coverUtils.labels.allTests, testId: undefined },
+				{ type: 'separator' },
+				...tests.map(id => ({ ...coverUtils.getLabelForItem(result, id, commonPrefix), testId: id, buttons }))
+			];
 
-	run(accessor: ServicesAccessor): void {
-		const codeEditorService = accessor.get(ICodeEditorService);
-		const activeEditor = codeEditorService.getActiveCodeEditor();
-		if (!activeEditor) {
-			return;
+			// These handle the behavior that reveals the start of coverage when the
+			// user picks from the quickpick. Scroll position is restored if the user
+			// exits without picking an item, or picks "all tests".
+			const scrollTop = activeEditor?.getScrollTop() || 0;
+			const revealScrollCts = new MutableDisposable<CancellationTokenSource>();
+
+			quickInputService
+				.pick(items, {
+					activeItem: items.find((item): item is TItem => 'testId' in item && item.testId?.toString() === previousSelection?.toString()),
+					placeHolder: coverUtils.labels.pickShowCoverage,
+					onDidTriggerItemButton: context => {
+						commandService.executeCommand('vscode.revealTest', context.item.testId?.toString());
+					},
+					onDidFocus: entry => {
+						if (!entry.testId) {
+							revealScrollCts.clear();
+							activeEditor?.setScrollTop(scrollTop);
+							testCoverageService.filterToTest.set(undefined, undefined);
+						} else {
+							const cts = (revealScrollCts.value = new CancellationTokenSource());
+							coverage.detailsForTest(entry.testId, cts.token).then(
+								details => {
+									const first = details.find(d => d.type === DetailType.Statement);
+									if (!cts.token.isCancellationRequested && first) {
+										activeEditor?.revealLineNearTop(
+											first.location instanceof Position ? first.location.lineNumber : first.location.startLineNumber
+										);
+									}
+								},
+								() => {
+									/* ignored */
+								}
+							);
+							testCoverageService.filterToTest.set(entry.testId, undefined);
+						}
+					}
+				})
+				.then(selected => {
+					if (!selected) {
+						activeEditor?.setScrollTop(scrollTop);
+					}
+
+					revealScrollCts.dispose();
+					testCoverageService.filterToTest.set(selected ? selected.testId : previousSelection, undefined);
+				});
+		}
+	}
+);
+
+registerAction2(
+	class ToggleCoverageInExplorer extends Action2 {
+		constructor() {
+			super({
+				id: TestCommandId.CoverageToggleInExplorer,
+				title: localize2('testing.toggleCoverageInExplorerTitle', 'Toggle Coverage in Explorer'),
+				metadata: {
+					description: localize2('testing.toggleCoverageInExplorerDesc', 'Toggle the display of test coverage in the File Explorer view.')
+				},
+				category: Categories.Test,
+				toggled: {
+					condition: ContextKeyExpr.equals('config.testing.showCoverageInExplorer', true),
+					title: localize('testing.hideCoverageInExplorer', 'Hide Coverage in Explorer')
+				},
+				menu: [{ id: MenuId.CommandPalette, when: TestingContextKeys.isTestCoverageOpen }]
+			});
 		}
 
-		const contribution = activeEditor.getContribution<CodeCoverageDecorations>(CodeCoverageDecorations.ID);
-		contribution?.goToNextMissedLine();
+		run(accessor: ServicesAccessor): void {
+			const config = accessor.get(IConfigurationService);
+			const value = getTestingConfiguration(config, TestingConfigKeys.ShowCoverageInExplorer);
+			config.updateValue(TestingConfigKeys.ShowCoverageInExplorer, !value);
+		}
 	}
-});
+);
 
-registerAction2(class GoToPreviousMissedCoverageLine extends Action2 {
-	constructor() {
-		super({
-			id: TestCommandId.CoverageGoToPreviousMissedLine,
-			title: GO_TO_PREVIOUS_MISSED_LINE_TITLE,
-			metadata: {
-				description: localize2('testing.goToPreviousMissedLineDesc', 'Navigate to the previous line that is not covered by tests.')
-			},
-			category: Categories.Test,
-			icon: Codicon.arrowUp,
-			precondition: TestingContextKeys.hasCoverageInFile,
-			keybinding: {
-				when: ActiveEditorContext,
-				weight: KeybindingWeight.EditorContrib,
-				primary: KeyMod.Alt | KeyMod.Shift | KeyCode.F9,
-			},
-			menu: [
-				{ id: MenuId.CommandPalette, when: TestingContextKeys.isTestCoverageOpen },
-				{ id: MenuId.EditorTitle, when: TestingContextKeys.hasCoverageInFile, group: 'coverage', order: 3 },
-			]
-		});
-	}
-
-	run(accessor: ServicesAccessor): void {
-		const codeEditorService = accessor.get(ICodeEditorService);
-		const activeEditor = codeEditorService.getActiveCodeEditor();
-		if (!activeEditor) {
-			return;
+registerAction2(
+	class GoToNextMissedCoverageLine extends Action2 {
+		constructor() {
+			super({
+				id: TestCommandId.CoverageGoToNextMissedLine,
+				title: GO_TO_NEXT_MISSED_LINE_TITLE,
+				metadata: {
+					description: localize2('testing.goToNextMissedLineDesc', 'Navigate to the next line that is not covered by tests.')
+				},
+				category: Categories.Test,
+				icon: Codicon.arrowDown,
+				precondition: TestingContextKeys.hasCoverageInFile,
+				keybinding: {
+					when: ActiveEditorContext,
+					weight: KeybindingWeight.EditorContrib,
+					primary: KeyMod.Alt | KeyCode.F9
+				},
+				menu: [
+					{ id: MenuId.CommandPalette, when: TestingContextKeys.isTestCoverageOpen },
+					{ id: MenuId.EditorTitle, when: TestingContextKeys.hasCoverageInFile, group: 'coverage', order: 2 }
+				]
+			});
 		}
 
-		const contribution = activeEditor.getContribution<CodeCoverageDecorations>(CodeCoverageDecorations.ID);
-		contribution?.goToPreviousMissedLine();
+		run(accessor: ServicesAccessor): void {
+			const codeEditorService = accessor.get(ICodeEditorService);
+			const activeEditor = codeEditorService.getActiveCodeEditor();
+			if (!activeEditor) {
+				return;
+			}
+
+			const contribution = activeEditor.getContribution<CodeCoverageDecorations>(CodeCoverageDecorations.ID);
+			contribution?.goToNextMissedLine();
+		}
 	}
-});
+);
+
+registerAction2(
+	class GoToPreviousMissedCoverageLine extends Action2 {
+		constructor() {
+			super({
+				id: TestCommandId.CoverageGoToPreviousMissedLine,
+				title: GO_TO_PREVIOUS_MISSED_LINE_TITLE,
+				metadata: {
+					description: localize2('testing.goToPreviousMissedLineDesc', 'Navigate to the previous line that is not covered by tests.')
+				},
+				category: Categories.Test,
+				icon: Codicon.arrowUp,
+				precondition: TestingContextKeys.hasCoverageInFile,
+				keybinding: {
+					when: ActiveEditorContext,
+					weight: KeybindingWeight.EditorContrib,
+					primary: KeyMod.Alt | KeyMod.Shift | KeyCode.F9
+				},
+				menu: [
+					{ id: MenuId.CommandPalette, when: TestingContextKeys.isTestCoverageOpen },
+					{ id: MenuId.EditorTitle, when: TestingContextKeys.hasCoverageInFile, group: 'coverage', order: 3 }
+				]
+			});
+		}
+
+		run(accessor: ServicesAccessor): void {
+			const codeEditorService = accessor.get(ICodeEditorService);
+			const activeEditor = codeEditorService.getActiveCodeEditor();
+			if (!activeEditor) {
+				return;
+			}
+
+			const contribution = activeEditor.getContribution<CodeCoverageDecorations>(CodeCoverageDecorations.ID);
+			contribution?.goToPreviousMissedLine();
+		}
+	}
+);
 
 class ActionWithIcon extends Action {
-	constructor(id: string, title: string, public readonly icon: ThemeIcon, enabled: boolean | undefined, run: () => void, public iconOnly = false) {
+	constructor(
+		id: string,
+		title: string,
+		public readonly icon: ThemeIcon,
+		enabled: boolean | undefined,
+		run: () => void,
+		public iconOnly = false
+	) {
 		super(id, title, undefined, enabled, run);
 	}
 }
 
 class CodiconActionViewItem extends ActionViewItem {
-
 	public themeIcon?: ThemeIcon;
 
 	protected override updateLabel(): void {

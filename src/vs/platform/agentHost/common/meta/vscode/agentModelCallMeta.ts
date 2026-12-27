@@ -50,10 +50,20 @@ export function readAgentModelCallDiagnostics(usage: UsageInfo): IAgentModelCall
 		return undefined;
 	}
 	return {
-		schemaVersion: 1, sdkSessionId, eventId,
-		apiCallId: id('apiCallId'), providerCallId: id('providerCallId'), serviceRequestId: id('serviceRequestId'),
-		agentId: id('agentId'), model: id('model'), turnId: id('turnId'),
-		durationMs: measurement('durationMs'), timeToFirstTokenMs: measurement('timeToFirstTokenMs'), outputTtftMs: measurement('outputTtftMs'),
-		inputTokens: measurement('inputTokens'), outputTokens: measurement('outputTokens'), cacheReadTokens: measurement('cacheReadTokens'),
+		schemaVersion: 1,
+		sdkSessionId,
+		eventId,
+		apiCallId: id('apiCallId'),
+		providerCallId: id('providerCallId'),
+		serviceRequestId: id('serviceRequestId'),
+		agentId: id('agentId'),
+		model: id('model'),
+		turnId: id('turnId'),
+		durationMs: measurement('durationMs'),
+		timeToFirstTokenMs: measurement('timeToFirstTokenMs'),
+		outputTtftMs: measurement('outputTtftMs'),
+		inputTokens: measurement('inputTokens'),
+		outputTokens: measurement('outputTokens'),
+		cacheReadTokens: measurement('cacheReadTokens')
 	};
 }

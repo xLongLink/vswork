@@ -11,7 +11,6 @@ import { IColorInformation } from '../../../../common/languages.js';
 import { DefaultDocumentColorProvider } from '../../browser/defaultDocumentColorProvider.js';
 
 suite('DefaultDocumentColorProvider', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('Color presentations should not include alpha channel when alpha is 1', () => {

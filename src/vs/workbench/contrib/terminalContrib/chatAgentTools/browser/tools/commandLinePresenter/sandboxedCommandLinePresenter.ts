@@ -13,10 +13,7 @@ import type { ICommandLinePresenter, ICommandLinePresenterOptions, ICommandLineP
  * unchanged.
  */
 export class SandboxedCommandLinePresenter implements ICommandLinePresenter {
-	constructor(
-		@ITerminalSandboxService private readonly _sandboxService: ITerminalSandboxService,
-	) {
-	}
+	constructor(@ITerminalSandboxService private readonly _sandboxService: ITerminalSandboxService) {}
 
 	async present(options: ICommandLinePresenterOptions): Promise<ICommandLinePresenterResult | undefined> {
 		if (!(await this._sandboxService.isEnabled())) {

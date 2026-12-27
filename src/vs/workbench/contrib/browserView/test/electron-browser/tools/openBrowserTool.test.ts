@@ -27,11 +27,9 @@ import { Tunnel, TunnelModel } from '../../../../../services/remote/common/tunne
 function createRemoteExplorerService(localUri: string): IRemoteExplorerService {
 	return upcastPartial<IRemoteExplorerService>({
 		tunnelModel: upcastPartial<TunnelModel>({
-			forwarded: new Map([
-				['localhost:3000', upcastPartial<Tunnel>({ localUri: URI.parse(localUri) })],
-			]),
-			detected: new Map(),
-		}),
+			forwarded: new Map([['localhost:3000', upcastPartial<Tunnel>({ localUri: URI.parse(localUri) })]]),
+			detected: new Map()
+		})
 	});
 }
 import { IWorkbenchEnvironmentService } from '../../../../../services/environment/common/environmentService.js';
@@ -54,7 +52,7 @@ suite('OpenBrowserTool', () => {
 			upcastPartial<IChatService>({}),
 			configService,
 			upcastPartial<ILogService>({}),
-			upcastPartial<IWorkbenchEnvironmentService>({ isSessionsWindow: false }),
+			upcastPartial<IWorkbenchEnvironmentService>({ isSessionsWindow: false })
 		);
 
 		const urls = [
@@ -64,22 +62,30 @@ suite('OpenBrowserTool', () => {
 			'http://[::ffff:127.0.0.1]:3000/private',
 			'https://[2001:db8::1]/private',
 			'https://evil.com%2fx/',
-			'https://evil.com%5c/',
+			'https://evil.com%5c/'
 		];
-		const blocked = await Promise.all(urls.map(async url => {
-			try {
-				await tool.prepareToolInvocation({
-					parameters: { url },
-					toolCallId: 'test-tool-call',
-					chatSessionResource: undefined,
-				}, CancellationToken.None);
-				return false;
-			} catch {
-				return true;
-			}
-		}));
+		const blocked = await Promise.all(
+			urls.map(async url => {
+				try {
+					await tool.prepareToolInvocation(
+						{
+							parameters: { url },
+							toolCallId: 'test-tool-call',
+							chatSessionResource: undefined
+						},
+						CancellationToken.None
+					);
+					return false;
+				} catch {
+					return true;
+				}
+			})
+		);
 
-		assert.deepStrictEqual(blocked, urls.map(() => true));
+		assert.deepStrictEqual(
+			blocked,
+			urls.map(() => true)
+		);
 	});
 
 	test('creates agent-owned pages through the workbench before summarizing', async () => {
@@ -106,12 +112,12 @@ suite('OpenBrowserTool', () => {
 			}),
 			upcastPartial<IRemoteExplorerService>({}),
 			upcastPartial<AgentNetworkFilterService>({
-				isUriAllowed: () => true,
+				isUriAllowed: () => true
 			}),
 			upcastPartial<IChatService>({}),
 			new TestConfigurationService(),
 			upcastPartial<ILogService>({}),
-			upcastPartial<IWorkbenchEnvironmentService>({ isSessionsWindow: true }),
+			upcastPartial<IWorkbenchEnvironmentService>({ isSessionsWindow: true })
 		);
 
 		await tool.invoke(
@@ -120,7 +126,7 @@ suite('OpenBrowserTool', () => {
 				context: { sessionResource: URI.parse('chat:session') }
 			}),
 			async () => 0,
-			upcastPartial<ToolProgress>({ report: () => { } }),
+			upcastPartial<ToolProgress>({ report: () => {} }),
 			CancellationToken.None
 		);
 
@@ -148,17 +154,20 @@ suite('OpenBrowserTool', () => {
 				context: { sessionResource: URI.parse('chat:session'), sandboxNetworkRestrictions: restrictions }
 			}),
 			async () => 0,
-			upcastPartial<ToolProgress>({ report: () => { } }),
+			upcastPartial<ToolProgress>({ report: () => {} }),
 			CancellationToken.None
 		);
-		assert.deepStrictEqual({ createOptions, editorOpenOptions, summaryArguments }, {
-			...expected,
-			createOptions: {
-				...expected.createOptions,
-				initialAudiences: [{ type: 'agent', sessionId: 'chat:session' }],
-				sandboxNetworkRestrictions: restrictions,
-			},
-		});
+		assert.deepStrictEqual(
+			{ createOptions, editorOpenOptions, summaryArguments },
+			{
+				...expected,
+				createOptions: {
+					...expected.createOptions,
+					initialAudiences: [{ type: 'agent', sessionId: 'chat:session' }],
+					sandboxNetworkRestrictions: restrictions
+				}
+			}
+		);
 	});
 
 	test('blocks an external forwarded destination before opening a browser page', async () => {
@@ -172,11 +181,11 @@ suite('OpenBrowserTool', () => {
 			createBrowserView: async () => {
 				createCount++;
 				return upcastPartial<BrowserEditorInput>({ id: 'page-id' });
-			},
+			}
 		});
 		const tool = new OpenBrowserTool(
 			upcastPartial<IPlaywrightService>({
-				waitForPageAndGetSummary: async () => 'Page summary',
+				waitForPageAndGetSummary: async () => 'Page summary'
 			}),
 			upcastPartial<IEditorService>({}),
 			browserViewService,
@@ -185,32 +194,38 @@ suite('OpenBrowserTool', () => {
 			upcastPartial<IChatService>({}),
 			configService,
 			upcastPartial<ILogService>({}),
-			upcastPartial<IWorkbenchEnvironmentService>({ isSessionsWindow: true }),
+			upcastPartial<IWorkbenchEnvironmentService>({ isSessionsWindow: true })
 		);
 		const parameters = { url: 'http://localhost:3000/private', forceNew: true };
 
-		await tool.prepareToolInvocation({
-			parameters,
-			toolCallId: 'test-tool-call',
-			chatSessionResource: undefined,
-		}, CancellationToken.None);
+		await tool.prepareToolInvocation(
+			{
+				parameters,
+				toolCallId: 'test-tool-call',
+				chatSessionResource: undefined
+			},
+			CancellationToken.None
+		);
 		const result = await tool.invoke(
 			upcastPartial<IToolInvocation>({
 				parameters,
-				context: { sessionResource: URI.parse('chat:session') },
+				context: { sessionResource: URI.parse('chat:session') }
 			}),
 			async () => 0,
-			upcastPartial<ToolProgress>({ report: () => { } }),
-			CancellationToken.None,
+			upcastPartial<ToolProgress>({ report: () => {} }),
+			CancellationToken.None
 		);
 
-		assert.deepStrictEqual({
-			createCount,
-			error: result.toolResultError,
-		}, {
-			createCount: 0,
-			error: networkFilterService.formatError(URI.parse('https://blocked-tunnel.example/private')),
-		});
+		assert.deepStrictEqual(
+			{
+				createCount,
+				error: result.toolResultError
+			},
+			{
+				createCount: 0,
+				error: networkFilterService.formatError(URI.parse('https://blocked-tunnel.example/private'))
+			}
+		);
 	});
 
 	test('blocks reserved localhost subdomains before creating or reading browser pages', async () => {
@@ -226,7 +241,7 @@ suite('OpenBrowserTool', () => {
 				waitForPageAndGetSummary: async (_sessionId, _pageId, url) => {
 					summarizedUrls.push(url);
 					return 'Allowed page';
-				},
+				}
 			}),
 			upcastPartial<IEditorService>({}),
 			upcastPartial<IBrowserViewWorkbenchService>({
@@ -234,19 +249,19 @@ suite('OpenBrowserTool', () => {
 				createBrowserView: async options => {
 					openedUrls.push(options.initialUrl);
 					return upcastPartial<BrowserEditorInput>({ id: 'page-id' });
-				},
+				}
 			}),
 			upcastPartial<IRemoteExplorerService>({
 				tunnelModel: upcastPartial<TunnelModel>({
 					forwarded: new Map(),
-					detected: new Map(),
-				}),
+					detected: new Map()
+				})
 			}),
 			networkFilterService,
 			upcastPartial<IChatService>({}),
 			configService,
 			upcastPartial<ILogService>({}),
-			upcastPartial<IWorkbenchEnvironmentService>({ isSessionsWindow: true }),
+			upcastPartial<IWorkbenchEnvironmentService>({ isSessionsWindow: true })
 		);
 		const blockedUrls = [
 			'http://localhost:3000/',
@@ -255,7 +270,7 @@ suite('OpenBrowserTool', () => {
 			'http://127.0.0.1.localhost:3000/',
 			'http://localhost.localhost:3000/',
 			'http://EVIL.LOCALHOST:3000/',
-			'http://evil.LOCALHOST.:3000/',
+			'http://evil.LOCALHOST.:3000/'
 		];
 		const allowedUrl = 'https://example.com/';
 		const errors: IToolResult['toolResultError'][] = [];
@@ -263,27 +278,31 @@ suite('OpenBrowserTool', () => {
 			const result = await tool.invoke(
 				upcastPartial<IToolInvocation>({
 					parameters: { url, forceNew: true },
-					context: { sessionResource: URI.parse('agent-host-copilotcli:/test') },
+					context: { sessionResource: URI.parse('agent-host-copilotcli:/test') }
 				}),
 				async () => 0,
-				upcastPartial<ToolProgress>({ report: () => { } }),
-				CancellationToken.None,
+				upcastPartial<ToolProgress>({ report: () => {} }),
+				CancellationToken.None
 			);
 			errors.push(result.toolResultError);
 		}
 
-		assert.deepStrictEqual({ errors, openedUrls, summarizedUrls }, {
-			errors: [...blockedUrls.map(url => networkFilterService.formatError(URI.parse(url))), undefined],
-			openedUrls: [allowedUrl],
-			summarizedUrls: [allowedUrl],
-		});
+		assert.deepStrictEqual(
+			{ errors, openedUrls, summarizedUrls },
+			{
+				errors: [...blockedUrls.map(url => networkFilterService.formatError(URI.parse(url))), undefined],
+				openedUrls: [allowedUrl],
+				summarizedUrls: [allowedUrl]
+			}
+		);
 	});
 
 	test('waits for the Playwright page after sharing an existing tab', async () => {
 		let summaryArguments: readonly [string, string, string, number] | undefined;
 		const sharedModel = upcastPartial<IBrowserViewModel>({ id: 'shared-id', url: 'http://localhost:3000/' });
 		const editor = upcastPartial<BrowserEditorInput>({
-			resolve: async () => upcastPartial<IBrowserViewModel>({ sharingState: BrowserViewSharingState.Available, setSharedWithAgent: async () => sharedModel }),
+			resolve: async () =>
+				upcastPartial<IBrowserViewModel>({ sharingState: BrowserViewSharingState.Available, setSharedWithAgent: async () => sharedModel })
 		});
 		const tool = new OpenBrowserTool(
 			upcastPartial<IPlaywrightService>({
@@ -299,7 +318,7 @@ suite('OpenBrowserTool', () => {
 			upcastPartial<IChatService>({}),
 			new TestConfigurationService(),
 			upcastPartial<ILogService>({}),
-			upcastPartial<IWorkbenchEnvironmentService>({}),
+			upcastPartial<IWorkbenchEnvironmentService>({})
 		);
 
 		// eslint-disable-next-line local/code-no-bracket-notation-for-identifiers
@@ -310,12 +329,13 @@ suite('OpenBrowserTool', () => {
 
 	test('reuses only existing pages on the network a new page would use', async () => {
 		// The lookup only considers real browser editors, whose identity and state are getters.
-		const page = (id: string, network: IBrowserViewNetwork | undefined): BrowserEditorInput => Object.create(BrowserEditorInput.prototype, {
-			id: { value: id },
-			url: { value: 'http://localhost:3000/' },
-			title: { value: id },
-			model: { value: upcastPartial<IBrowserViewModel>({ network, sharingState: BrowserViewSharingState.Shared }) },
-		});
+		const page = (id: string, network: IBrowserViewNetwork | undefined): BrowserEditorInput =>
+			Object.create(BrowserEditorInput.prototype, {
+				id: { value: id },
+				url: { value: 'http://localhost:3000/' },
+				title: { value: id },
+				model: { value: upcastPartial<IBrowserViewModel>({ network, sharingState: BrowserViewSharingState.Shared }) }
+			});
 		const pages = [page('local-page', undefined), page('remote-page', { authority: 'remote' })];
 		const reused: Record<string, string[]> = {};
 		// A host that cannot proxy browsers puts new pages on the local network.
@@ -326,28 +346,31 @@ suite('OpenBrowserTool', () => {
 				upcastPartial<IBrowserViewWorkbenchService>({
 					resolveNetwork: () => ({ authority: 'remote' }),
 					getNetworkStatus: () => ({ label: 'remote', connected: true, proxySupported }),
-					getContextualBrowserViews: () => new Map(pages.map(p => [p.id, p])),
+					getContextualBrowserViews: () => new Map(pages.map(p => [p.id, p]))
 				}),
 				upcastPartial<IRemoteExplorerService>({}),
 				upcastPartial<AgentNetworkFilterService>({ isUriAllowed: () => true }),
 				upcastPartial<IChatService>({}),
 				new TestConfigurationService(),
 				upcastPartial<ILogService>({}),
-				upcastPartial<IWorkbenchEnvironmentService>({ isSessionsWindow: true }),
+				upcastPartial<IWorkbenchEnvironmentService>({ isSessionsWindow: true })
 			);
 
 			const result = await tool.invoke(
 				upcastPartial<IToolInvocation>({
 					parameters: { url: 'http://localhost:3000/' },
-					context: { sessionResource: URI.parse('chat:session') },
+					context: { sessionResource: URI.parse('chat:session') }
 				}),
 				async () => 0,
-				upcastPartial<ToolProgress>({ report: () => { } }),
-				CancellationToken.None,
+				upcastPartial<ToolProgress>({ report: () => {} }),
+				CancellationToken.None
 			);
 
-			const text = result.content.map(part => part.kind === 'text' ? part.value : '').join('');
-			reused[proxySupported ? 'supported' : 'unsupported'] = [...pages.map(p => p.id).filter(id => text.includes(`[${id}]`)), ...text.includes('user\'s local network') ? ['local network notice'] : []];
+			const text = result.content.map(part => (part.kind === 'text' ? part.value : '')).join('');
+			reused[proxySupported ? 'supported' : 'unsupported'] = [
+				...pages.map(p => p.id).filter(id => text.includes(`[${id}]`)),
+				...(text.includes(`user's local network`) ? ['local network notice'] : [])
+			];
 		}
 
 		// Reused local pages tell the model that `localhost` is the user's machine.
@@ -361,7 +384,7 @@ suite('OpenBrowserTool', () => {
 			url: { value: 'https://example.com/' },
 			title: { value: 'unshared-page' },
 			model: { value: model },
-			resolve: { value: async () => model },
+			resolve: { value: async () => model }
 		});
 		const sessionResource = URI.parse('chat:session');
 		const request = upcastPartial<IChatRequestModel>({ id: 'request' });
@@ -376,17 +399,19 @@ suite('OpenBrowserTool', () => {
 				createBrowserView: async () => {
 					result.created++;
 					return upcastPartial<BrowserEditorInput>({ id: 'new-page' });
-				},
+				}
 			}),
 			upcastPartial<IRemoteExplorerService>({}),
 			upcastPartial<AgentNetworkFilterService>({ isUriAllowed: () => true }),
 			upcastPartial<IChatService>({
 				getSession: () => upcastPartial<IChatModel>({ getRequests: () => [request] }),
-				appendProgress: () => { result.appended++; },
+				appendProgress: () => {
+					result.appended++;
+				}
 			}),
 			new TestConfigurationService(),
 			upcastPartial<ILogService>({}),
-			upcastPartial<IWorkbenchEnvironmentService>({ isSessionsWindow: true }),
+			upcastPartial<IWorkbenchEnvironmentService>({ isSessionsWindow: true })
 		);
 
 		await tool.invoke(
@@ -394,11 +419,11 @@ suite('OpenBrowserTool', () => {
 				parameters: { url: 'https://example.com/' },
 				context: { sessionResource },
 				chatRequestId: 'request',
-				subAgentInvocationId: 'subagent-call',
+				subAgentInvocationId: 'subagent-call'
 			}),
 			async () => 0,
-			upcastPartial<ToolProgress>({ report: () => { } }),
-			CancellationToken.None,
+			upcastPartial<ToolProgress>({ report: () => {} }),
+			CancellationToken.None
 		);
 
 		assert.deepStrictEqual(result, { appended: 0, created: 1 });
@@ -409,7 +434,7 @@ suite('OpenBrowserTool', () => {
 		let discoveryCount = 0;
 		const networkFilterService = upcastPartial<AgentNetworkFilterService>({
 			isUriAllowed: () => allowed,
-			formatError: uri => `Blocked ${uri.authority}`,
+			formatError: uri => `Blocked ${uri.authority}`
 		});
 		const browserViewService = upcastPartial<IBrowserViewWorkbenchService>({
 			resolveNetwork: () => ({ authority: 'remote' }),
@@ -417,7 +442,7 @@ suite('OpenBrowserTool', () => {
 			getContextualBrowserViews: () => {
 				discoveryCount++;
 				return new Map();
-			},
+			}
 		});
 		const tool = new OpenBrowserTool(
 			upcastPartial<IPlaywrightService>({}),
@@ -428,29 +453,35 @@ suite('OpenBrowserTool', () => {
 			upcastPartial<IChatService>({}),
 			new TestConfigurationService(),
 			upcastPartial<ILogService>({}),
-			upcastPartial<IWorkbenchEnvironmentService>({ isSessionsWindow: true }),
+			upcastPartial<IWorkbenchEnvironmentService>({ isSessionsWindow: true })
 		);
 		const parameters = { url: 'https://example.com/private' };
 
-		await tool.prepareToolInvocation({
-			parameters,
-			toolCallId: 'test-tool-call',
-			chatSessionResource: undefined,
-		}, CancellationToken.None);
+		await tool.prepareToolInvocation(
+			{
+				parameters,
+				toolCallId: 'test-tool-call',
+				chatSessionResource: undefined
+			},
+			CancellationToken.None
+		);
 		allowed = false;
 		const result = await tool.invoke(
 			upcastPartial<IToolInvocation>({ parameters }),
 			async () => 0,
-			upcastPartial<ToolProgress>({ report: () => { } }),
-			CancellationToken.None,
+			upcastPartial<ToolProgress>({ report: () => {} }),
+			CancellationToken.None
 		);
 
-		assert.deepStrictEqual({
-			discoveryCount,
-			error: result.toolResultError,
-		}, {
-			discoveryCount: 0,
-			error: 'Blocked example.com',
-		});
+		assert.deepStrictEqual(
+			{
+				discoveryCount,
+				error: result.toolResultError
+			},
+			{
+				discoveryCount: 0,
+				error: 'Blocked example.com'
+			}
+		);
 	});
 });

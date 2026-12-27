@@ -14,9 +14,9 @@ export const mobileConfigurationDefaults: IConfigurationDefaults = {
 		[NEW_SESSION_WELCOME_PHRASES_SETTING]: false,
 		// The prompt timeline rail is a 16px gutter handle that opens on hover;
 		// on a touch screen it is an unreachable target beside the transcript.
-		[PROMPT_TIMELINE_DISPLAY_SETTING]: 'off',
+		[PROMPT_TIMELINE_DISPLAY_SETTING]: 'off'
 	},
 	donotCache: true,
 	preventExperimentOverride: true,
-	source: 'mobileDefaults',
+	source: 'mobileDefaults'
 };

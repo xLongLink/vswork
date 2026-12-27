@@ -12,10 +12,9 @@ import { registerIcon } from '../../../../platform/theme/common/iconRegistry.js'
 import { ThemeIcon } from '../../../../base/common/themables.js';
 import { ISurveyDefinition } from './surveyQuestions.js';
 
-const surveyIcon = registerIcon('survey', Codicon.feedback, localize('surveyIcon', "Icon for the survey editor."));
+const surveyIcon = registerIcon('survey', Codicon.feedback, localize('surveyIcon', 'Icon for the survey editor.'));
 
 export class SurveyEditorInput extends EditorInput {
-
 	static readonly ID = 'workbench.input.survey';
 
 	private _source: string | undefined;
@@ -23,7 +22,7 @@ export class SurveyEditorInput extends EditorInput {
 	constructor(
 		readonly survey: ISurveyDefinition,
 		/** The feature or attribution category associated with this survey (e.g. 'completions', 'agents', 'churn'). */
-		source?: string,
+		source?: string
 	) {
 		super();
 		this._source = source;

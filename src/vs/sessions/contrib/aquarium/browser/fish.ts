@@ -16,13 +16,13 @@ import { VSCODE_LOGO_PATH } from './vscodeLogoPath.js';
 export const enum FishSpecies {
 	Stable = 'stable',
 	Insiders = 'insiders',
-	Exploration = 'exploration',
+	Exploration = 'exploration'
 }
 
 const SPECIES_COLOR: Record<FishSpecies, string> = {
 	[FishSpecies.Stable]: '#007ACC',
 	[FishSpecies.Insiders]: '#24bfa5',
-	[FishSpecies.Exploration]: '#E04F00',
+	[FishSpecies.Exploration]: '#E04F00'
 };
 
 /** Pick a random species, weighted Stable > Insiders > Exploration. */
@@ -63,7 +63,6 @@ export interface IFishOptions {
  * for the aquarium's RAF loop to update.
  */
 export class Fish {
-
 	readonly element: HTMLDivElement;
 	private readonly innerElement: HTMLDivElement;
 

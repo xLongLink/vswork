@@ -16,7 +16,6 @@ import { ISingleFolderWorkspaceIdentifier, IWorkspaceIdentifier } from '../../wo
 import { DEFAULT_AUX_WINDOW_SIZE, DEFAULT_EMPTY_WINDOW_SIZE, DEFAULT_WORKSPACE_WINDOW_SIZE, INativeWindowConfiguration } from '../common/window.js';
 
 export interface IBaseWindow extends IDisposable {
-
 	readonly onDidMaximize: Event<void>;
 	readonly onDidUnmaximize: Event<void>;
 	readonly onDidTriggerSystemContextMenu: Event<{ readonly x: number; readonly y: number }>;
@@ -50,7 +49,6 @@ export interface IBaseWindow extends IDisposable {
 }
 
 export interface ICodeWindow extends IBaseWindow {
-
 	readonly onWillLoad: Event<ILoadEvent>;
 	readonly onDidSignalReady: Event<void>;
 	readonly onDidDestroy: Event<void>;
@@ -107,7 +105,6 @@ export interface ICodeWindow extends IBaseWindow {
 }
 
 export const enum LoadReason {
-
 	/**
 	 * The window is loaded for the first time.
 	 */
@@ -125,7 +122,6 @@ export const enum LoadReason {
 }
 
 export const enum UnloadReason {
-
 	/**
 	 * The window is closed.
 	 */
@@ -175,7 +171,6 @@ export const defaultWindowState = function (mode = WindowMode.Normal, hasWorkspa
 };
 
 export const defaultAuxWindowState = function (): IWindowState {
-
 	// Auxiliary windows are being created from a `window.open` call
 	// that sets `windowFeatures` that encode the desired size and
 	// position of the new window (`top`, `left`).
@@ -186,8 +181,8 @@ export const defaultAuxWindowState = function (): IWindowState {
 	const width = DEFAULT_AUX_WINDOW_SIZE.width;
 	const height = DEFAULT_AUX_WINDOW_SIZE.height;
 	const workArea = electron.screen.getPrimaryDisplay().workArea;
-	const x = Math.max(workArea.x + (workArea.width / 2) - (width / 2), 0);
-	const y = Math.max(workArea.y + (workArea.height / 2) - (height / 2), 0);
+	const x = Math.max(workArea.x + workArea.width / 2 - width / 2, 0);
+	const y = Math.max(workArea.y + workArea.height / 2 - height / 2, 0);
 
 	return {
 		x,
@@ -211,7 +206,6 @@ export interface ILoadEvent {
 }
 
 export const enum WindowError {
-
 	/**
 	 * Maps to the `unresponsive` event on a `BrowserWindow`.
 	 */
@@ -230,5 +224,5 @@ export const enum WindowError {
 	/**
 	 * Maps to the `responsive` event on a `BrowserWindow`.
 	 */
-	RESPONSIVE = 4,
+	RESPONSIVE = 4
 }

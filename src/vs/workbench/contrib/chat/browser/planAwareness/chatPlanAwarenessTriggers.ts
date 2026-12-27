@@ -20,7 +20,17 @@ import { IViewsService } from '../../../../services/views/common/viewsService.js
 import { ISCMRepository, ISCMRepositoryNotice, ISCMService, ISCMViewService, VIEW_PANE_ID as SCM_VIEW_PANE_ID } from '../../../scm/common/scm.js';
 import { ITerminalInstance, ITerminalService } from '../../../terminal/browser/terminal.js';
 import { ChatModeKind } from '../../common/constants.js';
-import { getAgentLimitState, getPlanCreditsAvailableFact, getPlanFactMarkdown, IPlanSummary, ITerminalAgent, parseAgentCommandLine, parseTerminalAgents, PlanNudgeId, PlanNudgeSurface } from '../../common/planAwareness/chatPlanAwareness.js';
+import {
+	getAgentLimitState,
+	getPlanCreditsAvailableFact,
+	getPlanFactMarkdown,
+	IPlanSummary,
+	ITerminalAgent,
+	parseAgentCommandLine,
+	parseTerminalAgents,
+	PlanNudgeId,
+	PlanNudgeSurface
+} from '../../common/planAwareness/chatPlanAwareness.js';
 import { IChatPlanAwarenessService, PlanNudgeAction } from './chatPlanAwarenessService.js';
 import { ChatPlanMoments } from './chatPlanMoments.js';
 
@@ -35,7 +45,6 @@ const AGENT_OUTPUT_WINDOW = 4000;
  * them with a card or right where the user works.
  */
 export class ChatPlanAwarenessTriggers extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.chatPlanAwarenessTriggers';
 
 	private readonly moments: ChatPlanMoments;
@@ -53,7 +62,7 @@ export class ChatPlanAwarenessTriggers extends Disposable implements IWorkbenchC
 		@ISCMService private readonly scmService: ISCMService,
 		@ISCMViewService private readonly scmViewService: ISCMViewService,
 		@IProductService productService: IProductService,
-		@IViewsService private readonly viewsService: IViewsService,
+		@IViewsService private readonly viewsService: IViewsService
 	) {
 		super();
 
@@ -62,9 +71,13 @@ export class ChatPlanAwarenessTriggers extends Disposable implements IWorkbenchC
 		// Another AI agent running out of its usage limit in the terminal. The product configures the agents.
 		this.terminalAgents = parseTerminalAgents(productService.chatPlanAwarenessTerminalAgents);
 		if (this.terminalAgents.length) {
-			const commandExecuted = this._register(terminalService.createOnInstanceCapabilityEvent(TerminalCapability.CommandDetection, capability => capability.onCommandExecuted));
+			const commandExecuted = this._register(
+				terminalService.createOnInstanceCapabilityEvent(TerminalCapability.CommandDetection, capability => capability.onCommandExecuted)
+			);
 			this._register(commandExecuted.event(({ instance, data }) => this.onDidExecuteTerminalCommand(instance, data)));
-			const commandFinished = this._register(terminalService.createOnInstanceCapabilityEvent(TerminalCapability.CommandDetection, capability => capability.onCommandFinished));
+			const commandFinished = this._register(
+				terminalService.createOnInstanceCapabilityEvent(TerminalCapability.CommandDetection, capability => capability.onCommandFinished)
+			);
 			this._register(commandFinished.event(({ instance }) => this.agentTerminals.deleteAndDispose(instance)));
 			this._register(terminalService.onDidDisposeInstance(instance => this.agentTerminals.deleteAndDispose(instance)));
 		}
@@ -86,21 +99,24 @@ export class ChatPlanAwarenessTriggers extends Disposable implements IWorkbenchC
 		// Agent CLIs are interactive and report a usage limit while they keep running, so watch their output live
 		let output = '';
 		let approaching = false;
-		this.agentTerminals.set(instance, instance.onData(data => {
-			output = (output + removeAnsiEscapeCodes(data)).slice(-AGENT_OUTPUT_WINDOW);
-			const state = getAgentLimitState(output, agentCommand.agent);
-			if (state === 'reached' || (state === 'approaching' && !approaching)) {
-				this.planAwarenessService.logMomentTrigger(PlanNudgeId.AgentUsageLimit);
-			}
-			if (state === 'reached') {
-				this.agentTerminals.deleteAndDispose(instance);
-				this.planAwarenessService.showMoment(this.moments.agentUsageLimit(agentCommand.agent, agentCommand.prompt, true));
-			} else if (state === 'approaching' && !approaching) {
-				approaching = true;
-				output = '';
-				this.planAwarenessService.showMoment(this.moments.agentUsageLimit(agentCommand.agent, agentCommand.prompt, false));
-			}
-		}));
+		this.agentTerminals.set(
+			instance,
+			instance.onData(data => {
+				output = (output + removeAnsiEscapeCodes(data)).slice(-AGENT_OUTPUT_WINDOW);
+				const state = getAgentLimitState(output, agentCommand.agent);
+				if (state === 'reached' || (state === 'approaching' && !approaching)) {
+					this.planAwarenessService.logMomentTrigger(PlanNudgeId.AgentUsageLimit);
+				}
+				if (state === 'reached') {
+					this.agentTerminals.deleteAndDispose(instance);
+					this.planAwarenessService.showMoment(this.moments.agentUsageLimit(agentCommand.agent, agentCommand.prompt, true));
+				} else if (state === 'approaching' && !approaching) {
+					approaching = true;
+					output = '';
+					this.planAwarenessService.showMoment(this.moments.agentUsageLimit(agentCommand.agent, agentCommand.prompt, false));
+				}
+			})
+		);
 	}
 
 	/**
@@ -116,60 +132,78 @@ export class ChatPlanAwarenessTriggers extends Disposable implements IWorkbenchC
 			return plan && this.getReviewNotice(repository, plan);
 		});
 		const changesChanged = observableSignalFromEvent(this, repository.provider.onDidChangeResources);
-		const shownInView = observableFromEvent(this,
+		const shownInView = observableFromEvent(
+			this,
 			Event.any<unknown>(this.viewsService.onDidChangeViewVisibility, this.scmViewService.onDidChangeVisibleRepositories),
-			() => this.viewsService.isViewVisible(SCM_VIEW_PANE_ID) && this.scmViewService.visibleRepositories.includes(repository));
+			() => this.viewsService.isViewVisible(SCM_VIEW_PANE_ID) && this.scmViewService.visibleRepositories.includes(repository)
+		);
 		// Every experiment arm logs the trigger where the notice would show: the Source Control view shows the repository with changes
-		store.add(autorun(reader => {
-			changesChanged.read(reader);
-			if (this.planAwarenessService.targeted.read(reader) && shownInView.read(reader) && repository.provider.groups.some(group => group.resources.length > 0)) {
-				this.planAwarenessService.logMomentTrigger(PlanNudgeId.ReviewChanges);
-			}
-		}));
-		store.add(autorun(reader => {
-			changesChanged.read(reader);
-			const notice = reviewNotice.read(reader);
-			const hasChanges = repository.provider.groups.some(group => group.resources.length > 0);
-			// Once shown in this window, it stays until the user acts on it, here or in another window, even when it used up the
-			// last of the suggestions. Until then, it follows the limits: another suggestion may use up the last one before the
-			// user opens the view.
-			const show = !!notice && hasChanges && !this.reviewNoticeHidden.read(reader) && (this.reviewNoticeShown
-				? this.planAwarenessService.developerMode.read(reader).has(PlanNudgeId.ReviewChanges)
-				|| (!!this.planAwarenessService.summary.read(reader) && this.planAwarenessService.isTurnedOn(PlanNudgeId.ReviewChanges, reader) && !this.planAwarenessService.isDismissed(PlanNudgeId.ReviewChanges, reader))
-				: this.planAwarenessService.canShow(PlanNudgeId.ReviewChanges, PlanNudgeSurface.Hint, reader));
-			const next = show ? notice : undefined;
-			if (next !== shownNotice) {
-				shownNotice = next;
-				registration.value = next && this.scmViewService.setRepositoryNotice(repository, next);
-			}
-		}));
+		store.add(
+			autorun(reader => {
+				changesChanged.read(reader);
+				if (
+					this.planAwarenessService.targeted.read(reader) &&
+					shownInView.read(reader) &&
+					repository.provider.groups.some(group => group.resources.length > 0)
+				) {
+					this.planAwarenessService.logMomentTrigger(PlanNudgeId.ReviewChanges);
+				}
+			})
+		);
+		store.add(
+			autorun(reader => {
+				changesChanged.read(reader);
+				const notice = reviewNotice.read(reader);
+				const hasChanges = repository.provider.groups.some(group => group.resources.length > 0);
+				// Once shown in this window, it stays until the user acts on it, here or in another window, even when it used up the
+				// last of the suggestions. Until then, it follows the limits: another suggestion may use up the last one before the
+				// user opens the view.
+				const show =
+					!!notice &&
+					hasChanges &&
+					!this.reviewNoticeHidden.read(reader) &&
+					(this.reviewNoticeShown
+						? this.planAwarenessService.developerMode.read(reader).has(PlanNudgeId.ReviewChanges) ||
+							(!!this.planAwarenessService.summary.read(reader) &&
+								this.planAwarenessService.isTurnedOn(PlanNudgeId.ReviewChanges, reader) &&
+								!this.planAwarenessService.isDismissed(PlanNudgeId.ReviewChanges, reader))
+						: this.planAwarenessService.canShow(PlanNudgeId.ReviewChanges, PlanNudgeSurface.Hint, reader));
+				const next = show ? notice : undefined;
+				if (next !== shownNotice) {
+					shownNotice = next;
+					registration.value = next && this.scmViewService.setRepositoryNotice(repository, next);
+				}
+			})
+		);
 		this.repositoryListeners.set(repository, store);
 	}
 
 	private getReviewNotice(repository: ISCMRepository, plan: IPlanSummary): ISCMRepositoryNotice {
 		// Not appendText, which keeps the sentence on one line with non-breaking spaces
-		const message = new MarkdownString(`${escapeMarkdownSyntaxTokens(localize('planAwareness.review.hint', "Let Copilot review your changes and commit them when ready."))} ${getPlanFactMarkdown(getPlanCreditsAvailableFact(plan, language))}`);
+		const message = new MarkdownString(
+			`${escapeMarkdownSyntaxTokens(localize('planAwareness.review.hint', 'Let Copilot review your changes and commit them when ready.'))} ${getPlanFactMarkdown(getPlanCreditsAvailableFact(plan, language))}`
+		);
 		return {
 			id: 'chat.planAwareness.reviewChanges',
 			icon: Codicon.copilot,
 			message,
 			action: {
-				label: localize('planAwareness.review.action', "Review with Copilot"),
-				run: () => this.reviewChanges(repository),
+				label: localize('planAwareness.review.action', 'Review with Copilot'),
+				run: () => this.reviewChanges(repository)
 			},
 			dismiss: {
 				tooltip: localize('planAwareness.review.dismiss', "Don't Show Again"),
 				run: () => {
 					this.planAwarenessService.dismiss(PlanNudgeId.ReviewChanges, PlanNudgeSurface.Hint);
 					this.reviewNoticeHidden.set(true, undefined);
-				},
+				}
 			},
 			onDidRender: () => {
 				if (!this.reviewNoticeShown) {
 					this.reviewNoticeShown = true;
 					this.planAwarenessService.markShown(PlanNudgeId.ReviewChanges, PlanNudgeSurface.Hint);
 				}
-			},
+			}
 		};
 	}
 
@@ -184,18 +218,32 @@ export class ChatPlanAwarenessTriggers extends Disposable implements IWorkbenchC
 		let query: string;
 		if (rootPath) {
 			query = staged
-				? localize('planAwareness.review.stagedInRepository', "Review my staged changes in the repository at {0} for bugs, security issues and missing tests. If everything looks good, commit them in that repository with a concise message that describes the change. Otherwise, list the issues you found without committing.", rootPath)
-				: localize('planAwareness.review.uncommittedInRepository', "Review my uncommitted changes in the repository at {0} for bugs, security issues and missing tests. If everything looks good, commit them in that repository with a concise message that describes the change. Otherwise, list the issues you found without committing.", rootPath);
+				? localize(
+						'planAwareness.review.stagedInRepository',
+						'Review my staged changes in the repository at {0} for bugs, security issues and missing tests. If everything looks good, commit them in that repository with a concise message that describes the change. Otherwise, list the issues you found without committing.',
+						rootPath
+					)
+				: localize(
+						'planAwareness.review.uncommittedInRepository',
+						'Review my uncommitted changes in the repository at {0} for bugs, security issues and missing tests. If everything looks good, commit them in that repository with a concise message that describes the change. Otherwise, list the issues you found without committing.',
+						rootPath
+					);
 		} else {
 			query = staged
-				? localize('planAwareness.review.staged', "Review my staged changes for bugs, security issues and missing tests. If everything looks good, commit them with a concise message that describes the change. Otherwise, list the issues you found without committing.")
-				: localize('planAwareness.review.uncommitted', "Review my uncommitted changes for bugs, security issues and missing tests. If everything looks good, commit them with a concise message that describes the change. Otherwise, list the issues you found without committing.");
+				? localize(
+						'planAwareness.review.staged',
+						'Review my staged changes for bugs, security issues and missing tests. If everything looks good, commit them with a concise message that describes the change. Otherwise, list the issues you found without committing.'
+					)
+				: localize(
+						'planAwareness.review.uncommitted',
+						'Review my uncommitted changes for bugs, security issues and missing tests. If everything looks good, commit them with a concise message that describes the change. Otherwise, list the issues you found without committing.'
+					);
 		}
 		return this.planAwarenessService.openChat({
 			mode: ChatModeKind.Agent,
 			query,
 			isPartialQuery: false,
-			attachFiles: root ? [root] : undefined,
+			attachFiles: root ? [root] : undefined
 		});
 	}
 }

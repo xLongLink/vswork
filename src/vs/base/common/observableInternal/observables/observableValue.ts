@@ -20,7 +20,11 @@ import { DebugLocation } from '../debugLocation.js';
 
 export function observableValue<T, TChange = void>(name: string, initialValue: T): ISettableObservable<T, TChange>;
 export function observableValue<T, TChange = void>(owner: object, initialValue: T): ISettableObservable<T, TChange>;
-export function observableValue<T, TChange = void>(nameOrOwner: string | object, initialValue: T, debugLocation = DebugLocation.ofCaller()): ISettableObservable<T, TChange> {
+export function observableValue<T, TChange = void>(
+	nameOrOwner: string | object,
+	initialValue: T,
+	debugLocation = DebugLocation.ofCaller()
+): ISettableObservable<T, TChange> {
 	let debugNameData: DebugNameData;
 	if (typeof nameOrOwner === 'string') {
 		debugNameData = new DebugNameData(undefined, nameOrOwner, undefined);
@@ -30,9 +34,7 @@ export function observableValue<T, TChange = void>(nameOrOwner: string | object,
 	return new ObservableValue(debugNameData, initialValue, strictEquals, debugLocation);
 }
 
-export class ObservableValue<T, TChange = void>
-	extends BaseObservable<T, TChange>
-	implements ISettableObservable<T, TChange> {
+export class ObservableValue<T, TChange = void> extends BaseObservable<T, TChange> implements ISettableObservable<T, TChange> {
 	protected _value: T;
 
 	get debugName() {
@@ -61,7 +63,10 @@ export class ObservableValue<T, TChange = void>
 
 		let _tx: TransactionImpl | undefined;
 		if (!tx) {
-			tx = _tx = new TransactionImpl(() => { }, () => `Setting ${this.debugName}`);
+			tx = _tx = new TransactionImpl(
+				() => {},
+				() => `Setting ${this.debugName}`
+			);
 		}
 		try {
 			const oldValue = this._value;
@@ -89,7 +94,7 @@ export class ObservableValue<T, TChange = void>
 
 	public debugGetState() {
 		return {
-			value: this._value,
+			value: this._value
 		};
 	}
 
@@ -102,7 +107,11 @@ export class ObservableValue<T, TChange = void>
  * When a new value is set, the previous value is disposed.
  */
 
-export function disposableObservableValue<T extends IDisposable | undefined, TChange = void>(nameOrOwner: string | object, initialValue: T, debugLocation = DebugLocation.ofCaller()): ISettableObservable<T, TChange> & IDisposable {
+export function disposableObservableValue<T extends IDisposable | undefined, TChange = void>(
+	nameOrOwner: string | object,
+	initialValue: T,
+	debugLocation = DebugLocation.ofCaller()
+): ISettableObservable<T, TChange> & IDisposable {
 	let debugNameData: DebugNameData;
 	if (typeof nameOrOwner === 'string') {
 		debugNameData = new DebugNameData(undefined, nameOrOwner, undefined);

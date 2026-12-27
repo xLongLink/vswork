@@ -23,8 +23,7 @@ export interface GitHubCommitRef extends GitHubRepositoryRef {
 }
 
 export type GitHubHydratableResourceRef =
-	| { readonly kind: 'repository'; readonly ref: GitHubRepositoryRef }
-	| { readonly kind: 'issue'; readonly ref: GitHubIssueRef };
+	{ readonly kind: 'repository'; readonly ref: GitHubRepositoryRef } | { readonly kind: 'issue'; readonly ref: GitHubIssueRef };
 
 export interface GitHubRepository {
 	readonly nameWithOwner: string;

@@ -50,11 +50,11 @@ export class IndentGuide {
 		/**
 		 * If set, this indent guide is a horizontal guide (no vertical part).
 		 * It starts at visibleColumn and continues until endColumn.
-		*/
+		 */
 		public readonly horizontalLine: IndentGuideHorizontalLine | null,
 		/**
 		 * If set (!= -1), only show this guide for wrapped lines that don't contain this model column, but are after it.
-		*/
+		 */
 		public readonly forWrappedLinesAfterColumn: number | -1,
 		public readonly forWrappedLinesBeforeOrAtColumn: number | -1
 	) {
@@ -67,6 +67,6 @@ export class IndentGuide {
 export class IndentGuideHorizontalLine {
 	constructor(
 		public readonly top: boolean,
-		public readonly endColumn: number,
-	) { }
+		public readonly endColumn: number
+	) {}
 }

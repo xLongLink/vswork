@@ -17,7 +17,10 @@ import { SKILL_FILENAME } from '../../../../workbench/contrib/chat/common/prompt
 import { PromptFileParser } from '../../../../workbench/contrib/chat/common/promptSyntax/promptFileParser.js';
 import { PromptsType } from '../../../../workbench/contrib/chat/common/promptSyntax/promptTypes.js';
 import { IAgenticSkillsService } from '../../../../workbench/contrib/chat/common/promptSyntax/service/agenticSkillsService.js';
-import { readDisabledPromptFiles, storeDisabledPromptFiles } from '../../../../workbench/contrib/chat/common/promptSyntax/service/disabledPromptFilesStorage.js';
+import {
+	readDisabledPromptFiles,
+	storeDisabledPromptFiles
+} from '../../../../workbench/contrib/chat/common/promptSyntax/service/disabledPromptFilesStorage.js';
 import { IBuiltinPromptPath, PromptsStorage } from '../../../../workbench/contrib/chat/common/promptSyntax/service/promptsService.js';
 import { AGENT_SESSIONS_APPEARANCE_TOOLS_ENABLED_SETTING } from '../../../../workbench/contrib/sessions/common/chatConstants.js';
 import { CHAT_AUTOMATIONS_ENABLED_SETTING } from '../../../../workbench/contrib/chat/common/automations/automationsEnabled.js';
@@ -27,7 +30,12 @@ import { getChatWorkPresentationRenderer } from '../../../../workbench/contrib/c
 import { WorkPresentationSettingId } from '../../../../platform/agentHost/common/workPresentationConfiguration.js';
 import { ChatAIDisabledSettingId } from '../../../../platform/chat/common/chatSettings.js';
 import { RemoteAgentHostsEnabledSettingId } from '../../../../platform/agentHost/common/remoteAgentHostService.js';
-import { DevContainerAgentHostEnabledSettingId, DevContainerEnvironmentsEnabledSettingId, DevContainerHandoffEnabledSettingId, isDevContainerHandoffEnabled } from '../../../../workbench/contrib/sessions/common/devContainerAgentHostService.js';
+import {
+	DevContainerAgentHostEnabledSettingId,
+	DevContainerEnvironmentsEnabledSettingId,
+	DevContainerHandoffEnabledSettingId,
+	isDevContainerHandoffEnabled
+} from '../../../../workbench/contrib/sessions/common/devContainerAgentHostService.js';
 
 /** URI root for built-in skills bundled with the Agents app. */
 export const BUILTIN_SKILLS_URI = FileAccess.asFileUri('vs/sessions/skills');
@@ -52,7 +60,6 @@ interface IBuiltinSkill {
  * priority, so a user or workspace skill with the same folder name wins.
  */
 export class AgenticSkillsService extends Disposable implements IAgenticSkillsService {
-
 	declare readonly _serviceBrand: undefined;
 
 	private readonly _onDidChange = this._register(new Emitter<void>());
@@ -64,21 +71,26 @@ export class AgenticSkillsService extends Disposable implements IAgenticSkillsSe
 		@IFileService private readonly fileService: IFileService,
 		@IConfigurationService private readonly configurationService: IConfigurationService,
 		@IStorageService private readonly storageService: IStorageService,
-		@ILogService private readonly logService: ILogService,
+		@ILogService private readonly logService: ILogService
 	) {
 		super();
 		this.migrateLegacyDisabledSkills();
-		this._register(Event.filter(this.configurationService.onDidChangeConfiguration,
-			event => event.affectsConfiguration(AGENT_SESSIONS_APPEARANCE_TOOLS_ENABLED_SETTING)
-				|| event.affectsConfiguration(ChatConfiguration.HtmlPreviewEnabled)
-				|| event.affectsConfiguration(ChatConfiguration.NativeComponentsEnabled)
-				|| event.affectsConfiguration(WorkPresentationSettingId)
-				|| event.affectsConfiguration(CHAT_AUTOMATIONS_ENABLED_SETTING)
-				|| event.affectsConfiguration(DevContainerHandoffEnabledSettingId)
-				|| event.affectsConfiguration(DevContainerEnvironmentsEnabledSettingId)
-				|| event.affectsConfiguration(DevContainerAgentHostEnabledSettingId)
-				|| event.affectsConfiguration(RemoteAgentHostsEnabledSettingId)
-				|| event.affectsConfiguration(ChatAIDisabledSettingId))(() => this._onDidChange.fire()));
+		this._register(
+			Event.filter(
+				this.configurationService.onDidChangeConfiguration,
+				event =>
+					event.affectsConfiguration(AGENT_SESSIONS_APPEARANCE_TOOLS_ENABLED_SETTING) ||
+					event.affectsConfiguration(ChatConfiguration.HtmlPreviewEnabled) ||
+					event.affectsConfiguration(ChatConfiguration.NativeComponentsEnabled) ||
+					event.affectsConfiguration(WorkPresentationSettingId) ||
+					event.affectsConfiguration(CHAT_AUTOMATIONS_ENABLED_SETTING) ||
+					event.affectsConfiguration(DevContainerHandoffEnabledSettingId) ||
+					event.affectsConfiguration(DevContainerEnvironmentsEnabledSettingId) ||
+					event.affectsConfiguration(DevContainerAgentHostEnabledSettingId) ||
+					event.affectsConfiguration(RemoteAgentHostsEnabledSettingId) ||
+					event.affectsConfiguration(ChatAIDisabledSettingId)
+			)(() => this._onDidChange.fire())
+		);
 	}
 
 	isBuiltinSkill(uri: URI): boolean {
@@ -162,32 +174,41 @@ export class AgenticSkillsService extends Disposable implements IAgenticSkillsSe
 
 	async getSkills(): Promise<readonly IBuiltinPromptPath[]> {
 		const skills = await this.getBuiltinSkills();
-		return skills.filter(s => {
-			if (s.name === 'html-preview') {
-				return this.configurationService.getValue<boolean>(ChatConfiguration.HtmlPreviewEnabled) === true
-					&& !this.configurationService.getValue<boolean>(ChatAIDisabledSettingId);
-			}
-			if (s.name === 'vscode-ui') {
-				return !!getChatNativeComponentsRenderer(this.configurationService);
-			}
-			if (s.name === 'present-work') {
-				return !!getChatWorkPresentationRenderer(this.configurationService);
-			}
-			if (s.name === 'automate') {
-				return this.configurationService.getValue<boolean>(CHAT_AUTOMATIONS_ENABLED_SETTING) === true
-					&& !this.configurationService.getValue<boolean>(ChatAIDisabledSettingId);
-			}
-			if (s.name === 'dev-container-handoff') {
-				return isDevContainerHandoffEnabled(this.configurationService);
-			}
-			return s.name !== 'generate-chat-background' || this.configurationService.getValue<boolean>(AGENT_SESSIONS_APPEARANCE_TOOLS_ENABLED_SETTING) === true;
-		}).map(s => ({
-			uri: s.uri,
-			storage: PromptsStorage.builtIn,
-			type: PromptsType.skill,
-			name: s.name,
-			description: s.description,
-		}));
+		return skills
+			.filter(s => {
+				if (s.name === 'html-preview') {
+					return (
+						this.configurationService.getValue<boolean>(ChatConfiguration.HtmlPreviewEnabled) === true &&
+						!this.configurationService.getValue<boolean>(ChatAIDisabledSettingId)
+					);
+				}
+				if (s.name === 'vscode-ui') {
+					return !!getChatNativeComponentsRenderer(this.configurationService);
+				}
+				if (s.name === 'present-work') {
+					return !!getChatWorkPresentationRenderer(this.configurationService);
+				}
+				if (s.name === 'automate') {
+					return (
+						this.configurationService.getValue<boolean>(CHAT_AUTOMATIONS_ENABLED_SETTING) === true &&
+						!this.configurationService.getValue<boolean>(ChatAIDisabledSettingId)
+					);
+				}
+				if (s.name === 'dev-container-handoff') {
+					return isDevContainerHandoffEnabled(this.configurationService);
+				}
+				return (
+					s.name !== 'generate-chat-background' ||
+					this.configurationService.getValue<boolean>(AGENT_SESSIONS_APPEARANCE_TOOLS_ENABLED_SETTING) === true
+				);
+			})
+			.map(s => ({
+				uri: s.uri,
+				storage: PromptsStorage.builtIn,
+				type: PromptsType.skill,
+				name: s.name,
+				description: s.description
+			}));
 	}
 }
 

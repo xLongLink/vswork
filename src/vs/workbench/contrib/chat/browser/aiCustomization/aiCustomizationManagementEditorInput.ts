@@ -21,7 +21,6 @@ import { IAICustomizationWorkspaceService } from '../../common/aiCustomizationWo
  * This is a singleton-style input with no file resource.
  */
 export class AICustomizationManagementEditorInput extends EditorInput implements IModalEditorOptionsProvider {
-
 	static readonly ID: string = AI_CUSTOMIZATION_MANAGEMENT_EDITOR_INPUT_ID;
 
 	readonly resource = undefined;
@@ -57,10 +56,12 @@ export class AICustomizationManagementEditorInput extends EditorInput implements
 		transaction(() => {
 			this.sessionBinding.clear();
 			const binding = harnessService.bindSession(resource);
-			this.sessionBinding.value = toDisposable(() => transaction(() => {
-				binding.dispose();
-				workspaceService.setActiveSessionResource?.(undefined);
-			}));
+			this.sessionBinding.value = toDisposable(() =>
+				transaction(() => {
+					binding.dispose();
+					workspaceService.setActiveSessionResource?.(undefined);
+				})
+			);
 			workspaceService.setActiveSessionResource?.(resource);
 		});
 	}
@@ -74,19 +75,19 @@ export class AICustomizationManagementEditorInput extends EditorInput implements
 	}
 
 	override getName(): string {
-		return localize('aiCustomizationManagementEditorName', "Customizations");
+		return localize('aiCustomizationManagementEditorName', 'Customizations');
 	}
 
 	override getDescription(): string | undefined {
 		const labels = [this._harnessLabel, this._workspaceLabel, this._environmentLabel].filter(label => label !== undefined);
 		if (labels.length === 3) {
-			return localize('aiCustomizationManagementEditorDescriptionWithThreeTargets', "({0} · {1} · {2})", labels[0], labels[1], labels[2]);
+			return localize('aiCustomizationManagementEditorDescriptionWithThreeTargets', '({0} · {1} · {2})', labels[0], labels[1], labels[2]);
 		}
 		if (labels.length === 2) {
-			return localize('aiCustomizationManagementEditorDescriptionWithTwoTargets', "({0} · {1})", labels[0], labels[1]);
+			return localize('aiCustomizationManagementEditorDescriptionWithTwoTargets', '({0} · {1})', labels[0], labels[1]);
 		}
 		if (labels.length === 1) {
-			return localize('aiCustomizationManagementEditorDescriptionWithTarget', "({0})", labels[0]);
+			return localize('aiCustomizationManagementEditorDescriptionWithTarget', '({0})', labels[0]);
 		}
 		return undefined;
 	}
@@ -102,7 +103,7 @@ export class AICustomizationManagementEditorInput extends EditorInput implements
 	getModalEditorOptions(): IModalEditorOptions {
 		return {
 			compactHeader: true,
-			canMoveToEditorArea: false,
+			canMoveToEditorArea: false
 		};
 	}
 

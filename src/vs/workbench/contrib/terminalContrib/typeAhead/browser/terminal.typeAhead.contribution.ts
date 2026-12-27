@@ -36,16 +36,20 @@ class TerminalTypeAheadContribution extends DisposableStore implements ITerminal
 
 	xtermReady(xterm: IXtermTerminal & { raw: RawXtermTerminal }): void {
 		this._loadTypeAheadAddon(xterm.raw);
-		this.add(this._configurationService.onDidChangeConfiguration(e => {
-			if (e.affectsConfiguration(TerminalTypeAheadSettingId.LocalEchoEnabled)) {
-				this._loadTypeAheadAddon(xterm.raw);
-			}
-		}));
+		this.add(
+			this._configurationService.onDidChangeConfiguration(e => {
+				if (e.affectsConfiguration(TerminalTypeAheadSettingId.LocalEchoEnabled)) {
+					this._loadTypeAheadAddon(xterm.raw);
+				}
+			})
+		);
 
 		// Reset the addon when the terminal launches or relaunches
-		this.add(this._ctx.processManager.onProcessReady(() => {
-			this._addon?.reset();
-		}));
+		this.add(
+			this._ctx.processManager.onProcessReady(() => {
+				this._addon?.reset();
+			})
+		);
 	}
 
 	private _loadTypeAheadAddon(xterm: RawXtermTerminal): void {
@@ -54,7 +58,7 @@ class TerminalTypeAheadContribution extends DisposableStore implements ITerminal
 			logSettingExperimentTrigger(this._telemetryService, TerminalTypeAheadSettingId.LocalEchoEnabled);
 		}
 		const enabled = this._configurationService.getValue<ITerminalTypeAheadConfiguration>(TERMINAL_CONFIG_SECTION).localEchoEnabled;
-		if (enabled === 'off' || enabled === 'auto' && !isRemote) {
+		if (enabled === 'off' || (enabled === 'auto' && !isRemote)) {
 			this._addon?.dispose();
 			this._addon = undefined;
 			return;

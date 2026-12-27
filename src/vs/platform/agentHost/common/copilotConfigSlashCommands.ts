@@ -77,51 +77,68 @@ interface IConfigSlashCommand {
 	readonly options: readonly IConfigSlashOption[];
 }
 
-function setBypassDetail(): string { return localize('copilotConfigSlash.yolo', "Set permissions to bypass approvals"); }
-function setDefaultDetail(): string { return localize('copilotConfigSlash.default', "Set permissions back to default"); }
-function autopilotOnDetail(): string { return localize('copilotConfigSlash.autopilot.on', "Switch to autopilot mode"); }
-function exitAutopilotDetail(): string { return localize('copilotConfigSlash.exitAutopilot', "Switch to interactive mode"); }
-function autopilotPromptDetail(): string { return localize('copilotConfigSlash.autopilot.prompt', "Switch to autopilot mode with an objective"); }
-function planPromptDetail(): string { return localize('copilotConfigSlash.plan.prompt', "Create an implementation plan before coding"); }
-function autopilotArgumentHint(): string { return localize('copilotConfigSlash.autopilotHint', "objective"); }
-function promptArgumentHint(): string { return localize('copilotConfigSlash.promptHint', "Describe what you want to plan or research"); }
+function setBypassDetail(): string {
+	return localize('copilotConfigSlash.yolo', 'Set permissions to bypass approvals');
+}
+function setDefaultDetail(): string {
+	return localize('copilotConfigSlash.default', 'Set permissions back to default');
+}
+function autopilotOnDetail(): string {
+	return localize('copilotConfigSlash.autopilot.on', 'Switch to autopilot mode');
+}
+function exitAutopilotDetail(): string {
+	return localize('copilotConfigSlash.exitAutopilot', 'Switch to interactive mode');
+}
+function autopilotPromptDetail(): string {
+	return localize('copilotConfigSlash.autopilot.prompt', 'Switch to autopilot mode with an objective');
+}
+function planPromptDetail(): string {
+	return localize('copilotConfigSlash.plan.prompt', 'Create an implementation plan before coding');
+}
+function autopilotArgumentHint(): string {
+	return localize('copilotConfigSlash.autopilotHint', 'objective');
+}
+function promptArgumentHint(): string {
+	return localize('copilotConfigSlash.promptHint', 'Describe what you want to plan or research');
+}
 
 function getConfigSlashCommands(): readonly IConfigSlashCommand[] {
 	return [
 		{
-			command: 'yolo', sortText: 'z1_yolo',
+			command: 'yolo',
+			sortText: 'z1_yolo',
 			options: [
 				{ arg: 'on', detail: setBypassDetail(), config: { [SessionConfigKey.AutoApprove]: AUTO_APPROVE_BYPASS } },
 				{ arg: 'off', detail: setDefaultDetail(), config: { [SessionConfigKey.AutoApprove]: AUTO_APPROVE_DEFAULT } }
-			],
+			]
 		},
 		{
-			command: 'allow-all', sortText: 'z1_allow-all',
+			command: 'allow-all',
+			sortText: 'z1_allow-all',
 			options: [
 				{ arg: 'on', detail: setBypassDetail(), config: { [SessionConfigKey.AutoApprove]: AUTO_APPROVE_BYPASS } },
 				{ arg: 'off', detail: setDefaultDetail(), config: { [SessionConfigKey.AutoApprove]: AUTO_APPROVE_DEFAULT } }
-			],
+			]
 		},
 		{
-			command: 'autopilot', sortText: 'z1_autopilot',
+			command: 'autopilot',
+			sortText: 'z1_autopilot',
 			options: [
 				{ arg: 'on', detail: autopilotOnDetail(), config: { [SessionConfigKey.Mode]: MODE_AUTOPILOT } },
 				{ arg: 'off', detail: exitAutopilotDetail(), config: { [SessionConfigKey.Mode]: MODE_INTERACTIVE } },
-				{ detail: autopilotPromptDetail(), config: { [SessionConfigKey.Mode]: MODE_AUTOPILOT }, argumentHint: autopilotArgumentHint() },
-			],
+				{ detail: autopilotPromptDetail(), config: { [SessionConfigKey.Mode]: MODE_AUTOPILOT }, argumentHint: autopilotArgumentHint() }
+			]
 		},
 		{
-			command: 'plan', sortText: 'z1_plan',
-			options: [
-				{ detail: planPromptDetail(), config: { [SessionConfigKey.Mode]: MODE_PLAN }, argumentHint: promptArgumentHint() },
-			],
+			command: 'plan',
+			sortText: 'z1_plan',
+			options: [{ detail: planPromptDetail(), config: { [SessionConfigKey.Mode]: MODE_PLAN }, argumentHint: promptArgumentHint() }]
 		},
 		{
-			command: 'goal', sortText: 'z1_goal',
-			options: [
-				{ detail: planPromptDetail(), config: { [SessionConfigKey.Mode]: MODE_PLAN }, argumentHint: promptArgumentHint() },
-			],
-		},
+			command: 'goal',
+			sortText: 'z1_goal',
+			options: [{ detail: planPromptDetail(), config: { [SessionConfigKey.Mode]: MODE_PLAN }, argumentHint: promptArgumentHint() }]
+		}
 	];
 }
 
@@ -183,9 +200,10 @@ export function getCopilotConfigSlashCommandItems(typed: string, state?: ICopilo
 	const typedLower = typed.trim().toLowerCase();
 	const items: ICopilotConfigSlashCommandItem[] = [];
 	for (const command of getConfigSlashCommands()) {
-		if (typedLower
-			&& !command.command.toLowerCase().startsWith(typedLower)
-			&& (typedLower.length === 1 || matchesFuzzy2(typedLower, command.command) === null)
+		if (
+			typedLower &&
+			!command.command.toLowerCase().startsWith(typedLower) &&
+			(typedLower.length === 1 || matchesFuzzy2(typedLower, command.command) === null)
 		) {
 			continue;
 		}
@@ -198,9 +216,7 @@ export function getCopilotConfigSlashCommandItems(typed: string, state?: ICopilo
 			// comes from `label`).
 			const keep = option.argumentHint !== undefined;
 			const insertText = keep ? `/${command.command} ` : '';
-			const label = keep
-				? `/${command.command}`
-				: (option.arg ? `/${command.command} ${option.arg}` : `/${command.command}`);
+			const label = keep ? `/${command.command}` : option.arg ? `/${command.command} ${option.arg}` : `/${command.command}`;
 			items.push({
 				insertText,
 				label,
@@ -208,7 +224,7 @@ export function getCopilotConfigSlashCommandItems(typed: string, state?: ICopilo
 				description: option.detail,
 				...(option.argumentHint !== undefined ? { argumentHint: option.argumentHint } : {}),
 				applyConfig: option.config,
-				sortText: option.arg ? `${command.sortText}_${option.arg}` : command.sortText,
+				sortText: option.arg ? `${command.sortText}_${option.arg}` : command.sortText
 			});
 		}
 	}

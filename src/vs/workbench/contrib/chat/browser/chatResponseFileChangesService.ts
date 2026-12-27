@@ -87,7 +87,11 @@ export interface IChatResponseFileChangesService {
 	 * projects the request's changes. When omitted, consumers aggregate
 	 * {@link getChangesForRequest}.
 	 */
-	getChangeStatsForRequest?(sessionResource: URI, requestId: string, context: IChatResponseFileChangesOpenContext): IObservable<IChatResponseFileChangesStats> | undefined;
+	getChangeStatsForRequest?(
+		sessionResource: URI,
+		requestId: string,
+		context: IChatResponseFileChangesOpenContext
+	): IObservable<IChatResponseFileChangesStats> | undefined;
 
 	/** Opens response changes. `requestId` may be omitted for invocations not tied to a rendered response; `context.isLastTurn` controls last-turn routing. */
 	openChangesForRequest(sessionResource: URI, requestId: string | undefined, context: IChatResponseFileChangesOpenContext): void;
@@ -120,7 +124,11 @@ export abstract class AbstractChatResponseFileChangesService extends Disposable 
 		return provider?.getFileEditsForRequest?.(sessionResource, requestId);
 	}
 
-	getChangeStatsForRequest(_sessionResource: URI, _requestId: string, _context: IChatResponseFileChangesOpenContext): IObservable<IChatResponseFileChangesStats> | undefined {
+	getChangeStatsForRequest(
+		_sessionResource: URI,
+		_requestId: string,
+		_context: IChatResponseFileChangesOpenContext
+	): IObservable<IChatResponseFileChangesStats> | undefined {
 		return undefined;
 	}
 

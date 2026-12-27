@@ -56,6 +56,6 @@ export function toAttachedContextDynamicVariable(entry: IChatRequestVariableEntr
 		isDirectory: entry.kind === 'directory',
 		isAttachmentReference: true,
 		range,
-		data: undefined,
+		data: undefined
 	};
 }

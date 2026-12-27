@@ -22,9 +22,26 @@ import { IProductService } from '../../../../../platform/product/common/productS
 import { IRemoteAgentEnvironment } from '../../../../../platform/remote/common/remoteAgentEnvironment.js';
 import { SANDBOX_HELPER_CHANNEL_NAME, SandboxHelperChannelClient } from '../../../../../platform/sandbox/common/sandboxHelperIpc.js';
 import { ISandboxDependencyStatus, ISandboxHelperService } from '../../../../../platform/sandbox/common/sandboxHelperService.js';
-import { ITerminalSandboxEngineHost, ITerminalSandboxRuntimeInfo, TerminalSandboxEngine } from '../../../../../platform/sandbox/common/terminalSandboxEngine.js';
+import {
+	ITerminalSandboxEngineHost,
+	ITerminalSandboxRuntimeInfo,
+	TerminalSandboxEngine
+} from '../../../../../platform/sandbox/common/terminalSandboxEngine.js';
 import { readSandboxSetting, SANDBOX_SETTING_KEYS } from './sandboxSettingsReader.js';
-import { getSandboxTempDir, ITerminalSandboxService, TerminalSandboxPreCheckRemediation, type ISandboxDependencyInstallOptions, type ISandboxDependencyInstallResult, type ITerminalSandboxCommand, type ITerminalSandboxFileAccessCheckResult, type ITerminalSandboxPrecheckInputs, type ITerminalSandboxPrerequisiteCheckResult, type ITerminalSandboxResolvedNetworkDomains, type ITerminalSandboxWrapResult, type TerminalSandboxFileAccessPermission } from '../../../../../platform/sandbox/common/terminalSandboxService.js';
+import {
+	getSandboxTempDir,
+	ITerminalSandboxService,
+	TerminalSandboxPreCheckRemediation,
+	type ISandboxDependencyInstallOptions,
+	type ISandboxDependencyInstallResult,
+	type ITerminalSandboxCommand,
+	type ITerminalSandboxFileAccessCheckResult,
+	type ITerminalSandboxPrecheckInputs,
+	type ITerminalSandboxPrerequisiteCheckResult,
+	type ITerminalSandboxResolvedNetworkDomains,
+	type ITerminalSandboxWrapResult,
+	type TerminalSandboxFileAccessPermission
+} from '../../../../../platform/sandbox/common/terminalSandboxService.js';
 import { TerminalCapability } from '../../../../../platform/terminal/common/capabilities/capabilities.js';
 import { IWorkspaceContextService } from '../../../../../platform/workspace/common/workspace.js';
 import { getVSCodeSandboxReadRoots } from '../../../../../platform/agentHost/common/vscodeSandboxPaths.js';
@@ -35,8 +52,23 @@ import { IRemoteAgentService } from '../../../../services/remote/common/remoteAg
 import { ILifecycleService, WillShutdownJoinerOrder } from '../../../../services/lifecycle/common/lifecycle.js';
 import { getTerminalOutputDirectory } from './terminalOutput.js';
 
-export { ITerminalSandboxService, TerminalSandboxPrerequisiteCheck, TerminalSandboxPreCheckRemediation } from '../../../../../platform/sandbox/common/terminalSandboxService.js';
-export type { ISandboxDependencyInstallOptions, ISandboxDependencyInstallResult, ISandboxDependencyInstallTerminal, ITerminalSandboxCommand, ITerminalSandboxFileAccessCheckResult, ITerminalSandboxPrecheckInputs, ITerminalSandboxPrerequisiteCheckResult, ITerminalSandboxResolvedNetworkDomains, ITerminalSandboxWrapResult, TerminalSandboxFileAccessPermission } from '../../../../../platform/sandbox/common/terminalSandboxService.js';
+export {
+	ITerminalSandboxService,
+	TerminalSandboxPrerequisiteCheck,
+	TerminalSandboxPreCheckRemediation
+} from '../../../../../platform/sandbox/common/terminalSandboxService.js';
+export type {
+	ISandboxDependencyInstallOptions,
+	ISandboxDependencyInstallResult,
+	ISandboxDependencyInstallTerminal,
+	ITerminalSandboxCommand,
+	ITerminalSandboxFileAccessCheckResult,
+	ITerminalSandboxPrecheckInputs,
+	ITerminalSandboxPrerequisiteCheckResult,
+	ITerminalSandboxResolvedNetworkDomains,
+	ITerminalSandboxWrapResult,
+	TerminalSandboxFileAccessPermission
+} from '../../../../../platform/sandbox/common/terminalSandboxService.js';
 
 /**
  * Context passed to the password prompt during dependency installation.
@@ -71,7 +103,7 @@ export class TerminalSandboxService extends Disposable implements ITerminalSandb
 		@ILifecycleService lifecycleService: ILifecycleService,
 		@ISandboxHelperService private readonly _sandboxHelperService: ISandboxHelperService,
 		@IChatService private readonly _chatService: IChatService,
-		@IInstantiationService instantiationService: IInstantiationService,
+		@IInstantiationService instantiationService: IInstantiationService
 	) {
 		super();
 		this._remoteEnvDetailsPromise = this._remoteAgentService.getEnvironment();
@@ -89,22 +121,24 @@ export class TerminalSandboxService extends Disposable implements ITerminalSandb
 			onDidChangeRoots: this._onDidChangeRoots.event,
 			checkSandboxDependencies: () => this._resolveSandboxDependencyStatus(),
 			getSandboxSetting: <T>(settingId: string): T | undefined => this._readSandboxSetting<T>(settingId),
-			onDidChangeSandboxSettings: Event.map(onDidChangeSandboxSettings, () => undefined),
+			onDidChangeSandboxSettings: Event.map(onDidChangeSandboxSettings, () => undefined)
 		};
 		this._engine = this._register(instantiationService.createInstance(TerminalSandboxEngine, host));
 
 		this._register(this._workspaceContextService.onDidChangeWorkspaceFolders(() => this._onDidChangeRoots.fire()));
 
-		this._register(lifecycleService.onWillShutdown(e => {
-			if (!this._engine.getTempDir()) {
-				return;
-			}
-			e.join(this._engine.cleanupTempDir(), {
-				id: 'join.deleteFilesInSandboxTempDir',
-				label: localize('deleteFilesInSandboxTempDir', "Delete Files in Sandbox Temp Dir"),
-				order: WillShutdownJoinerOrder.Default
-			});
-		}));
+		this._register(
+			lifecycleService.onWillShutdown(e => {
+				if (!this._engine.getTempDir()) {
+					return;
+				}
+				e.join(this._engine.cleanupTempDir(), {
+					id: 'join.deleteFilesInSandboxTempDir',
+					label: localize('deleteFilesInSandboxTempDir', 'Delete Files in Sandbox Temp Dir'),
+					order: WillShutdownJoinerOrder.Default
+				});
+			})
+		);
 	}
 
 	// ---- ITerminalSandboxService forwarders ---------------------------------
@@ -121,15 +155,29 @@ export class TerminalSandboxService extends Disposable implements ITerminalSandb
 		return this._engine.getOS();
 	}
 
-	wrapCommand(command: string, requestUnsandboxedExecution?: boolean, shell?: string, cwd?: URI, commandDetails?: readonly ITerminalSandboxCommand[], requestAllowNetwork?: boolean): Promise<ITerminalSandboxWrapResult> {
+	wrapCommand(
+		command: string,
+		requestUnsandboxedExecution?: boolean,
+		shell?: string,
+		cwd?: URI,
+		commandDetails?: readonly ITerminalSandboxCommand[],
+		requestAllowNetwork?: boolean
+	): Promise<ITerminalSandboxWrapResult> {
 		return this._engine.wrapCommand(command, requestUnsandboxedExecution, shell, cwd, commandDetails, requestAllowNetwork);
 	}
 
-	checkFileAccess(permission: TerminalSandboxFileAccessPermission, paths: readonly string[], precheckInputs?: ITerminalSandboxPrecheckInputs): Promise<ITerminalSandboxFileAccessCheckResult> {
+	checkFileAccess(
+		permission: TerminalSandboxFileAccessPermission,
+		paths: readonly string[],
+		precheckInputs?: ITerminalSandboxPrecheckInputs
+	): Promise<ITerminalSandboxFileAccessCheckResult> {
 		return this._engine.checkFileAccess(permission, paths, precheckInputs);
 	}
 
-	checkForSandboxingPrereqs(forceRefresh: boolean = false, precheckInputs?: ITerminalSandboxPrecheckInputs): Promise<ITerminalSandboxPrerequisiteCheckResult> {
+	checkForSandboxingPrereqs(
+		forceRefresh: boolean = false,
+		precheckInputs?: ITerminalSandboxPrecheckInputs
+	): Promise<ITerminalSandboxPrerequisiteCheckResult> {
 		return this._engine.checkForSandboxingPrereqs(forceRefresh, precheckInputs);
 	}
 
@@ -175,7 +223,12 @@ export class TerminalSandboxService extends Disposable implements ITerminalSandb
 		const remoteEnv = await this._resolveRemoteEnv();
 		if (remoteEnv) {
 			// Remote workbench: server resolves a real `node` binary, no env prefix needed.
-			return { appRoot: remoteEnv.os === OperatingSystem.Windows ? this._toWindowsPath(remoteEnv.appRoot) : remoteEnv.appRoot.path, execPath: remoteEnv.execPath, runAsNode: false, nativeModulesDir: 'node_modules' };
+			return {
+				appRoot: remoteEnv.os === OperatingSystem.Windows ? this._toWindowsPath(remoteEnv.appRoot) : remoteEnv.appRoot.path,
+				execPath: remoteEnv.execPath,
+				runAsNode: false,
+				nativeModulesDir: 'node_modules'
+			};
 		}
 		// Local workbench: app root is local and exec path points at the Electron binary,
 		// so the engine must prefix `ELECTRON_RUN_AS_NODE=1` when invoking it.
@@ -242,7 +295,12 @@ export class TerminalSandboxService extends Disposable implements ITerminalSandb
 
 	// ---- workbench-only flows -----------------------------------------------
 
-	async installMissingSandboxDependencies(missingDependencies: string[], sessionResource: URI | undefined, token: CancellationToken, options: ISandboxDependencyInstallOptions): Promise<ISandboxDependencyInstallResult> {
+	async installMissingSandboxDependencies(
+		missingDependencies: string[],
+		sessionResource: URI | undefined,
+		token: CancellationToken,
+		options: ISandboxDependencyInstallOptions
+	): Promise<ISandboxDependencyInstallResult> {
 		const status = await this._resolveSandboxDependencyStatus();
 		if (!status?.dependencyInstallCommand) {
 			return { exitCode: undefined };
@@ -251,7 +309,12 @@ export class TerminalSandboxService extends Disposable implements ITerminalSandb
 		return this._runSandboxPrerequisiteCommand(`${status.dependencyInstallCommand} ${depsList}`, sessionResource, token, options);
 	}
 
-	async runSandboxRemediation(remediation: TerminalSandboxPreCheckRemediation, sessionResource: URI | undefined, token: CancellationToken, options: ISandboxDependencyInstallOptions): Promise<ISandboxDependencyInstallResult> {
+	async runSandboxRemediation(
+		remediation: TerminalSandboxPreCheckRemediation,
+		sessionResource: URI | undefined,
+		token: CancellationToken,
+		options: ISandboxDependencyInstallOptions
+	): Promise<ISandboxDependencyInstallResult> {
 		let command: string;
 		switch (remediation) {
 			case TerminalSandboxPreCheckRemediation.DisableUnprivilagedusernamespaceRestriction:
@@ -263,7 +326,12 @@ export class TerminalSandboxService extends Disposable implements ITerminalSandb
 		return this._runSandboxPrerequisiteCommand(command, sessionResource, token, options);
 	}
 
-	async runSandboxCommand(argv: readonly string[], sessionResource: URI | undefined, token: CancellationToken, options: ISandboxDependencyInstallOptions): Promise<ISandboxDependencyInstallResult> {
+	async runSandboxCommand(
+		argv: readonly string[],
+		sessionResource: URI | undefined,
+		token: CancellationToken,
+		options: ISandboxDependencyInstallOptions
+	): Promise<ISandboxDependencyInstallResult> {
 		if (!argv.length) {
 			throw new Error('Sandbox command is empty');
 		}
@@ -271,7 +339,12 @@ export class TerminalSandboxService extends Disposable implements ITerminalSandb
 		return this._runSandboxPrerequisiteCommand(command, sessionResource, token, options);
 	}
 
-	private async _runSandboxPrerequisiteCommand(command: string, sessionResource: URI | undefined, token: CancellationToken, options: ISandboxDependencyInstallOptions): Promise<ISandboxDependencyInstallResult> {
+	private async _runSandboxPrerequisiteCommand(
+		command: string,
+		sessionResource: URI | undefined,
+		token: CancellationToken,
+		options: ISandboxDependencyInstallOptions
+	): Promise<ISandboxDependencyInstallResult> {
 		const instance = await options.createTerminal();
 
 		// Wait for the install command to finish so the chat can proceed automatically.
@@ -296,11 +369,13 @@ export class TerminalSandboxService extends Disposable implements ITerminalSandb
 			};
 
 			attachListener();
-			store.add(instance.capabilities.onDidAddCapability(e => {
-				if (e.id === TerminalCapability.CommandDetection) {
-					attachListener();
-				}
-			}));
+			store.add(
+				instance.capabilities.onDidAddCapability(e => {
+					if (e.id === TerminalCapability.CommandDetection) {
+						attachListener();
+					}
+				})
+			);
 			const onDidFinishCommand = options.onDidFinishCommand?.(instance);
 			if (onDidFinishCommand) {
 				store.add(onDidFinishCommand(exitCode => resolveOnce(exitCode)));
@@ -317,12 +392,16 @@ export class TerminalSandboxService extends Disposable implements ITerminalSandb
 			store.add({ dispose: () => safetyTimeout.cancel() });
 			safetyTimeout.then(() => resolveOnce(undefined));
 
-			const passwordPrompt = this._createMissingDependencyPasswordPrompt(sessionResource, {
-				focusTerminal: () => options.focusTerminal(instance),
-				onDidInputData: instance.onDidInputData,
-				onDisposed: instance.onDisposed,
-				didSendInstallCommand: () => installCommandSent,
-			}, token);
+			const passwordPrompt = this._createMissingDependencyPasswordPrompt(
+				sessionResource,
+				{
+					focusTerminal: () => options.focusTerminal(instance),
+					onDidInputData: instance.onDidInputData,
+					onDisposed: instance.onDisposed,
+					didSendInstallCommand: () => installCommandSent
+				},
+				token
+			);
 			store.add(passwordPrompt);
 		});
 
@@ -344,7 +423,11 @@ export class TerminalSandboxService extends Disposable implements ITerminalSandb
 	 * Shows a chat elicitation that keeps the "Install" flow grounded in chat while
 	 * the user focuses the terminal and types a sudo password.
 	 */
-	private _createMissingDependencyPasswordPrompt(sessionResource: URI | undefined, promptContext: ISandboxDependencyInstallTerminalContext, token: CancellationToken): DisposableStore {
+	private _createMissingDependencyPasswordPrompt(
+		sessionResource: URI | undefined,
+		promptContext: ISandboxDependencyInstallTerminalContext,
+		token: CancellationToken
+	): DisposableStore {
 		const chatModel = sessionResource && this._chatService.getSession(sessionResource);
 		if (!(chatModel instanceof ChatModel)) {
 			return new DisposableStore();
@@ -356,11 +439,13 @@ export class TerminalSandboxService extends Disposable implements ITerminalSandb
 		}
 
 		const part = new ChatElicitationRequestPart(
-			localize('runInTerminal.missingDeps.passwordPromptTitle', "The terminal is awaiting input."),
-			new MarkdownString(localize(
-				'runInTerminal.missingDeps.passwordPromptMessage',
-				"Applying sandbox prerequisites may prompt for your sudo password. Select Focus Terminal to type it in the terminal."
-			)),
+			localize('runInTerminal.missingDeps.passwordPromptTitle', 'The terminal is awaiting input.'),
+			new MarkdownString(
+				localize(
+					'runInTerminal.missingDeps.passwordPromptMessage',
+					'Applying sandbox prerequisites may prompt for your sudo password. Select Focus Terminal to type it in the terminal.'
+				)
+			),
 			'',
 			localize('runInTerminal.missingDeps.focusTerminal', 'Focus Terminal'),
 			undefined,
@@ -376,12 +461,13 @@ export class TerminalSandboxService extends Disposable implements ITerminalSandb
 		store.add({ dispose: () => part.hide() });
 		store.add(token.onCancellationRequested(disposePrompt));
 		store.add(promptContext.onDisposed(disposePrompt));
-		store.add(promptContext.onDidInputData(data => {
-			if (promptContext.didSendInstallCommand() && data.length > 0) {
-				disposePrompt();
-			}
-		}));
+		store.add(
+			promptContext.onDidInputData(data => {
+				if (promptContext.didSendInstallCommand() && data.length > 0) {
+					disposePrompt();
+				}
+			})
+		);
 		return store;
 	}
-
 }

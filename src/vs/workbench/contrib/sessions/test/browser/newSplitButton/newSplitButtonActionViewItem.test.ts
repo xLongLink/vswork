@@ -28,23 +28,59 @@ import { workbenchInstantiationService } from '../../../../../test/browser/workb
 import { INewSplitButtonOptions, NewSplitButtonActionViewItem } from '../../../browser/newSplitButton/newSplitButtonActionViewItem.js';
 
 suite('Sessions - New split button', () => {
-
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 	const cmdN = new USLayoutResolvedKeybinding([new KeyCodeChord(true, false, false, false, KeyCode.KeyN)], OS);
 	const PRIMARY_ID = 'newChat';
 
-	function render(primaryEnabled: boolean, keybindings: Record<string, ResolvedKeybinding> = {}, menuActions: IAction[] = [], menuId = MenuId.ChatNewMenu, buttonOptions?: INewSplitButtonOptions, primaryId = PRIMARY_ID) {
+	function render(
+		primaryEnabled: boolean,
+		keybindings: Record<string, ResolvedKeybinding> = {},
+		menuActions: IAction[] = [],
+		menuId = MenuId.ChatNewMenu,
+		buttonOptions?: INewSplitButtonOptions,
+		primaryId = PRIMARY_ID
+	) {
 		const commands: { id: string; args: unknown[] }[] = [];
-		const commandService = upcastPartial<ICommandService>({ executeCommand: async (id: string, ...args: unknown[]) => { commands.push({ id, args }); return undefined; } });
+		const commandService = upcastPartial<ICommandService>({
+			executeCommand: async (id: string, ...args: unknown[]) => {
+				commands.push({ id, args });
+				return undefined;
+			}
+		});
 		const instantiationService = workbenchInstantiationService(undefined, store);
 		instantiationService.stub(ICommandService, commandService);
 		const onDidUpdateKeybindings = store.add(new Emitter<void>());
-		instantiationService.stub(IKeybindingService, upcastPartial<IKeybindingService>({ lookupKeybinding: id => keybindings[id], onDidUpdateKeybindings: onDidUpdateKeybindings.event }));
+		instantiationService.stub(
+			IKeybindingService,
+			upcastPartial<IKeybindingService>({ lookupKeybinding: id => keybindings[id], onDidUpdateKeybindings: onDidUpdateKeybindings.event })
+		);
 		const errors: unknown[] = [];
-		instantiationService.stub(INotificationService, upcastPartial<INotificationService>({ error: error => { errors.push(error); } }));
+		instantiationService.stub(
+			INotificationService,
+			upcastPartial<INotificationService>({
+				error: error => {
+					errors.push(error);
+				}
+			})
+		);
 		const menus: IContextMenuDelegate[] = [];
-		instantiationService.stub(IContextMenuService, upcastPartial<IContextMenuService>({ showContextMenu: delegate => { menus.push(delegate as IContextMenuDelegate); } }));
-		const primaryAction = new MenuItemAction({ id: primaryId, title: 'New Chat', icon: undefined, precondition: primaryEnabled ? undefined : ContextKeyExpr.false() }, undefined, { shouldForwardArgs: true }, undefined, undefined, new MockContextKeyService(), commandService);
+		instantiationService.stub(
+			IContextMenuService,
+			upcastPartial<IContextMenuService>({
+				showContextMenu: delegate => {
+					menus.push(delegate as IContextMenuDelegate);
+				}
+			})
+		);
+		const primaryAction = new MenuItemAction(
+			{ id: primaryId, title: 'New Chat', icon: undefined, precondition: primaryEnabled ? undefined : ContextKeyExpr.false() },
+			undefined,
+			{ shouldForwardArgs: true },
+			undefined,
+			undefined,
+			new MockContextKeyService(),
+			commandService
+		);
 		const actions = [primaryAction, new Separator(), store.add(new Action('newChatWindow', 'New Chat Window')), ...menuActions];
 		const submenu = new SubmenuItemAction({ submenu: menuId, title: 'New Chat', isSplitButton: true }, undefined, actions);
 		const item = store.add(instantiationService.createInstance(NewSplitButtonActionViewItem, submenu, primaryAction, undefined, buttonOptions));
@@ -72,34 +108,43 @@ suite('Sessions - New split button', () => {
 		primary.click();
 		openMenu();
 
-		assert.deepStrictEqual({
-			isSplitButton: item instanceof ActionWithDropdownActionViewItem,
-			isNewMenu: item.action === submenu,
-			label: primary.firstChild?.textContent,
-			keybinding: shownKeybinding(),
-			filled: [primary.classList.contains('filled-label'), dropdown.classList.contains('filled-label')],
-			ariaLabel: primary.getAttribute('aria-label'),
-			disabled: primary.classList.contains('disabled'),
-			commands,
-			menus: menus.map(menu => ({ sameActions: menu.getActions().every((action, index) => action === actions[index]), context: menu.getActionsContext?.() })),
-		}, {
-			isSplitButton: true,
-			isNewMenu: true,
-			label: 'New',
-			keybinding: cmdN.getLabel(),
-			filled: [true, true],
-			ariaLabel: `New Chat (${cmdN.getAriaLabel()})`,
-			disabled: false,
-			commands: [{ id: PRIMARY_ID, args: ['titleContext'] }],
-			menus: [{ sameActions: true, context: 'titleContext' }],
-		});
+		assert.deepStrictEqual(
+			{
+				isSplitButton: item instanceof ActionWithDropdownActionViewItem,
+				isNewMenu: item.action === submenu,
+				label: primary.firstChild?.textContent,
+				keybinding: shownKeybinding(),
+				filled: [primary.classList.contains('filled-label'), dropdown.classList.contains('filled-label')],
+				ariaLabel: primary.getAttribute('aria-label'),
+				disabled: primary.classList.contains('disabled'),
+				commands,
+				menus: menus.map(menu => ({
+					sameActions: menu.getActions().every((action, index) => action === actions[index]),
+					context: menu.getActionsContext?.()
+				}))
+			},
+			{
+				isSplitButton: true,
+				isNewMenu: true,
+				label: 'New',
+				keybinding: cmdN.getLabel(),
+				filled: [true, true],
+				ariaLabel: `New Chat (${cmdN.getAriaLabel()})`,
+				disabled: false,
+				commands: [{ id: PRIMARY_ID, args: ['titleContext'] }],
+				menus: [{ sameActions: true, context: 'titleContext' }]
+			}
+		);
 	});
 
 	test('is disabled, with its ▾, when New Chat is', () => {
 		const { primary, openMenu, commands, menus } = render(false);
 		primary.click();
 		openMenu();
-		assert.deepStrictEqual({ disabled: primary.classList.contains('disabled'), ariaDisabled: primary.getAttribute('aria-disabled'), commands, menus: menus.length }, { disabled: true, ariaDisabled: 'true', commands: [], menus: 0 });
+		assert.deepStrictEqual(
+			{ disabled: primary.classList.contains('disabled'), ariaDisabled: primary.getAttribute('aria-disabled'), commands, menus: menus.length },
+			{ disabled: true, ariaDisabled: 'true', commands: [], menus: 0 }
+		);
 	});
 
 	test('shows the new keybinding of New Chat when it is rebound while shown, and none when it is unbound', () => {
@@ -109,26 +154,42 @@ suite('Sessions - New split button', () => {
 		updateKeybinding(PRIMARY_ID, cmdShiftN);
 		const rebound = shown();
 		updateKeybinding(PRIMARY_ID, undefined);
-		assert.deepStrictEqual([rebound, shown()], [
-			{ label: `New${cmdShiftN.getLabel()}`, keybinding: cmdShiftN.getLabel(), ariaLabel: `New Chat (${cmdShiftN.getAriaLabel()})` },
-			{ label: 'New', keybinding: null, ariaLabel: 'New Chat' },
-		]);
+		assert.deepStrictEqual(
+			[rebound, shown()],
+			[
+				{ label: `New${cmdShiftN.getLabel()}`, keybinding: cmdShiftN.getLabel(), ariaLabel: `New Chat (${cmdShiftN.getAriaLabel()})` },
+				{ label: 'New', keybinding: null, ariaLabel: 'New Chat' }
+			]
+		);
 	});
 
-	test('speaks the keybinding of New Chat in the label\'s aria-label, not the glyphs it shows', () => {
+	test(`speaks the keybinding of New Chat in the label's aria-label, not the glyphs it shows`, () => {
 		// The shown keybinding is rendered for the host OS, so the expectations come from a keybinding of the host OS: ⌘N on macOS, Ctrl+N elsewhere
 		const isMac = OS === OperatingSystem.Macintosh;
 		const primaryN = new USLayoutResolvedKeybinding([new KeyCodeChord(!isMac, false, false, isMac, KeyCode.KeyN)], OS);
 		const { primary, shownKeybinding } = render(true, { [PRIMARY_ID]: primaryN });
-		assert.deepStrictEqual({ keybinding: shownKeybinding(), ariaLabel: primary.getAttribute('aria-label') }, { keybinding: primaryN.getLabel(), ariaLabel: `New Chat (${isMac ? 'Command+N' : 'Control+N'})` });
+		assert.deepStrictEqual(
+			{ keybinding: shownKeybinding(), ariaLabel: primary.getAttribute('aria-label') },
+			{ keybinding: primaryN.getLabel(), ariaLabel: `New Chat (${isMac ? 'Command+N' : 'Control+N'})` }
+		);
 	});
 
 	test('runs the New menu with the context of the title and reports a failure once, even after the menu and the button are gone', async () => {
 		const failure = new DeferredPromise<void>();
 		const cancellation = new DeferredPromise<void>();
 		const contexts: unknown[] = [];
-		const failing = store.add(new Action('failing', 'Failing', undefined, true, context => { contexts.push(context); return failure.p; }));
-		const cancelled = store.add(new Action('cancelled', 'Cancelled', undefined, true, context => { contexts.push(context); return cancellation.p; }));
+		const failing = store.add(
+			new Action('failing', 'Failing', undefined, true, context => {
+				contexts.push(context);
+				return failure.p;
+			})
+		);
+		const cancelled = store.add(
+			new Action('cancelled', 'Cancelled', undefined, true, context => {
+				contexts.push(context);
+				return cancellation.p;
+			})
+		);
 		const { item, openMenu, menus, errors } = render(true, {}, [failing, cancelled]);
 		openMenu();
 		const menu = menus[0];
@@ -141,26 +202,39 @@ suite('Sessions - New split button', () => {
 		cancellation.error(new CancellationError());
 		await Promise.all([failed, cancelledRun]);
 
-		assert.deepStrictEqual({ contexts, errors: errors.map(error => (error as Error).message) }, { contexts: ['titleContext', 'titleContext'], errors: ['failed'] });
+		assert.deepStrictEqual(
+			{ contexts, errors: errors.map(error => (error as Error).message) },
+			{ contexts: ['titleContext', 'titleContext'], errors: ['failed'] }
+		);
 	});
 
 	test('runs any menu item action of any menu with any label, and shows the keybinding of its fallback action when the primary has none', () => {
-		const { primary, openMenu, actions, commands, menus, shownKeybinding } = render(true, { other: cmdN }, [], MenuId.ViewTitle, { label: 'Add', keybindingActionId: 'other' }, 'addThing');
+		const { primary, openMenu, actions, commands, menus, shownKeybinding } = render(
+			true,
+			{ other: cmdN },
+			[],
+			MenuId.ViewTitle,
+			{ label: 'Add', keybindingActionId: 'other' },
+			'addThing'
+		);
 		primary.click();
 		openMenu();
-		assert.deepStrictEqual({
-			label: primary.firstChild?.textContent,
-			keybinding: shownKeybinding(),
-			ariaLabel: primary.getAttribute('aria-label'),
-			commands: commands.map(command => command.id),
-			menus: menus.map(menu => menu.getActions().every((action, index) => action === actions[index])),
-		}, {
-			label: 'Add',
-			keybinding: cmdN.getLabel(),
-			ariaLabel: `New Chat (${cmdN.getAriaLabel()})`,
-			commands: ['addThing'],
-			menus: [true],
-		});
+		assert.deepStrictEqual(
+			{
+				label: primary.firstChild?.textContent,
+				keybinding: shownKeybinding(),
+				ariaLabel: primary.getAttribute('aria-label'),
+				commands: commands.map(command => command.id),
+				menus: menus.map(menu => menu.getActions().every((action, index) => action === actions[index]))
+			},
+			{
+				label: 'Add',
+				keybinding: cmdN.getLabel(),
+				ariaLabel: `New Chat (${cmdN.getAriaLabel()})`,
+				commands: ['addThing'],
+				menus: [true]
+			}
+		);
 	});
 
 	test('shows the keybindings of the menu actions in the ▾ menu only when asked to', () => {
@@ -171,12 +245,15 @@ suite('Sessions - New split button', () => {
 			openMenu();
 			return menus[0].getActions().map(action => menus[0].getKeyBinding?.(action)?.getLabel() ?? null);
 		};
-		assert.deepStrictEqual({
-			shown: menuKeybindings({ showMenuKeybindings: true }),
-			byDefault: menuKeybindings(undefined),
-		}, {
-			shown: [cmdN.getLabel(), null, null, cmdO.getLabel()],
-			byDefault: [null, null, null, null],
-		});
+		assert.deepStrictEqual(
+			{
+				shown: menuKeybindings({ showMenuKeybindings: true }),
+				byDefault: menuKeybindings(undefined)
+			},
+			{
+				shown: [cmdN.getLabel(), null, null, cmdO.getLabel()],
+				byDefault: [null, null, null, null]
+			}
+		);
 	});
 });

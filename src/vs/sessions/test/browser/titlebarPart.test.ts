@@ -21,7 +21,12 @@ import { ConfigurationTarget } from '../../../platform/configuration/common/conf
 import { TestConfigurationService } from '../../../platform/configuration/test/common/testConfigurationService.js';
 import { IEditorGroupsContainer } from '../../../workbench/services/editor/common/editorGroupsService.js';
 import { IWorkbenchLayoutService, LayoutSettings, ModernUIDensity, Parts } from '../../../workbench/services/layout/browser/layoutService.js';
-import { TestLayoutService, TestMenuService, TestWorkspacesService, workbenchInstantiationService } from '../../../workbench/test/browser/workbenchTestServices.js';
+import {
+	TestLayoutService,
+	TestMenuService,
+	TestWorkspacesService,
+	workbenchInstantiationService
+} from '../../../workbench/test/browser/workbenchTestServices.js';
 import { IWorkspacesService } from '../../../platform/workspaces/common/workspaces.js';
 import { IMenu, IMenuChangeEvent, IMenuService, MenuId, MenuItemAction } from '../../../platform/actions/common/actions.js';
 import { ICommandService } from '../../../platform/commands/common/commands.js';
@@ -65,7 +70,7 @@ suite('Sessions - Titlebar Part', () => {
 		const configuration = new TestConfigurationService({
 			window: { titleBarStyle: 'custom' },
 			[LayoutSettings.MODERN_UI_DENSITY]: density,
-			[LayoutSettings.MODERN_UI]: false,
+			[LayoutSettings.MODERN_UI]: false
 		});
 		store.add(configuration.onDidChangeConfigurationEmitter);
 		const instantiationService = workbenchInstantiationService({ configurationService: () => configuration }, store);
@@ -79,7 +84,10 @@ suite('Sessions - Titlebar Part', () => {
 			const { part } = createTitlebar(density);
 			return { minimum: part.minimumHeight, maximum: part.maximumHeight };
 		});
-		assert.deepStrictEqual(heights, [{ minimum: 44, maximum: 44 }, { minimum: 35, maximum: 35 }]);
+		assert.deepStrictEqual(heights, [
+			{ minimum: 44, maximum: 44 },
+			{ minimum: 35, maximum: 35 }
+		]);
 	});
 
 	test('updates grid constraints when density changes without a reload', async () => {
@@ -88,10 +96,14 @@ suite('Sessions - Titlebar Part', () => {
 			element: part.element,
 			minimumWidth: 0,
 			maximumWidth: Number.POSITIVE_INFINITY,
-			get minimumHeight() { return part.minimumHeight; },
-			get maximumHeight() { return part.maximumHeight; },
+			get minimumHeight() {
+				return part.minimumHeight;
+			},
+			get maximumHeight() {
+				return part.maximumHeight;
+			},
 			onDidChange: part.onDidChange,
-			layout: () => { },
+			layout: () => {}
 		};
 		const content: IView = {
 			element: $('div'),
@@ -100,7 +112,7 @@ suite('Sessions - Titlebar Part', () => {
 			minimumHeight: 0,
 			maximumHeight: Number.POSITIVE_INFINITY,
 			onDidChange: Event.None,
-			layout: () => { },
+			layout: () => {}
 		};
 		const grid = store.add(new Grid(titleView));
 		grid.addView(content, Sizing.Distribute, titleView, Direction.Down);
@@ -115,17 +127,20 @@ suite('Sessions - Titlebar Part', () => {
 				affectsConfiguration: key => key === LayoutSettings.MODERN_UI_DENSITY,
 				source: ConfigurationTarget.USER,
 				affectedKeys: new Set([LayoutSettings.MODERN_UI_DENSITY]),
-				change: { keys: [LayoutSettings.MODERN_UI_DENSITY], overrides: [] },
+				change: { keys: [LayoutSettings.MODERN_UI_DENSITY], overrides: [] }
 			});
 			if (density === ModernUIDensity.Compact) {
 				assert.deepStrictEqual(read(), { title: 35, content: 565 });
 			}
 		}
-		assert.deepStrictEqual({ initial, restored: read(), changes }, {
-			initial: { title: 44, content: 556 },
-			restored: { title: 44, content: 556 },
-			changes: [35, 44],
-		});
+		assert.deepStrictEqual(
+			{ initial, restored: read(), changes },
+			{
+				initial: { title: 44, content: 556 },
+				restored: { title: 44, content: 556 },
+				changes: [35, 44]
+			}
+		);
 	});
 
 	test('preserves title-bar counter-zoom behavior in both densities', () => {
@@ -138,21 +153,35 @@ suite('Sessions - Titlebar Part', () => {
 				return part.minimumHeight;
 			});
 		});
-		assert.deepStrictEqual(states, [[44, 55, 44], [35, 43.75, 35]]);
+		assert.deepStrictEqual(states, [
+			[44, 55, 44],
+			[35, 43.75, 35]
+		]);
 	});
 
 	test('updates auxiliary title bars and keeps top notifications below them', async () => {
 		const { configuration, instantiationService } = createTitlebar();
 		const container = append(mainWindow.document.body, $('.monaco-workbench.agent-sessions-workbench'));
 		store.add(toDisposable(() => container.remove()));
-		instantiationService.stub(IWorkbenchLayoutService, new class extends TestLayoutService {
-			override getContainer(): HTMLElement { return container; }
-		}());
+		instantiationService.stub(
+			IWorkbenchLayoutService,
+			new (class extends TestLayoutService {
+				override getContainer(): HTMLElement {
+					return container;
+				}
+			})()
+		);
 		const titleService = store.add(instantiationService.createInstance(TitleService));
-		const part = store.add(titleService.createAuxiliaryTitlebarPart(container, new class extends mock<IEditorGroupsContainer>() { }(), instantiationService));
+		const part = store.add(
+			titleService.createAuxiliaryTitlebarPart(container, new (class extends mock<IEditorGroupsContainer>() {})(), instantiationService)
+		);
 		const read = () => {
 			part.layout(800, part.height, 0, 0);
-			return { height: part.height, containerHeight: part.container.style.height, notificationTop: container.style.getPropertyValue('--modern-ui-notifications-block-start-inset') };
+			return {
+				height: part.height,
+				containerHeight: part.container.style.height,
+				notificationTop: container.style.getPropertyValue('--modern-ui-notifications-block-start-inset')
+			};
 		};
 		const initial = read();
 		await configuration.setUserConfiguration(LayoutSettings.MODERN_UI_DENSITY, ModernUIDensity.Compact);
@@ -160,49 +189,75 @@ suite('Sessions - Titlebar Part', () => {
 			affectsConfiguration: key => key === LayoutSettings.MODERN_UI_DENSITY,
 			source: ConfigurationTarget.USER,
 			affectedKeys: new Set([LayoutSettings.MODERN_UI_DENSITY]),
-			change: { keys: [LayoutSettings.MODERN_UI_DENSITY], overrides: [] },
+			change: { keys: [LayoutSettings.MODERN_UI_DENSITY], overrides: [] }
 		});
 
-		assert.deepStrictEqual({ initial, compact: read() }, {
-			initial: { height: 44, containerHeight: '44px', notificationTop: '49px' },
-			compact: { height: 35, containerHeight: '35px', notificationTop: '40px' },
-		});
+		assert.deepStrictEqual(
+			{ initial, compact: read() },
+			{
+				initial: { height: 44, containerHeight: '44px', notificationTop: '49px' },
+				compact: { height: 35, containerHeight: '35px', notificationTop: '40px' }
+			}
+		);
 	});
 
-	test('the last shown actions of a chat window\'s title bar keep its inset to the window\'s edge: its layout actions, or its session actions while the layout actions show in its Session Activity Bar; the main window\'s title bar marks none', () => {
+	test(`the last shown actions of a chat window's title bar keep its inset to the window's edge: its layout actions, or its session actions while the layout actions show in its Session Activity Bar; the main window's title bar marks none`, () => {
 		const { instantiationService } = createTitlebar();
 		const container = append(mainWindow.document.body, $('.monaco-workbench.agent-sessions-workbench.mac'));
 		store.add(toDisposable(() => container.remove()));
 		container.style.cssText = 'width: 800px; --vscode-agents-layout-floatingPanelGap: 4px; --vscode-spacing-size80: 8px; --vscode-spacing-size40: 4px;';
-		instantiationService.stub(IWorkbenchLayoutService, new class extends TestLayoutService {
-			override getContainer(): HTMLElement { return container; }
-		}());
+		instantiationService.stub(
+			IWorkbenchLayoutService,
+			new (class extends TestLayoutService {
+				override getContainer(): HTMLElement {
+					return container;
+				}
+			})()
+		);
 		const onDidChangeLayoutActions = store.add(new Emitter<IMenuChangeEvent>());
 		let layoutActionsInTitleBar = true;
 		const contextKeyService = instantiationService.get(IContextKeyService);
 		const commandService = instantiationService.get(ICommandService);
-		const actions = (...ids: string[]) => [['navigation', ids.map(id => new MenuItemAction({ id, title: id }, undefined, undefined, undefined, undefined, contextKeyService, commandService))]] as [string, MenuItemAction[]][];
-		instantiationService.stub(IMenuService, new class extends TestMenuService {
-			override createMenu(id: MenuId, menuContextKeyService: IContextKeyService): IMenu {
-				if (id === AgentsWindowMenus.TitleBarSessionMenu) {
-					return { onDidChange: Event.None, dispose: () => { }, getActions: () => actions('createPullRequest') };
+		const actions = (...ids: string[]) =>
+			[
+				[
+					'navigation',
+					ids.map(id => new MenuItemAction({ id, title: id }, undefined, undefined, undefined, undefined, contextKeyService, commandService))
+				]
+			] as [string, MenuItemAction[]][];
+		instantiationService.stub(
+			IMenuService,
+			new (class extends TestMenuService {
+				override createMenu(id: MenuId, menuContextKeyService: IContextKeyService): IMenu {
+					if (id === AgentsWindowMenus.TitleBarSessionMenu) {
+						return { onDidChange: Event.None, dispose: () => {}, getActions: () => actions('createPullRequest') };
+					}
+					if (id === AgentsWindowMenus.TitleBarWindowLayout) {
+						return {
+							onDidChange: onDidChangeLayoutActions.event,
+							dispose: () => {},
+							getActions: () => (layoutActionsInTitleBar ? actions('toggleEditor', 'configureLayout') : [])
+						};
+					}
+					return super.createMenu(id, menuContextKeyService);
 				}
-				if (id === AgentsWindowMenus.TitleBarWindowLayout) {
-					return { onDidChange: onDidChangeLayoutActions.event, dispose: () => { }, getActions: () => layoutActionsInTitleBar ? actions('toggleEditor', 'configureLayout') : [] };
-				}
-				return super.createMenu(id, menuContextKeyService);
-			}
-		}());
+			})()
+		);
 		const titleService = store.add(instantiationService.createInstance(TitleService));
-		const part = store.add(titleService.createAuxiliaryTitlebarPart(container, new class extends mock<IEditorGroupsContainer>() { }(), instantiationService));
+		const part = store.add(
+			titleService.createAuxiliaryTitlebarPart(container, new (class extends mock<IEditorGroupsContainer>() {})(), instantiationService)
+		);
 		const groups = {
 			session: part.element.querySelector<HTMLElement>('.titlebar-session-actions-container')!,
-			layout: part.element.querySelector<HTMLElement>('.titlebar-window-layout-container')!,
+			layout: part.element.querySelector<HTMLElement>('.titlebar-window-layout-container')!
 		};
 		const titleBarContainer = part.element.querySelector<HTMLElement>('.sessions-titlebar-container')!;
 		// The groups that show, their insets, and how far the last action that shows is from the end of the title bar: the
 		// window's edge, or the window controls after the actions, such as of a title bar in a browser.
-		const shownWindowControls = () => [...part.element.querySelectorAll<HTMLElement>('.titlebar-right > .window-controls-container')].find(element => element.getClientRects().length > 0);
+		const shownWindowControls = () =>
+			[...part.element.querySelectorAll<HTMLElement>('.titlebar-right > .window-controls-container')].find(
+				element => element.getClientRects().length > 0
+			);
 		const read = (state: { customWindowControls?: boolean; fullscreen?: boolean } = {}) => {
 			titleBarContainer.classList.toggle('custom-window-controls', !!state.customWindowControls);
 			container.classList.toggle('fullscreen', !!state.fullscreen);
@@ -210,16 +265,23 @@ suite('Sessions - Titlebar Part', () => {
 			const shown = Object.entries(groups).filter(([, element]) => element.offsetWidth > 0);
 			const lastItem = shown.at(-1)![1].querySelector('.action-item:last-child')!;
 			return {
-				last: Object.entries(groups).filter(([, element]) => element.classList.contains('titlebar-last-actions')).map(([name]) => name),
+				last: Object.entries(groups)
+					.filter(([, element]) => element.classList.contains('titlebar-last-actions'))
+					.map(([name]) => name),
 				insets: Object.fromEntries(shown.map(([name, element]) => [name, mainWindow.getComputedStyle(element).paddingRight])),
-				edge: (shownWindowControls()?.getBoundingClientRect().left ?? part.element.getBoundingClientRect().right) - lastItem.getBoundingClientRect().right,
+				edge:
+					(shownWindowControls()?.getBoundingClientRect().left ?? part.element.getBoundingClientRect().right) - lastItem.getBoundingClientRect().right
 			};
 		};
 		const setLayoutActionsInTitleBar = (inTitleBar: boolean) => {
 			layoutActionsInTitleBar = inTitleBar;
 			onDidChangeLayoutActions.fire({ menu: upcastPartial<IMenu>({}), isStructuralChange: true, isEnablementChange: false, isToggleChange: false });
 		};
-		const states = () => ({ default: read(), customWindowControls: read({ customWindowControls: true }), customWindowControlsFullscreen: read({ customWindowControls: true, fullscreen: true }) });
+		const states = () => ({
+			default: read(),
+			customWindowControls: read({ customWindowControls: true }),
+			customWindowControlsFullscreen: read({ customWindowControls: true, fullscreen: true })
+		});
 		const inTitleBar = states();
 		setLayoutActionsInTitleBar(false);
 		const inStrip = states();
@@ -228,13 +290,20 @@ suite('Sessions - Titlebar Part', () => {
 		const mainPart = store.add(instantiationService.createInstance(TitlebarPart, Parts.TITLEBAR_PART, mainWindow));
 		mainPart.create(append(container, $('.part.titlebar')));
 
-		const lastIs = (name: string, inset: number) => ({ last: [name], insets: name === 'layout' ? { session: '0px', layout: `${inset}px` } : { session: `${inset}px` }, edge: inset });
-		assert.deepStrictEqual({ inTitleBar, inStrip, backInTitleBar, mainMarked: mainPart.element.querySelectorAll('.titlebar-last-actions').length }, {
-			inTitleBar: { default: lastIs('layout', 8), customWindowControls: lastIs('layout', 8), customWindowControlsFullscreen: lastIs('layout', 8) },
-			inStrip: { default: lastIs('session', 8), customWindowControls: lastIs('session', 8), customWindowControlsFullscreen: lastIs('session', 8) },
-			backInTitleBar: lastIs('layout', 8),
-			mainMarked: 0,
+		const lastIs = (name: string, inset: number) => ({
+			last: [name],
+			insets: name === 'layout' ? { session: '0px', layout: `${inset}px` } : { session: `${inset}px` },
+			edge: inset
 		});
+		assert.deepStrictEqual(
+			{ inTitleBar, inStrip, backInTitleBar, mainMarked: mainPart.element.querySelectorAll('.titlebar-last-actions').length },
+			{
+				inTitleBar: { default: lastIs('layout', 8), customWindowControls: lastIs('layout', 8), customWindowControlsFullscreen: lastIs('layout', 8) },
+				inStrip: { default: lastIs('session', 8), customWindowControls: lastIs('session', 8), customWindowControlsFullscreen: lastIs('session', 8) },
+				backInTitleBar: lastIs('layout', 8),
+				mainMarked: 0
+			}
+		);
 	});
 
 	for (const platform of ['mac', 'windows', 'linux', 'web']) {
@@ -256,7 +325,7 @@ suite('Sessions - Titlebar Part', () => {
 				updateTitleBarToolBarOverflow.call(part);
 				return {
 					hasControls: right.classList.contains('has-window-controls'),
-					inset: mainWindow.getComputedStyle(toolbar).paddingRight,
+					inset: mainWindow.getComputedStyle(toolbar).paddingRight
 				};
 			};
 			const shown = read();
@@ -276,23 +345,27 @@ suite('Sessions - Titlebar Part', () => {
 			right.appendChild(controls);
 			const controlsOnRight = read();
 
-			assert.deepStrictEqual({ shown, hidden, emptyOverlay, restored, fullscreen, exitedFullscreen, controlsOnLeft, controlsOnRight }, {
-				shown: { hasControls: true, inset: '8px' },
-				hidden: { hasControls: false, inset: '4px' },
-				emptyOverlay: { hasControls: false, inset: '4px' },
-				restored: { hasControls: true, inset: '8px' },
-				fullscreen: { hasControls: false, inset: '4px' },
-				exitedFullscreen: { hasControls: true, inset: '8px' },
-				controlsOnLeft: { hasControls: false, inset: '4px' },
-				controlsOnRight: { hasControls: true, inset: '8px' },
-			});
+			assert.deepStrictEqual(
+				{ shown, hidden, emptyOverlay, restored, fullscreen, exitedFullscreen, controlsOnLeft, controlsOnRight },
+				{
+					shown: { hasControls: true, inset: '8px' },
+					hidden: { hasControls: false, inset: '4px' },
+					emptyOverlay: { hasControls: false, inset: '4px' },
+					restored: { hasControls: true, inset: '8px' },
+					fullscreen: { hasControls: false, inset: '4px' },
+					exitedFullscreen: { hasControls: true, inset: '8px' },
+					controlsOnLeft: { hasControls: false, inset: '4px' },
+					controlsOnRight: { hasControls: true, inset: '8px' }
+				}
+			);
 		});
 
 		for (const auxiliary of [false, true]) {
 			test(`optically centers ${platform} ${auxiliary ? 'auxiliary' : 'main'} title-bar contents in default density`, () => {
 				const root = append(mainWindow.document.body, $(`.monaco-workbench.agent-sessions-workbench.${platform}`));
 				store.add(toDisposable(() => root.remove()));
-				root.style.cssText = 'width: 800px; --vscode-spacing-size20: 2px; --vscode-spacing-size80: 8px; --vscode-spacing-size240: 24px; --vscode-commandCenter-border: transparent;';
+				root.style.cssText =
+					'width: 800px; --vscode-spacing-size20: 2px; --vscode-spacing-size80: 8px; --vscode-spacing-size240: 24px; --vscode-commandCenter-border: transparent;';
 				const grid = auxiliary ? root : append(root, $('.monaco-grid-view'));
 				const titlebar = append(grid, $('.part.titlebar'));
 				const content = append(titlebar, $('.titlebar-container.sessions-titlebar-container.has-center'));
@@ -334,10 +407,11 @@ suite('Sessions - Titlebar Part', () => {
 					});
 				});
 
-				const expected = (height: number, offset: number) => actions.map((_, index) => {
-					const gap = (height - (index === 2 || index >= 4 ? 24 : 22)) / 2;
-					return { top: gap + offset, bottom: gap - offset };
-				});
+				const expected = (height: number, offset: number) =>
+					actions.map((_, index) => {
+						const gap = (height - (index === 2 || index >= 4 ? 24 : 22)) / 2;
+						return { top: gap + offset, bottom: gap - offset };
+					});
 				const defaultDensity = expected(44, 1);
 				const compact = expected(35, 0);
 				const compactModernUI = expected(35, platform === 'mac' ? 1 : 0);
@@ -380,7 +454,7 @@ suite('Sessions - Titlebar Part', () => {
 						rightAction: rootBounds.right - rightAction.getBoundingClientRect().right,
 						rightActionWidth: rightAction.getBoundingClientRect().width,
 						rightActionHeight: rightAction.getBoundingClientRect().height,
-						windowControlsRight: windowControls ? rootBounds.right - windowControls.getBoundingClientRect().right : undefined,
+						windowControlsRight: windowControls ? rootBounds.right - windowControls.getBoundingClientRect().right : undefined
 					};
 				});
 
@@ -393,7 +467,7 @@ suite('Sessions - Titlebar Part', () => {
 					rightAction: outerInset + (windowControls ? 8 + 138 : 4),
 					rightActionWidth: 40,
 					rightActionHeight: 22,
-					windowControlsRight: windowControls ? outerInset : undefined,
+					windowControlsRight: windowControls ? outerInset : undefined
 				};
 				assert.deepStrictEqual(states, [expected, expected, expected]);
 			});
@@ -403,7 +477,8 @@ suite('Sessions - Titlebar Part', () => {
 	test('aligns right-hand controls across themes and density transitions without resizing shared workbench controls', () => {
 		const root = append(mainWindow.document.body, $('.monaco-workbench.agent-sessions-workbench'));
 		store.add(toDisposable(() => root.remove()));
-		root.style.cssText = 'width: 800px; --vscode-spacing-size20: 2px; --vscode-spacing-size40: 4px; --vscode-spacing-size80: 8px; --vscode-spacing-size240: 24px; --vscode-cornerRadius-small: 4px; --vscode-cornerRadius-medium: 6px; --vscode-codiconFontSize: 16px;';
+		root.style.cssText =
+			'width: 800px; --vscode-spacing-size20: 2px; --vscode-spacing-size40: 4px; --vscode-spacing-size80: 8px; --vscode-spacing-size240: 24px; --vscode-cornerRadius-small: 4px; --vscode-cornerRadius-medium: 6px; --vscode-codiconFontSize: 16px;';
 		const titlebar = append(root, $('.part.titlebar'));
 		const content = append(titlebar, $('.titlebar-container.sessions-titlebar-container'));
 		const right = append(content, $('.titlebar-right'));
@@ -413,7 +488,7 @@ suite('Sessions - Titlebar Part', () => {
 		const buttonBar = store.add(new ButtonBar(changes));
 		const primary = buttonBar.addButton({});
 		primary.label = 'Create PR';
-		const split = buttonBar.addButtonWithDropdown({ actions: [], contextMenuProvider: { showContextMenu: () => { } } });
+		const split = buttonBar.addButtonWithDropdown({ actions: [], contextMenuProvider: { showContextMenu: () => {} } });
 		split.label = 'Sync Changes';
 		const secondary = buttonBar.addButton({ secondary: true });
 		secondary.element.classList.add('monaco-text-button', 'codicon');
@@ -438,8 +513,10 @@ suite('Sessions - Titlebar Part', () => {
 					iconWidths: [secondary.element, remote, layout, account].map(element => element.getBoundingClientRect().width),
 					gap: mainWindow.getComputedStyle(actions).gap,
 					avatar: read(avatar),
-					splitCorners: [...split.element.querySelectorAll<HTMLElement>('.monaco-button')].map(element => mainWindow.getComputedStyle(element).borderRadius),
-					splitIconAlignment: mainWindow.getComputedStyle(split.element.querySelector<HTMLElement>('.monaco-dropdown-button')!).justifyContent,
+					splitCorners: [...split.element.querySelectorAll<HTMLElement>('.monaco-button')].map(
+						element => mainWindow.getComputedStyle(element).borderRadius
+					),
+					splitIconAlignment: mainWindow.getComputedStyle(split.element.querySelector<HTMLElement>('.monaco-dropdown-button')!).justifyContent
 				};
 			});
 			root.classList.remove(theme);
@@ -453,18 +530,21 @@ suite('Sessions - Titlebar Part', () => {
 		const sharedRemote = append(sharedActions, $('a.action-label.codicon.tunnel-host-toggle'));
 		sharedRemote.style.setProperty('--vscode-cornerRadius-small', '4px');
 
-		assert.deepStrictEqual({ states, shared: read(sharedAction), sharedRemoteHeight: sharedRemote.getBoundingClientRect().height }, {
-			states: Array.from({ length: 12 }, () => ({
-				controls: controls.map((_, index) => ({ height: 24, radius: index === 1 ? '0px' : '4px' })),
-				iconWidths: [24, 24, 24, 24],
-				gap: '4px',
-				avatar: { height: 18, radius: '50%' },
-				splitCorners: ['4px 0px 0px 4px', '0px 4px 4px 0px'],
-				splitIconAlignment: 'center',
-			})),
-			shared: { height: 22, radius: '6px' },
-			sharedRemoteHeight: 16,
-		});
+		assert.deepStrictEqual(
+			{ states, shared: read(sharedAction), sharedRemoteHeight: sharedRemote.getBoundingClientRect().height },
+			{
+				states: Array.from({ length: 12 }, () => ({
+					controls: controls.map((_, index) => ({ height: 24, radius: index === 1 ? '0px' : '4px' })),
+					iconWidths: [24, 24, 24, 24],
+					gap: '4px',
+					avatar: { height: 18, radius: '50%' },
+					splitCorners: ['4px 0px 0px 4px', '0px 4px 4px 0px'],
+					splitIconAlignment: 'center'
+				})),
+				shared: { height: 22, radius: '6px' },
+				sharedRemoteHeight: 16
+			}
+		);
 	});
 
 	test('keeps profile feedback immediate and badges stationary across motion settings', () => {
@@ -476,29 +556,38 @@ suite('Sessions - Titlebar Part', () => {
 			account,
 			append(account, $('.sessions-account-titlebar-widget-icon')),
 			append(account, $('.sessions-account-titlebar-widget-label')),
-			append(account, $('.sessions-account-titlebar-widget-badge')),
+			append(account, $('.sessions-account-titlebar-widget-badge'))
 		];
-		const states = [parent, root].flatMap(motionContainer => ['monaco-enable-motion', 'monaco-reduce-motion', 'monaco-enable-motion'].flatMap(motion => {
-			motionContainer.classList.add(motion);
-			const states = [false, true, false].map(menuVisible => {
-				account.classList.toggle('menu-visible', menuVisible);
-				if (menuVisible) {
-					account.focus();
-				} else {
-					account.blur();
-				}
-				return parts.map(element => {
-					const style = mainWindow.getComputedStyle(element);
-					return { transitionDuration: style.transitionDuration, animationName: style.animationName, transform: style.transform };
+		const states = [parent, root].flatMap(motionContainer =>
+			['monaco-enable-motion', 'monaco-reduce-motion', 'monaco-enable-motion'].flatMap(motion => {
+				motionContainer.classList.add(motion);
+				const states = [false, true, false].map(menuVisible => {
+					account.classList.toggle('menu-visible', menuVisible);
+					if (menuVisible) {
+						account.focus();
+					} else {
+						account.blur();
+					}
+					return parts.map(element => {
+						const style = mainWindow.getComputedStyle(element);
+						return { transitionDuration: style.transitionDuration, animationName: style.animationName, transform: style.transform };
+					});
 				});
-			});
-			motionContainer.classList.remove(motion);
-			return states;
-		}));
+				motionContainer.classList.remove(motion);
+				return states;
+			})
+		);
 
-		assert.deepStrictEqual(states, Array.from({ length: 18 }, () => parts.map(() => ({
-			transitionDuration: '0s', animationName: 'none', transform: 'none',
-		}))));
+		assert.deepStrictEqual(
+			states,
+			Array.from({ length: 18 }, () =>
+				parts.map(() => ({
+					transitionDuration: '0s',
+					animationName: 'none',
+					transform: 'none'
+				}))
+			)
+		);
 	});
 
 	for (const platform of ['windows', 'linux']) {
@@ -533,18 +622,23 @@ suite('Sessions - Titlebar Part', () => {
 								top: buttonBounds.top - bounds.top,
 								bottom: bounds.bottom - buttonBounds.bottom,
 								topHit: mainWindow.document.elementFromPoint(x, bounds.top + 0.5) === button,
-								bottomHit: mainWindow.document.elementFromPoint(x, bounds.bottom - 0.5) === button,
+								bottomHit: mainWindow.document.elementFromPoint(x, bounds.bottom - 0.5) === button
 							};
 						});
 					});
 				});
 
-				assert.deepStrictEqual(states, Array.from({ length: 9 }, () => buttons.map(() => ({
-					top: 0,
-					bottom: 0,
-					topHit: true,
-					bottomHit: true,
-				}))));
+				assert.deepStrictEqual(
+					states,
+					Array.from({ length: 9 }, () =>
+						buttons.map(() => ({
+							top: 0,
+							bottom: 0,
+							topHit: true,
+							bottomHit: true
+						}))
+					)
+				);
 			});
 		}
 	}
@@ -555,7 +649,7 @@ suite('Sessions - Titlebar Part', () => {
 		{ name: 'macOS browser', classes: ['mac', 'web'], controlsOnLeft: true, gap: 8 },
 		{ name: 'macOS without left controls', classes: ['mac'], controlsOnLeft: false, gap: 8 },
 		{ name: 'Windows', classes: ['windows'], controlsOnLeft: false, gap: 8 },
-		{ name: 'Linux', classes: ['linux'], controlsOnLeft: false, gap: 8 },
+		{ name: 'Linux', classes: ['linux'], controlsOnLeft: false, gap: 8 }
 	]) {
 		test(`uses the intended traffic-light to sidebar spacing on ${name}`, () => {
 			const root = append(mainWindow.document.body, $('.monaco-workbench.agent-sessions-workbench'));
@@ -577,16 +671,17 @@ suite('Sessions - Titlebar Part', () => {
 			const states = [false, true, false].map(compact => {
 				root.classList.toggle('modern-ui-compact', compact);
 				titlebar.style.height = `${compact ? 35 : 44}px`;
-				const start = controls && mainWindow.getComputedStyle(controls).display !== 'none'
-					? controls.getBoundingClientRect().right
-					: left.getBoundingClientRect().left;
+				const start =
+					controls && mainWindow.getComputedStyle(controls).display !== 'none'
+						? controls.getBoundingClientRect().right
+						: left.getBoundingClientRect().left;
 				const buttonBounds = button.getBoundingClientRect();
 				const centerBounds = center.getBoundingClientRect();
 				return {
 					gap: buttonBounds.left - start,
 					width: buttonBounds.width,
 					height: buttonBounds.height,
-					commandCenter: (centerBounds.left + centerBounds.right) / 2 - root.getBoundingClientRect().left,
+					commandCenter: (centerBounds.left + centerBounds.right) / 2 - root.getBoundingClientRect().left
 				};
 			});
 
@@ -605,7 +700,10 @@ suite('Sessions - Titlebar Part', () => {
 		const fullscreen = parent.classList.contains('titlebar-fullscreen');
 		setFullscreen(false, mainWindow);
 
-		assert.deepStrictEqual({ initial, fullscreen, restored: parent.classList.contains('titlebar-fullscreen') }, { initial: false, fullscreen: true, restored: false });
+		assert.deepStrictEqual(
+			{ initial, fullscreen, restored: parent.classList.contains('titlebar-fullscreen') },
+			{ initial: false, fullscreen: true, restored: false }
+		);
 	});
 
 	function createAuxiliaryTitlebar(options?: { createdBeforeInWindow?: boolean; hostFullscreen?: () => Promise<boolean | undefined> | boolean | undefined }) {
@@ -626,22 +724,26 @@ suite('Sessions - Titlebar Part', () => {
 			return options?.hostFullscreen?.();
 		};
 		// Created before it is in its window, as the title row of a chat view is, it moves there.
-		const parent = options?.createdBeforeInWindow ? mainWindow.document.createElement('div') : auxiliaryWindow.document.body.appendChild(auxiliaryWindow.document.createElement('div'));
+		const parent = options?.createdBeforeInWindow
+			? mainWindow.document.createElement('div')
+			: auxiliaryWindow.document.body.appendChild(auxiliaryWindow.document.createElement('div'));
 		(part as unknown as { createContentArea(parent: HTMLElement): HTMLElement }).createContentArea(parent);
 		if (options?.createdBeforeInWindow) {
 			auxiliaryWindow.document.body.appendChild(parent);
 			// As it is laid out in the window it moved to
 			(part as unknown as { trackFullscreenOfWindow(): void }).trackFullscreenOfWindow();
 		}
-		store.add(toDisposable(() => {
-			setFullscreen(false, mainWindow);
-			setFullscreen(false, auxiliaryWindow);
-		}));
+		store.add(
+			toDisposable(() => {
+				setFullscreen(false, mainWindow);
+				setFullscreen(false, auxiliaryWindow);
+			})
+		);
 		// Only native macOS reserves a spacer for the traffic lights.
 		const hasTrafficLightSpacer = isMacintosh && isNative;
 		const read = () => ({
 			fullscreenClass: parent.classList.contains('titlebar-fullscreen'),
-			spacer: hasTrafficLightSpacer ? parent.querySelector<HTMLElement>('.titlebar-left > .window-controls-container')!.style.display : 'absent',
+			spacer: hasTrafficLightSpacer ? parent.querySelector<HTMLElement>('.titlebar-left > .window-controls-container')!.style.display : 'absent'
 		});
 		return { auxiliaryWindow, part, read, hasTrafficLightSpacer, hostQueries };
 	}
@@ -658,7 +760,10 @@ suite('Sessions - Titlebar Part', () => {
 		setFullscreen(false, auxiliaryWindow);
 		const auxiliaryRestoredWhileMainFullscreen = read().fullscreenClass;
 
-		assert.deepStrictEqual({ mainFullscreen, auxiliaryFullscreen, auxiliaryRestoredWhileMainFullscreen }, { mainFullscreen: false, auxiliaryFullscreen: true, auxiliaryRestoredWhileMainFullscreen: false });
+		assert.deepStrictEqual(
+			{ mainFullscreen, auxiliaryFullscreen, auxiliaryRestoredWhileMainFullscreen },
+			{ mainFullscreen: false, auxiliaryFullscreen: true, auxiliaryRestoredWhileMainFullscreen: false }
+		);
 	});
 
 	test('a title bar created before it is in its window, such as the title row of a chat view, gives up the traffic-light inset while that window is fullscreen, and takes it back as it leaves fullscreen', () => {
@@ -668,11 +773,14 @@ suite('Sessions - Titlebar Part', () => {
 		const fullscreen = read();
 		setFullscreen(false, auxiliaryWindow);
 
-		assert.deepStrictEqual({ windowed, fullscreen, windowedAgain: read() }, {
-			windowed: { fullscreenClass: false, spacer: hasTrafficLightSpacer ? '' : 'absent' },
-			fullscreen: { fullscreenClass: true, spacer: hasTrafficLightSpacer ? 'none' : 'absent' },
-			windowedAgain: { fullscreenClass: false, spacer: hasTrafficLightSpacer ? '' : 'absent' },
-		});
+		assert.deepStrictEqual(
+			{ windowed, fullscreen, windowedAgain: read() },
+			{
+				windowed: { fullscreenClass: false, spacer: hasTrafficLightSpacer ? '' : 'absent' },
+				fullscreen: { fullscreenClass: true, spacer: hasTrafficLightSpacer ? 'none' : 'absent' },
+				windowedAgain: { fullscreenClass: false, spacer: hasTrafficLightSpacer ? '' : 'absent' }
+			}
+		);
 	});
 
 	test('gives up the traffic-light inset for an auxiliary window in full screen that does not cover its screen, such as below a camera notch or on an external display, and takes it back as it leaves full screen', () => {
@@ -681,54 +789,66 @@ suite('Sessions - Titlebar Part', () => {
 		const fullscreen = read();
 		setFullscreen(false, auxiliaryWindow);
 
-		assert.deepStrictEqual({ fullscreen, windowed: read() }, {
-			fullscreen: { fullscreenClass: true, spacer: hasTrafficLightSpacer ? 'none' : 'absent' },
-			windowed: { fullscreenClass: false, spacer: hasTrafficLightSpacer ? '' : 'absent' },
-		});
+		assert.deepStrictEqual(
+			{ fullscreen, windowed: read() },
+			{
+				fullscreen: { fullscreenClass: true, spacer: hasTrafficLightSpacer ? 'none' : 'absent' },
+				windowed: { fullscreenClass: false, spacer: hasTrafficLightSpacer ? '' : 'absent' }
+			}
+		);
 	});
 
-	test('a stale full-screen state of an auxiliary window is corrected by its host once the window is done resizing, and the title bar moving to the window asks its host', () => runWithFakedTimers({ useFakeTimers: true }, async () => {
-		let hostFullscreen: boolean | undefined = undefined;
-		const { auxiliaryWindow, read, hasTrafficLightSpacer, hostQueries } = createAuxiliaryTitlebar({ createdBeforeInWindow: true, hostFullscreen: () => hostFullscreen });
-		const askedOnMove = hostQueries.length;
-		// The browser also resizes the frame as it lays it out, at times no test controls; each such resize may ask the host
-		// once more.
-		let browserResizes = 0;
-		store.add(addDisposableListener(auxiliaryWindow, EventType.RESIZE, e => {
-			if (e.isTrusted) {
-				browserResizes++;
-			}
+	test('a stale full-screen state of an auxiliary window is corrected by its host once the window is done resizing, and the title bar moving to the window asks its host', () =>
+		runWithFakedTimers({ useFakeTimers: true }, async () => {
+			let hostFullscreen: boolean | undefined = undefined;
+			const { auxiliaryWindow, read, hasTrafficLightSpacer, hostQueries } = createAuxiliaryTitlebar({
+				createdBeforeInWindow: true,
+				hostFullscreen: () => hostFullscreen
+			});
+			const askedOnMove = hostQueries.length;
+			// The browser also resizes the frame as it lays it out, at times no test controls; each such resize may ask the host
+			// once more.
+			let browserResizes = 0;
+			store.add(
+				addDisposableListener(auxiliaryWindow, EventType.RESIZE, e => {
+					if (e.isTrusted) {
+						browserResizes++;
+					}
+				})
+			);
+			const resize = async () => {
+				const askedBefore = hostQueries.length;
+				const browserResizesBefore = browserResizes;
+				// Many resize events as the window animates: the host is asked once, after the last
+				for (let i = 0; i < 5; i++) {
+					auxiliaryWindow.dispatchEvent(new UIEvent('resize'));
+					await timeout(50);
+				}
+				await timeout(1000);
+				const asked = hostQueries.length - askedBefore;
+				// Not counting a query each of those resizes may have added
+				return asked - Math.min(Math.max(asked - 1, 0), browserResizes - browserResizesBefore);
+			};
+
+			// Told it is in full screen, which it left without being told
+			setFullscreen(true, auxiliaryWindow);
+			const stale = read();
+			hostFullscreen = false;
+			const corrected = { asked: await resize(), ...read() };
+			// And the other way
+			hostFullscreen = true;
+			const enteredUntold = { asked: await resize(), ...read() };
+
+			assert.deepStrictEqual(
+				{ askedOnMove, stale, corrected, enteredUntold },
+				{
+					askedOnMove: 1,
+					stale: { fullscreenClass: true, spacer: hasTrafficLightSpacer ? 'none' : 'absent' },
+					corrected: { fullscreenClass: false, spacer: hasTrafficLightSpacer ? '' : 'absent', asked: 1 },
+					enteredUntold: { fullscreenClass: true, spacer: hasTrafficLightSpacer ? 'none' : 'absent', asked: 1 }
+				}
+			);
 		}));
-		const resize = async () => {
-			const askedBefore = hostQueries.length;
-			const browserResizesBefore = browserResizes;
-			// Many resize events as the window animates: the host is asked once, after the last
-			for (let i = 0; i < 5; i++) {
-				auxiliaryWindow.dispatchEvent(new UIEvent('resize'));
-				await timeout(50);
-			}
-			await timeout(1000);
-			const asked = hostQueries.length - askedBefore;
-			// Not counting a query each of those resizes may have added
-			return asked - Math.min(Math.max(asked - 1, 0), browserResizes - browserResizesBefore);
-		};
-
-		// Told it is in full screen, which it left without being told
-		setFullscreen(true, auxiliaryWindow);
-		const stale = read();
-		hostFullscreen = false;
-		const corrected = { asked: await resize(), ...read() };
-		// And the other way
-		hostFullscreen = true;
-		const enteredUntold = { asked: await resize(), ...read() };
-
-		assert.deepStrictEqual({ askedOnMove, stale, corrected, enteredUntold }, {
-			askedOnMove: 1,
-			stale: { fullscreenClass: true, spacer: hasTrafficLightSpacer ? 'none' : 'absent' },
-			corrected: { fullscreenClass: false, spacer: hasTrafficLightSpacer ? '' : 'absent', asked: 1 },
-			enteredUntold: { fullscreenClass: true, spacer: hasTrafficLightSpacer ? 'none' : 'absent', asked: 1 },
-		});
-	}));
 
 	test('an answer of the host that comes after the title bar is disposed changes nothing', async () => {
 		const answer = new DeferredPromise<boolean | undefined>();
@@ -738,7 +858,10 @@ suite('Sessions - Titlebar Part', () => {
 		answer.complete(true);
 		await timeout(0);
 
-		assert.deepStrictEqual({ before, fullscreen: isFullscreen(auxiliaryWindow) }, { before: { fullscreenClass: false, spacer: before.spacer }, fullscreen: false });
+		assert.deepStrictEqual(
+			{ before, fullscreen: isFullscreen(auxiliaryWindow) },
+			{ before: { fullscreenClass: false, spacer: before.spacer }, fullscreen: false }
+		);
 	});
 
 	test('a title bar created before it is in its window, such as the title row of a chat view, looks active while the window it is in is the active window, not while the main window is', () => {
@@ -766,8 +889,14 @@ suite('Sessions - Titlebar Part', () => {
 	test('hides optional toolbar groups when a titlebar section overflows', () => {
 		let centerClientWidth = 100;
 		let rightClientWidth = 100;
-		const root = createMeasuredElement(() => 100, () => 100);
-		const left = createMeasuredElement(() => 20, () => 20);
+		const root = createMeasuredElement(
+			() => 100,
+			() => 100
+		);
+		const left = createMeasuredElement(
+			() => 20,
+			() => 20
+		);
 		const toolBars = [20, 20, 20, 20, 20, 20].map(() => mainWindow.document.createElement('div'));
 		toolBars[0].classList.add('titlebar-screen-reader-container');
 		const center = createMeasuredElement(
@@ -793,19 +922,27 @@ suite('Sessions - Titlebar Part', () => {
 		updateTitleBarToolBarOverflow.call(titlebarPart);
 		const expanded = toolBars.map(element => element.classList.contains('overflowing'));
 
-		assert.deepStrictEqual({ prioritized, expanded }, {
-			prioritized: [true, false, false, false, false, false],
-			expanded: [false, false, false, false, false, false],
-		});
+		assert.deepStrictEqual(
+			{ prioritized, expanded },
+			{
+				prioritized: [true, false, false, false, false, false],
+				expanded: [false, false, false, false, false, false]
+			}
+		);
 	});
 
 	class ApplicationMenuTitlebarPart extends TitlebarPart {
-		protected override get showsApplicationMenu(): boolean { return true; }
+		protected override get showsApplicationMenu(): boolean {
+			return true;
+		}
 	}
 
 	test('shows the application menu first in the left section of a title bar that shows it, while it is enabled, measures the title bar again as it adds or removes the menu, and logs its experiment trigger unless the user chose whether it shows', async () => {
 		const createTitlebarWithApplicationMenu = (shows: boolean, userValue: boolean | undefined) => {
-			const configuration = new TestConfigurationService({ window: { titleBarStyle: 'custom' }, ...(userValue === undefined ? {} : { [SESSIONS_SHOW_APPLICATION_MENU_SETTING]: userValue }) });
+			const configuration = new TestConfigurationService({
+				window: { titleBarStyle: 'custom' },
+				...(userValue === undefined ? {} : { [SESSIONS_SHOW_APPLICATION_MENU_SETTING]: userValue })
+			});
 			store.add(configuration.onDidChangeConfigurationEmitter);
 			const instantiationService = workbenchInstantiationService({ configurationService: () => configuration }, store);
 			stubMenubarServices(instantiationService);
@@ -822,15 +959,19 @@ suite('Sessions - Titlebar Part', () => {
 					affectsConfiguration: key => key === SESSIONS_SHOW_APPLICATION_MENU_SETTING,
 					source: ConfigurationTarget.USER,
 					affectedKeys: new Set([SESSIONS_SHOW_APPLICATION_MENU_SETTING]),
-					change: { keys: [SESSIONS_SHOW_APPLICATION_MENU_SETTING], overrides: [] },
+					change: { keys: [SESSIONS_SHOW_APPLICATION_MENU_SETTING], overrides: [] }
 				});
 				return overflowScheduler.isScheduled();
 			};
 			const read = () => {
 				const left = part.element.querySelector<HTMLElement>('.titlebar-left')!;
-				return [...left.children].filter(child => !child.classList.contains('window-controls-container')).map(child => child.classList.contains('menubar')
-					? `menu (${child.classList.contains('compact') ? 'compact' : 'full'}, ${child.querySelector('.menubar-menu-button')?.getAttribute('aria-label')})`
-					: [...child.classList].find(name => name !== 'has-no-actions')!);
+				return [...left.children]
+					.filter(child => !child.classList.contains('window-controls-container'))
+					.map(child =>
+						child.classList.contains('menubar')
+							? `menu (${child.classList.contains('compact') ? 'compact' : 'full'}, ${child.querySelector('.menubar-menu-button')?.getAttribute('aria-label')})`
+							: [...child.classList].find(name => name !== 'has-no-actions')!
+					);
 			};
 			return { setEnabled, read, triggers: telemetryService.triggers };
 		};
@@ -845,19 +986,34 @@ suite('Sessions - Titlebar Part', () => {
 		const notShown = createTitlebarWithApplicationMenu(false, undefined);
 
 		const menu = 'menu (compact, Application Menu)';
-		assert.deepStrictEqual({
-			byDefault: { shown, disabled, enabled, measuredAfterDisabling, measuredAfterEnabling, triggers: byDefault.triggers },
-			userDisabled: { shown: userDisabled.read(), triggers: userDisabled.triggers },
-			notShown: { shown: notShown.read(), triggers: notShown.triggers },
-		}, {
-			byDefault: { shown: [menu, 'left-toolbar-container'], disabled: ['left-toolbar-container'], enabled: [menu, 'left-toolbar-container'], measuredAfterDisabling: true, measuredAfterEnabling: true, triggers: [`config.${SESSIONS_SHOW_APPLICATION_MENU_SETTING}`] },
-			userDisabled: { shown: ['left-toolbar-container'], triggers: [] },
-			notShown: { shown: ['left-toolbar-container'], triggers: [] },
-		});
+		assert.deepStrictEqual(
+			{
+				byDefault: { shown, disabled, enabled, measuredAfterDisabling, measuredAfterEnabling, triggers: byDefault.triggers },
+				userDisabled: { shown: userDisabled.read(), triggers: userDisabled.triggers },
+				notShown: { shown: notShown.read(), triggers: notShown.triggers }
+			},
+			{
+				byDefault: {
+					shown: [menu, 'left-toolbar-container'],
+					disabled: ['left-toolbar-container'],
+					enabled: [menu, 'left-toolbar-container'],
+					measuredAfterDisabling: true,
+					measuredAfterEnabling: true,
+					triggers: [`config.${SESSIONS_SHOW_APPLICATION_MENU_SETTING}`]
+				},
+				userDisabled: { shown: ['left-toolbar-container'], triggers: [] },
+				notShown: { shown: ['left-toolbar-container'], triggers: [] }
+			}
+		);
 	});
 
 	test('the application menu can show only with the custom title bar of Windows and Linux, including with the custom menu style the Agents window uses by default', () => {
-		const canShow = Object.fromEntries(['custom', 'native'].map(titleBarStyle => [titleBarStyle, canShowApplicationMenu(new TestConfigurationService({ window: { titleBarStyle, menuStyle: 'custom' } }))]));
+		const canShow = Object.fromEntries(
+			['custom', 'native'].map(titleBarStyle => [
+				titleBarStyle,
+				canShowApplicationMenu(new TestConfigurationService({ window: { titleBarStyle, menuStyle: 'custom' } }))
+			])
+		);
 
 		assert.deepStrictEqual(canShow, { custom: isNative && !isMacintosh, native: false });
 	});
@@ -868,13 +1024,16 @@ suite('Sessions - Titlebar Part', () => {
 		stubMenubarServices(instantiationService);
 		const onDidChangeRecentlyOpened = store.add(new Emitter<void>());
 		let requests = 0;
-		instantiationService.stub(IWorkspacesService, new class extends TestWorkspacesService {
-			override onDidChangeRecentlyOpened = onDidChangeRecentlyOpened.event;
-			override getRecentlyOpened() {
-				requests++;
-				return super.getRecentlyOpened();
-			}
-		}());
+		instantiationService.stub(
+			IWorkspacesService,
+			new (class extends TestWorkspacesService {
+				override onDidChangeRecentlyOpened = onDidChangeRecentlyOpened.event;
+				override getRecentlyOpened() {
+					requests++;
+					return super.getRecentlyOpened();
+				}
+			})()
+		);
 		const part = store.add(instantiationService.createInstance(ApplicationMenuTitlebarPart, Parts.TITLEBAR_PART, mainWindow));
 		part.create($('.part.titlebar'));
 
@@ -889,22 +1048,30 @@ suite('Sessions - Titlebar Part', () => {
 
 function stubMenubarServices(instantiationService: TestInstantiationService): void {
 	// The menu bar expects the main menu to have at least one (possibly empty) group.
-	instantiationService.stub(IMenuService, new class extends TestMenuService {
-		override createMenu(): IMenu {
-			return { onDidChange: Event.None, dispose: () => undefined, getActions: () => [['', []]] };
-		}
-	}());
-	instantiationService.stub(IUpdateService, new class extends mock<IUpdateService>() {
-		override readonly onStateChange = Event.None;
-		override get state() { return { type: StateType.Uninitialized as const }; }
-	}());
+	instantiationService.stub(
+		IMenuService,
+		new (class extends TestMenuService {
+			override createMenu(): IMenu {
+				return { onDidChange: Event.None, dispose: () => undefined, getActions: () => [['', []]] };
+			}
+		})()
+	);
+	instantiationService.stub(
+		IUpdateService,
+		new (class extends mock<IUpdateService>() {
+			override readonly onStateChange = Event.None;
+			override get state() {
+				return { type: StateType.Uninitialized as const };
+			}
+		})()
+	);
 }
 
 function createMeasuredElement(clientWidth: () => number, scrollWidth: () => number): HTMLElement {
 	const element = mainWindow.document.createElement('div');
 	Object.defineProperties(element, {
 		clientWidth: { get: clientWidth },
-		scrollWidth: { get: scrollWidth },
+		scrollWidth: { get: scrollWidth }
 	});
 	return element;
 }

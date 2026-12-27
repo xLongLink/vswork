@@ -18,7 +18,6 @@ import * as css from '../../../../base/browser/cssValue.js';
 import { fileIconSelectorEscape } from '../../../../editor/common/services/getIconClasses.js';
 
 export class FileIconThemeData implements IWorkbenchFileIconTheme {
-
 	static readonly STORAGE_KEY = 'iconThemeData';
 
 	id: string;
@@ -98,7 +97,6 @@ export class FileIconThemeData implements IWorkbenchFileIconTheme {
 		themeData.watch = false;
 		return themeData;
 	}
-
 
 	static fromStorageData(storageService: IStorageService): FileIconThemeData | undefined {
 		const input = storageService.get(FileIconThemeData.STORAGE_KEY, StorageScope.PROFILE);
@@ -196,12 +194,10 @@ interface IconThemeDocument extends IconsAssociation {
 }
 
 export class FileIconThemeLoader {
-
 	constructor(
 		private readonly fileService: IExtensionResourceLoaderService,
 		private readonly languageService: ILanguageService
-	) {
-	}
+	) {}
 
 	public load(data: FileIconThemeData): Promise<string | undefined> {
 		if (!data.location) {
@@ -219,20 +215,31 @@ export class FileIconThemeLoader {
 	}
 
 	private loadIconThemeDocument(location: URI): Promise<IconThemeDocument> {
-		return this.fileService.readExtensionResource(location).then((content) => {
+		return this.fileService.readExtensionResource(location).then(content => {
 			const errors: Json.ParseError[] = [];
 			const contentValue = Json.parse(content, errors);
 			if (errors.length > 0) {
-				return Promise.reject(new Error(nls.localize('error.cannotparseicontheme', "Problems parsing file icons file: {0}", errors.map(e => getParseErrorMessage(e.error)).join(', '))));
+				return Promise.reject(
+					new Error(
+						nls.localize(
+							'error.cannotparseicontheme',
+							'Problems parsing file icons file: {0}',
+							errors.map(e => getParseErrorMessage(e.error)).join(', ')
+						)
+					)
+				);
 			} else if (Json.getNodeType(contentValue) !== 'object') {
-				return Promise.reject(new Error(nls.localize('error.invalidformat', "Invalid format for file icons theme file: Object expected.")));
+				return Promise.reject(new Error(nls.localize('error.invalidformat', 'Invalid format for file icons theme file: Object expected.')));
 			}
 			return Promise.resolve(contentValue);
 		});
 	}
 
-	private processIconThemeDocument(id: string, iconThemeDocumentLocation: URI, iconThemeDocument: IconThemeDocument): { content: string; hasFileIcons: boolean; hasFolderIcons: boolean; hidesExplorerArrows: boolean } {
-
+	private processIconThemeDocument(
+		id: string,
+		iconThemeDocumentLocation: URI,
+		iconThemeDocument: IconThemeDocument
+	): { content: string; hasFileIcons: boolean; hasFolderIcons: boolean; hidesExplorerArrows: boolean } {
 		const result = { content: '', hasFileIcons: false, hasFolderIcons: false, hidesExplorerArrows: !!iconThemeDocument.hidesExplorerArrows };
 
 		let hasSpecificFileIcons = false;
@@ -330,7 +337,10 @@ export class FileIconThemeLoader {
 				if (rootFolderNamesExpanded) {
 					for (const key in rootFolderNamesExpanded) {
 						const name = key.toLowerCase();
-						addSelector(css.inline`${qualifier} ${expanded} .${classSelectorPart(name)}-root-name-folder-icon.rootfolder-icon`, rootFolderNamesExpanded[key]);
+						addSelector(
+							css.inline`${qualifier} ${expanded} .${classSelectorPart(name)}-root-name-folder-icon.rootfolder-icon`,
+							rootFolderNamesExpanded[key]
+						);
 						result.hasFolderIcons = true;
 					}
 				}
@@ -394,7 +404,8 @@ export class FileIconThemeLoader {
 			return result;
 		}
 
-		const showLanguageModeIcons = iconThemeDocument.showLanguageModeIcons === true || (hasSpecificFileIcons && iconThemeDocument.showLanguageModeIcons !== false);
+		const showLanguageModeIcons =
+			iconThemeDocument.showLanguageModeIcons === true || (hasSpecificFileIcons && iconThemeDocument.showLanguageModeIcons !== false);
 
 		const cssRules = new css.Builder();
 
@@ -405,23 +416,28 @@ export class FileIconThemeLoader {
 			fonts.forEach(font => {
 				const fontSrcs = new css.Builder();
 				fontSrcs.push(...font.src.map(l => css.inline`${css.asCSSUrl(resolvePath(l.path))} format(${css.stringValue(l.format)})`));
-				cssRules.push(css.inline`@font-face { src: ${fontSrcs.join(', ')}; font-family: ${css.stringValue(font.id)}; font-weight: ${css.identValue(font.weight)}; font-style: ${css.identValue(font.style)}; font-display: block; }`);
+				cssRules.push(
+					css.inline`@font-face { src: ${fontSrcs.join(', ')}; font-family: ${css.stringValue(font.id)}; font-weight: ${css.identValue(font.weight)}; font-style: ${css.identValue(font.style)}; font-display: block; }`
+				);
 
 				const fontSize = this.tryNormalizeFontSize(font.size);
 				if (fontSize !== undefined && fontSize !== defaultFontSize) {
 					fontSizes.set(font.id, fontSize);
 				}
 			});
-			cssRules.push(css.inline`.show-file-icons .file-icon::before, .show-file-icons .folder-icon::before, .show-file-icons .rootfolder-icon::before { font-family: ${css.stringValue(fonts[0].id)}; font-size: ${css.sizeValue(defaultFontSize)}; }`);
+			cssRules.push(
+				css.inline`.show-file-icons .file-icon::before, .show-file-icons .folder-icon::before, .show-file-icons .rootfolder-icon::before { font-family: ${css.stringValue(fonts[0].id)}; font-size: ${css.sizeValue(defaultFontSize)}; }`
+			);
 		}
 
 		// Use emQuads to prevent the icon from collapsing to zero height for image icons
 		const emQuad = css.stringValue('\\2001');
 
 		// When usesCurrentColor is set, image icons are rendered as masks filled with the current text color
-		const imageIconStyle = (iconPath: css.CssFragment): css.CssFragment => iconThemeDocument.usesCurrentColor
-			? css.inline`background-color: currentColor; background-image: none; mask: ${iconPath} no-repeat var(--file-icon-mask-position, left center); mask-size: var(--file-icon-mask-size, 16px); -webkit-mask: ${iconPath} no-repeat var(--file-icon-mask-position, left center); -webkit-mask-size: var(--file-icon-mask-size, 16px);`
-			: css.inline`background-image: ${iconPath};`;
+		const imageIconStyle = (iconPath: css.CssFragment): css.CssFragment =>
+			iconThemeDocument.usesCurrentColor
+				? css.inline`background-color: currentColor; background-image: none; mask: ${iconPath} no-repeat var(--file-icon-mask-position, left center); mask-size: var(--file-icon-mask-size, 16px); -webkit-mask: ${iconPath} no-repeat var(--file-icon-mask-position, left center); -webkit-mask-size: var(--file-icon-mask-size, 16px);`
+				: css.inline`background-image: ${iconPath};`;
 
 		const hasIconMasks = Object.values(iconThemeDocument.iconDefinitions).some(definition => definition.iconMaskPath);
 		if (hasIconMasks) {
@@ -450,8 +466,12 @@ export class FileIconThemeLoader {
 					const maskPath = css.asCSSUrl(resolvePath(definition.iconMaskPath));
 					const iconPath = definition.iconPath ? css.asCSSUrl(resolvePath(definition.iconPath)) : css.inline`none`;
 					cssRules.push(css.inline`${selectors.join(', ')} { content: none; }`);
-					cssRules.push(css.inline`${standaloneSelectors.join(', ')} { content: ${emQuad}; background-image: ${definition.iconPath ? iconPath : maskPath}; }`);
-					cssRules.push(css.inline`${iconSelectors.join(', ')} { --file-icon-display: inline-block; --file-icon-mask: ${maskPath}; background-image: ${iconPath}; }`);
+					cssRules.push(
+						css.inline`${standaloneSelectors.join(', ')} { content: ${emQuad}; background-image: ${definition.iconPath ? iconPath : maskPath}; }`
+					);
+					cssRules.push(
+						css.inline`${iconSelectors.join(', ')} { --file-icon-display: inline-block; --file-icon-mask: ${maskPath}; background-image: ${iconPath}; }`
+					);
 				} else if (imagePath) {
 					const iconPath = css.asCSSUrl(resolvePath(imagePath));
 					cssRules.push(css.inline`${selectors.join(', ')} { content: ${emQuad}; ${imageIconStyle(iconPath)} }`);

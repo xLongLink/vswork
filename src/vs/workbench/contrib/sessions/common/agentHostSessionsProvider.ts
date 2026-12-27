@@ -17,7 +17,18 @@ import { IAgentConnection } from '../../../../platform/agentHost/common/agentSer
 import { AuthenticateParams, AuthenticateResult, type AgentProvider, type IAgentPluginInstallation } from '../../../../platform/agentHost/common/agent.js';
 import { RemoteAgentHostConnectionStatus } from '../../../../platform/agentHost/common/remoteAgentHostService.js';
 import { ResolveSessionConfigResult, SessionConfigValueItem } from '../../../../platform/agentHost/common/state/protocol/commands.js';
-import { AgentCustomization, Customization, CustomizationEnablementKind, McpServerStatus, RootConfigState, type CustomizationEnablement, type McpServerCustomization, type McpServerState, type RootState, type TextRange } from '../../../../platform/agentHost/common/state/protocol/state.js';
+import {
+	AgentCustomization,
+	Customization,
+	CustomizationEnablementKind,
+	McpServerStatus,
+	RootConfigState,
+	type CustomizationEnablement,
+	type McpServerCustomization,
+	type McpServerState,
+	type RootState,
+	type TextRange
+} from '../../../../platform/agentHost/common/state/protocol/state.js';
 import { withCustomizationEnablement, type CustomizationDisabledReason } from '../../../../platform/agentHost/common/customizationEnablement.js';
 import { isNativeAgentHost } from '../../../../platform/agentHost/common/meta/agentHostSessionUrisMeta.js';
 import { ActionType } from '../../../../platform/agentHost/common/state/sessionActions.js';
@@ -76,11 +87,15 @@ export interface IAgentHostConnectionLabels {
 export type LocalAgentHostRegistration = 'devTunnel' | 'githubEnvironment';
 
 export function getAgentHostConnectionStatusLabel(status: RemoteAgentHostConnectionStatus): string {
-	return status.kind === 'connected' ? localize('agentHost.connected', "Connected")
-		: status.kind === 'connecting' ? localize('agentHost.connecting', "Connecting")
-			: status.kind === 'reconnecting' ? localize('agentHost.reconnecting', "Reconnecting")
-				: status.kind === 'incompatible' ? localize('agentHost.updateRequired', "Update required")
-					: localize('agentHost.disconnected', "Disconnected");
+	return status.kind === 'connected'
+		? localize('agentHost.connected', 'Connected')
+		: status.kind === 'connecting'
+			? localize('agentHost.connecting', 'Connecting')
+			: status.kind === 'reconnecting'
+				? localize('agentHost.reconnecting', 'Reconnecting')
+				: status.kind === 'incompatible'
+					? localize('agentHost.updateRequired', 'Update required')
+					: localize('agentHost.disconnected', 'Disconnected');
 }
 
 /**
@@ -194,7 +209,12 @@ export interface IAgentHostMcpServer {
 }
 
 /** Changes session intent using a host-space customization snapshot only for standard AHP peers. */
-export async function setSessionMcpServerEnabled(connection: IAgentConnection | undefined, session: URI | undefined, server: McpServerCustomization, enabled: boolean): Promise<void> {
+export async function setSessionMcpServerEnabled(
+	connection: IAgentConnection | undefined,
+	session: URI | undefined,
+	server: McpServerCustomization,
+	enabled: boolean
+): Promise<void> {
 	if (!connection || !session) {
 		throw new Error(localize('mcpEnablementUnavailable', "Connect to this session's host to change MCP server enablement."));
 	}
@@ -204,16 +224,24 @@ export async function setSessionMcpServerEnabled(connection: IAgentConnection | 
 	const initialize = connection.initializeResult.get();
 	const root = connection.rootState.value;
 	if (!initialize || isNativeAgentHost(initialize, root instanceof Error ? undefined : root)) {
-		throw new Error(localize('mcpScopedEnablementUnavailable', "This Agent Host connection does not support session-only MCP server changes."));
+		throw new Error(localize('mcpScopedEnablementUnavailable', 'This Agent Host connection does not support session-only MCP server changes.'));
 	}
 	// Standard AHP peers publish fully resolved decisions and accept a complete replacement.
 	const subscription = connection.getSubscription(StateComponents.Session, session, 'mcpServerEnablement');
 	try {
-		const result = await connection.dispatchConfirmed(session.toString(), subscription.object, {
-			type: ActionType.SessionCustomizationToggled,
-			id: server.id,
-			enablement: withCustomizationEnablement(server.enablement, CustomizationEnablementKind.Session, { kind: CustomizationEnablementKind.Session, enabled }),
-		}, CancellationToken.None);
+		const result = await connection.dispatchConfirmed(
+			session.toString(),
+			subscription.object,
+			{
+				type: ActionType.SessionCustomizationToggled,
+				id: server.id,
+				enablement: withCustomizationEnablement(server.enablement, CustomizationEnablementKind.Session, {
+					kind: CustomizationEnablementKind.Session,
+					enabled
+				})
+			},
+			CancellationToken.None
+		);
 		if (result.rejectionReason) {
 			throw new Error(result.rejectionReason);
 		}
@@ -249,7 +277,14 @@ export interface IAgentHostPredecessor {
  * Adds remote connection properties and dynamic session configuration.
  */
 export interface IAgentHostSessionsProvider extends ISessionsProvider {
-	readonly setPluginEnabled?: (provider: AgentProvider, plugin: string, enabled: boolean | null, scope: 'global' | 'repository', session?: URI, chat?: URI) => Promise<void>;
+	readonly setPluginEnabled?: (
+		provider: AgentProvider,
+		plugin: string,
+		enabled: boolean | null,
+		scope: 'global' | 'repository',
+		session?: URI,
+		chat?: URI
+	) => Promise<void>;
 	readonly listPluginInstallations?: (provider: AgentProvider, session?: URI, chat?: URI) => Promise<readonly IAgentPluginInstallation[]>;
 	// -- Remote Connection (optional, used by remote agent host providers) --
 	/** Connection status observable, present on remote providers. */
@@ -588,7 +623,6 @@ export interface IAgentHostSessionsProvider extends ISessionsProvider {
 
 	/** Returns the host-advertised session URI owning this session's customizations. */
 	getBackendSessionResource(sessionId: string): URI | undefined;
-
 }
 
 export { LOCAL_AGENT_HOST_PROVIDER_ID };
@@ -606,7 +640,9 @@ export function isAgentHostProvider(provider: ISessionsProvider): provider is IA
 }
 
 /** Whether this provider can appear as an individual remote environment, independent of visibility. */
-export function isRemoteSessionCreationEnvironment(provider: ISessionsProvider): provider is IAgentHostSessionsProvider & { readonly connectionStatus: IObservable<RemoteAgentHostConnectionStatus> } {
+export function isRemoteSessionCreationEnvironment(
+	provider: ISessionsProvider
+): provider is IAgentHostSessionsProvider & { readonly connectionStatus: IObservable<RemoteAgentHostConnectionStatus> } {
 	return isAgentHostProvider(provider) && provider.supportsWorkspaceSelection !== false && !!provider.connectionStatus && !provider.hostGroup;
 }
 
@@ -676,7 +712,7 @@ function buildMutableConfigSchemaItem(key: string, value: unknown): MutableConfi
 			type: 'string',
 			title: key,
 			sessionMutable: true,
-			enum: key === 'autoApprove' ? AUTO_APPROVE_ENUM : [value],
+			enum: key === 'autoApprove' ? AUTO_APPROVE_ENUM : [value]
 		};
 	}
 	if (typeof value === 'number') {

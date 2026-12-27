@@ -18,7 +18,6 @@ import { checkProposedApiEnabled } from '../../services/extensions/common/extens
 import { Emitter } from '../../../base/common/event.js';
 
 export class ExtHostLanguages implements ExtHostLanguagesShape {
-
 	private readonly _proxy: MainThreadLanguagesShape;
 
 	private _languageIds: string[] = [];
@@ -92,7 +91,6 @@ export class ExtHostLanguages implements ExtHostLanguagesShape {
 	private _ids = new Set<string>();
 
 	createLanguageStatusItem(extension: IExtensionDescription, id: string, selector: vscode.DocumentSelector): vscode.LanguageStatusItem {
-
 		const handle = this._handlePool++;
 		const proxy = this._proxy;
 		const ids = this._ids;
@@ -115,7 +113,6 @@ export class ExtHostLanguages implements ExtHostLanguagesShape {
 			busy: false
 		};
 
-
 		let soonHandle: IDisposable | undefined;
 		const commandDisposables = new DisposableStore();
 		const updateAsync = () => {
@@ -135,7 +132,12 @@ export class ExtHostLanguages implements ExtHostLanguagesShape {
 					selector: typeConvert.DocumentSelector.from(data.selector, this._uriTransformer),
 					label: data.text,
 					detail: data.detail ?? '',
-					severity: data.severity === LanguageStatusSeverity.Error ? Severity.Error : data.severity === LanguageStatusSeverity.Warning ? Severity.Warning : Severity.Info,
+					severity:
+						data.severity === LanguageStatusSeverity.Error
+							? Severity.Error
+							: data.severity === LanguageStatusSeverity.Warning
+								? Severity.Warning
+								: Severity.Info,
 					command: data.command && this._commands.toInternal(data.command, commandDisposables),
 					accessibilityInfo: data.accessibilityInformation,
 					busy: data.busy

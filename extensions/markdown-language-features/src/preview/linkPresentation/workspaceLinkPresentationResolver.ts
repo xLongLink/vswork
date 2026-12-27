@@ -21,7 +21,7 @@ export class WorkspaceLinkPresentationResolver implements LinkPresentationResolv
 			vscode.workspace.onDidCreateFiles(refresh),
 			vscode.workspace.onDidDeleteFiles(refresh),
 			vscode.workspace.onDidRenameFiles(refresh),
-			vscode.workspace.onDidSaveTextDocument(refresh),
+			vscode.workspace.onDidSaveTextDocument(refresh)
 		);
 	}
 
@@ -31,16 +31,17 @@ export class WorkspaceLinkPresentationResolver implements LinkPresentationResolv
 		}
 		return createAsyncLinkPresentation(
 			href,
-			buildLoadingLinkPresentation('file', vscode.l10n.t("Loading")),
+			buildLoadingLinkPresentation('file', vscode.l10n.t('Loading')),
 			context,
 			() => this.#resolve(href),
-			error => buildWorkspaceLookupFailurePresentation(
-				'file',
-				vscode.l10n.t("Not found"),
-				error instanceof Error ? error.message : vscode.l10n.t("The workspace resource could not be resolved."),
-				vscode.l10n.t("Workspace resource could not be resolved: {0}", href),
-			),
-			[context.onDidRequestRefresh, this.#onDidChangeWorkspaceResource.event],
+			error =>
+				buildWorkspaceLookupFailurePresentation(
+					'file',
+					vscode.l10n.t('Not found'),
+					error instanceof Error ? error.message : vscode.l10n.t('The workspace resource could not be resolved.'),
+					vscode.l10n.t('Workspace resource could not be resolved: {0}', href)
+				),
+			[context.onDidRequestRefresh, this.#onDidChangeWorkspaceResource.event]
 		);
 	}
 
@@ -60,7 +61,7 @@ export class WorkspaceLinkPresentationResolver implements LinkPresentationResolv
 			label,
 			href: uri.toString(true),
 			branch,
-			modified: !!repository && repositoryContainsChange(repository, uri),
+			modified: !!repository && repositoryContainsChange(repository, uri)
 		});
 	}
 
@@ -105,10 +106,5 @@ interface GitChange {
 function repositoryContainsChange(repository: GitRepository, uri: vscode.Uri): boolean {
 	const key = uri.toString();
 	const state = repository.state;
-	return [
-		...state.mergeChanges,
-		...state.indexChanges,
-		...state.workingTreeChanges,
-		...state.untrackedChanges,
-	].some(change => change.uri.toString() === key);
+	return [...state.mergeChanges, ...state.indexChanges, ...state.workingTreeChanges, ...state.untrackedChanges].some(change => change.uri.toString() === key);
 }

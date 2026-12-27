@@ -38,7 +38,6 @@ export interface IProblemMatcher {
 }
 
 export abstract class AbstractProblemCollector extends Disposable implements IDisposable {
-
 	private matchers: INumberDictionary<ILineMatcher[]>;
 	private activeMatcher: ILineMatcher | null;
 	protected _numberOfMatches: number;
@@ -69,22 +68,30 @@ export abstract class AbstractProblemCollector extends Disposable implements IDi
 	protected readonly _onDidRequestInvalidateLastMarker = this._register(new Emitter<void>());
 	readonly onDidRequestInvalidateLastMarker = this._onDidRequestInvalidateLastMarker.event;
 
-	constructor(public readonly problemMatchers: ProblemMatcher[], protected markerService: IMarkerService, protected modelService: IModelService, fileService?: IFileService, protected readonly logService?: ILogService) {
+	constructor(
+		public readonly problemMatchers: ProblemMatcher[],
+		protected markerService: IMarkerService,
+		protected modelService: IModelService,
+		fileService?: IFileService,
+		protected readonly logService?: ILogService
+	) {
 		super();
 		this.matchers = Object.create(null);
 		this.bufferLength = 1;
-		problemMatchers.map(elem => createLineMatcher(elem, fileService, logService)).forEach((matcher) => {
-			const length = matcher.matchLength;
-			if (length > this.bufferLength) {
-				this.bufferLength = length;
-			}
-			let value = this.matchers[length];
-			if (!value) {
-				value = [];
-				this.matchers[length] = value;
-			}
-			value.push(matcher);
-		});
+		problemMatchers
+			.map(elem => createLineMatcher(elem, fileService, logService))
+			.forEach(matcher => {
+				const length = matcher.matchLength;
+				if (length > this.bufferLength) {
+					this.bufferLength = length;
+				}
+				let value = this.matchers[length];
+				if (!value) {
+					value = [];
+					this.matchers[length] = value;
+				}
+				value.push(matcher);
+			});
 		this.buffer = [];
 		this.activeMatcher = null;
 		this._numberOfMatches = 0;
@@ -102,13 +109,25 @@ export abstract class AbstractProblemCollector extends Disposable implements IDi
 		this.resourcesToClean = new Map<string, Map<string, URI>>();
 		this.markers = new Map<string, Map<string, Map<string, IMarkerData>>>();
 		this.deliveredMarkers = new Map<string, Map<string, number>>();
-		this._register(this.modelService.onModelAdded((model) => {
-			this.openModels[model.uri.toString()] = true;
-		}, this, this.modelListeners));
-		this._register(this.modelService.onModelRemoved((model) => {
-			delete this.openModels[model.uri.toString()];
-		}, this, this.modelListeners));
-		this.modelService.getModels().forEach(model => this.openModels[model.uri.toString()] = true);
+		this._register(
+			this.modelService.onModelAdded(
+				model => {
+					this.openModels[model.uri.toString()] = true;
+				},
+				this,
+				this.modelListeners
+			)
+		);
+		this._register(
+			this.modelService.onModelRemoved(
+				model => {
+					delete this.openModels[model.uri.toString()];
+				},
+				this,
+				this.modelListeners
+			)
+		);
+		this.modelService.getModels().forEach(model => (this.openModels[model.uri.toString()] = true));
 
 		this._onDidStateChange = this._register(new Emitter());
 	}
@@ -294,7 +313,7 @@ export abstract class AbstractProblemCollector extends Disposable implements IDi
 		let existingMarker;
 		if (!markersPerResource.has(key)) {
 			markersPerResource.set(key, marker);
-		} else if (((existingMarker = markersPerResource.get(key)) !== undefined) && (existingMarker.message.length < marker.message.length) && isWindows) {
+		} else if ((existingMarker = markersPerResource.get(key)) !== undefined && existingMarker.message.length < marker.message.length && isWindows) {
 			// Most likely https://github.com/microsoft/vscode/issues/77475
 			// Heuristic dictates that when the key is the same and message is smaller, we have hit this limitation.
 			markersPerResource.set(key, marker);
@@ -358,7 +377,7 @@ export abstract class AbstractProblemCollector extends Disposable implements IDi
 	 * processed. Lines are processed asynchronously, one after the other.
 	 */
 	protected linesProcessed(): Promise<void> {
-		const ignore = () => { };
+		const ignore = () => {};
 		return this.tail ? this.tail.then(ignore, ignore) : Promise.resolve();
 	}
 }
@@ -375,12 +394,19 @@ export class StartStopProblemCollector extends AbstractProblemCollector implemen
 
 	private _hasStarted: boolean = false;
 
-	constructor(problemMatchers: ProblemMatcher[], markerService: IMarkerService, modelService: IModelService, _strategy: ProblemHandlingStrategy = ProblemHandlingStrategy.Clean, fileService?: IFileService, logService?: ILogService) {
+	constructor(
+		problemMatchers: ProblemMatcher[],
+		markerService: IMarkerService,
+		modelService: IModelService,
+		_strategy: ProblemHandlingStrategy = ProblemHandlingStrategy.Clean,
+		fileService?: IFileService,
+		logService?: ILogService
+	) {
 		super(problemMatchers, markerService, modelService, fileService, logService);
 		const ownerSet: { [key: string]: boolean } = Object.create(null);
-		problemMatchers.forEach(description => ownerSet[description.owner] = true);
+		problemMatchers.forEach(description => (ownerSet[description.owner] = true));
 		this.owners = Object.keys(ownerSet);
-		this.owners.forEach((owner) => {
+		this.owners.forEach(owner => {
 			this.recordResourcesToClean(owner);
 		});
 	}
@@ -421,7 +447,6 @@ interface IBackgroundPatterns {
 }
 
 export class WatchingProblemCollector extends AbstractProblemCollector implements IProblemMatcher {
-
 	private backgroundPatterns: IBackgroundPatterns[];
 
 	// workaround for https://github.com/microsoft/vscode/issues/44018
@@ -433,7 +458,13 @@ export class WatchingProblemCollector extends AbstractProblemCollector implement
 
 	private lines: string[] = [];
 	public beginPatterns: RegExp[] = [];
-	constructor(problemMatchers: ProblemMatcher[], markerService: IMarkerService, modelService: IModelService, fileService?: IFileService, logService?: ILogService) {
+	constructor(
+		problemMatchers: ProblemMatcher[],
+		markerService: IMarkerService,
+		modelService: IModelService,
+		fileService?: IFileService,
+		logService?: ILogService
+	) {
 		super(problemMatchers, markerService, modelService, fileService, logService);
 		this.resetCurrentResource();
 		this.backgroundPatterns = [];
@@ -451,37 +482,39 @@ export class WatchingProblemCollector extends AbstractProblemCollector implement
 			}
 		});
 
-		this.modelListeners.add(this.modelService.onModelRemoved(modelEvent => {
-			let markerChanged: IDisposable | undefined = Event.debounce(
-				this.markerService.onMarkerChanged,
-				(last: readonly URI[] | undefined, e: readonly URI[]) => (last ?? []).concat(e),
-				500,
-				false,
-				true
-			)(async (markerEvent: readonly URI[]) => {
-				if (markerEvent.length === 0) {
-					return;
-				}
-				const modelEventUriStr = modelEvent.uri.toString();
-				if ((!markerEvent.some(uri => uri.toString() === modelEventUriStr)) || (this.markerService.read({ resource: modelEvent.uri }).length !== 0)) {
-					return;
-				}
-				const oldLines = Array.from(this.lines);
-				for (const line of oldLines) {
-					await this.processLineInternal(line, false);
-				}
-			});
+		this.modelListeners.add(
+			this.modelService.onModelRemoved(modelEvent => {
+				let markerChanged: IDisposable | undefined = Event.debounce(
+					this.markerService.onMarkerChanged,
+					(last: readonly URI[] | undefined, e: readonly URI[]) => (last ?? []).concat(e),
+					500,
+					false,
+					true
+				)(async (markerEvent: readonly URI[]) => {
+					if (markerEvent.length === 0) {
+						return;
+					}
+					const modelEventUriStr = modelEvent.uri.toString();
+					if (!markerEvent.some(uri => uri.toString() === modelEventUriStr) || this.markerService.read({ resource: modelEvent.uri }).length !== 0) {
+						return;
+					}
+					const oldLines = Array.from(this.lines);
+					for (const line of oldLines) {
+						await this.processLineInternal(line, false);
+					}
+				});
 
-			// Dispose the debounced listener after timeout - no need to register it since
-			// it's only used temporarily and will be disposed below
-			setTimeout(() => {
-				if (markerChanged) {
-					const _markerChanged = markerChanged;
-					markerChanged = undefined;
-					_markerChanged.dispose();
-				}
-			}, 600);
-		}));
+				// Dispose the debounced listener after timeout - no need to register it since
+				// it's only used temporarily and will be disposed below
+				setTimeout(() => {
+					if (markerChanged) {
+						const _markerChanged = markerChanged;
+						markerChanged = undefined;
+						_markerChanged.dispose();
+					}
+				}, 600);
+			})
+		);
 	}
 
 	public aboutToStart(): void {
@@ -495,7 +528,7 @@ export class WatchingProblemCollector extends AbstractProblemCollector implement
 	}
 
 	protected async processLineInternal(line: string, recordLine = true): Promise<void> {
-		if (await this.tryBegin(line, recordLine) || this.tryFinish(line, recordLine)) {
+		if ((await this.tryBegin(line, recordLine)) || this.tryFinish(line, recordLine)) {
 			return;
 		}
 		if (recordLine) {

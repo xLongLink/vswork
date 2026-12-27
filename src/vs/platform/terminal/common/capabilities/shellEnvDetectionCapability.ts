@@ -55,7 +55,6 @@ export class ShellEnvDetectionCapability extends Disposable implements IShellEnv
 				isTrusted: this._env.isTrusted && isTrusted
 			};
 		}
-
 	}
 
 	setEnvironmentSingleVar(key: string, value: string | undefined, isTrusted: boolean): void {

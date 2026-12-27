@@ -47,9 +47,9 @@ export function assertIsValidGlyph(glyph: Readonly<ITextureAtlasPageGlyph> | und
 		ctx.getImageData(glyph.x, glyph.y, glyph.w, 1).data,
 		ctx.getImageData(glyph.x, glyph.y + glyph.h - 1, glyph.w, 1).data,
 		ctx.getImageData(glyph.x, glyph.y, 1, glyph.h).data,
-		ctx.getImageData(glyph.x + glyph.w - 1, glyph.y, 1, glyph.h).data,
+		ctx.getImageData(glyph.x + glyph.w - 1, glyph.y, 1, glyph.h).data
 	];
 	for (const edge of edges) {
-		ok(edge.some(color => (color & 0xFF) !== 0));
+		ok(edge.some(color => (color & 0xff) !== 0));
 	}
 }

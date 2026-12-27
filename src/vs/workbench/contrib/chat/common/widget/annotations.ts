@@ -7,7 +7,14 @@ import { basename } from '../../../../../base/common/resources.js';
 import { URI } from '../../../../../base/common/uri.js';
 import { IRange } from '../../../../../editor/common/core/range.js';
 import { isLocation } from '../../../../../editor/common/languages.js';
-import { IChatProgressRenderableResponseContent, IChatProgressResponseContent, appendMarkdownString, canMergeMarkdownStrings, getLegacySubagentMarkdown, isNestedSubagentResponsePart } from '../model/chatModel.js';
+import {
+	IChatProgressRenderableResponseContent,
+	IChatProgressResponseContent,
+	appendMarkdownString,
+	canMergeMarkdownStrings,
+	getLegacySubagentMarkdown,
+	isNestedSubagentResponsePart
+} from '../model/chatModel.js';
 import { IChatAgentVulnerabilityDetails } from '../chatService/chatService.js';
 
 export const contentRefUrl = 'http://_vscodecontentref_'; // must be lowercase for URI
@@ -19,7 +26,13 @@ export interface IAnnotatedChatContent {
 
 /** Whether inline content that follows merges into this content. Edits, undo stops, nested subagent content, and file blocks are skipped over. */
 function isMergeTarget(content: IChatProgressRenderableResponseContent): boolean {
-	return content.kind !== 'textEditGroup' && content.kind !== 'notebookEditGroup' && content.kind !== 'undoStop' && !isNestedSubagentResponsePart(content) && !(content.kind === 'markdownContent' && content.codeblockUri);
+	return (
+		content.kind !== 'textEditGroup' &&
+		content.kind !== 'notebookEditGroup' &&
+		content.kind !== 'undoStop' &&
+		!isNestedSubagentResponsePart(content) &&
+		!(content.kind === 'markdownContent' && content.codeblockUri)
+	);
 }
 
 export function annotateSpecialMarkdownContentWithSource(response: Iterable<IChatProgressResponseContent>): IAnnotatedChatContent[] {
@@ -70,12 +83,12 @@ export function annotateSpecialMarkdownContentWithSource(response: Iterable<ICha
 					const merged = appendMarkdownString(previousItem.content, new MarkdownString(label));
 					result[previousItemIndex] = {
 						content: { ...previousItem, content: merged },
-						sourceIndexes: [...previousEntry.sourceIndexes, currentSourceIndex],
+						sourceIndexes: [...previousEntry.sourceIndexes, currentSourceIndex]
 					};
 				} else {
 					append({
 						content: { content: new MarkdownString(label), kind: 'markdownContent' },
-						sourceIndexes: [currentSourceIndex],
+						sourceIndexes: [currentSourceIndex]
 					});
 				}
 			} else {
@@ -89,12 +102,12 @@ export function annotateSpecialMarkdownContentWithSource(response: Iterable<ICha
 					const merged = appendMarkdownString(previousItem.content, new MarkdownString(markdownText));
 					result[previousItemIndex] = {
 						content: { ...previousItem, content: merged, inlineReferences: { ...annotationMetadata, ...(previousItem.inlineReferences || {}) } },
-						sourceIndexes: [...previousEntry.sourceIndexes, currentSourceIndex],
+						sourceIndexes: [...previousEntry.sourceIndexes, currentSourceIndex]
 					};
 				} else {
 					append({
 						content: { content: new MarkdownString(markdownText), inlineReferences: annotationMetadata, kind: 'markdownContent' },
-						sourceIndexes: [currentSourceIndex],
+						sourceIndexes: [currentSourceIndex]
 					});
 				}
 			}
@@ -103,7 +116,7 @@ export function annotateSpecialMarkdownContentWithSource(response: Iterable<ICha
 				const merged = appendMarkdownString(previousItem.content, item.content);
 				result[previousItemIndex] = {
 					content: { ...previousItem, content: merged },
-					sourceIndexes: [...previousEntry.sourceIndexes, currentSourceIndex],
+					sourceIndexes: [...previousEntry.sourceIndexes, currentSourceIndex]
 				};
 			} else if (previousItem.inlineReferences && isContentRefOnly(previousItem.content.value)) {
 				// The previous item is a standalone inline reference whose MarkdownString
@@ -115,10 +128,10 @@ export function annotateSpecialMarkdownContentWithSource(response: Iterable<ICha
 						...previousItem,
 						content: {
 							...item.content,
-							value: previousItem.content.value + item.content.value,
-						},
+							value: previousItem.content.value + item.content.value
+						}
 					},
-					sourceIndexes: [...previousEntry.sourceIndexes, currentSourceIndex],
+					sourceIndexes: [...previousEntry.sourceIndexes, currentSourceIndex]
 				};
 			} else {
 				append({ content: item, sourceIndexes: [currentSourceIndex] });
@@ -131,19 +144,26 @@ export function annotateSpecialMarkdownContentWithSource(response: Iterable<ICha
 				const merged = appendMarkdownString(previousItem.content, new MarkdownString(markdownText));
 				result[previousItemIndex] = {
 					content: { ...previousItem, content: merged },
-					sourceIndexes: [...previousEntry.sourceIndexes, currentSourceIndex],
+					sourceIndexes: [...previousEntry.sourceIndexes, currentSourceIndex]
 				};
 			} else {
 				append({
 					content: { content: new MarkdownString(markdownText), kind: 'markdownContent' },
-					sourceIndexes: [currentSourceIndex],
+					sourceIndexes: [currentSourceIndex]
 				});
 			}
 		} else if (item.kind === 'codeblockUri') {
-			if (item.isStandalone || (item.subAgentInvocationId && (previousItem?.kind !== 'markdownContent' || !isInsideCodeContext(previousItem.content.value)))) {
+			if (
+				item.isStandalone ||
+				(item.subAgentInvocationId && (previousItem?.kind !== 'markdownContent' || !isInsideCodeContext(previousItem.content.value)))
+			) {
 				append({
-					content: { kind: 'markdownContent', content: item.isEdit ? new MarkdownString('```\n\n```') : new MarkdownString().appendLink(item.uri, basename(item.uri)), codeblockUri: item },
-					sourceIndexes: [currentSourceIndex],
+					content: {
+						kind: 'markdownContent',
+						content: item.isEdit ? new MarkdownString('```\n\n```') : new MarkdownString().appendLink(item.uri, basename(item.uri)),
+						codeblockUri: item
+					},
+					sourceIndexes: [currentSourceIndex]
 				});
 			} else if (previousItem?.kind === 'markdownContent') {
 				const isEditText = item.isEdit ? ` isEdit` : '';
@@ -154,7 +174,7 @@ export function annotateSpecialMarkdownContentWithSource(response: Iterable<ICha
 				result.splice(previousItemIndex, 1);
 				append({
 					content: { ...previousItem, content: merged },
-					sourceIndexes: [...previousEntry.sourceIndexes, currentSourceIndex],
+					sourceIndexes: [...previousEntry.sourceIndexes, currentSourceIndex]
 				});
 			}
 		} else if (item.kind === 'voiceProgress') {
@@ -282,7 +302,9 @@ export interface IMarkdownVulnerability {
 }
 const codeblockUriPattern = /<vscode_codeblock_uri( isEdit)?( subAgentInvocationId="([^"]*)")?>([\s\S]*?)<\/vscode_codeblock_uri>/ms;
 
-export function extractCodeblockUrisFromText(text: string): { uri: URI; isEdit?: boolean; subAgentInvocationId?: string; textWithoutResult: string } | undefined {
+export function extractCodeblockUrisFromText(
+	text: string
+): { uri: URI; isEdit?: boolean; subAgentInvocationId?: string; textWithoutResult: string } | undefined {
 	const match = codeblockUriPattern.exec(text);
 	if (!match) {
 		return undefined;
@@ -362,9 +384,13 @@ export function extractVulnerabilitiesFromText(text: string): { newText: string;
 
 		try {
 			const vulnDetails: IChatAgentVulnerabilityDetails[] = JSON.parse(decodeURIComponent(details));
-			vulnDetails.forEach(({ title, description }) => vulnerabilities.push({
-				title, description, range: { startLineNumber: linesBefore + 1, startColumn, endLineNumber: linesBefore + linesInside + 1, endColumn }
-			}));
+			vulnDetails.forEach(({ title, description }) =>
+				vulnerabilities.push({
+					title,
+					description,
+					range: { startLineNumber: linesBefore + 1, startColumn, endLineNumber: linesBefore + linesInside + 1, endColumn }
+				})
+			);
 		} catch (err) {
 			// Something went wrong with encoding this text, just ignore it
 		}

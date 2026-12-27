@@ -58,29 +58,113 @@ import { isCreateChatTool, isCreateSessionTool, isSendMessageTool } from '../../
 import { isNextActionPredictionSteerMessage } from '../../../../../platform/agentHost/common/meta/agentNextActionPredictionMeta.js';
 import { IChatEntitlementService } from '../../../../services/chat/common/chatEntitlementService.js';
 import { CodiconActionViewItem } from '../../../notebook/browser/view/cellParts/cellActionView.js';
-import { annotateSpecialMarkdownContent, extractSubAgentInvocationIdFromText, hasCodeblockUriTag, hasEditCodeblockUriTag } from '../../common/widget/annotations.js';
+import {
+	annotateSpecialMarkdownContent,
+	extractSubAgentInvocationIdFromText,
+	hasCodeblockUriTag,
+	hasEditCodeblockUriTag
+} from '../../common/widget/annotations.js';
 import { checkModeOption } from '../../common/chat.js';
 import { IChatAgentMetadata } from '../../common/participants/chatAgents.js';
 import { ChatContextKeys } from '../../common/actions/chatContextKeys.js';
 import { IChatProgressResponseContent, IChatTextEditGroup } from '../../common/model/chatModel.js';
 import { chatSubcommandLeader, IParsedChatRequest } from '../../common/requestParser/chatParserTypes.js';
 import { TerminalToolId } from '../../common/tools/terminalToolIds.js';
-import { ChatAgentVoteDirection, ChatErrorLevel, ChatRequestQueueKind, ElicitationState, IChatConfirmation, IChatContentReference, IChatDisabledClaudeHooksPart, IChatElicitationRequest, IChatElicitationRequestSerialized, IChatExtensionsContent, IChatExternalEdit, IChatFollowup, IChatHookPart, IChatMarkdownContent, IChatMcpServersStarting, IChatMcpServersStartingSerialized, IChatMultiDiffData, IChatMultiDiffDataSerialized, IChatPlanReview, IChatPlanReviewResult, IChatPullRequestContent, IChatQuestionAnswerValue, IChatQuestionAnswers, IChatQuestionCarousel, IChatService, IChatTask, IChatTaskSerialized, IChatThinkingPart, IChatToolInvocation, IChatToolInvocationSerialized, IChatTreeData, IChatUndoStop, IChatUsageModelTotal, isChatFollowup } from '../../common/chatService/chatService.js';
+import {
+	ChatAgentVoteDirection,
+	ChatErrorLevel,
+	ChatRequestQueueKind,
+	ElicitationState,
+	IChatConfirmation,
+	IChatContentReference,
+	IChatDisabledClaudeHooksPart,
+	IChatElicitationRequest,
+	IChatElicitationRequestSerialized,
+	IChatExtensionsContent,
+	IChatExternalEdit,
+	IChatFollowup,
+	IChatHookPart,
+	IChatMarkdownContent,
+	IChatMcpServersStarting,
+	IChatMcpServersStartingSerialized,
+	IChatMultiDiffData,
+	IChatMultiDiffDataSerialized,
+	IChatPlanReview,
+	IChatPlanReviewResult,
+	IChatPullRequestContent,
+	IChatQuestionAnswerValue,
+	IChatQuestionAnswers,
+	IChatQuestionCarousel,
+	IChatService,
+	IChatTask,
+	IChatTaskSerialized,
+	IChatThinkingPart,
+	IChatToolInvocation,
+	IChatToolInvocationSerialized,
+	IChatTreeData,
+	IChatUndoStop,
+	IChatUsageModelTotal,
+	isChatFollowup
+} from '../../common/chatService/chatService.js';
 import { ChatPlanReviewData } from '../../common/model/chatProgressTypes/chatPlanReviewData.js';
 import { ChatQuestionCarouselData, maskPasswordAnswers } from '../../common/model/chatProgressTypes/chatQuestionCarouselData.js';
 import { localChatSessionType } from '../../common/chatSessionsService.js';
 import { getChatSessionType } from '../../common/model/chatUri.js';
-import { getExplicitFileOrImageAttachmentSummary, IChatRequestVariableEntry, isExplicitFileOrImageVariableEntry, isPasteVariableEntry } from '../../common/attachments/chatVariableEntries.js';
-import { getStickyScrollTargetItem, IChatChangesSummaryPart, IChatCodeCitations, IChatErrorDetailsPart, IChatReferences, IChatRendererContent, IChatRequestViewModel, IChatResponseViewModel, IChatViewModel, IChatWorkingProgress, isRequestVM, isResponseVM, IChatPendingDividerViewModel, isPendingDividerVM, IChatTurnPillsPart, IChatScheduledRequestViewModel, isScheduledRequestVM, IChatSuggestedRequestViewModel, isSuggestedRequestVM } from '../../common/model/chatViewModel.js';
+import {
+	getExplicitFileOrImageAttachmentSummary,
+	IChatRequestVariableEntry,
+	isExplicitFileOrImageVariableEntry,
+	isPasteVariableEntry
+} from '../../common/attachments/chatVariableEntries.js';
+import {
+	getStickyScrollTargetItem,
+	IChatChangesSummaryPart,
+	IChatCodeCitations,
+	IChatErrorDetailsPart,
+	IChatReferences,
+	IChatRendererContent,
+	IChatRequestViewModel,
+	IChatResponseViewModel,
+	IChatViewModel,
+	IChatWorkingProgress,
+	isRequestVM,
+	isResponseVM,
+	IChatPendingDividerViewModel,
+	isPendingDividerVM,
+	IChatTurnPillsPart,
+	IChatScheduledRequestViewModel,
+	isScheduledRequestVM,
+	IChatSuggestedRequestViewModel,
+	isSuggestedRequestVM
+} from '../../common/model/chatViewModel.js';
 import { getNWords } from '../../common/model/chatWordCounter.js';
-import { CHAT_OPEN_AGENT_HOST_CHAT_COMMAND_ID, ChatAgentLocation, ChatConfiguration, ChatModeKind, ChatProgressAnimation, ChatProgressVerbosity, ChatResponseStats, CollapsedToolsDisplayMode, ThinkingDisplayMode } from '../../common/constants.js';
+import {
+	CHAT_OPEN_AGENT_HOST_CHAT_COMMAND_ID,
+	ChatAgentLocation,
+	ChatConfiguration,
+	ChatModeKind,
+	ChatProgressAnimation,
+	ChatProgressVerbosity,
+	ChatResponseStats,
+	CollapsedToolsDisplayMode,
+	ThinkingDisplayMode
+} from '../../common/constants.js';
 import { getConfiguredProgressAnimation } from './chatWorkingLogo.js';
 import { formatChatRequestTimestamp, formatChatResponseDetails, formatChatResponseElapsedTime } from '../../common/chatProgressFormatting.js';
 import { ClickAnimation } from '../../../../../base/browser/ui/animations/animations.js';
 import { ForkConversationActionId } from '../actions/chatForkActions.js';
 import { MarkHelpfulActionId } from '../actions/chatTitleActions.js';
 import { focusChatModelFeedbackSurveyAction } from '../actions/chatModelFeedbackSurveyActions.js';
-import { ChatSuggestedRequestMenu, ChatTreeItem, IChatCodeBlockInfo, IChatFileTreeInfo, IChatListItemRendererOptions, IChatResponseIdentity, IChatWidget, IChatWidgetService } from '../chat.js';
+import {
+	ChatSuggestedRequestMenu,
+	ChatTreeItem,
+	IChatCodeBlockInfo,
+	IChatFileTreeInfo,
+	IChatListItemRendererOptions,
+	IChatResponseIdentity,
+	IChatWidget,
+	IChatWidgetService
+} from '../chat.js';
 import { getCompactCodicon } from '../chatIcons.js';
 import { stripSystemNotificationWrapper } from '../chatRequestText.js';
 import { ChatModelFeedbackSurveyWidget } from '../feedbackSurvey/chatModelFeedbackSurveyWidget.js';
@@ -141,7 +225,19 @@ import { getInlineRequestAttachments, recoverAttachmentMentions } from '../../co
 import { ChatEditorOptions } from './chatOptions.js';
 import { ChatInputNotificationWidget } from './input/chatInputNotificationWidget.js';
 import { ChatCodeBlockContentProvider, CodeBlockPart } from './chatContentParts/codeBlockPart.js';
-import { autorun, autorunHandleChanges, autorunPerKeyedItem, autorunSelfDisposable, constObservable, derived, IObservable, observableFromEvent, observableSignal, observableSignalFromEvent, observableValue } from '../../../../../base/common/observable.js';
+import {
+	autorun,
+	autorunHandleChanges,
+	autorunPerKeyedItem,
+	autorunSelfDisposable,
+	constObservable,
+	derived,
+	IObservable,
+	observableFromEvent,
+	observableSignal,
+	observableSignalFromEvent,
+	observableValue
+} from '../../../../../base/common/observable.js';
 import { basename, isEqual } from '../../../../../base/common/resources.js';
 import { IAccessibilityService } from '../../../../../platform/accessibility/common/accessibility.js';
 import { ITelemetryService } from '../../../../../platform/telemetry/common/telemetry.js';
@@ -150,7 +246,15 @@ import { ChatPendingDragController } from './chatPendingDragAndDrop.js';
 import { HookType } from '../../common/promptSyntax/hookTypes.js';
 import { IWorkbenchEnvironmentService } from '../../../../services/environment/common/environmentService.js';
 import { AccessibilityWorkbenchSettingId } from '../../../accessibility/browser/accessibilityConfiguration.js';
-import { getImageGenerationBatch, isActiveBackgroundTerminalToolInvocation, isAskQuestionsToolInvocation, isCarouselToolConfirmation, isImageGenerationToolInProgress, isImageGenerationToolInvocation, isMcpToolInvocation } from './chatContentParts/toolInvocationParts/chatToolPartUtilities.js';
+import {
+	getImageGenerationBatch,
+	isActiveBackgroundTerminalToolInvocation,
+	isAskQuestionsToolInvocation,
+	isCarouselToolConfirmation,
+	isImageGenerationToolInProgress,
+	isImageGenerationToolInvocation,
+	isMcpToolInvocation
+} from './chatContentParts/toolInvocationParts/chatToolPartUtilities.js';
 import { isToolResultInputOutputDetails } from '../../common/tools/languageModelToolsService.js';
 import { isAgentHostTarget } from '../agentSessions/agentSessions.js';
 
@@ -254,8 +358,7 @@ export function buildPlanReviewProgressContent(review: IChatPlanReview, message:
 	const data = renderedAsUsed && !review.data?.rejected ? review.data : undefined;
 	const overall = data?.feedbackOverall?.trim();
 	const inlineMd = data?.feedbackInlineMarkdown?.trim();
-	const feedbackMarkdown = [overall, inlineMd].filter(value => !!value).join('\n\n')
-		|| data?.feedback?.trim();
+	const feedbackMarkdown = [overall, inlineMd].filter(value => !!value).join('\n\n') || data?.feedback?.trim();
 
 	const content = new MarkdownString(undefined, { supportThemeIcons: true });
 	content.appendText(message);
@@ -278,8 +381,8 @@ export function buildPlanReviewProgressContent(review: IChatPlanReview, message:
 				}
 				const planFileName = basename(planUri);
 				const label = planFileName
-					? localize('chat.planReview.openFullPlanFile', "Open full plan file ({0})", planFileName)
-					: localize('chat.planReview.openFullPlan', "Open full plan file");
+					? localize('chat.planReview.openFullPlanFile', 'Open full plan file ({0})', planFileName)
+					: localize('chat.planReview.openFullPlan', 'Open full plan file');
 				const planWidgetUri = planUri.with({ query: planUri.query ? `${planUri.query}&vscodeLinkType=file` : 'vscodeLinkType=file' });
 				content.appendMarkdown(`[${escapeMarkdownLinkLabel(label)}](${planWidgetUri.toString(true)})`);
 			}
@@ -355,18 +458,21 @@ function isEditOnlyMarkdown(part: IChatRendererContent): boolean {
 	if (part.codeblockUri?.isEdit) {
 		return true;
 	}
-	return hasEditCodeblockUriTag(part.content.value)
-		&& marked.lexer(part.content.value).every(token => token.type === 'space' || (token.type === 'code' && hasEditCodeblockUriTag(token.text)));
+	return (
+		hasEditCodeblockUriTag(part.content.value) &&
+		marked.lexer(part.content.value).every(token => token.type === 'space' || (token.type === 'code' && hasEditCodeblockUriTag(token.text)))
+	);
 }
 
 function isKeptVisiblePart(part: IChatContentPart | undefined): boolean {
-	return part instanceof ChatModelRouterDecisionContentPart
-		|| (part instanceof ChatAutoModeResolutionContentPart || part instanceof ChatSystemNotificationContentPart) && part.keepVisible;
+	return (
+		part instanceof ChatModelRouterDecisionContentPart ||
+		((part instanceof ChatAutoModeResolutionContentPart || part instanceof ChatSystemNotificationContentPart) && part.keepVisible)
+	);
 }
 
 function isSessionCreatedOutcomeTool(part: IChatRendererContent): boolean {
-	return (part.kind === 'toolInvocation' || part.kind === 'toolInvocationSerialized')
-		&& part.toolSpecificData?.kind === 'sessionCreated';
+	return (part.kind === 'toolInvocation' || part.kind === 'toolInvocationSerialized') && part.toolSpecificData?.kind === 'sessionCreated';
 }
 
 function getSessionCreatedOutcomeLink(part: IChatRendererContent): string | undefined {
@@ -399,7 +505,10 @@ function getFinalResponseLinkTargets(content: ReadonlyArray<IChatRendererContent
 	return targets;
 }
 
-export function getFinalResponseStartIndexAfterMovingResponseOutcomeTools(content: ReadonlyArray<IChatRendererContent>, allowSingleToolGap = false): number | undefined {
+export function getFinalResponseStartIndexAfterMovingResponseOutcomeTools(
+	content: ReadonlyArray<IChatRendererContent>,
+	allowSingleToolGap = false
+): number | undefined {
 	const finalResponseStartIndex = getFinalResponseStartIndex(content, allowSingleToolGap);
 	if (finalResponseStartIndex === undefined) {
 		return undefined;
@@ -423,9 +532,7 @@ export function moveResponseOutcomeToolsAfterFinalResponse(content: ReadonlyArra
 	if (outcomeTools.length === 0) {
 		return [...content];
 	}
-	const responseLinkTargets = outcomeTools.some(part => getSessionCreatedOutcomeLink(part) !== undefined)
-		? getFinalResponseLinkTargets(content)
-		: undefined;
+	const responseLinkTargets = outcomeTools.some(part => getSessionCreatedOutcomeLink(part) !== undefined) ? getFinalResponseLinkTargets(content) : undefined;
 	const seenSessionLinks = new Set<string>();
 	const uniqueOutcomeTools = outcomeTools.filter(part => {
 		const openLink = getSessionCreatedOutcomeLink(part);
@@ -457,12 +564,12 @@ export function formatCompletedResponseDisclosureLabel(stepCount: number, elapse
 	const elapsed = formatChatResponseElapsedTime(elapsedMs);
 	if (stepCount === 1) {
 		return elapsed
-			? localize('chat.responseCompletedOneStepIn', "Completed 1 step in {0}", elapsed)
-			: localize('chat.responseCompletedOneStep', "Completed 1 step");
+			? localize('chat.responseCompletedOneStepIn', 'Completed 1 step in {0}', elapsed)
+			: localize('chat.responseCompletedOneStep', 'Completed 1 step');
 	}
 	return elapsed
-		? localize('chat.responseCompletedStepsIn', "Completed {0} steps in {1}", stepCount, elapsed)
-		: localize('chat.responseCompletedSteps', "Completed {0} steps", stepCount);
+		? localize('chat.responseCompletedStepsIn', 'Completed {0} steps in {1}', stepCount, elapsed)
+		: localize('chat.responseCompletedSteps', 'Completed {0} steps', stepCount);
 }
 
 export function getVisibleCompletedResponseItemCount(nodes: ReadonlyArray<Node>): number {
@@ -493,28 +600,31 @@ export function getVisibleCompletedResponseItemCount(nodes: ReadonlyArray<Node>)
  * carries a footer label with exact counts but no completion time, since the
  * verbose footer already includes it in its accessible name.
  */
-export function formatResponseTokenStats(modelTotals: readonly IChatUsageModelTotal[] | undefined, completedAt?: number): { readonly markdown: MarkdownString; readonly markdownNotSupportedFallback: string; readonly footerAriaLabel: string } | undefined {
+export function formatResponseTokenStats(
+	modelTotals: readonly IChatUsageModelTotal[] | undefined,
+	completedAt?: number
+): { readonly markdown: MarkdownString; readonly markdownNotSupportedFallback: string; readonly footerAriaLabel: string } | undefined {
 	if (!modelTotals?.length) {
 		return undefined;
 	}
 
-	const title = localize('chat.responseTokenStats.title', "Response details");
+	const title = localize('chat.responseTokenStats.title', 'Response details');
 	const markdown = new MarkdownString();
 	markdown.appendMarkdown(`**${escapeMarkdownSyntaxTokens(title)}**\n\n`);
 
-	const formatInputTokens = (count: number | string) => localize('chat.responseTokenStats.input', "Input tokens: {0}", count);
-	const formatOutputTokens = (count: number | string) => localize('chat.responseTokenStats.output', "Output tokens: {0}", count);
-	const formatCachedInputTokens = (count: number | string) => localize('chat.responseTokenStats.cachedInput', "Cached input tokens: {0}", count);
+	const formatInputTokens = (count: number | string) => localize('chat.responseTokenStats.input', 'Input tokens: {0}', count);
+	const formatOutputTokens = (count: number | string) => localize('chat.responseTokenStats.output', 'Output tokens: {0}', count);
+	const formatCachedInputTokens = (count: number | string) => localize('chat.responseTokenStats.cachedInput', 'Cached input tokens: {0}', count);
 	const tokenDetailsAriaParts: string[] = [];
 	const completion = formatChatRequestTimestamp(completedAt);
 	let completed: string | undefined;
 	if (completion) {
-		completed = localize('chat.responseTokenStats.completed', "Completed: {0}", completion.fullText);
+		completed = localize('chat.responseTokenStats.completed', 'Completed: {0}', completion.fullText);
 		markdown.appendMarkdown(`${escapeMarkdownSyntaxTokens(completed)}\n\n`);
 	}
 
 	for (const total of modelTotals) {
-		const model = localize('chat.responseTokenStats.model', "Model: {0}", total.model);
+		const model = localize('chat.responseTokenStats.model', 'Model: {0}', total.model);
 		const input = formatInputTokens(formatTokenCount(total.inputTokens));
 		markdown.appendMarkdown(`${escapeMarkdownSyntaxTokens(model)}\n\n`);
 		markdown.appendMarkdown(`- ${escapeMarkdownSyntaxTokens(input)}\n`);
@@ -540,8 +650,10 @@ export function formatResponseTokenStats(modelTotals: readonly IChatUsageModelTo
 }
 
 export function shouldCollapseCompletedResponsePart(part: IChatRendererContent): boolean {
-	return (part.kind !== 'toolInvocation' && part.kind !== 'toolInvocationSerialized')
-		|| (!isImageGenerationToolInvocation(part) && !toolInvocationHasMcpAppData(part) && !(isParentSubagentTool(part) && isActiveSubagentToolInvocation(part)));
+	return (
+		(part.kind !== 'toolInvocation' && part.kind !== 'toolInvocationSerialized') ||
+		(!isImageGenerationToolInvocation(part) && !toolInvocationHasMcpAppData(part) && !(isParentSubagentTool(part) && isActiveSubagentToolInvocation(part)))
+	);
 }
 
 export function getCompletedResponseCollapseEndIndex(content: ReadonlyArray<IChatRendererContent>, finalResponseStartIndex: number): number {
@@ -560,8 +672,10 @@ export function getCompletedResponseCollapseEndIndex(content: ReadonlyArray<ICha
 	for (let index = 0; index < finalResponseStartIndex; index++) {
 		const part = content[index];
 		// Descendant tools share their root subagent's rendered card.
-		const hasActiveSubagent = (part.kind === 'toolInvocation' || part.kind === 'toolInvocationSerialized')
-			&& !part.subAgentInvocationId && activeSubagentGroups.has(part.toolCallId);
+		const hasActiveSubagent =
+			(part.kind === 'toolInvocation' || part.kind === 'toolInvocationSerialized') &&
+			!part.subAgentInvocationId &&
+			activeSubagentGroups.has(part.toolCallId);
 		if (hasActiveSubagent || !shouldCollapseCompletedResponsePart(part)) {
 			return index;
 		}
@@ -571,8 +685,11 @@ export function getCompletedResponseCollapseEndIndex(content: ReadonlyArray<ICha
 
 /** Match the list's nearest-pixel measurement for image responses so refreshes do not shift them. */
 function roundChatItemHeight(element: ChatTreeItem, height: number): number {
-	const hasImageGeneration = isResponseVM(element) && element.response.value.some(part =>
-		(part.kind === 'toolInvocation' || part.kind === 'toolInvocationSerialized') && isImageGenerationToolInvocation(part));
+	const hasImageGeneration =
+		isResponseVM(element) &&
+		element.response.value.some(
+			part => (part.kind === 'toolInvocation' || part.kind === 'toolInvocationSerialized') && isImageGenerationToolInvocation(part)
+		);
 	return hasImageGeneration ? Math.round(height) : Math.ceil(height);
 }
 
@@ -603,7 +720,7 @@ export function reconcileChatItemHeight(
 	normalizedHeight: number,
 	currentRenderedHeight: number | undefined,
 	isBeingRendered: boolean,
-	allocatedHeight: number | undefined,
+	allocatedHeight: number | undefined
 ): IChatItemHeightUpdate {
 	if (normalizedHeight === currentRenderedHeight) {
 		return { nextRenderedHeight: currentRenderedHeight, kind: 'none', height: normalizedHeight };
@@ -636,15 +753,21 @@ export function reconcileChatItemHeight(
  * `tokenStatsAriaLabel` is folded into the container's accessible name so the
  * token breakdown offered on hover is also available to screen readers.
  */
-export function renderChatResponseDetails(container: HTMLElement, details: string | undefined, completedAt: number | undefined, elapsedMs: number | undefined, verbose: boolean, tokenStatsAriaLabel?: string, workingTime?: string): HTMLElement | undefined {
+export function renderChatResponseDetails(
+	container: HTMLElement,
+	details: string | undefined,
+	completedAt: number | undefined,
+	elapsedMs: number | undefined,
+	verbose: boolean,
+	tokenStatsAriaLabel?: string,
+	workingTime?: string
+): HTMLElement | undefined {
 	dom.clearNode(container);
 	container.classList.remove('chat-response-flip-active', 'chat-response-flip-down', 'chat-response-flip-reset');
 
 	const completion = verbose ? formatChatRequestTimestamp(completedAt) : undefined;
 	const elapsed = completion ? formatChatResponseElapsedTime(elapsedMs) : undefined;
-	const alternate = completion?.isRelative
-		? formatChatResponseDetails(elapsed, completion.fullText)
-		: elapsed;
+	const alternate = completion?.isRelative ? formatChatResponseDetails(elapsed, completion.fullText) : elapsed;
 	const hasDetails = !!formatChatResponseDetails(details, completion?.text) || !!workingTime;
 
 	let completedAtElement: HTMLElement | undefined;
@@ -669,37 +792,46 @@ export function renderChatResponseDetails(container: HTMLElement, details: strin
 		dom.append(container, $('span.chat-response-working-time', undefined, workingTime));
 	}
 
-	const accessibleTiming = completion
-		? localize('chatResponseCompletedAt', "Completed {0}", completion.fullText)
-		: undefined;
-	const accessibleElapsed = elapsed ?? workingTime
-		? localize('chatResponseElapsed', "Elapsed time {0}", elapsed ?? workingTime)
-		: undefined;
+	const accessibleTiming = completion ? localize('chatResponseCompletedAt', 'Completed {0}', completion.fullText) : undefined;
+	const accessibleElapsed = (elapsed ?? workingTime) ? localize('chatResponseElapsed', 'Elapsed time {0}', elapsed ?? workingTime) : undefined;
 	container.ariaLabel = [accessibleTiming, accessibleElapsed, details, tokenStatsAriaLabel].filter(Boolean).join(', ');
 	container.classList.toggle('hidden', !hasDetails);
 	container.tabIndex = hasDetails ? 0 : -1;
 	return completedAtElement;
 }
 
-export function renderChatRequestTimestamp(container: HTMLElement, timestamp: number | undefined): { readonly element: HTMLElement; readonly hoverText?: string } | undefined {
+export function renderChatRequestTimestamp(
+	container: HTMLElement,
+	timestamp: number | undefined
+): { readonly element: HTMLElement; readonly hoverText?: string } | undefined {
 	const formatted = formatChatRequestTimestamp(timestamp);
 	if (!formatted) {
 		return undefined;
 	}
 
 	if (!formatted.isRelative) {
-		const element = dom.append(container, $('time.chat-request-timestamp', {
-			datetime: formatted.dateTime,
-			'aria-label': localize('chatRequestSentAt', "Sent {0}", formatted.fullText),
-			tabindex: 0,
-		}, formatted.text));
+		const element = dom.append(
+			container,
+			$(
+				'time.chat-request-timestamp',
+				{
+					datetime: formatted.dateTime,
+					'aria-label': localize('chatRequestSentAt', 'Sent {0}', formatted.fullText),
+					tabindex: 0
+				},
+				formatted.text
+			)
+		);
 		return { element, hoverText: formatted.fullText };
 	}
 
-	const element = dom.append(container, $('span.chat-request-timestamp', {
-		'aria-label': localize('chatRequestSentAt', "Sent {0}", formatted.fullText),
-		tabindex: 0,
-	}));
+	const element = dom.append(
+		container,
+		$('span.chat-request-timestamp', {
+			'aria-label': localize('chatRequestSentAt', 'Sent {0}', formatted.fullText),
+			tabindex: 0
+		})
+	);
 	const timing = dom.append(element, $('span.chat-request-timing.has-alternate'));
 	dom.append(timing, $('time.chat-request-relative', { datetime: formatted.dateTime }, formatted.text));
 	dom.append(timing, $('time.chat-request-full-date', { datetime: formatted.dateTime }, formatted.fullText));
@@ -710,7 +842,11 @@ export function shouldRenderInitialProgressiveContentImmediately(isComplete: boo
 	return !isComplete && hasMarkdownParts && !hasRenderData;
 }
 
-export function shouldStartNewCollapsedThinkingGroup(displayMode: ThinkingDisplayMode, existingGroup: 'reasoning' | 'items', incomingGroup: 'reasoning' | 'items'): boolean {
+export function shouldStartNewCollapsedThinkingGroup(
+	displayMode: ThinkingDisplayMode,
+	existingGroup: 'reasoning' | 'items',
+	incomingGroup: 'reasoning' | 'items'
+): boolean {
 	return displayMode === ThinkingDisplayMode.Collapsed && existingGroup !== incomingGroup;
 }
 
@@ -723,8 +859,11 @@ function isTimedThinkingPart(part: IChatRendererContent | undefined): part is IC
 }
 
 function isReasoningTimingBoundary(part: IChatRendererContent | undefined): boolean {
-	return !!part && !isNestedSubagentContent(part)
-		&& (part.kind === 'markdownContent' || part.kind === 'toolInvocation' || part.kind === 'toolInvocationSerialized');
+	return (
+		!!part &&
+		!isNestedSubagentContent(part) &&
+		(part.kind === 'markdownContent' || part.kind === 'toolInvocation' || part.kind === 'toolInvocationSerialized')
+	);
 }
 
 export function shouldShowFileChangesSummaryForSettings(isComplete: boolean, isLocalSession: boolean, showFileChanges: boolean): boolean {
@@ -736,21 +875,22 @@ export function shouldShowTurnPillsSummary(isComplete: boolean, isAgentHostSessi
 }
 
 export function shouldPinToolInvocationToThinking(state: IChatToolInvocation.StateKind, hasConfirmationMessages: boolean, hasMcpAppData: boolean): boolean {
-	return !hasMcpAppData
-		&& state !== IChatToolInvocation.StateKind.WaitingForConfirmation
-		&& state !== IChatToolInvocation.StateKind.WaitingForPostApproval
-		&& state !== IChatToolInvocation.StateKind.WaitingForAuthentication
-		&& !hasConfirmationMessages;
+	return (
+		!hasMcpAppData &&
+		state !== IChatToolInvocation.StateKind.WaitingForConfirmation &&
+		state !== IChatToolInvocation.StateKind.WaitingForPostApproval &&
+		state !== IChatToolInvocation.StateKind.WaitingForAuthentication &&
+		!hasConfirmationMessages
+	);
 }
 
 function toolInvocationHasMcpAppData(toolInvocation: IChatToolInvocation | IChatToolInvocationSerialized): boolean {
 	return toolInvocation.toolSpecificData?.kind === 'input' && !!toolInvocation.toolSpecificData.mcpAppData;
 }
 
-const forceVerboseLayoutTracing = false
-	// || Boolean("TRUE") // causes a linter warning so that it cannot be pushed
-	;
+const forceVerboseLayoutTracing = false;
 
+// || Boolean("TRUE") // causes a linter warning so that it cannot be pushed
 interface IPendingChatItemHeightUpdate extends IDisposable {
 	readonly element: ChatTreeItem;
 	remeasure: boolean;
@@ -793,21 +933,29 @@ export function showsResponseToolbar(element: IChatResponseViewModel): boolean {
 	return element.isComplete && !isInlineTimingNotificationResponse(element);
 }
 
-export function shouldHideChatUserIdentity(username: string, sessionResource: URI, isResponse: boolean, isSessionsWindow: boolean, isSystemInitiatedRequest: boolean): boolean {
+export function shouldHideChatUserIdentity(
+	username: string,
+	sessionResource: URI,
+	isResponse: boolean,
+	isSessionsWindow: boolean,
+	isSystemInitiatedRequest: boolean
+): boolean {
 	const sessionType = getChatSessionType(sessionResource);
-	return username === COPILOT_USERNAME ||
-		(isResponse && isCopilotAgentHostSessionType(sessionType)) ||
-		isSessionsWindow ||
-		isSystemInitiatedRequest;
+	return username === COPILOT_USERNAME || (isResponse && isCopilotAgentHostSessionType(sessionType)) || isSessionsWindow || isSystemInitiatedRequest;
 }
 
 function upvoteAnimationSettingToEnum(value: string | undefined): ClickAnimation | undefined {
 	switch (value) {
-		case 'confetti': return ClickAnimation.Confetti;
-		case 'floatingThumbs': return ClickAnimation.FloatingIcons;
-		case 'pulseWave': return ClickAnimation.PulseWave;
-		case 'radiantLines': return ClickAnimation.RadiantLines;
-		default: return undefined;
+		case 'confetti':
+			return ClickAnimation.Confetti;
+		case 'floatingThumbs':
+			return ClickAnimation.FloatingIcons;
+		case 'pulseWave':
+			return ClickAnimation.PulseWave;
+		case 'radiantLines':
+			return ClickAnimation.RadiantLines;
+		default:
+			return undefined;
 	}
 }
 
@@ -827,14 +975,14 @@ class PersistentBackgroundResponseActivity extends Disposable {
 	private readonly cache: IPersistentBackgroundToolCacheEntry = {
 		processedPartCount: 0,
 		lastProcessedPart: undefined,
-		toolInvocations: [],
+		toolInvocations: []
 	};
 	private readonly toolObservers = this._register(new DisposableMap<IChatToolInvocation>());
 	activity: IPersistentBackgroundActivity = { activeSubagentCount: 0, activeBackgroundTerminalCount: 0 };
 
 	constructor(
 		private readonly response: IChatResponseViewModel,
-		private readonly onDidChange: (previous: IPersistentBackgroundActivity, current: IPersistentBackgroundActivity) => void,
+		private readonly onDidChange: (previous: IPersistentBackgroundActivity, current: IPersistentBackgroundActivity) => void
 	) {
 		super();
 		this.refresh(false);
@@ -843,8 +991,9 @@ class PersistentBackgroundResponseActivity extends Disposable {
 
 	private refresh(notify: boolean): void {
 		const parts = this.response.response.value;
-		const retainedPrefix = this.cache.processedPartCount <= parts.length
-			&& (this.cache.processedPartCount === 0 || this.cache.lastProcessedPart === parts[this.cache.processedPartCount - 1]);
+		const retainedPrefix =
+			this.cache.processedPartCount <= parts.length &&
+			(this.cache.processedPartCount === 0 || this.cache.lastProcessedPart === parts[this.cache.processedPartCount - 1]);
 		if (!retainedPrefix) {
 			this.cache.processedPartCount = 0;
 			this.cache.lastProcessedPart = undefined;
@@ -857,14 +1006,17 @@ class PersistentBackgroundResponseActivity extends Disposable {
 				this.cache.toolInvocations.push(part);
 				if (part.kind === 'toolInvocation') {
 					let initialized = false;
-					this.toolObservers.set(part, autorun(reader => {
-						part.state.read(reader);
-						part.toolSpecificDataKind.read(reader);
-						if (initialized) {
-							this.refresh(true);
-						}
-						initialized = true;
-					}));
+					this.toolObservers.set(
+						part,
+						autorun(reader => {
+							part.state.read(reader);
+							part.toolSpecificDataKind.read(reader);
+							if (initialized) {
+								this.refresh(true);
+							}
+							initialized = true;
+						})
+					);
 				}
 			}
 		}
@@ -872,8 +1024,7 @@ class PersistentBackgroundResponseActivity extends Disposable {
 		this.cache.lastProcessedPart = parts.at(-1);
 		const previous = this.activity;
 		const current = getPersistentBackgroundActivity(this.cache.toolInvocations);
-		if (previous.activeSubagentCount === current.activeSubagentCount
-			&& previous.activeBackgroundTerminalCount === current.activeBackgroundTerminalCount) {
+		if (previous.activeSubagentCount === current.activeSubagentCount && previous.activeBackgroundTerminalCount === current.activeBackgroundTerminalCount) {
 			return;
 		}
 		this.activity = current;
@@ -890,25 +1041,31 @@ class PersistentBackgroundActivityTracker extends Disposable {
 
 	constructor(
 		private readonly viewModel: IChatViewModel,
-		private readonly onDidChange: () => void,
+		private readonly onDidChange: () => void
 	) {
 		super();
 		this.reconcileResponses();
-		this._register(viewModel.model.onDidChange(event => {
-			if (event.kind === 'addRequest'
-				|| event.kind === 'addResponse'
-				|| event.kind === 'removeRequest'
-				|| event.kind === 'initialize'
-				|| event.kind === 'setHidden') {
-				this.reconcileResponses();
-			}
-		}));
+		this._register(
+			viewModel.model.onDidChange(event => {
+				if (
+					event.kind === 'addRequest' ||
+					event.kind === 'addResponse' ||
+					event.kind === 'removeRequest' ||
+					event.kind === 'initialize' ||
+					event.kind === 'setHidden'
+				) {
+					this.reconcileResponses();
+				}
+			})
+		);
 		const backgroundShellCount = viewModel.model.backgroundShellCount;
 		if (backgroundShellCount) {
-			this._register(autorun(reader => {
-				backgroundShellCount.read(reader);
-				this.onDidChange();
-			}));
+			this._register(
+				autorun(reader => {
+					backgroundShellCount.read(reader);
+					this.onDidChange();
+				})
+			);
 		}
 	}
 
@@ -920,7 +1077,7 @@ class PersistentBackgroundActivityTracker extends Disposable {
 		const current = this.ensureResponse(response).activity;
 		return {
 			activeSubagentCount: this.activeSubagentCount - current.activeSubagentCount,
-			activeBackgroundTerminalCount: this.activeBackgroundTerminalCount - current.activeBackgroundTerminalCount,
+			activeBackgroundTerminalCount: this.activeBackgroundTerminalCount - current.activeBackgroundTerminalCount
 		};
 	}
 
@@ -948,8 +1105,7 @@ class PersistentBackgroundActivityTracker extends Disposable {
 	}
 
 	private updateTotals(previous: IPersistentBackgroundActivity, current: IPersistentBackgroundActivity): void {
-		if (previous.activeSubagentCount === current.activeSubagentCount
-			&& previous.activeBackgroundTerminalCount === current.activeBackgroundTerminalCount) {
+		if (previous.activeSubagentCount === current.activeSubagentCount && previous.activeBackgroundTerminalCount === current.activeBackgroundTerminalCount) {
 			return;
 		}
 		this.activeSubagentCount += current.activeSubagentCount - previous.activeSubagentCount;
@@ -961,7 +1117,10 @@ class PersistentBackgroundActivityTracker extends Disposable {
 class ChatWorkingProgressAnchor implements IChatContentPart {
 	readonly domNode = dom.$('.chat-working-progress-anchor');
 
-	constructor(private _part: ChatWorkingProgressContentPart | undefined, private readonly onDispose: () => void) { }
+	constructor(
+		private _part: ChatWorkingProgressContentPart | undefined,
+		private readonly onDispose: () => void
+	) {}
 
 	get part(): ChatWorkingProgressContentPart | undefined {
 		return this._part;
@@ -995,13 +1154,16 @@ export class ChatListItemRenderer extends Disposable implements ITreeRenderer<Ch
 	private readonly stickyScrollSourceWidthRatioByRequestId = new Map<string, number>();
 	private readonly appliedStickyScrollWidthRatioByBubble = new WeakMap<HTMLElement, number>();
 	private readonly stickyScrollSourceRangesByRequestId = new Map<string, IStickyScrollNodeSourceRange | null>();
-	private readonly stickyScrollRequestContentById = new Map<string, {
-		contentKey: string;
-		content: string | undefined;
-		variables: IChatRequestViewModel['variables'];
-		isEditing: boolean;
-		hasContent: boolean;
-	}>();
+	private readonly stickyScrollRequestContentById = new Map<
+		string,
+		{
+			contentKey: string;
+			content: string | undefined;
+			variables: IChatRequestViewModel['variables'];
+			isEditing: boolean;
+			hasContent: boolean;
+		}
+	>();
 	private readonly pendingStickyScrollSourceRangePass = this._register(new MutableDisposable<IDisposable>());
 	private runningStickyScrollSourceRangePass = false;
 	private forceStickyScrollRefreshAfterPass = false;
@@ -1114,17 +1276,21 @@ export class ChatListItemRenderer extends Disposable implements ITreeRenderer<Ch
 		@IAccessibilityService private readonly accessibilityService: IAccessibilityService,
 		@IWorkbenchEnvironmentService private readonly environmentService: IWorkbenchEnvironmentService,
 		@ITelemetryService private readonly telemetryService: ITelemetryService,
-		@INotificationService private readonly notificationService: INotificationService,
+		@INotificationService private readonly notificationService: INotificationService
 	) {
 		super();
 		this._sessionLinkDetector = new ChatInputSessionLinkDetector(productService.urlProtocol, logService);
-		this._register(this.scheduledRequestActionRunner.onDidRun(event => {
-			if (event.error) {
-				this.notificationService.error(event.error);
-			}
-		}));
+		this._register(
+			this.scheduledRequestActionRunner.onDidRun(event => {
+				if (event.error) {
+					this.notificationService.error(event.error);
+				}
+			})
+		);
 		this.layoutTrace = this._register(new ChatLayoutTrace(() => performance.now(), logService));
-		this.persistentBackgroundActivityTracker.value = viewModel ? new PersistentBackgroundActivityTracker(viewModel, () => this.updateWorkingProgressForBackgroundActivity()) : undefined;
+		this.persistentBackgroundActivityTracker.value = viewModel
+			? new PersistentBackgroundActivityTracker(viewModel, () => this.updateWorkingProgressForBackgroundActivity())
+			: undefined;
 
 		this.chatContentMarkdownRenderer = this.instantiationService.createInstance(ChatContentMarkdownRenderer);
 		this.markdownDecorationsRenderer = this._register(this.instantiationService.createInstance(ChatMarkdownDecorationsRenderer));
@@ -1132,34 +1298,42 @@ export class ChatListItemRenderer extends Disposable implements ITreeRenderer<Ch
 		this._toolEditorPool = this._register(this.instantiationService.createInstance(EditorPool, editorOptions, delegate, overflowWidgetsDomNode, true));
 		this._diffEditorPool = this._register(this.instantiationService.createInstance(DiffEditorPool, editorOptions, delegate, overflowWidgetsDomNode, true));
 		this._treePool = this._register(this.instantiationService.createInstance(TreePool, this._onDidChangeVisibility.event));
-		this._contentReferencesListPool = this._register(this.instantiationService.createInstance(CollapsibleListPool, this._onDidChangeVisibility.event, undefined, undefined));
+		this._contentReferencesListPool = this._register(
+			this.instantiationService.createInstance(CollapsibleListPool, this._onDidChangeVisibility.event, undefined, undefined)
+		);
 		this._changesSummaryFileListPool = this._register(this.instantiationService.createInstance(ChangesSummaryFileListPool, undefined));
 
 		this._inlineTextModels = this._register(this.instantiationService.createInstance(InlineTextModelCollection));
-		this._thinkingTitles = this._register(this.instantiationService.createInstance(ChatThinkingTitleController, delegate.container, () => delegate.stickyScrollTopPadding, undefined));
+		this._thinkingTitles = this._register(
+			this.instantiationService.createInstance(ChatThinkingTitleController, delegate.container, () => delegate.stickyScrollTopPadding, undefined)
+		);
 		this._register(this.instantiationService.createInstance(ChatCodeBlockContentProvider));
 		// Auto-skip pending question carousels when user submits a new chat message
-		this._register(this.chatService.onDidSubmitRequest(e => {
-			const carousels = this.pendingQuestionCarousels.get(e.chatSessionResource);
-			if (carousels) {
-				for (const carousel of carousels) {
-					carousel.skip();
-				}
-				carousels.clear();
-			}
-		}));
-
-		// Auto-skip all pending question carousels when auto-reply is enabled mid-session
-		this._register(this.configService.onDidChangeConfiguration(e => {
-			if (e.affectsConfiguration(ChatConfiguration.AutoReply) && this.configService.getValue<boolean>(ChatConfiguration.AutoReply)) {
-				for (const [, carousels] of this.pendingQuestionCarousels) {
+		this._register(
+			this.chatService.onDidSubmitRequest(e => {
+				const carousels = this.pendingQuestionCarousels.get(e.chatSessionResource);
+				if (carousels) {
 					for (const carousel of carousels) {
 						carousel.skip();
 					}
 					carousels.clear();
 				}
-			}
-		}));
+			})
+		);
+
+		// Auto-skip all pending question carousels when auto-reply is enabled mid-session
+		this._register(
+			this.configService.onDidChangeConfiguration(e => {
+				if (e.affectsConfiguration(ChatConfiguration.AutoReply) && this.configService.getValue<boolean>(ChatConfiguration.AutoReply)) {
+					for (const [, carousels] of this.pendingQuestionCarousels) {
+						for (const carousel of carousels) {
+							carousel.skip();
+						}
+						carousels.clear();
+					}
+				}
+			})
+		);
 		this.observeToolConfirmations();
 	}
 
@@ -1236,7 +1410,7 @@ export class ChatListItemRenderer extends Disposable implements ITreeRenderer<Ch
 			normalizedHeight,
 			element.currentRenderedHeight,
 			element === this._elementBeingRendered,
-			template.allocatedHeight,
+			template.allocatedHeight
 		);
 		element.currentRenderedHeight = update.nextRenderedHeight;
 
@@ -1259,16 +1433,23 @@ export class ChatListItemRenderer extends Disposable implements ITreeRenderer<Ch
 			pending = { element, remeasure: false, dispose: () => store.dispose() };
 			this.pendingHeightUpdates.set(template, pending);
 			const update = pending;
-			store.add(dom.scheduleAtNextAnimationFrame(dom.getWindow(template.rowContainer), () => {
-				this.pendingHeightUpdates.deleteAndDispose(template);
-				if (template.currentElement !== element || !template.rowContainer.isConnected) {
-					return;
-				}
-				const notified = update.remeasure && this.fireItemHeightChange(template);
-				if (!notified && update.initialHeight !== undefined && element.currentRenderedHeight === update.initialHeight && element !== this._elementBeingRendered) {
-					this._onDidChangeItemHeight.fire({ element, height: update.initialHeight });
-				}
-			}));
+			store.add(
+				dom.scheduleAtNextAnimationFrame(dom.getWindow(template.rowContainer), () => {
+					this.pendingHeightUpdates.deleteAndDispose(template);
+					if (template.currentElement !== element || !template.rowContainer.isConnected) {
+						return;
+					}
+					const notified = update.remeasure && this.fireItemHeightChange(template);
+					if (
+						!notified &&
+						update.initialHeight !== undefined &&
+						element.currentRenderedHeight === update.initialHeight &&
+						element !== this._elementBeingRendered
+					) {
+						this._onDidChangeItemHeight.fire({ element, height: update.initialHeight });
+					}
+				})
+			);
 		}
 		if (initialHeight === undefined) {
 			pending.remeasure = true;
@@ -1322,7 +1503,7 @@ export class ChatListItemRenderer extends Disposable implements ITreeRenderer<Ch
 	private getProgressiveRenderRate(element: IChatResponseViewModel): number {
 		const enum Rate {
 			Min = 40,
-			Max = 2000,
+			Max = 2000
 		}
 
 		const minAfterComplete = 80;
@@ -1349,10 +1530,7 @@ export class ChatListItemRenderer extends Disposable implements ITreeRenderer<Ch
 	}
 
 	getStickyScrollSourceRange(element: ChatTreeItem, defaultRange: IStickyScrollNodeSourceRange): IStickyScrollNodeSourceRange | undefined {
-		if (!isRequestVM(element)
-			|| element.isSystemInitiated
-			|| !!element.confirmation
-			|| !this.requestHasStickyScrollContent(element)) {
+		if (!isRequestVM(element) || element.isSystemInitiated || !!element.confirmation || !this.requestHasStickyScrollContent(element)) {
 			return undefined;
 		}
 
@@ -1406,7 +1584,9 @@ export class ChatListItemRenderer extends Disposable implements ITreeRenderer<Ch
 		this.stickyProgressObservation.clear();
 		this.clearStickyProgress();
 		this.viewModel = viewModel;
-		this.persistentBackgroundActivityTracker.value = viewModel ? new PersistentBackgroundActivityTracker(viewModel, () => this.updateWorkingProgressForBackgroundActivity()) : undefined;
+		this.persistentBackgroundActivityTracker.value = viewModel
+			? new PersistentBackgroundActivityTracker(viewModel, () => this.updateWorkingProgressForBackgroundActivity())
+			: undefined;
 		this._announcedToolProgressKeys.clear();
 		this._notifiedQuestionCarousels.clear();
 		this.codeBlocksByEditorUri.clear();
@@ -1435,7 +1615,10 @@ export class ChatListItemRenderer extends Disposable implements ITreeRenderer<Ch
 		this.observeStickyProgress();
 	}
 
-	setWorkingProgressContainer(container: HTMLElement, isOutsideViewport: (response: IChatResponseViewModel, anchor: HTMLElement | undefined) => boolean): void {
+	setWorkingProgressContainer(
+		container: HTMLElement,
+		isOutsideViewport: (response: IChatResponseViewModel, anchor: HTMLElement | undefined) => boolean
+	): void {
 		this.stickyProgressContainer = container;
 		this.isWorkingProgressOutsideViewport = isOutsideViewport;
 		this.observeStickyProgress();
@@ -1470,44 +1653,52 @@ export class ChatListItemRenderer extends Disposable implements ITreeRenderer<Ch
 		const changed = observableSignalFromEvent(this, Event.any(viewModel.onDidChange, this.configService.onDidChangeConfiguration));
 		const coalescedChange = observableSignal(this);
 		let hasPendingChange = false;
-		store.add(autorunHandleChanges({
-			changeTracker: {
-				createChangeSummary: () => undefined,
-				// A response can change many times in one task, and each update reads all of its parts.
-				handleChange: context => {
-					if (context.didChange(coalescedChange) || this.getStickyProgressResponse() !== this.stickyProgressResponse) {
-						return true;
-					}
-					if (!hasPendingChange) {
-						hasPendingChange = true;
-						queueMicrotask(() => {
-							hasPendingChange = false;
-							if (!store.isDisposed) {
-								coalescedChange.trigger(undefined);
+		store.add(
+			autorunHandleChanges(
+				{
+					changeTracker: {
+						createChangeSummary: () => undefined,
+						// A response can change many times in one task, and each update reads all of its parts.
+						handleChange: context => {
+							if (context.didChange(coalescedChange) || this.getStickyProgressResponse() !== this.stickyProgressResponse) {
+								return true;
 							}
-						});
+							if (!hasPendingChange) {
+								hasPendingChange = true;
+								queueMicrotask(() => {
+									hasPendingChange = false;
+									if (!store.isDisposed) {
+										coalescedChange.trigger(undefined);
+									}
+								});
+							}
+							return false;
+						}
 					}
-					return false;
 				},
-			},
-		}, reader => {
-			coalescedChange.read(reader);
-			changed.read(reader);
-			const response = viewModel.getItems().findLast(isResponseVM);
-			response?.model.isIncomplete.read(reader);
-			viewModel.model.backgroundShellCount?.read(reader);
-			for (const part of response?.response.value ?? []) {
-				if (part.kind === 'toolInvocation' || part.kind === 'elicitation2') {
-					part.state.read(reader);
+				reader => {
+					coalescedChange.read(reader);
+					changed.read(reader);
+					const response = viewModel.getItems().findLast(isResponseVM);
+					response?.model.isIncomplete.read(reader);
+					viewModel.model.backgroundShellCount?.read(reader);
+					for (const part of response?.response.value ?? []) {
+						if (part.kind === 'toolInvocation' || part.kind === 'elicitation2') {
+							part.state.read(reader);
+						}
+					}
+					this.updateStickyProgressContent();
 				}
-			}
-			this.updateStickyProgressContent();
-		}));
+			)
+		);
 	}
 
 	private isStickyProgressEnabled(): boolean {
-		return !!this.stickyProgressContainer && this.isPersistentProgressEnabled()
-			&& this.configService.getValue<boolean>(ChatConfiguration.ProgressBorder) !== true;
+		return (
+			!!this.stickyProgressContainer &&
+			this.isPersistentProgressEnabled() &&
+			this.configService.getValue<boolean>(ChatConfiguration.ProgressBorder) !== true
+		);
 	}
 
 	/** The response whose working progress stays visible while scrolling: the latest one, while it is in progress. */
@@ -1527,27 +1718,40 @@ export class ChatListItemRenderer extends Disposable implements ITreeRenderer<Ch
 		const responseChanged = this.stickyProgressResponse !== response;
 		if (responseChanged) {
 			this.clearStickyProgress();
-			this.stickyProgressPart.value = this.instantiationService.createInstance(ChatWorkingProgressContentPart, progress, this.chatContentMarkdownRenderer, {
-				element: response,
-				elementIndex: this.viewModel?.getItems().indexOf(response) ?? 0,
-				container,
-				content: [progress],
-				contentIndex: 0,
-				suppressProgressShimmer: true,
-				editorPool: this._editorPool,
-				diffEditorPool: this._diffEditorPool,
-				currentWidth: this._currentLayoutWidth,
-				onDidChangeVisibility: this._onDidChangeVisibility.event,
-				progressMessageAction: this.rendererOptions.progressMessageAction,
-				backgroundActivityPillSections: this.rendererOptions.backgroundActivityPillSections,
-				inlineTextModels: this._inlineTextModels,
-				codeBlockStartIndex: 0,
-				treeStartIndex: 0,
-			});
+			this.stickyProgressPart.value = this.instantiationService.createInstance(
+				ChatWorkingProgressContentPart,
+				progress,
+				this.chatContentMarkdownRenderer,
+				{
+					element: response,
+					elementIndex: this.viewModel?.getItems().indexOf(response) ?? 0,
+					container,
+					content: [progress],
+					contentIndex: 0,
+					suppressProgressShimmer: true,
+					editorPool: this._editorPool,
+					diffEditorPool: this._diffEditorPool,
+					currentWidth: this._currentLayoutWidth,
+					onDidChangeVisibility: this._onDidChangeVisibility.event,
+					progressMessageAction: this.rendererOptions.progressMessageAction,
+					backgroundActivityPillSections: this.rendererOptions.backgroundActivityPillSections,
+					inlineTextModels: this._inlineTextModels,
+					codeBlockStartIndex: 0,
+					treeStartIndex: 0
+				}
+			);
 			this.stickyProgressResponse = response;
 			container.classList.remove('hidden');
 		}
-		const contentChanged = this.stickyProgressPart.value?.updateWorkingContent(progress.content, progress.isActive, progress.announce, progress.progressStep, progress.showDelayedProgressMessage, progress.imageGeneration, progress.backgroundActivity);
+		const contentChanged = this.stickyProgressPart.value?.updateWorkingContent(
+			progress.content,
+			progress.isActive,
+			progress.announce,
+			progress.progressStep,
+			progress.showDelayedProgressMessage,
+			progress.imageGeneration,
+			progress.backgroundActivity
+		);
 		// Rendering, scrolling and layout handle movement when the status itself is unchanged.
 		if (responseChanged || contentChanged) {
 			this.updateStickyProgress();
@@ -1624,42 +1828,63 @@ export class ChatListItemRenderer extends Disposable implements ITreeRenderer<Ch
 		store.add(Event.once(viewModel.onDidDisposeModel)(() => store.dispose()));
 		const responses = observableFromEvent(this, viewModel.onDidChange, () => viewModel.getItems().filter(isResponseVM));
 		const editing = observableFromEvent(this, viewModel.onDidChangeEditing, () => !!viewModel.editing);
-		const enabled = observableFromEvent(this, this.configService.onDidChangeConfiguration, () => this.configService.getValue<boolean>(ChatConfiguration.ToolConfirmationCarousel));
+		const enabled = observableFromEvent(this, this.configService.onDidChangeConfiguration, () =>
+			this.configService.getValue<boolean>(ChatConfiguration.ToolConfirmationCarousel)
+		);
 		// Only the renderer of the widget that docks the chat's input requests registers its tool approvals there, and removes them
 		const widget = observableFromEvent(this, this.onDidChangeInputRequestWidgets(), () => this.getDockingWidget(viewModel.sessionResource));
 
-		store.add(autorunPerKeyedItem(responses, response => response.id, (_id, response$, responseStore) => {
-			const response = response$.get();
-			const changed = observableSignalFromEvent(this, response.model.onDidChange);
-			const pendingTools = derived(reader => {
-				changed.read(reader);
-				if (!enabled.read(reader) || editing.read(reader) || !response.model.isPendingConfirmation.read(reader)) {
-					return [];
+		store.add(
+			autorunPerKeyedItem(
+				responses,
+				response => response.id,
+				(_id, response$, responseStore) => {
+					const response = response$.get();
+					const changed = observableSignalFromEvent(this, response.model.onDidChange);
+					const pendingTools = derived(reader => {
+						changed.read(reader);
+						if (!enabled.read(reader) || editing.read(reader) || !response.model.isPendingConfirmation.read(reader)) {
+							return [];
+						}
+						return response.response.value.filter(
+							(part): part is IChatToolInvocation =>
+								part.kind === 'toolInvocation' && !isParentSubagentTool(part) && isCarouselToolConfirmation(part, part.state.read(reader))
+						);
+					});
+					responseStore.add(
+						autorunPerKeyedItem(
+							pendingTools,
+							tool => tool.toolCallId,
+							(_toolCallId, tool$, toolStore) => {
+								toolStore.add(
+									autorun(reader => {
+										const targetWidget = widget.read(reader);
+										const tool = tool$.read(reader);
+										if (targetWidget) {
+											reader.store.add(this.addModelToolConfirmation(response, tool, targetWidget));
+										}
+									})
+								);
+							}
+						)
+					);
 				}
-				return response.response.value.filter((part): part is IChatToolInvocation =>
-					part.kind === 'toolInvocation' && !isParentSubagentTool(part) && isCarouselToolConfirmation(part, part.state.read(reader)));
-			});
-			responseStore.add(autorunPerKeyedItem(pendingTools, tool => tool.toolCallId, (_toolCallId, tool$, toolStore) => {
-				toolStore.add(autorun(reader => {
-					const targetWidget = widget.read(reader);
-					const tool = tool$.read(reader);
-					if (targetWidget) {
-						reader.store.add(this.addModelToolConfirmation(response, tool, targetWidget));
-					}
-				}));
-			}));
-		}));
+			)
+		);
 	}
 
 	private addModelToolConfirmation(response: IChatResponseViewModel, tool: IChatToolInvocation, widget: IChatWidget): IDisposable {
-		const parent = response.response.value.find(part =>
-			(part.kind === 'toolInvocation' || part.kind === 'toolInvocationSerialized') && part.toolCallId === tool.subAgentInvocationId);
-		const subagentData = (parent?.kind === 'toolInvocation' || parent?.kind === 'toolInvocationSerialized') && parent.toolSpecificData?.kind === 'subagent'
-			? parent.toolSpecificData
-			: undefined;
-		const subagentTitle = tool.subAgentInvocationId ? subagentData?.description ?? localize('confirmationSubagent', "Subagent") : undefined;
+		const parent = response.response.value.find(
+			part => (part.kind === 'toolInvocation' || part.kind === 'toolInvocationSerialized') && part.toolCallId === tool.subAgentInvocationId
+		);
+		const subagentData =
+			(parent?.kind === 'toolInvocation' || parent?.kind === 'toolInvocationSerialized') && parent.toolSpecificData?.kind === 'subagent'
+				? parent.toolSpecificData
+				: undefined;
+		const subagentTitle = tool.subAgentInvocationId ? (subagentData?.description ?? localize('confirmationSubagent', 'Subagent')) : undefined;
 		// The subagent as the list renders it now, where it does
-		const getSubagentPart = (subAgentInvocationId: string) => subAgentInvocationId ? this.getSubagentPart(this.getTemplateDataForRequestId(response.id)?.renderedParts, subAgentInvocationId) : undefined;
+		const getSubagentPart = (subAgentInvocationId: string) =>
+			subAgentInvocationId ? this.getSubagentPart(this.getTemplateDataForRequestId(response.id)?.renderedParts, subAgentInvocationId) : undefined;
 		const revealSubagent = (subAgentInvocationId: string) => {
 			const chatResource = getSubagentPart(subAgentInvocationId)?.getChatResource() ?? subagentData?.chatResource;
 			if (this.isSessionsChat && chatResource) {
@@ -1670,9 +1895,7 @@ export class ChatListItemRenderer extends Disposable implements ITreeRenderer<Ch
 				getSubagentPart(subAgentInvocationId)?.domNode.scrollIntoView({ behavior: 'smooth', block: 'center' });
 			}
 		};
-		const revealSubagentLabel = this.isSessionsChat && subagentTitle
-			? localize('openSubagentChat', "Open {0} Chat", subagentTitle)
-			: undefined;
+		const revealSubagentLabel = this.isSessionsChat && subagentTitle ? localize('openSubagentChat', 'Open {0} Chat', subagentTitle) : undefined;
 		const context: IChatContentPartRenderContext = {
 			element: response,
 			focusInput: () => this.getFocusWidget(response.sessionResource)?.focusInput(),
@@ -1686,7 +1909,7 @@ export class ChatListItemRenderer extends Disposable implements ITreeRenderer<Ch
 			onDidChangeVisibility: this._onDidChangeVisibility.event,
 			inlineTextModels: this._inlineTextModels,
 			codeBlockStartIndex: 0,
-			treeStartIndex: 0,
+			treeStartIndex: 0
 		};
 		const factory = this.createCarouselToolPartFactory(context, context.codeBlockStartIndex);
 		const inputPart = widget.inputPart;
@@ -1800,45 +2023,51 @@ export class ChatListItemRenderer extends Disposable implements ITreeRenderer<Ch
 
 		const header = dom.append(headerParent, $('.header'));
 		const contextKeyService = templateDisposables.add(this.contextKeyService.createScoped(rowContainer));
-		const scopedInstantiationService = templateDisposables.add(this.instantiationService.createChild(new ServiceCollection([IContextKeyService, contextKeyService])));
+		const scopedInstantiationService = templateDisposables.add(
+			this.instantiationService.createChild(new ServiceCollection([IContextKeyService, contextKeyService]))
+		);
 
 		const requestHover = dom.append(rowContainer, $('.request-hover'));
 		let titleToolbar: MenuWorkbenchToolBar | undefined;
 		if (this.rendererOptions.noHeader) {
 			header.classList.add('hidden');
 		} else {
-			titleToolbar = templateDisposables.add(scopedInstantiationService.createInstance(MenuWorkbenchToolBar, requestHover, MenuId.ChatMessageTitle, {
-				menuOptions: {
-					shouldForwardArgs: true
-				},
-				toolbarOptions: {
-					shouldInlineSubmenu: submenu => submenu.actions.length <= 1
-				},
-			}));
+			titleToolbar = templateDisposables.add(
+				scopedInstantiationService.createInstance(MenuWorkbenchToolBar, requestHover, MenuId.ChatMessageTitle, {
+					menuOptions: {
+						shouldForwardArgs: true
+					},
+					toolbarOptions: {
+						shouldInlineSubmenu: submenu => submenu.actions.length <= 1
+					}
+				})
+			);
 		}
 		this.hoverHidden(requestHover);
 
 		const checkpointContainer = dom.append(rowContainer, $('.checkpoint-container'));
 		dom.append(checkpointContainer, $('.checkpoint-line-left'));
 
-		const checkpointToolbar = templateDisposables.add(scopedInstantiationService.createInstance(MenuWorkbenchToolBar, checkpointContainer, MenuId.ChatMessageCheckpoint, {
-			actionViewItemProvider: (action, options) => {
-				if (action instanceof MenuItemAction) {
-					if (action.item.id === ForkConversationActionId) {
-						return this.instantiationService.createInstance(ChatForkActionViewItem, action, { hoverDelegate: options.hoverDelegate });
+		const checkpointToolbar = templateDisposables.add(
+			scopedInstantiationService.createInstance(MenuWorkbenchToolBar, checkpointContainer, MenuId.ChatMessageCheckpoint, {
+				actionViewItemProvider: (action, options) => {
+					if (action instanceof MenuItemAction) {
+						if (action.item.id === ForkConversationActionId) {
+							return this.instantiationService.createInstance(ChatForkActionViewItem, action, { hoverDelegate: options.hoverDelegate });
+						}
+						return this.instantiationService.createInstance(CodiconActionViewItem, action, { hoverDelegate: options.hoverDelegate });
 					}
-					return this.instantiationService.createInstance(CodiconActionViewItem, action, { hoverDelegate: options.hoverDelegate });
+					return undefined;
+				},
+				renderDropdownAsChildElement: true,
+				menuOptions: {
+					shouldForwardArgs: true
+				},
+				toolbarOptions: {
+					shouldInlineSubmenu: submenu => submenu.actions.length <= 1
 				}
-				return undefined;
-			},
-			renderDropdownAsChildElement: true,
-			menuOptions: {
-				shouldForwardArgs: true
-			},
-			toolbarOptions: {
-				shouldInlineSubmenu: submenu => submenu.actions.length <= 1
-			},
-		}));
+			})
+		);
 
 		dom.append(checkpointContainer, $('.checkpoint-line-right'));
 
@@ -1861,23 +2090,26 @@ export class ChatListItemRenderer extends Disposable implements ITreeRenderer<Ch
 			footerToolbarContainer.classList.add('hidden');
 		}
 
-		const footerToolbar = templateDisposables.add(scopedInstantiationService.createInstance(MenuWorkbenchToolBar, footerToolbarContainer, MenuId.ChatMessageFooter, {
-			menuOptions: { shouldForwardArgs: true, renderShortTitle: true },
-			toolbarOptions: { shouldInlineSubmenu: submenu => submenu.actions.length <= 1 },
-			actionViewItemProvider: (action: IAction, options: IActionViewItemOptions) => {
-				if (action instanceof MenuItemAction && action.item.id === MarkHelpfulActionId) {
-					const animation = upvoteAnimationSettingToEnum(this.configService.getValue<string>('chat.upvoteAnimation'));
-					return scopedInstantiationService.createInstance(MenuEntryActionViewItem, action, {
-						...options,
-						onClickAnimation: animation,
-						onDidTriggerClickAnimation: animation === ClickAnimation.Confetti
-							? () => this.accessibilitySignalService.playSignal(AccessibilitySignal.confetti)
-							: undefined
-					});
+		const footerToolbar = templateDisposables.add(
+			scopedInstantiationService.createInstance(MenuWorkbenchToolBar, footerToolbarContainer, MenuId.ChatMessageFooter, {
+				menuOptions: { shouldForwardArgs: true, renderShortTitle: true },
+				toolbarOptions: { shouldInlineSubmenu: submenu => submenu.actions.length <= 1 },
+				actionViewItemProvider: (action: IAction, options: IActionViewItemOptions) => {
+					if (action instanceof MenuItemAction && action.item.id === MarkHelpfulActionId) {
+						const animation = upvoteAnimationSettingToEnum(this.configService.getValue<string>('chat.upvoteAnimation'));
+						return scopedInstantiationService.createInstance(MenuEntryActionViewItem, action, {
+							...options,
+							onClickAnimation: animation,
+							onDidTriggerClickAnimation:
+								animation === ClickAnimation.Confetti
+									? () => this.accessibilitySignalService.playSignal(AccessibilitySignal.confetti)
+									: undefined
+						});
+					}
+					return createActionViewItem(scopedInstantiationService, action, options);
 				}
-				return createActionViewItem(scopedInstantiationService, action, options);
-			}
-		}));
+			})
+		);
 
 		// Insert the details container into the toolbar's internal element structure
 		const footerDetailsContainer = dom.append(footerToolbar.getElement(), $('.chat-footer-details'));
@@ -1885,7 +2117,11 @@ export class ChatListItemRenderer extends Disposable implements ITreeRenderer<Ch
 
 		// Sits below the footer toolbar so opening a survey never moves the footer icons.
 		const feedbackSurveyContainer = dom.append(rowContainer, $('.chat-feedback-survey-widget.hidden'));
-		const feedbackSurveyWidget = templateDisposables.add(scopedInstantiationService.createInstance(ChatModelFeedbackSurveyWidget, feedbackSurveyContainer, () => focusChatModelFeedbackSurveyAction(footerToolbar)));
+		const feedbackSurveyWidget = templateDisposables.add(
+			scopedInstantiationService.createInstance(ChatModelFeedbackSurveyWidget, feedbackSurveyContainer, () =>
+				focusChatModelFeedbackSurveyAction(footerToolbar)
+			)
+		);
 
 		const checkpointRestoreContainer = dom.append(rowContainer, $('.checkpoint-restore-container'));
 		dom.append(checkpointRestoreContainer, $('.checkpoint-line-left'));
@@ -1894,21 +2130,23 @@ export class ChatListItemRenderer extends Disposable implements ITreeRenderer<Ch
 		const dot = dom.append(checkpointRestoreContainer, $('span.checkpoint-dot-separator'));
 		dot.textContent = '\u00B7';
 		dot.setAttribute('aria-hidden', 'true');
-		const checkpointRestoreToolbar = templateDisposables.add(scopedInstantiationService.createInstance(MenuWorkbenchToolBar, checkpointRestoreContainer, MenuId.ChatMessageRestoreCheckpoint, {
-			actionViewItemProvider: (action, options) => {
-				if (action instanceof MenuItemAction) {
-					return this.instantiationService.createInstance(CodiconActionViewItem, action, { hoverDelegate: options.hoverDelegate });
+		const checkpointRestoreToolbar = templateDisposables.add(
+			scopedInstantiationService.createInstance(MenuWorkbenchToolBar, checkpointRestoreContainer, MenuId.ChatMessageRestoreCheckpoint, {
+				actionViewItemProvider: (action, options) => {
+					if (action instanceof MenuItemAction) {
+						return this.instantiationService.createInstance(CodiconActionViewItem, action, { hoverDelegate: options.hoverDelegate });
+					}
+					return undefined;
+				},
+				renderDropdownAsChildElement: true,
+				menuOptions: {
+					shouldForwardArgs: true
+				},
+				toolbarOptions: {
+					shouldInlineSubmenu: submenu => submenu.actions.length <= 1
 				}
-				return undefined;
-			},
-			renderDropdownAsChildElement: true,
-			menuOptions: {
-				shouldForwardArgs: true
-			},
-			toolbarOptions: {
-				shouldInlineSubmenu: submenu => submenu.actions.length <= 1
-			},
-		}));
+			})
+		);
 
 		dom.append(checkpointRestoreContainer, $('.checkpoint-line-right'));
 
@@ -1921,54 +2159,96 @@ export class ChatListItemRenderer extends Disposable implements ITreeRenderer<Ch
 
 			return undefined;
 		};
-		const hoverOptions = getChatAgentHoverOptions(() => isResponseVM(template.currentElement) ? template.currentElement.agent : undefined, this.commandService);
+		const hoverOptions = getChatAgentHoverOptions(
+			() => (isResponseVM(template.currentElement) ? template.currentElement.agent : undefined),
+			this.commandService
+		);
 		templateDisposables.add(this.hoverService.setupManagedHover(getDefaultHoverDelegate('element'), user, hoverContent, hoverOptions));
-		templateDisposables.add(dom.addDisposableListener(user, dom.EventType.KEY_DOWN, e => {
-			const ev = new StandardKeyboardEvent(e);
-			if ((ev.equals(KeyCode.Space) || ev.equals(KeyCode.Enter)) && !isAnchorTarget(e.target)) {
-				const content = hoverContent();
-				if (content) {
-					this.hoverService.showInstantHover({ content, target: user, trapFocus: true, actions: hoverOptions.actions }, true);
+		templateDisposables.add(
+			dom.addDisposableListener(user, dom.EventType.KEY_DOWN, e => {
+				const ev = new StandardKeyboardEvent(e);
+				if ((ev.equals(KeyCode.Space) || ev.equals(KeyCode.Enter)) && !isAnchorTarget(e.target)) {
+					const content = hoverContent();
+					if (content) {
+						this.hoverService.showInstantHover({ content, target: user, trapFocus: true, actions: hoverOptions.actions }, true);
+					}
+				} else if (ev.equals(KeyCode.Escape)) {
+					this.hoverService.hideHover();
 				}
-			} else if (ev.equals(KeyCode.Escape)) {
-				this.hoverService.hideHover();
-			}
-		}));
+			})
+		);
 		const connectionObserver = document.createElement('connection-observer') as dom.ConnectionObserverElement;
 		dom.append(container, connectionObserver);
-		const template: IChatListItemTemplate = { header, avatarContainer, requestHover, username, detail, value, requestTimestampContainer, rowContainer, elementDisposables, templateDisposables, contextKeyService, instantiationService: scopedInstantiationService, agentHover, titleToolbar, footerToolbar, footerToolbarContainer, footerDetailsContainer, disabledOverlay, checkpointToolbar, checkpointRestoreToolbar, checkpointContainer, checkpointRestoreContainer, completedResponseDisclosureDisposables, scheduledRequestDisposables, responseTokenStatsHover, feedbackSurveyWidget };
+		const template: IChatListItemTemplate = {
+			header,
+			avatarContainer,
+			requestHover,
+			username,
+			detail,
+			value,
+			requestTimestampContainer,
+			rowContainer,
+			elementDisposables,
+			templateDisposables,
+			contextKeyService,
+			instantiationService: scopedInstantiationService,
+			agentHover,
+			titleToolbar,
+			footerToolbar,
+			footerToolbarContainer,
+			footerDetailsContainer,
+			disabledOverlay,
+			checkpointToolbar,
+			checkpointRestoreToolbar,
+			checkpointContainer,
+			checkpointRestoreContainer,
+			completedResponseDisclosureDisposables,
+			scheduledRequestDisposables,
+			responseTokenStatsHover,
+			feedbackSurveyWidget
+		};
 		this.templateDataByRow.set(rowContainer, template);
 		// The persistent actions of the toolbar appear once its menu updates, after the row rendered.
 		templateDisposables.add(footerToolbar.onDidChangeMenuItems(() => this.updatePersistentFooter(template)));
 
-		templateDisposables.add(this._onDidUpdateViewModel.event(() => {
-			if (!template.currentElement || !this.viewModel?.sessionResource || !isEqual(template.currentElement.sessionResource, this.viewModel.sessionResource)) {
-				this.clearRenderedParts(template);
-			}
-		}));
+		templateDisposables.add(
+			this._onDidUpdateViewModel.event(() => {
+				if (
+					!template.currentElement ||
+					!this.viewModel?.sessionResource ||
+					!isEqual(template.currentElement.sessionResource, this.viewModel.sessionResource)
+				) {
+					this.clearRenderedParts(template);
+				}
+			})
+		);
 
-		templateDisposables.add(dom.addDisposableListener(disabledOverlay, dom.EventType.CLICK, e => {
-			if (!this.viewModel?.editing) {
-				return;
-			}
-			const current = template.currentElement;
-			if (!current || current.id === this.viewModel.editing.id) {
-				return;
-			}
+		templateDisposables.add(
+			dom.addDisposableListener(disabledOverlay, dom.EventType.CLICK, e => {
+				if (!this.viewModel?.editing) {
+					return;
+				}
+				const current = template.currentElement;
+				if (!current || current.id === this.viewModel.editing.id) {
+					return;
+				}
 
-			if (disabledOverlay.classList.contains('disabled')) {
-				e.preventDefault();
-				e.stopPropagation();
-				this._onDidFocusOutside.fire();
-			}
-		}));
+				if (disabledOverlay.classList.contains('disabled')) {
+					e.preventDefault();
+					e.stopPropagation();
+					this._onDidFocusOutside.fire();
+				}
+			})
+		);
 
-		const resizeObserver = templateDisposables.add(new dom.DisposableResizeObserver('ChatListItemRenderer.itemHeight', (entries) => {
-			const entry = entries[0];
-			if (entry) {
-				this.fireItemHeightChange(template, entry.borderBoxSize.at(0)?.blockSize);
-			}
-		}));
+		const resizeObserver = templateDisposables.add(
+			new dom.DisposableResizeObserver('ChatListItemRenderer.itemHeight', entries => {
+				const entry = entries[0];
+				if (entry) {
+					this.fireItemHeightChange(template, entry.borderBoxSize.at(0)?.blockSize);
+				}
+			})
+		);
 		const resizeObservation = templateDisposables.add(new MutableDisposable<IDisposable>());
 		connectionObserver.onDidConnect = () => {
 			resizeObservation.value = resizeObserver.observe(rowContainer);
@@ -2021,7 +2301,11 @@ export class ChatListItemRenderer extends Disposable implements ITreeRenderer<Ch
 			templateData.renderedParts = undefined;
 			templateData.renderedContent = undefined;
 			dom.clearNode(templateData.value);
-		} else if (isPendingDividerVM(templateData.currentElement) || isScheduledRequestVM(templateData.currentElement) || isSuggestedRequestVM(templateData.currentElement)) {
+		} else if (
+			isPendingDividerVM(templateData.currentElement) ||
+			isScheduledRequestVM(templateData.currentElement) ||
+			isSuggestedRequestVM(templateData.currentElement)
+		) {
 			dom.clearNode(templateData.value);
 		}
 		templateData.stickyScrollSource = undefined;
@@ -2057,8 +2341,10 @@ export class ChatListItemRenderer extends Disposable implements ITreeRenderer<Ch
 	 */
 	private updatePersistentFooter(templateData: IChatListItemTemplate): void {
 		const element = templateData.currentElement;
-		const persistent = isResponseVM(element) && element.id === this.delegate.getLastCompleteResponseId?.()
-			&& hasPersistentChatResponseFooterAction(commandId => templateData.footerToolbar.hasPrimaryOrSubmenuAction(commandId));
+		const persistent =
+			isResponseVM(element) &&
+			element.id === this.delegate.getLastCompleteResponseId?.() &&
+			hasPersistentChatResponseFooterAction(commandId => templateData.footerToolbar.hasPrimaryOrSubmenuAction(commandId));
 		templateData.rowContainer.classList.toggle(persistentFooterClassName, persistent);
 	}
 
@@ -2075,16 +2361,28 @@ export class ChatListItemRenderer extends Disposable implements ITreeRenderer<Ch
 		}
 		const readOnly = !!this.rendererOptions.readOnly;
 		const renderInputRequests = this.rendererOptions.renderInputRequests !== false;
-		const renderHtmlPreviews = !!this.rendererOptions.renderHtmlPreviews && this.configService.getValue<boolean>(ChatConfiguration.HtmlPreviewEnabled) === true;
+		const renderHtmlPreviews =
+			!!this.rendererOptions.renderHtmlPreviews && this.configService.getValue<boolean>(ChatConfiguration.HtmlPreviewEnabled) === true;
 		const nativeComponents = this.rendererOptions.renderNativeComponents ? getChatNativeComponentsRenderer(this.configService) : undefined;
 		const workPresentations = this.rendererOptions.renderNativeComponents ? getChatWorkPresentationRenderer(this.configService) : undefined;
 		const persistentProgress = this.rendererOptions.renderStyle !== 'minimal' && this.isPersistentProgressEnabled();
 		const stickyProgress = this.isStickyProgressEnabled();
 		const progressVerbosity = persistentProgress ? this.getPersistentProgressVerbosity() : undefined;
-		if (templateData.currentElement && (templateData.currentElement.id !== element.id || templateData.renderedReadOnly !== readOnly || templateData.renderedInputRequests !== renderInputRequests || templateData.renderedHtmlPreviews !== renderHtmlPreviews || templateData.renderedNativeComponents !== nativeComponents || templateData.renderedWorkPresentations !== workPresentations || templateData.renderedPersistentProgress !== persistentProgress || templateData.renderedStickyProgress !== stickyProgress || templateData.renderedProgressVerbosity !== progressVerbosity)) {
+		if (
+			templateData.currentElement &&
+			(templateData.currentElement.id !== element.id ||
+				templateData.renderedReadOnly !== readOnly ||
+				templateData.renderedInputRequests !== renderInputRequests ||
+				templateData.renderedHtmlPreviews !== renderHtmlPreviews ||
+				templateData.renderedNativeComponents !== nativeComponents ||
+				templateData.renderedWorkPresentations !== workPresentations ||
+				templateData.renderedPersistentProgress !== persistentProgress ||
+				templateData.renderedStickyProgress !== stickyProgress ||
+				templateData.renderedProgressVerbosity !== progressVerbosity)
+		) {
 			this.traceLayout('renderChatTreeItem', () => `Rendering a different element or presentation state into the template, index=${index}`, index);
 			const mappedTemplateData = this.templateDataByRequestId.get(templateData.currentElement.id);
-			if (mappedTemplateData && (mappedTemplateData.currentElement?.id !== templateData.currentElement.id)) {
+			if (mappedTemplateData && mappedTemplateData.currentElement?.id !== templateData.currentElement.id) {
 				this.templateDataByRequestId.delete(templateData.currentElement.id);
 			}
 
@@ -2108,7 +2406,18 @@ export class ChatListItemRenderer extends Disposable implements ITreeRenderer<Ch
 
 		// Clear pending-related classes and drag handle from previous renders
 		// Do this before element-type checks to ensure dividers also get cleaned up
-		templateData.rowContainer.classList.remove('pending-item', 'pending-divider', 'pending-request', 'suggested-request', 'scheduled-request', 'scheduled-request-editing', 'chat-pending-dragging', 'terminal-command-request', 'chat-system-notification-response', persistentFooterClassName);
+		templateData.rowContainer.classList.remove(
+			'pending-item',
+			'pending-divider',
+			'pending-request',
+			'suggested-request',
+			'scheduled-request',
+			'scheduled-request-editing',
+			'chat-pending-dragging',
+			'terminal-command-request',
+			'chat-system-notification-response',
+			persistentFooterClassName
+		);
 		templateData.dragHandle?.remove();
 		templateData.dragHandle = undefined;
 		delete templateData.rowContainer.dataset.pendingRequestId;
@@ -2132,31 +2441,47 @@ export class ChatListItemRenderer extends Disposable implements ITreeRenderer<Ch
 			return;
 		}
 
-		const kind = isRequestVM(element) ? 'request' :
-			isResponseVM(element) ? 'response' :
-				isPendingDividerVM(element) ? 'pendingDivider' :
-					'welcome';
+		const kind = isRequestVM(element) ? 'request' : isResponseVM(element) ? 'response' : isPendingDividerVM(element) ? 'pendingDivider' : 'welcome';
 		this.traceLayout('renderElement', () => `${kind}, index=${index}`, index);
 
 		ChatContextKeys.isResponse.bindTo(templateData.contextKeyService).set(isResponseVM(element));
 		ChatContextKeys.itemId.bindTo(templateData.contextKeyService).set(element.id);
 		ChatContextKeys.isRequest.bindTo(templateData.contextKeyService).set(isRequestVM(element) && !element.isPendingRequestHandoff);
-		ChatContextKeys.isFirstRequest.bindTo(templateData.contextKeyService).set(isRequestVM(element) && this.viewModel?.model.getRequests()[0]?.id === element.id);
-		ChatContextKeys.isPendingRequest.bindTo(templateData.contextKeyService).set(isRequestVM(element) && !!element.pendingKind && !element.isPendingRequestHandoff);
+		ChatContextKeys.isFirstRequest
+			.bindTo(templateData.contextKeyService)
+			.set(isRequestVM(element) && this.viewModel?.model.getRequests()[0]?.id === element.id);
+		ChatContextKeys.isPendingRequest
+			.bindTo(templateData.contextKeyService)
+			.set(isRequestVM(element) && !!element.pendingKind && !element.isPendingRequestHandoff);
 		ChatContextKeys.responseDetectedAgentCommand.bindTo(templateData.contextKeyService).set(isResponseVM(element) && element.agentOrSlashCommandDetected);
 		if (isResponseVM(element)) {
 			ChatContextKeys.responseSupportsIssueReporting.bindTo(templateData.contextKeyService).set(!!element.agent?.metadata.supportIssueReporting);
-			ChatContextKeys.responseVote.bindTo(templateData.contextKeyService).set(element.vote === ChatAgentVoteDirection.Up ? 'up' : element.vote === ChatAgentVoteDirection.Down ? 'down' : '');
+			ChatContextKeys.responseVote
+				.bindTo(templateData.contextKeyService)
+				.set(element.vote === ChatAgentVoteDirection.Up ? 'up' : element.vote === ChatAgentVoteDirection.Down ? 'down' : '');
 			templateData.feedbackSurveyWidget.render(element);
-			if (!readOnly && isAgentHostTarget(getChatSessionType(element.sessionResource)) && this.viewModel?.model.getRequests()[0]?.id === element.requestId
-				&& !dom.findParentWithClass(templateData.rowContainer, 'monaco-tree-sticky-row')) {
+			if (
+				!readOnly &&
+				isAgentHostTarget(getChatSessionType(element.sessionResource)) &&
+				this.viewModel?.model.getRequests()[0]?.id === element.requestId &&
+				!dom.findParentWithClass(templateData.rowContainer, 'monaco-tree-sticky-row')
+			) {
 				const widget = this.chatWidgetService.getWidgetBySessionResource(element.sessionResource);
 				if (widget && widget.transcriptDomNode.contains(this.delegate.container) && !templateData.transcriptNotice) {
-					const notice = templateData.elementDisposables.add(this.instantiationService.createInstance(ChatInputNotificationWidget, {
-						placement: 'transcript', inputUri: widget.input.inputUri, sessionResource: constObservable(element.sessionResource), focusInput: () => widget.focusInput(),
-					}));
+					const notice = templateData.elementDisposables.add(
+						this.instantiationService.createInstance(ChatInputNotificationWidget, {
+							placement: 'transcript',
+							inputUri: widget.input.inputUri,
+							sessionResource: constObservable(element.sessionResource),
+							focusInput: () => widget.focusInput()
+						})
+					);
 					templateData.transcriptNotice = notice;
-					templateData.elementDisposables.add(toDisposable(() => { templateData.transcriptNotice = undefined; }));
+					templateData.elementDisposables.add(
+						toDisposable(() => {
+							templateData.transcriptNotice = undefined;
+						})
+					);
 					templateData.rowContainer.prepend(notice.domNode);
 				}
 			}
@@ -2184,15 +2509,19 @@ export class ChatListItemRenderer extends Disposable implements ITreeRenderer<Ch
 			// Providers report usage asynchronously, often after the footer has already
 			// rendered, so the breakdown is recomputed on every render pass. Sessions
 			// whose provider reports no totals get no hover rather than an empty one.
-			const tokenStats = isResponseVM(element)
-				&& !rendersInlineSystemNotificationTiming
-				? formatResponseTokenStats(element.model.usage?.modelTotals, element.model.completionTimestamp)
-				: undefined;
+			const tokenStats =
+				isResponseVM(element) && !rendersInlineSystemNotificationTiming
+					? formatResponseTokenStats(element.model.usage?.modelTotals, element.model.completionTimestamp)
+					: undefined;
 			const responseStats = this.configService.getValue<ChatResponseStats>(ChatConfiguration.ResponseStats);
-			const workingTime = isResponseVM(element) && !rendersInlineSystemNotificationTiming && element.isComplete
-				&& responseStats !== ChatResponseStats.Off && Object.values(ChatResponseStats).includes(responseStats)
-				? formatChatResponseElapsedTime(element.model.elapsedMs)
-				: undefined;
+			const workingTime =
+				isResponseVM(element) &&
+				!rendersInlineSystemNotificationTiming &&
+				element.isComplete &&
+				responseStats !== ChatResponseStats.Off &&
+				Object.values(ChatResponseStats).includes(responseStats)
+					? formatChatResponseElapsedTime(element.model.elapsedMs)
+					: undefined;
 			const completedAtElement = renderChatResponseDetails(
 				responseDetailsContainer,
 				details,
@@ -2201,7 +2530,7 @@ export class ChatListItemRenderer extends Disposable implements ITreeRenderer<Ch
 				isResponseVM(element) && !rendersInlineSystemNotificationTiming && !workingTime ? element.model.elapsedMs : undefined,
 				isResponseVM(element) && this.configService.getValue<boolean>(ChatConfiguration.Verbose),
 				tokenStats?.footerAriaLabel,
-				workingTime,
+				workingTime
 			);
 			// The container (rather than the stat span) is the hover target because it
 			// is the focusable element, which keeps the breakdown reachable by keyboard
@@ -2215,7 +2544,11 @@ export class ChatListItemRenderer extends Disposable implements ITreeRenderer<Ch
 			} else if (tokenStatsHover.value) {
 				tokenStatsHover.value.update(tokenStats);
 			} else {
-				tokenStatsHover.value = this.hoverService.setupManagedHover(getDefaultHoverDelegate('element'), templateData.footerDetailsContainer, tokenStats);
+				tokenStatsHover.value = this.hoverService.setupManagedHover(
+					getDefaultHoverDelegate('element'),
+					templateData.footerDetailsContainer,
+					tokenStats
+				);
 			}
 			if (!completedAtElement) {
 				responseTimingListeners.clear();
@@ -2225,30 +2558,44 @@ export class ChatListItemRenderer extends Disposable implements ITreeRenderer<Ch
 			const listeners = new DisposableStore();
 			responseTimingListeners.value = listeners;
 			let responseTimingBounds: DOMRect | undefined;
-			listeners.add(dom.addDisposableListener(completedAtElement, dom.EventType.MOUSE_ENTER, e => {
-				const bounds = completedAtElement.getBoundingClientRect();
-				responseTimingBounds = bounds;
-				responseDetailsContainer.classList.add('chat-response-flip-reset');
-				responseDetailsContainer.classList.remove('chat-response-flip-active');
-				responseDetailsContainer.classList.toggle('chat-response-flip-down', e.clientY < bounds.top + bounds.height / 2);
-				void responseDetailsContainer.offsetWidth;
-				responseDetailsContainer.classList.remove('chat-response-flip-reset');
-				void responseDetailsContainer.offsetWidth;
-				responseDetailsContainer.classList.add('chat-response-flip-active');
-			}));
-			listeners.add(dom.addDisposableListener(responseDetailsContainer, dom.EventType.MOUSE_MOVE, e => {
-				if (responseTimingBounds && (e.clientX < responseTimingBounds.left || e.clientX > responseTimingBounds.right || e.clientY < responseTimingBounds.top || e.clientY > responseTimingBounds.bottom)) {
+			listeners.add(
+				dom.addDisposableListener(completedAtElement, dom.EventType.MOUSE_ENTER, e => {
+					const bounds = completedAtElement.getBoundingClientRect();
+					responseTimingBounds = bounds;
+					responseDetailsContainer.classList.add('chat-response-flip-reset');
+					responseDetailsContainer.classList.remove('chat-response-flip-active');
+					responseDetailsContainer.classList.toggle('chat-response-flip-down', e.clientY < bounds.top + bounds.height / 2);
+					void responseDetailsContainer.offsetWidth;
+					responseDetailsContainer.classList.remove('chat-response-flip-reset');
+					void responseDetailsContainer.offsetWidth;
+					responseDetailsContainer.classList.add('chat-response-flip-active');
+				})
+			);
+			listeners.add(
+				dom.addDisposableListener(responseDetailsContainer, dom.EventType.MOUSE_MOVE, e => {
+					if (
+						responseTimingBounds &&
+						(e.clientX < responseTimingBounds.left ||
+							e.clientX > responseTimingBounds.right ||
+							e.clientY < responseTimingBounds.top ||
+							e.clientY > responseTimingBounds.bottom)
+					) {
+						responseTimingBounds = undefined;
+						responseDetailsContainer.classList.remove('chat-response-flip-active');
+					}
+				})
+			);
+			listeners.add(
+				dom.addDisposableListener(responseDetailsContainer, dom.EventType.MOUSE_LEAVE, () => {
 					responseTimingBounds = undefined;
 					responseDetailsContainer.classList.remove('chat-response-flip-active');
-				}
-			}));
-			listeners.add(dom.addDisposableListener(responseDetailsContainer, dom.EventType.MOUSE_LEAVE, () => {
-				responseTimingBounds = undefined;
-				responseDetailsContainer.classList.remove('chat-response-flip-active');
-			}));
-			listeners.add(dom.addDisposableListener(responseDetailsContainer, dom.EventType.FOCUS, () => {
-				responseDetailsContainer.classList.remove('chat-response-flip-active', 'chat-response-flip-down');
-			}));
+				})
+			);
+			listeners.add(
+				dom.addDisposableListener(responseDetailsContainer, dom.EventType.FOCUS, () => {
+					responseDetailsContainer.classList.remove('chat-response-flip-active', 'chat-response-flip-down');
+				})
+			);
 		};
 
 		ChatContextKeys.responseHasError.bindTo(templateData.contextKeyService).set(isResponseVM(element) && !!element.errorDetails);
@@ -2262,31 +2609,44 @@ export class ChatListItemRenderer extends Disposable implements ITreeRenderer<Ch
 		templateData.rowContainer.classList.toggle('chat-system-notification-response', rendersInlineSystemNotificationTiming);
 		const persistentProgressEnabled = isResponseVM(element) && this.isPersistentProgressEnabled();
 		const progressMessageAtBottomOfResponse = this.shouldRenderProgressAtBottomOfResponse();
-		templateData.rowContainer.classList.toggle('show-detail-progress', isResponseVM(element) && !element.isComplete && !element.progressMessages.length && !progressMessageAtBottomOfResponse);
-		templateData.rowContainer.classList.toggle('chat-progress-reservable', isResponseVM(element) && !element.isComplete && !!progressMessageAtBottomOfResponse);
+		templateData.rowContainer.classList.toggle(
+			'show-detail-progress',
+			isResponseVM(element) && !element.isComplete && !element.progressMessages.length && !progressMessageAtBottomOfResponse
+		);
+		templateData.rowContainer.classList.toggle(
+			'chat-progress-reservable',
+			isResponseVM(element) && !element.isComplete && !!progressMessageAtBottomOfResponse
+		);
 		templateData.rowContainer.classList.toggle('chat-persistent-progress', persistentProgressEnabled);
 
 		// Toggle show-checkmarks class at the container level for the accessibility setting,
 		// so child content parts can use CSS descendant selectors instead of each subscribing individually.
-		const updateContainerCheckmarks = () => templateData.rowContainer.classList.toggle('show-checkmarks', !!this.configService.getValue<boolean>(AccessibilityWorkbenchSettingId.ShowChatCheckmarks));
+		const updateContainerCheckmarks = () =>
+			templateData.rowContainer.classList.toggle(
+				'show-checkmarks',
+				!!this.configService.getValue<boolean>(AccessibilityWorkbenchSettingId.ShowChatCheckmarks)
+			);
 		updateContainerCheckmarks();
-		const updateVerboseDetails = () => templateData.rowContainer.classList.toggle('show-verbose-details', !!this.configService.getValue<boolean>(ChatConfiguration.Verbose));
+		const updateVerboseDetails = () =>
+			templateData.rowContainer.classList.toggle('show-verbose-details', !!this.configService.getValue<boolean>(ChatConfiguration.Verbose));
 		updateVerboseDetails();
-		templateData.elementDisposables.add(this.configService.onDidChangeConfiguration(e => {
-			if (e.affectsConfiguration(AccessibilityWorkbenchSettingId.ShowChatCheckmarks)) {
-				updateContainerCheckmarks();
-			}
-			if (e.affectsConfiguration(ChatConfiguration.Verbose)) {
-				updateVerboseDetails();
-				updateResponseDetails();
-			}
-			if (e.affectsConfiguration(ChatConfiguration.ResponseStats)) {
-				updateResponseDetails();
-			}
-			if (e.affectsConfiguration(ChatConfiguration.CollapseCompletedResponses) && isResponseVM(element)) {
-				this.updateCompletedResponseDisclosure(element, templateData.renderedContent ?? [], templateData, false);
-			}
-		}));
+		templateData.elementDisposables.add(
+			this.configService.onDidChangeConfiguration(e => {
+				if (e.affectsConfiguration(AccessibilityWorkbenchSettingId.ShowChatCheckmarks)) {
+					updateContainerCheckmarks();
+				}
+				if (e.affectsConfiguration(ChatConfiguration.Verbose)) {
+					updateVerboseDetails();
+					updateResponseDetails();
+				}
+				if (e.affectsConfiguration(ChatConfiguration.ResponseStats)) {
+					updateResponseDetails();
+				}
+				if (e.affectsConfiguration(ChatConfiguration.CollapseCompletedResponses) && isResponseVM(element)) {
+					this.updateCompletedResponseDisclosure(element, templateData.renderedContent ?? [], templateData, false);
+				}
+			})
+		);
 
 		if (!this.rendererOptions.noHeader) {
 			this.renderAvatar(element, templateData);
@@ -2314,14 +2674,16 @@ export class ChatListItemRenderer extends Disposable implements ITreeRenderer<Ch
 
 		templateData.checkpointToolbar.context = element;
 		const supportsForkOrRestoration = this.rendererOptions.supportsFork || (this.rendererOptions.restorable ?? true);
-		const checkpointEnabled = this.configService.getValue<boolean>(ChatConfiguration.CheckpointsEnabled)
-			&& supportsForkOrRestoration;
+		const checkpointEnabled = this.configService.getValue<boolean>(ChatConfiguration.CheckpointsEnabled) && supportsForkOrRestoration;
 		const isPendingRequest = isRequestVM(element) && !!element.pendingKind;
 		const transcriptItems = this.viewModel?.getItems() ?? [];
 		const isConsecutiveRequest = isRequestVM(element) && isRequestVM(transcriptItems[index - 1]);
 		const isStickyScrollRow = !!dom.findParentWithClass(templateData.rowContainer, 'monaco-tree-sticky-row');
 
-		templateData.checkpointContainer.classList.toggle('hidden', isStickyScrollRow || isResponseVM(element) || isPendingRequest || isConsecutiveRequest || isSystemInitiatedRequest || !(checkpointEnabled));
+		templateData.checkpointContainer.classList.toggle(
+			'hidden',
+			isStickyScrollRow || isResponseVM(element) || isPendingRequest || isConsecutiveRequest || isSystemInitiatedRequest || !checkpointEnabled
+		);
 
 		// Force toolbars to synchronously re-evaluate after context key changes
 		// to avoid size measurement issues from the debounced menu update.
@@ -2348,46 +2710,58 @@ export class ChatListItemRenderer extends Disposable implements ITreeRenderer<Ch
 				reqData?.checkpointContainer.classList.toggle('group-hovered', hovered);
 				resData?.rowContainer.classList.toggle('group-hovered', hovered);
 			};
-			const hoverTargets = isResponseVM(element)
-				? [templateData.value, templateData.footerToolbarContainer]
-				: [templateData.rowContainer];
+			const hoverTargets = isResponseVM(element) ? [templateData.value, templateData.footerToolbarContainer] : [templateData.rowContainer];
 			const isHoverTarget = (target: EventTarget | null) => dom.isHTMLElement(target) && hoverTargets.some(hoverTarget => hoverTarget.contains(target));
 			for (const hoverTarget of hoverTargets) {
 				templateData.elementDisposables.add(dom.addDisposableListener(hoverTarget, dom.EventType.MOUSE_ENTER, () => setGroupHover(true)));
-				templateData.elementDisposables.add(dom.addDisposableListener(hoverTarget, dom.EventType.MOUSE_LEAVE, e => {
-					if (!isHoverTarget(e.relatedTarget)) {
-						setGroupHover(false);
-					}
-				}));
+				templateData.elementDisposables.add(
+					dom.addDisposableListener(hoverTarget, dom.EventType.MOUSE_LEAVE, e => {
+						if (!isHoverTarget(e.relatedTarget)) {
+							setGroupHover(false);
+						}
+					})
+				);
 			}
 			templateData.elementDisposables.add(toDisposable(() => setGroupHover(false)));
 		}
 
 		// Only show restore container when we have a checkpoint and not editing, and not a pending request.
-		const shouldShowRestore = !isStickyScrollRow && this.viewModel?.model.checkpoint && !this.viewModel?.editing && (index === this.delegate.getListLength() - 1) && !isPendingRequest;
+		const shouldShowRestore =
+			!isStickyScrollRow &&
+			this.viewModel?.model.checkpoint &&
+			!this.viewModel?.editing &&
+			index === this.delegate.getListLength() - 1 &&
+			!isPendingRequest;
 		templateData.checkpointRestoreContainer.classList.toggle('hidden', !(shouldShowRestore && checkpointEnabled));
 
 		const editing = !isStickyScrollRow && element.id === this.viewModel?.editing?.id;
 		const isInput = this.configService.getValue<string>('chat.editRequests') === 'input';
 
-		templateData.elementDisposables.add(autorun(r => {
-			const shouldBeBlocked = element.shouldBeBlocked.read(r);
-			templateData.disabledOverlay.classList.toggle('disabled', shouldBeBlocked && !editing && this.viewModel?.editing !== undefined);
-		}));
+		templateData.elementDisposables.add(
+			autorun(r => {
+				const shouldBeBlocked = element.shouldBeBlocked.read(r);
+				templateData.disabledOverlay.classList.toggle('disabled', shouldBeBlocked && !editing && this.viewModel?.editing !== undefined);
+			})
+		);
 		templateData.rowContainer.classList.toggle('editing', editing && !isInput);
 		templateData.rowContainer.classList.toggle('editing-input', editing && isInput);
 		templateData.requestHover.classList.toggle('editing', editing && isInput);
-		templateData.requestHover.classList.toggle('hidden', (!!this.viewModel?.editing && !editing) || isResponseVM(element) || !this.rendererOptions.editable || isSystemInitiatedRequest || isAssistantSteer);
+		templateData.requestHover.classList.toggle(
+			'hidden',
+			(!!this.viewModel?.editing && !editing) || isResponseVM(element) || !this.rendererOptions.editable || isSystemInitiatedRequest || isAssistantSteer
+		);
 		templateData.requestHover.classList.toggle('expanded', this.configService.getValue<string>('chat.editRequests') === 'hover');
 		templateData.requestHover.classList.toggle('checkpoints-enabled', checkpointEnabled);
-		templateData.elementDisposables.add(dom.addStandardDisposableListener(templateData.rowContainer, dom.EventType.CLICK, (e) => {
-			const current = templateData.currentElement;
-			if (current && this.viewModel?.editing && current.id !== this.viewModel.editing.id) {
-				e.stopPropagation();
-				e.preventDefault();
-				this._onDidFocusOutside.fire();
-			}
-		}));
+		templateData.elementDisposables.add(
+			dom.addStandardDisposableListener(templateData.rowContainer, dom.EventType.CLICK, e => {
+				const current = templateData.currentElement;
+				if (current && this.viewModel?.editing && current.id !== this.viewModel.editing.id) {
+					e.stopPropagation();
+					e.preventDefault();
+					this._onDidFocusOutside.fire();
+				}
+			})
+		);
 
 		// Overlay click listener removed: overlay is non-interactive in cancel-on-any-row mode.
 
@@ -2402,7 +2776,7 @@ export class ChatListItemRenderer extends Disposable implements ITreeRenderer<Ch
 		templateData.rowContainer.classList.toggle(progressScrollTargetClassName, isResponseVM(element) && isStickyScrollTargetItem);
 
 		// TODO: @justschen decide if we want to hide the header for requests or not
-		const shouldShowHeader = (isResponseVM(element) && !this.rendererOptions.noHeader) && !isSystemInitiatedRequest;
+		const shouldShowHeader = isResponseVM(element) && !this.rendererOptions.noHeader && !isSystemInitiatedRequest;
 		templateData.header?.classList.toggle('header-disabled', !shouldShowHeader);
 
 		if (isRequestVM(element) && element.confirmation) {
@@ -2505,54 +2879,69 @@ export class ChatListItemRenderer extends Disposable implements ITreeRenderer<Ch
 			dom.clearNode(description);
 			const relative = dom.append(description, dom.$('time.scheduled-request-from-now', { datetime: element.runAt }));
 			const exact = dom.append(description, dom.$('time.scheduled-request-exact', { datetime: element.runAt, 'aria-hidden': 'true' }));
-			store.add(renderScheduledRequestTime(element.runAt, relative, label => relative.textContent = label));
-			store.add(renderScheduledRequestAbsoluteTime(element.runAt, exact, label => exact.textContent = label));
+			store.add(renderScheduledRequestTime(element.runAt, relative, label => (relative.textContent = label)));
+			store.add(renderScheduledRequestAbsoluteTime(element.runAt, exact, label => (exact.textContent = label)));
 		}
 		const toolbarContainer = dom.append(templateData.rowContainer, dom.$('.request-hover.scheduled-request-actions'));
 		store.add(toDisposable(() => toolbarContainer.remove()));
-		const toolbar = store.add(this.instantiationService.createInstance(WorkbenchToolBar, toolbarContainer, {
-			ariaLabel: localize('scheduledRequestActions', "Scheduled Message Actions"),
-			actionRunner: this.scheduledRequestActionRunner,
-		}));
+		const toolbar = store.add(
+			this.instantiationService.createInstance(WorkbenchToolBar, toolbarContainer, {
+				ariaLabel: localize('scheduledRequestActions', 'Scheduled Message Actions'),
+				actionRunner: this.scheduledRequestActionRunner
+			})
+		);
 		toolbar.context = content;
 		toolbar.setActions([...element.actions]);
 		dom.append(content, dom.$('.scheduled-request-text', undefined, element.text));
 		if (element.attachments.length) {
-			dom.append(content, dom.$('.scheduled-request-attachments', undefined,
-				localize('scheduledRequestAttachments', "Attachments: {0}", element.attachments.join(', '))));
+			dom.append(
+				content,
+				dom.$('.scheduled-request-attachments', undefined, localize('scheduledRequestAttachments', 'Attachments: {0}', element.attachments.join(', ')))
+			);
 		}
 		content.tabIndex = 0;
 		if (focus) {
 			this.focusScheduledRequest(templateData, content);
 		}
 		const editAction = element.editAction;
-		if (editAction?.enabled && this.rendererOptions.editable && !this.rendererOptions.readOnly && this.configService.getValue<string>('chat.editRequests') !== 'none') {
-			store.add(dom.addDisposableListener(templateData.rowContainer, dom.EventType.KEY_DOWN, event => {
-				if (event.target !== content && event.target !== templateData.rowContainer) {
-					return;
-				}
-				const key = new StandardKeyboardEvent(event);
-				if (key.equals(KeyCode.Enter) || key.equals(KeyCode.Space)) {
-					event.preventDefault();
-					event.stopPropagation();
-					void this.scheduledRequestActionRunner.run(editAction);
-				}
-			}));
-			if (this.configService.getValue<string>('chat.editRequests') === 'inline') {
-				content.classList.add('clickable');
-				store.add(dom.addDisposableListener(content, dom.EventType.CLICK, event => {
-					const selection = dom.getWindow(content).getSelection();
-					if (selection && !selection.isCollapsed && selection.toString().length > 0) {
+		if (
+			editAction?.enabled &&
+			this.rendererOptions.editable &&
+			!this.rendererOptions.readOnly &&
+			this.configService.getValue<string>('chat.editRequests') !== 'none'
+		) {
+			store.add(
+				dom.addDisposableListener(templateData.rowContainer, dom.EventType.KEY_DOWN, event => {
+					if (event.target !== content && event.target !== templateData.rowContainer) {
 						return;
 					}
-					event.preventDefault();
-					event.stopPropagation();
-					void this.scheduledRequestActionRunner.run(editAction);
-				}));
-				store.add(this.hoverService.setupDelayedHover(content, {
-					content: localize('scheduledRequestEdit', "Click to Edit Message and Send Time"),
-					style: HoverStyle.Pointer,
-				}));
+					const key = new StandardKeyboardEvent(event);
+					if (key.equals(KeyCode.Enter) || key.equals(KeyCode.Space)) {
+						event.preventDefault();
+						event.stopPropagation();
+						void this.scheduledRequestActionRunner.run(editAction);
+					}
+				})
+			);
+			if (this.configService.getValue<string>('chat.editRequests') === 'inline') {
+				content.classList.add('clickable');
+				store.add(
+					dom.addDisposableListener(content, dom.EventType.CLICK, event => {
+						const selection = dom.getWindow(content).getSelection();
+						if (selection && !selection.isCollapsed && selection.toString().length > 0) {
+							return;
+						}
+						event.preventDefault();
+						event.stopPropagation();
+						void this.scheduledRequestActionRunner.run(editAction);
+					})
+				);
+				store.add(
+					this.hoverService.setupDelayedHover(content, {
+						content: localize('scheduledRequestEdit', 'Click to Edit Message and Send Time'),
+						style: HoverStyle.Pointer
+					})
+				);
 			}
 		}
 	}
@@ -2566,14 +2955,21 @@ export class ChatListItemRenderer extends Disposable implements ITreeRenderer<Ch
 		const header = dom.append(content, dom.$('.suggested-request-header'));
 		dom.append(header, dom.$(`span${ThemeIcon.asCSSSelector(Codicon.sparkle)}`, { 'aria-hidden': 'true' }));
 		const label = dom.append(header, dom.$('span.suggested-request-label', undefined, element.label));
-		label.title = localize('suggestedRequestDividerTooltip', "A suggested message: edit it, steer with it or queue it. It is never sent on its own.");
+		label.title = localize('suggestedRequestDividerTooltip', 'A suggested message: edit it, steer with it or queue it. It is never sent on its own.');
 		if (element.warning) {
 			const warning = dom.append(header, dom.$(`span.suggested-request-warning${ThemeIcon.asCSSSelector(Codicon.warning)}`));
 			warning.title = element.warning;
 			warning.setAttribute('aria-label', element.warning);
 		}
 		// Its actions stay in the row, clear of the rows around it.
-		const toolbar = store.add(templateData.instantiationService.createInstance(MenuWorkbenchToolBar, dom.append(header, dom.$('.suggested-request-actions')), ChatSuggestedRequestMenu, { menuOptions: { shouldForwardArgs: true } }));
+		const toolbar = store.add(
+			templateData.instantiationService.createInstance(
+				MenuWorkbenchToolBar,
+				dom.append(header, dom.$('.suggested-request-actions')),
+				ChatSuggestedRequestMenu,
+				{ menuOptions: { shouldForwardArgs: true } }
+			)
+		);
 		toolbar.context = element;
 		const text = dom.append(content, dom.$('.suggested-request-text', undefined, element.text));
 		content.tabIndex = 0;
@@ -2582,14 +2978,16 @@ export class ChatListItemRenderer extends Disposable implements ITreeRenderer<Ch
 		}
 		// A click on its text or Enter on the row takes it into the input to edit, as its Edit action and Tab do.
 		store.add(dom.addDisposableListener(text, dom.EventType.CLICK, () => this._onDidClickRequest.fire(templateData)));
-		store.add(dom.addDisposableListener(templateData.rowContainer, dom.EventType.KEY_DOWN, e => {
-			const ev = new StandardKeyboardEvent(e);
-			if ((e.target === content || e.target === templateData.rowContainer) && (ev.equals(KeyCode.Enter) || ev.equals(KeyCode.Space))) {
-				ev.preventDefault();
-				ev.stopPropagation();
-				this._onDidClickRequest.fire(templateData);
-			}
-		}));
+		store.add(
+			dom.addDisposableListener(templateData.rowContainer, dom.EventType.KEY_DOWN, e => {
+				const ev = new StandardKeyboardEvent(e);
+				if ((e.target === content || e.target === templateData.rowContainer) && (ev.equals(KeyCode.Enter) || ev.equals(KeyCode.Space))) {
+					ev.preventDefault();
+					ev.stopPropagation();
+					this._onDidClickRequest.fire(templateData);
+				}
+			})
+		);
 	}
 
 	private renderScheduledRequestEditor(element: IChatScheduledRequestViewModel, templateData: IChatListItemTemplate): void {
@@ -2599,31 +2997,36 @@ export class ChatListItemRenderer extends Disposable implements ITreeRenderer<Ch
 		templateData.scheduledRequestAnchor = container;
 		const retainedAttachments = editing.retainedAttachments ?? (editing.input ? [] : element.attachments);
 		if (retainedAttachments.length) {
-			dom.append(container, dom.$('.scheduled-request-attachments', undefined,
-				localize('scheduledRequestAttachments', "Attachments: {0}", retainedAttachments.join(', '))));
+			dom.append(
+				container,
+				dom.$('.scheduled-request-attachments', undefined, localize('scheduledRequestAttachments', 'Attachments: {0}', retainedAttachments.join(', ')))
+			);
 		}
 		const actions = dom.append(container, dom.$('.scheduled-request-editor-actions'));
 		const buttons = store.add(new ButtonBar(actions));
 		const cancel = buttons.addButton({ secondary: true });
-		cancel.label = localize('scheduledRequestCancelEdit', "Cancel");
+		cancel.label = localize('scheduledRequestCancelEdit', 'Cancel');
 		cancel.element.classList.add('scheduled-request-cancel');
 		const save = buttons.addButton({ ...defaultButtonStyles, supportIcons: true, title: true });
 		save.element.classList.add('scheduled-request-save-label');
-		const time = buttons.addButton({ ...defaultButtonStyles, supportIcons: true, title: localize('scheduledRequestChangeTime', "Change Send Time") });
+		const time = buttons.addButton({ ...defaultButtonStyles, supportIcons: true, title: localize('scheduledRequestChangeTime', 'Change Send Time') });
 		time.label = '$(chevron-down-compact)';
 		time.element.classList.add('scheduled-request-edit-time');
 		time.element.setAttribute('aria-haspopup', 'dialog');
 		const split = dom.append(actions, dom.$('.scheduled-request-save'));
 		split.append(save.element, dom.$('span.scheduled-request-save-separator', { 'aria-hidden': 'true' }), time.element);
-		store.add(renderScheduledRequestAbsoluteTime(editing.runAt, save.element, label => {
-			const sendLabel = localize('scheduledRequestSendAt', "Send {0}", label);
-			save.label = sendLabel;
-			save.setAriaLabel(sendLabel);
-			time.setAriaLabel(localize('scheduledRequestEditTime', "Change send time, {0}", label));
-		}));
+		store.add(
+			renderScheduledRequestAbsoluteTime(editing.runAt, save.element, label => {
+				const sendLabel = localize('scheduledRequestSendAt', 'Send {0}', label);
+				save.label = sendLabel;
+				save.setAriaLabel(sendLabel);
+				time.setAriaLabel(localize('scheduledRequestEditTime', 'Change send time, {0}', label));
+			})
+		);
 		let busy = false;
 		const saveAction = toAction({
-			id: 'scheduledRequest.save', label: localize('scheduledRequestSave', "Save"),
+			id: 'scheduledRequest.save',
+			label: localize('scheduledRequestSave', 'Save'),
 			run: async () => {
 				if (busy) {
 					return;
@@ -2636,24 +3039,36 @@ export class ChatListItemRenderer extends Disposable implements ITreeRenderer<Ch
 					busy = false;
 					save.enabled = cancel.enabled = time.enabled = true;
 				}
-			},
+			}
 		});
-		store.add(time.onDidClick(() => { void this.scheduledRequestActionRunner.run(editing.selectTime, time.element); }));
-		store.add(save.onDidClick(() => { void this.scheduledRequestActionRunner.run(saveAction); }));
+		store.add(
+			time.onDidClick(() => {
+				void this.scheduledRequestActionRunner.run(editing.selectTime, time.element);
+			})
+		);
+		store.add(
+			save.onDidClick(() => {
+				void this.scheduledRequestActionRunner.run(saveAction);
+			})
+		);
 		store.add(cancel.onDidClick(() => editing.cancel()));
-		store.add(autorun(reader => {
-			save.enabled = cancel.enabled = time.enabled = !editing.isSaving?.read(reader);
-		}));
+		store.add(
+			autorun(reader => {
+				save.enabled = cancel.enabled = time.enabled = !editing.isSaving?.read(reader);
+			})
+		);
 		this._onDidRerender.fire(templateData);
 	}
 
 	private focusScheduledRequest(templateData: IChatListItemTemplate, element: HTMLElement): void {
 		templateData.scheduledRequestHadFocus = true;
 		// Tree rows can be detached while rendering. Restore focus after reattachment.
-		templateData.scheduledRequestDisposables.add(dom.scheduleAtNextAnimationFrame(dom.getWindow(element), () => {
-			templateData.scheduledRequestHadFocus = false;
-			element.focus();
-		}));
+		templateData.scheduledRequestDisposables.add(
+			dom.scheduleAtNextAnimationFrame(dom.getWindow(element), () => {
+				templateData.scheduledRequestHadFocus = false;
+				element.focus();
+			})
+		);
 	}
 
 	private renderPendingDivider(element: IChatPendingDividerViewModel, templateData: IChatListItemTemplate): void {
@@ -2664,18 +3079,18 @@ export class ChatListItemRenderer extends Disposable implements ITreeRenderer<Ch
 		const label = dom.append(dividerContent, dom.$('span.pending-divider-label'));
 
 		if (element.dividerKind === 'scheduled') {
-			label.textContent = localize('scheduledDivider', "Scheduled");
+			label.textContent = localize('scheduledDivider', 'Scheduled');
 		} else if (element.dividerKind === ChatRequestQueueKind.Steering) {
 			if (element.isSystemInitiated) {
-				label.textContent = localize('systemNotificationDivider', "System notification");
-				label.title = localize('systemNotificationDividerTooltip', "System notification will be sent after the next tool call happens");
+				label.textContent = localize('systemNotificationDivider', 'System notification');
+				label.title = localize('systemNotificationDividerTooltip', 'System notification will be sent after the next tool call happens');
 			} else {
-				label.textContent = localize('steeringDivider', "Steering");
-				label.title = localize('steeringDividerTooltip', "Steering message will be sent after the next tool call happens");
+				label.textContent = localize('steeringDivider', 'Steering');
+				label.title = localize('steeringDividerTooltip', 'Steering message will be sent after the next tool call happens');
 			}
 		} else {
-			label.textContent = localize('queuedDivider', "Queued");
-			label.title = localize('queuedDividerTooltip', "Queued messages will be sent after the current request completes");
+			label.textContent = localize('queuedDivider', 'Queued');
+			label.title = localize('queuedDividerTooltip', 'Queued messages will be sent after the current request completes');
 		}
 
 		templateData.value.appendChild(dividerContent);
@@ -2685,24 +3100,33 @@ export class ChatListItemRenderer extends Disposable implements ITreeRenderer<Ch
 		dom.clearNode(templateData.detail);
 
 		if (element.agentOrSlashCommandDetected) {
-			const msg = element.slashCommand ? localize('usedAgentSlashCommand', "used {0} [[(rerun without)]]", `${chatSubcommandLeader}${element.slashCommand.name}`) : localize('usedAgent', "[[(rerun without)]]");
-			dom.reset(templateData.detail, renderFormattedText(msg, {
-				actionHandler: {
-					disposables: templateData.elementDisposables,
-					callback: (content) => {
-						this._onDidClickRerunWithAgentOrCommandDetection.fire(element);
+			const msg = element.slashCommand
+				? localize('usedAgentSlashCommand', 'used {0} [[(rerun without)]]', `${chatSubcommandLeader}${element.slashCommand.name}`)
+				: localize('usedAgent', '[[(rerun without)]]');
+			dom.reset(
+				templateData.detail,
+				renderFormattedText(
+					msg,
+					{
+						actionHandler: {
+							disposables: templateData.elementDisposables,
+							callback: content => {
+								this._onDidClickRerunWithAgentOrCommandDetection.fire(element);
+							}
+						}
 					},
-				}
-			}, $('span.agentOrSlashCommandDetected')));
-
+					$('span.agentOrSlashCommandDetected')
+				)
+			);
 		} else if (this.rendererOptions.renderStyle !== 'minimal' && !element.isComplete && !this.shouldRenderProgressAtBottomOfResponse()) {
-			templateData.detail.textContent = localize('working', "Working");
+			templateData.detail.textContent = localize('working', 'Working');
 		}
 	}
 
 	private isPersistentProgressEnabled(): boolean {
-		return this.rendererOptions.renderStyle !== 'minimal'
-			&& getConfiguredProgressAnimation(this.configService, this.logService) !== ChatProgressAnimation.Off;
+		return (
+			this.rendererOptions.renderStyle !== 'minimal' && getConfiguredProgressAnimation(this.configService, this.logService) !== ChatProgressAnimation.Off
+		);
 	}
 
 	/** The persistent progress verbosity setting, treating unknown values as the Compact default. */
@@ -2721,7 +3145,9 @@ export class ChatListItemRenderer extends Disposable implements ITreeRenderer<Ch
 	}
 
 	private getCollapsedToolsMode(): CollapsedToolsDisplayMode {
-		return this.isPersistentProgressEnabled() ? CollapsedToolsDisplayMode.Always : this.configService.getValue<CollapsedToolsDisplayMode>('chat.agent.thinking.collapsedTools');
+		return this.isPersistentProgressEnabled()
+			? CollapsedToolsDisplayMode.Always
+			: this.configService.getValue<CollapsedToolsDisplayMode>('chat.agent.thinking.collapsedTools');
 	}
 
 	private renderConfirmationAction(element: IChatRequestViewModel, templateData: IChatListItemTemplate) {
@@ -2751,7 +3177,9 @@ export class ChatListItemRenderer extends Disposable implements ITreeRenderer<Ch
 			avatarIcon.src = FileAccess.uriToBrowserUri(icon).toString(true);
 			templateData.avatarContainer.replaceChildren(dom.$('.avatar', undefined, avatarIcon));
 		} else {
-			const avatarIcon = dom.$(ThemeIcon.asCSSSelector(templateData.rowContainer.classList.contains('interactive-item-compact') ? getCompactCodicon(icon) : icon));
+			const avatarIcon = dom.$(
+				ThemeIcon.asCSSSelector(templateData.rowContainer.classList.contains('interactive-item-compact') ? getCompactCodicon(icon) : icon)
+			);
 			templateData.avatarContainer.replaceChildren(dom.$('.avatar.codicon-avatar', undefined, avatarIcon));
 		}
 	}
@@ -2769,7 +3197,7 @@ export class ChatListItemRenderer extends Disposable implements ITreeRenderer<Ch
 	}
 
 	private renderChatResponseBasic(element: IChatResponseViewModel, index: number, templateData: IChatListItemTemplate) {
-		templateData.rowContainer.classList.toggle('chat-response-loading', (isResponseVM(element) && !element.isComplete));
+		templateData.rowContainer.classList.toggle('chat-response-loading', isResponseVM(element) && !element.isComplete);
 
 		this.finalizeCompletedResponseParts(element, templateData);
 
@@ -2786,8 +3214,17 @@ export class ChatListItemRenderer extends Disposable implements ITreeRenderer<Ch
 			}
 		}
 
-		if (element.model.response === element.model.entireResponse && !element.isCanceled && element.errorDetails?.message && element.errorDetails.message !== canceledName) {
-			content.push({ kind: 'errorDetails', errorDetails: element.errorDetails, isLast: getStickyScrollTargetItem(this.viewModel?.getItems() ?? []) === element });
+		if (
+			element.model.response === element.model.entireResponse &&
+			!element.isCanceled &&
+			element.errorDetails?.message &&
+			element.errorDetails.message !== canceledName
+		) {
+			content.push({
+				kind: 'errorDetails',
+				errorDetails: element.errorDetails,
+				isLast: getStickyScrollTargetItem(this.viewModel?.getItems() ?? []) === element
+			});
 		}
 
 		const fileChangesSummaryPart = this.getChatFileChangesSummaryPart(element);
@@ -2828,7 +3265,12 @@ export class ChatListItemRenderer extends Disposable implements ITreeRenderer<Ch
 		this.finalizeAllSubagentParts(templateData, true);
 	}
 
-	private shouldShowWorkingProgress(element: IChatResponseViewModel, partsToRender: IChatRendererContent[], moreContentAvailable: boolean, templateData: IChatListItemTemplate): IChatWorkingProgress | undefined {
+	private shouldShowWorkingProgress(
+		element: IChatResponseViewModel,
+		partsToRender: IChatRendererContent[],
+		moreContentAvailable: boolean,
+		templateData: IChatListItemTemplate
+	): IChatWorkingProgress | undefined {
 		if (this.rendererOptions.renderStyle === 'minimal') {
 			return undefined;
 		}
@@ -2911,7 +3353,11 @@ export class ChatListItemRenderer extends Disposable implements ITreeRenderer<Ch
 
 			const isEffectivelyHiddenToolInvocation = IChatToolInvocation.isEffectivelyHidden(lastPart);
 			const collapsedToolsMode = this.configService.getValue<CollapsedToolsDisplayMode>('chat.agent.thinking.collapsedTools');
-			if (!isEffectivelyHiddenToolInvocation && collapsedToolsMode !== CollapsedToolsDisplayMode.Off && this.shouldPinPart(lastPart, isResponseVM(element) ? element : undefined)) {
+			if (
+				!isEffectivelyHiddenToolInvocation &&
+				collapsedToolsMode !== CollapsedToolsDisplayMode.Off &&
+				this.shouldPinPart(lastPart, isResponseVM(element) ? element : undefined)
+			) {
 				return undefined;
 			}
 		}
@@ -2926,7 +3372,8 @@ export class ChatListItemRenderer extends Disposable implements ITreeRenderer<Ch
 			!lastPart ||
 			lastPart.kind === 'references' ||
 			(lastPart.kind === 'markdownContent' && !moreContentAvailable && this.hasBeenCaughtUpLongEnough(element)) ||
-			((lastPart.kind === 'toolInvocation' || lastPart.kind === 'toolInvocationSerialized') && (IChatToolInvocation.isComplete(lastPart) || IChatToolInvocation.isEffectivelyHidden(lastPart))) ||
+			((lastPart.kind === 'toolInvocation' || lastPart.kind === 'toolInvocationSerialized') &&
+				(IChatToolInvocation.isComplete(lastPart) || IChatToolInvocation.isEffectivelyHidden(lastPart))) ||
 			((lastPart.kind === 'textEditGroup' || lastPart.kind === 'notebookEditGroup') && lastPart.done && !hasIncompleteTool) ||
 			(lastPart.kind === 'externalEdit' && !hasIncompleteTool) ||
 			(lastPart.kind === 'progressTask' && lastPart.deferred.isSettled) ||
@@ -2958,23 +3405,23 @@ export class ChatListItemRenderer extends Disposable implements ITreeRenderer<Ch
 			case 'planReview':
 				return {
 					kind: 'working',
-					content: new MarkdownString().appendText(localize('persistentProgress.planReviewRequired', "Plan review required")),
+					content: new MarkdownString().appendText(localize('persistentProgress.planReviewRequired', 'Plan review required')),
 					isActive: true,
-					announce: true,
+					announce: true
 				};
 			case 'question':
 				return {
 					kind: 'working',
-					content: new MarkdownString().appendText(localize('persistentProgress.waitingForResponse', "Waiting for your response")),
+					content: new MarkdownString().appendText(localize('persistentProgress.waitingForResponse', 'Waiting for your response')),
 					isActive: true,
-					announce: true,
+					announce: true
 				};
 			case 'confirmation':
 				return {
 					kind: 'working',
 					content: new MarkdownString().appendText(this.getConfirmationPendingLabel(Math.max(1, pendingConfirmationCount))),
 					isActive: true,
-					announce: true,
+					announce: true
 				};
 			case 'imageGeneration':
 				return {
@@ -2982,15 +3429,20 @@ export class ChatListItemRenderer extends Disposable implements ITreeRenderer<Ch
 					imageGeneration: true,
 					isActive: true,
 					announce: 'polite',
-					showDelayedProgressMessage: false,
+					showDelayedProgressMessage: false
 				};
 			case 'active': {
-				const currentBackgroundActivity = this.persistentBackgroundActivityTracker.value?.getActivity(element) ?? getPersistentBackgroundActivity(partsToRender);
-				const inheritedBackgroundActivity = this.persistentBackgroundActivityTracker.value?.getInheritedActivity(element)
-					?? { activeSubagentCount: 0, activeBackgroundTerminalCount: 0 };
+				const currentBackgroundActivity =
+					this.persistentBackgroundActivityTracker.value?.getActivity(element) ?? getPersistentBackgroundActivity(partsToRender);
+				const inheritedBackgroundActivity = this.persistentBackgroundActivityTracker.value?.getInheritedActivity(element) ?? {
+					activeSubagentCount: 0,
+					activeBackgroundTerminalCount: 0
+				};
 				const backgroundActivity = {
 					activeSubagentCount: inheritedBackgroundActivity.activeSubagentCount + currentBackgroundActivity.activeSubagentCount,
-					activeBackgroundTerminalCount: this.viewModel?.model.backgroundShellCount?.get() ?? inheritedBackgroundActivity.activeBackgroundTerminalCount + currentBackgroundActivity.activeBackgroundTerminalCount,
+					activeBackgroundTerminalCount:
+						this.viewModel?.model.backgroundShellCount?.get() ??
+						inheritedBackgroundActivity.activeBackgroundTerminalCount + currentBackgroundActivity.activeBackgroundTerminalCount
 				};
 				const activityLabel = getPersistentActivityLabel(partsToRender, undefined, backgroundActivity);
 				const progressLabel = activityLabel ?? getTrailingProgressLabel(partsToRender);
@@ -3001,23 +3453,29 @@ export class ChatListItemRenderer extends Disposable implements ITreeRenderer<Ch
 					announce: activityLabel ? 'polite' : false,
 					progressStep: element.response.value.length,
 					showDelayedProgressMessage: !activityLabel,
-					backgroundActivity: backgroundActivity.activeSubagentCount > 0 || backgroundActivity.activeBackgroundTerminalCount > 0 ? {
-						subagents: formatPersistentBackgroundActivityLabel({ ...backgroundActivity, activeBackgroundTerminalCount: 0 }),
-						backgroundShells: formatPersistentBackgroundActivityLabel({ ...backgroundActivity, activeSubagentCount: 0 }),
-					} : undefined,
+					backgroundActivity:
+						backgroundActivity.activeSubagentCount > 0 || backgroundActivity.activeBackgroundTerminalCount > 0
+							? {
+									subagents: formatPersistentBackgroundActivityLabel({ ...backgroundActivity, activeBackgroundTerminalCount: 0 }),
+									backgroundShells: formatPersistentBackgroundActivityLabel({ ...backgroundActivity, activeSubagentCount: 0 })
+								}
+							: undefined
 				};
 			}
 		}
 	}
 
-	private getPendingToolConfirmationCount(parts: ReadonlyArray<IChatRendererContent | IChatProgressResponseContent>, includeSubagentConfirmations: boolean): number {
-		return parts.filter(part => part.kind === 'toolInvocation' && isCarouselToolConfirmation(part) && isSubagentToolInvocation(part) === includeSubagentConfirmations).length;
+	private getPendingToolConfirmationCount(
+		parts: ReadonlyArray<IChatRendererContent | IChatProgressResponseContent>,
+		includeSubagentConfirmations: boolean
+	): number {
+		return parts.filter(
+			part => part.kind === 'toolInvocation' && isCarouselToolConfirmation(part) && isSubagentToolInvocation(part) === includeSubagentConfirmations
+		).length;
 	}
 
 	private getConfirmationPendingLabel(count: number): string {
-		return count === 1 ?
-			localize('confirmationPending', "1 confirmation pending") :
-			localize('confirmationsPending', "{0} confirmations pending", count);
+		return count === 1 ? localize('confirmationPending', '1 confirmation pending') : localize('confirmationsPending', '{0} confirmations pending', count);
 	}
 
 	private removeWorkingProgressContentPart(templateData: IChatListItemTemplate): void {
@@ -3050,9 +3508,12 @@ export class ChatListItemRenderer extends Disposable implements ITreeRenderer<Ch
 
 	private updateWorkingProgress(templateData: IChatListItemTemplate): void {
 		const originalElement = templateData.currentElement;
-		if (!isResponseVM(originalElement) || this._store.isDisposed
-			|| (this.isPersistentProgressEnabled() && (originalElement.isComplete || originalElement.isCanceled))
-			|| this.pendingWorkingProgressUpdates.get(templateData)?.element === originalElement) {
+		if (
+			!isResponseVM(originalElement) ||
+			this._store.isDisposed ||
+			(this.isPersistentProgressEnabled() && (originalElement.isComplete || originalElement.isCanceled)) ||
+			this.pendingWorkingProgressUpdates.get(templateData)?.element === originalElement
+		) {
 			return;
 		}
 
@@ -3084,7 +3545,18 @@ export class ChatListItemRenderer extends Disposable implements ITreeRenderer<Ch
 		const workingProgressPart = this.getWorkingProgressContentPart(templateData);
 		if (persistentProgress) {
 			const progress = this.getPersistentWorkingProgress(element, annotateSpecialMarkdownContent(element.response.value));
-			if (!workingProgressPart || workingProgressPart.updateWorkingContent(progress.content, progress.isActive, progress.announce, progress.progressStep, progress.showDelayedProgressMessage, progress.imageGeneration, progress.backgroundActivity)) {
+			if (
+				!workingProgressPart ||
+				workingProgressPart.updateWorkingContent(
+					progress.content,
+					progress.isActive,
+					progress.announce,
+					progress.progressStep,
+					progress.showDelayedProgressMessage,
+					progress.imageGeneration,
+					progress.backgroundActivity
+				)
+			) {
 				this.fireItemHeightChange(templateData);
 			}
 			return;
@@ -3114,7 +3586,12 @@ export class ChatListItemRenderer extends Disposable implements ITreeRenderer<Ch
 	}
 
 	/** Renders the row of `element` in `templateData` again, where it still renders the parts `renderedParts` it rendered. */
-	private renderRowAgain(element: IChatResponseViewModel, index: number, templateData: IChatListItemTemplate, renderedParts: IChatListItemTemplate['renderedParts']): void {
+	private renderRowAgain(
+		element: IChatResponseViewModel,
+		index: number,
+		templateData: IChatListItemTemplate,
+		renderedParts: IChatListItemTemplate['renderedParts']
+	): void {
 		if (this._store.isDisposed || templateData.currentElement !== element || templateData.renderedParts !== renderedParts) {
 			return;
 		}
@@ -3158,15 +3635,23 @@ export class ChatListItemRenderer extends Disposable implements ITreeRenderer<Ch
 	 * they must not carry persistent-progress presentation such as the gutter icon, and they render
 	 * the confirmation that the transcript copy defers to them.
 	 */
-	private createCarouselToolPartFactory(context: IChatContentPartRenderContext, codeBlockStartIndex: number): (tool: IChatToolInvocation) => ChatToolInvocationPart {
+	private createCarouselToolPartFactory(
+		context: IChatContentPartRenderContext,
+		codeBlockStartIndex: number
+	): (tool: IChatToolInvocation) => ChatToolInvocationPart {
 		const carouselContext: IChatContentPartRenderContext = { ...context, suppressProgressShimmer: undefined, inToolConfirmationCarousel: true };
-		return tool => this.instantiationService.createInstance(
-			ChatToolInvocationPart, tool, carouselContext,
-			this.chatContentMarkdownRenderer, this._contentReferencesListPool,
-			this._toolEditorPool, () => this._currentLayoutWidth.get(),
-			this._announcedToolProgressKeys,
-			codeBlockStartIndex
-		);
+		return tool =>
+			this.instantiationService.createInstance(
+				ChatToolInvocationPart,
+				tool,
+				carouselContext,
+				this.chatContentMarkdownRenderer,
+				this._contentReferencesListPool,
+				this._toolEditorPool,
+				() => this._currentLayoutWidth.get(),
+				this._announcedToolProgressKeys,
+				codeBlockStartIndex
+			);
 	}
 
 	/** Whether the carousel above the input should host the tool's confirmation right now. */
@@ -3203,7 +3688,7 @@ export class ChatListItemRenderer extends Disposable implements ITreeRenderer<Ch
 		if (typeof lastRenderTime !== 'number' || lastRenderTime === 0) {
 			return false;
 		}
-		return (Date.now() - lastRenderTime) >= WORKING_CAUGHT_UP_DEBOUNCE_MS;
+		return Date.now() - lastRenderTime >= WORKING_CAUGHT_UP_DEBOUNCE_MS;
 	}
 
 	/**
@@ -3242,8 +3727,10 @@ export class ChatListItemRenderer extends Disposable implements ITreeRenderer<Ch
 		// edit groups — so skip the summary for those unless such a group is
 		// present.
 		const sessionType = getChatSessionType(element.sessionResource);
-		if (!isAgentHostTarget(sessionType) &&
-			!element.model.entireResponse.value.some(part => part.kind === 'textEditGroup' || part.kind === 'notebookEditGroup')) {
+		if (
+			!isAgentHostTarget(sessionType) &&
+			!element.model.entireResponse.value.some(part => part.kind === 'textEditGroup' || part.kind === 'notebookEditGroup')
+		) {
 			return undefined;
 		}
 
@@ -3263,7 +3750,7 @@ export class ChatListItemRenderer extends Disposable implements ITreeRenderer<Ch
 			kind: 'turnPills',
 			requestId: element.requestId,
 			sessionResource: element.sessionResource,
-			isLastTurn: element.session.model.lastRequest?.id === element.requestId,
+			isLastTurn: element.session.model.lastRequest?.id === element.requestId
 		};
 	}
 
@@ -3297,25 +3784,33 @@ export class ChatListItemRenderer extends Disposable implements ITreeRenderer<Ch
 
 		const isStickyScrollRow = !!dom.findParentWithClass(templateData.rowContainer, 'monaco-tree-sticky-row');
 		const isFirstRequest = this.viewModel?.model.getRequests()[0]?.id === element.id;
-		const requestSummary = isFirstRequest && !element.confirmation && !element.pendingKind && this.viewModel?.editing?.id !== element.id
-			? this.rendererOptions.firstRequestSummary
-			: undefined;
+		const requestSummary =
+			isFirstRequest && !element.confirmation && !element.pendingKind && this.viewModel?.editing?.id !== element.id
+				? this.rendererOptions.firstRequestSummary
+				: undefined;
 		if (element.id === this.viewModel?.editing?.id && !isStickyScrollRow) {
 			this._onDidRerender.fire(templateData);
 		}
 
 		const isAssistantSteer = isNextActionPredictionSteerMessage(element.agentHostMetadata);
-		if (!element.isPendingRequestHandoff && !isAssistantSteer && this.configService.getValue<string>('chat.editRequests') !== 'none' && this.rendererOptions.editable) {
-			templateData.elementDisposables.add(dom.addDisposableListener(templateData.rowContainer, dom.EventType.KEY_DOWN, e => {
-				const ev = new StandardKeyboardEvent(e);
-				if (ev.equals(KeyCode.Space) || ev.equals(KeyCode.Enter)) {
-					if (this.viewModel?.editing?.id !== element.id) {
-						ev.preventDefault();
-						ev.stopPropagation();
-						this._onDidClickRequest.fire(templateData);
+		if (
+			!element.isPendingRequestHandoff &&
+			!isAssistantSteer &&
+			this.configService.getValue<string>('chat.editRequests') !== 'none' &&
+			this.rendererOptions.editable
+		) {
+			templateData.elementDisposables.add(
+				dom.addDisposableListener(templateData.rowContainer, dom.EventType.KEY_DOWN, e => {
+					const ev = new StandardKeyboardEvent(e);
+					if (ev.equals(KeyCode.Space) || ev.equals(KeyCode.Enter)) {
+						if (this.viewModel?.editing?.id !== element.id) {
+							ev.preventDefault();
+							ev.stopPropagation();
+							this._onDidClickRequest.fire(templateData);
+						}
 					}
-				}
-			}));
+				})
+			);
 		}
 
 		let content: IChatRendererContent[] = [];
@@ -3323,14 +3818,21 @@ export class ChatListItemRenderer extends Disposable implements ITreeRenderer<Ch
 		// a pill only refers to its image, while the thumbnail above shows that the image is attached.
 		const inlineAttachments = this.getInlineRequestAttachments(element);
 		const inlineAttachmentIds = new Set(Array.from(inlineAttachments.values(), attachment => attachment.id));
-		const variables = inlineAttachmentIds.size ? element.variables.filter(variable => variable.kind === 'image' || !inlineAttachmentIds.has(variable.id)) : element.variables;
+		const variables = inlineAttachmentIds.size
+			? element.variables.filter(variable => variable.kind === 'image' || !inlineAttachmentIds.has(variable.id))
+			: element.variables;
 		const explicitFileOrImageVariables = variables.filter(isExplicitFileOrImageVariableEntry);
 		const explicitImageVariables = explicitFileOrImageVariables.filter(variable => variable.kind === 'image');
-		const explicitFileOrDirectoryVariables = variables.filter(variable => variable.kind === 'file' || variable.kind === 'directory' || isPasteVariableEntry(variable));
+		const explicitFileOrDirectoryVariables = variables.filter(
+			variable => variable.kind === 'file' || variable.kind === 'directory' || isPasteVariableEntry(variable)
+		);
 		const otherVariables = variables.filter(variable => !isExplicitFileOrImageVariableEntry(variable) && !isPasteVariableEntry(variable));
 		const isStickyAndEditing = !element.confirmation && isStickyScrollRow && element.id === this.viewModel?.editing?.id;
 		if (!element.confirmation && !isStickyAndEditing) {
-			const requestMarkdown = isStickyScrollRow && requestSummary ? new MarkdownString(requestSummary) : this.getRequestMarkdown(element, explicitFileOrImageVariables, new Set(inlineAttachments.keys()));
+			const requestMarkdown =
+				isStickyScrollRow && requestSummary
+					? new MarkdownString(requestSummary)
+					: this.getRequestMarkdown(element, explicitFileOrImageVariables, new Set(inlineAttachments.keys()));
 			if (requestMarkdown) {
 				content = [{ content: requestMarkdown, kind: 'markdownContent' }];
 			}
@@ -3353,19 +3855,30 @@ export class ChatListItemRenderer extends Disposable implements ITreeRenderer<Ch
 		if (!isStickyScrollRow && isAssistantSteer) {
 			const label = dom.append(templateData.value, dom.$('.chat-request-steered-by-assistant'));
 			dom.append(label, dom.$(`span${ThemeIcon.asCSSSelector(Codicon.sparkle)}`)).setAttribute('aria-hidden', 'true');
-			dom.append(label, dom.$('span')).textContent = localize('chat.request.steeredByAssistant', "Steered by your assistant");
+			dom.append(label, dom.$('span')).textContent = localize('chat.request.steeredByAssistant', 'Steered by your assistant');
 		}
 		const parts: IChatContentPart[] = [];
 		let hasRequestContent = !!requestSummary;
 		if (!isStickyScrollRow) {
-			const explicitImageAttachmentsPart = explicitImageVariables.length ? this.renderAttachments(explicitImageVariables, element.sessionResource, element.contentReferences, element.modelId, templateData, element.resolvedModelId) : undefined;
+			const explicitImageAttachmentsPart = explicitImageVariables.length
+				? this.renderAttachments(
+						explicitImageVariables,
+						element.sessionResource,
+						element.contentReferences,
+						element.modelId,
+						templateData,
+						element.resolvedModelId
+					)
+				: undefined;
 			if (explicitImageAttachmentsPart?.domNode) {
 				explicitImageAttachmentsPart.domNode.classList.add('chat-request-attachment-cards', 'chat-request-image-attachments');
 				templateData.value.appendChild(explicitImageAttachmentsPart.domNode);
 				templateData.elementDisposables.add(explicitImageAttachmentsPart);
 				hasRequestContent = true;
 			}
-			const explicitFileAttachmentsPart = explicitFileOrDirectoryVariables.length ? this.renderAttachments(explicitFileOrDirectoryVariables, element.sessionResource, element.contentReferences, element.modelId, templateData) : undefined;
+			const explicitFileAttachmentsPart = explicitFileOrDirectoryVariables.length
+				? this.renderAttachments(explicitFileOrDirectoryVariables, element.sessionResource, element.contentReferences, element.modelId, templateData)
+				: undefined;
 			if (explicitFileAttachmentsPart?.domNode) {
 				explicitFileAttachmentsPart.domNode.classList.add('chat-request-attachment-cards', 'chat-request-file-attachments');
 				explicitFileAttachmentsPart.domNode.style.display = 'flex';
@@ -3377,7 +3890,13 @@ export class ChatListItemRenderer extends Disposable implements ITreeRenderer<Ch
 				hasRequestContent = true;
 			}
 			if (otherVariables.length) {
-				const otherAttachmentsPart = this.renderAttachments(otherVariables, element.sessionResource, element.contentReferences, element.modelId, templateData);
+				const otherAttachmentsPart = this.renderAttachments(
+					otherVariables,
+					element.sessionResource,
+					element.contentReferences,
+					element.modelId,
+					templateData
+				);
 				if (otherAttachmentsPart.domNode) {
 					templateData.value.appendChild(otherAttachmentsPart.domNode);
 					hasRequestContent = true;
@@ -3396,19 +3915,23 @@ export class ChatListItemRenderer extends Disposable implements ITreeRenderer<Ch
 			};
 			updateExpansionState();
 			templateData.elementDisposables.add(dom.addDisposableListener(details, 'toggle', updateExpansionState));
-			templateData.elementDisposables.add(dom.addDisposableListener(summary, dom.EventType.KEY_DOWN, event => {
-				const keyboardEvent = new StandardKeyboardEvent(event);
-				if (keyboardEvent.equals(KeyCode.Enter) || keyboardEvent.equals(KeyCode.Space)) {
+			templateData.elementDisposables.add(
+				dom.addDisposableListener(summary, dom.EventType.KEY_DOWN, event => {
+					const keyboardEvent = new StandardKeyboardEvent(event);
+					if (keyboardEvent.equals(KeyCode.Enter) || keyboardEvent.equals(KeyCode.Space)) {
+						event.stopPropagation();
+					}
+				})
+			);
+			templateData.elementDisposables.add(
+				dom.addDisposableListener(summary, dom.EventType.CLICK, event => {
+					event.preventDefault();
 					event.stopPropagation();
-				}
-			}));
-			templateData.elementDisposables.add(dom.addDisposableListener(summary, dom.EventType.CLICK, event => {
-				event.preventDefault();
-				event.stopPropagation();
-				details.dispatchEvent(new CustomEvent(ChatCollapsibleContentPart.userToggleEvent, { bubbles: true }));
-				details.open = !details.open;
-				updateExpansionState();
-			}));
+					details.dispatchEvent(new CustomEvent(ChatCollapsibleContentPart.userToggleEvent, { bubbles: true }));
+					details.open = !details.open;
+					updateExpansionState();
+				})
+			);
 			contentContainer = details;
 			templateData.stickyScrollSource = summary;
 		}
@@ -3435,30 +3958,45 @@ export class ChatListItemRenderer extends Disposable implements ITreeRenderer<Ch
 			}
 
 			container.tabIndex = 0;
-			if (!element.isPendingRequestHandoff && !isAssistantSteer && this.configService.getValue<string>('chat.editRequests') === 'inline' && this.rendererOptions.editable) {
+			if (
+				!element.isPendingRequestHandoff &&
+				!isAssistantSteer &&
+				this.configService.getValue<string>('chat.editRequests') === 'inline' &&
+				this.rendererOptions.editable
+			) {
 				container.classList.add('clickable');
-				store.add(dom.addDisposableListener(container, dom.EventType.CLICK, (e: MouseEvent) => {
-					if (this.viewModel?.editing?.id === element.id) {
-						return;
-					}
+				store.add(
+					dom.addDisposableListener(container, dom.EventType.CLICK, (e: MouseEvent) => {
+						if (this.viewModel?.editing?.id === element.id) {
+							return;
+						}
 
-					const selection = dom.getWindow(templateData.rowContainer).getSelection();
-					if (selection && !selection.isCollapsed && selection.toString().length > 0) {
-						return;
-					}
+						const selection = dom.getWindow(templateData.rowContainer).getSelection();
+						if (selection && !selection.isCollapsed && selection.toString().length > 0) {
+							return;
+						}
 
-					e.preventDefault();
-					e.stopPropagation();
-					this._onDidClickRequest.fire(templateData);
-				}));
-				store.add(this.hoverService.setupManagedHover(getDefaultHoverDelegate('element'), container, localize('requestMarkdownPartTitle', "Click to Edit"), { trapFocus: true }));
+						e.preventDefault();
+						e.stopPropagation();
+						this._onDidClickRequest.fire(templateData);
+					})
+				);
+				store.add(
+					this.hoverService.setupManagedHover(getDefaultHoverDelegate('element'), container, localize('requestMarkdownPartTitle', 'Click to Edit'), {
+						trapFocus: true
+					})
+				);
 			}
-			store.add(dom.addDisposableListener(container, dom.EventType.FOCUS, () => {
-				this.hoverVisible(templateData.requestHover);
-			}));
-			store.add(dom.addDisposableListener(container, dom.EventType.BLUR, () => {
-				this.hoverHidden(templateData.requestHover);
-			}));
+			store.add(
+				dom.addDisposableListener(container, dom.EventType.FOCUS, () => {
+					this.hoverVisible(templateData.requestHover);
+				})
+			);
+			store.add(
+				dom.addDisposableListener(container, dom.EventType.BLUR, () => {
+					this.hoverHidden(templateData.requestHover);
+				})
+			);
 
 			contentContainer.appendChild(container);
 			templateData.stickyScrollSource = container;
@@ -3466,7 +4004,7 @@ export class ChatListItemRenderer extends Disposable implements ITreeRenderer<Ch
 				domNode: container,
 				hasSameContent: other => other.kind === 'markdownContent',
 				dispose: () => store.dispose(),
-				addDisposable: disposable => store.add(disposable),
+				addDisposable: disposable => store.add(disposable)
 			};
 			parts.push(editingTextPart);
 		}
@@ -3490,7 +4028,7 @@ export class ChatListItemRenderer extends Disposable implements ITreeRenderer<Ch
 				onDidChangeVisibility: this._onDidChangeVisibility.event,
 				inlineTextModels: this._inlineTextModels,
 				codeBlockStartIndex,
-				treeStartIndex: 0, // no trees in requests
+				treeStartIndex: 0 // no trees in requests
 			};
 			const newPart = this.renderChatContentPart(data, templateData, context);
 			if (newPart) {
@@ -3502,16 +4040,20 @@ export class ChatListItemRenderer extends Disposable implements ITreeRenderer<Ch
 					newPart.domNode.classList.toggle('chat-request-has-more', !!firstBlock?.nextElementSibling);
 				}
 
-				if (!isStickyScrollRow
-					&& this.rendererOptions.renderDetectedCommandsWithRequest
-					&& !inlineSlashCommandRendered
-					&& element.agentOrSlashCommandDetected && element.slashCommand
-					&& data.kind === 'markdownContent' // TODO this is fishy but I didn't find a better way to render on the same inline as the MD request part
+				if (
+					!isStickyScrollRow &&
+					this.rendererOptions.renderDetectedCommandsWithRequest &&
+					!inlineSlashCommandRendered &&
+					element.agentOrSlashCommandDetected &&
+					element.slashCommand &&
+					data.kind === 'markdownContent' // TODO this is fishy but I didn't find a better way to render on the same inline as the MD request part
 				) {
 					if (newPart.domNode) {
 						newPart.domNode.style.display = 'inline-flex';
 					}
-					const cmdPart = this.instantiationService.createInstance(ChatAgentCommandContentPart, element.slashCommand, () => this._onDidClickRerunWithAgentOrCommandDetection.fire({ sessionResource: element.sessionResource, requestId: element.id }));
+					const cmdPart = this.instantiationService.createInstance(ChatAgentCommandContentPart, element.slashCommand, () =>
+						this._onDidClickRerunWithAgentOrCommandDetection.fire({ sessionResource: element.sessionResource, requestId: element.id })
+					);
 					contentContainer.appendChild(cmdPart.domNode);
 					parts.push(cmdPart);
 					inlineSlashCommandRendered = true;
@@ -3535,11 +4077,13 @@ export class ChatListItemRenderer extends Disposable implements ITreeRenderer<Ch
 		}
 		if (isStickyScrollRow && this.stickyScrollTemplateDataByRequestId.get(element.id) !== templateData) {
 			this.stickyScrollTemplateDataByRequestId.set(element.id, templateData);
-			templateData.elementDisposables.add(toDisposable(() => {
-				if (this.stickyScrollTemplateDataByRequestId.get(element.id) === templateData) {
-					this.stickyScrollTemplateDataByRequestId.delete(element.id);
-				}
-			}));
+			templateData.elementDisposables.add(
+				toDisposable(() => {
+					if (this.stickyScrollTemplateDataByRequestId.get(element.id) === templateData) {
+						this.stickyScrollTemplateDataByRequestId.delete(element.id);
+					}
+				})
+			);
 		}
 		const stickyScrollSourcePart = parts.find(part => part.domNode === templateData.stickyScrollSource);
 		if (stickyScrollSourcePart?.addDisposable && templateData.stickyScrollSource?.classList.contains('clickable')) {
@@ -3550,37 +4094,53 @@ export class ChatListItemRenderer extends Disposable implements ITreeRenderer<Ch
 		if (!isStickyScrollRow && !element.pendingKind && !element.confirmation && this.rendererOptions.renderStyle !== 'minimal' && hasRequestContent) {
 			const timestamp = renderChatRequestTimestamp(templateData.requestTimestampContainer, element.requestTimestamp);
 			if (timestamp?.hoverText) {
-				templateData.elementDisposables.add(this.hoverService.setupManagedHover(getDefaultHoverDelegate('element'), timestamp.element, timestamp.hoverText));
+				templateData.elementDisposables.add(
+					this.hoverService.setupManagedHover(getDefaultHoverDelegate('element'), timestamp.element, timestamp.hoverText)
+				);
 			} else if (timestamp) {
 				let requestTimingBounds: DOMRect | undefined;
-				templateData.elementDisposables.add(dom.addDisposableListener(timestamp.element, dom.EventType.MOUSE_OVER, e => {
-					const target = dom.isHTMLElement(e.target) ? e.target.closest('.chat-request-relative') : undefined;
-					if (!dom.isHTMLElement(target) || !timestamp.element.contains(target)) {
-						return;
-					}
-					const bounds = target.getBoundingClientRect();
-					requestTimingBounds = bounds;
-					timestamp.element.classList.add('chat-request-flip-reset');
-					timestamp.element.classList.remove('chat-request-flip-active');
-					timestamp.element.classList.toggle('chat-request-flip-down', e.clientY < bounds.top + bounds.height / 2);
-					void timestamp.element.offsetWidth;
-					timestamp.element.classList.remove('chat-request-flip-reset');
-					void timestamp.element.offsetWidth;
-					timestamp.element.classList.add('chat-request-flip-active');
-				}));
-				templateData.elementDisposables.add(dom.addDisposableListener(timestamp.element, dom.EventType.MOUSE_MOVE, e => {
-					if (requestTimingBounds && (e.clientX < requestTimingBounds.left || e.clientX > requestTimingBounds.right || e.clientY < requestTimingBounds.top || e.clientY > requestTimingBounds.bottom)) {
+				templateData.elementDisposables.add(
+					dom.addDisposableListener(timestamp.element, dom.EventType.MOUSE_OVER, e => {
+						const target = dom.isHTMLElement(e.target) ? e.target.closest('.chat-request-relative') : undefined;
+						if (!dom.isHTMLElement(target) || !timestamp.element.contains(target)) {
+							return;
+						}
+						const bounds = target.getBoundingClientRect();
+						requestTimingBounds = bounds;
+						timestamp.element.classList.add('chat-request-flip-reset');
+						timestamp.element.classList.remove('chat-request-flip-active');
+						timestamp.element.classList.toggle('chat-request-flip-down', e.clientY < bounds.top + bounds.height / 2);
+						void timestamp.element.offsetWidth;
+						timestamp.element.classList.remove('chat-request-flip-reset');
+						void timestamp.element.offsetWidth;
+						timestamp.element.classList.add('chat-request-flip-active');
+					})
+				);
+				templateData.elementDisposables.add(
+					dom.addDisposableListener(timestamp.element, dom.EventType.MOUSE_MOVE, e => {
+						if (
+							requestTimingBounds &&
+							(e.clientX < requestTimingBounds.left ||
+								e.clientX > requestTimingBounds.right ||
+								e.clientY < requestTimingBounds.top ||
+								e.clientY > requestTimingBounds.bottom)
+						) {
+							requestTimingBounds = undefined;
+							timestamp.element.classList.remove('chat-request-flip-active');
+						}
+					})
+				);
+				templateData.elementDisposables.add(
+					dom.addDisposableListener(timestamp.element, dom.EventType.MOUSE_LEAVE, () => {
 						requestTimingBounds = undefined;
 						timestamp.element.classList.remove('chat-request-flip-active');
-					}
-				}));
-				templateData.elementDisposables.add(dom.addDisposableListener(timestamp.element, dom.EventType.MOUSE_LEAVE, () => {
-					requestTimingBounds = undefined;
-					timestamp.element.classList.remove('chat-request-flip-active');
-				}));
-				templateData.elementDisposables.add(dom.addDisposableListener(timestamp.element, dom.EventType.FOCUS, () => {
-					timestamp.element.classList.remove('chat-request-flip-active', 'chat-request-flip-down');
-				}));
+					})
+				);
+				templateData.elementDisposables.add(
+					dom.addDisposableListener(timestamp.element, dom.EventType.FOCUS, () => {
+						timestamp.element.classList.remove('chat-request-flip-active', 'chat-request-flip-down');
+					})
+				);
 			}
 		}
 	}
@@ -3589,13 +4149,20 @@ export class ChatListItemRenderer extends Disposable implements ITreeRenderer<Ch
 	 * @param inlineAttachmentParts The parts of the request whose attachments are
 	 * shown as pills inline with its text, see {@link getInlineRequestAttachments}.
 	 */
-	private getRequestMarkdown(element: IChatRequestViewModel, explicitFileOrImageVariables = element.variables.filter(isExplicitFileOrImageVariableEntry), inlineAttachmentParts?: ReadonlySet<number>): MarkdownString | undefined {
+	private getRequestMarkdown(
+		element: IChatRequestViewModel,
+		explicitFileOrImageVariables = element.variables.filter(isExplicitFileOrImageVariableEntry),
+		inlineAttachmentParts?: ReadonlySet<number>
+	): MarkdownString | undefined {
 		const markdown = isChatFollowup(element.message)
 			? new MarkdownString(element.message.message)
-			: this.markdownDecorationsRenderer.convertParsedRequestToMarkdown(element.sessionResource, linkSessionMentions(this.getRenderedRequestMessage(element.message, element.variables), this._sessionLinkDetector), inlineAttachmentParts);
-		const attachmentSummary = !element.messageText.trim() && !explicitFileOrImageVariables.length
-			? getExplicitFileOrImageAttachmentSummary(element.variables)
-			: undefined;
+			: this.markdownDecorationsRenderer.convertParsedRequestToMarkdown(
+					element.sessionResource,
+					linkSessionMentions(this.getRenderedRequestMessage(element.message, element.variables), this._sessionLinkDetector),
+					inlineAttachmentParts
+				);
+		const attachmentSummary =
+			!element.messageText.trim() && !explicitFileOrImageVariables.length ? getExplicitFileOrImageAttachmentSummary(element.variables) : undefined;
 		return markdown.value.trim() ? markdown : attachmentSummary ? new MarkdownString(attachmentSummary) : undefined;
 	}
 
@@ -3631,15 +4198,17 @@ export class ChatListItemRenderer extends Disposable implements ITreeRenderer<Ch
 			if (!attachment) {
 				return undefined;
 			}
-			const part = store.add(this.instantiationService.createInstance(ChatAttachmentsContentPart, {
-				variables: [attachment],
-				sessionResource: element.sessionResource,
-				contentReferences: element.contentReferences,
-				modelId: element.modelId,
-				resolvedModelId: element.resolvedModelId,
-				domNode: dom.$('span.chat-attached-context.chat-request-inline-attachment'),
-				hoverDelegate: this._requestAttachmentHoverDelegate,
-			}));
+			const part = store.add(
+				this.instantiationService.createInstance(ChatAttachmentsContentPart, {
+					variables: [attachment],
+					sessionResource: element.sessionResource,
+					contentReferences: element.contentReferences,
+					modelId: element.modelId,
+					resolvedModelId: element.resolvedModelId,
+					domNode: dom.$('span.chat-attached-context.chat-request-inline-attachment'),
+					hoverDelegate: this._requestAttachmentHoverDelegate
+				})
+			);
 			// Clicking the text of a request edits it, while clicking a pill is for the pill alone.
 			if (part.domNode) {
 				store.add(dom.addDisposableListener(part.domNode, dom.EventType.CLICK, e => e.stopPropagation()));
@@ -3650,7 +4219,7 @@ export class ChatListItemRenderer extends Disposable implements ITreeRenderer<Ch
 
 	private requestHasStickyScrollContent(element: IChatRequestViewModel): boolean {
 		const isEditing = element.id === this.viewModel?.editing?.id;
-		const editingValue = isEditing ? this.delegate.getEditingValue?.() ?? '' : undefined;
+		const editingValue = isEditing ? (this.delegate.getEditingValue?.() ?? '') : undefined;
 		const contentKey = isEditing ? `editing:${editingValue}` : element.dataId;
 		const cached = this.stickyScrollRequestContentById.get(element.id);
 		if (cached?.contentKey === contentKey) {
@@ -3670,8 +4239,7 @@ export class ChatListItemRenderer extends Disposable implements ITreeRenderer<Ch
 
 	private updateStickyScrollSourceRange(element: IChatRequestViewModel, templateData: IChatListItemTemplate): boolean {
 		// Returns whether a non-sticky source range changed; sticky row updates schedule their own refresh.
-		if (!this.delegate.isStickyScrollEnabled()
-			|| templateData.currentElement !== element) {
+		if (!this.delegate.isStickyScrollEnabled() || templateData.currentElement !== element) {
 			return false;
 		}
 
@@ -3683,11 +4251,13 @@ export class ChatListItemRenderer extends Disposable implements ITreeRenderer<Ch
 			return false;
 		}
 		if (isStickyScrollRow && !templateData.rowContainer.isConnected) {
-			templateData.elementDisposables.add(dom.scheduleAtNextAnimationFrame(dom.getWindow(templateData.rowContainer), () => {
-				if (templateData.currentElement === element && templateData.rowContainer.isConnected) {
-					this.updateStickyScrollSourceRange(element, templateData);
-				}
-			}));
+			templateData.elementDisposables.add(
+				dom.scheduleAtNextAnimationFrame(dom.getWindow(templateData.rowContainer), () => {
+					if (templateData.currentElement === element && templateData.rowContainer.isConnected) {
+						this.updateStickyScrollSourceRange(element, templateData);
+					}
+				})
+			);
 			return false;
 		}
 		if (isStickyScrollRow) {
@@ -3710,7 +4280,7 @@ export class ChatListItemRenderer extends Disposable implements ITreeRenderer<Ch
 				this.stickyScrollSourceRangesByRequestId.set(element.id, {
 					start: previousRange?.start ?? 0,
 					end: previousRange?.end ?? this.delegate.stickyScrollTopPadding + requestBounds.height,
-					stickyNodeHeight,
+					stickyNodeHeight
 				});
 				this.scheduleStickyScrollStateRefresh();
 			}
@@ -3774,10 +4344,12 @@ export class ChatListItemRenderer extends Disposable implements ITreeRenderer<Ch
 		} else {
 			this.updateSynchronizedRequestBubbleHover(requestId);
 		}
-		disposables.add(toDisposable(() => {
-			setHovered(false);
-			templateData.rowContainer.classList.remove('request-bubble-hovered');
-		}));
+		disposables.add(
+			toDisposable(() => {
+				setHovered(false);
+				templateData.rowContainer.classList.remove('request-bubble-hovered');
+			})
+		);
 		return disposables;
 	}
 
@@ -3851,7 +4423,9 @@ export class ChatListItemRenderer extends Disposable implements ITreeRenderer<Ch
 
 		const artifactRequest = getArtifactRequestPresentation(element);
 		if (artifactRequest) {
-			const part = templateData.elementDisposables.add(this.instantiationService.createInstance(ChatArtifactActionContentPart, artifactRequest, element.messageText, element.requestTimestamp));
+			const part = templateData.elementDisposables.add(
+				this.instantiationService.createInstance(ChatArtifactActionContentPart, artifactRequest, element.messageText, element.requestTimestamp)
+			);
 			templateData.value.appendChild(part.domNode);
 			return;
 		}
@@ -3860,7 +4434,13 @@ export class ChatListItemRenderer extends Disposable implements ITreeRenderer<Ch
 		// gets summarized instead of being shown to the user verbatim.
 		const agentMerge = getAgentMergeRequestSummary(element);
 		if (agentMerge) {
-			const agentMergePart = this.instantiationService.createInstance(ChatAgentMergeContentPart, agentMerge, element.sessionResource, this.chatContentMarkdownRenderer, element.requestTimestamp);
+			const agentMergePart = this.instantiationService.createInstance(
+				ChatAgentMergeContentPart,
+				agentMerge,
+				element.sessionResource,
+				this.chatContentMarkdownRenderer,
+				element.requestTimestamp
+			);
 			templateData.elementDisposables.add(agentMergePart);
 			templateData.value.appendChild(agentMergePart.domNode);
 			return;
@@ -3871,7 +4451,7 @@ export class ChatListItemRenderer extends Disposable implements ITreeRenderer<Ch
 			ChatSystemNotificationContentPart,
 			{ kind: 'systemNotification', content: new MarkdownString(label) },
 			this.chatContentMarkdownRenderer,
-			{ parentSessionResource: element.sessionResource.toString() },
+			{ parentSessionResource: element.sessionResource.toString() }
 		);
 		templateData.elementDisposables.add(notificationPart);
 		templateData.value.appendChild(notificationPart.domNode);
@@ -3986,7 +4566,7 @@ export class ChatListItemRenderer extends Disposable implements ITreeRenderer<Ch
 		};
 		this.telemetryService.publicLog2<IncrementalRenderingSettingsEvent, IncrementalRenderingSettingsClassification>('chatIncrementalRenderingSettings', {
 			animationStyle: this.configService.getValue<string>(ChatConfiguration.IncrementalRenderingStyle) ?? 'none',
-			buffering: this.configService.getValue<string>(ChatConfiguration.IncrementalRenderingBuffering) ?? 'word',
+			buffering: this.configService.getValue<string>(ChatConfiguration.IncrementalRenderingBuffering) ?? 'word'
 		});
 	}
 
@@ -4044,7 +4624,11 @@ export class ChatListItemRenderer extends Disposable implements ITreeRenderer<Ch
 		return false;
 	}
 
-	private appendResponseContent(templateData: IChatListItemTemplate, node: HTMLElement | DocumentFragment, retainedProgress = this.isPersistentProgressEnabled() ? this.getWorkingProgressNode(templateData) : undefined): void {
+	private appendResponseContent(
+		templateData: IChatListItemTemplate,
+		node: HTMLElement | DocumentFragment,
+		retainedProgress = this.isPersistentProgressEnabled() ? this.getWorkingProgressNode(templateData) : undefined
+	): void {
 		const pending = this.pendingProgressContent.get(templateData);
 		if (pending) {
 			pending.fragment.appendChild(node);
@@ -4072,7 +4656,10 @@ export class ChatListItemRenderer extends Disposable implements ITreeRenderer<Ch
 		}
 		// Keep streaming updates off-DOM until the preceding preview has settled.
 		const fragment = document.createDocumentFragment();
-		const pending: IPendingProgressContent = Object.assign(toDisposable(() => fragment.replaceChildren()), { fragment });
+		const pending: IPendingProgressContent = Object.assign(
+			toDisposable(() => fragment.replaceChildren()),
+			{ fragment }
+		);
 		this.pendingProgressContent.set(templateData, pending);
 		void this.finishProgressCollapse(templateData, pending, animation);
 	}
@@ -4127,7 +4714,12 @@ export class ChatListItemRenderer extends Disposable implements ITreeRenderer<Ch
 			}
 			const element = templateData.currentElement;
 			if (isResponseVM(element)) {
-				this.updateCompletedResponseDisclosure(element, templateData.renderedContent ?? [], templateData, templateData.wasResponseComplete === false && element.isComplete);
+				this.updateCompletedResponseDisclosure(
+					element,
+					templateData.renderedContent ?? [],
+					templateData,
+					templateData.wasResponseComplete === false && element.isComplete
+				);
 				templateData.wasResponseComplete = element.isComplete;
 			}
 		} finally {
@@ -4135,7 +4727,13 @@ export class ChatListItemRenderer extends Disposable implements ITreeRenderer<Ch
 		}
 	}
 
-	private renderChatContentDiff(partsToRender: ReadonlyArray<IChatRendererContent | null>, contentForThisTurn: ReadonlyArray<IChatRendererContent>, element: IChatResponseViewModel, elementIndex: number, templateData: IChatListItemTemplate): void {
+	private renderChatContentDiff(
+		partsToRender: ReadonlyArray<IChatRendererContent | null>,
+		contentForThisTurn: ReadonlyArray<IChatRendererContent>,
+		element: IChatResponseViewModel,
+		elementIndex: number,
+		templateData: IChatListItemTemplate
+	): void {
 		const renderedParts = templateData.renderedParts ?? [];
 		templateData.renderedParts = renderedParts;
 		templateData.renderedContent = contentForThisTurn;
@@ -4144,12 +4742,19 @@ export class ChatListItemRenderer extends Disposable implements ITreeRenderer<Ch
 		const appendContent = (node: HTMLElement) => this.appendResponseContent(templateData, node, retainedProgress);
 		const activeElement = dom.getActiveElement();
 		const focusedContent = dom.isHTMLElement(activeElement) && templateData.value.contains(activeElement) ? activeElement : undefined;
-		const invalidatedThinkingParts = new Map<ChatThinkingContentPart, { expanded: boolean; hadFocus: boolean; replacements: Set<ChatThinkingContentPart> }>();
+		const invalidatedThinkingParts = new Map<
+			ChatThinkingContentPart,
+			{ expanded: boolean; hadFocus: boolean; replacements: Set<ChatThinkingContentPart> }
+		>();
 		for (const [index, part] of partsToRender.entries()) {
 			if (part && (part.kind === 'toolInvocation' || part.kind === 'toolInvocationSerialized') && isParentSubagentTool(part)) {
 				const owner = this.getThinkingPartOwner(renderedParts[index]);
 				if (owner && !invalidatedThinkingParts.has(owner)) {
-					invalidatedThinkingParts.set(owner, { expanded: owner.expanded.get(), hadFocus: owner.domNode.contains(activeElement), replacements: new Set() });
+					invalidatedThinkingParts.set(owner, {
+						expanded: owner.expanded.get(),
+						hadFocus: owner.domNode.contains(activeElement),
+						replacements: new Set()
+					});
 				}
 			}
 		}
@@ -4166,251 +4771,296 @@ export class ChatListItemRenderer extends Disposable implements ITreeRenderer<Ch
 		let treeStartIndex = 0;
 		let displacedWorkingPart: IChatContentPart | undefined;
 		const thinkingRenderPass: { endIndex: number; active: ChatThinkingContentPart[] } = { endIndex: 0, active: [] };
-		const renderParts = () => partsToRender.forEach((partToRender, contentIndex) => {
-			// Accumulate counts from the part that ended up at the previous index
-			if (contentIndex > 0) {
-				const prevPart = renderedParts[contentIndex - 1];
-				if (prevPart) {
-					codeBlockStartIndex += prevPart.codeblocks?.length ?? 0;
-					if (prevPart instanceof ChatTreeContentPart) {
-						treeStartIndex++;
-					}
-					if (prevPart instanceof ChatThinkingContentPart && prevPart.getIsActive()) {
-						thinkingRenderPass.active.push(prevPart);
-					}
-				}
-			}
-			thinkingRenderPass.endIndex = contentIndex;
-
-			const alreadyRenderedPart = templateData.renderedParts?.[contentIndex];
-			if (partToRender?.kind === 'progressMessage' && alreadyRenderedPart instanceof ChatProgressContentPart
-				&& alreadyRenderedPart.tryUpdateProgress(partToRender, contentForThisTurn.slice(contentIndex + 1), element)) {
-				renderedParts[contentIndex] = alreadyRenderedPart;
-				return;
-			}
-			const thinkingPartOwner = this.getThinkingPartOwner(alreadyRenderedPart);
-			const rebuildThinkingGroup = thinkingPartOwner && invalidatedThinkingParts.get(thinkingPartOwner);
-			if (rebuildThinkingGroup) {
-				partToRender = contentForThisTurn[contentIndex];
-			}
-
-			if (!partToRender) {
-				// null=no change
-				if (!templateData.renderedPartsMounted && alreadyRenderedPart) {
-					this.remountRenderedPart(alreadyRenderedPart);
-				}
-				return;
-			}
-
-			const pinToThinking = partToRender.kind === 'toolInvocation' || partToRender.kind === 'toolInvocationSerialized'
-				? this.shouldGroupToolInvocation(contentForThisTurn, contentIndex, element)
-				: this.shouldPinPart(partToRender, element);
-			const toolPartToPreserve = this.isPersistentProgressEnabled() && pinToThinking
-				&& alreadyRenderedPart instanceof ChatToolInvocationPart
-				&& (partToRender.kind === 'toolInvocation' || partToRender.kind === 'toolInvocationSerialized')
-				&& alreadyRenderedPart.toolCallId === partToRender.toolCallId
-				? alreadyRenderedPart : undefined;
-
-			if (this.isPersistentProgressEnabled() && partToRender.kind === 'working') {
-				const retainedPart = displacedWorkingPart ?? alreadyRenderedPart;
-				const workingPart = this.asWorkingProgressPart(retainedPart);
-				if (retainedPart && workingPart) {
-					if (alreadyRenderedPart && alreadyRenderedPart !== retainedPart) {
-						alreadyRenderedPart.dispose();
-						alreadyRenderedPart.domNode?.remove();
-					}
-					workingPart.updateWorkingContent(partToRender.content, partToRender.isActive, partToRender.announce, partToRender.progressStep, partToRender.showDelayedProgressMessage, partToRender.imageGeneration, partToRender.backgroundActivity);
-					renderedParts[contentIndex] = retainedPart;
-					displacedWorkingPart = undefined;
-					return;
-				}
-			}
-
-			if (partToRender.kind === 'working' && displacedWorkingPart?.hasSameContent(partToRender, contentForThisTurn.slice(contentIndex + 1), element)) {
-				renderedParts[contentIndex] = displacedWorkingPart;
-				displacedWorkingPart = undefined;
-				return;
-			}
-
-			// keep existing thinking part instance during streaming and update it in place
-			const workingPartToPreserve = this.asWorkingProgressPart(alreadyRenderedPart)
-				&& partToRender.kind !== 'working'
-				&& contentForThisTurn.slice(contentIndex + 1).some(part => part.kind === 'working')
-				? alreadyRenderedPart : undefined;
-			if (alreadyRenderedPart) {
-				if (!rebuildThinkingGroup && partToRender.kind === 'thinking' && alreadyRenderedPart instanceof ChatThinkingContentPart && !alreadyRenderedPart.isToolChain) {
-					if (!Array.isArray(partToRender.value)) {
-						alreadyRenderedPart.updateThinking(partToRender);
-					}
-					renderedParts[contentIndex] = alreadyRenderedPart;
-					return;
-				} else if (!rebuildThinkingGroup && alreadyRenderedPart instanceof ChatThinkingContentPart
-					&& (!this.isPersistentProgressEnabled() || (partToRender.kind !== 'working' && (this.isConversationProgress() || alreadyRenderedPart.isToolChain === (partToRender.kind !== 'thinking'))))
-					&& pinToThinking) {
-					// keep existing thinking part if we are pinning it (combining tool calls into it)
-					renderedParts[contentIndex] = alreadyRenderedPart;
-					return;
-				}
-
-				// Preserve rendered code blocks even when incremental streaming animations are disabled.
-				if (partToRender.kind === 'markdownContent'
-					&& alreadyRenderedPart instanceof ChatMarkdownContentPart
-					&& !rebuildThinkingGroup
-				) {
-					if (alreadyRenderedPart.tryIncrementalUpdate(partToRender)) {
-						renderedParts[contentIndex] = alreadyRenderedPart;
-						if (!templateData.renderedPartsMounted) {
-							this.remountRenderedPart(alreadyRenderedPart);
+		const renderParts = () =>
+			partsToRender.forEach((partToRender, contentIndex) => {
+				// Accumulate counts from the part that ended up at the previous index
+				if (contentIndex > 0) {
+					const prevPart = renderedParts[contentIndex - 1];
+					if (prevPart) {
+						codeBlockStartIndex += prevPart.codeblocks?.length ?? 0;
+						if (prevPart instanceof ChatTreeContentPart) {
+							treeStartIndex++;
 						}
+						if (prevPart instanceof ChatThinkingContentPart && prevPart.getIsActive()) {
+							thinkingRenderPass.active.push(prevPart);
+						}
+					}
+				}
+				thinkingRenderPass.endIndex = contentIndex;
+
+				const alreadyRenderedPart = templateData.renderedParts?.[contentIndex];
+				if (
+					partToRender?.kind === 'progressMessage' &&
+					alreadyRenderedPart instanceof ChatProgressContentPart &&
+					alreadyRenderedPart.tryUpdateProgress(partToRender, contentForThisTurn.slice(contentIndex + 1), element)
+				) {
+					renderedParts[contentIndex] = alreadyRenderedPart;
+					return;
+				}
+				const thinkingPartOwner = this.getThinkingPartOwner(alreadyRenderedPart);
+				const rebuildThinkingGroup = thinkingPartOwner && invalidatedThinkingParts.get(thinkingPartOwner);
+				if (rebuildThinkingGroup) {
+					partToRender = contentForThisTurn[contentIndex];
+				}
+
+				if (!partToRender) {
+					// null=no change
+					if (!templateData.renderedPartsMounted && alreadyRenderedPart) {
+						this.remountRenderedPart(alreadyRenderedPart);
+					}
+					return;
+				}
+
+				const pinToThinking =
+					partToRender.kind === 'toolInvocation' || partToRender.kind === 'toolInvocationSerialized'
+						? this.shouldGroupToolInvocation(contentForThisTurn, contentIndex, element)
+						: this.shouldPinPart(partToRender, element);
+				const toolPartToPreserve =
+					this.isPersistentProgressEnabled() &&
+					pinToThinking &&
+					alreadyRenderedPart instanceof ChatToolInvocationPart &&
+					(partToRender.kind === 'toolInvocation' || partToRender.kind === 'toolInvocationSerialized') &&
+					alreadyRenderedPart.toolCallId === partToRender.toolCallId
+						? alreadyRenderedPart
+						: undefined;
+
+				if (this.isPersistentProgressEnabled() && partToRender.kind === 'working') {
+					const retainedPart = displacedWorkingPart ?? alreadyRenderedPart;
+					const workingPart = this.asWorkingProgressPart(retainedPart);
+					if (retainedPart && workingPart) {
+						if (alreadyRenderedPart && alreadyRenderedPart !== retainedPart) {
+							alreadyRenderedPart.dispose();
+							alreadyRenderedPart.domNode?.remove();
+						}
+						workingPart.updateWorkingContent(
+							partToRender.content,
+							partToRender.isActive,
+							partToRender.announce,
+							partToRender.progressStep,
+							partToRender.showDelayedProgressMessage,
+							partToRender.imageGeneration,
+							partToRender.backgroundActivity
+						);
+						renderedParts[contentIndex] = retainedPart;
+						displacedWorkingPart = undefined;
 						return;
 					}
 				}
 
-				if (workingPartToPreserve) {
-					displacedWorkingPart = workingPartToPreserve;
-				} else if (toolPartToPreserve) {
-					retainedToolParts.set(toolPartToPreserve.toolCallId, toolPartToPreserve);
-					regroupedTool = true;
-				} else {
-					alreadyRenderedPart.dispose();
+				if (
+					partToRender.kind === 'working' &&
+					displacedWorkingPart?.hasSameContent(partToRender, contentForThisTurn.slice(contentIndex + 1), element)
+				) {
+					renderedParts[contentIndex] = displacedWorkingPart;
+					displacedWorkingPart = undefined;
+					return;
 				}
 
-				// Retire the subagent's previous edit revision before appending its replacement.
-				const subagentEditItem = this.subagentEditItems.get(alreadyRenderedPart);
-				if (subagentEditItem) {
-					subagentEditItem.subagentPart.removeEditItemByPartId(subagentEditItem.partId);
-				}
+				// keep existing thinking part instance during streaming and update it in place
+				const workingPartToPreserve =
+					this.asWorkingProgressPart(alreadyRenderedPart) &&
+					partToRender.kind !== 'working' &&
+					contentForThisTurn.slice(contentIndex + 1).some(part => part.kind === 'working')
+						? alreadyRenderedPart
+						: undefined;
+				if (alreadyRenderedPart) {
+					if (
+						!rebuildThinkingGroup &&
+						partToRender.kind === 'thinking' &&
+						alreadyRenderedPart instanceof ChatThinkingContentPart &&
+						!alreadyRenderedPart.isToolChain
+					) {
+						if (!Array.isArray(partToRender.value)) {
+							alreadyRenderedPart.updateThinking(partToRender);
+						}
+						renderedParts[contentIndex] = alreadyRenderedPart;
+						return;
+					} else if (
+						!rebuildThinkingGroup &&
+						alreadyRenderedPart instanceof ChatThinkingContentPart &&
+						(!this.isPersistentProgressEnabled() ||
+							(partToRender.kind !== 'working' &&
+								(this.isConversationProgress() || alreadyRenderedPart.isToolChain === (partToRender.kind !== 'thinking')))) &&
+						pinToThinking
+					) {
+						// keep existing thinking part if we are pinning it (combining tool calls into it)
+						renderedParts[contentIndex] = alreadyRenderedPart;
+						return;
+					}
 
-				// Replace old DOM from thinking wrapper to prevent accumulation
-				// of duplicate entries when re-rendering pinned parts.
-				if (alreadyRenderedPart.domNode) {
-					const thinkingToolWrapper = dom.findParentWithClass(alreadyRenderedPart.domNode, 'chat-thinking-tool-wrapper');
-					if (thinkingToolWrapper) {
-						thinkingToolWrapper.replaceWith(alreadyRenderedPart.domNode);
+					// Preserve rendered code blocks even when incremental streaming animations are disabled.
+					if (partToRender.kind === 'markdownContent' && alreadyRenderedPart instanceof ChatMarkdownContentPart && !rebuildThinkingGroup) {
+						if (alreadyRenderedPart.tryIncrementalUpdate(partToRender)) {
+							renderedParts[contentIndex] = alreadyRenderedPart;
+							if (!templateData.renderedPartsMounted) {
+								this.remountRenderedPart(alreadyRenderedPart);
+							}
+							return;
+						}
+					}
+
+					if (workingPartToPreserve) {
+						displacedWorkingPart = workingPartToPreserve;
+					} else if (toolPartToPreserve) {
+						retainedToolParts.set(toolPartToPreserve.toolCallId, toolPartToPreserve);
+						regroupedTool = true;
+					} else {
+						alreadyRenderedPart.dispose();
+					}
+
+					// Retire the subagent's previous edit revision before appending its replacement.
+					const subagentEditItem = this.subagentEditItems.get(alreadyRenderedPart);
+					if (subagentEditItem) {
+						subagentEditItem.subagentPart.removeEditItemByPartId(subagentEditItem.partId);
+					}
+
+					// Replace old DOM from thinking wrapper to prevent accumulation
+					// of duplicate entries when re-rendering pinned parts.
+					if (alreadyRenderedPart.domNode) {
+						const thinkingToolWrapper = dom.findParentWithClass(alreadyRenderedPart.domNode, 'chat-thinking-tool-wrapper');
+						if (thinkingToolWrapper) {
+							thinkingToolWrapper.replaceWith(alreadyRenderedPart.domNode);
+						}
 					}
 				}
-			}
 
-			const context: IChatContentPartRenderContext = {
-				element,
-				readOnly: this.rendererOptions.readOnly,
-				renderInputRequests: this.rendererOptions.renderInputRequests,
-				focusInput: () => this.getFocusWidget(element.sessionResource)?.focusInput(),
-				elementIndex: elementIndex,
-				content: contentForThisTurn,
-				contentIndex: contentIndex,
-				suppressProgressShimmer: this.isPersistentProgressEnabled() && this.rendererOptions.renderStyle !== 'minimal',
-				registerThinkingTitle: (header, getRequest, acceptTitle, newlyCompleted) => this._thinkingTitles.register(header, getRequest, acceptTitle, newlyCompleted),
-				isConversation: this.isConversationProgress(),
-				progressMessageAction: this.rendererOptions.progressMessageAction,
-				backgroundActivityPillSections: this.rendererOptions.backgroundActivityPillSections,
-				onWillCollapse: this.delegate.preserveScrollPosition,
-				container: templateData.rowContainer,
-				getOverlayClippingContainer: this.delegate.getOverlayClippingContainer,
-				editorPool: this._editorPool,
-				diffEditorPool: this._diffEditorPool,
-				currentWidth: this._currentLayoutWidth,
-				onDidChangeVisibility: this._onDidChangeVisibility.event,
-				inlineTextModels: this._inlineTextModels,
-				codeBlockStartIndex,
-				treeStartIndex,
-			};
+				const context: IChatContentPartRenderContext = {
+					element,
+					readOnly: this.rendererOptions.readOnly,
+					renderInputRequests: this.rendererOptions.renderInputRequests,
+					focusInput: () => this.getFocusWidget(element.sessionResource)?.focusInput(),
+					elementIndex: elementIndex,
+					content: contentForThisTurn,
+					contentIndex: contentIndex,
+					suppressProgressShimmer: this.isPersistentProgressEnabled() && this.rendererOptions.renderStyle !== 'minimal',
+					registerThinkingTitle: (header, getRequest, acceptTitle, newlyCompleted) =>
+						this._thinkingTitles.register(header, getRequest, acceptTitle, newlyCompleted),
+					isConversation: this.isConversationProgress(),
+					progressMessageAction: this.rendererOptions.progressMessageAction,
+					backgroundActivityPillSections: this.rendererOptions.backgroundActivityPillSections,
+					onWillCollapse: this.delegate.preserveScrollPosition,
+					container: templateData.rowContainer,
+					getOverlayClippingContainer: this.delegate.getOverlayClippingContainer,
+					editorPool: this._editorPool,
+					diffEditorPool: this._diffEditorPool,
+					currentWidth: this._currentLayoutWidth,
+					onDidChangeVisibility: this._onDidChangeVisibility.event,
+					inlineTextModels: this._inlineTextModels,
+					codeBlockStartIndex,
+					treeStartIndex
+				};
 
-			const renderPart = () => {
-				const newPart = this.renderChatContentPart(partToRender, templateData, context, batchedSubagentParts, retainedToolParts);
-				if (newPart && rebuildThinkingGroup) {
-					const newThinkingOwner = this.getThinkingPartOwner(newPart);
-					if (newThinkingOwner) {
-						rebuildThinkingGroup.replacements.add(newThinkingOwner);
+				const renderPart = () => {
+					const newPart = this.renderChatContentPart(partToRender, templateData, context, batchedSubagentParts, retainedToolParts);
+					if (newPart && rebuildThinkingGroup) {
+						const newThinkingOwner = this.getThinkingPartOwner(newPart);
+						if (newThinkingOwner) {
+							rebuildThinkingGroup.replacements.add(newThinkingOwner);
+						}
+						if (rebuildThinkingGroup.hadFocus && newPart instanceof ChatSubagentContentPart) {
+							replacementFocusPart ??= newPart;
+						}
 					}
-					if (rebuildThinkingGroup.hadFocus && newPart instanceof ChatSubagentContentPart) {
-						replacementFocusPart ??= newPart;
-					}
-				}
-				return newPart;
-			};
+					return newPart;
+				};
 
-			// combine tool invocations into thinking part if needed. render the tool, but do not replace the working spinner with the new part's dom node since it is already inside the thinking part.
-			const lastThinking = this.getLastThinkingPart(renderedParts, contentIndex);
-			if (lastThinking && (partToRender.kind === 'toolInvocation' || partToRender.kind === 'toolInvocationSerialized' || partToRender.kind === 'markdownContent' || partToRender.kind === 'textEditGroup' || partToRender.kind === 'externalEdit' || partToRender.kind === 'hook') && pinToThinking) {
-				if (alreadyRenderedPart instanceof ChatMarkdownContentPart) {
-					lastThinking.removeEditPillByPartId(alreadyRenderedPart.codeblocksPartId);
+				// combine tool invocations into thinking part if needed. render the tool, but do not replace the working spinner with the new part's dom node since it is already inside the thinking part.
+				const lastThinking = this.getLastThinkingPart(renderedParts, contentIndex);
+				if (
+					lastThinking &&
+					(partToRender.kind === 'toolInvocation' ||
+						partToRender.kind === 'toolInvocationSerialized' ||
+						partToRender.kind === 'markdownContent' ||
+						partToRender.kind === 'textEditGroup' ||
+						partToRender.kind === 'externalEdit' ||
+						partToRender.kind === 'hook') &&
+					pinToThinking
+				) {
+					if (alreadyRenderedPart instanceof ChatMarkdownContentPart) {
+						lastThinking.removeEditPillByPartId(alreadyRenderedPart.codeblocksPartId);
+					}
+
+					const newPart = renderPart();
+					if (newPart) {
+						renderedParts[contentIndex] = newPart;
+						// Collapsed mode can create a new group instead of appending to the preceding thinking part.
+						if (newPart instanceof ChatThinkingContentPart && !newPart.domNode.parentElement) {
+							if (this.pendingProgressContent.has(templateData)) {
+								appendContent(newPart.domNode);
+							} else if (
+								alreadyRenderedPart?.domNode?.parentElement &&
+								(!rebuildThinkingGroup || templateData.value.contains(alreadyRenderedPart.domNode))
+							) {
+								alreadyRenderedPart.domNode.before(newPart.domNode);
+							} else if (rebuildThinkingGroup) {
+								this.insertRebuiltContentPart(newPart.domNode, contentIndex, templateData, retainedProgress);
+							} else {
+								appendContent(newPart.domNode);
+							}
+						}
+						if (!toolPartToPreserve && (!this.isPersistentProgressEnabled() || !workingPartToPreserve)) {
+							alreadyRenderedPart?.domNode?.remove();
+						}
+					}
+					restoreRegroupedToolFocus();
+					return;
 				}
 
 				const newPart = renderPart();
 				if (newPart) {
 					renderedParts[contentIndex] = newPart;
-					// Collapsed mode can create a new group instead of appending to the preceding thinking part.
-					if (newPart instanceof ChatThinkingContentPart && !newPart.domNode.parentElement) {
-						if (this.pendingProgressContent.has(templateData)) {
-							appendContent(newPart.domNode);
-						} else if (alreadyRenderedPart?.domNode?.parentElement && (!rebuildThinkingGroup || templateData.value.contains(alreadyRenderedPart.domNode))) {
-							alreadyRenderedPart.domNode.before(newPart.domNode);
-						} else if (rebuildThinkingGroup) {
+					// Maybe the part can't be rendered in this context, but this shouldn't really happen
+					try {
+						if (toolPartToPreserve && newPart.domNode) {
 							this.insertRebuiltContentPart(newPart.domNode, contentIndex, templateData, retainedProgress);
-						} else {
+							if (!newPart.domNode.contains(toolPartToPreserve.domNode)) {
+								toolPartToPreserve.domNode.remove();
+							}
+						} else if (this.pendingProgressContent.has(templateData) && newPart.domNode && !newPart.domNode.parentElement) {
 							appendContent(newPart.domNode);
+							if (!workingPartToPreserve) {
+								alreadyRenderedPart?.domNode?.remove();
+							}
+						} else if (alreadyRenderedPart?.domNode && (!rebuildThinkingGroup || templateData.value.contains(alreadyRenderedPart.domNode))) {
+							if (newPart.domNode) {
+								if (workingPartToPreserve) {
+									alreadyRenderedPart.domNode.before(newPart.domNode);
+								} else {
+									alreadyRenderedPart.domNode.replaceWith(newPart.domNode);
+								}
+							} else {
+								if (!workingPartToPreserve) {
+									alreadyRenderedPart.domNode.remove();
+								}
+							}
+						} else if (newPart.domNode && !newPart.domNode.parentElement) {
+							// Only append if not already attached somewhere else (e.g. inside a thinking wrapper)
+							if (rebuildThinkingGroup) {
+								this.insertRebuiltContentPart(newPart.domNode, contentIndex, templateData, retainedProgress);
+							} else {
+								appendContent(newPart.domNode);
+							}
 						}
+					} catch (err) {
+						this.logService.error('ChatListItemRenderer#renderChatContentDiff: error replacing part', err);
 					}
-					if (!toolPartToPreserve && (!this.isPersistentProgressEnabled() || !workingPartToPreserve)) {
-						alreadyRenderedPart?.domNode?.remove();
-					}
+				} else if (!this.isPersistentProgressEnabled() || !workingPartToPreserve) {
+					alreadyRenderedPart?.domNode?.remove();
 				}
 				restoreRegroupedToolFocus();
-				return;
-			}
-
-			const newPart = renderPart();
-			if (newPart) {
-				renderedParts[contentIndex] = newPart;
-				// Maybe the part can't be rendered in this context, but this shouldn't really happen
-				try {
-					if (toolPartToPreserve && newPart.domNode) {
-						this.insertRebuiltContentPart(newPart.domNode, contentIndex, templateData, retainedProgress);
-						if (!newPart.domNode.contains(toolPartToPreserve.domNode)) {
-							toolPartToPreserve.domNode.remove();
-						}
-					} else if (this.pendingProgressContent.has(templateData) && newPart.domNode && !newPart.domNode.parentElement) {
-						appendContent(newPart.domNode);
-						if (!workingPartToPreserve) {
-							alreadyRenderedPart?.domNode?.remove();
-						}
-					} else if (alreadyRenderedPart?.domNode && (!rebuildThinkingGroup || templateData.value.contains(alreadyRenderedPart.domNode))) {
-						if (newPart.domNode) {
-							if (workingPartToPreserve) {
-								alreadyRenderedPart.domNode.before(newPart.domNode);
-							} else {
-								alreadyRenderedPart.domNode.replaceWith(newPart.domNode);
-							}
-						} else {
-							if (!workingPartToPreserve) {
-								alreadyRenderedPart.domNode.remove();
-							}
-						}
-					} else if (newPart.domNode && !newPart.domNode.parentElement) {
-						// Only append if not already attached somewhere else (e.g. inside a thinking wrapper)
-						if (rebuildThinkingGroup) {
-							this.insertRebuiltContentPart(newPart.domNode, contentIndex, templateData, retainedProgress);
-						} else {
-							appendContent(newPart.domNode);
-						}
-					}
-
-				} catch (err) {
-					this.logService.error('ChatListItemRenderer#renderChatContentDiff: error replacing part', err);
-				}
-			} else if (!this.isPersistentProgressEnabled() || !workingPartToPreserve) {
-				alreadyRenderedPart?.domNode?.remove();
-			}
-			restoreRegroupedToolFocus();
-		});
+			});
 		const previousThinkingRenderPass = this.thinkingRenderPasses.get(renderedParts);
 		this.thinkingRenderPasses.set(renderedParts, thinkingRenderPass);
 		try {
 			if (invalidatedThinkingParts.size > 0) {
 				for (const [index, content] of contentForThisTurn.entries()) {
 					const owner = this.getThinkingPartOwner(renderedParts[index]);
-					if (owner && invalidatedThinkingParts.has(owner) && !partsToRender[index] && (content.kind === 'toolInvocation' || content.kind === 'toolInvocationSerialized')) {
+					if (
+						owner &&
+						invalidatedThinkingParts.has(owner) &&
+						!partsToRender[index] &&
+						(content.kind === 'toolInvocation' || content.kind === 'toolInvocationSerialized')
+					) {
 						const part = owner.detachToolPart(content.toolCallId);
 						if (part) {
 							retainedToolParts.set(content.toolCallId, part);
@@ -4477,8 +5127,7 @@ export class ChatListItemRenderer extends Disposable implements ITreeRenderer<Ch
 	}
 
 	private insertRebuiltContentPart(node: HTMLElement, contentIndex: number, templateData: IChatListItemTemplate, retainedProgress?: HTMLElement): void {
-		const followingPart = templateData.renderedParts?.slice(contentIndex + 1)
-			.find(part => part?.domNode && templateData.value.contains(part.domNode));
+		const followingPart = templateData.renderedParts?.slice(contentIndex + 1).find(part => part?.domNode && templateData.value.contains(part.domNode));
 		let anchor = followingPart?.domNode;
 		while (anchor?.parentElement && anchor.parentElement !== templateData.value) {
 			anchor = anchor.parentElement;
@@ -4486,15 +5135,19 @@ export class ChatListItemRenderer extends Disposable implements ITreeRenderer<Ch
 		this.appendResponseContent(templateData, node, anchor?.parentElement === templateData.value ? anchor : retainedProgress);
 	}
 
-	private updateCompletedResponseDisclosure(element: IChatResponseViewModel, content: ReadonlyArray<IChatRendererContent>, templateData: IChatListItemTemplate, animateCollapse: boolean): void {
+	private updateCompletedResponseDisclosure(
+		element: IChatResponseViewModel,
+		content: ReadonlyArray<IChatRendererContent>,
+		templateData: IChatListItemTemplate,
+		animateCollapse: boolean
+	): void {
 		if (this.pendingProgressContent.has(templateData)) {
 			return;
 		}
 		const activeElement = dom.getActiveElement();
 		const restoreSummaryFocus = templateData.completedResponseDisclosure?.firstElementChild?.contains(activeElement) ?? false;
-		const focusedContent = dom.isHTMLElement(activeElement) && templateData.value.contains(activeElement) && !restoreSummaryFocus
-			? activeElement
-			: undefined;
+		const focusedContent =
+			dom.isHTMLElement(activeElement) && templateData.value.contains(activeElement) && !restoreSummaryFocus ? activeElement : undefined;
 		if (!element.isComplete || !this.configService.getValue<boolean>(ChatConfiguration.CollapseCompletedResponses)) {
 			this.removeCompletedResponseDisclosure(templateData);
 			templateData.completedResponseDisclosureOpen = undefined;
@@ -4504,20 +5157,28 @@ export class ChatListItemRenderer extends Disposable implements ITreeRenderer<Ch
 		const responseContent = annotateSpecialMarkdownContent(element.response.value);
 		const responseFinalStartIndex = getFinalResponseStartIndexAfterMovingResponseOutcomeTools(responseContent, true);
 		const finalResponseStartIndex = responseFinalStartIndex === undefined ? undefined : responseFinalStartIndex + 1;
-		if (finalResponseStartIndex === undefined || !isFinalResponseRendered(content, finalResponseStartIndex) || finalResponseStartIndex === 0 || !content.slice(0, finalResponseStartIndex).some(part => part.kind !== 'references' || part.references.length > 0)) {
+		if (
+			finalResponseStartIndex === undefined ||
+			!isFinalResponseRendered(content, finalResponseStartIndex) ||
+			finalResponseStartIndex === 0 ||
+			!content.slice(0, finalResponseStartIndex).some(part => part.kind !== 'references' || part.references.length > 0)
+		) {
 			this.removeCompletedResponseDisclosure(templateData);
 			return;
 		}
 		const finalResponsePart = templateData.renderedParts?.[finalResponseStartIndex];
 		// The preserved response can span several markdown parts, so wait for whichever is still revealing its text.
-		const revealingPart = templateData.renderedParts?.slice(finalResponseStartIndex)
+		const revealingPart = templateData.renderedParts
+			?.slice(finalResponseStartIndex)
 			.find((part): part is ChatMarkdownContentPart => part instanceof ChatMarkdownContentPart && !part.isRenderComplete);
 		if (!(finalResponsePart instanceof ChatMarkdownContentPart) || revealingPart) {
 			this.removeCompletedResponseDisclosure(templateData);
 			if (revealingPart) {
-				templateData.completedResponseDisclosureDisposables.add(Event.once(revealingPart.onDidFinishRendering)(() => {
-					this.updateCompletedResponseDisclosure(element, content, templateData, false);
-				}));
+				templateData.completedResponseDisclosureDisposables.add(
+					Event.once(revealingPart.onDidFinishRendering)(() => {
+						this.updateCompletedResponseDisclosure(element, content, templateData, false);
+					})
+				);
 			}
 			return;
 		}
@@ -4528,9 +5189,7 @@ export class ChatListItemRenderer extends Disposable implements ITreeRenderer<Ch
 			return;
 		}
 		const workspaceTransitionIndex = content.findIndex(part => part.kind === 'systemNotification' && part.presentation === 'workspaceTransition');
-		const collapseStartIndex = workspaceTransitionIndex >= 0 && workspaceTransitionIndex < collapseEndIndex
-			? workspaceTransitionIndex + 1
-			: 0;
+		const collapseStartIndex = workspaceTransitionIndex >= 0 && workspaceTransitionIndex < collapseEndIndex ? workspaceTransitionIndex + 1 : 0;
 
 		const collapseEndNode = templateData.renderedParts?.[collapseEndIndex]?.domNode;
 		if (!collapseEndNode) {
@@ -4564,14 +5223,23 @@ export class ChatListItemRenderer extends Disposable implements ITreeRenderer<Ch
 			return;
 		}
 
-		if (existingDisclosure
-			&& templateData.completedResponseCollapseStartIndex === collapseStartIndex
-			&& templateData.completedResponseCollapseEndIndex === collapseEndIndex
-			&& existingDisclosure.nextSibling === collapseEndRoot
-			&& templateData.renderedParts?.slice(collapseStartIndex, collapseEndIndex).every((part, offset) => !part?.domNode || isKeptVisiblePart(part) || existingDisclosure.contains(part.domNode) !== warningIndexes.has(collapseStartIndex + offset))
+		if (
+			existingDisclosure &&
+			templateData.completedResponseCollapseStartIndex === collapseStartIndex &&
+			templateData.completedResponseCollapseEndIndex === collapseEndIndex &&
+			existingDisclosure.nextSibling === collapseEndRoot &&
+			templateData.renderedParts
+				?.slice(collapseStartIndex, collapseEndIndex)
+				.every(
+					(part, offset) =>
+						!part?.domNode ||
+						isKeptVisiblePart(part) ||
+						existingDisclosure.contains(part.domNode) !== warningIndexes.has(collapseStartIndex + offset)
+				) &&
 			// Chain rows can be removed after completion (hidden tools flush on the next frame), so the
 			// label must follow the rows that are actually left.
-			&& getVisibleCompletedResponseItemCount(Array.from(existingDisclosure.children).filter(child => child.tagName !== 'SUMMARY')) === templateData.completedResponseStepCount
+			getVisibleCompletedResponseItemCount(Array.from(existingDisclosure.children).filter(child => child.tagName !== 'SUMMARY')) ===
+				templateData.completedResponseStepCount
 		) {
 			return;
 		}
@@ -4602,7 +5270,9 @@ export class ChatListItemRenderer extends Disposable implements ITreeRenderer<Ch
 				keepVisible.add(node);
 			}
 		});
-		const nodesToCollapse = valueChildren.slice(collapseStartChildIndex, collapseEndChildIndex).filter(node => !warningNodes.has(node) && !keepVisible.has(node));
+		const nodesToCollapse = valueChildren
+			.slice(collapseStartChildIndex, collapseEndChildIndex)
+			.filter(node => !warningNodes.has(node) && !keepVisible.has(node));
 		const stepCount = getVisibleCompletedResponseItemCount(nodesToCollapse);
 		if (stepCount < 2) {
 			const nextPart = templateData.renderedParts?.[collapseEndIndex];
@@ -4631,38 +5301,46 @@ export class ChatListItemRenderer extends Disposable implements ITreeRenderer<Ch
 		if (templateData.renderedPersistentProgress) {
 			const diffButton = templateData.completedResponseDisclosureDisposables.add(new MutableDisposable<ChatEditStatsButton>());
 			const diffSources = this.getCompletedResponseDiffSources(templateData.renderedParts?.slice(collapseStartIndex, collapseEndIndex) ?? []);
-			templateData.completedResponseDisclosureDisposables.add(autorun(reader => {
-				const diff = aggregateChatEditDiffs(diffSources.map(source => source.read(reader)));
-				const hasChanges = (diff.added > 0 || diff.removed > 0) && diff.resources.length > 0;
-				summary.classList.toggle('chat-completed-response-with-edits', hasChanges);
-				if (hasChanges) {
-					if (!diffButton.value) {
-						diffButton.value = this.instantiationService.createInstance(ChatEditStatsButton, summary, localize('chat.completedResponse.changes.title', "Response File Changes"), 'chat-edit-stats');
+			templateData.completedResponseDisclosureDisposables.add(
+				autorun(reader => {
+					const diff = aggregateChatEditDiffs(diffSources.map(source => source.read(reader)));
+					const hasChanges = (diff.added > 0 || diff.removed > 0) && diff.resources.length > 0;
+					summary.classList.toggle('chat-completed-response-with-edits', hasChanges);
+					if (hasChanges) {
+						if (!diffButton.value) {
+							diffButton.value = this.instantiationService.createInstance(
+								ChatEditStatsButton,
+								summary,
+								localize('chat.completedResponse.changes.title', 'Response File Changes'),
+								'chat-edit-stats'
+							);
+							if (!leadingChevron) {
+								summary.appendChild(chevron);
+							}
+						}
+						diffButton.value.setDiff(diff);
+						summary.setAttribute(
+							'aria-label',
+							localize('chat.completedResponse.withEdits', '{0}, {1} lines added, {2} lines deleted', disclosureLabel, diff.added, diff.removed)
+						);
+					} else {
+						const restoreFocus = diffButton.value?.element.contains(dom.getActiveElement());
+						diffButton.clear();
 						if (!leadingChevron) {
-							summary.appendChild(chevron);
+							button.appendChild(chevron);
+						}
+						summary.removeAttribute('aria-label');
+						if (restoreFocus) {
+							summary.focus({ preventScroll: true });
 						}
 					}
-					diffButton.value.setDiff(diff);
-					summary.setAttribute('aria-label', localize('chat.completedResponse.withEdits', "{0}, {1} lines added, {2} lines deleted", disclosureLabel, diff.added, diff.removed));
-				} else {
-					const restoreFocus = diffButton.value?.element.contains(dom.getActiveElement());
-					diffButton.clear();
-					if (!leadingChevron) {
-						button.appendChild(chevron);
-					}
-					summary.removeAttribute('aria-label');
-					if (restoreFocus) {
-						summary.focus({ preventScroll: true });
-					}
-				}
-			}));
+				})
+			);
 		}
 
 		const keepOpenForFocus = !!focusedContent && nodesToCollapse.some(node => node.contains(focusedContent));
-		const shouldAnimateInitialCollapse = animateCollapse
-			&& !keepOpenForFocus
-			&& !this.accessibilityService.isMotionReduced()
-			&& templateData.completedResponseDisclosureOpen === undefined;
+		const shouldAnimateInitialCollapse =
+			animateCollapse && !keepOpenForFocus && !this.accessibilityService.isMotionReduced() && templateData.completedResponseDisclosureOpen === undefined;
 		if (keepOpenForFocus) {
 			templateData.completedResponseDisclosureOpen = true;
 		}
@@ -4684,19 +5362,23 @@ export class ChatListItemRenderer extends Disposable implements ITreeRenderer<Ch
 		} else if (focusedContent?.isConnected) {
 			focusedContent.focus({ preventScroll: true });
 		}
-		templateData.completedResponseDisclosureDisposables.add(dom.addDisposableListener(details, 'toggle', () => {
-			templateData.completedResponseDisclosureOpen = details.open;
-			updateExpansionState();
-		}));
+		templateData.completedResponseDisclosureDisposables.add(
+			dom.addDisposableListener(details, 'toggle', () => {
+				templateData.completedResponseDisclosureOpen = details.open;
+				updateExpansionState();
+			})
+		);
 
 		// Unlike the `ChatCollapsibleContentPart`-based collapsibles, this disclosure is a plain
 		// `<details>` built here, so it has to announce user toggles itself. Without the
 		// announcement `ChatListWidget` treats the expansion like streamed content and auto-scrolls
 		// to the new end of the transcript, which pushes the summary off the top of the viewport
 		// instead of keeping it anchored and growing downwards.
-		templateData.completedResponseDisclosureDisposables.add(dom.addDisposableListener(summary, dom.EventType.CLICK, () => {
-			details.dispatchEvent(new CustomEvent(ChatCollapsibleContentPart.userToggleEvent, { bubbles: true }));
-		}));
+		templateData.completedResponseDisclosureDisposables.add(
+			dom.addDisposableListener(summary, dom.EventType.CLICK, () => {
+				details.dispatchEvent(new CustomEvent(ChatCollapsibleContentPart.userToggleEvent, { bubbles: true }));
+			})
+		);
 
 		if (shouldAnimateInitialCollapse) {
 			const targetWindow = dom.getWindow(details);
@@ -4724,7 +5406,10 @@ export class ChatListItemRenderer extends Disposable implements ITreeRenderer<Ch
 			if (part instanceof ChatThinkingContentPart || part instanceof ChatSubagentContentPart) {
 				sources.set(part, part.diffData);
 			} else if ((part instanceof ChatMarkdownContentPart || part instanceof ChatExternalEditContentPart) && !this.thinkingPartOwners.has(part)) {
-				sources.set(part, observableFromEvent(this, part.onDidChangeDiff, () => part.diffData ?? emptyDiff));
+				sources.set(
+					part,
+					observableFromEvent(this, part.onDidChangeDiff, () => part.diffData ?? emptyDiff)
+				);
 			}
 		}
 		return [...sources.values()];
@@ -4738,9 +5423,10 @@ export class ChatListItemRenderer extends Disposable implements ITreeRenderer<Ch
 		}
 
 		const activeElement = dom.getActiveElement();
-		const focusedContent = dom.isHTMLElement(activeElement) && details.contains(activeElement) && !details.firstElementChild?.contains(activeElement)
-			? activeElement
-			: undefined;
+		const focusedContent =
+			dom.isHTMLElement(activeElement) && details.contains(activeElement) && !details.firstElementChild?.contains(activeElement)
+				? activeElement
+				: undefined;
 		while (details.childNodes.length > 1) {
 			details.before(details.childNodes[1]);
 		}
@@ -4757,7 +5443,10 @@ export class ChatListItemRenderer extends Disposable implements ITreeRenderer<Ch
 	/**
 	 * Returns all content parts that should be rendered, and trimmed markdown content. We will diff this with the current rendered set.
 	 */
-	private getNextProgressiveRenderContent(element: IChatResponseViewModel, templateData: IChatListItemTemplate): { content: IChatRendererContent[]; moreContentAvailable: boolean } {
+	private getNextProgressiveRenderContent(
+		element: IChatResponseViewModel,
+		templateData: IChatListItemTemplate
+	): { content: IChatRendererContent[]; moreContentAvailable: boolean } {
 		const data = this.getDataForProgressiveRender(element);
 
 		// When incremental rendering is enabled, skip word-counting for markdown.
@@ -4780,7 +5469,11 @@ export class ChatListItemRenderer extends Disposable implements ITreeRenderer<Ch
 			const part = renderableResponse[i];
 			if (part.kind === 'markdownContent' && !incrementalRendering) {
 				const wordCountResult = getNWords(part.content.value, numNeededWords);
-				this.traceLayout('getNextProgressiveRenderContent', () => `  Chunk ${i}: Want to render ${numNeededWords} words and found ${wordCountResult.returnedWordCount} words. Total words in chunk: ${wordCountResult.totalWordCount}`);
+				this.traceLayout(
+					'getNextProgressiveRenderContent',
+					() =>
+						`  Chunk ${i}: Want to render ${numNeededWords} words and found ${wordCountResult.returnedWordCount} words. Total words in chunk: ${wordCountResult.totalWordCount}`
+				);
 				numNeededWords -= wordCountResult.returnedWordCount;
 
 				if (wordCountResult.isFullString) {
@@ -4800,11 +5493,12 @@ export class ChatListItemRenderer extends Disposable implements ITreeRenderer<Ch
 					moreContentAvailable = true;
 					const previousPart = templateData.renderedContent?.[partsToRender.length];
 					// Word counting can omit a closing fence that was already rendered before the next words arrived.
-					const value = previousPart?.kind === 'markdownContent'
-						&& previousPart.content.value.length > wordCountResult.value.length
-						&& part.content.value.startsWith(previousPart.content.value)
-						? previousPart.content.value
-						: wordCountResult.value;
+					const value =
+						previousPart?.kind === 'markdownContent' &&
+						previousPart.content.value.length > wordCountResult.value.length &&
+						part.content.value.startsWith(previousPart.content.value)
+							? previousPart.content.value
+							: wordCountResult.value;
 					partsToRender.push({ ...part, content: new MarkdownString(value, part.content) });
 				}
 
@@ -4823,7 +5517,10 @@ export class ChatListItemRenderer extends Disposable implements ITreeRenderer<Ch
 		const lastWordCount = element.contentUpdateTimings?.lastWordCount ?? 0;
 		const newRenderedWordCount = data.numWordsToRender - numNeededWords;
 		const bufferWords = lastWordCount - newRenderedWordCount;
-		this.traceLayout('getNextProgressiveRenderContent', () => `Want to render ${data.numWordsToRender} words. Rendering ${newRenderedWordCount} words. Buffer: ${bufferWords} words`);
+		this.traceLayout(
+			'getNextProgressiveRenderContent',
+			() => `Want to render ${data.numWordsToRender} words. Rendering ${newRenderedWordCount} words. Buffer: ${bufferWords} words`
+		);
 		if (newRenderedWordCount > 0 && newRenderedWordCount !== element.renderData?.renderedWordCount) {
 			// Only update lastRenderTime when we actually render new content
 			element.renderData = { lastRenderTime: Date.now(), renderedWordCount: newRenderedWordCount, renderedParts: partsToRender };
@@ -4854,15 +5551,12 @@ export class ChatListItemRenderer extends Disposable implements ITreeRenderer<Ch
 		return shouldShowFileChangesSummaryForSettings(
 			element.isComplete,
 			isLocalSession,
-			this.configService.getValue<boolean>('chat.checkpoints.showFileChanges'),
+			this.configService.getValue<boolean>('chat.checkpoints.showFileChanges')
 		);
 	}
 
 	private shouldShowPillsSummary(element: IChatResponseViewModel): boolean {
-		return shouldShowTurnPillsSummary(
-			element.isComplete,
-			isAgentHostTarget(getChatSessionType(element.sessionResource)),
-		);
+		return shouldShowTurnPillsSummary(element.isComplete, isAgentHostTarget(getChatSessionType(element.sessionResource)));
 	}
 
 	private getDataForProgressiveRender(element: IChatResponseViewModel) {
@@ -4881,11 +5575,12 @@ export class ChatListItemRenderer extends Disposable implements ITreeRenderer<Ch
 		const renderData = element.renderData ?? { lastRenderTime: 0, renderedWordCount: 0 };
 
 		const rate = this.getProgressiveRenderRate(element);
-		const numWordsToRender = renderData.lastRenderTime === 0 ?
-			1 :
-			renderData.renderedWordCount +
-			// Additional words to render beyond what's already rendered
-			Math.floor((Date.now() - renderData.lastRenderTime) / 1000 * rate);
+		const numWordsToRender =
+			renderData.lastRenderTime === 0
+				? 1
+				: renderData.renderedWordCount +
+					// Additional words to render beyond what's already rendered
+					Math.floor(((Date.now() - renderData.lastRenderTime) / 1000) * rate);
 
 		return {
 			numWordsToRender,
@@ -4893,7 +5588,11 @@ export class ChatListItemRenderer extends Disposable implements ITreeRenderer<Ch
 		};
 	}
 
-	private diff(renderedParts: ReadonlyArray<IChatContentPart>, contentToRender: ReadonlyArray<IChatRendererContent>, element: ChatTreeItem): ReadonlyArray<IChatRendererContent | null> {
+	private diff(
+		renderedParts: ReadonlyArray<IChatContentPart>,
+		contentToRender: ReadonlyArray<IChatRendererContent>,
+		element: ChatTreeItem
+	): ReadonlyArray<IChatRendererContent | null> {
 		const diff: (IChatRendererContent | null)[] = [];
 		const imageContent = isResponseVM(element) ? element.response.value : contentToRender;
 		for (let i = 0; i < contentToRender.length; i++) {
@@ -4902,18 +5601,28 @@ export class ChatListItemRenderer extends Disposable implements ITreeRenderer<Ch
 			if (content.kind === 'thinking') {
 				this.getThinkingPartOwner(renderedPart)?.updateReasoningTiming(content);
 			}
-			const promotesStandaloneTool = (content.kind === 'toolInvocation' || content.kind === 'toolInvocationSerialized')
-				&& (isParentSubagentTool(content) || isImageGenerationToolInvocation(content)) && !!this.getThinkingPartOwner(renderedPart);
-			const groupsStandaloneTool = renderedPart instanceof ChatToolInvocationPart
-				&& this.isPersistentProgressEnabled()
-				&& this.getPersistentProgressVerbosity() === ChatProgressVerbosity.Compact
-				&& this.shouldGroupToolInvocation(contentToRender, i, element);
-			const groupsImageTool = renderedPart instanceof ChatToolInvocationPart
-				&& (content.kind === 'toolInvocation' || content.kind === 'toolInvocationSerialized')
-				&& isImageGenerationToolInvocation(content)
-				&& getImageGenerationBatch(imageContent, content.toolCallId).length > 1;
+			const promotesStandaloneTool =
+				(content.kind === 'toolInvocation' || content.kind === 'toolInvocationSerialized') &&
+				(isParentSubagentTool(content) || isImageGenerationToolInvocation(content)) &&
+				!!this.getThinkingPartOwner(renderedPart);
+			const groupsStandaloneTool =
+				renderedPart instanceof ChatToolInvocationPart &&
+				this.isPersistentProgressEnabled() &&
+				this.getPersistentProgressVerbosity() === ChatProgressVerbosity.Compact &&
+				this.shouldGroupToolInvocation(contentToRender, i, element);
+			const groupsImageTool =
+				renderedPart instanceof ChatToolInvocationPart &&
+				(content.kind === 'toolInvocation' || content.kind === 'toolInvocationSerialized') &&
+				isImageGenerationToolInvocation(content) &&
+				getImageGenerationBatch(imageContent, content.toolCallId).length > 1;
 
-			if (promotesStandaloneTool || groupsStandaloneTool || groupsImageTool || !renderedPart || !renderedPart.hasSameContent(content, contentToRender.slice(i + 1), element)) {
+			if (
+				promotesStandaloneTool ||
+				groupsStandaloneTool ||
+				groupsImageTool ||
+				!renderedPart ||
+				!renderedPart.hasSameContent(content, contentToRender.slice(i + 1), element)
+			) {
 				diff.push(content);
 			} else {
 				// null -> no change
@@ -5000,20 +5709,25 @@ export class ChatListItemRenderer extends Disposable implements ITreeRenderer<Ch
 		// "Open Session" button must stay visible, not hidden inside a collapsed
 		// thinking group. Keyed on toolId so this holds while the tool streams too
 		// (before `toolSpecificData` is set on completion).
-		if ((part.kind === 'toolInvocation' || part.kind === 'toolInvocationSerialized') && (isCreateSessionTool(part.toolId) || isCreateChatTool(part.toolId) || isSendMessageTool(part.toolId))) {
+		if (
+			(part.kind === 'toolInvocation' || part.kind === 'toolInvocationSerialized') &&
+			(isCreateSessionTool(part.toolId) || isCreateChatTool(part.toolId) || isSendMessageTool(part.toolId))
+		) {
 			return false;
 		}
 
-		if ((part.kind === 'toolInvocation' || part.kind === 'toolInvocationSerialized')
-			&& isImageGenerationToolInvocation(part)) {
+		if ((part.kind === 'toolInvocation' || part.kind === 'toolInvocationSerialized') && isImageGenerationToolInvocation(part)) {
 			return false;
 		}
 
 		// only pin terminal tools based on settings
 		const isTerminalTool = (part.kind === 'toolInvocation' || part.kind === 'toolInvocationSerialized') && part.toolSpecificData?.kind === 'terminal';
-		const isContributedTerminalToolInvocation = element
-			&& (element.sessionResource.scheme !== Schemas.vscodeChatInput && getChatSessionType(element.sessionResource) !== localChatSessionType) // contributed sessions
-			&& part.kind === 'toolInvocationSerialized' && part.toolSpecificData?.kind === 'terminal'; // contributed serialized terminal tool invocations data
+		const isContributedTerminalToolInvocation =
+			element &&
+			element.sessionResource.scheme !== Schemas.vscodeChatInput &&
+			getChatSessionType(element.sessionResource) !== localChatSessionType && // contributed sessions
+			part.kind === 'toolInvocationSerialized' &&
+			part.toolSpecificData?.kind === 'terminal'; // contributed serialized terminal tool invocations data
 		if (isTerminalTool && !isContributedTerminalToolInvocation) {
 			// don't pin terminals with confirmation
 			if (part.kind === 'toolInvocation' && IChatToolInvocation.getConfirmationMessages(part)) {
@@ -5037,10 +5751,12 @@ export class ChatListItemRenderer extends Disposable implements ITreeRenderer<Ch
 
 	private shouldGroupToolInvocation(content: ReadonlyArray<IChatRendererContent>, contentIndex: number, element: ChatTreeItem): boolean {
 		const tool = content[contentIndex];
-		if ((tool.kind !== 'toolInvocation' && tool.kind !== 'toolInvocationSerialized')
-			|| !isResponseVM(element)
-			|| IChatToolInvocation.isEffectivelyHidden(tool)
-			|| !this.shouldPinPart(tool, element)) {
+		if (
+			(tool.kind !== 'toolInvocation' && tool.kind !== 'toolInvocationSerialized') ||
+			!isResponseVM(element) ||
+			IChatToolInvocation.isEffectivelyHidden(tool) ||
+			!this.shouldPinPart(tool, element)
+		) {
 			return false;
 		}
 		// Only Compact leaves a lone tool standalone; other layouts group every pinnable tool.
@@ -5066,7 +5782,10 @@ export class ChatListItemRenderer extends Disposable implements ITreeRenderer<Ch
 		return false;
 	}
 
-	private getLastThinkingPart(renderedParts: ReadonlyArray<IChatContentPart> | undefined, endIndex = renderedParts?.length ?? 0): ChatThinkingContentPart | undefined {
+	private getLastThinkingPart(
+		renderedParts: ReadonlyArray<IChatContentPart> | undefined,
+		endIndex = renderedParts?.length ?? 0
+	): ChatThinkingContentPart | undefined {
 		if (!renderedParts || renderedParts.length === 0) {
 			return undefined;
 		}
@@ -5090,14 +5809,23 @@ export class ChatListItemRenderer extends Disposable implements ITreeRenderer<Ch
 		return undefined;
 	}
 
-	private getLastThinkingPartForGroupedItem(context: IChatContentPartRenderContext, templateData: IChatListItemTemplate): { part: ChatThinkingContentPart | undefined; separatedFromReasoning: boolean } {
+	private getLastThinkingPartForGroupedItem(
+		context: IChatContentPartRenderContext,
+		templateData: IChatListItemTemplate
+	): { part: ChatThinkingContentPart | undefined; separatedFromReasoning: boolean } {
 		const lastThinking = this.getLastThinkingPart(templateData.renderedParts, context.contentIndex);
 		if (lastThinking?.hasActiveReasoningTiming() && !isReasoningTimingBoundary(context.content[context.contentIndex])) {
 			return { part: lastThinking, separatedFromReasoning: false };
 		}
 		const displayMode = getEffectiveThinkingDisplayMode(this.configService, this.contextKeyService, context.readOnly);
 		// Conversation sections keep tool calls with the reasoning around them.
-		if (lastThinking && !context.isConversation && (this.isPersistentProgressEnabled() ? !lastThinking.isToolChain : lastThinking.hasReasoningContent() && shouldStartNewCollapsedThinkingGroup(displayMode, 'reasoning', 'items'))) {
+		if (
+			lastThinking &&
+			!context.isConversation &&
+			(this.isPersistentProgressEnabled()
+				? !lastThinking.isToolChain
+				: lastThinking.hasReasoningContent() && shouldStartNewCollapsedThinkingGroup(displayMode, 'reasoning', 'items'))
+		) {
 			this.finalizeCurrentThinkingPart(context, templateData);
 			return { part: undefined, separatedFromReasoning: true };
 		}
@@ -5131,8 +5859,12 @@ export class ChatListItemRenderer extends Disposable implements ITreeRenderer<Ch
 			if (isTimedThinkingPart(currentPart) && currentPart.reasoningDurationMs === undefined && !isReasoningTimingBoundary(nextPart)) {
 				continue;
 			}
-			if (context.suppressProgressShimmer && !context.isConversation && nextPart.kind !== 'undoStop'
-				&& (context.content[context.contentIndex]?.kind === 'thinking') !== (nextPart.kind === 'thinking')) {
+			if (
+				context.suppressProgressShimmer &&
+				!context.isConversation &&
+				nextPart.kind !== 'undoStop' &&
+				(context.content[context.contentIndex]?.kind === 'thinking') !== (nextPart.kind === 'thinking')
+			) {
 				return true;
 			}
 			// If there's any part that would NOT be pinned to the thinking part,
@@ -5176,13 +5908,25 @@ export class ChatListItemRenderer extends Disposable implements ITreeRenderer<Ch
 		// Finalize all active subagent parts (there can be multiple parallel subagents)
 		// Skip subagents that still have tools waiting for confirmation
 		for (const part of templateData.renderedParts) {
-			if (part instanceof ChatSubagentContentPart && part.getIsActive() && (force || !part.shouldRemainActive()) && (force || !part.hasToolsWaitingForConfirmation)) {
+			if (
+				part instanceof ChatSubagentContentPart &&
+				part.getIsActive() &&
+				(force || !part.shouldRemainActive()) &&
+				(force || !part.hasToolsWaitingForConfirmation)
+			) {
 				part.markAsInactive(force);
 			}
 		}
 	}
 
-	private handleSubagentToolGrouping(toolInvocation: IChatToolInvocation | IChatToolInvocationSerialized, subagentId: string, context: IChatContentPartRenderContext, templateData: IChatListItemTemplate, codeBlockStartIndex: number, batchedSubagentParts?: Set<ChatSubagentContentPart>): IChatContentPart {
+	private handleSubagentToolGrouping(
+		toolInvocation: IChatToolInvocation | IChatToolInvocationSerialized,
+		subagentId: string,
+		context: IChatContentPartRenderContext,
+		templateData: IChatListItemTemplate,
+		codeBlockStartIndex: number,
+		batchedSubagentParts?: Set<ChatSubagentContentPart>
+	): IChatContentPart {
 		const lastSubagent = this.getSubagentPart(templateData.renderedParts, subagentId);
 		if (lastSubagent) {
 			// The tool joins a subagent block that is already in the flow, so it is not a boundary for the
@@ -5196,9 +5940,9 @@ export class ChatListItemRenderer extends Disposable implements ITreeRenderer<Ch
 			// But skip the parent subagent tool itself - we only want child tools
 			if (!isParentSubagentTool(toolInvocation)) {
 				lastSubagent.appendToolInvocation(toolInvocation, codeBlockStartIndex);
-				return this.renderNoContent(other =>
-					(other.kind === 'toolInvocation' || other.kind === 'toolInvocationSerialized')
-					&& other.toolCallId === toolInvocation.toolCallId);
+				return this.renderNoContent(
+					other => (other.kind === 'toolInvocation' || other.kind === 'toolInvocationSerialized') && other.toolCallId === toolInvocation.toolCallId
+				);
 			}
 			return lastSubagent;
 		}
@@ -5216,7 +5960,7 @@ export class ChatListItemRenderer extends Disposable implements ITreeRenderer<Ch
 			this._contentReferencesListPool,
 			this._toolEditorPool,
 			() => this._currentLayoutWidth.get(),
-			this._announcedToolProgressKeys,
+			this._announcedToolProgressKeys
 		);
 		this.watchSubagentDisclosure(toolInvocation, subagentPart, context, templateData);
 		this.beginSubagentToolPresentationBatch(subagentPart, batchedSubagentParts);
@@ -5232,7 +5976,12 @@ export class ChatListItemRenderer extends Disposable implements ITreeRenderer<Ch
 		return subagentPart;
 	}
 
-	private watchSubagentDisclosure(toolInvocation: IChatToolInvocation | IChatToolInvocationSerialized, subagentPart: ChatSubagentContentPart, context: IChatContentPartRenderContext, templateData: IChatListItemTemplate): void {
+	private watchSubagentDisclosure(
+		toolInvocation: IChatToolInvocation | IChatToolInvocationSerialized,
+		subagentPart: ChatSubagentContentPart,
+		context: IChatContentPartRenderContext,
+		templateData: IChatListItemTemplate
+	): void {
 		if (toolInvocation.kind !== 'toolInvocation' || !isResponseVM(context.element)) {
 			return;
 		}
@@ -5246,23 +5995,26 @@ export class ChatListItemRenderer extends Disposable implements ITreeRenderer<Ch
 		let wasActive = isActiveSubagentToolInvocation(toolInvocation);
 		// Parent finalization can clear activity before the child's first turn.
 		let wasStarted = toolInvocation.toolSpecificData?.kind === 'subagent' && toolInvocation.toolSpecificData.hasStarted === true;
-		observers.set(toolInvocation.toolCallId, autorun(reader => {
-			if (!IChatToolInvocation.isComplete(toolInvocation) || toolInvocation.toolSpecificData?.kind === 'subagent') {
-				toolInvocation.state.read(reader);
-			}
-			toolInvocation.toolSpecificDataKind.read(reader);
-			const isActive = isActiveSubagentToolInvocation(toolInvocation);
-			const hasStarted = toolInvocation.toolSpecificData?.kind === 'subagent' && toolInvocation.toolSpecificData.hasStarted === true;
-			if (isActive === wasActive && hasStarted === wasStarted) {
-				return;
-			}
-			wasActive = isActive;
-			wasStarted = hasStarted;
-			if (element.isComplete && templateData.currentElement === element && this._elementBeingRendered !== element) {
-				this.updateCompletedResponseDisclosure(element, templateData.renderedContent ?? [], templateData, false);
-				this.fireItemHeightChange(templateData);
-			}
-		}));
+		observers.set(
+			toolInvocation.toolCallId,
+			autorun(reader => {
+				if (!IChatToolInvocation.isComplete(toolInvocation) || toolInvocation.toolSpecificData?.kind === 'subagent') {
+					toolInvocation.state.read(reader);
+				}
+				toolInvocation.toolSpecificDataKind.read(reader);
+				const isActive = isActiveSubagentToolInvocation(toolInvocation);
+				const hasStarted = toolInvocation.toolSpecificData?.kind === 'subagent' && toolInvocation.toolSpecificData.hasStarted === true;
+				if (isActive === wasActive && hasStarted === wasStarted) {
+					return;
+				}
+				wasActive = isActive;
+				wasStarted = hasStarted;
+				if (element.isComplete && templateData.currentElement === element && this._elementBeingRendered !== element) {
+					this.updateCompletedResponseDisclosure(element, templateData.renderedContent ?? [], templateData, false);
+					this.fireItemHeightChange(templateData);
+				}
+			})
+		);
 	}
 
 	private beginSubagentToolPresentationBatch(subagentPart: ChatSubagentContentPart, batchedSubagentParts: Set<ChatSubagentContentPart> | undefined): void {
@@ -5278,10 +6030,14 @@ export class ChatListItemRenderer extends Disposable implements ITreeRenderer<Ch
 		subagentPart: ChatSubagentContentPart,
 		context: IChatContentPartRenderContext,
 		templateData: IChatListItemTemplate,
-		codeBlockStartIndex: number,
+		codeBlockStartIndex: number
 	): void {
 		// A preview, such as an agent session's hover, leaves the chat's input requests to the widget that shows the chat
-		if (context.renderInputRequests === false || this.rendererOptions.readOnly || !this.configService.getValue<boolean>(ChatConfiguration.ToolConfirmationCarousel)) {
+		if (
+			context.renderInputRequests === false ||
+			this.rendererOptions.readOnly ||
+			!this.configService.getValue<boolean>(ChatConfiguration.ToolConfirmationCarousel)
+		) {
 			return;
 		}
 		if (toolInvocation.kind !== 'toolInvocation' || !isResponseVM(context.element)) {
@@ -5314,10 +6070,14 @@ export class ChatListItemRenderer extends Disposable implements ITreeRenderer<Ch
 		// The subagent keeps hiding inline confirmations and showing its placeholder whenever the
 		// carousel setting is on, matching the transcript parts, even if editing defers the routing.
 		const shouldUseCarouselForTool = (tool: IChatToolInvocation, state: IChatToolInvocation.State) =>
-			!!this.configService.getValue<boolean>(ChatConfiguration.ToolConfirmationCarousel) &&
-			isCarouselToolConfirmation(tool, state);
+			!!this.configService.getValue<boolean>(ChatConfiguration.ToolConfirmationCarousel) && isCarouselToolConfirmation(tool, state);
 
-		subagentPart.enableCarouselMode(navigateToCarousel, addToolToCarousel, shouldUseCarouselForTool, widget.inputPart.onDidChangeActiveConfirmationSubagent);
+		subagentPart.enableCarouselMode(
+			navigateToCarousel,
+			addToolToCarousel,
+			shouldUseCarouselForTool,
+			widget.inputPart.onDidChangeActiveConfirmationSubagent
+		);
 		subagentPart.setConfirmationActive(widget.inputPart.activeConfirmationSubagentId === subAgentInvocationId);
 
 		if (shouldUseCarouselForTool(toolInvocation, toolInvocation.state.get())) {
@@ -5328,8 +6088,11 @@ export class ChatListItemRenderer extends Disposable implements ITreeRenderer<Ch
 	private finalizeCurrentThinkingPart(context: IChatContentPartRenderContext, templateData: IChatListItemTemplate): void {
 		const lastThinking = this.getLastThinkingPart(templateData.renderedParts, context.contentIndex);
 		if (lastThinking) {
-			if (lastThinking.hasActiveReasoningTiming() && !isReasoningTimingBoundary(context.content[context.contentIndex])
-				&& !(isResponseVM(context.element) && context.element.isComplete)) {
+			if (
+				lastThinking.hasActiveReasoningTiming() &&
+				!isReasoningTimingBoundary(context.content[context.contentIndex]) &&
+				!(isResponseVM(context.element) && context.element.isComplete)
+			) {
 				return;
 			}
 			this.finalizeThinkingPart(lastThinking, context, templateData);
@@ -5368,8 +6131,10 @@ export class ChatListItemRenderer extends Disposable implements ITreeRenderer<Ch
 		if (lastFocused && shows(lastFocused)) {
 			return lastFocused;
 		}
-		return this.chatWidgetService.getAllWidgets().find(widget => shows(widget) && widget.visible)
-			?? this.chatWidgetService.getWidgetBySessionResource(sessionResource, { preferInputRequests: true });
+		return (
+			this.chatWidgetService.getAllWidgets().find(widget => shows(widget) && widget.visible) ??
+			this.chatWidgetService.getWidgetBySessionResource(sessionResource, { preferInputRequests: true })
+		);
 	}
 
 	/**
@@ -5401,22 +6166,32 @@ export class ChatListItemRenderer extends Disposable implements ITreeRenderer<Ch
 				onWillAddFirstListener: () => {
 					listeners = new DisposableStore();
 					const viewModelListeners = listeners.add(new DisposableMap<IChatWidget>());
-					const track = (widget: IChatWidget) => viewModelListeners.set(widget, widget.onDidChangeViewModel(() => emitter.fire()));
+					const track = (widget: IChatWidget) =>
+						viewModelListeners.set(
+							widget,
+							widget.onDidChangeViewModel(() => emitter.fire())
+						);
 					this.chatWidgetService.getAllWidgets().forEach(track);
-					listeners.add(this.chatWidgetService.onDidAddWidget(widget => {
-						track(widget);
-						emitter.fire();
-					}));
-					listeners.add(this.chatWidgetService.onDidRemoveWidget(widget => {
-						viewModelListeners.deleteAndDispose(widget);
-						emitter.fire();
-					}));
-					listeners.add(Event.any(this.chatWidgetService.onDidChangeFocusedWidget, this.chatWidgetService.onDidChangeWidgetVisibility)(() => emitter.fire()));
+					listeners.add(
+						this.chatWidgetService.onDidAddWidget(widget => {
+							track(widget);
+							emitter.fire();
+						})
+					);
+					listeners.add(
+						this.chatWidgetService.onDidRemoveWidget(widget => {
+							viewModelListeners.deleteAndDispose(widget);
+							emitter.fire();
+						})
+					);
+					listeners.add(
+						Event.any(this.chatWidgetService.onDidChangeFocusedWidget, this.chatWidgetService.onDidChangeWidgetVisibility)(() => emitter.fire())
+					);
 				},
 				onDidRemoveLastListener: () => {
 					listeners?.dispose();
 					listeners = undefined;
-				},
+				}
 			});
 			this._onDidChangeInputRequestWidgets = emitter.event;
 		}
@@ -5434,7 +6209,11 @@ export class ChatListItemRenderer extends Disposable implements ITreeRenderer<Ch
 		}
 		if (request.kind === 'questionCarousel' && request.resolveId) {
 			const resolveId = request.resolveId;
-			return observableFromEvent(this, Event.filter(this.chatService.onDidReceiveQuestionCarouselAnswer, e => e.requestId === element.requestId && e.resolveId === resolveId), () => !!request.isUsed);
+			return observableFromEvent(
+				this,
+				Event.filter(this.chatService.onDidReceiveQuestionCarouselAnswer, e => e.requestId === element.requestId && e.resolveId === resolveId),
+				() => !!request.isUsed
+			);
 		}
 		return constObservable(!!request.isUsed);
 	}
@@ -5444,7 +6223,13 @@ export class ChatListItemRenderer extends Disposable implements ITreeRenderer<Ch
 	 * or another widget docks the chat's input requests, `clear` lets go of what `widget` docked, and the row that renders it
 	 * renders it again, such as in the list instead, or as its summary. `isStale` then tells the row's part so.
 	 */
-	private watchInputRequest(request: IChatQuestionCarousel | IChatPlanReview, element: IChatResponseViewModel, context: IChatContentPartRenderContext, widget: IChatWidget | undefined, clear: () => void): IDisposable & { isStale(): boolean } {
+	private watchInputRequest(
+		request: IChatQuestionCarousel | IChatPlanReview,
+		element: IChatResponseViewModel,
+		context: IChatContentPartRenderContext,
+		widget: IChatWidget | undefined,
+		clear: () => void
+	): IDisposable & { isStale(): boolean } {
 		const used = this.observeInputRequestUsed(request, element);
 		const docking = observableFromEvent(this, this.onDidChangeInputRequestWidgets(), () => this.getDockingWidget(element.sessionResource));
 		// A request that is not one of the model's own can be settled where nothing tells: its row renders it again as it next renders
@@ -5470,7 +6255,7 @@ export class ChatListItemRenderer extends Disposable implements ITreeRenderer<Ch
 				watch.dispose();
 			},
 			// Also once what it watches is gone, such as a form its widget's input let go of as it showed no chat for a while
-			isStale: () => stale || disposed || renderedUsed !== !!request.isUsed,
+			isStale: () => stale || disposed || renderedUsed !== !!request.isUsed
 		};
 	}
 
@@ -5494,19 +6279,31 @@ export class ChatListItemRenderer extends Disposable implements ITreeRenderer<Ch
 		return watch;
 	}
 
-	private renderChatContentPart(content: IChatRendererContent, templateData: IChatListItemTemplate, context: IChatContentPartRenderContext, batchedSubagentParts?: Set<ChatSubagentContentPart>, retainedToolParts?: DisposableMap<string, IDisposable>): IChatContentPart | undefined {
+	private renderChatContentPart(
+		content: IChatRendererContent,
+		templateData: IChatListItemTemplate,
+		context: IChatContentPartRenderContext,
+		batchedSubagentParts?: Set<ChatSubagentContentPart>,
+		retainedToolParts?: DisposableMap<string, IDisposable>
+	): IChatContentPart | undefined {
 		try {
-			if (context.renderInputRequests === false && (
-				content.kind === 'confirmation' || content.kind === 'questionCarousel' || content.kind === 'planReview'
-				|| content.kind === 'elicitation2' || content.kind === 'elicitationSerialized'
-				|| content.kind === 'mcpServersStarting' || content.kind === 'mcpAuthenticationRequired'
-			)) {
+			if (
+				context.renderInputRequests === false &&
+				(content.kind === 'confirmation' ||
+					content.kind === 'questionCarousel' ||
+					content.kind === 'planReview' ||
+					content.kind === 'elicitation2' ||
+					content.kind === 'elicitationSerialized' ||
+					content.kind === 'mcpServersStarting' ||
+					content.kind === 'mcpAuthenticationRequired')
+			) {
 				return this.renderNoContent(other => other.kind === content.kind);
 			}
 			if (isEmptyThinkingPart(content)) {
 				const renderedParts = templateData.renderedParts;
 				const renderPass = renderedParts && this.thinkingRenderPasses.get(renderedParts);
-				const precedingParts = renderPass?.endIndex === context.contentIndex ? [...renderPass.active] : renderedParts?.slice(0, context.contentIndex) ?? [];
+				const precedingParts =
+					renderPass?.endIndex === context.contentIndex ? [...renderPass.active] : (renderedParts?.slice(0, context.contentIndex) ?? []);
 				for (const part of precedingParts) {
 					if (part instanceof ChatThinkingContentPart && part.getIsActive()) {
 						// The marker only ends the reasoning; a conversation section continues with the tool calls that follow.
@@ -5538,10 +6335,24 @@ export class ChatListItemRenderer extends Disposable implements ITreeRenderer<Ch
 			} else if (content.kind === 'multiDiffData') {
 				return this.renderMultiDiffData(content, templateData, context);
 			} else if (content.kind === 'progressMessage') {
-				return this.instantiationService.createInstance(ChatProgressContentPart, content, this.chatContentMarkdownRenderer, context, undefined, undefined, undefined, undefined, content.shimmer, undefined);
+				return this.instantiationService.createInstance(
+					ChatProgressContentPart,
+					content,
+					this.chatContentMarkdownRenderer,
+					context,
+					undefined,
+					undefined,
+					undefined,
+					undefined,
+					content.shimmer,
+					undefined
+				);
 			} else if (content.kind === 'systemNotification') {
 				this.finalizeCurrentThinkingPart(context, templateData);
-				return this.instantiationService.createInstance(ChatSystemNotificationContentPart, content, this.chatContentMarkdownRenderer, { parentSessionResource: context.element.sessionResource.toString(), commandsEnabled: areChatCommandsEnabled(context) });
+				return this.instantiationService.createInstance(ChatSystemNotificationContentPart, content, this.chatContentMarkdownRenderer, {
+					parentSessionResource: context.element.sessionResource.toString(),
+					commandsEnabled: areChatCommandsEnabled(context)
+				});
 			} else if (content.kind === 'working') {
 				if (this.isStickyProgressEnabled() && context.element === this.viewModel?.getItems().findLast(isResponseVM)) {
 					this.updateStickyProgressContent();
@@ -5572,9 +6383,21 @@ export class ChatListItemRenderer extends Disposable implements ITreeRenderer<Ch
 			} else if (content.kind === 'confirmation') {
 				return this.renderConfirmation(context, content, templateData);
 			} else if (content.kind === 'warning') {
-				return this.instantiationService.createInstance(ChatErrorContentPart, content.isError ? ChatErrorLevel.Error : ChatErrorLevel.Warning, content.content, content, this.chatContentMarkdownRenderer);
+				return this.instantiationService.createInstance(
+					ChatErrorContentPart,
+					content.isError ? ChatErrorLevel.Error : ChatErrorLevel.Warning,
+					content.content,
+					content,
+					this.chatContentMarkdownRenderer
+				);
 			} else if (content.kind === 'info') {
-				return this.instantiationService.createInstance(ChatErrorContentPart, ChatErrorLevel.Info, content.content, content, this.chatContentMarkdownRenderer);
+				return this.instantiationService.createInstance(
+					ChatErrorContentPart,
+					ChatErrorLevel.Info,
+					content.content,
+					content,
+					this.chatContentMarkdownRenderer
+				);
 			} else if (content.kind === 'hook') {
 				return this.renderHookPart(content, context, templateData, batchedSubagentParts);
 			} else if (content.kind === 'markdownContent') {
@@ -5612,13 +6435,13 @@ export class ChatListItemRenderer extends Disposable implements ITreeRenderer<Ch
 			} else if (content.kind === 'mcpAuthenticationRequired') {
 				return this.instantiationService.createInstance(ChatMcpAuthenticationContentPart, content, context, {
 					onDidAuthenticate: () => this.refreshProgressAfterInteraction(context, templateData),
-					onDidRemoveFocusedAction: () => this.getFocusWidget(context.element.sessionResource)?.focusInput(),
+					onDidRemoveFocusedAction: () => this.getFocusWidget(context.element.sessionResource)?.focusInput()
 				});
 			} else if (content.kind === 'mcpServersStartingSlow') {
 				return this.instantiationService.createInstance(ChatMcpServersStartingContentPart, content, {
 					showSpinner: !context.suppressProgressShimmer,
 					onDidFinishStarting: () => this.showWorkingProgressAfterMcp(context, templateData),
-					onDidRemoveFocusedAction: () => this.getFocusWidget(context.element.sessionResource)?.focusInput(),
+					onDidRemoveFocusedAction: () => this.getFocusWidget(context.element.sessionResource)?.focusInput()
 				});
 			} else if (content.kind === 'disabledClaudeHooks') {
 				return this.renderDisabledClaudeHooks(content, context);
@@ -5635,7 +6458,11 @@ export class ChatListItemRenderer extends Disposable implements ITreeRenderer<Ch
 					return this.renderNoContent(other => other.kind === content.kind && !other.resolved);
 				}
 				if (content.resolved && content.decisionChat) {
-					return this.instantiationService.createInstance(ChatModelRouterDecisionContentPart, { ...content, decisionChat: content.decisionChat }, context);
+					return this.instantiationService.createInstance(
+						ChatModelRouterDecisionContentPart,
+						{ ...content, decisionChat: content.decisionChat },
+						context
+					);
 				}
 				return this.instantiationService.createInstance(ChatAutoModeResolutionContentPart, content, context);
 			}
@@ -5644,11 +6471,17 @@ export class ChatListItemRenderer extends Disposable implements ITreeRenderer<Ch
 		} catch (err) {
 			alert(`Chat error: ${toErrorMessage(err, false)}`);
 			this.logService.error('ChatListItemRenderer#renderChatContentPart: error rendering content', toErrorMessage(err, true));
-			const errorPart = this.instantiationService.createInstance(ChatErrorContentPart, ChatErrorLevel.Error, new MarkdownString(localize('renderFailMsg', "Failed to render content") + `: ${toErrorMessage(err, false)}`), content, this.chatContentMarkdownRenderer);
+			const errorPart = this.instantiationService.createInstance(
+				ChatErrorContentPart,
+				ChatErrorLevel.Error,
+				new MarkdownString(localize('renderFailMsg', 'Failed to render content') + `: ${toErrorMessage(err, false)}`),
+				content,
+				this.chatContentMarkdownRenderer
+			);
 			return {
 				dispose: () => errorPart.dispose(),
 				domNode: errorPart.domNode,
-				hasSameContent: (other => content.kind === other.kind),
+				hasSameContent: other => content.kind === other.kind
 			};
 		}
 	}
@@ -5661,7 +6494,11 @@ export class ChatListItemRenderer extends Disposable implements ITreeRenderer<Ch
 				return;
 			}
 
-			if (!originalRenderedParts || templateData.renderedParts !== originalRenderedParts || originalRenderedParts.some(part => this.asWorkingProgressPart(part))) {
+			if (
+				!originalRenderedParts ||
+				templateData.renderedParts !== originalRenderedParts ||
+				originalRenderedParts.some(part => this.asWorkingProgressPart(part))
+			) {
 				return;
 			}
 
@@ -5675,7 +6512,11 @@ export class ChatListItemRenderer extends Disposable implements ITreeRenderer<Ch
 		super.dispose();
 	}
 
-	private renderChatErrorDetails(context: IChatContentPartRenderContext, content: IChatErrorDetailsPart, templateData: IChatListItemTemplate): IChatContentPart {
+	private renderChatErrorDetails(
+		context: IChatContentPartRenderContext,
+		content: IChatErrorDetailsPart,
+		templateData: IChatListItemTemplate
+	): IChatContentPart {
 		if (!isResponseVM(context.element)) {
 			return this.renderNoContent(other => content.kind === other.kind);
 		}
@@ -5689,11 +6530,25 @@ export class ChatListItemRenderer extends Disposable implements ITreeRenderer<Ch
 			return renderedError;
 		} else if (content.errorDetails.confirmationButtons && isLast) {
 			const level = content.errorDetails.level ?? ChatErrorLevel.Error;
-			const errorConfirmation = this.instantiationService.createInstance(ChatErrorConfirmationContentPart, level, new MarkdownString(content.errorDetails.message), content, content.errorDetails.confirmationButtons, this.chatContentMarkdownRenderer, context);
+			const errorConfirmation = this.instantiationService.createInstance(
+				ChatErrorConfirmationContentPart,
+				level,
+				new MarkdownString(content.errorDetails.message),
+				content,
+				content.errorDetails.confirmationButtons,
+				this.chatContentMarkdownRenderer,
+				context
+			);
 			return errorConfirmation;
 		} else {
 			const level = content.errorDetails.level ?? ChatErrorLevel.Error;
-			return this.instantiationService.createInstance(ChatErrorContentPart, level, new MarkdownString(content.errorDetails.message), content, this.chatContentMarkdownRenderer);
+			return this.instantiationService.createInstance(
+				ChatErrorContentPart,
+				level,
+				new MarkdownString(content.errorDetails.message),
+				content,
+				this.chatContentMarkdownRenderer
+			);
 		}
 	}
 
@@ -5701,11 +6556,14 @@ export class ChatListItemRenderer extends Disposable implements ITreeRenderer<Ch
 		return this.renderNoContent(other => other.kind === content.kind && other.id === content.id);
 	}
 
-	private renderNoContent(equals: (other: IChatRendererContent, followingContent: IChatRendererContent[], element: ChatTreeItem) => boolean, thinkingPartOwner?: ChatThinkingContentPart): IChatContentPart {
+	private renderNoContent(
+		equals: (other: IChatRendererContent, followingContent: IChatRendererContent[], element: ChatTreeItem) => boolean,
+		thinkingPartOwner?: ChatThinkingContentPart
+	): IChatContentPart {
 		const part: IChatContentPart = {
-			dispose: () => { },
+			dispose: () => {},
 			domNode: undefined,
-			hasSameContent: equals,
+			hasSameContent: equals
 		};
 		if (thinkingPartOwner) {
 			this.thinkingPartOwners.set(part, thinkingPartOwner);
@@ -5727,31 +6585,63 @@ export class ChatListItemRenderer extends Disposable implements ITreeRenderer<Ch
 			};
 
 			// TODO@roblourens there's got to be a better way to navigate trees
-			treePart.addDisposable(treePart.onDidFocus(() => {
-				this.focusedFileTreesByResponseId.set(context.element.id, fileTreeFocusInfo.treeIndex);
-			}));
+			treePart.addDisposable(
+				treePart.onDidFocus(() => {
+					this.focusedFileTreesByResponseId.set(context.element.id, fileTreeFocusInfo.treeIndex);
+				})
+			);
 
 			const fileTrees = this.fileTreesByResponseId.get(context.element.id) ?? [];
 			fileTrees.push(fileTreeFocusInfo);
-			this.fileTreesByResponseId.set(context.element.id, distinct(fileTrees, (v) => v.treeDataId));
-			treePart.addDisposable(toDisposable(() => this.fileTreesByResponseId.set(context.element.id, fileTrees.filter(v => v.treeDataId !== data.uri.toString()))));
+			this.fileTreesByResponseId.set(
+				context.element.id,
+				distinct(fileTrees, v => v.treeDataId)
+			);
+			treePart.addDisposable(
+				toDisposable(() =>
+					this.fileTreesByResponseId.set(
+						context.element.id,
+						fileTrees.filter(v => v.treeDataId !== data.uri.toString())
+					)
+				)
+			);
 		}
 
 		return treePart;
 	}
 
-	private renderMultiDiffData(content: IChatMultiDiffData | IChatMultiDiffDataSerialized, templateData: IChatListItemTemplate, context: IChatContentPartRenderContext): IChatContentPart {
+	private renderMultiDiffData(
+		content: IChatMultiDiffData | IChatMultiDiffDataSerialized,
+		templateData: IChatListItemTemplate,
+		context: IChatContentPartRenderContext
+	): IChatContentPart {
 		const multiDiffPart = this.instantiationService.createInstance(ChatMultiDiffContentPart, content, context.element);
 		return multiDiffPart;
 	}
 
-	private renderContentReferencesListData(references: IChatReferences, labelOverride: string | undefined, context: IChatContentPartRenderContext, templateData: IChatListItemTemplate): ChatCollapsibleListContentPart {
-		const referencesPart = this.instantiationService.createInstance(ChatUsedReferencesListContentPart, references.references, labelOverride, context, this._contentReferencesListPool, { expandedWhenEmptyResponse: checkModeOption(this.delegate.currentChatMode(), this.rendererOptions.referencesExpandedWhenEmptyResponse) });
+	private renderContentReferencesListData(
+		references: IChatReferences,
+		labelOverride: string | undefined,
+		context: IChatContentPartRenderContext,
+		templateData: IChatListItemTemplate
+	): ChatCollapsibleListContentPart {
+		const referencesPart = this.instantiationService.createInstance(
+			ChatUsedReferencesListContentPart,
+			references.references,
+			labelOverride,
+			context,
+			this._contentReferencesListPool,
+			{ expandedWhenEmptyResponse: checkModeOption(this.delegate.currentChatMode(), this.rendererOptions.referencesExpandedWhenEmptyResponse) }
+		);
 
 		return referencesPart;
 	}
 
-	private renderCodeCitations(citations: IChatCodeCitations, context: IChatContentPartRenderContext, templateData: IChatListItemTemplate): ChatCodeCitationContentPart {
+	private renderCodeCitations(
+		citations: IChatCodeCitations,
+		context: IChatContentPartRenderContext,
+		templateData: IChatListItemTemplate
+	): ChatCodeCitationContentPart {
 		const citationsPart = this.instantiationService.createInstance(ChatCodeCitationContentPart, citations, context);
 		return citationsPart;
 	}
@@ -5779,29 +6669,33 @@ export class ChatListItemRenderer extends Disposable implements ITreeRenderer<Ch
 			const codeblocks = part.codeblocks?.slice() ?? [];
 			const codeBlocksByResponseId = this.codeBlocksByResponseId.get(element.id) ?? [];
 			this.codeBlocksByResponseId.set(element.id, codeBlocksByResponseId);
-			store.add(toDisposable(() => {
-				const codeBlocksByResponseId = this.codeBlocksByResponseId.get(element.id);
-				if (codeBlocksByResponseId) {
-					codeblocks.forEach((info, i) => {
-						const codeblock = codeBlocksByResponseId[codeBlockStartIndex + i];
-						if (codeblock?.ownerMarkdownPartId === part.codeblocksPartId) {
-							delete codeBlocksByResponseId[codeBlockStartIndex + i];
-						}
-					});
-				}
-			}));
+			store.add(
+				toDisposable(() => {
+					const codeBlocksByResponseId = this.codeBlocksByResponseId.get(element.id);
+					if (codeBlocksByResponseId) {
+						codeblocks.forEach((info, i) => {
+							const codeblock = codeBlocksByResponseId[codeBlockStartIndex + i];
+							if (codeblock?.ownerMarkdownPartId === part.codeblocksPartId) {
+								delete codeBlocksByResponseId[codeBlockStartIndex + i];
+							}
+						});
+					}
+				})
+			);
 
 			codeblocks.forEach((info, i) => {
 				codeBlocksByResponseId[codeBlockStartIndex + i] = info;
 				const uri = info.uri;
 				if (uri) {
 					this.codeBlocksByEditorUri.set(uri, info);
-					store.add(toDisposable(() => {
-						const codeblock = this.codeBlocksByEditorUri.get(uri);
-						if (codeblock?.ownerMarkdownPartId === part.codeblocksPartId) {
-							this.codeBlocksByEditorUri.delete(uri);
-						}
-					}));
+					store.add(
+						toDisposable(() => {
+							const codeblock = this.codeBlocksByEditorUri.get(uri);
+							if (codeblock?.ownerMarkdownPartId === part.codeblocksPartId) {
+								this.codeBlocksByEditorUri.delete(uri);
+							}
+						})
+					);
 				}
 			});
 		};
@@ -5812,26 +6706,34 @@ export class ChatListItemRenderer extends Disposable implements ITreeRenderer<Ch
 		}
 	}
 
-	private renderToolInvocation(toolInvocation: IChatToolInvocation | IChatToolInvocationSerialized, context: IChatContentPartRenderContext, templateData: IChatListItemTemplate, batchedSubagentParts?: Set<ChatSubagentContentPart>, retainedToolParts?: DisposableMap<string, IDisposable>): IChatContentPart | undefined {
+	private renderToolInvocation(
+		toolInvocation: IChatToolInvocation | IChatToolInvocationSerialized,
+		context: IChatContentPartRenderContext,
+		templateData: IChatListItemTemplate,
+		batchedSubagentParts?: Set<ChatSubagentContentPart>,
+		retainedToolParts?: DisposableMap<string, IDisposable>
+	): IChatContentPart | undefined {
 		if (context.suppressProgressShimmer && isAskQuestionsToolInvocation(toolInvocation)) {
 			const state = toolInvocation.kind === 'toolInvocation' ? toolInvocation.state.get() : undefined;
 			const resultDetails = IChatToolInvocation.resultDetails(toolInvocation);
 			const hasError = !!IChatToolInvocation.resultError(toolInvocation) || (isToolResultInputOutputDetails(resultDetails) && resultDetails.isError);
-			const isCancelled = state?.type === IChatToolInvocation.StateKind.Cancelled || (toolInvocation.kind === 'toolInvocationSerialized' && !toolInvocation.isComplete);
+			const isCancelled =
+				state?.type === IChatToolInvocation.StateKind.Cancelled || (toolInvocation.kind === 'toolInvocationSerialized' && !toolInvocation.isComplete);
 			if (!hasError && !isCancelled && (!state || !isBlockingToolState(state.type))) {
 				if (!getSubagentId(toolInvocation)) {
 					this.finalizeCurrentThinkingPart(context, templateData);
 				}
-				return this.renderNoContent(other => other === toolInvocation
-					&& (other.kind === 'toolInvocationSerialized' || other.state.get() === state));
+				return this.renderNoContent(other => other === toolInvocation && (other.kind === 'toolInvocationSerialized' || other.state.get() === state));
 			}
 		}
 
 		if (IChatToolInvocation.isEffectivelyHidden(toolInvocation)) {
-			return this.renderNoContent(other =>
-				(other.kind === 'toolInvocation' || other.kind === 'toolInvocationSerialized')
-				&& other.toolCallId === toolInvocation.toolCallId
-				&& IChatToolInvocation.isEffectivelyHidden(other));
+			return this.renderNoContent(
+				other =>
+					(other.kind === 'toolInvocation' || other.kind === 'toolInvocationSerialized') &&
+					other.toolCallId === toolInvocation.toolCallId &&
+					IChatToolInvocation.isEffectivelyHidden(other)
+			);
 		}
 
 		const codeBlockStartIndex = context.codeBlockStartIndex;
@@ -5850,22 +6752,45 @@ export class ChatListItemRenderer extends Disposable implements ITreeRenderer<Ch
 			if (batch.length > 1) {
 				this.finalizeCurrentThinkingPart(context, templateData);
 				if (batch[0].toolCallId !== toolInvocation.toolCallId) {
-					return this.renderNoContent(other => other === toolInvocation
-						&& getImageGenerationBatch(response.response.value, toolInvocation.toolCallId).some((tool, index) => index > 0 && tool === other));
+					return this.renderNoContent(
+						other =>
+							other === toolInvocation &&
+							getImageGenerationBatch(response.response.value, toolInvocation.toolCallId).some((tool, index) => index > 0 && tool === other)
+					);
 				}
-				const batchPart = this.instantiationService.createInstance(ChatImageGenerationBatchPart, toolInvocation, context, response, (tool, blockIndex) => {
-					const part = this.instantiationService.createInstance(ChatToolInvocationPart, tool, { ...context, inImageGenerationBatch: true }, this.chatContentMarkdownRenderer, this._contentReferencesListPool, this._toolEditorPool, () => this._currentLayoutWidth.get(), this._announcedToolProgressKeys, blockIndex);
-					part.addDisposable(part.onDidChangeHeight(() => {
+				const batchPart = this.instantiationService.createInstance(
+					ChatImageGenerationBatchPart,
+					toolInvocation,
+					context,
+					response,
+					(tool, blockIndex) => {
+						const part = this.instantiationService.createInstance(
+							ChatToolInvocationPart,
+							tool,
+							{ ...context, inImageGenerationBatch: true },
+							this.chatContentMarkdownRenderer,
+							this._contentReferencesListPool,
+							this._toolEditorPool,
+							() => this._currentLayoutWidth.get(),
+							this._announcedToolProgressKeys,
+							blockIndex
+						);
+						part.addDisposable(
+							part.onDidChangeHeight(() => {
+								this.fireItemHeightChange(templateData);
+								this.updateWorkingProgress(templateData);
+							})
+						);
+						this.handleRenderedCodeblocks(response, part, blockIndex, templateData);
+						return part;
+					}
+				);
+				batchPart.addDisposable(
+					batchPart.onDidChangeHeight(() => {
 						this.fireItemHeightChange(templateData);
 						this.updateWorkingProgress(templateData);
-					}));
-					this.handleRenderedCodeblocks(response, part, blockIndex, templateData);
-					return part;
-				});
-				batchPart.addDisposable(batchPart.onDidChangeHeight(() => {
-					this.fireItemHeightChange(templateData);
-					this.updateWorkingProgress(templateData);
-				}));
+					})
+				);
 				return batchPart;
 			}
 		}
@@ -5879,22 +6804,36 @@ export class ChatListItemRenderer extends Disposable implements ITreeRenderer<Ch
 		const partToReuse = retainedPart instanceof ChatToolInvocationPart ? retainedPart : undefined;
 		let lazilyCreatedPart: ChatToolInvocationPart | undefined = partToReuse;
 		const createToolPart = () => {
-			lazilyCreatedPart = partToReuse ?? this.instantiationService.createInstance(ChatToolInvocationPart, toolInvocation, context, this.chatContentMarkdownRenderer, this._contentReferencesListPool, this._toolEditorPool, () => this._currentLayoutWidth.get(), this._announcedToolProgressKeys, codeBlockStartIndex);
+			lazilyCreatedPart =
+				partToReuse ??
+				this.instantiationService.createInstance(
+					ChatToolInvocationPart,
+					toolInvocation,
+					context,
+					this.chatContentMarkdownRenderer,
+					this._contentReferencesListPool,
+					this._toolEditorPool,
+					() => this._currentLayoutWidth.get(),
+					this._announcedToolProgressKeys,
+					codeBlockStartIndex
+				);
 			if (!partToReuse) {
 				lazilyCreatedPart.addDisposable(lazilyCreatedPart.onDidChangeHeight(() => this.fireItemHeightChange(templateData)));
 				if (context.suppressProgressShimmer && toolInvocation.kind === 'toolInvocation') {
 					let wasPending = false;
 					let wasGeneratingImage = false;
-					lazilyCreatedPart.addDisposable(autorun(reader => {
-						const state = toolInvocation.state.read(reader);
-						const isPending = isBlockingToolState(state.type);
-						const isGeneratingImage = isImageGenerationToolInProgress(toolInvocation, state);
-						if (isPending !== wasPending || isGeneratingImage !== wasGeneratingImage) {
-							wasPending = isPending;
-							wasGeneratingImage = isGeneratingImage;
-							this.updateWorkingProgress(templateData);
-						}
-					}));
+					lazilyCreatedPart.addDisposable(
+						autorun(reader => {
+							const state = toolInvocation.state.read(reader);
+							const isPending = isBlockingToolState(state.type);
+							const isGeneratingImage = isImageGenerationToolInProgress(toolInvocation, state);
+							if (isPending !== wasPending || isGeneratingImage !== wasGeneratingImage) {
+								wasPending = isPending;
+								wasGeneratingImage = isGeneratingImage;
+								this.updateWorkingProgress(templateData);
+							}
+						})
+					);
 				}
 				this.handleRenderedCodeblocks(context.element, lazilyCreatedPart, codeBlockStartIndex, templateData);
 			}
@@ -5908,10 +6847,19 @@ export class ChatListItemRenderer extends Disposable implements ITreeRenderer<Ch
 			const shouldGroup = this.shouldGroupToolInvocation(context.content, context.contentIndex, context.element);
 
 			// create thinking part if it doesn't exist yet
-			if (!lastThinking && !IChatToolInvocation.isEffectivelyHidden(toolInvocation) && shouldGroup && shouldCreateGroupedThinkingPart(collapsedToolsMode, separatedFromReasoning)) {
-				const thinkingPart = this.renderThinkingPart({
-					kind: 'thinking',
-				}, context, templateData);
+			if (
+				!lastThinking &&
+				!IChatToolInvocation.isEffectivelyHidden(toolInvocation) &&
+				shouldGroup &&
+				shouldCreateGroupedThinkingPart(collapsedToolsMode, separatedFromReasoning)
+			) {
+				const thinkingPart = this.renderThinkingPart(
+					{
+						kind: 'thinking'
+					},
+					context,
+					templateData
+				);
 
 				if (thinkingPart instanceof ChatThinkingContentPart) {
 					const preserveFocus = partToReuse && dom.isAncestorOfActiveElement(partToReuse.domNode);
@@ -5935,9 +6883,11 @@ export class ChatListItemRenderer extends Disposable implements ITreeRenderer<Ch
 					lastThinking.appendItem(createToolPart, toolInvocation.toolId, toolInvocation, templateData.value, undefined, partToReuse);
 					retainedToolParts?.deleteAndLeak(toolInvocation.toolCallId);
 					this.setupConfirmationTransitionWatcher(toolInvocation, lastThinking, () => lazilyCreatedPart, createToolPart, context, templateData);
-					return this.renderNoContent((other, followingContent, element) => lazilyCreatedPart ?
-						lazilyCreatedPart.hasSameContent(other, followingContent, element) :
-						toolInvocation.kind === other.kind, lastThinking);
+					return this.renderNoContent(
+						(other, followingContent, element) =>
+							lazilyCreatedPart ? lazilyCreatedPart.hasSameContent(other, followingContent, element) : toolInvocation.kind === other.kind,
+						lastThinking
+					);
 				}
 			} else {
 				this.finalizeCurrentThinkingPart(context, templateData);
@@ -5949,15 +6899,22 @@ export class ChatListItemRenderer extends Disposable implements ITreeRenderer<Ch
 		retainedToolParts?.deleteAndLeak(toolInvocation.toolCallId);
 		// Watch for future confirmation transitions. The carousel of the widget that docks the chat's input requests hosts
 		// the confirmation, as the tool confirmation observation puts it there, and the part keeps its transcript copy hidden.
-		if (context.renderInputRequests !== false && this.configService.getValue<boolean>(ChatConfiguration.ToolConfirmationCarousel) &&
-			toolInvocation.kind === 'toolInvocation' && isResponseVM(context.element) &&
-			!isMcpToolInvocation(toolInvocation) && this.getInputRequestWidget(context.element.sessionResource)) {
-			part.addDisposable(autorun(reader => {
-				const state = toolInvocation.state.read(reader);
-				if (!this.shouldRouteConfirmationToCarousel(toolInvocation, state)) {
-					this.updateWorkingProgress(templateData);
-				}
-			}));
+		if (
+			context.renderInputRequests !== false &&
+			this.configService.getValue<boolean>(ChatConfiguration.ToolConfirmationCarousel) &&
+			toolInvocation.kind === 'toolInvocation' &&
+			isResponseVM(context.element) &&
+			!isMcpToolInvocation(toolInvocation) &&
+			this.getInputRequestWidget(context.element.sessionResource)
+		) {
+			part.addDisposable(
+				autorun(reader => {
+					const state = toolInvocation.state.read(reader);
+					if (!this.shouldRouteConfirmationToCarousel(toolInvocation, state)) {
+						this.updateWorkingProgress(templateData);
+					}
+				})
+			);
 		}
 
 		return part;
@@ -6015,9 +6972,11 @@ export class ChatListItemRenderer extends Disposable implements ITreeRenderer<Ch
 			type === IChatToolInvocation.StateKind.Streaming || type === IChatToolInvocation.StateKind.Executing;
 
 		const tryRouteConfirmationToCarousel = (): boolean => {
-			if (!this.configService.getValue<boolean>(ChatConfiguration.ToolConfirmationCarousel) ||
+			if (
+				!this.configService.getValue<boolean>(ChatConfiguration.ToolConfirmationCarousel) ||
 				!isResponseVM(context.element) ||
-				!isCarouselToolConfirmation(toolInvocation)) {
+				!isCarouselToolConfirmation(toolInvocation)
+			) {
 				return false;
 			}
 
@@ -6029,12 +6988,14 @@ export class ChatListItemRenderer extends Disposable implements ITreeRenderer<Ch
 			// requests hosts the confirmation, as the tool confirmation observation puts it there.
 			const part = moveConfirmationWidgetOutOfThinking();
 
-			part.addDisposable(autorun(reader => {
-				const currentState = toolInvocation.state.read(reader);
-				if (!this.shouldRouteConfirmationToCarousel(toolInvocation, currentState)) {
-					this.updateWorkingProgress(templateData);
-				}
-			}));
+			part.addDisposable(
+				autorun(reader => {
+					const currentState = toolInvocation.state.read(reader);
+					if (!this.shouldRouteConfirmationToCarousel(toolInvocation, currentState)) {
+						this.updateWorkingProgress(templateData);
+					}
+				})
+			);
 
 			return true;
 		};
@@ -6088,12 +7049,21 @@ export class ChatListItemRenderer extends Disposable implements ITreeRenderer<Ch
 		thinkingPart.addDisposable(disposable);
 	}
 
-	private renderExtensionsContent(extensionsContent: IChatExtensionsContent, context: IChatContentPartRenderContext, templateData: IChatListItemTemplate): IChatContentPart | undefined {
+	private renderExtensionsContent(
+		extensionsContent: IChatExtensionsContent,
+		context: IChatContentPartRenderContext,
+		templateData: IChatListItemTemplate
+	): IChatContentPart | undefined {
 		const part = this.instantiationService.createInstance(ChatExtensionsContentPart, extensionsContent);
 		return part;
 	}
 
-	private renderHookPart(hookPart: IChatHookPart, context: IChatContentPartRenderContext, templateData: IChatListItemTemplate, batchedSubagentParts?: Set<ChatSubagentContentPart>): IChatContentPart {
+	private renderHookPart(
+		hookPart: IChatHookPart,
+		context: IChatContentPartRenderContext,
+		templateData: IChatListItemTemplate,
+		batchedSubagentParts?: Set<ChatSubagentContentPart>
+	): IChatContentPart {
 		if (!(hookPart.stopReason || hookPart.systemMessage)) {
 			return this.renderNoContent(other => other.kind === 'hook' && other.hookType === hookPart.hookType);
 		}
@@ -6106,7 +7076,9 @@ export class ChatListItemRenderer extends Disposable implements ITreeRenderer<Ch
 					const part = this.instantiationService.createInstance(ChatHookContentPart, hookPart, context);
 					return { domNode: part.domNode, disposable: part };
 				}, hookPart);
-				return this.renderNoContent(other => other.kind === 'hook' && other.hookType === hookPart.hookType && other.subAgentInvocationId === hookPart.subAgentInvocationId);
+				return this.renderNoContent(
+					other => other.kind === 'hook' && other.hookType === hookPart.hookType && other.subAgentInvocationId === hookPart.subAgentInvocationId
+				);
 			}
 		}
 
@@ -6114,12 +7086,12 @@ export class ChatListItemRenderer extends Disposable implements ITreeRenderer<Ch
 		const shouldPinToThinking = hookPart.hookType === HookType.PreToolUse || hookPart.hookType === HookType.PostToolUse;
 		if (shouldPinToThinking) {
 			const hookTitle = hookPart.stopReason
-				? (hookPart.toolDisplayName
-					? localize('hook.thinking.blocked', "Blocked {0}", hookPart.toolDisplayName)
-					: localize('hook.thinking.blockedGeneric', "Blocked by hook"))
-				: (hookPart.toolDisplayName
-					? localize('hook.thinking.warning', "Used {0}, but received a warning", hookPart.toolDisplayName)
-					: localize('hook.thinking.warningGeneric', "Tool call received a warning"));
+				? hookPart.toolDisplayName
+					? localize('hook.thinking.blocked', 'Blocked {0}', hookPart.toolDisplayName)
+					: localize('hook.thinking.blockedGeneric', 'Blocked by hook')
+				: hookPart.toolDisplayName
+					? localize('hook.thinking.warning', 'Used {0}, but received a warning', hookPart.toolDisplayName)
+					: localize('hook.thinking.warningGeneric', 'Tool call received a warning');
 
 			let { part: thinkingPart } = this.getLastThinkingPartForGroupedItem(context, templateData);
 			if (!thinkingPart) {
@@ -6131,10 +7103,15 @@ export class ChatListItemRenderer extends Disposable implements ITreeRenderer<Ch
 			}
 
 			if (thinkingPart) {
-				thinkingPart.appendItem(() => {
-					const part = this.instantiationService.createInstance(ChatHookContentPart, hookPart, context);
-					return { domNode: part.domNode, disposable: part };
-				}, hookTitle, undefined, templateData.value);
+				thinkingPart.appendItem(
+					() => {
+						const part = this.instantiationService.createInstance(ChatHookContentPart, hookPart, context);
+						return { domNode: part.domNode, disposable: part };
+					},
+					hookTitle,
+					undefined,
+					templateData.value
+				);
 				return thinkingPart;
 			}
 		}
@@ -6143,19 +7120,33 @@ export class ChatListItemRenderer extends Disposable implements ITreeRenderer<Ch
 		return part;
 	}
 
-	private renderPullRequestContent(pullRequestContent: IChatPullRequestContent, context: IChatContentPartRenderContext, templateData: IChatListItemTemplate): IChatContentPart | undefined {
+	private renderPullRequestContent(
+		pullRequestContent: IChatPullRequestContent,
+		context: IChatContentPartRenderContext,
+		templateData: IChatListItemTemplate
+	): IChatContentPart | undefined {
 		const part = this.instantiationService.createInstance(ChatPullRequestContentPart, pullRequestContent, context);
 		return part;
 	}
 
-	private renderProgressTask(task: IChatTask | IChatTaskSerialized, templateData: IChatListItemTemplate, context: IChatContentPartRenderContext): IChatContentPart | undefined {
+	private renderProgressTask(
+		task: IChatTask | IChatTaskSerialized,
+		templateData: IChatListItemTemplate,
+		context: IChatContentPartRenderContext
+	): IChatContentPart | undefined {
 		if (!isResponseVM(context.element)) {
 			return;
 		}
 
 		this.finalizeCurrentThinkingPart(context, templateData);
 
-		const taskPart = this.instantiationService.createInstance(ChatTaskContentPart, task, this._contentReferencesListPool, this.chatContentMarkdownRenderer, context);
+		const taskPart = this.instantiationService.createInstance(
+			ChatTaskContentPart,
+			task,
+			this._contentReferencesListPool,
+			this.chatContentMarkdownRenderer,
+			context
+		);
 		return taskPart;
 	}
 
@@ -6164,7 +7155,11 @@ export class ChatListItemRenderer extends Disposable implements ITreeRenderer<Ch
 		return part;
 	}
 
-	private renderElicitation(context: IChatContentPartRenderContext, elicitation: IChatElicitationRequest | IChatElicitationRequestSerialized, templateData: IChatListItemTemplate): IChatContentPart {
+	private renderElicitation(
+		context: IChatContentPartRenderContext,
+		elicitation: IChatElicitationRequest | IChatElicitationRequestSerialized,
+		templateData: IChatListItemTemplate
+	): IChatContentPart {
 		if (elicitation.kind === 'elicitationSerialized' ? elicitation.isHidden : elicitation.isHidden?.get()) {
 			return this.renderNoContent(other => elicitation.kind === other.kind);
 		}
@@ -6173,17 +7168,23 @@ export class ChatListItemRenderer extends Disposable implements ITreeRenderer<Ch
 
 		const part = this.instantiationService.createInstance(ChatElicitationContentPart, elicitation, context);
 		if (elicitation.kind === 'elicitation2' && this.isPersistentProgressEnabled()) {
-			part.addDisposable(autorunSelfDisposable(reader => {
-				if (elicitation.state.read(reader) !== ElicitationState.Pending) {
-					reader.dispose();
-					this.refreshProgressAfterInteraction(context, templateData);
-				}
-			}));
+			part.addDisposable(
+				autorunSelfDisposable(reader => {
+					if (elicitation.state.read(reader) !== ElicitationState.Pending) {
+						reader.dispose();
+						this.refreshProgressAfterInteraction(context, templateData);
+					}
+				})
+			);
 		}
 		return part;
 	}
 
-	private renderQuestionCarousel(context: IChatContentPartRenderContext, carousel: IChatQuestionCarousel, templateData: IChatListItemTemplate): IChatContentPart {
+	private renderQuestionCarousel(
+		context: IChatContentPartRenderContext,
+		carousel: IChatQuestionCarousel,
+		templateData: IChatListItemTemplate
+	): IChatContentPart {
 		this.finalizeCurrentThinkingPart(context, templateData);
 		this._notifyOnQuestionCarousel(context, carousel);
 
@@ -6196,9 +7197,13 @@ export class ChatListItemRenderer extends Disposable implements ITreeRenderer<Ch
 			const request = model?.getRequests().find(r => r.id === responseElement.requestId);
 			if (request?.terminalExecutionId) {
 				carousel.terminalId = request.terminalExecutionId;
-				this.logService.trace(`ChatListItemRenderer#renderQuestionCarousel: backfilled terminalId=${carousel.terminalId} for request=${responseElement.requestId}`);
+				this.logService.trace(
+					`ChatListItemRenderer#renderQuestionCarousel: backfilled terminalId=${carousel.terminalId} for request=${responseElement.requestId}`
+				);
 			} else {
-				this.logService.trace(`ChatListItemRenderer#renderQuestionCarousel: no terminalExecutionId to backfill for request=${responseElement.requestId}`);
+				this.logService.trace(
+					`ChatListItemRenderer#renderQuestionCarousel: no terminalExecutionId to backfill for request=${responseElement.requestId}`
+				);
 			}
 		}
 
@@ -6278,17 +7283,20 @@ export class ChatListItemRenderer extends Disposable implements ITreeRenderer<Ch
 
 		// Watch the pending carousel: once it is settled anywhere, or another widget docks it, its row renders it again
 		const element = isResponseVM(context.element) ? context.element : undefined;
-		const createWatch = (response: IChatResponseViewModel) => this.watchInputRequest(carousel, response, context, widget, () => widget?.input.clearQuestionCarousel(undefined, carouselKey));
+		const createWatch = (response: IChatResponseViewModel) =>
+			this.watchInputRequest(carousel, response, context, widget, () => widget?.input.clearQuestionCarousel(undefined, carouselKey));
 		let watch: { isStale(): boolean } | undefined;
 		const isStale = () => !!watch?.isStale();
 
 		// Render the active carousel in the input part (above the input box, not while editing)
 		const isEditing = !!this.viewModel?.editing;
-		const part = isEditing ? undefined : widget?.input.renderQuestionCarousel(carousel, context, {
-			shouldAutoFocus,
-			isStale,
-			onSubmit: async (answers, byUser) => handleSubmit(answers, part!, byUser)
-		});
+		const part = isEditing
+			? undefined
+			: widget?.input.renderQuestionCarousel(carousel, context, {
+					shouldAutoFocus,
+					isStale,
+					onSubmit: async (answers, byUser) => handleSubmit(answers, part!, byUser)
+				});
 
 		// Render it in the list where this does not dock it, such as where another widget that shows the chat docks it
 		if (!part) {
@@ -6368,21 +7376,29 @@ export class ChatListItemRenderer extends Disposable implements ITreeRenderer<Ch
 		}
 		// Alert screen readers with the question
 		const questionCount = carousel.questions.length;
-		const question = carousel.questions.length > 0 && carousel.questions[0].message ? carousel.questions[0].message : localize('chat.questionCarouselNeedsInputSR', "Chat input required.");
+		const question =
+			carousel.questions.length > 0 && carousel.questions[0].message
+				? carousel.questions[0].message
+				: localize('chat.questionCarouselNeedsInputSR', 'Chat input required.');
 		const stringQuestion = typeof question === 'string' ? question : question.value;
-		const alertMessage = questionCount === 1
-			? localize('chat.questionCarouselAlertOne', "Chat input required (1 question): {0}", stringQuestion)
-			: localize('chat.questionCarouselAlertMany', "Chat input required ({0} questions): {1}", questionCount, stringQuestion);
+		const alertMessage =
+			questionCount === 1
+				? localize('chat.questionCarouselAlertOne', 'Chat input required (1 question): {0}', stringQuestion)
+				: localize('chat.questionCarouselAlertMany', 'Chat input required ({0} questions): {1}', questionCount, stringQuestion);
 		this.accessibilityService.alert(alertMessage);
 		if (stableKey) {
 			this._notifiedQuestionCarousels.add(stableKey);
 		}
 
 		// Play accessibility signal regardless of notification setting
-		const signalMessage = questionCount === 1
-			? localize('chat.questionCarouselSignalOne', "Chat needs your input (1 question).")
-			: localize('chat.questionCarouselSignalMany', "Chat needs your input ({0} questions).", questionCount);
-		this.accessibilitySignalService.playSignal(AccessibilitySignal.chatUserActionRequired, { allowManyInParallel: true, customAlertMessage: signalMessage });
+		const signalMessage =
+			questionCount === 1
+				? localize('chat.questionCarouselSignalOne', 'Chat needs your input (1 question).')
+				: localize('chat.questionCarouselSignalMany', 'Chat needs your input ({0} questions).', questionCount);
+		this.accessibilitySignalService.playSignal(AccessibilitySignal.chatUserActionRequired, {
+			allowManyInParallel: true,
+			customAlertMessage: signalMessage
+		});
 
 		// OS toast notification is handled by ChatWindowNotifier
 	}
@@ -6461,7 +7477,7 @@ export class ChatListItemRenderer extends Disposable implements ITreeRenderer<Ch
 				/* icon */ isPending ? undefined : Codicon.check,
 				undefined,
 				/* shimmer */ isPending,
-				undefined,
+				undefined
 			);
 			return {
 				domNode: progressPart.domNode,
@@ -6483,7 +7499,7 @@ export class ChatListItemRenderer extends Disposable implements ITreeRenderer<Ch
 						return review.resolveId === other.resolveId;
 					}
 					return other === review;
-				},
+				}
 			};
 		};
 
@@ -6495,21 +7511,24 @@ export class ChatListItemRenderer extends Disposable implements ITreeRenderer<Ch
 
 		// Watch the pending review: once it is settled anywhere, or another widget docks it, its row renders it again
 		const element = isResponseVM(context.element) ? context.element : undefined;
-		const createWatch = (response: IChatResponseViewModel) => this.watchInputRequest(review, response, context, widget, () => widget?.input.clearPlanReview(undefined, reviewKey));
+		const createWatch = (response: IChatResponseViewModel) =>
+			this.watchInputRequest(review, response, context, widget, () => widget?.input.clearPlanReview(undefined, reviewKey));
 		let watch: { isStale(): boolean } | undefined;
 		const isStale = () => !!watch?.isStale();
 
 		// Dock the active review above the chat input (not while editing).
 		const isEditing = !!this.viewModel?.editing;
-		const dockedPart = isEditing ? undefined : widget?.input.renderPlanReview(review, context, {
-			onSubmit: handleSubmit,
-		});
+		const dockedPart = isEditing
+			? undefined
+			: widget?.input.renderPlanReview(review, context, {
+					onSubmit: handleSubmit
+				});
 
 		// Render it in the list where this does not dock it, such as where another widget that shows the chat docks it
 		if (!dockedPart) {
 			const fallbackPart = this.instantiationService.createInstance(ChatPlanReviewPart, review, context, {
 				onSubmit: handleSubmit,
-				isStale,
+				isStale
 			});
 			if (element) {
 				const inlineWatch = createWatch(element);
@@ -6527,23 +7546,23 @@ export class ChatListItemRenderer extends Disposable implements ITreeRenderer<Ch
 
 	private getPlanReviewProgressMessage(review: IChatPlanReview): string | undefined {
 		if (!review.isUsed) {
-			return localize('chat.planReview.required', "Plan review required");
+			return localize('chat.planReview.required', 'Plan review required');
 		}
 		const result = review.data;
 		if (!result) {
 			return undefined;
 		}
 		if (result.rejected) {
-			return localize('chat.planReview.rejected', "Rejected plan");
+			return localize('chat.planReview.rejected', 'Rejected plan');
 		}
 		if (result.feedback) {
-			return localize('chat.planReview.feedback', "Provided feedback");
+			return localize('chat.planReview.feedback', 'Provided feedback');
 		}
 		const action = review.actions.find(a => a.label === result.action);
 		if (action?.permissionLevel === 'autopilot') {
-			return localize('chat.planReview.autopilot', "Started implementation with Autopilot");
+			return localize('chat.planReview.autopilot', 'Started implementation with Autopilot');
 		}
-		return localize('chat.planReview.approved', "Approved plan");
+		return localize('chat.planReview.approved', 'Approved plan');
 	}
 
 	private removeCarouselFromTracking(context: IChatContentPartRenderContext, part: ChatQuestionCarouselPart): void {
@@ -6555,7 +7574,11 @@ export class ChatListItemRenderer extends Disposable implements ITreeRenderer<Ch
 		}
 	}
 
-	private renderChangesSummary(content: IChatChangesSummaryPart, context: IChatContentPartRenderContext, templateData: IChatListItemTemplate): IChatContentPart {
+	private renderChangesSummary(
+		content: IChatChangesSummaryPart,
+		context: IChatContentPartRenderContext,
+		templateData: IChatListItemTemplate
+	): IChatContentPart {
 		const part = this.instantiationService.createInstance(ChatCheckpointFileChangesSummaryContentPart, content, context, this._changesSummaryFileListPool);
 		return part;
 	}
@@ -6571,7 +7594,14 @@ export class ChatListItemRenderer extends Disposable implements ITreeRenderer<Ch
 		return this.instantiationService.createInstance(ChatTurnPillsContentPart, content, context, this._changesSummaryFileListPool, disclosureState);
 	}
 
-	private renderAttachments(variables: readonly IChatRequestVariableEntry[], sessionResource: URI, contentReferences: ReadonlyArray<IChatContentReference> | undefined, modelId: string | undefined, templateData: IChatListItemTemplate, resolvedModelId?: string) {
+	private renderAttachments(
+		variables: readonly IChatRequestVariableEntry[],
+		sessionResource: URI,
+		contentReferences: ReadonlyArray<IChatContentReference> | undefined,
+		modelId: string | undefined,
+		templateData: IChatListItemTemplate,
+		resolvedModelId?: string
+	) {
 		return this.instantiationService.createInstance(ChatAttachmentsContentPart, {
 			variables,
 			sessionResource,
@@ -6579,12 +7609,19 @@ export class ChatListItemRenderer extends Disposable implements ITreeRenderer<Ch
 			modelId,
 			resolvedModelId,
 			domNode: undefined,
-			hoverDelegate: this._requestAttachmentHoverDelegate,
+			hoverDelegate: this._requestAttachmentHoverDelegate
 		});
 	}
 
 	private renderTextEdit(context: IChatContentPartRenderContext, chatTextEdit: IChatTextEditGroup, templateData: IChatListItemTemplate): IChatContentPart {
-		const textEditPart = this.instantiationService.createInstance(ChatTextEditContentPart, chatTextEdit, context, this.rendererOptions, this._diffEditorPool, this._currentLayoutWidth.get());
+		const textEditPart = this.instantiationService.createInstance(
+			ChatTextEditContentPart,
+			chatTextEdit,
+			context,
+			this.rendererOptions,
+			this._diffEditorPool,
+			this._currentLayoutWidth.get()
+		);
 		return textEditPart;
 	}
 
@@ -6595,8 +7632,10 @@ export class ChatListItemRenderer extends Disposable implements ITreeRenderer<Ch
 			const subagentPart = this.getSubagentPart(templateData.renderedParts, content.subAgentInvocationId);
 			if (subagentPart) {
 				subagentPart.appendEditItem(() => ({ domNode: editPart.domNode, disposable: editPart }), partId, editPart, editPart);
-				const shim = this.renderNoContent((other, followingContent, element) =>
-					other.kind === 'externalEdit' && other.undoStopId === content.undoStopId && editPart.hasSameContent(other, followingContent, element));
+				const shim = this.renderNoContent(
+					(other, followingContent, element) =>
+						other.kind === 'externalEdit' && other.undoStopId === content.undoStopId && editPart.hasSameContent(other, followingContent, element)
+				);
 				this.subagentEditItems.set(shim, { subagentPart, partId });
 				return shim;
 			}
@@ -6620,7 +7659,7 @@ export class ChatListItemRenderer extends Disposable implements ITreeRenderer<Ch
 						content,
 						templateData.value,
 						editPart,
-						editPart,
+						editPart
 					);
 				}
 				return thinkingPart;
@@ -6629,14 +7668,7 @@ export class ChatListItemRenderer extends Disposable implements ITreeRenderer<Ch
 				// Thinking part takes ownership via eagerDisposable; we return
 				// a no-content shim so renderedParts does not also own editPart
 				// (that would double-dispose).
-				lastThinking.appendItem(
-					() => ({ domNode: editPart.domNode, disposable: editPart }),
-					partId,
-					content,
-					templateData.value,
-					editPart,
-					editPart,
-				);
+				lastThinking.appendItem(() => ({ domNode: editPart.domNode, disposable: editPart }), partId, content, templateData.value, editPart, editPart);
 				return this.renderNoContent(other => other.kind === content.kind, lastThinking);
 			}
 		}
@@ -6650,65 +7682,98 @@ export class ChatListItemRenderer extends Disposable implements ITreeRenderer<Ch
 		// Don't finalize thinking if the markdown has an incomplete codeblock with a
 		// vscode_codeblock_uri tag — the isEdit annotation may not have arrived yet.
 		// Only check codeblocks that contain a URI tag to avoid catching regular non-edit codeblocks.
-		const hasPendingEditCodeblock = isResponseVM(element) && !element.isComplete
-			&& hasCodeblockUriTag(markdown.content.value)
-			&& !codeblockHasClosingBackticks(markdown.content.value);
+		const hasPendingEditCodeblock =
+			isResponseVM(element) && !element.isComplete && hasCodeblockUriTag(markdown.content.value) && !codeblockHasClosingBackticks(markdown.content.value);
 		if (!markdown.codeblockUri?.subAgentInvocationId && !this.hasEditCodeblockUri(markdown) && !isBlankMarkdown && !hasPendingEditCodeblock) {
 			this.finalizeCurrentThinkingPart(context, templateData);
 		}
-		const fillInIncompleteTokens = isResponseVM(element) && (!element.isComplete || element.isCanceled || element.errorDetails?.responseIsFiltered || element.errorDetails?.responseIsIncomplete || !!element.renderData);
+		const fillInIncompleteTokens =
+			isResponseVM(element) &&
+			(!element.isComplete ||
+				element.isCanceled ||
+				element.errorDetails?.responseIsFiltered ||
+				element.errorDetails?.responseIsIncomplete ||
+				!!element.renderData);
 		const codeBlockStartIndex = context.codeBlockStartIndex;
-		const markdownPart = templateData.instantiationService.createInstance(ChatMarkdownContentPart, markdown, context, this._editorPool, fillInIncompleteTokens, codeBlockStartIndex, this.chatContentMarkdownRenderer, undefined, () => this._currentLayoutWidth.get(), {
-			codeBlockRenderOptions: this.rendererOptions.codeBlockRenderOptions,
-			renderHtmlPreviews: templateData.renderedHtmlPreviews,
-			nativeComponents: templateData.renderedNativeComponents,
-			workPresentations: templateData.renderedWorkPresentations,
-			renderInlineAttachment: isRequestVM(element) ? this.createInlineRequestAttachmentRenderer(element) : undefined,
-		});
+		const markdownPart = templateData.instantiationService.createInstance(
+			ChatMarkdownContentPart,
+			markdown,
+			context,
+			this._editorPool,
+			fillInIncompleteTokens,
+			codeBlockStartIndex,
+			this.chatContentMarkdownRenderer,
+			undefined,
+			() => this._currentLayoutWidth.get(),
+			{
+				codeBlockRenderOptions: this.rendererOptions.codeBlockRenderOptions,
+				renderHtmlPreviews: templateData.renderedHtmlPreviews,
+				nativeComponents: templateData.renderedNativeComponents,
+				workPresentations: templateData.renderedWorkPresentations,
+				renderInlineAttachment: isRequestVM(element) ? this.createInlineRequestAttachmentRenderer(element) : undefined
+			}
+		);
 		markdownPart.addDisposable(markdownPart.onDidChangeHeight(() => this.fireItemHeightChange(templateData)));
 		if (isRequestVM(element)) {
 			markdownPart.domNode.tabIndex = 0;
-			if (!element.isPendingRequestHandoff && !isNextActionPredictionSteerMessage(element.agentHostMetadata) && this.configService.getValue<string>('chat.editRequests') === 'inline' && this.rendererOptions.editable) {
+			if (
+				!element.isPendingRequestHandoff &&
+				!isNextActionPredictionSteerMessage(element.agentHostMetadata) &&
+				this.configService.getValue<string>('chat.editRequests') === 'inline' &&
+				this.rendererOptions.editable
+			) {
 				markdownPart.domNode.classList.add('clickable');
-				markdownPart.addDisposable(dom.addDisposableListener(markdownPart.domNode, dom.EventType.CLICK, (e: MouseEvent) => {
-					if (this.viewModel?.editing?.id === element.id) {
-						return;
-					}
-
-					if (isAnchorTarget(e.target)) {
-						return;
-					}
-					const clickedElement = e.target as HTMLElement;
-
-					// Don't handle if there's a text selection in the window
-					const selection = dom.getWindow(templateData.rowContainer).getSelection();
-					if (selection && !selection.isCollapsed && selection.toString().length > 0) {
-						return;
-					}
-
-					// Don't handle if there's a selection in code block
-					const monacoEditor = dom.findParentWithClass(clickedElement, 'monaco-editor');
-					if (monacoEditor) {
-						const editorPart = Array.from(this.editorsInUse()).find(editor =>
-							editor.element.contains(monacoEditor));
-
-						if (editorPart?.editor.getSelection()?.isEmpty() === false) {
+				markdownPart.addDisposable(
+					dom.addDisposableListener(markdownPart.domNode, dom.EventType.CLICK, (e: MouseEvent) => {
+						if (this.viewModel?.editing?.id === element.id) {
 							return;
 						}
-					}
 
-					e.preventDefault();
-					e.stopPropagation();
-					this._onDidClickRequest.fire(templateData);
-				}));
-				markdownPart.addDisposable(this.hoverService.setupManagedHover(getDefaultHoverDelegate('element'), markdownPart.domNode, localize('requestMarkdownPartTitle', "Click to Edit"), { trapFocus: true }));
+						if (isAnchorTarget(e.target)) {
+							return;
+						}
+						const clickedElement = e.target as HTMLElement;
+
+						// Don't handle if there's a text selection in the window
+						const selection = dom.getWindow(templateData.rowContainer).getSelection();
+						if (selection && !selection.isCollapsed && selection.toString().length > 0) {
+							return;
+						}
+
+						// Don't handle if there's a selection in code block
+						const monacoEditor = dom.findParentWithClass(clickedElement, 'monaco-editor');
+						if (monacoEditor) {
+							const editorPart = Array.from(this.editorsInUse()).find(editor => editor.element.contains(monacoEditor));
+
+							if (editorPart?.editor.getSelection()?.isEmpty() === false) {
+								return;
+							}
+						}
+
+						e.preventDefault();
+						e.stopPropagation();
+						this._onDidClickRequest.fire(templateData);
+					})
+				);
+				markdownPart.addDisposable(
+					this.hoverService.setupManagedHover(
+						getDefaultHoverDelegate('element'),
+						markdownPart.domNode,
+						localize('requestMarkdownPartTitle', 'Click to Edit'),
+						{ trapFocus: true }
+					)
+				);
 			}
-			markdownPart.addDisposable(dom.addDisposableListener(markdownPart.domNode, dom.EventType.FOCUS, () => {
-				this.hoverVisible(templateData.requestHover);
-			}));
-			markdownPart.addDisposable(dom.addDisposableListener(markdownPart.domNode, dom.EventType.BLUR, () => {
-				this.hoverHidden(templateData.requestHover);
-			}));
+			markdownPart.addDisposable(
+				dom.addDisposableListener(markdownPart.domNode, dom.EventType.FOCUS, () => {
+					this.hoverVisible(templateData.requestHover);
+				})
+			);
+			markdownPart.addDisposable(
+				dom.addDisposableListener(markdownPart.domNode, dom.EventType.BLUR, () => {
+					this.hoverHidden(templateData.requestHover);
+				})
+			);
 		}
 
 		if (!dom.findParentWithClass(templateData.rowContainer, 'monaco-tree-sticky-row')) {
@@ -6725,13 +7790,15 @@ export class ChatListItemRenderer extends Disposable implements ITreeRenderer<Ch
 						() => ({ domNode: markdownPart.domNode, disposable: markdownPart }),
 						markdownPart.codeblocksPartId,
 						markdownPart,
-						markdownPart,
+						markdownPart
 					);
-					const shim = this.renderNoContent(other =>
-						other.kind === 'markdownContent'
-						&& other.content.value === markdown.content.value
-						&& (other.codeblockUri?.subAgentInvocationId ?? extractSubAgentInvocationIdFromText(other.content.value)) === subAgentInvocationId
-						&& other.codeblockUri === markdown.codeblockUri);
+					const shim = this.renderNoContent(
+						other =>
+							other.kind === 'markdownContent' &&
+							other.content.value === markdown.content.value &&
+							(other.codeblockUri?.subAgentInvocationId ?? extractSubAgentInvocationIdFromText(other.content.value)) === subAgentInvocationId &&
+							other.codeblockUri === markdown.codeblockUri
+					);
 					this.subagentEditItems.set(shim, { subagentPart, partId: markdownPart.codeblocksPartId });
 					return shim;
 				}
@@ -6745,9 +7812,13 @@ export class ChatListItemRenderer extends Disposable implements ITreeRenderer<Ch
 				// create thinking part if it doesn't exist yet
 				const { part: lastThinking, separatedFromReasoning } = this.getLastThinkingPartForGroupedItem(context, templateData);
 				if (!lastThinking && shouldCreateGroupedThinkingPart(collapsedToolsMode, separatedFromReasoning)) {
-					const thinkingPart = this.renderThinkingPart({
-						kind: 'thinking',
-					}, context, templateData);
+					const thinkingPart = this.renderThinkingPart(
+						{
+							kind: 'thinking'
+						},
+						context,
+						templateData
+					);
 
 					if (thinkingPart instanceof ChatThinkingContentPart) {
 						// Factory wrapping already-created markdown part
@@ -6757,7 +7828,7 @@ export class ChatListItemRenderer extends Disposable implements ITreeRenderer<Ch
 							markdown,
 							templateData.value,
 							markdownPart,
-							markdownPart,
+							markdownPart
 						);
 					}
 
@@ -6799,8 +7870,18 @@ export class ChatListItemRenderer extends Disposable implements ITreeRenderer<Ch
 		const toolChain = !!context.suppressProgressShimmer && !context.isConversation && context.content[context.contentIndex]?.kind !== 'thinking';
 		const thinkingContext = toolChain ? { ...context, isToolChain: true } : context;
 		const lastThinkingPart = this.getLastThinkingPart(templateData.renderedParts, context.contentIndex);
-		if (lastThinkingPart && !context.isConversation && (context.suppressProgressShimmer ? lastThinkingPart.isToolChain !== toolChain
-			: lastThinkingPart.hasGroupedItems() && shouldStartNewCollapsedThinkingGroup(getEffectiveThinkingDisplayMode(this.configService, this.contextKeyService, context.readOnly), 'items', 'reasoning'))) {
+		if (
+			lastThinkingPart &&
+			!context.isConversation &&
+			(context.suppressProgressShimmer
+				? lastThinkingPart.isToolChain !== toolChain
+				: lastThinkingPart.hasGroupedItems() &&
+					shouldStartNewCollapsedThinkingGroup(
+						getEffectiveThinkingDisplayMode(this.configService, this.contextKeyService, context.readOnly),
+						'items',
+						'reasoning'
+					))
+		) {
 			this.finalizeCurrentThinkingPart(context, templateData);
 		}
 
@@ -6812,7 +7893,9 @@ export class ChatListItemRenderer extends Disposable implements ITreeRenderer<Ch
 				return this.renderNoContent(other => content.kind === other.kind, lastThinking);
 			}
 			// A conversation section keeps collecting reasoning between response text.
-			let lastPart: IChatContentPart | undefined = context.isConversation ? this.getLastThinkingPart(templateData.renderedParts, context.contentIndex) : undefined;
+			let lastPart: IChatContentPart | undefined = context.isConversation
+				? this.getLastThinkingPart(templateData.renderedParts, context.contentIndex)
+				: undefined;
 			for (const item of content.value) {
 				if (item) {
 					const itemContent = { ...content, value: item };
@@ -6820,7 +7903,13 @@ export class ChatListItemRenderer extends Disposable implements ITreeRenderer<Ch
 					if (lastThinkingPart) {
 						lastThinkingPart.setupThinkingContainer(itemContent, content);
 					} else {
-						const itemPart = templateData.instantiationService.createInstance(ChatThinkingContentPart, itemContent, thinkingContext, this.chatContentMarkdownRenderer, streamingCompleted);
+						const itemPart = templateData.instantiationService.createInstance(
+							ChatThinkingContentPart,
+							itemContent,
+							thinkingContext,
+							this.chatContentMarkdownRenderer,
+							streamingCompleted
+						);
 						itemPart.setThinkingPartSource(itemContent, content);
 						lastPart = itemPart;
 					}
@@ -6834,10 +7923,15 @@ export class ChatListItemRenderer extends Disposable implements ITreeRenderer<Ch
 				lastActiveThinking.setupThinkingContainer(content);
 				return lastActiveThinking;
 			} else {
-				const part = templateData.instantiationService.createInstance(ChatThinkingContentPart, content, thinkingContext, this.chatContentMarkdownRenderer, streamingCompleted);
+				const part = templateData.instantiationService.createInstance(
+					ChatThinkingContentPart,
+					content,
+					thinkingContext,
+					this.chatContentMarkdownRenderer,
+					streamingCompleted
+				);
 				return part;
 			}
-
 		}
 	}
 
@@ -6849,8 +7943,10 @@ export class ChatListItemRenderer extends Disposable implements ITreeRenderer<Ch
 			// Relocate before the list detaches the row and drops keyboard focus.
 			this.moveWorkingProgress(this.stickyProgressContainer);
 		}
-		templateData.scheduledRequestHadFocus = !details?.onScroll && isScheduledRequestVM(node.element)
-			&& (templateData.scheduledRequestHadFocus || dom.isAncestorOfActiveElement(templateData.rowContainer));
+		templateData.scheduledRequestHadFocus =
+			!details?.onScroll &&
+			isScheduledRequestVM(node.element) &&
+			(templateData.scheduledRequestHadFocus || dom.isAncestorOfActiveElement(templateData.rowContainer));
 		templateData.elementDisposables.clear();
 		templateData.scheduledRequestDisposables.clear();
 		templateData.scheduledRequestAnchor = undefined;
@@ -6898,7 +7994,11 @@ export class ChatListItemRenderer extends Disposable implements ITreeRenderer<Ch
 		templateData.responseTokenStatsHover.clear();
 	}
 
-	private renderMcpServersInteractionRequired(content: IChatMcpServersStarting | IChatMcpServersStartingSerialized, context: IChatContentPartRenderContext, templateData: IChatListItemTemplate): IChatContentPart {
+	private renderMcpServersInteractionRequired(
+		content: IChatMcpServersStarting | IChatMcpServersStartingSerialized,
+		context: IChatContentPartRenderContext,
+		templateData: IChatListItemTemplate
+	): IChatContentPart {
 		return this.instantiationService.createInstance(ChatMcpServersInteractionContentPart, content, context);
 	}
 
@@ -6920,13 +8020,10 @@ export class ChatListItemRenderer extends Disposable implements ITreeRenderer<Ch
 	private hoverHidden(requestHover: HTMLElement) {
 		requestHover.style.opacity = '0';
 	}
-
 }
 
 export class ChatListDelegate extends CachedListVirtualDelegate<ChatTreeItem> {
-	constructor(
-		private readonly defaultElementHeight: number,
-	) {
+	constructor(private readonly defaultElementHeight: number) {
 		super();
 	}
 
@@ -6976,8 +8073,7 @@ function isSubagentToolInvocation(invocation: IChatToolInvocation | IChatToolInv
 }
 
 function isActiveSubagentToolInvocation(invocation: IChatToolInvocation | IChatToolInvocationSerialized): boolean {
-	return invocation.toolSpecificData?.kind === 'subagent'
-		&& (invocation.toolSpecificData.isActive ?? !IChatToolInvocation.isComplete(invocation));
+	return invocation.toolSpecificData?.kind === 'subagent' && (invocation.toolSpecificData.isActive ?? !IChatToolInvocation.isComplete(invocation));
 }
 
 export function getWorkingProgressRelevantParts(parts: readonly IChatRendererContent[]): IChatRendererContent[] {
@@ -6993,8 +8089,13 @@ export function getWorkingProgressRelevantParts(parts: readonly IChatRendererCon
 }
 
 export function endsWithActiveSubagentContent(parts: readonly IChatRendererContent[]): boolean {
-	const lastPart = findLastMeaningfulPart(parts.filter(part => !isNestedSubagentContent(part)
-		&& !((part.kind === 'toolInvocation' || part.kind === 'toolInvocationSerialized') && IChatToolInvocation.isEffectivelyHidden(part))));
+	const lastPart = findLastMeaningfulPart(
+		parts.filter(
+			part =>
+				!isNestedSubagentContent(part) &&
+				!((part.kind === 'toolInvocation' || part.kind === 'toolInvocationSerialized') && IChatToolInvocation.isEffectivelyHidden(part))
+		)
+	);
 	if (!lastPart || (lastPart.kind !== 'toolInvocation' && lastPart.kind !== 'toolInvocationSerialized')) {
 		return false;
 	}
@@ -7019,21 +8120,29 @@ export function endsWithCompletedQuestionInteraction(parts: readonly IChatRender
 	if (lastPart.kind === 'questionCarousel') {
 		return !!lastPart.isUsed;
 	}
-	return (lastPart.kind === 'toolInvocation' || lastPart.kind === 'toolInvocationSerialized')
-		&& isAskQuestionsToolInvocation(lastPart)
-		&& IChatToolInvocation.isComplete(lastPart);
+	return (
+		(lastPart.kind === 'toolInvocation' || lastPart.kind === 'toolInvocationSerialized') &&
+		isAskQuestionsToolInvocation(lastPart) &&
+		IChatToolInvocation.isComplete(lastPart)
+	);
 }
 
 export type PersistentProgressState = 'active' | 'question' | 'confirmation' | 'planReview' | 'imageGeneration';
 
 /** Tool states that block the response on the user rather than on the model. */
 export function isBlockingToolState(state: IChatToolInvocation.StateKind): boolean {
-	return state === IChatToolInvocation.StateKind.WaitingForConfirmation
-		|| state === IChatToolInvocation.StateKind.WaitingForPostApproval
-		|| state === IChatToolInvocation.StateKind.WaitingForAuthentication;
+	return (
+		state === IChatToolInvocation.StateKind.WaitingForConfirmation ||
+		state === IChatToolInvocation.StateKind.WaitingForPostApproval ||
+		state === IChatToolInvocation.StateKind.WaitingForAuthentication
+	);
 }
 
-export function getPersistentProgressState(parts: readonly IChatRendererContent[], pendingConfirmationCount: number, hasActiveConfirmationCarousel: boolean): PersistentProgressState {
+export function getPersistentProgressState(
+	parts: readonly IChatRendererContent[],
+	pendingConfirmationCount: number,
+	hasActiveConfirmationCarousel: boolean
+): PersistentProgressState {
 	if (parts.some(part => part.kind === 'planReview' && !part.isUsed)) {
 		return 'planReview';
 	}
@@ -7045,18 +8154,22 @@ export function getPersistentProgressState(parts: readonly IChatRendererContent[
 				return 'question';
 			}
 			answeredQuestionAfter = true;
-		} else if ((part.kind === 'toolInvocation' || part.kind === 'toolInvocationSerialized')
-			&& isAskQuestionsToolInvocation(part)
-			&& !IChatToolInvocation.isComplete(part)
-			&& !IChatToolInvocation.isStreaming(part)
-			&& !answeredQuestionAfter) {
+		} else if (
+			(part.kind === 'toolInvocation' || part.kind === 'toolInvocationSerialized') &&
+			isAskQuestionsToolInvocation(part) &&
+			!IChatToolInvocation.isComplete(part) &&
+			!IChatToolInvocation.isStreaming(part) &&
+			!answeredQuestionAfter
+		) {
 			return 'question';
 		}
 	}
-	if (pendingConfirmationCount > 0
-		|| hasActiveConfirmationCarousel
-		|| parts.some(part => part.kind === 'elicitation2' && part.state.get() === ElicitationState.Pending)
-		|| parts.some(part => part.kind === 'confirmation' && !part.isUsed)) {
+	if (
+		pendingConfirmationCount > 0 ||
+		hasActiveConfirmationCarousel ||
+		parts.some(part => part.kind === 'elicitation2' && part.state.get() === ElicitationState.Pending) ||
+		parts.some(part => part.kind === 'confirmation' && !part.isUsed)
+	) {
 		return 'confirmation';
 	}
 	if (getWorkingProgressRelevantParts(parts).some(part => part.kind === 'toolInvocation' && isImageGenerationToolInProgress(part))) {
@@ -7104,7 +8217,7 @@ export function getPersistentBackgroundActivity(parts: readonly IChatRendererCon
 	}
 	return {
 		activeSubagentCount: activeSubagents.size,
-		activeBackgroundTerminalCount: activeBackgroundTerminals.size,
+		activeBackgroundTerminalCount: activeBackgroundTerminals.size
 	};
 }
 
@@ -7151,11 +8264,11 @@ export function getPersistentActivityLabel(
 	parts: readonly IChatRendererContent[],
 	inheritedActivity: IPersistentBackgroundActivity = { activeSubagentCount: 0, activeBackgroundTerminalCount: 0 },
 	currentActivity = getPersistentBackgroundActivity(parts),
-	backgroundShellCount?: number,
+	backgroundShellCount?: number
 ): IMarkdownString | undefined {
 	const activityLabel = formatPersistentBackgroundActivityLabel({
 		activeSubagentCount: inheritedActivity.activeSubagentCount + currentActivity.activeSubagentCount,
-		activeBackgroundTerminalCount: backgroundShellCount ?? inheritedActivity.activeBackgroundTerminalCount + currentActivity.activeBackgroundTerminalCount,
+		activeBackgroundTerminalCount: backgroundShellCount ?? inheritedActivity.activeBackgroundTerminalCount + currentActivity.activeBackgroundTerminalCount
 	});
 	if (activityLabel) {
 		return new MarkdownString().appendText(activityLabel);
@@ -7164,39 +8277,44 @@ export function getPersistentActivityLabel(
 	if (!lastPart) {
 		return undefined;
 	}
-	const pendingTool = (lastPart.kind === 'toolInvocation' || lastPart.kind === 'toolInvocationSerialized') && !IChatToolInvocation.isComplete(lastPart) ? lastPart : undefined;
+	const pendingTool =
+		(lastPart.kind === 'toolInvocation' || lastPart.kind === 'toolInvocationSerialized') && !IChatToolInvocation.isComplete(lastPart)
+			? lastPart
+			: undefined;
 	if (pendingTool && isReadTerminalToolInvocation(pendingTool)) {
-		return new MarkdownString().appendText(localize('persistentProgress.waitingForTerminal', "Waiting for terminal output"));
+		return new MarkdownString().appendText(localize('persistentProgress.waitingForTerminal', 'Waiting for terminal output'));
 	}
 	if (pendingTool && isReadAgentToolInvocation(pendingTool)) {
-		return new MarkdownString().appendText(localize('persistentProgress.waitingForSubagent', "Waiting for 1 subagent"));
+		return new MarkdownString().appendText(localize('persistentProgress.waitingForSubagent', 'Waiting for 1 subagent'));
 	}
 	return undefined;
 }
 
 function formatPersistentBackgroundActivityLabel(activity: IPersistentBackgroundActivity): string | undefined {
-	const subagentDescription = activity.activeSubagentCount === 1
-		? localize('persistentProgress.oneSubagent', "1 subagent")
-		: activity.activeSubagentCount > 1
-			? localize('persistentProgress.subagents', "{0} subagents", activity.activeSubagentCount)
-			: undefined;
-	const backgroundCommandDescription = activity.activeBackgroundTerminalCount === 1
-		? localize('persistentProgress.oneBackgroundCommand', "1 background command")
-		: activity.activeBackgroundTerminalCount > 1
-			? localize('persistentProgress.backgroundCommands', "{0} background commands", activity.activeBackgroundTerminalCount)
-			: undefined;
+	const subagentDescription =
+		activity.activeSubagentCount === 1
+			? localize('persistentProgress.oneSubagent', '1 subagent')
+			: activity.activeSubagentCount > 1
+				? localize('persistentProgress.subagents', '{0} subagents', activity.activeSubagentCount)
+				: undefined;
+	const backgroundCommandDescription =
+		activity.activeBackgroundTerminalCount === 1
+			? localize('persistentProgress.oneBackgroundCommand', '1 background command')
+			: activity.activeBackgroundTerminalCount > 1
+				? localize('persistentProgress.backgroundCommands', '{0} background commands', activity.activeBackgroundTerminalCount)
+				: undefined;
 	if (subagentDescription && backgroundCommandDescription) {
-		return localize('persistentProgress.runningBackgroundWork', "{0} and {1} running", subagentDescription, backgroundCommandDescription);
+		return localize('persistentProgress.runningBackgroundWork', '{0} and {1} running', subagentDescription, backgroundCommandDescription);
 	}
 	if (subagentDescription) {
 		return activity.activeSubagentCount === 1
-			? localize('persistentProgress.oneSubagentRunning', "1 subagent running")
-			: localize('persistentProgress.subagentsRunning', "{0} subagents running", activity.activeSubagentCount);
+			? localize('persistentProgress.oneSubagentRunning', '1 subagent running')
+			: localize('persistentProgress.subagentsRunning', '{0} subagents running', activity.activeSubagentCount);
 	}
 	if (backgroundCommandDescription) {
 		return activity.activeBackgroundTerminalCount === 1
-			? localize('persistentProgress.oneBackgroundCommandRunning', "1 background command running")
-			: localize('persistentProgress.backgroundCommandsRunning', "{0} background commands running", activity.activeBackgroundTerminalCount);
+			? localize('persistentProgress.oneBackgroundCommandRunning', '1 background command running')
+			: localize('persistentProgress.backgroundCommandsRunning', '{0} background commands running', activity.activeBackgroundTerminalCount);
 	}
 	return undefined;
 }

@@ -8,11 +8,10 @@ import { URI } from '../../common/uri.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from './utils.js';
 
 suite('Marshalling', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('RegExp', () => {
-		const value = /foo/img;
+		const value = /foo/gim;
 		const raw = stringify(value);
 		const clone = <RegExp>parse(raw);
 

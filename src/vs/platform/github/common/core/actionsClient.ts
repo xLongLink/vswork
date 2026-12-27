@@ -8,12 +8,22 @@ import { ApiPaginationOptions, ApiRequestOptions } from '../client/request.js';
 import { numberSegment, repositoryPath, withQuery } from '../client/routing.js';
 import { parse } from '../client/schema.js';
 import { PageOptions, RepositoryRef } from '../client/types.js';
-import { GetWorkflowRunOptions, IActionsClient, ListWorkflowJobsOptions, ListWorkflowRunsOptions, RerunOptions, WorkflowJob, WorkflowJobsPage, WorkflowRun, WorkflowRunsPage } from './actions.js';
+import {
+	GetWorkflowRunOptions,
+	IActionsClient,
+	ListWorkflowJobsOptions,
+	ListWorkflowRunsOptions,
+	RerunOptions,
+	WorkflowJob,
+	WorkflowJobsPage,
+	WorkflowRun,
+	WorkflowRunsPage
+} from './actions.js';
 import { DownloadRedirect } from './core.js';
 import { CoreClient, parseCheckConclusion, parseCheckStatus } from './coreClient.js';
 
 export class ActionsClient implements IActionsClient {
-	constructor(private readonly _client: CoreClient) { }
+	constructor(private readonly _client: CoreClient) {}
 
 	async listRuns(repository: RepositoryRef, cancellationToken: CancellationToken, options?: ListWorkflowRunsOptions): Promise<WorkflowRunsPage> {
 		const { query, ...requestOptions } = options ?? {};
@@ -37,17 +47,26 @@ export class ActionsClient implements IActionsClient {
 
 	async getRun(repository: RepositoryRef, runId: number, cancellationToken: CancellationToken, options?: GetWorkflowRunOptions): Promise<WorkflowRun> {
 		const { attempt, ...requestOptions } = options ?? {};
-		return this._client.request({
-			domain: 'actions',
-			method: 'GET',
-			path: attempt === undefined ? runPath(repository, runId) : `${runPath(repository, runId)}/attempts/${numberSegment(attempt)}`,
-			authentication: 'optional',
-			expectedStatus: 200,
-			options: requestOptions
-		}, cancellationToken, parseRun);
+		return this._client.request(
+			{
+				domain: 'actions',
+				method: 'GET',
+				path: attempt === undefined ? runPath(repository, runId) : `${runPath(repository, runId)}/attempts/${numberSegment(attempt)}`,
+				authentication: 'optional',
+				expectedStatus: 200,
+				options: requestOptions
+			},
+			cancellationToken,
+			parseRun
+		);
 	}
 
-	async listJobs(repository: RepositoryRef, runId: number, cancellationToken: CancellationToken, options?: ListWorkflowJobsOptions): Promise<WorkflowJobsPage> {
+	async listJobs(
+		repository: RepositoryRef,
+		runId: number,
+		cancellationToken: CancellationToken,
+		options?: ListWorkflowJobsOptions
+	): Promise<WorkflowJobsPage> {
 		const { query, ...requestOptions } = options ?? {};
 		return this._client.requestPages(
 			{
@@ -67,7 +86,13 @@ export class ActionsClient implements IActionsClient {
 		);
 	}
 
-	async listJobsForAttempt(repository: RepositoryRef, runId: number, attempt: number, cancellationToken: CancellationToken, options?: ApiPaginationOptions<PageOptions>): Promise<WorkflowJobsPage> {
+	async listJobsForAttempt(
+		repository: RepositoryRef,
+		runId: number,
+		attempt: number,
+		cancellationToken: CancellationToken,
+		options?: ApiPaginationOptions<PageOptions>
+	): Promise<WorkflowJobsPage> {
 		const { query, ...requestOptions } = options ?? {};
 		return this._client.requestPages(
 			{
@@ -88,98 +113,132 @@ export class ActionsClient implements IActionsClient {
 	}
 
 	async getJob(repository: RepositoryRef, jobId: number, cancellationToken: CancellationToken, options?: ApiRequestOptions): Promise<WorkflowJob> {
-		return this._client.request({
-			domain: 'actions',
-			method: 'GET',
-			path: `${repositoryPath(repository)}/actions/jobs/${numberSegment(jobId)}`,
-			authentication: 'optional',
-			expectedStatus: 200,
-			options
-		}, cancellationToken, parseJob);
+		return this._client.request(
+			{
+				domain: 'actions',
+				method: 'GET',
+				path: `${repositoryPath(repository)}/actions/jobs/${numberSegment(jobId)}`,
+				authentication: 'optional',
+				expectedStatus: 200,
+				options
+			},
+			cancellationToken,
+			parseJob
+		);
 	}
 
 	/** Unsupported by browser Fetch, which hides the status and headers of manual redirects. */
-	async getJobLogRedirect(repository: RepositoryRef, jobId: number, cancellationToken: CancellationToken, options?: ApiRequestOptions): Promise<DownloadRedirect> {
-		const url = await this._client.request({
-			domain: 'actions',
-			method: 'GET',
-			path: `${repositoryPath(repository)}/actions/jobs/${numberSegment(jobId)}/logs`,
-			authentication: 'required',
-			expectedStatus: 302,
-			redirect: 'manual',
-			responseBody: 'text',
-			options
-		}, cancellationToken, parse.nonEmptyString);
+	async getJobLogRedirect(
+		repository: RepositoryRef,
+		jobId: number,
+		cancellationToken: CancellationToken,
+		options?: ApiRequestOptions
+	): Promise<DownloadRedirect> {
+		const url = await this._client.request(
+			{
+				domain: 'actions',
+				method: 'GET',
+				path: `${repositoryPath(repository)}/actions/jobs/${numberSegment(jobId)}/logs`,
+				authentication: 'required',
+				expectedStatus: 302,
+				redirect: 'manual',
+				responseBody: 'text',
+				options
+			},
+			cancellationToken,
+			parse.nonEmptyString
+		);
 		return { url };
 	}
 
 	/** Unsupported by browser Fetch, which hides the status and headers of manual redirects. */
-	async getRunLogRedirect(repository: RepositoryRef, runId: number, cancellationToken: CancellationToken, options?: ApiRequestOptions): Promise<DownloadRedirect> {
-		const url = await this._client.request({
-			domain: 'actions',
-			method: 'GET',
-			path: `${runPath(repository, runId)}/logs`,
-			authentication: 'required',
-			expectedStatus: 302,
-			redirect: 'manual',
-			responseBody: 'text',
-			options
-		}, cancellationToken, parse.nonEmptyString);
+	async getRunLogRedirect(
+		repository: RepositoryRef,
+		runId: number,
+		cancellationToken: CancellationToken,
+		options?: ApiRequestOptions
+	): Promise<DownloadRedirect> {
+		const url = await this._client.request(
+			{
+				domain: 'actions',
+				method: 'GET',
+				path: `${runPath(repository, runId)}/logs`,
+				authentication: 'required',
+				expectedStatus: 302,
+				redirect: 'manual',
+				responseBody: 'text',
+				options
+			},
+			cancellationToken,
+			parse.nonEmptyString
+		);
 		return { url };
 	}
 
 	async rerun(repository: RepositoryRef, runId: number, cancellationToken: CancellationToken, options?: RerunOptions): Promise<void> {
 		const { enableDebugLogging, ...requestOptions } = options ?? {};
-		return this._client.request({
-			domain: 'actions',
-			method: 'POST',
-			path: `${runPath(repository, runId)}/rerun`,
-			body: { enable_debug_logging: enableDebugLogging },
-			authentication: 'required',
-			expectedStatus: 201,
-			responseBody: 'none',
-			options: requestOptions
-		}, cancellationToken);
+		return this._client.request(
+			{
+				domain: 'actions',
+				method: 'POST',
+				path: `${runPath(repository, runId)}/rerun`,
+				body: { enable_debug_logging: enableDebugLogging },
+				authentication: 'required',
+				expectedStatus: 201,
+				responseBody: 'none',
+				options: requestOptions
+			},
+			cancellationToken
+		);
 	}
 
 	async rerunFailedJobs(repository: RepositoryRef, runId: number, cancellationToken: CancellationToken, options?: RerunOptions): Promise<void> {
 		const { enableDebugLogging, ...requestOptions } = options ?? {};
-		return this._client.request({
-			domain: 'actions',
-			method: 'POST',
-			path: `${runPath(repository, runId)}/rerun-failed-jobs`,
-			body: { enable_debug_logging: enableDebugLogging },
-			authentication: 'required',
-			expectedStatus: 201,
-			responseBody: 'none',
-			options: requestOptions
-		}, cancellationToken);
+		return this._client.request(
+			{
+				domain: 'actions',
+				method: 'POST',
+				path: `${runPath(repository, runId)}/rerun-failed-jobs`,
+				body: { enable_debug_logging: enableDebugLogging },
+				authentication: 'required',
+				expectedStatus: 201,
+				responseBody: 'none',
+				options: requestOptions
+			},
+			cancellationToken
+		);
 	}
 
 	async rerunJob(repository: RepositoryRef, jobId: number, cancellationToken: CancellationToken, options?: RerunOptions): Promise<void> {
 		const { enableDebugLogging, ...requestOptions } = options ?? {};
-		return this._client.request({
-			domain: 'actions',
-			method: 'POST',
-			path: `${repositoryPath(repository)}/actions/jobs/${numberSegment(jobId)}/rerun`,
-			body: { enable_debug_logging: enableDebugLogging },
-			authentication: 'required',
-			expectedStatus: 201,
-			responseBody: 'none',
-			options: requestOptions
-		}, cancellationToken);
+		return this._client.request(
+			{
+				domain: 'actions',
+				method: 'POST',
+				path: `${repositoryPath(repository)}/actions/jobs/${numberSegment(jobId)}/rerun`,
+				body: { enable_debug_logging: enableDebugLogging },
+				authentication: 'required',
+				expectedStatus: 201,
+				responseBody: 'none',
+				options: requestOptions
+			},
+			cancellationToken
+		);
 	}
 
 	async cancel(repository: RepositoryRef, runId: number, cancellationToken: CancellationToken, options?: ApiRequestOptions): Promise<void> {
-		return this._client.request({
-			domain: 'actions',
-			method: 'POST',
-			path: `${runPath(repository, runId)}/cancel`,
-			authentication: 'required',
-			expectedStatus: 202,
-			responseBody: 'none',
-			options
-		}, cancellationToken);
+		return this._client.request(
+			{
+				domain: 'actions',
+				method: 'POST',
+				path: `${runPath(repository, runId)}/cancel`,
+				authentication: 'required',
+				expectedStatus: 202,
+				responseBody: 'none',
+				options
+			},
+			cancellationToken
+		);
 	}
 }
 
@@ -203,13 +262,17 @@ const parseRun = parse.object<WorkflowRun>({
 	conclusion: parse.nullable(parse.string),
 	html_url: parse.nonEmptyString,
 	check_suite_id: parse.optional(parse.integer),
-	pull_requests: parse.nullable(parse.arrayOf(parse.object({
-		number: parse.integer,
-		head: parse.object({ sha: parse.nonEmptyString }),
-		base: parse.object({ sha: parse.nonEmptyString }),
-	}))),
+	pull_requests: parse.nullable(
+		parse.arrayOf(
+			parse.object({
+				number: parse.integer,
+				head: parse.object({ sha: parse.nonEmptyString }),
+				base: parse.object({ sha: parse.nonEmptyString })
+			})
+		)
+	),
 	created_at: parse.dateTime,
-	updated_at: parse.dateTime,
+	updated_at: parse.dateTime
 });
 
 const parseRuns = parse.object<WorkflowRunsPage>({
@@ -231,14 +294,18 @@ const parseJob = parse.object<WorkflowJob>({
 	started_at: parse.nullable(parse.dateTime),
 	completed_at: parse.nullable(parse.dateTime),
 	labels: parse.optional(parse.strings),
-	steps: parse.optional(parse.arrayOf(parse.object({
-		name: parse.string,
-		number: parse.integer,
-		status: parseCheckStatus,
-		conclusion: parse.nullable(parse.string),
-		started_at: parse.optional(parse.nullable(parse.dateTime)),
-		completed_at: parse.optional(parse.nullable(parse.dateTime)),
-	}))),
+	steps: parse.optional(
+		parse.arrayOf(
+			parse.object({
+				name: parse.string,
+				number: parse.integer,
+				status: parseCheckStatus,
+				conclusion: parse.nullable(parse.string),
+				started_at: parse.optional(parse.nullable(parse.dateTime)),
+				completed_at: parse.optional(parse.nullable(parse.dateTime))
+			})
+		)
+	)
 });
 
 const parseJobs = parse.object<WorkflowJobsPage>({

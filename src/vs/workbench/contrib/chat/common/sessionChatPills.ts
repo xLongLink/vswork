@@ -22,7 +22,7 @@ export const enum SessionChatPillKind {
 	Issues = 'issues',
 	Browsers = 'browsers',
 	Subagents = 'subagents',
-	BackgroundShells = 'backgroundShells',
+	BackgroundShells = 'backgroundShells'
 }
 
 /** All pill kinds, in the order they are offered in the visibility menu. */
@@ -36,21 +36,31 @@ export const SESSION_CHAT_PILL_KINDS: readonly SessionChatPillKind[] = [
 	SessionChatPillKind.Canvases,
 	SessionChatPillKind.Browsers,
 	SessionChatPillKind.Subagents,
-	SessionChatPillKind.BackgroundShells,
+	SessionChatPillKind.BackgroundShells
 ];
 
 export function getSessionChatPillLabel(kind: SessionChatPillKind): string {
 	switch (kind) {
-		case SessionChatPillKind.Changes: return localize('sessionChatPills.changes', "Changes");
-		case SessionChatPillKind.Artifacts: return localize('sessionChatPills.artifacts', "Artifacts");
-		case SessionChatPillKind.References: return localize('sessionChatPills.references', "References");
-		case SessionChatPillKind.Customizations: return localize('sessionChatPills.customizations', "Customizations");
-		case SessionChatPillKind.Canvases: return localize('sessionChatPills.canvases', "Canvases");
-		case SessionChatPillKind.PullRequests: return localize('sessionChatPills.pullRequests', "Pull Requests");
-		case SessionChatPillKind.Issues: return localize('sessionChatPills.issues', "Issues");
-		case SessionChatPillKind.Browsers: return localize('sessionChatPills.browsers', "Browsers");
-		case SessionChatPillKind.Subagents: return localize('sessionChatPills.subagents', "Subagents");
-		case SessionChatPillKind.BackgroundShells: return localize('sessionChatPills.backgroundShells', "Background Shells");
+		case SessionChatPillKind.Changes:
+			return localize('sessionChatPills.changes', 'Changes');
+		case SessionChatPillKind.Artifacts:
+			return localize('sessionChatPills.artifacts', 'Artifacts');
+		case SessionChatPillKind.References:
+			return localize('sessionChatPills.references', 'References');
+		case SessionChatPillKind.Customizations:
+			return localize('sessionChatPills.customizations', 'Customizations');
+		case SessionChatPillKind.Canvases:
+			return localize('sessionChatPills.canvases', 'Canvases');
+		case SessionChatPillKind.PullRequests:
+			return localize('sessionChatPills.pullRequests', 'Pull Requests');
+		case SessionChatPillKind.Issues:
+			return localize('sessionChatPills.issues', 'Issues');
+		case SessionChatPillKind.Browsers:
+			return localize('sessionChatPills.browsers', 'Browsers');
+		case SessionChatPillKind.Subagents:
+			return localize('sessionChatPills.subagents', 'Subagents');
+		case SessionChatPillKind.BackgroundShells:
+			return localize('sessionChatPills.backgroundShells', 'Background Shells');
 	}
 }
 
@@ -90,7 +100,7 @@ export function getSessionChatPillMenu(
 	kindsWithData: ReadonlySet<SessionChatPillKind>,
 	hiddenKinds: ReadonlySet<SessionChatPillKind>,
 	targetKind?: SessionChatPillKind,
-	offeredKinds: readonly SessionChatPillKind[] = SESSION_CHAT_PILL_KINDS,
+	offeredKinds: readonly SessionChatPillKind[] = SESSION_CHAT_PILL_KINDS
 ): ISessionChatPillMenu {
 	const offered = new Set(offeredKinds);
 	const withData: ISessionChatPillMenuEntry[] = [];
@@ -102,13 +112,14 @@ export function getSessionChatPillMenu(
 		(kindsWithData.has(kind) ? withData : withoutData).push({
 			kind,
 			label: getSessionChatPillLabel(kind),
-			checked: !hiddenKinds.has(kind),
+			checked: !hiddenKinds.has(kind)
 		});
 	}
 
-	const hide = targetKind !== undefined && offeredKinds.includes(targetKind) && isSessionChatPillHideable(targetKind)
-		? { kind: targetKind, label: localize('sessionChatPills.hide', "Hide \"{0}\" Pill", getSessionChatPillLabel(targetKind)) }
-		: undefined;
+	const hide =
+		targetKind !== undefined && offeredKinds.includes(targetKind) && isSessionChatPillHideable(targetKind)
+			? { kind: targetKind, label: localize('sessionChatPills.hide', 'Hide "{0}" Pill', getSessionChatPillLabel(targetKind)) }
+			: undefined;
 
 	return { ...(hide ? { hide } : {}), withData, withoutData };
 }
@@ -117,10 +128,7 @@ export function getSessionChatPillMenu(
  * Pills hidden until the user turns them on: useful but noisy enough that they
  * should not claim room in the row by default.
  */
-const defaultHiddenKinds: readonly SessionChatPillKind[] = [
-	SessionChatPillKind.Customizations,
-	SessionChatPillKind.Subagents,
-];
+const defaultHiddenKinds: readonly SessionChatPillKind[] = [SessionChatPillKind.Customizations, SessionChatPillKind.Subagents];
 
 /** Whether a pill kind starts hidden until the user turns it on. */
 export function isSessionChatPillHiddenByDefault(kind: SessionChatPillKind): boolean {
@@ -134,7 +142,7 @@ const hiddenSessionChatPills = observableMemento<readonly string[]>({
 	fromStorage: value => {
 		const parsed: unknown = JSON.parse(value);
 		return Array.isArray(parsed) ? parsed.filter((kind): kind is string => typeof kind === 'string') : [];
-	},
+	}
 });
 
 export interface ISessionChatPillFilter {
@@ -158,7 +166,6 @@ export interface ISessionChatPillVisibilityService {
 
 /** The user's per-kind pill visibility choices, persisted across windows. */
 export class SessionChatPillVisibility extends Disposable implements ISessionChatPillVisibilityService {
-
 	declare readonly _serviceBrand: undefined;
 
 	readonly pullRequests: ISessionChatPillVisibilityService['pullRequests'];
@@ -166,29 +173,29 @@ export class SessionChatPillVisibility extends Disposable implements ISessionCha
 
 	private readonly _hiddenKinds: ObservableMemento<readonly string[]>;
 
-	constructor(
-		@IStorageService storageService: IStorageService,
-	) {
+	constructor(@IStorageService storageService: IStorageService) {
 		super();
 		this._hiddenKinds = this._register(hiddenSessionChatPills(StorageScope.APPLICATION, StorageTarget.USER, storageService));
 		const pullRequests = this._createFilter(SessionChatPillKind.PullRequests, storageService);
 		this.pullRequests = {
 			...pullRequests,
-			isVisible: (state, reader) => pullRequests.showAll.read(reader) || (state !== 'closed' && state !== 'merged'),
+			isVisible: (state, reader) => pullRequests.showAll.read(reader) || (state !== 'closed' && state !== 'merged')
 		};
 		this.subagents = this._createFilter(SessionChatPillKind.Subagents, storageService);
 	}
 
 	private _createFilter(kind: SessionChatPillKind, storageService: IStorageService): ISessionChatPillFilter {
-		const showAll = this._register(observableMemento<boolean>({
-			defaultValue: true,
-			key: `sessions.chatPills.${kind}.showAll`,
-			toStorage: value => String(value),
-			fromStorage: value => value !== 'false',
-		})(StorageScope.APPLICATION, StorageTarget.USER, storageService));
+		const showAll = this._register(
+			observableMemento<boolean>({
+				defaultValue: true,
+				key: `sessions.chatPills.${kind}.showAll`,
+				toStorage: value => String(value),
+				fromStorage: value => value !== 'false'
+			})(StorageScope.APPLICATION, StorageTarget.USER, storageService)
+		);
 		return {
 			showAll,
-			setShowAll: value => showAll.set(value, undefined),
+			setShowAll: value => showAll.set(value, undefined)
 		};
 	}
 

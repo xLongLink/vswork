@@ -81,7 +81,7 @@ export const enum GitTreeEntryMode {
 	ExecutableFile = '100755',
 	Directory = '040000',
 	SymbolicLink = '120000',
-	Submodule = '160000',
+	Submodule = '160000'
 }
 
 /** A Git tree entry, including symlinks and submodule commits. */

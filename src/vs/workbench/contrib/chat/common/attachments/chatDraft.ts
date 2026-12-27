@@ -11,7 +11,15 @@ import { isLocation, Location } from '../../../../../editor/common/languages.js'
 import { ITextModel } from '../../../../../editor/common/model.js';
 import { IAgentsWindowDraft } from '../../../../../platform/window/common/window.js';
 import { IChatContentReference } from '../chatService/chatService.js';
-import { ChatPasteAttachmentMetadata, IChatRequestVariableEntry, isChatRequestVariableEntry, isImplicitVariableEntry, isStringImplicitContextValue, isStringVariableEntry, toPasteVariableEntry } from './chatVariableEntries.js';
+import {
+	ChatPasteAttachmentMetadata,
+	IChatRequestVariableEntry,
+	isChatRequestVariableEntry,
+	isImplicitVariableEntry,
+	isStringImplicitContextValue,
+	isStringVariableEntry,
+	toPasteVariableEntry
+} from './chatVariableEntries.js';
 import { IDynamicVariable } from './chatVariables.js';
 
 export interface IChatDraft {
@@ -50,9 +58,10 @@ export function serializeChatDraft(draft: IChatDraft, getTextModel?: (resource: 
 			if (!model || (attachment.kind !== 'file' && attachment.kind !== 'implicit' && attachment.kind !== 'symbol')) {
 				throw new UnsupportedChatDraftAttachmentError();
 			}
-			const selection = isLocation(attachment.value) && (attachment.kind !== 'implicit' || attachment.isSelection)
-				? model.validateRange(attachment.value.range)
-				: undefined;
+			const selection =
+				isLocation(attachment.value) && (attachment.kind !== 'implicit' || attachment.isSelection)
+					? model.validateRange(attachment.value.range)
+					: undefined;
 			const text = selection && !selection.isEmpty() ? model.getValueInRange(selection) : model.getValue();
 			return {
 				...toPasteVariableEntry(attachment.name, text, {
@@ -61,10 +70,10 @@ export function serializeChatDraft(draft: IChatDraft, getTextModel?: (resource: 
 					language: model.getLanguageId(),
 					_meta: {
 						...attachment._meta,
-						...(attachment.kind === 'file' ? { [ChatPasteAttachmentMetadata.FileSnapshot]: true } : {}),
-					},
+						...(attachment.kind === 'file' ? { [ChatPasteAttachmentMetadata.FileSnapshot]: true } : {})
+					}
 				}),
-				range: attachment.range,
+				range: attachment.range
 			};
 		}
 		return IChatRequestVariableEntry.toExport(attachment);
@@ -94,7 +103,10 @@ export function remapChatDraftResources(draft: IChatDraft, mapResource: (resourc
 		const source = remapped ?? contentReferences ?? kindResources;
 		const id = source ? remapResourceId(attachment.id, source) : attachment.id;
 		ids.set(attachment.id, id);
-		return Object.assign({ ...attachment, id }, remapped ? { value: remapped.value } : {}, uri ? { uri } : {}, { ...(contentReferences && { references: contentReferences.references }), ...kindResources?.changes });
+		return Object.assign({ ...attachment, id }, remapped ? { value: remapped.value } : {}, uri ? { uri } : {}, {
+			...(contentReferences && { references: contentReferences.references }),
+			...kindResources?.changes
+		});
 	});
 	const references = draft.references?.map(reference => {
 		const remapped = remapResourceValue(reference.data, mapResource);
@@ -108,7 +120,10 @@ export function remapChatDraftResources(draft: IChatDraft, mapResource: (resourc
 	return changed ? { ...draft, attachments, ...(references ? { references } : {}) } : draft;
 }
 
-function remapResourceValue(value: unknown, mapResource: (resource: URI) => URI | undefined): { readonly from: URI; readonly to: URI; readonly value: URI | Location } | undefined {
+function remapResourceValue(
+	value: unknown,
+	mapResource: (resource: URI) => URI | undefined
+): { readonly from: URI; readonly to: URI; readonly value: URI | Location } | undefined {
 	if (URI.isUri(value)) {
 		const to = mapResource(value);
 		return to && { from: value, to, value: to };
@@ -121,7 +136,10 @@ function remapResourceValue(value: unknown, mapResource: (resource: URI) => URI 
 }
 
 /** Remaps the resources of an attachment's references, with the first one that maps, or `undefined` when none map. */
-function remapContentReferences(references: readonly IChatContentReference[] | undefined, mapResource: (resource: URI) => URI | undefined): { readonly references: IChatContentReference[]; readonly from: URI; readonly to: URI } | undefined {
+function remapContentReferences(
+	references: readonly IChatContentReference[] | undefined,
+	mapResource: (resource: URI) => URI | undefined
+): { readonly references: IChatContentReference[]; readonly from: URI; readonly to: URI } | undefined {
 	let first: { readonly from: URI; readonly to: URI } | undefined;
 	const result: IChatContentReference[] = [];
 	for (const entry of references ?? []) {
@@ -141,7 +159,17 @@ function remapKindResources(attachment: IChatRequestVariableEntry, mapResource: 
 		case 'paste': {
 			const copiedFrom = attachment.copiedFrom;
 			const to = copiedFrom && mapResource(copiedFrom.uri);
-			return copiedFrom && to && { from: copiedFrom.uri, to, changes: { copiedFrom: { ...copiedFrom, uri: to }, fileName: attachment.fileName === copiedFrom.uri.toString() ? to.toString() : attachment.fileName } };
+			return (
+				copiedFrom &&
+				to && {
+					from: copiedFrom.uri,
+					to,
+					changes: {
+						copiedFrom: { ...copiedFrom, uri: to },
+						fileName: attachment.fileName === copiedFrom.uri.toString() ? to.toString() : attachment.fileName
+					}
+				}
+			);
 		}
 		case 'diagnostic': {
 			// Its value is the same filter it keeps beside it.

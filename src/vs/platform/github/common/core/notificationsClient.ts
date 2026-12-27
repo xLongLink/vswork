@@ -13,65 +13,89 @@ import { CoreClient, parseRepositoryIdentity } from './coreClient.js';
 import { INotificationsClient, ListNotificationsOptions, NotificationThread } from './notifications.js';
 
 export class NotificationsClient implements INotificationsClient {
-	constructor(private readonly _client: CoreClient) { }
+	constructor(private readonly _client: CoreClient) {}
 
 	async list(cancellationToken: CancellationToken, options?: ListNotificationsOptions): Promise<readonly NotificationThread[]> {
 		const { query, ...requestOptions } = options ?? {};
-		return this._client.requestPages({
-			domain: 'notifications',
-			method: 'GET',
-			path: withQuery('/notifications', { ...query }),
-			authentication: 'required',
-			expectedStatus: 200,
-			options: requestOptions
-		}, cancellationToken, parseNotifications, mergeArrayPages);
+		return this._client.requestPages(
+			{
+				domain: 'notifications',
+				method: 'GET',
+				path: withQuery('/notifications', { ...query }),
+				authentication: 'required',
+				expectedStatus: 200,
+				options: requestOptions
+			},
+			cancellationToken,
+			parseNotifications,
+			mergeArrayPages
+		);
 	}
 
-	async listForRepository(repository: RepositoryRef, cancellationToken: CancellationToken, options?: ListNotificationsOptions): Promise<readonly NotificationThread[]> {
+	async listForRepository(
+		repository: RepositoryRef,
+		cancellationToken: CancellationToken,
+		options?: ListNotificationsOptions
+	): Promise<readonly NotificationThread[]> {
 		const { query, ...requestOptions } = options ?? {};
-		return this._client.requestPages({
-			domain: 'notifications',
-			method: 'GET',
-			path: withQuery(`${repositoryPath(repository)}/notifications`, { ...query }),
-			authentication: 'required',
-			expectedStatus: 200,
-			options: requestOptions
-		}, cancellationToken, parseNotifications, mergeArrayPages);
+		return this._client.requestPages(
+			{
+				domain: 'notifications',
+				method: 'GET',
+				path: withQuery(`${repositoryPath(repository)}/notifications`, { ...query }),
+				authentication: 'required',
+				expectedStatus: 200,
+				options: requestOptions
+			},
+			cancellationToken,
+			parseNotifications,
+			mergeArrayPages
+		);
 	}
 
 	async get(threadId: string, cancellationToken: CancellationToken, options?: ApiRequestOptions): Promise<NotificationThread> {
-		return this._client.request({
-			domain: 'notifications',
-			method: 'GET',
-			path: notificationPath(threadId),
-			authentication: 'required',
-			expectedStatus: 200,
-			options
-		}, cancellationToken, parseNotification);
+		return this._client.request(
+			{
+				domain: 'notifications',
+				method: 'GET',
+				path: notificationPath(threadId),
+				authentication: 'required',
+				expectedStatus: 200,
+				options
+			},
+			cancellationToken,
+			parseNotification
+		);
 	}
 
 	async markRead(threadId: string, cancellationToken: CancellationToken, options?: ApiRequestOptions): Promise<void> {
-		return this._client.request({
-			domain: 'notifications',
-			method: 'PATCH',
-			path: notificationPath(threadId),
-			authentication: 'required',
-			expectedStatus: 205,
-			responseBody: 'none',
-			options
-		}, cancellationToken);
+		return this._client.request(
+			{
+				domain: 'notifications',
+				method: 'PATCH',
+				path: notificationPath(threadId),
+				authentication: 'required',
+				expectedStatus: 205,
+				responseBody: 'none',
+				options
+			},
+			cancellationToken
+		);
 	}
 
 	async markDone(threadId: string, cancellationToken: CancellationToken, options?: ApiRequestOptions): Promise<void> {
-		return this._client.request({
-			domain: 'notifications',
-			method: 'DELETE',
-			path: notificationPath(threadId),
-			authentication: 'required',
-			expectedStatus: 204,
-			responseBody: 'none',
-			options
-		}, cancellationToken);
+		return this._client.request(
+			{
+				domain: 'notifications',
+				method: 'DELETE',
+				path: notificationPath(threadId),
+				authentication: 'required',
+				expectedStatus: 204,
+				responseBody: 'none',
+				options
+			},
+			cancellationToken
+		);
 	}
 }
 
@@ -92,8 +116,8 @@ const parseNotification = parse.object<NotificationThread>({
 		title: parse.string,
 		url: parse.nullable(parse.string),
 		latest_comment_url: parse.nullable(parse.string),
-		type: parse.string,
-	}),
+		type: parse.string
+	})
 });
 
 const parseNotifications = parse.arrayOf(parseNotification);

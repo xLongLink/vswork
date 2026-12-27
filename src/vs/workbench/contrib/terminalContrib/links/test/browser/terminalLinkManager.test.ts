@@ -105,7 +105,12 @@ suite('TerminalLinkManager', () => {
 		instantiationService.stub(ILogService, new NullLogService());
 		instantiationService.set(IProductService, TestProductService);
 		openedUrls = [];
-		instantiationService.stub(IOpenerService, { open: async target => { openedUrls.push(target.toString()); return true; } });
+		instantiationService.stub(IOpenerService, {
+			open: async target => {
+				openedUrls.push(target.toString());
+				return true;
+			}
+		});
 		instantiationService.stub(ITerminalConfigurationService, { config: upcastPartial<ITerminalConfiguration>({ allowedLinkSchemes: ['https'] }) });
 		instantiationService.stub(IStorageService, store.add(new TestStorageService()));
 		instantiationService.stub(IThemeService, themeService);
@@ -113,11 +118,20 @@ suite('TerminalLinkManager', () => {
 
 		const TerminalCtor = (await importAMDNodeModule<typeof import('@xterm/xterm')>('@xterm/xterm', 'lib/xterm.js')).Terminal;
 		xterm = store.add(new TerminalCtor({ allowProposedApi: true, cols: 80, rows: 30, logger: TestXtermLogger }));
-		linkManager = createLinkManager(upcastPartial<ITerminalProcessManager>({ initialCwd: '', write: async () => { } }), {});
+		linkManager = createLinkManager(upcastPartial<ITerminalProcessManager>({ initialCwd: '', write: async () => {} }), {});
 	});
 
 	function createLinkManager(processInfo: ITerminalProcessInfo, shellLaunchConfig: IShellLaunchConfig | undefined): TestLinkManager {
-		return store.add(instantiationService.createInstance(TestLinkManager, xterm, processInfo, store.add(new TerminalCapabilityStore()), instantiationService.createInstance(TerminalLinkResolver), shellLaunchConfig));
+		return store.add(
+			instantiationService.createInstance(
+				TestLinkManager,
+				xterm,
+				processInfo,
+				store.add(new TerminalCapabilityStore()),
+				instantiationService.createInstance(TerminalLinkResolver),
+				shellLaunchConfig
+			)
+		);
 	}
 
 	(isLinux ? test : test.skip)('only integrated terminals delegate middle-click selection paste to the clipboard contribution', async () => {
@@ -166,49 +180,54 @@ suite('TerminalLinkManager', () => {
 	}
 
 	function mockXtermCoreRenderService(): IDisposable {
-		interface XtermWithCore extends Terminal { _core: IXtermCore }
+		interface XtermWithCore extends Terminal {
+			_core: IXtermCore;
+		}
 		const xtermWithCore = xterm as unknown as XtermWithCore;
 		const origRenderService = xtermWithCore._core?._renderService;
-		if (!xtermWithCore._core) { (xtermWithCore as XtermWithCore)._core = {} as IXtermCore; }
+		if (!xtermWithCore._core) {
+			(xtermWithCore as XtermWithCore)._core = {} as IXtermCore;
+		}
 		xtermWithCore._core._renderService = { dimensions: { css: { cell: { width: 8, height: 16 } } }, _renderer: {} };
 		return {
-			dispose: () => { xtermWithCore._core._renderService = origRenderService!; }
+			dispose: () => {
+				xtermWithCore._core._renderService = origRenderService!;
+			}
 		};
 	}
 
 	suite('OSC 8 hover', () => {
-		test('should cancel delayed tooltip when leave happens before hover delay', () => runWithFakedTimers({ useFakeTimers: true }, async () => {
-			await configurationService.setUserConfiguration('workbench.hover.delay', 10);
-			const linkHandler = xterm.options.linkHandler;
-			if (!linkHandler?.hover || !linkHandler.leave) {
-				throw new Error('Expected linkHandler with hover/leave callbacks');
-			}
-			let hoverShownCount = 0;
-			const testableLinkManager = linkManager as unknown as TestableLinkManager;
-			const originalShowHover = testableLinkManager._showHover;
-			testableLinkManager._showHover = () => {
-				hoverShownCount++;
-				return undefined;
-			};
-			const range: Parameters<typeof linkHandler.hover>[2] = { start: { x: 1, y: 1 }, end: { x: 10, y: 1 } };
-			const event = new MouseEvent('mousemove');
-			try {
-				linkHandler.hover(event, 'http://example.com', range);
-				linkHandler.leave(event, 'http://example.com', range);
-				await timeout(0);
-				strictEqual(hoverShownCount, 0);
-			} finally {
-				testableLinkManager._showHover = originalShowHover;
-			}
-		}));
+		test('should cancel delayed tooltip when leave happens before hover delay', () =>
+			runWithFakedTimers({ useFakeTimers: true }, async () => {
+				await configurationService.setUserConfiguration('workbench.hover.delay', 10);
+				const linkHandler = xterm.options.linkHandler;
+				if (!linkHandler?.hover || !linkHandler.leave) {
+					throw new Error('Expected linkHandler with hover/leave callbacks');
+				}
+				let hoverShownCount = 0;
+				const testableLinkManager = linkManager as unknown as TestableLinkManager;
+				const originalShowHover = testableLinkManager._showHover;
+				testableLinkManager._showHover = () => {
+					hoverShownCount++;
+					return undefined;
+				};
+				const range: Parameters<typeof linkHandler.hover>[2] = { start: { x: 1, y: 1 }, end: { x: 10, y: 1 } };
+				const event = new MouseEvent('mousemove');
+				try {
+					linkHandler.hover(event, 'http://example.com', range);
+					linkHandler.leave(event, 'http://example.com', range);
+					await timeout(0);
+					strictEqual(hoverShownCount, 0);
+				} finally {
+					testableLinkManager._showHover = originalShowHover;
+				}
+			}));
 
 		/**
 		 * Triggers the hover callback, flushes the 0ms scheduler, then
 		 * fires the given xterm event and asserts the hover was disposed.
 		 */
-		async function assertHoverDismissedOnEvent(
-			overrideEvent: (setFireEvent: (fn: () => void) => void) => IDisposable,
-		): Promise<void> {
+		async function assertHoverDismissedOnEvent(overrideEvent: (setFireEvent: (fn: () => void) => void) => IDisposable): Promise<void> {
 			await configurationService.setUserConfiguration('workbench.hover.delay', 0);
 			const linkHandler = xterm.options.linkHandler;
 			if (!linkHandler?.hover) {
@@ -218,12 +237,16 @@ suite('TerminalLinkManager', () => {
 			const testableLinkManager = linkManager as unknown as TestableLinkManager;
 			const originalShowHover = testableLinkManager._showHover;
 			testableLinkManager._showHover = () => ({
-				dispose: () => { hoverDisposed = true; }
+				dispose: () => {
+					hoverDisposed = true;
+				}
 			});
 			const renderServiceRestore = mockXtermCoreRenderService();
 			const range: Parameters<typeof linkHandler.hover>[2] = { start: { x: 1, y: 1 }, end: { x: 10, y: 1 } };
 			let fireEvent: (() => void) | undefined;
-			const eventRestore = overrideEvent(fn => { fireEvent = fn; });
+			const eventRestore = overrideEvent(fn => {
+				fireEvent = fn;
+			});
 			try {
 				linkHandler.hover(new MouseEvent('mousemove'), 'http://example.com', range);
 				await timeout(0);
@@ -237,57 +260,60 @@ suite('TerminalLinkManager', () => {
 			}
 		}
 
-		test('should dismiss shown tooltip on scroll', () => runWithFakedTimers({ useFakeTimers: true }, async () => {
-			await assertHoverDismissedOnEvent(setFire => {
-				return overrideXtermEvent<number>(xterm, 'onScroll', listener => {
-					setFire(() => listener(1));
-					return { dispose: () => { } };
+		test('should dismiss shown tooltip on scroll', () =>
+			runWithFakedTimers({ useFakeTimers: true }, async () => {
+				await assertHoverDismissedOnEvent(setFire => {
+					return overrideXtermEvent<number>(xterm, 'onScroll', listener => {
+						setFire(() => listener(1));
+						return { dispose: () => {} };
+					});
 				});
-			});
-		}));
+			}));
 
-		test('should dismiss shown tooltip on render', () => runWithFakedTimers({ useFakeTimers: true }, async () => {
-			await assertHoverDismissedOnEvent(setFire => {
-				return overrideXtermEvent<{ start: number; end: number }>(xterm, 'onRender', listener => {
-					setFire(() => listener({ start: 0, end: 5 }));
-					return { dispose: () => { } };
+		test('should dismiss shown tooltip on render', () =>
+			runWithFakedTimers({ useFakeTimers: true }, async () => {
+				await assertHoverDismissedOnEvent(setFire => {
+					return overrideXtermEvent<{ start: number; end: number }>(xterm, 'onRender', listener => {
+						setFire(() => listener({ start: 0, end: 5 }));
+						return { dispose: () => {} };
+					});
 				});
-			});
-		}));
+			}));
 
-		test('hover links to the exact URL', () => runWithFakedTimers({ useFakeTimers: true }, async () => {
-			await configurationService.setUserConfiguration('workbench.hover.delay', 0);
-			const linkHandler = xterm.options.linkHandler;
-			if (!linkHandler?.hover) {
-				throw new Error('Expected linkHandler with hover callback');
-			}
-			const hovers: IMarkdownString[] = [];
-			const testableLinkManager = linkManager as unknown as TestableLinkManager;
-			const originalShowHover = testableLinkManager._showHover;
-			testableLinkManager._showHover = (...args: unknown[]) => {
-				hovers.push(args[1] as IMarkdownString);
-				return undefined;
-			};
-			const renderServiceRestore = mockXtermCoreRenderService();
-			const range: Parameters<typeof linkHandler.hover>[2] = { start: { x: 1, y: 1 }, end: { x: 10, y: 1 } };
-			const urls = ['https://example.com/search?q=a>b', 'https://github.com/a/b#readme', 'https://x.y/foo_bar(1)', 'https://x.y/a\\b'];
-			try {
-				for (const url of urls) {
-					linkHandler.hover(new MouseEvent('mousemove'), url, range);
-					await timeout(0);
+		test('hover links to the exact URL', () =>
+			runWithFakedTimers({ useFakeTimers: true }, async () => {
+				await configurationService.setUserConfiguration('workbench.hover.delay', 0);
+				const linkHandler = xterm.options.linkHandler;
+				if (!linkHandler?.hover) {
+					throw new Error('Expected linkHandler with hover callback');
 				}
-			} finally {
-				renderServiceRestore.dispose();
-				testableLinkManager._showHover = originalShowHover;
-			}
-			const hrefs = hovers.map(hover => {
-				const rendered = renderMarkdown(hover);
-				const href = rendered.element.querySelector('a')?.dataset.href;
-				rendered.dispose();
-				return href;
-			});
-			deepStrictEqual(hrefs, urls);
-		}));
+				const hovers: IMarkdownString[] = [];
+				const testableLinkManager = linkManager as unknown as TestableLinkManager;
+				const originalShowHover = testableLinkManager._showHover;
+				testableLinkManager._showHover = (...args: unknown[]) => {
+					hovers.push(args[1] as IMarkdownString);
+					return undefined;
+				};
+				const renderServiceRestore = mockXtermCoreRenderService();
+				const range: Parameters<typeof linkHandler.hover>[2] = { start: { x: 1, y: 1 }, end: { x: 10, y: 1 } };
+				const urls = ['https://example.com/search?q=a>b', 'https://github.com/a/b#readme', 'https://x.y/foo_bar(1)', 'https://x.y/a\\b'];
+				try {
+					for (const url of urls) {
+						linkHandler.hover(new MouseEvent('mousemove'), url, range);
+						await timeout(0);
+					}
+				} finally {
+					renderServiceRestore.dispose();
+					testableLinkManager._showHover = originalShowHover;
+				}
+				const hrefs = hovers.map(hover => {
+					const rendered = renderMarkdown(hover);
+					const href = rendered.element.querySelector('a')?.dataset.href;
+					rendered.dispose();
+					return href;
+				});
+				deepStrictEqual(hrefs, urls);
+			}));
 	});
 
 	suite('link hover invalidation', () => {
@@ -304,12 +330,19 @@ suite('TerminalLinkManager', () => {
 
 			// Fake widget manager that records disposal of each attached hover and disposes the widget
 			const disposedAttached: boolean[] = [];
-			linkManager.setWidgetManager(upcastPartial<TerminalWidgetManager>({
-				attachWidget: widget => {
-					const index = disposedAttached.push(false) - 1;
-					return { dispose: () => { disposedAttached[index] = true; widget.dispose(); } };
-				}
-			}));
+			linkManager.setWidgetManager(
+				upcastPartial<TerminalWidgetManager>({
+					attachWidget: widget => {
+						const index = disposedAttached.push(false) - 1;
+						return {
+							dispose: () => {
+								disposedAttached[index] = true;
+								widget.dispose();
+							}
+						};
+					}
+				})
+			);
 
 			const showHover = (linkManager as unknown as { _showHover: ShowHover })._showHover.bind(linkManager);
 			const onInvalidated1 = store.add(new Emitter<void>());
@@ -319,8 +352,8 @@ suite('TerminalLinkManager', () => {
 			const targetOptions = upcastPartial<ILinkHoverTargetOptions>({});
 
 			// Showing a second link hover should dispose the first, then invalidating the second disposes it
-			showHover(targetOptions, new MarkdownString('hover'), undefined, () => { }, link1);
-			showHover(targetOptions, new MarkdownString('hover'), undefined, () => { }, link2);
+			showHover(targetOptions, new MarkdownString('hover'), undefined, () => {}, link1);
+			showHover(targetOptions, new MarkdownString('hover'), undefined, () => {}, link2);
 			onInvalidated2.fire();
 
 			deepStrictEqual(disposedAttached, [true, true]);
@@ -341,14 +374,16 @@ suite('TerminalLinkManager', () => {
 		test('should return word links in order', async () => {
 			const link1 = {
 				range: {
-					start: { x: 1, y: 1 }, end: { x: 14, y: 1 }
+					start: { x: 1, y: 1 },
+					end: { x: 14, y: 1 }
 				},
 				text: '1_我是学生.txt',
 				activate: () => Promise.resolve('')
 			};
 			const link2 = {
 				range: {
-					start: { x: 1, y: 1 }, end: { x: 14, y: 1 }
+					start: { x: 1, y: 1 },
+					end: { x: 14, y: 1 }
 				},
 				text: '2_我是学生.txt',
 				activate: () => Promise.resolve('')

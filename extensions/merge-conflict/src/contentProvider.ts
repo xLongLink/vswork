@@ -6,24 +6,22 @@
 import * as vscode from 'vscode';
 
 export default class MergeConflictContentProvider implements vscode.TextDocumentContentProvider, vscode.Disposable {
-
 	static scheme = 'merge-conflict.conflict-diff';
 
-	constructor(private context: vscode.ExtensionContext) {
-	}
+	constructor(private context: vscode.ExtensionContext) {}
 
 	begin() {
-		this.context.subscriptions.push(
-			vscode.workspace.registerTextDocumentContentProvider(MergeConflictContentProvider.scheme, this)
-		);
+		this.context.subscriptions.push(vscode.workspace.registerTextDocumentContentProvider(MergeConflictContentProvider.scheme, this));
 	}
 
-	dispose() {
-	}
+	dispose() {}
 
 	async provideTextDocumentContent(uri: vscode.Uri): Promise<string | null> {
 		try {
-			const { scheme, ranges } = JSON.parse(uri.query) as { scheme: string; ranges: [{ line: number; character: number }[], { line: number; character: number }[]][] };
+			const { scheme, ranges } = JSON.parse(uri.query) as {
+				scheme: string;
+				ranges: [{ line: number; character: number }[], { line: number; character: number }[]][];
+			};
 
 			// complete diff
 			const document = await vscode.workspace.openTextDocument(uri.with({ scheme, query: '' }));
@@ -45,8 +43,7 @@ export default class MergeConflictContentProvider implements vscode.TextDocument
 			text += document.getText(new vscode.Range(lastPosition.line, lastPosition.character, documentEnd.line, documentEnd.character));
 
 			return text;
-		}
-		catch (ex) {
+		} catch (ex) {
 			await vscode.window.showErrorMessage('Unable to show comparison');
 			return null;
 		}

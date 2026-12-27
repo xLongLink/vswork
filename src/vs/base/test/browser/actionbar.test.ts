@@ -13,7 +13,6 @@ import { $, append } from '../../browser/dom.js';
 import { toDisposable } from '../../common/lifecycle.js';
 
 suite('Actionbar', () => {
-
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('prepareActions()', function () {
@@ -82,10 +81,13 @@ suite('Actionbar', () => {
 			actionbar.clear();
 			actionbar.push(action);
 
-			assert.deepStrictEqual({
-				actionFocused: actionbar.isFocused(0),
-				buttonFocused: document.activeElement === button,
-			}, { actionFocused: !focusElsewhere, buttonFocused: focusElsewhere });
+			assert.deepStrictEqual(
+				{
+					actionFocused: actionbar.isFocused(0),
+					buttonFocused: document.activeElement === button
+				},
+				{ actionFocused: !focusElsewhere, buttonFocused: focusElsewhere }
+			);
 		});
 	}
 
@@ -111,22 +113,26 @@ suite('Actionbar', () => {
 		const navigation = [press('ArrowRight', 39), press('ArrowRight', 39), press('ArrowLeft', 37), press('Home', 36), press('End', 35)];
 		actionbar.setFocusable(false);
 		actionbar.setFocusable(true);
-		assert.deepStrictEqual({ tabStops, first, navigation, refocusable: labels().map(label => label.tabIndex) }, {
-			tabStops: [-1, 0, -1, -1],
-			first: 1,
-			navigation: [3, 1, 3, 1, 3],
-			refocusable: [-1, 0, -1, -1],
-		});
+		assert.deepStrictEqual(
+			{ tabStops, first, navigation, refocusable: labels().map(label => label.tabIndex) },
+			{
+				tabStops: [-1, 0, -1, -1],
+				first: 1,
+				navigation: [3, 1, 3, 1, 3],
+				refocusable: [-1, 0, -1, -1]
+			}
+		);
 	});
 
 	suite('ToggleActionViewItemProvider', () => {
-
 		test('renders toggle for actions with checked state', function () {
 			const container = document.createElement('div');
 			const provider = createToggleActionViewItemProvider(unthemedToggleStyles);
-			const actionbar = store.add(new ActionBar(container, {
-				actionViewItemProvider: provider
-			}));
+			const actionbar = store.add(
+				new ActionBar(container, {
+					actionViewItemProvider: provider
+				})
+			);
 
 			const toggleAction = store.add(new Action('toggle', 'Toggle', undefined, true, undefined));
 			toggleAction.checked = true;
@@ -141,9 +147,11 @@ suite('Actionbar', () => {
 		test('renders button for actions without checked state', function () {
 			const container = document.createElement('div');
 			const provider = createToggleActionViewItemProvider(unthemedToggleStyles);
-			const actionbar = store.add(new ActionBar(container, {
-				actionViewItemProvider: provider
-			}));
+			const actionbar = store.add(
+				new ActionBar(container, {
+					actionViewItemProvider: provider
+				})
+			);
 
 			const buttonAction = store.add(new Action('button', 'Button'));
 
@@ -158,9 +166,11 @@ suite('Actionbar', () => {
 		test('handles mixed actions (toggles and buttons)', function () {
 			const container = document.createElement('div');
 			const provider = createToggleActionViewItemProvider(unthemedToggleStyles);
-			const actionbar = store.add(new ActionBar(container, {
-				actionViewItemProvider: provider
-			}));
+			const actionbar = store.add(
+				new ActionBar(container, {
+					actionViewItemProvider: provider
+				})
+			);
 
 			const toggleAction = store.add(new Action('toggle', 'Toggle'));
 			toggleAction.checked = false;
@@ -178,9 +188,11 @@ suite('Actionbar', () => {
 		test('toggle state changes when action checked changes', function () {
 			const container = document.createElement('div');
 			const provider = createToggleActionViewItemProvider(unthemedToggleStyles);
-			const actionbar = store.add(new ActionBar(container, {
-				actionViewItemProvider: provider
-			}));
+			const actionbar = store.add(
+				new ActionBar(container, {
+					actionViewItemProvider: provider
+				})
+			);
 
 			const toggleAction = store.add(new Action('toggle', 'Toggle'));
 			toggleAction.checked = false;
@@ -207,7 +219,7 @@ suite('Actionbar', () => {
 				toggle: { checked: true }
 			};
 
-			const action = quickInputButtonToAction(toggleButton, 'test-id', () => { });
+			const action = quickInputButtonToAction(toggleButton, 'test-id', () => {});
 
 			// Verify the action has checked property set
 			assert.strictEqual(action.checked, true, 'Action should have checked property set to true');
@@ -218,7 +230,7 @@ suite('Actionbar', () => {
 				tooltip: 'Regular Button'
 			};
 
-			const regularAction = quickInputButtonToAction(regularButton, 'test-id-2', () => { });
+			const regularAction = quickInputButtonToAction(regularButton, 'test-id-2', () => {});
 
 			// Verify the action doesn't have checked property
 			assert.strictEqual(regularAction.checked, undefined, 'Regular action should not have checked property');

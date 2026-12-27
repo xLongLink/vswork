@@ -23,7 +23,7 @@ import {
 	PullRequestMutationResult,
 	PullRequestReplyAndResolveOptions,
 	PullRequestReplyAndResolveResult,
-	PullRequestReplyResult,
+	PullRequestReplyResult
 } from './githubPullRequestMutationService.js';
 import {
 	GitHubFragmentError,
@@ -31,10 +31,22 @@ import {
 	PullRequestRef,
 	PullRequestResource,
 	PullRequestSnapshot,
-	PullRequestSubscription,
+	PullRequestSubscription
 } from './githubPullRequestService.js';
 import { GitHubRepositoryRef } from './githubQueryService.js';
-import { asObject, booleanProperty, idProperty, normalizedEnumProperty, nullableStringProperty, numberProperty, objectAt, optionalObjectProperty, requiredId, requiredString, stringProperty } from './githubResponse.js';
+import {
+	asObject,
+	booleanProperty,
+	idProperty,
+	normalizedEnumProperty,
+	nullableStringProperty,
+	numberProperty,
+	objectAt,
+	optionalObjectProperty,
+	requiredId,
+	requiredString,
+	stringProperty
+} from './githubResponse.js';
 import { GitHubGraphQLError, GitHubRequestError, IGitHubTransport } from './githubTransport.js';
 import { GitHubRequestTimeoutError, IGitHubEndpointProvider } from './githubTypes.js';
 import { IPullRequestResources } from './pullRequestResourceService.js';
@@ -79,7 +91,6 @@ const enqueuePullRequestMutation = `mutation AgentHostEnqueuePullRequest($pullRe
 }`;
 
 export class PullRequestMutationService extends Disposable implements PullRequestMutationApi {
-
 	private readonly _mutationTails = new Map<string, Promise<void>>();
 	private readonly _preparations = new Map<string, IPreparationState>();
 	private readonly _unconfirmedReruns = new Map<string, IUnconfirmedRerun>();
@@ -91,7 +102,7 @@ export class PullRequestMutationService extends Disposable implements PullReques
 		private readonly _transport: IGitHubTransport,
 		private readonly _resources: IPullRequestResources,
 		private readonly _endpoint: IGitHubEndpointProvider,
-		private readonly _logService?: ILogService,
+		private readonly _logService?: ILogService
 	) {
 		super();
 		this._clock = scheduler ?? systemRequestScheduler;
@@ -104,7 +115,7 @@ export class PullRequestMutationService extends Disposable implements PullReques
 	replyAndResolveThread(
 		ref: PullRequestRef,
 		options: PullRequestReplyAndResolveOptions,
-		cancellationToken: CancellationToken,
+		cancellationToken: CancellationToken
 	): Promise<PullRequestReplyAndResolveResult> {
 		return this._serialize(ref, 'replyAndResolveThread', async () => {
 			const reply = await this._replyToThread(ref, options, cancellationToken);
@@ -123,19 +134,24 @@ export class PullRequestMutationService extends Disposable implements PullReques
 
 	downloadWorkflowJobLog(ref: PullRequestRef, jobId: string, cancellationToken: CancellationToken): Promise<GitHubWorkflowLog> {
 		return this._withCredential(ref, cancellationToken, async (credential, combinedToken) => {
-			const response = await this._transport.download(credential.account, credential.token, {
-				caller: 'github.mutations',
-				url: this._restUrl(ref, `actions/jobs/${encodeURIComponent(jobId)}/logs`),
-				maximumBytes: maximumWorkflowLogBytes,
-				timeout: workflowLogTimeout,
-			}, combinedToken);
+			const response = await this._transport.download(
+				credential.account,
+				credential.token,
+				{
+					caller: 'github.mutations',
+					url: this._restUrl(ref, `actions/jobs/${encodeURIComponent(jobId)}/logs`),
+					maximumBytes: maximumWorkflowLogBytes,
+					timeout: workflowLogTimeout
+				},
+				combinedToken
+			);
 			// Drop partial secrets before applying redaction to the entire captured log.
 			const text = response.truncated ? response.text.slice(0, response.text.lastIndexOf('\n') + 1) : response.text;
 			return {
 				text: redactWorkflowLog(text),
 				truncated: response.truncated,
 				bytesRead: response.bytesRead,
-				maximumBytes: maximumWorkflowLogBytes,
+				maximumBytes: maximumWorkflowLogBytes
 			};
 		});
 	}
@@ -143,7 +159,7 @@ export class PullRequestMutationService extends Disposable implements PullReques
 	rerunWorkflow(
 		ref: PullRequestRef,
 		options: GitHubWorkflowRerunOptions,
-		cancellationToken: CancellationToken,
+		cancellationToken: CancellationToken
 	): Promise<PullRequestMutationResult<GitHubWorkflowRun>> {
 		return this._serialize(ref, 'rerunWorkflow', async () => {
 			validateOperationId(options.operationId);
@@ -164,15 +180,20 @@ export class PullRequestMutationService extends Disposable implements PullReques
 
 			try {
 				await this._withCredential(ref, cancellationToken, async (credential, combinedToken) => {
-					await this._transport.rest(credential.account, credential.token, {
-						caller: 'github.mutations',
-						method: 'POST',
-						url: this._restUrl(
-							ref,
-							`actions/runs/${encodeURIComponent(options.runId)}/${options.failedJobsOnly ? 'rerun-failed-jobs' : 'rerun'}`,
-						),
-						priority: 'mutation',
-					}, combinedToken);
+					await this._transport.rest(
+						credential.account,
+						credential.token,
+						{
+							caller: 'github.mutations',
+							method: 'POST',
+							url: this._restUrl(
+								ref,
+								`actions/runs/${encodeURIComponent(options.runId)}/${options.failedJobsOnly ? 'rerun-failed-jobs' : 'rerun'}`
+							),
+							priority: 'mutation'
+						},
+						combinedToken
+					);
 				});
 				this._resources.invalidatePullRequest(ref, ['checks']);
 				return { outcome: 'succeeded' };
@@ -182,7 +203,7 @@ export class PullRequestMutationService extends Disposable implements PullReques
 				}
 				this._unconfirmedReruns.set(rerunKey, {
 					operationId: options.operationId,
-					expectedRunAttempt: options.expectedRunAttempt,
+					expectedRunAttempt: options.expectedRunAttempt
 				});
 				const run = await this._tryGetWorkflowRun(ref, options.runId, cancellationToken);
 				if (run && rerunConfirmed(run, options.expectedRunAttempt)) {
@@ -204,7 +225,7 @@ export class PullRequestMutationService extends Disposable implements PullReques
 				priority: 'interactive',
 				conversation: { topLevelComments: true, submittedReviews: true, reviewThreads: true },
 				checks: { required: true, includeOptional: true },
-				mergeability: true,
+				mergeability: true
 			});
 			try {
 				await subscription.refresh('core', cancellationToken, { authoritative: true });
@@ -212,7 +233,7 @@ export class PullRequestMutationService extends Disposable implements PullReques
 					subscription.refresh('checks', cancellationToken, { authoritative: true }),
 					subscription.refresh('submittedReviews', cancellationToken, { authoritative: true }),
 					subscription.refresh('reviewThreads', cancellationToken, { authoritative: true }),
-					subscription.refresh('mergeability', cancellationToken, { authoritative: true }),
+					subscription.refresh('mergeability', cancellationToken, { authoritative: true })
 				]);
 				// Refreshed last so that a comment posted while the fragments above were
 				// in flight is still part of the captured snapshot. Callers gate merges on
@@ -229,7 +250,7 @@ export class PullRequestMutationService extends Disposable implements PullReques
 					expectedHeadSha,
 					resourceGeneration: snapshot.generation,
 					headGeneration: snapshot.headGeneration,
-					snapshot,
+					snapshot
 				};
 				this._preparations.set(token, { value, resource: subscription.resource, subscription });
 				this._preparationScheduler.schedule(token, this._clock.now() + mergePreparationLifetime, () => {
@@ -248,11 +269,7 @@ export class PullRequestMutationService extends Disposable implements PullReques
 		});
 	}
 
-	merge(
-		preparation: PullRequestMergePreparation,
-		options: PullRequestMergeOptions,
-		cancellationToken: CancellationToken,
-	): Promise<PullRequestMergeResult> {
+	merge(preparation: PullRequestMergePreparation, options: PullRequestMergeOptions, cancellationToken: CancellationToken): Promise<PullRequestMergeResult> {
 		return this._serialize(preparation.ref, 'merge', async () => {
 			const state = this._takePreparation(preparation);
 			try {
@@ -269,38 +286,51 @@ export class PullRequestMutationService extends Disposable implements PullReques
 				}
 				try {
 					const result = await this._withCredential(preparation.ref, cancellationToken, async (credential, combinedToken) => {
-						const response = await this._transport.rest<unknown>(credential.account, credential.token, {
-							caller: 'github.mutations',
-							method: 'PUT',
-							url: this._restUrl(preparation.ref, `pulls/${preparation.ref.number}/merge`),
-							body: {
-								sha: preparation.expectedHeadSha,
-								merge_method: options.method.toLowerCase(),
-								commit_title: options.title,
-								commit_message: options.message,
+						const response = await this._transport.rest<unknown>(
+							credential.account,
+							credential.token,
+							{
+								caller: 'github.mutations',
+								method: 'PUT',
+								url: this._restUrl(preparation.ref, `pulls/${preparation.ref.number}/merge`),
+								body: {
+									sha: preparation.expectedHeadSha,
+									merge_method: options.method.toLowerCase(),
+									commit_title: options.title,
+									commit_message: options.message
+								},
+								priority: 'mutation'
 							},
-							priority: 'mutation',
-						}, combinedToken);
+							combinedToken
+						);
 						return toMergeResult(response.data);
 					});
 					this._resources.invalidatePullRequest(preparation.ref, ['core', 'checks', 'mergeability']);
-					this._logService?.info(`[PullRequestMutationService] Merged ${describeTarget(preparation)} with ${options.method}${result.sha ? ` as ${result.sha}` : ''}`);
+					this._logService?.info(
+						`[PullRequestMutationService] Merged ${describeTarget(preparation)} with ${options.method}${result.sha ? ` as ${result.sha}` : ''}`
+					);
 					return { outcome: 'succeeded', sha: result.sha, message: result.message };
 				} catch (error) {
 					if (!isAmbiguousMutationError(error)) {
 						throw error;
 					}
-					this._logService?.warn(`[PullRequestMutationService] Merging ${describeTarget(preparation)} had an uncertain outcome (${describeMutationError(error)}); reading the pull request to reconcile it`);
+					this._logService?.warn(
+						`[PullRequestMutationService] Merging ${describeTarget(preparation)} had an uncertain outcome (${describeMutationError(error)}); reading the pull request to reconcile it`
+					);
 					this._resources.invalidatePullRequest(preparation.ref, ['core']);
 					try {
 						await state.subscription.refresh('core', undefined, { authoritative: true });
 					} catch (readError) {
 						// A failed read cannot show that the merge was not applied.
-						this._logService?.warn(`[PullRequestMutationService] Could not read ${describeTarget(preparation)} to reconcile its merge (${describeMutationError(readError)})`);
+						this._logService?.warn(
+							`[PullRequestMutationService] Could not read ${describeTarget(preparation)} to reconcile its merge (${describeMutationError(readError)})`
+						);
 						throw error;
 					}
 					const reconciled = state.resource.snapshot.get().core.value;
-					this._logService?.info(`[PullRequestMutationService] Reconciled the merge of ${describeTarget(preparation)}: the pull request is ${reconciled?.state ?? 'unknown'} at head ${reconciled?.headSha ?? 'unknown'}`);
+					this._logService?.info(
+						`[PullRequestMutationService] Reconciled the merge of ${describeTarget(preparation)}: the pull request is ${reconciled?.state ?? 'unknown'} at head ${reconciled?.headSha ?? 'unknown'}`
+					);
 					if (reconciled?.state === 'merged') {
 						return { outcome: 'reconciled', message: 'Pull request was merged' };
 					}
@@ -315,7 +345,7 @@ export class PullRequestMutationService extends Disposable implements PullReques
 	enqueue(
 		preparation: PullRequestMergePreparation,
 		authorization: PullRequestMergeAuthorization,
-		cancellationToken: CancellationToken,
+		cancellationToken: CancellationToken
 	): Promise<PullRequestEnqueueResult> {
 		return this._serialize(preparation.ref, 'enqueue', async () => {
 			const state = this._takePreparation(preparation);
@@ -329,7 +359,9 @@ export class PullRequestMutationService extends Disposable implements PullReques
 					throw new GitHubRequestError('Merge queue is not authoritatively required for this pull request', 'validation');
 				}
 				if (mergeability.mergeQueueEntryId) {
-					this._logService?.info(`[PullRequestMutationService] ${describeTarget(preparation)} is already in the merge queue (entry ${mergeability.mergeQueueEntryId}, ${mergeability.mergeQueueEntryState ?? 'unknown state'})`);
+					this._logService?.info(
+						`[PullRequestMutationService] ${describeTarget(preparation)} is already in the merge queue (entry ${mergeability.mergeQueueEntryId}, ${mergeability.mergeQueueEntryState ?? 'unknown state'})`
+					);
 					return { outcome: 'alreadyQueued', mergeQueueEntryId: mergeability.mergeQueueEntryId };
 				}
 				const pullRequestId = snapshot.core.value?.id;
@@ -337,12 +369,7 @@ export class PullRequestMutationService extends Disposable implements PullReques
 					throw new GitHubRequestError('Pull request node ID is required for merge queue enrollment', 'malformedResponse');
 				}
 				try {
-					const entryId = await this._enqueuePullRequest(
-						preparation.ref,
-						pullRequestId,
-						preparation.expectedHeadSha,
-						cancellationToken,
-					);
+					const entryId = await this._enqueuePullRequest(preparation.ref, pullRequestId, preparation.expectedHeadSha, cancellationToken);
 					this._resources.invalidatePullRequest(preparation.ref, ['core', 'mergeability']);
 					this._logService?.info(`[PullRequestMutationService] Added ${describeTarget(preparation)} to the merge queue (entry ${entryId})`);
 					return { outcome: 'succeeded', mergeQueueEntryId: entryId };
@@ -350,18 +377,24 @@ export class PullRequestMutationService extends Disposable implements PullReques
 					if (!isAmbiguousMutationError(error)) {
 						throw error;
 					}
-					this._logService?.warn(`[PullRequestMutationService] Adding ${describeTarget(preparation)} to the merge queue had an uncertain outcome (${describeMutationError(error)}); reading the pull request to reconcile it`);
+					this._logService?.warn(
+						`[PullRequestMutationService] Adding ${describeTarget(preparation)} to the merge queue had an uncertain outcome (${describeMutationError(error)}); reading the pull request to reconcile it`
+					);
 					this._resources.invalidatePullRequest(preparation.ref, ['mergeability']);
 					try {
 						await state.subscription.refresh('mergeability', undefined, { authoritative: true });
 					} catch (readError) {
 						// A failed read cannot show that the pull request was not enqueued.
-						this._logService?.warn(`[PullRequestMutationService] Could not read ${describeTarget(preparation)} to reconcile adding it to the merge queue (${describeMutationError(readError)})`);
+						this._logService?.warn(
+							`[PullRequestMutationService] Could not read ${describeTarget(preparation)} to reconcile adding it to the merge queue (${describeMutationError(readError)})`
+						);
 						throw error;
 					}
 					const reconciled = state.resource.snapshot.get().mergeability.value;
 					const entryId = reconciled?.mergeQueueEntryId;
-					this._logService?.info(`[PullRequestMutationService] Reconciled adding ${describeTarget(preparation)} to the merge queue: ${entryId ? `queued (entry ${entryId}, ${reconciled.mergeQueueEntryState ?? 'unknown state'})` : `not queued at head ${reconciled?.headSha ?? 'unknown'}`}`);
+					this._logService?.info(
+						`[PullRequestMutationService] Reconciled adding ${describeTarget(preparation)} to the merge queue: ${entryId ? `queued (entry ${entryId}, ${reconciled.mergeQueueEntryState ?? 'unknown state'})` : `not queued at head ${reconciled?.headSha ?? 'unknown'}`}`
+					);
 					if (entryId) {
 						return { outcome: 'reconciled', mergeQueueEntryId: entryId };
 					}
@@ -383,7 +416,7 @@ export class PullRequestMutationService extends Disposable implements PullReques
 	private async _replyToThread(
 		ref: PullRequestRef,
 		options: PullRequestReplyAndResolveOptions,
-		cancellationToken: CancellationToken,
+		cancellationToken: CancellationToken
 	): Promise<PullRequestReplyResult> {
 		const body = withOperationMarker(options.body, options.operationId);
 		try {
@@ -409,7 +442,7 @@ export class PullRequestMutationService extends Disposable implements PullReques
 		ref: PullRequestRef,
 		threadId: string,
 		body: string,
-		cancellationToken: CancellationToken,
+		cancellationToken: CancellationToken
 	): Promise<PullRequestReplyResult> {
 		try {
 			const value = await this._postThreadReply(ref, threadId, body, cancellationToken);
@@ -433,7 +466,7 @@ export class PullRequestMutationService extends Disposable implements PullReques
 				{ threadId, body },
 				combinedToken,
 				'mutation',
-				{ caller: 'github.mutations' },
+				{ caller: 'github.mutations' }
 			);
 			throwGraphQLErrors(response.errors);
 			return toGraphQLComment(objectAt(response.data, 'addPullRequestReviewThreadReply', 'comment'));
@@ -450,7 +483,7 @@ export class PullRequestMutationService extends Disposable implements PullReques
 				{ threadId },
 				combinedToken,
 				'mutation',
-				{ caller: 'github.mutations' },
+				{ caller: 'github.mutations' }
 			);
 			throwGraphQLErrors(response.errors);
 			const thread = objectAt(response.data, 'resolveReviewThread', 'thread');
@@ -462,11 +495,11 @@ export class PullRequestMutationService extends Disposable implements PullReques
 
 	private async _reconcileThreadReply(
 		ref: PullRequestRef,
-		operationId: string,
+		operationId: string
 	): Promise<{ readonly proven: boolean; readonly value?: PullRequestInlineComment }> {
 		const subscription = this._resources.subscribePullRequest(ref, {
 			priority: 'interactive',
-			conversation: { reviewThreads: true, includeBodies: true },
+			conversation: { reviewThreads: true, includeBodies: true }
 		});
 		try {
 			try {
@@ -498,14 +531,19 @@ export class PullRequestMutationService extends Disposable implements PullReques
 
 	private async _getWorkflowRun(ref: PullRequestRef, runId: string, cancellationToken: CancellationToken): Promise<GitHubWorkflowRun> {
 		return this._withCredential(ref, cancellationToken, async (credential, combinedToken) => {
-			const response = await this._transport.rest<unknown>(credential.account, credential.token, {
-				caller: 'github.mutations',
-				method: 'GET',
-				url: this._restUrl(ref, `actions/runs/${encodeURIComponent(runId)}`),
-				etag: false,
-				unconditional: true,
-				priority: 'mutationReconciliation',
-			}, combinedToken);
+			const response = await this._transport.rest<unknown>(
+				credential.account,
+				credential.token,
+				{
+					caller: 'github.mutations',
+					method: 'GET',
+					url: this._restUrl(ref, `actions/runs/${encodeURIComponent(runId)}`),
+					etag: false,
+					unconditional: true,
+					priority: 'mutationReconciliation'
+				},
+				combinedToken
+			);
 			return toWorkflowRun(response.data);
 		});
 	}
@@ -522,7 +560,7 @@ export class PullRequestMutationService extends Disposable implements PullReques
 		ref: PullRequestRef,
 		pullRequestId: string,
 		expectedHeadOid: string,
-		cancellationToken: CancellationToken,
+		cancellationToken: CancellationToken
 	): Promise<string> {
 		return this._withCredential(ref, cancellationToken, async (credential, combinedToken) => {
 			const response = await this._transport.graphql<unknown>(
@@ -533,7 +571,7 @@ export class PullRequestMutationService extends Disposable implements PullReques
 				{ pullRequestId, expectedHeadOid },
 				combinedToken,
 				'mutation',
-				{ caller: 'github.mutations' },
+				{ caller: 'github.mutations' }
 			);
 			throwGraphQLErrors(response.errors);
 			return requiredString(objectAt(response.data, 'enqueuePullRequest', 'mergeQueueEntry'), 'id');
@@ -543,7 +581,7 @@ export class PullRequestMutationService extends Disposable implements PullReques
 	private async _withCredential<T>(
 		ref: GitHubRepositoryRef,
 		cancellationToken: CancellationToken,
-		task: (credential: GitHubCredential, combinedToken: CancellationToken) => Promise<T>,
+		task: (credential: GitHubCredential, combinedToken: CancellationToken) => Promise<T>
 	): Promise<T> {
 		const credential = await this._credentials.getCredential(cancellationToken);
 		if (!sameAccount(ref, credential)) {
@@ -554,7 +592,7 @@ export class PullRequestMutationService extends Disposable implements PullReques
 			return await task(credential, CancellationToken.any([cancellationToken, credential.cancellationToken], lifetime));
 		} catch (error) {
 			this._credentials.handleRequestError(credential, error);
-			throw !cancellationToken.isCancellationRequested && isCancellationError(error) ? credential.cancellationError ?? error : error;
+			throw !cancellationToken.isCancellationRequested && isCancellationError(error) ? (credential.cancellationError ?? error) : error;
 		} finally {
 			lifetime.dispose();
 		}
@@ -575,7 +613,10 @@ export class PullRequestMutationService extends Disposable implements PullReques
 		const previous = this._mutationTails.get(key) ?? Promise.resolve();
 		const run = () => this._runMutation(operation, `${ref.owner}/${ref.repo}#${ref.number}`, task);
 		const result = previous.then(run, run);
-		const tail = result.then(() => undefined, () => undefined);
+		const tail = result.then(
+			() => undefined,
+			() => undefined
+		);
 		this._mutationTails.set(key, tail);
 		void tail.then(() => {
 			if (this._mutationTails.get(key) === tail) {
@@ -593,7 +634,9 @@ export class PullRequestMutationService extends Disposable implements PullReques
 			this._logService?.debug(`[PullRequestMutationService] ${operation} completed for ${target} in ${this._clock.now() - startedAt}ms`);
 			return result;
 		} catch (error) {
-			this._logService?.debug(`[PullRequestMutationService] ${operation} failed for ${target} after ${this._clock.now() - startedAt}ms (${describeMutationError(error)})`);
+			this._logService?.debug(
+				`[PullRequestMutationService] ${operation} failed for ${target} after ${this._clock.now() - startedAt}ms (${describeMutationError(error)})`
+			);
 			throw error;
 		}
 	}
@@ -666,9 +709,11 @@ function validateAuthorization(authorization: PullRequestMergeAuthorization): vo
 }
 
 function validatePreparationState(preparation: PullRequestMergePreparation, snapshot: PullRequestSnapshot): void {
-	if (snapshot.generation !== preparation.resourceGeneration
-		|| snapshot.headGeneration !== preparation.headGeneration
-		|| snapshot.core.value?.headSha !== preparation.expectedHeadSha) {
+	if (
+		snapshot.generation !== preparation.resourceGeneration ||
+		snapshot.headGeneration !== preparation.headGeneration ||
+		snapshot.core.value?.headSha !== preparation.expectedHeadSha
+	) {
 		throw new GitHubRequestError('Merge preparation was invalidated by newer pull request state', 'validation');
 	}
 }
@@ -713,28 +758,24 @@ function rerunProvenAbsent(run: GitHubWorkflowRun, expectedRunAttempt: number): 
 }
 
 function isAmbiguousMutationError(error: unknown): boolean {
-	return error instanceof GitHubRequestError && (
-		error.kind === 'network' || error.kind === 'server'
-		|| error.kind === 'timeout' && (!(error instanceof GitHubRequestTimeoutError) || error.requestDispatched)
-		|| error.kind === 'responseTooLarge' && (error.statusCode === undefined || error.statusCode < 400 || error.statusCode >= 500)
+	return (
+		error instanceof GitHubRequestError &&
+		(error.kind === 'network' ||
+			error.kind === 'server' ||
+			(error.kind === 'timeout' && (!(error instanceof GitHubRequestTimeoutError) || error.requestDispatched)) ||
+			(error.kind === 'responseTooLarge' && (error.statusCode === undefined || error.statusCode < 400 || error.statusCode >= 500)))
 	);
 }
 
 function sameAccount(
 	ref: { readonly host: string; readonly accountId: string },
-	credential: { readonly account: { readonly host: string; readonly accountId: string } },
+	credential: { readonly account: { readonly host: string; readonly accountId: string } }
 ): boolean {
 	return ref.host.toLowerCase() === credential.account.host.toLowerCase() && ref.accountId === credential.account.accountId;
 }
 
 function pullRequestMutationKey(ref: PullRequestRef): string {
-	return [
-		ref.host.toLowerCase(),
-		ref.accountId,
-		ref.owner.toLowerCase(),
-		ref.repo.toLowerCase(),
-		ref.number,
-	].join('\x00');
+	return [ref.host.toLowerCase(), ref.accountId, ref.owner.toLowerCase(), ref.repo.toLowerCase(), ref.number].join('\x00');
 }
 
 function toGraphQLComment(value: unknown): PullRequestInlineComment {
@@ -747,7 +788,7 @@ function toGraphQLComment(value: unknown): PullRequestInlineComment {
 		createdAt: stringProperty(item, 'createdAt'),
 		updatedAt: stringProperty(item, 'updatedAt'),
 		author: toActor(optionalObjectProperty(item, 'author')),
-		state: stringProperty(item, 'state'),
+		state: stringProperty(item, 'state')
 	};
 }
 
@@ -777,7 +818,7 @@ function toWorkflowRun(value: unknown): GitHubWorkflowRun {
 		runAttemptKnown: runAttempt !== undefined && Number.isSafeInteger(runAttempt) && runAttempt > 0,
 		url: stringProperty(item, 'html_url'),
 		createdAt: stringProperty(item, 'created_at'),
-		updatedAt: stringProperty(item, 'updated_at'),
+		updatedAt: stringProperty(item, 'updated_at')
 	};
 }
 
@@ -788,7 +829,7 @@ function toMergeResult(value: unknown): { readonly sha?: string; readonly messag
 	}
 	return {
 		sha: stringProperty(item, 'sha'),
-		message: stringProperty(item, 'message'),
+		message: stringProperty(item, 'message')
 	};
 }
 
@@ -807,7 +848,10 @@ function redactWorkflowLog(value: string): string {
 	}
 	let redacted = value.replace(/::add-mask::[^\r\n]+/g, '::add-mask::***');
 	if (masks.size > 0) {
-		const pattern = [...masks].sort((left, right) => right.length - left.length).map(escapeRegExpCharacters).join('|');
+		const pattern = [...masks]
+			.sort((left, right) => right.length - left.length)
+			.map(escapeRegExpCharacters)
+			.join('|');
 		redacted = redacted.replace(new RegExp(pattern, 'g'), '***');
 	}
 	return redacted
@@ -820,23 +864,24 @@ function throwGraphQLErrors(errors: readonly GitHubGraphQLError[]): void {
 		return;
 	}
 	const types = errors.map(error => error.type?.toUpperCase());
-	const kind = types.includes('RATE_LIMIT') || types.includes('RATE_LIMITED')
-		? 'rateLimit'
-		: types.some(type => type === 'FORBIDDEN' || type === 'UNAUTHORIZED')
-			? 'authorization'
-			: types.some(type => type?.includes('NOT_FOUND'))
-				? 'notFound'
-				: types.some(type => type?.includes('VALIDATION') || type?.includes('UNPROCESSABLE'))
-					? 'validation'
-					: types.every(type => type === undefined)
-						? 'schema'
-						: 'unknown';
+	const kind =
+		types.includes('RATE_LIMIT') || types.includes('RATE_LIMITED')
+			? 'rateLimit'
+			: types.some(type => type === 'FORBIDDEN' || type === 'UNAUTHORIZED')
+				? 'authorization'
+				: types.some(type => type?.includes('NOT_FOUND'))
+					? 'notFound'
+					: types.some(type => type?.includes('VALIDATION') || type?.includes('UNPROCESSABLE'))
+						? 'validation'
+						: types.every(type => type === undefined)
+							? 'schema'
+							: 'unknown';
 	throw new GitHubRequestError(
 		`GitHub GraphQL mutation failed: ${errors.map(error => error.message ?? error.type ?? 'unknown error').join('; ')}`,
 		kind,
 		200,
 		undefined,
-		errors,
+		errors
 	);
 }
 

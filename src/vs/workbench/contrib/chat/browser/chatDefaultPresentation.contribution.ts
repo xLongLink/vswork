@@ -20,10 +20,7 @@ registerSingleton(IChatAttachmentWidgetRegistry, DefaultChatAttachmentWidgetRegi
 registerWorkbenchContribution2('chat.screenshotContext', ScreenshotContextContribution, WorkbenchPhase.AfterRestored);
 
 class ChatAttachmentContextContribution extends Disposable {
-	constructor(
-		@IInstantiationService instantiationService: IInstantiationService,
-		@IChatContextPickService contextPickService: IChatContextPickService,
-	) {
+	constructor(@IInstantiationService instantiationService: IInstantiationService, @IChatContextPickService contextPickService: IChatContextPickService) {
 		super();
 		this._register(contextPickService.registerChatContextItem(instantiationService.createInstance(ClipboardImageContextValuePick, true)));
 		this._register(contextPickService.registerChatContextItem(instantiationService.createInstance(FileContextValuePick)));

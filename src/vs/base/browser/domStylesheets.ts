@@ -26,7 +26,7 @@ class WrappedStyleElement extends Disposable {
 		this._currentCssStyle = cssStyle;
 
 		if (!this._styleSheet) {
-			this._styleSheet = createStyleSheet(mainWindow.document.head, s => s.textContent = cssStyle, this._store);
+			this._styleSheet = createStyleSheet(mainWindow.document.head, s => (s.textContent = cssStyle), this._store);
 		} else {
 			this._styleSheet.textContent = cssStyle;
 		}
@@ -39,7 +39,11 @@ class WrappedStyleElement extends Disposable {
 	}
 }
 
-export function createStyleSheet(container: HTMLElement = mainWindow.document.head, beforeAppend?: (style: HTMLStyleElement) => void, disposableStore?: DisposableStore): HTMLStyleElement {
+export function createStyleSheet(
+	container: HTMLElement = mainWindow.document.head,
+	beforeAppend?: (style: HTMLStyleElement) => void,
+	disposableStore?: DisposableStore
+): HTMLStyleElement {
 	const style = document.createElement('style');
 	style.type = 'text/css';
 	style.media = 'screen';
@@ -93,9 +97,11 @@ function cloneGlobalStyleSheet(globalStylesheet: HTMLStyleElement, globalStylesh
 		clone.sheet?.insertRule(rule.cssText, clone.sheet?.cssRules.length);
 	}
 
-	disposables.add(sharedMutationObserver.observe(globalStylesheet, disposables, { childList: true, subtree: isFirefox, characterData: isFirefox })(() => {
-		clone.textContent = globalStylesheet.textContent;
-	}));
+	disposables.add(
+		sharedMutationObserver.observe(globalStylesheet, disposables, { childList: true, subtree: isFirefox, characterData: isFirefox })(() => {
+			clone.textContent = globalStylesheet.textContent;
+		})
+	);
 
 	globalStylesheetClones.add(clone);
 	disposables.add(toDisposable(() => globalStylesheetClones.delete(clone)));
@@ -155,8 +161,10 @@ function isCSSStyleRule(rule: CSSRule): rule is CSSStyleRule {
 export function createStyleSheetFromObservable(css: IObservable<string>): IDisposable {
 	const store = new DisposableStore();
 	const w = store.add(new WrappedStyleElement());
-	store.add(autorun(reader => {
-		w.setStyle(css.read(reader));
-	}));
+	store.add(
+		autorun(reader => {
+			w.setStyle(css.read(reader));
+		})
+	);
 	return store;
 }

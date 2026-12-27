@@ -33,7 +33,7 @@ suite('PromptTimelineGutterRail', () => {
 	function rowParts(rail: PromptTimelineGutterRail) {
 		return Array.from(rail.domNode.querySelectorAll<HTMLElement>('.prompt-timeline-gutter-row')).map(row => ({
 			row,
-			jump: row.querySelector<HTMLButtonElement>('.prompt-timeline-gutter-row-jump')!,
+			jump: row.querySelector<HTMLButtonElement>('.prompt-timeline-gutter-row-jump')!
 		}));
 	}
 
@@ -57,7 +57,9 @@ suite('PromptTimelineGutterRail', () => {
 		const complete = visible();
 		panel.dispatchEvent(new MouseEvent('mouseout', { bubbles: true }));
 		let loads = 0;
-		rail.setOlderHistoryLoader(async () => { loads++; });
+		rail.setOlderHistoryLoader(async () => {
+			loads++;
+		});
 		const closed = visible();
 		hover();
 		const atTop = visible();
@@ -68,8 +70,10 @@ suite('PromptTimelineGutterRail', () => {
 		panel.dispatchEvent(new Event('scroll'));
 		const afterHome = visible();
 		rail.setOlderHistoryLoader(undefined);
-		assert.deepStrictEqual({ complete, closed, atTop, scrolled, afterHome, exhausted: visible(), hint: handle.ariaDescription, loads },
-			{ complete: false, closed: false, atTop: true, scrolled: false, afterHome: true, exhausted: false, hint: null, loads: 0 });
+		assert.deepStrictEqual(
+			{ complete, closed, atTop, scrolled, afterHome, exhausted: visible(), hint: handle.ariaDescription, loads },
+			{ complete: false, closed: false, atTop: true, scrolled: false, afterHome: true, exhausted: false, hint: null, loads: 0 }
+		);
 	});
 
 	test('clicking the full chevron strip shows an earlier page; keyboard activation reaches the start', async () => {
@@ -103,18 +107,34 @@ suite('PromptTimelineGutterRail', () => {
 		const area = button.getBoundingClientRect();
 		const edge = panel.getBoundingClientRect();
 		const hit = (x: number) => document.elementFromPoint(x, area.top + area.height / 2);
-		assert.ok(area.height >= 24 && area.width >= panel.clientWidth - 10 && hit(edge.left + 8) === button && hit(edge.left + panel.clientWidth - 8) === button,
-			`button ${JSON.stringify(area)}, panel ${JSON.stringify(edge)}, hit ${hit(edge.left + 8)?.className} / ${hit(edge.left + panel.clientWidth - 8)?.className}`);
+		assert.ok(
+			area.height >= 24 && area.width >= panel.clientWidth - 10 && hit(edge.left + 8) === button && hit(edge.left + panel.clientWidth - 8) === button,
+			`button ${JSON.stringify(area)}, panel ${JSON.stringify(edge)}, hit ${hit(edge.left + 8)?.className} / ${hit(edge.left + panel.clientWidth - 8)?.className}`
+		);
 		hit(edge.left + 8)!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
 		button.click();
 		const pending = { loads, disabled: button.ariaDisabled };
 		await firstPage.complete();
 		await Promise.resolve();
-		const first = { top: panel.scrollTop, prompt: rowParts(rail)[0].jump.textContent, focused: document.activeElement === button, chevron: !!button.querySelector('.codicon-chevron-up-compact') };
+		const first = {
+			top: panel.scrollTop,
+			prompt: rowParts(rail)[0].jump.textContent,
+			focused: document.activeElement === button,
+			chevron: !!button.querySelector('.codicon-chevron-up-compact')
+		};
 		keydown(button, 'Enter', 13);
 		await Promise.resolve();
-		assert.deepStrictEqual({ pending, first, loads, selected, hidden: !button.getClientRects().length, focused: document.activeElement?.textContent },
-			{ pending: { loads: 1, disabled: 'true' }, first: { top: 0, prompt: '11', focused: true, chevron: true }, loads: 2, selected: [], hidden: true, focused: '1' });
+		assert.deepStrictEqual(
+			{ pending, first, loads, selected, hidden: !button.getClientRects().length, focused: document.activeElement?.textContent },
+			{
+				pending: { loads: 1, disabled: 'true' },
+				first: { top: 0, prompt: '11', focused: true, chevron: true },
+				loads: 2,
+				selected: [],
+				hidden: true,
+				focused: '1'
+			}
+		);
 	});
 
 	test('cycles one, two, three loading dots, keeps all three for reduced motion and restores the chevron on failure', async () => {
@@ -144,8 +164,10 @@ suite('PromptTimelineGutterRail', () => {
 		rail.domNode.classList.replace('monaco-enable-motion', 'monaco-reduce-motion');
 		const reduced = { dots: visibleDots(), animations: dots.getAnimations().length };
 		await page.error(new Error('offline'));
-		assert.deepStrictEqual({ busy, cycle, reduced, retry: button.ariaDisabled, idle: button.ariaBusy, chevron: !!button.querySelector('.codicon-chevron-up-compact') },
-			{ busy: 'true', cycle: [1, 2, 3, 1], reduced: { dots: 3, animations: 0 }, retry: 'false', idle: 'false', chevron: true });
+		assert.deepStrictEqual(
+			{ busy, cycle, reduced, retry: button.ariaDisabled, idle: button.ariaBusy, chevron: !!button.querySelector('.codicon-chevron-up-compact') },
+			{ busy: 'true', cycle: [1, 2, 3, 1], reduced: { dots: 3, animations: 0 }, retry: 'false', idle: 'false', chevron: true }
+		);
 	});
 
 	test('loads one older page at the gutter boundary and preserves the focused prompt', async () => {
@@ -153,7 +175,10 @@ suite('PromptTimelineGutterRail', () => {
 		const rail = createRail(recent);
 		const page = new DeferredPromise<void>();
 		let loads = 0;
-		rail.setOlderHistoryLoader(async () => { loads++; await page.p; });
+		rail.setOlderHistoryLoader(async () => {
+			loads++;
+			await page.p;
+		});
 		const panel = rail.domNode.querySelector<HTMLElement>('.prompt-timeline-gutter-panel')!;
 		const selected: string[] = [];
 		store.add(rail.onDidSelect(id => selected.push(id)));
@@ -172,8 +197,10 @@ suite('PromptTimelineGutterRail', () => {
 		const predecessor = rowParts(rail)[1];
 		const focusedPrevious = document.activeElement === predecessor.jump;
 		predecessor.jump.click();
-		assert.deepStrictEqual({ loadsBeforeGesture, loads, preserved, focusedPrevious, selected, more: panel.classList.contains('has-older-prompts') },
-			{ loadsBeforeGesture: 0, loads: 1, preserved: true, focusedPrevious: true, selected: ['89'], more: false });
+		assert.deepStrictEqual(
+			{ loadsBeforeGesture, loads, preserved, focusedPrevious, selected, more: panel.classList.contains('has-older-prompts') },
+			{ loadsBeforeGesture: 0, loads: 1, preserved: true, focusedPrevious: true, selected: ['89'], more: false }
+		);
 	});
 
 	test('a page arriving after the reader moves on does not take their place in the gutter', async () => {
@@ -191,19 +218,22 @@ suite('PromptTimelineGutterRail', () => {
 		const before = last.offsetTop - panel.scrollTop;
 		rail.setTicks([tick(20), ...recent]);
 		await page.complete();
-		assert.deepStrictEqual({ focused: document.activeElement === last, top: last.offsetTop - panel.scrollTop },
-			{ focused: true, top: before });
+		assert.deepStrictEqual({ focused: document.activeElement === last, top: last.offsetTop - panel.scrollTop }, { focused: true, top: before });
 	});
 
 	test('a page without user prompts still offers paging without inventing a prompt row', () => {
 		const rail = createRail([]);
 		let loads = 0;
-		rail.setOlderHistoryLoader(async () => { loads++; });
+		rail.setOlderHistoryLoader(async () => {
+			loads++;
+		});
 		const handle = rail.domNode.querySelector<HTMLButtonElement>('.prompt-timeline-gutter-rest')!;
 		const idleLoads = loads;
 		handle.click();
-		assert.deepStrictEqual({ affordance: handle.matches('.has-older-prompts:empty'), rows: rowParts(rail).length, idleLoads, loads },
-			{ affordance: true, rows: 0, idleLoads: 0, loads: 1 });
+		assert.deepStrictEqual(
+			{ affordance: handle.matches('.has-older-prompts:empty'), rows: rowParts(rail).length, idleLoads, loads },
+			{ affordance: true, rows: 0, idleLoads: 0, loads: 1 }
+		);
 	});
 
 	test('a failed wheel request waits for a new gesture to retry, without leaving the gutter', async () => {
@@ -229,40 +259,45 @@ suite('PromptTimelineGutterRail', () => {
 		const afterMomentum = attempts;
 		wheel(2000);
 		await Promise.resolve();
-		assert.deepStrictEqual({ notified, afterMomentum, error: !!panel.querySelector('[role=status]'), attempts, rows: rowParts(rail).map(r => r.jump.textContent) },
-			{ notified: true, afterMomentum: 1, error: false, attempts: 2, rows: ['89', '90', '91'] });
+		assert.deepStrictEqual(
+			{ notified, afterMomentum, error: !!panel.querySelector('[role=status]'), attempts, rows: rowParts(rail).map(r => r.jump.textContent) },
+			{ notified: true, afterMomentum: 1, error: false, attempts: 2, rows: ['89', '90', '91'] }
+		);
 	});
 
-	test('opens for a pointer resting on the handle, not for one passing over it', () => runWithFakedTimers({ useFakeTimers: true }, async () => {
-		const rail = createRail(Array.from({ length: 3 }, (_, index) => tick(index)));
-		const handle = rail.domNode.querySelector<HTMLButtonElement>('.prompt-timeline-gutter-rest')!;
-		const dots = Array.from(rail.domNode.querySelectorAll<HTMLElement>('.prompt-timeline-gutter-dot'));
-		const revealed = () => rail.domNode.classList.contains('revealed');
-		const over = (target: HTMLElement) => target.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
-		const leave = () => handle.dispatchEvent(new MouseEvent('mouseout', { bubbles: true }));
+	test('opens for a pointer resting on the handle, not for one passing over it', () =>
+		runWithFakedTimers({ useFakeTimers: true }, async () => {
+			const rail = createRail(Array.from({ length: 3 }, (_, index) => tick(index)));
+			const handle = rail.domNode.querySelector<HTMLButtonElement>('.prompt-timeline-gutter-rest')!;
+			const dots = Array.from(rail.domNode.querySelectorAll<HTMLElement>('.prompt-timeline-gutter-dot'));
+			const revealed = () => rail.domNode.classList.contains('revealed');
+			const over = (target: HTMLElement) => target.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
+			const leave = () => handle.dispatchEvent(new MouseEvent('mouseout', { bubbles: true }));
 
-		over(dots[0]);
-		const entered = revealed();
-		await timeout(50);
-		const waiting = revealed();
-		leave();
-		await timeout(5000);
-		const passedOver = revealed();
+			over(dots[0]);
+			const entered = revealed();
+			await timeout(50);
+			const waiting = revealed();
+			leave();
+			await timeout(5000);
+			const passedOver = revealed();
 
-		// Scrubbing along the dots enters a new element each time, which must not restart the wait.
-		for (let i = 0; i < 20; i++) {
-			over(dots[i % dots.length]);
-			await timeout(100);
-		}
-		const rested = revealed();
-		leave();
-		const left = revealed();
+			// Scrubbing along the dots enters a new element each time, which must not restart the wait.
+			for (let i = 0; i < 20; i++) {
+				over(dots[i % dots.length]);
+				await timeout(100);
+			}
+			const rested = revealed();
+			leave();
+			const left = revealed();
 
-		over(dots[0]);
-		handle.click();
-		assert.deepStrictEqual({ entered, waiting, passedOver, rested, left, clicked: revealed() },
-			{ entered: false, waiting: false, passedOver: false, rested: true, left: false, clicked: true });
-	}));
+			over(dots[0]);
+			handle.click();
+			assert.deepStrictEqual(
+				{ entered, waiting, passedOver, rested, left, clicked: revealed() },
+				{ entered: false, waiting: false, passedOver: false, rested: true, left: false, clicked: true }
+			);
+		}));
 
 	test('highlights a row previewed from a dot and pairs a hovered title with its dot', () => {
 		const rail = createRail(Array.from({ length: 3 }, (_, index) => tick(index)));
@@ -273,26 +308,29 @@ suite('PromptTimelineGutterRail', () => {
 		rows[1].dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
 		const rowHover = {
 			rows: rows.map(row => row.classList.contains('preview')),
-			dots: dots.map(dot => dot.classList.contains('preview')),
+			dots: dots.map(dot => dot.classList.contains('preview'))
 		};
 
 		dots[2].dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
 		const dotHover = {
 			rows: rows.map(row => row.classList.contains('preview')),
-			dots: dots.map(dot => dot.classList.contains('preview')),
+			dots: dots.map(dot => dot.classList.contains('preview'))
 		};
 
-		assert.deepStrictEqual({ rowHover, dotHover }, {
-			rowHover: {
-				rows: [false, false, false],
-				dots: [false, true, false],
-			},
-			dotHover: {
-				// The pointer is over on the dot column, so the row itself highlights to point it out.
-				rows: [false, false, true],
-				dots: [false, false, true],
-			},
-		});
+		assert.deepStrictEqual(
+			{ rowHover, dotHover },
+			{
+				rowHover: {
+					rows: [false, false, false],
+					dots: [false, true, false]
+				},
+				dotHover: {
+					// The pointer is over on the dot column, so the row itself highlights to point it out.
+					rows: [false, false, true],
+					dots: [false, false, true]
+				}
+			}
+		);
 	});
 
 	test('keeps an active row hover visible in high contrast', () => {
@@ -315,22 +353,25 @@ suite('PromptTimelineGutterRail', () => {
 				color: style.outlineColor,
 				offset: style.outlineOffset,
 				style: style.outlineStyle,
-				width: style.outlineWidth,
+				width: style.outlineWidth
 			};
 		};
 		const hovered = readOutline();
 		activeJump.classList.add('focus-visible');
 		const focusedAndHovered = readOutline();
 
-		assert.deepStrictEqual({
-			active: activeJump.parentElement?.classList.contains('active'),
-			hovered,
-			focusedAndHovered,
-		}, {
-			active: true,
-			hovered: { color: 'rgb(243, 133, 24)', offset: '-1px', style: 'dashed', width: '1px' },
-			focusedAndHovered: { color: 'rgb(0, 127, 212)', offset: '-1px', style: 'solid', width: '1px' },
-		});
+		assert.deepStrictEqual(
+			{
+				active: activeJump.parentElement?.classList.contains('active'),
+				hovered,
+				focusedAndHovered
+			},
+			{
+				active: true,
+				hovered: { color: 'rgb(243, 133, 24)', offset: '-1px', style: 'dashed', width: '1px' },
+				focusedAndHovered: { color: 'rgb(0, 127, 212)', offset: '-1px', style: 'solid', width: '1px' }
+			}
+		);
 	});
 
 	test('maps row hover to the nearest sampled dot when capped', () => {
@@ -341,13 +382,16 @@ suite('PromptTimelineGutterRail', () => {
 		const dots = Array.from(rail.domNode.querySelectorAll<HTMLElement>('.prompt-timeline-gutter-dot'));
 		rows[25].dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
 
-		assert.deepStrictEqual({
-			dotCount: dots.length,
-			previewDot: dots.findIndex(dot => dot.classList.contains('preview')),
-		}, {
-			dotCount: 50,
-			previewDot: 24,
-		});
+		assert.deepStrictEqual(
+			{
+				dotCount: dots.length,
+				previewDot: dots.findIndex(dot => dot.classList.contains('preview'))
+			},
+			{
+				dotCount: 50,
+				previewDot: 24
+			}
+		);
 	});
 
 	test('offers only a title button even for a prompt with edits', () => {
@@ -358,8 +402,10 @@ suite('PromptTimelineGutterRail', () => {
 
 		const rows = rowParts(rail);
 		rows[1].jump.click();
-		assert.deepStrictEqual({ buttons: rows.map(({ row }) => [...row.querySelectorAll('button')].map(button => button.textContent)), selected },
-			{ buttons: [['0'], ['1']], selected: ['1'] });
+		assert.deepStrictEqual(
+			{ buttons: rows.map(({ row }) => [...row.querySelectorAll('button')].map(button => button.textContent)), selected },
+			{ buttons: [['0'], ['1']], selected: ['1'] }
+		);
 	});
 
 	test('moves between titles with Up/Down and Home/End, and returns to the handle on Escape', () => {
@@ -372,22 +418,29 @@ suite('PromptTimelineGutterRail', () => {
 
 		rows[0].jump.focus();
 		const path = [focus()];
-		keydown(list, 'ArrowDown', 40); path.push(focus());
-		keydown(list, 'ArrowUp', 38); path.push(focus());
-		keydown(list, 'End', 35); path.push(focus());
-		keydown(list, 'Home', 36); path.push(focus());
+		keydown(list, 'ArrowDown', 40);
+		path.push(focus());
+		keydown(list, 'ArrowUp', 38);
+		path.push(focus());
+		keydown(list, 'End', 35);
+		path.push(focus());
+		keydown(list, 'Home', 36);
+		path.push(focus());
 		keydown(list, 'Escape', 27);
 
-		assert.deepStrictEqual({
-			path,
-			dismissed: document.activeElement === handle && handle.ariaExpanded === 'false',
-			// Exactly one target across the whole flyout stays tabbable, so it is a single Tab stop.
-			tabbable: rows.filter(r => r.jump.tabIndex === 0).length,
-		}, {
-			path: [0, 1, 0, 2, 0],
-			dismissed: true,
-			tabbable: 1,
-		});
+		assert.deepStrictEqual(
+			{
+				path,
+				dismissed: document.activeElement === handle && handle.ariaExpanded === 'false',
+				// Exactly one target across the whole flyout stays tabbable, so it is a single Tab stop.
+				tabbable: rows.filter(r => r.jump.tabIndex === 0).length
+			},
+			{
+				path: [0, 1, 0, 2, 0],
+				dismissed: true,
+				tabbable: 1
+			}
+		);
 	});
 
 	test('activates the focused row target with Enter without letting chat keybindings see it', () => {
@@ -414,21 +467,24 @@ suite('PromptTimelineGutterRail', () => {
 		rail.setTicks([ticks[0], updated]);
 		rail.setActive(ticks[1].requestId);
 
-		assert.deepStrictEqual({
-			firstLabelPreserved: rows[0].jump.firstChild!.firstChild === label,
-			focused: document.activeElement === rows[0].jump,
-			tabbable: rows.filter(row => row.jump.tabIndex === 0).length,
-			label: rows[1].jump.textContent,
-			ariaLabel: rows[1].jump.getAttribute('aria-label'),
-			active: rows[1].jump.getAttribute('aria-current'),
-		}, {
-			firstLabelPreserved: true,
-			focused: true,
-			tabbable: 1,
-			label: 'Updated',
-			ariaLabel: 'Updated prompt',
-			active: 'location',
-		});
+		assert.deepStrictEqual(
+			{
+				firstLabelPreserved: rows[0].jump.firstChild!.firstChild === label,
+				focused: document.activeElement === rows[0].jump,
+				tabbable: rows.filter(row => row.jump.tabIndex === 0).length,
+				label: rows[1].jump.textContent,
+				ariaLabel: rows[1].jump.getAttribute('aria-label'),
+				active: rows[1].jump.getAttribute('aria-current')
+			},
+			{
+				firstLabelPreserved: true,
+				focused: true,
+				tabbable: 1,
+				label: 'Updated',
+				ariaLabel: 'Updated prompt',
+				active: 'location'
+			}
+		);
 	});
 
 	test('keeps the flyout above sticky scroll and the transcript scrollbar', () => {
@@ -459,13 +515,16 @@ suite('PromptTimelineGutterRail', () => {
 		const bounds = firstRow.getBoundingClientRect();
 		const topElement = document.elementFromPoint(bounds.left + bounds.width / 2, bounds.top + bounds.height / 2);
 
-		assert.deepStrictEqual({
-			panelReceivesPointer: panel.contains(topElement),
-			transcriptChromeReceivesPointer: transcriptChrome.contains(topElement),
-		}, {
-			panelReceivesPointer: true,
-			transcriptChromeReceivesPointer: false,
-		});
+		assert.deepStrictEqual(
+			{
+				panelReceivesPointer: panel.contains(topElement),
+				transcriptChromeReceivesPointer: transcriptChrome.contains(topElement)
+			},
+			{
+				panelReceivesPointer: true,
+				transcriptChromeReceivesPointer: false
+			}
+		);
 	});
 
 	test('widens the transcript gutter for the rail, except for a request being edited inline', () => {
@@ -481,15 +540,18 @@ suite('PromptTimelineGutterRail', () => {
 			return getWindow(element).getComputedStyle(element).paddingLeft;
 		};
 
-		assert.deepStrictEqual({
-			response: row('interactive-response'),
-			request: row('interactive-request'),
-			editing: row('interactive-request', 'editing'),
-		}, {
-			response: '24px',
-			request: '24px',
-			editing: '0px',
-		});
+		assert.deepStrictEqual(
+			{
+				response: row('interactive-response'),
+				request: row('interactive-request'),
+				editing: row('interactive-request', 'editing')
+			},
+			{
+				response: '24px',
+				request: '24px',
+				editing: '0px'
+			}
+		);
 	});
 });
 
@@ -507,25 +569,25 @@ suite('restDotCount', () => {
 	}
 
 	test('draws one dot per prompt while they fit, sampling only past the fixed cap', () => {
-		assert.deepStrictEqual([
-			restDotCount(0, 800),
-			restDotCount(1, 800),
-			restDotCount(12, 800),
-			restDotCount(50, 800),
-			restDotCount(400, 800),
-		], [0, 1, 12, 50, 50]);
+		assert.deepStrictEqual(
+			[restDotCount(0, 800), restDotCount(1, 800), restDotCount(12, 800), restDotCount(50, 800), restDotCount(400, 800)],
+			[0, 1, 12, 50, 50]
+		);
 	});
 
 	test('samples down to what a short rail can hold, and stays inside it', () => {
 		const counts = [restDotCount(40, 200), restDotCount(40, 120), restDotCount(40, 60)];
-		assert.deepStrictEqual({
-			counts,
-			fits: counts.map((dots, i) => fits(dots, [200, 120, 60][i])),
-		}, {
-			counts: [19, 9, 2],
-			// A rail too short for even the two-dot minimum is degenerate; the handle clips there (CSS).
-			fits: [true, true, false],
-		});
+		assert.deepStrictEqual(
+			{
+				counts,
+				fits: counts.map((dots, i) => fits(dots, [200, 120, 60][i]))
+			},
+			{
+				counts: [19, 9, 2],
+				// A rail too short for even the two-dot minimum is degenerate; the handle clips there (CSS).
+				fits: [true, true, false]
+			}
+		);
 	});
 
 	test('reserves room for the marker when the fixed cap forces sampling', () => {
@@ -533,16 +595,19 @@ suite('restDotCount', () => {
 		// 50, which makes the trailing marker appear — and 50 dots plus it need 424px of the 420px CSS
 		// allows. The count must drop to leave the marker room.
 		const dots = restDotCount(51, 444);
-		assert.deepStrictEqual({
-			dots,
-			fits: fits(dots, 444),
-			// A rail with room for all 50 plus the marker still draws all 50.
-			roomy: restDotCount(51, 448),
-		}, {
-			dots: 49,
-			fits: true,
-			roomy: 50,
-		});
+		assert.deepStrictEqual(
+			{
+				dots,
+				fits: fits(dots, 444),
+				// A rail with room for all 50 plus the marker still draws all 50.
+				roomy: restDotCount(51, 448)
+			},
+			{
+				dots: 49,
+				fits: true,
+				roomy: 50
+			}
+		);
 	});
 
 	test('falls back to the fixed cap when the rail has not been measured yet', () => {

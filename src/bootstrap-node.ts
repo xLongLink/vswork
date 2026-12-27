@@ -40,7 +40,6 @@ if (!process.env['VSCODE_HANDLES_SIGPIPE']) {
 // -  all OS: store the `process.cwd()` inside `VSCODE_CWD` for consistent lookups
 function setupCurrentWorkingDirectory(): void {
 	try {
-
 		// Store the `process.cwd()` inside `VSCODE_CWD`
 		// for consistent lookups, but make sure to only
 		// do this once unless defined already from e.g.
@@ -159,7 +158,10 @@ export function removeGlobalNodeJsModuleLookupPaths(): void {
 		const paths = originalResolveLookupPaths(moduleName, parent);
 		if (Array.isArray(paths)) {
 			let commonSuffixLength = 0;
-			while (commonSuffixLength < paths.length && paths[paths.length - 1 - commonSuffixLength] === globalPaths[globalPaths.length - 1 - commonSuffixLength]) {
+			while (
+				commonSuffixLength < paths.length &&
+				paths[paths.length - 1 - commonSuffixLength] === globalPaths[globalPaths.length - 1 - commonSuffixLength]
+			) {
 				commonSuffixLength++;
 			}
 

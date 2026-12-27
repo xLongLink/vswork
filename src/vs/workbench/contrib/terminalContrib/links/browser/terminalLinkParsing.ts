@@ -122,7 +122,7 @@ function generateLinkSuffixRegex(eolOnly: boolean) {
 		// foo: (339, 12)
 		// foo(339:12)                             [#229842]
 		// foo (339:12)                            [#229842]
-		`:? ?[\\[\\(]${r()}(?:(?:, ?|:)${c()})?[\\]\\)]` + eolSuffix,
+		`:? ?[\\[\\(]${r()}(?:(?:, ?|:)${c()})?[\\]\\)]` + eolSuffix
 	];
 
 	const suffixClause = lineAndColumnRegexClauses
@@ -241,14 +241,12 @@ function binaryInsert(list: IParsedLink[], newItem: IParsedLink, low: number, hi
 	}
 	// Find the index where the newItem would be inserted
 	const mid = Math.floor((low + high) / 2);
-	if (
-		mid >= list.length ||
-		(newItem.path.index < list[mid].path.index && (mid === 0 || newItem.path.index > list[mid - 1].path.index))
-	) {
+	if (mid >= list.length || (newItem.path.index < list[mid].path.index && (mid === 0 || newItem.path.index > list[mid - 1].path.index))) {
 		// Check if it conflicts with an existing link before adding
 		if (
 			mid >= list.length ||
-			(newItem.path.index + newItem.path.text.length < list[mid].path.index && (mid === 0 || newItem.path.index > list[mid - 1].path.index + list[mid - 1].path.text.length))
+			(newItem.path.index + newItem.path.text.length < list[mid].path.index &&
+				(mid === 0 || newItem.path.index > list[mid - 1].path.index + list[mid - 1].path.text.length))
 		) {
 			list.splice(mid, 0, newItem);
 		}
@@ -353,14 +351,24 @@ enum RegexPathConstants {
 	WinOtherPathPrefix = '\\.\\.?|\\~',
 	WinPathSeparatorClause = '(?:\\\\|\\/)',
 	WinExcludedPathCharactersClause = '[^\\0<>\\?\\|\\/\\s!`&*()\'":;]',
-	WinExcludedStartPathCharactersClause = '[^\\0<>\\?\\|\\/\\s!`&*()\\[\\]\'":;]',
+	WinExcludedStartPathCharactersClause = '[^\\0<>\\?\\|\\/\\s!`&*()\\[\\]\'":;]'
 }
 
 /**
  * A regex that matches non-Windows paths, such as `/foo`, `~/foo`, `./foo`, `../foo` and
  * `foo/bar`.
  */
-const unixLocalLinkClause = '(?:(?:' + RegexPathConstants.PathPrefix + '|(?:' + RegexPathConstants.ExcludedStartPathCharactersClause + RegexPathConstants.ExcludedPathCharactersClause + '*))?(?:' + RegexPathConstants.PathSeparatorClause + '(?:' + RegexPathConstants.ExcludedPathCharactersClause + ')+)+)';
+const unixLocalLinkClause =
+	'(?:(?:' +
+	RegexPathConstants.PathPrefix +
+	'|(?:' +
+	RegexPathConstants.ExcludedStartPathCharactersClause +
+	RegexPathConstants.ExcludedPathCharactersClause +
+	'*))?(?:' +
+	RegexPathConstants.PathSeparatorClause +
+	'(?:' +
+	RegexPathConstants.ExcludedPathCharactersClause +
+	')+)+)';
 
 /**
  * A regex clause that matches the start of an absolute path on Windows, such as: `C:`, `c:`,
@@ -372,7 +380,17 @@ export const winDrivePrefix = '(?:\\\\\\\\\\?\\\\|file:\\/\\/\\/)?[a-zA-Z]:';
  * A regex that matches Windows paths, such as `\\?\c:\foo`, `c:\foo`, `~\foo`, `.\foo`, `..\foo`
  * and `foo\bar`.
  */
-const winLocalLinkClause = '(?:(?:' + `(?:${winDrivePrefix}|${RegexPathConstants.WinOtherPathPrefix})` + '|(?:' + RegexPathConstants.WinExcludedStartPathCharactersClause + RegexPathConstants.WinExcludedPathCharactersClause + '*))?(?:' + RegexPathConstants.WinPathSeparatorClause + '(?:' + RegexPathConstants.WinExcludedPathCharactersClause + ')+)+)';
+const winLocalLinkClause =
+	'(?:(?:' +
+	`(?:${winDrivePrefix}|${RegexPathConstants.WinOtherPathPrefix})` +
+	'|(?:' +
+	RegexPathConstants.WinExcludedStartPathCharactersClause +
+	RegexPathConstants.WinExcludedPathCharactersClause +
+	'*))?(?:' +
+	RegexPathConstants.WinPathSeparatorClause +
+	'(?:' +
+	RegexPathConstants.WinExcludedPathCharactersClause +
+	')+)+)';
 
 /**
  * A regex clause that matches the known single-character prefixes used in git diffs.

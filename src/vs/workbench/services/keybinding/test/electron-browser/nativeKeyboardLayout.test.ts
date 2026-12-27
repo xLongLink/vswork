@@ -19,7 +19,6 @@ import { NativeKeyboardLayoutService } from '../../electron-browser/nativeKeyboa
 
 // The Windows keyboard mapper resolves key presses by key code, and only Linux provides the layouts
 (isWindows ? suite.skip : suite)('KeyboardLayoutService (native)', () => {
-
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('resolves a key press with the layout that produced it', async () => {
@@ -33,22 +32,22 @@ import { NativeKeyboardLayoutService } from '../../electron-browser/nativeKeyboa
 			keyboardMapping: ru,
 			keyboardLayouts: [
 				{ keyboardLayoutInfo: info(0, 'us,ru'), keyboardMapping: us },
-				{ keyboardLayoutInfo: info(1, 'us,ru'), keyboardMapping: ru },
+				{ keyboardLayoutInfo: info(1, 'us,ru'), keyboardMapping: ru }
 			]
 		};
-		const channel = new class extends mock<IChannel>() {
+		const channel = new (class extends mock<IChannel>() {
 			override async call<T>(): Promise<T> {
 				return data as T;
 			}
 			override listen<T>(): Event<T> {
 				return Event.None;
 			}
-		};
-		const mainProcessService = new class extends mock<IMainProcessService>() {
+		})();
+		const mainProcessService = new (class extends mock<IMainProcessService>() {
 			override getChannel(): IChannel {
 				return channel;
 			}
-		};
+		})();
 		const nativeKeyboardLayoutService = store.add(new NativeKeyboardLayoutService(mainProcessService));
 		await nativeKeyboardLayoutService.initialize();
 		const keyboardLayoutService = store.add(new KeyboardLayoutService(nativeKeyboardLayoutService, new TestConfigurationService()));
@@ -61,19 +60,22 @@ import { NativeKeyboardLayoutService } from '../../electron-browser/nativeKeyboa
 			return { switched, label: keyboardLayoutService.getKeyboardMapper().resolveKeyboardEvent(keyboardEvent).getUserSettingsLabel() };
 		};
 
-		assert.deepStrictEqual({
-			inRussian: pressCtrlSlash('.'),
-			inEnglish: pressCtrlSlash('/'),
-			inEnglishAgain: pressCtrlSlash('/'),
-			changes,
-			layout: keyboardLayoutService.getCurrentKeyboardLayout(),
-		}, {
-			// In Russian, the Slash key types `.`: Ctrl+Slash is Ctrl+., which runs Quick Fix
-			inRussian: { switched: false, label: 'ctrl+[Slash]' },
-			inEnglish: { switched: true, label: 'ctrl+/' },
-			inEnglishAgain: { switched: false, label: 'ctrl+/' },
-			changes: 1,
-			layout: info(0, 'us,ru'),
-		});
+		assert.deepStrictEqual(
+			{
+				inRussian: pressCtrlSlash('.'),
+				inEnglish: pressCtrlSlash('/'),
+				inEnglishAgain: pressCtrlSlash('/'),
+				changes,
+				layout: keyboardLayoutService.getCurrentKeyboardLayout()
+			},
+			{
+				// In Russian, the Slash key types `.`: Ctrl+Slash is Ctrl+., which runs Quick Fix
+				inRussian: { switched: false, label: 'ctrl+[Slash]' },
+				inEnglish: { switched: true, label: 'ctrl+/' },
+				inEnglishAgain: { switched: false, label: 'ctrl+/' },
+				changes: 1,
+				layout: info(0, 'us,ru')
+			}
+		);
 	});
 });

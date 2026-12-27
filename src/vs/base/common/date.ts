@@ -150,9 +150,7 @@ export function fromNow(date: number | Date, appendAgoLabel?: boolean, useFullTi
 				? localize('date.fromNow.days.singular.ago', '{0} day ago', value)
 				: localize('date.fromNow.days.plural.ago', '{0} days ago', value);
 		} else {
-			return value === 1
-				? localize('date.fromNow.days.singular', '{0} day', value)
-				: localize('date.fromNow.days.plural', '{0} days', value);
+			return value === 1 ? localize('date.fromNow.days.singular', '{0} day', value) : localize('date.fromNow.days.plural', '{0} days', value);
 		}
 	}
 
@@ -260,14 +258,10 @@ export function fromNowByDay(date: number | Date, appendAgoLabel?: boolean, useF
 export function getDurationString(ms: number, useFullTimeWords?: boolean) {
 	const seconds = Math.abs(ms / 1000);
 	if (seconds < 1) {
-		return useFullTimeWords
-			? localize('duration.ms.full', '{0} milliseconds', ms)
-			: localize('duration.ms', '{0}ms', ms);
+		return useFullTimeWords ? localize('duration.ms.full', '{0} milliseconds', ms) : localize('duration.ms', '{0}ms', ms);
 	}
 	if (seconds < minute) {
-		return useFullTimeWords
-			? localize('duration.s.full', '{0} seconds', Math.round(ms) / 1000)
-			: localize('duration.s', '{0}s', Math.round(ms) / 1000);
+		return useFullTimeWords ? localize('duration.s.full', '{0} seconds', Math.round(ms) / 1000) : localize('duration.s', '{0}s', Math.round(ms) / 1000);
 	}
 	if (seconds < hour) {
 		return useFullTimeWords
@@ -283,14 +277,22 @@ export function getDurationString(ms: number, useFullTimeWords?: boolean) {
 }
 
 export function toLocalISOString(date: Date): string {
-	return date.getFullYear() +
-		'-' + String(date.getMonth() + 1).padStart(2, '0') +
-		'-' + String(date.getDate()).padStart(2, '0') +
-		'T' + String(date.getHours()).padStart(2, '0') +
-		':' + String(date.getMinutes()).padStart(2, '0') +
-		':' + String(date.getSeconds()).padStart(2, '0') +
-		'.' + (date.getMilliseconds() / 1000).toFixed(3).slice(2, 5) +
-		'Z';
+	return (
+		date.getFullYear() +
+		'-' +
+		String(date.getMonth() + 1).padStart(2, '0') +
+		'-' +
+		String(date.getDate()).padStart(2, '0') +
+		'T' +
+		String(date.getHours()).padStart(2, '0') +
+		':' +
+		String(date.getMinutes()).padStart(2, '0') +
+		':' +
+		String(date.getSeconds()).padStart(2, '0') +
+		'.' +
+		(date.getMilliseconds() / 1000).toFixed(3).slice(2, 5) +
+		'Z'
+	);
 }
 
 export const safeIntl = {

@@ -6,7 +6,18 @@
 import { ok, strictEqual } from 'assert';
 import * as marked from '../../../../../../base/common/marked/marked.js';
 import { appendEscapedMarkdownInlineCode } from '../../../../../../base/common/htmlContent.js';
-import { generateAutoApproveActions, TRUNCATION_MESSAGE, dedupeRules, isPowerShell, truncateOutputKeepingTail, extractCdPrefix, normalizeTerminalCommandForDisplay, normalizeCommandForExecution, isMultilineCommand, buildCommandDisplayText } from '../../browser/runInTerminalHelpers.js';
+import {
+	generateAutoApproveActions,
+	TRUNCATION_MESSAGE,
+	dedupeRules,
+	isPowerShell,
+	truncateOutputKeepingTail,
+	extractCdPrefix,
+	normalizeTerminalCommandForDisplay,
+	normalizeCommandForExecution,
+	isMultilineCommand,
+	buildCommandDisplayText
+} from '../../browser/runInTerminalHelpers.js';
 import { buildCompletionNotificationCommand } from '../../browser/tools/runInTerminalTool.js';
 import { OperatingSystem } from '../../../../../../base/common/platform.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
@@ -436,17 +447,12 @@ suite('generateAutoApproveActions', () => {
 		const commandLine = 'mvn -DskipIT test && gradle --info build';
 		const subCommands = ['mvn -DskipIT test', 'gradle --info build'];
 		const autoApproveResult = {
-			subCommandResults: [
-				createMockResult('noMatch', 'not approved'),
-				createMockResult('noMatch', 'not approved')
-			],
+			subCommandResults: [createMockResult('noMatch', 'not approved'), createMockResult('noMatch', 'not approved')],
 			commandLineResult: createMockResult('noMatch', 'not approved')
 		};
 
 		const actions = generateAutoApproveActions(commandLine, subCommands, autoApproveResult);
-		const subCommandAction = actions.find(action =>
-			action.label.includes('mvn -DskipIT test') && action.label.includes('gradle --info build')
-		);
+		const subCommandAction = actions.find(action => action.label.includes('mvn -DskipIT test') && action.label.includes('gradle --info build'));
 		ok(subCommandAction, 'Should suggest both mvn -DskipIT test and gradle --info build');
 	});
 
@@ -475,7 +481,6 @@ suite('generateAutoApproveActions', () => {
 		const subCommandAction = actions.find(action => action.label.includes('mvn -DskipIT test') && action.label.includes('Always Allow Command:'));
 		strictEqual(subCommandAction, undefined, 'Should not suggest approval for already approved commands');
 	});
-
 });
 
 suite('extractCdPrefix', () => {
@@ -545,7 +550,7 @@ suite('isMultilineCommand', () => {
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('should return true for heredoc', () => {
-		strictEqual(isMultilineCommand('cat > file.txt << \'EOF\'\nhello world\nEOF'), true);
+		strictEqual(isMultilineCommand(`cat > file.txt << 'EOF'\nhello world\nEOF`), true);
 	});
 
 	test('should return true for multi-statement with \\n', () => {

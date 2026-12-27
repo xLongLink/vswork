@@ -26,7 +26,7 @@ export function listProcesses(rootPid: number): Promise<ProcessItem> {
 					pid,
 					ppid,
 					load,
-					mem: isWindows ? mem : (totalMemory * (mem / 100))
+					mem: isWindows ? mem : totalMemory * (mem / 100)
 				};
 				map.set(pid, item);
 
@@ -111,56 +111,59 @@ export function listProcesses(rootPid: number): Promise<ProcessItem> {
 				}
 			};
 
-			(import('@vscode/windows-process-tree')).then(windowsProcessTree => {
-				windowsProcessTree.getProcessList(rootPid, (processList) => {
-					if (!processList) {
-						reject(new Error(`Root process ${rootPid} not found`));
-						return;
-					}
-					windowsProcessTree.getProcessCpuUsage(processList, (completeProcessList) => {
-						const processItems: Map<number, ProcessItem> = new Map();
-						completeProcessList.forEach(process => {
-							const commandLine = cleanUNCPrefix(process.commandLine || '');
-							processItems.set(process.pid, {
-								name: findName(commandLine),
-								cmd: commandLine,
-								pid: process.pid,
-								ppid: process.ppid,
-								load: process.cpu || 0,
-								mem: process.memory || 0
-							});
-						});
-
-						rootItem = processItems.get(rootPid);
-						if (rootItem) {
-							processItems.forEach(item => {
-								const parent = processItems.get(item.ppid);
-								if (parent) {
-									if (!parent.children) {
-										parent.children = [];
-									}
-									parent.children.push(item);
-								}
-							});
-
-							processItems.forEach(item => {
-								if (item.children) {
-									item.children = item.children.sort((a, b) => a.pid - b.pid);
-								}
-							});
-							resolve(rootItem);
-						} else {
+			import('@vscode/windows-process-tree').then(windowsProcessTree => {
+				windowsProcessTree.getProcessList(
+					rootPid,
+					processList => {
+						if (!processList) {
 							reject(new Error(`Root process ${rootPid} not found`));
+							return;
 						}
-					});
-				}, windowsProcessTree.ProcessDataFlag.CommandLine | windowsProcessTree.ProcessDataFlag.Memory);
+						windowsProcessTree.getProcessCpuUsage(processList, completeProcessList => {
+							const processItems: Map<number, ProcessItem> = new Map();
+							completeProcessList.forEach(process => {
+								const commandLine = cleanUNCPrefix(process.commandLine || '');
+								processItems.set(process.pid, {
+									name: findName(commandLine),
+									cmd: commandLine,
+									pid: process.pid,
+									ppid: process.ppid,
+									load: process.cpu || 0,
+									mem: process.memory || 0
+								});
+							});
+
+							rootItem = processItems.get(rootPid);
+							if (rootItem) {
+								processItems.forEach(item => {
+									const parent = processItems.get(item.ppid);
+									if (parent) {
+										if (!parent.children) {
+											parent.children = [];
+										}
+										parent.children.push(item);
+									}
+								});
+
+								processItems.forEach(item => {
+									if (item.children) {
+										item.children = item.children.sort((a, b) => a.pid - b.pid);
+									}
+								});
+								resolve(rootItem);
+							} else {
+								reject(new Error(`Root process ${rootPid} not found`));
+							}
+						});
+					},
+					windowsProcessTree.ProcessDataFlag.CommandLine | windowsProcessTree.ProcessDataFlag.Memory
+				);
 			});
 		}
 
 		// OS X & Linux
 		else {
 			function calculateLinuxCpuUsage() {
-
 				// Flatten rootItem to get a list of all VSCode processes
 				let processes = [rootItem];
 				const pids: number[] = [];

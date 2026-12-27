@@ -21,13 +21,15 @@ suite('BrowserViewEmulator user agent', () => {
 		let userAgent = DEFAULT_UA;
 		const webContents = Object.assign(new EventEmitter(), {
 			getUserAgent: () => userAgent,
-			setUserAgent: (ua: string) => { userAgent = ua; },
+			setUserAgent: (ua: string) => {
+				userAgent = ua;
+			},
 			isDestroyed: () => true,
-			disableDeviceEmulation: () => { },
+			disableDeviceEmulation: () => {}
 		});
 		const browser = {
 			webContents,
-			debugger: { registerCommandInterceptor: () => Disposable.None },
+			debugger: { registerCommandInterceptor: () => Disposable.None }
 		};
 		const emulator = disposables.add(new BrowserViewEmulator(browser as unknown as BrowserView, new NullLogService()));
 		return { emulator, getUserAgent: () => userAgent };

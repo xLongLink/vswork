@@ -19,21 +19,20 @@ import { ISessionsProvidersService } from '../sessionsProvidersService.js';
  * Reports dispatch failures and forwards supported cancellation without creating run sessions.
  */
 export class AutomationRunner implements IAutomationRunner {
-
 	declare readonly _serviceBrand: undefined;
 
 	constructor(
 		@IAutomationService private readonly automationService: IAutomationService,
 		@ISessionsProvidersService private readonly sessionsProvidersService: ISessionsProvidersService,
 		@ILogService private readonly logService: ILogService,
-		@INotificationService private readonly notificationService: INotificationService,
-	) { }
+		@INotificationService private readonly notificationService: INotificationService
+	) {}
 
 	runOnce(automation: IAutomationDescriptor, token: CancellationToken = CancellationToken.None): IAutomationRunOperation {
 		const dispatched = new DeferredPromise<IAutomationRunDispatch>();
 		return {
 			whenDispatched: dispatched.p,
-			whenCompleted: this.run(automation, token, dispatched),
+			whenCompleted: this.run(automation, token, dispatched)
 		};
 	}
 
@@ -81,7 +80,14 @@ export class AutomationRunner implements IAutomationRunner {
 				} else if (token.isCancellationRequested) {
 					await dispatched.complete({ kind: 'notStarted', reason: 'cancelled', run: result.run });
 				} else {
-					this.notificationService.error(localize('automationDispatchFailed', "Automation '{0}' did not start a session: {1}", automation.name, result.run.errorMessage ?? localize('automationDispatchNoSession', "The Agent Host ended the run without a session.")));
+					this.notificationService.error(
+						localize(
+							'automationDispatchFailed',
+							"Automation '{0}' did not start a session: {1}",
+							automation.name,
+							result.run.errorMessage ?? localize('automationDispatchNoSession', 'The Agent Host ended the run without a session.')
+						)
+					);
 					await dispatched.complete({ kind: 'notStarted', reason: 'error', run: result.run });
 				}
 				if (token.isCancellationRequested) {
@@ -103,14 +109,18 @@ export class AutomationRunner implements IAutomationRunner {
 				return;
 			}
 			this.logService.error(`[AutomationRunner] Host run request for ${automation.id} failed`, error);
-			this.notificationService.error(localize('automationRunFailed', "Automation '{0}' failed: {1}", automation.name, error instanceof Error ? error.message : String(error)));
+			this.notificationService.error(
+				localize('automationRunFailed', "Automation '{0}' failed: {1}", automation.name, error instanceof Error ? error.message : String(error))
+			);
 			await dispatched.complete({ kind: 'notStarted', reason: error instanceof AutomationUnavailableError ? 'targetUnavailable' : 'error' });
 		}
 	}
 
 	private assertProviderAvailable(providerId: string | undefined): void {
 		if (providerId === undefined) {
-			throw new AutomationUnavailableError(localize('automationHostNotSelected', "This automation has no Agent Host. Duplicate it and select an Agent Host."));
+			throw new AutomationUnavailableError(
+				localize('automationHostNotSelected', 'This automation has no Agent Host. Duplicate it and select an Agent Host.')
+			);
 		}
 		const provider = this.sessionsProvidersService.getProvider(providerId);
 		if (provider === undefined) {
@@ -118,20 +128,29 @@ export class AutomationRunner implements IAutomationRunner {
 		}
 		const store = provider.automations;
 		if (store === undefined) {
-			throw new AutomationUnavailableError(localize('automationProviderUnsupported', "{0} does not support automations. Use an Agent Host that supports automations.", provider.label));
+			throw new AutomationUnavailableError(
+				localize('automationProviderUnsupported', '{0} does not support automations. Use an Agent Host that supports automations.', provider.label)
+			);
 		}
 		if (store.enabled?.get() === false) {
-			throw new AutomationUnavailableError(localize('automationProviderDisabled', "Automations from {0} are disabled.", provider.label));
+			throw new AutomationUnavailableError(localize('automationProviderDisabled', 'Automations from {0} are disabled.', provider.label));
 		}
 		switch (store.catalogueState.get()) {
 			case 'ready':
 				return;
 			case 'loading':
-				throw new AutomationUnavailableError(localize('automationHostLoading', "Automations from {0} are still loading. Wait for loading to finish, then try again.", provider.label));
+				throw new AutomationUnavailableError(
+					localize('automationHostLoading', 'Automations from {0} are still loading. Wait for loading to finish, then try again.', provider.label)
+				);
 			case 'error':
-				throw new AutomationUnavailableError(localize('automationHostLoadError', "Automations from {0} could not be loaded. Reconnect to the Agent Host and try again.", provider.label));
+				throw new AutomationUnavailableError(
+					localize('automationHostLoadError', 'Automations from {0} could not be loaded. Reconnect to the Agent Host and try again.', provider.label)
+				);
 			case 'unavailable':
-				throw new AutomationUnavailableError(store.unavailableReason?.get() ?? localize('automationHostUnavailable', "{0} is unavailable. Reconnect to the Agent Host and try again.", provider.label));
+				throw new AutomationUnavailableError(
+					store.unavailableReason?.get() ??
+						localize('automationHostUnavailable', '{0} is unavailable. Reconnect to the Agent Host and try again.', provider.label)
+				);
 		}
 	}
 }

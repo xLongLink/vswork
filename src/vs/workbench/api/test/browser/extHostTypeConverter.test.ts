@@ -3,11 +3,19 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-
 import assert from 'assert';
 import type * as vscode from 'vscode';
 import * as extHostTypes from '../../common/extHostTypes.js';
-import { ChatAgentRequest, ChatAgentResult, LanguageModelChatMessage2, MarkdownString, NotebookCellOutputItem, NotebookData, LanguageSelector, WorkspaceEdit } from '../../common/extHostTypeConverters.js';
+import {
+	ChatAgentRequest,
+	ChatAgentResult,
+	LanguageModelChatMessage2,
+	MarkdownString,
+	NotebookCellOutputItem,
+	NotebookData,
+	LanguageSelector,
+	WorkspaceEdit
+} from '../../common/extHostTypeConverters.js';
 import { isEmptyObject } from '../../../../base/common/types.js';
 import { URI } from '../../../../base/common/uri.js';
 import { IWorkspaceTextEditDto } from '../../common/extHost.protocol.js';
@@ -19,7 +27,6 @@ import { IChatAgentRequest } from '../../../contrib/chat/common/participants/cha
 import { nullExtensionDescription } from '../../../services/extensions/common/extensions.js';
 
 suite('ExtHostTypeConverter', function () {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	function size<T>(from: Record<any, any>): number {
@@ -33,7 +40,6 @@ suite('ExtHostTypeConverter', function () {
 	}
 
 	test('MarkdownConvert - uris', function () {
-
 		let data = MarkdownString.from('Hello');
 		assert.strictEqual(isEmptyObject(data.uris), true);
 		assert.strictEqual(data.value, 'Hello');
@@ -79,13 +85,12 @@ suite('ExtHostTypeConverter', function () {
 	});
 
 	test('LanguageModelChatMessage2 converters preserve tool-result data parts across the provider boundary #313920', function () {
-
 		// Platform converters round-trip data parts unchanged (unknown mime types aren't stripped), so the producer must gate emission (#313920).
 		const CACHE_CONTROL_MIME = 'cache_control';
 
 		const toolResult = new extHostTypes.LanguageModelToolResultPart('call-1', [
 			new extHostTypes.LanguageModelTextPart('the tool output'),
-			new extHostTypes.LanguageModelDataPart(new TextEncoder().encode('ephemeral'), CACHE_CONTROL_MIME),
+			new extHostTypes.LanguageModelDataPart(new TextEncoder().encode('ephemeral'), CACHE_CONTROL_MIME)
 		]);
 		const hostMessage = extHostTypes.LanguageModelChatMessage2.User([toolResult]);
 
@@ -93,27 +98,31 @@ suite('ExtHostTypeConverter', function () {
 		const providerToolResult = providerMessage.content[0] as extHostTypes.LanguageModelToolResultPart;
 		const roundTrippedPart = providerToolResult.content[1] as extHostTypes.LanguageModelDataPart;
 
-		assert.deepStrictEqual({
-			mimeType: roundTrippedPart.mimeType,
-			decodedData: new TextDecoder().decode(roundTrippedPart.data),
-			marshalled: roundTrippedPart.toJSON(),
-			naiveSerialization: JSON.stringify(roundTrippedPart),
-		}, {
-			mimeType: 'cache_control',
-			decodedData: 'ephemeral',
-			marshalled: {
-				$mid: MarshalledId.LanguageModelDataPart,
-				mimeType: 'cache_control',
-				data: 'ZXBoZW1lcmFs', // base64('ephemeral')
-				audience: undefined,
+		assert.deepStrictEqual(
+			{
+				mimeType: roundTrippedPart.mimeType,
+				decodedData: new TextDecoder().decode(roundTrippedPart.data),
+				marshalled: roundTrippedPart.toJSON(),
+				naiveSerialization: JSON.stringify(roundTrippedPart)
 			},
-			naiveSerialization: '{"$mid":24,"mimeType":"cache_control","data":"ZXBoZW1lcmFs"}',
-		});
+			{
+				mimeType: 'cache_control',
+				decodedData: 'ephemeral',
+				marshalled: {
+					$mid: MarshalledId.LanguageModelDataPart,
+					mimeType: 'cache_control',
+					data: 'ZXBoZW1lcmFs', // base64('ephemeral')
+					audience: undefined
+				},
+				naiveSerialization: '{"$mid":24,"mimeType":"cache_control","data":"ZXBoZW1lcmFs"}'
+			}
+		);
 	});
 
 	test('NPM script explorer running a script from the hover does not work #65561', function () {
-
-		const data = MarkdownString.from('*hello* [click](command:npm.runScriptFromHover?%7B%22documentUri%22%3A%7B%22%24mid%22%3A1%2C%22external%22%3A%22file%3A%2F%2F%2Fc%253A%2Ffoo%2Fbaz.ex%22%2C%22path%22%3A%22%2Fc%3A%2Ffoo%2Fbaz.ex%22%2C%22scheme%22%3A%22file%22%7D%2C%22script%22%3A%22dev%22%7D)');
+		const data = MarkdownString.from(
+			'*hello* [click](command:npm.runScriptFromHover?%7B%22documentUri%22%3A%7B%22%24mid%22%3A1%2C%22external%22%3A%22file%3A%2F%2F%2Fc%253A%2Ffoo%2Fbaz.ex%22%2C%22path%22%3A%22%2Fc%3A%2Ffoo%2Fbaz.ex%22%2C%22scheme%22%3A%22file%22%7D%2C%22script%22%3A%22dev%22%7D)'
+		);
 		// assert that both uri get extracted but that the latter is only decoded once...
 		assert.strictEqual(size(data.uris!), 2);
 		for (const value of Object.values(data.uris!)) {
@@ -126,7 +135,6 @@ suite('ExtHostTypeConverter', function () {
 	});
 
 	test('Notebook metadata is ignored when using Notebook Serializer #125716', function () {
-
 		const d = new extHostTypes.NotebookData([]);
 		d.cells.push(new extHostTypes.NotebookCellData(extHostTypes.NotebookCellKind.Code, 'hello', 'fooLang'));
 		d.metadata = { foo: 'bar', bar: 123 };
@@ -140,7 +148,6 @@ suite('ExtHostTypeConverter', function () {
 	});
 
 	test('NotebookCellOutputItem', function () {
-
 		const item = extHostTypes.NotebookCellOutputItem.text('Hello', 'foo/bar');
 
 		const dto = NotebookCellOutputItem.from(item);
@@ -162,12 +169,11 @@ suite('ExtHostTypeConverter', function () {
 			notebookType: 'xxx',
 			scheme: undefined,
 			pattern: undefined,
-			exclusive: undefined,
+			exclusive: undefined
 		});
 	});
 
 	test('WorkspaceEdit round-trip preserves insertAsSnippet and keepWhitespace (#178654, #325990)', function () {
-
 		const uri = URI.parse('file:///foo/bar');
 		const ws = new extHostTypes.WorkspaceEdit();
 		const snippet = extHostTypes.SnippetTextEdit.insert(new extHostTypes.Position(1, 1), new extHostTypes.SnippetString('foo$0bar'));
@@ -187,7 +193,6 @@ suite('ExtHostTypeConverter', function () {
 });
 
 suite('ChatAgentResult', function () {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('reviveMetadata - roundtrips base64-encoded LanguageModelDataPart', function () {
@@ -207,7 +212,7 @@ suite('ChatAgentResult', function () {
 		const legacySerialized = {
 			$mid: MarshalledId.LanguageModelDataPart,
 			data: { type: 'Buffer', data: [1, 2, 3] },
-			mimeType: 'image/jpeg',
+			mimeType: 'image/jpeg'
 		};
 
 		const result = ChatAgentResult.to({ metadata: { part: legacySerialized } });
@@ -222,7 +227,7 @@ suite('ChatAgentResult', function () {
 		const malformed = {
 			$mid: MarshalledId.LanguageModelDataPart,
 			data: null,
-			mimeType: 'image/png',
+			mimeType: 'image/png'
 		};
 
 		assert.doesNotThrow(() => ChatAgentResult.to({ metadata: { part: malformed } }));
@@ -230,7 +235,6 @@ suite('ChatAgentResult', function () {
 });
 
 suite('ChatAgentRequest', function () {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('tool invocation token identifies the request it was issued for', function () {
@@ -240,15 +244,27 @@ suite('ChatAgentRequest', function () {
 			agentId: 'agentId',
 			message: '',
 			variables: { variables: [] },
-			location: ChatAgentLocation.Chat,
+			location: ChatAgentLocation.Chat
 		};
 
-		const chatRequest = ChatAgentRequest.to(request, undefined, {} as vscode.LanguageModelChat, undefined, [], new Map(), nullExtensionDescription, new NullLogService());
+		const chatRequest = ChatAgentRequest.to(
+			request,
+			undefined,
+			{} as vscode.LanguageModelChat,
+			undefined,
+			[],
+			new Map(),
+			nullExtensionDescription,
+			new NullLogService()
+		);
 
-		assert.deepStrictEqual({ ...chatRequest.toolInvocationToken as object }, {
-			sessionResource: request.sessionResource,
-			requestId: 'subagent-request',
-			workingDirectory: undefined,
-		});
+		assert.deepStrictEqual(
+			{ ...(chatRequest.toolInvocationToken as object) },
+			{
+				sessionResource: request.sessionResource,
+				requestId: 'subagent-request',
+				workingDirectory: undefined
+			}
+		);
 	});
 });

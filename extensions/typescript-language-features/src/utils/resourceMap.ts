@@ -14,7 +14,6 @@ import { looksLikeAbsoluteWindowsPath } from './fs';
  * file systems.
  */
 export class ResourceMap<T> {
-
 	private static readonly defaultPathNormalizer = (resource: vscode.Uri): string => {
 		if (resource.scheme === fileSchemes.file) {
 			return resource.fsPath;
@@ -28,8 +27,8 @@ export class ResourceMap<T> {
 		protected readonly _normalizePath: (resource: vscode.Uri) => string | undefined = ResourceMap.defaultPathNormalizer,
 		protected readonly config: {
 			readonly onCaseInsensitiveFileSystem: boolean;
-		},
-	) { }
+		}
+	) {}
 
 	public get size() {
 		return this._map.size;

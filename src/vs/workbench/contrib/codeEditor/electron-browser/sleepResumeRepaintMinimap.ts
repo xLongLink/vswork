@@ -9,18 +9,16 @@ import { INativeHostService } from '../../../../platform/native/common/native.js
 import { Disposable } from '../../../../base/common/lifecycle.js';
 
 class SleepResumeRepaintMinimap extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.sleepResumeRepaintMinimap';
 
-	constructor(
-		@ICodeEditorService codeEditorService: ICodeEditorService,
-		@INativeHostService nativeHostService: INativeHostService
-	) {
+	constructor(@ICodeEditorService codeEditorService: ICodeEditorService, @INativeHostService nativeHostService: INativeHostService) {
 		super();
 
-		this._register(nativeHostService.onDidResumeOS(() => {
-			codeEditorService.listCodeEditors().forEach(editor => editor.render(true));
-		}));
+		this._register(
+			nativeHostService.onDidResumeOS(() => {
+				codeEditorService.listCodeEditors().forEach(editor => editor.render(true));
+			})
+		);
 	}
 }
 

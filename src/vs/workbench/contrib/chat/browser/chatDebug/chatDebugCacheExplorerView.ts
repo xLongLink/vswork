@@ -19,11 +19,40 @@ import { IContextMenuService } from '../../../../../platform/contextview/browser
 import { defaultBreadcrumbsWidgetStyles } from '../../../../../platform/theme/browser/defaultStyles.js';
 import { linesDiffComputers } from '../../../../../editor/common/diff/linesDiffComputers.js';
 import { RangeMapping } from '../../../../../editor/common/diff/rangeMapping.js';
-import { IChatDebugEventModelTurnContent, IChatDebugMessageSection, IChatDebugModelTurnEvent, IChatDebugService, IChatDebugUserMessageEvent } from '../../common/chatDebugService.js';
+import {
+	IChatDebugEventModelTurnContent,
+	IChatDebugMessageSection,
+	IChatDebugModelTurnEvent,
+	IChatDebugService,
+	IChatDebugUserMessageEvent
+} from '../../common/chatDebugService.js';
 import { IChatService } from '../../common/chatService/chatService.js';
 import { LocalChatSessionUri } from '../../common/model/chatUri.js';
-import { appendSystemDrift, appendToolsDrift, CacheDiffKind, diffPromptSignature, ICacheDiffResult, IComponentDrift, INormalizedMessage, parseInputMessages } from './chatDebugCacheDiff.js';
-import { analyzeStringDivergence, buildSessionCacheReport, CacheBreakCategory, cacheBreakCategoryLabel, CacheInsightSeverity, categorizeCacheBreak, computeCacheInsights, describeStringDivergence, ICacheInsight, ISessionCacheReport, ISessionPairOutcome, maxInsightSeverity, primaryInsight } from './chatDebugCacheInsights.js';
+import {
+	appendSystemDrift,
+	appendToolsDrift,
+	CacheDiffKind,
+	diffPromptSignature,
+	ICacheDiffResult,
+	IComponentDrift,
+	INormalizedMessage,
+	parseInputMessages
+} from './chatDebugCacheDiff.js';
+import {
+	analyzeStringDivergence,
+	buildSessionCacheReport,
+	CacheBreakCategory,
+	cacheBreakCategoryLabel,
+	CacheInsightSeverity,
+	categorizeCacheBreak,
+	computeCacheInsights,
+	describeStringDivergence,
+	ICacheInsight,
+	ISessionCacheReport,
+	ISessionPairOutcome,
+	maxInsightSeverity,
+	primaryInsight
+} from './chatDebugCacheInsights.js';
 import { setupBreadcrumbKeyboardNavigation, TextBreadcrumbItem } from './chatDebugTypes.js';
 
 const $ = DOM.$;
@@ -47,7 +76,7 @@ const DEFAULT_AGENT_KEY = 'panel/editAgent';
  */
 export const enum CacheExplorerNavigation {
 	Home = 'home',
-	Overview = 'overview',
+	Overview = 'overview'
 }
 
 /** Resolved data for one A or B side. */
@@ -86,7 +115,6 @@ interface ITurnGroup {
  * provider is a follow-up.
  */
 export class ChatDebugCacheExplorerView extends Disposable {
-
 	private readonly _onNavigate = this._register(new Emitter<CacheExplorerNavigation>());
 	readonly onNavigate = this._onNavigate.event;
 
@@ -167,7 +195,7 @@ export class ChatDebugCacheExplorerView extends Disposable {
 		parent: HTMLElement,
 		@IChatService private readonly chatService: IChatService,
 		@IChatDebugService private readonly chatDebugService: IChatDebugService,
-		@IContextMenuService private readonly contextMenuService: IContextMenuService,
+		@IContextMenuService private readonly contextMenuService: IContextMenuService
 	) {
 		super();
 		this.container = DOM.append(parent, $('.chat-debug-cache'));
@@ -177,18 +205,20 @@ export class ChatDebugCacheExplorerView extends Disposable {
 		const breadcrumbContainer = DOM.append(this.container, $('.chat-debug-breadcrumb'));
 		this.breadcrumbWidget = this._register(new BreadcrumbsWidget(breadcrumbContainer, 3, undefined, Codicon.chevronRight, defaultBreadcrumbsWidgetStyles));
 		this._register(setupBreadcrumbKeyboardNavigation(breadcrumbContainer, this.breadcrumbWidget));
-		this._register(this.breadcrumbWidget.onDidSelectItem(e => {
-			if (e.type === 'select' && e.item instanceof TextBreadcrumbItem) {
-				this.breadcrumbWidget.setSelection(undefined);
-				const items = this.breadcrumbWidget.getItems();
-				const idx = items.indexOf(e.item);
-				if (idx === 0) {
-					this._onNavigate.fire(CacheExplorerNavigation.Home);
-				} else if (idx === 1) {
-					this._onNavigate.fire(CacheExplorerNavigation.Overview);
+		this._register(
+			this.breadcrumbWidget.onDidSelectItem(e => {
+				if (e.type === 'select' && e.item instanceof TextBreadcrumbItem) {
+					this.breadcrumbWidget.setSelection(undefined);
+					const items = this.breadcrumbWidget.getItems();
+					const idx = items.indexOf(e.item);
+					if (idx === 0) {
+						this._onNavigate.fire(CacheExplorerNavigation.Home);
+					} else if (idx === 1) {
+						this._onNavigate.fire(CacheExplorerNavigation.Overview);
+					}
 				}
-			}
-		}));
+			})
+		);
 
 		// Body: 2-column split with resizable rail
 		const body = DOM.append(this.container, $('.chat-debug-cache-body'));
@@ -198,26 +228,36 @@ export class ChatDebugCacheExplorerView extends Disposable {
 		this.railList = DOM.append(this.rail, $('.chat-debug-cache-rail-list'));
 		this.content = DOM.append(body, $('.chat-debug-cache-content'));
 
-		this.sash = this._register(new Sash(body, {
-			getVerticalSashLeft: () => this.railWidth,
-		}, { orientation: Orientation.VERTICAL }));
+		this.sash = this._register(
+			new Sash(
+				body,
+				{
+					getVerticalSashLeft: () => this.railWidth
+				},
+				{ orientation: Orientation.VERTICAL }
+			)
+		);
 		this.sash.state = SashState.Enabled;
 		let sashStartWidth: number | undefined;
-		this._register(this.sash.onDidStart(() => sashStartWidth = this.railWidth));
-		this._register(this.sash.onDidEnd(() => {
-			sashStartWidth = undefined;
-			this.sash.layout();
-		}));
-		this._register(this.sash.onDidChange(e => {
-			if (sashStartWidth === undefined) {
-				return;
-			}
-			const delta = e.currentX - e.startX;
-			const next = Math.max(RAIL_MIN_WIDTH, Math.min(RAIL_MAX_WIDTH, sashStartWidth + delta));
-			this.railWidth = next;
-			this.rail.style.width = `${next}px`;
-			this.sash.layout();
-		}));
+		this._register(this.sash.onDidStart(() => (sashStartWidth = this.railWidth)));
+		this._register(
+			this.sash.onDidEnd(() => {
+				sashStartWidth = undefined;
+				this.sash.layout();
+			})
+		);
+		this._register(
+			this.sash.onDidChange(e => {
+				if (sashStartWidth === undefined) {
+					return;
+				}
+				const delta = e.currentX - e.startX;
+				const next = Math.max(RAIL_MIN_WIDTH, Math.min(RAIL_MAX_WIDTH, sashStartWidth + delta));
+				this.railWidth = next;
+				this.rail.style.width = `${next}px`;
+				this.sash.layout();
+			})
+		);
 
 		this.refreshScheduler = this._register(new RunOnceScheduler(() => this.render(), 50));
 	}
@@ -259,11 +299,14 @@ export class ChatDebugCacheExplorerView extends Disposable {
 		if (!this.currentSessionResource) {
 			return;
 		}
-		const sessionTitle = this.chatService.getSessionTitle(this.currentSessionResource) || LocalChatSessionUri.parseLocalSessionId(this.currentSessionResource) || this.currentSessionResource.toString();
+		const sessionTitle =
+			this.chatService.getSessionTitle(this.currentSessionResource) ||
+			LocalChatSessionUri.parseLocalSessionId(this.currentSessionResource) ||
+			this.currentSessionResource.toString();
 		this.breadcrumbWidget.setItems([
-			new TextBreadcrumbItem(localize('chatDebug.title', "Agent Debug Logs"), true),
+			new TextBreadcrumbItem(localize('chatDebug.title', 'Agent Debug Logs'), true),
 			new TextBreadcrumbItem(sessionTitle, true),
-			new TextBreadcrumbItem(localize('chatDebug.cacheExplorer', "Cache Explorer")),
+			new TextBreadcrumbItem(localize('chatDebug.cacheExplorer', 'Cache Explorer'))
 		]);
 	}
 
@@ -300,7 +343,7 @@ export class ChatDebugCacheExplorerView extends Disposable {
 			this.contentDisposables.clear();
 			DOM.clearNode(this.content);
 			const empty = DOM.append(this.content, $('.chat-debug-cache-empty'));
-			empty.textContent = localize('chatDebug.cache.noTurns', "No model turns recorded for this session yet.");
+			empty.textContent = localize('chatDebug.cache.noTurns', 'No model turns recorded for this session yet.');
 			return;
 		}
 
@@ -319,7 +362,7 @@ export class ChatDebugCacheExplorerView extends Disposable {
 			this.contentDisposables.clear();
 			DOM.clearNode(this.content);
 			const empty = DOM.append(this.content, $('.chat-debug-cache-empty'));
-			empty.textContent = localize('chatDebug.cache.noTurnsForAgents', "No model turns match the selected agent filter.");
+			empty.textContent = localize('chatDebug.cache.noTurnsForAgents', 'No model turns match the selected agent filter.');
 			return;
 		}
 
@@ -420,9 +463,7 @@ export class ChatDebugCacheExplorerView extends Disposable {
 		}
 
 		const compareInputMessages = shouldCompareInputMessages(a, b);
-		const diff = compareInputMessages
-			? diffPromptSignature(a.inputMessages, b.inputMessages)
-			: diffPromptSignature([], []);
+		const diff = compareInputMessages ? diffPromptSignature(a.inputMessages, b.inputMessages) : diffPromptSignature([], []);
 		const drift = appendToolsDrift(appendSystemDrift([...diff.drift], a.system, b.system), a.tools, b.tools);
 		const { insights, optionsDiff } = this.buildInsights(a, b, diff, compareInputMessages);
 
@@ -450,7 +491,12 @@ export class ChatDebugCacheExplorerView extends Disposable {
 	 * Build the findings list for an A→B pair. Shared between the per-turn
 	 * content panel and the cross-turn session report.
 	 */
-	private buildInsights(a: ISideData, b: ISideData, diff: ICacheDiffResult, compareInputMessages: boolean): { insights: ICacheInsight[]; optionsDiff: readonly IOptionDelta[] } {
+	private buildInsights(
+		a: ISideData,
+		b: ISideData,
+		diff: ICacheDiffResult,
+		compareInputMessages: boolean
+	): { insights: ICacheInsight[]; optionsDiff: readonly IOptionDelta[] } {
 		const optionsDiff = computeOptionsDiff(a, b);
 		const minutesSincePrevious = (b.event.created.getTime() - a.event.created.getTime()) / 60_000;
 		const insights = computeCacheInsights({
@@ -469,7 +515,7 @@ export class ChatDebugCacheExplorerView extends Disposable {
 			minutesSincePrevious: Number.isFinite(minutesSincePrevious) && minutesSincePrevious >= 0 ? minutesSincePrevious : undefined,
 			isContinuation: b.requestShape.isContinuation,
 			previousIsContinuation: a.requestShape.isContinuation,
-			compareInputMessages,
+			compareInputMessages
 		});
 		return { insights, optionsDiff };
 	}
@@ -490,10 +536,7 @@ export class ChatDebugCacheExplorerView extends Disposable {
 		if (!this.currentSessionResource || this.selectedIndex < 1) {
 			return undefined;
 		}
-		const parts: string[] = [
-			this.currentSessionResource.toString(),
-			[...(this.selectedAgents ?? [])].sort().join(','),
-		];
+		const parts: string[] = [this.currentSessionResource.toString(), [...(this.selectedAgents ?? [])].sort().join(',')];
 		for (let i = 0; i <= this.selectedIndex; i++) {
 			const turn = this.modelTurns[i];
 			parts.push(`${turn.id ?? turn.created.getTime()}:${turn.inputTokens ?? ''}:${turn.cachedTokens ?? ''}`);
@@ -531,7 +574,7 @@ export class ChatDebugCacheExplorerView extends Disposable {
 			pairs.push({
 				turnIndex: i,
 				category: categorizeCacheBreak(insights),
-				lostTokens: Math.max(0, inputTokens - cachedTokens),
+				lostTokens: Math.max(0, inputTokens - cachedTokens)
 			});
 		}
 		// All in-scope turns (including the first, which has no pair) feed
@@ -544,35 +587,53 @@ export class ChatDebugCacheExplorerView extends Disposable {
 
 	/** Render the session-level cache health card from the cross-turn report. */
 	private renderSessionHealth(container: HTMLElement, report: ISessionCacheReport): void {
-		DOM.append(container, $('.chat-debug-cache-card-h', undefined, localize('chatDebug.cache.sessionHealth', "Session cache health")));
+		DOM.append(container, $('.chat-debug-cache-card-h', undefined, localize('chatDebug.cache.sessionHealth', 'Session cache health')));
 		// Token-weighted overall hit: per-request percentages overweight
 		// small utility calls (titles, summaries); weighting by input tokens
 		// shows what the session actually cost.
 		if (report.overall) {
 			const headline = DOM.append(container, $('.chat-debug-cache-card-headline'));
-			headline.textContent = localize('chatDebug.cache.sessionOverallHit', "{0}% overall cache hit", formatCachePct(report.overall.hitPct));
+			headline.textContent = localize('chatDebug.cache.sessionOverallHit', '{0}% overall cache hit', formatCachePct(report.overall.hitPct));
 			const sub = DOM.append(container, $('.chat-debug-cache-card-sub'));
-			sub.textContent = localize('chatDebug.cache.sessionOverallSub',
-				"{0} of {1} input tokens served from cache across {2} requests (token-weighted)",
+			sub.textContent = localize(
+				'chatDebug.cache.sessionOverallSub',
+				'{0} of {1} input tokens served from cache across {2} requests (token-weighted)',
 				numberFormatter.value.format(report.overall.cachedTokens),
 				numberFormatter.value.format(report.overall.inputTokens),
-				report.overall.turnCount);
+				report.overall.turnCount
+			);
 		}
 		const statsLine = DOM.append(container, $('.chat-debug-cache-session-health-stats'));
-		statsLine.textContent = report.avoidableLostTokens > 0
-			? localize('chatDebug.cache.sessionHealthStatsLost',
-				"{0} of {1} request pairs healthy · ~{2} tokens recomputed avoidably",
-				report.healthyCount, report.pairCount, numberFormatter.value.format(report.avoidableLostTokens))
-			: localize('chatDebug.cache.sessionHealthStats',
-				"{0} of {1} request pairs healthy",
-				report.healthyCount, report.pairCount);
+		statsLine.textContent =
+			report.avoidableLostTokens > 0
+				? localize(
+						'chatDebug.cache.sessionHealthStatsLost',
+						'{0} of {1} request pairs healthy · ~{2} tokens recomputed avoidably',
+						report.healthyCount,
+						report.pairCount,
+						numberFormatter.value.format(report.avoidableLostTokens)
+					)
+				: localize('chatDebug.cache.sessionHealthStats', '{0} of {1} request pairs healthy', report.healthyCount, report.pairCount);
 
 		if (report.byCategory.length > 0) {
 			const chips = DOM.append(container, $('.chat-debug-cache-session-health-chips'));
 			for (const stat of report.byCategory) {
 				const chip = DOM.append(chips, $(`span.chat-debug-cache-session-health-chip.cause-${stat.category}`));
 				DOM.append(chip, $(`span.codicon.codicon-${categoryIcon(stat.category)}`, { 'aria-hidden': 'true' }));
-				DOM.append(chip, $('span', undefined, localize('chatDebug.cache.sessionHealthChip', "{0} ×{1} · {2} tok", cacheBreakCategoryLabel(stat.category), stat.count, numberFormatter.value.format(stat.lostTokens))));
+				DOM.append(
+					chip,
+					$(
+						'span',
+						undefined,
+						localize(
+							'chatDebug.cache.sessionHealthChip',
+							'{0} ×{1} · {2} tok',
+							cacheBreakCategoryLabel(stat.category),
+							stat.count,
+							numberFormatter.value.format(stat.lostTokens)
+						)
+					)
+				);
 			}
 		}
 
@@ -583,7 +644,6 @@ export class ChatDebugCacheExplorerView extends Disposable {
 			}
 		}
 	}
-
 
 	/**
 	 * Select a turn (the B side of the diff) and refresh only the content
@@ -623,12 +683,9 @@ export class ChatDebugCacheExplorerView extends Disposable {
 			return;
 		}
 		const pos = indices.indexOf(this.selectedIndex);
-		const nextPos = pos === -1
-			? (delta > 0 ? 0 : indices.length - 1)
-			: Math.min(indices.length - 1, Math.max(0, pos + delta));
+		const nextPos = pos === -1 ? (delta > 0 ? 0 : indices.length - 1) : Math.min(indices.length - 1, Math.max(0, pos + delta));
 		this.selectTurn(indices[nextPos], { preventScroll: false });
 	}
-
 
 	/**
 	 * Render the agent filter dropdown at the top of the rail. Hidden when a
@@ -646,15 +703,16 @@ export class ChatDebugCacheExplorerView extends Disposable {
 		const selectedCount = agents.filter(a => selected.has(a)).length;
 
 		const label = DOM.append(this.railToolbar, $('span.chat-debug-cache-filter-label'));
-		label.textContent = localize('chatDebug.cache.filterAgentsLabel', "Agent");
+		label.textContent = localize('chatDebug.cache.filterAgentsLabel', 'Agent');
 
 		const button = DOM.append(this.railToolbar, $('button.chat-debug-cache-filter-button'));
 		button.setAttribute('aria-haspopup', 'menu');
-		const summary = selectedCount === agents.length
-			? localize('chatDebug.cache.filterAll', "All agents ({0})", agents.length)
-			: selectedCount === 1
-				? agents.find(a => selected.has(a)) ?? ''
-				: localize('chatDebug.cache.filterSome', "{0} of {1} agents", selectedCount, agents.length);
+		const summary =
+			selectedCount === agents.length
+				? localize('chatDebug.cache.filterAll', 'All agents ({0})', agents.length)
+				: selectedCount === 1
+					? (agents.find(a => selected.has(a)) ?? '')
+					: localize('chatDebug.cache.filterSome', '{0} of {1} agents', selectedCount, agents.length);
 		const text = DOM.append(button, $('span.chat-debug-cache-filter-button-text'));
 		text.textContent = summary;
 		text.title = summary;
@@ -666,20 +724,22 @@ export class ChatDebugCacheExplorerView extends Disposable {
 	private showAgentFilterMenu(anchor: HTMLElement, agentCounts: Map<string, number>): void {
 		const agents = [...agentCounts.keys()].sort((a, b) => a.localeCompare(b));
 		const selected = this.selectedAgents ?? new Set(agents);
-		const agentActions: IAction[] = agents.map(agent => toAction({
-			id: `chatDebug.cache.agent.${agent}`,
-			label: localize('chatDebug.cache.agentItem', "{0} ({1})", agent, agentCounts.get(agent) ?? 0),
-			checked: selected.has(agent),
-			run: () => this.toggleAgent(agent),
-		}));
+		const agentActions: IAction[] = agents.map(agent =>
+			toAction({
+				id: `chatDebug.cache.agent.${agent}`,
+				label: localize('chatDebug.cache.agentItem', '{0} ({1})', agent, agentCounts.get(agent) ?? 0),
+				checked: selected.has(agent),
+				run: () => this.toggleAgent(agent)
+			})
+		);
 		const selectAll = toAction({
 			id: 'chatDebug.cache.agentSelectAll',
-			label: localize('chatDebug.cache.selectAllAgents', "Show All Agents"),
-			run: () => this.setAgentSelection(new Set(agents)),
+			label: localize('chatDebug.cache.selectAllAgents', 'Show All Agents'),
+			run: () => this.setAgentSelection(new Set(agents))
 		});
 		this.contextMenuService.showContextMenu({
 			getAnchor: () => anchor,
-			getActions: () => [selectAll, new Separator(), ...agentActions],
+			getActions: () => [selectAll, new Separator(), ...agentActions]
 		});
 	}
 
@@ -714,7 +774,7 @@ export class ChatDebugCacheExplorerView extends Disposable {
 		rows: readonly IChunkBreakdownRow[],
 		totalA: number,
 		totalB: number,
-		bTokensPerChar: number | undefined,
+		bTokensPerChar: number | undefined
 	): void {
 		const wrap = DOM.append(section, $('.chat-debug-cache-sig-breakdown'));
 		if (this.sigBreakdownOpen) {
@@ -723,24 +783,26 @@ export class ChatDebugCacheExplorerView extends Disposable {
 		const toggle = DOM.append(wrap, $('button.chat-debug-cache-sig-breakdown-toggle'));
 		toggle.setAttribute('aria-expanded', this.sigBreakdownOpen ? 'true' : 'false');
 		DOM.append(toggle, $('span.codicon.codicon-chevron-right.chat-debug-cache-sig-breakdown-chev', { 'aria-hidden': 'true' }));
-		DOM.append(toggle, $('span', undefined, localize('chatDebug.cache.chunkBreakdown', "Chunk breakdown")));
-		this.contentDisposables.add(DOM.addDisposableListener(toggle, DOM.EventType.CLICK, () => {
-			this.sigBreakdownOpen = !this.sigBreakdownOpen;
-			const token = ++this.renderToken;
-			void this.renderContentInner(token, () => token === this.renderToken, true);
-		}));
+		DOM.append(toggle, $('span', undefined, localize('chatDebug.cache.chunkBreakdown', 'Chunk breakdown')));
+		this.contentDisposables.add(
+			DOM.addDisposableListener(toggle, DOM.EventType.CLICK, () => {
+				this.sigBreakdownOpen = !this.sigBreakdownOpen;
+				const token = ++this.renderToken;
+				void this.renderContentInner(token, () => token === this.renderToken, true);
+			})
+		);
 		if (!this.sigBreakdownOpen) {
 			return;
 		}
 
 		const table = DOM.append(wrap, $('.chat-debug-cache-sig-breakdown-table', { role: 'table' }));
 		const head = DOM.append(table, $('.chat-debug-cache-sig-breakdown-row.head', { role: 'row' }));
-		DOM.append(head, $('.cell.idx', { role: 'columnheader' }, localize('chatDebug.cache.chunkIdxCol', "#")));
-		DOM.append(head, $('.cell.chunk', { role: 'columnheader' }, localize('chatDebug.cache.chunkCol', "Chunk")));
-		DOM.append(head, $('.cell.num', { role: 'columnheader' }, localize('chatDebug.cache.prevCol', "Previous")));
-		DOM.append(head, $('.cell.num', { role: 'columnheader' }, localize('chatDebug.cache.currCol', "Current")));
-		DOM.append(head, $('.cell.num', { role: 'columnheader' }, localize('chatDebug.cache.tokCol', "\u2248 tok")));
-		DOM.append(head, $('.cell.num', { role: 'columnheader' }, localize('chatDebug.cache.pctCol', "% of current")));
+		DOM.append(head, $('.cell.idx', { role: 'columnheader' }, localize('chatDebug.cache.chunkIdxCol', '#')));
+		DOM.append(head, $('.cell.chunk', { role: 'columnheader' }, localize('chatDebug.cache.chunkCol', 'Chunk')));
+		DOM.append(head, $('.cell.num', { role: 'columnheader' }, localize('chatDebug.cache.prevCol', 'Previous')));
+		DOM.append(head, $('.cell.num', { role: 'columnheader' }, localize('chatDebug.cache.currCol', 'Current')));
+		DOM.append(head, $('.cell.num', { role: 'columnheader' }, localize('chatDebug.cache.tokCol', '\u2248 tok')));
+		DOM.append(head, $('.cell.num', { role: 'columnheader' }, localize('chatDebug.cache.pctCol', '% of current')));
 
 		rows.forEach((r, i) => {
 			const row = DOM.append(table, $('.chat-debug-cache-sig-breakdown-row', { role: 'row' }));
@@ -758,16 +820,19 @@ export class ChatDebugCacheExplorerView extends Disposable {
 			const tok = r.bChars !== undefined && bTokensPerChar !== undefined ? Math.round(r.bChars * bTokensPerChar) : undefined;
 			DOM.append(row, $('.cell.num', { role: 'cell' }, tok !== undefined ? numberFormatter.value.format(tok) : '\u2014'));
 			const pct = r.bChars !== undefined && totalB > 0 ? (r.bChars / totalB) * 100 : undefined;
-			DOM.append(row, $('.cell.num', { role: 'cell' }, pct !== undefined ? localize('chatDebug.cache.pctValue', "{0}%", pct.toFixed(1)) : '\u2014'));
+			DOM.append(row, $('.cell.num', { role: 'cell' }, pct !== undefined ? localize('chatDebug.cache.pctValue', '{0}%', pct.toFixed(1)) : '\u2014'));
 		});
 
 		const totals = DOM.append(table, $('.chat-debug-cache-sig-breakdown-row.total', { role: 'row' }));
 		DOM.append(totals, $('.cell.idx', { role: 'cell' }, ''));
-		DOM.append(totals, $('.cell.chunk', { role: 'cell' }, localize('chatDebug.cache.totalRow', "Total")));
+		DOM.append(totals, $('.cell.chunk', { role: 'cell' }, localize('chatDebug.cache.totalRow', 'Total')));
 		DOM.append(totals, $('.cell.num', { role: 'cell' }, numberFormatter.value.format(totalA)));
 		DOM.append(totals, $('.cell.num', { role: 'cell' }, numberFormatter.value.format(totalB)));
-		DOM.append(totals, $('.cell.num', { role: 'cell' }, bTokensPerChar !== undefined ? numberFormatter.value.format(Math.round(totalB * bTokensPerChar)) : '\u2014'));
-		DOM.append(totals, $('.cell.num', { role: 'cell' }, localize('chatDebug.cache.pctValue', "{0}%", '100')));
+		DOM.append(
+			totals,
+			$('.cell.num', { role: 'cell' }, bTokensPerChar !== undefined ? numberFormatter.value.format(Math.round(totalB * bTokensPerChar)) : '\u2014')
+		);
+		DOM.append(totals, $('.cell.num', { role: 'cell' }, localize('chatDebug.cache.pctValue', '{0}%', '100')));
 	}
 
 	private async resolveSide(event: IChatDebugModelTurnEvent): Promise<ISideData> {
@@ -831,7 +896,7 @@ export class ChatDebugCacheExplorerView extends Disposable {
 		const appendGapMarker = (gapMinutes: number): void => {
 			const gap = DOM.append(this.railList, $('.chat-debug-cache-rail-gap'));
 			DOM.append(gap, $('span.codicon.codicon-clock', { 'aria-hidden': 'true' }));
-			DOM.append(gap, $('span', undefined, localize('chatDebug.cache.railGap', "{0} min idle · cache likely expired", gapMinutes.toFixed(1))));
+			DOM.append(gap, $('span', undefined, localize('chatDebug.cache.railGap', '{0} min idle · cache likely expired', gapMinutes.toFixed(1))));
 		};
 
 		for (const group of groups) {
@@ -847,18 +912,18 @@ export class ChatDebugCacheExplorerView extends Disposable {
 			header.tabIndex = 0;
 			header.setAttribute('role', 'button');
 			header.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
-			header.title = localize('chatDebug.cache.toggleGroup', "Toggle group");
+			header.title = localize('chatDebug.cache.toggleGroup', 'Toggle group');
 
 			const topLine = DOM.append(header, $('.chat-debug-cache-group-top'));
 			DOM.append(topLine, $('span.chat-debug-cache-group-chev'));
 			const headerLine = DOM.append(topLine, $('.chat-debug-cache-group-prompt'));
-			headerLine.textContent = group.userMessage?.message?.trim() || localize('chatDebug.cache.unknownPrompt', "(no prompt captured)");
+			headerLine.textContent = group.userMessage?.message?.trim() || localize('chatDebug.cache.unknownPrompt', '(no prompt captured)');
 			const countBadge = DOM.append(topLine, $('span.chat-debug-cache-group-count'));
 			countBadge.textContent = String(group.turns.length);
 
 			const headerMeta = DOM.append(header, $('.chat-debug-cache-group-meta'));
 			headerMeta.textContent = group.key;
-			headerMeta.title = localize('chatDebug.cache.requestIdTooltip', "Request id: {0}", group.key);
+			headerMeta.title = localize('chatDebug.cache.requestIdTooltip', 'Request id: {0}', group.key);
 
 			const toggle = () => {
 				if (this.collapsedGroups.has(group.key)) {
@@ -869,12 +934,14 @@ export class ChatDebugCacheExplorerView extends Disposable {
 				this.refresh();
 			};
 			this.railDisposables.add(DOM.addDisposableListener(header, DOM.EventType.CLICK, toggle));
-			this.railDisposables.add(DOM.addDisposableListener(header, DOM.EventType.KEY_DOWN, (e: KeyboardEvent) => {
-				if (e.key === 'Enter' || e.key === ' ') {
-					e.preventDefault();
-					toggle();
-				}
-			}));
+			this.railDisposables.add(
+				DOM.addDisposableListener(header, DOM.EventType.KEY_DOWN, (e: KeyboardEvent) => {
+					if (e.key === 'Enter' || e.key === ' ') {
+						e.preventDefault();
+						toggle();
+					}
+				})
+			);
 
 			if (collapsed) {
 				continue;
@@ -891,7 +958,9 @@ export class ChatDebugCacheExplorerView extends Disposable {
 				}
 				const row = DOM.append(this.railList, $('.chat-debug-cache-turn'));
 				this.railRowsByIndex.set(i, row);
-				if (i === this.selectedIndex) { row.classList.add('is-selected'); }
+				if (i === this.selectedIndex) {
+					row.classList.add('is-selected');
+				}
 				const idx = DOM.append(row, $('.chat-debug-cache-turn-idx'));
 				idx.textContent = String(i).padStart(2, ' ');
 
@@ -900,17 +969,30 @@ export class ChatDebugCacheExplorerView extends Disposable {
 				// Top line: agent source with bracketed cache hit, duration, and timestamp
 				const top = DOM.append(main, $('.chat-debug-cache-turn-top'));
 				const source = DOM.append(top, $('span.chat-debug-cache-turn-source'));
-				source.textContent = evt.requestName || localize('chatDebug.cache.modelTurn', "Model Turn");
+				source.textContent = evt.requestName || localize('chatDebug.cache.modelTurn', 'Model Turn');
 				if (evt.inputTokens) {
 					const hit = computeCacheHit(evt);
-					const hitChip = DOM.append(top, $('span.chat-debug-cache-turn-chip.chat-debug-cache-turn-hit', undefined,
-						localize('chatDebug.cache.hitChip', "[cache {0}%]", formatCachePctInt(hit))));
+					const hitChip = DOM.append(
+						top,
+						$(
+							'span.chat-debug-cache-turn-chip.chat-debug-cache-turn-hit',
+							undefined,
+							localize('chatDebug.cache.hitChip', '[cache {0}%]', formatCachePctInt(hit))
+						)
+					);
 					if (hit < 90) {
 						hitChip.classList.add('is-bad');
 					}
 				}
 				if (evt.durationInMillis !== undefined) {
-					DOM.append(top, $('span.chat-debug-cache-turn-chip', undefined, localize('chatDebug.cache.msChip', "[{0}ms]", numberFormatter.value.format(Math.round(evt.durationInMillis)))));
+					DOM.append(
+						top,
+						$(
+							'span.chat-debug-cache-turn-chip',
+							undefined,
+							localize('chatDebug.cache.msChip', '[{0}ms]', numberFormatter.value.format(Math.round(evt.durationInMillis)))
+						)
+					);
 				}
 				DOM.append(top, $('span.chat-debug-cache-turn-chip', undefined, `[${timeFormatter.value.format(evt.created)}]`));
 
@@ -920,26 +1002,36 @@ export class ChatDebugCacheExplorerView extends Disposable {
 					sub.textContent = evt.model;
 				}
 
-				row.title = localize('chatDebug.cache.turnHelp', "Click to compare this request against the previous one");
+				row.title = localize('chatDebug.cache.turnHelp', 'Click to compare this request against the previous one');
 				row.tabIndex = 0;
 				row.setAttribute('role', 'button');
 				if (i === this.selectedIndex) {
 					row.setAttribute('aria-current', 'true');
 				}
-				row.setAttribute('aria-label', localize('chatDebug.cache.turnAria', "Turn {0}: {1}", i, evt.requestName ?? evt.model ?? localize('chatDebug.cache.modelTurn', "Model Turn")));
+				row.setAttribute(
+					'aria-label',
+					localize(
+						'chatDebug.cache.turnAria',
+						'Turn {0}: {1}',
+						i,
+						evt.requestName ?? evt.model ?? localize('chatDebug.cache.modelTurn', 'Model Turn')
+					)
+				);
 				this.railDisposables.add(DOM.addDisposableListener(row, DOM.EventType.CLICK, () => this.selectTurn(i, { preventScroll: true })));
-				this.railDisposables.add(DOM.addDisposableListener(row, DOM.EventType.KEY_DOWN, (e: KeyboardEvent) => {
-					if (e.key === 'Enter' || e.key === ' ') {
-						e.preventDefault();
-						this.selectTurn(i, { preventScroll: true });
-					} else if (e.key === 'ArrowDown') {
-						e.preventDefault();
-						this.moveSelection(1);
-					} else if (e.key === 'ArrowUp') {
-						e.preventDefault();
-						this.moveSelection(-1);
-					}
-				}));
+				this.railDisposables.add(
+					DOM.addDisposableListener(row, DOM.EventType.KEY_DOWN, (e: KeyboardEvent) => {
+						if (e.key === 'Enter' || e.key === ' ') {
+							e.preventDefault();
+							this.selectTurn(i, { preventScroll: true });
+						} else if (e.key === 'ArrowDown') {
+							e.preventDefault();
+							this.moveSelection(1);
+						} else if (e.key === 'ArrowUp') {
+							e.preventDefault();
+							this.moveSelection(-1);
+						}
+					})
+				);
 			}
 		}
 	}
@@ -947,13 +1039,20 @@ export class ChatDebugCacheExplorerView extends Disposable {
 	private renderTitleRow(): void {
 		const titleRow = DOM.append(this.content, $('.chat-debug-cache-title-row'));
 		const title = DOM.append(titleRow, $('h2.chat-debug-cache-title'));
-		title.textContent = localize('chatDebug.cacheExplorer.title', "Cache Explorer — Prefix Diff");
+		title.textContent = localize('chatDebug.cacheExplorer.title', 'Cache Explorer — Prefix Diff');
 	}
 
-	private renderSummary(a: ISideData, b: ISideData, diff: ICacheDiffResult, compareInputMessages: boolean, insights: readonly ICacheInsight[], optionsDiff: readonly IOptionDelta[]): void {
+	private renderSummary(
+		a: ISideData,
+		b: ISideData,
+		diff: ICacheDiffResult,
+		compareInputMessages: boolean,
+		insights: readonly ICacheInsight[],
+		optionsDiff: readonly IOptionDelta[]
+	): void {
 		const row = DOM.append(this.content, $('.chat-debug-cache-summary'));
-		row.appendChild(this.renderSideCard(a, localize('chatDebug.cache.previousRequest', "Previous request")));
-		row.appendChild(this.renderSideCard(b, localize('chatDebug.cache.requestTitle', "Request")));
+		row.appendChild(this.renderSideCard(a, localize('chatDebug.cache.previousRequest', 'Previous request')));
+		row.appendChild(this.renderSideCard(b, localize('chatDebug.cache.requestTitle', 'Request')));
 
 		const hit = computeCacheHit(b.event);
 
@@ -961,14 +1060,14 @@ export class ChatDebugCacheExplorerView extends Disposable {
 		// loss is expected growth, red only for an avoidable break.
 		const breakCard = DOM.append(row, $('.chat-debug-cache-card.break'));
 		breakCard.classList.add(`is-${maxInsightSeverity(insights)}`);
-		DOM.append(breakCard, $('.chat-debug-cache-card-h', undefined, localize('chatDebug.cache.performance', "Cache performance")));
+		DOM.append(breakCard, $('.chat-debug-cache-card-h', undefined, localize('chatDebug.cache.performance', 'Cache performance')));
 
 		// Headline: hit % + the verdict (the first warning-or-worse finding).
 		const primary = primaryInsight(insights);
 		const headline = DOM.append(breakCard, $('.chat-debug-cache-card-headline'));
 		headline.textContent = primary
-			? localize('chatDebug.cache.hitHeadlineVerdict', "{0}% cache hit \u2014 {1}", formatCachePct(hit), primary.title)
-			: localize('chatDebug.cache.hitHeadline', "{0}% cache hit", formatCachePct(hit));
+			? localize('chatDebug.cache.hitHeadlineVerdict', '{0}% cache hit \u2014 {1}', formatCachePct(hit), primary.title)
+			: localize('chatDebug.cache.hitHeadline', '{0}% cache hit', formatCachePct(hit));
 		this.appendTokensReusedLine(breakCard, b.event);
 		if (b.requestShape.description) {
 			const shapeLine = DOM.append(breakCard, $('.chat-debug-cache-perf-line.chat-debug-cache-request-shape-note'));
@@ -979,10 +1078,10 @@ export class ChatDebugCacheExplorerView extends Disposable {
 		// system, options, messages) \u2014 the first critical one is the earliest
 		// byte change and therefore the actual cache breaker.
 		DOM.append(breakCard, $('.chat-debug-cache-perf-rule'));
-		DOM.append(breakCard, $('.chat-debug-cache-perf-section-h', undefined, localize('chatDebug.cache.findings', "Findings")));
+		DOM.append(breakCard, $('.chat-debug-cache-perf-section-h', undefined, localize('chatDebug.cache.findings', 'Findings')));
 		const list = DOM.append(breakCard, $('.chat-debug-cache-findings'));
 		if (insights.length === 0) {
-			DOM.append(list, $('.chat-debug-cache-finding-detail', undefined, localize('chatDebug.cache.noFindings', "No findings for this request pair.")));
+			DOM.append(list, $('.chat-debug-cache-finding-detail', undefined, localize('chatDebug.cache.noFindings', 'No findings for this request pair.')));
 		}
 		for (const insight of insights) {
 			this.renderFinding(list, insight);
@@ -992,20 +1091,20 @@ export class ChatDebugCacheExplorerView extends Disposable {
 		// positionally compared (the counts are empty for continuations).
 		if (compareInputMessages) {
 			DOM.append(breakCard, $('.chat-debug-cache-perf-rule'));
-			DOM.append(breakCard, $('.chat-debug-cache-perf-section-h', undefined, localize('chatDebug.cache.diffSummary', "Diff summary")));
+			DOM.append(breakCard, $('.chat-debug-cache-perf-section-h', undefined, localize('chatDebug.cache.diffSummary', 'Diff summary')));
 			const summaryLine = DOM.append(breakCard, $('.chat-debug-cache-perf-line'));
 			const inPlaceChanged = diff.counts.contentDrift + diff.counts.lengthChange;
 			const addedInB = diff.counts.onlyInB;
 			const droppedFromA = diff.counts.onlyInA;
 			const parts: string[] = [
-				localize('chatDebug.cache.summaryIdentical', "{0} identical", diff.counts.identical),
-				localize('chatDebug.cache.summaryChanged', "{0} in-place changed", inPlaceChanged),
+				localize('chatDebug.cache.summaryIdentical', '{0} identical', diff.counts.identical),
+				localize('chatDebug.cache.summaryChanged', '{0} in-place changed', inPlaceChanged)
 			];
 			if (addedInB > 0) {
-				parts.push(localize('chatDebug.cache.summaryAdded', "{0} added in this request", addedInB));
+				parts.push(localize('chatDebug.cache.summaryAdded', '{0} added in this request', addedInB));
 			}
 			if (droppedFromA > 0) {
-				parts.push(localize('chatDebug.cache.summaryDropped', "{0} dropped from previous", droppedFromA));
+				parts.push(localize('chatDebug.cache.summaryDropped', '{0} dropped from previous', droppedFromA));
 			}
 			summaryLine.textContent = parts.join(' \u00b7 ');
 		}
@@ -1016,9 +1115,10 @@ export class ChatDebugCacheExplorerView extends Disposable {
 		// Components row.
 		if (optionsDiff.length > 0) {
 			const optsLine = DOM.append(this.content, $('.chat-debug-cache-options-banner'));
-			optsLine.textContent = localize('chatDebug.cache.optionsBanner',
-				"Options changed: {0}",
-				optionsDiff.map(d => `${d.key} (${formatOptionValue(d.previous)} \u2192 ${formatOptionValue(d.current)})`).join(', '),
+			optsLine.textContent = localize(
+				'chatDebug.cache.optionsBanner',
+				'Options changed: {0}',
+				optionsDiff.map(d => `${d.key} (${formatOptionValue(d.previous)} \u2192 ${formatOptionValue(d.current)})`).join(', ')
 			);
 		}
 	}
@@ -1033,7 +1133,10 @@ export class ChatDebugCacheExplorerView extends Disposable {
 		// Explicit `type="button"` keeps the row from being treated as a
 		// submit button if a future ancestor `<form>` is ever introduced.
 		const row = DOM.append(list, isLink ? $('button.chat-debug-cache-finding.is-clickable', { type: 'button' }) : $('.chat-debug-cache-finding'));
-		DOM.append(row, $(`span.codicon.codicon-${findingIcon(insight.severity)}.chat-debug-cache-finding-icon.is-${insight.severity}`, { 'aria-hidden': 'true' }));
+		DOM.append(
+			row,
+			$(`span.codicon.codicon-${findingIcon(insight.severity)}.chat-debug-cache-finding-icon.is-${insight.severity}`, { 'aria-hidden': 'true' })
+		);
 		const body = DOM.append(row, $('.chat-debug-cache-finding-body'));
 		DOM.append(body, $('.chat-debug-cache-finding-title', undefined, insight.title));
 		if (insight.detail) {
@@ -1043,11 +1146,10 @@ export class ChatDebugCacheExplorerView extends Disposable {
 			DOM.append(body, $('.chat-debug-cache-finding-hint', undefined, insight.hint));
 		}
 		if (isLink) {
-			row.title = localize('chatDebug.cache.findingJump', "Reveal {0} in Components", insight.component);
+			row.title = localize('chatDebug.cache.findingJump', 'Reveal {0} in Components', insight.component);
 			this.contentDisposables.add(DOM.addDisposableListener(row, DOM.EventType.CLICK, () => this.revealComponent(insight.component!)));
 		}
 	}
-
 
 	/**
 	 * Scroll the named Components entry into view, expand it, and flash it so
@@ -1081,30 +1183,28 @@ export class ChatDebugCacheExplorerView extends Disposable {
 		if (title) {
 			DOM.append(card, $('.chat-debug-cache-card-h', undefined, title));
 		}
-		this.appendKv(card, localize('chatDebug.cache.model', "model"), data.event.model ?? '\u2014');
-		this.appendKv(card, localize('chatDebug.cache.inputTok', "input tok"), formatTokens(data.event.inputTokens));
-		this.appendKv(card, localize('chatDebug.cache.cachedTok', "cached tok"), formatTokens(data.event.cachedTokens));
-		this.appendKv(card, localize('chatDebug.cache.cacheHit', "cache hit"), `${formatCachePct(computeCacheHit(data.event))}%`);
-		this.appendKv(card, localize('chatDebug.cache.requestShape', "shape"), data.requestShape.label);
+		this.appendKv(card, localize('chatDebug.cache.model', 'model'), data.event.model ?? '\u2014');
+		this.appendKv(card, localize('chatDebug.cache.inputTok', 'input tok'), formatTokens(data.event.inputTokens));
+		this.appendKv(card, localize('chatDebug.cache.cachedTok', 'cached tok'), formatTokens(data.event.cachedTokens));
+		this.appendKv(card, localize('chatDebug.cache.cacheHit', 'cache hit'), `${formatCachePct(computeCacheHit(data.event))}%`);
+		this.appendKv(card, localize('chatDebug.cache.requestShape', 'shape'), data.requestShape.label);
 
 		const startTime = data.event.created;
-		const endTime = data.event.durationInMillis !== undefined
-			? new Date(startTime.getTime() + data.event.durationInMillis)
-			: undefined;
-		this.appendKv(card, localize('chatDebug.cache.startTime', "startTime"), startTime.toISOString(), true);
+		const endTime = data.event.durationInMillis !== undefined ? new Date(startTime.getTime() + data.event.durationInMillis) : undefined;
+		this.appendKv(card, localize('chatDebug.cache.startTime', 'startTime'), startTime.toISOString(), true);
 		if (endTime) {
-			this.appendKv(card, localize('chatDebug.cache.endTime', "endTime"), endTime.toISOString(), true);
+			this.appendKv(card, localize('chatDebug.cache.endTime', 'endTime'), endTime.toISOString(), true);
 		}
 		if (data.event.durationInMillis !== undefined) {
-			this.appendKv(card, localize('chatDebug.cache.duration', "duration"), `${numberFormatter.value.format(Math.round(data.event.durationInMillis))}ms`);
+			this.appendKv(card, localize('chatDebug.cache.duration', 'duration'), `${numberFormatter.value.format(Math.round(data.event.durationInMillis))}ms`);
 		}
 		const ttft = data.content?.timeToFirstTokenInMillis;
 		if (ttft !== undefined) {
-			this.appendKv(card, localize('chatDebug.cache.ttft', "timeToFirstToken"), `${numberFormatter.value.format(Math.round(ttft))}ms`);
+			this.appendKv(card, localize('chatDebug.cache.ttft', 'timeToFirstToken'), `${numberFormatter.value.format(Math.round(ttft))}ms`);
 		}
 		const requestId = data.content?.requestId ?? data.event.parentEventId ?? data.event.id;
 		if (requestId) {
-			this.appendKv(card, localize('chatDebug.cache.requestId', "requestId"), requestId, true);
+			this.appendKv(card, localize('chatDebug.cache.requestId', 'requestId'), requestId, true);
 		}
 		return card;
 	}
@@ -1117,14 +1217,17 @@ export class ChatDebugCacheExplorerView extends Disposable {
 	 */
 	private renderSingleSummary(b: ISideData): void {
 		const row = DOM.append(this.content, $('.chat-debug-cache-summary'));
-		row.appendChild(this.renderSideCard(b, localize('chatDebug.cache.requestTitle', "Request")));
+		row.appendChild(this.renderSideCard(b, localize('chatDebug.cache.requestTitle', 'Request')));
 
 		const note = DOM.append(row, $('.chat-debug-cache-card.break'));
-		DOM.append(note, $('.chat-debug-cache-card-h', undefined, localize('chatDebug.cache.firstRequest', "First request in session")));
+		DOM.append(note, $('.chat-debug-cache-card-h', undefined, localize('chatDebug.cache.firstRequest', 'First request in session')));
 		const headline = DOM.append(note, $('.chat-debug-cache-card-headline'));
 		headline.textContent = `${formatCachePct(computeCacheHit(b.event))}%`;
 		const sub = DOM.append(note, $('.chat-debug-cache-card-sub'));
-		sub.textContent = localize('chatDebug.cache.firstRequestNote', "OTel-reported cache hit. Nothing earlier in this session to diff against \u2014 the system prompt and tools may still match a previous session's cache.");
+		sub.textContent = localize(
+			'chatDebug.cache.firstRequestNote',
+			"OTel-reported cache hit. Nothing earlier in this session to diff against \u2014 the system prompt and tools may still match a previous session's cache."
+		);
 		if (b.requestShape.description) {
 			const shapeLine = DOM.append(note, $('.chat-debug-cache-perf-line.chat-debug-cache-request-shape-note'));
 			shapeLine.textContent = b.requestShape.description;
@@ -1141,17 +1244,20 @@ export class ChatDebugCacheExplorerView extends Disposable {
 	 */
 	private renderTokenOnlySummary(a: ISideData, b: ISideData): void {
 		const row = DOM.append(this.content, $('.chat-debug-cache-summary'));
-		row.appendChild(this.renderSideCard(a, localize('chatDebug.cache.previousRequest', "Previous request")));
-		row.appendChild(this.renderSideCard(b, localize('chatDebug.cache.requestTitle', "Request")));
+		row.appendChild(this.renderSideCard(a, localize('chatDebug.cache.previousRequest', 'Previous request')));
+		row.appendChild(this.renderSideCard(b, localize('chatDebug.cache.requestTitle', 'Request')));
 
 		const card = DOM.append(row, $('.chat-debug-cache-card.break'));
-		DOM.append(card, $('.chat-debug-cache-card-h', undefined, localize('chatDebug.cache.performance', "Cache performance")));
+		DOM.append(card, $('.chat-debug-cache-card-h', undefined, localize('chatDebug.cache.performance', 'Cache performance')));
 		const headline = DOM.append(card, $('.chat-debug-cache-card-headline'));
-		headline.textContent = localize('chatDebug.cache.hitHeadline', "{0}% cache hit", formatCachePct(computeCacheHit(b.event)));
+		headline.textContent = localize('chatDebug.cache.hitHeadline', '{0}% cache hit', formatCachePct(computeCacheHit(b.event)));
 		this.appendTokensReusedLine(card, b.event);
 		DOM.append(card, $('.chat-debug-cache-perf-rule'));
 		const note = DOM.append(card, $('.chat-debug-cache-perf-line.chat-debug-cache-request-shape-note'));
-		note.textContent = localize('chatDebug.cache.noSignatureNote', "The request-side prompt (system instructions, tool catalog, and input messages) was not captured for this session, so the prompt-signature diff and root-cause findings are unavailable. The cache-hit numbers above come from reported token usage.");
+		note.textContent = localize(
+			'chatDebug.cache.noSignatureNote',
+			'The request-side prompt (system instructions, tool catalog, and input messages) was not captured for this session, so the prompt-signature diff and root-cause findings are unavailable. The cache-hit numbers above come from reported token usage.'
+		);
 	}
 
 	/** Appends the "{cached} of {input} input tokens reused" sub-line for a request. */
@@ -1160,19 +1266,22 @@ export class ChatDebugCacheExplorerView extends Disposable {
 		const cachedTokens = event.cachedTokens ?? 0;
 		const lostTokens = Math.max(0, inputTokens - cachedTokens);
 		const line = DOM.append(parent, $('.chat-debug-cache-card-sub'));
-		line.textContent = lostTokens > 0 && inputTokens > 0
-			? localize('chatDebug.cache.tokensReusedLost',
-				"{0} of {1} input tokens reused \u00b7 {2} uncached ({3}%)",
-				numberFormatter.value.format(cachedTokens),
-				numberFormatter.value.format(inputTokens),
-				numberFormatter.value.format(lostTokens),
-				formatCachePct((lostTokens / inputTokens) * 100),
-			)
-			: localize('chatDebug.cache.tokensReused',
-				"{0} of {1} input tokens reused",
-				numberFormatter.value.format(cachedTokens),
-				numberFormatter.value.format(inputTokens),
-			);
+		line.textContent =
+			lostTokens > 0 && inputTokens > 0
+				? localize(
+						'chatDebug.cache.tokensReusedLost',
+						'{0} of {1} input tokens reused \u00b7 {2} uncached ({3}%)',
+						numberFormatter.value.format(cachedTokens),
+						numberFormatter.value.format(inputTokens),
+						numberFormatter.value.format(lostTokens),
+						formatCachePct((lostTokens / inputTokens) * 100)
+					)
+				: localize(
+						'chatDebug.cache.tokensReused',
+						'{0} of {1} input tokens reused',
+						numberFormatter.value.format(cachedTokens),
+						numberFormatter.value.format(inputTokens)
+					);
 	}
 
 	private appendKv(parent: HTMLElement, key: string, value: string, copyable: boolean = false): void {
@@ -1192,11 +1301,14 @@ export class ChatDebugCacheExplorerView extends Disposable {
 		const section = DOM.append(this.content, $('.chat-debug-cache-section'));
 		const heading = DOM.append(section, $('h3.chat-debug-cache-section-h'));
 		heading.textContent = continuationComparison
-			? localize('chatDebug.cache.visibleSignatureHeading', "Visible Request Signature")
-			: localize('chatDebug.cache.signatureHeading', "Prompt Signature");
+			? localize('chatDebug.cache.visibleSignatureHeading', 'Visible Request Signature')
+			: localize('chatDebug.cache.signatureHeading', 'Prompt Signature');
 		if (continuationComparison) {
 			const note = DOM.append(section, $('.chat-debug-cache-sig-summary.chat-debug-cache-request-shape-note'));
-			note.textContent = localize('chatDebug.cache.visibleSignatureNote', "For Responses API continuations, this shows the captured request inputs: system instructions, tools sent on this request, and the visible input delta. Earlier conversation state is referenced by previous response id and is not expanded here.");
+			note.textContent = localize(
+				'chatDebug.cache.visibleSignatureNote',
+				'For Responses API continuations, this shows the captured request inputs: system instructions, tools sent on this request, and the visible input delta. Earlier conversation state is referenced by previous response id and is not expanded here.'
+			);
 		}
 
 		const legend = DOM.append(section, $('.chat-debug-cache-sig-legend'));
@@ -1206,18 +1318,25 @@ export class ChatDebugCacheExplorerView extends Disposable {
 		for (const role of ['system', 'user', 'assistant', 'tool', 'tool_search', 'tools']) {
 			const entry = DOM.append(legend, $('span.chat-debug-cache-sig-legend-entry'));
 			DOM.append(entry, $(`span.chat-debug-cache-sig-swatch.role-${roleClass(role)}`));
-			DOM.append(entry, DOM.$('span', undefined, role === 'tools'
-				? localize('chatDebug.cache.legend.tools', "tools (catalog)")
-				: role === 'tool_search'
-					? localize('chatDebug.cache.legend.toolSearch', "tool search")
-					: role));
+			DOM.append(
+				entry,
+				DOM.$(
+					'span',
+					undefined,
+					role === 'tools'
+						? localize('chatDebug.cache.legend.tools', 'tools (catalog)')
+						: role === 'tool_search'
+							? localize('chatDebug.cache.legend.toolSearch', 'tool search')
+							: role
+				)
+			);
 		}
 		const driftEntry = DOM.append(legend, $('span.chat-debug-cache-sig-legend-entry'));
 		DOM.append(driftEntry, $('span.chat-debug-cache-sig-swatch.role-drift'));
-		DOM.append(driftEntry, DOM.$('span', undefined, localize('chatDebug.cache.driftLegend', "drift")));
+		DOM.append(driftEntry, DOM.$('span', undefined, localize('chatDebug.cache.driftLegend', 'drift')));
 		const groupEntry = DOM.append(legend, $('span.chat-debug-cache-sig-legend-entry'));
 		DOM.append(groupEntry, $('span.chat-debug-cache-sig-swatch.role-coalesced'));
-		DOM.append(groupEntry, DOM.$('span', undefined, localize('chatDebug.cache.groupLegend', "small messages (grouped)")));
+		DOM.append(groupEntry, DOM.$('span', undefined, localize('chatDebug.cache.groupLegend', 'small messages (grouped)')));
 
 		// Per-side char-length sequences. We prepend synthetic 'system' and
 		// 'tools' segments (when present) so they show up in the bar even
@@ -1249,11 +1368,20 @@ export class ChatDebugCacheExplorerView extends Disposable {
 			side.inputMessages.forEach((m, i) => {
 				const tok = diff.signature[i];
 				const kind = tok?.kind;
-				const drift = compareInputMessages && (kind === CacheDiffKind.ContentDrift
-					|| kind === CacheDiffKind.LengthChange
-					|| (isA && kind === CacheDiffKind.OnlyInA)
-					|| (!isA && kind === CacheDiffKind.OnlyInB));
-				segs.push({ role: m.role, chars: m.charLength, drift, label: m.name ? `${m.role}-${m.name}` : m.role, synthetic: false, component: `messages[${i}]` });
+				const drift =
+					compareInputMessages &&
+					(kind === CacheDiffKind.ContentDrift ||
+						kind === CacheDiffKind.LengthChange ||
+						(isA && kind === CacheDiffKind.OnlyInA) ||
+						(!isA && kind === CacheDiffKind.OnlyInB));
+				segs.push({
+					role: m.role,
+					chars: m.charLength,
+					drift,
+					label: m.name ? `${m.role}-${m.name}` : m.role,
+					synthetic: false,
+					component: `messages[${i}]`
+				});
 			});
 			return segs;
 		};
@@ -1303,9 +1431,15 @@ export class ChatDebugCacheExplorerView extends Disposable {
 			const bar = DOM.append(row, $('.chat-debug-cache-sig-bar'));
 			const sideTotal = segs.reduce((sum, s) => sum + s.chars, 0);
 
-			const sizeText = (chars: number) => tokensPerChar !== undefined
-				? localize('chatDebug.cache.segSizeTokens', "{0} chars (\u2248 {1} tok)", numberFormatter.value.format(chars), numberFormatter.value.format(Math.round(chars * tokensPerChar)))
-				: localize('chatDebug.cache.segSizeChars', "{0} chars", numberFormatter.value.format(chars));
+			const sizeText = (chars: number) =>
+				tokensPerChar !== undefined
+					? localize(
+							'chatDebug.cache.segSizeTokens',
+							'{0} chars (\u2248 {1} tok)',
+							numberFormatter.value.format(chars),
+							numberFormatter.value.format(Math.round(chars * tokensPerChar))
+						)
+					: localize('chatDebug.cache.segSizeChars', '{0} chars', numberFormatter.value.format(chars));
 
 			const renderSegment = (s: ISegment) => {
 				const seg = DOM.append(bar, $(`span.chat-debug-cache-sig-seg.role-${roleClass(s.role)}`));
@@ -1319,17 +1453,19 @@ export class ChatDebugCacheExplorerView extends Disposable {
 					seg.tabIndex = 0;
 					const reveal = () => this.revealComponent(s.component);
 					this.contentDisposables.add(DOM.addDisposableListener(seg, DOM.EventType.CLICK, reveal));
-					this.contentDisposables.add(DOM.addDisposableListener(seg, DOM.EventType.KEY_DOWN, (e: KeyboardEvent) => {
-						if (e.key === 'Enter' || e.key === ' ') {
-							e.preventDefault();
-							reveal();
-						}
-					}));
+					this.contentDisposables.add(
+						DOM.addDisposableListener(seg, DOM.EventType.KEY_DOWN, (e: KeyboardEvent) => {
+							if (e.key === 'Enter' || e.key === ' ') {
+								e.preventDefault();
+								reveal();
+							}
+						})
+					);
 				}
 				seg.style.width = `${(s.chars / max) * 100}%`;
 				seg.title = s.drift
-					? localize('chatDebug.cache.segDriftTooltip', "{0} ({1}): {2} \u2014 drifted. Click to inspect.", s.component, s.label, sizeText(s.chars))
-					: localize('chatDebug.cache.segTooltip', "{0} ({1}): {2}", s.component, s.label, sizeText(s.chars));
+					? localize('chatDebug.cache.segDriftTooltip', '{0} ({1}): {2} \u2014 drifted. Click to inspect.', s.component, s.label, sizeText(s.chars))
+					: localize('chatDebug.cache.segTooltip', '{0} ({1}): {2}', s.component, s.label, sizeText(s.chars));
 				// Mirror the tooltip into an accessible name so screen readers
 				// announce what the button-role span does. Only drift segments
 				// are focusable, so non-drift slivers don't need one.
@@ -1356,7 +1492,14 @@ export class ChatDebugCacheExplorerView extends Disposable {
 				const chars = group.reduce((sum, s) => sum + s.chars, 0);
 				const seg = DOM.append(bar, $('span.chat-debug-cache-sig-seg.role-coalesced'));
 				seg.style.width = `${(chars / max) * 100}%`;
-				seg.title = localize('chatDebug.cache.segGroupTooltip', "{0} \u2026 {1}: {2} small messages, {3}", group[0].component, group[group.length - 1].component, group.length, sizeText(chars));
+				seg.title = localize(
+					'chatDebug.cache.segGroupTooltip',
+					'{0} \u2026 {1}: {2} small messages, {3}',
+					group[0].component,
+					group[group.length - 1].component,
+					group.length,
+					sizeText(chars)
+				);
 			};
 
 			const COALESCE_THRESHOLD = max * 0.015;
@@ -1387,15 +1530,18 @@ export class ChatDebugCacheExplorerView extends Disposable {
 			if (breakPos !== undefined && diff.break) {
 				const line = DOM.append(bar, $('.chat-debug-cache-sig-break'));
 				line.style.left = `${(breakPos / max) * 100}%`;
-				line.title = localize('chatDebug.cache.breakLineTooltip', "Cache break at messages[{0}]", diff.break.index);
+				line.title = localize('chatDebug.cache.breakLineTooltip', 'Cache break at messages[{0}]', diff.break.index);
 			}
-			DOM.append(row, $('.chat-debug-cache-sig-lane-total', undefined, localize('chatDebug.cache.charsTotal', "{0} chars", numberFormatter.value.format(sideTotal))));
+			DOM.append(
+				row,
+				$('.chat-debug-cache-sig-lane-total', undefined, localize('chatDebug.cache.charsTotal', '{0} chars', numberFormatter.value.format(sideTotal)))
+			);
 			return row;
 		};
 
 		const lanes = DOM.append(section, $('.chat-debug-cache-sig-lanes'));
-		lanes.appendChild(buildLane(localize('chatDebug.cache.lanePrevious', "Previous"), aSegs, breakCharPos(aSegs), aTokensPerChar));
-		lanes.appendChild(buildLane(localize('chatDebug.cache.laneCurrent', "Current"), bSegs, breakCharPos(bSegs), bTokensPerChar));
+		lanes.appendChild(buildLane(localize('chatDebug.cache.lanePrevious', 'Previous'), aSegs, breakCharPos(aSegs), aTokensPerChar));
+		lanes.appendChild(buildLane(localize('chatDebug.cache.laneCurrent', 'Current'), bSegs, breakCharPos(bSegs), bTokensPerChar));
 
 		// Prefix-match rail: a thin bar under the lanes splitting the current
 		// request into the span that byte-matches the previous request (cache-
@@ -1416,19 +1562,34 @@ export class ChatDebugCacheExplorerView extends Disposable {
 				reused = totalB;
 			}
 			const railRow = DOM.append(lanes, $('.chat-debug-cache-sig-lane-row.reuse'));
-			DOM.append(railRow, $('.chat-debug-cache-sig-lane-label', undefined, localize('chatDebug.cache.reuseLane', "Match")));
+			DOM.append(railRow, $('.chat-debug-cache-sig-lane-label', undefined, localize('chatDebug.cache.reuseLane', 'Match')));
 			const rail = DOM.append(railRow, $('.chat-debug-cache-sig-reuse-rail'));
 			if (reused > 0) {
 				const ok = DOM.append(rail, $('span.chat-debug-cache-sig-reuse-seg.is-reused'));
 				ok.style.width = `${(reused / max) * 100}%`;
-				ok.title = localize('chatDebug.cache.reusedTooltip', "Byte-identical to the previous request: {0} chars can be served from cache", numberFormatter.value.format(reused));
+				ok.title = localize(
+					'chatDebug.cache.reusedTooltip',
+					'Byte-identical to the previous request: {0} chars can be served from cache',
+					numberFormatter.value.format(reused)
+				);
 			}
 			if (totalB - reused > 0) {
 				const bad = DOM.append(rail, $('span.chat-debug-cache-sig-reuse-seg.is-recomputed'));
 				bad.style.width = `${((totalB - reused) / max) * 100}%`;
-				bad.title = localize('chatDebug.cache.recomputedTooltip', "Diverges from the previous request: {0} chars are recomputed", numberFormatter.value.format(totalB - reused));
+				bad.title = localize(
+					'chatDebug.cache.recomputedTooltip',
+					'Diverges from the previous request: {0} chars are recomputed',
+					numberFormatter.value.format(totalB - reused)
+				);
 			}
-			DOM.append(railRow, $('.chat-debug-cache-sig-lane-total', undefined, localize('chatDebug.cache.reusePct', "{0}% match", String(Math.floor((reused / totalB) * 100)))));
+			DOM.append(
+				railRow,
+				$(
+					'.chat-debug-cache-sig-lane-total',
+					undefined,
+					localize('chatDebug.cache.reusePct', '{0}% match', String(Math.floor((reused / totalB) * 100)))
+				)
+			);
 		}
 
 		// Per-chunk breakdown: an exact, scannable table of where the bytes go on
@@ -1446,14 +1607,14 @@ export class ChatDebugCacheExplorerView extends Disposable {
 			if ((a.system ?? '') === (b.system ?? '')) {
 				shared += b.system?.length ?? 0;
 			} else {
-				firstDrift = localize('chatDebug.cache.systemComponent', "system");
+				firstDrift = localize('chatDebug.cache.systemComponent', 'system');
 			}
 		}
 		if (!firstDrift && (a.tools || b.tools)) {
 			if ((a.tools ?? '') === (b.tools ?? '')) {
 				shared += b.tools?.length ?? 0;
 			} else {
-				firstDrift = localize('chatDebug.cache.toolsComponent', "tools catalog");
+				firstDrift = localize('chatDebug.cache.toolsComponent', 'tools catalog');
 			}
 		}
 		if (!firstDrift) {
@@ -1469,12 +1630,34 @@ export class ChatDebugCacheExplorerView extends Disposable {
 		const summary = DOM.append(section, $('.chat-debug-cache-sig-summary'));
 		if (firstDrift) {
 			summary.textContent = continuationComparison
-				? localize('chatDebug.cache.visibleSignatureSummaryBreak', "{0} of {1} captured request chars match before first captured drift: {2}", numberFormatter.value.format(shared), numberFormatter.value.format(totalB), firstDrift)
-				: localize('chatDebug.cache.signatureSummaryBreakComponent', "{0} of {1} chars reused · break at {2}", numberFormatter.value.format(shared), numberFormatter.value.format(totalB), firstDrift);
+				? localize(
+						'chatDebug.cache.visibleSignatureSummaryBreak',
+						'{0} of {1} captured request chars match before first captured drift: {2}',
+						numberFormatter.value.format(shared),
+						numberFormatter.value.format(totalB),
+						firstDrift
+					)
+				: localize(
+						'chatDebug.cache.signatureSummaryBreakComponent',
+						'{0} of {1} chars reused · break at {2}',
+						numberFormatter.value.format(shared),
+						numberFormatter.value.format(totalB),
+						firstDrift
+					);
 		} else {
 			summary.textContent = continuationComparison
-				? localize('chatDebug.cache.visibleSignatureSummaryClean', "{0} of {1} captured request chars match · no captured divergence detected", numberFormatter.value.format(shared), numberFormatter.value.format(totalB))
-				: localize('chatDebug.cache.signatureSummaryClean', "{0} of {1} chars reused · no divergence detected", numberFormatter.value.format(shared), numberFormatter.value.format(totalB));
+				? localize(
+						'chatDebug.cache.visibleSignatureSummaryClean',
+						'{0} of {1} captured request chars match · no captured divergence detected',
+						numberFormatter.value.format(shared),
+						numberFormatter.value.format(totalB)
+					)
+				: localize(
+						'chatDebug.cache.signatureSummaryClean',
+						'{0} of {1} chars reused · no divergence detected',
+						numberFormatter.value.format(shared),
+						numberFormatter.value.format(totalB)
+					);
 		}
 	}
 
@@ -1493,13 +1676,13 @@ export class ChatDebugCacheExplorerView extends Disposable {
 		}
 
 		const section = DOM.append(this.content, $('.chat-debug-cache-section'));
-		DOM.append(section, $('h3.chat-debug-cache-section-h', undefined, localize('chatDebug.cache.requestOptionsHeading', "Request Options")));
+		DOM.append(section, $('h3.chat-debug-cache-section-h', undefined, localize('chatDebug.cache.requestOptionsHeading', 'Request Options')));
 
 		const table = DOM.append(section, $('.chat-debug-cache-options-table'));
 		const head = DOM.append(table, $('.chat-debug-cache-options-row.head'));
-		DOM.append(head, $('.chat-debug-cache-options-cell.key', undefined, localize('chatDebug.cache.optionsKey', "Option")));
-		DOM.append(head, $('.chat-debug-cache-options-cell', undefined, localize('chatDebug.cache.optionsPrev', "Previous")));
-		DOM.append(head, $('.chat-debug-cache-options-cell', undefined, localize('chatDebug.cache.optionsCurr', "Current")));
+		DOM.append(head, $('.chat-debug-cache-options-cell.key', undefined, localize('chatDebug.cache.optionsKey', 'Option')));
+		DOM.append(head, $('.chat-debug-cache-options-cell', undefined, localize('chatDebug.cache.optionsPrev', 'Previous')));
+		DOM.append(head, $('.chat-debug-cache-options-cell', undefined, localize('chatDebug.cache.optionsCurr', 'Current')));
 
 		const sortedKeys = [...keys].sort((x, y) => x.localeCompare(y));
 		for (const key of sortedKeys) {
@@ -1519,20 +1702,22 @@ export class ChatDebugCacheExplorerView extends Disposable {
 	private renderComponents(drift: readonly IComponentDrift[], a: ISideData, b: ISideData, compareInputMessages: boolean, identicalCount: number): void {
 		this.componentElements.clear();
 		const section = DOM.append(this.content, $('.chat-debug-cache-section'));
-		DOM.append(section, $('h3.chat-debug-cache-section-h', undefined, localize('chatDebug.cache.componentsHeading', "Components")));
+		DOM.append(section, $('h3.chat-debug-cache-section-h', undefined, localize('chatDebug.cache.componentsHeading', 'Components')));
 		if (!compareInputMessages && b.requestShape.isContinuation) {
 			const note = DOM.append(section, $('.chat-debug-cache-sig-summary.chat-debug-cache-request-shape-note'));
-			note.textContent = localize('chatDebug.cache.continuationComponentsNote', "This request uses previous_response_id, so input messages are not positionally diffed against the previous request. Components below show cache-key shape changes; the current continuation delta is shown separately.");
+			note.textContent = localize(
+				'chatDebug.cache.continuationComponentsNote',
+				'This request uses previous_response_id, so input messages are not positionally diffed against the previous request. Components below show cache-key shape changes; the current continuation delta is shown separately.'
+			);
 		}
 		const acc = DOM.append(section, $('.chat-debug-cache-acc'));
 
-		const effectiveDrift = !compareInputMessages && b.requestShape.isContinuation && b.inputMessages.length > 0
-			? [...drift, currentDeltaComponent(b)]
-			: drift;
+		const effectiveDrift =
+			!compareInputMessages && b.requestShape.isContinuation && b.inputMessages.length > 0 ? [...drift, currentDeltaComponent(b)] : drift;
 
 		if (effectiveDrift.length === 0) {
 			const empty = DOM.append(acc, $('.chat-debug-cache-acc-empty'));
-			empty.textContent = localize('chatDebug.cache.allComponentsIdentical', "All components are identical between A and B.");
+			empty.textContent = localize('chatDebug.cache.allComponentsIdentical', 'All components are identical between A and B.');
 			return;
 		}
 
@@ -1540,7 +1725,9 @@ export class ChatDebugCacheExplorerView extends Disposable {
 			const item = DOM.append(acc, $('.chat-debug-cache-acc-item'));
 			item.classList.add(c.status);
 			const isOpen = this.openComponents.has(c.name);
-			if (isOpen) { item.classList.add('open'); }
+			if (isOpen) {
+				item.classList.add('open');
+			}
 			const head = DOM.append(item, $('.chat-debug-cache-acc-head'));
 			this.componentElements.set(c.name, { item, head });
 			// Expose the header as an expand/collapse button so keyboard and
@@ -1557,12 +1744,14 @@ export class ChatDebugCacheExplorerView extends Disposable {
 			if (swatchRole) {
 				DOM.append(name, $(`span.chat-debug-cache-sig-swatch.role-${roleClass(swatchRole)}`, { 'aria-hidden': 'true' }));
 			}
-			if (c.role) { DOM.append(name, $('span.role', undefined, c.role)); }
+			if (c.role) {
+				DOM.append(name, $('span.role', undefined, c.role));
+			}
 			DOM.append(name, DOM.$('span', undefined, c.name));
 			const badge = DOM.append(head, $(`span.chat-debug-cache-acc-badge.${c.status}`));
 			badge.textContent = badgeLabel(c.status);
 			const sizes = DOM.append(head, $('span.chat-debug-cache-acc-sizes'));
-			sizes.textContent = localize('chatDebug.cache.componentSizes', "{0} → {1} chars", formatTokens(c.aSize), formatTokens(c.bSize));
+			sizes.textContent = localize('chatDebug.cache.componentSizes', '{0} → {1} chars', formatTokens(c.aSize), formatTokens(c.bSize));
 
 			const body = DOM.append(item, $('.chat-debug-cache-acc-body'));
 			const aText = c.name === CURRENT_CONTINUATION_DELTA_COMPONENT ? '' : textForComponent(c, a);
@@ -1586,7 +1775,7 @@ export class ChatDebugCacheExplorerView extends Disposable {
 				const dv = analyzeStringDivergence(aText, bText);
 				if (dv) {
 					const changeNote = DOM.append(body, $('.chat-debug-cache-acc-change-note'));
-					changeNote.textContent = localize('chatDebug.cache.changeNote', "What changed: {0}", describeStringDivergence(dv));
+					changeNote.textContent = localize('chatDebug.cache.changeNote', 'What changed: {0}', describeStringDivergence(dv));
 				}
 			}
 			body.appendChild(this.renderComponentDiff(aText, bText, c.aSize, c.bSize));
@@ -1603,12 +1792,14 @@ export class ChatDebugCacheExplorerView extends Disposable {
 				}
 			};
 			this.contentDisposables.add(DOM.addDisposableListener(head, DOM.EventType.CLICK, toggle));
-			this.contentDisposables.add(DOM.addDisposableListener(head, DOM.EventType.KEY_DOWN, (e: KeyboardEvent) => {
-				if (e.key === 'Enter' || e.key === ' ') {
-					e.preventDefault();
-					toggle();
-				}
-			}));
+			this.contentDisposables.add(
+				DOM.addDisposableListener(head, DOM.EventType.KEY_DOWN, (e: KeyboardEvent) => {
+					if (e.key === 'Enter' || e.key === ' ') {
+						e.preventDefault();
+						toggle();
+					}
+				})
+			);
 		}
 
 		// The accordion only lists drifting components; say how much of the
@@ -1616,23 +1807,27 @@ export class ChatDebugCacheExplorerView extends Disposable {
 		// only had 2 messages".
 		if (compareInputMessages && identicalCount > 0) {
 			const note = DOM.append(section, $('.chat-debug-cache-acc-identical-note'));
-			note.textContent = localize('chatDebug.cache.identicalNote', "{0} identical message(s) not shown — they extend the shared, cache-servable prefix.", identicalCount);
+			note.textContent = localize(
+				'chatDebug.cache.identicalNote',
+				'{0} identical message(s) not shown — they extend the shared, cache-servable prefix.',
+				identicalCount
+			);
 		}
 	}
 
 	private renderComponentDiff(aText: string, bText: string, aSize: number, bSize: number): HTMLElement {
 		const grid = $('.chat-debug-cache-diff');
 		const colA = DOM.append(grid, $('.chat-debug-cache-diff-col'));
-		DOM.append(colA, $('h4', undefined, localize('chatDebug.cache.diffSideA', "Previous \u00b7 {0} chars", numberFormatter.value.format(aSize))));
+		DOM.append(colA, $('h4', undefined, localize('chatDebug.cache.diffSideA', 'Previous \u00b7 {0} chars', numberFormatter.value.format(aSize))));
 		const aBody = DOM.append(colA, $('.chat-debug-cache-diff-body'));
 
 		const colB = DOM.append(grid, $('.chat-debug-cache-diff-col'));
-		DOM.append(colB, $('h4', undefined, localize('chatDebug.cache.diffSideB', "Current \u00b7 {0} chars", numberFormatter.value.format(bSize))));
+		DOM.append(colB, $('h4', undefined, localize('chatDebug.cache.diffSideB', 'Current \u00b7 {0} chars', numberFormatter.value.format(bSize))));
 		const bBody = DOM.append(colB, $('.chat-debug-cache-diff-body'));
 
 		if (!aText && !bText) {
-			aBody.textContent = localize('chatDebug.cache.notPresent', "(not present)");
-			bBody.textContent = localize('chatDebug.cache.notPresent', "(not present)");
+			aBody.textContent = localize('chatDebug.cache.notPresent', '(not present)');
+			bBody.textContent = localize('chatDebug.cache.notPresent', '(not present)');
 			return grid;
 		}
 
@@ -1692,7 +1887,7 @@ export function alignSignatureChunks(aSegs: readonly ISignatureSegment[], bSegs:
 			bChars: bS?.chars,
 			// A row drifts if either side flags drift (e.g. OnlyInA marks only
 			// the A segment) or the chunk is present on just one side.
-			drift: (aS?.drift ?? false) || (bS?.drift ?? false) || (!!aS !== !!bS),
+			drift: (aS?.drift ?? false) || (bS?.drift ?? false) || !!aS !== !!bS
 		};
 	};
 
@@ -1721,7 +1916,7 @@ export function alignSignatureChunks(aSegs: readonly ISignatureSegment[], bSegs:
  * `backgroundTodoAgent`, or a utility name such as `title`).
  */
 export function agentKey(turn: IChatDebugModelTurnEvent): string {
-	return turn.requestName?.trim() || localize('chatDebug.cache.unnamedAgent', "(unnamed)");
+	return turn.requestName?.trim() || localize('chatDebug.cache.unnamedAgent', '(unnamed)');
 }
 
 /** Count model turns per agent, preserving first-seen order. */
@@ -1769,11 +1964,14 @@ export function isSameModelTurn(a: IChatDebugModelTurnEvent, b: IChatDebugModelT
  * fallback after the precise pass fails.
  */
 function isSimilarNoIdModelTurn(a: IChatDebugModelTurnEvent, b: IChatDebugModelTurnEvent): boolean {
-	return a.id === undefined && b.id === undefined
-		&& a.created.getTime() === b.created.getTime()
-		&& a.parentEventId === b.parentEventId
-		&& a.requestName === b.requestName
-		&& a.model === b.model;
+	return (
+		a.id === undefined &&
+		b.id === undefined &&
+		a.created.getTime() === b.created.getTime() &&
+		a.parentEventId === b.parentEventId &&
+		a.requestName === b.requestName &&
+		a.model === b.model
+	);
 }
 
 /**
@@ -1854,9 +2052,7 @@ function textForComponent(c: IComponentDrift, side: ISideData): string {
 }
 
 function continuationDeltaText(side: ISideData): string {
-	return side.requestShape.isContinuation
-		? side.inputMessages.map((m, index) => `input[${index}] ${m.role}\n${m.text}`).join('\n\n')
-		: '';
+	return side.requestShape.isContinuation ? side.inputMessages.map((m, index) => `input[${index}] ${m.role}\n${m.text}`).join('\n\n') : '';
 }
 
 function currentDeltaComponent(side: ISideData): IComponentDrift {
@@ -1866,41 +2062,58 @@ function currentDeltaComponent(side: ISideData): IComponentDrift {
 		role: side.requestShape.inputItemTypes.join(', ') || side.inputMessages.map(m => m.role).join(', ') || undefined,
 		status: CacheDiffKind.OnlyInB,
 		aSize: 0,
-		bSize: size,
+		bSize: size
 	};
 }
 
 /** Codicon name for a break-cause category (rail chips, health card). */
 function categoryIcon(category: CacheBreakCategory): string {
 	switch (category) {
-		case CacheBreakCategory.Healthy: return 'check-compact';
-		case CacheBreakCategory.Expiration: return 'clock';
-		case CacheBreakCategory.Model: return 'hubot';
-		case CacheBreakCategory.Tools: return 'tools';
-		case CacheBreakCategory.System: return 'gear-compact';
-		case CacheBreakCategory.Options: return 'symbol-parameter';
-		case CacheBreakCategory.History: return 'history';
-		case CacheBreakCategory.Unknown: return 'question';
+		case CacheBreakCategory.Healthy:
+			return 'check-compact';
+		case CacheBreakCategory.Expiration:
+			return 'clock';
+		case CacheBreakCategory.Model:
+			return 'hubot';
+		case CacheBreakCategory.Tools:
+			return 'tools';
+		case CacheBreakCategory.System:
+			return 'gear-compact';
+		case CacheBreakCategory.Options:
+			return 'symbol-parameter';
+		case CacheBreakCategory.History:
+			return 'history';
+		case CacheBreakCategory.Unknown:
+			return 'question';
 	}
 }
 
 /** Codicon name for a finding severity. */
 function findingIcon(severity: CacheInsightSeverity): string {
 	switch (severity) {
-		case CacheInsightSeverity.Ok: return 'check';
-		case CacheInsightSeverity.Info: return 'info';
-		case CacheInsightSeverity.Warning: return 'warning';
-		case CacheInsightSeverity.Critical: return 'error';
+		case CacheInsightSeverity.Ok:
+			return 'check';
+		case CacheInsightSeverity.Info:
+			return 'info';
+		case CacheInsightSeverity.Warning:
+			return 'warning';
+		case CacheInsightSeverity.Critical:
+			return 'error';
 	}
 }
 
 function badgeLabel(status: CacheDiffKind): string {
 	switch (status) {
-		case CacheDiffKind.Identical: return localize('chatDebug.cache.badge.identical', "identical");
-		case CacheDiffKind.ContentDrift: return localize('chatDebug.cache.badge.contentDrift', "content drift");
-		case CacheDiffKind.LengthChange: return localize('chatDebug.cache.badge.lengthChange', "length change");
-		case CacheDiffKind.OnlyInA: return localize('chatDebug.cache.badge.onlyA', "only in A");
-		case CacheDiffKind.OnlyInB: return localize('chatDebug.cache.badge.onlyB', "only in B");
+		case CacheDiffKind.Identical:
+			return localize('chatDebug.cache.badge.identical', 'identical');
+		case CacheDiffKind.ContentDrift:
+			return localize('chatDebug.cache.badge.contentDrift', 'content drift');
+		case CacheDiffKind.LengthChange:
+			return localize('chatDebug.cache.badge.lengthChange', 'length change');
+		case CacheDiffKind.OnlyInA:
+			return localize('chatDebug.cache.badge.onlyA', 'only in A');
+		case CacheDiffKind.OnlyInB:
+			return localize('chatDebug.cache.badge.onlyB', 'only in B');
 	}
 }
 
@@ -1922,20 +2135,20 @@ function describeTruncation(aText: string, bText: string): string | undefined {
 		return undefined;
 	}
 	if (aMatch && bMatch) {
-		return localize('chatDebug.cache.truncatedBoth',
-			"Both sides truncated by the OTel attribute cap (originals were {0} and {1} chars) \u2014 diff may be partial.",
+		return localize(
+			'chatDebug.cache.truncatedBoth',
+			'Both sides truncated by the OTel attribute cap (originals were {0} and {1} chars) \u2014 diff may be partial.',
 			numberFormatter.value.format(parseInt(aMatch[1], 10)),
-			numberFormatter.value.format(parseInt(bMatch[1], 10)),
+			numberFormatter.value.format(parseInt(bMatch[1], 10))
 		);
 	}
 	const match = (aMatch ?? bMatch)!;
-	const side = aMatch
-		? localize('chatDebug.cache.truncatedSidePrev', "Previous")
-		: localize('chatDebug.cache.truncatedSideCurr', "Current");
-	return localize('chatDebug.cache.truncatedOne',
-		"{0} side truncated by the OTel attribute cap (original was {1} chars) \u2014 diff may be partial.",
+	const side = aMatch ? localize('chatDebug.cache.truncatedSidePrev', 'Previous') : localize('chatDebug.cache.truncatedSideCurr', 'Current');
+	return localize(
+		'chatDebug.cache.truncatedOne',
+		'{0} side truncated by the OTel attribute cap (original was {1} chars) \u2014 diff may be partial.',
 		side,
-		numberFormatter.value.format(parseInt(match[1], 10)),
+		numberFormatter.value.format(parseInt(match[1], 10))
 	);
 }
 
@@ -1967,9 +2180,7 @@ function describeRequestShape(inputMessages: readonly INormalizedMessage[], requ
 	const metadata = parseRequestShapeMetadata(requestShapeJson);
 	// Defensive: a malformed log entry could deserialize `inputItemTypes` as
 	// something other than an array, which would crash `.includes(...)` below.
-	const inputItemTypes = Array.isArray(metadata?.inputItemTypes)
-		? metadata.inputItemTypes.filter((x): x is string => typeof x === 'string')
-		: [];
+	const inputItemTypes = Array.isArray(metadata?.inputItemTypes) ? metadata.inputItemTypes.filter((x): x is string => typeof x === 'string') : [];
 	const common = { api: typeof metadata?.api === 'string' ? metadata.api : undefined, inputItemTypes };
 	const hasPreviousResponseId = metadata?.hasPreviousResponseId === true;
 	const hasToolSearchOutput = inputItemTypes.includes('tool_search_output') || inputMessages.some(m => m.role === 'tool_search');
@@ -1977,49 +2188,61 @@ function describeRequestShape(inputMessages: readonly INormalizedMessage[], requ
 
 	if (hasPreviousResponseId && hasToolSearchOutput) {
 		return {
-			label: localize('chatDebug.cache.requestShape.toolSearch', "tool_search_output continuation"),
-			description: localize('chatDebug.cache.requestShape.toolSearchDescription', "Responses API continuation: the displayed input is only the tool-search delta sent over the wire. The provider reconstructs prior context from the previous response id."),
+			label: localize('chatDebug.cache.requestShape.toolSearch', 'tool_search_output continuation'),
+			description: localize(
+				'chatDebug.cache.requestShape.toolSearchDescription',
+				'Responses API continuation: the displayed input is only the tool-search delta sent over the wire. The provider reconstructs prior context from the previous response id.'
+			),
 			isContinuation: true,
-			...common,
+			...common
 		};
 	}
 	if (hasPreviousResponseId && hasOnlyToolOutput) {
 		return {
-			label: localize('chatDebug.cache.requestShape.toolOutput', "tool output continuation"),
-			description: localize('chatDebug.cache.requestShape.toolOutputDescription', "Responses API continuation: the displayed input is only the tool-output delta sent over the wire. The provider reconstructs prior context from the previous response id."),
+			label: localize('chatDebug.cache.requestShape.toolOutput', 'tool output continuation'),
+			description: localize(
+				'chatDebug.cache.requestShape.toolOutputDescription',
+				'Responses API continuation: the displayed input is only the tool-output delta sent over the wire. The provider reconstructs prior context from the previous response id.'
+			),
 			isContinuation: true,
-			...common,
+			...common
 		};
 	}
 	if (hasPreviousResponseId) {
 		return {
-			label: localize('chatDebug.cache.requestShape.continuation', "Responses API continuation"),
-			description: localize('chatDebug.cache.requestShape.continuationDescription', "Responses API continuation: the displayed input is only the delta sent over the wire. The provider reconstructs prior context from the previous response id."),
+			label: localize('chatDebug.cache.requestShape.continuation', 'Responses API continuation'),
+			description: localize(
+				'chatDebug.cache.requestShape.continuationDescription',
+				'Responses API continuation: the displayed input is only the delta sent over the wire. The provider reconstructs prior context from the previous response id.'
+			),
 			isContinuation: true,
-			...common,
+			...common
 		};
 	}
 	if (hasToolSearchOutput) {
 		return {
-			label: localize('chatDebug.cache.requestShape.toolSearchRequest', "tool_search_output request"),
-			description: localize('chatDebug.cache.requestShape.toolSearchRequestDescription', "This request contains a Responses API tool_search_output item. No previous-response continuation marker was captured, so the displayed input may be a full or history-sliced request rather than only a continuation delta."),
+			label: localize('chatDebug.cache.requestShape.toolSearchRequest', 'tool_search_output request'),
+			description: localize(
+				'chatDebug.cache.requestShape.toolSearchRequestDescription',
+				'This request contains a Responses API tool_search_output item. No previous-response continuation marker was captured, so the displayed input may be a full or history-sliced request rather than only a continuation delta.'
+			),
 			isContinuation: false,
-			...common,
+			...common
 		};
 	}
 	if (hasOnlyToolOutput) {
 		return {
-			label: localize('chatDebug.cache.requestShape.toolOutputRequest', "tool output request"),
+			label: localize('chatDebug.cache.requestShape.toolOutputRequest', 'tool output request'),
 			description: undefined,
 			isContinuation: false,
-			...common,
+			...common
 		};
 	}
 	return {
-		label: localize('chatDebug.cache.requestShape.fullInput', "full input request"),
+		label: localize('chatDebug.cache.requestShape.fullInput', 'full input request'),
 		description: undefined,
 		isContinuation: false,
-		...common,
+		...common
 	};
 }
 
@@ -2109,12 +2332,10 @@ function sideOptions(side: ISideData): Record<string, unknown> {
 	// default with nothing on the wire. Surface that explicitly so the table
 	// answers "what effort ran?" instead of silently omitting the row \u2014 and
 	// so a request that *stops* sending effort shows up as an option change.
-	const hasEffort = out['output_config.effort'] !== undefined
-		|| out['reasoning.effort'] !== undefined
-		|| out.reasoning_effort !== undefined;
+	const hasEffort = out['output_config.effort'] !== undefined || out['reasoning.effort'] !== undefined || out.reasoning_effort !== undefined;
 	const hasThinking = Object.keys(out).some(k => k === 'thinking' || k.startsWith('thinking.'));
 	if (!hasEffort && hasThinking) {
-		out['output_config.effort'] = localize('chatDebug.cache.effortNotSent', "(not sent \u2014 provider default)");
+		out['output_config.effort'] = localize('chatDebug.cache.effortNotSent', '(not sent \u2014 provider default)');
 	}
 	return out;
 }
@@ -2191,7 +2412,7 @@ function formatOptionValue(value: unknown): string {
 const DIFF_OPTIONS = {
 	ignoreTrimWhitespace: false,
 	maxComputationTimeMs: 200,
-	computeMoves: false,
+	computeMoves: false
 } as const;
 
 /**
@@ -2295,10 +2516,7 @@ function appendChangedLine(host: HTMLElement, text: string, ranges: readonly IIn
  * mappings only contribute a partial range to their first/last line; we
  * approximate by clamping to the line bounds.
  */
-function groupInnerChangesByLine(
-	innerChanges: readonly RangeMapping[] | undefined,
-	useOriginal: boolean,
-): Map<number, IInnerChangeRange[]> {
+function groupInnerChangesByLine(innerChanges: readonly RangeMapping[] | undefined, useOriginal: boolean): Map<number, IInnerChangeRange[]> {
 	const out = new Map<number, IInnerChangeRange[]>();
 	if (!innerChanges) {
 		return out;

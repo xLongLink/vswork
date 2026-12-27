@@ -30,16 +30,20 @@ import { createTestSession } from './callStack.test.js';
 import { createMockDebugModel, mockUriIdentityService } from './mockDebugModel.js';
 
 suite('Debug - Source', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('from raw source', () => {
-		const source = new Source({
-			name: 'zz',
-			path: '/xx/yy/zz',
-			sourceReference: 0,
-			presentationHint: 'emphasize'
-		}, 'aDebugSessionId', mockUriIdentityService, new NullLogService());
+		const source = new Source(
+			{
+				name: 'zz',
+				path: '/xx/yy/zz',
+				sourceReference: 0,
+				presentationHint: 'emphasize'
+			},
+			'aDebugSessionId',
+			mockUriIdentityService,
+			new NullLogService()
+		);
 
 		assert.strictEqual(source.presentationHint, 'emphasize');
 		assert.strictEqual(source.name, 'zz');
@@ -49,11 +53,16 @@ suite('Debug - Source', () => {
 	});
 
 	test('from raw internal source', () => {
-		const source = new Source({
-			name: 'internalModule.js',
-			sourceReference: 11,
-			presentationHint: 'deemphasize'
-		}, 'aDebugSessionId', mockUriIdentityService, new NullLogService());
+		const source = new Source(
+			{
+				name: 'internalModule.js',
+				sourceReference: 11,
+				presentationHint: 'deemphasize'
+			},
+			'aDebugSessionId',
+			mockUriIdentityService,
+			new NullLogService()
+		);
 
 		assert.strictEqual(source.presentationHint, 'deemphasize');
 		assert.strictEqual(source.name, 'internalModule.js');
@@ -72,7 +81,13 @@ suite('Debug - Source', () => {
 		};
 
 		checkData(uri.file('a/b/c/d'), 'd', isWindows ? '\\a\\b\\c\\d' : '/a/b/c/d', undefined, undefined);
-		checkData(uri.from({ scheme: 'file', path: '/my/path/test.js', query: 'ref=1&session=2' }), 'test.js', isWindows ? '\\my\\path\\test.js' : '/my/path/test.js', undefined, undefined);
+		checkData(
+			uri.from({ scheme: 'file', path: '/my/path/test.js', query: 'ref=1&session=2' }),
+			'test.js',
+			isWindows ? '\\my\\path\\test.js' : '/my/path/test.js',
+			undefined,
+			undefined
+		);
 
 		checkData(uri.from({ scheme: 'http', authority: 'www.example.com', path: '/my/path' }), 'path', 'http://www.example.com/my/path', undefined, undefined);
 		checkData(uri.from({ scheme: 'debug', authority: 'www.example.com', path: '/my/path', query: 'ref=100' }), 'path', '/my/path', 100, undefined);
@@ -99,23 +114,25 @@ suite('Debug - Source content', () => {
 		debugModel.addSession(session);
 		const sourceRequests = disposables.add(new Emitter<DebugProtocol.Request>());
 		let initialRequest = true;
-		const adapter = disposables.add(new class extends MockDebugAdapter {
-			override sendMessage(message: DebugProtocol.ProtocolMessage): void {
-				if (message.type === 'request') {
-					const request = message as DebugProtocol.Request;
-					if (request.command === 'source') {
-						if (initialRequest) {
-							initialRequest = false;
-							this.sendResponseBody(request, { content: 'initial' });
-						} else {
-							sourceRequests.fire(request);
+		const adapter = disposables.add(
+			new (class extends MockDebugAdapter {
+				override sendMessage(message: DebugProtocol.ProtocolMessage): void {
+					if (message.type === 'request') {
+						const request = message as DebugProtocol.Request;
+						if (request.command === 'source') {
+							if (initialRequest) {
+								initialRequest = false;
+								this.sendResponseBody(request, { content: 'initial' });
+							} else {
+								sourceRequests.fire(request);
+							}
+							return;
 						}
-						return;
 					}
+					super.sendMessage(message);
 				}
-				super.sendMessage(message);
-			}
-		});
+			})()
+		);
 		const raw = disposables.add(new RawDebugSession(adapter, undefined!, '', '', undefined!, undefined!, undefined!, undefined!));
 		session.initializeForTest(raw);
 		const unavailableSources: uri[] = [];

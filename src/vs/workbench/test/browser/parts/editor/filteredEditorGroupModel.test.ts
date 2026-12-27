@@ -23,7 +23,6 @@ import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/tes
 import { StickyEditorGroupModel, UnstickyEditorGroupModel } from '../../../../common/editor/filteredEditorGroupModel.js';
 
 suite('FilteredEditorGroupModel', () => {
-
 	let testInstService: TestInstantiationService | undefined;
 
 	suiteTeardown(() => {
@@ -51,25 +50,30 @@ suite('FilteredEditorGroupModel', () => {
 	function createEditorGroupModel(): EditorGroupModel {
 		const group = disposables.add(inst().createInstance(EditorGroupModel, undefined));
 
-		disposables.add(toDisposable(() => {
-			for (const editor of group.getEditors(EditorsOrder.MOST_RECENTLY_ACTIVE)) {
-				group.closeEditor(editor);
-			}
-		}));
+		disposables.add(
+			toDisposable(() => {
+				for (const editor of group.getEditors(EditorsOrder.MOST_RECENTLY_ACTIVE)) {
+					group.closeEditor(editor);
+				}
+			})
+		);
 
 		return group;
 	}
 
 	let index = 0;
 	class TestEditorInput extends EditorInput {
-
 		readonly resource = undefined;
 
 		constructor(public id: string) {
 			super();
 		}
-		override get typeId() { return 'testEditorInputForGroups'; }
-		override async resolve(): Promise<IDisposable> { return null!; }
+		override get typeId() {
+			return 'testEditorInputForGroups';
+		}
+		override async resolve(): Promise<IDisposable> {
+			return null!;
+		}
 
 		override matches(other: TestEditorInput): boolean {
 			return other && this.id === other.id && other instanceof TestEditorInput;
@@ -103,7 +107,6 @@ suite('FilteredEditorGroupModel', () => {
 	});
 
 	test('Sticky/Unsticky count', async () => {
-
 		const model = createEditorGroupModel();
 
 		const stickyFilteredEditorGroup = disposables.add(new StickyEditorGroupModel(model));
@@ -114,7 +117,6 @@ suite('FilteredEditorGroupModel', () => {
 
 		model.openEditor(input1, { pinned: true, sticky: true });
 		model.openEditor(input2, { pinned: true, sticky: true });
-
 
 		assert.strictEqual(stickyFilteredEditorGroup.count, 2);
 		assert.strictEqual(unstickyFilteredEditorGroup.count, 0);
@@ -142,7 +144,6 @@ suite('FilteredEditorGroupModel', () => {
 		model.openEditor(input1, { pinned: true, sticky: true });
 		model.openEditor(input2, { pinned: true, sticky: true });
 
-
 		assert.strictEqual(stickyFilteredEditorGroup.stickyCount, 2);
 		assert.strictEqual(unstickyFilteredEditorGroup.stickyCount, 0);
 
@@ -168,7 +169,6 @@ suite('FilteredEditorGroupModel', () => {
 
 		model.openEditor(input1, { pinned: true, sticky: false });
 		model.openEditor(input2, { pinned: true, sticky: false });
-
 
 		assert.strictEqual(stickyFilteredEditorGroup.count === 0, true);
 		assert.strictEqual(unstickyFilteredEditorGroup.count === 0, false);
@@ -601,61 +601,77 @@ suite('FilteredEditorGroupModel', () => {
 
 		// DIRTY
 		let dirty1CounterSticky = 0;
-		disposables.add(stickyFilteredEditorGroup1.onDidModelChange((e) => {
-			if (e.kind === GroupModelChangeKind.EDITOR_DIRTY) {
-				dirty1CounterSticky++;
-			}
-		}));
+		disposables.add(
+			stickyFilteredEditorGroup1.onDidModelChange(e => {
+				if (e.kind === GroupModelChangeKind.EDITOR_DIRTY) {
+					dirty1CounterSticky++;
+				}
+			})
+		);
 
 		let dirty1CounterUnsticky = 0;
-		disposables.add(unstickyFilteredEditorGroup1.onDidModelChange((e) => {
-			if (e.kind === GroupModelChangeKind.EDITOR_DIRTY) {
-				dirty1CounterUnsticky++;
-			}
-		}));
+		disposables.add(
+			unstickyFilteredEditorGroup1.onDidModelChange(e => {
+				if (e.kind === GroupModelChangeKind.EDITOR_DIRTY) {
+					dirty1CounterUnsticky++;
+				}
+			})
+		);
 
 		let dirty2CounterSticky = 0;
-		disposables.add(stickyFilteredEditorGroup2.onDidModelChange((e) => {
-			if (e.kind === GroupModelChangeKind.EDITOR_DIRTY) {
-				dirty2CounterSticky++;
-			}
-		}));
+		disposables.add(
+			stickyFilteredEditorGroup2.onDidModelChange(e => {
+				if (e.kind === GroupModelChangeKind.EDITOR_DIRTY) {
+					dirty2CounterSticky++;
+				}
+			})
+		);
 
 		let dirty2CounterUnsticky = 0;
-		disposables.add(unstickyFilteredEditorGroup2.onDidModelChange((e) => {
-			if (e.kind === GroupModelChangeKind.EDITOR_DIRTY) {
-				dirty2CounterUnsticky++;
-			}
-		}));
+		disposables.add(
+			unstickyFilteredEditorGroup2.onDidModelChange(e => {
+				if (e.kind === GroupModelChangeKind.EDITOR_DIRTY) {
+					dirty2CounterUnsticky++;
+				}
+			})
+		);
 
 		// LABEL
 		let label1ChangeCounterSticky = 0;
-		disposables.add(stickyFilteredEditorGroup1.onDidModelChange((e) => {
-			if (e.kind === GroupModelChangeKind.EDITOR_LABEL) {
-				label1ChangeCounterSticky++;
-			}
-		}));
+		disposables.add(
+			stickyFilteredEditorGroup1.onDidModelChange(e => {
+				if (e.kind === GroupModelChangeKind.EDITOR_LABEL) {
+					label1ChangeCounterSticky++;
+				}
+			})
+		);
 
 		let label1ChangeCounterUnsticky = 0;
-		disposables.add(unstickyFilteredEditorGroup1.onDidModelChange((e) => {
-			if (e.kind === GroupModelChangeKind.EDITOR_LABEL) {
-				label1ChangeCounterUnsticky++;
-			}
-		}));
+		disposables.add(
+			unstickyFilteredEditorGroup1.onDidModelChange(e => {
+				if (e.kind === GroupModelChangeKind.EDITOR_LABEL) {
+					label1ChangeCounterUnsticky++;
+				}
+			})
+		);
 
 		let label2ChangeCounterSticky = 0;
-		disposables.add(stickyFilteredEditorGroup2.onDidModelChange((e) => {
-			if (e.kind === GroupModelChangeKind.EDITOR_LABEL) {
-				label2ChangeCounterSticky++;
-			}
-		}));
+		disposables.add(
+			stickyFilteredEditorGroup2.onDidModelChange(e => {
+				if (e.kind === GroupModelChangeKind.EDITOR_LABEL) {
+					label2ChangeCounterSticky++;
+				}
+			})
+		);
 
 		let label2ChangeCounterUnsticky = 0;
-		disposables.add(unstickyFilteredEditorGroup2.onDidModelChange((e) => {
-			if (e.kind === GroupModelChangeKind.EDITOR_LABEL) {
-				label2ChangeCounterUnsticky++;
-			}
-		}));
+		disposables.add(
+			unstickyFilteredEditorGroup2.onDidModelChange(e => {
+				if (e.kind === GroupModelChangeKind.EDITOR_LABEL) {
+					label2ChangeCounterUnsticky++;
+				}
+			})
+		);
 
 		(<TestEditorInput>input1).setDirty();
 		(<TestEditorInput>input1).setLabel();

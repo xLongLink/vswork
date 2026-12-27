@@ -16,13 +16,49 @@ import { URI } from '../../../base/common/uri.js';
 import { generateUuid } from '../../../base/common/uuid.js';
 import { localize } from '../../../nls.js';
 import { ILogService } from '../../log/common/log.js';
-import { ArtifactAction, ArtifactActionRejectedError, ArtifactActor, ArtifactJsonValue, ArtifactAutomationOption, ArtifactAutomationRequest, ArtifactContributionView, ArtifactDetails, ArtifactRecord, ArtifactRequestPresentation, ArtifactRun, IArtifactActionContext, IArtifactIntegrationBinding, artifactOptionDisabledValue, getArtifactActionAvailability, getArtifactRunInitiator, isArtifactItemActionInput, isArtifactOptionEnabled, isArtifactRunSettled } from './artifactIntegration.js';
+import {
+	ArtifactAction,
+	ArtifactActionRejectedError,
+	ArtifactActor,
+	ArtifactJsonValue,
+	ArtifactAutomationOption,
+	ArtifactAutomationRequest,
+	ArtifactContributionView,
+	ArtifactDetails,
+	ArtifactRecord,
+	ArtifactRequestPresentation,
+	ArtifactRun,
+	IArtifactActionContext,
+	IArtifactIntegrationBinding,
+	artifactOptionDisabledValue,
+	getArtifactActionAvailability,
+	getArtifactRunInitiator,
+	isArtifactItemActionInput,
+	isArtifactOptionEnabled,
+	isArtifactRunSettled
+} from './artifactIntegration.js';
 import { artifactActionConsent, artifactOptionConsent } from './artifactAutomationConfiguration.js';
-import { ArtifactConfigurationConflictError, ArtifactIntegrationState, ArtifactIntegrationStore, ArtifactRetryLimitError, ArtifactStoredBinding } from './artifactIntegrationStore.js';
+import {
+	ArtifactConfigurationConflictError,
+	ArtifactIntegrationState,
+	ArtifactIntegrationStore,
+	ArtifactRetryLimitError,
+	ArtifactStoredBinding
+} from './artifactIntegrationStore.js';
 import { isArtifactJsonValue } from './artifactIntegrationValidation.js';
 import { isArtifactDetails } from './artifactPresentationValidation.js';
 import { applyArtifactRunTransition, ArtifactRunTransition } from './artifactRun.js';
-import { ArtifactPromptOutcome, ArtifactPromptRequest, ArtifactPromptTrackingError, ArtifactSessionState, IArtifactChatObservation, IArtifactPromptHandle, IArtifactRuntime, isArtifactPromptOutcome, isArtifactRuntimeAvailable } from './artifactRuntime.js';
+import {
+	ArtifactPromptOutcome,
+	ArtifactPromptRequest,
+	ArtifactPromptTrackingError,
+	ArtifactSessionState,
+	IArtifactChatObservation,
+	IArtifactPromptHandle,
+	IArtifactRuntime,
+	isArtifactPromptOutcome,
+	isArtifactRuntimeAvailable
+} from './artifactRuntime.js';
 
 export interface IArtifactExecutionBinding {
 	readonly id: string;
@@ -56,20 +92,22 @@ export class ArtifactExecutionService extends Disposable {
 	constructor(
 		private readonly ledger: ArtifactIntegrationStore,
 		private readonly runtime: IArtifactRuntime,
-		private readonly logService: ILogService,
+		private readonly logService: ILogService
 	) {
 		super();
 		let enabled = runtime.enabled?.get() !== false;
-		this._register(autorun(reader => {
-			const current = runtime.enabled?.read(reader) !== false;
-			if (enabled && !current) {
-				this.enablementEpoch++;
-			}
-			enabled = current;
-			if (isArtifactRuntimeAvailable(runtime, reader)) {
-				this.wake();
-			}
-		}));
+		this._register(
+			autorun(reader => {
+				const current = runtime.enabled?.read(reader) !== false;
+				if (enabled && !current) {
+					this.enablementEpoch++;
+				}
+				enabled = current;
+				if (isArtifactRuntimeAvailable(runtime, reader)) {
+					this.wake();
+				}
+			})
+		);
 	}
 
 	registerBinding(binding: IArtifactExecutionBinding): IDisposable {
@@ -79,36 +117,48 @@ export class ArtifactExecutionService extends Disposable {
 		this.bindings.set(binding.id, binding);
 		this.recovering.add(binding.id);
 		const store = new DisposableStore();
-		store.add(autorun(reader => {
-			const session = binding.sessionState.read(reader);
-			binding.presentation.read(reader);
-			const state = this.ledger.state.read(reader);
-			for (const run of state.runs.filter(run => run.bindingId === binding.id && run.state === 'cancelled')) {
-				this.active.get(run.id)?.cancel();
-			}
-			if (!this.recovering.has(binding.id)) {
-				void this.revokeDisabled(binding.id).catch(error => this.logService.error('[ArtifactIntegrations] Could not revoke disabled automation', error));
-			}
-			if (session.deleted || (session.availability.kind === 'available' && (session.archived || !session.artifacts.some(artifact => artifact.id === binding.artifact.id)))) {
-				for (const run of state.runs.filter(run => run.bindingId === binding.id && run.source === 'automation' && !isArtifactRunSettled(run))) {
-					void this.cancel(binding.id, run.id).catch(error => this.logService.error('[ArtifactIntegrations] Could not revoke automation', error));
+		store.add(
+			autorun(reader => {
+				const session = binding.sessionState.read(reader);
+				binding.presentation.read(reader);
+				const state = this.ledger.state.read(reader);
+				for (const run of state.runs.filter(run => run.bindingId === binding.id && run.state === 'cancelled')) {
+					this.active.get(run.id)?.cancel();
 				}
-			}
-			this.wake();
-		}));
-		store.add(toDisposable(() => {
-			this.bindings.delete(binding.id);
-			this.recovering.delete(binding.id);
-			for (const run of this.ledger.state.get().runs.filter(run => run.bindingId === binding.id)) {
-				this.active.get(run.id)?.cancel();
-				if (!run.dispatched) {
-					this.observations.deleteAndDispose(run.id);
+				if (!this.recovering.has(binding.id)) {
+					void this.revokeDisabled(binding.id).catch(error =>
+						this.logService.error('[ArtifactIntegrations] Could not revoke disabled automation', error)
+					);
 				}
-				if (!this._store.isDisposed && !isArtifactRunSettled(run) && run.actionKind === 'prompt' && run.receipt) {
-					void this.cancel(binding.id, run.id).catch(error => this.logService.error('[ArtifactIntegrations] Could not cancel work after integration removal', error));
+				if (
+					session.deleted ||
+					(session.availability.kind === 'available' &&
+						(session.archived || !session.artifacts.some(artifact => artifact.id === binding.artifact.id)))
+				) {
+					for (const run of state.runs.filter(run => run.bindingId === binding.id && run.source === 'automation' && !isArtifactRunSettled(run))) {
+						void this.cancel(binding.id, run.id).catch(error => this.logService.error('[ArtifactIntegrations] Could not revoke automation', error));
+					}
 				}
-			}
-		}));
+				this.wake();
+			})
+		);
+		store.add(
+			toDisposable(() => {
+				this.bindings.delete(binding.id);
+				this.recovering.delete(binding.id);
+				for (const run of this.ledger.state.get().runs.filter(run => run.bindingId === binding.id)) {
+					this.active.get(run.id)?.cancel();
+					if (!run.dispatched) {
+						this.observations.deleteAndDispose(run.id);
+					}
+					if (!this._store.isDisposed && !isArtifactRunSettled(run) && run.actionKind === 'prompt' && run.receipt) {
+						void this.cancel(binding.id, run.id).catch(error =>
+							this.logService.error('[ArtifactIntegrations] Could not cancel work after integration removal', error)
+						);
+					}
+				}
+			})
+		);
 		return store;
 	}
 
@@ -118,7 +168,14 @@ export class ArtifactExecutionService extends Disposable {
 		}
 	}
 
-	async invoke(bindingId: string, actionId: string, chat: string, requestId: string, actor: ArtifactActor = { kind: 'user' }, input?: ArtifactJsonValue): Promise<ArtifactRun> {
+	async invoke(
+		bindingId: string,
+		actionId: string,
+		chat: string,
+		requestId: string,
+		actor: ArtifactActor = { kind: 'user' },
+		input?: ArtifactJsonValue
+	): Promise<ArtifactRun> {
 		if (!chat.trim() || !requestId.trim()) {
 			throw new Error('An invoking chat and request ID are required');
 		}
@@ -136,9 +193,10 @@ export class ArtifactExecutionService extends Disposable {
 			}
 			const action = this.requireAction(binding, actionId, true, chat);
 			const run: ArtifactRun = {
-				...this.newRun(binding, action, requestId, 'manual', action.label, chat), requestedBy: actor,
-				...binding.presentation.get().generalActions.some(action => action.id === actionId) ? { generalAction: true } : {},
-				...input === undefined ? {} : { input: deepClone(input) },
+				...this.newRun(binding, action, requestId, 'manual', action.label, chat),
+				requestedBy: actor,
+				...(binding.presentation.get().generalActions.some(action => action.id === actionId) ? { generalAction: true } : {}),
+				...(input === undefined ? {} : { input: deepClone(input) })
 			};
 			state.runs.push(run);
 			return run;
@@ -165,11 +223,16 @@ export class ArtifactExecutionService extends Disposable {
 			if (config.revision !== request.configurationRevision) {
 				throw new ArtifactConfigurationConflictError();
 			}
-			if (!isArtifactOptionEnabled(option, config.values[option.id]) || stored.consent[option.id] !== artifactOptionConsent(option, binding.provider.actions)) {
-				throw new Error(localize('artifactAutomationNotEnabled', "This artifact automation is not enabled with the current permissions."));
+			if (
+				!isArtifactOptionEnabled(option, config.values[option.id]) ||
+				stored.consent[option.id] !== artifactOptionConsent(option, binding.provider.actions)
+			) {
+				throw new Error(localize('artifactAutomationNotEnabled', 'This artifact automation is not enabled with the current permissions.'));
 			}
 			const generation = config.generations[option.id];
-			const attempts = state.runs.filter(run => run.bindingId === bindingId && run.optionId === option.id && run.generation === generation && run.occurrenceKey === request.occurrenceKey);
+			const attempts = state.runs.filter(
+				run => run.bindingId === bindingId && run.optionId === option.id && run.generation === generation && run.occurrenceKey === request.occurrenceKey
+			);
 			const latest = attempts.at(-1);
 			if (request.retryOf) {
 				const successor = attempts.find(run => run.retryOf === request.retryOf);
@@ -177,7 +240,7 @@ export class ArtifactExecutionService extends Disposable {
 					return { run: successor };
 				}
 				if (!latest || latest.id !== request.retryOf || !isArtifactRunSettled(latest) || latest.indeterminate) {
-					throw new Error(localize('artifactRetryNotSettled', "Only the latest reconciled, finished attempt can be retried."));
+					throw new Error(localize('artifactRetryNotSettled', 'Only the latest reconciled, finished attempt can be retried.'));
 				}
 			} else if (latest) {
 				if (latest.actionId !== request.actionId) {
@@ -186,10 +249,16 @@ export class ArtifactExecutionService extends Disposable {
 				return { run: latest };
 			}
 			if (!isEnabled()) {
-				throw new Error(localize('artifactIntegrationsDisabled', "Artifact integrations are disabled."));
+				throw new Error(localize('artifactIntegrationsDisabled', 'Artifact integrations are disabled.'));
 			}
-			if (state.runs.some(run => run.bindingId === bindingId && run.optionId === option.id && run.occurrenceKey === request.occurrenceKey && run.indeterminate)) {
-				throw new Error(localize('artifactReconciliationRequired', "A previous attempt has an unknown outcome. Reconcile it before requesting more work."));
+			if (
+				state.runs.some(
+					run => run.bindingId === bindingId && run.optionId === option.id && run.occurrenceKey === request.occurrenceKey && run.indeterminate
+				)
+			) {
+				throw new Error(
+					localize('artifactReconciliationRequired', 'A previous attempt has an unknown outcome. Reconcile it before requesting more work.')
+				);
 			}
 			const dispatched = attempts.filter(run => run.dispatched).length;
 			if (dispatched >= option.maxAttempts && latest) {
@@ -203,7 +272,7 @@ export class ArtifactExecutionService extends Disposable {
 				generation,
 				occurrenceKey: request.occurrenceKey,
 				retryOf: request.retryOf,
-				input: request.input,
+				input: request.input
 			};
 			state.runs.push(run);
 			return { run };
@@ -218,28 +287,61 @@ export class ArtifactExecutionService extends Disposable {
 		return result.run;
 	}
 
-	private newRun(binding: Pick<IArtifactExecutionBinding, 'id' | 'integrationId'>, action: ArtifactAction, requestId: string, source: 'manual' | 'automation', reason: string, chat: string | undefined): ArtifactRun {
+	private newRun(
+		binding: Pick<IArtifactExecutionBinding, 'id' | 'integrationId'>,
+		action: ArtifactAction,
+		requestId: string,
+		source: 'manual' | 'automation',
+		reason: string,
+		chat: string | undefined
+	): ArtifactRun {
 		const now = Date.now();
 		return {
-			id: generateUuid(), bindingId: binding.id, integrationId: binding.integrationId, actionId: action.id, actionKind: action.kind, actionConsent: artifactActionConsent(action), requestId, source, reason, chat,
-			state: 'queued', createdAt: now, updatedAt: now, dispatched: false,
-			...(action.kind === 'prompt' ? { admission: this.runtime.chat.admission } : {}),
+			id: generateUuid(),
+			bindingId: binding.id,
+			integrationId: binding.integrationId,
+			actionId: action.id,
+			actionKind: action.kind,
+			actionConsent: artifactActionConsent(action),
+			requestId,
+			source,
+			reason,
+			chat,
+			state: 'queued',
+			createdAt: now,
+			updatedAt: now,
+			dispatched: false,
+			...(action.kind === 'prompt' ? { admission: this.runtime.chat.admission } : {})
 		};
 	}
 
-	private disableExhaustedOption(state: ArtifactIntegrationState, binding: ArtifactStoredBinding, option: ArtifactAutomationOption, attempts: number, lastRun: ArtifactRun): void {
-		const reason = attempts === 1
-			? localize('artifactAttemptExhausted', "Turned off after one unsuccessful attempt. Review the last run before enabling this automation again.")
-			: localize('artifactAttemptsExhausted', "Turned off after {0} unsuccessful attempts. Review the last run before enabling this automation again.", attempts);
+	private disableExhaustedOption(
+		state: ArtifactIntegrationState,
+		binding: ArtifactStoredBinding,
+		option: ArtifactAutomationOption,
+		attempts: number,
+		lastRun: ArtifactRun
+	): void {
+		const reason =
+			attempts === 1
+				? localize('artifactAttemptExhausted', 'Turned off after one unsuccessful attempt. Review the last run before enabling this automation again.')
+				: localize(
+						'artifactAttemptsExhausted',
+						'Turned off after {0} unsuccessful attempts. Review the last run before enabling this automation again.',
+						attempts
+					);
 		const configuration = {
 			...binding.configuration,
 			revision: binding.configuration.revision + 1,
 			values: { ...binding.configuration.values, [option.id]: artifactOptionDisabledValue(option) },
-			disablements: { ...binding.configuration.disablements, [option.id]: { reason, attempts, lastRunId: lastRun.id } },
+			disablements: { ...binding.configuration.disablements, [option.id]: { reason, attempts, lastRunId: lastRun.id } }
 		};
-		state.bindings = state.bindings.map(candidate => candidate.id === binding.id ? { ...binding, configuration } : candidate);
-		state.runs = state.runs.map(run => run.bindingId === binding.id && run.optionId === option.id && !run.dispatched && !isArtifactRunSettled(run)
-			? { ...run, state: 'cancelled', reason, updatedAt: Date.now() } : run);
+		state.bindings = state.bindings.map(candidate => (candidate.id === binding.id ? { ...binding, configuration } : candidate));
+		state.runs = state.runs.map(run =>
+			run.bindingId === binding.id && run.optionId === option.id && !run.dispatched && !isArtifactRunSettled(run)
+				? { ...run, state: 'cancelled', reason, updatedAt: Date.now() }
+				: run
+		);
 	}
 
 	private pump(): void {
@@ -247,7 +349,12 @@ export class ArtifactExecutionService extends Disposable {
 			return;
 		}
 		for (const run of this.ledger.state.get().runs) {
-			if ((run.state !== 'queued' && run.state !== 'blocked') || this.active.has(run.id) || !this.bindings.has(run.bindingId) || this.recovering.has(run.bindingId)) {
+			if (
+				(run.state !== 'queued' && run.state !== 'blocked') ||
+				this.active.has(run.id) ||
+				!this.bindings.has(run.bindingId) ||
+				this.recovering.has(run.bindingId)
+			) {
 				continue;
 			}
 			if (run.retryOf) {
@@ -265,18 +372,20 @@ export class ArtifactExecutionService extends Disposable {
 			const integrationKey = JSON.stringify(['integration', binding.integrationId, binding.resourceKey, binding.credentialScope]);
 			const execution = this.lanes.queue(resourceKey, () => this.lanes.queue(integrationKey, () => this.execute(run.id, token.token)));
 			this.inFlight.add(execution);
-			void execution.catch(error => {
-				this.logService.error('[ArtifactIntegrations] Could not record action outcome', error);
-			}).finally(() => {
-				this.inFlight.delete(execution);
-				this.active.deleteAndDispose(run.id);
-				const chatChanged = this.pendingChatUpdates.delete(run.id);
-				// A deleted session's settled runs can leave the ledger before this runs.
-				const current = this.ledger.state.get().runs.find(candidate => candidate.id === run.id);
-				if (chatChanged || !current || isArtifactRunSettled(current)) {
-					this.wake();
-				}
-			});
+			void execution
+				.catch(error => {
+					this.logService.error('[ArtifactIntegrations] Could not record action outcome', error);
+				})
+				.finally(() => {
+					this.inFlight.delete(execution);
+					this.active.deleteAndDispose(run.id);
+					const chatChanged = this.pendingChatUpdates.delete(run.id);
+					// A deleted session's settled runs can leave the ledger before this runs.
+					const current = this.ledger.state.get().runs.find(candidate => candidate.id === run.id);
+					if (chatChanged || !current || isArtifactRunSettled(current)) {
+						this.wake();
+					}
+				});
 		}
 	}
 
@@ -293,13 +402,19 @@ export class ArtifactExecutionService extends Disposable {
 			let chatObservation: IArtifactChatObservation | undefined;
 			if (action.kind === 'prompt') {
 				if (!run.chat) {
-					await this.updateRun(runId, { state: 'blocked', reason: localize('artifactOriginMissing', "The chat that originally recorded this artifact is unknown.") });
+					await this.updateRun(runId, {
+						state: 'blocked',
+						reason: localize('artifactOriginMissing', 'The chat that originally recorded this artifact is unknown.')
+					});
 					return;
 				}
 				chatObservation = this.observeChat(runId, binding.session, run.chat);
 				const chat = chatObservation.state.get();
 				if (!chat.available || chat.busy) {
-					await this.updateRun(runId, { state: 'blocked', reason: chat.reason ?? localize('artifactChatBusy', "Waiting for the artifact's chat to become available.") });
+					await this.updateRun(runId, {
+						state: 'blocked',
+						reason: chat.reason ?? localize('artifactChatBusy', "Waiting for the artifact's chat to become available.")
+					});
 					return;
 				}
 			}
@@ -319,17 +434,24 @@ export class ArtifactExecutionService extends Disposable {
 					await this.updateRun(runId, { state: 'skipped', reason: prepared.reason });
 					return;
 				}
-				if (!await this.reserve(binding, action, run, token)) {
+				if (!(await this.reserve(binding, action, run, token))) {
 					return;
 				}
 				if (!this.canDispatch(binding, run.id, token)) {
-					await this.updateRun(runId, { state: 'cancelled', dispatched: false, reason: localize('artifactRevokedBeforeExecution', "The artifact action was revoked before execution.") });
+					await this.updateRun(runId, {
+						state: 'cancelled',
+						dispatched: false,
+						reason: localize('artifactRevokedBeforeExecution', 'The artifact action was revoked before execution.')
+					});
 					return;
 				}
 				const result = await prepared.value.run({ token, runId });
-				await this.updateRun(runId, result.kind === 'completed'
-					? { state: 'completed', reason: result.summary, result: result.result, indeterminate: false }
-					: { state: 'skipped', reason: result.reason, indeterminate: false });
+				await this.updateRun(
+					runId,
+					result.kind === 'completed'
+						? { state: 'completed', reason: result.summary, result: result.result, indeterminate: false }
+						: { state: 'skipped', reason: result.reason, indeterminate: false }
+				);
 			} else {
 				const prepared = await action.prepare(context, token);
 				if (prepared.kind === 'skip') {
@@ -339,19 +461,27 @@ export class ArtifactExecutionService extends Disposable {
 				if (!prepared.value.text.trim()) {
 					throw new Error('An artifact action prepared an empty prompt');
 				}
-				await this.updateRun(runId, { prompt: { text: prepared.value.text }, presentation: this.capturePresentation(binding, action, run, prepared.value.details) });
+				await this.updateRun(runId, {
+					prompt: { text: prepared.value.text },
+					presentation: this.capturePresentation(binding, action, run, prepared.value.details)
+				});
 				if (chatObservation?.state.get().busy) {
 					await this.updateRun(runId, { state: 'queued' });
 					return;
 				}
-				if (!await this.reserve(binding, action, run, token)) {
+				if (!(await this.reserve(binding, action, run, token))) {
 					return;
 				}
 				run = this.getRun(runId);
 				const submission = await this.runtime.chat.submit(this.promptRequest(binding, run), token, () => this.canDispatch(binding, runId, token));
 				switch (submission.kind) {
 					case 'notSent':
-						await this.updateRun(runId, { state: token.isCancellationRequested ? 'cancelled' : 'failed', dispatched: false, indeterminate: false, reason: submission.reason });
+						await this.updateRun(runId, {
+							state: token.isCancellationRequested ? 'cancelled' : 'failed',
+							dispatched: false,
+							indeterminate: false,
+							reason: submission.reason
+						});
 						break;
 					case 'busy':
 						await this.updateRun(runId, { state: token.isCancellationRequested ? 'cancelled' : 'queued', dispatched: false });
@@ -397,16 +527,18 @@ export class ArtifactExecutionService extends Disposable {
 		this.chatObservations.set(runId, observation);
 		store.add(toDisposable(() => this.chatObservations.delete(runId)));
 		let initial = true;
-		store.add(autorun(reader => {
-			observation.state.read(reader);
-			if (!initial) {
-				if (this.active.has(runId)) {
-					this.pendingChatUpdates.add(runId);
+		store.add(
+			autorun(reader => {
+				observation.state.read(reader);
+				if (!initial) {
+					if (this.active.has(runId)) {
+						this.pendingChatUpdates.add(runId);
+					}
+					this.wake();
 				}
-				this.wake();
-			}
-			initial = false;
-		}));
+				initial = false;
+			})
+		);
 		return observation;
 	}
 
@@ -415,7 +547,10 @@ export class ArtifactExecutionService extends Disposable {
 		const reason = this.blockedReason(binding, this.getRun(run.id));
 		if (token.isCancellationRequested || reason || authorization.kind === 'blocked' || isArtifactRunSettled(this.getRun(run.id))) {
 			if (!isArtifactRunSettled(this.getRun(run.id))) {
-				await this.updateRun(run.id, { state: 'blocked', reason: reason ?? (authorization.kind === 'blocked' ? authorization.reason : localize('artifactCancelled', "Artifact action cancelled.")) });
+				await this.updateRun(run.id, {
+					state: 'blocked',
+					reason: reason ?? (authorization.kind === 'blocked' ? authorization.reason : localize('artifactCancelled', 'Artifact action cancelled.'))
+				});
 			}
 			return false;
 		}
@@ -423,7 +558,12 @@ export class ArtifactExecutionService extends Disposable {
 		this.ledger.assertOwner();
 		const finalAuthorization = await this.runtime.authorize(this.context(binding, run), action.kind === 'code' ? action.executionScope : 'resource', token);
 		// Persistence can yield to a disable/remove operation; do not cross the effect boundary with stale consent.
-		if (token.isCancellationRequested || isArtifactRunSettled(this.getRun(run.id)) || finalAuthorization.kind === 'blocked' || this.blockedReason(binding, this.getRun(run.id))) {
+		if (
+			token.isCancellationRequested ||
+			isArtifactRunSettled(this.getRun(run.id)) ||
+			finalAuthorization.kind === 'blocked' ||
+			this.blockedReason(binding, this.getRun(run.id))
+		) {
 			await this.updateRun(run.id, { state: 'cancelled', dispatched: false });
 			return false;
 		}
@@ -432,37 +572,61 @@ export class ArtifactExecutionService extends Disposable {
 
 	private blockedReason(binding: IArtifactExecutionBinding, run: ArtifactRun): string | undefined {
 		if (!isArtifactRuntimeAvailable(this.runtime) || !this.runtime.isOwner() || !binding.isCurrent() || this.bindings.get(binding.id) !== binding) {
-			return localize('artifactRuntimeUnavailable', "The artifact integration runtime is unavailable.");
+			return localize('artifactRuntimeUnavailable', 'The artifact integration runtime is unavailable.');
 		}
 		const session = binding.sessionState.get();
 		if (session.availability.kind !== 'available') {
-			return session.availability.kind === 'loading' ? localize('artifactSessionLoading', "The artifact's session is loading.") : session.availability.reason;
+			return session.availability.kind === 'loading'
+				? localize('artifactSessionLoading', "The artifact's session is loading.")
+				: session.availability.reason;
 		}
 		const artifact = session.artifacts.find(artifact => artifact.id === binding.artifact.id);
 		if (!artifact || artifact.resource !== binding.artifact.resource) {
-			return localize('artifactRemoved', "This artifact is no longer recorded in the session.");
+			return localize('artifactRemoved', 'This artifact is no longer recorded in the session.');
 		}
 		const presentation = binding.presentation.get();
 		const action = binding.provider.actions.find(action => action.id === run.actionId);
 		if (!action || artifactActionConsent(action) !== run.actionConsent) {
-			return localize('artifactActionDefinitionChanged', "This action's definition changed after it was requested. Cancel it and review the new action before requesting it again.");
+			return localize(
+				'artifactActionDefinitionChanged',
+				"This action's definition changed after it was requested. Cancel it and review the new action before requesting it again."
+			);
 		}
 		if (presentation.availability.kind !== 'available') {
-			return presentation.availability.kind === 'loading' ? localize('artifactStateLoading', "Waiting for current artifact state.") : presentation.availability.reason;
+			return presentation.availability.kind === 'loading'
+				? localize('artifactStateLoading', 'Waiting for current artifact state.')
+				: presentation.availability.reason;
 		}
 		if (run.source === 'manual') {
 			const action = [...presentation.stateActions, ...presentation.generalActions].find(action => action.id === run.actionId);
 			const availability = action && getArtifactActionAvailability(action, run.chat);
 			if (!availability?.enabled) {
-				return availability?.disabledReason ?? localize('artifactActionUnavailable', "This artifact action is no longer available.");
+				return availability?.disabledReason ?? localize('artifactActionUnavailable', 'This artifact action is no longer available.');
 			}
 		}
 		const state = this.ledger.state.get();
-		const related = new Set(state.bindings.filter(candidate => candidate.credentialScope === binding.credentialScope
-			&& ((candidate.integrationId === binding.integrationId && candidate.resourceKey === binding.resourceKey)
-				|| getComparisonKey(URI.parse(candidate.artifact.resource)) === getComparisonKey(URI.parse(binding.artifact.resource)))).map(candidate => candidate.id));
-		if (state.runs.some(candidate => candidate.id !== run.id && related.has(candidate.bindingId) && (candidate.indeterminate || (candidate.dispatched && !isArtifactRunSettled(candidate))))) {
-			return localize('artifactResourcePending', "Another action on this resource is still running or has an unknown outcome. Wait for it or reconcile its outcome before continuing.");
+		const related = new Set(
+			state.bindings
+				.filter(
+					candidate =>
+						candidate.credentialScope === binding.credentialScope &&
+						((candidate.integrationId === binding.integrationId && candidate.resourceKey === binding.resourceKey) ||
+							getComparisonKey(URI.parse(candidate.artifact.resource)) === getComparisonKey(URI.parse(binding.artifact.resource)))
+				)
+				.map(candidate => candidate.id)
+		);
+		if (
+			state.runs.some(
+				candidate =>
+					candidate.id !== run.id &&
+					related.has(candidate.bindingId) &&
+					(candidate.indeterminate || (candidate.dispatched && !isArtifactRunSettled(candidate)))
+			)
+		) {
+			return localize(
+				'artifactResourcePending',
+				'Another action on this resource is still running or has an unknown outcome. Wait for it or reconcile its outcome before continuing.'
+			);
 		}
 		if (run.source === 'automation') {
 			const unavailable = this.runtime.automationUnavailableReason?.get();
@@ -472,10 +636,15 @@ export class ArtifactExecutionService extends Disposable {
 			const stored = this.requireStoredBinding(this.ledger.state.get(), binding.id);
 			const option = binding.options.find(option => option.id === run.optionId);
 			const availability = presentation.automationAvailability.find(option => option.id === run.optionId);
-			if (session.archived || !option || !availability?.available
-				|| stored.configuration.generations[option.id] !== run.generation
-				|| !isArtifactOptionEnabled(option, stored.configuration.values[option.id]) || stored.consent[option.id] !== artifactOptionConsent(option, binding.provider.actions)) {
-				return localize('artifactAutomationPaused', "This artifact automation is paused or its authorization has changed.");
+			if (
+				session.archived ||
+				!option ||
+				!availability?.available ||
+				stored.configuration.generations[option.id] !== run.generation ||
+				!isArtifactOptionEnabled(option, stored.configuration.values[option.id]) ||
+				stored.consent[option.id] !== artifactOptionConsent(option, binding.provider.actions)
+			) {
+				return localize('artifactAutomationPaused', 'This artifact automation is paused or its authorization has changed.');
 			}
 		}
 		return undefined;
@@ -498,31 +667,51 @@ export class ArtifactExecutionService extends Disposable {
 			throw new CancellationError();
 		}
 		this.promptHandles.set(run.id, handle);
-		store.add(toDisposable(() => {
-			if (this.promptHandles.get(run.id) === handle) {
-				this.promptHandles.delete(run.id);
-			}
-		}));
+		store.add(
+			toDisposable(() => {
+				if (this.promptHandles.get(run.id) === handle) {
+					this.promptHandles.delete(run.id);
+				}
+			})
+		);
 		// A persisted receipt does not prove that an uncertain prompt can still be found, so only its handle's confirmed state reopens or settles it.
 		const uncertain = reconciliation && this.getRun(run.id).indeterminate === true;
 		try {
 			if (!uncertain) {
-				await this.updateRun(run.id, { state: handle.receipt.kind === 'queued' ? 'submitted' : 'running', receipt: handle.receipt, indeterminate: false }, reconciliation);
+				await this.updateRun(
+					run.id,
+					{ state: handle.receipt.kind === 'queued' ? 'submitted' : 'running', receipt: handle.receipt, indeterminate: false },
+					reconciliation
+				);
 			}
 			if (store.isDisposed || !this.runtime.isOwner() || (!uncertain && isArtifactRunSettled(this.getRun(run.id)))) {
 				store.dispose();
 				return;
 			}
-			store.add(autorun(reader => {
-				const state = handle.state.read(reader);
-				if (state.kind === 'running') {
-					this.recordPromptUpdate(run.id, handle, { state: 'running', receipt: { kind: 'turn', turnId: state.turnId }, indeterminate: false }, uncertain);
-				} else if (uncertain && state.kind === 'queued') {
-					// Reopening a confirmed queued prompt lets revocation remove it before it can start.
-					this.recordPromptUpdate(run.id, handle, { state: 'submitted', receipt: { kind: 'queued', queuedMessageId: handle.requestId }, indeterminate: false }, uncertain);
-				}
-			}));
-			void this.completePrompt(run.id, handle, uncertain).catch(error => this.logService.error('[ArtifactIntegrations] Could not track prompt outcome', error));
+			store.add(
+				autorun(reader => {
+					const state = handle.state.read(reader);
+					if (state.kind === 'running') {
+						this.recordPromptUpdate(
+							run.id,
+							handle,
+							{ state: 'running', receipt: { kind: 'turn', turnId: state.turnId }, indeterminate: false },
+							uncertain
+						);
+					} else if (uncertain && state.kind === 'queued') {
+						// Reopening a confirmed queued prompt lets revocation remove it before it can start.
+						this.recordPromptUpdate(
+							run.id,
+							handle,
+							{ state: 'submitted', receipt: { kind: 'queued', queuedMessageId: handle.requestId }, indeterminate: false },
+							uncertain
+						);
+					}
+				})
+			);
+			void this.completePrompt(run.id, handle, uncertain).catch(error =>
+				this.logService.error('[ArtifactIntegrations] Could not track prompt outcome', error)
+			);
 		} catch (error) {
 			store.dispose();
 			throw error;
@@ -537,25 +726,39 @@ export class ArtifactExecutionService extends Disposable {
 			this.recordPromptUpdate(runId, handle, { state: 'interrupted', indeterminate: true, reason: toErrorMessage(error) }, reconciliation);
 			return;
 		}
-		this.recordPromptUpdate(runId, handle, {
-			state: outcome.kind, reason: outcome.reason, indeterminate: false,
-			...(outcome.turnId ? { receipt: { kind: 'turn', turnId: outcome.turnId } } : {}),
-		}, reconciliation);
+		this.recordPromptUpdate(
+			runId,
+			handle,
+			{
+				state: outcome.kind,
+				reason: outcome.reason,
+				indeterminate: false,
+				...(outcome.turnId ? { receipt: { kind: 'turn', turnId: outcome.turnId } } : {})
+			},
+			reconciliation
+		);
 	}
 
 	private recordPromptUpdate(runId: string, handle: IArtifactPromptHandle, update: ArtifactRunTransition, reconciliation = false): void {
 		const current = this.getRun(runId);
-		if (this.promptHandles.get(runId) !== handle || this._store.isDisposed || !this.runtime.isOwner() || (isArtifactRunSettled(current) && !(reconciliation && current.indeterminate))) {
+		if (
+			this.promptHandles.get(runId) !== handle ||
+			this._store.isDisposed ||
+			!this.runtime.isOwner() ||
+			(isArtifactRunSettled(current) && !(reconciliation && current.indeterminate))
+		) {
 			return;
 		}
 		const persistence = this.updateRun(runId, update, reconciliation);
 		this.inFlight.add(persistence);
-		void persistence.catch(error => this.logService.error('[ArtifactIntegrations] Could not record prompt progress', error)).finally(() => {
-			this.inFlight.delete(persistence);
-			if (this.promptHandles.get(runId) === handle && isArtifactRunSettled(this.getRun(runId))) {
-				this.observations.deleteAndDispose(runId);
-			}
-		});
+		void persistence
+			.catch(error => this.logService.error('[ArtifactIntegrations] Could not record prompt progress', error))
+			.finally(() => {
+				this.inFlight.delete(persistence);
+				if (this.promptHandles.get(runId) === handle && isArtifactRunSettled(this.getRun(runId))) {
+					this.observations.deleteAndDispose(runId);
+				}
+			});
 	}
 
 	cancel(bindingId: string, runId: string): Promise<void> {
@@ -577,11 +780,16 @@ export class ArtifactExecutionService extends Disposable {
 			return;
 		}
 		const binding = this.bindings.get(bindingId);
-		for (const run of this.ledger.state.get().runs.filter(run => run.bindingId === bindingId && run.source === 'automation' && !isArtifactRunSettled(run))) {
+		for (const run of this.ledger.state
+			.get()
+			.runs.filter(run => run.bindingId === bindingId && run.source === 'automation' && !isArtifactRunSettled(run))) {
 			const option = (binding?.options ?? stored.options).find(option => option.id === run.optionId);
-			if (!option || !isArtifactOptionEnabled(option, stored.configuration.values[option.id])
-				|| stored.configuration.generations[option.id] !== run.generation
-				|| (binding && stored.consent[option.id] !== artifactOptionConsent(option, binding.provider.actions))) {
+			if (
+				!option ||
+				!isArtifactOptionEnabled(option, stored.configuration.values[option.id]) ||
+				stored.configuration.generations[option.id] !== run.generation ||
+				(binding && stored.consent[option.id] !== artifactOptionConsent(option, binding.provider.actions))
+			) {
 				await this.cancel(bindingId, run.id);
 			}
 		}
@@ -594,13 +802,13 @@ export class ArtifactExecutionService extends Disposable {
 		}
 		if (isArtifactRunSettled(run)) {
 			if (run.indeterminate) {
-				throw new Error(localize('artifactCancelUnknown', "This action has an unknown outcome. Reconcile it before attempting cancellation."));
+				throw new Error(localize('artifactCancelUnknown', 'This action has an unknown outcome. Reconcile it before attempting cancellation.'));
 			}
 			return;
 		}
 		this.active.get(runId)?.cancel();
 		if (!run.dispatched) {
-			await this.updateRun(runId, { state: 'cancelled', reason: localize('artifactActionCancelled', "Artifact action cancelled.") });
+			await this.updateRun(runId, { state: 'cancelled', reason: localize('artifactActionCancelled', 'Artifact action cancelled.') });
 			this.observations.deleteAndDispose(runId);
 		} else if (run.actionKind === 'prompt' && (run.receipt || this.promptHandles.has(runId))) {
 			let handle = this.promptHandles.get(runId);
@@ -657,15 +865,38 @@ export class ArtifactExecutionService extends Disposable {
 				await this.trackPrompt(run, recovered.handle, true);
 				return;
 			}
-			await this.updateRun(runId, { state: 'interrupted', indeterminate: recovered.kind !== 'notSent', dispatched: recovered.kind !== 'notSent', reason: recovered.kind === 'indeterminate' ? recovered.reason : localize('artifactPromptNotSent', "The prompt was not submitted.") }, true);
+			await this.updateRun(
+				runId,
+				{
+					state: 'interrupted',
+					indeterminate: recovered.kind !== 'notSent',
+					dispatched: recovered.kind !== 'notSent',
+					reason: recovered.kind === 'indeterminate' ? recovered.reason : localize('artifactPromptNotSent', 'The prompt was not submitted.')
+				},
+				true
+			);
 		} else {
 			const action = binding.provider.actions.find(action => action.id === run.actionId);
-			const result = run.actionKind === 'code' && action?.kind === 'code' && action.reconcile
-				? await action.reconcile(this.context(binding, run), CancellationToken.None)
-				: { kind: 'indeterminate' as const, reason: localize('artifactCodeInterrupted', "The artifact action was interrupted. Its external outcome must be reconciled.") };
-			await this.updateRun(runId, result.kind === 'completed'
-				? { state: 'completed', indeterminate: false, reason: result.summary }
-				: { state: 'interrupted', indeterminate: result.kind !== 'notExecuted', dispatched: result.kind !== 'notExecuted', reason: result.kind === 'indeterminate' ? result.reason : localize('artifactCodeNotExecuted', "The artifact action did not execute.") }, true);
+			const result =
+				run.actionKind === 'code' && action?.kind === 'code' && action.reconcile
+					? await action.reconcile(this.context(binding, run), CancellationToken.None)
+					: {
+							kind: 'indeterminate' as const,
+							reason: localize('artifactCodeInterrupted', 'The artifact action was interrupted. Its external outcome must be reconciled.')
+						};
+			await this.updateRun(
+				runId,
+				result.kind === 'completed'
+					? { state: 'completed', indeterminate: false, reason: result.summary }
+					: {
+							state: 'interrupted',
+							indeterminate: result.kind !== 'notExecuted',
+							dispatched: result.kind !== 'notExecuted',
+							reason:
+								result.kind === 'indeterminate' ? result.reason : localize('artifactCodeNotExecuted', 'The artifact action did not execute.')
+						},
+				true
+			);
 		}
 	}
 
@@ -673,13 +904,29 @@ export class ArtifactExecutionService extends Disposable {
 		if (!run.chat || !run.prompt) {
 			throw new Error('Artifact prompt is missing its destination or content');
 		}
-		return { session: binding.session, chat: run.chat, requestId: run.id, prompt: run.prompt, presentation: run.presentation, initiator: getArtifactRunInitiator(run) };
+		return {
+			session: binding.session,
+			chat: run.chat,
+			requestId: run.id,
+			prompt: run.prompt,
+			presentation: run.presentation,
+			initiator: getArtifactRunInitiator(run)
+		};
 	}
 
-	private capturePresentation(binding: IArtifactExecutionBinding, action: ArtifactAction, run: ArtifactRun, promptDetails: readonly ArtifactDetails[] | undefined): ArtifactRequestPresentation {
+	private capturePresentation(
+		binding: IArtifactExecutionBinding,
+		action: ArtifactAction,
+		run: ArtifactRun,
+		promptDetails: readonly ArtifactDetails[] | undefined
+	): ArtifactRequestPresentation {
 		const view = binding.presentation.get();
 		const item = this.captureItem(binding, action, run);
-		const details = promptDetails ? this.capturePromptDetails(action, promptDetails) : item ? item.details : this.captureLinkedDetails(binding, action, view);
+		const details = promptDetails
+			? this.capturePromptDetails(action, promptDetails)
+			: item
+				? item.details
+				: this.captureLinkedDetails(binding, action, view);
 		return {
 			version: 1,
 			integrationLabel: binding.integrationLabel,
@@ -687,15 +934,15 @@ export class ArtifactExecutionService extends Disposable {
 			action: {
 				...(item?.action ?? { label: action.label, iconId: action.iconId }),
 				// An item action presents its own label but runs the registered action, so it is described like it.
-				...(action.activityLabel ? { activityLabel: action.activityLabel } : {}),
+				...(action.activityLabel ? { activityLabel: action.activityLabel } : {})
 			},
 			artifact: {
 				resource: binding.artifact.resource,
 				label: view.main?.label ?? binding.artifact.label,
 				description: view.main?.description,
-				icon: view.main?.icon ? { ...view.main.icon } : undefined,
+				icon: view.main?.icon ? { ...view.main.icon } : undefined
 			},
-			details,
+			details
 		};
 	}
 
@@ -707,16 +954,25 @@ export class ArtifactExecutionService extends Disposable {
 			this.logService.error('[ArtifactIntegrations] The integration supplied invalid artifact prompt details');
 			return {
 				title: action.label,
-				availability: { kind: 'error', reason: localize('artifactInvalidPromptDetails', "The integration supplied invalid details for this action.") },
-				links: [], items: [], completeness: 'partial',
+				availability: { kind: 'error', reason: localize('artifactInvalidPromptDetails', 'The integration supplied invalid details for this action.') },
+				links: [],
+				items: [],
+				completeness: 'partial'
 			};
 		});
 	}
 
 	private captureLinkedDetails(binding: IArtifactExecutionBinding, action: ArtifactAction, view: ArtifactContributionView): ArtifactDetails[] {
 		const details: ArtifactDetails[] = [];
-		const summaries = [...view.main ? [view.main] : [], ...view.sections];
-		const parts = new Map([...summaries, ...(view.lists ?? []).filter(list => !summaries.some(part => part.detailsId === list.detailsId)).map(list => ({ ...list, description: undefined }))].map(part => [part.detailsId, part]));
+		const summaries = [...(view.main ? [view.main] : []), ...view.sections];
+		const parts = new Map(
+			[
+				...summaries,
+				...(view.lists ?? [])
+					.filter(list => !summaries.some(part => part.detailsId === list.detailsId))
+					.map(list => ({ ...list, description: undefined }))
+			].map(part => [part.detailsId, part])
+		);
 		for (const part of parts.values()) {
 			try {
 				const model = binding.provider.acquireDetails(part.detailsId);
@@ -725,7 +981,13 @@ export class ArtifactExecutionService extends Disposable {
 					if (!isArtifactDetails(snapshot)) {
 						throw new Error('The integration supplied invalid artifact action details');
 					}
-					if (snapshot.links.some(link => link.kind === 'action' ? link.actionId === action.id : binding.options.some(option => option.id === link.optionId && option.actionIds.includes(action.id)))) {
+					if (
+						snapshot.links.some(link =>
+							link.kind === 'action'
+								? link.actionId === action.id
+								: binding.options.some(option => option.id === link.optionId && option.actionIds.includes(action.id))
+						)
+					) {
 						details.push(deepClone({ ...snapshot, description: snapshot.description ?? part.description, links: [] }));
 					}
 				} finally {
@@ -736,7 +998,9 @@ export class ArtifactExecutionService extends Disposable {
 				details.push({
 					title: part.description ?? part.label,
 					availability: { kind: 'error', reason: toErrorMessage(error) },
-					links: [], items: [], completeness: 'partial',
+					links: [],
+					items: [],
+					completeness: 'partial'
 				});
 			}
 		}
@@ -748,7 +1012,11 @@ export class ArtifactExecutionService extends Disposable {
 	 * as that item action on that item alone, rather than as the artifact action on every item it could apply to. When
 	 * the details no longer list the item, the request names the item action without any details.
 	 */
-	private captureItem(binding: IArtifactExecutionBinding, action: ArtifactAction, run: ArtifactRun): { readonly action: ArtifactRequestPresentation['action']; readonly details: readonly ArtifactDetails[] } | undefined {
+	private captureItem(
+		binding: IArtifactExecutionBinding,
+		action: ArtifactAction,
+		run: ArtifactRun
+	): { readonly action: ArtifactRequestPresentation['action']; readonly details: readonly ArtifactDetails[] } | undefined {
 		const input = run.input;
 		if (!isArtifactItemActionInput(input)) {
 			return undefined;
@@ -772,7 +1040,9 @@ export class ArtifactExecutionService extends Disposable {
 				const { actions: _, ...presented } = item;
 				return {
 					action: presentedAction,
-					details: [deepClone({ title: snapshot.title, availability: snapshot.availability, links: [], items: [presented], completeness: 'complete' })],
+					details: [
+						deepClone({ title: snapshot.title, availability: snapshot.availability, links: [], items: [presented], completeness: 'complete' })
+					]
 				};
 			} finally {
 				model.dispose();
@@ -793,7 +1063,7 @@ export class ArtifactExecutionService extends Disposable {
 		const offered = [...view.stateActions, ...view.generalActions].find(action => action.id === actionId);
 		const availability = offered && getArtifactActionAvailability(offered, chat);
 		if (!action || (manual && !availability?.enabled)) {
-			throw new Error(availability?.disabledReason ?? localize('artifactActionUnavailable', "This artifact action is no longer available."));
+			throw new Error(availability?.disabledReason ?? localize('artifactActionUnavailable', 'This artifact action is no longer available.'));
 		}
 		return action;
 	}
@@ -801,7 +1071,7 @@ export class ArtifactExecutionService extends Disposable {
 	private requireBinding(id: string): IArtifactExecutionBinding {
 		const binding = this.bindings.get(id);
 		if (!binding) {
-			throw new Error(localize('artifactIntegrationUnavailable', "This artifact integration is unavailable."));
+			throw new Error(localize('artifactIntegrationUnavailable', 'This artifact integration is unavailable.'));
 		}
 		return binding;
 	}
@@ -827,15 +1097,20 @@ export class ArtifactExecutionService extends Disposable {
 		// Check against the state the transaction sees, so an update queued behind a pending write is not skipped as stale.
 		const change = await this.ledger.transact(state => {
 			const before = state.runs.find(run => run.id === id);
-			state.runs = state.runs.map(run => run.id === id && (!isArtifactRunSettled(run) || (reconciliation && run.indeterminate)) && !structuralEquals(run, { ...run, ...transition })
-				? applyArtifactRunTransition(run, transition, Date.now()) : run);
+			state.runs = state.runs.map(run =>
+				run.id === id && (!isArtifactRunSettled(run) || (reconciliation && run.indeterminate)) && !structuralEquals(run, { ...run, ...transition })
+					? applyArtifactRunTransition(run, transition, Date.now())
+					: run
+			);
 			const after = state.runs.find(run => run.id === id);
 			return before && after && (after.state !== before.state || !!after.indeterminate !== !!before.indeterminate) ? { before, after } : undefined;
 		});
 		// Logged once persisted, from the states this transaction saw, since other updates of the run can be queued behind it.
 		if (change) {
 			const { before, after } = change;
-			this.logService.info(`[ArtifactIntegrations] ${after.integrationId} ${after.actionId} run ${id} (${after.source}): ${before.state} -> ${after.state}${after.dispatched ? ', dispatched' : ''}${after.indeterminate ? ', outcome unknown' : ''}${after.reason !== before.reason ? `: ${after.reason}` : ''}`);
+			this.logService.info(
+				`[ArtifactIntegrations] ${after.integrationId} ${after.actionId} run ${id} (${after.source}): ${before.state} -> ${after.state}${after.dispatched ? ', dispatched' : ''}${after.indeterminate ? ', outcome unknown' : ''}${after.reason !== before.reason ? `: ${after.reason}` : ''}`
+			);
 		}
 		if (isArtifactRunSettled(this.getRun(id))) {
 			this.wake();

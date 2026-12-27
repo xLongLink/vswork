@@ -15,7 +15,6 @@ import { AvailableForDownload, IUpdateService, State, StateType, UpdateType } fr
 import { IMeteredConnectionService } from '../../meteredConnection/common/meteredConnection.js';
 
 abstract class AbstractUpdateService implements IUpdateService {
-
 	declare readonly _serviceBrand: undefined;
 
 	private _state: State = State.Uninitialized;
@@ -43,7 +42,7 @@ abstract class AbstractUpdateService implements IUpdateService {
 		@ILifecycleMainService private readonly lifecycleMainService: ILifecycleMainService,
 		@IEnvironmentMainService environmentMainService: IEnvironmentMainService,
 		@ILogService protected logService: ILogService,
-		@IMeteredConnectionService protected readonly meteredConnectionService: IMeteredConnectionService,
+		@IMeteredConnectionService protected readonly meteredConnectionService: IMeteredConnectionService
 	) {
 		if (environmentMainService.disableUpdates) {
 			this.logService.info('update#ctor - updates are disabled');
@@ -136,7 +135,6 @@ abstract class AbstractUpdateService implements IUpdateService {
 		return Promise.resolve(undefined);
 	}
 
-
 	protected getUpdateType(): UpdateType {
 		return UpdateType.Snap;
 	}
@@ -163,14 +161,13 @@ abstract class AbstractUpdateService implements IUpdateService {
 }
 
 export class SnapUpdateService extends AbstractUpdateService {
-
 	constructor(
 		private snap: string,
 		private snapRevision: string,
 		@ILifecycleMainService lifecycleMainService: ILifecycleMainService,
 		@IEnvironmentMainService environmentMainService: IEnvironmentMainService,
 		@ILogService logService: ILogService,
-		@IMeteredConnectionService meteredConnectionService: IMeteredConnectionService,
+		@IMeteredConnectionService meteredConnectionService: IMeteredConnectionService
 	) {
 		super(lifecycleMainService, environmentMainService, logService, meteredConnectionService);
 
@@ -188,16 +185,19 @@ export class SnapUpdateService extends AbstractUpdateService {
 
 	protected doCheckForUpdates(): void {
 		this.setState(State.CheckingForUpdates(false));
-		this.isUpdateAvailable().then(result => {
-			if (result) {
-				this.setState(State.Ready({ version: 'something' }, false, false));
-			} else {
-				this.setState(State.Idle(UpdateType.Snap, undefined, undefined));
+		this.isUpdateAvailable().then(
+			result => {
+				if (result) {
+					this.setState(State.Ready({ version: 'something' }, false, false));
+				} else {
+					this.setState(State.Idle(UpdateType.Snap, undefined, undefined));
+				}
+			},
+			err => {
+				this.logService.error(err);
+				this.setState(State.Idle(UpdateType.Snap, err.message || err));
 			}
-		}, err => {
-			this.logService.error(err);
-			this.setState(State.Idle(UpdateType.Snap, err.message || err));
-		});
+		);
 	}
 
 	protected override doQuitAndInstall(): void {
@@ -207,12 +207,12 @@ export class SnapUpdateService extends AbstractUpdateService {
 		spawn('sleep 3 && ' + path.basename(process.argv[0]), {
 			shell: true,
 			detached: true,
-			stdio: 'ignore',
+			stdio: 'ignore'
 		});
 	}
 
 	private async isUpdateAvailable(): Promise<boolean> {
-		const resolvedCurrentSnapPath = await new Promise<string>((c, e) => realpath(`${path.dirname(this.snap)}/current`, (err, r) => err ? e(err) : c(r)));
+		const resolvedCurrentSnapPath = await new Promise<string>((c, e) => realpath(`${path.dirname(this.snap)}/current`, (err, r) => (err ? e(err) : c(r))));
 		const currentRevision = path.basename(resolvedCurrentSnapPath);
 		return this.snapRevision !== currentRevision;
 	}

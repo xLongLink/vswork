@@ -79,19 +79,19 @@ export class ChatModelStore extends Disposable {
 
 	constructor(
 		private readonly delegate: ChatModelStoreDelegate,
-		@ILogService private readonly logService: ILogService,
+		@ILogService private readonly logService: ILogService
 	) {
 		super();
 
 		const self = this;
-		this._refCollection = new class extends ReferenceCollection<ChatModel> {
+		this._refCollection = new (class extends ReferenceCollection<ChatModel> {
 			protected createReferencedObject(key: string, props?: IStartSessionProps, debugOwner?: string): ChatModel {
 				return self.createReferencedObject(key, props, debugOwner);
 			}
 			protected destroyReferencedObject(key: string, object: ChatModel): void {
 				return self.destroyReferencedObject(key, object);
 			}
-		}();
+		})();
 	}
 
 	public get observable() {
@@ -151,15 +151,20 @@ export class ChatModelStore extends Disposable {
 					hasPendingEdits: !!model.editingSession?.entries.get().some(entry => entry.state.get() === ModifiedFileEntryState.Modified),
 					pendingDisposal: this._modelsToDispose.has(key),
 					referenceCount: owners.size,
-					holders,
+					holders
 				} satisfies IChatModelReferenceDebugInfo;
 			})
-			.sort((a, b) => b.referenceCount - a.referenceCount || Number(b.hasPendingEdits) - Number(a.hasPendingEdits) || a.sessionResource.toString().localeCompare(b.sessionResource.toString()));
+			.sort(
+				(a, b) =>
+					b.referenceCount - a.referenceCount ||
+					Number(b.hasPendingEdits) - Number(a.hasPendingEdits) ||
+					a.sessionResource.toString().localeCompare(b.sessionResource.toString())
+			);
 
 		return {
 			totalModels: models.length,
 			totalReferences: models.reduce((total, model) => total + model.referenceCount, 0),
-			models,
+			models
 		};
 	}
 

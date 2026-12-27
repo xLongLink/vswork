@@ -9,13 +9,12 @@ import { RefType } from './api/git.constants';
 import { Model } from './model';
 
 export class GitEditSessionIdentityProvider implements vscode.EditSessionIdentityProvider, vscode.Disposable {
-
 	private providerRegistration: vscode.Disposable;
 
 	constructor(private model: Model) {
 		this.providerRegistration = vscode.Disposable.from(
 			vscode.workspace.registerEditSessionIdentityProvider('file', this),
-			vscode.workspace.onWillCreateEditSessionIdentity((e) => {
+			vscode.workspace.onWillCreateEditSessionIdentity(e => {
 				e.waitUntil(
 					this._onWillCreateEditSessionIdentity(e.workspaceFolder).catch(err => {
 						if (err instanceof vscode.CancellationError) {
@@ -41,13 +40,15 @@ export class GitEditSessionIdentityProvider implements vscode.EditSessionIdentit
 			return undefined;
 		}
 
-		const remoteUrl = repository.remotes.find((remote) => remote.name === repository.HEAD?.upstream?.remote)?.pushUrl?.replace(/^(git@[^\/:]+)(:)/i, 'ssh://$1/');
+		const remoteUrl = repository.remotes
+			.find(remote => remote.name === repository.HEAD?.upstream?.remote)
+			?.pushUrl?.replace(/^(git@[^\/:]+)(:)/i, 'ssh://$1/');
 		const remote = remoteUrl ? await vscode.workspace.getCanonicalUri(vscode.Uri.parse(remoteUrl), { targetScheme: 'https' }, token) : null;
 
 		return JSON.stringify({
 			remote: remote?.toString() ?? remoteUrl,
 			ref: repository.HEAD?.upstream?.name ?? null,
-			sha: repository.HEAD?.commit ?? null,
+			sha: repository.HEAD?.commit ?? null
 		});
 	}
 
@@ -56,14 +57,18 @@ export class GitEditSessionIdentityProvider implements vscode.EditSessionIdentit
 			const normalizedIdentity1 = normalizeEditSessionIdentity(identity1);
 			const normalizedIdentity2 = normalizeEditSessionIdentity(identity2);
 
-			if (normalizedIdentity1.remote === normalizedIdentity2.remote &&
+			if (
+				normalizedIdentity1.remote === normalizedIdentity2.remote &&
 				normalizedIdentity1.ref === normalizedIdentity2.ref &&
-				normalizedIdentity1.sha === normalizedIdentity2.sha) {
+				normalizedIdentity1.sha === normalizedIdentity2.sha
+			) {
 				// This is a perfect match
 				return vscode.EditSessionIdentityMatch.Complete;
-			} else if (normalizedIdentity1.remote === normalizedIdentity2.remote &&
+			} else if (
+				normalizedIdentity1.remote === normalizedIdentity2.remote &&
 				normalizedIdentity1.ref === normalizedIdentity2.ref &&
-				normalizedIdentity1.sha !== normalizedIdentity2.sha) {
+				normalizedIdentity1.sha !== normalizedIdentity2.sha
+			) {
 				// Same branch and remote but different SHA
 				return vscode.EditSessionIdentityMatch.Partial;
 			} else {

@@ -28,9 +28,12 @@ interface IChatResourcePillActionViewItemOptions extends IActionViewItemOptions 
  * surrounding row must opt into `show-file-icons` for the icon to paint.
  */
 export class ChatResourcePillActionViewItem extends ChatPillActionViewItemBase {
-
-	protected override get itemModifierClass(): string { return 'chat-resource-pill'; }
-	protected override get buttonModifierClass(): string { return 'chat-resource-pill-button'; }
+	protected override get itemModifierClass(): string {
+		return 'chat-resource-pill';
+	}
+	protected override get buttonModifierClass(): string {
+		return 'chat-resource-pill-button';
+	}
 	private readonly _mediaHoverContents = new WeakMap<IChatPillEntry, IManagedHoverContent>();
 
 	constructor(
@@ -40,7 +43,7 @@ export class ChatResourcePillActionViewItem extends ChatPillActionViewItemBase {
 		private readonly _resourceLabels: ResourceLabels,
 		@IFileService private readonly _fileService: IFileService,
 		@IHoverService private readonly _hoverService: IHoverService,
-		@IAccessibilityService private readonly _accessibilityService: IAccessibilityService,
+		@IAccessibilityService private readonly _accessibilityService: IAccessibilityService
 	) {
 		super(undefined, action, _resourcePillOptions);
 	}
@@ -48,27 +51,33 @@ export class ChatResourcePillActionViewItem extends ChatPillActionViewItemBase {
 	protected override renderContent(button: Button): void {
 		button.element.appendChild($(`span.chat-pill-icon.chat-resource-pill-compact-icon${ThemeIcon.asCSSSelector(Codicon.file)}`, { 'aria-hidden': 'true' }));
 		const label = this._register(this._resourceLabels.create(button.element));
-		this._register(autorun(reader => {
-			const entry = this._entry.read(reader);
-			if (entry?.resource) {
-				// The pill shows the entry's hover; a second one on the label would race it.
-				label.setResource({ resource: entry.resource, name: entry.label }, { fileKind: FileKind.FILE, hideHover: true });
-			}
-			this.updateTooltip();
-			this.updateAriaLabel();
-			if (entry?.ariaDescription) {
-				button.element.setAttribute('aria-description', entry.ariaDescription);
-			} else {
-				button.element.removeAttribute('aria-description');
-			}
-			this.updatePromotedAction(this._resourcePillOptions.promotedActionIcon ? entry?.promotedAction : undefined, this._resourcePillOptions.promotedActionIcon, this._hoverService);
-			this.updateEntryChecked(entry?.checked);
-		}));
+		this._register(
+			autorun(reader => {
+				const entry = this._entry.read(reader);
+				if (entry?.resource) {
+					// The pill shows the entry's hover; a second one on the label would race it.
+					label.setResource({ resource: entry.resource, name: entry.label }, { fileKind: FileKind.FILE, hideHover: true });
+				}
+				this.updateTooltip();
+				this.updateAriaLabel();
+				if (entry?.ariaDescription) {
+					button.element.setAttribute('aria-description', entry.ariaDescription);
+				} else {
+					button.element.removeAttribute('aria-description');
+				}
+				this.updatePromotedAction(
+					this._resourcePillOptions.promotedActionIcon ? entry?.promotedAction : undefined,
+					this._resourcePillOptions.promotedActionIcon,
+					this._hoverService
+				);
+				this.updateEntryChecked(entry?.checked);
+			})
+		);
 	}
 
 	protected override getTooltip(): string {
 		const entry = this._entry.get();
-		return entry?.tooltip ?? (entry ? localize('chatResourcePill.open', "Open {0}", entry.label) : this._action.label);
+		return entry?.tooltip ?? (entry ? localize('chatResourcePill.open', 'Open {0}', entry.label) : this._action.label);
 	}
 
 	protected override getAriaLabel(): string | undefined {
@@ -76,7 +85,11 @@ export class ChatResourcePillActionViewItem extends ChatPillActionViewItemBase {
 	}
 
 	protected override getHoverContents(): IManagedHoverContent {
-		return getChatPillEntryHoverContents(this._entry.get(), this._fileService, this._mediaHoverContents, { isMotionReduced: () => this._accessibilityService.isMotionReduced() }) ?? super.getHoverContents();
+		return (
+			getChatPillEntryHoverContents(this._entry.get(), this._fileService, this._mediaHoverContents, {
+				isMotionReduced: () => this._accessibilityService.isMotionReduced()
+			}) ?? super.getHoverContents()
+		);
 	}
 
 	protected override getHoverOptions(): IManagedHoverOptions | undefined {

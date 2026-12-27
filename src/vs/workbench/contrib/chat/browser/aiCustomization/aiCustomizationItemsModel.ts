@@ -8,7 +8,16 @@ import { CancellationTokenSource } from '../../../../../base/common/cancellation
 import { onUnexpectedError } from '../../../../../base/common/errors.js';
 import { Disposable, DisposableStore, IDisposable, MutableDisposable, toDisposable } from '../../../../../base/common/lifecycle.js';
 import { ResourceMap } from '../../../../../base/common/map.js';
-import { autorun, constObservable, derived, IObservable, ISettableObservable, observableValue, transaction, waitForState } from '../../../../../base/common/observable.js';
+import {
+	autorun,
+	constObservable,
+	derived,
+	IObservable,
+	ISettableObservable,
+	observableValue,
+	transaction,
+	waitForState
+} from '../../../../../base/common/observable.js';
 import { basename, isEqual } from '../../../../../base/common/resources.js';
 import { createDecorator, IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
 import { InstantiationType, registerSingleton } from '../../../../../platform/instantiation/common/extensions.js';
@@ -18,7 +27,15 @@ import { IProductService } from '../../../../../platform/product/common/productS
 import { IWorkspaceContextService } from '../../../../../platform/workspace/common/workspace.js';
 import { IPathService } from '../../../../services/path/common/pathService.js';
 import { IAICustomizationWorkspaceService, AICustomizationManagementSection } from '../../common/aiCustomizationWorkspaceService.js';
-import { CustomizationHarnessServiceBase, ICustomizationHarnessService, ICustomizationItem, ICustomizationSectionNotice, IHarnessDescriptor, isPluginCustomizationItem, isSyncedFromClientCustomizationItem } from '../../common/customizationHarnessService.js';
+import {
+	CustomizationHarnessServiceBase,
+	ICustomizationHarnessService,
+	ICustomizationItem,
+	ICustomizationSectionNotice,
+	IHarnessDescriptor,
+	isPluginCustomizationItem,
+	isSyncedFromClientCustomizationItem
+} from '../../common/customizationHarnessService.js';
 import { ICustomizationPlugin } from '../../common/customizationHarness/customizationPluginOperations.js';
 import { ServiceCollection } from '../../../../../platform/instantiation/common/serviceCollection.js';
 import { ICustomizationMarketplaceInstallService } from '../../common/customizationMarketplaceInstallService.js';
@@ -26,14 +43,20 @@ import { IAgentPluginService } from '../../common/plugins/agentPluginService.js'
 import { PromptsType } from '../../common/promptSyntax/promptTypes.js';
 import { IPromptsService } from '../../common/promptSyntax/service/promptsService.js';
 import { isContributionEnabled } from '../../common/enablement.js';
-import { AICustomizationItemNormalizer, EmptyItemProviderItemSource, IAICustomizationItemSource, IAICustomizationListItem, ItemProviderItemSource, PureItemProviderItemSource } from './aiCustomizationItemSource.js';
+import {
+	AICustomizationItemNormalizer,
+	EmptyItemProviderItemSource,
+	IAICustomizationItemSource,
+	IAICustomizationListItem,
+	ItemProviderItemSource,
+	PureItemProviderItemSource
+} from './aiCustomizationItemSource.js';
 import { PromptsServiceCustomizationItemProvider } from './promptsServiceCustomizationItemProvider.js';
 import { markLocalFormatHookItems } from './localFormatHooks.js';
 import { URI } from '../../../../../base/common/uri.js';
 import { getChatSessionType } from '../../common/model/chatUri.js';
 import { isAgentHostTarget } from '../agentSessions/agentSessions.js';
 import { ILogService } from '../../../../../platform/log/common/log.js';
-
 
 /**
  * The set of sections whose items are sourced from the customization
@@ -48,10 +71,10 @@ export const ITEMS_MODEL_SECTIONS = [
 	AICustomizationManagementSection.Skills,
 	AICustomizationManagementSection.Instructions,
 	AICustomizationManagementSection.Prompts,
-	AICustomizationManagementSection.Hooks,
+	AICustomizationManagementSection.Hooks
 ] as const;
 
-export type ItemsModelSection = typeof ITEMS_MODEL_SECTIONS[number];
+export type ItemsModelSection = (typeof ITEMS_MODEL_SECTIONS)[number];
 
 export const IAICustomizationItemsModel = createDecorator<IAICustomizationItemsModel>('aiCustomizationItemsModel');
 
@@ -65,13 +88,19 @@ export function getHarnessPluginDisplayName(plugin: ICustomizationPlugin): strin
  * those the harness reports itself (`host`). Leaves out the harness's installed plugins, which the Plugins section
  * lists with their own rows.
  */
-export function partitionSessionPlugins(installed: readonly ICustomizationPlugin[], sessionPlugins: readonly ICustomizationItem[]): { readonly host: ICustomizationItem[]; readonly client: ICustomizationItem[] } {
-	const installedUris = installed.flatMap(plugin => plugin.contentUri ? [plugin.contentUri] : []);
+export function partitionSessionPlugins(
+	installed: readonly ICustomizationPlugin[],
+	sessionPlugins: readonly ICustomizationItem[]
+): { readonly host: ICustomizationItem[]; readonly client: ICustomizationItem[] } {
+	const installedUris = installed.flatMap(plugin => (plugin.contentUri ? [plugin.contentUri] : []));
 	const installedNames = new Set(installed.map(plugin => getHarnessPluginDisplayName(plugin).toLowerCase()));
 	const client = sessionPlugins.filter(item => isSyncedFromClientCustomizationItem(item));
-	const host = sessionPlugins.filter(item => !isSyncedFromClientCustomizationItem(item)
-		&& !installedUris.some(uri => isEqual(uri, item.uri))
-		&& (!item.name || !installedNames.has(item.name.toLowerCase())));
+	const host = sessionPlugins.filter(
+		item =>
+			!isSyncedFromClientCustomizationItem(item) &&
+			!installedUris.some(uri => isEqual(uri, item.uri)) &&
+			(!item.name || !installedNames.has(item.name.toLowerCase()))
+	);
 	return { host, client };
 }
 
@@ -144,14 +173,16 @@ export class AICustomizationItemsModel extends Disposable implements IAICustomiz
 	/** The descriptor bound to `sourceCache`'s current source, used to detect a late-registering harness. */
 	private sourceDescriptor: IHarnessDescriptor | undefined;
 	private pendingRefetchSource: IAICustomizationItemSource | undefined;
-	private readonly refetchObservedScheduler = this._register(new RunOnceScheduler(() => {
-		const source = this.pendingRefetchSource;
-		this.pendingRefetchSource = undefined;
-		if (!source || this._store.isDisposed) {
-			return;
-		}
-		this.refetchObserved(source);
-	}, 0));
+	private readonly refetchObservedScheduler = this._register(
+		new RunOnceScheduler(() => {
+			const source = this.pendingRefetchSource;
+			this.pendingRefetchSource = undefined;
+			if (!source || this._store.isDisposed) {
+				return;
+			}
+			this.refetchObserved(source);
+		}, 0)
+	);
 
 	private readonly perSectionSource = new Map<ItemsModelSection, ISettableObservable<readonly IAICustomizationListItem[]>>();
 	private readonly perSection = new Map<ItemsModelSection, IObservable<readonly IAICustomizationListItem[]>>();
@@ -166,8 +197,7 @@ export class AICustomizationItemsModel extends Disposable implements IAICustomiz
 	private readonly pluginCount = derived(this, reader => {
 		const installed = this.harnessPlugins.read(reader)?.items ?? [];
 		const { host, client } = partitionSessionPlugins(installed, this.sessionPlugins.read(reader));
-		return installed.filter(plugin => plugin.enablement.effective).length
-			+ [...host, ...client].filter(item => item.enabled !== false).length;
+		return installed.filter(plugin => plugin.enablement.effective).length + [...host, ...client].filter(item => item.enabled !== false).length;
 	});
 	private pluginCountObserved = false;
 	private pluginFetchSeq = 0;
@@ -203,23 +233,29 @@ export class AICustomizationItemsModel extends Disposable implements IAICustomiz
 
 		for (const section of ITEMS_MODEL_SECTIONS) {
 			const sourceItems = observableValue<readonly IAICustomizationListItem[]>(`aiCustomizationItems:${section}`, []);
-			const items = section === AICustomizationManagementSection.Skills ? derived(reader => {
-				const marketplaceInstallations = this.marketplaceInstallService.installations.read(reader);
-				return sourceItems.read(reader).map(item => {
-					const marketplace = marketplaceInstallations.findByTarget({ kind: 'skill', uri: item.uri });
-					return marketplace ? { ...item, marketplace } : item;
-				});
-			}) : sourceItems;
+			const items =
+				section === AICustomizationManagementSection.Skills
+					? derived(reader => {
+							const marketplaceInstallations = this.marketplaceInstallService.installations.read(reader);
+							return sourceItems.read(reader).map(item => {
+								const marketplace = marketplaceInstallations.findByTarget({ kind: 'skill', uri: item.uri });
+								return marketplace ? { ...item, marketplace } : item;
+							});
+						})
+					: sourceItems;
 			this.perSectionSource.set(section, sourceItems);
 			this.perSectionNotices.set(section, observableValue<readonly ICustomizationSectionNotice[]>(`aiCustomizationSectionNotices:${section}`, []));
 			this.perSection.set(section, items);
-			this.perSectionCount.set(section, derived(reader => {
-				const pluginEnablement = new ResourceMap<boolean>();
-				for (const plugin of this.agentPluginService.plugins.read(reader)) {
-					pluginEnablement.set(plugin.uri, isContributionEnabled(plugin.enablement.read(reader)));
-				}
-				return items.read(reader).filter(item => !item.disabled && (!item.pluginUri || pluginEnablement.get(item.pluginUri) !== false)).length;
-			}));
+			this.perSectionCount.set(
+				section,
+				derived(reader => {
+					const pluginEnablement = new ResourceMap<boolean>();
+					for (const plugin of this.agentPluginService.plugins.read(reader)) {
+						pluginEnablement.set(plugin.uri, isContributionEnabled(plugin.enablement.read(reader)));
+					}
+					return items.read(reader).filter(item => !item.disabled && (!item.pluginUri || pluginEnablement.get(item.pluginUri) !== false)).length;
+				})
+			);
 			this.fetchSeq.set(section, 0);
 		}
 
@@ -228,28 +264,32 @@ export class AICustomizationItemsModel extends Disposable implements IAICustomiz
 		// active id), prune the source cache, and refetch any observed sections.
 		const sourceChangeListener = this._register(new MutableDisposable());
 		let currentSource: IAICustomizationItemSource | undefined;
-		this._register(autorun(reader => {
-			const activeSessionResource = this.harnessService.activeSessionResource.read(reader);
-			const availableHarnesses = this.harnessService.availableHarnesses.read(reader);
-			const descriptor = availableHarnesses.find(harness => harness.id === getChatSessionType(activeSessionResource));
-			const source = this.getOrCreateSource(activeSessionResource, descriptor);
-			if (source === currentSource) {
-				return;
-			}
-			currentSource = source;
-			sourceChangeListener.value = source.onDidAICustomizationItemsChange(() => {
+		this._register(
+			autorun(reader => {
+				const activeSessionResource = this.harnessService.activeSessionResource.read(reader);
+				const availableHarnesses = this.harnessService.availableHarnesses.read(reader);
+				const descriptor = availableHarnesses.find(harness => harness.id === getChatSessionType(activeSessionResource));
+				const source = this.getOrCreateSource(activeSessionResource, descriptor);
+				if (source === currentSource) {
+					return;
+				}
+				currentSource = source;
+				sourceChangeListener.value = source.onDidAICustomizationItemsChange(() => {
+					this.scheduleRefetchObserved(source);
+				});
 				this.scheduleRefetchObserved(source);
-			});
-			this.scheduleRefetchObserved(source);
-		}));
+			})
+		);
 
 		// Workspace folder changes / active project root changes affect the items the
 		// prompts service surfaces (e.g. workspace vs. user classification).
 		this._register(workspaceContextService.onDidChangeWorkspaceFolders(() => this.scheduleRefetchObserved(this.getActiveItemSource())));
-		this._register(autorun(reader => {
-			this.workspaceService.activeProjectRoot.read(reader);
-			this.scheduleRefetchObserved(this.getActiveItemSource());
-		}));
+		this._register(
+			autorun(reader => {
+				this.workspaceService.activeProjectRoot.read(reader);
+				this.scheduleRefetchObserved(this.getActiveItemSource());
+			})
+		);
 	}
 
 	getItems(section: ItemsModelSection): IObservable<readonly IAICustomizationListItem[]> {
@@ -265,7 +305,14 @@ export class AICustomizationItemsModel extends Disposable implements IAICustomiz
 	createSessionModel(sessionResource: URI): IDisposable & { readonly model: IAICustomizationItemsModel } {
 		const store = new DisposableStore();
 		try {
-			const harness = store.add(new CustomizationHarnessServiceBase(this.harnessService.availableHarnesses.get(), getChatSessionType(sessionResource), this.promptsService, constObservable({ sessionResource })));
+			const harness = store.add(
+				new CustomizationHarnessServiceBase(
+					this.harnessService.availableHarnesses.get(),
+					getChatSessionType(sessionResource),
+					this.promptsService,
+					constObservable({ sessionResource })
+				)
+			);
 			const instantiationService = store.add(this.instantiationService.createChild(new ServiceCollection([ICustomizationHarnessService, harness])));
 			const model = store.add(instantiationService.createInstance(AICustomizationItemsModel));
 			return { model, dispose: () => store.dispose() };
@@ -299,7 +346,7 @@ export class AICustomizationItemsModel extends Disposable implements IAICustomiz
 		} else {
 			this.markObserved(section);
 		}
-		const readPending = () => plugins ? this.pluginPending : this.perSectionPending.get(section);
+		const readPending = () => (plugins ? this.pluginPending : this.perSectionPending.get(section));
 		let pending: Promise<void> | undefined;
 		do {
 			pending = readPending();
@@ -334,15 +381,22 @@ export class AICustomizationItemsModel extends Disposable implements IAICustomiz
 		this.pluginCountObserved = true;
 		// Keep the harness's operations acquired, so that reading the count with `get()` doesn't acquire and
 		// immediately release them.
-		this._register(autorun(reader => {
-			this.harnessPlugins.read(reader);
-		}));
+		this._register(
+			autorun(reader => {
+				this.harnessPlugins.read(reader);
+			})
+		);
 		this.refetchPluginCount(this.getActiveItemSource());
 	}
 
 	private async whenHarnessPluginsResolved(): Promise<void> {
 		try {
-			await waitForState(this.harnessPlugins, inventory => !inventory || inventory.resolved || inventory.error !== undefined, undefined, this.lifetime.token);
+			await waitForState(
+				this.harnessPlugins,
+				inventory => !inventory || inventory.resolved || inventory.error !== undefined,
+				undefined,
+				this.lifetime.token
+			);
 		} catch {
 			// The model was disposed before the harness reported its plugins.
 		}
@@ -375,7 +429,7 @@ export class AICustomizationItemsModel extends Disposable implements IAICustomiz
 					this.workspaceService,
 					this.fileService,
 					this.pathService,
-					this.itemNormalizer,
+					this.itemNormalizer
 				);
 			}
 		};
@@ -406,32 +460,37 @@ export class AICustomizationItemsModel extends Disposable implements IAICustomiz
 		const observable = this.perSectionSource.get(section)!;
 		const notices = this.perSectionNotices.get(section)!;
 		const pending = Promise.all([
-			source.fetchAICustomizationItems(promptType).then(items => promptType === PromptsType.hook
-				? markLocalFormatHookItems(items, this.agentPluginService.plugins.get(), this.fileService)
-				: items),
-			source.fetchSectionNotices(promptType),
-		]).then(([items, sectionNotices]) => {
-			if (this._store.isDisposed) {
-				return;
+			source
+				.fetchAICustomizationItems(promptType)
+				.then(items =>
+					promptType === PromptsType.hook ? markLocalFormatHookItems(items, this.agentPluginService.plugins.get(), this.fileService) : items
+				),
+			source.fetchSectionNotices(promptType)
+		]).then(
+			([items, sectionNotices]) => {
+				if (this._store.isDisposed) {
+					return;
+				}
+				// Discard stale results (a newer fetch superseded this one).
+				if (this.fetchSeq.get(section) !== seq) {
+					return;
+				}
+				// Discard if the active source changed mid-fetch.
+				if (this.getActiveItemSource() !== source) {
+					return;
+				}
+				transaction(tx => {
+					observable.set(items, tx);
+					notices.set(sectionNotices, tx);
+				});
+			},
+			e => {
+				if (this._store.isDisposed) {
+					return;
+				}
+				onUnexpectedError(e);
 			}
-			// Discard stale results (a newer fetch superseded this one).
-			if (this.fetchSeq.get(section) !== seq) {
-				return;
-			}
-			// Discard if the active source changed mid-fetch.
-			if (this.getActiveItemSource() !== source) {
-				return;
-			}
-			transaction(tx => {
-				observable.set(items, tx);
-				notices.set(sectionNotices, tx);
-			});
-		}, e => {
-			if (this._store.isDisposed) {
-				return;
-			}
-			onUnexpectedError(e);
-		});
+		);
 		this.perSectionPending.set(section, pending);
 	}
 
@@ -439,33 +498,41 @@ export class AICustomizationItemsModel extends Disposable implements IAICustomiz
 		const seq = ++this.pluginFetchSeq;
 		const pending = source.fetchProviderItems().then(items => items.filter(isPluginCustomizationItem));
 
-		this.pluginPending = pending.then(plugins => {
-			if (this._store.isDisposed) {
-				return;
+		this.pluginPending = pending.then(
+			plugins => {
+				if (this._store.isDisposed) {
+					return;
+				}
+				if (this.pluginFetchSeq !== seq) {
+					return;
+				}
+				if (this.getActiveItemSource() !== source) {
+					return;
+				}
+				this.sessionPlugins.set(plugins, undefined);
+			},
+			e => {
+				if (!this._store.isDisposed) {
+					onUnexpectedError(e);
+				}
 			}
-			if (this.pluginFetchSeq !== seq) {
-				return;
-			}
-			if (this.getActiveItemSource() !== source) {
-				return;
-			}
-			this.sessionPlugins.set(plugins, undefined);
-		}, e => {
-			if (!this._store.isDisposed) {
-				onUnexpectedError(e);
-			}
-		});
+		);
 	}
 }
 
 function sectionToPromptType(section: ItemsModelSection): PromptsType {
 	switch (section) {
-		case AICustomizationManagementSection.Agents: return PromptsType.agent;
-		case AICustomizationManagementSection.Skills: return PromptsType.skill;
-		case AICustomizationManagementSection.Instructions: return PromptsType.instructions;
-		case AICustomizationManagementSection.Hooks: return PromptsType.hook;
+		case AICustomizationManagementSection.Agents:
+			return PromptsType.agent;
+		case AICustomizationManagementSection.Skills:
+			return PromptsType.skill;
+		case AICustomizationManagementSection.Instructions:
+			return PromptsType.instructions;
+		case AICustomizationManagementSection.Hooks:
+			return PromptsType.hook;
 		case AICustomizationManagementSection.Prompts:
-		default: return PromptsType.prompt;
+		default:
+			return PromptsType.prompt;
 	}
 }
 

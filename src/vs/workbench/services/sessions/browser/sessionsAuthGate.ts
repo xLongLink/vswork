@@ -40,7 +40,7 @@ export const enum SignedOutWindowGate {
 	/** At least one type can operate without GitHub sign-in. */
 	Proceed,
 	/** Every advertised type requires GitHub sign-in. */
-	ForceGitHubSignIn,
+	ForceGitHubSignIn
 }
 
 export function resolveSignedOutWindowGate(authRequirements: readonly SessionTypeAuthRequirement[], canInitializeWithoutGitHub = false): SignedOutWindowGate {
@@ -78,7 +78,7 @@ export const enum ConditionalAuthState {
 	/** Resolved: a GitHub account is signed in. */
 	SignedIn,
 	/** Resolved: no GitHub account is signed in. */
-	SignedOut,
+	SignedOut
 }
 
 /**

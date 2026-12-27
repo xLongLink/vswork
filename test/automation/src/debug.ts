@@ -51,8 +51,12 @@ function toStackFrame(element: IElement): IStackFrame {
 }
 
 export class Debug extends Viewlet {
-
-	constructor(code: Code, private commands: Commands, private editors: Editors, private editor: Editor) {
+	constructor(
+		code: Code,
+		private commands: Commands,
+		private editors: Editors,
+		private editor: Editor
+	) {
 		super(code);
 	}
 
@@ -132,8 +136,11 @@ export class Debug extends Viewlet {
 		// Wait for the keys to be picked up by the editor model such that repl evaluates what just got typed
 		await this.editor.waitForEditorContents('debug:replinput', s => s.indexOf(text) >= 0);
 		await this.code.dispatchKeybinding('enter', async () => {
-			await this.code.waitForElements(CONSOLE_EVALUATION_RESULT, false,
-				elements => !!elements.length && accept(elements[elements.length - 1].textContent));
+			await this.code.waitForElements(
+				CONSOLE_EVALUATION_RESULT,
+				false,
+				elements => !!elements.length && accept(elements[elements.length - 1].textContent)
+			);
 		});
 	}
 

@@ -23,7 +23,6 @@ import { workbenchInstantiationService } from '../../../../../workbench/test/bro
 import { ChatWindowSessionDropTarget } from '../../browser/chatWindowSessionDropTarget.js';
 
 suite('Chat Window Session Drop Target', () => {
-
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 
 	const sessionResource = URI.parse('test-session:/a');
@@ -31,35 +30,47 @@ suite('Chat Window Session Drop Target', () => {
 	const openChatResource = URI.parse('test-chat:/open');
 
 	function createSession(archived: boolean): ISession {
-		const chat = new class extends mock<IChat>() {
+		const chat = new (class extends mock<IChat>() {
 			override readonly resource = chatResource;
 			override readonly isArchived = constObservable(archived);
-		}();
-		return new class extends mock<ISession>() {
+		})();
+		return new (class extends mock<ISession>() {
 			override readonly sessionId = 'session';
 			override readonly resource = sessionResource;
 			override readonly loading = constObservable(false);
 			override readonly chats = constObservable([chat]);
 			override readonly mainChat = constObservable(chat);
-		}();
+		})();
 	}
 
 	function setup(archived = false) {
 		const opened: { chat: string; tabOf: string | undefined; exactChat: boolean | undefined }[] = [];
 		const services = workbenchInstantiationService(undefined, store);
-		services.stub(ISessionsManagementService, new class extends mock<ISessionsManagementService>() {
-			override getSession(resource: URI) { return resource.toString() === sessionResource.toString() ? createSession(archived) : undefined; }
-			override getSessionForChatResource(resource: URI) {
-				return resource.toString() === chatResource.toString() ? { session: createSession(archived), chat: createSession(archived).mainChat.get() } : undefined;
-			}
-		}());
-		services.stub(IChatWindowService, new class extends mock<IChatWindowService>() {
-			override getWindow() { return {} as ReturnType<IChatWindowService['getWindow']>; }
-			override async open(chat: URI, options?: IChatWindowOpenOptions) {
-				opened.push({ chat: chat.toString(), tabOf: options?.tabOf?.toString(), exactChat: options?.exactChat });
-				return undefined;
-			}
-		}());
+		services.stub(
+			ISessionsManagementService,
+			new (class extends mock<ISessionsManagementService>() {
+				override getSession(resource: URI) {
+					return resource.toString() === sessionResource.toString() ? createSession(archived) : undefined;
+				}
+				override getSessionForChatResource(resource: URI) {
+					return resource.toString() === chatResource.toString()
+						? { session: createSession(archived), chat: createSession(archived).mainChat.get() }
+						: undefined;
+				}
+			})()
+		);
+		services.stub(
+			IChatWindowService,
+			new (class extends mock<IChatWindowService>() {
+				override getWindow() {
+					return {} as ReturnType<IChatWindowService['getWindow']>;
+				}
+				override async open(chat: URI, options?: IChatWindowOpenOptions) {
+					opened.push({ chat: chat.toString(), tabOf: options?.tabOf?.toString(), exactChat: options?.exactChat });
+					return undefined;
+				}
+			})()
+		);
 		const element = $('.chat-view');
 		element.style.cssText = 'width:400px;height:300px;';
 		mainWindow.document.body.appendChild(element);
@@ -90,10 +101,13 @@ suite('Chat Window Session Drop Target', () => {
 		overlay.dispatchEvent(new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer }));
 		await timeout(0);
 
-		assert.deepStrictEqual({ overlayRemoved: !element.querySelector(overlaySelector), opened }, {
-			overlayRemoved: true,
-			opened: [{ chat: chatResource.toString(), tabOf: openChatResource.toString(), exactChat: true }],
-		});
+		assert.deepStrictEqual(
+			{ overlayRemoved: !element.querySelector(overlaySelector), opened },
+			{
+				overlayRemoved: true,
+				opened: [{ chat: chatResource.toString(), tabOf: openChatResource.toString(), exactChat: true }]
+			}
+		);
 	});
 
 	test('a chat tab dragged over the chat opens that chat beside the chat on drop', async () => {
@@ -156,7 +170,12 @@ suite('Chat Window Session Drop Target', () => {
 		element.style.cssText = 'position:fixed;left:30px;top:40px;width:400px;height:300px;';
 		element.dispatchEvent(new DragEvent('dragenter', { bubbles: true, dataTransfer: chatDragData() }));
 		const bounds = element.querySelector<HTMLElement>(overlaySelector)?.getBoundingClientRect();
-		assert.deepStrictEqual(bounds && { left: bounds.left, top: bounds.top, width: bounds.width, height: bounds.height }, { left: 30, top: 40, width: 400, height: 300 });
+		assert.deepStrictEqual(bounds && { left: bounds.left, top: bounds.top, width: bounds.width, height: bounds.height }, {
+			left: 30,
+			top: 40,
+			width: 400,
+			height: 300
+		});
 	});
 
 	test('the overlay shows where an input that takes the drag is, and leaves the drag to the input once it moves over it', () => {
@@ -170,32 +189,46 @@ suite('Chat Window Session Drop Target', () => {
 
 		element.dispatchEvent(new DragEvent('dragenter', { bubbles: true, dataTransfer, clientX: 200, clientY: 100 }));
 		const overlay = element.querySelector<HTMLElement>(overlaySelector);
-		const hints = [...overlay?.querySelectorAll<HTMLElement>('.input-drop-target-hint') ?? []].map(hint => hint.textContent);
+		const hints = [...(overlay?.querySelectorAll<HTMLElement>('.input-drop-target-hint') ?? [])].map(hint => hint.textContent);
 		overlay?.dispatchEvent(new DragEvent('dragover', { bubbles: true, cancelable: true, dataTransfer, clientX: 200, clientY: 225 }));
 
-		assert.deepStrictEqual({ hints, overlayOverInput: !!element.querySelector(overlaySelector) }, { hints: ['Drag here to attach'], overlayOverInput: false });
+		assert.deepStrictEqual(
+			{ hints, overlayOverInput: !!element.querySelector(overlaySelector) },
+			{ hints: ['Drag here to attach'], overlayOverInput: false }
+		);
 	});
 
-	test('while the key is held over a chat whose input takes the drag, the overlay leaves the drag to the chat, as the input\'s hint says', () => {
+	test(`while the key is held over a chat whose input takes the drag, the overlay leaves the drag to the chat, as the input's hint says`, () => {
 		const { element } = setup();
 		element.style.cssText = 'position:fixed;left:0;top:0;width:400px;height:300px;';
 		const input = $('div');
 		input.style.cssText = 'position:absolute;left:100px;top:200px;width:200px;height:50px;';
 		element.appendChild(input);
-		store.add(registerInputDropTarget(input, { accepts: () => true, area: element, getHint: modifier => modifier ? `Drag here or hold ${modifier} to attach` : 'Drag here to attach' }));
+		store.add(
+			registerInputDropTarget(input, {
+				accepts: () => true,
+				area: element,
+				getHint: modifier => (modifier ? `Drag here or hold ${modifier} to attach` : 'Drag here to attach')
+			})
+		);
 		const dataTransfer = chatDragData();
 		const overChat = { bubbles: true, cancelable: true, dataTransfer, clientX: 200, clientY: 100 };
 
 		element.dispatchEvent(new DragEvent('dragenter', overChat));
 		const overlay = element.querySelector<HTMLElement>(overlaySelector);
-		const hints = [...overlay?.querySelectorAll<HTMLElement>('.input-drop-target-hint') ?? []].map(hint => hint.textContent);
+		const hints = [...(overlay?.querySelectorAll<HTMLElement>('.input-drop-target-hint') ?? [])].map(hint => hint.textContent);
 		overlay?.dispatchEvent(new DragEvent('dragover', { ...overChat, shiftKey: true }));
 		const overlayWhileHeld = !!element.querySelector(overlaySelector);
 		element.dispatchEvent(new DragEvent('dragenter', { ...overChat, shiftKey: true }));
 
-		assert.deepStrictEqual({ hints, overlayWhileHeld, overlayOnEnterWhileHeld: !!element.querySelector(overlaySelector) }, {
-			hints: [`Drag here or hold ${isMacintosh ? '⇧' : 'Shift'} to attach`], overlayWhileHeld: false, overlayOnEnterWhileHeld: false,
-		});
+		assert.deepStrictEqual(
+			{ hints, overlayWhileHeld, overlayOnEnterWhileHeld: !!element.querySelector(overlaySelector) },
+			{
+				hints: [`Drag here or hold ${isMacintosh ? '⇧' : 'Shift'} to attach`],
+				overlayWhileHeld: false,
+				overlayOnEnterWhileHeld: false
+			}
+		);
 	});
 
 	test('files dragged over the chat show no indicator', () => {

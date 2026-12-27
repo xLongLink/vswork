@@ -31,11 +31,13 @@ suite('Resource labels - text badges', () => {
 		const changes = store.add(new Emitter<readonly URI[]>());
 		const resource = URI.file('/repo/file.ts');
 		let data: IDecorationData | undefined = { letter: '2, M', tooltip: 'Modified' };
-		store.add(decorations.registerDecorationsProvider({
-			label: 'Test',
-			onDidChange: changes.event,
-			provideDecorations: () => data,
-		}));
+		store.add(
+			decorations.registerDecorationsProvider({
+				label: 'Test',
+				onDidChange: changes.event,
+				provideDecorations: () => data
+			})
+		);
 		const labels = store.add(instantiationService.createInstance(ResourceLabels, DEFAULT_LABELS_CONTAINER));
 		const label = labels.create(container);
 		const snapshot = () => {
@@ -44,7 +46,7 @@ suite('Resource labels - text badges', () => {
 				generatedContent: getWindow(container).getComputedStyle(label.element, '::after').content,
 				text: badge?.textContent,
 				parts: badge ? [...badge.children].map(element => element.textContent) : undefined,
-				hiddenFromScreenReaders: badge?.getAttribute('aria-hidden'),
+				hiddenFromScreenReaders: badge?.getAttribute('aria-hidden')
 			};
 		};
 		label.setFile(resource, { fileDecorations: { colors: false, badges: true } });
@@ -64,14 +66,21 @@ suite('Resource labels - text badges', () => {
 		label.clear();
 
 		assert.deepStrictEqual(
-			{ defaultBadge, centeredBadge, updatedBadge, reusedBadge, restoredDefault, cleared: label.element.querySelector('.monaco-decoration-badge-content') },
+			{
+				defaultBadge,
+				centeredBadge,
+				updatedBadge,
+				reusedBadge,
+				restoredDefault,
+				cleared: label.element.querySelector('.monaco-decoration-badge-content')
+			},
 			{
 				defaultBadge: { generatedContent: '"2, M"', text: undefined, parts: undefined, hiddenFromScreenReaders: undefined },
 				centeredBadge: { generatedContent: 'none', text: '2, M', parts: ['2, ', 'M'], hiddenFromScreenReaders: 'true' },
 				updatedBadge: { generatedContent: 'none', text: '123, e\u0301', parts: ['123, ', 'e\u0301'], hiddenFromScreenReaders: 'true' },
 				reusedBadge: true,
 				restoredDefault: { generatedContent: '"123, e\u0301"', text: undefined, parts: undefined, hiddenFromScreenReaders: undefined },
-				cleared: null,
+				cleared: null
 			}
 		);
 	});
@@ -83,18 +92,23 @@ suite('Resource labels - text badges', () => {
 		instantiationService.stub(IThemeService, new TestThemeService(undefined, undefined, new UnthemedProductIconTheme()));
 		const decorations = store.add(instantiationService.createInstance(DecorationsService));
 		instantiationService.stub(IDecorationsService, decorations);
-		store.add(decorations.registerDecorationsProvider({
-			label: 'Test',
-			onDidChange: Event.None,
-			provideDecorations: () => ({ letter: Codicon.lockSmall }),
-		}));
+		store.add(
+			decorations.registerDecorationsProvider({
+				label: 'Test',
+				onDidChange: Event.None,
+				provideDecorations: () => ({ letter: Codicon.lockSmall })
+			})
+		);
 		const labels = store.add(instantiationService.createInstance(ResourceLabels, DEFAULT_LABELS_CONTAINER));
 		const label = labels.create(container);
 		label.setFile(URI.file('/repo/file.ts'), { fileDecorations: { colors: false, badges: true, alignBadgeLastCharacter: true } });
-		assert.deepStrictEqual({
-			hasIcon: getWindow(container).getComputedStyle(label.element, '::after').fontFamily.includes('codicon'),
-			textBadge: label.element.querySelector('.monaco-decoration-badge-content'),
-		}, { hasIcon: true, textBadge: null });
+		assert.deepStrictEqual(
+			{
+				hasIcon: getWindow(container).getComputedStyle(label.element, '::after').fontFamily.includes('codicon'),
+				textBadge: label.element.querySelector('.monaco-decoration-badge-content')
+			},
+			{ hasIcon: true, textBadge: null }
+		);
 	});
 
 	test('preserves shaping and bidirectional ordering of text decorations', async () => {
@@ -106,11 +120,13 @@ suite('Resource labels - text badges', () => {
 		const changes = store.add(new Emitter<readonly URI[]>());
 		const resource = URI.file('/repo/file.ts');
 		let letter = 'تم';
-		store.add(decorations.registerDecorationsProvider({
-			label: 'Test',
-			onDidChange: changes.event,
-			provideDecorations: () => ({ letter }),
-		}));
+		store.add(
+			decorations.registerDecorationsProvider({
+				label: 'Test',
+				onDidChange: changes.event,
+				provideDecorations: () => ({ letter })
+			})
+		);
 		const labels = store.add(instantiationService.createInstance(ResourceLabels, DEFAULT_LABELS_CONTAINER));
 		const label = labels.create(container);
 		label.setFile(resource, { fileDecorations: { colors: false, badges: true, alignBadgeLastCharacter: true } });
@@ -122,7 +138,7 @@ suite('Resource labels - text badges', () => {
 			await rendered;
 			results.push({
 				generatedContent: getWindow(container).getComputedStyle(label.element, '::after').content,
-				text: label.element.querySelector('.monaco-decoration-badge-content')?.textContent,
+				text: label.element.querySelector('.monaco-decoration-badge-content')?.textContent
 			});
 		}
 		assert.deepStrictEqual(results, [
@@ -136,7 +152,7 @@ suite('Resource labels - text badges', () => {
 			{ generatedContent: 'none', text: '↓M' },
 			{ generatedContent: 'none', text: '↓M, M' },
 			{ generatedContent: 'none', text: '2, M' },
-			{ generatedContent: 'none', text: 'M' },
+			{ generatedContent: 'none', text: 'M' }
 		]);
 	});
 });

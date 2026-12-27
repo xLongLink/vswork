@@ -3,7 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { workbenchInstantiationService, TestInMemoryFileSystemProvider, TestBrowserTextFileServiceWithEncodingOverrides } from '../../../../test/browser/workbenchTestServices.js';
+import {
+	workbenchInstantiationService,
+	TestInMemoryFileSystemProvider,
+	TestBrowserTextFileServiceWithEncodingOverrides
+} from '../../../../test/browser/workbenchTestServices.js';
 import { NullLogService } from '../../../../../platform/log/common/log.js';
 import { FileService } from '../../../../../platform/files/common/fileService.js';
 import { Schemas } from '../../../../../base/common/network.js';
@@ -47,18 +51,29 @@ if (isWeb) {
 
 				const collection = new ServiceCollection();
 				collection.set(IFileService, fileService);
-				collection.set(IWorkingCopyFileService, disposables.add(new WorkingCopyFileService(fileService, disposables.add(new WorkingCopyService()), instantiationService, disposables.add(new UriIdentityService(fileService)))));
+				collection.set(
+					IWorkingCopyFileService,
+					disposables.add(
+						new WorkingCopyFileService(
+							fileService,
+							disposables.add(new WorkingCopyService()),
+							instantiationService,
+							disposables.add(new UriIdentityService(fileService))
+						)
+					)
+				);
 
 				service = disposables.add(instantiationService.createChild(collection).createInstance(TestBrowserTextFileServiceWithEncodingOverrides));
 				disposables.add(<TextFileEditorModelManager>service.files);
 
 				await fileProvider.mkdir(URI.file(testDir));
 				for (const fileName in files) {
-					await fileProvider.writeFile(
-						URI.file(join(testDir, fileName)),
-						files[fileName],
-						{ create: true, overwrite: false, unlock: false, atomic: false }
-					);
+					await fileProvider.writeFile(URI.file(join(testDir, fileName)), files[fileName], {
+						create: true,
+						overwrite: false,
+						unlock: false,
+						atomic: false
+					});
 				}
 
 				return { service, testDir };
@@ -78,8 +93,7 @@ if (isWeb) {
 			try {
 				await fileProvider.readFile(URI.file(fsPath));
 				return true;
-			}
-			catch (e) {
+			} catch (e) {
 				return false;
 			}
 		}

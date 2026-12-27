@@ -14,16 +14,9 @@ import { ViewModel } from '../../../common/viewModel/viewModelImpl.js';
 import { ITestCodeEditor, withTestCodeEditor } from '../testCodeEditor.js';
 
 suite('Cursor move command test', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
-	const TEXT = [
-		'    \tMy First Line\t ',
-		'\tMy Second Line',
-		'    Third Line🐶',
-		'',
-		'1'
-	].join('\n');
+	const TEXT = ['    \tMy First Line\t ', '\tMy Second Line', '    Third Line🐶', '', '1'].join('\n');
 
 	function executeTest(callback: (editor: ITestCodeEditor, viewModel: ViewModel) => void): void {
 		withTestCodeEditor(TEXT, {}, (editor, viewModel) => {
@@ -420,22 +413,9 @@ suite('Cursor move command test', () => {
 });
 
 suite('Cursor move by blankline test', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
-	const TEXT = [
-		'    \tMy First Line\t ',
-		'\tMy Second Line',
-		'    Third Line🐶',
-		'',
-		'1',
-		'2',
-		'3',
-		'',
-		'         ',
-		'a',
-		'b',
-	].join('\n');
+	const TEXT = ['    \tMy First Line\t ', '\tMy Second Line', '    Third Line🐶', '', '1', '2', '3', '', '         ', 'a', 'b'].join('\n');
 
 	function executeTest(callback: (editor: ITestCodeEditor, viewModel: ViewModel) => void): void {
 		withTestCodeEditor(TEXT, {}, (editor, viewModel) => {
@@ -510,17 +490,10 @@ suite('Cursor move by blankline test', () => {
 // This is the semantics required by vim's j/k: move through visible lines, skip hidden ones.
 
 suite('Cursor move command - foldedLine unit', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	function executeFoldTest(callback: (editor: ITestCodeEditor, viewModel: ViewModel) => void): void {
-		withTestCodeEditor([
-			'line1',
-			'line2',
-			'line3',
-			'line4',
-			'line5',
-		].join('\n'), {}, (editor, viewModel) => {
+		withTestCodeEditor(['line1', 'line2', 'line3', 'line4', 'line5'].join('\n'), {}, (editor, viewModel) => {
 			callback(editor, viewModel);
 		});
 	}
@@ -702,17 +675,21 @@ function positionEqual(position: Position, lineNumber: number, column: number) {
 }
 
 function selectionEqual(selection: Selection, posLineNumber: number, posColumn: number, selLineNumber: number, selColumn: number) {
-	assert.deepStrictEqual({
-		selectionStartLineNumber: selection.selectionStartLineNumber,
-		selectionStartColumn: selection.selectionStartColumn,
-		positionLineNumber: selection.positionLineNumber,
-		positionColumn: selection.positionColumn
-	}, {
-		selectionStartLineNumber: selLineNumber,
-		selectionStartColumn: selColumn,
-		positionLineNumber: posLineNumber,
-		positionColumn: posColumn
-	}, 'selection equal');
+	assert.deepStrictEqual(
+		{
+			selectionStartLineNumber: selection.selectionStartLineNumber,
+			selectionStartColumn: selection.selectionStartColumn,
+			positionLineNumber: selection.positionLineNumber,
+			positionColumn: selection.positionColumn
+		},
+		{
+			selectionStartLineNumber: selLineNumber,
+			selectionStartColumn: selColumn,
+			positionLineNumber: posLineNumber,
+			positionColumn: posColumn
+		},
+		'selection equal'
+	);
 }
 
 function moveTo(viewModel: ViewModel, lineNumber: number, column: number, inSelectionMode: boolean = false) {

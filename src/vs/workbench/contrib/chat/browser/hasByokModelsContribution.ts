@@ -34,14 +34,13 @@ import { ILanguageModelsConfigurationService } from '../common/languageModelsCon
  * Eager so the key is bound before any sign-in UI renders.
  */
 export class HasByokModelsContribution extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.hasByokModels';
 
 	private static readonly STORAGE_KEY_LAST_KNOWN = 'chat.hasByokModels.lastKnown';
 
 	private static readonly TRACKED_KEYS = new Set([
 		ChatEntitlementContextKeys.clientByokEnabled.key,
-		ChatContextKeys.nonCopilotLanguageModelsAreUserSelectable.key,
+		ChatContextKeys.nonCopilotLanguageModelsAreUserSelectable.key
 	]);
 
 	private readonly _hasByokModels: IContextKey<boolean>;
@@ -53,7 +52,7 @@ export class HasByokModelsContribution extends Disposable implements IWorkbenchC
 		@IContextKeyService private readonly _contextKeyService: IContextKeyService,
 		@IConfigurationService private readonly _configurationService: IConfigurationService,
 		@IStorageService private readonly _storageService: IStorageService,
-		@IExtensionService extensionService: IExtensionService,
+		@IExtensionService extensionService: IExtensionService
 	) {
 		super();
 
@@ -76,16 +75,20 @@ export class HasByokModelsContribution extends Disposable implements IWorkbenchC
 			}
 		});
 
-		this._register(Event.any(
-			Event.filter(this._configurationService.onDidChangeConfiguration, e => e.affectsConfiguration(ChatAIDisabledSettingId)),
-			Event.filter(this._contextKeyService.onDidChangeContext, e => e.affectsSome(HasByokModelsContribution.TRACKED_KEYS)),
-			this._languageModelsConfigurationService.onDidChangeLanguageModelGroups,
-		)(() => this._update()));
+		this._register(
+			Event.any(
+				Event.filter(this._configurationService.onDidChangeConfiguration, e => e.affectsConfiguration(ChatAIDisabledSettingId)),
+				Event.filter(this._contextKeyService.onDidChangeContext, e => e.affectsSome(HasByokModelsContribution.TRACKED_KEYS)),
+				this._languageModelsConfigurationService.onDidChangeLanguageModelGroups
+			)(() => this._update())
+		);
 	}
 
 	private _isFeatureEnabled(): boolean {
-		return !this._configurationService.getValue<boolean>(ChatAIDisabledSettingId)
-			&& !!this._contextKeyService.getContextKeyValue<boolean>(ChatEntitlementContextKeys.clientByokEnabled.key);
+		return (
+			!this._configurationService.getValue<boolean>(ChatAIDisabledSettingId) &&
+			!!this._contextKeyService.getContextKeyValue<boolean>(ChatEntitlementContextKeys.clientByokEnabled.key)
+		);
 	}
 
 	private _restore(): void {

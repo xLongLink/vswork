@@ -26,40 +26,60 @@ suite('AgentSessionReadyContribution', () => {
 		const added = store.add(new Emitter<IChatWidget>());
 		const removed = store.add(new Emitter<IChatWidget>());
 		const instantiationService = store.add(new TestInstantiationService());
-		instantiationService.stub(IChatWidgetService, new class extends mock<IChatWidgetService>() {
-			override onDidAddWidget = added.event;
-			override onDidRemoveWidget = removed.event;
-			override getAllWidgets() { return initialWidgets; }
-		}());
-		instantiationService.stub(IConfigurationService, new TestConfigurationService({
-			[ChatConfiguration.AgentSessionProjectionEnabled]: false,
-		}));
-		instantiationService.stub(IAgentTitleBarStatusService, new class extends mock<IAgentTitleBarStatusService>() {
-			override exitSessionReadyMode() { }
-		}());
-		instantiationService.stub(IAgentSessionProjectionService, new class extends mock<IAgentSessionProjectionService>() {
-			override onDidChangeProjectionMode = Event.None;
-			override isActive = false;
-		}());
-		instantiationService.stub(IAgentSessionsService, new class extends mock<IAgentSessionsService>() {
-			override model = new class extends mock<IAgentSessionsService['model']>() {
-				override onDidChangeSessions = Event.None;
-			}();
-		}());
-		instantiationService.stub(IChatEditingService, new class extends mock<IChatEditingService>() {
-			override editingSessionsObs = constObservable([]);
-		}());
+		instantiationService.stub(
+			IChatWidgetService,
+			new (class extends mock<IChatWidgetService>() {
+				override onDidAddWidget = added.event;
+				override onDidRemoveWidget = removed.event;
+				override getAllWidgets() {
+					return initialWidgets;
+				}
+			})()
+		);
+		instantiationService.stub(
+			IConfigurationService,
+			new TestConfigurationService({
+				[ChatConfiguration.AgentSessionProjectionEnabled]: false
+			})
+		);
+		instantiationService.stub(
+			IAgentTitleBarStatusService,
+			new (class extends mock<IAgentTitleBarStatusService>() {
+				override exitSessionReadyMode() {}
+			})()
+		);
+		instantiationService.stub(
+			IAgentSessionProjectionService,
+			new (class extends mock<IAgentSessionProjectionService>() {
+				override onDidChangeProjectionMode = Event.None;
+				override isActive = false;
+			})()
+		);
+		instantiationService.stub(
+			IAgentSessionsService,
+			new (class extends mock<IAgentSessionsService>() {
+				override model = new (class extends mock<IAgentSessionsService['model']>() {
+					override onDidChangeSessions = Event.None;
+				})();
+			})()
+		);
+		instantiationService.stub(
+			IChatEditingService,
+			new (class extends mock<IChatEditingService>() {
+				override editingSessionsObs = constObservable([]);
+			})()
+		);
 		const contribution = store.add(instantiationService.createInstance(AgentSessionReadyContribution));
 		return { added, removed, contribution };
 	}
 
 	function widget(location = ChatAgentLocation.Chat) {
 		const changes = store.add(new Emitter<IChatWidgetViewModelChangeEvent>());
-		const widget = new class extends mock<IChatWidget>() {
+		const widget = new (class extends mock<IChatWidget>() {
 			override readonly location = location;
 			override onDidChangeViewModel = changes.event;
 			override viewModel = undefined;
-		}();
+		})();
 		return { widget, changes };
 	}
 

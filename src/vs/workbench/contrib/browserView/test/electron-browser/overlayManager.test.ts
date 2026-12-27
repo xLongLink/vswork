@@ -10,7 +10,6 @@ import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/tes
 import { BrowserOverlayManager, BrowserOverlayType } from '../../electron-browser/overlayManager.js';
 
 suite('BrowserOverlayManager', () => {
-
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 
 	let manager: BrowserOverlayManager;
@@ -38,23 +37,44 @@ suite('BrowserOverlayManager', () => {
 
 	test('detects a modal overlay covering the browser container', () => {
 		const browserContainer = addElement('browser-container', {
-			position: 'absolute', left: '0px', top: '0px', width: '300px', height: '300px'
+			position: 'absolute',
+			left: '0px',
+			top: '0px',
+			width: '300px',
+			height: '300px'
 		});
 		addElement('monaco-modal-editor-block', {
-			position: 'fixed', left: '0px', top: '0px', width: '400px', height: '400px', zIndex: '2540'
+			position: 'fixed',
+			left: '0px',
+			top: '0px',
+			width: '400px',
+			height: '400px',
+			zIndex: '2540'
 		});
 
 		const overlays = manager.getOverlappingOverlays(browserContainer);
 
-		assert.deepStrictEqual(overlays.map(o => o.type), [BrowserOverlayType.Dialog]);
+		assert.deepStrictEqual(
+			overlays.map(o => o.type),
+			[BrowserOverlayType.Dialog]
+		);
 	});
 
 	test('does not detect an overlay that does not overlap the browser container', () => {
 		const browserContainer = addElement('browser-container', {
-			position: 'absolute', left: '0px', top: '0px', width: '100px', height: '100px'
+			position: 'absolute',
+			left: '0px',
+			top: '0px',
+			width: '100px',
+			height: '100px'
 		});
 		addElement('monaco-menu-container', {
-			position: 'fixed', left: '500px', top: '500px', width: '100px', height: '100px', zIndex: '2575'
+			position: 'fixed',
+			left: '500px',
+			top: '500px',
+			width: '100px',
+			height: '100px',
+			zIndex: '2575'
 		});
 
 		const overlays = manager.getOverlappingOverlays(browserContainer);
@@ -64,41 +84,90 @@ suite('BrowserOverlayManager', () => {
 
 	test('detects a spotlight overlay covering the browser container', () => {
 		const browserContainer = addElement('browser-container', {
-			position: 'absolute', left: '0px', top: '0px', width: '300px', height: '300px'
+			position: 'absolute',
+			left: '0px',
+			top: '0px',
+			width: '300px',
+			height: '300px'
 		});
 		const spotlight = addElement('spotlight-overlay', {
-			position: 'fixed', left: '0px', top: '0px', width: '400px', height: '400px', zIndex: '2540'
+			position: 'fixed',
+			left: '0px',
+			top: '0px',
+			width: '400px',
+			height: '400px',
+			zIndex: '2540'
 		});
-		addElement('spotlight-blocker', {
-			position: 'fixed', left: '0px', top: '0px', width: '400px', height: '400px'
-		}, spotlight);
+		addElement(
+			'spotlight-blocker',
+			{
+				position: 'fixed',
+				left: '0px',
+				top: '0px',
+				width: '400px',
+				height: '400px'
+			},
+			spotlight
+		);
 
 		const overlays = manager.getOverlappingOverlays(browserContainer);
 
-		assert.deepStrictEqual(overlays.map(o => o.type), [BrowserOverlayType.Unknown]);
+		assert.deepStrictEqual(
+			overlays.map(o => o.type),
+			[BrowserOverlayType.Unknown]
+		);
 	});
 
 	test('detects an overlay beneath detached webview content', () => {
 		const browserContainer = addElement('browser-container', {
-			position: 'absolute', left: '0px', top: '0px', width: '300px', height: '300px'
+			position: 'absolute',
+			left: '0px',
+			top: '0px',
+			width: '300px',
+			height: '300px'
 		});
 		const contextView = addElement('context-view', {
-			position: 'fixed', left: '0px', top: '0px', width: '200px', height: '200px'
+			position: 'fixed',
+			left: '0px',
+			top: '0px',
+			width: '200px',
+			height: '200px'
 		});
-		addElement('overlay-anchor', {
-			position: 'absolute', left: '0px', top: '0px', width: '200px', height: '200px'
-		}, contextView);
+		addElement(
+			'overlay-anchor',
+			{
+				position: 'absolute',
+				left: '0px',
+				top: '0px',
+				width: '200px',
+				height: '200px'
+			},
+			contextView
+		);
 
 		const overlayContent = addElement('webview-overlay-content', {
-			position: 'fixed', left: '0px', top: '0px', width: '200px', height: '200px', zIndex: '1'
+			position: 'fixed',
+			left: '0px',
+			top: '0px',
+			width: '200px',
+			height: '200px',
+			zIndex: '1'
 		});
-		addElement('webview', {
-			width: '100%', height: '100%'
-		}, overlayContent);
+		addElement(
+			'webview',
+			{
+				width: '100%',
+				height: '100%'
+			},
+			overlayContent
+		);
 
 		const overlays = manager.getOverlappingOverlays(browserContainer);
 
-		assert.deepStrictEqual(overlays.map(o => o.type), [BrowserOverlayType.Unknown]);
+		assert.deepStrictEqual(
+			overlays.map(o => o.type),
+			[BrowserOverlayType.Unknown]
+		);
 	});
 
 	// Regression test for #321088: a context menu (e.g. the "Add Models"
@@ -108,27 +177,53 @@ suite('BrowserOverlayManager', () => {
 	// must still be reported as obscured.
 	test('detects obscuring when a context-view block covers the browser on top of a modal', () => {
 		const browserContainer = addElement('browser-container', {
-			position: 'absolute', left: '0px', top: '0px', width: '300px', height: '300px'
+			position: 'absolute',
+			left: '0px',
+			top: '0px',
+			width: '300px',
+			height: '300px'
 		});
 
 		// Modal sitting on top of (and fully covering) the browser.
 		addElement('monaco-modal-editor-block', {
-			position: 'fixed', left: '0px', top: '0px', width: '400px', height: '400px', zIndex: '2540'
+			position: 'fixed',
+			left: '0px',
+			top: '0px',
+			width: '400px',
+			height: '400px',
+			zIndex: '2540'
 		});
 
 		// Context menu anchored outside the browser, so its own rect doesn't overlap.
 		const contextView = addElement('context-view', {
-			position: 'fixed', left: '320px', top: '320px', width: '60px', height: '60px', zIndex: '2575'
+			position: 'fixed',
+			left: '320px',
+			top: '320px',
+			width: '60px',
+			height: '60px',
+			zIndex: '2575'
 		});
 		// Full-screen mouse-blocking child, stacked above the modal.
-		addElement('context-view-block', {
-			position: 'fixed', left: '0px', top: '0px', width: '400px', height: '400px', zIndex: '-1'
-		}, contextView);
+		addElement(
+			'context-view-block',
+			{
+				position: 'fixed',
+				left: '0px',
+				top: '0px',
+				width: '400px',
+				height: '400px',
+				zIndex: '-1'
+			},
+			contextView
+		);
 
 		const overlays = manager.getOverlappingOverlays(browserContainer);
 
 		// The transparent block is skipped, so the modal beneath it is topmost.
-		assert.deepStrictEqual(overlays.map(o => o.type), [BrowserOverlayType.Dialog]);
+		assert.deepStrictEqual(
+			overlays.map(o => o.type),
+			[BrowserOverlayType.Dialog]
+		);
 	});
 
 	// A notification toast fully covered by a modal must be reported as the
@@ -136,17 +231,34 @@ suite('BrowserOverlayManager', () => {
 	// the active obscuring overlay.
 	test('reports the dialog, not a notification covered by it', () => {
 		const browserContainer = addElement('browser-container', {
-			position: 'absolute', left: '0px', top: '0px', width: '300px', height: '300px'
+			position: 'absolute',
+			left: '0px',
+			top: '0px',
+			width: '300px',
+			height: '300px'
 		});
 		addElement('notification-toast-container', {
-			position: 'fixed', left: '0px', top: '0px', width: '200px', height: '200px', zIndex: '2000'
+			position: 'fixed',
+			left: '0px',
+			top: '0px',
+			width: '200px',
+			height: '200px',
+			zIndex: '2000'
 		});
 		addElement('monaco-modal-editor-block', {
-			position: 'fixed', left: '0px', top: '0px', width: '400px', height: '400px', zIndex: '2540'
+			position: 'fixed',
+			left: '0px',
+			top: '0px',
+			width: '400px',
+			height: '400px',
+			zIndex: '2540'
 		});
 
 		const overlays = manager.getOverlappingOverlays(browserContainer);
 
-		assert.deepStrictEqual(overlays.map(o => o.type), [BrowserOverlayType.Dialog]);
+		assert.deepStrictEqual(
+			overlays.map(o => o.type),
+			[BrowserOverlayType.Dialog]
+		);
 	});
 });

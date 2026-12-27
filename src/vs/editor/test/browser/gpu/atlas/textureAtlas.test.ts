@@ -14,7 +14,7 @@ import { assertIsValidGlyph } from './testUtil.js';
 import { TextureAtlasSlabAllocator } from '../../../../browser/gpu/atlas/textureAtlasSlabAllocator.js';
 import { DecorationStyleCache } from '../../../../browser/gpu/css/decorationStyleCache.js';
 
-const blackInt = 0x000000FF;
+const blackInt = 0x000000ff;
 const nullCharMetadata = 0x0;
 
 let lastUniqueGlyph: string | undefined;
@@ -59,7 +59,7 @@ class TestGlyphRasterizer implements IGlyphRasterizer {
 			boundingBox: { top: 0, left: 0, bottom: h - 1, right: w - 1 },
 			originOffset: { x: 0, y: 0 },
 			fontBoundingBoxAscent: 0,
-			fontBoundingBoxDescent: 0,
+			fontBoundingBoxDescent: 0
 		};
 	}
 	getTextMetrics(text: string): TextMetrics {
@@ -84,7 +84,7 @@ suite('TextureAtlas', () => {
 		atlas = store.add(instantiationService.createInstance(TextureAtlas, 2, undefined, new DecorationStyleCache()));
 		glyphRasterizer = new TestGlyphRasterizer();
 		glyphRasterizer.nextGlyphDimensions = [1, 1];
-		glyphRasterizer.nextGlyphColor = [0, 0, 0, 0xFF];
+		glyphRasterizer.nextGlyphColor = [0, 0, 0, 0xff];
 	});
 
 	test('get single glyph', () => {
@@ -119,16 +119,30 @@ suite('TextureAtlas', () => {
 
 	test('adding a glyph larger than the standard slab size', () => {
 		glyphRasterizer.nextGlyphDimensions = [2, 2];
-		atlas = store.add(instantiationService.createInstance(TextureAtlas, 32, {
-			allocatorType: (canvas, textureIndex) => new TextureAtlasSlabAllocator(canvas, textureIndex, { slabW: 1, slabH: 1 })
-		}, new DecorationStyleCache()));
+		atlas = store.add(
+			instantiationService.createInstance(
+				TextureAtlas,
+				32,
+				{
+					allocatorType: (canvas, textureIndex) => new TextureAtlasSlabAllocator(canvas, textureIndex, { slabW: 1, slabH: 1 })
+				},
+				new DecorationStyleCache()
+			)
+		);
 		assertIsValidGlyph(atlas.getGlyph(glyphRasterizer, ...getUniqueGlyphId()), atlas);
 	});
 
 	test('adding a non-first glyph larger than the standard slab size, causing an overflow to a new page', () => {
-		atlas = store.add(instantiationService.createInstance(TextureAtlas, 2, {
-			allocatorType: (canvas, textureIndex) => new TextureAtlasSlabAllocator(canvas, textureIndex, { slabW: 1, slabH: 1 })
-		}, new DecorationStyleCache()));
+		atlas = store.add(
+			instantiationService.createInstance(
+				TextureAtlas,
+				2,
+				{
+					allocatorType: (canvas, textureIndex) => new TextureAtlasSlabAllocator(canvas, textureIndex, { slabW: 1, slabH: 1 })
+				},
+				new DecorationStyleCache()
+			)
+		);
 		assertIsValidGlyph(atlas.getGlyph(glyphRasterizer, ...getUniqueGlyphId()), atlas);
 		strictEqual(atlas.pages.length, 1);
 		glyphRasterizer.nextGlyphDimensions = [2, 2];

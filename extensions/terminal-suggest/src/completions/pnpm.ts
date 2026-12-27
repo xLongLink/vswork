@@ -9,9 +9,7 @@ import { npmScriptsGenerator, npmSearchGenerator } from './npm';
 import { dependenciesGenerator, nodeClis } from './yarn';
 
 const filterMessages = (out: string): string => {
-	return out.startsWith('warning:') || out.startsWith('error:')
-		? out.split('\n').slice(1).join('\n')
-		: out;
+	return out.startsWith('warning:') || out.startsWith('error:') ? out.split('\n').slice(1).join('\n') : out;
 };
 
 const searchBranches: Fig.Generator = {
@@ -23,7 +21,7 @@ const searchBranches: Fig.Generator = {
 			return [];
 		}
 
-		return output.split('\n').map((elm) => {
+		return output.split('\n').map(elm => {
 			let name = elm.trim();
 			const parts = elm.match(/\S+/g);
 			if (parts && parts.length > 1) {
@@ -31,7 +29,7 @@ const searchBranches: Fig.Generator = {
 					// Current branch.
 					return {
 						name: elm.replace('*', '').trim(),
-						description: 'Current branch',
+						description: 'Current branch'
 					};
 				} else if (parts[0] === '+') {
 					// Branch checked out in another worktree.
@@ -42,10 +40,10 @@ const searchBranches: Fig.Generator = {
 			return {
 				name,
 				description: 'Branch',
-				icon: 'fig://icon?type=git',
+				icon: 'fig://icon?type=git'
 			};
 		});
-	},
+	}
 };
 
 const generatorInstalledPackages: Fig.Generator = {
@@ -75,21 +73,16 @@ const generatorInstalledPackages: Fig.Generator = {
 			.split('\n')
 			.slice(3)
 			// remove empty lines, '*dependencies:' lines, local workspace packages (eg: 'foo':'workspace:*')
-			.filter(
-				(item) =>
-					!!item &&
-					!item.toLowerCase().includes('dependencies') &&
-					!item.includes('link:')
-			)
-			.map((item) => item.replace(/\s/, '@')); // typescript 4.7.4 -> typescript@4.7.4
+			.filter(item => !!item && !item.toLowerCase().includes('dependencies') && !item.includes('link:'))
+			.map(item => item.replace(/\s/, '@')); // typescript 4.7.4 -> typescript@4.7.4
 
-		return output.map((pkg) => {
+		return output.map(pkg => {
 			return {
 				name: pkg,
-				icon: 'fig://icon?type=package',
+				icon: 'fig://icon?type=package'
 			};
 		});
-	},
+	}
 };
 
 const FILTER_OPTION: Fig.Option = {
@@ -97,39 +90,36 @@ const FILTER_OPTION: Fig.Option = {
 	args: {
 		template: 'filepaths',
 		name: 'Filepath / Package',
-		description:
-			'To only select packages under the specified directory, you may specify any absolute path, typically in POSIX format',
+		description: 'To only select packages under the specified directory, you may specify any absolute path, typically in POSIX format'
 	},
 	description: `Filtering allows you to restrict commands to specific subsets of packages.
 pnpm supports a rich selector syntax for picking packages by name or by relation.
-More details: https://pnpm.io/filtering`,
+More details: https://pnpm.io/filtering`
 };
 
 /** Options that being appended for `pnpm i` and `add` */
 const INSTALL_BASE_OPTIONS: Fig.Option[] = [
 	{
 		name: '--offline',
-		description:
-			'If true, pnpm will use only packages already available in the store. If a package won\'t be found locally, the installation will fail',
+		description: `If true, pnpm will use only packages already available in the store. If a package won't be found locally, the installation will fail`
 	},
 	{
 		name: '--prefer-offline',
 		description:
-			'If true, staleness checks for cached data will be bypassed, but missing data will be requested from the server. To force full offline mode, use --offline',
+			'If true, staleness checks for cached data will be bypassed, but missing data will be requested from the server. To force full offline mode, use --offline'
 	},
 	{
 		name: '--ignore-scripts',
-		description:
-			'Do not execute any scripts defined in the project package.json and its dependencies',
+		description: 'Do not execute any scripts defined in the project package.json and its dependencies'
 	},
 	{
 		name: '--reporter',
 		description: `Allows you to choose the reporter that will log debug info to the terminal about the installation progress`,
 		args: {
 			name: 'Reporter Type',
-			suggestions: ['silent', 'default', 'append-only', 'ndjson'],
-		},
-	},
+			suggestions: ['silent', 'default', 'append-only', 'ndjson']
+		}
+	}
 ];
 
 /** Base options for pnpm i when run without any arguments */
@@ -137,81 +127,75 @@ const INSTALL_OPTIONS: Fig.Option[] = [
 	{
 		name: ['-P', '--save-prod'],
 		description: `Pnpm will not install any package listed in devDependencies if the NODE_ENV environment variable is set to production.
-Use this flag to instruct pnpm to ignore NODE_ENV and take its production status from this flag instead`,
+Use this flag to instruct pnpm to ignore NODE_ENV and take its production status from this flag instead`
 	},
 	{
 		name: ['-D', '--save-dev'],
-		description:
-			'Only devDependencies are installed regardless of the NODE_ENV',
+		description: 'Only devDependencies are installed regardless of the NODE_ENV'
 	},
 	{
 		name: '--no-optional',
-		description: 'OptionalDependencies are not installed',
+		description: 'OptionalDependencies are not installed'
 	},
 	{
 		name: '--lockfile-only',
-		description:
-			'When used, only updates pnpm-lock.yaml and package.json instead of checking node_modules and downloading dependencies',
+		description: 'When used, only updates pnpm-lock.yaml and package.json instead of checking node_modules and downloading dependencies'
 	},
 	{
 		name: '--frozen-lockfile',
-		description:
-			'If true, pnpm doesn\'t generate a lockfile and fails to install if the lockfile is out of sync with the manifest / an update is needed or no lockfile is present',
+		description: `If true, pnpm doesn't generate a lockfile and fails to install if the lockfile is out of sync with the manifest / an update is needed or no lockfile is present`
 	},
 	{
 		name: '--use-store-server',
 		description:
-			'Starts a store server in the background. The store server will keep running after installation is done. To stop the store server, run pnpm server stop',
+			'Starts a store server in the background. The store server will keep running after installation is done. To stop the store server, run pnpm server stop'
 	},
 	{
 		name: '--shamefully-hoist',
-		description:
-			'Creates a flat node_modules structure, similar to that of npm or yarn. WARNING: This is highly discouraged',
-	},
+		description: 'Creates a flat node_modules structure, similar to that of npm or yarn. WARNING: This is highly discouraged'
+	}
 ];
 
 /** Base options for pnpm add */
 const INSTALL_PACKAGE_OPTIONS: Fig.Option[] = [
 	{
 		name: ['-P', '--save-prod'],
-		description: 'Install the specified packages as regular dependencies',
+		description: 'Install the specified packages as regular dependencies'
 	},
 	{
 		name: ['-D', '--save-dev'],
-		description: 'Install the specified packages as devDependencies',
+		description: 'Install the specified packages as devDependencies'
 	},
 	{
 		name: ['-O', '--save-optional'],
-		description: 'Install the specified packages as optionalDependencies',
+		description: 'Install the specified packages as optionalDependencies'
 	},
 	{
 		name: '--no-save',
-		description: 'Prevents saving to `dependencies`',
+		description: 'Prevents saving to `dependencies`'
 	},
 	{
 		name: ['-E', '--save-exact'],
-		description:
-			'Saved dependencies will be configured with an exact version rather than using pnpm\'s default semver range operator',
+		description: `Saved dependencies will be configured with an exact version rather than using pnpm's default semver range operator`
 	},
 	{
 		name: '--save-peer',
-		description:
-			'Using --save-peer will add one or more packages to peerDependencies and install them as dev dependencies',
+		description: 'Using --save-peer will add one or more packages to peerDependencies and install them as dev dependencies'
 	},
 	{
 		name: ['--ignore-workspace-root-check', '-W#'],
 		description: `Adding a new dependency to the root workspace package fails, unless the --ignore-workspace-root-check or -W flag is used.
-For instance, pnpm add debug -W`,
+For instance, pnpm add debug -W`
 	},
 	{
 		name: ['--global', '-g'],
-		description: `Install a package globally`,
+		description: `Install a package globally`
 	},
 	{
 		name: '--workspace',
-		description: `Only adds the new dependency if it is found in the workspace`,
+		description: `Only adds the new dependency if it is found in the workspace`
 	},
-	FILTER_OPTION,
+	FILTER_OPTION
 ];
 
 // SUBCOMMANDS
@@ -223,9 +207,9 @@ const SUBCOMMANDS_MANAGE_DEPENDENCIES: Fig.Subcommand[] = [
 			name: 'package',
 			generators: npmSearchGenerator,
 			debounce: true,
-			isVariadic: true,
+			isVariadic: true
 		},
-		options: [...INSTALL_BASE_OPTIONS, ...INSTALL_PACKAGE_OPTIONS],
+		options: [...INSTALL_BASE_OPTIONS, ...INSTALL_PACKAGE_OPTIONS]
 	},
 	{
 		name: ['install', 'i'],
@@ -235,16 +219,11 @@ Inside a workspace, pnpm install installs all dependencies in all the projects.
 If you want to disable this behavior, set the recursive-install setting to false`,
 		async generateSpec(tokens) {
 			// `pnpm i` with args is an `pnpm add` alias
-			const hasArgs =
-				tokens.filter((token) => token.trim() !== '' && !token.startsWith('-'))
-					.length > 2;
+			const hasArgs = tokens.filter(token => token.trim() !== '' && !token.startsWith('-')).length > 2;
 
 			return {
 				name: 'install',
-				options: [
-					...INSTALL_BASE_OPTIONS,
-					...(hasArgs ? INSTALL_PACKAGE_OPTIONS : INSTALL_OPTIONS),
-				],
+				options: [...INSTALL_BASE_OPTIONS, ...(hasArgs ? INSTALL_PACKAGE_OPTIONS : INSTALL_OPTIONS)]
 			};
 		},
 		args: {
@@ -252,14 +231,13 @@ If you want to disable this behavior, set the recursive-install setting to false
 			isOptional: true,
 			generators: npmSearchGenerator,
 			debounce: true,
-			isVariadic: true,
-		},
+			isVariadic: true
+		}
 	},
 	{
 		name: ['install-test', 'it'],
-		description:
-			'Runs pnpm install followed immediately by pnpm test. It takes exactly the same arguments as pnpm install',
-		options: [...INSTALL_BASE_OPTIONS, ...INSTALL_OPTIONS],
+		description: 'Runs pnpm install followed immediately by pnpm test. It takes exactly the same arguments as pnpm install',
+		options: [...INSTALL_BASE_OPTIONS, ...INSTALL_OPTIONS]
 	},
 	{
 		name: ['update', 'upgrade', 'up'],
@@ -270,47 +248,45 @@ When used without arguments, updates all dependencies. You can use patterns to u
 			isOptional: true,
 			filterStrategy: 'fuzzy',
 			generators: dependenciesGenerator,
-			isVariadic: true,
+			isVariadic: true
 		},
 		options: [
 			{
 				name: ['--recursive', '-r'],
-				description:
-					'Concurrently runs update in all subdirectories with a package.json (excluding node_modules)',
+				description: 'Concurrently runs update in all subdirectories with a package.json (excluding node_modules)'
 			},
 			{
 				name: ['--latest', '-L'],
 				description:
-					'Ignores the version range specified in package.json. Instead, the version specified by the latest tag will be used (potentially upgrading the packages across major versions)',
+					'Ignores the version range specified in package.json. Instead, the version specified by the latest tag will be used (potentially upgrading the packages across major versions)'
 			},
 			{
 				name: '--global',
-				description: 'Update global packages',
+				description: 'Update global packages'
 			},
 			{
 				name: ['-P', '--save-prod'],
-				description: `Only update packages in dependencies and optionalDependencies`,
+				description: `Only update packages in dependencies and optionalDependencies`
 			},
 			{
 				name: ['-D', '--save-dev'],
-				description: 'Only update packages in devDependencies',
+				description: 'Only update packages in devDependencies'
 			},
 			{
 				name: '--no-optional',
-				description: 'Don\'t update packages in optionalDependencies',
+				description: `Don't update packages in optionalDependencies`
 			},
 			{
 				name: ['--interactive', '-i'],
-				description:
-					'Show outdated dependencies and select which ones to update',
+				description: 'Show outdated dependencies and select which ones to update'
 			},
 			{
 				name: '--workspace',
 				description: `Tries to link all packages from the workspace. Versions are updated to match the versions of packages inside the workspace.
-If specific packages are updated, the command will fail if any of the updated dependencies are not found inside the workspace. For instance, the following command fails if express is not a workspace package: pnpm up -r --workspace express`,
+If specific packages are updated, the command will fail if any of the updated dependencies are not found inside the workspace. For instance, the following command fails if express is not a workspace package: pnpm up -r --workspace express`
 			},
-			FILTER_OPTION,
-		],
+			FILTER_OPTION
+		]
 	},
 	{
 		name: ['remove', 'rm', 'uninstall', 'un'],
@@ -319,32 +295,32 @@ If specific packages are updated, the command will fail if any of the updated de
 			name: 'Package',
 			filterStrategy: 'fuzzy',
 			generators: dependenciesGenerator,
-			isVariadic: true,
+			isVariadic: true
 		},
 		options: [
 			{
 				name: ['--recursive', '-r'],
 				description: `When used inside a workspace, removes a dependency (or dependencies) from every workspace package.
-When used not inside a workspace, removes a dependency (or dependencies) from every package found in subdirectories`,
+When used not inside a workspace, removes a dependency (or dependencies) from every package found in subdirectories`
 			},
 			{
 				name: '--global',
-				description: 'Remove a global package',
+				description: 'Remove a global package'
 			},
 			{
 				name: ['-P', '--save-prod'],
-				description: `Only remove the dependency from dependencies`,
+				description: `Only remove the dependency from dependencies`
 			},
 			{
 				name: ['-D', '--save-dev'],
-				description: 'Only remove the dependency from devDependencies',
+				description: 'Only remove the dependency from devDependencies'
 			},
 			{
 				name: ['--save-optional', '-O'],
-				description: 'Only remove the dependency from optionalDependencies',
+				description: 'Only remove the dependency from optionalDependencies'
 			},
-			FILTER_OPTION,
-		],
+			FILTER_OPTION
+		]
 	},
 	{
 		name: ['link', 'ln'],
@@ -354,21 +330,21 @@ When used not inside a workspace, removes a dependency (or dependencies) from ev
 				name: 'Package',
 				filterStrategy: 'fuzzy',
 				generators: dependenciesGenerator,
-				isVariadic: true,
+				isVariadic: true
 			},
-			{ template: 'filepaths' },
+			{ template: 'filepaths' }
 		],
 		options: [
 			{
 				name: ['--dir', '-C'],
-				description: `Changes the link location to <dir>`,
+				description: `Changes the link location to <dir>`
 			},
 			{
 				name: '--global',
 				description:
-					'Links the specified package (<pkg>) from global node_modules to the node_nodules of package from where this command was executed or specified via --dir option',
-			},
-		],
+					'Links the specified package (<pkg>) from global node_modules to the node_nodules of package from where this command was executed or specified via --dir option'
+			}
+		]
 	},
 	{
 		name: 'unlink',
@@ -380,22 +356,21 @@ This is similar to yarn unlink, except pnpm re-installs the dependency after rem
 				name: 'Package',
 				filterStrategy: 'fuzzy',
 				generators: dependenciesGenerator,
-				isVariadic: true,
+				isVariadic: true
 			},
-			{ template: 'filepaths' },
+			{ template: 'filepaths' }
 		],
 		options: [
 			{
 				name: ['--recursive', '-r'],
-				description: `Unlink in every package found in subdirectories or in every workspace package, when executed inside a workspace`,
+				description: `Unlink in every package found in subdirectories or in every workspace package, when executed inside a workspace`
 			},
-			FILTER_OPTION,
-		],
+			FILTER_OPTION
+		]
 	},
 	{
 		name: 'import',
-		description:
-			'Pnpm import generates a pnpm-lock.yaml from an npm package-lock.json (or npm-shrinkwrap.json) file',
+		description: 'Pnpm import generates a pnpm-lock.yaml from an npm package-lock.json (or npm-shrinkwrap.json) file'
 	},
 	{
 		name: ['rebuild', 'rb'],
@@ -405,17 +380,17 @@ This is similar to yarn unlink, except pnpm re-installs the dependency after rem
 				name: 'Package',
 				filterStrategy: 'fuzzy',
 				generators: dependenciesGenerator,
-				isVariadic: true,
+				isVariadic: true
 			},
-			{ template: 'filepaths' },
+			{ template: 'filepaths' }
 		],
 		options: [
 			{
 				name: ['--recursive', '-r'],
-				description: `This command runs the pnpm rebuild command in every package of the monorepo`,
+				description: `This command runs the pnpm rebuild command in every package of the monorepo`
 			},
-			FILTER_OPTION,
-		],
+			FILTER_OPTION
+		]
 	},
 	{
 		name: 'prune',
@@ -423,13 +398,13 @@ This is similar to yarn unlink, except pnpm re-installs the dependency after rem
 		options: [
 			{
 				name: '--prod',
-				description: `Remove the packages specified in devDependencies`,
+				description: `Remove the packages specified in devDependencies`
 			},
 			{
 				name: '--no-optional',
-				description: `Remove the packages specified in optionalDependencies`,
-			},
-		],
+				description: `Remove the packages specified in optionalDependencies`
+			}
+		]
 	},
 	{
 		name: 'fetch',
@@ -437,77 +412,77 @@ This is similar to yarn unlink, except pnpm re-installs the dependency after rem
 		options: [
 			{
 				name: '--prod',
-				description: `Development packages will not be fetched`,
+				description: `Development packages will not be fetched`
 			},
 			{
 				name: '--dev',
-				description: `Only development packages will be fetched`,
-			},
-		],
+				description: `Only development packages will be fetched`
+			}
+		]
 	},
 	{
 		name: 'patch',
 		description: `This command will cause a package to be extracted in a temporary directory intended to be editable at will`,
 		args: {
 			name: 'package',
-			generators: generatorInstalledPackages,
+			generators: generatorInstalledPackages
 		},
 		options: [
 			{
 				name: '--edit-dir',
-				description: `The package that needs to be patched will be extracted to this directory`,
-			},
-		],
+				description: `The package that needs to be patched will be extracted to this directory`
+			}
+		]
 	},
 	{
 		name: 'patch-commit',
 		args: {
-			name: 'dir',
+			name: 'dir'
 		},
-		description: `Generate a patch out of a directory`,
+		description: `Generate a patch out of a directory`
 	},
 	{
 		name: 'patch-remove',
 		args: {
 			name: 'package',
-			isVariadic: true,
+			isVariadic: true
 			// TODO: would be nice to have a generator of all patched packages
-		},
-	},
+		}
+	}
 ];
 
 const SUBCOMMANDS_RUN_SCRIPTS: Fig.Subcommand[] = [
 	{
 		name: ['run', 'run-script'],
-		description: 'Runs a script defined in the package\'s manifest file',
+		description: `Runs a script defined in the package's manifest file`,
 		args: {
 			name: 'Scripts',
 			filterStrategy: 'fuzzy',
 			generators: npmScriptsGenerator,
-			isVariadic: true,
+			isVariadic: true
 		},
 		options: [
 			{
 				name: ['-r', '--recursive'],
-				description: `This runs an arbitrary command from each package's 'scripts' object. If a package doesn't have the command, it is skipped. If none of the packages have the command, the command fails`,
+				description: `This runs an arbitrary command from each package's 'scripts' object. If a package doesn't have the command, it is skipped. If none of the packages have the command, the command fails`
 			},
 			{
 				name: '--if-present',
 				description:
-					'You can use the --if-present flag to avoid exiting with a non-zero exit code when the script is undefined. This lets you run potentially undefined scripts without breaking the execution chain',
+					'You can use the --if-present flag to avoid exiting with a non-zero exit code when the script is undefined. This lets you run potentially undefined scripts without breaking the execution chain'
 			},
 			{
 				name: '--parallel',
 				description:
-					'Completely disregard concurrency and topological sorting, running a given script immediately in all matching packages with prefixed streaming output. This is the preferred flag for long-running processes over many packages, for instance, a lengthy build process',
+					'Completely disregard concurrency and topological sorting, running a given script immediately in all matching packages with prefixed streaming output. This is the preferred flag for long-running processes over many packages, for instance, a lengthy build process'
 			},
 			{
 				name: '--stream',
 				description:
-					'Stream output from child processes immediately, prefixed with the originating package directory. This allows output from different packages to be interleaved',
+					'Stream output from child processes immediately, prefixed with the originating package directory. This allows output from different packages to be interleaved'
 			},
-			FILTER_OPTION,
-		],
+			FILTER_OPTION
+		]
 	},
 	{
 		name: 'exec',
@@ -517,32 +492,32 @@ node_modules/.bin is added to the PATH, so pnpm exec allows executing commands o
 			name: 'Scripts',
 			filterStrategy: 'fuzzy',
 			generators: dependenciesGenerator,
-			isVariadic: true,
+			isVariadic: true
 		},
 		options: [
 			{
 				name: ['-r', '--recursive'],
 				description: `Execute the shell command in every project of the workspace.
-The name of the current package is available through the environment variable PNPM_PACKAGE_NAME (supported from pnpm v2.22.0 onwards)`,
+The name of the current package is available through the environment variable PNPM_PACKAGE_NAME (supported from pnpm v2.22.0 onwards)`
 			},
 			{
 				name: '--parallel',
 				description:
-					'Completely disregard concurrency and topological sorting, running a given script immediately in all matching packages with prefixed streaming output. This is the preferred flag for long-running processes over many packages, for instance, a lengthy build process',
+					'Completely disregard concurrency and topological sorting, running a given script immediately in all matching packages with prefixed streaming output. This is the preferred flag for long-running processes over many packages, for instance, a lengthy build process'
 			},
-			FILTER_OPTION,
-		],
+			FILTER_OPTION
+		]
 	},
 	{
 		name: ['test', 't', 'tst'],
 		description: `Runs an arbitrary command specified in the package's test property of its scripts object.
-The intended usage of the property is to specify a command that runs unit or integration testing for your program`,
+The intended usage of the property is to specify a command that runs unit or integration testing for your program`
 	},
 	{
 		name: 'start',
 		description: `Runs an arbitrary command specified in the package's start property of its scripts object. If no start property is specified on the scripts object, it will attempt to run node server.js as a default, failing if neither are present.
-The intended usage of the property is to specify a command that starts your program`,
-	},
+The intended usage of the property is to specify a command that starts your program`
+	}
 ];
 
 const SUBCOMMANDS_REVIEW_DEPS: Fig.Subcommand[] = [
@@ -560,35 +535,34 @@ Details at: https://pnpm.io/cli/audit`,
 				args: {
 					name: 'Audit Level',
 					default: 'low',
-					suggestions: ['low', 'moderate', 'high', 'critical'],
-				},
+					suggestions: ['low', 'moderate', 'high', 'critical']
+				}
 			},
 			{
 				name: '--fix',
-				description:
-					'Add overrides to the package.json file in order to force non-vulnerable versions of the dependencies',
+				description: 'Add overrides to the package.json file in order to force non-vulnerable versions of the dependencies'
 			},
 			{
 				name: '--json',
-				description: `Output audit report in JSON format`,
+				description: `Output audit report in JSON format`
 			},
 			{
 				name: ['--dev', '-D'],
-				description: `Only audit dev dependencies`,
+				description: `Only audit dev dependencies`
 			},
 			{
 				name: ['--prod', '-P'],
-				description: `Only audit production dependencies`,
+				description: `Only audit production dependencies`
 			},
 			{
 				name: '--no-optional',
-				description: `Don't audit optionalDependencies`,
+				description: `Don't audit optionalDependencies`
 			},
 			{
 				name: '--ignore-registry-errors',
-				description: `If the registry responds with a non-200 status code, the process should exit with 0. So the process will fail only if the registry actually successfully responds with found vulnerabilities`,
-			},
-		],
+				description: `If the registry responds with a non-200 status code, the process should exit with 0. So the process will fail only if the registry actually successfully responds with found vulnerabilities`
+			}
+		]
 	},
 	{
 		name: ['list', 'ls'],
@@ -597,44 +571,44 @@ Positional arguments are name-pattern@version-range identifiers, which will limi
 		options: [
 			{
 				name: ['--recursive', '-r'],
-				description: `Perform command on every package in subdirectories or on every workspace package, when executed inside a workspace`,
+				description: `Perform command on every package in subdirectories or on every workspace package, when executed inside a workspace`
 			},
 			{
 				name: '--json',
-				description: `Log output in JSON format`,
+				description: `Log output in JSON format`
 			},
 			{
 				name: '--long',
-				description: `Show extended information`,
+				description: `Show extended information`
 			},
 			{
 				name: '--parseable',
-				description: `Outputs package directories in a parseable format instead of their tree view`,
+				description: `Outputs package directories in a parseable format instead of their tree view`
 			},
 			{
 				name: '--global',
-				description: `List packages in the global install directory instead of in the current project`,
+				description: `List packages in the global install directory instead of in the current project`
 			},
 			{
 				name: '--depth',
 				description: `Max display depth of the dependency tree.
 pnpm ls --depth 0 will list direct dependencies only. pnpm ls --depth -1 will list projects only. Useful inside a workspace when used with the -r option`,
-				args: { name: 'number' },
+				args: { name: 'number' }
 			},
 			{
 				name: ['--dev', '-D'],
-				description: `Only list dev dependencies`,
+				description: `Only list dev dependencies`
 			},
 			{
 				name: ['--prod', '-P'],
-				description: `Only list production dependencies`,
+				description: `Only list production dependencies`
 			},
 			{
 				name: '--no-optional',
-				description: `Don't list optionalDependencies`,
+				description: `Don't list optionalDependencies`
 			},
-			FILTER_OPTION,
-		],
+			FILTER_OPTION
+		]
 	},
 	{
 		name: 'outdated',
@@ -642,37 +616,37 @@ pnpm ls --depth 0 will list direct dependencies only. pnpm ls --depth -1 will li
 		options: [
 			{
 				name: ['--recursive', '-r'],
-				description: `Check for outdated dependencies in every package found in subdirectories, or in every workspace package when executed inside a workspace`,
+				description: `Check for outdated dependencies in every package found in subdirectories, or in every workspace package when executed inside a workspace`
 			},
 			{
 				name: '--long',
-				description: `Print details`,
+				description: `Print details`
 			},
 			{
 				name: '--global',
-				description: `List outdated global packages`,
+				description: `List outdated global packages`
 			},
 			{
 				name: '--no-table',
-				description: `Prints the outdated dependencies in a list format instead of the default table. Good for small consoles`,
+				description: `Prints the outdated dependencies in a list format instead of the default table. Good for small consoles`
 			},
 			{
 				name: '--compatible',
-				description: `Prints only versions that satisfy specifications in package.json`,
+				description: `Prints only versions that satisfy specifications in package.json`
 			},
 			{
 				name: ['--dev', '-D'],
-				description: `Only list dev dependencies`,
+				description: `Only list dev dependencies`
 			},
 			{
 				name: ['--prod', '-P'],
-				description: `Only list production dependencies`,
+				description: `Only list production dependencies`
 			},
 			{
 				name: '--no-optional',
-				description: `Doesn't check optionalDependencies`,
-			},
-		],
+				description: `Doesn't check optionalDependencies`
+			}
+		]
 	},
 	{
 		name: 'why',
@@ -681,40 +655,40 @@ pnpm ls --depth 0 will list direct dependencies only. pnpm ls --depth -1 will li
 			name: 'Scripts',
 			filterStrategy: 'fuzzy',
 			generators: dependenciesGenerator,
-			isVariadic: true,
+			isVariadic: true
 		},
 		options: [
 			{
 				name: ['--recursive', '-r'],
-				description: `Show the dependency tree for the specified package on every package in subdirectories or on every workspace package when executed inside a workspace`,
+				description: `Show the dependency tree for the specified package on every package in subdirectories or on every workspace package when executed inside a workspace`
 			},
 			{
 				name: '--json',
-				description: `Log output in JSON format`,
+				description: `Log output in JSON format`
 			},
 			{
 				name: '--long',
-				description: `Show verbose output`,
+				description: `Show verbose output`
 			},
 			{
 				name: '--parseable',
-				description: `Show parseable output instead of tree view`,
+				description: `Show parseable output instead of tree view`
 			},
 			{
 				name: '--global',
-				description: `List packages in the global install directory instead of in the current project`,
+				description: `List packages in the global install directory instead of in the current project`
 			},
 			{
 				name: ['--dev', '-D'],
-				description: `Only display the dependency tree for packages in devDependencies`,
+				description: `Only display the dependency tree for packages in devDependencies`
 			},
 			{
 				name: ['--prod', '-P'],
-				description: `Only display the dependency tree for packages in dependencies`,
+				description: `Only display the dependency tree for packages in dependencies`
 			},
-			FILTER_OPTION,
-		],
-	},
+			FILTER_OPTION
+		]
+	}
 ];
 
 const SUBCOMMANDS_MISC: Fig.Subcommand[] = [
@@ -726,46 +700,46 @@ You may override some fields before publish, using the publishConfig field in pa
 When running this command recursively (pnpm -r publish), pnpm will publish all the packages that have versions not yet published to the registry`,
 		args: {
 			name: 'Branch',
-			generators: searchBranches,
+			generators: searchBranches
 		},
 		options: [
 			{
 				name: '--tag',
 				description: `Publishes the package with the given tag. By default, pnpm publish updates the latest tag`,
 				args: {
-					name: '<tag>',
-				},
+					name: '<tag>'
+				}
 			},
 			{
 				name: '--dry-run',
-				description: `Does everything a publish would do except actually publishing to the registry`,
+				description: `Does everything a publish would do except actually publishing to the registry`
 			},
 			{
 				name: '--ignore-scripts',
-				description: `Ignores any publish related lifecycle scripts (prepublishOnly, postpublish, and the like)`,
+				description: `Ignores any publish related lifecycle scripts (prepublishOnly, postpublish, and the like)`
 			},
 			{
 				name: '--no-git-checks',
-				description: `Don't check if current branch is your publish branch, clean, and up-to-date`,
+				description: `Don't check if current branch is your publish branch, clean, and up-to-date`
 			},
 			{
 				name: '--access',
 				description: `Tells the registry whether the published package should be public or restricted`,
 				args: {
 					name: 'Type',
-					suggestions: ['public', 'private'],
-				},
+					suggestions: ['public', 'private']
+				}
 			},
 			{
 				name: '--force',
-				description: `Try to publish packages even if their current version is already found in the registry`,
+				description: `Try to publish packages even if their current version is already found in the registry`
 			},
 			{
 				name: '--report-summary',
-				description: `Save the list of published packages to pnpm-publish-summary.json. Useful when some other tooling is used to report the list of published packages`,
+				description: `Save the list of published packages to pnpm-publish-summary.json. Useful when some other tooling is used to report the list of published packages`
 			},
-			FILTER_OPTION,
-		],
+			FILTER_OPTION
+		]
 	},
 	{
 		name: ['recursive', 'm', 'multi', '-r'],
@@ -778,36 +752,36 @@ When this is set to deep, local packages can also be linked to subdependencies.
 Be advised that it is encouraged instead to use npmrc for this setting, to enforce the same behaviour in all environments. This option exists solely so you may override that if necessary`,
 				args: {
 					name: 'bool or `deep`',
-					suggestions: ['dee['],
-				},
+					suggestions: ['dee[']
+				}
 			},
 			{
 				name: '--workspace-concurrency',
 				description: `Set the maximum number of tasks to run simultaneously. For unlimited concurrency use Infinity`,
-				args: { name: '<number>' },
+				args: { name: '<number>' }
 			},
 			{
 				name: '--bail',
-				description: `Stops when a task throws an error`,
+				description: `Stops when a task throws an error`
 			},
 			{
 				name: '--no-bail',
-				description: `Don't stop when a task throws an error`,
+				description: `Don't stop when a task throws an error`
 			},
 			{
 				name: '--sort',
-				description: `Packages are sorted topologically (dependencies before dependents)`,
+				description: `Packages are sorted topologically (dependencies before dependents)`
 			},
 			{
 				name: '--no-sort',
-				description: `Disable packages sorting`,
+				description: `Disable packages sorting`
 			},
 			{
 				name: '--reverse',
-				description: `The order of packages is reversed`,
+				description: `The order of packages is reversed`
 			},
-			FILTER_OPTION,
-		],
+			FILTER_OPTION
+		]
 	},
 	{
 		name: 'server',
@@ -820,58 +794,58 @@ Be advised that it is encouraged instead to use npmrc for this setting, to enfor
 				options: [
 					{
 						name: '--background',
-						description: `Runs the server in the background, similar to daemonizing on UNIX systems`,
+						description: `Runs the server in the background, similar to daemonizing on UNIX systems`
 					},
 					{
 						name: '--network-concurrency',
 						description: `The maximum number of network requests to process simultaneously`,
-						args: { name: 'number' },
+						args: { name: 'number' }
 					},
 					{
 						name: '--protocol',
 						description: `The communication protocol used by the server. When this is set to auto, IPC is used on all systems except for Windows, which uses TCP`,
 						args: {
 							name: 'Type',
-							suggestions: ['auto', 'tcp', 'ipc'],
-						},
+							suggestions: ['auto', 'tcp', 'ipc']
+						}
 					},
 					{
 						name: '--port',
 						description: `The port number to use when TCP is used for communication. If a port is specified and the protocol is set to auto, regardless of system type, the protocol is automatically set to use TCP`,
-						args: { name: 'port number' },
+						args: { name: 'port number' }
 					},
 					{
 						name: '--store-dir',
 						description: `The directory to use for the content addressable store`,
-						args: { name: 'Path', template: 'filepaths' },
+						args: { name: 'Path', template: 'filepaths' }
 					},
 					{
 						name: '--lock',
-						description: `Set to make the package store immutable to external processes while the server is running or not`,
+						description: `Set to make the package store immutable to external processes while the server is running or not`
 					},
 					{
 						name: '--no-lock',
-						description: `Set to make the package store mutable to external processes while the server is running or not`,
+						description: `Set to make the package store mutable to external processes while the server is running or not`
 					},
 					{
 						name: '--ignore-stop-requests',
-						description: `Prevents you from stopping the server using pnpm server stop`,
+						description: `Prevents you from stopping the server using pnpm server stop`
 					},
 					{
 						name: '--ignore-upload-requests',
-						description: `Prevents creating a new side effect cache during install`,
-					},
-				],
+						description: `Prevents creating a new side effect cache during install`
+					}
+				]
 			},
 			{
 				name: 'stop',
-				description: 'Stops the store server',
+				description: 'Stops the store server'
 			},
 			{
 				name: 'status',
-				description: 'Prints information about the running server',
-			},
-		],
+				description: 'Prints information about the running server'
+			}
+		]
 	},
 	{
 		name: 'store',
@@ -880,12 +854,12 @@ Be advised that it is encouraged instead to use npmrc for this setting, to enfor
 			{
 				name: 'status',
 				description: `Checks for modified packages in the store.
-Returns exit code 0 if the content of the package is the same as it was at the time of unpacking`,
+Returns exit code 0 if the content of the package is the same as it was at the time of unpacking`
 			},
 			{
 				name: 'add',
 				description: `Functionally equivalent to pnpm add,
-except this adds new packages to the store directly without modifying any projects or files outside of the store`,
+except this adds new packages to the store directly without modifying any projects or files outside of the store`
 			},
 			{
 				name: 'prune',
@@ -893,53 +867,31 @@ except this adds new packages to the store directly without modifying any projec
 Pruning the store will save disk space, however may slow down future installations involving pruned packages.
 Ultimately, it is a safe operation, however not recommended if you have orphaned packages from a package you intend to reinstall.
 Please read the FAQ for more information on unreferenced packages and best practices.
-Please note that this is prohibited when a store server is running`,
+Please note that this is prohibited when a store server is running`
 			},
 			{
 				name: 'path',
-				description: `Returns the path to the active store directory`,
-			},
-		],
+				description: `Returns the path to the active store directory`
+			}
+		]
 	},
 	{
 		name: 'init',
-		description:
-			'Creates a basic package.json file in the current directory, if it doesn\'t exist already',
+		description: `Creates a basic package.json file in the current directory, if it doesn't exist already`
 	},
 	{
 		name: 'doctor',
-		description: 'Checks for known common issues with pnpm configuration',
-	},
+		description: 'Checks for known common issues with pnpm configuration'
+	}
 ];
 
-const subcommands = [
-	...SUBCOMMANDS_MANAGE_DEPENDENCIES,
-	...SUBCOMMANDS_REVIEW_DEPS,
-	...SUBCOMMANDS_RUN_SCRIPTS,
-	...SUBCOMMANDS_MISC,
-];
+const subcommands = [...SUBCOMMANDS_MANAGE_DEPENDENCIES, ...SUBCOMMANDS_REVIEW_DEPS, ...SUBCOMMANDS_RUN_SCRIPTS, ...SUBCOMMANDS_MISC];
 
-const recursiveSubcommandsNames = [
-	'add',
-	'exec',
-	'install',
-	'list',
-	'outdated',
-	'publish',
-	'rebuild',
-	'remove',
-	'run',
-	'test',
-	'unlink',
-	'update',
-	'why',
-];
+const recursiveSubcommandsNames = ['add', 'exec', 'install', 'list', 'outdated', 'publish', 'rebuild', 'remove', 'run', 'test', 'unlink', 'update', 'why'];
 
-const recursiveSubcommands = subcommands.filter((subcommand) => {
+const recursiveSubcommands = subcommands.filter(subcommand => {
 	if (Array.isArray(subcommand.name)) {
-		return subcommand.name.some((name) =>
-			recursiveSubcommandsNames.includes(name)
-		);
+		return subcommand.name.some(name => recursiveSubcommandsNames.includes(name));
 	}
 	return recursiveSubcommandsNames.includes(subcommand.name);
 });
@@ -953,30 +905,28 @@ const COMMON_OPTIONS: Fig.Option[] = [
 		name: ['-C', '--dir'],
 		args: {
 			name: 'path',
-			template: 'folders',
+			template: 'folders'
 		},
 		isPersistent: true,
-		description:
-			'Run as if pnpm was started in <path> instead of the current working directory',
+		description: 'Run as if pnpm was started in <path> instead of the current working directory'
 	},
 	{
 		name: ['-w', '--workspace-root'],
 		args: {
-			name: 'workspace',
+			name: 'workspace'
 		},
 		isPersistent: true,
-		description:
-			'Run as if pnpm was started in the root of the <workspace> instead of the current working directory',
+		description: 'Run as if pnpm was started in the root of the <workspace> instead of the current working directory'
 	},
 	{
 		name: ['-h', '--help'],
 		isPersistent: true,
-		description: 'Output usage information',
+		description: 'Output usage information'
 	},
 	{
 		name: ['-v', '--version'],
-		description: 'Show pnpm\'s version',
-	},
+		description: `Show pnpm's version`
+	}
 ];
 
 // SPEC
@@ -987,7 +937,7 @@ const completionSpec: Fig.Spec = {
 		name: 'Scripts',
 		filterStrategy: 'fuzzy',
 		generators: npmScriptsGenerator,
-		isVariadic: true,
+		isVariadic: true
 	},
 	filterStrategy: 'fuzzy',
 	generateSpec: async (tokens, executeShellCommand) => {
@@ -1003,29 +953,29 @@ const completionSpec: Fig.Spec = {
 			(
 				await executeShellCommand({
 					command: script[0],
-					args: script.slice(1),
+					args: script.slice(1)
 				})
 			).stdout,
 			tokens
 		)
-			?.filter((e) => e !== null)
+			?.filter(e => e !== null)
 			.map(({ name }) => name as string);
 
 		const subcommands = packages
-			?.filter((name) => nodeClis.has(name))
-			.map((name) => ({
+			?.filter(name => nodeClis.has(name))
+			.map(name => ({
 				name,
 				loadSpec: name,
-				icon: 'fig://icon?type=package',
+				icon: 'fig://icon?type=package'
 			}));
 
 		return {
 			name: 'pnpm',
-			subcommands,
+			subcommands
 		};
 	},
 	subcommands,
-	options: COMMON_OPTIONS,
+	options: COMMON_OPTIONS
 };
 
 export default completionSpec;

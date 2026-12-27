@@ -41,12 +41,12 @@ export interface IInlineCompletionsService {
 
 	/**
 	 * Check if inline completions are currently snoozed.
-	*/
+	 */
 	isSnoozing(): boolean;
 
 	/**
 	 * Cancel the current snooze.
-	*/
+	 */
 	cancelSnooze(): void;
 
 	/**
@@ -55,7 +55,11 @@ export interface IInlineCompletionsService {
 	reportNewCompletion(requestUuid: string): void;
 }
 
-const InlineCompletionsSnoozing = new RawContextKey<boolean>('inlineCompletions.snoozed', false, localize('inlineCompletions.snoozed', "Whether inline completions are currently snoozed"));
+const InlineCompletionsSnoozing = new RawContextKey<boolean>(
+	'inlineCompletions.snoozed',
+	false,
+	localize('inlineCompletions.snoozed', 'Whether inline completions are currently snoozed')
+);
 
 export class InlineCompletionsService extends Disposable implements IInlineCompletionsService {
 	declare readonly _serviceBrand: undefined;
@@ -77,7 +81,7 @@ export class InlineCompletionsService extends Disposable implements IInlineCompl
 
 	constructor(
 		@IContextKeyService private _contextKeyService: IContextKeyService,
-		@ITelemetryService private _telemetryService: ITelemetryService,
+		@ITelemetryService private _telemetryService: ITelemetryService
 	) {
 		super();
 
@@ -109,16 +113,13 @@ export class InlineCompletionsService extends Disposable implements IInlineCompl
 			this._onDidChangeIsSnoozing.fire(true);
 		}
 
-		this._timer.cancelAndSet(
-			() => {
-				if (!this.isSnoozing()) {
-					this._onDidChangeIsSnoozing.fire(false);
-				} else {
-					throw new BugIndicatingError('Snooze timer did not fire as expected');
-				}
-			},
-			this.snoozeTimeLeft + 1,
-		);
+		this._timer.cancelAndSet(() => {
+			if (!this.isSnoozing()) {
+				this._onDidChangeIsSnoozing.fire(false);
+			} else {
+				throw new BugIndicatingError('Snooze timer did not fire as expected');
+			}
+		}, this.snoozeTimeLeft + 1);
 
 		this._reportSnooze(durationMs - timeLeft, durationMs);
 	}
@@ -154,7 +155,11 @@ export class InlineCompletionsService extends Disposable implements IInlineCompl
 			owner: 'benibenj';
 			comment: 'Snooze duration for inline completions';
 			deltaSeconds: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The duration by which the snooze has changed, in seconds.' };
-			totalSeconds: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The total duration for which inline completions are snoozed, in seconds.' };
+			totalSeconds: {
+				classification: 'SystemMetaData';
+				purpose: 'FeatureInsight';
+				comment: 'The total duration for which inline completions are snoozed, in seconds.';
+			};
 			lastCompletionId: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The ID of the last completion.' };
 			recentCompletionIds: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The IDs of the recent completions.' };
 		};
@@ -168,7 +173,7 @@ export class InlineCompletionsService extends Disposable implements IInlineCompl
 			deltaSeconds,
 			totalSeconds,
 			lastCompletionId: this._lastCompletionId,
-			recentCompletionIds: this._recentCompletionIds,
+			recentCompletionIds: this._recentCompletionIds
 		});
 	}
 }
@@ -184,9 +189,9 @@ export class SnoozeInlineCompletion extends Action2 {
 	constructor() {
 		super({
 			id: SnoozeInlineCompletion.ID,
-			title: localize2('action.inlineSuggest.snooze', "Snooze Inline Suggestions"),
+			title: localize2('action.inlineSuggest.snooze', 'Snooze Inline Suggestions'),
 			precondition: ContextKeyExpr.true(),
-			f1: true,
+			f1: true
 		});
 	}
 
@@ -213,22 +218,22 @@ export class SnoozeInlineCompletion extends Action2 {
 		const lastSelectedDuration = storageService.getNumber(LAST_SNOOZE_DURATION_KEY, StorageScope.PROFILE, 300_000);
 
 		const predefinedItems: (IQuickPickItem & { value: number })[] = [
-			{ label: localize('snooze.1minute', "1 minute"), id: '1', value: 60_000 },
-			{ label: localize('snooze.5minutes', "5 minutes"), id: '5', value: 300_000 },
-			{ label: localize('snooze.10minutes', "10 minutes"), id: '10', value: 600_000 },
-			{ label: localize('snooze.15minutes', "15 minutes"), id: '15', value: 900_000 },
-			{ label: localize('snooze.30minutes', "30 minutes"), id: '30', value: 1_800_000 },
-			{ label: localize('snooze.60minutes', "60 minutes"), id: '60', value: 3_600_000 },
+			{ label: localize('snooze.1minute', '1 minute'), id: '1', value: 60_000 },
+			{ label: localize('snooze.5minutes', '5 minutes'), id: '5', value: 300_000 },
+			{ label: localize('snooze.10minutes', '10 minutes'), id: '10', value: 600_000 },
+			{ label: localize('snooze.15minutes', '15 minutes'), id: '15', value: 900_000 },
+			{ label: localize('snooze.30minutes', '30 minutes'), id: '30', value: 1_800_000 },
+			{ label: localize('snooze.60minutes', '60 minutes'), id: '60', value: 3_600_000 }
 		];
 
 		let items = predefinedItems;
 		if (lastSelectedDuration > 0 && !predefinedItems.some(item => item.value === lastSelectedDuration)) {
 			const minutes = lastSelectedDuration / 60_000;
 			const customItem: IQuickPickItem & { value: number } = {
-				label: localize('snooze.lastCustom', "{0} minutes (Last used)", minutes),
+				label: localize('snooze.lastCustom', '{0} minutes (Last used)', minutes),
 				id: 'last-custom',
 				value: lastSelectedDuration,
-				description: localize('snooze.lastUsed', "Last used custom duration"),
+				description: localize('snooze.lastUsed', 'Last used custom duration')
 			};
 			const index = predefinedItems.findIndex(item => item.value > lastSelectedDuration);
 			if (index === -1) {
@@ -238,11 +243,11 @@ export class SnoozeInlineCompletion extends Action2 {
 			}
 		}
 
-		items.push({ label: localize('snooze.custom', "Custom..."), id: 'custom', value: -1 });
+		items.push({ label: localize('snooze.custom', 'Custom...'), id: 'custom', value: -1 });
 
 		const picked = await quickInputService.pick(items, {
-			placeHolder: localize('snooze.placeholder', "Select snooze duration for Inline Suggestions"),
-			activeItem: items.find(item => item.value === lastSelectedDuration),
+			placeHolder: localize('snooze.placeholder', 'Select snooze duration for Inline Suggestions'),
+			activeItem: items.find(item => item.value === lastSelectedDuration)
 		});
 
 		if (picked) {
@@ -258,12 +263,12 @@ export class SnoozeInlineCompletion extends Action2 {
 
 	private async getCustomDurationFromUser(quickInputService: IQuickInputService, storageService: IStorageService): Promise<number | undefined> {
 		const customMinutes = await quickInputService.input({
-			placeHolder: localize('snooze.customPlaceholder', "Duration in minutes (e.g. 90)"),
-			prompt: localize('snooze.customPrompt', "Enter snooze duration in minutes"),
-			validateInput: async (value) => {
+			placeHolder: localize('snooze.customPlaceholder', 'Duration in minutes (e.g. 90)'),
+			prompt: localize('snooze.customPrompt', 'Enter snooze duration in minutes'),
+			validateInput: async value => {
 				const n = Number(value);
 				if (isNaN(n) || n <= 0 || !Number.isFinite(n)) {
-					return localize('snooze.invalidInput', "Please enter a positive number");
+					return localize('snooze.invalidInput', 'Please enter a positive number');
 				}
 				return undefined;
 			}
@@ -284,9 +289,9 @@ export class CancelSnoozeInlineCompletion extends Action2 {
 	constructor() {
 		super({
 			id: CancelSnoozeInlineCompletion.ID,
-			title: localize2('action.inlineSuggest.cancelSnooze', "Cancel Snooze Inline Suggestions"),
+			title: localize2('action.inlineSuggest.cancelSnooze', 'Cancel Snooze Inline Suggestions'),
 			precondition: InlineCompletionsSnoozing,
-			f1: true,
+			f1: true
 		});
 	}
 

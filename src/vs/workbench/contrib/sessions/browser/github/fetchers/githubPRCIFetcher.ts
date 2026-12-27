@@ -12,7 +12,10 @@ import { GitHubCheckConclusion, GitHubCheckStatus, IGitHubCICheck } from '../../
 import { GitHubApiClient } from '../../../../../services/github/browser/githubApiClient.js';
 
 export class GitHubPRCIFetcher {
-	constructor(readonly client: GitHubApiClient, private readonly _logService: ILogService) { }
+	constructor(
+		readonly client: GitHubApiClient,
+		private readonly _logService: ILogService
+	) {}
 
 	getCheckRuns(owner: string, repo: string, ref: string, token?: CancellationToken, options?: ApiRequestOptions): Promise<readonly IGitHubCICheck[]> {
 		return this.client.withClient(async (client, cancellationToken) => {
@@ -20,15 +23,17 @@ export class GitHubPRCIFetcher {
 				...options,
 				caller: options?.caller ?? 'githubPRCIFetcher',
 				query: { page: 1, per_page: 100 },
-				maxPages: 100,
+				maxPages: 100
 			});
 			return checks.check_runs.map(mapCheckRun);
 		}, token);
 	}
 
 	rerunFailedJobs(owner: string, repo: string, runId: number, token?: CancellationToken): Promise<void> {
-		return this.client.withClient((client, cancellationToken) =>
-			client.actions.rerunFailedJobs({ owner, repo }, runId, cancellationToken, { caller: 'githubPRCIFetcher' }), token);
+		return this.client.withClient(
+			(client, cancellationToken) => client.actions.rerunFailedJobs({ owner, repo }, runId, cancellationToken, { caller: 'githubPRCIFetcher' }),
+			token
+		);
 	}
 
 	getCheckRunAnnotations(owner: string, repo: string, checkRunId: number, token?: CancellationToken): Promise<string> {
@@ -56,12 +61,17 @@ export class GitHubPRCIFetcher {
 				const annotations = await client.checks.listAnnotations(repository, checkRunId, cancellationToken, {
 					caller: 'githubPRCIFetcher',
 					query: { page: 1, per_page: 100 },
-					maxPages: 100,
+					maxPages: 100
 				});
 				if (annotations.length > 0) {
-					sections.push(annotations.map(a =>
-						`[${a.annotation_level}] ${a.path}:${a.start_line}${a.end_line !== a.start_line ? `-${a.end_line}` : ''} ${a.title ? `(${a.title}) ` : ''}${a.message}`
-					).join('\n'));
+					sections.push(
+						annotations
+							.map(
+								a =>
+									`[${a.annotation_level}] ${a.path}:${a.start_line}${a.end_line !== a.start_line ? `-${a.end_line}` : ''} ${a.title ? `(${a.title}) ` : ''}${a.message}`
+							)
+							.join('\n')
+					);
 				}
 			} catch (error) {
 				if (cancellationToken.isCancellationRequested || isCancellationError(error)) {
@@ -76,34 +86,48 @@ export class GitHubPRCIFetcher {
 
 function mapCheckRun(data: CheckRun): IGitHubCICheck {
 	return {
-		id: data.id, name: data.name,
+		id: data.id,
+		name: data.name,
 		status: mapCheckStatus(data.status),
 		conclusion: data.conclusion ? mapCheckConclusion(data.conclusion) : undefined,
 		startedAt: data.started_at ?? undefined,
 		completedAt: data.completed_at ?? undefined,
-		detailsUrl: data.details_url ?? undefined,
+		detailsUrl: data.details_url ?? undefined
 	};
 }
 
 function mapCheckStatus(status: string): GitHubCheckStatus {
 	switch (status) {
-		case 'queued': return GitHubCheckStatus.Queued;
-		case 'in_progress': return GitHubCheckStatus.InProgress;
-		case 'completed': return GitHubCheckStatus.Completed;
-		default: return GitHubCheckStatus.Queued;
+		case 'queued':
+			return GitHubCheckStatus.Queued;
+		case 'in_progress':
+			return GitHubCheckStatus.InProgress;
+		case 'completed':
+			return GitHubCheckStatus.Completed;
+		default:
+			return GitHubCheckStatus.Queued;
 	}
 }
 
 function mapCheckConclusion(conclusion: string): GitHubCheckConclusion {
 	switch (conclusion) {
-		case 'success': return GitHubCheckConclusion.Success;
-		case 'failure': return GitHubCheckConclusion.Failure;
-		case 'neutral': return GitHubCheckConclusion.Neutral;
-		case 'cancelled': return GitHubCheckConclusion.Cancelled;
-		case 'skipped': return GitHubCheckConclusion.Skipped;
-		case 'timed_out': return GitHubCheckConclusion.TimedOut;
-		case 'action_required': return GitHubCheckConclusion.ActionRequired;
-		case 'stale': return GitHubCheckConclusion.Stale;
-		default: return GitHubCheckConclusion.Neutral;
+		case 'success':
+			return GitHubCheckConclusion.Success;
+		case 'failure':
+			return GitHubCheckConclusion.Failure;
+		case 'neutral':
+			return GitHubCheckConclusion.Neutral;
+		case 'cancelled':
+			return GitHubCheckConclusion.Cancelled;
+		case 'skipped':
+			return GitHubCheckConclusion.Skipped;
+		case 'timed_out':
+			return GitHubCheckConclusion.TimedOut;
+		case 'action_required':
+			return GitHubCheckConclusion.ActionRequired;
+		case 'stale':
+			return GitHubCheckConclusion.Stale;
+		default:
+			return GitHubCheckConclusion.Neutral;
 	}
 }

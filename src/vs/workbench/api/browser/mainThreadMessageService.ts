@@ -16,17 +16,17 @@ import { MANAGE_EXTENSION_COMMAND_ID } from '../../../platform/extensions/common
 import { IExtensionService } from '../../services/extensions/common/extensions.js';
 import { IDisposable } from '../../../base/common/lifecycle.js';
 import { legacyExtensionLinkParsing } from '../../../platform/notification/common/notificationLegacy.js';
-import { extensionNotificationTelemetry, NotificationActionTelemetryId, withNotificationActionTelemetry } from '../../../platform/notification/common/notificationTelemetry.js';
+import {
+	extensionNotificationTelemetry,
+	NotificationActionTelemetryId,
+	withNotificationActionTelemetry
+} from '../../../platform/notification/common/notificationTelemetry.js';
 
 @extHostNamedCustomer(MainContext.MainThreadMessageService)
 export class MainThreadMessageService implements MainThreadMessageServiceShape {
-
 	private extensionsListener: IDisposable;
 
-	private static readonly URGENT_NOTIFICATION_SOURCES = [
-		'vscode.github-authentication',
-		'vscode.microsoft-authentication'
-	];
+	private static readonly URGENT_NOTIFICATION_SOURCES = ['vscode.github-authentication', 'vscode.microsoft-authentication'];
 
 	constructor(
 		extHostContext: IExtHostContext,
@@ -46,7 +46,12 @@ export class MainThreadMessageService implements MainThreadMessageServiceShape {
 		this.extensionsListener.dispose();
 	}
 
-	$showMessage(severity: Severity, message: string, options: MainThreadMessageOptions, commands: { title: string; isCloseAffordance: boolean; handle: number }[]): Promise<number | undefined> {
+	$showMessage(
+		severity: Severity,
+		message: string,
+		options: MainThreadMessageOptions,
+		commands: { title: string; isCloseAffordance: boolean; handle: number }[]
+	): Promise<number | undefined> {
 		if (options.modal) {
 			return this._showModalMessage(severity, message, options.detail, commands, options.useCustom);
 		} else {
@@ -54,19 +59,27 @@ export class MainThreadMessageService implements MainThreadMessageServiceShape {
 		}
 	}
 
-	private _showMessage(severity: Severity, message: string, commands: { title: string; isCloseAffordance: boolean; handle: number }[], options: MainThreadMessageOptions): Promise<number | undefined> {
-
+	private _showMessage(
+		severity: Severity,
+		message: string,
+		commands: { title: string; isCloseAffordance: boolean; handle: number }[],
+		options: MainThreadMessageOptions
+	): Promise<number | undefined> {
 		return new Promise<number | undefined>(resolve => {
-
-			const primaryActions: IAction[] = commands.map(command => withNotificationActionTelemetry(toAction({
-				id: `_extension_message_handle_${command.handle}`,
-				label: command.title,
-				enabled: true,
-				run: () => {
-					resolve(command.handle);
-					return Promise.resolve();
-				}
-			}), { extensionButtonIndex: command.handle }));
+			const primaryActions: IAction[] = commands.map(command =>
+				withNotificationActionTelemetry(
+					toAction({
+						id: `_extension_message_handle_${command.handle}`,
+						label: command.title,
+						enabled: true,
+						run: () => {
+							resolve(command.handle);
+							return Promise.resolve();
+						}
+					}),
+					{ extensionButtonIndex: command.handle }
+				)
+			);
 
 			let source: string | INotificationSource | undefined;
 			let sourceIsUrgent = false;
@@ -79,18 +92,23 @@ export class MainThreadMessageService implements MainThreadMessageServiceShape {
 			}
 
 			if (!source) {
-				source = nls.localize('defaultSource', "Extension");
+				source = nls.localize('defaultSource', 'Extension');
 			}
 
 			const secondaryActions: IAction[] = [];
 			if (options.source) {
-				secondaryActions.push(withNotificationActionTelemetry(toAction({
-					id: options.source.identifier.value,
-					label: nls.localize('manageExtension', "Manage Extension"),
-					run: () => {
-						return this._commandService.executeCommand(MANAGE_EXTENSION_COMMAND_ID, options.source!.identifier.value);
-					}
-				}), NotificationActionTelemetryId.ManageExtension));
+				secondaryActions.push(
+					withNotificationActionTelemetry(
+						toAction({
+							id: options.source.identifier.value,
+							label: nls.localize('manageExtension', 'Manage Extension'),
+							run: () => {
+								return this._commandService.executeCommand(MANAGE_EXTENSION_COMMAND_ID, options.source!.identifier.value);
+							}
+						}),
+						NotificationActionTelemetryId.ManageExtension
+					)
+				);
 			}
 
 			const messageHandle = this._notificationService.notify({
@@ -112,7 +130,13 @@ export class MainThreadMessageService implements MainThreadMessageServiceShape {
 		});
 	}
 
-	private async _showModalMessage(severity: Severity, message: string, detail: string | undefined, commands: { title: string; isCloseAffordance: boolean; handle: number }[], useCustom?: boolean): Promise<number | undefined> {
+	private async _showModalMessage(
+		severity: Severity,
+		message: string,
+		detail: string | undefined,
+		commands: { title: string; isCloseAffordance: boolean; handle: number }[],
+		useCustom?: boolean
+	): Promise<number | undefined> {
 		const buttons: IPromptButton<number>[] = [];
 		let cancelButton: IPromptButton<number | undefined> | undefined = undefined;
 
@@ -132,12 +156,12 @@ export class MainThreadMessageService implements MainThreadMessageServiceShape {
 		if (!cancelButton) {
 			if (buttons.length > 0) {
 				cancelButton = {
-					label: nls.localize('cancel', "Cancel"),
+					label: nls.localize('cancel', 'Cancel'),
 					run: () => undefined
 				};
 			} else {
 				cancelButton = {
-					label: nls.localize({ key: 'ok', comment: ['&& denotes a mnemonic'] }, "&&OK"),
+					label: nls.localize({ key: 'ok', comment: ['&& denotes a mnemonic'] }, '&&OK'),
 					run: () => undefined
 				};
 			}

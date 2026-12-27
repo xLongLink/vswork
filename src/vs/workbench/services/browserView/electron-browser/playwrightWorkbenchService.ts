@@ -11,17 +11,13 @@ import { ILogService } from '../../../../platform/log/common/log.js';
 import { IWorkbenchEnvironmentService } from '../../environment/common/environmentService.js';
 
 class PlaywrightChannelClient {
-	constructor(
-		channel: IChannel,
-		@ILogService logService: ILogService,
-		@IWorkbenchEnvironmentService environmentService: IWorkbenchEnvironmentService,
-	) {
+	constructor(channel: IChannel, @ILogService logService: ILogService, @IWorkbenchEnvironmentService environmentService: IWorkbenchEnvironmentService) {
 		// Initialize the per-window shared-process service before forwarding calls.
 		const options: IPlaywrightServiceInitializeOptions = {
 			windowId: mainWindow.vscodeWindowId,
-			useSessionStorageAffinity: environmentService.isSessionsWindow,
+			useSessionStorageAffinity: environmentService.isSessionsWindow
 		};
-		void channel.call('__initialize', options).catch((e) => {
+		void channel.call('__initialize', options).catch(e => {
 			logService.error(`Failed to initialize Playwright service`, e);
 		});
 		return ProxyChannel.toService<IPlaywrightService>(channel);

@@ -22,8 +22,5 @@ export function getElementAttachmentCorrelationId(attachment: { readonly _meta?:
 }
 
 function isElementAttachmentMetadata(value: unknown): value is IAgentHostElementAttachmentMetadata {
-	return typeof value === 'object'
-		&& value !== null
-		&& 'correlationId' in value
-		&& typeof value.correlationId === 'string';
+	return typeof value === 'object' && value !== null && 'correlationId' in value && typeof value.correlationId === 'string';
 }

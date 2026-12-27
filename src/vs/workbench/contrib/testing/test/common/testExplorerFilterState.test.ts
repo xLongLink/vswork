@@ -26,12 +26,15 @@ suite('TestExplorerFilterState', () => {
 		[TestFilterTerm.Failed]: false,
 		[TestFilterTerm.Executed]: false,
 		[TestFilterTerm.CurrentDoc]: false,
-		[TestFilterTerm.Hidden]: false,
+		[TestFilterTerm.Hidden]: false
 	};
 
 	test('filters simple globs', () => {
 		t.setText('hello, !world');
-		assert.deepStrictEqual(t.globList, [{ text: 'hello', include: true }, { text: 'world', include: false }]);
+		assert.deepStrictEqual(t.globList, [
+			{ text: 'hello', include: true },
+			{ text: 'world', include: false }
+		]);
 		assert.deepStrictEqual(t.includeTags, new Set());
 		assert.deepStrictEqual(t.excludeTags, new Set());
 		assertFilteringFor(termFiltersOff);
@@ -44,7 +47,7 @@ suite('TestExplorerFilterState', () => {
 		assert.deepStrictEqual(t.excludeTags, new Set());
 		assertFilteringFor({
 			...termFiltersOff,
-			[TestFilterTerm.CurrentDoc]: true,
+			[TestFilterTerm.CurrentDoc]: true
 		});
 	});
 
@@ -58,12 +61,15 @@ suite('TestExplorerFilterState', () => {
 
 	test('filters to mixed terms and tags', () => {
 		t.setText('@hello:world foo, !bar @doc !@foo:bar');
-		assert.deepStrictEqual(t.globList, [{ text: 'foo', include: true }, { text: 'bar', include: false }]);
+		assert.deepStrictEqual(t.globList, [
+			{ text: 'foo', include: true },
+			{ text: 'bar', include: false }
+		]);
 		assert.deepStrictEqual(t.includeTags, new Set(['hello\0world']));
 		assert.deepStrictEqual(t.excludeTags, new Set(['foo\0bar']));
 		assertFilteringFor({
 			...termFiltersOff,
-			[TestFilterTerm.CurrentDoc]: true,
+			[TestFilterTerm.CurrentDoc]: true
 		});
 	});
 
@@ -96,7 +102,7 @@ suite('TestExplorerFilterState', () => {
 		assert.deepStrictEqual(t.excludeTags, new Set());
 		assertFilteringFor({
 			...termFiltersOff,
-			[TestFilterTerm.CurrentDoc]: true,
+			[TestFilterTerm.CurrentDoc]: true
 		});
 	});
 

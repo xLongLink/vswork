@@ -10,14 +10,11 @@ import { AbstractText } from '../../../../editor/common/core/text/abstractText.j
 /**
  * The ARC (accepted and retained characters) counts how many characters inserted by the initial suggestion (trackedEdit)
  * stay unmodified after a certain amount of time after acceptance.
-*/
+ */
 export class ArcTracker {
 	private readonly _tracker: EditArcTracker;
 
-	constructor(
-		valueBeforeTrackedEdit: AbstractText,
-		trackedEdit: BaseStringEdit,
-	) {
+	constructor(valueBeforeTrackedEdit: AbstractText, trackedEdit: BaseStringEdit) {
 		this._tracker = new EditArcTracker(valueBeforeTrackedEdit.getValue(), toArcTextEdit(trackedEdit));
 	}
 
@@ -27,7 +24,7 @@ export class ArcTracker {
 
 	/**
 	 * edit must apply to _updatedTrackedEdit.apply(_valueBeforeTrackedEdit)
-	*/
+	 */
 	handleEdits(edit: BaseStringEdit): void {
 		this._tracker.handleEdits(toArcTextEdit(edit));
 	}
@@ -50,7 +47,7 @@ function toArcTextEdit(edit: BaseStringEdit): IArcTextEdit {
 		replacements: edit.replacements.map(replacement => ({
 			start: replacement.replaceRange.start,
 			endExclusive: replacement.replaceRange.endExclusive,
-			text: replacement.newText,
+			text: replacement.newText
 		}))
 	};
 }

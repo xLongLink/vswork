@@ -127,7 +127,7 @@ suite('WebContentCache', () => {
 			cache.add(uri, undefined, extractResult);
 
 			// Move time forward past the 24-hour success cache duration
-			currentTime += (1000 * 60 * 60 * 24) + 1; // 24 hours + 1ms
+			currentTime += 1000 * 60 * 60 * 24 + 1; // 24 hours + 1ms
 
 			const cached = cache.tryGet(uri, undefined);
 			assert.strictEqual(cached, undefined);
@@ -148,7 +148,7 @@ suite('WebContentCache', () => {
 			cache.add(uri, undefined, extractResult);
 
 			// Move time forward past the 5-minute error cache duration
-			currentTime += (1000 * 60 * 5) + 1; // 5 minutes + 1ms
+			currentTime += 1000 * 60 * 5 + 1; // 5 minutes + 1ms
 
 			const cached = cache.tryGet(uri, undefined);
 			assert.strictEqual(cached, undefined);
@@ -169,7 +169,7 @@ suite('WebContentCache', () => {
 			cache.add(uri, undefined, extractResult);
 
 			// Move time forward but stay within the 24-hour success cache duration
-			currentTime += (1000 * 60 * 60 * 23); // 23 hours
+			currentTime += 1000 * 60 * 60 * 23; // 23 hours
 
 			const cached = cache.tryGet(uri, undefined);
 			assert.deepStrictEqual(cached, extractResult);
@@ -190,7 +190,7 @@ suite('WebContentCache', () => {
 			cache.add(uri, undefined, extractResult);
 
 			// Move time forward but stay within the 5-minute error cache duration
-			currentTime += (1000 * 60 * 4); // 4 minutes
+			currentTime += 1000 * 60 * 4; // 4 minutes
 
 			const cached = cache.tryGet(uri, undefined);
 			assert.deepStrictEqual(cached, extractResult);
@@ -211,7 +211,7 @@ suite('WebContentCache', () => {
 			cache.add(uri, undefined, extractResult);
 
 			// Move time forward past error duration but within success duration
-			currentTime += (1000 * 60 * 60); // 1 hour (past 5 min error, within 24 hour success)
+			currentTime += 1000 * 60 * 60; // 1 hour (past 5 min error, within 24 hour success)
 
 			const cached = cache.tryGet(uri, undefined);
 			assert.deepStrictEqual(cached, extractResult);

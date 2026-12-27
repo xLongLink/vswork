@@ -28,11 +28,10 @@ const _mcpExtensionPoint = extensionsRegistry.ExtensionsRegistry.registerExtensi
 
 const enum PersistWhen {
 	CollectionExists,
-	Always,
+	Always
 }
 
 export class ExtensionMcpDiscovery extends Disposable implements IMcpDiscovery {
-
 	readonly fromGallery = false;
 
 	private readonly _extensionCollectionIdsToPersist = new Map<string, PersistWhen>();
@@ -43,69 +42,72 @@ export class ExtensionMcpDiscovery extends Disposable implements IMcpDiscovery {
 		@IMcpRegistry private readonly _mcpRegistry: IMcpRegistry,
 		@IStorageService storageService: IStorageService,
 		@IExtensionService private readonly _extensionService: IExtensionService,
-		@IContextKeyService private readonly _contextKeyService: IContextKeyService,
+		@IContextKeyService private readonly _contextKeyService: IContextKeyService
 	) {
 		super();
 		this.cachedServers = storageService.getObject(cacheKey, StorageScope.WORKSPACE, {});
 
-		this._register(storageService.onWillSaveState(() => {
-			let updated = false;
-			for (const [collectionId, behavior] of this._extensionCollectionIdsToPersist.entries()) {
-				const collection = this._mcpRegistry.collections.get().find(c => c.id === collectionId);
-				let defs = collection?.serverDefinitions.get();
-				if (!collection || collection.lazy) {
-					if (behavior === PersistWhen.Always) {
-						defs = [];
-					} else {
-						continue;
+		this._register(
+			storageService.onWillSaveState(() => {
+				let updated = false;
+				for (const [collectionId, behavior] of this._extensionCollectionIdsToPersist.entries()) {
+					const collection = this._mcpRegistry.collections.get().find(c => c.id === collectionId);
+					let defs = collection?.serverDefinitions.get();
+					if (!collection || collection.lazy) {
+						if (behavior === PersistWhen.Always) {
+							defs = [];
+						} else {
+							continue;
+						}
+					}
+
+					if (defs) {
+						updated = true;
+						this.cachedServers[collectionId] = { servers: defs.map(McpServerDefinition.toSerialized) };
 					}
 				}
 
-				if (defs) {
-					updated = true;
-					this.cachedServers[collectionId] = { servers: defs.map(McpServerDefinition.toSerialized) };
+				if (updated) {
+					storageService.store(cacheKey, this.cachedServers, StorageScope.WORKSPACE, StorageTarget.MACHINE);
 				}
-			}
-
-			if (updated) {
-				storageService.store(cacheKey, this.cachedServers, StorageScope.WORKSPACE, StorageTarget.MACHINE);
-			}
-		}));
+			})
+		);
 	}
 
 	public start(): void {
 		const extensionCollections = this._register(new DisposableMap<string>());
-		this._register(_mcpExtensionPoint.setHandler((_extensions, delta) => {
-			const { added, removed } = delta;
+		this._register(
+			_mcpExtensionPoint.setHandler((_extensions, delta) => {
+				const { added, removed } = delta;
 
-			for (const collections of removed) {
-				for (const coll of collections.value) {
-					const id = extensionPrefixedIdentifier(collections.description.identifier, coll.id);
-					extensionCollections.deleteAndDispose(id);
-					this._conditionalCollections.deleteAndDispose(id);
-				}
-			}
-
-			for (const collections of added) {
-
-				if (!ExtensionMcpDiscovery._validate(collections)) {
-					continue;
-				}
-
-				for (const coll of collections.value) {
-					const id = extensionPrefixedIdentifier(collections.description.identifier, coll.id);
-					this._extensionCollectionIdsToPersist.set(id, PersistWhen.CollectionExists);
-
-					// Handle conditional collections with 'when' clause
-					if (coll.when) {
-						this._registerConditionalCollection(id, coll, collections, extensionCollections);
-					} else {
-						// Register collection immediately if no 'when' clause
-						this._registerCollection(id, coll, collections, extensionCollections);
+				for (const collections of removed) {
+					for (const coll of collections.value) {
+						const id = extensionPrefixedIdentifier(collections.description.identifier, coll.id);
+						extensionCollections.deleteAndDispose(id);
+						this._conditionalCollections.deleteAndDispose(id);
 					}
 				}
-			}
-		}));
+
+				for (const collections of added) {
+					if (!ExtensionMcpDiscovery._validate(collections)) {
+						continue;
+					}
+
+					for (const coll of collections.value) {
+						const id = extensionPrefixedIdentifier(collections.description.identifier, coll.id);
+						this._extensionCollectionIdsToPersist.set(id, PersistWhen.CollectionExists);
+
+						// Handle conditional collections with 'when' clause
+						if (coll.when) {
+							this._registerConditionalCollection(id, coll, collections, extensionCollections);
+						} else {
+							// Register collection immediately if no 'when' clause
+							this._registerCollection(id, coll, collections, extensionCollections);
+						}
+					}
+				}
+			})
+		);
 	}
 
 	private _registerCollection(
@@ -127,14 +129,15 @@ export class ExtensionMcpDiscovery extends Disposable implements IMcpDiscovery {
 			serverDefinitions: observableValue<McpServerDefinition[]>(this, serverDefs?.map(McpServerDefinition.fromSerialized) || []),
 			lazy: {
 				isCached: !!serverDefs,
-				load: () => this._activateExtensionServers(coll.id).then(() => {
-					// persist (an empty collection) in case the extension doesn't end up publishing one
-					this._extensionCollectionIdsToPersist.set(id, PersistWhen.Always);
-				}),
+				load: () =>
+					this._activateExtensionServers(coll.id).then(() => {
+						// persist (an empty collection) in case the extension doesn't end up publishing one
+						this._extensionCollectionIdsToPersist.set(id, PersistWhen.Always);
+					}),
 				removed: () => {
 					extensionCollections.deleteAndDispose(id);
 					this._conditionalCollections.deleteAndDispose(id);
-				},
+				}
 			},
 			source: collections.description.identifier
 		});
@@ -173,14 +176,12 @@ export class ExtensionMcpDiscovery extends Disposable implements IMcpDiscovery {
 
 	private async _activateExtensionServers(collectionId: string): Promise<void> {
 		await this._extensionService.activateByEvent(mcpActivationEvent(collectionId));
-		await Promise.all(this._mcpRegistry.delegates.get()
-			.map(r => r.waitForInitialProviderPromises()));
+		await Promise.all(this._mcpRegistry.delegates.get().map(r => r.waitForInitialProviderPromises()));
 	}
 
 	private static _validate(user: extensionsRegistry.IExtensionPointUser<IMcpCollectionContribution[]>): boolean {
-
 		if (!Array.isArray(user.value)) {
-			user.collector.error(localize('invalidData', "Expected an array of MCP collections"));
+			user.collector.error(localize('invalidData', 'Expected an array of MCP collections'));
 			return false;
 		}
 

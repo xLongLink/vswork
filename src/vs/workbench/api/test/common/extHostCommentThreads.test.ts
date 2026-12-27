@@ -21,7 +21,6 @@ import { CommentMode, Range } from '../../common/extHostTypes.js';
 import { TestRPCProtocol } from './testRPCProtocol.js';
 
 suite('ExtHostCommentThreads', () => {
-
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 
 	function createComments() {
@@ -29,27 +28,33 @@ suite('ExtHostCommentThreads', () => {
 		const threads: { commentControlHandle: number; commentThreadHandle: number }[] = [];
 		const deletedThreads: number[] = [];
 		const controllers: number[] = [];
-		rpc.set(MainContext.MainThreadComments, new class extends mock<MainThreadCommentsShape>() {
-			override $registerCommentController(handle: number): void {
-				controllers.push(handle);
-			}
-			override $unregisterCommentController(): void { }
-			override $createCommentThread(commentControlHandle: number, commentThreadHandle: number): undefined {
-				threads.push({ commentControlHandle, commentThreadHandle });
-				return undefined;
-			}
-			override $updateCommentThread(): void { }
-			override $deleteCommentThread(_controller: number, thread: number): void {
-				deletedThreads.push(thread);
-			}
-		});
-		rpc.set(MainContext.MainThreadCommands, new class extends mock<MainThreadCommandsShape>() {
-			override $registerCommand(): void { }
-			override $unregisterCommand(): void { }
-		});
-		const commands = new ExtHostCommands(rpc, new NullLogService(), new class extends mock<IExtHostTelemetry>() { });
+		rpc.set(
+			MainContext.MainThreadComments,
+			new (class extends mock<MainThreadCommentsShape>() {
+				override $registerCommentController(handle: number): void {
+					controllers.push(handle);
+				}
+				override $unregisterCommentController(): void {}
+				override $createCommentThread(commentControlHandle: number, commentThreadHandle: number): undefined {
+					threads.push({ commentControlHandle, commentThreadHandle });
+					return undefined;
+				}
+				override $updateCommentThread(): void {}
+				override $deleteCommentThread(_controller: number, thread: number): void {
+					deletedThreads.push(thread);
+				}
+			})()
+		);
+		rpc.set(
+			MainContext.MainThreadCommands,
+			new (class extends mock<MainThreadCommandsShape>() {
+				override $registerCommand(): void {}
+				override $unregisterCommand(): void {}
+			})()
+		);
+		const commands = new ExtHostCommands(rpc, new NullLogService(), new (class extends mock<IExtHostTelemetry>() {})());
 		store.add(commands.registerCommand(false, 'comments.identity', <T>(value: T) => value));
-		const comments = createExtHostComments(rpc, commands, new class extends mock<ExtHostDocuments>() { });
+		const comments = createExtHostComments(rpc, commands, new (class extends mock<ExtHostDocuments>() {})());
 		const controller = store.add(comments.createCommentController(nullExtensionDescription, 'test.comments', 'Comments'));
 		return { rpc, commands, comments, controller, controllers, threads, deletedThreads };
 	}
@@ -89,7 +94,7 @@ suite('ExtHostCommentThreads', () => {
 		await comments.$createCommentThreadTemplate(controllers[0], URI.file('/review.txt'), undefined);
 		await rpc.sync();
 		const argument = { $mid: MarshalledId.CommentThread, ...threads[0] };
-		const thread = await commands.$executeContributedCommand('comments.identity', argument) as vscode.CommentThread;
+		const thread = (await commands.$executeContributedCommand('comments.identity', argument)) as vscode.CommentThread;
 		thread.dispose();
 		assert.deepStrictEqual(await commands.$executeContributedCommand('comments.identity', argument), argument);
 	});
@@ -110,7 +115,10 @@ suite('ExtHostCommentThreads', () => {
 		controller.createCommentThread(URI.file('/second.txt'), new Range(0, 0, 0, 1), []);
 		controller.dispose();
 		await rpc.sync();
-		assert.deepStrictEqual(deletedThreads, threads.map(thread => thread.commentThreadHandle));
+		assert.deepStrictEqual(
+			deletedThreads,
+			threads.map(thread => thread.commentThreadHandle)
+		);
 	});
 
 	test('a live controller releases the comments of a disposed thread', async function () {

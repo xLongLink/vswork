@@ -9,7 +9,16 @@ import { IStorageService, StorageScope } from '../../../../platform/storage/comm
 import { IWorkbenchContribution } from '../../../common/contributions.js';
 import { localChatSessionType } from '../common/chatSessionsService.js';
 import { ILanguageModelChatMetadata, ILanguageModelChatMetadataAndIdentifier, ILanguageModelsService } from '../common/languageModels.js';
-import { addDismissedNotificationId, ChatInputNotificationActionKind, ChatInputNotificationSeverity, IChatInputNotificationContext, IChatInputNotificationService, IChatInputNotificationSwitchToModelAction, matchesModelIdentifier, readDismissedNotificationIds } from './widget/input/chatInputNotificationService.js';
+import {
+	addDismissedNotificationId,
+	ChatInputNotificationActionKind,
+	ChatInputNotificationSeverity,
+	IChatInputNotificationContext,
+	IChatInputNotificationService,
+	IChatInputNotificationSwitchToModelAction,
+	matchesModelIdentifier,
+	readDismissedNotificationIds
+} from './widget/input/chatInputNotificationService.js';
 
 const PROMO_NOTIFICATION_ID = 'copilot.promoNotification';
 export const DISMISSED_PROMOS_STORAGE_KEY = 'chat.dismissedPromoIds';
@@ -30,24 +39,25 @@ function isPromoVisible(context: IChatInputNotificationContext): boolean {
  * offer the same sale again.
  */
 export class ChatPromoNotificationContribution extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.chatPromoNotification';
 
 	constructor(
 		@ILanguageModelsService private readonly _languageModelsService: ILanguageModelsService,
 		@IChatInputNotificationService private readonly _chatInputNotificationService: IChatInputNotificationService,
-		@IStorageService private readonly _storageService: IStorageService,
+		@IStorageService private readonly _storageService: IStorageService
 	) {
 		super();
 
 		this._register(this._languageModelsService.onDidChangeLanguageModels(() => this._update()));
-		this._register(this._chatInputNotificationService.onDidDismiss(id => {
-			const promoId = this._shownNotifications.get(id)?.promoId;
-			if (promoId) {
-				addDismissedNotificationId(this._storageService, DISMISSED_PROMOS_STORAGE_KEY, promoId);
-				this._update();
-			}
-		}));
+		this._register(
+			this._chatInputNotificationService.onDidDismiss(id => {
+				const promoId = this._shownNotifications.get(id)?.promoId;
+				if (promoId) {
+					addDismissedNotificationId(this._storageService, DISMISSED_PROMOS_STORAGE_KEY, promoId);
+					this._update();
+				}
+			})
+		);
 
 		// A dismissal in another window writes to the same application-scoped key,
 		// which is broadcast to every window. Re-drive so the promo also disappears
@@ -96,9 +106,9 @@ export class ChatPromoNotificationContribution extends Disposable implements IWo
 			this._shownNotifications.set(notificationId, { promoId: promo.id, modelIdentifier: model.identifier });
 			const description = ILanguageModelChatMetadata.getPromoEndsAtLabel(promo.endsAt);
 			const action: IChatInputNotificationSwitchToModelAction = {
-				label: localize('chat.promo.tryModel', "Try {0}", model.metadata.name),
+				label: localize('chat.promo.tryModel', 'Try {0}', model.metadata.name),
 				kind: ChatInputNotificationActionKind.SwitchToModel,
-				matchesModel: matchesModelIdentifier(model.identifier),
+				matchesModel: matchesModelIdentifier(model.identifier)
 			};
 
 			this._chatInputNotificationService.setNotification({
@@ -112,7 +122,7 @@ export class ChatPromoNotificationContribution extends Disposable implements IWo
 				onDidShow: () => addDismissedNotificationId(this._storageService, SEEN_PROMOS_STORAGE_KEY, promo.id),
 				dismissible: true,
 				autoDismissOnMessage: false,
-				sessionTypes: [harness],
+				sessionTypes: [harness]
 			});
 		}
 
@@ -124,6 +134,4 @@ export class ChatPromoNotificationContribution extends Disposable implements IWo
 			}
 		}
 	}
-
-
 }

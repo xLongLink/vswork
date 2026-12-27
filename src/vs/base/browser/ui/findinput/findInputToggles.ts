@@ -55,9 +55,9 @@ export function navigateToggles(event: IKeyboardEvent, domNode: HTMLElement, get
 	}
 }
 
-const NLS_CASE_SENSITIVE_TOGGLE_LABEL = nls.localize('caseDescription', "Match Case");
-const NLS_WHOLE_WORD_TOGGLE_LABEL = nls.localize('wordsDescription', "Match Whole Word");
-const NLS_REGEX_TOGGLE_LABEL = nls.localize('regexDescription', "Use Regular Expression");
+const NLS_CASE_SENSITIVE_TOGGLE_LABEL = nls.localize('caseDescription', 'Match Case');
+const NLS_WHOLE_WORD_TOGGLE_LABEL = nls.localize('wordsDescription', 'Match Whole Word');
+const NLS_REGEX_TOGGLE_LABEL = nls.localize('regexDescription', 'Use Regular Expression');
 
 export class CaseSensitiveToggle extends Toggle {
 	constructor(opts: IFindInputToggleOpts) {

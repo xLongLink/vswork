@@ -31,14 +31,22 @@ export class SessionDesktopEditorAccessibilityHelp implements IAccessibleViewImp
 		return new AccessibleContentProvider(
 			AccessibleViewProviderId.SessionDesktop,
 			{ type: AccessibleViewType.Help },
-			() => [
-				localize('sessionDesktopEditor.help.overview', "The desktop opens in view-only mode."),
-				localize('sessionDesktopEditor.help.connect', "Use Tab to reach Connect to Desktop or Reconnect. Press Enter or Space to connect."),
-				localize('sessionDesktopEditor.help.input', "Choose Interact with Desktop to send keyboard and mouse input. The agent can still use the desktop. While the desktop has focus, keys including Tab go to it. Press Shift+Escape to return to view only."),
-				localize('sessionDesktopEditor.help.accessibleView', "The desktop is an image. Use Accessible View ({0}) to read the status as text.", '<keybinding:editor.action.accessibleView>'),
-			].join('\n'),
+			() =>
+				[
+					localize('sessionDesktopEditor.help.overview', 'The desktop opens in view-only mode.'),
+					localize('sessionDesktopEditor.help.connect', 'Use Tab to reach Connect to Desktop or Reconnect. Press Enter or Space to connect.'),
+					localize(
+						'sessionDesktopEditor.help.input',
+						'Choose Interact with Desktop to send keyboard and mouse input. The agent can still use the desktop. While the desktop has focus, keys including Tab go to it. Press Shift+Escape to return to view only.'
+					),
+					localize(
+						'sessionDesktopEditor.help.accessibleView',
+						'The desktop is an image. Use Accessible View ({0}) to read the status as text.',
+						'<keybinding:editor.action.accessibleView>'
+					)
+				].join('\n'),
 			restoreFocus(),
-			AccessibilityVerbositySettingId.SessionDesktop,
+			AccessibilityVerbositySettingId.SessionDesktop
 		);
 	}
 }
@@ -56,14 +64,16 @@ export class SessionDesktopEditorAccessibleView implements IAccessibleViewImplem
 		}
 		const content = [
 			pane.status,
-			localize('sessionDesktopEditor.accessibleView.visual', "The desktop itself is visual content and isn't available as text."),
-		].filter(Boolean).join('\n');
+			localize('sessionDesktopEditor.accessibleView.visual', "The desktop itself is visual content and isn't available as text.")
+		]
+			.filter(Boolean)
+			.join('\n');
 		return new AccessibleContentProvider(
 			AccessibleViewProviderId.SessionDesktop,
 			{ type: AccessibleViewType.View },
 			() => content,
 			restoreFocus(),
-			AccessibilityVerbositySettingId.SessionDesktop,
+			AccessibilityVerbositySettingId.SessionDesktop
 		);
 	}
 }

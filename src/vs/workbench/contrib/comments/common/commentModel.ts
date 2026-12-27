@@ -29,7 +29,8 @@ export class CommentNode {
 		public readonly owner: string,
 		public readonly resource: URI,
 		public readonly comment: Comment,
-		public readonly thread: CommentThread) {
+		public readonly thread: CommentThread
+	) {
 		this.threadId = thread.threadId;
 		this.range = thread.range;
 		this.threadState = thread.state;
@@ -74,7 +75,9 @@ export class ResourceWithCommentThreads {
 		this.owner = owner;
 		this.id = resource.toString();
 		this.resource = resource;
-		this.commentThreads = commentThreads.filter(thread => thread.comments && thread.comments.length).map(thread => ResourceWithCommentThreads.createCommentNode(uniqueOwner, owner, resource, thread));
+		this.commentThreads = commentThreads
+			.filter(thread => thread.comments && thread.comments.length)
+			.map(thread => ResourceWithCommentThreads.createCommentNode(uniqueOwner, owner, resource, thread));
 	}
 
 	public static createCommentNode(uniqueOwner: string, owner: string, resource: URI, commentThread: CommentThread): CommentNode {
@@ -109,4 +112,3 @@ export class ResourceWithCommentThreads {
 		return this._lastUpdatedAt;
 	}
 }
-

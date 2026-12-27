@@ -24,7 +24,6 @@ import type { ILanguageModelChatMetadata } from '../languageModels.js';
 import { decodeBase64, encodeBase64, VSBuffer } from '../../../../../base/common/buffer.js';
 import { Mutable } from '../../../../../base/common/types.js';
 
-
 /**
  * An icon for a chat context item. Mirrors the `IconPath` type from the extension API:
  * either a {@link ThemeIcon theme icon}, a single {@link URI} or separate light/dark {@link URI uris}.
@@ -104,7 +103,7 @@ export const ChatPasteAttachmentMetadata = {
 	PastedLines: 'vscode.chat.attachment.pastedLines',
 	TextArtifact: 'vscode.chat.attachment.textArtifact',
 	/** Preserves explicit-file sendability when its content is snapshotted as text. */
-	FileSnapshot: 'vscode.chat.attachment.fileSnapshot',
+	FileSnapshot: 'vscode.chat.attachment.fileSnapshot'
 } as const;
 
 const ChatTranscriptContextMetadataKey = 'vscode.chat.transcriptContext';
@@ -119,7 +118,7 @@ export interface IRestorablePasteAttachment {
 
 export const enum AgentHostCompletionReferenceKind {
 	Skill = 'skill',
-	Command = 'command',
+	Command = 'command'
 }
 
 export interface IAgentHostCompletionVariableValue {
@@ -140,13 +139,18 @@ function agentHostCompletionVariableId(kind: AgentHostCompletionReferenceKind, r
 	}
 }
 
-export function toAgentHostCompletionVariableEntry(kind: AgentHostCompletionReferenceKind, name: string, reference: URI | string | undefined, _meta: Record<string, unknown> | undefined): IGenericChatRequestVariableEntry & { value: IAgentHostCompletionVariableValue } {
+export function toAgentHostCompletionVariableEntry(
+	kind: AgentHostCompletionReferenceKind,
+	name: string,
+	reference: URI | string | undefined,
+	_meta: Record<string, unknown> | undefined
+): IGenericChatRequestVariableEntry & { value: IAgentHostCompletionVariableValue } {
 	return {
 		kind: 'generic',
 		id: reference !== undefined ? agentHostCompletionVariableId(kind, reference) : generateUuid(),
 		name,
 		value: agentHostCompletionVariableValue(kind),
-		_meta,
+		_meta
 	};
 }
 
@@ -175,10 +179,11 @@ export function getAgentHostCompletionReferenceKindFromValue(value: IChatRequest
 	return undefined;
 }
 
-export function isAgentHostCompletionVariableEntry(entry: IChatRequestVariableEntry): entry is IGenericChatRequestVariableEntry & { value: IAgentHostCompletionVariableValue } {
+export function isAgentHostCompletionVariableEntry(
+	entry: IChatRequestVariableEntry
+): entry is IGenericChatRequestVariableEntry & { value: IAgentHostCompletionVariableValue } {
 	return getAgentHostCompletionReferenceKind(entry) !== undefined;
 }
-
 
 export interface IChatRequestDirectoryEntry extends IBaseChatRequestVariableEntry {
 	kind: 'directory';
@@ -194,7 +199,7 @@ export const enum OmittedState {
 	NotOmitted,
 	Partial,
 	Full,
-	ImageLimitExceeded,
+	ImageLimitExceeded
 }
 
 const CLAUDE_MESSAGES_MAX_IMAGES_PER_REQUEST = 20;
@@ -289,7 +294,6 @@ export interface IChatRequestWorkspaceVariableEntry extends IBaseChatRequestVari
 	readonly modelDescription?: string;
 }
 
-
 export interface IChatRequestPasteVariableEntry extends IBaseChatRequestVariableEntry {
 	readonly kind: 'paste';
 	readonly code: string;
@@ -300,10 +304,12 @@ export interface IChatRequestPasteVariableEntry extends IBaseChatRequestVariable
 	readonly fileName: string;
 
 	// This is only undefined on old serialized data
-	readonly copiedFrom: {
-		readonly uri: URI;
-		readonly range: IRange;
-	} | undefined;
+	readonly copiedFrom:
+		| {
+				readonly uri: URI;
+				readonly range: IRange;
+		  }
+		| undefined;
 }
 
 export function toPasteVariableEntry(
@@ -337,8 +343,8 @@ export function toPasteVariableEntry(
 			[ChatPasteAttachmentMetadata.Kind]: 'paste',
 			[ChatPasteAttachmentMetadata.Language]: language,
 			[ChatPasteAttachmentMetadata.FileName]: fileName,
-			[ChatPasteAttachmentMetadata.PastedLines]: pastedLines,
-		},
+			[ChatPasteAttachmentMetadata.PastedLines]: pastedLines
+		}
 	};
 }
 
@@ -356,7 +362,7 @@ export function restorePasteVariableEntryFromAttachment(attachment: IRestorableP
 		language: stringMetadata(ChatPasteAttachmentMetadata.Language, 'markdown'),
 		fileName: stringMetadata(ChatPasteAttachmentMetadata.FileName, attachment.label),
 		pastedLines: stringMetadata(ChatPasteAttachmentMetadata.PastedLines, attachment.label),
-		_meta: attachment._meta,
+		_meta: attachment._meta
 	});
 }
 
@@ -391,8 +397,6 @@ export interface IDiagnosticVariableEntryFilterData {
 	readonly filterRange?: IRange;
 }
 
-
-
 export namespace IDiagnosticVariableEntryFilterData {
 	export const icon = Codicon.error;
 
@@ -401,7 +405,12 @@ export namespace IDiagnosticVariableEntryFilterData {
 			filterUri: marker.resource,
 			owner: marker.owner,
 			problemMessage: marker.message,
-			filterRange: { startLineNumber: marker.startLineNumber, endLineNumber: marker.endLineNumber, startColumn: marker.startColumn, endColumn: marker.endColumn }
+			filterRange: {
+				startLineNumber: marker.startLineNumber,
+				endLineNumber: marker.endLineNumber,
+				startColumn: marker.startColumn,
+				endColumn: marker.endColumn
+			}
 		};
 	}
 
@@ -412,7 +421,7 @@ export namespace IDiagnosticVariableEntryFilterData {
 			icon,
 			value: data,
 			kind: 'diagnostic',
-			...data,
+			...data
 		};
 	}
 
@@ -423,7 +432,7 @@ export namespace IDiagnosticVariableEntryFilterData {
 	export function label(data: IDiagnosticVariableEntryFilterData) {
 		const enum TrimThreshold {
 			MaxChars = 30,
-			MaxSpaceLookback = 10,
+			MaxSpaceLookback = 10
 		}
 		if (data.problemMessage) {
 			if (data.problemMessage.length < TrimThreshold.MaxChars) {
@@ -438,9 +447,9 @@ export namespace IDiagnosticVariableEntryFilterData {
 			}
 			return data.problemMessage.substring(0, lastSpace) + '…';
 		}
-		let labelStr = localize('chat.attachment.problems.all', "All Problems");
+		let labelStr = localize('chat.attachment.problems.all', 'All Problems');
 		if (data.filterUri) {
-			labelStr = localize('chat.attachment.problems.inFile', "Problems in {0}", basename(data.filterUri));
+			labelStr = localize('chat.attachment.problems.inFile', 'Problems in {0}', basename(data.filterUri));
 		}
 
 		return labelStr;
@@ -600,9 +609,7 @@ const MAX_DEBUG_SESSION_SNAPSHOT_FIELD_CHARS = 2_000;
 const MAX_DEBUG_SESSION_SNAPSHOT_SCOPES = 10;
 
 function limitDebugSessionSnapshotField(value: string): string {
-	return value.length > MAX_DEBUG_SESSION_SNAPSHOT_FIELD_CHARS
-		? `${value.slice(0, MAX_DEBUG_SESSION_SNAPSHOT_FIELD_CHARS - 1)}…`
-		: value;
+	return value.length > MAX_DEBUG_SESSION_SNAPSHOT_FIELD_CHARS ? `${value.slice(0, MAX_DEBUG_SESSION_SNAPSHOT_FIELD_CHARS - 1)}…` : value;
 }
 
 export interface IFormatDebugSessionSnapshotOptions {
@@ -611,7 +618,9 @@ export interface IFormatDebugSessionSnapshotOptions {
 	readonly omitConsoleOutput?: boolean;
 }
 
-export function formatDebugVariableSnapshot(entry: Pick<IDebugVariableEntry, 'name' | 'fullName' | 'expression' | 'value' | 'type' | 'modelDescription'>): string {
+export function formatDebugVariableSnapshot(
+	entry: Pick<IDebugVariableEntry, 'name' | 'fullName' | 'expression' | 'value' | 'type' | 'modelDescription'>
+): string {
 	if (entry.modelDescription) {
 		return entry.modelDescription;
 	}
@@ -625,19 +634,30 @@ export function formatDebugVariableSnapshot(entry: Pick<IDebugVariableEntry, 'na
 }
 
 export function formatDebugSessionSnapshot(
-	entry: Pick<IDebugSessionVariableEntry, 'debugSessionId' | 'sessionName' | 'sessionType' | 'sessionState' | 'requestType' | 'stoppedDetails' | 'callStack' | 'breakpoints' | 'watches' | 'scopes' | 'consoleOutput'>,
-	options?: IFormatDebugSessionSnapshotOptions,
+	entry: Pick<
+		IDebugSessionVariableEntry,
+		| 'debugSessionId'
+		| 'sessionName'
+		| 'sessionType'
+		| 'sessionState'
+		| 'requestType'
+		| 'stoppedDetails'
+		| 'callStack'
+		| 'breakpoints'
+		| 'watches'
+		| 'scopes'
+		| 'consoleOutput'
+	>,
+	options?: IFormatDebugSessionSnapshotOptions
 ): string {
-	const formatUri = (uri: URI) => limitDebugSessionSnapshotField(
-		options?.formatUri?.(uri) ?? (uri.scheme === Schemas.file ? uri.fsPath : uri.toString())
-	);
+	const formatUri = (uri: URI) => limitDebugSessionSnapshotField(options?.formatUri?.(uri) ?? (uri.scheme === Schemas.file ? uri.fsPath : uri.toString()));
 	const sections: string[] = [];
 
 	const headerParts = [
 		`id: ${limitDebugSessionSnapshotField(entry.debugSessionId)}`,
 		`type: ${limitDebugSessionSnapshotField(entry.sessionType)}`,
 		...(entry.requestType ? [`request: ${limitDebugSessionSnapshotField(entry.requestType)}`] : []),
-		`state: ${limitDebugSessionSnapshotField(entry.sessionState)}`,
+		`state: ${limitDebugSessionSnapshotField(entry.sessionState)}`
 	];
 	sections.push(`Debug session "${limitDebugSessionSnapshotField(entry.sessionName)}" (${headerParts.join(', ')})`);
 
@@ -656,7 +676,9 @@ export function formatDebugSessionSnapshot(
 		const frameLines = entry.callStack.map(frame => {
 			const location = frame.uri
 				? `${formatUri(frame.uri)}${frame.line && frame.line > 0 ? `:${frame.line}${frame.column && frame.column > 0 ? `:${frame.column}` : ''}` : ''}`
-				: frame.sourceName ? limitDebugSessionSnapshotField(frame.sourceName) : undefined;
+				: frame.sourceName
+					? limitDebugSessionSnapshotField(frame.sourceName)
+					: undefined;
 			return location
 				? `- [${limitDebugSessionSnapshotField(frame.threadName)}] ${limitDebugSessionSnapshotField(frame.frameName)} (${location})`
 				: `- [${limitDebugSessionSnapshotField(frame.threadName)}] ${limitDebugSessionSnapshotField(frame.frameName)}`;
@@ -691,7 +713,10 @@ export function formatDebugSessionSnapshot(
 			if (scope.variables.length === 0) {
 				continue;
 			}
-			const varLines = scope.variables.map(v => `- ${limitDebugSessionSnapshotField(v.name)}${v.type ? ` (${limitDebugSessionSnapshotField(v.type)})` : ''}: ${limitDebugSessionSnapshotField(v.value)}`);
+			const varLines = scope.variables.map(
+				v =>
+					`- ${limitDebugSessionSnapshotField(v.name)}${v.type ? ` (${limitDebugSessionSnapshotField(v.type)})` : ''}: ${limitDebugSessionSnapshotField(v.value)}`
+			);
 			sections.push(`Variables (${limitDebugSessionSnapshotField(scope.name)}):\n${varLines.join('\n')}`);
 		}
 	}
@@ -700,17 +725,16 @@ export function formatDebugSessionSnapshot(
 		if (options?.consoleAttachmentLabel) {
 			sections.push(`Debug console output is attached as a read-only snapshot file: ${limitDebugSessionSnapshotField(options.consoleAttachmentLabel)}`);
 		} else if (!options?.omitConsoleOutput) {
-			const trimmed = entry.consoleOutput.length > MAX_INLINE_DEBUG_CONSOLE_CHARS
-				? entry.consoleOutput.slice(entry.consoleOutput.length - MAX_INLINE_DEBUG_CONSOLE_CHARS)
-				: entry.consoleOutput;
+			const trimmed =
+				entry.consoleOutput.length > MAX_INLINE_DEBUG_CONSOLE_CHARS
+					? entry.consoleOutput.slice(entry.consoleOutput.length - MAX_INLINE_DEBUG_CONSOLE_CHARS)
+					: entry.consoleOutput;
 			sections.push(`Debug console output:\n${trimmed}`);
 		}
 	}
 
 	const snapshot = sections.join('\n\n');
-	return snapshot.length > MAX_DEBUG_SESSION_SNAPSHOT_CHARS
-		? `${snapshot.slice(0, MAX_DEBUG_SESSION_SNAPSHOT_CHARS - 1)}…`
-		: snapshot;
+	return snapshot.length > MAX_DEBUG_SESSION_SNAPSHOT_CHARS ? `${snapshot.slice(0, MAX_DEBUG_SESSION_SNAPSHOT_CHARS - 1)}…` : snapshot;
 }
 
 export interface ITestResultStackFrameEntry {
@@ -767,9 +791,7 @@ const MAX_TEST_RESULT_SNAPSHOT_CHARS = 32_000;
 const MAX_TEST_RESULT_SNAPSHOT_FIELD_CHARS = 4_000;
 
 function limitTestResultSnapshotField(value: string): string {
-	return value.length > MAX_TEST_RESULT_SNAPSHOT_FIELD_CHARS
-		? `${value.slice(0, MAX_TEST_RESULT_SNAPSHOT_FIELD_CHARS - 1)}…`
-		: value;
+	return value.length > MAX_TEST_RESULT_SNAPSHOT_FIELD_CHARS ? `${value.slice(0, MAX_TEST_RESULT_SNAPSHOT_FIELD_CHARS - 1)}…` : value;
 }
 
 export interface IFormatTestResultSnapshotOptions {
@@ -780,7 +802,7 @@ export interface IFormatTestResultSnapshotOptions {
 export function formatTestResultFailureEntries(
 	failures: readonly ITestResultFailureEntry[],
 	formatUriOption?: (uri: URI) => string,
-	limitField: (value: string) => string = value => value,
+	limitField: (value: string) => string = value => value
 ): string {
 	const formatUri = (uri: URI) => formatUriOption?.(uri) ?? (uri.scheme === Schemas.file ? uri.fsPath : uri.toString());
 	let str = '';
@@ -816,12 +838,24 @@ export function formatTestResultFailureEntries(
 }
 
 export function formatTestResultSnapshot(
-	entry: Pick<ITestResultVariableEntry, 'resultId' | 'testExtId' | 'testLabel' | 'state' | 'passedCount' | 'failedCount' | 'skippedCount' | 'uri' | 'testRange' | 'failures' | 'coverageSummary' | 'rawOutput'>,
-	options?: IFormatTestResultSnapshotOptions,
+	entry: Pick<
+		ITestResultVariableEntry,
+		| 'resultId'
+		| 'testExtId'
+		| 'testLabel'
+		| 'state'
+		| 'passedCount'
+		| 'failedCount'
+		| 'skippedCount'
+		| 'uri'
+		| 'testRange'
+		| 'failures'
+		| 'coverageSummary'
+		| 'rawOutput'
+	>,
+	options?: IFormatTestResultSnapshotOptions
 ): string {
-	const formatUri = (uri: URI) => limitTestResultSnapshotField(
-		options?.formatUri?.(uri) ?? (uri.scheme === Schemas.file ? uri.fsPath : uri.toString())
-	);
+	const formatUri = (uri: URI) => limitTestResultSnapshotField(options?.formatUri?.(uri) ?? (uri.scheme === Schemas.file ? uri.fsPath : uri.toString()));
 	const sections: string[] = [];
 
 	const headerParts: string[] = [];
@@ -858,17 +892,16 @@ export function formatTestResultSnapshot(
 		if (options?.outputAttachmentLabel) {
 			sections.push(`Test output is attached as a read-only snapshot file: ${limitTestResultSnapshotField(options.outputAttachmentLabel)}`);
 		} else {
-			const trimmed = entry.rawOutput.length > MAX_INLINE_TEST_RESULT_OUTPUT_CHARS
-				? entry.rawOutput.slice(entry.rawOutput.length - MAX_INLINE_TEST_RESULT_OUTPUT_CHARS)
-				: entry.rawOutput;
+			const trimmed =
+				entry.rawOutput.length > MAX_INLINE_TEST_RESULT_OUTPUT_CHARS
+					? entry.rawOutput.slice(entry.rawOutput.length - MAX_INLINE_TEST_RESULT_OUTPUT_CHARS)
+					: entry.rawOutput;
 			sections.push(`<output>\n${trimmed}\n</output>`);
 		}
 	}
 
 	const snapshot = sections.join('\n\n');
-	return snapshot.length > MAX_TEST_RESULT_SNAPSHOT_CHARS
-		? `${snapshot.slice(0, MAX_TEST_RESULT_SNAPSHOT_CHARS - 1)}…`
-		: snapshot;
+	return snapshot.length > MAX_TEST_RESULT_SNAPSHOT_CHARS ? `${snapshot.slice(0, MAX_TEST_RESULT_SNAPSHOT_CHARS - 1)}…` : snapshot;
 }
 
 export interface IAgentFeedbackVariableEntry extends IBaseChatRequestVariableEntry {
@@ -972,9 +1005,7 @@ export function isChatReferenceVariableEntry(entry: IChatRequestVariableEntry): 
  * @param endTurn The last completed turn included in the referenced transcript, if pinned.
  */
 export function chatReferenceVariableEntryId(chatResource: URI, endTurn?: string): string {
-	return endTurn === undefined
-		? `agent-host-chat:${chatResource.toString()}`
-		: `agent-host-chat:${chatResource.toString()}\u0000${endTurn}`;
+	return endTurn === undefined ? `agent-host-chat:${chatResource.toString()}` : `agent-host-chat:${chatResource.toString()}\u0000${endTurn}`;
 }
 
 /**
@@ -988,7 +1019,13 @@ export function chatReferenceVariableEntryId(chatResource: URI, endTurn?: string
  * @param _meta Provider-supplied `_meta` to preserve on the entry.
  * @param range The offset-range of the reference in the prompt, when typed out.
  */
-export function createChatReferenceVariableEntry(chatResource: URI, endTurn: string | undefined, title: string, _meta?: Record<string, unknown>, range?: IOffsetRange): IChatRequestChatReferenceVariableEntry {
+export function createChatReferenceVariableEntry(
+	chatResource: URI,
+	endTurn: string | undefined,
+	title: string,
+	_meta?: Record<string, unknown>,
+	range?: IOffsetRange
+): IChatRequestChatReferenceVariableEntry {
 	return {
 		kind: 'chatReference',
 		id: chatReferenceVariableEntryId(chatResource, endTurn),
@@ -996,7 +1033,7 @@ export function createChatReferenceVariableEntry(chatResource: URI, endTurn: str
 		value: chatResource,
 		endTurn,
 		range,
-		_meta,
+		_meta
 	};
 }
 
@@ -1049,7 +1086,13 @@ export function isChatReferenceDynamicVariableValue(value: IChatRequestVariableV
  * @param range The offset-range of the reference in the prompt.
  * @param _meta Provider-supplied `_meta` to preserve on the entry.
  */
-export function chatReferenceVariableEntryFromDynamicValue(value: IChatReferenceDynamicVariableValue, id: string, name: string, range: IOffsetRange | undefined, _meta: Record<string, unknown> | undefined): IChatRequestChatReferenceVariableEntry | undefined {
+export function chatReferenceVariableEntryFromDynamicValue(
+	value: IChatReferenceDynamicVariableValue,
+	id: string,
+	name: string,
+	range: IOffsetRange | undefined,
+	_meta: Record<string, unknown> | undefined
+): IChatRequestChatReferenceVariableEntry | undefined {
 	let chatResource: URI;
 	try {
 		chatResource = URI.parse(value.chatResource);
@@ -1063,7 +1106,7 @@ export function chatReferenceVariableEntryFromDynamicValue(value: IChatReference
 		value: chatResource,
 		endTurn: value.endTurn,
 		range,
-		_meta,
+		_meta
 	};
 }
 
@@ -1082,27 +1125,45 @@ export function isSessionLinkVariableEntry(entry: IChatRequestVariableEntry): en
 	return entry.kind === 'sessionLink';
 }
 
-export type IChatRequestVariableEntry = IGenericChatRequestVariableEntry | IChatRequestImplicitVariableEntry | IChatRequestPasteVariableEntry
-	| ISymbolVariableEntry | ICommandResultVariableEntry | IDiagnosticVariableEntry | IImageVariableEntry
-	| IChatRequestToolEntry | IChatRequestToolSetEntry
-	| IChatRequestDirectoryEntry | IChatRequestFileEntry | INotebookOutputVariableEntry | IElementVariableEntry
-	| IPromptFileVariableEntry | IPromptTextVariableEntry
-	| ISCMHistoryItemVariableEntry | ISCMHistoryItemChangeVariableEntry | ISCMHistoryItemChangeRangeVariableEntry | ITerminalVariableEntry
-	| IChatRequestStringVariableEntry | IChatRequestWorkspaceVariableEntry | IDebugVariableEntry | IDebugSessionVariableEntry | ITestResultVariableEntry | IAgentFeedbackVariableEntry
-	| IChatRequestDebugEventsVariableEntry | IChatRequestSessionReferenceVariableEntry | IBrowserViewVariableEntry | IChatRequestChatReferenceVariableEntry
-	| IChatRequestTranscriptContextVariableEntry | IChatRequestSessionLinkVariableEntry;
+export type IChatRequestVariableEntry =
+	| IGenericChatRequestVariableEntry
+	| IChatRequestImplicitVariableEntry
+	| IChatRequestPasteVariableEntry
+	| ISymbolVariableEntry
+	| ICommandResultVariableEntry
+	| IDiagnosticVariableEntry
+	| IImageVariableEntry
+	| IChatRequestToolEntry
+	| IChatRequestToolSetEntry
+	| IChatRequestDirectoryEntry
+	| IChatRequestFileEntry
+	| INotebookOutputVariableEntry
+	| IElementVariableEntry
+	| IPromptFileVariableEntry
+	| IPromptTextVariableEntry
+	| ISCMHistoryItemVariableEntry
+	| ISCMHistoryItemChangeVariableEntry
+	| ISCMHistoryItemChangeRangeVariableEntry
+	| ITerminalVariableEntry
+	| IChatRequestStringVariableEntry
+	| IChatRequestWorkspaceVariableEntry
+	| IDebugVariableEntry
+	| IDebugSessionVariableEntry
+	| ITestResultVariableEntry
+	| IAgentFeedbackVariableEntry
+	| IChatRequestDebugEventsVariableEntry
+	| IChatRequestSessionReferenceVariableEntry
+	| IBrowserViewVariableEntry
+	| IChatRequestChatReferenceVariableEntry
+	| IChatRequestTranscriptContextVariableEntry
+	| IChatRequestSessionLinkVariableEntry;
 
 export namespace IChatRequestVariableEntry {
-
 	/**
 	 * Returns URI of the passed variant entry. Return undefined if not found.
 	 */
 	export function toUri(entry: IChatRequestVariableEntry): URI | undefined {
-		return URI.isUri(entry.value)
-			? entry.value
-			: isLocation(entry.value)
-				? entry.value.uri
-				: undefined;
+		return URI.isUri(entry.value) ? entry.value : isLocation(entry.value) ? entry.value.uri : undefined;
 	}
 
 	export function toExport(v: IChatRequestVariableEntry): IChatRequestVariableEntry {
@@ -1143,8 +1204,14 @@ export namespace IChatRequestVariableEntry {
 				dup.value = decodeBase64(v.value.$base64).buffer;
 				return dup;
 			}
-			// eslint-disable-next-line local/code-no-in-operator
-			if (isElementVariableEntry(v) && v.imageData && typeof v.imageData === 'object' && '$base64' in v.imageData && typeof v.imageData.$base64 === 'string') {
+			if (
+				isElementVariableEntry(v) &&
+				v.imageData &&
+				typeof v.imageData === 'object' &&
+				// eslint-disable-next-line local/code-no-in-operator
+				'$base64' in v.imageData &&
+				typeof v.imageData.$base64 === 'string'
+			) {
 				return {
 					...v,
 					imageData: decodeBase64(v.imageData.$base64).buffer
@@ -1176,12 +1243,16 @@ export function toChatTranscriptContextAttachmentMeta(entry: IChatRequestTranscr
 			iconId: entry.icon?.id,
 			tooltip: entry.tooltip,
 			fullName: entry.fullName,
-			readyMessage: entry.readyMessage,
-		},
+			readyMessage: entry.readyMessage
+		}
 	};
 }
 
-export function restoreChatTranscriptContextVariableEntry(label: string, value: string, meta: Record<string, unknown> | undefined): IChatRequestTranscriptContextVariableEntry | undefined {
+export function restoreChatTranscriptContextVariableEntry(
+	label: string,
+	value: string,
+	meta: Record<string, unknown> | undefined
+): IChatRequestTranscriptContextVariableEntry | undefined {
 	const raw = meta?.[ChatTranscriptContextMetadataKey];
 	if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
 		return undefined;
@@ -1200,7 +1271,7 @@ export function restoreChatTranscriptContextVariableEntry(label: string, value: 
 		...(typeof record.readyMessage === 'string' ? { readyMessage: record.readyMessage } : {}),
 		value,
 		uri: URI.parse(record.uri),
-		_meta: meta,
+		_meta: meta
 	};
 }
 
@@ -1228,9 +1299,15 @@ export function isImageVariableEntry(obj: IChatRequestVariableEntry): obj is IIm
 	return obj.kind === 'image';
 }
 
-export function isExplicitFileOrImageVariableEntry(obj: IChatRequestVariableEntry): obj is IChatRequestFileEntry | IChatRequestDirectoryEntry | IImageVariableEntry | IChatRequestPasteVariableEntry {
-	return obj.kind === 'file' || obj.kind === 'directory' || obj.kind === 'image'
-		|| (isPasteVariableEntry(obj) && obj._meta?.[ChatPasteAttachmentMetadata.FileSnapshot] === true);
+export function isExplicitFileOrImageVariableEntry(
+	obj: IChatRequestVariableEntry
+): obj is IChatRequestFileEntry | IChatRequestDirectoryEntry | IImageVariableEntry | IChatRequestPasteVariableEntry {
+	return (
+		obj.kind === 'file' ||
+		obj.kind === 'directory' ||
+		obj.kind === 'image' ||
+		(isPasteVariableEntry(obj) && obj._meta?.[ChatPasteAttachmentMetadata.FileSnapshot] === true)
+	);
 }
 
 export function getExplicitFileOrImageAttachmentSummary(entries: readonly IChatRequestVariableEntry[]): string | undefined {
@@ -1241,13 +1318,13 @@ export function getExplicitFileOrImageAttachmentSummary(entries: readonly IChatR
 
 	if (fileOrImageEntries.every(isImageVariableEntry)) {
 		return fileOrImageEntries.length === 1
-			? localize('chat.attachmentSummary.image.one', "Attached 1 image")
-			: localize('chat.attachmentSummary.image.many', "Attached {0} images", fileOrImageEntries.length);
+			? localize('chat.attachmentSummary.image.one', 'Attached 1 image')
+			: localize('chat.attachmentSummary.image.many', 'Attached {0} images', fileOrImageEntries.length);
 	}
 
 	return fileOrImageEntries.length === 1
-		? localize('chat.attachmentSummary.file.one', "Attached 1 file")
-		: localize('chat.attachmentSummary.file.many', "Attached {0} files", fileOrImageEntries.length);
+		? localize('chat.attachmentSummary.file.one', 'Attached 1 file')
+		: localize('chat.attachmentSummary.file.many', 'Attached {0} files', fileOrImageEntries.length);
 }
 
 export function isNotebookOutputVariableEntry(obj: IChatRequestVariableEntry): obj is INotebookOutputVariableEntry {
@@ -1272,10 +1349,7 @@ export function isPromptTextVariableEntry(obj: IChatRequestVariableEntry): obj i
 
 export function isChatRequestVariableEntry(obj: unknown): obj is IChatRequestVariableEntry {
 	const entry = obj as IChatRequestVariableEntry;
-	return typeof entry === 'object' &&
-		entry !== null &&
-		typeof entry.id === 'string' &&
-		typeof entry.name === 'string';
+	return typeof entry === 'object' && entry !== null && typeof entry.id === 'string' && typeof entry.name === 'string';
 }
 
 export function isSCMHistoryItemVariableEntry(obj: IChatRequestVariableEntry): obj is ISCMHistoryItemVariableEntry {
@@ -1308,7 +1382,7 @@ export function isStringImplicitContextValue(value: unknown): value is StringCha
 export enum PromptFileVariableKind {
 	Instruction = 'vscode.instructions.file.root',
 	InstructionReference = `vscode.instructions.file.reference`,
-	PromptFile = 'vscode.prompt.file',
+	PromptFile = 'vscode.prompt.file'
 }
 
 /**
@@ -1322,7 +1396,13 @@ export enum PromptFileVariableKind {
  * @param uri A resource URI that points to a prompt instructions file.
  * @param kind The kind of the prompt file variable entry.
  */
-export function toPromptFileVariableEntry(uri: URI, kind: PromptFileVariableKind, originLabel?: string, automaticallyAdded = false, toolReferences?: ChatRequestToolReferenceEntry[]): IPromptFileVariableEntry {
+export function toPromptFileVariableEntry(
+	uri: URI,
+	kind: PromptFileVariableKind,
+	originLabel?: string,
+	automaticallyAdded = false,
+	toolReferences?: ChatRequestToolReferenceEntry[]
+): IPromptFileVariableEntry {
 	//  `id` for all `prompt files` starts with the well-defined part that the copilot extension(or other chatbot) can rely on
 	return {
 		id: `${kind}__${uri.toString()}`,
@@ -1338,10 +1418,14 @@ export function toPromptFileVariableEntry(uri: URI, kind: PromptFileVariableKind
 }
 
 enum PromptTextVariableKind {
-	CustomizationsIndex = 'vscode.customizations.index',
+	CustomizationsIndex = 'vscode.customizations.index'
 }
 
-export function toPromptTextVariableEntry(content: string, automaticallyAdded = false, toolReferences?: ChatRequestToolReferenceEntry[]): IPromptTextVariableEntry {
+export function toPromptTextVariableEntry(
+	content: string,
+	automaticallyAdded = false,
+	toolReferences?: ChatRequestToolReferenceEntry[]
+): IPromptTextVariableEntry {
 	return {
 		id: PromptTextVariableKind.CustomizationsIndex,
 		name: `prompt:customizationsIndex`,
@@ -1358,7 +1442,7 @@ export function toFileVariableEntry(uri: URI, range?: IRange): IChatRequestFileE
 		kind: 'file',
 		value: range ? { uri, range } : uri,
 		id: uri.toString() + (range?.toString() ?? ''),
-		name: basename(uri),
+		name: basename(uri)
 	};
 }
 

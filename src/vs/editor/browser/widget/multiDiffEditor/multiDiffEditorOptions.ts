@@ -34,7 +34,7 @@ export function getMultiDiffEditorVariantConfiguration(variant: MultiDiffEditorV
 				horizontalInsets: { left: 9, right: 9 },
 				headerHeight: 40,
 				contentBottomPadding: 0,
-				headerClickToCollapse: false,
+				headerClickToCollapse: false
 			};
 		case 'noCards':
 			return {
@@ -43,7 +43,7 @@ export function getMultiDiffEditorVariantConfiguration(variant: MultiDiffEditorV
 				headerHeight: 32,
 				contentBottomPadding: 8,
 				headerClickToCollapse: true,
-				diffEditorOptions: { hideOriginalLineNumbers: true },
+				diffEditorOptions: { hideOriginalLineNumbers: true }
 			};
 		case 'cards':
 			return {
@@ -53,7 +53,7 @@ export function getMultiDiffEditorVariantConfiguration(variant: MultiDiffEditorV
 				headerHeight: 40,
 				contentBottomPadding: 0,
 				headerClickToCollapse: true,
-				diffEditorOptions: { hideOriginalLineNumbers: true },
+				diffEditorOptions: { hideOriginalLineNumbers: true }
 			};
 	}
 }

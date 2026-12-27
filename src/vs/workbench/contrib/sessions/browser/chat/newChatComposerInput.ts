@@ -50,7 +50,7 @@ export function hasSendableNewChatContent(query: string, attachments: readonly I
 }
 
 /** The new-session composer's prompt placeholder. */
-export const NEW_SESSION_PROMPT_PLACEHOLDER = localize('sessionsChatInput.placeholder.pitchYourIdea', "Pitch your idea");
+export const NEW_SESSION_PROMPT_PLACEHOLDER = localize('sessionsChatInput.placeholder.pitchYourIdea', 'Pitch your idea');
 
 /** Mounts the composer in reading order before any focusable widgets are rendered. */
 export function createNewChatComposerLayout(parent: HTMLElement, controlsAboveInput: boolean, notices?: HTMLElement) {
@@ -100,7 +100,7 @@ export function getLabeledPickerResponsiveItems(container: HTMLElement): IChatIn
 			if (actionItem && actionItem !== element && actionItemLabelCounts.get(actionItem) === 1) {
 				actionItem.classList.toggle('compact-picker', compact);
 			}
-		},
+		}
 	}));
 }
 

@@ -15,7 +15,10 @@ import { ITelemetryService } from '../../platform/telemetry/common/telemetry.js'
 import { IAllowedExtensionsService, IExtensionGalleryService, InstallOptions } from '../../platform/extensionManagement/common/extensionManagement.js';
 import { ExtensionGalleryServiceWithNoStorageService } from '../../platform/extensionManagement/common/extensionGalleryService.js';
 import { ExtensionManagementService, INativeServerExtensionManagementService } from '../../platform/extensionManagement/node/extensionManagementService.js';
-import { ExtensionSignatureVerificationService, IExtensionSignatureVerificationService } from '../../platform/extensionManagement/node/extensionSignatureVerificationService.js';
+import {
+	ExtensionSignatureVerificationService,
+	IExtensionSignatureVerificationService
+} from '../../platform/extensionManagement/node/extensionSignatureVerificationService.js';
 import { InstantiationService } from '../../platform/instantiation/common/instantiationService.js';
 import { IInstantiationService } from '../../platform/instantiation/common/instantiation.js';
 import product from '../../platform/product/common/product.js';
@@ -55,8 +58,10 @@ import { IExtensionGalleryManifestService } from '../../platform/extensionManage
 import { ExtensionGalleryManifestService } from '../../platform/extensionManagement/common/extensionGalleryManifestService.js';
 
 class CliMain extends Disposable {
-
-	constructor(private readonly args: ServerParsedArgs, private readonly remoteDataFolder: string) {
+	constructor(
+		private readonly args: ServerParsedArgs,
+		private readonly remoteDataFolder: string
+	) {
 		super();
 
 		this.registerListeners();
@@ -83,7 +88,13 @@ class CliMain extends Disposable {
 			}
 
 			try {
-				await this.doRun(instantiationService.createInstance(ExtensionManagementCLI, productService.extensionsForceVersionByQuality ?? [], new ConsoleLogger(logService.getLevel(), false)));
+				await this.doRun(
+					instantiationService.createInstance(
+						ExtensionManagementCLI,
+						productService.extensionsForceVersionByQuality ?? [],
+						new ConsoleLogger(logService.getLevel(), false)
+					)
+				);
 			} catch (error) {
 				logService.error(error);
 				console.error(getErrorMessage(error));
@@ -104,7 +115,7 @@ class CliMain extends Disposable {
 		const loggerService = new LoggerService(getLogLevel(environmentService), environmentService.logsHome);
 		services.set(ILoggerService, loggerService);
 
-		const logService = new LogService(this._register(loggerService.createLogger('remoteCLI', { name: localize('remotecli', "Remote CLI") })));
+		const logService = new LogService(this._register(loggerService.createLogger('remoteCLI', { name: localize('remotecli', 'Remote CLI') })));
 		services.set(ILogService, logService);
 		logService.trace(`Remote configuration data at ${this.remoteDataFolder}`);
 		logService.trace('process arguments:', getRedactedServerParsedArgs(this.args));
@@ -122,14 +133,13 @@ class CliMain extends Disposable {
 		services.set(IUserDataProfilesService, userDataProfilesService);
 
 		// Configuration
-		const configurationService = this._register(new ConfigurationService(userDataProfilesService.defaultProfile.settingsResource, fileService, new NullPolicyService(), logService));
+		const configurationService = this._register(
+			new ConfigurationService(userDataProfilesService.defaultProfile.settingsResource, fileService, new NullPolicyService(), logService)
+		);
 		services.set(IConfigurationService, configurationService);
 
 		// Initialize
-		await Promise.all([
-			configurationService.initialize(),
-			userDataProfilesService.init()
-		]);
+		await Promise.all([configurationService.initialize(), userDataProfilesService.init()]);
 
 		services.set(IRequestService, new SyncDescriptor(RequestService, ['remote']));
 		services.set(IDownloadService, new SyncDescriptor(DownloadService));
@@ -147,7 +157,6 @@ class CliMain extends Disposable {
 	}
 
 	private async doRun(extensionManagementCLI: ExtensionManagementCLI): Promise<void> {
-
 		// List Extensions
 		if (this.args['list-extensions']) {
 			return extensionManagementCLI.listExtensions(!!this.args['show-versions'], this.args.category);
@@ -155,8 +164,17 @@ class CliMain extends Disposable {
 
 		// Install Extension
 		else if (this.args['install-extension'] || this.args['install-builtin-extension']) {
-			const installOptions: InstallOptions = { isMachineScoped: !!this.args['do-not-sync'], installPreReleaseVersion: !!this.args['pre-release'], donotIncludePackAndDependencies: !!this.args['do-not-include-pack-dependencies'] };
-			return extensionManagementCLI.installExtensions(this.asExtensionIdOrVSIX(this.args['install-extension'] || []), this.asExtensionIdOrVSIX(this.args['install-builtin-extension'] || []), installOptions, !!this.args.force);
+			const installOptions: InstallOptions = {
+				isMachineScoped: !!this.args['do-not-sync'],
+				installPreReleaseVersion: !!this.args['pre-release'],
+				donotIncludePackAndDependencies: !!this.args['do-not-include-pack-dependencies']
+			};
+			return extensionManagementCLI.installExtensions(
+				this.asExtensionIdOrVSIX(this.args['install-extension'] || []),
+				this.asExtensionIdOrVSIX(this.args['install-builtin-extension'] || []),
+				installOptions,
+				!!this.args.force
+			);
 		}
 
 		// Uninstall Extension
@@ -176,7 +194,7 @@ class CliMain extends Disposable {
 	}
 
 	private asExtensionIdOrVSIX(inputs: string[]): (string | URI)[] {
-		return inputs.map(input => /\.vsix$/i.test(input) ? URI.file(isAbsolute(input) ? input : join(cwd(), input)) : input);
+		return inputs.map(input => (/\.vsix$/i.test(input) ? URI.file(isAbsolute(input) ? input : join(cwd(), input)) : input));
 	}
 }
 

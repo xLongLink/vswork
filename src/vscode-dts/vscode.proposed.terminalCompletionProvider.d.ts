@@ -4,7 +4,6 @@
  *--------------------------------------------------------------------------------------------*/
 
 declare module 'vscode' {
-
 	// https://github.com/microsoft/vscode/issues/226562
 
 	/**
@@ -28,7 +27,11 @@ declare module 'vscode' {
 		 * @param token A cancellation token.
 		 * @return A list of completions.
 		 */
-		provideTerminalCompletions(terminal: Terminal, context: TerminalCompletionContext, token: CancellationToken): ProviderResult<T[] | TerminalCompletionList<T>>;
+		provideTerminalCompletions(
+			terminal: Terminal,
+			context: TerminalCompletionContext,
+			token: CancellationToken
+		): ProviderResult<T[] | TerminalCompletionList<T>>;
 	}
 
 	/**
@@ -80,11 +83,7 @@ declare module 'vscode' {
 		 * @param replacementRange The inclusive start and exclusive end index of the text to replace.
 		 * @param kind The completion's kind.
 		 */
-		constructor(
-			label: string | CompletionItemLabel,
-			replacementRange: readonly [number, number],
-			kind?: TerminalCompletionItemKind
-		);
+		constructor(label: string | CompletionItemLabel, replacementRange: readonly [number, number], kind?: TerminalCompletionItemKind);
 	}
 
 	/**
@@ -178,7 +177,7 @@ declare module 'vscode' {
 		 * A closed pull request completion item.
 		 * Example: `#41 Fix bug (closed)`
 		 */
-		PullRequestDone = 16,
+		PullRequestDone = 16
 	}
 
 	/**
@@ -208,7 +207,6 @@ declare module 'vscode' {
 	 * ], { showFiles: true, cwd: Uri.file('/home/user') });
 	 */
 	export class TerminalCompletionList<T extends TerminalCompletionItem = TerminalCompletionItem> {
-
 		/**
 		 * Resources that should be shown in the completions list for the cwd of the terminal.
 		 */
@@ -280,7 +278,9 @@ declare module 'vscode' {
 		 * 	}
 		 * }, '-');
 		 */
-		export function registerTerminalCompletionProvider<T extends TerminalCompletionItem>(provider: TerminalCompletionProvider<T>, ...triggerCharacters: string[]): Disposable;
+		export function registerTerminalCompletionProvider<T extends TerminalCompletionItem>(
+			provider: TerminalCompletionProvider<T>,
+			...triggerCharacters: string[]
+		): Disposable;
 	}
 }
-

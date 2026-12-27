@@ -16,7 +16,6 @@ import { ViewEventHandler } from '../../../common/viewEventHandler.js';
  * like the cursor, various decorations, etc.
  */
 export class OverviewRuler extends ViewEventHandler implements IOverviewRuler {
-
 	private readonly _context: ViewContext;
 	private readonly _domNode: FastDomNode<HTMLCanvasElement>;
 	private readonly _zoneManager: OverviewZoneManager;
@@ -135,13 +134,11 @@ export class OverviewRuler extends ViewEventHandler implements IOverviewRuler {
 	}
 
 	private _renderOneLane(ctx: CanvasRenderingContext2D, colorZones: ColorZone[], id2Color: string[], width: number): void {
-
 		let currentColorId = 0; // will never match a real color id which is > 0
 		let currentFrom = 0;
 		let currentTo = 0;
 
 		for (const zone of colorZones) {
-
 			const zoneColorId = zone.colorId;
 			const zoneFrom = zone.from;
 			const zoneTo = zone.to;
@@ -167,6 +164,5 @@ export class OverviewRuler extends ViewEventHandler implements IOverviewRuler {
 		}
 
 		ctx.fillRect(0, currentFrom, width, currentTo - currentFrom);
-
 	}
 }

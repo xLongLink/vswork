@@ -15,17 +15,19 @@ export function applyModelConfigurationDefaults(
 	preferences: IStringDictionary<unknown> | undefined,
 	schema: ILanguageModelConfigurationSchema | undefined,
 	keys: readonly string[] | undefined,
-	startupDefaults: readonly string[] = [],
+	startupDefaults: readonly string[] = []
 ): IStringDictionary<unknown> {
 	const result = { ...configuration };
 	if (!schema) {
 		return result;
 	}
 	const trackedKeys = new Set([
-		...keys ?? [],
+		...(keys ?? []),
 		...startupDefaults,
 		...Object.keys(configuration).filter(key => Object.hasOwn(configuration, modelConfigurationSourceKey(key))),
-		...Object.entries(schema.properties ?? {}).filter(([, property]) => property.readOnly).map(([key]) => key),
+		...Object.entries(schema.properties ?? {})
+			.filter(([, property]) => property.readOnly)
+			.map(([key]) => key)
 	]);
 	for (const key of trackedKeys) {
 		const property = schema?.properties?.[key];
@@ -46,8 +48,11 @@ export function applyModelConfigurationDefaults(
 		} else if (result[key] !== undefined && !satisfiesPropertySchema(result[key], property)) {
 			result[key] = property.default;
 		}
-		result[modelConfigurationSourceKey(key)] = property.readOnly ? 'managed'
-			: configuration[modelConfigurationSourceKey(key)] === 'default' || !supportedPreference || isModelConfigurationDefault(preferences, key) ? 'default' : 'explicit';
+		result[modelConfigurationSourceKey(key)] = property.readOnly
+			? 'managed'
+			: configuration[modelConfigurationSourceKey(key)] === 'default' || !supportedPreference || isModelConfigurationDefault(preferences, key)
+				? 'default'
+				: 'explicit';
 	}
 	return result;
 }
@@ -56,7 +61,7 @@ export function assertModelConfigurationWritable(values: IStringDictionary<unkno
 	for (const key of Object.keys(values)) {
 		const property = schema?.properties?.[key];
 		if (property?.readOnly) {
-			throw new Error(localize('chat.modelConfiguration.readOnly', "{0} is managed by the agent host and cannot be changed.", property.title ?? key));
+			throw new Error(localize('chat.modelConfiguration.readOnly', '{0} is managed by the agent host and cannot be changed.', property.title ?? key));
 		}
 	}
 }
@@ -104,7 +109,7 @@ export function extractSchemaDefaults(schema: ILanguageModelConfigurationSchema 
  */
 export function filterConfigurationToSchema(
 	values: IStringDictionary<unknown>,
-	schema: ILanguageModelConfigurationSchema | undefined,
+	schema: ILanguageModelConfigurationSchema | undefined
 ): IStringDictionary<unknown> {
 	const properties = schema?.properties;
 	if (!properties) {
@@ -150,16 +155,17 @@ function satisfiesPropertySchema(value: unknown, schema: IJSONSchema): boolean {
 		// in later drafts, so only the numeric form is comparable.
 		const exclusiveMinimum = typeof schema.exclusiveMinimum === 'number' ? schema.exclusiveMinimum : undefined;
 		const exclusiveMaximum = typeof schema.exclusiveMaximum === 'number' ? schema.exclusiveMaximum : undefined;
-		if ((schema.minimum !== undefined && value < schema.minimum)
-			|| (schema.maximum !== undefined && value > schema.maximum)
-			|| (exclusiveMinimum !== undefined && value <= exclusiveMinimum)
-			|| (exclusiveMaximum !== undefined && value >= exclusiveMaximum)) {
+		if (
+			(schema.minimum !== undefined && value < schema.minimum) ||
+			(schema.maximum !== undefined && value > schema.maximum) ||
+			(exclusiveMinimum !== undefined && value <= exclusiveMinimum) ||
+			(exclusiveMaximum !== undefined && value >= exclusiveMaximum)
+		) {
 			return false;
 		}
 	}
 	if (typeof value === 'string') {
-		if ((schema.minLength !== undefined && value.length < schema.minLength)
-			|| (schema.maxLength !== undefined && value.length > schema.maxLength)) {
+		if ((schema.minLength !== undefined && value.length < schema.minLength) || (schema.maxLength !== undefined && value.length > schema.maxLength)) {
 			return false;
 		}
 		if (schema.pattern !== undefined) {
@@ -177,14 +183,22 @@ function satisfiesPropertySchema(value: unknown, schema: IJSONSchema): boolean {
 
 function matchesJSONSchemaType(value: unknown, type: string): boolean {
 	switch (type) {
-		case 'string': return typeof value === 'string';
-		case 'number': return typeof value === 'number' && Number.isFinite(value);
-		case 'integer': return typeof value === 'number' && Number.isInteger(value);
-		case 'boolean': return typeof value === 'boolean';
-		case 'null': return value === null;
-		case 'array': return Array.isArray(value);
-		case 'object': return typeof value === 'object' && value !== null && !Array.isArray(value);
-		default: return false;
+		case 'string':
+			return typeof value === 'string';
+		case 'number':
+			return typeof value === 'number' && Number.isFinite(value);
+		case 'integer':
+			return typeof value === 'number' && Number.isInteger(value);
+		case 'boolean':
+			return typeof value === 'boolean';
+		case 'null':
+			return value === null;
+		case 'array':
+			return Array.isArray(value);
+		case 'object':
+			return typeof value === 'object' && value !== null && !Array.isArray(value);
+		default:
+			return false;
 	}
 }
 
@@ -211,7 +225,7 @@ function matchesJSONSchemaType(value: unknown, type: string): boolean {
 export function resolveModelConfiguration(
 	storedEntry: IStringDictionary<unknown> | undefined,
 	schemaDefaults: IStringDictionary<unknown>,
-	globalConfig: IStringDictionary<unknown> | undefined,
+	globalConfig: IStringDictionary<unknown> | undefined
 ): IStringDictionary<unknown> {
 	if (storedEntry) {
 		return { ...schemaDefaults, ...storedEntry };
@@ -231,7 +245,7 @@ export function resolveModelConfiguration(
 export function computeStoredConfiguration(
 	current: IStringDictionary<unknown>,
 	values: IStringDictionary<unknown>,
-	schemaDefaults: IStringDictionary<unknown>,
+	schemaDefaults: IStringDictionary<unknown>
 ): IStringDictionary<unknown> {
 	const merged = { ...current, ...values };
 	const stripped: IStringDictionary<unknown> = {};

@@ -51,10 +51,14 @@ suite('Chat move actions', () => {
 		const resource = LocalChatSessionUri.forSession('moving-session');
 		const model = store.add(new MockChatModel(resource));
 		let disposalCount = 0;
-		const references = new class extends ReferenceCollection<IChatModel> {
-			protected createReferencedObject(): IChatModel { return model; }
-			protected destroyReferencedObject(): void { disposalCount++; }
-		}();
+		const references = new (class extends ReferenceCollection<IChatModel> {
+			protected createReferencedObject(): IChatModel {
+				return model;
+			}
+			protected destroyReferencedObject(): void {
+				disposalCount++;
+			}
+		})();
 		const sourceRef = store.add(references.acquire(resource.toString()));
 		const destinationRef = store.add(new MutableDisposable<IReference<IChatModel>>());
 		const error = new Error('Unable to move chat');
@@ -74,7 +78,7 @@ suite('Chat move actions', () => {
 			onDidFocus: Event.None,
 			onDidShow: Event.None,
 			onDidHide: Event.None,
-			onDidChangeViewModel: Event.None,
+			onDidChangeViewModel: Event.None
 		});
 		const open = async () => {
 			state.disposalCountWhenOpening = disposalCount;
@@ -90,34 +94,43 @@ suite('Chat move actions', () => {
 				await open();
 				return model;
 			},
-			focusInput() { },
+			focusInput() {},
 			shownSession: constObservable(undefined),
-			reportShown() { },
+			reportShown() {}
 		});
 		const viewsService = upcastPartial<IViewsService>({
-			openView: mockObject<IViewsService>()().openView.resolves(view),
+			openView: mockObject<IViewsService>()().openView.resolves(view)
 		});
 		const instantiationService = store.add(new TestInstantiationService());
 		const chatService = upcastPartial<IChatService>({
-			acquireExistingSession: () => references.acquire(resource.toString()),
+			acquireExistingSession: () => references.acquire(resource.toString())
 		});
 		let sourceEditor: ChatEditorInput | undefined;
 		let sourceGroup: IEditorGroup | undefined;
 		if (options.editorClose) {
-			sourceEditor = store.add(new ChatEditorInput(
-				resource, {}, chatService,
-				upcastPartial<IDialogService>({}),
-				upcastPartial<IConfigurationService>({}),
-				upcastPartial<IChatSessionsService>({}),
-				instantiationService,
-				upcastPartial<IStorageService>({}),
-				new NullLogService(),
-				upcastPartial<IWorkspaceContextService>({}),
-				upcastPartial<IAgentHostEnablementService>({}),
-				new NullManagedSettingsService(),
-				{ _serviceBrand: undefined, gateInfo: { state: AccountPolicyGateState.Inactive }, onDidChangeGateInfo: Event.None, whenInitialized: async () => { } },
-				upcastPartial<ILocalChatAvailabilityService>({ hidden: constObservable(false) }),
-			));
+			sourceEditor = store.add(
+				new ChatEditorInput(
+					resource,
+					{},
+					chatService,
+					upcastPartial<IDialogService>({}),
+					upcastPartial<IConfigurationService>({}),
+					upcastPartial<IChatSessionsService>({}),
+					instantiationService,
+					upcastPartial<IStorageService>({}),
+					new NullLogService(),
+					upcastPartial<IWorkspaceContextService>({}),
+					upcastPartial<IAgentHostEnablementService>({}),
+					new NullManagedSettingsService(),
+					{
+						_serviceBrand: undefined,
+						gateInfo: { state: AccountPolicyGateState.Inactive },
+						onDidChangeGateInfo: Event.None,
+						whenInitialized: async () => {}
+					},
+					upcastPartial<ILocalChatAvailabilityService>({ hidden: constObservable(false) })
+				)
+			);
 			sourceEditor.updateModel(model);
 			sourceRef.dispose();
 			sourceGroup = upcastPartial<IEditorGroup>({
@@ -132,26 +145,51 @@ suite('Chat move actions', () => {
 					}
 					sourceEditor!.dispose();
 					return true;
-				},
+				}
 			});
 		}
-		const widgetService: IChatWidgetService = store.add(new ChatWidgetService(
-			upcastPartial<IEditorGroupsService>({ groups: sourceGroup ? [sourceGroup] : [] }),
-			viewsService,
-			upcastPartial<IQuickChatService>({}),
-			upcastPartial<ILayoutService>({}),
-			upcastPartial<IEditorService>({
-				openEditor: async () => { await open(); return undefined; },
-				closeEditor: async () => { await sourceGroup?.closeEditor(); },
-			}),
-			chatService,
-			new NullLogService(),
-			// The Chat view, as the host of its chats
-			upcastPartial<IChatViewHostService>(new ChatViewPaneHost(viewsService, upcastPartial<IViewDescriptorService>({}), upcastPartial<IWorkbenchLayoutService>({}), upcastPartial<IProgressService>({}))),
-		));
+		const widgetService: IChatWidgetService = store.add(
+			new ChatWidgetService(
+				upcastPartial<IEditorGroupsService>({ groups: sourceGroup ? [sourceGroup] : [] }),
+				viewsService,
+				upcastPartial<IQuickChatService>({}),
+				upcastPartial<ILayoutService>({}),
+				upcastPartial<IEditorService>({
+					openEditor: async () => {
+						await open();
+						return undefined;
+					},
+					closeEditor: async () => {
+						await sourceGroup?.closeEditor();
+					}
+				}),
+				chatService,
+				new NullLogService(),
+				// The Chat view, as the host of its chats
+				upcastPartial<IChatViewHostService>(
+					new ChatViewPaneHost(
+						viewsService,
+						upcastPartial<IViewDescriptorService>({}),
+						upcastPartial<IWorkbenchLayoutService>({}),
+						upcastPartial<IProgressService>({})
+					)
+				)
+			)
+		);
 		store.add(widgetService.register(widget));
 		instantiationService.set(IChatWidgetService, widgetService);
-		return { instantiationService, widgetService, widget, resource, sourceRef, sourceEditor, destinationRef, state, error, disposalCount: () => disposalCount };
+		return {
+			instantiationService,
+			widgetService,
+			widget,
+			resource,
+			sourceRef,
+			sourceEditor,
+			destinationRef,
+			state,
+			error,
+			disposalCount: () => disposalCount
+		};
 	}
 
 	for (const commandId of ['workbench.action.chat.openInEditor', 'workbench.action.chat.openInNewWindow']) {
@@ -163,7 +201,7 @@ suite('Chat move actions', () => {
 			assert.deepStrictEqual(services.state, {
 				disposalCountWhenOpening: 0,
 				cleared: true,
-				opened: true,
+				opened: true
 			});
 
 			services.destinationRef.clear();
@@ -177,7 +215,7 @@ suite('Chat move actions', () => {
 		assert.deepStrictEqual(services.state, {
 			disposalCountWhenOpening: 0,
 			cleared: true,
-			opened: true,
+			opened: true
 		});
 
 		services.destinationRef.clear();
@@ -213,15 +251,18 @@ suite('Chat move actions', () => {
 					await services.widgetService.openSession(services.resource, target);
 				}
 
-				assert.deepStrictEqual({
-					opened: services.state.opened,
-					sourceDisposed: services.sourceEditor?.isDisposed(),
-					disposals: services.disposalCount(),
-				}, {
-					opened: editorClose === 'success',
-					sourceDisposed: editorClose === 'success',
-					disposals: 0,
-				});
+				assert.deepStrictEqual(
+					{
+						opened: services.state.opened,
+						sourceDisposed: services.sourceEditor?.isDisposed(),
+						disposals: services.disposalCount()
+					},
+					{
+						opened: editorClose === 'success',
+						sourceDisposed: editorClose === 'success',
+						disposals: 0
+					}
+				);
 
 				services.sourceEditor?.dispose();
 				services.destinationRef.clear();

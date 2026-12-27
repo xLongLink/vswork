@@ -24,7 +24,6 @@ export interface ISessionWorkspaceDraft {
  * The workspace being created or edited. Until the user types a name, the name follows the default folder's name.
  */
 export class SessionWorkspaceDraftModel {
-
 	private _name: string;
 	private _nameEdited: boolean;
 	private _folders: URI[];
@@ -42,14 +41,26 @@ export class SessionWorkspaceDraftModel {
 		this._color = initial.color;
 	}
 
-	get name(): string { return this._nameEdited ? this._name : this._folders.length ? basename(this._folders[0]) : ''; }
-	get nameEdited(): boolean { return this._nameEdited; }
-	get folders(): readonly URI[] { return this._folders; }
-	get icon(): string | undefined { return this._icon; }
-	get color(): string | undefined { return this._color; }
+	get name(): string {
+		return this._nameEdited ? this._name : this._folders.length ? basename(this._folders[0]) : '';
+	}
+	get nameEdited(): boolean {
+		return this._nameEdited;
+	}
+	get folders(): readonly URI[] {
+		return this._folders;
+	}
+	get icon(): string | undefined {
+		return this._icon;
+	}
+	get color(): string | undefined {
+		return this._color;
+	}
 
 	/** Whether the workspace can be saved: it has a name and a folder. */
-	get isValid(): boolean { return this.name.trim().length > 0 && this._folders.length > 0; }
+	get isValid(): boolean {
+		return this.name.trim().length > 0 && this._folders.length > 0;
+	}
 
 	get draft(): ISessionWorkspaceDraft {
 		return { name: this.name.trim(), folders: [...this._folders], icon: this._icon, color: this._color };
@@ -106,8 +117,8 @@ export class SessionWorkspaceDraftModel {
 		return {
 			name: nameChanged ? draft.name : undefined,
 			folders: foldersChanged ? draft.folders : undefined,
-			icon: iconChanged ? draft.icon ?? null : undefined,
-			color: colorChanged ? draft.color ?? null : undefined,
+			icon: iconChanged ? (draft.icon ?? null) : undefined,
+			color: colorChanged ? (draft.color ?? null) : undefined
 		};
 	}
 
@@ -117,7 +128,8 @@ export class SessionWorkspaceDraftModel {
 	 */
 	getChanges(applied: ISessionWorkspaceDraft): ISessionWorkspaceChanges {
 		const draft = this.draft;
-		const hasAll = (folders: readonly URI[], others: readonly URI[]) => folders.every(folder => others.some(other => this.folderComparer.isEqual(folder, other)));
+		const hasAll = (folders: readonly URI[], others: readonly URI[]) =>
+			folders.every(folder => others.some(other => this.folderComparer.isEqual(folder, other)));
 		const firstFolder = draft.folders.at(0);
 		const appliedFirstFolder = applied.folders.at(0);
 		return {
@@ -125,7 +137,8 @@ export class SessionWorkspaceDraftModel {
 			icon: draft.icon !== applied.icon,
 			color: draft.color !== applied.color,
 			folders: !hasAll(draft.folders, applied.folders) || !hasAll(applied.folders, draft.folders),
-			defaultFolder: firstFolder && appliedFirstFolder ? !this.folderComparer.isEqual(firstFolder, appliedFirstFolder) : firstFolder !== appliedFirstFolder,
+			defaultFolder:
+				firstFolder && appliedFirstFolder ? !this.folderComparer.isEqual(firstFolder, appliedFirstFolder) : firstFolder !== appliedFirstFolder
 		};
 	}
 
@@ -144,7 +157,12 @@ export class SessionWorkspaceDraftModel {
 	 */
 	hasChanges(baseline: ISessionWorkspaceDraft): boolean {
 		const draft = this.draft;
-		return draft.name !== baseline.name || draft.icon !== baseline.icon || draft.color !== baseline.color || !isSameSessionWorkspaceFolders(draft.folders, baseline.folders, this.folderComparer);
+		return (
+			draft.name !== baseline.name ||
+			draft.icon !== baseline.icon ||
+			draft.color !== baseline.color ||
+			!isSameSessionWorkspaceFolders(draft.folders, baseline.folders, this.folderComparer)
+		);
 	}
 
 	/**
@@ -162,7 +180,12 @@ export class SessionWorkspaceDraftModel {
 			this._nameEdited = true;
 			changed = true;
 		}
-		if (changedElsewhere(workspace => workspace.folders, (a, b) => isSameSessionWorkspaceFolders(a, b, this.folderComparer))) {
+		if (
+			changedElsewhere(
+				workspace => workspace.folders,
+				(a, b) => isSameSessionWorkspaceFolders(a, b, this.folderComparer)
+			)
+		) {
 			this._folders = [...current.folders];
 			changed = true;
 		}
@@ -197,7 +220,12 @@ function getFolderKey(folder: URI, extUri: IExtUri): string {
  * folders, in any order: a folder matches whatever its trailing separators, and its casing where `extUri` ignores it. No
  * folders match no workspace.
  */
-export function findWorkspaceWithSameFolders<T extends { readonly uri: URI; readonly folders: readonly URI[]; readonly missing?: boolean }>(folders: readonly URI[], workspaces: readonly T[], extUri: IExtUri, exclude?: URI): T | undefined {
+export function findWorkspaceWithSameFolders<T extends { readonly uri: URI; readonly folders: readonly URI[]; readonly missing?: boolean }>(
+	folders: readonly URI[],
+	workspaces: readonly T[],
+	extUri: IExtUri,
+	exclude?: URI
+): T | undefined {
 	const toKeys = (uris: readonly URI[]) => new Set(uris.map(uri => getFolderKey(uri, extUri)));
 	const keys = toKeys(folders);
 	if (!keys.size) {

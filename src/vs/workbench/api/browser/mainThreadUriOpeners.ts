@@ -30,7 +30,6 @@ interface RegisteredOpenerMetadata {
 
 @extHostNamedCustomer(MainContext.MainThreadUriOpeners)
 export class MainThreadUriOpeners extends Disposable implements MainThreadUriOpenersShape, IExternalOpenerProvider {
-
 	private readonly proxy: ExtHostUriOpenersShape;
 	private readonly _registeredOpeners = new Map<string, RegisteredOpenerMetadata>();
 	private readonly _contributedExternalUriOpenersStore: ContributedExternalUriOpenersStore;
@@ -42,7 +41,7 @@ export class MainThreadUriOpeners extends Disposable implements MainThreadUriOpe
 		@IExtensionService private readonly extensionService: IExtensionService,
 		@IOpenerService private readonly openerService: IOpenerService,
 		@INotificationService private readonly notificationService: INotificationService,
-		@IHostService private readonly hostService: IHostService,
+		@IHostService private readonly hostService: IHostService
 	) {
 		super();
 		this.proxy = context.getProxy(ExtHostContext.ExtHostUriOpeners);
@@ -65,7 +64,6 @@ export class MainThreadUriOpeners extends Disposable implements MainThreadUriOpe
 	}
 
 	public async *getOpeners(targetUri: URI): AsyncIterable<IExternalUriOpener> {
-
 		// Currently we only allow openers for http and https urls
 		if (targetUri.scheme !== Schemas.http && targetUri.scheme !== Schemas.https) {
 			return;
@@ -91,52 +89,60 @@ export class MainThreadUriOpeners extends Disposable implements MainThreadUriOpe
 				}
 				return {
 					priority: result.priority,
-					targetUri: result.targetUri ? URI.revive(result.targetUri) : undefined,
+					targetUri: result.targetUri ? URI.revive(result.targetUri) : undefined
 				};
 			},
 			openExternalUri: async (href, ctx, token) => {
 				try {
 					await this.focusSourceWindow(ctx.sourceWindowId);
-					await this.proxy.$openUri(id, {
-						resolvedUri: URI.parse(href),
-						sourceUri: ctx.sourceUri,
-						viewColumn: ctx.viewColumn
-					}, token);
+					await this.proxy.$openUri(
+						id,
+						{
+							resolvedUri: URI.parse(href),
+							sourceUri: ctx.sourceUri,
+							viewColumn: ctx.viewColumn
+						},
+						token
+					);
 				} catch (e) {
 					if (!isCancellationError(e)) {
-						const openDefaultAction = new Action('default', localize('openerFailedUseDefault', "Open using default opener"), undefined, undefined, async () => {
-							await this.openerService.open(href, {
-								allowTunneling: false,
-								allowContributedOpeners: defaultExternalUriOpenerId,
-							});
-						});
+						const openDefaultAction = new Action(
+							'default',
+							localize('openerFailedUseDefault', 'Open using default opener'),
+							undefined,
+							undefined,
+							async () => {
+								await this.openerService.open(href, {
+									allowTunneling: false,
+									allowContributedOpeners: defaultExternalUriOpenerId
+								});
+							}
+						);
 						openDefaultAction.tooltip = href;
 
 						this.notificationService.notify({
 							severity: Severity.Error,
-							message: localize({
-								key: 'openerFailedMessage',
-								comment: ['{0} is the id of the opener. {1} is the url being opened.'],
-							}, 'Could not open uri with \'{0}\': {1}', id, e.toString()),
+							message: localize(
+								{
+									key: 'openerFailedMessage',
+									comment: ['{0} is the id of the opener. {1} is the url being opened.']
+								},
+								"Could not open uri with '{0}': {1}",
+								id,
+								e.toString()
+							),
 							actions: {
-								primary: [
-									openDefaultAction
-								]
+								primary: [openDefaultAction]
 							}
 						});
 					}
 				}
 				return true;
-			},
+			}
 		};
 	}
 
-	async $registerUriOpener(
-		id: string,
-		schemes: readonly string[],
-		extensionId: ExtensionIdentifier,
-		label: string,
-	): Promise<void> {
+	async $registerUriOpener(id: string, schemes: readonly string[], extensionId: ExtensionIdentifier, label: string): Promise<void> {
 		if (this._registeredOpeners.has(id)) {
 			throw new Error(`Opener with id '${id}' already registered`);
 		}
@@ -144,7 +150,7 @@ export class MainThreadUriOpeners extends Disposable implements MainThreadUriOpe
 		this._registeredOpeners.set(id, {
 			schemes: new Set(schemes),
 			label,
-			extensionId,
+			extensionId
 		});
 
 		this._contributedExternalUriOpenersStore.didRegisterOpener(id, extensionId.value);

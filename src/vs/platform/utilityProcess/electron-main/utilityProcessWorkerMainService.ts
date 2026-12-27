@@ -6,7 +6,13 @@
 import { Disposable, DisposableMap } from '../../../base/common/lifecycle.js';
 import { createDecorator } from '../../instantiation/common/instantiation.js';
 import { ILogService } from '../../log/common/log.js';
-import { IUtilityProcessWorkerCreateConfiguration, IOnDidTerminateUtilityrocessWorkerProcess, IUtilityProcessWorkerConfiguration, IUtilityProcessWorkerProcessExit, IUtilityProcessWorkerService } from '../common/utilityProcessWorkerService.js';
+import {
+	IUtilityProcessWorkerCreateConfiguration,
+	IOnDidTerminateUtilityrocessWorkerProcess,
+	IUtilityProcessWorkerConfiguration,
+	IUtilityProcessWorkerProcessExit,
+	IUtilityProcessWorkerService
+} from '../common/utilityProcessWorkerService.js';
 import { IWindowsMainService } from '../../windows/electron-main/windows.js';
 import { WindowUtilityProcess } from './utilityProcess.js';
 import { ITelemetryService } from '../../telemetry/common/telemetry.js';
@@ -18,12 +24,10 @@ import { ILifecycleMainService } from '../../lifecycle/electron-main/lifecycleMa
 export const IUtilityProcessWorkerMainService = createDecorator<IUtilityProcessWorkerMainService>('utilityProcessWorker');
 
 export interface IUtilityProcessWorkerMainService extends IUtilityProcessWorkerService {
-
 	readonly _serviceBrand: undefined;
 }
 
 export class UtilityProcessWorkerMainService extends Disposable implements IUtilityProcessWorkerMainService {
-
 	declare readonly _serviceBrand: undefined;
 
 	private readonly workers = this._register(new DisposableMap<number /* id */, UtilityProcessWorker>());
@@ -97,7 +101,6 @@ export class UtilityProcessWorkerMainService extends Disposable implements IUtil
 }
 
 class UtilityProcessWorker extends Disposable {
-
 	private readonly _onDidTerminate = this._register(new Emitter<IUtilityProcessWorkerProcessExit>());
 	readonly onDidTerminate = this._onDidTerminate.event;
 

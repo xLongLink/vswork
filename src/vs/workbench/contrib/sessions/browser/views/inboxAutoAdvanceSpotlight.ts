@@ -24,7 +24,7 @@ export class InboxAutoAdvanceSpotlight extends Disposable {
 		private readonly hasNext: boolean,
 		private readonly onDidShow: () => void,
 		@IOnboardingScenarioService private readonly onboardingService: IOnboardingScenarioService,
-		@IPreferencesService private readonly preferencesService: IPreferencesService,
+		@IPreferencesService private readonly preferencesService: IPreferencesService
 	) {
 		super();
 	}
@@ -36,51 +36,62 @@ export class InboxAutoAdvanceSpotlight extends Disposable {
 		const cancellation = new CancellationTokenSource();
 		this._register(toDisposable(() => cancellation.dispose(true)));
 		const id = 'sessions.inboxAutoAdvance';
-		this._register(onboardingScenarioRegistry.register({
-			id,
-			when: ChatContextKeys.enabled,
-			trigger: { kind: 'observable', signal: constObservable(false) },
-			presentation: {
-				kind: SPOTLIGHT_PRESENTATION_KIND,
-				payload: {
-					steps: [],
-					resolveSteps: async () => {
-						const target = this._register(this.revealSession());
-						return [{
-							id: 'repliedSession',
-							targetId: target.targetId,
-							onDidShow: this.onDidShow,
-							title: localize('inboxAutoAdvanceSpotlight.title', "Your session is here"),
-							description: new MarkdownString(localize('inboxAutoAdvanceSpotlight.description', "Your session moved to Working. {0} [Change auto-advance]({1}).",
-								this.hasNext
-									? localize('inboxAutoAdvanceSpotlight.next', "Inbox opened the next session.")
-									: localize('inboxAutoAdvanceSpotlight.empty', "Inbox is now empty."),
-								settingsLink,
-							), { isTrusted: { enabledCommands: ['workbench.action.openSettings'] } }),
-							onDidClickLink: link => {
-								if (link === settingsLink) {
-									openSettings = true;
-									cancellation.cancel();
+		this._register(
+			onboardingScenarioRegistry.register({
+				id,
+				when: ChatContextKeys.enabled,
+				trigger: { kind: 'observable', signal: constObservable(false) },
+				presentation: {
+					kind: SPOTLIGHT_PRESENTATION_KIND,
+					payload: {
+						steps: [],
+						resolveSteps: async () => {
+							const target = this._register(this.revealSession());
+							return [
+								{
+									id: 'repliedSession',
+									targetId: target.targetId,
+									onDidShow: this.onDidShow,
+									title: localize('inboxAutoAdvanceSpotlight.title', 'Your session is here'),
+									description: new MarkdownString(
+										localize(
+											'inboxAutoAdvanceSpotlight.description',
+											'Your session moved to Working. {0} [Change auto-advance]({1}).',
+											this.hasNext
+												? localize('inboxAutoAdvanceSpotlight.next', 'Inbox opened the next session.')
+												: localize('inboxAutoAdvanceSpotlight.empty', 'Inbox is now empty.'),
+											settingsLink
+										),
+										{ isTrusted: { enabledCommands: ['workbench.action.openSettings'] } }
+									),
+									onDidClickLink: link => {
+										if (link === settingsLink) {
+											openSettings = true;
+											cancellation.cancel();
+										}
+									},
+									primaryAction: {
+										label: localize('inboxAutoAdvanceSpotlight.return', 'Return to Session'),
+										run: () => {
+											returnToSession = true;
+										},
+										advance: true
+									},
+									endTourLabel: localize('inboxAutoAdvanceSpotlight.gotIt', 'Got It'),
+									focusEndTour: true,
+									placement: 'right',
+									allowTargetInteraction: true,
+									advanceOnTargetClick: true,
+									hideNext: false,
+									// The list can briefly recycle the row as the send and automatic navigation settle.
+									missingTarget: { kind: 'wait', timeoutMs: 2000, onTimeout: 'abort' }
 								}
-							},
-							primaryAction: {
-								label: localize('inboxAutoAdvanceSpotlight.return', "Return to Session"),
-								run: () => { returnToSession = true; },
-								advance: true,
-							},
-							endTourLabel: localize('inboxAutoAdvanceSpotlight.gotIt', "Got It"),
-							focusEndTour: true,
-							placement: 'right',
-							allowTargetInteraction: true,
-							advanceOnTargetClick: true,
-							hideNext: false,
-							// The list can briefly recycle the row as the send and automatic navigation settle.
-							missingTarget: { kind: 'wait', timeoutMs: 2000, onTimeout: 'abort' },
-						}];
-					},
-				} satisfies ISpotlightPayload,
-			},
-		}));
+							];
+						}
+					} satisfies ISpotlightPayload
+				}
+			})
+		);
 		try {
 			const outcome = await this.onboardingService.runScenario(id, cancellation.token);
 			if (openSettings && !this._store.isDisposed) {

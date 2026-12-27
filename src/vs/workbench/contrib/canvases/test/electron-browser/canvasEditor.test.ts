@@ -18,7 +18,12 @@ import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/tes
 import { runWithFakedTimers } from '../../../../../base/test/common/virtualScheduling/runWithFakedTimers.js';
 import { IAccessibleViewService, AccessibleViewType } from '../../../../../platform/accessibility/browser/accessibleView.js';
 import { IAccessibilityService } from '../../../../../platform/accessibility/common/accessibility.js';
-import { IBrowserViewBounds, IBrowserViewDialog, IBrowserViewLoadError, IBrowserViewLoadingEvent } from '../../../../../platform/browserView/common/browserView.js';
+import {
+	IBrowserViewBounds,
+	IBrowserViewDialog,
+	IBrowserViewLoadError,
+	IBrowserViewLoadingEvent
+} from '../../../../../platform/browserView/common/browserView.js';
 import { ILogService } from '../../../../../platform/log/common/log.js';
 import { IOpenerService, OpenOptions } from '../../../../../platform/opener/common/opener.js';
 import { IChatEntitlementService } from '../../../../services/chat/common/chatEntitlementService.js';
@@ -33,7 +38,13 @@ import { CanvasEditor } from '../../electron-browser/canvasEditor.js';
 suite('CanvasEditor', () => {
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 
-	function createHarness(harnessOptions?: { readonly isSessionsWindow?: boolean; readonly openerResult?: boolean; readonly aiHidden?: boolean; readonly screenshot?: VSBuffer; readonly initialLoad?: DeferredPromise<void> }) {
+	function createHarness(harnessOptions?: {
+		readonly isSessionsWindow?: boolean;
+		readonly openerResult?: boolean;
+		readonly aiHidden?: boolean;
+		readonly screenshot?: VSBuffer;
+		readonly initialLoad?: DeferredPromise<void>;
+	}) {
 		const parent = $('.canvas-test-parent');
 		parent.style.width = '400px';
 		parent.style.height = '200px';
@@ -60,11 +71,19 @@ suite('CanvasEditor', () => {
 		const dialogChanged = store.add(new Emitter<IBrowserViewDialog | undefined>());
 		let pendingDialog: IBrowserViewDialog | undefined;
 		let modelError: IBrowserViewLoadError | undefined;
-		store.add(loadingState.event(event => { modelError = event.error; }));
+		store.add(
+			loadingState.event(event => {
+				modelError = event.error;
+			})
+		);
 		const model = upcastPartial<IBrowserViewModel>({
 			url: 'https://example.test',
-			get error() { return modelError; },
-			get pendingDialog() { return pendingDialog; },
+			get error() {
+				return modelError;
+			},
+			get pendingDialog() {
+				return pendingDialog;
+			},
 			onDidChangeDialog: dialogChanged.event,
 			screenshot: harnessOptions?.screenshot,
 			onDidChangeFocus: Event.None,
@@ -82,7 +101,7 @@ suite('CanvasEditor', () => {
 				pendingLayouts.push(layout);
 				return layout.p;
 			},
-			dispose: () => disposed++,
+			dispose: () => disposed++
 		});
 		let view = Promise.resolve(model);
 		let initialLoad = harnessOptions?.initialLoad;
@@ -101,7 +120,7 @@ suite('CanvasEditor', () => {
 					await initialLoad.p;
 				}
 				return { model: await view, reused: false };
-			},
+			}
 		});
 		instantiationService.stub(IAccessibilityService, { isScreenReaderOptimized: () => false });
 		instantiationService.stub(IAccessibleViewService, {});
@@ -110,19 +129,28 @@ suite('CanvasEditor', () => {
 				opened.push({ resource: resource.toString(), options: openOptions });
 				openerCalled.complete();
 				return harnessOptions?.openerResult ?? true;
-			},
+			}
 		});
-		instantiationService.stub(IChatEntitlementService, upcastPartial<IChatEntitlementService>({ sentiment: upcastPartial<IChatEntitlementService['sentiment']>({ hidden: harnessOptions?.aiHidden === true }) }));
+		instantiationService.stub(
+			IChatEntitlementService,
+			upcastPartial<IChatEntitlementService>({
+				sentiment: upcastPartial<IChatEntitlementService['sentiment']>({ hidden: harnessOptions?.aiHidden === true })
+			})
+		);
 		instantiationService.stub(ILogService, {
 			warn: message => warningLogged.complete(String(message)),
-			error: message => errors.push(String(message)),
+			error: message => errors.push(String(message))
 		});
 		if (harnessOptions?.isSessionsWindow !== undefined) {
-			instantiationService.stub(IWorkbenchEnvironmentService, upcastPartial<IWorkbenchEnvironmentService>({ isSessionsWindow: harnessOptions.isSessionsWindow }));
+			instantiationService.stub(
+				IWorkbenchEnvironmentService,
+				upcastPartial<IWorkbenchEnvironmentService>({ isSessionsWindow: harnessOptions.isSessionsWindow })
+			);
 		}
 		instantiationService.stubInstance(WebContentsViewHost, {
-			screenshotElement: $('div'), pauseElement: $('div'),
-			onContainerCreated: () => { },
+			screenshotElement: $('div'),
+			pauseElement: $('div'),
+			onContainerCreated: () => {},
 			setModel: value => {
 				attached.push(value);
 				log.push(`host.model:${value ? 'attached' : 'none'}`);
@@ -130,23 +158,59 @@ suite('CanvasEditor', () => {
 					modelAttached.complete();
 				}
 			},
-			setVisible: value => { visible.push(value); log.push(`host.visible:${value}`); },
-			layout: () => { log.push('host.layout'); },
+			setVisible: value => {
+				visible.push(value);
+				log.push(`host.visible:${value}`);
+			},
+			layout: () => {
+				log.push('host.layout');
+			},
 			tryFocus: () => false,
-			dispose: () => { },
+			dispose: () => {}
 		});
 		const editor = store.add(instantiationService.createInstance(CanvasEditor, group));
 		editor.create(parent);
-		const input = store.add(instantiationService.createInstance(CanvasInput, {
-			providerId: 'local', session: URI.parse('session:/owner'), chat: URI.parse('chat:/owner'), canvas: URI.parse('canvas:/preview'),
-		}, {
-			resource: URI.parse('canvas:/preview'), instanceId: 'preview', title: 'Preview', source: URI.parse('https://example.test'),
-		}));
+		const input = store.add(
+			instantiationService.createInstance(
+				CanvasInput,
+				{
+					providerId: 'local',
+					session: URI.parse('session:/owner'),
+					chat: URI.parse('chat:/owner'),
+					canvas: URI.parse('canvas:/preview')
+				},
+				{
+					resource: URI.parse('canvas:/preview'),
+					instanceId: 'preview',
+					title: 'Preview',
+					source: URI.parse('https://example.test')
+				}
+			)
+		);
 		return {
-			editor, input, model, visible, attached, ownerVisible, openExternal, opened, modelAttached, openerCalled, warningLogged, parent, log, nativeBounds, errors,
-			get disposed() { return disposed; },
-			get created() { return created; },
-			requested, reloads,
+			editor,
+			input,
+			model,
+			visible,
+			attached,
+			ownerVisible,
+			openExternal,
+			opened,
+			modelAttached,
+			openerCalled,
+			warningLogged,
+			parent,
+			log,
+			nativeBounds,
+			errors,
+			get disposed() {
+				return disposed;
+			},
+			get created() {
+				return created;
+			},
+			requested,
+			reloads,
 			loadingState,
 			showDialog: () => {
 				pendingDialog = { requestId: 'load-dialog', type: 'alert', origin: 'https://example.test', message: 'Hello' };
@@ -157,8 +221,8 @@ suite('CanvasEditor', () => {
 			frozenFrame: () => parent.querySelector<HTMLElement>('.session-canvas-frozen-frame')?.style.backgroundImage,
 			message: () => parent.querySelector('.session-canvas-message')?.textContent,
 			reconnecting: () => !!parent.querySelector('.session-canvas-editor.provider-reconnecting'),
-			setView: (value: Promise<IBrowserViewModel>) => view = value,
-			setLoad: (value: DeferredPromise<void>) => initialLoad = value,
+			setView: (value: Promise<IBrowserViewModel>) => (view = value),
+			setLoad: (value: DeferredPromise<void>) => (initialLoad = value),
 			open: () => editor.setInput(input, undefined, { newInGroup: true }, CancellationToken.None),
 			/** Native layouts stay pending until the returned promises are settled. */
 			deferLayouts: (): DeferredPromise<void>[] => {
@@ -169,7 +233,7 @@ suite('CanvasEditor', () => {
 			show: async () => {
 				editor.setVisible(true);
 				await new Promise<void>(resolve => store.add(scheduleAtNextAnimationFrame(getWindow(parent), () => resolve())));
-			},
+			}
 		};
 	}
 
@@ -190,7 +254,7 @@ suite('CanvasEditor', () => {
 			await timeout(0);
 			const initiallyAttached = {
 				first: first.attached.at(-1) === first.model,
-				second: second.attached.at(-1) === first.model,
+				second: second.attached.at(-1) === first.model
 			};
 			const returning = secondVisible ? first : second;
 			const leaving = secondVisible ? second : first;
@@ -199,14 +263,17 @@ suite('CanvasEditor', () => {
 			await timeout(0);
 			const recovered = {
 				first: first.attached.at(-1) === first.model,
-				second: second.attached.at(-1) === first.model,
+				second: second.attached.at(-1) === first.model
 			};
 			await initialLoad.complete();
 			await timeout(0);
-			assert.deepStrictEqual({ initiallyAttached, recovered }, {
-				initiallyAttached: { first: !secondVisible, second: secondVisible },
-				recovered: { first: secondVisible, second: !secondVisible },
-			});
+			assert.deepStrictEqual(
+				{ initiallyAttached, recovered },
+				{
+					initiallyAttached: { first: !secondVisible, second: secondVisible },
+					recovered: { first: secondVisible, second: !secondVisible }
+				}
+			);
 		});
 	}
 
@@ -232,11 +299,14 @@ suite('CanvasEditor', () => {
 			const during = { reconnecting: harness.reconnecting(), visible: harness.visible.at(-1) };
 			await initialLoad.complete();
 			await timeout(0);
-			assert.deepStrictEqual({ before, during, after: { reconnecting: harness.reconnecting(), visible: harness.visible.at(-1) } }, {
-				before: { reconnecting: true, visible: false },
-				during: { reconnecting: !dialog, visible: dialog },
-				after: { reconnecting: false, visible: true },
-			});
+			assert.deepStrictEqual(
+				{ before, during, after: { reconnecting: harness.reconnecting(), visible: harness.visible.at(-1) } },
+				{
+					before: { reconnecting: true, visible: false },
+					during: { reconnecting: !dialog, visible: dialog },
+					after: { reconnecting: false, visible: true }
+				}
+			);
 		});
 	}
 
@@ -260,13 +330,18 @@ suite('CanvasEditor', () => {
 			const attachedBeforeCompletion = harness.attached.includes(harness.model);
 			await initialLoad.complete();
 			await timeout(0);
-			assert.deepStrictEqual({
-				attachedBeforeDialog, attachedBeforeCompletion, attachedAfterCompletion: harness.attached.includes(harness.model),
-			}, {
-				attachedBeforeDialog: dialogTiming === 'pending',
-				attachedBeforeCompletion: dialogTiming === 'pending' || dialogTiming === 'during load',
-				attachedAfterCompletion: dialogTiming !== 'stale load',
-			});
+			assert.deepStrictEqual(
+				{
+					attachedBeforeDialog,
+					attachedBeforeCompletion,
+					attachedAfterCompletion: harness.attached.includes(harness.model)
+				},
+				{
+					attachedBeforeDialog: dialogTiming === 'pending',
+					attachedBeforeCompletion: dialogTiming === 'pending' || dialogTiming === 'during load',
+					attachedAfterCompletion: dialogTiming !== 'stale load'
+				}
+			);
 		});
 	}
 
@@ -291,17 +366,20 @@ suite('CanvasEditor', () => {
 		harness.parent.style.display = '';
 		harness.editor.layout();
 		await timeout(0);
-		assert.deepStrictEqual({
-			attached: harness.attached.includes(harness.model),
-			shownWhileHidden: whileHidden.includes('host.visible:true'),
-			boundsWhileHidden: whileHidden.filter(entry => entry.startsWith('model.layout')),
-			reveal: harness.log.slice(whileHidden.length),
-		}, {
-			attached: true,
-			shownWhileHidden: false,
-			boundsWhileHidden: [],
-			reveal: ['model.layout:400x200', 'host.layout', 'host.visible:true'],
-		});
+		assert.deepStrictEqual(
+			{
+				attached: harness.attached.includes(harness.model),
+				shownWhileHidden: whileHidden.includes('host.visible:true'),
+				boundsWhileHidden: whileHidden.filter(entry => entry.startsWith('model.layout')),
+				reveal: harness.log.slice(whileHidden.length)
+			},
+			{
+				attached: true,
+				shownWhileHidden: false,
+				boundsWhileHidden: [],
+				reveal: ['model.layout:400x200', 'host.layout', 'host.visible:true']
+			}
+		);
 	});
 
 	test('sends native bounds before revealing an attached model', async () => {
@@ -314,7 +392,7 @@ suite('CanvasEditor', () => {
 			'host.model:attached',
 			'model.layout:400x200',
 			'host.layout',
-			'host.visible:true',
+			'host.visible:true'
 		]);
 	});
 
@@ -331,13 +409,16 @@ suite('CanvasEditor', () => {
 		const pending = harness.log.slice(showStart);
 		await layouts[0].complete();
 		await timeout(0);
-		assert.deepStrictEqual({
-			pending,
-			applied: harness.log.slice(showStart + pending.length),
-		}, {
-			pending: ['model.layout:400x200'],
-			applied: ['host.layout', 'host.visible:true'],
-		});
+		assert.deepStrictEqual(
+			{
+				pending,
+				applied: harness.log.slice(showStart + pending.length)
+			},
+			{
+				pending: ['model.layout:400x200'],
+				applied: ['host.layout', 'host.visible:true']
+			}
+		);
 	});
 
 	test('reveals an attached model only after its native bounds are applied', async () => {
@@ -350,10 +431,13 @@ suite('CanvasEditor', () => {
 		const pending = [...harness.log];
 		await layouts[0].complete();
 		await timeout(0);
-		assert.deepStrictEqual({ pending, applied: harness.log.slice(pending.length) }, {
-			pending: ['host.visible:false', 'host.model:attached', 'model.layout:400x200'],
-			applied: ['host.layout', 'host.visible:true'],
-		});
+		assert.deepStrictEqual(
+			{ pending, applied: harness.log.slice(pending.length) },
+			{
+				pending: ['host.visible:false', 'host.model:attached', 'model.layout:400x200'],
+				applied: ['host.layout', 'host.visible:true']
+			}
+		);
 	});
 
 	test('refreshes overlays of a resized visible model only after its new bounds are applied', async () => {
@@ -369,10 +453,13 @@ suite('CanvasEditor', () => {
 		const pending = harness.log.slice(resizeStart);
 		await layouts[0].complete();
 		await timeout(0);
-		assert.deepStrictEqual({ pending, applied: harness.log.slice(resizeStart + pending.length) }, {
-			pending: ['model.layout:300x200'],
-			applied: ['host.layout', 'host.visible:true'],
-		});
+		assert.deepStrictEqual(
+			{ pending, applied: harness.log.slice(resizeStart + pending.length) },
+			{
+				pending: ['model.layout:300x200'],
+				applied: ['host.layout', 'host.visible:true']
+			}
+		);
 	});
 
 	test('fits the native view to the container shape a host frame gives it', async () => {
@@ -392,10 +479,13 @@ suite('CanvasEditor', () => {
 		wrapper.style.margin = '0 1px 1px';
 		wrapper.querySelector<HTMLElement>('.browser-container')!.style.borderRadius = '6px';
 		harness.editor.layout();
-		assert.deepStrictEqual({ unframed, framed: shape() }, {
-			unframed: { left: 0, top: 0, width: 400, height: 200, cornerRadius: 0 },
-			framed: { left: 1, top: 0, width: 398, height: 199, cornerRadius: 6 },
-		});
+		assert.deepStrictEqual(
+			{ unframed, framed: shape() },
+			{
+				unframed: { left: 0, top: 0, width: 400, height: 200, cornerRadius: 0 },
+				framed: { left: 1, top: 0, width: 398, height: 199, cornerRadius: 6 }
+			}
+		);
 	});
 
 	test('keeps an attached model hidden when its native bounds cannot be applied', async () => {
@@ -406,10 +496,13 @@ suite('CanvasEditor', () => {
 		await harness.modelAttached.p;
 		await layouts[0].error(new Error('view is gone'));
 		await timeout(0);
-		assert.deepStrictEqual({ log: harness.log, errors: harness.errors }, {
-			log: ['host.visible:false', 'host.model:attached', 'model.layout:400x200', 'host.visible:false', 'host.layout'],
-			errors: ['[CanvasEditor] Failed to layout canvas'],
-		});
+		assert.deepStrictEqual(
+			{ log: harness.log, errors: harness.errors },
+			{
+				log: ['host.visible:false', 'host.model:attached', 'model.layout:400x200', 'host.visible:false', 'host.layout'],
+				errors: ['[CanvasEditor] Failed to layout canvas']
+			}
+		);
 	});
 
 	test('reveals an attached model only for its latest pending layout', async () => {
@@ -426,11 +519,14 @@ suite('CanvasEditor', () => {
 		const afterStale = harness.log.slice(sent.length);
 		await layouts[1].complete();
 		await timeout(0);
-		assert.deepStrictEqual({ sent, afterStale, afterLatest: harness.log.slice(sent.length + afterStale.length) }, {
-			sent: ['host.visible:false', 'host.model:attached', 'model.layout:400x200', 'model.layout:300x200'],
-			afterStale: [],
-			afterLatest: ['host.layout', 'host.visible:true'],
-		});
+		assert.deepStrictEqual(
+			{ sent, afterStale, afterLatest: harness.log.slice(sent.length + afterStale.length) },
+			{
+				sent: ['host.visible:false', 'host.model:attached', 'model.layout:400x200', 'model.layout:300x200'],
+				afterStale: [],
+				afterLatest: ['host.layout', 'host.visible:true']
+			}
+		);
 	});
 
 	test('does not reveal a pending layout after its pane is hidden', async () => {
@@ -504,17 +600,30 @@ suite('CanvasEditor', () => {
 		pending.complete(harness.model);
 		await timeout(0);
 
-		assert.deepStrictEqual({
-			healthyOffered, failedOffered, pendingOffered, pendingDisabled,
-			afterOffered: button.style.display !== 'none',
-			focusPreserved: harness.parent.ownerDocument.activeElement === focusTarget,
-			reloads: harness.reloads,
-			message: harness.message(),
-			attachments: harness.attached.length,
-		}, {
-			healthyOffered: false, failedOffered: true, pendingOffered: true, pendingDisabled: 'true',
-			afterOffered: false, focusPreserved: true, reloads: [false, true], message: '', attachments: 1,
-		});
+		assert.deepStrictEqual(
+			{
+				healthyOffered,
+				failedOffered,
+				pendingOffered,
+				pendingDisabled,
+				afterOffered: button.style.display !== 'none',
+				focusPreserved: harness.parent.ownerDocument.activeElement === focusTarget,
+				reloads: harness.reloads,
+				message: harness.message(),
+				attachments: harness.attached.length
+			},
+			{
+				healthyOffered: false,
+				failedOffered: true,
+				pendingOffered: true,
+				pendingDisabled: 'true',
+				afterOffered: false,
+				focusPreserved: true,
+				reloads: [false, true],
+				message: '',
+				attachments: 1
+			}
+		);
 	});
 
 	test('keeps a failed reload attached and retryable instead of recreating its page', async () => {
@@ -529,17 +638,27 @@ suite('CanvasEditor', () => {
 		harness.reloadButton().click();
 		pending.error(new Error('load failed'));
 		await timeout(0);
-		const afterFailure = { offered: harness.reloadButton().style.display !== 'none', attached: harness.attached.at(-1) === harness.model, message: harness.message() };
+		const afterFailure = {
+			offered: harness.reloadButton().style.display !== 'none',
+			attached: harness.attached.at(-1) === harness.model,
+			message: harness.message()
+		};
 		harness.setView(Promise.resolve(harness.model));
 		harness.reloadButton().click();
 		harness.loadingState.fire({ loading: true });
 		harness.loadingState.fire({ loading: false });
 		await timeout(0);
 
-		assert.deepStrictEqual({ afterFailure, reloads: harness.reloads, attachments: harness.attached.length, errors: harness.errors, message: harness.message() }, {
-			afterFailure: { offered: true, attached: true, message: 'The canvas could not be loaded.' },
-			reloads: [false, true, true], attachments: 1, errors: ['[CanvasEditor] Failed to load canvas'], message: '',
-		});
+		assert.deepStrictEqual(
+			{ afterFailure, reloads: harness.reloads, attachments: harness.attached.length, errors: harness.errors, message: harness.message() },
+			{
+				afterFailure: { offered: true, attached: true, message: 'The canvas could not be loaded.' },
+				reloads: [false, true, true],
+				attachments: 1,
+				errors: ['[CanvasEditor] Failed to load canvas'],
+				message: ''
+			}
+		);
 	});
 
 	test('drops stale reload completions and activation after source, owner or view lifetime changes', async () => {
@@ -578,7 +697,7 @@ suite('CanvasEditor', () => {
 			{ transition: 'membership', offered: false, reloads: [false, true], message: 'Reconnecting to the canvas provider…' },
 			{ transition: 'owner', offered: false, reloads: [false, true], message: 'This canvas is only shown beside its owning conversation.' },
 			{ transition: 'clear', offered: false, reloads: [false, true], message: '' },
-			{ transition: 'dispose', offered: false, reloads: [false, true], message: undefined },
+			{ transition: 'dispose', offered: false, reloads: [false, true], message: undefined }
 		]);
 	});
 
@@ -595,11 +714,16 @@ suite('CanvasEditor', () => {
 		await timeout(0);
 		button.click();
 
-		assert.deepStrictEqual({
-			reconnecting: harness.reconnecting(), visible: button.style.display !== 'none',
-			disabled: button.getAttribute('aria-disabled'), focused: harness.parent.ownerDocument.activeElement === button,
-			reloads: harness.reloads,
-		}, { reconnecting: true, visible: true, disabled: 'true', focused: true, reloads: [false] });
+		assert.deepStrictEqual(
+			{
+				reconnecting: harness.reconnecting(),
+				visible: button.style.display !== 'none',
+				disabled: button.getAttribute('aria-disabled'),
+				focused: harness.parent.ownerDocument.activeElement === button,
+				reloads: harness.reloads
+			},
+			{ reconnecting: true, visible: true, disabled: 'true', focused: true, reloads: [false] }
+		);
 	});
 
 	test('loads a returning source while a newer in-place load is still pending', async () => {
@@ -618,10 +742,13 @@ suite('CanvasEditor', () => {
 		await pendingLoad.complete(harness.model);
 		await timeout(0);
 
-		assert.deepStrictEqual({ requested: harness.requested, errors: harness.errors }, {
-			requested: ['https://example.test/', 'https://example.test/next', 'https://example.test/'],
-			errors: [],
-		});
+		assert.deepStrictEqual(
+			{ requested: harness.requested, errors: harness.errors },
+			{
+				requested: ['https://example.test/', 'https://example.test/next', 'https://example.test/'],
+				errors: []
+			}
+		);
 	});
 
 	test('keeps its own frozen frame and reconnect status while the retained page loads or fails', async () => {
@@ -642,10 +769,13 @@ suite('CanvasEditor', () => {
 		harness.loadingState.fire({ loading: false });
 		await timeout(0);
 
-		assert.deepStrictEqual({ whileReconnecting, afterReconnect: { frame: harness.frozenFrame(), message: harness.message() } }, {
-			whileReconnecting: { frame: `url("data:image/jpeg;base64,${encodeBase64(screenshot)}")`, message: 'Reconnecting to the canvas provider…' },
-			afterReconnect: { frame: '', message: '' },
-		});
+		assert.deepStrictEqual(
+			{ whileReconnecting, afterReconnect: { frame: harness.frozenFrame(), message: harness.message() } },
+			{
+				whileReconnecting: { frame: `url("data:image/jpeg;base64,${encodeBase64(screenshot)}")`, message: 'Reconnecting to the canvas provider…' },
+				afterReconnect: { frame: '', message: '' }
+			}
+		);
 	});
 
 	test('freezes the attached page while its provider reconnects and reveals it only after the fresh source loads', async () => {
@@ -664,44 +794,51 @@ suite('CanvasEditor', () => {
 		harness.input.setCanvas({ ...canvas, source: URI.parse('http://127.0.0.1:54321/') });
 		await timeout(0);
 
-		assert.deepStrictEqual({
-			whileReconnecting,
-			afterReconnect: { log: harness.log, message: harness.message(), reconnecting: harness.reconnecting() },
-			disposed: harness.disposed,
-		}, {
-			whileReconnecting: {
-				log: ['host.visible:false', 'host.layout', 'host.visible:false', 'host.layout'],
-				message: 'Reconnecting to the canvas provider…',
-				reconnecting: true,
+		assert.deepStrictEqual(
+			{
+				whileReconnecting,
+				afterReconnect: { log: harness.log, message: harness.message(), reconnecting: harness.reconnecting() },
+				disposed: harness.disposed
 			},
-			afterReconnect: { log: ['model.layout:400x200', 'host.layout', 'host.visible:true'], message: '', reconnecting: false },
-			disposed: 0,
-		});
+			{
+				whileReconnecting: {
+					log: ['host.visible:false', 'host.layout', 'host.visible:false', 'host.layout'],
+					message: 'Reconnecting to the canvas provider…',
+					reconnecting: true
+				},
+				afterReconnect: { log: ['model.layout:400x200', 'host.layout', 'host.visible:true'], message: '', reconnecting: false },
+				disposed: 0
+			}
+		);
 	});
 
-	test('reports the provider unavailable when it does not reconnect, keeping the frozen frame', () => runWithFakedTimers({}, async () => {
-		const harness = createHarness();
-		await harness.open();
-		await harness.modelAttached.p;
-		const canvas = harness.input.canvas.get();
-		assert.ok(canvas);
-		harness.input.setCanvas({ ...canvas, source: undefined });
-		const reconnectingMessage = harness.message();
-		await timeout(60_000);
+	test('reports the provider unavailable when it does not reconnect, keeping the frozen frame', () =>
+		runWithFakedTimers({}, async () => {
+			const harness = createHarness();
+			await harness.open();
+			await harness.modelAttached.p;
+			const canvas = harness.input.canvas.get();
+			assert.ok(canvas);
+			harness.input.setCanvas({ ...canvas, source: undefined });
+			const reconnectingMessage = harness.message();
+			await timeout(60_000);
 
-		assert.deepStrictEqual({
-			reconnectingMessage,
-			message: harness.message(),
-			reconnecting: harness.reconnecting(),
-			attached: harness.attached.at(-1) === harness.model,
-		}, {
-			reconnectingMessage: 'Reconnecting to the canvas provider…',
-			message: 'The canvas provider is unavailable.',
-			reconnecting: true,
-			attached: true,
-		});
-		harness.editor.clearInput();
-	}));
+			assert.deepStrictEqual(
+				{
+					reconnectingMessage,
+					message: harness.message(),
+					reconnecting: harness.reconnecting(),
+					attached: harness.attached.at(-1) === harness.model
+				},
+				{
+					reconnectingMessage: 'Reconnecting to the canvas provider…',
+					message: 'The canvas provider is unavailable.',
+					reconnecting: true,
+					attached: true
+				}
+			);
+			harness.editor.clearInput();
+		}));
 
 	test('leaves a late service-owned model detached when its owner is hidden', async () => {
 		const harness = createHarness();
@@ -728,15 +865,17 @@ suite('CanvasEditor', () => {
 		await harness.modelAttached.p;
 		harness.openExternal.fire('http://localhost:3000/details');
 		await harness.openerCalled.p;
-		assert.deepStrictEqual(harness.opened, [{
-			resource: 'http://localhost:3000/details',
-			options: {
-				openExternal: true,
-				fromUserGesture: true,
-				allowContributedOpeners: true,
-				sourceWindowId: mainWindow.vscodeWindowId,
-			},
-		}]);
+		assert.deepStrictEqual(harness.opened, [
+			{
+				resource: 'http://localhost:3000/details',
+				options: {
+					openExternal: true,
+					fromUserGesture: true,
+					allowContributedOpeners: true,
+					sourceWindowId: mainWindow.vscodeWindowId
+				}
+			}
+		]);
 	});
 
 	test('opens an agent session link in the workbench only, never as an external link, and not while AI is hidden', async () => {
@@ -752,7 +891,7 @@ suite('CanvasEditor', () => {
 		}
 		assert.deepStrictEqual(results, {
 			aiShown: [{ resource: link, options: { fromUserGesture: true, sourceWindowId: mainWindow.vscodeWindowId } }],
-			aiHidden: [],
+			aiHidden: []
 		});
 	});
 
@@ -767,20 +906,26 @@ suite('CanvasEditor', () => {
 	test('accessibility help describes external links, reopen affordances and closing the canvas itself', () => {
 		const closeHelp = [false, true].map(isSessionsWindow => {
 			const provider = store.add(createHarness({ isSessionsWindow }).editor.createAccessibleProvider(AccessibleViewType.Help));
-			return provider.provideContent().split('\n\n').filter(paragraph => paragraph.startsWith('User-initiated HTTP') || paragraph.startsWith('Closing the tab') || paragraph.startsWith('To close the canvas'));
+			return provider
+				.provideContent()
+				.split('\n\n')
+				.filter(
+					paragraph =>
+						paragraph.startsWith('User-initiated HTTP') || paragraph.startsWith('Closing the tab') || paragraph.startsWith('To close the canvas')
+				);
 		});
 
 		assert.deepStrictEqual(closeHelp, [
 			[
 				'User-initiated HTTP and HTTPS links that request a new tab or window open outside the canvas.',
 				'Closing the tab hides this canvas. Reopen it from its canvas pill or ask the agent to open it again.',
-				'To close the canvas itself, which also notifies the canvas extension that provides it, use Close Canvas from its canvas pill.',
+				'To close the canvas itself, which also notifies the canvas extension that provides it, use Close Canvas from its canvas pill.'
 			],
 			[
 				'User-initiated HTTP and HTTPS links that request a new tab or window open outside the canvas.',
 				'Closing the tab hides this canvas. Use the Add Tab menu in the editor toolbar, then Canvas, to open any available canvas or reopen a hidden canvas.',
-				'To close the canvas itself, which also notifies the canvas extension that provides it, use Close Canvas from its canvas pill.',
-			],
+				'To close the canvas itself, which also notifies the canvas extension that provides it, use Close Canvas from its canvas pill.'
+			]
 		]);
 	});
 });

@@ -4,7 +4,6 @@
  *--------------------------------------------------------------------------------------------*/
 
 declare module 'vscode' {
-
 	/**
 	 * The pair of documents being compared in a custom editor diff.
 	 */
@@ -36,7 +35,6 @@ declare module 'vscode' {
 	}
 
 	export interface CustomReadonlyEditorProvider<T extends CustomDocument = CustomDocument> {
-
 		/**
 		 * Resolve a custom editor that shows the diff between two documents using a single webview.
 		 *
@@ -57,11 +55,14 @@ declare module 'vscode' {
 		 *
 		 * @returns Thenable indicating that the custom diff editor has been resolved.
 		 */
-		resolveCustomEditorSideBySideDiff?(documents: CustomEditorDiffDocuments<T>, webviewPanels: CustomEditorSideBySideDiffWebviewPanels, token: CancellationToken): Thenable<void> | void;
+		resolveCustomEditorSideBySideDiff?(
+			documents: CustomEditorDiffDocuments<T>,
+			webviewPanels: CustomEditorSideBySideDiffWebviewPanels,
+			token: CancellationToken
+		): Thenable<void> | void;
 	}
 
 	export interface CustomTextEditorProvider {
-
 		/**
 		 * Resolve a custom editor for a diff between two text resources using a single webview.
 		 *
@@ -71,7 +72,11 @@ declare module 'vscode' {
 		 *
 		 * @returns Thenable indicating that the custom diff editor has been resolved.
 		 */
-		resolveCustomTextEditorInlineDiff?(documents: CustomEditorDiffDocuments<TextDocument>, webviewPanel: WebviewPanel, token: CancellationToken): Thenable<void> | void;
+		resolveCustomTextEditorInlineDiff?(
+			documents: CustomEditorDiffDocuments<TextDocument>,
+			webviewPanel: WebviewPanel,
+			token: CancellationToken
+		): Thenable<void> | void;
 
 		/**
 		 * Resolve a side-by-side custom editor diff between two text resources.
@@ -82,6 +87,10 @@ declare module 'vscode' {
 		 *
 		 * @returns Thenable indicating that the custom diff editor has been resolved.
 		 */
-		resolveCustomTextEditorSideBySideDiff?(documents: CustomEditorDiffDocuments<TextDocument>, webviewPanels: CustomEditorSideBySideDiffWebviewPanels, token: CancellationToken): Thenable<void> | void;
+		resolveCustomTextEditorSideBySideDiff?(
+			documents: CustomEditorDiffDocuments<TextDocument>,
+			webviewPanels: CustomEditorSideBySideDiffWebviewPanels,
+			token: CancellationToken
+		): Thenable<void> | void;
 	}
 }

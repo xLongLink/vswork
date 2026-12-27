@@ -59,7 +59,8 @@ export const SetArtifactsToolData: IToolData = {
 	toolReferenceName: 'artifacts',
 	legacyToolReferenceFullNames: ['Set Session Artifacts'],
 	displayName: localize('tool.setArtifacts.displayName', 'Set Session Artifacts'),
-	modelDescription: 'Set the list of artifacts for the current session. Each artifact has a label and either a uri or a toolCallId+dataPartIndex reference, plus an optional type (devServer, screenshot, plan). This overwrites the entire artifact list. URIs must be fully qualified with a scheme (e.g. https://localhost:3000, file:///tmp/plan.md). To reference a screenshot or image from a previous tool result, use toolCallId and dataPartIndex instead of uri.\n\nWhen to use this tool:\n- When creating or updating a plan saved to session memory — set a plan artifact so the user can view it in the artifact panel\n- When taking screenshots or producing visual output — set a screenshot artifact to surface the image\n- When starting a dev server — set a devServer artifact with the URL so the user can access it\n- When producing important documents, drafts, or temporary markdown files — set an artifact to make them easily accessible\n- After verification steps that produce visual results — update artifacts with screenshots showing the outcome\n\nWorkflow:\n- Prefer artifacts over printing long content inline in chat. Save content to a file or memory, then set an artifact pointing to it.\n- When updating plans or documents, update both the underlying file AND the artifact list.\n- Keep artifact labels concise and descriptive.',
+	modelDescription:
+		'Set the list of artifacts for the current session. Each artifact has a label and either a uri or a toolCallId+dataPartIndex reference, plus an optional type (devServer, screenshot, plan). This overwrites the entire artifact list. URIs must be fully qualified with a scheme (e.g. https://localhost:3000, file:///tmp/plan.md). To reference a screenshot or image from a previous tool result, use toolCallId and dataPartIndex instead of uri.\n\nWhen to use this tool:\n- When creating or updating a plan saved to session memory — set a plan artifact so the user can view it in the artifact panel\n- When taking screenshots or producing visual output — set a screenshot artifact to surface the image\n- When starting a dev server — set a devServer artifact with the URL so the user can access it\n- When producing important documents, drafts, or temporary markdown files — set an artifact to make them easily accessible\n- After verification steps that produce visual results — update artifacts with screenshots showing the outcome\n\nWorkflow:\n- Prefer artifacts over printing long content inline in chat. Save content to a file or memory, then set an artifact pointing to it.\n- When updating plans or documents, update both the underlying file AND the artifact list.\n- Keep artifact labels concise and descriptive.',
 	canBeReferencedInPrompt: true,
 	source: ToolDataSource.Internal,
 	inputSchema
@@ -70,17 +71,16 @@ interface ISetArtifactsToolInput {
 }
 
 export class SetArtifactsTool implements IToolImpl {
-
 	constructor(
 		@IChatArtifactsService private readonly _chatArtifactsService: IChatArtifactsService,
 		@IFileService private readonly _fileService: IFileService,
-		@IChatService private readonly _chatService: IChatService,
-	) { }
+		@IChatService private readonly _chatService: IChatService
+	) {}
 
 	async prepareToolInvocation(_context: IToolInvocationPreparationContext, _token: CancellationToken): Promise<IPreparedToolInvocation | undefined> {
 		return {
-			pastTenseMessage: new MarkdownString(localize('tool.setArtifacts.pastTense', "Updated session artifacts")),
-			presentation: ToolInvocationPresentation.Hidden,
+			pastTenseMessage: new MarkdownString(localize('tool.setArtifacts.pastTense', 'Updated session artifacts')),
+			presentation: ToolInvocationPresentation.Hidden
 		};
 	}
 
@@ -103,8 +103,8 @@ export class SetArtifactsTool implements IToolImpl {
 			if (uri) {
 				const parsed = URI.parse(uri);
 				if (parsed.scheme !== 'http' && parsed.scheme !== 'https') {
-					if (!await this._fileService.exists(parsed)) {
-						throw new Error(localize('tool.setArtifacts.uriNotFound', "Artifact URI does not exist: {0}", uri));
+					if (!(await this._fileService.exists(parsed))) {
+						throw new Error(localize('tool.setArtifacts.uriNotFound', 'Artifact URI does not exist: {0}', uri));
 					}
 				}
 			}
@@ -123,7 +123,7 @@ export class SetArtifactsTool implements IToolImpl {
 		}
 
 		return {
-			content: [{ kind: 'text', value: localize('tool.setArtifacts.success', "Set {0} artifact(s)", artifacts.length) }]
+			content: [{ kind: 'text', value: localize('tool.setArtifacts.success', 'Set {0} artifact(s)', artifacts.length) }]
 		};
 	}
 
@@ -138,9 +138,11 @@ export class SetArtifactsTool implements IToolImpl {
 				continue;
 			}
 			for (const part of response.response.value) {
-				if ((part.kind === 'toolInvocation' || part.kind === 'toolInvocationSerialized') &&
+				if (
+					(part.kind === 'toolInvocation' || part.kind === 'toolInvocationSerialized') &&
 					part.toolCallId === subAgentInvocationId &&
-					part.toolSpecificData?.kind === 'subagent') {
+					part.toolSpecificData?.kind === 'subagent'
+				) {
 					return part.toolSpecificData.agentName;
 				}
 			}

@@ -23,7 +23,11 @@ const chatPetAppearanceTargets: readonly ChatPetAppearanceTarget[] = ['both', 'e
  */
 export type ChatPetAppearanceSelection = 'all' | ChatPetWindowKind | undefined;
 
-export function getChatPetAppearanceSelection<T>(target: ChatPetAppearanceTarget, getWindowValue: (windowKind: ChatPetWindowKind) => T, option: T): ChatPetAppearanceSelection {
+export function getChatPetAppearanceSelection<T>(
+	target: ChatPetAppearanceTarget,
+	getWindowValue: (windowKind: ChatPetWindowKind) => T,
+	option: T
+): ChatPetAppearanceSelection {
 	const targetWindows = getChatPetAppearanceTargetWindows(target);
 	const selectingWindows = targetWindows.filter(windowKind => getWindowValue(windowKind) === option);
 	if (selectingWindows.length === 0) {
@@ -50,37 +54,50 @@ export function getChatPetTargetAccessory(chatPetService: IChatPetService, targe
 function getChatPetAppearanceTargetLabel(target: ChatPetAppearanceTarget): string {
 	switch (target) {
 		case 'both':
-			return localize('chatPet.appearanceTarget.both', "Both Windows");
+			return localize('chatPet.appearanceTarget.both', 'Both Windows');
 		case 'editor':
-			return localize('chatPet.appearanceTarget.editor', "Editor Window");
+			return localize('chatPet.appearanceTarget.editor', 'Editor Window');
 		case 'agents':
-			return localize('chatPet.appearanceTarget.agents', "Agents Window");
+			return localize('chatPet.appearanceTarget.agents', 'Agents Window');
 	}
 }
 
 /** Renders the choice of windows that Blobby's color and hat changes apply to. */
-export function renderChatPetAppearanceTargetPicker(parent: HTMLElement, target: ISettableObservable<ChatPetAppearanceTarget>, onDidRequestClose: () => void): IDisposable {
+export function renderChatPetAppearanceTargetPicker(
+	parent: HTMLElement,
+	target: ISettableObservable<ChatPetAppearanceTarget>,
+	onDidRequestClose: () => void
+): IDisposable {
 	const store = new DisposableStore();
 	const container = DOM.append(parent, DOM.$('.chat-pet-appearance-target'));
 	const label = DOM.append(container, DOM.$('span.chat-pet-appearance-target-label', { id: generateUuid() }));
-	label.textContent = localize('chatPet.appearanceTarget.label', "Apply to");
-	const radio = store.add(new Radio({
-		className: 'segmented',
-		items: chatPetAppearanceTargets.map(candidate => ({
-			text: getChatPetAppearanceTargetLabel(candidate),
-			isActive: candidate === target.get(),
-		})),
-	}));
+	label.textContent = localize('chatPet.appearanceTarget.label', 'Apply to');
+	const radio = store.add(
+		new Radio({
+			className: 'segmented',
+			items: chatPetAppearanceTargets.map(candidate => ({
+				text: getChatPetAppearanceTargetLabel(candidate),
+				isActive: candidate === target.get()
+			}))
+		})
+	);
 	radio.domNode.setAttribute('aria-labelledby', label.id);
 	container.appendChild(radio.domNode);
 	store.add(radio.onDidSelect(index => target.set(chatPetAppearanceTargets[index], undefined)));
 	store.add(autorun(reader => radio.setActiveItem(chatPetAppearanceTargets.indexOf(target.read(reader)))));
 	// The option buttons consume Escape, so close the page before they receive it.
-	store.add(DOM.addDisposableListener(radio.domNode, DOM.EventType.KEY_DOWN, e => {
-		if (new StandardKeyboardEvent(e).equals(KeyCode.Escape)) {
-			DOM.EventHelper.stop(e, true);
-			onDidRequestClose();
-		}
-	}, true));
+	store.add(
+		DOM.addDisposableListener(
+			radio.domNode,
+			DOM.EventType.KEY_DOWN,
+			e => {
+				if (new StandardKeyboardEvent(e).equals(KeyCode.Escape)) {
+					DOM.EventHelper.stop(e, true);
+					onDidRequestClose();
+				}
+			},
+			true
+		)
+	);
 	return store;
 }

@@ -4,7 +4,13 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { ITelemetryService, ITelemetryData, TelemetryLevel } from '../../../../platform/telemetry/common/telemetry.js';
-import { supportsTelemetry, NullTelemetryService, getPiiPathsFromEnvironment, getUserContentPathsFromEnvironment, isInternalTelemetry } from '../../../../platform/telemetry/common/telemetryUtils.js';
+import {
+	supportsTelemetry,
+	NullTelemetryService,
+	getPiiPathsFromEnvironment,
+	getUserContentPathsFromEnvironment,
+	isInternalTelemetry
+} from '../../../../platform/telemetry/common/telemetryUtils.js';
 import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
 import { Disposable } from '../../../../base/common/lifecycle.js';
 import { INativeWorkbenchEnvironmentService } from '../../environment/electron-browser/environmentService.js';
@@ -21,18 +27,29 @@ import { experimentsEnabled } from '../common/workbenchTelemetryUtils.js';
 import { IRequestService, NO_FETCH_TELEMETRY } from '../../../../platform/request/common/request.js';
 
 export class TelemetryService extends Disposable implements ITelemetryService {
-
 	declare readonly _serviceBrand: undefined;
 
 	private impl: ITelemetryService;
 	public readonly sendErrorTelemetry: boolean;
 
-	get sessionId(): string { return this.impl.sessionId; }
-	get machineId(): string { return this.impl.machineId; }
-	get sqmId(): string { return this.impl.sqmId; }
-	get devDeviceId(): string { return this.impl.devDeviceId; }
-	get firstSessionDate(): string { return this.impl.firstSessionDate; }
-	get msftInternal(): boolean | undefined { return this.impl.msftInternal; }
+	get sessionId(): string {
+		return this.impl.sessionId;
+	}
+	get machineId(): string {
+		return this.impl.machineId;
+	}
+	get sqmId(): string {
+		return this.impl.sqmId;
+	}
+	get devDeviceId(): string {
+		return this.impl.devDeviceId;
+	}
+	get firstSessionDate(): string {
+		return this.impl.firstSessionDate;
+	}
+	get msftInternal(): boolean | undefined {
+		return this.impl.msftInternal;
+	}
 
 	constructor(
 		@INativeWorkbenchEnvironmentService environmentService: INativeWorkbenchEnvironmentService,
@@ -59,12 +76,12 @@ export class TelemetryService extends Disposable implements ITelemetryService {
 					environmentService.sqmId,
 					environmentService.devDeviceId,
 					isInternal,
-					process,
+					process
 				),
 				piiPaths: getPiiPathsFromEnvironment(environmentService),
 				userContentPaths: getUserContentPathsFromEnvironment(environmentService),
 				sendErrorTelemetry: true,
-				waitForExperimentProperties: experimentsEnabled(configurationService, productService, environmentService),
+				waitForExperimentProperties: experimentsEnabled(configurationService, productService, environmentService)
 			};
 
 			this.impl = this._register(new BaseTelemetryService(config, configurationService, productService));
@@ -74,28 +91,40 @@ export class TelemetryService extends Disposable implements ITelemetryService {
 
 		this.sendErrorTelemetry = this.impl.sendErrorTelemetry;
 
-		this._register(requestService.onDidCompleteRequest(e => {
-			if (e.callSite === NO_FETCH_TELEMETRY || productService.quality === 'stable') {
-				return;
-			}
-			type FetchCallClassification = {
-				owner: 'lramos15';
-				comment: 'Tracks fetch requests made through the request service';
-				callSite: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; comment: 'The call site that initiated the request.' };
-				latency: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; isMeasurement: true; comment: 'Time in milliseconds for the request to complete.' };
-				statusCode: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; isMeasurement: true; comment: 'HTTP status code of the response.' };
-			};
-			type FetchCallEvent = {
-				callSite: string;
-				latency: number;
-				statusCode: number | undefined;
-			};
-			this.publicLog2<FetchCallEvent, FetchCallClassification>('fetchCall', {
-				callSite: e.callSite,
-				latency: e.latency,
-				statusCode: e.statusCode,
-			});
-		}));
+		this._register(
+			requestService.onDidCompleteRequest(e => {
+				if (e.callSite === NO_FETCH_TELEMETRY || productService.quality === 'stable') {
+					return;
+				}
+				type FetchCallClassification = {
+					owner: 'lramos15';
+					comment: 'Tracks fetch requests made through the request service';
+					callSite: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; comment: 'The call site that initiated the request.' };
+					latency: {
+						classification: 'SystemMetaData';
+						purpose: 'PerformanceAndHealth';
+						isMeasurement: true;
+						comment: 'Time in milliseconds for the request to complete.';
+					};
+					statusCode: {
+						classification: 'SystemMetaData';
+						purpose: 'PerformanceAndHealth';
+						isMeasurement: true;
+						comment: 'HTTP status code of the response.';
+					};
+				};
+				type FetchCallEvent = {
+					callSite: string;
+					latency: number;
+					statusCode: number | undefined;
+				};
+				this.publicLog2<FetchCallEvent, FetchCallClassification>('fetchCall', {
+					callSite: e.callSite,
+					latency: e.latency,
+					statusCode: e.statusCode
+				});
+			})
+		);
 	}
 
 	setExperimentProperty(name: string, value: string): void {

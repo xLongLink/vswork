@@ -14,18 +14,23 @@ import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../common/utils.j
 export type IMouseWheelEvent = [number, number, number];
 
 suite('MouseWheelClassifier', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	(isLinux && isChrome ? test : test.skip)('distinguishes a zoomed Linux wheel notch from fractional input with the same legacy delta', () => {
 		const zoom = 1.2 ** 4;
 		const previousZoom = getZoomFactor(mainWindow);
 		const classify = (init: WheelEventInit, legacyY: number, legacyX = 0) => {
-			const event = new class extends WheelEvent {
-				get wheelDelta() { return legacyY || legacyX; }
-				get wheelDeltaY() { return legacyY; }
-				get wheelDeltaX() { return legacyX; }
-			}('wheel', { view: mainWindow, ...init });
+			const event = new (class extends WheelEvent {
+				get wheelDelta() {
+					return legacyY || legacyX;
+				}
+				get wheelDeltaY() {
+					return legacyY;
+				}
+				get wheelDeltaX() {
+					return legacyX;
+				}
+			})('wheel', { view: mainWindow, ...init });
 			const classifier = new MouseWheelClassifier();
 			classifier.acceptStandardWheelEvent(new StandardWheelEvent(event));
 			return classifier.isPhysicalMouseWheel();
@@ -33,15 +38,18 @@ suite('MouseWheelClassifier', () => {
 		try {
 			setZoomFactor(zoom, mainWindow);
 			const notch = 120 / zoom;
-			assert.deepStrictEqual({
-				down: classify({ deltaY: notch }, -57),
-				up: classify({ deltaY: -notch }, 57),
-				fractional: classify({ deltaY: 57.01 }, -57),
-				mismatched: classify({ deltaY: notch }, -32),
-				lines: classify({ deltaY: notch, deltaMode: WheelEvent.DOM_DELTA_LINE }, -57),
-				subpixelX: classify({ deltaX: 1 / zoom, deltaY: notch }, -57),
-				subpixelY: classify({ deltaX: notch, deltaY: -1 / zoom }, 0, -57),
-			}, { down: true, up: true, fractional: false, mismatched: false, lines: false, subpixelX: false, subpixelY: false });
+			assert.deepStrictEqual(
+				{
+					down: classify({ deltaY: notch }, -57),
+					up: classify({ deltaY: -notch }, 57),
+					fractional: classify({ deltaY: 57.01 }, -57),
+					mismatched: classify({ deltaY: notch }, -32),
+					lines: classify({ deltaY: notch, deltaMode: WheelEvent.DOM_DELTA_LINE }, -57),
+					subpixelX: classify({ deltaX: 1 / zoom, deltaY: notch }, -57),
+					subpixelY: classify({ deltaX: notch, deltaY: -1 / zoom }, 0, -57)
+				},
+				{ down: true, up: true, fractional: false, mismatched: false, lines: false, subpixelX: false, subpixelY: false }
+			);
 		} finally {
 			setZoomFactor(previousZoom, mainWindow);
 		}
@@ -81,7 +89,7 @@ suite('MouseWheelClassifier', () => {
 			[1503409623356, -0.025, 0],
 			[1503409623415, -0.025, 0],
 			[1503409623443, -0.05, 0],
-			[1503409623452, -0.025, 0],
+			[1503409623452, -0.025, 0]
 		];
 
 		const classifier = new MouseWheelClassifier();
@@ -170,7 +178,7 @@ suite('MouseWheelClassifier', () => {
 			[1503409781965, 0.025, 0],
 			[1503409781996, 0.025, 0],
 			[1503409782015, 0.025, 0],
-			[1503409782045, 0.025, 0],
+			[1503409782045, 0.025, 0]
 		];
 
 		const classifier = new MouseWheelClassifier();
@@ -230,7 +238,7 @@ suite('MouseWheelClassifier', () => {
 			[1503409885670, -1, 0],
 			[1503409885733, -2, 0],
 			[1503409885784, -4, 0],
-			[1503409885916, -3, 0],
+			[1503409885916, -3, 0]
 		];
 
 		const classifier = new MouseWheelClassifier();
@@ -240,7 +248,6 @@ suite('MouseWheelClassifier', () => {
 
 			const actual = classifier.isPhysicalMouseWheel();
 			assert.strictEqual(actual, true, `i = ${i}`);
-
 		}
 	});
 
@@ -270,7 +277,7 @@ suite('MouseWheelClassifier', () => {
 			[1503418318037, -2, 0],
 			[1503418318134, -2, 0],
 			[1503418318267, -2, 0],
-			[1503418318411, -2, 0],
+			[1503418318411, -2, 0]
 		];
 
 		const classifier = new MouseWheelClassifier();
@@ -280,7 +287,6 @@ suite('MouseWheelClassifier', () => {
 
 			const actual = classifier.isPhysicalMouseWheel();
 			assert.strictEqual(actual, true, `i = ${i}`);
-
 		}
 	});
 
@@ -315,7 +321,7 @@ suite('MouseWheelClassifier', () => {
 			[1503418499657, -0.13333333333333333, 0],
 			[1503418499674, -0.15, 0],
 			[1503418499676, -0.03333333333333333, 0],
-			[1503418499691, -0.016666666666666666, 0],
+			[1503418499691, -0.016666666666666666, 0]
 		];
 
 		const classifier = new MouseWheelClassifier();
@@ -404,7 +410,7 @@ suite('MouseWheelClassifier', () => {
 			[1503418642800, -2, 0],
 			[1503418642814, -4, 0],
 			[1503418642816, -2, 0],
-			[1503418642857, -2, 0],
+			[1503418642857, -2, 0]
 		];
 
 		const classifier = new MouseWheelClassifier();
@@ -414,7 +420,6 @@ suite('MouseWheelClassifier', () => {
 
 			const actual = classifier.isPhysicalMouseWheel();
 			assert.strictEqual(actual, true, `i = ${i}`);
-
 		}
 	});
 
@@ -495,7 +500,7 @@ suite('MouseWheelClassifier', () => {
 			[1503418878091, -2, 0],
 			[1503418878133, -2, 0],
 			[1503418878137, -4, 0],
-			[1503418878181, -2, 0],
+			[1503418878181, -2, 0]
 		];
 
 		const classifier = new MouseWheelClassifier();
@@ -505,7 +510,6 @@ suite('MouseWheelClassifier', () => {
 
 			const actual = classifier.isPhysicalMouseWheel();
 			assert.strictEqual(actual, true, `i = ${i}`);
-
 		}
 	});
 
@@ -550,7 +554,7 @@ suite('MouseWheelClassifier', () => {
 			[1503418997757, -2, 0],
 			[1503418997807, -2, 0],
 			[1503418997813, -2, 0],
-			[1503418997850, -2, 0],
+			[1503418997850, -2, 0]
 		];
 
 		const classifier = new MouseWheelClassifier();
@@ -745,7 +749,7 @@ suite('MouseWheelClassifier', () => {
 			[1707837465122, 1.5, 0],
 			[1707837465129, 1.5, 0],
 			[1707837465136, 1.5, 0],
-			[1707837465157, 1.5, 0],
+			[1707837465157, 1.5, 0]
 		];
 
 		const classifier = new MouseWheelClassifier();
@@ -762,5 +766,4 @@ suite('MouseWheelClassifier', () => {
 			}
 		}
 	});
-
 });

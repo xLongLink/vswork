@@ -9,7 +9,6 @@ import { Range } from '../../../../common/core/range.js';
 import { BracketsUtils } from '../../../../common/languages/supports/richEditBrackets.js';
 
 suite('richEditBrackets', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	function findPrevBracketInRange(reversedBracketRegex: RegExp, lineText: string, currentTokenStart: number, currentTokenEnd: number): Range | null {
@@ -78,5 +77,4 @@ suite('richEditBrackets', () => {
 		assert.strictEqual(result!.startColumn, 1);
 		assert.strictEqual(result!.endColumn, 3);
 	});
-
 });

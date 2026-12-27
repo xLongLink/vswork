@@ -25,17 +25,25 @@ import { IFilesConfigurationService } from '../../../../services/filesConfigurat
 import { TextFileEditorModelManager } from '../../../../services/textfile/common/textFileEditorModelManager.js';
 import { IResolvedTextFileEditorModel, ITextFileService, snapshotToString } from '../../../../services/textfile/common/textfiles.js';
 import { UntitledTextEditorInput } from '../../../../services/untitled/common/untitledTextEditorInput.js';
-import { createEditorPart, registerTestFileEditor, registerTestResourceEditor, TestEnvironmentService, TestFilesConfigurationService, TestServiceAccessor, TestTextResourceConfigurationService, workbenchInstantiationService, workbenchTeardown } from '../../../../test/browser/workbenchTestServices.js';
+import {
+	createEditorPart,
+	registerTestFileEditor,
+	registerTestResourceEditor,
+	TestEnvironmentService,
+	TestFilesConfigurationService,
+	TestServiceAccessor,
+	TestTextResourceConfigurationService,
+	workbenchInstantiationService,
+	workbenchTeardown
+} from '../../../../test/browser/workbenchTestServices.js';
 import { TestContextService, TestFileService, TestMarkerService } from '../../../../test/common/workbenchTestServices.js';
 import { TextFileEditorTracker } from '../../browser/editors/textFileEditorTracker.js';
 import { FILE_EDITOR_INPUT_ID } from '../../common/files.js';
 
 suite('Files - TextFileEditorTracker', () => {
-
 	const disposables = new DisposableStore();
 
 	class TestTextFileEditorTracker extends TextFileEditorTracker {
-
 		protected override getDirtyTextFileTrackerDelay(): number {
 			return 5; // encapsulated in a method for tests to override
 		}
@@ -64,16 +72,21 @@ suite('Files - TextFileEditorTracker', () => {
 
 		const fileService = disposables.add(new TestFileService());
 
-		instantiationService.stub(IFilesConfigurationService, disposables.add(new TestFilesConfigurationService(
-			<IContextKeyService>instantiationService.createInstance(MockContextKeyService),
-			configurationService,
-			new TestContextService(TestWorkspace),
-			TestEnvironmentService,
-			disposables.add(new UriIdentityService(fileService)),
-			fileService,
-			new TestMarkerService(),
-			new TestTextResourceConfigurationService(configurationService)
-		)));
+		instantiationService.stub(
+			IFilesConfigurationService,
+			disposables.add(
+				new TestFilesConfigurationService(
+					<IContextKeyService>instantiationService.createInstance(MockContextKeyService),
+					configurationService,
+					new TestContextService(TestWorkspace),
+					TestEnvironmentService,
+					disposables.add(new UriIdentityService(fileService)),
+					fileService,
+					new TestMarkerService(),
+					new TestTextResourceConfigurationService(configurationService)
+				)
+			)
+		);
 
 		const part = await createEditorPart(instantiationService, disposables);
 		instantiationService.stub(IEditorGroupsService, part);
@@ -83,7 +96,7 @@ suite('Files - TextFileEditorTracker', () => {
 		instantiationService.stub(IEditorService, editorService);
 
 		const accessor = instantiationService.createInstance(TestServiceAccessor);
-		disposables.add((<TextFileEditorModelManager>accessor.textFileService.files));
+		disposables.add(<TextFileEditorModelManager>accessor.textFileService.files);
 
 		disposables.add(instantiationService.createInstance(TestTextFileEditorTracker));
 
@@ -100,7 +113,7 @@ suite('Files - TextFileEditorTracker', () => {
 
 		const resource = toResource.call(this, '/path/index.txt');
 
-		const model = await accessor.textFileService.files.resolve(resource) as IResolvedTextFileEditorModel;
+		const model = (await accessor.textFileService.files.resolve(resource)) as IResolvedTextFileEditorModel;
 		disposables.add(model);
 
 		model.textEditorModel.setValue('Super Good');
@@ -151,7 +164,7 @@ suite('Files - TextFileEditorTracker', () => {
 			accessor.textFileService.setWriteErrorOnce(new FileOperationError('fail to write', FileOperationResult.FILE_OTHER_ERROR));
 		}
 
-		const model = await accessor.textFileService.files.resolve(resource) as IResolvedTextFileEditorModel;
+		const model = (await accessor.textFileService.files.resolve(resource)) as IResolvedTextFileEditorModel;
 		disposables.add(model);
 
 		model.textEditorModel.setValue('Super Good');
@@ -183,7 +196,10 @@ suite('Files - TextFileEditorTracker', () => {
 	async function testUntitledEditor(autoSaveEnabled: boolean): Promise<void> {
 		const { accessor, cleanup } = await createTracker(autoSaveEnabled);
 
-		const untitledTextEditor = await accessor.textEditorService.resolveTextEditor({ resource: undefined, forceUntitled: true }) as UntitledTextEditorInput;
+		const untitledTextEditor = (await accessor.textEditorService.resolveTextEditor({
+			resource: undefined,
+			forceUntitled: true
+		})) as UntitledTextEditorInput;
 		const model = disposables.add(await untitledTextEditor.resolve());
 
 		assert.ok(!accessor.editorService.isOpened(untitledTextEditor));
@@ -205,7 +221,9 @@ suite('Files - TextFileEditorTracker', () => {
 
 		const resource = toResource.call(this, '/path/index.txt');
 
-		await accessor.editorService.openEditor(await accessor.textEditorService.resolveTextEditor({ resource, options: { override: DEFAULT_EDITOR_ASSOCIATION.id } }));
+		await accessor.editorService.openEditor(
+			await accessor.textEditorService.resolveTextEditor({ resource, options: { override: DEFAULT_EDITOR_ASSOCIATION.id } })
+		);
 
 		accessor.hostService.setFocus(false);
 		accessor.hostService.setFocus(true);

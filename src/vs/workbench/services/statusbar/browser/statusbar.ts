@@ -15,7 +15,6 @@ import { IAuxiliaryStatusbarPart, IStatusbarEntryContainer } from '../../../brow
 export const IStatusbarService = createDecorator<IStatusbarService>('statusbarService');
 
 export interface IStatusbarService extends IStatusbarEntryContainer {
-
 	readonly _serviceBrand: undefined;
 
 	/**
@@ -41,7 +40,6 @@ export const enum StatusbarAlignment {
 }
 
 export interface IStatusbarEntryLocation {
-
 	/**
 	 * The identifier and priority of another status bar
 	 * entry to position relative to. If the referenced
@@ -73,7 +71,6 @@ export function isStatusbarEntryLocation(thing: unknown): thing is IStatusbarEnt
 }
 
 export interface IStatusbarEntryPriority {
-
 	/**
 	 * The main priority of the entry that
 	 * defines the order of appearance:
@@ -140,7 +137,6 @@ export function isTooltipWithCommands(thing: unknown): thing is ITooltipWithComm
  * A declarative way of describing a status bar entry
  */
 export interface IStatusbarEntry {
-
 	/**
 	 * The (short) name to show for the entry like 'Language Indicator',
 	 * 'Git Status' etc.
@@ -225,12 +221,11 @@ export interface IStatusbarEntry {
 	/**
 	 * Allows to add content with custom rendering to the status bar entry.
 	 * If possible, use `text` instead.
-	*/
+	 */
 	readonly content?: HTMLElement;
 }
 
 export interface IStatusbarEntryAccessor extends IDisposable {
-
 	/**
 	 * Allows to update an existing status bar entry.
 	 */

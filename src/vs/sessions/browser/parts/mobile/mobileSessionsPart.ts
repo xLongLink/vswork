@@ -19,7 +19,6 @@ import { isPhoneLayout } from '../../../../workbench/browser/parts/sessions/mobi
  * implementation so layout math stays correct.
  */
 export class MobileSessionsPart extends SessionsPart {
-
 	override updateStyles(): void {
 		// Always run the desktop implementation first so inline styles are
 		// set on tablet/desktop transitions. In phone mode we then clear

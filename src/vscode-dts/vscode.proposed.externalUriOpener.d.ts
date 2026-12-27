@@ -4,7 +4,6 @@
  *--------------------------------------------------------------------------------------------*/
 
 declare module 'vscode' {
-
 	// https://github.com/microsoft/vscode/issues/109277
 
 	/**
@@ -49,7 +48,7 @@ declare module 'vscode' {
 		 * are available. If multiple preferred openers are available, then the user
 		 * is shown a prompt with all potential openers (not just preferred openers).
 		 */
-		Preferred = 3,
+		Preferred = 3
 	}
 
 	/**
@@ -79,7 +78,6 @@ declare module 'vscode' {
 	 * Currently openers may only be registered for `http` and `https` uris.
 	 */
 	export interface ExternalUriOpener {
-
 		/**
 		 * Check if the opener can open a uri.
 		 *
@@ -90,7 +88,10 @@ declare module 'vscode' {
 		 * @return Priority indicating if the opener can open the external uri, or a match object
 		 * carrying both priority and a `targetUri` for the editor to open directly.
 		 */
-		canOpenExternalUri(uri: Uri, token: CancellationToken): ExternalUriOpenerPriority | ExternalUriOpenerMatch | Thenable<ExternalUriOpenerPriority | ExternalUriOpenerMatch>;
+		canOpenExternalUri(
+			uri: Uri,
+			token: CancellationToken
+		): ExternalUriOpenerPriority | ExternalUriOpenerMatch | Thenable<ExternalUriOpenerPriority | ExternalUriOpenerMatch>;
 
 		/**
 		 * Open a uri.
@@ -135,7 +136,6 @@ declare module 'vscode' {
 	 * Additional metadata about a registered `ExternalUriOpener`.
 	 */
 	export interface ExternalUriOpenerMetadata {
-
 		/**
 		 * List of uri schemes the opener is triggered for.
 		 *
@@ -162,8 +162,8 @@ declare module 'vscode' {
 		 * @param opener Opener to register.
 		 * @param metadata Additional information about the opener.
 		 *
-		* @returns Disposable that unregisters the opener.
-		*/
+		 * @returns Disposable that unregisters the opener.
+		 */
 		export function registerExternalUriOpener(id: string, opener: ExternalUriOpener, metadata: ExternalUriOpenerMetadata): Disposable;
 	}
 

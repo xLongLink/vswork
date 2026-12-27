@@ -12,7 +12,10 @@ import { EditorAccessibilityHelpContribution } from './editorAccessibilityHelp.j
 import { SaveAccessibilitySignalContribution } from '../../accessibilitySignals/browser/saveAccessibilitySignal.js';
 import { DiffEditorActiveAnnouncementContribution } from '../../accessibilitySignals/browser/openDiffEditorAnnouncement.js';
 import { SpeechAccessibilitySignalContribution } from '../../speech/browser/speechAccessibilitySignal.js';
-import { AccessibleViewInformationService, IAccessibleViewInformationService } from '../../../services/accessibility/common/accessibleViewInformationService.js';
+import {
+	AccessibleViewInformationService,
+	IAccessibleViewInformationService
+} from '../../../services/accessibility/common/accessibleViewInformationService.js';
 import { IAccessibleViewService } from '../../../../platform/accessibility/browser/accessibleView.js';
 import { AccessibleViewService } from './accessibleView.js';
 import { AccesibleViewHelpContribution, AccesibleViewContributions } from './accessibleViewContributions.js';

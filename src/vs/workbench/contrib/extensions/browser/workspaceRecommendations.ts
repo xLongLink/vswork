@@ -21,15 +21,18 @@ import { IWorkbenchExtensionManagementService } from '../../../services/extensio
 const WORKSPACE_EXTENSIONS_FOLDER = '.vscode/extensions';
 
 export class WorkspaceRecommendations extends ExtensionRecommendations {
-
 	private _recommendations: ExtensionRecommendation[] = [];
-	get recommendations(): ReadonlyArray<ExtensionRecommendation> { return this._recommendations; }
+	get recommendations(): ReadonlyArray<ExtensionRecommendation> {
+		return this._recommendations;
+	}
 
 	private _onDidChangeRecommendations = this._register(new Emitter<void>());
 	readonly onDidChangeRecommendations = this._onDidChangeRecommendations.event;
 
 	private _ignoredRecommendations: string[] = [];
-	get ignoredRecommendations(): ReadonlyArray<string> { return this._ignoredRecommendations; }
+	get ignoredRecommendations(): ReadonlyArray<string> {
+		return this._ignoredRecommendations;
+	}
 
 	private workspaceExtensions: URI[] = [];
 	private readonly onDidChangeWorkspaceExtensionsScheduler: RunOnceScheduler;
@@ -40,7 +43,7 @@ export class WorkspaceRecommendations extends ExtensionRecommendations {
 		@IUriIdentityService private readonly uriIdentityService: IUriIdentityService,
 		@IFileService private readonly fileService: IFileService,
 		@IWorkbenchExtensionManagementService private readonly workbenchExtensionManagementService: IWorkbenchExtensionManagementService,
-		@INotificationService private readonly notificationService: INotificationService,
+		@INotificationService private readonly notificationService: INotificationService
 	) {
 		super();
 		this.onDidChangeWorkspaceExtensionsScheduler = this._register(new RunOnceScheduler(() => this.onDidChangeWorkspaceExtensionsFolders(), 1000));
@@ -57,13 +60,23 @@ export class WorkspaceRecommendations extends ExtensionRecommendations {
 
 		this._register(this.contextService.onDidChangeWorkspaceFolders(() => this.onDidChangeWorkspaceExtensionsScheduler.schedule()));
 
-		this._register(this.fileService.onDidFilesChange(e => {
-			if (this.contextService.getWorkspace().folders.some(folder =>
-				e.affects(this.uriIdentityService.extUri.joinPath(folder.uri, WORKSPACE_EXTENSIONS_FOLDER), FileChangeType.ADDED, FileChangeType.DELETED))
-			) {
-				this.onDidChangeWorkspaceExtensionsScheduler.schedule();
-			}
-		}));
+		this._register(
+			this.fileService.onDidFilesChange(e => {
+				if (
+					this.contextService
+						.getWorkspace()
+						.folders.some(folder =>
+							e.affects(
+								this.uriIdentityService.extUri.joinPath(folder.uri, WORKSPACE_EXTENSIONS_FOLDER),
+								FileChangeType.ADDED,
+								FileChangeType.DELETED
+							)
+						)
+				) {
+					this.onDidChangeWorkspaceExtensionsScheduler.schedule();
+				}
+			})
+		);
 	}
 
 	private async onDidChangeWorkspaceExtensionsFolders(): Promise<void> {
@@ -101,7 +114,6 @@ export class WorkspaceRecommendations extends ExtensionRecommendations {
 	 * Parse all extensions.json files, fetch workspace recommendations, filter out invalid and unwanted ones
 	 */
 	private async fetch(): Promise<void> {
-
 		const extensionsConfigs = await this.workspaceExtensionsConfigService.getExtensionsConfigs();
 
 		const { invalidRecommendations, message } = await this.validateExtensions(extensionsConfigs);
@@ -127,7 +139,7 @@ export class WorkspaceRecommendations extends ExtensionRecommendations {
 							extension: extensionId,
 							reason: {
 								reasonId: ExtensionRecommendationReason.Workspace,
-								reasonText: localize('workspaceRecommendation', "This extension is recommended by users of the current workspace.")
+								reasonText: localize('workspaceRecommendation', 'This extension is recommended by users of the current workspace.')
 							}
 						});
 					}
@@ -140,14 +152,15 @@ export class WorkspaceRecommendations extends ExtensionRecommendations {
 				extension,
 				reason: {
 					reasonId: ExtensionRecommendationReason.Workspace,
-					reasonText: localize('workspaceRecommendation', "This extension is recommended by users of the current workspace.")
+					reasonText: localize('workspaceRecommendation', 'This extension is recommended by users of the current workspace.')
 				}
 			});
 		}
 	}
 
-	private async validateExtensions(contents: IExtensionsConfigContent[]): Promise<{ validRecommendations: string[]; invalidRecommendations: string[]; message: string }> {
-
+	private async validateExtensions(
+		contents: IExtensionsConfigContent[]
+	): Promise<{ validRecommendations: string[]; invalidRecommendations: string[]; message: string }> {
 		const validExtensions: string[] = [];
 		const invalidExtensions: string[] = [];
 		let message = '';
@@ -170,6 +183,4 @@ export class WorkspaceRecommendations extends ExtensionRecommendations {
 		await this.fetch();
 		this._onDidChangeRecommendations.fire();
 	}
-
 }
-

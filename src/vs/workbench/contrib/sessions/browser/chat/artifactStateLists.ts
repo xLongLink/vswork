@@ -3,7 +3,16 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { $, addDisposableListener, append, EventHelper, EventType, getActiveElement, isAncestorOfActiveElement, reset } from '../../../../../base/browser/dom.js';
+import {
+	$,
+	addDisposableListener,
+	append,
+	EventHelper,
+	EventType,
+	getActiveElement,
+	isAncestorOfActiveElement,
+	reset
+} from '../../../../../base/browser/dom.js';
 import { StandardKeyboardEvent } from '../../../../../base/browser/keyboardEvent.js';
 import { Button, ButtonWithIcon } from '../../../../../base/browser/ui/button/button.js';
 import { HoverStyle, IHoverLifecycleOptions, IHoverWidget } from '../../../../../base/browser/ui/hover/hover.js';
@@ -19,7 +28,12 @@ import { ScrollbarVisibility } from '../../../../../base/common/scrollable.js';
 import { ThemeIcon } from '../../../../../base/common/themables.js';
 import { generateUuid } from '../../../../../base/common/uuid.js';
 import { localize } from '../../../../../nls.js';
-import { ArtifactDetailsItem, ArtifactDetailsItemRenderer, getArtifactDetailsItemLabel, renderArtifactIcon } from '../../../../../platform/artifactIntegrations/browser/artifactDetailsList.js';
+import {
+	ArtifactDetailsItem,
+	ArtifactDetailsItemRenderer,
+	getArtifactDetailsItemLabel,
+	renderArtifactIcon
+} from '../../../../../platform/artifactIntegrations/browser/artifactDetailsList.js';
 import { IHoverService } from '../../../../../platform/hover/browser/hover.js';
 import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
 import { WorkbenchList } from '../../../../../platform/list/browser/listService.js';
@@ -30,7 +44,13 @@ import { IArtifactActionViewData, IArtifactListViewData } from './artifactDetail
 import './media/artifactStateLists.css';
 
 function itemActionsKey(data: IArtifactListViewData): string {
-	return JSON.stringify(data.items.map(item => data.itemActions.get(item.id)?.map(action => [action.id, action.label, action.description, action.enabled, action.icon && ThemeIcon.asClassName(action.icon)])));
+	return JSON.stringify(
+		data.items.map(item =>
+			data.itemActions
+				.get(item.id)
+				?.map(action => [action.id, action.label, action.description, action.enabled, action.icon && ThemeIcon.asClassName(action.icon)])
+		)
+	);
 }
 
 class ArtifactStateList extends Disposable {
@@ -44,37 +64,63 @@ class ArtifactStateList extends Disposable {
 	private readonly more: ArtifactButtons;
 	private data: IArtifactListViewData;
 
-	constructor(data: IArtifactListViewData, onDidFocusRow: (row: IArtifactBounds) => void, instantiationService: IInstantiationService, hoverService: IHoverService, hoverDelegate: IHoverDelegate) {
+	constructor(
+		data: IArtifactListViewData,
+		onDidFocusRow: (row: IArtifactBounds) => void,
+		instantiationService: IInstantiationService,
+		hoverService: IHoverService,
+		hoverDelegate: IHoverDelegate
+	) {
 		super();
 		this.data = data;
-		const renderer = this.renderer = new ArtifactDetailsItemRenderer(hoverService, false, {
-			hoverDelegate, onDidChange: this.itemActionsChanged.event, onDidChangeFocus: this.itemFocusChanged.event,
+		const renderer = (this.renderer = new ArtifactDetailsItemRenderer(hoverService, false, {
+			hoverDelegate,
+			onDidChange: this.itemActionsChanged.event,
+			onDidChangeFocus: this.itemFocusChanged.event,
 			isFocused: item => this.items.getFocusedElements()[0]?.id === item.id,
-			getActions: item => (this.data.itemActions.get(item.id) ?? []).map(action => toAction({
-				id: action.id, label: action.label, enabled: action.enabled !== false,
-				tooltip: action.description ? localize('artifactItemActionDescription', "{0}. {1}", action.label, action.description) : action.label,
-				class: action.icon ? ThemeIcon.asClassName(action.icon) : undefined,
-				// Resolve at run time so a row rendered from earlier data invokes the current action.
-				run: () => this.data.itemActions.get(item.id)?.find(candidate => candidate.id === action.id)?.run(),
-			})),
-		});
-		this.items = this._register(instantiationService.createInstance(
-			WorkbenchList<ArtifactDetailsItem>, 'ArtifactStateList', this.itemsContainer,
-			{ getHeight: () => renderer.rowHeight, getTemplateId: () => renderer.templateId }, [renderer],
-			{
-				multipleSelectionSupport: false, openOnSingleClick: true, alwaysConsumeMouseWheel: false,
-				identityProvider: { getId: item => item.id },
-				keyboardNavigationLabelProvider: { getKeyboardNavigationLabel: item => item.label },
-				accessibilityProvider: { getWidgetAriaLabel: () => this.data.title, getAriaLabel: getArtifactDetailsItemLabel },
-			},
-		));
+			getActions: item =>
+				(this.data.itemActions.get(item.id) ?? []).map(action =>
+					toAction({
+						id: action.id,
+						label: action.label,
+						enabled: action.enabled !== false,
+						tooltip: action.description ? localize('artifactItemActionDescription', '{0}. {1}', action.label, action.description) : action.label,
+						class: action.icon ? ThemeIcon.asClassName(action.icon) : undefined,
+						// Resolve at run time so a row rendered from earlier data invokes the current action.
+						run: () =>
+							this.data.itemActions
+								.get(item.id)
+								?.find(candidate => candidate.id === action.id)
+								?.run()
+					})
+				)
+		}));
+		this.items = this._register(
+			instantiationService.createInstance(
+				WorkbenchList<ArtifactDetailsItem>,
+				'ArtifactStateList',
+				this.itemsContainer,
+				{ getHeight: () => renderer.rowHeight, getTemplateId: () => renderer.templateId },
+				[renderer],
+				{
+					multipleSelectionSupport: false,
+					openOnSingleClick: true,
+					alwaysConsumeMouseWheel: false,
+					identityProvider: { getId: item => item.id },
+					keyboardNavigationLabelProvider: { getKeyboardNavigationLabel: item => item.label },
+					accessibilityProvider: { getWidgetAriaLabel: () => this.data.title, getAriaLabel: getArtifactDetailsItemLabel }
+				}
+			)
+		);
 		this._register(this.items.onDidChangeFocus(() => this.itemFocusChanged.fire()));
 		this._register(onDidFocusListRowByKeyboard(this.items)(onDidFocusRow));
-		this._register(this.items.onDidOpen(event => {
-			if (event.element) {
-				this.data.openItem(event.element);
-			}
-		}));
+		this._register(
+			this.items.onDidOpen(event => {
+				if (event.element) {
+					this.data.openItem(event.element);
+				}
+			})
+		);
 		this.more = this._register(new ArtifactButtons(append(this.element, $('.artifact-controls')), hoverService, 'quiet'));
 		this._register(toDisposable(() => this.element.remove()));
 		this.items.splice(0, 0, data.items);
@@ -155,33 +201,50 @@ class ArtifactListTab extends Disposable {
 
 	constructor(activate: (focus: 'tab' | 'list') => void, hoverService: IHoverService, hoverLifecycleOptions: IHoverLifecycleOptions) {
 		super();
-		this.button = this._register(new ButtonWithIcon(this.element, {
-			...defaultButtonStyles, secondary: true, small: true,
-			buttonSecondaryBackground: 'transparent', buttonSecondaryHoverBackground: 'transparent',
-			buttonSecondaryForeground: 'inherit', buttonSecondaryBorder: 'transparent',
-		}));
+		this.button = this._register(
+			new ButtonWithIcon(this.element, {
+				...defaultButtonStyles,
+				secondary: true,
+				small: true,
+				buttonSecondaryBackground: 'transparent',
+				buttonSecondaryHoverBackground: 'transparent',
+				buttonSecondaryForeground: 'inherit',
+				buttonSecondaryBorder: 'transparent'
+			})
+		);
 		this.button.element.classList.add('artifact-list-tab');
 		this.button.element.id = generateUuid();
 		this.button.element.setAttribute('role', 'tab');
 		this.button.iconElement.setAttribute('aria-hidden', 'true');
 		this._register(this.button.onDidClick(event => activate(event.type === EventType.KEY_DOWN ? 'tab' : 'list')));
 		this._register(hoverService.setupDelayedHover(this.button.element, () => ({ content: this.label, style: HoverStyle.Pointer }), hoverLifecycleOptions));
-		this.info = this._register(new Button(this.element, {
-			...defaultButtonStyles, secondary: true,
-			buttonSecondaryBackground: 'transparent', buttonSecondaryBorder: 'transparent', buttonSecondaryForeground: 'var(--vscode-descriptionForeground)',
-		}));
+		this.info = this._register(
+			new Button(this.element, {
+				...defaultButtonStyles,
+				secondary: true,
+				buttonSecondaryBackground: 'transparent',
+				buttonSecondaryBorder: 'transparent',
+				buttonSecondaryForeground: 'var(--vscode-descriptionForeground)'
+			})
+		);
 		this.info.element.classList.add('artifact-list-tab-info');
 		this.info.icon = Codicon.info;
-		this._register(hoverService.setupDelayedHover(this.info.element, () => ({ content: this.description, style: HoverStyle.Pointer }), hoverLifecycleOptions));
-		this._register(this.info.onDidClick(() => {
-			this.infoHover.value = hoverService.showInstantHover({ target: this.info.element, content: this.description, style: HoverStyle.Pointer }, true);
-		}));
+		this._register(
+			hoverService.setupDelayedHover(this.info.element, () => ({ content: this.description, style: HoverStyle.Pointer }), hoverLifecycleOptions)
+		);
+		this._register(
+			this.info.onDidClick(() => {
+				this.infoHover.value = hoverService.showInstantHover({ target: this.info.element, content: this.description, style: HoverStyle.Pointer }, true);
+			})
+		);
 		append(this.element, $('span.artifact-list-tab-focus', { 'aria-hidden': 'true' }));
-		this._register(addDisposableListener(this.element, EventType.CLICK, event => {
-			if (event.target === this.element) {
-				activate('list');
-			}
-		}));
+		this._register(
+			addDisposableListener(this.element, EventType.CLICK, event => {
+				if (event.target === this.element) {
+					activate('list');
+				}
+			})
+		);
 		this._register(toDisposable(() => this.element.remove()));
 	}
 
@@ -203,14 +266,14 @@ class ArtifactListTab extends Disposable {
 			this.button.element.focus({ preventScroll: true });
 		}
 		this.info.element.hidden = !this.description;
-		this.info.element.setAttribute('aria-label', localize('artifactListInformation', "About {0}", data.title));
+		this.info.element.setAttribute('aria-label', localize('artifactListInformation', 'About {0}', data.title));
 		this.info.element.setAttribute('aria-description', this.description);
 		list.setAttribute('aria-labelledby', this.button.element.id);
 		list.hidden = !selected;
 	}
 
 	get tabbableElements(): readonly HTMLElement[] {
-		return [...this.button.element.tabIndex === 0 ? [this.button.element] : [], ...this.info.element.hidden ? [] : [this.info.element]];
+		return [...(this.button.element.tabIndex === 0 ? [this.button.element] : []), ...(this.info.element.hidden ? [] : [this.info.element])];
 	}
 }
 
@@ -218,8 +281,10 @@ export class ArtifactStateLists extends Disposable {
 	readonly element = $('.artifact-tabbed-state-widget');
 	private readonly header = append(this.element, $('.artifact-tabbed-header'));
 	private readonly content = append(this.element, $('.artifact-tabbed-content'));
-	private readonly tabList = $('.artifact-list-tabs', { role: 'tablist', 'aria-label': localize('artifactStateLists', "Artifact State Lists") });
-	private readonly scrollable = this._register(new DomScrollableElement(this.tabList, { horizontal: ScrollbarVisibility.Auto, vertical: ScrollbarVisibility.Hidden }));
+	private readonly tabList = $('.artifact-list-tabs', { role: 'tablist', 'aria-label': localize('artifactStateLists', 'Artifact State Lists') });
+	private readonly scrollable = this._register(
+		new DomScrollableElement(this.tabList, { horizontal: ScrollbarVisibility.Auto, vertical: ScrollbarVisibility.Hidden })
+	);
 	private readonly listsContainer = append(this.content, $('.artifact-details-lists'));
 	private readonly actions: ArtifactButtons;
 	private readonly itemHoverDelegate = this._register(createInstantHoverDelegate());
@@ -232,34 +297,57 @@ export class ArtifactStateLists extends Disposable {
 	private data: readonly IArtifactListViewData[] = [];
 	private selected: string | undefined;
 	private tabStop: string | undefined;
-	private selectList: (id: string | undefined) => void = () => { };
+	private selectList: (id: string | undefined) => void = () => {};
 
-	constructor(private readonly hoverService: IHoverService, private readonly instantiationService: IInstantiationService) {
+	constructor(
+		private readonly hoverService: IHoverService,
+		private readonly instantiationService: IInstantiationService
+	) {
 		super();
 		this.scrollable.getDomNode().classList.add('artifact-list-tabs-scrollable');
 		append(this.header, this.scrollable.getDomNode());
-		this.actions = this._register(new ArtifactButtons(append(this.content, $('.artifact-controls.artifact-state-actions', { 'aria-label': localize('artifactStateActions', "Artifact Actions") })), hoverService, 'action', this.hoverLifecycleOptions));
-		this._register(addDisposableListener(this.tabList, EventType.KEY_DOWN, event => {
-			const keyboard = new StandardKeyboardEvent(event);
-			const current = this.data.findIndex(list => this.tabs.get(list.id)?.button.element === getActiveElement());
-			const next = keyboard.equals(KeyCode.RightArrow) ? (current + 1) % this.data.length
-				: keyboard.equals(KeyCode.LeftArrow) ? (current + this.data.length - 1) % this.data.length
-					: keyboard.equals(KeyCode.Home) ? 0 : keyboard.equals(KeyCode.End) ? this.data.length - 1 : -1;
-			if (current >= 0 && next >= 0) {
-				EventHelper.stop(event, true);
-				// Arrow keys follow focus only while a list is expanded; collapsed tabs just move focus.
-				if (this.selected === undefined) {
-					this.showSelection(undefined, this.data[next].id);
-					this.focusTab(this.data[next].id);
-				} else {
-					this.select(this.data[next].id, 'tab');
+		this.actions = this._register(
+			new ArtifactButtons(
+				append(this.content, $('.artifact-controls.artifact-state-actions', { 'aria-label': localize('artifactStateActions', 'Artifact Actions') })),
+				hoverService,
+				'action',
+				this.hoverLifecycleOptions
+			)
+		);
+		this._register(
+			addDisposableListener(this.tabList, EventType.KEY_DOWN, event => {
+				const keyboard = new StandardKeyboardEvent(event);
+				const current = this.data.findIndex(list => this.tabs.get(list.id)?.button.element === getActiveElement());
+				const next = keyboard.equals(KeyCode.RightArrow)
+					? (current + 1) % this.data.length
+					: keyboard.equals(KeyCode.LeftArrow)
+						? (current + this.data.length - 1) % this.data.length
+						: keyboard.equals(KeyCode.Home)
+							? 0
+							: keyboard.equals(KeyCode.End)
+								? this.data.length - 1
+								: -1;
+				if (current >= 0 && next >= 0) {
+					EventHelper.stop(event, true);
+					// Arrow keys follow focus only while a list is expanded; collapsed tabs just move focus.
+					if (this.selected === undefined) {
+						this.showSelection(undefined, this.data[next].id);
+						this.focusTab(this.data[next].id);
+					} else {
+						this.select(this.data[next].id, 'tab');
+					}
 				}
-			}
-		}));
+			})
+		);
 		this._register(toDisposable(() => this.element.remove()));
 	}
 
-	update(data: readonly IArtifactListViewData[], selected: string | undefined, actions: readonly IArtifactActionViewData[], selectList: (id: string | undefined) => void): void {
+	update(
+		data: readonly IArtifactListViewData[],
+		selected: string | undefined,
+		actions: readonly IArtifactActionViewData[],
+		selectList: (id: string | undefined) => void
+	): void {
 		this.data = data;
 		this.selectList = selectList;
 		const retained = new Set(data.map(list => list.id));
@@ -276,15 +364,27 @@ export class ArtifactStateLists extends Disposable {
 		for (const item of data) {
 			let list = this.lists.get(item.id);
 			if (!list) {
-				list = new ArtifactStateList(item, row => this._onDidFocusRowByKeyboard.fire(row), this.instantiationService, this.hoverService, this.itemHoverDelegate);
+				list = new ArtifactStateList(
+					item,
+					row => this._onDidFocusRowByKeyboard.fire(row),
+					this.instantiationService,
+					this.hoverService,
+					this.itemHoverDelegate
+				);
 				this.lists.set(item.id, list);
 				this.tabs.set(item.id, new ArtifactListTab(focus => this.activate(item.id, focus), this.hoverService, this.hoverLifecycleOptions));
 			} else {
 				list.update(item);
 			}
 		}
-		placeArtifactChildren(this.tabList, data.map(list => this.tabs.get(list.id)!.element));
-		placeArtifactChildren(this.listsContainer, data.map(list => this.lists.get(list.id)!.element));
+		placeArtifactChildren(
+			this.tabList,
+			data.map(list => this.tabs.get(list.id)!.element)
+		);
+		placeArtifactChildren(
+			this.listsContainer,
+			data.map(list => this.lists.get(list.id)!.element)
+		);
 		this.showSelection(selected);
 		this.actions.update(actions);
 		this.header.hidden = !data.length;
@@ -339,13 +439,19 @@ export class ArtifactStateLists extends Disposable {
 		}
 	}
 
-	focusAction(id: string): boolean { return this.actions.focus(id); }
+	focusAction(id: string): boolean {
+		return this.actions.focus(id);
+	}
 
 	/** Whether a list is expanded, which then takes the height given to {@link layout}. */
-	get expanded(): boolean { return this.selected !== undefined; }
+	get expanded(): boolean {
+		return this.selected !== undefined;
+	}
 
 	/** The rendered height of the expanded list. */
-	get renderedHeight(): number { return this.listsContainer.offsetHeight; }
+	get renderedHeight(): number {
+		return this.listsContainer.offsetHeight;
+	}
 
 	layout(height: number): void {
 		this.listsContainer.style.height = `${height}px`;
@@ -356,7 +462,10 @@ export class ArtifactStateLists extends Disposable {
 	}
 
 	get tabbableElements(): readonly HTMLElement[] {
-		return [...this.data.flatMap(list => this.tabs.get(list.id)?.tabbableElements ?? []),
-		...this.data.flatMap(list => this.lists.get(list.id)?.tabbableElements ?? []), ...this.actions.tabbableElements];
+		return [
+			...this.data.flatMap(list => this.tabs.get(list.id)?.tabbableElements ?? []),
+			...this.data.flatMap(list => this.lists.get(list.id)?.tabbableElements ?? []),
+			...this.actions.tabbableElements
+		];
 	}
 }

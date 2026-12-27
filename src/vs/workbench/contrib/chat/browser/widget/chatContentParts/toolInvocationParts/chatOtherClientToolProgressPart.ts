@@ -28,27 +28,24 @@ export class ChatOtherClientToolProgressPart extends BaseChatToolInvocationSubPa
 		renderer: IMarkdownRenderer,
 		announcedToolProgressKeys: Set<string> | undefined,
 		@IInstantiationService instantiationService: IInstantiationService,
-		@IConfigurationService configurationService: IConfigurationService,
+		@IConfigurationService configurationService: IConfigurationService
 	) {
 		super(toolInvocation);
 
-		const invocationMessage = typeof toolInvocation.invocationMessage === 'string'
-			? toolInvocation.invocationMessage
-			: renderAsPlaintext(toolInvocation.invocationMessage);
-		const content = localize(
-			'agentHost.otherClientTool.runningWithSkip',
-			'{0} [Skip?](#skip)',
-			escapeMarkdownSyntaxTokens(invocationMessage),
-		);
+		const invocationMessage =
+			typeof toolInvocation.invocationMessage === 'string' ? toolInvocation.invocationMessage : renderAsPlaintext(toolInvocation.invocationMessage);
+		const content = localize('agentHost.otherClientTool.runningWithSkip', '{0} [Skip?](#skip)', escapeMarkdownSyntaxTokens(invocationMessage));
 		let cancelled = false;
-		const rendered = this._register(renderer.render(new MarkdownString(content, { isTrusted: true }), {
-			actionHandler: href => {
-				if (href === skipHref && !cancelled) {
-					cancelled = true;
-					toolInvocation.otherClientToolCall?.cancel();
+		const rendered = this._register(
+			renderer.render(new MarkdownString(content, { isTrusted: true }), {
+				actionHandler: href => {
+					if (href === skipHref && !cancelled) {
+						cancelled = true;
+						toolInvocation.otherClientToolCall?.cancel();
+					}
 				}
-			},
-		}));
+			})
+		);
 		// eslint-disable-next-line eslint-js/no-restricted-syntax
 		const skipLink = rendered.element.querySelector<HTMLAnchorElement>(`a[data-href="${skipHref}"]`);
 		if (skipLink) {
@@ -57,18 +54,15 @@ export class ChatOtherClientToolProgressPart extends BaseChatToolInvocationSubPa
 		}
 
 		const announcementKey = `progress:${toolInvocation.toolCallId}`;
-		if (announcedToolProgressKeys
-			&& configurationService.getValue(AccessibilityWorkbenchSettingId.VerboseChatProgressUpdates)
-			&& !announcedToolProgressKeys.has(announcementKey)) {
+		if (
+			announcedToolProgressKeys &&
+			configurationService.getValue(AccessibilityWorkbenchSettingId.VerboseChatProgressUpdates) &&
+			!announcedToolProgressKeys.has(announcementKey)
+		) {
 			announcedToolProgressKeys.add(announcementKey);
 			status(localize('agentHost.otherClientTool.runningWithSkip.a11y', '{0} Skip?', invocationMessage));
 		}
 
-		this.domNode = this._register(instantiationService.createInstance(
-			ChatProgressSubPart,
-			rendered.element,
-			Codicon.check,
-			undefined,
-		)).domNode;
+		this.domNode = this._register(instantiationService.createInstance(ChatProgressSubPart, rendered.element, Codicon.check, undefined)).domNode;
 	}
 }

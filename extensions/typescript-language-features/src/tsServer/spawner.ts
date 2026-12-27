@@ -15,7 +15,16 @@ import { API } from './api';
 import { ILogDirectoryProvider } from './logDirectoryProvider';
 import { TypeScriptPluginPathsProvider } from './pluginPathsProvider';
 import { PluginManager } from './plugins';
-import { GetErrRoutingTsServer, ITypeScriptServer, SingleTsServer, SyntaxRoutingTsServer, TsServerDelegate, TsServerLog, TsServerProcessFactory, TsServerProcessKind } from './server';
+import {
+	GetErrRoutingTsServer,
+	ITypeScriptServer,
+	SingleTsServer,
+	SyntaxRoutingTsServer,
+	TsServerDelegate,
+	TsServerLog,
+	TsServerProcessFactory,
+	TsServerProcessKind
+} from './server';
 import { TypeScriptVersionManager } from './versionManager';
 import { ITypeScriptVersionProvider, TypeScriptVersion } from './versionProvider';
 import { NodeVersionManager } from './nodeManager';
@@ -36,9 +45,8 @@ const enum CompositeServerType {
 }
 
 export class TypeScriptServerSpawner {
-
 	public static readonly tsServerLogOutputChannel = new Lazy<vscode.OutputChannel>(() => {
-		return vscode.window.createOutputChannel(vscode.l10n.t("TypeScript Server Log"));
+		return vscode.window.createOutputChannel(vscode.l10n.t('TypeScript Server Log'));
 	});
 
 	public constructor(
@@ -50,8 +58,8 @@ export class TypeScriptServerSpawner {
 		private readonly _logger: Logger,
 		private readonly _telemetryReporter: TelemetryReporter,
 		private readonly _tracer: Tracer,
-		private readonly _factory: TsServerProcessFactory,
-	) { }
+		private readonly _factory: TsServerProcessFactory
+	) {}
 
 	public spawn(
 		version: TypeScriptVersion,
@@ -59,7 +67,7 @@ export class TypeScriptServerSpawner {
 		configuration: TypeScriptServiceConfiguration,
 		pluginManager: PluginManager,
 		cancellerFactory: OngoingRequestCancellerFactory,
-		delegate: TsServerDelegate,
+		delegate: TsServerDelegate
 	): ITypeScriptServer {
 		let primaryServer: ITypeScriptServer;
 		const serverType = this.getCompositeServerType(version, capabilities, configuration);
@@ -67,32 +75,36 @@ export class TypeScriptServerSpawner {
 
 		switch (serverType) {
 			case CompositeServerType.SeparateSyntax:
-			case CompositeServerType.DynamicSeparateSyntax:
-				{
-					const enableDynamicRouting = !shouldUseSeparateDiagnosticsServer && serverType === CompositeServerType.DynamicSeparateSyntax;
-					primaryServer = new SyntaxRoutingTsServer({
+			case CompositeServerType.DynamicSeparateSyntax: {
+				const enableDynamicRouting = !shouldUseSeparateDiagnosticsServer && serverType === CompositeServerType.DynamicSeparateSyntax;
+				primaryServer = new SyntaxRoutingTsServer(
+					{
 						syntax: this.spawnTsServer(TsServerProcessKind.Syntax, version, configuration, pluginManager, cancellerFactory),
-						semantic: this.spawnTsServer(TsServerProcessKind.Semantic, version, configuration, pluginManager, cancellerFactory),
-					}, delegate, enableDynamicRouting);
-					break;
-				}
-			case CompositeServerType.Single:
-				{
-					primaryServer = this.spawnTsServer(TsServerProcessKind.Main, version, configuration, pluginManager, cancellerFactory);
-					break;
-				}
-			case CompositeServerType.SyntaxOnly:
-				{
-					primaryServer = this.spawnTsServer(TsServerProcessKind.Syntax, version, configuration, pluginManager, cancellerFactory);
-					break;
-				}
+						semantic: this.spawnTsServer(TsServerProcessKind.Semantic, version, configuration, pluginManager, cancellerFactory)
+					},
+					delegate,
+					enableDynamicRouting
+				);
+				break;
+			}
+			case CompositeServerType.Single: {
+				primaryServer = this.spawnTsServer(TsServerProcessKind.Main, version, configuration, pluginManager, cancellerFactory);
+				break;
+			}
+			case CompositeServerType.SyntaxOnly: {
+				primaryServer = this.spawnTsServer(TsServerProcessKind.Syntax, version, configuration, pluginManager, cancellerFactory);
+				break;
+			}
 		}
 
 		if (shouldUseSeparateDiagnosticsServer) {
-			return new GetErrRoutingTsServer({
-				getErr: this.spawnTsServer(TsServerProcessKind.Diagnostics, version, configuration, pluginManager, cancellerFactory),
-				primary: primaryServer,
-			}, delegate);
+			return new GetErrRoutingTsServer(
+				{
+					getErr: this.spawnTsServer(TsServerProcessKind.Diagnostics, version, configuration, pluginManager, cancellerFactory),
+					primary: primaryServer
+				},
+				delegate
+			);
 		}
 
 		return primaryServer;
@@ -101,7 +113,7 @@ export class TypeScriptServerSpawner {
 	private getCompositeServerType(
 		version: TypeScriptVersion,
 		capabilities: ClientCapabilities,
-		configuration: TypeScriptServiceConfiguration,
+		configuration: TypeScriptServiceConfiguration
 	): CompositeServerType {
 		if (!capabilities.has(ClientCapability.Semantic)) {
 			return CompositeServerType.SyntaxOnly;
@@ -115,15 +127,11 @@ export class TypeScriptServerSpawner {
 				return CompositeServerType.Single;
 
 			case SyntaxServerConfiguration.Auto:
-				return version.apiVersion?.gte(API.v400)
-					? CompositeServerType.DynamicSeparateSyntax
-					: CompositeServerType.SeparateSyntax;
+				return version.apiVersion?.gte(API.v400) ? CompositeServerType.DynamicSeparateSyntax : CompositeServerType.SeparateSyntax;
 		}
 	}
 
-	private shouldUseSeparateDiagnosticsServer(
-		configuration: TypeScriptServiceConfiguration,
-	): boolean {
+	private shouldUseSeparateDiagnosticsServer(configuration: TypeScriptServiceConfiguration): boolean {
 		return configuration.enableProjectDiagnostics;
 	}
 
@@ -132,12 +140,19 @@ export class TypeScriptServerSpawner {
 		version: TypeScriptVersion,
 		configuration: TypeScriptServiceConfiguration,
 		pluginManager: PluginManager,
-		cancellerFactory: OngoingRequestCancellerFactory,
+		cancellerFactory: OngoingRequestCancellerFactory
 	): ITypeScriptServer {
 		const apiVersion = version.apiVersion || API.defaultVersion;
 
 		const canceller = cancellerFactory.create(kind, this._tracer);
-		const { args, tsServerLog, tsServerTraceDirectory } = this.getTsServerArgs(kind, configuration, version, apiVersion, pluginManager, canceller.cancellationPipeName);
+		const { args, tsServerLog, tsServerTraceDirectory } = this.getTsServerArgs(
+			kind,
+			configuration,
+			version,
+			apiVersion,
+			pluginManager,
+			canceller.cancellationPipeName
+		);
 
 		if (TypeScriptServerSpawner.isLoggingEnabled(configuration)) {
 			if (tsServerLog?.type === 'file') {
@@ -161,15 +176,7 @@ export class TypeScriptServerSpawner {
 		const process = this._factory.fork(version, args, kind, configuration, this._versionManager, this._nodeVersionManager, tsServerLog);
 		this._logger.info(`<${kind}> Starting...`);
 
-		return new SingleTsServer(
-			kind,
-			this.kindToServerType(kind),
-			process!,
-			tsServerLog,
-			canceller,
-			version,
-			this._telemetryReporter,
-			this._tracer);
+		return new SingleTsServer(kind, this.kindToServerType(kind), process!, tsServerLog, canceller, version, this._telemetryReporter, this._tracer);
 	}
 
 	private kindToServerType(kind: TsServerProcessKind): ServerType {
@@ -191,7 +198,7 @@ export class TypeScriptServerSpawner {
 		currentVersion: TypeScriptVersion,
 		apiVersion: API,
 		pluginManager: PluginManager,
-		cancellationPipeName: string | undefined,
+		cancellationPipeName: string | undefined
 	): { args: string[]; tsServerLog: TsServerLog | undefined; tsServerTraceDirectory: vscode.Uri | undefined } {
 		const args: string[] = [];
 		let tsServerLog: TsServerLog | undefined;
@@ -270,9 +277,9 @@ export class TypeScriptServerSpawner {
 		const configUseVsCodeWatcher = configuration.useVsCodeWatcher;
 		const isYarnPnp = apiVersion.isYarnPnp();
 		if (
-			apiVersion.gte(API.v544)
-			&& configUseVsCodeWatcher
-			&& !isYarnPnp // Disable for yarn pnp as it currently breaks with the VS Code watcher
+			apiVersion.gte(API.v544) &&
+			configUseVsCodeWatcher &&
+			!isYarnPnp // Disable for yarn pnp as it currently breaks with the VS Code watcher
 		) {
 			args.push('--canUseWatchEvents');
 		} else {
@@ -297,9 +304,6 @@ export class TypeScriptServerSpawner {
 	}
 
 	private static getTsLocale(configuration: TypeScriptServiceConfiguration): string {
-		return configuration.locale
-			? configuration.locale
-			: vscode.env.language;
+		return configuration.locale ? configuration.locale : vscode.env.language;
 	}
 }
-

@@ -14,15 +14,19 @@ import { IUserDataProfileService } from '../../userDataProfile/common/userDataPr
 import { IWorkbenchEnvironmentService } from '../../environment/common/environmentService.js';
 
 export class NativeWorkbenchStorageService extends RemoteStorageService {
-
 	constructor(
 		workspace: IAnyWorkspaceIdentifier | undefined,
 		private readonly userDataProfileService: IUserDataProfileService,
 		userDataProfilesService: IUserDataProfilesService,
 		mainProcessService: IMainProcessService,
-		private readonly workbenchEnvironmentService: IWorkbenchEnvironmentService,
+		private readonly workbenchEnvironmentService: IWorkbenchEnvironmentService
 	) {
-		super(workspace, { currentProfile: userDataProfileService.currentProfile, defaultProfile: userDataProfilesService.defaultProfile }, mainProcessService, workbenchEnvironmentService);
+		super(
+			workspace,
+			{ currentProfile: userDataProfileService.currentProfile, defaultProfile: userDataProfilesService.defaultProfile },
+			mainProcessService,
+			workbenchEnvironmentService
+		);
 
 		this.registerListeners();
 	}
@@ -31,9 +35,15 @@ export class NativeWorkbenchStorageService extends RemoteStorageService {
 		return this.remoteService.getChannel('storage').call('getValue', { profile: undefined, workspace: undefined, applicationShared: true, key });
 	}
 
-	override async compareAndSwapApplicationSharedValue(key: string, expectedValue: string | undefined, newValue: string): Promise<{ swapped: boolean; currentValue: string | undefined }> {
+	override async compareAndSwapApplicationSharedValue(
+		key: string,
+		expectedValue: string | undefined,
+		newValue: string
+	): Promise<{ swapped: boolean; currentValue: string | undefined }> {
 		this.updateKeyTarget(key, StorageScope.APPLICATION_SHARED, StorageTarget.MACHINE);
-		return this.remoteService.getChannel('storage').call('compareAndSwap', { profile: undefined, workspace: undefined, applicationShared: true, key, expectedValue, newValue });
+		return this.remoteService
+			.getChannel('storage')
+			.call('compareAndSwap', { profile: undefined, workspace: undefined, applicationShared: true, key, expectedValue, newValue });
 	}
 
 	protected override createApplicationSharedStorage(): IStorage {
@@ -69,4 +79,3 @@ export class NativeWorkbenchStorageService extends RemoteStorageService {
 		this._register(this.userDataProfileService.onDidChangeCurrentProfile(e => e.join(this.switchToProfile(e.profile))));
 	}
 }
-

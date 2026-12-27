@@ -6,7 +6,14 @@
 import { CharCode } from '../../../base/common/charCode.js';
 import { onUnexpectedError } from '../../../base/common/errors.js';
 import * as strings from '../../../base/common/strings.js';
-import { ReplaceCommand, ReplaceCommandWithOffsetCursorState, ReplaceCommandWithoutChangingPosition, ReplaceCommandThatPreservesSelection, ReplaceOvertypeCommand, ReplaceOvertypeCommandOnCompositionEnd } from '../commands/replaceCommand.js';
+import {
+	ReplaceCommand,
+	ReplaceCommandWithOffsetCursorState,
+	ReplaceCommandWithoutChangingPosition,
+	ReplaceCommandThatPreservesSelection,
+	ReplaceOvertypeCommand,
+	ReplaceOvertypeCommandOnCompositionEnd
+} from '../commands/replaceCommand.js';
 import { ColumnSelectionPasteCommand } from '../commands/columnSelectionPasteCommand.js';
 import { ShiftCommand } from '../commands/shiftCommand.js';
 import { SurroundSelectionCommand } from '../commands/surroundSelectionCommand.js';
@@ -27,8 +34,13 @@ import { getEnterAction } from '../languages/enterAction.js';
 import { CompositionOutcome } from './cursorTypeOperations.js';
 
 export class AutoIndentOperation {
-
-	public static getEdits(config: CursorConfiguration, model: ITextModel, selections: Selection[], ch: string, isDoingComposition: boolean): EditOperationResult | undefined {
+	public static getEdits(
+		config: CursorConfiguration,
+		model: ITextModel,
+		selections: Selection[],
+		ch: string,
+		isDoingComposition: boolean
+	): EditOperationResult | undefined {
 		if (!isDoingComposition && this._isAutoIndentType(config, model, selections)) {
 			const indentationForSelections: { selection: Selection; indentation: string }[] = [];
 			for (const selection of selections) {
@@ -58,14 +70,21 @@ export class AutoIndentOperation {
 	}
 
 	private static _findActualIndentationForSelection(config: CursorConfiguration, model: ITextModel, selection: Selection, ch: string): string | null {
-		const actualIndentation = getIndentActionForType(config, model, selection, ch, {
-			shiftIndent: (indentation) => {
-				return shiftIndent(config, indentation);
+		const actualIndentation = getIndentActionForType(
+			config,
+			model,
+			selection,
+			ch,
+			{
+				shiftIndent: indentation => {
+					return shiftIndent(config, indentation);
+				},
+				unshiftIndent: indentation => {
+					return unshiftIndent(config, indentation);
+				}
 			},
-			unshiftIndent: (indentation) => {
-				return unshiftIndent(config, indentation);
-			},
-		}, config.languageConfigurationService);
+			config.languageConfigurationService
+		);
 
 		if (actualIndentation === null) {
 			return null;
@@ -78,7 +97,13 @@ export class AutoIndentOperation {
 		return actualIndentation;
 	}
 
-	private static _getIndentationAndAutoClosingPairEdits(config: CursorConfiguration, model: ITextModel, indentationForSelections: { selection: Selection; indentation: string }[], ch: string, autoClosingPair: { open: string; close: string } | null): EditOperationResult {
+	private static _getIndentationAndAutoClosingPairEdits(
+		config: CursorConfiguration,
+		model: ITextModel,
+		indentationForSelections: { selection: Selection; indentation: string }[],
+		ch: string,
+		autoClosingPair: { open: string; close: string } | null
+	): EditOperationResult {
 		const autoCloseWithUndoStop = autoClosingPair !== null && autoClosingPair.open.length > ch.length;
 		const commands: ICommand[] = indentationForSelections.map(({ selection, indentation }) => {
 			if (autoClosingPair !== null && !autoCloseWithUndoStop) {
@@ -98,7 +123,14 @@ export class AutoIndentOperation {
 		return new EditOperationResult(EditOperationType.TypingOther, commands, editOptions);
 	}
 
-	private static _getEditFromIndentationAndSelection(config: CursorConfiguration, model: ITextModel, indentation: string, selection: Selection, ch: string, includeChInEdit: boolean = true): { range: Range; text: string } {
+	private static _getEditFromIndentationAndSelection(
+		config: CursorConfiguration,
+		model: ITextModel,
+		indentation: string,
+		selection: Selection,
+		ch: string,
+		includeChInEdit: boolean = true
+	): { range: Range; text: string } {
 		const startLineNumber = selection.startLineNumber;
 		const firstNonWhitespaceColumn = model.getLineFirstNonWhitespaceColumn(startLineNumber);
 		let text: string = config.normalizeIndentation(indentation);
@@ -113,8 +145,14 @@ export class AutoIndentOperation {
 }
 
 export class AutoClosingOvertypeOperation {
-
-	public static getEdits(prevEditOperationType: EditOperationType, config: CursorConfiguration, model: ITextModel, selections: Selection[], autoClosedCharacters: Range[], ch: string): EditOperationResult | undefined {
+	public static getEdits(
+		prevEditOperationType: EditOperationType,
+		config: CursorConfiguration,
+		model: ITextModel,
+		selections: Selection[],
+		autoClosedCharacters: Range[],
+		ch: string
+	): EditOperationResult | undefined {
 		if (isAutoClosingOvertype(config, model, selections, autoClosedCharacters, ch)) {
 			return this._runAutoClosingOvertype(prevEditOperationType, selections, ch);
 		}
@@ -137,11 +175,18 @@ export class AutoClosingOvertypeOperation {
 }
 
 export class AutoClosingOvertypeWithInterceptorsOperation {
-
-	public static getEdits(config: CursorConfiguration, model: ITextModel, selections: Selection[], autoClosedCharacters: Range[], ch: string): EditOperationResult | undefined {
+	public static getEdits(
+		config: CursorConfiguration,
+		model: ITextModel,
+		selections: Selection[],
+		autoClosedCharacters: Range[],
+		ch: string
+	): EditOperationResult | undefined {
 		if (isAutoClosingOvertype(config, model, selections, autoClosedCharacters, ch)) {
 			// Unfortunately, the close character is at this point "doubled", so we need to delete it...
-			const commands = selections.map(s => new ReplaceCommand(new Range(s.positionLineNumber, s.positionColumn, s.positionLineNumber, s.positionColumn + 1), '', false));
+			const commands = selections.map(
+				s => new ReplaceCommand(new Range(s.positionLineNumber, s.positionColumn, s.positionLineNumber, s.positionColumn + 1), '', false)
+			);
 			return new EditOperationResult(EditOperationType.TypingOther, commands, {
 				shouldPushStackElementBefore: true,
 				shouldPushStackElementAfter: false
@@ -152,8 +197,14 @@ export class AutoClosingOvertypeWithInterceptorsOperation {
 }
 
 export class AutoClosingOpenCharTypeOperation {
-
-	public static getEdits(config: CursorConfiguration, model: ITextModel, selections: Selection[], ch: string, chIsAlreadyTyped: boolean, isDoingComposition: boolean): EditOperationResult | undefined {
+	public static getEdits(
+		config: CursorConfiguration,
+		model: ITextModel,
+		selections: Selection[],
+		ch: string,
+		chIsAlreadyTyped: boolean,
+		isDoingComposition: boolean
+	): EditOperationResult | undefined {
 		if (!isDoingComposition) {
 			const autoClosingPair = this.getAutoClosingPair(config, model, selections, ch, chIsAlreadyTyped);
 			if (autoClosingPair !== null) {
@@ -163,9 +214,20 @@ export class AutoClosingOpenCharTypeOperation {
 		return;
 	}
 
-	private static _runAutoClosingOpenCharType(model: ITextModel, selections: Selection[], ch: string, chIsAlreadyTyped: boolean, autoClosingPair: { open: string; close: string }): EditOperationResult {
+	private static _runAutoClosingOpenCharType(
+		model: ITextModel,
+		selections: Selection[],
+		ch: string,
+		chIsAlreadyTyped: boolean,
+		autoClosingPair: { open: string; close: string }
+	): EditOperationResult {
 		if (!chIsAlreadyTyped && autoClosingPair.open.length > ch.length) {
-			return this.typeAndAutoCloseWithUndoStop(model, selections.map(selection => typeCommand(selection, ch, false)), ch, autoClosingPair.close);
+			return this.typeAndAutoCloseWithUndoStop(
+				model,
+				selections.map(selection => typeCommand(selection, ch, false)),
+				ch,
+				autoClosingPair.close
+			);
 		}
 		const commands: ICommand[] = [];
 		for (let i = 0, len = selections.length; i < len; i++) {
@@ -188,17 +250,26 @@ export class AutoClosingOpenCharTypeOperation {
 			shouldPushStackElementBefore: true,
 			shouldPushStackElementAfter: true,
 			followUp: selections => {
-				const canAutoClose = model.getVersionId() === expectedVersionId
-					&& selections.length === typeCommands.length && selections.every(s =>
-						s.isEmpty() && s.positionColumn > ch.length && model.getValueInRange(new Range(s.positionLineNumber, s.positionColumn - ch.length, s.positionLineNumber, s.positionColumn)) === ch
+				const canAutoClose =
+					model.getVersionId() === expectedVersionId &&
+					selections.length === typeCommands.length &&
+					selections.every(
+						s =>
+							s.isEmpty() &&
+							s.positionColumn > ch.length &&
+							model.getValueInRange(new Range(s.positionLineNumber, s.positionColumn - ch.length, s.positionLineNumber, s.positionColumn)) === ch
 					);
 				if (!canAutoClose) {
 					return null;
 				}
-				return new EditOperationResult(EditOperationType.TypingOther, selections.map(selection => new TypeWithAutoClosingCommand(selection, ch, false, autoClosingPairClose)), {
-					shouldPushStackElementBefore: false,
-					shouldPushStackElementAfter: false
-				});
+				return new EditOperationResult(
+					EditOperationType.TypingOther,
+					selections.map(selection => new TypeWithAutoClosingCommand(selection, ch, false, autoClosingPairClose)),
+					{
+						shouldPushStackElementBefore: false,
+						shouldPushStackElementAfter: false
+					}
+				);
 			}
 		});
 	}
@@ -206,7 +277,13 @@ export class AutoClosingOpenCharTypeOperation {
 	/**
 	 * Returns the auto-closing pair whose opening ends with `ch`, together with the closing characters to insert.
 	 */
-	public static getAutoClosingPair(config: CursorConfiguration, model: ITextModel, selections: Selection[], ch: string, chIsAlreadyTyped: boolean): { open: string; close: string } | null {
+	public static getAutoClosingPair(
+		config: CursorConfiguration,
+		model: ITextModel,
+		selections: Selection[],
+		ch: string,
+		chIsAlreadyTyped: boolean
+	): { open: string; close: string } | null {
 		for (const selection of selections) {
 			if (!selection.isEmpty()) {
 				return null;
@@ -219,7 +296,7 @@ export class AutoClosingOpenCharTypeOperation {
 		// In order to avoid adding checks for `chIsAlreadyTyped` in all places, we will work
 		// with two conceptual positions, the position before `ch` and the position after `ch`
 		//
-		const positions: { lineNumber: number; beforeColumn: number; afterColumn: number }[] = selections.map((s) => {
+		const positions: { lineNumber: number; beforeColumn: number; afterColumn: number }[] = selections.map(s => {
 			const position = s.getPosition();
 			if (chIsAlreadyTyped) {
 				return { lineNumber: position.lineNumber, beforeColumn: position.column - ch.length, afterColumn: position.column };
@@ -229,7 +306,12 @@ export class AutoClosingOpenCharTypeOperation {
 		});
 		// Find the longest auto-closing open pair in case of multiple ending in `ch`
 		// e.g. when having [f","] and [","], it picks [f","] if the character before is f
-		const pair = this._findAutoClosingPairOpen(config, model, positions.map(p => new Position(p.lineNumber, p.beforeColumn)), ch);
+		const pair = this._findAutoClosingPairOpen(
+			config,
+			model,
+			positions.map(p => new Position(p.lineNumber, p.beforeColumn)),
+			ch
+		);
 		if (!pair) {
 			return null;
 		}
@@ -281,17 +363,17 @@ export class AutoClosingOpenCharTypeOperation {
 				}
 			}
 			if (
-				shouldCheckBracketBalance
+				shouldCheckBracketBalance &&
 				// When 'always', always insert the closing bracket
-				&& autoCloseConfig !== 'always'
+				autoCloseConfig !== 'always' &&
 				// Need to check character is not already typed so brackets are still imbalanced
-				&& !chIsAlreadyTyped
-				&& model.bracketPairs.hasUnmatchedClosingBracketAfter(new Position(lineNumber, beforeColumn), pair.open)
+				!chIsAlreadyTyped &&
+				model.bracketPairs.hasUnmatchedClosingBracketAfter(new Position(lineNumber, beforeColumn), pair.open)
 			) {
 				return null;
 			}
 			// Do not auto-close ' or " after a word character
-			if (pair.open.length === 1 && (ch === '\'' || ch === '"') && autoCloseConfig !== 'always') {
+			if (pair.open.length === 1 && (ch === `'` || ch === '"') && autoCloseConfig !== 'always') {
 				const wordSeparators = getMapForWordSeparators(config.wordSeparators, []);
 				if (lineBefore.length > 0) {
 					const characterBefore = lineBefore.charCodeAt(lineBefore.length - 1);
@@ -339,7 +421,10 @@ export class AutoClosingOpenCharTypeOperation {
 	 * e.g. when having [(,)] and [(*,*)] as auto-closing pairs
 	 * this method will find [(,)] as a containment pair for [(*,*)]
 	 */
-	private static _findContainedAutoClosingPair(config: CursorConfiguration, pair: StandardAutoClosingPairConditional): StandardAutoClosingPairConditional | null {
+	private static _findContainedAutoClosingPair(
+		config: CursorConfiguration,
+		pair: StandardAutoClosingPairConditional
+	): StandardAutoClosingPairConditional | null {
 		if (pair.open.length <= 1) {
 			return null;
 		}
@@ -365,7 +450,12 @@ export class AutoClosingOpenCharTypeOperation {
 	 * can lead to ambiguities. In such a case, the longest auto-closing open
 	 * sequence is returned.
 	 */
-	private static _findAutoClosingPairOpen(config: CursorConfiguration, model: ITextModel, positions: Position[], ch: string): StandardAutoClosingPairConditional | null {
+	private static _findAutoClosingPairOpen(
+		config: CursorConfiguration,
+		model: ITextModel,
+		positions: Position[],
+		ch: string
+	): StandardAutoClosingPairConditional | null {
 		const candidates = config.autoClosingPairs.autoClosingPairsOpenByEnd.get(ch);
 		if (!candidates) {
 			return null;
@@ -376,7 +466,9 @@ export class AutoClosingOpenCharTypeOperation {
 			if (result === null || candidate.open.length > result.open.length) {
 				let candidateIsMatch = true;
 				for (const position of positions) {
-					const relevantText = model.getValueInRange(new Range(position.lineNumber, position.column - candidate.open.length + 1, position.lineNumber, position.column));
+					const relevantText = model.getValueInRange(
+						new Range(position.lineNumber, position.column - candidate.open.length + 1, position.lineNumber, position.column)
+					);
 					if (relevantText + ch !== candidate.open) {
 						candidateIsMatch = false;
 						break;
@@ -411,7 +503,6 @@ export class AutoClosingOpenCharTypeOperation {
 }
 
 export class CompositionEndOvertypeOperation {
-
 	public static getEdits(config: CursorConfiguration, compositions: CompositionOutcome[]): EditOperationResult | null {
 		const isOvertypeMode = config.inputMode === 'overtype';
 		if (!isOvertypeMode) {
@@ -426,8 +517,13 @@ export class CompositionEndOvertypeOperation {
 }
 
 export class SurroundSelectionOperation {
-
-	public static getEdits(config: CursorConfiguration, model: ITextModel, selections: Selection[], ch: string, isDoingComposition: boolean): EditOperationResult | undefined {
+	public static getEdits(
+		config: CursorConfiguration,
+		model: ITextModel,
+		selections: Selection[],
+		ch: string,
+		isDoingComposition: boolean
+	): EditOperationResult | undefined {
 		if (!isDoingComposition && this._isSurroundSelectionType(config, model, selections, ch)) {
 			return this._runSurroundSelectionType(config, selections, ch);
 		}
@@ -459,8 +555,8 @@ export class SurroundSelectionOperation {
 			let selectionContainsOnlyWhitespace = true;
 			for (let lineNumber = selection.startLineNumber; lineNumber <= selection.endLineNumber; lineNumber++) {
 				const lineText = model.getLineContent(lineNumber);
-				const startIndex = (lineNumber === selection.startLineNumber ? selection.startColumn - 1 : 0);
-				const endIndex = (lineNumber === selection.endLineNumber ? selection.endColumn - 1 : lineText.length);
+				const startIndex = lineNumber === selection.startLineNumber ? selection.startColumn - 1 : 0;
+				const endIndex = lineNumber === selection.endLineNumber ? selection.endColumn - 1 : lineText.length;
 				const selectedText = lineText.substring(startIndex, endIndex);
 				if (/[^ \t]/.test(selectedText)) {
 					// this selected text contains something other than whitespace
@@ -485,8 +581,14 @@ export class SurroundSelectionOperation {
 }
 
 export class InterceptorElectricCharOperation {
-
-	public static getEdits(prevEditOperationType: EditOperationType, config: CursorConfiguration, model: ITextModel, selections: Selection[], ch: string, isDoingComposition: boolean): EditOperationResult | undefined {
+	public static getEdits(
+		prevEditOperationType: EditOperationType,
+		config: CursorConfiguration,
+		model: ITextModel,
+		selections: Selection[],
+		ch: string,
+		isDoingComposition: boolean
+	): EditOperationResult | undefined {
 		// Electric characters make sense only when dealing with a single cursor,
 		// as multiple cursors typing brackets for example would interfer with bracket matching
 		if (!isDoingComposition && this._isTypeInterceptorElectricChar(config, model, selections)) {
@@ -508,7 +610,13 @@ export class InterceptorElectricCharOperation {
 		return false;
 	}
 
-	private static _typeInterceptorElectricChar(prevEditOperationType: EditOperationType, config: CursorConfiguration, model: ITextModel, selection: Selection, ch: string): EditOperationResult | null {
+	private static _typeInterceptorElectricChar(
+		prevEditOperationType: EditOperationType,
+		config: CursorConfiguration,
+		model: ITextModel,
+		selection: Selection,
+		ch: string
+	): EditOperationResult | null {
 		if (!config.electricChars.hasOwnProperty(ch) || !selection.isEmpty()) {
 			return null;
 		}
@@ -527,10 +635,14 @@ export class InterceptorElectricCharOperation {
 		}
 		if (electricAction.matchOpenBracket) {
 			const endColumn = (lineTokens.getLineContent() + ch).lastIndexOf(electricAction.matchOpenBracket) + 1;
-			const match = model.bracketPairs.findMatchingBracketUp(electricAction.matchOpenBracket, {
-				lineNumber: position.lineNumber,
-				column: endColumn
-			}, 500 /* give at most 500ms to compute */);
+			const match = model.bracketPairs.findMatchingBracketUp(
+				electricAction.matchOpenBracket,
+				{
+					lineNumber: position.lineNumber,
+					column: endColumn
+				},
+				500 /* give at most 500ms to compute */
+			);
 			if (match) {
 				if (match.startLineNumber === position.lineNumber) {
 					// matched something on the same line => no change in indentation
@@ -556,8 +668,13 @@ export class InterceptorElectricCharOperation {
 }
 
 export class SimpleCharacterTypeOperation {
-
-	public static getEdits(config: CursorConfiguration, prevEditOperationType: EditOperationType, selections: Selection[], ch: string, isDoingComposition: boolean): EditOperationResult {
+	public static getEdits(
+		config: CursorConfiguration,
+		prevEditOperationType: EditOperationType,
+		selections: Selection[],
+		ch: string,
+		isDoingComposition: boolean
+	): EditOperationResult {
 		// A simple character type
 		const commands: ICommand[] = [];
 		for (let i = 0, len = selections.length; i < len; i++) {
@@ -574,8 +691,13 @@ export class SimpleCharacterTypeOperation {
 }
 
 export class EnterOperation {
-
-	public static getEdits(config: CursorConfiguration, model: ITextModel, selections: Selection[], ch: string, isDoingComposition: boolean): EditOperationResult | undefined {
+	public static getEdits(
+		config: CursorConfiguration,
+		model: ITextModel,
+		selections: Selection[],
+		ch: string,
+		isDoingComposition: boolean
+	): EditOperationResult | undefined {
 		if (!isDoingComposition && ch === '\n') {
 			const commands: ICommand[] = [];
 			for (let i = 0, len = selections.length; i < len; i++) {
@@ -583,7 +705,7 @@ export class EnterOperation {
 			}
 			return new EditOperationResult(EditOperationType.TypingOther, commands, {
 				shouldPushStackElementBefore: true,
-				shouldPushStackElementAfter: false,
+				shouldPushStackElementAfter: false
 			});
 		}
 		return;
@@ -603,11 +725,9 @@ export class EnterOperation {
 			if (r.indentAction === IndentAction.None) {
 				// Nothing special
 				return typeCommand(range, '\n' + config.normalizeIndentation(r.indentation + r.appendText), keepPosition);
-
 			} else if (r.indentAction === IndentAction.Indent) {
 				// Indent once
 				return typeCommand(range, '\n' + config.normalizeIndentation(r.indentation + r.appendText), keepPosition);
-
 			} else if (r.indentAction === IndentAction.IndentOutdent) {
 				// Ultra special
 				const normalIndent = config.normalizeIndentation(r.indentation);
@@ -628,17 +748,23 @@ export class EnterOperation {
 		const indentation = strings.getLeadingWhitespace(lineText).substring(0, range.startColumn - 1);
 
 		if (config.autoIndent >= EditorAutoIndentStrategy.Full) {
-			const ir = getIndentForEnter(config.autoIndent, model, range, {
-				unshiftIndent: (indent) => {
-					return unshiftIndent(config, indent);
+			const ir = getIndentForEnter(
+				config.autoIndent,
+				model,
+				range,
+				{
+					unshiftIndent: indent => {
+						return unshiftIndent(config, indent);
+					},
+					shiftIndent: indent => {
+						return shiftIndent(config, indent);
+					},
+					normalizeIndentation: indent => {
+						return config.normalizeIndentation(indent);
+					}
 				},
-				shiftIndent: (indent) => {
-					return shiftIndent(config, indent);
-				},
-				normalizeIndentation: (indent) => {
-					return config.normalizeIndentation(indent);
-				}
-			}, config.languageConfigurationService);
+				config.languageConfigurationService
+			);
 
 			if (ir) {
 				let oldEndViewColumn = config.visibleColumnFromColumn(model, range.getEndPosition());
@@ -666,7 +792,6 @@ export class EnterOperation {
 		}
 		return typeCommand(range, '\n' + config.normalizeIndentation(indentation), keepPosition);
 	}
-
 
 	public static lineInsertBefore(config: CursorConfiguration, model: ITextModel | null, selections: Selection[] | null): ICommand[] {
 		if (model === null || selections === null) {
@@ -710,8 +835,15 @@ export class EnterOperation {
 }
 
 export class PasteOperation {
-
-	public static getEdits(config: CursorConfiguration, model: ICursorSimpleModel, selections: Selection[], text: string, pasteOnNewLine: boolean, multicursorText: string[], isBlock: boolean = false) {
+	public static getEdits(
+		config: CursorConfiguration,
+		model: ICursorSimpleModel,
+		selections: Selection[],
+		text: string,
+		pasteOnNewLine: boolean,
+		multicursorText: string[],
+		isBlock: boolean = false
+	) {
 		const distributeBlockToCursor = isBlock && config.multiCursorPaste === 'spread' && selections.length === 1;
 		if (distributeBlockToCursor) {
 			return this._blockPaste(config, selections[0], text);
@@ -735,7 +867,13 @@ export class PasteOperation {
 		});
 	}
 
-	private static _distributePasteToCursors(config: CursorConfiguration, selections: Selection[], text: string, pasteOnNewLine: boolean, multicursorText: string[]): string[] | null {
+	private static _distributePasteToCursors(
+		config: CursorConfiguration,
+		selections: Selection[],
+		text: string,
+		pasteOnNewLine: boolean,
+		multicursorText: string[]
+	): string[] | null {
 		if (selections.length === 1) {
 			return null;
 		}
@@ -776,7 +914,13 @@ export class PasteOperation {
 		});
 	}
 
-	private static _simplePaste(config: CursorConfiguration, model: ICursorSimpleModel, selections: Selection[], text: string, pasteOnNewLine: boolean): EditOperationResult {
+	private static _simplePaste(
+		config: CursorConfiguration,
+		model: ICursorSimpleModel,
+		selections: Selection[],
+		text: string,
+		pasteOnNewLine: boolean
+	): EditOperationResult {
 		const commands: ICommand[] = [];
 		for (let i = 0, len = selections.length; i < len; i++) {
 			const selection = selections[i];
@@ -805,8 +949,16 @@ export class PasteOperation {
 }
 
 export class CompositionOperation {
-
-	public static getEdits(prevEditOperationType: EditOperationType, config: CursorConfiguration, model: ITextModel, selections: Selection[], text: string, replacePrevCharCnt: number, replaceNextCharCnt: number, positionDelta: number) {
+	public static getEdits(
+		prevEditOperationType: EditOperationType,
+		config: CursorConfiguration,
+		model: ITextModel,
+		selections: Selection[],
+		text: string,
+		replacePrevCharCnt: number,
+		replaceNextCharCnt: number,
+		positionDelta: number
+	) {
 		const commands = selections.map(selection => this._compositionType(model, selection, text, replacePrevCharCnt, replaceNextCharCnt, positionDelta));
 		return new EditOperationResult(EditOperationType.TypingOther, commands, {
 			shouldPushStackElementBefore: shouldPushStackElementBetween(prevEditOperationType, EditOperationType.TypingOther),
@@ -814,7 +966,14 @@ export class CompositionOperation {
 		});
 	}
 
-	private static _compositionType(model: ITextModel, selection: Selection, text: string, replacePrevCharCnt: number, replaceNextCharCnt: number, positionDelta: number): ICommand | null {
+	private static _compositionType(
+		model: ITextModel,
+		selection: Selection,
+		text: string,
+		replacePrevCharCnt: number,
+		replaceNextCharCnt: number,
+		positionDelta: number
+	): ICommand | null {
 		if (!selection.isEmpty()) {
 			// looks like https://github.com/microsoft/vscode/issues/2773
 			// where a cursor operation occurred before a canceled composition
@@ -830,7 +989,6 @@ export class CompositionOperation {
 }
 
 export class TypeWithoutInterceptorsOperation {
-
 	public static getEdits(prevEditOperationType: EditOperationType, selections: Selection[], str: string): EditOperationResult {
 		const commands: ICommand[] = [];
 		for (let i = 0, len = selections.length; i < len; i++) {
@@ -845,7 +1003,6 @@ export class TypeWithoutInterceptorsOperation {
 }
 
 export class TabOperation {
-
 	public static getCommands(config: CursorConfiguration, model: ITextModel, selections: Selection[]) {
 		const commands: ICommand[] = [];
 		for (let i = 0, len = selections.length; i < len; i++) {
@@ -857,7 +1014,11 @@ export class TabOperation {
 					goodIndent = goodIndent || '\t';
 					const possibleTypeText = config.normalizeIndentation(goodIndent);
 					if (!lineText.startsWith(possibleTypeText)) {
-						commands[i] = new ReplaceCommand(new Range(selection.startLineNumber, 1, selection.startLineNumber, lineText.length + 1), possibleTypeText, true);
+						commands[i] = new ReplaceCommand(
+							new Range(selection.startLineNumber, 1, selection.startLineNumber, lineText.length + 1),
+							possibleTypeText,
+							true
+						);
 						continue;
 					}
 				}
@@ -871,14 +1032,18 @@ export class TabOperation {
 						continue;
 					}
 				}
-				commands[i] = new ShiftCommand(selection, {
-					isUnshift: false,
-					tabSize: config.tabSize,
-					indentSize: config.indentSize,
-					insertSpaces: config.insertSpaces,
-					useTabStops: config.useTabStops,
-					autoIndent: config.autoIndent
-				}, config.languageConfigurationService);
+				commands[i] = new ShiftCommand(
+					selection,
+					{
+						isUnshift: false,
+						tabSize: config.tabSize,
+						indentSize: config.indentSize,
+						insertSpaces: config.insertSpaces,
+						useTabStops: config.useTabStops,
+						autoIndent: config.autoIndent
+					},
+					config.languageConfigurationService
+				);
 			}
 		}
 		return commands;
@@ -905,7 +1070,12 @@ export class TabOperation {
 				return null;
 			}
 			const maxColumn = model.getLineMaxColumn(lastLineNumber);
-			const expectedEnterAction = getEnterAction(config.autoIndent, model, new Range(lastLineNumber, maxColumn, lastLineNumber, maxColumn), config.languageConfigurationService);
+			const expectedEnterAction = getEnterAction(
+				config.autoIndent,
+				model,
+				new Range(lastLineNumber, maxColumn, lastLineNumber, maxColumn),
+				config.languageConfigurationService
+			);
 			if (expectedEnterAction) {
 				indentation = expectedEnterAction.indentation + expectedEnterAction.appendText;
 			}
@@ -925,7 +1095,12 @@ export class TabOperation {
 		return indentation;
 	}
 
-	private static _replaceJumpToNextIndent(config: CursorConfiguration, model: ICursorSimpleModel, selection: Selection, insertsAutoWhitespace: boolean): ReplaceCommand {
+	private static _replaceJumpToNextIndent(
+		config: CursorConfiguration,
+		model: ICursorSimpleModel,
+		selection: Selection,
+		insertsAutoWhitespace: boolean
+	): ReplaceCommand {
 		let typeText = '';
 		const position = selection.getStartPosition();
 		if (config.insertSpaces) {
@@ -943,7 +1118,6 @@ export class TabOperation {
 }
 
 export class BaseTypeWithAutoClosingCommand extends ReplaceCommandWithOffsetCursorState {
-
 	private readonly _openCharacter: string;
 	private readonly _closeCharacter: string;
 	public closeCharacterRange: Range | null;
@@ -959,13 +1133,17 @@ export class BaseTypeWithAutoClosingCommand extends ReplaceCommandWithOffsetCurs
 
 	protected _computeCursorStateWithRange(model: ITextModel, range: Range, helper: ICursorStateComputerData): Selection {
 		this.closeCharacterRange = new Range(range.startLineNumber, range.endColumn - this._closeCharacter.length, range.endLineNumber, range.endColumn);
-		this.enclosingRange = new Range(range.startLineNumber, range.endColumn - this._openCharacter.length - this._closeCharacter.length, range.endLineNumber, range.endColumn);
+		this.enclosingRange = new Range(
+			range.startLineNumber,
+			range.endColumn - this._openCharacter.length - this._closeCharacter.length,
+			range.endLineNumber,
+			range.endColumn
+		);
 		return super.computeCursorState(model, helper);
 	}
 }
 
 class TypeWithAutoClosingCommand extends BaseTypeWithAutoClosingCommand {
-
 	constructor(selection: Selection, openCharacter: string, insertOpenCharacter: boolean, closeCharacter: string) {
 		const text = (insertOpenCharacter ? openCharacter : '') + closeCharacter;
 		const lineNumberDeltaOffset = 0;
@@ -981,7 +1159,6 @@ class TypeWithAutoClosingCommand extends BaseTypeWithAutoClosingCommand {
 }
 
 class TypeWithIndentationAndAutoClosingCommand extends BaseTypeWithAutoClosingCommand {
-
 	private readonly _autoIndentationEdit: { range: Range; text: string };
 	private readonly _autoClosingEdit: { range: Range; text: string };
 
@@ -1013,8 +1190,7 @@ class TypeWithIndentationAndAutoClosingCommand extends BaseTypeWithAutoClosingCo
 
 function getTypingOperation(typedText: string, previousTypingOperation: EditOperationType): EditOperationType {
 	if (typedText === ' ') {
-		return previousTypingOperation === EditOperationType.TypingFirstSpace
-			|| previousTypingOperation === EditOperationType.TypingConsecutiveSpace
+		return previousTypingOperation === EditOperationType.TypingFirstSpace || previousTypingOperation === EditOperationType.TypingConsecutiveSpace
 			? EditOperationType.TypingConsecutiveSpace
 			: EditOperationType.TypingFirstSpace;
 	}
@@ -1037,15 +1213,11 @@ function shouldPushStackElementBetween(previousTypingOperation: EditOperationTyp
 }
 
 function normalizeOperationType(type: EditOperationType): EditOperationType | 'space' {
-	return (type === EditOperationType.TypingConsecutiveSpace || type === EditOperationType.TypingFirstSpace)
-		? 'space'
-		: type;
+	return type === EditOperationType.TypingConsecutiveSpace || type === EditOperationType.TypingFirstSpace ? 'space' : type;
 }
 
 function isTypingOperation(type: EditOperationType): boolean {
-	return type === EditOperationType.TypingOther
-		|| type === EditOperationType.TypingFirstSpace
-		|| type === EditOperationType.TypingConsecutiveSpace;
+	return type === EditOperationType.TypingOther || type === EditOperationType.TypingFirstSpace || type === EditOperationType.TypingConsecutiveSpace;
 }
 
 function isAutoClosingOvertype(config: CursorConfiguration, model: ITextModel, selections: Selection[], autoClosedCharacters: Range[], ch: string): boolean {
@@ -1110,9 +1282,9 @@ export function unshiftIndent(config: CursorConfiguration, indentation: string, 
 
 export function shouldSurroundChar(config: CursorConfiguration, ch: string): boolean {
 	if (isQuote(ch)) {
-		return (config.autoSurround === 'quotes' || config.autoSurround === 'languageDefined');
+		return config.autoSurround === 'quotes' || config.autoSurround === 'languageDefined';
 	} else {
 		// Character is a bracket
-		return (config.autoSurround === 'brackets' || config.autoSurround === 'languageDefined');
+		return config.autoSurround === 'brackets' || config.autoSurround === 'languageDefined';
 	}
 }

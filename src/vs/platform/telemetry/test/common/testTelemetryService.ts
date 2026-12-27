@@ -135,8 +135,8 @@ export class CapturingTelemetryService<TData = unknown> implements ITelemetrySer
 		}
 		const event: ICapturingTelemetryEvent<TData> = {
 			eventName,
-			data: this.options.normalizeData ? this.options.normalizeData(data) : data as TData,
-			...(this.options.distinguishErrors ? { level } : {}),
+			data: this.options.normalizeData ? this.options.normalizeData(data) : (data as TData),
+			...(this.options.distinguishErrors ? { level } : {})
 		};
 		(level === 'error' && this.options.separateErrors ? this.errorEvents : this.events).push(event);
 		this._onDidLog.fire();

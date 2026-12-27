@@ -38,7 +38,8 @@ async function startChat(accessor: ServicesAccessor, context: INotebookActionCon
 
 	if (configurationService.getValue<boolean>(NotebookSetting.cellGenerate) || configurationService.getValue<boolean>(NotebookSetting.cellChat)) {
 		const activeCell = context.notebookEditor.getActiveCell();
-		const targetCell = activeCell?.getTextLength() === 0 && source !== 'insertToolbar' ? activeCell : (await insertNewCell(accessor, context, CellKind.Code, 'below', true));
+		const targetCell =
+			activeCell?.getTextLength() === 0 && source !== 'insertToolbar' ? activeCell : await insertNewCell(accessor, context, CellKind.Code, 'below', true);
 
 		if (targetCell) {
 			targetCell.enableAutoLanguageDetection();
@@ -52,18 +53,18 @@ async function startChat(accessor: ServicesAccessor, context: INotebookActionCon
 	}
 }
 
-registerAction2(class extends NotebookAction {
-	constructor() {
-		super(
-			{
+registerAction2(
+	class extends NotebookAction {
+		constructor() {
+			super({
 				id: 'notebook.cell.chat.start',
 				title: {
-					value: '$(sparkle) ' + localize('notebookActions.menu.insertCodeCellWithChat', "Generate"),
-					original: '$(sparkle) Generate',
+					value: '$(sparkle) ' + localize('notebookActions.menu.insertCodeCellWithChat', 'Generate'),
+					original: '$(sparkle) Generate'
 				},
-				tooltip: localize('notebookActions.menu.insertCodeCellWithChat.tooltip', "Start Chat to Generate Code"),
+				tooltip: localize('notebookActions.menu.insertCodeCellWithChat.tooltip', 'Start Chat to Generate Code'),
 				metadata: {
-					description: localize('notebookActions.menu.insertCodeCellWithChat.tooltip', "Start Chat to Generate Code"),
+					description: localize('notebookActions.menu.insertCodeCellWithChat.tooltip', 'Start Chat to Generate Code'),
 					args: [
 						{
 							name: 'args',
@@ -99,7 +100,7 @@ registerAction2(class extends NotebookAction {
 					),
 					weight: KeybindingWeight.WorkbenchContrib,
 					primary: KeyMod.CtrlCmd | KeyCode.KeyI,
-					secondary: [KeyChord(KeyMod.CtrlCmd | KeyCode.KeyK, KeyCode.KeyI)],
+					secondary: [KeyChord(KeyMod.CtrlCmd | KeyCode.KeyK, KeyCode.KeyI)]
 				},
 				menu: [
 					{
@@ -117,64 +118,65 @@ registerAction2(class extends NotebookAction {
 					}
 				]
 			});
-	}
+		}
 
-	override getEditorContextFromArgsOrActive(accessor: ServicesAccessor, ...args: any[]): IInsertCellWithChatArgs | undefined {
-		const [firstArg] = args;
-		if (!firstArg) {
+		override getEditorContextFromArgsOrActive(accessor: ServicesAccessor, ...args: any[]): IInsertCellWithChatArgs | undefined {
+			const [firstArg] = args;
+			if (!firstArg) {
+				const notebookEditor = getEditorFromArgsOrActivePane(accessor);
+				if (!notebookEditor) {
+					return undefined;
+				}
+
+				const activeCell = notebookEditor.getActiveCell();
+				if (!activeCell) {
+					return undefined;
+				}
+
+				return {
+					cell: activeCell,
+					notebookEditor,
+					input: undefined,
+					autoSend: undefined
+				};
+			}
+
+			if (typeof firstArg !== 'object' || typeof firstArg.index !== 'number') {
+				return undefined;
+			}
+
 			const notebookEditor = getEditorFromArgsOrActivePane(accessor);
 			if (!notebookEditor) {
 				return undefined;
 			}
 
-			const activeCell = notebookEditor.getActiveCell();
-			if (!activeCell) {
-				return undefined;
-			}
+			const cell = firstArg.index <= 0 ? undefined : notebookEditor.cellAt(firstArg.index - 1);
 
 			return {
-				cell: activeCell,
+				cell,
 				notebookEditor,
-				input: undefined,
-				autoSend: undefined
+				input: firstArg.input,
+				autoSend: firstArg.autoSend
 			};
 		}
 
-		if (typeof firstArg !== 'object' || typeof firstArg.index !== 'number') {
-			return undefined;
+		async runWithContext(accessor: ServicesAccessor, context: IInsertCellWithChatArgs) {
+			const index = Math.max(0, context.cell ? context.notebookEditor.getCellIndex(context.cell) + 1 : 0);
+			await startChat(accessor, context, index, context.input, context.autoSend, context.source);
 		}
-
-		const notebookEditor = getEditorFromArgsOrActivePane(accessor);
-		if (!notebookEditor) {
-			return undefined;
-		}
-
-		const cell = firstArg.index <= 0 ? undefined : notebookEditor.cellAt(firstArg.index - 1);
-
-		return {
-			cell,
-			notebookEditor,
-			input: firstArg.input,
-			autoSend: firstArg.autoSend
-		};
 	}
+);
 
-	async runWithContext(accessor: ServicesAccessor, context: IInsertCellWithChatArgs) {
-		const index = Math.max(0, context.cell ? context.notebookEditor.getCellIndex(context.cell) + 1 : 0);
-		await startChat(accessor, context, index, context.input, context.autoSend, context.source);
-	}
-});
-
-registerAction2(class extends NotebookAction {
-	constructor() {
-		super(
-			{
+registerAction2(
+	class extends NotebookAction {
+		constructor() {
+			super({
 				id: 'notebook.cell.chat.startAtTop',
 				title: {
-					value: '$(sparkle) ' + localize('notebookActions.menu.insertCodeCellWithChat', "Generate"),
-					original: '$(sparkle) Generate',
+					value: '$(sparkle) ' + localize('notebookActions.menu.insertCodeCellWithChat', 'Generate'),
+					original: '$(sparkle) Generate'
 				},
-				tooltip: localize('notebookActions.menu.insertCodeCellWithChat.tooltip', "Start Chat to Generate Code"),
+				tooltip: localize('notebookActions.menu.insertCodeCellWithChat.tooltip', 'Start Chat to Generate Code'),
 				f1: false,
 				menu: [
 					{
@@ -189,22 +191,23 @@ registerAction2(class extends NotebookAction {
 								ContextKeyExpr.equals(`config.${NotebookSetting.cellGenerate}`, true)
 							)
 						)
-					},
+					}
 				]
 			});
-	}
+		}
 
-	async runWithContext(accessor: ServicesAccessor, context: INotebookActionContext) {
-		await startChat(accessor, context, 0, '', false);
+		async runWithContext(accessor: ServicesAccessor, context: INotebookActionContext) {
+			await startChat(accessor, context, 0, '', false);
+		}
 	}
-});
+);
 
 MenuRegistry.appendMenuItem(MenuId.NotebookToolbar, {
 	command: {
 		id: 'notebook.cell.chat.start',
 		icon: Codicon.sparkle,
-		title: localize('notebookActions.menu.insertCode.ontoolbar', "Generate"),
-		tooltip: localize('notebookActions.menu.insertCode.tooltip', "Start Chat to Generate Code")
+		title: localize('notebookActions.menu.insertCode.ontoolbar', 'Generate'),
+		tooltip: localize('notebookActions.menu.insertCode.tooltip', 'Start Chat to Generate Code')
 	},
 	order: -10,
 	group: 'navigation/add',
@@ -221,30 +224,28 @@ MenuRegistry.appendMenuItem(MenuId.NotebookToolbar, {
 });
 
 export class AcceptChangesAndRun extends EditorAction2 {
-
 	constructor() {
 		super({
 			id: 'notebook.inlineChat.acceptChangesAndRun',
-			title: localize2('notebook.apply1', "Accept and Run"),
+			title: localize2('notebook.apply1', 'Accept and Run'),
 			shortTitle: localize('notebook.apply2', 'Accept & Run'),
 			tooltip: localize('notebook.apply3', 'Accept the changes and run the cell'),
 			icon: Codicon.check,
 			f1: true,
-			precondition: ContextKeyExpr.and(
-				NOTEBOOK_EDITOR_EDITABLE.isEqualTo(true),
-				CTX_INLINE_CHAT_VISIBLE,
-			),
+			precondition: ContextKeyExpr.and(NOTEBOOK_EDITOR_EDITABLE.isEqualTo(true), CTX_INLINE_CHAT_VISIBLE),
 			keybinding: undefined,
-			menu: [{
-				id: MenuId.ChatEditorInlineExecute,
-				group: '0_main',
-				order: 2,
-				when: ContextKeyExpr.and(
-					NOTEBOOK_EDITOR_EDITABLE.isEqualTo(true),
-					ChatContextKeys.inputHasText.toNegated(),
-					CTX_INLINE_CHAT_REQUEST_IN_PROGRESS.toNegated()
-				)
-			}]
+			menu: [
+				{
+					id: MenuId.ChatEditorInlineExecute,
+					group: '0_main',
+					order: 2,
+					when: ContextKeyExpr.and(
+						NOTEBOOK_EDITOR_EDITABLE.isEqualTo(true),
+						ChatContextKeys.inputHasText.toNegated(),
+						CTX_INLINE_CHAT_REQUEST_IN_PROGRESS.toNegated()
+					)
+				}
+			]
 		});
 	}
 

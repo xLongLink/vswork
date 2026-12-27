@@ -23,7 +23,6 @@ import { conditionalRegistration, requireSomeCapability } from './util/dependent
 import { snippetForFunctionCall } from './util/snippetForFunctionCall';
 import * as Previewer from './util/textRendering';
 
-
 interface DotAccessorContext {
 	readonly range: vscode.Range;
 	readonly text: string;
@@ -49,7 +48,6 @@ type ResolvedCompletionItem = {
 };
 
 class MyCompletionItem extends vscode.CompletionItem {
-
 	public readonly useCodeSnippet: boolean;
 
 	constructor(
@@ -59,7 +57,7 @@ class MyCompletionItem extends vscode.CompletionItem {
 		private readonly completionContext: CompletionContext,
 		public readonly metadata: unknown | undefined,
 		client: ITypeScriptServiceClient,
-		defaultCommitCharacters: readonly string[] | undefined,
+		defaultCommitCharacters: readonly string[] | undefined
 	) {
 		const label = tsEntry.name || (tsEntry.insertText ?? '');
 		super(label, MyCompletionItem.convertKind(tsEntry.kind));
@@ -78,7 +76,6 @@ class MyCompletionItem extends vscode.CompletionItem {
 			if (qualifierCandidate !== tsEntry.source) {
 				this.label = { label, description: qualifierCandidate };
 			}
-
 		}
 
 		const { sourceDisplay, isSnippet } = tsEntry;
@@ -92,7 +89,8 @@ class MyCompletionItem extends vscode.CompletionItem {
 
 		this.preselect = tsEntry.isRecommended;
 		this.position = position;
-		this.useCodeSnippet = completionContext.completeFunctionCalls && (this.kind === vscode.CompletionItemKind.Function || this.kind === vscode.CompletionItemKind.Method);
+		this.useCodeSnippet =
+			completionContext.completeFunctionCalls && (this.kind === vscode.CompletionItemKind.Function || this.kind === vscode.CompletionItemKind.Method);
 
 		this.range = this.getRangeFromReplacementSpan(tsEntry, completionContext);
 		this.commitCharacters = MyCompletionItem.getCommitCharacters(completionContext, tsEntry, defaultCommitCharacters);
@@ -106,7 +104,7 @@ class MyCompletionItem extends vscode.CompletionItem {
 				if (replacementRange) {
 					this.range = {
 						inserting: completionContext.dotAccessorContext.range,
-						replacing: completionContext.dotAccessorContext.range.union(replacementRange),
+						replacing: completionContext.dotAccessorContext.range.union(replacementRange)
 					};
 				} else {
 					this.range = completionContext.dotAccessorContext.range;
@@ -151,10 +149,7 @@ class MyCompletionItem extends vscode.CompletionItem {
 		waiting: number;
 	};
 
-	public async resolveCompletionItem(
-		client: ITypeScriptServiceClient,
-		token: vscode.CancellationToken,
-	): Promise<ResolvedCompletionItem | undefined> {
+	public async resolveCompletionItem(client: ITypeScriptServiceClient, token: vscode.CancellationToken): Promise<ResolvedCompletionItem | undefined> {
 		token.onCancellationRequested(() => {
 			if (this._resolvedPromise && --this._resolvedPromise.waiting <= 0) {
 				// Give a little extra time for another caller to come in
@@ -182,11 +177,13 @@ class MyCompletionItem extends vscode.CompletionItem {
 			const args: Proto.CompletionDetailsRequestArgs = {
 				...typeConverters.Position.toFileLocationRequestArgs(filepath, this.position),
 				entryNames: [
-					this.tsEntry.source || this.tsEntry.data ? {
-						name: this.tsEntry.name,
-						source: this.tsEntry.source,
-						data: this.tsEntry.data,
-					} : this.tsEntry.name
+					this.tsEntry.source || this.tsEntry.data
+						? {
+								name: this.tsEntry.name,
+								source: this.tsEntry.source,
+								data: this.tsEntry.data
+							}
+						: this.tsEntry.name
 				]
 			};
 			const response = await client.interruptGetErr(() => client.execute('completionEntryDetails', args, requestToken.token));
@@ -204,11 +201,13 @@ class MyCompletionItem extends vscode.CompletionItem {
 			this.documentation = this.getDocumentation(client, detail, this.document.uri);
 
 			const codeAction = this.getCodeActions(detail, filepath);
-			const commands: vscode.Command[] = [{
-				command: CompletionAcceptedCommand.ID,
-				title: '',
-				arguments: [this]
-			}];
+			const commands: vscode.Command[] = [
+				{
+					command: CompletionAcceptedCommand.ID,
+					title: '',
+					arguments: [this]
+				}
+			];
 			if (codeAction.command) {
 				commands.push(codeAction.command);
 			}
@@ -235,16 +234,13 @@ class MyCompletionItem extends vscode.CompletionItem {
 		this._resolvedPromise = {
 			promise,
 			requestToken,
-			waiting: 1,
+			waiting: 1
 		};
 
 		return this._resolvedPromise.promise;
 	}
 
-	private getDetails(
-		client: ITypeScriptServiceClient,
-		detail: Proto.CompletionEntryDetails,
-	): string | undefined {
+	private getDetails(client: ITypeScriptServiceClient, detail: Proto.CompletionEntryDetails): string | undefined {
 		const parts: string[] = [];
 
 		if (detail.kind === PConst.Kind.script) {
@@ -260,11 +256,7 @@ class MyCompletionItem extends vscode.CompletionItem {
 		return parts.join('\n\n');
 	}
 
-	private getDocumentation(
-		client: ITypeScriptServiceClient,
-		detail: Proto.CompletionEntryDetails,
-		baseUri: vscode.Uri,
-	): vscode.MarkdownString | undefined {
+	private getDocumentation(client: ITypeScriptServiceClient, detail: Proto.CompletionEntryDetails, baseUri: vscode.Uri): vscode.MarkdownString | undefined {
 		const documentation = new vscode.MarkdownString();
 		Previewer.appendDocumentationAsMarkdown(documentation, detail.documentation, detail.tags, client);
 		documentation.baseUri = baseUri;
@@ -314,10 +306,7 @@ class MyCompletionItem extends vscode.CompletionItem {
 		return true;
 	}
 
-	private getCodeActions(
-		detail: Proto.CompletionEntryDetails,
-		filepath: string
-	): { command?: vscode.Command; additionalTextEdits?: vscode.TextEdit[] } {
+	private getCodeActions(detail: Proto.CompletionEntryDetails, filepath: string): { command?: vscode.Command; additionalTextEdits?: vscode.TextEdit[] } {
 		if (!detail.codeActions?.length) {
 			return {};
 		}
@@ -350,11 +339,14 @@ class MyCompletionItem extends vscode.CompletionItem {
 			command = {
 				title: '',
 				command: ApplyCompletionCodeActionCommand.ID,
-				arguments: [filepath, detail.codeActions.map((x): Proto.CodeAction => ({
-					commands: x.commands,
-					description: x.description,
-					changes: x.changes.filter(x => x.fileName !== filepath)
-				}))]
+				arguments: [
+					filepath,
+					detail.codeActions.map((x): Proto.CodeAction => ({
+						commands: x.commands,
+						description: x.description,
+						changes: x.changes.filter(x => x.fileName !== filepath)
+					}))
+				]
 			};
 		}
 
@@ -369,7 +361,7 @@ class MyCompletionItem extends vscode.CompletionItem {
 			if (completionContext.optionalReplacementRange) {
 				return {
 					inserting: new vscode.Range(completionContext.optionalReplacementRange.start, this.position),
-					replacing: completionContext.optionalReplacementRange,
+					replacing: completionContext.optionalReplacementRange
 				};
 			}
 
@@ -385,7 +377,7 @@ class MyCompletionItem extends vscode.CompletionItem {
 		}
 		return {
 			inserting: replaceRange,
-			replacing: replaceRange,
+			replacing: replaceRange
 		};
 	}
 
@@ -505,20 +497,18 @@ class MyCompletionItem extends vscode.CompletionItem {
 	private static getCommitCharacters(
 		context: CompletionContext,
 		entry: Proto.CompletionEntry,
-		defaultCommitCharacters: readonly string[] | undefined,
+		defaultCommitCharacters: readonly string[] | undefined
 	): string[] | undefined {
 		let commitCharacters = entry.commitCharacters ?? (defaultCommitCharacters ? Array.from(defaultCommitCharacters) : undefined);
 		if (commitCharacters) {
-			if (context.enableCallCompletions
-				&& !context.isNewIdentifierLocation
-				&& entry.kind !== PConst.Kind.warning
-				&& entry.kind !== PConst.Kind.string) {
+			if (context.enableCallCompletions && !context.isNewIdentifierLocation && entry.kind !== PConst.Kind.warning && entry.kind !== PConst.Kind.string) {
 				commitCharacters.push('(');
 			}
 			return commitCharacters;
 		}
 
-		if (entry.kind === PConst.Kind.warning || entry.kind === PConst.Kind.string) { // Ambient JS word based suggestion, strings
+		if (entry.kind === PConst.Kind.warning || entry.kind === PConst.Kind.string) {
+			// Ambient JS word based suggestion, strings
 			return undefined;
 		}
 
@@ -535,7 +525,7 @@ class MyCompletionItem extends vscode.CompletionItem {
 	}
 }
 
-function getScriptKindDetails(tsEntry: Proto.CompletionEntry,): string | undefined {
+function getScriptKindDetails(tsEntry: Proto.CompletionEntry): string | undefined {
 	if (!tsEntry.kindModifiers || tsEntry.kind !== PConst.Kind.script) {
 		return;
 	}
@@ -553,15 +543,14 @@ function getScriptKindDetails(tsEntry: Proto.CompletionEntry,): string | undefin
 	return undefined;
 }
 
-
 class CompletionAcceptedCommand implements Command {
 	public static readonly ID = '_typescript.onCompletionAccepted';
 	public readonly id = CompletionAcceptedCommand.ID;
 
 	public constructor(
 		private readonly onCompletionAccepted: (item: vscode.CompletionItem) => void,
-		private readonly telemetryReporter: TelemetryReporter,
-	) { }
+		private readonly telemetryReporter: TelemetryReporter
+	) {}
 
 	public execute(item: vscode.CompletionItem) {
 		this.onCompletionAccepted(item);
@@ -578,7 +567,7 @@ class CompletionAcceptedCommand implements Command {
 			*/
 			this.telemetryReporter.logTelemetry('completions.accept', {
 				isPackageJsonImport: item.tsEntry.isPackageJsonImport ? 'true' : undefined,
-				isImportStatementCompletion: item.tsEntry.isImportStatementCompletion ? 'true' : undefined,
+				isImportStatementCompletion: item.tsEntry.isImportStatementCompletion ? 'true' : undefined
 			});
 		}
 	}
@@ -591,9 +580,7 @@ class ApplyCompletionCommand implements Command {
 	public static readonly ID = '_typescript.applyCompletionCommand';
 	public readonly id = ApplyCompletionCommand.ID;
 
-	public constructor(
-		private readonly client: ITypeScriptServiceClient,
-	) { }
+	public constructor(private readonly client: ITypeScriptServiceClient) {}
 
 	public async execute(item: MyCompletionItem) {
 		const resolved = await item.resolveCompletionItem(this.client, nulToken);
@@ -621,9 +608,7 @@ class ApplyCompletionCodeActionCommand implements Command {
 	public static readonly ID = '_typescript.applyCompletionCodeAction';
 	public readonly id = ApplyCompletionCodeActionCommand.ID;
 
-	public constructor(
-		private readonly client: ITypeScriptServiceClient
-	) { }
+	public constructor(private readonly client: ITypeScriptServiceClient) {}
 
 	public async execute(_file: string, codeActions: Proto.CodeAction[]): Promise<boolean> {
 		if (codeActions.length === 0) {
@@ -638,10 +623,12 @@ class ApplyCompletionCodeActionCommand implements Command {
 			codeActions.map(action => ({
 				label: action.description,
 				description: '',
-				action,
-			})), {
-			placeHolder: vscode.l10n.t("Select code action to apply")
-		});
+				action
+			})),
+			{
+				placeHolder: vscode.l10n.t('Select code action to apply')
+			}
+		);
 
 		if (selection) {
 			return applyCodeAction(this.client, selection.action, nulToken);
@@ -665,23 +652,22 @@ namespace CompletionConfiguration {
 	export const autoImportSuggestions = 'suggest.autoImports';
 	export const importStatementSuggestions = 'suggest.importStatements';
 
-	export function getConfigurationForResource(
-		modeId: string,
-		scope: UnifiedConfigurationScope
-	): CompletionConfiguration {
+	export function getConfigurationForResource(modeId: string, scope: UnifiedConfigurationScope): CompletionConfiguration {
 		return {
 			completeFunctionCalls: readUnifiedConfig<boolean>(CompletionConfiguration.completeFunctionCalls, false, { scope: scope, fallbackSection: modeId }),
 			pathSuggestions: readUnifiedConfig<boolean>(CompletionConfiguration.pathSuggestions, true, { scope: scope, fallbackSection: modeId }),
 			autoImportSuggestions: readUnifiedConfig<boolean>(CompletionConfiguration.autoImportSuggestions, true, { scope: scope, fallbackSection: modeId }),
 			nameSuggestions: readUnifiedConfig<boolean>(CompletionConfiguration.nameSuggestions, true, { scope: scope, fallbackSection: modeId }),
-			importStatementSuggestions: readUnifiedConfig<boolean>(CompletionConfiguration.importStatementSuggestions, true, { scope: scope, fallbackSection: modeId }),
+			importStatementSuggestions: readUnifiedConfig<boolean>(CompletionConfiguration.importStatementSuggestions, true, {
+				scope: scope,
+				fallbackSection: modeId
+			})
 		};
 	}
 }
 
 class TypeScriptCompletionItemProvider implements vscode.CompletionItemProvider<MyCompletionItem> {
-
-	public static readonly triggerCharacters = ['.', '"', '\'', '`', '/', '@', '<', '#', ' '];
+	public static readonly triggerCharacters = ['.', '"', `'`, '`', '/', '@', '<', '#', ' '];
 
 	constructor(
 		private readonly client: ITypeScriptServiceClient,
@@ -710,12 +696,12 @@ class TypeScriptCompletionItemProvider implements vscode.CompletionItemProvider<
 		if (this.typingsStatus.isAcquiringTypings) {
 			return Promise.reject<vscode.CompletionList<MyCompletionItem>>({
 				label: vscode.l10n.t({
-					message: "Acquiring typings...",
-					comment: ['Typings refers to the *.d.ts typings files that power our IntelliSense. It should not be localized'],
+					message: 'Acquiring typings...',
+					comment: ['Typings refers to the *.d.ts typings files that power our IntelliSense. It should not be localized']
 				}),
 				detail: vscode.l10n.t({
-					message: "Acquiring typings definitions for IntelliSense.",
-					comment: ['Typings refers to the *.d.ts typings files that power our IntelliSense. It should not be localized'],
+					message: 'Acquiring typings definitions for IntelliSense.',
+					comment: ['Typings refers to the *.d.ts typings files that power our IntelliSense. It should not be localized']
 				})
 			});
 		}
@@ -748,7 +734,7 @@ class TypeScriptCompletionItemProvider implements vscode.CompletionItemProvider<
 			includeExternalModuleExports: completionConfiguration.autoImportSuggestions,
 			includeInsertTextCompletions: true,
 			triggerCharacter: this.getTsTriggerCharacter(context),
-			triggerKind: typeConverters.CompletionTriggerKind.toProtocolCompletionTriggerKind(context.triggerKind),
+			triggerKind: typeConverters.CompletionTriggerKind.toProtocolCompletionTriggerKind(context.triggerKind)
 		};
 
 		let dotAccessorContext: DotAccessorContext | undefined;
@@ -794,7 +780,7 @@ class TypeScriptCompletionItemProvider implements vscode.CompletionItemProvider<
 			wordRange,
 			line: line.text,
 			completeFunctionCalls: completionConfiguration.completeFunctionCalls,
-			optionalReplacementRange,
+			optionalReplacementRange
 		};
 
 		let includesPackageJsonImport = false;
@@ -802,14 +788,7 @@ class TypeScriptCompletionItemProvider implements vscode.CompletionItemProvider<
 		const items: MyCompletionItem[] = [];
 		for (const entry of entries) {
 			if (!shouldExcludeCompletionEntry(entry, completionConfiguration)) {
-				const item = new MyCompletionItem(
-					position,
-					document,
-					entry,
-					completionContext,
-					metadata,
-					this.client,
-					defaultCommitCharacters);
+				const item = new MyCompletionItem(position, document, entry, completionContext, metadata, this.client, defaultCommitCharacters);
 				item.command = {
 					command: ApplyCompletionCommand.ID,
 					title: '',
@@ -830,7 +809,7 @@ class TypeScriptCompletionItemProvider implements vscode.CompletionItemProvider<
 		duration: number,
 		response: ServerResponse.Response<Proto.CompletionInfoResponse> | undefined,
 		includesPackageJsonImport?: boolean,
-		includesImportStatementCompletion?: boolean,
+		includesImportStatementCompletion?: boolean
 	) {
 		/* __GDPR__
 			"completions.execute" : {
@@ -853,14 +832,16 @@ class TypeScriptCompletionItemProvider implements vscode.CompletionItemProvider<
 			type: response?.type ?? 'unknown',
 			flags: response?.type === 'response' && typeof response.body?.flags === 'number' ? String(response.body.flags) : undefined,
 			count: String(response?.type === 'response' && response.body ? response.body.entries.length : 0),
-			updateGraphDurationMs: response?.type === 'response' && typeof response.performanceData?.updateGraphDurationMs === 'number'
-				? String(response.performanceData.updateGraphDurationMs)
-				: undefined,
-			createAutoImportProviderProgramDurationMs: response?.type === 'response' && typeof response.performanceData?.createAutoImportProviderProgramDurationMs === 'number'
-				? String(response.performanceData.createAutoImportProviderProgramDurationMs)
-				: undefined,
+			updateGraphDurationMs:
+				response?.type === 'response' && typeof response.performanceData?.updateGraphDurationMs === 'number'
+					? String(response.performanceData.updateGraphDurationMs)
+					: undefined,
+			createAutoImportProviderProgramDurationMs:
+				response?.type === 'response' && typeof response.performanceData?.createAutoImportProviderProgramDurationMs === 'number'
+					? String(response.performanceData.createAutoImportProviderProgramDurationMs)
+					: undefined,
 			includesPackageJsonImport: includesPackageJsonImport ? 'true' : undefined,
-			includesImportStatementCompletion: includesImportStatementCompletion ? 'true' : undefined,
+			includesImportStatementCompletion: includesImportStatementCompletion ? 'true' : undefined
 		});
 	}
 
@@ -877,7 +858,7 @@ class TypeScriptCompletionItemProvider implements vscode.CompletionItemProvider<
 			}
 			case '.':
 			case '"':
-			case '\'':
+			case `'`:
 			case '`':
 			case '/':
 			case '<': {
@@ -889,10 +870,7 @@ class TypeScriptCompletionItemProvider implements vscode.CompletionItemProvider<
 		}
 	}
 
-	public async resolveCompletionItem(
-		item: MyCompletionItem,
-		token: vscode.CancellationToken
-	): Promise<MyCompletionItem | undefined> {
+	public async resolveCompletionItem(item: MyCompletionItem, token: vscode.CancellationToken): Promise<MyCompletionItem | undefined> {
 		await item.resolveCompletionItem(this.client, token);
 		return item;
 	}
@@ -901,7 +879,7 @@ class TypeScriptCompletionItemProvider implements vscode.CompletionItemProvider<
 		context: vscode.CompletionContext,
 		line: vscode.TextLine,
 		position: vscode.Position,
-		configuration: CompletionConfiguration,
+		configuration: CompletionConfiguration
 	): boolean {
 		if (context.triggerCharacter === ' ') {
 			if (!configuration.importStatementSuggestions || this.client.apiVersion.lt(API.v430)) {
@@ -914,15 +892,12 @@ class TypeScriptCompletionItemProvider implements vscode.CompletionItemProvider<
 	}
 }
 
-function shouldExcludeCompletionEntry(
-	element: Proto.CompletionEntry,
-	completionConfiguration: CompletionConfiguration
-) {
+function shouldExcludeCompletionEntry(element: Proto.CompletionEntry, completionConfiguration: CompletionConfiguration) {
 	return (
-		(!completionConfiguration.nameSuggestions && element.kind === PConst.Kind.warning)
-		|| (!completionConfiguration.pathSuggestions &&
-			(element.kind === PConst.Kind.directory || element.kind === PConst.Kind.script || element.kind === PConst.Kind.externalModuleName))
-		|| (!completionConfiguration.autoImportSuggestions && element.hasAction)
+		(!completionConfiguration.nameSuggestions && element.kind === PConst.Kind.warning) ||
+		(!completionConfiguration.pathSuggestions &&
+			(element.kind === PConst.Kind.directory || element.kind === PConst.Kind.script || element.kind === PConst.Kind.externalModuleName)) ||
+		(!completionConfiguration.autoImportSuggestions && element.hasAction)
 	);
 }
 
@@ -936,11 +911,19 @@ export function register(
 	telemetryReporter: TelemetryReporter,
 	onCompletionAccepted: (item: vscode.CompletionItem) => void
 ) {
-	return conditionalRegistration([
-		requireSomeCapability(client, ClientCapability.EnhancedSyntax, ClientCapability.Semantic),
-	], () => {
-		return vscode.languages.registerCompletionItemProvider(selector.syntax,
-			new TypeScriptCompletionItemProvider(client, language, typingsStatus, fileConfigurationManager, commandManager, telemetryReporter, onCompletionAccepted),
-			...TypeScriptCompletionItemProvider.triggerCharacters);
+	return conditionalRegistration([requireSomeCapability(client, ClientCapability.EnhancedSyntax, ClientCapability.Semantic)], () => {
+		return vscode.languages.registerCompletionItemProvider(
+			selector.syntax,
+			new TypeScriptCompletionItemProvider(
+				client,
+				language,
+				typingsStatus,
+				fileConfigurationManager,
+				commandManager,
+				telemetryReporter,
+				onCompletionAccepted
+			),
+			...TypeScriptCompletionItemProvider.triggerCharacters
+		);
 	});
 }

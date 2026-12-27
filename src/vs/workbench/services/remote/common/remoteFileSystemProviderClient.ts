@@ -16,7 +16,6 @@ import { IRemoteAgentConnection, IRemoteAgentService } from './remoteAgentServic
 export const REMOTE_FILE_SYSTEM_CHANNEL_NAME = 'remoteFilesystem';
 
 export class RemoteFileSystemProviderClient extends DiskFileSystemProviderClient {
-
 	static register(remoteAgentService: IRemoteAgentService, fileService: IFileService, logService: ILogService): IDisposable {
 		const connection = remoteAgentService.getConnection();
 		if (!connection) {
@@ -41,11 +40,13 @@ export class RemoteFileSystemProviderClient extends DiskFileSystemProviderClient
 			}
 		})();
 
-		disposables.add(fileService.onWillActivateFileSystemProvider(e => {
-			if (e.scheme === Schemas.vscodeRemote) {
-				e.join(environmentPromise);
-			}
-		}));
+		disposables.add(
+			fileService.onWillActivateFileSystemProvider(e => {
+				if (e.scheme === Schemas.vscodeRemote) {
+					e.join(environmentPromise);
+				}
+			})
+		);
 
 		return disposables;
 	}

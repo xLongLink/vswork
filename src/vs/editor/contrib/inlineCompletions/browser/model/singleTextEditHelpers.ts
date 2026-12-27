@@ -29,6 +29,8 @@ export function singleTextEditAugments(edit: TextReplacement, base: TextReplacem
 }
 
 function rangeExtends(extendingRange: Range, rangeToExtend: Range): boolean {
-	return rangeToExtend.getStartPosition().equals(extendingRange.getStartPosition())
-		&& rangeToExtend.getEndPosition().isBeforeOrEqual(extendingRange.getEndPosition());
+	return (
+		rangeToExtend.getStartPosition().equals(extendingRange.getStartPosition()) &&
+		rangeToExtend.getEndPosition().isBeforeOrEqual(extendingRange.getEndPosition())
+	);
 }

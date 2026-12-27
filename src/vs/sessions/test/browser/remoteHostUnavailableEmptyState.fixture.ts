@@ -3,75 +3,93 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { ComponentFixtureContext, createEditorServices, defineComponentFixture, defineThemedFixtureGroup } from '../../../workbench/test/browser/componentFixtures/fixtureUtils.js';
-import { type IRemoteHostUnavailableEmptyStateContent, RemoteHostUnavailableEmptyState } from '../../../workbench/contrib/sessions/browser/parts/remoteHostUnavailableEmptyState.js';
+import {
+	ComponentFixtureContext,
+	createEditorServices,
+	defineComponentFixture,
+	defineThemedFixtureGroup
+} from '../../../workbench/test/browser/componentFixtures/fixtureUtils.js';
+import {
+	type IRemoteHostUnavailableEmptyStateContent,
+	RemoteHostUnavailableEmptyState
+} from '../../../workbench/contrib/sessions/browser/parts/remoteHostUnavailableEmptyState.js';
 import { AGENTS_CENTERED_CONTENT_MAX_WIDTH } from '../../../workbench/contrib/sessions/common/layoutConstants.js';
 
-export default defineThemedFixtureGroup({ path: 'sessions/remoteHostUnavailable/' }, {
-	HostNotRunning: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		render: context => renderUnavailableState(context, {
-			title: 'Unable to Connect to WSL: Ubuntu',
-			description: 'WSL: Ubuntu is not running.',
-			action: { label: 'Start WSL: Ubuntu', run: () => { } },
-			autoConnect: { label: 'Automatically Start WSL: Ubuntu', checked: false, onChange: () => { } },
+export default defineThemedFixtureGroup(
+	{ path: 'sessions/remoteHostUnavailable/' },
+	{
+		HostNotRunning: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			render: context =>
+				renderUnavailableState(context, {
+					title: 'Unable to Connect to WSL: Ubuntu',
+					description: 'WSL: Ubuntu is not running.',
+					action: { label: 'Start WSL: Ubuntu', run: () => {} },
+					autoConnect: { label: 'Automatically Start WSL: Ubuntu', checked: false, onChange: () => {} }
+				})
 		}),
-	}),
 
-	HostNotRunningAutoStart: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		render: context => renderUnavailableState(context, {
-			title: 'Unable to Connect to WSL: Ubuntu',
-			description: 'WSL: Ubuntu is not running.',
-			action: { label: 'Start WSL: Ubuntu', run: () => { } },
-			autoConnect: { label: 'Automatically Start WSL: Ubuntu', checked: true, onChange: () => { } },
+		HostNotRunningAutoStart: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			render: context =>
+				renderUnavailableState(context, {
+					title: 'Unable to Connect to WSL: Ubuntu',
+					description: 'WSL: Ubuntu is not running.',
+					action: { label: 'Start WSL: Ubuntu', run: () => {} },
+					autoConnect: { label: 'Automatically Start WSL: Ubuntu', checked: true, onChange: () => {} }
+				})
 		}),
-	}),
 
-	HostDisconnected: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		render: context => renderUnavailableState(context, {
-			title: 'Cannot Connect to WSL: Ubuntu',
-			description: 'Cannot reach WSL: Ubuntu.',
+		HostDisconnected: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			render: context =>
+				renderUnavailableState(context, {
+					title: 'Cannot Connect to WSL: Ubuntu',
+					description: 'Cannot reach WSL: Ubuntu.'
+				})
 		}),
-	}),
 
-	Connecting: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		render: context => renderUnavailableState(context, {
-			title: 'Connecting to WSL: Ubuntu',
-			description: 'Starting WSL: Ubuntu.',
-			progress: 'Downloading server (80%)',
+		Connecting: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			render: context =>
+				renderUnavailableState(context, {
+					title: 'Connecting to WSL: Ubuntu',
+					description: 'Starting WSL: Ubuntu.',
+					progress: 'Downloading server (80%)'
+				})
 		}),
-	}),
 
-	DevContainerConnecting: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		render: context => renderUnavailableState(context, {
-			title: 'Connecting to project Dev Container',
-			description: 'Starting project Dev Container.',
-			progress: 'Waiting for agent host connection...',
-			detail: { label: 'Show Log', run: () => { } },
+		DevContainerConnecting: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			render: context =>
+				renderUnavailableState(context, {
+					title: 'Connecting to project Dev Container',
+					description: 'Starting project Dev Container.',
+					progress: 'Waiting for agent host connection...',
+					detail: { label: 'Show Log', run: () => {} }
+				})
 		}),
-	}),
 
-	// A host that supplies its own wording, and whose heading needs no description under it.
-	EnvironmentOffline: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		render: context => renderUnavailableState(context, {
-			title: 'Environment Offline',
-			action: { label: 'Connect', run: () => { } },
+		// A host that supplies its own wording, and whose heading needs no description under it.
+		EnvironmentOffline: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			render: context =>
+				renderUnavailableState(context, {
+					title: 'Environment Offline',
+					action: { label: 'Connect', run: () => {} }
+				})
 		}),
-	}),
 
-	EnvironmentConnecting: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		render: context => renderUnavailableState(context, {
-			title: 'Connecting to the Environment',
-			progress: 'Connecting...',
-		}),
-	}),
-});
+		EnvironmentConnecting: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			render: context =>
+				renderUnavailableState(context, {
+					title: 'Connecting to the Environment',
+					progress: 'Connecting...'
+				})
+		})
+	}
+);
 
 function renderUnavailableState({ container, disposableStore, theme }: ComponentFixtureContext, content: IRemoteHostUnavailableEmptyStateContent): void {
 	container.style.position = 'relative';

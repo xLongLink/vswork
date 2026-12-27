@@ -19,14 +19,25 @@ import { IEditorService } from '../../../../../workbench/services/editor/common/
 import { AUTOMATIONS_MODAL_SETTING, AutomationsEditorInput } from '../../browser/automationsEditorInput.js';
 import '../../../sessions/browser/views/sessionsViewActions.js';
 import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
-import { ConfigurationScope, Extensions as ConfigurationExtensions, IConfigurationRegistry } from '../../../../../platform/configuration/common/configurationRegistry.js';
+import {
+	ConfigurationScope,
+	Extensions as ConfigurationExtensions,
+	IConfigurationRegistry
+} from '../../../../../platform/configuration/common/configurationRegistry.js';
 import { TestConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
 import { MockContextKeyService } from '../../../../../platform/keybinding/test/common/mockKeybindingService.js';
 import { TestInstantiationService } from '../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
 import { ILabelService } from '../../../../../platform/label/common/label.js';
 import { ILogService, NullLogService } from '../../../../../platform/log/common/log.js';
 import { INotificationHandle, INotificationService, IPromptChoice, Severity } from '../../../../../platform/notification/common/notification.js';
-import { IQuickInputHideEvent, IQuickInputService, IQuickPick, IQuickPickDidAcceptEvent, IQuickPickItem, QuickInputHideReason } from '../../../../../platform/quickinput/common/quickInput.js';
+import {
+	IQuickInputHideEvent,
+	IQuickInputService,
+	IQuickPick,
+	IQuickPickDidAcceptEvent,
+	IQuickPickItem,
+	QuickInputHideReason
+} from '../../../../../platform/quickinput/common/quickInput.js';
 import { Registry } from '../../../../../platform/registry/common/platform.js';
 import { ITelemetryService } from '../../../../../platform/telemetry/common/telemetry.js';
 import { NullTelemetryService } from '../../../../../platform/telemetry/common/telemetryUtils.js';
@@ -34,7 +45,11 @@ import { ChatContextKeys } from '../../../../../workbench/contrib/chat/common/ac
 import { IAutomationDescriptor, IAutomationRun } from '../../../../../workbench/contrib/chat/common/automations/automation.js';
 import { IAutomationRunDispatch, IAutomationRunner } from '../../../../../workbench/contrib/chat/common/automations/automationRunner.js';
 import { AutomationCatalogueState, IAutomationService } from '../../../../../workbench/contrib/chat/common/automations/automationService.js';
-import { ChatAutomationsEnabledContext, CHAT_AUTOMATIONS_ENABLED_SETTING, CHAT_CLOUD_AUTOMATIONS_ENABLED_SETTING } from '../../../../../workbench/contrib/chat/common/automations/automationsEnabled.js';
+import {
+	ChatAutomationsEnabledContext,
+	CHAT_AUTOMATIONS_ENABLED_SETTING,
+	CHAT_CLOUD_AUTOMATIONS_ENABLED_SETTING
+} from '../../../../../workbench/contrib/chat/common/automations/automationsEnabled.js';
 import { ISessionsProvidersService } from '../../../../../workbench/contrib/sessions/browser/sessionsProvidersService.js';
 import { ICustomViewService } from '../../../../../workbench/contrib/sessions/browser/customView.js';
 import { IOpenSessionOptions, ISessionsService } from '../../../../../workbench/contrib/sessions/browser/sessionsService.js';
@@ -52,24 +67,34 @@ suite('Automations Contribution', () => {
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('registers Automations as enabled by default on all builds with automatic experiments', () => {
-		assert.deepStrictEqual({
-			default: automationEnabledProperty.default,
-			included: automationEnabledProperty.included,
-			tags: automationEnabledProperty.tags,
-			experiment: automationEnabledProperty.experiment,
-		}, {
-			default: true,
-			included: undefined,
-			tags: ['onExP'],
-			experiment: { mode: 'auto' },
-		});
-
+		assert.deepStrictEqual(
+			{
+				default: automationEnabledProperty.default,
+				included: automationEnabledProperty.included,
+				tags: automationEnabledProperty.tags,
+				experiment: automationEnabledProperty.experiment
+			},
+			{
+				default: true,
+				included: undefined,
+				tags: ['onExP'],
+				experiment: { mode: 'auto' }
+			}
+		);
 	});
 
 	test('cloud gate defaults on with machine scope and automatic config treatment', () => {
 		const property = cloudAutomationEnabledProperty;
-		assert.deepStrictEqual({ id: CHAT_CLOUD_AUTOMATIONS_ENABLED_SETTING, default: property.default, scope: property.scope, tags: property.tags, experiment: property.experiment },
-			{ id: 'chat.automations.cloud.enabled', default: true, scope: ConfigurationScope.MACHINE, tags: ['preview', 'onExP'], experiment: { mode: 'auto' } });
+		assert.deepStrictEqual(
+			{
+				id: CHAT_CLOUD_AUTOMATIONS_ENABLED_SETTING,
+				default: property.default,
+				scope: property.scope,
+				tags: property.tags,
+				experiment: property.experiment
+			},
+			{ id: 'chat.automations.cloud.enabled', default: true, scope: ConfigurationScope.MACHINE, tags: ['preview', 'onExP'], experiment: { mode: 'auto' } }
+		);
 	});
 
 	suite('Run Automation', () => {
@@ -82,7 +107,7 @@ suite('Automations Contribution', () => {
 			target: { kind: 'workspace', folderUri: URI.file('/workspace'), providerId: 'local', sessionTypeId: 'copilot', isolation: { kind: 'default' } },
 			enabled: true,
 			createdAt: '2026-01-01T00:00:00.000Z',
-			updatedAt: '2026-01-01T00:00:00.000Z',
+			updatedAt: '2026-01-01T00:00:00.000Z'
 		};
 		const automationRun: IAutomationRun = {
 			id: 'local:run',
@@ -90,7 +115,7 @@ suite('Automations Contribution', () => {
 			status: 'running',
 			trigger: 'manual',
 			sessionResource: URI.parse('agent-host-copilot:/run'),
-			startedAt: '2026-01-01T00:00:00.000Z',
+			startedAt: '2026-01-01T00:00:00.000Z'
 		};
 
 		function setup(automations: readonly IAutomationDescriptor[] = [automation], modal?: boolean) {
@@ -112,33 +137,41 @@ suite('Automations Contribution', () => {
 				openedSessions: [] as { resource: URI; options: IOpenSessionOptions | undefined }[],
 				openedViews: [] as string[],
 				openedModals: 0,
-				openSession: async () => { },
+				openSession: async () => {},
 				select: (items: IQuickPickItem[]): IQuickPickItem | undefined => items[0],
 				refreshCalls: 0,
-				refresh: async () => { },
-				dispatch: { kind: 'accepted' } as IAutomationRunDispatch,
+				refresh: async () => {},
+				dispatch: { kind: 'accepted' } as IAutomationRunDispatch
 			};
 			instantiationService.stub(IConfigurationService, configurationService);
-			instantiationService.stub(IAutomationService, upcastPartial<IAutomationService>({
-				automations: catalogue,
-				catalogueState,
-				refresh: () => {
-					state.refreshCalls++;
-					return state.refresh();
-				},
-				getAutomation: id => catalogue.get().find(item => item.id === id),
-				canRunAutomation: id => runnable.has(id),
-			}));
-			instantiationService.stub(IAutomationRunner, upcastPartial<IAutomationRunner>({
-				runOnce: item => {
-					state.calls.push(item);
-					return { whenDispatched: Promise.resolve(state.dispatch), whenCompleted: new Promise<void>(() => { }) };
-				},
-			}));
+			instantiationService.stub(
+				IAutomationService,
+				upcastPartial<IAutomationService>({
+					automations: catalogue,
+					catalogueState,
+					refresh: () => {
+						state.refreshCalls++;
+						return state.refresh();
+					},
+					getAutomation: id => catalogue.get().find(item => item.id === id),
+					canRunAutomation: id => runnable.has(id)
+				})
+			);
+			instantiationService.stub(
+				IAutomationRunner,
+				upcastPartial<IAutomationRunner>({
+					runOnce: item => {
+						state.calls.push(item);
+						return { whenDispatched: Promise.resolve(state.dispatch), whenCompleted: new Promise<void>(() => {}) };
+					}
+				})
+			);
 			const onDidAccept = store.add(new Emitter<IQuickPickDidAcceptEvent>());
 			const onDidHide = store.add(new Emitter<IQuickInputHideEvent>());
 			const picker = upcastPartial<IQuickPick<IQuickPickItem>>({
-				get items() { return state.picks; },
+				get items() {
+					return state.picks;
+				},
 				set items(items) {
 					state.picks = [...items];
 					picker.activeItems = [];
@@ -168,16 +201,25 @@ suite('Automations Contribution', () => {
 					state.pickerShown = false;
 					onDidHide.fire({ reason: QuickInputHideReason.Gesture });
 				},
-				dispose: () => { state.pickerDisposed = true; },
+				dispose: () => {
+					state.pickerDisposed = true;
+				}
 			});
-			instantiationService.stub(IQuickInputService, upcastPartial<IQuickInputService>({
-				createQuickPick: (() => picker) as IQuickInputService['createQuickPick'],
-			}));
+			instantiationService.stub(
+				IQuickInputService,
+				upcastPartial<IQuickInputService>({
+					createQuickPick: (() => picker) as IQuickInputService['createQuickPick']
+				})
+			);
 			instantiationService.stub(ILabelService, upcastPartial<ILabelService>({ getUriLabel: uri => uri.path }));
 			instantiationService.stub(ILogService, new NullLogService());
-			instantiationService.stub(ISessionsProvidersService, upcastPartial<ISessionsProvidersService>({
-				getProvider: <T extends ISessionsProvider>(id: string) => upcastPartial<ISessionsProvider>({ label: id === 'local' ? 'Local' : 'Remote' }) as T,
-			}));
+			instantiationService.stub(
+				ISessionsProvidersService,
+				upcastPartial<ISessionsProvidersService>({
+					getProvider: <T extends ISessionsProvider>(id: string) =>
+						upcastPartial<ISessionsProvider>({ label: id === 'local' ? 'Local' : 'Remote' }) as T
+				})
+			);
 			store.add(toDisposable(() => notification.close()));
 			const onDidClose = store.add(new Emitter<void>());
 			let closed = false;
@@ -189,33 +231,47 @@ suite('Automations Contribution', () => {
 						closed = true;
 						onDidClose.fire();
 					}
-				},
+				}
 			});
-			instantiationService.stub(INotificationService, upcastPartial<INotificationService>({
-				prompt: (severity, message, choices) => {
-					state.severity = severity;
-					state.notifications.push(String(message));
-					state.choices = choices;
-					return notification;
-				},
-				error: message => {
-					state.notifications.push(String(message));
-					return notification;
-				},
-			}));
-			instantiationService.stub(ISessionsService, upcastPartial<ISessionsService>({
-				openSession: async (resource, options) => {
-					state.openedSessions.push({ resource, options });
-					await state.openSession();
-				},
-			}));
-			instantiationService.stub(ICustomViewService, upcastPartial<ICustomViewService>({
-				showCustomView: id => { state.openedViews.push(id); },
-				hideCustomView: () => { },
-			}));
+			instantiationService.stub(
+				INotificationService,
+				upcastPartial<INotificationService>({
+					prompt: (severity, message, choices) => {
+						state.severity = severity;
+						state.notifications.push(String(message));
+						state.choices = choices;
+						return notification;
+					},
+					error: message => {
+						state.notifications.push(String(message));
+						return notification;
+					}
+				})
+			);
+			instantiationService.stub(
+				ISessionsService,
+				upcastPartial<ISessionsService>({
+					openSession: async (resource, options) => {
+						state.openedSessions.push({ resource, options });
+						await state.openSession();
+					}
+				})
+			);
+			instantiationService.stub(
+				ICustomViewService,
+				upcastPartial<ICustomViewService>({
+					showCustomView: id => {
+						state.openedViews.push(id);
+					},
+					hideCustomView: () => {}
+				})
+			);
 			instantiationService.stub(ITelemetryService, NullTelemetryService);
 			instantiationService.stub(ICommandService, {
-				executeCommand: async (id, ...args) => { await instantiationService.invokeFunction(CommandsRegistry.getCommand(id)!.handler, ...args); return undefined; },
+				executeCommand: async (id, ...args) => {
+					await instantiationService.invokeFunction(CommandsRegistry.getCommand(id)!.handler, ...args);
+					return undefined;
+				}
 			});
 			instantiationService.stub(IEditorService, {
 				openEditor: async input => {
@@ -223,7 +279,7 @@ suite('Automations Contribution', () => {
 					store.add(input);
 					state.openedModals++;
 					return undefined;
-				},
+				}
 			});
 			const run = () => instantiationService.invokeFunction(CommandsRegistry.getCommand(commandId)!.handler);
 			const accept = (item: IQuickPickItem) => {
@@ -234,21 +290,31 @@ suite('Automations Contribution', () => {
 		}
 
 		test('is listed as Chat: Run Automation... only when chat and automations are enabled', () => {
-			const item = MenuRegistry.getMenuItems(MenuId.CommandPalette).filter(isIMenuItem).find(item => item.command.id === commandId)!;
+			const item = MenuRegistry.getMenuItems(MenuId.CommandPalette)
+				.filter(isIMenuItem)
+				.find(item => item.command.id === commandId)!;
 			const context = store.add(new MockContextKeyService());
 			const chatEnabled = ChatContextKeys.enabled.bindTo(context);
 			const automationsEnabled = ChatAutomationsEnabledContext.bindTo(context);
 			const visibility = [];
-			for (const [chat, automations] of [[false, false], [true, false], [false, true], [true, true]]) {
+			for (const [chat, automations] of [
+				[false, false],
+				[true, false],
+				[false, true],
+				[true, true]
+			]) {
 				chatEnabled.set(chat);
 				automationsEnabled.set(automations);
 				visibility.push(item.when!.evaluate({ getValue: key => context.getContextKeyValue(key) }));
 			}
-			assert.deepStrictEqual({ title: item.command.title, category: item.command.category, visibility }, {
-				title: { value: 'Run Automation...', original: 'Run Automation...' },
-				category: { value: 'Chat', original: 'Chat' },
-				visibility: [false, false, false, true],
-			});
+			assert.deepStrictEqual(
+				{ title: item.command.title, category: item.command.category, visibility },
+				{
+					title: { value: 'Run Automation...', original: 'Run Automation...' },
+					category: { value: 'Chat', original: 'Chat' },
+					visibility: [false, false, false, true]
+				}
+			);
 		});
 
 		test('loads a missing catalogue, filters unavailable automations, and runs the selected identity without waiting for completion', async () => {
@@ -259,20 +325,23 @@ suite('Automations Contribution', () => {
 			state.refresh = async () => catalogue.set([automation, remote, { ...automation, id: 'unavailable' }], undefined);
 			state.select = items => items[1];
 			await run();
-			assert.deepStrictEqual({
-				picks: state.picks.map(({ id, label, description, detail }) => ({ id, label, description, detail })),
-				calls: state.calls,
-				refreshCalls: state.refreshCalls,
-				notifications: state.notifications,
-			}, {
-				picks: [
-					{ id: automation.id, label: 'Review', description: 'Local · /workspace', detail: automation.prompt },
-					{ id: remote.id, label: 'Review', description: 'Remote · /workspace', detail: remote.prompt },
-				],
-				calls: [remote],
-				refreshCalls: 1,
-				notifications: ['Run requested for automation \'Review\'.'],
-			});
+			assert.deepStrictEqual(
+				{
+					picks: state.picks.map(({ id, label, description, detail }) => ({ id, label, description, detail })),
+					calls: state.calls,
+					refreshCalls: state.refreshCalls,
+					notifications: state.notifications
+				},
+				{
+					picks: [
+						{ id: automation.id, label: 'Review', description: 'Local · /workspace', detail: automation.prompt },
+						{ id: remote.id, label: 'Review', description: 'Remote · /workspace', detail: remote.prompt }
+					],
+					calls: [remote],
+					refreshCalls: 1,
+					notifications: [`Run requested for automation 'Review'.`]
+				}
+			);
 		});
 
 		for (const status of ['ready', 'loading', 'unavailable', 'error'] as const) {
@@ -280,11 +349,14 @@ suite('Automations Contribution', () => {
 				const { state, catalogueState, run } = setup();
 				catalogueState.set(status, undefined);
 				await run();
-				assert.deepStrictEqual({
-					refreshCalls: state.refreshCalls,
-					picks: state.picks.map(item => item.id),
-					calls: state.calls,
-				}, { refreshCalls: 0, picks: [automation.id], calls: [automation] });
+				assert.deepStrictEqual(
+					{
+						refreshCalls: state.refreshCalls,
+						picks: state.picks.map(item => item.id),
+						calls: state.calls
+					},
+					{ refreshCalls: 0, picks: [automation.id], calls: [automation] }
+				);
 			});
 		}
 
@@ -304,21 +376,24 @@ suite('Automations Contribution', () => {
 			});
 			accept(state.picks[0]);
 			await operation;
-			assert.deepStrictEqual({
-				beforeArrival,
-				refreshCalls: state.refreshCalls,
-				picks: state.picks.map(item => item.id),
-				busy: picker.busy,
-				calls: state.calls,
-				disposed: state.pickerDisposed,
-			}, {
-				beforeArrival: { shown: true, busy: true, labels: ['Loading automations...'] },
-				refreshCalls: 1,
-				picks: [automation.id],
-				busy: false,
-				calls: [automation],
-				disposed: true,
-			});
+			assert.deepStrictEqual(
+				{
+					beforeArrival,
+					refreshCalls: state.refreshCalls,
+					picks: state.picks.map(item => item.id),
+					busy: picker.busy,
+					calls: state.calls,
+					disposed: state.pickerDisposed
+				},
+				{
+					beforeArrival: { shown: true, busy: true, labels: ['Loading automations...'] },
+					refreshCalls: 1,
+					picks: [automation.id],
+					busy: false,
+					calls: [automation],
+					disposed: true
+				}
+			);
 		});
 
 		test('keeps healthy providers usable and preserves the active item and filter as more automations arrive', async () => {
@@ -334,19 +409,22 @@ suite('Automations Contribution', () => {
 			const activeId = picker.activeItems[0]?.id;
 			accept(picker.activeItems[0]);
 			await operation;
-			assert.deepStrictEqual({
-				refreshCalls: state.refreshCalls,
-				picks: state.picks.map(item => item.id),
-				activeId,
-				value: picker.value,
-				calls: state.calls,
-			}, {
-				refreshCalls: 0,
-				picks: [remote.id, automation.id],
-				activeId: automation.id,
-				value: 'Review',
-				calls: [automation],
-			});
+			assert.deepStrictEqual(
+				{
+					refreshCalls: state.refreshCalls,
+					picks: state.picks.map(item => item.id),
+					activeId,
+					value: picker.value,
+					calls: state.calls
+				},
+				{
+					refreshCalls: 0,
+					picks: [remote.id, automation.id],
+					activeId: automation.id,
+					value: 'Review',
+					calls: [automation]
+				}
+			);
 		});
 
 		test('cancelling while refresh is pending disposes the picker and ignores later catalogue updates', async () => {
@@ -360,33 +438,38 @@ suite('Automations Contribution', () => {
 			await operation;
 			catalogue.set([automation], undefined);
 			await refresh.complete();
-			assert.deepStrictEqual({
-				disposed: state.pickerDisposed,
-				labels: state.picks.map(item => item.label),
-				calls: state.calls,
-			}, { disposed: true, labels: ['Loading automations...'], calls: [] });
+			assert.deepStrictEqual(
+				{
+					disposed: state.pickerDisposed,
+					labels: state.picks.map(item => item.label),
+					calls: state.calls
+				},
+				{ disposed: true, labels: ['Loading automations...'], calls: [] }
+			);
 		});
 
 		for (const kind of ['started', 'alreadyRunning'] as const) {
 			test(`offers to open the exact ${kind} run without opening it automatically`, async () => {
 				const { state, run } = setup();
-				state.dispatch = kind === 'started'
-					? { kind, run: automationRun, sessionResource: automationRun.sessionResource! }
-					: { kind, activeRun: automationRun };
+				state.dispatch =
+					kind === 'started' ? { kind, run: automationRun, sessionResource: automationRun.sessionResource! } : { kind, activeRun: automationRun };
 				await run();
 				assert.deepStrictEqual(state.openedSessions, []);
 				await state.choices[0].run();
-				assert.deepStrictEqual({
-					severity: state.severity,
-					labels: state.choices.map(choice => choice.label),
-					sessions: state.openedSessions,
-					views: state.openedViews,
-				}, {
-					severity: Severity.Info,
-					labels: ['Open Run'],
-					sessions: [{ resource: automationRun.sessionResource, options: { preserveFocus: false, source: 'automation' } }],
-					views: [],
-				});
+				assert.deepStrictEqual(
+					{
+						severity: state.severity,
+						labels: state.choices.map(choice => choice.label),
+						sessions: state.openedSessions,
+						views: state.openedViews
+					},
+					{
+						severity: Severity.Info,
+						labels: ['Open Run'],
+						sessions: [{ resource: automationRun.sessionResource, options: { preserveFocus: false, source: 'automation' } }],
+						views: []
+					}
+				);
 			});
 		}
 
@@ -396,18 +479,24 @@ suite('Automations Contribution', () => {
 				state.dispatch = kind === 'queued' ? { kind, run: { ...automationRun, status: 'completed', sessionResource: undefined } } : { kind };
 				await run();
 				await state.choices[0].run();
-				assert.deepStrictEqual({
-					labels: state.choices.map(choice => choice.label),
-					sessions: state.openedSessions,
-					views: state.openedViews,
-				}, { labels: ['Show Automations'], sessions: [], views: [AUTOMATIONS_CUSTOM_VIEW_ID] });
+				assert.deepStrictEqual(
+					{
+						labels: state.choices.map(choice => choice.label),
+						sessions: state.openedSessions,
+						views: state.openedViews
+					},
+					{ labels: ['Show Automations'], sessions: [], views: [AUTOMATIONS_CUSTOM_VIEW_ID] }
+				);
 			});
 			test(`opens the modal for ${kind} requests when opted in`, async () => {
 				const { state, run } = setup([automation], true);
 				state.dispatch = kind === 'queued' ? { kind, run: { ...automationRun, status: 'completed', sessionResource: undefined } } : { kind };
 				await run();
 				await state.choices[0].run();
-				assert.deepStrictEqual({ modals: state.openedModals, views: state.openedViews, sessions: state.openedSessions }, { modals: 1, views: [], sessions: [] });
+				assert.deepStrictEqual(
+					{ modals: state.openedModals, views: state.openedViews, sessions: state.openedSessions },
+					{ modals: 1, views: [], sessions: [] }
+				);
 			});
 		}
 
@@ -435,13 +524,12 @@ suite('Automations Contribution', () => {
 		test('reports an error if the run cannot be opened', async () => {
 			const { state, run } = setup();
 			state.dispatch = { kind: 'started', run: automationRun, sessionResource: automationRun.sessionResource! };
-			state.openSession = async () => { throw new Error('Session unavailable'); };
+			state.openSession = async () => {
+				throw new Error('Session unavailable');
+			};
 			await run();
 			await state.choices[0].run();
-			assert.deepStrictEqual(state.notifications, [
-				'Run requested for automation \'Review\'.',
-				'Failed to open automation run: Session unavailable',
-			]);
+			assert.deepStrictEqual(state.notifications, [`Run requested for automation 'Review'.`, 'Failed to open automation run: Session unavailable']);
 		});
 
 		test('a failed provider refresh does not block runnable automations', async () => {
@@ -455,11 +543,14 @@ suite('Automations Contribution', () => {
 				throw new Error('Provider refresh failed');
 			};
 			await run();
-			assert.deepStrictEqual({ refreshCalls: state.refreshCalls, picks: state.picks.map(item => item.id), calls: state.calls }, {
-				refreshCalls: 1,
-				picks: [automation.id],
-				calls: [automation],
-			});
+			assert.deepStrictEqual(
+				{ refreshCalls: state.refreshCalls, picks: state.picks.map(item => item.id), calls: state.calls },
+				{
+					refreshCalls: 1,
+					picks: [automation.id],
+					calls: [automation]
+				}
+			);
 		});
 
 		test('uses the latest automation definition after selection', async () => {
@@ -483,11 +574,14 @@ suite('Automations Contribution', () => {
 		test('a loaded empty catalogue shows a non-pickable explanation without refreshing', async () => {
 			const { state, run } = setup([]);
 			await run();
-			assert.deepStrictEqual({ refreshCalls: state.refreshCalls, picks: state.picks, calls: state.calls }, {
-				refreshCalls: 0,
-				picks: [{ label: 'No automations are currently available to run.', pickable: false }],
-				calls: [],
-			});
+			assert.deepStrictEqual(
+				{ refreshCalls: state.refreshCalls, picks: state.picks, calls: state.calls },
+				{
+					refreshCalls: 0,
+					picks: [{ label: 'No automations are currently available to run.', pickable: false }],
+					calls: []
+				}
+			);
 		});
 
 		for (const change of ['deleted', 'unavailable', 'automationsDisabled', 'aiDisabled'] as const) {
@@ -499,7 +593,10 @@ suite('Automations Contribution', () => {
 					} else if (change === 'unavailable') {
 						runnable.clear();
 					} else {
-						configurationService.setUserConfiguration(change === 'aiDisabled' ? ChatAIDisabledSettingId : CHAT_AUTOMATIONS_ENABLED_SETTING, change === 'aiDisabled');
+						configurationService.setUserConfiguration(
+							change === 'aiDisabled' ? ChatAIDisabledSettingId : CHAT_AUTOMATIONS_ENABLED_SETTING,
+							change === 'aiDisabled'
+						);
 					}
 					return items[0];
 				};

@@ -4,7 +4,6 @@
  *--------------------------------------------------------------------------------------------*/
 
 declare module 'vscode' {
-
 	export interface SpeechToTextOptions {
 		readonly language?: string;
 	}
@@ -85,7 +84,6 @@ declare module 'vscode' {
 	}
 
 	export namespace speech {
-
 		export function registerSpeechProvider(id: string, provider: SpeechProvider): Disposable;
 		export function registerVoiceLiveSessionProvider(id: string, provider: VoiceLiveSessionProvider): Disposable;
 	}

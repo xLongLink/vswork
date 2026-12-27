@@ -25,7 +25,6 @@ import { IWorkbenchEnvironmentService } from '../../services/environment/common/
 import { IExtensionManagementServerService } from '../../services/extensionManagement/common/extensionManagement.js';
 import { IExtensionManifestPropertiesService } from '../../services/extensions/common/extensionManifestPropertiesService.js';
 
-
 // this class contains the commands that the CLI server is reying on
 
 CommandsRegistry.registerCommand('_remoteCLI.openExternal', function (accessor: ServicesAccessor, uri: UriComponents | string): Promise<boolean> {
@@ -53,7 +52,9 @@ interface ManageExtensionsArgs {
 	force?: boolean;
 }
 
-CommandsRegistry.registerCommand('_remoteCLI.manageExtensions', async function (accessor: ServicesAccessor, args: ManageExtensionsArgs): Promise<string | undefined> {
+CommandsRegistry.registerCommand('_remoteCLI.manageExtensions', async function (accessor: ServicesAccessor, args: ManageExtensionsArgs): Promise<
+	string | undefined
+> {
 	const instantiationService = accessor.get(IInstantiationService);
 	const extensionManagementServerService = accessor.get(IExtensionManagementServerService);
 	const remoteExtensionManagementService = extensionManagementServerService.remoteExtensionManagementServer?.extensionManagementService;
@@ -62,11 +63,11 @@ CommandsRegistry.registerCommand('_remoteCLI.manageExtensions', async function (
 	}
 
 	const lines: string[] = [];
-	const logger = new class extends AbstractMessageLogger {
+	const logger = new (class extends AbstractMessageLogger {
 		protected override log(level: LogLevel, message: string): void {
 			lines.push(message);
 		}
-	}();
+	})();
 	const childInstantiationService = instantiationService.createChild(new ServiceCollection([IExtensionManagementService, remoteExtensionManagementService]));
 	try {
 		const cliService = childInstantiationService.createInstance(RemoteExtensionManagementCLI, logger);
@@ -74,7 +75,7 @@ CommandsRegistry.registerCommand('_remoteCLI.manageExtensions', async function (
 		if (args.list) {
 			await cliService.listExtensions(!!args.list.showVersions, args.list.category, undefined);
 		} else {
-			const revive = (inputs: (string | UriComponents)[]) => inputs.map(input => isString(input) ? input : URI.revive(input));
+			const revive = (inputs: (string | UriComponents)[]) => inputs.map(input => (isString(input) ? input : URI.revive(input)));
 			if (Array.isArray(args.install) && args.install.length) {
 				try {
 					await cliService.installExtensions(revive(args.install), [], { isMachineScoped: true }, !!args.force);
@@ -94,7 +95,6 @@ CommandsRegistry.registerCommand('_remoteCLI.manageExtensions', async function (
 	} finally {
 		childInstantiationService.dispose();
 	}
-
 });
 
 CommandsRegistry.registerCommand('_remoteCLI.setClipboard', function (accessor: ServicesAccessor, content: string) {
@@ -102,7 +102,6 @@ CommandsRegistry.registerCommand('_remoteCLI.setClipboard', function (accessor: 
 });
 
 class RemoteExtensionManagementCLI extends ExtensionManagementCLI {
-
 	private _location: string | undefined;
 
 	constructor(
@@ -112,7 +111,7 @@ class RemoteExtensionManagementCLI extends ExtensionManagementCLI {
 		@ILabelService labelService: ILabelService,
 		@IWorkbenchEnvironmentService envService: IWorkbenchEnvironmentService,
 		@IExtensionManifestPropertiesService private readonly _extensionManifestPropertiesService: IExtensionManifestPropertiesService,
-		@IProductService productService: IProductService,
+		@IProductService productService: IProductService
 	) {
 		super([], logger, extensionManagementService, extensionGalleryService, productService);
 
@@ -125,10 +124,18 @@ class RemoteExtensionManagementCLI extends ExtensionManagementCLI {
 	}
 
 	protected override validateExtensionKind(manifest: IExtensionManifest): boolean {
-		if (!this._extensionManifestPropertiesService.canExecuteOnWorkspace(manifest)
+		if (
+			!this._extensionManifestPropertiesService.canExecuteOnWorkspace(manifest) &&
 			// Web extensions installed on remote can be run in web worker extension host
-			&& !(isWeb && this._extensionManifestPropertiesService.canExecuteOnWeb(manifest))) {
-			this.logger.info(localize('cannot be installed', "Cannot install the '{0}' extension because it is declared to not run in this setup.", getExtensionId(manifest.publisher, manifest.name)));
+			!(isWeb && this._extensionManifestPropertiesService.canExecuteOnWeb(manifest))
+		) {
+			this.logger.info(
+				localize(
+					'cannot be installed',
+					"Cannot install the '{0}' extension because it is declared to not run in this setup.",
+					getExtensionId(manifest.publisher, manifest.name)
+				)
+			);
 			return false;
 		}
 		return true;

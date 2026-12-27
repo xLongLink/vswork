@@ -37,20 +37,21 @@ export interface IChatPhoneSessionModelPicker {
 	readonly modelDelegate?: IModelPickerDelegate;
 }
 
-export type ChatPhoneInputPresenterRequest =
-	({
-		readonly kind: 'delegates';
-		readonly modeDelegate: IModePickerDelegate;
-		readonly modelDelegate: IModelPickerDelegate;
-	}
-		| {
+export type ChatPhoneInputPresenterRequest = (
+	| {
+			readonly kind: 'delegates';
+			readonly modeDelegate: IModePickerDelegate;
+			readonly modelDelegate: IModelPickerDelegate;
+	  }
+	| {
 			readonly kind: 'session';
 			readonly getSessionContext: () => IChatPhoneInputSessionContext | undefined;
 			readonly selectModel?: (modelIdentifier: string) => boolean;
 			readonly modelDelegate?: IModelPickerDelegate;
-		}) & {
-			readonly initialSection?: 'mode' | 'model' | 'permissions' | 'agent' | 'modelConfiguration';
-		};
+	  }
+) & {
+	readonly initialSection?: 'mode' | 'model' | 'permissions' | 'agent' | 'modelConfiguration';
+};
 
 /**
  * Implementation of the phone-only chat-input picker presenter, registered
@@ -75,10 +76,7 @@ export interface IChatPhonePresenterImpl {
 	 * The request identifies whether state comes from workbench picker delegates
 	 * or from an input-scoped Sessions context.
 	 */
-	showCombinedModeAndModelSheet(
-		target: HTMLElement,
-		request: ChatPhoneInputPresenterRequest,
-	): Promise<void>;
+	showCombinedModeAndModelSheet(target: HTMLElement, request: ChatPhoneInputPresenterRequest): Promise<void>;
 }
 
 export const IChatPhoneInputPresenter = createDecorator<IChatPhoneInputPresenter>('chatPhoneInputPresenter');
@@ -111,10 +109,7 @@ export interface IChatPhoneInputPresenter {
 	 * Show the unified phone-layout Mode + Model sheet. No-ops when
 	 * {@link enabled} is `false`.
 	 */
-	showCombinedModeAndModelSheet(
-		target: HTMLElement,
-		request: ChatPhoneInputPresenterRequest,
-	): Promise<void>;
+	showCombinedModeAndModelSheet(target: HTMLElement, request: ChatPhoneInputPresenterRequest): Promise<void>;
 
 	/**
 	 * Register the phone implementation. Returns a disposable that removes
@@ -125,7 +120,6 @@ export interface IChatPhoneInputPresenter {
 }
 
 class ChatPhoneInputPresenterService extends Disposable implements IChatPhoneInputPresenter {
-
 	declare readonly _serviceBrand: undefined;
 
 	private readonly _impl = observableValue<IChatPhonePresenterImpl | undefined>(this, undefined);
@@ -154,14 +148,15 @@ class ChatPhoneInputPresenterService extends Disposable implements IChatPhoneInp
 	getSessionModelPicker(context: IChatPhoneInputSessionContext): IChatPhoneSessionModelPicker | undefined {
 		return [...this._sessionModelPickers].find(picker => {
 			const candidate = picker.getSessionContext();
-			return candidate?.providerId === context.providerId && candidate.sessionId === context.sessionId && isEqual(candidate.chatResource, context.chatResource);
+			return (
+				candidate?.providerId === context.providerId &&
+				candidate.sessionId === context.sessionId &&
+				isEqual(candidate.chatResource, context.chatResource)
+			);
 		});
 	}
 
-	showCombinedModeAndModelSheet(
-		target: HTMLElement,
-		request: ChatPhoneInputPresenterRequest,
-	): Promise<void> {
+	showCombinedModeAndModelSheet(target: HTMLElement, request: ChatPhoneInputPresenterRequest): Promise<void> {
 		const impl = this._impl.get();
 		return impl ? impl.showCombinedModeAndModelSheet(target, request) : Promise.resolve();
 	}
@@ -194,7 +189,6 @@ registerSingleton(IChatPhoneInputPresenter, ChatPhoneInputPresenterService, Inst
  * surfaces present a consistent mobile experience.
  */
 export class MobileChatInputCombinedPickerActionItem extends BaseActionViewItem {
-
 	private readonly _renderDisposables = this._register(new DisposableStore());
 	private _triggerElement: HTMLElement | undefined;
 
@@ -203,7 +197,7 @@ export class MobileChatInputCombinedPickerActionItem extends BaseActionViewItem 
 		private readonly _modeDelegate: IModePickerDelegate,
 		private readonly _modelDelegate: IModelPickerDelegate,
 		@IChatPhoneInputPresenter private readonly _presenter: IChatPhoneInputPresenter,
-		@ILanguageModelsService private readonly _languageModelsService: ILanguageModelsService,
+		@ILanguageModelsService private readonly _languageModelsService: ILanguageModelsService
 	) {
 		super(undefined, action);
 	}
@@ -223,27 +217,33 @@ export class MobileChatInputCombinedPickerActionItem extends BaseActionViewItem 
 
 		this._renderDisposables.add(Gesture.addTarget(trigger));
 		for (const eventType of [dom.EventType.CLICK, TouchEventType.Tap]) {
-			this._renderDisposables.add(dom.addDisposableListener(trigger, eventType, e => {
-				dom.EventHelper.stop(e, true);
-				this._showSheet();
-			}));
+			this._renderDisposables.add(
+				dom.addDisposableListener(trigger, eventType, e => {
+					dom.EventHelper.stop(e, true);
+					this._showSheet();
+				})
+			);
 		}
-		this._renderDisposables.add(dom.addDisposableListener(trigger, dom.EventType.KEY_DOWN, e => {
-			if (e.key === 'Enter' || e.key === ' ') {
-				dom.EventHelper.stop(e, true);
-				this._showSheet();
-			}
-		}));
+		this._renderDisposables.add(
+			dom.addDisposableListener(trigger, dom.EventType.KEY_DOWN, e => {
+				if (e.key === 'Enter' || e.key === ' ') {
+					dom.EventHelper.stop(e, true);
+					this._showSheet();
+				}
+			})
+		);
 
 		// Reactively re-render the button when the active mode (label/icon)
 		// or the selected model changes.
-		this._renderDisposables.add(autorun(reader => {
-			const currentMode = this._modeDelegate.currentMode.read(reader);
-			currentMode.label.read(reader);
-			currentMode.icon.read(reader);
-			this._modelDelegate.currentModel.read(reader);
-			this._updateTrigger();
-		}));
+		this._renderDisposables.add(
+			autorun(reader => {
+				const currentMode = this._modeDelegate.currentMode.read(reader);
+				currentMode.label.read(reader);
+				currentMode.icon.read(reader);
+				this._modelDelegate.currentModel.read(reader);
+				this._updateTrigger();
+			})
+		);
 	}
 
 	private _updateTrigger(): void {
@@ -266,9 +266,12 @@ export class MobileChatInputCombinedPickerActionItem extends BaseActionViewItem 
 		}
 		// An Auto offered as Copilot Fusion stands for Auto under its own name.
 		const models = this._modelDelegate.getModels();
-		const labelText = (isPendingLegacyAutoModel(currentModel, this._languageModelsService, presentation.hasLiveModelCatalog ? models : undefined) ? undefined : currentModel?.metadata.name)
-			?? models.find(model => isAutoLanguageModel(model) && model.metadata.autoModelFusion)?.metadata.name
-			?? localize('chatPhoneInput.fusionLabel', "Copilot Fusion");
+		const labelText =
+			(isPendingLegacyAutoModel(currentModel, this._languageModelsService, presentation.hasLiveModelCatalog ? models : undefined)
+				? undefined
+				: currentModel?.metadata.name) ??
+			models.find(model => isAutoLanguageModel(model) && model.metadata.autoModelFusion)?.metadata.name ??
+			localize('chatPhoneInput.fusionLabel', 'Copilot Fusion');
 		const labelSpan = dom.append(trigger, dom.$('span.chat-input-picker-label'));
 		labelSpan.textContent = labelText;
 
@@ -278,15 +281,13 @@ export class MobileChatInputCombinedPickerActionItem extends BaseActionViewItem 
 			ariaParts.push(modeLabel);
 		}
 		ariaParts.push(labelText);
-		trigger.ariaLabel = localize(
-			'chatPhoneInput.triggerAriaLabel',
-			"Pick Mode and Model, {0}",
-			ariaParts.join(', '),
-		);
+		trigger.ariaLabel = localize('chatPhoneInput.triggerAriaLabel', 'Pick Mode and Model, {0}', ariaParts.join(', '));
 	}
 
 	/** Belt-and-braces: keep the action's `run()` suppressed even if `super.render` is reintroduced. */
-	override onClick(): void { /* handled by trigger */ }
+	override onClick(): void {
+		/* handled by trigger */
+	}
 
 	private async _showSheet(): Promise<void> {
 		const trigger = this._triggerElement;
@@ -298,7 +299,7 @@ export class MobileChatInputCombinedPickerActionItem extends BaseActionViewItem 
 			await this._presenter.showCombinedModeAndModelSheet(trigger, {
 				kind: 'delegates',
 				modeDelegate: this._modeDelegate,
-				modelDelegate: this._modelDelegate,
+				modelDelegate: this._modelDelegate
 			});
 		} finally {
 			trigger.setAttribute('aria-expanded', 'false');

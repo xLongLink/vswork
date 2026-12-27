@@ -14,35 +14,41 @@ suite('Parts splash layout', () => {
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('restores independent semantic component radii and retains compact geometry', () => {
-		const layout = new class extends mock<NonNullable<IPartsSplash['layoutInfo']>>() {
+		const layout = new (class extends mock<NonNullable<IPartsSplash['layoutInfo']>>() {
 			override modernUICompact = false;
-		}();
+		})();
 		const bounds = { top: 0, left: 0, width: 100, height: 100 };
-		assert.deepStrictEqual({
-			components: [0, 2, 5, 8].map(cornerRadius => getPartsSplashPartRadius(layout, { ...bounds, cornerRadius })),
-			compact: getPartsSplashPartRadius({ ...layout, modernUICompact: true }, { ...bounds, cornerRadius: 5 }),
-			olderData: getPartsSplashPartRadius(layout, bounds),
-			missingBounds: getPartsSplashPartRadius(layout, undefined),
-		}, { components: [0, 2, 5, 8], compact: 0, olderData: 8, missingBounds: 8 });
+		assert.deepStrictEqual(
+			{
+				components: [0, 2, 5, 8].map(cornerRadius => getPartsSplashPartRadius(layout, { ...bounds, cornerRadius })),
+				compact: getPartsSplashPartRadius({ ...layout, modernUICompact: true }, { ...bounds, cornerRadius: 5 }),
+				olderData: getPartsSplashPartRadius(layout, bounds),
+				missingBounds: getPartsSplashPartRadius(layout, undefined)
+			},
+			{ components: [0, 2, 5, 8], compact: 0, olderData: 8, missingBounds: 8 }
+		);
 	});
 
 	for (const spacing of [0, 1, 4, 8, 16]) {
 		test(`restores ${spacing}px inter-panel spacing without changing outer gutters`, () => {
-			const layout = new class extends mock<NonNullable<IPartsSplash['layoutInfo']>>() {
+			const layout = new (class extends mock<NonNullable<IPartsSplash['layoutInfo']>>() {
 				override panelSpacing = spacing;
-			}();
-			assert.deepStrictEqual({
-				regular: getPartsSplashLayoutMetrics(layout),
-				compact: getPartsSplashLayoutMetrics({ ...layout, modernUICompact: true }),
-			}, {
-				regular: { floatingMargin: spacing, floatingOuterMargin: 4, floatingBorderWidth: 1, floatingBorderRadius: 8 },
-				compact: { floatingMargin: 0, floatingOuterMargin: 0, floatingBorderWidth: 1, floatingBorderRadius: 0 },
-			});
+			})();
+			assert.deepStrictEqual(
+				{
+					regular: getPartsSplashLayoutMetrics(layout),
+					compact: getPartsSplashLayoutMetrics({ ...layout, modernUICompact: true })
+				},
+				{
+					regular: { floatingMargin: spacing, floatingOuterMargin: 4, floatingBorderWidth: 1, floatingBorderRadius: 8 },
+					compact: { floatingMargin: 0, floatingOuterMargin: 0, floatingBorderWidth: 1, floatingBorderRadius: 0 }
+				}
+			);
 		});
 	}
 
 	test('keeps compact edges flush and square with and without saved part bounds', () => {
-		const layoutInfo = new class extends mock<NonNullable<IPartsSplash['layoutInfo']>>() {
+		const layoutInfo = new (class extends mock<NonNullable<IPartsSplash['layoutInfo']>>() {
 			override modernUI = true;
 			override modernUICompact = true;
 			override partBounds = {
@@ -50,36 +56,39 @@ suite('Parts splash layout', () => {
 				sideBar: { top: 35, left: 40, width: 200, height: 600 },
 				editor: { top: 35, left: 240, width: 560, height: 400 },
 				panel: { top: 435, left: 240, width: 560, height: 200 },
-				auxiliaryBar: { top: 35, left: 800, width: 200, height: 600 },
+				auxiliaryBar: { top: 35, left: 800, width: 200, height: 600 }
 			};
-		}();
+		})();
 
 		const expected = {
 			floatingMargin: 0,
 			floatingOuterMargin: 0,
 			floatingBorderWidth: 1,
-			floatingBorderRadius: 0,
+			floatingBorderRadius: 0
 		};
-		assert.deepStrictEqual({
-			savedBounds: getPartsSplashLayoutMetrics(layoutInfo),
-			fallback: getPartsSplashLayoutMetrics({ ...layoutInfo, partBounds: undefined }),
-		}, {
-			savedBounds: expected,
-			fallback: expected,
-		});
+		assert.deepStrictEqual(
+			{
+				savedBounds: getPartsSplashLayoutMetrics(layoutInfo),
+				fallback: getPartsSplashLayoutMetrics({ ...layoutInfo, partBounds: undefined })
+			},
+			{
+				savedBounds: expected,
+				fallback: expected
+			}
+		);
 	});
 
 	test('preserves default-density gutters and rounded corners', () => {
-		const layoutInfo = new class extends mock<NonNullable<IPartsSplash['layoutInfo']>>() {
+		const layoutInfo = new (class extends mock<NonNullable<IPartsSplash['layoutInfo']>>() {
 			override modernUI = true;
 			override modernUICompact = false;
-		}();
+		})();
 
 		assert.deepStrictEqual(getPartsSplashLayoutMetrics(layoutInfo), {
 			floatingMargin: 4,
 			floatingOuterMargin: 4,
 			floatingBorderWidth: 1,
-			floatingBorderRadius: 8,
+			floatingBorderRadius: 8
 		});
 	});
 });
@@ -91,7 +100,7 @@ suite('Parts splash colors', () => {
 		return {
 			baseTheme: ThemeTypeSelector.VS_DARK,
 			zoomLevel: undefined,
-			colorInfo: new class extends mock<IPartsSplash['colorInfo']>() {
+			colorInfo: new (class extends mock<IPartsSplash['colorInfo']>() {
 				override background = '#101010';
 				override editorBackground = '#202020';
 				override titleBarBackground = '#303030';
@@ -101,37 +110,40 @@ suite('Parts splash colors', () => {
 				override statusBarBackground = '#707070';
 				override statusBarInactiveBackground = '#808080';
 				override statusBarNoFolderBackground = '#909090';
-			}(),
-			layoutInfo: new class extends mock<NonNullable<IPartsSplash['layoutInfo']>>() {
+			})(),
+			layoutInfo: new (class extends mock<NonNullable<IPartsSplash['layoutInfo']>>() {
 				override modernUI = modernUI;
-			}(),
+			})()
 		};
 	}
 
 	for (const modernUI of [false, true]) {
 		test(`keeps shell and bar colors independent with modern UI ${modernUI}`, () => {
 			const splash = createSplash(modernUI);
-			assert.deepStrictEqual({
-				active: getPartsSplashColors(splash, true, true),
-				inactive: getPartsSplashColors(splash, false, true),
-				empty: getPartsSplashColors(splash, false, false),
-			}, {
-				active: {
-					background: modernUI ? '#505050' : '#202020',
-					titleBarBackground: '#303030',
-					statusBarBackground: '#707070',
+			assert.deepStrictEqual(
+				{
+					active: getPartsSplashColors(splash, true, true),
+					inactive: getPartsSplashColors(splash, false, true),
+					empty: getPartsSplashColors(splash, false, false)
 				},
-				inactive: {
-					background: modernUI ? '#606060' : '#202020',
-					titleBarBackground: '#404040',
-					statusBarBackground: '#808080',
-				},
-				empty: {
-					background: modernUI ? '#606060' : '#202020',
-					titleBarBackground: '#404040',
-					statusBarBackground: '#909090',
-				},
-			});
+				{
+					active: {
+						background: modernUI ? '#505050' : '#202020',
+						titleBarBackground: '#303030',
+						statusBarBackground: '#707070'
+					},
+					inactive: {
+						background: modernUI ? '#606060' : '#202020',
+						titleBarBackground: '#404040',
+						statusBarBackground: '#808080'
+					},
+					empty: {
+						background: modernUI ? '#606060' : '#202020',
+						titleBarBackground: '#404040',
+						statusBarBackground: '#909090'
+					}
+				}
+			);
 		});
 	}
 
@@ -145,7 +157,7 @@ suite('Parts splash colors', () => {
 		assert.deepStrictEqual(getPartsSplashColors(splash, false, true), {
 			background: '#303030',
 			titleBarBackground: '#303030',
-			statusBarBackground: '#707070',
+			statusBarBackground: '#707070'
 		});
 	});
 
@@ -156,7 +168,7 @@ suite('Parts splash colors', () => {
 		assert.deepStrictEqual(getPartsSplashColors(splash, false, true), {
 			background: '#505050',
 			titleBarBackground: '#404040',
-			statusBarBackground: '#808080',
+			statusBarBackground: '#808080'
 		});
 	});
 
@@ -167,7 +179,7 @@ suite('Parts splash colors', () => {
 		assert.deepStrictEqual(getPartsSplashColors(splash, false, true), {
 			background: '#606060',
 			titleBarBackground: '#404040',
-			statusBarBackground: '#00000000',
+			statusBarBackground: '#00000000'
 		});
 	});
 });

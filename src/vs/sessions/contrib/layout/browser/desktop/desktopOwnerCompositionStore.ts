@@ -35,14 +35,13 @@ function isValidDesktopOwnerCompositionEntry(value: unknown): value is [string, 
 }
 
 export class DesktopOwnerCompositionStore {
-
 	private readonly _byOwner = new ResourceMap<ISidePaneState>();
 	private readonly _preHideByOwner = new ResourceMap<ISidePaneState>();
 
 	constructor(
 		shared: boolean,
 		@IStorageService private readonly _storageService: IStorageService,
-		@ILogService private readonly _logService: ILogService,
+		@ILogService private readonly _logService: ILogService
 	) {
 		this._compositionStorageKey = shared ? 'sessions.sharedChatLayout.sidePaneComposition' : DESKTOP_OWNER_COMPOSITION_STATE_KEY;
 		this._preHideStorageKey = shared ? 'sessions.sharedChatLayout.sidePanePreHideComposition' : DESKTOP_OWNER_PRE_HIDE_COMPOSITION_STATE_KEY;
@@ -120,7 +119,9 @@ export class DesktopOwnerCompositionStore {
 		try {
 			const parsed = JSON.parse(raw) as Partial<IDesktopOwnerCompositionSchema>;
 			if (parsed.version !== DESKTOP_OWNER_COMPOSITION_SCHEMA_VERSION || !Array.isArray(parsed.entries)) {
-				throw new Error(`Unsupported ${storageKey} schema: expected version ${DESKTOP_OWNER_COMPOSITION_SCHEMA_VERSION}, got version ${String(parsed.version)}`);
+				throw new Error(
+					`Unsupported ${storageKey} schema: expected version ${DESKTOP_OWNER_COMPOSITION_SCHEMA_VERSION}, got version ${String(parsed.version)}`
+				);
 			}
 			const staged = new ResourceMap<ISidePaneState>();
 			parsed.entries.forEach((entry, index) => {

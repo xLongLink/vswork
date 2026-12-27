@@ -56,76 +56,221 @@ type CommonClassification = {
 	owner: 'ntrogh';
 	comment: 'Measures engagement with official in-product release notes without collecting their content.';
 	schemaVersion: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'The event schema version.' };
-	viewInstanceId: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Renderer-local opening sequence, correlated only within the existing telemetry session.' };
+	viewInstanceId: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Renderer-local opening sequence, correlated only within the existing telemetry session.';
+	};
 	notesVersion: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The normalized public release major and minor version.' };
-	notesRevision: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'SHA-256 of the public, unpersonalized release document; empty if fetching failed.' };
-	contentVariant: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The bounded conditional-rendering variant: stable, insider, or other.' };
-	highlightsVideoVariant: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Whether the source has no usable highlights video, the candidate was omitted, or the player was rendered. Combined with the source revision and content variant to identify positional occurrences.' };
+	notesRevision: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'SHA-256 of the public, unpersonalized release document; empty if fetching failed.';
+	};
+	contentVariant: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'The bounded conditional-rendering variant: stable, insider, or other.';
+	};
+	highlightsVideoVariant: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Whether the source has no usable highlights video, the candidate was omitted, or the player was rendered. Combined with the source revision and content variant to identify positional occurrences.';
+	};
 };
 type VideoEvent = CommonEvent & { action: VideoAction; errorCode: 'none' | 'aborted' | 'network' | 'decode' | 'unsupported' };
 type VideoClassification = CommonClassification & {
-	action: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'First visible player exposure, actual playback, reaching ended (which may follow seeking), or a media error, once per action per opening.' };
-	errorCode: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; comment: 'Bounded native media error category, or none; no error text or media URL.' };
+	action: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'First visible player exposure, actual playback, reaching ended (which may follow seeking), or a media error, once per action per opening.';
+	};
+	errorCode: {
+		classification: 'SystemMetaData';
+		purpose: 'PerformanceAndHealth';
+		comment: 'Bounded native media error category, or none; no error text or media URL.';
+	};
 };
-type OpenEvent = CommonEvent & { source: ReleaseNotesSource; outcome: 'rendered' | 'failed' | 'superseded'; durationMs: number; failureStage?: 'fetch' | 'render' };
+type OpenEvent = CommonEvent & {
+	source: ReleaseNotesSource;
+	outcome: 'rendered' | 'failed' | 'superseded';
+	durationMs: number;
+	failureStage?: 'fetch' | 'render';
+};
 type OpenClassification = CommonClassification & {
 	source: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The product-owned opening entry point.' };
-	outcome: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; comment: 'Whether the in-product opening rendered, failed, or was superseded.' };
+	outcome: {
+		classification: 'SystemMetaData';
+		purpose: 'PerformanceAndHealth';
+		comment: 'Whether the in-product opening rendered, failed, or was superseded.';
+	};
 	durationMs: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; isMeasurement: true; comment: 'Elapsed opening time in milliseconds.' };
-	failureStage?: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; comment: 'The bounded failed stage, fetch or render, without error details.' };
+	failureStage?: {
+		classification: 'SystemMetaData';
+		purpose: 'PerformanceAndHealth';
+		comment: 'The bounded failed stage, fetch or render, without error details.';
+	};
 };
 type ShownEvent = CommonEvent & { source: ReleaseNotesSource; initialDepthBucket: number; isScrollable: boolean };
 type ShownClassification = CommonClassification & {
 	source: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The product-owned opening entry point.' };
-	initialDepthBucket: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Initial normalized scroll position in 25-percent buckets, including restoration.' };
-	isScrollable: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Whether the document exceeds the content viewport.' };
+	initialDepthBucket: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Initial normalized scroll position in 25-percent buckets, including restoration.';
+	};
+	isScrollable: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Whether the document exceeds the content viewport.';
+	};
 };
 type DwellEvent = CommonEvent & { checkpointSequence: number; reason: Reason; visibleMs: number; activeReadingMs: number };
 type DwellClassification = CommonClassification & {
-	checkpointSequence: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Monotonic snapshot sequence within this document instance.' };
+	checkpointSequence: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Monotonic snapshot sequence within this document instance.';
+	};
 	reason: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The bounded checkpoint lifecycle reason.' };
-	visibleMs: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Cumulative foreground exposure time in milliseconds; snapshots are not additive.' };
-	activeReadingMs: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Cumulative focused non-idle exposure in milliseconds, an attention estimate rather than proof of reading.' };
+	visibleMs: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Cumulative foreground exposure time in milliseconds; snapshots are not additive.';
+	};
+	activeReadingMs: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Cumulative focused non-idle exposure in milliseconds, an attention estimate rather than proof of reading.';
+	};
 };
 type EngagementEvent = DwellEvent & { maxDepthBucket: number; sectionCount: number; interactionCount: number };
 type EngagementClassification = DwellClassification & {
-	maxDepthBucket: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Maximum normalized scroll reach in 25-percent buckets, not reading completion.' };
-	sectionCount: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of distinct qualified heading sections.' };
-	interactionCount: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of validated user activations in this document.' };
+	maxDepthBucket: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Maximum normalized scroll reach in 25-percent buckets, not reading completion.';
+	};
+	sectionCount: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Number of distinct qualified heading sections.';
+	};
+	interactionCount: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Number of validated user activations in this document.';
+	};
 };
 type SectionEvent = CommonEvent & { sectionIndex: number; parentSectionIndex: number; headingLevel: number };
 type SectionClassification = CommonClassification & {
-	sectionIndex: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Bounded heading index in the exact public document revision.' };
+	sectionIndex: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Bounded heading index in the exact public document revision.';
+	};
 	parentSectionIndex: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Parent content index, or -1 if absent.' };
 	headingLevel: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'The section heading level, 2 or 3.' };
 };
 type ContentEvent = DwellEvent & { contentKind: ContentKind; contentIndex: number; parentContentIndex: number; visitCount: number; qualifiedExposure: boolean };
 type ContentClassification = DwellClassification & {
-	contentKind: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Region type: section, note, highlights block, or individual highlight.' };
-	contentIndex: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Bounded region index in the exact public document revision.' };
-	parentContentIndex: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Parent region index, or -1 if absent. Parent and child dwell overlap.' };
-	visitCount: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of distinct foreground exposure intervals, including short visits.' };
-	qualifiedExposure: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Whether this region received a continuous two-second active exposure.' };
+	contentKind: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Region type: section, note, highlights block, or individual highlight.';
+	};
+	contentIndex: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Bounded region index in the exact public document revision.';
+	};
+	parentContentIndex: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Parent region index, or -1 if absent. Parent and child dwell overlap.';
+	};
+	visitCount: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Number of distinct foreground exposure intervals, including short visits.';
+	};
+	qualifiedExposure: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Whether this region received a continuous two-second active exposure.';
+	};
 };
 type TryoutEvent = CommonEvent & { sectionIndex: number; linkIndex: number; tryoutId: string; availability: 'ready' | 'unavailable'; hasSetup: boolean };
 type TryoutClassification = CommonClassification & {
 	sectionIndex: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Containing content region, or -1 if absent.' };
-	linkIndex: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Bounded occurrence index in the exact public document revision.' };
+	linkIndex: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Bounded occurrence index in the exact public document revision.';
+	};
 	tryoutId: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The registered product-owned feature example identifier.' };
 	availability: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Whether the exposed affordance was ready or unavailable.' };
 	hasSetup: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Whether an explicit setup action was available.' };
 };
-type InteractionEvent = CommonEvent & { action: Action; contentIndex: number; sectionIndex: number; linkIndex: number; targetKind?: TargetKind; tryoutId?: string; runId?: string; availability?: 'ready' | 'unavailable'; newValue?: boolean };
+type InteractionEvent = CommonEvent & {
+	action: Action;
+	contentIndex: number;
+	sectionIndex: number;
+	linkIndex: number;
+	targetKind?: TargetKind;
+	tryoutId?: string;
+	runId?: string;
+	availability?: 'ready' | 'unavailable';
+	newValue?: boolean;
+};
 type InteractionClassification = CommonClassification & {
 	action: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Bounded user action, not its success or feature adoption.' };
-	contentIndex: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Most specific containing note or highlight, or -1 if absent.' };
+	contentIndex: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Most specific containing note or highlight, or -1 if absent.';
+	};
 	sectionIndex: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Containing heading section, or -1 if absent.' };
-	linkIndex: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Bounded authored link index, or -1 for a product control.' };
-	targetKind?: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Coarse destination category; no URL, anchor, setting identifier, or command is collected.' };
+	linkIndex: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Bounded authored link index, or -1 for a product control.';
+	};
+	targetKind?: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Coarse destination category; no URL, anchor, setting identifier, or command is collected.';
+	};
 	tryoutId?: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The validated registered feature example ID, when applicable.' };
-	runId?: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Ephemeral ID joining an accepted activation to the existing tryout lifecycle, including across windows.' };
+	runId?: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Ephemeral ID joining an accepted activation to the existing tryout lifecycle, including across windows.';
+	};
 	availability?: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Ready or unavailable at validated tryout activation.' };
-	newValue?: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'The new value of the built-in show-release-notes-on-update checkbox only.' };
+	newValue?: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'The new value of the built-in show-release-notes-on-update checkbox only.';
+	};
 };
 
 interface IDwell {
@@ -175,14 +320,16 @@ export class ReleaseNotesTelemetry extends Disposable {
 		quality: string | undefined,
 		private readonly source: ReleaseNotesSource,
 		private readonly callbacks: ICallbacks,
-		@ITelemetryService private readonly telemetryService: ITelemetryService,
+		@ITelemetryService private readonly telemetryService: ITelemetryService
 	) {
 		super();
 		this.metadata = {
-			schemaVersion: 2, viewInstanceId: ++nextInstanceId,
+			schemaVersion: 2,
+			viewInstanceId: ++nextInstanceId,
 			notesVersion: /^\d{1,4}\.\d{1,4}\.\d{1,4}(?:-[a-zA-Z0-9.-]+)?$/.test(version) ? version.split('.').slice(0, 2).join('.') : 'unknown',
-			notesRevision: '', contentVariant: quality === 'stable' || quality === 'insider' ? quality : 'other',
-			highlightsVideoVariant: 'unavailable',
+			notesRevision: '',
+			contentVariant: quality === 'stable' || quality === 'insider' ? quality : 'other',
+			highlightsVideoVariant: 'unavailable'
 		};
 		this.started = this.lastTime = this.lastActivity = callbacks.now();
 		this.enabled = telemetryService.telemetryLevel === TelemetryLevel.USAGE;
@@ -191,8 +338,11 @@ export class ReleaseNotesTelemetry extends Disposable {
 	opened(outcome: OpenEvent['outcome']): void {
 		if (this.canLog()) {
 			this.telemetryService.publicLog2<OpenEvent, OpenClassification>('releaseNotes.openResult', {
-				...this.metadata, source: this.source, outcome, durationMs: Math.max(0, Math.round(this.callbacks.now() - this.started)),
-				...(outcome === 'failed' ? { failureStage: this.failureStage } : {}),
+				...this.metadata,
+				source: this.source,
+				outcome,
+				durationMs: Math.max(0, Math.round(this.callbacks.now() - this.started)),
+				...(outcome === 'failed' ? { failureStage: this.failureStage } : {})
 			});
 		}
 	}
@@ -211,7 +361,7 @@ export class ReleaseNotesTelemetry extends Disposable {
 	setVisibility(visible: boolean, active: boolean): void {
 		this.tick();
 		const reason = !visible ? 'hidden' : !active ? 'blur' : undefined;
-		if (reason && (this.visible && !visible || this.active && !active)) {
+		if (reason && ((this.visible && !visible) || (this.active && !active))) {
 			this.flush(reason);
 		}
 		if (this.active && !active) {
@@ -242,16 +392,30 @@ export class ReleaseNotesTelemetry extends Disposable {
 			return false;
 		}
 		if (message.type === 'releaseNotesTelemetrySample') {
-			if (Object.keys(message).some(key => !['type', 'documentId', 'contents', 'tryouts', 'depth', 'isScrollable', 'highlightsVideoVisible'].includes(key))
-				|| !this.validIndexes(message.contents, this.manifest.regions)
-				|| !this.validIndexes(message.tryouts, this.manifest.tryouts)
-				|| typeof message.depth !== 'number' || !Number.isFinite(message.depth) || message.depth < 0 || message.depth > 100
-				|| typeof message.isScrollable !== 'boolean'
-				|| message.highlightsVideoVisible !== undefined && (typeof message.highlightsVideoVisible !== 'boolean' || message.highlightsVideoVisible && !this.manifest.highlightsVideo)) {
+			if (
+				Object.keys(message).some(
+					key => !['type', 'documentId', 'contents', 'tryouts', 'depth', 'isScrollable', 'highlightsVideoVisible'].includes(key)
+				) ||
+				!this.validIndexes(message.contents, this.manifest.regions) ||
+				!this.validIndexes(message.tryouts, this.manifest.tryouts) ||
+				typeof message.depth !== 'number' ||
+				!Number.isFinite(message.depth) ||
+				message.depth < 0 ||
+				message.depth > 100 ||
+				typeof message.isScrollable !== 'boolean' ||
+				(message.highlightsVideoVisible !== undefined &&
+					(typeof message.highlightsVideoVisible !== 'boolean' || (message.highlightsVideoVisible && !this.manifest.highlightsVideo)))
+			) {
 				return false;
 			}
 			this.tick();
-			this.sample = { contents: message.contents, tryouts: message.tryouts, depth: message.depth, isScrollable: message.isScrollable, highlightsVideoVisible: message.highlightsVideoVisible === true };
+			this.sample = {
+				contents: message.contents,
+				tryouts: message.tryouts,
+				depth: message.depth,
+				isScrollable: message.isScrollable,
+				highlightsVideoVisible: message.highlightsVideoVisible === true
+			};
 			if (!this.ready) {
 				this.lastActivity = this.callbacks.now();
 				this.ready = true;
@@ -260,15 +424,27 @@ export class ReleaseNotesTelemetry extends Disposable {
 			this.show();
 			this.showVideo();
 		} else if (message.type === 'releaseNotesTelemetryVideo') {
-			if (!this.manifest.highlightsVideo || this.metadata.highlightsVideoVariant !== 'video'
-				|| Object.keys(message).some(key => !['type', 'documentId', 'action', 'errorCode'].includes(key))
-				|| message.action !== 'played' && message.action !== 'ended' && message.action !== 'error'
-				|| (message.action === 'error'
+			if (
+				!this.manifest.highlightsVideo ||
+				this.metadata.highlightsVideoVariant !== 'video' ||
+				Object.keys(message).some(key => !['type', 'documentId', 'action', 'errorCode'].includes(key)) ||
+				(message.action !== 'played' && message.action !== 'ended' && message.action !== 'error') ||
+				(message.action === 'error'
 					? typeof message.errorCode !== 'number' || !Number.isInteger(message.errorCode) || message.errorCode < 1 || message.errorCode > 4
-					: message.errorCode !== undefined)) {
+					: message.errorCode !== undefined)
+			) {
 				return false;
 			}
-			const errorCode = message.errorCode === 1 ? 'aborted' : message.errorCode === 2 ? 'network' : message.errorCode === 3 ? 'decode' : message.errorCode === 4 ? 'unsupported' : 'none';
+			const errorCode =
+				message.errorCode === 1
+					? 'aborted'
+					: message.errorCode === 2
+						? 'network'
+						: message.errorCode === 3
+							? 'decode'
+							: message.errorCode === 4
+								? 'unsupported'
+								: 'none';
 			this.video(message.action, errorCode);
 		} else if (message.type === 'releaseNotesTelemetryActivity') {
 			if (Object.keys(message).some(key => !['type', 'documentId'].includes(key))) {
@@ -276,8 +452,12 @@ export class ReleaseNotesTelemetry extends Disposable {
 			}
 			this.activity();
 		} else if (message.type === 'releaseNotesTelemetryLink') {
-			if (Object.keys(message).some(key => !['type', 'documentId', 'index'].includes(key))
-				|| typeof message.index !== 'number' || !Number.isInteger(message.index) || !this.manifest.links[message.index]) {
+			if (
+				Object.keys(message).some(key => !['type', 'documentId', 'index'].includes(key)) ||
+				typeof message.index !== 'number' ||
+				!Number.isInteger(message.index) ||
+				!this.manifest.links[message.index]
+			) {
 				return false;
 			}
 			const link = this.manifest.links[message.index];
@@ -306,9 +486,12 @@ export class ReleaseNotesTelemetry extends Disposable {
 
 	private validIndexes(value: unknown, entries: readonly { readonly index: number }[]): value is number[] {
 		const indexes = new Set(entries.map(entry => entry.index));
-		return Array.isArray(value) && value.length <= indexes.size
-			&& value.every(index => typeof index === 'number' && Number.isInteger(index) && indexes.has(index))
-			&& new Set(value).size === value.length;
+		return (
+			Array.isArray(value) &&
+			value.length <= indexes.size &&
+			value.every(index => typeof index === 'number' && Number.isInteger(index) && indexes.has(index)) &&
+			new Set(value).size === value.length
+		);
 	}
 
 	setting(uri: string, index: unknown): boolean {
@@ -324,7 +507,9 @@ export class ReleaseNotesTelemetry extends Disposable {
 		const state = this.callbacks.getTryout(index);
 		if (occurrence && state && state.kind !== 'hidden') {
 			this.interact(action === 'run' ? 'tryoutRun' : 'tryoutSetup', occurrence.linkIndex, {
-				tryoutId: state.id, availability: state.kind, ...(runId ? { runId } : {}),
+				tryoutId: state.id,
+				availability: state.kind,
+				...(runId ? { runId } : {})
 			});
 		}
 	}
@@ -348,8 +533,13 @@ export class ReleaseNotesTelemetry extends Disposable {
 			this.interactions++;
 		}
 		this.telemetryService.publicLog2<InteractionEvent, InteractionClassification>('releaseNotes.interaction', {
-			...this.metadata, action, contentIndex, sectionIndex, linkIndex: index,
-			...(link ? { targetKind: link.targetKind } : {}), ...extra,
+			...this.metadata,
+			action,
+			contentIndex,
+			sectionIndex,
+			linkIndex: index,
+			...(link ? { targetKind: link.targetKind } : {}),
+			...extra
 		});
 	}
 
@@ -392,7 +582,10 @@ export class ReleaseNotesTelemetry extends Disposable {
 				dwell.qualified = true;
 				if (region.headingLevel === 2 || region.headingLevel === 3) {
 					this.telemetryService.publicLog2<SectionEvent, SectionClassification>('releaseNotes.sectionShown', {
-						...this.metadata, sectionIndex: region.index, parentSectionIndex: region.parentIndex, headingLevel: region.headingLevel,
+						...this.metadata,
+						sectionIndex: region.index,
+						parentSectionIndex: region.parentIndex,
+						headingLevel: region.headingLevel
 					});
 				}
 				this.flushContent(region, dwell, 'qualified');
@@ -406,13 +599,18 @@ export class ReleaseNotesTelemetry extends Disposable {
 			}
 			const key = `${occurrence.index}:${state.kind}`;
 			const previous = this.tryoutDwell.get(occurrence.index);
-			const continuousMs = previous?.key === key ? activeDelta > 0 ? previous.continuousMs + activeDelta : elapsed === 0 ? previous.continuousMs : 0 : 0;
+			const continuousMs =
+				previous?.key === key ? (activeDelta > 0 ? previous.continuousMs + activeDelta : elapsed === 0 ? previous.continuousMs : 0) : 0;
 			this.tryoutDwell.set(occurrence.index, { key, continuousMs });
 			if (continuousMs >= 2000 && !this.shownTryouts.has(key)) {
 				this.shownTryouts.add(key);
 				this.telemetryService.publicLog2<TryoutEvent, TryoutClassification>('releaseNotes.tryoutShown', {
-					...this.metadata, sectionIndex: occurrence.contentIndex, linkIndex: occurrence.linkIndex,
-					tryoutId: state.id, availability: state.kind, hasSetup: state.hasSetup,
+					...this.metadata,
+					sectionIndex: occurrence.contentIndex,
+					linkIndex: occurrence.linkIndex,
+					tryoutId: state.id,
+					availability: state.kind,
+					hasSetup: state.hasSetup
 				});
 			}
 		}
@@ -433,7 +631,10 @@ export class ReleaseNotesTelemetry extends Disposable {
 			this.shown = true;
 			this.maxDepthBucket = Math.floor(this.sample.depth / 25) * 25;
 			this.telemetryService.publicLog2<ShownEvent, ShownClassification>('releaseNotes.shown', {
-				...this.metadata, source: this.source, initialDepthBucket: this.maxDepthBucket, isScrollable: this.sample.isScrollable,
+				...this.metadata,
+				source: this.source,
+				initialDepthBucket: this.maxDepthBucket,
+				isScrollable: this.sample.isScrollable
 			});
 		}
 	}
@@ -473,13 +674,24 @@ export class ReleaseNotesTelemetry extends Disposable {
 		if (!this.canLog() || !this.shown) {
 			return;
 		}
-		const sectionCount = this.manifest.regions.filter(region => region.headingLevel > 0 && region.headingLevel <= 3 && this.dwell.get(region.index)?.qualified).length;
-		const counters = { visibleMs: Math.round(this.visibleMs), activeReadingMs: Math.round(this.activeReadingMs), maxDepthBucket: this.maxDepthBucket, sectionCount, interactionCount: this.interactions };
+		const sectionCount = this.manifest.regions.filter(
+			region => region.headingLevel > 0 && region.headingLevel <= 3 && this.dwell.get(region.index)?.qualified
+		).length;
+		const counters = {
+			visibleMs: Math.round(this.visibleMs),
+			activeReadingMs: Math.round(this.activeReadingMs),
+			maxDepthBucket: this.maxDepthBucket,
+			sectionCount,
+			interactionCount: this.interactions
+		};
 		const snapshot = JSON.stringify(counters);
 		if (snapshot !== this.snapshot) {
 			this.snapshot = snapshot;
 			this.telemetryService.publicLog2<EngagementEvent, EngagementClassification>('releaseNotes.engagement', {
-				...this.metadata, checkpointSequence: ++this.sequence, reason, ...counters,
+				...this.metadata,
+				checkpointSequence: ++this.sequence,
+				reason,
+				...counters
 			});
 		}
 		for (const region of this.manifest.regions) {
@@ -494,13 +706,23 @@ export class ReleaseNotesTelemetry extends Disposable {
 		if (!this.canLog() || !this.shown || dwell.visibleMs === 0) {
 			return;
 		}
-		const counters = { visibleMs: Math.round(dwell.visibleMs), activeReadingMs: Math.round(dwell.activeReadingMs), visitCount: dwell.visitCount, qualifiedExposure: dwell.qualified };
+		const counters = {
+			visibleMs: Math.round(dwell.visibleMs),
+			activeReadingMs: Math.round(dwell.activeReadingMs),
+			visitCount: dwell.visitCount,
+			qualifiedExposure: dwell.qualified
+		};
 		const snapshot = JSON.stringify(counters);
 		if (snapshot !== dwell.snapshot) {
 			dwell.snapshot = snapshot;
 			this.telemetryService.publicLog2<ContentEvent, ContentClassification>('releaseNotes.contentEngagement', {
-				...this.metadata, checkpointSequence: ++this.sequence, reason, contentKind: region.kind,
-				contentIndex: region.index, parentContentIndex: region.parentIndex, ...counters,
+				...this.metadata,
+				checkpointSequence: ++this.sequence,
+				reason,
+				contentKind: region.kind,
+				contentIndex: region.index,
+				parentContentIndex: region.parentIndex,
+				...counters
 			});
 		}
 	}
@@ -529,7 +751,9 @@ export function indexReleaseNotesContent(container: HTMLElement): IReleaseNotesM
 	const regions: IReleaseNotesRegion[] = [];
 	const regionElements: HTMLElement[] = [];
 	const headings: { element: HTMLElement; index: number; level: number }[] = [];
-	for (const element of container.querySelectorAll<HTMLElement>('h2, h3, h4, .release-notes-highlights, .highlights-table, .release-notes-highlights li, .highlights-table td')) {
+	for (const element of container.querySelectorAll<HTMLElement>(
+		'h2, h3, h4, .release-notes-highlights, .highlights-table, .release-notes-highlights li, .highlights-table td'
+	)) {
 		if (regions.length === maximumRegions) {
 			break;
 		}
@@ -552,9 +776,15 @@ export function indexReleaseNotesContent(container: HTMLElement): IReleaseNotesM
 				break;
 			}
 		}
-		const parentIndex = containing >= 0 ? containing : headings[headings.length - 1]?.index ?? -1;
+		const parentIndex = containing >= 0 ? containing : (headings[headings.length - 1]?.index ?? -1);
 		const index = regions.length;
-		regions.push({ index, kind: highlights ? 'highlights' : highlight ? 'highlight' : headingLevel === 2 ? 'section' : 'note', parentIndex, headingLevel, endIndex: -1 });
+		regions.push({
+			index,
+			kind: highlights ? 'highlights' : highlight ? 'highlight' : headingLevel === 2 ? 'section' : 'note',
+			parentIndex,
+			headingLevel,
+			endIndex: -1
+		});
 		regionElements.push(element);
 		element.setAttribute('data-release-notes-content-index', String(index));
 		if (headingLevel) {
@@ -563,7 +793,9 @@ export function indexReleaseNotesContent(container: HTMLElement): IReleaseNotesM
 	}
 	const ranged = regions.map(region => ({
 		...region,
-		endIndex: region.headingLevel ? regions.find(next => next.index > region.index && next.headingLevel > 0 && next.headingLevel <= region.headingLevel)?.index ?? -1 : -1,
+		endIndex: region.headingLevel
+			? (regions.find(next => next.index > region.index && next.headingLevel > 0 && next.headingLevel <= region.headingLevel)?.index ?? -1)
+			: -1
 	}));
 	const links: IReleaseNotesManifest['links'][number][] = [];
 	const tryouts: IReleaseNotesManifest['tryouts'][number][] = [];
@@ -583,16 +815,29 @@ export function indexReleaseNotesContent(container: HTMLElement): IReleaseNotesM
 			const region = ranged[i];
 			const start = regionElements[i];
 			const end = region.endIndex >= 0 ? regionElements[region.endIndex] : undefined;
-			if (start.contains(element) || region.headingLevel && start.compareDocumentPosition(element) & 4 && (!end || element.compareDocumentPosition(end) & 4)) {
+			if (
+				start.contains(element) ||
+				(region.headingLevel && start.compareDocumentPosition(element) & 4 && (!end || element.compareDocumentPosition(end) & 4))
+			) {
 				contentIndex = i;
 			}
 		}
 		const index = links.length;
 		const occurrence = anchor?.closest<HTMLElement>('[data-release-notes-tryout-index]');
 		const fallback = element.matches('.release-notes-tryout-fallback') || element.querySelector('.release-notes-tryout-fallback');
-		const targetKind: TargetKind = element.closest('.release-highlights-video') ? 'highlightsVideo' : occurrence || fallback ? 'command'
-			: href.startsWith('#') ? 'anchor' : uri.scheme === Schemas.command ? 'command'
-				: uri.scheme === Schemas.http || uri.scheme === Schemas.https ? uri.authority === 'code.visualstudio.com' ? 'documentation' : 'external' : 'other';
+		const targetKind: TargetKind = element.closest('.release-highlights-video')
+			? 'highlightsVideo'
+			: occurrence || fallback
+				? 'command'
+				: href.startsWith('#')
+					? 'anchor'
+					: uri.scheme === Schemas.command
+						? 'command'
+						: uri.scheme === Schemas.http || uri.scheme === Schemas.https
+							? uri.authority === 'code.visualstudio.com'
+								? 'documentation'
+								: 'external'
+							: 'other';
 		links.push({ index, contentIndex, targetKind, ...(uri.scheme === Schemas.codeSetting ? { settingUri: (anchor as HTMLAnchorElement).href } : {}) });
 		element.setAttribute('data-release-notes-link-index', String(index));
 		if (occurrence) {
@@ -610,7 +855,7 @@ export function initializeReleaseNotesTelemetry(
 	regions: readonly IReleaseNotesRegion[],
 	vscode: { postMessage(message: object): void },
 	tryoutIndexes: readonly number[] = [],
-	hasHighlightsVideo = false,
+	hasHighlightsVideo = false
 ): () => void {
 	const controller = new targetWindow.AbortController();
 	const options = { signal: controller.signal };
@@ -639,7 +884,7 @@ export function initializeReleaseNotesTelemetry(
 			}
 			const rect = element.getBoundingClientRect();
 			const bottom = region.headingLevel
-				? elements.get(region.endIndex)?.getBoundingClientRect().top ?? targetDocument.documentElement.scrollHeight - targetWindow.scrollY
+				? (elements.get(region.endIndex)?.getBoundingClientRect().top ?? targetDocument.documentElement.scrollHeight - targetWindow.scrollY)
 				: rect.bottom;
 			if (intersecting(rect.top, bottom)) {
 				contents.push(region.index);
@@ -656,10 +901,20 @@ export function initializeReleaseNotesTelemetry(
 		const scrolling = targetDocument.scrollingElement;
 		const distance = scrolling ? scrolling.scrollHeight - scrolling.clientHeight : 0;
 		vscode.postMessage({
-			type: 'releaseNotesTelemetrySample', documentId, contents, tryouts,
-			depth: distance > 0 ? Math.max(0, Math.min(100, 100 * scrolling!.scrollTop / distance)) : 100,
+			type: 'releaseNotesTelemetrySample',
+			documentId,
+			contents,
+			tryouts,
+			depth: distance > 0 ? Math.max(0, Math.min(100, (100 * scrolling!.scrollTop) / distance)) : 100,
 			isScrollable: distance > 0,
-			...(video ? { highlightsVideoVisible: !video.hidden && video.getClientRects().length > 0 && intersecting(video.getBoundingClientRect().top, video.getBoundingClientRect().bottom) } : {}),
+			...(video
+				? {
+						highlightsVideoVisible:
+							!video.hidden &&
+							video.getClientRects().length > 0 &&
+							intersecting(video.getBoundingClientRect().top, video.getBoundingClientRect().bottom)
+					}
+				: {})
 		});
 	};
 	const schedule = () => {
@@ -674,13 +929,22 @@ export function initializeReleaseNotesTelemetry(
 	for (const type of ['keydown', 'pointerdown', 'pointermove', 'wheel', 'touchstart']) {
 		targetDocument.addEventListener(type, activity, { ...options, passive: true });
 	}
-	targetDocument.addEventListener('click', event => {
-		const link = event.target instanceof targetWindow.Element ? event.target.closest<HTMLAnchorElement>('a[href]') : null;
-		const occurrence = link?.closest<HTMLElement>('[data-release-notes-link-index]');
-		if (event.isTrusted && occurrence && !link?.closest('[data-release-notes-tryout-index]') && !link?.getAttribute('href')?.startsWith('code-setting:')) {
-			vscode.postMessage({ type: 'releaseNotesTelemetryLink', documentId, index: Number(occurrence.dataset.releaseNotesLinkIndex) });
-		}
-	}, options);
+	targetDocument.addEventListener(
+		'click',
+		event => {
+			const link = event.target instanceof targetWindow.Element ? event.target.closest<HTMLAnchorElement>('a[href]') : null;
+			const occurrence = link?.closest<HTMLElement>('[data-release-notes-link-index]');
+			if (
+				event.isTrusted &&
+				occurrence &&
+				!link?.closest('[data-release-notes-tryout-index]') &&
+				!link?.getAttribute('href')?.startsWith('code-setting:')
+			) {
+				vscode.postMessage({ type: 'releaseNotesTelemetryLink', documentId, index: Number(occurrence.dataset.releaseNotesLinkIndex) });
+			}
+		},
+		options
+	);
 	targetWindow.addEventListener('scroll', schedule, { ...options, passive: true });
 	targetWindow.addEventListener('resize', schedule, options);
 	targetWindow.addEventListener('pageshow', schedule, options);
@@ -691,25 +955,37 @@ export function initializeReleaseNotesTelemetry(
 				vscode.postMessage({ type: 'releaseNotesTelemetryVideo', documentId, action, ...(action === 'error' ? { errorCode: video.error?.code } : {}) });
 			}
 		};
-		video.addEventListener('playing', event => {
-			if (!video.paused && !video.ended && video.readyState >= 2) {
-				report('played', event);
-			}
-		}, options);
-		video.addEventListener('ended', event => {
-			if (video.ended) {
-				report('ended', event);
-			}
-		}, options);
+		video.addEventListener(
+			'playing',
+			event => {
+				if (!video.paused && !video.ended && video.readyState >= 2) {
+					report('played', event);
+				}
+			},
+			options
+		);
+		video.addEventListener(
+			'ended',
+			event => {
+				if (video.ended) {
+					report('ended', event);
+				}
+			},
+			options
+		);
 		video.addEventListener('error', event => report('error', event), options);
 	}
-	targetWindow.addEventListener('message', event => {
-		if (event.data?.type === 'releaseNotesTelemetryMeasure' && event.data.documentId === documentId) {
-			// The webview shell delivers host messages only after presenting and restoring the content.
-			presented = true;
-			schedule();
-		}
-	}, options);
+	targetWindow.addEventListener(
+		'message',
+		event => {
+			if (event.data?.type === 'releaseNotesTelemetryMeasure' && event.data.documentId === documentId) {
+				// The webview shell delivers host messages only after presenting and restoring the content.
+				presented = true;
+				schedule();
+			}
+		},
+		options
+	);
 	const observer = new targetWindow.ResizeObserver(schedule);
 	observer.observe(targetDocument.body);
 	const dispose = () => {

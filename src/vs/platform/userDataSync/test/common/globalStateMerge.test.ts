@@ -9,7 +9,6 @@ import { NullLogService } from '../../../log/common/log.js';
 import { merge } from '../../common/globalStateMerge.js';
 
 suite('GlobalStateMerge', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('merge when local and remote are same with one value and local is not synced yet', async () => {
@@ -318,5 +317,4 @@ suite('GlobalStateMerge', () => {
 		assert.deepStrictEqual(actual.local.removed, []);
 		assert.deepStrictEqual(actual.remote.all, { 'a': { version: 1, value: 'a' }, 'b': { version: 1, value: 'b' }, 'c': { version: 1, value: 'c' } });
 	});
-
 });

@@ -5,7 +5,14 @@
 
 import { onUnexpectedError } from '../common/errors.js';
 import { isUNC } from '../common/extpath.js';
-import { escapeDoubleQuotes, IMarkdownString, isPortableLinkTarget, parseHrefAndDimensions, removeMarkdownEscapes, resolveWithBaseUri } from '../common/htmlContent.js';
+import {
+	escapeDoubleQuotes,
+	IMarkdownString,
+	isPortableLinkTarget,
+	parseHrefAndDimensions,
+	removeMarkdownEscapes,
+	resolveWithBaseUri
+} from '../common/htmlContent.js';
 import { markdownEscapeEscapedIcons } from '../common/iconLabels.js';
 import { defaultGenerator } from '../common/idGenerator.js';
 import { KeyCode } from '../common/keyCodes.js';
@@ -125,7 +132,8 @@ const defaultMarkedRenderers = Object.freeze({
 		}
 
 		// Remove markdown escapes. Workaround for https://github.com/chjj/marked/issues/829
-		if (href === text) { // raw link case
+		if (href === text) {
+			// raw link case
 			text = removeMarkdownEscapes(text);
 		}
 
@@ -144,15 +152,11 @@ const defaultMarkedRenderers = Object.freeze({
 		const isCommandUri = href.startsWith(`${Schemas.command}:`);
 
 		// HTML Encode href
-		href = href.replace(/&/g, '&amp;')
-			.replace(/</g, '&lt;')
-			.replace(/>/g, '&gt;')
-			.replace(/"/g, '&quot;')
-			.replace(/'/g, '&#39;');
+		href = href.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 
 		const effectiveTitle = title || (isCommandUri ? '' : href);
 		return `<a href="${href}" title="${effectiveTitle}" draggable="false">${text}</a>`;
-	},
+	}
 });
 
 /**
@@ -251,7 +255,7 @@ export function renderMarkdown(markdown: IMarkdownString, options: MarkdownRende
 	// Rewrite theme icons
 	if (markdown.supportThemeIcons) {
 		const elements = renderLabelWithIcons(renderedMarkdown);
-		renderedMarkdown = elements.map(e => typeof e === 'string' ? e : e.outerHTML).join('');
+		renderedMarkdown = elements.map(e => (typeof e === 'string' ? e : e.outerHTML)).join('');
 	}
 
 	const renderedContent = document.createElement('div');
@@ -274,7 +278,7 @@ export function renderMarkdown(markdown: IMarkdownString, options: MarkdownRende
 	}
 
 	if (codeBlocks.length > 0) {
-		Promise.all(codeBlocks).then((tuples) => {
+		Promise.all(codeBlocks).then(tuples => {
 			if (isDisposed) {
 				return;
 			}
@@ -305,10 +309,12 @@ export function renderMarkdown(markdown: IMarkdownString, options: MarkdownRende
 	if (options.asyncRenderCallback) {
 		// eslint-disable-next-line eslint-js/no-restricted-syntax
 		for (const img of outElement.getElementsByTagName('img')) {
-			const listener = disposables.add(DOM.addDisposableListener(img, 'load', () => {
-				listener.dispose();
-				options.asyncRenderCallback!();
-			}));
+			const listener = disposables.add(
+				DOM.addDisposableListener(img, 'load', () => {
+					listener.dispose();
+					options.asyncRenderCallback!();
+				})
+			);
 		}
 	}
 
@@ -321,22 +327,25 @@ export function renderMarkdown(markdown: IMarkdownString, options: MarkdownRende
 			}
 			activateLink(markdown, options, mouseEvent);
 		};
-		disposables.add(DOM.addDisposableListener(outElement, 'mousedown', (e) => {
-			if (e.button === 1 && e.target instanceof Element && e.target.closest('a[data-href]')) {
-				e.preventDefault();
-			}
-		}));
+		disposables.add(
+			DOM.addDisposableListener(outElement, 'mousedown', e => {
+				if (e.button === 1 && e.target instanceof Element && e.target.closest('a[data-href]')) {
+					e.preventDefault();
+				}
+			})
+		);
 		disposables.add(DOM.addDisposableListener(outElement, 'click', clickCb));
 		disposables.add(DOM.addDisposableListener(outElement, 'auxclick', clickCb));
 
-		disposables.add(DOM.addDisposableListener(outElement, 'keydown', (e) => {
-			const keyboardEvent = new StandardKeyboardEvent(e);
-			if (!keyboardEvent.equals(KeyCode.Space) && !keyboardEvent.equals(KeyCode.Enter)) {
-				return;
-			}
-			activateLink(markdown, options, keyboardEvent);
-		}));
-
+		disposables.add(
+			DOM.addDisposableListener(outElement, 'keydown', e => {
+				const keyboardEvent = new StandardKeyboardEvent(e);
+				if (!keyboardEvent.equals(KeyCode.Space) && !keyboardEvent.equals(KeyCode.Enter)) {
+					return;
+				}
+				activateLink(markdown, options, keyboardEvent);
+			})
+		);
 	}
 
 	// Remove/disable inputs
@@ -388,10 +397,15 @@ function replaceChildrenPreservingCodeBlocks(target: HTMLElement, source: HTMLEl
 
 		let incoming: HTMLElement | null = placeholder;
 		const ancestors: [HTMLElement, HTMLElement][] = [];
-		while (existing && incoming && existing !== target && incoming !== source
-			&& existing.tagName === incoming.tagName
-			&& (!replacements.has(incoming) || replacements.get(incoming) === existing)
-			&& (!existingToNew.has(existing) || existingToNew.get(existing) === incoming)) {
+		while (
+			existing &&
+			incoming &&
+			existing !== target &&
+			incoming !== source &&
+			existing.tagName === incoming.tagName &&
+			(!replacements.has(incoming) || replacements.get(incoming) === existing) &&
+			(!existingToNew.has(existing) || existingToNew.get(existing) === incoming)
+		) {
 			ancestors.push([incoming, existing]);
 			existing = existing.parentElement;
 			incoming = incoming.parentElement;
@@ -458,10 +472,11 @@ function rewriteRenderedLinks(markdown: IMarkdownString, options: MarkdownRender
 		if (src) {
 			let href = src;
 			try {
-				if (markdown.baseUri) { // absolute or relative local path, or file: uri
+				if (markdown.baseUri) {
+					// absolute or relative local path, or file: uri
 					href = resolveWithBaseUri(URI.from(markdown.baseUri), href);
 				}
-			} catch (err) { }
+			} catch (err) {}
 
 			const uri = URI.revive(markdown.uris?.[href]) ?? URI.parse(href);
 			if (!matchesSomeScheme(uri, Schemas.http, Schemas.https, Schemas.data)) {
@@ -471,19 +486,22 @@ function rewriteRenderedLinks(markdown: IMarkdownString, options: MarkdownRender
 			const resolved = FileAccess.resolveBrowserUri(uri);
 			if (resolved) {
 				el.removeAttribute('src');
-				void resolved.then(ref => {
-					if (disposables.isDisposed) {
-						ref.dispose();
-						return;
+				void resolved.then(
+					ref => {
+						if (disposables.isDisposed) {
+							ref.dispose();
+							return;
+						}
+						disposables.add(ref);
+						el.setAttribute('src', ref.object.toString(true));
+					},
+					error => {
+						if (!disposables.isDisposed) {
+							el.dispatchEvent(new ErrorEvent('error', { error }));
+							options.asyncRenderCallback?.();
+						}
 					}
-					disposables.add(ref);
-					el.setAttribute('src', ref.object.toString(true));
-				}, error => {
-					if (!disposables.isDisposed) {
-						el.dispatchEvent(new ErrorEvent('error', { error }));
-						options.asyncRenderCallback?.();
-					}
-				});
+				);
 			} else {
 				el.setAttribute('src', massageHref(markdown, href, true));
 			}
@@ -494,10 +512,12 @@ function rewriteRenderedLinks(markdown: IMarkdownString, options: MarkdownRender
 	for (const el of root.querySelectorAll('a')) {
 		const href = el.getAttribute('href'); // Get the raw 'href' attribute value as text, not the resolved 'href'
 		el.setAttribute('href', ''); // Clear out href. We use the `data-href` for handling clicks instead
-		if (!href
-			|| /^data:|javascript:/i.test(href)
-			|| (/^command:/i.test(href) && !markdown.isTrusted)
-			|| /^command:(\/\/\/)?_workbench\.downloadResource/i.test(href)) {
+		if (
+			!href ||
+			/^data:|javascript:/i.test(href) ||
+			(/^command:/i.test(href) && !markdown.isTrusted) ||
+			/^command:(\/\/\/)?_workbench\.downloadResource/i.test(href)
+		) {
 			// drop the link
 			el.replaceWith(...el.childNodes);
 		} else {
@@ -518,14 +538,18 @@ function rewriteRenderedLinks(markdown: IMarkdownString, options: MarkdownRender
 	}
 }
 
-
-function createMarkdownRenderer(marked: marked.Marked, options: MarkdownRenderOptions, markdown: IMarkdownString): { renderer: marked.Renderer; codeBlocks: Promise<[string, HTMLElement]>[]; syncCodeBlocks: [string, HTMLElement][] } {
+function createMarkdownRenderer(
+	marked: marked.Marked,
+	options: MarkdownRenderOptions,
+	markdown: IMarkdownString
+): { renderer: marked.Renderer; codeBlocks: Promise<[string, HTMLElement]>[]; syncCodeBlocks: [string, HTMLElement][] } {
 	const renderer = new marked.Renderer(options.markedOptions);
 	renderer.image = token => renderImage(token, href => options.transformUri?.(href, 'image') ?? href);
-	renderer.link = token => defaultMarkedRenderers.link.call(renderer, {
-		...token,
-		href: options.transformUri?.(token.href, 'link') ?? token.href,
-	});
+	renderer.link = token =>
+		defaultMarkedRenderers.link.call(renderer, {
+			...token,
+			href: options.transformUri?.(token.href, 'link') ?? token.href
+		});
 	renderer.paragraph = defaultMarkedRenderers.paragraph;
 
 	if (markdown.supportAlertSyntax) {
@@ -671,7 +695,12 @@ function isLocalFileUri(uri: URI): boolean {
 	return uri.scheme === Schemas.file && !uri.authority && !isUNC(uri.fsPath);
 }
 
-function isMediaSourceAllowed(mdStrConfig: MdStrConfig, source: string, remoteImageIsAllowed: (uri: URI) => boolean, customSchemes: readonly string[]): boolean {
+function isMediaSourceAllowed(
+	mdStrConfig: MdStrConfig,
+	source: string,
+	remoteImageIsAllowed: (uri: URI) => boolean,
+	customSchemes: readonly string[]
+): boolean {
 	let uri: URI;
 	let mappedUri: URI | undefined;
 	try {
@@ -692,24 +721,24 @@ function isMediaSourceAllowed(mdStrConfig: MdStrConfig, source: string, remoteIm
 
 	const isAllowed = (uri: URI) => isLocalFileUri(uri) || uri.scheme === Schemas.data || remoteImageIsAllowed(uri);
 	// Remote extension host RPC maps local files to the same file on its remote authority.
-	const isRemoteFileMapping = isLocalFileUri(uri) && mappedUri?.scheme === Schemas.vscodeRemote
-		&& mappedUri.path === uri.path && mappedUri.query === uri.query && mappedUri.fragment === uri.fragment;
+	const isRemoteFileMapping =
+		isLocalFileUri(uri) &&
+		mappedUri?.scheme === Schemas.vscodeRemote &&
+		mappedUri.path === uri.path &&
+		mappedUri.query === uri.query &&
+		mappedUri.fragment === uri.fragment;
 	// Some media attributes are not rewritten, so both the source and its mapped destination must be safe.
 	return isAllowed(uri) && (!mappedUri || isRemoteFileMapping || isAllowed(mappedUri));
 }
 
-function sanitizeRenderedMarkdown(
-	renderedMarkdown: string,
-	originalMdStrConfig: MdStrConfig,
-	options: MarkdownSanitizerConfig = {},
-): TrustedHTML {
+function sanitizeRenderedMarkdown(renderedMarkdown: string, originalMdStrConfig: MdStrConfig, options: MarkdownSanitizerConfig = {}): TrustedHTML {
 	const sanitizerConfig = getDomSanitizerConfig(originalMdStrConfig, options);
 	return domSanitize.sanitizeHtml(renderedMarkdown, sanitizerConfig);
 }
 
 export const allowedMarkdownHtmlTags = Object.freeze([
 	...domSanitize.basicMarkupHtmlTags,
-	'input', // Allow inputs for rendering checkboxes. Other types of inputs are removed and the inputs are always disabled
+	'input' // Allow inputs for rendering checkboxes. Other types of inputs are removed and the inputs are always disabled
 ]);
 
 export const allowedMarkdownHtmlAttributes = Object.freeze<Array<string | domSanitize.SanitizeAttributeRule>>([
@@ -749,7 +778,9 @@ export const allowedMarkdownHtmlAttributes = Object.freeze<Array<string | domSan
 		shouldKeep: (element, data) => {
 			if (element.tagName === 'SPAN') {
 				if (data.attrName === 'style') {
-					return /^(color\:(#[0-9a-fA-F]+|var\(--vscode(-[a-zA-Z0-9]+)+\));)?(background-color\:(#[0-9a-fA-F]+|var\(--vscode(-[a-zA-Z0-9]+)+\));)?(display\:inline-block;)?(border-radius:[0-9]+px;)?$/.test(data.attrValue);
+					return /^(color\:(#[0-9a-fA-F]+|var\(--vscode(-[a-zA-Z0-9]+)+\));)?(background-color\:(#[0-9a-fA-F]+|var\(--vscode(-[a-zA-Z0-9]+)+\));)?(display\:inline-block;)?(border-radius:[0-9]+px;)?$/.test(
+						data.attrValue
+					);
 				}
 			}
 			return false;
@@ -769,8 +800,8 @@ export const allowedMarkdownHtmlAttributes = Object.freeze<Array<string | domSan
 				return data.attrValue === 'code';
 			}
 			return false;
-		},
-	},
+		}
+	}
 ]);
 
 function getDomSanitizerConfig(mdStrConfig: MdStrConfig, options: MarkdownSanitizerConfig): domSanitize.DomSanitizerConfig {
@@ -786,7 +817,7 @@ function getDomSanitizerConfig(mdStrConfig: MdStrConfig, options: MarkdownSaniti
 		Schemas.vscodeRemoteResource,
 		Schemas.vscodeNotebookCell,
 		// For links that are handled entirely by the action handler
-		Schemas.internal,
+		Schemas.internal
 	];
 
 	if (isTrusted) {
@@ -806,10 +837,10 @@ function getDomSanitizerConfig(mdStrConfig: MdStrConfig, options: MarkdownSaniti
 			override: options.allowedTags?.override ?? allowedMarkdownHtmlTags
 		},
 		allowedAttributes: {
-			override: options.allowedAttributes?.override ?? allowedMarkdownHtmlAttributes,
+			override: options.allowedAttributes?.override ?? allowedMarkdownHtmlAttributes
 		},
 		allowedLinkProtocols: {
-			override: allowedLinkSchemes,
+			override: allowedLinkSchemes
 		},
 		allowRelativeLinkPaths: !!mdStrConfig.baseUri,
 		allowedMediaProtocols: {
@@ -821,12 +852,14 @@ function getDomSanitizerConfig(mdStrConfig: MdStrConfig, options: MarkdownSaniti
 				Schemas.vscodeFileResource,
 				Schemas.vscodeRemote,
 				Schemas.vscodeRemoteResource,
-				...(options.allowedMediaSchemes?.augment ?? []),
+				...(options.allowedMediaSchemes?.augment ?? [])
 			]
 		},
 		allowRelativeMediaPaths: !!mdStrConfig.baseUri,
-		mediaSourceIsAllowed: remoteImageIsAllowed ? source => isMediaSourceAllowed(mdStrConfig, source, remoteImageIsAllowed, options.allowedMediaSchemes?.augment ?? []) : undefined,
-		replaceWithPlaintext: options.replaceWithPlaintext,
+		mediaSourceIsAllowed: remoteImageIsAllowed
+			? source => isMediaSourceAllowed(mdStrConfig, source, remoteImageIsAllowed, options.allowedMediaSchemes?.augment ?? [])
+			: undefined,
+		replaceWithPlaintext: options.replaceWithPlaintext
 	};
 }
 
@@ -835,30 +868,33 @@ function getDomSanitizerConfig(mdStrConfig: MdStrConfig, options: MarkdownSaniti
  *
  * For example `# Header` would be output as `Header`.
  */
-export function renderAsPlaintext(str: IMarkdownString | string, options?: {
-	/** Controls if the ``` of code blocks should be preserved in the output or not */
-	readonly includeCodeBlocksFences?: boolean;
-	/** Controls if we want to format empty links from "Link [](file)" to "Link file" */
-	readonly useLinkFormatter?: boolean;
-	/**
-	 * Controls whether markdown syntax is reduced to its text everywhere, rather than only where
-	 * the renderer already does so.
-	 *
-	 * By default a list item is emitted as its raw source, so inline syntax survives into the
-	 * output — a link keeps its target, as in `- Added [src/](/some/path)`, and `**bold**` keeps
-	 * its asterisks. Enable this for callers that need the text a reader actually sees. Off by
-	 * default because it changes long-standing output for every caller.
-	 */
-	readonly omitMarkdownSyntax?: boolean;
-	/**
-	 * Provides the text of a code block that is displayed as something other than its source.
-	 * `raw` is the block's Markdown source, including its fences. Return `undefined` to keep the code.
-	 *
-	 * Code blocks inside list items and block quotes are offered too. Such a container is emitted
-	 * as its source, as it is without this option, apart from the blocks in it that get a text.
-	 */
-	readonly codeBlockText?: (languageId: string, text: string, raw: string) => string | undefined;
-}) {
+export function renderAsPlaintext(
+	str: IMarkdownString | string,
+	options?: {
+		/** Controls if the ``` of code blocks should be preserved in the output or not */
+		readonly includeCodeBlocksFences?: boolean;
+		/** Controls if we want to format empty links from "Link [](file)" to "Link file" */
+		readonly useLinkFormatter?: boolean;
+		/**
+		 * Controls whether markdown syntax is reduced to its text everywhere, rather than only where
+		 * the renderer already does so.
+		 *
+		 * By default a list item is emitted as its raw source, so inline syntax survives into the
+		 * output — a link keeps its target, as in `- Added [src/](/some/path)`, and `**bold**` keeps
+		 * its asterisks. Enable this for callers that need the text a reader actually sees. Off by
+		 * default because it changes long-standing output for every caller.
+		 */
+		readonly omitMarkdownSyntax?: boolean;
+		/**
+		 * Provides the text of a code block that is displayed as something other than its source.
+		 * `raw` is the block's Markdown source, including its fences. Return `undefined` to keep the code.
+		 *
+		 * Code blocks inside list items and block quotes are offered too. Such a container is emitted
+		 * as its source, as it is without this option, apart from the blocks in it that get a text.
+		 */
+		readonly codeBlockText?: (languageId: string, text: string, raw: string) => string | undefined;
+	}
+) {
 	if (typeof str === 'string') {
 		return str;
 	}
@@ -907,9 +943,9 @@ const unescapeInfo = new Map<string, string>([
 	['&quot;', '"'],
 	['&nbsp;', ' '],
 	['&amp;', '&'],
-	['&#39;', '\''],
+	['&#39;', `'`],
 	['&lt;', '<'],
-	['&gt;', '>'],
+	['&gt;', '>']
 ]);
 
 function createPlainTextRenderer(): marked.Renderer {
@@ -938,7 +974,9 @@ function createPlainTextRenderer(): marked.Renderer {
 		return this.parser.parseInline(tokens) + '\n';
 	};
 	renderer.table = function ({ header, rows }: marked.Tokens.Table): string {
-		return header.map(cell => this.tablecell(cell)).join(' ') + '\n' + rows.map(cells => cells.map(cell => this.tablecell(cell)).join(' ')).join('\n') + '\n';
+		return (
+			header.map(cell => this.tablecell(cell)).join(' ') + '\n' + rows.map(cells => cells.map(cell => this.tablecell(cell)).join(' ')).join('\n') + '\n'
+		);
 	};
 	renderer.tablerow = ({ text }: marked.Tokens.TableRow): string => {
 		return text;
@@ -1000,19 +1038,21 @@ const linkFormatter = ({ text, href }: marked.Tokens.Link): string => {
  */
 function describedSource(tokens: marked.Token[], describe: (token: marked.Tokens.Code) => string | undefined): string | undefined {
 	let isDescribed = false;
-	const source = tokens.map(token => {
-		let described: string | undefined;
-		if (token.type === 'code') {
-			described = describe(token as marked.Tokens.Code);
-		} else if (token.type === 'blockquote') {
-			described = describedSource((token as marked.Tokens.Blockquote).tokens, describe);
-		} else if (token.type === 'list') {
-			const items = (token as marked.Tokens.List).items.map(item => ({ text: item.text, described: describedSource(item.tokens, describe) }));
-			described = items.some(item => item.described !== undefined) ? items.map(item => `${item.described ?? item.text}\n`).join('') : undefined;
-		}
-		isDescribed ||= described !== undefined;
-		return described ?? token.raw;
-	}).join('');
+	const source = tokens
+		.map(token => {
+			let described: string | undefined;
+			if (token.type === 'code') {
+				described = describe(token as marked.Tokens.Code);
+			} else if (token.type === 'blockquote') {
+				described = describedSource((token as marked.Tokens.Blockquote).tokens, describe);
+			} else if (token.type === 'list') {
+				const items = (token as marked.Tokens.List).items.map(item => ({ text: item.text, described: describedSource(item.tokens, describe) }));
+				described = items.some(item => item.described !== undefined) ? items.map(item => `${item.described ?? item.text}\n`).join('') : undefined;
+			}
+			isDescribed ||= described !== undefined;
+			return described ?? token.raw;
+		})
+		.join('');
 	return isDescribed ? source : undefined;
 }
 
@@ -1059,7 +1099,7 @@ function completeSingleLinePattern(token: marked.Tokens.Text | marked.Tokens.Par
 				hasLinkTextAndStartOfLinkTarget(lastLine) ||
 				// This token doesn't have the link text, eg if it contains other markdown constructs that are in other subtokens.
 				// But some preceding token does have an unbalanced [ at least
-				hasStartOfLinkTargetAndNoLinkText(lastLine) && token.tokens.slice(0, i).some(t => t.type === 'text' && t.raw.match(/\[[^\]]*$/))
+				(hasStartOfLinkTargetAndNoLinkText(lastLine) && token.tokens.slice(0, i).some(t => t.type === 'text' && t.raw.match(/\[[^\]]*$/)))
 			) {
 				const nextTwoSubTokens = token.tokens.slice(i + 1);
 
@@ -1068,33 +1108,22 @@ function completeSingleLinePattern(token: marked.Tokens.Text | marked.Tokens.Par
 				// Where "more text" is a title for the link or an argument to a vscode command link
 				if (
 					// If the link was parsed as a link, then look for a link token and a text token with a quote
-					nextTwoSubTokens[0]?.type === 'link' && nextTwoSubTokens[1]?.type === 'text' && nextTwoSubTokens[1].raw.match(/^ *"[^"]*$/) ||
+					(nextTwoSubTokens[0]?.type === 'link' && nextTwoSubTokens[1]?.type === 'text' && nextTwoSubTokens[1].raw.match(/^ *"[^"]*$/)) ||
 					// And if the link was not parsed as a link (eg command link), just look for a single quote in this token
 					lastLine.match(/^[^"]* +"[^"]*$/)
 				) {
-
 					return completeLinkTargetArg(token);
 				}
 				return completeLinkTarget(token);
-			}
-
-			else if (lastLine.includes('`')) {
+			} else if (lastLine.includes('`')) {
 				return completeCodespan(token);
-			}
-
-			else if (lastLine.includes('**')) {
+			} else if (lastLine.includes('**')) {
 				return completeDoublestar(token);
-			}
-
-			else if (lastLine.match(/\*\w/)) {
+			} else if (lastLine.match(/\*\w/)) {
 				return completeStar(token);
-			}
-
-			else if (lastLine.match(/(^|\s)__\w/)) {
+			} else if (lastLine.match(/(^|\s)__\w/)) {
 				return completeDoubleUnderscore(token);
-			}
-
-			else if (lastLine.match(/(^|\s)_\w/)) {
+			} else if (lastLine.match(/(^|\s)_\w/)) {
 				return completeUnderscore(token);
 			}
 
@@ -1188,11 +1217,12 @@ function completeListItemPattern(list: marked.Tokens.List): marked.Tokens.List |
 		//    -
 		const lastItem = list.items.at(-1);
 		const lastToken = lastItem?.tokens.at(-1);
-		return lastToken?.type === 'heading' || lastToken?.type === 'list' && listEndsInHeading(lastToken as marked.Tokens.List);
+		return lastToken?.type === 'heading' || (lastToken?.type === 'list' && listEndsInHeading(lastToken as marked.Tokens.List));
 	};
 
 	let newToken: marked.Token | undefined;
-	if (lastListSubToken?.type === 'text' && !Reflect.has(lastListItem, 'inRawBlock')) { // Why does Tag have a type of 'text'
+	if (lastListSubToken?.type === 'text' && !Reflect.has(lastListItem, 'inRawBlock')) {
+		// Why does Tag have a type of 'text'
 		newToken = completeSingleLinePattern(lastListSubToken as marked.Tokens.Text);
 	} else if (listEndsInHeading(list)) {
 		const newList = marked.lexer(list.raw.trim() + ' &nbsp;')[0] as marked.Tokens.List;
@@ -1203,7 +1233,8 @@ function completeListItemPattern(list: marked.Tokens.List): marked.Tokens.List |
 		return newList;
 	}
 
-	if (!newToken || newToken.type !== 'paragraph') { // 'text' item inside the list item turns into paragraph
+	if (!newToken || newToken.type !== 'paragraph') {
+		// 'text' item inside the list item turns into paragraph
 		// Nothing to fix, or not a pattern we were expecting
 		return;
 	}
@@ -1217,9 +1248,7 @@ function completeListItemPattern(list: marked.Tokens.List): marked.Tokens.List |
 		return;
 	}
 
-	const newListItemText = lastListItemLead +
-		mergeRawTokenText(lastListItem.tokens.slice(0, -1)) +
-		newToken.raw;
+	const newListItemText = lastListItemLead + mergeRawTokenText(lastListItem.tokens.slice(0, -1)) + newToken.raw;
 
 	const newList = marked.lexer(previousListItemsText + newListItemText)[0] as marked.Tokens.List;
 	if (newList.type !== 'list') {
@@ -1300,10 +1329,7 @@ function fillInIncompleteTokensOnce(tokens: marked.TokensList): marked.TokensLis
 	}
 
 	if (newTokens) {
-		const newTokensList = [
-			...tokens.slice(0, i),
-			...newTokens
-		];
+		const newTokensList = [...tokens.slice(0, i), ...newTokens];
 		(newTokensList as marked.TokensList).links = tokens.links;
 		return newTokensList as marked.TokensList;
 	}
@@ -1318,7 +1344,6 @@ function fillInIncompleteTokensOnce(tokens: marked.TokensList): marked.TokensLis
 
 	return null;
 }
-
 
 function completeCodespan(token: marked.Token): marked.Token {
 	return completeWithString(token, '`');

@@ -18,7 +18,15 @@ import { ExtensionIdentifier, ExtensionIdentifierMap, ExtensionIdentifierSet, IE
 import { createDecorator } from '../../../platform/instantiation/common/instantiation.js';
 import { ILogService } from '../../../platform/log/common/log.js';
 import { Progress } from '../../../platform/progress/common/progress.js';
-import { COPILOT_VENDOR_ID, IChatMessage, IChatResponsePart, ILanguageModelChatInfoOptions, ILanguageModelChatMetadata, ILanguageModelChatMetadataAndIdentifier, ILanguageModelChatRequestOptions } from '../../contrib/chat/common/languageModels.js';
+import {
+	COPILOT_VENDOR_ID,
+	IChatMessage,
+	IChatResponsePart,
+	ILanguageModelChatInfoOptions,
+	ILanguageModelChatMetadata,
+	ILanguageModelChatMetadataAndIdentifier,
+	ILanguageModelChatRequestOptions
+} from '../../contrib/chat/common/languageModels.js';
 import { INTERNAL_AUTH_PROVIDER_PREFIX } from '../../services/authentication/common/authentication.js';
 import { checkProposedApiEnabled, isProposedApiEnabled } from '../../services/extensions/common/extensions.js';
 import { SerializableObjectWithBuffers } from '../../services/extensions/common/proxyIdentifier.js';
@@ -29,7 +37,7 @@ import * as typeConvert from './extHostTypeConverters.js';
 import * as extHostTypes from './extHostTypes.js';
 import { ChatAgentLocation } from '../../contrib/chat/common/constants.js';
 
-export interface IExtHostLanguageModels extends ExtHostLanguageModels { }
+export interface IExtHostLanguageModels extends ExtHostLanguageModels {}
 
 export const IExtHostLanguageModels = createDecorator<IExtHostLanguageModels>('IExtHostLanguageModels');
 
@@ -43,25 +51,22 @@ type LMResponsePart = vscode.LanguageModelTextPart | vscode.LanguageModelToolCal
 const apiTypesFromApi = new Map<number, NonNullable<ILanguageModelChatMetadata['capabilities']>['apiType']>([
 	[extHostTypes.LanguageModelChatApiType.ChatCompletions, 'chatCompletions'],
 	[extHostTypes.LanguageModelChatApiType.Responses, 'responses'],
-	[extHostTypes.LanguageModelChatApiType.Messages, 'messages'],
+	[extHostTypes.LanguageModelChatApiType.Messages, 'messages']
 ]);
 
 const apiTypesToApi = {
 	chatCompletions: extHostTypes.LanguageModelChatApiType.ChatCompletions,
 	responses: extHostTypes.LanguageModelChatApiType.Responses,
-	messages: extHostTypes.LanguageModelChatApiType.Messages,
+	messages: extHostTypes.LanguageModelChatApiType.Messages
 };
 
-
 class LanguageModelResponse {
-
 	readonly apiObject: vscode.LanguageModelChatResponse;
 
 	private readonly _defaultStream = new AsyncIterableSource<LMResponsePart>();
 	private _isDone: boolean = false;
 
 	constructor() {
-
 		const that = this;
 
 		const [stream1, stream2] = AsyncIterableProducer.tee(that._defaultStream.asyncIterable);
@@ -72,14 +77,16 @@ class LanguageModelResponse {
 				return stream1;
 			},
 			get text() {
-				return stream2.map(part => {
-					if (part instanceof extHostTypes.LanguageModelTextPart) {
-						return part.value;
-					} else {
-						return undefined;
-					}
-				}).coalesce();
-			},
+				return stream2
+					.map(part => {
+						if (part instanceof extHostTypes.LanguageModelTextPart) {
+							return part.value;
+						} else {
+							return undefined;
+						}
+					})
+					.coalesce();
+			}
 		};
 	}
 
@@ -91,13 +98,11 @@ class LanguageModelResponse {
 		const lmResponseParts: LMResponsePart[] = [];
 
 		for (const part of Iterable.wrap(parts)) {
-
 			let out: LMResponsePart;
 			if (part.type === 'text') {
 				out = new extHostTypes.LanguageModelTextPart(part.value, part.audience);
 			} else if (part.type === 'thinking') {
 				out = new extHostTypes.LanguageModelThinkingPart(part.value, part.id, part.metadata);
-
 			} else if (part.type === 'data') {
 				out = new extHostTypes.LanguageModelDataPart(part.data.buffer, part.mimeType, part.audience);
 			} else {
@@ -121,7 +126,6 @@ class LanguageModelResponse {
 }
 
 export class ExtHostLanguageModels implements ExtHostLanguageModelsShape {
-
 	declare _serviceBrand: undefined;
 
 	private static _idPool = 1;
@@ -135,7 +139,10 @@ export class ExtHostLanguageModels implements ExtHostLanguageModelsShape {
 
 	private readonly _languageModelProviders = new Map<string, LanguageModelProviderData>();
 	// TODO @lramos15 - Remove the need for both info and metadata as it's a lot of redundancy. Should just need one
-	private readonly _localModels = new Map<string, { group: string | undefined; metadata: ILanguageModelChatMetadata; info: vscode.LanguageModelChatInformation }>();
+	private readonly _localModels = new Map<
+		string,
+		{ group: string | undefined; metadata: ILanguageModelChatMetadata; info: vscode.LanguageModelChatInformation }
+	>();
 	private readonly _modelAccessList = new ExtensionIdentifierMap<ExtensionIdentifierSet>();
 	private readonly _pendingRequest = new Map<number, { languageModelId: string; res: LanguageModelResponse }>();
 	private readonly _pendingCancelCTS = new DisposableMap<number, CancellationTokenSource>();
@@ -145,7 +152,7 @@ export class ExtHostLanguageModels implements ExtHostLanguageModelsShape {
 	constructor(
 		@IExtHostRpcService extHostRpc: IExtHostRpcService,
 		@ILogService private readonly _logService: ILogService,
-		@IExtHostAuthentication private readonly _extHostAuthentication: IExtHostAuthentication,
+		@IExtHostAuthentication private readonly _extHostAuthentication: IExtHostAuthentication
 	) {
 		this._proxy = extHostRpc.getProxy(MainContext.MainThreadLanguageModels);
 	}
@@ -159,7 +166,6 @@ export class ExtHostLanguageModels implements ExtHostLanguageModelsShape {
 	}
 
 	registerLanguageModelChatProvider(extension: IExtensionDescription, vendor: string, provider: vscode.LanguageModelChatProvider): IDisposable {
-
 		this._languageModelProviders.set(vendor, { extension: extension, provider });
 		this._proxy.$registerLanguageModelProvider(vendor);
 
@@ -191,12 +197,17 @@ export class ExtHostLanguageModels implements ExtHostLanguageModelsShape {
 		return firstSlash === -1 ? undefined : modelIdentifier.substring(0, firstSlash);
 	}
 
-	async $provideLanguageModelChatInfo(vendor: string, options: ILanguageModelChatInfoOptions, token: CancellationToken): Promise<ILanguageModelChatMetadataAndIdentifier[]> {
+	async $provideLanguageModelChatInfo(
+		vendor: string,
+		options: ILanguageModelChatInfoOptions,
+		token: CancellationToken
+	): Promise<ILanguageModelChatMetadataAndIdentifier[]> {
 		const data = this._languageModelProviders.get(vendor);
 		if (!data) {
 			return [];
 		}
-		const modelInformation: vscode.LanguageModelChatInformation[] = await data.provider.provideLanguageModelChatInformation({ silent: options.silent, configuration: options.configuration }, token) ?? [];
+		const modelInformation: vscode.LanguageModelChatInformation[] =
+			(await data.provider.provideLanguageModelChatInformation({ silent: options.silent, configuration: options.configuration }, token)) ?? [];
 		if (this._languageModelProviders.get(vendor) !== data) {
 			return [];
 		}
@@ -266,14 +277,16 @@ export class ExtHostLanguageModels implements ExtHostLanguageModelsShape {
 					warningText: m.warningText,
 					infoText: m.infoText,
 					promo: m.promo,
-					capabilities: m.capabilities ? {
-						vision: m.capabilities.imageInput,
-						editTools: m.capabilities.editTools,
-						apiType: m.capabilities.apiType === undefined ? undefined : apiTypesFromApi.get(m.capabilities.apiType),
-						adaptiveThinking: m.capabilities.adaptiveThinking,
-						toolCalling: !!m.capabilities.toolCalling,
-						agentMode: !!m.capabilities.toolCalling
-					} : undefined,
+					capabilities: m.capabilities
+						? {
+								vision: m.capabilities.imageInput,
+								editTools: m.capabilities.editTools,
+								apiType: m.capabilities.apiType === undefined ? undefined : apiTypesFromApi.get(m.capabilities.apiType),
+								adaptiveThinking: m.capabilities.adaptiveThinking,
+								toolCalling: !!m.capabilities.toolCalling,
+								agentMode: !!m.capabilities.toolCalling
+							}
+						: undefined
 				},
 				identifier: this.toModelIdentifier(vendor, options.group, m.id)
 			};
@@ -296,7 +309,14 @@ export class ExtHostLanguageModels implements ExtHostLanguageModelsShape {
 		return modelMetadataAndIdentifier;
 	}
 
-	async $startChatRequest(modelId: string, requestId: number, from: ExtensionIdentifier | undefined, messages: SerializableObjectWithBuffers<IChatMessage[]>, options: ILanguageModelChatRequestOptions, token: CancellationToken): Promise<void> {
+	async $startChatRequest(
+		modelId: string,
+		requestId: number,
+		from: ExtensionIdentifier | undefined,
+		messages: SerializableObjectWithBuffers<IChatMessage[]>,
+		options: ILanguageModelChatRequestOptions,
+		token: CancellationToken
+	): Promise<void> {
 		const knownModel = this._localModels.get(modelId);
 		if (!knownModel) {
 			throw new Error('Model not found');
@@ -334,7 +354,9 @@ export class ExtHostLanguageModels implements ExtHostLanguageModelsShape {
 			}
 		};
 
-		const progress = new Progress<vscode.LanguageModelTextPart | vscode.LanguageModelToolCallPart | vscode.LanguageModelDataPart | vscode.LanguageModelThinkingPart>(async fragment => {
+		const progress = new Progress<
+			vscode.LanguageModelTextPart | vscode.LanguageModelToolCallPart | vscode.LanguageModelDataPart | vscode.LanguageModelThinkingPart
+		>(async fragment => {
 			if (providerToken.isCancellationRequested) {
 				this._logService.warn(`[CHAT](${data.extension.identifier.value}) CANNOT send progress because the REQUEST IS CANCELLED`);
 				return;
@@ -366,11 +388,17 @@ export class ExtHostLanguageModels implements ExtHostLanguageModelsShape {
 				knownModel.info,
 				messages.value.map(typeConvert.LanguageModelChatMessage2.to),
 				// todo@connor4312: move `core` -> `undefined` after 1.111 Insiders is out
-				{ ...options, modelOptions: options.modelOptions ?? {}, modelConfiguration: options.configuration, requestInitiator: from ? ExtensionIdentifier.toKey(from) : 'core', toolMode: options.toolMode ?? extHostTypes.LanguageModelChatToolMode.Auto, includeEncryptedThinking: options.includeEncryptedThinking },
+				{
+					...options,
+					modelOptions: options.modelOptions ?? {},
+					modelConfiguration: options.configuration,
+					requestInitiator: from ? ExtensionIdentifier.toKey(from) : 'core',
+					toolMode: options.toolMode ?? extHostTypes.LanguageModelChatToolMode.Auto,
+					includeEncryptedThinking: options.includeEncryptedThinking
+				},
 				progress,
 				providerToken
 			);
-
 		} catch (err) {
 			// synchronously failed; rate limits are reported like rejections so `retryAfter` survives RPC
 			if (!(err instanceof extHostTypes.LanguageModelError && err.code === extHostTypes.LanguageModelError.RateLimited.name)) {
@@ -380,15 +408,18 @@ export class ExtHostLanguageModels implements ExtHostLanguageModelsShape {
 			value = Promise.reject(err);
 		}
 
-		Promise.resolve(value).then(() => {
-			sendNow();
-			this._pendingCancelCTS.deleteAndDispose(requestId);
-			this._proxy.$reportResponseDone(requestId, undefined);
-		}, err => {
-			sendNow();
-			this._pendingCancelCTS.deleteAndDispose(requestId);
-			this._proxy.$reportResponseDone(requestId, extHostTypes.serializeLanguageModelError(err));
-		});
+		Promise.resolve(value).then(
+			() => {
+				sendNow();
+				this._pendingCancelCTS.deleteAndDispose(requestId);
+				this._proxy.$reportResponseDone(requestId, undefined);
+			},
+			err => {
+				sendNow();
+				this._pendingCancelCTS.deleteAndDispose(requestId);
+				this._proxy.$reportResponseDone(requestId, extHostTypes.serializeLanguageModelError(err));
+			}
+		);
 	}
 
 	//#region --- token counting
@@ -408,7 +439,6 @@ export class ExtHostLanguageModels implements ExtHostLanguageModelsShape {
 		}
 		return Promise.resolve(data.provider.provideTokenCount(knownModel.info, value, token));
 	}
-
 
 	//#region --- making request
 
@@ -444,11 +474,15 @@ export class ExtHostLanguageModels implements ExtHostLanguageModelsShape {
 				this._logService.warn(`[LanguageModelProxy](${extension.identifier.value}) Could not extract vendor from model identifier '${modelId}'.`);
 				return undefined;
 			}
-			this._logService.trace(`[LanguageModelProxy](${extension.identifier.value}) Could not find model '${modelId}' in local cache. Trying to resolve model again.`);
+			this._logService.trace(
+				`[LanguageModelProxy](${extension.identifier.value}) Could not find model '${modelId}' in local cache. Trying to resolve model again.`
+			);
 			// Call proxy directly: routing through `selectLanguageModels` would recurse here for every identifier and blow up when the cache stays empty (provider in another ext host).
 			await this._proxy.$selectChatModels({ vendor, extension: extension.identifier });
 			if (!this._localModels.has(modelId)) {
-				this._logService.warn(`[LanguageModelProxy](${extension.identifier.value}) Could not find model '${modelId}' in local cache after re-resolving models.`);
+				this._logService.warn(
+					`[LanguageModelProxy](${extension.identifier.value}) Could not find model '${modelId}' in local cache after re-resolving models.`
+				);
 				return undefined;
 			}
 		}
@@ -464,7 +498,13 @@ export class ExtHostLanguageModels implements ExtHostLanguageModelsShape {
 		if (userSelectedModelId) {
 			const model = await this.getLanguageModelByIdentifier(extension, userSelectedModelId);
 			if (!model) {
-				throw extHostTypes.LanguageModelError.NotFound(localize('selectedModelUnavailable', "The selected model '{0}' is not available. Select a different model and try again.", userSelectedModelId));
+				throw extHostTypes.LanguageModelError.NotFound(
+					localize(
+						'selectedModelUnavailable',
+						"The selected model '{0}' is not available. Select a different model and try again.",
+						userSelectedModelId
+					)
+				);
 			}
 			return model;
 		}
@@ -509,7 +549,7 @@ export class ExtHostLanguageModels implements ExtHostLanguageModelsShape {
 				supportsToolCalling: !!model.metadata.capabilities?.toolCalling,
 				editToolsHint: model.metadata.capabilities?.editTools,
 				apiType: model.metadata.capabilities?.apiType === undefined ? undefined : apiTypesToApi[model.metadata.capabilities.apiType],
-				supportsAdaptiveThinking: model.metadata.capabilities?.adaptiveThinking,
+				supportsAdaptiveThinking: model.metadata.capabilities?.adaptiveThinking
 			},
 			maxInputTokens: model.metadata.maxInputTokens,
 			countTokens(text, token) {
@@ -531,7 +571,6 @@ export class ExtHostLanguageModels implements ExtHostLanguageModelsShape {
 	}
 
 	async selectLanguageModels(extension: IExtensionDescription, selector: vscode.LanguageModelChatSelector) {
-
 		// this triggers extension activation
 		const models = await this._proxy.$selectChatModels({ ...selector, extension: extension.identifier });
 
@@ -540,8 +579,13 @@ export class ExtHostLanguageModels implements ExtHostLanguageModelsShape {
 		return modelResults.filter((m): m is vscode.LanguageModelChat => !!m);
 	}
 
-	private async _sendChatRequest(extension: IExtensionDescription, languageModelId: string, messages: vscode.LanguageModelChatMessage2[], options: vscode.LanguageModelChatRequestOptions, token: CancellationToken) {
-
+	private async _sendChatRequest(
+		extension: IExtensionDescription,
+		languageModelId: string,
+		messages: vscode.LanguageModelChatMessage2[],
+		options: vscode.LanguageModelChatRequestOptions,
+		token: CancellationToken
+	) {
 		const internalMessages: IChatMessage[] = this._convertMessages(extension, messages);
 
 		const from = extension.identifier;
@@ -552,7 +596,12 @@ export class ExtHostLanguageModels implements ExtHostLanguageModelsShape {
 		}
 
 		if (this._isUsingAuth(from, metadata)) {
-			const success = await this._getAuthAccess(extension, { identifier: metadata.extension, displayName: metadata.auth.providerLabel }, options.justification, false);
+			const success = await this._getAuthAccess(
+				extension,
+				{ identifier: metadata.extension, displayName: metadata.auth.providerLabel },
+				options.justification,
+				false
+			);
 
 			if (!success || !this._modelAccessList.get(from)?.has(metadata.extension)) {
 				throw extHostTypes.LanguageModelError.NoPermissions(`Language model '${languageModelId}' cannot be used by '${from.value}'.`);
@@ -571,7 +620,6 @@ export class ExtHostLanguageModels implements ExtHostLanguageModelsShape {
 
 		try {
 			await this._proxy.$tryStartChatRequest(from, languageModelId, requestId, new SerializableObjectWithBuffers(internalMessages), options, cts.token);
-
 		} catch (error) {
 			// error'ing here means that the request could NOT be started/made, e.g. wrong model, no access, etc, but
 			// later the response can fail as well. Those failures are communicated via the stream-object
@@ -586,7 +634,7 @@ export class ExtHostLanguageModels implements ExtHostLanguageModelsShape {
 	private _convertMessages(extension: IExtensionDescription, messages: vscode.LanguageModelChatMessage2[]) {
 		const internalMessages: IChatMessage[] = [];
 		for (const message of messages) {
-			if (message.role as number === extHostTypes.LanguageModelChatMessageRole.System) {
+			if ((message.role as number) === extHostTypes.LanguageModelChatMessageRole.System) {
 				checkProposedApiEnabled(extension, 'languageModelSystem');
 			}
 			internalMessages.push(typeConvert.LanguageModelChatMessage2.from(message));
@@ -622,7 +670,12 @@ export class ExtHostLanguageModels implements ExtHostLanguageModelsShape {
 	}
 
 	// BIG HACK: Using AuthenticationProviders to check access to Language Models
-	private async _getAuthAccess(from: IExtensionDescription, to: { identifier: ExtensionIdentifier; displayName: string }, justification: string | undefined, silent: boolean | undefined): Promise<boolean> {
+	private async _getAuthAccess(
+		from: IExtensionDescription,
+		to: { identifier: ExtensionIdentifier; displayName: string },
+		justification: string | undefined,
+		silent: boolean | undefined
+	): Promise<boolean> {
 		// This needs to be done in both MainThread & ExtHost ChatProvider
 		const providerId = INTERNAL_AUTH_PROVIDER_PREFIX + to.identifier.value;
 		const session = await this._extHostAuthentication.getSession(from, providerId, [], { silent: true });
@@ -637,28 +690,29 @@ export class ExtHostLanguageModels implements ExtHostLanguageModelsShape {
 		}
 
 		try {
-			const detail = justification
-				? localize('chatAccessWithJustification', "Justification: {1}", to.displayName, justification)
-				: undefined;
+			const detail = justification ? localize('chatAccessWithJustification', 'Justification: {1}', to.displayName, justification) : undefined;
 			await this._extHostAuthentication.getSession(from, providerId, [], { forceNewSession: { detail } });
 			this.$updateModelAccesslist([{ from: from.identifier, to: to.identifier, enabled: true }]);
 			return true;
-
 		} catch (err) {
 			// ignore
 			return false;
 		}
 	}
 
-	private _isUsingAuth(from: ExtensionIdentifier, toMetadata: ILanguageModelChatMetadata): toMetadata is ILanguageModelChatMetadata & { auth: NonNullable<ILanguageModelChatMetadata['auth']> } {
+	private _isUsingAuth(
+		from: ExtensionIdentifier,
+		toMetadata: ILanguageModelChatMetadata
+	): toMetadata is ILanguageModelChatMetadata & { auth: NonNullable<ILanguageModelChatMetadata['auth']> } {
 		// If the 'to' extension uses an auth check
-		return !!toMetadata.auth
+		return (
+			!!toMetadata.auth &&
 			// And we're asking from a different extension
-			&& !ExtensionIdentifier.equals(toMetadata.extension, from);
+			!ExtensionIdentifier.equals(toMetadata.extension, from)
+		);
 	}
 
 	private async _fakeAuthPopulate(metadata: ILanguageModelChatMetadata): Promise<void> {
-
 		if (!metadata.auth) {
 			return;
 		}
@@ -674,7 +728,6 @@ export class ExtHostLanguageModels implements ExtHostLanguageModelsShape {
 	}
 
 	private async _computeTokenLength(modelId: string, value: string | vscode.LanguageModelChatMessage2, token: vscode.CancellationToken): Promise<number> {
-
 		const data = this._localModels.get(modelId);
 		if (!data) {
 			throw extHostTypes.LanguageModelError.NotFound(`Language model '${modelId}' is unknown.`);
@@ -705,7 +758,6 @@ export class ExtHostLanguageModels implements ExtHostLanguageModelsShape {
 	private readonly _languageAccessInformationExtensions = new Set<Readonly<IExtensionDescription>>();
 
 	createLanguageModelAccessInformation(from: Readonly<IExtensionDescription>): vscode.LanguageModelAccessInformation {
-
 		this._languageAccessInformationExtensions.add(from);
 
 		// const that = this;

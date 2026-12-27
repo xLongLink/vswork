@@ -30,7 +30,7 @@ export class ChatToolOutputContentSubPart extends Disposable {
 		private readonly parts: ChatCollapsibleIOPart[],
 		@IInstantiationService private readonly _instantiationService: IInstantiationService,
 		@IContextKeyService private readonly contextKeyService: IContextKeyService,
-		@IMarkdownRendererService private readonly _markdownRendererService: IMarkdownRendererService,
+		@IMarkdownRendererService private readonly _markdownRendererService: IMarkdownRendererService
 	) {
 		super();
 		this.domNode = this.createOutputContents();
@@ -103,7 +103,7 @@ export class ChatToolOutputContentSubPart extends Disposable {
 			element: this.context.element,
 			parentContextKeyService: this.contextKeyService,
 			renderOptions: firstPart.options,
-			chatSessionResource: this.context.element.sessionResource,
+			chatSessionResource: this.context.element.sessionResource
 		};
 		const key = CodeBlockPart.poolKey(this.context.element.id, firstPart.codeBlockIndex);
 		const editorReference = this._register(this.context.editorPool.get(key));
@@ -119,7 +119,7 @@ export class ChatToolOutputContentSubPart extends Disposable {
 			uri: editorReference.object.uri,
 			codemapperUri: undefined,
 			chatSessionResource: this.context.element.sessionResource,
-			focus: () => { }
+			focus: () => {}
 		});
 	}
 

@@ -33,7 +33,13 @@ import { IProductService } from '../../../../../platform/product/common/productS
 import { SESSIONS_WORKSPACES_ENABLED_SETTING } from '../../../../../workbench/contrib/sessions/common/sessionConfig.js';
 import { WorkspacePicker } from '../../../../../workbench/contrib/sessions/browser/chat/sessionWorkspacePicker.js';
 import { ISessionWorkspace, SESSION_WORKSPACE_GROUP_LOCAL } from '../../../../../workbench/services/sessions/common/session.js';
-import { ComponentFixtureContext, createEditorServices, defineComponentFixture, defineThemedFixtureGroup, registerWorkbenchServices } from '../../../../../workbench/test/browser/componentFixtures/fixtureUtils.js';
+import {
+	ComponentFixtureContext,
+	createEditorServices,
+	defineComponentFixture,
+	defineThemedFixtureGroup,
+	registerWorkbenchServices
+} from '../../../../../workbench/test/browser/componentFixtures/fixtureUtils.js';
 import '../../../../../workbench/contrib/sessions/browser/chat/media/chatWidget.css';
 import '../../../../../workbench/contrib/sessions/browser/chat/media/chatInput.css';
 import '../../../../browser/media/style.css';
@@ -45,7 +51,7 @@ const WEBSITE = URI.file('/Users/me/code/website');
 
 const SESSION_WORKSPACES: readonly IRecentSessionWorkspace[] = [
 	{ uri: URI.file('/Users/me/workspaces/product.code-workspace'), name: 'Product', folders: [VSCODE, DOCS, COPILOT], owned: true, icon: 'rocket' },
-	{ uri: URI.file('/Users/me/workspaces/archive.code-workspace'), name: 'Archive', folders: [WEBSITE], owned: true, missing: true },
+	{ uri: URI.file('/Users/me/workspaces/archive.code-workspace'), name: 'Archive', folders: [WEBSITE], owned: true, missing: true }
 ];
 
 /** A workspace on a remote, which an editor window on this computer can't open. */
@@ -53,7 +59,7 @@ const REMOTE_WORKSPACE: IRecentSessionWorkspace = {
 	uri: URI.from({ scheme: 'vscode-remote', authority: 'ssh-remote+devbox', path: '/home/me/workspaces/server.code-workspace' }),
 	name: 'Server',
 	folders: [URI.from({ scheme: 'vscode-remote', authority: 'ssh-remote+devbox', path: '/home/me/code/server' })],
-	owned: false,
+	owned: false
 };
 
 class FixtureWorkspacePicker extends WorkspacePicker {
@@ -72,11 +78,17 @@ function createFolderWorkspace(folder: URI): ISessionWorkspace {
 		group: SESSION_WORKSPACE_GROUP_LOCAL,
 		requiresWorkspaceTrust: false,
 		isVirtualWorkspace: false,
-		folders: [{ root: folder, workingDirectory: folder, name, description: undefined, gitRepository: undefined }],
+		folders: [{ root: folder, workingDirectory: folder, name, description: undefined, gitRepository: undefined }]
 	};
 }
 
-async function renderPicker(context: ComponentFixtureContext, pick: boolean, open: boolean, focus?: 'workspaceRow' | 'missingRow' | 'missingRowAction', workspaces: readonly IRecentSessionWorkspace[] = SESSION_WORKSPACES): Promise<void> {
+async function renderPicker(
+	context: ComponentFixtureContext,
+	pick: boolean,
+	open: boolean,
+	focus?: 'workspaceRow' | 'missingRow' | 'missingRowAction',
+	workspaces: readonly IRecentSessionWorkspace[] = SESSION_WORKSPACES
+): Promise<void> {
 	const { container, disposableStore, theme } = context;
 	container.classList.add('monaco-workbench', 'agent-sessions-workbench');
 	container.style.position = 'relative';
@@ -85,52 +97,99 @@ async function renderPicker(context: ComponentFixtureContext, pick: boolean, ope
 	container.style.padding = 'var(--vscode-spacing-size80)';
 	container.style.backgroundColor = 'var(--vscode-editor-background)';
 
-	const provider = new class extends mock<ISessionsProvider>() {
+	const provider = new (class extends mock<ISessionsProvider>() {
 		override readonly id = 'local-agent-host';
 		override readonly label = 'Local';
 		override readonly sessionTypes = [];
 		override readonly onDidChangeSessionTypes = Event.None;
 		override readonly browseActions = [];
 		override readonly supportsLocalWorkspaces = true;
-		override resolveWorkspace(folder: URI) { return createFolderWorkspace(folder); }
-	}();
+		override resolveWorkspace(folder: URI) {
+			return createFolderWorkspace(folder);
+		}
+	})();
 	const instantiationService = createEditorServices(disposableStore, { colorTheme: theme, additionalServices: registerWorkbenchServices });
 	instantiationService.set(IConfigurationService, new TestConfigurationService({ [SESSIONS_WORKSPACES_ENABLED_SETTING]: true }));
-	instantiationService.set(IProductService, new class extends mock<IProductService>() { override readonly quality = 'insider'; }());
-	instantiationService.set(ISessionsProvidersService, new class extends mock<ISessionsProvidersService>() {
-		override readonly onDidChangeProviders = Event.None;
-		override getProviders() { return [provider]; }
-		override getProvider<T extends ISessionsProvider>(id: string): T | undefined { return (id === provider.id ? provider : undefined) as T | undefined; }
-	}());
-	instantiationService.set(ISessionsRecentWorkspacesService, new class extends mock<ISessionsRecentWorkspacesService>() {
-		override readonly onDidChangeRecentWorkspaces = Event.None;
-		override readonly historyLoadState = constObservable('loaded' as const);
-		// Used before the workspaces
-		override getRecentWorkspaces(): IRecentWorkspace[] { return [WEBSITE, DOCS].map((folder, index) => ({ workspace: createFolderWorkspace(folder), providerId: provider.id, checked: false, source: 'agents' as const, lastUsed: 2 - index })); }
-		override getWorkspaceCatalog(): IRecentWorkspace[] { return this.getRecentWorkspaces(); }
-		override addRecentWorkspace(): void { }
-		override watchWorkspaceFile(): IDisposable { return Disposable.None; }
-		override removeRecentWorkspace(): void { }
-		override clearCheckedWorkspace(): void { }
-		override isNoWorkspaceChecked(): boolean { return false; }
-		override checkNoWorkspace(): void { }
-	}());
-	instantiationService.set(ISessionWorkspacesService, new TestSessionWorkspacesService(workspaces, true, {
-		recencies: new ResourceMap<IWorkspaceRecency>(workspaces.map((workspace, index): [URI, IWorkspaceRecency] => [workspace.uri, { lastUsed: 10 - index }])),
-	}));
+	instantiationService.set(
+		IProductService,
+		new (class extends mock<IProductService>() {
+			override readonly quality = 'insider';
+		})()
+	);
+	instantiationService.set(
+		ISessionsProvidersService,
+		new (class extends mock<ISessionsProvidersService>() {
+			override readonly onDidChangeProviders = Event.None;
+			override getProviders() {
+				return [provider];
+			}
+			override getProvider<T extends ISessionsProvider>(id: string): T | undefined {
+				return (id === provider.id ? provider : undefined) as T | undefined;
+			}
+		})()
+	);
+	instantiationService.set(
+		ISessionsRecentWorkspacesService,
+		new (class extends mock<ISessionsRecentWorkspacesService>() {
+			override readonly onDidChangeRecentWorkspaces = Event.None;
+			override readonly historyLoadState = constObservable('loaded' as const);
+			// Used before the workspaces
+			override getRecentWorkspaces(): IRecentWorkspace[] {
+				return [WEBSITE, DOCS].map((folder, index) => ({
+					workspace: createFolderWorkspace(folder),
+					providerId: provider.id,
+					checked: false,
+					source: 'agents' as const,
+					lastUsed: 2 - index
+				}));
+			}
+			override getWorkspaceCatalog(): IRecentWorkspace[] {
+				return this.getRecentWorkspaces();
+			}
+			override addRecentWorkspace(): void {}
+			override watchWorkspaceFile(): IDisposable {
+				return Disposable.None;
+			}
+			override removeRecentWorkspace(): void {}
+			override clearCheckedWorkspace(): void {}
+			override isNoWorkspaceChecked(): boolean {
+				return false;
+			}
+			override checkNoWorkspace(): void {}
+		})()
+	);
+	instantiationService.set(
+		ISessionWorkspacesService,
+		new TestSessionWorkspacesService(workspaces, true, {
+			recencies: new ResourceMap<IWorkspaceRecency>(
+				workspaces.map((workspace, index): [URI, IWorkspaceRecency] => [workspace.uri, { lastUsed: 10 - index }])
+			)
+		})
+	);
 	instantiationService.stub(IUriIdentityService, { extUri });
 	instantiationService.stub(IFileDialogService, {});
-	instantiationService.stub(IFileService, { onDidFilesChange: Event.None, onDidChangeFileSystemProviderRegistrations: Event.None, hasProvider: () => true, exists: async () => true, stat: async () => upcastPartial<IFileStatWithPartialMetadata>({ isDirectory: true }) });
+	instantiationService.stub(IFileService, {
+		onDidFilesChange: Event.None,
+		onDidChangeFileSystemProviderRegistrations: Event.None,
+		hasProvider: () => true,
+		exists: async () => true,
+		stat: async () => upcastPartial<IFileStatWithPartialMetadata>({ isDirectory: true })
+	});
 	instantiationService.stub(IDialogService, {});
 	instantiationService.stub(IProgressService, {});
 	instantiationService.stub(IWorkspacesService, { getRecentlyOpened: async () => ({ workspaces: [], files: [] }), onDidChangeRecentlyOpened: Event.None });
 	instantiationService.stub(IAgentHostFilterService, { isDiscovering: false, rediscover: async () => true });
-	instantiationService.set(ILayoutService, new class extends mock<ILayoutService>() {
-		override readonly mainContainer = container;
-		override readonly activeContainer = container;
-		override readonly onDidLayoutContainer = Event.None;
-		override getContainer() { return container; }
-	}());
+	instantiationService.set(
+		ILayoutService,
+		new (class extends mock<ILayoutService>() {
+			override readonly mainContainer = container;
+			override readonly activeContainer = container;
+			override readonly onDidLayoutContainer = Event.None;
+			override getContainer() {
+				return container;
+			}
+		})()
+	);
 	instantiationService.set(IContextViewService, disposableStore.add(instantiationService.createInstance(ContextViewService)));
 	const actionWidgetService = disposableStore.add(instantiationService.createInstance(ActionWidgetService));
 	instantiationService.set(IActionWidgetService, actionWidgetService);
@@ -139,14 +198,16 @@ async function renderPicker(context: ComponentFixtureContext, pick: boolean, ope
 	const host = dom.append(container, dom.$('.new-chat-widget-container.default-new-session.revealed'));
 	host.style.width = 'max-content';
 	host.style.height = 'auto';
-	picker.renderCategoryTriggers(dom.append(host, dom.$('.sessions-chat-toolbar')), [{
-		label: 'Workspace',
-		ariaLabel: 'Choose a workspace for the new session',
-		icon: Codicon.folder,
-		reflectsWorkspace: true,
-		attachesContext: false,
-	}]);
-	if (pick && !await picker.pickSessionWorkspace()) {
+	picker.renderCategoryTriggers(dom.append(host, dom.$('.sessions-chat-toolbar')), [
+		{
+			label: 'Workspace',
+			ariaLabel: 'Choose a workspace for the new session',
+			icon: Codicon.folder,
+			reflectsWorkspace: true,
+			attachesContext: false
+		}
+	]);
+	if (pick && !(await picker.pickSessionWorkspace())) {
 		throw new Error('The picker refused the Product workspace');
 	}
 	if (open) {
@@ -175,45 +236,60 @@ async function renderPicker(context: ComponentFixtureContext, pick: boolean, ope
 	}
 }
 
-export default defineThemedFixtureGroup({ path: 'sessions/chat/' }, {
-	WorkspacesGroup: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		expectedVisualDescriptions: ['The open workspace picker lists the workspaces with the recent folders, most recently used first, without a header. The Product (Workspace) row shows a rocket icon with its folder names vscode, vscode-docs and copilot, and the Archive (Workspace) row shows a warning icon with Workspace file missing, followed by the recent folders website and vscode-docs.'],
-		render: context => renderPicker(context, false, true),
-	}),
-	WorkspaceChip: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		expectedVisualDescriptions: ['After picking the Product workspace, the workspace pill shows a rocket icon and the name Product.'],
-		render: context => renderPicker(context, true, false),
-	}),
-	WorkspaceFocused: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		expectedVisualDescriptions: ['With the keyboard, the Product (Workspace) row is focused, showing its Open in Editor Window (window icon), Edit Workspace (gear) and Remove Workspace buttons.'],
-		virtualTime: { enabled: false },
-		render: context => renderPicker(context, false, true, 'workspaceRow'),
-	}),
-	MissingWorkspaceFocused: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		expectedVisualDescriptions: ['With the keyboard, the Archive (Workspace) row with a warning icon and Workspace file missing is focused, showing its edit and remove buttons.'],
-		virtualTime: { enabled: false },
-		render: context => renderPicker(context, false, true, 'missingRow'),
-	}),
-	MissingWorkspaceActionFocused: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		expectedVisualDescriptions: ['After Tab from the focused Archive row, its Edit Workspace button has keyboard focus (the fixture fails otherwise); the gear and remove buttons stay shown.'],
-		virtualTime: { enabled: false },
-		render: context => renderPicker(context, false, true, 'missingRowAction'),
-	}),
-	RemoteWorkspaceFocused: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		expectedVisualDescriptions: ['With the keyboard, the Server (Workspace) row, a workspace on a remote, is focused, showing only its Edit Workspace (gear) and Remove Workspace buttons, without Open in Editor Window.'],
-		virtualTime: { enabled: false },
-		// The last workspace row is the remote one
-		render: context => renderPicker(context, false, true, 'missingRow', [SESSION_WORKSPACES[0], REMOTE_WORKSPACE]),
-	}),
-	WorkspacePicked: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		expectedVisualDescriptions: ['The picker reopened after picking the Product workspace shows the Product (Workspace) row checked and the pill showing Product.'],
-		render: context => renderPicker(context, true, true),
-	}),
-});
+export default defineThemedFixtureGroup(
+	{ path: 'sessions/chat/' },
+	{
+		WorkspacesGroup: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			expectedVisualDescriptions: [
+				'The open workspace picker lists the workspaces with the recent folders, most recently used first, without a header. The Product (Workspace) row shows a rocket icon with its folder names vscode, vscode-docs and copilot, and the Archive (Workspace) row shows a warning icon with Workspace file missing, followed by the recent folders website and vscode-docs.'
+			],
+			render: context => renderPicker(context, false, true)
+		}),
+		WorkspaceChip: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			expectedVisualDescriptions: ['After picking the Product workspace, the workspace pill shows a rocket icon and the name Product.'],
+			render: context => renderPicker(context, true, false)
+		}),
+		WorkspaceFocused: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			expectedVisualDescriptions: [
+				'With the keyboard, the Product (Workspace) row is focused, showing its Open in Editor Window (window icon), Edit Workspace (gear) and Remove Workspace buttons.'
+			],
+			virtualTime: { enabled: false },
+			render: context => renderPicker(context, false, true, 'workspaceRow')
+		}),
+		MissingWorkspaceFocused: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			expectedVisualDescriptions: [
+				'With the keyboard, the Archive (Workspace) row with a warning icon and Workspace file missing is focused, showing its edit and remove buttons.'
+			],
+			virtualTime: { enabled: false },
+			render: context => renderPicker(context, false, true, 'missingRow')
+		}),
+		MissingWorkspaceActionFocused: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			expectedVisualDescriptions: [
+				'After Tab from the focused Archive row, its Edit Workspace button has keyboard focus (the fixture fails otherwise); the gear and remove buttons stay shown.'
+			],
+			virtualTime: { enabled: false },
+			render: context => renderPicker(context, false, true, 'missingRowAction')
+		}),
+		RemoteWorkspaceFocused: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			expectedVisualDescriptions: [
+				'With the keyboard, the Server (Workspace) row, a workspace on a remote, is focused, showing only its Edit Workspace (gear) and Remove Workspace buttons, without Open in Editor Window.'
+			],
+			virtualTime: { enabled: false },
+			// The last workspace row is the remote one
+			render: context => renderPicker(context, false, true, 'missingRow', [SESSION_WORKSPACES[0], REMOTE_WORKSPACE])
+		}),
+		WorkspacePicked: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			expectedVisualDescriptions: [
+				'The picker reopened after picking the Product workspace shows the Product (Workspace) row checked and the pill showing Product.'
+			],
+			render: context => renderPicker(context, true, true)
+		})
+	}
+);

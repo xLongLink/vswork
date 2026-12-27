@@ -73,13 +73,16 @@ suite('ChatQuestionCarouselData', () => {
 
 		const json = carousel.toJSON();
 
-		assert.deepStrictEqual({
-			answeredExternally: json.answeredExternally,
-			autoReply: json.autoReply,
-		}, {
-			answeredExternally: true,
-			autoReply: true,
-		});
+		assert.deepStrictEqual(
+			{
+				answeredExternally: json.answeredExternally,
+				autoReply: json.autoReply
+			},
+			{
+				answeredExternally: true,
+				autoReply: true
+			}
+		);
 	});
 
 	test('multiple carousels can have independent completion promises', async () => {

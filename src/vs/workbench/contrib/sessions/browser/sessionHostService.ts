@@ -11,7 +11,14 @@ import { URI } from '../../../../base/common/uri.js';
 import { GroupIdentifier } from '../../../common/editor.js';
 import { IEditorGroup, IEditorGroupsService } from '../../../services/editor/common/editorGroupsService.js';
 import { IHostService } from '../../../services/host/browser/host.js';
-import { getMainWindowHost, IFocusedSessionHostService, ISessionHost, ISessionHostService, hostShows, SessionHostKind } from '../../../services/sessions/browser/sessionHost.js';
+import {
+	getMainWindowHost,
+	IFocusedSessionHostService,
+	ISessionHost,
+	ISessionHostService,
+	hostShows,
+	SessionHostKind
+} from '../../../services/sessions/browser/sessionHost.js';
 import { ISessionsNavigationService } from './sessionsNavigationService.js';
 
 /** Whether a host owns what it shows: windows and panes do, while composers and dialogs only draft in them. */
@@ -44,7 +51,7 @@ export class SessionHostService extends Disposable implements ISessionHostServic
 
 	constructor(
 		@ISessionsNavigationService navigationService: ISessionsNavigationService,
-		@IEditorGroupsService private readonly _editorGroupsService: IEditorGroupsService,
+		@IEditorGroupsService private readonly _editorGroupsService: IEditorGroupsService
 	) {
 		super();
 		this.mainWindowHost = navigationService.mainWindowHost;
@@ -53,7 +60,12 @@ export class SessionHostService extends Disposable implements ISessionHostServic
 
 	registerHost(host: ISessionHost): IDisposable {
 		this._hosts.set([...this._hosts.get(), host], undefined);
-		return toDisposable(() => this._hosts.set(this._hosts.get().filter(candidate => candidate !== host), undefined));
+		return toDisposable(() =>
+			this._hosts.set(
+				this._hosts.get().filter(candidate => candidate !== host),
+				undefined
+			)
+		);
 	}
 
 	getHost(id: string): ISessionHost | undefined {
@@ -95,7 +107,7 @@ export class FocusedSessionHostService extends Disposable implements IFocusedSes
 
 	constructor(
 		@ISessionHostService private readonly _sessionHostService: ISessionHostService,
-		@IHostService private readonly _hostService: IHostService,
+		@IHostService private readonly _hostService: IHostService
 	) {
 		super();
 		// Sticky: only a window gaining focus changes it, not the app losing focus. A chat window that gains focus before

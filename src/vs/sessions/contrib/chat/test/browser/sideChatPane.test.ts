@@ -35,7 +35,11 @@ import { IEditorService } from '../../../../../workbench/services/editor/common/
 import { ChatHostOpenerService, IChatHostOpenerService } from '../../../../../workbench/services/sessions/browser/chatHostOpener.js';
 import { ISessionsHostLayoutService } from '../../../../../workbench/services/sessions/browser/sessionsHostLayoutService.js';
 import { ChatInteractivity, ChatOriginKind, IChat, ISession, SessionStatus } from '../../../../../workbench/services/sessions/common/session.js';
-import { ISessionEditorWorkingSetOwner, ISessionEditorWorkingSetService, SessionEditorWorkingSetService } from '../../../layout/common/sessionEditorWorkingSet.js';
+import {
+	ISessionEditorWorkingSetOwner,
+	ISessionEditorWorkingSetService,
+	SessionEditorWorkingSetService
+} from '../../../layout/common/sessionEditorWorkingSet.js';
 import { SideChatPaneContribution, SideChatTab } from '../../browser/sideChatPane.contribution.js';
 import { SideChatActivityBarContribution } from '../../browser/sideChatActivityBar.contribution.js';
 import { isIMenuItem, isISubmenuItem, MenuRegistry } from '../../../../../platform/actions/common/actions.js';
@@ -116,7 +120,7 @@ suite('SideChatPaneContribution', () => {
 			interactivity: constObservable(ChatInteractivity.Full),
 			workspace: constObservable(undefined),
 			updatedAt: constObservable(new Date(0)),
-			origin,
+			origin
 		});
 	}
 
@@ -139,7 +143,7 @@ suite('SideChatPaneContribution', () => {
 			loading: constObservable(false),
 			isArchived: constObservable(false),
 			isQuickChat: constObservable(false),
-			workspace: constObservable(undefined),
+			workspace: constObservable(undefined)
 		});
 		const inSidePane = observableValue('sideChatsInSidePane', true);
 		const editors = store.add(new TestEditors());
@@ -158,28 +162,49 @@ suite('SideChatPaneContribution', () => {
 
 		instantiationService.stub(ISideChatPlacementService, { _serviceBrand: undefined, inSidePane });
 		instantiationService.stub(IChatHostOpenerService, chatHostOpenerService);
-		instantiationService.stub(ISessionsManagementService, upcastPartial<ISessionsManagementService>({
-			getSessionForChatResource: resource => {
-				const found = session.chats.get().find(candidate => isEqual(candidate.resource, resource));
-				return found ? { session, chat: found } : undefined;
-			},
-			getSession: resource => isEqual(resource, session.resource) ? session : undefined,
-			onDidChangeSessions: onDidChangeSessions.event,
-			markChatRead: async (_session, read) => { reads.push(read.title.get()); return true; },
-		}));
+		instantiationService.stub(
+			ISessionsManagementService,
+			upcastPartial<ISessionsManagementService>({
+				getSessionForChatResource: resource => {
+					const found = session.chats.get().find(candidate => isEqual(candidate.resource, resource));
+					return found ? { session, chat: found } : undefined;
+				},
+				getSession: resource => (isEqual(resource, session.resource) ? session : undefined),
+				onDidChangeSessions: onDidChangeSessions.event,
+				markChatRead: async (_session, read) => {
+					reads.push(read.title.get());
+					return true;
+				}
+			})
+		);
 		instantiationService.stub(ISessionEditorWorkingSetService, workingSets);
 		let suppressed = 0;
-		instantiationService.stub(ISessionsHostLayoutService, upcastPartial<ISessionsHostLayoutService>({
-			suppressEditorPartAutoVisibility: () => { suppressed++; return toDisposable(() => suppressed--); },
-			isEditorPartAutoVisibilitySuppressed: () => suppressed > 0,
-			revealEditorPartExplicitly: () => reveals++,
-		}));
+		instantiationService.stub(
+			ISessionsHostLayoutService,
+			upcastPartial<ISessionsHostLayoutService>({
+				suppressEditorPartAutoVisibility: () => {
+					suppressed++;
+					return toDisposable(() => suppressed--);
+				},
+				isEditorPartAutoVisibilitySuppressed: () => suppressed > 0,
+				revealEditorPartExplicitly: () => reveals++
+			})
+		);
 		/** An editor other than a side chat's, such as the Changes tab. */
-		const otherEditor = (name: string) => store.add(new class extends EditorInput {
-			override get typeId() { return 'otherEditor'; }
-			override get resource() { return undefined; }
-			override getName() { return name; }
-		}());
+		const otherEditor = (name: string) =>
+			store.add(
+				new (class extends EditorInput {
+					override get typeId() {
+						return 'otherEditor';
+					}
+					override get resource() {
+						return undefined;
+					}
+					override getName() {
+						return name;
+					}
+				})()
+			);
 		/** Opens an editor as the layout does, such as the Changes tab, while it suppresses revealing the side pane. */
 		const openLayoutEditor = async (name: string) => {
 			suppressed++;
@@ -189,22 +214,32 @@ suite('SideChatPaneContribution', () => {
 				suppressed--;
 			}
 		};
-		instantiationService.stub(IWorkbenchLayoutService, upcastPartial<IWorkbenchLayoutService>({ isVisible: () => editorVisible, onDidChangePartVisibility: onDidChangePartVisibility.event }));
+		instantiationService.stub(
+			IWorkbenchLayoutService,
+			upcastPartial<IWorkbenchLayoutService>({ isVisible: () => editorVisible, onDidChangePartVisibility: onDidChangePartVisibility.event })
+		);
 		instantiationService.stub(IEditorService, upcastPartial<IEditorService>(editors as unknown as Partial<IEditorService>));
 		const group = upcastPartial<IEditorGroupsService['mainPart']['activeGroup']>({
 			id: 1,
-			get activeEditor() { return editors.active ?? null; },
-			get count() { return editors.opened.length; },
+			get activeEditor() {
+				return editors.active ?? null;
+			},
+			get count() {
+				return editors.opened.length;
+			},
 			contains: (editor: EditorInput) => editors.opened.includes(editor),
-			getIndexOfEditor: (editor: EditorInput) => editors.opened.indexOf(editor),
+			getIndexOfEditor: (editor: EditorInput) => editors.opened.indexOf(editor)
 		});
-		instantiationService.stub(IEditorGroupsService, upcastPartial<IEditorGroupsService>({
-			whenReady: Promise.resolve(),
-			mainPart: upcastPartial<IEditorGroupsService['mainPart']>({
-				activeGroup: group,
-				groups: [group],
-			}),
-		}));
+		instantiationService.stub(
+			IEditorGroupsService,
+			upcastPartial<IEditorGroupsService>({
+				whenReady: Promise.resolve(),
+				mainPart: upcastPartial<IEditorGroupsService['mainPart']>({
+					activeGroup: group,
+					groups: [group]
+				})
+			})
+		);
 		instantiationService.stub(IStorageService, storage);
 		instantiationService.stub(ILogService, new NullLogService());
 		instantiationService.stub(IContextKeyService, store.add(new MockContextKeyService()));
@@ -236,7 +271,34 @@ suite('SideChatPaneContribution', () => {
 		};
 		const tabs = () => editors.opened.map(editor => editor.getName());
 		const active = () => editors.active?.getName();
-		return { store, instantiationService, workingSets, ownerOf, main, source, side, chats, sideStatus, sideRead, session, onDidChangeSessions, inSidePane, editors, chatHostOpenerService, showOwner, reload, storage, otherEditor, openLayoutEditor, panes, tabs, active, setEditorVisible, reveals: () => reveals, reads };
+		return {
+			store,
+			instantiationService,
+			workingSets,
+			ownerOf,
+			main,
+			source,
+			side,
+			chats,
+			sideStatus,
+			sideRead,
+			session,
+			onDidChangeSessions,
+			inSidePane,
+			editors,
+			chatHostOpenerService,
+			showOwner,
+			reload,
+			storage,
+			otherEditor,
+			openLayoutEditor,
+			panes,
+			tabs,
+			active,
+			setEditorVisible,
+			reveals: () => reveals,
+			reads
+		};
 	}
 
 	test('opens claimed side chats as tabs of the side pane, each owner of the working set with its own, until closed', async () => {
@@ -258,15 +320,18 @@ suite('SideChatPaneContribution', () => {
 		await showOwner(main);
 		await showOwner(source);
 
-		assert.deepStrictEqual({ claims, opened, otherOwner, ownerAgain, settingOff, settingOn, closedByUser: tabs() }, {
-			claims: { side: true, source: false },
-			opened: { tabs: ['side'], shown: true },
-			otherOwner: [],
-			ownerAgain: ['side'],
-			settingOff: { tabs: [], claims: false },
-			settingOn: ['side'],
-			closedByUser: [],
-		});
+		assert.deepStrictEqual(
+			{ claims, opened, otherOwner, ownerAgain, settingOff, settingOn, closedByUser: tabs() },
+			{
+				claims: { side: true, source: false },
+				opened: { tabs: ['side'], shown: true },
+				otherOwner: [],
+				ownerAgain: ['side'],
+				settingOff: { tabs: [], claims: false },
+				settingOn: ['side'],
+				closedByUser: []
+			}
+		);
 	});
 
 	test('a side chat opened while the grid moves to another chat shows for the chat it was opened for', async () => {
@@ -305,14 +370,17 @@ suite('SideChatPaneContribution', () => {
 		const otherOwnerReveals = reveals();
 		await showOwner(source);
 
-		assert.deepStrictEqual({ shown, hidden, ownerAgainRevealed: reveals() > otherOwnerReveals }, {
-			shown: { beforeChatsLoad: [], tabs: ['side'], active: 'side', revealed: true },
-			hidden: { beforeChatsLoad: [], tabs: ['side'], active: 'side', revealed: false },
-			ownerAgainRevealed: true,
-		});
+		assert.deepStrictEqual(
+			{ shown, hidden, ownerAgainRevealed: reveals() > otherOwnerReveals },
+			{
+				shown: { beforeChatsLoad: [], tabs: ['side'], active: 'side', revealed: true },
+				hidden: { beforeChatsLoad: [], tabs: ['side'], active: 'side', revealed: false },
+				ownerAgainRevealed: true
+			}
+		);
 	});
 
-	test('a chat\'s side chat tabs show again in their order, also after the user moved one', async () => {
+	test(`a chat's side chat tabs show again in their order, also after the user moved one`, async () => {
 		const { main, source, side, chats, editors, chatHostOpenerService, showOwner, tabs, active } = setup();
 		const second = chat('second', { kind: ChatOriginKind.SideChat, parentChat: source.resource });
 		const third = chat('third', { kind: ChatOriginKind.SideChat, parentChat: source.resource });
@@ -330,11 +398,14 @@ suite('SideChatPaneContribution', () => {
 		await showOwner(main);
 		await showOwner(source);
 
-		assert.deepStrictEqual({ opened, shownAgain, moved: { tabs: tabs(), active: active() } }, {
-			opened: { tabs: ['side', 'second', 'third'], active: 'second' },
-			shownAgain: { tabs: ['side', 'second', 'third'], active: 'second' },
-			moved: { tabs: ['third', 'side', 'second'], active: 'second' },
-		});
+		assert.deepStrictEqual(
+			{ opened, shownAgain, moved: { tabs: tabs(), active: active() } },
+			{
+				opened: { tabs: ['side', 'second', 'third'], active: 'second' },
+				shownAgain: { tabs: ['side', 'second', 'third'], active: 'second' },
+				moved: { tabs: ['third', 'side', 'second'], active: 'second' }
+			}
+		);
 	});
 
 	test('closing a side chat tab under one chat keeps it for another chat that shows it', async () => {
@@ -412,7 +483,7 @@ suite('SideChatPaneContribution', () => {
 		assert.deepStrictEqual({ tabs: tabs(), active: active() }, { tabs: ['side', 'second'], active: 'second' });
 	});
 
-	test('an editor the user chooses while a chat\'s side chat tabs reopen stays active', async () => {
+	test(`an editor the user chooses while a chat's side chat tabs reopen stays active`, async () => {
 		const { source, side, chats, editors, chatHostOpenerService, reload, otherEditor, tabs, active } = setup();
 		const second = chat('second', { kind: ChatOriginKind.SideChat, parentChat: source.resource });
 		chats.set([...chats.get(), second], undefined);
@@ -432,7 +503,7 @@ suite('SideChatPaneContribution', () => {
 		assert.deepStrictEqual({ tabs: tabs(), active: active() }, { tabs: ['side', 'Files', 'second'], active: 'Files' });
 	});
 
-	test('turning side chats in the side pane off while a chat\'s side chat tabs reopen leaves none open', async () => {
+	test(`turning side chats in the side pane off while a chat's side chat tabs reopen leaves none open`, async () => {
 		const { source, side, chats, inSidePane, editors, chatHostOpenerService, reload, tabs } = setup();
 		const second = chat('second', { kind: ChatOriginKind.SideChat, parentChat: source.resource });
 		chats.set([...chats.get(), second], undefined);
@@ -466,7 +537,10 @@ suite('SideChatPaneContribution', () => {
 		const claimedBefore = !!chatHostOpenerService.getOpenerFor(side.resource);
 		panes.set([upcastPartial<ISessionGridPane>({ kind: SessionGridPaneKind.Detached, chat: constObservable(side) })], undefined);
 
-		assert.deepStrictEqual({ claimedBefore, claimedWhileDetached: !!chatHostOpenerService.getOpenerFor(side.resource) }, { claimedBefore: true, claimedWhileDetached: false });
+		assert.deepStrictEqual(
+			{ claimedBefore, claimedWhileDetached: !!chatHostOpenerService.getOpenerFor(side.resource) },
+			{ claimedBefore: true, claimedWhileDetached: false }
+		);
 	});
 
 	test('only side chats open beside a side chat tab', async () => {
@@ -479,7 +553,7 @@ suite('SideChatPaneContribution', () => {
 
 	test('a side chat is read once its tab shows while the editor area does', () => {
 		const { store, instantiationService, side, sideRead, setEditorVisible, reads } = setup();
-		const tab = store.add(instantiationService.createInstance(SideChatTab, side.resource, () => { }));
+		const tab = store.add(instantiationService.createInstance(SideChatTab, side.resource, () => {}));
 		store.add(tab.attach(upcastPartial<ChatEditorContent>({ visible: constObservable(true) })));
 
 		setEditorVisible(false);
@@ -509,7 +583,7 @@ suite('SideChatPaneContribution', () => {
 		assert.deepStrictEqual(icons, ['comment-discussion', pixelSpinnerIcon.id, 'circle', 'circle', 'comment-discussion', 'circle']);
 	});
 
-	test('the Session Activity Bar lists the side chats of the grid\'s active chat, also those of its side chats, while side chats show in the side pane', () => {
+	test(`the Session Activity Bar lists the side chats of the grid's active chat, also those of its side chats, while side chats show in the side pane`, () => {
 		const store = disposables.add(new DisposableStore());
 		const instantiationService = store.add(new TestInstantiationService());
 		const main = chat('main');
@@ -520,24 +594,34 @@ suite('SideChatPaneContribution', () => {
 		const chats = observableValue<readonly IChat[]>('chats', [main, other]);
 		const activeChat = observableValue<IChat>('activeChat', main);
 		const inSidePane = observableValue('sideChatsInSidePane', true);
-		instantiationService.stub(ISessionsService, upcastPartial<ISessionsService>({
-			gridHost: upcastPartial<ISessionsService['gridHost']>({ session: constObservable(upcastPartial<ISession>({ chats })), chat: activeChat }),
-		}));
+		instantiationService.stub(
+			ISessionsService,
+			upcastPartial<ISessionsService>({
+				gridHost: upcastPartial<ISessionsService['gridHost']>({ session: constObservable(upcastPartial<ISession>({ chats })), chat: activeChat })
+			})
+		);
 		instantiationService.stub(ISideChatPlacementService, { _serviceBrand: undefined, inSidePane });
 		store.add(instantiationService.createInstance(SideChatActivityBarContribution));
 		const entryId = AgentsWindowMenus.SessionActivityBarSideChats.id;
-		const titleOf = (title: string | { readonly value: string }) => typeof title === 'string' ? title : title.value;
+		const titleOf = (title: string | { readonly value: string }) => (typeof title === 'string' ? title : title.value);
 		// The side pane shows the tab of `side`, a side chat of `main`.
-		const sideShows: IContext = { getValue: <T>(key: string) => (key === MainEditorAreaVisibleContext.key ? true : key === ActiveSideChatTabContext.key ? side.resource.toString() : undefined) as T | undefined };
+		const sideShows: IContext = {
+			getValue: <T>(key: string) =>
+				(key === MainEditorAreaVisibleContext.key ? true : key === ActiveSideChatTabContext.key ? side.resource.toString() : undefined) as T | undefined
+		};
 		const activityBar = () => {
-			const item = MenuRegistry.getMenuItems(Menus.SessionActivityBar).find(item => isIMenuItem(item) ? item.command.id === entryId : isISubmenuItem(item) && item.submenu.id === entryId);
+			const item = MenuRegistry.getMenuItems(Menus.SessionActivityBar).find(item =>
+				isIMenuItem(item) ? item.command.id === entryId : isISubmenuItem(item) && item.submenu.id === entryId
+			);
 			if (!item) {
 				return { entry: undefined };
 			}
 			const entry = isIMenuItem(item) ? titleOf(item.command.title) : titleOf(item.title);
 			const toggled = isIMenuItem(item) ? item.command.toggled : item.toggled;
 			const checked = !!toggled && (hasKey(toggled, { condition: true }) ? toggled.condition : toggled).evaluate(sideShows);
-			const submenu = MenuRegistry.getMenuItems(AgentsWindowMenus.SessionActivityBarSideChats).filter(isIMenuItem).map(item => titleOf(item.command.title));
+			const submenu = MenuRegistry.getMenuItems(AgentsWindowMenus.SessionActivityBarSideChats)
+				.filter(isIMenuItem)
+				.map(item => titleOf(item.command.title));
 			return submenu.length ? { entry, checked, submenu } : { entry, checked };
 		};
 
@@ -559,7 +643,7 @@ suite('SideChatPaneContribution', () => {
 			{ entry: 'Side Chats', checked: true, submenu: ['side', 'nested'] },
 			{ entry: 'Side Chat: nested', checked: false },
 			{ entry: 'Side Chat: otherSide', checked: false },
-			{ entry: undefined },
+			{ entry: undefined }
 		]);
 	});
 });

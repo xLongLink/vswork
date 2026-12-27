@@ -9,8 +9,13 @@ import { join } from 'path';
 import { ChatContext, ChatRequest, ChatRequestTurn, ChatRequestTurn2, ChatResult, Disposable, env, Event, EventEmitter, chat, commands, lm, UIKind } from 'vscode';
 import { DeferredPromise, asPromise, assertNoRpc, closeAllEditors, delay, disposeAll } from '../utils';
 
-// TODO: this now became flaky with built-in copilot
-suite('chat', () => {
+suite('local chat participants', () => {
+
+	suiteSetup(async function () {
+		if (!(await commands.getCommands()).includes('workbench.action.chat.newLocalChat')) {
+			this.skip();
+		}
+	});
 
 	let disposables: Disposable[] = [];
 	setup(() => {
@@ -225,7 +230,9 @@ suite('chat', () => {
 		// Title provider was not called again
 		assert.strictEqual(calls, 1);
 	});
+});
 
+suite('chat', () => {
 	test('can access node-pty module', async function () {
 		// Required for copilot cli in chat extension.
 		if (env.uiKind === UIKind.Web) {

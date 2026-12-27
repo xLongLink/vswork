@@ -20,8 +20,22 @@ import { Registry } from '../../../../platform/registry/common/platform.js';
 import { registerIcon } from '../../../../platform/theme/common/iconRegistry.js';
 import { ViewPaneContainer } from '../../../browser/parts/views/viewPaneContainer.js';
 import { IWorkbenchContribution } from '../../../common/contributions.js';
-import { IViewContainersRegistry, IViewDescriptor, IViewsRegistry, ViewContainer, ViewContainerLocation, Extensions as ViewExtensions } from '../../../common/views.js';
-import { Extensions, IExtensionFeaturesRegistry, IExtensionFeatureTableRenderer, IRenderedData, IRowData, ITableData } from '../../../services/extensionManagement/common/extensionFeatures.js';
+import {
+	IViewContainersRegistry,
+	IViewDescriptor,
+	IViewsRegistry,
+	ViewContainer,
+	ViewContainerLocation,
+	Extensions as ViewExtensions
+} from '../../../common/views.js';
+import {
+	Extensions,
+	IExtensionFeaturesRegistry,
+	IExtensionFeatureTableRenderer,
+	IRenderedData,
+	IRowData,
+	ITableData
+} from '../../../services/extensionManagement/common/extensionFeatures.js';
 import { isProposedApiEnabled } from '../../../services/extensions/common/extensions.js';
 import * as extensionsRegistry from '../../../services/extensions/common/extensionsRegistry.js';
 import { showExtensionsWithIdsCommandId } from '../../extensions/browser/extensionsActions.js';
@@ -39,28 +53,32 @@ import { MANAGED_SETTINGS_UPDATE_VIEW_ID, ManagedSettingsUpdateRequiredContext }
 
 const chatViewIcon = registerIcon('chat-view-icon', Codicon.chatSparkle, localize('chatViewIcon', 'View icon of the chat view.'));
 
-const chatViewContainer: ViewContainer = Registry.as<IViewContainersRegistry>(ViewExtensions.ViewContainersRegistry).registerViewContainer({
-	id: ChatViewContainerId,
-	title: localize2('chat.viewContainer.label', "Chat"),
-	icon: chatViewIcon,
-	ctorDescriptor: new SyncDescriptor(ViewPaneContainer, [ChatViewContainerId, { mergeViewWithContainerWhenSingleView: true }]),
-	storageId: ChatViewContainerId,
-	hideIfEmpty: true,
-	order: 1,
-}, ViewContainerLocation.AuxiliaryBar, { isDefault: true, doNotRegisterOpenCommand: true });
+const chatViewContainer: ViewContainer = Registry.as<IViewContainersRegistry>(ViewExtensions.ViewContainersRegistry).registerViewContainer(
+	{
+		id: ChatViewContainerId,
+		title: localize2('chat.viewContainer.label', 'Chat'),
+		icon: chatViewIcon,
+		ctorDescriptor: new SyncDescriptor(ViewPaneContainer, [ChatViewContainerId, { mergeViewWithContainerWhenSingleView: true }]),
+		storageId: ChatViewContainerId,
+		hideIfEmpty: true,
+		order: 1
+	},
+	ViewContainerLocation.AuxiliaryBar,
+	{ isDefault: true, doNotRegisterOpenCommand: true }
+);
 
 const chatViewDescriptor: IViewDescriptor = {
 	id: ChatViewId,
 	containerIcon: chatViewContainer.icon,
 	containerTitle: chatViewContainer.title.value,
 	singleViewPaneContainerTitle: chatViewContainer.title.value,
-	name: localize2('chat.viewContainer.label', "Chat"),
+	name: localize2('chat.viewContainer.label', 'Chat'),
 	canToggleVisibility: false,
 	canMoveView: true,
 	openCommandActionDescriptor: {
 		id: ChatViewContainerId,
 		title: chatViewContainer.title,
-		mnemonicTitle: localize({ key: 'miToggleChat', comment: ['&& denotes a mnemonic'] }, "&&Chat"),
+		mnemonicTitle: localize({ key: 'miToggleChat', comment: ['&& denotes a mnemonic'] }, '&&Chat'),
 		keybindings: ChatViewOpenKeybindings,
 		order: 1
 	},
@@ -70,10 +88,7 @@ const chatViewDescriptor: IViewDescriptor = {
 		ChatContextKeys.agentsViewActive.negate(),
 		ChatContextKeys.accountPolicyGateActive.negate(),
 		ContextKeyExpr.or(
-			ContextKeyExpr.and(
-				ChatContextKeys.Setup.hidden.negate(),
-				ChatContextKeys.Setup.disabledInWorkspace.negate(),
-			),
+			ContextKeyExpr.and(ChatContextKeys.Setup.hidden.negate(), ChatContextKeys.Setup.disabledInWorkspace.negate()),
 			ChatContextKeys.panelParticipantRegistered,
 			ChatContextKeys.extensionInvalid
 		)
@@ -81,24 +96,29 @@ const chatViewDescriptor: IViewDescriptor = {
 };
 Registry.as<IViewsRegistry>(ViewExtensions.ViewsRegistry).registerViews([chatViewDescriptor], chatViewContainer);
 
-Registry.as<IViewsRegistry>(ViewExtensions.ViewsRegistry).registerViews([{
-	id: MANAGED_SETTINGS_UPDATE_VIEW_ID,
-	name: chatViewDescriptor.name,
-	containerIcon: chatViewIcon,
-	singleViewPaneContainerTitle: chatViewContainer.title.value,
-	canToggleVisibility: false,
-	canMoveView: false,
-	ctorDescriptor: new SyncDescriptor(ChatUpdateRequiredView),
-	when: ContextKeyExpr.and(ChatContextKeys.agentsViewActive.negate(), ManagedSettingsUpdateRequiredContext),
-	openCommandActionDescriptor: {
-		id: 'workbench.action.chat.showUpdateRequired',
-		title: localize2('chat.updateRequiredView', "Chat Update Requirement"),
-		keybindings: {
-			primary: KeyMod.CtrlCmd | KeyMod.Alt | KeyCode.KeyI,
-			mac: { primary: KeyMod.CtrlCmd | KeyMod.WinCtrl | KeyCode.KeyI },
-		},
-	},
-}], chatViewContainer);
+Registry.as<IViewsRegistry>(ViewExtensions.ViewsRegistry).registerViews(
+	[
+		{
+			id: MANAGED_SETTINGS_UPDATE_VIEW_ID,
+			name: chatViewDescriptor.name,
+			containerIcon: chatViewIcon,
+			singleViewPaneContainerTitle: chatViewContainer.title.value,
+			canToggleVisibility: false,
+			canMoveView: false,
+			ctorDescriptor: new SyncDescriptor(ChatUpdateRequiredView),
+			when: ContextKeyExpr.and(ChatContextKeys.agentsViewActive.negate(), ManagedSettingsUpdateRequiredContext),
+			openCommandActionDescriptor: {
+				id: 'workbench.action.chat.showUpdateRequired',
+				title: localize2('chat.updateRequiredView', 'Chat Update Requirement'),
+				keybindings: {
+					primary: KeyMod.CtrlCmd | KeyMod.Alt | KeyCode.KeyI,
+					mac: { primary: KeyMod.CtrlCmd | KeyMod.WinCtrl | KeyCode.KeyI }
+				}
+			}
+		}
+	],
+	chatViewContainer
+);
 
 const chatParticipantExtensionPoint = extensionsRegistry.ExtensionsRegistry.registerExtensionPoint<IRawChatParticipantContribution[]>({
 	extensionPoint: 'chatParticipants',
@@ -112,36 +132,52 @@ const chatParticipantExtensionPoint = extensionsRegistry.ExtensionsRegistry.regi
 			required: ['name', 'id'],
 			properties: {
 				id: {
-					description: localize('chatParticipantId', "A unique id for this chat participant."),
+					description: localize('chatParticipantId', 'A unique id for this chat participant.'),
 					type: 'string'
 				},
 				name: {
-					description: localize('chatParticipantName', "User-facing name for this chat participant. The user will use '@' with this name to invoke the participant. Name must not contain whitespace."),
+					description: localize(
+						'chatParticipantName',
+						"User-facing name for this chat participant. The user will use '@' with this name to invoke the participant. Name must not contain whitespace."
+					),
 					type: 'string',
 					pattern: '^[\\w-]+$'
 				},
 				fullName: {
-					markdownDescription: localize('chatParticipantFullName', "The full name of this chat participant, which is shown as the label for responses coming from this participant. If not provided, {0} is used.", '`name`'),
+					markdownDescription: localize(
+						'chatParticipantFullName',
+						'The full name of this chat participant, which is shown as the label for responses coming from this participant. If not provided, {0} is used.',
+						'`name`'
+					),
 					type: 'string'
 				},
 				description: {
-					description: localize('chatParticipantDescription', "A description of this chat participant, shown in the UI."),
+					description: localize('chatParticipantDescription', 'A description of this chat participant, shown in the UI.'),
 					type: 'string'
 				},
 				isSticky: {
-					description: localize('chatCommandSticky', "Whether invoking the command puts the chat into a persistent mode, where the command is automatically added to the chat input for the next message."),
+					description: localize(
+						'chatCommandSticky',
+						'Whether invoking the command puts the chat into a persistent mode, where the command is automatically added to the chat input for the next message.'
+					),
 					type: 'boolean'
 				},
 				sampleRequest: {
-					description: localize('chatSampleRequest', "When the user clicks this participant in `/help`, this text will be submitted to the participant."),
+					description: localize(
+						'chatSampleRequest',
+						'When the user clicks this participant in `/help`, this text will be submitted to the participant.'
+					),
 					type: 'string'
 				},
 				when: {
-					description: localize('chatParticipantWhen', "A condition which must be true to enable this participant."),
+					description: localize('chatParticipantWhen', 'A condition which must be true to enable this participant.'),
 					type: 'string'
 				},
 				disambiguation: {
-					description: localize('chatParticipantDisambiguation', "Metadata to help with automatically routing user questions to this chat participant."),
+					description: localize(
+						'chatParticipantDisambiguation',
+						'Metadata to help with automatically routing user questions to this chat participant.'
+					),
 					type: 'array',
 					items: {
 						additionalProperties: false,
@@ -150,22 +186,34 @@ const chatParticipantExtensionPoint = extensionsRegistry.ExtensionsRegistry.regi
 						required: ['category', 'description', 'examples'],
 						properties: {
 							category: {
-								markdownDescription: localize('chatParticipantDisambiguationCategory', "A detailed name for this category, e.g. `workspace_questions` or `web_questions`."),
+								markdownDescription: localize(
+									'chatParticipantDisambiguationCategory',
+									'A detailed name for this category, e.g. `workspace_questions` or `web_questions`.'
+								),
 								type: 'string'
 							},
 							description: {
-								description: localize('chatParticipantDisambiguationDescription', "A detailed description of the kinds of questions that are suitable for this chat participant."),
+								description: localize(
+									'chatParticipantDisambiguationDescription',
+									'A detailed description of the kinds of questions that are suitable for this chat participant.'
+								),
 								type: 'string'
 							},
 							examples: {
-								description: localize('chatParticipantDisambiguationExamples', "A list of representative example questions that are suitable for this chat participant."),
+								description: localize(
+									'chatParticipantDisambiguationExamples',
+									'A list of representative example questions that are suitable for this chat participant.'
+								),
 								type: 'array'
-							},
+							}
 						}
 					}
 				},
 				commands: {
-					markdownDescription: localize('chatCommandsDescription', "Commands available for this chat participant, which the user can invoke with a `/`."),
+					markdownDescription: localize(
+						'chatCommandsDescription',
+						'Commands available for this chat participant, which the user can invoke with a `/`.'
+					),
 					type: 'array',
 					items: {
 						additionalProperties: false,
@@ -174,27 +222,39 @@ const chatParticipantExtensionPoint = extensionsRegistry.ExtensionsRegistry.regi
 						required: ['name'],
 						properties: {
 							name: {
-								description: localize('chatCommand', "A short name by which this command is referred to in the UI, e.g. `fix` or `explain` for commands that fix an issue or explain code. The name should be unique among the commands provided by this participant."),
+								description: localize(
+									'chatCommand',
+									'A short name by which this command is referred to in the UI, e.g. `fix` or `explain` for commands that fix an issue or explain code. The name should be unique among the commands provided by this participant.'
+								),
 								type: 'string'
 							},
 							description: {
-								description: localize('chatCommandDescription', "A description of this command."),
+								description: localize('chatCommandDescription', 'A description of this command.'),
 								type: 'string'
 							},
 							when: {
-								description: localize('chatCommandWhen', "A condition which must be true to enable this command."),
+								description: localize('chatCommandWhen', 'A condition which must be true to enable this command.'),
 								type: 'string'
 							},
 							sampleRequest: {
-								description: localize('chatCommandSampleRequest', "When the user clicks this command in `/help`, this text will be submitted to the participant."),
+								description: localize(
+									'chatCommandSampleRequest',
+									'When the user clicks this command in `/help`, this text will be submitted to the participant.'
+								),
 								type: 'string'
 							},
 							isSticky: {
-								description: localize('chatCommandSticky', "Whether invoking the command puts the chat into a persistent mode, where the command is automatically added to the chat input for the next message."),
+								description: localize(
+									'chatCommandSticky',
+									'Whether invoking the command puts the chat into a persistent mode, where the command is automatically added to the chat input for the next message.'
+								),
 								type: 'boolean'
 							},
 							disambiguation: {
-								description: localize('chatCommandDisambiguation', "Metadata to help with automatically routing user questions to this chat command."),
+								description: localize(
+									'chatCommandDisambiguation',
+									'Metadata to help with automatically routing user questions to this chat command.'
+								),
 								type: 'array',
 								items: {
 									additionalProperties: false,
@@ -203,23 +263,32 @@ const chatParticipantExtensionPoint = extensionsRegistry.ExtensionsRegistry.regi
 									required: ['category', 'description', 'examples'],
 									properties: {
 										category: {
-											markdownDescription: localize('chatCommandDisambiguationCategory', "A detailed name for this category, e.g. `workspace_questions` or `web_questions`."),
+											markdownDescription: localize(
+												'chatCommandDisambiguationCategory',
+												'A detailed name for this category, e.g. `workspace_questions` or `web_questions`.'
+											),
 											type: 'string'
 										},
 										description: {
-											description: localize('chatCommandDisambiguationDescription', "A detailed description of the kinds of questions that are suitable for this chat command."),
+											description: localize(
+												'chatCommandDisambiguationDescription',
+												'A detailed description of the kinds of questions that are suitable for this chat command.'
+											),
 											type: 'string'
 										},
 										examples: {
-											description: localize('chatCommandDisambiguationExamples', "A list of representative example questions that are suitable for this chat command."),
+											description: localize(
+												'chatCommandDisambiguationExamples',
+												'A list of representative example questions that are suitable for this chat command.'
+											),
 											type: 'array'
-										},
+										}
 									}
 								}
 							}
 						}
 					}
-				},
+				}
 			}
 		}
 	},
@@ -227,18 +296,15 @@ const chatParticipantExtensionPoint = extensionsRegistry.ExtensionsRegistry.regi
 		for (const contrib of contributions) {
 			yield `onChatParticipant:${contrib.id}`;
 		}
-	},
+	}
 });
 
 export class ChatExtensionPointHandler implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.chatExtensionPointHandler';
 
 	private _participantRegistrationDisposables = new DisposableMap<string>();
 
-	constructor(
-		@IChatAgentService private readonly _chatAgentService: IChatAgentService,
-	) {
+	constructor(@IChatAgentService private readonly _chatAgentService: IChatAgentService) {
 		this.handleAndRegisterChatExtensions();
 	}
 
@@ -247,18 +313,27 @@ export class ChatExtensionPointHandler implements IWorkbenchContribution {
 			for (const extension of delta.added) {
 				for (const providerDescriptor of extension.value) {
 					if (!providerDescriptor.name?.match(/^[\w-]+$/)) {
-						extension.collector.error(`Extension '${extension.description.identifier.value}' CANNOT register participant with invalid name: ${providerDescriptor.name}. Name must match /^[\\w-]+$/.`);
+						extension.collector.error(
+							`Extension '${extension.description.identifier.value}' CANNOT register participant with invalid name: ${providerDescriptor.name}. Name must match /^[\\w-]+$/.`
+						);
 						continue;
 					}
 
-					if (providerDescriptor.fullName && strings.AmbiguousCharacters.getInstance(new Set()).containsAmbiguousCharacter(providerDescriptor.fullName)) {
-						extension.collector.error(`Extension '${extension.description.identifier.value}' CANNOT register participant with fullName that contains ambiguous characters: ${providerDescriptor.fullName}.`);
+					if (
+						providerDescriptor.fullName &&
+						strings.AmbiguousCharacters.getInstance(new Set()).containsAmbiguousCharacter(providerDescriptor.fullName)
+					) {
+						extension.collector.error(
+							`Extension '${extension.description.identifier.value}' CANNOT register participant with fullName that contains ambiguous characters: ${providerDescriptor.fullName}.`
+						);
 						continue;
 					}
 
 					// Spaces are allowed but considered "invisible"
 					if (providerDescriptor.fullName && strings.InvisibleCharacters.containsInvisibleCharacter(providerDescriptor.fullName.replace(/ /g, ''))) {
-						extension.collector.error(`Extension '${extension.description.identifier.value}' CANNOT register participant with fullName that contains invisible characters: ${providerDescriptor.fullName}.`);
+						extension.collector.error(
+							`Extension '${extension.description.identifier.value}' CANNOT register participant with fullName that contains invisible characters: ${providerDescriptor.fullName}.`
+						);
 						continue;
 					}
 
@@ -273,7 +348,9 @@ export class ChatExtensionPointHandler implements IWorkbenchContribution {
 					}
 
 					if (!providerDescriptor.id || !providerDescriptor.name) {
-						extension.collector.error(`Extension '${extension.description.identifier.value}' CANNOT register participant without both id and name.`);
+						extension.collector.error(
+							`Extension '${extension.description.identifier.value}' CANNOT register participant without both id and name.`
+						);
 						continue;
 					}
 
@@ -284,16 +361,18 @@ export class ChatExtensionPointHandler implements IWorkbenchContribution {
 					}[] = [];
 
 					if (providerDescriptor.disambiguation?.length) {
-						participantsDisambiguation.push(...providerDescriptor.disambiguation.map((d) => ({
-							...d, category: d.category ?? d.categoryName
-						})));
+						participantsDisambiguation.push(
+							...providerDescriptor.disambiguation.map(d => ({
+								...d,
+								category: d.category ?? d.categoryName
+							}))
+						);
 					}
 
 					try {
 						const store = new DisposableStore();
-						store.add(this._chatAgentService.registerAgent(
-							providerDescriptor.id,
-							{
+						store.add(
+							this._chatAgentService.registerAgent(providerDescriptor.id, {
 								extensionId: extension.description.identifier,
 								extensionVersion: extension.description.version,
 								publisherDisplayName: extension.description.publisherDisplayName ?? extension.description.publisher, // May not be present in OSS
@@ -304,23 +383,23 @@ export class ChatExtensionPointHandler implements IWorkbenchContribution {
 								when: providerDescriptor.when,
 								metadata: {
 									isSticky: providerDescriptor.isSticky,
-									sampleRequest: providerDescriptor.sampleRequest,
+									sampleRequest: providerDescriptor.sampleRequest
 								},
 								name: providerDescriptor.name,
 								fullName: providerDescriptor.fullName,
 								isDefault: providerDescriptor.isDefault,
-								locations: isNonEmptyArray(providerDescriptor.locations) ?
-									providerDescriptor.locations.map(ChatAgentLocation.fromRaw) :
-									[ChatAgentLocation.Chat],
-								modes: providerDescriptor.isDefault ? (providerDescriptor.modes ?? [ChatModeKind.Ask]) : [ChatModeKind.Agent, ChatModeKind.Ask, ChatModeKind.Edit],
+								locations: isNonEmptyArray(providerDescriptor.locations)
+									? providerDescriptor.locations.map(ChatAgentLocation.fromRaw)
+									: [ChatAgentLocation.Chat],
+								modes: providerDescriptor.isDefault
+									? (providerDescriptor.modes ?? [ChatModeKind.Ask])
+									: [ChatModeKind.Agent, ChatModeKind.Ask, ChatModeKind.Edit],
 								slashCommands: providerDescriptor.commands ?? [],
-								disambiguation: coalesce(participantsDisambiguation.flat()),
-							} satisfies IChatAgentData));
-
-						this._participantRegistrationDisposables.set(
-							getParticipantKey(extension.description.identifier, providerDescriptor.id),
-							store
+								disambiguation: coalesce(participantsDisambiguation.flat())
+							} satisfies IChatAgentData)
 						);
+
+						this._participantRegistrationDisposables.set(getParticipantKey(extension.description.identifier, providerDescriptor.id), store);
 					} catch (e) {
 						extension.collector.error(`Failed to register participant ${providerDescriptor.id}: ${toErrorMessage(e, true)}`);
 					}
@@ -348,26 +427,27 @@ export class ChatCompatibilityNotifier extends Disposable implements IWorkbenchC
 	constructor(
 		@IExtensionsWorkbenchService extensionsWorkbenchService: IExtensionsWorkbenchService,
 		@IContextKeyService contextKeyService: IContextKeyService,
-		@IProductService private readonly productService: IProductService,
+		@IProductService private readonly productService: IProductService
 	) {
 		super();
 
 		// It may be better to have some generic UI for this, for any extension that is incompatible,
 		// but this is only enabled for Chat now and it needs to be obvious.
 		const isInvalid = ChatContextKeys.extensionInvalid.bindTo(contextKeyService);
-		this._register(Event.runAndSubscribe(
-			extensionsWorkbenchService.onDidChangeExtensionsNotification,
-			() => {
+		this._register(
+			Event.runAndSubscribe(extensionsWorkbenchService.onDidChangeExtensionsNotification, () => {
 				const notification = extensionsWorkbenchService.getExtensionsNotification();
-				const chatExtension = notification?.extensions.find(ext => ExtensionIdentifier.equals(ext.identifier.id, this.productService.defaultChatAgent?.chatExtensionId));
+				const chatExtension = notification?.extensions.find(ext =>
+					ExtensionIdentifier.equals(ext.identifier.id, this.productService.defaultChatAgent?.chatExtensionId)
+				);
 				if (chatExtension) {
 					isInvalid.set(true);
 					this.registerWelcomeView(chatExtension);
 				} else {
 					isInvalid.set(false);
 				}
-			}
-		));
+			})
+		);
 	}
 
 	private registerWelcomeView(chatExtension: IExtension) {
@@ -376,15 +456,21 @@ export class ChatCompatibilityNotifier extends Disposable implements IWorkbenchC
 		}
 
 		this.registeredWelcomeView = true;
-		const showExtensionLabel = localize('showExtension', "Show Extension");
-		const mainMessage = localize('chatFailErrorMessage', "Chat failed to load because the installed version of the Copilot Chat extension is not compatible with this version of {0}. Please ensure that the Copilot Chat extension is up to date.", this.productService.nameLong);
+		const showExtensionLabel = localize('showExtension', 'Show Extension');
+		const mainMessage = localize(
+			'chatFailErrorMessage',
+			'Chat failed to load because the installed version of the Copilot Chat extension is not compatible with this version of {0}. Please ensure that the Copilot Chat extension is up to date.',
+			this.productService.nameLong
+		);
 		const commandButton = `[${showExtensionLabel}](${createCommandUri(showExtensionsWithIdsCommandId, [this.productService.defaultChatAgent?.chatExtensionId])})`;
 		const versionMessage = `Copilot Chat version: ${chatExtension.version}`;
 		const viewsRegistry = Registry.as<IViewsRegistry>(ViewExtensions.ViewsRegistry);
-		this._register(viewsRegistry.registerViewWelcomeContent(ChatViewId, {
-			content: [mainMessage, commandButton, versionMessage].join('\n\n'),
-			when: ChatContextKeys.extensionInvalid,
-		}));
+		this._register(
+			viewsRegistry.registerViewWelcomeContent(ChatViewId, {
+				content: [mainMessage, commandButton, versionMessage].join('\n\n'),
+				when: ChatContextKeys.extensionInvalid
+			})
+		);
 	}
 }
 
@@ -398,14 +484,14 @@ class ChatParticipantDataRenderer extends Disposable implements IExtensionFeatur
 	render(manifest: IExtensionManifest): IRenderedData<ITableData> {
 		const nonDefaultContributions = manifest.contributes?.chatParticipants?.filter(c => !c.isDefault) ?? [];
 		if (!nonDefaultContributions.length) {
-			return { data: { headers: [], rows: [] }, dispose: () => { } };
+			return { data: { headers: [], rows: [] }, dispose: () => {} };
 		}
 
 		const headers = [
-			localize('participantName', "Name"),
-			localize('participantFullName', "Full Name"),
-			localize('participantDescription', "Description"),
-			localize('participantCommands', "Commands"),
+			localize('participantName', 'Name'),
+			localize('participantFullName', 'Full Name'),
+			localize('participantDescription', 'Description'),
+			localize('participantCommands', 'Commands')
 		];
 
 		const rows: IRowData[][] = nonDefaultContributions.map(d => {
@@ -422,16 +508,16 @@ class ChatParticipantDataRenderer extends Disposable implements IExtensionFeatur
 				headers,
 				rows
 			},
-			dispose: () => { }
+			dispose: () => {}
 		};
 	}
 }
 
 Registry.as<IExtensionFeaturesRegistry>(Extensions.ExtensionFeaturesRegistry).registerExtensionFeature({
 	id: 'chatParticipants',
-	label: localize('chatParticipants', "Chat Participants"),
+	label: localize('chatParticipants', 'Chat Participants'),
 	access: {
 		canToggle: false
 	},
-	renderer: new SyncDescriptor(ChatParticipantDataRenderer),
+	renderer: new SyncDescriptor(ChatParticipantDataRenderer)
 });

@@ -29,41 +29,57 @@ suite('WorkspacesFinderContribution', () => {
 			const files = multiple ? [filename, 'second.code-workspace'] : [filename];
 			const storageService = store.add(new InMemoryStorageService());
 			const notificationService = store.add(new NotificationService(storageService));
-			store.add(toDisposable(() => {
-				for (const notification of [...notificationService.model.notifications]) {
-					notification.close();
-				}
-			}));
+			store.add(
+				toDisposable(() => {
+					for (const notification of [...notificationService.model.notifications]) {
+						notification.close();
+					}
+				})
+			);
 			let opened = false;
 			const added = Event.toPromise(notificationService.model.onDidChangeNotification);
-			store.add(new WorkspacesFinderContribution(
-				new TestContextService(testWorkspace(folder)),
-				notificationService,
-				new class extends mock<IFileService>() {
-					override async resolve(resource: URI): Promise<IFileStatWithMetadata> {
-						return createFileStat(resource, false, false, true, false, files.map(name => ({ resource: joinPath(folder, name) })));
-					}
-				},
-				new class extends mock<IQuickInputService>() { },
-				new class extends mock<IHostService>() {
-					override async openWindow(): Promise<void> { opened = true; }
-				},
-				storageService
-			));
+			store.add(
+				new WorkspacesFinderContribution(
+					new TestContextService(testWorkspace(folder)),
+					notificationService,
+					new (class extends mock<IFileService>() {
+						override async resolve(resource: URI): Promise<IFileStatWithMetadata> {
+							return createFileStat(
+								resource,
+								false,
+								false,
+								true,
+								false,
+								files.map(name => ({ resource: joinPath(folder, name) }))
+							);
+						}
+					})(),
+					new (class extends mock<IQuickInputService>() {})(),
+					new (class extends mock<IHostService>() {
+						override async openWindow(): Promise<void> {
+							opened = true;
+						}
+					})(),
+					storageService
+				)
+			);
 			await added;
 			const notification = notificationService.model.notifications[0];
 
-			assert.deepStrictEqual({
-				text: notification.message.linkedText.toString(),
-				links: notification.message.linkedText.nodes.filter(node => typeof node !== 'string'),
-				actions: notification.actions?.primary?.map(action => action.label),
-			}, {
-				text: multiple
-					? 'This folder contains multiple workspace files. Do you want to open one? Learn more about workspace files.'
-					: `This folder contains a workspace file '${filename}'. Do you want to open it? Learn more about workspace files.`,
-				links: [{ label: 'Learn more', href: 'https://go.microsoft.com/fwlink/?linkid=2025315' }],
-				actions: [multiple ? 'Select Workspace' : 'Open Workspace'],
-			});
+			assert.deepStrictEqual(
+				{
+					text: notification.message.linkedText.toString(),
+					links: notification.message.linkedText.nodes.filter(node => typeof node !== 'string'),
+					actions: notification.actions?.primary?.map(action => action.label)
+				},
+				{
+					text: multiple
+						? 'This folder contains multiple workspace files. Do you want to open one? Learn more about workspace files.'
+						: `This folder contains a workspace file '${filename}'. Do you want to open it? Learn more about workspace files.`,
+					links: [{ label: 'Learn more', href: 'https://go.microsoft.com/fwlink/?linkid=2025315' }],
+					actions: [multiple ? 'Select Workspace' : 'Open Workspace']
+				}
+			);
 
 			if (!multiple) {
 				await notification.actions!.primary![0].run();

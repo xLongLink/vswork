@@ -4,7 +4,14 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { VSBuffer } from '../../../../base/common/buffer.js';
-import { ITerminalLaunchResult, IProcessPropertyMap, IPtyService, ITerminalChildProcess, ITerminalLaunchError, ProcessPropertyType } from '../../../../platform/terminal/common/terminal.js';
+import {
+	ITerminalLaunchResult,
+	IProcessPropertyMap,
+	IPtyService,
+	ITerminalChildProcess,
+	ITerminalLaunchError,
+	ProcessPropertyType
+} from '../../../../platform/terminal/common/terminal.js';
 import { BasePty } from '../common/basePty.js';
 
 /**
@@ -55,7 +62,7 @@ export class LocalPty extends BasePty implements ITerminalChildProcess {
 	}
 
 	resize(cols: number, rows: number, pixelWidth?: number, pixelHeight?: number): void {
-		if (this._inReplay || this._lastDimensions.cols === cols && this._lastDimensions.rows === rows) {
+		if (this._inReplay || (this._lastDimensions.cols === cols && this._lastDimensions.rows === rows)) {
 			return;
 		}
 		this._lastDimensions.cols = cols;

@@ -23,7 +23,11 @@ import { PromptFileRewriter } from './promptFileRewriter.js';
 import { parseCommaSeparatedList, PromptHeaderAttributes } from '../../common/promptSyntax/promptFileParser.js';
 import { getTarget, isVSCodeOrDefaultTarget } from '../../common/promptSyntax/languageProviders/promptFileAttributes.js';
 import { ICustomizationHarnessService } from '../../common/customizationHarnessService.js';
-import { getEffectiveAgentFileToolAvailability, IAgentFileTool, resolveAgentFileTools } from '../../common/promptSyntax/languageProviders/promptToolResolver.js';
+import {
+	getEffectiveAgentFileToolAvailability,
+	IAgentFileTool,
+	resolveAgentFileTools
+} from '../../common/promptSyntax/languageProviders/promptToolResolver.js';
 import { IQuickInputService, IQuickTreeItem } from '../../../../../platform/quickinput/common/quickInput.js';
 import { ILogService } from '../../../../../platform/log/common/log.js';
 import { INotificationService, Severity } from '../../../../../platform/notification/common/notification.js';
@@ -34,7 +38,6 @@ interface IAgentToolTreeItem extends IQuickTreeItem {
 }
 
 export class PromptToolsCodeLensProvider extends Disposable implements CodeLensProvider {
-
 	// `_`-prefix marks this as private command
 	private readonly cmdId = `_configure/${generateUuid()}`;
 
@@ -46,20 +49,21 @@ export class PromptToolsCodeLensProvider extends Disposable implements CodeLensP
 		@ICustomizationHarnessService private readonly customizationHarnessService: ICustomizationHarnessService,
 		@IQuickInputService private readonly quickInputService: IQuickInputService,
 		@ILogService private readonly logService: ILogService,
-		@INotificationService private readonly notificationService: INotificationService,
+		@INotificationService private readonly notificationService: INotificationService
 	) {
 		super();
 
-
 		this._register(this.languageService.codeLensProvider.register(ALL_PROMPTS_LANGUAGE_SELECTOR, this));
 
-		this._register(CommandsRegistry.registerCommand(this.cmdId, (_accessor, ...args) => {
-			const model = args[0] as IEditorModel;
-			if (isITextModel(model)) {
-				return this.updateTools(model);
-			}
-			return undefined;
-		}));
+		this._register(
+			CommandsRegistry.registerCommand(this.cmdId, (_accessor, ...args) => {
+				const model = args[0] as IEditorModel;
+				if (isITextModel(model)) {
+					return this.updateTools(model);
+				}
+				return undefined;
+			})
+		);
 	}
 
 	async provideCodeLenses(model: ITextModel, token: CancellationToken): Promise<undefined | CodeLensList> {
@@ -91,7 +95,7 @@ export class PromptToolsCodeLensProvider extends Disposable implements CodeLensP
 		const codeLens: CodeLens = {
 			range: toolsAttr.range.collapseToStart(),
 			command: {
-				title: localize('configure-tools.capitalized.ellipsis', "Configure Tools..."),
+				title: localize('configure-tools.capitalized.ellipsis', 'Configure Tools...'),
 				id: this.cmdId,
 				arguments: [model]
 			}
@@ -118,18 +122,28 @@ export class PromptToolsCodeLensProvider extends Disposable implements CodeLensP
 			if (!this.canRewrite(model, version) || !picked) {
 				return;
 			}
-			this.instantiationService.createInstance(PromptFileRewriter).rewriteToolNames(model, picked, toolsAttr.value.range, toolsAttr.value.type === 'scalar');
+			this.instantiationService
+				.createInstance(PromptFileRewriter)
+				.rewriteToolNames(model, picked, toolsAttr.value.range, toolsAttr.value.type === 'scalar');
 			return;
 		}
 		if (!isVSCodeOrDefaultTarget(target)) {
 			return;
 		}
 		const selectedToolsNow = () => this.languageModelToolsService.toToolAndToolSetEnablementMap(selectedTools, undefined);
-		const newSelectedAfter = await this.instantiationService.invokeFunction(showToolsPicker, localize('placeholder', "Select tools"), 'codeLens', undefined, selectedToolsNow);
+		const newSelectedAfter = await this.instantiationService.invokeFunction(
+			showToolsPicker,
+			localize('placeholder', 'Select tools'),
+			'codeLens',
+			undefined,
+			selectedToolsNow
+		);
 		if (!this.canRewrite(model, version) || !newSelectedAfter) {
 			return;
 		}
-		this.instantiationService.createInstance(PromptFileRewriter).rewriteTools(model, newSelectedAfter, toolsAttr.value.range, toolsAttr.value.type === 'scalar');
+		this.instantiationService
+			.createInstance(PromptFileRewriter)
+			.rewriteTools(model, newSelectedAfter, toolsAttr.value.range, toolsAttr.value.type === 'scalar');
 	}
 
 	private canRewrite(model: ITextModel, version: number): boolean {
@@ -137,7 +151,7 @@ export class PromptToolsCodeLensProvider extends Disposable implements CodeLensP
 			return false;
 		}
 		if (model.getVersionId() !== version) {
-			this.notificationService.warn(localize('toolsFileChanged', "The file changed. Run Configure Tools again to update its tools."));
+			this.notificationService.warn(localize('toolsFileChanged', 'The file changed. Run Configure Tools again to update its tools.'));
 			return false;
 		}
 		return true;
@@ -148,8 +162,8 @@ export class PromptToolsCodeLensProvider extends Disposable implements CodeLensP
 		try {
 			const tokenSource = store.add(new CancellationTokenSource());
 			const picker = store.add(this.quickInputService.createQuickTree<IAgentToolTreeItem>());
-			picker.title = localize('configureTools', "Configure Tools");
-			picker.placeholder = localize('placeholder', "Select tools");
+			picker.title = localize('configureTools', 'Configure Tools');
+			picker.placeholder = localize('placeholder', 'Select tools');
 			picker.matchOnLabel = false;
 			picker.matchOnDescription = false;
 			picker.sortByLabel = false;
@@ -163,21 +177,26 @@ export class PromptToolsCodeLensProvider extends Disposable implements CodeLensP
 			let ready = false;
 			let unlistedTools: string[] = [];
 			const selectableTools: IAgentToolTreeItem[] = [];
-			store.add(picker.onDidAccept(() => {
-				if (!ready) {
-					return;
-				}
-				const checked = selectableTools.filter(item => item.checked === true).map(item => item.id);
-				if (!checked.length && !unlistedTools.length) {
-					picker.severity = Severity.Warning;
-					picker.validationMessage = localize('toolsEmptySelection', "Select at least one tool, or select All Tools. An empty tools list allows all tools in Copilot.");
-					return;
-				}
-				const wildcards = checked.filter(name => name.endsWith('/*'));
-				const individualTools = checked.filter(name => !wildcards.some(wildcard => name !== wildcard && name.startsWith(wildcard.slice(0, -1))));
-				result = checked.includes('*') ? ['*'] : [...unlistedTools, ...individualTools];
-				picker.hide();
-			}));
+			store.add(
+				picker.onDidAccept(() => {
+					if (!ready) {
+						return;
+					}
+					const checked = selectableTools.filter(item => item.checked === true).map(item => item.id);
+					if (!checked.length && !unlistedTools.length) {
+						picker.severity = Severity.Warning;
+						picker.validationMessage = localize(
+							'toolsEmptySelection',
+							'Select at least one tool, or select All Tools. An empty tools list allows all tools in Copilot.'
+						);
+						return;
+					}
+					const wildcards = checked.filter(name => name.endsWith('/*'));
+					const individualTools = checked.filter(name => !wildcards.some(wildcard => name !== wildcard && name.startsWith(wildcard.slice(0, -1))));
+					result = checked.includes('*') ? ['*'] : [...unlistedTools, ...individualTools];
+					picker.hide();
+				})
+			);
 			picker.show();
 			const catalogue = await resolveAgentFileTools(Target.GitHubCopilot, this.customizationHarnessService, this.logService, tokenSource.token);
 			if (tokenSource.token.isCancellationRequested) {
@@ -187,7 +206,10 @@ export class PromptToolsCodeLensProvider extends Disposable implements CodeLensP
 			picker.enabled = true;
 			if (!catalogue.isResolved) {
 				picker.severity = Severity.Warning;
-				picker.validationMessage = localize('toolsInventoryUnavailable', "The Copilot tool inventory is unavailable. Open a Copilot session and run Configure Tools again.");
+				picker.validationMessage = localize(
+					'toolsInventoryUnavailable',
+					'The Copilot tool inventory is unavailable. Open a Copilot session and run Configure Tools again.'
+				);
 				await hidden;
 				return undefined;
 			}
@@ -200,10 +222,10 @@ export class PromptToolsCodeLensProvider extends Disposable implements CodeLensP
 			const groups = new Map<string, IAgentToolTreeItem & { children: IAgentToolTreeItem[] }>();
 			const allTools: IAgentToolTreeItem = {
 				id: '*',
-				label: localize('allTools', "All Tools"),
-				description: localize('allToolsDescription', "Allow every tool, including tools added later"),
+				label: localize('allTools', 'All Tools'),
+				description: localize('allToolsDescription', 'Allow every tool, including tools added later'),
 				// Copilot treats an empty tool list as unrestricted.
-				checked: !selectedTools.length || selectedTools.includes('*'),
+				checked: !selectedTools.length || selectedTools.includes('*')
 			};
 			const leaves: IAgentToolTreeItem[] = [];
 			for (const [name, matches] of toolsByName) {
@@ -214,16 +236,19 @@ export class PromptToolsCodeLensProvider extends Disposable implements CodeLensP
 				const namespace = separator === -1 ? '' : name.substring(0, separator);
 				let group = groups.get(namespace);
 				if (!group) {
-					group = { id: `group:${namespace}`, label: namespace || localize('builtIn', "Built-In"), children: [] };
+					group = { id: `group:${namespace}`, label: namespace || localize('builtIn', 'Built-In'), children: [] };
 					groups.set(namespace, group);
 				}
 				const description = matches.find(tool => tool.description)?.description;
 				const item: IAgentToolTreeItem = {
 					id: name,
 					label: name.substring(separator + 1),
-					ariaLabel: description ? localize('agentToolAriaLabel', "{0}, {1}", name, description) : name,
+					ariaLabel: description ? localize('agentToolAriaLabel', '{0}, {1}', name, description) : name,
 					description,
-					checked: allTools.checked === true || selectedTools.includes(name) || selectedTools.some(wildcard => wildcard.endsWith('/*') && name.startsWith(wildcard.slice(0, -1))),
+					checked:
+						allTools.checked === true ||
+						selectedTools.includes(name) ||
+						selectedTools.some(wildcard => wildcard.endsWith('/*') && name.startsWith(wildcard.slice(0, -1)))
 				};
 				leaves.push(item);
 				group.children.push(item);
@@ -241,30 +266,34 @@ export class PromptToolsCodeLensProvider extends Disposable implements CodeLensP
 					const children = matches(group.label) ? group.children : group.children.filter(item => matches(item.id) || matches(item.description));
 					return children.length ? [{ ...group, children }] : [];
 				});
-				picker.setItemTree(matches(allTools.label) || matches(allTools.description) || matches(allTools.id) ? [allTools, ...filteredGroups] : filteredGroups);
+				picker.setItemTree(
+					matches(allTools.label) || matches(allTools.description) || matches(allTools.id) ? [allTools, ...filteredGroups] : filteredGroups
+				);
 			};
 			store.add(picker.onDidChangeValue(render));
-			store.add(picker.onDidChangeCheckboxState(changed => {
-				picker.validationMessage = undefined;
-				if (changed === allTools) {
-					for (const item of leaves) {
-						item.checked = allTools.checked;
-					}
-				} else {
-					allTools.checked = false;
-					for (const wildcard of leaves.filter(item => item.id.endsWith('/*'))) {
-						const prefix = wildcard.id.slice(0, -1);
-						if (changed === wildcard) {
-							for (const item of leaves.filter(item => item.id.startsWith(prefix))) {
-								item.checked = wildcard.checked;
+			store.add(
+				picker.onDidChangeCheckboxState(changed => {
+					picker.validationMessage = undefined;
+					if (changed === allTools) {
+						for (const item of leaves) {
+							item.checked = allTools.checked;
+						}
+					} else {
+						allTools.checked = false;
+						for (const wildcard of leaves.filter(item => item.id.endsWith('/*'))) {
+							const prefix = wildcard.id.slice(0, -1);
+							if (changed === wildcard) {
+								for (const item of leaves.filter(item => item.id.startsWith(prefix))) {
+									item.checked = wildcard.checked;
+								}
+							} else if (leaves.some(item => item.id !== wildcard.id && item.id.startsWith(prefix) && item.checked !== true)) {
+								wildcard.checked = false;
 							}
-						} else if (leaves.some(item => item.id !== wildcard.id && item.id.startsWith(prefix) && item.checked !== true)) {
-							wildcard.checked = false;
 						}
 					}
-				}
-				render();
-			}));
+					render();
+				})
+			);
 			ready = true;
 			render();
 			await hidden;

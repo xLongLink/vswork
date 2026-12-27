@@ -18,7 +18,7 @@ export function getInlineToolInput(toolInput: ToolInput | undefined): string | u
 export function parsePartialToolInput(raw: string, maxLength?: number): Record<string, unknown> | undefined {
 	const parsed: unknown = parse(maxLength === undefined ? raw : raw.slice(0, maxLength));
 	return parsed !== null && typeof parsed === 'object' && !Array.isArray(parsed) && Object.keys(parsed).length > 0
-		? { ...parsed as Record<string, unknown> }
+		? { ...(parsed as Record<string, unknown>) }
 		: undefined;
 }
 

@@ -11,7 +11,6 @@ import { rtrim, startsWithIgnoreCase } from './strings.js';
 import { URI } from './uri.js';
 
 export interface IPathLabelFormatting {
-
 	/**
 	 * The OS the path label is from to produce a label
 	 * that matches OS expectations.
@@ -35,7 +34,6 @@ export interface IPathLabelFormatting {
 }
 
 export interface IRelativePathProvider {
-
 	/**
 	 * Whether to not add a prefix when in multi-root workspace.
 	 */
@@ -259,14 +257,13 @@ export function shorten(paths: string[], defaultPathSeparator: string = sep): st
 
 				// that is unique to any other path
 				for (let otherPathIndex = 0; !match && otherPathIndex < paths.length; otherPathIndex++) {
-
 					// suffix subpath treated specially as we consider no match 'x' and 'x/...'
 					if (otherPathIndex !== pathIndex && paths[otherPathIndex] && paths[otherPathIndex].indexOf(subpath) > -1) {
-						const isSubpathEnding: boolean = (start + subpathLength === segments.length);
+						const isSubpathEnding: boolean = start + subpathLength === segments.length;
 
 						// Adding separator as prefix for subpath, such that 'endsWith(src, trgt)' considers subpath as directory name instead of plain string.
 						// prefix is not added when either subpath is root directory or path[otherPathIndex] does not have multiple directories.
-						const subpathWithSep: string = (start > 0 && paths[otherPathIndex].indexOf(pathSeparator) > -1) ? pathSeparator + subpath : subpath;
+						const subpathWithSep: string = start > 0 && paths[otherPathIndex].indexOf(pathSeparator) > -1 ? pathSeparator + subpath : subpath;
 						const isOtherPathEnding: boolean = paths[otherPathIndex].endsWith(subpathWithSep);
 
 						match = !isSubpathEnding || isOtherPathEnding;
@@ -394,19 +391,21 @@ export function template(template: string, values: { [key: string]: string | ISe
 		segments.push({ value: curVal, type: Type.TEXT });
 	}
 
-	return segments.filter((segment, index) => {
+	return segments
+		.filter((segment, index) => {
+			// Only keep separator if we have values to the left and right
+			if (segment.type === Type.SEPARATOR) {
+				const left = segments[index - 1];
+				const right = segments[index + 1];
 
-		// Only keep separator if we have values to the left and right
-		if (segment.type === Type.SEPARATOR) {
-			const left = segments[index - 1];
-			const right = segments[index + 1];
+				return [left, right].every(segment => segment && (segment.type === Type.VARIABLE || segment.type === Type.TEXT) && segment.value.length > 0);
+			}
 
-			return [left, right].every(segment => segment && (segment.type === Type.VARIABLE || segment.type === Type.TEXT) && segment.value.length > 0);
-		}
-
-		// accept any TEXT and VARIABLE
-		return true;
-	}).map(segment => segment.value).join('');
+			// accept any TEXT and VARIABLE
+			return true;
+		})
+		.map(segment => segment.value)
+		.join('');
 }
 
 /**
@@ -420,7 +419,7 @@ export function mnemonicMenuLabel(label: string, forceDisableMnemonics?: boolean
 		return label.replace(/\(&&\w\)|&&/g, '').replace(/&/g, isMacintosh ? '&' : '&&');
 	}
 
-	return label.replace(/&&|&/g, m => m === '&' ? '&&' : '&');
+	return label.replace(/&&|&/g, m => (m === '&' ? '&&' : '&'));
 }
 
 /**
@@ -432,7 +431,10 @@ export function mnemonicMenuLabel(label: string, forceDisableMnemonics?: boolean
  */
 export function mnemonicButtonLabel(label: string, forceDisableMnemonics: true): string;
 export function mnemonicButtonLabel(label: string, forceDisableMnemonics?: false): { readonly withMnemonic: string; readonly withoutMnemonic: string };
-export function mnemonicButtonLabel(label: string, forceDisableMnemonics?: boolean): { readonly withMnemonic: string; readonly withoutMnemonic: string } | string {
+export function mnemonicButtonLabel(
+	label: string,
+	forceDisableMnemonics?: boolean
+): { readonly withMnemonic: string; readonly withoutMnemonic: string } | string {
 	const withoutMnemonic = label.replace(/\(&&\w\)|&&/g, '');
 
 	if (forceDisableMnemonics) {
@@ -444,7 +446,7 @@ export function mnemonicButtonLabel(label: string, forceDisableMnemonics?: boole
 
 	let withMnemonic: string;
 	if (isWindows) {
-		withMnemonic = label.replace(/&&|&/g, m => m === '&' ? '&&' : '&');
+		withMnemonic = label.replace(/&&|&/g, m => (m === '&' ? '&&' : '&'));
 	} else {
 		withMnemonic = label.replace(/&&/g, '_');
 	}

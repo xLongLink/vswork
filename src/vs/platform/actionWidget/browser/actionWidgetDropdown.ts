@@ -4,7 +4,10 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { getActiveElement, isHTMLElement } from '../../../base/browser/dom.js';
-import { CONTEXT_VIEW_MENU_MOTION_ANCESTOR_CLASSES, CONTEXT_VIEW_MENU_MOTION_CLOSE_ANIMATION_DURATION } from '../../../base/browser/ui/contextview/contextview.js';
+import {
+	CONTEXT_VIEW_MENU_MOTION_ANCESTOR_CLASSES,
+	CONTEXT_VIEW_MENU_MOTION_CLOSE_ANIMATION_DURATION
+} from '../../../base/browser/ui/contextview/contextview.js';
 import { BaseDropdown, IActionProvider, IBaseDropdownOptions } from '../../../base/browser/ui/dropdown/dropdown.js';
 import { IListAccessibilityProvider } from '../../../base/browser/ui/list/listWidget.js';
 import { IAction } from '../../../base/common/actions.js';
@@ -16,7 +19,15 @@ import { MutableDisposable } from '../../../base/common/lifecycle.js';
 import { ThemeIcon } from '../../../base/common/themables.js';
 import { IKeybindingService } from '../../keybinding/common/keybinding.js';
 import { ITelemetryService } from '../../telemetry/common/telemetry.js';
-import { ActionListItemKind, IActionListCloseAnimation, IActionListDelegate, IActionListItem, IActionListItemHover, IActionListItemInlineToggle, IActionListOptions } from './actionList.js';
+import {
+	ActionListItemKind,
+	IActionListCloseAnimation,
+	IActionListDelegate,
+	IActionListItem,
+	IActionListItemHover,
+	IActionListItemInlineToggle,
+	IActionListOptions
+} from './actionList.js';
 import { IActionWidgetService } from './actionWidget.js';
 import { ACTION_WIDGET_DROPDOWN_MOTION_CLASS, ACTION_WIDGET_DROPDOWN_MOTION_CLOSING_CLASS } from './actionWidgetMotion.js';
 
@@ -25,7 +36,7 @@ export { ACTION_WIDGET_DROPDOWN_MOTION_CLASS, ACTION_WIDGET_DROPDOWN_MOTION_CLOS
 export const actionWidgetDropdownCloseAnimation: IActionListCloseAnimation = {
 	className: ACTION_WIDGET_DROPDOWN_MOTION_CLOSING_CLASS,
 	duration: CONTEXT_VIEW_MENU_MOTION_CLOSE_ANIMATION_DURATION,
-	requiredAncestorClasses: CONTEXT_VIEW_MENU_MOTION_ANCESTOR_CLASSES,
+	requiredAncestorClasses: CONTEXT_VIEW_MENU_MOTION_ANCESTOR_CLASSES
 };
 
 export function withActionWidgetDropdownMotion(listOptions: IActionListOptions | undefined): IActionListOptions {
@@ -42,7 +53,7 @@ export function withActionWidgetDropdownMotion(listOptions: IActionListOptions |
 		...listOptions,
 		className: classNames.join(' '),
 		widgetClassName: widgetClassNames.join(' '),
-		closeAnimation: listOptions?.closeAnimation ?? actionWidgetDropdownCloseAnimation,
+		closeAnimation: listOptions?.closeAnimation ?? actionWidgetDropdownCloseAnimation
 	};
 }
 
@@ -148,7 +159,6 @@ export interface IActionWidgetDropdownOptions extends IBaseDropdownOptions {
  * The benefits of this include non native features such as headers, descriptions, icons, and button bar
  */
 export class ActionWidgetDropdown extends BaseDropdown {
-
 	private _enabled: boolean = true;
 	private readonly _actionsChangeListener = this._register(new MutableDisposable());
 
@@ -157,12 +167,15 @@ export class ActionWidgetDropdown extends BaseDropdown {
 		private readonly _options: IActionWidgetDropdownOptions,
 		@IActionWidgetService private readonly actionWidgetService: IActionWidgetService,
 		@IKeybindingService private readonly keybindingService: IKeybindingService,
-		@ITelemetryService private readonly telemetryService: ITelemetryService,
+		@ITelemetryService private readonly telemetryService: ITelemetryService
 	) {
 		super(container, _options);
 	}
 
-	private _createItems(actions: readonly IActionWidgetDropdownAction[], actionBarActions: readonly IAction[]): IActionListItem<IActionWidgetDropdownAction>[] {
+	private _createItems(
+		actions: readonly IActionWidgetDropdownAction[],
+		actionBarActions: readonly IAction[]
+	): IActionListItem<IActionWidgetDropdownAction>[] {
 		const actionWidgetItems: IActionListItem<IActionWidgetDropdownAction>[] = [];
 
 		const actionsByCategory = new Map<string, IActionWidgetDropdownAction[]>();
@@ -178,12 +191,11 @@ export class ActionWidgetDropdown extends BaseDropdown {
 		}
 
 		// Sort categories by order
-		const sortedCategories = Array.from(actionsByCategory.entries())
-			.sort((a, b) => {
-				const aOrder = a[1][0]?.category?.order ?? Number.MAX_SAFE_INTEGER;
-				const bOrder = b[1][0]?.category?.order ?? Number.MAX_SAFE_INTEGER;
-				return aOrder - bOrder;
-			});
+		const sortedCategories = Array.from(actionsByCategory.entries()).sort((a, b) => {
+			const aOrder = a[1][0]?.category?.order ?? Number.MAX_SAFE_INTEGER;
+			const bOrder = b[1][0]?.category?.order ?? Number.MAX_SAFE_INTEGER;
+			return aOrder - bOrder;
+		});
 
 		for (let i = 0; i < sortedCategories.length; i++) {
 			const [categoryLabel, categoryActions] = sortedCategories[i];
@@ -194,7 +206,7 @@ export class ActionWidgetDropdown extends BaseDropdown {
 					label: categoryLabel,
 					canPreview: false,
 					disabled: false,
-					hideIcon: false,
+					hideIcon: false
 				});
 			}
 
@@ -224,9 +236,7 @@ export class ActionWidgetDropdown extends BaseDropdown {
 					hideIcon: !isCheckable && !action.icon,
 					label: action.label,
 					labelIcon: action.labelIcon,
-					keybinding: this._options.showItemKeybindings ?
-						(action.keybinding ?? this.keybindingService.lookupKeybinding(action.id)) :
-						undefined,
+					keybinding: this._options.showItemKeybindings ? (action.keybinding ?? this.keybindingService.lookupKeybinding(action.id)) : undefined
 				});
 			}
 
@@ -237,7 +247,7 @@ export class ActionWidgetDropdown extends BaseDropdown {
 					kind: ActionListItemKind.Separator,
 					canPreview: false,
 					disabled: false,
-					hideIcon: false,
+					hideIcon: false
 				});
 			}
 		}
@@ -249,7 +259,7 @@ export class ActionWidgetDropdown extends BaseDropdown {
 					kind: ActionListItemKind.Separator,
 					canPreview: false,
 					disabled: false,
-					hideIcon: false,
+					hideIcon: false
 				});
 			}
 
@@ -262,7 +272,7 @@ export class ActionWidgetDropdown extends BaseDropdown {
 					group: { title: '', icon: ThemeIcon.fromId(Codicon.blank.id) },
 					disabled: !action.enabled,
 					hideIcon: false,
-					label: action.label,
+					label: action.label
 				});
 			}
 		}
@@ -285,7 +295,6 @@ export class ActionWidgetDropdown extends BaseDropdown {
 		let actionWidgetItems = this._createItems(actions, actionBarActions);
 
 		const previouslyFocusedElement = getActiveElement();
-
 
 		const auxiliaryActionIds = new Set(actionBarActions.map(action => action.id));
 
@@ -322,7 +331,7 @@ export class ActionWidgetDropdown extends BaseDropdown {
 				}
 				return Math.max(pos, 1);
 			},
-			getRole: (e) => {
+			getRole: e => {
 				switch (e.kind) {
 					case ActionListItemKind.Action:
 						// Auxiliary actions are not checkable options, so use 'menuitem' to
@@ -334,7 +343,7 @@ export class ActionWidgetDropdown extends BaseDropdown {
 						return 'separator';
 				}
 			},
-			getWidgetRole: () => 'menu',
+			getWidgetRole: () => 'menu'
 		};
 
 		super.show();
@@ -351,7 +360,7 @@ export class ActionWidgetDropdown extends BaseDropdown {
 			accessibilityProvider,
 			{
 				...listOptions,
-				initialFocusItemId: this._options.getInitialFocusActionId?.() ?? listOptions.initialFocusItemId,
+				initialFocusItemId: this._options.getInitialFocusActionId?.() ?? listOptions.initialFocusItemId
 			}
 		);
 
@@ -382,18 +391,15 @@ export class ActionWidgetDropdown extends BaseDropdown {
 		const optionAfter = selectedOption;
 
 		if (this._options.reporter) {
-			this.telemetryService.publicLog2<ActionWidgetDropdownClosedEvent, ActionWidgetDropdownClosedClassification>(
-				'actionWidgetDropdownClosed',
-				{
-					id: this._options.reporter.id,
-					name: this._options.reporter.name,
-					selectionChanged: optionBefore?.id !== optionAfter?.id,
-					optionIdBefore: this._options.reporter.includeOptions ? optionBefore?.id : undefined,
-					optionIdAfter: this._options.reporter.includeOptions ? optionAfter?.id : undefined,
-					optionLabelBefore: this._options.reporter.includeOptions ? optionBefore?.label : undefined,
-					optionLabelAfter: this._options.reporter.includeOptions ? optionAfter?.label : undefined,
-				}
-			);
+			this.telemetryService.publicLog2<ActionWidgetDropdownClosedEvent, ActionWidgetDropdownClosedClassification>('actionWidgetDropdownClosed', {
+				id: this._options.reporter.id,
+				name: this._options.reporter.name,
+				selectionChanged: optionBefore?.id !== optionAfter?.id,
+				optionIdBefore: this._options.reporter.includeOptions ? optionBefore?.id : undefined,
+				optionIdAfter: this._options.reporter.includeOptions ? optionAfter?.id : undefined,
+				optionLabelBefore: this._options.reporter.includeOptions ? optionBefore?.label : undefined,
+				optionLabelAfter: this._options.reporter.includeOptions ? optionAfter?.label : undefined
+			});
 		}
 	}
 }
@@ -411,11 +417,24 @@ type ActionWidgetDropdownClosedEvent = {
 type ActionWidgetDropdownClosedClassification = {
 	id: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The telemetry id of the dropdown picker.' };
 	name: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The telemetry name of the dropdown picker.' };
-	selectionChanged: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Whether the user changed the selected option.' };
+	selectionChanged: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Whether the user changed the selected option.';
+	};
 	optionIdBefore: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The option configured before opening the dropdown.' };
 	optionIdAfter: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The option configured after closing the dropdown.' };
-	optionLabelBefore: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The label of the option configured before opening the dropdown.' };
-	optionLabelAfter: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The label of the option configured after closing the dropdown.' };
+	optionLabelBefore: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'The label of the option configured before opening the dropdown.';
+	};
+	optionLabelAfter: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'The label of the option configured after closing the dropdown.';
+	};
 	owner: 'benibenj';
 	comment: 'Tracks action widget dropdown usage and selection changes.';
 };

@@ -27,7 +27,14 @@ import { IChatDebugEvent, IChatDebugService } from '../../common/chatDebugServic
 import { debugEventMatchesText } from '../../common/chatDebugEvents.js';
 import { IChatService } from '../../common/chatService/chatService.js';
 import { LocalChatSessionUri } from '../../common/model/chatUri.js';
-import { ChatDebugEventRenderer, ChatDebugEventDelegate, ChatDebugEventTreeRenderer, getEventCreatedText, getEventNameText, getEventDetailsText } from './chatDebugEventList.js';
+import {
+	ChatDebugEventRenderer,
+	ChatDebugEventDelegate,
+	ChatDebugEventTreeRenderer,
+	getEventCreatedText,
+	getEventNameText,
+	getEventDetailsText
+} from './chatDebugEventList.js';
 import { setupBreadcrumbKeyboardNavigation, TextBreadcrumbItem, LogsViewMode } from './chatDebugTypes.js';
 import { ChatDebugFilterState, bindFilterContextKeys } from './chatDebugFilters.js';
 import { ChatDebugDetailPanel } from './chatDebugDetailPanel.js';
@@ -42,11 +49,10 @@ const PAGE_SIZE = 1000;
 
 export const enum LogsNavigation {
 	Home = 'home',
-	Overview = 'overview',
+	Overview = 'overview'
 }
 
 export class ChatDebugLogsView extends Disposable {
-
 	private readonly _onNavigate = this._register(new Emitter<LogsNavigation>());
 	readonly onNavigate = this._onNavigate.event;
 
@@ -92,7 +98,7 @@ export class ChatDebugLogsView extends Disposable {
 		@IInstantiationService private readonly instantiationService: IInstantiationService,
 		@IContextKeyService private readonly contextKeyService: IContextKeyService,
 		@IClipboardService private readonly clipboardService: IClipboardService,
-		@IContextMenuService private readonly contextMenuService: IContextMenuService,
+		@IContextMenuService private readonly contextMenuService: IContextMenuService
 	) {
 		super();
 		this.refreshScheduler = this._register(new RunOnceScheduler(() => this.refreshList(), 50));
@@ -103,18 +109,20 @@ export class ChatDebugLogsView extends Disposable {
 		const breadcrumbContainer = DOM.append(this.container, $('.chat-debug-breadcrumb'));
 		this.breadcrumbWidget = this._register(new BreadcrumbsWidget(breadcrumbContainer, 3, undefined, Codicon.chevronRight, defaultBreadcrumbsWidgetStyles));
 		this._register(setupBreadcrumbKeyboardNavigation(breadcrumbContainer, this.breadcrumbWidget));
-		this._register(this.breadcrumbWidget.onDidSelectItem(e => {
-			if (e.type === 'select' && e.item instanceof TextBreadcrumbItem) {
-				this.breadcrumbWidget.setSelection(undefined);
-				const items = this.breadcrumbWidget.getItems();
-				const idx = items.indexOf(e.item);
-				if (idx === 0) {
-					this._onNavigate.fire(LogsNavigation.Home);
-				} else if (idx === 1) {
-					this._onNavigate.fire(LogsNavigation.Overview);
+		this._register(
+			this.breadcrumbWidget.onDidSelectItem(e => {
+				if (e.type === 'select' && e.item instanceof TextBreadcrumbItem) {
+					this.breadcrumbWidget.setSelection(undefined);
+					const items = this.breadcrumbWidget.getItems();
+					const idx = items.indexOf(e.item);
+					if (idx === 0) {
+						this._onNavigate.fire(LogsNavigation.Home);
+					} else if (idx === 1) {
+						this._onNavigate.fire(LogsNavigation.Overview);
+					}
 				}
-			}
-		}));
+			})
+		);
 
 		// Header (filter)
 		this.headerContainer = DOM.append(this.container, $('.chat-debug-editor-header'));
@@ -124,37 +132,51 @@ export class ChatDebugLogsView extends Disposable {
 		const syncContextKeys = bindFilterContextKeys(this.filterState, scopedContextKeyService);
 		syncContextKeys();
 
-		const childInstantiationService = this._register(this.instantiationService.createChild(
-			new ServiceCollection([IContextKeyService, scopedContextKeyService])
-		));
-		this.filterWidget = this._register(childInstantiationService.createInstance(FilterWidget, {
-			placeholder: localize('chatDebug.search', "Filter (e.g. text, !exclude, before:YYYY-MM-DDTHH:MM:SS)"),
-			ariaLabel: localize('chatDebug.filterAriaLabel', "Filter debug events"),
-		}));
+		const childInstantiationService = this._register(
+			this.instantiationService.createChild(new ServiceCollection([IContextKeyService, scopedContextKeyService]))
+		);
+		this.filterWidget = this._register(
+			childInstantiationService.createInstance(FilterWidget, {
+				placeholder: localize('chatDebug.search', 'Filter (e.g. text, !exclude, before:YYYY-MM-DDTHH:MM:SS)'),
+				ariaLabel: localize('chatDebug.filterAriaLabel', 'Filter debug events')
+			})
+		);
 
 		// View mode toggle
-		this.viewModeToggle = this._register(new Button(this.headerContainer, { ...defaultButtonStyles, secondary: true, title: localize('chatDebug.toggleViewMode', "Toggle between list and tree view") }));
+		this.viewModeToggle = this._register(
+			new Button(this.headerContainer, {
+				...defaultButtonStyles,
+				secondary: true,
+				title: localize('chatDebug.toggleViewMode', 'Toggle between list and tree view')
+			})
+		);
 		this.viewModeToggle.element.classList.add('chat-debug-view-mode-toggle', 'monaco-text-button');
 		this.updateViewModeToggle();
-		this._register(this.viewModeToggle.onDidClick(() => {
-			this.toggleViewMode();
-		}));
+		this._register(
+			this.viewModeToggle.onDidClick(() => {
+				this.toggleViewMode();
+			})
+		);
 
 		const filterContainer = DOM.append(this.headerContainer, $('.viewpane-filter-container'));
 		filterContainer.appendChild(this.filterWidget.element);
 
-		this._register(this.filterWidget.onDidChangeFilterText(text => {
-			this.filterState.setTextFilter(text);
-		}));
+		this._register(
+			this.filterWidget.onDidChangeFilterText(text => {
+				this.filterState.setTextFilter(text);
+			})
+		);
 
 		// React to shared filter state changes
-		this._register(this.filterState.onDidChange(() => {
-			syncContextKeys();
-			this.updateMoreFiltersChecked();
-			this.visibleLimit = PAGE_SIZE;
-			this.filterDirty = true;
-			this.refreshList();
-		}));
+		this._register(
+			this.filterState.onDidChange(() => {
+				syncContextKeys();
+				this.updateMoreFiltersChecked();
+				this.visibleLimit = PAGE_SIZE;
+				this.filterDirty = true;
+				this.refreshList();
+			})
+		);
 
 		// Content wrapper (flex row: main column + detail panel)
 		const contentContainer = DOM.append(this.container, $('.chat-debug-logs-content'));
@@ -164,15 +186,17 @@ export class ChatDebugLogsView extends Disposable {
 
 		// Table header
 		this.tableHeader = DOM.append(mainColumn, $('.chat-debug-table-header'));
-		DOM.append(this.tableHeader, $('span.chat-debug-col-created', undefined, localize('chatDebug.col.created', "Created")));
-		DOM.append(this.tableHeader, $('span.chat-debug-col-name', undefined, localize('chatDebug.col.name', "Name")));
-		DOM.append(this.tableHeader, $('span.chat-debug-col-details', undefined, localize('chatDebug.col.details', "Details")));
+		DOM.append(this.tableHeader, $('span.chat-debug-col-created', undefined, localize('chatDebug.col.created', 'Created')));
+		DOM.append(this.tableHeader, $('span.chat-debug-col-name', undefined, localize('chatDebug.col.name', 'Name')));
+		DOM.append(this.tableHeader, $('span.chat-debug-col-details', undefined, localize('chatDebug.col.details', 'Details')));
 
 		// Progress bar (shown when session is in progress)
-		this.progressBar = this._register(new ProgressBar(mainColumn, {
-			...defaultProgressBarStyles,
-			ariaLabel: localize('chatDebug.progressAriaLabel', "Chat debug logs loading progress")
-		}));
+		this.progressBar = this._register(
+			new ProgressBar(mainColumn, {
+				...defaultProgressBarStyles,
+				ariaLabel: localize('chatDebug.progressAriaLabel', 'Chat debug logs loading progress')
+			})
+		);
 
 		// Body container
 		this.bodyContainer = DOM.append(mainColumn, $('.chat-debug-logs-body'));
@@ -188,18 +212,27 @@ export class ChatDebugLogsView extends Disposable {
 		const accessibilityProvider = {
 			getAriaLabel: (e: IChatDebugEvent) => {
 				switch (e.kind) {
-					case 'toolCall': return localize('chatDebug.aria.toolCall', "Tool call: {0}{1}", e.toolName, e.result ? ` (${e.result})` : '');
-					case 'modelTurn': return localize('chatDebug.aria.modelTurn', "Model turn: {0}{1}{2}",
-						e.model ?? localize('chatDebug.aria.model', "model"),
-						e.totalTokens !== undefined ? localize('chatDebug.aria.tokenCount', " {0} tokens", e.totalTokens) : '',
-						e.cachedTokens !== undefined ? localize('chatDebug.aria.cachedTokens', " {0} cached", e.cachedTokens) : '');
-					case 'generic': return `${e.category ? e.category + ': ' : ''}${e.name}: ${e.details ?? ''}`;
-					case 'subagentInvocation': return localize('chatDebug.aria.subagent', "Subagent: {0}{1}", e.agentName, e.description ? ` - ${e.description}` : '');
-					case 'userMessage': return localize('chatDebug.aria.userMessage', "User message: {0}", e.message);
-					case 'agentResponse': return localize('chatDebug.aria.agentResponse', "Agent response: {0}", e.message);
+					case 'toolCall':
+						return localize('chatDebug.aria.toolCall', 'Tool call: {0}{1}', e.toolName, e.result ? ` (${e.result})` : '');
+					case 'modelTurn':
+						return localize(
+							'chatDebug.aria.modelTurn',
+							'Model turn: {0}{1}{2}',
+							e.model ?? localize('chatDebug.aria.model', 'model'),
+							e.totalTokens !== undefined ? localize('chatDebug.aria.tokenCount', ' {0} tokens', e.totalTokens) : '',
+							e.cachedTokens !== undefined ? localize('chatDebug.aria.cachedTokens', ' {0} cached', e.cachedTokens) : ''
+						);
+					case 'generic':
+						return `${e.category ? e.category + ': ' : ''}${e.name}: ${e.details ?? ''}`;
+					case 'subagentInvocation':
+						return localize('chatDebug.aria.subagent', 'Subagent: {0}{1}', e.agentName, e.description ? ` - ${e.description}` : '');
+					case 'userMessage':
+						return localize('chatDebug.aria.userMessage', 'User message: {0}', e.message);
+					case 'agentResponse':
+						return localize('chatDebug.aria.agentResponse', 'Agent response: {0}', e.message);
 				}
 			},
-			getWidgetAriaLabel: () => localize('chatDebug.ariaLabel', "Chat Debug Events"),
+			getWidgetAriaLabel: () => localize('chatDebug.ariaLabel', 'Chat Debug Events')
 		};
 		let nextFallbackId = 0;
 		const fallbackIds = new WeakMap<IChatDebugEvent, string>();
@@ -217,76 +250,92 @@ export class ChatDebugLogsView extends Disposable {
 			}
 		};
 
-		this.list = this._register(this.instantiationService.createInstance(
-			WorkbenchList<IChatDebugEvent>,
-			'ChatDebugEvents',
-			this.listContainer,
-			new ChatDebugEventDelegate(),
-			[new ChatDebugEventRenderer()],
-			{ identityProvider, accessibilityProvider }
-		));
+		this.list = this._register(
+			this.instantiationService.createInstance(
+				WorkbenchList<IChatDebugEvent>,
+				'ChatDebugEvents',
+				this.listContainer,
+				new ChatDebugEventDelegate(),
+				[new ChatDebugEventRenderer()],
+				{ identityProvider, accessibilityProvider }
+			)
+		);
 
 		// Tree container (default view)
 		this.treeContainer = DOM.append(this.bodyContainer, $('.chat-debug-list-container'));
 
-		this.tree = this._register(this.instantiationService.createInstance(
-			WorkbenchObjectTree<IChatDebugEvent, void>,
-			'ChatDebugEventsTree',
-			this.treeContainer,
-			new ChatDebugEventDelegate(),
-			[new ChatDebugEventTreeRenderer()],
-			{ identityProvider, accessibilityProvider }
-		));
+		this.tree = this._register(
+			this.instantiationService.createInstance(
+				WorkbenchObjectTree<IChatDebugEvent, void>,
+				'ChatDebugEventsTree',
+				this.treeContainer,
+				new ChatDebugEventDelegate(),
+				[new ChatDebugEventTreeRenderer()],
+				{ identityProvider, accessibilityProvider }
+			)
+		);
 
 		// Detail panel (sibling of main column so it aligns with table header)
 		this.detailPanel = this._register(this.instantiationService.createInstance(ChatDebugDetailPanel, contentContainer));
-		this._register(this.detailPanel.onDidChangeWidth(() => {
-			if (this.currentDimension) {
-				this.layout(this.currentDimension);
-			}
-		}));
-		this._register(this.detailPanel.onDidHide(() => {
-			if (this.list.getSelection().length > 0) {
-				this.list.setSelection([]);
-			}
-			if (this.tree.getSelection().length > 0) {
-				this.tree.setSelection([]);
-			}
-			if (this.currentDimension) {
-				this.layout(this.currentDimension);
-			}
-		}));
+		this._register(
+			this.detailPanel.onDidChangeWidth(() => {
+				if (this.currentDimension) {
+					this.layout(this.currentDimension);
+				}
+			})
+		);
+		this._register(
+			this.detailPanel.onDidHide(() => {
+				if (this.list.getSelection().length > 0) {
+					this.list.setSelection([]);
+				}
+				if (this.tree.getSelection().length > 0) {
+					this.tree.setSelection([]);
+				}
+				if (this.currentDimension) {
+					this.layout(this.currentDimension);
+				}
+			})
+		);
 
 		// Context menu
-		this._register(this.list.onContextMenu(e => {
-			if (e.element) {
-				this.showEventContextMenu(e.element, e.browserEvent);
-			}
-		}));
-		this._register(this.tree.onContextMenu(e => {
-			if (e.element) {
-				this.showEventContextMenu(e.element, e.browserEvent);
-			}
-		}));
+		this._register(
+			this.list.onContextMenu(e => {
+				if (e.element) {
+					this.showEventContextMenu(e.element, e.browserEvent);
+				}
+			})
+		);
+		this._register(
+			this.tree.onContextMenu(e => {
+				if (e.element) {
+					this.showEventContextMenu(e.element, e.browserEvent);
+				}
+			})
+		);
 
 		// Resolve event details on selection
-		this._register(this.list.onDidChangeSelection(e => {
-			const selected = e.elements[0];
-			if (selected) {
-				this.detailPanel.show(selected);
-			} else {
-				this.detailPanel.hide();
-			}
-		}));
+		this._register(
+			this.list.onDidChangeSelection(e => {
+				const selected = e.elements[0];
+				if (selected) {
+					this.detailPanel.show(selected);
+				} else {
+					this.detailPanel.hide();
+				}
+			})
+		);
 
-		this._register(this.tree.onDidChangeSelection(e => {
-			const selected = e.elements[0];
-			if (selected) {
-				this.detailPanel.show(selected);
-			} else {
-				this.detailPanel.hide();
-			}
-		}));
+		this._register(
+			this.tree.onDidChangeSelection(e => {
+				const selected = e.elements[0];
+				if (selected) {
+					this.detailPanel.show(selected);
+				} else {
+					this.detailPanel.hide();
+				}
+			})
+		);
 	}
 
 	setSession(sessionResource: URI): void {
@@ -322,11 +371,14 @@ export class ChatDebugLogsView extends Disposable {
 		if (!this.currentSessionResource) {
 			return;
 		}
-		const sessionTitle = this.chatService.getSessionTitle(this.currentSessionResource) || LocalChatSessionUri.parseLocalSessionId(this.currentSessionResource) || this.currentSessionResource.toString();
+		const sessionTitle =
+			this.chatService.getSessionTitle(this.currentSessionResource) ||
+			LocalChatSessionUri.parseLocalSessionId(this.currentSessionResource) ||
+			this.currentSessionResource.toString();
 		this.breadcrumbWidget.setItems([
-			new TextBreadcrumbItem(localize('chatDebug.title', "Agent Debug Logs"), true),
+			new TextBreadcrumbItem(localize('chatDebug.title', 'Agent Debug Logs'), true),
 			new TextBreadcrumbItem(sessionTitle, true),
-			new TextBreadcrumbItem(localize('chatDebug.logs', "Logs")),
+			new TextBreadcrumbItem(localize('chatDebug.logs', 'Logs'))
 		]);
 	}
 
@@ -456,9 +508,15 @@ export class ChatDebugLogsView extends Disposable {
 			this.cachedExcludeTerms = [];
 			return;
 		}
-		const terms = textOnly.split(',').map(t => t.trim()).filter(t => t.length > 0);
+		const terms = textOnly
+			.split(',')
+			.map(t => t.trim())
+			.filter(t => t.length > 0);
 		this.cachedIncludeTerms = terms.filter(t => !t.startsWith('!'));
-		this.cachedExcludeTerms = terms.filter(t => t.startsWith('!')).map(t => t.slice(1).trim()).filter(t => t.length > 0);
+		this.cachedExcludeTerms = terms
+			.filter(t => t.startsWith('!'))
+			.map(t => t.slice(1).trim())
+			.filter(t => t.length > 0);
 	}
 
 	private scheduleRefresh(): void {
@@ -557,7 +615,7 @@ export class ChatDebugLogsView extends Disposable {
 				element: event,
 				children: children?.map(toTreeElement),
 				collapsible: (children?.length ?? 0) > 0,
-				collapsed: false,
+				collapsed: false
 			};
 		};
 
@@ -578,18 +636,22 @@ export class ChatDebugLogsView extends Disposable {
 			this.showMoreStatusLabel = DOM.append(this.showMoreContainer, $('span.chat-debug-logs-show-more-status'));
 		}
 		if (!this.showMoreBtn) {
-			this.showMoreBtn = this.showMoreDisposables.add(new Button(this.showMoreContainer, { ...defaultButtonStyles, secondary: true, title: localize('chatDebug.showMoreTitle', "Load more events") }));
-			this.showMoreDisposables.add(this.showMoreBtn.onDidClick(() => {
-				this.visibleLimit += PAGE_SIZE;
-				this.refreshList();
-			}));
+			this.showMoreBtn = this.showMoreDisposables.add(
+				new Button(this.showMoreContainer, { ...defaultButtonStyles, secondary: true, title: localize('chatDebug.showMoreTitle', 'Load more events') })
+			);
+			this.showMoreDisposables.add(
+				this.showMoreBtn.onDidClick(() => {
+					this.visibleLimit += PAGE_SIZE;
+					this.refreshList();
+				})
+			);
 		}
 
 		const shown = Math.min(this.visibleLimit, totalFiltered);
 		const remaining = totalFiltered - shown;
 
-		this.showMoreStatusLabel.textContent = localize('chatDebug.showingCount', "Showing {0} of {1} events", shown, totalFiltered);
-		this.showMoreBtn.label = localize('chatDebug.showMore', "Show More ({0})", remaining);
+		this.showMoreStatusLabel.textContent = localize('chatDebug.showingCount', 'Showing {0} of {1} events', shown, totalFiltered);
+		this.showMoreBtn.label = localize('chatDebug.showMore', 'Show More ({0})', remaining);
 
 		if (!this.showMoreVisible) {
 			DOM.show(this.showMoreContainer);
@@ -622,9 +684,9 @@ export class ChatDebugLogsView extends Disposable {
 
 		const labelContainer = DOM.append(el, $('span.chat-debug-view-mode-labels'));
 		const treeLabel = DOM.append(labelContainer, $('span.chat-debug-view-mode-label'));
-		treeLabel.textContent = localize('chatDebug.treeView', "Tree View");
+		treeLabel.textContent = localize('chatDebug.treeView', 'Tree View');
 		const listLabel = DOM.append(labelContainer, $('span.chat-debug-view-mode-label'));
-		listLabel.textContent = localize('chatDebug.listView', "List View");
+		listLabel.textContent = localize('chatDebug.listView', 'List View');
 
 		if (isTree) {
 			listLabel.classList.add('hidden');
@@ -633,8 +695,8 @@ export class ChatDebugLogsView extends Disposable {
 		}
 
 		const activeLabel = isTree
-			? localize('chatDebug.switchToListView', "Switch to List View")
-			: localize('chatDebug.switchToTreeView', "Switch to Tree View");
+			? localize('chatDebug.switchToListView', 'Switch to List View')
+			: localize('chatDebug.switchToTreeView', 'Switch to Tree View');
 		el.setAttribute('aria-label', activeLabel);
 		this.viewModeToggle.setTitle(activeLabel);
 	}
@@ -650,22 +712,25 @@ export class ChatDebugLogsView extends Disposable {
 		const row = [getEventCreatedText(event), getEventNameText(event), getEventDetailsText(event)].filter(Boolean).join('\t');
 		const name = getEventNameText(event);
 		this.contextMenuService.showContextMenu({
-			getAnchor: () => DOM.isMouseEvent(browserEvent)
-				? new StandardMouseEvent(DOM.getWindow(this.container), browserEvent)
-				: this.container,
+			getAnchor: () => (DOM.isMouseEvent(browserEvent) ? new StandardMouseEvent(DOM.getWindow(this.container), browserEvent) : this.container),
 			getActions: () => [
-				new Action('chatDebug.copyTimestamp', localize('chatDebug.copyTimestamp', "Copy Timestamp"), undefined, true, () => this.clipboardService.writeText(timestamp)),
-				new Action('chatDebug.copyRow', localize('chatDebug.copyRow', "Copy Row"), undefined, true, () => this.clipboardService.writeText(row)),
+				new Action('chatDebug.copyTimestamp', localize('chatDebug.copyTimestamp', 'Copy Timestamp'), undefined, true, () =>
+					this.clipboardService.writeText(timestamp)
+				),
+				new Action('chatDebug.copyRow', localize('chatDebug.copyRow', 'Copy Row'), undefined, true, () => this.clipboardService.writeText(row)),
 				new Separator(),
-				new Action('chatDebug.filterBefore', localize('chatDebug.filterBefore', "Filter Before Timestamp"), undefined, true, () => this.applyFilterToken(`before:${timestamp}`)),
-				new Action('chatDebug.filterAfter', localize('chatDebug.filterAfter', "Filter After Timestamp"), undefined, true, () => this.applyFilterToken(`after:${timestamp}`)),
-				new Action('chatDebug.filterName', localize('chatDebug.filterName', "Filter Name"), undefined, !!name, () => this.applyFilterToken(name)),
-			],
+				new Action('chatDebug.filterBefore', localize('chatDebug.filterBefore', 'Filter Before Timestamp'), undefined, true, () =>
+					this.applyFilterToken(`before:${timestamp}`)
+				),
+				new Action('chatDebug.filterAfter', localize('chatDebug.filterAfter', 'Filter After Timestamp'), undefined, true, () =>
+					this.applyFilterToken(`after:${timestamp}`)
+				),
+				new Action('chatDebug.filterName', localize('chatDebug.filterName', 'Filter Name'), undefined, !!name, () => this.applyFilterToken(name))
+			]
 		});
 	}
 
 	private applyFilterToken(token: string): void {
 		this.filterWidget.setFilterText(token);
 	}
-
 }

@@ -25,11 +25,13 @@ export interface IRunCommandOptions {
 }
 
 export class QuickAccess {
-
-	constructor(private code: Code, private editors: Editors, private quickInput: QuickInput) { }
+	constructor(
+		private code: Code,
+		private editors: Editors,
+		private quickInput: QuickInput
+	) {}
 
 	async openFileQuickAccessAndWait(searchValue: string, expectedFirstElementNameOrExpectedResultCount: string | number): Promise<void> {
-
 		// make sure the file quick access is not "polluted"
 		// with entries from the editor history when opening
 		await this.runCommand('workbench.action.clearEditorHistoryWithoutConfirm', { match: 'fuzzy' });
@@ -75,7 +77,9 @@ export class QuickAccess {
 							return PollingStrategy.Stop;
 						}
 
-						this.code.logger.log(`QuickAccess: file search returned ${elementNames.length} results but was expecting ${expectedFirstElementNameOrExpectedResultCount}, will retry...`);
+						this.code.logger.log(
+							`QuickAccess: file search returned ${elementNames.length} results but was expecting ${expectedFirstElementNameOrExpectedResultCount}, will retry...`
+						);
 
 						retry = true;
 
@@ -90,7 +94,9 @@ export class QuickAccess {
 							return PollingStrategy.Stop;
 						}
 
-						this.code.logger.log(`QuickAccess: file search returned ${firstElementName} as first result but was expecting ${expectedFirstElementNameOrExpectedResultCount}, will retry...`);
+						this.code.logger.log(
+							`QuickAccess: file search returned ${firstElementName} as first result but was expecting ${expectedFirstElementNameOrExpectedResultCount}, will retry...`
+						);
 
 						retry = true;
 
@@ -121,7 +127,9 @@ export class QuickAccess {
 			if (typeof expectedFirstElementNameOrExpectedResultCount === 'string') {
 				throw new Error(`Quick open file search was unable to find '${expectedFirstElementNameOrExpectedResultCount}' after 10 attempts, giving up.`);
 			} else {
-				throw new Error(`Quick open file search was unable to find ${expectedFirstElementNameOrExpectedResultCount} result items after 10 attempts, giving up.`);
+				throw new Error(
+					`Quick open file search was unable to find ${expectedFirstElementNameOrExpectedResultCount} result items after 10 attempts, giving up.`
+				);
 			}
 		}
 	}
@@ -152,7 +160,6 @@ export class QuickAccess {
 
 		// Other parts of code might steal focus away from quickinput :(
 		while (retries < 5) {
-
 			try {
 				// Await for quick input widget opened
 				const accept = () => this.quickInput.waitForQuickInputOpened(10);
@@ -166,7 +173,6 @@ export class QuickAccess {
 						break;
 					case QuickAccessKind.Commands:
 						await this.code.dispatchKeybinding(process.platform === 'darwin' ? 'cmd+shift+p' : 'ctrl+shift+p', async () => {
-
 							await this.code.wait(100);
 							await this.quickInput.waitForQuickInputOpened(10);
 						});
@@ -180,7 +186,7 @@ export class QuickAccess {
 
 				// Retry
 				await this.quickInput.waitForNoProxyLoginDialog();
-				await this.code.dispatchKeybinding('escape', async () => { });
+				await this.code.dispatchKeybinding('escape', async () => {});
 			}
 		}
 
@@ -215,7 +221,9 @@ export class QuickAccess {
 
 				return element.id === commandId;
 			} catch (error) {
-				this.code.logger.log(`QuickAccess.runCommand(commandId: ${commandId}, match: ${match}): waiting for a focused command failed (${error}), will retry...`);
+				this.code.logger.log(
+					`QuickAccess.runCommand(commandId: ${commandId}, match: ${match}): waiting for a focused command failed (${error}), will retry...`
+				);
 				return false;
 			}
 		};
@@ -223,7 +231,6 @@ export class QuickAccess {
 		let hasCommandFound = await openCommandPalletteAndTypeCommand();
 
 		if (!hasCommandFound) {
-
 			this.code.logger.log(`QuickAccess: No ${match} match for '${commandId}', will retry...`);
 			await this.quickInput.closeQuickInput();
 
@@ -258,7 +265,9 @@ export class QuickAccess {
 				if (++selectRetries > 3) {
 					throw err;
 				}
-				this.code.logger.log(`QuickAccess.runCommand(commandId: ${commandId}, match: ${match}): selectQuickInputElement failed (${err}), will retry...`);
+				this.code.logger.log(
+					`QuickAccess.runCommand(commandId: ${commandId}, match: ${match}): selectQuickInputElement failed (${err}), will retry...`
+				);
 				try {
 					await this.quickInput.closeQuickInput();
 				} catch {
@@ -276,7 +285,6 @@ export class QuickAccess {
 		let retries = 0;
 
 		while (++retries < 10) {
-
 			// open quick outline via keybinding
 			await this.openQuickAccessWithRetry(QuickAccessKind.Symbols);
 
@@ -295,7 +303,6 @@ export class QuickAccess {
 	}
 
 	async getVisibleCommandNames(searchValue: string): Promise<string[]> {
-
 		// open commands picker
 		await this.openQuickAccessWithRetry(QuickAccessKind.Commands, `>${searchValue}`);
 

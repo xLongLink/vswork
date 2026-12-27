@@ -11,8 +11,6 @@ import { ITypeScriptServiceClient } from '../typescriptService';
 import { readUnifiedConfig } from '../utils/configuration';
 import FileConfigurationManager from './fileConfigurationManager';
 
-
-
 const defaultJsDoc = new vscode.SnippetString(`/**\n * $0\n */`);
 
 class JsDocCompletionItem extends vscode.CompletionItem {
@@ -21,7 +19,7 @@ class JsDocCompletionItem extends vscode.CompletionItem {
 		public readonly position: vscode.Position
 	) {
 		super('/** */', vscode.CompletionItemKind.Text);
-		this.detail = vscode.l10n.t("JSDoc comment");
+		this.detail = vscode.l10n.t('JSDoc comment');
 		this.sortText = '\0';
 
 		const line = document.lineAt(position.line).text;
@@ -34,19 +32,24 @@ class JsDocCompletionItem extends vscode.CompletionItem {
 }
 
 class JsDocCompletionProvider implements vscode.CompletionItemProvider {
-
 	constructor(
 		private readonly client: ITypeScriptServiceClient,
 		private readonly language: LanguageDescription,
-		private readonly fileConfigurationManager: FileConfigurationManager,
-	) { }
+		private readonly fileConfigurationManager: FileConfigurationManager
+	) {}
 
 	public async provideCompletionItems(
 		document: vscode.TextDocument,
 		position: vscode.Position,
 		token: vscode.CancellationToken
 	): Promise<vscode.CompletionItem[] | undefined> {
-		if (!readUnifiedConfig<boolean>('suggest.jsdoc.enabled', true, { scope: document, fallbackSection: this.language.id, fallbackSubSectionNameOverride: 'suggest.completeJSDocs' })) {
+		if (
+			!readUnifiedConfig<boolean>('suggest.jsdoc.enabled', true, {
+				scope: document,
+				fallbackSection: this.language.id,
+				fallbackSubSectionNameOverride: 'suggest.completeJSDocs'
+			})
+		) {
 			return undefined;
 		}
 
@@ -83,10 +86,7 @@ class JsDocCompletionProvider implements vscode.CompletionItemProvider {
 		return [item];
 	}
 
-	private isPotentiallyValidDocCompletionPosition(
-		document: vscode.TextDocument,
-		position: vscode.Position
-	): boolean {
+	private isPotentiallyValidDocCompletionPosition(document: vscode.TextDocument, position: vscode.Position): boolean {
 		// Only show the JSdoc completion when the everything before the cursor is whitespace
 		// or could be the opening of a comment
 		const line = document.lineAt(position.line).text;
@@ -106,7 +106,7 @@ export function templateToSnippet(template: string): vscode.SnippetString {
 	let snippetIndex = 1;
 	template = template.replace(/\$/g, '\\$'); // CodeQL [SM02383] This is only used for text which is put into the editor. It is not for rendered html
 	template = template.replace(/^[ \t]*(?=(\/|[ ]\*))/gm, '');
-	template = template.replace(/^(\/\*\*\s*\*[ ]*)$/m, (x) => x + `\$0`);
+	template = template.replace(/^(\/\*\*\s*\*[ ]*)$/m, x => x + `\$0`);
 	template = template.replace(/\* @param([ ]\{\S+\})?\s+(\S+)[ \t]*$/gm, (_param, type, post) => {
 		let out = '* @param ';
 		if (type === ' {any}' || type === ' {*}') {
@@ -127,10 +127,7 @@ export function register(
 	selector: DocumentSelector,
 	language: LanguageDescription,
 	client: ITypeScriptServiceClient,
-	fileConfigurationManager: FileConfigurationManager,
-
+	fileConfigurationManager: FileConfigurationManager
 ): vscode.Disposable {
-	return vscode.languages.registerCompletionItemProvider(selector.syntax,
-		new JsDocCompletionProvider(client, language, fileConfigurationManager),
-		'*');
+	return vscode.languages.registerCompletionItemProvider(selector.syntax, new JsDocCompletionProvider(client, language, fileConfigurationManager), '*');
 }

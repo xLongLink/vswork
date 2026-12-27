@@ -7,7 +7,18 @@ import { Event } from '../../../../base/common/event.js';
 import { Registry } from '../../../../platform/registry/common/platform.js';
 import { ResourceMap } from '../../../../base/common/map.js';
 import { createDecorator, IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
-import { IEditorFactoryRegistry, IFileEditorInput, IUntypedEditorInput, IUntypedFileEditorInput, EditorExtensions, isResourceDiffEditorInput, isResourceSideBySideEditorInput, IUntitledTextResourceEditorInput, DEFAULT_EDITOR_ASSOCIATION, isResourceMergeEditorInput } from '../../../common/editor.js';
+import {
+	IEditorFactoryRegistry,
+	IFileEditorInput,
+	IUntypedEditorInput,
+	IUntypedFileEditorInput,
+	EditorExtensions,
+	isResourceDiffEditorInput,
+	isResourceSideBySideEditorInput,
+	IUntitledTextResourceEditorInput,
+	DEFAULT_EDITOR_ASSOCIATION,
+	isResourceMergeEditorInput
+} from '../../../common/editor.js';
 import { EditorInput } from '../../../common/editor/editorInput.js';
 import { INewUntitledTextEditorOptions, IUntitledTextEditorService } from '../../untitled/common/untitledTextEditorService.js';
 import { Schemas } from '../../../../base/common/network.js';
@@ -28,7 +39,6 @@ import { onUnexpectedError } from '../../../../base/common/errors.js';
 export const ITextEditorService = createDecorator<ITextEditorService>('textEditorService');
 
 export interface ITextEditorService {
-
 	readonly _serviceBrand: undefined;
 
 	/**
@@ -57,7 +67,6 @@ export interface ITextEditorService {
 }
 
 class FileEditorInputLeakError extends Error {
-
 	constructor(message: string, stack: string) {
 		super(message);
 
@@ -67,7 +76,6 @@ class FileEditorInputLeakError extends Error {
 }
 
 export class TextEditorService extends Disposable implements ITextEditorService {
-
 	declare readonly _serviceBrand: undefined;
 
 	private readonly editorInputCache = new ResourceMap<TextResourceEditorInput | IFileEditorInput | UntitledTextEditorInput>();
@@ -89,21 +97,23 @@ export class TextEditorService extends Disposable implements ITextEditorService 
 	}
 
 	private registerDefaultEditor(): void {
-		this._register(this.editorResolverService.registerEditor(
-			'*',
-			{
-				id: DEFAULT_EDITOR_ASSOCIATION.id,
-				label: DEFAULT_EDITOR_ASSOCIATION.displayName,
-				detail: DEFAULT_EDITOR_ASSOCIATION.providerDisplayName,
-				priority: RegisteredEditorPriority.builtin
-			},
-			{},
-			{
-				createEditorInput: editor => ({ editor: this.createTextEditor(editor) }),
-				createUntitledEditorInput: untitledEditor => ({ editor: this.createTextEditor(untitledEditor) }),
-				createDiffEditorInput: diffEditor => ({ editor: this.createTextEditor(diffEditor) })
-			}
-		));
+		this._register(
+			this.editorResolverService.registerEditor(
+				'*',
+				{
+					id: DEFAULT_EDITOR_ASSOCIATION.id,
+					label: DEFAULT_EDITOR_ASSOCIATION.displayName,
+					detail: DEFAULT_EDITOR_ASSOCIATION.providerDisplayName,
+					priority: RegisteredEditorPriority.builtin
+				},
+				{},
+				{
+					createEditorInput: editor => ({ editor: this.createTextEditor(editor) }),
+					createUntitledEditorInput: untitledEditor => ({ editor: this.createTextEditor(untitledEditor) }),
+					createDiffEditorInput: diffEditor => ({ editor: this.createTextEditor(diffEditor) })
+				}
+			)
+		);
 	}
 
 	resolveTextEditor(input: IUntypedEditorInput): Promise<EditorInput>;
@@ -115,7 +125,6 @@ export class TextEditorService extends Disposable implements ITextEditorService 
 	createTextEditor(input: IUntypedEditorInput): EditorInput;
 	createTextEditor(input: IUntypedFileEditorInput): IFileEditorInput;
 	createTextEditor(input: IUntypedEditorInput | IUntypedFileEditorInput): EditorInput | IFileEditorInput {
-
 		// Merge Editor Not Supported (we fallback to showing the result only)
 		if (isResourceMergeEditorInput(input)) {
 			return this.createTextEditor(input.result);
@@ -139,7 +148,7 @@ export class TextEditorService extends Disposable implements ITextEditorService 
 
 		// Untitled text file support
 		const untitledInput = input as IUntitledTextResourceEditorInput;
-		if (untitledInput.forceUntitled || !untitledInput.resource || (untitledInput.resource.scheme === Schemas.untitled)) {
+		if (untitledInput.forceUntitled || !untitledInput.resource || untitledInput.resource.scheme === Schemas.untitled) {
 			const untitledOptions: Partial<INewUntitledTextEditorOptions> = {
 				languageId: untitledInput.languageId,
 				initialValue: untitledInput.contents,
@@ -164,7 +173,6 @@ export class TextEditorService extends Disposable implements ITextEditorService 
 		// Text File/Resource Editor Support
 		const textResourceEditorInput = input as IUntypedFileEditorInput;
 		if (textResourceEditorInput.resource instanceof URI) {
-
 			// Derive the label from the path if not provided explicitly
 			const label = textResourceEditorInput.label || basename(textResourceEditorInput.resource);
 
@@ -177,66 +185,84 @@ export class TextEditorService extends Disposable implements ITextEditorService 
 			// with different resource forms (e.g. path casing on Windows)
 			const canonicalResource = this.uriIdentityService.asCanonicalUri(preferredResource);
 
-			return this.createOrGetCached(canonicalResource, () => {
+			return this.createOrGetCached(
+				canonicalResource,
+				() => {
+					// File
+					if (textResourceEditorInput.forceFile || this.fileService.hasProvider(canonicalResource)) {
+						return this.fileEditorFactory.createFileEditor(
+							canonicalResource,
+							preferredResource,
+							textResourceEditorInput.label,
+							textResourceEditorInput.description,
+							textResourceEditorInput.encoding,
+							textResourceEditorInput.languageId,
+							textResourceEditorInput.contents,
+							this.instantiationService
+						);
+					}
 
-				// File
-				if (textResourceEditorInput.forceFile || this.fileService.hasProvider(canonicalResource)) {
-					return this.fileEditorFactory.createFileEditor(canonicalResource, preferredResource, textResourceEditorInput.label, textResourceEditorInput.description, textResourceEditorInput.encoding, textResourceEditorInput.languageId, textResourceEditorInput.contents, this.instantiationService);
+					// Resource
+					return this.instantiationService.createInstance(
+						TextResourceEditorInput,
+						canonicalResource,
+						textResourceEditorInput.label,
+						textResourceEditorInput.description,
+						textResourceEditorInput.languageId,
+						textResourceEditorInput.contents
+					);
+				},
+				cachedInput => {
+					// Untitled
+					if (cachedInput instanceof UntitledTextEditorInput) {
+						return;
+					}
+
+					// Files
+					else if (!(cachedInput instanceof TextResourceEditorInput)) {
+						cachedInput.setPreferredResource(preferredResource);
+
+						if (textResourceEditorInput.label) {
+							cachedInput.setPreferredName(textResourceEditorInput.label);
+						}
+
+						if (textResourceEditorInput.description) {
+							cachedInput.setPreferredDescription(textResourceEditorInput.description);
+						}
+
+						if (textResourceEditorInput.encoding) {
+							cachedInput.setPreferredEncoding(textResourceEditorInput.encoding);
+						}
+
+						if (textResourceEditorInput.languageId) {
+							cachedInput.setPreferredLanguageId(textResourceEditorInput.languageId);
+						}
+
+						if (typeof textResourceEditorInput.contents === 'string') {
+							cachedInput.setPreferredContents(textResourceEditorInput.contents);
+						}
+					}
+
+					// Resources
+					else {
+						if (label) {
+							cachedInput.setName(label);
+						}
+
+						if (textResourceEditorInput.description) {
+							cachedInput.setDescription(textResourceEditorInput.description);
+						}
+
+						if (textResourceEditorInput.languageId) {
+							cachedInput.setPreferredLanguageId(textResourceEditorInput.languageId);
+						}
+
+						if (typeof textResourceEditorInput.contents === 'string') {
+							cachedInput.setPreferredContents(textResourceEditorInput.contents);
+						}
+					}
 				}
-
-				// Resource
-				return this.instantiationService.createInstance(TextResourceEditorInput, canonicalResource, textResourceEditorInput.label, textResourceEditorInput.description, textResourceEditorInput.languageId, textResourceEditorInput.contents);
-			}, cachedInput => {
-
-				// Untitled
-				if (cachedInput instanceof UntitledTextEditorInput) {
-					return;
-				}
-
-				// Files
-				else if (!(cachedInput instanceof TextResourceEditorInput)) {
-					cachedInput.setPreferredResource(preferredResource);
-
-					if (textResourceEditorInput.label) {
-						cachedInput.setPreferredName(textResourceEditorInput.label);
-					}
-
-					if (textResourceEditorInput.description) {
-						cachedInput.setPreferredDescription(textResourceEditorInput.description);
-					}
-
-					if (textResourceEditorInput.encoding) {
-						cachedInput.setPreferredEncoding(textResourceEditorInput.encoding);
-					}
-
-					if (textResourceEditorInput.languageId) {
-						cachedInput.setPreferredLanguageId(textResourceEditorInput.languageId);
-					}
-
-					if (typeof textResourceEditorInput.contents === 'string') {
-						cachedInput.setPreferredContents(textResourceEditorInput.contents);
-					}
-				}
-
-				// Resources
-				else {
-					if (label) {
-						cachedInput.setName(label);
-					}
-
-					if (textResourceEditorInput.description) {
-						cachedInput.setDescription(textResourceEditorInput.description);
-					}
-
-					if (textResourceEditorInput.languageId) {
-						cachedInput.setPreferredLanguageId(textResourceEditorInput.languageId);
-					}
-
-					if (typeof textResourceEditorInput.contents === 'string') {
-						cachedInput.setPreferredContents(textResourceEditorInput.contents);
-					}
-				}
-			});
+			);
 		}
 
 		throw new Error(`ITextEditorService: Unable to create texteditor from ${JSON.stringify(input)}`);
@@ -247,7 +273,6 @@ export class TextEditorService extends Disposable implements ITextEditorService 
 		factoryFn: () => TextResourceEditorInput | IFileEditorInput | UntitledTextEditorInput,
 		cachedFn?: (input: TextResourceEditorInput | IFileEditorInput | UntitledTextEditorInput) => void
 	): TextResourceEditorInput | IFileEditorInput | UntitledTextEditorInput {
-
 		// Return early if already cached
 		let input = this.editorInputCache.get(resource);
 		if (input) {
@@ -264,7 +289,6 @@ export class TextEditorService extends Disposable implements ITextEditorService 
 		const leakId = this.trackLeaks(input);
 
 		Event.once(input.onWillDispose)(() => {
-
 			// Remove from cache
 			this.editorInputCache.delete(resource);
 
@@ -297,8 +321,8 @@ export class TextEditorService extends Disposable implements ITextEditorService 
 		if (this.editorInputCache.size > TextEditorService.LEAK_REPORTING_THRESHOLD) {
 			TextEditorService.LEAK_REPORTED = true;
 
-			const [topLeak, topCount] = Array.from(this.mapLeakToCounter.entries()).reduce(
-				([topLeak, topCount], [key, val]) => val > topCount ? [key, val] : [topLeak, topCount]
+			const [topLeak, topCount] = Array.from(this.mapLeakToCounter.entries()).reduce(([topLeak, topCount], [key, val]) =>
+				val > topCount ? [key, val] : [topLeak, topCount]
 			);
 
 			const message = `Potential text editor input LEAK detected, having ${this.editorInputCache.size} text editor inputs already. Most frequent owner (${topCount})`;

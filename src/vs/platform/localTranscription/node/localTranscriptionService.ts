@@ -15,7 +15,7 @@ import {
 	ILocalTranscriptionService,
 	DEFAULT_LOCAL_TRANSCRIPTION_MODEL,
 	ILocalTranscriptionModelImportResult,
-	LocalTranscriptionModelState,
+	LocalTranscriptionModelState
 } from '../common/localTranscription.js';
 import { importFoundryLocalModel } from './foundryLocalModelImport.js';
 
@@ -83,7 +83,11 @@ type LiveAudioTranscriptionSession = import('foundry-local-sdk').LiveAudioTransc
 type LiveAudioTranscriptionResponse = import('foundry-local-sdk').LiveAudioTranscriptionResponse;
 
 /** Prefer the SDK's dynamically reported cached variant over stale catalog metadata. */
-export function selectCachedModelVariant<T extends { readonly isCached: boolean }>(model: { readonly isCached: boolean; readonly variants: readonly T[]; selectVariant(variant: T): void }): void {
+export function selectCachedModelVariant<T extends { readonly isCached: boolean }>(model: {
+	readonly isCached: boolean;
+	readonly variants: readonly T[];
+	selectVariant(variant: T): void;
+}): void {
 	if (model.isCached) {
 		return;
 	}
@@ -136,10 +140,45 @@ function transcriptSeparator(current: string, next: string): '' | ' ' {
 
 // Nemotron 3.5's tokenizer_config.json declares these language markers as special tokens.
 const languageTokens = [
-	'ar-AR', 'bg-BG', 'cs-CZ', 'da-DK', 'de-DE', 'el-GR', 'en-GB', 'en-US', 'es-ES', 'es-US',
-	'et-EE', 'fi-FI', 'fr-CA', 'fr-FR', 'he-IL', 'hi-IN', 'hr-HR', 'hu-HU', 'it-IT', 'ja-JP',
-	'ko-KR', 'lt-LT', 'lv-LV', 'nb-NO', 'nl-NL', 'nn-NO', 'pl-PL', 'pt-BR', 'pt-PT', 'ro-RO',
-	'ru-RU', 'sk-SK', 'sl-SL', 'sv-SE', 'th-TH', 'tr-TR', 'uk-UA', 'vi-VN', 'zh-CN',
+	'ar-AR',
+	'bg-BG',
+	'cs-CZ',
+	'da-DK',
+	'de-DE',
+	'el-GR',
+	'en-GB',
+	'en-US',
+	'es-ES',
+	'es-US',
+	'et-EE',
+	'fi-FI',
+	'fr-CA',
+	'fr-FR',
+	'he-IL',
+	'hi-IN',
+	'hr-HR',
+	'hu-HU',
+	'it-IT',
+	'ja-JP',
+	'ko-KR',
+	'lt-LT',
+	'lv-LV',
+	'nb-NO',
+	'nl-NL',
+	'nn-NO',
+	'pl-PL',
+	'pt-BR',
+	'pt-PT',
+	'ro-RO',
+	'ru-RU',
+	'sk-SK',
+	'sl-SL',
+	'sv-SE',
+	'th-TH',
+	'tr-TR',
+	'uk-UA',
+	'vi-VN',
+	'zh-CN'
 ].map(language => `<${language}>`);
 const languageTokenPattern = new RegExp(languageTokens.join('|'), 'g');
 
@@ -196,9 +235,7 @@ class TranscriptAccumulator {
 		if (!normalized) {
 			return;
 		}
-		const key = (startTime !== null || endTime !== null)
-			? `${startTime ?? 'na'}:${endTime ?? 'na'}`
-			: `untimed:${this._nextOrder}`;
+		const key = startTime !== null || endTime !== null ? `${startTime ?? 'na'}:${endTime ?? 'na'}` : `untimed:${this._nextOrder}`;
 		const existing = this._segments.get(key);
 		if (existing) {
 			existing.text = normalized;
@@ -241,7 +278,6 @@ class TranscriptAccumulator {
  * `onDidTranscribe` and a final one after `stop`.
  */
 export class LocalTranscriptionService extends Disposable implements ILocalTranscriptionService {
-
 	declare readonly _serviceBrand: undefined;
 
 	readonly isSupported = true;
@@ -317,12 +353,14 @@ export class LocalTranscriptionService extends Disposable implements ILocalTrans
 		super();
 		// Tear down the active session (and its native ASR resources) when the
 		// service — and its utility process — goes away.
-		this._register(toDisposable(() => {
-			void this._disposeSession();
-			this._modelPrepareCts?.cancel();
-			this._modelPrepareCts?.dispose();
-			this._modelPrepareCts = undefined;
-		}));
+		this._register(
+			toDisposable(() => {
+				void this._disposeSession();
+				this._modelPrepareCts?.cancel();
+				this._modelPrepareCts?.dispose();
+				this._modelPrepareCts = undefined;
+			})
+		);
 	}
 
 	async getModelStatus(): Promise<ILocalTranscriptionModelStatus> {
@@ -364,7 +402,9 @@ export class LocalTranscriptionService extends Disposable implements ILocalTrans
 		// Do not block capture on the (possibly first-use) model download/load and
 		// session open; buffer audio until the session is ready, then flush it.
 		this._openPromise = this._openSession(options.cacheDir, model, language, generation);
-		this._openPromise.catch(() => { /* status already reported */ });
+		this._openPromise.catch(() => {
+			/* status already reported */
+		});
 	}
 
 	/**
@@ -382,7 +422,12 @@ export class LocalTranscriptionService extends Disposable implements ILocalTrans
 	 *
 	 * A blank/undefined `proxyUrl` leaves any inherited environment proxy untouched.
 	 */
-	private _applyProxyEnv(proxyUrl: string | undefined, noProxy: string | undefined, proxyStrictSSL: boolean | undefined, proxyAuthorization: string | undefined): void {
+	private _applyProxyEnv(
+		proxyUrl: string | undefined,
+		noProxy: string | undefined,
+		proxyStrictSSL: boolean | undefined,
+		proxyAuthorization: string | undefined
+	): void {
 		if (proxyStrictSSL === false) {
 			// Covers both Node legs uniformly (our fetch and the SDK's bare
 			// `https.get` NuGet install); scoped to this dedicated utility process.
@@ -515,7 +560,9 @@ export class LocalTranscriptionService extends Disposable implements ILocalTrans
 			}
 			return withTimeout(session.append(chunk), APPEND_TIMEOUT_MS, `Foundry Local audio append timed out after ${APPEND_TIMEOUT_MS}ms.`);
 		});
-		this._appendChain = result.catch(() => { /* keep the chain alive after a failed append */ });
+		this._appendChain = result.catch(() => {
+			/* keep the chain alive after a failed append */
+		});
 		return result;
 	}
 
@@ -560,12 +607,14 @@ export class LocalTranscriptionService extends Disposable implements ILocalTrans
 					// subsequent sessions load without re-downloading ("model
 					// management"). `createAsync` avoids blocking the event loop
 					// during native init.
-					this._manager = this._register(await this._sdk.FoundryLocalManager.createAsync({
-						appName: FOUNDRY_APP_NAME,
-						modelCacheDir: cacheDir,
-						logLevel: 'warn',
-						...(nativeLibraryPath ? { libraryPath: nativeLibraryPath } : {}),
-					}));
+					this._manager = this._register(
+						await this._sdk.FoundryLocalManager.createAsync({
+							appName: FOUNDRY_APP_NAME,
+							modelCacheDir: cacheDir,
+							logLevel: 'warn',
+							...(nativeLibraryPath ? { libraryPath: nativeLibraryPath } : {})
+						})
+					);
 				}
 
 				const model = await withTimeout(
@@ -596,11 +645,7 @@ export class LocalTranscriptionService extends Disposable implements ILocalTrans
 					throw new Error('cancelled');
 				}
 				this._setStatus({ state: LocalTranscriptionModelState.Loading });
-				await withTimeout(
-					model.load(),
-					MODEL_LOAD_TIMEOUT_MS,
-					`Foundry Local model load timed out after ${MODEL_LOAD_TIMEOUT_MS}ms.`
-				);
+				await withTimeout(model.load(), MODEL_LOAD_TIMEOUT_MS, `Foundry Local model load timed out after ${MODEL_LOAD_TIMEOUT_MS}ms.`);
 
 				this._model = model;
 				this._setStatus({ state: LocalTranscriptionModelState.Ready, downloaded: didDownload });
@@ -681,7 +726,9 @@ export class LocalTranscriptionService extends Disposable implements ILocalTrans
 			// (and whatever native resources back it) alive indefinitely.
 			try {
 				await iterator.return?.(undefined);
-			} catch { /* best-effort */ }
+			} catch {
+				/* best-effort */
+			}
 		}
 	}
 
@@ -771,7 +818,9 @@ export class LocalTranscriptionService extends Disposable implements ILocalTrans
 			// already timeout-guarded per chunk, so this can't hang.
 			try {
 				await this._appendChain;
-			} catch { /* individual append failures already surfaced */ }
+			} catch {
+				/* individual append failures already surfaced */
+			}
 			// `stop()` drains any buffered audio, emits final results into the
 			// stream, then completes it — so the consumer loop ends after this.
 			// Guarded so a wedged native stop can't hang the user's Stop click
@@ -783,7 +832,9 @@ export class LocalTranscriptionService extends Disposable implements ILocalTrans
 		if (consumePromise) {
 			try {
 				await consumePromise;
-			} catch { /* consumer swallows its own errors */ }
+			} catch {
+				/* consumer swallows its own errors */
+			}
 		}
 
 		if (generation !== this._generation) {
@@ -836,13 +887,21 @@ export class LocalTranscriptionService extends Disposable implements ILocalTrans
 		this._consumePromise = undefined;
 		if (session) {
 			try {
-				await withTimeout(session.dispose(), SESSION_TEARDOWN_TIMEOUT_MS, `Foundry Local session dispose timed out after ${SESSION_TEARDOWN_TIMEOUT_MS}ms.`);
-			} catch { /* best-effort teardown */ }
+				await withTimeout(
+					session.dispose(),
+					SESSION_TEARDOWN_TIMEOUT_MS,
+					`Foundry Local session dispose timed out after ${SESSION_TEARDOWN_TIMEOUT_MS}ms.`
+				);
+			} catch {
+				/* best-effort teardown */
+			}
 		}
 		if (consume) {
 			try {
 				await consume;
-			} catch { /* consumer swallows its own errors */ }
+			} catch {
+				/* consumer swallows its own errors */
+			}
 		}
 	}
 

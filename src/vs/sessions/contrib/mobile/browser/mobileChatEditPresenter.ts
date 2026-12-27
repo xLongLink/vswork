@@ -5,7 +5,11 @@
 
 import { ICommandService } from '../../../../platform/commands/common/commands.js';
 import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
-import { ChatEditCompareModelFactory, IChatEditDiff, IChatEditPresentationService } from '../../../../workbench/contrib/chat/browser/widget/chatContentParts/chatEditPresentation.js';
+import {
+	ChatEditCompareModelFactory,
+	IChatEditDiff,
+	IChatEditPresentationService
+} from '../../../../workbench/contrib/chat/browser/widget/chatContentParts/chatEditPresentation.js';
 import { IChatExternalEdit } from '../../../../workbench/contrib/chat/common/chatService/chatService.js';
 import { IChatTextEditGroup } from '../../../../workbench/contrib/chat/common/model/chatModel.js';
 import { IChatResponseViewModel } from '../../../../workbench/contrib/chat/common/model/chatViewModel.js';
@@ -17,8 +21,8 @@ export class MobileChatEditPresenter implements IChatEditPresentationService {
 
 	constructor(
 		@ICommandService private readonly commandService: ICommandService,
-		@IInstantiationService private readonly instantiationService: IInstantiationService,
-	) { }
+		@IInstantiationService private readonly instantiationService: IInstantiationService
+	) {}
 
 	renderTextEdit(edit: IChatTextEditGroup, response: IChatResponseViewModel, createModel: ChatEditCompareModelFactory): MobileChatEditRow {
 		return this.instantiationService.createInstance(MobileChatEditRow, edit, response, createModel, diff => this.openDiff(diff));
@@ -28,9 +32,9 @@ export class MobileChatEditPresenter implements IChatEditPresentationService {
 		await this.openDiff({
 			uri: edit.uri,
 			originalURI: edit.beforeContentUri,
-			modifiedURI: edit.editKind === 'delete' ? undefined : edit.afterContentUri ?? edit.uri,
+			modifiedURI: edit.editKind === 'delete' ? undefined : (edit.afterContentUri ?? edit.uri),
 			added: edit.diff?.added ?? 0,
-			removed: edit.diff?.removed ?? 0,
+			removed: edit.diff?.removed ?? 0
 		});
 	}
 
@@ -41,8 +45,8 @@ export class MobileChatEditPresenter implements IChatEditPresentationService {
 				modifiedURI: diff.modifiedURI,
 				identical: false,
 				added: diff.added,
-				removed: diff.removed,
-			},
+				removed: diff.removed
+			}
 		};
 		await this.commandService.executeCommand(MOBILE_OPEN_DIFF_VIEW_COMMAND_ID, data);
 		return true;

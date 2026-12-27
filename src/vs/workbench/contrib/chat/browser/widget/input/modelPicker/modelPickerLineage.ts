@@ -62,9 +62,10 @@ export function compareModelNames(left: string, right: string): number {
 	const leftParts = left.split(/(?<version>\d+(?:\.\d+)*)/);
 	const rightParts = right.split(/(?<version>\d+(?:\.\d+)*)/);
 	for (let i = 0; i < Math.min(leftParts.length, rightParts.length); i++) {
-		const difference = i % 2 === 0
-			? leftParts[i].localeCompare(rightParts[i])
-			: compareVersions(rightParts[i].split('.').map(Number), leftParts[i].split('.').map(Number));
+		const difference =
+			i % 2 === 0
+				? leftParts[i].localeCompare(rightParts[i])
+				: compareVersions(rightParts[i].split('.').map(Number), leftParts[i].split('.').map(Number));
 		if (difference !== 0) {
 			return difference;
 		}
@@ -77,9 +78,7 @@ export function compareModelNames(left: string, right: string): number {
  * Deriving it means a new version surfaces itself without anyone editing a list.
  * Grouped by vendor too, since two providers can ship the same line name.
  */
-export function latestOfEachLine(
-	models: readonly ILanguageModelChatMetadataAndIdentifier[],
-): ILanguageModelChatMetadataAndIdentifier[] {
+export function latestOfEachLine(models: readonly ILanguageModelChatMetadataAndIdentifier[]): ILanguageModelChatMetadataAndIdentifier[] {
 	const newest = new Map<string, { model: ILanguageModelChatMetadataAndIdentifier; version: readonly number[] }>();
 	for (const model of models) {
 		const { line, version } = parseModelLine(model.metadata.id);

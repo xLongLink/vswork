@@ -8,7 +8,17 @@ import { Codicon } from '../../../../../../base/common/codicons.js';
 import { Disposable } from '../../../../../../base/common/lifecycle.js';
 import { localize } from '../../../../../../nls.js';
 import { TerminalCapability } from '../../../../../../platform/terminal/common/capabilities/capabilities.js';
-import { ToolDataSource, type IPreparedToolInvocation, type IToolData, type IToolImpl, type IToolInvocation, type IToolInvocationPreparationContext, type IToolResult, type CountTokensCallback, type ToolProgress } from '../../../../chat/common/tools/languageModelToolsService.js';
+import {
+	ToolDataSource,
+	type IPreparedToolInvocation,
+	type IToolData,
+	type IToolImpl,
+	type IToolInvocation,
+	type IToolInvocationPreparationContext,
+	type IToolResult,
+	type CountTokensCallback,
+	type ToolProgress
+} from '../../../../chat/common/tools/languageModelToolsService.js';
 import { ITerminalService } from '../../../../terminal/browser/terminal.js';
 import { TerminalToolId } from './toolIds.js';
 
@@ -19,21 +29,18 @@ export const GetTerminalLastCommandToolData: IToolData = {
 	displayName: localize('terminalLastCommandTool.displayName', 'Get Terminal Last Command'),
 	modelDescription: 'Get the last command run in the active terminal.',
 	source: ToolDataSource.Internal,
-	icon: Codicon.terminal,
+	icon: Codicon.terminal
 };
 
 export class GetTerminalLastCommandTool extends Disposable implements IToolImpl {
-
-	constructor(
-		@ITerminalService private readonly _terminalService: ITerminalService,
-	) {
+	constructor(@ITerminalService private readonly _terminalService: ITerminalService) {
 		super();
 	}
 
 	async prepareToolInvocation(context: IToolInvocationPreparationContext, token: CancellationToken): Promise<IPreparedToolInvocation | undefined> {
 		return {
-			invocationMessage: localize('getTerminalLastCommand.progressive', "Getting last terminal command"),
-			pastTenseMessage: localize('getTerminalLastCommand.past', "Got last terminal command"),
+			invocationMessage: localize('getTerminalLastCommand.progressive', 'Getting last terminal command'),
+			pastTenseMessage: localize('getTerminalLastCommand.past', 'Got last terminal command')
 		};
 	}
 
@@ -41,20 +48,24 @@ export class GetTerminalLastCommandTool extends Disposable implements IToolImpl 
 		const activeInstance = this._terminalService.activeInstance;
 		if (!activeInstance) {
 			return {
-				content: [{
-					kind: 'text',
-					value: 'No active terminal instance found.'
-				}]
+				content: [
+					{
+						kind: 'text',
+						value: 'No active terminal instance found.'
+					}
+				]
 			};
 		}
 
 		const commandDetection = activeInstance.capabilities.get(TerminalCapability.CommandDetection);
 		if (!commandDetection) {
 			return {
-				content: [{
-					kind: 'text',
-					value: 'No command detection capability available in the active terminal.'
-				}]
+				content: [
+					{
+						kind: 'text',
+						value: 'No command detection capability available in the active terminal.'
+					}
+				]
 			};
 		}
 
@@ -71,20 +82,24 @@ export class GetTerminalLastCommandTool extends Disposable implements IToolImpl 
 			}
 
 			return {
-				content: [{
-					kind: 'text',
-					value: userPrompt.join('\n')
-				}]
+				content: [
+					{
+						kind: 'text',
+						value: userPrompt.join('\n')
+					}
+				]
 			};
 		}
 
 		const commands = commandDetection.commands;
 		if (!commands || commands.length === 0) {
 			return {
-				content: [{
-					kind: 'text',
-					value: 'No command has been run in the active terminal.'
-				}]
+				content: [
+					{
+						kind: 'text',
+						value: 'No command has been run in the active terminal.'
+					}
+				]
 			};
 		}
 
@@ -114,10 +129,12 @@ export class GetTerminalLastCommandTool extends Disposable implements IToolImpl 
 		}
 
 		return {
-			content: [{
-				kind: 'text',
-				value: userPrompt.join('\n')
-			}]
+			content: [
+				{
+					kind: 'text',
+					value: userPrompt.join('\n')
+				}
+			]
 		};
 	}
 }

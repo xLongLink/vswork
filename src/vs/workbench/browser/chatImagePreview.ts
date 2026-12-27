@@ -56,7 +56,7 @@ export function createChatImageHoverContent(
 	onImageUrl?: (url: string, isThumbnail: boolean, image: HTMLImageElement) => void,
 	imageAlt = '',
 	showImageInHover = true,
-	onImageError?: () => void,
+	onImageError?: () => void
 ): { readonly element: HTMLElement; readonly disposable: IDisposable } {
 	const disposables = new DisposableStore();
 	const hoverElement = $('.chat-image-hover.chat-attached-context-hover');
@@ -68,7 +68,7 @@ export function createChatImageHoverContent(
 			imageContainer.classList.add('clickable');
 			imageContainer.tabIndex = 0;
 			imageContainer.role = 'button';
-			imageContainer.ariaLabel = localize('chat.openImagePreview', "Open in Images Preview");
+			imageContainer.ariaLabel = localize('chat.openImagePreview', 'Open in Images Preview');
 			disposables.add(registerOpenEditorListeners(imageContainer, async () => clickHandler()));
 		}
 	}
@@ -91,12 +91,16 @@ export function createChatImageHoverContent(
 		onImageUrl?.(url, isThumbnail, hoverImage);
 	};
 	const showThumbnail = (thumbnail: IChatImageThumbnail, blob: Blob) => {
-		const url = thumbnail.url ??= URL.createObjectURL(blob);
+		const url = (thumbnail.url ??= URL.createObjectURL(blob));
 		thumbnail.references++;
-		showImage(url, true, toDisposable(() => {
-			thumbnail.references--;
-			revokeUnusedThumbnailUrl(thumbnail);
-		}));
+		showImage(
+			url,
+			true,
+			toDisposable(() => {
+				thumbnail.references--;
+				revokeUnusedThumbnailUrl(thumbnail);
+			})
+		);
 	};
 
 	const thumbnail = data ? getOrCreateImageThumbnail(cacheKey, data, CHAT_IMAGE_HOVER_THUMBNAIL_MAX_SIZE, mimeType) : thumbnails.get(cacheKey, Touch.AsNew);
@@ -111,7 +115,11 @@ export function createChatImageHoverContent(
 				showThumbnail(thumbnail, blob);
 			} else {
 				const url = URL.createObjectURL(new Blob([data as Uint8Array<ArrayBuffer>], { type: mimeType }));
-				showImage(url, false, toDisposable(() => URL.revokeObjectURL(url)));
+				showImage(
+					url,
+					false,
+					toDisposable(() => URL.revokeObjectURL(url))
+				);
 			}
 		});
 	}
@@ -140,7 +148,7 @@ function createImageThumbnail(data: Uint8Array, maxSize: number, mimeType: strin
 			// Chromium encodes PNG and JPEG blobs only while the renderer is idle, so a busy
 			// window (e.g. a streaming chat response) delays the thumbnail by seconds. WebP is
 			// encoded on a worker thread; quality 1 is lossless and preserves PNG thumbnails.
-			const isJpeg = data.length >= 3 && data[0] === 0xFF && data[1] === 0xD8 && data[2] === 0xFF;
+			const isJpeg = data.length >= 3 && data[0] === 0xff && data[1] === 0xd8 && data[2] === 0xff;
 			canvas.toBlob(thumbnail => resolve(thumbnail ?? undefined), 'image/webp', isJpeg ? 0.92 : 1);
 		};
 		image.onerror = () => {
@@ -166,7 +174,7 @@ function getOrCreateImageThumbnail(cacheKey: string, data: Uint8Array, maxSize: 
 				thumbnails.delete(cacheKey);
 			}
 			return blob;
-		}),
+		})
 	};
 	thumbnails.set(cacheKey, thumbnail, Touch.AsNew);
 	const dropped = cached ?? (thumbnails.size > THUMBNAIL_CACHE_SIZE ? thumbnails.shift() : undefined);

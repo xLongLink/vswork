@@ -96,7 +96,11 @@ export interface IChatEditingExplanationModelManager {
 	 * @param token Cancellation token for external cancellation control
 	 * @returns A handle with disposal and completion tracking
 	 */
-	generateExplanations(diffInfos: readonly IExplanationDiffInfo[], chatSessionResource: URI | undefined, token: CancellationToken): IExplanationGenerationHandle;
+	generateExplanations(
+		diffInfos: readonly IExplanationDiffInfo[],
+		chatSessionResource: URI | undefined,
+		token: CancellationToken
+	): IExplanationGenerationHandle;
 }
 
 /**
@@ -132,7 +136,7 @@ export class ChatEditingExplanationModelManager extends Disposable implements IC
 
 	constructor(
 		@ILanguageModelsService private readonly _languageModelsService: ILanguageModelsService,
-		@IChatUtilityModelService private readonly _chatUtilityModelService: IChatUtilityModelService,
+		@IChatUtilityModelService private readonly _chatUtilityModelService: IChatUtilityModelService
 	) {
 		super();
 	}
@@ -163,7 +167,11 @@ export class ChatEditingExplanationModelManager extends Disposable implements IC
 		this._state.set(newState, undefined);
 	}
 
-	generateExplanations(diffInfos: readonly IExplanationDiffInfo[], chatSessionResource: URI | undefined, token: CancellationToken): IExplanationGenerationHandle {
+	generateExplanations(
+		diffInfos: readonly IExplanationDiffInfo[],
+		chatSessionResource: URI | undefined,
+		token: CancellationToken
+	): IExplanationGenerationHandle {
 		const uris = diffInfos.map(d => d.modifiedModel.uri);
 		const cts = new CancellationTokenSource(token);
 
@@ -173,7 +181,7 @@ export class ChatEditingExplanationModelManager extends Disposable implements IC
 				progress: 'loading',
 				explanations: [],
 				diffInfo,
-				chatSessionResource,
+				chatSessionResource
 			});
 		}
 
@@ -196,7 +204,7 @@ export class ChatEditingExplanationModelManager extends Disposable implements IC
 			if (diffInfo.changes.length === 0 || diffInfo.identical) {
 				this._updateUriStatePartial(diffInfo.modifiedModel.uri, {
 					progress: 'complete',
-					explanations: [],
+					explanations: []
 				});
 			} else {
 				nonEmptyDiffs.push(diffInfo);
@@ -228,7 +236,7 @@ export class ChatEditingExplanationModelManager extends Disposable implements IC
 					startLineNumber: change.modified.startLineNumber,
 					endLineNumber: change.modified.endLineNumberExclusive - 1,
 					originalText,
-					modifiedText,
+					modifiedText
 				};
 			});
 			return { uri, fileName, changes };
@@ -245,7 +253,7 @@ export class ChatEditingExplanationModelManager extends Disposable implements IC
 					this._updateUriStatePartial(fileData.uri, {
 						progress: 'error',
 						explanations: [],
-						errorMessage: nls.localize('noModelAvailable', "No language model available"),
+						errorMessage: nls.localize('noModelAvailable', 'No language model available')
 					});
 				}
 				return;
@@ -257,18 +265,22 @@ export class ChatEditingExplanationModelManager extends Disposable implements IC
 
 			// Build a prompt with all changes from all files
 			let changeIndex = 0;
-			const changesDescription = fileChanges.map(fileData => {
-				return fileData.changes.map(data => {
-					const desc = `=== CHANGE ${changeIndex} (File: ${fileData.fileName}, Lines ${data.startLineNumber}-${data.endLineNumber}) ===
+			const changesDescription = fileChanges
+				.map(fileData => {
+					return fileData.changes
+						.map(data => {
+							const desc = `=== CHANGE ${changeIndex} (File: ${fileData.fileName}, Lines ${data.startLineNumber}-${data.endLineNumber}) ===
 BEFORE:
 ${data.originalText || '(empty)'}
 
 AFTER:
 ${data.modifiedText || '(empty)'}`;
-					changeIndex++;
-					return desc;
-				}).join('\n\n');
-			}).join('\n\n');
+							changeIndex++;
+							return desc;
+						})
+						.join('\n\n');
+				})
+				.join('\n\n');
 
 			const fileCount = fileChanges.length;
 			const prompt = `Analyze these ${totalChanges} code changes across ${fileCount} file${fileCount > 1 ? 's' : ''} and provide a brief explanation for each one.
@@ -283,11 +295,14 @@ Be specific about the actual code changes. Return ONLY valid JSON, no markdown.
 Example response format:
 [{"explanation": "Added null check to prevent crash"}, {"explanation": "Renamed variable for clarity"}]`;
 
-			const responseText = await this._chatUtilityModelService.sendRequest({
-				purpose: 'editExplanation',
-				model: models[0],
-				messages: [{ role: ChatMessageRole.User, content: [{ type: 'text', value: prompt }] }],
-			}, cancellationToken);
+			const responseText = await this._chatUtilityModelService.sendRequest(
+				{
+					purpose: 'editExplanation',
+					model: models[0],
+					messages: [{ role: ChatMessageRole.User, content: [{ type: 'text', value: prompt }] }]
+				},
+				cancellationToken
+			);
 			if (responseText === undefined || cancellationToken.isCancellationRequested) {
 				return;
 			}
@@ -310,31 +325,31 @@ Example response format:
 			for (const fileData of fileChanges) {
 				const explanations: IChangeExplanation[] = [];
 				for (const data of fileData.changes) {
-					const parsedExplanation = parsed[parsedIndex]?.explanation?.trim() || nls.localize('codeWasModified', "Code was modified.");
+					const parsedExplanation = parsed[parsedIndex]?.explanation?.trim() || nls.localize('codeWasModified', 'Code was modified.');
 					explanations.push({
 						uri: fileData.uri,
 						startLineNumber: data.startLineNumber,
 						endLineNumber: data.endLineNumber,
 						originalText: data.originalText,
 						modifiedText: data.modifiedText,
-						explanation: parsedExplanation,
+						explanation: parsedExplanation
 					});
 					parsedIndex++;
 				}
 
 				this._updateUriStatePartial(fileData.uri, {
 					progress: 'complete',
-					explanations,
+					explanations
 				});
 			}
 		} catch (e) {
 			if (!cancellationToken.isCancellationRequested) {
-				const errorMessage = e instanceof Error ? e.message : nls.localize('explanationFailed', "Failed to generate explanations");
+				const errorMessage = e instanceof Error ? e.message : nls.localize('explanationFailed', 'Failed to generate explanations');
 				for (const fileData of fileChanges) {
 					this._updateUriStatePartial(fileData.uri, {
 						progress: 'error',
 						explanations: [],
-						errorMessage,
+						errorMessage
 					});
 				}
 			}

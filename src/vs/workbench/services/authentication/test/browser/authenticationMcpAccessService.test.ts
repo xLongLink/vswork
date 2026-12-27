@@ -69,22 +69,26 @@ suite('AuthenticationMcpAccessService', () => {
 
 		test('returns stored allowed state when server is in storage', () => {
 			// Add server to storage
-			authenticationMcpAccessService.updateAllowedMcpServers('github', 'user@example.com', [{
-				id: 'stored-server',
-				name: 'Stored Server',
-				allowed: false
-			}]);
+			authenticationMcpAccessService.updateAllowedMcpServers('github', 'user@example.com', [
+				{
+					id: 'stored-server',
+					name: 'Stored Server',
+					allowed: false
+				}
+			]);
 
 			const result = authenticationMcpAccessService.isAccessAllowed('github', 'user@example.com', 'stored-server');
 			assert.strictEqual(result, false);
 		});
 
 		test('returns true for server in storage with allowed=true', () => {
-			authenticationMcpAccessService.updateAllowedMcpServers('github', 'user@example.com', [{
-				id: 'allowed-server',
-				name: 'Allowed Server',
-				allowed: true
-			}]);
+			authenticationMcpAccessService.updateAllowedMcpServers('github', 'user@example.com', [
+				{
+					id: 'allowed-server',
+					name: 'Allowed Server',
+					allowed: true
+				}
+			]);
 
 			const result = authenticationMcpAccessService.isAccessAllowed('github', 'user@example.com', 'allowed-server');
 			assert.strictEqual(result, true);
@@ -108,11 +112,13 @@ suite('AuthenticationMcpAccessService', () => {
 			productService.trustedMcpAuthAccess = ['product-trusted-server'];
 
 			// Try to store the same server as not allowed
-			authenticationMcpAccessService.updateAllowedMcpServers('github', 'user@example.com', [{
-				id: 'product-trusted-server',
-				name: 'Product Trusted Server',
-				allowed: false
-			}]);
+			authenticationMcpAccessService.updateAllowedMcpServers('github', 'user@example.com', [
+				{
+					id: 'product-trusted-server',
+					name: 'Product Trusted Server',
+					allowed: false
+				}
+			]);
 
 			// Product.json should take precedence
 			const result = authenticationMcpAccessService.isAccessAllowed('github', 'user@example.com', 'product-trusted-server');
@@ -169,9 +175,7 @@ suite('AuthenticationMcpAccessService', () => {
 
 		test('breaks legacy grants that have no stored URL when a URL is supplied', () => {
 			// Legacy grant: stored before URL binding existed, so it has no URL.
-			authenticationMcpAccessService.updateAllowedMcpServers('github', 'user@example.com', [
-				{ id: 'http-server', name: 'HTTP Server', allowed: true }
-			]);
+			authenticationMcpAccessService.updateAllowedMcpServers('github', 'user@example.com', [{ id: 'http-server', name: 'HTTP Server', allowed: true }]);
 
 			const result = authenticationMcpAccessService.isAccessAllowedForUrl('github', 'user@example.com', 'http-server', serverUrl);
 			assert.strictEqual(result, undefined);
@@ -187,9 +191,7 @@ suite('AuthenticationMcpAccessService', () => {
 		});
 
 		test('stdio servers (inspection, no URL) are unaffected', () => {
-			authenticationMcpAccessService.updateAllowedMcpServers('github', 'user@example.com', [
-				{ id: 'stdio-server', name: 'Stdio Server', allowed: true }
-			]);
+			authenticationMcpAccessService.updateAllowedMcpServers('github', 'user@example.com', [{ id: 'stdio-server', name: 'Stdio Server', allowed: true }]);
 
 			const result = authenticationMcpAccessService.isAccessAllowed('github', 'user@example.com', 'stdio-server');
 			assert.strictEqual(result, true);
@@ -198,7 +200,12 @@ suite('AuthenticationMcpAccessService', () => {
 		test('product.json trusted servers bypass the URL check', () => {
 			productService.trustedMcpAuthAccess = ['trusted-http-server'];
 
-			const result = authenticationMcpAccessService.isAccessAllowedForUrl('github', 'user@example.com', 'trusted-http-server', 'https://anything.example.com/mcp');
+			const result = authenticationMcpAccessService.isAccessAllowedForUrl(
+				'github',
+				'user@example.com',
+				'trusted-http-server',
+				'https://anything.example.com/mcp'
+			);
 			assert.strictEqual(result, true);
 		});
 
@@ -208,12 +215,9 @@ suite('AuthenticationMcpAccessService', () => {
 			]);
 
 			// Simulate the management UI toggling access without knowledge of the URL.
-			authenticationMcpAccessService.updateAllowedMcpServers('github', 'user@example.com', [
-				{ id: 'http-server', name: 'HTTP Server', allowed: true }
-			]);
+			authenticationMcpAccessService.updateAllowedMcpServers('github', 'user@example.com', [{ id: 'http-server', name: 'HTTP Server', allowed: true }]);
 
-			const stored = authenticationMcpAccessService.readAllowedMcpServers('github', 'user@example.com')
-				.find(s => s.id === 'http-server');
+			const stored = authenticationMcpAccessService.readAllowedMcpServers('github', 'user@example.com').find(s => s.id === 'http-server');
 			assert.strictEqual(stored?.url, serverUrl);
 			assert.strictEqual(authenticationMcpAccessService.isAccessAllowedForUrl('github', 'user@example.com', 'http-server', serverUrl), true);
 		});
@@ -304,9 +308,7 @@ suite('AuthenticationMcpAccessService', () => {
 
 		test('updates existing stored server to be trusted when it appears in product.json', () => {
 			// First add a server as stored (not trusted)
-			authenticationMcpAccessService.updateAllowedMcpServers('github', 'user@example.com', [
-				{ id: 'server-1', name: 'Server 1', allowed: false }
-			]);
+			authenticationMcpAccessService.updateAllowedMcpServers('github', 'user@example.com', [{ id: 'server-1', name: 'Server 1', allowed: false }]);
 
 			// Then make it trusted via product.json
 			productService.trustedMcpAuthAccess = ['server-1'];
@@ -357,14 +359,10 @@ suite('AuthenticationMcpAccessService', () => {
 
 		test('updates existing MCP server allowed status', () => {
 			// First add a server
-			authenticationMcpAccessService.updateAllowedMcpServers('github', 'user@example.com', [
-				{ id: 'server1', name: 'Server 1', allowed: true }
-			]);
+			authenticationMcpAccessService.updateAllowedMcpServers('github', 'user@example.com', [{ id: 'server1', name: 'Server 1', allowed: true }]);
 
 			// Then update its allowed status
-			authenticationMcpAccessService.updateAllowedMcpServers('github', 'user@example.com', [
-				{ id: 'server1', name: 'Server 1', allowed: false }
-			]);
+			authenticationMcpAccessService.updateAllowedMcpServers('github', 'user@example.com', [{ id: 'server1', name: 'Server 1', allowed: false }]);
 
 			const result = authenticationMcpAccessService.readAllowedMcpServers('github', 'user@example.com');
 			assert.strictEqual(result.length, 1);
@@ -373,14 +371,10 @@ suite('AuthenticationMcpAccessService', () => {
 
 		test('updates existing MCP server name when new name is provided', () => {
 			// First add a server with default name
-			authenticationMcpAccessService.updateAllowedMcpServers('github', 'user@example.com', [
-				{ id: 'server1', name: 'server1', allowed: true }
-			]);
+			authenticationMcpAccessService.updateAllowedMcpServers('github', 'user@example.com', [{ id: 'server1', name: 'server1', allowed: true }]);
 
 			// Then update with a proper name
-			authenticationMcpAccessService.updateAllowedMcpServers('github', 'user@example.com', [
-				{ id: 'server1', name: 'My Server', allowed: true }
-			]);
+			authenticationMcpAccessService.updateAllowedMcpServers('github', 'user@example.com', [{ id: 'server1', name: 'My Server', allowed: true }]);
 
 			const result = authenticationMcpAccessService.readAllowedMcpServers('github', 'user@example.com');
 			assert.strictEqual(result.length, 1);
@@ -389,14 +383,10 @@ suite('AuthenticationMcpAccessService', () => {
 
 		test('does not update name when new name is same as ID', () => {
 			// First add a server with a proper name
-			authenticationMcpAccessService.updateAllowedMcpServers('github', 'user@example.com', [
-				{ id: 'server1', name: 'My Server', allowed: true }
-			]);
+			authenticationMcpAccessService.updateAllowedMcpServers('github', 'user@example.com', [{ id: 'server1', name: 'My Server', allowed: true }]);
 
 			// Then try to update with ID as name (should keep existing name)
-			authenticationMcpAccessService.updateAllowedMcpServers('github', 'user@example.com', [
-				{ id: 'server1', name: 'server1', allowed: false }
-			]);
+			authenticationMcpAccessService.updateAllowedMcpServers('github', 'user@example.com', [{ id: 'server1', name: 'server1', allowed: false }]);
 
 			const result = authenticationMcpAccessService.readAllowedMcpServers('github', 'user@example.com');
 			assert.strictEqual(result.length, 1);
@@ -406,14 +396,10 @@ suite('AuthenticationMcpAccessService', () => {
 
 		test('adds new servers while preserving existing ones', () => {
 			// First add one server
-			authenticationMcpAccessService.updateAllowedMcpServers('github', 'user@example.com', [
-				{ id: 'server1', name: 'Server 1', allowed: true }
-			]);
+			authenticationMcpAccessService.updateAllowedMcpServers('github', 'user@example.com', [{ id: 'server1', name: 'Server 1', allowed: true }]);
 
 			// Then add another server
-			authenticationMcpAccessService.updateAllowedMcpServers('github', 'user@example.com', [
-				{ id: 'server2', name: 'Server 2', allowed: false }
-			]);
+			authenticationMcpAccessService.updateAllowedMcpServers('github', 'user@example.com', [{ id: 'server2', name: 'Server 2', allowed: false }]);
 
 			const result = authenticationMcpAccessService.readAllowedMcpServers('github', 'user@example.com');
 			assert.strictEqual(result.length, 2);
@@ -450,7 +436,13 @@ suite('AuthenticationMcpAccessService', () => {
 
 		test('persists agentHost metadata and preserves it when a later toggle omits it', () => {
 			authenticationMcpAccessService.updateAllowedMcpServers('github', 'user@example.com', [
-				{ id: 'agent-host-mcp:remote/GitHub/https://api.example/mcp', name: 'GitHub', allowed: true, url: 'https://api.example/mcp', agentHost: { authority: 'remote', label: 'SSH: my-host' } }
+				{
+					id: 'agent-host-mcp:remote/GitHub/https://api.example/mcp',
+					name: 'GitHub',
+					allowed: true,
+					url: 'https://api.example/mcp',
+					agentHost: { authority: 'remote', label: 'SSH: my-host' }
+				}
 			]);
 
 			// A management toggle (no agentHost/url) must not clear the stored metadata.
@@ -458,7 +450,8 @@ suite('AuthenticationMcpAccessService', () => {
 				{ id: 'agent-host-mcp:remote/GitHub/https://api.example/mcp', name: 'GitHub', allowed: true }
 			]);
 
-			const stored = authenticationMcpAccessService.readAllowedMcpServers('github', 'user@example.com')
+			const stored = authenticationMcpAccessService
+				.readAllowedMcpServers('github', 'user@example.com')
 				.find(s => s.id === 'agent-host-mcp:remote/GitHub/https://api.example/mcp');
 			assert.deepStrictEqual(stored?.agentHost, { authority: 'remote', label: 'SSH: my-host' });
 		});
@@ -467,14 +460,14 @@ suite('AuthenticationMcpAccessService', () => {
 			let eventFired = false;
 			let eventData: { providerId: string; accountName: string } | undefined;
 
-			disposables.add(authenticationMcpAccessService.onDidChangeMcpSessionAccess(event => {
-				eventFired = true;
-				eventData = event;
-			}));
+			disposables.add(
+				authenticationMcpAccessService.onDidChangeMcpSessionAccess(event => {
+					eventFired = true;
+					eventData = event;
+				})
+			);
 
-			authenticationMcpAccessService.updateAllowedMcpServers('github', 'user@example.com', [
-				{ id: 'server1', name: 'Server 1', allowed: true }
-			]);
+			authenticationMcpAccessService.updateAllowedMcpServers('github', 'user@example.com', [{ id: 'server1', name: 'Server 1', allowed: true }]);
 
 			assert.strictEqual(eventFired, true);
 			assert.ok(eventData);
@@ -507,9 +500,7 @@ suite('AuthenticationMcpAccessService', () => {
 			productService.trustedMcpAuthAccess = ['trusted-server'];
 
 			// Add some user-managed servers
-			authenticationMcpAccessService.updateAllowedMcpServers('github', 'user@example.com', [
-				{ id: 'user-server', name: 'User Server', allowed: true }
-			]);
+			authenticationMcpAccessService.updateAllowedMcpServers('github', 'user@example.com', [{ id: 'user-server', name: 'User Server', allowed: true }]);
 
 			// Verify both trusted and user servers exist
 			let result = authenticationMcpAccessService.readAllowedMcpServers('github', 'user@example.com');
@@ -529,10 +520,12 @@ suite('AuthenticationMcpAccessService', () => {
 			let eventFired = false;
 			let eventData: { providerId: string; accountName: string } | undefined;
 
-			disposables.add(authenticationMcpAccessService.onDidChangeMcpSessionAccess(event => {
-				eventFired = true;
-				eventData = event;
-			}));
+			disposables.add(
+				authenticationMcpAccessService.onDidChangeMcpSessionAccess(event => {
+					eventFired = true;
+					eventData = event;
+				})
+			);
 
 			authenticationMcpAccessService.removeAllowedMcpServers('github', 'user@example.com');
 
@@ -554,22 +547,20 @@ suite('AuthenticationMcpAccessService', () => {
 		test('event is fired for each update operation', () => {
 			const events: Array<{ providerId: string; accountName: string }> = [];
 
-			disposables.add(authenticationMcpAccessService.onDidChangeMcpSessionAccess(event => {
-				events.push(event);
-			}));
+			disposables.add(
+				authenticationMcpAccessService.onDidChangeMcpSessionAccess(event => {
+					events.push(event);
+				})
+			);
 
 			// Should fire for update
-			authenticationMcpAccessService.updateAllowedMcpServers('github', 'user@example.com', [
-				{ id: 'server1', name: 'Server 1', allowed: true }
-			]);
+			authenticationMcpAccessService.updateAllowedMcpServers('github', 'user@example.com', [{ id: 'server1', name: 'Server 1', allowed: true }]);
 
 			// Should fire for remove
 			authenticationMcpAccessService.removeAllowedMcpServers('github', 'user@example.com');
 
 			// Should fire for different account
-			authenticationMcpAccessService.updateAllowedMcpServers('microsoft', 'admin@company.com', [
-				{ id: 'server2', name: 'Server 2', allowed: false }
-			]);
+			authenticationMcpAccessService.updateAllowedMcpServers('microsoft', 'admin@company.com', [{ id: 'server2', name: 'Server 2', allowed: false }]);
 
 			assert.strictEqual(events.length, 3);
 			assert.strictEqual(events[0].providerId, 'github');
@@ -584,17 +575,19 @@ suite('AuthenticationMcpAccessService', () => {
 			let listener1Fired = false;
 			let listener2Fired = false;
 
-			disposables.add(authenticationMcpAccessService.onDidChangeMcpSessionAccess(() => {
-				listener1Fired = true;
-			}));
+			disposables.add(
+				authenticationMcpAccessService.onDidChangeMcpSessionAccess(() => {
+					listener1Fired = true;
+				})
+			);
 
-			disposables.add(authenticationMcpAccessService.onDidChangeMcpSessionAccess(() => {
-				listener2Fired = true;
-			}));
+			disposables.add(
+				authenticationMcpAccessService.onDidChangeMcpSessionAccess(() => {
+					listener2Fired = true;
+				})
+			);
 
-			authenticationMcpAccessService.updateAllowedMcpServers('github', 'user@example.com', [
-				{ id: 'server1', name: 'Server 1', allowed: true }
-			]);
+			authenticationMcpAccessService.updateAllowedMcpServers('github', 'user@example.com', [{ id: 'server1', name: 'Server 1', allowed: true }]);
 
 			assert.strictEqual(listener1Fired, true);
 			assert.strictEqual(listener2Fired, true);
@@ -608,73 +601,39 @@ suite('AuthenticationMcpAccessService', () => {
 			const serverId = 'test-server';
 
 			// Initially unknown
-			assert.strictEqual(
-				authenticationMcpAccessService.isAccessAllowed(providerId, accountName, serverId),
-				undefined
-			);
+			assert.strictEqual(authenticationMcpAccessService.isAccessAllowed(providerId, accountName, serverId), undefined);
 
 			// Add server as allowed
-			authenticationMcpAccessService.updateAllowedMcpServers(providerId, accountName, [
-				{ id: serverId, name: 'Test Server', allowed: true }
-			]);
+			authenticationMcpAccessService.updateAllowedMcpServers(providerId, accountName, [{ id: serverId, name: 'Test Server', allowed: true }]);
 
-			assert.strictEqual(
-				authenticationMcpAccessService.isAccessAllowed(providerId, accountName, serverId),
-				true
-			);
+			assert.strictEqual(authenticationMcpAccessService.isAccessAllowed(providerId, accountName, serverId), true);
 
 			// Update to disallowed
-			authenticationMcpAccessService.updateAllowedMcpServers(providerId, accountName, [
-				{ id: serverId, name: 'Test Server', allowed: false }
-			]);
+			authenticationMcpAccessService.updateAllowedMcpServers(providerId, accountName, [{ id: serverId, name: 'Test Server', allowed: false }]);
 
-			assert.strictEqual(
-				authenticationMcpAccessService.isAccessAllowed(providerId, accountName, serverId),
-				false
-			);
+			assert.strictEqual(authenticationMcpAccessService.isAccessAllowed(providerId, accountName, serverId), false);
 
 			// Remove all
 			authenticationMcpAccessService.removeAllowedMcpServers(providerId, accountName);
 
-			assert.strictEqual(
-				authenticationMcpAccessService.isAccessAllowed(providerId, accountName, serverId),
-				undefined
-			);
+			assert.strictEqual(authenticationMcpAccessService.isAccessAllowed(providerId, accountName, serverId), undefined);
 		});
 
 		test('multiple providers and accounts are isolated', () => {
 			// Add data for different combinations
-			authenticationMcpAccessService.updateAllowedMcpServers('github', 'user1@example.com', [
-				{ id: 'server1', name: 'Server 1', allowed: true }
-			]);
+			authenticationMcpAccessService.updateAllowedMcpServers('github', 'user1@example.com', [{ id: 'server1', name: 'Server 1', allowed: true }]);
 
-			authenticationMcpAccessService.updateAllowedMcpServers('github', 'user2@example.com', [
-				{ id: 'server1', name: 'Server 1', allowed: false }
-			]);
+			authenticationMcpAccessService.updateAllowedMcpServers('github', 'user2@example.com', [{ id: 'server1', name: 'Server 1', allowed: false }]);
 
-			authenticationMcpAccessService.updateAllowedMcpServers('microsoft', 'user1@example.com', [
-				{ id: 'server1', name: 'Server 1', allowed: true }
-			]);
+			authenticationMcpAccessService.updateAllowedMcpServers('microsoft', 'user1@example.com', [{ id: 'server1', name: 'Server 1', allowed: true }]);
 
 			// Verify isolation
-			assert.strictEqual(
-				authenticationMcpAccessService.isAccessAllowed('github', 'user1@example.com', 'server1'),
-				true
-			);
-			assert.strictEqual(
-				authenticationMcpAccessService.isAccessAllowed('github', 'user2@example.com', 'server1'),
-				false
-			);
-			assert.strictEqual(
-				authenticationMcpAccessService.isAccessAllowed('microsoft', 'user1@example.com', 'server1'),
-				true
-			);
+			assert.strictEqual(authenticationMcpAccessService.isAccessAllowed('github', 'user1@example.com', 'server1'), true);
+			assert.strictEqual(authenticationMcpAccessService.isAccessAllowed('github', 'user2@example.com', 'server1'), false);
+			assert.strictEqual(authenticationMcpAccessService.isAccessAllowed('microsoft', 'user1@example.com', 'server1'), true);
 
 			// Non-existent combinations should return undefined
-			assert.strictEqual(
-				authenticationMcpAccessService.isAccessAllowed('microsoft', 'user2@example.com', 'server1'),
-				undefined
-			);
+			assert.strictEqual(authenticationMcpAccessService.isAccessAllowed('microsoft', 'user2@example.com', 'server1'), undefined);
 		});
 
 		test('product.json configuration takes precedence in all scenarios', () => {
@@ -684,10 +643,7 @@ suite('AuthenticationMcpAccessService', () => {
 			};
 
 			// Trusted servers should always return true regardless of storage
-			assert.strictEqual(
-				authenticationMcpAccessService.isAccessAllowed('github', 'user@example.com', 'trusted-server'),
-				true
-			);
+			assert.strictEqual(authenticationMcpAccessService.isAccessAllowed('github', 'user@example.com', 'trusted-server'), true);
 
 			// Try to override via storage
 			authenticationMcpAccessService.updateAllowedMcpServers('github', 'user@example.com', [
@@ -695,20 +651,12 @@ suite('AuthenticationMcpAccessService', () => {
 			]);
 
 			// Should still return true
-			assert.strictEqual(
-				authenticationMcpAccessService.isAccessAllowed('github', 'user@example.com', 'trusted-server'),
-				true
-			);
+			assert.strictEqual(authenticationMcpAccessService.isAccessAllowed('github', 'user@example.com', 'trusted-server'), true);
 
 			// But non-trusted servers should still respect storage
-			authenticationMcpAccessService.updateAllowedMcpServers('github', 'user@example.com', [
-				{ id: 'user-server', name: 'User Server', allowed: false }
-			]);
+			authenticationMcpAccessService.updateAllowedMcpServers('github', 'user@example.com', [{ id: 'user-server', name: 'User Server', allowed: false }]);
 
-			assert.strictEqual(
-				authenticationMcpAccessService.isAccessAllowed('github', 'user@example.com', 'user-server'),
-				false
-			);
+			assert.strictEqual(authenticationMcpAccessService.isAccessAllowed('github', 'user@example.com', 'user-server'), false);
 		});
 
 		test('handles edge cases with empty or null values', () => {
@@ -724,9 +672,7 @@ suite('AuthenticationMcpAccessService', () => {
 
 			// Empty server ID/name
 			assert.doesNotThrow(() => {
-				authenticationMcpAccessService.updateAllowedMcpServers('github', 'user@example.com', [
-					{ id: '', name: '', allowed: true }
-				]);
+				authenticationMcpAccessService.updateAllowedMcpServers('github', 'user@example.com', [{ id: '', name: '', allowed: true }]);
 			});
 		});
 	});

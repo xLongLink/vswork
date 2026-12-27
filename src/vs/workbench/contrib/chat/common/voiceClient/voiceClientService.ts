@@ -110,9 +110,11 @@ const pendingToolResolutionVersion = observableValue('pendingToolResolutionVersi
 const MAX_RESOLVED_PENDING_TOOL_OCCURRENCES = 200;
 
 function isPendingToolState(state: IChatToolInvocation.State): boolean {
-	return state.type === IChatToolInvocation.StateKind.WaitingForConfirmation
-		|| state.type === IChatToolInvocation.StateKind.WaitingForPostApproval
-		|| state.type === IChatToolInvocation.StateKind.WaitingForAuthentication;
+	return (
+		state.type === IChatToolInvocation.StateKind.WaitingForConfirmation ||
+		state.type === IChatToolInvocation.StateKind.WaitingForPostApproval ||
+		state.type === IChatToolInvocation.StateKind.WaitingForAuthentication
+	);
 }
 
 /** The command currently presented for a tool approval, if it has one. */
@@ -121,16 +123,16 @@ export function getVoiceToolApprovalCommand(invocation: IChatToolInvocation, inc
 	let command: string | undefined;
 	if (terminalData?.kind === 'terminal') {
 		command = hasKey(terminalData, { commandLine: true })
-			? terminalData.commandLine.userEdited
-			?? terminalData.presentationOverrides?.commandLine
-			?? terminalData.confirmation?.commandLine
-			?? terminalData.commandLine.toolEdited
-			?? terminalData.commandLine.original
+			? (terminalData.commandLine.userEdited ??
+				terminalData.presentationOverrides?.commandLine ??
+				terminalData.confirmation?.commandLine ??
+				terminalData.commandLine.toolEdited ??
+				terminalData.commandLine.original)
 			: terminalData.command;
 	}
 	if (!command && includeParameters) {
 		const state = invocation.state.get();
-		const parameters = state.type === IChatToolInvocation.StateKind.Streaming ? undefined : state.parameters as Record<string, unknown> | undefined;
+		const parameters = state.type === IChatToolInvocation.StateKind.Streaming ? undefined : (state.parameters as Record<string, unknown> | undefined);
 		const parameterCommand = parameters?.command ?? parameters?.input;
 		command = typeof parameterCommand === 'string' ? parameterCommand : undefined;
 	}
@@ -142,11 +144,12 @@ function pendingToolSemanticKey(requestId: string, invocation: IChatToolInvocati
 	if (!isPendingToolState(state) || !invocation.toolCallId) {
 		return undefined;
 	}
-	const phase = state.type === IChatToolInvocation.StateKind.WaitingForPostApproval
-		? 'post'
-		: state.type === IChatToolInvocation.StateKind.WaitingForAuthentication
-			? 'authentication'
-			: 'pre';
+	const phase =
+		state.type === IChatToolInvocation.StateKind.WaitingForPostApproval
+			? 'post'
+			: state.type === IChatToolInvocation.StateKind.WaitingForAuthentication
+				? 'authentication'
+				: 'pre';
 	const command = getVoiceToolApprovalCommand(invocation) ?? '';
 	const authenticationResource = state.type === IChatToolInvocation.StateKind.WaitingForAuthentication ? state.server.resource : '';
 	return JSON.stringify([requestId, invocation.toolCallId, phase, command, authenticationResource]);
@@ -188,7 +191,13 @@ function resolvePendingToolOccurrence(occurrence: IActivePendingToolOccurrence):
 	pendingToolResolutionVersion.set(pendingToolResolutionVersion.get() + 1, undefined);
 }
 
-function pendingToolOccurrence(requestId: string, invocation: IChatToolInvocation, mint: boolean, store?: DisposableStore, restoreResolved = false): IActivePendingToolOccurrence | undefined {
+function pendingToolOccurrence(
+	requestId: string,
+	invocation: IChatToolInvocation,
+	mint: boolean,
+	store?: DisposableStore,
+	restoreResolved = false
+): IActivePendingToolOccurrence | undefined {
 	const semanticKey = pendingToolSemanticKey(requestId, invocation);
 	const current = pendingToolOccurrenceByPart.get(invocation);
 	if (!semanticKey) {
@@ -220,7 +229,7 @@ function pendingToolOccurrence(requestId: string, invocation: IChatToolInvocatio
 			semanticKey,
 			token: `t${Date.now().toString(36)}-${++pendingOccurrenceCounter}`,
 			participants: new Map(),
-			resolved: false,
+			resolved: false
 		};
 		activePendingToolOccurrences.set(semanticKey, occurrence);
 		pendingToolOccurrenceById.set(pendingToolOccurrenceId(occurrence), occurrence);
@@ -241,9 +250,9 @@ function pendingToolOccurrence(requestId: string, invocation: IChatToolInvocatio
 			activePendingToolOccurrences.delete(trackedOccurrence.semanticKey);
 		}
 		if (
-			trackedOccurrence.participants.size === 0
-			&& (!trackedOccurrence.resolved || resolvedPendingToolOccurrences.get(trackedOccurrence.semanticKey) !== trackedOccurrence)
-			&& pendingToolOccurrenceById.get(pendingToolOccurrenceId(trackedOccurrence)) === trackedOccurrence
+			trackedOccurrence.participants.size === 0 &&
+			(!trackedOccurrence.resolved || resolvedPendingToolOccurrences.get(trackedOccurrence.semanticKey) !== trackedOccurrence) &&
+			pendingToolOccurrenceById.get(pendingToolOccurrenceId(trackedOccurrence)) === trackedOccurrence
 		) {
 			pendingToolOccurrenceById.delete(pendingToolOccurrenceId(trackedOccurrence));
 		}
@@ -270,8 +279,7 @@ function fallbackPendingOccurrenceIdentity(part: object): object {
 		return part;
 	}
 	const state = invocation.state.get();
-	if (state.type === IChatToolInvocation.StateKind.WaitingForConfirmation
-		|| state.type === IChatToolInvocation.StateKind.WaitingForPostApproval) {
+	if (state.type === IChatToolInvocation.StateKind.WaitingForConfirmation || state.type === IChatToolInvocation.StateKind.WaitingForPostApproval) {
 		return typeof state.confirm === 'function' ? state.confirm : part;
 	}
 	if (state.type === IChatToolInvocation.StateKind.WaitingForAuthentication) {
@@ -287,7 +295,6 @@ function fallbackPendingOccurrenceIdentity(part: object): object {
  * mints a token on first sight. Use `peekPendingId` for an id that came back
  * from the backend, so a part never offered cannot be matched by a stale id.
  */
-
 
 export function derivePendingId(requestId: string, part: object, store?: DisposableStore): string {
 	const invocation = part as Partial<IChatToolInvocation>;
@@ -385,16 +392,20 @@ export interface IVoiceSessionContext {
 }
 
 export function getVoiceRecentTurns(model: IChatModel, lastN: number, completedResponsesOnly = false): { user: string; assistant: string }[] {
-	return model.getRequests().slice(-lastN).map(request => ({
-		user: (request.message.text ?? '').slice(0, 400),
-		assistant: request.response && (!completedResponsesOnly || request.response.isComplete && !request.response.isCanceled)
-			? request.response.response.value
-				.filter(part => part.kind === 'markdownContent')
-				.map(part => part.content.value)
-				.join(' ')
-				.slice(0, 600)
-			: '',
-	}));
+	return model
+		.getRequests()
+		.slice(-lastN)
+		.map(request => ({
+			user: (request.message.text ?? '').slice(0, 400),
+			assistant:
+				request.response && (!completedResponsesOnly || (request.response.isComplete && !request.response.isCanceled))
+					? request.response.response.value
+							.filter(part => part.kind === 'markdownContent')
+							.map(part => part.content.value)
+							.join(' ')
+							.slice(0, 600)
+					: ''
+		}));
 }
 
 export interface IVoiceModelReference {
@@ -589,12 +600,7 @@ export interface IVoiceConnectionIssue {
  *                        response per active session (synthesized
  *                        FE-side at connect time, never persisted to disk)
  */
-export type IVoicePriorTimelineKind =
-	| 'user_voice'
-	| 'agent_voice'
-	| 'agent_tool_call'
-	| 'coding_event'
-	| 'coding_agent_reply';
+export type IVoicePriorTimelineKind = 'user_voice' | 'agent_voice' | 'agent_tool_call' | 'coding_event' | 'coding_agent_reply';
 
 export interface IVoicePriorTimelineEntry {
 	readonly kind: IVoicePriorTimelineKind;
@@ -671,7 +677,15 @@ export interface IVoiceClientService {
 	 * backend's mirror has caught up. The id is deliberately *not* folded into
 	 * `text`, which every dedup and retry-reuse guard keys on.
 	 */
-	requestNarration(codingSessionId: string, kind: VoiceNarrationKind, text: string, narrationId?: string, checkpoint?: IVoiceCheckpointNarrationMetadata, confirmationType?: VoiceConfirmationType, pending?: { pendingId: string }): string | undefined;
+	requestNarration(
+		codingSessionId: string,
+		kind: VoiceNarrationKind,
+		text: string,
+		narrationId?: string,
+		checkpoint?: IVoiceCheckpointNarrationMetadata,
+		confirmationType?: VoiceConfirmationType,
+		pending?: { pendingId: string }
+	): string | undefined;
 	/**
 	 * Notify the backend of a session state transition.
 	 *
@@ -685,7 +699,13 @@ export interface IVoiceClientService {
 	sendSessionStateChange(sessionId: string, newState: string, label: string, detail?: string, lastResponseSummary?: string): void;
 	stopSpeaking(): void;
 	prepareForInputTargetChange(): void;
-	sendStartSession(context: IVoiceSessionContext, machineId: string, priorTimeline?: readonly IVoicePriorTimelineEntry[], turnConfigOverride?: IVoiceTurnConfig, voiceInstructions?: string): void;
+	sendStartSession(
+		context: IVoiceSessionContext,
+		machineId: string,
+		priorTimeline?: readonly IVoicePriorTimelineEntry[],
+		turnConfigOverride?: IVoiceTurnConfig,
+		voiceInstructions?: string
+	): void;
 	sendResumeSession(context: IVoiceSessionContext, machineId: string, voiceInstructions?: string): void;
 
 	// --- Inbound events ---

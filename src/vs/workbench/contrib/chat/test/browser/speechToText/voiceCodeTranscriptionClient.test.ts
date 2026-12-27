@@ -61,7 +61,7 @@ function createTestWindow(): Window & typeof globalThis {
 				};
 			}
 			if (property === 'clearInterval') {
-				return () => { };
+				return () => {};
 			}
 			return Reflect.get(target, property, receiver);
 		}
@@ -80,13 +80,9 @@ suite('VoiceCodeTranscriptionClient', () => {
 		const productService: IProductService = {
 			_serviceBrand: undefined,
 			...product,
-			voiceWsUrl: 'wss://voice.test/voice-code/api/v1/realtime/voice',
+			voiceWsUrl: 'wss://voice.test/voice-code/api/v1/realtime/voice'
 		};
-		return store.add(new VoiceCodeTranscriptionClient(
-			new TestConfigurationService(),
-			productService,
-			new NullLogService(),
-		));
+		return store.add(new VoiceCodeTranscriptionClient(new TestConfigurationService(), productService, new NullLogService()));
 	}
 
 	async function connect(client: VoiceCodeTranscriptionClient): Promise<TestWebSocket> {
@@ -109,18 +105,21 @@ suite('VoiceCodeTranscriptionClient', () => {
 		client.sendPttAudioChunk('turn-1', 'AAE=');
 		client.sendPttEnd('turn-1');
 
-		assert.deepStrictEqual({
-			url: socket.url,
-			messages: socket.sent.map(message => JSON.parse(message)),
-		}, {
-			url: 'wss://voice.test/voice-code/api/v1/realtime/transcription?token=github-token',
-			messages: [
-				{ type: 'start_session' },
-				{ type: 'ptt_start', turn_id: 'turn-1' },
-				{ type: 'ptt_audio_chunk', turn_id: 'turn-1', audio: 'AAE=' },
-				{ type: 'ptt_end', turn_id: 'turn-1' },
-			],
-		});
+		assert.deepStrictEqual(
+			{
+				url: socket.url,
+				messages: socket.sent.map(message => JSON.parse(message))
+			},
+			{
+				url: 'wss://voice.test/voice-code/api/v1/realtime/transcription?token=github-token',
+				messages: [
+					{ type: 'start_session' },
+					{ type: 'ptt_start', turn_id: 'turn-1' },
+					{ type: 'ptt_audio_chunk', turn_id: 'turn-1', audio: 'AAE=' },
+					{ type: 'ptt_end', turn_id: 'turn-1' }
+				]
+			}
+		);
 	});
 
 	test('emits only increasing revisions for the active turn and keeps the committed prefix', async () => {
@@ -140,7 +139,7 @@ suite('VoiceCodeTranscriptionClient', () => {
 
 		assert.deepStrictEqual(transcriptions, [
 			{ turnId: 'turn-1', status: 'partial', text: 'write a', committed: 'write ', revision: 1 },
-			{ turnId: 'turn-1', status: 'final', text: 'write a test', committed: 'write a test', revision: 2 },
+			{ turnId: 'turn-1', status: 'final', text: 'write a test', committed: 'write a test', revision: 2 }
 		]);
 	});
 
@@ -153,9 +152,7 @@ suite('VoiceCodeTranscriptionClient', () => {
 
 		socket.receive({ type: 'transcription', turn_id: 'turn-1', status: 'final', text: '', committed: '', revision: 1 });
 
-		assert.deepStrictEqual(transcriptions, [
-			{ turnId: 'turn-1', status: 'final', text: '', committed: '', revision: 1 },
-		]);
+		assert.deepStrictEqual(transcriptions, [{ turnId: 'turn-1', status: 'final', text: '', committed: '', revision: 1 }]);
 	});
 
 	test('reports malformed frames and unexpected closure as transport errors', async () => {
@@ -166,10 +163,12 @@ suite('VoiceCodeTranscriptionClient', () => {
 		const closeEvents: string[] = [];
 		store.add(client.onError(error => errors.push(error)));
 		store.add(client.onError(() => closeEvents.push('error')));
-		store.add(client.onDidClose(code => {
-			closures.push(code);
-			closeEvents.push('close');
-		}));
+		store.add(
+			client.onDidClose(code => {
+				closures.push(code);
+				closeEvents.push('close');
+			})
+		);
 
 		socket.receive({ type: 'error', detail: 'capture limit reached', code: 'capture_limit', turn_id: 'turn-1', terminal: false });
 		socket.receive({ type: 'error', detail: 'backend rejected audio', code: 'bad_audio', turn_id: 'turn-1', terminal: true });
@@ -179,7 +178,7 @@ suite('VoiceCodeTranscriptionClient', () => {
 		assert.deepStrictEqual(errors, [
 			{ detail: 'capture limit reached', code: 'capture_limit', turnId: 'turn-1', terminal: false },
 			{ detail: 'backend rejected audio', code: 'bad_audio', turnId: 'turn-1', terminal: true },
-			{ detail: 'Transcription connection closed (4008): rejected', terminal: true },
+			{ detail: 'Transcription connection closed (4008): rejected', terminal: true }
 		]);
 		assert.deepStrictEqual(closures, [4008]);
 		assert.deepStrictEqual(closeEvents.slice(-2), ['close', 'error']);
@@ -212,7 +211,10 @@ suite('VoiceCodeTranscriptionClient', () => {
 		store.add(toDisposable(() => clock.restore()));
 		assert.ok(TestWebSocket.ping);
 		TestWebSocket.ping();
-		assert.deepStrictEqual(socket.sent.map(message => JSON.parse(message)), [{ type: 'ping' }]);
+		assert.deepStrictEqual(
+			socket.sent.map(message => JSON.parse(message)),
+			[{ type: 'ping' }]
+		);
 		socket.receive({ type: 'pong' });
 
 		const connecting = client.connect(createTestWindow(), 'github-token');

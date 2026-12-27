@@ -37,7 +37,6 @@ export interface IEditorWindowSessionsRuntime {
 }
 
 export class EditorWindowSessionsRuntime extends Disposable implements IEditorWindowSessionsRuntime {
-
 	declare readonly _serviceBrand: undefined;
 
 	/** One per call of {@link enable}, also of the same options: each is removed by its own disposal only. */
@@ -52,7 +51,7 @@ export class EditorWindowSessionsRuntime extends Disposable implements IEditorWi
 		@IViewsService private readonly _viewsService: IViewsService,
 		@IWorkbenchLayoutService private readonly _layoutService: IWorkbenchLayoutService,
 		@ILifecycleService private readonly _lifecycleService: ILifecycleService,
-		@IAgentsViewProvidersService private readonly _providers: IAgentsViewProvidersService,
+		@IAgentsViewProvidersService private readonly _providers: IAgentsViewProvidersService
 	) {
 		super();
 	}
@@ -63,7 +62,10 @@ export class EditorWindowSessionsRuntime extends Disposable implements IEditorWi
 		this._listen();
 		this._update();
 		return toDisposable(() => {
-			this._owners.set(this._owners.get().filter(candidate => candidate !== owner), undefined);
+			this._owners.set(
+				this._owners.get().filter(candidate => candidate !== owner),
+				undefined
+			);
 			if (!this._owners.get().length) {
 				this._listeners.clear();
 			}
@@ -75,17 +77,21 @@ export class EditorWindowSessionsRuntime extends Disposable implements IEditorWi
 		if (this._listeners.value) {
 			return;
 		}
-		const listeners = this._listeners.value = new DisposableStore();
-		listeners.add(this._viewsService.onDidChangeViewVisibility(e => {
-			if (this._owners.get().some(owner => owner.options.viewIds.includes(e.id))) {
-				this._update();
-			}
-		}));
-		listeners.add(this._layoutService.onDidChangePartVisibility(e => {
-			if (e.partId === Parts.CHAT_PART) {
-				this._update();
-			}
-		}));
+		const listeners = (this._listeners.value = new DisposableStore());
+		listeners.add(
+			this._viewsService.onDidChangeViewVisibility(e => {
+				if (this._owners.get().some(owner => owner.options.viewIds.includes(e.id))) {
+					this._update();
+				}
+			})
+		);
+		listeners.add(
+			this._layoutService.onDidChangePartVisibility(e => {
+				if (e.partId === Parts.CHAT_PART) {
+					this._update();
+				}
+			})
+		);
 		// The chat part restores shown with the window, without a change of its visibility
 		void this._lifecycleService.when(LifecyclePhase.Restored).then(() => {
 			if (!listeners.isDisposed) {
@@ -99,7 +105,9 @@ export class EditorWindowSessionsRuntime extends Disposable implements IEditorWi
 			return;
 		}
 		const owners = this._owners.get();
-		const shown = owners.length > 0 && (this._layoutService.isVisible(Parts.CHAT_PART) || owners.some(owner => owner.options.viewIds.some(id => this._viewsService.isViewVisible(id))));
+		const shown =
+			owners.length > 0 &&
+			(this._layoutService.isVisible(Parts.CHAT_PART) || owners.some(owner => owner.options.viewIds.some(id => this._viewsService.isViewVisible(id))));
 		if (shown) {
 			this._hold.value ??= this._providers.acquire();
 		} else {

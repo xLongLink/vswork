@@ -51,8 +51,11 @@ export interface INewPromptOptions {
 }
 
 class AbstractNewPromptFileAction extends Action2 {
-
-	constructor(id: string, title: string, private readonly type: PromptsType) {
+	constructor(
+		id: string,
+		title: string,
+		private readonly type: PromptsType
+	) {
 		super({
 			id,
 			title,
@@ -114,10 +117,12 @@ class AbstractNewPromptFileAction extends Action2 {
 			editor = getCodeEditor(editorService.activeTextEditorControl);
 		}
 		if (editor && editor.hasModel() && isEqual(editor.getModel().uri, promptUri)) {
-			SnippetController2.get(editor)?.apply([{
-				range: editor.getModel().getFullModelRange(),
-				template: getDefaultContentSnippet(this.type, cleanName, getTarget(this.type, promptUri)),
-			}]);
+			SnippetController2.get(editor)?.apply([
+				{
+					range: editor.getModel().getFullModelRange(),
+					template: getDefaultContentSnippet(this.type, cleanName, getTarget(this.type, promptUri))
+				}
+			]);
 		}
 
 		if (storage !== 'user') {
@@ -130,13 +135,12 @@ class AbstractNewPromptFileAction extends Action2 {
 		// was explicitly configured before, and if it wasn't, we show a suggestion
 		// to enable the synchronization logic in the Settings Sync configuration
 
-		const isConfigured = userDataSyncEnablementService
-			.isResourceEnablementConfigured(SyncResource.Prompts);
+		const isConfigured = userDataSyncEnablementService.isResourceEnablementConfigured(SyncResource.Prompts);
 		const isSettingsSyncEnabled = userDataSyncEnablementService.isEnabled();
 
 		// if prompts synchronization has already been configured before or
 		// if settings sync service is currently disabled, nothing to do
-		if ((isConfigured === true) || (isSettingsSyncEnabled === false)) {
+		if (isConfigured === true || isSettingsSyncEnabled === false) {
 			return;
 		}
 
@@ -145,31 +149,30 @@ class AbstractNewPromptFileAction extends Action2 {
 			Severity.Info,
 			localize(
 				'workbench.command.prompts.create.user.enable-sync-notification',
-				"Do you want to backup and sync your user prompt, instruction and custom agent files with Setting Sync?'",
+				"Do you want to backup and sync your user prompt, instruction and custom agent files with Setting Sync?'"
 			),
 			[
 				{
-					label: localize('enable.capitalized', "Enable"),
+					label: localize('enable.capitalized', 'Enable'),
 					run: () => {
-						commandService.executeCommand(CONFIGURE_SYNC_COMMAND_ID)
-							.catch((error) => {
-								logService.error(`Failed to run '${CONFIGURE_SYNC_COMMAND_ID}' command: ${error}.`);
-							});
-					},
+						commandService.executeCommand(CONFIGURE_SYNC_COMMAND_ID).catch(error => {
+							logService.error(`Failed to run '${CONFIGURE_SYNC_COMMAND_ID}' command: ${error}.`);
+						});
+					}
 				},
 				{
-					label: localize('learnMore.capitalized', "Learn More"),
+					label: localize('learnMore.capitalized', 'Learn More'),
 					run: () => {
 						openerService.open(URI.parse('https://aka.ms/vscode-settings-sync-help'));
-					},
-				},
+					}
+				}
 			],
 			{
 				neverShowAgain: {
 					id: 'workbench.command.prompts.create.user.enable-sync-notification',
-					scope: NeverShowAgainScope.PROFILE,
-				},
-			},
+					scope: NeverShowAgainScope.PROFILE
+				}
+			}
 		);
 	}
 }
@@ -185,7 +188,7 @@ function getDefaultContentSnippet(promptType: PromptsType, name: string | undefi
 				``,
 				`<!-- Tip: Use /create-prompt in chat to generate content with agent assistance -->`,
 				``,
-				`\${3:Define the prompt content here. You can include instructions, examples, and any other relevant information to guide the AI's responses.}`,
+				`\${3:Define the prompt content here. You can include instructions, examples, and any other relevant information to guide the AI's responses.}`
 			].join('\n');
 		case PromptsType.instructions:
 			if (target === Target.Claude) {
@@ -198,7 +201,7 @@ function getDefaultContentSnippet(promptType: PromptsType, name: string | undefi
 					``,
 					`<!-- Tip: Use /create-instructions in chat to generate content with agent assistance -->`,
 					``,
-					`\${2:Provide coding guidelines that AI should follow when generating code, answering questions, or reviewing changes.}`,
+					`\${2:Provide coding guidelines that AI should follow when generating code, answering questions, or reviewing changes.}`
 				].join('\n');
 			} else {
 				return [
@@ -209,7 +212,7 @@ function getDefaultContentSnippet(promptType: PromptsType, name: string | undefi
 					``,
 					`<!-- Tip: Use /create-instructions in chat to generate content with agent assistance -->`,
 					``,
-					`\${2:Provide project context and coding guidelines that AI should follow when generating code, answering questions, or reviewing changes.}`,
+					`\${2:Provide project context and coding guidelines that AI should follow when generating code, answering questions, or reviewing changes.}`
 				].join('\n');
 			}
 		case PromptsType.agent:
@@ -223,7 +226,7 @@ function getDefaultContentSnippet(promptType: PromptsType, name: string | undefi
 					``,
 					`<!-- Tip: Use /create-agent in chat to generate content with agent assistance -->`,
 					``,
-					`\${4:Define what this custom agent does, including its behavior, capabilities, and any specific instructions for its operation.}`,
+					`\${4:Define what this custom agent does, including its behavior, capabilities, and any specific instructions for its operation.}`
 				].join('\n');
 			} else {
 				return [
@@ -236,7 +239,7 @@ function getDefaultContentSnippet(promptType: PromptsType, name: string | undefi
 					``,
 					`<!-- Tip: Use /create-agent in chat to generate content with agent assistance -->`,
 					``,
-					`\${4:Define what this custom agent does, including its behavior, capabilities, and any specific instructions for its operation.}`,
+					`\${4:Define what this custom agent does, including its behavior, capabilities, and any specific instructions for its operation.}`
 				].join('\n');
 			}
 		case PromptsType.skill:
@@ -248,14 +251,12 @@ function getDefaultContentSnippet(promptType: PromptsType, name: string | undefi
 				``,
 				`<!-- Tip: Use /create-skill in chat to generate content with agent assistance -->`,
 				``,
-				`\${3:Define the functionality provided by this skill, including detailed instructions and examples}`,
+				`\${3:Define the functionality provided by this skill, including detailed instructions and examples}`
 			].join('\n');
 		default:
 			throw new Error(`Unsupported prompt type: ${promptType}`);
 	}
 }
-
-
 
 export const NEW_PROMPT_COMMAND_ID = 'workbench.command.new.prompt';
 export const NEW_INSTRUCTIONS_COMMAND_ID = 'workbench.command.new.instructions';
@@ -264,19 +265,19 @@ export const NEW_SKILL_COMMAND_ID = 'workbench.command.new.skill';
 
 class NewPromptFileAction extends AbstractNewPromptFileAction {
 	constructor() {
-		super(NEW_PROMPT_COMMAND_ID, localize('commands.new.prompt.local.title', "New Prompt File..."), PromptsType.prompt);
+		super(NEW_PROMPT_COMMAND_ID, localize('commands.new.prompt.local.title', 'New Prompt File...'), PromptsType.prompt);
 	}
 }
 
 class NewInstructionsFileAction extends AbstractNewPromptFileAction {
 	constructor() {
-		super(NEW_INSTRUCTIONS_COMMAND_ID, localize('commands.new.instructions.local.title', "New Instructions File..."), PromptsType.instructions);
+		super(NEW_INSTRUCTIONS_COMMAND_ID, localize('commands.new.instructions.local.title', 'New Instructions File...'), PromptsType.instructions);
 	}
 }
 
 class NewAgentFileAction extends AbstractNewPromptFileAction {
 	constructor() {
-		super(NEW_AGENT_COMMAND_ID, localize('commands.new.agent.local.title', "New Custom Agent..."), PromptsType.agent);
+		super(NEW_AGENT_COMMAND_ID, localize('commands.new.agent.local.title', 'New Custom Agent...'), PromptsType.agent);
 	}
 }
 
@@ -284,7 +285,7 @@ class NewSkillFileAction extends Action2 {
 	constructor() {
 		super({
 			id: NEW_SKILL_COMMAND_ID,
-			title: localize('commands.new.skill.local.title', "New Skill File..."),
+			title: localize('commands.new.skill.local.title', 'New Skill File...'),
 			f1: false,
 			precondition: ChatContextKeys.enabled,
 			category: CHAT_CATEGORY,
@@ -321,34 +322,34 @@ class NewSkillFileAction extends Action2 {
 		// Per agentskills.io/specification: name must be 1-64 chars, lowercase alphanumeric + hyphens,
 		// no leading/trailing hyphens, no consecutive hyphens, must match folder name
 		const skillName = await quickInputService.input({
-			prompt: localize('commands.new.skill.name.prompt', "Enter a name for the skill (lowercase letters, numbers, and hyphens only)"),
-			placeHolder: localize('commands.new.skill.name.placeholder', "e.g., pdf-processing, data-analysis"),
-			validateInput: async (value) => {
+			prompt: localize('commands.new.skill.name.prompt', 'Enter a name for the skill (lowercase letters, numbers, and hyphens only)'),
+			placeHolder: localize('commands.new.skill.name.placeholder', 'e.g., pdf-processing, data-analysis'),
+			validateInput: async value => {
 				if (!value || !value.trim()) {
-					return localize('commands.new.skill.name.required', "Skill name is required");
+					return localize('commands.new.skill.name.required', 'Skill name is required');
 				}
 				const name = value.trim();
 				if (name.length > 64) {
-					return localize('commands.new.skill.name.tooLong', "Skill name must be 64 characters or less");
+					return localize('commands.new.skill.name.tooLong', 'Skill name must be 64 characters or less');
 				}
 				// Per spec: lowercase alphanumeric and hyphens only
 				if (!VALID_SKILL_NAME_REGEX.test(name)) {
-					return localize('commands.new.skill.name.invalidChars', "Skill name may only contain lowercase letters, numbers, and hyphens");
+					return localize('commands.new.skill.name.invalidChars', 'Skill name may only contain lowercase letters, numbers, and hyphens');
 				}
 				if (name.startsWith('-') || name.endsWith('-')) {
-					return localize('commands.new.skill.name.hyphenEdge', "Skill name must not start or end with a hyphen");
+					return localize('commands.new.skill.name.hyphenEdge', 'Skill name must not start or end with a hyphen');
 				}
 				if (name.includes('--')) {
-					return localize('commands.new.skill.name.consecutiveHyphens', "Skill name must not contain consecutive hyphens");
+					return localize('commands.new.skill.name.consecutiveHyphens', 'Skill name must not contain consecutive hyphens');
 				}
 				const skillFolder = URI.joinPath(folderUri, name);
 				if (await fileService.exists(URI.joinPath(skillFolder, SKILL_FILENAME))) {
-					return localize('commands.new.skill.name.exists', "A skill with this name already exists");
+					return localize('commands.new.skill.name.exists', 'A skill with this name already exists');
 				}
 				// An existing folder without a skill file can receive one, but a file blocks the folder
 				const stat = await fileService.stat(skillFolder).catch(() => undefined);
 				if (stat && !stat.isDirectory) {
-					return localize('commands.new.skill.name.fileExists', "A file with this name already exists");
+					return localize('commands.new.skill.name.fileExists', 'A file with this name already exists');
 				}
 				return undefined;
 			}
@@ -380,10 +381,12 @@ class NewSkillFileAction extends Action2 {
 			editor = getCodeEditor(editorService.activeTextEditorControl);
 		}
 		if (editor && editor.hasModel() && isEqual(editor.getModel().uri, skillFileUri)) {
-			SnippetController2.get(editor)?.apply([{
-				range: editor.getModel().getFullModelRange(),
-				template,
-			}]);
+			SnippetController2.get(editor)?.apply([
+				{
+					range: editor.getModel().getFullModelRange(),
+					template
+				}
+			]);
 		}
 	}
 }
@@ -392,13 +395,13 @@ class NewUntitledPromptFileAction extends Action2 {
 	constructor() {
 		super({
 			id: 'workbench.command.new.untitled.prompt',
-			title: localize2('commands.new.untitled.prompt.title', "New Untitled Prompt File"),
+			title: localize2('commands.new.untitled.prompt.title', 'New Untitled Prompt File'),
 			f1: true,
 			precondition: ChatContextKeys.enabled,
 			category: CHAT_CATEGORY,
 			keybinding: {
 				weight: KeybindingWeight.WorkbenchContrib
-			},
+			}
 		});
 	}
 
@@ -418,10 +421,12 @@ class NewUntitledPromptFileAction extends Action2 {
 
 		const editor = getCodeEditor(editorService.activeTextEditorControl);
 		if (editor && editor.hasModel()) {
-			SnippetController2.get(editor)?.apply([{
-				range: editor.getModel().getFullModelRange(),
-				template: getDefaultContentSnippet(type, undefined, Target.Undefined),
-			}]);
+			SnippetController2.get(editor)?.apply([
+				{
+					range: editor.getModel().getFullModelRange(),
+					template: getDefaultContentSnippet(type, undefined, Target.Undefined)
+				}
+			]);
 		}
 
 		return input;

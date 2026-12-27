@@ -11,5 +11,5 @@ export {
 	getTestResultAttachmentMetadata,
 	isTestResultAttachment,
 	isTestResultOutputAttachment,
-	toTestResultAttachmentMeta,
+	toTestResultAttachmentMeta
 } from './vscode/testingAttachments.js';

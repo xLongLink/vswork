@@ -22,7 +22,13 @@ import { AbstractChatView, IChatViewOptions, ISessionViewHostOptions } from './c
 import { ChatGroupsView } from './chatGroupsView.js';
 import { SessionHeader, SessionViewFloatingToolbar } from './sessionHeader.js';
 import { ChatViewSessionActivityBar } from './sessionActivityBar.js';
-import { createSessionHostServices, ISessionHost, ISessionHostService, SessionHost, SessionHostKind } from '../../../../services/sessions/browser/sessionHost.js';
+import {
+	createSessionHostServices,
+	ISessionHost,
+	ISessionHostService,
+	SessionHost,
+	SessionHostKind
+} from '../../../../services/sessions/browser/sessionHost.js';
 import { autorun, derived, disposableObservableValue, IObservable, observableValue, runOnChange, transaction } from '../../../../../base/common/observable.js';
 import { ISessionGridPane, paneShownOfSession } from '../../../../services/sessions/browser/sessionGridPane.js';
 import { ISessionsService } from '../sessionsService.js';
@@ -41,7 +47,7 @@ import { IPaneViewState, ISessionPaneContent } from '../../../../services/sessio
  * Options passed to {@link SessionView.openSession}. Extends the chat view
  * options so they can be forwarded to the new-chat views the host creates.
  */
-export interface ISessionViewOptions extends IChatViewOptions { }
+export interface ISessionViewOptions extends IChatViewOptions {}
 
 /**
  * A stable single-slot grid leaf for the Sessions Part. `SessionsPart`
@@ -53,7 +59,6 @@ export interface ISessionViewOptions extends IChatViewOptions { }
  * chat's centered, width-capped content band.
  */
 export class SessionView extends Disposable implements ISerializableView, ISessionGridView, ISessionView {
-
 	static readonly TYPE = 'sessions.sessionView';
 	private static readonly CENTERED_CONTENT_MAX_WIDTH = AGENTS_CENTERED_CONTENT_MAX_WIDTH;
 
@@ -65,7 +70,9 @@ export class SessionView extends Disposable implements ISerializableView, ISessi
 	readonly minimumWidth = 200;
 	readonly maximumWidth = Number.POSITIVE_INFINITY;
 	// The header sits above the chat content, so a session at its minimum still leaves the content its own minimum (see #339850).
-	get minimumHeight(): number { return SessionView.MINIMUM_CONTENT_HEIGHT + this._headerHeight.get(); }
+	get minimumHeight(): number {
+		return SessionView.MINIMUM_CONTENT_HEIGHT + this._headerHeight.get();
+	}
 	readonly maximumHeight = Number.POSITIVE_INFINITY;
 
 	private readonly _onDidChange = this._register(new Emitter<IViewSize | undefined>());
@@ -82,7 +89,16 @@ export class SessionView extends Disposable implements ISerializableView, ISessi
 	private readonly _contentContainer: HTMLElement;
 
 	private _lastLayout: { readonly width: number; readonly height: number; readonly top: number; readonly left: number } | undefined;
-	private _lastContentLayout: { readonly view: AbstractChatView | ChatGroupsView; readonly width: number; readonly height: number; readonly top: number; readonly left: number; readonly gap: number } | undefined;
+	private _lastContentLayout:
+		| {
+				readonly view: AbstractChatView | ChatGroupsView;
+				readonly width: number;
+				readonly height: number;
+				readonly top: number;
+				readonly left: number;
+				readonly gap: number;
+		  }
+		| undefined;
 	private _contentGap = 0;
 
 	private _openSessionDisposables = this._register(new DisposableStore());
@@ -120,9 +136,11 @@ export class SessionView extends Disposable implements ISerializableView, ISessi
 	private readonly _isVisibleObs = observableValue(this, true);
 	readonly shownChatCount: IObservable<number>;
 
-	readonly pickerVisibility = derived(this, reader => this._isVisibleObs.read(reader) && !this._sessionObs.read(reader)?.preparationProgress?.read(reader)
-		? this._standaloneView.read(reader)?.pickerVisibility.read(reader) ?? noSessionPickerVisibility
-		: noSessionPickerVisibility);
+	readonly pickerVisibility = derived(this, reader =>
+		this._isVisibleObs.read(reader) && !this._sessionObs.read(reader)?.preparationProgress?.read(reader)
+			? (this._standaloneView.read(reader)?.pickerVisibility.read(reader) ?? noSessionPickerVisibility)
+			: noSessionPickerVisibility
+	);
 
 	/** The chat view of the first chat group, while the session shows its chats; undefined while it shows a composer. */
 	readonly primaryChatView: IObservable<AbstractChatView | undefined>;
@@ -131,7 +149,6 @@ export class SessionView extends Disposable implements ISerializableView, ISessi
 	readonly primaryChatViewTop: IObservable<number>;
 
 	private readonly _headerHeight = observableValue<number>(this, 0);
-
 
 	/**
 	 * The services of its own scope, which what it shows is created with: disposed after it, as what disposes may still
@@ -148,19 +165,24 @@ export class SessionView extends Disposable implements ISerializableView, ISessi
 		@ISessionChangesStatsCache private readonly _changesStatsCache: ISessionChangesStatsCache,
 		@ISessionHost parentHost: ISessionHost,
 		@ISessionHostService sessionHostService: ISessionHostService,
-		@ISessionsService private readonly _sessionsService: ISessionsService,
+		@ISessionsService private readonly _sessionsService: ISessionsService
 	) {
 		super();
 
 		this.element.setAttribute('role', 'region');
-		this._register(autorun(reader => {
-			const session = this._sessionObs.read(reader);
-			this.element.setAttribute('aria-label', session ? localize('sessionPane', "Session: {0}", session.title.read(reader)) : localize('newSessionPane', "New Session"));
-		}));
+		this._register(
+			autorun(reader => {
+				const session = this._sessionObs.read(reader);
+				this.element.setAttribute(
+					'aria-label',
+					session ? localize('sessionPane', 'Session: {0}', session.title.read(reader)) : localize('newSessionPane', 'New Session')
+				);
+			})
+		);
 
 		// Scoped context key service so toolbars hosted within can react to
 		// session-specific context keys (e.g. sessionIsCreated, sessionIsSticky).
-		const scopedContextKeyService = this._scopedContextKeyService = this._scopedServices.add(contextKeyService.createScoped(this.element));
+		const scopedContextKeyService = (this._scopedContextKeyService = this._scopedServices.add(contextKeyService.createScoped(this.element)));
 		this._sessionIsMaximizedKey = SessionIsMaximizedContext.bindTo(scopedContextKeyService);
 		const pickerVisibilityContextKeys = this._register(new SessionPickerVisibilityContextKeys(scopedContextKeyService));
 		this._register(autorun(reader => pickerVisibilityContextKeys.set(this.pickerVisibility.read(reader))));
@@ -173,10 +195,12 @@ export class SessionView extends Disposable implements ISerializableView, ISessi
 			parent: parentHost,
 			session: this._sessionObs,
 			chat: this._paneChat,
-			contextKeyService: scopedContextKeyService,
+			contextKeyService: scopedContextKeyService
 		});
 		this._register(sessionHostService.registerHost(this.host));
-		this._scopedInstantiationService = this._scopedServices.add(instantiationService.createChild(createSessionHostServices(scopedContextKeyService, this.host)));
+		this._scopedInstantiationService = this._scopedServices.add(
+			instantiationService.createChild(createSessionHostServices(scopedContextKeyService, this.host))
+		);
 
 		// Expose the content cap so aligned chat surfaces do not duplicate it.
 		this.element.style.setProperty('--session-view-centered-content-max-width', `${SessionView.CENTERED_CONTENT_MAX_WIDTH}px`);
@@ -192,7 +216,9 @@ export class SessionView extends Disposable implements ISerializableView, ISessi
 		this.element.appendChild(this._contentContainer);
 
 		this._groupsView = this._register(this._scopedInstantiationService.createInstance(ChatGroupsView, _hostOptions, undefined));
-		this.primaryChatView = derived(this, reader => this._standaloneView.read(reader) || this._preparationView.read(reader) ? undefined : this._groupsView.primaryChatView.read(reader));
+		this.primaryChatView = derived(this, reader =>
+			this._standaloneView.read(reader) || this._preparationView.read(reader) ? undefined : this._groupsView.primaryChatView.read(reader)
+		);
 		this.primaryChatViewTop = derived(this, reader => this._headerHeight.read(reader) + this._groupsView.primaryChatViewTop.read(reader));
 		this._contentContainer.appendChild(this._groupsView.element);
 		this.shownChatCount = derived(this, reader => {
@@ -205,11 +231,13 @@ export class SessionView extends Disposable implements ISerializableView, ISessi
 		this._floatingToolbar = this._register(this._scopedInstantiationService.createInstance(SessionViewFloatingToolbar));
 		this.element.appendChild(this._floatingToolbar.element);
 
-		this._register(autorun(reader => {
-			this._contentContainer.classList.toggle('standalone-chat', !!this._standaloneView.read(reader));
-			this._preparationView.read(reader);
-			this._updateStandaloneSessionActivityBar();
-		}));
+		this._register(
+			autorun(reader => {
+				this._contentContainer.classList.toggle('standalone-chat', !!this._standaloneView.read(reader));
+				this._preparationView.read(reader);
+				this._updateStandaloneSessionActivityBar();
+			})
+		);
 
 		this._applyActiveSessionStyles();
 		this._register(this.themeService.onDidColorThemeChange(() => this._applyActiveSessionStyles()));
@@ -221,28 +249,33 @@ export class SessionView extends Disposable implements ISerializableView, ISessi
 		// When the session shows a grid of chats (more than one group), let the
 		// header span the full width too; with a lone group it stays centered.
 		const hasSplitChatsKey = SessionHasSplitChatsContext.bindTo(this._scopedContextKeyService);
-		this._register(autorun(reader => {
-			const isGridLayout = this._groupsView.groupCount.read(reader) > 1;
-			hasSplitChatsKey.set(isGridLayout);
-			if (this._isGridLayout === isGridLayout) {
-				return;
-			}
-			this._isGridLayout = isGridLayout;
-			this.element.classList.toggle('grid-layout', isGridLayout);
-			this._layoutChildren();
-		}));
+		this._register(
+			autorun(reader => {
+				const isGridLayout = this._groupsView.groupCount.read(reader) > 1;
+				hasSplitChatsKey.set(isGridLayout);
+				if (this._isGridLayout === isGridLayout) {
+					return;
+				}
+				this._isGridLayout = isGridLayout;
+				this.element.classList.toggle('grid-layout', isGridLayout);
+				this._layoutChildren();
+			})
+		);
 
-		this._register(autorun(reader => {
-			const session = this._sessionObs.read(reader);
-			const groupCount = this._groupsView.groupCount.read(reader);
-			const showChatAsSessionView = this._groupsView.showChatAsSessionView.read(reader);
-			const tabsReplaceHeader = (isSessionCreated(session, reader))
-				&& !showChatAsSessionView
-				&& (groupCount > 1 || (this._contentObs.read(reader)?.state.tabs.shouldShowChatTabs.read(reader) ?? false));
-			this._header.setVisible((this._hostOptions?.showHeader ?? true) && !tabsReplaceHeader && !(showChatAsSessionView && groupCount > 1));
-			this._groupsView.setSingleGroupTabsReplaceHeader(tabsReplaceHeader);
-			this.element.classList.toggle('tabs-replace-header', tabsReplaceHeader);
-		}));
+		this._register(
+			autorun(reader => {
+				const session = this._sessionObs.read(reader);
+				const groupCount = this._groupsView.groupCount.read(reader);
+				const showChatAsSessionView = this._groupsView.showChatAsSessionView.read(reader);
+				const tabsReplaceHeader =
+					isSessionCreated(session, reader) &&
+					!showChatAsSessionView &&
+					(groupCount > 1 || (this._contentObs.read(reader)?.state.tabs.shouldShowChatTabs.read(reader) ?? false));
+				this._header.setVisible((this._hostOptions?.showHeader ?? true) && !tabsReplaceHeader && !(showChatAsSessionView && groupCount > 1));
+				this._groupsView.setSingleGroupTabsReplaceHeader(tabsReplaceHeader);
+				this.element.classList.toggle('tabs-replace-header', tabsReplaceHeader);
+			})
+		);
 	}
 
 	/**
@@ -260,23 +293,30 @@ export class SessionView extends Disposable implements ISerializableView, ISessi
 		this._bind(pane, session, shown?.chat ?? pane?.chat, shown?.state, options);
 	}
 
-	private _bind(pane: ISessionGridPane | undefined, session: ISession | undefined, chat: IObservable<IChat | undefined> | undefined, state: IPaneViewState | undefined, options: ISessionViewOptions): void {
+	private _bind(
+		pane: ISessionGridPane | undefined,
+		session: ISession | undefined,
+		chat: IObservable<IChat | undefined> | undefined,
+		state: IPaneViewState | undefined,
+		options: ISessionViewOptions
+	): void {
 		const previous = this._bound?.session;
-		const bound = this._bound = { pane, session };
+		const bound = (this._bound = { pane, session });
 		options = { ...options, hostVisible: this._isVisibleObs, session: this._sessionObs, chat: this._paneChat };
 		// Closing closes this view's pane of the grid, while the view still shows this content: a content kept past a rebind,
 		// or past its pane leaving the grid, closes nothing.
-		const content: ISessionPaneContent | undefined = session && state && {
-			session,
-			chat: derived(reader => chat?.read(reader) ?? session.mainChat.read(reader)),
-			state,
-			close: () => {
-				const pane = this._contentObs.get() === content ? this._sessionsService.getPaneOfHost(this.host) : undefined;
-				if (pane) {
-					this._sessionsService.closePane(pane);
+		const content: ISessionPaneContent | undefined = session &&
+			state && {
+				session,
+				chat: derived(reader => chat?.read(reader) ?? session.mainChat.read(reader)),
+				state,
+				close: () => {
+					const pane = this._contentObs.get() === content ? this._sessionsService.getPaneOfHost(this.host) : undefined;
+					if (pane) {
+						this._sessionsService.closePane(pane);
+					}
 				}
-			},
-		};
+			};
 		transaction(tx => {
 			this._paneObs.set(pane, tx);
 			this._sessionObs.set(session, tx);
@@ -305,48 +345,54 @@ export class SessionView extends Disposable implements ISerializableView, ISessi
 			view.setVisible(this._isVisible);
 			let restoreComposerFocus = false;
 			const hasPreparationProgress = derived(reader => !!session.preparationProgress?.read(reader));
-			this._openSessionDisposables.add(autorun(reader => {
-				if (this._bound !== bound) {
-					return;
-				}
-				if (isSessionCreated(session, reader)) {
-					const moveFocus = restoreComposerFocus || isAncestorOfActiveElement(view.element);
-					this._showSessionGroups(content, options);
-					if (moveFocus) {
-						this._groupsView.focus();
+			this._openSessionDisposables.add(
+				autorun(reader => {
+					if (this._bound !== bound) {
+						return;
 					}
-				} else if (session.isNewSessionRequestInProgress?.read(reader) && hasPreparationProgress.read(reader)) {
-					// Keep the composer alive so failure or cancellation restores its prompt and attachments.
-					const moveFocus = isAncestorOfActiveElement(view.element);
-					view.setVisible(false);
-					reader.store.add(toDisposable(() => {
-						const current = this._preparationView.read(undefined);
-						restoreComposerFocus = !!current && isAncestorOfActiveElement(current.element);
-						this._preparationView.set(undefined, undefined);
-					}));
-					const preparationView = reader.store.add(this._chatViewFactory.createChatView(this._scopedInstantiationService, { input: this._hostOptions?.input }));
-					this._preparationView.set(preparationView, undefined);
-					preparationView.setChat(session.mainChat.read(reader), session.sessionId, session);
-					preparationView.setActive(this._isActive);
-					preparationView.setVisible(this._isVisible);
-					this._contentContainer.replaceChildren(preparationView.element);
-					this._layoutChildren();
-					if (moveFocus) {
-						preparationView.focus();
+					if (isSessionCreated(session, reader)) {
+						const moveFocus = restoreComposerFocus || isAncestorOfActiveElement(view.element);
+						this._showSessionGroups(content, options);
+						if (moveFocus) {
+							this._groupsView.focus();
+						}
+					} else if (session.isNewSessionRequestInProgress?.read(reader) && hasPreparationProgress.read(reader)) {
+						// Keep the composer alive so failure or cancellation restores its prompt and attachments.
+						const moveFocus = isAncestorOfActiveElement(view.element);
+						view.setVisible(false);
+						reader.store.add(
+							toDisposable(() => {
+								const current = this._preparationView.read(undefined);
+								restoreComposerFocus = !!current && isAncestorOfActiveElement(current.element);
+								this._preparationView.set(undefined, undefined);
+							})
+						);
+						const preparationView = reader.store.add(
+							this._chatViewFactory.createChatView(this._scopedInstantiationService, { input: this._hostOptions?.input })
+						);
+						this._preparationView.set(preparationView, undefined);
+						preparationView.setChat(session.mainChat.read(reader), session.sessionId, session);
+						preparationView.setActive(this._isActive);
+						preparationView.setVisible(this._isVisible);
+						this._contentContainer.replaceChildren(preparationView.element);
+						this._layoutChildren();
+						if (moveFocus) {
+							preparationView.focus();
+						}
+					} else {
+						if (view.element.parentElement !== this._contentContainer) {
+							this._contentContainer.replaceChildren(view.element);
+						}
+						view.setActive(this._isActive);
+						view.setVisible(this._isVisible);
+						this._layoutChildren();
+						if (restoreComposerFocus) {
+							view.focus();
+							restoreComposerFocus = false;
+						}
 					}
-				} else {
-					if (view.element.parentElement !== this._contentContainer) {
-						this._contentContainer.replaceChildren(view.element);
-					}
-					view.setActive(this._isActive);
-					view.setVisible(this._isVisible);
-					this._layoutChildren();
-					if (restoreComposerFocus) {
-						view.focus();
-						restoreComposerFocus = false;
-					}
-				}
-			}));
+				})
+			);
 		} else if (content) {
 			this._showSessionGroups(content, options);
 		} else {
@@ -383,7 +429,14 @@ export class SessionView extends Disposable implements ISerializableView, ISessi
 		// scoped service whenever the session's observable properties change.
 		// Passing `undefined` resets the keys to their defaults.
 		return autorun(reader => {
-			setHostSessionContextKeys(content?.session, content?.chat.read(reader), content?.state, this._scopedContextKeyService, reader, this._changesStatsCache);
+			setHostSessionContextKeys(
+				content?.session,
+				content?.chat.read(reader),
+				content?.state,
+				this._scopedContextKeyService,
+				reader,
+				this._changesStatsCache
+			);
 		});
 	}
 
@@ -429,7 +482,14 @@ export class SessionView extends Disposable implements ISerializableView, ISessi
 		this._standaloneSessionActivityBar?.layout(barHeight, contentHeight);
 		const columnWidth = this._standaloneSessionActivityBar?.reservedWidth.get() ?? 0;
 		const previous = this._lastContentLayout;
-		if (previous?.view === view && previous.width === width && previous.height === contentHeight && previous.top === contentTop && previous.left === left && previous.gap === gap) {
+		if (
+			previous?.view === view &&
+			previous.width === width &&
+			previous.height === contentHeight &&
+			previous.top === contentTop &&
+			previous.left === left &&
+			previous.gap === gap
+		) {
 			return;
 		}
 		this._lastContentLayout = { view, width, height: contentHeight, top: contentTop, left, gap };
@@ -544,7 +604,12 @@ export class SessionView extends Disposable implements ISerializableView, ISessi
 		return standaloneView ? standaloneView.getWorkspaceSelectionId() : this._groupsView.getWorkspaceSelectionId();
 	}
 
-	applyDraft(draft: IAgentsWindowDraft, folderUri: URI | undefined, options: ISelectWorkspaceOptions, token: CancellationToken): Promise<WorkspaceSelectionResult> {
+	applyDraft(
+		draft: IAgentsWindowDraft,
+		folderUri: URI | undefined,
+		options: ISelectWorkspaceOptions,
+		token: CancellationToken
+	): Promise<WorkspaceSelectionResult> {
 		return this._standaloneView.get()?.applyDraft(draft, folderUri, options, token) ?? Promise.resolve('notReady');
 	}
 
@@ -640,11 +705,15 @@ export class SessionView extends Disposable implements ISerializableView, ISessi
 		const standaloneView = this._visibleStandaloneView;
 		if (standaloneView && !this._standaloneSessionActivityBar && (this._hostOptions?.showActivityBar ?? true)) {
 			// Every standalone view reserves room for the strip, active or not, so activating it does not shift its content.
-			const activityBar = this._standaloneSessionActivityBar = this._register(this._scopedInstantiationService.createInstance(ChatViewSessionActivityBar, this.element));
-			this._register(runOnChange(activityBar.reservedWidth, () => {
-				this._lastContentLayout = undefined;
-				this._layoutChildren();
-			}));
+			const activityBar = (this._standaloneSessionActivityBar = this._register(
+				this._scopedInstantiationService.createInstance(ChatViewSessionActivityBar, this.element)
+			));
+			this._register(
+				runOnChange(activityBar.reservedWidth, () => {
+					this._lastContentLayout = undefined;
+					this._layoutChildren();
+				})
+			);
 			this._lastContentLayout = undefined;
 		}
 		this._standaloneSessionActivityBar?.setChatActions(standaloneView?.activityBarActions);

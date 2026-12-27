@@ -25,9 +25,13 @@ export class OutlineEntry {
 		if (this.symbolKind) {
 			return SymbolKinds.toIcon(this.symbolKind);
 		}
-		return this.isExecuting && this.isPaused ? executingStateIcon :
-			this.isExecuting ? ThemeIcon.modify(executingStateIcon, 'spin') :
-				this.cell.cellKind === CellKind.Markup ? Codicon.markdown : Codicon.code;
+		return this.isExecuting && this.isPaused
+			? executingStateIcon
+			: this.isExecuting
+				? ThemeIcon.modify(executingStateIcon, 'spin')
+				: this.cell.cellKind === CellKind.Markup
+					? Codicon.markdown
+					: Codicon.code;
 	}
 
 	constructor(
@@ -38,8 +42,8 @@ export class OutlineEntry {
 		readonly isExecuting: boolean,
 		readonly isPaused: boolean,
 		readonly range?: IRange,
-		readonly symbolKind?: SymbolKind,
-	) { }
+		readonly symbolKind?: SymbolKind
+	) {}
 
 	addChild(entry: OutlineEntry) {
 		this._children.push(entry);

@@ -34,19 +34,23 @@ export class ChatMcpServersStartingContentPart extends Disposable implements ICh
 
 	constructor(
 		private readonly data: IChatMcpServersStartingSlow,
-		private readonly options: {
-			readonly createSpinner?: typeof createPixelSpinner;
-			readonly showSpinner?: boolean;
-			readonly onDidFinishStarting?: () => void;
-			readonly onDidRemoveFocusedAction?: () => void;
-		} | undefined,
-		@IMarkdownRendererService private readonly markdownRendererService: IMarkdownRendererService,
+		private readonly options:
+			| {
+					readonly createSpinner?: typeof createPixelSpinner;
+					readonly showSpinner?: boolean;
+					readonly onDidFinishStarting?: () => void;
+					readonly onDidRemoveFocusedAction?: () => void;
+			  }
+			| undefined,
+		@IMarkdownRendererService private readonly markdownRendererService: IMarkdownRendererService
 	) {
 		super();
 		this.domNode = dom.$('.chat-mcp-servers-interaction');
-		this._register(autorun(reader => {
-			this.render(this.data.servers.read(reader));
-		}));
+		this._register(
+			autorun(reader => {
+				this.render(this.data.servers.read(reader));
+			})
+		);
 	}
 
 	private render(servers: readonly IChatMcpStartingServer[]): void {
@@ -80,14 +84,12 @@ export class ChatMcpServersStartingContentPart extends Disposable implements ICh
 		const blockingServers = servers.filter(server => server.blocking);
 		const backgroundableServers = blockingServers.filter(server => server.background !== undefined);
 		const visibleServers = blockingServers.length ? blockingServers : servers;
-		const links = visibleServers
-			.map(server => appendEscapedMarkdownInlineCode(server.name))
-			.join(', ');
+		const links = visibleServers.map(server => appendEscapedMarkdownInlineCode(server.name)).join(', ');
 		this.skipAction = this._renderMessage(
 			blockingServers.length
 				? localize('mcp.waiting.for.servers', 'Waiting for MCP servers {0}...', links)
 				: localize('mcp.starting.servers', 'Starting MCP servers {0}...', links),
-			backgroundableServers,
+			backgroundableServers
 		);
 		if (actionHadFocus) {
 			if (this.skipAction) {
@@ -108,10 +110,10 @@ export class ChatMcpServersStartingContentPart extends Disposable implements ICh
 		}
 
 		if (backgroundableServers.length) {
-			content = localize('mcp.starting.withSkip', "{0} [Skip](#skip)", content);
+			content = localize('mcp.starting.withSkip', '{0} [Skip](#skip)', content);
 		}
 		let skipping = false;
-		const rendered = this.rendered.value = this.markdownRendererService.render(new MarkdownString(content), {
+		const rendered = (this.rendered.value = this.markdownRendererService.render(new MarkdownString(content), {
 			actionHandler: async href => {
 				if (href !== '#skip' || skipping) {
 					return;
@@ -135,8 +137,8 @@ export class ChatMcpServersStartingContentPart extends Disposable implements ICh
 				if (failed && !this._store.isDisposed) {
 					this.render(this.data.servers.get());
 				}
-			},
-		});
+			}
+		}));
 		messageContainer.appendChild(rendered.element);
 		container.appendChild(messageContainer);
 		this.domNode.appendChild(container);

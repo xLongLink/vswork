@@ -12,38 +12,45 @@ import { IDialogArgs, IDialogHandler, IDialogResult } from '../../platform/dialo
 import { getRemoteName } from '../../platform/remote/common/remoteHosts.js';
 import { IRemoteAgentService } from '../services/remote/common/remoteAgentService.js';
 
-export async function showAboutDialog(handler: IDialogHandler, about: { title: string; details: string; detailsToCopy: string }, remoteAgentService: IRemoteAgentService): Promise<void> {
+export async function showAboutDialog(
+	handler: IDialogHandler,
+	about: { title: string; details: string; detailsToCopy: string },
+	remoteAgentService: IRemoteAgentService
+): Promise<void> {
 	const connection = remoteAgentService.getConnection();
 	if (!connection) {
 		return handler.about(about.title, about.details, about.detailsToCopy);
 	}
 
 	const remoteName = getRemoteName(connection.remoteAuthority);
-	const connectionType = new Map([
-		['ssh-remote', localize('aboutRemoteConnectionSSH', "SSH")],
-		['wsl', localize('aboutRemoteConnectionWSL', "WSL")],
-		['dev-container', localize('aboutRemoteConnectionDevContainer', "Dev Container")],
-		['attached-container', localize('aboutRemoteConnectionAttachedContainer', "Attached Container")],
-		['tunnel', localize('aboutRemoteConnectionTunnel', "Tunnel")],
-		['codespaces', localize('aboutRemoteConnectionCodespaces', "Codespaces")],
-	]).get(remoteName ?? '') ?? localize('aboutRemoteConnectionOther', "Other");
+	const connectionType =
+		new Map([
+			['ssh-remote', localize('aboutRemoteConnectionSSH', 'SSH')],
+			['wsl', localize('aboutRemoteConnectionWSL', 'WSL')],
+			['dev-container', localize('aboutRemoteConnectionDevContainer', 'Dev Container')],
+			['attached-container', localize('aboutRemoteConnectionAttachedContainer', 'Attached Container')],
+			['tunnel', localize('aboutRemoteConnectionTunnel', 'Tunnel')],
+			['codespaces', localize('aboutRemoteConnectionCodespaces', 'Codespaces')]
+		]).get(remoteName ?? '') ?? localize('aboutRemoteConnectionOther', 'Other');
 
 	const env = connection.isConnected ? await raceTimeout(remoteAgentService.getEnvironment(), 500) : undefined;
-	const os = env && new Map([
-		[OperatingSystem.Windows, 'Windows'],
-		[OperatingSystem.Macintosh, 'macOS'],
-		[OperatingSystem.Linux, 'Linux'],
-	]).get(env.os);
+	const os =
+		env &&
+		new Map([
+			[OperatingSystem.Windows, 'Windows'],
+			[OperatingSystem.Macintosh, 'macOS'],
+			[OperatingSystem.Linux, 'Linux']
+		]).get(env.os);
 
 	if (!os || !env) {
-		const connectionLine = localize('aboutRemoteConnectionType', "Remote connection: {0}", connectionType);
+		const connectionLine = localize('aboutRemoteConnectionType', 'Remote connection: {0}', connectionType);
 		return handler.about(about.title, `${about.details}\n${connectionLine}`, `${about.detailsToCopy}\n${connectionLine}`);
 	}
 
 	// About is commonly pasted into public issues. Only include known architecture labels.
 	const platform = ['arm', 'arm64', 'ia32', 'x64'].includes(env.arch) ? `${os} ${env.arch}` : os;
-	const connectionLine = localize('aboutRemoteConnectionType', "Remote connection: {0}", connectionType);
-	const line = localize('aboutRemoteOS', "Remote OS: {0}", platform);
+	const connectionLine = localize('aboutRemoteConnectionType', 'Remote connection: {0}', connectionType);
+	const line = localize('aboutRemoteOS', 'Remote OS: {0}', platform);
 	return handler.about(about.title, `${about.details}\n${connectionLine}\n${line}`, `${about.detailsToCopy}\n${connectionLine}\n${line}`);
 }
 
@@ -59,7 +66,6 @@ export interface IDialogHandle {
 }
 
 export interface IDialogsModel {
-
 	readonly onWillShowDialog: Event<void>;
 	readonly onDidShowDialog: Event<void>;
 
@@ -69,7 +75,6 @@ export interface IDialogsModel {
 }
 
 export class DialogsModel extends Disposable implements IDialogsModel {
-
 	readonly dialogs: IDialogViewItem[] = [];
 
 	private readonly _onWillShowDialog = this._register(new Emitter<void>());

@@ -26,14 +26,13 @@ interface IDragState {
  * renderer itself.
  */
 export class ChatPendingDragController extends Disposable {
-
 	private _dragState: IDragState | undefined;
 	private readonly _insertIndicator: HTMLElement;
 
 	constructor(
 		listContainer: HTMLElement,
 		private readonly _getViewModel: () => IChatViewModel | undefined,
-		@IChatService private readonly _chatService: IChatService,
+		@IChatService private readonly _chatService: IChatService
 	) {
 		super();
 
@@ -41,42 +40,43 @@ export class ChatPendingDragController extends Disposable {
 		listContainer.append(this._insertIndicator);
 		this._register(toDisposable(() => this._insertIndicator.remove()));
 
-		this._register(new DragAndDropObserver(listContainer, {
-			onDragOver: (e) => this._onDragOver(e),
-			onDragLeave: () => this._hideIndicator(),
-			onDragEnd: () => this._onDragEnd(),
-			onDrop: (e) => this._onDrop(e),
-		}));
+		this._register(
+			new DragAndDropObserver(listContainer, {
+				onDragOver: e => this._onDragOver(e),
+				onDragLeave: () => this._hideIndicator(),
+				onDragEnd: () => this._onDragEnd(),
+				onDrop: e => this._onDrop(e)
+			})
+		);
 	}
 
 	/**
 	 * Called by the renderer to wire up a drag handle for a pending request row.
 	 */
-	attachDragHandle(
-		element: IChatRequestViewModel,
-		handleEl: HTMLElement,
-		rowContainer: HTMLElement,
-		disposables: DisposableStore,
-	): void {
+	attachDragHandle(element: IChatRequestViewModel, handleEl: HTMLElement, rowContainer: HTMLElement, disposables: DisposableStore): void {
 		handleEl.setAttribute('draggable', 'true');
 
-		disposables.add(dom.addDisposableListener(handleEl, dom.EventType.DRAG_START, (e: DragEvent) => {
-			if (!e.dataTransfer || !element.pendingKind) {
-				return;
-			}
+		disposables.add(
+			dom.addDisposableListener(handleEl, dom.EventType.DRAG_START, (e: DragEvent) => {
+				if (!e.dataTransfer || !element.pendingKind) {
+					return;
+				}
 
-			this._dragState = { element, pendingKind: element.pendingKind };
-			rowContainer.classList.add(DRAGGING_CLASS);
+				this._dragState = { element, pendingKind: element.pendingKind };
+				rowContainer.classList.add(DRAGGING_CLASS);
 
-			// Use the row as the drag image
-			e.dataTransfer.setDragImage(rowContainer, 0, 0);
-			e.dataTransfer.effectAllowed = 'move';
-		}));
+				// Use the row as the drag image
+				e.dataTransfer.setDragImage(rowContainer, 0, 0);
+				e.dataTransfer.effectAllowed = 'move';
+			})
+		);
 
-		disposables.add(dom.addDisposableListener(handleEl, dom.EventType.DRAG_END, () => {
-			rowContainer.classList.remove(DRAGGING_CLASS);
-			this._onDragEnd();
-		}));
+		disposables.add(
+			dom.addDisposableListener(handleEl, dom.EventType.DRAG_END, () => {
+				rowContainer.classList.remove(DRAGGING_CLASS);
+				this._onDragEnd();
+			})
+		);
 	}
 
 	// --- drag event handlers (delegated on the container) ---
@@ -138,9 +138,7 @@ export class ChatPendingDragController extends Disposable {
 		this._insertIndicator.style.display = 'block';
 		this._insertIndicator.style.left = `${rect.left - parentRect.left}px`;
 		this._insertIndicator.style.width = `${rect.width}px`;
-		this._insertIndicator.style.top = before
-			? `${rect.top - parentRect.top}px`
-			: `${rect.bottom - parentRect.top}px`;
+		this._insertIndicator.style.top = before ? `${rect.top - parentRect.top}px` : `${rect.bottom - parentRect.top}px`;
 	}
 
 	private _hideIndicator(): void {
@@ -206,10 +204,12 @@ export class ChatPendingDragController extends Disposable {
 		group.splice(targetIdx, 0, dragged);
 
 		// Rebuild full list: steering first, then queued (matching addPendingRequest ordering)
-		const reordered = (draggedKind === ChatRequestQueueKind.Steering
-			? [...group, ...rest]   // group is steering, rest is queued
-			: [...rest, ...group]   // rest is steering, group is queued
-		).map(p => ({ requestId: p.request.id, kind: p.kind }));
+		const reordered = (
+			draggedKind === ChatRequestQueueKind.Steering
+				? [...group, ...rest] // group is steering, rest is queued
+				: [...rest, ...group]
+		) // rest is steering, group is queued
+			.map(p => ({ requestId: p.request.id, kind: p.kind }));
 
 		this._chatService.setPendingRequests(viewModel.sessionResource, reordered);
 	}

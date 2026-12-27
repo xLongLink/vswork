@@ -46,13 +46,46 @@ type CustomizationMigrationEvent = {
 type CustomizationMigrationClassification = {
 	action: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The customization migration impression or action.' };
 	category?: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The category of customization migration.' };
-	migrationFlowId?: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'A random identifier that correlates events for one customization migration flow.' };
-	count?: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'The total number of customizations represented by the hint.' };
-	requestedCount?: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'The number of customizations selected for migration.' };
-	migratedCount?: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'The number of customizations successfully migrated.' };
-	failedCount?: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'The number of customizations that failed to migrate.' };
-	cancelled?: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Whether the customization migration flow was cancelled before completion.' };
-	migrationFailedReasons?: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'A semicolon-separated list of bounded failure reason identifiers. Does not contain customization names, paths, content, or error messages.' };
+	migrationFlowId?: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'A random identifier that correlates events for one customization migration flow.';
+	};
+	count?: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'The total number of customizations represented by the hint.';
+	};
+	requestedCount?: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'The number of customizations selected for migration.';
+	};
+	migratedCount?: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'The number of customizations successfully migrated.';
+	};
+	failedCount?: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'The number of customizations that failed to migrate.';
+	};
+	cancelled?: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Whether the customization migration flow was cancelled before completion.';
+	};
+	migrationFailedReasons?: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'A semicolon-separated list of bounded failure reason identifiers. Does not contain customization names, paths, content, or error messages.';
+	};
 	owner: 'digitarald';
 	comment: 'Tracks aggregate customization migration impressions, actions, and outcomes without collecting customization names, paths, or content.';
 };
@@ -64,7 +97,11 @@ type CustomizationMigrationAssessmentEvent = {
 };
 
 type CustomizationMigrationAssessmentClassification = {
-	migrationFlowId: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'A random identifier that correlates this finding with its customization migration flow.' };
+	migrationFlowId: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'A random identifier that correlates this finding with its customization migration flow.';
+	};
 	category: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The category of customization migration finding.' };
 	count: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'The number of customizations in the finding.' };
 	owner: 'digitarald';
@@ -78,10 +115,33 @@ export interface ICustomizationMigrationTelemetryService {
 	hintShown(hint: ICustomizationMigrationHint): void;
 	hintClicked(hint: ICustomizationMigrationHint, action: 'review' | 'dismiss'): void;
 	pageShown(category?: CustomizationMigrationType): void;
-	actionClicked(action: 'migrationOverviewClicked' | 'migrationCategoryClicked' | 'agentMigrationClicked' | 'backClicked' | 'destinationsClicked' | 'workspaceSkipped' | 'workspaceIncluded' | 'retryClicked', category?: CustomizationMigrationType): void;
+	actionClicked(
+		action:
+			| 'migrationOverviewClicked'
+			| 'migrationCategoryClicked'
+			| 'agentMigrationClicked'
+			| 'backClicked'
+			| 'destinationsClicked'
+			| 'workspaceSkipped'
+			| 'workspaceIncluded'
+			| 'retryClicked',
+		category?: CustomizationMigrationType
+	): void;
 	migrationClicked(category: CustomizationMigrationType, requestedCount: number, migrationFlowId?: string): void;
-	migrationCompleted(category: CustomizationMigrationType, requestedCount: number, migratedCount: number, failedCount: number, failureReasons: readonly CustomizationMigrationFailureReason[], migrationFlowId?: string, cancelled?: boolean): void;
-	prepareAgentMigrationResult(migrationFlowId: string, inventoryCounts: ReadonlyMap<CustomizationMigrationType, number>, lifecycle: ICustomizationMigrationSessionLifecycle): IDisposable;
+	migrationCompleted(
+		category: CustomizationMigrationType,
+		requestedCount: number,
+		migratedCount: number,
+		failedCount: number,
+		failureReasons: readonly CustomizationMigrationFailureReason[],
+		migrationFlowId?: string,
+		cancelled?: boolean
+	): void;
+	prepareAgentMigrationResult(
+		migrationFlowId: string,
+		inventoryCounts: ReadonlyMap<CustomizationMigrationType, number>,
+		lifecycle: ICustomizationMigrationSessionLifecycle
+	): IDisposable;
 	bindAgentMigrationSession(migrationFlowId: string, sessionResource: URI): void;
 	reportAgentMigrationResult(result: unknown): Promise<void>;
 }
@@ -133,20 +193,25 @@ export class CustomizationMigrationTelemetryService extends Disposable implement
 	constructor(
 		@ITelemetryService private readonly telemetryService: ITelemetryService,
 		@ILogService private readonly logService: ILogService,
-		@IChatService private readonly chatService: IChatService,
+		@IChatService private readonly chatService: IChatService
 	) {
 		super();
-		this._register(toDisposable(() => {
-			for (const result of this.agentMigrationResults.values()) {
-				result.disposables.dispose();
-			}
-			this.agentMigrationResults.clear();
-		}));
+		this._register(
+			toDisposable(() => {
+				for (const result of this.agentMigrationResults.values()) {
+					result.disposables.dispose();
+				}
+				this.agentMigrationResults.clear();
+			})
+		);
 	}
 
 	hintComputed(hint: ICustomizationMigrationHint): void {
 		for (const { type, count } of hint.counts) {
-			this.telemetryService.publicLog2<CustomizationMigrationAssessmentEvent, CustomizationMigrationAssessmentClassification>('chat.customizationMigrationAssessment', { migrationFlowId: hint.migrationFlowId, category: type, count });
+			this.telemetryService.publicLog2<CustomizationMigrationAssessmentEvent, CustomizationMigrationAssessmentClassification>(
+				'chat.customizationMigrationAssessment',
+				{ migrationFlowId: hint.migrationFlowId, category: type, count }
+			);
 		}
 	}
 
@@ -162,7 +227,18 @@ export class CustomizationMigrationTelemetryService extends Disposable implement
 		this.send({ action: category ? 'migrationCategoryShown' : 'migrationOverviewShown', category });
 	}
 
-	actionClicked(action: 'migrationOverviewClicked' | 'migrationCategoryClicked' | 'agentMigrationClicked' | 'backClicked' | 'destinationsClicked' | 'workspaceSkipped' | 'workspaceIncluded' | 'retryClicked', category?: CustomizationMigrationType): void {
+	actionClicked(
+		action:
+			| 'migrationOverviewClicked'
+			| 'migrationCategoryClicked'
+			| 'agentMigrationClicked'
+			| 'backClicked'
+			| 'destinationsClicked'
+			| 'workspaceSkipped'
+			| 'workspaceIncluded'
+			| 'retryClicked',
+		category?: CustomizationMigrationType
+	): void {
 		this.send({ action, category });
 	}
 
@@ -171,11 +247,19 @@ export class CustomizationMigrationTelemetryService extends Disposable implement
 			action: 'migrationClicked',
 			category,
 			requestedCount,
-			...(migrationFlowId ? { migrationFlowId } : {}),
+			...(migrationFlowId ? { migrationFlowId } : {})
 		});
 	}
 
-	migrationCompleted(category: CustomizationMigrationType, requestedCount: number, migratedCount: number, failedCount: number, failureReasons: readonly CustomizationMigrationFailureReason[], migrationFlowId?: string, cancelled?: boolean): void {
+	migrationCompleted(
+		category: CustomizationMigrationType,
+		requestedCount: number,
+		migratedCount: number,
+		failedCount: number,
+		failureReasons: readonly CustomizationMigrationFailureReason[],
+		migrationFlowId?: string,
+		cancelled?: boolean
+	): void {
 		const migrationFailedReasons = Array.from(new Set(failureReasons)).sort().join(';');
 		this.send({
 			action: 'migrationCompleted',
@@ -185,11 +269,15 @@ export class CustomizationMigrationTelemetryService extends Disposable implement
 			failedCount,
 			...(migrationFlowId ? { migrationFlowId } : {}),
 			...(cancelled ? { cancelled: true } : {}),
-			...(migrationFailedReasons ? { migrationFailedReasons } : {}),
+			...(migrationFailedReasons ? { migrationFailedReasons } : {})
 		});
 	}
 
-	prepareAgentMigrationResult(migrationFlowId: string, inventoryCounts: ReadonlyMap<CustomizationMigrationType, number>, lifecycle: ICustomizationMigrationSessionLifecycle): IDisposable {
+	prepareAgentMigrationResult(
+		migrationFlowId: string,
+		inventoryCounts: ReadonlyMap<CustomizationMigrationType, number>,
+		lifecycle: ICustomizationMigrationSessionLifecycle
+	): IDisposable {
 		this.deleteAgentMigrationResult(migrationFlowId);
 		const disposables = new DisposableStore();
 		const pending = { inventoryCounts, lifecycle, disposables };
@@ -232,11 +320,13 @@ export class CustomizationMigrationTelemetryService extends Disposable implement
 		} else {
 			finishIncompleteMigration(false);
 		}
-		pending.disposables.add(this.chatService.onDidDisposeSession(event => {
-			if (event.reason === 'cleared' && event.sessionResources.some(resource => isEqual(resource, sessionResource))) {
-				finishIncompleteMigration(true);
-			}
-		}));
+		pending.disposables.add(
+			this.chatService.onDidDisposeSession(event => {
+				if (event.reason === 'cleared' && event.sessionResources.some(resource => isEqual(resource, sessionResource))) {
+					finishIncompleteMigration(true);
+				}
+			})
+		);
 	}
 
 	async reportAgentMigrationResult(result: unknown): Promise<void> {
@@ -267,7 +357,7 @@ export class CustomizationMigrationTelemetryService extends Disposable implement
 					outcome.failedCount,
 					[],
 					migrationFlowId,
-					report.cancelled,
+					report.cancelled
 				);
 			}
 		}
@@ -291,16 +381,15 @@ export class CustomizationMigrationTelemetryService extends Disposable implement
 		this.send({
 			action,
 			migrationFlowId: hint.migrationFlowId,
-			count: hint.counts.reduce((total, { count }) => total + count, 0),
+			count: hint.counts.reduce((total, { count }) => total + count, 0)
 		});
 	}
-
 }
 
 export function parseCustomizationMigrationAgentResult(
 	content: string | unknown,
 	migrationFlowId: string,
-	inventoryCounts: ReadonlyMap<CustomizationMigrationType, number>,
+	inventoryCounts: ReadonlyMap<CustomizationMigrationType, number>
 ): ICustomizationMigrationAgentReport {
 	const result: unknown = typeof content === 'string' ? JSON.parse(content) : content;
 	if (!isCustomizationMigrationAgentResult(result) || result.migrationFlowId !== migrationFlowId) {
@@ -320,13 +409,13 @@ export function parseCustomizationMigrationAgentResult(
 			category: entry.category,
 			requestedCount: 0,
 			migratedCount: 0,
-			failedCount: 0,
+			failedCount: 0
 		};
 		outcomesByCategory.set(entry.category, {
 			category: entry.category,
 			requestedCount: previous.requestedCount + (entry.outcome === 'skipped' ? 0 : entry.count),
 			migratedCount: previous.migratedCount + (entry.outcome === 'migrated' ? entry.count : 0),
-			failedCount: previous.failedCount + (entry.outcome === 'failed' ? entry.count : 0),
+			failedCount: previous.failedCount + (entry.outcome === 'failed' ? entry.count : 0)
 		});
 	}
 	for (const [category, count] of inventoryCounts) {
@@ -337,7 +426,7 @@ export function parseCustomizationMigrationAgentResult(
 
 	return {
 		cancelled: result.cancelled,
-		outcomes: [...outcomesByCategory.values()],
+		outcomes: [...outcomesByCategory.values()]
 	};
 }
 
@@ -353,12 +442,14 @@ function isCustomizationMigrationAgentResult(result: unknown): result is ICustom
 		return false;
 	}
 	const candidate = result as Partial<ICustomizationMigrationAgentResult>;
-	return candidate.version === 1
-		&& typeof candidate.migrationFlowId === 'string'
-		&& typeof candidate.cancelled === 'boolean'
-		&& Array.isArray(candidate.results)
-		&& candidate.results.length > 0
-		&& candidate.results.every(isValidCustomizationMigrationAgentResult);
+	return (
+		candidate.version === 1 &&
+		typeof candidate.migrationFlowId === 'string' &&
+		typeof candidate.cancelled === 'boolean' &&
+		Array.isArray(candidate.results) &&
+		candidate.results.length > 0 &&
+		candidate.results.every(isValidCustomizationMigrationAgentResult)
+	);
 }
 
 function isValidCustomizationMigrationAgentResult(result: unknown): result is ICustomizationMigrationAgentResultEntry {
@@ -366,11 +457,17 @@ function isValidCustomizationMigrationAgentResult(result: unknown): result is IC
 		return false;
 	}
 	const candidate = result as Partial<ICustomizationMigrationAgentResultEntry>;
-	return Object.values(CustomizationMigrationType).includes(candidate.category as CustomizationMigrationType)
-		&& (candidate.scope === 'user' || candidate.scope === 'workspace')
-		&& (candidate.customizationType === 'agent' || candidate.customizationType === 'instructions' || candidate.customizationType === 'skill' || candidate.customizationType === 'mcpServer' || candidate.customizationType === 'hook')
-		&& (candidate.outcome === 'migrated' || candidate.outcome === 'skipped' || candidate.outcome === 'failed')
-		&& Number.isSafeInteger(candidate.count)
-		&& candidate.count !== undefined
-		&& candidate.count > 0;
+	return (
+		Object.values(CustomizationMigrationType).includes(candidate.category as CustomizationMigrationType) &&
+		(candidate.scope === 'user' || candidate.scope === 'workspace') &&
+		(candidate.customizationType === 'agent' ||
+			candidate.customizationType === 'instructions' ||
+			candidate.customizationType === 'skill' ||
+			candidate.customizationType === 'mcpServer' ||
+			candidate.customizationType === 'hook') &&
+		(candidate.outcome === 'migrated' || candidate.outcome === 'skipped' || candidate.outcome === 'failed') &&
+		Number.isSafeInteger(candidate.count) &&
+		candidate.count !== undefined &&
+		candidate.count > 0
+	);
 }

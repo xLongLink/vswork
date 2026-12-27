@@ -29,13 +29,12 @@ function isGitHubRepositoryOf(uri: URI, repositories: ReadonlySet<string>): bool
  * GitHub in its repositories. See {@link SessionScopeMatcher.withWorkingDirectoriesOf}.
  */
 export class SessionWorkScope {
-
 	private readonly folderKeys: ReadonlySet<string>;
 
 	constructor(
 		private readonly folders: readonly URI[],
 		private readonly gitHubRepositories: ReadonlySet<string>,
-		private readonly extUri: IExtUri,
+		private readonly extUri: IExtUri
 	) {
 		this.folderKeys = new Set(folders.map(folder => extUri.getComparisonKey(folder)));
 	}
@@ -62,7 +61,6 @@ export class SessionWorkScope {
  * follow the sessions' workspaces through the `reader` they are given.
  */
 export class SessionScopeMatcher {
-
 	private readonly gitHubRepositories: ReadonlySet<string>;
 	private readonly work: SessionWorkScope;
 
@@ -71,7 +69,7 @@ export class SessionScopeMatcher {
 		scopeGitHubRepositories: readonly string[],
 		private readonly extUri: IExtUri = extUriBiasedIgnorePathCase,
 		private readonly scopeWorkspaceFile?: URI,
-		private readonly scopePreviousWorkspaceFiles: readonly URI[] = [],
+		private readonly scopePreviousWorkspaceFiles: readonly URI[] = []
 	) {
 		this.gitHubRepositories = new Set(scopeGitHubRepositories.map(repository => repository.toLowerCase()));
 		this.work = new SessionWorkScope(scopeFolders, this.gitHubRepositories, extUri);
@@ -89,9 +87,14 @@ export class SessionScopeMatcher {
 	private isSessionInScope(session: ISession, reader: IReader | undefined): boolean {
 		const recorded = session.workspace.read(reader)?.workspaceConfig?.uri;
 		// A session recorded in a former location of the scope's workspace file, such as before a rename, is of that file
-		const workspaceFile = recorded && this.scopeWorkspaceFile && this.scopePreviousWorkspaceFiles.some(previous => this.extUri.isEqual(previous, recorded)) ? this.scopeWorkspaceFile : recorded;
-		return matchesWindowWorkspaceFile(this.scopeWorkspaceFile, workspaceFile, this.extUri)
-			?? this.getScopingFolders(session, reader).some(folder => this.isFolderInScope(folder));
+		const workspaceFile =
+			recorded && this.scopeWorkspaceFile && this.scopePreviousWorkspaceFiles.some(previous => this.extUri.isEqual(previous, recorded))
+				? this.scopeWorkspaceFile
+				: recorded;
+		return (
+			matchesWindowWorkspaceFile(this.scopeWorkspaceFile, workspaceFile, this.extUri) ??
+			this.getScopingFolders(session, reader).some(folder => this.isFolderInScope(folder))
+		);
 	}
 
 	/**
@@ -137,7 +140,7 @@ export class SessionScopeMatcher {
 			return mainChatWorkspace.folders;
 		}
 		const mainFolder = mainChatWorkspace?.folders[0];
-		return mainFolder ? [mainFolder] : session.workspace.read(reader)?.folders ?? [];
+		return mainFolder ? [mainFolder] : (session.workspace.read(reader)?.folders ?? []);
 	}
 }
 
@@ -148,7 +151,6 @@ export class SessionScopeMatcher {
  * the scope.
  */
 export class SessionsInScope {
-
 	/** The IDs of the sessions in the scope, or undefined while nothing is scoped. */
 	readonly sessionIds: IObservable<ReadonlySet<string> | undefined>;
 	/** Where work is in the scope, or undefined while nothing is scoped. */
@@ -161,7 +163,7 @@ export class SessionsInScope {
 		onDidChangeSessions: Event<unknown>,
 		extUri: IExtUri,
 		workspaceFile?: IObservable<URI | undefined>,
-		previousWorkspaceFiles?: IObservable<readonly URI[]>,
+		previousWorkspaceFiles?: IObservable<readonly URI[]>
 	) {
 		const sessionsChanged = observableSignalFromEvent(this, onDidChangeSessions);
 		const scope = derived(this, reader => {
@@ -170,12 +172,24 @@ export class SessionsInScope {
 				return undefined;
 			}
 			sessionsChanged.read(reader);
-			const matcher = new SessionScopeMatcher(scopeFolders, gitHubRepositories.read(reader), extUri, workspaceFile?.read(reader), previousWorkspaceFiles?.read(reader));
+			const matcher = new SessionScopeMatcher(
+				scopeFolders,
+				gitHubRepositories.read(reader),
+				extUri,
+				workspaceFile?.read(reader),
+				previousWorkspaceFiles?.read(reader)
+			);
 			const sessions = [...matcher.getSessionsInScope(getSessions(), reader)];
 			return { sessionIds: new Set(sessions.map(session => session.sessionId)), work: matcher.withWorkingDirectoriesOf(sessions, reader) };
 		});
-		this.sessionIds = derivedOpts<ReadonlySet<string> | undefined>({ owner: this, equalsFn: equalsIfDefinedC(equalSets) }, reader => scope.read(reader)?.sessionIds);
-		this.work = derivedOpts<SessionWorkScope | undefined>({ owner: this, equalsFn: equalsIfDefinedC((a, b) => a.equals(b)) }, reader => scope.read(reader)?.work);
+		this.sessionIds = derivedOpts<ReadonlySet<string> | undefined>(
+			{ owner: this, equalsFn: equalsIfDefinedC(equalSets) },
+			reader => scope.read(reader)?.sessionIds
+		);
+		this.work = derivedOpts<SessionWorkScope | undefined>(
+			{ owner: this, equalsFn: equalsIfDefinedC((a, b) => a.equals(b)) },
+			reader => scope.read(reader)?.work
+		);
 	}
 }
 
@@ -188,7 +202,6 @@ export class SessionsInScope {
  * the scope hides, as consumers can show them by their resource.
  */
 export class SessionsListingScopeFilter extends Disposable {
-
 	private readonly _onDidChangeSessions = this._register(new Emitter<ISessionChangeEvent>());
 	readonly onDidChangeSessions: Event<ISessionChangeEvent> = this._onDidChangeSessions.event;
 
@@ -199,41 +212,56 @@ export class SessionsListingScopeFilter extends Disposable {
 	private readonly _pendingChanges: ISessionChangeEvent[] = [];
 	private readonly _allSessionsChanged = observableSignal(this);
 
-	constructor(
-		scope: ISessionsListingScope,
-		getAllSessions: () => ISession[],
-		onDidChangeAllSessions: Event<ISessionChangeEvent>,
-	) {
+	constructor(scope: ISessionsListingScope, getAllSessions: () => ISession[], onDidChangeAllSessions: Event<ISessionChangeEvent>) {
 		super();
 
-		this._register(onDidChangeAllSessions(e => {
-			if (this._initialized && !this._pendingChanges.length && !e.added.length && !e.removed.length && e.changed.length && e.changed.every(session => this._known.get(session.sessionId) === session)) {
-				// Changes of sessions only, such as of their status as they stream: what they are listed by, their workspaces,
-				// the scope follows itself, so the sessions it lists stay as they are
-				const changed = e.changed.flatMap(session => this._listed.get(session.sessionId) ?? []);
-				if (changed.length) {
-					this._onDidChangeSessions.fire({ added: [], removed: [], changed });
+		this._register(
+			onDidChangeAllSessions(e => {
+				if (
+					this._initialized &&
+					!this._pendingChanges.length &&
+					!e.added.length &&
+					!e.removed.length &&
+					e.changed.length &&
+					e.changed.every(session => this._known.get(session.sessionId) === session)
+				) {
+					// Changes of sessions only, such as of their status as they stream: what they are listed by, their workspaces,
+					// the scope follows itself, so the sessions it lists stay as they are
+					const changed = e.changed.flatMap(session => this._listed.get(session.sessionId) ?? []);
+					if (changed.length) {
+						this._onDidChangeSessions.fire({ added: [], removed: [], changed });
+					}
+					return;
 				}
-				return;
-			}
-			this._pendingChanges.push(e);
-			this._allSessionsChanged.trigger(undefined);
-		}));
-		this._register(autorun(reader => {
-			this._allSessionsChanged.read(reader);
-			const folders = scope.folders.read(reader);
-			const gitHubRepositories = scope.gitHubRepositories?.read(reader) ?? [];
-			const sessions = getAllSessions();
-			this._known = new Map(sessions.map(session => [session.sessionId, session]));
-			const inScope = folders.length ? new SessionScopeMatcher(folders, gitHubRepositories, undefined, scope.workspaceFile?.read(reader), scope.previousWorkspaceFiles?.read(reader)).getSessionsInScope(sessions, reader) : undefined;
-			const listed = new Map<string, ISession>();
-			for (const session of sessions) {
-				if (!inScope || inScope.has(session)) {
-					listed.set(session.sessionId, session);
+				this._pendingChanges.push(e);
+				this._allSessionsChanged.trigger(undefined);
+			})
+		);
+		this._register(
+			autorun(reader => {
+				this._allSessionsChanged.read(reader);
+				const folders = scope.folders.read(reader);
+				const gitHubRepositories = scope.gitHubRepositories?.read(reader) ?? [];
+				const sessions = getAllSessions();
+				this._known = new Map(sessions.map(session => [session.sessionId, session]));
+				const inScope = folders.length
+					? new SessionScopeMatcher(
+							folders,
+							gitHubRepositories,
+							undefined,
+							scope.workspaceFile?.read(reader),
+							scope.previousWorkspaceFiles?.read(reader)
+						).getSessionsInScope(sessions, reader)
+					: undefined;
+				const listed = new Map<string, ISession>();
+				for (const session of sessions) {
+					if (!inScope || inScope.has(session)) {
+						listed.set(session.sessionId, session);
+					}
 				}
-			}
-			this._update(listed, this._pendingChanges.splice(0));
-		}));
+				this._update(listed, this._pendingChanges.splice(0));
+			})
+		);
 	}
 
 	/**

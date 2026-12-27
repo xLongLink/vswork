@@ -57,7 +57,14 @@ export const GRANT_TYPE_JWT_BEARER = 'urn:ietf:params:oauth:grant-type:jwt-beare
  *   in practice.
  * @param scopes scopes the requesting app wants granted at the resource.
  */
-export function buildIdJagExchangeBody(clientId: string, clientSecret: string | undefined, idToken: string, audience: string, resource: string | undefined, scopes: readonly string[]): URLSearchParams {
+export function buildIdJagExchangeBody(
+	clientId: string,
+	clientSecret: string | undefined,
+	idToken: string,
+	audience: string,
+	resource: string | undefined,
+	scopes: readonly string[]
+): URLSearchParams {
 	const body = new URLSearchParams();
 	body.append('client_id', clientId);
 	if (clientSecret) {
@@ -81,7 +88,13 @@ export function buildIdJagExchangeBody(clientId: string, clientSecret: string | 
  * Build the request body sent to a resource server's authorization server to
  * redeem an ID-JAG for a resource-scoped access token (RFC 7523 JWT-bearer grant).
  */
-export function buildResourceRedemptionBody(clientId: string, clientSecret: string | undefined, idJag: string, resource: string | undefined, scopes: readonly string[]): URLSearchParams {
+export function buildResourceRedemptionBody(
+	clientId: string,
+	clientSecret: string | undefined,
+	idJag: string,
+	resource: string | undefined,
+	scopes: readonly string[]
+): URLSearchParams {
 	const body = new URLSearchParams();
 	body.append('client_id', clientId);
 	if (clientSecret) {
@@ -839,13 +852,7 @@ export function isAuthorizationProtectedResourceMetadata(obj: unknown): obj is I
 	return true;
 }
 
-const urisToCheck: Array<keyof IAuthorizationServerMetadata> = [
-	'issuer',
-	'authorization_endpoint',
-	'token_endpoint',
-	'registration_endpoint',
-	'jwks_uri'
-];
+const urisToCheck: Array<keyof IAuthorizationServerMetadata> = ['issuer', 'authorization_endpoint', 'token_endpoint', 'registration_endpoint', 'jwks_uri'];
 export function isAuthorizationServerMetadata(obj: unknown): obj is IAuthorizationServerMetadata {
 	if (typeof obj !== 'object' || obj === null) {
 		return false;
@@ -898,7 +905,9 @@ export function isAuthorizationDeviceResponse(obj: unknown): obj is IAuthorizati
 		return false;
 	}
 	const response = obj as IAuthorizationDeviceResponse;
-	return response.device_code !== undefined && response.user_code !== undefined && response.verification_uri !== undefined && response.expires_in !== undefined;
+	return (
+		response.device_code !== undefined && response.user_code !== undefined && response.verification_uri !== undefined && response.expires_in !== undefined
+	);
 }
 
 export function isAuthorizationErrorResponse(obj: unknown): obj is IAuthorizationErrorResponse {
@@ -927,7 +936,7 @@ export function getDefaultMetadataForUrl(authorizationServer: URL): IAuthorizati
 		registration_endpoint: new URL('/register', authorizationServer).toString(),
 		// Default values for Dynamic OpenID Providers
 		// https://openid.net/specs/openid-connect-discovery-1_0.html
-		response_types_supported: ['code', 'id_token', 'id_token token'],
+		response_types_supported: ['code', 'id_token', 'id_token token']
 	};
 }
 
@@ -944,7 +953,11 @@ const grantTypesSupported = ['authorization_code', 'refresh_token', 'urn:ietf:pa
  * the spec and require an exact match.
  */
 export const DEFAULT_AUTH_FLOW_PORT = 33418;
-export async function fetchDynamicRegistration(serverMetadata: IAuthorizationServerMetadata, clientName: string, scopes?: string[]): Promise<IAuthorizationDynamicClientRegistrationResponse> {
+export async function fetchDynamicRegistration(
+	serverMetadata: IAuthorizationServerMetadata,
+	clientName: string,
+	scopes?: string[]
+): Promise<IAuthorizationDynamicClientRegistrationResponse> {
 	if (!serverMetadata.registration_endpoint) {
 		throw new Error('Server does not support dynamic registration');
 	}
@@ -1074,7 +1087,10 @@ export function parseWWWAuthenticateHeader(wwwAuthenticateHeaderValue: string): 
 					const equalIndex = afterSpace.indexOf('=');
 					if (equalIndex > 0) {
 						const key = afterSpace.substring(0, equalIndex).trim();
-						const value = afterSpace.substring(equalIndex + 1).trim().replace(/^"|"$/g, '');
+						const value = afterSpace
+							.substring(equalIndex + 1)
+							.trim()
+							.replace(/^"|"$/g, '');
 						if (key && value !== undefined) {
 							currentChallenge.params[key] = value;
 						}
@@ -1088,7 +1104,10 @@ export function parseWWWAuthenticateHeader(wwwAuthenticateHeaderValue: string): 
 				const equalIndex = token.indexOf('=');
 				if (equalIndex > 0) {
 					const key = token.substring(0, equalIndex).trim();
-					const value = token.substring(equalIndex + 1).trim().replace(/^"|"$/g, '');
+					const value = token
+						.substring(equalIndex + 1)
+						.trim()
+						.replace(/^"|"$/g, '');
 					if (key && value !== undefined) {
 						currentChallenge.params[key] = value;
 					}
@@ -1203,10 +1222,7 @@ export async function fetchResourceMetadata(
 	resourceMetadataUrl: string | undefined,
 	options: IFetchResourceMetadataOptions = {}
 ): Promise<{ metadata: IAuthorizationProtectedResourceMetadata; discoveryUrl: string; errors: Error[] }> {
-	const {
-		sameOriginHeaders = {},
-		fetch: fetchImpl = fetch
-	} = options;
+	const { sameOriginHeaders = {}, fetch: fetchImpl = fetch } = options;
 
 	const targetResourceUrlObj = new URL(targetResource);
 
@@ -1242,11 +1258,15 @@ export async function fetchResourceMetadata(
 			const prmValue = new URL(body.resource).toString();
 			const expectedResource = new URL(validateUrl).toString();
 			if (prmValue !== expectedResource) {
-				throw new Error(`Protected Resource Metadata 'resource' property value "${prmValue}" does not match expected value "${expectedResource}" for URL ${prmUrl}. Per RFC 9728, these MUST match. See https://datatracker.ietf.org/doc/html/rfc9728#PRConfigurationValidation`);
+				throw new Error(
+					`Protected Resource Metadata 'resource' property value "${prmValue}" does not match expected value "${expectedResource}" for URL ${prmUrl}. Per RFC 9728, these MUST match. See https://datatracker.ietf.org/doc/html/rfc9728#PRConfigurationValidation`
+				);
 			}
 			return body;
 		} else {
-			throw new Error(`Invalid resource metadata from ${prmUrl}. Expected to follow shape of https://datatracker.ietf.org/doc/html/rfc9728#name-protected-resource-metadata (Hints: is scopes_supported an array? Is resource a string?). Current payload: ${JSON.stringify(body)}`);
+			throw new Error(
+				`Invalid resource metadata from ${prmUrl}. Expected to follow shape of https://datatracker.ietf.org/doc/html/rfc9728#name-protected-resource-metadata (Hints: is scopes_supported an array? Is resource a string?). Current payload: ${JSON.stringify(body)}`
+			);
 		}
 	};
 
@@ -1352,10 +1372,7 @@ export async function fetchAuthorizationServerMetadata(
 	authorizationServer: string,
 	options: IFetchAuthorizationServerMetadataOptions = {}
 ): Promise<{ metadata: IAuthorizationServerMetadata; discoveryUrl: string; errors: Error[] }> {
-	const {
-		additionalHeaders = {},
-		fetch: fetchImpl = fetch
-	} = options;
+	const { additionalHeaders = {}, fetch: fetchImpl = fetch } = options;
 
 	const authorizationServerUrl = new URL(authorizationServer);
 	const extraPath = authorizationServerUrl.pathname === '/' ? '' : authorizationServerUrl.pathname;

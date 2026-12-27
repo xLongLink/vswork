@@ -20,12 +20,25 @@ import { ILanguageModelChatMetadataAndIdentifier, type IModelConfigurationAccess
 import { IntendedModelSlot } from '../../../chat/common/model/chatModel.js';
 import { getAgentModelPolicyError, resolveAgentModelPreferences } from '../../../chat/common/promptSyntax/languageProviders/promptModelResolver.js';
 import { IModelPickerComparison } from '../../../chat/browser/widget/input/modelPicker/modelPickerComparison.js';
-import { getDefaultModelPreference, IDefaultModelPreference, IPendingModelSelection, isInConversationModelChoice, ModelSelectionReason, RestoredModelReason } from '../../../chat/common/modelSelection.js';
+import {
+	getDefaultModelPreference,
+	IDefaultModelPreference,
+	IPendingModelSelection,
+	isInConversationModelChoice,
+	ModelSelectionReason,
+	RestoredModelReason
+} from '../../../chat/common/modelSelection.js';
 import { ISessionsProvidersService } from '../sessionsProvidersService.js';
 import { ChatModelSource, IChat, ISession, ISessionType, SessionStatus } from '../../../../services/sessions/common/session.js';
 import { ISessionsProvider } from '../../common/sessionsProvider.js';
 import { ISessionChatSource } from '../../../../services/sessions/browser/sessionHost.js';
-import { createModelSelectionState, EMPTY_MODEL_SELECTION_STATE, INormalizedSessionModelPickerOptions, ISessionModelSelectionState, normalizeModelPickerOptions } from './sessionModelPickerState.js';
+import {
+	createModelSelectionState,
+	EMPTY_MODEL_SELECTION_STATE,
+	INormalizedSessionModelPickerOptions,
+	ISessionModelSelectionState,
+	normalizeModelPickerOptions
+} from './sessionModelPickerState.js';
 
 /** Bounded: a long-lived window binds arbitrarily many chats, and old ones are not worth the memory. */
 const CONVERSATION_CACHE_SIZE = 50;
@@ -40,9 +53,7 @@ function isChatOwnModel(source: ChatModelSource | undefined): boolean {
 
 /** How the controller records a model the chat already has. */
 export function restoreReasonForSource(source: ChatModelSource | undefined): RestoredModelReason {
-	return isChatOwnModel(source)
-		? ModelSelectionReason.RestoredChoice
-		: ModelSelectionReason.SessionRestore;
+	return isChatOwnModel(source) ? ModelSelectionReason.RestoredChoice : ModelSelectionReason.SessionRestore;
 }
 
 /** How to report a decision the controller made. The same line, read the other way. */
@@ -92,7 +103,6 @@ export interface IResolvedSessionComparisonModel {
  * for an unpublished model rather than write a stand-in through to a backend.
  */
 export class SessionModelSelection extends Disposable implements ISessionModelSelection {
-
 	declare readonly _serviceBrand: undefined;
 
 	private readonly _state = observableValue<ISessionModelSelectionState>(this, EMPTY_MODEL_SELECTION_STATE);
@@ -144,21 +154,23 @@ export class SessionModelSelection extends Disposable implements ISessionModelSe
 		@IStorageService private readonly _storageService: IStorageService,
 		@IConfigurationService private readonly _configurationService: IConfigurationService,
 		@ILogService logService: ILogService,
-		@IManagedSettingsService private readonly _managedSettingsService: IManagedSettingsService,
+		@IManagedSettingsService private readonly _managedSettingsService: IManagedSettingsService
 	) {
 		super();
 		this.comparison = options.comparison;
 		this.comparisonBusy = options.comparisonBusy;
 		const configurationAccess = () => this._modelConfigurationAccess ?? options.fallbackModelConfiguration;
-		this.modelConfiguration = options.modelConfiguration ? {
-			getModelConfiguration: modelId => configurationAccess()?.getModelConfiguration(modelId),
-			getModelConfigurationSchema: modelId => configurationAccess()?.getModelConfigurationSchema?.(modelId),
-			setModelConfiguration: async (modelId, values) => {
-				await configurationAccess()?.setModelConfiguration(modelId, values);
-			},
-			getModelConfigurationActions: modelId => configurationAccess()?.getModelConfigurationActions(modelId) ?? [],
-			onDidChange: this._onDidChangeModelConfiguration.event,
-		} : undefined;
+		this.modelConfiguration = options.modelConfiguration
+			? {
+					getModelConfiguration: modelId => configurationAccess()?.getModelConfiguration(modelId),
+					getModelConfigurationSchema: modelId => configurationAccess()?.getModelConfigurationSchema?.(modelId),
+					setModelConfiguration: async (modelId, values) => {
+						await configurationAccess()?.setModelConfiguration(modelId, values);
+					},
+					getModelConfigurationActions: modelId => configurationAccess()?.getModelConfigurationActions(modelId) ?? [],
+					onDidChange: this._onDidChangeModelConfiguration.event
+				}
+			: undefined;
 		this._diagnostics = new ChatModelSelectionDiagnostics(logService, this._storageService, () => {
 			const session = this._source.session.get();
 			return {
@@ -170,39 +182,51 @@ export class SessionModelSelection extends Disposable implements ISessionModelSe
 				metadata: {
 					providerId: session?.providerId,
 					sessionType: session?.sessionType,
-					sessionId: session?.sessionId,
-				},
+					sessionId: session?.sessionId
+				}
 			};
 		});
 		this._controller = this._register(new ChatInputModelSelectionController(this._createRuntime(), this._diagnostics));
-		this._register(autorun(reader => {
-			const session = this._source.session.read(reader);
-			session?.status.read(reader);
-			const chat = this._source.chat.read(reader);
-			chat?.modelId.read(reader);
-			chat?.status.read(reader);
-			// Where the model came from is what decides whether it outranks `chat.defaultModel`.
-			chat?.modelSource.read(reader);
-			chat?.mode.read(reader);
-			this._refresh('sessionState', session, chat);
-		}));
-		this._register(this._configurationService.onDidChangeConfiguration(event => {
-			if (event.affectsConfiguration(ChatConfiguration.DefaultModel)) {
-				// A policy is removed after managed settings report the organization's new default mode.
-				this._controller.releaseSupersededConfiguredDefault();
-				this._refresh('configuration');
-			}
-		}));
+		this._register(
+			autorun(reader => {
+				const session = this._source.session.read(reader);
+				session?.status.read(reader);
+				const chat = this._source.chat.read(reader);
+				chat?.modelId.read(reader);
+				chat?.status.read(reader);
+				// Where the model came from is what decides whether it outranks `chat.defaultModel`.
+				chat?.modelSource.read(reader);
+				chat?.mode.read(reader);
+				this._refresh('sessionState', session, chat);
+			})
+		);
+		this._register(
+			this._configurationService.onDidChangeConfiguration(event => {
+				if (event.affectsConfiguration(ChatConfiguration.DefaultModel)) {
+					// A policy is removed after managed settings report the organization's new default mode.
+					this._controller.releaseSupersededConfiguredDefault();
+					this._refresh('configuration');
+				}
+			})
+		);
 		// Unless the organization's model is enforced, it arrives through managed settings rather
 		// than `chat.defaultModel`.
-		this._register(this._managedSettingsService.onDidChangeManagedSettings(() => {
-			this._controller.releaseSupersededConfiguredDefault();
-			this._refresh('configuration');
-		}));
+		this._register(
+			this._managedSettingsService.onDidChangeManagedSettings(() => {
+				this._controller.releaseSupersededConfiguredDefault();
+				this._refresh('configuration');
+			})
+		);
 		this._register(this._sessionsProvidersService.onDidChangeProviders(() => this._refresh('providers')));
-		this._register(this._storageService.onDidChangeValue(StorageScope.PROFILE, undefined, this._store)(event => {
-			this._diagnostics.logStorageChange(event, this._state.get().currentModel?.identifier);
-		}));
+		this._register(
+			this._storageService.onDidChangeValue(
+				StorageScope.PROFILE,
+				undefined,
+				this._store
+			)(event => {
+				this._diagnostics.logStorageChange(event, this._state.get().currentModel?.identifier);
+			})
+		);
 	}
 
 	selectModel(modelIdentifier: string, isUserAction = true): boolean {
@@ -210,10 +234,14 @@ export class SessionModelSelection extends Disposable implements ISessionModelSe
 		const chat = this._source.chat.get();
 		const provider = session ? this._sessionsProvidersService.getProvider(session.providerId, session.sessionId) : undefined;
 		if (!session || !chat || !provider) {
-			this._diagnostics.report('selection-rejected', {
-				requestedModel: modelIdentifier,
-				reason: !session || !chat ? 'noSession' : 'noProvider',
-			}, 'info');
+			this._diagnostics.report(
+				'selection-rejected',
+				{
+					requestedModel: modelIdentifier,
+					reason: !session || !chat ? 'noSession' : 'noProvider'
+				},
+				'info'
+			);
 			return false;
 		}
 
@@ -223,11 +251,15 @@ export class SessionModelSelection extends Disposable implements ISessionModelSe
 		this._models = snapshot.models;
 		const model = snapshot.models.find(model => model.identifier === modelIdentifier);
 		if (!model) {
-			this._diagnostics.report('selection-rejected', {
-				requestedModel: modelIdentifier,
-				reason: 'modelUnavailable',
-				availableModels: snapshot.models.map(model => model.identifier).join(','),
-			}, 'info');
+			this._diagnostics.report(
+				'selection-rejected',
+				{
+					requestedModel: modelIdentifier,
+					reason: 'modelUnavailable',
+					availableModels: snapshot.models.map(model => model.identifier).join(',')
+				},
+				'info'
+			);
 			return false;
 		}
 
@@ -237,34 +269,47 @@ export class SessionModelSelection extends Disposable implements ISessionModelSe
 		const conversation = this._conversation();
 		try {
 			if (isUserAction) {
-				this._controller.applySelection(model, () => {
-					provider.setModel(session.sessionId, chat.resource, model.identifier, ChatModelSource.Chosen);
-					if (this._controller.currentModel.get()?.identifier === model.identifier) {
-						storeSelectedModel(this._storageService, ChatAgentLocation.Chat, snapshot.modelTarget, model.identifier);
-					}
-				}, true, true);
+				this._controller.applySelection(
+					model,
+					() => {
+						provider.setModel(session.sessionId, chat.resource, model.identifier, ChatModelSource.Chosen);
+						if (this._controller.currentModel.get()?.identifier === model.identifier) {
+							storeSelectedModel(this._storageService, ChatAgentLocation.Chat, snapshot.modelTarget, model.identifier);
+						}
+					},
+					true,
+					true
+				);
 			} else {
 				this._controller.applyProgrammaticSelection(model);
 				storeSelectedModel(this._storageService, ChatAgentLocation.Chat, snapshot.modelTarget, model.identifier);
 			}
 		} catch (error) {
-			this._diagnostics.report('provider-selection-failed', {
-				requestedModel: modelIdentifier,
-				providerModelBefore,
-				providerModelAfter: chat.modelId.get(),
-				storedModelAfter: this._storageService.get(storageKey, StorageScope.PROFILE),
-				error: String(error),
-			}, 'error');
+			this._diagnostics.report(
+				'provider-selection-failed',
+				{
+					requestedModel: modelIdentifier,
+					providerModelBefore,
+					providerModelAfter: chat.modelId.get(),
+					storedModelAfter: this._storageService.get(storageKey, StorageScope.PROFILE),
+					error: String(error)
+				},
+				'error'
+			);
 			throw error;
 		}
 		conversation.seeded = true;
 		this._publish(options, undefined);
-		this._diagnostics.report('provider-selection-applied', {
-			requestedModel: modelIdentifier,
-			providerModelBefore,
-			providerModelAfter: chat.modelId.get(),
-			storedModelAfter: this._storageService.get(storageKey, StorageScope.PROFILE),
-		}, 'info');
+		this._diagnostics.report(
+			'provider-selection-applied',
+			{
+				requestedModel: modelIdentifier,
+				providerModelBefore,
+				providerModelAfter: chat.modelId.get(),
+				storedModelAfter: this._storageService.get(storageKey, StorageScope.PROFILE)
+			},
+			'info'
+		);
 		if (isUserAction) {
 			this._onDidSelectModel.fire(model.identifier);
 		}
@@ -299,14 +344,17 @@ export class SessionModelSelection extends Disposable implements ISessionModelSe
 		const session = this._activeSession;
 		const provider = this._activeProvider;
 		const workspace = session?.workspace.get();
-		if (!session || !provider || !provider.getModelsSnapshotForCreation || !workspace && !session.isQuickChat?.get()) {
+		if (!session || !provider || !provider.getModelsSnapshotForCreation || (!workspace && !session.isQuickChat?.get())) {
 			return [];
 		}
-		const models = new Map<string, {
-			readonly presentation: ILanguageModelChatMetadataAndIdentifier;
-			readonly sessionType: ISessionType;
-			readonly model: ILanguageModelChatMetadataAndIdentifier;
-		}>();
+		const models = new Map<
+			string,
+			{
+				readonly presentation: ILanguageModelChatMetadataAndIdentifier;
+				readonly sessionType: ISessionType;
+				readonly model: ILanguageModelChatMetadataAndIdentifier;
+			}
+		>();
 		const preferences = this.state.get().agentModelPreferences;
 		for (const sessionType of workspace ? provider.getSessionTypes(workspace.uri) : provider.sessionTypes) {
 			const available = provider.getModelsSnapshotForCreation(workspace?.uri, sessionType.id).models;
@@ -318,11 +366,13 @@ export class SessionModelSelection extends Disposable implements ISessionModelSe
 						metadata: {
 							...model.metadata,
 							// Only BYOK models keep upstream provider tabs; other models compare execution harnesses.
-							modelGroup: (model.metadata.isBYOK || model.metadata.byokModelIdentifier ? model.metadata.modelGroup : undefined) ?? { id: sessionType.id },
-						},
+							modelGroup: (model.metadata.isBYOK || model.metadata.byokModelIdentifier ? model.metadata.modelGroup : undefined) ?? {
+								id: sessionType.id
+							}
+						}
 					},
 					sessionType,
-					model,
+					model
 				});
 			}
 		}
@@ -348,8 +398,12 @@ export class SessionModelSelection extends Disposable implements ISessionModelSe
 			isModelAbsenceConclusive: modelId => {
 				const session = this._activeSession;
 				const chat = this._activeChat;
-				return !!session && !!chat && this._activeProvider?.getModelsSnapshot(session.sessionId, modelId, chat.resource).desiredModelResolution.kind === 'unavailable';
-			},
+				return (
+					!!session &&
+					!!chat &&
+					this._activeProvider?.getModelsSnapshot(session.sessionId, modelId, chat.resource).desiredModelResolution.kind === 'unavailable'
+				);
+			}
 			// The provider owns Automation model preferences; the controller only selects the model.
 		};
 	}
@@ -373,7 +427,11 @@ export class SessionModelSelection extends Disposable implements ISessionModelSe
 		return conversation;
 	}
 
-	private _refresh(trigger: ModelSelectionRefreshTrigger, session: ISession | undefined = this._source.session.get(), chat: IChat | undefined = this._source.chat.get()): void {
+	private _refresh(
+		trigger: ModelSelectionRefreshTrigger,
+		session: ISession | undefined = this._source.session.get(),
+		chat: IChat | undefined = this._source.chat.get()
+	): void {
 		const provider = session ? this._sessionsProvidersService.getProvider(session.providerId, session.sessionId) : undefined;
 		this._setProvider(provider);
 		this._activeSession = session;
@@ -426,9 +484,7 @@ export class SessionModelSelection extends Disposable implements ISessionModelSe
 		const options = normalizeModelPickerOptions(provider.getModelPickerOptions(session.sessionId, chat.resource));
 		// The provider resolves the desired model: a host republishes it under its own identifier,
 		// so matching the raw one would miss it.
-		const resolvedDesiredModel = snapshot.desiredModelResolution.kind === 'available'
-			? snapshot.desiredModelResolution.model
-			: undefined;
+		const resolvedDesiredModel = snapshot.desiredModelResolution.kind === 'available' ? snapshot.desiredModelResolution.model : undefined;
 
 		// Bind first, so whatever the controller intends is recorded against this conversation.
 		this._boundSessionKey = session.sessionId;
@@ -443,8 +499,7 @@ export class SessionModelSelection extends Disposable implements ISessionModelSe
 		}
 
 		const hasManagedFallback = this._models.some(model => model.metadata.managedModelDefaults?.model);
-		if (this.modelConfiguration && chatModelId && snapshot.desiredModelResolution.kind === 'unavailable'
-			&& (this._chatIsEmpty || !hasManagedFallback)) {
+		if (this.modelConfiguration && chatModelId && snapshot.desiredModelResolution.kind === 'unavailable' && (this._chatIsEmpty || !hasManagedFallback)) {
 			// An unavailable saved model must not lose its preferences merely by opening its Automation.
 			this._conversation().seeded = false;
 			this._publish(options, { reference: chatModelId });
@@ -454,16 +509,18 @@ export class SessionModelSelection extends Disposable implements ISessionModelSe
 		// Only a conversation that could be written to has anything to wait for. A display-only one
 		// writes nothing either way (see `_pushModelToProvider`), so waiting would blank its picker
 		// and block its composer to prevent a write that was never going to happen.
-		if (snapshot.desiredModelResolution.kind === 'pending'
-			&& !this._displayOnly
-			&& !this._controller.configuredDefaultToSeed(chatModelReason)) {
+		if (snapshot.desiredModelResolution.kind === 'pending' && !this._displayOnly && !this._controller.configuredDefaultToSeed(chatModelReason)) {
 			// Wait rather than push a stand-in through to the backend; re-seed once the pool settles.
 			this._conversation().seeded = false;
-			this._diagnostics.report('await-desired-model', {
-				trigger,
-				desiredModel: snapshot.desiredModelResolution.identifier,
-				availableModels: snapshot.models.map(model => model.identifier).join(','),
-			}, 'info');
+			this._diagnostics.report(
+				'await-desired-model',
+				{
+					trigger,
+					desiredModel: snapshot.desiredModelResolution.identifier,
+					availableModels: snapshot.models.map(model => model.identifier).join(',')
+				},
+				'info'
+			);
 			this._publish(options, { reference: snapshot.desiredModelResolution.identifier });
 			return;
 		}
@@ -473,7 +530,11 @@ export class SessionModelSelection extends Disposable implements ISessionModelSe
 		} catch (error) {
 			// The provider refused the write. Retry on the next refresh, and show what it actually has.
 			this._conversation().seeded = false;
-			this._publish(options, undefined, this._models.find(model => model.identifier === chat.modelId.get()));
+			this._publish(
+				options,
+				undefined,
+				this._models.find(model => model.identifier === chat.modelId.get())
+			);
 			return;
 		}
 		this._publish(options, undefined);
@@ -490,12 +551,10 @@ export class SessionModelSelection extends Disposable implements ISessionModelSe
 		chatModelSource: ChatModelSource | undefined,
 		rememberedModelId: string | undefined,
 		resolvedDesiredModel: ILanguageModelChatMetadataAndIdentifier | undefined,
-		conversationKey: string,
+		conversationKey: string
 	): void {
 		// The provider's answer for whatever was asked about: the chat's model, else the preference.
-		const chatModel = chatModelId
-			? (resolvedDesiredModel ?? this._models.find(model => model.identifier === chatModelId))
-			: undefined;
+		const chatModel = chatModelId ? (resolvedDesiredModel ?? this._models.find(model => model.identifier === chatModelId)) : undefined;
 		const rememberedId = chatModelId ? rememberedModelId : (resolvedDesiredModel?.identifier ?? rememberedModelId);
 		const conversation = this._conversation();
 		if (rebound || !conversation.seeded) {
@@ -530,28 +589,16 @@ export class SessionModelSelection extends Disposable implements ISessionModelSe
 	 * Whether the chat's model, or whether it counts as the chat's own, differs from what we hold.
 	 * Our own echo matches on both, since the source came from the reason we still hold.
 	 */
-	private _conversationSelectionChanged(
-		chatModel: ILanguageModelChatMetadataAndIdentifier,
-		source: ChatModelSource | undefined,
-	): boolean {
-		return chatModel.identifier !== this._controller.currentModel.get()?.identifier
-			|| isChatOwnModel(source) !== isInConversationModelChoice(this._controller.selectionReason);
+	private _conversationSelectionChanged(chatModel: ILanguageModelChatMetadataAndIdentifier, source: ChatModelSource | undefined): boolean {
+		return (
+			chatModel.identifier !== this._controller.currentModel.get()?.identifier ||
+			isChatOwnModel(source) !== isInConversationModelChoice(this._controller.selectionReason)
+		);
 	}
 
 	/** Adopts the model the chat is on, telling the controller whether it counts as a choice. */
-	private _claimChatModel(
-		chatModel: ILanguageModelChatMetadataAndIdentifier,
-		source: ChatModelSource | undefined,
-		conversationKey: string,
-	): void {
-		this._controller.syncFromConversationState(
-			chatModel,
-			undefined,
-			this._modelTarget,
-			conversationKey,
-			false,
-			restoreReasonForSource(source),
-		);
+	private _claimChatModel(chatModel: ILanguageModelChatMetadataAndIdentifier, source: ChatModelSource | undefined, conversationKey: string): void {
+		this._controller.syncFromConversationState(chatModel, undefined, this._modelTarget, conversationKey, false, restoreReasonForSource(source));
 	}
 
 	private _pushModelToProvider(model: ILanguageModelChatMetadataAndIdentifier): void {
@@ -562,10 +609,14 @@ export class SessionModelSelection extends Disposable implements ISessionModelSe
 			return;
 		}
 		if (this._displayOnly) {
-			this._diagnostics.report('provider-write-withheld', {
-				model: model.identifier,
-				reason: this._controller.selectionReason,
-			}, 'info');
+			this._diagnostics.report(
+				'provider-write-withheld',
+				{
+					model: model.identifier,
+					reason: this._controller.selectionReason
+				},
+				'info'
+			);
 			return;
 		}
 		const providerModelBefore = chat.modelId.get();
@@ -579,31 +630,46 @@ export class SessionModelSelection extends Disposable implements ISessionModelSe
 		try {
 			provider.setModel(session.sessionId, chat.resource, model.identifier, source);
 		} catch (error) {
-			this._diagnostics.report('provider-automatic-selection-failed', {
+			this._diagnostics.report(
+				'provider-automatic-selection-failed',
+				{
+					model: model.identifier,
+					reason: this._controller.selectionReason,
+					providerModelBefore,
+					providerModelAfter: chat.modelId.get(),
+					error: String(error)
+				},
+				'error'
+			);
+			throw error;
+		}
+		this._diagnostics.report(
+			'provider-automatic-selection-applied',
+			{
 				model: model.identifier,
 				reason: this._controller.selectionReason,
 				providerModelBefore,
-				providerModelAfter: chat.modelId.get(),
-				error: String(error),
-			}, 'error');
-			throw error;
-		}
-		this._diagnostics.report('provider-automatic-selection-applied', {
-			model: model.identifier,
-			reason: this._controller.selectionReason,
-			providerModelBefore,
-			providerModelAfter: chat.modelId.get(),
-		}, 'info');
+				providerModelAfter: chat.modelId.get()
+			},
+			'info'
+		);
 	}
 
 	private _publish(
 		options: INormalizedSessionModelPickerOptions,
 		pendingSelection: IPendingModelSelection | undefined,
-		currentModel = this._controller.currentModel.get(),
+		currentModel = this._controller.currentModel.get()
 	): void {
 		const state = createModelSelectionState(this._models, options, currentModel, pendingSelection);
 		const preferences = this._agentModelPreferences;
-		this._state.set({ ...state, agentModelPreferences: preferences, agentModelPolicyError: getAgentModelPolicyError(preferences, currentModel?.identifier, this._models) }, undefined);
+		this._state.set(
+			{
+				...state,
+				agentModelPreferences: preferences,
+				agentModelPolicyError: getAgentModelPolicyError(preferences, currentModel?.identifier, this._models)
+			},
+			undefined
+		);
 	}
 
 	/** The remembered preference, migrating the legacy key forward the first time it is seen. */
@@ -617,10 +683,14 @@ export class SessionModelSelection extends Disposable implements ISessionModelSe
 		const legacyIdentifier = this._storageService.get(legacyStorageKey, StorageScope.PROFILE);
 		if (legacyIdentifier) {
 			storeSelectedModel(this._storageService, ChatAgentLocation.Chat, modelTarget, legacyIdentifier);
-			this._diagnostics.report('legacy-selection-migrated', {
-				legacyStorageKey,
-				model: legacyIdentifier,
-			}, 'info');
+			this._diagnostics.report(
+				'legacy-selection-migrated',
+				{
+					legacyStorageKey,
+					model: legacyIdentifier
+				},
+				'info'
+			);
 			return legacyIdentifier;
 		}
 		return undefined;

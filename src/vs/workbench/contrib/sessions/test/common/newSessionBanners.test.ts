@@ -15,19 +15,20 @@ suite('NewSessionBanners', () => {
 
 	function createBanners(createdSessions = NEW_SESSION_BANNERS_MIN_CREATED_SESSIONS) {
 		const storage = store.add(new InMemoryStorageService());
-		const setCreatedSessions = (count: number) => storage.store(AGENTS_WINDOW_TOTAL_SESSIONS_STORAGE_KEY, count, StorageScope.APPLICATION, StorageTarget.MACHINE);
+		const setCreatedSessions = (count: number) =>
+			storage.store(AGENTS_WINDOW_TOTAL_SESSIONS_STORAGE_KEY, count, StorageScope.APPLICATION, StorageTarget.MACHINE);
 		setCreatedSessions(createdSessions);
 		const banners = store.add(new NewSessionBanners(storage));
 		const wants = {
 			tip: observableValue('tip', false),
 			migration: observableValue('migration', false),
-			worktree: observableValue('worktree', false),
+			worktree: observableValue('worktree', false)
 		};
 		const worktreePreview = observableValue('worktreePreview', false);
 		const registered: Record<string, INewSessionBanner> = {
 			tip: store.add(banners.register(NewSessionBannerPriority.Tip, wants.tip)),
 			migration: store.add(banners.register(NewSessionBannerPriority.Migration, wants.migration)),
-			worktree: store.add(banners.register(NewSessionBannerPriority.WorktreeSuggestion, wants.worktree, { isDeveloperPreview: worktreePreview })),
+			worktree: store.add(banners.register(NewSessionBannerPriority.WorktreeSuggestion, wants.worktree, { isDeveloperPreview: worktreePreview }))
 		};
 		const showing = () => Object.keys(registered).filter(name => registered[name].isShowing.get());
 		return { banners, wants, worktreePreview, registered, showing, setCreatedSessions };
@@ -53,16 +54,18 @@ suite('NewSessionBanners', () => {
 			tipAndMigration: ['migration'],
 			all: ['worktree'],
 			worktreeGone: ['migration'],
-			migrationGone: ['tip'],
+			migrationGone: ['tip']
 		});
 	});
 
 	test('never shows two banners at once, also while several conditions change together', () => {
 		const { wants, registered } = createBanners();
 		const observed: string[][] = [];
-		store.add(autorun(reader => {
-			observed.push(Object.keys(registered).filter(name => registered[name].isShowing.read(reader)));
-		}));
+		store.add(
+			autorun(reader => {
+				observed.push(Object.keys(registered).filter(name => registered[name].isShowing.read(reader)));
+			})
+		);
 		transaction(tx => {
 			wants.tip.set(true, tx);
 			wants.migration.set(true, tx);
@@ -96,13 +99,16 @@ suite('NewSessionBanners', () => {
 		const previewEnded = showing();
 		setCreatedSessions(3);
 
-		assert.deepStrictEqual({ minimum: NEW_SESSION_BANNERS_MIN_CREATED_SESSIONS, twoSessions, preview, previewEnded, thirdSession: showing() }, {
-			minimum: 3,
-			twoSessions: [],
-			preview: ['worktree'],
-			previewEnded: [],
-			thirdSession: ['migration'],
-		});
+		assert.deepStrictEqual(
+			{ minimum: NEW_SESSION_BANNERS_MIN_CREATED_SESSIONS, twoSessions, preview, previewEnded, thirdSession: showing() },
+			{
+				minimum: 3,
+				twoSessions: [],
+				preview: ['worktree'],
+				previewEnded: [],
+				thirdSession: ['migration']
+			}
+		);
 	});
 
 	test('orders by number, so a new banner can go between others, and the first registered of equal priorities shows', () => {
@@ -118,11 +124,14 @@ suite('NewSessionBanners', () => {
 		sameAsMigration.dispose();
 		const afterDisposal = ranked();
 
-		assert.deepStrictEqual({ both, migrationGone, afterDisposal }, {
-			both: { showing: ['migration'], between: false, sameAsMigration: false },
-			migrationGone: { showing: [], between: false, sameAsMigration: true },
-			// A disposed banner no longer competes, so the next one shows.
-			afterDisposal: { showing: [], between: true, sameAsMigration: false },
-		});
+		assert.deepStrictEqual(
+			{ both, migrationGone, afterDisposal },
+			{
+				both: { showing: ['migration'], between: false, sameAsMigration: false },
+				migrationGone: { showing: [], between: false, sameAsMigration: true },
+				// A disposed banner no longer competes, so the next one shows.
+				afterDisposal: { showing: [], between: true, sameAsMigration: false }
+			}
+		);
 	});
 });

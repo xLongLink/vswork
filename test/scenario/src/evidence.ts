@@ -84,9 +84,18 @@ interface EvidenceRun {
 export class EvidenceService {
 	private currentRun: EvidenceRun | undefined;
 
-	constructor(private readonly appService: ApplicationService) { }
+	constructor(private readonly appService: ApplicationService) {}
 
-	async start(scenarioId: string, title: string, source?: string, scenarioPath?: string, workspacePath?: string, userSettings?: Record<string, JSONValue>, extraArgs?: string[], extraEnv?: Readonly<Record<string, string | undefined>>): Promise<string> {
+	async start(
+		scenarioId: string,
+		title: string,
+		source?: string,
+		scenarioPath?: string,
+		workspacePath?: string,
+		userSettings?: Record<string, JSONValue>,
+		extraArgs?: string[],
+		extraEnv?: Readonly<Record<string, string | undefined>>
+	): Promise<string> {
 		if (this.currentRun) {
 			throw new Error(`Evidence run '${this.currentRun.id}' is already active.`);
 		}
@@ -102,12 +111,14 @@ export class EvidenceService {
 		const runPath = path.join(evidenceRootPath, id);
 		fs.mkdirSync(runPath, { recursive: true });
 
-		const logFilesBefore = new Map<string, LogFileSnapshot>(listFiles(logsRootPath).map(file => {
-			const stat = fs.statSync(file);
-			return [file, { size: stat.size, mtimeMs: stat.mtimeMs }];
-		}));
+		const logFilesBefore = new Map<string, LogFileSnapshot>(
+			listFiles(logsRootPath).map(file => {
+				const stat = fs.statSync(file);
+				return [file, { size: stat.size, mtimeMs: stat.mtimeMs }];
+			})
+		);
 		let releaseProfileCleanup!: () => void;
-		const profileCleanupReady = new Promise<void>(resolve => releaseProfileCleanup = resolve);
+		const profileCleanupReady = new Promise<void>(resolve => (releaseProfileCleanup = resolve));
 		this.appService.deferProfileCleanup(profileCleanupReady);
 		const run: EvidenceRun = {
 			id,
@@ -190,7 +201,13 @@ export class EvidenceService {
 		}
 	}
 
-	async step(id: string, title: string, status: StepStatus, details?: string, blockedOn?: StepBlocker): Promise<{ screenshot: Buffer; screenshotPath: string }> {
+	async step(
+		id: string,
+		title: string,
+		status: StepStatus,
+		details?: string,
+		blockedOn?: StepBlocker
+	): Promise<{ screenshot: Buffer; screenshotPath: string }> {
 		const run = this.requireRun();
 		if (run.state !== 'active') {
 			throw new Error(`Evidence run '${run.id}' is busy (${run.state}).`);
@@ -425,7 +442,7 @@ export class EvidenceService {
 			const stat = fs.statSync(file);
 			const contents = fs.readFileSync(file);
 			const wasReplacedArchive = path.extname(file).toLowerCase() === '.zip' && previous?.mtimeMs !== stat.mtimeMs;
-			const offset = wasReplacedArchive ? 0 : previous?.size ?? 0;
+			const offset = wasReplacedArchive ? 0 : (previous?.size ?? 0);
 			if (contents.length <= offset) {
 				continue;
 			}
@@ -461,18 +478,24 @@ export class EvidenceService {
 
 	private writeReport(): string {
 		const run = this.requireRun();
-		const rows = run.steps.map(step => {
-			const result = step.captures.at(-1);
-			const screenshots = step.captures.map(capture => `<a href="${escapeHtml(capture.screenshot)}">${escapeHtml(capture.status)}</a>`).join(', ');
-			const blocker = result?.blockedOn ? ` <span class="blocked">(needs ${escapeHtml(result.blockedOn)})</span>` : '';
-			return `<tr><td>${escapeHtml(step.id)}</td><td>${escapeHtml(step.title)}</td><td class="${escapeHtml(result?.status ?? '')}">${escapeHtml(result?.status ?? 'unknown')}${blocker}</td><td>${screenshots}</td><td>${escapeHtml(result?.details ?? '')}</td></tr>`;
-		}).join('');
+		const rows = run.steps
+			.map(step => {
+				const result = step.captures.at(-1);
+				const screenshots = step.captures.map(capture => `<a href="${escapeHtml(capture.screenshot)}">${escapeHtml(capture.status)}</a>`).join(', ');
+				const blocker = result?.blockedOn ? ` <span class="blocked">(needs ${escapeHtml(result.blockedOn)})</span>` : '';
+				return `<tr><td>${escapeHtml(step.id)}</td><td>${escapeHtml(step.title)}</td><td class="${escapeHtml(result?.status ?? '')}">${escapeHtml(result?.status ?? 'unknown')}${blocker}</td><td>${screenshots}</td><td>${escapeHtml(result?.details ?? '')}</td></tr>`;
+			})
+			.join('');
 		const blocked = run.steps
 			.map(step => ({ step, capture: step.captures.at(-1) }))
 			.filter((entry): entry is { step: EvidenceStep; capture: EvidenceCapture } => !!entry.capture?.blockedOn);
 		const blockedSection = blocked.length
-			? `<h2>Needs attention</h2><ul>${blocked.map(({ step, capture }) =>
-				`<li><strong>${escapeHtml(step.id)}</strong> needs ${escapeHtml(capture.blockedOn ?? '')}: ${escapeHtml(capture.details ?? '')}</li>`).join('')}</ul>`
+			? `<h2>Needs attention</h2><ul>${blocked
+					.map(
+						({ step, capture }) =>
+							`<li><strong>${escapeHtml(step.id)}</strong> needs ${escapeHtml(capture.blockedOn ?? '')}: ${escapeHtml(capture.details ?? '')}</li>`
+					)
+					.join('')}</ul>`
 			: '';
 		const videoElements = run.artifacts.videos.length
 			? run.artifacts.videos.map(video => `<video controls src="${escapeHtml(video)}"></video>`).join('')
@@ -489,11 +512,13 @@ ${blockedSection}<h2>Video</h2>${videoElements}<h2>Trace and logs</h2>${logs ? `
 		fs.writeFileSync(reportPath, html);
 		return reportPath;
 	}
-
 }
 
 function sanitizePathSegment(value: string): string {
-	const sanitized = value.trim().replace(/[^a-zA-Z0-9._-]+/g, '-').replace(/^-+|-+$/g, '');
+	const sanitized = value
+		.trim()
+		.replace(/[^a-zA-Z0-9._-]+/g, '-')
+		.replace(/^-+|-+$/g, '');
 	return sanitized || 'unnamed';
 }
 
@@ -508,12 +533,7 @@ function listFiles(directory: string): string[] {
 }
 
 function escapeHtml(value: string): string {
-	return value
-		.replaceAll('&', '&amp;')
-		.replaceAll('<', '&lt;')
-		.replaceAll('>', '&gt;')
-		.replaceAll('"', '&quot;')
-		.replaceAll('\'', '&#39;');
+	return value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll(`'`, '&#39;');
 }
 
 function wait(milliseconds: number): Promise<void> {

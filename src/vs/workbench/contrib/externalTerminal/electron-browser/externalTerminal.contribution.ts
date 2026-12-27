@@ -11,7 +11,12 @@ import { KeyMod, KeyCode } from '../../../../base/common/keyCodes.js';
 import { IHistoryService } from '../../../services/history/common/history.js';
 import { KeybindingsRegistry, KeybindingWeight } from '../../../../platform/keybinding/common/keybindingsRegistry.js';
 import { Schemas } from '../../../../base/common/network.js';
-import { IConfigurationRegistry, Extensions, ConfigurationScope, type IConfigurationPropertySchema } from '../../../../platform/configuration/common/configurationRegistry.js';
+import {
+	IConfigurationRegistry,
+	Extensions,
+	ConfigurationScope,
+	type IConfigurationPropertySchema
+} from '../../../../platform/configuration/common/configurationRegistry.js';
 import { Registry } from '../../../../platform/registry/common/platform.js';
 import { IWorkbenchContribution, registerWorkbenchContribution2, WorkbenchPhase } from '../../../common/contributions.js';
 import { IExternalTerminalService } from '../../../../platform/externalTerminal/electron-browser/externalTerminalService.js';
@@ -31,7 +36,7 @@ KeybindingsRegistry.registerCommandAndKeybindingRule({
 	primary: KeyMod.CtrlCmd | KeyMod.Shift | KeyCode.KeyC,
 	when: ContextKeyExpr.and(TerminalContextKeys.notFocus, IsSessionsWindowContext.negate()),
 	weight: KeybindingWeight.WorkbenchContrib,
-	handler: async (accessor) => {
+	handler: async accessor => {
 		const historyService = accessor.get(IHistoryService);
 		// Open external terminal in local workspaces
 		const terminalService = accessor.get(IExternalTerminalService);
@@ -51,7 +56,7 @@ KeybindingsRegistry.registerCommandAndKeybindingRule({
 				description: labelService.getUriLabel(folder.uri, { relative: true })
 			}));
 			const pick = await quickInputService.pick(folderPicks, {
-				placeHolder: nls.localize('selectWorkspace', "Select workspace folder")
+				placeHolder: nls.localize('selectWorkspace', 'Select workspace folder')
 			});
 			if (!pick) {
 				return;
@@ -76,7 +81,7 @@ KeybindingsRegistry.registerCommandAndKeybindingRule({
 					return;
 				}
 			}
-		} catch { }
+		} catch {}
 
 		// Open the current file's folder if it's local or its canonical URI is local
 		// Opens current file's folder, if no folder is open in editor
@@ -93,7 +98,7 @@ KeybindingsRegistry.registerCommandAndKeybindingRule({
 					return;
 				}
 			}
-		} catch { }
+		} catch {}
 
 		// Fallback to opening without a cwd which will end up using the local home path
 		terminalService.openTerminal(config, undefined);
@@ -103,12 +108,11 @@ KeybindingsRegistry.registerCommandAndKeybindingRule({
 MenuRegistry.appendMenuItem(MenuId.CommandPalette, {
 	command: {
 		id: OPEN_NATIVE_CONSOLE_COMMAND_ID,
-		title: nls.localize2('globalConsoleAction', "Open New External Terminal")
+		title: nls.localize2('globalConsoleAction', 'Open New External Terminal')
 	}
 });
 
 export class ExternalTerminalContribution implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.externalTerminal.nativeConfiguration';
 
 	public _serviceBrand: undefined;
@@ -121,47 +125,49 @@ export class ExternalTerminalContribution implements IWorkbenchContribution {
 		const configurationRegistry = Registry.as<IConfigurationRegistry>(Extensions.Configuration);
 		const terminalKindProperties: Partial<IConfigurationPropertySchema> = {
 			type: 'string',
-			enum: [
-				'integrated',
-				'external',
-				'both'
-			],
+			enum: ['integrated', 'external', 'both'],
 			enumDescriptions: [
-				nls.localize('terminal.kind.integrated', "Show the integrated terminal action."),
-				nls.localize('terminal.kind.external', "Show the external terminal action."),
-				nls.localize('terminal.kind.both', "Show both integrated and external terminal actions.")
+				nls.localize('terminal.kind.integrated', 'Show the integrated terminal action.'),
+				nls.localize('terminal.kind.external', 'Show the external terminal action.'),
+				nls.localize('terminal.kind.both', 'Show both integrated and external terminal actions.')
 			],
 			default: 'integrated'
 		};
 		configurationRegistry.registerConfiguration({
 			id: 'externalTerminal',
 			order: 100,
-			title: nls.localize('terminalConfigurationTitle', "External Terminal"),
+			title: nls.localize('terminalConfigurationTitle', 'External Terminal'),
 			type: 'object',
 			properties: {
 				'terminal.explorerKind': {
 					...terminalKindProperties,
-					description: nls.localize('explorer.openInTerminalKind', "When opening a file from the Explorer in a terminal, determines what kind of terminal will be launched"),
+					description: nls.localize(
+						'explorer.openInTerminalKind',
+						'When opening a file from the Explorer in a terminal, determines what kind of terminal will be launched'
+					)
 				},
 				'terminal.sourceControlRepositoriesKind': {
 					...terminalKindProperties,
-					description: nls.localize('sourceControlRepositories.openInTerminalKind', "When opening a repository from the Source Control Repositories view in a terminal, determines what kind of terminal will be launched"),
+					description: nls.localize(
+						'sourceControlRepositories.openInTerminalKind',
+						'When opening a repository from the Source Control Repositories view in a terminal, determines what kind of terminal will be launched'
+					)
 				},
 				'terminal.external.windowsExec': {
 					type: 'string',
-					description: nls.localize('terminal.external.windowsExec', "Customizes which terminal to run on Windows."),
+					description: nls.localize('terminal.external.windowsExec', 'Customizes which terminal to run on Windows.'),
 					default: terminals.windows,
 					scope: ConfigurationScope.APPLICATION
 				},
 				'terminal.external.osxExec': {
 					type: 'string',
-					description: nls.localize('terminal.external.osxExec', "Customizes which terminal application to run on macOS."),
+					description: nls.localize('terminal.external.osxExec', 'Customizes which terminal application to run on macOS.'),
 					default: terminals.osx,
 					scope: ConfigurationScope.APPLICATION
 				},
 				'terminal.external.linuxExec': {
 					type: 'string',
-					description: nls.localize('terminal.external.linuxExec', "Customizes which terminal to run on Linux."),
+					description: nls.localize('terminal.external.linuxExec', 'Customizes which terminal to run on Linux.'),
 					default: terminals.linux,
 					scope: ConfigurationScope.APPLICATION
 				}

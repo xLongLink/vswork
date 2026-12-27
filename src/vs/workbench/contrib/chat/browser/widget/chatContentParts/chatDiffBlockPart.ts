@@ -64,7 +64,7 @@ class SimpleDiffEditorModel extends EditorModel {
 
 	constructor(
 		private readonly _original: IReference<IResolvedTextEditorModel>,
-		private readonly _modified: IReference<IResolvedTextEditorModel>,
+		private readonly _modified: IReference<IResolvedTextEditorModel>
 	) {
 		super();
 		this.original = this._original.object.textEditorModel;
@@ -104,7 +104,7 @@ export class MarkdownDiffBlockPart extends Disposable {
 		currentWidth: number,
 		@IModelService private readonly modelService: IModelService,
 		@ITextModelService private readonly textModelService: ITextModelService,
-		@ILanguageService private readonly languageService: ILanguageService,
+		@ILanguageService private readonly languageService: ILanguageService
 	) {
 		super();
 
@@ -113,11 +113,11 @@ export class MarkdownDiffBlockPart extends Disposable {
 		// Create in-memory models for the diff
 		const originalUri = URI.from({
 			scheme: Schemas.vscodeChatCodeBlock,
-			path: `/chat-diff-original-${data.codeBlockIndex}-${generateUuid()}`,
+			path: `/chat-diff-original-${data.codeBlockIndex}-${generateUuid()}`
 		});
 		const modifiedUri = URI.from({
 			scheme: Schemas.vscodeChatCodeBlock,
-			path: `/chat-diff-modified-${data.codeBlockIndex}-${generateUuid()}`,
+			path: `/chat-diff-modified-${data.codeBlockIndex}-${generateUuid()}`
 		});
 
 		const languageSelection = this.languageService.createById(data.languageId);
@@ -137,36 +137,41 @@ export class MarkdownDiffBlockPart extends Disposable {
 			originalModel.dispose();
 			modifiedModel.dispose();
 		};
-		this._register(toDisposable(() => {
-			disposeRequested = true;
-			cts.dispose(true);
-			if (referencesSettled) {
-				disposeModels();
-			}
-		}));
+		this._register(
+			toDisposable(() => {
+				disposeRequested = true;
+				cts.dispose(true);
+				if (referencesSettled) {
+					disposeModels();
+				}
+			})
+		);
 
 		const modelsPromise = Promise.all([
 			this.textModelService.createModelReference(originalUri),
 			this.textModelService.createModelReference(modifiedUri)
-		]).then(([originalRef, modifiedRef]) => {
-			referencesSettled = true;
-			const model = new SimpleDiffEditorModel(originalRef, modifiedRef);
-			if (disposeRequested) {
-				model.dispose();
+		]).then(
+			([originalRef, modifiedRef]) => {
+				referencesSettled = true;
+				const model = new SimpleDiffEditorModel(originalRef, modifiedRef);
+				if (disposeRequested) {
+					model.dispose();
+					disposeModels();
+					return undefined;
+				}
+
+				return model;
+			},
+			error => {
+				referencesSettled = true;
 				disposeModels();
-				return undefined;
-			}
+				if (disposeRequested) {
+					return undefined;
+				}
 
-			return model;
-		}, error => {
-			referencesSettled = true;
-			disposeModels();
-			if (disposeRequested) {
-				return undefined;
+				throw error;
 			}
-
-			throw error;
-		});
+		);
 
 		const compareData: ICodeCompareBlockData = {
 			element: data.element,
@@ -187,7 +192,7 @@ export class MarkdownDiffBlockPart extends Disposable {
 				const diffData: ICodeCompareBlockDiffData = {
 					original: model.original,
 					modified: model.modified,
-					originalSha1: await hashAsync(model.original.getValue()),
+					originalSha1: await hashAsync(model.original.getValue())
 				};
 				return diffData;
 			})

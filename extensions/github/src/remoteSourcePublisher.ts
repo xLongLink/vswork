@@ -11,7 +11,10 @@ export class GithubRemoteSourcePublisher implements RemoteSourcePublisher {
 	readonly name = 'GitHub';
 	readonly icon = 'github';
 
-	constructor(private gitAPI: GitAPI, private readonly githubService: GitHubService) { }
+	constructor(
+		private gitAPI: GitAPI,
+		private readonly githubService: GitHubService
+	) {}
 
 	publishRepository(repository: Repository): Promise<void> {
 		return publishRepository(this.gitAPI, this.githubService, repository);

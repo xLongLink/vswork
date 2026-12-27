@@ -12,7 +12,12 @@ import { CancellationTokenSource } from '../../../../../../base/common/cancellat
 import { Emitter } from '../../../../../../base/common/event.js';
 import { toDisposable } from '../../../../../../base/common/lifecycle.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
-import { IMobileContentSheetApi, IMobileContentSheetOptions, showMobileContentSheet, showMobilePickerSheet } from '../../../browser/mobile/mobilePickerSheet.js';
+import {
+	IMobileContentSheetApi,
+	IMobileContentSheetOptions,
+	showMobileContentSheet,
+	showMobilePickerSheet
+} from '../../../browser/mobile/mobilePickerSheet.js';
 
 suite('MobilePickerSheet', () => {
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
@@ -21,23 +26,35 @@ suite('MobilePickerSheet', () => {
 		const container = dom.append(mainWindow.document.body, dom.$('div'));
 		store.add(toDisposable(() => container.remove()));
 		const changed = store.add(new Emitter<void>());
-		let items = [{ id: 'one', label: 'One' }, { id: 'two', label: 'Two' }];
+		let items = [
+			{ id: 'one', label: 'One' },
+			{ id: 'two', label: 'Two' }
+		];
 		const closed = showMobilePickerSheet(container, 'Choices', items, {
 			initialFocusItemId: 'two',
-			itemProvider: { onDidChange: changed.event, getItems: () => items },
+			itemProvider: { onDidChange: changed.event, getItems: () => items }
 		});
 		store.add(toDisposable(() => container.querySelector<HTMLButtonElement>('.mobile-picker-sheet-done')?.click()));
 		const sheet = container.querySelector('.mobile-picker-sheet');
-		items = [{ id: 'two', label: 'Updated two' }, { id: 'one', label: 'One' }];
+		items = [
+			{ id: 'two', label: 'Updated two' },
+			{ id: 'one', label: 'One' }
+		];
 		changed.fire();
 		const state = {
 			sameSheet: container.querySelector('.mobile-picker-sheet') === sheet,
-			focus: mainWindow.document.activeElement?.textContent,
+			focus: mainWindow.document.activeElement?.textContent
 		};
 		container.querySelector<HTMLButtonElement>('.mobile-picker-sheet-item')!.click();
-		assert.deepStrictEqual({ ...state, selected: await closed, remaining: container.childElementCount }, {
-			sameSheet: true, focus: 'Updated two', selected: 'two', remaining: 0,
-		});
+		assert.deepStrictEqual(
+			{ ...state, selected: await closed, remaining: container.childElementCount },
+			{
+				sameSheet: true,
+				focus: 'Updated two',
+				selected: 'two',
+				remaining: 0
+			}
+		);
 	});
 
 	for (const allDisabled of [false, true]) {
@@ -48,14 +65,19 @@ suite('MobilePickerSheet', () => {
 			trigger.focus();
 			const closed = showMobilePickerSheet(container, 'Worktree', [
 				{ id: 'folder', label: 'Branch', disabled: allDisabled },
-				{ id: 'all', label: 'New Worktree for All Folders', checked: true, disabled: true },
+				{ id: 'all', label: 'New Worktree for All Folders', checked: true, disabled: true }
 			]);
 			const focused = dom.getActiveElement();
 			const focus = { inSheet: !!focused && dom.isAncestor(focused, container.querySelector('.mobile-picker-sheet')), text: focused?.textContent };
 			mainWindow.dispatchEvent(new mainWindow.KeyboardEvent('keydown', { key: 'Escape', cancelable: true }));
-			assert.deepStrictEqual({ focus, selected: await closed, focusRestored: dom.getActiveElement() === trigger }, {
-				focus: { inSheet: true, text: allDisabled ? 'Done' : 'Branch' }, selected: undefined, focusRestored: true,
-			});
+			assert.deepStrictEqual(
+				{ focus, selected: await closed, focusRestored: dom.getActiveElement() === trigger },
+				{
+					focus: { inSheet: true, text: allDisabled ? 'Done' : 'Branch' },
+					selected: undefined,
+					focusRestored: true
+				}
+			);
 		});
 	}
 
@@ -68,14 +90,19 @@ suite('MobilePickerSheet', () => {
 				cancellation.cancel();
 			}
 			const closed = showMobilePickerSheet(container, 'Workspaces', [{ id: 'offline', label: 'Offline workspace' }], {
-				cancellationToken: cancellation.token,
+				cancellationToken: cancellation.token
 			});
 			const row = container.querySelector<HTMLButtonElement>('.mobile-picker-sheet-item');
 			cancellation.cancel();
 			row?.click();
-			assert.deepStrictEqual({ selected: await closed, remaining: container.childElementCount, shown: !!row }, {
-				selected: undefined, remaining: 0, shown: !alreadyCancelled,
-			});
+			assert.deepStrictEqual(
+				{ selected: await closed, remaining: container.childElementCount, shown: !!row },
+				{
+					selected: undefined,
+					remaining: 0,
+					shown: !alreadyCancelled
+				}
+			);
 		});
 	}
 
@@ -83,12 +110,19 @@ suite('MobilePickerSheet', () => {
 		const container = dom.append(mainWindow.document.body, dom.$('div'));
 		store.add(toDisposable(() => container.remove()));
 		const pending = new DeferredPromise<void>();
-		const items = [{ id: 'default', label: 'Default', checked: true }, { id: 'allow', label: 'Allow all', checked: false }];
+		const items = [
+			{ id: 'default', label: 'Default', checked: true },
+			{ id: 'allow', label: 'Allow all', checked: false }
+		];
 		let selections = 0;
 		const closed = showMobilePickerSheet(container, 'Configure Session', items, {
 			initialFocusItemId: 'allow',
 			stayOpenOnSelect: true,
-			onDidSelect: async () => { selections++; await pending.p; return { items }; },
+			onDidSelect: async () => {
+				selections++;
+				await pending.p;
+				return { items };
+			}
 		});
 		store.add(toDisposable(() => container.querySelector<HTMLButtonElement>('.mobile-picker-sheet-done')?.click()));
 		const sheet = container.querySelector('.mobile-picker-sheet');
@@ -102,15 +136,19 @@ suite('MobilePickerSheet', () => {
 		const after = {
 			sameSheet: container.querySelector('.mobile-picker-sheet') === sheet,
 			focus: mainWindow.document.activeElement?.textContent,
-			checked: Array.from(container.querySelectorAll('.checked .mobile-picker-sheet-label'), element => element.textContent),
+			checked: Array.from(container.querySelectorAll('.checked .mobile-picker-sheet-label'), element => element.textContent)
 		};
 		container.querySelector<HTMLButtonElement>('.mobile-picker-sheet-done')!.click();
 		await closed;
-		assert.deepStrictEqual({ initialFocus, selections, during, after }, {
-			initialFocus: 'Allow all', selections: 1,
-			during: { busy: 'true', checked: 'false' },
-			after: { sameSheet: true, focus: 'Allow all', checked: ['Default'] },
-		});
+		assert.deepStrictEqual(
+			{ initialFocus, selections, during, after },
+			{
+				initialFocus: 'Allow all',
+				selections: 1,
+				during: { busy: 'true', checked: 'false' },
+				after: { sameSheet: true, focus: 'Allow all', checked: ['Default'] }
+			}
+		);
 	});
 
 	for (const description of [undefined, 'Evaluates risk before running tools']) {
@@ -119,7 +157,7 @@ suite('MobilePickerSheet', () => {
 			store.add(toDisposable(() => container.remove()));
 			const closed = showMobilePickerSheet(container, 'Permissions', [
 				{ id: 'manual', label: 'Manual permissions' },
-				{ id: 'assisted', label: 'Assisted permissions', badge: 'Experimental', description, checked: true },
+				{ id: 'assisted', label: 'Assisted permissions', badge: 'Experimental', description, checked: true }
 			]);
 			store.add(toDisposable(() => container.querySelector<HTMLButtonElement>('.mobile-picker-sheet-done')?.click()));
 			const rows = container.querySelectorAll<HTMLButtonElement>('.mobile-picker-sheet-item');
@@ -130,19 +168,22 @@ suite('MobilePickerSheet', () => {
 				afterLabel: badge.previousElementSibling?.classList.contains('mobile-picker-sheet-label'),
 				badgeHidden: badge.ariaHidden,
 				ariaLabel: rows[1].ariaLabel,
-				checked: rows[1].getAttribute('aria-current'),
+				checked: rows[1].getAttribute('aria-current')
 			};
 			rows[1].click();
 
-			assert.deepStrictEqual({ ...state, selected: await closed }, {
-				manualBadge: null,
-				badge: 'Experimental',
-				afterLabel: true,
-				badgeHidden: 'true',
-				ariaLabel: description ? 'Assisted permissions, Experimental, Evaluates risk before running tools' : 'Assisted permissions, Experimental',
-				checked: 'true',
-				selected: 'assisted',
-			});
+			assert.deepStrictEqual(
+				{ ...state, selected: await closed },
+				{
+					manualBadge: null,
+					badge: 'Experimental',
+					afterLabel: true,
+					badgeHidden: 'true',
+					ariaLabel: description ? 'Assisted permissions, Experimental, Evaluates risk before running tools' : 'Assisted permissions, Experimental',
+					checked: 'true',
+					selected: 'assisted'
+				}
+			);
 		});
 	}
 });
@@ -154,16 +195,21 @@ suite('MobileContentSheet', () => {
 		const container = dom.append(mainWindow.document.body, dom.$('div'));
 		store.add(toDisposable(() => container.remove()));
 		let disposeCount = 0;
-		const closed = showMobileContentSheet(container, 'Test sheet', (_body, api) => {
-			store.add(toDisposable(() => api.close()));
-			return toDisposable(() => disposeCount++);
-		}, options);
+		const closed = showMobileContentSheet(
+			container,
+			'Test sheet',
+			(_body, api) => {
+				store.add(toDisposable(() => api.close()));
+				return toDisposable(() => disposeCount++);
+			},
+			options
+		);
 		return { container, closed, getDisposeCount: () => disposeCount };
 	}
 
 	test('default header actions still dismiss and Done remains a text button', async () => {
 		const { container, closed, getDisposeCount } = open({
-			headerActions: [{ id: 'copy', label: 'Copy', icon: Codicon.copy }],
+			headerActions: [{ id: 'copy', label: 'Copy', icon: Codicon.copy }]
 		});
 		assert.strictEqual(container.querySelector('.mobile-picker-sheet-done')?.textContent, 'Done');
 		container.querySelector<HTMLButtonElement>('.mobile-picker-sheet-header-action')!.click();
@@ -177,18 +223,23 @@ suite('MobileContentSheet', () => {
 		const { container, closed } = open({
 			iconClose: true,
 			headerActions: [{ id: 'copy', label: 'Copy', icon: Codicon.copy }],
-			onHeaderAction: async () => { throw failure; },
-			onHeaderActionError: error => errors.push(error),
+			onHeaderAction: async () => {
+				throw failure;
+			},
+			onHeaderActionError: error => errors.push(error)
 		});
 		const button = container.querySelector<HTMLButtonElement>('[aria-label="Copy"]')!;
 		button.click();
 		await Promise.resolve();
-		assert.deepStrictEqual({
-			errors,
-			disabled: button.getAttribute('aria-disabled'),
-			open: !!container.querySelector('[role="dialog"]'),
-			closeIcon: !!container.querySelector('.mobile-picker-sheet-done .codicon-close'),
-		}, { errors: [failure], disabled: 'false', open: true, closeIcon: true });
+		assert.deepStrictEqual(
+			{
+				errors,
+				disabled: button.getAttribute('aria-disabled'),
+				open: !!container.querySelector('[role="dialog"]'),
+				closeIcon: !!container.querySelector('.mobile-picker-sheet-done .codicon-close')
+			},
+			{ errors: [failure], disabled: 'false', open: true, closeIcon: true }
+		);
 		container.querySelector<HTMLButtonElement>('.mobile-picker-sheet-done')!.click();
 		await closed;
 	});
@@ -239,9 +290,16 @@ suite('MobileContentSheet', () => {
 			}
 			await outerClosed;
 
-			assert.deepStrictEqual({ focusBeforeEscape, selected, restoredParent, remaining, focusRestored: dom.getActiveElement() === trigger }, {
-				focusBeforeEscape: true, selected: undefined, restoredParent: true, remaining: closeOuterFirst ? 0 : 1, focusRestored: true,
-			});
+			assert.deepStrictEqual(
+				{ focusBeforeEscape, selected, restoredParent, remaining, focusRestored: dom.getActiveElement() === trigger },
+				{
+					focusBeforeEscape: true,
+					selected: undefined,
+					restoredParent: true,
+					remaining: closeOuterFirst ? 0 : 1,
+					focusRestored: true
+				}
+			);
 		});
 	}
 });

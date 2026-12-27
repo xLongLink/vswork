@@ -13,7 +13,6 @@ import { workbenchInstantiationService } from '../../../../test/browser/workbenc
 import { SearchWidget } from '../../browser/searchWidget.js';
 
 suite('SearchWidget', () => {
-
 	const disposables = ensureNoDisposablesAreLeakedInTestSuite();
 	let fixture: HTMLElement;
 
@@ -25,17 +24,23 @@ suite('SearchWidget', () => {
 	teardown(() => fixture.remove());
 
 	test('disposes the context lines toggle', () => {
-		const instantiationService = workbenchInstantiationService({
-			configurationService: () => new TestConfigurationService({
-				search: { searchEditor: { defaultNumberOfContextLines: 1 } }
-			})
-		}, disposables);
+		const instantiationService = workbenchInstantiationService(
+			{
+				configurationService: () =>
+					new TestConfigurationService({
+						search: { searchEditor: { defaultNumberOfContextLines: 1 } }
+					})
+			},
+			disposables
+		);
 		instantiationService.stub(IClipboardService, new TestClipboardService());
-		const widget = disposables.add(instantiationService.createInstance(SearchWidget, fixture, {
-			showContextToggle: true,
-			inputBoxStyles: defaultInputBoxStyles,
-			toggleStyles: defaultToggleStyles
-		}));
+		const widget = disposables.add(
+			instantiationService.createInstance(SearchWidget, fixture, {
+				showContextToggle: true,
+				inputBoxStyles: defaultInputBoxStyles,
+				toggleStyles: defaultToggleStyles
+			})
+		);
 		const toggle = fixture.querySelector<HTMLElement>('.codicon-search-show-context');
 		assert.ok(toggle);
 

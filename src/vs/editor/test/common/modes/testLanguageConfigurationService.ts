@@ -5,7 +5,12 @@
 import { Emitter } from '../../../../base/common/event.js';
 import { Disposable, IDisposable } from '../../../../base/common/lifecycle.js';
 import { LanguageConfiguration } from '../../../common/languages/languageConfiguration.js';
-import { ILanguageConfigurationService, LanguageConfigurationRegistry, LanguageConfigurationServiceChangeEvent, ResolvedLanguageConfiguration } from '../../../common/languages/languageConfigurationRegistry.js';
+import {
+	ILanguageConfigurationService,
+	LanguageConfigurationRegistry,
+	LanguageConfigurationServiceChangeEvent,
+	ResolvedLanguageConfiguration
+} from '../../../common/languages/languageConfigurationRegistry.js';
 
 export class TestLanguageConfigurationService extends Disposable implements ILanguageConfigurationService {
 	_serviceBrand: undefined;
@@ -17,7 +22,7 @@ export class TestLanguageConfigurationService extends Disposable implements ILan
 
 	constructor() {
 		super();
-		this._register(this._registry.onDidChange((e) => this._onDidChange.fire(new LanguageConfigurationServiceChangeEvent(e.languageId))));
+		this._register(this._registry.onDidChange(e => this._onDidChange.fire(new LanguageConfigurationServiceChangeEvent(e.languageId))));
 	}
 
 	register(languageId: string, configuration: LanguageConfiguration, priority?: number): IDisposable {
@@ -25,7 +30,6 @@ export class TestLanguageConfigurationService extends Disposable implements ILan
 	}
 
 	getLanguageConfiguration(languageId: string): ResolvedLanguageConfiguration {
-		return this._registry.getLanguageConfiguration(languageId) ??
-			new ResolvedLanguageConfiguration('unknown', {});
+		return this._registry.getLanguageConfiguration(languageId) ?? new ResolvedLanguageConfiguration('unknown', {});
 	}
 }

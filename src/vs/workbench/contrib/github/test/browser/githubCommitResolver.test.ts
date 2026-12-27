@@ -18,7 +18,6 @@ import { ILogService, NullLogService } from '../../../../../platform/log/common/
 import { IWorkbenchGitHubService } from '../../../../services/github/common/githubService.js';
 import { GitHubCommitResolver } from '../../browser/githubCommitResolver.js';
 
-
 suite('GitHubCommitResolver', () => {
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 
@@ -33,12 +32,12 @@ suite('GitHubCommitResolver', () => {
 						credentialCalls++;
 						CancellationToken.throwIfCanceled(cancellationToken);
 						throw new Error('Unexpected credential lookup');
-					},
-				}),
+					}
+				})
 			});
 			const service = upcastPartial<IWorkbenchGitHubService>({
 				onDidChangeDefaultClient: Event.None,
-				acquireDefaultAccountClient: async () => ({ object: client, dispose: () => release.dispose() }),
+				acquireDefaultAccountClient: async () => ({ object: client, dispose: () => release.dispose() })
 			});
 			const resolver = store.add(new GitHubCommitResolver(service, new NullLogService()));
 			resolver.get({ owner: 'owner', repo: 'repo', sha: 'abc', resource: URI.parse('https://github.com/owner/repo/commit/abc') });
@@ -59,7 +58,7 @@ suite('GitHubCommitResolver', () => {
 			message: 'Fix hover',
 			url: 'https://github.com/microsoft/vscode/commit/abc123',
 			author: { login: 'octocat' },
-			committedAt: '2026-09-23T00:00:00Z',
+			committedAt: '2026-09-23T00:00:00Z'
 		};
 		const client = upcastPartial<IGitHubClient>({
 			credentials: upcastPartial<IGitHubClient['credentials']>({
@@ -73,40 +72,41 @@ suite('GitHubCommitResolver', () => {
 						account: { host: 'github.com', accountId: 'test' },
 						token: 'token',
 						generation: 1,
-						cancellationToken,
+						cancellationToken
 					};
-				},
+				}
 			}),
 			query: upcastPartial<IGitHubClient['query']>({
-				subscribeCommit: ref => upcastPartial({
-					resource: {
-						ref,
-						state: constObservable({
-							status: 'ready',
-							complete: true,
-							value: commit,
-						}),
-					},
-					update: () => { },
-					refresh: async () => { },
-					dispose: () => { },
-				}),
-			}),
+				subscribeCommit: ref =>
+					upcastPartial({
+						resource: {
+							ref,
+							state: constObservable({
+								status: 'ready',
+								complete: true,
+								value: commit
+							})
+						},
+						update: () => {},
+						refresh: async () => {},
+						dispose: () => {}
+					})
+			})
 		});
 		const gitHubService = upcastPartial<IWorkbenchGitHubService>({
 			onDidChangeDefaultClient: Event.None,
-			acquireDefaultAccountClient: async () => new ImmortalReference(client),
+			acquireDefaultAccountClient: async () => new ImmortalReference(client)
 		});
 		const warnings: string[] = [];
 		const logService = upcastPartial<ILogService>({
-			warn: message => warnings.push(String(message)),
+			warn: message => warnings.push(String(message))
 		});
 		const resolver = store.add(new GitHubCommitResolver(gitHubService, logService));
 		const target = {
 			owner: 'microsoft',
 			repo: 'vscode',
 			sha: 'abc123',
-			resource: URI.parse(commit.url),
+			resource: URI.parse(commit.url)
 		};
 
 		const value = resolver.get(target);
@@ -114,14 +114,17 @@ suite('GitHubCommitResolver', () => {
 		resolver.get(target);
 		await timeout(0);
 
-		assert.deepStrictEqual({
-			credentialCalls,
-			resolvedSha: value.get()?.sha,
-			warnings,
-		}, {
-			credentialCalls: 2,
-			resolvedSha: 'abc123',
-			warnings: ['[GitHubCommitResolver] Failed to resolve GitHub credentials'],
-		});
+		assert.deepStrictEqual(
+			{
+				credentialCalls,
+				resolvedSha: value.get()?.sha,
+				warnings
+			},
+			{
+				credentialCalls: 2,
+				resolvedSha: 'abc123',
+				warnings: ['[GitHubCommitResolver] Failed to resolve GitHub credentials']
+			}
+		);
 	});
 });

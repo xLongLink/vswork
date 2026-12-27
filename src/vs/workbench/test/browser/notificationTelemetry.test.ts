@@ -12,15 +12,33 @@ import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../base/test/comm
 import { CommandsRegistry, ICommandService } from '../../../platform/commands/common/commands.js';
 import { IContextMenuService } from '../../../platform/contextview/browser/contextView.js';
 import { IListService, WorkbenchList } from '../../../platform/list/browser/listService.js';
-import { INotificationService, IPromptChoiceWithMenu, NotificationPriority, NotificationsFilter, Severity } from '../../../platform/notification/common/notification.js';
-import { NotificationActionTelemetryId, NotificationTelemetryId, withNotificationActionTelemetry } from '../../../platform/notification/common/notificationTelemetry.js';
+import {
+	INotificationService,
+	IPromptChoiceWithMenu,
+	NotificationPriority,
+	NotificationsFilter,
+	Severity
+} from '../../../platform/notification/common/notification.js';
+import {
+	NotificationActionTelemetryId,
+	NotificationTelemetryId,
+	withNotificationActionTelemetry
+} from '../../../platform/notification/common/notificationTelemetry.js';
 import { NotificationText } from '../../../platform/notification/common/notificationMessage.js';
 import { IOpenerService } from '../../../platform/opener/common/opener.js';
 import { InMemoryStorageService, StorageScope, StorageTarget } from '../../../platform/storage/common/storage.js';
 import { ITelemetryService } from '../../../platform/telemetry/common/telemetry.js';
 import { ClearNotificationAction } from '../../browser/parts/notifications/notificationsActions.js';
 import { NotificationsCenter } from '../../browser/parts/notifications/notificationsCenter.js';
-import { ACCEPT_PRIMARY_ACTION_NOTIFICATION, CLEAR_ALL_NOTIFICATIONS, CLEAR_NOTIFICATION, COLLAPSE_NOTIFICATION, EXPAND_NOTIFICATION, NotificationActionRunner, registerNotificationCommands } from '../../browser/parts/notifications/notificationsCommands.js';
+import {
+	ACCEPT_PRIMARY_ACTION_NOTIFICATION,
+	CLEAR_ALL_NOTIFICATIONS,
+	CLEAR_NOTIFICATION,
+	COLLAPSE_NOTIFICATION,
+	EXPAND_NOTIFICATION,
+	NotificationActionRunner,
+	registerNotificationCommands
+} from '../../browser/parts/notifications/notificationsCommands.js';
 import { NotificationsToasts } from '../../browser/parts/notifications/notificationsToasts.js';
 import { NotificationService } from '../../services/notification/common/notificationService.js';
 import { TestNotificationTelemetryService } from '../common/testNotificationTelemetry.js';
@@ -52,18 +70,22 @@ suite('Notification telemetry UI', () => {
 		const instantiation = workbenchInstantiationService(undefined, resources);
 		const storage = resources.add(new InMemoryStorageService());
 		const notifications = resources.add(new NotificationService(storage));
-		resources.add(toDisposable(() => {
-			for (const item of [...notifications.model.notifications]) {
-				item.close();
-			}
-		}));
+		resources.add(
+			toDisposable(() => {
+				for (const item of [...notifications.model.notifications]) {
+					item.close();
+				}
+			})
+		);
 		const telemetry = new TestNotificationTelemetryService();
 		const menus: Parameters<IContextMenuService['showContextMenu']>[0][] = [];
 		const lists: NonNullable<IListService['lastFocusedList']>[] = [];
 		instantiation.stub(INotificationService, notifications);
 		instantiation.stub(ITelemetryService, telemetry);
 		const listService = {
-			get lastFocusedList() { return lists.at(-1); },
+			get lastFocusedList() {
+				return lists.at(-1);
+			},
 			register: (list: NonNullable<IListService['lastFocusedList']>) => {
 				lists.push(list);
 				return toDisposable(() => lists.splice(lists.indexOf(list), 1));
@@ -96,7 +118,16 @@ suite('Notification telemetry UI', () => {
 		await Promise.resolve();
 
 		return {
-			container, instantiation, notifications, storage, telemetry, center, toasts, execute, dimensions, menus,
+			container,
+			instantiation,
+			notifications,
+			storage,
+			telemetry,
+			center,
+			toasts,
+			execute,
+			dimensions,
+			menus,
 			render: async () => {
 				await new Promise<void>(resolve => targetWindow.requestAnimationFrame(() => resolve()));
 				await new Promise<void>(resolve => targetWindow.requestAnimationFrame(() => resolve()));
@@ -123,11 +154,14 @@ suite('Notification telemetry UI', () => {
 		ui.center.layout(ui.dimensions);
 		await ui.render();
 		await ui.execute(CLEAR_NOTIFICATION, ui.notifications.model.notifications[0]);
-		assert.deepStrictEqual({
-			emptyExposures,
-			surfaces: ui.telemetry.shown.map(event => event.surface),
-			interactions: ui.telemetry.interactions.map(event => [event.interaction, event.surface, Number(event.timeSinceShownMs) >= 0])
-		}, { emptyExposures: [], surfaces: ['center'], interactions: [['dismiss', 'center', true]] });
+		assert.deepStrictEqual(
+			{
+				emptyExposures,
+				surfaces: ui.telemetry.shown.map(event => event.surface),
+				interactions: ui.telemetry.interactions.map(event => [event.interaction, event.surface, Number(event.timeSinceShownMs) >= 0])
+			},
+			{ emptyExposures: [], surfaces: ['center'], interactions: [['dismiss', 'center', true]] }
+		);
 	});
 
 	test('DND, silent and never-show-again notifications have no toast exposure; center exposure is separate', async () => {
@@ -141,16 +175,27 @@ suite('Notification telemetry UI', () => {
 		const beforeCenter = [...ui.telemetry.events];
 		ui.center.show();
 		await ui.render();
-		assert.deepStrictEqual({ beforeCenter, surfaces: ui.telemetry.shown.map(event => event.surface), interactions: ui.telemetry.interactions }, {
-			beforeCenter: [], surfaces: ['center', 'center'], interactions: []
-		});
+		assert.deepStrictEqual(
+			{ beforeCenter, surfaces: ui.telemetry.shown.map(event => event.surface), interactions: ui.telemetry.interactions },
+			{
+				beforeCenter: [],
+				surfaces: ['center', 'center'],
+				interactions: []
+			}
+		);
 	});
 
 	test('toast measurement, repeated layout, updates, dedup and center re-show do not duplicate exposures', async () => {
 		const ui = await createUI();
 		ui.toasts.layout(new Dimension(ui.dimensions.width, 1));
 		for (let index = 0; index < 3; index++) {
-			ui.notifications.notify({ severity: Severity.Error, message: `Notice ${index}`, id: `dedup${index}`, telemetry: NotificationTelemetryId.ExtensionInstall, sticky: true });
+			ui.notifications.notify({
+				severity: Severity.Error,
+				message: `Notice ${index}`,
+				id: `dedup${index}`,
+				telemetry: NotificationTelemetryId.ExtensionInstall,
+				sticky: true
+			});
 		}
 		await ui.render();
 		const measured = [...ui.telemetry.shown];
@@ -160,26 +205,35 @@ suite('Notification telemetry UI', () => {
 		ui.notifications.model.notifications[0].updateMessage('Updated content');
 		ui.toasts.layout(ui.dimensions);
 		await ui.render();
-		ui.notifications.notify({ severity: Severity.Error, message: 'Notice 2', id: 'dedup2', telemetry: NotificationTelemetryId.ExtensionInstall, sticky: true });
+		ui.notifications.notify({
+			severity: Severity.Error,
+			message: 'Notice 2',
+			id: 'dedup2',
+			telemetry: NotificationTelemetryId.ExtensionInstall,
+			sticky: true
+		});
 		await ui.render();
 		ui.center.show();
 		await ui.render();
 		ui.center.hide();
 		ui.center.show();
 		await ui.render();
-		assert.deepStrictEqual({
-			measured,
-			surfaces: ui.telemetry.shown.map(event => event.surface),
-			instances: new Set(ui.telemetry.shown.map(event => event.instanceId)).size,
-			initialCount: firstInstances.length,
-			interactions: ui.telemetry.interactions
-		}, {
-			measured: [],
-			surfaces: ['toast', 'toast', 'toast', 'center', 'center', 'center'],
-			instances: 3,
-			initialCount: 3,
-			interactions: []
-		});
+		assert.deepStrictEqual(
+			{
+				measured,
+				surfaces: ui.telemetry.shown.map(event => event.surface),
+				instances: new Set(ui.telemetry.shown.map(event => event.instanceId)).size,
+				initialCount: firstInstances.length,
+				interactions: ui.telemetry.interactions
+			},
+			{
+				measured: [],
+				surfaces: ['toast', 'toast', 'toast', 'center', 'center', 'center'],
+				instances: 3,
+				initialCount: 3,
+				interactions: []
+			}
+		);
 	});
 
 	test('center exposures count intersecting rows, not all model entries or overscan, and follow scrolling', async () => {
@@ -201,20 +255,33 @@ suite('Notification telemetry UI', () => {
 			list.scrollTop = top;
 			await ui.render();
 		}
-		assert.deepStrictEqual({
-			initialMatchesViewport: initialCount === visibleRows,
-			initialIsPartial: initialCount > 0 && initialCount < 25,
-			finalCount: ui.telemetry.shown.length,
-			uniqueCount: new Set(ui.telemetry.shown.map(event => event.instanceId)).size
-		}, { initialMatchesViewport: true, initialIsPartial: true, finalCount: 25, uniqueCount: 25 });
+		assert.deepStrictEqual(
+			{
+				initialMatchesViewport: initialCount === visibleRows,
+				initialIsPartial: initialCount > 0 && initialCount < 25,
+				finalCount: ui.telemetry.shown.length,
+				uniqueCount: new Set(ui.telemetry.shown.map(event => event.instanceId)).size
+			},
+			{ initialMatchesViewport: true, initialIsPartial: true, finalCount: 25, uniqueCount: 25 }
+		);
 	});
 
 	test('mouse and keyboard primary buttons each produce one invocation alongside unchanged legacy telemetry', async () => {
 		const ui = await createUI();
 		let invoked = 0;
-		ui.notifications.prompt(Severity.Info, 'Prompt', [{
-			label: 'Continue', telemetryId: NotificationActionTelemetryId.Continue, keepOpen: true, run: () => invoked++
-		}], { telemetry: NotificationTelemetryId.AuthenticationContinue, priority: NotificationPriority.SILENT });
+		ui.notifications.prompt(
+			Severity.Info,
+			'Prompt',
+			[
+				{
+					label: 'Continue',
+					telemetryId: NotificationActionTelemetryId.Continue,
+					keepOpen: true,
+					run: () => invoked++
+				}
+			],
+			{ telemetry: NotificationTelemetryId.AuthenticationContinue, priority: NotificationPriority.SILENT }
+		);
 		ui.center.show();
 		await ui.render();
 		const button = ui.container.querySelector<HTMLElement>('.notification-list-item-buttons-container .monaco-button');
@@ -223,21 +290,33 @@ suite('Notification telemetry UI', () => {
 		button.click();
 		button.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', keyCode: 13, bubbles: true }));
 		await Promise.resolve();
-		assert.deepStrictEqual({
-			invoked,
-			actions: ui.telemetry.interactions.map(event => [event.interaction, event.actionId, event.surface]),
-			legacy: ui.telemetry.events.filter(event => event.eventName === 'workbenchActionExecuted').map(event => event.data)
-		}, {
-			invoked: 2,
-			actions: [['primaryAction', 'continue', 'center'], ['primaryAction', 'continue', 'center']],
-			legacy: [{ id: 'workbench.dialog.choice.0', from: 'message' }, { id: 'workbench.dialog.choice.0', from: 'message' }]
-		});
+		assert.deepStrictEqual(
+			{
+				invoked,
+				actions: ui.telemetry.interactions.map(event => [event.interaction, event.actionId, event.surface]),
+				legacy: ui.telemetry.events.filter(event => event.eventName === 'workbenchActionExecuted').map(event => event.data)
+			},
+			{
+				invoked: 2,
+				actions: [
+					['primaryAction', 'continue', 'center'],
+					['primaryAction', 'continue', 'center']
+				],
+				legacy: [
+					{ id: 'workbench.dialog.choice.0', from: 'message' },
+					{ id: 'workbench.dialog.choice.0', from: 'message' }
+				]
+			}
+		);
 	});
 
 	test('secondary menu actions retain the notification context without logging the label or arbitrary action ID', async () => {
 		const ui = await createUI();
 		let invoked = 0;
-		const secondary = withNotificationActionTelemetry(toAction({ id: 'private command', label: 'Private label', run: () => invoked++ }), NotificationActionTelemetryId.Reload);
+		const secondary = withNotificationActionTelemetry(
+			toAction({ id: 'private command', label: 'Private label', run: () => invoked++ }),
+			NotificationActionTelemetryId.Reload
+		);
 		ui.notifications.notify({ severity: Severity.Info, message: 'Notice', actions: { secondary: [secondary] }, priority: NotificationPriority.SILENT });
 		const item = ui.notifications.model.notifications[0];
 		ui.center.show();
@@ -250,20 +329,28 @@ suite('Notification telemetry UI', () => {
 		assert.ok(menu.getActions?.().includes(secondary));
 		assert.strictEqual(menu.getActionsContext?.(), item);
 		await menu.actionRunner!.run(secondary, menu.getActionsContext?.());
-		assert.deepStrictEqual({
-			invoked,
-			events: ui.telemetry.interactions.map(event => [event.interaction, event.actionRole, event.actionId]),
-			containsPrivate: JSON.stringify(ui.telemetry.interactions).includes('private')
-		}, { invoked: 1, events: [['secondaryAction', 'secondary', 'reload']], containsPrivate: false });
+		assert.deepStrictEqual(
+			{
+				invoked,
+				events: ui.telemetry.interactions.map(event => [event.interaction, event.actionRole, event.actionId]),
+				containsPrivate: JSON.stringify(ui.telemetry.interactions).includes('private')
+			},
+			{ invoked: 1, events: [['secondaryAction', 'secondary', 'reload']], containsPrivate: false }
+		);
 	});
 
 	test('primary dropdown choices and the wrapped primary action each produce only one contextual invocation', async () => {
 		const ui = await createUI();
 		const invoked: string[] = [];
-		const choices: IPromptChoiceWithMenu[] = [{
-			label: 'Continue', isSecondary: false, telemetryId: NotificationActionTelemetryId.Continue, run: () => invoked.push('primary'),
-			menu: [{ label: 'Decline', telemetryId: NotificationActionTelemetryId.Decline, keepOpen: true, run: () => invoked.push('menu') }]
-		}];
+		const choices: IPromptChoiceWithMenu[] = [
+			{
+				label: 'Continue',
+				isSecondary: false,
+				telemetryId: NotificationActionTelemetryId.Continue,
+				run: () => invoked.push('primary'),
+				menu: [{ label: 'Decline', telemetryId: NotificationActionTelemetryId.Decline, keepOpen: true, run: () => invoked.push('menu') }]
+			}
+		];
 		ui.notifications.prompt(Severity.Info, 'Prompt', choices, { priority: NotificationPriority.SILENT });
 		const action = ui.notifications.model.notifications[0].actions!.primary![0];
 		assert.ok(action instanceof ChoiceAction);
@@ -277,29 +364,59 @@ suite('Notification telemetry UI', () => {
 		const actions = menu.getActions!();
 		await menu.actionRunner!.run(actions[1]);
 		await menu.actionRunner!.run(actions[0]);
-		assert.deepStrictEqual({
-			invoked,
-			interactions: ui.telemetry.interactions.map(event => [event.interaction, event.actionId, event.surface])
-		}, { invoked: ['menu', 'primary'], interactions: [['primaryAction', 'decline', 'center'], ['primaryAction', 'continue', 'center']] });
+		assert.deepStrictEqual(
+			{
+				invoked,
+				interactions: ui.telemetry.interactions.map(event => [event.interaction, event.actionId, event.surface])
+			},
+			{
+				invoked: ['menu', 'primary'],
+				interactions: [
+					['primaryAction', 'decline', 'center'],
+					['primaryAction', 'continue', 'center']
+				]
+			}
+		);
 	});
 
 	test('keyboard links and context-menu copy record bounded interactions, not content or URLs', async () => {
 		const ui = await createUI();
 		let opened = 0;
-		ui.instantiation.stub(IOpenerService, { open: async () => { opened++; return true; } });
-		ui.notifications.notify({ severity: Severity.Info, message: NotificationText.link('private link', 'https://private.example/path'), priority: NotificationPriority.SILENT });
+		ui.instantiation.stub(IOpenerService, {
+			open: async () => {
+				opened++;
+				return true;
+			}
+		});
+		ui.notifications.notify({
+			severity: Severity.Info,
+			message: NotificationText.link('private link', 'https://private.example/path'),
+			priority: NotificationPriority.SILENT
+		});
 		ui.center.show();
 		await ui.render();
 		logNotificationShown(ui.telemetry, ui.notifications.model.notifications[0], 'accessibleView');
-		ui.container.querySelector<HTMLElement>('.notification-list-item-message a')!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', keyCode: 13, bubbles: true }));
+		ui.container
+			.querySelector<HTMLElement>('.notification-list-item-message a')!
+			.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', keyCode: 13, bubbles: true }));
 		ui.container.querySelector<HTMLElement>('.notification-list-item')!.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, button: 2 }));
 		const menu = ui.menus.at(-1)!;
 		await menu.actionRunner!.run(menu.getActions!()[0], menu.getActionsContext?.());
-		assert.deepStrictEqual({
-			opened,
-			interactions: ui.telemetry.interactions.map(event => [event.interaction, event.actionId, event.surface]),
-			privatePayload: JSON.stringify([...ui.telemetry.shown, ...ui.telemetry.interactions]).includes('private')
-		}, { opened: 1, interactions: [['link', 'unknown', 'center'], ['copy', 'copy', 'center']], privatePayload: false });
+		assert.deepStrictEqual(
+			{
+				opened,
+				interactions: ui.telemetry.interactions.map(event => [event.interaction, event.actionId, event.surface]),
+				privatePayload: JSON.stringify([...ui.telemetry.shown, ...ui.telemetry.interactions]).includes('private')
+			},
+			{
+				opened: 1,
+				interactions: [
+					['link', 'unknown', 'center'],
+					['copy', 'copy', 'center']
+				],
+				privatePayload: false
+			}
+		);
 	});
 
 	test('keyboard, double-click and toolbar command paths distinguish user expansion and dismissal', async () => {
@@ -317,10 +434,22 @@ suite('Notification telemetry UI', () => {
 		const runner = store.add(ui.instantiation.createInstance(NotificationActionRunner, 'center'));
 		const clear = store.add(ui.instantiation.createInstance(ClearNotificationAction, ClearNotificationAction.ID, ClearNotificationAction.LABEL));
 		await runner.run(clear, item);
-		assert.deepStrictEqual({
-			interactions: ui.telemetry.interactions.map(event => [event.interaction, event.surface]),
-			remaining: ui.notifications.model.notifications.length
-		}, { interactions: [['expand', 'center'], ['collapse', 'center'], ['expand', 'center'], ['collapse', 'center'], ['dismiss', 'center']], remaining: 0 });
+		assert.deepStrictEqual(
+			{
+				interactions: ui.telemetry.interactions.map(event => [event.interaction, event.surface]),
+				remaining: ui.notifications.model.notifications.length
+			},
+			{
+				interactions: [
+					['expand', 'center'],
+					['collapse', 'center'],
+					['expand', 'center'],
+					['collapse', 'center'],
+					['dismiss', 'center']
+				],
+				remaining: 0
+			}
+		);
 	});
 
 	test('keyboard acceptance and middle-click clear are attributed, but automatic removal and clear of active progress are not', async () => {
@@ -338,11 +467,14 @@ suite('Notification telemetry UI', () => {
 		ui.container.querySelector<HTMLElement>('.notification-list-item')!.dispatchEvent(new MouseEvent('auxclick', { bubbles: true, button: 1 }));
 		ui.notifications.notify({ severity: Severity.Info, message: 'Running', progress: { infinite: true }, priority: NotificationPriority.SILENT });
 		await ui.execute(CLEAR_NOTIFICATION, ui.notifications.model.notifications[0]);
-		assert.deepStrictEqual({
-			invoked,
-			interactions: ui.telemetry.interactions.map(event => event.interaction),
-			remaining: ui.notifications.model.notifications.length
-		}, { invoked: 1, interactions: ['primaryAction', 'dismiss'], remaining: 1 });
+		assert.deepStrictEqual(
+			{
+				invoked,
+				interactions: ui.telemetry.interactions.map(event => event.interaction),
+				remaining: ui.notifications.model.notifications.length
+			},
+			{ invoked: 1, interactions: ['primaryAction', 'dismiss'], remaining: 1 }
+		);
 	});
 
 	test('clear-all records one clear per removable item, including unseen items, and never cancels progress', async () => {
@@ -352,33 +484,54 @@ suite('Notification telemetry UI', () => {
 		await ui.render();
 		ui.center.hide();
 		ui.notifications.notify({ severity: Severity.Info, message: 'Unseen', priority: NotificationPriority.SILENT });
-		const completed = ui.notifications.notify({ severity: Severity.Info, message: 'Completed', progress: { infinite: true }, priority: NotificationPriority.SILENT });
+		const completed = ui.notifications.notify({
+			severity: Severity.Info,
+			message: 'Completed',
+			progress: { infinite: true },
+			priority: NotificationPriority.SILENT
+		});
 		completed.progress.done();
 		ui.notifications.notify({ severity: Severity.Info, message: 'Active', progress: { infinite: true }, priority: NotificationPriority.SILENT });
 		await ui.execute(CLEAR_ALL_NOTIFICATIONS);
-		assert.deepStrictEqual({
-			interactions: ui.telemetry.interactions.map(event => [event.interaction, event.surface]),
-			unseenCount: ui.telemetry.interactions.filter(event => event.timeSinceShownMs === -1).length,
-			remaining: ui.notifications.model.notifications.length
-		}, {
-			interactions: [['clearAll', 'unknown'], ['clearAll', 'unknown'], ['clearAll', 'center']],
-			unseenCount: 2,
-			remaining: 1
-		});
+		assert.deepStrictEqual(
+			{
+				interactions: ui.telemetry.interactions.map(event => [event.interaction, event.surface]),
+				unseenCount: ui.telemetry.interactions.filter(event => event.timeSinceShownMs === -1).length,
+				remaining: ui.notifications.model.notifications.length
+			},
+			{
+				interactions: [
+					['clearAll', 'unknown'],
+					['clearAll', 'unknown'],
+					['clearAll', 'center']
+				],
+				unseenCount: 2,
+				remaining: 1
+			}
+		);
 	});
 
 	test('actions report invocation even when they throw and do not collect the error', async () => {
 		const ui = await createUI();
-		const action = toAction({ id: 'private command', label: 'Private button', run: () => { throw new Error('private failure'); } });
+		const action = toAction({
+			id: 'private command',
+			label: 'Private button',
+			run: () => {
+				throw new Error('private failure');
+			}
+		});
 		ui.notifications.notify({ severity: Severity.Info, message: 'Notice', actions: { primary: [action] }, priority: NotificationPriority.SILENT });
 		const item = ui.notifications.model.notifications[0];
 		const runner = store.add(ui.instantiation.createInstance(NotificationActionRunner, undefined));
 		await runner.run(action, item);
-		assert.deepStrictEqual({
-			count: ui.telemetry.interactions.length,
-			actionId: ui.telemetry.interactions[0].actionId,
-			hasErrorNotification: ui.notifications.model.notifications[0].severity === Severity.Error,
-			containsPrivate: JSON.stringify(ui.telemetry.interactions).includes('private')
-		}, { count: 1, actionId: 'unknown', hasErrorNotification: true, containsPrivate: false });
+		assert.deepStrictEqual(
+			{
+				count: ui.telemetry.interactions.length,
+				actionId: ui.telemetry.interactions[0].actionId,
+				hasErrorNotification: ui.notifications.model.notifications[0].severity === Severity.Error,
+				containsPrivate: JSON.stringify(ui.telemetry.interactions).includes('private')
+			},
+			{ count: 1, actionId: 'unknown', hasErrorNotification: true, containsPrivate: false }
+		);
 	});
 });

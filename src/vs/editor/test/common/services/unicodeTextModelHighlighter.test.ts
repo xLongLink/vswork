@@ -25,28 +25,26 @@ suite('UnicodeTextModelHighlighter', () => {
 
 	test('computeUnicodeHighlights (#168068)', () => {
 		assert.deepStrictEqual(
-			t(`
+			t(
+				`
 	For å gi et eksempel
-`, {
-				allowedCodePoints: [],
-				allowedLocales: [],
-				ambiguousCharacters: true,
-				invisibleCharacters: true,
-				includeComments: false,
-				includeStrings: false,
-				nonBasicASCII: false
-			}),
+`,
+				{
+					allowedCodePoints: [],
+					allowedLocales: [],
+					ambiguousCharacters: true,
+					invisibleCharacters: true,
+					includeComments: false,
+					includeStrings: false,
+					nonBasicASCII: false
+				}
+			),
 			{
 				ambiguousCharacterCount: 0,
 				hasMore: false,
 				invisibleCharacterCount: 4,
 				nonBasicAsciiCharacterCount: 0,
-				ranges: [
-					'[2,5 -> 2,6]',
-					'[2,7 -> 2,8]',
-					'[2,10 -> 2,11]',
-					'[2,13 -> 2,14]'
-				]
+				ranges: ['[2,5 -> 2,6]', '[2,7 -> 2,8]', '[2,10 -> 2,11]', '[2,13 -> 2,14]']
 			}
 		);
 	});
@@ -54,7 +52,7 @@ suite('UnicodeTextModelHighlighter', () => {
 	test('matches whole code points when highlighting non-basic ASCII (#269591)', () => {
 		assert.deepStrictEqual(
 			t(['𝑈', '𝑈a', '𝑈𝜃', '‘°', '𝑈😀😀', '\uD835a\uDC48'].join('\n'), {
-				allowedCodePoints: [0x1D448, 0x1D703, 0x2018, 0x00B0],
+				allowedCodePoints: [0x1d448, 0x1d703, 0x2018, 0x00b0],
 				allowedLocales: [],
 				ambiguousCharacters: true,
 				invisibleCharacters: true,
@@ -75,7 +73,7 @@ suite('UnicodeTextModelHighlighter', () => {
 	test('matches supplementary ambiguous characters once in the candidate scan', () => {
 		assert.deepStrictEqual(
 			t('a𝑈𝐀b', {
-				allowedCodePoints: [0x1D448],
+				allowedCodePoints: [0x1d448],
 				allowedLocales: [],
 				ambiguousCharacters: true,
 				invisibleCharacters: false,

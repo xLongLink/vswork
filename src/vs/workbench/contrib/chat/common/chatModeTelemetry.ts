@@ -8,17 +8,31 @@ import { IChatMode, getModeNameForTelemetry } from './chatModes.js';
 import { isInClaudeAgentsFolder } from './promptSyntax/config/promptFileLocations.js';
 
 type ChatModeChangeClassification = {
-	provider: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Identifies the agent implementation handling the associated chat session, such as copilotcli, claude, or codex.' };
+	provider: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Identifies the agent implementation handling the associated chat session, such as copilotcli, claude, or codex.';
+	};
 	owner: 'digitarald';
 	comment: 'Reporting when agent is switched between different modes';
 	fromMode: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The previous agent name' };
 	mode: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The new agent name' };
-	requestCount: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Number of requests in the current chat session'; isMeasurement: true };
+	requestCount: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Number of requests in the current chat session';
+		isMeasurement: true;
+	};
 	storage: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Source of the target mode (builtin, local, user, extension)' };
 	extensionId?: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Extension ID if the target mode is from an extension' };
 	toolsCount: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Number of custom tools in the target mode'; isMeasurement: true };
 	handoffsCount: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Number of handoffs in the target mode'; isMeasurement: true };
-	isClaudeAgent?: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Whether the target mode is a Claude agent file from .claude/agents/' };
+	isClaudeAgent?: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Whether the target mode is a Claude agent file from .claude/agents/';
+	};
 };
 
 type ChatModeChangeEvent = {
@@ -33,7 +47,13 @@ type ChatModeChangeEvent = {
 	isClaudeAgent?: boolean;
 };
 
-export function reportChatModeChange(telemetryService: ITelemetryService, currentMode: IChatMode, targetMode: IChatMode, requestCount: number, provider: string | undefined): void {
+export function reportChatModeChange(
+	telemetryService: ITelemetryService,
+	currentMode: IChatMode,
+	targetMode: IChatMode,
+	requestCount: number,
+	provider: string | undefined
+): void {
 	if (currentMode.id === targetMode.id) {
 		return;
 	}
@@ -51,6 +71,6 @@ export function reportChatModeChange(telemetryService: ITelemetryService, curren
 		extensionId,
 		toolsCount: targetMode.customTools?.get()?.length ?? 0,
 		handoffsCount: targetMode.handOffs?.get()?.length ?? 0,
-		isClaudeAgent: modeUri ? isInClaudeAgentsFolder(modeUri) : undefined,
+		isClaudeAgent: modeUri ? isInClaudeAgentsFolder(modeUri) : undefined
 	});
 }

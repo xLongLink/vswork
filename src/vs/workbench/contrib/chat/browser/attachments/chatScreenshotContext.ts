@@ -15,6 +15,6 @@ export function convertBufferToScreenshotVariable(buffer: VSBuffer, mimeType?: s
 		name: localize('screenshot', 'Screenshot'),
 		value: buffer.buffer,
 		kind: 'image',
-		...(mimeType ? { mimeType } : {}),
+		...(mimeType ? { mimeType } : {})
 	};
 }

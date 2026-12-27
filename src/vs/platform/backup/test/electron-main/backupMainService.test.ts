@@ -29,7 +29,6 @@ import { LogService } from '../../../log/common/logService.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
 
 flakySuite('BackupMainService', () => {
-
 	function assertEqualFolderInfos(actual: IFolderBackupInfo[], expected: IFolderBackupInfo[]) {
 		const withUriAsString = (f: IFolderBackupInfo) => ({ folderUri: f.folderUri.toString(), remoteAuthority: f.remoteAuthority });
 		assert.deepStrictEqual(actual.map(withUriAsString), expected.map(withUriAsString));
@@ -136,7 +135,7 @@ flakySuite('BackupMainService', () => {
 		configService = new TestConfigurationService();
 		stateMainService = new InMemoryTestStateMainService();
 
-		service = new class TestBackupMainService extends BackupMainService {
+		service = new (class TestBackupMainService extends BackupMainService {
 			constructor() {
 				super(environmentService, configService, new LogService(new ConsoleMainLogger()), stateMainService);
 
@@ -159,7 +158,7 @@ flakySuite('BackupMainService', () => {
 			testGetFolderBackups(): IFolderBackupInfo[] {
 				return super.getFolderBackups();
 			}
-		};
+		})();
 
 		return service.initialize();
 	});
@@ -169,7 +168,6 @@ flakySuite('BackupMainService', () => {
 	});
 
 	test('service validates backup workspaces on startup and cleans up (folder workspaces)', async function () {
-
 		// 1) backup workspace path does not exist
 		service.registerFolderBackup(toFolderBackupInfo(fooFile));
 		service.registerFolderBackup(toFolderBackupInfo(barFile));
@@ -221,14 +219,16 @@ flakySuite('BackupMainService', () => {
 		service.registerFolderBackup(toFolderBackupInfo(fooFile));
 		await service.initialize();
 
-		assert.deepStrictEqual({
-			folders: service.testGetFolderBackups(),
-			emptyWindows: service.getEmptyWindowBackups(),
-		}, { folders: [], emptyWindows: [] });
+		assert.deepStrictEqual(
+			{
+				folders: service.testGetFolderBackups(),
+				emptyWindows: service.getEmptyWindowBackups()
+			},
+			{ folders: [], emptyWindows: [] }
+		);
 	});
 
 	test('service validates backup workspaces on startup and cleans up (root workspaces)', async function () {
-
 		// 1) backup workspace path does not exist
 		service.registerWorkspaceBackup(toWorkspaceBackupInfo(fooFile.fsPath));
 		service.registerWorkspaceBackup(toWorkspaceBackupInfo(barFile.fsPath));
@@ -311,7 +311,7 @@ flakySuite('BackupMainService', () => {
 	});
 
 	suite('loadSync', () => {
-		test('getFolderBackupPaths() should return [] when workspaces.json doesn\'t exist', () => {
+		test(`getFolderBackupPaths() should return [] when workspaces.json doesn't exist`, () => {
 			assertEqualFolderInfos(service.testGetFolderBackups(), []);
 		});
 
@@ -351,7 +351,7 @@ flakySuite('BackupMainService', () => {
 			assertEqualFolderInfos(service.testGetFolderBackups(), []);
 		});
 
-		test('getWorkspaceBackups() should return [] when workspaces.json doesn\'t exist', () => {
+		test(`getWorkspaceBackups() should return [] when workspaces.json doesn't exist`, () => {
 			assert.deepStrictEqual(service.testGetWorkspaceBackups(), []);
 		});
 
@@ -407,13 +407,16 @@ flakySuite('BackupMainService', () => {
 			const upperFooPath = fooFile.fsPath.toUpperCase();
 			service.registerWorkspaceBackup(toWorkspaceBackupInfo(upperFooPath));
 			assert.strictEqual(service.testGetWorkspaceBackups().length, 1);
-			assert.deepStrictEqual(service.testGetWorkspaceBackups().map(r => r.workspace.configPath.toString()), [URI.file(upperFooPath).toString()]);
+			assert.deepStrictEqual(
+				service.testGetWorkspaceBackups().map(r => r.workspace.configPath.toString()),
+				[URI.file(upperFooPath).toString()]
+			);
 			configService.setUserConfiguration('files.hotExit', HotExitConfiguration.ON_EXIT_AND_WINDOW_CLOSE);
 			await service.initialize();
 			assert.deepStrictEqual(service.testGetWorkspaceBackups(), []);
 		});
 
-		test('getEmptyWorkspaceBackupPaths() should return [] when workspaces.json doesn\'t exist', () => {
+		test(`getEmptyWorkspaceBackupPaths() should return [] when workspaces.json doesn't exist`, () => {
 			assert.deepStrictEqual(service.getEmptyWindowBackups(), []);
 		});
 
@@ -447,7 +450,6 @@ flakySuite('BackupMainService', () => {
 
 	suite('dedupeFolderWorkspaces', () => {
 		test('should ignore duplicates (folder workspace)', async () => {
-
 			await ensureFolderExists(existingTestFolder1);
 
 			const workspacesJson: ISerializedBackupWorkspaces = {
@@ -463,7 +465,6 @@ flakySuite('BackupMainService', () => {
 		});
 
 		test('should ignore duplicates on Windows and Mac (folder workspace)', async () => {
-
 			await ensureFolderExists(existingTestFolder1);
 
 			const workspacesJson: ISerializedBackupWorkspaces = {
@@ -497,9 +498,16 @@ flakySuite('BackupMainService', () => {
 			const json = readWorkspacesMetadata();
 			assert.strictEqual(json.workspaces.length, platform.isLinux ? 3 : 1);
 			if (platform.isLinux) {
-				assert.deepStrictEqual(json.workspaces.map(r => r.configURIPath), [URI.file(workspacePath).toString(), URI.file(workspacePath1).toString(), URI.file(workspacePath2).toString()]);
+				assert.deepStrictEqual(
+					json.workspaces.map(r => r.configURIPath),
+					[URI.file(workspacePath).toString(), URI.file(workspacePath1).toString(), URI.file(workspacePath2).toString()]
+				);
 			} else {
-				assert.deepStrictEqual(json.workspaces.map(r => r.configURIPath), [URI.file(workspacePath).toString()], 'should return the first duplicated entry');
+				assert.deepStrictEqual(
+					json.workspaces.map(r => r.configURIPath),
+					[URI.file(workspacePath).toString()],
+					'should return the first duplicated entry'
+				);
 			}
 		});
 	});
@@ -520,12 +528,18 @@ flakySuite('BackupMainService', () => {
 			const ws2 = toWorkspaceBackupInfo(barFile.fsPath);
 			service.registerWorkspaceBackup(ws2);
 
-			assert.deepStrictEqual(service.testGetWorkspaceBackups().map(b => b.workspace.configPath.toString()), [fooFile.toString(), barFile.toString()]);
+			assert.deepStrictEqual(
+				service.testGetWorkspaceBackups().map(b => b.workspace.configPath.toString()),
+				[fooFile.toString(), barFile.toString()]
+			);
 			assert.strictEqual(ws1.workspace.id, service.testGetWorkspaceBackups()[0].workspace.id);
 			assert.strictEqual(ws2.workspace.id, service.testGetWorkspaceBackups()[1].workspace.id);
 
 			const json = readWorkspacesMetadata();
-			assert.deepStrictEqual(json.workspaces.map(b => b.configURIPath), [fooFile.toString(), barFile.toString()]);
+			assert.deepStrictEqual(
+				json.workspaces.map(b => b.configURIPath),
+				[fooFile.toString(), barFile.toString()]
+			);
 			assert.strictEqual(ws1.workspace.id, json.workspaces[0].id);
 			assert.strictEqual(ws2.workspace.id, json.workspaces[1].id);
 		});
@@ -542,10 +556,16 @@ flakySuite('BackupMainService', () => {
 	test('should always store the workspace path in workspaces.json using the case given, regardless of whether the file system is case-sensitive (root workspace)', async () => {
 		const upperFooPath = fooFile.fsPath.toUpperCase();
 		service.registerWorkspaceBackup(toWorkspaceBackupInfo(upperFooPath));
-		assert.deepStrictEqual(service.testGetWorkspaceBackups().map(b => b.workspace.configPath.toString()), [URI.file(upperFooPath).toString()]);
+		assert.deepStrictEqual(
+			service.testGetWorkspaceBackups().map(b => b.workspace.configPath.toString()),
+			[URI.file(upperFooPath).toString()]
+		);
 
 		const json = readWorkspacesMetadata();
-		assert.deepStrictEqual(json.workspaces.map(b => b.configURIPath), [URI.file(upperFooPath).toString()]);
+		assert.deepStrictEqual(
+			json.workspaces.map(b => b.configURIPath),
+			[URI.file(upperFooPath).toString()]
+		);
 	});
 
 	suite('getWorkspaceHash', () => {
@@ -595,7 +615,7 @@ flakySuite('BackupMainService', () => {
 			const backupWorkspaceInfo = toWorkspaceBackupInfo(fooFile.fsPath);
 			const workspaceBackupPath = service.registerWorkspaceBackup(backupWorkspaceInfo);
 
-			assert.strictEqual(((await service.getDirtyWorkspaces()).length), 0);
+			assert.strictEqual((await service.getDirtyWorkspaces()).length, 0);
 
 			try {
 				await fs.promises.mkdir(path.join(folderBackupPath, Schemas.file), { recursive: true });
@@ -604,7 +624,7 @@ flakySuite('BackupMainService', () => {
 				// ignore - folder might exist already
 			}
 
-			assert.strictEqual(((await service.getDirtyWorkspaces()).length), 0);
+			assert.strictEqual((await service.getDirtyWorkspaces()).length, 0);
 
 			fs.writeFileSync(path.join(folderBackupPath, Schemas.file, '594a4a9d82a277a899d4713a5b08f504'), '');
 			fs.writeFileSync(path.join(workspaceBackupPath, Schemas.untitled, '594a4a9d82a277a899d4713a5b08f504'), '');

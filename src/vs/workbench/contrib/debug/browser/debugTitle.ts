@@ -10,16 +10,11 @@ import { IHostService } from '../../../services/host/browser/host.js';
 import { ITitleService } from '../../../services/title/browser/titleService.js';
 
 export class DebugTitleContribution implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.debugTitle';
 
 	private toDispose: IDisposable[] = [];
 
-	constructor(
-		@IDebugService debugService: IDebugService,
-		@IHostService hostService: IHostService,
-		@ITitleService titleService: ITitleService
-	) {
+	constructor(@IDebugService debugService: IDebugService, @IHostService hostService: IHostService, @ITitleService titleService: ITitleService) {
 		const updateTitle = () => {
 			if (debugService.state === State.Stopped && !hostService.hasFocus) {
 				titleService.updateProperties({ prefix: '🔴' });

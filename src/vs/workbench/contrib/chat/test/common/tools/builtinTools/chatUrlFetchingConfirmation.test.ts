@@ -24,7 +24,7 @@ suite('ChatUrlFetchingConfirmationContribution', () => {
 		const configurationService = new TestConfigurationService({
 			[setting]: {
 				'first.example': { approveRequest: true, approveResponse: false },
-				'second.example': true,
+				'second.example': true
 			}
 		});
 		store.add(configurationService.onDidChangeConfigurationEmitter);
@@ -45,15 +45,18 @@ suite('ChatUrlFetchingConfirmationContribution', () => {
 		const afterDelete = configurationService.getValue(setting);
 		await first.onDidTriggerItemButton!(first.buttons![0]);
 
-		assert.deepStrictEqual({ unchecked, restored, afterDelete, approvals: configurationService.getValue(setting) }, {
-			unchecked: { 'second.example': { approveRequest: false, approveResponse: true } },
-			restored: {
-				'new.example': { approveResponse: true },
-				'first.example': { approveRequest: true, approveResponse: false },
-			},
-			afterDelete: restored,
-			approvals: { 'new.example': { approveResponse: true } },
-		});
+		assert.deepStrictEqual(
+			{ unchecked, restored, afterDelete, approvals: configurationService.getValue(setting) },
+			{
+				unchecked: { 'second.example': { approveRequest: false, approveResponse: true } },
+				restored: {
+					'new.example': { approveResponse: true },
+					'first.example': { approveRequest: true, approveResponse: false }
+				},
+				afterDelete: restored,
+				approvals: { 'new.example': { approveResponse: true } }
+			}
+		);
 	});
 
 	test('overrides default URL patterns instead of copying or deleting them', async () => {
@@ -64,7 +67,9 @@ suite('ChatUrlFetchingConfirmationContribution', () => {
 		store.add(configurationService.onDidChangeConfigurationEmitter);
 		sinon.stub(configurationService, 'getValue').callsFake(() => ({ ...defaultValue, ...userValue }));
 		sinon.stub(configurationService, 'inspect').callsFake(() => ({ value: { ...defaultValue, ...userValue }, defaultValue, userValue }));
-		sinon.stub(configurationService, 'updateValue').callsFake(async (_key, value) => { userValue = value as Record<string, unknown>; });
+		sinon.stub(configurationService, 'updateValue').callsFake(async (_key, value) => {
+			userValue = value as Record<string, unknown>;
+		});
 		const instantiationService = store.add(new TestInstantiationService());
 		instantiationService.stub(IConfigurationService, configurationService);
 		instantiationService.stub(IQuickInputService, {});
@@ -79,24 +84,26 @@ suite('ChatUrlFetchingConfirmationContribution', () => {
 		await defaultItem().onDidTriggerItemButton!(defaultItem().buttons![0]);
 		states.push([defaultItem().checked, userValue]);
 
-		assert.deepStrictEqual({ setting, states }, {
-			setting,
-			states: [
-				[true, { 'user.example': true }],
-				[false, { 'user.example': true, 'default.example': { approveRequest: false, approveResponse: true } }],
-				[true, { 'user.example': true }],
-				[false, { 'user.example': true, 'default.example': false }],
-			],
-		});
+		assert.deepStrictEqual(
+			{ setting, states },
+			{
+				setting,
+				states: [
+					[true, { 'user.example': true }],
+					[false, { 'user.example': true, 'default.example': { approveRequest: false, approveResponse: true } }],
+					[true, { 'user.example': true }],
+					[false, { 'user.example': true, 'default.example': false }]
+				]
+			}
+		);
 	});
 
 	for (const target of [ConfigurationTarget.WORKSPACE, ConfigurationTarget.WORKSPACE_FOLDER]) {
 		test(`edits URL patterns at configuration target ${target} using its latest value`, async () => {
 			const userValue = { 'user.example': true };
 			let workspaceValue: Record<string, boolean | IUrlApprovalSettings> = { 'scoped.example': true };
-			let workspaceFolderValue: Record<string, boolean | IUrlApprovalSettings> | undefined = target === ConfigurationTarget.WORKSPACE_FOLDER
-				? { 'scoped.example': { approveRequest: true, approveResponse: false } }
-				: undefined;
+			let workspaceFolderValue: Record<string, boolean | IUrlApprovalSettings> | undefined =
+				target === ConfigurationTarget.WORKSPACE_FOLDER ? { 'scoped.example': { approveRequest: true, approveResponse: false } } : undefined;
 			const writes: { target: ConfigurationTarget | undefined; approvals: Record<string, boolean | IUrlApprovalSettings> }[] = [];
 			const configurationService = new TestConfigurationService();
 			store.add(configurationService.onDidChangeConfigurationEmitter);
@@ -126,18 +133,23 @@ suite('ChatUrlFetchingConfirmationContribution', () => {
 			const unchecked = contribution.getManageActions().find(item => item.label === 'scoped.example')!.checked;
 			await item.onDidTriggerItemButton!(item.buttons![0]);
 
-			assert.deepStrictEqual({ unchecked, writes, userValue }, {
-				unchecked: false,
-				writes: [
-					{
-						target, approvals: target === ConfigurationTarget.WORKSPACE
-							? { 'scoped.example': { approveRequest: false, approveResponse: true }, 'new.example': true }
-							: { 'scoped.example': false, 'new.example': true }
-					},
-					{ target, approvals: { 'new.example': true } },
-				],
-				userValue: { 'user.example': true },
-			});
+			assert.deepStrictEqual(
+				{ unchecked, writes, userValue },
+				{
+					unchecked: false,
+					writes: [
+						{
+							target,
+							approvals:
+								target === ConfigurationTarget.WORKSPACE
+									? { 'scoped.example': { approveRequest: false, approveResponse: true }, 'new.example': true }
+									: { 'scoped.example': false, 'new.example': true }
+						},
+						{ target, approvals: { 'new.example': true } }
+					],
+					userValue: { 'user.example': true }
+				}
+			);
 		});
 	}
 
@@ -165,7 +177,13 @@ suite('ChatUrlFetchingConfirmationContribution', () => {
 
 		assert.deepStrictEqual(writes, [
 			{ value: { 'default.example': { approveRequest: true, approveResponse: true } }, target: ConfigurationTarget.USER },
-			{ value: { 'default.example': { approveRequest: true, approveResponse: true }, 'response.example': { approveRequest: true, approveResponse: true } }, target: ConfigurationTarget.USER },
+			{
+				value: {
+					'default.example': { approveRequest: true, approveResponse: true },
+					'response.example': { approveRequest: true, approveResponse: true }
+				},
+				target: ConfigurationTarget.USER
+			}
 		]);
 	});
 
@@ -176,7 +194,7 @@ suite('ChatUrlFetchingConfirmationContribution', () => {
 				'existing.example': { approveRequest: false, approveResponse: true },
 				'boolean.example': true,
 				'blocked.example': false,
-				'unrelated.example': { approveRequest: true, approveResponse: false },
+				'unrelated.example': { approveRequest: true, approveResponse: false }
 			}
 		});
 		store.add(configurationService.onDidChangeConfigurationEmitter);
@@ -199,24 +217,30 @@ suite('ChatUrlFetchingConfirmationContribution', () => {
 			await addItem.onDidOpen!();
 		}
 
-		assert.deepStrictEqual({
-			actions: items.slice(-2).map(item => [item.label, item.pickable]),
-			approvals: configurationService.inspect(setting).userValue,
-			writeCount: update.callCount,
-			userSettingsOnly: update.args.every(arguments_ => arguments_.at(-1) === ConfigurationTarget.USER),
-			validation: await Promise.all(['', '   ', 'example.com'].map(value => inputOptions?.validateInput?.(value))),
-		}, {
-			actions: [['Add URL Pattern...', false], ['More Options...', false]],
-			approvals: {
-				'existing.example': { approveRequest: true, approveResponse: true },
-				'boolean.example': { approveRequest: true, approveResponse: true },
-				'blocked.example': { approveRequest: true, approveResponse: false },
-				'unrelated.example': { approveRequest: true, approveResponse: false },
-				'example.com': { approveRequest: true, approveResponse: false },
+		assert.deepStrictEqual(
+			{
+				actions: items.slice(-2).map(item => [item.label, item.pickable]),
+				approvals: configurationService.inspect(setting).userValue,
+				writeCount: update.callCount,
+				userSettingsOnly: update.args.every(arguments_ => arguments_.at(-1) === ConfigurationTarget.USER),
+				validation: await Promise.all(['', '   ', 'example.com'].map(value => inputOptions?.validateInput?.(value)))
 			},
-			writeCount: 4,
-			userSettingsOnly: true,
-			validation: ['Enter a domain or URL pattern.', 'Enter a domain or URL pattern.', undefined],
-		});
+			{
+				actions: [
+					['Add URL Pattern...', false],
+					['More Options...', false]
+				],
+				approvals: {
+					'existing.example': { approveRequest: true, approveResponse: true },
+					'boolean.example': { approveRequest: true, approveResponse: true },
+					'blocked.example': { approveRequest: true, approveResponse: false },
+					'unrelated.example': { approveRequest: true, approveResponse: false },
+					'example.com': { approveRequest: true, approveResponse: false }
+				},
+				writeCount: 4,
+				userSettingsOnly: true,
+				validation: ['Enter a domain or URL pattern.', 'Enter a domain or URL pattern.', undefined]
+			}
+		);
 	});
 });

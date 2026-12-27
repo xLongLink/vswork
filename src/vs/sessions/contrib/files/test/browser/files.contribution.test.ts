@@ -28,7 +28,12 @@ import { IEditorGroup, IEditorGroupsService } from '../../../../../workbench/ser
 import { IEditorService } from '../../../../../workbench/services/editor/common/editorService.js';
 import { TestFileEditorInput } from '../../../../../workbench/test/browser/workbenchTestServices.js';
 import { Menus } from '../../../../../workbench/contrib/sessions/browser/menus.js';
-import { DesktopLayoutContext, IsPhoneLayoutContext, IsQuickChatSessionContext, SessionHasWorkspaceContext } from '../../../../../workbench/contrib/sessions/common/contextkeys.js';
+import {
+	DesktopLayoutContext,
+	IsPhoneLayoutContext,
+	IsQuickChatSessionContext,
+	SessionHasWorkspaceContext
+} from '../../../../../workbench/contrib/sessions/common/contextkeys.js';
 import { EmptyFileEditorInput } from '../../../../../workbench/contrib/sessions/browser/emptyFileEditorInput.js';
 import { DownloadRemoteFileAction, RegisterFilesViewContribution } from '../../browser/files.contribution.js';
 import { SESSIONS_FILES_EMPTY_VIEW_ID } from '../../browser/filesView.js';
@@ -55,7 +60,7 @@ suite('Sessions Files view availability', () => {
 			{ desktop: true, quickChat: false, hasWorkspace: true, folders: 1, phone: false },
 			{ desktop: true, quickChat: false, hasWorkspace: true, folders: 0, phone: false },
 			{ desktop: false, quickChat: true, hasWorkspace: false, folders: 0, phone: false },
-			{ desktop: true, quickChat: true, hasWorkspace: false, folders: 0, phone: true },
+			{ desktop: true, quickChat: true, hasWorkspace: false, folders: 0, phone: true }
 		];
 		const visibleViews = cases.map(testCase => {
 			desktop.set(testCase.desktop);
@@ -63,9 +68,15 @@ suite('Sessions Files view availability', () => {
 			hasWorkspace.set(testCase.hasWorkspace);
 			folders.set(testCase.folders);
 			phone.set(testCase.phone);
-			return views.filter(view => !view.when || view.when.evaluate({
-				getValue: key => context.getContextKeyValue(key),
-			})).map(view => view.id);
+			return views
+				.filter(
+					view =>
+						!view.when ||
+						view.when.evaluate({
+							getValue: key => context.getContextKeyValue(key)
+						})
+				)
+				.map(view => view.id);
 		});
 
 		assert.deepStrictEqual(visibleViews, [
@@ -74,7 +85,7 @@ suite('Sessions Files view availability', () => {
 			[SESSIONS_FILES_VIEW_ID],
 			[SESSIONS_FILES_EMPTY_VIEW_ID],
 			[],
-			[],
+			[]
 		]);
 	});
 });
@@ -92,11 +103,13 @@ suite('Sessions Download Remote File action', () => {
 		const menuItems = [
 			{ id: Menus.SessionsEditorHeaderPrimary, name: 'header' },
 			{ id: Menus.SessionsEditorTitle, name: 'sessionsEditorTitle' },
-			{ id: MenuId.EditorTitle, name: 'editorTitle' },
-		].flatMap(menu => MenuRegistry.getMenuItems(menu.id)
-			.filter(isIMenuItem)
-			.filter(item => item.command.id === DownloadRemoteFileAction.ID)
-			.map(item => ({ item, menu: menu.name })));
+			{ id: MenuId.EditorTitle, name: 'editorTitle' }
+		].flatMap(menu =>
+			MenuRegistry.getMenuItems(menu.id)
+				.filter(isIMenuItem)
+				.filter(item => item.command.id === DownloadRemoteFileAction.ID)
+				.map(item => ({ item, menu: menu.name }))
+		);
 		const cases = [
 			{ activeEditor: TEXT_FILE_EDITOR_ID, scheme: AGENT_HOST_SCHEME, sessions: true, fileSystem: true, desktop: true },
 			{ activeEditor: TEXT_FILE_EDITOR_ID, scheme: Schemas.vscodeRemote, sessions: true, fileSystem: true, desktop: true },
@@ -105,27 +118,34 @@ suite('Sessions Download Remote File action', () => {
 			{ activeEditor: TEXT_FILE_EDITOR_ID, scheme: Schemas.file, sessions: true, fileSystem: true, desktop: true },
 			{ activeEditor: TEXT_FILE_EDITOR_ID, scheme: Schemas.untitled, sessions: true, fileSystem: false, desktop: true },
 			{ activeEditor: TEXT_FILE_EDITOR_ID, scheme: AGENT_HOST_SCHEME, sessions: false, fileSystem: true, desktop: true },
-			{ activeEditor: TEXT_FILE_EDITOR_ID, scheme: AGENT_HOST_SCHEME, sessions: true, fileSystem: false, desktop: true },
+			{ activeEditor: TEXT_FILE_EDITOR_ID, scheme: AGENT_HOST_SCHEME, sessions: true, fileSystem: false, desktop: true }
 		];
-		assert.deepStrictEqual(cases.map(testCase => {
-			sessions.set(testCase.sessions);
-			activeEditor.set(testCase.activeEditor);
-			scheme.set(testCase.scheme);
-			fileSystem.set(testCase.fileSystem);
-			desktop.set(testCase.desktop);
-			return menuItems.filter(({ item }) => item.when?.evaluate({
-				getValue: key => context.getContextKeyValue(key),
-			})).map(({ item, menu }) => ({ menu, group: item.group }));
-		}), [
-			[{ menu: 'sessionsEditorTitle', group: '2_download' }],
-			[{ menu: 'sessionsEditorTitle', group: '2_download' }],
-			[{ menu: 'editorTitle', group: 'navigation' }],
-			[],
-			[],
-			[],
-			[],
-			[],
-		]);
+		assert.deepStrictEqual(
+			cases.map(testCase => {
+				sessions.set(testCase.sessions);
+				activeEditor.set(testCase.activeEditor);
+				scheme.set(testCase.scheme);
+				fileSystem.set(testCase.fileSystem);
+				desktop.set(testCase.desktop);
+				return menuItems
+					.filter(({ item }) =>
+						item.when?.evaluate({
+							getValue: key => context.getContextKeyValue(key)
+						})
+					)
+					.map(({ item, menu }) => ({ menu, group: item.group }));
+			}),
+			[
+				[{ menu: 'sessionsEditorTitle', group: '2_download' }],
+				[{ menu: 'sessionsEditorTitle', group: '2_download' }],
+				[{ menu: 'editorTitle', group: 'navigation' }],
+				[],
+				[],
+				[],
+				[],
+				[]
+			]
+		);
 	});
 
 	function createFileStat(resource: URI): IFileStatWithMetadata {
@@ -142,20 +162,26 @@ suite('Sessions Download Remote File action', () => {
 			size: 0,
 			readonly: false,
 			locked: false,
-			executable: false,
+			executable: false
 		};
 	}
 
 	function createServices(editors: EditorInput[], activeEditor: EditorInput) {
 		const instantiationService = store.add(new TestInstantiationService());
-		const group = new class extends mock<IEditorGroup>() {
+		const group = new (class extends mock<IEditorGroup>() {
 			override id = 1;
 			override activeEditor = activeEditor;
 			override selectedEditors = editors;
-			override getEditorByIndex(index: number) { return editors[index]; }
-			override getIndexOfEditor(editor: EditorInput) { return editors.indexOf(editor); }
-			override isSelected(editor: EditorInput) { return editors.includes(editor); }
-		}();
+			override getEditorByIndex(index: number) {
+				return editors[index];
+			}
+			override getIndexOfEditor(editor: EditorInput) {
+				return editors.indexOf(editor);
+			}
+			override isSelected(editor: EditorInput) {
+				return editors.includes(editor);
+			}
+		})();
 		instantiationService.stub(IEditorService, {});
 		instantiationService.stub(IEditorGroupsService, { activeGroup: group, getGroup: () => group });
 		instantiationService.stub(IListService, {});
@@ -165,17 +191,21 @@ suite('Sessions Download Remote File action', () => {
 
 	test('downloads the invoked editors rather than another active editor or the Explorer selection', async () => {
 		const remote = store.add(new TestFileEditorInput(URI.from({ scheme: AGENT_HOST_SCHEME, authority: 'host', path: '/index.html' }), 'test'));
-		const remoteWorkspace = store.add(new TestFileEditorInput(URI.from({ scheme: Schemas.vscodeRemote, authority: 'ssh-remote+host', path: '/style.css' }), 'test'));
+		const remoteWorkspace = store.add(
+			new TestFileEditorInput(URI.from({ scheme: Schemas.vscodeRemote, authority: 'ssh-remote+host', path: '/style.css' }), 'test')
+		);
 		const local = store.add(new TestFileEditorInput(URI.file('/local.html'), 'test'));
 		const instantiationService = createServices([remote, remoteWorkspace, local], local);
 		instantiationService.stub(IEditorService, { findEditors: () => [{ editor: remote, groupId: 1 }] });
 		const downloaded: URI[] = [];
 		instantiationService.stub(IFileService, {
-			resolve: async resource => createFileStat(resource),
+			resolve: async resource => createFileStat(resource)
 		});
 		instantiationService.stub(INotificationService, {});
 		instantiationService.stubInstance(FileDownload, {
-			download: async sources => { downloaded.push(...sources.map(source => source.resource)); }
+			download: async sources => {
+				downloaded.push(...sources.map(source => source.resource));
+			}
 		});
 
 		await new DownloadRemoteFileAction().run(instantiationService, { groupId: 1, editorIndex: 0 });
@@ -196,10 +226,18 @@ suite('Sessions Download Remote File action', () => {
 						throw error;
 					}
 					return createFileStat(resource);
-				},
+				}
 			});
-			instantiationService.stub(INotificationService, { error: error => { notifications.push(error); } });
-			instantiationService.stubInstance(FileDownload, { download: async () => { throw error; } });
+			instantiationService.stub(INotificationService, {
+				error: error => {
+					notifications.push(error);
+				}
+			});
+			instantiationService.stubInstance(FileDownload, {
+				download: async () => {
+					throw error;
+				}
+			});
 
 			await assert.rejects(new DownloadRemoteFileAction().run(instantiationService, { groupId: 1, editorIndex: 0 }), error);
 			assert.deepStrictEqual(notifications, [error]);

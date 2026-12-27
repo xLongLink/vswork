@@ -26,7 +26,6 @@ import { hasAgentCommand } from './server.cliAgent.js';
  *    The VS Code desktop executable path is passed in env VSCODE_CLIENT_COMMAND.
  */
 
-
 interface ProductDescription {
 	productName: string;
 	version: string;
@@ -34,8 +33,10 @@ interface ProductDescription {
 	executableName: string;
 }
 
-interface RemoteParsedArgs extends NativeParsedArgs { 'gitCredential'?: string; 'openExternal'?: boolean }
-
+interface RemoteParsedArgs extends NativeParsedArgs {
+	'gitCredential'?: string;
+	'openExternal'?: boolean;
+}
 
 const isSupportedForCmd = (optionId: keyof RemoteParsedArgs) => {
 	switch (optionId) {
@@ -121,7 +122,7 @@ export async function main(desc: ProductDescription, args: string[]): Promise<vo
 		onMultipleValues: (id: string, usedValue: string) => {
 			console.error(`Option '${id}' can only be defined once. Using value ${usedValue}.`);
 		},
-		onEmptyValue: (id) => {
+		onEmptyValue: id => {
 			console.error(`Ignoring option '${id}': Value must not be empty.`);
 		},
 		onUnknownOption: (id: string) => {
@@ -149,14 +150,23 @@ export async function main(desc: ProductDescription, args: string[]): Promise<vo
 		let file: string;
 		switch (parsedArgs['locate-shell-integration-path']) {
 			// Usage: `[[ "$TERM_PROGRAM" == "vscode" ]] && . "$(code --locate-shell-integration-path bash)"`
-			case 'bash': file = 'shellIntegration-bash.sh'; break;
+			case 'bash':
+				file = 'shellIntegration-bash.sh';
+				break;
 			// Usage: `if ($env:TERM_PROGRAM -eq "vscode") { . "$(code --locate-shell-integration-path pwsh)" }`
-			case 'pwsh': file = 'shellIntegration.ps1'; break;
+			case 'pwsh':
+				file = 'shellIntegration.ps1';
+				break;
 			// Usage: `[[ "$TERM_PROGRAM" == "vscode" ]] && . "$(code --locate-shell-integration-path zsh)"`
-			case 'zsh': file = 'shellIntegration-rc.zsh'; break;
+			case 'zsh':
+				file = 'shellIntegration-rc.zsh';
+				break;
 			// Usage: `string match -q "$TERM_PROGRAM" "vscode"; and . (code --locate-shell-integration-path fish)`
-			case 'fish': file = 'shellIntegration.fish'; break;
-			default: throw new Error('Error using --locate-shell-integration-path: Invalid shell type');
+			case 'fish':
+				file = 'shellIntegration.fish';
+				break;
+			default:
+				throw new Error('Error using --locate-shell-integration-path: Invalid shell type');
 		}
 		console.log(join(getAppRoot(), 'out', 'vs', 'workbench', 'contrib', 'terminal', 'common', 'scripts', file));
 		return;
@@ -236,7 +246,12 @@ export async function main(desc: ProductDescription, args: string[]): Promise<vo
 	}
 
 	if (cliCommand) {
-		if (parsedArgs['install-extension'] !== undefined || parsedArgs['uninstall-extension'] !== undefined || parsedArgs['list-extensions'] || parsedArgs['update-extensions']) {
+		if (
+			parsedArgs['install-extension'] !== undefined ||
+			parsedArgs['uninstall-extension'] !== undefined ||
+			parsedArgs['list-extensions'] ||
+			parsedArgs['update-extensions']
+		) {
 			const cmdLine: string[] = [];
 			parsedArgs['install-extension']?.forEach(id => cmdLine.push('--install-extension', id));
 			parsedArgs['uninstall-extension']?.forEach(id => cmdLine.push('--uninstall-extension', id));
@@ -318,28 +333,43 @@ export async function main(desc: ProductDescription, args: string[]): Promise<vo
 		}
 
 		if (parsedArgs.status) {
-			await sendToPipe({
-				type: 'status'
-			}, verbose).then((res: string) => {
-				console.log(res);
-			}).catch(e => {
-				console.error('Error when requesting status:', e);
-			});
+			await sendToPipe(
+				{
+					type: 'status'
+				},
+				verbose
+			)
+				.then((res: string) => {
+					console.log(res);
+				})
+				.catch(e => {
+					console.error('Error when requesting status:', e);
+				});
 			return;
 		}
 
-		if (parsedArgs['install-extension'] !== undefined || parsedArgs['uninstall-extension'] !== undefined || parsedArgs['list-extensions'] || parsedArgs['update-extensions']) {
-			await sendToPipe({
-				type: 'extensionManagement',
-				list: parsedArgs['list-extensions'] ? { showVersions: parsedArgs['show-versions'], category: parsedArgs.category } : undefined,
-				install: asExtensionIdOrVSIX(parsedArgs['install-extension']),
-				uninstall: asExtensionIdOrVSIX(parsedArgs['uninstall-extension']),
-				force: parsedArgs.force
-			}, verbose).then((res: string) => {
-				console.log(res);
-			}).catch(e => {
-				console.error('Error when invoking the extension management command:', e);
-			});
+		if (
+			parsedArgs['install-extension'] !== undefined ||
+			parsedArgs['uninstall-extension'] !== undefined ||
+			parsedArgs['list-extensions'] ||
+			parsedArgs['update-extensions']
+		) {
+			await sendToPipe(
+				{
+					type: 'extensionManagement',
+					list: parsedArgs['list-extensions'] ? { showVersions: parsedArgs['show-versions'], category: parsedArgs.category } : undefined,
+					install: asExtensionIdOrVSIX(parsedArgs['install-extension']),
+					uninstall: asExtensionIdOrVSIX(parsedArgs['uninstall-extension']),
+					force: parsedArgs.force
+				},
+				verbose
+			)
+				.then((res: string) => {
+					console.log(res);
+				})
+				.catch(e => {
+					console.error('Error when invoking the extension management command:', e);
+				});
 			return;
 		}
 
@@ -352,20 +382,23 @@ export async function main(desc: ProductDescription, args: string[]): Promise<vo
 			waitMarkerFilePath = createWaitMarkerFileSync(verbose);
 		}
 
-		await sendToPipe({
-			type: 'open',
-			fileURIs,
-			folderURIs,
-			diffMode: parsedArgs.diff,
-			mergeMode: parsedArgs.merge,
-			addMode: parsedArgs.add,
-			removeMode: parsedArgs.remove,
-			gotoLineMode: parsedArgs.goto,
-			forceReuseWindow: parsedArgs['reuse-window'],
-			forceNewWindow: parsedArgs['new-window'],
-			waitMarkerFilePath,
-			remoteAuthority: remote
-		}, verbose).catch(e => {
+		await sendToPipe(
+			{
+				type: 'open',
+				fileURIs,
+				folderURIs,
+				diffMode: parsedArgs.diff,
+				mergeMode: parsedArgs.merge,
+				addMode: parsedArgs.add,
+				removeMode: parsedArgs.remove,
+				gotoLineMode: parsedArgs.goto,
+				forceReuseWindow: parsedArgs['reuse-window'],
+				forceNewWindow: parsedArgs['new-window'],
+				waitMarkerFilePath,
+				remoteAuthority: remote
+			},
+			verbose
+		).catch(e => {
 			console.error('Error when invoking the open command:', e);
 		});
 
@@ -375,7 +408,6 @@ export async function main(desc: ProductDescription, args: string[]): Promise<vo
 
 		if (readFromStdinPromise) {
 			await readFromStdinPromise;
-
 		}
 
 		if (waitMarkerFilePath && stdinFilePath) {
@@ -386,7 +418,6 @@ export async function main(desc: ProductDescription, args: string[]): Promise<vo
 			}
 		}
 	}
-
 }
 
 function runningInWSL2(): boolean {
@@ -420,10 +451,13 @@ async function openInBrowser(args: string[], verbose: boolean) {
 		}
 	}
 	if (uris.length) {
-		await sendToPipe({
-			type: 'openExternal',
-			uris
-		}, verbose).catch(e => {
+		await sendToPipe(
+			{
+				type: 'openExternal',
+				uris
+			},
+			verbose
+		).catch(e => {
 			console.error('Error when invoking the open external command:', e);
 		});
 	}
@@ -454,7 +488,7 @@ async function sendToPipe(args: PipeCommand, verbose: boolean): Promise<string> 
 
 		const req = http.request(opts, res => {
 			if (res.headers['content-type'] !== 'application/json') {
-				reject('Error in response: Invalid content type: Expected \'application/json\', is: ' + res.headers['content-type']);
+				reject(`Error in response: Invalid content type: Expected 'application/json', is: ` + res.headers['content-type']);
 				return;
 			}
 
@@ -463,7 +497,7 @@ async function sendToPipe(args: PipeCommand, verbose: boolean): Promise<string> 
 			res.on('data', chunk => {
 				chunks.push(chunk);
 			});
-			res.on('error', (err) => fatal('Error in response.', err));
+			res.on('error', err => fatal('Error in response.', err));
 			res.on('end', () => {
 				const content = chunks.join('');
 				try {
@@ -479,14 +513,14 @@ async function sendToPipe(args: PipeCommand, verbose: boolean): Promise<string> 
 			});
 		});
 
-		req.on('error', (err) => fatal('Error in request.', err));
+		req.on('error', err => fatal('Error in request.', err));
 		req.write(message);
 		req.end();
 	});
 }
 
 function asExtensionIdOrVSIX(inputs: string[] | undefined) {
-	return inputs?.map(input => /\.vsix$/i.test(input) ? pathToURI(input).href : input);
+	return inputs?.map(input => (/\.vsix$/i.test(input) ? pathToURI(input).href : input));
 }
 
 function fatal(message: string, err: unknown): void {

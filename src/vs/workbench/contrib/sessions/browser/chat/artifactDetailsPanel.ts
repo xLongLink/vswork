@@ -3,7 +3,17 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { $, addDisposableListener, append, DisposableResizeObserver, EventType, getActiveElement, getWindow, isHTMLElement, reset } from '../../../../../base/browser/dom.js';
+import {
+	$,
+	addDisposableListener,
+	append,
+	DisposableResizeObserver,
+	EventType,
+	getActiveElement,
+	getWindow,
+	isHTMLElement,
+	reset
+} from '../../../../../base/browser/dom.js';
 import { DomScrollableElement } from '../../../../../base/browser/ui/scrollbar/scrollableElement.js';
 import { CodeWindow } from '../../../../../base/browser/window.js';
 import { Codicon } from '../../../../../base/common/codicons.js';
@@ -46,21 +56,25 @@ export interface IArtifactListHeight {
  * its preferred height fits. When it still overflows by more than `slack`, lists grow back until scrolling
  * reveals at least {@link minimumScrollDistance}.
  */
-export function fitArtifactListHeights(lists: readonly IArtifactListHeight[], overflow: number, slack: number): { readonly heights: readonly number[]; readonly overflow: number } {
+export function fitArtifactListHeights(
+	lists: readonly IArtifactListHeight[],
+	overflow: number,
+	slack: number
+): { readonly heights: readonly number[]; readonly overflow: number } {
 	const heights = lists.map(list => list.preferred);
 	const resize = (index: number, height: number) => {
 		overflow += height - heights[index];
 		heights[index] = height;
 	};
 	while (overflow > 0) {
-		const index = heights.reduce((best, height, i) => height > lists[i].minimum && (best < 0 || height > heights[best]) ? i : best, -1);
+		const index = heights.reduce((best, height, i) => (height > lists[i].minimum && (best < 0 || height > heights[best]) ? i : best), -1);
 		if (index < 0) {
 			break;
 		}
 		resize(index, Math.max(lists[index].minimum, heights[index] - lists[index].step));
 	}
 	while (overflow > slack && overflow < minimumScrollDistance) {
-		const index = heights.reduce((best, height, i) => height < lists[i].preferred && (best < 0 || height < heights[best]) ? i : best, -1);
+		const index = heights.reduce((best, height, i) => (height < lists[i].preferred && (best < 0 || height < heights[best]) ? i : best), -1);
 		if (index < 0) {
 			break;
 		}
@@ -97,17 +111,36 @@ export class ArtifactDetailsPanel extends Disposable {
 		private readonly requestLayout: () => void,
 		targetWindow: CodeWindow,
 		@IHoverService hoverService: IHoverService,
-		@IInstantiationService instantiationService: IInstantiationService,
+		@IInstantiationService instantiationService: IInstantiationService
 	) {
 		super();
 		this._register(toDisposable(() => this.element.remove()));
-		this.titleLink = this._register(instantiationService.createInstance(Link, this.title, { label: this.titleLabel, href: model.get().resource }, { opener: () => this.model.get().openResource() }));
+		this.titleLink = this._register(
+			instantiationService.createInstance(
+				Link,
+				this.title,
+				{ label: this.titleLabel, href: model.get().resource },
+				{ opener: () => this.model.get().openResource() }
+			)
+		);
 		this.titleLinkElement = this.titleLabel.parentElement!;
 		this.titleLinkElement.classList.add('artifact-details-title-link');
 		this.titleLinkElement.removeAttribute('role');
-		this.titleLinkElement.setAttribute('aria-description', localize('artifactOpenResource', "Open Resource"));
-		this.headerActions = this._register(new ArtifactButtons(append(this.header, $('.artifact-controls.artifact-header-actions', { 'aria-label': localize('artifactHeaderActions', "Artifact Actions") })), hoverService, 'quiet'));
-		this.closeAction = { id: 'close', label: localize('artifactCloseDetails', "Close Artifact Details"), icon: Codicon.close, iconOnly: true, run: () => dismiss(true) };
+		this.titleLinkElement.setAttribute('aria-description', localize('artifactOpenResource', 'Open Resource'));
+		this.headerActions = this._register(
+			new ArtifactButtons(
+				append(this.header, $('.artifact-controls.artifact-header-actions', { 'aria-label': localize('artifactHeaderActions', 'Artifact Actions') })),
+				hoverService,
+				'quiet'
+			)
+		);
+		this.closeAction = {
+			id: 'close',
+			label: localize('artifactCloseDetails', 'Close Artifact Details'),
+			icon: Codicon.close,
+			iconOnly: true,
+			run: () => dismiss(true)
+		};
 		this.stateLists = this._register(new ArtifactStateLists(hoverService, instantiationService));
 		this.autopilot = this._register(new ArtifactAutopilot(hoverService));
 		this.activities = this._register(instantiationService.createInstance(ArtifactActivities));
@@ -119,11 +152,13 @@ export class ArtifactDetailsPanel extends Disposable {
 		append(this.element, this.scrollable.getDomNode());
 		// Focus and `scrollIntoView` scroll the body natively.
 		this._register(addDisposableListener(this.body, EventType.SCROLL, () => this.scrollable.scanDomNode()));
-		this._register(addDisposableListener(this.body, EventType.FOCUS_IN, event => {
-			if (isHTMLElement(event.target) && event.target.matches(':focus-visible')) {
-				this.reveal(event.target.getBoundingClientRect());
-			}
-		}));
+		this._register(
+			addDisposableListener(this.body, EventType.FOCUS_IN, event => {
+				if (isHTMLElement(event.target) && event.target.matches(':focus-visible')) {
+					this.reveal(event.target.getBoundingClientRect());
+				}
+			})
+		);
 		this._register(Event.any(this.stateLists.onDidFocusRowByKeyboard, this.activities.onDidFocusRowByKeyboard)(row => this.reveal(row)));
 		const observer = this._register(new DisposableResizeObserver('ArtifactDetailsPanel', requestLayout, targetWindow));
 		this._register(observer.observe(this.element));
@@ -137,7 +172,7 @@ export class ArtifactDetailsPanel extends Disposable {
 		this.titleLabel.textContent = data.title;
 		this.titleLink.link = { label: this.titleLabel, href: data.resource };
 		this.title.setAttribute('aria-description', data.titleDescription);
-		reset(this.titleIcon, ...data.icon ? [renderArtifactIcon(data.icon)] : []);
+		reset(this.titleIcon, ...(data.icon ? [renderArtifactIcon(data.icon)] : []));
 		this.titleIcon.hidden = !data.icon;
 		this.descriptionText.textContent = data.description;
 		this.description.hidden = !data.description;
@@ -147,7 +182,7 @@ export class ArtifactDetailsPanel extends Disposable {
 		this.autopilot.update(data.autopilot);
 		this.activities.update(data.activities);
 		// General actions share the header toolbar with Close; actions without an icon keep their label.
-		this.headerActions.update([...data.generalActions.map(action => action.icon ? { ...action, iconOnly: true } : action), this.closeAction]);
+		this.headerActions.update([...data.generalActions.map(action => (action.icon ? { ...action, iconOnly: true } : action)), this.closeAction]);
 		this.lowerContent.hidden = !data.autopilot.length && !data.activities.items.length;
 		if (this.pendingSection) {
 			const pending = this.pendingSection;
@@ -168,11 +203,18 @@ export class ArtifactDetailsPanel extends Disposable {
 		const available = Math.max(0, Math.floor(maxHeight - this.header.getBoundingClientRect().height));
 		const bottomPadding = parseFloat(getWindow(this.body).getComputedStyle(this.body).paddingBottom) || 0;
 		const lists: (IArtifactListHeight & { readonly current: number; layout(height: number): void })[] = [
-			...expanded ? [{ ...stateListHeight, current: this.stateLists.renderedHeight, layout: (height: number) => this.stateLists.layout(height) }] : [],
-			...activities ? [{
-				preferred: activities, minimum: Math.min(activities, activitiesHeight.minimum), step: activitiesHeight.step,
-				current: this.activities.renderedListHeight, layout: (height: number) => this.activities.layout(height),
-			}] : [],
+			...(expanded ? [{ ...stateListHeight, current: this.stateLists.renderedHeight, layout: (height: number) => this.stateLists.layout(height) }] : []),
+			...(activities
+				? [
+						{
+							preferred: activities,
+							minimum: Math.min(activities, activitiesHeight.minimum),
+							step: activitiesHeight.step,
+							current: this.activities.renderedListHeight,
+							layout: (height: number) => this.activities.layout(height)
+						}
+					]
+				: [])
 		];
 		// The body keeps its height limit, which would clamp its scroll position if lifted; its scroll height is its full content.
 		const natural = this.body.scrollHeight + lists.reduce((sum, list) => sum + list.preferred - list.current, 0);
@@ -201,8 +243,13 @@ export class ArtifactDetailsPanel extends Disposable {
 	}
 
 	get tabbableElements(): readonly HTMLElement[] {
-		return [this.titleLinkElement, ...this.headerActions.tabbableElements, ...this.stateLists.tabbableElements,
-		...this.autopilot.tabbableElements, ...this.activities.tabbableElements];
+		return [
+			this.titleLinkElement,
+			...this.headerActions.tabbableElements,
+			...this.stateLists.tabbableElements,
+			...this.autopilot.tabbableElements,
+			...this.activities.tabbableElements
+		];
 	}
 
 	focusSection(selection: ArtifactDetailsSelection): void {
@@ -222,5 +269,7 @@ export class ArtifactDetailsPanel extends Disposable {
 		}
 	}
 
-	getAccessibleText(): string { return this.model.get().accessibleText; }
+	getAccessibleText(): string {
+		return this.model.get().accessibleText;
+	}
 }

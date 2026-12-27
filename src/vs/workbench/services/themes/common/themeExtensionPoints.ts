@@ -13,7 +13,12 @@ import { ExtensionData, IThemeExtensionPoint, migrateThemeSettingsId } from './w
 import { Event, Emitter } from '../../../../base/common/event.js';
 import { URI } from '../../../../base/common/uri.js';
 import { Disposable, IDisposable } from '../../../../base/common/lifecycle.js';
-import { Extensions, IExtensionFeatureMarkdownRenderer, IExtensionFeaturesRegistry, IRenderedData } from '../../extensionManagement/common/extensionFeatures.js';
+import {
+	Extensions,
+	IExtensionFeatureMarkdownRenderer,
+	IExtensionFeaturesRegistry,
+	IRenderedData
+} from '../../extensionManagement/common/extensionFeatures.js';
 import { IExtensionManifest } from '../../../../platform/extensions/common/extensions.js';
 import { IMarkdownString, MarkdownString } from '../../../../base/common/htmlContent.js';
 import { Registry } from '../../../../platform/registry/common/platform.js';
@@ -39,11 +44,17 @@ export function registerColorThemeExtensionPoint() {
 						type: 'string'
 					},
 					uiTheme: {
-						markdownDescription: nls.localize('vscode.extension.contributes.themes.uiTheme', 'Base theme defining the colors around the editor: `vs` is the light color theme, `vs-dark` is the dark color theme. `hc-black` is the dark high contrast theme, `hc-light` is the light high contrast theme.'),
+						markdownDescription: nls.localize(
+							'vscode.extension.contributes.themes.uiTheme',
+							'Base theme defining the colors around the editor: `vs` is the light color theme, `vs-dark` is the dark color theme. `hc-black` is the dark high contrast theme, `hc-light` is the light high contrast theme.'
+						),
 						enum: [ThemeTypeSelector.VS, ThemeTypeSelector.VS_DARK, ThemeTypeSelector.HC_BLACK, ThemeTypeSelector.HC_LIGHT]
 					},
 					path: {
-						markdownDescription: nls.localize('vscode.extension.contributes.themes.path', 'Path of the tmTheme file. The path is relative to the extension folder and is typically `./colorthemes/awesome-color-theme.json`.'),
+						markdownDescription: nls.localize(
+							'vscode.extension.contributes.themes.path',
+							'Path of the tmTheme file. The path is relative to the extension folder and is typically `./colorthemes/awesome-color-theme.json`.'
+						),
 						type: 'string'
 					}
 				},
@@ -71,7 +82,10 @@ export function registerFileIconThemeExtensionPoint() {
 						type: 'string'
 					},
 					path: {
-						description: nls.localize('vscode.extension.contributes.iconThemes.path', 'Path of the file icon theme definition file. The path is relative to the extension folder and is typically \'./fileicons/awesome-icon-theme.json\'.'),
+						description: nls.localize(
+							'vscode.extension.contributes.iconThemes.path',
+							"Path of the file icon theme definition file. The path is relative to the extension folder and is typically './fileicons/awesome-icon-theme.json'."
+						),
 						type: 'string'
 					}
 				},
@@ -92,15 +106,24 @@ export function registerProductIconThemeExtensionPoint() {
 				defaultSnippets: [{ body: { id: '${1:id}', label: '${2:label}', path: './producticons/${3:id}-product-icon-theme.json' } }],
 				properties: {
 					id: {
-						description: nls.localize('vscode.extension.contributes.productIconThemes.id', 'Id of the product icon theme as used in the user settings.'),
+						description: nls.localize(
+							'vscode.extension.contributes.productIconThemes.id',
+							'Id of the product icon theme as used in the user settings.'
+						),
 						type: 'string'
 					},
 					label: {
-						description: nls.localize('vscode.extension.contributes.productIconThemes.label', 'Label of the product icon theme as shown in the UI.'),
+						description: nls.localize(
+							'vscode.extension.contributes.productIconThemes.label',
+							'Label of the product icon theme as shown in the UI.'
+						),
 						type: 'string'
 					},
 					path: {
-						description: nls.localize('vscode.extension.contributes.productIconThemes.path', 'Path of the product icon theme definition file. The path is relative to the extension folder and is typically \'./producticons/awesome-product-icon-theme.json\'.'),
+						description: nls.localize(
+							'vscode.extension.contributes.productIconThemes.path',
+							"Path of the product icon theme definition file. The path is relative to the extension folder and is typically './producticons/awesome-product-icon-theme.json'."
+						),
 						type: 'string'
 					}
 				},
@@ -111,7 +134,6 @@ export function registerProductIconThemeExtensionPoint() {
 }
 
 class ThemeDataRenderer extends Disposable implements IExtensionFeatureMarkdownRenderer {
-
 	readonly type = 'markdown';
 
 	shouldRender(manifest: IExtensionManifest): boolean {
@@ -121,37 +143,39 @@ class ThemeDataRenderer extends Disposable implements IExtensionFeatureMarkdownR
 	render(manifest: IExtensionManifest): IRenderedData<IMarkdownString> {
 		const markdown = new MarkdownString();
 		if (manifest.contributes?.themes) {
-			markdown.appendMarkdown(`### ${nls.localize('color themes', "Color Themes")}\n\n`);
+			markdown.appendMarkdown(`### ${nls.localize('color themes', 'Color Themes')}\n\n`);
 			for (const theme of manifest.contributes.themes) {
 				markdown.appendMarkdown(`- ${theme.label}\n`);
 			}
 		}
 		if (manifest.contributes?.iconThemes) {
-			markdown.appendMarkdown(`### ${nls.localize('file icon themes', "File Icon Themes")}\n\n`);
+			markdown.appendMarkdown(`### ${nls.localize('file icon themes', 'File Icon Themes')}\n\n`);
 			for (const theme of manifest.contributes.iconThemes) {
 				markdown.appendMarkdown(`- ${theme.label}\n`);
 			}
 		}
 		if (manifest.contributes?.productIconThemes) {
-			markdown.appendMarkdown(`### ${nls.localize('product icon themes', "Product Icon Themes")}\n\n`);
+			markdown.appendMarkdown(`### ${nls.localize('product icon themes', 'Product Icon Themes')}\n\n`);
 			for (const theme of manifest.contributes.productIconThemes) {
 				markdown.appendMarkdown(`- ${theme.label}\n`);
 			}
 		}
 		return {
 			data: markdown,
-			dispose: () => { /* noop */ }
+			dispose: () => {
+				/* noop */
+			}
 		};
 	}
 }
 
 Registry.as<IExtensionFeaturesRegistry>(Extensions.ExtensionFeaturesRegistry).registerExtensionFeature({
 	id: 'themes',
-	label: nls.localize('themes', "Themes"),
+	label: nls.localize('themes', 'Themes'),
 	access: {
 		canToggle: false
 	},
-	renderer: new SyncDescriptor(ThemeDataRenderer),
+	renderer: new SyncDescriptor(ThemeDataRenderer)
 });
 
 export interface ThemeChangeEvent<T> {
@@ -167,7 +191,6 @@ export interface IThemeData {
 }
 
 export class ThemeRegistry<T extends IThemeData> implements IDisposable {
-
 	private extensionThemes: T[];
 
 	private readonly onDidChangeEmitter = new Emitter<ThemeChangeEvent<T>>();
@@ -184,7 +207,7 @@ export class ThemeRegistry<T extends IThemeData> implements IDisposable {
 	}
 
 	dispose() {
-		this.themesExtPoint.setHandler(() => { });
+		this.themesExtPoint.setHandler(() => {});
 		this.onDidChangeEmitter.dispose();
 	}
 
@@ -213,38 +236,40 @@ export class ThemeRegistry<T extends IThemeData> implements IDisposable {
 		});
 	}
 
-	private onThemes(extensionData: ExtensionData, extensionLocation: URI, themeContributions: IThemeExtensionPoint[], resultingThemes: T[] = [], log?: ExtensionMessageCollector): T[] {
+	private onThemes(
+		extensionData: ExtensionData,
+		extensionLocation: URI,
+		themeContributions: IThemeExtensionPoint[],
+		resultingThemes: T[] = [],
+		log?: ExtensionMessageCollector
+	): T[] {
 		if (!Array.isArray(themeContributions)) {
-			log?.error(nls.localize(
-				'reqarray',
-				"Extension point `{0}` must be an array.",
-				this.themesExtPoint.name
-			));
+			log?.error(nls.localize('reqarray', 'Extension point `{0}` must be an array.', this.themesExtPoint.name));
 			return resultingThemes;
 		}
 		themeContributions.forEach(theme => {
 			if (!theme.path || !types.isString(theme.path)) {
-				log?.error(nls.localize(
-					'reqpath',
-					"Expected string in `contributes.{0}.path`. Provided value: {1}",
-					this.themesExtPoint.name,
-					String(theme.path)
-				));
+				log?.error(
+					nls.localize('reqpath', 'Expected string in `contributes.{0}.path`. Provided value: {1}', this.themesExtPoint.name, String(theme.path))
+				);
 				return;
 			}
 			if (this.idRequired && (!theme.id || !types.isString(theme.id))) {
-				log?.error(nls.localize(
-					'reqid',
-					"Expected string in `contributes.{0}.id`. Provided value: {1}",
-					this.themesExtPoint.name,
-					String(theme.id)
-				));
+				log?.error(nls.localize('reqid', 'Expected string in `contributes.{0}.id`. Provided value: {1}', this.themesExtPoint.name, String(theme.id)));
 				return;
 			}
 
 			const themeLocation = resources.joinPath(extensionLocation, theme.path);
 			if (!resources.isEqualOrParent(themeLocation, extensionLocation)) {
-				log?.warn(nls.localize('invalid.path.1', "Expected `contributes.{0}.path` ({1}) to be included inside extension's folder ({2}). This might make the extension non-portable.", this.themesExtPoint.name, themeLocation.path, extensionLocation.path));
+				log?.warn(
+					nls.localize(
+						'invalid.path.1',
+						"Expected `contributes.{0}.path` ({1}) to be included inside extension's folder ({2}). This might make the extension non-portable.",
+						this.themesExtPoint.name,
+						themeLocation.path,
+						extensionLocation.path
+					)
+				);
 			}
 
 			const themeData = this.create(theme, themeLocation, extensionData);
@@ -302,5 +327,4 @@ export class ThemeRegistry<T extends IThemeData> implements IDisposable {
 		}
 		return [];
 	}
-
 }

@@ -13,7 +13,6 @@ function uniquePrefix(): string {
 }
 
 suite('clearMarks', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	let prefix: string;
@@ -35,7 +34,10 @@ suite('clearMarks', () => {
 		clearMarks(nameA);
 
 		const remaining = getMarks().filter(m => m.name.startsWith(prefix));
-		assert.deepStrictEqual(remaining.map(m => m.name), [nameB]);
+		assert.deepStrictEqual(
+			remaining.map(m => m.name),
+			[nameB]
+		);
 	});
 
 	test('does not clear marks with a different name', () => {

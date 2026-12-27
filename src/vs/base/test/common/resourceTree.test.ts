@@ -84,17 +84,20 @@ suite('ResourceTree', function () {
 		const deleted = [tree.delete(URI.file('/a/foo/x/file.txt')), tree.delete(URI.file('/b/bar.txt'))];
 
 		// Empty folders without an element of their own are still pruned, up to the first folder that has one.
-		assert.deepStrictEqual({ deleted, nodes: describeNodes(tree.root), collected: ResourceTree.collect(tree.root) }, {
-			deleted: ['file', 'bar'],
-			nodes: ['/a', '/a/foo: foo'],
-			collected: ['foo'],
-		});
+		assert.deepStrictEqual(
+			{ deleted, nodes: describeNodes(tree.root), collected: ResourceTree.collect(tree.root) },
+			{
+				deleted: ['file', 'bar'],
+				nodes: ['/a', '/a/foo: foo'],
+				collected: ['foo']
+			}
+		);
 	});
 });
 
 function describeNodes(node: IResourceNode<string, null>): string[] {
 	return [...node.children].flatMap(child => [
 		typeof child.element === 'undefined' ? child.relativePath : `${child.relativePath}: ${child.element}`,
-		...describeNodes(child),
+		...describeNodes(child)
 	]);
 }

@@ -72,10 +72,7 @@ export interface EditorViewConfig {
 export type CursorStyle = 'line' | 'line-thin' | 'block' | 'block-outline' | 'underline' | 'underline-thin';
 export type FoldingControlInput = 'expanded' | 'expanded-auto-hide' | 'collapsed';
 
-export type BracketGuideInput = (
-	| { column: number; visibleColumn?: never }
-	| { visibleColumn: number; column?: never }
-) & {
+export type BracketGuideInput = ({ column: number; visibleColumn?: never } | { visibleColumn: number; column?: never }) & {
 	color: number;
 	horizontalLine?: { top: boolean; endColumn: number };
 };
@@ -358,17 +355,20 @@ export type EditorViewFontSmoothing = 'antialiased' | 'subpixel-antialiased' | '
 
 export interface EditorViewModule {
 	EditorView: {
-		create(canvas: HTMLCanvasElement, options: {
-			width: number;
-			height: number;
-			config: EditorViewConfig;
-			/** Called when the renderer loses its GPU device or WebGL2 context. Ignored by npm 0.0.1. */
-			onRendererLost?: (reason: string) => void;
-			/** Share the group's WebGPU device and glyph atlas; creating the renderer rejects without WebGPU. */
-			group?: EditorViewGroup;
-			/** How to anti-alias glyphs; not with a `group`, which sets it for its views. */
-			fontSmoothing?: EditorViewFontSmoothing;
-		}): Promise<EditorView>;
+		create(
+			canvas: HTMLCanvasElement,
+			options: {
+				width: number;
+				height: number;
+				config: EditorViewConfig;
+				/** Called when the renderer loses its GPU device or WebGL2 context. Ignored by npm 0.0.1. */
+				onRendererLost?: (reason: string) => void;
+				/** Share the group's WebGPU device and glyph atlas; creating the renderer rejects without WebGPU. */
+				group?: EditorViewGroup;
+				/** How to anti-alias glyphs; not with a `group`, which sets it for its views. */
+				fontSmoothing?: EditorViewFontSmoothing;
+			}
+		): Promise<EditorView>;
 	};
 	/** Absent in npm 0.0.1. */
 	EditorViewGroup?: new (options?: { fontSmoothing?: EditorViewFontSmoothing }) => EditorViewGroup;

@@ -4,14 +4,31 @@
  *--------------------------------------------------------------------------------------------*/
 
 import './media/sessionChatDropTarget.css';
-import { $, addDisposableListener, DragAndDropObserver, EventHelper, EventType, getWindow, getWindowId, isHTMLElement } from '../../../../../base/browser/dom.js';
+import {
+	$,
+	addDisposableListener,
+	DragAndDropObserver,
+	EventHelper,
+	EventType,
+	getWindow,
+	getWindowId,
+	isHTMLElement
+} from '../../../../../base/browser/dom.js';
 import { DisposableStore, IDisposable, MutableDisposable, toDisposable } from '../../../../../base/common/lifecycle.js';
 import { isEqual } from '../../../../../base/common/resources.js';
 import { URI } from '../../../../../base/common/uri.js';
 import { LocalSelectionTransfer } from '../../../../../platform/dnd/browser/dnd.js';
 import { activeContrastBorder } from '../../../../../platform/theme/common/colorRegistry.js';
 import { IThemeService, Themable } from '../../../../../platform/theme/common/themeService.js';
-import { DraggedEditorGroupIdentifier, DraggedEditorIdentifier, InputDropTargetHints, isInputDropTarget, isPassThroughToInputDrag, PASS_THROUGH_MODIFIER_LABEL, registerPassThroughDropTarget } from '../../../../browser/dnd.js';
+import {
+	DraggedEditorGroupIdentifier,
+	DraggedEditorIdentifier,
+	InputDropTargetHints,
+	isInputDropTarget,
+	isPassThroughToInputDrag,
+	PASS_THROUGH_MODIFIER_LABEL,
+	registerPassThroughDropTarget
+} from '../../../../browser/dnd.js';
 import { IEditorGroupsService } from '../../../../services/editor/common/editorGroupsService.js';
 import { EDITOR_DRAG_AND_DROP_BACKGROUND } from '../../../../common/theme.js';
 import { ISessionsManagementService } from '../../common/sessionsManagement.js';
@@ -41,7 +58,6 @@ export interface ISessionChatDropTargetDelegate {
  * as does what is dropped on the chat around such an input while the key that lets drags through is held.
  */
 export class SessionChatDropTarget extends Themable {
-
 	private readonly _overlayStore = this._register(new MutableDisposable<DisposableStore>());
 	/** What holds the sessions of drops that wait for their sessions to be known. */
 	private readonly _pendingDrops = this._register(new DisposableStore());
@@ -58,7 +74,7 @@ export class SessionChatDropTarget extends Themable {
 		private readonly _delegate: ISessionChatDropTargetDelegate,
 		@IThemeService themeService: IThemeService,
 		@ISessionsManagementService private readonly _sessionsManagementService: ISessionsManagementService,
-		@IEditorGroupsService private readonly _editorGroupsService: IEditorGroupsService,
+		@IEditorGroupsService private readonly _editorGroupsService: IEditorGroupsService
 	) {
 		super(themeService);
 
@@ -77,8 +93,9 @@ export class SessionChatDropTarget extends Themable {
 	 * move here, is the target's to open.
 	 */
 	private _movesEditorOfWindow(): boolean {
-		const group = this._editorTransfer.getData(DraggedEditorIdentifier.prototype)?.[0]?.identifier.groupId
-			?? this._groupTransfer.getData(DraggedEditorGroupIdentifier.prototype)?.[0]?.identifier;
+		const group =
+			this._editorTransfer.getData(DraggedEditorIdentifier.prototype)?.[0]?.identifier.groupId ??
+			this._groupTransfer.getData(DraggedEditorGroupIdentifier.prototype)?.[0]?.identifier;
 		return group !== undefined && this._editorGroupsService.getGroup(group)?.windowId === getWindowId(getWindow(this._element));
 	}
 
@@ -152,28 +169,30 @@ export class SessionChatDropTarget extends Themable {
 		const inputHints = store.add(new InputDropTargetHints(this._element, overlay, PASS_THROUGH_MODIFIER_LABEL));
 		inputHints.update(e);
 		store.add(addDisposableListener(getWindow(this._element), EventType.DRAG_END, () => this._hideOverlay()));
-		store.add(new DragAndDropObserver(overlay, {
-			onDragOver: ev => {
-				// An input that takes the drag takes it once the drag moves over it, and so does the chat around it while the
-				// key that lets drags through is held: the overlay, which covers them until then, goes away.
-				if ((isHTMLElement(ev.target) && isInputDropTarget(ev.target, ev, this._element)) || isPassThroughToInputDrag(ev, this._element)) {
+		store.add(
+			new DragAndDropObserver(overlay, {
+				onDragOver: ev => {
+					// An input that takes the drag takes it once the drag moves over it, and so does the chat around it while the
+					// key that lets drags through is held: the overlay, which covers them until then, goes away.
+					if ((isHTMLElement(ev.target) && isInputDropTarget(ev.target, ev, this._element)) || isPassThroughToInputDrag(ev, this._element)) {
+						this._hideOverlay();
+						return;
+					}
+					inputHints.update(ev);
+					if (ev.dataTransfer) {
+						ev.dataTransfer.dropEffect = 'move';
+					}
+				},
+				onDragLeave: () => this._hideOverlay(),
+				onDragEnd: () => this._hideOverlay(),
+				onDrop: ev => {
+					EventHelper.stop(ev, true);
+					// Before the overlay goes, whose hold keeps the sessions known until the drop holds them itself
+					this._handleDrop(ev);
 					this._hideOverlay();
-					return;
 				}
-				inputHints.update(ev);
-				if (ev.dataTransfer) {
-					ev.dataTransfer.dropEffect = 'move';
-				}
-			},
-			onDragLeave: () => this._hideOverlay(),
-			onDragEnd: () => this._hideOverlay(),
-			onDrop: ev => {
-				EventHelper.stop(ev, true);
-				// Before the overlay goes, whose hold keeps the sessions known until the drop holds them itself
-				this._handleDrop(ev);
-				this._hideOverlay();
-			},
-		}));
+			})
+		);
 	}
 
 	private _hideOverlay(): void {
@@ -201,7 +220,7 @@ export class SessionChatDropTarget extends Themable {
 		}
 		const dragged = this._sessionTransfer.getData(DraggedSessionIdentifier.prototype) ?? this._readSessionPayload(e);
 		this._sessionTransfer.clearData(DraggedSessionIdentifier.prototype);
-		return dragged.flatMap(item => item.resource ? [item.resource] : []);
+		return dragged.flatMap(item => (item.resource ? [item.resource] : []));
 	}
 
 	private _handleDrop(e: DragEvent): void {
@@ -213,12 +232,14 @@ export class SessionChatDropTarget extends Themable {
 		}
 		// The window does not know every dropped session yet, such as one of another window while the providers here were
 		// released: their chats open once their sessions are known, while the sessions are held.
-		const hold = this._pendingDrops.add(this._delegate.holdSessions?.() ?? toDisposable(() => { }));
-		void Promise.all(dropped.map((resource, index) => known[index] ?? waitForSessionChat(this._sessionsManagementService, resource))).then(resolved => {
-			if (!this._store.isDisposed) {
-				this._open(resolved);
-			}
-		}).finally(() => this._pendingDrops.delete(hold));
+		const hold = this._pendingDrops.add(this._delegate.holdSessions?.() ?? toDisposable(() => {}));
+		void Promise.all(dropped.map((resource, index) => known[index] ?? waitForSessionChat(this._sessionsManagementService, resource)))
+			.then(resolved => {
+				if (!this._store.isDisposed) {
+					this._open(resolved);
+				}
+			})
+			.finally(() => this._pendingDrops.delete(hold));
 	}
 
 	private _open(resolved: readonly (IResolvedSessionChat | undefined)[]): void {

@@ -33,9 +33,7 @@ export class SearchHistoryService implements ISearchHistoryService {
 	private readonly _onDidClearHistory = new Emitter<void>();
 	readonly onDidClearHistory: Event<void> = this._onDidClearHistory.event;
 
-	constructor(
-		@IStorageService private readonly storageService: IStorageService
-	) { }
+	constructor(@IStorageService private readonly storageService: IStorageService) {}
 
 	clearHistory(): void {
 		this.storageService.remove(SearchHistoryService.SEARCH_HISTORY_KEY, StorageScope.WORKSPACE);

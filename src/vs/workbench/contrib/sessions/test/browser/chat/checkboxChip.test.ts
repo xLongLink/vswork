@@ -13,11 +13,16 @@ suite('CheckboxChip', () => {
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('only exposes an accessible description for a disabled chip with a reason', () => {
-		const chip = store.add(new CheckboxChip({
-			label: 'Worktree',
-			ariaLabel: 'Use a Worktree',
-			onToggle: () => { },
-		}, NullHoverService));
+		const chip = store.add(
+			new CheckboxChip(
+				{
+					label: 'Worktree',
+					ariaLabel: 'Use a Worktree',
+					onToggle: () => {}
+				},
+				NullHoverService
+			)
+		);
 		const slot = chip.render($('div'));
 		const checkbox = slot.querySelector<HTMLElement>('[role="checkbox"]')!;
 		const initialDescription = checkbox.getAttribute('aria-description');
@@ -29,16 +34,19 @@ suite('CheckboxChip', () => {
 			{ checked: false, state: 'disabled', disabledReason: 'Unavailable' },
 			{ checked: false, state: 'disabled' },
 			{ checked: false, state: 'disabled', disabledReason: 'Unavailable' },
-			{ checked: false, state: 'hidden', disabledReason: 'Unavailable' },
+			{ checked: false, state: 'hidden', disabledReason: 'Unavailable' }
 		];
 		const descriptions = states.map(state => {
 			chip.update(state);
 			return checkbox.getAttribute('aria-description');
 		});
 
-		assert.deepStrictEqual({ initialDescription, descriptions }, {
-			initialDescription: null,
-			descriptions: ['Unavailable', null, 'Unavailable', null, 'Unavailable', null, 'Unavailable', null],
-		});
+		assert.deepStrictEqual(
+			{ initialDescription, descriptions },
+			{
+				initialDescription: null,
+				descriptions: ['Unavailable', null, 'Unavailable', null, 'Unavailable', null, 'Unavailable', null]
+			}
+		);
 	});
 });

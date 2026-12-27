@@ -15,7 +15,13 @@ import { TestConfigurationService } from '../../../../../platform/configuration/
 import { Registry } from '../../../../../platform/registry/common/platform.js';
 import { DynamicEditorConfigurations } from '../../../../browser/parts/editor/editorConfiguration.js';
 import { DEFAULT_EDITOR_ASSOCIATION } from '../../../../common/editor.js';
-import { diffEditorsAssociationsSettingId, editorsAssociationsSettingId, IEditorResolverService, markdownDefaultEditorAgentsWindowSettingId, MarkdownDefaultEditorMode } from '../../../../services/editor/common/editorResolverService.js';
+import {
+	diffEditorsAssociationsSettingId,
+	editorsAssociationsSettingId,
+	IEditorResolverService,
+	markdownDefaultEditorAgentsWindowSettingId,
+	MarkdownDefaultEditorMode
+} from '../../../../services/editor/common/editorResolverService.js';
 import { IWorkbenchEnvironmentService } from '../../../../services/environment/common/environmentService.js';
 import { TestExtensionService } from '../../../../test/common/workbenchTestServices.js';
 
@@ -27,12 +33,14 @@ suite('DynamicEditorConfigurations', () => {
 	test('Markdown defaults distinguish configured booleans from legacy default assignments at startup and on changes', async () => {
 		const screenReaderChanged = store.add(new Emitter<void>());
 		let screenReaderOptimized = true;
-		const accessibilityService = new class extends TestAccessibilityService {
+		const accessibilityService = new (class extends TestAccessibilityService {
 			override onDidChangeScreenReaderOptimized = screenReaderChanged.event;
-			override isScreenReaderOptimized() { return screenReaderOptimized; }
-		};
+			override isScreenReaderOptimized() {
+				return screenReaderOptimized;
+			}
+		})();
 		let defaultMode: MarkdownDefaultEditorMode | boolean = true;
-		const configurationService = new class extends TestConfigurationService {
+		const configurationService = new (class extends TestConfigurationService {
 			override inspect<T>(key: string) {
 				const inspected = super.inspect<T>(key);
 				if (key !== markdownDefaultEditorAgentsWindowSettingId) {
@@ -41,27 +49,34 @@ suite('DynamicEditorConfigurations', () => {
 				return {
 					...inspected,
 					defaultValue: defaultMode as T,
-					value: inspected.value ?? defaultMode as T
+					value: inspected.value ?? (defaultMode as T)
 				};
 			}
-		}({ [markdownDefaultEditorAgentsWindowSettingId]: true });
+		})({ [markdownDefaultEditorAgentsWindowSettingId]: true });
 		store.add(configurationService.onDidChangeConfigurationEmitter);
-		const editorResolverService = new class extends mock<IEditorResolverService>() {
+		const editorResolverService = new (class extends mock<IEditorResolverService>() {
 			override onDidChangeEditorRegistrations = Event.None;
-			override getEditors() { return []; }
-		};
-		const environmentService = new class extends mock<IWorkbenchEnvironmentService>() {
+			override getEditors() {
+				return [];
+			}
+		})();
+		const environmentService = new (class extends mock<IWorkbenchEnvironmentService>() {
 			override remoteAuthority = undefined;
-		};
+		})();
 		const defaults: (string | undefined)[][] = [];
 		const configurationRegistry = Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Configuration);
 		sinon.stub(configurationRegistry, 'updateConfigurations').callsFake(({ add }) => {
-			defaults.push([editorsAssociationsSettingId, diffEditorsAssociationsSettingId].map(key => {
-				const associations = add.find(node => node.properties?.[key])?.properties?.[key].agentsWindow?.default as Record<string, string> | undefined;
-				return associations?.['*.md'];
-			}));
+			defaults.push(
+				[editorsAssociationsSettingId, diffEditorsAssociationsSettingId].map(key => {
+					const associations = add.find(node => node.properties?.[key])?.properties?.[key].agentsWindow?.default as
+						Record<string, string> | undefined;
+					return associations?.['*.md'];
+				})
+			);
 		});
-		store.add(new DynamicEditorConfigurations(editorResolverService, new TestExtensionService(), environmentService, configurationService, accessibilityService));
+		store.add(
+			new DynamicEditorConfigurations(editorResolverService, new TestExtensionService(), environmentService, configurationService, accessibilityService)
+		);
 		await Promise.resolve();
 
 		const setScreenReaderOptimized = (value: boolean) => {
@@ -97,12 +112,25 @@ suite('DynamicEditorConfigurations', () => {
 		defaultMode = false;
 		notifyModeChanged();
 
-		assert.deepStrictEqual(defaults, [
-			'vscode.markdown.editor', DEFAULT_EDITOR_ASSOCIATION.id, 'vscode.markdown.editor', DEFAULT_EDITOR_ASSOCIATION.id,
-			'vscode.markdown.editor', 'vscode.markdown.editor', 'vscode.markdown.preview.editor',
-			'vscode.markdown.preview.editor', DEFAULT_EDITOR_ASSOCIATION.id, 'vscode.markdown.editor',
-			'vscode.markdown.preview.editor', DEFAULT_EDITOR_ASSOCIATION.id, 'vscode.markdown.editor', DEFAULT_EDITOR_ASSOCIATION.id,
-			'vscode.markdown.preview.editor'
-		].map(editor => [editor, editor]));
+		assert.deepStrictEqual(
+			defaults,
+			[
+				'vscode.markdown.editor',
+				DEFAULT_EDITOR_ASSOCIATION.id,
+				'vscode.markdown.editor',
+				DEFAULT_EDITOR_ASSOCIATION.id,
+				'vscode.markdown.editor',
+				'vscode.markdown.editor',
+				'vscode.markdown.preview.editor',
+				'vscode.markdown.preview.editor',
+				DEFAULT_EDITOR_ASSOCIATION.id,
+				'vscode.markdown.editor',
+				'vscode.markdown.preview.editor',
+				DEFAULT_EDITOR_ASSOCIATION.id,
+				'vscode.markdown.editor',
+				DEFAULT_EDITOR_ASSOCIATION.id,
+				'vscode.markdown.preview.editor'
+			].map(editor => [editor, editor])
+		);
 	});
 });

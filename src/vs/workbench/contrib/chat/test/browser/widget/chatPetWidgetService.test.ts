@@ -27,16 +27,16 @@ suite('ChatPetWidgetService', () => {
 			hasInput: constObservable(false),
 			inputChanged: Event.None,
 			getPlatformTop: () => undefined,
-			onDidChangePlatform: Event.None,
+			onDidChangePlatform: Event.None
 		};
 	}
 
 	test('uses one window pet and moves it between focused or preferred chat hosts', () => {
 		const focusEmitter = disposables.add(new Emitter<IChatWidget | undefined>());
-		const firstWidget = new class extends mock<IChatWidget>() { }();
-		const secondWidget = new class extends mock<IChatWidget>() { }();
-		const thirdWidget = new class extends mock<IChatWidget>() { }();
-		const chatWidgetService = new class extends mock<IChatWidgetService>() {
+		const firstWidget = new (class extends mock<IChatWidget>() {})();
+		const secondWidget = new (class extends mock<IChatWidget>() {})();
+		const thirdWidget = new (class extends mock<IChatWidget>() {})();
+		const chatWidgetService = new (class extends mock<IChatWidgetService>() {
 			override lastFocusedWidget: IChatWidget | undefined = firstWidget;
 			override readonly onDidChangeFocusedWidget = focusEmitter.event;
 
@@ -44,28 +44,30 @@ suite('ChatPetWidgetService', () => {
 				this.lastFocusedWidget = widget;
 				focusEmitter.fire(widget);
 			}
-		}();
+		})();
 		const instances: {
 			host: IChatPetWidgetHost;
 			readonly hostHistory: IChatPetWidgetHost[];
 			disposed: boolean;
 		}[] = [];
-		const coordinator = disposables.add(new ChatPetWidgetCoordinator(host => {
-			const instance = {
-				host,
-				hostHistory: [host],
-				disposed: false,
-				setHost(nextHost: IChatPetWidgetHost) {
-					this.host = nextHost;
-					this.hostHistory.push(nextHost);
-				},
-				dispose() {
-					this.disposed = true;
-				},
-			};
-			instances.push(instance);
-			return instance;
-		}, chatWidgetService));
+		const coordinator = disposables.add(
+			new ChatPetWidgetCoordinator(host => {
+				const instance = {
+					host,
+					hostHistory: [host],
+					disposed: false,
+					setHost(nextHost: IChatPetWidgetHost) {
+						this.host = nextHost;
+						this.hostHistory.push(nextHost);
+					},
+					dispose() {
+						this.disposed = true;
+					}
+				};
+				instances.push(instance);
+				return instance;
+			}, chatWidgetService)
+		);
 		const firstHost = createHost();
 		const secondHost = createHost();
 		const thirdHost = createHost();
@@ -81,40 +83,45 @@ suite('ChatPetWidgetService', () => {
 		const thirdRegistration = disposables.add(coordinator.register(thirdWidget, thirdHost));
 		chatWidgetService.focus(thirdWidget);
 
-		assert.deepStrictEqual({
-			instanceCount: instances.length,
-			hostHistory: instances[0].hostHistory,
-			firstActive: firstRegistration.active.get(),
-			secondActive: secondRegistration.active.get(),
-			thirdActive: thirdRegistration.active.get(),
-			disposed: instances[0].disposed,
-		}, {
-			instanceCount: 1,
-			hostHistory: [firstHost, secondHost, firstHost, secondHost, thirdHost],
-			firstActive: false,
-			secondActive: false,
-			thirdActive: true,
-			disposed: false,
-		});
+		assert.deepStrictEqual(
+			{
+				instanceCount: instances.length,
+				hostHistory: instances[0].hostHistory,
+				firstActive: firstRegistration.active.get(),
+				secondActive: secondRegistration.active.get(),
+				thirdActive: thirdRegistration.active.get(),
+				disposed: instances[0].disposed
+			},
+			{
+				instanceCount: 1,
+				hostHistory: [firstHost, secondHost, firstHost, secondHost, thirdHost],
+				firstActive: false,
+				secondActive: false,
+				thirdActive: true,
+				disposed: false
+			}
+		);
 	});
 
 	test('keeps the window pet through a host gap and disposes it with the coordinator', () => {
 		const focusEmitter = disposables.add(new Emitter<IChatWidget | undefined>());
-		const widget = new class extends mock<IChatWidget>() { }();
-		const chatWidgetService = new class extends mock<IChatWidgetService>() {
+		const widget = new (class extends mock<IChatWidget>() {})();
+		const chatWidgetService = new (class extends mock<IChatWidgetService>() {
 			override lastFocusedWidget: IChatWidget | undefined = widget;
 			override readonly onDidChangeFocusedWidget = focusEmitter.event;
-		}();
+		})();
 		let pet: { dispose(): void; setHost(host: IChatPetWidgetHost): void } | undefined;
 		let disposed = false;
-		const coordinator = disposables.add(new ChatPetWidgetCoordinator(() => {
-			const instance = {
-				dispose: () => disposed = true,
-				setHost: () => { },
-			};
-			pet = instance;
-			return instance;
-		}, chatWidgetService));
+		const coordinator = disposables.add(
+			new ChatPetWidgetCoordinator(() => {
+				const instance = {
+					dispose: () => (disposed = true),
+					setHost: () => {}
+				};
+				pet = instance;
+				return instance;
+			}, chatWidgetService)
+		);
 		const registration = coordinator.register(widget, createHost());
 
 		registration.dispose();
@@ -127,16 +134,22 @@ suite('ChatPetWidgetService', () => {
 	test('disposes a parked pet when its auxiliary window closes', () => {
 		const focusEmitter = disposables.add(new Emitter<IChatWidget | undefined>());
 		const windowCloseEmitter = disposables.add(new Emitter<number>());
-		const widget = new class extends mock<IChatWidget>() { }();
-		const chatWidgetService = new class extends mock<IChatWidgetService>() {
+		const widget = new (class extends mock<IChatWidget>() {})();
+		const chatWidgetService = new (class extends mock<IChatWidgetService>() {
 			override lastFocusedWidget: IChatWidget | undefined = widget;
 			override readonly onDidChangeFocusedWidget = focusEmitter.event;
-		}();
+		})();
 		let disposed = false;
-		const coordinator = disposables.add(new ChatPetWidgetCoordinator(() => ({
-			setHost: () => { },
-			dispose: () => disposed = true,
-		}), chatWidgetService, windowCloseEmitter.event));
+		const coordinator = disposables.add(
+			new ChatPetWidgetCoordinator(
+				() => ({
+					setHost: () => {},
+					dispose: () => (disposed = true)
+				}),
+				chatWidgetService,
+				windowCloseEmitter.event
+			)
+		);
 		const host = createHost();
 		const registration = disposables.add(coordinator.register(widget, host));
 
@@ -158,35 +171,40 @@ suite('ChatPetWidgetService', () => {
 		auxiliaryDocument.createElement = () => {
 			throw new Error('Not allowed to create elements in child window JavaScript context.');
 		};
-		disposables.add(toDisposable(() => auxiliaryDocument.createElement = createElement));
+		disposables.add(toDisposable(() => (auxiliaryDocument.createElement = createElement)));
 
-		const widget = new class extends mock<IChatWidget>() { }();
-		const chatWidgetService = new class extends mock<IChatWidgetService>() {
+		const widget = new (class extends mock<IChatWidget>() {})();
+		const chatWidgetService = new (class extends mock<IChatWidgetService>() {
 			override lastFocusedWidget: IChatWidget | undefined = widget;
 			override readonly onDidChangeFocusedWidget = Event.None;
-		}();
+		})();
 		const hostHistory: IChatPetWidgetHost[] = [];
-		const coordinator = disposables.add(new ChatPetWidgetCoordinator(host => {
-			hostHistory.push(host);
-			return {
-				setHost: (nextHost: IChatPetWidgetHost) => hostHistory.push(nextHost),
-				dispose: () => { },
-			};
-		}, chatWidgetService));
+		const coordinator = disposables.add(
+			new ChatPetWidgetCoordinator(host => {
+				hostHistory.push(host);
+				return {
+					setHost: (nextHost: IChatPetWidgetHost) => hostHistory.push(nextHost),
+					dispose: () => {}
+				};
+			}, chatWidgetService)
+		);
 		const host = createHost(parent);
 		const registration = coordinator.register(widget, host);
 
 		registration.dispose();
 		const dormantParent = hostHistory[1]?.parent;
 
-		assert.deepStrictEqual({
-			hostHistory: hostHistory.map(entry => entry === host),
-			dormantOwnerDocument: dormantParent?.ownerDocument === document,
-			mainRealmDormantParent: dormantParent instanceof HTMLElement,
-		}, {
-			hostHistory: [true, false],
-			dormantOwnerDocument: true,
-			mainRealmDormantParent: true,
-		});
+		assert.deepStrictEqual(
+			{
+				hostHistory: hostHistory.map(entry => entry === host),
+				dormantOwnerDocument: dormantParent?.ownerDocument === document,
+				mainRealmDormantParent: dormantParent instanceof HTMLElement
+			},
+			{
+				hostHistory: [true, false],
+				dormantOwnerDocument: true,
+				mainRealmDormantParent: true
+			}
+		);
 	});
 });

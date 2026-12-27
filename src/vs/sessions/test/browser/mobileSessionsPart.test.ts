@@ -20,20 +20,20 @@ suite('Sessions - Mobile Sessions Part', () => {
 			layoutService: {
 				mainContainer: {
 					classList: {
-						contains: (className: string) => className === 'phone-layout',
-					},
+						contains: (className: string) => className === 'phone-layout'
+					}
 				},
-				isVisible: (partId: string) => partId === Parts.SESSIONS_PART,
+				isVisible: (partId: string) => partId === Parts.SESSIONS_PART
 			},
 			layoutContents: (width: number, height: number) => {
 				layoutContentsArgs = [width, height];
 				return {
-					contentSize: { width: width - 2, height: height - 4 },
+					contentSize: { width: width - 2, height: height - 4 }
 				};
 			},
 			layoutContent: (width: number, height: number, top: number, left: number, options: ISessionsPartContentLayout) => {
 				gridLayoutArgs = [width, height, top, left, options];
-			},
+			}
 		};
 
 		MobileSessionsPart.prototype.layout.call(part as unknown as MobileSessionsPart, 390, 796, 48, 0);

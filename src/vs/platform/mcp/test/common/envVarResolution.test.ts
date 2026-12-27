@@ -20,7 +20,13 @@ suite('MCP - envVarResolution', () => {
 	}
 
 	function expectAll(cases: readonly (readonly [input: string, expected: string])[], env: EnvVarEnvironment) {
-		assert.deepStrictEqual(resolveAll(cases.map(([input]) => input), env), cases.map(([input, output]) => ({ input, output })));
+		assert.deepStrictEqual(
+			resolveAll(
+				cases.map(([input]) => input),
+				env
+			),
+			cases.map(([input, output]) => ({ input, output }))
+		);
 	}
 
 	test('reference presence uses the resolver parser without environment lookup', () => {
@@ -31,23 +37,19 @@ suite('MCP - envVarResolution', () => {
 			'${SYNTHETIC_REFERENCE:-default}',
 			'${SYNTHETIC_MISSING:-${SYNTHETIC_NESTED}-$SYNTHETIC_REFERENCE}',
 			String.raw`\$SYNTHETIC_REFERENCE`,
-			'$$SYNTHETIC_REFERENCE',
+			'$$SYNTHETIC_REFERENCE'
 		];
-		const nonReferences = [
-			'$',
-			'$5.00',
-			'$9',
-			'$-',
-			'${not-an-env}',
-			'{"price":"$5.00"}',
-		];
-		assert.deepStrictEqual({
-			references: references.map(value => ({ value, has: hasEnvVarReferences(value), changes: resolveEnvVars(value, env, false) !== value })),
-			nonReferences: nonReferences.map(value => ({ value, has: hasEnvVarReferences(value), changes: resolveEnvVars(value, env, false) !== value })),
-		}, {
-			references: references.map(value => ({ value, has: true, changes: true })),
-			nonReferences: nonReferences.map(value => ({ value, has: false, changes: false })),
-		});
+		const nonReferences = ['$', '$5.00', '$9', '$-', '${not-an-env}', '{"price":"$5.00"}'];
+		assert.deepStrictEqual(
+			{
+				references: references.map(value => ({ value, has: hasEnvVarReferences(value), changes: resolveEnvVars(value, env, false) !== value })),
+				nonReferences: nonReferences.map(value => ({ value, has: hasEnvVarReferences(value), changes: resolveEnvVars(value, env, false) !== value }))
+			},
+			{
+				references: references.map(value => ({ value, has: true, changes: true })),
+				nonReferences: nonReferences.map(value => ({ value, has: false, changes: false }))
+			}
+		);
 	});
 
 	test('reference presence observes the same UTF-16 length boundary as resolution', () => {
@@ -56,14 +58,17 @@ suite('MCP - envVarResolution', () => {
 		const within = 'a'.repeat(MAX_ENV_VAR_RESOLVE_LENGTH - suffix.length) + suffix;
 		const over = `a${within}`;
 		const unicodeOver = '\u{1f9ea}'.repeat(MAX_ENV_VAR_RESOLVE_LENGTH / 2) + suffix;
-		assert.deepStrictEqual([within, over, unicodeOver].map(value => ({
-			has: hasEnvVarReferences(value),
-			unchanged: resolveEnvVars(value, env, false) === value,
-		})), [
-			{ has: true, unchanged: false },
-			{ has: false, unchanged: true },
-			{ has: false, unchanged: true },
-		]);
+		assert.deepStrictEqual(
+			[within, over, unicodeOver].map(value => ({
+				has: hasEnvVarReferences(value),
+				unchanged: resolveEnvVars(value, env, false) === value
+			})),
+			[
+				{ has: true, unchanged: false },
+				{ has: false, unchanged: true },
+				{ has: false, unchanged: true }
+			]
+		);
 	});
 
 	test('resolves $VAR syntax', () => {
@@ -87,11 +92,14 @@ suite('MCP - envVarResolution', () => {
 	});
 
 	test('resolves nested defaults without corruption or recursive expansion', () => {
-		expectAll([
-			['${ACCESS_TOKEN:-${PAT:-$(keychain get PAT)}}', 'TOKEN123'],
-			['${MISSING:-${PAT:-$(keychain get PAT)}}', '${PAT:-$(keychain get PAT)}'],
-			['${MISSING:-${ALSO_MISSING:-${THIRD}}}', '${ALSO_MISSING:-${THIRD}}'],
-		], { ACCESS_TOKEN: 'TOKEN123', PAT: 'PAT456' });
+		expectAll(
+			[
+				['${ACCESS_TOKEN:-${PAT:-$(keychain get PAT)}}', 'TOKEN123'],
+				['${MISSING:-${PAT:-$(keychain get PAT)}}', '${PAT:-$(keychain get PAT)}'],
+				['${MISSING:-${ALSO_MISSING:-${THIRD}}}', '${ALSO_MISSING:-${THIRD}}']
+			],
+			{ ACCESS_TOKEN: 'TOKEN123', PAT: 'PAT456' }
+		);
 	});
 
 	test('default extends past a closed nested expansion', () => {
@@ -99,51 +107,66 @@ suite('MCP - envVarResolution', () => {
 	});
 
 	test('unbalanced default falls back to the first close brace', () => {
-		expectAll([
-			['${VALUE:-${OTHER}', 'resolved'],
-			['${VALUE:-$(cmd}tail}', 'resolvedtail}'],
-		], { VALUE: 'resolved' });
+		expectAll(
+			[
+				['${VALUE:-${OTHER}', 'resolved'],
+				['${VALUE:-$(cmd}tail}', 'resolvedtail}']
+			],
+			{ VALUE: 'resolved' }
+		);
 	});
 
 	test('unquoted nesting and escapes do not end the default early', () => {
-		expectAll([
-			'${ACCESS_TOKEN:-a\\}b}',
-			'${ACCESS_TOKEN:-"${PAT:-fallback}"}',
-			'${ACCESS_TOKEN:-$( ( true ); { printf x; } )}',
-			`\${ACCESS_TOKEN:-$(printf '%s' '$(')}`,
-			`\${ACCESS_TOKEN:-'\${'}`,
-		].map(input => [input, 'TOKEN123'] as const), { ACCESS_TOKEN: 'TOKEN123', PAT: 'PAT456' });
+		expectAll(
+			[
+				'${ACCESS_TOKEN:-a\\}b}',
+				'${ACCESS_TOKEN:-"${PAT:-fallback}"}',
+				'${ACCESS_TOKEN:-$( ( true ); { printf x; } )}',
+				`\${ACCESS_TOKEN:-$(printf '%s' '$(')}`,
+				`\${ACCESS_TOKEN:-'\${'}`
+			].map(input => [input, 'TOKEN123'] as const),
+			{ ACCESS_TOKEN: 'TOKEN123', PAT: 'PAT456' }
+		);
 	});
 
 	test('quoted delimiters do not consume shell syntax after the reference', () => {
-		expectAll([
-			[`x=\${TOKEN:-$(printf '%s' '$(')}; f() { echo ok; }; f`, 'x=abc; f() { echo ok; }; f'],
-			[`MODE=\${MODE:-'\${'}; helper() { :; }; helper`, 'MODE=prod; helper() { :; }; helper'],
-		], { TOKEN: 'abc', MODE: 'prod' });
+		expectAll(
+			[
+				[`x=\${TOKEN:-$(printf '%s' '$(')}; f() { echo ok; }; f`, 'x=abc; f() { echo ok; }; f'],
+				[`MODE=\${MODE:-'\${'}; helper() { :; }; helper`, 'MODE=prod; helper() { :; }; helper']
+			],
+			{ TOKEN: 'abc', MODE: 'prod' }
+		);
 	});
 
 	test('unmodelled shell syntax ends the default at the first brace', () => {
-		expectAll([
-			['( x=${TOKEN:-(}; : ); { printf ok; }', '( x=abc; : ); { printf ok; }'],
-			['( x=${TOKEN:-$(printf x # ${\nprintf y)}; : ); { printf ok; }', '( x=abc; : ); { printf ok; }'],
-			['( x=${TOKEN:-`echo }`}; : ); { printf ok; }', '( x=abc`}; : ); { printf ok; }'],
-			[`\${TOKEN:-$'\\''}'x}'`, `abc'x}'`],
-		], { TOKEN: 'abc' });
+		expectAll(
+			[
+				['( x=${TOKEN:-(}; : ); { printf ok; }', '( x=abc; : ); { printf ok; }'],
+				['( x=${TOKEN:-$(printf x # ${\nprintf y)}; : ); { printf ok; }', '( x=abc; : ); { printf ok; }'],
+				['( x=${TOKEN:-`echo }`}; : ); { printf ok; }', '( x=abc`}; : ); { printf ok; }'],
+				[`\${TOKEN:-$'\\''}'x}'`, `abc'x}'`]
+			],
+			{ TOKEN: 'abc' }
+		);
 	});
 
 	test('a quoted brace ends the default at the first brace', () => {
-		expectAll([
-			['${TOKEN:-"}"}', 'abc"}'],
-			[`\${TOKEN:-'}'}`, `abc'}`],
-			[`\${TOKEN:-$(printf ')' ; printf '}')}`, `abc')}`],
-			[`\${TOKEN:-$(awk '{print $2}' file)}`, `abc' file)}`],
-			[`\${TOKEN:-"$(printf '}')"}`, `abc')"}`],
-			['${TOKEN:-$(echo "$(echo "}")")}', 'abc")")}'],
-			[`\${A:-"a\\} tail" \${B:-x}}`, 'AV tail" BV}'],
-			[`\${NOPE:-don't} \${ALSO_NOPE:-won't}`, `don't won't`],
-			[`\${A:-$(echo don't} tail \${B:-won't)}`, 'AV tail BV'],
-			[`\${A:-\${B:-don't} tail \${C:-won't}}`, 'AV tail CV}'],
-		], { TOKEN: 'abc', A: 'AV', B: 'BV', C: 'CV' });
+		expectAll(
+			[
+				['${TOKEN:-"}"}', 'abc"}'],
+				[`\${TOKEN:-'}'}`, `abc'}`],
+				[`\${TOKEN:-$(printf ')' ; printf '}')}`, `abc')}`],
+				[`\${TOKEN:-$(awk '{print $2}' file)}`, `abc' file)}`],
+				[`\${TOKEN:-"$(printf '}')"}`, `abc')"}`],
+				['${TOKEN:-$(echo "$(echo "}")")}', 'abc")")}'],
+				[`\${A:-"a\\} tail" \${B:-x}}`, 'AV tail" BV}'],
+				[`\${NOPE:-don't} \${ALSO_NOPE:-won't}`, `don't won't`],
+				[`\${A:-$(echo don't} tail \${B:-won't)}`, 'AV tail BV'],
+				[`\${A:-\${B:-don't} tail \${C:-won't}}`, 'AV tail CV}']
+			],
+			{ TOKEN: 'abc', A: 'AV', B: 'BV', C: 'CV' }
+		);
 	});
 
 	test('empty default resolves to an empty string', () => {
@@ -167,30 +190,32 @@ suite('MCP - envVarResolution', () => {
 	});
 
 	test('malformed braced references are left verbatim', () => {
-		expectAll([
-			'${VALUE',
-			'${VALUE:-unterminated',
-			'${VALUE-default}',
-			'${1VALUE}',
-			'${}',
-			'$',
-		].map(input => [input, input] as const), { VALUE: 'resolved' });
+		expectAll(
+			['${VALUE', '${VALUE:-unterminated', '${VALUE-default}', '${1VALUE}', '${}', '$'].map(input => [input, input] as const),
+			{ VALUE: 'resolved' }
+		);
 	});
 
 	test('VS Code variables are not environment-variable references', () => {
-		expectAll([
-			['${env:X}', '${env:X}'],
-			['${input:x}', '${input:x}'],
-			['${secret:x}', '${secret:x}'],
-			['${workspaceFolder}', '${workspaceFolder}'],
-		], { env: 'nope', input: 'nope', secret: 'nope', X: 'nope' });
+		expectAll(
+			[
+				['${env:X}', '${env:X}'],
+				['${input:x}', '${input:x}'],
+				['${secret:x}', '${secret:x}'],
+				['${workspaceFolder}', '${workspaceFolder}']
+			],
+			{ env: 'nope', input: 'nope', secret: 'nope', X: 'nope' }
+		);
 	});
 
 	test('unset without default unchanged', () => {
-		expectAll([
-			['$MISSING/script.sh', '$MISSING/script.sh'],
-			['${MISSING}/script.sh', '${MISSING}/script.sh'],
-		], {});
+		expectAll(
+			[
+				['$MISSING/script.sh', '$MISSING/script.sh'],
+				['${MISSING}/script.sh', '${MISSING}/script.sh']
+			],
+			{}
+		);
 	});
 
 	test('resolves multiple in one string', () => {
@@ -205,14 +230,8 @@ suite('MCP - envVarResolution', () => {
 	test('length cap matches JavaScript UTF-16 units', () => {
 		const env = { HOME: '/home/user' };
 		const tail = '\u00e9'.repeat(MAX_ENV_VAR_RESOLVE_LENGTH - 6);
-		const overJsCap = `$HOME/${'\u{1f600}'.repeat((MAX_ENV_VAR_RESOLVE_LENGTH / 2) + 1)}`;
-		assert.deepStrictEqual([
-			resolveEnvVars(`$HOME/${tail}`, env, false),
-			resolveEnvVars(overJsCap, env, false),
-		], [
-			`/home/user/${tail}`,
-			overJsCap,
-		]);
+		const overJsCap = `$HOME/${'\u{1f600}'.repeat(MAX_ENV_VAR_RESOLVE_LENGTH / 2 + 1)}`;
+		assert.deepStrictEqual([resolveEnvVars(`$HOME/${tail}`, env, false), resolveEnvVars(overJsCap, env, false)], [`/home/user/${tail}`, overJsCap]);
 	});
 
 	test('no env returns value unchanged', () => {
@@ -220,10 +239,13 @@ suite('MCP - envVarResolution', () => {
 	});
 
 	test('plain strings unchanged', () => {
-		expectAll([
-			['/absolute/path', '/absolute/path'],
-			['', ''],
-		], { HOME: '/home/user' });
+		expectAll(
+			[
+				['/absolute/path', '/absolute/path'],
+				['', '']
+			],
+			{ HOME: '/home/user' }
+		);
 	});
 
 	test('dollar followed by invalid identifier character treated as literal', () => {
@@ -244,15 +266,10 @@ suite('MCP - envVarResolution', () => {
 
 	test('case-insensitive lookup matches mixed-case keys', () => {
 		const env = { Path: '/windows/path' };
-		assert.deepStrictEqual([
-			resolveEnvVars('$PATH', env, false),
-			resolveEnvVars('$PATH', env, true),
-			resolveEnvVars('${path}', env, true),
-		], [
-			'$PATH',
-			'/windows/path',
-			'/windows/path',
-		]);
+		assert.deepStrictEqual(
+			[resolveEnvVars('$PATH', env, false), resolveEnvVars('$PATH', env, true), resolveEnvVars('${path}', env, true)],
+			['$PATH', '/windows/path', '/windows/path']
+		);
 	});
 
 	suite('options', () => {
@@ -261,15 +278,18 @@ suite('MCP - envVarResolution', () => {
 
 		test('can leave bare references literal', () => {
 			const values = ['$A', '${A}', '$${A}', '${MISSING:-$A}'];
-			assert.deepStrictEqual(values.map(value => ({
-				resolved: resolveEnvVars(value, env, false, options),
-				has: hasEnvVarReferences(value, options),
-			})), [
-				{ resolved: '$A', has: false },
-				{ resolved: 'a', has: true },
-				{ resolved: '$a', has: true },
-				{ resolved: '$A', has: true },
-			]);
+			assert.deepStrictEqual(
+				values.map(value => ({
+					resolved: resolveEnvVars(value, env, false, options),
+					has: hasEnvVarReferences(value, options)
+				})),
+				[
+					{ resolved: '$A', has: false },
+					{ resolved: 'a', has: true },
+					{ resolved: '$a', has: true },
+					{ resolved: '$A', has: true }
+				]
+			);
 		});
 	});
 });

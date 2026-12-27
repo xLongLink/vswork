@@ -17,25 +17,123 @@ import { Action2, MenuId } from '../../../../platform/actions/common/actions.js'
 import { ConfigurationTarget, IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
 import { ContextKeyExpr } from '../../../../platform/contextkey/common/contextkey.js';
 import { ILogService } from '../../../../platform/log/common/log.js';
-import { descriptionForeground, focusBorder, foreground, textLinkActiveForeground, textLinkForeground } from '../../../../platform/theme/common/colors/baseColors.js';
-import { editorBackground, editorForeground, editorHoverBackground, editorHoverForeground, editorSelectionBackground, editorSelectionForeground, editorStickyScrollBackground, editorStickyScrollGutterBackground, editorWidgetBackground, editorWidgetForeground } from '../../../../platform/theme/common/colors/editorColors.js';
-import { buttonBackground, buttonForeground, buttonHoverBackground, buttonSecondaryBackground, buttonSecondaryForeground, buttonSecondaryHoverBackground, checkboxBackground, checkboxForeground, inputBackground, inputForeground, inputPlaceholderForeground, selectBackground, selectForeground, selectListBackground } from '../../../../platform/theme/common/colors/inputColors.js';
-import { listActiveSelectionBackground, listActiveSelectionForeground, listActiveSelectionIconForeground, listFocusBackground, listFocusForeground, listFocusHighlightForeground, listFocusOutline, listHighlightForeground, listHoverBackground, listHoverForeground, listInactiveSelectionBackground, listInactiveSelectionForeground } from '../../../../platform/theme/common/colors/listColors.js';
-import { menuBackground, menuForeground, menuSelectionBackground, menuSelectionBorder, menuSelectionForeground } from '../../../../platform/theme/common/colors/menuColors.js';
-import { quickInputBackground, quickInputForeground, quickInputListFocusBackground, quickInputListFocusForeground, quickInputListFocusHighlightForeground, quickInputListFocusIconForeground } from '../../../../platform/theme/common/colors/quickpickColors.js';
+import {
+	descriptionForeground,
+	focusBorder,
+	foreground,
+	textLinkActiveForeground,
+	textLinkForeground
+} from '../../../../platform/theme/common/colors/baseColors.js';
+import {
+	editorBackground,
+	editorForeground,
+	editorHoverBackground,
+	editorHoverForeground,
+	editorSelectionBackground,
+	editorSelectionForeground,
+	editorStickyScrollBackground,
+	editorStickyScrollGutterBackground,
+	editorWidgetBackground,
+	editorWidgetForeground
+} from '../../../../platform/theme/common/colors/editorColors.js';
+import {
+	buttonBackground,
+	buttonForeground,
+	buttonHoverBackground,
+	buttonSecondaryBackground,
+	buttonSecondaryForeground,
+	buttonSecondaryHoverBackground,
+	checkboxBackground,
+	checkboxForeground,
+	inputBackground,
+	inputForeground,
+	inputPlaceholderForeground,
+	selectBackground,
+	selectForeground,
+	selectListBackground
+} from '../../../../platform/theme/common/colors/inputColors.js';
+import {
+	listActiveSelectionBackground,
+	listActiveSelectionForeground,
+	listActiveSelectionIconForeground,
+	listFocusBackground,
+	listFocusForeground,
+	listFocusHighlightForeground,
+	listFocusOutline,
+	listHighlightForeground,
+	listHoverBackground,
+	listHoverForeground,
+	listInactiveSelectionBackground,
+	listInactiveSelectionForeground
+} from '../../../../platform/theme/common/colors/listColors.js';
+import {
+	menuBackground,
+	menuForeground,
+	menuSelectionBackground,
+	menuSelectionBorder,
+	menuSelectionForeground
+} from '../../../../platform/theme/common/colors/menuColors.js';
+import {
+	quickInputBackground,
+	quickInputForeground,
+	quickInputListFocusBackground,
+	quickInputListFocusForeground,
+	quickInputListFocusHighlightForeground,
+	quickInputListFocusIconForeground
+} from '../../../../platform/theme/common/colors/quickpickColors.js';
 import { ColorScheme, isHighContrast } from '../../../../platform/theme/common/theme.js';
 import { IColorTheme } from '../../../../platform/theme/common/themeService.js';
 import { IWorkbenchContribution } from '../../../common/contributions.js';
 import { IsSessionsWindowContext } from '../../../common/contextkeys.js';
 import { InAgentsChatPartContext } from './agentsView/agentsChatPartContext.js';
-import { EDITOR_GROUP_EMPTY_BACKGROUND, EDITOR_GROUP_HEADER_TABS_BACKGROUND, MODERN_EDITOR_TAB_ACTIVE_BACKGROUND, MODERN_EDITOR_TAB_ACTIVE_FOREGROUND, MODERN_EDITOR_TAB_ACTIVE_HOVER_BACKGROUND, MODERN_EDITOR_TAB_HOVER_BACKGROUND, MODERN_EDITOR_TAB_HOVER_FOREGROUND, MODERN_EDITOR_TAB_INACTIVE_BACKGROUND, MODERN_TAB_ACTIVE_BACKGROUND, MODERN_TAB_ACTIVE_FOREGROUND, MODERN_TAB_HOVER_BACKGROUND, MODERN_TAB_HOVER_FOREGROUND, NOTIFICATIONS_BACKGROUND, NOTIFICATIONS_FOREGROUND, PANEL_BACKGROUND, SIDE_BAR_BACKGROUND, SIDE_BAR_FOREGROUND, TAB_ACTIVE_BACKGROUND, TAB_ACTIVE_FOREGROUND, TAB_INACTIVE_BACKGROUND, TAB_INACTIVE_FOREGROUND, TITLE_BAR_ACTIVE_BACKGROUND, TITLE_BAR_ACTIVE_FOREGROUND, TITLE_BAR_INACTIVE_BACKGROUND, TITLE_BAR_INACTIVE_FOREGROUND } from '../../../common/theme.js';
+import {
+	EDITOR_GROUP_EMPTY_BACKGROUND,
+	EDITOR_GROUP_HEADER_TABS_BACKGROUND,
+	MODERN_EDITOR_TAB_ACTIVE_BACKGROUND,
+	MODERN_EDITOR_TAB_ACTIVE_FOREGROUND,
+	MODERN_EDITOR_TAB_ACTIVE_HOVER_BACKGROUND,
+	MODERN_EDITOR_TAB_HOVER_BACKGROUND,
+	MODERN_EDITOR_TAB_HOVER_FOREGROUND,
+	MODERN_EDITOR_TAB_INACTIVE_BACKGROUND,
+	MODERN_TAB_ACTIVE_BACKGROUND,
+	MODERN_TAB_ACTIVE_FOREGROUND,
+	MODERN_TAB_HOVER_BACKGROUND,
+	MODERN_TAB_HOVER_FOREGROUND,
+	NOTIFICATIONS_BACKGROUND,
+	NOTIFICATIONS_FOREGROUND,
+	PANEL_BACKGROUND,
+	SIDE_BAR_BACKGROUND,
+	SIDE_BAR_FOREGROUND,
+	TAB_ACTIVE_BACKGROUND,
+	TAB_ACTIVE_FOREGROUND,
+	TAB_INACTIVE_BACKGROUND,
+	TAB_INACTIVE_FOREGROUND,
+	TITLE_BAR_ACTIVE_BACKGROUND,
+	TITLE_BAR_ACTIVE_FOREGROUND,
+	TITLE_BAR_INACTIVE_BACKGROUND,
+	TITLE_BAR_INACTIVE_FOREGROUND
+} from '../../../common/theme.js';
 import { TERMINAL_BACKGROUND_COLOR, TERMINAL_FOREGROUND_COLOR } from '../../terminal/common/terminalColorRegistry.js';
 import { CHAT_CATEGORY } from '../../chat/browser/actions/chatActions.js';
 import { ChatContextKeys } from '../../chat/common/actions/chatContextKeys.js';
 import { IColorMap, IWorkbenchThemeService } from '../../../services/themes/common/workbenchThemeService.js';
 import { Menus } from './menus.js';
 import { SessionsChatBackgroundAvailableContext, SessionsChatBackgroundImageConfiguredContext } from '../common/contextkeys.js';
-import { activeSessionViewBackground, activeSessionViewForeground, agentsBackground, agentsChatInputBackground, agentsChatInputFocusBorder, agentsChatInputForeground, agentsChatInputPlaceholderForeground, agentsDetailBackground, agentsGradientTintColor, agentsPanelBackground, agentsPanelForeground, inactiveSessionViewBackground, inactiveSessionViewForeground } from '../common/theme.js';
+import {
+	activeSessionViewBackground,
+	activeSessionViewForeground,
+	agentsBackground,
+	agentsChatInputBackground,
+	agentsChatInputFocusBorder,
+	agentsChatInputForeground,
+	agentsChatInputPlaceholderForeground,
+	agentsDetailBackground,
+	agentsGradientTintColor,
+	agentsPanelBackground,
+	agentsPanelForeground,
+	inactiveSessionViewBackground,
+	inactiveSessionViewForeground
+} from '../common/theme.js';
 import { ISessionsChatBackgroundService } from './chatBackgroundService.js';
 
 export const AGENT_SESSIONS_CHAT_BACKGROUND_IMAGE_TINT_SETTING = 'chat.agentSessions.backgroundImageTint';
@@ -44,32 +142,43 @@ export const AGENT_SESSIONS_CHAT_BACKGROUND_IMAGE_TINT_SETTING = 'chat.agentSess
  * The context menu of a chat's background that shows over the chat background: in the Agents window, or in the chat area
  * of an editor window, not in another chat of that window, such as the Chat view's.
  */
-export const CHAT_BACKGROUND_CHAT_CONTEXT_MENU_WHEN = ContextKeyExpr.and(ChatContextKeys.contextMenuIsBackground, ContextKeyExpr.or(IsSessionsWindowContext, InAgentsChatPartContext));
+export const CHAT_BACKGROUND_CHAT_CONTEXT_MENU_WHEN = ContextKeyExpr.and(
+	ChatContextKeys.contextMenuIsBackground,
+	ContextKeyExpr.or(IsSessionsWindowContext, InAgentsChatPartContext)
+);
 
 export class ToggleChatBackgroundTintAction extends Action2 {
 	static readonly ID = 'workbench.action.chat.toggleAgentSessionsBackgroundTint';
 
 	constructor() {
 		// Only the Agents window tints its theme to the background: an editor window shows the image without a tint
-		const when = ContextKeyExpr.and(ChatContextKeys.enabled, IsSessionsWindowContext, SessionsChatBackgroundAvailableContext, SessionsChatBackgroundImageConfiguredContext);
+		const when = ContextKeyExpr.and(
+			ChatContextKeys.enabled,
+			IsSessionsWindowContext,
+			SessionsChatBackgroundAvailableContext,
+			SessionsChatBackgroundImageConfiguredContext
+		);
 		super({
 			id: ToggleChatBackgroundTintAction.ID,
-			title: localize2('chat.agentSessions.toggleBackgroundTint', "Tint Window to Match Background"),
+			title: localize2('chat.agentSessions.toggleBackgroundTint', 'Tint Window to Match Background'),
 			category: CHAT_CATEGORY,
 			f1: true,
 			precondition: when,
 			toggled: ContextKeyExpr.equals(`config.${AGENT_SESSIONS_CHAT_BACKGROUND_IMAGE_TINT_SETTING}`, true),
-			menu: [{
-				id: Menus.SessionChatBackgroundContext,
-				group: 'navigation',
-				order: 3,
-				when,
-			}, {
-				id: MenuId.ChatContext,
-				group: 'zz_background',
-				order: 3,
-				when: ContextKeyExpr.and(when, CHAT_BACKGROUND_CHAT_CONTEXT_MENU_WHEN),
-			}],
+			menu: [
+				{
+					id: Menus.SessionChatBackgroundContext,
+					group: 'navigation',
+					order: 3,
+					when
+				},
+				{
+					id: MenuId.ChatContext,
+					group: 'zz_background',
+					order: 3,
+					when: ContextKeyExpr.and(when, CHAT_BACKGROUND_CHAT_CONTEXT_MENU_WHEN)
+				}
+			]
 		});
 	}
 
@@ -77,9 +186,11 @@ export class ToggleChatBackgroundTintAction extends Action2 {
 		const configurationService = accessor.get(IConfigurationService);
 		const enabled = !configurationService.getValue<boolean>(AGENT_SESSIONS_CHAT_BACKGROUND_IMAGE_TINT_SETTING);
 		await configurationService.updateValue(AGENT_SESSIONS_CHAT_BACKGROUND_IMAGE_TINT_SETTING, enabled, ConfigurationTarget.USER);
-		status(enabled
-			? localize('chat.agentSessions.backgroundTintEnabled', "Window tinting enabled.")
-			: localize('chat.agentSessions.backgroundTintDisabled', "Window tinting disabled."));
+		status(
+			enabled
+				? localize('chat.agentSessions.backgroundTintEnabled', 'Window tinting enabled.')
+				: localize('chat.agentSessions.backgroundTintDisabled', 'Window tinting disabled.')
+		);
 	}
 }
 
@@ -119,7 +230,7 @@ const tintedBackgrounds = [
 	{ color: MODERN_EDITOR_TAB_ACTIVE_HOVER_BACKGROUND, foregrounds: [MODERN_EDITOR_TAB_ACTIVE_FOREGROUND], strength: 0.1, backdrop: editorBackground },
 	{ color: listInactiveSelectionBackground, foregrounds: [listInactiveSelectionForeground, foreground], strength: 0.1, backdrop: agentsPanelBackground },
 	{ color: listFocusBackground, foregrounds: [listFocusForeground, foreground], strength: 0.1, backdrop: agentsPanelBackground },
-	{ color: listHoverBackground, foregrounds: [listHoverForeground, foreground], strength: 0.1, backdrop: agentsPanelBackground },
+	{ color: listHoverBackground, foregrounds: [listHoverForeground, foreground], strength: 0.1, backdrop: agentsPanelBackground }
 ];
 
 const accentBackgrounds = [
@@ -127,7 +238,7 @@ const accentBackgrounds = [
 	{ color: buttonHoverBackground, foregrounds: [buttonForeground] },
 	{ color: listActiveSelectionBackground, foregrounds: [listActiveSelectionForeground, listActiveSelectionIconForeground] },
 	{ color: menuSelectionBackground, foregrounds: [menuSelectionForeground] },
-	{ color: quickInputListFocusBackground, foregrounds: [quickInputListFocusForeground, quickInputListFocusIconForeground] },
+	{ color: quickInputListFocusBackground, foregrounds: [quickInputListFocusForeground, quickInputListFocusIconForeground] }
 ];
 
 export function getChatBackgroundImageColor(pixels: Uint8ClampedArray): Color | undefined {
@@ -142,15 +253,19 @@ export function getChatBackgroundImageColor(pixels: Uint8ClampedArray): Color | 
 		blue += pixels[index + 2] * alpha;
 		weight += alpha;
 	}
-	return weight > 0 ? new Color(new RGBA(
-		Math.round(red / weight),
-		Math.round(green / weight),
-		Math.round(blue / weight),
-		weight / (pixels.length / 4)
-	)) : undefined;
+	return weight > 0
+		? new Color(new RGBA(Math.round(red / weight), Math.round(green / weight), Math.round(blue / weight), weight / (pixels.length / 4)))
+		: undefined;
 }
 
-export function getChatBackgroundTintedColor(background: Color, imageColor: Color, foregrounds: readonly Color[], strength: number, backdrop?: Color, minimumContrasts?: readonly number[]): Color {
+export function getChatBackgroundTintedColor(
+	background: Color,
+	imageColor: Color,
+	foregrounds: readonly Color[],
+	strength: number,
+	backdrop?: Color,
+	minimumContrasts?: readonly number[]
+): Color {
 	if (background.isTransparent() || (!background.isOpaque() && !backdrop?.isOpaque()) || imageColor.hsla.s < 0.05) {
 		return background;
 	}
@@ -204,9 +319,7 @@ export function generateChatBackgroundTheme(theme: IColorTheme, imageColor: Colo
 
 	const tokenColors = theme.tokenColorMap.filter(Boolean).map(color => Color.fromHex(color));
 	const lightTheme = theme.type === ColorScheme.LIGHT;
-	const surfaceImageColor = lightTheme
-		? new Color(new HSLA(imageColor.hsla.h, Math.max(0.45, imageColor.hsla.s), 0.5, imageColor.rgba.a))
-		: imageColor;
+	const surfaceImageColor = lightTheme ? new Color(new HSLA(imageColor.hsla.h, Math.max(0.45, imageColor.hsla.s), 0.5, imageColor.rgba.a)) : imageColor;
 	const surfaces = tintedBackgrounds.flatMap(({ color, foregrounds, strength, backdrop, fallback }) => {
 		const background = theme.getColor(color) ?? (fallback ? theme.getColor(fallback) : undefined);
 		if (!background) {
@@ -221,23 +334,29 @@ export function generateChatBackgroundTheme(theme: IColorTheme, imageColor: Colo
 		if (color === editorBackground) {
 			textColors.push(...tokenColors.map(color => ({ color })));
 		}
-		return [{
-			color, background, backdrop, originalBackdrop, originalSurface,
-			strength: strength * (lightTheme ? 2 : 1),
-			textColors: textColors.map(text => ({
-				...text,
-				minimumContrast: Math.min(4.5, originalSurface.getContrastRatio(text.color.makeOpaque(originalSurface))),
-			})),
-		}];
+		return [
+			{
+				color,
+				background,
+				backdrop,
+				originalBackdrop,
+				originalSurface,
+				strength: strength * (lightTheme ? 2 : 1),
+				textColors: textColors.map(text => ({
+					...text,
+					minimumContrast: Math.min(4.5, originalSurface.getContrastRatio(text.color.makeOpaque(originalSurface)))
+				}))
+			}
+		];
 	});
 
 	const getColor = (id: string) => colors[id] ?? theme.getColor(id);
-	const getSurfaceColor = (surface: typeof surfaces[number]) => {
+	const getSurfaceColor = (surface: (typeof surfaces)[number]) => {
 		const background = colors[surface.color] ?? surface.background;
 		const backdrop = surface.backdrop ? getColor(surface.backdrop) : undefined;
 		return backdrop ? background.makeOpaque(backdrop) : background;
 	};
-	const getTextColor = (text: typeof surfaces[number]['textColors'][number]) => text.id ? getColor(text.id)! : text.color;
+	const getTextColor = (text: (typeof surfaces)[number]['textColors'][number]) => (text.id ? getColor(text.id)! : text.color);
 	for (const surface of surfaces) {
 		colors[surface.color] = getChatBackgroundTintedColor(surface.background, surfaceImageColor, [], surface.strength, surface.originalBackdrop);
 	}
@@ -249,7 +368,11 @@ export function generateChatBackgroundTheme(theme: IColorTheme, imageColor: Colo
 				const text = surface.textColors.find(text => text.id === id);
 				return text ? [{ surface, minimumContrast: text.minimumContrast }] : [];
 			});
-			if (!original || !appearances.length || appearances.some(({ surface }) => !surface.originalSurface.isOpaque() || !getSurfaceColor(surface).isOpaque())) {
+			if (
+				!original ||
+				!appearances.length ||
+				appearances.some(({ surface }) => !surface.originalSurface.isOpaque() || !getSurfaceColor(surface).isOpaque())
+			) {
 				continue;
 			}
 			let adjusted = original;
@@ -260,24 +383,32 @@ export function generateChatBackgroundTheme(theme: IColorTheme, imageColor: Colo
 					adjusted = background.ensureConstrast(opaqueText, 4.5);
 				}
 			}
-			if (appearances.every(({ surface, minimumContrast }) => [surface.originalSurface, getSurfaceColor(surface)].every(background =>
-				background.getContrastRatio(adjusted.makeOpaque(background)) >= minimumContrast))) {
+			if (
+				appearances.every(({ surface, minimumContrast }) =>
+					[surface.originalSurface, getSurfaceColor(surface)].every(
+						background => background.getContrastRatio(adjusted.makeOpaque(background)) >= minimumContrast
+					)
+				)
+			) {
 				colors[id] = adjusted;
 			}
 		}
 	}
 
-	const tintSurface = (surface: typeof surfaces[number]) => {
+	const tintSurface = (surface: (typeof surfaces)[number]) => {
 		colors[surface.color] = getChatBackgroundTintedColor(
-			surface.background, surfaceImageColor, surface.textColors.map(getTextColor), surface.strength,
+			surface.background,
+			surfaceImageColor,
+			surface.textColors.map(getTextColor),
+			surface.strength,
 			surface.backdrop ? getColor(surface.backdrop) : undefined,
-			surface.textColors.map(text => text.minimumContrast),
+			surface.textColors.map(text => text.minimumContrast)
 		);
 	};
 	for (const surface of surfaces) {
 		tintSurface(surface);
 	}
-	for (const backdrop of new Set(surfaces.flatMap(surface => surface.backdrop ? [surface.backdrop] : []))) {
+	for (const backdrop of new Set(surfaces.flatMap(surface => (surface.backdrop ? [surface.backdrop] : [])))) {
 		const children = surfaces.filter(surface => surface.backdrop === backdrop);
 		const readable = children.every(surface => {
 			const background = getSurfaceColor(surface);
@@ -305,7 +436,8 @@ export function generateChatBackgroundTheme(theme: IColorTheme, imageColor: Colo
 		const textColors = foregrounds.map(id => theme.getColor(id)).filter(color => color !== undefined);
 		if (background?.isOpaque() && textColors.length) {
 			colors[color] = getImageAccentColor(background, imageColor, candidate =>
-				textColors.every(text => candidate.getContrastRatio(text.makeOpaque(candidate)) >= 4.5));
+				textColors.every(text => candidate.getContrastRatio(text.makeOpaque(candidate)) >= 4.5)
+			);
 		}
 	}
 
@@ -314,16 +446,32 @@ export function generateChatBackgroundTheme(theme: IColorTheme, imageColor: Colo
 	const selectionText = selectionForeground ? [selectionForeground] : [theme.getColor(editorForeground), ...tokenColors].filter(color => color !== undefined);
 	if (selection?.isOpaque() && selectionText.length) {
 		colors[editorSelectionBackground] = getImageAccentColor(selection, imageColor, candidate =>
-			selectionText.every(text => candidate.getContrastRatio(text.makeOpaque(candidate)) >= Math.min(4.5, selection.getContrastRatio(text.makeOpaque(selection)))));
+			selectionText.every(
+				text => candidate.getContrastRatio(text.makeOpaque(candidate)) >= Math.min(4.5, selection.getContrastRatio(text.makeOpaque(selection)))
+			)
+		);
 	}
 
-	const focusSurfaces = [agentsBackground, agentsPanelBackground, agentsDetailBackground, activeSessionViewBackground, inactiveSessionViewBackground, agentsChatInputBackground, inputBackground, editorBackground, menuBackground, quickInputBackground]
-		.map(getColor).filter((color): color is Color => !!color?.isOpaque());
+	const focusSurfaces = [
+		agentsBackground,
+		agentsPanelBackground,
+		agentsDetailBackground,
+		activeSessionViewBackground,
+		inactiveSessionViewBackground,
+		agentsChatInputBackground,
+		inputBackground,
+		editorBackground,
+		menuBackground,
+		quickInputBackground
+	]
+		.map(getColor)
+		.filter((color): color is Color => !!color?.isOpaque());
 	for (const id of [focusBorder, listFocusOutline, agentsChatInputFocusBorder]) {
 		const original = theme.getColor(id);
 		if (original && focusSurfaces.length) {
 			colors[id] = getImageAccentColor(original, imageColor, candidate =>
-				focusSurfaces.every(background => candidate.makeOpaque(background).getContrastRatio(background) >= 3));
+				focusSurfaces.every(background => candidate.makeOpaque(background).getContrastRatio(background) >= 3)
+			);
 		}
 	}
 	const menuFocusBorder = theme.getColor(menuSelectionBorder);
@@ -331,20 +479,35 @@ export function generateChatBackgroundTheme(theme: IColorTheme, imageColor: Colo
 	if (menuFocusBorder && menuSurface?.isOpaque()) {
 		const menuFocusSurfaces = [menuSurface, (getColor(listHoverBackground) ?? menuSurface).makeOpaque(menuSurface)];
 		colors[menuSelectionBorder] = getImageAccentColor(menuFocusBorder, imageColor, candidate =>
-			menuFocusSurfaces.every(background => candidate.makeOpaque(background).getContrastRatio(background) >= 3));
+			menuFocusSurfaces.every(background => candidate.makeOpaque(background).getContrastRatio(background) >= 3)
+		);
 	}
 	for (const { foregrounds, backgrounds } of [
-		{ foregrounds: [textLinkForeground, textLinkActiveForeground], backgrounds: [activeSessionViewBackground, inactiveSessionViewBackground, agentsPanelBackground, agentsDetailBackground, editorBackground, editorHoverBackground] },
-		{ foregrounds: [listHighlightForeground], backgrounds: [agentsBackground, SIDE_BAR_BACKGROUND, agentsPanelBackground, agentsDetailBackground, menuBackground, quickInputBackground] },
+		{
+			foregrounds: [textLinkForeground, textLinkActiveForeground],
+			backgrounds: [
+				activeSessionViewBackground,
+				inactiveSessionViewBackground,
+				agentsPanelBackground,
+				agentsDetailBackground,
+				editorBackground,
+				editorHoverBackground
+			]
+		},
+		{
+			foregrounds: [listHighlightForeground],
+			backgrounds: [agentsBackground, SIDE_BAR_BACKGROUND, agentsPanelBackground, agentsDetailBackground, menuBackground, quickInputBackground]
+		},
 		{ foregrounds: [listFocusHighlightForeground], backgrounds: [listActiveSelectionBackground] },
-		{ foregrounds: [quickInputListFocusHighlightForeground], backgrounds: [quickInputListFocusBackground] },
+		{ foregrounds: [quickInputListFocusHighlightForeground], backgrounds: [quickInputListFocusBackground] }
 	]) {
 		const surfaces = backgrounds.map(getColor).filter((color): color is Color => !!color?.isOpaque());
 		for (const id of foregrounds) {
 			const original = theme.getColor(id);
 			if (original && surfaces.length) {
 				colors[id] = getImageAccentColor(original, imageColor, candidate =>
-					surfaces.every(background => candidate.makeOpaque(background).getContrastRatio(background) >= 4.5));
+					surfaces.every(background => candidate.makeOpaque(background).getContrastRatio(background) >= 4.5)
+				);
 			}
 		}
 	}
@@ -363,15 +526,17 @@ export class SessionsChatBackgroundTint extends Disposable implements IWorkbench
 		@ISessionsChatBackgroundService private readonly backgroundService: ISessionsChatBackgroundService,
 		@IConfigurationService private readonly configurationService: IConfigurationService,
 		@IWorkbenchThemeService private readonly themeService: IWorkbenchThemeService,
-		@ILogService private readonly logService: ILogService,
+		@ILogService private readonly logService: ILogService
 	) {
 		super();
 		this._register(this.backgroundService.onDidChangeBackground(() => this.update()));
-		this._register(this.configurationService.onDidChangeConfiguration(event => {
-			if (event.affectsConfiguration(AGENT_SESSIONS_CHAT_BACKGROUND_IMAGE_TINT_SETTING)) {
-				this.update();
-			}
-		}));
+		this._register(
+			this.configurationService.onDidChangeConfiguration(event => {
+				if (event.affectsConfiguration(AGENT_SESSIONS_CHAT_BACKGROUND_IMAGE_TINT_SETTING)) {
+					this.update();
+				}
+			})
+		);
 		this.update();
 	}
 
@@ -379,10 +544,11 @@ export class SessionsChatBackgroundTint extends Disposable implements IWorkbench
 		if (this._store.isDisposed) {
 			return;
 		}
-		const image = this.configurationService.getValue<boolean>(AGENT_SESSIONS_CHAT_BACKGROUND_IMAGE_TINT_SETTING)
-			&& this.backgroundService.getBackground()?.kind === 'image'
-			? this.backgroundService.getConfiguredBackgroundImage()
-			: undefined;
+		const image =
+			this.configurationService.getValue<boolean>(AGENT_SESSIONS_CHAT_BACKGROUND_IMAGE_TINT_SETTING) &&
+			this.backgroundService.getBackground()?.kind === 'image'
+				? this.backgroundService.getConfiguredBackgroundImage()
+				: undefined;
 		if (!isEqual(image, this.image)) {
 			this.image = image;
 			this.imageLoad.clear();

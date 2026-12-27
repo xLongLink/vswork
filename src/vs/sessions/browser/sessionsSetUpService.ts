@@ -26,7 +26,12 @@ import { IHostService } from '../../workbench/services/host/browser/host.js';
 import { IMarkdownRendererService } from '../../platform/markdown/browser/markdownRenderer.js';
 import { WELCOME_COMPLETE_KEY } from '../common/welcome.js';
 import { SessionsWelcomeVisibleContext } from '../../workbench/contrib/sessions/common/contextkeys.js';
-import { ConditionalAuthState, conditionalAuthState, resolveSignedOutWindowGate, SignedOutWindowGate } from '../../workbench/services/sessions/browser/sessionsAuthGate.js';
+import {
+	ConditionalAuthState,
+	conditionalAuthState,
+	resolveSignedOutWindowGate,
+	SignedOutWindowGate
+} from '../../workbench/services/sessions/browser/sessionsAuthGate.js';
 
 import { IConfigurationService } from '../../platform/configuration/common/configuration.js';
 import { Codicon } from '../../base/common/codicons.js';
@@ -71,7 +76,6 @@ function shouldSkipSessionsWelcome(environmentService: IWorkbenchEnvironmentServ
 }
 
 class SessionsSetUpWidget extends Disposable {
-
 	private readonly dialogRef = this._register(new MutableDisposable<DisposableStore>());
 	private readonly watcherRef = this._register(new MutableDisposable());
 	private readonly signInSetupCancellation = this._register(new MutableDisposable<CancellationTokenSource>());
@@ -109,7 +113,7 @@ class SessionsSetUpWidget extends Disposable {
 		@IHostService private readonly hostService: IHostService,
 		@IMarkdownRendererService private readonly markdownRendererService: IMarkdownRendererService,
 		@IInstantiationService private readonly instantiationService: IInstantiationService,
-		@ISessionsManagementService private readonly sessionsManagementService: ISessionsManagementService,
+		@ISessionsManagementService private readonly sessionsManagementService: ISessionsManagementService
 	) {
 		super();
 		this._register(this.sessionsManagementService.onDidChangeSessionTypes(() => this._onProviderAvailabilityChanged()));
@@ -154,7 +158,7 @@ class SessionsSetUpWidget extends Disposable {
 		});
 
 		if (isWeb) {
-			void this._checkWebAuth().finally(() => this._initialSetupFlow = false);
+			void this._checkWebAuth().finally(() => (this._initialSetupFlow = false));
 			this._watchWebAuth();
 			return;
 		}
@@ -162,9 +166,9 @@ class SessionsSetUpWidget extends Disposable {
 		const isFirstLaunch = !this.storageService.getBoolean(WELCOME_COMPLETE_KEY, StorageScope.APPLICATION, false);
 
 		if (isFirstLaunch) {
-			void this._showWelcome(true).finally(() => this._initialSetupFlow = false);
+			void this._showWelcome(true).finally(() => (this._initialSetupFlow = false));
 		} else {
-			void this._watchSignInState().finally(() => this._initialSetupFlow = false);
+			void this._watchSignInState().finally(() => (this._initialSetupFlow = false));
 		}
 	}
 
@@ -184,22 +188,24 @@ class SessionsSetUpWidget extends Disposable {
 	}
 
 	private _watchWebAuth(): void {
-		this._register(this.authenticationService.onDidChangeSessions(async e => {
-			if (e.providerId !== 'github' || !e.event.removed?.length) {
-				return;
-			}
-			try {
-				const remaining = await this.authenticationService.getSessions('github');
-				if (remaining.length > 0) {
+		this._register(
+			this.authenticationService.onDidChangeSessions(async e => {
+				if (e.providerId !== 'github' || !e.event.removed?.length) {
 					return;
 				}
-			} catch {
-				// Provider became unavailable — treat as signed out
-			}
-			this.logService.info('[sessions welcome] GitHub session removed on web, re-showing welcome');
-			this.storageService.remove(WELCOME_COMPLETE_KEY, StorageScope.APPLICATION);
-			this._showWelcome(false);
-		}));
+				try {
+					const remaining = await this.authenticationService.getSessions('github');
+					if (remaining.length > 0) {
+						return;
+					}
+				} catch {
+					// Provider became unavailable — treat as signed out
+				}
+				this.logService.info('[sessions welcome] GitHub session removed on web, re-showing welcome');
+				this.storageService.remove(WELCOME_COMPLETE_KEY, StorageScope.APPLICATION);
+				this._showWelcome(false);
+			})
+		);
 	}
 
 	private async _watchSignInState(): Promise<void> {
@@ -228,29 +234,33 @@ class SessionsSetUpWidget extends Disposable {
 	private _watchActiveState(signedIn: boolean): IDisposable {
 		const disposables = new DisposableStore();
 
-		disposables.add(this.defaultAccountService.onDidChangeDefaultAccount(account => {
-			const nowSignedIn = account !== null;
-			if (signedIn && !nowSignedIn) {
-				// Signed out: drop the completion marker and re-consult the gate.
-				this.storageService.remove(WELCOME_COMPLETE_KEY, StorageScope.APPLICATION);
-				this._reevaluateSignedOut();
-			} else if (!signedIn && nowSignedIn) {
-				// Signed in while running signed-out: the window is already open.
-				this._proceedingSignedOut = false;
-			}
-			signedIn = nowSignedIn;
-		}));
-
-		disposables.add(this.configurationService.onDidChangeConfiguration(e => {
-			if (e.affectsConfiguration(AIDisabledConfig)) {
-				if (this.configurationService.getValue<boolean>(AIDisabledConfig)) {
-					this._showAIDisabledDialog();
-				} else {
-					// AI features re-enabled — dismiss any AI disabled dialog
-					this.dialogRef.clear();
+		disposables.add(
+			this.defaultAccountService.onDidChangeDefaultAccount(account => {
+				const nowSignedIn = account !== null;
+				if (signedIn && !nowSignedIn) {
+					// Signed out: drop the completion marker and re-consult the gate.
+					this.storageService.remove(WELCOME_COMPLETE_KEY, StorageScope.APPLICATION);
+					this._reevaluateSignedOut();
+				} else if (!signedIn && nowSignedIn) {
+					// Signed in while running signed-out: the window is already open.
+					this._proceedingSignedOut = false;
 				}
-			}
-		}));
+				signedIn = nowSignedIn;
+			})
+		);
+
+		disposables.add(
+			this.configurationService.onDidChangeConfiguration(e => {
+				if (e.affectsConfiguration(AIDisabledConfig)) {
+					if (this.configurationService.getValue<boolean>(AIDisabledConfig)) {
+						this._showAIDisabledDialog();
+					} else {
+						// AI features re-enabled — dismiss any AI disabled dialog
+						this.dialogRef.clear();
+					}
+				}
+			})
+		);
 
 		return disposables;
 	}
@@ -262,11 +272,13 @@ class SessionsSetUpWidget extends Disposable {
 		const sessionTypes = this.sessionsManagementService.getAllProviderSessionTypes().map(({ sessionType }) => sessionType);
 		return resolveSignedOutWindowGate(
 			sessionTypes.map(sessionType => sessionType.authRequirement),
-			this._canInitializeWithoutGitHub(sessionTypes),
+			this._canInitializeWithoutGitHub(sessionTypes)
 		);
 	}
 
-	private _canInitializeWithoutGitHub(sessionTypes = this.sessionsManagementService.getAllProviderSessionTypes().map(({ sessionType }) => sessionType)): boolean {
+	private _canInitializeWithoutGitHub(
+		sessionTypes = this.sessionsManagementService.getAllProviderSessionTypes().map(({ sessionType }) => sessionType)
+	): boolean {
 		return sessionTypes.some(sessionType => sessionType.initializationOnSelection?.canInitializeWithoutGitHub === true);
 	}
 
@@ -342,21 +354,28 @@ class SessionsSetUpWidget extends Disposable {
 		welcomeVisibleKey.set(true);
 		disposables.add(toDisposable(() => welcomeVisibleKey.reset()));
 
-		const dialog = disposables.add(new Dialog(
-			this.layoutService.activeContainer,
-			'',
-			[localize('sessions.aiDisabled.enable', "Enable AI Features")],
-			createWorkbenchDialogOptions({
-				type: 'none',
-				extraClasses: ['chat-setup-dialog', 'sessions-welcome-dialog'],
-				detail: localize('sessions.aiDisabled.detail', "Enable AI features to continue using Agents."),
-				icon: Codicon.agent,
-				alignment: DialogContentsAlignment.Vertical,
-				cancelId: 1,
-				disableCloseButton: true,
-				disableCloseAction: true,
-			}, this.keybindingService, this.layoutService, this.hostService)
-		));
+		const dialog = disposables.add(
+			new Dialog(
+				this.layoutService.activeContainer,
+				'',
+				[localize('sessions.aiDisabled.enable', 'Enable AI Features')],
+				createWorkbenchDialogOptions(
+					{
+						type: 'none',
+						extraClasses: ['chat-setup-dialog', 'sessions-welcome-dialog'],
+						detail: localize('sessions.aiDisabled.detail', 'Enable AI features to continue using Agents.'),
+						icon: Codicon.agent,
+						alignment: DialogContentsAlignment.Vertical,
+						cancelId: 1,
+						disableCloseButton: true,
+						disableCloseAction: true
+					},
+					this.keybindingService,
+					this.layoutService,
+					this.hostService
+				)
+			)
+		);
 
 		const { button } = await dialog.show();
 		disposables.dispose();
@@ -449,7 +468,7 @@ class SessionsSetUpWidget extends Disposable {
 		const overlay = append(this.layoutService.mainContainer, $('div.sessions-loading-overlay'));
 		overlay.setAttribute('role', 'status');
 		overlay.setAttribute('aria-busy', 'true');
-		overlay.setAttribute('aria-label', localize('loading', "Loading"));
+		overlay.setAttribute('aria-label', localize('loading', 'Loading'));
 		append(overlay, $('div.sessions-loading-icon.codicon.codicon-agent'));
 		return { element: overlay, dispose: () => overlay.remove() };
 	}
@@ -467,7 +486,8 @@ class SessionsSetUpWidget extends Disposable {
 			const signingInDialogRef = attemptDisposables.add(new MutableDisposable<SessionsSigningInDialog>());
 			let canceled = false;
 			let continueWithoutSignIn = false;
-			const showReturnToVSCodeEditor = !isWeb && (await this.commandService.executeCommand<boolean>(SHOULD_SHOW_RETURN_TO_VSCODE_EDITOR_COMMAND_ID)) === true;
+			const showReturnToVSCodeEditor =
+				!isWeb && (await this.commandService.executeCommand<boolean>(SHOULD_SHOW_RETURN_TO_VSCODE_EDITOR_COMMAND_ID)) === true;
 			const onContinueWithoutSignIn = () => {
 				continueWithoutSignIn = true;
 				setupCancellation.cancel();
@@ -521,23 +541,30 @@ class SessionsSetUpWidget extends Disposable {
 		this.logService.info('[sessions welcome] Showing welcome dialog');
 
 		const disposables = new DisposableStore();
-		const productName = localize('walkthrough.productName', "{0} - Agents", this.productService.nameLong);
+		const productName = localize('walkthrough.productName', '{0} - Agents', this.productService.nameLong);
 
-		const dialog = disposables.add(new Dialog(
-			this.layoutService.activeContainer,
-			localize('sessions.welcome.title', "Welcome to {0}", productName),
-			[localize('sessions.welcome.getStarted', "Get Started")],
-			createWorkbenchDialogOptions({
-				type: 'none',
-				extraClasses: ['chat-setup-dialog', 'sessions-welcome-dialog', 'sessions-main-welcome-dialog'],
-				detail: localize('sessions.welcome.detail', "Your AI-powered coding experience where agents explore, build, and iterate with you."),
-				icon: Codicon.agent,
-				alignment: DialogContentsAlignment.Vertical,
-				cancelId: 1,
-				disableCloseButton: true,
-				renderFooter: footer => footer.appendChild(this._createWelcomeFooter(disposables)),
-			}, this.keybindingService, this.layoutService, this.hostService)
-		));
+		const dialog = disposables.add(
+			new Dialog(
+				this.layoutService.activeContainer,
+				localize('sessions.welcome.title', 'Welcome to {0}', productName),
+				[localize('sessions.welcome.getStarted', 'Get Started')],
+				createWorkbenchDialogOptions(
+					{
+						type: 'none',
+						extraClasses: ['chat-setup-dialog', 'sessions-welcome-dialog', 'sessions-main-welcome-dialog'],
+						detail: localize('sessions.welcome.detail', 'Your AI-powered coding experience where agents explore, build, and iterate with you.'),
+						icon: Codicon.agent,
+						alignment: DialogContentsAlignment.Vertical,
+						cancelId: 1,
+						disableCloseButton: true,
+						renderFooter: footer => footer.appendChild(this._createWelcomeFooter(disposables))
+					},
+					this.keybindingService,
+					this.layoutService,
+					this.hostService
+				)
+			)
+		);
 
 		await dialog.show();
 		disposables.dispose();
@@ -555,15 +582,26 @@ class SessionsSetUpWidget extends Disposable {
 		const publicCodeUrl = defaultChatAgent?.publicCodeMatchesUrl ?? '';
 		const settingsUrl = this.defaultAccountService.resolveGitHubUrl(GitHubPaths.copilotSettings);
 
-		const footer = settingsUrl ? localize(
-			{ key: 'welcomeFooter', comment: ['{Locked="["}', '{Locked="]({1})"}', '{Locked="]({2})"}', '{Locked="]({4})"}', '{Locked="]({5})"}'] },
-			"By continuing, you agree to {0}'s [Terms]({1}) and [Privacy Statement]({2}). {3} Copilot may show [public code]({4}) suggestions and use your data to improve the product. You can change these [settings]({5}) anytime.",
-			providerName, termsUrl, privacyUrl, providerName, publicCodeUrl, settingsUrl
-		) : localize(
-			{ key: 'welcomeFooterWithoutSettingsLink', comment: ['{Locked="["}', '{Locked="]({1})"}', '{Locked="]({2})"}', '{Locked="]({4})"}'] },
-			"By continuing, you agree to {0}'s [Terms]({1}) and [Privacy Statement]({2}). {3} Copilot may show [public code]({4}) suggestions and use your data to improve the product. You can change these settings anytime.",
-			providerName, termsUrl, privacyUrl, providerName, publicCodeUrl
-		);
+		const footer = settingsUrl
+			? localize(
+					{ key: 'welcomeFooter', comment: ['{Locked="["}', '{Locked="]({1})"}', '{Locked="]({2})"}', '{Locked="]({4})"}', '{Locked="]({5})"}'] },
+					"By continuing, you agree to {0}'s [Terms]({1}) and [Privacy Statement]({2}). {3} Copilot may show [public code]({4}) suggestions and use your data to improve the product. You can change these [settings]({5}) anytime.",
+					providerName,
+					termsUrl,
+					privacyUrl,
+					providerName,
+					publicCodeUrl,
+					settingsUrl
+				)
+			: localize(
+					{ key: 'welcomeFooterWithoutSettingsLink', comment: ['{Locked="["}', '{Locked="]({1})"}', '{Locked="]({2})"}', '{Locked="]({4})"}'] },
+					"By continuing, you agree to {0}'s [Terms]({1}) and [Privacy Statement]({2}). {3} Copilot may show [public code]({4}) suggestions and use your data to improve the product. You can change these settings anytime.",
+					providerName,
+					termsUrl,
+					privacyUrl,
+					providerName,
+					publicCodeUrl
+				);
 		element.appendChild($('p', undefined, disposables.add(this.markdownRendererService.render(new MarkdownString(footer, { isTrusted: true }))).element));
 
 		return element;
@@ -575,7 +613,6 @@ class SessionsSetUpWidget extends Disposable {
 // ---------------------------------------------------------------------------
 
 export class SessionsSetUpService extends Disposable implements ISessionsSetUpService {
-
 	declare readonly _serviceBrand: undefined;
 
 	private readonly _initPromise: Promise<void>;
@@ -591,19 +628,21 @@ export class SessionsSetUpService extends Disposable implements ISessionsSetUpSe
 		@IUserDataProfileStorageService private readonly userDataProfileStorageService: IUserDataProfileStorageService,
 		@IUserDataProfilesService private readonly userDataProfilesService: IUserDataProfilesService,
 		@IChatEntitlementService private readonly chatEntitlementService: IChatEntitlementService,
-		@ILogService private readonly logService: ILogService,
+		@ILogService private readonly logService: ILogService
 	) {
 		super();
 
 		this._initPromise = this.initialize();
 
-		this._register(this.instantiationService.createInstance(
-			SessionsSetUpWidget,
-			() => this._welcomeDoneDeferred.complete(),
-			() => this.whenSetupDone(),
-			() => this.markDone(),
-			() => this._initialSignInDialogShown = true
-		));
+		this._register(
+			this.instantiationService.createInstance(
+				SessionsSetUpWidget,
+				() => this._welcomeDoneDeferred.complete(),
+				() => this.whenSetupDone(),
+				() => this.markDone(),
+				() => (this._initialSignInDialogShown = true)
+			)
+		);
 	}
 
 	private async whenSetupDone(): Promise<boolean> {

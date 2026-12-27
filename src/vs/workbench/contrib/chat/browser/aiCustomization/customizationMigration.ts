@@ -12,7 +12,15 @@ import { generateUuid } from '../../../../../base/common/uuid.js';
 import { FileOperationResult, IFileService, toFileOperationResult } from '../../../../../platform/files/common/files.js';
 import { getCleanPromptName, getPromptFileExtension, SKILL_FILENAME, VALID_SKILL_NAME_REGEX } from '../../common/promptSyntax/config/promptFileLocations.js';
 import { IHeaderAttribute, ParsedPromptFile, PromptFileParser, PromptHeaderAttributes } from '../../common/promptSyntax/promptFileParser.js';
-import { CustomizationMigrationCandidate, CustomizationMigrationType, FileCustomizationMigrationFailureReason, getCustomizationMigrationTargetType, isMcpServerCustomizationMigrationCandidate, isPluginMarketplaceCustomizationMigrationCandidate, MigratableConfiguration } from '../../common/promptSyntax/service/customizationMigrationService.js';
+import {
+	CustomizationMigrationCandidate,
+	CustomizationMigrationType,
+	FileCustomizationMigrationFailureReason,
+	getCustomizationMigrationTargetType,
+	isMcpServerCustomizationMigrationCandidate,
+	isPluginMarketplaceCustomizationMigrationCandidate,
+	MigratableConfiguration
+} from '../../common/promptSyntax/service/customizationMigrationService.js';
 import { PromptsStorage } from '../../common/promptSyntax/service/promptsService.js';
 import { PromptsType } from '../../common/promptSyntax/promptTypes.js';
 import { ICustomizationSourceFolder } from '../../common/customizationHarnessService.js';
@@ -80,7 +88,7 @@ export function createCustomizationMigrationAgentPrompt(
 	migrationFlowId: string,
 	customizations: readonly ICategorizedCustomizationMigrationCandidate[],
 	targetFoldersByType: ReadonlyMap<PromptsType, readonly ICustomizationSourceFolder[]>,
-	hookScriptsByFile: ResourceMap<readonly URI[]> = new ResourceMap(),
+	hookScriptsByFile: ResourceMap<readonly URI[]> = new ResourceMap()
 ): string {
 	const customizationLocations = customizations.map(({ category, customization }) => {
 		if (isMcpServerCustomizationMigrationCandidate(customization)) {
@@ -97,8 +105,9 @@ export function createCustomizationMigrationAgentPrompt(
 		const scripts = hookScriptsByFile.get(customization.uri) ?? [];
 		return `${line}\n  - Scripts backed up with it: ${scripts.length ? scripts.map(uri => uri.toString(true)).join(', ') : 'none'}`;
 	});
-	const targetLocations = [...targetFoldersByType]
-		.flatMap(([type, folders]) => folders.map(folder => `- ${type} (${getAgentMigrationScope(folder.source)}, ${folder.label}): ${folder.uri.toString(true)}`));
+	const targetLocations = [...targetFoldersByType].flatMap(([type, folders]) =>
+		folders.map(folder => `- ${type} (${getAgentMigrationScope(folder.source)}, ${folder.label}): ${folder.uri.toString(true)}`)
+	);
 
 	return [
 		'/migrate-customizations',
@@ -110,7 +119,7 @@ export function createCustomizationMigrationAgentPrompt(
 		...customizationLocations,
 		'',
 		'Valid target folders reported by the selected harness:',
-		...(targetLocations.length ? targetLocations : ['- None reported for these customization types.']),
+		...(targetLocations.length ? targetLocations : ['- None reported for these customization types.'])
 	].join('\n');
 }
 
@@ -124,7 +133,7 @@ function getAgentMigrationScope(source: string): string {
 export function resolveWorkspaceMigrationTargetFolder(
 	workspaceGroupId: string | undefined,
 	targetFolder: ICustomizationSourceFolder,
-	availableFolders: readonly ICustomizationSourceFolder[],
+	availableFolders: readonly ICustomizationSourceFolder[]
 ): ICustomizationSourceFolder {
 	if (!workspaceGroupId) {
 		return targetFolder;
@@ -138,11 +147,7 @@ function hasSameFolderLayout(folder: URI, other: URI): boolean {
 	return basename(folder) === basename(other) && basename(dirname(folder)) === basename(dirname(other));
 }
 
-const retainedPromptHeaderKeys = new Set([
-	PromptHeaderAttributes.name,
-	PromptHeaderAttributes.description,
-	PromptHeaderAttributes.argumentHint,
-]);
+const retainedPromptHeaderKeys = new Set([PromptHeaderAttributes.name, PromptHeaderAttributes.description, PromptHeaderAttributes.argumentHint]);
 
 /**
  * Prompt files become skills because agent-host harnesses have no prompt-file concept;
@@ -158,15 +163,14 @@ export function migratePromptFileToSkill(promptFile: MigratableConfiguration, co
 	const argumentHint = parsed.header?.argumentHint?.trim();
 	const argumentHintAttribute = parsed.header?.getAttribute(PromptHeaderAttributes.argumentHint);
 	const body = getPromptBody(parsed, content);
-	const unsupportedHeaderKeys = parsed.header?.attributes
-		.filter(attribute => !retainedPromptHeaderKeys.has(attribute.key))
-		.map(attribute => attribute.key) ?? [];
+	const unsupportedHeaderKeys =
+		parsed.header?.attributes.filter(attribute => !retainedPromptHeaderKeys.has(attribute.key)).map(attribute => attribute.key) ?? [];
 
 	const headerLines = [
 		'---',
 		`name: ${skillName}`,
 		`description: ${formatMigratedDescription(description, descriptionAttribute)}`,
-		'disable-model-invocation: true',
+		'disable-model-invocation: true'
 	];
 
 	if (argumentHint) {
@@ -178,7 +182,7 @@ export function migratePromptFileToSkill(promptFile: MigratableConfiguration, co
 	return {
 		skillName,
 		content: `${headerLines.join('\n')}${body}`,
-		unsupportedHeaderKeys,
+		unsupportedHeaderKeys
 	};
 }
 
@@ -208,8 +212,7 @@ function quoteYamlString(value: string): string {
 }
 
 function isSafePlainYamlScalar(value: string): boolean {
-	return /^[A-Za-z][A-Za-z0-9 ._/()'!?+=-]*$/.test(value)
-		&& !/^(?:true|false|null)$/i.test(value);
+	return /^[A-Za-z][A-Za-z0-9 ._/()'!?+=-]*$/.test(value) && !/^(?:true|false|null)$/i.test(value);
 }
 
 function formatMigratedHeaderValue(value: string, sourceAttribute: IHeaderAttribute | undefined): string {
@@ -232,7 +235,7 @@ export async function migrateCustomizations(
 	targetFolders: CustomizationMigrationTargetFolders,
 	fileService: IFileService,
 	onMigrationError?: (error: Error, reasons: readonly FileCustomizationMigrationFailureReason[], sourceCustomization: MigratableConfiguration) => void,
-	options?: ICustomizationMigrationOptions,
+	options?: ICustomizationMigrationOptions
 ): Promise<IMigratedCustomizationsResult> {
 	const unsupportedHeaderKeys = new Set<string>();
 	const failedCustomizationFileNames: string[] = [];
@@ -323,30 +326,34 @@ export async function migrateCustomizations(
 				unsupportedHeaderKeys.add(key);
 			}
 			migratedCustomizations.push(...migratedSourceCustomizations);
-			migratedSources.push(...sourceCustomizations.map(customization => ({
-				uri: customization.uri,
-				storage: customization.storage,
-			})));
+			migratedSources.push(
+				...sourceCustomizations.map(customization => ({
+					uri: customization.uri,
+					storage: customization.storage
+				}))
+			);
 			migratedCount += migratedSourceCustomizations.length;
 		} catch (error) {
 			let migrationError = error instanceof Error ? error : new Error(String(error));
-			if (failureReason === FileCustomizationMigrationFailureReason.TargetWriteFailed && targetUriForConflict && isTargetExistsFileOperationError(migrationError)) {
+			if (
+				failureReason === FileCustomizationMigrationFailureReason.TargetWriteFailed &&
+				targetUriForConflict &&
+				isTargetExistsFileOperationError(migrationError)
+			) {
 				migrationError = new CustomizationMigrationTargetExistsError(targetUriForConflict);
 			}
 			const rollbackErrors = await rollbackMigrationTargets(writtenTargetUris, fileService);
 			failedCustomizationFileNames.push(basename(sourceCustomization.uri));
-			const reportedFailureReason = migrationError instanceof CustomizationMigrationTargetExistsError
-				? FileCustomizationMigrationFailureReason.TargetAlreadyExists
-				: failureReason;
-			const failureReasons = rollbackErrors.length > 0
-				? [reportedFailureReason, FileCustomizationMigrationFailureReason.RollbackFailed]
-				: [reportedFailureReason];
+			const reportedFailureReason =
+				migrationError instanceof CustomizationMigrationTargetExistsError ? FileCustomizationMigrationFailureReason.TargetAlreadyExists : failureReason;
+			const failureReasons =
+				rollbackErrors.length > 0 ? [reportedFailureReason, FileCustomizationMigrationFailureReason.RollbackFailed] : [reportedFailureReason];
 			onMigrationError?.(
 				rollbackErrors.length > 0
 					? new AggregateError([migrationError, ...rollbackErrors], `Failed to migrate and roll back ${basename(sourceCustomization.uri)}`)
 					: migrationError,
 				failureReasons,
-				sourceCustomization,
+				sourceCustomization
 			);
 		}
 	}
@@ -356,7 +363,7 @@ export async function migrateCustomizations(
 		failedCustomizationFileNames,
 		unsupportedHeaderKeys: Array.from(unsupportedHeaderKeys).sort(),
 		migratedCustomizations,
-		migratedSources,
+		migratedSources
 	};
 }
 
@@ -405,11 +412,7 @@ async function rollbackMigrationTargets(targetUris: readonly URI[], fileService:
 	return errors;
 }
 
-async function resolveMigratedFileUri(
-	targetFolder: URI,
-	customization: MigratableConfiguration,
-	fileService: IFileService,
-): Promise<URI> {
+async function resolveMigratedFileUri(targetFolder: URI, customization: MigratableConfiguration, fileService: IFileService): Promise<URI> {
 	const extension = getPromptFileExtension(customization.type);
 	const baseName = getCleanPromptName(customization.uri);
 	const targetUri = URI.joinPath(targetFolder, `${baseName}${extension}`);
@@ -425,7 +428,10 @@ function getPromptBody(parsed: ParsedPromptFile, content: string): string {
 		return '';
 	}
 
-	return linesWithEol.slice(parsed.body.range.startLineNumber - 1).join('').replace(/^\r?\n/, '');
+	return linesWithEol
+		.slice(parsed.body.range.startLineNumber - 1)
+		.join('')
+		.replace(/^\r?\n/, '');
 }
 
 export function createSkillFileUri(skillSourceFolder: URI, skillName: string): URI {
@@ -452,11 +458,7 @@ export function trimSkillName(skillName: string, suffixLength: number): string {
 	return skillName.slice(0, maxBaseLength).replace(/-+$/g, '');
 }
 
-async function ensureMigratedSkillTargetAvailable(
-	skillSourceFolder: URI,
-	skillName: string,
-	fileService: IFileService,
-): Promise<void> {
+async function ensureMigratedSkillTargetAvailable(skillSourceFolder: URI, skillName: string, fileService: IFileService): Promise<void> {
 	const targetFolder = URI.joinPath(skillSourceFolder, skillName);
 	if (await fileService.exists(targetFolder)) {
 		throw new CustomizationMigrationTargetExistsError(targetFolder);

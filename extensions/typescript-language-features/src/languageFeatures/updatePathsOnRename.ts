@@ -17,7 +17,6 @@ import { Disposable } from '../utils/dispose';
 import FileConfigurationManager from './fileConfigurationManager';
 import { conditionalRegistration, requireSomeCapability } from './util/dependentRegistration';
 
-
 const updateImportsOnFileMoveName = 'updateImportsOnFileMove.enabled';
 
 async function isDirectory(resource: vscode.Uri): Promise<boolean> {
@@ -31,7 +30,7 @@ async function isDirectory(resource: vscode.Uri): Promise<boolean> {
 const enum UpdateImportsOnFileMoveSetting {
 	Prompt = 'prompt',
 	Always = 'always',
-	Never = 'never',
+	Never = 'never'
 }
 
 interface RenameAction {
@@ -43,52 +42,59 @@ interface RenameAction {
 }
 
 class UpdateImportsOnFileRenameHandler extends Disposable {
-
 	private readonly _delayer = new Delayer(50);
 	private readonly _pendingRenames = new Set<RenameAction>();
 
 	public constructor(
 		private readonly client: ITypeScriptServiceClient,
 		private readonly fileConfigurationManager: FileConfigurationManager,
-		private readonly _handles: (uri: vscode.Uri) => Promise<boolean>,
+		private readonly _handles: (uri: vscode.Uri) => Promise<boolean>
 	) {
 		super();
 
-		this._register(vscode.workspace.onDidRenameFiles(async (e) => {
-			for (const { newUri, oldUri } of e.files) {
-				const newFilePath = this.client.toTsFilePath(newUri);
-				if (!newFilePath) {
-					continue;
+		this._register(
+			vscode.workspace.onDidRenameFiles(async e => {
+				for (const { newUri, oldUri } of e.files) {
+					const newFilePath = this.client.toTsFilePath(newUri);
+					if (!newFilePath) {
+						continue;
+					}
+
+					const oldFilePath = this.client.toTsFilePath(oldUri);
+					if (!oldFilePath) {
+						continue;
+					}
+
+					const fallbackSection = doesResourceLookLikeATypeScriptFile(newUri) ? 'typescript' : 'javascript';
+					const setting = readUnifiedConfig<UpdateImportsOnFileMoveSetting>(updateImportsOnFileMoveName, UpdateImportsOnFileMoveSetting.Prompt, {
+						scope: null,
+						fallbackSection
+					});
+					if (setting === UpdateImportsOnFileMoveSetting.Never) {
+						continue;
+					}
+
+					// Try to get a js/ts file that is being moved
+					// For directory moves, this returns a js/ts file under the directory.
+					const jsTsFileThatIsBeingMoved = await this.getJsTsFileBeingMoved(newUri);
+					if (!jsTsFileThatIsBeingMoved || !this.client.toTsFilePath(jsTsFileThatIsBeingMoved)) {
+						continue;
+					}
+
+					this._pendingRenames.add({ oldUri, newUri, newFilePath, oldFilePath, jsTsFileThatIsBeingMoved });
+
+					this._delayer.trigger(() => {
+						vscode.window.withProgress(
+							{
+								location: vscode.ProgressLocation.Window,
+								title: vscode.l10n.t('Checking for update of JS/TS imports')
+							},
+							() => this.flushRenames()
+						);
+					});
 				}
-
-				const oldFilePath = this.client.toTsFilePath(oldUri);
-				if (!oldFilePath) {
-					continue;
-				}
-
-				const fallbackSection = doesResourceLookLikeATypeScriptFile(newUri) ? 'typescript' : 'javascript';
-				const setting = readUnifiedConfig<UpdateImportsOnFileMoveSetting>(updateImportsOnFileMoveName, UpdateImportsOnFileMoveSetting.Prompt, { scope: null, fallbackSection });
-				if (setting === UpdateImportsOnFileMoveSetting.Never) {
-					continue;
-				}
-
-				// Try to get a js/ts file that is being moved
-				// For directory moves, this returns a js/ts file under the directory.
-				const jsTsFileThatIsBeingMoved = await this.getJsTsFileBeingMoved(newUri);
-				if (!jsTsFileThatIsBeingMoved || !this.client.toTsFilePath(jsTsFileThatIsBeingMoved)) {
-					continue;
-				}
-
-				this._pendingRenames.add({ oldUri, newUri, newFilePath, oldFilePath, jsTsFileThatIsBeingMoved });
-
-				this._delayer.trigger(() => {
-					vscode.window.withProgress({
-						location: vscode.ProgressLocation.Window,
-						title: vscode.l10n.t("Checking for update of JS/TS imports")
-					}, () => this.flushRenames());
-				});
-			}
-		}));
+			})
+		);
 	}
 
 	private async flushRenames(): Promise<void> {
@@ -124,7 +130,10 @@ class UpdateImportsOnFileRenameHandler extends Disposable {
 		}
 
 		const fallbackSection = doesResourceLookLikeATypeScriptFile(newResources[0]) ? 'typescript' : 'javascript';
-		const setting = readUnifiedConfig<UpdateImportsOnFileMoveSetting>(updateImportsOnFileMoveName, UpdateImportsOnFileMoveSetting.Prompt, { scope: null, fallbackSection });
+		const setting = readUnifiedConfig<UpdateImportsOnFileMoveSetting>(updateImportsOnFileMoveName, UpdateImportsOnFileMoveSetting.Prompt, {
+			scope: null,
+			fallbackSection
+		});
 		switch (setting) {
 			case UpdateImportsOnFileMoveSetting.Always:
 				return true;
@@ -142,29 +151,34 @@ class UpdateImportsOnFileRenameHandler extends Disposable {
 		}
 
 		const rejectItem: vscode.MessageItem = {
-			title: vscode.l10n.t("No"),
-			isCloseAffordance: true,
+			title: vscode.l10n.t('No'),
+			isCloseAffordance: true
 		};
 
 		const acceptItem: vscode.MessageItem = {
-			title: vscode.l10n.t("Yes"),
+			title: vscode.l10n.t('Yes')
 		};
 
 		const alwaysItem: vscode.MessageItem = {
-			title: vscode.l10n.t("Always"),
+			title: vscode.l10n.t('Always')
 		};
 
 		const neverItem: vscode.MessageItem = {
-			title: vscode.l10n.t("Never"),
+			title: vscode.l10n.t('Never')
 		};
 
 		const response = await vscode.window.showInformationMessage(
 			newResources.length === 1
 				? vscode.l10n.t("Update imports for '{0}'?", path.basename(newResources[0].fsPath))
-				: this.getConfirmMessage(vscode.l10n.t("Update imports for the following {0} files?", newResources.length), newResources), {
-			modal: true,
-		}, rejectItem, acceptItem, alwaysItem, neverItem);
-
+				: this.getConfirmMessage(vscode.l10n.t('Update imports for the following {0} files?', newResources.length), newResources),
+			{
+				modal: true
+			},
+			rejectItem,
+			acceptItem,
+			alwaysItem,
+			neverItem
+		);
 
 		switch (response) {
 			case acceptItem: {
@@ -178,7 +192,8 @@ class UpdateImportsOnFileRenameHandler extends Disposable {
 				config.update(
 					updateImportsOnFileMoveName,
 					UpdateImportsOnFileMoveSetting.Always,
-					this.getConfigTargetScope(config, updateImportsOnFileMoveName));
+					this.getConfigTargetScope(config, updateImportsOnFileMoveName)
+				);
 				return true;
 			}
 			case neverItem: {
@@ -186,7 +201,8 @@ class UpdateImportsOnFileRenameHandler extends Disposable {
 				config.update(
 					updateImportsOnFileMoveName,
 					UpdateImportsOnFileMoveSetting.Never,
-					this.getConfigTargetScope(config, updateImportsOnFileMoveName));
+					this.getConfigTargetScope(config, updateImportsOnFileMoveName)
+				);
 				return false;
 			}
 			default: {
@@ -212,13 +228,13 @@ class UpdateImportsOnFileRenameHandler extends Disposable {
 		edits: vscode.WorkspaceEdit,
 		document: vscode.TextDocument,
 		oldFilePath: string,
-		newFilePath: string,
+		newFilePath: string
 	): Promise<boolean> {
 		const response = await this.client.interruptGetErr(() => {
 			this.fileConfigurationManager.setGlobalConfigurationFromDocument(document, nulToken);
 			const args: Proto.GetEditsForFileRenameRequestArgs = {
 				oldFilePath,
-				newFilePath,
+				newFilePath
 			};
 			return this.client.execute('getEditsForFileRename', args, nulToken);
 		});
@@ -254,9 +270,9 @@ class UpdateImportsOnFileRenameHandler extends Disposable {
 
 		if (resourcesToConfirm.length > MAX_CONFIRM_FILES) {
 			if (resourcesToConfirm.length - MAX_CONFIRM_FILES === 1) {
-				paths.push(vscode.l10n.t("...1 additional file not shown"));
+				paths.push(vscode.l10n.t('...1 additional file not shown'));
 			} else {
-				paths.push(vscode.l10n.t("...{0} additional files not shown", resourcesToConfirm.length - MAX_CONFIRM_FILES));
+				paths.push(vscode.l10n.t('...{0} additional files not shown', resourcesToConfirm.length - MAX_CONFIRM_FILES));
 			}
 		}
 
@@ -278,14 +294,8 @@ class UpdateImportsOnFileRenameHandler extends Disposable {
 	}
 }
 
-export function register(
-	client: ITypeScriptServiceClient,
-	fileConfigurationManager: FileConfigurationManager,
-	handles: (uri: vscode.Uri) => Promise<boolean>,
-) {
-	return conditionalRegistration([
-		requireSomeCapability(client, ClientCapability.Semantic),
-	], () => {
+export function register(client: ITypeScriptServiceClient, fileConfigurationManager: FileConfigurationManager, handles: (uri: vscode.Uri) => Promise<boolean>) {
+	return conditionalRegistration([requireSomeCapability(client, ClientCapability.Semantic)], () => {
 		return new UpdateImportsOnFileRenameHandler(client, fileConfigurationManager, handles);
 	});
 }

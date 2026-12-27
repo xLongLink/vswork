@@ -34,7 +34,16 @@ import { ISerializedStringEdit, StringEdit } from '../core/edits/stringEdit.js';
 import { TextEdit as CoreTextEdit } from '../core/edits/textEdit.js';
 import { StringText } from '../core/text/abstractText.js';
 import { ensureDependenciesAreSet } from '../core/text/positionToOffset.js';
-import { computePackageStringDiff, DiffTimingRecorder, DiffTimings, IDiffAlgorithmOptions, IDiffTiming, IResolvedPackageDiffComputer, IStringDiffChange, noPackageDiffComputer } from './diffTiming.js';
+import {
+	computePackageStringDiff,
+	DiffTimingRecorder,
+	DiffTimings,
+	IDiffAlgorithmOptions,
+	IDiffTiming,
+	IResolvedPackageDiffComputer,
+	IStringDiffChange,
+	noPackageDiffComputer
+} from './diffTiming.js';
 import { ExternalLinesDiffComputer, getPackageDiffComputer, IPackageDiffComputer } from '../diff/externalLinesDiffComputer.js';
 
 export interface IMirrorModel extends IMirrorTextModel {
@@ -81,12 +90,9 @@ export class EditorWorker implements IDisposable, IWorkerTextModelSyncChannelSer
 	private _loadedPackageDiffComputer: IPackageDiffComputer | undefined;
 	private _packageDiffComputerFailed = false;
 
-	constructor(
-		private readonly _foreignModule: unknown | null = null
-	) { }
+	constructor(private readonly _foreignModule: unknown | null = null) {}
 
-	dispose(): void {
-	}
+	dispose(): void {}
 
 	public async $ping() {
 		return 'pong';
@@ -130,7 +136,13 @@ export class EditorWorker implements IDisposable, IWorkerTextModelSyncChannelSer
 
 	// ---- BEGIN diff --------------------------------------------------------------------------
 
-	public async $computeDiff(originalUrl: string, modifiedUrl: string, options: IDocumentDiffProviderOptions, algorithm: DiffAlgorithmName, verify: boolean = false): Promise<IDiffComputationResult | null> {
+	public async $computeDiff(
+		originalUrl: string,
+		modifiedUrl: string,
+		options: IDocumentDiffProviderOptions,
+		algorithm: DiffAlgorithmName,
+		verify: boolean = false
+	): Promise<IDiffComputationResult | null> {
 		const original = this._getModel(originalUrl);
 		const modified = this._getModel(modifiedUrl);
 		if (!original || !modified) {
@@ -148,22 +160,32 @@ export class EditorWorker implements IDisposable, IWorkerTextModelSyncChannelSer
 		return resolveLinesDiffComputer(algorithm);
 	}
 
-	private static toDiffComputationResult(originalTextModel: ICommonModel | ITextModel, modifiedTextModel: ICommonModel | ITextModel, computed: ILinesDiffWithFallback): IDiffComputationResult {
+	private static toDiffComputationResult(
+		originalTextModel: ICommonModel | ITextModel,
+		modifiedTextModel: ICommonModel | ITextModel,
+		computed: ILinesDiffWithFallback
+	): IDiffComputationResult {
 		const { result, validity, fallback } = computed;
 
-		const identical = (result.changes.length > 0 ? false : this._modelsAreIdentical(originalTextModel, modifiedTextModel));
+		const identical = result.changes.length > 0 ? false : this._modelsAreIdentical(originalTextModel, modifiedTextModel);
 
 		function getLineChanges(changes: readonly DetailedLineRangeMapping[]): ILineChange[] {
-			return changes.map(m => ([m.original.startLineNumber, m.original.endLineNumberExclusive, m.modified.startLineNumber, m.modified.endLineNumberExclusive, m.innerChanges?.map(m => [
-				m.originalRange.startLineNumber,
-				m.originalRange.startColumn,
-				m.originalRange.endLineNumber,
-				m.originalRange.endColumn,
-				m.modifiedRange.startLineNumber,
-				m.modifiedRange.startColumn,
-				m.modifiedRange.endLineNumber,
-				m.modifiedRange.endColumn,
-			])]));
+			return changes.map(m => [
+				m.original.startLineNumber,
+				m.original.endLineNumberExclusive,
+				m.modified.startLineNumber,
+				m.modified.endLineNumberExclusive,
+				m.innerChanges?.map(m => [
+					m.originalRange.startLineNumber,
+					m.originalRange.startColumn,
+					m.originalRange.endLineNumber,
+					m.originalRange.endColumn,
+					m.modifiedRange.startLineNumber,
+					m.modifiedRange.startColumn,
+					m.modifiedRange.endLineNumber,
+					m.modifiedRange.endColumn
+				])
+			]);
 		}
 
 		return {
@@ -172,13 +194,13 @@ export class EditorWorker implements IDisposable, IWorkerTextModelSyncChannelSer
 			validity,
 			fallback,
 			changes: getLineChanges(result.changes),
-			moves: result.moves.map(m => ([
+			moves: result.moves.map(m => [
 				m.lineRangeMapping.original.startLineNumber,
 				m.lineRangeMapping.original.endLineNumberExclusive,
 				m.lineRangeMapping.modified.startLineNumber,
 				m.lineRangeMapping.modified.endLineNumberExclusive,
 				getLineChanges(m.changes)
-			])),
+			])
 		};
 	}
 
@@ -198,7 +220,12 @@ export class EditorWorker implements IDisposable, IWorkerTextModelSyncChannelSer
 		return true;
 	}
 
-	public async $computeDirtyDiff(originalUrl: string, modifiedUrl: string, ignoreTrimWhitespace: boolean, options?: IDiffAlgorithmOptions): Promise<IChange[] | null> {
+	public async $computeDirtyDiff(
+		originalUrl: string,
+		modifiedUrl: string,
+		ignoreTrimWhitespace: boolean,
+		options?: IDiffAlgorithmOptions
+	): Promise<IChange[] | null> {
 		const resolved = options?.usePackage ? await this._resolvePackageDiffComputer() : noPackageDiffComputer;
 		const original = this._getModel(originalUrl);
 		const modified = this._getModel(modifiedUrl);
@@ -218,7 +245,7 @@ export class EditorWorker implements IDisposable, IWorkerTextModelSyncChannelSer
 					ignoreTrimWhitespace,
 					maxComputationTimeMs: 1000,
 					computeMoves: false,
-					extendToSubwords: false,
+					extendToSubwords: false
 				});
 				diff = { changes: result.changes.map(lineRangeMappingToChange), hitTimeout: result.hitTimeout };
 			} catch (e) {
@@ -270,14 +297,17 @@ export class EditorWorker implements IDisposable, IWorkerTextModelSyncChannelSer
 
 	private _loadPackageDiffComputer(): Promise<IPackageDiffComputer | undefined> {
 		if (!this._packageDiffComputer) {
-			this._packageDiffComputer = this._getPackageDiffComputer().then(computer => {
-				this._loadedPackageDiffComputer = computer;
-				return computer;
-			}, () => {
-				// The timings report the failure.
-				this._packageDiffComputerFailed = true;
-				return undefined;
-			});
+			this._packageDiffComputer = this._getPackageDiffComputer().then(
+				computer => {
+					this._loadedPackageDiffComputer = computer;
+					return computer;
+				},
+				() => {
+					// The timings report the failure.
+					this._packageDiffComputerFailed = true;
+					return undefined;
+				}
+			);
 		}
 		return this._packageDiffComputer;
 	}
@@ -287,13 +317,17 @@ export class EditorWorker implements IDisposable, IWorkerTextModelSyncChannelSer
 		return getPackageDiffComputer();
 	}
 
-	public async $computeStringDiff(original: string, modified: string, options: IStringDiffOptions, algorithm: DiffAlgorithmName): Promise<{ edit: ISerializedStringEdit; isCoarse: boolean }> {
+	public async $computeStringDiff(
+		original: string,
+		modified: string,
+		options: IStringDiffOptions,
+		algorithm: DiffAlgorithmName
+	): Promise<{ edit: ISerializedStringEdit; isCoarse: boolean }> {
 		const result = await computeStringDiffWithMetadata(original, modified, options, algorithm);
 		return { edit: result.edit.toJson(), isCoarse: result.isCoarse };
 	}
 
 	// ---- END diff --------------------------------------------------------------------------
-
 
 	// ---- BEGIN minimal edits ---------------------------------------------------------------
 
@@ -350,7 +384,6 @@ export class EditorWorker implements IDisposable, IWorkerTextModelSyncChannelSer
 		edits.length = writeIndex + 1;
 
 		for (let { range, text, eol } of edits) {
-
 			if (typeof eol === 'number') {
 				lastEol = eol;
 			}
@@ -388,7 +421,8 @@ export class EditorWorker implements IDisposable, IWorkerTextModelSyncChannelSer
 				const startLineContent = model.getLineContent(start.lineNumber);
 				const endLineContent = model.getLineContent(end.lineNumber);
 				const startFollowsHighSurrogate = start.column > 1 && isHighSurrogate(startLineContent.charCodeAt(start.column - 2));
-				const endFollowsHighSurrogate = end.column > 1 && end.column <= endLineContent.length && isHighSurrogate(endLineContent.charCodeAt(end.column - 2));
+				const endFollowsHighSurrogate =
+					end.column > 1 && end.column <= endLineContent.length && isHighSurrogate(endLineContent.charCodeAt(end.column - 2));
 				if (startFollowsHighSurrogate || endFollowsHighSurrogate) {
 					useOriginalEdit = true;
 					break;
@@ -442,7 +476,6 @@ export class EditorWorker implements IDisposable, IWorkerTextModelSyncChannelSer
 		});
 
 		for (let { range, text, eol } of edits) {
-
 			if (typeof eol === 'number') {
 				lastEol = eol;
 			}
@@ -545,8 +578,12 @@ export class EditorWorker implements IDisposable, IWorkerTextModelSyncChannelSer
 
 	private static readonly _suggestionsLimit = 10000;
 
-	public async $textualSuggest(modelUrls: string[], leadingWord: string | undefined, wordDef: string, wordDefFlags: string): Promise<{ words: string[]; duration: number } | null> {
-
+	public async $textualSuggest(
+		modelUrls: string[],
+		leadingWord: string | undefined,
+		wordDef: string,
+		wordDefFlags: string
+	): Promise<{ words: string[]; duration: number } | null> {
 		const sw = new StopWatch();
 		const wordDefRegExp = new RegExp(wordDef, wordDefFlags);
 		const seen = new Set<string>();
@@ -570,7 +607,6 @@ export class EditorWorker implements IDisposable, IWorkerTextModelSyncChannelSer
 
 		return { words: Array.from(seen), duration: sw.elapsed() };
 	}
-
 
 	// ---- END suggest --------------------------------------------------------------------------
 
@@ -607,7 +643,13 @@ export class EditorWorker implements IDisposable, IWorkerTextModelSyncChannelSer
 
 	//#endregion
 
-	public async $navigateValueSet(modelUrl: string, range: IRange, up: boolean, wordDef: string, wordDefFlags: string): Promise<IInplaceReplaceSupportResult | null> {
+	public async $navigateValueSet(
+		modelUrl: string,
+		range: IRange,
+		up: boolean,
+		wordDef: string,
+		wordDefFlags: string
+	): Promise<IInplaceReplaceSupportResult | null> {
 		const model = this._getModel(modelUrl);
 		if (!model) {
 			return null;
@@ -663,22 +705,31 @@ if (typeof importScripts === 'function') {
 
 function resolveLinesDiffComputer(algorithm: DiffAlgorithmName): ILinesDiffComputer | Promise<ILinesDiffComputer> {
 	switch (algorithm) {
-		case 'legacy': return linesDiffComputers.getLegacy();
-		case 'advanced': return linesDiffComputers.getDefault();
-		case 'advanced-external': return linesDiffComputers.getAdvancedExternal();
-		case 'advanced-wasm': return linesDiffComputers.getAdvancedWasm();
+		case 'legacy':
+			return linesDiffComputers.getLegacy();
+		case 'advanced':
+			return linesDiffComputers.getDefault();
+		case 'advanced-external':
+			return linesDiffComputers.getAdvancedExternal();
+		case 'advanced-wasm':
+			return linesDiffComputers.getAdvancedWasm();
 	}
 }
 
 /**
  * @internal
-*/
+ */
 export async function computeStringDiff(original: string, modified: string, options: IStringDiffOptions, algorithm: DiffAlgorithmName): Promise<StringEdit> {
 	return (await computeStringDiffWithMetadata(original, modified, options, algorithm)).edit;
 }
 
 /** @internal */
-export async function computeStringDiffWithMetadata(original: string, modified: string, options: IStringDiffOptions, algorithm: DiffAlgorithmName): Promise<IStringEditFromDiff> {
+export async function computeStringDiffWithMetadata(
+	original: string,
+	modified: string,
+	options: IStringDiffOptions,
+	algorithm: DiffAlgorithmName
+): Promise<IStringEditFromDiff> {
 	ensureDependenciesAreSet();
 
 	const originalText = new StringText(original);
@@ -686,7 +737,12 @@ export async function computeStringDiffWithMetadata(original: string, modified: 
 	const modifiedText = new StringText(modified);
 	const modifiedLines = modifiedText.getLines();
 
-	const diffOptions: ILinesDiffComputerOptions = { ignoreTrimWhitespace: false, maxComputationTimeMs: options.maxComputationTimeMs, computeMoves: false, extendToSubwords: false };
+	const diffOptions: ILinesDiffComputerOptions = {
+		ignoreTrimWhitespace: false,
+		maxComputationTimeMs: options.maxComputationTimeMs,
+		computeMoves: false,
+		extendToSubwords: false
+	};
 	if (options.computeRawChanges) {
 		if (algorithm !== 'advanced') {
 			throw new BugIndicatingError('Raw character changes require the built-in advanced diff algorithm.');

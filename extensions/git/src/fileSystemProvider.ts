@@ -4,7 +4,21 @@
  *--------------------------------------------------------------------------------------------*/
 
 import * as path from 'path';
-import { workspace, Uri, Disposable, Event, EventEmitter, window, FileSystemProvider, FileChangeEvent, FileStat, FileType, FileChangeType, FileSystemError, LogOutputChannel } from 'vscode';
+import {
+	workspace,
+	Uri,
+	Disposable,
+	Event,
+	EventEmitter,
+	window,
+	FileSystemProvider,
+	FileChangeEvent,
+	FileStat,
+	FileType,
+	FileChangeType,
+	FileSystemError,
+	LogOutputChannel
+} from 'vscode';
 import { debounce, throttle } from './decorators';
 import { fromGitUri, toGitUri } from './uri';
 import { Model, ModelChangeEvent, OriginalResourceChangeEvent } from './model';
@@ -40,7 +54,6 @@ function sanitizeRef(ref: string, path: string, submoduleOf: string | undefined,
 }
 
 export class GitFileSystemProvider implements FileSystemProvider {
-
 	private _onDidChangeFile = new EventEmitter<FileChangeEvent[]>();
 	readonly onDidChangeFile: Event<FileChangeEvent[]> = this._onDidChangeFile.event;
 
@@ -49,14 +62,17 @@ export class GitFileSystemProvider implements FileSystemProvider {
 	private mtime = new Date().getTime();
 	private disposables: Disposable[] = [];
 
-	constructor(private readonly model: Model, private readonly logger: LogOutputChannel) {
+	constructor(
+		private readonly model: Model,
+		private readonly logger: LogOutputChannel
+	) {
 		const cleanupHandle = setInterval(() => this.cleanup(), FIVE_MINUTES);
 
 		this.disposables.push(
 			model.onDidChangeRepository(this.onDidChangeRepository, this),
 			model.onDidChangeOriginalResource(this.onDidChangeOriginalResource, this),
 			workspace.registerFileSystemProvider('git', this, { isReadonly: true, isCaseSensitive: true }),
-			new Disposable(() => clearInterval(cleanupHandle)),
+			new Disposable(() => clearInterval(cleanupHandle))
 		);
 	}
 
@@ -70,7 +86,7 @@ export class GitFileSystemProvider implements FileSystemProvider {
 			return;
 		}
 
-		const diffOriginalResourceUri = toGitUri(uri, '~',);
+		const diffOriginalResourceUri = toGitUri(uri, '~');
 		const quickDiffOriginalResourceUri = toGitUri(uri, '', { replaceFileExtension: true });
 
 		this.mtime = new Date().getTime();
@@ -122,9 +138,9 @@ export class GitFileSystemProvider implements FileSystemProvider {
 
 		for (const row of this.cache.values()) {
 			const { path } = fromGitUri(row.uri);
-			const isOpen = loadedDocuments.has(row.uri.toString()) || workspace.textDocuments
-				.filter(d => d.uri.scheme === 'file')
-				.some(d => pathEquals(d.uri.fsPath, path));
+			const isOpen =
+				loadedDocuments.has(row.uri.toString()) ||
+				workspace.textDocuments.filter(d => d.uri.scheme === 'file').some(d => pathEquals(d.uri.fsPath, path));
 
 			if (isOpen || now - row.timestamp < THREE_MINUTES) {
 				cache.set(row.uri.toString(), row);
@@ -205,7 +221,7 @@ export class GitFileSystemProvider implements FileSystemProvider {
 
 		const repository = submoduleOf
 			? await this.getOrOpenRepository(submoduleOf)
-			: this.getRepositoryForSubmodule(uri) ?? await this.getOrOpenRepository(uri);
+			: (this.getRepositoryForSubmodule(uri) ?? (await this.getOrOpenRepository(uri)));
 
 		if (!repository) {
 			this.logger.warn(`[GitFileSystemProvider][stat] Repository not found - ${uri.toString()}`);
@@ -217,7 +233,7 @@ export class GitFileSystemProvider implements FileSystemProvider {
 			return { type: FileType.File, size: details.size, mtime: this.mtime, ctime: 0 };
 		} catch {
 			// Empty tree
-			if (ref === await repository.getEmptyTree()) {
+			if (ref === (await repository.getEmptyTree())) {
 				this.logger.warn(`[GitFileSystemProvider][stat] Empty tree - ${uri.toString()}`);
 				return { type: FileType.File, size: 0, mtime: this.mtime, ctime: 0 };
 			}
@@ -258,7 +274,7 @@ export class GitFileSystemProvider implements FileSystemProvider {
 		}
 
 		const submoduleParentRepository = this.getRepositoryForSubmodule(uri);
-		const repository = submoduleParentRepository ?? await this.getOrOpenRepository(uri);
+		const repository = submoduleParentRepository ?? (await this.getOrOpenRepository(uri));
 
 		if (!repository) {
 			this.logger.warn(`[GitFileSystemProvider][readFile] Repository not found - ${uri.toString()}`);
@@ -285,7 +301,7 @@ export class GitFileSystemProvider implements FileSystemProvider {
 			return await repository.buffer(sanitizedRef, path);
 		} catch {
 			// Empty tree
-			if (ref === await repository.getEmptyTree()) {
+			if (ref === (await repository.getEmptyTree())) {
 				this.logger.warn(`[GitFileSystemProvider][readFile] Empty tree - ${uri.toString()}`);
 				return new Uint8Array(0);
 			}

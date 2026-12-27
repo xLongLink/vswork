@@ -46,11 +46,10 @@ export const enum SocketDiagnosticsEventType {
 	ProtocolMessageRead = 'protocolMessageRead',
 	ProtocolHeaderWrite = 'protocolHeaderWrite',
 	ProtocolMessageWrite = 'protocolMessageWrite',
-	ProtocolWrite = 'protocolWrite',
+	ProtocolWrite = 'protocolWrite'
 }
 
 export namespace SocketDiagnostics {
-
 	export const enableDiagnostics = false;
 
 	export interface IRecord {
@@ -74,7 +73,12 @@ export namespace SocketDiagnostics {
 		return socketIds.get(nativeObject)!;
 	}
 
-	export function traceSocketEvent(nativeObject: unknown, socketDebugLabel: string, type: SocketDiagnosticsEventType, data?: VSBuffer | Uint8Array | ArrayBuffer | ArrayBufferView | any): void {
+	export function traceSocketEvent(
+		nativeObject: unknown,
+		socketDebugLabel: string,
+		type: SocketDiagnosticsEventType,
+		data?: VSBuffer | Uint8Array | ArrayBuffer | ArrayBufferView | any
+	): void {
 		if (!enableDiagnostics) {
 			return;
 		}
@@ -138,7 +142,7 @@ export type SocketCloseEvent = NodeSocketCloseEvent | WebSocketCloseEvent | unde
 
 export const enum SocketTimeoutReason {
 	UNACKNOWLEDGED_MESSAGE = 'unacknowledgedMessage',
-	KEEP_ALIVE = 'keepAlive',
+	KEEP_ALIVE = 'keepAlive'
 }
 
 export interface SocketTimeoutEvent {
@@ -168,7 +172,6 @@ function getEmptyBuffer(): VSBuffer {
 }
 
 export class ChunkStream {
-
 	private _chunks: VSBuffer[];
 	private _totalLength: number;
 
@@ -195,7 +198,6 @@ export class ChunkStream {
 	}
 
 	private _read(byteCount: number, advance: boolean): VSBuffer {
-
 		if (byteCount === 0) {
 			return getEmptyBuffer();
 		}
@@ -274,15 +276,24 @@ const enum ProtocolMessageType {
 
 function protocolMessageTypeToString(messageType: ProtocolMessageType) {
 	switch (messageType) {
-		case ProtocolMessageType.None: return 'None';
-		case ProtocolMessageType.Regular: return 'Regular';
-		case ProtocolMessageType.Control: return 'Control';
-		case ProtocolMessageType.Ack: return 'Ack';
-		case ProtocolMessageType.Disconnect: return 'Disconnect';
-		case ProtocolMessageType.ReplayRequest: return 'ReplayRequest';
-		case ProtocolMessageType.Pause: return 'PauseWriting';
-		case ProtocolMessageType.Resume: return 'ResumeWriting';
-		case ProtocolMessageType.KeepAlive: return 'KeepAlive';
+		case ProtocolMessageType.None:
+			return 'None';
+		case ProtocolMessageType.Regular:
+			return 'Regular';
+		case ProtocolMessageType.Control:
+			return 'Control';
+		case ProtocolMessageType.Ack:
+			return 'Ack';
+		case ProtocolMessageType.Disconnect:
+			return 'Disconnect';
+		case ProtocolMessageType.ReplayRequest:
+			return 'ReplayRequest';
+		case ProtocolMessageType.Pause:
+			return 'PauseWriting';
+		case ProtocolMessageType.Resume:
+			return 'ResumeWriting';
+		case ProtocolMessageType.KeepAlive:
+			return 'KeepAlive';
 	}
 }
 
@@ -309,11 +320,10 @@ export const enum ProtocolConstants {
 	/**
 	 * Send a message every 5 seconds to avoid that the connection is closed by the OS.
 	 */
-	KeepAliveSendTime = 5000, // 5 seconds
+	KeepAliveSendTime = 5000 // 5 seconds
 }
 
 class ProtocolMessage {
-
 	public writtenTime: number;
 
 	constructor(
@@ -331,7 +341,6 @@ class ProtocolMessage {
 }
 
 class ProtocolReader extends Disposable {
-
 	private readonly _socket: ISocket;
 	private _isDisposed: boolean;
 	private readonly _incomingData: ChunkStream;
@@ -367,7 +376,6 @@ class ProtocolReader extends Disposable {
 		this._incomingData.acceptChunk(data);
 
 		while (this._incomingData.byteLength >= this._state.readLen) {
-
 			const buff = this._incomingData.read(this._state.readLen);
 
 			if (this._state.readHead) {
@@ -380,8 +388,12 @@ class ProtocolReader extends Disposable {
 				this._state.id = buff.readUInt32BE(1);
 				this._state.ack = buff.readUInt32BE(5);
 
-				this._socket.traceSocketEvent(SocketDiagnosticsEventType.ProtocolHeaderRead, { messageType: protocolMessageTypeToString(this._state.messageType), id: this._state.id, ack: this._state.ack, messageSize: this._state.readLen });
-
+				this._socket.traceSocketEvent(SocketDiagnosticsEventType.ProtocolHeaderRead, {
+					messageType: protocolMessageTypeToString(this._state.messageType),
+					id: this._state.id,
+					ack: this._state.ack,
+					messageSize: this._state.readLen
+				});
 			} else {
 				// buff is the body
 				const messageType = this._state.messageType;
@@ -418,7 +430,6 @@ class ProtocolReader extends Disposable {
 }
 
 class ProtocolWriter {
-
 	private _isDisposed: boolean;
 	private _isPaused: boolean;
 	private readonly _socket: ISocket;
@@ -477,7 +488,12 @@ class ProtocolWriter {
 		header.writeUInt32BE(msg.ack, 5);
 		header.writeUInt32BE(msg.data.byteLength, 9);
 
-		this._socket.traceSocketEvent(SocketDiagnosticsEventType.ProtocolHeaderWrite, { messageType: protocolMessageTypeToString(msg.type), id: msg.id, ack: msg.ack, messageSize: msg.data.byteLength });
+		this._socket.traceSocketEvent(SocketDiagnosticsEventType.ProtocolHeaderWrite, {
+			messageType: protocolMessageTypeToString(msg.type),
+			id: msg.id,
+			ack: msg.ack,
+			messageSize: msg.data.byteLength
+		});
 		this._socket.traceSocketEvent(SocketDiagnosticsEventType.ProtocolMessageWrite, msg.data);
 
 		this._writeSoon(header, msg.data);
@@ -545,7 +561,6 @@ class ProtocolWriter {
  * Only Regular messages are counted, other messages are not counted, nor acknowledged.
  */
 export class Protocol extends Disposable implements IMessagePassingProtocol {
-
 	private _socket: ISocket;
 	private _socketWriter: ProtocolWriter;
 	private _socketReader: ProtocolReader;
@@ -562,11 +577,13 @@ export class Protocol extends Disposable implements IMessagePassingProtocol {
 		this._socketWriter = this._register(new ProtocolWriter(this._socket));
 		this._socketReader = this._register(new ProtocolReader(this._socket));
 
-		this._register(this._socketReader.onMessage((msg) => {
-			if (msg.type === ProtocolMessageType.Regular) {
-				this._onMessage.fire(msg.data);
-			}
-		}));
+		this._register(
+			this._socketReader.onMessage(msg => {
+				if (msg.type === ProtocolMessageType.Regular) {
+					this._onMessage.fire(msg.data);
+				}
+			})
+		);
 
 		this._register(this._socket.onClose(() => this._onDidDispose.fire()));
 	}
@@ -589,14 +606,19 @@ export class Protocol extends Disposable implements IMessagePassingProtocol {
 }
 
 export class Client<TContext = string> extends IPCClient<TContext> {
-
 	static fromSocket<TContext = string>(socket: ISocket, id: TContext): Client<TContext> {
 		return new Client(new Protocol(socket), id);
 	}
 
-	get onDidDispose(): Event<void> { return this.protocol.onDidDispose; }
+	get onDidDispose(): Event<void> {
+		return this.protocol.onDidDispose;
+	}
 
-	constructor(private protocol: Protocol | PersistentProtocol, id: TContext, ipcLogger: IIPCLogger | null = null) {
+	constructor(
+		private protocol: Protocol | PersistentProtocol,
+		id: TContext,
+		ipcLogger: IIPCLogger | null = null
+	) {
 		super(protocol, id, ipcLogger);
 	}
 
@@ -678,7 +700,6 @@ class QueueElement<T> {
 }
 
 class Queue<T> {
-
 	private _first: QueueElement<T> | null;
 	private _last: QueueElement<T> | null;
 
@@ -740,7 +761,6 @@ class Queue<T> {
 }
 
 export class LoadEstimator {
-
 	private static _HISTORY_LENGTH = 10;
 	private static _INSTANCE: LoadEstimator | null = null;
 	public static getInstance(): LoadEstimator {
@@ -814,7 +834,6 @@ export interface PersistentProtocolOptions {
  * Moreover, it will ensure no messages are lost if there are no event listeners.
  */
 export class PersistentProtocol implements IMessagePassingProtocol {
-
 	private _isReconnecting: boolean;
 	private _didSendDisconnect?: boolean;
 
@@ -1114,10 +1133,13 @@ export class PersistentProtocol implements IMessagePassingProtocol {
 			return;
 		}
 
-		this._incomingAckTimeout = setTimeout(() => {
-			this._incomingAckTimeout = null;
-			this._sendAckCheck();
-		}, ProtocolConstants.AcknowledgeTime - timeSinceLastIncomingMsg + 5);
+		this._incomingAckTimeout = setTimeout(
+			() => {
+				this._incomingAckTimeout = null;
+				this._sendAckCheck();
+			},
+			ProtocolConstants.AcknowledgeTime - timeSinceLastIncomingMsg + 5
+		);
 	}
 
 	private _recvAckCheck(): void {
@@ -1143,9 +1165,9 @@ export class PersistentProtocol implements IMessagePassingProtocol {
 		const timeSinceLastTimeout = Date.now() - this._lastSocketTimeoutTime;
 
 		if (
-			timeSinceOldestUnacknowledgedMsg >= ProtocolConstants.TimeoutTime
-			&& timeSinceLastReceivedSomeData >= ProtocolConstants.TimeoutTime
-			&& timeSinceLastTimeout >= ProtocolConstants.TimeoutTime
+			timeSinceOldestUnacknowledgedMsg >= ProtocolConstants.TimeoutTime &&
+			timeSinceLastReceivedSomeData >= ProtocolConstants.TimeoutTime &&
+			timeSinceLastTimeout >= ProtocolConstants.TimeoutTime
 		) {
 			// It's been a long time since our sent message was acknowledged
 			// and a long time since we received some data
@@ -1193,10 +1215,7 @@ export class PersistentProtocol implements IMessagePassingProtocol {
 		const timeSinceLastReceivedSomeData = now - this._socketReader.lastReadTime;
 		const timeSinceLastTimeout = now - this._lastSocketTimeoutTime;
 
-		if (
-			timeSinceLastReceivedSomeData >= ProtocolConstants.TimeoutTime
-			&& timeSinceLastTimeout >= ProtocolConstants.TimeoutTime
-		) {
+		if (timeSinceLastReceivedSomeData >= ProtocolConstants.TimeoutTime && timeSinceLastTimeout >= ProtocolConstants.TimeoutTime) {
 			// But this might be caused by the event loop being busy and failing to read messages
 			if (!this._loadEstimator.hasHighLoad()) {
 				this._lastSocketTimeoutTime = now;

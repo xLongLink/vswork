@@ -29,10 +29,10 @@ suite('MCP Dev Mode', () => {
 		let stopCalls = 0;
 
 		const collection = upcastPartial<McpCollectionDefinition>({
-			presentation: { origin: URI.joinPath(root, '.vscode', 'mcp.json') },
+			presentation: { origin: URI.joinPath(root, '.vscode', 'mcp.json') }
 		});
 		const definition = upcastPartial<McpServerDefinition>({
-			devMode: { watch: ['mcp/*.mjs', '!mcp/excluded/**'] },
+			devMode: { watch: ['mcp/*.mjs', '!mcp/excluded/**'] }
 		});
 		const definitions = constObservable({ collection, server: definition });
 		const server = upcastPartial<IMcpServer>({
@@ -43,7 +43,7 @@ suite('MCP Dev Mode', () => {
 			},
 			stop: async () => {
 				stopCalls++;
-			},
+			}
 		});
 		const fileService = upcastPartial<IFileService>({
 			watch: (resource, options) => {
@@ -52,36 +52,42 @@ suite('MCP Dev Mode', () => {
 				return Disposable.None;
 			},
 			hasCapability: () => false,
-			onDidFilesChange: fileChanges.event,
+			onDidFilesChange: fileChanges.event
 		});
 		const workspaceContextService = upcastPartial<IWorkspaceContextService>({
-			getWorkspaceFolder: () => toWorkspaceFolder(root),
+			getWorkspaceFolder: () => toWorkspaceFolder(root)
 		});
 		const registry = upcastPartial<IMcpRegistry>({
-			delegates: constObservable([]),
+			delegates: constObservable([])
 		});
 
 		store.add(new McpDevModeServerAttache(server, { lastModeDebugged: false }, registry, fileService, workspaceContextService));
-		fileChanges.fire(new FileChangesEvent([
-			{ resource: URI.joinPath(root, '.custom', 'agent.agent.md'), type: FileChangeType.UPDATED },
-			{ resource: URI.joinPath(root, 'mcp', 'excluded', 'server.mjs'), type: FileChangeType.UPDATED },
-		], false));
+		fileChanges.fire(
+			new FileChangesEvent(
+				[
+					{ resource: URI.joinPath(root, '.custom', 'agent.agent.md'), type: FileChangeType.UPDATED },
+					{ resource: URI.joinPath(root, 'mcp', 'excluded', 'server.mjs'), type: FileChangeType.UPDATED }
+				],
+				false
+			)
+		);
 		await timeout(0);
-		fileChanges.fire(new FileChangesEvent([
-			{ resource: URI.joinPath(root, 'mcp', 'server.mjs'), type: FileChangeType.UPDATED },
-		], false));
+		fileChanges.fire(new FileChangesEvent([{ resource: URI.joinPath(root, 'mcp', 'server.mjs'), type: FileChangeType.UPDATED }], false));
 		await timeout(0);
 
-		assert.deepStrictEqual({
-			watchedResource: watchedResource?.toString(),
-			watchOptions,
-			startCalls,
-			stopCalls,
-		}, {
-			watchedResource: root.toString(),
-			watchOptions: { excludes: [], recursive: true },
-			startCalls: 1,
-			stopCalls: 1,
-		});
+		assert.deepStrictEqual(
+			{
+				watchedResource: watchedResource?.toString(),
+				watchOptions,
+				startCalls,
+				stopCalls
+			},
+			{
+				watchedResource: root.toString(),
+				watchOptions: { excludes: [], recursive: true },
+				startCalls: 1,
+				stopCalls: 1
+			}
+		);
 	});
 });

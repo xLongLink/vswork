@@ -15,13 +15,11 @@ export interface IFoldingRangeData extends FoldingRange {
 	rank: number;
 }
 
-const foldingContext: FoldingContext = {
-};
+const foldingContext: FoldingContext = {};
 
 const ID_SYNTAX_PROVIDER = 'syntax';
 
 export class SyntaxRangeProvider implements RangeProvider {
-
 	readonly id = ID_SYNTAX_PROVIDER;
 
 	readonly disposables: DisposableStore;
@@ -164,9 +162,7 @@ class RangesCollector {
 			}
 			return new FoldingRegions(startIndexes, endIndexes, types);
 		}
-
 	}
-
 }
 
 export function sanitizeRanges(rangeData: IFoldingRangeData[], foldingRangesLimit: FoldingLimitReporter): FoldingRegions {

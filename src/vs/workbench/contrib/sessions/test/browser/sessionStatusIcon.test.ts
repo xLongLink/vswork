@@ -29,7 +29,7 @@ function getRenderedIcons(container: HTMLElement): IRenderedIcon[] {
 			className: child.className,
 			fadingOut: child.dataset.iconFadingOut,
 			opacity: child.style.opacity,
-			transition: child.style.transition,
+			transition: child.style.transition
 		};
 	});
 }
@@ -39,11 +39,11 @@ suite('Sessions - SessionStatusIcon', () => {
 
 	test('snaps on session rebind and cross-fades same-session status changes', () => {
 		const container = document.createElement('div');
-		const modelService = new class extends mock<ISessionsListModelService>() {
+		const modelService = new (class extends mock<ISessionsListModelService>() {
 			override getStatusIcon(status: SessionStatus) {
 				return status === SessionStatus.Error ? Codicon.error : Codicon.check;
 			}
-		}();
+		})();
 		const icon = store.add(new SessionStatusIcon(container, new TestAccessibilityService(), modelService));
 		const firstSession = URI.parse('session:first');
 		const secondSession = URI.parse('session:second');
@@ -57,60 +57,77 @@ suite('Sessions - SessionStatusIcon', () => {
 		icon.setStatus(SessionStatus.Completed, true, false, undefined, secondSession);
 		const transitioned = getRenderedIcons(container);
 
-		assert.deepStrictEqual({ initial, rebound, transitioned }, {
-			initial: [{
-				className: 'codicon codicon-check',
-				fadingOut: undefined,
-				opacity: '',
-				transition: '',
-			}],
-			rebound: [{
-				className: 'codicon codicon-error',
-				fadingOut: undefined,
-				opacity: '',
-				transition: '',
-			}],
-			transitioned: [{
-				className: 'codicon codicon-error',
-				fadingOut: '1',
-				opacity: '',
-				transition: 'opacity 180ms',
-			}, {
-				className: 'codicon codicon-check',
-				fadingOut: undefined,
-				opacity: '0',
-				transition: 'opacity 180ms',
-			}],
-		});
+		assert.deepStrictEqual(
+			{ initial, rebound, transitioned },
+			{
+				initial: [
+					{
+						className: 'codicon codicon-check',
+						fadingOut: undefined,
+						opacity: '',
+						transition: ''
+					}
+				],
+				rebound: [
+					{
+						className: 'codicon codicon-error',
+						fadingOut: undefined,
+						opacity: '',
+						transition: ''
+					}
+				],
+				transitioned: [
+					{
+						className: 'codicon codicon-error',
+						fadingOut: '1',
+						opacity: '',
+						transition: 'opacity 180ms'
+					},
+					{
+						className: 'codicon codicon-check',
+						fadingOut: undefined,
+						opacity: '0',
+						transition: 'opacity 180ms'
+					}
+				]
+			}
+		);
 	});
 
 	for (const reducedMotion of [false, true]) {
 		test(`renders needs-attention as a static report-question icon${reducedMotion ? ' with reduced motion' : ''}`, () => {
 			const container = document.createElement('div');
-			const modelService = new class extends mock<ISessionsListModelService>() {
+			const modelService = new (class extends mock<ISessionsListModelService>() {
 				override getStatusIcon() {
 					return Codicon.reportQuestion;
 				}
-			}();
-			const accessibilityService = new class extends TestAccessibilityService {
-				override isMotionReduced(): boolean { return reducedMotion; }
-			}();
+			})();
+			const accessibilityService = new (class extends TestAccessibilityService {
+				override isMotionReduced(): boolean {
+					return reducedMotion;
+				}
+			})();
 			const icon = store.add(new SessionStatusIcon(container, accessibilityService, modelService));
 
 			icon.setStatus(SessionStatus.NeedsInput, true, false, undefined, URI.parse('session:attention'));
 
-			assert.deepStrictEqual({
-				icons: getRenderedIcons(container),
-				pulses: container.classList.contains('session-icon-pulse'),
-			}, {
-				icons: [{
-					className: 'codicon codicon-report-question',
-					fadingOut: undefined,
-					opacity: '',
-					transition: '',
-				}],
-				pulses: false,
-			});
+			assert.deepStrictEqual(
+				{
+					icons: getRenderedIcons(container),
+					pulses: container.classList.contains('session-icon-pulse')
+				},
+				{
+					icons: [
+						{
+							className: 'codicon codicon-report-question',
+							fadingOut: undefined,
+							opacity: '',
+							transition: ''
+						}
+					],
+					pulses: false
+				}
+			);
 		});
 	}
 });

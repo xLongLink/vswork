@@ -37,7 +37,8 @@ export class ChatMcpServersInteractionContentPart extends Disposable implements 
 			return [];
 		}
 
-		return this.context.element.session.getItems()
+		return this.context.element.session
+			.getItems()
 			.filter((r, i): r is IChatResponseViewModel => isResponseVM(r) && i < this.context.elementIndex)
 			.flatMap(i => i.response.value.filter(c => c.kind === 'mcpServersStarting'))
 			.map(p => p.state?.get());
@@ -49,7 +50,7 @@ export class ChatMcpServersInteractionContentPart extends Disposable implements 
 		@IMcpService private readonly mcpService: IMcpService,
 		@IInstantiationService private readonly instantiationService: IInstantiationService,
 		@IOpenerService private readonly _openerService: IOpenerService,
-		@IMarkdownRendererService private readonly _markdownRendererService: IMarkdownRendererService,
+		@IMarkdownRendererService private readonly _markdownRendererService: IMarkdownRendererService
 	) {
 		super();
 
@@ -57,10 +58,12 @@ export class ChatMcpServersInteractionContentPart extends Disposable implements 
 
 		// Listen to autostart state changes if available
 		if (data.state) {
-			this._register(autorun(reader => {
-				const state = data.state!.read(reader);
-				this.updateForState(state);
-			}));
+			this._register(
+				autorun(reader => {
+					const state = data.state!.read(reader);
+					this.updateForState(state);
+				})
+			);
 		}
 	}
 
@@ -104,45 +107,58 @@ export class ChatMcpServersInteractionContentPart extends Disposable implements 
 	}
 
 	private createServerCommandLinks(servers: Array<{ id: string; label: string }>): string {
-		return servers.map(s => createMarkdownCommandLink({
-			text: '`' + escapeMarkdownSyntaxTokens(s.label) + '`',
-			id: McpCommandIds.ServerOptions,
-			arguments: [s.id],
-			tooltip: localize('mcp.server.options.tooltip', 'Show options for {0}', s.label),
-		}, false)).join(', ');
+		return servers
+			.map(s =>
+				createMarkdownCommandLink(
+					{
+						text: '`' + escapeMarkdownSyntaxTokens(s.label) + '`',
+						id: McpCommandIds.ServerOptions,
+						arguments: [s.id],
+						tooltip: localize('mcp.server.options.tooltip', 'Show options for {0}', s.label)
+					},
+					false
+				)
+			)
+			.join(', ');
 	}
 
 	private updateDetailedProgress(state: IAutostartResult): void {
 		const skipText = createMarkdownCommandLink({
 			text: localize('mcp.skip.link', 'Skip?'),
 			id: McpCommandIds.SkipCurrentAutostart,
-			tooltip: localize('mcp.skip.tooltip', 'Skip starting this MCP server'),
+			tooltip: localize('mcp.skip.tooltip', 'Skip starting this MCP server')
 		});
 
 		let content: MarkdownString;
 		if (state.starting.length === 0) {
-			content = new MarkdownString(undefined, { isTrusted: true }).appendText(localize('mcp.working.mcp', 'Activating MCP extensions...') + ' ').appendMarkdown(skipText);
+			content = new MarkdownString(undefined, { isTrusted: true })
+				.appendText(localize('mcp.working.mcp', 'Activating MCP extensions...') + ' ')
+				.appendMarkdown(skipText);
 		} else {
 			// Update to show specific server names as command links
 			const serverLinks = this.createServerCommandLinks(state.starting);
-			content = new MarkdownString(undefined, { isTrusted: true }).appendMarkdown(localize('mcp.starting.servers', 'Starting MCP servers {0}...', serverLinks) + ' ').appendMarkdown(skipText);
+			content = new MarkdownString(undefined, { isTrusted: true })
+				.appendMarkdown(localize('mcp.starting.servers', 'Starting MCP servers {0}...', serverLinks) + ' ')
+				.appendMarkdown(skipText);
 		}
 
 		if (this.workingProgressPart) {
 			this.workingProgressPart.updateMessage(content);
 		} else {
-			this.workingProgressPart = this._register(this.instantiationService.createInstance(
-				ChatProgressContentPart,
-				{ kind: 'progressMessage', content },
-				this._markdownRendererService,
-				this.context,
-				true, // forceShowSpinner
-				true, // forceShowMessage
-				undefined, // icon
-				undefined, // toolInvocation
-				false, // no shimmer for now
-				undefined, // isWorkingProgress
-			));
+			this.workingProgressPart = this._register(
+				this.instantiationService.createInstance(
+					ChatProgressContentPart,
+					{ kind: 'progressMessage', content },
+					this._markdownRendererService,
+					this.context,
+					true, // forceShowSpinner
+					true, // forceShowMessage
+					undefined, // icon
+					undefined, // toolInvocation
+					false, // no shimmer for now
+					undefined // isWorkingProgress
+				)
+			);
 			this.domNode.appendChild(this.workingProgressPart.domNode);
 		}
 	}
@@ -173,19 +189,25 @@ export class ChatMcpServersInteractionContentPart extends Disposable implements 
 		const count = serversRequiringInteraction.length;
 		const links = this.createServerCommandLinks(serversRequiringInteraction);
 
-		const content = count === 1
-			? localize('mcp.start.single', 'The MCP server {0} may have new tools and requires interaction to start. [Start it now?]({1})', links, '#start')
-			: localize('mcp.start.multiple', 'The MCP servers {0} may have new tools and require interaction to start. [Start them now?]({1})', links, '#start');
+		const content =
+			count === 1
+				? localize('mcp.start.single', 'The MCP server {0} may have new tools and requires interaction to start. [Start it now?]({1})', links, '#start')
+				: localize(
+						'mcp.start.multiple',
+						'The MCP servers {0} may have new tools and require interaction to start. [Start them now?]({1})',
+						links,
+						'#start'
+					);
 		const str = new MarkdownString(content, { isTrusted: true });
-		const messageMd = this.interactionMd.value = this._markdownRendererService.render(str, {
-			actionHandler: (content) => {
+		const messageMd = (this.interactionMd.value = this._markdownRendererService.render(str, {
+			actionHandler: content => {
 				if (!content.startsWith('command:')) {
 					this._start(startLink!);
 					return Promise.resolve(true);
 				}
 				return openLinkFromMarkdown(this._openerService, content, true);
 			}
-		});
+		}));
 
 		// eslint-disable-next-line eslint-js/no-restricted-syntax
 		const startLink = [...messageMd.element.querySelectorAll('a')].find(a => !a.getAttribute('data-href')?.startsWith('command:'));
@@ -216,7 +238,7 @@ export class ChatMcpServersInteractionContentPart extends Disposable implements 
 			// Start servers in sequence with progress updates
 			for (let i = 0; i < serversToStart.length; i++) {
 				const serverInfo = serversToStart[i];
-				startLink.textContent = localize('mcp.starting', "Starting {0}...", serverInfo.label);
+				startLink.textContent = localize('mcp.starting', 'Starting {0}...', serverInfo.label);
 
 				const server = this.mcpService.servers.get().find(s => s.definition.id === serverInfo.id);
 				if (server) {

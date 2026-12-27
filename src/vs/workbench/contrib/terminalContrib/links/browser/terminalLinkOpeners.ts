@@ -31,20 +31,21 @@ import { detectLinks, getLinkSuffix, ILinkSuffix } from './terminalLinkParsing.j
 import { IShellLaunchConfig, ITerminalLogService } from '../../../../../platform/terminal/common/terminal.js';
 
 function getSuffixSelection(suffix: ILinkSuffix | null | undefined): ITextEditorSelection | undefined {
-	return suffix?.row === undefined ? undefined : {
-		startLineNumber: suffix.row,
-		startColumn: suffix.col ?? 1,
-		endLineNumber: suffix.rowEnd,
-		endColumn: suffix.colEnd
-	};
+	return suffix?.row === undefined
+		? undefined
+		: {
+				startLineNumber: suffix.row,
+				startColumn: suffix.col ?? 1,
+				endLineNumber: suffix.rowEnd,
+				endColumn: suffix.colEnd
+			};
 }
 
 export class TerminalLocalFileLinkOpener implements ITerminalLinkOpener {
 	constructor(
 		@IEditorService private readonly _editorService: IEditorService,
-		@IEditorGroupsService private readonly _editorGroupsService: IEditorGroupsService,
-	) {
-	}
+		@IEditorGroupsService private readonly _editorGroupsService: IEditorGroupsService
+	) {}
 
 	/**
 	 * The group a file opens in: the active one, unless that is in a part other than the main part of its window, such as a
@@ -65,10 +66,13 @@ export class TerminalLocalFileLinkOpener implements ITerminalLinkOpener {
 		}
 		const linkSuffix = link.parsedLink ? link.parsedLink.suffix : getLinkSuffix(link.text);
 		const selection = link.selection ?? getSuffixSelection(linkSuffix);
-		await this._editorService.openEditor({
-			resource: link.uri,
-			options: { pinned: true, selection, revealIfOpened: true }
-		}, this._getRevealGroup(link.uri, this._getTargetGroup()));
+		await this._editorService.openEditor(
+			{
+				resource: link.uri,
+				options: { pinned: true, selection, revealIfOpened: true }
+			},
+			this._getRevealGroup(link.uri, this._getTargetGroup())
+		);
 	}
 
 	/**
@@ -86,8 +90,7 @@ export class TerminalLocalFileLinkOpener implements ITerminalLinkOpener {
 }
 
 export class TerminalLocalFolderInWorkspaceLinkOpener implements ITerminalLinkOpener {
-	constructor(@ICommandService private readonly _commandService: ICommandService) {
-	}
+	constructor(@ICommandService private readonly _commandService: ICommandService) {}
 
 	async open(link: ITerminalSimpleLink): Promise<void> {
 		if (!link.uri) {
@@ -98,8 +101,7 @@ export class TerminalLocalFolderInWorkspaceLinkOpener implements ITerminalLinkOp
 }
 
 export class TerminalLocalFolderOutsideWorkspaceLinkOpener implements ITerminalLinkOpener {
-	constructor(@IHostService private readonly _hostService: IHostService) {
-	}
+	constructor(@IHostService private readonly _hostService: IHostService) {}
 
 	async open(link: ITerminalSimpleLink): Promise<void> {
 		if (!link.uri) {
@@ -124,7 +126,7 @@ export class TerminalSearchLinkOpener implements ITerminalLinkOpener {
 		@ISearchService private readonly _searchService: ISearchService,
 		@ITerminalLogService private readonly _logService: ITerminalLogService,
 		@IWorkbenchEnvironmentService private readonly _workbenchEnvironmentService: IWorkbenchEnvironmentService,
-		@IWorkspaceContextService private readonly _workspaceContextService: IWorkspaceContextService,
+		@IWorkspaceContextService private readonly _workspaceContextService: IWorkspaceContextService
 	) {
 		this._fileQueryBuilder = instantiationService.createInstance(QueryBuilder);
 	}
@@ -180,7 +182,7 @@ export class TerminalSearchLinkOpener implements ITerminalLinkOpener {
 
 		// If any of the names of the folders in the workspace matches
 		// a prefix of the link, remove that prefix and continue
-		this._workspaceContextService.getWorkspace().folders.forEach((folder) => {
+		this._workspaceContextService.getWorkspace().folders.forEach(folder => {
 			if (text.substring(0, folder.name.length + 1) === folder.name + pathSeparator) {
 				text = text.substring(folder.name.length + 1);
 				return;
@@ -325,7 +327,7 @@ export class TerminalUrlLinkOpener implements ITerminalLinkOpener {
 		@IFileService private readonly _fileService: IFileService,
 		@IUriIdentityService private readonly _uriIdentityService: IUriIdentityService,
 		@IWorkspaceContextService private readonly _workspaceContextService: IWorkspaceContextService,
-		@ITerminalLogService private readonly _logService: ITerminalLogService,
+		@ITerminalLogService private readonly _logService: ITerminalLogService
 	) {
 		// Shared task scrollback can contain output from both local custom ptys and remote shells.
 		const isTask = shellLaunchConfig?.type === 'Task' || shellLaunchConfig?.attachPersistentProcess?.reconnectionProperties?.ownerId === 'Task';
@@ -345,9 +347,8 @@ export class TerminalUrlLinkOpener implements ITerminalLinkOpener {
 			if (remoteAuthority && !link.uri.authority && !isWslInteropPath) {
 				const resource = toLocalResource(link.uri, remoteAuthority, Schemas.vscodeRemote);
 				const suffix = resource.fragment ? getLinkSuffix(`#${resource.fragment}`) : undefined;
-				const { uri, selection } = suffix?.suffix.index === 0
-					? { uri: resource.with({ fragment: '' }), selection: getSuffixSelection(suffix) }
-					: extractSelection(resource);
+				const { uri, selection } =
+					suffix?.suffix.index === 0 ? { uri: resource.with({ fragment: '' }), selection: getSuffixSelection(suffix) } : extractSelection(resource);
 				return this._openFileSchemeLink({ ...link, uri, selection: link.selection ?? selection });
 			}
 			try {

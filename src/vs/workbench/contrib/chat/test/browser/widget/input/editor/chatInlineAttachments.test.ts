@@ -99,34 +99,60 @@ suite('ChatInlineAttachments', () => {
 	 * does not.
 	 * @param showsSessionLinks Whether a widget can show the sessions that links in the input link to, as in the Agents window.
 	 */
-	function createInput(text: string, showsPills = true, renderEditor = false, showsSessionLinks = false, preview?: () => HTMLElement, previewHover?: IManagedHover): ITestInput {
+	function createInput(
+		text: string,
+		showsPills = true,
+		renderEditor = false,
+		showsSessionLinks = false,
+		preview?: () => HTMLElement,
+		previewHover?: IManagedHover
+	): ITestInput {
 		const disposables = store.add(new DisposableStore());
 		const configurationService = new TestConfigurationService({ [ChatConfiguration.InlineAttachmentsEnabled]: true });
 		const instantiationService = createCodeEditorServices(disposables, new ServiceCollection([IConfigurationService, configurationService]));
 		if (renderEditor && preview) {
 			instantiationService.stub(IContextKeyService, disposables.add(new ContextKeyService(configurationService)));
 		}
-		instantiationService.stub(ILabelService, new class extends mock<ILabelService>() {
-			override getUriLabel(uri: URI): string { return uri.path; }
-		});
-		instantiationService.stub(IFileService, new class extends mock<IFileService>() {
-			override createWatcher(): IFileSystemWatcher { return { onDidChange: Event.None, dispose: () => { } }; }
-		});
-		instantiationService.stub(ISharedWebContentExtractorService, new class extends mock<ISharedWebContentExtractorService>() { });
-		instantiationService.stub(IChatAttachmentResolveService, new class extends mock<IChatAttachmentResolveService>() { });
+		instantiationService.stub(
+			ILabelService,
+			new (class extends mock<ILabelService>() {
+				override getUriLabel(uri: URI): string {
+					return uri.path;
+				}
+			})()
+		);
+		instantiationService.stub(
+			IFileService,
+			new (class extends mock<IFileService>() {
+				override createWatcher(): IFileSystemWatcher {
+					return { onDidChange: Event.None, dispose: () => {} };
+				}
+			})()
+		);
+		instantiationService.stub(ISharedWebContentExtractorService, new (class extends mock<ISharedWebContentExtractorService>() {})());
+		instantiationService.stub(IChatAttachmentResolveService, new (class extends mock<IChatAttachmentResolveService>() {})());
 		instantiationService.stub(IWorkbenchGitHubService, upcastPartial<IWorkbenchGitHubService>({ onDidChangeDefaultClient: Event.None }));
 		instantiationService.stub(IMarkerDecorationsService, upcastPartial<IMarkerDecorationsService>({ getMarker: () => null }));
-		instantiationService.stub(IContextMenuService, upcastPartial<IContextMenuService>({
-			onDidShowContextMenu: Event.None,
-			onDidHideContextMenu: Event.None,
-		}));
-		instantiationService.stub(IExtensionService, new class extends mock<IExtensionService>() {
-			override readonly extensions = [];
-		});
+		instantiationService.stub(
+			IContextMenuService,
+			upcastPartial<IContextMenuService>({
+				onDidShowContextMenu: Event.None,
+				onDidHideContextMenu: Event.None
+			})
+		);
+		instantiationService.stub(
+			IExtensionService,
+			new (class extends mock<IExtensionService>() {
+				override readonly extensions = [];
+			})()
+		);
 		instantiationService.stub(IProductService, upcastPartial<IProductService>({ urlProtocol: 'code-oss' }));
-		instantiationService.stub(IChatAttachmentWidgetRegistry, upcastPartial<IChatAttachmentWidgetRegistry>({
-			hasFactory: kind => showsSessionLinks && kind === 'sessionLink',
-		}));
+		instantiationService.stub(
+			IChatAttachmentWidgetRegistry,
+			upcastPartial<IChatAttachmentWidgetRegistry>({
+				hasFactory: kind => showsSessionLinks && kind === 'sessionLink'
+			})
+		);
 
 		const model = disposables.add(instantiateTextModel(instantiationService, text));
 		let editor: ICodeEditor;
@@ -137,13 +163,28 @@ suite('ChatInlineAttachments', () => {
 			if (overflowWidgetsDomNode) {
 				disposables.add(toDisposable(() => overflowWidgetsDomNode.remove()));
 			}
-			editor = disposables.add(instantiationService.createInstance(CodeEditorWidget, dom.append(container, dom.$('div')), {
-				dimension: { width: 600, height: 200 },
-				overflowWidgetsDomNode,
-			}, {
-				contributions: preview ? [{ id: ContentHoverController.ID, ctor: ContentHoverController as EditorContributionCtor, instantiation: EditorContributionInstantiation.Lazy }] : [],
-				isSimpleWidget: true,
-			}));
+			editor = disposables.add(
+				instantiationService.createInstance(
+					CodeEditorWidget,
+					dom.append(container, dom.$('div')),
+					{
+						dimension: { width: 600, height: 200 },
+						overflowWidgetsDomNode
+					},
+					{
+						contributions: preview
+							? [
+									{
+										id: ContentHoverController.ID,
+										ctor: ContentHoverController as EditorContributionCtor,
+										instantiation: EditorContributionInstantiation.Lazy
+									}
+								]
+							: [],
+						isSimpleWidget: true
+					}
+				)
+			);
 			editor.setModel(model);
 		} else {
 			editor = disposables.add(instantiateTestCodeEditor(instantiationService, model));
@@ -158,46 +199,70 @@ suite('ChatInlineAttachments', () => {
 			addReference: reference => {
 				references.push(reference);
 				onDidChangeReferences.fire();
-			},
+			}
 		});
-		const widget = new class extends mock<IChatWidget>() {
+		const widget = new (class extends mock<IChatWidget>() {
 			override readonly inputEditor = editor;
 			override readonly parsedInput: IParsedChatRequest = { text: '', parts: [] };
 			override readonly onDidChangeParsedInput = onDidChangeParsedInput.event;
 			override getContrib<T extends IChatWidgetContrib>(id: string): T | undefined {
-				return id === ChatDynamicVariableModel.ID ? dynamicVariableModel as IChatWidgetContrib as T : undefined;
+				return id === ChatDynamicVariableModel.ID ? (dynamicVariableModel as IChatWidgetContrib as T) : undefined;
 			}
-			override refreshParsedInput(): void { }
-		};
+			override refreshParsedInput(): void {}
+		})();
 		instantiationService.stub(IChatWidgetService, upcastPartial<IChatWidgetService>({ getWidgetByInputUri: () => widget }));
 		const attachmentResolvers: (GitHubResourceDetailsResolver | undefined)[] = [];
 		let sessionResource = URI.parse('chat-session:test-1');
-		const dnd = renderEditor ? disposables.add(instantiationService.createInstance(ChatDragAndDrop, () => widget, {
-			get attachments() { return attachments.attachments; },
-			addAttachments: entries => attachments.addContext(...entries),
-		}, { overlayBackground: 'editor.background', listForeground: 'editor.foreground', listBackground: 'editor.background' })) : undefined;
+		const dnd = renderEditor
+			? disposables.add(
+					instantiationService.createInstance(
+						ChatDragAndDrop,
+						() => widget,
+						{
+							get attachments() {
+								return attachments.attachments;
+							},
+							addAttachments: entries => attachments.addContext(...entries)
+						},
+						{ overlayBackground: 'editor.background', listForeground: 'editor.foreground', listBackground: 'editor.background' }
+					)
+				)
+			: undefined;
 		if (dnd) {
 			const container = editor.getContainerDomNode().parentElement!;
 			dnd.addOverlay(container, container, editor.getContainerDomNode());
 		}
 		const rendered: IChatRequestVariableEntry[] = [];
-		const controller = disposables.add(instantiationService.createInstance(ChatInlineAttachments, editor, attachments, {
-			widget: showsPills ? widget : undefined,
-			get sessionResource() { return sessionResource; },
-			createAttachmentWidget: (attachment, container, options) => {
-				attachmentResolvers.push(options.gitHubResourceDetailsResolver);
-				rendered.push(attachment);
-				const element = dom.append(container, dom.$('span.chat-attached-context-attachment', undefined, attachment.name));
-				const onDidChangePreview = new Emitter<void>();
-				return {
-					element, supportsPreview: !!preview, getPreviewHoverContent: preview, previewHover,
-					onDidChangePreview: onDidChangePreview.event, onDidDelete: Event.None, onDidOpen: Event.None,
-					dispose: () => { onDidChangePreview.fire(); onDidChangePreview.dispose(); element.remove(); },
-				};
-			},
-			removeAttachments: (removed: readonly IChatRequestVariableEntry[]) => attachments.delete(...removed.map(attachment => attachment.id)),
-			resetDragState: () => dnd?.resetDragState(),
-		}));
+		const controller = disposables.add(
+			instantiationService.createInstance(ChatInlineAttachments, editor, attachments, {
+				widget: showsPills ? widget : undefined,
+				get sessionResource() {
+					return sessionResource;
+				},
+				createAttachmentWidget: (attachment, container, options) => {
+					attachmentResolvers.push(options.gitHubResourceDetailsResolver);
+					rendered.push(attachment);
+					const element = dom.append(container, dom.$('span.chat-attached-context-attachment', undefined, attachment.name));
+					const onDidChangePreview = new Emitter<void>();
+					return {
+						element,
+						supportsPreview: !!preview,
+						getPreviewHoverContent: preview,
+						previewHover,
+						onDidChangePreview: onDidChangePreview.event,
+						onDidDelete: Event.None,
+						onDidOpen: Event.None,
+						dispose: () => {
+							onDidChangePreview.fire();
+							onDidChangePreview.dispose();
+							element.remove();
+						}
+					};
+				},
+				removeAttachments: (removed: readonly IChatRequestVariableEntry[]) => attachments.delete(...removed.map(attachment => attachment.id)),
+				resetDragState: () => dnd?.resetDragState()
+			})
+		);
 
 		return {
 			editor,
@@ -205,14 +270,19 @@ suite('ChatInlineAttachments', () => {
 			controller,
 			instantiationService,
 			attachmentResolvers,
-			setSessionResource: resource => { sessionResource = resource; },
+			setSessionResource: resource => {
+				sessionResource = resource;
+			},
 			addReference: reference => dynamicVariableModel.addReference(reference),
-			isActive: () => !!editor.invokeWithinContext(accessor => accessor.get(IContextKeyService).getContextKeyValue<boolean>(ChatContextKeys.inputInlineAttachmentActive.key)),
+			isActive: () =>
+				!!editor.invokeWithinContext(accessor =>
+					accessor.get(IContextKeyService).getContextKeyValue<boolean>(ChatContextKeys.inputInlineAttachmentActive.key)
+				),
 			state: () => ({
 				prompt: controller.project()?.text ?? editor.getValue(),
-				attachments: attachments.attachments.map(attachment => attachment.id),
+				attachments: attachments.attachments.map(attachment => attachment.id)
 			}),
-			rendered,
+			rendered
 		};
 	}
 
@@ -226,9 +296,9 @@ suite('ChatInlineAttachments', () => {
 	}
 
 	test('Show or Focus Hover is scoped to the composer text input, not its toolbar or attachments', () => {
-		const binding = KeybindingsRegistry.getDefaultKeybindings().find(binding =>
-			binding.command === SHOW_OR_FOCUS_HOVER_ACTION_ID &&
-			binding.when?.keys().includes(ChatContextKeys.inChatInput.key));
+		const binding = KeybindingsRegistry.getDefaultKeybindings().find(
+			binding => binding.command === SHOW_OR_FOCUS_HOVER_ACTION_ID && binding.when?.keys().includes(ChatContextKeys.inChatInput.key)
+		);
 		assert.ok(binding?.when);
 		const configuration = new TestConfigurationService();
 		const context = store.add(new ContextKeyService(configuration));
@@ -239,11 +309,14 @@ suite('ChatInlineAttachments', () => {
 		const composer = context.contextMatchesRules(binding.when);
 		textInputFocus.set(false);
 		configuration.setUserConfiguration(ChatConfiguration.InlineAttachmentsEnabled, false);
-		assert.deepStrictEqual({
-			toolbarOrAttachment,
-			composer,
-			toolbarOrAttachmentWithInlineDisabled: context.contextMatchesRules(binding.when),
-		}, { toolbarOrAttachment: false, composer: true, toolbarOrAttachmentWithInlineDisabled: false });
+		assert.deepStrictEqual(
+			{
+				toolbarOrAttachment,
+				composer,
+				toolbarOrAttachmentWithInlineDisabled: context.contextMatchesRules(binding.when)
+			},
+			{ toolbarOrAttachment: false, composer: true, toolbarOrAttachmentWithInlineDisabled: false }
+		);
 	});
 
 	test('Enter in the focused reference hover does not open the active pill or submit the draft', async () => {
@@ -254,18 +327,38 @@ suite('ChatInlineAttachments', () => {
 			}
 		}
 		const items = KeybindingsRegistry.getDefaultKeybindingsForOS(OS).flatMap(item => {
-			if (!item.keybinding || ![ChatSubmitAction.ID, ChatQueueMessageAction.ID, ChatSteerWithMessageAction.ID, 'workbench.action.chat.openInlineAttachment'].includes(item.command ?? '')) {
+			if (
+				!item.keybinding ||
+				![ChatSubmitAction.ID, ChatQueueMessageAction.ID, ChatSteerWithMessageAction.ID, 'workbench.action.chat.openInlineAttachment'].includes(
+					item.command ?? ''
+				)
+			) {
 				return [];
 			}
-			return [new ResolvedKeybindingItem(USLayoutResolvedKeybinding.resolveKeybinding(item.keybinding, OS)[0], item.command, item.commandArgs, item.when ?? undefined, true, null, false)];
+			return [
+				new ResolvedKeybindingItem(
+					USLayoutResolvedKeybinding.resolveKeybinding(item.keybinding, OS)[0],
+					item.command,
+					item.commandArgs,
+					item.when ?? undefined,
+					true,
+					null,
+					false
+				)
+			];
 		});
-		const resolver = new KeybindingResolver(items, [], () => { });
-		const actual: { activePill: boolean; composerCommand: string | null | undefined; enterCommands: (string | null | undefined)[]; enterPrevented: boolean[] }[] = [];
+		const resolver = new KeybindingResolver(items, [], () => {});
+		const actual: {
+			activePill: boolean;
+			composerCommand: string | null | undefined;
+			enterCommands: (string | null | undefined)[];
+			enterPrevented: boolean[];
+		}[] = [];
 		for (const [position, defaultAction] of [
 			[new Position(1, 9), 'queue'],
 			[new Position(1, 8), 'queue'],
 			[new Position(1, 9), 'steer'],
-			[new Position(1, 8), 'steer'],
+			[new Position(1, 8), 'steer']
 		] as const) {
 			const content = dom.$('div');
 			const link = dom.append(content, dom.$('a', { href: '#reference' }, 'Reference'));
@@ -276,7 +369,7 @@ suite('ChatInlineAttachments', () => {
 				kind: 'generic',
 				id: 'github-context:https://github.com/microsoft/vscode/issues/123',
 				name: 'microsoft/vscode#123',
-				value: '',
+				value: ''
 			});
 			await settle();
 			input.editor.invokeWithinContext(accessor => {
@@ -303,15 +396,17 @@ suite('ChatInlineAttachments', () => {
 			const enterCommands: (string | null | undefined)[] = [];
 			const enterPrevented: boolean[] = [];
 			const container = content.closest<HTMLElement>('.monaco-hover')!;
-			const keydownListener = store.add(dom.addDisposableListener(dom.getWindow(container).document, 'keydown', event => {
-				if (event.key === 'Enter' && event.target instanceof Element) {
-					const command = resolveEnter(event.target);
-					enterCommands.push(command);
-					if (command) {
-						event.preventDefault();
+			const keydownListener = store.add(
+				dom.addDisposableListener(dom.getWindow(container).document, 'keydown', event => {
+					if (event.key === 'Enter' && event.target instanceof Element) {
+						const command = resolveEnter(event.target);
+						enterCommands.push(command);
+						if (command) {
+							event.preventDefault();
+						}
 					}
-				}
-			}));
+				})
+			);
 			for (const target of [container, link, button]) {
 				target.focus();
 				target.dispatchEvent(new FocusEvent('focusin', { bubbles: true }));
@@ -323,10 +418,30 @@ suite('ChatInlineAttachments', () => {
 			await settle();
 		}
 		assert.deepStrictEqual(actual, [
-			{ activePill: true, composerCommand: 'workbench.action.chat.openInlineAttachment', enterCommands: [undefined, undefined, undefined], enterPrevented: [false, false, false] },
-			{ activePill: false, composerCommand: ChatQueueMessageAction.ID, enterCommands: [undefined, undefined, undefined], enterPrevented: [false, false, false] },
-			{ activePill: true, composerCommand: 'workbench.action.chat.openInlineAttachment', enterCommands: [undefined, undefined, undefined], enterPrevented: [false, false, false] },
-			{ activePill: false, composerCommand: ChatSteerWithMessageAction.ID, enterCommands: [undefined, undefined, undefined], enterPrevented: [false, false, false] },
+			{
+				activePill: true,
+				composerCommand: 'workbench.action.chat.openInlineAttachment',
+				enterCommands: [undefined, undefined, undefined],
+				enterPrevented: [false, false, false]
+			},
+			{
+				activePill: false,
+				composerCommand: ChatQueueMessageAction.ID,
+				enterCommands: [undefined, undefined, undefined],
+				enterPrevented: [false, false, false]
+			},
+			{
+				activePill: true,
+				composerCommand: 'workbench.action.chat.openInlineAttachment',
+				enterCommands: [undefined, undefined, undefined],
+				enterPrevented: [false, false, false]
+			},
+			{
+				activePill: false,
+				composerCommand: ChatSteerWithMessageAction.ID,
+				enterCommands: [undefined, undefined, undefined],
+				enterPrevented: [false, false, false]
+			}
 		]);
 	});
 
@@ -335,8 +450,8 @@ suite('ChatInlineAttachments', () => {
 		const previewHover: IManagedHover = {
 			show: focus => events.push(`show:${focus}`),
 			hide: () => events.push('hide'),
-			update: async () => { },
-			dispose: () => { },
+			update: async () => {},
+			dispose: () => {}
 		};
 		const input = createInput('review  tail', true, true, false, () => dom.$('div'), previewHover);
 		input.editor.setPosition(new Position(1, 8));
@@ -344,7 +459,7 @@ suite('ChatInlineAttachments', () => {
 			kind: 'generic',
 			id: 'github-context:https://github.com/microsoft/vscode/issues/123',
 			name: 'microsoft/vscode#123',
-			value: '',
+			value: ''
 		});
 		await settle();
 		const afterInsertion = [...events];
@@ -354,12 +469,15 @@ suite('ChatInlineAttachments', () => {
 		const afterKeyboardActivation = [...events];
 		input.editor.trigger('keyboard', 'cursorRight', {});
 		input.editor.setPosition(new Position(1, 9));
-		assert.deepStrictEqual({
-			afterInsertion,
-			afterKeyboardActivation,
-			afterLeavingAndProgrammaticReturn: events,
-			focusInComposer: input.editor.hasTextFocus(),
-		}, { afterInsertion: [], afterKeyboardActivation: ['show:false'], afterLeavingAndProgrammaticReturn: ['show:false', 'hide'], focusInComposer: true });
+		assert.deepStrictEqual(
+			{
+				afterInsertion,
+				afterKeyboardActivation,
+				afterLeavingAndProgrammaticReturn: events,
+				focusInComposer: input.editor.hasTextFocus()
+			},
+			{ afterInsertion: [], afterKeyboardActivation: ['show:false'], afterLeavingAndProgrammaticReturn: ['show:false', 'hide'], focusInComposer: true }
+		);
 	});
 
 	test('Show or Focus Hover displays reference details and Escape returns to the draft', async () => {
@@ -367,20 +485,31 @@ suite('ChatInlineAttachments', () => {
 		let rendered = 0;
 		let sharedPreviewVisible = false;
 		const previewHover = upcastPartial<IManagedHover>({
-			show: () => { sharedPreviewVisible = true; },
-			hide: () => { sharedPreviewVisible = false; },
+			show: () => {
+				sharedPreviewVisible = true;
+			},
+			hide: () => {
+				sharedPreviewVisible = false;
+			}
 		});
-		const input = createInput('review ', true, true, false, () => {
-			rendered++;
-			return content;
-		}, previewHover);
+		const input = createInput(
+			'review ',
+			true,
+			true,
+			false,
+			() => {
+				rendered++;
+				return content;
+			},
+			previewHover
+		);
 		const hover = ContentHoverController.get(input.editor)!;
 		input.editor.setPosition(new Position(1, 8));
 		input.attachments.addContext({
 			kind: 'generic',
 			id: 'github-context:https://github.com/microsoft/vscode/issues/123',
 			name: 'microsoft/vscode#123',
-			value: '',
+			value: ''
 		});
 		await settle();
 		input.editor.focus();
@@ -401,12 +530,16 @@ suite('ChatInlineAttachments', () => {
 			ChatContextKeys.inChatSession.bindTo(contextKeyService).set(true);
 			return { getValue: <T>(key: string) => contextKeyService.getContextKeyValue<T>(key) };
 		});
-		const hoverBinding = KeybindingsRegistry.getDefaultKeybindings().some(binding =>
-			binding.command === SHOW_OR_FOCUS_HOVER_ACTION_ID &&
-			binding.when?.evaluate(context));
-		assert.deepStrictEqual({ editorTextFocus: EditorContextKeys.editorTextFocus.evaluate(context), hoverBinding }, {
-			editorTextFocus: false, hoverBinding: true,
-		});
+		const hoverBinding = KeybindingsRegistry.getDefaultKeybindings().some(
+			binding => binding.command === SHOW_OR_FOCUS_HOVER_ACTION_ID && binding.when?.evaluate(context)
+		);
+		assert.deepStrictEqual(
+			{ editorTextFocus: EditorContextKeys.editorTextFocus.evaluate(context), hoverBinding },
+			{
+				editorTextFocus: false,
+				hoverBinding: true
+			}
+		);
 		input.editor.invokeWithinContext(accessor => new ShowOrFocusHoverAction().run(accessor, input.editor, { focus: true }));
 		await settle();
 		const shown = hover.isHoverVisible;
@@ -416,27 +549,54 @@ suite('ChatInlineAttachments', () => {
 		let provider: ReturnType<HoverAccessibleView['getProvider']>;
 		const chatResponse = new ChatResponseAccessibleView();
 		store.add(command.addImplementation(chatResponse.priority, chatResponse.name, () => true, chatResponse.when));
-		store.add(command.addImplementation(accessibleView.priority, accessibleView.name, accessor => {
-			provider = accessibleView.getProvider(accessor);
-			return !!provider;
-		}, accessibleView.when));
+		store.add(
+			command.addImplementation(
+				accessibleView.priority,
+				accessibleView.name,
+				accessor => {
+					provider = accessibleView.getProvider(accessor);
+					return !!provider;
+				},
+				accessibleView.when
+			)
+		);
 		// Hidden Electron test windows don't dispatch native focus events.
 		const focusedElement = dom.getActiveElement();
 		focusedElement?.dispatchEvent(new FocusEvent('focusin', { bubbles: true }));
 		const focusedContext = input.instantiationService.get(IContextKeyService).getContext(focusedElement);
-		assert.deepStrictEqual({
-			outsideEditor: !input.editor.getDomNode()!.contains(focusedElement),
-			accessibleViewAvailable: accessibleView.when.evaluate(focusedContext),
-			accessibilityHelpAvailable: accessibilityHelp.when.evaluate(focusedContext),
-		}, { outsideEditor: true, accessibleViewAvailable: true, accessibilityHelpAvailable: true });
+		assert.deepStrictEqual(
+			{
+				outsideEditor: !input.editor.getDomNode()!.contains(focusedElement),
+				accessibleViewAvailable: accessibleView.when.evaluate(focusedContext),
+				accessibilityHelpAvailable: accessibilityHelp.when.evaluate(focusedContext)
+			},
+			{ outsideEditor: true, accessibleViewAvailable: true, accessibilityHelpAvailable: true }
+		);
 		input.instantiationService.invokeFunction(accessor => command.runCommand(accessor, undefined));
 		assert.ok(provider);
 		store.add(provider);
 		provider.onOpen?.();
 		const accessibleContent = provider.provideContent();
-		assert.deepStrictEqual({ shownForMouse, renderedBeforeCommand, renderedAfterCommand: rendered > 0, sharedPreviewBeforeCommand, sharedPreviewAfterCommand: sharedPreviewVisible, shown, accessibleContent }, {
-			shownForMouse: false, renderedBeforeCommand: 0, renderedAfterCommand: true, sharedPreviewBeforeCommand: true, sharedPreviewAfterCommand: false, shown: true, accessibleContent: 'Issue title and description',
-		});
+		assert.deepStrictEqual(
+			{
+				shownForMouse,
+				renderedBeforeCommand,
+				renderedAfterCommand: rendered > 0,
+				sharedPreviewBeforeCommand,
+				sharedPreviewAfterCommand: sharedPreviewVisible,
+				shown,
+				accessibleContent
+			},
+			{
+				shownForMouse: false,
+				renderedBeforeCommand: 0,
+				renderedAfterCommand: true,
+				sharedPreviewBeforeCommand: true,
+				sharedPreviewAfterCommand: false,
+				shown: true,
+				accessibleContent: 'Issue title and description'
+			}
+		);
 		let contentUpdates = 0;
 		store.add(hover.onHoverContentsChanged(() => contentUpdates++));
 		content.textContent = 'Refreshed issue description';
@@ -447,13 +607,16 @@ suite('ChatInlineAttachments', () => {
 		assert.ok(container);
 		container.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', keyCode: 27, bubbles: true }));
 		await settle();
-		assert.deepStrictEqual({
-			contentUpdated: contentUpdates > 0,
-			refreshedAccessibleContent,
-			dismissed: !hover.isHoverVisible,
-			focusReturned: input.editor.hasTextFocus(),
-			draft: input.state(),
-		}, { contentUpdated: true, refreshedAccessibleContent: 'Refreshed issue description', dismissed: true, focusReturned: true, draft: before });
+		assert.deepStrictEqual(
+			{
+				contentUpdated: contentUpdates > 0,
+				refreshedAccessibleContent,
+				dismissed: !hover.isHoverVisible,
+				focusReturned: input.editor.hasTextFocus(),
+				draft: input.state()
+			},
+			{ contentUpdated: true, refreshedAccessibleContent: 'Refreshed issue description', dismissed: true, focusReturned: true, draft: before }
+		);
 		input.editor.invokeWithinContext(accessor => new ShowOrFocusHoverAction().run(accessor, input.editor, { focus: true }));
 		await settle();
 		input.controller.refresh();
@@ -463,12 +626,15 @@ suite('ChatInlineAttachments', () => {
 		const sandbox = sinon.createSandbox();
 		store.add(toDisposable(() => sandbox.restore()));
 		const click = sandbox.spy(reference, 'click');
-		assert.deepStrictEqual({
-			dismissedOnRefresh: !hover.isHoverVisible,
-			opensActiveReference: input.controller.openActivePill(),
-			clicks: click.callCount,
-			draft: input.state(),
-		}, { dismissedOnRefresh: true, opensActiveReference: true, clicks: 1, draft: before });
+		assert.deepStrictEqual(
+			{
+				dismissedOnRefresh: !hover.isHoverVisible,
+				opensActiveReference: input.controller.openActivePill(),
+				clicks: click.callCount,
+				draft: input.state()
+			},
+			{ dismissedOnRefresh: true, opensActiveReference: true, clicks: 1, draft: before }
+		);
 	});
 
 	test('the input owns one GitHub resolver across pill rerenders and warms only new arrivals', async () => {
@@ -481,7 +647,7 @@ suite('ChatInlineAttachments', () => {
 			kind: 'generic',
 			id: `github-context:https://github.com/microsoft/vscode/issues/${number}`,
 			name: `microsoft/vscode#${number}`,
-			value: '',
+			value: ''
 		});
 		input.attachments.addContext(issue(123));
 		await settle();
@@ -496,11 +662,14 @@ suite('ChatInlineAttachments', () => {
 		input.editor.setPosition(new Position(1, 8));
 		input.attachments.addContext(issue(789));
 		await settle();
-		assert.deepStrictEqual({
-			hasResolver: !!resolver,
-			sameResolver: input.attachmentResolvers.every(value => value === resolver),
-			warmed: prefetch.args.map(([target]) => target.number),
-		}, { hasResolver: true, sameResolver: true, warmed: [456] });
+		assert.deepStrictEqual(
+			{
+				hasResolver: !!resolver,
+				sameResolver: input.attachmentResolvers.every(value => value === resolver),
+				warmed: prefetch.args.map(([target]) => target.number)
+			},
+			{ hasResolver: true, sameResolver: true, warmed: [456] }
+		);
 	});
 
 	function dispatchDrag(element: HTMLElement, type: string, dataTransfer: DataTransfer): DragEvent {
@@ -551,9 +720,16 @@ suite('ChatInlineAttachments', () => {
 			const afterReentering = overlay.classList.contains('visible');
 			dispatchDrag(outer, dom.EventType.DRAG_LEAVE, external);
 
-			assert.deepStrictEqual({ before, after, afterLeaving, afterReentering, afterLeavingAgain: overlay.classList.contains('visible') }, {
-				before: true, after: true, afterLeaving: false, afterReentering: true, afterLeavingAgain: false,
-			});
+			assert.deepStrictEqual(
+				{ before, after, afterLeaving, afterReentering, afterLeavingAgain: overlay.classList.contains('visible') },
+				{
+					before: true,
+					after: true,
+					afterLeaving: false,
+					afterReentering: true,
+					afterLeavingAgain: false
+				}
+			);
 		});
 	}
 
@@ -578,11 +754,16 @@ suite('ChatInlineAttachments', () => {
 		sinon.stub(input.editor, 'getTargetAtClientPoint').returns(dropTarget(new Position(2, 8)));
 		dispatchDrag(widget, dom.EventType.DRAG_START, dataTransfer);
 		const dragOver = dispatchDrag(container, dom.EventType.DRAG_OVER, dataTransfer);
-		const marker = model.getAllDecorations().filter(decoration => decoration.options.description === 'chat-inline-attachment-drop-target').map(decoration => decoration.range.toString());
+		const marker = model
+			.getAllDecorations()
+			.filter(decoration => decoration.options.description === 'chat-inline-attachment-drop-target')
+			.map(decoration => decoration.range.toString());
 		const duringMove: string[][] = [];
-		const listener = store.add(input.editor.onDidChangeModelContent(() => {
-			duringMove.push(input.controller.getPillReferences().map(reference => `${reference.id} ${Range.lift(reference.range)}`));
-		}));
+		const listener = store.add(
+			input.editor.onDidChangeModelContent(() => {
+				duringMove.push(input.controller.getPillReferences().map(reference => `${reference.id} ${Range.lift(reference.range)}`));
+			})
+		);
 		dispatchDrag(container, dom.EventType.DROP, dataTransfer);
 		listener.dispose();
 		await settle();
@@ -596,27 +777,38 @@ suite('ChatInlineAttachments', () => {
 		model.redo();
 		await settle();
 
-		assert.deepStrictEqual({
-			added, moved, undone, redone: input.state(), activeAfterMove, keepsImage, duringMove, marker, markersAfterDrop,
-			previewIsOnlyPill: setDragImage.calledOnce && setDragImage.firstCall.args[0] === pill,
-			resourceDrag: resourceDrag.callCount,
-			transferTypes: dataTransfer.types,
-			acceptsDrop: dragOver.defaultPrevented,
-		}, {
-			added: { prompt: 'first #attachment:a.ts #attachment:photo.png\nsecond ', attachments: ['file:a.ts', 'image'] },
-			moved: { prompt: 'first #attachment:a.ts \nsecond #attachment:photo.png', attachments: ['file:a.ts', 'image'] },
-			undone: added,
-			redone: moved,
-			activeAfterMove: false,
-			keepsImage: true,
-			duringMove: [['file:a.ts [1,7 -> 1,8]', 'image [2,8 -> 2,9]']],
-			marker: ['[2,8 -> 2,8]'],
-			markersAfterDrop: 0,
-			previewIsOnlyPill: true,
-			resourceDrag: 0,
-			transferTypes: ['application/vnd.code.chat-inline-attachment'],
-			acceptsDrop: true,
-		});
+		assert.deepStrictEqual(
+			{
+				added,
+				moved,
+				undone,
+				redone: input.state(),
+				activeAfterMove,
+				keepsImage,
+				duringMove,
+				marker,
+				markersAfterDrop,
+				previewIsOnlyPill: setDragImage.calledOnce && setDragImage.firstCall.args[0] === pill,
+				resourceDrag: resourceDrag.callCount,
+				transferTypes: dataTransfer.types,
+				acceptsDrop: dragOver.defaultPrevented
+			},
+			{
+				added: { prompt: 'first #attachment:a.ts #attachment:photo.png\nsecond ', attachments: ['file:a.ts', 'image'] },
+				moved: { prompt: 'first #attachment:a.ts \nsecond #attachment:photo.png', attachments: ['file:a.ts', 'image'] },
+				undone: added,
+				redone: moved,
+				activeAfterMove: false,
+				keepsImage: true,
+				duringMove: [['file:a.ts [1,7 -> 1,8]', 'image [2,8 -> 2,9]']],
+				marker: ['[2,8 -> 2,8]'],
+				markersAfterDrop: 0,
+				previewIsOnlyPill: true,
+				resourceDrag: 0,
+				transferTypes: ['application/vnd.code.chat-inline-attachment'],
+				acceptsDrop: true
+			}
+		);
 	});
 
 	test('holds the drag preview at its bottom-left corner regardless of where the pill was grabbed', async () => {
@@ -632,18 +824,25 @@ suite('ChatInlineAttachments', () => {
 		const setDragImage = sinon.spy(dataTransfer, 'setDragImage');
 
 		for (const fraction of [0.25, 0.75]) {
-			widget.dispatchEvent(new DragEvent(dom.EventType.DRAG_START, {
-				bubbles: true, cancelable: true, dataTransfer,
-				clientX: rect.left + rect.width * fraction,
-				clientY: rect.top + rect.height * fraction,
-			}));
+			widget.dispatchEvent(
+				new DragEvent(dom.EventType.DRAG_START, {
+					bubbles: true,
+					cancelable: true,
+					dataTransfer,
+					clientX: rect.left + rect.width * fraction,
+					clientY: rect.top + rect.height * fraction
+				})
+			);
 			dispatchDrag(widget, dom.EventType.DRAG_END, dataTransfer);
 		}
 
-		assert.deepStrictEqual(setDragImage.args.map(([, x, y]) => ({ x, y })), [
-			{ x: 0, y: rect.height },
-			{ x: 0, y: rect.height },
-		]);
+		assert.deepStrictEqual(
+			setDragImage.args.map(([, x, y]) => ({ x, y })),
+			[
+				{ x: 0, y: rect.height },
+				{ x: 0, y: rect.height }
+			]
+		);
 	});
 
 	test('dragging backwards across another pill keeps their identities through undo and redo', async () => {
@@ -668,11 +867,14 @@ suite('ChatInlineAttachments', () => {
 		input.editor.getModel()!.redo();
 		await settle();
 
-		assert.deepStrictEqual({ moved, undone, redone: input.state() }, {
-			moved: { prompt: '#attachment:b.ts #attachment:a.ts\n ', attachments: ['file:a.ts', 'file:b.ts'] },
-			undone: before,
-			redone: moved,
-		});
+		assert.deepStrictEqual(
+			{ moved, undone, redone: input.state() },
+			{
+				moved: { prompt: '#attachment:b.ts #attachment:a.ts\n ', attachments: ['file:a.ts', 'file:b.ts'] },
+				undone: before,
+				redone: moved
+			}
+		);
 	});
 
 	test('cancelled, out-of-input and same-position drops leave the pill and undo history unchanged', async () => {
@@ -705,11 +907,14 @@ suite('ChatInlineAttachments', () => {
 		}
 		await settle();
 
-		assert.deepStrictEqual({
-			state: input.state(),
-			version: model.getAlternativeVersionId(),
-			markers: model.getAllDecorations().filter(decoration => decoration.options.description === 'chat-inline-attachment-drop-target').length,
-		}, { state: before, version, markers: 0 });
+		assert.deepStrictEqual(
+			{
+				state: input.state(),
+				version: model.getAlternativeVersionId(),
+				markers: model.getAllDecorations().filter(decoration => decoration.options.description === 'chat-inline-attachment-drop-target').length
+			},
+			{ state: before, version, markers: 0 }
+		);
 	});
 
 	test('a pill cannot move to another input or start moving from a read-only input', async () => {
@@ -730,11 +935,14 @@ suite('ChatInlineAttachments', () => {
 		const dragStart = dispatchDrag(pill, dom.EventType.DRAG_START, dataTransfer);
 		await settle();
 
-		assert.deepStrictEqual({ source: input.state(), other: other.state(), cancelled: dragStart.defaultPrevented }, {
-			source: before,
-			other: { prompt: 'destination ', attachments: [] },
-			cancelled: true,
-		});
+		assert.deepStrictEqual(
+			{ source: input.state(), other: other.state(), cancelled: dragStart.defaultPrevented },
+			{
+				source: before,
+				other: { prompt: 'destination ', attachments: [] },
+				cancelled: true
+			}
+		);
 	});
 
 	test('changing the input during a drag cancels the move', async () => {
@@ -762,7 +970,10 @@ suite('ChatInlineAttachments', () => {
 		const added = input.state();
 
 		input.editor.setPosition(new Position(1, 1));
-		input.editor.executeCommand('test', input.instantiationService.createInstance(MoveLinesCommand, input.editor.getSelection()!, true, EditorAutoIndentStrategy.None));
+		input.editor.executeCommand(
+			'test',
+			input.instantiationService.createInstance(MoveLinesCommand, input.editor.getSelection()!, true, EditorAutoIndentStrategy.None)
+		);
 		await settle();
 		const moved = input.state();
 
@@ -770,11 +981,14 @@ suite('ChatInlineAttachments', () => {
 		await settle();
 		const undone = input.state();
 
-		assert.deepStrictEqual({ added, moved, undone }, {
-			added: { prompt: 'summarize\nreview #attachment:a.ts ', attachments: ['file:a.ts'] },
-			moved: { prompt: 'review #attachment:a.ts \nsummarize', attachments: ['file:a.ts'] },
-			undone: { prompt: 'summarize\nreview #attachment:a.ts ', attachments: ['file:a.ts'] },
-		});
+		assert.deepStrictEqual(
+			{ added, moved, undone },
+			{
+				added: { prompt: 'summarize\nreview #attachment:a.ts ', attachments: ['file:a.ts'] },
+				moved: { prompt: 'review #attachment:a.ts \nsummarize', attachments: ['file:a.ts'] },
+				undone: { prompt: 'summarize\nreview #attachment:a.ts ', attachments: ['file:a.ts'] }
+			}
+		);
 	});
 
 	test('undo brings back the pill that the undone edit removed, rather than one removed later at the same place', async () => {
@@ -805,13 +1019,16 @@ suite('ChatInlineAttachments', () => {
 		await settle();
 		const redoneRemove = input.state();
 
-		assert.deepStrictEqual({ removed, replaced, undoneAdd, undoneRemove, redoneRemove }, {
-			removed: { prompt: 'fix ', attachments: [] },
-			replaced: { prompt: 'fix #attachment:b.ts ', attachments: ['file:b.ts'] },
-			undoneAdd: { prompt: 'fix ', attachments: [] },
-			undoneRemove: { prompt: 'fix #attachment:a.ts ', attachments: ['file:a.ts'] },
-			redoneRemove: { prompt: 'fix ', attachments: [] },
-		});
+		assert.deepStrictEqual(
+			{ removed, replaced, undoneAdd, undoneRemove, redoneRemove },
+			{
+				removed: { prompt: 'fix ', attachments: [] },
+				replaced: { prompt: 'fix #attachment:b.ts ', attachments: ['file:b.ts'] },
+				undoneAdd: { prompt: 'fix ', attachments: [] },
+				undoneRemove: { prompt: 'fix #attachment:a.ts ', attachments: ['file:a.ts'] },
+				redoneRemove: { prompt: 'fix ', attachments: [] }
+			}
+		);
 	});
 
 	test('undo brings back a pill whose attachment was removed, along with the attachment', async () => {
@@ -828,10 +1045,13 @@ suite('ChatInlineAttachments', () => {
 		await settle();
 		const undone = input.state();
 
-		assert.deepStrictEqual({ removed, undone }, {
-			removed: { prompt: 'explain ', attachments: [] },
-			undone: { prompt: 'explain #attachment:a.ts ', attachments: ['file:a.ts'] },
-		});
+		assert.deepStrictEqual(
+			{ removed, undone },
+			{
+				removed: { prompt: 'explain ', attachments: [] },
+				undone: { prompt: 'explain #attachment:a.ts ', attachments: ['file:a.ts'] }
+			}
+		);
 	});
 
 	test('shows an attachment inline only once a pill stands for it', async () => {
@@ -845,15 +1065,18 @@ suite('ChatInlineAttachments', () => {
 		const beforePill = withPills.controller.isShownInline(attachment);
 		await settle();
 
-		assert.deepStrictEqual({
-			beforePill,
-			withPills: { input: withPills.editor.getValue(), shownInline: withPills.controller.isShownInline(attachment) },
-			withoutPills: { input: withoutPills.editor.getValue(), shownInline: withoutPills.controller.isShownInline(attachment) },
-		}, {
-			beforePill: false,
-			withPills: { input: 'explain \uFFFC ', shownInline: true },
-			withoutPills: { input: 'explain ', shownInline: false },
-		});
+		assert.deepStrictEqual(
+			{
+				beforePill,
+				withPills: { input: withPills.editor.getValue(), shownInline: withPills.controller.isShownInline(attachment) },
+				withoutPills: { input: withoutPills.editor.getValue(), shownInline: withoutPills.controller.isShownInline(attachment) }
+			},
+			{
+				beforePill: false,
+				withPills: { input: 'explain \uFFFC ', shownInline: true },
+				withoutPills: { input: 'explain ', shownInline: false }
+			}
+		);
 	});
 
 	test('copying a line copies the pills on it, which stand for the same attachment', async () => {
@@ -875,11 +1098,14 @@ suite('ChatInlineAttachments', () => {
 		await settle();
 		const redone = input.state();
 
-		assert.deepStrictEqual({ copied, undone, redone }, {
-			copied: { prompt: 'review #attachment:a.ts \nreview #attachment:a.ts ', attachments: ['file:a.ts'] },
-			undone: { prompt: 'review #attachment:a.ts ', attachments: ['file:a.ts'] },
-			redone: { prompt: 'review #attachment:a.ts \nreview #attachment:a.ts ', attachments: ['file:a.ts'] },
-		});
+		assert.deepStrictEqual(
+			{ copied, undone, redone },
+			{
+				copied: { prompt: 'review #attachment:a.ts \nreview #attachment:a.ts ', attachments: ['file:a.ts'] },
+				undone: { prompt: 'review #attachment:a.ts ', attachments: ['file:a.ts'] },
+				redone: { prompt: 'review #attachment:a.ts \nreview #attachment:a.ts ', attachments: ['file:a.ts'] }
+			}
+		);
 	});
 
 	test('undoing the pills that mentions became leaves each mention standing for its attachment', async () => {
@@ -894,10 +1120,13 @@ suite('ChatInlineAttachments', () => {
 		await settle();
 		const undone = { input: input.editor.getValue(), ...input.state() };
 
-		assert.deepStrictEqual({ collapsed, undone }, {
-			collapsed: { input: '\uFFFC \uFFFC', prompt: '#attachment:a.ts #attachment:b.ts', attachments: ['file:a.ts', 'file:b.ts'] },
-			undone: { input: '#attachment:a.ts #attachment:b.ts', prompt: '#attachment:a.ts #attachment:b.ts', attachments: ['file:a.ts', 'file:b.ts'] },
-		});
+		assert.deepStrictEqual(
+			{ collapsed, undone },
+			{
+				collapsed: { input: '\uFFFC \uFFFC', prompt: '#attachment:a.ts #attachment:b.ts', attachments: ['file:a.ts', 'file:b.ts'] },
+				undone: { input: '#attachment:a.ts #attachment:b.ts', prompt: '#attachment:a.ts #attachment:b.ts', attachments: ['file:a.ts', 'file:b.ts'] }
+			}
+		);
 	});
 
 	test('the prompt for the model reads each pill as the name and location of its attachment, which is attached once', async () => {
@@ -911,17 +1140,26 @@ suite('ChatInlineAttachments', () => {
 
 		const forModel = input.controller.project([], { forModel: true });
 		const persisted = input.controller.project();
-		assert.deepStrictEqual({
-			text: persisted?.text,
-			forModel: forModel?.references.map(reference => [reference.id, reference.promptText]),
-			persisted: persisted?.references.map(reference => [reference.id, reference.promptText]),
-			attachments: input.state().attachments,
-		}, {
-			text: 'review #attachment:a.ts \nreview #attachment:a.ts ',
-			forModel: [['file:a.ts', '[a.ts](file:///a.ts)'], ['file:a.ts', '[a.ts](file:///a.ts)']],
-			persisted: [['file:a.ts', undefined], ['file:a.ts', undefined]],
-			attachments: ['file:a.ts'],
-		});
+		assert.deepStrictEqual(
+			{
+				text: persisted?.text,
+				forModel: forModel?.references.map(reference => [reference.id, reference.promptText]),
+				persisted: persisted?.references.map(reference => [reference.id, reference.promptText]),
+				attachments: input.state().attachments
+			},
+			{
+				text: 'review #attachment:a.ts \nreview #attachment:a.ts ',
+				forModel: [
+					['file:a.ts', '[a.ts](file:///a.ts)'],
+					['file:a.ts', '[a.ts](file:///a.ts)']
+				],
+				persisted: [
+					['file:a.ts', undefined],
+					['file:a.ts', undefined]
+				],
+				attachments: ['file:a.ts']
+			}
+		);
 	});
 
 	test('a session link becomes a pill that shows the session where a widget can, while the prompt keeps the link', async () => {
@@ -931,24 +1169,27 @@ suite('ChatInlineAttachments', () => {
 		const hidden = createInput(text);
 		await settle();
 
-		assert.deepStrictEqual({
-			shown: {
-				input: shown.editor.getValue(),
-				...shown.state(),
-				forModel: shown.controller.project([], { forModel: true })?.text,
-				rendered: shown.rendered.map(entry => ({ kind: entry.kind, name: entry.name, value: String(entry.value) })),
+		assert.deepStrictEqual(
+			{
+				shown: {
+					input: shown.editor.getValue(),
+					...shown.state(),
+					forModel: shown.controller.project([], { forModel: true })?.text,
+					rendered: shown.rendered.map(entry => ({ kind: entry.kind, name: entry.name, value: String(entry.value) }))
+				},
+				hidden: { input: hidden.editor.getValue(), rendered: hidden.rendered.length }
 			},
-			hidden: { input: hidden.editor.getValue(), rendered: hidden.rendered.length },
-		}, {
-			shown: {
-				input: 'continue \uFFFC please',
-				prompt: text,
-				attachments: [],
-				forModel: text,
-				rendered: [{ kind: 'sessionLink', name: 'Session', value: 'agent-host-session://copilotcli/session-1' }],
-			},
-			hidden: { input: text, rendered: 0 },
-		});
+			{
+				shown: {
+					input: 'continue \uFFFC please',
+					prompt: text,
+					attachments: [],
+					forModel: text,
+					rendered: [{ kind: 'sessionLink', name: 'Session', value: 'agent-host-session://copilotcli/session-1' }]
+				},
+				hidden: { input: text, rendered: 0 }
+			}
+		);
 	});
 
 	test('a session link within other text becomes a pill too, which the prompt says exactly where it is', async () => {
@@ -963,7 +1204,7 @@ suite('ChatInlineAttachments', () => {
 		assert.deepStrictEqual(await Promise.all([`check (${link}), then`, `{"session":"${link}"}`, `${link}\uFFFC`].map(collapse)), [
 			{ input: 'check (\uFFFC), then', prompt: `check (${link}), then` },
 			{ input: '{"session":"\uFFFC"}', prompt: `{"session":"${link}"}` },
-			{ input: '\uFFFC\uFFFC', prompt: link },
+			{ input: '\uFFFC\uFFFC', prompt: link }
 		]);
 	});
 
@@ -983,10 +1224,13 @@ suite('ChatInlineAttachments', () => {
 		listener.dispose();
 		await settle();
 
-		assert.deepStrictEqual({ duringMove, moved: input.state().prompt }, {
-			duringMove: [`see (${link}) `],
-			moved: `see (${link}) `,
-		});
+		assert.deepStrictEqual(
+			{ duringMove, moved: input.state().prompt },
+			{
+				duringMove: [`see (${link}) `],
+				moved: `see (${link}) `
+			}
+		);
 	});
 
 	test('shows images inline', async () => {
@@ -996,18 +1240,21 @@ suite('ChatInlineAttachments', () => {
 		input.attachments.addContext(image);
 		await settle();
 
-		assert.deepStrictEqual({
-			input: input.editor.getValue(),
-			...input.state(),
-			shownInline: input.controller.isShownInline(image),
-			forModel: input.controller.project([], { forModel: true })?.references.map(reference => reference.promptText),
-		}, {
-			input: 'look at \uFFFC ',
-			prompt: 'look at #attachment:Pasted Image ',
-			attachments: ['image'],
-			shownInline: true,
-			forModel: ['Pasted Image'],
-		});
+		assert.deepStrictEqual(
+			{
+				input: input.editor.getValue(),
+				...input.state(),
+				shownInline: input.controller.isShownInline(image),
+				forModel: input.controller.project([], { forModel: true })?.references.map(reference => reference.promptText)
+			},
+			{
+				input: 'look at \uFFFC ',
+				prompt: 'look at #attachment:Pasted Image ',
+				attachments: ['image'],
+				shownInline: true,
+				forModel: ['Pasted Image']
+			}
+		);
 	});
 
 	test('a completion that becomes a pill leaves the cursor right after the pill, which it highlights', async () => {
@@ -1015,20 +1262,25 @@ suite('ChatInlineAttachments', () => {
 			const input = createInput('fix ');
 			input.editor.setPosition(new Position(1, 5));
 			// A completion inserts the text of a reference, and then adds the reference.
-			input.editor.executeEdits('snippet', [{ range: new Range(1, 5, 1, 5), text: insertText }], () => [new Selection(1, 5 + insertText.length, 1, 5 + insertText.length)]);
+			input.editor.executeEdits('snippet', [{ range: new Range(1, 5, 1, 5), text: insertText }], () => [
+				new Selection(1, 5 + insertText.length, 1, 5 + insertText.length)
+			]);
 			const referenceText = insertText.trimEnd();
 			input.addReference({ id: 'file:///a.ts', range: new Range(1, 5, 1, 5 + referenceText.length), data: URI.file('/a.ts'), isFile: true });
 			await settle();
 			return { input: input.editor.getValue(), cursor: input.editor.getPosition()?.toString(), active: input.isActive() };
 		};
 
-		assert.deepStrictEqual({
-			withSpace: await complete('#file:a.ts '),
-			withoutSpace: await complete('#a.ts'),
-		}, {
-			withSpace: { input: 'fix \uFFFC', cursor: '(1,6)', active: true },
-			withoutSpace: { input: 'fix \uFFFC', cursor: '(1,6)', active: true },
-		});
+		assert.deepStrictEqual(
+			{
+				withSpace: await complete('#file:a.ts '),
+				withoutSpace: await complete('#a.ts')
+			},
+			{
+				withSpace: { input: 'fix \uFFFC', cursor: '(1,6)', active: true },
+				withoutSpace: { input: 'fix \uFFFC', cursor: '(1,6)', active: true }
+			}
+		);
 	});
 
 	test('undo brings back every pill that an edit removed', async () => {
@@ -1047,7 +1299,10 @@ suite('ChatInlineAttachments', () => {
 		await settle();
 		const undone = input.state();
 
-		assert.deepStrictEqual({ added, removed, undone: undone.attachments.length, mentions: undone.prompt.split('#attachment:').length - 1 }, { added: 60, removed: 0, undone: 60, mentions: 60 });
+		assert.deepStrictEqual(
+			{ added, removed, undone: undone.attachments.length, mentions: undone.prompt.split('#attachment:').length - 1 },
+			{ added: 60, removed: 0, undone: 60, mentions: 60 }
+		);
 	});
 
 	test('finds the references that pills stand for, from the edit that adds the pills until their anchors are removed', async () => {
@@ -1059,21 +1314,35 @@ suite('ChatInlineAttachments', () => {
 		input.addReference(toAttachedContextDynamicVariable(element, new Range(1, 1, 1, 6)));
 		input.addReference({ id: 'file:///b.ts', range: new Range(1, 16, 1, 26), data: URI.file('/b.ts'), isFile: true });
 		input.editor.setPosition(new Position(1, 26));
-		const pillReferences = () => input.controller.getPillReferences().map(reference => `${reference.id} ${Range.lift(reference.range)}${reference.isAttachmentReference ? ' attachment' : ''}`);
+		const pillReferences = () =>
+			input.controller
+				.getPillReferences()
+				.map(reference => `${reference.id} ${Range.lift(reference.range)}${reference.isAttachmentReference ? ' attachment' : ''}`);
 		// The input's references change while the pills replace their text, before the pills exist.
 		const whileReplaced: string[][] = [];
 		const listener = input.editor.onDidChangeModelContent(() => whileReplaced.push(pillReferences()));
 		await settle();
 		listener.dispose();
 		const model = input.editor.getModel()!;
-		const pills = { input: model.getValue(), references: pillReferences(), comment: input.controller.getPromptText(new Range(1, 2, 1, model.getLineMaxColumn(1))) };
+		const pills = {
+			input: model.getValue(),
+			references: pillReferences(),
+			comment: input.controller.getPromptText(new Range(1, 2, 1, model.getLineMaxColumn(1)))
+		};
 		input.editor.executeEdits('test', [{ range: model.getFullModelRange(), text: '' }]);
 
-		assert.deepStrictEqual({ whileReplaced, pills, removed: pillReferences() }, {
-			whileReplaced: [['file:a.ts [1,1 -> 1,2] attachment', 'file:///b.ts [1,12 -> 1,13]']],
-			pills: { input: '\uFFFC fix like \uFFFC', references: ['file:a.ts [1,1 -> 1,2] attachment', 'file:///b.ts [1,12 -> 1,13]'], comment: ' fix like #file:b.ts' },
-			removed: [],
-		});
+		assert.deepStrictEqual(
+			{ whileReplaced, pills, removed: pillReferences() },
+			{
+				whileReplaced: [['file:a.ts [1,1 -> 1,2] attachment', 'file:///b.ts [1,12 -> 1,13]']],
+				pills: {
+					input: '\uFFFC fix like \uFFFC',
+					references: ['file:a.ts [1,1 -> 1,2] attachment', 'file:///b.ts [1,12 -> 1,13]'],
+					comment: ' fix like #file:b.ts'
+				},
+				removed: []
+			}
+		);
 		await settle();
 	});
 });

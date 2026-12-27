@@ -11,31 +11,46 @@ import { URI } from '../../../../../../base/common/uri.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
 import { workbenchInstantiationService } from '../../../../../test/browser/workbenchTestServices.js';
 import { ChatModelFeedbackSurveyWidget } from '../../../browser/feedbackSurvey/chatModelFeedbackSurveyWidget.js';
-import { ChatModelFeedbackSurveyStatus, IChatModelFeedbackSurveyChangeEvent, IChatModelFeedbackSurveyService, IChatModelFeedbackSurveyState } from '../../../browser/feedbackSurvey/chatModelFeedbackSurveyService.js';
+import {
+	ChatModelFeedbackSurveyStatus,
+	IChatModelFeedbackSurveyChangeEvent,
+	IChatModelFeedbackSurveyService,
+	IChatModelFeedbackSurveyState
+} from '../../../browser/feedbackSurvey/chatModelFeedbackSurveyService.js';
 import { ChatModelFeedbackSurveyStepKind, IChatModelFeedbackSurveyConfig } from '../../../common/feedbackSurvey/chatModelFeedbackSurveyConfig.js';
 import { IChatResponseViewModel } from '../../../common/model/chatViewModel.js';
 
 suite('ChatModelFeedbackSurveyWidget', () => {
-
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 
 	const config = {
 		version: 1,
 		id: 'auto-routing',
 		match: { selectedModels: ['auto'], resolvedModels: [], modes: [], harnesses: [], sessionTypes: [] },
-		prompt: { cooldownDays: 0, maxPerSession: 1, chance: { initial: 0, increment: 0, max: 1 }, triggers: { modelSwitchedAway: { enabled: false, bypassCooldown: false } } },
-		steps: [{
-			kind: ChatModelFeedbackSurveyStepKind.Choice,
-			id: 'routing',
-			title: 'Right model?',
-			options: [{ id: 'yes', label: 'Yes' }, { id: 'no', label: 'No' }, { id: 'maybe', label: 'Maybe' }],
-		}],
+		prompt: {
+			cooldownDays: 0,
+			maxPerSession: 1,
+			chance: { initial: 0, increment: 0, max: 1 },
+			triggers: { modelSwitchedAway: { enabled: false, bypassCooldown: false } }
+		},
+		steps: [
+			{
+				kind: ChatModelFeedbackSurveyStepKind.Choice,
+				id: 'routing',
+				title: 'Right model?',
+				options: [
+					{ id: 'yes', label: 'Yes' },
+					{ id: 'no', label: 'No' },
+					{ id: 'maybe', label: 'Maybe' }
+				]
+			}
+		]
 	} as IChatModelFeedbackSurveyConfig;
 
 	const response = {
 		requestId: 'req-1',
 		sessionResource: URI.parse('vscode-chat-editor://session-1'),
-		isLast: true,
+		isLast: true
 	} as IChatResponseViewModel;
 
 	interface ISurveyHarness {
@@ -64,8 +79,8 @@ suite('ChatModelFeedbackSurveyWidget', () => {
 				answers: new Map<string, string>(),
 				commentDraft: '',
 				isSubmitted: options?.isSubmitted ?? false,
-				openTrigger: options?.openTrigger ?? 'manual',
-			} satisfies IChatModelFeedbackSurveyState,
+				openTrigger: options?.openTrigger ?? 'manual'
+			} satisfies IChatModelFeedbackSurveyState
 		};
 
 		const surveyService: IChatModelFeedbackSurveyService = {
@@ -76,12 +91,16 @@ suite('ChatModelFeedbackSurveyWidget', () => {
 				options?.onGetSurvey?.();
 				return state.current;
 			},
-			toggle: () => { },
-			notifyModelSwitchedAway: () => { },
-			answerChoice: (_response, stepId, optionId) => { answers.push({ stepId, optionId }); },
-			submit: () => { },
-			dismiss: () => { counts.dismissals++; },
-			setCommentDraft: () => { },
+			toggle: () => {},
+			notifyModelSwitchedAway: () => {},
+			answerChoice: (_response, stepId, optionId) => {
+				answers.push({ stepId, optionId });
+			},
+			submit: () => {},
+			dismiss: () => {
+				counts.dismissals++;
+			},
+			setCommentDraft: () => {}
 		};
 
 		const instantiationService = workbenchInstantiationService(undefined, store);
@@ -91,15 +110,23 @@ suite('ChatModelFeedbackSurveyWidget', () => {
 		mainWindow.document.body.appendChild(container);
 		store.add({ dispose: () => container.remove() });
 
-		const widget = store.add(instantiationService.createInstance(ChatModelFeedbackSurveyWidget, container, () => { counts.focusRestores++; }));
+		const widget = store.add(
+			instantiationService.createInstance(ChatModelFeedbackSurveyWidget, container, () => {
+				counts.focusRestores++;
+			})
+		);
 		widget.render(response);
 		return {
 			container,
 			answers,
 			state,
-			get dismissals() { return counts.dismissals; },
-			get focusRestores() { return counts.focusRestores; },
-			rerender: () => widget.render(response),
+			get dismissals() {
+				return counts.dismissals;
+			},
+			get focusRestores() {
+				return counts.focusRestores;
+			},
+			rerender: () => widget.render(response)
 		};
 	}
 
@@ -111,7 +138,7 @@ suite('ChatModelFeedbackSurveyWidget', () => {
 		ArrowUp = 38,
 		ArrowDown = 40,
 		Space = 32,
-		Escape = 27,
+		Escape = 27
 	}
 
 	function pressKey(target: HTMLElement, keyCode: BrowserKey, key: string): void {
@@ -127,7 +154,8 @@ suite('ChatModelFeedbackSurveyWidget', () => {
 	test('centers the survey and acknowledgement titles with their close button', () => {
 		const alignment = [false, true].map(isSubmitted => {
 			const { container } = createWidget({ isSubmitted });
-			container.style.cssText = 'width: 400px; --vscode-fontSize-heading3: 13px; --vscode-fontWeight-semiBold: 600; --vscode-spacing-size80: 8px; --vscode-spacing-size160: 16px; --vscode-strokeThickness: 1px; --vscode-chat-requestBorder: #888;';
+			container.style.cssText =
+				'width: 400px; --vscode-fontSize-heading3: 13px; --vscode-fontWeight-semiBold: 600; --vscode-spacing-size80: 8px; --vscode-spacing-size160: 16px; --vscode-strokeThickness: 1px; --vscode-chat-requestBorder: #888;';
 			const title = container.querySelector<HTMLElement>('.chat-feedback-survey-title')!.getBoundingClientRect();
 			const button = container.querySelector<HTMLElement>('.chat-feedback-survey-header .chat-card-icon-button')!.getBoundingClientRect();
 			return Math.abs((title.top + title.bottom - button.top - button.bottom) / 2) < 0.5;
@@ -144,11 +172,14 @@ suite('ChatModelFeedbackSurveyWidget', () => {
 		const afterDown = activeLabel(container);
 		pressKey(list, BrowserKey.Enter, 'Enter');
 
-		assert.deepStrictEqual({ initial, afterDown, answers }, {
-			initial: 'Yes',
-			afterDown: 'No',
-			answers: [{ stepId: 'routing', optionId: 'no' }],
-		});
+		assert.deepStrictEqual(
+			{ initial, afterDown, answers },
+			{
+				initial: 'Yes',
+				afterDown: 'No',
+				answers: [{ stepId: 'routing', optionId: 'no' }]
+			}
+		);
 	});
 
 	test('wraps around the ends and supports Home and End', () => {
@@ -161,11 +192,14 @@ suite('ChatModelFeedbackSurveyWidget', () => {
 		const afterHome = activeLabel(container);
 		pressKey(list, BrowserKey.End, 'End');
 
-		assert.deepStrictEqual({ afterUpFromFirst, afterHome, afterEnd: activeLabel(container) }, {
-			afterUpFromFirst: 'Maybe',
-			afterHome: 'Yes',
-			afterEnd: 'Maybe',
-		});
+		assert.deepStrictEqual(
+			{ afterUpFromFirst, afterHome, afterEnd: activeLabel(container) },
+			{
+				afterUpFromFirst: 'Maybe',
+				afterHome: 'Yes',
+				afterEnd: 'Maybe'
+			}
+		);
 	});
 
 	test('keeps navigation keys away from the chat list once the survey has used them', () => {
@@ -173,7 +207,11 @@ suite('ChatModelFeedbackSurveyWidget', () => {
 		const list = container.querySelector<HTMLElement>('.chat-feedback-survey-list')!;
 
 		let reachedAncestor = false;
-		store.add(dom.addDisposableListener(container.parentElement!, dom.EventType.KEY_DOWN, () => { reachedAncestor = true; }));
+		store.add(
+			dom.addDisposableListener(container.parentElement!, dom.EventType.KEY_DOWN, () => {
+				reachedAncestor = true;
+			})
+		);
 
 		pressKey(list, BrowserKey.ArrowDown, 'ArrowDown');
 
@@ -188,11 +226,14 @@ suite('ChatModelFeedbackSurveyWidget', () => {
 		pressKey(list, BrowserKey.ArrowDown, 'ArrowDown');
 		const afterDown = [...container.querySelectorAll('.chat-feedback-survey-list-item')].map(i => i.getAttribute('aria-selected'));
 
-		assert.deepStrictEqual({ initial, afterDown, activeDescendant: list.getAttribute('aria-activedescendant') }, {
-			initial: ['true', 'false', 'false'],
-			afterDown: ['false', 'true', 'false'],
-			activeDescendant: 'chat-feedback-survey-instance-1-routing-option-1',
-		});
+		assert.deepStrictEqual(
+			{ initial, afterDown, activeDescendant: list.getAttribute('aria-activedescendant') },
+			{
+				initial: ['true', 'false', 'false'],
+				afterDown: ['false', 'true', 'false'],
+				activeDescendant: 'chat-feedback-survey-instance-1-routing-option-1'
+			}
+		);
 	});
 
 	test('keeps Space from reaching the chat list, which would toggle the row', () => {
@@ -200,7 +241,11 @@ suite('ChatModelFeedbackSurveyWidget', () => {
 		const list = container.querySelector<HTMLElement>('.chat-feedback-survey-list')!;
 
 		let reachedAncestor = false;
-		store.add(dom.addDisposableListener(container.parentElement!, dom.EventType.KEY_DOWN, () => { reachedAncestor = true; }));
+		store.add(
+			dom.addDisposableListener(container.parentElement!, dom.EventType.KEY_DOWN, () => {
+				reachedAncestor = true;
+			})
+		);
 
 		pressKey(list, BrowserKey.Space, ' ');
 
@@ -213,25 +258,31 @@ suite('ChatModelFeedbackSurveyWidget', () => {
 		harness.state.current = { ...harness.state.current, status: ChatModelFeedbackSurveyStatus.Collapsed };
 		harness.rerender();
 
-		assert.deepStrictEqual({
-			focusRestores: harness.focusRestores,
-			panels: harness.container.querySelectorAll('.chat-feedback-survey-container').length,
-		}, {
-			focusRestores: 1,
-			panels: 0,
-		});
+		assert.deepStrictEqual(
+			{
+				focusRestores: harness.focusRestores,
+				panels: harness.container.querySelectorAll('.chat-feedback-survey-container').length
+			},
+			{
+				focusRestores: 1,
+				panels: 0
+			}
+		);
 	});
 
 	test('shows an acknowledgement instead of questions once answered', () => {
 		const { container } = createWidget({ isSubmitted: true });
 
-		assert.deepStrictEqual({
-			options: container.querySelectorAll('.chat-feedback-survey-list-item').length,
-			hasCard: container.querySelectorAll('.chat-feedback-survey-container').length,
-		}, {
-			options: 0,
-			hasCard: 1,
-		});
+		assert.deepStrictEqual(
+			{
+				options: container.querySelectorAll('.chat-feedback-survey-list-item').length,
+				hasCard: container.querySelectorAll('.chat-feedback-survey-container').length
+			},
+			{
+				options: 0,
+				hasCard: 1
+			}
+		);
 	});
 
 	test('escape dismisses the survey', () => {
@@ -255,7 +306,7 @@ suite('ChatModelFeedbackSurveyWidget', () => {
 					fired = true;
 					changeEmitter.fire({ sessionResource: response.sessionResource, requestId: response.requestId });
 				}
-			},
+			}
 		});
 
 		assert.strictEqual(harness.container.querySelectorAll('.chat-feedback-survey-container').length, 1);

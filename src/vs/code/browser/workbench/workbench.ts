@@ -29,7 +29,6 @@ interface ISecretStorageCrypto {
 }
 
 class TransparentCrypto implements ISecretStorageCrypto {
-
 	async seal(data: string): Promise<string> {
 		return data;
 	}
@@ -42,11 +41,10 @@ class TransparentCrypto implements ISecretStorageCrypto {
 const enum AESConstants {
 	ALGORITHM = 'AES-GCM',
 	KEY_LENGTH = 256,
-	IV_LENGTH = 12,
+	IV_LENGTH = 12
 }
 
 class NetworkError extends Error {
-
 	constructor(inner: Error) {
 		super(inner.message);
 		this.name = inner.name;
@@ -55,7 +53,6 @@ class NetworkError extends Error {
 }
 
 class ServerKeyedAESCrypto implements ISecretStorageCrypto {
-
 	private serverKey: Uint8Array | undefined;
 
 	/**
@@ -65,7 +62,7 @@ class ServerKeyedAESCrypto implements ISecretStorageCrypto {
 		return !!crypto.subtle;
 	}
 
-	constructor(private readonly authEndpoint: string) { }
+	constructor(private readonly authEndpoint: string) {}
 
 	async seal(data: string): Promise<string> {
 		// Get a new key and IV on every change, to avoid the risk of reusing the same key and IV pair with AES-GCM
@@ -81,11 +78,7 @@ class ServerKeyedAESCrypto implements ISecretStorageCrypto {
 		const clientKey = new Uint8Array(await mainWindow.crypto.subtle.exportKey('raw', clientKeyObj));
 		const key = await this.getKey(clientKey);
 		const dataUint8Array = new TextEncoder().encode(data);
-		const cipherText: ArrayBuffer = await mainWindow.crypto.subtle.encrypt(
-			{ name: AESConstants.ALGORITHM as const, iv },
-			key,
-			dataUint8Array
-		);
+		const cipherText: ArrayBuffer = await mainWindow.crypto.subtle.encrypt({ name: AESConstants.ALGORITHM as const, iv }, key, dataUint8Array);
 
 		// Base64 encode the result and store the ciphertext, the key, and the IV in localStorage
 		// Note that the clientKey and IV don't need to be secret
@@ -139,7 +132,7 @@ class ServerKeyedAESCrypto implements ISecretStorageCrypto {
 			keyData,
 			{
 				name: AESConstants.ALGORITHM as const,
-				length: AESConstants.KEY_LENGTH as const,
+				length: AESConstants.KEY_LENGTH as const
 			},
 			true,
 			['encrypt', 'decrypt']
@@ -187,16 +180,13 @@ class ServerKeyedAESCrypto implements ISecretStorageCrypto {
 }
 
 export class LocalStorageSecretStorageProvider implements ISecretStorageProvider {
-
 	private readonly storageKey = 'secrets.provider';
 
 	private secretsPromise: Promise<Record<string, string>>;
 
 	type: 'in-memory' | 'persisted' | 'unknown' = 'persisted';
 
-	constructor(
-		private readonly crypto: ISecretStorageCrypto,
-	) {
+	constructor(private readonly crypto: ISecretStorageCrypto) {
 		this.secretsPromise = this.load();
 	}
 
@@ -229,7 +219,9 @@ export class LocalStorageSecretStorageProvider implements ISecretStorageProvider
 		if (authSessionElementAttribute) {
 			try {
 				authSessionInfo = JSON.parse(authSessionElementAttribute);
-			} catch (error) { /* Invalid session is passed. Ignore. */ }
+			} catch (error) {
+				/* Invalid session is passed. Ignore. */
+			}
 		}
 
 		if (!authSessionInfo) {
@@ -248,11 +240,13 @@ export class LocalStorageSecretStorageProvider implements ISecretStorageProvider
 		}
 
 		const authAccount = JSON.stringify({ extensionId: 'vscode.github-authentication', key: 'github.auth' });
-		record[authAccount] = JSON.stringify(authSessionInfo.scopes.map(scopes => ({
-			id: authSessionInfo.id,
-			scopes,
-			accessToken: authSessionInfo.accessToken
-		})));
+		record[authAccount] = JSON.stringify(
+			authSessionInfo.scopes.map(scopes => ({
+				id: authSessionInfo.id,
+				scopes,
+				accessToken: authSessionInfo.accessToken
+			}))
+		);
 
 		return record;
 	}
@@ -293,16 +287,9 @@ export class LocalStorageSecretStorageProvider implements ISecretStorageProvider
 }
 
 class LocalStorageURLCallbackProvider extends Disposable implements IURLCallbackProvider {
-
 	private static REQUEST_ID = 0;
 
-	private static QUERY_KEYS: ('scheme' | 'authority' | 'path' | 'query' | 'fragment')[] = [
-		'scheme',
-		'authority',
-		'path',
-		'query',
-		'fragment'
-	];
+	private static QUERY_KEYS: ('scheme' | 'authority' | 'path' | 'query' | 'fragment')[] = ['scheme', 'authority', 'path', 'query', 'fragment'];
 
 	private readonly _onCallback = this._register(new Emitter<URI>());
 	readonly onCallback = this._onCallback.event;
@@ -409,7 +396,6 @@ class LocalStorageURLCallbackProvider extends Disposable implements IURLCallback
 }
 
 class WorkspaceProvider implements IWorkspaceProvider {
-
 	private static QUERY_PARAM_EMPTY_WINDOW = 'ew';
 	private static QUERY_PARAM_FOLDER = 'folder';
 	private static QUERY_PARAM_WORKSPACE = 'workspace';
@@ -424,7 +410,6 @@ class WorkspaceProvider implements IWorkspaceProvider {
 		const query = new URL(document.location.href).searchParams;
 		query.forEach((value, key) => {
 			switch (key) {
-
 				// Folder
 				case WorkspaceProvider.QUERY_PARAM_FOLDER:
 					if (config.remoteAuthority && value.startsWith(posix.sep)) {
@@ -487,8 +472,7 @@ class WorkspaceProvider implements IWorkspaceProvider {
 		readonly workspace: IWorkspace,
 		readonly payload: object,
 		private readonly config: IWorkbenchConstructionOptions
-	) {
-	}
+	) {}
 
 	async open(workspace: IWorkspace, options?: { reuse?: boolean; payload?: object }): Promise<boolean> {
 		if (options?.reuse && !options.payload && this.isSame(this.workspace, workspace)) {
@@ -516,7 +500,6 @@ class WorkspaceProvider implements IWorkspaceProvider {
 	}
 
 	private createTargetUrl(workspace: IWorkspace, options?: { reuse?: boolean; payload?: object }): string | undefined {
-
 		// Empty
 		let targetHref: string | undefined = undefined;
 		if (!workspace) {
@@ -545,7 +528,6 @@ class WorkspaceProvider implements IWorkspaceProvider {
 
 	private encodeWorkspacePath(uri: URI): string {
 		if (this.config.remoteAuthority && uri.scheme === Schemas.vscodeRemote) {
-
 			// when connected to a remote and having a folder
 			// or workspace for that remote, only use the path
 			// as query value to form shorter, nicer URLs.
@@ -602,7 +584,6 @@ function readCookie(name: string): string | undefined {
 }
 
 (function () {
-
 	// This script running at all means the page scripts were not blocked or rewritten.
 	// eslint-disable-next-line eslint-js/no-restricted-syntax
 	mainWindow.document.getElementById('vscode-startup-fallback')?.remove();
@@ -614,20 +595,22 @@ function readCookie(name: string): string | undefined {
 	if (!configElement || !configElementAttribute) {
 		throw new Error('Missing web configuration element');
 	}
-	const config: IWorkbenchConstructionOptions & { folderUri?: UriComponents; workspaceUri?: UriComponents; callbackRoute: string } = JSON.parse(configElementAttribute);
+	const config: IWorkbenchConstructionOptions & { folderUri?: UriComponents; workspaceUri?: UriComponents; callbackRoute: string } =
+		JSON.parse(configElementAttribute);
 	const secretStorageKeyPath = readCookie('vscode-secret-key-path');
-	const secretStorageCrypto = secretStorageKeyPath && ServerKeyedAESCrypto.supported()
-		? new ServerKeyedAESCrypto(secretStorageKeyPath) : new TransparentCrypto();
+	const secretStorageCrypto =
+		secretStorageKeyPath && ServerKeyedAESCrypto.supported() ? new ServerKeyedAESCrypto(secretStorageKeyPath) : new TransparentCrypto();
 
 	// Create workbench
 	create(mainWindow.document.body, {
 		...config,
 		windowIndicator: config.windowIndicator ?? { label: '$(remote)', tooltip: `${product.nameShort} Web` },
-		settingsSyncOptions: config.settingsSyncOptions ? { enabled: config.settingsSyncOptions.enabled, } : undefined,
+		settingsSyncOptions: config.settingsSyncOptions ? { enabled: config.settingsSyncOptions.enabled } : undefined,
 		workspaceProvider: WorkspaceProvider.create(config),
 		urlCallbackProvider: new LocalStorageURLCallbackProvider(config.callbackRoute),
-		secretStorageProvider: config.remoteAuthority && !secretStorageKeyPath
-			? undefined /* with a remote without embedder-preferred storage, store on the remote */
-			: new LocalStorageSecretStorageProvider(secretStorageCrypto),
+		secretStorageProvider:
+			config.remoteAuthority && !secretStorageKeyPath
+				? undefined /* with a remote without embedder-preferred storage, store on the remote */
+				: new LocalStorageSecretStorageProvider(secretStorageCrypto)
 	});
 })();

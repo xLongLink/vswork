@@ -23,7 +23,11 @@ export interface IChatWidgetForSessionOptions {
 /**
  * Resolves the chat widget once it has loaded the requested session model.
  */
-export async function whenChatWidgetForSession(chatWidgetService: IChatWidgetService, sessionResource: URI, options?: IChatWidgetForSessionOptions): Promise<IChatWidget | undefined> {
+export async function whenChatWidgetForSession(
+	chatWidgetService: IChatWidgetService,
+	sessionResource: URI,
+	options?: IChatWidgetForSessionOptions
+): Promise<IChatWidget | undefined> {
 	const find = () => {
 		const widget = chatWidgetService.getWidgetBySessionResource(sessionResource, { preferInputRequests: options?.supportsInputRequests });
 		return options?.supportsInputRequests && widget?.supportsInputRequests === false ? undefined : widget;
@@ -47,10 +51,12 @@ export async function whenChatWidgetForSession(chatWidgetService: IChatWidgetSer
 			const observe = (candidate: IChatWidget) => store.add(candidate.onDidChangeViewModel(check));
 
 			chatWidgetService.getAllWidgets().forEach(observe);
-			store.add(chatWidgetService.onDidAddWidget(added => {
-				observe(added);
-				check();
-			}));
+			store.add(
+				chatWidgetService.onDidAddWidget(added => {
+					observe(added);
+					check();
+				})
+			);
 
 			check();
 		});

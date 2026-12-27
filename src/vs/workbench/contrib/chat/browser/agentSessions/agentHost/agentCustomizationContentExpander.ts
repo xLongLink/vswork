@@ -21,20 +21,25 @@ import { PromptsType } from '../../../common/promptSyntax/promptTypes.js';
  * canonical subfolders (agents/skills/commands/rules).
  */
 export class AgentCustomizationContentExpander {
-
 	constructor(
 		private readonly fileService: IFileService,
-		private readonly logService: ILogService,
-	) {
-	}
+		private readonly logService: ILogService
+	) {}
 
-	async expandPluginContents(pluginUri: URI, delivery: 'syncedFromClient' | undefined, isBundleItem: boolean, source: AICustomizationSource, pluginLabel: string | undefined, token: CancellationToken): Promise<readonly ICustomizationItem[]> {
+	async expandPluginContents(
+		pluginUri: URI,
+		delivery: 'syncedFromClient' | undefined,
+		isBundleItem: boolean,
+		source: AICustomizationSource,
+		pluginLabel: string | undefined,
+		token: CancellationToken
+	): Promise<readonly ICustomizationItem[]> {
 		// pluginUri is already an agent-host:// URI (from toRemoteUri),
 		// so use it directly as the filesystem root.
 		const fsRoot = pluginUri;
 		const children: ICustomizationItem[] = [];
 		try {
-			if (!await this.fileService.canHandleResource(fsRoot)) {
+			if (!(await this.fileService.canHandleResource(fsRoot))) {
 				return [];
 			}
 			if (token.isCancellationRequested) {
@@ -43,17 +48,21 @@ export class AgentCustomizationContentExpander {
 
 			const dirNames = ['agents', 'skills', 'commands', 'rules'] as const;
 			const promptTypes = [PromptsType.agent, PromptsType.skill, PromptsType.prompt, PromptsType.instructions] as const;
-			const stats = await Promise.all(dirNames.map(async name => {
-				const resource = URI.joinPath(fsRoot, name);
-				try {
-					return await this.fileService.resolve(resource);
-				} catch (err) {
-					if (!isExpectedFileAccessError(err, token)) {
-						this.logService.trace(`[AgentCustomizationContentExpander] Failed to resolve customization directory ${resource.toString()}: ${err}`);
+			const stats = await Promise.all(
+				dirNames.map(async name => {
+					const resource = URI.joinPath(fsRoot, name);
+					try {
+						return await this.fileService.resolve(resource);
+					} catch (err) {
+						if (!isExpectedFileAccessError(err, token)) {
+							this.logService.trace(
+								`[AgentCustomizationContentExpander] Failed to resolve customization directory ${resource.toString()}: ${err}`
+							);
+						}
+						return undefined;
 					}
-					return undefined;
-				}
-			}));
+				})
+			);
 
 			if (token.isCancellationRequested) {
 				return [];
@@ -66,17 +75,27 @@ export class AgentCustomizationContentExpander {
 					continue;
 				}
 				if (promptType === PromptsType.skill) {
-					children.push(...await this.collectFromSkillDir(stat.children, pluginUri, source, delivery, isBundleItem, pluginLabel, token));
+					children.push(...(await this.collectFromSkillDir(stat.children, pluginUri, source, delivery, isBundleItem, pluginLabel, token)));
 				} else if (promptType === PromptsType.agent && isBundleItem) {
-					const namespaces = await Promise.all(stat.children
-						.filter(child => child.isDirectory && !child.name.startsWith('.'))
-						.map(child => this.fileService.resolve(child.resource)));
-					children.push(...await this.collectFromRegularDir(
-						[...stat.children, ...namespaces.flatMap(namespace => namespace.children ?? [])],
-						pluginUri, source, promptType, delivery, isBundleItem, pluginLabel, token,
-					));
+					const namespaces = await Promise.all(
+						stat.children.filter(child => child.isDirectory && !child.name.startsWith('.')).map(child => this.fileService.resolve(child.resource))
+					);
+					children.push(
+						...(await this.collectFromRegularDir(
+							[...stat.children, ...namespaces.flatMap(namespace => namespace.children ?? [])],
+							pluginUri,
+							source,
+							promptType,
+							delivery,
+							isBundleItem,
+							pluginLabel,
+							token
+						))
+					);
 				} else {
-					children.push(...await this.collectFromRegularDir(stat.children, pluginUri, source, promptType, delivery, isBundleItem, pluginLabel, token));
+					children.push(
+						...(await this.collectFromRegularDir(stat.children, pluginUri, source, promptType, delivery, isBundleItem, pluginLabel, token))
+					);
 				}
 			}
 			children.sort((a, b) => `${a.type}:${a.name}`.localeCompare(`${b.type}:${b.name}`));
@@ -93,7 +112,15 @@ export class AgentCustomizationContentExpander {
 	 * Emits one item per skill subfolder that contains a SKILL.md file.
 	 * The skill metadata comes from SKILL.md frontmatter.
 	 */
-	private async collectFromSkillDir(entries: readonly { name: string; resource: URI; isDirectory: boolean }[], pluginUri: URI, source: AICustomizationSource, delivery: 'syncedFromClient' | undefined, isBundleItem: boolean, pluginLabel: string | undefined, token: CancellationToken): Promise<ICustomizationItem[]> {
+	private async collectFromSkillDir(
+		entries: readonly { name: string; resource: URI; isDirectory: boolean }[],
+		pluginUri: URI,
+		source: AICustomizationSource,
+		delivery: 'syncedFromClient' | undefined,
+		isBundleItem: boolean,
+		pluginLabel: string | undefined,
+		token: CancellationToken
+	): Promise<ICustomizationItem[]> {
 		type Entry = { name: string; resource: URI; isDirectory: boolean };
 		const eligible: Entry[] = [];
 		const readMetaDataPromises = [];
@@ -148,7 +175,16 @@ export class AgentCustomizationContentExpander {
 	 * agents additionally surface userInvocable. Instruction (rules)
 	 * folders additionally accept `.mdc` files per the Open Plugins spec.
 	 */
-	private async collectFromRegularDir(entries: readonly { name: string; resource: URI; isDirectory: boolean }[], pluginUri: URI, source: AICustomizationSource, promptType: PromptsType, delivery: 'syncedFromClient' | undefined, isBundleItem: boolean, pluginLabel: string | undefined, token: CancellationToken): Promise<ICustomizationItem[]> {
+	private async collectFromRegularDir(
+		entries: readonly { name: string; resource: URI; isDirectory: boolean }[],
+		pluginUri: URI,
+		source: AICustomizationSource,
+		promptType: PromptsType,
+		delivery: 'syncedFromClient' | undefined,
+		isBundleItem: boolean,
+		pluginLabel: string | undefined,
+		token: CancellationToken
+	): Promise<ICustomizationItem[]> {
 		type Entry = { name: string; resource: URI; isDirectory: boolean };
 		const eligible: Entry[] = [];
 		for (const child of entries) {
@@ -186,7 +222,7 @@ export class AgentCustomizationContentExpander {
 				extensionId: undefined,
 				pluginUri: isBundleItem ? undefined : pluginUri,
 				pluginLabel: isBundleItem ? undefined : pluginLabel,
-				userInvocable: promptType === PromptsType.agent ? meta?.userInvocable : undefined,
+				userInvocable: promptType === PromptsType.agent ? meta?.userInvocable : undefined
 			} satisfies ICustomizationItem);
 		}
 		return items;
@@ -197,7 +233,12 @@ export class AgentCustomizationContentExpander {
 	 * metadata. Returns `undefined` when the file is not markdown, or
 	 * when it cannot be read/parsed.
 	 */
-	private async readPromptMetadata(promptFileUri: URI, token: CancellationToken): Promise<{ name: string | undefined; description: string | undefined; argumentHint: string | undefined; userInvocable: boolean | undefined } | undefined> {
+	private async readPromptMetadata(
+		promptFileUri: URI,
+		token: CancellationToken
+	): Promise<
+		{ name: string | undefined; description: string | undefined; argumentHint: string | undefined; userInvocable: boolean | undefined } | undefined
+	> {
 		if (extname(promptFileUri.path) !== '.md') {
 			return undefined;
 		}
@@ -226,9 +267,7 @@ export class AgentCustomizationContentExpander {
 }
 
 function isExpectedFileAccessError(error: Error, token: CancellationToken): boolean {
-	return token.isCancellationRequested
-		|| isCancellationError(error)
-		|| toFileOperationResult(error) === FileOperationResult.FILE_NOT_FOUND;
+	return token.isCancellationRequested || isCancellationError(error) || toFileOperationResult(error) === FileOperationResult.FILE_NOT_FOUND;
 }
 
 /**

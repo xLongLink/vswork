@@ -30,7 +30,15 @@ import { getStatsForSession } from '../chat.js';
 import { IChatSessionStats, IChatSessionTiming, ResponseModelState } from '../chatService/chatService.js';
 import { ChatAgentLocation, ChatPermissionLevel } from '../constants.js';
 import { ChatEditingSessionState, ModifiedFileEntryState } from '../editing/chatEditingService.js';
-import { ChatModel, ISerializableChatData, ISerializableChatDataIn, ISerializableChatModelInputState, ISerializableChatsData, ISerializedChatDataReference, normalizeSerializableChatData } from './chatModel.js';
+import {
+	ChatModel,
+	ISerializableChatData,
+	ISerializableChatDataIn,
+	ISerializableChatModelInputState,
+	ISerializableChatsData,
+	ISerializedChatDataReference,
+	normalizeSerializableChatData
+} from './chatModel.js';
 import { ChatSessionOperationLog } from './chatSessionOperationLog.js';
 import { getChatSessionStorageResource, LocalChatSessionUri } from './chatUri.js';
 import { stringifyEntryWithFallback } from './objectMutationLog.js';
@@ -62,47 +70,57 @@ export class ChatSessionStore extends Disposable {
 		@IConfigurationService private readonly configurationService: IConfigurationService,
 		@IWorkspaceEditingService private readonly workspaceEditingService: IWorkspaceEditingService,
 		@IDialogService private readonly dialogService: IDialogService,
-		@IOpenerService private readonly openerService: IOpenerService,
+		@IOpenerService private readonly openerService: IOpenerService
 	) {
 		super();
 
 		const isEmptyWindow = this.isEmptyWindow();
 		const workspaceId = this.workspaceContextService.getWorkspace().id;
-		this.storageRoot = isEmptyWindow ?
-			joinPath(this.userDataProfilesService.defaultProfile.globalStorageHome, 'emptyWindowChatSessions') :
-			joinPath(this.environmentService.workspaceStorageHome, workspaceId, 'chatSessions');
+		this.storageRoot = isEmptyWindow
+			? joinPath(this.userDataProfilesService.defaultProfile.globalStorageHome, 'emptyWindowChatSessions')
+			: joinPath(this.environmentService.workspaceStorageHome, workspaceId, 'chatSessions');
 
-		this.previousEmptyWindowStorageRoot = isEmptyWindow ?
-			joinPath(this.environmentService.workspaceStorageHome, 'no-workspace', 'chatSessions') :
-			undefined;
+		this.previousEmptyWindowStorageRoot = isEmptyWindow
+			? joinPath(this.environmentService.workspaceStorageHome, 'no-workspace', 'chatSessions')
+			: undefined;
 
 		this.transferredSessionStorageRoot = joinPath(this.userDataProfilesService.defaultProfile.globalStorageHome, 'transferredChatSessions');
 
 		// Empty windows share the index in application storage. When another window
 		// overwrites it, write this window's index again on the next flush.
-		this._register(this.storageService.onDidChangeValue(StorageScope.APPLICATION, ChatIndexStorageKey, this._store)(e => {
-			if (e.external) {
-				this.indexDirty = true;
-			}
-		}));
+		this._register(
+			this.storageService.onDidChangeValue(
+				StorageScope.APPLICATION,
+				ChatIndexStorageKey,
+				this._store
+			)(e => {
+				if (e.external) {
+					this.indexDirty = true;
+				}
+			})
+		);
 
 		// Listen to workspace transitions to migrate chat sessions
-		this._register(this.workspaceEditingService.onDidEnterWorkspace(event => {
-			const transitionPromise = this.storeQueue.queue(() => this.handleWorkspaceTransition(event.oldWorkspace, event.newWorkspace));
-			event.join(transitionPromise);
-		}));
+		this._register(
+			this.workspaceEditingService.onDidEnterWorkspace(event => {
+				const transitionPromise = this.storeQueue.queue(() => this.handleWorkspaceTransition(event.oldWorkspace, event.newWorkspace));
+				event.join(transitionPromise);
+			})
+		);
 
-		this._register(this.lifecycleService.onWillShutdown(e => {
-			this.shuttingDown = true;
-			if (!this.storeTask) {
-				return;
-			}
+		this._register(
+			this.lifecycleService.onWillShutdown(e => {
+				this.shuttingDown = true;
+				if (!this.storeTask) {
+					return;
+				}
 
-			e.join(this.storeTask, {
-				id: 'join.chatSessionStore',
-				label: localize('join.chatSessionStore', "Saving chat history")
-			});
-		}));
+				e.join(this.storeTask, {
+					id: 'join.chatSessionStore',
+					label: localize('join.chatSessionStore', 'Saving chat history')
+				});
+			})
+		);
 	}
 
 	private async handleWorkspaceTransition(oldWorkspace: IAnyWorkspaceIdentifier, newWorkspace: IAnyWorkspaceIdentifier): Promise<void> {
@@ -117,14 +135,14 @@ export class ChatSessionStore extends Disposable {
 		this.indexDirty = true;
 
 		// Determine the old storage location based on the old workspace
-		const oldStorageRoot = wasEmptyWindow ?
-			joinPath(this.userDataProfilesService.defaultProfile.globalStorageHome, 'emptyWindowChatSessions') :
-			joinPath(this.environmentService.workspaceStorageHome, oldWorkspaceId, 'chatSessions');
+		const oldStorageRoot = wasEmptyWindow
+			? joinPath(this.userDataProfilesService.defaultProfile.globalStorageHome, 'emptyWindowChatSessions')
+			: joinPath(this.environmentService.workspaceStorageHome, oldWorkspaceId, 'chatSessions');
 
 		// Determine the new storage location based on the new workspace
-		const newStorageRoot = isNewWorkspaceEmpty ?
-			joinPath(this.userDataProfilesService.defaultProfile.globalStorageHome, 'emptyWindowChatSessions') :
-			joinPath(this.environmentService.workspaceStorageHome, newWorkspaceId, 'chatSessions');
+		const newStorageRoot = isNewWorkspaceEmpty
+			? joinPath(this.userDataProfilesService.defaultProfile.globalStorageHome, 'emptyWindowChatSessions')
+			: joinPath(this.environmentService.workspaceStorageHome, newWorkspaceId, 'chatSessions');
 
 		// If the storage roots are identical, there is nothing to migrate
 		if (isEqual(oldStorageRoot, newStorageRoot)) {
@@ -178,7 +196,9 @@ export class ChatSessionStore extends Disposable {
 				}
 			}
 
-			this.logService.info(`ChatSessionStore: Copied ${migratedCount} chat session files from ${wasEmptyWindow ? 'empty window' : oldStorageRoot.toString()} to ${isNewWorkspaceEmpty ? 'empty window' : this.storageRoot.toString()} (originals preserved at old location)`);
+			this.logService.info(
+				`ChatSessionStore: Copied ${migratedCount} chat session files from ${wasEmptyWindow ? 'empty window' : oldStorageRoot.toString()} to ${isNewWorkspaceEmpty ? 'empty window' : this.storageRoot.toString()} (originals preserved at old location)`
+			);
 
 			// Clear the index cache and flush it to the new storage scope
 			this.indexCache = undefined;
@@ -187,7 +207,6 @@ export class ChatSessionStore extends Disposable {
 			} catch (e) {
 				this.reportError('migrateWorkspace', 'Error flushing chat session index after workspace migration', e);
 			}
-
 		} catch (e) {
 			this.reportError('migrateWorkspace', 'Error migrating chat sessions to new workspace', e);
 		}
@@ -383,9 +402,16 @@ export class ChatSessionStore extends Disposable {
 							this.dialogService.prompt({
 								custom: true, // so text is copyable
 								title: localize('chatSessionStore.serializationError', 'Error saving chat session'),
-								message: localize('chatSessionStore.writeError', 'Error serializing chat session for storage. The session will be lost if the window is closed. Please report this issue to the VS Code team:\n\n{0}', e.stack || toErrorMessage(e)),
+								message: localize(
+									'chatSessionStore.writeError',
+									'Error serializing chat session for storage. The session will be lost if the window is closed. Please report this issue to the VS Code team:\n\n{0}',
+									e.stack || toErrorMessage(e)
+								),
 								buttons: [
-									{ label: localize('reportIssue', 'Report Issue'), run: () => this.openerService.open('https://github.com/microsoft/vscode/issues/new?template=bug_report.md') }
+									{
+										label: localize('reportIssue', 'Report Issue'),
+										run: () => this.openerService.open('https://github.com/microsoft/vscode/issues/new?template=bug_report.md')
+									}
 								]
 							});
 						}
@@ -618,7 +644,6 @@ export class ChatSessionStore extends Disposable {
 				this.reportError('invalidIndexFormat', `Invalid index format: ${data}`);
 				this.indexCache = { version: 1, entries: {} };
 			}
-
 		} catch (e) {
 			// Only if JSON.parse fails
 			this.reportError('invalidIndexJSON', `Index corrupt: ${data}`, e);
@@ -630,11 +655,14 @@ export class ChatSessionStore extends Disposable {
 			entry.timing ??= {
 				created: entry.lastMessageDate,
 				lastRequestStarted: undefined,
-				lastRequestEnded: entry.lastMessageDate,
+				lastRequestEnded: entry.lastMessageDate
 			};
 
 			// TODO@connor4312: the check for Pending/NeedsInput guards old sessions from Insiders pre PR #288161 and it can be safely removed after a transition period, to only backfill the "complete" state when missing.
-			entry.lastResponseState ??= entry.lastResponseState === ResponseModelState.Pending || entry.lastResponseState === ResponseModelState.NeedsInput ? ResponseModelState.Complete : entry.lastResponseState || ResponseModelState.Complete;
+			entry.lastResponseState ??=
+				entry.lastResponseState === ResponseModelState.Pending || entry.lastResponseState === ResponseModelState.NeedsInput
+					? ResponseModelState.Complete
+					: entry.lastResponseState || ResponseModelState.Complete;
 		}
 
 		return this.indexCache;
@@ -678,9 +706,11 @@ export class ChatSessionStore extends Disposable {
 		const numSessions = Object.keys(initialData).length;
 		this.logService.info(`ChatSessionStore: Migrating ${numSessions} chat sessions from storage service to file system`);
 
-		await Promise.all(Object.values(initialData).map(async session => {
-			await this.writeSession(session);
-		}));
+		await Promise.all(
+			Object.values(initialData).map(async session => {
+				await this.writeSession(session);
+			})
+		);
 
 		await this.flushIndex();
 	}
@@ -703,7 +733,11 @@ export class ChatSessionStore extends Disposable {
 		});
 	}
 
-	private async readSessionFromLocation(flatStorageLocation: URI, logStorageLocation: URI | undefined, sessionId: string): Promise<ISerializedChatDataReference | undefined> {
+	private async readSessionFromLocation(
+		flatStorageLocation: URI,
+		logStorageLocation: URI | undefined,
+		sessionId: string
+	): Promise<ISerializedChatDataReference | undefined> {
 		let fromLocation = flatStorageLocation;
 		let rawData: VSBuffer | undefined;
 
@@ -746,7 +780,7 @@ export class ChatSessionStore extends Disposable {
 			// Revive serialized markdown strings in response data
 			for (const request of session.requests) {
 				if (Array.isArray(request.response)) {
-					request.response = request.response.map((response) => {
+					request.response = request.response.map(response => {
 						if (typeof response === 'string') {
 							return new MarkdownString(response);
 						}
@@ -759,7 +793,11 @@ export class ChatSessionStore extends Disposable {
 
 			return { value: normalizeSerializableChatData(session), serializer: log };
 		} catch (err) {
-			this.reportError('malformedSession', `Malformed session data in ${fromLocation.fsPath}: [${rawData.slice(0, 20).toString()}${rawData.byteLength > 20 ? '...' : ''}]`, err);
+			this.reportError(
+				'malformedSession',
+				`Malformed session data in ${fromLocation.fsPath}: [${rawData.slice(0, 20).toString()}${rawData.byteLength > 20 ? '...' : ''}]`,
+				err
+			);
 			return undefined;
 		}
 	}
@@ -790,7 +828,10 @@ export class ChatSessionStore extends Disposable {
 		return {
 			flat: getChatSessionStorageResource(this.storageRoot, chatSessionId, '.json'),
 			// todo@connor4312: remove after stabilizing
-			log: this.configurationService.getValue('chat.useLogSessionStorage') !== false ? getChatSessionStorageResource(this.storageRoot, chatSessionId, '.jsonl') : undefined,
+			log:
+				this.configurationService.getValue('chat.useLogSessionStorage') !== false
+					? getChatSessionStorageResource(this.storageRoot, chatSessionId, '.jsonl')
+					: undefined
 		};
 	}
 
@@ -927,7 +968,7 @@ function getSessionMetadataSync(session: ChatModel, previousStats: IChatSessionS
 
 	return {
 		sessionId: session.sessionId,
-		title: title || localize('newChat', "New Chat"),
+		title: title || localize('newChat', 'New Chat'),
 		lastMessageDate: session.lastMessageDate,
 		timing: session.timing,
 		initialLocation: session.initialLocation,
@@ -938,7 +979,7 @@ function getSessionMetadataSync(session: ChatModel, previousStats: IChatSessionS
 		permissionLevel: session.inputModel.state.get()?.permissionLevel,
 		inputState,
 		workingDirectory: session.workingDirectory?.toString(),
-		stats: session.editingSession?.state.get() === ChatEditingSessionState.Initial ? previousStats : getStatsForSession(session),
+		stats: session.editingSession?.state.get() === ChatEditingSessionState.Initial ? previousStats : getStatsForSession(session)
 	};
 }
 
@@ -952,18 +993,18 @@ function getSessionMetadata(session: ChatModel | ISerializableChatData, previous
 
 	return {
 		sessionId: session.sessionId,
-		title: session.customTitle || localize('newChat', "New Chat"),
+		title: session.customTitle || localize('newChat', 'New Chat'),
 		lastMessageDate,
 		timing: {
 			created: session.creationDate,
 			lastRequestStarted: session.requests.at(-1)?.timestamp,
-			lastRequestEnded: lastMessageDate,
+			lastRequestEnded: lastMessageDate
 		},
 		initialLocation: session.initialLocation,
 		hasPendingEdits: false,
 		isEmpty: session.requests.length === 0,
 		isExternal: false,
-		lastResponseState: ResponseModelState.Complete,
+		lastResponseState: ResponseModelState.Complete
 	};
 }
 

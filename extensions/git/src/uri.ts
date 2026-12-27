@@ -58,11 +58,15 @@ export function toMergeUris(uri: Uri): { base: Uri; ours: Uri; theirs: Uri } {
 	return {
 		base: toGitUri(uri, ':1'),
 		ours: toGitUri(uri, ':2'),
-		theirs: toGitUri(uri, ':3'),
+		theirs: toGitUri(uri, ':3')
 	};
 }
 
-export function toMultiFileDiffEditorUris(change: Change, originalRef: string, modifiedRef: string): { originalUri: Uri | undefined; modifiedUri: Uri | undefined } {
+export function toMultiFileDiffEditorUris(
+	change: Change,
+	originalRef: string,
+	modifiedRef: string
+): { originalUri: Uri | undefined; modifiedUri: Uri | undefined } {
 	switch (change.status) {
 		case Status.INDEX_ADDED:
 			return {

@@ -18,9 +18,11 @@ if (typeof Error.stackTraceLimit === 'number' && Error.stackTraceLimit < 50) {
 
 /** Virtual timer IDs are `IDisposable`s. Recover one from an opaque id. */
 function asDisposable(id: unknown): IDisposable | undefined {
-	if (id === null || typeof id !== 'object') { return undefined; }
+	if (id === null || typeof id !== 'object') {
+		return undefined;
+	}
 	const maybe = id as Partial<IDisposable>;
-	return typeof maybe.dispose === 'function' ? id as IDisposable : undefined;
+	return typeof maybe.dispose === 'function' ? (id as IDisposable) : undefined;
 }
 
 export interface CreateVirtualTimeApiOptions {
@@ -44,10 +46,7 @@ export interface CreateVirtualTimeApiOptions {
  * The returned API is suitable to install with {@link pushGlobalTimeApi},
  * which is what {@link runWithFakedTimers} does internally.
  */
-export function createVirtualTimeApi(
-	clock: VirtualClock,
-	options?: CreateVirtualTimeApiOptions,
-): TimeApi {
+export function createVirtualTimeApi(clock: VirtualClock, options?: CreateVirtualTimeApiOptions): TimeApi {
 	const performanceTimeOrigin = clock.now;
 
 	function virtualSetTimeout(handler: () => void, timeout: number = 0): IDisposable {
@@ -56,8 +55,13 @@ export function createVirtualTimeApi(
 		return clock.schedule({
 			time: clock.now + timeout,
 			run: handler,
-			source: { toString: () => 'setTimeout', get stackTrace() { return stack.stack; } },
-			trace,
+			source: {
+				toString: () => 'setTimeout',
+				get stackTrace() {
+					return stack.stack;
+				}
+			},
+			trace
 		});
 	}
 
@@ -78,22 +82,31 @@ export function createVirtualTimeApi(
 			lastDisposable = clock.schedule({
 				time: clock.now + interval,
 				run: () => {
-					if (disposed) { return; }
-					arm();          // schedule the next tick first, so a throwing
-					handler();      // handler doesn't kill the interval
+					if (disposed) {
+						return;
+					}
+					arm(); // schedule the next tick first, so a throwing
+					handler(); // handler doesn't kill the interval
 				},
-				source: { toString: () => `setInterval (iteration ${myIter})`, get stackTrace() { return stack.stack; } },
-				trace: baseTrace.child(`tick #${myIter}`),
+				source: {
+					toString: () => `setInterval (iteration ${myIter})`,
+					get stackTrace() {
+						return stack.stack;
+					}
+				},
+				trace: baseTrace.child(`tick #${myIter}`)
 			});
 		};
 
 		arm();
 		return {
 			dispose: () => {
-				if (disposed) { return; }
+				if (disposed) {
+					return;
+				}
 				disposed = true;
 				lastDisposable.dispose();
-			},
+			}
 		};
 	}
 
@@ -144,7 +157,7 @@ export function createVirtualTimeApi(
 		clearInterval: virtualClearInterval,
 		Date: VirtualDate as unknown as DateConstructor,
 		performanceNow: () => clock.now - performanceTimeOrigin,
-		performanceTimeOrigin,
+		performanceTimeOrigin
 	};
 
 	// Expose the real setTimeout as `originalFn` on the virtual one. The
@@ -167,8 +180,13 @@ export function createVirtualTimeApi(
 					rafDisposables.delete(id);
 					callback(api.performanceNow());
 				},
-				source: { toString: () => 'requestAnimationFrame', get stackTrace() { return stack.stack; } },
-				trace,
+				source: {
+					toString: () => 'requestAnimationFrame',
+					get stackTrace() {
+						return stack.stack;
+					}
+				},
+				trace
 			});
 			rafDisposables.set(id, d);
 			return id;

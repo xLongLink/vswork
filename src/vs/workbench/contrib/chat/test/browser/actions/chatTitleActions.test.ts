@@ -30,7 +30,7 @@ suite('RetryChatAction', () => {
 	let instantiationService: TestInstantiationService;
 
 	let titleActions: IDisposable;
-	suiteSetup(() => titleActions = registerChatTitleActions());
+	suiteSetup(() => (titleActions = registerChatTitleActions()));
 	suiteTeardown(() => titleActions.dispose());
 
 	setup(() => {
@@ -41,43 +41,47 @@ suite('RetryChatAction', () => {
 		return {
 			sessionResource,
 			requestId,
-			setVote: () => { }, // Required by isResponseVM check
+			setVote: () => {} // Required by isResponseVM check
 		} as unknown as IChatResponseViewModel;
 	}
 
 	function createMockRequest(id: string): IChatRequestModel {
 		return {
 			id,
-			attempt: 0,
+			attempt: 0
 		} as IChatRequestModel;
 	}
 
 	function createMockEditingSession(entriesModifiedByRequest: IModifiedFileEntry[]): IChatEditingSession {
 		return {
 			entries: observableValue('entries', entriesModifiedByRequest),
-			restoreSnapshot: async (_requestId: string, _undoIndex: number | undefined) => { },
+			restoreSnapshot: async (_requestId: string, _undoIndex: number | undefined) => {}
 		} as unknown as IChatEditingSession;
 	}
 
-	function createMockWidget(mode: ChatModeKind, editingSession: IChatEditingSession | undefined, lastResponseItem?: IChatResponseViewModel): Partial<IChatWidget> {
+	function createMockWidget(
+		mode: ChatModeKind,
+		editingSession: IChatEditingSession | undefined,
+		lastResponseItem?: IChatResponseViewModel
+	): Partial<IChatWidget> {
 		return {
 			input: {
 				currentModeKind: mode,
-				currentLanguageModel: 'test-model',
+				currentLanguageModel: 'test-model'
 			} as IChatWidget['input'],
 			viewModel: {
 				model: {
-					editingSession,
+					editingSession
 				},
-				getItems: () => lastResponseItem ? [lastResponseItem] : [],
+				getItems: () => (lastResponseItem ? [lastResponseItem] : [])
 			} as unknown as IChatWidget['viewModel'],
 			getSelectedModelRequestOptions: () => ({
 				userSelectedModelId: 'test-model',
 				userSelectedModelConfiguration: {
-					reasoningEffort: 'high',
-				},
+					reasoningEffort: 'high'
+				}
 			}),
-			getModeRequestOptions: () => ({}),
+			getModeRequestOptions: () => ({})
 		};
 	}
 
@@ -92,19 +96,19 @@ suite('RetryChatAction', () => {
 
 		// Mock chat model
 		const mockChatModel: Partial<IChatModel> = {
-			getRequests: () => [mockRequest as IChatRequestModel],
+			getRequests: () => [mockRequest as IChatRequestModel]
 		};
 
 		// Create MockChatWidgetService with widget lookup override
-		const mockChatWidgetService = new class extends MockChatWidgetService {
+		const mockChatWidgetService = new (class extends MockChatWidgetService {
 			override getWidgetBySessionResource(_resource: URI) {
 				return mockWidget as IChatWidget;
 			}
-		};
+		})();
 
 		let resendCalled = false;
 		let resendOptions: IChatSendRequestOptions | undefined;
-		const mockChatService = new class extends MockChatService {
+		const mockChatService = new (class extends MockChatService {
 			override getSession(_sessionResource: URI) {
 				return mockChatModel as IChatModel;
 			}
@@ -112,23 +116,23 @@ suite('RetryChatAction', () => {
 				resendCalled = true;
 				resendOptions = options;
 			}
-		};
+		})();
 
 		const mockConfigService = new TestConfigurationService();
 		await mockConfigService.setUserConfiguration('chat.editing.confirmEditRequestRetry', false);
 
-		const mockDialogService = new class extends mock<IDialogService>() {
+		const mockDialogService = new (class extends mock<IDialogService>() {
 			override async confirm(_confirmation: IConfirmation): Promise<IConfirmationResult> {
 				return { confirmed: true };
 			}
-		};
+		})();
 
 		let acceptRequestCalled = false;
-		const mockChatAccessibilityService = new class extends mock<IChatAccessibilityService>() {
+		const mockChatAccessibilityService = new (class extends mock<IChatAccessibilityService>() {
 			override acceptRequest(_resource: URI) {
 				acceptRequestCalled = true;
 			}
-		};
+		})();
 
 		// Use set() instead of stub() for more direct service registration
 		instantiationService.set(IChatWidgetService, mockChatWidgetService);
@@ -159,7 +163,7 @@ suite('RetryChatAction', () => {
 		// Create an entry that was modified by this request to trigger confirmation
 		const modifiedEntry: IModifiedFileEntry = {
 			modifiedURI: URI.parse('test://file.ts'),
-			lastModifyingRequestId: requestId,
+			lastModifyingRequestId: requestId
 		} as IModifiedFileEntry;
 
 		const editingSession = createMockEditingSession([modifiedEntry]);
@@ -167,19 +171,19 @@ suite('RetryChatAction', () => {
 
 		// Mock chat model
 		const mockChatModel: Partial<IChatModel> = {
-			getRequests: () => [mockRequest as IChatRequestModel],
+			getRequests: () => [mockRequest as IChatRequestModel]
 		};
 
 		// Create MockChatWidgetService with widget lookup override
-		const mockChatWidgetService = new class extends MockChatWidgetService {
+		const mockChatWidgetService = new (class extends MockChatWidgetService {
 			override getWidgetBySessionResource(_resource: URI) {
 				return mockWidget as IChatWidget;
 			}
-		};
+		})();
 
 		let resendCalled = false;
 		let resendOptions: IChatSendRequestOptions | undefined;
-		const mockChatService = new class extends MockChatService {
+		const mockChatService = new (class extends MockChatService {
 			override getSession(_sessionResource: URI) {
 				return mockChatModel as IChatModel;
 			}
@@ -187,28 +191,28 @@ suite('RetryChatAction', () => {
 				resendCalled = true;
 				resendOptions = options;
 			}
-		};
+		})();
 
 		// Enable confirmation dialog - this will trigger an await
 		const mockConfigService = new TestConfigurationService();
 		await mockConfigService.setUserConfiguration('chat.editing.confirmEditRequestRetry', true);
 
 		let dialogShown = false;
-		const mockDialogService = new class extends mock<IDialogService>() {
+		const mockDialogService = new (class extends mock<IDialogService>() {
 			override async confirm(_confirmation: IConfirmation): Promise<IConfirmationResult> {
 				dialogShown = true;
 				// Simulate async delay that would happen in real dialog
 				await new Promise(resolve => setTimeout(resolve, 10));
 				return { confirmed: true, checkboxChecked: false };
 			}
-		};
+		})();
 
 		let acceptRequestCalled = false;
-		const mockChatAccessibilityService = new class extends mock<IChatAccessibilityService>() {
+		const mockChatAccessibilityService = new (class extends mock<IChatAccessibilityService>() {
 			override acceptRequest(_resource: URI) {
 				acceptRequestCalled = true;
 			}
-		};
+		})();
 
 		// Use set() for more direct service registration
 		instantiationService.set(IChatWidgetService, mockChatWidgetService);

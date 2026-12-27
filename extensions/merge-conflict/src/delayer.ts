@@ -8,7 +8,6 @@ export interface ITask<T> {
 }
 
 export class Delayer<T> {
-
 	public defaultDelay: number;
 	private timeout: any; // Timer
 	private completionPromise: Promise<T> | null;
@@ -30,7 +29,7 @@ export class Delayer<T> {
 		}
 
 		if (!this.completionPromise) {
-			this.completionPromise = new Promise<T | undefined>((resolve) => {
+			this.completionPromise = new Promise<T | undefined>(resolve => {
 				this.onSuccess = resolve;
 			}).then(() => {
 				this.completionPromise = null;
@@ -42,10 +41,13 @@ export class Delayer<T> {
 		}
 
 		if (delay >= 0 || this.timeout === null) {
-			this.timeout = setTimeout(() => {
-				this.timeout = null;
-				this.onSuccess!(undefined);
-			}, delay >= 0 ? delay : this.defaultDelay);
+			this.timeout = setTimeout(
+				() => {
+					this.timeout = null;
+					this.onSuccess!(undefined);
+				},
+				delay >= 0 ? delay : this.defaultDelay
+			);
 		}
 
 		return this.completionPromise;

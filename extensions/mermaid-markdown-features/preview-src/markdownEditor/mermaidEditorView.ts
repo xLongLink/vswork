@@ -76,9 +76,14 @@ export function mountMermaidEditor(options: MermaidEditorMountOptions): MermaidE
 		}
 		const svg = diagram.querySelector('svg');
 		const viewBox = svg?.viewBox.baseVal;
-		const height = Math.ceil(Math.round(100 * (svg && viewBox && viewBox.width > 0
-			? Math.min(parseFloat(svg.style.maxWidth) || viewBox.width, document.documentElement.clientWidth) * viewBox.height / viewBox.width
-			: diagram.getBoundingClientRect().height)) / 100);
+		const height = Math.ceil(
+			Math.round(
+				100 *
+					(svg && viewBox && viewBox.width > 0
+						? (Math.min(parseFloat(svg.style.maxWidth) || viewBox.width, document.documentElement.clientWidth) * viewBox.height) / viewBox.width
+						: diagram.getBoundingClientRect().height)
+			) / 100
+		);
 		if (height > 0 && height !== reportedHeight) {
 			reportedHeight = height;
 			client.reportSize(height);
@@ -100,11 +105,18 @@ export function mountMermaidEditor(options: MermaidEditorMountOptions): MermaidE
 			}
 			client.applyStringEdits(edits);
 		},
-		isReadOnly: () => client.getReadOnly(),
+		isReadOnly: () => client.getReadOnly()
 	});
 
 	const syncInteractive = () => {
-		if (!extensionConfig.interactiveEditing || client.getReadOnly() || !lastDiagram || typeof lastSource !== 'string' || client.getContent() !== lastSource || lastDiagram.querySelector('.mermaid-error')) {
+		if (
+			!extensionConfig.interactiveEditing ||
+			client.getReadOnly() ||
+			!lastDiagram ||
+			typeof lastSource !== 'string' ||
+			client.getContent() !== lastSource ||
+			lastDiagram.querySelector('.mermaid-error')
+		) {
 			interactive.detach();
 			return;
 		}
@@ -117,7 +129,7 @@ export function mountMermaidEditor(options: MermaidEditorMountOptions): MermaidE
 			return;
 		}
 		currentRender?.abort();
-		const abort = currentRender = new AbortController();
+		const abort = (currentRender = new AbortController());
 		const content = client.getContent();
 		themeTracker.refresh();
 		mermaid.initialize({ ...buildMermaidConfig(extensionConfig, themeTracker), maxTextSize: extensionConfig.maxTextSize });
@@ -130,12 +142,16 @@ export function mountMermaidEditor(options: MermaidEditorMountOptions): MermaidE
 		staging.append(diagram);
 		root.setAttribute('aria-busy', 'true');
 		try {
-			await renderMermaidBlocksInElement(staging, (element, html, _contentHash, isError) => {
-				element.innerHTML = html;
-				if (!isError) {
-					placeSubgraphTitlesIn(element);
-				}
-			}, abort.signal);
+			await renderMermaidBlocksInElement(
+				staging,
+				(element, html, _contentHash, isError) => {
+					element.innerHTML = html;
+					if (!isError) {
+						placeSubgraphTitlesIn(element);
+					}
+				},
+				abort.signal
+			);
 		} catch (error) {
 			if (abort.signal.aborted) {
 				return;
@@ -177,7 +193,9 @@ export function mountMermaidEditor(options: MermaidEditorMountOptions): MermaidE
 		}
 		void render();
 	});
-	const readOnlyListener = client.onDidChangeReadOnly(() => { syncInteractive(); });
+	const readOnlyListener = client.onDidChangeReadOnly(() => {
+		syncInteractive();
+	});
 
 	let themeObserver: MutationObserver | undefined;
 	if (observeThemeHead) {
@@ -203,6 +221,6 @@ export function mountMermaidEditor(options: MermaidEditorMountOptions): MermaidE
 			readOnlyListener.dispose();
 			themeObserver?.disconnect();
 			sizeObserver.disconnect();
-		},
+		}
 	};
 }

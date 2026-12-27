@@ -14,8 +14,12 @@ function fakeHighlightWindow(): IChatFindHighlightWindow & { highlights: Map<str
 	class FakeHighlight {
 		readonly ranges = new Set<Range>();
 		priority: number | undefined;
-		add(range: Range): void { this.ranges.add(range); }
-		clear(): void { this.ranges.clear(); }
+		add(range: Range): void {
+			this.ranges.add(range);
+		}
+		clear(): void {
+			this.ranges.clear();
+		}
 	}
 	return {
 		highlights,
@@ -27,9 +31,12 @@ function fakeHighlightWindow(): IChatFindHighlightWindow & { highlights: Map<str
 					highlights.set(name, (h as FakeHighlight).ranges);
 					priorities.set(name, (h as FakeHighlight).priority);
 				},
-				delete: (name: string) => { priorities.delete(name); return highlights.delete(name); },
-			},
-		},
+				delete: (name: string) => {
+					priorities.delete(name);
+					return highlights.delete(name);
+				}
+			}
+		}
 	};
 }
 
@@ -69,7 +76,7 @@ suite('ChatFindHighlights registry', () => {
 		assert.deepStrictEqual([...win.highlights.get('name')!], [a, b]);
 	});
 
-	test('clearing one owner keeps the other owner\'s ranges', () => {
+	test(`clearing one owner keeps the other owner's ranges`, () => {
 		const win = fakeHighlightWindow();
 		const registry = createChatFindHighlightRegistry(win);
 		const [a, b] = [fakeRange(), fakeRange()];
@@ -91,7 +98,7 @@ suite('ChatFindHighlights registry', () => {
 		assert.strictEqual(win.highlights.has('name'), false);
 	});
 
-	test('replacing an owner\'s ranges does not require re-clearing first', () => {
+	test(`replacing an owner's ranges does not require re-clearing first`, () => {
 		const win = fakeHighlightWindow();
 		const registry = createChatFindHighlightRegistry(win);
 		const [a, b] = [fakeRange(), fakeRange()];

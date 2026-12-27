@@ -13,15 +13,18 @@ import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/tes
 import { prepareWindowsBatchCommand } from '../../node/debugAdapter.js';
 
 suite('Debug - Debug Adapter', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('escapes Windows batch commands and arguments', () => {
 		assert.deepStrictEqual(
-			prepareWindowsBatchCommand(
-				'C:\\Program Files\\adapter.cmd',
-				['plain', 'with spaces', 'quote" & calc.exe & "', '|<>()^%!', 'C:\\path\\', '%PATH:z=z%']
-			),
+			prepareWindowsBatchCommand('C:\\Program Files\\adapter.cmd', [
+				'plain',
+				'with spaces',
+				'quote" & calc.exe & "',
+				'|<>()^%!',
+				'C:\\path\\',
+				'%PATH:z=z%'
+			]),
 			[
 				'/e:ON',
 				'/v:OFF',
@@ -33,16 +36,13 @@ suite('Debug - Debug Adapter', () => {
 	});
 
 	test('escapes backslash runs around quotes', () => {
-		assert.deepStrictEqual(
-			prepareWindowsBatchCommand('adapter.cmd', ['two\\\\', 'three\\\\\\', 'two\\\\"quote', 'three\\\\\\"quote']),
-			[
-				'/e:ON',
-				'/v:OFF',
-				'/d',
-				'/c',
-				'""adapter.cmd" "two\\\\\\\\" "three\\\\\\\\\\\\" "two\\\\\\\\""quote" "three\\\\\\\\\\\\""quote""'
-			]
-		);
+		assert.deepStrictEqual(prepareWindowsBatchCommand('adapter.cmd', ['two\\\\', 'three\\\\\\', 'two\\\\"quote', 'three\\\\\\"quote']), [
+			'/e:ON',
+			'/v:OFF',
+			'/d',
+			'/c',
+			'""adapter.cmd" "two\\\\\\\\" "three\\\\\\\\\\\\" "two\\\\\\\\""quote" "three\\\\\\\\\\\\""quote""'
+		]);
 	});
 
 	test('rejects invalid Windows batch command characters', () => {
@@ -75,15 +75,7 @@ suite('Debug - Debug Adapter', () => {
 		const sideEffectPath = join(testDirectory, 'side-effect.txt');
 
 		try {
-			const roundTripArgs = [
-				'plain',
-				'with spaces',
-				'',
-				'|<>()^%!',
-				'C:\\path\\',
-				'%PATH:z=z%',
-				'two\\\\slashes'
-			];
+			const roundTripArgs = ['plain', 'with spaces', '', '|<>()^%!', 'C:\\path\\', '%PATH:z=z%', 'two\\\\slashes'];
 			const args = [...roundTripArgs, `quote" & echo unexpected>"${sideEffectPath}" & "`];
 			const forwardedArgs = args.map((_, index) => `"%~${index + 1}"`).join(' ');
 			await writeFile(adapterPath, `@echo off\r\n"%VSCODE_TEST_NODE%" "%VSCODE_TEST_CAPTURE_SCRIPT%" ${forwardedArgs}\r\n`);
@@ -102,17 +94,20 @@ suite('Debug - Debug Adapter', () => {
 			});
 			const capturedArgs: string[] | undefined = existsSync(outputPath) ? JSON.parse(await readFile(outputPath, 'utf8')) : undefined;
 
-			assert.deepStrictEqual({
-				status: result.status,
-				error: result.error?.message,
-				capturedArgs: capturedArgs?.slice(0, roundTripArgs.length),
-				sideEffectCreated: existsSync(sideEffectPath)
-			}, {
-				status: 0,
-				error: undefined,
-				capturedArgs: roundTripArgs,
-				sideEffectCreated: false
-			});
+			assert.deepStrictEqual(
+				{
+					status: result.status,
+					error: result.error?.message,
+					capturedArgs: capturedArgs?.slice(0, roundTripArgs.length),
+					sideEffectCreated: existsSync(sideEffectPath)
+				},
+				{
+					status: 0,
+					error: undefined,
+					capturedArgs: roundTripArgs,
+					sideEffectCreated: false
+				}
+			);
 		} finally {
 			await rm(testDirectory, { recursive: true, force: true });
 		}

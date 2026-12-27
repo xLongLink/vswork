@@ -28,7 +28,13 @@ import { SideBarVisibleContext } from '../../../../workbench/common/contextkeys.
 import { AgentsWindowMenus } from '../../agentsWindowMenus.js';
 import { CustomViewVisibleContext } from '../../../common/agentsWindowContextKeys.js';
 import { ChatEntitlement, ChatEntitlementService, IChatEntitlementService } from '../../../../workbench/services/chat/common/chatEntitlementService.js';
-import { getAccountTitleBarState, getAccountProfileImageUrl, getAccountTitleBarBadgeKey, resolveAccountInfo, showsGitHubCopilotDetails } from '../../accountTitleBarState.js';
+import {
+	getAccountTitleBarState,
+	getAccountProfileImageUrl,
+	getAccountTitleBarBadgeKey,
+	resolveAccountInfo,
+	showsGitHubCopilotDetails
+} from '../../accountTitleBarState.js';
 import { IChatDashboardService } from '../../chatDashboardService.js';
 import { MOBILE_OPEN_CHANGES_VIEW_COMMAND_ID } from './contributions/mobileChangesView.js';
 import { URI } from '../../../../base/common/uri.js';
@@ -64,7 +70,6 @@ import { HoverStyle } from '../../../../base/browser/ui/hover/hover.js';
  * account info, copilot status dashboard, and sign-in/sign-out actions.
  */
 export class MobileTitlebarPart extends Disposable {
-
 	readonly element: HTMLElement;
 
 	private readonly hamburgerButton: HTMLElement;
@@ -121,7 +126,7 @@ export class MobileTitlebarPart extends Disposable {
 		@IChatDashboardService private readonly chatDashboardService: IChatDashboardService,
 		@ICommandService private readonly commandService: ICommandService,
 		@IConfigurationService private readonly configurationService: IConfigurationService,
-		@IHoverService hoverService: IHoverService,
+		@IHoverService hoverService: IHoverService
 	) {
 		super();
 		this.mainWindowHost = getMainWindowHost(sessionHostService);
@@ -138,8 +143,8 @@ export class MobileTitlebarPart extends Disposable {
 		// Sidebar toggle button. Uses the same icon as the desktop/web
 		// agents-app sidebar toggle and reflects open/closed state via the
 		// SideBarVisibleContext key.
-		const hamburger = this.hamburgerButton = append(this.element, $('button.mobile-top-bar-button'));
-		hamburger.setAttribute('aria-label', localize('mobileTopBar.openSessions', "Open sessions"));
+		const hamburger = (this.hamburgerButton = append(this.element, $('button.mobile-top-bar-button')));
+		hamburger.setAttribute('aria-label', localize('mobileTopBar.openSessions', 'Open sessions'));
 		const hamburgerIcon = append(hamburger, $('span'));
 		const closedIconClasses = ThemeIcon.asClassNameArray(Codicon.layoutSidebarLeftOff);
 		const openIconClasses = ThemeIcon.asClassNameArray(Codicon.layoutSidebarLeft);
@@ -151,9 +156,10 @@ export class MobileTitlebarPart extends Disposable {
 			const isOpen = !!SideBarVisibleContext.getValue(contextKeyService);
 			hamburgerIcon.classList.remove(...closedIconClasses, ...openIconClasses);
 			hamburgerIcon.classList.add(...(isOpen ? openIconClasses : closedIconClasses));
-			hamburger.setAttribute('aria-label', isOpen
-				? localize('mobileTopBar.closeSessions', "Close sessions")
-				: localize('mobileTopBar.openSessions', "Open sessions"));
+			hamburger.setAttribute(
+				'aria-label',
+				isOpen ? localize('mobileTopBar.closeSessions', 'Close sessions') : localize('mobileTopBar.openSessions', 'Open sessions')
+			);
 		};
 		updateSidebarIcon();
 
@@ -162,7 +168,7 @@ export class MobileTitlebarPart extends Disposable {
 
 		this.sessionTitleElement = append(center, $('button.mobile-session-title'));
 		this.sessionTitleElement.setAttribute('type', 'button');
-		this.sessionTitleElement.textContent = localize('mobileTopBar.newSession', "New Session");
+		this.sessionTitleElement.textContent = localize('mobileTopBar.newSession', 'New Session');
 		this._register(addDisposableListener(this.sessionTitleElement, EventType.CLICK, () => this._onDidClickTitle.fire()));
 
 		this.actionsContainer = append(center, $('div.mobile-top-bar-actions'));
@@ -174,7 +180,7 @@ export class MobileTitlebarPart extends Disposable {
 		// Tap → opens a file picker; selecting a file invokes the
 		// `sessions.mobile.openDiffView` command for that file's diff.
 		const changesPill = append(this.element, $('button.mobile-top-bar-button.mobile-changes-pill', { type: 'button' })) as HTMLButtonElement;
-		changesPill.setAttribute('aria-label', localize('mobileTopBar.changes', "View changes"));
+		changesPill.setAttribute('aria-label', localize('mobileTopBar.changes', 'View changes'));
 		changesPill.style.display = 'none';
 		const changesIcon = append(changesPill, $('span.mobile-changes-pill-icon'));
 		changesIcon.classList.add(...ThemeIcon.asClassNameArray(Codicon.diffMultiple));
@@ -185,7 +191,7 @@ export class MobileTitlebarPart extends Disposable {
 		// New session button (+) — shown anywhere except the new session
 		// view itself, including custom views such as Automations.
 		const newSessionButton = append(this.element, $('button.mobile-top-bar-button.mobile-new-session-button'));
-		newSessionButton.setAttribute('aria-label', localize('mobileTopBar.newSessionAria', "New session"));
+		newSessionButton.setAttribute('aria-label', localize('mobileTopBar.newSessionAria', 'New session'));
 		const newSessionIcon = append(newSessionButton, $('span'));
 		newSessionIcon.classList.add(...ThemeIcon.asClassNameArray(Codicon.plus));
 		this._register(addDisposableListener(newSessionButton, EventType.CLICK, () => this._onDidClickNewSession.fire()));
@@ -193,7 +199,7 @@ export class MobileTitlebarPart extends Disposable {
 		// Account indicator — always visible and always rightmost, so the
 		// right edge never changes meaning between views.
 		this.accountButton = append(this.element, $('button.mobile-top-bar-button.mobile-account-indicator'));
-		this.accountButton.setAttribute('aria-label', localize('mobileTopBar.account', "Account"));
+		this.accountButton.setAttribute('aria-label', localize('mobileTopBar.account', 'Account'));
 		this.accountAvatarElement = append(this.accountButton, $('img.mobile-account-avatar', { alt: '', draggable: 'false' })) as HTMLImageElement;
 		this.accountAvatarElement.decoding = 'async';
 		this.accountAvatarElement.referrerPolicy = 'no-referrer';
@@ -209,11 +215,13 @@ export class MobileTitlebarPart extends Disposable {
 		this._register(this.chatEntitlementService.onDidChangeSentiment(() => this.renderAccountState()));
 		this._register(this.chatEntitlementService.onDidChangeQuotaExceeded(() => this.renderAccountState()));
 		this._register(this.chatEntitlementService.onDidChangeQuotaRemaining(() => this.renderAccountState()));
-		this._register(this.configurationService.onDidChangeConfiguration(e => {
-			if (e.affectsConfiguration(ACCOUNTS_AVATAR_SETTING)) {
-				this.refreshAvatar();
-			}
-		}));
+		this._register(
+			this.configurationService.onDidChangeConfiguration(e => {
+				if (e.affectsConfiguration(ACCOUNTS_AVATAR_SETTING)) {
+					this.refreshAvatar();
+				}
+			})
+		);
 		this.refreshAccount();
 
 		this.registerTitleListener();
@@ -239,30 +247,36 @@ export class MobileTitlebarPart extends Disposable {
 				if (added > 0 || removed > 0) {
 					changesAddedEl.textContent = `+${added}`;
 					changesRemovedEl.textContent = `-${removed}`;
-					changesTooltip = localize('mobileTopBar.changesTooltip', "{0} files changed (+{1} -{2})", changes.length, added, removed);
+					changesTooltip = localize('mobileTopBar.changesTooltip', '{0} files changed (+{1} -{2})', changes.length, added, removed);
 				} else {
-					changesAddedEl.textContent = changes.length === 1
-						? localize('mobileTopBar.singleFileChanged', "1 file")
-						: localize('mobileTopBar.filesChangedCount', "{0} files", changes.length);
+					changesAddedEl.textContent =
+						changes.length === 1
+							? localize('mobileTopBar.singleFileChanged', '1 file')
+							: localize('mobileTopBar.filesChangedCount', '{0} files', changes.length);
 					changesRemovedEl.textContent = '';
-					changesTooltip = changes.length === 1
-						? localize('mobileTopBar.singleFileChangedTooltip', "1 file changed")
-						: localize('mobileTopBar.filesChangedTooltip', "{0} files changed", changes.length);
+					changesTooltip =
+						changes.length === 1
+							? localize('mobileTopBar.singleFileChangedTooltip', '1 file changed')
+							: localize('mobileTopBar.filesChangedTooltip', '{0} files changed', changes.length);
 				}
 				changesPill.setAttribute('aria-description', changesTooltip);
 			}
 		};
-		this._register(autorun(reader => {
-			this.latestChanges = this.mainWindowHost.chat.read(reader)?.changes.read(reader) ?? [];
-			renderChangesPill();
-		}));
+		this._register(
+			autorun(reader => {
+				this.latestChanges = this.mainWindowHost.chat.read(reader)?.changes.read(reader) ?? [];
+				renderChangesPill();
+			})
+		);
 
 		// Mount the center toolbar (host filter widget on web welcome, etc.)
-		const toolbar = this._register(instantiationService.createInstance(MenuWorkbenchToolBar, this.actionsContainer, AgentsWindowMenus.MobileTitleBarCenter, {
-			hiddenItemStrategy: HiddenItemStrategy.NoHide,
-			telemetrySource: 'mobileTitlebar.center',
-			toolbarOptions: { primaryGroup: () => true },
-		}));
+		const toolbar = this._register(
+			instantiationService.createInstance(MenuWorkbenchToolBar, this.actionsContainer, AgentsWindowMenus.MobileTitleBarCenter, {
+				hiddenItemStrategy: HiddenItemStrategy.NoHide,
+				telemetrySource: 'mobileTitlebar.center',
+				toolbarOptions: { primaryGroup: () => true }
+			})
+		);
 		this.centerToolbar = toolbar;
 
 		// Switch between title and toolbar based on whether a new (empty)
@@ -284,14 +298,16 @@ export class MobileTitlebarPart extends Disposable {
 			renderChangesPill();
 		};
 		updateCenterMode();
-		this._register(contextKeyService.onDidChangeContext(e => {
-			if (e.affectsSome(newChatKeySet)) {
-				updateCenterMode();
-			}
-			if (e.affectsSome(sidebarVisibleKeySet)) {
-				updateSidebarIcon();
-			}
-		}));
+		this._register(
+			contextKeyService.onDidChangeContext(e => {
+				if (e.affectsSome(newChatKeySet)) {
+					updateCenterMode();
+				}
+				if (e.affectsSome(sidebarVisibleKeySet)) {
+					updateSidebarIcon();
+				}
+			})
+		);
 		this._register(toolbar.onDidChangeMenuItems(() => updateCenterMode()));
 	}
 
@@ -317,11 +333,13 @@ export class MobileTitlebarPart extends Disposable {
 	}
 
 	protected registerTitleListener(): void {
-		this._register(autorun(reader => {
-			const session = this.mainWindowHost.session.read(reader);
-			const title = session?.title.read(reader);
-			this.sessionTitleElement.textContent = title || localize('mobileTopBar.newSession', "New Session");
-		}));
+		this._register(
+			autorun(reader => {
+				const session = this.mainWindowHost.session.read(reader);
+				const title = session?.title.read(reader);
+				this.sessionTitleElement.textContent = title || localize('mobileTopBar.newSession', 'New Session');
+			})
+		);
 	}
 
 	// --- Changes Pill --- //
@@ -369,9 +387,10 @@ export class MobileTitlebarPart extends Disposable {
 		// service hasn't resolved yet (still Unknown), treat it as the
 		// account being available rather than signed out. This avoids
 		// showing "Sign In" right after the walkthrough completes.
-		const entitlement = this.accountName && this.chatEntitlementService.entitlement === ChatEntitlement.Unknown
-			? ChatEntitlement.Unresolved
-			: this.chatEntitlementService.entitlement;
+		const entitlement =
+			this.accountName && this.chatEntitlementService.entitlement === ChatEntitlement.Unknown
+				? ChatEntitlement.Unresolved
+				: this.chatEntitlementService.entitlement;
 
 		const state = getAccountTitleBarState({
 			isAccountLoading: this.isAccountLoading,
@@ -379,7 +398,7 @@ export class MobileTitlebarPart extends Disposable {
 			accountProviderLabel: this.accountProviderLabel,
 			entitlement,
 			sentiment: this.chatEntitlementService.sentiment,
-			quotas: this.chatEntitlementService.quotas,
+			quotas: this.chatEntitlementService.quotas
 		});
 
 		// Avatar
@@ -431,20 +450,30 @@ export class MobileTitlebarPart extends Disposable {
 
 		const image = new Image();
 		image.referrerPolicy = 'no-referrer';
-		const clearHandlers = () => { image.onload = null; image.onerror = null; };
+		const clearHandlers = () => {
+			image.onload = null;
+			image.onerror = null;
+		};
 		image.onload = () => {
-			if (requestId !== this.avatarRequestCounter) { return; }
+			if (requestId !== this.avatarRequestCounter) {
+				return;
+			}
 			this.loadedAvatarUrl = avatarUrl;
 			this.renderAccountState();
 			clearHandlers();
 		};
 		image.onerror = () => {
-			if (requestId !== this.avatarRequestCounter) { return; }
+			if (requestId !== this.avatarRequestCounter) {
+				return;
+			}
 			this.loadedAvatarUrl = undefined;
 			this.renderAccountState();
 			clearHandlers();
 		};
-		this.avatarLoadDisposable.value = toDisposable(() => { clearHandlers(); image.src = ''; });
+		this.avatarLoadDisposable.value = toDisposable(() => {
+			clearHandlers();
+			image.src = '';
+		});
 		image.src = avatarUrl;
 	}
 
@@ -461,14 +490,16 @@ export class MobileTitlebarPart extends Disposable {
 		const panelStore = new DisposableStore();
 		this.accountPanelDisposable.value = panelStore;
 
-		const badgeKey = getAccountTitleBarBadgeKey(getAccountTitleBarState({
-			isAccountLoading: this.isAccountLoading,
-			accountName: this.accountName,
-			accountProviderLabel: this.accountProviderLabel,
-			entitlement: this.chatEntitlementService.entitlement,
-			sentiment: this.chatEntitlementService.sentiment,
-			quotas: this.chatEntitlementService.quotas,
-		}));
+		const badgeKey = getAccountTitleBarBadgeKey(
+			getAccountTitleBarState({
+				isAccountLoading: this.isAccountLoading,
+				accountName: this.accountName,
+				accountProviderLabel: this.accountProviderLabel,
+				entitlement: this.chatEntitlementService.entitlement,
+				sentiment: this.chatEntitlementService.sentiment,
+				quotas: this.chatEntitlementService.quotas
+			})
+		);
 		if (badgeKey) {
 			this.dismissedBadgeKey = badgeKey;
 		}
@@ -503,14 +534,14 @@ export class MobileTitlebarPart extends Disposable {
 		}
 		const profileInfo = append(profile, $('div.mobile-account-sheet-profile-info'));
 		if (this.isAccountLoading) {
-			append(profileInfo, $('div.mobile-account-sheet-name')).textContent = localize('mobileAccount.loading', "Loading...");
+			append(profileInfo, $('div.mobile-account-sheet-name')).textContent = localize('mobileAccount.loading', 'Loading...');
 		} else if (this.accountName) {
 			append(profileInfo, $('div.mobile-account-sheet-name')).textContent = this.accountName;
 			if (this.accountProviderLabel) {
 				append(profileInfo, $('div.mobile-account-sheet-provider')).textContent = this.accountProviderLabel;
 			}
 		} else {
-			append(profileInfo, $('div.mobile-account-sheet-name')).textContent = localize('mobileAccount.signedOut', "Not signed in");
+			append(profileInfo, $('div.mobile-account-sheet-name')).textContent = localize('mobileAccount.signedOut', 'Not signed in');
 		}
 
 		// Copilot status dashboard — only when signed in AND entitlements
@@ -518,11 +549,12 @@ export class MobileTitlebarPart extends Disposable {
 		// pending), the dashboard shows a "Set up Copilot" prompt that
 		// doesn't apply in the agents app.
 		const entitlement = this.chatEntitlementService.entitlement;
-		const showDashboard = !this.chatEntitlementService.sentiment.hidden
-			&& !!this.accountName
-			&& showsGitHubCopilotDetails(this.defaultAccountService.currentDefaultAccount)
-			&& entitlement !== ChatEntitlement.Unknown
-			&& entitlement !== ChatEntitlement.Available;
+		const showDashboard =
+			!this.chatEntitlementService.sentiment.hidden &&
+			!!this.accountName &&
+			showsGitHubCopilotDetails(this.defaultAccountService.currentDefaultAccount) &&
+			entitlement !== ChatEntitlement.Unknown &&
+			entitlement !== ChatEntitlement.Available;
 		if (showDashboard) {
 			const dashboardSection = append(content, $('div.mobile-account-sheet-section'));
 			const store = new DisposableStore();
@@ -550,16 +582,21 @@ export class MobileTitlebarPart extends Disposable {
 				append(row, $('span.mobile-account-sheet-action-icon')).classList.add(...ThemeIcon.asClassNameArray(icon));
 			}
 			append(row, $('span.mobile-account-sheet-action-label')).textContent = action.label;
-			panelStore.add(addDisposableListener(row, EventType.CLICK, async event => {
-				event.preventDefault();
-				event.stopPropagation();
-				closeSheet();
-				await Promise.resolve(action.run());
-			}));
+			panelStore.add(
+				addDisposableListener(row, EventType.CLICK, async event => {
+					event.preventDefault();
+					event.stopPropagation();
+					closeSheet();
+					await Promise.resolve(action.run());
+				})
+			);
 		}
 	}
 
-	protected createAccountSheet(panelStore: DisposableStore, closeSheet: () => void): { sheet: HTMLElement; closeButton: HTMLButtonElement; registerAction?: (button: HTMLButtonElement) => void } {
+	protected createAccountSheet(
+		panelStore: DisposableStore,
+		closeSheet: () => void
+	): { sheet: HTMLElement; closeButton: HTMLButtonElement; registerAction?: (button: HTMLButtonElement) => void } {
 		// Full-screen sheet inside the workbench container
 		const workbenchContainer = this.element.parentElement!;
 		const sheet = append(workbenchContainer, $('div.mobile-account-sheet'));
@@ -568,9 +605,9 @@ export class MobileTitlebarPart extends Disposable {
 		// Header: title + close button
 		const header = append(sheet, $('div.mobile-account-sheet-header'));
 		const headerTitle = append(header, $('h2.mobile-account-sheet-title'));
-		headerTitle.textContent = localize('mobileAccount.title', "Account");
+		headerTitle.textContent = localize('mobileAccount.title', 'Account');
 		const closeButton = append(header, $('button.mobile-account-sheet-close', { type: 'button' })) as HTMLButtonElement;
-		closeButton.setAttribute('aria-label', localize('mobileAccount.close', "Close"));
+		closeButton.setAttribute('aria-label', localize('mobileAccount.close', 'Close'));
 		append(closeButton, $('span')).classList.add(...ThemeIcon.asClassNameArray(Codicon.close));
 		panelStore.add(addDisposableListener(closeButton, EventType.CLICK, closeSheet));
 
@@ -595,10 +632,14 @@ export class MobileTitlebarPart extends Disposable {
 
 	private getActionIcon(action: IAction): ThemeIcon | undefined {
 		switch (action.id) {
-			case 'workbench.action.openSettings': return Codicon.settingsGear;
-			case 'workbench.action.agenticSignOut': return Codicon.signOut;
-			case 'workbench.action.agenticSignIn': return Codicon.signIn;
-			default: return undefined;
+			case 'workbench.action.openSettings':
+				return Codicon.settingsGear;
+			case 'workbench.action.agenticSignOut':
+				return Codicon.signOut;
+			case 'workbench.action.agenticSignIn':
+				return Codicon.signIn;
+			default:
+				return undefined;
 		}
 	}
 }

@@ -6,10 +6,21 @@ import assert from 'assert';
 import { isWindows } from '../../../../../base/common/platform.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
 import { URI } from '../../../../../base/common/uri.js';
-import { createQueryResourceFilter, getExcludeExceptionCounts, ITextSearchPreviewOptions, OneLineRange, QueryGlobTester, QueryType, resolveExcludeExceptionsForProvider, resolveExcludePatternsForProvider, TextSearchMatch, SearchRange, isFilePatternMatch } from '../../common/search.js';
+import {
+	createQueryResourceFilter,
+	getExcludeExceptionCounts,
+	ITextSearchPreviewOptions,
+	OneLineRange,
+	QueryGlobTester,
+	QueryType,
+	resolveExcludeExceptionsForProvider,
+	resolveExcludePatternsForProvider,
+	TextSearchMatch,
+	SearchRange,
+	isFilePatternMatch
+} from '../../common/search.js';
 
 suite('TextSearchResult', () => {
-
 	const previewOptions1: ITextSearchPreviewOptions = {
 		matchLines: 1,
 		charsPerLine: 100
@@ -17,9 +28,7 @@ suite('TextSearchResult', () => {
 
 	function assertOneLinePreviewRangeText(text: string, result: TextSearchMatch): void {
 		assert.strictEqual(result.rangeLocations.length, 1);
-		assert.strictEqual(
-			result.previewText.substring((result.rangeLocations[0].preview).startColumn, (result.rangeLocations[0].preview).endColumn),
-			text);
+		assert.strictEqual(result.previewText.substring(result.rangeLocations[0].preview.startColumn, result.rangeLocations[0].preview.endColumn), text);
 	}
 
 	function getFirstSourceFromResult(result: TextSearchMatch): OneLineRange {
@@ -65,14 +74,22 @@ suite('TextSearchResult', () => {
 
 	test('trailing', () => {
 		const range = new OneLineRange(5, 0, 3);
-		const result = new TextSearchMatch('foo long text very long text long text very long text long text very long text long text very long text long text very long text', range, previewOptions1);
+		const result = new TextSearchMatch(
+			'foo long text very long text long text very long text long text very long text long text very long text long text very long text',
+			range,
+			previewOptions1
+		);
 		assert.deepStrictEqual(getFirstSourceFromResult(result), range);
 		assertOneLinePreviewRangeText('foo', result);
 	});
 
 	test('middle', () => {
 		const range = new OneLineRange(5, 30, 33);
-		const result = new TextSearchMatch('long text very long text long foo text very long text long text very long text long text very long text long text very long text', range, previewOptions1);
+		const result = new TextSearchMatch(
+			'long text very long text long foo text very long text long text very long text long text very long text long text very long text',
+			range,
+			previewOptions1
+		);
 		assert.deepStrictEqual(getFirstSourceFromResult(result), range);
 		assertOneLinePreviewRangeText('foo', result);
 	});
@@ -115,8 +132,15 @@ suite('TextSearchResult', () => {
 		const range1 = new SearchRange(5, 4, 5, 7);
 		const range2 = new SearchRange(5, 133, 5, 136);
 		const range3 = new SearchRange(5, 141, 5, 144);
-		const result = new TextSearchMatch('foo bar 123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890 foo bar baz bar', [range1, range2, range3], previewOptions);
-		assert.deepStrictEqual(result.rangeLocations.map(e => e.preview), [new OneLineRange(0, 4, 7), new OneLineRange(0, 42, 45), new OneLineRange(0, 50, 53)]);
+		const result = new TextSearchMatch(
+			'foo bar 123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890 foo bar baz bar',
+			[range1, range2, range3],
+			previewOptions
+		);
+		assert.deepStrictEqual(
+			result.rangeLocations.map(e => e.preview),
+			[new OneLineRange(0, 4, 7), new OneLineRange(0, 42, 45), new OneLineRange(0, 50, 53)]
+		);
 		assert.strictEqual(result.previewText, 'foo bar 123456⟪ 117 characters skipped ⟫o bar baz bar');
 	});
 
@@ -178,47 +202,71 @@ suite('createQueryResourceFilter', () => {
 			return files.filter(file => includes(URI.joinPath(folder, file)));
 		};
 
-		assert.deepStrictEqual({
-			caseSensitive: results(false),
-			caseInsensitive: results(true),
-			caseInsensitiveFolder: createQueryResourceFilter({ folderQueries: [{ ...query.folderQueries[0], ignoreGlobCase: true }] })(URI.joinPath(folder, 'Node_Modules/App.JS')),
-			otherAuthority: createQueryResourceFilter(query)(URI.parse('test://two/workspace/node_modules/App.JS')),
-		}, {
-			caseSensitive: ['Node_Modules/App.JS', 'src/out/app.js', 'out/keep/app.js'],
-			caseInsensitive: ['src/out/app.js', 'out/keep/app.js'],
-			caseInsensitiveFolder: false,
-			otherAuthority: true,
-		});
+		assert.deepStrictEqual(
+			{
+				caseSensitive: results(false),
+				caseInsensitive: results(true),
+				caseInsensitiveFolder: createQueryResourceFilter({ folderQueries: [{ ...query.folderQueries[0], ignoreGlobCase: true }] })(
+					URI.joinPath(folder, 'Node_Modules/App.JS')
+				),
+				otherAuthority: createQueryResourceFilter(query)(URI.parse('test://two/workspace/node_modules/App.JS'))
+			},
+			{
+				caseSensitive: ['Node_Modules/App.JS', 'src/out/app.js', 'out/keep/app.js'],
+				caseInsensitive: ['src/out/app.js', 'out/keep/app.js'],
+				caseInsensitiveFolder: false,
+				otherAuthority: true
+			}
+		);
 	});
 
 	test('a based exclusion only filters files under its base and within a matching search path', () => {
 		const folder = URI.file('/workspace');
 		const query = {
 			usingSearchPaths: true,
-			folderQueries: [{ folder, includePattern: { '**/*.ts': true }, excludePattern: [{ folder: URI.joinPath(folder, 'src'), pattern: { 'generated': true } }] }]
+			folderQueries: [
+				{ folder, includePattern: { '**/*.ts': true }, excludePattern: [{ folder: URI.joinPath(folder, 'src'), pattern: { 'generated': true } }] }
+			]
 		};
 		const files = ['src/generated/app.ts', 'other/generated/app.ts', 'src/main.ts', 'src/main.js'];
 		const includes = createQueryResourceFilter(query);
-		assert.deepStrictEqual(files.filter(file => includes(URI.joinPath(folder, file))), ['other/generated/app.ts', 'src/main.ts']);
+		assert.deepStrictEqual(
+			files.filter(file => includes(URI.joinPath(folder, file))),
+			['other/generated/app.ts', 'src/main.ts']
+		);
 	});
 
 	test('returns booleans for a global include outside the workspace', () => {
 		const includes = createQueryResourceFilter({ folderQueries: [{ folder: URI.file('/workspace') }], includePattern: { '**/*.ts': true } });
-		assert.deepStrictEqual(['a.ts', 'b.js'].map(file => includes(URI.file(`/outside/${file}`))), [true, false]);
+		assert.deepStrictEqual(
+			['a.ts', 'b.js'].map(file => includes(URI.file(`/outside/${file}`))),
+			[true, false]
+		);
 	});
 
 	(isWindows ? test : test.skip)('normalizes only the drive letter for case-sensitive scoped searches', () => {
 		const root = URI.file('C:\\QaRoot');
 		const includes = createQueryResourceFilter({
 			usingSearchPaths: true,
-			folderQueries: [{
-				folder: root,
-				includePattern: { '**/*.TXT': true },
-				excludePattern: [{ folder: URI.file('C:\\QaRoot\\src'), pattern: { generated: true } }]
-			}]
+			folderQueries: [
+				{
+					folder: root,
+					includePattern: { '**/*.TXT': true },
+					excludePattern: [{ folder: URI.file('C:\\QaRoot\\src'), pattern: { generated: true } }]
+				}
+			]
 		});
-		const paths = ['c:\\QaRoot\\src\\file.TXT', 'c:\\qaroot\\src\\file.TXT', 'c:\\QaRoot\\src\\file.txt', 'c:\\QaRoot\\src\\generated\\file.TXT', 'd:\\QaRoot\\src\\file.TXT'];
-		assert.deepStrictEqual(paths.map(path => includes(URI.file(path))), [true, false, false, false, false]);
+		const paths = [
+			'c:\\QaRoot\\src\\file.TXT',
+			'c:\\qaroot\\src\\file.TXT',
+			'c:\\QaRoot\\src\\file.txt',
+			'c:\\QaRoot\\src\\generated\\file.TXT',
+			'd:\\QaRoot\\src\\file.TXT'
+		];
+		assert.deepStrictEqual(
+			paths.map(path => includes(URI.file(path))),
+			[true, false, false, false, false]
+		);
 	});
 });
 
@@ -232,37 +280,46 @@ suite('exclude exceptions', () => {
 		const tester = new QueryGlobTester({ type: QueryType.File, folderQueries: [] }, { folder, excludePattern: [{ pattern: excludePattern }] });
 		const hasSibling = (name: string) => Promise.resolve(name === 'a.ts');
 
-		assert.deepStrictEqual({
-			excluded: tester.matchesExcludesSync('node_modules'),
-			includedAsync: await tester.includedInQuery('node_modules', 'node_modules', hasSibling),
-			siblingExcludedAsync: await tester.includedInQuery('a.js', 'a.js', hasSibling),
-			excepted: tester.isExcepted('node_modules/@types/node/index.d.ts'),
-			leadsToException: tester.couldExceptionMatchBeneath('node_modules'),
-			unrelatedFolder: tester.couldExceptionMatchBeneath('src'),
-		}, {
-			excluded: true,
-			includedAsync: false,
-			siblingExcludedAsync: false,
-			excepted: true,
-			leadsToException: true,
-			unrelatedFolder: false,
-		});
+		assert.deepStrictEqual(
+			{
+				excluded: tester.matchesExcludesSync('node_modules'),
+				includedAsync: await tester.includedInQuery('node_modules', 'node_modules', hasSibling),
+				siblingExcludedAsync: await tester.includedInQuery('a.js', 'a.js', hasSibling),
+				excepted: tester.isExcepted('node_modules/@types/node/index.d.ts'),
+				leadsToException: tester.couldExceptionMatchBeneath('node_modules'),
+				unrelatedFolder: tester.couldExceptionMatchBeneath('src')
+			},
+			{
+				excluded: true,
+				includedAsync: false,
+				siblingExcludedAsync: false,
+				excepted: true,
+				leadsToException: true,
+				unrelatedFolder: false
+			}
+		);
 	});
 
 	test('providers receive exclude patterns without exceptions', () => {
-		assert.deepStrictEqual({
-			excludes: resolveExcludePatternsForProvider({ '!gulpfile.js': true }, excludePattern),
-			exceptions: resolveExcludeExceptionsForProvider({ '!gulpfile.js': true }, excludePattern),
-		}, {
-			excludes: ['node_modules'],
-			exceptions: ['gulpfile.js', 'node_modules/@types'],
-		});
+		assert.deepStrictEqual(
+			{
+				excludes: resolveExcludePatternsForProvider({ '!gulpfile.js': true }, excludePattern),
+				exceptions: resolveExcludeExceptionsForProvider({ '!gulpfile.js': true }, excludePattern)
+			},
+			{
+				excludes: ['node_modules'],
+				exceptions: ['gulpfile.js', 'node_modules/@types']
+			}
+		);
 	});
 
 	test('getExcludeExceptionCounts counts distinct exceptions of a query', () => {
-		assert.deepStrictEqual(getExcludeExceptionCounts({
-			excludePattern: { '!**/Scripts': true },
-			folderQueries: [{ folder, excludePattern: [{ pattern: excludePattern }, { pattern: excludePattern }] }],
-		}), { excludeExceptionCount: 2, unanchoredExcludeExceptionCount: 1 });
+		assert.deepStrictEqual(
+			getExcludeExceptionCounts({
+				excludePattern: { '!**/Scripts': true },
+				folderQueries: [{ folder, excludePattern: [{ pattern: excludePattern }, { pattern: excludePattern }] }]
+			}),
+			{ excludeExceptionCount: 2, unanchoredExcludeExceptionCount: 1 }
+		);
 	});
 });

@@ -11,10 +11,14 @@ import { IRequestService } from '../../../../platform/request/common/request.js'
 import { ILogService } from '../../../../platform/log/common/log.js';
 import { Emitter } from '../../../../base/common/event.js';
 import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { getConfiguredCustomMcpGalleryUrl, isProductMcpGalleryEnabled, mcpGalleryServiceEnablementConfig, mcpGalleryServiceUrlConfig } from '../../../../platform/mcp/common/mcpManagement.js';
+import {
+	getConfiguredCustomMcpGalleryUrl,
+	isProductMcpGalleryEnabled,
+	mcpGalleryServiceEnablementConfig,
+	mcpGalleryServiceUrlConfig
+} from '../../../../platform/mcp/common/mcpManagement.js';
 
 export class WorkbenchMcpGalleryManifestService extends McpGalleryManifestService implements IMcpGalleryManifestService {
-
 	private mcpGalleryManifest: IMcpGalleryManifest | null = null;
 	private manifestUpdateCounter = 0;
 
@@ -22,7 +26,9 @@ export class WorkbenchMcpGalleryManifestService extends McpGalleryManifestServic
 	override readonly onDidChangeMcpGalleryManifest = this._onDidChangeMcpGalleryManifest.event;
 
 	private currentStatus: McpGalleryManifestStatus = McpGalleryManifestStatus.Unavailable;
-	override get mcpGalleryManifestStatus(): McpGalleryManifestStatus { return this.currentStatus; }
+	override get mcpGalleryManifestStatus(): McpGalleryManifestStatus {
+		return this.currentStatus;
+	}
 	private _onDidChangeMcpGalleryManifestStatus = this._register(new Emitter<McpGalleryManifestStatus>());
 	override readonly onDidChangeMcpGalleryManifestStatus = this._onDidChangeMcpGalleryManifestStatus.event;
 
@@ -31,7 +37,7 @@ export class WorkbenchMcpGalleryManifestService extends McpGalleryManifestServic
 		@IRemoteAgentService remoteAgentService: IRemoteAgentService,
 		@IRequestService requestService: IRequestService,
 		@ILogService logService: ILogService,
-		@IConfigurationService private readonly configurationService: IConfigurationService,
+		@IConfigurationService private readonly configurationService: IConfigurationService
 	) {
 		super(workbenchProductService, requestService, logService);
 		const remoteConnection = remoteAgentService.getConnection();
@@ -56,13 +62,17 @@ export class WorkbenchMcpGalleryManifestService extends McpGalleryManifestServic
 	private async doGetMcpGalleryManifest(): Promise<void> {
 		await this.getAndUpdateMcpGalleryManifest();
 
-		this._register(this.configurationService.onDidChangeConfiguration(e => {
-			if (e.affectsConfiguration(mcpGalleryServiceEnablementConfig)
-				|| e.affectsConfiguration(mcpGalleryServiceUrlConfig)
-				|| e.affectsConfiguration('chat.mcp.gallery.version')) {
-				void this.getAndUpdateMcpGalleryManifest();
-			}
-		}));
+		this._register(
+			this.configurationService.onDidChangeConfiguration(e => {
+				if (
+					e.affectsConfiguration(mcpGalleryServiceEnablementConfig) ||
+					e.affectsConfiguration(mcpGalleryServiceUrlConfig) ||
+					e.affectsConfiguration('chat.mcp.gallery.version')
+				) {
+					void this.getAndUpdateMcpGalleryManifest();
+				}
+			})
+		);
 	}
 
 	private async getAndUpdateMcpGalleryManifest(): Promise<void> {
@@ -97,5 +107,4 @@ export class WorkbenchMcpGalleryManifestService extends McpGalleryManifestServic
 		this._onDidChangeMcpGalleryManifest.fire(this.mcpGalleryManifest);
 		this._onDidChangeMcpGalleryManifestStatus.fire(this.currentStatus);
 	}
-
 }

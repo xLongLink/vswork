@@ -105,12 +105,12 @@ export enum SessionsGrouping {
 	Repository = 'repository',
 	Environment = 'environment',
 	Date = 'date',
-	Inbox = 'inbox',
+	Inbox = 'inbox'
 }
 
 export enum SessionsSorting {
 	Created = 'created',
-	Updated = 'updated',
+	Updated = 'updated'
 }
 
 export interface ISessionSection {
@@ -235,8 +235,8 @@ export class SessionChatItem {
 		 * session moving under another session. Opening the row opens this
 		 * session, and the row offers no other actions until the move ends.
 		 */
-		readonly movingFrom?: ISession,
-	) { }
+		readonly movingFrom?: ISession
+	) {}
 }
 
 export type ISessionChatItem = SessionChatItem;
@@ -267,8 +267,19 @@ export function isSessionPlaceholder(item: SessionListItem): item is ISessionPla
 }
 
 export function isSessionItem(item: SessionListItem): item is ISession {
-	return !isPendingSessionItem(item) && !isSessionChatItem(item) && !isSessionGroupItem(item) && !isSessionSection(item) && !isSessionShowMore(item) && !isSessionPlaceholder(item);
+	return (
+		!isPendingSessionItem(item) &&
+		!isSessionChatItem(item) &&
+		!isSessionGroupItem(item) &&
+		!isSessionSection(item) &&
+		!isSessionShowMore(item) &&
+		!isSessionPlaceholder(item)
+	);
 }
 
 /** Whether the search of the Sessions list is open, so that Escape in the list closes it. */
-export const SessionsListSearchOpenContext = new RawContextKey<boolean>('sessionsListSearchOpen', false, localize('sessionsListSearchOpen', "Whether the search of the Sessions list is open."));
+export const SessionsListSearchOpenContext = new RawContextKey<boolean>(
+	'sessionsListSearchOpen',
+	false,
+	localize('sessionsListSearchOpen', 'Whether the search of the Sessions list is open.')
+);

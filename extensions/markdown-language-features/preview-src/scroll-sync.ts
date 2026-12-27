@@ -8,7 +8,6 @@ import { SettingsManager } from './settings';
 
 const codeLineClass = 'code-line';
 
-
 export class CodeLineElement {
 	readonly #detailParentElements: readonly HTMLDetailsElement[];
 
@@ -16,7 +15,7 @@ export class CodeLineElement {
 		readonly element: HTMLElement,
 		readonly line: number,
 		readonly codeElement?: HTMLElement,
-		readonly endLine?: number,
+		readonly endLine?: number
 	) {
 		this.#detailParentElements = Array.from(getParentsWithTagName<HTMLDetailsElement>(element, 'DETAILS'));
 	}
@@ -99,9 +98,7 @@ export function getElementsForSourceLineRange(startLine: number, endLine: number
 		const element = lines[i];
 		const next = lines[i + 1];
 		const elementStart = element.line;
-		const elementEnd = element.endLine !== undefined
-			? element.endLine + 1
-			: (next && next.line > element.line ? next.line : element.line + 1);
+		const elementEnd = element.endLine !== undefined ? element.endLine + 1 : next && next.line > element.line ? next.line : element.line + 1;
 		if (rangesIntersect(rangeStart, rangeEnd, elementStart, elementEnd)) {
 			elements.push(element);
 		}
@@ -126,8 +123,7 @@ export function getLineElementsAtPageOffset(offset: number, documentVersion: num
 		const bounds = getElementBounds(lines[mid]);
 		if (bounds.top + bounds.height >= position) {
 			hi = mid;
-		}
-		else {
+		} else {
 			lo = mid;
 		}
 	}
@@ -159,7 +155,7 @@ function getElementBounds(codeLineElement: CodeLineElement): { top: number; heig
 	const codeLineChild = element.querySelector(`.${codeLineClass}`);
 	if (codeLineChild) {
 		const childBounds = codeLineChild.getBoundingClientRect();
-		const height = Math.max(1, (childBounds.top - myBounds.top));
+		const height = Math.max(1, childBounds.top - myBounds.top);
 		return {
 			top: myBounds.top,
 			height: height
@@ -227,7 +223,6 @@ export function scrollToRevealSourceLine(line: number, documentVersion: number, 
 	const rect = getElementBounds(previous);
 	const previousTop = rect.top;
 
-
 	// Check if previous is a multi-line code block
 	if (previous.endLine && previous.endLine > previous.line) {
 		if (line < previous.endLine) {
@@ -235,12 +230,10 @@ export function scrollToRevealSourceLine(line: number, documentVersion: number, 
 			const contentBounds = getContentBounds(previous);
 			const progressInCodeBlock = (line - previous.line) / (previous.endLine - previous.line);
 
-
 			// Calculate absolute position to content area
 			const contentAbsoluteTop = window.scrollY + contentBounds.top;
-			const targetAbsoluteY = contentAbsoluteTop + (contentBounds.height * progressInCodeBlock);
+			const targetAbsoluteY = contentAbsoluteTop + contentBounds.height * progressInCodeBlock;
 			scrollTo = targetAbsoluteY;
-
 		} else if (next && next.line !== previous.line) {
 			// We're after the code block but before the next element
 			const betweenProgress = (line - previous.endLine) / (next.line - previous.endLine);
@@ -261,7 +254,7 @@ export function scrollToRevealSourceLine(line: number, documentVersion: number, 
 		scrollTo = elementAbsoluteEnd + betweenProgress * betweenHeight;
 	} else {
 		const progressInElement = line - Math.floor(line);
-		scrollTo = window.scrollY + previousTop + (rect.height * progressInElement);
+		scrollTo = window.scrollY + previousTop + rect.height * progressInElement;
 	}
 
 	window.scroll(window.scrollX, Math.max(1, scrollTo));
@@ -274,15 +267,13 @@ export function getEditorLineNumberForPageOffset(offset: number, documentVersion
 			return 0;
 		}
 		const previousBounds = getElementBounds(previous);
-		const offsetFromPrevious = (offset - window.scrollY - previousBounds.top);
-
+		const offsetFromPrevious = offset - window.scrollY - previousBounds.top;
 
 		// Check if previous is a multi-line code block
 		if (previous.endLine && previous.endLine > previous.line) {
 			// Use content bounds to exclude padding from the calculation
 			const contentBounds = getContentBounds(previous);
 			const offsetFromContent = offset - window.scrollY - contentBounds.top;
-
 
 			// Check if we're within the code block's content area (excluding padding)
 			if (offsetFromContent >= 0 && offsetFromContent <= contentBounds.height) {
@@ -310,7 +301,7 @@ export function getEditorLineNumberForPageOffset(offset: number, documentVersion
 			const calculatedLine = previous.line + progressBetweenElements * (next.line - previous.line);
 			return calculatedLine;
 		} else {
-			const progressWithinElement = offsetFromPrevious / (previousBounds.height);
+			const progressWithinElement = offsetFromPrevious / previousBounds.height;
 			const calculatedLine = previous.line + progressWithinElement;
 			return calculatedLine;
 		}
@@ -322,7 +313,7 @@ export function getEditorLineNumberForPageOffset(offset: number, documentVersion
  * Try to find the html element by using a fragment id
  */
 export function getLineElementForFragment(fragment: string, documentVersion: number): CodeLineElement | undefined {
-	return getCodeLineMap(documentVersion).elements.find((element) => {
+	return getCodeLineMap(documentVersion).elements.find(element => {
 		return element.element.id === fragment;
 	});
 }

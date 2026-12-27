@@ -24,7 +24,13 @@ import { ContributionEnablementState, IEnablementModel } from '../../../common/e
 import { IAgentPluginRepositoryService } from '../../../common/plugins/agentPluginRepositoryService.js';
 import { MarketplaceAgentPluginDiscovery } from '../../../common/plugins/agentPluginServiceImpl.js';
 import { IPluginInstallService } from '../../../common/plugins/pluginInstallService.js';
-import { IMarketplaceInstalledPlugin, IPluginMarketplaceService, MarketplaceType, parseMarketplaceReference, PluginSourceKind } from '../../../common/plugins/pluginMarketplaceService.js';
+import {
+	IMarketplaceInstalledPlugin,
+	IPluginMarketplaceService,
+	MarketplaceType,
+	parseMarketplaceReference,
+	PluginSourceKind
+} from '../../../common/plugins/pluginMarketplaceService.js';
 
 suite('MarketplaceAgentPluginDiscovery', () => {
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
@@ -43,14 +49,14 @@ suite('MarketplaceAgentPluginDiscovery', () => {
 			sourceDescriptor: { kind: PluginSourceKind.RelativePath, path: 'plugins/demo' },
 			marketplace: marketplaceReference.displayLabel,
 			marketplaceReference,
-			marketplaceType: MarketplaceType.Copilot,
-		},
+			marketplaceType: MarketplaceType.Copilot
+		}
 	};
 	const enablementModel: IEnablementModel = {
 		readEnabled: () => ContributionEnablementState.EnabledProfile,
 		readProfileEnabled: () => true,
-		setEnabled: () => { },
-		remove: () => { },
+		setEnabled: () => {},
+		remove: () => {}
 	};
 
 	teardown(() => {
@@ -64,35 +70,37 @@ suite('MarketplaceAgentPluginDiscovery', () => {
 		const watcherEvents = store.add(new Emitter<FileChangesEvent>());
 		sinon.stub(fileService, 'createWatcher').callsFake(() => ({
 			onDidChange: watcherEvents.event,
-			dispose: () => { },
+			dispose: () => {}
 		}));
 		const installedPlugins = observableValue<readonly IMarketplaceInstalledPlugin[]>('installedPlugins', [installedPlugin]);
-		const discovery = store.add(new MarketplaceAgentPluginDiscovery(
-			new class extends mock<IPluginMarketplaceService>() {
-				override readonly installedPlugins = installedPlugins;
-			}(),
-			new class extends mock<IPluginInstallService>() { }(),
-			new class extends mock<IAgentPluginRepositoryService>() {
-				override getRepositoryUri(): URI {
-					return repositoryUri;
-				}
-			}(),
-			fileService,
-			new class extends mock<IPathService>() {
-				override userHome(options: { preferLocal: true }): URI;
-				override userHome(options?: { preferLocal: boolean }): Promise<URI>;
-				override userHome(options?: { preferLocal: boolean }): URI | Promise<URI> {
-					const userHome = URI.from({ scheme: Schemas.inMemory, path: '/home' });
-					return options?.preferLocal ? userHome : Promise.resolve(userHome);
-				}
+		const discovery = store.add(
+			new MarketplaceAgentPluginDiscovery(
+				new (class extends mock<IPluginMarketplaceService>() {
+					override readonly installedPlugins = installedPlugins;
+				})(),
+				new (class extends mock<IPluginInstallService>() {})(),
+				new (class extends mock<IAgentPluginRepositoryService>() {
+					override getRepositoryUri(): URI {
+						return repositoryUri;
+					}
+				})(),
+				fileService,
+				new (class extends mock<IPathService>() {
+					override userHome(options: { preferLocal: true }): URI;
+					override userHome(options?: { preferLocal: boolean }): Promise<URI>;
+					override userHome(options?: { preferLocal: boolean }): URI | Promise<URI> {
+						const userHome = URI.from({ scheme: Schemas.inMemory, path: '/home' });
+						return options?.preferLocal ? userHome : Promise.resolve(userHome);
+					}
 
-				override getOperatingSystem(): Promise<undefined> {
-					return Promise.resolve(undefined);
-				}
-			}(),
-			logService,
-			new TestContextService(testWorkspace(workspaceUri)),
-		));
+					override getOperatingSystem(): Promise<undefined> {
+						return Promise.resolve(undefined);
+					}
+				})(),
+				logService,
+				new TestContextService(testWorkspace(workspaceUri))
+			)
+		);
 		discovery.start(enablementModel);
 		const discovered = await waitForState(discovery.plugins, plugins => plugins?.length === 1);
 		assert.ok(discovered);
@@ -101,12 +109,15 @@ suite('MarketplaceAgentPluginDiscovery', () => {
 		watcherEvents.fire(new FileChangesEvent([{ resource: pluginUri, type: FileChangeType.DELETED }], false));
 		await waitForState(discovery.plugins, plugins => plugins?.length === 0);
 
-		assert.deepStrictEqual({
-			discovered: discovery.plugins.get()?.length,
-			durableEntries: installedPlugins.get().length,
-		}, {
-			discovered: 0,
-			durableEntries: 1,
-		});
+		assert.deepStrictEqual(
+			{
+				discovered: discovery.plugins.get()?.length,
+				durableEntries: installedPlugins.get().length
+			},
+			{
+				discovered: 0,
+				durableEntries: 1
+			}
+		);
 	});
 });

@@ -15,7 +15,7 @@ suite('SandboxSettingsResolutionHelper', () => {
 		for (const local of [undefined, AgentSandboxEnabledValue.Off, AgentSandboxEnabledValue.On]) {
 			assert.deepStrictEqual(
 				[undefined, false, true].map(managed => SandboxSettingsResolutionHelper.resolveEnabled(local, managed)),
-				[local, local, AgentSandboxEnabledValue.On],
+				[local, local, AgentSandboxEnabledValue.On]
 			);
 		}
 	});
@@ -24,39 +24,45 @@ suite('SandboxSettingsResolutionHelper', () => {
 		for (const local of [undefined, false, true]) {
 			assert.deepStrictEqual(
 				[undefined, false, true].map(managed => SandboxSettingsResolutionHelper.resolveAllowAccess(local, managed)),
-				[local, false, local],
+				[local, false, local]
 			);
 		}
 	});
 
 	test('network restrictions distinguish outbound blocking from host filtering', () => {
-		assert.deepStrictEqual([
-			SandboxSettingsResolutionHelper.getNetworkRestrictions(AgentSandboxEnabledValue.Off, true),
-			SandboxSettingsResolutionHelper.getNetworkRestrictions(AgentSandboxEnabledValue.On, true),
-			SandboxSettingsResolutionHelper.getNetworkRestrictions(AgentSandboxEnabledValue.On, false),
-		], [
-			{ sandboxEnabled: false, allowNetwork: true, applyDomainRestrictions: false },
-			{ sandboxEnabled: true, allowNetwork: true, applyDomainRestrictions: true },
-			{ sandboxEnabled: true, allowNetwork: false, applyDomainRestrictions: false },
-		]);
+		assert.deepStrictEqual(
+			[
+				SandboxSettingsResolutionHelper.getNetworkRestrictions(AgentSandboxEnabledValue.Off, true),
+				SandboxSettingsResolutionHelper.getNetworkRestrictions(AgentSandboxEnabledValue.On, true),
+				SandboxSettingsResolutionHelper.getNetworkRestrictions(AgentSandboxEnabledValue.On, false)
+			],
+			[
+				{ sandboxEnabled: false, allowNetwork: true, applyDomainRestrictions: false },
+				{ sandboxEnabled: true, allowNetwork: true, applyDomainRestrictions: true },
+				{ sandboxEnabled: true, allowNetwork: false, applyDomainRestrictions: false }
+			]
+		);
 	});
 
 	test('managed allowlists override local values, including an explicitly empty managed list', () => {
-		assert.deepStrictEqual([
-			SandboxSettingsResolutionHelper.resolveNetworkHosts(undefined, undefined, undefined, undefined),
-			SandboxSettingsResolutionHelper.resolveNetworkHosts([], [], [], []),
-			SandboxSettingsResolutionHelper.resolveNetworkHosts(undefined, undefined, ['example.com'], ['malicious.com']),
-			SandboxSettingsResolutionHelper.resolveNetworkHosts([], [], ['example.com'], ['malicious.com']),
-			SandboxSettingsResolutionHelper.resolveNetworkHosts(['example.com'], ['malicious.com'], undefined, undefined),
-			SandboxSettingsResolutionHelper.resolveNetworkHosts(['example.com'], ['malicious.com'], [], []),
-		], [
-			{ allowedHosts: [], blockedHosts: [] },
-			{ allowedHosts: [], blockedHosts: [] },
-			{ allowedHosts: ['example.com'], blockedHosts: ['malicious.com'] },
-			{ allowedHosts: ['example.com'], blockedHosts: ['malicious.com'] },
-			{ allowedHosts: ['example.com'], blockedHosts: ['malicious.com'] },
-			{ allowedHosts: [], blockedHosts: ['malicious.com'] },
-		]);
+		assert.deepStrictEqual(
+			[
+				SandboxSettingsResolutionHelper.resolveNetworkHosts(undefined, undefined, undefined, undefined),
+				SandboxSettingsResolutionHelper.resolveNetworkHosts([], [], [], []),
+				SandboxSettingsResolutionHelper.resolveNetworkHosts(undefined, undefined, ['example.com'], ['malicious.com']),
+				SandboxSettingsResolutionHelper.resolveNetworkHosts([], [], ['example.com'], ['malicious.com']),
+				SandboxSettingsResolutionHelper.resolveNetworkHosts(['example.com'], ['malicious.com'], undefined, undefined),
+				SandboxSettingsResolutionHelper.resolveNetworkHosts(['example.com'], ['malicious.com'], [], [])
+			],
+			[
+				{ allowedHosts: [], blockedHosts: [] },
+				{ allowedHosts: [], blockedHosts: [] },
+				{ allowedHosts: ['example.com'], blockedHosts: ['malicious.com'] },
+				{ allowedHosts: ['example.com'], blockedHosts: ['malicious.com'] },
+				{ allowedHosts: ['example.com'], blockedHosts: ['malicious.com'] },
+				{ allowedHosts: [], blockedHosts: ['malicious.com'] }
+			]
+		);
 	});
 
 	test('uses the managed allowlist and combines blocks without mutating either source', () => {
@@ -66,35 +72,40 @@ suite('SandboxSettingsResolutionHelper', () => {
 		const managedBlocked = Object.freeze(['shared.blocked', 'managed.blocked', 'shared.example']);
 		assert.deepStrictEqual(SandboxSettingsResolutionHelper.resolveNetworkHosts(localAllowed, localBlocked, managedAllowed, managedBlocked), {
 			allowedHosts: ['shared.example', 'managed.example'],
-			blockedHosts: ['local.blocked', 'shared.blocked', 'managed.blocked', 'shared.example'],
+			blockedHosts: ['local.blocked', 'shared.blocked', 'managed.blocked', 'shared.example']
 		});
 	});
 
 	test('preserves host patterns and wildcard blocks for the runtime to interpret', () => {
-		assert.deepStrictEqual(SandboxSettingsResolutionHelper.resolveNetworkHosts(
-			['EXAMPLE.COM.', '*.example.com', '[::1]'], ['local.blocked'],
-			['example.com', 'api.example.com'], ['*'],
-		), {
-			allowedHosts: ['example.com', 'api.example.com'],
-			blockedHosts: ['local.blocked', '*'],
-		});
+		assert.deepStrictEqual(
+			SandboxSettingsResolutionHelper.resolveNetworkHosts(
+				['EXAMPLE.COM.', '*.example.com', '[::1]'],
+				['local.blocked'],
+				['example.com', 'api.example.com'],
+				['*']
+			),
+			{
+				allowedHosts: ['example.com', 'api.example.com'],
+				blockedHosts: ['local.blocked', '*']
+			}
+		);
 	});
 
 	test('uses managed path grants and combines denied paths without mutating either source', () => {
 		const local = Object.freeze({
 			readwritePaths: Object.freeze(['/local-write', '/shared-write']),
 			readonlyPaths: Object.freeze(['/local-read']),
-			deniedPaths: Object.freeze(['/local-denied', '/shared-denied']),
+			deniedPaths: Object.freeze(['/local-denied', '/shared-denied'])
 		});
 		const managed = Object.freeze({
 			readwritePaths: Object.freeze(['/managed-write', '/managed-write']),
 			readonlyPaths: Object.freeze([]),
-			deniedPaths: Object.freeze(['/shared-denied', '/managed-denied']),
+			deniedPaths: Object.freeze(['/shared-denied', '/managed-denied'])
 		});
 		assert.deepStrictEqual(SandboxSettingsResolutionHelper.resolveFileSystemPaths(local, managed), {
 			readwritePaths: ['/managed-write'],
 			readonlyPaths: [],
-			deniedPaths: ['/local-denied', '/shared-denied', '/managed-denied'],
+			deniedPaths: ['/local-denied', '/shared-denied', '/managed-denied']
 		});
 	});
 
@@ -102,7 +113,7 @@ suite('SandboxSettingsResolutionHelper', () => {
 		for (const local of [undefined, false, true]) {
 			assert.deepStrictEqual(
 				[undefined, false, true].map(managed => SandboxSettingsResolutionHelper.resolveSandboxServers(local, managed)),
-				[local, local, true],
+				[local, local, true]
 			);
 		}
 	});
@@ -112,7 +123,7 @@ suite('SandboxSettingsResolutionHelper', () => {
 			for (const enabled of [undefined, false, true]) {
 				assert.deepStrictEqual(
 					[undefined, false, true].map(managed => SandboxSettingsResolutionHelper.resolveAllowBypass(local, managed, enabled)),
-					[enabled === true ? false : local, false, local],
+					[enabled === true ? false : local, false, local]
 				);
 			}
 		}

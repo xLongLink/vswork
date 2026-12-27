@@ -41,7 +41,7 @@ export class SnapshotContext {
 		}
 
 		if (!test.file) {
-			throw new Error('currentTest.file is not set, please open an issue with the test you\'re trying to run');
+			throw new Error(`currentTest.file is not set, please open an issue with the test you're trying to run`);
 		}
 
 		const src = URI.joinPath(FileAccess.asFileUri(''), '../src');
@@ -53,7 +53,7 @@ export class SnapshotContext {
 
 	public async assert(value: unknown, options?: ISnapshotOptions) {
 		const originalStack = new Error().stack!; // save to make the stack nicer on failure
-		const nameOrIndex = (options?.name ? sanitizeName(options.name) : this.nextIndex++);
+		const nameOrIndex = options?.name ? sanitizeName(options.name) : this.nextIndex++;
 		const fileName = this.namePrefix + nameOrIndex + '.' + (options?.extension || 'snap');
 		this.usedNames.add(fileName);
 
@@ -147,9 +147,7 @@ function formatValue(value: unknown, level = 0, seen: unknown[] = []): string {
 			}
 
 			const lines = entries.map(([k, v]) => `${k}: ${formatValue(v, level + 1, [...seen, value])}`);
-			return prefix + (lines.length > 1
-				? `{\n${ci}${lines.join(`,\n${ci}`)}\n${oi}}`
-				: `{ ${lines.join(',\n')} }`);
+			return prefix + (lines.length > 1 ? `{\n${ci}${lines.join(`,\n${ci}`)}\n${oi}}` : `{ ${lines.join(',\n')} }`);
 		}
 		default:
 			throw new Error(`Unknown type ${value}`);

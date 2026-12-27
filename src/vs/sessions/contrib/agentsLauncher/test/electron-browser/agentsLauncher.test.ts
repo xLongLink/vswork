@@ -14,10 +14,25 @@ import { runWithFakedTimers } from '../../../../../base/test/common/timeTravelSc
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
 import { constObservable } from '../../../../../base/common/observable.js';
 import { URI } from '../../../../../base/common/uri.js';
-import { INewSessionDraftSlot, INewSessionRequestAcceptedEvent, INewSessionRequestDispatchedEvent, INewSessionRequestEndedEvent, ISessionChange, ISessionsManagementService } from '../../../../../workbench/contrib/sessions/common/sessionsManagement.js';
+import {
+	INewSessionDraftSlot,
+	INewSessionRequestAcceptedEvent,
+	INewSessionRequestDispatchedEvent,
+	INewSessionRequestEndedEvent,
+	ISessionChange,
+	ISessionsManagementService
+} from '../../../../../workbench/contrib/sessions/common/sessionsManagement.js';
 import { ISession, SessionStatus } from '../../../../../workbench/services/sessions/common/session.js';
 import { IRectangle } from '../../../../../platform/window/common/window.js';
-import { AgentsLauncherClickThrough, AgentsLauncherPresenter, computeAgentsLauncherLayout, DismissalCheck, dismissWhenAllowed, followOrdinarySend, IAgentsLauncherWindowPresentation } from '../../electron-browser/agentsLauncher.js';
+import {
+	AgentsLauncherClickThrough,
+	AgentsLauncherPresenter,
+	computeAgentsLauncherLayout,
+	DismissalCheck,
+	dismissWhenAllowed,
+	followOrdinarySend,
+	IAgentsLauncherWindowPresentation
+} from '../../electron-browser/agentsLauncher.js';
 
 /** Records the window operations of a presenter, any of which a test can hold until it completes them. */
 class RecordingPresentation implements IAgentsLauncherWindowPresentation {
@@ -98,18 +113,24 @@ suite('Agents Launcher', () => {
 		await presenter.toggle();
 		await presenter.toggle();
 		presentation.failing = 'show';
-		const failure = await presenter.show().then(() => undefined, (error: Error) => error.message);
+		const failure = await presenter.show().then(
+			() => undefined,
+			(error: Error) => error.message
+		);
 		const visibleAfterFailure = presenter.visible.get();
 		presentation.failing = undefined;
 		presentation.unavailable = true;
 		await presenter.show();
 
-		assert.deepStrictEqual({ visibleAfterFailure, failure, visible: presenter.visible.get(), operations: presentation.operations }, {
-			visibleAfterFailure: false,
-			failure: 'show failed',
-			visible: false,
-			operations: ['prepare', ...shown, 'hide', 'prepare', 'opacity 0', 'position', 'show', 'hide', 'prepare'],
-		});
+		assert.deepStrictEqual(
+			{ visibleAfterFailure, failure, visible: presenter.visible.get(), operations: presentation.operations },
+			{
+				visibleAfterFailure: false,
+				failure: 'show failed',
+				visible: false,
+				operations: ['prepare', ...shown, 'hide', 'prepare', 'opacity 0', 'position', 'show', 'hide', 'prepare']
+			}
+		);
 	});
 
 	test('a show requested while an earlier one creates the window presents it', async () => {
@@ -124,10 +145,13 @@ suite('Agents Launcher', () => {
 		prepare.release.complete();
 		await first;
 
-		assert.deepStrictEqual({ visible: presenter.visible.get(), operations: presentation.operations }, {
-			visible: true,
-			operations: ['prepare', 'prepare', ...shown],
-		});
+		assert.deepStrictEqual(
+			{ visible: presenter.visible.get(), operations: presentation.operations },
+			{
+				visible: true,
+				operations: ['prepare', 'prepare', ...shown]
+			}
+		);
 	});
 
 	test('leaves for the Agents window as an ordinary send goes out, and opens its session once, after leaving, as it is then: as soon as its message was sent, or else once it has started; not one that failed, was superseded or did not go out', async () => {
@@ -145,23 +169,29 @@ suite('Agents Launcher', () => {
 			onDidReplaceNewDraftSession: replacedDraft.event,
 			onDidReplaceSession: replaced.event,
 			onDidChangeSession: changed.event,
-			getSession: resource => known.get(resource.toString()),
+			getSession: resource => known.get(resource.toString())
 		});
 		const slot = upcastPartial<INewSessionDraftSlot>({ id: 'agentsLauncher' });
 		const otherSlot = upcastPartial<INewSessionDraftSlot>({ id: 'other' });
-		const session = (sessionId: string, status = SessionStatus.Untitled) => upcastPartial<ISession>({ sessionId, resource: URI.parse(`test-session:/${sessionId}`), status: constObservable(status) });
+		const session = (sessionId: string, status = SessionStatus.Untitled) =>
+			upcastPartial<ISession>({ sessionId, resource: URI.parse(`test-session:/${sessionId}`), status: constObservable(status) });
 		const list = (listed: ISession) => {
 			known.set(listed.resource.toString(), listed);
 			changed.fire([{ session: listed, kind: 'added' }]);
 		};
-		const follow = async (scenario: (draft: ISession, following: IDisposable, events: string[], leaving: DeferredPromise<void>) => Promise<void> | void) => {
+		const follow = async (
+			scenario: (draft: ISession, following: IDisposable, events: string[], leaving: DeferredPromise<void>) => Promise<void> | void
+		) => {
 			known.clear();
 			const events: string[] = [];
 			const draft = session('draft');
 			const leaving = new DeferredPromise<void>();
 			const following = followOrdinarySend(service, slot, draft, {
-				leave: () => { events.push('leave'); return leaving.p; },
-				open: opened => events.push(`open ${opened.sessionId} ${opened.status.get()}`),
+				leave: () => {
+					events.push('leave');
+					return leaving.p;
+				},
+				open: opened => events.push(`open ${opened.sessionId} ${opened.status.get()}`)
 			});
 			await scenario(draft, following, events, leaving);
 			if (!leaving.isSettled) {
@@ -179,68 +209,71 @@ suite('Agents Launcher', () => {
 			await timeout(0);
 		};
 
-		assert.deepStrictEqual({
-			sent: await follow(async (draft, _following, events, leaving) => {
-				accepted.fire({ session: draft, owner: otherSlot, background: true });
-				accepted.fire({ session: session('other'), owner: slot, background: true });
-				accepted.fire({ session: draft, owner: slot, background: true });
-				leaving.complete();
-				replacedDraft.fire({ from: draft, to: session('prepared') });
-				dispatched.fire({ session: session('prepared'), owner: otherSlot });
-				dispatched.fire({ session: session('prepared'), owner: slot });
-				list(session('prepared'));
-				await timeout(0);
-				events.push('drafts are not opened');
-				list(session('prepared', SessionStatus.InProgress));
-				await timeout(0);
-				events.push('starts');
-				ended.fire({ session: session('prepared', SessionStatus.InProgress), owner: slot, started: true, readopted: false });
-			}),
-			listedBeforeSent: await follow(async (draft, _following, events, leaving) => {
-				accepted.fire({ session: draft, owner: slot, background: true });
-				leaving.complete();
-				list(session('draft', SessionStatus.InProgress));
-				await timeout(0);
-				events.push('not sent yet');
-				dispatched.fire({ session: draft, owner: slot });
-			}),
-			sentOnlyOnceStarted: await follow((draft, _following, _events, leaving) => {
-				accepted.fire({ session: draft, owner: slot, background: true });
-				leaving.complete();
-				ended.fire({ session: session('draft', SessionStatus.Completed), owner: slot, started: true, readopted: false });
-			}),
-			failed: await follow(draft => {
-				accepted.fire({ session: draft, owner: slot, background: true });
-				ended.fire({ session: draft, owner: slot, started: false, readopted: false, error: new Error('failed') });
-			}),
-			failedWhileLeaving: await follow(async (draft, _following, events) => {
-				await sendAndList(draft);
-				events.push('waits to leave');
-				ended.fire({ session: draft, owner: slot, started: false, readopted: false, error: new Error('failed') });
-			}),
-			replacedWhileLeaving: await follow(async draft => {
-				await sendAndList(draft);
-				replaced.fire({ from: session('draft', SessionStatus.InProgress), to: session('committed', SessionStatus.InProgress) });
-			}),
-			supersededWhileLeaving: await follow(async (draft, following) => {
-				await sendAndList(draft);
-				following.dispose();
-			}),
-			notSent: await follow((draft, following, _events, leaving) => {
-				following.dispose();
-				void sendAndList(draft, leaving);
-				ended.fire({ session: draft, owner: slot, started: true, readopted: false });
-			}),
-		}, {
-			sent: ['leave', 'drafts are not opened', `open prepared ${SessionStatus.InProgress}`, 'starts'],
-			listedBeforeSent: ['leave', 'not sent yet', `open draft ${SessionStatus.InProgress}`],
-			sentOnlyOnceStarted: ['leave', `open draft ${SessionStatus.Completed}`],
-			failed: ['leave'],
-			failedWhileLeaving: ['leave', 'waits to leave'],
-			replacedWhileLeaving: ['leave', `open committed ${SessionStatus.InProgress}`],
-			supersededWhileLeaving: ['leave'],
-			notSent: [],
-		});
+		assert.deepStrictEqual(
+			{
+				sent: await follow(async (draft, _following, events, leaving) => {
+					accepted.fire({ session: draft, owner: otherSlot, background: true });
+					accepted.fire({ session: session('other'), owner: slot, background: true });
+					accepted.fire({ session: draft, owner: slot, background: true });
+					leaving.complete();
+					replacedDraft.fire({ from: draft, to: session('prepared') });
+					dispatched.fire({ session: session('prepared'), owner: otherSlot });
+					dispatched.fire({ session: session('prepared'), owner: slot });
+					list(session('prepared'));
+					await timeout(0);
+					events.push('drafts are not opened');
+					list(session('prepared', SessionStatus.InProgress));
+					await timeout(0);
+					events.push('starts');
+					ended.fire({ session: session('prepared', SessionStatus.InProgress), owner: slot, started: true, readopted: false });
+				}),
+				listedBeforeSent: await follow(async (draft, _following, events, leaving) => {
+					accepted.fire({ session: draft, owner: slot, background: true });
+					leaving.complete();
+					list(session('draft', SessionStatus.InProgress));
+					await timeout(0);
+					events.push('not sent yet');
+					dispatched.fire({ session: draft, owner: slot });
+				}),
+				sentOnlyOnceStarted: await follow((draft, _following, _events, leaving) => {
+					accepted.fire({ session: draft, owner: slot, background: true });
+					leaving.complete();
+					ended.fire({ session: session('draft', SessionStatus.Completed), owner: slot, started: true, readopted: false });
+				}),
+				failed: await follow(draft => {
+					accepted.fire({ session: draft, owner: slot, background: true });
+					ended.fire({ session: draft, owner: slot, started: false, readopted: false, error: new Error('failed') });
+				}),
+				failedWhileLeaving: await follow(async (draft, _following, events) => {
+					await sendAndList(draft);
+					events.push('waits to leave');
+					ended.fire({ session: draft, owner: slot, started: false, readopted: false, error: new Error('failed') });
+				}),
+				replacedWhileLeaving: await follow(async draft => {
+					await sendAndList(draft);
+					replaced.fire({ from: session('draft', SessionStatus.InProgress), to: session('committed', SessionStatus.InProgress) });
+				}),
+				supersededWhileLeaving: await follow(async (draft, following) => {
+					await sendAndList(draft);
+					following.dispose();
+				}),
+				notSent: await follow((draft, following, _events, leaving) => {
+					following.dispose();
+					void sendAndList(draft, leaving);
+					ended.fire({ session: draft, owner: slot, started: true, readopted: false });
+				})
+			},
+			{
+				sent: ['leave', 'drafts are not opened', `open prepared ${SessionStatus.InProgress}`, 'starts'],
+				listedBeforeSent: ['leave', 'not sent yet', `open draft ${SessionStatus.InProgress}`],
+				sentOnlyOnceStarted: ['leave', `open draft ${SessionStatus.Completed}`],
+				failed: ['leave'],
+				failedWhileLeaving: ['leave', 'waits to leave'],
+				replacedWhileLeaving: ['leave', `open committed ${SessionStatus.InProgress}`],
+				supersededWhileLeaving: ['leave'],
+				notSent: []
+			}
+		);
 	});
 
 	test('a hide while showing leaves the window hidden', async () => {
@@ -254,10 +287,13 @@ suite('Agents Launcher', () => {
 		position.release.complete();
 		await show;
 
-		assert.deepStrictEqual({ visible: presenter.visible.get(), operations: presentation.operations }, {
-			visible: false,
-			operations: ['prepare', 'opacity 0', 'position', 'hide', 'hide'],
-		});
+		assert.deepStrictEqual(
+			{ visible: presenter.visible.get(), operations: presentation.operations },
+			{
+				visible: false,
+				operations: ['prepare', 'opacity 0', 'position', 'hide', 'hide']
+			}
+		);
 	});
 
 	test('a hide while creating the window hides it once created', async () => {
@@ -271,35 +307,50 @@ suite('Agents Launcher', () => {
 		prepare.release.complete();
 		await show;
 
-		assert.deepStrictEqual({ visible: presenter.visible.get(), operations: presentation.operations }, {
-			visible: false,
-			operations: ['prepare', 'hide'],
-		});
+		assert.deepStrictEqual(
+			{ visible: presenter.visible.get(), operations: presentation.operations },
+			{
+				visible: false,
+				operations: ['prepare', 'hide']
+			}
+		);
 	});
 
-	test('hides once it has left the launcher, checking again while a send or popup defers it, until it is kept', () => runWithFakedTimers({}, async () => {
-		const run = async (checks: DismissalCheck[], disposeAfter?: number) => {
-			const results = [...checks];
-			let checked = 0, dismissed = 0;
-			const dismissal = dismissWhenAllowed(() => { checked++; return results.shift() ?? DismissalCheck.Defer; }, 150, () => dismissed++);
-			await timeout(disposeAfter ?? 150 * (checks.length + 2));
-			dismissal.dispose();
-			await timeout(1000);
-			return { checked, dismissed };
-		};
+	test('hides once it has left the launcher, checking again while a send or popup defers it, until it is kept', () =>
+		runWithFakedTimers({}, async () => {
+			const run = async (checks: DismissalCheck[], disposeAfter?: number) => {
+				const results = [...checks];
+				let checked = 0,
+					dismissed = 0;
+				const dismissal = dismissWhenAllowed(
+					() => {
+						checked++;
+						return results.shift() ?? DismissalCheck.Defer;
+					},
+					150,
+					() => dismissed++
+				);
+				await timeout(disposeAfter ?? 150 * (checks.length + 2));
+				dismissal.dispose();
+				await timeout(1000);
+				return { checked, dismissed };
+			};
 
-		assert.deepStrictEqual({
-			dismissed: await run([DismissalCheck.Dismiss]),
-			deferred: await run([DismissalCheck.Defer, DismissalCheck.Defer, DismissalCheck.Dismiss]),
-			kept: await run([DismissalCheck.Defer, DismissalCheck.Keep]),
-			disposedWhileDeferred: await run([DismissalCheck.Defer, DismissalCheck.Defer, DismissalCheck.Dismiss], 400),
-		}, {
-			dismissed: { checked: 1, dismissed: 1 },
-			deferred: { checked: 3, dismissed: 1 },
-			kept: { checked: 2, dismissed: 0 },
-			disposedWhileDeferred: { checked: 2, dismissed: 0 },
-		});
-	}));
+			assert.deepStrictEqual(
+				{
+					dismissed: await run([DismissalCheck.Dismiss]),
+					deferred: await run([DismissalCheck.Defer, DismissalCheck.Defer, DismissalCheck.Dismiss]),
+					kept: await run([DismissalCheck.Defer, DismissalCheck.Keep]),
+					disposedWhileDeferred: await run([DismissalCheck.Defer, DismissalCheck.Defer, DismissalCheck.Dismiss], 400)
+				},
+				{
+					dismissed: { checked: 1, dismissed: 1 },
+					deferred: { checked: 3, dismissed: 1 },
+					kept: { checked: 2, dismissed: 0 },
+					disposedWhileDeferred: { checked: 2, dismissed: 0 }
+				}
+			);
+		}));
 
 	test('lets clicks through where the window renders nothing, checking again as a drag ends and as a popup opens or closes beneath a pointer at rest', async () => {
 		const place = (element: HTMLElement, x: number, y: number, width: number, height: number) => {
@@ -315,15 +366,23 @@ suite('Agents Launcher', () => {
 
 		const events: string[] = [];
 		const scheduled: (() => void)[] = [];
-		const clickThrough = store.add(new AgentsLauncherClickThrough(container, card, ignore => events.push(ignore ? 'through' : 'capture'), () => events.push('background click'), check => {
-			scheduled.push(check);
-			return toDisposable(() => {
-				const index = scheduled.indexOf(check);
-				if (index >= 0) {
-					scheduled.splice(index, 1);
+		const clickThrough = store.add(
+			new AgentsLauncherClickThrough(
+				container,
+				card,
+				ignore => events.push(ignore ? 'through' : 'capture'),
+				() => events.push('background click'),
+				check => {
+					scheduled.push(check);
+					return toDisposable(() => {
+						const index = scheduled.indexOf(check);
+						if (index >= 0) {
+							scheduled.splice(index, 1);
+						}
+					});
 				}
-			});
-		}));
+			)
+		);
 		const flush = async () => {
 			await timeout(0);
 			for (const check of scheduled.splice(0)) {
@@ -358,9 +417,18 @@ suite('Agents Launcher', () => {
 
 		assert.deepStrictEqual(events, [
 			// Over the card as it shows, then the background, a popup opened and closed beneath the resting pointer, and a drag out of the card.
-			'capture', 'through', 'capture', 'through', 'capture', 'through', '|',
+			'capture',
+			'through',
+			'capture',
+			'through',
+			'capture',
+			'through',
+			'|',
 			// A menu's block is content over the card only, and a click outside the card that the window still receives goes through.
-			'capture', 'through', 'background click', '|',
+			'capture',
+			'through',
+			'background click',
+			'|'
 			// Nothing checks while the pointer is not known to be over the window.
 		]);
 	});
@@ -380,15 +448,23 @@ suite('Agents Launcher', () => {
 
 		const events: string[] = [];
 		const scheduled: (() => void)[] = [];
-		const clickThrough = store.add(new AgentsLauncherClickThrough(container, card, ignore => events.push(ignore ? 'through' : 'capture'), () => events.push('background click'), check => {
-			scheduled.push(check);
-			return toDisposable(() => {
-				const index = scheduled.indexOf(check);
-				if (index >= 0) {
-					scheduled.splice(index, 1);
+		const clickThrough = store.add(
+			new AgentsLauncherClickThrough(
+				container,
+				card,
+				ignore => events.push(ignore ? 'through' : 'capture'),
+				() => events.push('background click'),
+				check => {
+					scheduled.push(check);
+					return toDisposable(() => {
+						const index = scheduled.indexOf(check);
+						if (index >= 0) {
+							scheduled.splice(index, 1);
+						}
+					});
 				}
-			});
-		}));
+			)
+		);
 		const flush = async () => {
 			await timeout(0);
 			for (const check of scheduled.splice(0)) {
@@ -444,19 +520,31 @@ suite('Agents Launcher', () => {
 
 		assert.deepStrictEqual(events, [
 			// Over the card as it shows, the shadow-hosted block outside the card, the menu, and a click on the block outside the card.
-			'capture', 'through', 'capture', 'through', 'background click', '|',
+			'capture',
+			'through',
+			'capture',
+			'through',
+			'background click',
+			'|',
 			// The submenu opened and closed beneath the pointer within the shadow root.
-			'capture', 'through', '|',
+			'capture',
+			'through',
+			'|',
 			// The popup grown beneath the pointer without changing the DOM, checked once its animation ends.
-			'animated', 'capture', '|',
+			'animated',
+			'capture',
+			'|',
 			// Closing the popup, the pointer over the card once the window's zoom changed, and moved off it, which the older sample does not undo.
-			'through', 'capture', 'through',
+			'through',
+			'capture',
+			'through'
 		]);
 	});
 
 	test('lays out the card within its display, and a transparent window around it spanning the height of the work area', () => {
 		const menuBarAndDock = { x: 0, y: 25, width: 1440, height: 800 };
-		const layout = (display: IRectangle, workArea: IRectangle, contentHeight: number, zoomFactor = 1) => computeAgentsLauncherLayout(display, workArea, contentHeight, zoomFactor, true);
+		const layout = (display: IRectangle, workArea: IRectangle, contentHeight: number, zoomFactor = 1) =>
+			computeAgentsLauncherLayout(display, workArea, contentHeight, zoomFactor, true);
 		const layouts = [
 			layout({ x: 0, y: 0, width: 1440, height: 900 }, menuBarAndDock, 200),
 			layout({ x: -1920, y: 0, width: 1920, height: 1080 }, { x: -1920, y: 0, width: 1920, height: 1080 }, 900),
@@ -464,29 +552,32 @@ suite('Agents Launcher', () => {
 			layout({ x: 0, y: 0, width: 40, height: 100 }, { x: 0, y: 0, width: 40, height: 100 }, 200),
 			layout({ x: 0, y: 0, width: 1440, height: 900 }, menuBarAndDock, 150, 1.5),
 			// A dock on the left that the card reaches into.
-			layout({ x: 0, y: 0, width: 800, height: 600 }, { x: 120, y: 25, width: 680, height: 575 }, 100),
+			layout({ x: 0, y: 0, width: 800, height: 600 }, { x: 120, y: 25, width: 680, height: 575 }, 100)
 		];
 		const opaque = computeAgentsLauncherLayout({ x: 0, y: 0, width: 1440, height: 900 }, menuBarAndDock, 200, 1, false);
 
-		assert.deepStrictEqual({ cards: layouts.map(({ card }) => card), windows: layouts.map(({ window }) => window), opaque }, {
-			cards: [
-				{ x: 400, y: 198, width: 640, height: 200 },
-				{ x: -1280, y: 238, width: 640, height: 648 },
-				{ x: 124, y: 116, width: 552, height: 120 },
-				{ x: 20, y: 22, width: 1, height: 60 },
-				{ x: 240, y: 198, width: 960, height: 225 },
-				{ x: 80, y: 132, width: 640, height: 120 },
-			],
-			windows: [
-				{ x: 376, y: 25, width: 688, height: 800 },
-				{ x: -1304, y: 0, width: 688, height: 1080 },
-				{ x: 100, y: 75, width: 600, height: 275 },
-				{ x: 0, y: 0, width: 40, height: 100 },
-				{ x: 204, y: 25, width: 1032, height: 800 },
-				{ x: 80, y: 25, width: 664, height: 575 },
-			],
-			// An opaque window is the card.
-			opaque: { window: { x: 400, y: 198, width: 640, height: 200 }, card: { x: 400, y: 198, width: 640, height: 200 } },
-		});
+		assert.deepStrictEqual(
+			{ cards: layouts.map(({ card }) => card), windows: layouts.map(({ window }) => window), opaque },
+			{
+				cards: [
+					{ x: 400, y: 198, width: 640, height: 200 },
+					{ x: -1280, y: 238, width: 640, height: 648 },
+					{ x: 124, y: 116, width: 552, height: 120 },
+					{ x: 20, y: 22, width: 1, height: 60 },
+					{ x: 240, y: 198, width: 960, height: 225 },
+					{ x: 80, y: 132, width: 640, height: 120 }
+				],
+				windows: [
+					{ x: 376, y: 25, width: 688, height: 800 },
+					{ x: -1304, y: 0, width: 688, height: 1080 },
+					{ x: 100, y: 75, width: 600, height: 275 },
+					{ x: 0, y: 0, width: 40, height: 100 },
+					{ x: 204, y: 25, width: 1032, height: 800 },
+					{ x: 80, y: 25, width: 664, height: 575 }
+				],
+				// An opaque window is the card.
+				opaque: { window: { x: 400, y: 198, width: 640, height: 200 }, card: { x: 400, y: 198, width: 640, height: 200 } }
+			}
+		);
 	});
 });

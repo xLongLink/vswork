@@ -88,5 +88,4 @@ declare module 'vscode' {
 		 */
 		export function createSourceControlDiffInformation(uri: Uri, options?: SourceControlDiffInformationOptions): SourceControlDiffInformationProvider;
 	}
-
 }

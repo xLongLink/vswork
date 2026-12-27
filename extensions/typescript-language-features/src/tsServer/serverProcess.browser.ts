@@ -16,25 +16,27 @@ import { TsServerLog, TsServerProcess, TsServerProcessFactory, TsServerProcessKi
 import { TypeScriptVersionManager } from './versionManager';
 import { TypeScriptVersion } from './versionProvider';
 
-type BrowserWatchEvent = {
-	type: 'watchDirectory' | 'watchFile';
-	recursive?: boolean;
-	uri: {
-		scheme: string;
-		authority: string;
-		path: string;
-	};
-	id: number;
-} | {
-	type: 'dispose';
-	id: number;
-};
+type BrowserWatchEvent =
+	| {
+			type: 'watchDirectory' | 'watchFile';
+			recursive?: boolean;
+			uri: {
+				scheme: string;
+				authority: string;
+				path: string;
+			};
+			id: number;
+	  }
+	| {
+			type: 'dispose';
+			id: number;
+	  };
 
 export class WorkerServerProcessFactory implements TsServerProcessFactory {
 	constructor(
 		private readonly _extensionUri: vscode.Uri,
-		private readonly _logger: Logger,
-	) { }
+		private readonly _logger: Logger
+	) {}
 
 	public fork(
 		version: TypeScriptVersion,
@@ -43,15 +45,16 @@ export class WorkerServerProcessFactory implements TsServerProcessFactory {
 		configuration: TypeScriptServiceConfiguration,
 		_versionManager: TypeScriptVersionManager,
 		_nodeVersionManager: NodeVersionManager,
-		tsServerLog: TsServerLog | undefined,
+		tsServerLog: TsServerLog | undefined
 	) {
 		const tsServerPath = version.tsServerPath;
 		const launchArgs = [
 			...args,
 			// Explicitly give TS Server its path so it can load local resources
-			'--executingFilePath', tsServerPath,
+			'--executingFilePath',
+			tsServerPath,
 			// Enable/disable web type acquisition
-			(configuration.webTypeAcquisitionEnabled && supportsReadableByteStreams() ? '--experimentalTypeAcquisition' : '--disableAutomaticTypingAcquisition'),
+			configuration.webTypeAcquisitionEnabled && supportsReadableByteStreams() ? '--experimentalTypeAcquisition' : '--disableAutomaticTypingAcquisition'
 		];
 
 		return new WorkerServerProcess(kind, tsServerPath, this._extensionUri, launchArgs, tsServerLog, this._logger);
@@ -59,7 +62,6 @@ export class WorkerServerProcessFactory implements TsServerProcessFactory {
 }
 
 class WorkerServerProcess implements TsServerProcess {
-
 	private static idPool = 0;
 
 	private readonly id = WorkerServerProcess.idPool++;
@@ -84,7 +86,7 @@ class WorkerServerProcess implements TsServerProcess {
 		extensionUri: vscode.Uri,
 		args: readonly string[],
 		private readonly tsServerLog: TsServerLog | undefined,
-		logger: Logger,
+		logger: Logger
 	) {
 		this._worker = new Worker(tsServerPath, { name: `TS ${kind} server #${this.id}` });
 
@@ -97,7 +99,7 @@ class WorkerServerProcess implements TsServerProcess {
 		this._watcher = watcherChannel.port2;
 		this._syncFs = syncChannel.port2;
 
-		this._tsserver.onmessage = (event) => {
+		this._tsserver.onmessage = event => {
 			if (event.data.type === 'log') {
 				console.error(`unexpected log message on tsserver channel: ${JSON.stringify(event)}`);
 				return;
@@ -118,7 +120,7 @@ class WorkerServerProcess implements TsServerProcess {
 					this._watches.create(event.data.id, vscode.Uri.from(event.data.uri), /*watchParentDirs*/ true, !!event.data.recursive, {
 						change: uri => this._watcher.postMessage({ type: 'watch', event: 'change', uri }),
 						create: uri => this._watcher.postMessage({ type: 'watch', event: 'create', uri }),
-						delete: uri => this._watcher.postMessage({ type: 'watch', event: 'delete', uri }),
+						delete: uri => this._watcher.postMessage({ type: 'watch', event: 'delete', uri })
 					});
 					break;
 				}
@@ -144,10 +146,7 @@ class WorkerServerProcess implements TsServerProcess {
 			}
 		};
 
-		this._worker.postMessage(
-			{ args, extensionUri },
-			[syncChannel.port1, tsserverChannel.port1, watcherChannel.port1]
-		);
+		this._worker.postMessage({ args, extensionUri }, [syncChannel.port1, tsserverChannel.port1, watcherChannel.port1]);
 
 		const connection = new ServiceConnection<Requests>(syncChannel.port2);
 		new ApiService('vscode-wasm-typescript', connection);
@@ -185,4 +184,3 @@ class WorkerServerProcess implements TsServerProcess {
 		}
 	}
 }
-

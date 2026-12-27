@@ -24,7 +24,7 @@ import {
 
 const trashButton: IQuickInputButton = {
 	iconClass: ThemeIcon.asClassName(Codicon.trash),
-	tooltip: localize('delete', "Delete")
+	tooltip: localize('delete', 'Delete')
 };
 
 export class ChatUrlFetchingConfirmationContribution implements ILanguageModelToolConfirmationContribution {
@@ -35,7 +35,7 @@ export class ChatUrlFetchingConfirmationContribution implements ILanguageModelTo
 		@IConfigurationService private readonly _configurationService: IConfigurationService,
 		@IQuickInputService private readonly _quickInputService: IQuickInputService,
 		@IPreferencesService private readonly _preferencesService: IPreferencesService
-	) { }
+	) {}
 
 	getPreConfirmAction(ref: ILanguageModelToolConfirmationRef): ConfirmedReason | undefined {
 		return this._checkApproval(ref, true);
@@ -109,8 +109,8 @@ export class ChatUrlFetchingConfirmationContribution implements ILanguageModelTo
 				const patternLabel = getPatternLabel(uri, pattern);
 				actions.push({
 					label: forRequest
-						? localize('approveRequestTo', "Allow requests to {0}", patternLabel)
-						: localize('approveResponseFrom', "Allow responses from {0}", patternLabel),
+						? localize('approveRequestTo', 'Allow requests to {0}', patternLabel)
+						: localize('approveResponseFrom', 'Allow responses from {0}', patternLabel),
 					select: async () => {
 						await this._approvePattern(pattern, forRequest, !forRequest);
 						return true;
@@ -120,7 +120,7 @@ export class ChatUrlFetchingConfirmationContribution implements ILanguageModelTo
 
 			// "More options" action
 			actions.push({
-				label: localize('moreOptions', "Allow requests to..."),
+				label: localize('moreOptions', 'Allow requests to...'),
 				select: async () => {
 					const result = await this._showMoreOptions(ref, [{ uri, patterns }], forRequest);
 					return result;
@@ -129,9 +129,13 @@ export class ChatUrlFetchingConfirmationContribution implements ILanguageModelTo
 		} else {
 			// Multiple URLs - show "More options" only
 			actions.push({
-				label: localize('moreOptionsMultiple', "Configure URL Approvals..."),
+				label: localize('moreOptionsMultiple', 'Configure URL Approvals...'),
 				select: async () => {
-					await this._showMoreOptions(ref, [...urlPatterns].map(([uri, patterns]) => ({ uri, patterns })), forRequest);
+					await this._showMoreOptions(
+						ref,
+						[...urlPatterns].map(([uri, patterns]) => ({ uri, patterns })),
+						forRequest
+					);
 					return true;
 				}
 			});
@@ -147,12 +151,12 @@ export class ChatUrlFetchingConfirmationContribution implements ILanguageModelTo
 			children?: IPatternTreeItem[];
 		}
 
-		return new Promise<boolean>((resolve) => {
+		return new Promise<boolean>(resolve => {
 			const disposables = new DisposableStore();
 			const quickTree = disposables.add(this._quickInputService.createQuickTree<IPatternTreeItem>());
 			quickTree.ignoreFocusOut = true;
 			quickTree.sortByLabel = false;
-			quickTree.placeholder = localize('selectApproval', "Select URL pattern to approve");
+			quickTree.placeholder = localize('selectApproval', 'Select URL pattern to approve');
 
 			const treeItems: IPatternTreeItem[] = [];
 			const approvedUrls = this._getApprovedUrls();
@@ -171,22 +175,22 @@ export class ChatUrlFetchingConfirmationContribution implements ILanguageModelTo
 					treeItems.push({
 						label: getPatternLabel(uri, pattern),
 						pattern,
-						checked: requestChecked && responseChecked ? true : (!requestChecked && !responseChecked ? false : 'mixed'),
+						checked: requestChecked && responseChecked ? true : !requestChecked && !responseChecked ? false : 'mixed',
 						collapsed: true,
 						children: [
 							{
-								label: localize('allowRequestsCheckbox', "Make requests without confirmation"),
+								label: localize('allowRequestsCheckbox', 'Make requests without confirmation'),
 								pattern,
 								approvalType: 'request',
 								checked: requestChecked
 							},
 							{
-								label: localize('allowResponsesCheckbox', "Allow responses without confirmation"),
+								label: localize('allowResponsesCheckbox', 'Allow responses without confirmation'),
 								pattern,
 								approvalType: 'response',
 								checked: responseChecked
 							}
-						],
+						]
 					});
 				}
 			}
@@ -208,7 +212,7 @@ export class ChatUrlFetchingConfirmationContribution implements ILanguageModelTo
 					} else {
 						current[item.pattern] = {
 							approveRequest: !!allowPre || undefined,
-							approveResponse: !!allowPost || undefined,
+							approveResponse: !!allowPost || undefined
 						};
 					}
 				}
@@ -216,18 +220,22 @@ export class ChatUrlFetchingConfirmationContribution implements ILanguageModelTo
 				return this._configurationService.updateValue(ChatConfiguration.AutoApprovedUrls, current);
 			};
 
-			disposables.add(quickTree.onDidAccept(async () => {
-				quickTree.busy = true;
-				await updateApprovals();
-				resolve(!!this._checkApproval(ref, forRequest));
-				quickTree.hide();
-			}));
+			disposables.add(
+				quickTree.onDidAccept(async () => {
+					quickTree.busy = true;
+					await updateApprovals();
+					resolve(!!this._checkApproval(ref, forRequest));
+					quickTree.hide();
+				})
+			);
 
-			disposables.add(quickTree.onDidHide(() => {
-				updateApprovals();
-				disposables.dispose();
-				resolve(false);
-			}));
+			disposables.add(
+				quickTree.onDidHide(() => {
+					updateApprovals();
+					disposables.dispose();
+					resolve(false);
+				})
+			);
 
 			quickTree.show();
 		});
@@ -261,10 +269,7 @@ export class ChatUrlFetchingConfirmationContribution implements ILanguageModelTo
 
 		approvedUrls[pattern] = value;
 
-		await this._configurationService.updateValue(
-			ChatConfiguration.AutoApprovedUrls,
-			approvedUrls
-		);
+		await this._configurationService.updateValue(ChatConfiguration.AutoApprovedUrls, approvedUrls);
 	}
 
 	getManageActions(): ILanguageModelToolConfirmationContributionQuickTreeItem[] {
@@ -276,20 +281,16 @@ export class ChatUrlFetchingConfirmationContribution implements ILanguageModelTo
 			let description: string;
 
 			if (typeof settings === 'boolean') {
-				description = settings
-					? localize('approveAll', "Approve all")
-					: localize('denyAll', "Deny all");
+				description = settings ? localize('approveAll', 'Approve all') : localize('denyAll', 'Deny all');
 			} else {
 				const parts: string[] = [];
 				if (settings.approveRequest) {
-					parts.push(localize('requests', "requests"));
+					parts.push(localize('requests', 'requests'));
 				}
 				if (settings.approveResponse) {
-					parts.push(localize('responses', "responses"));
+					parts.push(localize('responses', 'responses'));
 				}
-				description = parts.length > 0
-					? localize('approves', "Approves {0}", parts.join(', '))
-					: localize('noApprovals', "No approvals");
+				description = parts.length > 0 ? localize('approves', 'Approves {0}', parts.join(', ')) : localize('noApprovals', 'No approvals');
 			}
 
 			const item: ILanguageModelToolConfirmationContributionQuickTreeItem = {
@@ -299,18 +300,22 @@ export class ChatUrlFetchingConfirmationContribution implements ILanguageModelTo
 				buttons: [trashButton],
 				// The checkbox controls fetching without asking; response approval is kept as is.
 				checked: getUrlApproval(settings).request,
-				onDidChangeChecked: checked => this._updateApprovals((approvals, target) => {
-					const defaultSettings = this._getDefaultApprovedUrls()[pattern];
-					const next = { request: checked, response: getUrlApproval(this._getApprovedUrls()[pattern] ?? settings).response };
-					const matchesDefault = target === ConfigurationTarget.USER && (defaultSettings !== undefined
-						? getUrlApproval(defaultSettings).request === next.request && getUrlApproval(defaultSettings).response === next.response
-						: !next.request && !next.response);
-					if (matchesDefault) {
-						delete approvals[pattern];
-					} else {
-						approvals[pattern] = next.request === next.response ? next.request : { approveRequest: next.request, approveResponse: next.response };
-					}
-				}, pattern),
+				onDidChangeChecked: checked =>
+					this._updateApprovals((approvals, target) => {
+						const defaultSettings = this._getDefaultApprovedUrls()[pattern];
+						const next = { request: checked, response: getUrlApproval(this._getApprovedUrls()[pattern] ?? settings).response };
+						const matchesDefault =
+							target === ConfigurationTarget.USER &&
+							(defaultSettings !== undefined
+								? getUrlApproval(defaultSettings).request === next.request && getUrlApproval(defaultSettings).response === next.response
+								: !next.request && !next.response);
+						if (matchesDefault) {
+							delete approvals[pattern];
+						} else {
+							approvals[pattern] =
+								next.request === next.response ? next.request : { approveRequest: next.request, approveResponse: next.response };
+						}
+					}, pattern),
 				onDidTriggerItemButton: button => {
 					if (button !== trashButton) {
 						return;
@@ -331,12 +336,17 @@ export class ChatUrlFetchingConfirmationContribution implements ILanguageModelTo
 
 		items.push({
 			pickable: false,
-			label: localize('addUrlPattern', "Add URL Pattern..."),
+			label: localize('addUrlPattern', 'Add URL Pattern...'),
 			onDidOpen: async () => {
-				const pattern = (await this._quickInputService.input({
-					prompt: localize('addUrlPatternPrompt', "Enter a domain or URL pattern to fetch without approval, e.g. example.com or https://example.com/docs/*"),
-					validateInput: async value => value.trim() ? undefined : localize('urlPatternRequired', "Enter a domain or URL pattern.")
-				}))?.trim();
+				const pattern = (
+					await this._quickInputService.input({
+						prompt: localize(
+							'addUrlPatternPrompt',
+							'Enter a domain or URL pattern to fetch without approval, e.g. example.com or https://example.com/docs/*'
+						),
+						validateInput: async value => (value.trim() ? undefined : localize('urlPatternRequired', 'Enter a domain or URL pattern.'))
+					})
+				)?.trim();
 				if (!pattern) {
 					return;
 				}
@@ -352,8 +362,8 @@ export class ChatUrlFetchingConfirmationContribution implements ILanguageModelTo
 
 		items.push({
 			pickable: false,
-			label: localize('moreOptionsManage', "More Options..."),
-			description: localize('openSettings', "Open settings"),
+			label: localize('moreOptionsManage', 'More Options...'),
+			description: localize('openSettings', 'Open settings'),
 			closesPicker: true,
 			onDidOpen: () => {
 				this._preferencesService.openUserSettings({ query: ChatConfiguration.AutoApprovedUrls });
@@ -364,16 +374,11 @@ export class ChatUrlFetchingConfirmationContribution implements ILanguageModelTo
 	}
 
 	async reset(): Promise<void> {
-		await this._configurationService.updateValue(
-			ChatConfiguration.AutoApprovedUrls,
-			{}
-		);
+		await this._configurationService.updateValue(ChatConfiguration.AutoApprovedUrls, {});
 	}
 
 	private _getApprovedUrls(): Readonly<Record<string, boolean | IUrlApprovalSettings>> {
-		return this._configurationService.getValue<Record<string, boolean | IUrlApprovalSettings>>(
-			ChatConfiguration.AutoApprovedUrls
-		) || {};
+		return this._configurationService.getValue<Record<string, boolean | IUrlApprovalSettings>>(ChatConfiguration.AutoApprovedUrls) || {};
 	}
 
 	private _getDefaultApprovedUrls(): Readonly<Record<string, boolean | IUrlApprovalSettings>> {
@@ -385,7 +390,10 @@ export class ChatUrlFetchingConfirmationContribution implements ILanguageModelTo
 		return this._updateApprovals(update);
 	}
 
-	private _updateApprovals(update: (approvals: Record<string, boolean | IUrlApprovalSettings>, target: ConfigurationTarget) => void, pattern?: string): Promise<void> {
+	private _updateApprovals(
+		update: (approvals: Record<string, boolean | IUrlApprovalSettings>, target: ConfigurationTarget) => void,
+		pattern?: string
+	): Promise<void> {
 		const inspected = this._configurationService.inspect<Record<string, boolean | IUrlApprovalSettings>>(ChatConfiguration.AutoApprovedUrls);
 		let target = ConfigurationTarget.USER;
 		let value = inspected.userValue;

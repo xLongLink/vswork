@@ -32,7 +32,6 @@ const addCommentKeybinding = KeyMod.CtrlCmd | KeyCode.KeyI;
  * The button at the selection in an editor that starts a comment on the selection in the editor's comment widget.
  */
 class AgentFeedbackCommentButtonWidget extends Disposable implements IOverlayWidget {
-
 	private static readonly _ID = 'agentFeedback.commentButtonWidget';
 
 	readonly allowEditorOverflow = false;
@@ -47,7 +46,7 @@ class AgentFeedbackCommentButtonWidget extends Disposable implements IOverlayWid
 
 	constructor(
 		private readonly _editor: ICodeEditor,
-		private readonly _keybinding: { readonly label: string; readonly ariaLabel: string } | undefined,
+		private readonly _keybinding: { readonly label: string; readonly ariaLabel: string } | undefined
 	) {
 		super();
 		this._domNode = $('.agent-feedback-comment-button-widget');
@@ -83,9 +82,10 @@ class AgentFeedbackCommentButtonWidget extends Disposable implements IOverlayWid
 
 	setLabel(label: string): void {
 		this._label.textContent = label;
-		this._button.setAttribute('aria-label', this._keybinding
-			? localize('agentFeedback.commentButton.ariaLabel', "{0} ({1})", label, this._keybinding.ariaLabel)
-			: label);
+		this._button.setAttribute(
+			'aria-label',
+			this._keybinding ? localize('agentFeedback.commentButton.ariaLabel', '{0} ({1})', label, this._keybinding.ariaLabel) : label
+		);
 	}
 
 	show(): void {
@@ -102,7 +102,6 @@ class AgentFeedbackCommentButtonWidget extends Disposable implements IOverlayWid
  * ({@link AGENTS_WINDOW_EDITOR_COMMENTS_SETTING}), which otherwise only start a comment from the gutter.
  */
 export class AgentFeedbackEditorCommentButtonContribution extends Disposable implements IEditorContribution {
-
 	static readonly ID = 'agentFeedback.editorCommentButtonContribution';
 
 	private _widget: AgentFeedbackCommentButtonWidget | undefined;
@@ -118,37 +117,45 @@ export class AgentFeedbackEditorCommentButtonContribution extends Disposable imp
 		@IAgentFeedbackService private readonly _agentFeedbackService: IAgentFeedbackService,
 		@IContextKeyService private readonly _contextKeyService: IContextKeyService,
 		@IConfigurationService private readonly _configurationService: IConfigurationService,
-		@IKeybindingService private readonly _keybindingService: IKeybindingService,
+		@IKeybindingService private readonly _keybindingService: IKeybindingService
 	) {
 		super();
 
 		this._register(this._editor.onDidChangeCursorSelection(() => this._update()));
 		this._register(this._editor.onDidFocusEditorText(() => this._update()));
 		this._register(this._editor.onDidBlurEditorWidget(() => this._hide()));
-		this._register(this._editor.onDidChangeModel(() => {
-			this._dismissedSelection = undefined;
-			this._hide();
-		}));
-		this._register(this._editor.onMouseDown(e => {
-			if (this._isWidgetTarget(e.event.target)) {
-				return;
-			}
-			// The button shows once the selection is made.
-			this._mouseDown = true;
-			this._hide();
-		}));
-		this._register(this._editor.onMouseUp(e => {
-			this._mouseDown = false;
-			if (!this._isWidgetTarget(e.event.target)) {
-				this._update();
-			}
-		}));
+		this._register(
+			this._editor.onDidChangeModel(() => {
+				this._dismissedSelection = undefined;
+				this._hide();
+			})
+		);
+		this._register(
+			this._editor.onMouseDown(e => {
+				if (this._isWidgetTarget(e.event.target)) {
+					return;
+				}
+				// The button shows once the selection is made.
+				this._mouseDown = true;
+				this._hide();
+			})
+		);
+		this._register(
+			this._editor.onMouseUp(e => {
+				this._mouseDown = false;
+				if (!this._isWidgetTarget(e.event.target)) {
+					this._update();
+				}
+			})
+		);
 		this._register(Event.any(this._editor.onDidScrollChange, this._editor.onDidLayoutChange)(() => this._layout()));
-		this._register(this._configurationService.onDidChangeConfiguration(e => {
-			if (e.affectsConfiguration(AGENTS_WINDOW_EDITOR_COMMENTS_SETTING)) {
-				this._update();
-			}
-		}));
+		this._register(
+			this._configurationService.onDidChangeConfiguration(e => {
+				if (e.affectsConfiguration(AGENTS_WINDOW_EDITOR_COMMENTS_SETTING)) {
+					this._update();
+				}
+			})
+		);
 		this._register(this._agentFeedbackService.onDidChangeFeedbackScope(() => this._update()));
 		// The commenting ranges are computed after the editor's model or the comments change, such as after a selection
 		// that is restored when the editor opens.
@@ -180,11 +187,13 @@ export class AgentFeedbackEditorCommentButtonContribution extends Disposable imp
 
 	private _canComment(selection: Selection): boolean {
 		const model = this._editor.getModel();
-		return !!model
-			&& this._configurationService.getValue<boolean>(AGENTS_WINDOW_EDITOR_COMMENTS_SETTING) === true
-			&& this._contextKeyService.contextMatchesRules(agentFeedbackEnabledForEditor)
-			&& !!this._agentFeedbackService.getFeedbackSessionResource(model.uri)
-			&& !!CommentController.get(this._editor)?.getCommentingOwners(Range.lift(selection)).length;
+		return (
+			!!model &&
+			this._configurationService.getValue<boolean>(AGENTS_WINDOW_EDITOR_COMMENTS_SETTING) === true &&
+			this._contextKeyService.contextMatchesRules(agentFeedbackEnabledForEditor) &&
+			!!this._agentFeedbackService.getFeedbackSessionResource(model.uri) &&
+			!!CommentController.get(this._editor)?.getCommentingOwners(Range.lift(selection)).length
+		);
 	}
 
 	private _show(selection: Selection): void {
@@ -220,7 +229,9 @@ export class AgentFeedbackEditorCommentButtonContribution extends Disposable imp
 		const preferBelow = this._selection.getDirection() === SelectionDirection.LTR;
 		const anchorPosition = preferBelow ? this._selection.getEndPosition() : this._selection.getStartPosition();
 		const domNode = this._widget.getDomNode();
-		this._widget.setPosition(getSelectionOverlayWidgetPosition(this._editor, anchorPosition, preferBelow, domNode.offsetWidth || 120, domNode.offsetHeight || 26));
+		this._widget.setPosition(
+			getSelectionOverlayWidgetPosition(this._editor, anchorPosition, preferBelow, domNode.offsetWidth || 120, domNode.offsetHeight || 26)
+		);
 	}
 
 	private _ensureWidget(): AgentFeedbackCommentButtonWidget {
@@ -241,24 +252,26 @@ export class AgentFeedbackEditorCommentButtonContribution extends Disposable imp
 		if (!editorDomNode) {
 			return;
 		}
-		this._visibleDisposables.add(addStandardDisposableListener(editorDomNode, EventType.KEY_DOWN, e => {
-			const isButtonFocused = this._isWidgetTarget(e.target);
-			if (e.equals(KeyCode.Escape) && (isButtonFocused || this._editor.hasTextFocus())) {
-				this._dismissedSelection = this._selection;
-				this._hide();
-				if (isButtonFocused) {
-					// The editor only handles Escape when its text is focused.
+		this._visibleDisposables.add(
+			addStandardDisposableListener(editorDomNode, EventType.KEY_DOWN, e => {
+				const isButtonFocused = this._isWidgetTarget(e.target);
+				if (e.equals(KeyCode.Escape) && (isButtonFocused || this._editor.hasTextFocus())) {
+					this._dismissedSelection = this._selection;
+					this._hide();
+					if (isButtonFocused) {
+						// The editor only handles Escape when its text is focused.
+						e.preventDefault();
+						e.stopPropagation();
+						this._editor.focus();
+					}
+				} else if (e.equals(addCommentKeybinding) && this._editor.hasTextFocus() && !this._keybindingService.inChordMode) {
+					// In a chord, such as the one for Show or Focus Hover, the key is the chord's.
 					e.preventDefault();
 					e.stopPropagation();
-					this._editor.focus();
+					this._addComment();
 				}
-			} else if (e.equals(addCommentKeybinding) && this._editor.hasTextFocus() && !this._keybindingService.inChordMode) {
-				// In a chord, such as the one for Show or Focus Hover, the key is the chord's.
-				e.preventDefault();
-				e.stopPropagation();
-				this._addComment();
-			}
-		}));
+			})
+		);
 	}
 
 	private _addComment(): void {

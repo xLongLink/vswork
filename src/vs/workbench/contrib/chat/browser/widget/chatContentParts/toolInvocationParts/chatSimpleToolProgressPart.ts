@@ -39,7 +39,7 @@ export class ChatSimpleToolProgressPart extends BaseChatToolInvocationSubPart {
 		isError: boolean,
 		@IInstantiationService instantiationService: IInstantiationService,
 		@IModelService modelService: IModelService,
-		@ILanguageService languageService: ILanguageService,
+		@ILanguageService languageService: ILanguageService
 	) {
 		super(toolInvocation);
 
@@ -68,33 +68,40 @@ export class ChatSimpleToolProgressPart extends BaseChatToolInvocationSubPart {
 		const inputPart = createIOPart(data.input, 'Input') as IChatCollapsibleIOCodePart;
 		const outputParts = data.output ? [createIOPart(data.output, 'Output')] : undefined;
 
-		const collapsibleListPart = this.collapsibleListPart = this._register(instantiationService.createInstance(
-			ChatCollapsibleInputOutputContentPart,
-			message,
-			subtitle,
-			this.getAutoApprovalMessageContent(),
-			context,
-			inputPart,
-			outputParts ? { parts: outputParts } : undefined,
-			isError,
-			ChatSimpleToolProgressPart._expandedByDefault.get(toolInvocation) ?? false,
-			shouldShimmerForTool(toolInvocation, message),
-			undefined,
+		const collapsibleListPart = (this.collapsibleListPart = this._register(
+			instantiationService.createInstance(
+				ChatCollapsibleInputOutputContentPart,
+				message,
+				subtitle,
+				this.getAutoApprovalMessageContent(),
+				context,
+				inputPart,
+				outputParts ? { parts: outputParts } : undefined,
+				isError,
+				ChatSimpleToolProgressPart._expandedByDefault.get(toolInvocation) ?? false,
+				shouldShimmerForTool(toolInvocation, message),
+				undefined
+			)
 		));
 		this._register(toDisposable(() => ChatSimpleToolProgressPart._expandedByDefault.set(toolInvocation, collapsibleListPart.expanded)));
 
-		const progressObservable = toolInvocation.kind === 'toolInvocation' ? toolInvocation.state.map((s, r) => s.type === IChatToolInvocation.StateKind.Executing ? s.progress.read(r) : undefined) : undefined;
+		const progressObservable =
+			toolInvocation.kind === 'toolInvocation'
+				? toolInvocation.state.map((s, r) => (s.type === IChatToolInvocation.StateKind.Executing ? s.progress.read(r) : undefined))
+				: undefined;
 		const progressBar = new Lazy(() => this._register(new ProgressBar(collapsibleListPart.domNode)));
 		if (progressObservable) {
-			this._register(autorun(reader => {
-				const progress = progressObservable?.read(reader);
-				if (progress?.message) {
-					collapsibleListPart.title = progress.message;
-				}
-				if (progress?.progress && !IChatToolInvocation.isComplete(toolInvocation, reader)) {
-					progressBar.value.setWorked(progress.progress * 100);
-				}
-			}));
+			this._register(
+				autorun(reader => {
+					const progress = progressObservable?.read(reader);
+					if (progress?.message) {
+						collapsibleListPart.title = progress.message;
+					}
+					if (progress?.progress && !IChatToolInvocation.isComplete(toolInvocation, reader)) {
+						progressBar.value.setWorked(progress.progress * 100);
+					}
+				})
+			);
 		}
 
 		this.domNode = collapsibleListPart.domNode;

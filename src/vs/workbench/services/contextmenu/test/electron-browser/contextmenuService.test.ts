@@ -51,13 +51,15 @@ suite('Native ContextMenuService', () => {
 				focusedWindow = targetWindow;
 				focusMode = options?.mode;
 				await focus.p;
-			},
+			}
 		});
-		service = store.add(instantiationService.createInstance(NativeContextMenuService, (items, options, onHide) => {
-			menu = items;
-			popupOptions = options;
-			closeMenu = onHide;
-		}));
+		service = store.add(
+			instantiationService.createInstance(NativeContextMenuService, (items, options, onHide) => {
+				menu = items;
+				popupOptions = options;
+				closeMenu = onHide;
+			})
+		);
 	});
 
 	teardown(() => ModifierKeyEmitter.getInstance().resetKeyStatus());
@@ -73,14 +75,14 @@ suite('Native ContextMenuService', () => {
 		[Infinity, undefined],
 		[-Infinity, undefined],
 		[0.5, undefined],
-		[3, undefined],
+		[3, undefined]
 	] as const) {
 		test(`normalizes native menu selection ${selection} to ${expected}`, () => {
 			const actions = [store.add(new Action('first', 'First')), new Separator(), store.add(new Action('second', 'Second'))];
 			service.showContextMenu({
 				getAnchor: () => mainWindow.document.body,
 				getActions: () => actions,
-				autoSelectItem: selection,
+				autoSelectItem: selection
 			});
 
 			assert.strictEqual(popupOptions?.positioningItem, expected);
@@ -88,7 +90,8 @@ suite('Native ContextMenuService', () => {
 	}
 
 	test('shows group titles as disabled items at the start of each group', () => {
-		const action = (id: string, title: string, groupTitle?: string) => new MenuItemAction({ id, title }, undefined, { groupTitle }, undefined, undefined, new MockContextKeyService(), NullCommandService);
+		const action = (id: string, title: string, groupTitle?: string) =>
+			new MenuItemAction({ id, title }, undefined, { groupTitle }, undefined, undefined, new MockContextKeyService(), NullCommandService);
 		const actions = [
 			// The first group's title, from its first action
 			action('open', 'Open', 'Recent'),
@@ -96,30 +99,33 @@ suite('Native ContextMenuService', () => {
 			action('browse', 'Browse', 'Discover More'),
 			// A separator with a label
 			new Separator('Help'),
-			action('about', 'About'),
+			action('about', 'About')
 		];
 		service.showContextMenu({
 			getAnchor: () => mainWindow.document.body,
 			getActions: () => actions,
-			autoSelectItem: 2,
+			autoSelectItem: 2
 		});
 
-		assert.deepStrictEqual({
-			menu: menu.map(item => ({ type: item.type, label: item.label, enabled: item.enabled })),
-			positioningItem: popupOptions?.positioningItem,
-		}, {
-			menu: [
-				{ type: undefined, label: 'Recent', enabled: false },
-				{ type: undefined, label: 'Open', enabled: true },
-				{ type: 'separator', label: undefined, enabled: undefined },
-				{ type: undefined, label: 'Discover More', enabled: false },
-				{ type: undefined, label: 'Browse', enabled: true },
-				{ type: 'separator', label: undefined, enabled: undefined },
-				{ type: undefined, label: 'Help', enabled: false },
-				{ type: undefined, label: 'About', enabled: true },
-			],
-			positioningItem: 4,
-		});
+		assert.deepStrictEqual(
+			{
+				menu: menu.map(item => ({ type: item.type, label: item.label, enabled: item.enabled })),
+				positioningItem: popupOptions?.positioningItem
+			},
+			{
+				menu: [
+					{ type: undefined, label: 'Recent', enabled: false },
+					{ type: undefined, label: 'Open', enabled: true },
+					{ type: 'separator', label: undefined, enabled: undefined },
+					{ type: undefined, label: 'Discover More', enabled: false },
+					{ type: undefined, label: 'Browse', enabled: true },
+					{ type: 'separator', label: undefined, enabled: undefined },
+					{ type: undefined, label: 'Help', enabled: false },
+					{ type: undefined, label: 'About', enabled: true }
+				],
+				positioningItem: 4
+			}
+		);
 	});
 
 	for (const mouseAnchor of [false, true]) {
@@ -131,18 +137,19 @@ suite('Native ContextMenuService', () => {
 				store.add(registerTestIframe(frame));
 				const targetWindow = frame.contentWindow!;
 				const didRun = new DeferredPromise<void>();
-				const action = store.add(new Action('test', 'Test', undefined, true, async () => {
-					calls.push('run');
-					didRun.complete();
-				}));
+				const action = store.add(
+					new Action('test', 'Test', undefined, true, async () => {
+						calls.push('run');
+						didRun.complete();
+					})
+				);
 				const actions = [mode === 'submenu' ? new SubmenuAction('submenu', 'Submenu', [action]) : action];
 				service.showContextMenu({
-					getAnchor: () => mouseAnchor
-						? new StandardMouseEvent(targetWindow, new MouseEvent('contextmenu', { view: targetWindow }))
-						: frame.contentDocument!.body,
+					getAnchor: () =>
+						mouseAnchor ? new StandardMouseEvent(targetWindow, new MouseEvent('contextmenu', { view: targetWindow })) : frame.contentDocument!.body,
 					getActions: () => actions,
 					actionRunner: mode === 'action runner' ? store.add(new ActionRunner()) : undefined,
-					onHide: () => calls.push('hide'),
+					onHide: () => calls.push('hide')
 				});
 				const beforeSelection = [...calls];
 				const item = mode === 'submenu' ? menu[0].submenu![0] : menu[0];
@@ -151,13 +158,16 @@ suite('Native ContextMenuService', () => {
 				await focus.complete();
 				await didRun.p;
 
-				assert.deepStrictEqual({ beforeSelection, beforeActivation, calls, focusedWindow, focusMode }, {
-					beforeSelection: [],
-					beforeActivation: ['hide', 'focus'],
-					calls: ['hide', 'focus', 'run'],
-					focusedWindow: targetWindow,
-					focusMode: FocusMode.Force,
-				});
+				assert.deepStrictEqual(
+					{ beforeSelection, beforeActivation, calls, focusedWindow, focusMode },
+					{
+						beforeSelection: [],
+						beforeActivation: ['hide', 'focus'],
+						calls: ['hide', 'focus', 'run'],
+						focusedWindow: targetWindow,
+						focusMode: FocusMode.Force
+					}
+				);
 			});
 		}
 	}
@@ -167,7 +177,7 @@ suite('Native ContextMenuService', () => {
 		service.showContextMenu({
 			getAnchor: () => mainWindow.document.body,
 			getActions: () => [action],
-			onHide: () => calls.push('hide'),
+			onHide: () => calls.push('hide')
 		});
 		closeMenu!();
 
@@ -192,11 +202,18 @@ suite('Native ContextMenuService', () => {
 					for (const heldAtOpen of [false, true]) {
 						ModifierKeyEmitter.getInstance().resetKeyStatus();
 						if (heldAtOpen) {
-							mainWindow.dispatchEvent(new KeyboardEvent('keydown', { key: modifier, keyCode: modifier === 'Alt' ? 18 : 16, altKey: modifier === 'Alt', shiftKey: modifier === 'Shift' }));
+							mainWindow.dispatchEvent(
+								new KeyboardEvent('keydown', {
+									key: modifier,
+									keyCode: modifier === 'Alt' ? 18 : 16,
+									altKey: modifier === 'Alt',
+									shiftKey: modifier === 'Shift'
+								})
+							);
 						}
 						service.showContextMenu({
 							getAnchor: () => mainWindow.document.body,
-							getActions: () => submenu ? [new SubmenuAction('submenu', 'Submenu', [action])] : [action],
+							getActions: () => (submenu ? [new SubmenuAction('submenu', 'Submenu', [action])] : [action]),
 							getActionsContext: () => context,
 							actionRunner: runner
 						});
@@ -208,10 +225,13 @@ suite('Native ContextMenuService', () => {
 						await Promise.resolve();
 					}
 				}
-				assert.deepStrictEqual({ labels, runs }, {
-					labels: expectedIds.map(id => id === 'alternative' ? 'Alternative' : 'Primary'),
-					runs: expectedIds.flatMap(id => withRunner ? [id, [id, context]] : [[id, context]])
-				});
+				assert.deepStrictEqual(
+					{ labels, runs },
+					{
+						labels: expectedIds.map(id => (id === 'alternative' ? 'Alternative' : 'Primary')),
+						runs: expectedIds.flatMap(id => (withRunner ? [id, [id, context]] : [[id, context]]))
+					}
+				);
 			});
 		}
 	}
@@ -232,7 +252,7 @@ suite('Native ContextMenuService', () => {
 			service.showContextMenu({
 				getAnchor: () => anchor,
 				getActions: () => [action],
-				anchorAlignment,
+				anchorAlignment
 			});
 			const result = { x: popupOptions?.x, y: popupOptions?.y };
 			closeMenu?.();
@@ -241,13 +261,15 @@ suite('Native ContextMenuService', () => {
 
 		const rect = anchor.getBoundingClientRect();
 		const expectedY = Math.floor(rect.bottom * 0.8 + (isMacintosh ? 4 : 0));
-		assert.deepStrictEqual({
-			left: measure(AnchorAlignment.LEFT),
-			right: measure(AnchorAlignment.RIGHT),
-		}, {
-			left: { x: Math.floor(rect.left * 0.8), y: expectedY },
-			right: { x: Math.floor(rect.right * 0.8), y: expectedY },
-		});
+		assert.deepStrictEqual(
+			{
+				left: measure(AnchorAlignment.LEFT),
+				right: measure(AnchorAlignment.RIGHT)
+			},
+			{
+				left: { x: Math.floor(rect.left * 0.8), y: expectedY },
+				right: { x: Math.floor(rect.right * 0.8), y: expectedY }
+			}
+		);
 	});
-
 });

@@ -16,12 +16,12 @@ export function getUncommittedChangesMessage(suggestion: IWorktreeSuggestion): s
 	const { branchName, uncommittedChanges } = suggestion;
 	if (branchName) {
 		return uncommittedChanges === 1
-			? localize('worktreeSuggestion.branchChangesSingular', "{0} has 1 uncommitted file.", branchName)
-			: localize('worktreeSuggestion.branchChangesPlural', "{0} has {1} uncommitted files.", branchName, uncommittedChanges);
+			? localize('worktreeSuggestion.branchChangesSingular', '{0} has 1 uncommitted file.', branchName)
+			: localize('worktreeSuggestion.branchChangesPlural', '{0} has {1} uncommitted files.', branchName, uncommittedChanges);
 	}
 	return uncommittedChanges === 1
-		? localize('worktreeSuggestion.folderChangesSingular', "This folder has 1 uncommitted file.")
-		: localize('worktreeSuggestion.folderChangesPlural', "This folder has {0} uncommitted files.", uncommittedChanges);
+		? localize('worktreeSuggestion.folderChangesSingular', 'This folder has 1 uncommitted file.')
+		: localize('worktreeSuggestion.folderChangesPlural', 'This folder has {0} uncommitted files.', uncommittedChanges);
 }
 
 /** The inline hint, split around the number of uncommitted files, which it renders as a link to the changes. */
@@ -43,44 +43,60 @@ const UNCOMMITTED_FILES_PLACEHOLDER = '\u0000';
  */
 export function getInlineHintMessage(suggestion: IWorktreeSuggestion): IInlineHintMessage {
 	const message = suggestion.branchName
-		? localize({ key: 'worktreeSuggestion.inlineHint.branch', comment: ['{0} is a branch name. {1} is the number of uncommitted files, such as "3 uncommitted files", which links to the changes.'] }, "{0} has {1}. Worktrees allow agents to run on a separate copy of the files.", suggestion.branchName, UNCOMMITTED_FILES_PLACEHOLDER)
-		: localize({ key: 'worktreeSuggestion.inlineHint.folder', comment: ['{0} is the number of uncommitted files, such as "3 uncommitted files", which links to the changes.'] }, "This folder has {0}. Worktrees allow agents to run on a separate copy of the files.", UNCOMMITTED_FILES_PLACEHOLDER);
+		? localize(
+				{
+					key: 'worktreeSuggestion.inlineHint.branch',
+					comment: ['{0} is a branch name. {1} is the number of uncommitted files, such as "3 uncommitted files", which links to the changes.']
+				},
+				'{0} has {1}. Worktrees allow agents to run on a separate copy of the files.',
+				suggestion.branchName,
+				UNCOMMITTED_FILES_PLACEHOLDER
+			)
+		: localize(
+				{
+					key: 'worktreeSuggestion.inlineHint.folder',
+					comment: ['{0} is the number of uncommitted files, such as "3 uncommitted files", which links to the changes.']
+				},
+				'This folder has {0}. Worktrees allow agents to run on a separate copy of the files.',
+				UNCOMMITTED_FILES_PLACEHOLDER
+			);
 	const index = message.indexOf(UNCOMMITTED_FILES_PLACEHOLDER);
 	if (index < 0) {
 		return { before: message, files: '', after: '' };
 	}
-	const files = suggestion.uncommittedChanges === 1
-		? localize('worktreeSuggestion.inlineHint.fileSingular', "1 uncommitted file")
-		: localize('worktreeSuggestion.inlineHint.filesPlural', "{0} uncommitted files", suggestion.uncommittedChanges);
+	const files =
+		suggestion.uncommittedChanges === 1
+			? localize('worktreeSuggestion.inlineHint.fileSingular', '1 uncommitted file')
+			: localize('worktreeSuggestion.inlineHint.filesPlural', '{0} uncommitted files', suggestion.uncommittedChanges);
 	return { before: message.slice(0, index), files, after: message.slice(index + UNCOMMITTED_FILES_PLACEHOLDER.length) };
 }
 
 export function getShowChangesLabel(): string {
-	return localize('worktreeSuggestion.showChanges', "Show Changes");
+	return localize('worktreeSuggestion.showChanges', 'Show Changes');
 }
 
 export function getUseWorktreeLabel(): string {
-	return localize('worktreeSuggestion.useWorktree', "Use Worktree");
+	return localize('worktreeSuggestion.useWorktree', 'Use Worktree');
 }
 
 /** Heads the uncommitted files listed among the options of a picker, e.g. "5 Modified Files". */
 export function getModifiedFilesSectionLabel(count: number): string {
 	return count === 1
-		? localize('worktreeSuggestion.modifiedFilesSectionSingular', "1 Modified File")
-		: localize('worktreeSuggestion.modifiedFilesSectionPlural', "{0} Modified Files", count);
+		? localize('worktreeSuggestion.modifiedFilesSectionSingular', '1 Modified File')
+		: localize('worktreeSuggestion.modifiedFilesSectionPlural', '{0} Modified Files', count);
 }
 
 /** Stands for the uncommitted files a list leaves out, e.g. "2 more". */
 export function getMoreFilesLabel(count: number): string {
-	return localize('worktreeSuggestion.moreFiles', "{0} more", count);
+	return localize('worktreeSuggestion.moreFiles', '{0} more', count);
 }
 
 export function getSendInWorktreeLabel(): string {
-	return localize('worktreeSuggestion.sendInWorktree', "Send in Worktree");
+	return localize('worktreeSuggestion.sendInWorktree', 'Send in Worktree');
 }
 
 export function getSendLabel(): string {
-	return localize('worktreeSuggestion.send', "Send");
+	return localize('worktreeSuggestion.send', 'Send');
 }
 
 /** The file a change describes. Like the Changes view, a deleted file is identified by its former path. */
@@ -103,9 +119,10 @@ export interface IChangedFileLabel {
 export function getChangedFileLabel(change: ISessionFileChange, folder: URI | undefined): IChangedFileLabel {
 	const uri = getChangedFileUri(change);
 	const candidate = folder?.with({ path: uri.path });
-	const path = folder && candidate && extUriBiasedIgnorePathCase.isEqualOrParent(candidate, folder)
-		? extUriBiasedIgnorePathCase.relativePath(folder, candidate)
-		: undefined;
+	const path =
+		folder && candidate && extUriBiasedIgnorePathCase.isEqualOrParent(candidate, folder)
+			? extUriBiasedIgnorePathCase.relativePath(folder, candidate)
+			: undefined;
 	if (path === undefined) {
 		return { name: basename(uri), directory: posix.dirname(uri.path), path: uri.path };
 	}
@@ -128,13 +145,13 @@ export function formatChangeStats(change: ISessionFileChange): { readonly insert
 export function getChangedFileAriaDescription(change: ISessionFileChange, label: IChangedFileLabel): string {
 	const { insertions, deletions } = formatChangeStats(change);
 	return label.directory
-		? localize('worktreeSuggestion.changedFileAria', "{0}, {1} {2}", label.directory, insertions, deletions)
-		: localize('worktreeSuggestion.changedFileAriaAtRoot', "{0} {1}", insertions, deletions);
+		? localize('worktreeSuggestion.changedFileAria', '{0}, {1} {2}', label.directory, insertions, deletions)
+		: localize('worktreeSuggestion.changedFileAriaAtRoot', '{0} {1}', insertions, deletions);
 }
 
 /** Describes the number of uncommitted files shown after Branch, which the isolation picker lists. */
 export function getUncommittedFilesDescription(suggestion: IWorktreeSuggestion): string {
-	return localize('worktreeSuggestion.changedFiles.description', "{0} On Branch, the agent works alongside them.", getUncommittedChangesMessage(suggestion));
+	return localize('worktreeSuggestion.changedFiles.description', '{0} On Branch, the agent works alongside them.', getUncommittedChangesMessage(suggestion));
 }
 
 /**
@@ -142,5 +159,8 @@ export function getUncommittedFilesDescription(suggestion: IWorktreeSuggestion):
  * every arm of the experiment, so reading it never exposes someone to a single presentation.
  */
 export function getWorktreeSuggestionAccessibilityHelp(): string {
-	return localize('worktreeSuggestion.copyHelp', "When Branch is selected for a new session in a folder with uncommitted changes, the Agents window may suggest New Worktree, in which the agent works on a separate copy of the files, so it does not change your uncommitted files. Depending on the suggestion, it appears as a spotlight on the isolation picker when you send the request, whose Send in Worktree button switches to New Worktree before sending, and whose Send button or Escape sends on Branch; as a hint below the input once you start typing, whose number of uncommitted files is a link that shows the changes, whose Use Worktree button opens the isolation picker, whose close button hides it for good, and which Escape hides for the session; or as the number of uncommitted files after Branch in the isolation picker, which lists them when opened. Use Tab or Shift+Tab to reach the actions.");
+	return localize(
+		'worktreeSuggestion.copyHelp',
+		'When Branch is selected for a new session in a folder with uncommitted changes, the Agents window may suggest New Worktree, in which the agent works on a separate copy of the files, so it does not change your uncommitted files. Depending on the suggestion, it appears as a spotlight on the isolation picker when you send the request, whose Send in Worktree button switches to New Worktree before sending, and whose Send button or Escape sends on Branch; as a hint below the input once you start typing, whose number of uncommitted files is a link that shows the changes, whose Use Worktree button opens the isolation picker, whose close button hides it for good, and which Escape hides for the session; or as the number of uncommitted files after Branch in the isolation picker, which lists them when opened. Use Tab or Shift+Tab to reach the actions.'
+	);
 }

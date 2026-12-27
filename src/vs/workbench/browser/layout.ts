@@ -7,14 +7,54 @@ import { Disposable, DisposableMap, DisposableStore, IDisposable, MutableDisposa
 import { Event, Emitter } from '../../base/common/event.js';
 import { onUnexpectedError } from '../../base/common/errors.js';
 import { alert } from '../../base/browser/ui/aria/aria.js';
-import { EventType, addDisposableListener, getClientArea, size, IDimension, isAncestorUsingFlowTo, computeScreenAwareSize, getActiveDocument, getWindows, getActiveWindow, isActiveDocument, getWindow, getWindowId, getActiveElement, Dimension, isHTMLElement } from '../../base/browser/dom.js';
+import {
+	EventType,
+	addDisposableListener,
+	getClientArea,
+	size,
+	IDimension,
+	isAncestorUsingFlowTo,
+	computeScreenAwareSize,
+	getActiveDocument,
+	getWindows,
+	getActiveWindow,
+	isActiveDocument,
+	getWindow,
+	getWindowId,
+	getActiveElement,
+	Dimension,
+	isHTMLElement
+} from '../../base/browser/dom.js';
 import { onDidChangeFullscreen, isFullscreen, isWCOEnabled } from '../../base/browser/browser.js';
 import { isWindows, isLinux, isMacintosh, isWeb, isIOS } from '../../base/common/platform.js';
 import { EditorInputCapabilities, GroupIdentifier, isResourceEditorInput, IUntypedEditorInput, pathsToEditors } from '../common/editor.js';
 import { SidebarPart } from './parts/sidebar/sidebarPart.js';
 import type { ChatHostPart } from './parts/chat/chatHostPart.js';
 import { PanelPart } from './parts/panel/panelPart.js';
-import { Position, Parts, PartOpensMaximizedOptions, IWorkbenchLayoutService, positionFromString, positionToString, partOpensMaximizedFromString, PanelAlignment, ActivityBarPosition, LayoutSettings, MULTI_WINDOW_PARTS, SINGLE_WINDOW_PARTS, ZenModeSettings, EditorTabsMode, EditorActionsLocation, shouldShowCustomTitleBar, isHorizontal, isMultiWindowPart, IPartVisibilityChangeEvent, isFloatingTopEdgeExposed, ModernUIDensity, IPartsLayoutState } from '../services/layout/browser/layoutService.js';
+import {
+	Position,
+	Parts,
+	PartOpensMaximizedOptions,
+	IWorkbenchLayoutService,
+	positionFromString,
+	positionToString,
+	partOpensMaximizedFromString,
+	PanelAlignment,
+	ActivityBarPosition,
+	LayoutSettings,
+	MULTI_WINDOW_PARTS,
+	SINGLE_WINDOW_PARTS,
+	ZenModeSettings,
+	EditorTabsMode,
+	EditorActionsLocation,
+	shouldShowCustomTitleBar,
+	isHorizontal,
+	isMultiWindowPart,
+	IPartVisibilityChangeEvent,
+	isFloatingTopEdgeExposed,
+	ModernUIDensity,
+	IPartsLayoutState
+} from '../services/layout/browser/layoutService.js';
 import { isTemporaryWorkspace, IWorkspaceContextService, WorkbenchState } from '../../platform/workspace/common/workspace.js';
 import { IStorageService, StorageScope, StorageTarget } from '../../platform/storage/common/storage.js';
 import { IConfigurationChangeEvent, IConfigurationService, isConfigured } from '../../platform/configuration/common/configuration.js';
@@ -22,12 +62,43 @@ import { ChatAIDisabledSettingId } from '../../platform/chat/common/chatSettings
 import { ITitleService } from '../services/title/browser/titleService.js';
 import { ServicesAccessor } from '../../platform/instantiation/common/instantiation.js';
 import { StartupKind, ILifecycleService } from '../services/lifecycle/common/lifecycle.js';
-import { getMenuBarVisibility, IPath, hasNativeTitlebar, hasCustomTitlebar, TitleBarSetting, CustomTitleBarVisibility, useWindowControlsOverlay, DEFAULT_EMPTY_WINDOW_SIZE, DEFAULT_WORKSPACE_WINDOW_SIZE, hasNativeMenu, MenuSettings } from '../../platform/window/common/window.js';
+import {
+	getMenuBarVisibility,
+	IPath,
+	hasNativeTitlebar,
+	hasCustomTitlebar,
+	TitleBarSetting,
+	CustomTitleBarVisibility,
+	useWindowControlsOverlay,
+	DEFAULT_EMPTY_WINDOW_SIZE,
+	DEFAULT_WORKSPACE_WINDOW_SIZE,
+	hasNativeMenu,
+	MenuSettings
+} from '../../platform/window/common/window.js';
 import { IHostService } from '../services/host/browser/host.js';
 import { IBrowserWorkbenchEnvironmentService } from '../services/environment/browser/environmentService.js';
 import { IEditorService } from '../services/editor/common/editorService.js';
-import { EditorGroupLayout, GroupActivationReason, GroupOrientation, GroupsOrder, IEditorGroupsService } from '../services/editor/common/editorGroupsService.js';
-import { SerializableGrid, ISerializableView, ISerializedGrid, Orientation, ISerializedNode, ISerializedLeafNode, Direction, IViewSize, Sizing, GridBranchNode, GridNode, isGridBranchNode } from '../../base/browser/ui/grid/grid.js';
+import {
+	EditorGroupLayout,
+	GroupActivationReason,
+	GroupOrientation,
+	GroupsOrder,
+	IEditorGroupsService
+} from '../services/editor/common/editorGroupsService.js';
+import {
+	SerializableGrid,
+	ISerializableView,
+	ISerializedGrid,
+	Orientation,
+	ISerializedNode,
+	ISerializedLeafNode,
+	Direction,
+	IViewSize,
+	Sizing,
+	GridBranchNode,
+	GridNode,
+	isGridBranchNode
+} from '../../base/browser/ui/grid/grid.js';
 import { Part, relayoutWorkbenchParts, updateSashEndpoints } from './part.js';
 import { IStatusbarService } from '../services/statusbar/browser/statusbar.js';
 import { IFileService } from '../../platform/files/common/files.js';
@@ -143,7 +214,7 @@ const COMMAND_CENTER_SETTINGS = [
 	'chat.agentsControl.enabled',
 	'chat.unifiedAgentsBar.enabled',
 	'workbench.navigationControl.enabled',
-	'workbench.experimental.share.enabled',
+	'workbench.experimental.share.enabled'
 ];
 
 export const TITLE_BAR_SETTINGS = [
@@ -154,7 +225,7 @@ export const TITLE_BAR_SETTINGS = [
 	LayoutSettings.LAYOUT_ACTIONS,
 	MenuSettings.MenuBarVisibility,
 	TitleBarSetting.TITLE_BAR_STYLE,
-	TitleBarSetting.CUSTOM_TITLE_BAR_VISIBILITY,
+	TitleBarSetting.CUSTOM_TITLE_BAR_VISIBILITY
 ];
 
 const DEFAULT_EMPTY_WINDOW_DIMENSIONS = new Dimension(DEFAULT_EMPTY_WINDOW_SIZE.width, DEFAULT_EMPTY_WINDOW_SIZE.height);
@@ -179,14 +250,16 @@ interface IChatPartLayout {
 
 function isChatPartLayout(value: unknown): value is IChatPartLayout {
 	const candidate = value as Partial<IChatPartLayout> | undefined;
-	return typeof candidate === 'object' && candidate !== null
-		&& candidate.version === CHAT_PART_LAYOUT_VERSION
-		&& typeof candidate.visible === 'boolean'
-		&& typeof candidate.size === 'number';
+	return (
+		typeof candidate === 'object' &&
+		candidate !== null &&
+		candidate.version === CHAT_PART_LAYOUT_VERSION &&
+		typeof candidate.visible === 'boolean' &&
+		typeof candidate.size === 'number'
+	);
 }
 
 export abstract class Layout extends Disposable implements IWorkbenchLayoutService {
-
 	declare readonly _serviceBrand: undefined;
 
 	//#region Events
@@ -243,7 +316,9 @@ export abstract class Layout extends Disposable implements IWorkbenchLayoutServi
 	//#region Properties
 
 	readonly mainContainer = document.createElement('div');
-	get activeContainer() { return this.getContainerFromDocument(getActiveDocument()); }
+	get activeContainer() {
+		return this.getContainerFromDocument(getActiveDocument());
+	}
 	get containers(): Iterable<HTMLElement> {
 		const containers: HTMLElement[] = [];
 		for (const { window } of getWindows()) {
@@ -268,7 +343,9 @@ export abstract class Layout extends Disposable implements IWorkbenchLayoutServi
 	}
 
 	private _mainContainerDimension!: IDimension;
-	get mainContainerDimension(): IDimension { return this._mainContainerDimension; }
+	get mainContainerDimension(): IDimension {
+		return this._mainContainerDimension;
+	}
 
 	get activeContainerDimension(): IDimension {
 		return this.getContainerDimension(this.activeContainer);
@@ -278,7 +355,7 @@ export abstract class Layout extends Disposable implements IWorkbenchLayoutServi
 		if (container === this.mainContainer) {
 			return this.mainContainerDimension; // main window
 		} else {
-			return getClientArea(container); 	// auxiliary window
+			return getClientArea(container); // auxiliary window
 		}
 	}
 
@@ -349,7 +426,10 @@ export abstract class Layout extends Disposable implements IWorkbenchLayoutServi
 	/** The chat part's own width, without the editor area's, while it is hidden after it filled an editor area hidden for it. */
 	private chatPartOwnWidth: number | undefined;
 	/** The side bars a part squeezed as it showed beside the chat part filling the editor area, with their widths before and after, keyed by that part. */
-	private readonly squeezedBesideChatPart = new Map<ISerializableView, { readonly view: ISerializableView; readonly before: number; readonly after: number }[]>();
+	private readonly squeezedBesideChatPart = new Map<
+		ISerializableView,
+		{ readonly view: ISerializableView; readonly before: number; readonly after: number }[]
+	>();
 	/** The view the chat part docks beside (see {@link setChatPartAnchor}). */
 	private chatPartAnchor: { readonly viewId: string } | undefined;
 	/** Follows {@link chatPartAnchor} while there is one. */
@@ -390,7 +470,6 @@ export abstract class Layout extends Disposable implements IWorkbenchLayoutServi
 	}
 
 	protected initLayout(accessor: ServicesAccessor): void {
-
 		// Services
 		this.environmentService = accessor.get(IBrowserWorkbenchEnvironmentService);
 		this.configurationService = accessor.get(IConfigurationService);
@@ -435,12 +514,11 @@ export abstract class Layout extends Disposable implements IWorkbenchLayoutServi
 	}
 
 	private registerLayoutListeners(): void {
-
 		// Restore editor if hidden and an editor is to show
 		const showEditorIfHidden = (explicitUserAction?: boolean) => {
 			if (
-				this.isVisible(Parts.EDITOR_PART, mainWindow) ||		// already visible
-				this.mainPartEditorService.visibleEditors.length === 0	// no editor to show
+				this.isVisible(Parts.EDITOR_PART, mainWindow) || // already visible
+				this.mainPartEditorService.visibleEditors.length === 0 // no editor to show
 			) {
 				return;
 			}
@@ -483,91 +561,123 @@ export abstract class Layout extends Disposable implements IWorkbenchLayoutServi
 		// Wait to register these listeners after the editor group service
 		// is ready to avoid conflicts on startup
 		this.editorGroupService.whenRestored.then(() => {
-
 			// Handle visible editors changing for parts visibility
-			this._register(this.mainPartEditorService.onDidVisibleEditorsChange(e => {
-				const handled = maybeMaximizeAuxiliaryBar();
-				if (!handled) {
-					showEditorIfHidden(e.isExplicit);
-				}
-			}));
-			this._register(this.editorGroupService.mainPart.onDidActivateGroup(e => {
-				if (e.reason !== GroupActivationReason.PART_CLOSE) {
-					showEditorIfHidden(); // only show unless a modal/auxiliary part closes
-				}
-			}));
+			this._register(
+				this.mainPartEditorService.onDidVisibleEditorsChange(e => {
+					const handled = maybeMaximizeAuxiliaryBar();
+					if (!handled) {
+						showEditorIfHidden(e.isExplicit);
+					}
+				})
+			);
+			this._register(
+				this.editorGroupService.mainPart.onDidActivateGroup(e => {
+					if (e.reason !== GroupActivationReason.PART_CLOSE) {
+						showEditorIfHidden(); // only show unless a modal/auxiliary part closes
+					}
+				})
+			);
 
 			// Revalidate center layout when active editor changes: diff editor quits centered mode
-			this._register(this.mainPartEditorService.onDidActiveEditorChange(() => this.centerMainEditorLayout(this.stateModel.getRuntimeValue(LayoutStateKeys.MAIN_EDITOR_CENTERED))));
+			this._register(
+				this.mainPartEditorService.onDidActiveEditorChange(() =>
+					this.centerMainEditorLayout(this.stateModel.getRuntimeValue(LayoutStateKeys.MAIN_EDITOR_CENTERED))
+				)
+			);
 		});
 
 		// Configuration changes
-		this._register(this.configurationService.onDidChangeConfiguration(e => {
+		this._register(
+			this.configurationService.onDidChangeConfiguration(e => {
+				// Layout related
+				if (
+					[...TITLE_BAR_SETTINGS, LegacyWorkbenchLayoutSettings.SIDEBAR_POSITION, LegacyWorkbenchLayoutSettings.STATUSBAR_VISIBLE].some(setting =>
+						e.affectsConfiguration(setting)
+					)
+				) {
+					// Show Command Center if command center actions enabled
+					const enabledCommandCenterAction = COMMAND_CENTER_SETTINGS.some(
+						setting => e.affectsConfiguration(setting) && this.configurationService.getValue<boolean>(setting) === true
+					);
 
-			// Layout related
-			if ([
-				...TITLE_BAR_SETTINGS,
-				LegacyWorkbenchLayoutSettings.SIDEBAR_POSITION,
-				LegacyWorkbenchLayoutSettings.STATUSBAR_VISIBLE,
-			].some(setting => e.affectsConfiguration(setting))) {
+					if (enabledCommandCenterAction) {
+						if (this.configurationService.getValue<boolean>(LayoutSettings.COMMAND_CENTER) === false) {
+							this.configurationService.updateValue(LayoutSettings.COMMAND_CENTER, true);
+							return; // onDidChangeConfiguration will be triggered again
+						}
+					}
 
-				// Show Command Center if command center actions enabled
-				const enabledCommandCenterAction = COMMAND_CENTER_SETTINGS.some(setting => e.affectsConfiguration(setting) && this.configurationService.getValue<boolean>(setting) === true);
+					// Show Custom TitleBar if actions enabled in (or moved to) the titlebar
+					const editorActionsMovedToTitlebar =
+						e.affectsConfiguration(LayoutSettings.EDITOR_ACTIONS_LOCATION) &&
+						this.configurationService.getValue<EditorActionsLocation>(LayoutSettings.EDITOR_ACTIONS_LOCATION) === EditorActionsLocation.TITLEBAR;
+					const commandCenterEnabled =
+						e.affectsConfiguration(LayoutSettings.COMMAND_CENTER) && this.configurationService.getValue<boolean>(LayoutSettings.COMMAND_CENTER);
+					const layoutControlsEnabled =
+						e.affectsConfiguration(LayoutSettings.LAYOUT_ACTIONS) && this.configurationService.getValue<boolean>(LayoutSettings.LAYOUT_ACTIONS);
+					const activityBarMovedToTopOrBottom =
+						e.affectsConfiguration(LayoutSettings.ACTIVITY_BAR_LOCATION) &&
+						[ActivityBarPosition.TOP, ActivityBarPosition.BOTTOM].includes(
+							this.configurationService.getValue<ActivityBarPosition>(LayoutSettings.ACTIVITY_BAR_LOCATION)
+						);
 
-				if (enabledCommandCenterAction) {
-					if (this.configurationService.getValue<boolean>(LayoutSettings.COMMAND_CENTER) === false) {
-						this.configurationService.updateValue(LayoutSettings.COMMAND_CENTER, true);
-						return; // onDidChangeConfiguration will be triggered again
+					if (activityBarMovedToTopOrBottom || editorActionsMovedToTitlebar || commandCenterEnabled || layoutControlsEnabled) {
+						if (
+							this.configurationService.getValue<CustomTitleBarVisibility>(TitleBarSetting.CUSTOM_TITLE_BAR_VISIBILITY) ===
+							CustomTitleBarVisibility.NEVER
+						) {
+							this.configurationService.updateValue(TitleBarSetting.CUSTOM_TITLE_BAR_VISIBILITY, CustomTitleBarVisibility.AUTO);
+							return; // onDidChangeConfiguration will be triggered again
+						}
+					}
+
+					this.doUpdateLayoutConfiguration();
+				}
+
+				// Shadows
+				if (e.affectsConfiguration(LayoutSettings.SHADOWS)) {
+					this.updateShadows();
+				}
+
+				// Modern UI Update (floating panels presentation)
+				if (e.affectsConfiguration(LayoutSettings.MODERN_UI) || e.affectsConfiguration(LayoutSettings.MODERN_UI_DENSITY)) {
+					this.updateFloatingPanels();
+				}
+
+				// Auxiliary Sidebar
+				if (e.affectsConfiguration(WorkbenchLayoutSettings.AUXILIARYBAR_FORCE_MAXIMIZED)) {
+					const forceMaximized = this.configurationService.getValue(WorkbenchLayoutSettings.AUXILIARYBAR_FORCE_MAXIMIZED);
+					if (forceMaximized === true && this.mainPartEditorService.visibleEditors.length === 0) {
+						this.setAuxiliaryBarMaximized(true);
+					} else if (forceMaximized === false && this.isAuxiliaryBarMaximized()) {
+						this.setAuxiliaryBarMaximized(false);
 					}
 				}
-
-				// Show Custom TitleBar if actions enabled in (or moved to) the titlebar
-				const editorActionsMovedToTitlebar = e.affectsConfiguration(LayoutSettings.EDITOR_ACTIONS_LOCATION) && this.configurationService.getValue<EditorActionsLocation>(LayoutSettings.EDITOR_ACTIONS_LOCATION) === EditorActionsLocation.TITLEBAR;
-				const commandCenterEnabled = e.affectsConfiguration(LayoutSettings.COMMAND_CENTER) && this.configurationService.getValue<boolean>(LayoutSettings.COMMAND_CENTER);
-				const layoutControlsEnabled = e.affectsConfiguration(LayoutSettings.LAYOUT_ACTIONS) && this.configurationService.getValue<boolean>(LayoutSettings.LAYOUT_ACTIONS);
-				const activityBarMovedToTopOrBottom = e.affectsConfiguration(LayoutSettings.ACTIVITY_BAR_LOCATION) && [ActivityBarPosition.TOP, ActivityBarPosition.BOTTOM].includes(this.configurationService.getValue<ActivityBarPosition>(LayoutSettings.ACTIVITY_BAR_LOCATION));
-
-				if (activityBarMovedToTopOrBottom || editorActionsMovedToTitlebar || commandCenterEnabled || layoutControlsEnabled) {
-					if (this.configurationService.getValue<CustomTitleBarVisibility>(TitleBarSetting.CUSTOM_TITLE_BAR_VISIBILITY) === CustomTitleBarVisibility.NEVER) {
-						this.configurationService.updateValue(TitleBarSetting.CUSTOM_TITLE_BAR_VISIBILITY, CustomTitleBarVisibility.AUTO);
-						return; // onDidChangeConfiguration will be triggered again
-					}
-				}
-
-				this.doUpdateLayoutConfiguration();
-			}
-
-			// Shadows
-			if (e.affectsConfiguration(LayoutSettings.SHADOWS)) {
-				this.updateShadows();
-			}
-
-			// Modern UI Update (floating panels presentation)
-			if (e.affectsConfiguration(LayoutSettings.MODERN_UI) || e.affectsConfiguration(LayoutSettings.MODERN_UI_DENSITY)) {
-				this.updateFloatingPanels();
-			}
-
-			// Auxiliary Sidebar
-			if (e.affectsConfiguration(WorkbenchLayoutSettings.AUXILIARYBAR_FORCE_MAXIMIZED)) {
-				const forceMaximized = this.configurationService.getValue(WorkbenchLayoutSettings.AUXILIARYBAR_FORCE_MAXIMIZED);
-				if (forceMaximized === true && this.mainPartEditorService.visibleEditors.length === 0) {
-					this.setAuxiliaryBarMaximized(true);
-				} else if (forceMaximized === false && this.isAuxiliaryBarMaximized()) {
-					this.setAuxiliaryBarMaximized(false);
-				}
-			}
-		}));
+			})
+		);
 
 		// Fullscreen changes
 		this._register(onDidChangeFullscreen(windowId => this.onFullscreenChanged(windowId)));
 
 		// Group changes
-		this._register(this.editorGroupService.mainPart.onDidAddGroup(() => this.centerMainEditorLayout(this.stateModel.getRuntimeValue(LayoutStateKeys.MAIN_EDITOR_CENTERED))));
-		this._register(this.editorGroupService.mainPart.onDidRemoveGroup(() => this.centerMainEditorLayout(this.stateModel.getRuntimeValue(LayoutStateKeys.MAIN_EDITOR_CENTERED))));
-		this._register(this.editorGroupService.mainPart.onDidChangeGroupMaximized(() => this.centerMainEditorLayout(this.stateModel.getRuntimeValue(LayoutStateKeys.MAIN_EDITOR_CENTERED))));
+		this._register(
+			this.editorGroupService.mainPart.onDidAddGroup(() =>
+				this.centerMainEditorLayout(this.stateModel.getRuntimeValue(LayoutStateKeys.MAIN_EDITOR_CENTERED))
+			)
+		);
+		this._register(
+			this.editorGroupService.mainPart.onDidRemoveGroup(() =>
+				this.centerMainEditorLayout(this.stateModel.getRuntimeValue(LayoutStateKeys.MAIN_EDITOR_CENTERED))
+			)
+		);
+		this._register(
+			this.editorGroupService.mainPart.onDidChangeGroupMaximized(() =>
+				this.centerMainEditorLayout(this.stateModel.getRuntimeValue(LayoutStateKeys.MAIN_EDITOR_CENTERED))
+			)
+		);
 
 		// Prevent workbench from scrolling #55456
-		this._register(addDisposableListener(this.mainContainer, EventType.SCROLL, () => this.mainContainer.scrollTop = 0));
+		this._register(addDisposableListener(this.mainContainer, EventType.SCROLL, () => (this.mainContainer.scrollTop = 0)));
 
 		// Menubar visibility changes
 		const showingCustomMenu = (isWindows || isLinux || isWeb) && !hasNativeTitlebar(this.configurationService);
@@ -584,21 +694,27 @@ export abstract class Layout extends Disposable implements IWorkbenchLayoutServi
 
 		// WCO changes
 		if (isWeb && typeof (navigator as { windowControlsOverlay?: EventTarget }).windowControlsOverlay === 'object') {
-			this._register(addDisposableListener((navigator as unknown as { windowControlsOverlay: EventTarget }).windowControlsOverlay, 'geometrychange', () => this.onDidChangeWCO()));
+			this._register(
+				addDisposableListener((navigator as unknown as { windowControlsOverlay: EventTarget }).windowControlsOverlay, 'geometrychange', () =>
+					this.onDidChangeWCO()
+				)
+			);
 		}
 
 		// Auxiliary windows
-		this._register(this.auxiliaryWindowService.onDidOpenAuxiliaryWindow(({ window, disposables }) => {
-			const windowId = window.window.vscodeWindowId;
-			this.containerStylesLoaded.set(windowId, window.whenStylesHaveLoaded);
-			window.whenStylesHaveLoaded.then(() => this.containerStylesLoaded.delete(windowId));
-			disposables.add(toDisposable(() => this.containerStylesLoaded.delete(windowId)));
+		this._register(
+			this.auxiliaryWindowService.onDidOpenAuxiliaryWindow(({ window, disposables }) => {
+				const windowId = window.window.vscodeWindowId;
+				this.containerStylesLoaded.set(windowId, window.whenStylesHaveLoaded);
+				window.whenStylesHaveLoaded.then(() => this.containerStylesLoaded.delete(windowId));
+				disposables.add(toDisposable(() => this.containerStylesLoaded.delete(windowId)));
 
-			const eventDisposables = disposables.add(new DisposableStore());
-			this._onDidAddContainer.fire({ container: window.container, disposables: eventDisposables });
+				const eventDisposables = disposables.add(new DisposableStore());
+				this._onDidAddContainer.fire({ container: window.container, disposables: eventDisposables });
 
-			disposables.add(window.onDidLayout(dimension => this.handleContainerDidLayout(window.container, dimension)));
-		}));
+				disposables.add(window.onDidLayout(dimension => this.handleContainerDidLayout(window.container, dimension)));
+			})
+		);
 	}
 
 	private onMenubarToggled(visible: boolean): void {
@@ -609,12 +725,18 @@ export abstract class Layout extends Disposable implements IWorkbenchLayoutServi
 
 			// The menu bar toggles the title bar in web because it does not need to be shown for window controls only
 			if (isWeb && menuBarVisibility === 'toggle') {
-				this.workbenchGrid.setViewVisible(this.titleBarPartView, shouldShowCustomTitleBar(this.configurationService, mainWindow, this.state.runtime.menuBar.toggled));
+				this.workbenchGrid.setViewVisible(
+					this.titleBarPartView,
+					shouldShowCustomTitleBar(this.configurationService, mainWindow, this.state.runtime.menuBar.toggled)
+				);
 			}
 
 			// The menu bar toggles the title bar in full screen for toggle and classic settings
 			else if (this.state.runtime.mainWindowFullscreen && (menuBarVisibility === 'toggle' || menuBarVisibility === 'classic')) {
-				this.workbenchGrid.setViewVisible(this.titleBarPartView, shouldShowCustomTitleBar(this.configurationService, mainWindow, this.state.runtime.menuBar.toggled));
+				this.workbenchGrid.setViewVisible(
+					this.titleBarPartView,
+					shouldShowCustomTitleBar(this.configurationService, mainWindow, this.state.runtime.menuBar.toggled)
+				);
 			}
 
 			// Move layout call to any time the menubar
@@ -668,9 +790,11 @@ export abstract class Layout extends Disposable implements IWorkbenchLayoutServi
 		// Changing fullscreen state of the main window has an impact
 		// on custom title bar visibility, so we need to update
 		if (hasCustomTitlebar(this.configurationService)) {
-
 			// Propagate to grid
-			this.workbenchGrid.setViewVisible(this.titleBarPartView, shouldShowCustomTitleBar(this.configurationService, mainWindow, this.state.runtime.menuBar.toggled));
+			this.workbenchGrid.setViewVisible(
+				this.titleBarPartView,
+				shouldShowCustomTitleBar(this.configurationService, mainWindow, this.state.runtime.menuBar.toggled)
+			);
 
 			// Indicate active window border
 			this.updateWindowBorder(true);
@@ -705,7 +829,6 @@ export abstract class Layout extends Disposable implements IWorkbenchLayoutServi
 	}
 
 	private doUpdateLayoutConfiguration(skipLayout?: boolean): void {
-
 		// Custom Titlebar visibility with native titlebar
 		this.updateCustomTitleBarVisibility();
 
@@ -713,7 +836,9 @@ export abstract class Layout extends Disposable implements IWorkbenchLayoutServi
 		this.updateMenubarVisibility(!!skipLayout);
 
 		// Centered Layout
-		this.editorGroupService.whenRestored.then(() => this.centerMainEditorLayout(this.stateModel.getRuntimeValue(LayoutStateKeys.MAIN_EDITOR_CENTERED), skipLayout));
+		this.editorGroupService.whenRestored.then(() =>
+			this.centerMainEditorLayout(this.stateModel.getRuntimeValue(LayoutStateKeys.MAIN_EDITOR_CENTERED), skipLayout)
+		);
 	}
 
 	private isShadowsDisabled(): boolean {
@@ -733,7 +858,9 @@ export abstract class Layout extends Disposable implements IWorkbenchLayoutServi
 	}
 
 	isModernUICompact(): boolean {
-		return this.isFloatingPanelsEnabled() && this.configurationService.getValue<ModernUIDensity>(LayoutSettings.MODERN_UI_DENSITY) === ModernUIDensity.Compact;
+		return (
+			this.isFloatingPanelsEnabled() && this.configurationService.getValue<ModernUIDensity>(LayoutSettings.MODERN_UI_DENSITY) === ModernUIDensity.Compact
+		);
 	}
 
 	getPanelSpacing(): number {
@@ -754,8 +881,8 @@ export abstract class Layout extends Disposable implements IWorkbenchLayoutServi
 		const activityBar = this.getPart(Parts.ACTIVITYBAR_PART);
 		const sideBar = this.getPart(Parts.SIDEBAR_PART);
 		const auxiliaryBar = this.getPart(Parts.AUXILIARYBAR_PART);
-		const newPositionValue = (position === Position.LEFT) ? 'left' : 'right';
-		const oldPositionValue = (position === Position.RIGHT) ? 'left' : 'right';
+		const newPositionValue = position === Position.LEFT ? 'left' : 'right';
+		const oldPositionValue = position === Position.RIGHT ? 'left' : 'right';
 		const panelAlignment = this.getPanelAlignment();
 		const panelPosition = this.getPanelPosition();
 
@@ -790,11 +917,8 @@ export abstract class Layout extends Disposable implements IWorkbenchLayoutServi
 
 		if (
 			isWeb ||
-			isWindows || 											// not working well with zooming (border often not visible)
-			(
-				(isWindows || isLinux) &&
-				useWindowControlsOverlay(this.configurationService)	// Windows/Linux: not working with WCO (border cannot draw over the overlay)
-			) ||
+			isWindows || // not working well with zooming (border often not visible)
+			((isWindows || isLinux) && useWindowControlsOverlay(this.configurationService)) || // Windows/Linux: not working with WCO (border cannot draw over the overlay)
 			hasNativeTitlebar(this.configurationService)
 		) {
 			return;
@@ -812,7 +936,7 @@ export abstract class Layout extends Disposable implements IWorkbenchLayoutServi
 				windowBorder = true;
 
 				// If the inactive color is missing, fallback to the active one
-				const borderColor = isActiveContainer && this.state.runtime.hasFocus ? activeBorder : inactiveBorder ?? activeBorder;
+				const borderColor = isActiveContainer && this.state.runtime.hasFocus ? activeBorder : (inactiveBorder ?? activeBorder);
 				container.style.setProperty('--window-border-color', borderColor?.toString() ?? 'transparent');
 			} else {
 				container.style.removeProperty('--window-border-color');
@@ -863,7 +987,10 @@ export abstract class Layout extends Disposable implements IWorkbenchLayoutServi
 	}
 
 	private initLayoutState(lifecycleService: ILifecycleService, fileService: IFileService): void {
-		this._mainContainerDimension = getClientArea(this.parent, this.contextService.getWorkbenchState() === WorkbenchState.EMPTY ? DEFAULT_EMPTY_WINDOW_DIMENSIONS : DEFAULT_WORKSPACE_WINDOW_DIMENSIONS); // running with fallback to ensure no error is thrown (https://github.com/microsoft/vscode/issues/240242)
+		this._mainContainerDimension = getClientArea(
+			this.parent,
+			this.contextService.getWorkbenchState() === WorkbenchState.EMPTY ? DEFAULT_EMPTY_WINDOW_DIMENSIONS : DEFAULT_WORKSPACE_WINDOW_DIMENSIONS
+		); // running with fallback to ensure no error is thrown (https://github.com/microsoft/vscode/issues/240242)
 
 		this.stateModel = new LayoutStateModel(this.storageService, this.configurationService, this.contextService, this.environmentService);
 		this.stateModel.load({
@@ -884,7 +1011,7 @@ export abstract class Layout extends Disposable implements IWorkbenchLayoutServi
 			},
 			editor: {
 				restoreEditors: this.shouldRestoreEditors(this.contextService, initialEditorsState),
-				editorsToOpen: this.resolveEditorsToOpen(fileService, initialEditorsState),
+				editorsToOpen: this.resolveEditorsToOpen(fileService, initialEditorsState)
 			},
 			views: {
 				defaults: this.getDefaultLayoutViews(this.environmentService, this.storageService),
@@ -900,25 +1027,29 @@ export abstract class Layout extends Disposable implements IWorkbenchLayoutServi
 			maximized: new Set<number>(),
 			mainWindowBorder: false,
 			menuBar: {
-				toggled: false,
+				toggled: false
 			},
 			zenMode: {
-				transitionDisposables: new DisposableMap(),
+				transitionDisposables: new DisposableMap()
 			}
 		};
 
 		this.state = {
 			initialization: initialLayoutState,
-			runtime: layoutRuntimeState,
+			runtime: layoutRuntimeState
 		};
 
 		// Sidebar View Container To Restore
 		if (this.isVisible(Parts.SIDEBAR_PART)) {
-			let viewContainerToRestore = this.storageService.get(SidebarPart.activeViewletSettingsKey, StorageScope.WORKSPACE, this.viewDescriptorService.getDefaultViewContainer(ViewContainerLocation.Sidebar)?.id);
+			let viewContainerToRestore = this.storageService.get(
+				SidebarPart.activeViewletSettingsKey,
+				StorageScope.WORKSPACE,
+				this.viewDescriptorService.getDefaultViewContainer(ViewContainerLocation.Sidebar)?.id
+			);
 			if (
 				!this.environmentService.isBuilt ||
 				lifecycleService.startupKind === StartupKind.ReloadedWindow ||
-				this.environmentService.isExtensionDevelopment && !this.environmentService.extensionTestsLocationURI
+				(this.environmentService.isExtensionDevelopment && !this.environmentService.extensionTestsLocationURI)
 			) {
 				// allow to restore a non-default viewlet in development mode or when window reloads
 			} else if (
@@ -938,7 +1069,11 @@ export abstract class Layout extends Disposable implements IWorkbenchLayoutServi
 
 		// Panel View Container To Restore
 		if (this.isVisible(Parts.PANEL_PART)) {
-			const viewContainerToRestore = this.storageService.get(PanelPart.activePanelSettingsKey, StorageScope.WORKSPACE, this.viewDescriptorService.getDefaultViewContainer(ViewContainerLocation.Panel)?.id);
+			const viewContainerToRestore = this.storageService.get(
+				PanelPart.activePanelSettingsKey,
+				StorageScope.WORKSPACE,
+				this.viewDescriptorService.getDefaultViewContainer(ViewContainerLocation.Panel)?.id
+			);
 
 			if (viewContainerToRestore) {
 				this.state.initialization.views.containerToRestore.panel = viewContainerToRestore;
@@ -949,7 +1084,11 @@ export abstract class Layout extends Disposable implements IWorkbenchLayoutServi
 
 		// Auxiliary View to restore
 		if (this.isVisible(Parts.AUXILIARYBAR_PART)) {
-			const viewContainerToRestore = this.storageService.get(AuxiliaryBarPart.activeViewSettingsKey, StorageScope.WORKSPACE, this.viewDescriptorService.getDefaultViewContainer(ViewContainerLocation.AuxiliaryBar)?.id);
+			const viewContainerToRestore = this.storageService.get(
+				AuxiliaryBarPart.activeViewSettingsKey,
+				StorageScope.WORKSPACE,
+				this.viewDescriptorService.getDefaultViewContainer(ViewContainerLocation.AuxiliaryBar)?.id
+			);
 			if (viewContainerToRestore) {
 				this.state.initialization.views.containerToRestore.auxiliaryBar = viewContainerToRestore;
 			} else {
@@ -980,7 +1119,6 @@ export abstract class Layout extends Disposable implements IWorkbenchLayoutServi
 	}
 
 	private shouldRestoreEditors(contextService: IWorkspaceContextService, initialEditorsState: IInitialEditorsState | undefined): boolean {
-
 		// Restore editors based on a set of rules:
 		// - never when running on temporary workspace
 		// - never when `workbench.editor.restoreEditors` is disabled
@@ -1005,31 +1143,40 @@ export abstract class Layout extends Disposable implements IWorkbenchLayoutServi
 
 	private async resolveEditorsToOpen(fileService: IFileService, initialEditorsState: IInitialEditorsState | undefined): Promise<IEditorToOpen[]> {
 		if (initialEditorsState) {
-
 			// Merge editor (single)
 			const filesToMerge = coalesce(await pathsToEditors(initialEditorsState.filesToMerge, fileService, this.logService));
-			if (filesToMerge.length === 4 && isResourceEditorInput(filesToMerge[0]) && isResourceEditorInput(filesToMerge[1]) && isResourceEditorInput(filesToMerge[2]) && isResourceEditorInput(filesToMerge[3])) {
-				return [{
-					editor: {
-						input1: { resource: filesToMerge[0].resource },
-						input2: { resource: filesToMerge[1].resource },
-						base: { resource: filesToMerge[2].resource },
-						result: { resource: filesToMerge[3].resource },
-						options: { pinned: true }
+			if (
+				filesToMerge.length === 4 &&
+				isResourceEditorInput(filesToMerge[0]) &&
+				isResourceEditorInput(filesToMerge[1]) &&
+				isResourceEditorInput(filesToMerge[2]) &&
+				isResourceEditorInput(filesToMerge[3])
+			) {
+				return [
+					{
+						editor: {
+							input1: { resource: filesToMerge[0].resource },
+							input2: { resource: filesToMerge[1].resource },
+							base: { resource: filesToMerge[2].resource },
+							result: { resource: filesToMerge[3].resource },
+							options: { pinned: true }
+						}
 					}
-				}];
+				];
 			}
 
 			// Diff editor (single)
 			const filesToDiff = coalesce(await pathsToEditors(initialEditorsState.filesToDiff, fileService, this.logService));
 			if (filesToDiff.length === 2) {
-				return [{
-					editor: {
-						original: { resource: filesToDiff[0].resource },
-						modified: { resource: filesToDiff[1].resource },
-						options: { pinned: true }
+				return [
+					{
+						editor: {
+							original: { resource: filesToDiff[0].resource },
+							modified: { resource: filesToDiff[1].resource },
+							options: { pinned: true }
+						}
 					}
-				}];
+				];
 			}
 
 			// Normal editor (multiple)
@@ -1049,24 +1196,30 @@ export abstract class Layout extends Disposable implements IWorkbenchLayoutServi
 		}
 
 		// Empty workbench configured to open untitled file if empty
-		else if (this.contextService.getWorkbenchState() === WorkbenchState.EMPTY && this.configurationService.getValue('workbench.startupEditor') === 'newUntitledFile') {
+		else if (
+			this.contextService.getWorkbenchState() === WorkbenchState.EMPTY &&
+			this.configurationService.getValue('workbench.startupEditor') === 'newUntitledFile'
+		) {
 			if (this.editorGroupService.hasRestorableState) {
 				return []; // do not open any empty untitled file if we restored groups/editors from previous session
 			}
 
-			return [{
-				editor: { resource: undefined } // open empty untitled file
-			}];
+			return [
+				{
+					editor: { resource: undefined } // open empty untitled file
+				}
+			];
 		}
 
 		return [];
 	}
 
 	private _openedDefaultEditors: boolean = false;
-	get openedDefaultEditors() { return this._openedDefaultEditors; }
+	get openedDefaultEditors() {
+		return this._openedDefaultEditors;
+	}
 
 	private getInitialEditorsState(): IInitialEditorsState | undefined {
-
 		// Check for editors / editor layout from `defaultLayout` options first
 		const defaultLayout = this.environmentService.options?.defaultLayout;
 		if ((defaultLayout?.editors?.length || defaultLayout?.layout?.editors) && (defaultLayout.force || this.storageService.isNew(StorageScope.WORKSPACE))) {
@@ -1106,7 +1259,6 @@ export abstract class Layout extends Disposable implements IWorkbenchLayoutServi
 	}
 
 	protected restoreParts(): void {
-
 		// distinguish long running restore operations that
 		// are required for the layout to be ready from those
 		// that are needed to signal restoring is done
@@ -1114,75 +1266,78 @@ export abstract class Layout extends Disposable implements IWorkbenchLayoutServi
 		const layoutRestoredPromises: Promise<unknown>[] = [];
 
 		// Restore editors
-		layoutReadyPromises.push((async () => {
-			mark('code/willRestoreEditors');
+		layoutReadyPromises.push(
+			(async () => {
+				mark('code/willRestoreEditors');
 
-			// first ensure the editor part is ready
-			await this.editorGroupService.whenReady;
-			mark('code/restoreEditors/editorGroupsReady');
+				// first ensure the editor part is ready
+				await this.editorGroupService.whenReady;
+				mark('code/restoreEditors/editorGroupsReady');
 
-			// apply editor layout if any
-			if (this.state.initialization.layout?.editors) {
-				this.editorGroupService.mainPart.applyLayout(this.state.initialization.layout.editors);
-			}
-
-			// then see for editors to open as instructed
-			// it is important that we trigger this from
-			// the overall restore flow to reduce possible
-			// flicker on startup: we want any editor to
-			// open to get a chance to open first before
-			// signaling that layout is restored, but we do
-			// not need to await the editors from having
-			// fully loaded.
-
-			const editors = await this.state.initialization.editor.editorsToOpen;
-			mark('code/restoreEditors/editorsToOpenResolved');
-
-			let openEditorsPromise: Promise<unknown> | undefined = undefined;
-			if (editors.length) {
-
-				// we have to map editors to their groups as instructed
-				// by the input. this is important to ensure that we open
-				// the editors in the groups they belong to.
-
-				const editorGroupsInVisualOrder = this.editorGroupService.mainPart.getGroups(GroupsOrder.GRID_APPEARANCE);
-				const mapEditorsToGroup = new Map<GroupIdentifier, Set<IUntypedEditorInput>>();
-
-				for (const editor of editors) {
-					const group = editorGroupsInVisualOrder[(editor.viewColumn ?? 1) - 1]; // viewColumn is index+1 based
-
-					let editorsByGroup = mapEditorsToGroup.get(group.id);
-					if (!editorsByGroup) {
-						editorsByGroup = new Set<IUntypedEditorInput>();
-						mapEditorsToGroup.set(group.id, editorsByGroup);
-					}
-
-					editorsByGroup.add(editor.editor);
+				// apply editor layout if any
+				if (this.state.initialization.layout?.editors) {
+					this.editorGroupService.mainPart.applyLayout(this.state.initialization.layout.editors);
 				}
 
-				openEditorsPromise = Promise.all(Array.from(mapEditorsToGroup).map(async ([groupId, editors]) => {
-					try {
-						await this.editorService.openEditors(Array.from(editors), groupId, { validateTrust: true });
-					} catch (error) {
-						this.logService.error(error);
-					}
-				}));
-			}
+				// then see for editors to open as instructed
+				// it is important that we trigger this from
+				// the overall restore flow to reduce possible
+				// flicker on startup: we want any editor to
+				// open to get a chance to open first before
+				// signaling that layout is restored, but we do
+				// not need to await the editors from having
+				// fully loaded.
 
-			// do not block the overall layout ready flow from potentially
-			// slow editors to resolve on startup
-			layoutRestoredPromises.push(
-				Promise.all([
-					openEditorsPromise?.finally(() => mark('code/restoreEditors/editorsOpened')),
-					this.editorGroupService.whenRestored.finally(() => mark('code/restoreEditors/editorGroupsRestored'))
-				]).finally(() => {
-					// the `code/didRestoreEditors` perf mark is specifically
-					// for when visible editors have resolved, so we only mark
-					// if when editor group service has restored.
-					mark('code/didRestoreEditors');
-				})
-			);
-		})());
+				const editors = await this.state.initialization.editor.editorsToOpen;
+				mark('code/restoreEditors/editorsToOpenResolved');
+
+				let openEditorsPromise: Promise<unknown> | undefined = undefined;
+				if (editors.length) {
+					// we have to map editors to their groups as instructed
+					// by the input. this is important to ensure that we open
+					// the editors in the groups they belong to.
+
+					const editorGroupsInVisualOrder = this.editorGroupService.mainPart.getGroups(GroupsOrder.GRID_APPEARANCE);
+					const mapEditorsToGroup = new Map<GroupIdentifier, Set<IUntypedEditorInput>>();
+
+					for (const editor of editors) {
+						const group = editorGroupsInVisualOrder[(editor.viewColumn ?? 1) - 1]; // viewColumn is index+1 based
+
+						let editorsByGroup = mapEditorsToGroup.get(group.id);
+						if (!editorsByGroup) {
+							editorsByGroup = new Set<IUntypedEditorInput>();
+							mapEditorsToGroup.set(group.id, editorsByGroup);
+						}
+
+						editorsByGroup.add(editor.editor);
+					}
+
+					openEditorsPromise = Promise.all(
+						Array.from(mapEditorsToGroup).map(async ([groupId, editors]) => {
+							try {
+								await this.editorService.openEditors(Array.from(editors), groupId, { validateTrust: true });
+							} catch (error) {
+								this.logService.error(error);
+							}
+						})
+					);
+				}
+
+				// do not block the overall layout ready flow from potentially
+				// slow editors to resolve on startup
+				layoutRestoredPromises.push(
+					Promise.all([
+						openEditorsPromise?.finally(() => mark('code/restoreEditors/editorsOpened')),
+						this.editorGroupService.whenRestored.finally(() => mark('code/restoreEditors/editorGroupsRestored'))
+					]).finally(() => {
+						// the `code/didRestoreEditors` perf mark is specifically
+						// for when visible editors have resolved, so we only mark
+						// if when editor group service has restored.
+						mark('code/didRestoreEditors');
+					})
+				);
+			})()
+		);
 
 		// Restore default views (only when `IDefaultLayout` is provided)
 		const restoreDefaultViewsPromise = (async () => {
@@ -1255,55 +1410,58 @@ export abstract class Layout extends Disposable implements IWorkbenchLayoutServi
 		layoutReadyPromises.push(restoreDefaultViewsPromise);
 
 		// Restore Sidebar
-		layoutReadyPromises.push((async () => {
+		layoutReadyPromises.push(
+			(async () => {
+				// Restoring views could mean that sidebar already
+				// restored, as such we need to test again
+				await restoreDefaultViewsPromise;
+				if (!this.state.initialization.views.containerToRestore.sideBar) {
+					return;
+				}
 
-			// Restoring views could mean that sidebar already
-			// restored, as such we need to test again
-			await restoreDefaultViewsPromise;
-			if (!this.state.initialization.views.containerToRestore.sideBar) {
-				return;
-			}
+				mark('code/willRestoreViewlet');
 
-			mark('code/willRestoreViewlet');
+				await this.restoreViewContainer(ViewContainerLocation.Sidebar, this.state.initialization.views.containerToRestore.sideBar);
 
-			await this.restoreViewContainer(ViewContainerLocation.Sidebar, this.state.initialization.views.containerToRestore.sideBar);
-
-			mark('code/didRestoreViewlet');
-		})());
+				mark('code/didRestoreViewlet');
+			})()
+		);
 
 		// Restore Panel
-		layoutReadyPromises.push((async () => {
+		layoutReadyPromises.push(
+			(async () => {
+				// Restoring views could mean that panel already
+				// restored, as such we need to test again
+				await restoreDefaultViewsPromise;
+				if (!this.state.initialization.views.containerToRestore.panel) {
+					return;
+				}
 
-			// Restoring views could mean that panel already
-			// restored, as such we need to test again
-			await restoreDefaultViewsPromise;
-			if (!this.state.initialization.views.containerToRestore.panel) {
-				return;
-			}
+				mark('code/willRestorePanel');
 
-			mark('code/willRestorePanel');
+				await this.restoreViewContainer(ViewContainerLocation.Panel, this.state.initialization.views.containerToRestore.panel);
 
-			await this.restoreViewContainer(ViewContainerLocation.Panel, this.state.initialization.views.containerToRestore.panel);
-
-			mark('code/didRestorePanel');
-		})());
+				mark('code/didRestorePanel');
+			})()
+		);
 
 		// Restore Auxiliary Bar
-		layoutReadyPromises.push((async () => {
+		layoutReadyPromises.push(
+			(async () => {
+				// Restoring views could mean that auxbar already
+				// restored, as such we need to test again
+				await restoreDefaultViewsPromise;
+				if (!this.state.initialization.views.containerToRestore.auxiliaryBar) {
+					return;
+				}
 
-			// Restoring views could mean that auxbar already
-			// restored, as such we need to test again
-			await restoreDefaultViewsPromise;
-			if (!this.state.initialization.views.containerToRestore.auxiliaryBar) {
-				return;
-			}
+				mark('code/willRestoreAuxiliaryBar');
 
-			mark('code/willRestoreAuxiliaryBar');
+				await this.restoreViewContainer(ViewContainerLocation.AuxiliaryBar, this.state.initialization.views.containerToRestore.auxiliaryBar);
 
-			await this.restoreViewContainer(ViewContainerLocation.AuxiliaryBar, this.state.initialization.views.containerToRestore.auxiliaryBar);
-
-			mark('code/didRestoreAuxiliaryBar');
-		})());
+				mark('code/didRestoreAuxiliaryBar');
+			})()
+		);
 
 		// Restore Zen Mode
 		const zenModeWasActive = this.isZenModeActive();
@@ -1322,7 +1480,6 @@ export abstract class Layout extends Disposable implements IWorkbenchLayoutServi
 		// Await for promises that we recorded to update
 		// our ready and restored states properly.
 		Promises.settled(layoutReadyPromises).finally(() => {
-
 			// Focus the active maximized part in case we have
 			// not yet focused a specific element and panel
 			// or auxiliary bar are maximized.
@@ -1334,10 +1491,10 @@ export abstract class Layout extends Disposable implements IWorkbenchLayoutServi
 
 			Promises.settled(layoutRestoredPromises).finally(() => {
 				if (
-					this.editorService.editors.length === 0 && 			// no editors opened or restored
-					this.isVisible(Parts.AUXILIARYBAR_PART) && 			// auxiliary bar is visible
-					!this.hasFocus(Parts.AUXILIARYBAR_PART) && 			// auxiliary bar does not have focus yet
-					!this.environmentService.enableSmokeTestDriver 		// not in smoke test mode (where focus is sensitive)
+					this.editorService.editors.length === 0 && // no editors opened or restored
+					this.isVisible(Parts.AUXILIARYBAR_PART) && // auxiliary bar is visible
+					!this.hasFocus(Parts.AUXILIARYBAR_PART) && // auxiliary bar does not have focus yet
+					!this.environmentService.enableSmokeTestDriver // not in smoke test mode (where focus is sensitive)
 				) {
 					this.focusPart(Parts.AUXILIARYBAR_PART);
 				}
@@ -1509,9 +1666,9 @@ export abstract class Layout extends Disposable implements IWorkbenchLayoutServi
 
 		switch (part) {
 			case Parts.TITLEBAR_PART:
-				return this.initialized ?
-					this.workbenchGrid.isViewVisible(this.titleBarPartView) :
-					shouldShowCustomTitleBar(this.configurationService, mainWindow, this.state.runtime.menuBar.toggled);
+				return this.initialized
+					? this.workbenchGrid.isViewVisible(this.titleBarPartView)
+					: shouldShowCustomTitleBar(this.configurationService, mainWindow, this.state.runtime.menuBar.toggled);
 			case Parts.SIDEBAR_PART:
 				return !this.stateModel.getRuntimeValue(LayoutStateKeys.SIDEBAR_HIDDEN);
 			case Parts.PANEL_PART:
@@ -1604,7 +1761,6 @@ export abstract class Layout extends Disposable implements IWorkbenchLayoutServi
 
 		const setLineNumbers = (lineNumbers?: LineNumbersType) => {
 			for (const editor of this.mainPartEditorService.visibleTextEditorControls) {
-
 				// To properly reset line numbers we need to read the configuration for each editor respecting it's uri.
 				if (!lineNumbers && isCodeEditor(editor) && editor.hasModel()) {
 					const model = editor.getModel();
@@ -1626,7 +1782,6 @@ export abstract class Layout extends Disposable implements IWorkbenchLayoutServi
 
 		// Zen Mode Active
 		if (this.isZenModeActive()) {
-
 			toggleMainWindowFullScreen = !this.state.runtime.mainWindowFullscreen && config.fullScreen && !isIOS;
 
 			if (!restoring) {
@@ -1653,11 +1808,17 @@ export abstract class Layout extends Disposable implements IWorkbenchLayoutServi
 
 			if (config.hideLineNumbers) {
 				setLineNumbers('off');
-				this.state.runtime.zenMode.transitionDisposables.set(ZenModeSettings.HIDE_LINENUMBERS, this.mainPartEditorService.onDidVisibleEditorsChange(() => setLineNumbers('off')));
+				this.state.runtime.zenMode.transitionDisposables.set(
+					ZenModeSettings.HIDE_LINENUMBERS,
+					this.mainPartEditorService.onDidVisibleEditorsChange(() => setLineNumbers('off'))
+				);
 			}
 
 			if (config.showTabs !== this.editorGroupService.partOptions.showTabs) {
-				this.state.runtime.zenMode.transitionDisposables.set(ZenModeSettings.SHOW_TABS, this.editorGroupService.mainPart.enforcePartOptions({ showTabs: config.showTabs }));
+				this.state.runtime.zenMode.transitionDisposables.set(
+					ZenModeSettings.SHOW_TABS,
+					this.editorGroupService.mainPart.enforcePartOptions({ showTabs: config.showTabs })
+				);
 			}
 
 			if (config.silentNotifications && zenModeExitInfo.handleNotificationsDoNotDisturbMode) {
@@ -1669,48 +1830,60 @@ export abstract class Layout extends Disposable implements IWorkbenchLayoutServi
 			}
 
 			// Zen Mode Configuration Changes
-			this.state.runtime.zenMode.transitionDisposables.set('configurationChange', this.configurationService.onDidChangeConfiguration(e => {
-
-				// Activity Bar
-				if (e.affectsConfiguration(ZenModeSettings.HIDE_ACTIVITYBAR) || e.affectsConfiguration(LayoutSettings.ACTIVITY_BAR_LOCATION)) {
-					const zenModeHideActivityBar = this.configurationService.getValue<boolean>(ZenModeSettings.HIDE_ACTIVITYBAR);
-					const activityBarLocation = this.configurationService.getValue<ActivityBarPosition>(LayoutSettings.ACTIVITY_BAR_LOCATION);
-					this.setActivityBarHidden(zenModeHideActivityBar ? true : (activityBarLocation === ActivityBarPosition.TOP || activityBarLocation === ActivityBarPosition.BOTTOM));
-				}
-
-				// Status Bar
-				if (e.affectsConfiguration(ZenModeSettings.HIDE_STATUSBAR)) {
-					const zenModeHideStatusBar = this.configurationService.getValue<boolean>(ZenModeSettings.HIDE_STATUSBAR);
-					this.setStatusBarHidden(zenModeHideStatusBar);
-				}
-
-				// Center Layout
-				if (e.affectsConfiguration(ZenModeSettings.CENTER_LAYOUT)) {
-					const zenModeCenterLayout = this.configurationService.getValue<boolean>(ZenModeSettings.CENTER_LAYOUT);
-					this.centerMainEditorLayout(zenModeCenterLayout, true);
-				}
-
-				// Show Tabs
-				if (e.affectsConfiguration(ZenModeSettings.SHOW_TABS)) {
-					const zenModeShowTabs = this.configurationService.getValue<EditorTabsMode | undefined>(ZenModeSettings.SHOW_TABS) ?? 'multiple';
-					this.state.runtime.zenMode.transitionDisposables.set(ZenModeSettings.SHOW_TABS, this.editorGroupService.mainPart.enforcePartOptions({ showTabs: zenModeShowTabs }));
-				}
-
-				// Notifications
-				if (e.affectsConfiguration(ZenModeSettings.SILENT_NOTIFICATIONS)) {
-					const zenModeSilentNotifications = !!this.configurationService.getValue(ZenModeSettings.SILENT_NOTIFICATIONS);
-					if (zenModeExitInfo.handleNotificationsDoNotDisturbMode) {
-						this.notificationService.setFilter(zenModeSilentNotifications ? NotificationsFilter.ERROR : NotificationsFilter.OFF);
+			this.state.runtime.zenMode.transitionDisposables.set(
+				'configurationChange',
+				this.configurationService.onDidChangeConfiguration(e => {
+					// Activity Bar
+					if (e.affectsConfiguration(ZenModeSettings.HIDE_ACTIVITYBAR) || e.affectsConfiguration(LayoutSettings.ACTIVITY_BAR_LOCATION)) {
+						const zenModeHideActivityBar = this.configurationService.getValue<boolean>(ZenModeSettings.HIDE_ACTIVITYBAR);
+						const activityBarLocation = this.configurationService.getValue<ActivityBarPosition>(LayoutSettings.ACTIVITY_BAR_LOCATION);
+						this.setActivityBarHidden(
+							zenModeHideActivityBar
+								? true
+								: activityBarLocation === ActivityBarPosition.TOP || activityBarLocation === ActivityBarPosition.BOTTOM
+						);
 					}
-				}
 
-				// Center Layout
-				if (e.affectsConfiguration(ZenModeSettings.HIDE_LINENUMBERS)) {
-					const lineNumbersType = this.configurationService.getValue<boolean>(ZenModeSettings.HIDE_LINENUMBERS) ? 'off' : undefined;
-					setLineNumbers(lineNumbersType);
-					this.state.runtime.zenMode.transitionDisposables.set(ZenModeSettings.HIDE_LINENUMBERS, this.mainPartEditorService.onDidVisibleEditorsChange(() => setLineNumbers(lineNumbersType)));
-				}
-			}));
+					// Status Bar
+					if (e.affectsConfiguration(ZenModeSettings.HIDE_STATUSBAR)) {
+						const zenModeHideStatusBar = this.configurationService.getValue<boolean>(ZenModeSettings.HIDE_STATUSBAR);
+						this.setStatusBarHidden(zenModeHideStatusBar);
+					}
+
+					// Center Layout
+					if (e.affectsConfiguration(ZenModeSettings.CENTER_LAYOUT)) {
+						const zenModeCenterLayout = this.configurationService.getValue<boolean>(ZenModeSettings.CENTER_LAYOUT);
+						this.centerMainEditorLayout(zenModeCenterLayout, true);
+					}
+
+					// Show Tabs
+					if (e.affectsConfiguration(ZenModeSettings.SHOW_TABS)) {
+						const zenModeShowTabs = this.configurationService.getValue<EditorTabsMode | undefined>(ZenModeSettings.SHOW_TABS) ?? 'multiple';
+						this.state.runtime.zenMode.transitionDisposables.set(
+							ZenModeSettings.SHOW_TABS,
+							this.editorGroupService.mainPart.enforcePartOptions({ showTabs: zenModeShowTabs })
+						);
+					}
+
+					// Notifications
+					if (e.affectsConfiguration(ZenModeSettings.SILENT_NOTIFICATIONS)) {
+						const zenModeSilentNotifications = !!this.configurationService.getValue(ZenModeSettings.SILENT_NOTIFICATIONS);
+						if (zenModeExitInfo.handleNotificationsDoNotDisturbMode) {
+							this.notificationService.setFilter(zenModeSilentNotifications ? NotificationsFilter.ERROR : NotificationsFilter.OFF);
+						}
+					}
+
+					// Center Layout
+					if (e.affectsConfiguration(ZenModeSettings.HIDE_LINENUMBERS)) {
+						const lineNumbersType = this.configurationService.getValue<boolean>(ZenModeSettings.HIDE_LINENUMBERS) ? 'off' : undefined;
+						setLineNumbers(lineNumbersType);
+						this.state.runtime.zenMode.transitionDisposables.set(
+							ZenModeSettings.HIDE_LINENUMBERS,
+							this.mainPartEditorService.onDidVisibleEditorsChange(() => setLineNumbers(lineNumbersType))
+						);
+					}
+				})
+			);
 		}
 
 		// Zen Mode Inactive
@@ -1819,51 +1992,63 @@ export abstract class Layout extends Disposable implements IWorkbenchLayoutServi
 		this.listenToGridPartVisibility();
 
 		if (chatPart) {
-			this._register(chatPart.onDidVisibilityChange(visible => {
-				this._onDidChangePartVisibility.fire({ partId: chatPart.getId(), visible });
-				this.handleContainerDidLayout(this.mainContainer, this._mainContainerDimension);
-			}));
+			this._register(
+				chatPart.onDidVisibilityChange(visible => {
+					this._onDidChangePartVisibility.fire({ partId: chatPart.getId(), visible });
+					this.handleContainerDidLayout(this.mainContainer, this._mainContainerDimension);
+				})
+			);
 			this._register(this.storageService.onWillSaveState(() => this.saveChatPartLayout()));
 		}
 
 		// The floating cards abut the top window edge only while neither of the two grid rows
 		// above the middle section is showing, so track both rather than the title bar alone.
-		this._register(this.onDidChangePartVisibility(({ partId }) => {
-			if (partId === Parts.TITLEBAR_PART || partId === Parts.BANNER_PART) {
-				this.updateTopWindowEdgeClass();
-			}
-		}));
+		this._register(
+			this.onDidChangePartVisibility(({ partId }) => {
+				if (partId === Parts.TITLEBAR_PART || partId === Parts.BANNER_PART) {
+					this.updateTopWindowEdgeClass();
+				}
+			})
+		);
 
-		this._register(this.storageService.onWillSaveState(() => {
+		this._register(
+			this.storageService.onWillSaveState(() => {
+				// Side Bar Size
+				const sideBarSize = this.stateModel.getRuntimeValue(LayoutStateKeys.SIDEBAR_HIDDEN)
+					? this.workbenchGrid.getViewCachedVisibleSize(this.sideBarPartView)
+					: this.workbenchGrid.getViewSize(this.sideBarPartView).width;
+				this.stateModel.setInitializationValue(LayoutStateKeys.SIDEBAR_SIZE, sideBarSize as number);
 
-			// Side Bar Size
-			const sideBarSize = this.stateModel.getRuntimeValue(LayoutStateKeys.SIDEBAR_HIDDEN)
-				? this.workbenchGrid.getViewCachedVisibleSize(this.sideBarPartView)
-				: this.workbenchGrid.getViewSize(this.sideBarPartView).width;
-			this.stateModel.setInitializationValue(LayoutStateKeys.SIDEBAR_SIZE, sideBarSize as number);
+				// Panel Size
+				const panelSize = this.stateModel.getRuntimeValue(LayoutStateKeys.PANEL_HIDDEN)
+					? this.workbenchGrid.getViewCachedVisibleSize(this.panelPartView)
+					: isHorizontal(this.stateModel.getRuntimeValue(LayoutStateKeys.PANEL_POSITION))
+						? this.workbenchGrid.getViewSize(this.panelPartView).height
+						: this.workbenchGrid.getViewSize(this.panelPartView).width;
+				this.stateModel.setInitializationValue(LayoutStateKeys.PANEL_SIZE, panelSize as number);
 
-			// Panel Size
-			const panelSize = this.stateModel.getRuntimeValue(LayoutStateKeys.PANEL_HIDDEN)
-				? this.workbenchGrid.getViewCachedVisibleSize(this.panelPartView)
-				: isHorizontal(this.stateModel.getRuntimeValue(LayoutStateKeys.PANEL_POSITION))
-					? this.workbenchGrid.getViewSize(this.panelPartView).height
-					: this.workbenchGrid.getViewSize(this.panelPartView).width;
-			this.stateModel.setInitializationValue(LayoutStateKeys.PANEL_SIZE, panelSize as number);
+				// Auxiliary Bar Size
+				const auxiliaryBarSize = this.stateModel.getRuntimeValue(LayoutStateKeys.AUXILIARYBAR_HIDDEN)
+					? this.workbenchGrid.getViewCachedVisibleSize(this.auxiliaryBarPartView)
+					: this.workbenchGrid.getViewSize(this.auxiliaryBarPartView).width;
+				this.stateModel.setInitializationValue(LayoutStateKeys.AUXILIARYBAR_SIZE, auxiliaryBarSize as number);
 
-			// Auxiliary Bar Size
-			const auxiliaryBarSize = this.stateModel.getRuntimeValue(LayoutStateKeys.AUXILIARYBAR_HIDDEN)
-				? this.workbenchGrid.getViewCachedVisibleSize(this.auxiliaryBarPartView)
-				: this.workbenchGrid.getViewSize(this.auxiliaryBarPartView).width;
-			this.stateModel.setInitializationValue(LayoutStateKeys.AUXILIARYBAR_SIZE, auxiliaryBarSize as number);
+				this.stateModel.save(true, true);
+			})
+		);
 
-			this.stateModel.save(true, true);
-		}));
-
-		this._register(Event.any(this.paneCompositeService.onDidPaneCompositeOpen, this.paneCompositeService.onDidPaneCompositeClose)(() => {
-
-			// Auxiliary Bar State
-			this.stateModel.setInitializationValue(LayoutStateKeys.AUXILIARYBAR_EMPTY, this.paneCompositeService.getPaneCompositeIds(ViewContainerLocation.AuxiliaryBar).length === 0);
-		}));
+		this._register(
+			Event.any(
+				this.paneCompositeService.onDidPaneCompositeOpen,
+				this.paneCompositeService.onDidPaneCompositeClose
+			)(() => {
+				// Auxiliary Bar State
+				this.stateModel.setInitializationValue(
+					LayoutStateKeys.AUXILIARYBAR_EMPTY,
+					this.paneCompositeService.getPaneCompositeIds(ViewContainerLocation.AuxiliaryBar).length === 0
+				);
+			})
+		);
 	}
 
 	/**
@@ -1909,7 +2094,9 @@ export abstract class Layout extends Disposable implements IWorkbenchLayoutServi
 	 * secondary side bar is maximized, the other parts are described as they show when it is restored.
 	 */
 	getPartsLayoutState(): IPartsLayoutState {
-		const restored = this.isAuxiliaryBarMaximized() ? this.stateModel.getRuntimeValue(LayoutStateKeys.AUXILIARYBAR_LAST_NON_MAXIMIZED_VISIBILITY) : undefined;
+		const restored = this.isAuxiliaryBarMaximized()
+			? this.stateModel.getRuntimeValue(LayoutStateKeys.AUXILIARYBAR_LAST_NON_MAXIMIZED_VISIBILITY)
+			: undefined;
 		const panelPosition = this.getPanelPosition();
 		// An editor area hidden for the chat part does not make the panel maximized (see `isPanelMaximized`)
 		const panelMaximized = restored ? restored.panelVisible && !restored.editorVisible && !this.isEditorHiddenByChat() : this.isPanelMaximized();
@@ -1923,7 +2110,9 @@ export abstract class Layout extends Disposable implements IWorkbenchLayoutServi
 			panel: {
 				visible: restored ? restored.panelVisible : this.isVisible(Parts.PANEL_PART),
 				size: panelMaximized
-					? this.stateModel.getRuntimeValue(isHorizontal(panelPosition) ? LayoutStateKeys.PANEL_LAST_NON_MAXIMIZED_HEIGHT : LayoutStateKeys.PANEL_LAST_NON_MAXIMIZED_WIDTH)
+					? this.stateModel.getRuntimeValue(
+							isHorizontal(panelPosition) ? LayoutStateKeys.PANEL_LAST_NON_MAXIMIZED_HEIGHT : LayoutStateKeys.PANEL_LAST_NON_MAXIMIZED_WIDTH
+						)
 					: this.getPartSize(this.panelPartView, Parts.PANEL_PART, isHorizontal(panelPosition), LayoutStateKeys.PANEL_SIZE),
 				position: panelPosition,
 				maximized: panelMaximized,
@@ -1945,7 +2134,8 @@ export abstract class Layout extends Disposable implements IWorkbenchLayoutServi
 	 * no `viewContainerId`, so that a state stays the same when it is stored as JSON and read again.
 	 */
 	private getViewContainerState(location: ViewContainerLocation): { readonly viewContainerId?: string } {
-		const viewContainerId = this.paneCompositeService.getActivePaneComposite(location)?.getId() ?? this.paneCompositeService.getLastActivePaneCompositeId(location);
+		const viewContainerId =
+			this.paneCompositeService.getActivePaneComposite(location)?.getId() ?? this.paneCompositeService.getLastActivePaneCompositeId(location);
 		return viewContainerId ? { viewContainerId } : {};
 	}
 
@@ -2006,12 +2196,20 @@ export abstract class Layout extends Disposable implements IWorkbenchLayoutServi
 
 		this.stateModel.setRuntimeValue(LayoutStateKeys.PANEL_POSITION, state.panel.position);
 		this.stateModel.setRuntimeValue(LayoutStateKeys.PANEL_WAS_LAST_MAXIMIZED, state.panel.maximized);
-		this.stateModel.setRuntimeValue(isHorizontal(state.panel.position) ? LayoutStateKeys.PANEL_LAST_NON_MAXIMIZED_HEIGHT : LayoutStateKeys.PANEL_LAST_NON_MAXIMIZED_WIDTH, state.panel.size);
+		this.stateModel.setRuntimeValue(
+			isHorizontal(state.panel.position) ? LayoutStateKeys.PANEL_LAST_NON_MAXIMIZED_HEIGHT : LayoutStateKeys.PANEL_LAST_NON_MAXIMIZED_WIDTH,
+			state.panel.size
+		);
 		this.stateModel.setRuntimeValue(LayoutStateKeys.AUXILIARYBAR_WAS_LAST_MAXIMIZED, auxiliaryBarMaximized);
 		if (auxiliaryBarMaximized) {
 			// A maximized secondary side bar hides the other parts, and shows them again when it is restored. An editor area
 			// hidden for the chat part stays hidden, as when the secondary side bar is maximized (see `setAuxiliaryBarMaximized`)
-			this.stateModel.setRuntimeValue(LayoutStateKeys.AUXILIARYBAR_LAST_NON_MAXIMIZED_VISIBILITY, { sideBarVisible: state.sideBar.visible, editorVisible: !panelMaximized && !editorHiddenByChat, panelVisible: state.panel.visible, auxiliaryBarVisible: true });
+			this.stateModel.setRuntimeValue(LayoutStateKeys.AUXILIARYBAR_LAST_NON_MAXIMIZED_VISIBILITY, {
+				sideBarVisible: state.sideBar.visible,
+				editorVisible: !panelMaximized && !editorHiddenByChat,
+				panelVisible: state.panel.visible,
+				auxiliaryBarVisible: true
+			});
 			this.stateModel.setRuntimeValue(LayoutStateKeys.AUXILIARYBAR_LAST_NON_MAXIMIZED_SIZE, state.auxiliaryBar.size);
 		}
 		this.stateModel.setRuntimeValue(LayoutStateKeys.SIDEBAR_HIDDEN, auxiliaryBarMaximized || !state.sideBar.visible);
@@ -2028,7 +2226,17 @@ export abstract class Layout extends Disposable implements IWorkbenchLayoutServi
 		// parts show content outside their element, as an editor does for a notebook (see `hasFocus`)
 		const focused = getActiveElement();
 		const focusedView = isHTMLElement(focused)
-			? coalesce([this.titleBarPartView, this.bannerPartView, this.activityBarPartView, this.sideBarPartView, this.editorPartView, this.panelPartView, this.auxiliaryBarPartView, this.statusBarPartView, this.chatPartView]).find(view => isAncestorUsingFlowTo(focused, view.element))
+			? coalesce([
+					this.titleBarPartView,
+					this.bannerPartView,
+					this.activityBarPartView,
+					this.sideBarPartView,
+					this.editorPartView,
+					this.panelPartView,
+					this.auxiliaryBarPartView,
+					this.statusBarPartView,
+					this.chatPartView
+				]).find(view => isAncestorUsingFlowTo(focused, view.element))
 			: undefined;
 
 		const views = coalesce([this.sideBarPartView, this.editorPartView, this.panelPartView, this.auxiliaryBarPartView, this.chatPartView]);
@@ -2049,7 +2257,10 @@ export abstract class Layout extends Disposable implements IWorkbenchLayoutServi
 			if (state.panel.position !== previousPanelPosition) {
 				const panelPart = this.getPart(Parts.PANEL_PART);
 				panelPart.getContainer()?.classList.replace(positionToString(previousPanelPosition), positionToString(state.panel.position));
-				this.mainContainer.classList.replace(`panel-position-${positionToString(previousPanelPosition)}`, `panel-position-${positionToString(state.panel.position)}`);
+				this.mainContainer.classList.replace(
+					`panel-position-${positionToString(previousPanelPosition)}`,
+					`panel-position-${positionToString(state.panel.position)}`
+				);
 				panelPart.updateStyles();
 			}
 
@@ -2077,7 +2288,11 @@ export abstract class Layout extends Disposable implements IWorkbenchLayoutServi
 
 		const opens = new DisposableStore();
 		this.partsLayoutStateOpens.value = opens;
-		for (const [location, part, view, viewContainerId] of [[ViewContainerLocation.Sidebar, Parts.SIDEBAR_PART, this.sideBarPartView, state.sideBar.viewContainerId], [ViewContainerLocation.Panel, Parts.PANEL_PART, this.panelPartView, state.panel.viewContainerId], [ViewContainerLocation.AuxiliaryBar, Parts.AUXILIARYBAR_PART, this.auxiliaryBarPartView, state.auxiliaryBar.viewContainerId]] as const) {
+		for (const [location, part, view, viewContainerId] of [
+			[ViewContainerLocation.Sidebar, Parts.SIDEBAR_PART, this.sideBarPartView, state.sideBar.viewContainerId],
+			[ViewContainerLocation.Panel, Parts.PANEL_PART, this.panelPartView, state.panel.viewContainerId],
+			[ViewContainerLocation.AuxiliaryBar, Parts.AUXILIARYBAR_PART, this.auxiliaryBarPartView, state.auxiliaryBar.viewContainerId]
+		] as const) {
 			const active = this.paneCompositeService.getActivePaneComposite(location)?.getId();
 			if (!this.isVisible(part)) {
 				if (active) {
@@ -2106,20 +2321,34 @@ export abstract class Layout extends Disposable implements IWorkbenchLayoutServi
 	 * When that waits for the extensions to register, opening it would undo what happened meanwhile, so it does not open
 	 * when another state applies, the part hides or shows, or a view container opens or closes there meanwhile.
 	 */
-	private async showPartsLayoutStateViewContainer(opens: DisposableStore, location: ViewContainerLocation, part: Parts.SIDEBAR_PART | Parts.PANEL_PART | Parts.AUXILIARYBAR_PART, view: ISerializableView, viewContainerId: string | undefined, focusMoves: boolean): Promise<void> {
+	private async showPartsLayoutStateViewContainer(
+		opens: DisposableStore,
+		location: ViewContainerLocation,
+		part: Parts.SIDEBAR_PART | Parts.PANEL_PART | Parts.AUXILIARYBAR_PART,
+		view: ISerializableView,
+		viewContainerId: string | undefined,
+		focusMoves: boolean
+	): Promise<void> {
 		if (this.isPaneCompositeToOpenPending(location, viewContainerId)) {
 			let changed = false;
 			const listeners = opens.add(new DisposableStore());
-			listeners.add(Event.any(this.paneCompositeService.onDidPaneCompositeOpen, this.paneCompositeService.onDidPaneCompositeClose)(e => {
-				if (e.viewContainerLocation === location) {
-					changed = true;
-				}
-			}));
-			listeners.add(this.onDidChangePartVisibility(e => {
-				if (e.partId === part) {
-					changed = true;
-				}
-			}));
+			listeners.add(
+				Event.any(
+					this.paneCompositeService.onDidPaneCompositeOpen,
+					this.paneCompositeService.onDidPaneCompositeClose
+				)(e => {
+					if (e.viewContainerLocation === location) {
+						changed = true;
+					}
+				})
+			);
+			listeners.add(
+				this.onDidChangePartVisibility(e => {
+					if (e.partId === part) {
+						changed = true;
+					}
+				})
+			);
 			await this.extensionService.whenInstalledExtensionsRegistered();
 			opens.delete(listeners);
 			if (changed || opens.isDisposed || !this.isVisible(part)) {
@@ -2157,7 +2386,11 @@ export abstract class Layout extends Disposable implements IWorkbenchLayoutServi
 		}
 
 		const paneCompositeToShow = this.getPaneCompositeToShow(location);
-		return !paneCompositeToShow || paneCompositeToShow !== this.paneCompositeService.getLastActivePaneCompositeId(location) || !this.paneCompositeService.getPaneComposite(paneCompositeToShow, location);
+		return (
+			!paneCompositeToShow ||
+			paneCompositeToShow !== this.paneCompositeService.getLastActivePaneCompositeId(location) ||
+			!this.paneCompositeService.getPaneComposite(paneCompositeToShow, location)
+		);
 	}
 
 	/**
@@ -2175,7 +2408,11 @@ export abstract class Layout extends Disposable implements IWorkbenchLayoutServi
 			return undefined;
 		}
 
-		const fallbacks = [() => paneCompositeToShow, () => this.viewDescriptorService.getDefaultViewContainer(location)?.id, () => this.paneCompositeService.getVisiblePaneCompositeIds(location).at(0)];
+		const fallbacks = [
+			() => paneCompositeToShow,
+			() => this.viewDescriptorService.getDefaultViewContainer(location)?.id,
+			() => this.paneCompositeService.getVisiblePaneCompositeIds(location).at(0)
+		];
 		for (const getId of fallbacks) {
 			const id = getId();
 			if (id && this.paneCompositeService.getPaneComposite(id, location)) {
@@ -2190,7 +2427,10 @@ export abstract class Layout extends Disposable implements IWorkbenchLayoutServi
 	 * Returns whether a view container is in a part, and for the panel and the secondary side bar, whether it has views.
 	 */
 	private canShowPaneComposite(location: ViewContainerLocation, viewContainerId: string): boolean {
-		return !!this.paneCompositeService.getPaneComposite(viewContainerId, location) && (location === ViewContainerLocation.Sidebar || this.hasViews(viewContainerId));
+		return (
+			!!this.paneCompositeService.getPaneComposite(viewContainerId, location) &&
+			(location === ViewContainerLocation.Sidebar || this.hasViews(viewContainerId))
+		);
 	}
 
 	/**
@@ -2227,9 +2467,10 @@ export abstract class Layout extends Disposable implements IWorkbenchLayoutServi
 
 	layout(): void {
 		if (!this.disposed) {
-			this._mainContainerDimension = getClientArea(this.state.runtime.mainWindowFullscreen ?
-				mainWindow.document.body : 	// in fullscreen mode, make sure to use <body> element because
-				this.parent,				// in that case the workbench will span the entire site
+			this._mainContainerDimension = getClientArea(
+				this.state.runtime.mainWindowFullscreen
+					? mainWindow.document.body // in fullscreen mode, make sure to use <body> element because
+					: this.parent, // in that case the workbench will span the entire site
 				this.contextService.getWorkbenchState() === WorkbenchState.EMPTY ? DEFAULT_EMPTY_WINDOW_DIMENSIONS : DEFAULT_WORKSPACE_WINDOW_DIMENSIONS // running with fallback to ensure no error is thrown (https://github.com/microsoft/vscode/issues/240242)
 			);
 
@@ -2275,10 +2516,7 @@ export abstract class Layout extends Disposable implements IWorkbenchLayoutServi
 		}
 
 		const isCenteredLayoutAutoResizing = this.configurationService.getValue('workbench.editor.centeredLayoutAutoResize');
-		if (
-			isCenteredLayoutAutoResizing &&
-			((hasMoreThanOneColumn && !this.editorGroupService.mainPart.hasMaximizedGroup()) || isEditorComplex)
-		) {
+		if (isCenteredLayoutAutoResizing && ((hasMoreThanOneColumn && !this.editorGroupService.mainPart.hasMaximizedGroup()) || isEditorComplex)) {
 			active = false; // disable centered layout for complex editors or when there is more than one group
 		}
 
@@ -2489,7 +2727,8 @@ export abstract class Layout extends Disposable implements IWorkbenchLayoutServi
 			return;
 		}
 
-		const isBesideChatPart = () => [Direction.Left, Direction.Right].some(direction => this.workbenchGrid.getNeighborViews(chatPartView, direction, false).includes(view));
+		const isBesideChatPart = () =>
+			[Direction.Left, Direction.Right].some(direction => this.workbenchGrid.getNeighborViews(chatPartView, direction, false).includes(view));
 		const besideBefore = !visible && isBesideChatPart();
 		const editorWidthBefore = this.workbenchGrid.getViewSize(this.editorPartView).width;
 
@@ -2560,21 +2799,46 @@ export abstract class Layout extends Disposable implements IWorkbenchLayoutServi
 	}
 
 	private adjustPartPositions(sideBarPosition: Position, panelAlignment: PanelAlignment, panelPosition: Position): void {
-
 		// Move activity bar and side bars
 		const isPanelVertical = !isHorizontal(panelPosition);
-		const sideBarSiblingToEditor = isPanelVertical || !(panelAlignment === 'center' || (sideBarPosition === Position.LEFT && panelAlignment === 'right') || (sideBarPosition === Position.RIGHT && panelAlignment === 'left'));
-		const auxiliaryBarSiblingToEditor = isPanelVertical || !(panelAlignment === 'center' || (sideBarPosition === Position.RIGHT && panelAlignment === 'right') || (sideBarPosition === Position.LEFT && panelAlignment === 'left'));
-		const preMovePanelWidth = !this.isVisible(Parts.PANEL_PART) ? Sizing.Invisible(this.workbenchGrid.getViewCachedVisibleSize(this.panelPartView) ?? this.panelPartView.minimumWidth) : this.workbenchGrid.getViewSize(this.panelPartView).width;
-		const preMovePanelHeight = !this.isVisible(Parts.PANEL_PART) ? Sizing.Invisible(this.workbenchGrid.getViewCachedVisibleSize(this.panelPartView) ?? this.panelPartView.minimumHeight) : this.workbenchGrid.getViewSize(this.panelPartView).height;
-		const preMoveSideBarSize = !this.isVisible(Parts.SIDEBAR_PART) ? Sizing.Invisible(this.workbenchGrid.getViewCachedVisibleSize(this.sideBarPartView) ?? this.sideBarPartView.minimumWidth) : this.workbenchGrid.getViewSize(this.sideBarPartView).width;
-		const preMoveAuxiliaryBarSize = !this.isVisible(Parts.AUXILIARYBAR_PART) ? Sizing.Invisible(this.workbenchGrid.getViewCachedVisibleSize(this.auxiliaryBarPartView) ?? this.auxiliaryBarPartView.minimumWidth) : this.workbenchGrid.getViewSize(this.auxiliaryBarPartView).width;
+		const sideBarSiblingToEditor =
+			isPanelVertical ||
+			!(
+				panelAlignment === 'center' ||
+				(sideBarPosition === Position.LEFT && panelAlignment === 'right') ||
+				(sideBarPosition === Position.RIGHT && panelAlignment === 'left')
+			);
+		const auxiliaryBarSiblingToEditor =
+			isPanelVertical ||
+			!(
+				panelAlignment === 'center' ||
+				(sideBarPosition === Position.RIGHT && panelAlignment === 'right') ||
+				(sideBarPosition === Position.LEFT && panelAlignment === 'left')
+			);
+		const preMovePanelWidth = !this.isVisible(Parts.PANEL_PART)
+			? Sizing.Invisible(this.workbenchGrid.getViewCachedVisibleSize(this.panelPartView) ?? this.panelPartView.minimumWidth)
+			: this.workbenchGrid.getViewSize(this.panelPartView).width;
+		const preMovePanelHeight = !this.isVisible(Parts.PANEL_PART)
+			? Sizing.Invisible(this.workbenchGrid.getViewCachedVisibleSize(this.panelPartView) ?? this.panelPartView.minimumHeight)
+			: this.workbenchGrid.getViewSize(this.panelPartView).height;
+		const preMoveSideBarSize = !this.isVisible(Parts.SIDEBAR_PART)
+			? Sizing.Invisible(this.workbenchGrid.getViewCachedVisibleSize(this.sideBarPartView) ?? this.sideBarPartView.minimumWidth)
+			: this.workbenchGrid.getViewSize(this.sideBarPartView).width;
+		const preMoveAuxiliaryBarSize = !this.isVisible(Parts.AUXILIARYBAR_PART)
+			? Sizing.Invisible(this.workbenchGrid.getViewCachedVisibleSize(this.auxiliaryBarPartView) ?? this.auxiliaryBarPartView.minimumWidth)
+			: this.workbenchGrid.getViewSize(this.auxiliaryBarPartView).width;
 
-		const focusedPart = [Parts.PANEL_PART, Parts.SIDEBAR_PART, Parts.AUXILIARYBAR_PART].find(part => this.hasFocus(part)) as SINGLE_WINDOW_PARTS | undefined;
+		const focusedPart = [Parts.PANEL_PART, Parts.SIDEBAR_PART, Parts.AUXILIARYBAR_PART].find(part => this.hasFocus(part)) as
+			SINGLE_WINDOW_PARTS | undefined;
 
 		if (sideBarPosition === Position.LEFT) {
 			this.workbenchGrid.moveViewTo(this.activityBarPartView, [2, 0]);
-			this.workbenchGrid.moveView(this.sideBarPartView, preMoveSideBarSize, sideBarSiblingToEditor ? this.editorPartView : this.activityBarPartView, sideBarSiblingToEditor ? Direction.Left : Direction.Right);
+			this.workbenchGrid.moveView(
+				this.sideBarPartView,
+				preMoveSideBarSize,
+				sideBarSiblingToEditor ? this.editorPartView : this.activityBarPartView,
+				sideBarSiblingToEditor ? Direction.Left : Direction.Right
+			);
 			if (auxiliaryBarSiblingToEditor) {
 				this.workbenchGrid.moveView(this.auxiliaryBarPartView, preMoveAuxiliaryBarSize, this.editorPartView, Direction.Right);
 			} else {
@@ -2582,7 +2846,12 @@ export abstract class Layout extends Disposable implements IWorkbenchLayoutServi
 			}
 		} else {
 			this.workbenchGrid.moveViewTo(this.activityBarPartView, [2, -1]);
-			this.workbenchGrid.moveView(this.sideBarPartView, preMoveSideBarSize, sideBarSiblingToEditor ? this.editorPartView : this.activityBarPartView, sideBarSiblingToEditor ? Direction.Right : Direction.Left);
+			this.workbenchGrid.moveView(
+				this.sideBarPartView,
+				preMoveSideBarSize,
+				sideBarSiblingToEditor ? this.editorPartView : this.activityBarPartView,
+				sideBarSiblingToEditor ? Direction.Right : Direction.Left
+			);
 			if (auxiliaryBarSiblingToEditor) {
 				this.workbenchGrid.moveView(this.auxiliaryBarPartView, preMoveAuxiliaryBarSize, this.editorPartView, Direction.Left);
 			} else {
@@ -2627,7 +2896,6 @@ export abstract class Layout extends Disposable implements IWorkbenchLayoutServi
 	}
 
 	setPanelAlignment(alignment: PanelAlignment): void {
-
 		// Panel alignment only applies to a panel in the top/bottom position
 		if (!isHorizontal(this.getPanelPosition())) {
 			this.setPanelPosition(Position.BOTTOM);
@@ -2692,8 +2960,8 @@ export abstract class Layout extends Disposable implements IWorkbenchLayoutServi
 		if (hidden && this.paneCompositeService.getActivePaneComposite(ViewContainerLocation.Panel)) {
 			this.paneCompositeService.hideActivePaneComposite(ViewContainerLocation.Panel);
 			if (
-				!isIOS &&						// do not auto focus on iOS (https://github.com/microsoft/vscode/issues/127832)
-				!this.isAuxiliaryBarMaximized()	// do not auto focus when auxiliary bar is maximized
+				!isIOS && // do not auto focus on iOS (https://github.com/microsoft/vscode/issues/127832)
+				!this.isAuxiliaryBarMaximized() // do not auto focus when auxiliary bar is maximized
 			) {
 				focusEditor = true;
 			}
@@ -2773,8 +3041,8 @@ export abstract class Layout extends Disposable implements IWorkbenchLayoutServi
 
 	setAuxiliaryBarMaximized(maximized: boolean): boolean {
 		if (
-			this.inMaximizedAuxiliaryBarTransition ||		// prevent re-entrance
-			(maximized === this.isAuxiliaryBarMaximized())	// return early if state is already present
+			this.inMaximizedAuxiliaryBarTransition || // prevent re-entrance
+			maximized === this.isAuxiliaryBarMaximized() // return early if state is already present
 		) {
 			return false;
 		}
@@ -2834,17 +3102,22 @@ export abstract class Layout extends Disposable implements IWorkbenchLayoutServi
 				// left or right (see `ensureChatPartFits`): they get their widths back once the secondary side bar has its own again
 				const chatPartShowsLast = this.chatPartHiddenByLayout && !!state?.editorVisible;
 				const widthsBefore = chatPartShowsLast
-					? ([[this.sideBarPartView, Parts.SIDEBAR_PART], [this.panelPartView, Parts.PANEL_PART]] as const)
-						.filter(([, part]) => part !== Parts.PANEL_PART || !isHorizontal(this.getPanelPosition()))
-						.map(([view, part]) => ({ view, part, width: this.workbenchGrid.getViewCachedVisibleSize(view) }))
+					? (
+							[
+								[this.sideBarPartView, Parts.SIDEBAR_PART],
+								[this.panelPartView, Parts.PANEL_PART]
+							] as const
+						)
+							.filter(([, part]) => part !== Parts.PANEL_PART || !isHorizontal(this.getPanelPosition()))
+							.map(([view, part]) => ({ view, part, width: this.workbenchGrid.getViewCachedVisibleSize(view) }))
 					: [];
 
-				this.setEditorHidden(!state?.editorVisible);	// this order of updating view visibility
+				this.setEditorHidden(!state?.editorVisible); // this order of updating view visibility
 				if (!state?.editorVisible) {
 					this.restoreChatPartAfterLayout();
 				}
-				this.setPanelHidden(!state?.panelVisible);		// helps in restoring the previous view
-				this.setSideBarHidden(!state?.sideBarVisible);	// sizes we had
+				this.setPanelHidden(!state?.panelVisible); // helps in restoring the previous view
+				this.setSideBarHidden(!state?.sideBarVisible); // sizes we had
 				this.restoreChatPartAfterLayout();
 
 				const size = this.workbenchGrid.getViewSize(this.auxiliaryBarPartView);
@@ -2872,9 +3145,12 @@ export abstract class Layout extends Disposable implements IWorkbenchLayoutServi
 
 	isPanelMaximized(): boolean {
 		return (
-			this.getPanelAlignment() === 'center' || 	// the workbench grid currently prevents us from supporting panel
-			!isHorizontal(this.getPanelPosition())		// maximization with non-center panel alignment
-		) && !this.isVisible(Parts.EDITOR_PART, mainWindow) && !this.isAuxiliaryBarMaximized() && !this.isEditorHiddenByChat();
+			(this.getPanelAlignment() === 'center' || // the workbench grid currently prevents us from supporting panel
+				!isHorizontal(this.getPanelPosition())) && // maximization with non-center panel alignment
+			!this.isVisible(Parts.EDITOR_PART, mainWindow) &&
+			!this.isAuxiliaryBarMaximized() &&
+			!this.isEditorHiddenByChat()
+		);
 	}
 
 	toggleMaximizedPanel(): void {
@@ -2916,7 +3192,10 @@ export abstract class Layout extends Disposable implements IWorkbenchLayoutServi
 		const panelOpensMaximized = partOpensMaximizedFromString(this.configurationService.getValue<string>(WorkbenchLayoutSettings.PANEL_OPENS_MAXIMIZED));
 		const panelLastIsMaximized = this.stateModel.getRuntimeValue(LayoutStateKeys.PANEL_WAS_LAST_MAXIMIZED);
 
-		return panelOpensMaximized === PartOpensMaximizedOptions.ALWAYS || (panelOpensMaximized === PartOpensMaximizedOptions.REMEMBER_LAST && panelLastIsMaximized);
+		return (
+			panelOpensMaximized === PartOpensMaximizedOptions.ALWAYS ||
+			(panelOpensMaximized === PartOpensMaximizedOptions.REMEMBER_LAST && panelLastIsMaximized)
+		);
 	}
 
 	private setAuxiliaryBarHidden(hidden: boolean, skipLayout?: boolean): void {
@@ -2981,23 +3260,33 @@ export abstract class Layout extends Disposable implements IWorkbenchLayoutServi
 
 	/** Follows the parts of the grid as they show and hide. Called once, when the layout is created; protected for tests. */
 	protected listenToGridPartVisibility(): void {
-		for (const partId of [Parts.TITLEBAR_PART, Parts.EDITOR_PART, Parts.ACTIVITYBAR_PART, Parts.PANEL_PART, Parts.SIDEBAR_PART, Parts.STATUSBAR_PART, Parts.AUXILIARYBAR_PART, Parts.BANNER_PART]) {
+		for (const partId of [
+			Parts.TITLEBAR_PART,
+			Parts.EDITOR_PART,
+			Parts.ACTIVITYBAR_PART,
+			Parts.PANEL_PART,
+			Parts.SIDEBAR_PART,
+			Parts.STATUSBAR_PART,
+			Parts.AUXILIARYBAR_PART,
+			Parts.BANNER_PART
+		]) {
 			const part = this.getPart(partId);
-			this._register(part.onDidVisibilityChange(visible => {
-				if (partId === Parts.SIDEBAR_PART || partId === Parts.PANEL_PART || partId === Parts.AUXILIARYBAR_PART || partId === Parts.EDITOR_PART) {
-					this.onDidChangeGridPartVisibility(partId, visible);
-				}
+			this._register(
+				part.onDidVisibilityChange(visible => {
+					if (partId === Parts.SIDEBAR_PART || partId === Parts.PANEL_PART || partId === Parts.AUXILIARYBAR_PART || partId === Parts.EDITOR_PART) {
+						this.onDidChangeGridPartVisibility(partId, visible);
+					}
 
-				this._onDidChangePartVisibility.fire({ partId: part.getId(), visible });
-				this.handleContainerDidLayout(this.mainContainer, this._mainContainerDimension);
-			}));
+					this._onDidChangePartVisibility.fire({ partId: part.getId(), visible });
+					this.handleContainerDidLayout(this.mainContainer, this._mainContainerDimension);
+				})
+			);
 		}
 	}
 
 	/** Follows a part the grid shows or hides, for example with the branch it is in. */
 	private onDidChangeGridPartVisibility(part: Parts.SIDEBAR_PART | Parts.PANEL_PART | Parts.AUXILIARYBAR_PART | Parts.EDITOR_PART, visible: boolean): void {
 		if (this.inMaximizedAuxiliaryBarTransition || this.inPartsLayoutStateTransition) {
-
 			// skip reacting when we are transitioning
 			// in or out of maximised auxiliary bar or
 			// applying the state of the parts to prevent
@@ -3055,7 +3344,7 @@ export abstract class Layout extends Disposable implements IWorkbenchLayoutServi
 			let shownWidth: number | undefined;
 			if (!hidden) {
 				const cachedWidth = this.workbenchGrid.getViewCachedVisibleSize(this.chatPartView);
-				shownWidth = this.isEditorHiddenByChat() ? cachedWidth : this.chatPartOwnWidth ?? cachedWidth;
+				shownWidth = this.isEditorHiddenByChat() ? cachedWidth : (this.chatPartOwnWidth ?? cachedWidth);
 			}
 			this.chatPartOwnWidth = hidden ? this.getChatPartOwnWidth() : undefined;
 			this.chatPartHidden = hidden;
@@ -3068,7 +3357,11 @@ export abstract class Layout extends Disposable implements IWorkbenchLayoutServi
 		}
 
 		// Closing the chat part gives the editor area its width back, also when it was hidden, or hidden with the chat part by a maximized secondary side bar
-		if (hidden && !this.isVisible(Parts.EDITOR_PART) && (this.isEditorHiddenByChat() || (!this.isVisible(Parts.PANEL_PART) && !this.isAuxiliaryBarMaximized()))) {
+		if (
+			hidden &&
+			!this.isVisible(Parts.EDITOR_PART) &&
+			(this.isEditorHiddenByChat() || (!this.isVisible(Parts.PANEL_PART) && !this.isAuxiliaryBarMaximized()))
+		) {
 			this.setEditorHidden(false);
 		}
 
@@ -3192,7 +3485,10 @@ export abstract class Layout extends Disposable implements IWorkbenchLayoutServi
 	private computeChatPartPosition(): Position.LEFT | Position.RIGHT {
 		const sideBarPosition = this.getSideBarPosition() === Position.RIGHT ? Position.RIGHT : Position.LEFT;
 		// A view that is not registered has no location, also where a move of it was saved
-		const location = this.chatPartAnchor && this.viewDescriptorService.getViewDescriptorById(this.chatPartAnchor.viewId) ? this.viewDescriptorService.getViewLocationById(this.chatPartAnchor.viewId) : null;
+		const location =
+			this.chatPartAnchor && this.viewDescriptorService.getViewDescriptorById(this.chatPartAnchor.viewId)
+				? this.viewDescriptorService.getViewLocationById(this.chatPartAnchor.viewId)
+				: null;
 		switch (location) {
 			case ViewContainerLocation.AuxiliaryBar:
 				return sideBarPosition === Position.LEFT ? Position.RIGHT : Position.LEFT;
@@ -3269,7 +3565,8 @@ export abstract class Layout extends Disposable implements IWorkbenchLayoutServi
 	 * exceed it where they are at their minimum in too narrow a branch.
 	 */
 	private getChatPartColumnWidth(): number {
-		const isEditorOrChat = (node: GridNode<ISerializableView>) => !isGridBranchNode(node) && (node.view === this.editorPartView || node.view === this.chatPartView);
+		const isEditorOrChat = (node: GridNode<ISerializableView>) =>
+			!isGridBranchNode(node) && (node.view === this.editorPartView || node.view === this.chatPartView);
 		const find = (node: GridNode<ISerializableView>): GridBranchNode<ISerializableView> | undefined => {
 			if (!isGridBranchNode(node)) {
 				return undefined;
@@ -3366,9 +3663,14 @@ export abstract class Layout extends Disposable implements IWorkbenchLayoutServi
 		// With the editor area hidden for it, the chat part fills the editor area's width too. It keeps its own width, so that
 		// the hidden editor area keeps its width in a grid that is created from it (see `createGridDescriptor`)
 		const size = this.chatPartHidden
-			? this.chatPartOwnWidth ?? this.workbenchGrid.getViewCachedVisibleSize(this.chatPartView)
-			: this.getChatPartOwnWidth() ?? this.workbenchGrid.getViewSize(this.chatPartView).width;
-		const value: IChatPartLayout = { version: CHAT_PART_LAYOUT_VERSION, visible, size: size ?? this.chatPartView.minimumWidth, hiddenByLayout: visible && hiddenByLayout };
+			? (this.chatPartOwnWidth ?? this.workbenchGrid.getViewCachedVisibleSize(this.chatPartView))
+			: (this.getChatPartOwnWidth() ?? this.workbenchGrid.getViewSize(this.chatPartView).width);
+		const value: IChatPartLayout = {
+			version: CHAT_PART_LAYOUT_VERSION,
+			visible,
+			size: size ?? this.chatPartView.minimumWidth,
+			hiddenByLayout: visible && hiddenByLayout
+		};
 		this.storageService.store(CHAT_PART_LAYOUT_STORAGE_KEY, JSON.stringify(value), StorageScope.WORKSPACE, StorageTarget.MACHINE);
 	}
 
@@ -3378,7 +3680,9 @@ export abstract class Layout extends Disposable implements IWorkbenchLayoutServi
 			return undefined;
 		}
 		const editorWidth = this.workbenchGrid.getViewCachedVisibleSize(this.editorPartView);
-		return editorWidth === undefined ? undefined : Math.max(this.chatPartView.minimumWidth, this.workbenchGrid.getViewSize(this.chatPartView).width - editorWidth);
+		return editorWidth === undefined
+			? undefined
+			: Math.max(this.chatPartView.minimumWidth, this.workbenchGrid.getViewSize(this.chatPartView).width - editorWidth);
 	}
 
 	//#endregion
@@ -3386,9 +3690,7 @@ export abstract class Layout extends Disposable implements IWorkbenchLayoutServi
 	toggleSecondarySideBar(): void {
 		const visible = !this.isSecondarySideBarVisible();
 		this.setPartHidden(!visible, Parts.AUXILIARYBAR_PART);
-		alert(visible
-			? localize('auxiliaryBarVisible', "Secondary Side Bar shown")
-			: localize('auxiliaryBarHidden', "Secondary Side Bar hidden"));
+		alert(visible ? localize('auxiliaryBarVisible', 'Secondary Side Bar shown') : localize('auxiliaryBarHidden', 'Secondary Side Bar hidden'));
 	}
 
 	isSecondarySideBarVisible(): boolean {
@@ -3481,7 +3783,6 @@ export abstract class Layout extends Disposable implements IWorkbenchLayoutServi
 
 		// Save last non-maximized size for panel before move
 		if (newPositionValue !== oldPositionValue && !editorHidden) {
-
 			// Save the current size of the panel for the new orthogonal direction
 			// If moving down, save the width of the panel
 			// Otherwise, save the height of the panel
@@ -3505,13 +3806,33 @@ export abstract class Layout extends Disposable implements IWorkbenchLayoutServi
 		const hadFocus = this.hasFocus(Parts.PANEL_PART);
 
 		if (position === Position.BOTTOM) {
-			this.workbenchGrid.moveView(this.panelPartView, editorHidden ? size.height : this.stateModel.getRuntimeValue(LayoutStateKeys.PANEL_LAST_NON_MAXIMIZED_HEIGHT), this.editorPartView, Direction.Down);
+			this.workbenchGrid.moveView(
+				this.panelPartView,
+				editorHidden ? size.height : this.stateModel.getRuntimeValue(LayoutStateKeys.PANEL_LAST_NON_MAXIMIZED_HEIGHT),
+				this.editorPartView,
+				Direction.Down
+			);
 		} else if (position === Position.TOP) {
-			this.workbenchGrid.moveView(this.panelPartView, editorHidden ? size.height : this.stateModel.getRuntimeValue(LayoutStateKeys.PANEL_LAST_NON_MAXIMIZED_HEIGHT), this.editorPartView, Direction.Up);
+			this.workbenchGrid.moveView(
+				this.panelPartView,
+				editorHidden ? size.height : this.stateModel.getRuntimeValue(LayoutStateKeys.PANEL_LAST_NON_MAXIMIZED_HEIGHT),
+				this.editorPartView,
+				Direction.Up
+			);
 		} else if (position === Position.RIGHT) {
-			this.workbenchGrid.moveView(this.panelPartView, editorHidden ? size.width : this.stateModel.getRuntimeValue(LayoutStateKeys.PANEL_LAST_NON_MAXIMIZED_WIDTH), this.getChatPartOrEditorView(Direction.Right), Direction.Right);
+			this.workbenchGrid.moveView(
+				this.panelPartView,
+				editorHidden ? size.width : this.stateModel.getRuntimeValue(LayoutStateKeys.PANEL_LAST_NON_MAXIMIZED_WIDTH),
+				this.getChatPartOrEditorView(Direction.Right),
+				Direction.Right
+			);
 		} else {
-			this.workbenchGrid.moveView(this.panelPartView, editorHidden ? size.width : this.stateModel.getRuntimeValue(LayoutStateKeys.PANEL_LAST_NON_MAXIMIZED_WIDTH), this.getChatPartOrEditorView(Direction.Left), Direction.Left);
+			this.workbenchGrid.moveView(
+				this.panelPartView,
+				editorHidden ? size.width : this.stateModel.getRuntimeValue(LayoutStateKeys.PANEL_LAST_NON_MAXIMIZED_WIDTH),
+				this.getChatPartOrEditorView(Direction.Left),
+				Direction.Left
+			);
 		}
 
 		// The chat part docks beside a view in the panel on the panel's side
@@ -3578,7 +3899,16 @@ export abstract class Layout extends Disposable implements IWorkbenchLayoutServi
 		}
 
 		// The chat part only where a feature registered one as the window started, and it joined the grid
-		const candidates = [Parts.ACTIVITYBAR_PART, Parts.EDITOR_PART, Parts.PANEL_PART, Parts.AUXILIARYBAR_PART, Parts.SIDEBAR_PART, Parts.STATUSBAR_PART, Parts.TITLEBAR_PART, ...(this.chatPartView ? [Parts.CHAT_PART] : [])];
+		const candidates = [
+			Parts.ACTIVITYBAR_PART,
+			Parts.EDITOR_PART,
+			Parts.PANEL_PART,
+			Parts.AUXILIARYBAR_PART,
+			Parts.SIDEBAR_PART,
+			Parts.STATUSBAR_PART,
+			Parts.TITLEBAR_PART,
+			...(this.chatPartView ? [Parts.CHAT_PART] : [])
+		];
 		for (const neighborView of neighborViews) {
 			const neighborPart = candidates.find(partId => this.getPart(partId) === neighborView && this.isVisible(partId, mainWindow));
 
@@ -3598,10 +3928,17 @@ export abstract class Layout extends Disposable implements IWorkbenchLayoutServi
 			this.workbenchGrid.moveView(this.bannerPartView, Sizing.Distribute, this.titleBarPartView, shouldBannerBeFirst ? Direction.Up : Direction.Down);
 		}
 
-		this.workbenchGrid.setViewVisible(this.titleBarPartView, shouldShowCustomTitleBar(this.configurationService, mainWindow, this.state.runtime.menuBar.toggled));
+		this.workbenchGrid.setViewVisible(
+			this.titleBarPartView,
+			shouldShowCustomTitleBar(this.configurationService, mainWindow, this.state.runtime.menuBar.toggled)
+		);
 	}
 
-	private arrangeEditorNodes(nodes: { editor: ISerializedNode; chat?: ISerializedNode; sideBar?: ISerializedNode; auxiliaryBar?: ISerializedNode }, availableHeight: number, availableWidth: number): ISerializedNode {
+	private arrangeEditorNodes(
+		nodes: { editor: ISerializedNode; chat?: ISerializedNode; sideBar?: ISerializedNode; auxiliaryBar?: ISerializedNode },
+		availableHeight: number,
+		availableWidth: number
+	): ISerializedNode {
 		if (!nodes.sideBar && !nodes.auxiliaryBar && !nodes.chat) {
 			nodes.editor.size = availableHeight;
 			return nodes.editor;
@@ -3649,7 +3986,18 @@ export abstract class Layout extends Disposable implements IWorkbenchLayoutServi
 		editor.size -= chat.visible ? chat.size : 0;
 	}
 
-	private arrangeMiddleSectionNodes(nodes: { editor: ISerializedNode; chat?: ISerializedNode; panel: ISerializedNode; activityBar: ISerializedNode; sideBar: ISerializedNode; auxiliaryBar: ISerializedNode }, availableWidth: number, availableHeight: number): ISerializedNode[] {
+	private arrangeMiddleSectionNodes(
+		nodes: {
+			editor: ISerializedNode;
+			chat?: ISerializedNode;
+			panel: ISerializedNode;
+			activityBar: ISerializedNode;
+			sideBar: ISerializedNode;
+			auxiliaryBar: ISerializedNode;
+		},
+		availableWidth: number,
+		availableHeight: number
+	): ISerializedNode[] {
 		const activityBarSize = this.stateModel.getRuntimeValue(LayoutStateKeys.ACTIVITYBAR_HIDDEN) ? 0 : nodes.activityBar.size;
 		const sideBarSize = this.stateModel.getRuntimeValue(LayoutStateKeys.SIDEBAR_HIDDEN) ? 0 : nodes.sideBar.size;
 		const auxiliaryBarSize = this.stateModel.getRuntimeValue(LayoutStateKeys.AUXILIARYBAR_HIDDEN) ? 0 : nodes.auxiliaryBar.size;
@@ -3666,13 +4014,19 @@ export abstract class Layout extends Disposable implements IWorkbenchLayoutServi
 			// Under a maximized secondary side bar, a maximized panel keeps the editor area hidden until the panel is restored
 			// too. The editor area then shows at this width, after the other parts, so it is the width that they leave it once
 			// they show again at their sizes, not the width beside them while they are hidden (see `getPartsLayoutState`)
-			const restored = this.stateModel.getRuntimeValue(LayoutStateKeys.AUXILIARYBAR_WAS_LAST_MAXIMIZED) ? this.stateModel.getRuntimeValue(LayoutStateKeys.AUXILIARYBAR_LAST_NON_MAXIMIZED_VISIBILITY) : undefined;
+			const restored = this.stateModel.getRuntimeValue(LayoutStateKeys.AUXILIARYBAR_WAS_LAST_MAXIMIZED)
+				? this.stateModel.getRuntimeValue(LayoutStateKeys.AUXILIARYBAR_LAST_NON_MAXIMIZED_VISIBILITY)
+				: undefined;
 			if (restored?.panelVisible && !restored.editorVisible && !this.stateModel.getRuntimeValue(LayoutStateKeys.EDITOR_HIDDEN_BY_CHAT)) {
-				nodes.editor.size = Math.max(0, availableWidth - activityBarSize
-					- (restored.sideBarVisible ? nodes.sideBar.size : 0)
-					- (nodes.chat && this.chatPartHiddenByLayout ? nodes.chat.size : 0)
-					- this.stateModel.getRuntimeValue(LayoutStateKeys.PANEL_LAST_NON_MAXIMIZED_WIDTH)
-					- this.stateModel.getRuntimeValue(LayoutStateKeys.AUXILIARYBAR_LAST_NON_MAXIMIZED_SIZE));
+				nodes.editor.size = Math.max(
+					0,
+					availableWidth -
+						activityBarSize -
+						(restored.sideBarVisible ? nodes.sideBar.size : 0) -
+						(nodes.chat && this.chatPartHiddenByLayout ? nodes.chat.size : 0) -
+						this.stateModel.getRuntimeValue(LayoutStateKeys.PANEL_LAST_NON_MAXIMIZED_WIDTH) -
+						this.stateModel.getRuntimeValue(LayoutStateKeys.AUXILIARYBAR_LAST_NON_MAXIMIZED_SIZE)
+				);
 			}
 
 			if (nodes.chat) {
@@ -3695,17 +4049,30 @@ export abstract class Layout extends Disposable implements IWorkbenchLayoutServi
 			}
 		} else {
 			const panelAlignment = this.stateModel.getRuntimeValue(LayoutStateKeys.PANEL_ALIGNMENT);
-			const sideBarNextToEditor = !(panelAlignment === 'center' || (sideBarPosition === Position.LEFT && panelAlignment === 'right') || (sideBarPosition === Position.RIGHT && panelAlignment === 'left'));
-			const auxiliaryBarNextToEditor = !(panelAlignment === 'center' || (sideBarPosition === Position.RIGHT && panelAlignment === 'right') || (sideBarPosition === Position.LEFT && panelAlignment === 'left'));
+			const sideBarNextToEditor = !(
+				panelAlignment === 'center' ||
+				(sideBarPosition === Position.LEFT && panelAlignment === 'right') ||
+				(sideBarPosition === Position.RIGHT && panelAlignment === 'left')
+			);
+			const auxiliaryBarNextToEditor = !(
+				panelAlignment === 'center' ||
+				(sideBarPosition === Position.RIGHT && panelAlignment === 'right') ||
+				(sideBarPosition === Position.LEFT && panelAlignment === 'left')
+			);
 
-			const editorSectionWidth = availableWidth - activityBarSize - (sideBarNextToEditor ? 0 : sideBarSize) - (auxiliaryBarNextToEditor ? 0 : auxiliaryBarSize);
+			const editorSectionWidth =
+				availableWidth - activityBarSize - (sideBarNextToEditor ? 0 : sideBarSize) - (auxiliaryBarNextToEditor ? 0 : auxiliaryBarSize);
 
-			const editorNodes = this.arrangeEditorNodes({
-				editor: nodes.editor,
-				chat: nodes.chat,
-				sideBar: sideBarNextToEditor ? nodes.sideBar : undefined,
-				auxiliaryBar: auxiliaryBarNextToEditor ? nodes.auxiliaryBar : undefined
-			}, availableHeight - panelSize, editorSectionWidth);
+			const editorNodes = this.arrangeEditorNodes(
+				{
+					editor: nodes.editor,
+					chat: nodes.chat,
+					sideBar: sideBarNextToEditor ? nodes.sideBar : undefined,
+					auxiliaryBar: auxiliaryBarNextToEditor ? nodes.auxiliaryBar : undefined
+				},
+				availableHeight - panelSize,
+				editorSectionWidth
+			);
 
 			const data = panelPostion === Position.BOTTOM ? [editorNodes, nodes.panel] : [nodes.panel, editorNodes];
 			result.push({
@@ -3824,7 +4191,8 @@ export abstract class Layout extends Disposable implements IWorkbenchLayoutServi
 		if (this.chatPartView) {
 			const chatPartLayout = this.readChatPartLayout();
 			// Hidden by the layout for a maximized panel or secondary side bar, it stays hidden only while that restores maximized
-			this.chatPartHiddenByLayout = chatPartLayout.visible && chatPartLayout.hiddenByLayout && (this.isAuxiliaryBarMaximized() || this.isPanelMaximized());
+			this.chatPartHiddenByLayout =
+				chatPartLayout.visible && chatPartLayout.hiddenByLayout && (this.isAuxiliaryBarMaximized() || this.isPanelMaximized());
 			this.chatPartHidden = !chatPartLayout.visible || this.chatPartHiddenByLayout;
 			this.getChatHostPart()!.fillsEditorArea = this.isEditorHiddenByChat();
 			chatNode = {
@@ -3835,14 +4203,18 @@ export abstract class Layout extends Disposable implements IWorkbenchLayoutServi
 			};
 		}
 
-		const middleSection: ISerializedNode[] = this.arrangeMiddleSectionNodes({
-			activityBar: activityBarNode,
-			auxiliaryBar: auxiliaryBarNode,
-			editor: editorNode,
-			chat: chatNode,
-			panel: panelNode,
-			sideBar: sideBarNode
-		}, width, middleSectionHeight);
+		const middleSection: ISerializedNode[] = this.arrangeMiddleSectionNodes(
+			{
+				activityBar: activityBarNode,
+				auxiliaryBar: auxiliaryBarNode,
+				editor: editorNode,
+				chat: chatNode,
+				panel: panelNode,
+				sideBar: sideBarNode
+			},
+			width,
+			middleSectionHeight
+		);
 
 		const result: ISerializedGrid = {
 			root: {
@@ -3887,7 +4259,11 @@ export abstract class Layout extends Disposable implements IWorkbenchLayoutServi
 			comment: 'Information about the layout of the workbench during statup';
 			activityBarVisible: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Whether or the not the activity bar is visible' };
 			sideBarVisible: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Whether or the not the primary side bar is visible' };
-			auxiliaryBarVisible: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Whether or the not the secondary side bar is visible' };
+			auxiliaryBarVisible: {
+				classification: 'SystemMetaData';
+				purpose: 'FeatureInsight';
+				comment: 'Whether or the not the secondary side bar is visible';
+			};
 			panelVisible: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Whether or the not the panel is visible' };
 			statusbarVisible: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Whether or the not the status bar is visible' };
 			sideBarPosition: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Whether the primary side bar is on the left or right' };
@@ -3901,7 +4277,7 @@ export abstract class Layout extends Disposable implements IWorkbenchLayoutServi
 			panelVisible: !this.stateModel.getRuntimeValue(LayoutStateKeys.PANEL_HIDDEN),
 			statusbarVisible: !this.stateModel.getRuntimeValue(LayoutStateKeys.STATUSBAR_HIDDEN),
 			sideBarPosition: positionToString(this.stateModel.getRuntimeValue(LayoutStateKeys.SIDEBAR_POSITON)),
-			panelPosition: positionToString(this.stateModel.getRuntimeValue(LayoutStateKeys.PANEL_POSITION)),
+			panelPosition: positionToString(this.stateModel.getRuntimeValue(LayoutStateKeys.PANEL_POSITION))
 		};
 
 		// WARNING: Do not remove this event, it's used to track build rollout progress
@@ -3947,17 +4323,26 @@ interface IWorkbenchLayoutStateKey {
 type StorageKeyType = string | boolean | number | object;
 
 abstract class WorkbenchLayoutStateKey<T extends StorageKeyType> implements IWorkbenchLayoutStateKey {
-
 	abstract readonly runtime: boolean;
 
-	constructor(readonly name: string, readonly scope: StorageScope, readonly target: StorageTarget, public defaultValue: T) { }
+	constructor(
+		readonly name: string,
+		readonly scope: StorageScope,
+		readonly target: StorageTarget,
+		public defaultValue: T
+	) {}
 }
 
 class RuntimeStateKey<T extends StorageKeyType> extends WorkbenchLayoutStateKey<T> {
-
 	readonly runtime = true;
 
-	constructor(name: string, scope: StorageScope, target: StorageTarget, defaultValue: T, readonly zenModeIgnore?: boolean) {
+	constructor(
+		name: string,
+		scope: StorageScope,
+		target: StorageTarget,
+		defaultValue: T,
+		readonly zenModeIgnore?: boolean
+	) {
 		super(name, scope, target, defaultValue);
 	}
 }
@@ -3967,7 +4352,6 @@ class InitializationStateKey<T extends StorageKeyType> extends WorkbenchLayoutSt
 }
 
 const LayoutStateKeys = {
-
 	// Editor
 	MAIN_EDITOR_CENTERED: new RuntimeStateKey<boolean>('editor.centered', StorageScope.WORKSPACE, StorageTarget.MACHINE, false),
 
@@ -3980,8 +4364,8 @@ const LayoutStateKeys = {
 		wasVisible: {
 			auxiliaryBar: false,
 			panel: false,
-			sideBar: false,
-		},
+			sideBar: false
+		}
 	}),
 
 	// Part Sizing
@@ -4017,7 +4401,6 @@ const LayoutStateKeys = {
 	PANEL_HIDDEN: new RuntimeStateKey<boolean>('panel.hidden', StorageScope.WORKSPACE, StorageTarget.MACHINE, true),
 	AUXILIARYBAR_HIDDEN: new RuntimeStateKey<boolean>('auxiliaryBar.hidden', StorageScope.WORKSPACE, StorageTarget.MACHINE, true),
 	STATUSBAR_HIDDEN: new RuntimeStateKey<boolean>('statusBar.hidden', StorageScope.WORKSPACE, StorageTarget.MACHINE, false, true)
-
 } as const;
 
 interface ILayoutStateChangeEvent<T extends StorageKeyType> {
@@ -4033,12 +4416,12 @@ enum WorkbenchLayoutSettings {
 	PANEL_OPENS_MAXIMIZED = 'workbench.panel.opensMaximized',
 	ZEN_MODE_CONFIG = 'zenMode',
 	EDITOR_CENTERED_LAYOUT_AUTO_RESIZE = 'workbench.editor.centeredLayoutAutoResize',
-	EDITOR_RESTORE_EDITORS = 'workbench.editor.restoreEditors',
+	EDITOR_RESTORE_EDITORS = 'workbench.editor.restoreEditors'
 }
 
 enum LegacyWorkbenchLayoutSettings {
-	STATUSBAR_VISIBLE = 'workbench.statusBar.visible', 	// Deprecated to UI State
-	SIDEBAR_POSITION = 'workbench.sideBar.location', 	// Deprecated to UI State
+	STATUSBAR_VISIBLE = 'workbench.statusBar.visible', // Deprecated to UI State
+	SIDEBAR_POSITION = 'workbench.sideBar.location' // Deprecated to UI State
 }
 
 interface ILayoutStateLoadConfiguration {
@@ -4047,7 +4430,6 @@ interface ILayoutStateLoadConfiguration {
 }
 
 class LayoutStateModel extends Disposable {
-
 	static readonly STORAGE_PREFIX = 'workbench.';
 
 	private readonly _onDidChangeState = this._register(new Emitter<ILayoutStateChangeEvent<StorageKeyType>>());
@@ -4066,7 +4448,7 @@ class LayoutStateModel extends Disposable {
 		private readonly storageService: IStorageService,
 		private readonly configurationService: IConfigurationService,
 		private readonly contextService: IWorkspaceContextService,
-		private readonly environmentService: IBrowserWorkbenchEnvironmentService,
+		private readonly environmentService: IBrowserWorkbenchEnvironmentService
 	) {
 		super();
 
@@ -4090,7 +4472,10 @@ class LayoutStateModel extends Disposable {
 		}
 
 		if (configurationChangeEvent.affectsConfiguration(LegacyWorkbenchLayoutSettings.SIDEBAR_POSITION)) {
-			this.setRuntimeValueAndFire(LayoutStateKeys.SIDEBAR_POSITON, positionFromString(this.configurationService.getValue(LegacyWorkbenchLayoutSettings.SIDEBAR_POSITION) ?? 'left'));
+			this.setRuntimeValueAndFire(
+				LayoutStateKeys.SIDEBAR_POSITON,
+				positionFromString(this.configurationService.getValue(LegacyWorkbenchLayoutSettings.SIDEBAR_POSITION) ?? 'left')
+			);
 		}
 	}
 
@@ -4127,7 +4512,10 @@ class LayoutStateModel extends Disposable {
 		// Apply legacy settings
 		this.stateCache.set(LayoutStateKeys.ACTIVITYBAR_HIDDEN.name, this.isActivityBarHidden());
 		this.stateCache.set(LayoutStateKeys.STATUSBAR_HIDDEN.name, !this.configurationService.getValue(LegacyWorkbenchLayoutSettings.STATUSBAR_VISIBLE));
-		this.stateCache.set(LayoutStateKeys.SIDEBAR_POSITON.name, positionFromString(this.configurationService.getValue(LegacyWorkbenchLayoutSettings.SIDEBAR_POSITION) ?? 'left'));
+		this.stateCache.set(
+			LayoutStateKeys.SIDEBAR_POSITON.name,
+			positionFromString(this.configurationService.getValue(LegacyWorkbenchLayoutSettings.SIDEBAR_POSITION) ?? 'left')
+		);
 
 		// Set dynamic defaults: part sizing and side bar visibility
 		const auxiliaryBarForceMaximized = this.configurationService.getValue(WorkbenchLayoutSettings.AUXILIARYBAR_FORCE_MAXIMIZED);
@@ -4135,7 +4523,9 @@ class LayoutStateModel extends Disposable {
 		const mainContainerDimension = configuration.mainContainerDimension;
 		LayoutStateKeys.SIDEBAR_SIZE.defaultValue = Math.min(300, mainContainerDimension.width / 4);
 		LayoutStateKeys.SIDEBAR_HIDDEN.defaultValue = workbenchState === WorkbenchState.EMPTY || auxiliaryBarForceMaximized === true;
-		LayoutStateKeys.AUXILIARYBAR_SIZE.defaultValue = auxiliaryBarForceMaximized ? Math.max(300, mainContainerDimension.width / 2) : Math.min(300, mainContainerDimension.width / 4);
+		LayoutStateKeys.AUXILIARYBAR_SIZE.defaultValue = auxiliaryBarForceMaximized
+			? Math.max(300, mainContainerDimension.width / 2)
+			: Math.min(300, mainContainerDimension.width / 4);
 		LayoutStateKeys.AUXILIARYBAR_HIDDEN.defaultValue = (() => {
 			if (isWeb && !this.environmentService.remoteAuthority) {
 				return true; // not required in web if unsupported
@@ -4173,8 +4563,13 @@ class LayoutStateModel extends Disposable {
 					return false;
 			}
 		})();
-		LayoutStateKeys.PANEL_SIZE.defaultValue = (this.stateCache.get(LayoutStateKeys.PANEL_POSITION.name) ?? isHorizontal(LayoutStateKeys.PANEL_POSITION.defaultValue)) ? mainContainerDimension.height / 3 : mainContainerDimension.width / 4;
-		LayoutStateKeys.PANEL_POSITION.defaultValue = positionFromString(this.configurationService.getValue(WorkbenchLayoutSettings.PANEL_POSITION) ?? 'bottom');
+		LayoutStateKeys.PANEL_SIZE.defaultValue =
+			(this.stateCache.get(LayoutStateKeys.PANEL_POSITION.name) ?? isHorizontal(LayoutStateKeys.PANEL_POSITION.defaultValue))
+				? mainContainerDimension.height / 3
+				: mainContainerDimension.width / 4;
+		LayoutStateKeys.PANEL_POSITION.defaultValue = positionFromString(
+			this.configurationService.getValue(WorkbenchLayoutSettings.PANEL_POSITION) ?? 'bottom'
+		);
 
 		// Apply all defaults
 		for (key in LayoutStateKeys) {
@@ -4188,25 +4583,30 @@ class LayoutStateModel extends Disposable {
 		this.applyOverrides(configuration);
 
 		// Register for runtime key changes
-		this._register(this.storageService.onDidChangeValue(StorageScope.PROFILE, undefined, this._store)(storageChangeEvent => {
-			let key: keyof typeof LayoutStateKeys;
-			for (key in LayoutStateKeys) {
-				const stateKey = LayoutStateKeys[key] as WorkbenchLayoutStateKey<StorageKeyType>;
-				if (stateKey instanceof RuntimeStateKey && stateKey.scope === StorageScope.PROFILE && stateKey.target === StorageTarget.USER) {
-					if (`${LayoutStateModel.STORAGE_PREFIX}${stateKey.name}` === storageChangeEvent.key) {
-						const value = this.loadKeyFromStorage(stateKey) ?? stateKey.defaultValue;
-						if (this.stateCache.get(stateKey.name) !== value) {
-							this.stateCache.set(stateKey.name, value);
-							this._onDidChangeState.fire({ key: stateKey, value });
+		this._register(
+			this.storageService.onDidChangeValue(
+				StorageScope.PROFILE,
+				undefined,
+				this._store
+			)(storageChangeEvent => {
+				let key: keyof typeof LayoutStateKeys;
+				for (key in LayoutStateKeys) {
+					const stateKey = LayoutStateKeys[key] as WorkbenchLayoutStateKey<StorageKeyType>;
+					if (stateKey instanceof RuntimeStateKey && stateKey.scope === StorageScope.PROFILE && stateKey.target === StorageTarget.USER) {
+						if (`${LayoutStateModel.STORAGE_PREFIX}${stateKey.name}` === storageChangeEvent.key) {
+							const value = this.loadKeyFromStorage(stateKey) ?? stateKey.defaultValue;
+							if (this.stateCache.get(stateKey.name) !== value) {
+								this.stateCache.set(stateKey.name, value);
+								this._onDidChangeState.fire({ key: stateKey, value });
+							}
 						}
 					}
 				}
-			}
-		}));
+			})
+		);
 	}
 
 	private applyOverrides(configuration: ILayoutStateLoadConfiguration): void {
-
 		// Auxiliary bar: Maximized settings
 		if (this.isNew[StorageScope.WORKSPACE]) {
 			const defaultAuxiliaryBarVisibility = this.configurationService.getValue(WorkbenchLayoutSettings.AUXILIARYBAR_DEFAULT_VISIBILITY);
@@ -4259,8 +4659,7 @@ class LayoutStateModel extends Disposable {
 
 		for (key in LayoutStateKeys) {
 			const stateKey = LayoutStateKeys[key] as WorkbenchLayoutStateKey<StorageKeyType>;
-			if ((workspace && stateKey.scope === StorageScope.WORKSPACE) ||
-				(global && stateKey.scope === StorageScope.PROFILE)) {
+			if ((workspace && stateKey.scope === StorageScope.WORKSPACE) || (global && stateKey.scope === StorageScope.PROFILE)) {
 				if (isZenMode && stateKey instanceof RuntimeStateKey && stateKey.zenModeIgnore) {
 					continue; // Don't write out specific keys while in zen mode
 				}
@@ -4329,7 +4728,12 @@ class LayoutStateModel extends Disposable {
 
 	private saveKeyToStorage<T extends StorageKeyType>(key: WorkbenchLayoutStateKey<T>): void {
 		const value = this.stateCache.get(key.name) as T;
-		this.storageService.store(`${LayoutStateModel.STORAGE_PREFIX}${key.name}`, typeof value === 'object' ? JSON.stringify(value) : value, key.scope, key.target);
+		this.storageService.store(
+			`${LayoutStateModel.STORAGE_PREFIX}${key.name}`,
+			typeof value === 'object' ? JSON.stringify(value) : value,
+			key.scope,
+			key.target
+		);
 	}
 
 	private loadKeyFromStorage<T extends StorageKeyType>(key: WorkbenchLayoutStateKey<T>): T | undefined {
@@ -4338,9 +4742,12 @@ class LayoutStateModel extends Disposable {
 			this.isNew[key.scope] = false; // remember that we had previous state for this scope
 
 			switch (typeof key.defaultValue) {
-				case 'boolean': return (value === 'true') as T;
-				case 'number': return parseInt(value) as T;
-				case 'object': return JSON.parse(value) as T;
+				case 'boolean':
+					return (value === 'true') as T;
+				case 'number':
+					return parseInt(value) as T;
+				case 'object':
+					return JSON.parse(value) as T;
 			}
 		}
 

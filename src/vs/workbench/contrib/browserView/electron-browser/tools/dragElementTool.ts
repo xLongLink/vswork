@@ -8,7 +8,17 @@ import { Codicon } from '../../../../../base/common/codicons.js';
 import { escapeMarkdownSyntaxTokens, MarkdownString } from '../../../../../base/common/htmlContent.js';
 import { localize } from '../../../../../nls.js';
 import { IPlaywrightService } from '../../../../../platform/browserView/common/playwrightService.js';
-import { ToolDataSource, type CountTokensCallback, type IPreparedToolInvocation, type IToolData, type IToolImpl, type IToolInvocation, type IToolInvocationPreparationContext, type IToolResult, type ToolProgress } from '../../../chat/common/tools/languageModelToolsService.js';
+import {
+	ToolDataSource,
+	type CountTokensCallback,
+	type IPreparedToolInvocation,
+	type IToolData,
+	type IToolImpl,
+	type IToolInvocation,
+	type IToolInvocationPreparationContext,
+	type IToolResult,
+	type ToolProgress
+} from '../../../chat/common/tools/languageModelToolsService.js';
 import { createBrowserPageLink, DEFAULT_ELEMENT_LABEL, errorResult, getSessionId, playwrightInvoke } from './browserToolHelpers.js';
 import { BrowserChatToolReferenceName } from '../../../../../platform/browserView/common/browserChatToolReferenceNames.js';
 import { OpenPageToolId } from './openBrowserTool.js';
@@ -51,11 +61,11 @@ export const DragElementToolData: IToolData = {
 			toElement: {
 				type: 'string',
 				description: 'Human-readable description of the element to drop onto (e.g., "drop zone", "target folder").'
-			},
+			}
 		},
 		required: ['pageId', 'fromElement', 'toElement'],
-		$comment: 'One of "fromRef" or "fromSelector" is required, and one of "toRef" or "toSelector" is required.',
-	},
+		$comment: 'One of "fromRef" or "fromSelector" is required, and one of "toRef" or "toSelector" is required.'
+	}
 };
 
 interface IDragElementToolParams {
@@ -69,9 +79,7 @@ interface IDragElementToolParams {
 }
 
 export class DragElementTool implements IToolImpl {
-	constructor(
-		@IPlaywrightService private readonly playwrightService: IPlaywrightService,
-	) { }
+	constructor(@IPlaywrightService private readonly playwrightService: IPlaywrightService) {}
 
 	async prepareToolInvocation(_context: IToolInvocationPreparationContext, _token: CancellationToken): Promise<IPreparedToolInvocation | undefined> {
 		const params = _context.parameters as IDragElementToolParams;
@@ -79,8 +87,8 @@ export class DragElementTool implements IToolImpl {
 		const fromElement = escapeMarkdownSyntaxTokens(params.fromElement ?? DEFAULT_ELEMENT_LABEL);
 		const toElement = escapeMarkdownSyntaxTokens(params.toElement ?? DEFAULT_ELEMENT_LABEL);
 		return {
-			invocationMessage: new MarkdownString(localize('browser.drag.invocation', "Dragging {0} to {1} in {2}", fromElement, toElement, link)),
-			pastTenseMessage: new MarkdownString(localize('browser.drag.past', "Dragged {0} to {1} in {2}", fromElement, toElement, link)),
+			invocationMessage: new MarkdownString(localize('browser.drag.invocation', 'Dragging {0} to {1} in {2}', fromElement, toElement, link)),
+			pastTenseMessage: new MarkdownString(localize('browser.drag.past', 'Dragged {0} to {1} in {2}', fromElement, toElement, link))
 		};
 	}
 

@@ -41,23 +41,23 @@ export function registerBlockedSessionsItemActions(): IDisposable {
 		MenuRegistry.appendMenuItem(Menus.BlockedSessionsItem, {
 			command: {
 				id: IGNORE_INPUT_NEEDED_COMMAND_ID,
-				title: localize('ignoreInputNeeded', "Ignore Needs Attention Alert"),
-				icon: Codicon.bellSlash,
+				title: localize('ignoreInputNeeded', 'Ignore Needs Attention Alert'),
+				icon: Codicon.bellSlash
 			},
 			group: 'navigation',
 			order: 1,
-			when: ContextKeyExpr.equals(SessionItemStatusContext.key, SessionStatus.NeedsInput),
+			when: ContextKeyExpr.equals(SessionItemStatusContext.key, SessionStatus.NeedsInput)
 		}),
 		MenuRegistry.appendMenuItem(Menus.BlockedSessionsItem, {
 			command: {
 				id: IGNORE_CI_FAILURE_COMMAND_ID,
-				title: localize('ignoreCIFailure', "Ignore CI Failure"),
-				icon: Codicon.bellSlash,
+				title: localize('ignoreCIFailure', 'Ignore CI Failure'),
+				icon: Codicon.bellSlash
 			},
 			group: 'navigation',
 			order: 1,
-			when: ContextKeyExpr.notEquals(SessionItemStatusContext.key, SessionStatus.NeedsInput),
-		}),
+			when: ContextKeyExpr.notEquals(SessionItemStatusContext.key, SessionStatus.NeedsInput)
+		})
 	);
 }
 
@@ -113,7 +113,6 @@ export interface IBlockedSessionsListOptions extends ISessionsCommandCenterListO
  * changes to reposition the surrounding context view as rows resolve their heights.
  */
 class CommandCenterSessionsList extends Disposable {
-
 	readonly element: HTMLElement;
 
 	private readonly _onDidChangeContentHeight = this._register(new Emitter<void>());
@@ -128,11 +127,7 @@ class CommandCenterSessionsList extends Disposable {
 	private readonly _list: SessionsFlatList;
 	private _width: number;
 
-	constructor(
-		container: HTMLElement,
-		options: ICommandCenterSessionsListOptions,
-		instantiationService: IInstantiationService,
-	) {
+	constructor(container: HTMLElement, options: ICommandCenterSessionsListOptions, instantiationService: IInstantiationService) {
 		super();
 
 		this._width = options.width ?? COMMAND_CENTER_LIST_WIDTH;
@@ -145,23 +140,27 @@ class CommandCenterSessionsList extends Disposable {
 		const title = append(header, $('.agent-sessions-blocked-list-title'));
 		title.textContent = options.title;
 		const headerActions = append(header, $('.agent-sessions-blocked-list-header-actions'));
-		this._register(instantiationService.createInstance(MenuWorkbenchToolBar, headerActions, options.headerMenuId, {
-			hiddenItemStrategy: HiddenItemStrategy.NoHide,
-			menuOptions: {
-				arg: options.headerActionContext,
-			},
-			toolbarOptions: { primaryGroup: () => true },
-			telemetrySource: options.blocked ? 'blockedSessionsList.header' : 'sessionsCommandCenterList.header',
-		}));
+		this._register(
+			instantiationService.createInstance(MenuWorkbenchToolBar, headerActions, options.headerMenuId, {
+				hiddenItemStrategy: HiddenItemStrategy.NoHide,
+				menuOptions: {
+					arg: options.headerActionContext
+				},
+				toolbarOptions: { primaryGroup: () => true },
+				telemetrySource: options.blocked ? 'blockedSessionsList.header' : 'sessionsCommandCenterList.header'
+			})
+		);
 
 		this._rowsContainer = append(this.element, $('.agent-sessions-blocked-list-rows'));
 
 		this._list = this._register(instantiationService.createInstance(SessionsFlatList, this._rowsContainer, options.listOptions));
 
-		this._register(this._list.onDidChangeContentHeight(() => {
-			this._layout();
-			this._onDidChangeContentHeight.fire();
-		}));
+		this._register(
+			this._list.onDidChangeContentHeight(() => {
+				this._layout();
+				this._onDidChangeContentHeight.fire();
+			})
+		);
 
 		this._register(this._list.onDidApproveSession(approved => this._onDidApproveSession.fire(approved)));
 	}
@@ -200,77 +199,77 @@ class CommandCenterSessionsList extends Disposable {
 
 /** The ordinary command-center preview used for quickly switching sessions. */
 export class SessionsCommandCenterList extends CommandCenterSessionsList {
-
-	constructor(
-		container: HTMLElement,
-		options: ISessionsCommandCenterListOptions,
-		@IInstantiationService instantiationService: IInstantiationService,
-	) {
-		super(container, {
-			title: localize('sessions', "Sessions"),
-			headerMenuId: Menus.CommandCenterSessionsHeader,
-			headerActionContext: {
-				showAllSessions: options.onShowAllSessions,
-				close: options.onClose,
+	constructor(container: HTMLElement, options: ISessionsCommandCenterListOptions, @IInstantiationService instantiationService: IInstantiationService) {
+		super(
+			container,
+			{
+				title: localize('sessions', 'Sessions'),
+				headerMenuId: Menus.CommandCenterSessionsHeader,
+				headerActionContext: {
+					showAllSessions: options.onShowAllSessions,
+					close: options.onClose
+				},
+				listOptions: {
+					activeSession: options.activeSession,
+					showSessionHover: true,
+					onSessionOpen: options.onSessionOpen,
+					onDidChangeSessionHoverVisibility: options.onDidChangeSessionHoverVisibility,
+					toolbarMenuId: Menus.CommandCenterSessionsItem,
+					toolbarTelemetrySource: 'sessionsCommandCenterList.row'
+				},
+				width: options.width,
+				blocked: false
 			},
-			listOptions: {
-				activeSession: options.activeSession,
-				showSessionHover: true,
-				onSessionOpen: options.onSessionOpen,
-				onDidChangeSessionHoverVisibility: options.onDidChangeSessionHoverVisibility,
-				toolbarMenuId: Menus.CommandCenterSessionsItem,
-				toolbarTelemetrySource: 'sessionsCommandCenterList.row',
-			},
-			width: options.width,
-			blocked: false,
-		}, instantiationService);
+			instantiationService
+		);
 	}
 }
 
 /** The command-center list used when one or more sessions need attention. */
 export class BlockedSessionsList extends CommandCenterSessionsList {
-
-	constructor(
-		container: HTMLElement,
-		options: IBlockedSessionsListOptions,
-		@IInstantiationService instantiationService: IInstantiationService,
-	) {
+	constructor(container: HTMLElement, options: IBlockedSessionsListOptions, @IInstantiationService instantiationService: IInstantiationService) {
 		const headerActionContext: IBlockedSessionsHeaderActionContext = {
 			showAllSessions: options.onShowAllSessions,
 			ignoreAllSessions: () => {
 				options.onIgnoreAllSessions();
-				status(localize('allInputNeededIgnored', "All current blocked sessions were ignored."));
+				status(localize('allInputNeededIgnored', 'All current blocked sessions were ignored.'));
 			},
-			close: options.onClose,
+			close: options.onClose
 		};
 
-		super(container, {
-			title: localize('sessionsRequiringInput', "Sessions needing attention"),
-			headerMenuId: Menus.BlockedSessionsHeader,
-			headerActionContext,
-			listOptions: {
-				activeSession: options.activeSession,
-				showSessionHover: true,
-				onSessionOpen: options.onSessionOpen,
-				onDidChangeSessionHoverVisibility: options.onDidChangeSessionHoverVisibility,
-				approvalModel: options.approvalModel,
-				ciFixModel: options.ciFixModel,
-				approvalRowMaxLines: BLOCKED_LIST_APPROVAL_ROW_MAX_LINES,
-				toolbarMenuId: Menus.BlockedSessionsItem,
-				toolbarTelemetrySource: 'blockedSessionsList.row',
-				onToolbarAction: (action, session) => {
-					if (action.id !== IGNORE_INPUT_NEEDED_COMMAND_ID && action.id !== IGNORE_CI_FAILURE_COMMAND_ID) {
-						return false;
+		super(
+			container,
+			{
+				title: localize('sessionsRequiringInput', 'Sessions needing attention'),
+				headerMenuId: Menus.BlockedSessionsHeader,
+				headerActionContext,
+				listOptions: {
+					activeSession: options.activeSession,
+					showSessionHover: true,
+					onSessionOpen: options.onSessionOpen,
+					onDidChangeSessionHoverVisibility: options.onDidChangeSessionHoverVisibility,
+					approvalModel: options.approvalModel,
+					ciFixModel: options.ciFixModel,
+					approvalRowMaxLines: BLOCKED_LIST_APPROVAL_ROW_MAX_LINES,
+					toolbarMenuId: Menus.BlockedSessionsItem,
+					toolbarTelemetrySource: 'blockedSessionsList.row',
+					onToolbarAction: (action, session) => {
+						if (action.id !== IGNORE_INPUT_NEEDED_COMMAND_ID && action.id !== IGNORE_CI_FAILURE_COMMAND_ID) {
+							return false;
+						}
+						options.onIgnoreSession(session);
+						status(
+							action.id === IGNORE_INPUT_NEEDED_COMMAND_ID
+								? localize('inputNeededIgnored', 'Needs attention alert ignored until this session needs attention again.')
+								: localize('ciFailureIgnored', 'CI failure ignored until this session has another CI failure.')
+						);
+						return true;
 					}
-					options.onIgnoreSession(session);
-					status(action.id === IGNORE_INPUT_NEEDED_COMMAND_ID
-						? localize('inputNeededIgnored', "Needs attention alert ignored until this session needs attention again.")
-						: localize('ciFailureIgnored', "CI failure ignored until this session has another CI failure."));
-					return true;
 				},
+				width: options.width,
+				blocked: true
 			},
-			width: options.width,
-			blocked: true,
-		}, instantiationService);
+			instantiationService
+		);
 	}
 }

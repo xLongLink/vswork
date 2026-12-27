@@ -13,7 +13,6 @@ import { ServicesAccessor } from '../../../../platform/instantiation/common/inst
 import { IWorkbenchContribution, registerWorkbenchContribution2, WorkbenchPhase } from '../../../common/contributions.js';
 
 export class ToggleMultiCursorModifierAction extends Action2 {
-
 	static readonly ID = 'workbench.action.toggleMultiCursorModifier';
 
 	private static readonly multiCursorModifierConfigurationKey = 'editor.multiCursorModifier';
@@ -30,7 +29,7 @@ export class ToggleMultiCursorModifierAction extends Action2 {
 		const configurationService = accessor.get(IConfigurationService);
 
 		const editorConf = configurationService.getValue<{ multiCursorModifier: 'ctrlCmd' | 'alt' }>('editor');
-		const newValue: 'ctrlCmd' | 'alt' = (editorConf.multiCursorModifier === 'ctrlCmd' ? 'alt' : 'ctrlCmd');
+		const newValue: 'ctrlCmd' | 'alt' = editorConf.multiCursorModifier === 'ctrlCmd' ? 'alt' : 'ctrlCmd';
 
 		return configurationService.updateValue(ToggleMultiCursorModifierAction.multiCursorModifierConfigurationKey, newValue);
 	}
@@ -39,7 +38,6 @@ export class ToggleMultiCursorModifierAction extends Action2 {
 const multiCursorModifier = new RawContextKey<string>('multiCursorModifier', 'altKey');
 
 class MultiCursorModifierContextKeyController extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.multiCursorModifierContextKeyController';
 
 	private readonly _multiCursorModifier: IContextKey<string>;
@@ -52,16 +50,18 @@ class MultiCursorModifierContextKeyController extends Disposable implements IWor
 		this._multiCursorModifier = multiCursorModifier.bindTo(contextKeyService);
 
 		this._update();
-		this._register(configurationService.onDidChangeConfiguration((e) => {
-			if (e.affectsConfiguration('editor.multiCursorModifier')) {
-				this._update();
-			}
-		}));
+		this._register(
+			configurationService.onDidChangeConfiguration(e => {
+				if (e.affectsConfiguration('editor.multiCursorModifier')) {
+					this._update();
+				}
+			})
+		);
 	}
 
 	private _update(): void {
 		const editorConf = this.configurationService.getValue<{ multiCursorModifier: 'ctrlCmd' | 'alt' }>('editor');
-		const value = (editorConf.multiCursorModifier === 'ctrlCmd' ? 'ctrlCmd' : 'altKey');
+		const value = editorConf.multiCursorModifier === 'ctrlCmd' ? 'ctrlCmd' : 'altKey';
 		this._multiCursorModifier.set(value);
 	}
 }
@@ -74,7 +74,7 @@ MenuRegistry.appendMenuItem(MenuId.MenubarSelectionMenu, {
 	group: '4_config',
 	command: {
 		id: ToggleMultiCursorModifierAction.ID,
-		title: localize('miMultiCursorAlt', "Switch to Alt+Click for Multi-Cursor")
+		title: localize('miMultiCursorAlt', 'Switch to Alt+Click for Multi-Cursor')
 	},
 	when: multiCursorModifier.isEqualTo('ctrlCmd'),
 	order: 1
@@ -83,11 +83,9 @@ MenuRegistry.appendMenuItem(MenuId.MenubarSelectionMenu, {
 	group: '4_config',
 	command: {
 		id: ToggleMultiCursorModifierAction.ID,
-		title: (
-			isMacintosh
-				? localize('miMultiCursorCmd', "Switch to Cmd+Click for Multi-Cursor")
-				: localize('miMultiCursorCtrl', "Switch to Ctrl+Click for Multi-Cursor")
-		)
+		title: isMacintosh
+			? localize('miMultiCursorCmd', 'Switch to Cmd+Click for Multi-Cursor')
+			: localize('miMultiCursorCtrl', 'Switch to Ctrl+Click for Multi-Cursor')
 	},
 	when: multiCursorModifier.isEqualTo('altKey'),
 	order: 1

@@ -7,7 +7,11 @@ import { Codicon } from '../../../../../base/common/codicons.js';
 import { ThemeIcon } from '../../../../../base/common/themables.js';
 import { URI } from '../../../../../base/common/uri.js';
 import { localize } from '../../../../../nls.js';
-import type { IAgentModelRouterDecisionMatch, ModelRouterDecisionAction, ModelRouterDecisionReason } from '../../../../../platform/agentHost/common/meta/agentSystemNotificationMeta.js';
+import type {
+	IAgentModelRouterDecisionMatch,
+	ModelRouterDecisionAction,
+	ModelRouterDecisionReason
+} from '../../../../../platform/agentHost/common/meta/agentSystemNotificationMeta.js';
 import { IEditorOptions, IModalEditorOptions, IModalEditorOptionsProvider } from '../../../../../platform/editor/common/editor.js';
 import { Registry } from '../../../../../platform/registry/common/platform.js';
 import { registerIcon } from '../../../../../platform/theme/common/iconRegistry.js';
@@ -15,7 +19,11 @@ import { IEditorPaneRegistry } from '../../../../browser/editor.js';
 import { EditorExtensions, EditorInputCapabilities, IUntypedEditorInput } from '../../../../common/editor.js';
 import { EditorInput } from '../../../../common/editor/editorInput.js';
 
-const modelRoutersEditorIcon = registerIcon('model-routers-editor-label-icon', Codicon.typeHierarchySub, localize('modelRoutersEditorLabelIcon', 'Icon of the Model Routers editor label.'));
+const modelRoutersEditorIcon = registerIcon(
+	'model-routers-editor-label-icon',
+	Codicon.typeHierarchySub,
+	localize('modelRoutersEditorLabelIcon', 'Icon of the Model Routers editor label.')
+);
 
 export interface IModelRoutersEditorOptions extends IEditorOptions {
 	/** The file of a router to open to be changed, rather than listing the routers. */
@@ -27,7 +35,6 @@ export interface IModelRoutersEditorOptions extends IEditorOptions {
  * that has routers registers an editor pane for it.
  */
 export class ModelRoutersEditorInput extends EditorInput implements IModalEditorOptionsProvider {
-
 	static readonly ID: string = 'workbench.input.modelRouters';
 
 	readonly resource = undefined;
@@ -45,7 +52,7 @@ export class ModelRoutersEditorInput extends EditorInput implements IModalEditor
 	}
 
 	override getName(): string {
-		return localize('modelRoutersEditorInputName', "Model Routers");
+		return localize('modelRoutersEditorInputName', 'Model Routers');
 	}
 
 	override getIcon(): ThemeIcon {

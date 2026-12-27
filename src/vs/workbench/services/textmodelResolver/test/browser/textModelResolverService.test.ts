@@ -33,7 +33,6 @@ import { ILanguageDetectionService } from '../../../languageDetection/common/lan
 import { TextModelResolverService } from '../../common/textModelResolverService.js';
 
 suite('Workbench - TextModelResolverService', () => {
-
 	const disposables = new DisposableStore();
 	let instantiationService: IInstantiationService;
 	let accessor: TestServiceAccessor;
@@ -49,25 +48,27 @@ suite('Workbench - TextModelResolverService', () => {
 	});
 
 	test('resolve resource', async () => {
-		disposables.add(accessor.textModelResolverService.registerTextModelContentProvider('test', {
-			provideTextContent: async function (resource: URI): Promise<ITextModel | null> {
-				if (resource.scheme === 'test') {
-					const modelContent = 'Hello Test';
-					const languageSelection = accessor.languageService.createById('json');
+		disposables.add(
+			accessor.textModelResolverService.registerTextModelContentProvider('test', {
+				provideTextContent: async function (resource: URI): Promise<ITextModel | null> {
+					if (resource.scheme === 'test') {
+						const modelContent = 'Hello Test';
+						const languageSelection = accessor.languageService.createById('json');
 
-					return accessor.modelService.createModel(modelContent, languageSelection, resource);
+						return accessor.modelService.createModel(modelContent, languageSelection, resource);
+					}
+
+					return null;
 				}
-
-				return null;
-			}
-		}));
+			})
+		);
 
 		const resource = URI.from({ scheme: 'test', authority: null!, path: 'thePath' });
 		const input = instantiationService.createInstance(TextResourceEditorInput, resource, 'The Name', 'The Description', undefined, undefined);
 
 		const model = disposables.add(await input.resolve());
 		assert.ok(model);
-		assert.strictEqual(snapshotToString(((model as TextResourceEditorModel).createSnapshot()!)), 'Hello Test');
+		assert.strictEqual(snapshotToString((model as TextResourceEditorModel).createSnapshot()!), 'Hello Test');
 		let disposed = false;
 		const disposedPromise = new Promise<void>(resolve => {
 			Event.once(model.onWillDispose)(() => {
@@ -82,7 +83,9 @@ suite('Workbench - TextModelResolverService', () => {
 	});
 
 	test('resolve file', async function () {
-		const textModel = disposables.add(instantiationService.createInstance(TextFileEditorModel, toResource.call(this, '/path/file_resolver.txt'), 'utf8', undefined));
+		const textModel = disposables.add(
+			instantiationService.createInstance(TextFileEditorModel, toResource.call(this, '/path/file_resolver.txt'), 'utf8', undefined)
+		);
 		(<ITestTextFileEditorModelManager>accessor.textFileService.files).add(textModel.resource, textModel);
 
 		await textModel.resolve();
@@ -101,12 +104,14 @@ suite('Workbench - TextModelResolverService', () => {
 		});
 
 		ref.dispose();
-		await timeout(0);  // due to the reference resolving the model first which is async
+		await timeout(0); // due to the reference resolving the model first which is async
 		assert.strictEqual(disposed, true);
 	});
 
 	test('resolved dirty file eventually disposes', async function () {
-		const textModel = disposables.add(instantiationService.createInstance(TextFileEditorModel, toResource.call(this, '/path/file_resolver.txt'), 'utf8', undefined));
+		const textModel = disposables.add(
+			instantiationService.createInstance(TextFileEditorModel, toResource.call(this, '/path/file_resolver.txt'), 'utf8', undefined)
+		);
 		(<ITestTextFileEditorModelManager>accessor.textFileService.files).add(textModel.resource, textModel);
 
 		await textModel.resolve();
@@ -131,7 +136,9 @@ suite('Workbench - TextModelResolverService', () => {
 	});
 
 	test('resolved dirty file does not dispose when new reference created', async function () {
-		const textModel = disposables.add(instantiationService.createInstance(TextFileEditorModel, toResource.call(this, '/path/file_resolver.txt'), 'utf8', undefined));
+		const textModel = disposables.add(
+			instantiationService.createInstance(TextFileEditorModel, toResource.call(this, '/path/file_resolver.txt'), 'utf8', undefined)
+		);
 		(<ITestTextFileEditorModelManager>accessor.textFileService.files).add(textModel.resource, textModel);
 
 		await textModel.resolve();
@@ -180,17 +187,19 @@ suite('Workbench - TextModelResolverService', () => {
 
 	test('even loading documents should be refcounted', async () => {
 		let resolveModel!: Function;
-		const waitForIt = new Promise(resolve => resolveModel = resolve);
+		const waitForIt = new Promise(resolve => (resolveModel = resolve));
 
-		disposables.add(accessor.textModelResolverService.registerTextModelContentProvider('test', {
-			provideTextContent: async (resource: URI): Promise<ITextModel> => {
-				await waitForIt;
+		disposables.add(
+			accessor.textModelResolverService.registerTextModelContentProvider('test', {
+				provideTextContent: async (resource: URI): Promise<ITextModel> => {
+					await waitForIt;
 
-				const modelContent = 'Hello Test';
-				const languageSelection = accessor.languageService.createById('json');
-				return disposables.add(accessor.modelService.createModel(modelContent, languageSelection, resource));
-			}
-		}));
+					const modelContent = 'Hello Test';
+					const languageSelection = accessor.languageService.createById('json');
+					return disposables.add(accessor.modelService.createModel(modelContent, languageSelection, resource));
+				}
+			})
+		);
 
 		const uri = URI.from({ scheme: 'test', authority: null!, path: 'thePath' });
 
@@ -287,9 +296,11 @@ suite('Workbench - TextModelResolverService', () => {
 
 	test('synthetic creation establishes the reference before onModelAdded', async () => {
 		let pending: Promise<IReference<IResolvedTextEditorModel>> | undefined;
-		disposables.add(accessor.modelService.onModelAdded(model => {
-			pending = accessor.textModelResolverService.createModelReference(model.uri);
-		}));
+		disposables.add(
+			accessor.modelService.onModelAdded(model => {
+				pending = accessor.textModelResolverService.createModelReference(model.uri);
+			})
+		);
 		const owner = disposables.add(await accessor.textModelResolverService.createSyntheticDocument('', null));
 		assert.ok(pending);
 		const reference = disposables.add(await pending);
@@ -307,27 +318,40 @@ suite('Workbench - TextModelResolverService', () => {
 		const language = accessor.languageService.createById('json');
 		const first = disposables.add(await accessor.textModelResolverService.createSyntheticDocument(createTextBufferFactory('{}'), language));
 		const second = disposables.add(await accessor.textModelResolverService.createSyntheticDocument('', null));
-		assert.deepStrictEqual({
-			content: first.object.textEditorModel.getValue(),
-			language: first.object.getLanguageId(),
-			unique: first.object.textEditorModel.uri.toString() !== second.object.textEditorModel.uri.toString(),
-			scheme: first.object.textEditorModel.uri.scheme,
-		}, { content: '{}', language: 'json', unique: true, scheme: Schemas.inMemory });
-		const disposed = Promise.all([Event.toPromise(first.object.textEditorModel.onWillDispose), Event.toPromise(second.object.textEditorModel.onWillDispose)]);
+		assert.deepStrictEqual(
+			{
+				content: first.object.textEditorModel.getValue(),
+				language: first.object.getLanguageId(),
+				unique: first.object.textEditorModel.uri.toString() !== second.object.textEditorModel.uri.toString(),
+				scheme: first.object.textEditorModel.uri.scheme
+			},
+			{ content: '{}', language: 'json', unique: true, scheme: Schemas.inMemory }
+		);
+		const disposed = Promise.all([
+			Event.toPromise(first.object.textEditorModel.onWillDispose),
+			Event.toPromise(second.object.textEditorModel.onWillDispose)
+		]);
 		first.dispose();
 		second.dispose();
 		await disposed;
 	});
 
 	test('failed synthetic wrapper construction releases the text model', async () => {
-		const services = disposables.add(instantiationService.createChild(new ServiceCollection(
-			[ILanguageDetectionService, new SyncDescriptor(class extends mock<ILanguageDetectionService>() {
-				constructor() {
-					super();
-					throw new Error('Wrapper construction failed');
-				}
-			})],
-		)));
+		const services = disposables.add(
+			instantiationService.createChild(
+				new ServiceCollection([
+					ILanguageDetectionService,
+					new SyncDescriptor(
+						class extends mock<ILanguageDetectionService>() {
+							constructor() {
+								super();
+								throw new Error('Wrapper construction failed');
+							}
+						}
+					)
+				])
+			)
+		);
 		const resolver = disposables.add(services.createInstance(TextModelResolverService));
 		await assert.rejects(resolver.createSyntheticDocument('', null), /Wrapper construction failed/);
 		assert.deepStrictEqual(accessor.modelService.getModels(), []);
@@ -335,15 +359,20 @@ suite('Workbench - TextModelResolverService', () => {
 
 	for (const added of [false, true]) {
 		test(`multi-diff synthetic side shares its lifetime with document references (added: ${added})`, async () => {
-			const services = disposables.add(instantiationService.createChild(new ServiceCollection(
-				[IDiffProviderFactoryService, new TestDiffProviderFactoryService()],
-			)));
+			const services = disposables.add(
+				instantiationService.createChild(new ServiceCollection([IDiffProviderFactoryService, new TestDiffProviderFactoryService()]))
+			);
 			const textModel = accessor.modelService.createModel('content', null);
 			const source = new DiffItemSource(textModel.uri, textModel);
-			const document = disposables.add(RefCounted.createOfNonDisposable<IDocumentDiffItem>({
-				original: added ? undefined : source,
-				modified: added ? source : undefined,
-			}, textModel));
+			const document = disposables.add(
+				RefCounted.createOfNonDisposable<IDocumentDiffItem>(
+					{
+						original: added ? undefined : source,
+						modified: added ? source : undefined
+					},
+					textModel
+				)
+			);
 			const parent = disposables.add(services.createInstance(MultiDiffEditorViewModel, { documents: ValueWithChangeEvent.const([document]) }));
 			await parent.waitForDiffOr1s();
 			const item = parent.items.get()[0];
@@ -352,11 +381,14 @@ suite('Workbench - TextModelResolverService', () => {
 			const first = disposables.add(await accessor.textModelResolverService.createModelReference(empty.uri));
 			first.dispose();
 			await timeout(0);
-			assert.deepStrictEqual({
-				empty: empty.getValue(),
-				missingUri: added ? item.originalUri : item.modifiedUri,
-				alive: item.isAlive.get(),
-			}, { empty: '', missingUri: undefined, alive: true });
+			assert.deepStrictEqual(
+				{
+					empty: empty.getValue(),
+					missingUri: added ? item.originalUri : item.modifiedUri,
+					alive: item.isAlive.get()
+				},
+				{ empty: '', missingUri: undefined, alive: true }
+			);
 
 			const second = disposables.add(await accessor.textModelResolverService.createModelReference(empty.uri));
 			parent.dispose();
@@ -375,7 +407,7 @@ suite('Workbench - TextModelResolverService', () => {
 				const created = new DeferredPromise<ITextModel>();
 				const finish = new DeferredPromise<void>();
 				let creationCount = 0;
-				const resolver = new class extends mock<ITextModelService>() {
+				const resolver = new (class extends mock<ITextModelService>() {
 					override async createSyntheticDocument(): Promise<IReference<IResolvedTextEditorModel>> {
 						const reference = disposables.add(await accessor.textModelResolverService.createSyntheticDocument('', null));
 						if (++creationCount === pendingSide) {
@@ -384,18 +416,31 @@ suite('Workbench - TextModelResolverService', () => {
 						}
 						return reference;
 					}
-				}();
-				const services = disposables.add(instantiationService.createChild(new ServiceCollection(
-					[ITextModelService, resolver],
-					[IDiffProviderFactoryService, new TestDiffProviderFactoryService()],
-				)));
+				})();
+				const services = disposables.add(
+					instantiationService.createChild(
+						new ServiceCollection([ITextModelService, resolver], [IDiffProviderFactoryService, new TestDiffProviderFactoryService()])
+					)
+				);
 				let sourceDisposed = false;
-				const document = disposables.add(RefCounted.createOfNonDisposable<IDocumentDiffItem>({ original: undefined, modified: undefined }, toDisposable(() => sourceDisposed = true)));
+				const document = disposables.add(
+					RefCounted.createOfNonDisposable<IDocumentDiffItem>(
+						{ original: undefined, modified: undefined },
+						toDisposable(() => (sourceDisposed = true))
+					)
+				);
 				let documents: readonly RefCounted<IDocumentDiffItem>[] = [document];
 				const changed = disposables.add(new Emitter<void>());
-				const parent = disposables.add(services.createInstance(MultiDiffEditorViewModel, {
-					documents: { get value() { return documents; }, onDidChange: changed.event },
-				}));
+				const parent = disposables.add(
+					services.createInstance(MultiDiffEditorViewModel, {
+						documents: {
+							get value() {
+								return documents;
+							},
+							onDidChange: changed.event
+						}
+					})
+				);
 				const pending = parent.waitForDiffOr1s();
 				const model = await created.p;
 				if (disposeParent) {
@@ -410,11 +455,14 @@ suite('Workbench - TextModelResolverService', () => {
 				await finish.complete();
 				await pending;
 				await disposed;
-				assert.deepStrictEqual({
-					sourceDisposed,
-					creationCount,
-					models: accessor.modelService.getModels(),
-				}, { sourceDisposed: true, creationCount: pendingSide, models: [] });
+				assert.deepStrictEqual(
+					{
+						sourceDisposed,
+						creationCount,
+						models: accessor.modelService.getModels()
+					},
+					{ sourceDisposed: true, creationCount: pendingSide, models: [] }
+				);
 			});
 		}
 	}
@@ -423,7 +471,7 @@ suite('Workbench - TextModelResolverService', () => {
 		const secondRequested = new DeferredPromise<void>();
 		const fail = new DeferredPromise<void>();
 		let creationCount = 0;
-		const resolver = new class extends mock<ITextModelService>() {
+		const resolver = new (class extends mock<ITextModelService>() {
 			override async createSyntheticDocument(): Promise<IReference<IResolvedTextEditorModel>> {
 				if (++creationCount === 2) {
 					await secondRequested.complete();
@@ -432,13 +480,15 @@ suite('Workbench - TextModelResolverService', () => {
 				}
 				return accessor.textModelResolverService.createSyntheticDocument('', null);
 			}
-		}();
+		})();
 		const services = disposables.add(instantiationService.createChild(new ServiceCollection([ITextModelService, resolver])));
 		let sourceDisposed = false;
-		const document = disposables.add(RefCounted.createOfNonDisposable<IDocumentDiffItem>(
-			{ original: undefined, modified: undefined },
-			toDisposable(() => sourceDisposed = true),
-		));
+		const document = disposables.add(
+			RefCounted.createOfNonDisposable<IDocumentDiffItem>(
+				{ original: undefined, modified: undefined },
+				toDisposable(() => (sourceDisposed = true))
+			)
+		);
 		const parent = disposables.add(services.createInstance(MultiDiffEditorViewModel, { documents: ValueWithChangeEvent.const([document]) }));
 		const rejected = assert.rejects(parent.waitForDiffOr1s(), /Synthetic resolution failed/);
 		await secondRequested.p;
@@ -452,10 +502,7 @@ suite('Workbench - TextModelResolverService', () => {
 	test('resolve inMemory throws when model not found', async () => {
 		const resource = URI.from({ scheme: Schemas.inMemory, path: '/test/nonExistent' });
 
-		await assert.rejects(
-			() => accessor.textModelResolverService.createModelReference(resource),
-			/Unable to resolve text model content for resource/
-		);
+		await assert.rejects(() => accessor.textModelResolverService.createModelReference(resource), /Unable to resolve text model content for resource/);
 	});
 
 	test('resolve inMemory disposes when last reference released', async () => {

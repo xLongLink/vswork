@@ -17,7 +17,7 @@ export enum HookSourceFormat {
 	/** GitHub Copilot hooks .json format */
 	Copilot = 'copilot',
 	/** Claude settings.json / settings.local.json format */
-	Claude = 'claude',
+	Claude = 'claude'
 }
 
 /**
@@ -41,8 +41,7 @@ export function getHookSourceFormat(fileUri: URI): HookSourceFormat {
  * Claude Code hooks use capitalised event names by design and are never treated as Local-format hooks.
  */
 export function isClaudeHookFile(fileUri: URI): boolean {
-	return getHookSourceFormat(fileUri) === HookSourceFormat.Claude
-		|| fileUri.path.split('/').some(segment => segment.toLowerCase() === '.claude');
+	return getHookSourceFormat(fileUri) === HookSourceFormat.Claude || fileUri.path.split('/').some(segment => segment.toLowerCase() === '.claude');
 }
 
 /**
@@ -126,12 +125,7 @@ export interface IParseHooksFromFileResult {
 /**
  * Parses hooks from any supported format, auto-detecting the format from the file URI.
  */
-export function parseHooksFromFile(
-	fileUri: URI,
-	json: unknown,
-	workspaceRootUri: URI | undefined,
-	userHome: string
-): IParseHooksFromFileResult {
+export function parseHooksFromFile(fileUri: URI, json: unknown, workspaceRootUri: URI | undefined, userHome: string): IParseHooksFromFileResult {
 	const format = getHookSourceFormat(fileUri);
 
 	let hooks: Map<HookType, { hooks: IHookCommand[]; originalId: string }>;

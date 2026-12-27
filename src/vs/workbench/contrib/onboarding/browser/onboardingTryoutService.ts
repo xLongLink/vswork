@@ -11,13 +11,28 @@ import { Disposable, DisposableStore, toDisposable } from '../../../../base/comm
 import { generateUuid, isUUID } from '../../../../base/common/uuid.js';
 import { localize } from '../../../../nls.js';
 import { IContextKeyService } from '../../../../platform/contextkey/common/contextkey.js';
-import { IOnboardingTryoutRunOptions, isOnboardingTryoutSource, OnboardingTryoutSource } from '../../../../platform/onboarding/common/onboardingTryoutHandoff.js';
+import {
+	IOnboardingTryoutRunOptions,
+	isOnboardingTryoutSource,
+	OnboardingTryoutSource
+} from '../../../../platform/onboarding/common/onboardingTryoutHandoff.js';
 import { ITelemetryService } from '../../../../platform/telemetry/common/telemetry.js';
 import { IChatEntitlementService, chatRequiresSetup } from '../../../services/chat/common/chatEntitlementService.js';
 import { IWorkbenchEnvironmentService } from '../../../services/environment/common/environmentService.js';
 import { onboardingScenarioRegistry } from '../common/onboardingRegistry.js';
 import { IOnboardingRunResult, IOnboardingScenario } from '../common/onboardingScenario.js';
-import { AGENTS_WINDOW_TRYOUT_PRESENTATION_KIND, IOnboardingTryoutRunContext, IOnboardingTryoutScenario, IOnboardingTryoutService, IOnboardingTryoutUnavailable, onboardingTryoutPresentationRegistry, OnboardingTryoutAvailability, OnboardingTryoutResult, parseOnboardingTryoutArguments, RUN_ONBOARDING_TRYOUT_COMMAND_ID } from '../common/onboardingTryout.js';
+import {
+	AGENTS_WINDOW_TRYOUT_PRESENTATION_KIND,
+	IOnboardingTryoutRunContext,
+	IOnboardingTryoutScenario,
+	IOnboardingTryoutService,
+	IOnboardingTryoutUnavailable,
+	onboardingTryoutPresentationRegistry,
+	OnboardingTryoutAvailability,
+	OnboardingTryoutResult,
+	parseOnboardingTryoutArguments,
+	RUN_ONBOARDING_TRYOUT_COMMAND_ID
+} from '../common/onboardingTryout.js';
 
 type TryoutEvent = {
 	tryoutId: string;
@@ -27,8 +42,16 @@ type TryoutEvent = {
 
 type TryoutClassification = {
 	tryoutId: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The registered product-owned feature example identifier.' };
-	runId: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'An ephemeral random identifier correlating one tryout run, including native window handoff.' };
-	source: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The product entry point: releaseNotes, externalLink, or direct. External links do not identify a website origin.' };
+	runId: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'An ephemeral random identifier correlating one tryout run, including native window handoff.';
+	};
+	source: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'The product entry point: releaseNotes, externalLink, or direct. External links do not identify a website origin.';
+	};
 };
 
 type TryoutStartedClassification = TryoutClassification & {
@@ -47,11 +70,28 @@ type TryoutOutcomeEvent = TryoutEvent & {
 type TryoutOutcomeClassification = TryoutClassification & {
 	owner: 'ntrogh';
 	comment: 'The terminal result of a feature example in its execution window. Guidance completion is distinct from launching the example or adopting the feature.';
-	result: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The result: opened, executed, prepared, unavailable, cancelled, or error.' };
-	launchResult: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Whether the example opened, executed, or prepared before ending, or none if it did not launch.' };
-	guidanceOutcome: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The guide outcome when observed: completed, skipped, dismissed, aborted, or notShown.' };
+	result: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'The result: opened, executed, prepared, unavailable, cancelled, or error.';
+	};
+	launchResult: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Whether the example opened, executed, or prepared before ending, or none if it did not launch.';
+	};
+	guidanceOutcome: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'The guide outcome when observed: completed, skipped, dismissed, aborted, or notShown.';
+	};
 	dismissReason: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The bounded action that ended the guide, when observed.' };
-	durationMs: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; isMeasurement: true; comment: 'Elapsed time for the execution attempt, including preparation, in milliseconds.' };
+	durationMs: {
+		classification: 'SystemMetaData';
+		purpose: 'PerformanceAndHealth';
+		isMeasurement: true;
+		comment: 'Elapsed time for the execution attempt, including preparation, in milliseconds.';
+	};
 };
 
 function isTryout(scenario: IOnboardingScenario): scenario is IOnboardingTryoutScenario {
@@ -66,7 +106,6 @@ interface IActiveTryoutRun {
 }
 
 export class OnboardingTryoutService extends Disposable implements IOnboardingTryoutService {
-
 	declare readonly _serviceBrand: undefined;
 
 	private readonly _onDidChange = this._register(new Emitter<void>());
@@ -80,17 +119,19 @@ export class OnboardingTryoutService extends Disposable implements IOnboardingTr
 		@IContextKeyService private readonly contextKeyService: IContextKeyService,
 		@IChatEntitlementService private readonly chatEntitlementService: IChatEntitlementService,
 		@IWorkbenchEnvironmentService private readonly environmentService: IWorkbenchEnvironmentService,
-		@ITelemetryService private readonly telemetryService: ITelemetryService,
+		@ITelemetryService private readonly telemetryService: ITelemetryService
 	) {
 		super();
 
 		this._register(onboardingScenarioRegistry.onDidChange(() => this.refreshContributions()));
 		this._register(onboardingTryoutPresentationRegistry.onDidChange(() => this.refreshContributions()));
-		this._register(contextKeyService.onDidChangeContext(event => {
-			if (event.affectsSome(this.contextKeys)) {
-				this._onDidChange.fire();
-			}
-		}));
+		this._register(
+			contextKeyService.onDidChangeContext(event => {
+				if (event.affectsSome(this.contextKeys)) {
+					this._onDidChange.fire();
+				}
+			})
+		);
 		this._register(chatEntitlementService.onDidChangeSentiment(() => this._onDidChange.fire()));
 		this._register(chatEntitlementService.onDidChangeEntitlement(() => this._onDidChange.fire()));
 		this._register(chatEntitlementService.onDidChangeAnonymous(() => this._onDidChange.fire()));
@@ -140,7 +181,7 @@ export class OnboardingTryoutService extends Disposable implements IOnboardingTr
 			const presentation = onboardingTryoutPresentationRegistry.get(AGENTS_WINDOW_TRYOUT_PRESENTATION_KIND);
 			return presentation
 				? presentation.getAvailability(scenario)
-				: { kind: 'unavailable', message: localize('onboarding.tryout.agentsUnavailable', "This example requires the desktop Agents window.") };
+				: { kind: 'unavailable', message: localize('onboarding.tryout.agentsUnavailable', 'This example requires the desktop Agents window.') };
 		}
 
 		if (scenario.tryout.isAI) {
@@ -148,24 +189,26 @@ export class OnboardingTryoutService extends Disposable implements IOnboardingTr
 			if (sentiment.disabledInWorkspace) {
 				return {
 					kind: 'unavailable',
-					message: localize('onboarding.tryout.chatDisabledInWorkspace', "Chat is disabled in this workspace."),
+					message: localize('onboarding.tryout.chatDisabledInWorkspace', 'Chat is disabled in this workspace.')
 				};
 			}
-			if (chatRequiresSetup({
-				completed: !!sentiment.completed,
-				disabled: !!sentiment.disabled,
-				untrusted: !!sentiment.untrusted,
-				entitlement: this.chatEntitlementService.entitlement,
-				anonymous: this.chatEntitlementService.anonymous,
-				hasByokModels: this.chatEntitlementService.hasByokModels,
-			})) {
+			if (
+				chatRequiresSetup({
+					completed: !!sentiment.completed,
+					disabled: !!sentiment.disabled,
+					untrusted: !!sentiment.untrusted,
+					entitlement: this.chatEntitlementService.entitlement,
+					anonymous: this.chatEntitlementService.anonymous,
+					hasByokModels: this.chatEntitlementService.hasByokModels
+				})
+			) {
 				return {
 					kind: 'unavailable',
-					message: localize('onboarding.tryout.chatSetupRequired', "Set up Chat before trying this example."),
+					message: localize('onboarding.tryout.chatSetupRequired', 'Set up Chat before trying this example.'),
 					action: {
-						label: localize('onboarding.tryout.setUpChat', "Set Up Chat"),
-						command: { id: 'workbench.action.chat.triggerSetup' },
-					},
+						label: localize('onboarding.tryout.setUpChat', 'Set Up Chat'),
+						command: { id: 'workbench.action.chat.triggerSetup' }
+					}
 				};
 			}
 		}
@@ -173,8 +216,10 @@ export class OnboardingTryoutService extends Disposable implements IOnboardingTr
 		if (scenario.when && !this.contextKeyService.contextMatchesRules(scenario.when)) {
 			return {
 				kind: 'unavailable',
-				message: scenario.tryout.unavailableMessage ?? localize('onboarding.tryout.notAvailableHere', "This example is not available in the current context."),
-				action: scenario.tryout.setup,
+				message:
+					scenario.tryout.unavailableMessage ??
+					localize('onboarding.tryout.notAvailableHere', 'This example is not available in the current context.'),
+				action: scenario.tryout.setup
 			};
 		}
 
@@ -193,8 +238,8 @@ export class OnboardingTryoutService extends Disposable implements IOnboardingTr
 
 	run(id: string, token = CancellationToken.None, options?: IOnboardingTryoutRunOptions): Promise<OnboardingTryoutResult> {
 		parseOnboardingTryoutArguments([id]);
-		if (options && (!isOnboardingTryoutSource(options.source) || options.runId !== undefined && !isUUID(options.runId))) {
-			throw new Error(localize('onboarding.tryout.invalidRunOptions', "The feature example run context is invalid."));
+		if (options && (!isOnboardingTryoutSource(options.source) || (options.runId !== undefined && !isUUID(options.runId)))) {
+			throw new Error(localize('onboarding.tryout.invalidRunOptions', 'The feature example run context is invalid.'));
 		}
 		if (this.activeRun?.id === id && !this.activeRun.cancellation.token.isCancellationRequested) {
 			return this.activeRun.promise;
@@ -207,7 +252,7 @@ export class OnboardingTryoutService extends Disposable implements IOnboardingTr
 			id,
 			store,
 			cancellation,
-			promise: Promise.resolve({ kind: 'cancelled' }),
+			promise: Promise.resolve({ kind: 'cancelled' })
 		};
 		this.activeRun = activeRun;
 		store.add(toDisposable(() => cancellation.dispose(true)));
@@ -216,9 +261,10 @@ export class OnboardingTryoutService extends Disposable implements IOnboardingTr
 			await Promise.resolve();
 			const scenario = this.getTryout(id);
 			const runOptions = { source: options?.source ?? 'direct', runId: options?.runId ?? generateUuid() } satisfies IOnboardingTryoutRunOptions;
-			const telemetryData: TryoutEvent | undefined = scenario && (scenario.tryout.targetWindow !== 'agents' || this.environmentService.isSessionsWindow)
-				? { tryoutId: scenario.id, ...runOptions }
-				: undefined;
+			const telemetryData: TryoutEvent | undefined =
+				scenario && (scenario.tryout.targetWindow !== 'agents' || this.environmentService.isSessionsWindow)
+					? { tryoutId: scenario.id, ...runOptions }
+					: undefined;
 			const startTime = Date.now();
 			let result: OnboardingTryoutResult | undefined;
 			let launchResult: TryoutOutcomeEvent['launchResult'] = 'none';
@@ -235,12 +281,16 @@ export class OnboardingTryoutService extends Disposable implements IOnboardingTr
 			};
 			try {
 				result = await this.doRun({
-					id, token: cancellation.token, store, options: runOptions, onDidLaunch,
+					id,
+					token: cancellation.token,
+					store,
+					options: runOptions,
+					onDidLaunch,
 					onDidFinishGuidance: guidance => {
 						if (!finished) {
 							guidanceResult = guidance;
 						}
-					},
+					}
 				});
 				if (result.kind === 'opened' || result.kind === 'executed' || result.kind === 'prepared') {
 					onDidLaunch(result.kind);
@@ -265,7 +315,7 @@ export class OnboardingTryoutService extends Disposable implements IOnboardingTr
 						launchResult,
 						guidanceOutcome: guidanceResult ? (guidanceResult.shown ? guidanceResult.outcome : 'notShown') : undefined,
 						dismissReason: guidanceResult?.dismissReason,
-						durationMs: Date.now() - startTime,
+						durationMs: Date.now() - startTime
 					});
 				}
 			}
@@ -312,13 +362,13 @@ export class OnboardingTryoutService extends Disposable implements IOnboardingTr
 	private unavailable(): IOnboardingTryoutUnavailable {
 		return {
 			kind: 'unavailable',
-			message: localize('onboarding.tryout.unavailable', "This feature example is not available in this version."),
+			message: localize('onboarding.tryout.unavailable', 'This feature example is not available in this version.')
 		};
 	}
 
 	private asResult(availability: Exclude<OnboardingTryoutAvailability, { readonly kind: 'ready' }>): OnboardingTryoutResult {
 		return availability.kind === 'hidden'
-			? { kind: 'unavailable', message: localize('onboarding.tryout.aiHidden', "AI features are disabled.") }
+			? { kind: 'unavailable', message: localize('onboarding.tryout.aiHidden', 'AI features are disabled.') }
 			: availability;
 	}
 }

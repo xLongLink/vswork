@@ -49,7 +49,6 @@ interface IStoredWorkingSets {
  * location is gone) swaps the editors of the last session out.
  */
 export class FolderLocationWorkingSetsContribution extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.folderLocationWorkingSets';
 
 	private readonly sequencer = new Sequencer();
@@ -88,7 +87,7 @@ export class FolderLocationWorkingSetsContribution extends Disposable implements
 	) {
 		super();
 
-		this._register(toDisposable(() => this.disposed = true));
+		this._register(toDisposable(() => (this.disposed = true)));
 
 		const stored = this.load();
 		this.workingSets = stored.entries;
@@ -101,12 +100,18 @@ export class FolderLocationWorkingSetsContribution extends Disposable implements
 		// A restored backup makes its editor dirty, and an unregistered working copy discards its backup
 		// An editor can change whether it closes without its working copy changing, for example when a save fails
 		const onDidChangeEditorDirty = Event.filter(editorService.onDidEditorsChange, e => e.event.kind === GroupModelChangeKind.EDITOR_DIRTY);
-		this._register(Event.any<unknown>(this.workingCopyService.onDidChangeDirty, this.workingCopyService.onDidUnregister, onDidChangeEditorDirty)(() => {
-			this.workingCopyGeneration++;
-			if (this.deferred) {
-				this.reconcile();
-			}
-		}));
+		this._register(
+			Event.any<unknown>(
+				this.workingCopyService.onDidChangeDirty,
+				this.workingCopyService.onDidUnregister,
+				onDidChangeEditorDirty
+			)(() => {
+				this.workingCopyGeneration++;
+				if (this.deferred) {
+					this.reconcile();
+				}
+			})
+		);
 		this.reconcile();
 	}
 
@@ -129,34 +134,38 @@ export class FolderLocationWorkingSetsContribution extends Disposable implements
 	private reconcile(): void {
 		// Always queue: the owner can still change while an earlier apply is pending, so
 		// whether anything is left to do is decided once the earlier work has settled.
-		this.sequencer.queue(async () => {
-			this.deferred = false;
+		this.sequencer
+			.queue(async () => {
+				this.deferred = false;
 
-			// Restored editors, for example untitled ones whose backup is still being restored, must not be closed
-			await this.editorGroupsService.whenRestored;
+				// Restored editors, for example untitled ones whose backup is still being restored, must not be closed
+				await this.editorGroupsService.whenRestored;
 
-			// Outside of a workspace that supports locations nothing is switched or saved, and the stored data is kept
-			const entering = this.getCurrentKey();
-			if (this.disposed || !this.owner || !entering || (this.owner === entering && !this.partial)) {
-				return;
-			}
-
-			// Closing an input whose backup is not restored yet discards the backup, and closing a side by side editor disposes
-			// its dirty sides: retried once inputs change their dirty state. A change that comes in while the backups are
-			// queried could be missed by them, so it checks again right away.
-			const generation = this.workingCopyGeneration;
-			this.deferred = await this.wouldCloseUnsavedInputs();
-			if (this.deferred || this.disposed) {
-				if (this.deferred && generation !== this.workingCopyGeneration) {
-					this.reconcile();
-				} else if (this.deferred) {
-					this.logService.info('[folderLocation] Deferring the switch of the editors until their backups are restored and the dirty sides of closing side by side editors are saved');
+				// Outside of a workspace that supports locations nothing is switched or saved, and the stored data is kept
+				const entering = this.getCurrentKey();
+				if (this.disposed || !this.owner || !entering || (this.owner === entering && !this.partial)) {
+					return;
 				}
-				return;
-			}
 
-			await this.switchWorkingSet(this.owner, entering);
-		}).catch(error => this.logService.error('[folderLocation] Failed to switch the editors', error));
+				// Closing an input whose backup is not restored yet discards the backup, and closing a side by side editor disposes
+				// its dirty sides: retried once inputs change their dirty state. A change that comes in while the backups are
+				// queried could be missed by them, so it checks again right away.
+				const generation = this.workingCopyGeneration;
+				this.deferred = await this.wouldCloseUnsavedInputs();
+				if (this.deferred || this.disposed) {
+					if (this.deferred && generation !== this.workingCopyGeneration) {
+						this.reconcile();
+					} else if (this.deferred) {
+						this.logService.info(
+							'[folderLocation] Deferring the switch of the editors until their backups are restored and the dirty sides of closing side by side editors are saved'
+						);
+					}
+					return;
+				}
+
+				await this.switchWorkingSet(this.owner, entering);
+			})
+			.catch(error => this.logService.error('[folderLocation] Failed to switch the editors', error));
 	}
 
 	/**
@@ -174,9 +183,9 @@ export class FolderLocationWorkingSetsContribution extends Disposable implements
 		const backups = await this.workingCopyBackupService.getBackups();
 
 		// The editors are only looked at once the backups are known, so that they are current
-		return this.getClosingInputs().some(({ input, side }) => input.isDirty()
-			? side
-			: backups.some(backup => this.uriIdentityService.extUri.isEqual(input.resource, backup.resource)));
+		return this.getClosingInputs().some(({ input, side }) =>
+			input.isDirty() ? side : backups.some(backup => this.uriIdentityService.extUri.isEqual(input.resource, backup.resource))
+		);
 	}
 
 	/**
@@ -209,7 +218,6 @@ export class FolderLocationWorkingSetsContribution extends Disposable implements
 	}
 
 	private async switchWorkingSet(leaving: string, entering: string): Promise<void> {
-
 		// Save the editors of the location being left. Nothing is saved for an empty editor
 		// area so that the location restores to what it had before the editors were closed.
 		// The editors of the main part and of the windows that are part of working sets count.
@@ -234,13 +242,13 @@ export class FolderLocationWorkingSetsContribution extends Disposable implements
 			this.partial = true;
 			this.store();
 		}
-		if (target && await this.tryApply(target.workingSet)) {
+		if (target && (await this.tryApply(target.workingSet))) {
 			this.owner = entering;
 			this.partial = false;
 			this.store();
 			return;
 		}
-		if (leaving !== entering && await this.tryApply('empty')) {
+		if (leaving !== entering && (await this.tryApply('empty'))) {
 			this.owner = entering;
 			this.partial = false;
 			this.store();

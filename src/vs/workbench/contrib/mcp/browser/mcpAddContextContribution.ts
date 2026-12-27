@@ -38,20 +38,22 @@ export class McpAddContextContribution extends Disposable implements IWorkbenchC
 			return enabled;
 		});
 
-		this._register(autorun(reader => {
-			const enabled = hasServersWithResources.read(reader);
-			if (enabled && !this._addContextMenu.value) {
-				this._registerAddContextMenu();
-			} else {
-				this._addContextMenu.clear();
-			}
-		}));
+		this._register(
+			autorun(reader => {
+				const enabled = hasServersWithResources.read(reader);
+				if (enabled && !this._addContextMenu.value) {
+					this._registerAddContextMenu();
+				} else {
+					this._addContextMenu.clear();
+				}
+			})
+		);
 	}
 
 	private _registerAddContextMenu() {
 		this._addContextMenu.value = this._chatContextPickService.registerChatContextItem({
 			type: 'pickerPick',
-			label: localize('mcp.addContext', "MCP Resources..."),
+			label: localize('mcp.addContext', 'MCP Resources...'),
 			icon: Codicon.mcp,
 			isEnabled(widget) {
 				return !!widget.attachmentCapabilities.supportsMCPAttachments;
@@ -59,7 +61,7 @@ export class McpAddContextContribution extends Disposable implements IWorkbenchC
 			asPicker: () => {
 				const helper = this._instantiationService.createInstance(McpResourcePickHelper);
 				return {
-					placeholder: localize('mcp.addContext.placeholder', "Select MCP Resource..."),
+					placeholder: localize('mcp.addContext.placeholder', 'Select MCP Resource...'),
 					picks: (_query, token) => this._getResourcePicks(token, helper),
 					goBack: () => {
 						return helper.navigateBack();
@@ -68,7 +70,7 @@ export class McpAddContextContribution extends Disposable implements IWorkbenchC
 						helper.dispose();
 					}
 				};
-			},
+			}
 		});
 	}
 
@@ -76,7 +78,6 @@ export class McpAddContextContribution extends Disposable implements IWorkbenchC
 		const picksObservable = helper.getPicks(token);
 
 		return derived(this, reader => {
-
 			const pickItems = picksObservable.read(reader);
 			const picks: ChatContextPick[] = [];
 

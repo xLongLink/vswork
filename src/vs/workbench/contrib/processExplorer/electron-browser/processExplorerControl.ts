@@ -13,7 +13,6 @@ import { IProductService } from '../../../../platform/product/common/productServ
 import { ProcessExplorerControl } from '../browser/processExplorerControl.js';
 
 export class NativeProcessExplorerControl extends ProcessExplorerControl {
-
 	constructor(
 		container: HTMLElement,
 		@IInstantiationService instantiationService: IInstantiationService,

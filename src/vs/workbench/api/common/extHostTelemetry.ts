@@ -23,7 +23,6 @@ type ExtHostTelemetryEventData = Record<string, any> & {
 };
 
 export class ExtHostTelemetry extends Disposable implements ExtHostTelemetryShape {
-
 	readonly _serviceBrand: undefined;
 
 	private readonly _onDidChangeTelemetryEnabled = this._register(new Emitter<boolean>());
@@ -42,17 +41,18 @@ export class ExtHostTelemetry extends Disposable implements ExtHostTelemetryShap
 	constructor(
 		isWorker: boolean,
 		@IExtHostInitDataService private readonly initData: IExtHostInitDataService,
-		@ILoggerService loggerService: ILoggerService,
+		@ILoggerService loggerService: ILoggerService
 	) {
 		super();
 		this._inLoggingOnlyMode = this.initData.environment.isExtensionTelemetryLoggingOnly;
 		const id = initData.remote.isRemote ? 'remoteExtHostTelemetry' : isWorker ? 'workerExtHostTelemetry' : 'extHostTelemetry';
-		this._outputLogger = this._register(loggerService.createLogger(id,
-			{
-				name: localize('extensionTelemetryLog', "Extension Telemetry{0}", this._inLoggingOnlyMode ? ' (Not Sent)' : ''),
+		this._outputLogger = this._register(
+			loggerService.createLogger(id, {
+				name: localize('extensionTelemetryLog', 'Extension Telemetry{0}', this._inLoggingOnlyMode ? ' (Not Sent)' : ''),
 				hidden: true,
-				group: TelemetryLogGroup,
-			}));
+				group: TelemetryLogGroup
+			})
+		);
 	}
 
 	getTelemetryConfiguration(): boolean {
@@ -187,7 +187,6 @@ export class ExtHostTelemetry extends Disposable implements ExtHostTelemetryShap
 }
 
 export class ExtHostTelemetryLogger {
-
 	static validateSender(sender: vscode.TelemetrySender): void {
 		if (typeof sender !== 'object') {
 			throw new TypeError('TelemetrySender argument is invalid');
@@ -345,7 +344,7 @@ export class ExtHostTelemetryLogger {
 				let tempSender: vscode.TelemetrySender | undefined = this._sender;
 				this._sender = undefined;
 				this._apiObject = undefined;
-				Promise.resolve(tempSender.flush!()).then(tempSender = undefined);
+				Promise.resolve(tempSender.flush!()).then((tempSender = undefined));
 			} else {
 				this._sender = undefined;
 			}
@@ -364,4 +363,4 @@ export function isNewAppInstall(firstSessionDate: string): boolean {
 }
 
 export const IExtHostTelemetry = createDecorator<IExtHostTelemetry>('IExtHostTelemetry');
-export interface IExtHostTelemetry extends ExtHostTelemetry, ExtHostTelemetryShape { }
+export interface IExtHostTelemetry extends ExtHostTelemetry, ExtHostTelemetryShape {}

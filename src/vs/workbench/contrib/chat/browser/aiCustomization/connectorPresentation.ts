@@ -20,33 +20,35 @@ interface IConnectorRowPresentation {
 export function getConnectorStatusLabel(connectionStatus: CopilotConnectorConnectionStatus): string {
 	switch (connectionStatus) {
 		case 'unknown':
-			return localize('connectors.status.unknown', "Connection status not checked");
+			return localize('connectors.status.unknown', 'Connection status not checked');
 		case 'connected':
-			return localize('connectors.status.connected', "Connected");
+			return localize('connectors.status.connected', 'Connected');
 		case 'pending':
-			return localize('connectors.status.pending', "Connection pending");
+			return localize('connectors.status.pending', 'Connection pending');
 		case 'error':
-			return localize('connectors.status.error', "Needs attention");
+			return localize('connectors.status.error', 'Needs attention');
 		case 'not_connected':
-			return localize('connectors.status.notConnected', "Not connected");
+			return localize('connectors.status.notConnected', 'Not connected');
 	}
 }
 
 export function getConnectorActionLabel(action: ConnectorPrimaryAction): string {
 	switch (action) {
 		case 'connect':
-			return localize('connectors.action.connect', "Connect");
+			return localize('connectors.action.connect', 'Connect');
 		case 'refresh':
-			return localize('connectors.action.refresh', "Refresh");
+			return localize('connectors.action.refresh', 'Refresh');
 		case 'disconnect':
-			return localize('connectors.action.disconnect', "Disconnect");
+			return localize('connectors.action.disconnect', 'Disconnect');
 		case 'reconnect':
-			return localize('connectors.action.reconnect', "Reconnect");
+			return localize('connectors.action.reconnect', 'Reconnect');
 	}
 }
 
 /** Whether an action repairs a Connector by connecting it again, which also completes sign-in, review and retry. */
-export function isConnectorConnectAction(action: ConnectorRowAction | ConnectorPrimaryAction | undefined): action is 'connect' | 'sign_in' | 'reconnect' | 'review' | 'retry' {
+export function isConnectorConnectAction(
+	action: ConnectorRowAction | ConnectorPrimaryAction | undefined
+): action is 'connect' | 'sign_in' | 'reconnect' | 'review' | 'retry' {
 	switch (action) {
 		case 'connect':
 		case 'sign_in':
@@ -65,42 +67,42 @@ export function getConnectorRowPresentation(connector: ICopilotConnector): IConn
 			statusLabel: getConnectorStatusLabel('unknown'),
 			statusIcon: 'info',
 			action: 'check',
-			actionLabel: localize('connectors.action.check', "Check Connection"),
+			actionLabel: localize('connectors.action.check', 'Check Connection')
 		};
 	}
 	switch (connector.connectionStatusDetail) {
 		case 'sign_in_required':
 			return {
-				statusLabel: localize('connectors.status.signInRequired', "Sign in required"),
+				statusLabel: localize('connectors.status.signInRequired', 'Sign in required'),
 				statusIcon: 'attention',
 				action: 'sign_in',
-				actionLabel: localize('connectors.action.signIn', "Sign in"),
+				actionLabel: localize('connectors.action.signIn', 'Sign in')
 			};
 		case 'reconnect_required':
 			return {
-				statusLabel: localize('connectors.status.reconnectRequired', "Reconnect required"),
+				statusLabel: localize('connectors.status.reconnectRequired', 'Reconnect required'),
 				statusIcon: 'attention',
 				action: 'reconnect',
-				actionLabel: localize('connectors.action.reconnect', "Reconnect"),
+				actionLabel: localize('connectors.action.reconnect', 'Reconnect')
 			};
 		case 'review_required':
 			return {
-				statusLabel: localize('connectors.status.reviewRequired', "Review required"),
+				statusLabel: localize('connectors.status.reviewRequired', 'Review required'),
 				statusIcon: 'attention',
 				action: 'review',
-				actionLabel: localize('connectors.action.review', "Review"),
+				actionLabel: localize('connectors.action.review', 'Review')
 			};
 		case 'retryable_error':
 			return {
-				statusLabel: localize('connectors.status.retryableError', "Connection failed"),
+				statusLabel: localize('connectors.status.retryableError', 'Connection failed'),
 				statusIcon: 'error',
 				action: 'retry',
-				actionLabel: localize('connectors.action.tryAgain', "Try Again"),
+				actionLabel: localize('connectors.action.tryAgain', 'Try Again')
 			};
 		case 'unavailable':
 			return {
-				statusLabel: localize('connectors.status.unavailable', "Currently unavailable"),
-				statusIcon: 'info',
+				statusLabel: localize('connectors.status.unavailable', 'Currently unavailable'),
+				statusIcon: 'info'
 			};
 	}
 
@@ -109,27 +111,27 @@ export function getConnectorRowPresentation(connector: ICopilotConnector): IConn
 			return {
 				statusLabel: getConnectorStatusLabel(connector.connectionStatus),
 				statusIcon: 'connected',
-				action: 'more',
+				action: 'more'
 			};
 		case 'pending':
 			return {
 				statusLabel: getConnectorStatusLabel(connector.connectionStatus),
 				statusIcon: 'pending',
 				action: 'retry',
-				actionLabel: localize('connectors.action.tryAgain', "Try Again"),
+				actionLabel: localize('connectors.action.tryAgain', 'Try Again')
 			};
 		case 'error':
 			return {
 				statusLabel: getConnectorStatusLabel(connector.connectionStatus),
 				statusIcon: 'error',
 				action: 'reconnect',
-				actionLabel: getConnectorActionLabel('reconnect'),
+				actionLabel: getConnectorActionLabel('reconnect')
 			};
 		case 'not_connected':
 			return {
 				statusLabel: getConnectorStatusLabel(connector.connectionStatus),
 				action: 'connect',
-				actionLabel: getConnectorActionLabel('connect'),
+				actionLabel: getConnectorActionLabel('connect')
 			};
 	}
 }

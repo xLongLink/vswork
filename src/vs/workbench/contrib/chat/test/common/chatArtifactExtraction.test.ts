@@ -28,8 +28,8 @@ suite('Chat generated image artifacts', () => {
 		output: [
 			{ type: 'ref', uri: referencedImage, mimeType: 'image/jpeg' },
 			{ type: 'embed', value: 'AQID', mimeType: 'image/png' },
-			{ type: 'embed', value: 'Description', mimeType: 'image/png', isText: true },
-		],
+			{ type: 'embed', value: 'Description', mimeType: 'image/png', isText: true }
+		]
 	};
 
 	function imageTool(overrides: Partial<IChatToolInvocationSerialized> = {}): IChatToolInvocationSerialized {
@@ -46,7 +46,7 @@ suite('Chat generated image artifacts', () => {
 			isComplete: true,
 			source: ToolDataSource.Internal,
 			resultDetails: details,
-			...overrides,
+			...overrides
 		};
 	}
 
@@ -55,21 +55,28 @@ suite('Chat generated image artifacts', () => {
 		const withoutRules = extractArtifactsFromResponse(response, sessionResource, {}, {});
 		const withRules = extractArtifactsFromResponse(response, sessionResource, { 'image/*': { groupName: 'Images' } }, {});
 
-		assert.deepStrictEqual([withoutRules, withRules].map(artifacts => artifacts.map(artifact => ({
-			label: artifact.label,
-			fileName: artifact.fileName,
-			uri: artifact.uri,
-			type: artifact.type,
-			toolCallId: artifact.toolCallId,
-			dataPartIndex: artifact.dataPartIndex,
-		}))), [0, 1].map(() => getGeneratedImageResources(response, sessionResource).map(image => ({
-			label: image.name,
-			fileName: image.name,
-			uri: image.uri.toString(),
-			type: 'screenshot',
-			toolCallId: image.toolCallId,
-			dataPartIndex: image.index,
-		}))));
+		assert.deepStrictEqual(
+			[withoutRules, withRules].map(artifacts =>
+				artifacts.map(artifact => ({
+					label: artifact.label,
+					fileName: artifact.fileName,
+					uri: artifact.uri,
+					type: artifact.type,
+					toolCallId: artifact.toolCallId,
+					dataPartIndex: artifact.dataPartIndex
+				}))
+			),
+			[0, 1].map(() =>
+				getGeneratedImageResources(response, sessionResource).map(image => ({
+					label: image.name,
+					fileName: image.name,
+					uri: image.uri.toString(),
+					type: 'screenshot',
+					toolCallId: image.toolCallId,
+					dataPartIndex: image.index
+				}))
+			)
+		);
 	});
 
 	test('does not promote ordinary, failed, denied, or cancelled tool images to generated artifacts', () => {
@@ -79,43 +86,62 @@ suite('Chat generated image artifacts', () => {
 				imageTool({ resultDetails: { ...details, isError: true } }),
 				imageTool({ resultError: 'Generation failed' }),
 				imageTool({ isConfirmed: { type: ToolConfirmKind.Denied } }),
-				imageTool({ isConfirmed: { type: ToolConfirmKind.Skipped } }),
-			],
+				imageTool({ isConfirmed: { type: ToolConfirmKind.Skipped } })
+			]
 		});
 		assert.deepStrictEqual(getGeneratedImageResources(response, sessionResource), []);
 	});
 
 	for (const confirmResults of [false, true]) {
 		test(`updates artifacts when a running tool completes before its response does (confirmResults=${confirmResults})`, async () => {
-			const invocation = new ChatToolInvocation({
-				invocationMessage: 'Generating images',
-				toolSpecificData: { kind: 'input', rawInput: 'Draw two images', imageGeneration: {} },
-				confirmationMessages: confirmResults ? { confirmResults: true } : undefined,
-			}, { id: 'image_generation', displayName: 'Generate Image', modelDescription: 'Generate Image', source: ToolDataSource.Internal }, 'image-call', undefined, {});
+			const invocation = new ChatToolInvocation(
+				{
+					invocationMessage: 'Generating images',
+					toolSpecificData: { kind: 'input', rawInput: 'Draw two images', imageGeneration: {} },
+					confirmationMessages: confirmResults ? { confirmResults: true } : undefined
+				},
+				{ id: 'image_generation', displayName: 'Generate Image', modelDescription: 'Generate Image', source: ToolDataSource.Internal },
+				'image-call',
+				undefined,
+				{}
+			);
 			const response = upcastPartial<IChatResponseModel>({
 				id: 'response',
 				onDidChange: Event.None,
-				response: upcastPartial<IResponse>({ value: [invocation] }),
+				response: upcastPartial<IResponse>({ value: [invocation] })
 			});
 			const model = upcastPartial<IChatModel>({
 				sessionResource,
 				onDidChange: Event.None,
-				getRequests: () => [upcastPartial<IChatRequestModel>({ response })],
+				getRequests: () => [upcastPartial<IChatRequestModel>({ response })]
 			});
 			const configuration = new TestConfigurationService();
 			store.add(configuration.onDidChangeConfigurationEmitter);
-			const service = store.add(new ChatArtifactsService(store.add(new InMemoryStorageService()), upcastPartial<IChatService>({
-				onDidCreateModel: Event.None,
-				getSession: () => model,
-			}), configuration));
+			const service = store.add(
+				new ChatArtifactsService(
+					store.add(new InMemoryStorageService()),
+					upcastPartial<IChatService>({
+						onDidCreateModel: Event.None,
+						getSession: () => model
+					}),
+					configuration
+				)
+			);
 			let artifacts: { uri: string; label: string; fileName: string | undefined }[] = [];
-			store.add(autorun(reader => {
-				artifacts = service.getArtifacts(sessionResource).artifactGroups.read(reader).flatMap(group => group.artifacts.map(artifact => ({
-					uri: artifact.uri,
-					label: artifact.label,
-					fileName: artifact.fileName,
-				})));
-			}));
+			store.add(
+				autorun(reader => {
+					artifacts = service
+						.getArtifacts(sessionResource)
+						.artifactGroups.read(reader)
+						.flatMap(group =>
+							group.artifacts.map(artifact => ({
+								uri: artifact.uri,
+								label: artifact.label,
+								fileName: artifact.fileName
+							}))
+						);
+				})
+			);
 			const before = artifacts;
 			await invocation.didExecuteTool({ content: [], toolSpecificData: { kind: 'generatedImage' }, toolResultDetails: details });
 			const beforeConfirmation = confirmResults ? artifacts : undefined;
@@ -123,15 +149,18 @@ suite('Chat generated image artifacts', () => {
 				IChatToolInvocation.confirmWith(invocation, { type: ToolConfirmKind.UserAction });
 			}
 
-			assert.deepStrictEqual({ before, beforeConfirmation, artifacts }, {
-				before: [],
-				beforeConfirmation: confirmResults ? [] : undefined,
-				artifacts: getGeneratedImageResources(response.response, sessionResource).map(image => ({
-					uri: image.uri.toString(),
-					label: image.name,
-					fileName: image.name,
-				})),
-			});
+			assert.deepStrictEqual(
+				{ before, beforeConfirmation, artifacts },
+				{
+					before: [],
+					beforeConfirmation: confirmResults ? [] : undefined,
+					artifacts: getGeneratedImageResources(response.response, sessionResource).map(image => ({
+						uri: image.uri.toString(),
+						label: image.name,
+						fileName: image.name
+					}))
+				}
+			);
 		});
 	}
 });

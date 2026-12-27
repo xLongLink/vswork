@@ -24,16 +24,18 @@ suite('ContextMenuService', () => {
 			showContextView: delegate => {
 				views.push(delegate);
 				return { close: () => delegate.onHide?.() };
-			},
+			}
 		});
-		const service = store.add(new ContextMenuService(
-			NullTelemetryService,
-			new TestNotificationService(),
-			contextViewService,
-			new MockKeybindingService(),
-			new class extends mock<IMenuService>() { },
-			new MockContextKeyService(),
-		));
+		const service = store.add(
+			new ContextMenuService(
+				NullTelemetryService,
+				new TestNotificationService(),
+				contextViewService,
+				new MockKeybindingService(),
+				new (class extends mock<IMenuService>() {})(),
+				new MockContextKeyService()
+			)
+		);
 		let showCount = 0;
 		let hideCount = 0;
 		store.add(service.onDidShowContextMenu(() => showCount++));
@@ -41,25 +43,28 @@ suite('ContextMenuService', () => {
 
 		service.showContextMenu({
 			getAnchor: () => mainWindow.document.body,
-			getActions: () => [],
+			getActions: () => []
 		});
 		const afterEmptyMenu = { showCount, hideCount, viewCount: views.length };
 		const action = store.add(new Action('test', 'Test'));
 		service.showContextMenu({
 			getAnchor: () => mainWindow.document.body,
-			getActions: () => [action],
+			getActions: () => [action]
 		});
 		const afterRenderedMenu = { showCount, hideCount, viewCount: views.length };
 		views[0].onHide?.();
 
-		assert.deepStrictEqual({
-			afterEmptyMenu,
-			afterRenderedMenu,
-			afterHide: { showCount, hideCount },
-		}, {
-			afterEmptyMenu: { showCount: 0, hideCount: 0, viewCount: 0 },
-			afterRenderedMenu: { showCount: 1, hideCount: 0, viewCount: 1 },
-			afterHide: { showCount: 1, hideCount: 1 },
-		});
+		assert.deepStrictEqual(
+			{
+				afterEmptyMenu,
+				afterRenderedMenu,
+				afterHide: { showCount, hideCount }
+			},
+			{
+				afterEmptyMenu: { showCount: 0, hideCount: 0, viewCount: 0 },
+				afterRenderedMenu: { showCount: 1, hideCount: 0, viewCount: 1 },
+				afterHide: { showCount: 1, hideCount: 1 }
+			}
+		);
 	});
 });

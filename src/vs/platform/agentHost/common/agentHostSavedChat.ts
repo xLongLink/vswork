@@ -12,11 +12,11 @@ export type AgentHostSavedChatWorkspace =
 	| { readonly kind: 'none' }
 	| { readonly kind: 'folder'; readonly workingDirectories: readonly URI[] }
 	| {
-		readonly kind: 'managed';
-		readonly workingDirectories: readonly URI[];
-		readonly suggestedDirectories: readonly URI[];
-		readonly managedDirectories: readonly URI[];
-	};
+			readonly kind: 'managed';
+			readonly workingDirectories: readonly URI[];
+			readonly suggestedDirectories: readonly URI[];
+			readonly managedDirectories: readonly URI[];
+	  };
 
 /** A saved exact chat, read without restoring an executable provider session. */
 export interface IAgentHostSavedChat {
@@ -26,10 +26,7 @@ export interface IAgentHostSavedChat {
 	/** Opaque saved ownership identity, echoed when completing a continuation. */
 	readonly identity: string;
 	readonly origin?: ChatOrigin;
-	readonly availability:
-	| { readonly kind: 'available' }
-	| { readonly kind: 'archived' }
-	| { readonly kind: 'continued'; readonly destination: URI };
+	readonly availability: { readonly kind: 'available' } | { readonly kind: 'archived' } | { readonly kind: 'continued'; readonly destination: URI };
 	readonly title: string;
 	readonly turns: readonly Turn[];
 	readonly draft?: Message;
@@ -52,19 +49,16 @@ export interface IAgentHostSavedChatContinuationResult {
 export interface IAgentHostSavedChatDto extends Omit<IAgentHostSavedChat, 'session' | 'chat' | 'workspace' | 'availability'> {
 	readonly session: string;
 	readonly chat: string;
-	readonly availability:
-	| { readonly kind: 'available' }
-	| { readonly kind: 'archived' }
-	| { readonly kind: 'continued'; readonly destination: string };
+	readonly availability: { readonly kind: 'available' } | { readonly kind: 'archived' } | { readonly kind: 'continued'; readonly destination: string };
 	readonly workspace:
-	| { readonly kind: 'none' }
-	| { readonly kind: 'folder'; readonly workingDirectories: readonly string[] }
-	| {
-		readonly kind: 'managed';
-		readonly workingDirectories: readonly string[];
-		readonly suggestedDirectories: readonly string[];
-		readonly managedDirectories: readonly string[];
-	};
+		| { readonly kind: 'none' }
+		| { readonly kind: 'folder'; readonly workingDirectories: readonly string[] }
+		| {
+				readonly kind: 'managed';
+				readonly workingDirectories: readonly string[];
+				readonly suggestedDirectories: readonly string[];
+				readonly managedDirectories: readonly string[];
+		  };
 }
 
 export function savedChatToDto(chat: IAgentHostSavedChat): IAgentHostSavedChatDto {
@@ -73,15 +67,20 @@ export function savedChatToDto(chat: IAgentHostSavedChat): IAgentHostSavedChatDt
 		session: chat.session.toString(),
 		chat: chat.chat.toString(),
 		availability: chat.availability.kind === 'continued' ? { kind: 'continued', destination: chat.availability.destination.toString() } : chat.availability,
-		workspace: chat.workspace.kind === 'none' ? chat.workspace : chat.workspace.kind === 'folder' ? {
-			kind: 'folder',
-			workingDirectories: chat.workspace.workingDirectories.map(directory => directory.toString()),
-		} : {
-			kind: 'managed',
-			workingDirectories: chat.workspace.workingDirectories.map(directory => directory.toString()),
-			suggestedDirectories: chat.workspace.suggestedDirectories.map(directory => directory.toString()),
-			managedDirectories: chat.workspace.managedDirectories.map(directory => directory.toString()),
-		},
+		workspace:
+			chat.workspace.kind === 'none'
+				? chat.workspace
+				: chat.workspace.kind === 'folder'
+					? {
+							kind: 'folder',
+							workingDirectories: chat.workspace.workingDirectories.map(directory => directory.toString())
+						}
+					: {
+							kind: 'managed',
+							workingDirectories: chat.workspace.workingDirectories.map(directory => directory.toString()),
+							suggestedDirectories: chat.workspace.suggestedDirectories.map(directory => directory.toString()),
+							managedDirectories: chat.workspace.managedDirectories.map(directory => directory.toString())
+						}
 	};
 }
 
@@ -90,15 +89,21 @@ export function reviveSavedChat(chat: IAgentHostSavedChatDto): IAgentHostSavedCh
 		...chat,
 		session: URI.parse(chat.session, true),
 		chat: URI.parse(chat.chat, true),
-		availability: chat.availability?.kind === 'continued' ? { kind: 'continued', destination: URI.parse(chat.availability.destination, true) } : chat.availability,
-		workspace: chat.workspace.kind === 'none' ? chat.workspace : chat.workspace.kind === 'folder' ? {
-			kind: 'folder',
-			workingDirectories: chat.workspace.workingDirectories.map(directory => URI.parse(directory, true)),
-		} : {
-			kind: 'managed',
-			workingDirectories: chat.workspace.workingDirectories.map(directory => URI.parse(directory, true)),
-			suggestedDirectories: chat.workspace.suggestedDirectories.map(directory => URI.parse(directory, true)),
-			managedDirectories: chat.workspace.managedDirectories.map(directory => URI.parse(directory, true)),
-		},
+		availability:
+			chat.availability?.kind === 'continued' ? { kind: 'continued', destination: URI.parse(chat.availability.destination, true) } : chat.availability,
+		workspace:
+			chat.workspace.kind === 'none'
+				? chat.workspace
+				: chat.workspace.kind === 'folder'
+					? {
+							kind: 'folder',
+							workingDirectories: chat.workspace.workingDirectories.map(directory => URI.parse(directory, true))
+						}
+					: {
+							kind: 'managed',
+							workingDirectories: chat.workspace.workingDirectories.map(directory => URI.parse(directory, true)),
+							suggestedDirectories: chat.workspace.suggestedDirectories.map(directory => URI.parse(directory, true)),
+							managedDirectories: chat.workspace.managedDirectories.map(directory => URI.parse(directory, true))
+						}
 	};
 }

@@ -7,7 +7,17 @@ import type { CancellationToken } from '../../../../../../base/common/cancellati
 import { Codicon } from '../../../../../../base/common/codicons.js';
 import { Disposable } from '../../../../../../base/common/lifecycle.js';
 import { localize } from '../../../../../../nls.js';
-import { ToolDataSource, type CountTokensCallback, type IPreparedToolInvocation, type IToolData, type IToolImpl, type IToolInvocation, type IToolInvocationPreparationContext, type IToolResult, type ToolProgress } from '../../../../chat/common/tools/languageModelToolsService.js';
+import {
+	ToolDataSource,
+	type CountTokensCallback,
+	type IPreparedToolInvocation,
+	type IToolData,
+	type IToolImpl,
+	type IToolInvocation,
+	type IToolInvocationPreparationContext,
+	type IToolResult,
+	type ToolProgress
+} from '../../../../chat/common/tools/languageModelToolsService.js';
 import { RunInTerminalTool } from './runInTerminalTool.js';
 import { TerminalToolId } from './toolIds.js';
 
@@ -25,11 +35,9 @@ export const KillTerminalToolData: IToolData = {
 				type: 'string',
 				description: `The ID of the persistent terminal to kill (returned by ${TerminalToolId.RunInTerminal} in async mode).`,
 				pattern: '^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-5][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$'
-			},
+			}
 		},
-		required: [
-			'id',
-		]
+		required: ['id']
 	}
 };
 
@@ -40,8 +48,8 @@ export interface IKillTerminalInputParams {
 export class KillTerminalTool extends Disposable implements IToolImpl {
 	async prepareToolInvocation(_context: IToolInvocationPreparationContext, _token: CancellationToken): Promise<IPreparedToolInvocation | undefined> {
 		return {
-			invocationMessage: localize('kill.progressive', "Killing terminal"),
-			pastTenseMessage: localize('kill.past', "Killed terminal"),
+			invocationMessage: localize('kill.progressive', 'Killing terminal'),
+			pastTenseMessage: localize('kill.past', 'Killed terminal')
 		};
 	}
 
@@ -51,10 +59,12 @@ export class KillTerminalTool extends Disposable implements IToolImpl {
 		const execution = RunInTerminalTool.getExecution(args.id);
 		if (!execution) {
 			return {
-				content: [{
-					kind: 'text',
-					value: `Error: No active terminal execution found with ID ${args.id}. The terminal may have already been killed or the ID is invalid.`
-				}]
+				content: [
+					{
+						kind: 'text',
+						value: `Error: No active terminal execution found with ID ${args.id}. The terminal may have already been killed or the ID is invalid.`
+					}
+				]
 			};
 		}
 
@@ -69,15 +79,15 @@ export class KillTerminalTool extends Disposable implements IToolImpl {
 		// Dispose the terminal instance (this kills the process)
 		execution.instance.dispose();
 
-		const outputSummary = finalOutput
-			? `Final output before termination:\n${finalOutput}`
-			: 'No output was captured.';
+		const outputSummary = finalOutput ? `Final output before termination:\n${finalOutput}` : 'No output was captured.';
 
 		return {
-			content: [{
-				kind: 'text',
-				value: `Successfully killed persistent terminal ${args.id}. ${outputSummary}`
-			}]
+			content: [
+				{
+					kind: 'text',
+					value: `Successfully killed persistent terminal ${args.id}. ${outputSummary}`
+				}
+			]
 		};
 	}
 }

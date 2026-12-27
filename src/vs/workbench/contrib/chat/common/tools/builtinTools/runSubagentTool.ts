@@ -41,7 +41,7 @@ import {
 	IToolResult,
 	ToolDataSource,
 	ToolProgress,
-	VSCodeToolReference,
+	VSCodeToolReference
 } from '../languageModelToolsService.js';
 import { ManageTodoListToolToolId } from './manageTodoListTool.js';
 import { createToolSimpleTextResult } from './toolHelpers.js';
@@ -79,7 +79,6 @@ interface IRunningSubagent {
 }
 
 export class RunSubagentTool extends Disposable implements IToolImpl {
-
 	static readonly Id = 'runSubagent';
 
 	private readonly _onDidUpdateToolData = this._register(new Emitter<void>());
@@ -103,7 +102,7 @@ export class RunSubagentTool extends Disposable implements IToolImpl {
 		@IConfigurationService private readonly configurationService: IConfigurationService,
 		@IPromptsService private readonly promptsService: IPromptsService,
 		@IInstantiationService private readonly instantiationService: IInstantiationService,
-		@IProductService private readonly productService: IProductService,
+		@IProductService private readonly productService: IProductService
 	) {
 		super();
 	}
@@ -127,7 +126,7 @@ export class RunSubagentTool extends Disposable implements IToolImpl {
 		};
 		properties.model = {
 			type: 'string',
-			description: 'Optional model for the subagent. Format: "Model Name (Vendor)", vendor is usually "copilot". Only use to enforce a specific model.',
+			description: 'Optional model for the subagent. Format: "Model Name (Vendor)", vendor is usually "copilot". Only use to enforce a specific model.'
 		};
 
 		const inputSchema: IJSONSchema & { properties: IJSONSchemaMap } = {
@@ -140,7 +139,10 @@ export class RunSubagentTool extends Disposable implements IToolImpl {
 			toolReferenceName: VSCodeToolReference.runSubagent,
 			icon: ThemeIcon.fromId(Codicon.organization.id),
 			displayName: localize('tool.runSubagent.displayName', 'Run Subagent'),
-			userDescription: localize('tool.runSubagent.userDescription', 'Run a task within an isolated subagent context to enable efficient organization of tasks and context window management.'),
+			userDescription: localize(
+				'tool.runSubagent.userDescription',
+				'Run a task within an isolated subagent context to enable efficient organization of tasks and context window management.'
+			),
 			modelDescription: modelDescription,
 			source: ToolDataSource.Internal,
 			inputSchema: inputSchema
@@ -219,11 +221,13 @@ export class RunSubagentTool extends Disposable implements IToolImpl {
 						toolReferences: instructions.toolReferences.length ? this.languageModelToolsService.toToolReferences(instructions.toolReferences) : [],
 						allowedSubagents: subagent.agents,
 						metadata: instructions.metadata,
-						isBuiltin: isBuiltinAgent(subagent.source, subagent.uri, this.productService),
+						isBuiltin: isBuiltinAgent(subagent.source, subagent.uri, this.productService)
 					};
 				} else {
 					this._resolvedModels.delete(invocation.callId);
-					throw new Error(`Requested agent '${subAgentName}' not found. Try again with the correct agent name, or omit agentName to use the current agent.`);
+					throw new Error(
+						`Requested agent '${subAgentName}' not found. Try again with the correct agent name, or omit agentName to use the current agent.`
+					);
 				}
 			} else {
 				modeInstructions = currentModeInstructions;
@@ -280,7 +284,8 @@ export class RunSubagentTool extends Disposable implements IToolImpl {
 			};
 
 			// Determine whether the subagent should be allowed to spawn its own subagents.
-			const allowInvocationsFromSubagents = this.configurationService.getValue<boolean>(ChatConfiguration.SubagentsAllowInvocationsFromSubagents) ?? false;
+			const allowInvocationsFromSubagents =
+				this.configurationService.getValue<boolean>(ChatConfiguration.SubagentsAllowInvocationsFromSubagents) ?? false;
 			const maxDepth = allowInvocationsFromSubagents ? RUN_SUBAGENT_MAX_NESTING_DEPTH : 0;
 			const sessionKey = invocation.context.sessionResource.toString();
 			const currentDepth = this._sessionDepth.get(sessionKey) ?? 0;
@@ -301,13 +306,21 @@ export class RunSubagentTool extends Disposable implements IToolImpl {
 			modeTools.copilot_askQuestions = false;
 
 			if (maxDepth > 0) {
-				this.logService.debug(`RunSubagentTool: Nested subagents enabling ${modeTools[RunSubagentTool.Id]}: session ${sessionKey}, currentDepth: ${currentDepth}, maxDepth: ${maxDepth}, allowInvocationsFromSubagents: ${allowInvocationsFromSubagents}`);
+				this.logService.debug(
+					`RunSubagentTool: Nested subagents enabling ${modeTools[RunSubagentTool.Id]}: session ${sessionKey}, currentDepth: ${currentDepth}, maxDepth: ${maxDepth}, allowInvocationsFromSubagents: ${allowInvocationsFromSubagents}`
+				);
 			}
 
 			const variableSet = new ChatRequestVariableSet();
 			// When the extension is responsible for instruction collection, skip the core path entirely.
 			if (this.configurationService.getValue<boolean>(ChatConfiguration.CollectInstructionsInExtension) !== true) {
-				const computer = this.instantiationService.createInstance(ComputeAutomaticInstructions, ChatModeKind.Agent, modeTools, modeInstructions?.allowedSubagents, getChatSessionType(invocation.context.sessionResource));
+				const computer = this.instantiationService.createInstance(
+					ComputeAutomaticInstructions,
+					ChatModeKind.Agent,
+					modeTools,
+					modeInstructions?.allowedSubagents,
+					getChatSessionType(invocation.context.sessionResource)
+				);
 				await computer.collect(variableSet, token);
 			}
 
@@ -354,18 +367,20 @@ export class RunSubagentTool extends Disposable implements IToolImpl {
 				modeInstructions,
 				parentRequestId: invocation.chatRequestId,
 				hooks: collectedHooks,
-				hasHooksEnabled: !!collectedHooks && Object.values(collectedHooks).some(arr => arr && arr.length > 0),
+				hasHooksEnabled: !!collectedHooks && Object.values(collectedHooks).some(arr => arr && arr.length > 0)
 			};
 			if (invocation.toolSpecificData?.kind === 'subagent') {
 				invocation.toolSpecificData.modelConfiguration = agentRequest.modelConfiguration;
 			}
 
 			// Subscribe to tool invocations to clear markdown parts when a tool is invoked
-			store.add(this.languageModelToolsService.onDidInvokeTool(e => {
-				if (e.subagentInvocationId === subAgentInvocationId) {
-					markdownParts.length = 0;
-				}
-			}));
+			store.add(
+				this.languageModelToolsService.onDidInvokeTool(e => {
+					if (e.subagentInvocationId === subAgentInvocationId) {
+						markdownParts.length = 0;
+					}
+				})
+			);
 
 			// Invoke the agent, tracking nesting depth for recursion detection
 			this._sessionDepth.set(sessionKey, currentDepth + 1);
@@ -373,17 +388,11 @@ export class RunSubagentTool extends Disposable implements IToolImpl {
 				modeInstructions,
 				model: { modeModelId, resolvedModelName },
 				tools: modeTools,
-				hooks: agentHooks,
+				hooks: agentHooks
 			});
 			let result: IChatAgentResult | undefined;
 			try {
-				result = await this.chatAgentService.invokeAgent(
-					defaultAgent.id,
-					agentRequest,
-					progressCallback,
-					[],
-					token
-				);
+				result = await this.chatAgentService.invokeAgent(defaultAgent.id, agentRequest, progressCallback, [], token);
 			} finally {
 				this._runningSubagents.delete(agentRequest.requestId);
 				const newDepth = (this._sessionDepth.get(sessionKey) ?? 1) - 1;
@@ -401,7 +410,11 @@ export class RunSubagentTool extends Disposable implements IToolImpl {
 
 			// This is a hack due to the fact that edits are represented as empty codeblocks with URIs. That needs to be cleaned up,
 			// in the meantime, just strip an empty codeblock left behind.
-			const resultText = markdownParts.join('').replace(/^\n*```\n+```\n*/g, '').trim() || 'Agent completed with no output';
+			const resultText =
+				markdownParts
+					.join('')
+					.replace(/^\n*```\n+```\n*/g, '')
+					.trim() || 'Agent completed with no output';
 
 			// Store result in toolSpecificData for serialization
 			if (invocation.toolSpecificData?.kind === 'subagent') {
@@ -412,18 +425,19 @@ export class RunSubagentTool extends Disposable implements IToolImpl {
 
 			// Return result with toolMetadata containing subAgentInvocationId for trajectory tracking
 			return {
-				content: [{
-					kind: 'text',
-					value: resultText
-				}],
+				content: [
+					{
+						kind: 'text',
+						value: resultText
+					}
+				],
 				toolMetadata: {
 					subAgentInvocationId,
 					description: args.description,
 					agentName: agentRequest.subAgentName,
-					modelName: resolvedModelName,
+					modelName: resolvedModelName
 				}
 			};
-
 		} catch (error) {
 			this._resolvedModels.delete(invocation.callId);
 			const errorMessage = `Error invoking subagent: ${error instanceof Error ? error.message : 'Unknown error'}`;
@@ -478,7 +492,8 @@ export class RunSubagentTool extends Disposable implements IToolImpl {
 	 * Includes which models are unavailable due to multiplier restrictions.
 	 */
 	private getAvailableModelsInfo(mainModelId: string | undefined): string {
-		const models = this.languageModelsService.getLanguageModelIds()
+		const models = this.languageModelsService
+			.getLanguageModelIds()
 			.map(id => ({ id, metadata: this.languageModelsService.lookupLanguageModel(id) }))
 			.filter((m): m is { id: string; metadata: ILanguageModelChatMetadata } => !!m.metadata && this.isSelectableForAgentMode(m.metadata));
 
@@ -519,7 +534,12 @@ export class RunSubagentTool extends Disposable implements IToolImpl {
 	 *        It is used as-is unless an explicit model is requested.
 	 * @throws Error if the requested model is not found or exceeds the main model's cost tier.
 	 */
-	private resolveSubagentModel(subagent: ICustomAgent | undefined, mainModelId: string | undefined, explicitModelQualifiedName?: string, inheritedModel?: IResolvedSubagentModel): IResolvedSubagentModel {
+	private resolveSubagentModel(
+		subagent: ICustomAgent | undefined,
+		mainModelId: string | undefined,
+		explicitModelQualifiedName?: string,
+		inheritedModel?: IResolvedSubagentModel
+	): IResolvedSubagentModel {
 		if (inheritedModel && !explicitModelQualifiedName) {
 			return inheritedModel;
 		}
@@ -576,16 +596,18 @@ export class RunSubagentTool extends Disposable implements IToolImpl {
 	}
 
 	private isSelectableForAgentMode(metadata: ILanguageModelChatMetadata): boolean {
-		return ILanguageModelChatMetadata.suitableForAgentMode(metadata)
-			&& metadata.isUserSelectable !== false
-			&& !metadata.targetChatSessionType;
+		return ILanguageModelChatMetadata.suitableForAgentMode(metadata) && metadata.isUserSelectable !== false && !metadata.targetChatSessionType;
 	}
 
 	async prepareToolInvocation(context: IToolInvocationPreparationContext, _token: CancellationToken): Promise<IPreparedToolInvocation | undefined> {
 		const args = context.parameters as IRunSubagentToolInputParams;
 		const requestedAgentName = this.normalizeRequestedAgentName(args.agentName);
 		const callingSubagent = this.getRunningSubagent(context.invocationRequestId);
-		const currentModeInstructions = callingSubagent ? callingSubagent.modeInstructions : context.chatSessionResource ? this.getCurrentModeInstructions(context.chatSessionResource) : undefined;
+		const currentModeInstructions = callingSubagent
+			? callingSubagent.modeInstructions
+			: context.chatSessionResource
+				? this.getCurrentModeInstructions(context.chatSessionResource)
+				: undefined;
 		const effectiveSubAgentName = requestedAgentName ?? currentModeInstructions?.name;
 
 		this.validateSubagentAllowed(effectiveSubAgentName, currentModeInstructions);
@@ -605,8 +627,8 @@ export class RunSubagentTool extends Disposable implements IToolImpl {
 				prompt: args.prompt,
 				modelId: resolved.modeModelId,
 				modelName: resolved.resolvedModelName,
-				...(modelConfiguration ? { modelConfiguration } : {}),
-			},
+				...(modelConfiguration ? { modelConfiguration } : {})
+			}
 		};
 	}
 

@@ -13,7 +13,13 @@ import { AGENT_HOST_SCHEME, fromAgentHostUri, toAgentHostUri } from '../../agent
 import { AGENT_HOST_SESSION_LINK_SCHEME } from '../../agentHost/common/openSessionLink.js';
 import { ISandboxNetworkRestrictions } from '../../sandbox/common/sandboxSettingsResolutionHelper.js';
 import { ITunnelProxyInfo } from '../../tunnel/common/tunnelProxy.js';
-import { IPermissionCategoryState, ISerializedBrowserPermissionsSnapshot, IBrowserDeviceCandidate, BrowserDeviceType, PermissionCategory } from './browserPermissions.js';
+import {
+	IPermissionCategoryState,
+	ISerializedBrowserPermissionsSnapshot,
+	IBrowserDeviceCandidate,
+	BrowserDeviceType,
+	PermissionCategory
+} from './browserPermissions.js';
 import type { IntegratedBrowserOpenSource } from './browserViewTelemetry.js';
 
 const commandPrefix = 'workbench.action.browser';
@@ -69,7 +75,7 @@ export enum BrowserViewCommandId {
 	ShowFind = `${commandPrefix}.showFind`,
 	HideFind = `${commandPrefix}.hideFind`,
 	FindNext = `${commandPrefix}.findNext`,
-	FindPrevious = `${commandPrefix}.findPrevious`,
+	FindPrevious = `${commandPrefix}.findPrevious`
 }
 
 export interface IElementAncestor {
@@ -289,9 +295,7 @@ export interface IBrowserViewAccessibilitySnapshot {
 }
 
 /** Identifies who controls a browser view. */
-export type IBrowserViewOwner =
-	| { readonly type: 'user' }
-	| { readonly type: 'agent'; readonly sessionId: string };
+export type IBrowserViewOwner = { readonly type: 'user' } | { readonly type: 'agent'; readonly sessionId: string };
 
 /**
  * Grants matching agents access to a browser view. Omitted identifiers match all values.
@@ -304,16 +308,14 @@ export interface IBrowserViewAgentAudience {
 export type IBrowserViewAudience = IBrowserViewAgentAudience;
 
 export function equalsBrowserViewAudience(first: IBrowserViewAudience, second: IBrowserViewAudience): boolean {
-	return first.type === second.type
-		&& first.sessionId === second.sessionId;
+	return first.type === second.type && first.sessionId === second.sessionId;
 }
 
 /**
  * Returns whether an audience satisfies a pattern whose omitted identifiers are wildcards.
  */
 export function matchesBrowserViewAudience(candidate: IBrowserViewAudience, pattern: IBrowserViewAudience): boolean {
-	return candidate.type === pattern.type
-		&& (pattern.sessionId === undefined || pattern.sessionId === candidate.sessionId);
+	return candidate.type === pattern.type && (pattern.sessionId === undefined || pattern.sessionId === candidate.sessionId);
 }
 
 /** Identifies the workbench window and optional Agents Window session that host a browser view. */
@@ -324,21 +326,30 @@ export interface IBrowserViewHost {
 
 export const enum BrowserViewPresentation {
 	Listed = 'listed',
-	Unlisted = 'unlisted',
+	Unlisted = 'unlisted'
 }
 
 /**
  * @param allowAgentSessionLinks Whether the window hosting the view has an opener for `agent-host-session://` links,
  * which makes them open externally as web links do. Otherwise they are denied.
  */
-export function getBrowserViewPopupAction(presentation: BrowserViewPresentation, url: string, hasRecentUserGesture: boolean, remoteNetwork = false, allowAgentSessionLinks = false): { action: 'integrated' | 'external' | 'deny'; consumeUserGesture: boolean } {
+export function getBrowserViewPopupAction(
+	presentation: BrowserViewPresentation,
+	url: string,
+	hasRecentUserGesture: boolean,
+	remoteNetwork = false,
+	allowAgentSessionLinks = false
+): { action: 'integrated' | 'external' | 'deny'; consumeUserGesture: boolean } {
 	if (presentation === BrowserViewPresentation.Listed) {
 		return { action: 'integrated', consumeUserGesture: false };
 	}
 	if (remoteNetwork) {
 		return { action: 'deny', consumeUserGesture: hasRecentUserGesture };
 	}
-	if (hasRecentUserGesture && (matchesSomeScheme(url, Schemas.http, Schemas.https) || (allowAgentSessionLinks && matchesSomeScheme(url, AGENT_HOST_SESSION_LINK_SCHEME)))) {
+	if (
+		hasRecentUserGesture &&
+		(matchesSomeScheme(url, Schemas.http, Schemas.https) || (allowAgentSessionLinks && matchesSomeScheme(url, AGENT_HOST_SESSION_LINK_SCHEME)))
+	) {
 		return { action: 'external', consumeUserGesture: true };
 	}
 	return { action: 'deny', consumeUserGesture: false };
@@ -418,7 +429,12 @@ export function remoteUrlToFileUrl(network: IBrowserViewNetwork | undefined, url
 	const original = remote.fileUri;
 	// Encode each segment so literal percent sequences in file names survive. Colons are valid in
 	// both POSIX paths and Windows drive letters, and must stay literal for relative URLs to resolve.
-	const fileUrl = 'file://' + original.path.split('/').map(segment => encodeURIComponent(segment).replace(/%3A/gi, ':')).join('/');
+	const fileUrl =
+		'file://' +
+		original.path
+			.split('/')
+			.map(segment => encodeURIComponent(segment).replace(/%3A/gi, ':'))
+			.join('/');
 	// The query and fragment stay exactly as written, since decoding them would change their meaning.
 	const { query, fragment } = splitUrlSuffix(url);
 	if (remote.scheme === Schemas.vscodeRemote) {
@@ -445,7 +461,12 @@ export function fileUrlToRemoteUri(network: IBrowserViewNetwork, scheme: string,
  * Pass the session's {@link network} when the page can display the resource as a `file:` URL (see {@link remoteUrlToFileUrl}),
  * and a {@link comparer} with the case rules of its file system. By default, as for local resources, paths compare by the client's rules.
  */
-export function isBrowserViewAssociatedResourceNavigation(associatedResource: URI, target: string, network?: IBrowserViewNetwork, comparer: IExtUri = extUriBiasedIgnorePathCase): boolean {
+export function isBrowserViewAssociatedResourceNavigation(
+	associatedResource: URI,
+	target: string,
+	network?: IBrowserViewNetwork,
+	comparer: IExtUri = extUriBiasedIgnorePathCase
+): boolean {
 	const targetResource = URI.parse(remoteUrlToFileUrl(network, target));
 	return comparer.isEqual(
 		URI.parse(remoteUrlToFileUrl(network, associatedResource.toString())).with({ query: null, fragment: null }),
@@ -625,18 +646,18 @@ export interface IBrowserViewNetwork {
 export type IBrowserViewSessionOptions =
 	| { readonly scope: BrowserViewStorageScope.Global }
 	| {
-		readonly scope: BrowserViewStorageScope.Workspace;
-		/** Selects shared workspace storage for views on a network other than the host window's. */
-		readonly affinity?: string;
-		readonly network?: IBrowserViewNetwork;
-	}
+			readonly scope: BrowserViewStorageScope.Workspace;
+			/** Selects shared workspace storage for views on a network other than the host window's. */
+			readonly affinity?: string;
+			readonly network?: IBrowserViewNetwork;
+	  }
 	| { readonly scope: BrowserViewStorageScope.Ephemeral; readonly network?: IBrowserViewNetwork }
 	| {
-		readonly scope: BrowserViewStorageScope.Agent;
-		/** Views with the same affinity share one in-memory browser session. */
-		readonly affinity?: string;
-		readonly network?: IBrowserViewNetwork;
-	};
+			readonly scope: BrowserViewStorageScope.Agent;
+			/** Views with the same affinity share one in-memory browser session. */
+			readonly affinity?: string;
+			readonly network?: IBrowserViewNetwork;
+	  };
 
 /** The remote network requested by session options; global storage never uses one. */
 export function getBrowserViewSessionNetwork(options: IBrowserViewSessionOptions): IBrowserViewNetwork | undefined {
@@ -649,7 +670,11 @@ export function getBrowserViewSessionAffinity(options: { readonly scope?: Browse
 }
 
 /** Keep only the network and affinity supported by the storage scope. */
-export function toBrowserViewSessionOptions(scope: BrowserViewStorageScope, affinity: string | undefined, network: IBrowserViewNetwork | undefined): IBrowserViewSessionOptions {
+export function toBrowserViewSessionOptions(
+	scope: BrowserViewStorageScope,
+	affinity: string | undefined,
+	network: IBrowserViewNetwork | undefined
+): IBrowserViewSessionOptions {
 	const networkOption = network ? { network } : {};
 	switch (scope) {
 		case BrowserViewStorageScope.Global:
@@ -677,7 +702,7 @@ export function getAgentBrowserViewCreationDefaults(sessionId: string, storageAf
 	return {
 		owner: { type: 'agent', sessionId } as const,
 		initialAudiences: [{ type: 'agent' }] as const,
-		session: { scope: BrowserViewStorageScope.Agent, affinity: storageAffinity, network } as const,
+		session: { scope: BrowserViewStorageScope.Agent, affinity: storageAffinity, network } as const
 	};
 }
 
@@ -690,10 +715,10 @@ export const ipcBrowserViewChannelName = 'browserView';
 export const browserZoomFactors = [0.25, 1 / 3, 0.5, 2 / 3, 0.75, 0.8, 0.9, 1, 1.1, 1.25, 1.5, 1.75, 2, 2.5, 3, 4, 5] as const;
 export const browserZoomDefaultIndex = browserZoomFactors.indexOf(1);
 export function browserZoomLabel(zoomFactor: number): string {
-	return localize('browserZoomPercent', "{0}%", Math.round(zoomFactor * 100));
+	return localize('browserZoomPercent', '{0}%', Math.round(zoomFactor * 100));
 }
 export function browserZoomAccessibilityLabel(zoomFactor: number): string {
-	return localize('browserZoomAccessibilityLabel', "Page Zoom: {0}%", Math.round(zoomFactor * 100));
+	return localize('browserZoomAccessibilityLabel', 'Page Zoom: {0}%', Math.round(zoomFactor * 100));
 }
 
 /**
@@ -747,7 +772,8 @@ interface IBrowserViewSerializedInfo extends Omit<IBrowserViewInfo, 'state'> {
 	readonly state: Omit<IBrowserViewState, 'lastScreenshot'>;
 }
 
-type BrowserViewEventPayload = BrowserViewChangeEvent
+type BrowserViewEventPayload =
+	| BrowserViewChangeEvent
 	| { type: 'created'; windowId: number; data: Omit<IBrowserViewCreatedEvent, 'info'> & { info: IBrowserViewSerializedInfo } }
 	| { type: 'snapshot'; windowId: number; views: IBrowserViewSerializedInfo[] };
 

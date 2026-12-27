@@ -51,11 +51,9 @@ export function getInProgressSessionDescription(chatModel: IChatModel): string |
 			description = toolInvocation.generatedTitle || toolInvocation.pastTenseMessage || toolInvocation.invocationMessage;
 			if (state.type === IChatToolInvocation.StateKind.WaitingForConfirmation) {
 				const confirmationTitle = state.confirmationMessages?.title;
-				const titleMessage = confirmationTitle && (typeof confirmationTitle === 'string'
-					? confirmationTitle
-					: confirmationTitle.value);
+				const titleMessage = confirmationTitle && (typeof confirmationTitle === 'string' ? confirmationTitle : confirmationTitle.value);
 				const descriptionValue = typeof description === 'string' ? description : description.value;
-				description = titleMessage ?? localize('chat.sessions.description.waitingForConfirmation', "Waiting for confirmation: {0}", descriptionValue);
+				description = titleMessage ?? localize('chat.sessions.description.waitingForConfirmation', 'Waiting for confirmation: {0}', descriptionValue);
 			}
 		} else if (part.kind === 'toolInvocationSerialized') {
 			if (IChatToolInvocation.isEffectivelyHidden(part)) {

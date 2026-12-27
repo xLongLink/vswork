@@ -11,22 +11,30 @@ import { Commands } from './workbench';
 import path = require('path');
 import fs = require('fs');
 
-
 export class Extensions extends Viewlet {
-
-	constructor(code: Code, private commands: Commands) {
+	constructor(
+		code: Code,
+		private commands: Commands
+	) {
 		super(code);
 	}
 
 	async searchForExtension(id: string): Promise<any> {
 		await this.commands.runCommand('Extensions: Focus on Extensions View', { match: 'exactLabel' });
-		await this.code.waitForTypeInEditor(`div.extensions-viewlet[id="workbench.view.extensions"] .monaco-editor ${!this.code.editContextEnabled ? 'textarea' : '.native-edit-context'}`, `@id:${id}`);
+		await this.code.waitForTypeInEditor(
+			`div.extensions-viewlet[id="workbench.view.extensions"] .monaco-editor ${!this.code.editContextEnabled ? 'textarea' : '.native-edit-context'}`,
+			`@id:${id}`
+		);
 		await this.code.waitForTextContent(`div.part.sidebar div.composite.title h2`, 'Extensions: Marketplace');
 
 		let retrials = 1;
 		while (retrials++ < 10) {
 			try {
-				return await this.code.waitForElement(`div.extensions-viewlet[id="workbench.view.extensions"] .monaco-list-row[data-extension-id="${id}"]`, undefined, 100);
+				return await this.code.waitForElement(
+					`div.extensions-viewlet[id="workbench.view.extensions"] .monaco-list-row[data-extension-id="${id}"]`,
+					undefined,
+					100
+				);
 			} catch (error) {
 				this.code.logger.log(`Extension '${id}' is not found. Retrying count: ${retrials}`);
 				await this.commands.runCommand('workbench.extensions.action.refreshExtension');
@@ -42,7 +50,9 @@ export class Extensions extends Viewlet {
 
 	async closeExtension(title: string): Promise<any> {
 		try {
-			await this.code.waitAndClick(`.tabs-container div.tab[aria-label="Extension: ${title}, preview"] div.tab-actions a.action-label.codicon.codicon-close`);
+			await this.code.waitAndClick(
+				`.tabs-container div.tab[aria-label="Extension: ${title}, preview"] div.tab-actions a.action-label.codicon.codicon-close`
+			);
 		} catch (e) {
 			this.code.logger.log(`Extension '${title}' not opened as preview. Trying without 'preview'.`);
 			await this.code.waitAndClick(`.tabs-container div.tab[aria-label="Extension: ${title}"] div.tab-actions a.action-label.codicon.codicon-close`);
@@ -55,7 +65,9 @@ export class Extensions extends Viewlet {
 		// try to install extension 3 times
 		let attempt = 1;
 		while (true) {
-			await this.code.waitAndClick(`div.extensions-viewlet[id="workbench.view.extensions"] .monaco-list-row[data-extension-id="${id}"] .extension-list-item .monaco-action-bar .action-item:not(.disabled) .extension-action.install`);
+			await this.code.waitAndClick(
+				`div.extensions-viewlet[id="workbench.view.extensions"] .monaco-list-row[data-extension-id="${id}"] .extension-list-item .monaco-action-bar .action-item:not(.disabled) .extension-action.install`
+			);
 
 			try {
 				await this.waitForExtensionToBeInstalled();

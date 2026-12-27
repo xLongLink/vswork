@@ -13,7 +13,19 @@ import { diffEditorDefaultOptions } from '../../../common/config/diffEditor.js';
 import { clampedInt } from '../../../common/config/editorOptions.js';
 import { IRange, Range } from '../../../common/core/range.js';
 import { LanguageFeatureRegistry } from '../../../common/languageFeatureRegistry.js';
-import { StructuralDiff, StructuralDiffClassification, StructuralDiffContext, StructuralDiffCoverage, StructuralDiffItem, StructuralDiffNode, StructuralDiffProvider, StructuralDiffResult, StructuralDiffTag, SymbolKind, symbolKindNames } from '../../../common/languages.js';
+import {
+	StructuralDiff,
+	StructuralDiffClassification,
+	StructuralDiffContext,
+	StructuralDiffCoverage,
+	StructuralDiffItem,
+	StructuralDiffNode,
+	StructuralDiffProvider,
+	StructuralDiffResult,
+	StructuralDiffTag,
+	SymbolKind,
+	symbolKindNames
+} from '../../../common/languages.js';
 import { ITextModel } from '../../../common/model.js';
 import { IEditorWorkerService } from '../../../common/services/editorWorker.js';
 import { ITextResourceConfigurationService } from '../../../common/services/textResourceConfiguration.js';
@@ -25,13 +37,14 @@ const MAX_COMPUTATION_TIME_SETTING = 'diffEditor.maxComputationTime';
  * Computes structural diffs. The name is plural so that it does not merge with the {@link StructuralDiff} interface.
  */
 export namespace StructuralDiffs {
-
 	/**
 	 * The text diff did not complete within its time budget. Its changes are incomplete, so providers cannot classify them.
 	 */
 	export class TimeoutError extends Error {
 		constructor(maxComputationTimeMs: number) {
-			super(`Cannot compute a structural diff without a complete text diff: it did not complete within ${maxComputationTimeMs} ms. Increase "${MAX_COMPUTATION_TIME_SETTING}" to allow more time.`);
+			super(
+				`Cannot compute a structural diff without a complete text diff: it did not complete within ${maxComputationTimeMs} ms. Increase "${MAX_COMPUTATION_TIME_SETTING}" to allow more time.`
+			);
 		}
 	}
 
@@ -53,7 +66,7 @@ export namespace StructuralDiffs {
 		originalModel: ITextModel,
 		modifiedModel: ITextModel,
 		token: CancellationToken,
-		onProviderError?: (error: unknown) => void,
+		onProviderError?: (error: unknown) => void
 	): Promise<StructuralDiffResult | undefined> {
 		if (token.isCancellationRequested || originalModel.isDisposed() || modifiedModel.isDisposed()) {
 			throw new CancellationError();
@@ -74,20 +87,31 @@ export namespace StructuralDiffs {
 			disposables.add(model.onDidChangeLanguage(() => source.cancel()));
 		}
 		const checkCancellation = () => {
-			if (source.token.isCancellationRequested
-				|| originalModel.getVersionId() !== originalVersion
-				|| modifiedModel.getVersionId() !== modifiedVersion) {
+			if (source.token.isCancellationRequested || originalModel.getVersionId() !== originalVersion || modifiedModel.getVersionId() !== modifiedVersion) {
 				throw new CancellationError();
 			}
 		};
 
 		try {
-			const maxComputationTimeMs = clampedInt(configurationService.getValue<unknown>(modifiedModel.uri, MAX_COMPUTATION_TIME_SETTING), diffEditorDefaultOptions.maxComputationTime, 0, Constants.MAX_SAFE_SMALL_INTEGER);
-			const textDiff = await raceCancellationError(workerService.computeDiff(originalModel.uri, modifiedModel.uri, {
-				ignoreTrimWhitespace: false,
-				maxComputationTimeMs,
-				computeMoves: false,
-			}, 'advanced'), source.token);
+			const maxComputationTimeMs = clampedInt(
+				configurationService.getValue<unknown>(modifiedModel.uri, MAX_COMPUTATION_TIME_SETTING),
+				diffEditorDefaultOptions.maxComputationTime,
+				0,
+				Constants.MAX_SAFE_SMALL_INTEGER
+			);
+			const textDiff = await raceCancellationError(
+				workerService.computeDiff(
+					originalModel.uri,
+					modifiedModel.uri,
+					{
+						ignoreTrimWhitespace: false,
+						maxComputationTimeMs,
+						computeMoves: false
+					},
+					'advanced'
+				),
+				source.token
+			);
 			checkCancellation();
 			if (!textDiff) {
 				throw new Error('Cannot compute a structural diff without a complete text diff');
@@ -99,15 +123,20 @@ export namespace StructuralDiffs {
 			// As in the diff editor, a change can include short unchanged text, which keeps rewritten text from splitting
 			// into many small changes.
 			const context: StructuralDiffContext = {
-				changes: textDiff.changes.flatMap(change => (change.innerChanges ?? [change.toRangeMapping()]).map(mapping => ({
-					originalRange: clampRange(originalModel, mapping.originalRange),
-					modifiedRange: clampRange(modifiedModel, mapping.modifiedRange),
-				}))),
+				changes: textDiff.changes.flatMap(change =>
+					(change.innerChanges ?? [change.toRangeMapping()]).map(mapping => ({
+						originalRange: clampRange(originalModel, mapping.originalRange),
+						modifiedRange: clampRange(modifiedModel, mapping.modifiedRange)
+					}))
+				)
 			};
 			for (const provider of providers) {
 				checkCancellation();
 				try {
-					const result = await raceCancellationError(Promise.resolve(provider.provideStructuralDiff(originalModel, modifiedModel, context, source.token)), source.token);
+					const result = await raceCancellationError(
+						Promise.resolve(provider.provideStructuralDiff(originalModel, modifiedModel, context, source.token)),
+						source.token
+					);
 					checkCancellation();
 					if (result) {
 						validateStructuralDiff(result, context, originalModel, modifiedModel);
@@ -154,7 +183,10 @@ function isOptionalString(value: unknown): boolean {
  * the two ranges of a change separately would make them describe different changes.
  */
 function clampRange(model: ITextModel, range: IRange): Range {
-	return Range.fromPositions(model.getPositionAt(model.getOffsetAt(Range.getStartPosition(range))), model.getPositionAt(model.getOffsetAt(Range.getEndPosition(range))));
+	return Range.fromPositions(
+		model.getPositionAt(model.getOffsetAt(Range.getStartPosition(range))),
+		model.getPositionAt(model.getOffsetAt(Range.getEndPosition(range)))
+	);
 }
 
 /** Returns the range if it is a range that lies within the model, because a range that has to be clamped is not valid. */
@@ -196,7 +228,14 @@ function validateItem(node: StructuralDiffNode, side: Side, item: StructuralDiff
 	}
 }
 
-function validateCoverage(node: StructuralDiffNode, side: Side, coverage: StructuralDiffCoverage, item: StructuralDiffItem, model: ITextModel, context: StructuralDiffContext): Range {
+function validateCoverage(
+	node: StructuralDiffNode,
+	side: Side,
+	coverage: StructuralDiffCoverage,
+	item: StructuralDiffItem,
+	model: ITextModel,
+	context: StructuralDiffContext
+): Range {
 	const textChange = Number.isInteger(coverage.textChangeIndex) ? context.changes[coverage.textChangeIndex] : undefined;
 	if (!textChange) {
 		throw invalid(node, `has ${side} changes that refer to a text change that does not exist`);
@@ -208,8 +247,10 @@ function validateCoverage(node: StructuralDiffNode, side: Side, coverage: Struct
 	if (!Range.containsRange(item.range, range)) {
 		throw invalid(node, `has ${side} changes that are not contained in its ${side} item`);
 	}
-	if (!isEnumValue(StructuralDiffClassification, coverage.classification)
-		|| (coverage.tags !== undefined && !(Array.isArray(coverage.tags) && coverage.tags.every(tag => isEnumValue(StructuralDiffTag, tag))))) {
+	if (
+		!isEnumValue(StructuralDiffClassification, coverage.classification) ||
+		(coverage.tags !== undefined && !(Array.isArray(coverage.tags) && coverage.tags.every(tag => isEnumValue(StructuralDiffTag, tag))))
+	) {
 		throw invalid(node, `has ${side} changes with an invalid classification or tag`);
 	}
 	return range;
@@ -225,7 +266,7 @@ function validateStructuralDiff(diff: StructuralDiff, context: StructuralDiffCon
 	const models: Record<Side, ITextModel> = { original: originalModel, modified: modifiedModel };
 	const changedRanges: Record<Side, readonly IRange[]> = {
 		original: context.changes.map(change => change.originalRange),
-		modified: context.changes.map(change => change.modifiedRange),
+		modified: context.changes.map(change => change.modifiedRange)
 	};
 	const ids = new Set<string>();
 	const coverage: Record<Side, Map<number, Range[]>> = { original: new Map(), modified: new Map() };
@@ -307,7 +348,9 @@ function validateStructuralDiff(diff: StructuralDiff, context: StructuralDiffCon
 					covered = range.getEndPosition();
 				}
 				if (!covered.equals(Range.getEndPosition(changedRange))) {
-					throw new Error(`Invalid structural diff: the ${side} side of text change ${textChangeIndex} is not completely covered, although the result is not marked as incomplete`);
+					throw new Error(
+						`Invalid structural diff: the ${side} side of text change ${textChangeIndex} is not completely covered, although the result is not marked as incomplete`
+					);
 				}
 			}
 		}

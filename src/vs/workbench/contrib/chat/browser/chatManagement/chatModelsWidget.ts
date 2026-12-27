@@ -11,7 +11,12 @@ import { DomScrollableElement } from '../../../../../base/browser/ui/scrollbar/s
 import { ScrollbarVisibility } from '../../../../../base/common/scrollable.js';
 import { Button, IButtonOptions } from '../../../../../base/browser/ui/button/button.js';
 import { ThemeIcon } from '../../../../../base/common/themables.js';
-import { getModelContextWindowTotal, ILanguageModelsService, ILanguageModelProviderDescriptor, resolveProviderDeprecationLink } from '../../../chat/common/languageModels.js';
+import {
+	getModelContextWindowTotal,
+	ILanguageModelsService,
+	ILanguageModelProviderDescriptor,
+	resolveProviderDeprecationLink
+} from '../../../chat/common/languageModels.js';
 import { localize } from '../../../../../nls.js';
 import { defaultButtonStyles } from '../../../../../platform/theme/browser/defaultStyles.js';
 import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
@@ -25,7 +30,20 @@ import { IContextMenuService } from '../../../../../platform/contextview/browser
 import { IAction, toAction, Action, Separator } from '../../../../../base/common/actions.js';
 import { ActionBar } from '../../../../../base/browser/ui/actionbar/actionbar.js';
 import { Codicon } from '../../../../../base/common/codicons.js';
-import { ChatModelsViewModel, getManageModelsProviderLabel, ILanguageModel, ILanguageModelEntry, ILanguageModelProviderEntry, ILanguageModelGroupEntry, SEARCH_SUGGESTIONS, isLanguageModelProviderEntry, isLanguageModelGroupEntry, IViewModelEntry, isStatusEntry, IStatusEntry } from './chatModelsViewModel.js';
+import {
+	ChatModelsViewModel,
+	getManageModelsProviderLabel,
+	ILanguageModel,
+	ILanguageModelEntry,
+	ILanguageModelProviderEntry,
+	ILanguageModelGroupEntry,
+	SEARCH_SUGGESTIONS,
+	isLanguageModelProviderEntry,
+	isLanguageModelGroupEntry,
+	IViewModelEntry,
+	isStatusEntry,
+	IStatusEntry
+} from './chatModelsViewModel.js';
 import { HighlightedLabel } from '../../../../../base/browser/ui/highlightedlabel/highlightedLabel.js';
 import { Link } from '../../../../../platform/opener/browser/link.js';
 import { SuggestEnabledInput } from '../../../codeEditor/browser/suggestEnabledInput/suggestEnabledInput.js';
@@ -86,7 +104,9 @@ export function getModelNameHoverContent(model: ILanguageModel): MarkdownString 
 	const markdown = createModelHoverMarkdown();
 	markdown.appendMarkdown(`**${escapeModelText(model.metadata.name)}**`);
 	if (model.metadata.id !== model.metadata.version) {
-		markdown.appendMarkdown(`&nbsp;<span style="background-color:#8080802B;">&nbsp;_${escapeModelText(model.metadata.id)}&#64;${escapeModelText(model.metadata.version)}_&nbsp;</span>`);
+		markdown.appendMarkdown(
+			`&nbsp;<span style="background-color:#8080802B;">&nbsp;_${escapeModelText(model.metadata.id)}&#64;${escapeModelText(model.metadata.version)}_&nbsp;</span>`
+		);
 	} else {
 		markdown.appendMarkdown(`&nbsp;<span style="background-color:#8080802B;">&nbsp;_${escapeModelText(model.metadata.id)}_&nbsp;</span>`);
 	}
@@ -105,9 +125,11 @@ export function getModelNameHoverContent(model: ILanguageModel): MarkdownString 
  */
 export function getModelAriaLabel(model: ILanguageModel): string {
 	const ariaLabels = [];
-	ariaLabels.push(model.hidden
-		? localize('model.name.hidden', '{0} from {1} (hidden)', model.metadata.name, getManageModelsProviderLabel(model))
-		: localize('model.name', '{0} from {1}', model.metadata.name, getManageModelsProviderLabel(model)));
+	ariaLabels.push(
+		model.hidden
+			? localize('model.name.hidden', '{0} from {1} (hidden)', model.metadata.name, getManageModelsProviderLabel(model))
+			: localize('model.name', '{0} from {1}', model.metadata.name, getManageModelsProviderLabel(model))
+	);
 	const totalTokens = getModelContextWindowTotal(model.metadata);
 	if (totalTokens) {
 		ariaLabels.push(localize('model.contextSize.totalTokens', 'Context size: {0} tokens', formatTokenCount(totalTokens)));
@@ -117,27 +139,35 @@ export function getModelAriaLabel(model: ILanguageModel): string {
 	}
 	const pricingText = model.metadata.pricing ?? '-';
 	if (pricingText !== '-') {
-		ariaLabels.push(localize('pricing.ariaLabel', "Pricing: {0}", pricingText));
+		ariaLabels.push(localize('pricing.ariaLabel', 'Pricing: {0}', pricingText));
 	}
 	if (model.metadata.inputCost !== undefined) {
-		ariaLabels.push(model.metadata.inputCost === 1
-			? localize('inputCost.ariaLabel.singular', "Input cost: {0} credit per 1M tokens", model.metadata.inputCost)
-			: localize('inputCost.ariaLabel.plural', "Input cost: {0} credits per 1M tokens", model.metadata.inputCost));
+		ariaLabels.push(
+			model.metadata.inputCost === 1
+				? localize('inputCost.ariaLabel.singular', 'Input cost: {0} credit per 1M tokens', model.metadata.inputCost)
+				: localize('inputCost.ariaLabel.plural', 'Input cost: {0} credits per 1M tokens', model.metadata.inputCost)
+		);
 	}
 	if (model.metadata.cacheCost !== undefined) {
-		ariaLabels.push(model.metadata.cacheCost === 1
-			? localize('cacheCost.ariaLabel.singular', "Cache read cost: {0} credit per 1M tokens", model.metadata.cacheCost)
-			: localize('cacheCost.ariaLabel.plural', "Cache read cost: {0} credits per 1M tokens", model.metadata.cacheCost));
+		ariaLabels.push(
+			model.metadata.cacheCost === 1
+				? localize('cacheCost.ariaLabel.singular', 'Cache read cost: {0} credit per 1M tokens', model.metadata.cacheCost)
+				: localize('cacheCost.ariaLabel.plural', 'Cache read cost: {0} credits per 1M tokens', model.metadata.cacheCost)
+		);
 	}
 	if (model.metadata.cacheWriteCost !== undefined) {
-		ariaLabels.push(model.metadata.cacheWriteCost === 1
-			? localize('cacheWriteCost.ariaLabel.singular', "Cache write cost: {0} credit per 1M tokens", model.metadata.cacheWriteCost)
-			: localize('cacheWriteCost.ariaLabel.plural', "Cache write cost: {0} credits per 1M tokens", model.metadata.cacheWriteCost));
+		ariaLabels.push(
+			model.metadata.cacheWriteCost === 1
+				? localize('cacheWriteCost.ariaLabel.singular', 'Cache write cost: {0} credit per 1M tokens', model.metadata.cacheWriteCost)
+				: localize('cacheWriteCost.ariaLabel.plural', 'Cache write cost: {0} credits per 1M tokens', model.metadata.cacheWriteCost)
+		);
 	}
 	if (model.metadata.outputCost !== undefined) {
-		ariaLabels.push(model.metadata.outputCost === 1
-			? localize('outputCost.ariaLabel.singular', "Output cost: {0} credit per 1M tokens", model.metadata.outputCost)
-			: localize('outputCost.ariaLabel.plural', "Output cost: {0} credits per 1M tokens", model.metadata.outputCost));
+		ariaLabels.push(
+			model.metadata.outputCost === 1
+				? localize('outputCost.ariaLabel.singular', 'Output cost: {0} credit per 1M tokens', model.metadata.outputCost)
+				: localize('outputCost.ariaLabel.plural', 'Output cost: {0} credits per 1M tokens', model.metadata.outputCost)
+		);
 	}
 	return ariaLabels.join('. ');
 }
@@ -152,7 +182,7 @@ export function buildAddModelsDropdownActions(
 	configurableVendors: ILanguageModelProviderDescriptor[],
 	supportsAddingModels: boolean,
 	runVendorAction: (vendor: ILanguageModelProviderDescriptor) => void | Promise<void>,
-	runCopilotSignInAction?: () => void | Promise<void>,
+	runCopilotSignInAction?: () => void | Promise<void>
 ): IAction[] {
 	if (!supportsAddingModels && !runCopilotSignInAction) {
 		return [];
@@ -177,13 +207,14 @@ export function buildAddModelsDropdownActions(
 		sortedVendors.push(customOaiVendor);
 	}
 
-	const toVendorAction = (vendor: ILanguageModelProviderDescriptor) => toAction({
-		id: `enable-${vendor.vendor}`,
-		label: vendor.displayName,
-		run: async () => {
-			await runVendorAction(vendor);
-		}
-	});
+	const toVendorAction = (vendor: ILanguageModelProviderDescriptor) =>
+		toAction({
+			id: `enable-${vendor.vendor}`,
+			label: vendor.displayName,
+			run: async () => {
+				await runVendorAction(vendor);
+			}
+		});
 
 	const vendorActions: IAction[] = supportsAddingModels ? sortedVendors.map(toVendorAction) : [];
 	if (supportsAddingModels && customEndpointVendor) {
@@ -195,13 +226,15 @@ export function buildAddModelsDropdownActions(
 
 	const actions: IAction[] = [];
 	if (runCopilotSignInAction) {
-		actions.push(toAction({
-			id: 'signIn-github-copilot',
-			label: localize('models.signInGitHubCopilot', "GitHub Copilot"),
-			run: async () => {
-				await runCopilotSignInAction();
-			},
-		}));
+		actions.push(
+			toAction({
+				id: 'signIn-github-copilot',
+				label: localize('models.signInGitHubCopilot', 'GitHub Copilot'),
+				run: async () => {
+					await runCopilotSignInAction();
+				}
+			})
+		);
 	}
 	if (actions.length > 0 && vendorActions.length > 0) {
 		actions.push(new Separator());
@@ -213,10 +246,9 @@ export function buildAddModelsDropdownActions(
 
 class ModelsFilterAction extends Action {
 	constructor() {
-		super('workbench.models.filter', localize('filter', "Filter"), ThemeIcon.asClassName(Codicon.filter));
+		super('workbench.models.filter', localize('filter', 'Filter'), ThemeIcon.asClassName(Codicon.filter));
 	}
-	override async run(): Promise<void> {
-	}
+	override async run(): Promise<void> {}
 }
 
 interface IFilterQuery {
@@ -257,7 +289,6 @@ function toggleFilter(currentQuery: string, filter: IFilterQuery): string {
 }
 
 class ModelsSearchFilterDropdownMenuActionViewItem extends DropdownMenuActionViewItem {
-
 	constructor(
 		action: IAction,
 		options: IActionViewItemOptions,
@@ -268,16 +299,12 @@ class ModelsSearchFilterDropdownMenuActionViewItem extends DropdownMenuActionVie
 		private readonly viewModel: ChatModelsViewModel,
 		@IContextMenuService contextMenuService: IContextMenuService
 	) {
-		super(action,
-			{ getActions: () => this.getActions() },
-			contextMenuService,
-			{
-				...options,
-				classNames: action.class,
-				anchorAlignmentProvider: () => AnchorAlignment.RIGHT,
-				menuAsChild: true
-			}
-		);
+		super(action, { getActions: () => this.getActions() }, contextMenuService, {
+			...options,
+			classNames: action.class,
+			anchorAlignmentProvider: () => AnchorAlignment.RIGHT,
+			menuAsChild: true
+		});
 	}
 
 	private createProviderAction(vendor: string, displayName: string): IAction {
@@ -288,7 +315,7 @@ class ModelsSearchFilterDropdownMenuActionViewItem extends DropdownMenuActionVie
 		return {
 			id: `provider-${vendor}`,
 			label: displayName,
-			tooltip: localize('filterByProvider', "Filter by {0}", displayName),
+			tooltip: localize('filterByProvider', 'Filter by {0}', displayName),
 			class: undefined,
 			enabled: true,
 			checked: isChecked,
@@ -304,7 +331,7 @@ class ModelsSearchFilterDropdownMenuActionViewItem extends DropdownMenuActionVie
 		return {
 			id: `capability-${capability}`,
 			label,
-			tooltip: localize('filterByCapability', "Filter by {0}", label),
+			tooltip: localize('filterByCapability', 'Filter by {0}', label),
 			class: undefined,
 			enabled: true,
 			checked: isChecked,
@@ -323,9 +350,9 @@ class ModelsSearchFilterDropdownMenuActionViewItem extends DropdownMenuActionVie
 
 		// Capability filters
 		actions.push(
-			this.createCapabilityAction('tools', localize('capability.tools', "Tools")),
-			this.createCapabilityAction('vision', localize('capability.vision', "Vision")),
-			this.createCapabilityAction('agent', localize('capability.agent', "Agent Mode"))
+			this.createCapabilityAction('tools', localize('capability.tools', 'Tools')),
+			this.createCapabilityAction('vision', localize('capability.vision', 'Vision')),
+			this.createCapabilityAction('agent', localize('capability.agent', 'Agent Mode'))
 		);
 
 		// Provider filters - only show providers with configured models
@@ -383,7 +410,7 @@ abstract class ModelsTableColumnRenderer<T extends IModelTableColumnTemplateData
 	abstract renderGroupElement(element: ILanguageModelGroupEntry, index: number, templateData: T): void;
 	abstract renderModelElement(element: ILanguageModelEntry, index: number, templateData: T): void;
 
-	protected renderStatusElement(element: IStatusEntry, index: number, templateData: T): void { }
+	protected renderStatusElement(element: IStatusEntry, index: number, templateData: T): void {}
 
 	disposeTemplate(templateData: T): void {
 		templateData.elementDisposables.dispose();
@@ -398,14 +425,11 @@ interface IToggleCollapseColumnTemplateData extends IModelTableColumnTemplateDat
 }
 
 class GutterColumnRenderer extends ModelsTableColumnRenderer<IToggleCollapseColumnTemplateData> {
-
 	static readonly TEMPLATE_ID = 'gutter';
 
 	readonly templateId: string = GutterColumnRenderer.TEMPLATE_ID;
 
-	constructor(
-		private readonly viewModel: ChatModelsViewModel,
-	) {
+	constructor(private readonly viewModel: ChatModelsViewModel) {
 		super();
 	}
 
@@ -460,34 +484,32 @@ class GutterColumnRenderer extends ModelsTableColumnRenderer<IToggleCollapseColu
 
 	private renderGroupVisibilityElement(entry: ILanguageModelProviderEntry, templateData: IToggleCollapseColumnTemplateData): void {
 		const hidden = entry.hidden;
-		templateData.actionBar.push({
-			id: hidden ? 'showGroup' : 'hideGroup',
-			label: hidden
-				? localize('models.showGroup', "Show All Models")
-				: localize('models.hideGroup', "Hide All Models"),
-			tooltip: hidden
-				? localize('models.showGroup', "Show All Models")
-				: localize('models.hideGroup', "Hide All Models"),
-			class: `model-visibility-toggle ${ThemeIcon.asClassName(hidden ? Codicon.eyeClosed : Codicon.eye)}`,
-			enabled: true,
-			run: () => this.viewModel.toggleGroupHidden(entry),
-		}, { icon: true, label: false });
+		templateData.actionBar.push(
+			{
+				id: hidden ? 'showGroup' : 'hideGroup',
+				label: hidden ? localize('models.showGroup', 'Show All Models') : localize('models.hideGroup', 'Hide All Models'),
+				tooltip: hidden ? localize('models.showGroup', 'Show All Models') : localize('models.hideGroup', 'Hide All Models'),
+				class: `model-visibility-toggle ${ThemeIcon.asClassName(hidden ? Codicon.eyeClosed : Codicon.eye)}`,
+				enabled: true,
+				run: () => this.viewModel.toggleGroupHidden(entry)
+			},
+			{ icon: true, label: false }
+		);
 	}
 
 	private renderModelVisibilityElement(entry: ILanguageModelEntry, templateData: IToggleCollapseColumnTemplateData): void {
 		const hidden = entry.model.hidden;
-		templateData.actionBar.push({
-			id: hidden ? 'showModel' : 'hideModel',
-			label: hidden
-				? localize('models.showModel', "Show Model")
-				: localize('models.hideModel', "Hide Model"),
-			tooltip: hidden
-				? localize('models.showModel', "Show Model")
-				: localize('models.hideModel', "Hide Model"),
-			class: `model-visibility-toggle ${ThemeIcon.asClassName(hidden ? Codicon.eyeClosed : Codicon.eye)}`,
-			enabled: true,
-			run: () => this.viewModel.toggleModelHidden(entry),
-		}, { icon: true, label: false });
+		templateData.actionBar.push(
+			{
+				id: hidden ? 'showModel' : 'hideModel',
+				label: hidden ? localize('models.showModel', 'Show Model') : localize('models.hideModel', 'Hide Model'),
+				tooltip: hidden ? localize('models.showModel', 'Show Model') : localize('models.hideModel', 'Hide Model'),
+				class: `model-visibility-toggle ${ThemeIcon.asClassName(hidden ? Codicon.eyeClosed : Codicon.eye)}`,
+				enabled: true,
+				run: () => this.viewModel.toggleModelHidden(entry)
+			},
+			{ icon: true, label: false }
+		);
 	}
 }
 
@@ -570,11 +592,11 @@ class ModelNameColumnRenderer extends ModelsTableColumnRenderer<IModelNameColumn
 			const icon = $('span');
 			icon.classList.add(...ThemeIcon.asClassNameArray(Codicon.linkExternal));
 			icon.setAttribute('aria-hidden', 'true');
-			const label = $('span.model-deprecation-link-label', undefined, localize('models.deprecation.link.label', "Migrate"), icon);
+			const label = $('span.model-deprecation-link-label', undefined, localize('models.deprecation.link.label', 'Migrate'), icon);
 			templateData.deprecationLink.link = {
 				label,
 				href: resolveProviderDeprecationLink(deprecationLink, this.productService.urlProtocol).toString(),
-				title: localize('models.deprecation.link.tooltip', "The Ollama model provider is deprecated. Please migrate to the official extension.")
+				title: localize('models.deprecation.link.tooltip', 'The Ollama model provider is deprecated. Please migrate to the official extension.')
 			};
 			templateData.deprecationLinkContainer.style.display = '';
 		}
@@ -600,13 +622,15 @@ class ModelNameColumnRenderer extends ModelsTableColumnRenderer<IModelNameColumn
 
 		const markdown = getModelNameHoverContent(entry.model);
 
-		templateData.elementDisposables.add(this.hoverService.setupDelayedHoverAtMouse(templateData.container!, () => ({
-			content: markdown,
-			appearance: {
-				compact: true,
-				skipFadeInAnimation: true,
-			}
-		})));
+		templateData.elementDisposables.add(
+			this.hoverService.setupDelayedHoverAtMouse(templateData.container!, () => ({
+				content: markdown,
+				appearance: {
+					compact: true,
+					skipFadeInAnimation: true
+				}
+			}))
+		);
 	}
 
 	protected override renderStatusElement(entry: IStatusEntry, index: number, templateData: IModelNameColumnTemplateData): void {
@@ -642,9 +666,7 @@ class CombinedCostColumnRenderer extends ModelsTableColumnRenderer<ICombinedCost
 
 	readonly templateId: string = CombinedCostColumnRenderer.TEMPLATE_ID;
 
-	constructor(
-		@IHoverService private readonly hoverService: IHoverService,
-	) {
+	constructor(@IHoverService private readonly hoverService: IHoverService) {
 		super();
 	}
 
@@ -675,62 +697,72 @@ class CombinedCostColumnRenderer extends ModelsTableColumnRenderer<ICombinedCost
 		super.renderElement(entry, index, templateData);
 	}
 
-	override renderGroupElement(_element: ILanguageModelGroupEntry, _index: number, _templateData: ICombinedCostColumnTemplateData): void {
-	}
+	override renderGroupElement(_element: ILanguageModelGroupEntry, _index: number, _templateData: ICombinedCostColumnTemplateData): void {}
 
-	override renderVendorElement(_element: ILanguageModelProviderEntry, _index: number, _templateData: ICombinedCostColumnTemplateData): void {
-	}
+	override renderVendorElement(_element: ILanguageModelProviderEntry, _index: number, _templateData: ICombinedCostColumnTemplateData): void {}
 
 	override renderModelElement(entry: ILanguageModelEntry, index: number, templateData: ICombinedCostColumnTemplateData): void {
 		const { inputCost, outputCost, cacheCost, cacheWriteCost } = entry.model.metadata;
 		const hasCost = inputCost !== undefined || outputCost !== undefined || cacheCost !== undefined || cacheWriteCost !== undefined;
 
 		if (hasCost) {
-			templateData.inputCell.textContent = inputCost !== undefined ? localize('cost.input', "In: {0}", inputCost) : '';
-			templateData.outputCell.textContent = outputCost !== undefined ? localize('cost.output', "Out: {0}", outputCost) : '';
-			templateData.cacheReadCell.textContent = cacheCost !== undefined ? localize('cost.cacheRead', "Cache Read: {0}", cacheCost) : '';
-			templateData.cacheWriteCell.textContent = cacheWriteCost !== undefined ? localize('cost.cacheWrite', "Cache Write: {0}", cacheWriteCost) : '';
+			templateData.inputCell.textContent = inputCost !== undefined ? localize('cost.input', 'In: {0}', inputCost) : '';
+			templateData.outputCell.textContent = outputCost !== undefined ? localize('cost.output', 'Out: {0}', outputCost) : '';
+			templateData.cacheReadCell.textContent = cacheCost !== undefined ? localize('cost.cacheRead', 'Cache Read: {0}', cacheCost) : '';
+			templateData.cacheWriteCell.textContent = cacheWriteCost !== undefined ? localize('cost.cacheWrite', 'Cache Write: {0}', cacheWriteCost) : '';
 
 			const parts: string[] = [];
 			if (inputCost !== undefined) {
-				parts.push(inputCost === 1
-					? localize('cost.inputHover.singular', "Input: {0} credit per 1M tokens", inputCost)
-					: localize('cost.inputHover.plural', "Input: {0} credits per 1M tokens", inputCost));
+				parts.push(
+					inputCost === 1
+						? localize('cost.inputHover.singular', 'Input: {0} credit per 1M tokens', inputCost)
+						: localize('cost.inputHover.plural', 'Input: {0} credits per 1M tokens', inputCost)
+				);
 			}
 			if (outputCost !== undefined) {
-				parts.push(outputCost === 1
-					? localize('cost.outputHover.singular', "Output: {0} credit per 1M tokens", outputCost)
-					: localize('cost.outputHover.plural', "Output: {0} credits per 1M tokens", outputCost));
+				parts.push(
+					outputCost === 1
+						? localize('cost.outputHover.singular', 'Output: {0} credit per 1M tokens', outputCost)
+						: localize('cost.outputHover.plural', 'Output: {0} credits per 1M tokens', outputCost)
+				);
 			}
 			if (cacheCost !== undefined) {
-				parts.push(cacheCost === 1
-					? localize('cost.cacheHover.singular', "Cache Read: {0} credit per 1M tokens", cacheCost)
-					: localize('cost.cacheHover.plural', "Cache Read: {0} credits per 1M tokens", cacheCost));
+				parts.push(
+					cacheCost === 1
+						? localize('cost.cacheHover.singular', 'Cache Read: {0} credit per 1M tokens', cacheCost)
+						: localize('cost.cacheHover.plural', 'Cache Read: {0} credits per 1M tokens', cacheCost)
+				);
 			}
 			if (cacheWriteCost !== undefined) {
-				parts.push(cacheWriteCost === 1
-					? localize('cost.cacheWriteHover.singular', "Cache Write: {0} credit per 1M tokens", cacheWriteCost)
-					: localize('cost.cacheWriteHover.plural', "Cache Write: {0} credits per 1M tokens", cacheWriteCost));
+				parts.push(
+					cacheWriteCost === 1
+						? localize('cost.cacheWriteHover.singular', 'Cache Write: {0} credit per 1M tokens', cacheWriteCost)
+						: localize('cost.cacheWriteHover.plural', 'Cache Write: {0} credits per 1M tokens', cacheWriteCost)
+				);
 			}
-			templateData.elementDisposables.add(this.hoverService.setupDelayedHoverAtMouse(templateData.container, () => ({
-				content: parts.join('\n'),
-				appearance: {
-					compact: true,
-					skipFadeInAnimation: true
-				}
-			})));
+			templateData.elementDisposables.add(
+				this.hoverService.setupDelayedHoverAtMouse(templateData.container, () => ({
+					content: parts.join('\n'),
+					appearance: {
+						compact: true,
+						skipFadeInAnimation: true
+					}
+				}))
+			);
 		} else {
 			// Fallback for non-token-based billing (premium requests users)
 			const pricingText = entry.model.metadata.pricing;
 			if (pricingText) {
 				templateData.inputCell.textContent = pricingText;
-				templateData.elementDisposables.add(this.hoverService.setupDelayedHoverAtMouse(templateData.container, () => ({
-					content: localize('pricing.tooltip', "Pricing: {0}", pricingText),
-					appearance: {
-						compact: true,
-						skipFadeInAnimation: true
-					}
-				})));
+				templateData.elementDisposables.add(
+					this.hoverService.setupDelayedHoverAtMouse(templateData.container, () => ({
+						content: localize('pricing.tooltip', 'Pricing: {0}', pricingText),
+						appearance: {
+							compact: true,
+							skipFadeInAnimation: true
+						}
+					}))
+				);
 			}
 		}
 	}
@@ -745,9 +777,7 @@ export class TokenLimitsColumnRenderer extends ModelsTableColumnRenderer<ITokenL
 
 	readonly templateId: string = TokenLimitsColumnRenderer.TEMPLATE_ID;
 
-	constructor(
-		@IHoverService private readonly hoverService: IHoverService
-	) {
+	constructor(@IHoverService private readonly hoverService: IHoverService) {
 		super();
 	}
 
@@ -768,11 +798,9 @@ export class TokenLimitsColumnRenderer extends ModelsTableColumnRenderer<ITokenL
 		super.renderElement(entry, index, templateData);
 	}
 
-	override renderVendorElement(entry: ILanguageModelProviderEntry, index: number, templateData: ITokenLimitsColumnTemplateData): void {
-	}
+	override renderVendorElement(entry: ILanguageModelProviderEntry, index: number, templateData: ITokenLimitsColumnTemplateData): void {}
 
-	override renderGroupElement(entry: ILanguageModelGroupEntry, index: number, templateData: ITokenLimitsColumnTemplateData): void {
-	}
+	override renderGroupElement(entry: ILanguageModelGroupEntry, index: number, templateData: ITokenLimitsColumnTemplateData): void {}
 
 	override renderModelElement(entry: ILanguageModelEntry, index: number, templateData: ITokenLimitsColumnTemplateData): void {
 		const { model: modelEntry } = entry;
@@ -787,13 +815,15 @@ export class TokenLimitsColumnRenderer extends ModelsTableColumnRenderer<ITokenL
 			markdown.appendText(formatTokenCount(totalTokens));
 		}
 
-		templateData.elementDisposables.add(this.hoverService.setupDelayedHoverAtMouse(templateData.container, () => ({
-			content: markdown,
-			appearance: {
-				compact: true,
-				skipFadeInAnimation: true,
-			}
-		})));
+		templateData.elementDisposables.add(
+			this.hoverService.setupDelayedHoverAtMouse(templateData.container, () => ({
+				content: markdown,
+				appearance: {
+					compact: true,
+					skipFadeInAnimation: true
+				}
+			}))
+		);
 	}
 }
 
@@ -831,31 +861,33 @@ class CapabilitiesColumnRenderer extends ModelsTableColumnRenderer<ICapabilities
 		super.renderElement(entry, index, templateData);
 	}
 
-	override renderVendorElement(entry: ILanguageModelProviderEntry, index: number, templateData: ICapabilitiesColumnTemplateData): void {
-	}
+	override renderVendorElement(entry: ILanguageModelProviderEntry, index: number, templateData: ICapabilitiesColumnTemplateData): void {}
 
-	override renderGroupElement(entry: ILanguageModelGroupEntry, index: number, templateData: ICapabilitiesColumnTemplateData): void {
-	}
+	override renderGroupElement(entry: ILanguageModelGroupEntry, index: number, templateData: ICapabilitiesColumnTemplateData): void {}
 
 	override renderModelElement(entry: ILanguageModelEntry, index: number, templateData: ICapabilitiesColumnTemplateData): void {
 		const { model: modelEntry, capabilityMatches } = entry;
 
 		if (modelEntry.metadata.capabilities?.toolCalling) {
-			templateData.elementDisposables.add(this.createCapabilityButton(
-				templateData.metadataRow,
-				capabilityMatches?.includes('toolCalling') || false,
-				localize('models.tools', 'Tools'),
-				'tools'
-			));
+			templateData.elementDisposables.add(
+				this.createCapabilityButton(
+					templateData.metadataRow,
+					capabilityMatches?.includes('toolCalling') || false,
+					localize('models.tools', 'Tools'),
+					'tools'
+				)
+			);
 		}
 
 		if (modelEntry.metadata.capabilities?.vision) {
-			templateData.elementDisposables.add(this.createCapabilityButton(
-				templateData.metadataRow,
-				capabilityMatches?.includes('vision') || false,
-				localize('models.vision', 'Vision'),
-				'vision'
-			));
+			templateData.elementDisposables.add(
+				this.createCapabilityButton(
+					templateData.metadataRow,
+					capabilityMatches?.includes('vision') || false,
+					localize('models.vision', 'Vision'),
+					'vision'
+				)
+			);
 		}
 	}
 
@@ -880,7 +912,7 @@ function createProviderGroupActions(
 	vendor: ILanguageModelProviderDescriptor,
 	groupName: string,
 	languageModelsService: ILanguageModelsService,
-	dialogService: IDialogService,
+	dialogService: IDialogService
 ): IAction[] {
 	const configuration = vendor.configuration as IJSONSchema | undefined;
 	if (!configuration) {
@@ -889,48 +921,58 @@ function createProviderGroupActions(
 
 	const actions: IAction[] = [];
 	const configurationProperties = configuration.properties;
-	actions.push(toAction({
-		id: 'goToSettingsAction',
-		label: localize('models.goToSettings', "Open in Language Models (JSON)"),
-		run: () => languageModelsService.openLanguageModelsProviderGroupSettings(vendor.vendor, groupName)
-	}));
+	actions.push(
+		toAction({
+			id: 'goToSettingsAction',
+			label: localize('models.goToSettings', 'Open in Language Models (JSON)'),
+			run: () => languageModelsService.openLanguageModelsProviderGroupSettings(vendor.vendor, groupName)
+		})
+	);
 	actions.push(new Separator());
-	actions.push(toAction({
-		id: 'renameGroupAction',
-		label: localize('models.renameGroup', 'Rename Group'),
-		run: () => languageModelsService.renameLanguageModelsProviderGroup(vendor.vendor, groupName)
-	}));
+	actions.push(
+		toAction({
+			id: 'renameGroupAction',
+			label: localize('models.renameGroup', 'Rename Group'),
+			run: () => languageModelsService.renameLanguageModelsProviderGroup(vendor.vendor, groupName)
+		})
+	);
 	if (configurationProperties?.apiKey) {
-		actions.push(toAction({
-			id: 'updateApiKeyAction',
-			label: localize('models.updateApiKey', "Update API Key"),
-			run: () => languageModelsService.updateLanguageModelsProviderGroupApiKey(vendor.vendor, groupName)
-		}));
+		actions.push(
+			toAction({
+				id: 'updateApiKeyAction',
+				label: localize('models.updateApiKey', 'Update API Key'),
+				run: () => languageModelsService.updateLanguageModelsProviderGroupApiKey(vendor.vendor, groupName)
+			})
+		);
 	}
 	if (configurationProperties?.models?.defaultSnippets?.[0]) {
-		actions.push(toAction({
-			id: 'addModelAction',
-			label: localize('models.addModel', "Add Model"),
-			run: () => languageModelsService.addLanguageModelsProviderGroupModel(vendor.vendor, groupName)
-		}));
+		actions.push(
+			toAction({
+				id: 'addModelAction',
+				label: localize('models.addModel', 'Add Model'),
+				run: () => languageModelsService.addLanguageModelsProviderGroupModel(vendor.vendor, groupName)
+			})
+		);
 	}
 	actions.push(new Separator());
-	actions.push(toAction({
-		id: 'deleteAction',
-		label: localize('models.deleteAction', 'Delete'),
-		class: ThemeIcon.asClassName(Codicon.trash),
-		run: async () => {
-			const result = await dialogService.confirm({
-				type: 'info',
-				message: localize('models.deleteConfirmation', "Would you like to delete {0}?", groupName)
-			});
-			if (!result.confirmed) {
-				return;
+	actions.push(
+		toAction({
+			id: 'deleteAction',
+			label: localize('models.deleteAction', 'Delete'),
+			class: ThemeIcon.asClassName(Codicon.trash),
+			run: async () => {
+				const result = await dialogService.confirm({
+					type: 'info',
+					message: localize('models.deleteConfirmation', 'Would you like to delete {0}?', groupName)
+				});
+				if (!result.confirmed) {
+					return;
+				}
+				await languageModelsService.removeLanguageModelsProviderGroup(vendor.vendor, groupName);
+				viewModel.refresh();
 			}
-			await languageModelsService.removeLanguageModelsProviderGroup(vendor.vendor, groupName);
-			viewModel.refresh();
-		}
-	}));
+		})
+	);
 	return actions;
 }
 
@@ -955,16 +997,14 @@ class ActionsColumnRenderer extends ModelsTableColumnRenderer<IActionsColumnTemp
 		const elementDisposables = new DisposableStore();
 		container.classList.add('models-actions-column');
 		const parent = DOM.append(container, $('.actions-container'));
-		const actionBar = disposables.add(this.instantiationService.createInstance(ToolBar,
-			parent,
-			this.contextMenuService,
-			{
+		const actionBar = disposables.add(
+			this.instantiationService.createInstance(ToolBar, parent, this.contextMenuService, {
 				icon: true,
 				label: false,
 				moreIcon: Codicon.gear,
 				anchorAlignmentProvider: () => AnchorAlignment.RIGHT
-			}
-		));
+			})
+		);
 		return {
 			container,
 			actionBar,
@@ -983,23 +1023,26 @@ class ActionsColumnRenderer extends ModelsTableColumnRenderer<IActionsColumnTemp
 		const primaryActions: IAction[] = [];
 		const secondaryActions: IAction[] = [];
 		if (vendorEntry.vendor.configuration) {
-			secondaryActions.push(...createProviderGroupActions(this.viewModel, vendorEntry.vendor, vendorEntry.group.name, this.languageModelsService, this.dialogService));
+			secondaryActions.push(
+				...createProviderGroupActions(this.viewModel, vendorEntry.vendor, vendorEntry.group.name, this.languageModelsService, this.dialogService)
+			);
 		} else if (vendorEntry.vendor.managementCommand) {
-			primaryActions.push(toAction({
-				id: 'manageVendor',
-				label: localize('models.manageProvider', 'Manage {0}...', vendorEntry.group.name),
-				class: ThemeIcon.asClassName(Codicon.gear),
-				run: async () => {
-					await this.commandService.executeCommand(vendorEntry.vendor.managementCommand!, vendorEntry.vendor.vendor);
-					this.viewModel.refresh();
-				}
-			}));
+			primaryActions.push(
+				toAction({
+					id: 'manageVendor',
+					label: localize('models.manageProvider', 'Manage {0}...', vendorEntry.group.name),
+					class: ThemeIcon.asClassName(Codicon.gear),
+					run: async () => {
+						await this.commandService.executeCommand(vendorEntry.vendor.managementCommand!, vendorEntry.vendor.vendor);
+						this.viewModel.refresh();
+					}
+				})
+			);
 		}
 		templateData.actionBar.setActions(primaryActions, secondaryActions);
 	}
 
-	override renderGroupElement(entry: ILanguageModelGroupEntry, index: number, templateData: IActionsColumnTemplateData): void {
-	}
+	override renderGroupElement(entry: ILanguageModelGroupEntry, index: number, templateData: IActionsColumnTemplateData): void {}
 
 	override renderModelElement(entry: ILanguageModelEntry, index: number, templateData: IActionsColumnTemplateData): void {
 		const primaryActions: IAction[] = [];
@@ -1018,11 +1061,13 @@ class ActionsColumnRenderer extends ModelsTableColumnRenderer<IActionsColumnTemp
 		// do nothing useful for their models.
 		const vendor = entry.model.provider.vendor;
 		if (!vendor.isDefault && !vendor.managementCommand && (configActions.length > 0 || entry.model.metadata.configurationSchema)) {
-			secondaryActions.push(toAction({
-				id: 'configureModel',
-				label: localize('models.configureModel', 'Configure...'),
-				run: () => this.languageModelsService.configureModel(entry.model.identifier)
-			}));
+			secondaryActions.push(
+				toAction({
+					id: 'configureModel',
+					label: localize('models.configureModel', 'Configure...'),
+					run: () => this.languageModelsService.configureModel(entry.model.identifier)
+				})
+			);
 		}
 
 		templateData.actionBar.setActions(primaryActions, secondaryActions);
@@ -1032,9 +1077,7 @@ class ActionsColumnRenderer extends ModelsTableColumnRenderer<IActionsColumnTemp
 		const isPinned = this.languageModelsService.isModelPinned(modelIdentifier);
 		return toAction({
 			id: isPinned ? `unpin.${modelIdentifier}` : `pin.${modelIdentifier}`,
-			label: isPinned
-				? localize('models.unpinModel', "Unpin Model")
-				: localize('models.pinModel', "Pin Model"),
+			label: isPinned ? localize('models.unpinModel', 'Unpin Model') : localize('models.pinModel', 'Pin Model'),
 			class: ThemeIcon.asClassName(isPinned ? Codicon.pinned : Codicon.pin),
 			run: () => {
 				if (isPinned) {
@@ -1082,12 +1125,7 @@ class ProviderColumnRenderer extends ModelsTableColumnRenderer<IProviderColumnTe
 	}
 }
 
-
-
-
-
 export class ChatModelsWidget extends Disposable {
-
 	private static NUM_INSTANCES: number = 0;
 
 	readonly element: HTMLElement;
@@ -1129,7 +1167,7 @@ export class ChatModelsWidget extends Disposable {
 		@IExtensionsWorkbenchService private readonly extensionsWorkbenchService: IExtensionsWorkbenchService,
 		@IWorkbenchEnvironmentService private readonly environmentService: IWorkbenchEnvironmentService,
 		@IDefaultAccountService private readonly defaultAccountService: IDefaultAccountService,
-		@IAgentHostModelSourceStatusService private readonly modelSourceStatusService: IAgentHostModelSourceStatusService,
+		@IAgentHostModelSourceStatusService private readonly modelSourceStatusService: IAgentHostModelSourceStatusService
 	) {
 		super();
 
@@ -1138,10 +1176,12 @@ export class ChatModelsWidget extends Disposable {
 		this.viewModel = this._register(this.instantiationService.createInstance(ChatModelsViewModel));
 		this.element = DOM.$('.models-widget');
 		this.create(this.element);
-		this._register(this.defaultAccountService.onDidChangeDefaultAccount(() => {
-			this.defaultAccountResolved = true;
-			this.updateAddModelsButton();
-		}));
+		this._register(
+			this.defaultAccountService.onDidChangeDefaultAccount(() => {
+				this.defaultAccountResolved = true;
+				this.updateAddModelsButton();
+			})
+		);
 		this.defaultAccountService.getDefaultAccount().then(() => {
 			if (!this._store.isDisposed) {
 				this.defaultAccountResolved = true;
@@ -1156,85 +1196,92 @@ export class ChatModelsWidget extends Disposable {
 	private create(container: HTMLElement): void {
 		const searchAndButtonContainer = DOM.append(container, $('.models-search-and-button-container'));
 
-		const placeholder = localize('Search.FullTextSearchPlaceholder', "Type to search...");
+		const placeholder = localize('Search.FullTextSearchPlaceholder', 'Type to search...');
 		const searchContainer = DOM.append(searchAndButtonContainer, $('.models-search-container'));
-		this.searchWidget = this._register(this.instantiationService.createInstance(
-			SuggestEnabledInput,
-			'chatModelsWidget.searchbox',
-			searchContainer,
-			{
-				triggerCharacters: ['@', ':'],
-				provideResults: (query: string) => {
-					const providerSuggestions = this.viewModel.getVendors().map(v => `@provider:"${v.displayName}"`);
-					const allSuggestions = [
-						...providerSuggestions,
-						...SEARCH_SUGGESTIONS.CAPABILITIES,
-					];
-					if (!query.trim()) {
-						return allSuggestions;
+		this.searchWidget = this._register(
+			this.instantiationService.createInstance(
+				SuggestEnabledInput,
+				'chatModelsWidget.searchbox',
+				searchContainer,
+				{
+					triggerCharacters: ['@', ':'],
+					provideResults: (query: string) => {
+						const providerSuggestions = this.viewModel.getVendors().map(v => `@provider:"${v.displayName}"`);
+						const allSuggestions = [...providerSuggestions, ...SEARCH_SUGGESTIONS.CAPABILITIES];
+						if (!query.trim()) {
+							return allSuggestions;
+						}
+						const queryParts = query.split(/\s/g);
+						const lastPart = queryParts[queryParts.length - 1];
+						if (lastPart.startsWith('@provider:')) {
+							return providerSuggestions;
+						} else if (lastPart.startsWith('@capability:')) {
+							return SEARCH_SUGGESTIONS.CAPABILITIES;
+						} else if (lastPart.startsWith('@')) {
+							return allSuggestions;
+						}
+						return [];
 					}
-					const queryParts = query.split(/\s/g);
-					const lastPart = queryParts[queryParts.length - 1];
-					if (lastPart.startsWith('@provider:')) {
-						return providerSuggestions;
-					} else if (lastPart.startsWith('@capability:')) {
-						return SEARCH_SUGGESTIONS.CAPABILITIES;
-					} else if (lastPart.startsWith('@')) {
-						return allSuggestions;
-					}
-					return [];
-				}
-			},
-			placeholder,
-			`chatModelsWidget:searchinput:${ChatModelsWidget.NUM_INSTANCES++}`,
-			{
-				placeholderText: placeholder,
-				styleOverrides: {
-					inputBorder: settingsTextInputBorder
 				},
-				focusContextKey: this.searchFocusContextKey,
-			},
-		));
+				placeholder,
+				`chatModelsWidget:searchinput:${ChatModelsWidget.NUM_INSTANCES++}`,
+				{
+					placeholderText: placeholder,
+					styleOverrides: {
+						inputBorder: settingsTextInputBorder
+					},
+					focusContextKey: this.searchFocusContextKey
+				}
+			)
+		);
 
 		const filterAction = this._register(new ModelsFilterAction());
-		const clearSearchAction = this._register(new Action(
-			'workbench.models.clearSearch',
-			localize('clearSearch', "Clear Search"),
-			ThemeIcon.asClassName(preferencesClearInputIcon),
-			false,
-			() => this.clearSearch()
-		));
-		const collapseAllAction = this._register(new Action(
-			'workbench.models.collapseAll',
-			localize('collapseAll', "Collapse All"),
-			ThemeIcon.asClassName(Codicon.collapseAll),
-			false,
-			() => {
+		const clearSearchAction = this._register(
+			new Action('workbench.models.clearSearch', localize('clearSearch', 'Clear Search'), ThemeIcon.asClassName(preferencesClearInputIcon), false, () =>
+				this.clearSearch()
+			)
+		);
+		const collapseAllAction = this._register(
+			new Action('workbench.models.collapseAll', localize('collapseAll', 'Collapse All'), ThemeIcon.asClassName(Codicon.collapseAll), false, () => {
 				this.viewModel.collapseAll();
-			}
-		));
+			})
+		);
 		collapseAllAction.enabled = this.viewModel.viewModelEntries.some(e => isLanguageModelGroupEntry(e) || isLanguageModelProviderEntry(e));
-		this._register(this.viewModel.onDidChange(() => collapseAllAction.enabled = this.viewModel.viewModelEntries.some(e => isLanguageModelProviderEntry(e) || isLanguageModelGroupEntry(e))));
+		this._register(
+			this.viewModel.onDidChange(
+				() => (collapseAllAction.enabled = this.viewModel.viewModelEntries.some(e => isLanguageModelProviderEntry(e) || isLanguageModelGroupEntry(e)))
+			)
+		);
 
-		this._register(this.searchWidget.onInputDidChange(() => {
-			clearSearchAction.enabled = !!this.searchWidget.getValue();
-			this.filterModels();
-		}));
+		this._register(
+			this.searchWidget.onInputDidChange(() => {
+				clearSearchAction.enabled = !!this.searchWidget.getValue();
+				this.filterModels();
+			})
+		);
 
 		this.searchActionsContainer = DOM.append(searchContainer, $('.models-search-actions'));
 		const actions = [clearSearchAction, collapseAllAction, filterAction];
-		const toolBar = this._register(new ToolBar(this.searchActionsContainer, this.contextMenuService, {
-			actionViewItemProvider: (action: IAction, options: IActionViewItemOptions) => {
-				if (action.id === filterAction.id) {
-					return this.instantiationService.createInstance(ModelsSearchFilterDropdownMenuActionViewItem, action, options, {
-						getValue: () => this.searchWidget.getValue(),
-						setValue: (searchValue) => this.search(searchValue)
-					}, this.viewModel);
-				}
-				return undefined;
-			},
-			getKeyBinding: () => undefined
-		}));
+		const toolBar = this._register(
+			new ToolBar(this.searchActionsContainer, this.contextMenuService, {
+				actionViewItemProvider: (action: IAction, options: IActionViewItemOptions) => {
+					if (action.id === filterAction.id) {
+						return this.instantiationService.createInstance(
+							ModelsSearchFilterDropdownMenuActionViewItem,
+							action,
+							options,
+							{
+								getValue: () => this.searchWidget.getValue(),
+								setValue: searchValue => this.search(searchValue)
+							},
+							this.viewModel
+						);
+					}
+					return undefined;
+				},
+				getKeyBinding: () => undefined
+			})
+		);
 		toolBar.setActions(actions);
 
 		// Add padding to input box for toolbar
@@ -1242,30 +1289,34 @@ export class ChatModelsWidget extends Disposable {
 
 		this.addButtonContainer = DOM.append(searchAndButtonContainer, $('.section-title-actions'));
 		const buttonOptions: IButtonOptions = {
-			...defaultButtonStyles,
+			...defaultButtonStyles
 		};
 
 		this.addButton = this._register(new Button(this.addButtonContainer, buttonOptions));
 		this.addButton.label = localize('models.enableModelProvider', 'Add Models');
 		this.addButton.element.classList.add('models-add-model-button');
 		this.updateAddModelsButton();
-		this._register(this.addButton.onDidClick((e) => {
-			if (this.dropdownActions.length > 0) {
-				this.contextMenuService.showContextMenu({
-					getAnchor: () => this.addButton.element,
-					getActions: () => this.dropdownActions,
-				});
-			}
-		}));
+		this._register(
+			this.addButton.onDidClick(e => {
+				if (this.dropdownActions.length > 0) {
+					this.contextMenuService.showContextMenu({
+						getAnchor: () => this.addButton.element,
+						getActions: () => this.dropdownActions
+					});
+				}
+			})
+		);
 
 		// The marketplace button is hidden in the Agents window where installing
 		// model provider extensions is not supported.
 		if (!this.environmentService.isSessionsWindow) {
-			const browseMarketplaceButton = this._register(new Button(this.addButtonContainer, {
-				...buttonOptions,
-				secondary: true,
-			}));
-			browseMarketplaceButton.label = localize('models.installProviderExtensions', "Install Model Providers");
+			const browseMarketplaceButton = this._register(
+				new Button(this.addButtonContainer, {
+					...buttonOptions,
+					secondary: true
+				})
+			);
+			browseMarketplaceButton.label = localize('models.installProviderExtensions', 'Install Model Providers');
 			browseMarketplaceButton.element.classList.add('models-browse-marketplace-button');
 			this._register(browseMarketplaceButton.onDidClick(() => this.openLanguageModelProviderExtensionsSearch()));
 		}
@@ -1276,19 +1327,23 @@ export class ChatModelsWidget extends Disposable {
 		// Create table
 		this.createTable();
 		this._register(this.viewModel.onDidChangeGrouping(() => this.createTable()));
-		this._register(this.chatEntitlementService.onDidChangeEntitlement(() => {
-			this.updateAddModelsButton();
-			this.createTable();
-		}));
+		this._register(
+			this.chatEntitlementService.onDidChangeEntitlement(() => {
+				this.updateAddModelsButton();
+				this.createTable();
+			})
+		);
 		this._register(this.chatEntitlementService.onDidChangeUsageBasedBilling(() => this.createTable()));
 		this._register(this.languageModelsService.onDidChangeLanguageModelVendors(() => this.updateAddModelsButton()));
 		this._register(this.modelSourceStatusService.onDidChange(() => this.updateAddModelsButton()));
 		this._register(this.languageModelsService.onDidChangePinnedModels(() => this.viewModel.refresh()));
-		this._register(this.contextKeyService.onDidChangeContext(e => {
-			if (e.affectsSome(new Set(['github.copilot.clientByokEnabled']))) {
-				this.updateAddModelsButton();
-			}
-		}));
+		this._register(
+			this.contextKeyService.onDidChangeContext(e => {
+				if (e.affectsSome(new Set(['github.copilot.clientByokEnabled']))) {
+					this.updateAddModelsButton();
+				}
+			})
+		);
 	}
 
 	private createTable(): void {
@@ -1297,12 +1352,14 @@ export class ChatModelsWidget extends Disposable {
 
 		this.tableViewport = $('.models-table-viewport');
 		this.tableInner = DOM.append(this.tableViewport, $('.models-table-inner'));
-		this.tableScrollable = this.tableDisposables.add(new DomScrollableElement(this.tableViewport, {
-			horizontal: ScrollbarVisibility.Auto,
-			vertical: ScrollbarVisibility.Hidden,
-			useShadows: false,
-			scrollYToX: true,
-		}));
+		this.tableScrollable = this.tableDisposables.add(
+			new DomScrollableElement(this.tableViewport, {
+				horizontal: ScrollbarVisibility.Auto,
+				vertical: ScrollbarVisibility.Hidden,
+				useShadows: false,
+				scrollYToX: true
+			})
+		);
 		this.tableContainer.appendChild(this.tableScrollable.getDomNode());
 
 		const gutterColumnRenderer = this.instantiationService.createInstance(GutterColumnRenderer, this.viewModel);
@@ -1314,12 +1371,14 @@ export class ChatModelsWidget extends Disposable {
 		const providerColumnRenderer = this.instantiationService.createInstance(ProviderColumnRenderer);
 
 		this.tableDisposables.add(capabilitiesColumnRenderer);
-		this.tableDisposables.add(capabilitiesColumnRenderer.onDidClickCapability(capability => {
-			const currentQuery = this.searchWidget.getValue();
-			const query = `@capability:${capability}`;
-			const newQuery = toggleFilter(currentQuery, { query });
-			this.search(newQuery);
-		}));
+		this.tableDisposables.add(
+			capabilitiesColumnRenderer.onDidClickCapability(capability => {
+				const currentQuery = this.searchWidget.getValue();
+				const query = `@capability:${capability}`;
+				const newQuery = toggleFilter(currentQuery, { query });
+				this.search(newQuery);
+			})
+		);
 
 		const columns = [
 			{
@@ -1329,7 +1388,9 @@ export class ChatModelsWidget extends Disposable {
 				minimumWidth: 64,
 				maximumWidth: 64,
 				templateId: GutterColumnRenderer.TEMPLATE_ID,
-				project(row: IViewModelEntry): IViewModelEntry { return row; }
+				project(row: IViewModelEntry): IViewModelEntry {
+					return row;
+				}
 			},
 			{
 				label: localize('modelName', 'Name'),
@@ -1337,7 +1398,9 @@ export class ChatModelsWidget extends Disposable {
 				weight: 0.35,
 				minimumWidth: 200,
 				templateId: ModelNameColumnRenderer.TEMPLATE_ID,
-				project(row: IViewModelEntry): IViewModelEntry { return row; }
+				project(row: IViewModelEntry): IViewModelEntry {
+					return row;
+				}
 			}
 		];
 
@@ -1349,7 +1412,9 @@ export class ChatModelsWidget extends Disposable {
 				weight: 0.1,
 				minimumWidth: 140,
 				templateId: TokenLimitsColumnRenderer.TEMPLATE_ID,
-				project(row: IViewModelEntry): IViewModelEntry { return row; }
+				project(row: IViewModelEntry): IViewModelEntry {
+					return row;
+				}
 			},
 			{
 				label: localize('capabilities', 'Capabilities'),
@@ -1357,7 +1422,9 @@ export class ChatModelsWidget extends Disposable {
 				weight: 0.15,
 				minimumWidth: 180,
 				templateId: CapabilitiesColumnRenderer.TEMPLATE_ID,
-				project(row: IViewModelEntry): IViewModelEntry { return row; }
+				project(row: IViewModelEntry): IViewModelEntry {
+					return row;
+				}
 			},
 			{
 				label: isUBB ? localize('cost', 'Cost (Credits per 1M Tokens)') : localize('pricing', 'Pricing'),
@@ -1365,7 +1432,9 @@ export class ChatModelsWidget extends Disposable {
 				weight: isUBB ? 0.24 : 0.15,
 				minimumWidth: isUBB ? 240 : 200,
 				templateId: CombinedCostColumnRenderer.TEMPLATE_ID,
-				project(row: IViewModelEntry): IViewModelEntry { return row; }
+				project(row: IViewModelEntry): IViewModelEntry {
+					return row;
+				}
 			},
 			{
 				label: '',
@@ -1374,205 +1443,225 @@ export class ChatModelsWidget extends Disposable {
 				minimumWidth: 64,
 				maximumWidth: 64,
 				templateId: ActionsColumnRenderer.TEMPLATE_ID,
-				project(row: IViewModelEntry): IViewModelEntry { return row; }
+				project(row: IViewModelEntry): IViewModelEntry {
+					return row;
+				}
 			}
 		);
 
 		this.tableMinWidth = columns.reduce((sum, c) => sum + c.minimumWidth, 0);
 		this.tableInner.style.minWidth = `${this.tableMinWidth}px`;
 
-		this.table = this.tableDisposables.add(this.instantiationService.createInstance(
-			WorkbenchTable,
-			'ModelsWidget',
-			this.tableInner,
-			new Delegate(),
-			columns,
-			[
-				gutterColumnRenderer,
-				modelNameColumnRenderer,
-				combinedCostColumnRenderer,
-				tokenLimitsColumnRenderer,
-				capabilitiesColumnRenderer,
-				actionsColumnRenderer,
-				providerColumnRenderer
-			],
-			{
-				identityProvider: { getId: (e: IViewModelEntry) => e.id },
-				horizontalScrolling: false,
-				accessibilityProvider: {
-					getAriaLabel: (e: IViewModelEntry) => {
-						if (isLanguageModelProviderEntry(e)) {
-							return e.hidden
-								? localize('vendor.hidden.ariaLabel', '{0} Models (hidden)', e.vendorEntry.group.name)
-								: localize('vendor.ariaLabel', '{0} Models', e.vendorEntry.group.name);
-						} else if (isLanguageModelGroupEntry(e)) {
-							return e.id === 'visible' ? localize('visible.ariaLabel', 'Visible Models') : localize('hidden.ariaLabel', 'Hidden Models');
-						} else if (isStatusEntry(e)) {
-							return localize('status.ariaLabel', 'Status: {0}', e.message);
-						}
-						return getModelAriaLabel(e.model);
-					},
-					getWidgetAriaLabel: () => localize('modelsTable.ariaLabel', 'Language Models')
-				},
-				multipleSelectionSupport: true,
-				setRowLineHeight: false,
-				openOnSingleClick: true,
-				alwaysConsumeMouseWheel: false,
-			}
-		)) as WorkbenchTable<IViewModelEntry>;
-
-		this.tableDisposables.add(this.table.onContextMenu(e => {
-			if (!e.element) {
-				return;
-			}
-
-			const selection = this.table.getSelection();
-			const selectedEntries = selection.every(i => i !== e.index) ? [e.element] : selection.map(i => this.viewModel.viewModelEntries[i]).filter(e => !!e);
-
-			// Get model entries from selection (filter out vendor/group/status entries)
-			const selectedModelEntries = selectedEntries.filter((entry): entry is ILanguageModelEntry =>
-				!isLanguageModelProviderEntry(entry) && !isLanguageModelGroupEntry(entry) && !isStatusEntry(entry)
-			);
-
-			const actions: IAction[] = [];
-			let configureGroup: string | undefined;
-			let configureVendor: ILanguageModelProviderDescriptor | undefined;
-
-			if (selectedModelEntries.length) {
-				// Pin/unpin action — single action for all selected models
-				const pinnableEntries = selectedModelEntries.filter(e => e.model.metadata.id !== 'auto');
-				if (pinnableEntries.length > 0) {
-					const allPinned = pinnableEntries.every(e => this.languageModelsService.isModelPinned(e.model.identifier));
-					actions.push(toAction({
-						id: allPinned ? 'unpinModels' : 'pinModels',
-						label: allPinned
-							? localize('models.unpinModel', "Unpin Model")
-							: localize('models.pinModel', "Pin Model"),
-						class: ThemeIcon.asClassName(allPinned ? Codicon.pinned : Codicon.pin),
-						run: () => {
-							for (const entry of pinnableEntries) {
-								if (allPinned) {
-									this.languageModelsService.unpinModel(entry.model.identifier);
-								} else {
-									this.languageModelsService.pinModel(entry.model.identifier);
-								}
+		this.table = this.tableDisposables.add(
+			this.instantiationService.createInstance(
+				WorkbenchTable,
+				'ModelsWidget',
+				this.tableInner,
+				new Delegate(),
+				columns,
+				[
+					gutterColumnRenderer,
+					modelNameColumnRenderer,
+					combinedCostColumnRenderer,
+					tokenLimitsColumnRenderer,
+					capabilitiesColumnRenderer,
+					actionsColumnRenderer,
+					providerColumnRenderer
+				],
+				{
+					identityProvider: { getId: (e: IViewModelEntry) => e.id },
+					horizontalScrolling: false,
+					accessibilityProvider: {
+						getAriaLabel: (e: IViewModelEntry) => {
+							if (isLanguageModelProviderEntry(e)) {
+								return e.hidden
+									? localize('vendor.hidden.ariaLabel', '{0} Models (hidden)', e.vendorEntry.group.name)
+									: localize('vendor.ariaLabel', '{0} Models', e.vendorEntry.group.name);
+							} else if (isLanguageModelGroupEntry(e)) {
+								return e.id === 'visible' ? localize('visible.ariaLabel', 'Visible Models') : localize('hidden.ariaLabel', 'Hidden Models');
+							} else if (isStatusEntry(e)) {
+								return localize('status.ariaLabel', 'Status: {0}', e.message);
 							}
-						}
-					}));
+							return getModelAriaLabel(e.model);
+						},
+						getWidgetAriaLabel: () => localize('modelsTable.ariaLabel', 'Language Models')
+					},
+					multipleSelectionSupport: true,
+					setRowLineHeight: false,
+					openOnSingleClick: true,
+					alwaysConsumeMouseWheel: false
+				}
+			)
+		) as WorkbenchTable<IViewModelEntry>;
+
+		this.tableDisposables.add(
+			this.table.onContextMenu(e => {
+				if (!e.element) {
+					return;
 				}
 
-				// Hide/show action — single action for all selected models
-				const allHidden = selectedModelEntries.every(e => e.model.hidden);
-				actions.push(toAction({
-					id: allHidden ? 'showModels' : 'hideModels',
-					label: allHidden
-						? (selectedModelEntries.length === 1
-							? localize('models.showModel', "Show Model")
-							: localize('models.showModelsPlural', "Show Models"))
-						: (selectedModelEntries.length === 1
-							? localize('models.hideModel', "Hide Model")
-							: localize('models.hideModelsPlural', "Hide Models")),
-					class: ThemeIcon.asClassName(allHidden ? Codicon.eyeClosed : Codicon.eye),
-					run: () => this.viewModel.setModelsHidden(selectedModelEntries, !allHidden),
-				}));
+				const selection = this.table.getSelection();
+				const selectedEntries = selection.every(i => i !== e.index)
+					? [e.element]
+					: selection.map(i => this.viewModel.viewModelEntries[i]).filter(e => !!e);
 
-				// Show per-model configuration actions for a single model
-				if (selectedModelEntries.length === 1) {
-					const configActions = this.languageModelsService.getModelConfigurationActions(selectedModelEntries[0].model.identifier);
-					if (configActions.length) {
-						actions.push(new Separator());
-						actions.push(...configActions);
+				// Get model entries from selection (filter out vendor/group/status entries)
+				const selectedModelEntries = selectedEntries.filter(
+					(entry): entry is ILanguageModelEntry => !isLanguageModelProviderEntry(entry) && !isLanguageModelGroupEntry(entry) && !isStatusEntry(entry)
+				);
+
+				const actions: IAction[] = [];
+				let configureGroup: string | undefined;
+				let configureVendor: ILanguageModelProviderDescriptor | undefined;
+
+				if (selectedModelEntries.length) {
+					// Pin/unpin action — single action for all selected models
+					const pinnableEntries = selectedModelEntries.filter(e => e.model.metadata.id !== 'auto');
+					if (pinnableEntries.length > 0) {
+						const allPinned = pinnableEntries.every(e => this.languageModelsService.isModelPinned(e.model.identifier));
+						actions.push(
+							toAction({
+								id: allPinned ? 'unpinModels' : 'pinModels',
+								label: allPinned ? localize('models.unpinModel', 'Unpin Model') : localize('models.pinModel', 'Pin Model'),
+								class: ThemeIcon.asClassName(allPinned ? Codicon.pinned : Codicon.pin),
+								run: () => {
+									for (const entry of pinnableEntries) {
+										if (allPinned) {
+											this.languageModelsService.unpinModel(entry.model.identifier);
+										} else {
+											this.languageModelsService.pinModel(entry.model.identifier);
+										}
+									}
+								}
+							})
+						);
+					}
+
+					// Hide/show action — single action for all selected models
+					const allHidden = selectedModelEntries.every(e => e.model.hidden);
+					actions.push(
+						toAction({
+							id: allHidden ? 'showModels' : 'hideModels',
+							label: allHidden
+								? selectedModelEntries.length === 1
+									? localize('models.showModel', 'Show Model')
+									: localize('models.showModelsPlural', 'Show Models')
+								: selectedModelEntries.length === 1
+									? localize('models.hideModel', 'Hide Model')
+									: localize('models.hideModelsPlural', 'Hide Models'),
+							class: ThemeIcon.asClassName(allHidden ? Codicon.eyeClosed : Codicon.eye),
+							run: () => this.viewModel.setModelsHidden(selectedModelEntries, !allHidden)
+						})
+					);
+
+					// Show per-model configuration actions for a single model
+					if (selectedModelEntries.length === 1) {
+						const configActions = this.languageModelsService.getModelConfigurationActions(selectedModelEntries[0].model.identifier);
+						if (configActions.length) {
+							actions.push(new Separator());
+							actions.push(...configActions);
+						}
+					}
+
+					// Show configure action if all models are from the same group
+					configureGroup = selectedModelEntries[0].model.provider.group.name;
+					configureVendor = selectedModelEntries[0].model.provider.vendor;
+					if (selectedModelEntries.some(entry => entry.model.provider.vendor.isDefault || entry.model.provider.group.name !== configureGroup)) {
+						configureGroup = undefined;
+						configureVendor = undefined;
+					}
+				} else if (selectedEntries.length === 1) {
+					const entry = e.element;
+					if (isLanguageModelProviderEntry(entry)) {
+						configureGroup = entry.vendorEntry.group.name;
+						configureVendor = entry.vendorEntry.vendor;
+
+						actions.push(
+							toAction({
+								id: entry.hidden ? 'showGroup' : 'hideGroup',
+								label: entry.hidden ? localize('models.showGroup', 'Show All Models') : localize('models.hideGroup', 'Hide All Models'),
+								class: ThemeIcon.asClassName(entry.hidden ? Codicon.eyeClosed : Codicon.eye),
+								run: () => this.viewModel.toggleGroupHidden(entry)
+							})
+						);
 					}
 				}
 
-				// Show configure action if all models are from the same group
-				configureGroup = selectedModelEntries[0].model.provider.group.name;
-				configureVendor = selectedModelEntries[0].model.provider.vendor;
-				if (selectedModelEntries.some(entry => entry.model.provider.vendor.isDefault || entry.model.provider.group.name !== configureGroup)) {
-					configureGroup = undefined;
-					configureVendor = undefined;
-				}
-			} else if (selectedEntries.length === 1) {
-				const entry = e.element;
-				if (isLanguageModelProviderEntry(entry)) {
-					configureGroup = entry.vendorEntry.group.name;
-					configureVendor = entry.vendorEntry.vendor;
-
-					actions.push(toAction({
-						id: entry.hidden ? 'showGroup' : 'hideGroup',
-						label: entry.hidden
-							? localize('models.showGroup', "Show All Models")
-							: localize('models.hideGroup', "Hide All Models"),
-						class: ThemeIcon.asClassName(entry.hidden ? Codicon.eyeClosed : Codicon.eye),
-						run: () => this.viewModel.toggleGroupHidden(entry),
-					}));
-				}
-			}
-
-			if (configureGroup && configureVendor) {
-				const groupActions = configureVendor.managementCommand
-					? [toAction({
-						id: 'manageVendor',
-						label: localize('models.manageProvider', 'Manage {0}...', configureGroup),
-						run: async () => {
-							await this.commandService.executeCommand(configureVendor.managementCommand!, configureVendor.vendor);
-							await this.viewModel.refresh();
+				if (configureGroup && configureVendor) {
+					const groupActions = configureVendor.managementCommand
+						? [
+								toAction({
+									id: 'manageVendor',
+									label: localize('models.manageProvider', 'Manage {0}...', configureGroup),
+									run: async () => {
+										await this.commandService.executeCommand(configureVendor.managementCommand!, configureVendor.vendor);
+										await this.viewModel.refresh();
+									}
+								})
+							]
+						: createProviderGroupActions(this.viewModel, configureVendor, configureGroup, this.languageModelsService, this.dialogService);
+					if (groupActions.length) {
+						if (actions.length) {
+							actions.push(new Separator());
 						}
-					})]
-					: createProviderGroupActions(this.viewModel, configureVendor, configureGroup, this.languageModelsService, this.dialogService);
-				if (groupActions.length) {
-					if (actions.length) {
-						actions.push(new Separator());
+						actions.push(...groupActions);
 					}
-					actions.push(...groupActions);
 				}
-			}
 
-			if (actions.length > 0) {
-				this.contextMenuService.showContextMenu({
-					getAnchor: () => e.anchor,
-					getActions: () => actions
-				});
-			}
-		}));
+				if (actions.length > 0) {
+					this.contextMenuService.showContextMenu({
+						getAnchor: () => e.anchor,
+						getActions: () => actions
+					});
+				}
+			})
+		);
 
 		this.table.splice(0, this.table.length, this.viewModel.viewModelEntries);
 		this._onDidChangeItemCount.fire(this.itemCount);
-		this.tableDisposables.add(this.viewModel.onDidChange(({ at, removed, added }) => {
-			this.table.splice(at, removed, added);
-			this._onDidChangeItemCount.fire(this.itemCount);
-			if (this.viewModel.selectedEntry) {
-				const selectedEntryIndex = this.viewModel.viewModelEntries.indexOf(this.viewModel.selectedEntry);
-				this.table.setFocus([selectedEntryIndex]);
-				this.table.setSelection([selectedEntryIndex]);
-			}
-		}));
+		this.tableDisposables.add(
+			this.viewModel.onDidChange(({ at, removed, added }) => {
+				this.table.splice(at, removed, added);
+				this._onDidChangeItemCount.fire(this.itemCount);
+				if (this.viewModel.selectedEntry) {
+					const selectedEntryIndex = this.viewModel.viewModelEntries.indexOf(this.viewModel.selectedEntry);
+					this.table.setFocus([selectedEntryIndex]);
+					this.table.setSelection([selectedEntryIndex]);
+				}
+			})
+		);
 
-		this.tableDisposables.add(this.table.onDidOpen(async ({ element, browserEvent }) => {
-			if (!element) {
-				return;
-			}
-			if (isStatusEntry(element)) {
-				return;
-			}
-			if (isLanguageModelProviderEntry(element) || isLanguageModelGroupEntry(element)) {
-				this.viewModel.toggleCollapsed(element);
-			}
-		}));
+		this.tableDisposables.add(
+			this.table.onDidOpen(async ({ element, browserEvent }) => {
+				if (!element) {
+					return;
+				}
+				if (isStatusEntry(element)) {
+					return;
+				}
+				if (isLanguageModelProviderEntry(element) || isLanguageModelGroupEntry(element)) {
+					this.viewModel.toggleCollapsed(element);
+				}
+			})
+		);
 
-		this.tableDisposables.add(this.table.onDidChangeSelection(e => this.viewModel.selectedEntry = e.elements[0]));
+		this.tableDisposables.add(this.table.onDidChangeSelection(e => (this.viewModel.selectedEntry = e.elements[0])));
 
-		this.tableDisposables.add(this.table.onDidBlur(() => {
-			if (this.viewModel.shouldRefilter()) {
-				this.viewModel.filter(this.searchWidget.getValue());
-			}
-		}));
+		this.tableDisposables.add(
+			this.table.onDidBlur(() => {
+				if (this.viewModel.shouldRefilter()) {
+					this.viewModel.filter(this.searchWidget.getValue());
+				}
+			})
+		);
 
 		this.layout(this.element.clientHeight, this.element.clientWidth);
 	}
 
 	private updateAddModelsButton(): void {
-		const unavailableReason = getAddModelsUnavailableReason(this.sessionType, this.environmentService.remoteAuthority, authority => this.modelSourceStatusService.canServe(authority));
+		const unavailableReason = getAddModelsUnavailableReason(this.sessionType, this.environmentService.remoteAuthority, authority =>
+			this.modelSourceStatusService.canServe(authority)
+		);
 		if (unavailableReason) {
 			this.dropdownActions = [];
 			this.addButton.enabled = false;
@@ -1584,11 +1673,10 @@ export class ChatModelsWidget extends Disposable {
 
 		const entitlement = this.chatEntitlementService.entitlement;
 		const isManagedEntitlement = entitlement === ChatEntitlement.Business || entitlement === ChatEntitlement.Enterprise;
-		const supportsAddingModels = this.chatEntitlementService.isInternal
-			|| this.chatEntitlementService.clientByokEnabled
-			|| (entitlement !== ChatEntitlement.Unknown
-				&& entitlement !== ChatEntitlement.Available
-				&& !isManagedEntitlement);
+		const supportsAddingModels =
+			this.chatEntitlementService.isInternal ||
+			this.chatEntitlementService.clientByokEnabled ||
+			(entitlement !== ChatEntitlement.Unknown && entitlement !== ChatEntitlement.Available && !isManagedEntitlement);
 
 		this.dropdownActions = buildAddModelsDropdownActions(
 			configurableVendors,
@@ -1596,11 +1684,13 @@ export class ChatModelsWidget extends Disposable {
 			vendor => this.addModelsForVendor(vendor),
 			this.defaultAccountResolved && this.defaultAccountService.currentDefaultAccount === null
 				? () => this.commandService.executeCommand(CHAT_SETUP_ACTION_ID)
-				: undefined,
+				: undefined
 		);
 
 		this.addButton.enabled = this.dropdownActions.length > 0;
-		this.addButton.setTitle(!supportsAddingModels && isManagedEntitlement ? localize('models.managedByOrganization', "Adding models is managed by your organization") : '');
+		this.addButton.setTitle(
+			!supportsAddingModels && isManagedEntitlement ? localize('models.managedByOrganization', 'Adding models is managed by your organization') : ''
+		);
 	}
 
 	private async openLanguageModelProviderExtensionsSearch(): Promise<void> {
@@ -1669,9 +1759,7 @@ export class ChatModelsWidget extends Disposable {
 	 * Gets the total model count (excluding vendor/group/status headers).
 	 */
 	get itemCount(): number {
-		return this.viewModel.viewModelEntries
-			.filter(e => !isLanguageModelProviderEntry(e) && !isLanguageModelGroupEntry(e) && !isStatusEntry(e))
-			.length;
+		return this.viewModel.viewModelEntries.filter(e => !isLanguageModelProviderEntry(e) && !isLanguageModelGroupEntry(e) && !isStatusEntry(e)).length;
 	}
 
 	/**
@@ -1681,5 +1769,4 @@ export class ChatModelsWidget extends Disposable {
 	fireItemCount(): void {
 		this._onDidChangeItemCount.fire(this.itemCount);
 	}
-
 }

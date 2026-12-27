@@ -83,9 +83,7 @@ function getAutomationDropData(event: DragEvent): AutomationDropData {
 		if (!resource) {
 			return { kind: 'invalid', reason: 'unsupported', name: undefined };
 		}
-		return isAutomationBlueprintResource(resource)
-			? { kind: 'resource', resource }
-			: { kind: 'invalid', reason: 'unsupported', name: basename(resource) };
+		return isAutomationBlueprintResource(resource) ? { kind: 'resource', resource } : { kind: 'invalid', reason: 'unsupported', name: basename(resource) };
 	}
 
 	const files = event.dataTransfer?.files;
@@ -142,7 +140,6 @@ function layoutOverVisibleArea(overlay: HTMLElement, root: HTMLElement): void {
  * a drop opens the same review flow as Import Automation.
  */
 export class AutomationImportDropTarget extends Disposable {
-
 	private readonly overlay: HTMLElement;
 	private readonly label: HTMLElement;
 	private feedback: AutomationDragFeedback = IGNORE;
@@ -157,23 +154,27 @@ export class AutomationImportDropTarget extends Disposable {
 		@IFileService private readonly fileService: IFileService,
 		@ILogService private readonly logService: ILogService,
 		@INotificationService private readonly notificationService: INotificationService,
-		@ITelemetryService private readonly telemetryService: ITelemetryService,
+		@ITelemetryService private readonly telemetryService: ITelemetryService
 	) {
 		super();
 		root.classList.add('automation-import-drop-target');
 		this.overlay = DOM.append(root, $('.automation-import-drop-overlay'));
 		this.label = DOM.append(this.overlay, $('span.drop-overlay-label', { role: 'status', 'aria-live': 'polite' }));
-		this._register(toDisposable(() => {
-			this.overlay.remove();
-			root.classList.remove('automation-import-drop-target');
-		}));
-		this._register(new DOM.DragAndDropObserver(root, {
-			onDragEnter: event => this.onDragOver(event),
-			onDragOver: event => this.onDragOver(event),
-			onDragLeave: () => this.render(IGNORE),
-			onDragEnd: () => this.render(IGNORE),
-			onDrop: event => this.onDrop(event),
-		}));
+		this._register(
+			toDisposable(() => {
+				this.overlay.remove();
+				root.classList.remove('automation-import-drop-target');
+			})
+		);
+		this._register(
+			new DOM.DragAndDropObserver(root, {
+				onDragEnter: event => this.onDragOver(event),
+				onDragOver: event => this.onDragOver(event),
+				onDragLeave: () => this.render(IGNORE),
+				onDragEnd: () => this.render(IGNORE),
+				onDrop: event => this.onDrop(event)
+			})
+		);
 	}
 
 	private onDragOver(event: DragEvent): void {
@@ -201,12 +202,15 @@ export class AutomationImportDropTarget extends Disposable {
 				DOM.clearNode(this.label);
 				break;
 			case 'accept':
-				this.renderLabel(Codicon.cloudUploadCompact, localize('automationDragAccept', "Import Automation File"));
+				this.renderLabel(Codicon.cloudUploadCompact, localize('automationDragAccept', 'Import Automation File'));
 				break;
 			case 'reject':
-				this.renderLabel(Codicon.errorCompact, feedback.reason === 'multiple'
-					? localize('automationDragMultiple', "Can't import {0} files. Drop one at a time.", feedback.count)
-					: localize('automationDragUnsupportedType', "Can't import this file. Only .automation.md files can be imported."));
+				this.renderLabel(
+					Codicon.errorCompact,
+					feedback.reason === 'multiple'
+						? localize('automationDragMultiple', "Can't import {0} files. Drop one at a time.", feedback.count)
+						: localize('automationDragUnsupportedType', "Can't import this file. Only .automation.md files can be imported.")
+				);
 				break;
 		}
 	}
@@ -229,9 +233,10 @@ export class AutomationImportDropTarget extends Disposable {
 			this.notifyInvalidDrop(dropData);
 			return;
 		}
-		const readContent = dropData.kind === 'resource'
-			? async () => (await this.fileService.readFile(dropData.resource)).value.toString()
-			: async () => VSBuffer.wrap(new Uint8Array(await dropData.file.arrayBuffer())).toString();
+		const readContent =
+			dropData.kind === 'resource'
+				? async () => (await this.fileService.readFile(dropData.resource)).value.toString()
+				: async () => VSBuffer.wrap(new Uint8Array(await dropData.file.arrayBuffer())).toString();
 		void importAutomationBlueprint(
 			readContent,
 			this.automationDialogService,
@@ -239,19 +244,24 @@ export class AutomationImportDropTarget extends Disposable {
 			this.configurationService,
 			this.dialogService,
 			this.logService,
-			this.telemetryService,
+			this.telemetryService
 		);
 	}
 
 	private notifyInvalidDrop(dropData: Extract<AutomationDropData, { kind: 'invalid' }>): void {
-		const message = dropData.reason === 'multiple'
-			? localize('automationDropMultiple', "Drop one automation file at a time.")
-			: dropData.name !== undefined
-				? localize('automationDropNotAutomationFile', "{0} isn't an automation file. Only .automation.md files can be imported.", dropData.name)
-				: localize('automationDropUnsupported', "Only .automation.md files can be imported.");
-		this.notificationService.prompt(Severity.Error, message, [{
-			label: localize('automationDropImport', "Import Automation..."),
-			run: () => { void this.commandService.executeCommand(AutomationCommands.import.id); },
-		}]);
+		const message =
+			dropData.reason === 'multiple'
+				? localize('automationDropMultiple', 'Drop one automation file at a time.')
+				: dropData.name !== undefined
+					? localize('automationDropNotAutomationFile', "{0} isn't an automation file. Only .automation.md files can be imported.", dropData.name)
+					: localize('automationDropUnsupported', 'Only .automation.md files can be imported.');
+		this.notificationService.prompt(Severity.Error, message, [
+			{
+				label: localize('automationDropImport', 'Import Automation...'),
+				run: () => {
+					void this.commandService.executeCommand(AutomationCommands.import.id);
+				}
+			}
+		]);
 	}
 }

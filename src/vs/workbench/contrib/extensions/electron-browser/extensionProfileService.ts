@@ -26,7 +26,6 @@ import { IStatusbarEntry, IStatusbarEntryAccessor, IStatusbarService, StatusbarA
 import { URI } from '../../../../base/common/uri.js';
 
 export class ExtensionHostProfileService extends Disposable implements IExtensionHostProfileService {
-
 	declare readonly _serviceBrand: undefined;
 
 	private readonly _onDidChangeState: Emitter<void> = this._register(new Emitter<void>());
@@ -44,8 +43,12 @@ export class ExtensionHostProfileService extends Disposable implements IExtensio
 	private readonly profilingStatusBarIndicatorLabelUpdater = this._register(new MutableDisposable());
 
 	public lastProfileSavedTo: URI | undefined;
-	public get state() { return this._state; }
-	public get lastProfile() { return this._profile; }
+	public get state() {
+		return this._state;
+	}
+	public get lastProfile() {
+		return this._profile;
+	}
 
 	constructor(
 		@IExtensionService private readonly _extensionService: IExtensionService,
@@ -87,18 +90,29 @@ export class ExtensionHostProfileService extends Disposable implements IExtensio
 
 		if (visible) {
 			const indicator: IStatusbarEntry = {
-				name: nls.localize('status.profiler', "Extension Profiler"),
-				text: nls.localize('profilingExtensionHost', "Profiling Extension Host"),
+				name: nls.localize('status.profiler', 'Extension Profiler'),
+				text: nls.localize('profilingExtensionHost', 'Profiling Extension Host'),
 				showProgress: true,
-				ariaLabel: nls.localize('profilingExtensionHost', "Profiling Extension Host"),
-				tooltip: nls.localize('selectAndStartDebug', "Click to stop profiling."),
+				ariaLabel: nls.localize('profilingExtensionHost', 'Profiling Extension Host'),
+				tooltip: nls.localize('selectAndStartDebug', 'Click to stop profiling.'),
 				command: 'workbench.action.extensionHostProfiler.stop'
 			};
 
 			const timeStarted = Date.now();
-			const handle = disposableWindowInterval(mainWindow, () => {
-				this.profilingStatusBarIndicator?.update({ ...indicator, text: nls.localize('profilingExtensionHostTime', "Profiling Extension Host ({0} sec)", Math.round((new Date().getTime() - timeStarted) / 1000)), });
-			}, 1000);
+			const handle = disposableWindowInterval(
+				mainWindow,
+				() => {
+					this.profilingStatusBarIndicator?.update({
+						...indicator,
+						text: nls.localize(
+							'profilingExtensionHostTime',
+							'Profiling Extension Host ({0} sec)',
+							Math.round((new Date().getTime() - timeStarted) / 1000)
+						)
+					});
+				},
+				1000
+			);
 			this.profilingStatusBarIndicatorLabelUpdater.value = handle;
 
 			if (!this.profilingStatusBarIndicator) {
@@ -122,16 +136,22 @@ export class ExtensionHostProfileService extends Disposable implements IExtensio
 		const inspectPorts = await this._extensionService.getInspectPorts(ExtensionHostKind.LocalProcess, true);
 
 		if (inspectPorts.length === 0) {
-			return this._dialogService.confirm({
-				type: 'info',
-				message: nls.localize('restart1', "Profile Extensions"),
-				detail: nls.localize('restart2', "In order to profile extensions a restart is required. Do you want to restart '{0}' now?", this._productService.nameLong),
-				primaryButton: nls.localize({ key: 'restart3', comment: ['&& denotes a mnemonic'] }, "&&Restart")
-			}).then(res => {
-				if (res.confirmed) {
-					this._nativeHostService.relaunch({ addArgs: [`--inspect-extensions=${randomPort()}`] });
-				}
-			});
+			return this._dialogService
+				.confirm({
+					type: 'info',
+					message: nls.localize('restart1', 'Profile Extensions'),
+					detail: nls.localize(
+						'restart2',
+						"In order to profile extensions a restart is required. Do you want to restart '{0}' now?",
+						this._productService.nameLong
+					),
+					primaryButton: nls.localize({ key: 'restart3', comment: ['&& denotes a mnemonic'] }, '&&Restart')
+				})
+				.then(res => {
+					if (res.confirmed) {
+						this._nativeHostService.relaunch({ addArgs: [`--inspect-extensions=${randomPort()}`] });
+					}
+				});
 		}
 
 		if (inspectPorts.length > 1) {
@@ -141,13 +161,19 @@ export class ExtensionHostProfileService extends Disposable implements IExtensio
 
 		this._setState(ProfileSessionState.Starting);
 
-		return this._instantiationService.createInstance(ExtensionHostProfiler, inspectPorts[0].host, inspectPorts[0].port).start().then((value) => {
-			this._profileSession = value;
-			this._setState(ProfileSessionState.Running);
-		}, (err) => {
-			onUnexpectedError(err);
-			this._setState(ProfileSessionState.None);
-		});
+		return this._instantiationService
+			.createInstance(ExtensionHostProfiler, inspectPorts[0].host, inspectPorts[0].port)
+			.start()
+			.then(
+				value => {
+					this._profileSession = value;
+					this._setState(ProfileSessionState.Running);
+				},
+				err => {
+					onUnexpectedError(err);
+					this._setState(ProfileSessionState.None);
+				}
+			);
 	}
 
 	public stopProfiling(): void {
@@ -156,13 +182,16 @@ export class ExtensionHostProfileService extends Disposable implements IExtensio
 		}
 
 		this._setState(ProfileSessionState.Stopping);
-		this._profileSession.stop().then((result) => {
-			this._setLastProfile(result);
-			this._setState(ProfileSessionState.None);
-		}, (err) => {
-			onUnexpectedError(err);
-			this._setState(ProfileSessionState.None);
-		});
+		this._profileSession.stop().then(
+			result => {
+				this._setLastProfile(result);
+				this._setState(ProfileSessionState.None);
+			},
+			err => {
+				onUnexpectedError(err);
+				this._setState(ProfileSessionState.None);
+			}
+		);
 		this._profileSession = null;
 	}
 
@@ -180,5 +209,4 @@ export class ExtensionHostProfileService extends Disposable implements IExtensio
 		this._unresponsiveProfiles.set(extensionId, profile);
 		this._setLastProfile(profile);
 	}
-
 }

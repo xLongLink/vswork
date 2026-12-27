@@ -16,11 +16,14 @@ suite('MobileNullAgentHostTerminalService', () => {
 		const service = store.add(new MobileNullAgentHostTerminalService(upcastPartial<ITerminalChatService>({})));
 		const terminal = upcastPartial<ITerminalInstance>({ instanceId: 1 });
 		service.markCommandPending(terminal);
-		assert.deepStrictEqual({
-			profiles: service.profiles.get(),
-			address: service.getAgentHostAddress(terminal),
-			executing: service.isCommandExecuting(terminal),
-			cwd: service.getCwd(terminal),
-		}, { profiles: [], address: undefined, executing: undefined, cwd: undefined });
+		assert.deepStrictEqual(
+			{
+				profiles: service.profiles.get(),
+				address: service.getAgentHostAddress(terminal),
+				executing: service.isCommandExecuting(terminal),
+				cwd: service.getCwd(terminal)
+			},
+			{ profiles: [], address: undefined, executing: undefined, cwd: undefined }
+		);
 	});
 });

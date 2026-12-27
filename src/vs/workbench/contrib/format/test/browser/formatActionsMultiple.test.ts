@@ -36,13 +36,16 @@ suite('Format Actions Multiple', () => {
 	test('selects formatter argument case-insensitively', async () => {
 		const invokedFormatters: string[] = [];
 		const serviceCollection = new ServiceCollection(
-			[IContextKeyService, new class extends MockContextKeyService {
-				override contextMatchesRules(): boolean {
-					return true;
-				}
-			}],
-			[IAccessibilitySignalService, new class extends mock<IAccessibilitySignalService>() { }],
-			[IEditorCancellationTokens, { add: () => () => { } }],
+			[
+				IContextKeyService,
+				new (class extends MockContextKeyService {
+					override contextMatchesRules(): boolean {
+						return true;
+					}
+				})()
+			],
+			[IAccessibilitySignalService, new (class extends mock<IAccessibilitySignalService>() {})()],
+			[IEditorCancellationTokens, { add: () => () => {} }]
 		);
 
 		await withAsyncTestCodeEditor('const value = 1;', { serviceCollection }, async (editor, _viewModel, instantiationService) => {
@@ -80,25 +83,35 @@ suite('Format On Type', () => {
 		response = new DeferredPromise<TextEdit[]>();
 		token = CancellationToken.None;
 		const serviceCollection = new ServiceCollection(
-			[IEditorWorkerService, new class extends TestEditorWorkerService {
-				override async computeMoreMinimalEdits(_resource: URI, edits: TextEdit[] | null | undefined) {
-					return edits ?? undefined;
-				}
-			}],
-			[IAccessibilitySignalService, new class extends mock<IAccessibilitySignalService>() {
-				override async playSignal(): Promise<void> { }
-			}],
+			[
+				IEditorWorkerService,
+				new (class extends TestEditorWorkerService {
+					override async computeMoreMinimalEdits(_resource: URI, edits: TextEdit[] | null | undefined) {
+						return edits ?? undefined;
+					}
+				})()
+			],
+			[
+				IAccessibilitySignalService,
+				new (class extends mock<IAccessibilitySignalService>() {
+					override async playSignal(): Promise<void> {}
+				})()
+			]
 		);
 		originalModel = store.add(createTextModel('const x=1\nnext'));
 		nextModel = store.add(createTextModel('const value=2;'));
 		editor = store.add(createTestCodeEditor(originalModel, { formatOnType: true, serviceCollection }));
-		editor.registerDisposable(editor.invokeWithinContext(accessor => accessor.get(ILanguageFeaturesService).onTypeFormattingEditProvider.register('*', {
-			autoFormatTriggerCharacters: [';'],
-			provideOnTypeFormattingEdits: (_model, _position, _ch, _options, requestToken) => {
-				token = requestToken;
-				return response.p;
-			},
-		})));
+		editor.registerDisposable(
+			editor.invokeWithinContext(accessor =>
+				accessor.get(ILanguageFeaturesService).onTypeFormattingEditProvider.register('*', {
+					autoFormatTriggerCharacters: [';'],
+					provideOnTypeFormattingEdits: (_model, _position, _ch, _options, requestToken) => {
+						token = requestToken;
+						return response.p;
+					}
+				})
+			)
+		);
 		editor.registerAndInstantiateContribution(FormatOnType.ID, FormatOnType);
 		editor.setPosition({ lineNumber: 1, column: 10 });
 		editor.trigger('keyboard', Handler.Type, { text: ';' });
@@ -108,7 +121,7 @@ suite('Format On Type', () => {
 		const cancelled = token.isCancellationRequested;
 		await response.complete([
 			{ range: new Range(1, 8, 1, 8), text: ' ' },
-			{ range: new Range(1, 9, 1, 9), text: ' ' },
+			{ range: new Range(1, 9, 1, 9), text: ' ' }
 		]);
 		await timeout(0);
 		return { original: originalModel.getValue(), next: nextModel.getValue(), cancelled };
@@ -118,7 +131,7 @@ suite('Format On Type', () => {
 		assert.deepStrictEqual(await completeFormatting(), {
 			original: 'const x = 1;\nnext',
 			next: 'const value=2;',
-			cancelled: false,
+			cancelled: false
 		});
 	});
 
@@ -127,7 +140,7 @@ suite('Format On Type', () => {
 		assert.deepStrictEqual(await completeFormatting(), {
 			original: 'const x=1;\nnext',
 			next: 'const value=2;',
-			cancelled: true,
+			cancelled: true
 		});
 	});
 
@@ -138,7 +151,7 @@ suite('Format On Type', () => {
 		assert.deepStrictEqual(await completeFormatting(), {
 			original: 'const value=1;\nnext',
 			next: 'const value=2;',
-			cancelled: true,
+			cancelled: true
 		});
 	});
 
@@ -147,7 +160,7 @@ suite('Format On Type', () => {
 		assert.deepStrictEqual(await completeFormatting(), {
 			original: 'const x=1;\nnext',
 			next: 'const value=2;',
-			cancelled: true,
+			cancelled: true
 		});
 	});
 
@@ -156,7 +169,7 @@ suite('Format On Type', () => {
 		assert.deepStrictEqual(await completeFormatting(), {
 			original: 'const x=1;\nnext',
 			next: 'const value=2;',
-			cancelled: true,
+			cancelled: true
 		});
 	});
 
@@ -165,7 +178,7 @@ suite('Format On Type', () => {
 		assert.deepStrictEqual(await completeFormatting(), {
 			original: 'const x=1; \nnext',
 			next: 'const value=2;',
-			cancelled: true,
+			cancelled: true
 		});
 	});
 
@@ -174,7 +187,7 @@ suite('Format On Type', () => {
 		assert.deepStrictEqual(await completeFormatting(), {
 			original: 'const x = 1;\nchanged',
 			next: 'const value=2;',
-			cancelled: false,
+			cancelled: false
 		});
 	});
 });

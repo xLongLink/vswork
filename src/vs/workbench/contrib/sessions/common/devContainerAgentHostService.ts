@@ -74,14 +74,20 @@ export function isDevContainerAppleContainerEnabled(configurationService: IConfi
  */
 export function isNewDevContainerEngineEnabled(engine: DevContainerEngine, configurationService: IConfigurationService): boolean {
 	switch (engine) {
-		case 'wslc': return isDevContainerWslcEnabled(configurationService);
-		case 'appleContainer': return isDevContainerAppleContainerEnabled(configurationService);
-		default: return true;
+		case 'wslc':
+			return isDevContainerWslcEnabled(configurationService);
+		case 'appleContainer':
+			return isDevContainerAppleContainerEnabled(configurationService);
+		default:
+			return true;
 	}
 }
 
 /** The engines of a host that new Dev Containers can use, see {@link isNewDevContainerEngineEnabled}. */
-export function getNewDevContainerEngines(available: readonly DevContainerEngine[], configurationService: IConfigurationService): readonly DevContainerEngine[] {
+export function getNewDevContainerEngines(
+	available: readonly DevContainerEngine[],
+	configurationService: IConfigurationService
+): readonly DevContainerEngine[] {
 	return available.filter(engine => isNewDevContainerEngineEnabled(engine, configurationService));
 }
 
@@ -90,9 +96,11 @@ export const LocalDevContainerEnvironmentHost = 'local';
 
 /** Whether Dev Container environments are available, apart from their experiment-controlled setting. */
 export function canUseDevContainerEnvironments(configurationService: IConfigurationService): boolean {
-	return configurationService.getValue<boolean>(DevContainerAgentHostEnabledSettingId) === true
-		&& configurationService.getValue<boolean>(RemoteAgentHostsEnabledSettingId) === true
-		&& configurationService.getValue<boolean>('chat.disableAIFeatures') !== true;
+	return (
+		configurationService.getValue<boolean>(DevContainerAgentHostEnabledSettingId) === true &&
+		configurationService.getValue<boolean>(RemoteAgentHostsEnabledSettingId) === true &&
+		configurationService.getValue<boolean>('chat.disableAIFeatures') !== true
+	);
 }
 
 /** Whether Dev Container environments can be created and are offered as remote environments. */
@@ -112,10 +120,12 @@ export function isDevContainerDiscoveryEnabled(configurationService: IConfigurat
 
 /** Whether new sample workspaces can be selected, independently of already-created sessions. */
 export function areDevContainerSamplesEnabled(configurationService: IConfigurationService): boolean {
-	return configurationService.getValue<boolean>(DevContainerSamplesEnabledSettingId) === true
-		&& configurationService.getValue<boolean>(DevContainerAgentHostEnabledSettingId) === true
-		&& configurationService.getValue<boolean>(RemoteAgentHostsEnabledSettingId) === true
-		&& configurationService.getValue<boolean>('chat.disableAIFeatures') !== true;
+	return (
+		configurationService.getValue<boolean>(DevContainerSamplesEnabledSettingId) === true &&
+		configurationService.getValue<boolean>(DevContainerAgentHostEnabledSettingId) === true &&
+		configurationService.getValue<boolean>(RemoteAgentHostsEnabledSettingId) === true &&
+		configurationService.getValue<boolean>('chat.disableAIFeatures') !== true
+	);
 }
 
 /** Whether a session in `workspaceUri` that runs on a Dev Container can also use New Worktree isolation. */
@@ -191,7 +201,12 @@ export interface IDevContainerAgentHostConnector {
 	isLocalContainerEngineAvailable?(): Promise<boolean>;
 	/** The folder Dev Containers on this computer's container engines, Docker, WSLc and Apple container, regardless of settings. */
 	listLocalFolderContainers?(): Promise<readonly IDevContainerHostFolderContainer[]>;
-	createConnection(workspaceUri: URI, address: string, token: CancellationToken, options?: IDevContainerAgentHostConnectionOptions): Promise<IDevContainerAgentHostConnection>;
+	createConnection(
+		workspaceUri: URI,
+		address: string,
+		token: CancellationToken,
+		options?: IDevContainerAgentHostConnectionOptions
+	): Promise<IDevContainerAgentHostConnection>;
 	stopContainer?(workspaceUri: URI): Promise<boolean>;
 	removeContainer?(workspaceUri: URI): Promise<boolean>;
 	showLog(workspaceUri: URI): Promise<void>;
@@ -262,7 +277,11 @@ export interface IDevContainerAgentHostService {
 	/** Whether the registered connector can launch this workspace. */
 	isAvailable(workspaceUri: URI): Promise<boolean>;
 	/** Connects the workspace's container; callers request workspace trust first. */
-	connect(workspaceUri: URI, token: CancellationToken, options?: { readonly sandboxEnabled?: boolean; readonly requireRunning?: boolean }): Promise<IDevContainerAgentHostTarget>;
+	connect(
+		workspaceUri: URI,
+		token: CancellationToken,
+		options?: { readonly sandboxEnabled?: boolean; readonly requireRunning?: boolean }
+	): Promise<IDevContainerAgentHostTarget>;
 	/** Known Docker support for a workspace's current container, if already connected. */
 	getSandboxSupported?(workspaceUri: URI): boolean | undefined;
 	/**

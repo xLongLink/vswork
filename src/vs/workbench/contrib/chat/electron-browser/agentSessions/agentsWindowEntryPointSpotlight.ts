@@ -17,7 +17,11 @@ import { IOnboardingScenario, OnboardingOutcome } from '../../../onboarding/comm
 import { IOnboardingScenarioService } from '../../../onboarding/common/onboardingScenarioService.js';
 import { CHAT_CATEGORY } from '../../browser/actions/chatActions.js';
 import { ChatContextKeys } from '../../common/actions/chatContextKeys.js';
-import { OPEN_AGENTS_WINDOW_PRECONDITION, OPEN_WORKSPACE_IN_AGENTS_WINDOW_COMMAND_ID, SHOW_AGENTS_WINDOW_ENTRY_POINT_COMMAND_ID } from '../../common/constants.js';
+import {
+	OPEN_AGENTS_WINDOW_PRECONDITION,
+	OPEN_WORKSPACE_IN_AGENTS_WINDOW_COMMAND_ID,
+	SHOW_AGENTS_WINDOW_ENTRY_POINT_COMMAND_ID
+} from '../../common/constants.js';
 
 /** The button in the title bar of an editor window that opens the Agents window. */
 export const AGENTS_WINDOW_TITLE_BAR_ONBOARDING_TARGET_ID = 'chat.agentsWindow.titleBarEntry';
@@ -28,14 +32,13 @@ export const AGENTS_WINDOW_TITLE_BAR_ONBOARDING_TARGET_ID = 'chat.agentsWindow.t
  * hid it, opens the Agents window right away.
  */
 export class ShowAgentsWindowEntryPointAction extends Action2 {
-
 	constructor() {
 		super({
 			id: SHOW_AGENTS_WINDOW_ENTRY_POINT_COMMAND_ID,
-			title: localize2('chat.showAgentsWindowEntryPoint', "Show Where to Open the Agents Window"),
+			title: localize2('chat.showAgentsWindowEntryPoint', 'Show Where to Open the Agents Window'),
 			category: CHAT_CATEGORY,
 			precondition: OPEN_AGENTS_WINDOW_PRECONDITION,
-			f1: false,
+			f1: false
 		});
 	}
 
@@ -52,18 +55,23 @@ export class ShowAgentsWindowEntryPointAction extends Action2 {
 				presentation: {
 					kind: SPOTLIGHT_PRESENTATION_KIND,
 					payload: {
-						steps: [{
-							id: 'titleBarEntry',
-							targetId: AGENTS_WINDOW_TITLE_BAR_ONBOARDING_TARGET_ID,
-							title: localize('chat.agentsWindowEntryPoint.title', "Open the Agents Window Here"),
-							description: localize('chat.agentsWindowEntryPoint.description', "It opens with this folder, ready for you to start a new task."),
-							placement: 'below',
-							// Understood is the only choice: it completes the tour, and Escape dismisses it
-							nextButtonLabel: localize('chat.agentsWindowEntryPoint.understood', "Understood"),
-							missingTarget: { kind: 'skip' },
-						}],
-					},
-				},
+						steps: [
+							{
+								id: 'titleBarEntry',
+								targetId: AGENTS_WINDOW_TITLE_BAR_ONBOARDING_TARGET_ID,
+								title: localize('chat.agentsWindowEntryPoint.title', 'Open the Agents Window Here'),
+								description: localize(
+									'chat.agentsWindowEntryPoint.description',
+									'It opens with this folder, ready for you to start a new task.'
+								),
+								placement: 'below',
+								// Understood is the only choice: it completes the tour, and Escape dismisses it
+								nextButtonLabel: localize('chat.agentsWindowEntryPoint.understood', 'Understood'),
+								missingTarget: { kind: 'skip' }
+							}
+						]
+					}
+				}
 			};
 			const registration = onboardingScenarioRegistry.register(scenario);
 			let outcome: OnboardingOutcome;

@@ -19,56 +19,54 @@ import { HighlightedLabel } from '../../../../base/browser/ui/highlightedlabel/h
 
 import { ComponentFixtureContext, defineComponentFixture, defineThemedFixtureGroup } from './fixtureUtils.js';
 
-
 export default defineThemedFixtureGroup({
 	Buttons: defineComponentFixture({
 		labels: { kind: 'screenshot' },
-		render: renderButtons,
+		render: renderButtons
 	}),
 
 	ButtonBar: defineComponentFixture({
 		labels: { kind: 'screenshot' },
-		render: renderButtonBar,
+		render: renderButtonBar
 	}),
 
 	Toggles: defineComponentFixture({
 		labels: { kind: 'screenshot' },
-		render: renderToggles,
+		render: renderToggles
 	}),
 
 	KeyboardFocusedToggle: defineComponentFixture({
 		labels: { kind: 'screenshot', blocksCi: true },
 		additionalThemes: ['darkHighContrast', 'lightHighContrast'],
 		expectedVisualDescriptions: ['The checked toggle replaces its solid active border with a dashed keyboard-focus border, without an additional outline.'],
-		render: renderKeyboardFocusedToggle,
+		render: renderKeyboardFocusedToggle
 	}),
 
 	InputBoxes: defineComponentFixture({
 		labels: { kind: 'screenshot' },
-		render: renderInputBoxes,
+		render: renderInputBoxes
 	}),
 
 	CountBadges: defineComponentFixture({
 		labels: { kind: 'screenshot' },
-		render: renderCountBadges,
+		render: renderCountBadges
 	}),
 
 	ActionBar: defineComponentFixture({
 		labels: { kind: 'screenshot' },
-		render: renderActionBar,
+		render: renderActionBar
 	}),
 
 	ProgressBars: defineComponentFixture({
 		labels: { kind: 'screenshot' },
-		render: renderProgressBars,
+		render: renderProgressBars
 	}),
 
 	HighlightedLabels: defineComponentFixture({
 		labels: { kind: 'screenshot' },
-		render: renderHighlightedLabels,
-	}),
+		render: renderHighlightedLabels
+	})
 });
-
 
 // ============================================================================
 // Styles (themed versions for fixture display)
@@ -82,14 +80,14 @@ const themedButtonStyles = {
 	buttonSecondaryBackground: 'var(--vscode-button-secondaryBackground)',
 	buttonSecondaryHoverBackground: 'var(--vscode-button-secondaryHoverBackground)',
 	buttonSecondaryForeground: 'var(--vscode-button-secondaryForeground)',
-	buttonBorder: 'var(--vscode-button-border)',
+	buttonBorder: 'var(--vscode-button-border)'
 };
 
 const themedToggleStyles = {
 	...unthemedToggleStyles,
 	inputActiveOptionBorder: 'var(--vscode-inputOption-activeBorder)',
 	inputActiveOptionForeground: 'var(--vscode-inputOption-activeForeground)',
-	inputActiveOptionBackground: 'var(--vscode-inputOption-activeBackground)',
+	inputActiveOptionBackground: 'var(--vscode-inputOption-activeBackground)'
 };
 
 const themedCheckboxStyles = {
@@ -97,7 +95,7 @@ const themedCheckboxStyles = {
 	checkboxBorder: 'var(--vscode-checkbox-border)',
 	checkboxForeground: 'var(--vscode-checkbox-foreground)',
 	checkboxDisabledBackground: undefined,
-	checkboxDisabledForeground: undefined,
+	checkboxDisabledForeground: undefined
 };
 
 const themedInputBoxStyles = {
@@ -110,19 +108,18 @@ const themedInputBoxStyles = {
 	inputValidationWarningBackground: 'var(--vscode-inputValidation-warningBackground)',
 	inputValidationWarningBorder: 'var(--vscode-inputValidation-warningBorder)',
 	inputValidationErrorBackground: 'var(--vscode-inputValidation-errorBackground)',
-	inputValidationErrorBorder: 'var(--vscode-inputValidation-errorBorder)',
+	inputValidationErrorBorder: 'var(--vscode-inputValidation-errorBorder)'
 };
 
 const themedBadgeStyles = {
 	badgeBackground: 'var(--vscode-badge-background)',
 	badgeForeground: 'var(--vscode-badge-foreground)',
-	badgeBorder: undefined,
+	badgeBorder: undefined
 };
 
 const themedProgressBarOptions = {
-	progressBarBackground: 'var(--vscode-progressBar-background)',
+	progressBarBackground: 'var(--vscode-progressBar-background)'
 };
-
 
 // ============================================================================
 // Buttons
@@ -160,7 +157,9 @@ function renderButtons({ container, disposableStore }: ComponentFixtureContext):
 	const secondaryButton = disposableStore.add(new Button(secondarySection, { ...themedButtonStyles, secondary: true, title: 'Secondary button' }));
 	secondaryButton.label = 'Secondary Button';
 
-	const secondaryIconButton = disposableStore.add(new Button(secondarySection, { ...themedButtonStyles, secondary: true, title: 'Cancel', supportIcons: true }));
+	const secondaryIconButton = disposableStore.add(
+		new Button(secondarySection, { ...themedButtonStyles, secondary: true, title: 'Cancel', supportIcons: true })
+	);
 	secondaryIconButton.label = '$(close) Cancel';
 
 	// Section: Disabled Buttons
@@ -174,7 +173,9 @@ function renderButtons({ container, disposableStore }: ComponentFixtureContext):
 	disabledButton.label = 'Disabled';
 	disabledButton.enabled = false;
 
-	const disabledSecondary = disposableStore.add(new Button(disabledSection, { ...themedButtonStyles, secondary: true, title: 'Disabled Secondary', disabled: true }));
+	const disabledSecondary = disposableStore.add(
+		new Button(disabledSection, { ...themedButtonStyles, secondary: true, title: 'Disabled Secondary', disabled: true })
+	);
 	disabledSecondary.label = 'Disabled Secondary';
 	disabledSecondary.enabled = false;
 }
@@ -203,11 +204,12 @@ function renderButtonBar({ container, disposableStore }: ComponentFixtureContext
 	descContainer.style.width = '300px';
 	container.appendChild(descContainer);
 
-	const buttonWithDesc = disposableStore.add(new ButtonWithDescription(descContainer, { ...themedButtonStyles, title: 'Install Extension', supportIcons: true }));
+	const buttonWithDesc = disposableStore.add(
+		new ButtonWithDescription(descContainer, { ...themedButtonStyles, title: 'Install Extension', supportIcons: true })
+	);
 	buttonWithDesc.label = '$(extensions) Install Extension';
 	buttonWithDesc.description = 'This will install the extension and enable it globally';
 }
-
 
 // ============================================================================
 // Toggles and Checkboxes
@@ -217,12 +219,14 @@ function renderKeyboardFocusedToggle(context: ComponentFixtureContext): void {
 	const { container, disposableStore } = context;
 	container.style.padding = '16px';
 
-	const toggle = disposableStore.add(new Toggle({
-		...themedToggleStyles,
-		title: 'Match Case',
-		isChecked: true,
-		icon: Codicon.caseSensitive,
-	}));
+	const toggle = disposableStore.add(
+		new Toggle({
+			...themedToggleStyles,
+			title: 'Match Case',
+			isChecked: true,
+			icon: Codicon.caseSensitive
+		})
+	);
 	container.appendChild(toggle.domNode);
 	context.focus(toggle);
 }
@@ -240,28 +244,34 @@ function renderToggles({ container, disposableStore }: ComponentFixtureContext):
 	toggleSection.style.alignItems = 'center';
 	container.appendChild(toggleSection);
 
-	const toggle1 = disposableStore.add(new Toggle({
-		...themedToggleStyles,
-		title: 'Case Sensitive',
-		isChecked: false,
-		icon: Codicon.caseSensitive,
-	}));
+	const toggle1 = disposableStore.add(
+		new Toggle({
+			...themedToggleStyles,
+			title: 'Case Sensitive',
+			isChecked: false,
+			icon: Codicon.caseSensitive
+		})
+	);
 	toggleSection.appendChild(toggle1.domNode);
 
-	const toggle2 = disposableStore.add(new Toggle({
-		...themedToggleStyles,
-		title: 'Whole Word',
-		isChecked: true,
-		icon: Codicon.wholeWord,
-	}));
+	const toggle2 = disposableStore.add(
+		new Toggle({
+			...themedToggleStyles,
+			title: 'Whole Word',
+			isChecked: true,
+			icon: Codicon.wholeWord
+		})
+	);
 	toggleSection.appendChild(toggle2.domNode);
 
-	const toggle3 = disposableStore.add(new Toggle({
-		...themedToggleStyles,
-		title: 'Use Regular Expression',
-		isChecked: false,
-		icon: Codicon.regex,
-	}));
+	const toggle3 = disposableStore.add(
+		new Toggle({
+			...themedToggleStyles,
+			title: 'Use Regular Expression',
+			isChecked: false,
+			icon: Codicon.regex
+		})
+	);
 	toggleSection.appendChild(toggle3.domNode);
 
 	// Checkboxes
@@ -293,7 +303,6 @@ function renderToggles({ container, disposableStore }: ComponentFixtureContext):
 	checkboxSection.appendChild(createCheckboxRow('Word wrap', false));
 }
 
-
 // ============================================================================
 // Input Boxes
 // ============================================================================
@@ -306,46 +315,53 @@ function renderInputBoxes({ container, disposableStore }: ComponentFixtureContex
 	container.style.width = '350px';
 
 	// Input with value
-	const filledInput = disposableStore.add(new InputBox(container, undefined, {
-		placeholder: 'File path',
-		inputBoxStyles: themedInputBoxStyles,
-	}));
+	const filledInput = disposableStore.add(
+		new InputBox(container, undefined, {
+			placeholder: 'File path',
+			inputBoxStyles: themedInputBoxStyles
+		})
+	);
 	filledInput.value = '/src/vs/editor/browser';
 
 	// Input with info validation
-	const infoInput = disposableStore.add(new InputBox(container, undefined, {
-		placeholder: 'Username',
-		inputBoxStyles: themedInputBoxStyles,
-		validationOptions: {
-			validation: (value) => value.length < 3 ? { content: 'Username must be at least 3 characters', type: MessageType.INFO } : null
-		}
-	}));
+	const infoInput = disposableStore.add(
+		new InputBox(container, undefined, {
+			placeholder: 'Username',
+			inputBoxStyles: themedInputBoxStyles,
+			validationOptions: {
+				validation: value => (value.length < 3 ? { content: 'Username must be at least 3 characters', type: MessageType.INFO } : null)
+			}
+		})
+	);
 	infoInput.value = 'ab';
 	infoInput.validate();
 
 	// Input with warning validation
-	const warningInput = disposableStore.add(new InputBox(container, undefined, {
-		placeholder: 'Password',
-		inputBoxStyles: themedInputBoxStyles,
-		validationOptions: {
-			validation: (value) => value.length < 8 ? { content: 'Password should be at least 8 characters for security', type: MessageType.WARNING } : null
-		}
-	}));
+	const warningInput = disposableStore.add(
+		new InputBox(container, undefined, {
+			placeholder: 'Password',
+			inputBoxStyles: themedInputBoxStyles,
+			validationOptions: {
+				validation: value => (value.length < 8 ? { content: 'Password should be at least 8 characters for security', type: MessageType.WARNING } : null)
+			}
+		})
+	);
 	warningInput.value = 'pass';
 	warningInput.validate();
 
 	// Input with error validation
-	const errorInput = disposableStore.add(new InputBox(container, undefined, {
-		placeholder: 'Email address',
-		inputBoxStyles: themedInputBoxStyles,
-		validationOptions: {
-			validation: (value) => !value.includes('@') ? { content: 'Please enter a valid email address', type: MessageType.ERROR } : null
-		}
-	}));
+	const errorInput = disposableStore.add(
+		new InputBox(container, undefined, {
+			placeholder: 'Email address',
+			inputBoxStyles: themedInputBoxStyles,
+			validationOptions: {
+				validation: value => (!value.includes('@') ? { content: 'Please enter a valid email address', type: MessageType.ERROR } : null)
+			}
+		})
+	);
 	errorInput.value = 'invalid-email';
 	errorInput.validate();
 }
-
 
 // ============================================================================
 // Count Badges
@@ -376,7 +392,6 @@ function renderCountBadges({ container, disposableStore }: ComponentFixtureConte
 	}
 }
 
-
 // ============================================================================
 // Action Bar
 // ============================================================================
@@ -397,9 +412,11 @@ function renderActionBar({ container, disposableStore }: ComponentFixtureContext
 	const horizontalContainer = $('div');
 	container.appendChild(horizontalContainer);
 
-	const horizontalBar = disposableStore.add(new ActionBar(horizontalContainer, {
-		ariaLabel: 'Editor Actions',
-	}));
+	const horizontalBar = disposableStore.add(
+		new ActionBar(horizontalContainer, {
+			ariaLabel: 'Editor Actions'
+		})
+	);
 
 	horizontalBar.push([
 		disposableStore.add(new Action('editor.action.save', 'Save', ThemeIcon.asClassName(Codicon.save), true, async () => console.log('Save'))),
@@ -407,7 +424,7 @@ function renderActionBar({ container, disposableStore }: ComponentFixtureContext
 		disposableStore.add(new Action('editor.action.redo', 'Redo', ThemeIcon.asClassName(Codicon.redo), true, async () => console.log('Redo'))),
 		new Separator(),
 		disposableStore.add(new Action('editor.action.find', 'Find', ThemeIcon.asClassName(Codicon.search), true, async () => console.log('Find'))),
-		disposableStore.add(new Action('editor.action.replace', 'Replace', ThemeIcon.asClassName(Codicon.replaceAll), true, async () => console.log('Replace'))),
+		disposableStore.add(new Action('editor.action.replace', 'Replace', ThemeIcon.asClassName(Codicon.replaceAll), true, async () => console.log('Replace')))
 	]);
 
 	// Action bar with disabled items
@@ -420,17 +437,18 @@ function renderActionBar({ container, disposableStore }: ComponentFixtureContext
 	const mixedContainer = $('div');
 	container.appendChild(mixedContainer);
 
-	const mixedBar = disposableStore.add(new ActionBar(mixedContainer, {
-		ariaLabel: 'Mixed Actions',
-	}));
+	const mixedBar = disposableStore.add(
+		new ActionBar(mixedContainer, {
+			ariaLabel: 'Mixed Actions'
+		})
+	);
 
 	mixedBar.push([
-		disposableStore.add(new Action('action.enabled', 'Enabled', ThemeIcon.asClassName(Codicon.play), true, async () => { })),
-		disposableStore.add(new Action('action.disabled', 'Disabled', ThemeIcon.asClassName(Codicon.debugPause), false, async () => { })),
-		disposableStore.add(new Action('action.enabled2', 'Enabled', ThemeIcon.asClassName(Codicon.debugStop), true, async () => { })),
+		disposableStore.add(new Action('action.enabled', 'Enabled', ThemeIcon.asClassName(Codicon.play), true, async () => {})),
+		disposableStore.add(new Action('action.disabled', 'Disabled', ThemeIcon.asClassName(Codicon.debugPause), false, async () => {})),
+		disposableStore.add(new Action('action.enabled2', 'Enabled', ThemeIcon.asClassName(Codicon.debugStop), true, async () => {}))
 	]);
 }
-
 
 // ============================================================================
 // Progress Bar
@@ -489,7 +507,6 @@ function renderProgressBars({ container, disposableStore }: ComponentFixtureCont
 	doneBar.worked(100);
 }
 
-
 // ============================================================================
 // Highlighted Label
 // ============================================================================
@@ -524,6 +541,11 @@ function renderHighlightedLabels({ container, disposableStore }: ComponentFixtur
 	// File search examples
 	container.appendChild(createHighlightedLabel('codeEditorWidget.ts', [{ start: 0, end: 4 }])); // "code"
 	container.appendChild(createHighlightedLabel('inlineCompletionsController.ts', [{ start: 6, end: 10 }])); // "Comp"
-	container.appendChild(createHighlightedLabel('diffEditorViewModel.ts', [{ start: 0, end: 4 }, { start: 10, end: 14 }])); // "diff" and "View"
+	container.appendChild(
+		createHighlightedLabel('diffEditorViewModel.ts', [
+			{ start: 0, end: 4 },
+			{ start: 10, end: 14 }
+		])
+	); // "diff" and "View"
 	container.appendChild(createHighlightedLabel('workbenchTestServices.ts', [{ start: 9, end: 13 }])); // "Test"
 }

@@ -20,7 +20,12 @@ import { ILanguageFeaturesService } from '../../../../../editor/common/services/
 import { IOutlineModelService } from '../../../../../editor/contrib/documentSymbols/browser/outlineModel.js';
 import { TestDiffProviderFactoryService } from '../../../../../editor/test/browser/diff/testDiffProviderFactoryService.js';
 import { ComponentFixtureContext, defineComponentFixture, defineThemedFixtureGroup } from '../fixtureUtils.js';
-import { createMultiDiffEditorFixtureDocument, createMultiDiffEditorFixtureDocuments, createMultiDiffEditorFixtureServices, createMultiDiffEditorFixtureWidget } from './multiDiffEditorFixtureUtils.js';
+import {
+	createMultiDiffEditorFixtureDocument,
+	createMultiDiffEditorFixtureDocuments,
+	createMultiDiffEditorFixtureServices,
+	createMultiDiffEditorFixtureWidget
+} from './multiDiffEditorFixtureUtils.js';
 // eslint-disable-next-line local/code-import-patterns
 import chatInputChanges from './multiDiffEditorChatChanges.json' with { type: 'json' };
 
@@ -28,24 +33,30 @@ import '../../../../../editor/contrib/diffEditorBreadcrumbs/browser/contribution
 
 const breadcrumbRangeSchema = z.object({
 	startLineNumber: z.number().int().positive(),
-	endLineNumber: z.number().int().positive(),
+	endLineNumber: z.number().int().positive()
 });
 
-const chatInputChangeData = z.object({
-	files: z.array(z.object({
-		order: z.number(),
-		path: z.string(),
-		languageId: z.string(),
-		breadcrumbs: z.array(z.object({
-			name: z.string(),
-			kind: z.enum(['class', 'constructor', 'function', 'method']),
-			beforeRange: breadcrumbRangeSchema,
-			afterRange: breadcrumbRangeSchema,
-		})),
-		before: z.string(),
-		after: z.string(),
-	})),
-}).parse(typeof chatInputChanges === 'string' ? JSON.parse(chatInputChanges) : chatInputChanges);
+const chatInputChangeData = z
+	.object({
+		files: z.array(
+			z.object({
+				order: z.number(),
+				path: z.string(),
+				languageId: z.string(),
+				breadcrumbs: z.array(
+					z.object({
+						name: z.string(),
+						kind: z.enum(['class', 'constructor', 'function', 'method']),
+						beforeRange: breadcrumbRangeSchema,
+						afterRange: breadcrumbRangeSchema
+					})
+				),
+				before: z.string(),
+				after: z.string()
+			})
+		)
+	})
+	.parse(typeof chatInputChanges === 'string' ? JSON.parse(chatInputChanges) : chatInputChanges);
 
 interface IMultiDiffVisualFixtureOptions {
 	readonly width?: number;
@@ -75,12 +86,7 @@ async function renderMultiDiffVisualFixture(context: ComponentFixtureContext, op
 	const instantiationService = createMultiDiffEditorFixtureServices(disposableStore, theme, new TestDiffProviderFactoryService());
 	const textModels = disposableStackStore.add(new DisposableStore());
 	const documents = options.createDocuments(instantiationService, textModels);
-	const widget = disposableStackStore.add(createMultiDiffEditorFixtureWidget(
-		instantiationService,
-		container,
-		options.diffEditorOptions,
-		options.variant,
-	));
+	const widget = disposableStackStore.add(createMultiDiffEditorFixtureWidget(instantiationService, container, options.diffEditorOptions, options.variant));
 	widget.setRenderSideBySide(options.renderSideBySide ?? true);
 	if (options.paddingBottom !== undefined) {
 		widget.setPaddingBottom(options.paddingBottom);
@@ -92,9 +98,12 @@ async function renderMultiDiffVisualFixture(context: ComponentFixtureContext, op
 	disposableStackStore.add(toDisposable(() => widget.setViewModel(undefined)));
 	widget.layout(new Dimension(width, height));
 	const documentSymbolsReady = options.waitForDocumentSymbols
-		? Promise.all(documents.map(document => document.object.modified?.textModel)
-			.filter((model): model is ITextModel => model !== undefined)
-			.map(model => instantiationService.get(IOutlineModelService).getOrCreate(model, CancellationToken.None)))
+		? Promise.all(
+				documents
+					.map(document => document.object.modified?.textModel)
+					.filter((model): model is ITextModel => model !== undefined)
+					.map(model => instantiationService.get(IOutlineModelService).getOrCreate(model, CancellationToken.None))
+			)
 		: Promise.resolve([]);
 	await Promise.all([viewModel.waitForDiffOr1s(), documentSymbolsReady]);
 	transaction(tx => {
@@ -104,7 +113,7 @@ async function renderMultiDiffVisualFixture(context: ComponentFixtureContext, op
 	});
 	if (options.scrollTop !== undefined || options.scrollLeft !== undefined) {
 		widget.setViewState({
-			scrollState: { top: options.scrollTop ?? 0, left: options.scrollLeft ?? 0 },
+			scrollState: { top: options.scrollTop ?? 0, left: options.scrollLeft ?? 0 }
 		});
 	}
 	if (options.focusFirstEditor) {
@@ -126,51 +135,56 @@ function createChatInputChangeDocuments(
 ): readonly RefCounted<IDocumentDiffItem>[] {
 	const filesByPath = new Map(chatInputChangeData.files.map(file => [file.path, file]));
 	const languageFeaturesService = instantiationService.get(ILanguageFeaturesService);
-	textModels.add(languageFeaturesService.documentSymbolProvider.register(
-		{ scheme: 'inmemory' },
-		{
-			provideDocumentSymbols: model => {
-				const file = filesByPath.get(model.uri.path.slice(1));
-				return file ? createBreadcrumbSymbols(model, file.breadcrumbs) : [];
+	textModels.add(
+		languageFeaturesService.documentSymbolProvider.register(
+			{ scheme: 'inmemory' },
+			{
+				provideDocumentSymbols: model => {
+					const file = filesByPath.get(model.uri.path.slice(1));
+					return file ? createBreadcrumbSymbols(model, file.breadcrumbs) : [];
+				}
 			}
-		}
-	));
-	return chatInputChangeData.files.toSorted((a, b) => a.order - b.order).map(file => createMultiDiffEditorFixtureDocument(instantiationService, textModels, {
-		original: {
-			uri: `inmemory://original/${file.path}`,
-			text: file.before,
-		},
-		modified: {
-			uri: `inmemory://modified/${file.path}`,
-			text: file.after,
-		},
-		languageId: file.languageId,
-	}));
+		)
+	);
+	return chatInputChangeData.files
+		.toSorted((a, b) => a.order - b.order)
+		.map(file =>
+			createMultiDiffEditorFixtureDocument(instantiationService, textModels, {
+				original: {
+					uri: `inmemory://original/${file.path}`,
+					text: file.before
+				},
+				modified: {
+					uri: `inmemory://modified/${file.path}`,
+					text: file.after
+				},
+				languageId: file.languageId
+			})
+		);
 }
 
-function createBreadcrumbSymbols(
-	model: ITextModel,
-	breadcrumbs: typeof chatInputChangeData.files[number]['breadcrumbs']
-): DocumentSymbol[] {
+function createBreadcrumbSymbols(model: ITextModel, breadcrumbs: (typeof chatInputChangeData.files)[number]['breadcrumbs']): DocumentSymbol[] {
 	const kindMap = {
 		class: SymbolKind.Class,
 		constructor: SymbolKind.Constructor,
 		function: SymbolKind.Function,
-		method: SymbolKind.Method,
+		method: SymbolKind.Method
 	} as const;
 	let children: DocumentSymbol[] = [];
 	for (let index = breadcrumbs.length - 1; index >= 0; index--) {
 		const breadcrumb = breadcrumbs[index];
 		const { startLineNumber, endLineNumber } = model.uri.authority === 'original' ? breadcrumb.beforeRange : breadcrumb.afterRange;
-		children = [{
-			name: breadcrumb.name,
-			detail: '',
-			kind: kindMap[breadcrumb.kind],
-			tags: [],
-			range: { startLineNumber, startColumn: 1, endLineNumber, endColumn: model.getLineMaxColumn(endLineNumber) },
-			selectionRange: { startLineNumber, startColumn: 1, endLineNumber: startLineNumber, endColumn: model.getLineMaxColumn(startLineNumber) },
-			children,
-		}];
+		children = [
+			{
+				name: breadcrumb.name,
+				detail: '',
+				kind: kindMap[breadcrumb.kind],
+				tags: [],
+				range: { startLineNumber, startColumn: 1, endLineNumber, endColumn: model.getLineMaxColumn(endLineNumber) },
+				selectionRange: { startLineNumber, startColumn: 1, endLineNumber: startLineNumber, endColumn: model.getLineMaxColumn(startLineNumber) },
+				children
+			}
+		];
 	}
 	return children;
 }
@@ -183,23 +197,23 @@ function createLongPathDocuments(
 		createMultiDiffEditorFixtureDocument(instantiationService, textModels, {
 			original: {
 				uri: 'inmemory://original/packages/application/src/features/preferences/veryLongOriginalConfigurationFileName.ts',
-				text: 'export const featureConfiguration = { enabled: false, description: "A deliberately long value for horizontal overflow" };',
+				text: 'export const featureConfiguration = { enabled: false, description: "A deliberately long value for horizontal overflow" };'
 			},
 			modified: {
 				uri: 'inmemory://modified/packages/application/src/features/preferences/veryLongRenamedConfigurationFileName.ts',
-				text: 'export const featureConfiguration = { enabled: true, description: "A deliberately longer value for horizontal overflow and rename coverage" };',
-			},
+				text: 'export const featureConfiguration = { enabled: true, description: "A deliberately longer value for horizontal overflow and rename coverage" };'
+			}
 		}),
 		createMultiDiffEditorFixtureDocument(instantiationService, textModels, {
 			original: {
 				uri: 'inmemory://original/packages/application/src/features/preferences/secondaryLongFileName.ts',
-				text: 'export const timeout = 30;',
+				text: 'export const timeout = 30;'
 			},
 			modified: {
 				uri: 'inmemory://modified/packages/application/src/features/preferences/secondaryLongFileName.ts',
-				text: 'export const timeout = 60;',
-			},
-		}),
+				text: 'export const timeout = 60;'
+			}
+		})
 	];
 }
 
@@ -208,11 +222,19 @@ function createTallDocuments(
 	textModels: DisposableStore
 ): readonly RefCounted<IDocumentDiffItem>[] {
 	return Array.from({ length: 4 }, (_, documentIndex) => {
-		const original = Array.from({ length: 24 }, (_, lineIndex) => `export const value${documentIndex}_${lineIndex} = { value: ${lineIndex}, description: 'A long configuration value that overflows the editor viewport' };`).join('\n');
-		const modified = Array.from({ length: 24 }, (_, lineIndex) => `export const value${documentIndex}_${lineIndex} = { value: ${lineIndex + documentIndex + 1}, description: 'A long configuration value that overflows the editor viewport' };`).join('\n');
+		const original = Array.from(
+			{ length: 24 },
+			(_, lineIndex) =>
+				`export const value${documentIndex}_${lineIndex} = { value: ${lineIndex}, description: 'A long configuration value that overflows the editor viewport' };`
+		).join('\n');
+		const modified = Array.from(
+			{ length: 24 },
+			(_, lineIndex) =>
+				`export const value${documentIndex}_${lineIndex} = { value: ${lineIndex + documentIndex + 1}, description: 'A long configuration value that overflows the editor viewport' };`
+		).join('\n');
 		return createMultiDiffEditorFixtureDocument(instantiationService, textModels, {
 			original: { uri: `inmemory://original/sticky/file${documentIndex}.ts`, text: original },
-			modified: { uri: `inmemory://modified/sticky/file${documentIndex}.ts`, text: modified },
+			modified: { uri: `inmemory://modified/sticky/file${documentIndex}.ts`, text: modified }
 		});
 	});
 }
@@ -223,15 +245,15 @@ function createFileStateDocuments(
 ): readonly RefCounted<IDocumentDiffItem>[] {
 	return [
 		createMultiDiffEditorFixtureDocument(instantiationService, textModels, {
-			modified: { uri: 'inmemory://modified/newFeature.ts', text: 'export const newFeature = true;' },
+			modified: { uri: 'inmemory://modified/newFeature.ts', text: 'export const newFeature = true;' }
 		}),
 		createMultiDiffEditorFixtureDocument(instantiationService, textModels, {
-			original: { uri: 'inmemory://original/obsoleteFeature.ts', text: 'export const obsoleteFeature = true;' },
+			original: { uri: 'inmemory://original/obsoleteFeature.ts', text: 'export const obsoleteFeature = true;' }
 		}),
 		createMultiDiffEditorFixtureDocument(instantiationService, textModels, {
 			original: { uri: 'inmemory://original/assets/logo.png' },
-			modified: { uri: 'inmemory://modified/assets/logo.png' },
-		}),
+			modified: { uri: 'inmemory://modified/assets/logo.png' }
+		})
 	];
 }
 
@@ -244,13 +266,13 @@ function createUnchangedRegionDocuments(
 		createMultiDiffEditorFixtureDocument(instantiationService, textModels, {
 			original: {
 				uri: 'inmemory://original/settings.ts',
-				text: `${unchanged}\nconst changed = 'before';\n${unchanged}`,
+				text: `${unchanged}\nconst changed = 'before';\n${unchanged}`
 			},
 			modified: {
 				uri: 'inmemory://modified/settings.ts',
-				text: `${unchanged}\nconst changed = 'after';\nconst added = true;\n${unchanged}`,
-			},
-		}),
+				text: `${unchanged}\nconst changed = 'after';\nconst added = true;\n${unchanged}`
+			}
+		})
 	];
 }
 
@@ -262,30 +284,32 @@ function createLongUnchangedRegionDocuments(
 		defaultMaxAttempts: 3,
 		concurrency: 4,
 		retryDelay: 1000,
-		logMessage: 'Prepared workspace synchronization',
+		logMessage: 'Prepared workspace synchronization'
 	});
 	const modified = createWorkspaceSyncCoordinatorSource({
 		defaultMaxAttempts: 5,
 		concurrency: 8,
 		retryDelay: 1500,
-		logMessage: 'Prepared incremental workspace synchronization',
+		logMessage: 'Prepared incremental workspace synchronization'
 	});
 	const languageFeaturesService = instantiationService.get(ILanguageFeaturesService);
-	textModels.add(languageFeaturesService.documentSymbolProvider.register(
-		{ language: 'typescript', scheme: 'inmemory' },
-		{ provideDocumentSymbols: model => createWorkspaceSyncCoordinatorSymbols(model) }
-	));
+	textModels.add(
+		languageFeaturesService.documentSymbolProvider.register(
+			{ language: 'typescript', scheme: 'inmemory' },
+			{ provideDocumentSymbols: model => createWorkspaceSyncCoordinatorSymbols(model) }
+		)
+	);
 	return [
 		createMultiDiffEditorFixtureDocument(instantiationService, textModels, {
 			original: {
 				uri: 'inmemory://original/workspaceSyncCoordinator.ts',
-				text: original,
+				text: original
 			},
 			modified: {
 				uri: 'inmemory://modified/workspaceSyncCoordinator.ts',
-				text: modified,
-			},
-		}),
+				text: modified
+			}
+		})
 	];
 }
 
@@ -295,19 +319,16 @@ function createWorkspaceSyncCoordinatorSource(options: {
 	readonly retryDelay: number;
 	readonly logMessage: string;
 }): string {
-	const mappingRules = Array.from({ length: 24 }, (_, index) =>
-		`\t\t{ source: 'legacy.setting.${index + 1}', target: 'workspace.setting.${index + 1}' },`
+	const mappingRules = Array.from({ length: 24 }, (_, index) => `\t\t{ source: 'legacy.setting.${index + 1}', target: 'workspace.setting.${index + 1}' },`);
+	const validationRules = Array.from(
+		{ length: 18 },
+		(_, index) => `\t\tif (snapshot.revision < ${index + 1}) { diagnostics.push('Snapshot predates revision ${index + 1}'); }`
 	);
-	const validationRules = Array.from({ length: 18 }, (_, index) =>
-		`\t\tif (snapshot.revision < ${index + 1}) { diagnostics.push('Snapshot predates revision ${index + 1}'); }`
-	);
-	const retryReasons = Array.from({ length: 16 }, (_, index) =>
-		`\t\tcase 'transport-${index + 1}': return ${index + 1} <= attempt;`
-	);
+	const retryReasons = Array.from({ length: 16 }, (_, index) => `\t\tcase 'transport-${index + 1}': return ${index + 1} <= attempt;`);
 	return [
-		'import { CancellationToken } from \'./cancellation\';',
-		'import { ILogger } from \'./logging\';',
-		'import { WorkspaceSnapshot, WorkspaceSyncResult } from \'./workspaceTypes\';',
+		`import { CancellationToken } from './cancellation';`,
+		`import { ILogger } from './logging';`,
+		`import { WorkspaceSnapshot, WorkspaceSyncResult } from './workspaceTypes';`,
 		'',
 		`const DEFAULT_MAX_ATTEMPTS = ${options.defaultMaxAttempts};`,
 		'',
@@ -324,8 +345,8 @@ function createWorkspaceSyncCoordinatorSource(options: {
 		'',
 		'\tasync synchronize(snapshot: WorkspaceSnapshot, options: WorkspaceSyncOptions, token: CancellationToken): Promise<WorkspaceSyncResult> {',
 		'\t\tconst effectiveMaxAttempts = Math.min(options.maxAttempts, DEFAULT_MAX_ATTEMPTS);',
-		'\t\tif (effectiveMaxAttempts < 1) { throw new Error(\'At least one synchronization attempt is required\'); }',
-		'\t\tif (!snapshot.workspaceId) { throw new Error(\'Cannot synchronize a snapshot without a workspace ID\'); }',
+		`\t\tif (effectiveMaxAttempts < 1) { throw new Error('At least one synchronization attempt is required'); }`,
+		`\t\tif (!snapshot.workspaceId) { throw new Error('Cannot synchronize a snapshot without a workspace ID'); }`,
 		'\t\tif (token.isCancellationRequested) { return { applied: 0, skipped: 0, diagnostics: [] }; }',
 		'\t\tconst startedAt = Date.now();',
 		'\t\tconst sourceRevision = snapshot.revision;',
@@ -394,7 +415,7 @@ function createWorkspaceSyncCoordinatorSource(options: {
 		'',
 		'export function createWorkspaceSyncCoordinator(logger: ILogger): WorkspaceSyncCoordinator {',
 		'\treturn new WorkspaceSyncCoordinator(logger);',
-		'}',
+		'}'
 	].join('\n');
 }
 
@@ -409,7 +430,7 @@ function createWorkspaceSyncCoordinatorSymbols(model: ITextModel): DocumentSymbo
 			tags: [],
 			range: { startLineNumber, startColumn: 1, endLineNumber, endColumn: model.getLineMaxColumn(endLineNumber) },
 			selectionRange: { startLineNumber, startColumn: 1, endLineNumber: startLineNumber, endColumn: model.getLineMaxColumn(startLineNumber) },
-			children,
+			children
 		};
 	};
 	const factoryStart = model.findMatches('export function createWorkspaceSyncCoordinator', false, false, false, null, false)[0].range.startLineNumber;
@@ -421,165 +442,190 @@ function createWorkspaceSyncCoordinatorSymbols(model: ITextModel): DocumentSymbo
 		['_applyInBatches', SymbolKind.Method, '\tprivate async _applyInBatches('],
 		['_shouldRetry', SymbolKind.Method, '\tprivate _shouldRetry('],
 		['_applySetting', SymbolKind.Method, '\tprivate async _applySetting('],
-		['_writeSetting', SymbolKind.Method, '\tprivate async _writeSetting('],
+		['_writeSetting', SymbolKind.Method, '\tprivate async _writeSetting(']
 	] as const;
 	const methods = methodStarts.map(([name, kind, startText], index) => {
 		const nextStartText = methodStarts[index + 1]?.[2];
-		const endLineNumber = nextStartText
-			? model.findMatches(nextStartText, false, false, false, null, false)[0].range.startLineNumber - 2
-			: classEnd;
+		const endLineNumber = nextStartText ? model.findMatches(nextStartText, false, false, false, null, false)[0].range.startLineNumber - 2 : classEnd;
 		return symbol(name, kind, startText, endLineNumber);
 	});
 	return [
 		symbol('WorkspaceSyncCoordinator', SymbolKind.Class, 'export class WorkspaceSyncCoordinator', classEnd, methods),
-		symbol('createWorkspaceSyncCoordinator', SymbolKind.Function, 'export function createWorkspaceSyncCoordinator', lineCount),
+		symbol('createWorkspaceSyncCoordinator', SymbolKind.Function, 'export function createWorkspaceSyncCoordinator', lineCount)
 	];
 }
 
 function createVariantFixtures(variant: 'cards' | 'noCards') {
 	const fixtureOptions = {
-		themes: ['dark'],
+		themes: ['dark']
 	} as const;
-	const representativeThemeOptions = variant === 'cards' ? {
-		themes: ['dark', 'light'],
-		additionalThemes: ['darkHighContrast', 'lightHighContrast'],
-	} as const : fixtureOptions;
-	const focusedThemeOptions = variant === 'cards' ? {
-		themes: ['dark'],
-		additionalThemes: ['darkHighContrast'],
-	} as const : fixtureOptions;
-	const treatment = variant === 'cards'
-		? 'Inset cards with aligned header and editor side borders.'
-		: 'Headers and editors flush to both viewport edges.';
+	const representativeThemeOptions =
+		variant === 'cards'
+			? ({
+					themes: ['dark', 'light'],
+					additionalThemes: ['darkHighContrast', 'lightHighContrast']
+				} as const)
+			: fixtureOptions;
+	const focusedThemeOptions =
+		variant === 'cards'
+			? ({
+					themes: ['dark'],
+					additionalThemes: ['darkHighContrast']
+				} as const)
+			: fixtureOptions;
+	const treatment = variant === 'cards' ? 'Inset cards with aligned header and editor side borders.' : 'Headers and editors flush to both viewport edges.';
 	return defineThemedFixtureGroup({
 		ChatInputChanges: defineComponentFixture({
 			...representativeThemeOptions,
 			labels: { kind: 'screenshot' },
 			expectedVisualDescriptions: [treatment, 'Five realistic VS Code source changes match the Git changes editor order and breadcrumb treatment.'],
-			render: context => renderMultiDiffVisualFixture(context, {
-				height: 720,
-				variant,
-				renderSideBySide: false,
-				diffEditorOptions: {
-					hideUnchangedRegions: { enabled: true },
-				},
-				waitForDocumentSymbols: true,
-				createDocuments: createChatInputChangeDocuments,
-			}),
+			render: context =>
+				renderMultiDiffVisualFixture(context, {
+					height: 720,
+					variant,
+					renderSideBySide: false,
+					diffEditorOptions: {
+						hideUnchangedRegions: { enabled: true }
+					},
+					waitForDocumentSymbols: true,
+					createDocuments: createChatInputChangeDocuments
+				})
 		}),
 		MultiFile: defineComponentFixture({
 			...focusedThemeOptions,
 			labels: { kind: 'screenshot' },
 			expectedVisualDescriptions: [treatment, 'Three side-by-side file diffs; the middle entry is collapsed and the first and last are expanded.'],
-			render: context => renderMultiDiffVisualFixture(context, {
-				variant,
-				collapsed: [1],
-				focusFirstEditor: variant === 'cards',
-				createDocuments: createStandardDocuments,
-			}),
+			render: context =>
+				renderMultiDiffVisualFixture(context, {
+					variant,
+					collapsed: [1],
+					focusFirstEditor: variant === 'cards',
+					createDocuments: createStandardDocuments
+				})
 		}),
 		NarrowInlineRename: defineComponentFixture({
 			...fixtureOptions,
 			labels: { kind: 'screenshot' },
 			expectedVisualDescriptions: [treatment, 'Narrow inline diffs with long renamed file labels truncated within the headers.'],
-			render: context => renderMultiDiffVisualFixture(context, {
-				width: 420,
-				height: 500,
-				variant,
-				renderSideBySide: false,
-				createDocuments: createLongPathDocuments,
-			}),
+			render: context =>
+				renderMultiDiffVisualFixture(context, {
+					width: 420,
+					height: 500,
+					variant,
+					renderSideBySide: false,
+					createDocuments: createLongPathDocuments
+				})
 		}),
 		NarrowInlineOriginalLineNumbers: defineComponentFixture({
 			...fixtureOptions,
 			labels: { kind: 'screenshot' },
 			expectedVisualDescriptions: [treatment, 'Narrow inline diffs with original-side line numbers shown by an explicit setting override.'],
-			render: context => renderMultiDiffVisualFixture(context, {
-				width: 420,
-				height: 500,
-				variant,
-				renderSideBySide: false,
-				diffEditorOptions: { hideOriginalLineNumbers: false },
-				createDocuments: createLongPathDocuments,
-			}),
+			render: context =>
+				renderMultiDiffVisualFixture(context, {
+					width: 420,
+					height: 500,
+					variant,
+					renderSideBySide: false,
+					diffEditorOptions: { hideOriginalLineNumbers: false },
+					createDocuments: createLongPathDocuments
+				})
 		}),
 		StickyHorizontalOverflow: defineComponentFixture({
 			...representativeThemeOptions,
 			labels: { kind: 'screenshot' },
-			expectedVisualDescriptions: [treatment, 'A sticky file header above vertically and horizontally scrolled code; the beginnings of the long unwrapped lines are out of view.'],
-			render: context => renderMultiDiffVisualFixture(context, {
-				width: 680,
-				height: 480,
-				variant,
-				diffEditorOptions: { diffWordWrap: 'off' },
-				scrollTop: 420,
-				scrollLeft: 180,
-				createDocuments: createTallDocuments,
-			}),
-		}),
-		...(variant === 'cards' ? {
-			StickyHorizontalOverflowAtTop: defineComponentFixture({
-				...representativeThemeOptions,
-				labels: { kind: 'screenshot' },
-				expectedVisualDescriptions: [treatment, 'The same long unwrapped file at its real top, where the card header retains its rounded top edge.'],
-				render: context => renderMultiDiffVisualFixture(context, {
+			expectedVisualDescriptions: [
+				treatment,
+				'A sticky file header above vertically and horizontally scrolled code; the beginnings of the long unwrapped lines are out of view.'
+			],
+			render: context =>
+				renderMultiDiffVisualFixture(context, {
 					width: 680,
 					height: 480,
 					variant,
 					diffEditorOptions: { diffWordWrap: 'off' },
-					createDocuments: createTallDocuments,
-				}),
-			}),
-		} : {}),
+					scrollTop: 420,
+					scrollLeft: 180,
+					createDocuments: createTallDocuments
+				})
+		}),
+		...(variant === 'cards'
+			? {
+					StickyHorizontalOverflowAtTop: defineComponentFixture({
+						...representativeThemeOptions,
+						labels: { kind: 'screenshot' },
+						expectedVisualDescriptions: [
+							treatment,
+							'The same long unwrapped file at its real top, where the card header retains its rounded top edge.'
+						],
+						render: context =>
+							renderMultiDiffVisualFixture(context, {
+								width: 680,
+								height: 480,
+								variant,
+								diffEditorOptions: { diffWordWrap: 'off' },
+								createDocuments: createTallDocuments
+							})
+					})
+				}
+			: {}),
 		AddedDeletedBinary: defineComponentFixture({
 			...fixtureOptions,
 			labels: { kind: 'screenshot' },
 			expectedVisualDescriptions: [treatment, 'Added and deleted file diffs followed by a binary file placeholder.'],
-			render: context => renderMultiDiffVisualFixture(context, {
-				height: 520,
-				variant,
-				createDocuments: createFileStateDocuments,
-			}),
+			render: context =>
+				renderMultiDiffVisualFixture(context, {
+					height: 520,
+					variant,
+					createDocuments: createFileStateDocuments
+				})
 		}),
 		NarrowInlineHiddenRegions: defineComponentFixture({
 			...fixtureOptions,
 			labels: { kind: 'screenshot' },
 			expectedVisualDescriptions: [treatment, 'Narrow inline diffs with expandable unchanged regions.'],
-			render: context => renderMultiDiffVisualFixture(context, {
-				width: 420,
-				height: 500,
-				variant,
-				renderSideBySide: false,
-				diffEditorOptions: {
-					hideUnchangedRegions: { enabled: true },
-				},
-				paddingBottom: 24,
-				createDocuments: createUnchangedRegionDocuments,
-			}),
+			render: context =>
+				renderMultiDiffVisualFixture(context, {
+					width: 420,
+					height: 500,
+					variant,
+					renderSideBySide: false,
+					diffEditorOptions: {
+						hideUnchangedRegions: { enabled: true }
+					},
+					paddingBottom: 24,
+					createDocuments: createUnchangedRegionDocuments
+				})
 		}),
 		LongHiddenRegionsWithBreadcrumbs: defineComponentFixture({
 			...fixtureOptions,
 			labels: { kind: 'screenshot' },
-			expectedVisualDescriptions: [treatment, 'A long realistic TypeScript diff with multiple separated edits and hidden unchanged regions labeled with the WorkspaceSyncCoordinator > synchronize symbol path, plus _validateSnapshot and _shouldRetry breadcrumbs.'],
-			render: context => renderMultiDiffVisualFixture(context, {
-				width: 620,
-				height: 720,
-				variant,
-				renderSideBySide: false,
-				diffEditorOptions: {
-					hideUnchangedRegions: { enabled: true },
-				},
-				paddingBottom: 24,
-				waitForDocumentSymbols: true,
-				createDocuments: createLongUnchangedRegionDocuments,
-			}),
-		}),
+			expectedVisualDescriptions: [
+				treatment,
+				'A long realistic TypeScript diff with multiple separated edits and hidden unchanged regions labeled with the WorkspaceSyncCoordinator > synchronize symbol path, plus _validateSnapshot and _shouldRetry breadcrumbs.'
+			],
+			render: context =>
+				renderMultiDiffVisualFixture(context, {
+					width: 620,
+					height: 720,
+					variant,
+					renderSideBySide: false,
+					diffEditorOptions: {
+						hideUnchangedRegions: { enabled: true }
+					},
+					paddingBottom: 24,
+					waitForDocumentSymbols: true,
+					createDocuments: createLongUnchangedRegionDocuments
+				})
+		})
 	});
 }
 
-export default defineThemedFixtureGroup({ path: 'editor/multiDiffEditor' }, {
-	variants: defineThemedFixtureGroup({
-		cards: createVariantFixtures('cards'),
-		noCards: createVariantFixtures('noCards'),
-	}),
-});
+export default defineThemedFixtureGroup(
+	{ path: 'editor/multiDiffEditor' },
+	{
+		variants: defineThemedFixtureGroup({
+			cards: createVariantFixtures('cards'),
+			noCards: createVariantFixtures('noCards')
+		})
+	}
+);

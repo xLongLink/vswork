@@ -65,9 +65,7 @@ class FeedbackTreeDelegate implements IListVirtualDelegate<FeedbackTreeElement> 
 	}
 
 	getTemplateId(element: FeedbackTreeElement): string {
-		return isFeedbackFileElement(element)
-			? FeedbackFileRenderer.TEMPLATE_ID
-			: FeedbackCommentRenderer.TEMPLATE_ID;
+		return isFeedbackFileElement(element) ? FeedbackFileRenderer.TEMPLATE_ID : FeedbackCommentRenderer.TEMPLATE_ID;
 	}
 }
 
@@ -86,8 +84,8 @@ class FeedbackFileRenderer implements ITreeRenderer<IFeedbackFileElement, void, 
 	constructor(
 		private readonly _labels: ResourceLabels,
 		private readonly _agentFeedbackService: IAgentFeedbackService | undefined,
-		private readonly _sessionResource: URI,
-	) { }
+		private readonly _sessionResource: URI
+	) {}
 
 	renderTemplate(container: HTMLElement): IFeedbackFileTemplate {
 		const templateDisposables = new DisposableStore();
@@ -107,27 +105,26 @@ class FeedbackFileRenderer implements ITreeRenderer<IFeedbackFileElement, void, 
 
 		const name = basename(element.uri.path);
 
-
-		templateData.label.setResource(
-			{ resource: element.uri, name },
-			{ fileKind: FileKind.FILE },
-		);
+		templateData.label.setResource({ resource: element.uri, name }, { fileKind: FileKind.FILE });
 
 		templateData.actionBar.clear();
 		if (this._agentFeedbackService) {
 			const service = this._agentFeedbackService;
 			const sessionResource = this._sessionResource;
-			templateData.actionBar.push(new Action(
-				'agentFeedback.removeFileComments',
-				localize('agentFeedbackContextView.removeAll', "Remove All"),
-				ThemeIcon.asClassName(Codicon.close),
-				true,
-				() => {
-					for (const item of element.items) {
-						service.removeFeedback(sessionResource, item.id);
+			templateData.actionBar.push(
+				new Action(
+					'agentFeedback.removeFileComments',
+					localize('agentFeedbackContextView.removeAll', 'Remove All'),
+					ThemeIcon.asClassName(Codicon.close),
+					true,
+					() => {
+						for (const item of element.items) {
+							service.removeFeedback(sessionResource, item.id);
+						}
 					}
-				}
-			), { icon: true, label: false });
+				),
+				{ icon: true, label: false }
+			);
 		}
 	}
 
@@ -155,8 +152,8 @@ class FeedbackCommentRenderer implements ITreeRenderer<IFeedbackCommentElement, 
 		private readonly _canDelete: boolean,
 		private readonly _sessionResource: URI,
 		private readonly _hoverService: IHoverService,
-		private readonly _languageService: ILanguageService,
-	) { }
+		private readonly _languageService: ILanguageService
+	) {}
 
 	renderTemplate(container: HTMLElement): IFeedbackCommentTemplate {
 		const templateDisposables = new DisposableStore();
@@ -180,26 +177,27 @@ class FeedbackCommentRenderer implements ITreeRenderer<IFeedbackCommentElement, 
 
 		// In read-only mode, set up a rich markdown hover with comment + code snippet
 		if (!this._canDelete) {
-			templateData.hoverDisposable.value = this._hoverService.setupDelayedHover(
-				templateData.row,
-				() => this._buildCommentHover(element),
-				{ groupId: 'agent-feedback-comment' }
-			);
+			templateData.hoverDisposable.value = this._hoverService.setupDelayedHover(templateData.row, () => this._buildCommentHover(element), {
+				groupId: 'agent-feedback-comment'
+			});
 		}
 
 		templateData.actionBar.clear();
 		if (this._canDelete) {
 			const service = this._agentFeedbackService;
 			const sessionResource = this._sessionResource;
-			templateData.actionBar.push(new Action(
-				'agentFeedback.removeComment',
-				localize('agentFeedbackContextView.remove', "Remove"),
-				ThemeIcon.asClassName(Codicon.close),
-				true,
-				() => {
-					service.removeFeedback(sessionResource, element.id);
-				}
-			), { icon: true, label: false });
+			templateData.actionBar.push(
+				new Action(
+					'agentFeedback.removeComment',
+					localize('agentFeedbackContextView.remove', 'Remove'),
+					ThemeIcon.asClassName(Codicon.close),
+					true,
+					() => {
+						service.removeFeedback(sessionResource, element.id);
+					}
+				),
+				{ icon: true, label: false }
+			);
 		}
 	}
 
@@ -226,8 +224,8 @@ class FeedbackCommentRenderer implements ITreeRenderer<IFeedbackCommentElement, 
 			content: markdown,
 			style: HoverStyle.Pointer,
 			position: {
-				hoverPosition: HoverPosition.RIGHT,
-			},
+				hoverPosition: HoverPosition.RIGHT
+			}
 		};
 	}
 }
@@ -240,7 +238,6 @@ class FeedbackCommentRenderer implements ITreeRenderer<IFeedbackCommentElement, 
  * with per-row action bars for removal.
  */
 export class AgentFeedbackContextView extends Disposable {
-
 	private _openContextView: IOpenContextView | undefined;
 	private _tree: WorkbenchObjectTree<FeedbackTreeElement> | undefined;
 
@@ -253,18 +250,20 @@ export class AgentFeedbackContextView extends Disposable {
 		@IInstantiationService private readonly _instantiationService: IInstantiationService,
 		@IAgentFeedbackService private readonly _agentFeedbackService: IAgentFeedbackService,
 		@ILanguageService private readonly _languageService: ILanguageService,
-		@IThemeService private readonly _themeService: IThemeService,
+		@IThemeService private readonly _themeService: IThemeService
 	) {
 		super();
 
-		this._store.add(this._hoverService.setupDelayedHover(
-			this._element,
-			{
-				content: localize('agentFeedbackAttachment.viewComments', "View comments"),
-				style: HoverStyle.Pointer,
-			},
-			{ groupId: 'chat-attachments' }
-		));
+		this._store.add(
+			this._hoverService.setupDelayedHover(
+				this._element,
+				{
+					content: localize('agentFeedbackAttachment.viewComments', 'View comments'),
+					style: HoverStyle.Pointer
+				},
+				{ groupId: 'chat-attachments' }
+			)
+		);
 
 		this._store.add(toDisposable(() => this._openContextView?.close()));
 	}
@@ -300,9 +299,11 @@ export class AgentFeedbackContextView extends Disposable {
 				}
 				if (eventType === dom.EventType.CLICK) {
 					const target = e.target;
-					if (dom.isHTMLElement(target)
-						&& !dom.isAncestor(target, this._contextViewService.getContextViewElement())
-						&& !dom.isAncestor(target, this._element)) {
+					if (
+						dom.isHTMLElement(target) &&
+						!dom.isAncestor(target, this._contextViewService.getContextViewElement()) &&
+						!dom.isAncestor(target, this._element)
+					) {
 						this._openContextView?.close();
 					}
 				}
@@ -311,7 +312,7 @@ export class AgentFeedbackContextView extends Disposable {
 				this._element.ariaExpanded = 'false';
 				this._tree = undefined;
 				this._openContextView = undefined;
-			},
+			}
 		});
 		this._element.ariaExpanded = 'true';
 	}
@@ -325,55 +326,65 @@ export class AgentFeedbackContextView extends Disposable {
 		const resourceLabels = disposables.add(this._instantiationService.createInstance(ResourceLabels, DEFAULT_LABELS_CONTAINER));
 		const { children, commentElements } = this._buildTreeData();
 
-		const tree = disposables.add(this._instantiationService.createInstance(
-			WorkbenchObjectTree<FeedbackTreeElement>,
-			'AgentFeedbackContextViewTree',
-			treeContainer,
-			new FeedbackTreeDelegate(),
-			[
-				new FeedbackFileRenderer(resourceLabels, this._canDelete ? this._agentFeedbackService : undefined, this._attachment.sessionResource),
-				new FeedbackCommentRenderer(this._agentFeedbackService, this._canDelete, this._attachment.sessionResource, this._hoverService, this._languageService),
-			],
-			{
-				defaultIndent: 0,
-				alwaysConsumeMouseWheel: false,
-				openOnSingleClick: true,
-				accessibilityProvider: {
-					getAriaLabel: (element: FeedbackTreeElement) => {
-						if (isFeedbackFileElement(element)) {
-							return basename(element.uri.path);
-						}
-						return element.text;
+		const tree = disposables.add(
+			this._instantiationService.createInstance(
+				WorkbenchObjectTree<FeedbackTreeElement>,
+				'AgentFeedbackContextViewTree',
+				treeContainer,
+				new FeedbackTreeDelegate(),
+				[
+					new FeedbackFileRenderer(resourceLabels, this._canDelete ? this._agentFeedbackService : undefined, this._attachment.sessionResource),
+					new FeedbackCommentRenderer(
+						this._agentFeedbackService,
+						this._canDelete,
+						this._attachment.sessionResource,
+						this._hoverService,
+						this._languageService
+					)
+				],
+				{
+					defaultIndent: 0,
+					alwaysConsumeMouseWheel: false,
+					openOnSingleClick: true,
+					accessibilityProvider: {
+						getAriaLabel: (element: FeedbackTreeElement) => {
+							if (isFeedbackFileElement(element)) {
+								return basename(element.uri.path);
+							}
+							return element.text;
+						},
+						getWidgetAriaLabel: () => localize('agentFeedbackContextView.tree', 'Feedback Comments')
 					},
-					getWidgetAriaLabel: () => localize('agentFeedbackContextView.tree', "Feedback Comments"),
-				},
-				identityProvider: {
-					getId: (element: FeedbackTreeElement) => {
-						if (isFeedbackFileElement(element)) {
-							return `file:${element.uri.toString()}`;
+					identityProvider: {
+						getId: (element: FeedbackTreeElement) => {
+							if (isFeedbackFileElement(element)) {
+								return `file:${element.uri.toString()}`;
+							}
+							return `comment:${element.id}`;
 						}
-						return `comment:${element.id}`;
+					},
+					overrideStyles: {
+						listFocusBackground: undefined,
+						listInactiveFocusBackground: undefined,
+						listActiveSelectionBackground: undefined,
+						listFocusAndSelectionBackground: undefined,
+						listInactiveSelectionBackground: undefined,
+						listBackground: editorHoverBackground,
+						listFocusForeground: undefined,
+						treeStickyScrollBackground: editorHoverBackground
 					}
-				},
-				overrideStyles: {
-					listFocusBackground: undefined,
-					listInactiveFocusBackground: undefined,
-					listActiveSelectionBackground: undefined,
-					listFocusAndSelectionBackground: undefined,
-					listInactiveSelectionBackground: undefined,
-					listBackground: editorHoverBackground,
-					listFocusForeground: undefined,
-					treeStickyScrollBackground: editorHoverBackground,
 				}
-			}
-		));
+			)
+		);
 		this._tree = tree;
-		disposables.add(tree.onDidOpen(e => {
-			if (e.element && !isFeedbackFileElement(e.element)) {
-				this._openContextView?.close();
-				void this._agentFeedbackService.revealFeedback(this._attachment.sessionResource, e.element.id);
-			}
-		}));
+		disposables.add(
+			tree.onDidOpen(e => {
+				if (e.element && !isFeedbackFileElement(e.element)) {
+					this._openContextView?.close();
+					void this._agentFeedbackService.revealFeedback(this._attachment.sessionResource, e.element.id);
+				}
+			})
+		);
 
 		tree.setChildren(null, children);
 		if (children[0]?.element) {
@@ -406,7 +417,7 @@ export class AgentFeedbackContextView extends Disposable {
 				text: item.text,
 				resourceUri: item.resourceUri,
 				codeSelection: item.codeSelection,
-				diffHunks: item.diffHunks,
+				diffHunks: item.diffHunks
 			});
 		}
 
@@ -417,7 +428,7 @@ export class AgentFeedbackContextView extends Disposable {
 			const fileElement: IFeedbackFileElement = {
 				type: 'file',
 				uri: group.uri,
-				items: group.comments,
+				items: group.comments
 			};
 
 			allComments.push(...group.comments);
@@ -428,8 +439,8 @@ export class AgentFeedbackContextView extends Disposable {
 				collapsed: false,
 				children: group.comments.map(comment => ({
 					element: comment,
-					collapsible: false,
-				})),
+					collapsible: false
+				}))
 			});
 		}
 

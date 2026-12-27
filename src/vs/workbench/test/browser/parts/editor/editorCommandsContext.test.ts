@@ -5,7 +5,17 @@
 
 import assert from 'assert';
 import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
-import { workbenchInstantiationService, TestServiceAccessor, registerTestEditor, registerTestFileEditor, registerTestResourceEditor, TestFileEditorInput, createEditorPart, registerTestSideBySideEditor, TestEditorInput } from '../../workbenchTestServices.js';
+import {
+	workbenchInstantiationService,
+	TestServiceAccessor,
+	registerTestEditor,
+	registerTestFileEditor,
+	registerTestResourceEditor,
+	TestFileEditorInput,
+	createEditorPart,
+	registerTestSideBySideEditor,
+	TestEditorInput
+} from '../../workbenchTestServices.js';
 import { DisposableStore } from '../../../../../base/common/lifecycle.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
 import { SyncDescriptor } from '../../../../../platform/instantiation/common/descriptors.js';
@@ -24,7 +34,6 @@ class TestListService implements IListService {
 }
 
 suite('Resolving Editor Commands Context', () => {
-
 	const disposables = new DisposableStore();
 
 	const TEST_EDITOR_ID = 'MyTestEditorForEditors';
@@ -80,7 +89,11 @@ suite('Resolving Editor Commands Context', () => {
 		activeGroup.setSelection(input1, [input2]);
 
 		// use editor commands context
-		const editorCommandContext: IEditorCommandsContext = { groupId: activeGroup.id, editorIndex: activeGroup.getIndexOfEditor(input1), preserveFocus: true };
+		const editorCommandContext: IEditorCommandsContext = {
+			groupId: activeGroup.id,
+			editorIndex: activeGroup.getIndexOfEditor(input1),
+			preserveFocus: true
+		};
 		const resolvedContext1 = resolveCommandsContext([editorCommandContext], accessor.editorService, accessor.editorGroupService, testListService);
 
 		assert.strictEqual(resolvedContext1.groupedEditors.length, 1);
@@ -101,7 +114,11 @@ suite('Resolving Editor Commands Context', () => {
 		assert.strictEqual(resolvedContext2.preserveFocus, false);
 
 		// use URI and commandContext
-		const editor1CommandContext: IEditorCommandsContext = { groupId: activeGroup.id, editorIndex: activeGroup.getIndexOfEditor(input1), preserveFocus: true };
+		const editor1CommandContext: IEditorCommandsContext = {
+			groupId: activeGroup.id,
+			editorIndex: activeGroup.getIndexOfEditor(input1),
+			preserveFocus: true
+		};
 		const resolvedContext3 = resolveCommandsContext([editor1CommandContext], accessor.editorService, accessor.editorGroupService, testListService);
 
 		assert.strictEqual(resolvedContext3.groupedEditors.length, 1);
@@ -112,7 +129,7 @@ suite('Resolving Editor Commands Context', () => {
 		assert.strictEqual(resolvedContext3.preserveFocus, true);
 	});
 
-	test('don\'t use editor group selection', async () => {
+	test(`don't use editor group selection`, async () => {
 		const accessor = await createServices();
 		const activeGroup = accessor.editorGroupService.activeGroup;
 
@@ -126,7 +143,11 @@ suite('Resolving Editor Commands Context', () => {
 		activeGroup.setSelection(input1, [input2]);
 
 		// use editor commands context
-		const editorCommandContext: IEditorCommandsContext = { groupId: activeGroup.id, editorIndex: activeGroup.getIndexOfEditor(input3), preserveFocus: true };
+		const editorCommandContext: IEditorCommandsContext = {
+			groupId: activeGroup.id,
+			editorIndex: activeGroup.getIndexOfEditor(input3),
+			preserveFocus: true
+		};
 		const resolvedContext1 = resolveCommandsContext([editorCommandContext], accessor.editorService, accessor.editorGroupService, testListService);
 
 		assert.strictEqual(resolvedContext1.groupedEditors.length, 1);

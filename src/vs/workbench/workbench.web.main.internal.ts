@@ -22,7 +22,6 @@ import { RemoteAuthorityResolverError, RemoteAuthorityResolverErrorCode } from '
 import { LogLevel } from '../platform/log/common/log.js';
 
 export {
-
 	// Factory
 	create,
 

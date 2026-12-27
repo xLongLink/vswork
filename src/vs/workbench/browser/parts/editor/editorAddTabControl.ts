@@ -28,7 +28,6 @@ const addTabActionId = 'editor.tabs.addTab';
 const addTabMenuClassName = 'editor-add-tab-menu';
 
 export interface IEditorAddTabControlOptions {
-
 	/**
 	 * Element before which the control is inserted. Appended to the parent when omitted.
 	 */
@@ -63,7 +62,6 @@ export interface IEditorAddTabControlOptions {
  * The control element is in the DOM only while the menu has actions.
  */
 export class EditorAddTabControl extends Disposable {
-
 	readonly element: HTMLElement;
 
 	private readonly _onDidChangeVisibility = this._register(new Emitter<void>());
@@ -85,14 +83,14 @@ export class EditorAddTabControl extends Disposable {
 		@IInstantiationService instantiationService: IInstantiationService,
 		@ITelemetryService telemetryService: ITelemetryService,
 		@IStorageService storageService: IStorageService,
-		@IContextViewService contextViewService: IContextViewService,
+		@IContextViewService contextViewService: IContextViewService
 	) {
 		super();
 
 		this.element = $('.tabs-bar-add-tab');
 
 		const recentEntryStorageKey = `editor.addTabMenu.recentEntry.${menuId.id}`;
-		const recentDescription = localize('addTabRecentlyUsed', "recently used");
+		const recentDescription = localize('addTabRecentlyUsed', 'recently used');
 		let recentAction: IAction | undefined;
 		const menu = this._register(menuService.createMenu(menuId, contextKeyService));
 		const getActions = () => {
@@ -104,34 +102,46 @@ export class EditorAddTabControl extends Disposable {
 		};
 		const addTabAction = toAction({
 			id: addTabActionId,
-			label: localize('addTab', "Add Tab"),
+			label: localize('addTab', 'Add Tab'),
 			class: ThemeIcon.asClassName(Codicon.add),
-			run: () => { }
+			run: () => {}
 		});
-		const dropdown = this._register(new DropdownMenuActionViewItem(addTabAction, { getActions }, contextMenuService, {
-			classNames: ThemeIcon.asClassNameArray(Codicon.add),
-			keybindingProvider: options?.keybindingProvider ?? (action => keybindingService.lookupKeybinding(action.id, contextKeyService)),
-			menuClassName: addTabMenuClassName
-		}));
-		const toolbar = this._register(instantiationService.createInstance(WorkbenchToolBar, this.element, {
-			ariaLabel: localize('ariaLabelAddTab', "Add Tab"),
-			actionViewItemProvider: action => action === addTabAction ? dropdown : undefined
-		}));
+		const dropdown = this._register(
+			new DropdownMenuActionViewItem(addTabAction, { getActions }, contextMenuService, {
+				classNames: ThemeIcon.asClassNameArray(Codicon.add),
+				keybindingProvider: options?.keybindingProvider ?? (action => keybindingService.lookupKeybinding(action.id, contextKeyService)),
+				menuClassName: addTabMenuClassName
+			})
+		);
+		const toolbar = this._register(
+			instantiationService.createInstance(WorkbenchToolBar, this.element, {
+				ariaLabel: localize('ariaLabelAddTab', 'Add Tab'),
+				actionViewItemProvider: action => (action === addTabAction ? dropdown : undefined)
+			})
+		);
 		toolbar.context = options?.context;
 		toolbar.setActions([addTabAction]);
 		this._registerMenuTelemetry(menuId, dropdown, toolbar, telemetryService);
 		if (options?.recentFirst) {
-			this._register(toolbar.actionRunner.onWillRun(e => {
-				if (e.action.id !== addTabActionId) {
-					storageService.store(recentEntryStorageKey, e.action.id, StorageScope.PROFILE, StorageTarget.MACHINE);
-				}
-			}));
+			this._register(
+				toolbar.actionRunner.onWillRun(e => {
+					if (e.action.id !== addTabActionId) {
+						storageService.store(recentEntryStorageKey, e.action.id, StorageScope.PROFILE, StorageTarget.MACHINE);
+					}
+				})
+			);
 		}
 		if (options?.defaultEntry) {
-			this._pickDefaultEntryOnSecondPress(dropdown, toolbar, options.context, () => getActions().find(action => !(action instanceof Separator)), contextViewService);
+			this._pickDefaultEntryOnSecondPress(
+				dropdown,
+				toolbar,
+				options.context,
+				() => getActions().find(action => !(action instanceof Separator)),
+				contextViewService
+			);
 		}
 		if (options?.defaultEntry || options?.recentFirst) {
-			this._decorateMenu(dropdown, !!options.defaultEntry, () => recentAction ? recentDescription : undefined);
+			this._decorateMenu(dropdown, !!options.defaultEntry, () => (recentAction ? recentDescription : undefined));
 		}
 
 		const updateVisibility = () => {
@@ -169,20 +179,35 @@ export class EditorAddTabControl extends Disposable {
 	 * While the menu is open, pressing the button picks the default entry rather than only closing the menu. The menu
 	 * blocks the mouse in the rest of the window, so the press is recognized by its position before the block sees it.
 	 */
-	private _pickDefaultEntryOnSecondPress(dropdown: DropdownMenuActionViewItem, toolbar: WorkbenchToolBar, context: IEditorCommandsContext | undefined, getDefaultEntry: () => IAction | undefined, contextViewService: IContextViewService): void {
+	private _pickDefaultEntryOnSecondPress(
+		dropdown: DropdownMenuActionViewItem,
+		toolbar: WorkbenchToolBar,
+		context: IEditorCommandsContext | undefined,
+		getDefaultEntry: () => IAction | undefined,
+		contextViewService: IContextViewService
+	): void {
 		const whileMenuVisible = this._register(new MutableDisposable());
-		this._register(dropdown.onDidChangeVisibility(visible => {
-			whileMenuVisible.value = visible ? addDisposableListener(getWindow(this.element), EventType.MOUSE_DOWN, e => {
-				const entry = this._isOverButton(e) && e.button === 0 ? getDefaultEntry() : undefined;
-				if (!entry) {
-					return;
-				}
-				EventHelper.stop(e, true);
-				contextViewService.hideContextView();
-				// The toolbar has no getter for its context
-				toolbar.actionRunner.run(entry, context);
-			}, true) : undefined;
-		}));
+		this._register(
+			dropdown.onDidChangeVisibility(visible => {
+				whileMenuVisible.value = visible
+					? addDisposableListener(
+							getWindow(this.element),
+							EventType.MOUSE_DOWN,
+							e => {
+								const entry = this._isOverButton(e) && e.button === 0 ? getDefaultEntry() : undefined;
+								if (!entry) {
+									return;
+								}
+								EventHelper.stop(e, true);
+								contextViewService.hideContextView();
+								// The toolbar has no getter for its context
+								toolbar.actionRunner.run(entry, context);
+							},
+							true
+						)
+					: undefined;
+			})
+		);
 	}
 
 	/**
@@ -195,62 +220,75 @@ export class EditorAddTabControl extends Disposable {
 	private _decorateMenu(dropdown: DropdownMenuActionViewItem, highlightDefaultEntry: boolean, getFirstEntryDescription: () => string | undefined): void {
 		const targetWindow = getWindow(this.element);
 		const whileMenuVisible = this._register(new MutableDisposable<DisposableStore>());
-		this._register(dropdown.onDidChangeVisibility(visible => {
-			if (!visible) {
-				whileMenuVisible.clear();
-				return;
-			}
-			const store = whileMenuVisible.value = new DisposableStore();
-			let menuElement: HTMLElement | null = null;
-			let mouseBlock: HTMLElement | null = null;
-			let items: HTMLElement[] = [];
-			const highlightDefault = (onButton: boolean) => {
-				// The menu blocks the mouse in the rest of the window with an arrow cursor; over the button, which a press
-				// still picks the default entry with, show that it can be clicked
-				if (mouseBlock) {
-					mouseBlock.style.cursor = onButton ? 'pointer' : 'initial';
-				}
-				const first = items[0];
-				const focused = items.find(item => item.classList.contains('focused'));
-				if (onButton && first && focused !== first) {
-					// The menu focuses the entry that the pointer moves over
-					first.firstElementChild?.dispatchEvent(new MouseEvent(EventType.MOUSE_MOVE, { bubbles: true, movementX: 1 }));
-				} else if (!onButton && focused) {
-					// The menu clears its focus when the pointer leaves it
-					focused.dispatchEvent(new MouseEvent(EventType.MOUSE_OUT, { bubbles: true, relatedTarget: targetWindow.document.body }));
-				}
-			};
-
-			// The dropdown signals its visibility before it renders the menu
-			queueMicrotask(() => {
-				if (store.isDisposed) {
+		this._register(
+			dropdown.onDidChangeVisibility(visible => {
+				if (!visible) {
+					whileMenuVisible.clear();
 					return;
 				}
-				// The menu is rendered by the context menu service, which gives no access to its elements
-				// eslint-disable-next-line eslint-js/no-restricted-syntax
-				menuElement = targetWindow.document.querySelector<HTMLElement>(`.context-view.${addTabMenuClassName} .monaco-menu`);
-				// eslint-disable-next-line eslint-js/no-restricted-syntax
-				mouseBlock = targetWindow.document.querySelector<HTMLElement>(`.context-view.${addTabMenuClassName} > .context-view-block`);
-				// eslint-disable-next-line eslint-js/no-restricted-syntax
-				items = menuElement ? [...menuElement.querySelectorAll<HTMLElement>('.action-item')].filter(item => item.firstElementChild?.classList.contains('action-menu-item')) : [];
-				const description = getFirstEntryDescription();
-				const firstLabel = [...items[0]?.firstElementChild?.children ?? []].find(child => child.classList.contains('action-label'));
-				if (description && firstLabel) {
-					firstLabel.after($('span.add-tab-menu-entry-description', undefined, description));
-				}
-				if (highlightDefaultEntry) {
-					highlightDefault(true);
-				}
-			});
-
-			if (highlightDefaultEntry) {
-				store.add(addDisposableListener(targetWindow, EventType.MOUSE_MOVE, e => {
-					if (menuElement && !isAncestor(e.target as Node, menuElement)) {
-						highlightDefault(this._isOverButton(e));
+				const store = (whileMenuVisible.value = new DisposableStore());
+				let menuElement: HTMLElement | null = null;
+				let mouseBlock: HTMLElement | null = null;
+				let items: HTMLElement[] = [];
+				const highlightDefault = (onButton: boolean) => {
+					// The menu blocks the mouse in the rest of the window with an arrow cursor; over the button, which a press
+					// still picks the default entry with, show that it can be clicked
+					if (mouseBlock) {
+						mouseBlock.style.cursor = onButton ? 'pointer' : 'initial';
 					}
-				}, true));
-			}
-		}));
+					const first = items[0];
+					const focused = items.find(item => item.classList.contains('focused'));
+					if (onButton && first && focused !== first) {
+						// The menu focuses the entry that the pointer moves over
+						first.firstElementChild?.dispatchEvent(new MouseEvent(EventType.MOUSE_MOVE, { bubbles: true, movementX: 1 }));
+					} else if (!onButton && focused) {
+						// The menu clears its focus when the pointer leaves it
+						focused.dispatchEvent(new MouseEvent(EventType.MOUSE_OUT, { bubbles: true, relatedTarget: targetWindow.document.body }));
+					}
+				};
+
+				// The dropdown signals its visibility before it renders the menu
+				queueMicrotask(() => {
+					if (store.isDisposed) {
+						return;
+					}
+					// The menu is rendered by the context menu service, which gives no access to its elements
+					// eslint-disable-next-line eslint-js/no-restricted-syntax
+					menuElement = targetWindow.document.querySelector<HTMLElement>(`.context-view.${addTabMenuClassName} .monaco-menu`);
+					// eslint-disable-next-line eslint-js/no-restricted-syntax
+					mouseBlock = targetWindow.document.querySelector<HTMLElement>(`.context-view.${addTabMenuClassName} > .context-view-block`);
+					items = menuElement
+						? // eslint-disable-next-line eslint-js/no-restricted-syntax
+							[...menuElement.querySelectorAll<HTMLElement>('.action-item')].filter(item =>
+								item.firstElementChild?.classList.contains('action-menu-item')
+							)
+						: [];
+					const description = getFirstEntryDescription();
+					const firstLabel = [...(items[0]?.firstElementChild?.children ?? [])].find(child => child.classList.contains('action-label'));
+					if (description && firstLabel) {
+						firstLabel.after($('span.add-tab-menu-entry-description', undefined, description));
+					}
+					if (highlightDefaultEntry) {
+						highlightDefault(true);
+					}
+				});
+
+				if (highlightDefaultEntry) {
+					store.add(
+						addDisposableListener(
+							targetWindow,
+							EventType.MOUSE_MOVE,
+							e => {
+								if (menuElement && !isAncestor(e.target as Node, menuElement)) {
+									highlightDefault(this._isOverButton(e));
+								}
+							},
+							true
+						)
+					);
+				}
+			})
+		);
 	}
 
 	/**
@@ -261,33 +299,46 @@ export class EditorAddTabControl extends Disposable {
 		type EditorAddTabMenuClassification = {
 			owner: 'hediet';
 			comment: 'How the add tab (+) button at the end of the editor tabs is used.';
-			kind: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'opened: the menu was opened. picked: an entry was picked. dismissed: the menu was closed without picking an entry.' };
-			menuId: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The menu of the button, e.g. the one of the workbench or of the Agents window.' };
+			kind: {
+				classification: 'SystemMetaData';
+				purpose: 'FeatureInsight';
+				comment: 'opened: the menu was opened. picked: an entry was picked. dismissed: the menu was closed without picking an entry.';
+			};
+			menuId: {
+				classification: 'SystemMetaData';
+				purpose: 'FeatureInsight';
+				comment: 'The menu of the button, e.g. the one of the workbench or of the Agents window.';
+			};
 			entry: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The command id of the picked entry.' };
 		};
-		const log = (kind: EditorAddTabMenuEvent['kind'], entry?: string) => telemetryService.publicLog2<EditorAddTabMenuEvent, EditorAddTabMenuClassification>('editorAddTabMenu', { kind, menuId: menuId.id, entry });
+		const log = (kind: EditorAddTabMenuEvent['kind'], entry?: string) =>
+			telemetryService.publicLog2<EditorAddTabMenuEvent, EditorAddTabMenuClassification>('editorAddTabMenu', { kind, menuId: menuId.id, entry });
 
 		let picked = false;
 		// The dropdown runs its entries with the action runner of the toolbar
-		this._register(toolbar.actionRunner.onWillRun(e => {
-			if (e.action.id === addTabActionId) {
-				return;
-			}
-			picked = true;
-			log('picked', e.action.id);
-		}));
-		this._register(dropdown.onDidChangeVisibility(visible => {
-			if (visible) {
-				picked = false;
-				log('opened');
-				return;
-			}
-			// The menu hides before the picked entry runs, in the same task
-			queueMicrotask(() => {
-				if (!picked) {
-					log('dismissed');
+		this._register(
+			toolbar.actionRunner.onWillRun(e => {
+				if (e.action.id === addTabActionId) {
+					return;
 				}
-			});
-		}));
+				picked = true;
+				log('picked', e.action.id);
+			})
+		);
+		this._register(
+			dropdown.onDidChangeVisibility(visible => {
+				if (visible) {
+					picked = false;
+					log('opened');
+					return;
+				}
+				// The menu hides before the picked entry runs, in the same task
+				queueMicrotask(() => {
+					if (!picked) {
+						log('dismissed');
+					}
+				});
+			})
+		);
 	}
 }

@@ -12,19 +12,16 @@ const MODAL_GROUP = -4;
 
 enum OpenMarkdownLinks {
 	beside = 'beside',
-	currentGroup = 'currentGroup',
+	currentGroup = 'currentGroup'
 }
 
 /**
  * Resolves Markdown links relative to a source resource and opens the resulting typed target.
  */
 export class MdLinkOpener {
-
 	readonly #client: Pick<MdLanguageClient, 'resolveLinkTarget'>;
 
-	constructor(
-		client: Pick<MdLanguageClient, 'resolveLinkTarget'>,
-	) {
+	constructor(client: Pick<MdLanguageClient, 'resolveLinkTarget'>) {
 		this.#client = client;
 	}
 
@@ -57,7 +54,7 @@ export class MdLinkOpener {
 		fromResource: vscode.Uri,
 		resolved: proto.ResolvedDocumentLinkTarget | undefined,
 		viewColumn?: vscode.ViewColumn,
-		openInModal?: boolean,
+		openInModal?: boolean
 	): Promise<void> {
 		if (!resolved) {
 			return;
@@ -105,14 +102,16 @@ export class MdLinkOpener {
 				if (openInModal) {
 					return vscode.commands.executeCommand('_workbench.open', uri, [
 						MODAL_GROUP,
-						rangeSelection ? {
-							selection: {
-								startLineNumber: rangeSelection.start.line + 1,
-								startColumn: rangeSelection.start.character + 1,
-								endLineNumber: rangeSelection.end.line + 1,
-								endColumn: rangeSelection.end.character + 1,
-							},
-						} : undefined,
+						rangeSelection
+							? {
+									selection: {
+										startLineNumber: rangeSelection.start.line + 1,
+										startColumn: rangeSelection.start.character + 1,
+										endLineNumber: rangeSelection.end.line + 1,
+										endColumn: rangeSelection.end.character + 1
+									}
+								}
+							: undefined
 					]);
 				}
 
@@ -130,7 +129,7 @@ export class MdLinkOpener {
 
 				return vscode.commands.executeCommand('vscode.open', uri, {
 					selection: rangeSelection,
-					viewColumn: viewColumn ?? getViewColumn(fromResource),
+					viewColumn: viewColumn ?? getViewColumn(fromResource)
 				} satisfies vscode.TextDocumentShowOptions);
 			}
 		}
@@ -145,23 +144,15 @@ export function getRangeFromPositionOrRange(positionOrRange: lsp.Position | lsp.
 	if (!positionOrRange) {
 		return undefined;
 	}
-	const range = lsp.Range.is(positionOrRange)
-		? positionOrRange
-		: { start: positionOrRange, end: positionOrRange };
+	const range = lsp.Range.is(positionOrRange) ? positionOrRange : { start: positionOrRange, end: positionOrRange };
 	if (!isValidPosition(range.start) || !isValidPosition(range.end)) {
 		return undefined;
 	}
-	return new vscode.Range(
-		range.start.line,
-		range.start.character,
-		range.end.line,
-		range.end.character,
-	);
+	return new vscode.Range(range.start.line, range.start.character, range.end.line, range.end.character);
 }
 
 function isValidPosition(position: lsp.Position): boolean {
-	return Number.isInteger(position.line) && position.line >= 0
-		&& Number.isInteger(position.character) && position.character >= 0;
+	return Number.isInteger(position.line) && position.line >= 0 && Number.isInteger(position.character) && position.character >= 0;
 }
 
 const MODAL_EDITOR_SCHEMES = new Set(['vscode-remote', 'vscode-vfs', 'untitled', 'git']);
@@ -174,14 +165,16 @@ async function openExternal(uri: vscode.Uri, viewColumn?: vscode.ViewColumn, ope
 		const rangeSelection = uri.fragment ? getSelectionFromLocationFragment(uri.fragment) : undefined;
 		await vscode.commands.executeCommand('_workbench.open', uri, [
 			MODAL_GROUP,
-			rangeSelection ? {
-				selection: {
-					startLineNumber: rangeSelection.start.line + 1,
-					startColumn: rangeSelection.start.character + 1,
-					endLineNumber: rangeSelection.end.line + 1,
-					endColumn: rangeSelection.end.character + 1,
-				},
-			} : undefined,
+			rangeSelection
+				? {
+						selection: {
+							startLineNumber: rangeSelection.start.line + 1,
+							startColumn: rangeSelection.start.character + 1,
+							endLineNumber: rangeSelection.end.line + 1,
+							endColumn: rangeSelection.end.character + 1
+						}
+					}
+				: undefined
 		]);
 	} else {
 		await vscode.commands.executeCommand('vscode.open', uri, openInModal ? undefined : viewColumn);
@@ -192,9 +185,7 @@ async function openExternal(uri: vscode.Uri, viewColumn?: vscode.ViewColumn, ope
  * Parses URI-like absolute links while leaving Windows drive paths unresolved.
  */
 export function getAbsoluteUri(linkText: string): vscode.Uri | undefined {
-	return !/^[a-z]:[\\/]/i.test(linkText) && /^[a-z][a-z0-9+.-]*:/i.test(linkText)
-		? vscode.Uri.parse(linkText, true)
-		: undefined;
+	return !/^[a-z]:[\\/]/i.test(linkText) && /^[a-z][a-z0-9+.-]*:/i.test(linkText) ? vscode.Uri.parse(linkText, true) : undefined;
 }
 
 function getSelectionFromLocationFragment(fragment: string): vscode.Range | undefined {
@@ -233,9 +224,7 @@ function getSelectionFromLocationFragment(fragment: string): vscode.Range | unde
 	}
 
 	const start = new vscode.Position(normalizedStartLine - 1, Math.max(0, normalizedStartColumn - 1));
-	const end = typeof normalizedEndLine === 'number'
-		? new vscode.Position(normalizedEndLine - 1, Math.max(0, normalizedEndColumn - 1))
-		: start;
+	const end = typeof normalizedEndLine === 'number' ? new vscode.Position(normalizedEndLine - 1, Math.max(0, normalizedEndColumn - 1)) : start;
 
 	return new vscode.Range(start, end);
 }

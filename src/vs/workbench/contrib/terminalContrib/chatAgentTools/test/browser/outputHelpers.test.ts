@@ -21,7 +21,7 @@ suite('outputHelpers', () => {
 				}
 				return {
 					isWrapped: !!line.isWrapped,
-					translateToString: (trimRight?: boolean) => trimRight ? line.text.replace(/\s+$/g, '') : line.text
+					translateToString: (trimRight?: boolean) => (trimRight ? line.text.replace(/\s+$/g, '') : line.text)
 				};
 			}
 		};
@@ -38,11 +38,7 @@ suite('outputHelpers', () => {
 
 	test('preserves explicit newline after an 80-column soft wrap', () => {
 		const line80 = 'A'.repeat(80);
-		const instance = createMockInstance([
-			{ text: line80 },
-			{ text: 'X', isWrapped: true },
-			{ text: 'after' }
-		]);
+		const instance = createMockInstance([{ text: line80 }, { text: 'X', isWrapped: true }, { text: 'after' }]);
 
 		const output = getOutput(instance);
 		strictEqual(output, `${line80}X\nafter`);
@@ -50,11 +46,7 @@ suite('outputHelpers', () => {
 
 	test('rewinds marker when it starts on a wrapped continuation line', () => {
 		const line80 = 'A'.repeat(80);
-		const instance = createMockInstance([
-			{ text: line80 },
-			{ text: 'X', isWrapped: true },
-			{ text: 'after' }
-		]);
+		const instance = createMockInstance([{ text: line80 }, { text: 'X', isWrapped: true }, { text: 'after' }]);
 
 		const marker = { line: 1 } as IXtermMarker;
 		const output = getOutput(instance, marker);
@@ -62,9 +54,7 @@ suite('outputHelpers', () => {
 	});
 
 	test('returns raw JSON without formatting (formatting only in file writer)', () => {
-		const instance = createMockInstance([
-			{ text: '{"items":[1,2],"nested":{"value":true}}' }
-		]);
+		const instance = createMockInstance([{ text: '{"items":[1,2],"nested":{"value":true}}' }]);
 
 		const output = getOutput(instance);
 		strictEqual(output, '{"items":[1,2],"nested":{"value":true}}');
@@ -72,9 +62,7 @@ suite('outputHelpers', () => {
 
 	test('does not truncate output (callers handle truncation)', () => {
 		const line = 'a'.repeat(1000);
-		const instance = createMockInstance(
-			Array.from({ length: 100 }, () => ({ text: line }))
-		);
+		const instance = createMockInstance(Array.from({ length: 100 }, () => ({ text: line })));
 
 		const output = getOutput(instance);
 		// getOutput no longer truncates - it returns full output

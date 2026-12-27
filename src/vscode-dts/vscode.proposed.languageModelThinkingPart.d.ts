@@ -4,7 +4,6 @@
  *--------------------------------------------------------------------------------------------*/
 
 declare module 'vscode' {
-
 	export interface LanguageModelChatRequestOptions {
 		/** Whether to include opaque reasoning state needed to replay the response in later requests. */
 		includeEncryptedThinking?: boolean;
@@ -51,7 +50,11 @@ declare module 'vscode' {
 	}
 
 	export interface LanguageModelChat {
-		sendRequest(messages: Array<LanguageModelChatMessage | LanguageModelChatMessage2>, options?: LanguageModelChatRequestOptions, token?: CancellationToken): Thenable<LanguageModelChatResponse>;
+		sendRequest(
+			messages: Array<LanguageModelChatMessage | LanguageModelChatMessage2>,
+			options?: LanguageModelChatRequestOptions,
+			token?: CancellationToken
+		): Thenable<LanguageModelChatResponse>;
 		countTokens(text: string | LanguageModelChatMessage | LanguageModelChatMessage2, token?: CancellationToken): Thenable<number>;
 	}
 
@@ -59,14 +62,16 @@ declare module 'vscode' {
 	 * Represents a message in a chat. Can assume different roles, like user or assistant.
 	 */
 	export class LanguageModelChatMessage2 {
-
 		/**
 		 * Utility to create a new user message.
 		 *
 		 * @param content The content of the message.
 		 * @param name The optional name of a user for the message.
 		 */
-		static User(content: string | Array<LanguageModelTextPart | LanguageModelToolResultPart | LanguageModelDataPart>, name?: string): LanguageModelChatMessage2;
+		static User(
+			content: string | Array<LanguageModelTextPart | LanguageModelToolResultPart | LanguageModelDataPart>,
+			name?: string
+		): LanguageModelChatMessage2;
 
 		/**
 		 * Utility to create a new assistant message.
@@ -74,7 +79,10 @@ declare module 'vscode' {
 		 * @param content The content of the message.
 		 * @param name The optional name of a user for the message.
 		 */
-		static Assistant(content: string | Array<LanguageModelTextPart | LanguageModelToolCallPart | LanguageModelDataPart>, name?: string): LanguageModelChatMessage2;
+		static Assistant(
+			content: string | Array<LanguageModelTextPart | LanguageModelToolCallPart | LanguageModelDataPart>,
+			name?: string
+		): LanguageModelChatMessage2;
 
 		/**
 		 * The role of this message.
@@ -99,16 +107,22 @@ declare module 'vscode' {
 		 * @param content The content of the message.
 		 * @param name The optional name of a user for the message.
 		 */
-		constructor(role: LanguageModelChatMessageRole, content: string | Array<LanguageModelTextPart | LanguageModelToolResultPart | LanguageModelToolCallPart | LanguageModelDataPart | LanguageModelThinkingPart>, name?: string);
+		constructor(
+			role: LanguageModelChatMessageRole,
+			content:
+				| string
+				| Array<LanguageModelTextPart | LanguageModelToolResultPart | LanguageModelToolCallPart | LanguageModelDataPart | LanguageModelThinkingPart>,
+			name?: string
+		);
 	}
 
 	/**
 	 * Temporary alias for LanguageModelToolResultPart to avoid breaking changes in chat.
 	 */
-	export class LanguageModelToolResultPart2 extends LanguageModelToolResultPart { }
+	export class LanguageModelToolResultPart2 extends LanguageModelToolResultPart {}
 
 	/**
 	 * Temporary alias for LanguageModelToolResult to avoid breaking changes in chat.
 	 */
-	export class LanguageModelToolResult2 extends LanguageModelToolResult { }
+	export class LanguageModelToolResult2 extends LanguageModelToolResult {}
 }

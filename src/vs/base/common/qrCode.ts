@@ -10,7 +10,7 @@ export enum QrCodeErrorCorrection {
 	Low = 0,
 	Medium = 1,
 	Quartile = 2,
-	High = 3,
+	High = 3
 }
 
 /**
@@ -53,17 +53,29 @@ export function encodeQrCode(text: string, options?: IQrCodeOptions): IQrCode {
 
 // Indexed by error correction level, then by version (index 0 is unused). From ISO/IEC 18004 table 9.
 const ECC_CODEWORDS_PER_BLOCK: readonly (readonly number[])[] = [
-	[0, 7, 10, 15, 20, 26, 18, 20, 24, 30, 18, 20, 24, 26, 30, 22, 24, 28, 30, 28, 28, 28, 28, 30, 30, 26, 28, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30],
-	[0, 10, 16, 26, 18, 24, 16, 18, 22, 22, 26, 30, 22, 22, 24, 24, 28, 28, 26, 26, 26, 26, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28],
-	[0, 13, 22, 18, 26, 18, 24, 18, 22, 20, 24, 28, 26, 24, 20, 30, 24, 28, 28, 26, 30, 28, 30, 30, 30, 30, 28, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30],
-	[0, 17, 28, 22, 16, 22, 28, 26, 26, 24, 28, 24, 28, 22, 24, 24, 30, 28, 28, 26, 28, 30, 24, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30],
+	[
+		0, 7, 10, 15, 20, 26, 18, 20, 24, 30, 18, 20, 24, 26, 30, 22, 24, 28, 30, 28, 28, 28, 28, 30, 30, 26, 28, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30,
+		30, 30, 30
+	],
+	[
+		0, 10, 16, 26, 18, 24, 16, 18, 22, 22, 26, 30, 22, 22, 24, 24, 28, 28, 26, 26, 26, 26, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28,
+		28, 28, 28
+	],
+	[
+		0, 13, 22, 18, 26, 18, 24, 18, 22, 20, 24, 28, 26, 24, 20, 30, 24, 28, 28, 26, 30, 28, 30, 30, 30, 30, 28, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30,
+		30, 30, 30
+	],
+	[
+		0, 17, 28, 22, 16, 22, 28, 26, 26, 24, 28, 24, 28, 22, 24, 24, 30, 28, 28, 26, 28, 30, 24, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30,
+		30, 30, 30
+	]
 ];
 
 const ERROR_CORRECTION_BLOCKS: readonly (readonly number[])[] = [
 	[0, 1, 1, 1, 1, 1, 2, 2, 2, 2, 4, 4, 4, 4, 4, 6, 6, 6, 6, 7, 8, 8, 9, 9, 10, 12, 12, 12, 13, 14, 15, 16, 17, 18, 19, 19, 20, 21, 22, 24, 25],
 	[0, 1, 1, 1, 2, 2, 4, 4, 4, 5, 5, 5, 8, 9, 9, 10, 10, 11, 13, 14, 16, 17, 17, 18, 20, 21, 23, 25, 26, 28, 29, 31, 33, 35, 37, 38, 40, 43, 45, 47, 49],
 	[0, 1, 1, 2, 2, 4, 4, 6, 6, 8, 8, 8, 10, 12, 16, 12, 17, 16, 18, 21, 20, 23, 23, 25, 27, 29, 34, 34, 35, 38, 40, 43, 45, 48, 51, 53, 56, 59, 62, 65, 68],
-	[0, 1, 1, 2, 4, 4, 4, 5, 6, 8, 8, 11, 11, 16, 16, 18, 16, 19, 21, 25, 25, 25, 34, 30, 32, 35, 37, 40, 42, 45, 48, 51, 54, 57, 60, 63, 66, 70, 74, 77, 81],
+	[0, 1, 1, 2, 4, 4, 4, 5, 6, 8, 8, 11, 11, 16, 16, 18, 16, 19, 21, 25, 25, 25, 34, 30, 32, 35, 37, 40, 42, 45, 48, 51, 54, 57, 60, 63, 66, 70, 74, 77, 81]
 ];
 
 /** The two format information bits of each error correction level. */
@@ -75,9 +87,9 @@ const MASK_PATTERNS: readonly ((x: number, y: number) => boolean)[] = [
 	(x, _y) => x % 3 === 0,
 	(x, y) => (x + y) % 3 === 0,
 	(x, y) => (Math.floor(x / 3) + Math.floor(y / 2)) % 2 === 0,
-	(x, y) => (x * y) % 2 + (x * y) % 3 === 0,
-	(x, y) => ((x * y) % 2 + (x * y) % 3) % 2 === 0,
-	(x, y) => ((x + y) % 2 + (x * y) % 3) % 2 === 0,
+	(x, y) => ((x * y) % 2) + ((x * y) % 3) === 0,
+	(x, y) => (((x * y) % 2) + ((x * y) % 3)) % 2 === 0,
+	(x, y) => (((x + y) % 2) + ((x * y) % 3)) % 2 === 0
 ];
 
 function sizeOf(version: number): number {
@@ -145,7 +157,7 @@ function dataCodewords(bytes: Uint8Array, version: number, errorCorrection: QrCo
 		append(byte, 8);
 	}
 	append(0, Math.min(4, capacity * 8 - bits.length));
-	append(0, (8 - bits.length % 8) % 8);
+	append(0, (8 - (bits.length % 8)) % 8);
 
 	const result = new Uint8Array(capacity);
 	let length = 0;
@@ -154,7 +166,7 @@ function dataCodewords(bytes: Uint8Array, version: number, errorCorrection: QrCo
 			result[length] = (result[length] << 1) | bits[length * 8 + i];
 		}
 	}
-	for (let pad = 0xEC; length < capacity; length++, pad ^= 0xEC ^ 0x11) {
+	for (let pad = 0xec; length < capacity; length++, pad ^= 0xec ^ 0x11) {
 		result[length] = pad;
 	}
 	return result;
@@ -168,7 +180,7 @@ for (let i = 0, value = 1; i < 255; i++) {
 	GF_LOG[value] = i;
 	value <<= 1;
 	if (value & 0x100) {
-		value ^= 0x11D;
+		value ^= 0x11d;
 	}
 }
 for (let i = 255; i < GF_EXP.length; i++) {
@@ -245,7 +257,6 @@ function addErrorCorrection(data: Uint8Array, version: number, errorCorrection: 
 }
 
 class QrCodeSymbol implements IQrCode {
-
 	readonly size: number;
 	readonly mask: number;
 	private readonly _modules: Uint8Array;
@@ -255,7 +266,7 @@ class QrCodeSymbol implements IQrCode {
 		readonly version: number,
 		readonly errorCorrection: QrCodeErrorCorrection,
 		codewords: Uint8Array,
-		mask: number | undefined,
+		mask: number | undefined
 	) {
 		this.size = sizeOf(version);
 		this._modules = new Uint8Array(this.size * this.size);
@@ -298,7 +309,11 @@ class QrCodeSymbol implements IQrCode {
 		}
 
 		// Finder patterns with their light separators.
-		for (const [centerX, centerY] of [[3, 3], [size - 4, 3], [3, size - 4]]) {
+		for (const [centerX, centerY] of [
+			[3, 3],
+			[size - 4, 3],
+			[3, size - 4]
+		]) {
 			for (let dy = -4; dy <= 4; dy++) {
 				for (let dx = -4; dx <= 4; dx++) {
 					const x = centerX + dx;
@@ -338,7 +353,7 @@ class QrCodeSymbol implements IQrCode {
 		for (let i = 0; i < 10; i++) {
 			remainder = (remainder << 1) ^ ((remainder >>> 9) * 0x537);
 		}
-		const bits = ((data << 10) | (remainder & 0x3FF)) ^ 0x5412;
+		const bits = ((data << 10) | (remainder & 0x3ff)) ^ 0x5412;
 		const bit = (i: number) => ((bits >>> i) & 1) === 1;
 		const size = this.size;
 
@@ -369,12 +384,12 @@ class QrCodeSymbol implements IQrCode {
 		}
 		let remainder = this.version;
 		for (let i = 0; i < 12; i++) {
-			remainder = (remainder << 1) ^ ((remainder >>> 11) * 0x1F25);
+			remainder = (remainder << 1) ^ ((remainder >>> 11) * 0x1f25);
 		}
-		const bits = (this.version << 12) | (remainder & 0xFFF);
+		const bits = (this.version << 12) | (remainder & 0xfff);
 		for (let i = 0; i < 18; i++) {
 			const dark = ((bits >>> i) & 1) === 1;
-			const a = this.size - 11 + i % 3;
+			const a = this.size - 11 + (i % 3);
 			const b = Math.floor(i / 3);
 			this._setFunction(a, b, dark);
 			this._setFunction(b, a, dark);
@@ -424,7 +439,7 @@ class QrCodeSymbol implements IQrCode {
 
 		for (const horizontal of [true, false]) {
 			for (let line = 0; line < size; line++) {
-				const at = (i: number) => horizontal ? dark(i, line) : dark(line, i);
+				const at = (i: number) => (horizontal ? dark(i, line) : dark(line, i));
 
 				// Runs of five or more modules of the same color.
 				let runLength = 1;
@@ -441,12 +456,24 @@ class QrCodeSymbol implements IQrCode {
 
 				// Patterns that look like a finder pattern: dark, light, three dark, light, dark, with four light modules on one side.
 				// Modules beyond the edge count as light, like the quiet zone.
-				const padded = (i: number) => i < 0 || i >= size ? 0 : at(i);
+				const padded = (i: number) => (i < 0 || i >= size ? 0 : at(i));
 				for (let start = -4; start + 7 <= size + 4; start++) {
-					if (padded(start) === 1 && padded(start + 1) === 0 && padded(start + 2) === 1 && padded(start + 3) === 1
-						&& padded(start + 4) === 1 && padded(start + 5) === 0 && padded(start + 6) === 1) {
+					if (
+						padded(start) === 1 &&
+						padded(start + 1) === 0 &&
+						padded(start + 2) === 1 &&
+						padded(start + 3) === 1 &&
+						padded(start + 4) === 1 &&
+						padded(start + 5) === 0 &&
+						padded(start + 6) === 1
+					) {
 						for (const side of [-4, 7]) {
-							if (padded(start + side) === 0 && padded(start + side + 1) === 0 && padded(start + side + 2) === 0 && padded(start + side + 3) === 0) {
+							if (
+								padded(start + side) === 0 &&
+								padded(start + side + 1) === 0 &&
+								padded(start + side + 2) === 0 &&
+								padded(start + side + 3) === 0
+							) {
 								penalty += 40;
 							}
 						}

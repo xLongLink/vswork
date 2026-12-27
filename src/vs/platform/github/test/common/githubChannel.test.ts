@@ -25,7 +25,16 @@ import { PullRequestListItem } from '../../common/core/pullRequests.js';
 import { ReviewThread, ReviewThreadSummary, ThreadComment } from '../../common/core/reviews.js';
 import { PullRequestSearchItem } from '../../common/core/search.js';
 import { ApiRequestProviders, GitHubService, IGitHubRequestProviderScope } from '../../common/githubService.js';
-import { GitHubAuthorizationContext, GitHubClientOptions, GitHubCredentialChange, GitHubRequestError, GitHubRequestRateLimitError, GitHubRequestTimeoutError, IGitHubCredentialProvider, MissingCommitError } from '../../common/githubTypes.js';
+import {
+	GitHubAuthorizationContext,
+	GitHubClientOptions,
+	GitHubCredentialChange,
+	GitHubRequestError,
+	GitHubRequestRateLimitError,
+	GitHubRequestTimeoutError,
+	IGitHubCredentialProvider,
+	MissingCommitError
+} from '../../common/githubTypes.js';
 import { ApiRequestError, MutationUncertainError } from '../../common/missionControl/missionControlClient.js';
 import { ApiRequestMessage, ApiResponseMessage, IGitHubCredentialBroker, parseAuthorization } from '../../common/remote/ipc.js';
 import { GitHubChannelClient, RemoteApiRequestProvider } from '../../common/remote/ipcClient.js';
@@ -72,20 +81,31 @@ class RecordingGitHubService extends GitHubService {
 				});
 				return { object: reference.object, dispose: () => release.dispose() };
 			},
-			dispose: () => dispose.dispose(),
+			dispose: () => dispose.dispose()
 		};
 	}
 }
 
-function createTestServer(store: Pick<DisposableStore, 'add'>, fetch: RequestFetch = async () => Response.json({ value: 1 }), logService: ILogService = store.add(new NullLogService()), telemetryService: ITelemetryService = NullTelemetryService) {
-	const service = store.add(new RecordingGitHubService({
-		fetch,
-		telemetrySource: 'sharedProcess',
-		credentialProvider: {
-			onDidChange: Event.None,
-			getToken: () => assert.fail('IPC must not use the engine host credential provider'),
-		},
-	}, logService, telemetryService));
+function createTestServer(
+	store: Pick<DisposableStore, 'add'>,
+	fetch: RequestFetch = async () => Response.json({ value: 1 }),
+	logService: ILogService = store.add(new NullLogService()),
+	telemetryService: ITelemetryService = NullTelemetryService
+) {
+	const service = store.add(
+		new RecordingGitHubService(
+			{
+				fetch,
+				telemetrySource: 'sharedProcess',
+				credentialProvider: {
+					onDidChange: Event.None,
+					getToken: () => assert.fail('IPC must not use the engine host credential provider')
+				}
+			},
+			logService,
+			telemetryService
+		)
+	);
 	const onDidConnect = store.add(new Emitter<ClientConnectionEvent>());
 	const server = store.add(new IPCServer<string>(onDidConnect.event));
 	const registration = store.add(registerGitHubChannel(server, service));
@@ -100,7 +120,9 @@ suite('GitHub anonymous IPC clients', () => {
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 	const cancellationToken = () => CancellationToken.None;
 	const read: ApiRequest & { readonly responseBody?: 'json' | 'text' } = {
-		method: 'GET', path: '/repos/o/r', expectedStatus: 200,
+		method: 'GET',
+		path: '/repos/o/r',
+		expectedStatus: 200
 	};
 	const parseValue = parse.object({ value: parse.integer });
 	const commitSha = 'a'.repeat(40);
@@ -119,25 +141,53 @@ suite('GitHub anonymous IPC clients', () => {
 	}
 
 	test('exposes a directly disposable, reduced facade and executes content, gist, and issue search', async () => {
-		const requests: { url: string; authorization: string | null; credentials: RequestCredentials | undefined; referrerPolicy: ReferrerPolicy | undefined }[] = [];
+		const requests: {
+			url: string;
+			authorization: string | null;
+			credentials: RequestCredentials | undefined;
+			referrerPolicy: ReferrerPolicy | undefined;
+		}[] = [];
 		const sha = 'a'.repeat(40);
 		const file = { content: '{}', encoding: 'utf-8', truncated: false };
 		const gist = {
-			id: 'gist-id', node_id: 'G_1', url: 'https://api.github.com/gists/gist-id', html_url: 'https://gist.github.com/gist-id',
-			git_pull_url: 'https://gist.github.com/gist-id.git', git_push_url: 'https://gist.github.com/gist-id.git',
-			forks_url: 'https://api.github.com/gists/gist-id/forks', commits_url: 'https://api.github.com/gists/gist-id/commits',
-			comments_url: 'https://api.github.com/gists/gist-id/comments', public: true, description: null,
-			files: { profile: { ...file, filename: 'profile', type: 'application/json', language: 'JSON', size: 2, raw_url: 'https://gist.githubusercontent.com/raw/gist-id/profile' } },
-			truncated: false, created_at: '2026-01-01T00:00:00Z', updated_at: '2026-01-01T00:00:00Z', comments: 0,
+			id: 'gist-id',
+			node_id: 'G_1',
+			url: 'https://api.github.com/gists/gist-id',
+			html_url: 'https://gist.github.com/gist-id',
+			git_pull_url: 'https://gist.github.com/gist-id.git',
+			git_push_url: 'https://gist.github.com/gist-id.git',
+			forks_url: 'https://api.github.com/gists/gist-id/forks',
+			commits_url: 'https://api.github.com/gists/gist-id/commits',
+			comments_url: 'https://api.github.com/gists/gist-id/comments',
+			public: true,
+			description: null,
+			files: {
+				profile: {
+					...file,
+					filename: 'profile',
+					type: 'application/json',
+					language: 'JSON',
+					size: 2,
+					raw_url: 'https://gist.githubusercontent.com/raw/gist-id/profile'
+				}
+			},
+			truncated: false,
+			created_at: '2026-01-01T00:00:00Z',
+			updated_at: '2026-01-01T00:00:00Z',
+			comments: 0
 		};
 		const { connect } = setup(async (input, init) => {
 			const url = String(input);
 			requests.push({
-				url, authorization: new Headers(init?.headers).get('Authorization'),
-				credentials: init?.credentials, referrerPolicy: init?.referrerPolicy,
+				url,
+				authorization: new Headers(init?.headers).get('Authorization'),
+				credentials: init?.credentials,
+				referrerPolicy: init?.referrerPolicy
 			});
-			return url.includes('/commits/') ? new Response(sha)
-				: url.includes('/gists/') ? Response.json(gist)
+			return url.includes('/commits/')
+				? new Response(sha)
+				: url.includes('/gists/')
+					? Response.json(gist)
 					: Response.json({ total_count: 0, incomplete_results: false, items: [] });
 		});
 		const { remote } = connect();
@@ -147,18 +197,35 @@ suite('GitHub anonymous IPC clients', () => {
 		const content = await client.content.resolveRef({ owner: 'o', repo: 'r' }, 'main', cancellationToken());
 		const result = await client.gist.get('gist-id', cancellationToken());
 		const search = await client.search.issues('repo:o/r', cancellationToken());
-		assert.deepStrictEqual({
-			wrapped: Object.hasOwn(client, 'object'), gistMethods: Object.keys(client.gist), searchMethods: Object.keys(client.search),
-			content, gist: result, search, requests,
-		}, {
-			wrapped: false, gistMethods: ['get'], searchMethods: ['issues'],
-			content: sha, gist: { id: gist.id, html_url: gist.html_url, files: { profile: file } }, search: { total_count: 0, incomplete_results: false, items: [] },
-			requests: [
-				{ url: 'https://api.github.com/repos/o/r/commits/main', authorization: null, credentials: 'omit', referrerPolicy: 'no-referrer' },
-				{ url: 'https://api.github.com/gists/gist-id', authorization: null, credentials: 'omit', referrerPolicy: 'no-referrer' },
-				{ url: 'https://api.github.com/search/issues?q=is%3Aissue+repo%3Ao%2Fr', authorization: null, credentials: 'omit', referrerPolicy: 'no-referrer' },
-			],
-		});
+		assert.deepStrictEqual(
+			{
+				wrapped: Object.hasOwn(client, 'object'),
+				gistMethods: Object.keys(client.gist),
+				searchMethods: Object.keys(client.search),
+				content,
+				gist: result,
+				search,
+				requests
+			},
+			{
+				wrapped: false,
+				gistMethods: ['get'],
+				searchMethods: ['issues'],
+				content: sha,
+				gist: { id: gist.id, html_url: gist.html_url, files: { profile: file } },
+				search: { total_count: 0, incomplete_results: false, items: [] },
+				requests: [
+					{ url: 'https://api.github.com/repos/o/r/commits/main', authorization: null, credentials: 'omit', referrerPolicy: 'no-referrer' },
+					{ url: 'https://api.github.com/gists/gist-id', authorization: null, credentials: 'omit', referrerPolicy: 'no-referrer' },
+					{
+						url: 'https://api.github.com/search/issues?q=is%3Aissue+repo%3Ao%2Fr',
+						authorization: null,
+						credentials: 'omit',
+						referrerPolicy: 'no-referrer'
+					}
+				]
+			}
+		);
 	});
 
 	test('keeps response text unchanged across real IPC and parses it only at the client', async () => {
@@ -168,9 +235,13 @@ suite('GitHub anonymous IPC clients', () => {
 		const provider = await acquireProvider(connection);
 		const wire = await connection.channel.call<ApiResponseMessage>('request', message('client'));
 		const parsed = await provider.request(read, cancellationToken(), parseValue);
-		assert.deepStrictEqual({ wire, parsed }, {
-			wire: [{ type: 'success', status: 200 }, body], parsed: { data: { value: 7 }, status: 200 },
-		});
+		assert.deepStrictEqual(
+			{ wire, parsed },
+			{
+				wire: [{ type: 'success', status: 200 }, body],
+				parsed: { data: { value: 7 }, status: 200 }
+			}
+		);
 	});
 
 	test('hides conditional headers and restores the original accepted status', async () => {
@@ -178,27 +249,44 @@ suite('GitHub anonymous IPC clients', () => {
 		const { connect } = setup(async (_input, init) => {
 			const etag = new Headers(init?.headers).get('If-None-Match');
 			validators.push(etag);
-			return etag ? new Response(null, { status: 304 })
-				: Response.json({ value: 1 }, { status: 202, headers: { etag: '"one"' } });
+			return etag ? new Response(null, { status: 304 }) : Response.json({ value: 1 }, { status: 202, headers: { etag: '"one"' } });
 		});
 		const provider = await acquireProvider(connect().connection);
 		const request = { ...read, expectedStatus: [200, 202] };
-		assert.deepStrictEqual({
-			first: await provider.request(request, cancellationToken(), parseValue),
-			second: await provider.request(request, cancellationToken(), parseValue), validators,
-		}, {
-			first: { data: { value: 1 }, status: 202 }, second: { data: { value: 1 }, status: 202 },
-			validators: [null, '"one"'],
-		});
+		assert.deepStrictEqual(
+			{
+				first: await provider.request(request, cancellationToken(), parseValue),
+				second: await provider.request(request, cancellationToken(), parseValue),
+				validators
+			},
+			{
+				first: { data: { value: 1 }, status: 202 },
+				second: { data: { value: 1 }, status: 202 },
+				validators: [null, '"one"']
+			}
+		);
 	});
 
-	for (const [method, status] of [['HEAD', 200], ['GET', 204], ['GET', 205]] as const) {
+	for (const [method, status] of [
+		['HEAD', 200],
+		['GET', 204],
+		['GET', 205]
+	] as const) {
 		test(`transfers an empty ${method} response with status ${status}`, async () => {
 			const { connect } = setup(async () => new Response(null, { status }));
 			const provider = await acquireProvider(connect().connection);
-			assert.deepStrictEqual(await provider.request({
-				method, path: read.path, responseBody: 'none', expectedStatus: status,
-			}, cancellationToken()), { data: undefined, status });
+			assert.deepStrictEqual(
+				await provider.request(
+					{
+						method,
+						path: read.path,
+						responseBody: 'none',
+						expectedStatus: status
+					},
+					cancellationToken()
+				),
+				{ data: undefined, status }
+			);
 		});
 	}
 
@@ -206,7 +294,8 @@ suite('GitHub anonymous IPC clients', () => {
 		const { connect } = setup(async () => new Response(''));
 		const provider = await acquireProvider(connect().connection);
 		assert.deepStrictEqual(await provider.request({ ...read, responseBody: 'text' }, cancellationToken(), parse.string), {
-			data: '', status: 200,
+			data: '',
+			status: 200
 		});
 	});
 
@@ -224,7 +313,8 @@ suite('GitHub anonymous IPC clients', () => {
 		const provider = await acquireProvider(connect().connection);
 		for (const expectedStatus of [202, [201, 202]]) {
 			await assert.rejects(provider.request({ ...read, expectedStatus }, cancellationToken(), parseValue), {
-				kind: 'malformedResponse', statusCode: 200,
+				kind: 'malformedResponse',
+				statusCode: 200
 			});
 		}
 	});
@@ -239,10 +329,14 @@ suite('GitHub anonymous IPC clients', () => {
 		const client = store.add(await connect().remote.acquireAnonymousClient(cancellationToken()));
 		const sha = await client.content.resolveRef({ owner: 'o', repo: 'r' }, 'main', cancellationToken());
 		const content = await client.content.getRawFile({ owner: 'o', repo: 'r' }, sha, 'file.txt', cancellationToken());
-		assert.deepStrictEqual({ sha, content, requests }, {
-			sha: expectedSha, content: 'content',
-			requests: ['https://api.github.com/repos/o/r/commits/main', `https://raw.githubusercontent.com/o/r/${expectedSha}/file.txt`],
-		});
+		assert.deepStrictEqual(
+			{ sha, content, requests },
+			{
+				sha: expectedSha,
+				content: 'content',
+				requests: ['https://api.github.com/repos/o/r/commits/main', `https://raw.githubusercontent.com/o/r/${expectedSha}/file.txt`]
+			}
+		);
 	});
 
 	test('resolves a commit and downloads exact raw text without API headers or credentials', async () => {
@@ -255,16 +349,26 @@ suite('GitHub anonymous IPC clients', () => {
 		const client = store.add(await connect().remote.acquireAnonymousClient(cancellationToken()));
 		const sha = await client.content.resolveRef({ owner: 'o', repo: 'r' }, 'main', cancellationToken());
 		const result = await client.content.getRawFile({ owner: 'o', repo: 'r' }, sha, 'folder/file %.json', cancellationToken());
-		assert.deepStrictEqual({
-			sha, result, urls: requests.map(request => request.url),
-			credentials: requests.map(request => request.credentials),
-			rawHeaders: ['authorization', 'x-github-api-version', 'x-client-application', 'x-client-source', 'x-client-feature', 'x-is-retry'].map(name => requests[1].headers.get(name)),
-			rawReferrer: requests[1].referrerPolicy,
-		}, {
-			sha: commitSha, result: content,
-			urls: ['https://api.github.com/repos/o/r/commits/main', `https://raw.githubusercontent.com/o/r/${commitSha}/folder/file%20%25.json`],
-			credentials: ['omit', 'omit'], rawHeaders: [null, null, null, null, null, null], rawReferrer: 'no-referrer',
-		});
+		assert.deepStrictEqual(
+			{
+				sha,
+				result,
+				urls: requests.map(request => request.url),
+				credentials: requests.map(request => request.credentials),
+				rawHeaders: ['authorization', 'x-github-api-version', 'x-client-application', 'x-client-source', 'x-client-feature', 'x-is-retry'].map(name =>
+					requests[1].headers.get(name)
+				),
+				rawReferrer: requests[1].referrerPolicy
+			},
+			{
+				sha: commitSha,
+				result: content,
+				urls: ['https://api.github.com/repos/o/r/commits/main', `https://raw.githubusercontent.com/o/r/${commitSha}/folder/file%20%25.json`],
+				credentials: ['omit', 'omit'],
+				rawHeaders: [null, null, null, null, null, null],
+				rawReferrer: 'no-referrer'
+			}
+		);
 	});
 
 	for (const size of [0, 1024 * 1024]) {
@@ -278,10 +382,17 @@ suite('GitHub anonymous IPC clients', () => {
 
 	test('cancels oversized raw response streams and preserves the size error over IPC', async () => {
 		const cancelled = new DeferredPromise<void>();
-		const { connect } = setup(async () => new Response(new ReadableStream<Uint8Array>({
-			start: controller => controller.enqueue(new Uint8Array(1024 * 1024 + 1)),
-			cancel: () => { void cancelled.complete(); },
-		})));
+		const { connect } = setup(
+			async () =>
+				new Response(
+					new ReadableStream<Uint8Array>({
+						start: controller => controller.enqueue(new Uint8Array(1024 * 1024 + 1)),
+						cancel: () => {
+							void cancelled.complete();
+						}
+					})
+				)
+		);
 		const client = store.add(await connect().remote.acquireAnonymousClient(cancellationToken()));
 		await assert.rejects(client.content.getRawFile({ owner: 'o', repo: 'r' }, commitSha, 'file', cancellationToken()), { kind: 'responseTooLarge' });
 		await cancelled.p;
@@ -292,18 +403,25 @@ suite('GitHub anonymous IPC clients', () => {
 			const { connect } = setup(async () => new Response('raw body', { status }));
 			const client = store.add(await connect().remote.acquireAnonymousClient(cancellationToken()));
 			await assert.rejects(client.content.getRawFile({ owner: 'o', repo: 'r' }, commitSha, 'file', cancellationToken()), {
-				kind: status === 202 ? 'malformedResponse' : 'notFound', statusCode: status,
+				kind: status === 202 ? 'malformedResponse' : 'notFound',
+				statusCode: status
 			});
 		});
 	}
 
 	test('enforces raw-file capabilities and pinned-path validation on forged wire requests', async () => {
 		let calls = 0;
-		const { connect } = setup(async () => { calls++; return new Response('content'); });
+		const { connect } = setup(async () => {
+			calls++;
+			return new Response('content');
+		});
 		const { connection } = connect();
 		await acquireProvider(connection);
 		const raw: ApiRequest = {
-			method: 'GET', path: `/o/r/${commitSha}/file`, responseBody: 'text', expectedStatus: [200],
+			method: 'GET',
+			path: `/o/r/${commitSha}/file`,
+			responseBody: 'text',
+			expectedStatus: [200]
 		};
 		const cases: { request: ApiRequest; bodyText?: string; kind: GitHubRequestError['kind'] }[] = [
 			{ request: { ...raw, method: 'HEAD' }, kind: 'validation' },
@@ -314,17 +432,29 @@ suite('GitHub anonymous IPC clients', () => {
 			{ request: { ...raw, authentication: 'required' }, kind: 'authentication' },
 			{ request: raw, bodyText: '{}', kind: 'validation' },
 			...[
-				'/o/r/main/file', `/o/r/${commitSha}/file?ref=main`, `/o/r/${commitSha}/%zz`,
-				`/o/r/${commitSha}/%2e%2e/file`, `/o/r/${commitSha}/a%2fb`, `/o/r/${commitSha}/a%5cb`,
-				`/o/r/${commitSha}/%00`, `/o/r/${commitSha}//file`, `/o/r/${commitSha}/%0a`,
-			].map(path => ({ request: { ...raw, path }, kind: 'validation' as const })),
+				'/o/r/main/file',
+				`/o/r/${commitSha}/file?ref=main`,
+				`/o/r/${commitSha}/%zz`,
+				`/o/r/${commitSha}/%2e%2e/file`,
+				`/o/r/${commitSha}/a%2fb`,
+				`/o/r/${commitSha}/a%5cb`,
+				`/o/r/${commitSha}/%00`,
+				`/o/r/${commitSha}//file`,
+				`/o/r/${commitSha}/%0a`
+			].map(path => ({ request: { ...raw, path }, kind: 'validation' as const }))
 		];
-		const responses = await Promise.all(cases.map(entry => connection.channel.call<ApiResponseMessage>('request', [
-			{ clientId: 'client', target: 'rawContent', request: entry.request }, entry.bodyText,
-		])));
-		assert.deepStrictEqual({
-			calls, errors: responses.map(([metadata]) => metadata.type === 'error' && metadata.error.type === 'request' ? metadata.error.kind : metadata),
-		}, { calls: 0, errors: cases.map(entry => entry.kind) });
+		const responses = await Promise.all(
+			cases.map(entry =>
+				connection.channel.call<ApiResponseMessage>('request', [{ clientId: 'client', target: 'rawContent', request: entry.request }, entry.bodyText])
+			)
+		);
+		assert.deepStrictEqual(
+			{
+				calls,
+				errors: responses.map(([metadata]) => (metadata.type === 'error' && metadata.error.type === 'request' ? metadata.error.kind : metadata))
+			},
+			{ calls: 0, errors: cases.map(entry => entry.kind) }
+		);
 	});
 
 	test('extra raw wire options cannot override the URL, response limit, or timeout', async () => {
@@ -341,26 +471,27 @@ suite('GitHub anonymous IPC clients', () => {
 			caller: 'test.raw',
 			url: `https://raw.githubusercontent.com/o/r/${commitSha}/other`,
 			maximumBytes: 2 * 1024 * 1024,
-			timeout: 0,
+			timeout: 0
 		};
 		const request: ApiRequest = { method: 'GET', path, expectedStatus: 200, responseBody: 'text', options };
-		const read = () => connection.channel.call<ApiResponseMessage>('request', [
-			{ clientId: 'client', target: 'rawContent', request }, undefined,
-		]);
+		const read = () => connection.channel.call<ApiResponseMessage>('request', [{ clientId: 'client', target: 'rawContent', request }, undefined]);
 		const contents = await read();
 		oversized = true;
 		const [failure] = await read();
-		assert.deepStrictEqual({
-			status: contents[0].type,
-			contents: contents[1],
-			error: failure.type === 'error' && failure.error.type === 'request' ? failure.error.kind : undefined,
-			requests,
-		}, {
-			status: 'success',
-			contents: 'contents',
-			error: 'responseTooLarge',
-			requests: [`https://raw.githubusercontent.com${path}`, `https://raw.githubusercontent.com${path}`],
-		});
+		assert.deepStrictEqual(
+			{
+				status: contents[0].type,
+				contents: contents[1],
+				error: failure.type === 'error' && failure.error.type === 'request' ? failure.error.kind : undefined,
+				requests
+			},
+			{
+				status: 'success',
+				contents: 'contents',
+				error: 'responseTooLarge',
+				requests: [`https://raw.githubusercontent.com${path}`, `https://raw.githubusercontent.com${path}`]
+			}
+		);
 	});
 
 	for (const location of [`https://elsewhere.example/o/r/${commitSha}/file`, `/o/r/${'b'.repeat(40)}/file`]) {
@@ -371,29 +502,45 @@ suite('GitHub anonymous IPC clients', () => {
 				return new Response(null, { status: 302, headers: { location } });
 			});
 			const client = store.add(await connect().remote.acquireAnonymousClient(cancellationToken()));
-			await assert.rejects(client.content.getRawFile({ owner: 'o', repo: 'r' }, commitSha, 'file', cancellationToken()), { kind: 'authorization', statusCode: 302 });
+			await assert.rejects(client.content.getRawFile({ owner: 'o', repo: 'r' }, commitSha, 'file', cancellationToken()), {
+				kind: 'authorization',
+				statusCode: 302
+			});
 			assert.strictEqual(calls, 1);
 		});
 	}
 
 	const errors = [
-		new GitHubRequestError('Denied', 'authorization', 403, '{"message":"denied"}',
+		new GitHubRequestError(
+			'Denied',
+			'authorization',
+			403,
+			'{"message":"denied"}',
 			[{ message: 'Forbidden', type: 'FORBIDDEN', path: ['repository', 0], extensions: { code: 'FORBIDDEN' } }],
-			'Forbidden', { serverDate: 'Thu, 01 Jan 2026 00:00:00 GMT', requestId: 'request-id', retryAfterSeconds: 0.5 }),
+			'Forbidden',
+			{ serverDate: 'Thu, 01 Jan 2026 00:00:00 GMT', requestId: 'request-id', retryAfterSeconds: 0.5 }
+		),
 		new GitHubRequestError('Too large', 'responseTooLarge', 200),
 		new GitHubRequestTimeoutError(false),
 		new GitHubRequestTimeoutError(true),
-		new GitHubRequestRateLimitError(123.5),
+		new GitHubRequestRateLimitError(123.5)
 	];
 	for (const [index, expected] of errors.entries()) {
 		test(`preserves typed error details across IPC (${index}: ${expected.kind})`, async () => {
-			const { connect } = setup(async () => { throw expected; });
+			const { connect } = setup(async () => {
+				throw expected;
+			});
 			const provider = await acquireProvider(connect().connection);
 			await assert.rejects(provider.request(read, cancellationToken(), parseValue), (error: unknown) => {
 				assert.ok(error instanceof GitHubRequestError);
-				assert.deepStrictEqual({ ...error, message: error.message, constructor: error.constructor }, {
-					...expected, message: expected.message, constructor: expected.constructor,
-				});
+				assert.deepStrictEqual(
+					{ ...error, message: error.message, constructor: error.constructor },
+					{
+						...expected,
+						message: expected.message,
+						constructor: expected.constructor
+					}
+				);
 				return true;
 			});
 		});
@@ -402,7 +549,10 @@ suite('GitHub anonymous IPC clients', () => {
 	test('retains the bounded read retry policy for network failures', async () => {
 		await runWithFakedTimers({}, async () => {
 			let calls = 0;
-			const { connect } = setup(async () => { calls++; throw new TypeError('network unavailable'); });
+			const { connect } = setup(async () => {
+				calls++;
+				throw new TypeError('network unavailable');
+			});
 			const provider = await acquireProvider(connect().connection);
 			await assert.rejects(provider.request(read, cancellationToken(), parseValue), { kind: 'network' });
 			assert.strictEqual(calls, 2);
@@ -411,18 +561,27 @@ suite('GitHub anonymous IPC clients', () => {
 
 	test('rejects expired caller deadlines without dispatch', async () => {
 		let calls = 0;
-		const { connect } = setup(async () => { calls++; return Response.json({ value: 1 }); });
+		const { connect } = setup(async () => {
+			calls++;
+			return Response.json({ value: 1 });
+		});
 		const client = store.add(await connect().remote.acquireAnonymousClient(cancellationToken()));
-		await assert.rejects(client.search.issues('repo:o/r', cancellationToken(), {
-			deadline: Date.now() - 1,
-			query: { per_page: 10 },
-		}), { kind: 'timeout', requestDispatched: false });
+		await assert.rejects(
+			client.search.issues('repo:o/r', cancellationToken(), {
+				deadline: Date.now() - 1,
+				query: { per_page: 10 }
+			}),
+			{ kind: 'timeout', requestDispatched: false }
+		);
 		assert.strictEqual(calls, 0);
 	});
 
 	test('enforces anonymous capabilities on the server rather than trusting the facade', async () => {
 		let calls = 0;
-		const { connect } = setup(async () => { calls++; return Response.json({ value: 1 }); });
+		const { connect } = setup(async () => {
+			calls++;
+			return Response.json({ value: 1 });
+		});
 		const { connection } = connect();
 		await acquireProvider(connection);
 		const cases: { request: ApiRequestMessage; kind: GitHubRequestError['kind'] }[] = [
@@ -430,8 +589,11 @@ suite('GitHub anonymous IPC clients', () => {
 			{ request: [{ clientId: 'client', target: 'rest', request: { ...read, authentication: 'required' } }, undefined], kind: 'authentication' },
 			{ request: [{ clientId: 'client', target: 'rest', request: read }, '{}'], kind: 'validation' },
 			{ request: [{ clientId: 'client', target: 'rest', request: { ...read, method: 'HEAD' } }, '{}'], kind: 'validation' },
-			{ request: [{ clientId: 'client', target: 'graphql', request: { ...read, method: 'POST', path: '/' } }, '{"query":"query { viewer { id } }"}'], kind: 'authentication' },
-			{ request: [{ clientId: 'client', target: 'rawContent', request: read }, undefined], kind: 'validation' },
+			{
+				request: [{ clientId: 'client', target: 'graphql', request: { ...read, method: 'POST', path: '/' } }, '{"query":"query { viewer { id } }"}'],
+				kind: 'authentication'
+			},
+			{ request: [{ clientId: 'client', target: 'rawContent', request: read }, undefined], kind: 'validation' }
 		];
 		for (const entry of cases) {
 			const [metadata] = await connection.channel.call<ApiResponseMessage>('request', entry.request);
@@ -442,27 +604,36 @@ suite('GitHub anonymous IPC clients', () => {
 
 	test('validates raw wire metadata and refuses paths outside the API endpoint', async () => {
 		let calls = 0;
-		const { connect } = setup(async () => { calls++; return Response.json({ value: 1 }); });
+		const { connect } = setup(async () => {
+			calls++;
+			return Response.json({ value: 1 });
+		});
 		const { connection } = connect();
 		await acquireProvider(connection);
 		for (const path of ['https://elsewhere.example/repos/o/r', '//elsewhere.example/repos/o/r', '/repos\\o\\r', '/repos/o/r#fragment']) {
 			await assert.rejects(connection.channel.call('request', [{ clientId: 'client', target: 'rest', request: { ...read, path } }, undefined]), {
-				name: 'SchemaError',
+				name: 'SchemaError'
 			});
 		}
 		for (const expectedStatus of [undefined, null, [], 99, 600, 200.5, '200', [200, 600]]) {
-			await assert.rejects(connection.channel.call('request', [{ clientId: 'client', target: 'rest', request: { ...read, expectedStatus } }, undefined]), {
-				name: 'SchemaError',
-			});
+			await assert.rejects(
+				connection.channel.call('request', [{ clientId: 'client', target: 'rest', request: { ...read, expectedStatus } }, undefined]),
+				{
+					name: 'SchemaError'
+				}
+			);
 		}
 		for (const priority of [null, '', 'urgent', 1]) {
-			await assert.rejects(connection.channel.call('request', [{ clientId: 'client', target: 'rest', request: { ...read, options: { priority } } }, undefined]), {
-				name: 'SchemaError',
-			});
+			await assert.rejects(
+				connection.channel.call('request', [{ clientId: 'client', target: 'rest', request: { ...read, options: { priority } } }, undefined]),
+				{
+					name: 'SchemaError'
+				}
+			);
 		}
 		for (const domain of [null, '', 1, 'private-owner/private-repository', 'content/private', 'https://private.example']) {
 			await assert.rejects(connection.channel.call('request', [{ clientId: 'client', target: 'rest', request: { ...read, domain } }, undefined]), {
-				name: 'SchemaError',
+				name: 'SchemaError'
 			});
 		}
 		await assert.rejects(connection.channel.call('request', { clientId: 'client' }), { name: 'SchemaError' });
@@ -476,7 +647,7 @@ suite('GitHub anonymous IPC clients', () => {
 		const { connection } = connect();
 		const provider = await acquireProvider(connection);
 		await assert.rejects(connection.channel.call('acquireAnonymousClient', { clientId: 'client' }), {
-			message: 'GitHub client lease already exists',
+			message: 'GitHub client lease already exists'
 		});
 		await connection.channel.call('releaseClient', { clientId: 'client' });
 		await connection.channel.call('releaseClient', { clientId: 'client' });
@@ -497,10 +668,15 @@ suite('GitHub anonymous IPC clients', () => {
 			const secondProvider = await acquireProvider(second.connection, 'shared-id');
 			first.connection.dispose();
 			const secondResult = await secondProvider.request(read, cancellationToken(), parseValue);
-			assert.deepStrictEqual({ firstResult, secondResult, acquisitions: service.acquisitions, releases: service.releases }, {
-				firstResult: { data: { value: 1 }, status: 200 }, secondResult: { data: { value: 1 }, status: 200 },
-				acquisitions: 2, releases: 1,
-			});
+			assert.deepStrictEqual(
+				{ firstResult, secondResult, acquisitions: service.acquisitions, releases: service.releases },
+				{
+					firstResult: { data: { value: 1 }, status: 200 },
+					secondResult: { data: { value: 1 }, status: 200 },
+					acquisitions: 2,
+					releases: 1
+				}
+			);
 		});
 	}
 
@@ -513,9 +689,13 @@ suite('GitHub anonymous IPC clients', () => {
 		const stale = new RemoteApiRequestProvider(second.connection.channel, 'old-client', 'rest', cancellationToken());
 		await assert.rejects(stale.request(read, cancellationToken(), parseValue), { kind: 'authorization' });
 		const fresh = await acquireProvider(second.connection, 'new-client');
-		assert.deepStrictEqual({ result: await fresh.request(read, cancellationToken(), parseValue), releases: service.releases }, {
-			result: { data: { value: 1 }, status: 200 }, releases: 1,
-		});
+		assert.deepStrictEqual(
+			{ result: await fresh.request(read, cancellationToken(), parseValue), releases: service.releases },
+			{
+				result: { data: { value: 1 }, status: 200 },
+				releases: 1
+			}
+		);
 	});
 
 	test('cleans up registration and registers new channels for already-connected clients', async () => {
@@ -526,9 +706,13 @@ suite('GitHub anonymous IPC clients', () => {
 		store.add(registerGitHubChannel(server, service));
 		await assert.rejects(old.request(read, cancellationToken(), parseValue), { kind: 'authorization' });
 		const fresh = await acquireProvider(connection, 'new-client');
-		assert.deepStrictEqual({ result: await fresh.request(read, cancellationToken(), parseValue), releases: service.releases }, {
-			result: { data: { value: 1 }, status: 200 }, releases: 1,
-		});
+		assert.deepStrictEqual(
+			{ result: await fresh.request(read, cancellationToken(), parseValue), releases: service.releases },
+			{
+				result: { data: { value: 1 }, status: 200 },
+				releases: 1
+			}
+		);
 	});
 
 	test('does not allocate for an already-cancelled acquisition', async () => {
@@ -548,7 +732,9 @@ suite('GitHub anonymous IPC clients', () => {
 		const remote = new GitHubChannelClient(getDelayedChannel(connected.p), store.add(new NullLogService()));
 		const controller = store.add(new CancellationTokenSource());
 		let cancelled = false;
-		const rejected = assert.rejects(remote.acquireAnonymousClient(controller.token), isCancellationError).then(() => { cancelled = true; });
+		const rejected = assert.rejects(remote.acquireAnonymousClient(controller.token), isCancellationError).then(() => {
+			cancelled = true;
+		});
 
 		controller.cancel();
 		await connection.flush();
@@ -557,9 +743,14 @@ suite('GitHub anonymous IPC clients', () => {
 		await rejected;
 		await connection.flush();
 
-		assert.deepStrictEqual({ cancelledBeforeConnection, acquisitions: service.acquisitions, releases: service.releases }, {
-			cancelledBeforeConnection: true, acquisitions: 0, releases: 0,
-		});
+		assert.deepStrictEqual(
+			{ cancelledBeforeConnection, acquisitions: service.acquisitions, releases: service.releases },
+			{
+				cancelledBeforeConnection: true,
+				acquisitions: 0,
+				releases: 0
+			}
+		);
 	});
 
 	test('releases an allocated lease when cancellation loses the acquisition reply', async () => {
@@ -592,7 +783,10 @@ suite('GitHub anonymous IPC clients', () => {
 
 	test('repeated disposal releases each lease once and rejects further operations', async () => {
 		let calls = 0;
-		const { connect, service } = setup(async () => { calls++; return new Response('sha'); });
+		const { connect, service } = setup(async () => {
+			calls++;
+			return new Response('sha');
+		});
 		const { remote, connection } = connect();
 		for (let index = 0; index < 20; index++) {
 			const client = await remote.acquireAnonymousClient(cancellationToken());
@@ -601,9 +795,14 @@ suite('GitHub anonymous IPC clients', () => {
 			await assert.rejects(client.content.resolveRef({ owner: 'o', repo: 'r' }, 'main', cancellationToken()), isCancellationError);
 		}
 		await connection.flush();
-		assert.deepStrictEqual({ calls, acquisitions: service.acquisitions, releases: service.releases }, {
-			calls: 0, acquisitions: 20, releases: 20,
-		});
+		assert.deepStrictEqual(
+			{ calls, acquisitions: service.acquisitions, releases: service.releases },
+			{
+				calls: 0,
+				acquisitions: 20,
+				releases: 20
+			}
+		);
 	});
 
 	for (const target of ['rest', 'rawContent'] as const) {
@@ -618,9 +817,10 @@ suite('GitHub anonymous IPC clients', () => {
 				});
 				const { remote, connection } = connect();
 				const client = store.add(await remote.acquireAnonymousClient(cancellationToken()));
-				const pending = target === 'rest'
-					? client.content.resolveRef({ owner: 'o', repo: 'r' }, 'main', cancellationToken())
-					: client.content.getRawFile({ owner: 'o', repo: 'r' }, commitSha, 'file', cancellationToken());
+				const pending =
+					target === 'rest'
+						? client.content.resolveRef({ owner: 'o', repo: 'r' }, 'main', cancellationToken())
+						: client.content.getRawFile({ owner: 'o', repo: 'r' }, commitSha, 'file', cancellationToken());
 				const rejected = assert.rejects(pending, isCancellationError);
 				const fetchSignal = await started.p;
 				if (release === 'dispose') {
@@ -661,7 +861,10 @@ suite('GitHub anonymous IPC clients', () => {
 		await connection.flush();
 		await response.complete(new Response('cancelled'));
 		const next = await client.content.resolveRef({ owner: 'o', repo: 'r' }, 'next', cancellationToken());
-		assert.deepStrictEqual({ next, aborted: fetchSignal.isCancellationRequested, releases: service.releases }, { next: commitSha, aborted: true, releases: 0 });
+		assert.deepStrictEqual(
+			{ next, aborted: fetchSignal.isCancellationRequested, releases: service.releases },
+			{ next: commitSha, aborted: true, releases: 0 }
+		);
 	});
 
 	test('disposal removes only its waiter from an anonymous read shared across connections', async () => {
@@ -688,34 +891,46 @@ suite('GitHub anonymous IPC clients', () => {
 		await first.connection.flush();
 		const aborted = fetchSignal.isCancellationRequested;
 		await response.complete(new Response(commitSha));
-		assert.deepStrictEqual({ result: await remaining, aborted, calls, releases: service.releases }, {
-			result: commitSha, aborted: false, calls: 1, releases: 1,
-		});
+		assert.deepStrictEqual(
+			{ result: await remaining, aborted, calls, releases: service.releases },
+			{
+				result: commitSha,
+				aborted: false,
+				calls: 1,
+				releases: 1
+			}
+		);
 	});
 
 	test('surfaces release failures and still cleans the lease up on disconnect', async () => {
 		const { connect, service } = setup();
 		const { connection } = connect();
 		const errors: unknown[][] = [];
-		const logService = store.add(new class extends NullLogService {
-			override error(message: string | Error, ...args: unknown[]): void {
-				errors.push([message, ...args]);
-			}
-		});
+		const logService = store.add(
+			new (class extends NullLogService {
+				override error(message: string | Error, ...args: unknown[]): void {
+					errors.push([message, ...args]);
+				}
+			})()
+		);
 		const failure = new Error('release failed');
 		const channel: IChannel = {
-			call: <T>(command: string, arg?: unknown, token?: CancellationToken) => command === 'releaseClient'
-				? Promise.reject<T>(failure) : connection.channel.call<T>(command, arg, token),
-			listen: (event, arg) => connection.channel.listen(event, arg),
+			call: <T>(command: string, arg?: unknown, token?: CancellationToken) =>
+				command === 'releaseClient' ? Promise.reject<T>(failure) : connection.channel.call<T>(command, arg, token),
+			listen: (event, arg) => connection.channel.listen(event, arg)
 		};
 		const remote = new GitHubChannelClient(channel, logService);
 		const client = await remote.acquireAnonymousClient(cancellationToken());
 		client.dispose();
 		await connection.flush();
 		connection.dispose();
-		assert.deepStrictEqual({ errors, releases: service.releases }, {
-			errors: [['[GitHubChannelClient] Failed to release client lease', failure]], releases: 1,
-		});
+		assert.deepStrictEqual(
+			{ errors, releases: service.releases },
+			{
+				errors: [['[GitHubChannelClient] Failed to release client lease', failure]],
+				releases: 1
+			}
+		);
 	});
 
 	test('rejects malformed authenticated acquisition before requesting credentials', async () => {
@@ -739,7 +954,8 @@ class TestCredentialBroker extends Disposable implements IGitHubCredentialBroker
 	token: string | undefined = 'first-token';
 	options: GitHubClientOptions = {
 		authorization: { providerId: 'github', sessionId: 'selected', accountId: 'account', scopes: ['repo'] },
-		apiBaseUri: 'https://api.github.com', graphQlUri: 'https://api.github.com/graphql',
+		apiBaseUri: 'https://api.github.com',
+		graphQlUri: 'https://api.github.com/graphql'
 	};
 	resolve: ((cancellationToken: CancellationToken) => Promise<GitHubClientOptions>) | undefined;
 	resolveToken: ((cancellationToken: CancellationToken) => Promise<string | undefined>) | undefined;
@@ -761,7 +977,7 @@ suite('GitHub authenticated IPC clients', () => {
 	const authorization = { providerId: 'github', sessionId: 'selected', scopes: ['repo'] };
 	const grantChange = { providerId: 'github', sessionIds: ['selected'] };
 
-	function setup(fetch: RequestFetch = async input => new URL(String(input)).pathname === '/user' ? Response.json({ id: 101 }) : Response.json([])) {
+	function setup(fetch: RequestFetch = async input => (new URL(String(input)).pathname === '/user' ? Response.json({ id: 101 }) : Response.json([]))) {
 		const server = createTestServer(store, fetch);
 		const connect = (context = 'window:1') => {
 			const peer = server.connect(context);
@@ -779,10 +995,13 @@ suite('GitHub authenticated IPC clients', () => {
 			const { connect } = setup(async input => {
 				const path = new URL(String(input)).pathname;
 				requests.push(path);
-				return path === '/user' ? Response.json({ id: 101 }) : new Response(body, {
-					status: 422, statusText: 'Unprocessable Entity',
-					headers: { 'X-GitHub-Request-Id': 'remote-commit-lookup' },
-				});
+				return path === '/user'
+					? Response.json({ id: 101 })
+					: new Response(body, {
+							status: 422,
+							statusText: 'Unprocessable Entity',
+							headers: { 'X-GitHub-Request-Id': 'remote-commit-lookup' }
+						});
 			});
 			const { remote } = connect();
 			const client = store.add(await remote.acquireClient(authorization, cancellationToken()));
@@ -791,25 +1010,37 @@ suite('GitHub authenticated IPC clients', () => {
 				() => client.pullRequests.listForCommit(repository, 'head', cancellationToken()),
 				() => client.repositories.getCommit(repository, 'head', cancellationToken()),
 				() => client.checks.listRuns(repository, 'head', cancellationToken()),
-				() => client.content.resolveRef(repository, 'head', cancellationToken()),
+				() => client.content.resolveRef(repository, 'head', cancellationToken())
 			]) {
 				await assert.rejects(operation(), error => {
 					assert.ok(error instanceof GitHubRequestError);
-					assert.deepStrictEqual({
-						name: error.name, missing: error instanceof MissingCommitError,
-						status: error.statusCode, statusText: error.statusText, body: error.responseBody,
-						requestId: error.responseMetadata?.requestId,
-					}, {
-						name: missing ? 'MissingCommitError' : 'GitHubRequestError', missing,
-						status: 422, statusText: 'Unprocessable Entity', body,
-						requestId: 'remote-commit-lookup',
-					});
+					assert.deepStrictEqual(
+						{
+							name: error.name,
+							missing: error instanceof MissingCommitError,
+							status: error.statusCode,
+							statusText: error.statusText,
+							body: error.responseBody,
+							requestId: error.responseMetadata?.requestId
+						},
+						{
+							name: missing ? 'MissingCommitError' : 'GitHubRequestError',
+							missing,
+							status: 422,
+							statusText: 'Unprocessable Entity',
+							body,
+							requestId: 'remote-commit-lookup'
+						}
+					);
 					return true;
 				});
 			}
 			assert.deepStrictEqual(requests, [
-				'/user', '/repos/o/r/commits/head/pulls', '/repos/o/r/commits/head',
-				'/repos/o/r/commits/head/check-runs', '/repos/o/r/commits/head',
+				'/user',
+				'/repos/o/r/commits/head/pulls',
+				'/repos/o/r/commits/head',
+				'/repos/o/r/commits/head/check-runs',
+				'/repos/o/r/commits/head'
 			]);
 		});
 	}
@@ -819,9 +1050,13 @@ suite('GitHub authenticated IPC clients', () => {
 		const { connect, service } = setup(async (input, init) => {
 			const path = new URL(String(input)).pathname;
 			requests.push({ path, method: init?.method, token: new Headers(init?.headers).get('Authorization') });
-			return path === '/user' ? Response.json({ id: 101 })
-				: init?.method === 'PATCH' ? new Response(null, { status: 205 })
-					: init?.method === 'DELETE' ? new Response(null, { status: 204 }) : Response.json([]);
+			return path === '/user'
+				? Response.json({ id: 101 })
+				: init?.method === 'PATCH'
+					? new Response(null, { status: 205 })
+					: init?.method === 'DELETE'
+						? new Response(null, { status: 204 })
+						: Response.json([]);
 		});
 		const { remote, connection, broker } = connect();
 		const controller = store.add(new CancellationTokenSource());
@@ -835,65 +1070,91 @@ suite('GitHub authenticated IPC clients', () => {
 		client.dispose();
 		await connection.flush();
 		await assert.rejects(client.notifications.list(cancellationToken()), isCancellationError);
-		assert.deepStrictEqual({
-			requestsAtAcquisition, list, read, done, requests,
-			authorization: client.authorization, wrapped: Object.hasOwn(client, 'object'),
-			frozen: Object.isFrozen(client.authorization) && Object.isFrozen(client.authorization.scopes),
-			resolutions: broker.resolutions, tokenRequests: broker.tokenRequests,
-			acquisitions: service.acquisitions, releases: service.releases,
-		}, {
-			requestsAtAcquisition: 0, list: [],
-			read: undefined, done: undefined,
-			requests: [
-				{ path: '/user', method: 'GET', token: 'Bearer first-token' },
-				{ path: '/notifications', method: 'GET', token: 'Bearer first-token' },
-				{ path: '/notifications/threads/42', method: 'PATCH', token: 'Bearer first-token' },
-				{ path: '/notifications/threads/42', method: 'DELETE', token: 'Bearer first-token' },
-			],
-			authorization: { ...authorization, accountId: 'account' },
-			wrapped: false, frozen: true,
-			resolutions: [authorization],
-			tokenRequests: Array.from({ length: 3 }, () => ({ ...authorization, accountId: 'account' })),
-			acquisitions: 1, releases: 1,
-		});
+		assert.deepStrictEqual(
+			{
+				requestsAtAcquisition,
+				list,
+				read,
+				done,
+				requests,
+				authorization: client.authorization,
+				wrapped: Object.hasOwn(client, 'object'),
+				frozen: Object.isFrozen(client.authorization) && Object.isFrozen(client.authorization.scopes),
+				resolutions: broker.resolutions,
+				tokenRequests: broker.tokenRequests,
+				acquisitions: service.acquisitions,
+				releases: service.releases
+			},
+			{
+				requestsAtAcquisition: 0,
+				list: [],
+				read: undefined,
+				done: undefined,
+				requests: [
+					{ path: '/user', method: 'GET', token: 'Bearer first-token' },
+					{ path: '/notifications', method: 'GET', token: 'Bearer first-token' },
+					{ path: '/notifications/threads/42', method: 'PATCH', token: 'Bearer first-token' },
+					{ path: '/notifications/threads/42', method: 'DELETE', token: 'Bearer first-token' }
+				],
+				authorization: { ...authorization, accountId: 'account' },
+				wrapped: false,
+				frozen: true,
+				resolutions: [authorization],
+				tokenRequests: Array.from({ length: 3 }, () => ({ ...authorization, accountId: 'account' })),
+				acquisitions: 1,
+				releases: 1
+			}
+		);
 	});
 
 	test('preserves request priorities and API domains through IPC for every provider', async () => {
 		const traces: string[] = [];
 		const domainSummaries: ITelemetryData[] = [];
-		const telemetry = new class extends mock<ITelemetryService>() {
+		const telemetry = new (class extends mock<ITelemetryService>() {
 			override telemetryLevel = TelemetryLevel.USAGE;
 			override publicLog2(name: string, data?: ITelemetryData): void {
 				if (name === 'githubRequestDomainSummary' && data) {
 					domainSummaries.push(data);
 				}
 			}
-		}();
-		const logService = store.add(new class extends NullLogService {
-			override trace(message: string): void { traces.push(message); }
-		}());
-		const { connect, service } = createTestServer(store, async (input, init) => {
-			const url = new URL(String(input));
-			if (url.hostname === 'raw.githubusercontent.com') {
-				return new Response('raw content');
-			}
-			if (url.pathname === '/user') {
-				return Response.json({ id: 101 });
-			}
-			if (url.pathname === '/graphql') {
-				return Response.json({ data: { node: { reviewThreads: { nodes: [], pageInfo: { hasNextPage: false, endCursor: null } } } } });
-			}
-			if (url.pathname === '/agents/tasks') {
-				return Response.json({ tasks: [] });
-			}
-			if (init?.method === 'PATCH') {
-				return new Response(null, { status: 205 });
-			}
-			return Response.json([]);
-		}, logService, telemetry);
+		})();
+		const logService = store.add(
+			new (class extends NullLogService {
+				override trace(message: string): void {
+					traces.push(message);
+				}
+			})()
+		);
+		const { connect, service } = createTestServer(
+			store,
+			async (input, init) => {
+				const url = new URL(String(input));
+				if (url.hostname === 'raw.githubusercontent.com') {
+					return new Response('raw content');
+				}
+				if (url.pathname === '/user') {
+					return Response.json({ id: 101 });
+				}
+				if (url.pathname === '/graphql') {
+					return Response.json({ data: { node: { reviewThreads: { nodes: [], pageInfo: { hasNextPage: false, endCursor: null } } } } });
+				}
+				if (url.pathname === '/agents/tasks') {
+					return Response.json({ tasks: [] });
+				}
+				if (init?.method === 'PATCH') {
+					return new Response(null, { status: 205 });
+				}
+				return Response.json([]);
+			},
+			logService,
+			telemetry
+		);
 		const { remote, connection } = connect();
 		const broker = store.add(new TestCredentialBroker());
-		broker.options = { ...broker.options, missionControl: { endpoint: { apiBaseUri: 'https://api.githubcopilot.com/agents', integrationId: 'test-integration' } } };
+		broker.options = {
+			...broker.options,
+			missionControl: { endpoint: { apiBaseUri: 'https://api.githubcopilot.com/agents', integrationId: 'test-integration' } }
+		};
 		connection.registerCredentials(broker);
 		const client = store.add(await remote.acquireClient(authorization, cancellationToken()));
 
@@ -908,20 +1169,24 @@ suite('GitHub authenticated IPC clients', () => {
 		await released;
 		service.dispose();
 
-		assert.deepStrictEqual({
-			priorities: traces.filter(message => message.includes(' started on ')).map(message =>
-				/\(priority: (?<priority>[^)]+)\)$/.exec(message)?.groups?.priority),
-			domains: domainSummaries.map(summary => ({ domain: summary.domain, source: summary.source, completed: summary.admittedCompleted })),
-		}, {
-			priorities: ['interactive', 'background', 'visible', 'enrichment', 'mergeGate', 'interactive', 'mutation'],
-			domains: [
-				{ domain: 'credentials', source: 'sharedProcess', completed: 1 },
-				{ domain: 'notifications', source: 'sharedProcess', completed: 2 },
-				{ domain: 'reviews', source: 'sharedProcess', completed: 1 },
-				{ domain: 'tasks', source: 'sharedProcess', completed: 2 },
-				{ domain: 'content', source: 'sharedProcess', completed: 1 },
-			],
-		});
+		assert.deepStrictEqual(
+			{
+				priorities: traces
+					.filter(message => message.includes(' started on '))
+					.map(message => /\(priority: (?<priority>[^)]+)\)$/.exec(message)?.groups?.priority),
+				domains: domainSummaries.map(summary => ({ domain: summary.domain, source: summary.source, completed: summary.admittedCompleted }))
+			},
+			{
+				priorities: ['interactive', 'background', 'visible', 'enrichment', 'mergeGate', 'interactive', 'mutation'],
+				domains: [
+					{ domain: 'credentials', source: 'sharedProcess', completed: 1 },
+					{ domain: 'notifications', source: 'sharedProcess', completed: 2 },
+					{ domain: 'reviews', source: 'sharedProcess', completed: 1 },
+					{ domain: 'tasks', source: 'sharedProcess', completed: 2 },
+					{ domain: 'content', source: 'sharedProcess', completed: 1 }
+				]
+			}
+		);
 	});
 
 	for (const authenticated of [false, true]) {
@@ -935,19 +1200,35 @@ suite('GitHub authenticated IPC clients', () => {
 				}
 				const etag = new Headers(init?.headers).get('If-None-Match');
 				validators.push(etag);
-				return etag ? new Response(null, { status: 304 }) : Response.json({
-					sha, node_id: `blob-${++version}`, url: String(input), size: 1, encoding: 'base64', content: 'AA==',
-				}, { headers: { etag: `"${version}"` } });
+				return etag
+					? new Response(null, { status: 304 })
+					: Response.json(
+							{
+								sha,
+								node_id: `blob-${++version}`,
+								url: String(input),
+								size: 1,
+								encoding: 'base64',
+								content: 'AA=='
+							},
+							{ headers: { etag: `"${version}"` } }
+						);
 			});
 			const { remote } = connect();
-			const client = store.add(await (authenticated ? remote.acquireClient(authorization, cancellationToken()) : remote.acquireAnonymousClient(cancellationToken())));
+			const client = store.add(
+				await (authenticated ? remote.acquireClient(authorization, cancellationToken()) : remote.acquireAnonymousClient(cancellationToken()))
+			);
 			const nodes: string[] = [];
 			for (const noCache of [true, undefined, false, true, undefined]) {
 				nodes.push((await client.content.getBlob({ owner: 'o', repo: 'r' }, sha, cancellationToken(), { noCache })).node_id);
 			}
-			assert.deepStrictEqual({ nodes, validators }, {
-				nodes: ['blob-1', 'blob-2', 'blob-2', 'blob-3', 'blob-2'], validators: [null, null, '"2"', null, '"2"'],
-			});
+			assert.deepStrictEqual(
+				{ nodes, validators },
+				{
+					nodes: ['blob-1', 'blob-2', 'blob-2', 'blob-3', 'blob-2'],
+					validators: [null, null, '"2"', null, '"2"']
+				}
+			);
 		});
 	}
 
@@ -962,7 +1243,9 @@ suite('GitHub authenticated IPC clients', () => {
 				const token = headers.get('Authorization');
 				const etag = headers.get('If-None-Match');
 				requests.push({ token, etag });
-				return etag ? new Response(null, { status: 304 }) : Response.json([], { headers: { etag: token === 'Bearer first-token' ? '"first"' : '"second"' } });
+				return etag
+					? new Response(null, { status: 304 })
+					: Response.json([], { headers: { etag: token === 'Bearer first-token' ? '"first"' : '"second"' } });
 			});
 			const first = connect('window:1');
 			const second = connect(sameContext ? 'window:1' : 'window:2');
@@ -974,13 +1257,18 @@ suite('GitHub authenticated IPC clients', () => {
 			await one.notifications.list(cancellationToken());
 			first.connection.dispose();
 			await two.notifications.list(cancellationToken());
-			assert.deepStrictEqual({ requests, scopes: service.scopes }, {
-				requests: [
-					{ token: 'Bearer first-token', etag: null }, { token: 'Bearer second-token', etag: null },
-					{ token: 'Bearer first-token', etag: '"first"' }, { token: 'Bearer second-token', etag: '"second"' },
-				],
-				scopes: 1,
-			});
+			assert.deepStrictEqual(
+				{ requests, scopes: service.scopes },
+				{
+					requests: [
+						{ token: 'Bearer first-token', etag: null },
+						{ token: 'Bearer second-token', etag: null },
+						{ token: 'Bearer first-token', etag: '"first"' },
+						{ token: 'Bearer second-token', etag: '"second"' }
+					],
+					scopes: 1
+				}
+			);
 		});
 	}
 
@@ -994,9 +1282,13 @@ suite('GitHub authenticated IPC clients', () => {
 		await assert.rejects(foreign.request(request, cancellationToken(), parse.arrayOf(parse.string)), { kind: 'authorization' });
 		await second.connection.channel.call('releaseClient', { clientId: 'private' });
 		const owner = new RemoteApiRequestProvider(first.connection.channel, 'private', 'rest', cancellationToken());
-		assert.deepStrictEqual({ result: await owner.request(request, cancellationToken(), parse.arrayOf(parse.string)), releases: service.releases }, {
-			result: { data: [], status: 200 }, releases: 0,
-		});
+		assert.deepStrictEqual(
+			{ result: await owner.request(request, cancellationToken(), parse.arrayOf(parse.string)), releases: service.releases },
+			{
+				result: { data: [], status: 200 },
+				releases: 0
+			}
+		);
 	});
 
 	test('coordinates verified account cooldowns across isolated connection scopes', async () => {
@@ -1017,9 +1309,13 @@ suite('GitHub authenticated IPC clients', () => {
 			const two = store.add(await second.remote.acquireClient(authorization, cancellationToken()));
 			try {
 				await assert.rejects(one.notifications.list(cancellationToken()), { kind: 'rateLimit', statusCode: 429 });
-				assert.deepStrictEqual({ result: await two.notifications.list(cancellationToken()), attempts }, {
-					result: [], attempts: [0, 10_000],
-				});
+				assert.deepStrictEqual(
+					{ result: await two.notifications.list(cancellationToken()), attempts },
+					{
+						result: [],
+						attempts: [0, 10_000]
+					}
+				);
 			} finally {
 				first.connection.dispose();
 				second.connection.dispose();
@@ -1037,9 +1333,20 @@ suite('GitHub authenticated IPC clients', () => {
 		await assert.rejects(old.notifications.list(cancellationToken()), { kind: 'authorization' });
 		broker.token = 'new-connection-token';
 		const current = store.add(await remote.acquireClient(authorization, cancellationToken()));
-		assert.deepStrictEqual({ result: await current.notifications.list(cancellationToken()), scopes: service.scopes, acquisitions: service.acquisitions, releases: service.releases }, {
-			result: [], scopes: 1, acquisitions: 2, releases: 1,
-		});
+		assert.deepStrictEqual(
+			{
+				result: await current.notifications.list(cancellationToken()),
+				scopes: service.scopes,
+				acquisitions: service.acquisitions,
+				releases: service.releases
+			},
+			{
+				result: [],
+				scopes: 1,
+				acquisitions: 2,
+				releases: 1
+			}
+		);
 	});
 
 	test('token renewal cancels the old generation without retiring the lease or replaying its request', async () => {
@@ -1063,7 +1370,10 @@ suite('GitHub authenticated IPC clients', () => {
 		});
 		const { remote, connection, broker } = connect();
 		const client = store.add(await remote.acquireClient(authorization, cancellationToken()));
-		const rejected = assert.rejects(client.notifications.markRead('42', cancellationToken()), { kind: 'unknown', message: 'GitHub credential generation was superseded' });
+		const rejected = assert.rejects(client.notifications.markRead('42', cancellationToken()), {
+			kind: 'unknown',
+			message: 'GitHub credential generation was superseded'
+		});
 		const fetchSignal = await started.p;
 		broker.token = 'renewed-token';
 		broker.tokens.fire(grantChange);
@@ -1071,16 +1381,21 @@ suite('GitHub authenticated IPC clients', () => {
 		await connection.flush();
 		await response.complete(new Response(null, { status: 205 }));
 		const next = await client.notifications.list(cancellationToken());
-		assert.deepStrictEqual({ next, aborted: fetchSignal.isCancellationRequested, requests, acquisitions: service.acquisitions, releases: service.releases }, {
-			next: [], aborted: true,
-			requests: [
-				{ path: '/user', token: 'Bearer first-token', etag: null },
-				{ path: '/notifications/threads/42', token: 'Bearer first-token', etag: null },
-				{ path: '/user', token: 'Bearer renewed-token', etag: null },
-				{ path: '/notifications', token: 'Bearer renewed-token', etag: null },
-			],
-			acquisitions: 1, releases: 0,
-		});
+		assert.deepStrictEqual(
+			{ next, aborted: fetchSignal.isCancellationRequested, requests, acquisitions: service.acquisitions, releases: service.releases },
+			{
+				next: [],
+				aborted: true,
+				requests: [
+					{ path: '/user', token: 'Bearer first-token', etag: null },
+					{ path: '/notifications/threads/42', token: 'Bearer first-token', etag: null },
+					{ path: '/user', token: 'Bearer renewed-token', etag: null },
+					{ path: '/notifications', token: 'Bearer renewed-token', etag: null }
+				],
+				acquisitions: 1,
+				releases: 0
+			}
+		);
 	});
 
 	test('discards a token callback reply that races renewal without releasing the lease', async () => {
@@ -1092,7 +1407,10 @@ suite('GitHub authenticated IPC clients', () => {
 			return new URL(String(input)).pathname === '/user' ? Response.json({ id: 101 }) : Response.json([]);
 		});
 		const { remote, connection, broker } = connect();
-		broker.resolveToken = cancellationToken => { void started.complete(cancellationToken); return response.p; };
+		broker.resolveToken = cancellationToken => {
+			void started.complete(cancellationToken);
+			return response.p;
+		};
 		const client = store.add(await remote.acquireClient(authorization, cancellationToken()));
 		const rejected = assert.rejects(client.notifications.list(cancellationToken()), { kind: 'authentication' });
 		const callbackSignal = await started.p;
@@ -1102,13 +1420,22 @@ suite('GitHub authenticated IPC clients', () => {
 		broker.resolveToken = undefined;
 		await response.complete('stale-token');
 		await connection.flush();
-		assert.deepStrictEqual({
-			result: await client.notifications.list(cancellationToken()), tokens, aborted: callbackSignal.isCancellationRequested,
-			acquisitions: service.acquisitions, releases: service.releases,
-		}, {
-			result: [], tokens: ['Bearer renewed-token', 'Bearer renewed-token'], aborted: true,
-			acquisitions: 1, releases: 0,
-		});
+		assert.deepStrictEqual(
+			{
+				result: await client.notifications.list(cancellationToken()),
+				tokens,
+				aborted: callbackSignal.isCancellationRequested,
+				acquisitions: service.acquisitions,
+				releases: service.releases
+			},
+			{
+				result: [],
+				tokens: ['Bearer renewed-token', 'Bearer renewed-token'],
+				aborted: true,
+				acquisitions: 1,
+				releases: 0
+			}
+		);
 	});
 
 	test('disposes only one waiter when leases in the same connection share an authenticated read', async () => {
@@ -1136,9 +1463,16 @@ suite('GitHub authenticated IPC clients', () => {
 		await connection.flush();
 		const aborted = fetchSignal.isCancellationRequested;
 		await response.complete(Response.json([]));
-		assert.deepStrictEqual({ result: await remaining, reads, aborted, acquisitions: service.acquisitions, releases: service.releases }, {
-			result: [], reads: 1, aborted: false, acquisitions: 2, releases: 1,
-		});
+		assert.deepStrictEqual(
+			{ result: await remaining, reads, aborted, acquisitions: service.acquisitions, releases: service.releases },
+			{
+				result: [],
+				reads: 1,
+				aborted: false,
+				acquisitions: 2,
+				releases: 1
+			}
+		);
 	});
 
 	test('retiring a grant affects only the matching session and owning connection', async () => {
@@ -1169,9 +1503,14 @@ suite('GitHub authenticated IPC clients', () => {
 		await rejected;
 		await assert.rejects(one.content.getRawFile({ owner: 'o', repo: 'r' }, 'a'.repeat(40), 'file', cancellationToken()), { kind: 'authentication' });
 		await response.complete(Response.json([]));
-		assert.deepStrictEqual({ abortedForUnrelatedSession, aborted: fetchSignal.isCancellationRequested, other: await two.notifications.list(cancellationToken()) }, {
-			abortedForUnrelatedSession: false, aborted: true, other: [],
-		});
+		assert.deepStrictEqual(
+			{ abortedForUnrelatedSession, aborted: fetchSignal.isCancellationRequested, other: await two.notifications.list(cancellationToken()) },
+			{
+				abortedForUnrelatedSession: false,
+				aborted: true,
+				other: []
+			}
+		);
 	});
 
 	test('does not switch an existing lease when token renewal resolves a different GitHub identity', async () => {
@@ -1215,10 +1554,14 @@ suite('GitHub authenticated IPC clients', () => {
 	for (const status of [200, 201]) {
 		test(`returns the reaction directly over IPC (HTTP ${status})`, async () => {
 			const reaction = { id: 1, node_id: 'REA_1', user: null, content: '+1', created_at: '2026-01-01T00:00:00Z' };
-			const { connect } = setup(async input => new URL(String(input)).pathname === '/user'
-				? Response.json({ id: 101 }) : Response.json(reaction, { status }));
+			const { connect } = setup(async input =>
+				new URL(String(input)).pathname === '/user' ? Response.json({ id: 101 }) : Response.json(reaction, { status })
+			);
 			const client = store.add(await connect().remote.acquireClient(authorization, cancellationToken()));
-			assert.deepStrictEqual(await client.issues.createReaction({ owner: 'o', repo: 'r' }, { kind: 'issue', number: 1 }, '+1', cancellationToken()), reaction);
+			assert.deepStrictEqual(
+				await client.issues.createReaction({ owner: 'o', repo: 'r' }, { kind: 'issue', number: 1 }, '+1', cancellationToken()),
+				reaction
+			);
 		});
 	}
 
@@ -1227,8 +1570,10 @@ suite('GitHub authenticated IPC clients', () => {
 		const { connect } = setup(async (input, init) => {
 			const url = new URL(String(input));
 			requests.push({ url: url.href, token: new Headers(init?.headers).get('Authorization'), credentials: init?.credentials });
-			return url.hostname === 'raw.githubusercontent.com' ? new Response('file')
-				: url.pathname === '/user' ? Response.json({ id: 101 })
+			return url.hostname === 'raw.githubusercontent.com'
+				? new Response('file')
+				: url.pathname === '/user'
+					? Response.json({ id: 101 })
 					: new Response(null, { status: 302, headers: { location: 'https://objects.example.test/log?signature=opaque' } });
 		});
 		const { remote, broker } = connect();
@@ -1236,14 +1581,19 @@ suite('GitHub authenticated IPC clients', () => {
 		const file = await client.content.getRawFile({ owner: 'o', repo: 'r' }, 'a'.repeat(40), 'file', cancellationToken());
 		const rawTokenRequests = broker.tokenRequests.length;
 		const redirect = await client.actions.getJobLogRedirect({ owner: 'o', repo: 'r' }, 42, cancellationToken());
-		assert.deepStrictEqual({ file, rawTokenRequests, redirect, requests }, {
-			file: 'file', rawTokenRequests: 0, redirect: { url: 'https://objects.example.test/log?signature=opaque' },
-			requests: [
-				{ url: `https://raw.githubusercontent.com/o/r/${'a'.repeat(40)}/file`, token: null, credentials: 'omit' },
-				{ url: 'https://api.github.com/user', token: 'Bearer first-token', credentials: undefined },
-				{ url: 'https://api.github.com/repos/o/r/actions/jobs/42/logs', token: 'Bearer first-token', credentials: undefined },
-			],
-		});
+		assert.deepStrictEqual(
+			{ file, rawTokenRequests, redirect, requests },
+			{
+				file: 'file',
+				rawTokenRequests: 0,
+				redirect: { url: 'https://objects.example.test/log?signature=opaque' },
+				requests: [
+					{ url: `https://raw.githubusercontent.com/o/r/${'a'.repeat(40)}/file`, token: null, credentials: 'omit' },
+					{ url: 'https://api.github.com/user', token: 'Bearer first-token', credentials: undefined },
+					{ url: 'https://api.github.com/repos/o/r/actions/jobs/42/logs', token: 'Bearer first-token', credentials: undefined }
+				]
+			}
+		);
 	});
 
 	test('rejects acquisition for a pre-cancelled signal without contacting the broker', async () => {
@@ -1262,7 +1612,9 @@ suite('GitHub authenticated IPC clients', () => {
 		const remote = new GitHubChannelClient(getDelayedChannel(connected.p), store.add(new NullLogService()));
 		const controller = store.add(new CancellationTokenSource());
 		let cancelled = false;
-		const rejected = assert.rejects(remote.acquireClient(authorization, controller.token), isCancellationError).then(() => { cancelled = true; });
+		const rejected = assert.rejects(remote.acquireClient(authorization, controller.token), isCancellationError).then(() => {
+			cancelled = true;
+		});
 
 		controller.cancel();
 		await connection.flush();
@@ -1271,9 +1623,15 @@ suite('GitHub authenticated IPC clients', () => {
 		await rejected;
 		await connection.flush();
 
-		assert.deepStrictEqual({ cancelledBeforeConnection, resolutions: broker.resolutions, acquisitions: service.acquisitions, releases: service.releases }, {
-			cancelledBeforeConnection: true, resolutions: [], acquisitions: 0, releases: 0,
-		});
+		assert.deepStrictEqual(
+			{ cancelledBeforeConnection, resolutions: broker.resolutions, acquisitions: service.acquisitions, releases: service.releases },
+			{
+				cancelledBeforeConnection: true,
+				resolutions: [],
+				acquisitions: 0,
+				releases: 0
+			}
+		);
 	});
 
 	for (const ending of ['cancel', 'disconnect', 'grant change'] as const) {
@@ -1282,9 +1640,15 @@ suite('GitHub authenticated IPC clients', () => {
 			const started = new DeferredPromise<CancellationToken>();
 			const { connect, service } = setup();
 			const { remote, connection, broker } = connect();
-			broker.resolve = cancellationToken => { void started.complete(cancellationToken); return response.p; };
+			broker.resolve = cancellationToken => {
+				void started.complete(cancellationToken);
+				return response.p;
+			};
 			const controller = store.add(new CancellationTokenSource());
-			const rejected = assert.rejects(remote.acquireClient(authorization, controller.token), ending === 'grant change' ? { kind: 'authentication' } : isCancellationError);
+			const rejected = assert.rejects(
+				remote.acquireClient(authorization, controller.token),
+				ending === 'grant change' ? { kind: 'authentication' } : isCancellationError
+			);
 			const callbackSignal = await started.p;
 			if (ending === 'cancel') {
 				controller.cancel();
@@ -1307,7 +1671,10 @@ suite('GitHub authenticated IPC clients', () => {
 		const started = new DeferredPromise<void>();
 		const { connect, service } = setup();
 		const { connection, broker } = connect();
-		broker.resolve = () => { void started.complete(); return response.p; };
+		broker.resolve = () => {
+			void started.complete();
+			return response.p;
+		};
 		const pending = connection.channel.call('acquireClient', { clientId: 'reused', authorization });
 		await started.p;
 		await assert.rejects(connection.channel.call('acquireClient', { clientId: 'reused', authorization }), /already exists/);
@@ -1319,15 +1686,24 @@ suite('GitHub authenticated IPC clients', () => {
 		const next = await connection.channel.call('acquireClient', { clientId: 'reused', authorization });
 		await response.complete(broker.options);
 		await connection.flush();
-		assert.deepStrictEqual({ authorization: parseClientResponse(next, parseAuthorization), acquisitions: service.acquisitions, releases: service.releases }, {
-			authorization: { ...authorization, accountId: 'account' }, acquisitions: 1, releases: 0,
-		});
+		assert.deepStrictEqual(
+			{ authorization: parseClientResponse(next, parseAuthorization), acquisitions: service.acquisitions, releases: service.releases },
+			{
+				authorization: { ...authorization, accountId: 'account' },
+				acquisitions: 1,
+				releases: 0
+			}
+		);
 	});
 
 	test('releases an authenticated lease when its acquisition reply is lost', async () => {
 		const { connect, service } = setup();
 		const { connection, remote } = connect();
-		store.add(Event.once(service.onDidAcquireClient.event)(() => { connection.pauseResponses = true; }));
+		store.add(
+			Event.once(service.onDidAcquireClient.event)(() => {
+				connection.pauseResponses = true;
+			})
+		);
 		const allocated = Event.toPromise(service.onDidAcquireClient.event);
 		const released = Event.toPromise(service.onDidReleaseClient.event);
 		const controller = store.add(new CancellationTokenSource());
@@ -1347,7 +1723,10 @@ suite('GitHub authenticated IPC clients', () => {
 				const response = new DeferredPromise<GitHubClientOptions>();
 				const token = new DeferredPromise<string | undefined>();
 				let calls = 0;
-				const { connect, service } = setup(async () => { calls++; return Response.json([]); });
+				const { connect, service } = setup(async () => {
+					calls++;
+					return Response.json([]);
+				});
 				const { connection, remote, broker } = connect();
 				const started = Date.now();
 				if (operation === 'resolveClient') {
@@ -1356,12 +1735,19 @@ suite('GitHub authenticated IPC clients', () => {
 					broker.resolveToken = () => token.p;
 				}
 				try {
-					const request = operation === 'resolveClient' ? remote.acquireClient(authorization, cancellationToken())
-						: store.add(await remote.acquireClient(authorization, cancellationToken())).notifications.list(cancellationToken());
+					const request =
+						operation === 'resolveClient'
+							? remote.acquireClient(authorization, cancellationToken())
+							: store.add(await remote.acquireClient(authorization, cancellationToken())).notifications.list(cancellationToken());
 					await assert.rejects(request, { kind: 'timeout', requestDispatched: false });
-					assert.deepStrictEqual({ calls, elapsed: Date.now() - started, acquisitions: service.acquisitions }, {
-						calls: 0, elapsed: 5 * 60_000, acquisitions: operation === 'resolveClient' ? 0 : 1,
-					});
+					assert.deepStrictEqual(
+						{ calls, elapsed: Date.now() - started, acquisitions: service.acquisitions },
+						{
+							calls: 0,
+							elapsed: 5 * 60_000,
+							acquisitions: operation === 'resolveClient' ? 0 : 1
+						}
+					);
 				} finally {
 					connection.dispose();
 					await response.complete(broker.options);
@@ -1377,7 +1763,10 @@ suite('GitHub authenticated IPC clients', () => {
 			const started = new DeferredPromise<CancellationToken>();
 			const { connect, service, registration } = setup();
 			const { connection, remote, broker } = connect();
-			broker.resolveToken = cancellationToken => { void started.complete(cancellationToken); return response.p; };
+			broker.resolveToken = cancellationToken => {
+				void started.complete(cancellationToken);
+				return response.p;
+			};
 			const client = store.add(await remote.acquireClient(authorization, cancellationToken()));
 			const rejected = assert.rejects(client.notifications.list(cancellationToken()), isCancellationError);
 			const callbackSignal = await started.p;
@@ -1391,30 +1780,43 @@ suite('GitHub authenticated IPC clients', () => {
 			}
 			await rejected;
 			await response.complete('late-token');
-			assert.deepStrictEqual({ aborted: callbackSignal.isCancellationRequested, releases: service.releases, scopes: service.scopes }, {
-				aborted: true, releases: 1, scopes: ending === 'dispose' ? 1 : 0,
-			});
+			assert.deepStrictEqual(
+				{ aborted: callbackSignal.isCancellationRequested, releases: service.releases, scopes: service.scopes },
+				{
+					aborted: true,
+					releases: 1,
+					scopes: ending === 'dispose' ? 1 : 0
+				}
+			);
 		});
 	}
 
 	for (const change of ['session', 'account', 'scopes', 'issuer', 'endpoint'] as const) {
 		test(`rejects mismatched ${change} metadata from the credential callback`, async () => {
 			let calls = 0;
-			const { connect, service } = setup(async () => { calls++; return Response.json([]); });
+			const { connect, service } = setup(async () => {
+				calls++;
+				return Response.json([]);
+			});
 			const { remote, broker } = connect();
 			broker.options = {
 				...broker.options,
 				authorization: {
 					...broker.options.authorization,
-					...(change === 'session' ? { sessionId: 'other' }
-						: change === 'account' ? { accountId: 'other' }
-							: change === 'scopes' ? { scopes: ['repo', 'gist'] }
-								: change === 'issuer' ? { authorizationServer: 'https://other.example.test' } : {}),
+					...(change === 'session'
+						? { sessionId: 'other' }
+						: change === 'account'
+							? { accountId: 'other' }
+							: change === 'scopes'
+								? { scopes: ['repo', 'gist'] }
+								: change === 'issuer'
+									? { authorizationServer: 'https://other.example.test' }
+									: {})
 				},
-				...(change === 'endpoint' ? { apiBaseUri: 'http://api.github.com' } : {}),
+				...(change === 'endpoint' ? { apiBaseUri: 'http://api.github.com' } : {})
 			};
 			await assert.rejects(remote.acquireClient({ ...authorization, accountId: 'account' }, cancellationToken()), {
-				kind: change === 'endpoint' ? 'validation' : 'authentication',
+				kind: change === 'endpoint' ? 'validation' : 'authentication'
 			});
 			assert.deepStrictEqual({ calls, acquisitions: service.acquisitions }, { calls: 0, acquisitions: 0 });
 		});
@@ -1434,33 +1836,36 @@ suite('GitHub authenticated IPC clients', () => {
 				return new Response(null, { status: 304 });
 			}
 			return Response.json([{ email: `${page ?? '1'}@example.test`, primary: false, verified: true, visibility: null }], {
-				headers: { etag: `"${page ?? '1'}"`, ...(page ? {} : { link: '<?page=2>; rel="next"' }) },
+				headers: { etag: `"${page ?? '1'}"`, ...(page ? {} : { link: '<?page=2>; rel="next"' }) }
 			});
 		});
 		const client = store.add(await connect().remote.acquireClient(authorization, cancellationToken()));
 		const first = await client.users.listEmails(cancellationToken(), { maxPages: 2 });
 		const second = await client.users.listEmails(cancellationToken(), { maxPages: 2 });
-		assert.deepStrictEqual({ first, second, requests }, {
-			first: ['1', '2'].map(page => ({ email: `${page}@example.test`, primary: false, verified: true, visibility: null })),
-			second: first,
-			requests: [
-				{ page: null, etag: null }, { page: '2', etag: null },
-				{ page: null, etag: '"1"' }, { page: '2', etag: '"2"' },
-			],
-		});
+		assert.deepStrictEqual(
+			{ first, second, requests },
+			{
+				first: ['1', '2'].map(page => ({ email: `${page}@example.test`, primary: false, verified: true, visibility: null })),
+				second: first,
+				requests: [
+					{ page: null, etag: null },
+					{ page: '2', etag: null },
+					{ page: null, etag: '"1"' },
+					{ page: '2', etag: '"2"' }
+				]
+			}
+		);
 	});
 
 	test('collects GraphQL pages over IPC and preserves the final cursor at an explicit limit', async () => {
-		for (const options of [
-			{}, { maxPages: 1 }, { maxPages: 1, pageLimitBehavior: 'returnPartial' }, { maxPages: 2 },
-		] satisfies PaginationOptions[]) {
+		for (const options of [{}, { maxPages: 1 }, { maxPages: 1, pageLimitBehavior: 'returnPartial' }, { maxPages: 2 }] satisfies PaginationOptions[]) {
 			const first = {
 				nodes: [{ id: 'T_1', isResolved: false, comments: { nodes: [] } }, null],
-				pageInfo: { endCursor: 'next', hasNextPage: true },
+				pageInfo: { endCursor: 'next', hasNextPage: true }
 			};
 			const last = {
 				nodes: [{ id: 'T_2', isResolved: true, comments: { nodes: [null] } }],
-				pageInfo: { endCursor: 'end', hasNextPage: false },
+				pageInfo: { endCursor: 'end', hasNextPage: false }
 			};
 			const variables: unknown[] = [];
 			const { connect } = setup(async (input, init) => {
@@ -1472,16 +1877,22 @@ suite('GitHub authenticated IPC clients', () => {
 			});
 			const client = store.add(await connect().remote.acquireClient(authorization, cancellationToken()));
 			const result = client.reviews.listThreadSummaries('PR_1', cancellationToken(), {
-				...options, caller: 'test.pagination', deadline: Date.now() + 10_000, query: { first: 2, after: 'start' },
+				...options,
+				caller: 'test.pagination',
+				deadline: Date.now() + 10_000,
+				query: { first: 2, after: 'start' }
 			});
 			if (options.maxPages === 1 && options.pageLimitBehavior !== 'returnPartial') {
 				await assert.rejects(result, PaginationLimitError);
 				assert.strictEqual(variables.length, 1);
 			} else {
-				assert.deepStrictEqual({ result: await result, variables }, {
-					result: options.maxPages === 2 ? { nodes: [...first.nodes, ...last.nodes], pageInfo: last.pageInfo } : first,
-					variables: (options.maxPages === 2 ? ['start', 'next'] : ['start']).map(after => ({ pullRequestId: 'PR_1', first: 2, after })),
-				});
+				assert.deepStrictEqual(
+					{ result: await result, variables },
+					{
+						result: options.maxPages === 2 ? { nodes: [...first.nodes, ...last.nodes], pageInfo: last.pageInfo } : first,
+						variables: (options.maxPages === 2 ? ['start', 'next'] : ['start']).map(after => ({ pullRequestId: 'PR_1', first: 2, after }))
+					}
+				);
 			}
 		}
 	});
@@ -1498,26 +1909,42 @@ suite('GitHub authenticated IPC clients', () => {
 					data: {
 						node: {
 							reviewThreads: {
-								nodes: [], pageInfo: { endCursor, hasNextPage: true },
+								nodes: [],
+								pageInfo: { endCursor, hasNextPage: true }
 							}
 						}
 					}
 				});
 			});
 			const client = store.add(await connect().remote.acquireClient(authorization, cancellationToken()));
-			await assert.rejects(client.reviews.listThreadSummaries('PR_1', cancellationToken(), {
-				query: { after: 'start' }, maxPages: 1, pageLimitBehavior: 'returnPartial',
-			}), { kind: 'malformedResponse' });
+			await assert.rejects(
+				client.reviews.listThreadSummaries('PR_1', cancellationToken(), {
+					query: { after: 'start' },
+					maxPages: 1,
+					pageLimitBehavior: 'returnPartial'
+				}),
+				{ kind: 'malformedResponse' }
+			);
 			assert.strictEqual(calls, 1);
 		}
 	});
 
 	test('collecting review threads leaves nested comments independently paginated', async () => {
 		const thread: ReviewThread = {
-			id: 'T_1', path: 'a.ts', line: 1, originalLine: 1, startLine: null, originalStartLine: null,
-			diffSide: 'RIGHT', startDiffSide: null, isOutdated: false, isResolved: false,
-			viewerCanReply: true, viewerCanResolve: true, viewerCanUnresolve: false,
-			comments: { nodes: [null], pageInfo: { endCursor: 'comments-next', hasNextPage: true } },
+			id: 'T_1',
+			path: 'a.ts',
+			line: 1,
+			originalLine: 1,
+			startLine: null,
+			originalStartLine: null,
+			diffSide: 'RIGHT',
+			startDiffSide: null,
+			isOutdated: false,
+			isResolved: false,
+			viewerCanReply: true,
+			viewerCanResolve: true,
+			viewerCanUnresolve: false,
+			comments: { nodes: [null], pageInfo: { endCursor: 'comments-next', hasNextPage: true } }
 		};
 		let calls = 0;
 		const { connect } = setup(async (input, init) => {
@@ -1531,7 +1958,7 @@ suite('GitHub authenticated IPC clients', () => {
 					node: {
 						reviewThreads: {
 							nodes: [{ ...thread, id: `T_${++calls}` }],
-							pageInfo: { endCursor: `threads-${calls}`, hasNextPage: calls === 1 },
+							pageInfo: { endCursor: `threads-${calls}`, hasNextPage: calls === 1 }
 						}
 					}
 				}
@@ -1539,7 +1966,8 @@ suite('GitHub authenticated IPC clients', () => {
 		});
 		const client = store.add(await connect().remote.acquireClient(authorization, cancellationToken()));
 		assert.deepStrictEqual(await client.reviews.listThreads('PR_1', cancellationToken(), { maxPages: 2 }), {
-			nodes: [thread, { ...thread, id: 'T_2' }], pageInfo: { endCursor: 'threads-2', hasNextPage: false },
+			nodes: [thread, { ...thread, id: 'T_2' }],
+			pageInfo: { endCursor: 'threads-2', hasNextPage: false }
 		});
 		assert.strictEqual(calls, 2);
 	});
@@ -1557,7 +1985,8 @@ suite('GitHub authenticated IPC clients', () => {
 						data: {
 							node: {
 								reviewThreads: {
-									nodes: [null], pageInfo: { endCursor: 'next', hasNextPage: true },
+									nodes: [null],
+									pageInfo: { endCursor: 'next', hasNextPage: true }
 								}
 							}
 						}
@@ -1565,22 +1994,34 @@ suite('GitHub authenticated IPC clients', () => {
 				}
 				return Response.json({
 					data: {
-						node: ending === 'absent' || ending === 'error' ? null : {
-							reviewThreads: {
-								nodes: ending === 'nullNodes' ? null : ending === 'schema' ? [{}] : [],
-								pageInfo: { endCursor: ending === 'missingCursor' ? null : 'next', hasNextPage: ending === 'cycle' || ending === 'missingCursor' },
-							}
-						}
+						node:
+							ending === 'absent' || ending === 'error'
+								? null
+								: {
+										reviewThreads: {
+											nodes: ending === 'nullNodes' ? null : ending === 'schema' ? [{}] : [],
+											pageInfo: {
+												endCursor: ending === 'missingCursor' ? null : 'next',
+												hasNextPage: ending === 'cycle' || ending === 'missingCursor'
+											}
+										}
+									}
 					},
-					...(ending === 'error' ? { errors } : {}),
+					...(ending === 'error' ? { errors } : {})
 				});
 			});
 			const client = store.add(await connect().remote.acquireClient(authorization, cancellationToken()));
 			const result = client.reviews.listThreadSummaries('PR_1', cancellationToken(), { maxPages: 3, pageLimitBehavior: 'returnPartial' });
 			if (ending === 'absent' || ending === 'nullNodes') {
-				assert.deepStrictEqual(await result, ending === 'absent' ? null : {
-					nodes: null, pageInfo: { endCursor: 'next', hasNextPage: false },
-				});
+				assert.deepStrictEqual(
+					await result,
+					ending === 'absent'
+						? null
+						: {
+								nodes: null,
+								pageInfo: { endCursor: 'next', hasNextPage: false }
+							}
+				);
 			} else {
 				await assert.rejects(result, ending === 'schema' ? SchemaError : { kind: ending === 'error' ? 'authorization' : 'malformedResponse' });
 			}
@@ -1590,15 +2031,22 @@ suite('GitHub authenticated IPC clients', () => {
 
 	test('lists pull request connections with cursor pagination without changing REST listing', async () => {
 		const pullRequest: PullRequestListItem = {
-			id: 'PR_1', number: 1, url: 'https://github.com/o/r/pull/1', title: 'First pull request',
+			id: 'PR_1',
+			number: 1,
+			url: 'https://github.com/o/r/pull/1',
+			title: 'First pull request',
 			author: { __typename: 'User', login: 'author', avatarUrl: 'https://avatars.githubusercontent.com/u/1', url: 'https://github.com/author' },
-			headRefName: 'feature/one', isCrossRepository: true, isDraft: true,
-			updatedAt: '2026-10-14T00:00:00+01:00', additions: 7, deletions: 0,
+			headRefName: 'feature/one',
+			isCrossRepository: true,
+			isDraft: true,
+			updatedAt: '2026-10-14T00:00:00+01:00',
+			additions: 7,
+			deletions: 0
 		};
 		const firstPage = { nodes: [pullRequest, null], pageInfo: { endCursor: 'opaque+/=', hasNextPage: true } };
 		const secondPage = {
 			nodes: [{ ...pullRequest, id: 'PR_2', number: 2, url: 'https://github.com/o/r/pull/2', author: null, isCrossRepository: false, isDraft: false }],
-			pageInfo: { endCursor: 'last', hasNextPage: false },
+			pageInfo: { endCursor: 'last', hasNextPage: false }
 		};
 		const requests: { url: string; method: string | undefined }[] = [];
 		const queries: ReturnType<typeof parseGraphQLRequest>[] = [];
@@ -1618,8 +2066,9 @@ suite('GitHub authenticated IPC clients', () => {
 		const repository = { owner: 'o', repo: 'r' };
 		const first = await client.pullRequests.listConnection(repository, cancellationToken());
 		const second = await client.pullRequests.listConnection(repository, cancellationToken(), {
-			caller: 'test.pullRequests', deadline: Date.now() + 10_000,
-			query: { first: 1, after: first?.pageInfo.endCursor ?? undefined },
+			caller: 'test.pullRequests',
+			deadline: Date.now() + 10_000,
+			query: { first: 1, after: first?.pageInfo.endCursor ?? undefined }
 		});
 		const rest = await client.pullRequests.list(repository, cancellationToken(), { query: { state: 'closed', per_page: 10 } });
 		const expectedQuery = [
@@ -1628,23 +2077,31 @@ suite('GitHub authenticated IPC clients', () => {
 			'pullRequests(first: $first, after: $after, states: OPEN, orderBy: { field: UPDATED_AT, direction: DESC }) {',
 			'nodes { id number url title author { __typename login avatarUrl url }',
 			'headRefName isCrossRepository isDraft updatedAt additions deletions }',
-			'pageInfo { endCursor hasNextPage } } } }',
+			'pageInfo { endCursor hasNextPage } } } }'
 		].join(' ');
-		assert.deepStrictEqual({
-			first, second, rest, requests,
-			queries: queries.map(({ query, variables }) => ({ query: query.replace(/\s+/g, ' ').trim(), variables })),
-		}, {
-			first: firstPage, second: secondPage, rest: [],
-			requests: [
-				{ url: 'https://api.github.com/graphql', method: 'POST' },
-				{ url: 'https://api.github.com/graphql', method: 'POST' },
-				{ url: 'https://api.github.com/repos/o/r/pulls?state=closed&per_page=10', method: 'GET' },
-			],
-			queries: [
-				{ query: expectedQuery, variables: { owner: 'o', name: 'r' } },
-				{ query: expectedQuery, variables: { owner: 'o', name: 'r', first: 1, after: 'opaque+/=' } },
-			],
-		});
+		assert.deepStrictEqual(
+			{
+				first,
+				second,
+				rest,
+				requests,
+				queries: queries.map(({ query, variables }) => ({ query: query.replace(/\s+/g, ' ').trim(), variables }))
+			},
+			{
+				first: firstPage,
+				second: secondPage,
+				rest: [],
+				requests: [
+					{ url: 'https://api.github.com/graphql', method: 'POST' },
+					{ url: 'https://api.github.com/graphql', method: 'POST' },
+					{ url: 'https://api.github.com/repos/o/r/pulls?state=closed&per_page=10', method: 'GET' }
+				],
+				queries: [
+					{ query: expectedQuery, variables: { owner: 'o', name: 'r' } },
+					{ query: expectedQuery, variables: { owner: 'o', name: 'r', first: 1, after: 'opaque+/=' } }
+				]
+			}
+		);
 	});
 
 	test('distinguishes absent and empty pull request connections and rejects malformed results', async () => {
@@ -1655,7 +2112,7 @@ suite('GitHub authenticated IPC clients', () => {
 			{ repository: { pullRequests: empty } },
 			{ repository: { pullRequests: nullable } },
 			{ repository: { pullRequests: { ...empty, nodes: [{}] } } },
-			{ repository: { pullRequests: { ...empty, pageInfo: { endCursor: null, hasNextPage: 'false' } } } },
+			{ repository: { pullRequests: { ...empty, pageInfo: { endCursor: null, hasNextPage: 'false' } } } }
 		];
 		const { connect } = setup(async input => {
 			if (new URL(String(input)).pathname === '/user') {
@@ -1667,11 +2124,14 @@ suite('GitHub authenticated IPC clients', () => {
 		});
 		const client = store.add(await connect().remote.acquireClient(authorization, cancellationToken()));
 		const repository = { owner: 'o', repo: 'r' };
-		assert.deepStrictEqual([
-			await client.pullRequests.listConnection(repository, cancellationToken()),
-			await client.pullRequests.listConnection(repository, cancellationToken()),
-			await client.pullRequests.listConnection(repository, cancellationToken()),
-		], [null, empty, nullable]);
+		assert.deepStrictEqual(
+			[
+				await client.pullRequests.listConnection(repository, cancellationToken()),
+				await client.pullRequests.listConnection(repository, cancellationToken()),
+				await client.pullRequests.listConnection(repository, cancellationToken())
+			],
+			[null, empty, nullable]
+		);
 		await assert.rejects(client.pullRequests.listConnection(repository, cancellationToken()), SchemaError);
 		await assert.rejects(client.pullRequests.listConnection(repository, cancellationToken()), SchemaError);
 	});
@@ -1686,31 +2146,43 @@ suite('GitHub authenticated IPC clients', () => {
 			const { query, variables } = parseGraphQLRequest(JSON.parse(String(init?.body)));
 			assert.ok(variables);
 			assert.match(query, /query IssueClosingPullRequestCounts\(\$owner: String!, \$repo: String!\) \{\s*repository\(owner: \$owner, name: \$repo\)/);
-			const selections = [...query.matchAll(/issue(?<number>\d+): issue\(number: \d+\) \{\s*closedByPullRequestsReferences\(first: 1, includeClosedPrs: true\) \{ totalCount \}\s*\}/g)];
+			const selections = [
+				...query.matchAll(
+					/issue(?<number>\d+): issue\(number: \d+\) \{\s*closedByPullRequestsReferences\(first: 1, includeClosedPrs: true\) \{ totalCount \}\s*\}/g
+				)
+			];
 			const numbers = selections.map(match => Number(match.groups!.number));
 			batches.push({
 				numbers,
 				variables: parse.object({ owner: parse.string, repo: parse.string })(variables),
-				selections: selections.map(match => match[0].replace(/\s+/g, ' ')),
+				selections: selections.map(match => match[0].replace(/\s+/g, ' '))
 			});
 			return Response.json({
 				data: {
-					repository: Object.fromEntries(numbers.map(number => [
-						`issue${number}`, number === 3 ? null : { closedByPullRequestsReferences: number === 4 ? null : { totalCount: number % 3 } },
-					]))
+					repository: Object.fromEntries(
+						numbers.map(number => [
+							`issue${number}`,
+							number === 3 ? null : { closedByPullRequestsReferences: number === 4 ? null : { totalCount: number % 3 } }
+						])
+					)
 				}
 			});
 		});
 		const client = store.add(await connect().remote.acquireClient(authorization, cancellationToken()));
 		const counts = await client.issues.getClosingPullRequestCounts({ owner: 'o', repo: 'r' }, [...numbers, 1], cancellationToken());
-		assert.deepStrictEqual({ counts, batches }, {
-			counts: Object.fromEntries(numbers.map(number => [number, number === 3 || number === 4 ? null : number % 3])),
-			batches: [numbers.slice(0, 50), numbers.slice(50)].map(numbers => ({
-				numbers,
-				variables: { owner: 'o', repo: 'r' },
-				selections: numbers.map(number => `issue${number}: issue(number: ${number}) { closedByPullRequestsReferences(first: 1, includeClosedPrs: true) { totalCount } }`),
-			})),
-		});
+		assert.deepStrictEqual(
+			{ counts, batches },
+			{
+				counts: Object.fromEntries(numbers.map(number => [number, number === 3 || number === 4 ? null : number % 3])),
+				batches: [numbers.slice(0, 50), numbers.slice(50)].map(numbers => ({
+					numbers,
+					variables: { owner: 'o', repo: 'r' },
+					selections: numbers.map(
+						number => `issue${number}: issue(number: ${number}) { closedByPullRequestsReferences(first: 1, includeClosedPrs: true) { totalCount } }`
+					)
+				}))
+			}
+		);
 	});
 
 	test('skips empty closing PR linkage reads and validates all numbers before dispatch', async () => {
@@ -1719,14 +2191,18 @@ suite('GitHub authenticated IPC clients', () => {
 		const repository = { owner: 'o', repo: 'r' };
 		assert.deepStrictEqual(await client.issues.getClosingPullRequestCounts(repository, [], cancellationToken()), {});
 		for (const invalid of [0, -1, 1.5, NaN, Infinity, 2_147_483_648]) {
-			await assert.rejects(client.issues.getClosingPullRequestCounts(repository, [
-				...Array.from({ length: 50 }, (_, index) => index + 1), invalid,
-			], cancellationToken()), SchemaError);
+			await assert.rejects(
+				client.issues.getClosingPullRequestCounts(repository, [...Array.from({ length: 50 }, (_, index) => index + 1), invalid], cancellationToken()),
+				SchemaError
+			);
 		}
 		await assert.rejects(client.issues.getClosingPullRequestCounts(repository, [], CancellationToken.Cancelled), isCancellationError);
-		await assert.rejects(client.issues.getClosingPullRequestCounts(repository, [1], cancellationToken(), {
-			deadline: Date.now() - 1,
-		}), { kind: 'timeout', requestDispatched: false });
+		await assert.rejects(
+			client.issues.getClosingPullRequestCounts(repository, [1], cancellationToken(), {
+				deadline: Date.now() - 1
+			}),
+			{ kind: 'timeout', requestDispatched: false }
+		);
 	});
 
 	test('preserves unavailable closing PR linkage and rejects missing or malformed counts', async () => {
@@ -1735,8 +2211,8 @@ suite('GitHub authenticated IPC clients', () => {
 			{ repository: { issue1: null } },
 			{ repository: {} },
 			...[undefined, null, -1, 0.5, '1'].map(totalCount => ({
-				repository: { issue1: { closedByPullRequestsReferences: { totalCount } } },
-			})),
+				repository: { issue1: { closedByPullRequestsReferences: { totalCount } } }
+			}))
 		];
 		const { connect } = setup(async input => {
 			if (new URL(String(input)).pathname === '/user') {
@@ -1748,10 +2224,13 @@ suite('GitHub authenticated IPC clients', () => {
 		});
 		const client = store.add(await connect().remote.acquireClient(authorization, cancellationToken()));
 		const repository = { owner: 'o', repo: 'r' };
-		assert.deepStrictEqual([
-			await client.issues.getClosingPullRequestCounts(repository, [1], cancellationToken()),
-			await client.issues.getClosingPullRequestCounts(repository, [1], cancellationToken()),
-		], [null, { 1: null }]);
+		assert.deepStrictEqual(
+			[
+				await client.issues.getClosingPullRequestCounts(repository, [1], cancellationToken()),
+				await client.issues.getClosingPullRequestCounts(repository, [1], cancellationToken())
+			],
+			[null, { 1: null }]
+		);
 		while (responses.length > 0) {
 			await assert.rejects(client.issues.getClosingPullRequestCounts(repository, [1], cancellationToken()), SchemaError);
 		}
@@ -1770,22 +2249,36 @@ suite('GitHub authenticated IPC clients', () => {
 			const { query } = parseGraphQLRequest(JSON.parse(String(init?.body)));
 			return Response.json({
 				data: {
-					repository: Object.fromEntries([...query.matchAll(/(?<alias>issue\d+):/g)]
-						.map(match => [match.groups!.alias, { closedByPullRequestsReferences: { totalCount: 1 } }]))
+					repository: Object.fromEntries(
+						[...query.matchAll(/(?<alias>issue\d+):/g)].map(match => [match.groups!.alias, { closedByPullRequestsReferences: { totalCount: 1 } }])
+					)
 				}
 			});
 		});
 		const client = store.add(await connect().remote.acquireClient(authorization, cancellationToken()));
-		await assert.rejects(client.issues.getClosingPullRequestCounts({ owner: 'o', repo: 'r' },
-			Array.from({ length: 51 }, (_, index) => index + 1), cancellationToken()), { kind: 'authorization', graphQLErrors: errors });
+		await assert.rejects(
+			client.issues.getClosingPullRequestCounts(
+				{ owner: 'o', repo: 'r' },
+				Array.from({ length: 51 }, (_, index) => index + 1),
+				cancellationToken()
+			),
+			{ kind: 'authorization', graphQLErrors: errors }
+		);
 		assert.strictEqual(calls, 2);
 	});
 
 	test('searches recent assigned issues with update timestamps over IPC', async () => {
 		const issue = {
-			id: 1, node_id: 'I_1', number: 1, title: 'Assigned issue', html_url: 'https://github.com/o/r/issues/1',
-			repository_url: 'https://api.github.com/repos/o/r', state: 'open', updated_at: '2026-10-14T01:00:00Z',
-			user: null, score: 1,
+			id: 1,
+			node_id: 'I_1',
+			number: 1,
+			title: 'Assigned issue',
+			html_url: 'https://github.com/o/r/issues/1',
+			repository_url: 'https://api.github.com/repos/o/r',
+			state: 'open',
+			updated_at: '2026-10-14T01:00:00Z',
+			user: null,
+			score: 1
 		};
 		const page = { total_count: 1, incomplete_results: false, items: [issue] };
 		const requests: { url: string; authenticated: boolean }[] = [];
@@ -1799,40 +2292,61 @@ suite('GitHub authenticated IPC clients', () => {
 		});
 		const client = store.add(await connect().remote.acquireClient(authorization, cancellationToken()));
 		const result = await client.search.issues('repo:o/r is:open assignee:@me', cancellationToken(), {
-			query: { per_page: 5, sort: 'updated', order: 'desc' },
+			query: { per_page: 5, sort: 'updated', order: 'desc' }
 		});
-		assert.deepStrictEqual({ result, requests }, {
-			result: page,
-			requests: [{
-				url: 'https://api.github.com/search/issues?per_page=5&sort=updated&order=desc&q=is%3Aissue+repo%3Ao%2Fr+is%3Aopen+assignee%3A%40me',
-				authenticated: true,
-			}],
-		});
+		assert.deepStrictEqual(
+			{ result, requests },
+			{
+				result: page,
+				requests: [
+					{
+						url: 'https://api.github.com/search/issues?per_page=5&sort=updated&order=desc&q=is%3Aissue+repo%3Ao%2Fr+is%3Aopen+assignee%3A%40me',
+						authenticated: true
+					}
+				]
+			}
+		);
 	});
 
 	test('searches pull requests with cursor pagination and latest commit status', async () => {
 		const pullRequest: PullRequestSearchItem = {
-			id: 'PR_1', number: 1, url: 'https://github.com/o/r/pull/1', title: 'Review this change',
+			id: 'PR_1',
+			number: 1,
+			url: 'https://github.com/o/r/pull/1',
+			title: 'Review this change',
 			author: { __typename: 'User', login: 'author', avatarUrl: '', url: 'https://github.com/author' },
-			headRefName: 'feature', isCrossRepository: true, isDraft: false,
-			updatedAt: '2026-10-14T01:00:00Z', additions: 3, deletions: 2,
+			headRefName: 'feature',
+			isCrossRepository: true,
+			isDraft: false,
+			updatedAt: '2026-10-14T01:00:00Z',
+			additions: 3,
+			deletions: 2,
 			mergeable: 'CONFLICTING',
-			commits: { nodes: [{ commit: { committedDate: '2026-10-14T00:30:00+01:00', statusCheckRollup: { state: 'FAILURE' } } }] },
+			commits: { nodes: [{ commit: { committedDate: '2026-10-14T00:30:00+01:00', statusCheckRollup: { state: 'FAILURE' } } }] }
 		};
 		const firstPage = { nodes: [pullRequest, null], pageInfo: { endCursor: 'opaque+/=', hasNextPage: true } };
 		const secondPage = {
-			nodes: [{
-				...pullRequest, author: null, isDraft: true, mergeable: 'UNKNOWN',
-				commits: { nodes: [{ commit: { committedDate: '2026-10-14T00:30:00Z', statusCheckRollup: null } }] },
-			}],
-			pageInfo: { endCursor: 'last', hasNextPage: false },
+			nodes: [
+				{
+					...pullRequest,
+					author: null,
+					isDraft: true,
+					mergeable: 'UNKNOWN',
+					commits: { nodes: [{ commit: { committedDate: '2026-10-14T00:30:00Z', statusCheckRollup: null } }] }
+				}
+			],
+			pageInfo: { endCursor: 'last', hasNextPage: false }
 		};
 		const emptyPage = { nodes: [], pageInfo: { endCursor: null, hasNextPage: false } };
 		const authoredPage = {
 			nodes: [{ nodes: [] }, { nodes: [null] }, { nodes: null }].map((commits, index) => ({
-				...pullRequest, id: `PR_${index + 2}`, number: index + 2, mergeable: 'MERGEABLE', commits,
+				...pullRequest,
+				id: `PR_${index + 2}`,
+				number: index + 2,
+				mergeable: 'MERGEABLE',
+				commits
 			})),
-			pageInfo: { endCursor: 'authored-last', hasNextPage: false },
+			pageInfo: { endCursor: 'authored-last', hasNextPage: false }
 		};
 		const pages = [firstPage, secondPage, emptyPage, authoredPage];
 		const queries: ReturnType<typeof parseGraphQLRequest>[] = [];
@@ -1849,8 +2363,9 @@ suite('GitHub authenticated IPC clients', () => {
 		const expression = 'repo:o/r is:open review-requested:@me sort:updated-desc';
 		const first = await client.search.pullRequests(expression, cancellationToken());
 		const second = await client.search.pullRequests(expression, cancellationToken(), {
-			caller: 'test.search', deadline: Date.now() + 10_000,
-			query: { first: 1, after: first.pageInfo.endCursor ?? undefined },
+			caller: 'test.search',
+			deadline: Date.now() + 10_000,
+			query: { first: 1, after: first.pageInfo.endCursor ?? undefined }
 		});
 		const assigned = await client.search.pullRequests('repo:o/r is:open assignee:@me sort:updated-desc', cancellationToken());
 		const authored = await client.search.pullRequests('repo:o/r is:open author:@me sort:updated-desc', cancellationToken(), { query: { first: 5 } });
@@ -1860,20 +2375,29 @@ suite('GitHub authenticated IPC clients', () => {
 			'nodes { ... on PullRequest { id number url title author { __typename login avatarUrl url }',
 			'headRefName isCrossRepository isDraft updatedAt additions deletions',
 			'mergeable commits(last: 1) { nodes { commit { committedDate statusCheckRollup { state } } } } } }',
-			'pageInfo { endCursor hasNextPage } } }',
+			'pageInfo { endCursor hasNextPage } } }'
 		].join(' ');
-		assert.deepStrictEqual({
-			first, second, assigned, authored,
-			queries: queries.map(({ query, variables }) => ({ query: query.replace(/\s+/g, ' ').trim(), variables })),
-		}, {
-			first: firstPage, second: secondPage, assigned: emptyPage, authored: authoredPage,
-			queries: [
-				{ query: expectedQuery, variables: { query: `is:pr ${expression}` } },
-				{ query: expectedQuery, variables: { first: 1, after: 'opaque+/=', query: `is:pr ${expression}` } },
-				{ query: expectedQuery, variables: { query: 'is:pr repo:o/r is:open assignee:@me sort:updated-desc' } },
-				{ query: expectedQuery, variables: { first: 5, query: 'is:pr repo:o/r is:open author:@me sort:updated-desc' } },
-			],
-		});
+		assert.deepStrictEqual(
+			{
+				first,
+				second,
+				assigned,
+				authored,
+				queries: queries.map(({ query, variables }) => ({ query: query.replace(/\s+/g, ' ').trim(), variables }))
+			},
+			{
+				first: firstPage,
+				second: secondPage,
+				assigned: emptyPage,
+				authored: authoredPage,
+				queries: [
+					{ query: expectedQuery, variables: { query: `is:pr ${expression}` } },
+					{ query: expectedQuery, variables: { first: 1, after: 'opaque+/=', query: `is:pr ${expression}` } },
+					{ query: expectedQuery, variables: { query: 'is:pr repo:o/r is:open assignee:@me sort:updated-desc' } },
+					{ query: expectedQuery, variables: { first: 5, query: 'is:pr repo:o/r is:open author:@me sort:updated-desc' } }
+				]
+			}
+		);
 	});
 
 	test('preserves nullable PR search nodes and rejects malformed or partial results', async () => {
@@ -1883,7 +2407,7 @@ suite('GitHub authenticated IPC clients', () => {
 			{ data: { search: nullable } },
 			{ data: { search: null } },
 			{ data: { search: { ...nullable, nodes: [{}] } } },
-			{ data: { search: nullable }, errors },
+			{ data: { search: nullable }, errors }
 		];
 		const { connect } = setup(async input => {
 			if (new URL(String(input)).pathname === '/user') {
@@ -1909,30 +2433,40 @@ suite('GitHub authenticated IPC clients', () => {
 			await assert.rejects(client.search.pullRequests('repo:o/r', cancellationToken(), { query: { first } }), { kind: 'validation' });
 			await assert.rejects(client.reviews.listThreadSummaries('PR_1', cancellationToken(), { query: { first } }), { kind: 'validation' });
 		}
-		await assert.rejects(client.pullRequests.listConnection(repository, cancellationToken(), {
-			deadline: Date.now() - 1,
-		}), { kind: 'timeout', requestDispatched: false });
-		await assert.rejects(client.search.pullRequests('repo:o/r', cancellationToken(), {
-			deadline: Date.now() - 1,
-		}), { kind: 'timeout', requestDispatched: false });
-		await assert.rejects(client.reviews.listThreadSummaries('PR_1', cancellationToken(), {
-			deadline: Date.now() - 1,
-		}), { kind: 'timeout', requestDispatched: false });
+		await assert.rejects(
+			client.pullRequests.listConnection(repository, cancellationToken(), {
+				deadline: Date.now() - 1
+			}),
+			{ kind: 'timeout', requestDispatched: false }
+		);
+		await assert.rejects(
+			client.search.pullRequests('repo:o/r', cancellationToken(), {
+				deadline: Date.now() - 1
+			}),
+			{ kind: 'timeout', requestDispatched: false }
+		);
+		await assert.rejects(
+			client.reviews.listThreadSummaries('PR_1', cancellationToken(), {
+				deadline: Date.now() - 1
+			}),
+			{ kind: 'timeout', requestDispatched: false }
+		);
 	});
 
 	test('paginates lightweight review thread summaries using the newest comment', async () => {
 		const thread: ReviewThreadSummary = {
-			id: 'T_1', isResolved: false,
-			comments: { nodes: [{ createdAt: '2026-10-14T01:30:00+01:00' }] },
+			id: 'T_1',
+			isResolved: false,
+			comments: { nodes: [{ createdAt: '2026-10-14T01:30:00+01:00' }] }
 		};
 		const firstPage = { nodes: [thread, null], pageInfo: { endCursor: 'threads-next', hasNextPage: true } };
 		const secondPage = {
 			nodes: [
 				{ ...thread, id: 'T_2', isResolved: true, comments: { nodes: [] } },
 				{ ...thread, id: 'T_3', comments: { nodes: [null] } },
-				{ ...thread, id: 'T_4', comments: { nodes: null } },
+				{ ...thread, id: 'T_4', comments: { nodes: null } }
 			],
-			pageInfo: { endCursor: 'threads-last', hasNextPage: false },
+			pageInfo: { endCursor: 'threads-last', hasNextPage: false }
 		};
 		const pages = [firstPage, secondPage];
 		const queries: ReturnType<typeof parseGraphQLRequest>[] = [];
@@ -1948,26 +2482,32 @@ suite('GitHub authenticated IPC clients', () => {
 		const client = store.add(await connect().remote.acquireClient(authorization, cancellationToken()));
 		const first = await client.reviews.listThreadSummaries('PR_1', cancellationToken());
 		const second = await client.reviews.listThreadSummaries('PR_1', cancellationToken(), {
-			caller: 'test.threadSummaries', deadline: Date.now() + 10_000,
-			query: { first: 3, after: first?.pageInfo.endCursor ?? undefined },
+			caller: 'test.threadSummaries',
+			deadline: Date.now() + 10_000,
+			query: { first: 3, after: first?.pageInfo.endCursor ?? undefined }
 		});
 		const expectedQuery = [
 			'query ListReviewThreadSummaries($pullRequestId: ID!, $first: Int! = 100, $after: String) {',
 			'node(id: $pullRequestId) { ... on PullRequest {',
 			'reviewThreads(first: $first, after: $after) {',
 			'nodes { id isResolved comments(last: 1) { nodes { createdAt } } }',
-			'pageInfo { endCursor hasNextPage } } } } }',
+			'pageInfo { endCursor hasNextPage } } } } }'
 		].join(' ');
-		assert.deepStrictEqual({
-			first, second,
-			queries: queries.map(({ query, variables }) => ({ query: query.replace(/\s+/g, ' ').trim(), variables })),
-		}, {
-			first: firstPage, second: secondPage,
-			queries: [
-				{ query: expectedQuery, variables: { pullRequestId: 'PR_1' } },
-				{ query: expectedQuery, variables: { pullRequestId: 'PR_1', first: 3, after: 'threads-next' } },
-			],
-		});
+		assert.deepStrictEqual(
+			{
+				first,
+				second,
+				queries: queries.map(({ query, variables }) => ({ query: query.replace(/\s+/g, ' ').trim(), variables }))
+			},
+			{
+				first: firstPage,
+				second: secondPage,
+				queries: [
+					{ query: expectedQuery, variables: { pullRequestId: 'PR_1' } },
+					{ query: expectedQuery, variables: { pullRequestId: 'PR_1', first: 3, after: 'threads-next' } }
+				]
+			}
+		);
 	});
 
 	test('preserves absent and empty review summaries and rejects malformed timestamps', async () => {
@@ -1978,8 +2518,8 @@ suite('GitHub authenticated IPC clients', () => {
 			{ node: { reviewThreads: empty } },
 			{ node: { reviewThreads: nullable } },
 			...[undefined, null, 'not-a-date', '2026-10-14T01:30:00'].map(createdAt => ({
-				node: { reviewThreads: { ...empty, nodes: [{ id: 'T_1', isResolved: false, comments: { nodes: [{ createdAt }] } }] } },
-			})),
+				node: { reviewThreads: { ...empty, nodes: [{ id: 'T_1', isResolved: false, comments: { nodes: [{ createdAt }] } }] } }
+			}))
 		];
 		const { connect } = setup(async input => {
 			if (new URL(String(input)).pathname === '/user') {
@@ -1990,11 +2530,14 @@ suite('GitHub authenticated IPC clients', () => {
 			return Response.json({ data });
 		});
 		const client = store.add(await connect().remote.acquireClient(authorization, cancellationToken()));
-		assert.deepStrictEqual([
-			await client.reviews.listThreadSummaries('PR_1', cancellationToken()),
-			await client.reviews.listThreadSummaries('PR_1', cancellationToken()),
-			await client.reviews.listThreadSummaries('PR_1', cancellationToken()),
-		], [null, empty, nullable]);
+		assert.deepStrictEqual(
+			[
+				await client.reviews.listThreadSummaries('PR_1', cancellationToken()),
+				await client.reviews.listThreadSummaries('PR_1', cancellationToken()),
+				await client.reviews.listThreadSummaries('PR_1', cancellationToken())
+			],
+			[null, empty, nullable]
+		);
 		for (let index = 0; index < 4; index++) {
 			await assert.rejects(client.reviews.listThreadSummaries('PR_1', cancellationToken()), SchemaError);
 		}
@@ -2009,7 +2552,12 @@ suite('GitHub authenticated IPC clients', () => {
 			}
 			assert.strictEqual(typeof init?.body, 'string');
 			const body = parseGraphQLRequest(JSON.parse(String(init?.body)));
-			operations.push({ query: body.query.split('(')[0], variables: body.variables, url, authenticated: new Headers(init?.headers).has('Authorization') });
+			operations.push({
+				query: body.query.split('(')[0],
+				variables: body.variables,
+				url,
+				authenticated: new Headers(init?.headers).has('Authorization')
+			});
 			return body.query.startsWith('query')
 				? Response.json({ data: { node: { reviewThreads: { nodes: [null], pageInfo: { endCursor: 'opaque-next', hasNextPage: true } } } } })
 				: Response.json({ data: { result: { pullRequest: { id: 'PR_1', isDraft: false } } } });
@@ -2018,44 +2566,79 @@ suite('GitHub authenticated IPC clients', () => {
 		const options = { caller: 'test.reviews', deadline: Date.now() + 10_000 };
 		const threads = await client.reviews.listThreads('PR_1', cancellationToken(), { ...options, query: { first: 2, after: 'opaque', commentsFirst: 1 } });
 		const ready = await client.pullRequests.markReadyForReview('PR_1', cancellationToken(), options);
-		assert.deepStrictEqual({ threads, ready, operations }, {
-			threads: { nodes: [null], pageInfo: { endCursor: 'opaque-next', hasNextPage: true } },
-			ready: { id: 'PR_1', isDraft: false },
-			operations: [
-				{ query: 'query ListReviewThreads', variables: { pullRequestId: 'PR_1', first: 2, after: 'opaque', commentsFirst: 1 }, url: 'https://api.github.com/graphql', authenticated: true },
-				{ query: 'mutation MarkReadyForReview', variables: { input: { pullRequestId: 'PR_1' } }, url: 'https://api.github.com/graphql', authenticated: true },
-			],
-		});
+		assert.deepStrictEqual(
+			{ threads, ready, operations },
+			{
+				threads: { nodes: [null], pageInfo: { endCursor: 'opaque-next', hasNextPage: true } },
+				ready: { id: 'PR_1', isDraft: false },
+				operations: [
+					{
+						query: 'query ListReviewThreads',
+						variables: { pullRequestId: 'PR_1', first: 2, after: 'opaque', commentsFirst: 1 },
+						url: 'https://api.github.com/graphql',
+						authenticated: true
+					},
+					{
+						query: 'mutation MarkReadyForReview',
+						variables: { input: { pullRequestId: 'PR_1' } },
+						url: 'https://api.github.com/graphql',
+						authenticated: true
+					}
+				]
+			}
+		);
 	});
 
 	test('preserves review comment timestamps and reply parents across reads and mutations', async () => {
 		const root: ThreadComment = {
-			id: 'C_1', databaseId: 1, body: 'Root comment', url: 'https://github.com/o/r/pull/1#discussion_r1',
-			createdAt: '2026-10-13T10:00:00Z', updatedAt: '2026-10-13T11:00:00Z',
-			path: 'file.ts', line: null, originalLine: 3,
-			state: 'SUBMITTED', author: null, viewerCanUpdate: true, viewerCanDelete: true,
-			replyTo: null, pullRequestReview: { id: 'R_1', state: 'COMMENTED' },
+			id: 'C_1',
+			databaseId: 1,
+			body: 'Root comment',
+			url: 'https://github.com/o/r/pull/1#discussion_r1',
+			createdAt: '2026-10-13T10:00:00Z',
+			updatedAt: '2026-10-13T11:00:00Z',
+			path: 'file.ts',
+			line: null,
+			originalLine: 3,
+			state: 'SUBMITTED',
+			author: null,
+			viewerCanUpdate: true,
+			viewerCanDelete: true,
+			replyTo: null,
+			pullRequestReview: { id: 'R_1', state: 'COMMENTED' }
 		};
 		const reply: ThreadComment = {
-			...root, id: 'C_2', databaseId: 2, body: 'Reply', url: 'https://github.com/o/r/pull/1#discussion_r2',
-			state: 'PENDING', replyTo: { databaseId: 1 }, pullRequestReview: { id: 'R_2', state: 'PENDING' },
+			...root,
+			id: 'C_2',
+			databaseId: 2,
+			body: 'Reply',
+			url: 'https://github.com/o/r/pull/1#discussion_r2',
+			state: 'PENDING',
+			replyTo: { databaseId: 1 },
+			pullRequestReview: { id: 'R_2', state: 'PENDING' }
 		};
 		const comments = {
 			nodes: [root, reply, { ...reply, id: 'C_3', databaseId: null, replyTo: { databaseId: null } }, null],
-			pageInfo: { endCursor: 'comments-next', hasNextPage: true },
+			pageInfo: { endCursor: 'comments-next', hasNextPage: true }
 		};
 		const thread: ReviewThread = {
-			id: 'T_1', path: 'file.ts', line: 3, originalLine: 3, startLine: null, originalStartLine: null,
-			diffSide: 'RIGHT', startDiffSide: null, isOutdated: false, isResolved: false,
-			viewerCanReply: true, viewerCanResolve: true, viewerCanUnresolve: false, comments,
+			id: 'T_1',
+			path: 'file.ts',
+			line: 3,
+			originalLine: 3,
+			startLine: null,
+			originalStartLine: null,
+			diffSide: 'RIGHT',
+			startDiffSide: null,
+			isOutdated: false,
+			isResolved: false,
+			viewerCanReply: true,
+			viewerCanResolve: true,
+			viewerCanUnresolve: false,
+			comments
 		};
 		const threads = { nodes: [thread, null], pageInfo: { endCursor: 'threads-next', hasNextPage: true } };
-		const responses = [
-			{ node: { reviewThreads: threads } },
-			{ node: { comments } },
-			{ result: { thread } },
-			{ result: { comment: reply } },
-		];
+		const responses = [{ node: { reviewThreads: threads } }, { node: { comments } }, { result: { thread } }, { result: { comment: reply } }];
 		const queries: string[] = [];
 		const { connect } = setup(async (input, init) => {
 			if (new URL(String(input)).pathname === '/user') {
@@ -2071,17 +2654,18 @@ suite('GitHub authenticated IPC clients', () => {
 			await client.reviews.listThreads('PR_1', cancellationToken()),
 			await client.reviews.listThreadComments('T_1', cancellationToken(), { query: { after: 'comments-previous' } }),
 			await client.reviews.createThread({ pullRequestId: 'PR_1', body: root.body, path: thread.path, line: 3 }, cancellationToken()),
-			await client.reviews.replyToThread('T_1', reply.body, cancellationToken(), { pullRequestReviewId: 'R_2' }),
+			await client.reviews.replyToThread('T_1', reply.body, cancellationToken(), { pullRequestReviewId: 'R_2' })
 		];
-		assert.deepStrictEqual({
-			results,
-			metadataSelections: queries.map(query => [
-				query.includes('createdAt'), query.includes('updatedAt'), query.includes('replyTo { databaseId }'),
-			]),
-		}, {
-			results: [threads, comments, thread, reply],
-			metadataSelections: Array.from({ length: 4 }, () => [true, true, true]),
-		});
+		assert.deepStrictEqual(
+			{
+				results,
+				metadataSelections: queries.map(query => [query.includes('createdAt'), query.includes('updatedAt'), query.includes('replyTo { databaseId }')])
+			},
+			{
+				results: [threads, comments, thread, reply],
+				metadataSelections: Array.from({ length: 4 }, () => [true, true, true])
+			}
+		);
 	});
 
 	test('uses the exact Enterprise GraphQL endpoint rather than appending to the REST base', async () => {
@@ -2096,13 +2680,16 @@ suite('GitHub authenticated IPC clients', () => {
 		broker.options = {
 			authorization: { ...grant, accountId: 'account' },
 			apiBaseUri: 'https://enterprise.example.test/api/v3',
-			graphQlUri: 'https://enterprise.example.test/api/graphql',
+			graphQlUri: 'https://enterprise.example.test/api/graphql'
 		};
 		const client = store.add(await remote.acquireClient(grant, cancellationToken()));
-		assert.deepStrictEqual({ result: await client.reviews.listThreadComments('T_1', cancellationToken()), urls }, {
-			result: null,
-			urls: ['https://enterprise.example.test/api/v3/user', 'https://enterprise.example.test/api/graphql'],
-		});
+		assert.deepStrictEqual(
+			{ result: await client.reviews.listThreadComments('T_1', cancellationToken()), urls },
+			{
+				result: null,
+				urls: ['https://enterprise.example.test/api/v3/user', 'https://enterprise.example.test/api/graphql']
+			}
+		);
 	});
 
 	test('preserves GraphQL body text through IPC and only serializes variables once', async () => {
@@ -2123,13 +2710,27 @@ suite('GitHub authenticated IPC clients', () => {
 		const wire = await connection.channel.call<ApiResponseMessage>('request', [{ clientId: 'graphql', target: 'graphql', request }, bodyText]);
 		const provider = new RemoteApiRequestProvider(connection.channel, 'graphql', 'graphql', cancellationToken());
 		let serializations = 0;
-		const parsed = await new CoreClient(provider, provider).graphql('other', query, {
-			toJSON() { serializations++; return { id: 'missing' }; },
-		}, cancellationToken(), parse.object({ node: parse.nullable(parse.object({ id: parse.string })) }));
-		assert.deepStrictEqual({ wire, parsed, bodies, serializations }, {
-			wire: [{ type: 'success', status: 200 }, responseText], parsed: { node: null },
-			bodies: [bodyText, JSON.stringify({ query, variables: { id: 'missing' } })], serializations: 1,
-		});
+		const parsed = await new CoreClient(provider, provider).graphql(
+			'other',
+			query,
+			{
+				toJSON() {
+					serializations++;
+					return { id: 'missing' };
+				}
+			},
+			cancellationToken(),
+			parse.object({ node: parse.nullable(parse.object({ id: parse.string })) })
+		);
+		assert.deepStrictEqual(
+			{ wire, parsed, bodies, serializations },
+			{
+				wire: [{ type: 'success', status: 200 }, responseText],
+				parsed: { node: null },
+				bodies: [bodyText, JSON.stringify({ query, variables: { id: 'missing' } })],
+				serializations: 1
+			}
+		);
 	});
 
 	test('preserves partial GraphQL error details without exposing the partial result as success', async () => {
@@ -2146,13 +2747,24 @@ suite('GitHub authenticated IPC clients', () => {
 		const client = store.add(await connect().remote.acquireClient(authorization, cancellationToken()));
 		await assert.rejects(client.reviews.listThreads('PR_1', cancellationToken()), (error: unknown) => {
 			assert.ok(error instanceof GitHubRequestError);
-			assert.deepStrictEqual({
-				kind: error.kind, status: error.statusCode, errors: error.graphQLErrors,
-				body: error.responseBody, metadata: error.responseMetadata, calls,
-			}, {
-				kind: 'authorization', status: 200, errors, body: responseBody,
-				metadata: { requestId: 'graphql-request' }, calls: 1,
-			});
+			assert.deepStrictEqual(
+				{
+					kind: error.kind,
+					status: error.statusCode,
+					errors: error.graphQLErrors,
+					body: error.responseBody,
+					metadata: error.responseMetadata,
+					calls
+				},
+				{
+					kind: 'authorization',
+					status: 200,
+					errors,
+					body: responseBody,
+					metadata: { requestId: 'graphql-request' },
+					calls: 1
+				}
+			);
 			return true;
 		});
 	});
@@ -2171,14 +2783,28 @@ suite('GitHub authenticated IPC clients', () => {
 		const provider = new RemoteApiRequestProvider(connection.channel, 'graphql', 'graphql', cancellationToken());
 		const request: ApiRequest = { method: 'POST', path: '/', expectedStatus: [200], responseBody: 'json' };
 		for (const override of [
-			{ path: '/repos/o/r' }, { path: '/?operationName=Write' }, { method: 'GET' }, { redirect: 'manual' },
-			{ responseBody: 'none' }, { responseBody: 'text' },
+			{ path: '/repos/o/r' },
+			{ path: '/?operationName=Write' },
+			{ method: 'GET' },
+			{ redirect: 'manual' },
+			{ responseBody: 'none' },
+			{ responseBody: 'text' }
 		] satisfies Partial<ApiRequest>[]) {
-			await assert.rejects(provider.requestText({ ...request, ...override }, cancellationToken(), '{"query":"query { viewer { id } }"}'), { kind: 'validation' });
+			await assert.rejects(provider.requestText({ ...request, ...override }, cancellationToken(), '{"query":"query { viewer { id } }"}'), {
+				kind: 'validation'
+			});
 		}
-		await assert.rejects(provider.requestText(request, cancellationToken(), JSON.stringify({
-			query: 'query Read { viewer { id } } mutation Write { updateIssue(input: {}) { clientMutationId } }', operationName: 'Write',
-		})), { kind: 'validation' });
+		await assert.rejects(
+			provider.requestText(
+				request,
+				cancellationToken(),
+				JSON.stringify({
+					query: 'query Read { viewer { id } } mutation Write { updateIssue(input: {}) { clientMutationId } }',
+					operationName: 'Write'
+				})
+			),
+			{ kind: 'validation' }
+		);
 		assert.strictEqual(calls, 0);
 	});
 
@@ -2227,9 +2853,20 @@ suite('GitHub authenticated IPC clients', () => {
 			const provider = new RemoteApiRequestProvider(connection.channel, 'graphql', 'graphql', cancellationToken());
 			const started = Date.now();
 			try {
-				await assert.rejects(provider.requestText({
-					method: 'POST', path: '/', expectedStatus: [200], responseBody: 'json', options: { deadline: started + 10 },
-				}, cancellationToken(), '{"query":"mutation Write { updateIssue(input: {}) { clientMutationId } }"}'), { kind: 'timeout', requestDispatched: true });
+				await assert.rejects(
+					provider.requestText(
+						{
+							method: 'POST',
+							path: '/',
+							expectedStatus: [200],
+							responseBody: 'json',
+							options: { deadline: started + 10 }
+						},
+						cancellationToken(),
+						'{"query":"mutation Write { updateIssue(input: {}) { clientMutationId } }"}'
+					),
+					{ kind: 'timeout', requestDispatched: true }
+				);
 				assert.deepStrictEqual({ calls, elapsed: Date.now() - started }, { calls: 1, elapsed: 10 });
 			} finally {
 				connection.dispose();
@@ -2258,7 +2895,10 @@ suite('GitHub authenticated IPC clients', () => {
 			});
 			const { remote, connection, broker } = connect();
 			const client = store.add(await remote.acquireClient(authorization, cancellationToken()));
-			const rejected = assert.rejects(client.reviews.resolveThread('T_1', cancellationToken()), ending === 'renewal' ? { kind: 'unknown', message: 'GitHub credential generation was superseded' } : isCancellationError);
+			const rejected = assert.rejects(
+				client.reviews.resolveThread('T_1', cancellationToken()),
+				ending === 'renewal' ? { kind: 'unknown', message: 'GitHub credential generation was superseded' } : isCancellationError
+			);
 			const fetchSignal = await started.p;
 			if (ending === 'dispose') {
 				client.dispose();
@@ -2274,28 +2914,43 @@ suite('GitHub authenticated IPC clients', () => {
 			if (ending === 'renewal') {
 				assert.deepStrictEqual(await client.reviews.listThreads('PR_1', cancellationToken()), null);
 			}
-			assert.deepStrictEqual({ aborted: fetchSignal.isCancellationRequested, queries }, {
-				aborted: true, queries: ending === 'renewal' ? ['mutation ResolveReviewThread', 'query ListReviewThreads'] : ['mutation ResolveReviewThread'],
-			});
+			assert.deepStrictEqual(
+				{ aborted: fetchSignal.isCancellationRequested, queries },
+				{
+					aborted: true,
+					queries: ending === 'renewal' ? ['mutation ResolveReviewThread', 'query ListReviewThreads'] : ['mutation ResolveReviewThread']
+				}
+			);
 		});
 	}
 
 	suite('Mission Control', () => {
 		const repository = { owner: 'o', repo: 'r' };
 		const date = '2026-01-01T00:00:00Z';
-		const definition = { id: 'automation-1', name: 'Test', description: '', prompt: 'Do work', created_by: { id: 101 }, created_at: date, updated_at: date };
+		const definition = {
+			id: 'automation-1',
+			name: 'Test',
+			description: '',
+			prompt: 'Do work',
+			created_by: { id: 101 },
+			created_at: date,
+			updated_at: date
+		};
 		const task = { id: 'task-1', automation_id: definition.id, state: 'queued', created_at: date, remote_steerable: true };
 		const configuration = {
-			automations_enabled: true, can_manage_automations: false,
-			allow_read_access_triggers: false, require_trigger_scoped_writes: true,
+			automations_enabled: true,
+			can_manage_automations: false,
+			allow_read_access_triggers: false,
+			require_trigger_scoped_writes: true
 		};
 		const options = {
-			endpoint: { apiBaseUri: 'https://api.githubcopilot.com/agents', integrationId: 'test-integration' },
+			endpoint: { apiBaseUri: 'https://api.githubcopilot.com/agents', integrationId: 'test-integration' }
 		};
 
 		async function acquire(fetch: RequestFetch) {
-			const server = setup((input, init, fetchToken, fetchLifetime) => new URL(String(input)).host === 'api.github.com'
-				? Promise.resolve(Response.json({ id: 101 })) : fetch(input, init, fetchToken, fetchLifetime));
+			const server = setup((input, init, fetchToken, fetchLifetime) =>
+				new URL(String(input)).host === 'api.github.com' ? Promise.resolve(Response.json({ id: 101 })) : fetch(input, init, fetchToken, fetchLifetime)
+			);
 			const peer = server.connect();
 			peer.broker.options = { ...peer.broker.options, missionControl: options };
 			const client = store.add(await peer.remote.acquireClient(authorization, cancellationToken()));
@@ -2305,8 +2960,13 @@ suite('GitHub authenticated IPC clients', () => {
 		test('task feed connections omit unused credentials after parsing the IPC response', async () => {
 			const feed = {
 				url: 'wss://relay.example.test/?access_token=feed-secret',
-				subprotocol: 'json.webpubsub.azure.v1', group: 'opaque-group',
-				expires_at: date, reconnect_after: date, expires_in: 600_000, reconnect_in: 480_000, frame_schema_version: 1,
+				subprotocol: 'json.webpubsub.azure.v1',
+				group: 'opaque-group',
+				expires_at: date,
+				reconnect_after: date,
+				expires_in: 600_000,
+				reconnect_in: 480_000,
+				frame_schema_version: 1
 			};
 			const { connect } = setup(async input => {
 				const path = new URL(String(input)).pathname;
@@ -2320,8 +2980,8 @@ suite('GitHub authenticated IPC clients', () => {
 			broker.options = {
 				...broker.options,
 				missionControl: {
-					endpoint: { ...options.endpoint, feedApiBaseUri: 'https://api.github.com/cmc_internal/api/agents' },
-				},
+					endpoint: { ...options.endpoint, feedApiBaseUri: 'https://api.github.com/cmc_internal/api/agents' }
+				}
 			};
 			const client = store.add(await remote.acquireClient(authorization, cancellationToken()));
 			assert.deepStrictEqual(await client.tasks.connectFeed(cancellationToken()), feed);
@@ -2336,26 +2996,31 @@ suite('GitHub authenticated IPC clients', () => {
 					return Response.json({ id: 101 });
 				}
 				requests.push({ path, method: init.method, body: init.body });
-				return init.method === 'DELETE' ? new Response(null, { status: 204 })
+				return init.method === 'DELETE'
+					? new Response(null, { status: 204 })
 					: Response.json(init.method === 'PUT' ? forwarded : { ports: [forwarded] });
 			});
 			const { broker, remote } = connect();
 			broker.options = {
 				...broker.options,
-				missionControl: { endpoint: { ...options.endpoint, portsApiBaseUri: 'https://api.github.com/cmc_internal/api/agents' } },
+				missionControl: { endpoint: { ...options.endpoint, portsApiBaseUri: 'https://api.github.com/cmc_internal/api/agents' } }
 			};
 			const client = store.add(await remote.acquireClient(authorization, cancellationToken()));
 			const port = await client.environments.forwardPort('env', 3030, cancellationToken());
 			const ports = await client.environments.listPorts('env', cancellationToken());
 			await client.environments.stopForwardingPort('env', 3030, cancellationToken());
-			assert.deepStrictEqual({ port, ports, requests }, {
-				port: forwarded, ports: [forwarded],
-				requests: [
-					{ path: '/cmc_internal/api/agents/environments/env/ports/3030', method: 'PUT', body: '{"visibility":"private"}' },
-					{ path: '/cmc_internal/api/agents/environments/env/ports', method: 'GET', body: undefined },
-					{ path: '/cmc_internal/api/agents/environments/env/ports/3030', method: 'DELETE', body: undefined },
-				],
-			});
+			assert.deepStrictEqual(
+				{ port, ports, requests },
+				{
+					port: forwarded,
+					ports: [forwarded],
+					requests: [
+						{ path: '/cmc_internal/api/agents/environments/env/ports/3030', method: 'PUT', body: '{"visibility":"private"}' },
+						{ path: '/cmc_internal/api/agents/environments/env/ports', method: 'GET', body: undefined },
+						{ path: '/cmc_internal/api/agents/environments/env/ports/3030', method: 'DELETE', body: undefined }
+					]
+				}
+			);
 		});
 
 		test('bounded task lists retain full tasks and conservative metadata through IPC', async () => {
@@ -2363,25 +3028,48 @@ suite('GitHub authenticated IPC clients', () => {
 			const { client } = await acquire(async input => {
 				const url = new URL(String(input));
 				requests.push({ host: url.host, path: url.pathname, cursor: url.searchParams.get('cursor'), repository: url.searchParams.get('with_repo') });
-				return Response.json({
-					tasks: [{ ...task, id: `task-${requests.length}`, compute: { provider: 'sandboxes' }, current_environment: { id: 'env', kind: 'managed-sandbox' }, prompt: 'retained' }],
-				}, {
-					headers: {
-						date: requests.length === 1 ? 'Thu, 01 Jan 2026 00:00:00 GMT' : 'Thu, 01 Jan 2026 00:01:00 GMT',
-						'retry-after': requests.length === 1 ? '120' : '30',
-						...(requests.length === 1 ? { link: '<https://api.github.com/agents/tasks?cursor=next&with_repo=false>; rel="next"' } : {}),
+				return Response.json(
+					{
+						tasks: [
+							{
+								...task,
+								id: `task-${requests.length}`,
+								compute: { provider: 'sandboxes' },
+								current_environment: { id: 'env', kind: 'managed-sandbox' },
+								prompt: 'retained'
+							}
+						]
 					},
-				});
+					{
+						headers: {
+							date: requests.length === 1 ? 'Thu, 01 Jan 2026 00:00:00 GMT' : 'Thu, 01 Jan 2026 00:01:00 GMT',
+							'retry-after': requests.length === 1 ? '120' : '30',
+							...(requests.length === 1 ? { link: '<https://api.github.com/agents/tasks?cursor=next&with_repo=false>; rel="next"' } : {})
+						}
+					}
+				);
 			});
 			const result = await client.tasks.list(cancellationToken(), { maxPages: 2, query: { with_repo: false } });
-			assert.deepStrictEqual({
-				tasks: result.data.tasks,
-				serverDate: result.serverDate, retryAfterSeconds: result.retryAfterSeconds, requests,
-			}, {
-				tasks: [1, 2].map(number => ({ ...task, id: `task-${number}`, compute: { provider: 'sandboxes' }, current_environment: { id: 'env', kind: 'managed-sandbox' }, prompt: 'retained' })),
-				serverDate: 'Thu, 01 Jan 2026 00:00:00 GMT', retryAfterSeconds: 120,
-				requests: [null, 'next'].map(cursor => ({ host: 'api.githubcopilot.com', path: '/agents/tasks', cursor, repository: 'false' })),
-			});
+			assert.deepStrictEqual(
+				{
+					tasks: result.data.tasks,
+					serverDate: result.serverDate,
+					retryAfterSeconds: result.retryAfterSeconds,
+					requests
+				},
+				{
+					tasks: [1, 2].map(number => ({
+						...task,
+						id: `task-${number}`,
+						compute: { provider: 'sandboxes' },
+						current_environment: { id: 'env', kind: 'managed-sandbox' },
+						prompt: 'retained'
+					})),
+					serverDate: 'Thu, 01 Jan 2026 00:00:00 GMT',
+					retryAfterSeconds: 120,
+					requests: [null, 'next'].map(cursor => ({ host: 'api.githubcopilot.com', path: '/agents/tasks', cursor, repository: 'false' }))
+				}
+			);
 		});
 
 		test('executes automation, task, environment, and model operations through the approved Mission Control IPC profile', async () => {
@@ -2390,23 +3078,49 @@ suite('GitHub authenticated IPC clients', () => {
 			const requestId = 'ABCD:1234:5678:90AB:CDEF';
 			const catalog = { data: [{ id: 'future-model', name: 'Future', model_picker_enabled: false, billing: { multiplier: 2 } }] };
 			const responses = [
-				Response.json({ automations: [definition], total_count: 1 }, { headers: { link: '<https://api.githubcopilot.com/agents/repos/o/r/automations/v2?page=2>; rel="next"', date: 'Thu, 01 Jan 2026 00:00:00 GMT' } }),
+				Response.json(
+					{ automations: [definition], total_count: 1 },
+					{
+						headers: {
+							link: '<https://api.githubcopilot.com/agents/repos/o/r/automations/v2?page=2>; rel="next"',
+							date: 'Thu, 01 Jan 2026 00:00:00 GMT'
+						}
+					}
+				),
 				Response.json(configuration),
-				Response.json(definition), Response.json(definition, { status: 201 }), Response.json(definition),
-				new Response(null, { status: 204 }), Response.json({ automation_id: definition.id }, { status: 202 }),
-				Response.json({ tasks: [task] }), Response.json([]), Response.json([]),
-				Response.json({ tasks: [task] }), Response.json(task), Response.json(task, { status: 201, headers: { 'x-github-request-id': requestId } }), Response.json(task),
-				Response.json(task), Response.json(task), new Response(null, { status: 204 }),
-				new Response(null, { status: 202 }), Response.json({ events: [], total: 0 }), Response.json({ events: [], total: 0 }),
-				Response.json([]), Response.json({ id: 'env', name: 'Environment', kind: 'managed-sandbox', status: 'online' }),
+				Response.json(definition),
+				Response.json(definition, { status: 201 }),
+				Response.json(definition),
+				new Response(null, { status: 204 }),
+				Response.json({ automation_id: definition.id }, { status: 202 }),
+				Response.json({ tasks: [task] }),
+				Response.json([]),
+				Response.json([]),
+				Response.json({ tasks: [task] }),
+				Response.json(task),
+				Response.json(task, { status: 201, headers: { 'x-github-request-id': requestId } }),
+				Response.json(task),
+				Response.json(task),
+				Response.json(task),
+				new Response(null, { status: 204 }),
+				new Response(null, { status: 202 }),
+				Response.json({ events: [], total: 0 }),
+				Response.json({ events: [], total: 0 }),
+				Response.json([]),
+				Response.json({ id: 'env', name: 'Environment', kind: 'managed-sandbox', status: 'online' }),
 				Response.json({ environment_status: 'waking' }, { status: 202, headers: { 'Retry-After': '2', 'x-github-request-id': requestId } }),
 				Response.json({ environment_status: 'waking' }, { status: 202 }),
-				new Response(null, { status: 204 }), Response.json(catalog),
+				new Response(null, { status: 204 }),
+				Response.json(catalog)
 			];
 			const { client } = await acquire(async (input, init) => {
 				paths.push(`${init?.method} ${new URL(String(input)).pathname}`);
 				const values = new Headers(init?.headers);
-				headers.push({ integration: values.get('Copilot-Integration-Id'), apiVersion: values.get('X-GitHub-Api-Version'), credentials: init?.credentials });
+				headers.push({
+					integration: values.get('Copilot-Integration-Id'),
+					apiVersion: values.get('X-GitHub-Api-Version'),
+					credentials: init?.credentials
+				});
 				const response = responses.shift();
 				assert.ok(response);
 				return response;
@@ -2437,33 +3151,58 @@ suite('GitHub authenticated IPC clients', () => {
 			await client.environments.reconnect('env', 'client', cancellationToken());
 			await client.environments.delete('env', cancellationToken());
 			const models = await client.missionControlModels.list(cancellationToken());
-			assert.deepStrictEqual({
-				paths, repositoryConfiguration, metadata: { nextLink: page.nextLink, serverDate: page.serverDate },
-				created: { status: created.status, data: created.data, requestId: created.metadata?.requestId },
-				waking, models, headers, remaining: responses.length,
-			}, {
-				paths: [
-					'GET /agents/repos/o/r/automations/v2', 'GET /agents/repos/o/r/automations/configuration',
-					'GET /agents/repos/o/r/automations/automation-1', 'POST /agents/repos/o/r/automations',
-					'PATCH /agents/repos/o/r/automations/automation-1', 'DELETE /agents/repos/o/r/automations/automation-1', 'POST /agents/repos/o/r/automations/automation-1/tasks',
-					'GET /agents/automations/automation-1/tasks', 'GET /agents/automations/tools', 'GET /agents/automations/triggers',
-					'GET /agents/tasks', 'GET /agents/tasks/task-1', 'POST /agents/tasks', 'PATCH /agents/tasks/task-1',
-					'POST /agents/tasks/task-1/archive', 'POST /agents/tasks/task-1/unarchive', 'DELETE /agents/tasks/task-1', 'POST /agents/tasks/task-1/steer',
-					'GET /agents/tasks/task-1/events', 'GET /agents/tasks/task-1/events', 'GET /agents/environments', 'GET /agents/environments/env',
-					'GET /agents/environments/env/connect', 'GET /agents/environments/env/reconnect',
-					'DELETE /agents/environments/env', 'GET /agents/swe/models',
-				],
-				repositoryConfiguration: configuration,
-				metadata: { nextLink: 'https://api.githubcopilot.com/agents/repos/o/r/automations/v2?page=2', serverDate: 'Thu, 01 Jan 2026 00:00:00 GMT' },
-				created: { status: 201, data: task, requestId },
-				waking: { status: 202, data: { environment_status: 'waking' }, retryAfterSeconds: 2, requestId },
-				models: catalog,
-				headers: [
-					...Array.from({ length: 25 }, () => ({ integration: 'test-integration', apiVersion: null, credentials: 'omit' })),
-					{ integration: 'test-integration', apiVersion: '2026-06-01', credentials: 'omit' },
-				],
-				remaining: 0,
-			});
+			assert.deepStrictEqual(
+				{
+					paths,
+					repositoryConfiguration,
+					metadata: { nextLink: page.nextLink, serverDate: page.serverDate },
+					created: { status: created.status, data: created.data, requestId: created.metadata?.requestId },
+					waking,
+					models,
+					headers,
+					remaining: responses.length
+				},
+				{
+					paths: [
+						'GET /agents/repos/o/r/automations/v2',
+						'GET /agents/repos/o/r/automations/configuration',
+						'GET /agents/repos/o/r/automations/automation-1',
+						'POST /agents/repos/o/r/automations',
+						'PATCH /agents/repos/o/r/automations/automation-1',
+						'DELETE /agents/repos/o/r/automations/automation-1',
+						'POST /agents/repos/o/r/automations/automation-1/tasks',
+						'GET /agents/automations/automation-1/tasks',
+						'GET /agents/automations/tools',
+						'GET /agents/automations/triggers',
+						'GET /agents/tasks',
+						'GET /agents/tasks/task-1',
+						'POST /agents/tasks',
+						'PATCH /agents/tasks/task-1',
+						'POST /agents/tasks/task-1/archive',
+						'POST /agents/tasks/task-1/unarchive',
+						'DELETE /agents/tasks/task-1',
+						'POST /agents/tasks/task-1/steer',
+						'GET /agents/tasks/task-1/events',
+						'GET /agents/tasks/task-1/events',
+						'GET /agents/environments',
+						'GET /agents/environments/env',
+						'GET /agents/environments/env/connect',
+						'GET /agents/environments/env/reconnect',
+						'DELETE /agents/environments/env',
+						'GET /agents/swe/models'
+					],
+					repositoryConfiguration: configuration,
+					metadata: { nextLink: 'https://api.githubcopilot.com/agents/repos/o/r/automations/v2?page=2', serverDate: 'Thu, 01 Jan 2026 00:00:00 GMT' },
+					created: { status: 201, data: task, requestId },
+					waking: { status: 202, data: { environment_status: 'waking' }, retryAfterSeconds: 2, requestId },
+					models: catalog,
+					headers: [
+						...Array.from({ length: 25 }, () => ({ integration: 'test-integration', apiVersion: null, credentials: 'omit' })),
+						{ integration: 'test-integration', apiVersion: '2026-06-01', credentials: 'omit' }
+					],
+					remaining: 0
+				}
+			);
 		});
 
 		test('failed task creation preserves only usable cleanup identities and safe diagnostics across IPC', async () => {
@@ -2472,13 +3211,22 @@ suite('GitHub authenticated IPC clients', () => {
 				let calls = 0;
 				const { client } = await acquire(async () => {
 					calls++;
-					return Response.json({ id, error_code: 'backend_error', message: 'private response body' }, {
-						status: 500, headers: { 'x-github-request-id': requestId },
-					});
+					return Response.json(
+						{ id, error_code: 'backend_error', message: 'private response body' },
+						{
+							status: 500,
+							headers: { 'x-github-request-id': requestId }
+						}
+					);
 				});
 				await assert.rejects(client.tasks.create({ prompt: 'Work' }, cancellationToken()), {
-					name: 'ApiRequestError', statusCode: 500, code: 'backend_error', requestId,
-					outcome: 'indeterminate', createdTaskId: id === 'created-task' ? id : undefined, responseBody: undefined,
+					name: 'ApiRequestError',
+					statusCode: 500,
+					code: 'backend_error',
+					requestId,
+					outcome: 'indeterminate',
+					createdTaskId: id === 'created-task' ? id : undefined,
+					responseBody: undefined
 				});
 				assert.strictEqual(calls, 1);
 			}
@@ -2487,16 +3235,20 @@ suite('GitHub authenticated IPC clients', () => {
 		test('configuration reads stay uncached and preserve disabled flags through IPC', async () => {
 			const validators: (string | null)[] = [];
 			const disabled = {
-				automations_enabled: false, can_manage_automations: false,
-				allow_read_access_triggers: true, require_trigger_scoped_writes: false,
+				automations_enabled: false,
+				can_manage_automations: false,
+				allow_read_access_triggers: true,
+				require_trigger_scoped_writes: false
 			};
 			const { client } = await acquire(async (_input, init) => {
 				validators.push(new Headers(init?.headers).get('If-None-Match'));
-				return Response.json(validators.length === 1 ? configuration : disabled, { headers: { etag: '"configuration"', 'cache-control': 'private, no-store' } });
+				return Response.json(validators.length === 1 ? configuration : disabled, {
+					headers: { etag: '"configuration"', 'cache-control': 'private, no-store' }
+				});
 			});
 			const values = [
 				await client.automations.getConfiguration(repository, cancellationToken()),
-				await client.automations.getConfiguration(repository, cancellationToken(), { noCache: false }),
+				await client.automations.getConfiguration(repository, cancellationToken(), { noCache: false })
 			];
 			assert.deepStrictEqual({ values, validators }, { values: [configuration, disabled], validators: [null, null] });
 		});
@@ -2505,7 +3257,10 @@ suite('GitHub authenticated IPC clients', () => {
 			const responses = [
 				Response.json({ ...configuration, can_manage_automations: 'false' }),
 				Response.json(configuration, { status: 202 }),
-				Response.json({ message: 'Configuration unavailable', documentation_url: 'https://docs.github.com' }, { status: 503, headers: { 'Retry-After': '30' } }),
+				Response.json(
+					{ message: 'Configuration unavailable', documentation_url: 'https://docs.github.com' },
+					{ status: 503, headers: { 'Retry-After': '30' } }
+				)
 			];
 			const { client } = await acquire(async () => {
 				const response = responses.shift();
@@ -2514,53 +3269,103 @@ suite('GitHub authenticated IPC clients', () => {
 			});
 			await assert.rejects(client.automations.getConfiguration(repository, cancellationToken()), SchemaError);
 			await assert.rejects(client.automations.getConfiguration(repository, cancellationToken()), { kind: 'malformedResponse', statusCode: 202 });
-			await assert.rejects(client.automations.getConfiguration(repository, cancellationToken()), error =>
-				error instanceof ApiRequestError && error.statusCode === 503 && error.outcome === undefined);
+			await assert.rejects(
+				client.automations.getConfiguration(repository, cancellationToken()),
+				error => error instanceof ApiRequestError && error.statusCode === 503 && error.outcome === undefined
+			);
 		});
 
 		test('serializes mutation bodies once before IPC and parses responses at the caller', async () => {
 			const bodies: RequestInit['body'][] = [];
-			const { client } = await acquire(async (_input, init) => { bodies.push(init?.body); return Response.json(definition, { status: 201 }); });
+			const { client } = await acquire(async (_input, init) => {
+				bodies.push(init?.body);
+				return Response.json(definition, { status: 201 });
+			});
 			let serialized = 0;
-			const request = { ...definition, toJSON() { serialized++; return { name: 'N', description: '', prompt: 'P', tools: [] }; } };
+			const request = {
+				...definition,
+				toJSON() {
+					serialized++;
+					return { name: 'N', description: '', prompt: 'P', tools: [] };
+				}
+			};
 			await client.automations.create(repository, request, cancellationToken());
 			assert.deepStrictEqual({ serialized, bodies }, { serialized: 1, bodies: ['{"name":"N","description":"","prompt":"P","tools":[]}'] });
 		});
 
 		test('preserves documented API diagnostics and indeterminate HTTP failures without raw bodies', async () => {
 			const details = { message: 'Unavailable', documentation_url: 'https://docs.example.test', errors: [{ code: 'custom', message: 'Retry later' }] };
-			const { client } = await acquire(async () => Response.json({ ...details, secret: 'not-retained' }, {
-				status: 503, headers: { 'X-GitHub-Request-Id': 'ABCD:1234:5678:90AB:CDEF', 'Retry-After': '2' },
-			}));
+			const { client } = await acquire(async () =>
+				Response.json(
+					{ ...details, secret: 'not-retained' },
+					{
+						status: 503,
+						headers: { 'X-GitHub-Request-Id': 'ABCD:1234:5678:90AB:CDEF', 'Retry-After': '2' }
+					}
+				)
+			);
 			await assert.rejects(client.automations.create(repository, definition, cancellationToken()), (error: unknown) => {
 				assert.ok(error instanceof ApiRequestError);
-				assert.deepStrictEqual({
-					status: error.statusCode, response: error.response, requestId: error.requestId, retry: error.retryAfterSeconds, outcome: error.outcome, raw: error.responseBody,
-				}, { status: 503, response: details, requestId: 'ABCD:1234:5678:90AB:CDEF', retry: 2, outcome: 'indeterminate', raw: undefined });
+				assert.deepStrictEqual(
+					{
+						status: error.statusCode,
+						response: error.response,
+						requestId: error.requestId,
+						retry: error.retryAfterSeconds,
+						outcome: error.outcome,
+						raw: error.responseBody
+					},
+					{ status: 503, response: details, requestId: 'ABCD:1234:5678:90AB:CDEF', retry: 2, outcome: 'indeterminate', raw: undefined }
+				);
 				return true;
 			});
 		});
 
 		for (const failure of [
-			{ status: 403, body: { error_code: 'rate_limit_exceeded', limited_resource: 'token_mint' }, code: 'rate_limit_exceeded', limitedResource: 'token_mint' },
+			{
+				status: 403,
+				body: { error_code: 'rate_limit_exceeded', limited_resource: 'token_mint' },
+				code: 'rate_limit_exceeded',
+				limitedResource: 'token_mint'
+			},
 			{ status: 409, body: { code: 'environment_compute_terminal' }, code: 'environment_compute_terminal', limitedResource: undefined },
-			{ status: 409, body: { error_code: 'future_code' }, code: 'future_code', limitedResource: undefined },
+			{ status: 409, body: { error_code: 'future_code' }, code: 'future_code', limitedResource: undefined }
 		]) {
 			test(`preserves credential-free ${failure.code} diagnostics across IPC`, async () => {
-				const { client } = await acquire(async () => Response.json({
-					...failure.body, message: 'private credential', access_token: 'private credential',
-				}, { status: failure.status, headers: { 'X-GitHub-Request-Id': 'ABCD:1234:5678:90AB:CDEF', 'Retry-After': '5' } }));
+				const { client } = await acquire(async () =>
+					Response.json(
+						{
+							...failure.body,
+							message: 'private credential',
+							access_token: 'private credential'
+						},
+						{ status: failure.status, headers: { 'X-GitHub-Request-Id': 'ABCD:1234:5678:90AB:CDEF', 'Retry-After': '5' } }
+					)
+				);
 				await assert.rejects(client.environments.connect('env', cancellationToken()), error => {
 					assert.ok(error instanceof ApiRequestError);
-					assert.deepStrictEqual({
-						code: error.code, limitedResource: error.limitedResource, status: error.statusCode,
-						requestId: error.requestId, retryAfterSeconds: error.retryAfterSeconds,
-						response: error.response, raw: error.responseBody, privateContent: JSON.stringify(error).includes('private credential'),
-					}, {
-						code: failure.code, limitedResource: failure.limitedResource, status: failure.status,
-						requestId: 'ABCD:1234:5678:90AB:CDEF', retryAfterSeconds: 5,
-						response: undefined, raw: undefined, privateContent: false,
-					});
+					assert.deepStrictEqual(
+						{
+							code: error.code,
+							limitedResource: error.limitedResource,
+							status: error.statusCode,
+							requestId: error.requestId,
+							retryAfterSeconds: error.retryAfterSeconds,
+							response: error.response,
+							raw: error.responseBody,
+							privateContent: JSON.stringify(error).includes('private credential')
+						},
+						{
+							code: failure.code,
+							limitedResource: failure.limitedResource,
+							status: failure.status,
+							requestId: 'ABCD:1234:5678:90AB:CDEF',
+							retryAfterSeconds: 5,
+							response: undefined,
+							raw: undefined,
+							privateContent: false
+						}
+					);
 					return true;
 				});
 			});
@@ -2579,20 +3384,24 @@ suite('GitHub authenticated IPC clients', () => {
 			assert.deepStrictEqual(validators, [null, null, '"tasks"', null, '"tasks"']);
 		});
 
-		test('sandbox rate-limit policy survives IPC without blocking task reads', () => runWithFakedTimers({}, async () => {
-			const times: number[] = [];
-			const { client } = await acquire(async (_input, init) => {
-				times.push(Date.now());
-				return init?.method === 'POST'
-					? Response.json({ error_code: 'rate_limit_exceeded', limited_resource: 'sandbox' }, { status: 429, headers: { 'Retry-After': '2' } })
-					: Response.json({ tasks: [] });
-			});
-			const request = { prompt: 'test', environment_id: 'github-sandbox' };
-			await assert.rejects(client.tasks.create(request, cancellationToken()), { code: 'rate_limit_exceeded' });
-			await client.tasks.list(cancellationToken());
-			await assert.rejects(client.tasks.create(request, cancellationToken()), { code: 'rate_limit_exceeded' });
-			assert.deepStrictEqual(times.map(time => time - times[0]), [0, 0, 2000]);
-		}));
+		test('sandbox rate-limit policy survives IPC without blocking task reads', () =>
+			runWithFakedTimers({}, async () => {
+				const times: number[] = [];
+				const { client } = await acquire(async (_input, init) => {
+					times.push(Date.now());
+					return init?.method === 'POST'
+						? Response.json({ error_code: 'rate_limit_exceeded', limited_resource: 'sandbox' }, { status: 429, headers: { 'Retry-After': '2' } })
+						: Response.json({ tasks: [] });
+				});
+				const request = { prompt: 'test', environment_id: 'github-sandbox' };
+				await assert.rejects(client.tasks.create(request, cancellationToken()), { code: 'rate_limit_exceeded' });
+				await client.tasks.list(cancellationToken());
+				await assert.rejects(client.tasks.create(request, cancellationToken()), { code: 'rate_limit_exceeded' });
+				assert.deepStrictEqual(
+					times.map(time => time - times[0]),
+					[0, 0, 2000]
+				);
+			}));
 
 		test('malformed dispatched write responses remain indeterminate', async () => {
 			const { client } = await acquire(async () => new Response('not JSON', { status: 201 }));
@@ -2611,7 +3420,10 @@ suite('GitHub authenticated IPC clients', () => {
 					return response.p;
 				});
 				const controller = store.add(new CancellationTokenSource());
-				const rejected = assert.rejects(client.automations.create(repository, definition, controller.token), error => error instanceof MutationUncertainError);
+				const rejected = assert.rejects(
+					client.automations.create(repository, definition, controller.token),
+					error => error instanceof MutationUncertainError
+				);
 				const fetchSignal = await started.p;
 				if (ending === 'cancel') {
 					controller.cancel();
@@ -2655,18 +3467,32 @@ suite('GitHub authenticated IPC clients', () => {
 
 		test('does not allow wire flags to bypass credential-response privacy', async () => {
 			let calls = 0;
-			const { connection } = await acquire(async () => { calls++; return Response.json({ message: 'secret-token', documentation_url: 'https://docs.example.test', access_token: 'secret-token' }, { status: 403 }); });
+			const { connection } = await acquire(async () => {
+				calls++;
+				return Response.json(
+					{ message: 'secret-token', documentation_url: 'https://docs.example.test', access_token: 'secret-token' },
+					{ status: 403 }
+				);
+			});
 			parseClientResponse(await connection.channel.call('acquireClient', { clientId: 'forged', authorization }), parseAuthorization);
 			const mc = new RemoteApiRequestProvider(connection.channel, 'forged', 'missionControl', cancellationToken());
 			const request: ApiRequest = {
-				method: 'GET', path: '/environments/env/connect', expectedStatus: [200], responseBody: 'text',
-				policy: { sensitive: false, credential: false },
+				method: 'GET',
+				path: '/environments/env/connect',
+				expectedStatus: [200],
+				responseBody: 'text',
+				policy: { sensitive: false, credential: false }
 			};
 			await assert.rejects(mc.requestText(request, cancellationToken()), (error: unknown) => {
 				assert.ok(error instanceof ApiRequestError);
-				assert.deepStrictEqual({ response: error.response, raw: error.responseBody, containsSecret: error.message.includes('secret-token') }, {
-					response: undefined, raw: undefined, containsSecret: false,
-				});
+				assert.deepStrictEqual(
+					{ response: error.response, raw: error.responseBody, containsSecret: error.message.includes('secret-token') },
+					{
+						response: undefined,
+						raw: undefined,
+						containsSecret: false
+					}
+				);
 				return true;
 			});
 			assert.strictEqual(calls, 1);
@@ -2686,7 +3512,10 @@ suite('GitHub authenticated IPC clients', () => {
 		test('enforces credential-GET and event-read no-retry semantics even without caller policy flags', async () => {
 			await runWithFakedTimers({}, async () => {
 				let calls = 0;
-				const { connection } = await acquire(async () => { calls++; throw new TypeError('Network failed'); });
+				const { connection } = await acquire(async () => {
+					calls++;
+					throw new TypeError('Network failed');
+				});
 				parseClientResponse(await connection.channel.call('acquireClient', { clientId: 'policy', authorization }), parseAuthorization);
 				const provider = new RemoteApiRequestProvider(connection.channel, 'policy', 'missionControl', cancellationToken());
 				const request: ApiRequest = { method: 'GET', path: '/environments/env/connect', expectedStatus: [200], responseBody: 'text' };
@@ -2707,18 +3536,27 @@ suite('GitHub authenticated IPC clients', () => {
 				validators.push(etag);
 				return etag ? new Response(null, { status: 304 }) : Response.json({ automations: [], total_count: 0 }, { headers: { etag: '"list"' } });
 			});
-			const results = await Promise.all([client.automations.list(repository, cancellationToken()), client.automations.list(repository, cancellationToken())]);
+			const results = await Promise.all([
+				client.automations.list(repository, cancellationToken()),
+				client.automations.list(repository, cancellationToken())
+			]);
 			const next = await client.automations.list(repository, cancellationToken());
-			assert.deepStrictEqual({ validators, results: [...results, next] }, {
-				validators: [null, '"list"'],
-				results: Array.from({ length: 3 }, () => ({ data: { automations: [], total_count: 0 }, nextLink: undefined, serverDate: undefined })),
-			});
+			assert.deepStrictEqual(
+				{ validators, results: [...results, next] },
+				{
+					validators: [null, '"list"'],
+					results: Array.from({ length: 3 }, () => ({ data: { automations: [], total_count: 0 }, nextLink: undefined, serverDate: undefined }))
+				}
+			);
 		});
 	});
 
 	test('does not fall back to anonymous requests when the pinned grant loses its token', async () => {
 		let calls = 0;
-		const { connect } = setup(async () => { calls++; return Response.json({ total_count: 0, incomplete_results: false, items: [] }); });
+		const { connect } = setup(async () => {
+			calls++;
+			return Response.json({ total_count: 0, incomplete_results: false, items: [] });
+		});
 		const { remote, broker } = connect();
 		const client = store.add(await remote.acquireClient(authorization, cancellationToken()));
 		broker.token = undefined;

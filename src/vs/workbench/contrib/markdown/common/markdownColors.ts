@@ -11,22 +11,32 @@ import { chartsGreen, chartsPurple } from '../../../../platform/theme/common/col
  * Markdown alert colors for GitHub-style alert syntax.
  */
 
-export const markdownAlertNoteColor = registerColor('markdownAlert.note.foreground',
+export const markdownAlertNoteColor = registerColor(
+	'markdownAlert.note.foreground',
 	editorInfoForeground,
-	localize('markdownAlertNoteForeground', "Foreground color for note alerts in markdown."));
+	localize('markdownAlertNoteForeground', 'Foreground color for note alerts in markdown.')
+);
 
-export const markdownAlertTipColor = registerColor('markdownAlert.tip.foreground',
+export const markdownAlertTipColor = registerColor(
+	'markdownAlert.tip.foreground',
 	chartsGreen,
-	localize('markdownAlertTipForeground', "Foreground color for tip alerts in markdown."));
+	localize('markdownAlertTipForeground', 'Foreground color for tip alerts in markdown.')
+);
 
-export const markdownAlertImportantColor = registerColor('markdownAlert.important.foreground',
+export const markdownAlertImportantColor = registerColor(
+	'markdownAlert.important.foreground',
 	chartsPurple,
-	localize('markdownAlertImportantForeground', "Foreground color for important alerts in markdown."));
+	localize('markdownAlertImportantForeground', 'Foreground color for important alerts in markdown.')
+);
 
-export const markdownAlertWarningColor = registerColor('markdownAlert.warning.foreground',
+export const markdownAlertWarningColor = registerColor(
+	'markdownAlert.warning.foreground',
 	editorWarningForeground,
-	localize('markdownAlertWarningForeground', "Foreground color for warning alerts in markdown."));
+	localize('markdownAlertWarningForeground', 'Foreground color for warning alerts in markdown.')
+);
 
-export const markdownAlertCautionColor = registerColor('markdownAlert.caution.foreground',
+export const markdownAlertCautionColor = registerColor(
+	'markdownAlert.caution.foreground',
 	editorErrorForeground,
-	localize('markdownAlertCautionForeground', "Foreground color for caution alerts in markdown."));
+	localize('markdownAlertCautionForeground', 'Foreground color for caution alerts in markdown.')
+);

@@ -14,14 +14,13 @@ import { IEditorConfiguration } from '../../../common/config/editorConfiguration
 /**
  * U+21A9 - LEFTWARDS ARROW WITH HOOK.
  */
-const WORD_WRAP_INDICATOR_CHAR_CODE = 0x21A9;
+const WORD_WRAP_INDICATOR_CHAR_CODE = 0x21a9;
 
 /**
  * The word wrap indicator overlay renders a small glyph at the wrapping column of every view
  * line which is soft wrapped, so that a wrapped line can be told apart from a real line break.
  */
 export class WordWrapIndicatorOverlay extends DynamicViewOverlay {
-
 	private readonly _context: ViewContext;
 	private _options: WordWrapIndicatorOptions;
 	private _renderResult: string[] | null;
@@ -139,10 +138,6 @@ class WordWrapIndicatorOptions {
 	}
 
 	public equals(other: WordWrapIndicatorOptions): boolean {
-		return (
-			this.wordWrapIndicator === other.wordWrapIndicator
-			&& this.isWrapping === other.isWrapping
-			&& this.indicatorLeft === other.indicatorLeft
-		);
+		return this.wordWrapIndicator === other.wordWrapIndicator && this.isWrapping === other.isWrapping && this.indicatorLeft === other.indicatorLeft;
 	}
 }

@@ -8,7 +8,10 @@ import { isCancellationError } from '../../../../base/common/errors.js';
 import { FileOperationError, FileOperationResult } from '../../../../platform/files/common/files.js';
 import { McpGalleryServerUrlError, UnsupportedMcpGalleryPackageError } from '../../../../platform/mcp/common/mcpGalleryService.js';
 
-export async function hashMcpTelemetryValue(value: string, digestFn: (data: Uint8Array<ArrayBuffer>) => Promise<ArrayBuffer> = data => crypto.subtle.digest('SHA-256', data)): Promise<string> {
+export async function hashMcpTelemetryValue(
+	value: string,
+	digestFn: (data: Uint8Array<ArrayBuffer>) => Promise<ArrayBuffer> = data => crypto.subtle.digest('SHA-256', data)
+): Promise<string> {
 	try {
 		const digest = await digestFn(new TextEncoder().encode(value));
 		return `sha256:${encodeHex(VSBuffer.wrap(new Uint8Array(digest)))}`;
@@ -33,7 +36,11 @@ export type ServerBootClassification = {
 	supportsPrompts: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Whether the server supports prompts' };
 	supportsResources: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Whether the server supports resource' };
 	toolCount: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'The number of tools the server advertises' };
-	serverName: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'SHA-256 hash of the self-reported MCP server name, or redacted if hashing fails.' };
+	serverName: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'SHA-256 hash of the self-reported MCP server name, or redacted if hashing fails.';
+	};
 	serverVersion: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The version of the MCP server' };
 };
 
@@ -45,7 +52,11 @@ export type ElicitationTelemetryData = {
 export type ElicitationTelemetryClassification = {
 	owner: 'connor4312';
 	comment: 'Triggered when elictation is requested';
-	serverName: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'SHA-256 hash of the self-reported MCP server name, or redacted if hashing fails.' };
+	serverName: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'SHA-256 hash of the self-reported MCP server name, or redacted if hashing fails.';
+	};
 	serverVersion: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The version of the MCP server' };
 };
 
@@ -80,7 +91,11 @@ export type McpServerInstallData = {
 export type McpServerInstallClassification = {
 	owner: 'connor4312';
 	comment: 'MCP server installation event tracking';
-	serverName: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The gallery name of the MCP server, or a SHA-256 hash for local installs (redacted if hashing fails).' };
+	serverName: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'The gallery name of the MCP server, or a SHA-256 hash for local installs (redacted if hashing fails).';
+	};
 	source: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Installation source (gallery or local)' };
 	scope: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Installation scope (user, workspace, etc.)' };
 	success: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Whether installation succeeded' };
@@ -94,11 +109,16 @@ export function getMcpServerInstallErrorCategory(error: unknown): McpServerInsta
 	}
 	if (error instanceof FileOperationError) {
 		switch (error.fileOperationResult) {
-			case FileOperationResult.FILE_PERMISSION_DENIED: return 'filePermissionDenied';
-			case FileOperationResult.FILE_WRITE_LOCKED: return 'fileReadOnly';
-			case FileOperationResult.FILE_MODIFIED_SINCE: return 'fileModifiedSince';
-			case FileOperationResult.FILE_NOT_FOUND: return 'fileNotFound';
-			default: return 'fileSystemError';
+			case FileOperationResult.FILE_PERMISSION_DENIED:
+				return 'filePermissionDenied';
+			case FileOperationResult.FILE_WRITE_LOCKED:
+				return 'fileReadOnly';
+			case FileOperationResult.FILE_MODIFIED_SINCE:
+				return 'fileModifiedSince';
+			case FileOperationResult.FILE_NOT_FOUND:
+				return 'fileNotFound';
+			default:
+				return 'fileSystemError';
 		}
 	}
 	if (error instanceof McpGalleryServerUrlError || (error instanceof Error && error.name === 'McpGalleryServerUrlError')) {

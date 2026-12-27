@@ -4,7 +4,21 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { DataTransfers, IDragAndDropData } from '../../dnd.js';
-import { addDisposableListener, animate, Dimension, getActiveElement, getContentHeight, getContentWidth, getDocument, getTopLeftOffset, getWindow, isAncestor, isHTMLElement, isSVGElement, scheduleAtNextAnimationFrame } from '../../dom.js';
+import {
+	addDisposableListener,
+	animate,
+	Dimension,
+	getActiveElement,
+	getContentHeight,
+	getContentWidth,
+	getDocument,
+	getTopLeftOffset,
+	getWindow,
+	isAncestor,
+	isHTMLElement,
+	isSVGElement,
+	scheduleAtNextAnimationFrame
+} from '../../dom.js';
 import { DomEmitter } from '../../event.js';
 import { IMouseWheelEvent } from '../../mouseEvent.js';
 import { EventType as TouchEventType, Gesture, GestureEvent } from '../../touch.js';
@@ -17,7 +31,17 @@ import { Disposable, DisposableStore, IDisposable, MutableDisposable, toDisposab
 import { IRange, Range } from '../../../common/range.js';
 import { INewScrollDimensions, Scrollable, ScrollbarVisibility, ScrollEvent } from '../../../common/scrollable.js';
 import { ISpliceable } from '../../../common/sequence.js';
-import { IListDragAndDrop, IListDragEvent, IListGestureEvent, IListMouseEvent, IListRenderer, IListTouchEvent, IListVirtualDelegate, ListDragOverEffectPosition, ListDragOverEffectType } from './list.js';
+import {
+	IListDragAndDrop,
+	IListDragEvent,
+	IListGestureEvent,
+	IListMouseEvent,
+	IListRenderer,
+	IListTouchEvent,
+	IListVirtualDelegate,
+	ListDragOverEffectPosition,
+	ListDragOverEffectType
+} from './list.js';
 import { IRangeMap, RangeMap, shift } from './rangeMap.js';
 import { IRow, RowCache } from './rowCache.js';
 import { BugIndicatingError } from '../../../common/errors.js';
@@ -60,10 +84,10 @@ export interface IListViewDragAndDrop<T> extends IListDragAndDrop<T> {
 
 export const enum ListViewTargetSector {
 	// drop position relative to the top of the item
-	TOP = 0, 				// [0%-25%)
-	CENTER_TOP = 1, 		// [25%-50%)
-	CENTER_BOTTOM = 2, 		// [50%-75%)
-	BOTTOM = 3				// [75%-100%)
+	TOP = 0, // [0%-25%)
+	CENTER_TOP = 1, // [25%-50%)
+	CENTER_BOTTOM = 2, // [50%-75%)
+	BOTTOM = 3 // [75%-100%)
 }
 
 export type CheckBoxAccessibleState = boolean | 'mixed';
@@ -108,20 +132,25 @@ const DefaultOptions = {
 	setRowHeight: true,
 	supportDynamicHeights: false,
 	dnd: {
-		getDragElements<T>(e: T) { return [e]; },
-		getDragURI() { return null; },
-		onDragStart(): void { },
-		onDragOver() { return false; },
-		drop() { },
-		dispose() { }
+		getDragElements<T>(e: T) {
+			return [e];
+		},
+		getDragURI() {
+			return null;
+		},
+		onDragStart(): void {},
+		onDragOver() {
+			return false;
+		},
+		drop() {},
+		dispose() {}
 	},
 	horizontalScrolling: false,
 	transformOptimization: true,
-	alwaysConsumeMouseWheel: true,
+	alwaysConsumeMouseWheel: true
 } satisfies IListViewOptions<any>;
 
 export class ElementsDragAndDropData<T, TContext = void> implements IDragAndDropData {
-
 	readonly elements: T[];
 
 	private _context: TContext | undefined;
@@ -136,7 +165,7 @@ export class ElementsDragAndDropData<T, TContext = void> implements IDragAndDrop
 		this.elements = elements;
 	}
 
-	update(): void { }
+	update(): void {}
 
 	getData(): T[] {
 		return this.elements;
@@ -144,14 +173,13 @@ export class ElementsDragAndDropData<T, TContext = void> implements IDragAndDrop
 }
 
 export class ExternalElementsDragAndDropData<T> implements IDragAndDropData {
-
 	readonly elements: T[];
 
 	constructor(elements: T[]) {
 		this.elements = elements;
 	}
 
-	update(): void { }
+	update(): void {}
 
 	getData(): T[] {
 		return this.elements;
@@ -159,7 +187,6 @@ export class ExternalElementsDragAndDropData<T> implements IDragAndDropData {
 }
 
 export class NativeDragAndDropData implements IDragAndDropData {
-
 	readonly types: unknown[];
 	readonly files: unknown[];
 
@@ -203,7 +230,6 @@ function equalsDragFeedback(f1: number[] | undefined, f2: number[] | undefined):
 }
 
 class ListViewAccessibilityProvider<T> implements Required<IListViewAccessibilityProvider<T>> {
-
 	readonly getSetSize: (element: T, index: number, listLength: number) => number;
 	readonly getPosInSet: (element: T, index: number) => number;
 	readonly getRole: (element: T) => AriaRole | undefined;
@@ -297,7 +323,6 @@ export interface IListView<T> extends ISpliceable<T>, IDisposable {
  * List widget instead.
  */
 export class ListView<T> implements IListView<T> {
-
 	private static InstanceCount = 0;
 	readonly domId = `list_id_${++ListView.InstanceCount}`;
 
@@ -346,16 +371,30 @@ export class ListView<T> implements IListView<T> {
 	private readonly _onDidChangeContentWidth = this.disposables.add(new Emitter<number>());
 	readonly onDidChangeContentHeight: Event<number> = Event.latch(this._onDidChangeContentHeight.event, undefined, this.disposables);
 	readonly onDidChangeContentWidth: Event<number> = Event.latch(this._onDidChangeContentWidth.event, undefined, this.disposables);
-	get contentHeight(): number { return this.rangeMap.size; }
-	get contentWidth(): number { return this.scrollWidth ?? 0; }
+	get contentHeight(): number {
+		return this.rangeMap.size;
+	}
+	get contentWidth(): number {
+		return this.scrollWidth ?? 0;
+	}
 
-	get onDidScroll(): Event<ScrollEvent> { return this.scrollableElement.onScroll; }
-	get onWillScroll(): Event<ScrollEvent> { return this.scrollableElement.onWillScroll; }
-	get containerDomNode(): HTMLElement { return this.rowsContainer; }
-	get scrollableElementDomNode(): HTMLElement { return this.scrollableElement.getDomNode(); }
+	get onDidScroll(): Event<ScrollEvent> {
+		return this.scrollableElement.onScroll;
+	}
+	get onWillScroll(): Event<ScrollEvent> {
+		return this.scrollableElement.onWillScroll;
+	}
+	get containerDomNode(): HTMLElement {
+		return this.rowsContainer;
+	}
+	get scrollableElementDomNode(): HTMLElement {
+		return this.scrollableElement.getDomNode();
+	}
 
 	private _horizontalScrolling: boolean = false;
-	private get horizontalScrolling(): boolean { return this._horizontalScrolling; }
+	private get horizontalScrolling(): boolean {
+		return this._horizontalScrolling;
+	}
 	private set horizontalScrolling(value: boolean) {
 		if (value === this._horizontalScrolling) {
 			return;
@@ -432,20 +471,28 @@ export class ListView<T> implements IListView<T> {
 
 		this.disposables.add(Gesture.addTarget(this.rowsContainer));
 
-		this.scrollable = this.disposables.add(new Scrollable({
-			forceIntegerValues: true,
-			smoothScrollDuration: (options.smoothScrolling ?? false) ? 125 : 0,
-			scheduleAtNextAnimationFrame: cb => scheduleAtNextAnimationFrame(getWindow(this.domNode), cb)
-		}));
-		this.scrollableElement = this.disposables.add(new SmoothScrollableElement(this.rowsContainer, {
-			alwaysConsumeMouseWheel: options.alwaysConsumeMouseWheel ?? DefaultOptions.alwaysConsumeMouseWheel,
-			horizontal: ScrollbarVisibility.Auto,
-			vertical: options.verticalScrollMode ?? DefaultOptions.verticalScrollMode,
-			useShadows: options.useShadows ?? DefaultOptions.useShadows,
-			mouseWheelScrollSensitivity: options.mouseWheelScrollSensitivity,
-			fastScrollSensitivity: options.fastScrollSensitivity,
-			scrollByPage: options.scrollByPage
-		}, this.scrollable));
+		this.scrollable = this.disposables.add(
+			new Scrollable({
+				forceIntegerValues: true,
+				smoothScrollDuration: (options.smoothScrolling ?? false) ? 125 : 0,
+				scheduleAtNextAnimationFrame: cb => scheduleAtNextAnimationFrame(getWindow(this.domNode), cb)
+			})
+		);
+		this.scrollableElement = this.disposables.add(
+			new SmoothScrollableElement(
+				this.rowsContainer,
+				{
+					alwaysConsumeMouseWheel: options.alwaysConsumeMouseWheel ?? DefaultOptions.alwaysConsumeMouseWheel,
+					horizontal: ScrollbarVisibility.Auto,
+					vertical: options.verticalScrollMode ?? DefaultOptions.verticalScrollMode,
+					useShadows: options.useShadows ?? DefaultOptions.useShadows,
+					mouseWheelScrollSensitivity: options.mouseWheelScrollSensitivity,
+					fastScrollSensitivity: options.fastScrollSensitivity,
+					scrollByPage: options.scrollByPage
+				},
+				this.scrollable
+			)
+		);
 
 		this.domNode.appendChild(this.scrollableElement.getDomNode());
 		container.appendChild(this.domNode);
@@ -453,15 +500,17 @@ export class ListView<T> implements IListView<T> {
 		this.scrollableElement.onScroll(this.onScroll, this, this.disposables);
 		this.disposables.add(addDisposableListener(this.rowsContainer, TouchEventType.Change, e => this.onTouchChange(e as GestureEvent)));
 
-		this.disposables.add(addDisposableListener(this.scrollableElement.getDomNode(), 'scroll', e => {
-			// Make sure the active element is scrolled into view
-			const element = (e.target as HTMLElement);
-			const scrollValue = element.scrollTop;
-			element.scrollTop = 0;
-			if (options.scrollToActiveElement) {
-				this.setScrollTop(this.scrollTop + scrollValue);
-			}
-		}));
+		this.disposables.add(
+			addDisposableListener(this.scrollableElement.getDomNode(), 'scroll', e => {
+				// Make sure the active element is scrolled into view
+				const element = e.target as HTMLElement;
+				const scrollValue = element.scrollTop;
+				element.scrollTop = 0;
+				if (options.scrollToActiveElement) {
+					this.setScrollTop(this.scrollTop + scrollValue);
+				}
+			})
+		);
 
 		this.disposables.add(addDisposableListener(this.domNode, 'dragover', e => this.onDragOver(this.toDragEvent(e))));
 		this.disposables.add(addDisposableListener(this.domNode, 'drop', e => this.onDrop(this.toDragEvent(e))));
@@ -486,13 +535,20 @@ export class ListView<T> implements IListView<T> {
 	}
 
 	private _setupFocusObserver(container: HTMLElement): void {
-		this.disposables.add(addDisposableListener(container, 'focus', () => {
-			const element = getActiveElement() as HTMLElement | null;
-			if (this.activeElement !== element && element !== null) {
-				this.activeElement = element;
-				this._scrollToActiveElement(this.activeElement, container);
-			}
-		}, true));
+		this.disposables.add(
+			addDisposableListener(
+				container,
+				'focus',
+				() => {
+					const element = getActiveElement() as HTMLElement | null;
+					if (this.activeElement !== element && element !== null) {
+						this.activeElement = element;
+						this._scrollToActiveElement(this.activeElement, container);
+					}
+				},
+				true
+			)
+		);
 	}
 
 	private _scrollToActiveElement(element: HTMLElement, container: HTMLElement) {
@@ -612,9 +668,7 @@ export class ListView<T> implements IListView<T> {
 			this.flushScrollHeight();
 		}
 
-		const renderTop = this.scrollAnchorAtBottom
-			? this.getBottomScrollTop(this.lastRenderHeight)
-			: Math.max(0, this.lastRenderTop + heightDiff);
+		const renderTop = this.scrollAnchorAtBottom ? this.getBottomScrollTop(this.lastRenderHeight) : Math.max(0, this.lastRenderTop + heightDiff);
 		this.render(lastRenderRange, renderTop, this.lastRenderHeight, undefined, undefined, true);
 		this.setScrollTop(this.lastRenderTop);
 
@@ -633,7 +687,7 @@ export class ListView<T> implements IListView<T> {
 
 	splice(start: number, deleteCount: number, elements: readonly T[] = []): T[] {
 		if (this.splicing) {
-			throw new Error('Can\'t run recursive splices.');
+			throw new Error(`Can't run recursive splices.`);
 		}
 
 		this.splicing = true;
@@ -716,7 +770,8 @@ export class ListView<T> implements IListView<T> {
 		const delta = elements.length - deleteCount;
 		// Content that replaces every row while anchored at the bottom has no rows to keep in place: render it at its
 		// bottom position directly, instead of rendering rows at the stale position only to discard them when re-anchoring.
-		const renderTop = this.supportDynamicHeights && this.scrollAnchorAtBottom && replacesAll ? this.getBottomScrollTop(this.lastRenderHeight) : this.lastRenderTop;
+		const renderTop =
+			this.supportDynamicHeights && this.scrollAnchorAtBottom && replacesAll ? this.getBottomScrollTop(this.lastRenderHeight) : this.lastRenderTop;
 		const renderTopChanged = renderTop !== this.lastRenderTop;
 		const renderRange = this.getRenderRange(renderTop, this.lastRenderHeight);
 		const renderedRestRange = shift(previousRenderedRestRange, delta);
@@ -816,7 +871,7 @@ export class ListView<T> implements IListView<T> {
 		}
 
 		this.scrollWidth = scrollWidth;
-		this.scrollableElement.setScrollDimensions({ scrollWidth: scrollWidth === 0 ? 0 : (scrollWidth + 10) });
+		this.scrollableElement.setScrollDimensions({ scrollWidth: scrollWidth === 0 ? 0 : scrollWidth + 10 });
 		this._onDidChangeContentWidth.fire(this.scrollWidth);
 	}
 
@@ -960,7 +1015,15 @@ export class ListView<T> implements IListView<T> {
 
 	// Render
 
-	protected render(previousRenderRange: IRange, renderTop: number, renderHeight: number, renderLeft: number | undefined, scrollWidth: number | undefined, updateItemsInDOM: boolean = false, onScroll: boolean = false): void {
+	protected render(
+		previousRenderRange: IRange,
+		renderTop: number,
+		renderHeight: number,
+		renderLeft: number | undefined,
+		scrollWidth: number | undefined,
+		updateItemsInDOM: boolean = false,
+		onScroll: boolean = false
+	): void {
 		const renderRange = this.getRenderRange(renderTop, renderHeight);
 
 		const rangesToInsert = Range.relativeComplement(renderRange, previousRenderRange).reverse();
@@ -989,8 +1052,9 @@ export class ListView<T> implements IListView<T> {
 			}
 		};
 		// Measuring new rows can reveal a row that the estimated scroll position would otherwise recycle.
-		const insertBeforeRemove = this.supportDynamicHeights && rangesToInsert.some(range =>
-			this.items.slice(range.start, range.end).some(item => this.shouldProbeDynamicHeight(item)));
+		const insertBeforeRemove =
+			this.supportDynamicHeights &&
+			rangesToInsert.some(range => this.items.slice(range.start, range.end).some(item => this.shouldProbeDynamicHeight(item)));
 
 		this.cache.transact(() => {
 			if (insertBeforeRemove) {
@@ -1049,7 +1113,7 @@ export class ListView<T> implements IListView<T> {
 		item.row.domNode.setAttribute('role', role);
 
 		const checked = this.accessibilityProvider.isChecked(item.element);
-		const toAriaState = (value: CheckBoxAccessibleState) => value === 'mixed' ? 'mixed' : String(!!value);
+		const toAriaState = (value: CheckBoxAccessibleState) => (value === 'mixed' ? 'mixed' : String(!!value));
 
 		if (typeof checked === 'boolean' || checked === 'mixed') {
 			item.row.domNode.setAttribute('aria-checked', toAriaState(checked));
@@ -1091,7 +1155,6 @@ export class ListView<T> implements IListView<T> {
 		if (uri) {
 			item.dragStartDisposable = addDisposableListener(item.row.domNode, 'dragstart', event => this.onDragStart(item.element, uri, event));
 		}
-
 	}
 
 	private measureItemWidths(items: readonly IItem<T>[]): void {
@@ -1200,7 +1263,6 @@ export class ListView<T> implements IListView<T> {
 		this.scrollableElement.setScrollPosition({ scrollLeft });
 	}
 
-
 	get scrollTop(): number {
 		return this.getScrollTop();
 	}
@@ -1215,17 +1277,46 @@ export class ListView<T> implements IListView<T> {
 
 	// Events
 
-	@memoize get onMouseClick(): Event<IListMouseEvent<T>> { return Event.map(this.disposables.add(new DomEmitter(this.domNode, 'click')).event, e => this.toMouseEvent(e), this.disposables); }
-	@memoize get onMouseDblClick(): Event<IListMouseEvent<T>> { return Event.map(this.disposables.add(new DomEmitter(this.domNode, 'dblclick')).event, e => this.toMouseEvent(e), this.disposables); }
-	@memoize get onMouseMiddleClick(): Event<IListMouseEvent<T>> { return Event.filter(Event.map(this.disposables.add(new DomEmitter(this.domNode, 'auxclick')).event, e => this.toMouseEvent(e as MouseEvent), this.disposables), e => e.browserEvent.button === 1, this.disposables); }
-	@memoize get onMouseUp(): Event<IListMouseEvent<T>> { return Event.map(this.disposables.add(new DomEmitter(this.domNode, 'mouseup')).event, e => this.toMouseEvent(e), this.disposables); }
-	@memoize get onMouseDown(): Event<IListMouseEvent<T>> { return Event.map(this.disposables.add(new DomEmitter(this.domNode, 'mousedown')).event, e => this.toMouseEvent(e), this.disposables); }
-	@memoize get onMouseOver(): Event<IListMouseEvent<T>> { return Event.map(this.disposables.add(new DomEmitter(this.domNode, 'mouseover')).event, e => this.toMouseEvent(e), this.disposables); }
-	@memoize get onMouseMove(): Event<IListMouseEvent<T>> { return Event.map(this.disposables.add(new DomEmitter(this.domNode, 'mousemove')).event, e => this.toMouseEvent(e), this.disposables); }
-	@memoize get onMouseOut(): Event<IListMouseEvent<T>> { return Event.map(this.disposables.add(new DomEmitter(this.domNode, 'mouseout')).event, e => this.toMouseEvent(e), this.disposables); }
-	@memoize get onContextMenu(): Event<IListMouseEvent<T> | IListGestureEvent<T>> { return Event.any<IListMouseEvent<any> | IListGestureEvent<any>>(Event.map(this.disposables.add(new DomEmitter(this.domNode, 'contextmenu')).event, e => this.toMouseEvent(e), this.disposables), Event.map(this.disposables.add(new DomEmitter(this.domNode, TouchEventType.Contextmenu)).event, e => this.toGestureEvent(e), this.disposables)); }
-	@memoize get onTouchStart(): Event<IListTouchEvent<T>> { return Event.map(this.disposables.add(new DomEmitter(this.domNode, 'touchstart')).event, e => this.toTouchEvent(e), this.disposables); }
-	@memoize get onTap(): Event<IListGestureEvent<T>> { return Event.map(this.disposables.add(new DomEmitter(this.rowsContainer, TouchEventType.Tap)).event, e => this.toGestureEvent(e), this.disposables); }
+	@memoize get onMouseClick(): Event<IListMouseEvent<T>> {
+		return Event.map(this.disposables.add(new DomEmitter(this.domNode, 'click')).event, e => this.toMouseEvent(e), this.disposables);
+	}
+	@memoize get onMouseDblClick(): Event<IListMouseEvent<T>> {
+		return Event.map(this.disposables.add(new DomEmitter(this.domNode, 'dblclick')).event, e => this.toMouseEvent(e), this.disposables);
+	}
+	@memoize get onMouseMiddleClick(): Event<IListMouseEvent<T>> {
+		return Event.filter(
+			Event.map(this.disposables.add(new DomEmitter(this.domNode, 'auxclick')).event, e => this.toMouseEvent(e as MouseEvent), this.disposables),
+			e => e.browserEvent.button === 1,
+			this.disposables
+		);
+	}
+	@memoize get onMouseUp(): Event<IListMouseEvent<T>> {
+		return Event.map(this.disposables.add(new DomEmitter(this.domNode, 'mouseup')).event, e => this.toMouseEvent(e), this.disposables);
+	}
+	@memoize get onMouseDown(): Event<IListMouseEvent<T>> {
+		return Event.map(this.disposables.add(new DomEmitter(this.domNode, 'mousedown')).event, e => this.toMouseEvent(e), this.disposables);
+	}
+	@memoize get onMouseOver(): Event<IListMouseEvent<T>> {
+		return Event.map(this.disposables.add(new DomEmitter(this.domNode, 'mouseover')).event, e => this.toMouseEvent(e), this.disposables);
+	}
+	@memoize get onMouseMove(): Event<IListMouseEvent<T>> {
+		return Event.map(this.disposables.add(new DomEmitter(this.domNode, 'mousemove')).event, e => this.toMouseEvent(e), this.disposables);
+	}
+	@memoize get onMouseOut(): Event<IListMouseEvent<T>> {
+		return Event.map(this.disposables.add(new DomEmitter(this.domNode, 'mouseout')).event, e => this.toMouseEvent(e), this.disposables);
+	}
+	@memoize get onContextMenu(): Event<IListMouseEvent<T> | IListGestureEvent<T>> {
+		return Event.any<IListMouseEvent<any> | IListGestureEvent<any>>(
+			Event.map(this.disposables.add(new DomEmitter(this.domNode, 'contextmenu')).event, e => this.toMouseEvent(e), this.disposables),
+			Event.map(this.disposables.add(new DomEmitter(this.domNode, TouchEventType.Contextmenu)).event, e => this.toGestureEvent(e), this.disposables)
+		);
+	}
+	@memoize get onTouchStart(): Event<IListTouchEvent<T>> {
+		return Event.map(this.disposables.add(new DomEmitter(this.domNode, 'touchstart')).event, e => this.toTouchEvent(e), this.disposables);
+	}
+	@memoize get onTap(): Event<IListGestureEvent<T>> {
+		return Event.map(this.disposables.add(new DomEmitter(this.rowsContainer, TouchEventType.Tap)).event, e => this.toGestureEvent(e), this.disposables);
+	}
 
 	private toMouseEvent(browserEvent: MouseEvent): IListMouseEvent<T> {
 		const index = this.getItemIndexFromEventTarget(browserEvent.target || null);
@@ -1330,50 +1421,60 @@ export class ListView<T> implements IListView<T> {
 		// The selection events we get from the DOM are fairly limited and we lack a 'selection end' event.
 		// Selection events also don't tell us where the input doing the selection is. So, make a poor
 		// assumption that a user is using the mouse, and base our events on that.
-		selectionStore.add(toDisposable(() => {
-			this.currentSelectionMovementDisposable.clear();
-			const previousRenderRange = this.getRenderRange(this.lastRenderTop, this.lastRenderHeight);
-			this.currentSelectionBounds = undefined;
-			this.render(previousRenderRange, this.lastRenderTop, this.lastRenderHeight, undefined, undefined);
-		}));
-		selectionStore.add(addDisposableListener(doc, 'selectionchange', () => {
-			const selection = doc.getSelection();
-			// if the selection changed _after_ mouseup, it's from clearing the list or similar, so teardown
-			if (!selection || selection.isCollapsed) {
-				if (!this.currentSelectionMovementDisposable.value) {
-					this.currentSelectionDisposable.clear();
+		selectionStore.add(
+			toDisposable(() => {
+				this.currentSelectionMovementDisposable.clear();
+				const previousRenderRange = this.getRenderRange(this.lastRenderTop, this.lastRenderHeight);
+				this.currentSelectionBounds = undefined;
+				this.render(previousRenderRange, this.lastRenderTop, this.lastRenderHeight, undefined, undefined);
+			})
+		);
+		selectionStore.add(
+			addDisposableListener(doc, 'selectionchange', () => {
+				const selection = doc.getSelection();
+				// if the selection changed _after_ mouseup, it's from clearing the list or similar, so teardown
+				if (!selection || selection.isCollapsed) {
+					if (!this.currentSelectionMovementDisposable.value) {
+						this.currentSelectionDisposable.clear();
+					}
+					return;
 				}
-				return;
-			}
 
-			let start = this.getIndexOfListElement(selection.anchorNode as HTMLElement);
-			let end = this.getIndexOfListElement(selection.focusNode as HTMLElement);
-			if (start !== undefined && end !== undefined) {
-				if (end < start) {
-					[start, end] = [end, start];
+				let start = this.getIndexOfListElement(selection.anchorNode as HTMLElement);
+				let end = this.getIndexOfListElement(selection.focusNode as HTMLElement);
+				if (start !== undefined && end !== undefined) {
+					if (end < start) {
+						[start, end] = [end, start];
+					}
+					this.currentSelectionBounds = { start, end };
 				}
-				this.currentSelectionBounds = { start, end };
-			}
-		}));
+			})
+		);
 	}
 
 	private createSelectionMovementStore(doc: Document): IDisposable {
 		const movementStore = new DisposableStore();
-		movementStore.add(addDisposableListener(this.domNode, 'selectstart', () => {
-			movementStore.add(addDisposableListener(doc, 'mousemove', e => {
-				if (doc.getSelection()?.isCollapsed === false) {
-					this.setupDragAndDropScrollTopAnimation(e);
-				}
-			}));
-		}));
-		movementStore.add(addDisposableListener(doc, 'mouseup', () => {
-			this.currentSelectionMovementDisposable.clear();
-			this.teardownDragAndDropScrollTopAnimation();
+		movementStore.add(
+			addDisposableListener(this.domNode, 'selectstart', () => {
+				movementStore.add(
+					addDisposableListener(doc, 'mousemove', e => {
+						if (doc.getSelection()?.isCollapsed === false) {
+							this.setupDragAndDropScrollTopAnimation(e);
+						}
+					})
+				);
+			})
+		);
+		movementStore.add(
+			addDisposableListener(doc, 'mouseup', () => {
+				this.currentSelectionMovementDisposable.clear();
+				this.teardownDragAndDropScrollTopAnimation();
 
-			if (doc.getSelection()?.isCollapsed !== false) {
-				this.currentSelectionDisposable.clear();
-			}
-		}));
+				if (doc.getSelection()?.isCollapsed !== false) {
+					this.currentSelectionDisposable.clear();
+				}
+			})
+		);
 
 		return movementStore;
 	}
@@ -1414,7 +1515,6 @@ export class ListView<T> implements IListView<T> {
 			if (StaticDND.CurrentDragAndDropData) {
 				// Drag over from another list
 				this.currentDragData = StaticDND.CurrentDragAndDropData;
-
 			} else {
 				// Drag over from the desktop
 				if (!event.browserEvent.dataTransfer.types) {
@@ -1434,7 +1534,7 @@ export class ListView<T> implements IListView<T> {
 			return false;
 		}
 
-		event.browserEvent.dataTransfer.dropEffect = (typeof result !== 'boolean' && result.effect?.type === ListDragOverEffectType.Copy) ? 'copy' : 'move';
+		event.browserEvent.dataTransfer.dropEffect = typeof result !== 'boolean' && result.effect?.type === ListDragOverEffectType.Copy ? 'copy' : 'move';
 
 		let feedback: number[];
 
@@ -1449,10 +1549,13 @@ export class ListView<T> implements IListView<T> {
 		}
 
 		// sanitize feedback list
-		feedback = distinct(feedback).filter(i => i >= -1 && i < this.length).sort((a, b) => a - b);
+		feedback = distinct(feedback)
+			.filter(i => i >= -1 && i < this.length)
+			.sort((a, b) => a - b);
 		feedback = feedback[0] === -1 ? [-1] : feedback;
 
-		let dragOverEffectPosition = typeof result !== 'boolean' && result.effect && result.effect.position ? result.effect.position : ListDragOverEffectPosition.Over;
+		let dragOverEffectPosition =
+			typeof result !== 'boolean' && result.effect && result.effect.position ? result.effect.position : ListDragOverEffectPosition.Over;
 
 		if (equalsDragFeedback(this.currentDragFeedback, feedback) && this.currentDragFeedbackPosition === dragOverEffectPosition) {
 			return true;
@@ -1462,7 +1565,8 @@ export class ListView<T> implements IListView<T> {
 		this.currentDragFeedbackPosition = dragOverEffectPosition;
 		this.currentDragFeedbackDisposable.dispose();
 
-		if (feedback[0] === -1) { // entire list feedback
+		if (feedback[0] === -1) {
+			// entire list feedback
 			this.domNode.classList.add(dragOverEffectPosition);
 			this.rowsContainer.classList.add(dragOverEffectPosition);
 			this.currentDragFeedbackDisposable = toDisposable(() => {
@@ -1470,9 +1574,8 @@ export class ListView<T> implements IListView<T> {
 				this.rowsContainer.classList.remove(dragOverEffectPosition);
 			});
 		} else {
-
 			if (feedback.length > 1 && dragOverEffectPosition !== ListDragOverEffectPosition.Over) {
-				throw new Error('Can\'t use multiple feedbacks with position different than \'over\'');
+				throw new Error(`Can't use multiple feedbacks with position different than 'over'`);
 			}
 
 			// Make sure there is no flicker when moving between two items
@@ -1560,12 +1663,16 @@ export class ListView<T> implements IListView<T> {
 		}
 
 		this.dragOverAnimationStopDisposable.dispose();
-		this.dragOverAnimationStopDisposable = disposableTimeout(() => {
-			if (this.dragOverAnimationDisposable) {
-				this.dragOverAnimationDisposable.dispose();
-				this.dragOverAnimationDisposable = undefined;
-			}
-		}, 1000, this.disposables);
+		this.dragOverAnimationStopDisposable = disposableTimeout(
+			() => {
+				if (this.dragOverAnimationDisposable) {
+					this.dragOverAnimationDisposable.dispose();
+					this.dragOverAnimationDisposable = undefined;
+				}
+			},
+			1000,
+			this.disposables
+		);
 
 		this.dragOverMouseY = event.pageY;
 	}
@@ -1608,7 +1715,7 @@ export class ListView<T> implements IListView<T> {
 
 	private getItemIndexFromEventTarget(target: EventTarget | null): number | undefined {
 		const scrollableElement = this.scrollableElement.getDomNode();
-		let element: HTMLElement | SVGElement | null = target as (HTMLElement | SVGElement | null);
+		let element: HTMLElement | SVGElement | null = target as HTMLElement | SVGElement | null;
 
 		while ((isHTMLElement(element) || isSVGElement(element)) && element !== this.rowsContainer && scrollableElement.contains(element)) {
 			const rawIndex = element.getAttribute('data-index');
@@ -1686,8 +1793,7 @@ export class ListView<T> implements IListView<T> {
 
 				const probedItems = this.items.slice(renderRange.start, renderRange.end);
 				const dynamicHeightDiffs = this.probeDynamicHeights(renderRange, retainedMeasurements);
-				const modelDidChange = this.items.length < renderRange.end
-					|| probedItems.some((item, index) => item !== this.items[renderRange.start + index]);
+				const modelDidChange = this.items.length < renderRange.end || probedItems.some((item, index) => item !== this.items[renderRange.start + index]);
 				if (modelDidChange) {
 					for (let index = 0; index < probedItems.length; index++) {
 						const diff = dynamicHeightDiffs[index];

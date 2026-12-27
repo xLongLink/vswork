@@ -22,7 +22,6 @@ import { IOpenChatOptions, IOpenSessionOptions, ISessionsService } from './sessi
 
 /** The navigation of the Agents window: its grid, through {@link ISessionsService}. */
 export class SessionsServiceNavigationService implements ISessionsNavigationService {
-
 	declare readonly _serviceBrand: undefined;
 
 	constructor(
@@ -30,8 +29,8 @@ export class SessionsServiceNavigationService implements ISessionsNavigationServ
 		@ISessionsPartService private readonly sessionsPartService: ISessionsPartService,
 		@ISessionsManagementService private readonly sessionsManagementService: ISessionsManagementService,
 		@INewSessionComposerService private readonly newSessionComposerService: INewSessionComposerService,
-		@ICommandService private readonly commandService: ICommandService,
-	) { }
+		@ICommandService private readonly commandService: ICommandService
+	) {}
 
 	get mainWindowHost(): ISessionHost {
 		return this.sessionsService.gridHost;
@@ -90,8 +89,13 @@ export class SessionsServiceNavigationService implements ISessionsNavigationServ
 		const folderUri = workspace.folders[0];
 		// The agent of `like` where it starts in the workspace's folder, not in another host's checkout of it
 		const target = like ? inheritableSessionTarget(this.sessionsManagementService, like, folderUri) : {};
-		const providerId = target.providerId && (!target.folderUri || isEqual(target.folderUri, folderUri)) ? target.providerId : this.sessionsManagementService.resolveWorkspace(folderUri)?.providerId;
-		this.sessionsPartService.getSessionView(this.mainWindowHost.session.get()?.sessionId)?.selectWorkspace(folderUri, { providerId, selectionOrigin: WorkspaceSelectionOrigin.User, workspaceConfig: workspace });
+		const providerId =
+			target.providerId && (!target.folderUri || isEqual(target.folderUri, folderUri))
+				? target.providerId
+				: this.sessionsManagementService.resolveWorkspace(folderUri)?.providerId;
+		this.sessionsPartService
+			.getSessionView(this.mainWindowHost.session.get()?.sessionId)
+			?.selectWorkspace(folderUri, { providerId, selectionOrigin: WorkspaceSelectionOrigin.User, workspaceConfig: workspace });
 
 		this.revealNewSession();
 	}
@@ -101,9 +105,11 @@ export class SessionsServiceNavigationService implements ISessionsNavigationServ
 		this.newSessionComposerService.notifyUserWorkspaceSelection();
 		providerId ??= this.sessionsManagementService.resolveWorkspace(folderUri)?.providerId;
 		await this.sessionsService.openNewSession();
-		const result = this.sessionsPartService.getActiveSessionView()?.selectWorkspace(folderUri, { providerId, selectionOrigin: WorkspaceSelectionOrigin.User });
+		const result = this.sessionsPartService
+			.getActiveSessionView()
+			?.selectWorkspace(folderUri, { providerId, selectionOrigin: WorkspaceSelectionOrigin.User });
 		if (result !== 'applied') {
-			throw new Error(localize('sessions.newSession.pickFolderQuickPick.failed', "Unable to select the folder for the new session."));
+			throw new Error(localize('sessions.newSession.pickFolderQuickPick.failed', 'Unable to select the folder for the new session.'));
 		}
 	}
 

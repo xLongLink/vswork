@@ -12,21 +12,62 @@ import { dispose, toDisposable, Disposable, DisposableStore, IDisposable } from 
 import { TernarySearchTree } from '../../../base/common/ternarySearchTree.js';
 import { URI, UriComponents } from '../../../base/common/uri.js';
 import { ILogService } from '../../../platform/log/common/log.js';
-import { ExtHostExtensionServiceShape, MainContext, MainThreadExtensionServiceShape, MainThreadTelemetryShape, MainThreadWorkspaceShape } from './extHost.protocol.js';
-import { extensionHostTerminationBudgetMs, IExtensionDescriptionDelta, IExtensionHostInitData } from '../../services/extensions/common/extensionHostProtocol.js';
+import {
+	ExtHostExtensionServiceShape,
+	MainContext,
+	MainThreadExtensionServiceShape,
+	MainThreadTelemetryShape,
+	MainThreadWorkspaceShape
+} from './extHost.protocol.js';
+import {
+	extensionHostTerminationBudgetMs,
+	IExtensionDescriptionDelta,
+	IExtensionHostInitData
+} from '../../services/extensions/common/extensionHostProtocol.js';
 import { ExtHostConfiguration, IExtHostConfiguration } from './extHostConfiguration.js';
-import { ActivatedExtension, EmptyExtension, ExtensionActivationTimes, ExtensionActivationTimesBuilder, ExtensionsActivator, IExtensionAPI, IExtensionModule, HostExtension, ExtensionActivationTimesFragment } from './extHostExtensionActivator.js';
+import {
+	ActivatedExtension,
+	EmptyExtension,
+	ExtensionActivationTimes,
+	ExtensionActivationTimesBuilder,
+	ExtensionsActivator,
+	IExtensionAPI,
+	IExtensionModule,
+	HostExtension,
+	ExtensionActivationTimesFragment
+} from './extHostExtensionActivator.js';
 import { ExtHostStorage, IExtHostStorage } from './extHostStorage.js';
 import { ExtHostWorkspace, IExtHostWorkspace } from './extHostWorkspace.js';
-import { MissingExtensionDependency, ActivationKind, checkProposedApiEnabled, isProposedApiEnabled, ExtensionActivationReason } from '../../services/extensions/common/extensions.js';
+import {
+	MissingExtensionDependency,
+	ActivationKind,
+	checkProposedApiEnabled,
+	isProposedApiEnabled,
+	ExtensionActivationReason
+} from '../../services/extensions/common/extensions.js';
 import { ExtensionDescriptionRegistry, IActivationEventsReader } from '../../services/extensions/common/extensionDescriptionRegistry.js';
 import * as errors from '../../../base/common/errors.js';
 import type * as vscode from 'vscode';
 import { ExtensionIdentifier, ExtensionIdentifierMap, ExtensionIdentifierSet, IExtensionDescription } from '../../../platform/extensions/common/extensions.js';
 import { VSBuffer } from '../../../base/common/buffer.js';
 import { ExtensionGlobalMemento, ExtensionMemento } from './extHostMemento.js';
-import { RemoteAuthorityResolverError, ExtensionKind, ExtensionMode, ExtensionRuntime, ManagedResolvedAuthority as ExtHostManagedResolvedAuthority } from './extHostTypes.js';
-import { ResolvedAuthority, ResolvedOptions, RemoteAuthorityResolverErrorCode, IRemoteConnectionData, getRemoteAuthorityPrefix, TunnelInformation, ManagedRemoteConnection, WebSocketRemoteConnection } from '../../../platform/remote/common/remoteAuthorityResolver.js';
+import {
+	RemoteAuthorityResolverError,
+	ExtensionKind,
+	ExtensionMode,
+	ExtensionRuntime,
+	ManagedResolvedAuthority as ExtHostManagedResolvedAuthority
+} from './extHostTypes.js';
+import {
+	ResolvedAuthority,
+	ResolvedOptions,
+	RemoteAuthorityResolverErrorCode,
+	IRemoteConnectionData,
+	getRemoteAuthorityPrefix,
+	TunnelInformation,
+	ManagedRemoteConnection,
+	WebSocketRemoteConnection
+} from '../../../platform/remote/common/remoteAuthorityResolver.js';
 import { IInstantiationService, createDecorator } from '../../../platform/instantiation/common/instantiation.js';
 import { IExtHostInitDataService } from './extHostInitDataService.js';
 import { IExtensionStoragePaths } from './extHostStoragePaths.js';
@@ -85,7 +126,6 @@ type TelemetryActivationEventFragment = {
 };
 
 export abstract class AbstractExtHostExtensionService extends Disposable implements ExtHostExtensionServiceShape {
-
 	readonly _serviceBrand: undefined;
 
 	abstract readonly extensionRuntime: ExtensionRuntime;
@@ -144,7 +184,7 @@ export abstract class AbstractExtHostExtensionService extends Disposable impleme
 		@IExtHostLocalizationService extHostLocalizationService: IExtHostLocalizationService,
 		@IExtHostManagedSockets private readonly _extHostManagedSockets: IExtHostManagedSockets,
 		@IExtHostLanguageModels private readonly _extHostLanguageModels: IExtHostLanguageModels,
-		@IExtHostExtensionLocks private readonly _extensionLocks: IExtHostExtensionLocks,
+		@IExtHostExtensionLocks private readonly _extensionLocks: IExtHostExtensionLocks
 	) {
 		super();
 		this._hostUtils = hostUtils;
@@ -169,10 +209,7 @@ export abstract class AbstractExtHostExtensionService extends Disposable impleme
 		this._activationEventsReader = new SyncedActivationEventsReader(this._initData.extensions.activationEvents);
 		this._globalRegistry = new ExtensionDescriptionRegistry(this._activationEventsReader, this._initData.extensions.allExtensions);
 		const myExtensionsSet = new ExtensionIdentifierSet(this._initData.extensions.myExtensions);
-		this._myRegistry = new ExtensionDescriptionRegistry(
-			this._activationEventsReader,
-			filterExtensions(this._globalRegistry, myExtensionsSet)
-		);
+		this._myRegistry = new ExtensionDescriptionRegistry(this._activationEventsReader, filterExtensions(this._globalRegistry, myExtensionsSet));
 
 		if (isCI) {
 			this._logService.info(`Creating extension host with the following global extensions: ${printExtIds(this._globalRegistry)}`);
@@ -183,30 +220,39 @@ export abstract class AbstractExtHostExtensionService extends Disposable impleme
 		this._secretState = new ExtHostSecretState(this._extHostContext);
 		this._storagePath = storagePath;
 
-		this._instaService = this._store.add(instaService.createChild(new ServiceCollection(
-			[IExtHostStorage, this._storage],
-			[IExtHostSecretState, this._secretState]
-		)));
+		this._instaService = this._store.add(
+			instaService.createChild(new ServiceCollection([IExtHostStorage, this._storage], [IExtHostSecretState, this._secretState]))
+		);
 
-		this._activator = this._register(new ExtensionsActivator(
-			this._myRegistry,
-			this._globalRegistry,
-			{
-				onExtensionActivationError: (extensionId: ExtensionIdentifier, error: Error, missingExtensionDependency: MissingExtensionDependency | null): void => {
-					this._mainThreadExtensionsProxy.$onExtensionActivationError(extensionId, errors.transformErrorForSerialization(error), missingExtensionDependency);
-				},
+		this._activator = this._register(
+			new ExtensionsActivator(
+				this._myRegistry,
+				this._globalRegistry,
+				{
+					onExtensionActivationError: (
+						extensionId: ExtensionIdentifier,
+						error: Error,
+						missingExtensionDependency: MissingExtensionDependency | null
+					): void => {
+						this._mainThreadExtensionsProxy.$onExtensionActivationError(
+							extensionId,
+							errors.transformErrorForSerialization(error),
+							missingExtensionDependency
+						);
+					},
 
-				actualActivateExtension: async (extensionId: ExtensionIdentifier, reason: ExtensionActivationReason): Promise<ActivatedExtension> => {
-					if (ExtensionDescriptionRegistry.isHostExtension(extensionId, this._myRegistry, this._globalRegistry)) {
-						await this._mainThreadExtensionsProxy.$activateExtension(extensionId, reason);
-						return new HostExtension();
+					actualActivateExtension: async (extensionId: ExtensionIdentifier, reason: ExtensionActivationReason): Promise<ActivatedExtension> => {
+						if (ExtensionDescriptionRegistry.isHostExtension(extensionId, this._myRegistry, this._globalRegistry)) {
+							await this._mainThreadExtensionsProxy.$activateExtension(extensionId, reason);
+							return new HostExtension();
+						}
+						const extensionDescription = this._myRegistry.getExtensionDescription(extensionId)!;
+						return this._activateExtension(extensionDescription, reason);
 					}
-					const extensionDescription = this._myRegistry.getExtensionDescription(extensionId)!;
-					return this._activateExtension(extensionDescription, reason);
-				}
-			},
-			this._logService
-		));
+				},
+				this._logService
+			)
+		);
 		this._extensionPathIndex = null;
 		this._resolvers = Object.create(null);
 		this._started = false;
@@ -219,7 +265,6 @@ export abstract class AbstractExtHostExtensionService extends Disposable impleme
 
 	public async initialize(): Promise<void> {
 		try {
-
 			await this._beforeAlmostReadyToRunExtensions();
 			this._almostReadyToRunExtensions.open();
 
@@ -244,7 +289,7 @@ export abstract class AbstractExtHostExtensionService extends Disposable impleme
 			const allExtensionsIds = allExtensions.map(ext => ext.identifier);
 			const activatedExtensions = allExtensionsIds.filter(id => this.isActivated(id));
 
-			allPromises = activatedExtensions.map((extensionId) => {
+			allPromises = activatedExtensions.map(extensionId => {
 				return this._deactivate(extensionId);
 			});
 		} catch (err) {
@@ -265,7 +310,7 @@ export abstract class AbstractExtHostExtensionService extends Disposable impleme
 		this._extHostTerminalService.dispose();
 		this._activator.dispose();
 
-		errors.setUnexpectedErrorHandler((err) => {
+		errors.setUnexpectedErrorHandler(err => {
 			this._logService.error(err);
 		});
 
@@ -318,11 +363,13 @@ export abstract class AbstractExtHostExtensionService extends Disposable impleme
 
 	public async getExtension(extensionId: string): Promise<IExtensionDescription | undefined> {
 		const ext = await this._mainThreadExtensionsProxy.$getExtension(extensionId);
-		return ext && {
-			...ext,
-			identifier: new ExtensionIdentifier(ext.identifier.value),
-			extensionLocation: URI.revive(ext.extensionLocation)
-		};
+		return (
+			ext && {
+				...ext,
+				identifier: new ExtensionIdentifier(ext.identifier.value),
+				extensionLocation: URI.revive(ext.extensionLocation)
+			}
+		);
 	}
 
 	private _activateByEvent(activationEvent: string, startup: boolean): Promise<void> {
@@ -379,7 +426,7 @@ export abstract class AbstractExtHostExtensionService extends Disposable impleme
 	// create trie to enable fast 'filename -> extension id' look up
 	public async getExtensionPathIndex(): Promise<ExtensionPaths> {
 		if (!this._extensionPathIndex) {
-			this._extensionPathIndex = this._createExtensionPathIndex(this._myRegistry.getAllExtensionDescriptions()).then((searchTree) => {
+			this._extensionPathIndex = this._createExtensionPathIndex(this._myRegistry.getAllExtensionDescriptions()).then(searchTree => {
 				return new ExtensionPaths(searchTree);
 			});
 		}
@@ -397,12 +444,14 @@ export abstract class AbstractExtHostExtensionService extends Disposable impleme
 			return extUriBiasedIgnorePathCase.ignorePathCasing(key);
 		});
 		// const tst = TernarySearchTree.forUris<IExtensionDescription>(key => true);
-		await Promise.all(extensions.map(async (ext) => {
-			if (this._getEntryPoint(ext)) {
-				const uri = await this._realPathExtensionUri(ext.extensionLocation);
-				tst.set(uri, ext);
-			}
-		}));
+		await Promise.all(
+			extensions.map(async ext => {
+				if (this._getEntryPoint(ext)) {
+					const uri = await this._realPathExtensionUri(ext.extensionLocation);
+					tst.set(uri, ext);
+				}
+			})
+		);
 		return tst;
 	}
 
@@ -428,7 +477,7 @@ export abstract class AbstractExtHostExtensionService extends Disposable impleme
 		// call deactivate if available
 		try {
 			if (typeof extension.module.deactivate === 'function') {
-				result = Promise.resolve(extension.module.deactivate()).then(undefined, (err) => {
+				result = Promise.resolve(extension.module.deactivate()).then(undefined, err => {
 					this._logService.error(err);
 					return Promise.resolve(undefined);
 				});
@@ -460,28 +509,44 @@ export abstract class AbstractExtHostExtensionService extends Disposable impleme
 			// do not wait for renderer confirmation
 			this._mainThreadExtensionsProxy.$onWillActivateExtension(extensionDescription.identifier);
 		}
-		return this._doActivateExtension(extensionDescription, reason).then((activatedExtension) => {
-			const activationTimes = activatedExtension.activationTimes;
-			this._mainThreadExtensionsProxy.$onDidActivateExtension(extensionDescription.identifier, activationTimes.codeLoadingTime, activationTimes.activateCallTime, activationTimes.activateResolvedTime, reason);
-			this._logExtensionActivationTimes(extensionDescription, reason, 'success', activationTimes);
-			return activatedExtension;
-		}, (err) => {
-			this._logExtensionActivationTimes(extensionDescription, reason, 'failure');
-			throw err;
-		});
+		return this._doActivateExtension(extensionDescription, reason).then(
+			activatedExtension => {
+				const activationTimes = activatedExtension.activationTimes;
+				this._mainThreadExtensionsProxy.$onDidActivateExtension(
+					extensionDescription.identifier,
+					activationTimes.codeLoadingTime,
+					activationTimes.activateCallTime,
+					activationTimes.activateResolvedTime,
+					reason
+				);
+				this._logExtensionActivationTimes(extensionDescription, reason, 'success', activationTimes);
+				return activatedExtension;
+			},
+			err => {
+				this._logExtensionActivationTimes(extensionDescription, reason, 'failure');
+				throw err;
+			}
+		);
 	}
 
-	private _logExtensionActivationTimes(extensionDescription: IExtensionDescription, reason: ExtensionActivationReason, outcome: string, activationTimes?: ExtensionActivationTimes) {
+	private _logExtensionActivationTimes(
+		extensionDescription: IExtensionDescription,
+		reason: ExtensionActivationReason,
+		outcome: string,
+		activationTimes?: ExtensionActivationTimes
+	) {
 		const event = getTelemetryActivationEvent(extensionDescription, reason);
 		type ExtensionActivationTimesClassification = {
 			owner: 'jrieken';
 			comment: 'Timestamps for extension activation';
 			outcome: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Did extension activation succeed or fail' };
-		} & TelemetryActivationEventFragment & ExtensionActivationTimesFragment;
+		} & TelemetryActivationEventFragment &
+			ExtensionActivationTimesFragment;
 
 		type ExtensionActivationTimesEvent = {
 			outcome: string;
-		} & ActivationTimesEvent & TelemetryActivationEvent;
+		} & ActivationTimesEvent &
+			TelemetryActivationEvent;
 
 		type ActivationTimesEvent = {
 			startup?: boolean;
@@ -510,7 +575,9 @@ export abstract class AbstractExtHostExtensionService extends Disposable impleme
 			return Promise.resolve(new EmptyExtension(ExtensionActivationTimes.NONE));
 		}
 
-		this._logService.info(`ExtensionService#_doActivateExtension ${extensionDescription.identifier.value}, startup: ${reason.startup}, activationEvent: '${reason.activationEvent}'${extensionDescription.identifier.value !== reason.extensionId.value ? `, root cause: ${reason.extensionId.value}` : ``}`);
+		this._logService.info(
+			`ExtensionService#_doActivateExtension ${extensionDescription.identifier.value}, startup: ${reason.startup}, activationEvent: '${reason.activationEvent}'${extensionDescription.identifier.value !== reason.extensionId.value ? `, root cause: ${reason.extensionId.value}` : ``}`
+		);
 		this._logService.flush();
 
 		const isESM = this._isESM(extensionDescription);
@@ -519,37 +586,51 @@ export abstract class AbstractExtHostExtensionService extends Disposable impleme
 		const activationTimesBuilder = new ExtensionActivationTimesBuilder(reason.startup);
 		return Promise.all([
 			isESM
-				? this._loadESMModule<IExtensionModule>(extensionDescription, joinPath(extensionDescription.extensionLocation, entryPoint), activationTimesBuilder)
-				: this._loadCommonJSModule<IExtensionModule>(extensionDescription, joinPath(extensionDescription.extensionLocation, entryPoint), activationTimesBuilder),
+				? this._loadESMModule<IExtensionModule>(
+						extensionDescription,
+						joinPath(extensionDescription.extensionLocation, entryPoint),
+						activationTimesBuilder
+					)
+				: this._loadCommonJSModule<IExtensionModule>(
+						extensionDescription,
+						joinPath(extensionDescription.extensionLocation, entryPoint),
+						activationTimesBuilder
+					),
 			this._loadExtensionContext(extensionDescription, extensionInternalStore)
-		]).then(values => {
-			performance.mark(`code/extHost/willActivateExtension/${extensionDescription.identifier.value}`);
-			return AbstractExtHostExtensionService._callActivate(this._logService, extensionDescription.identifier, values[0], values[1], extensionInternalStore, activationTimesBuilder);
-		}).then((activatedExtension) => {
-			performance.mark(`code/extHost/didActivateExtension/${extensionDescription.identifier.value}`);
-			return activatedExtension;
-		});
+		])
+			.then(values => {
+				performance.mark(`code/extHost/willActivateExtension/${extensionDescription.identifier.value}`);
+				return AbstractExtHostExtensionService._callActivate(
+					this._logService,
+					extensionDescription.identifier,
+					values[0],
+					values[1],
+					extensionInternalStore,
+					activationTimesBuilder
+				);
+			})
+			.then(activatedExtension => {
+				performance.mark(`code/extHost/didActivateExtension/${extensionDescription.identifier.value}`);
+				return activatedExtension;
+			});
 	}
 
 	private _loadExtensionContext(extensionDescription: IExtensionDescription, extensionInternalStore: DisposableStore): Promise<vscode.ExtensionContext> {
-
 		const languageModelAccessInformation = this._extHostLanguageModels.createLanguageModelAccessInformation(extensionDescription);
 		const globalState = extensionInternalStore.add(new ExtensionGlobalMemento(extensionDescription, this._storage));
 		const workspaceState = extensionInternalStore.add(new ExtensionMemento(extensionDescription.identifier.value, false, this._storage));
 		const secrets = extensionInternalStore.add(new ExtensionSecrets(extensionDescription, this._secretState));
 		const lock = this._extensionLocks.createLock(extensionDescription.identifier);
 		const extensionMode = extensionDescription.isUnderDevelopment
-			? (this._initData.environment.extensionTestsLocationURI ? ExtensionMode.Test : ExtensionMode.Development)
+			? this._initData.environment.extensionTestsLocationURI
+				? ExtensionMode.Test
+				: ExtensionMode.Development
 			: ExtensionMode.Production;
 		const extensionKind = this._initData.remote.isRemote ? ExtensionKind.Workspace : ExtensionKind.UI;
 
 		this._logService.trace(`ExtensionService#loadExtensionContext ${extensionDescription.identifier.value}`);
 
-		return Promise.all([
-			globalState.whenReady,
-			workspaceState.whenReady,
-			this._storagePath.whenReady
-		]).then(() => {
+		return Promise.all([globalState.whenReady, workspaceState.whenReady, this._storagePath.whenReady]).then(() => {
 			const that = this;
 			let extension: vscode.Extension<any> | undefined;
 
@@ -563,17 +644,39 @@ export abstract class AbstractExtHostExtensionService extends Disposable impleme
 				workspaceState,
 				secrets,
 				subscriptions: [],
-				get languageModelAccessInformation() { return languageModelAccessInformation; },
-				get extensionUri() { return extensionDescription.extensionLocation; },
-				get extensionPath() { return extensionDescription.extensionLocation.fsPath; },
-				asAbsolutePath(relativePath: string) { return path.join(extensionDescription.extensionLocation.fsPath, relativePath); },
-				get storagePath() { return that._storagePath.workspaceValue(extensionDescription)?.fsPath; },
-				get globalStoragePath() { return that._storagePath.globalValue(extensionDescription).fsPath; },
-				get logPath() { return path.join(that._initData.logsLocation.fsPath, extensionDescription.identifier.value); },
-				get logUri() { return URI.joinPath(that._initData.logsLocation, extensionDescription.identifier.value); },
-				get storageUri() { return that._storagePath.workspaceValue(extensionDescription); },
-				get globalStorageUri() { return that._storagePath.globalValue(extensionDescription); },
-				get extensionMode() { return extensionMode; },
+				get languageModelAccessInformation() {
+					return languageModelAccessInformation;
+				},
+				get extensionUri() {
+					return extensionDescription.extensionLocation;
+				},
+				get extensionPath() {
+					return extensionDescription.extensionLocation.fsPath;
+				},
+				asAbsolutePath(relativePath: string) {
+					return path.join(extensionDescription.extensionLocation.fsPath, relativePath);
+				},
+				get storagePath() {
+					return that._storagePath.workspaceValue(extensionDescription)?.fsPath;
+				},
+				get globalStoragePath() {
+					return that._storagePath.globalValue(extensionDescription).fsPath;
+				},
+				get logPath() {
+					return path.join(that._initData.logsLocation.fsPath, extensionDescription.identifier.value);
+				},
+				get logUri() {
+					return URI.joinPath(that._initData.logsLocation, extensionDescription.identifier.value);
+				},
+				get storageUri() {
+					return that._storagePath.workspaceValue(extensionDescription);
+				},
+				get globalStorageUri() {
+					return that._storagePath.globalValue(extensionDescription);
+				},
+				get extensionMode() {
+					return extensionMode;
+				},
 				get extension() {
 					if (extension === undefined) {
 						extension = new Extension(that, extensionDescription.identifier, extensionDescription, extensionKind, false);
@@ -584,7 +687,9 @@ export abstract class AbstractExtHostExtensionService extends Disposable impleme
 					checkProposedApiEnabled(extensionDescription, 'extensionRuntime');
 					return that.extensionRuntime;
 				},
-				get environmentVariableCollection() { return that._extHostTerminalService.getEnvironmentVariableCollection(extensionDescription); },
+				get environmentVariableCollection() {
+					return that._extHostTerminalService.getEnvironmentVariableCollection(extensionDescription);
+				},
 				withLock<R>(task: (token: vscode.CancellationToken) => Thenable<R>): Thenable<R> {
 					checkProposedApiEnabled(extensionDescription, 'extensionLock');
 					return lock.withLock(task);
@@ -595,7 +700,10 @@ export abstract class AbstractExtHostExtensionService extends Disposable impleme
 							return undefined;
 						}
 
-						const onDidReceiveMessage = Event.buffer(Event.fromDOMEventEmitter(messagePort, 'message', e => e.data), 'onDidReceiveMessage');
+						const onDidReceiveMessage = Event.buffer(
+							Event.fromDOMEventEmitter(messagePort, 'message', e => e.data),
+							'onDidReceiveMessage'
+						);
 						messagePort.start();
 						messagePassingProtocol = {
 							onDidReceiveMessage,
@@ -610,22 +718,42 @@ export abstract class AbstractExtHostExtensionService extends Disposable impleme
 		});
 	}
 
-	private static _callActivate(logService: ILogService, extensionId: ExtensionIdentifier, extensionModule: IExtensionModule, context: vscode.ExtensionContext, extensionInternalStore: IDisposable, activationTimesBuilder: ExtensionActivationTimesBuilder): Promise<ActivatedExtension> {
+	private static _callActivate(
+		logService: ILogService,
+		extensionId: ExtensionIdentifier,
+		extensionModule: IExtensionModule,
+		context: vscode.ExtensionContext,
+		extensionInternalStore: IDisposable,
+		activationTimesBuilder: ExtensionActivationTimesBuilder
+	): Promise<ActivatedExtension> {
 		// Make sure the extension's surface is not undefined
 		extensionModule = extensionModule || {
 			activate: undefined,
 			deactivate: undefined
 		};
 
-		return this._callActivateOptional(logService, extensionId, extensionModule, context, activationTimesBuilder).then((extensionExports) => {
-			return new ActivatedExtension(false, null, activationTimesBuilder.build(), extensionModule, extensionExports, toDisposable(() => {
-				extensionInternalStore.dispose();
-				dispose(context.subscriptions);
-			}));
+		return this._callActivateOptional(logService, extensionId, extensionModule, context, activationTimesBuilder).then(extensionExports => {
+			return new ActivatedExtension(
+				false,
+				null,
+				activationTimesBuilder.build(),
+				extensionModule,
+				extensionExports,
+				toDisposable(() => {
+					extensionInternalStore.dispose();
+					dispose(context.subscriptions);
+				})
+			);
 		});
 	}
 
-	private static _callActivateOptional(logService: ILogService, extensionId: ExtensionIdentifier, extensionModule: IExtensionModule, context: vscode.ExtensionContext, activationTimesBuilder: ExtensionActivationTimesBuilder): Promise<IExtensionAPI> {
+	private static _callActivateOptional(
+		logService: ILogService,
+		extensionId: ExtensionIdentifier,
+		extensionModule: IExtensionModule,
+		context: vscode.ExtensionContext,
+		activationTimesBuilder: ExtensionActivationTimesBuilder
+	): Promise<IExtensionAPI> {
 		if (typeof extensionModule.activate === 'function') {
 			try {
 				activationTimesBuilder.activateCallStart();
@@ -634,7 +762,7 @@ export abstract class AbstractExtHostExtensionService extends Disposable impleme
 				activationTimesBuilder.activateCallStop();
 
 				activationTimesBuilder.activateResolveStart();
-				return Promise.resolve(activateResult).then((value) => {
+				return Promise.resolve(activateResult).then(value => {
 					activationTimesBuilder.activateResolveStop();
 					return value;
 				});
@@ -654,7 +782,7 @@ export abstract class AbstractExtHostExtensionService extends Disposable impleme
 			startup: false,
 			extensionId: desc.identifier,
 			activationEvent: activationEvent
-		}).then(undefined, (err) => {
+		}).then(undefined, err => {
 			this._logService.error(err);
 		});
 	}
@@ -666,7 +794,7 @@ export abstract class AbstractExtHostExtensionService extends Disposable impleme
 		setTimeout0(() => {
 			for (let i = start; i < extensions.length; i += 1) {
 				const desc = extensions[i];
-				for (const activationEvent of (desc.activationEvents ?? [])) {
+				for (const activationEvent of desc.activationEvents ?? []) {
 					if (activationEvent === 'onStartupFinished') {
 						if (Date.now() - startTime > timeBudget) {
 							// time budget for current task has been exceeded
@@ -686,7 +814,7 @@ export abstract class AbstractExtHostExtensionService extends Disposable impleme
 		// startup is considered finished
 		this._mainThreadExtensionsProxy.$setPerformanceMarks(performance.getMarks());
 
-		this._extHostConfiguration.getConfigProvider().then((configProvider) => {
+		this._extHostConfiguration.getConfigProvider().then(configProvider => {
 			const shouldDeferActivation = configProvider.getConfiguration('extensions.experimental').get<boolean>('deferredStartupFinishedActivation');
 			const allExtensionDescriptions = this._myRegistry.getAllExtensionDescriptions();
 			if (shouldDeferActivation) {
@@ -707,15 +835,15 @@ export abstract class AbstractExtHostExtensionService extends Disposable impleme
 
 	// Handle "eager" activation extensions
 	private _handleEagerExtensions(): Promise<void> {
-		const starActivation = this._activateByEvent('*', true).then(undefined, (err) => {
+		const starActivation = this._activateByEvent('*', true).then(undefined, err => {
 			this._logService.error(err);
 		});
 
-		this._register(this._extHostWorkspace.onDidChangeWorkspace((e) => this._handleWorkspaceContainsEagerExtensions(e.added)));
+		this._register(this._extHostWorkspace.onDidChangeWorkspace(e => this._handleWorkspaceContainsEagerExtensions(e.added)));
 		const folders = this._extHostWorkspace.workspace ? this._extHostWorkspace.workspace.folders : [];
 		const workspaceContainsActivation = this._handleWorkspaceContainsEagerExtensions(folders);
 		const remoteResolverActivation = this._handleRemoteResolverEagerExtensions();
-		const eagerExtensionsActivation = Promise.all([remoteResolverActivation, starActivation, workspaceContainsActivation]).then(() => { });
+		const eagerExtensionsActivation = Promise.all([remoteResolverActivation, starActivation, workspaceContainsActivation]).then(() => {});
 
 		Promise.race([eagerExtensionsActivation, timeout(10000)]).then(() => {
 			this._activateAllStartupFinished();
@@ -730,10 +858,10 @@ export abstract class AbstractExtHostExtensionService extends Disposable impleme
 		}
 
 		return Promise.all(
-			this._myRegistry.getAllExtensionDescriptions().map((desc) => {
+			this._myRegistry.getAllExtensionDescriptions().map(desc => {
 				return this._handleWorkspaceContainsEagerExtension(folders, desc);
 			})
-		).then(() => { });
+		).then(() => {});
 	}
 
 	private async _handleWorkspaceContainsEagerExtension(folders: ReadonlyArray<vscode.WorkspaceFolder>, desc: IExtensionDescription): Promise<void> {
@@ -746,7 +874,7 @@ export abstract class AbstractExtHostExtensionService extends Disposable impleme
 			logService: this._logService,
 			folders: folders.map(folder => folder.uri),
 			forceUsingSearch: localWithRemote || !this._hostUtils.fsExists,
-			exists: (uri) => this._hostUtils.fsExists!(uri.fsPath),
+			exists: uri => this._hostUtils.fsExists!(uri.fsPath),
 			checkExists: (folders, includes, token) => this._mainThreadWorkspaceProxy.$checkExists(folders, includes, token)
 		};
 
@@ -755,9 +883,9 @@ export abstract class AbstractExtHostExtensionService extends Disposable impleme
 			return;
 		}
 
-		return (
-			this._activateById(desc.identifier, { startup: true, extensionId: desc.identifier, activationEvent: result.activationEvent })
-				.then(undefined, err => this._logService.error(err))
+		return this._activateById(desc.identifier, { startup: true, extensionId: desc.identifier, activationEvent: result.activationEvent }).then(
+			undefined,
+			err => this._logService.error(err)
 		);
 	}
 
@@ -780,7 +908,7 @@ export abstract class AbstractExtHostExtensionService extends Disposable impleme
 	private async _doHandleExtensionTests(): Promise<number> {
 		const { extensionDevelopmentLocationURI, extensionTestsLocationURI } = this._initData.environment;
 		if (!extensionDevelopmentLocationURI || !extensionTestsLocationURI) {
-			throw new Error(nls.localize('extensionTestError1', "Cannot load test runner."));
+			throw new Error(nls.localize('extensionTestError1', 'Cannot load test runner.'));
 		}
 
 		const extensionDescription = (await this.getExtensionPathIndex()).findSubstr(extensionTestsLocationURI);
@@ -792,7 +920,9 @@ export abstract class AbstractExtHostExtensionService extends Disposable impleme
 			: this._loadCommonJSModule<ITestRunner | INewTestRunner | undefined>(null, extensionTestsLocationURI, new ExtensionActivationTimesBuilder(false)));
 
 		if (!testRunner || typeof testRunner.run !== 'function') {
-			throw new Error(nls.localize('extensionTestError', "Path {0} does not point to a valid extension test runner.", extensionTestsLocationURI.toString()));
+			throw new Error(
+				nls.localize('extensionTestError', 'Path {0} does not point to a valid extension test runner.', extensionTestsLocationURI.toString())
+			);
 		}
 
 		// Execute the runner if it follows the old `run` spec
@@ -811,7 +941,7 @@ export abstract class AbstractExtHostExtensionService extends Disposable impleme
 							this._logService.info(`Test runner called back with successful outcome.`);
 						}
 					}
-					resolve((typeof failures === 'number' && failures > 0) ? 1 /* ERROR */ : 0 /* OK */);
+					resolve(typeof failures === 'number' && failures > 0 ? 1 /* ERROR */ : 0 /* OK */);
 				}
 			};
 
@@ -844,7 +974,8 @@ export abstract class AbstractExtHostExtensionService extends Disposable impleme
 		}
 		this._started = true;
 
-		return this._readyToStartExtensionHost.wait()
+		return this._readyToStartExtensionHost
+			.wait()
 			.then(() => this._readyToRunExtensions.open())
 			.then(() => {
 				// wait for all activation events that came in during workbench startup, but at maximum 1s
@@ -858,7 +989,7 @@ export abstract class AbstractExtHostExtensionService extends Disposable impleme
 			});
 	}
 
-	protected _onEagerExtensionsActivated(): void { }
+	protected _onEagerExtensionsActivated(): void {}
 
 	// -- called by extensions
 
@@ -914,7 +1045,10 @@ export abstract class AbstractExtHostExtensionService extends Disposable impleme
 			const { resolver, authorityPrefix } = await this._activateAndGetResolver(remoteAuthority);
 			if (!resolver) {
 				logError(`no resolver for ${authorityPrefix}`);
-				throw new RemoteAuthorityResolverError(`No remote extension installed to resolve ${authorityPrefix}.`, RemoteAuthorityResolverErrorCode.NoResolverFound);
+				throw new RemoteAuthorityResolverError(
+					`No remote extension installed to resolve ${authorityPrefix}.`,
+					RemoteAuthorityResolverErrorCode.NoResolverFound
+				);
 			}
 			return { resolver, authorityPrefix, remoteAuthority };
 		};
@@ -925,7 +1059,9 @@ export abstract class AbstractExtHostExtensionService extends Disposable impleme
 		let resolvers;
 		try {
 			resolvers = await Promise.all(chain.map(getResolver)).catch(async (e: Error) => {
-				if (!(e instanceof RemoteAuthorityResolverError) || e._code !== RemoteAuthorityResolverErrorCode.InvalidAuthority) { throw e; }
+				if (!(e instanceof RemoteAuthorityResolverError) || e._code !== RemoteAuthorityResolverErrorCode.InvalidAuthority) {
+					throw e;
+				}
 				logWarning(`resolving nested authorities failed: ${e.message}`);
 				return [await getResolver(remoteAuthorityChain)];
 			});
@@ -946,16 +1082,21 @@ export abstract class AbstractExtHostExtensionService extends Disposable impleme
 					result = await resolver.resolve(remoteAuthority, { resolveAttempt, execServer });
 					performance.mark(`code/extHost/didResolveAuthorityOK/${authorityPrefix}`);
 					logInfo(`setting tunnel factory...`);
-					this._register(await this._extHostTunnelService.setTunnelFactory(
-						resolver,
-						ExtHostManagedResolvedAuthority.isManagedResolvedAuthority(result) ? result : undefined
-					));
+					this._register(
+						await this._extHostTunnelService.setTunnelFactory(
+							resolver,
+							ExtHostManagedResolvedAuthority.isManagedResolvedAuthority(result) ? result : undefined
+						)
+					);
 				} else {
 					logInfo(`invoking resolveExecServer() for ${remoteAuthority}`);
 					performance.mark(`code/extHost/willResolveExecServer/${authorityPrefix}`);
 					execServer = await resolver.resolveExecServer?.(remoteAuthority, { resolveAttempt, execServer });
 					if (!execServer) {
-						throw new RemoteAuthorityResolverError(`Exec server was not available for ${remoteAuthority}`, RemoteAuthorityResolverErrorCode.NoResolverFound); // we did, in fact, break the chain :(
+						throw new RemoteAuthorityResolverError(
+							`Exec server was not available for ${remoteAuthority}`,
+							RemoteAuthorityResolverErrorCode.NoResolverFound
+						); // we did, in fact, break the chain :(
 					}
 					performance.mark(`code/extHost/didResolveExecServerOK/${authorityPrefix}`);
 				}
@@ -971,18 +1112,22 @@ export abstract class AbstractExtHostExtensionService extends Disposable impleme
 
 		const tunnelInformation: TunnelInformation = {
 			environmentTunnels: result.environmentTunnels,
-			features: result.tunnelFeatures ? {
-				elevation: result.tunnelFeatures.elevation,
-				privacyOptions: result.tunnelFeatures.privacyOptions,
-				protocol: result.tunnelFeatures.protocol === undefined ? true : result.tunnelFeatures.protocol,
-			} : undefined
+			features: result.tunnelFeatures
+				? {
+						elevation: result.tunnelFeatures.elevation,
+						privacyOptions: result.tunnelFeatures.privacyOptions,
+						protocol: result.tunnelFeatures.protocol === undefined ? true : result.tunnelFeatures.protocol
+					}
+				: undefined
 		};
 
 		// Split merged API result into separate authority/options
 		const options: ResolvedOptions = {
 			extensionHostEnv: result.extensionHostEnv,
 			isTrusted: result.isTrusted,
-			authenticationSession: result.authenticationSessionForInitializingExtensions ? { id: result.authenticationSessionForInitializingExtensions.id, providerId: result.authenticationSessionForInitializingExtensions.providerId } : undefined
+			authenticationSession: result.authenticationSessionForInitializingExtensions
+				? { id: result.authenticationSessionForInitializingExtensions.id, providerId: result.authenticationSessionForInitializingExtensions.providerId }
+				: undefined
 		};
 
 		// extension are not required to return an instance of ResolvedAuthority or ManagedResolvedAuthority, so don't use `instanceof`
@@ -1015,7 +1160,7 @@ export abstract class AbstractExtHostExtensionService extends Disposable impleme
 			value: {
 				authority: authority as Dto<ResolvedAuthority>,
 				options,
-				tunnelInformation,
+				tunnelInformation
 			}
 		};
 	}
@@ -1046,7 +1191,7 @@ export abstract class AbstractExtHostExtensionService extends Disposable impleme
 
 	public async $startExtensionHost(extensionsDelta: IExtensionDescriptionDelta): Promise<void> {
 		// eslint-disable-next-line local/code-no-any-casts
-		extensionsDelta.toAdd.forEach((extension) => (<any>extension).extensionLocation = URI.revive(extension.extensionLocation));
+		extensionsDelta.toAdd.forEach(extension => ((<any>extension).extensionLocation = URI.revive(extension.extensionLocation)));
 
 		const { globalRegistry, myExtensions } = applyExtensionsDelta(this._activationEventsReader, this._globalRegistry, this._myRegistry, extensionsDelta);
 		const newSearchTree = await this._createExtensionPathIndex(myExtensions);
@@ -1065,14 +1210,10 @@ export abstract class AbstractExtHostExtensionService extends Disposable impleme
 
 	public $activateByEvent(activationEvent: string, activationKind: ActivationKind): Promise<void> {
 		if (activationKind === ActivationKind.Immediate) {
-			return this._almostReadyToRunExtensions.wait()
-				.then(_ => this._activateByEvent(activationEvent, false));
+			return this._almostReadyToRunExtensions.wait().then(_ => this._activateByEvent(activationEvent, false));
 		}
 
-		return (
-			this._readyToRunExtensions.wait()
-				.then(_ => this._activateByEvent(activationEvent, false))
-		);
+		return this._readyToRunExtensions.wait().then(_ => this._activateByEvent(activationEvent, false));
 	}
 
 	public async $activate(extensionId: ExtensionIdentifier, reason: ExtensionActivationReason): Promise<boolean> {
@@ -1087,7 +1228,7 @@ export abstract class AbstractExtHostExtensionService extends Disposable impleme
 
 	public async $deltaExtensions(extensionsDelta: IExtensionDescriptionDelta): Promise<void> {
 		// eslint-disable-next-line local/code-no-any-casts
-		extensionsDelta.toAdd.forEach((extension) => (<any>extension).extensionLocation = URI.revive(extension.extensionLocation));
+		extensionsDelta.toAdd.forEach(extension => ((<any>extension).extensionLocation = URI.revive(extension.extensionLocation)));
 
 		// First build up and update the trie and only afterwards apply the delta
 		const { globalRegistry, myExtensions } = applyExtensionsDelta(this._activationEventsReader, this._globalRegistry, this._myRegistry, extensionsDelta);
@@ -1134,12 +1275,25 @@ export abstract class AbstractExtHostExtensionService extends Disposable impleme
 
 	protected abstract _beforeAlmostReadyToRunExtensions(): Promise<void>;
 	protected abstract _getEntryPoint(extensionDescription: IExtensionDescription): string | undefined;
-	protected abstract _loadCommonJSModule<T extends object | undefined>(extensionId: IExtensionDescription | null, module: URI, activationTimesBuilder: ExtensionActivationTimesBuilder): Promise<T>;
-	protected abstract _loadESMModule<T>(extension: IExtensionDescription | null, module: URI, activationTimesBuilder: ExtensionActivationTimesBuilder): Promise<T>;
+	protected abstract _loadCommonJSModule<T extends object | undefined>(
+		extensionId: IExtensionDescription | null,
+		module: URI,
+		activationTimesBuilder: ExtensionActivationTimesBuilder
+	): Promise<T>;
+	protected abstract _loadESMModule<T>(
+		extension: IExtensionDescription | null,
+		module: URI,
+		activationTimesBuilder: ExtensionActivationTimesBuilder
+	): Promise<T>;
 	public abstract $setRemoteEnvironment(env: { [key: string]: string | null }): Promise<void>;
 }
 
-function applyExtensionsDelta(activationEventsReader: SyncedActivationEventsReader, oldGlobalRegistry: ExtensionDescriptionRegistry, oldMyRegistry: ExtensionDescriptionRegistry, extensionsDelta: IExtensionDescriptionDelta) {
+function applyExtensionsDelta(
+	activationEventsReader: SyncedActivationEventsReader,
+	oldGlobalRegistry: ExtensionDescriptionRegistry,
+	oldMyRegistry: ExtensionDescriptionRegistry,
+	extensionsDelta: IExtensionDescriptionDelta
+) {
 	activationEventsReader.addActivationEvents(extensionsDelta.addActivationEvents);
 	const globalRegistry = new ExtensionDescriptionRegistry(activationEventsReader, oldGlobalRegistry.getAllExtensionDescriptions());
 	globalRegistry.deltaExtensions(extensionsDelta.toAdd, extensionsDelta.toRemove);
@@ -1176,14 +1330,17 @@ function getTelemetryActivationEvent(extensionDescription: IExtensionDescription
 		activationEvents: extensionDescription.activationEvents ? extensionDescription.activationEvents.join(',') : null,
 		isBuiltin: extensionDescription.isBuiltin,
 		reason: reason.activationEvent,
-		reasonId: reason.extensionId.value,
+		reasonId: reason.extensionId.value
 	};
 
 	return event;
 }
 
 function printExtIds(registry: ExtensionDescriptionRegistry) {
-	return registry.getAllExtensionDescriptions().map(ext => ext.identifier.value).join(',');
+	return registry
+		.getAllExtensionDescriptions()
+		.map(ext => ext.identifier.value)
+		.join(',');
 }
 
 export const IExtHostExtensionService = createDecorator<IExtHostExtensionService>('IExtHostExtensionService');
@@ -1206,7 +1363,6 @@ export interface IExtHostExtensionService extends AbstractExtHostExtensionServic
 }
 
 export class Extension<T extends object | null | undefined> implements vscode.Extension<T> {
-
 	#extensionService: IExtHostExtensionService;
 	#originExtensionId: ExtensionIdentifier;
 	#identifier: ExtensionIdentifier;
@@ -1218,7 +1374,13 @@ export class Extension<T extends object | null | undefined> implements vscode.Ex
 	readonly extensionKind: vscode.ExtensionKind;
 	readonly isFromDifferentExtensionHost: boolean;
 
-	constructor(extensionService: IExtHostExtensionService, originExtensionId: ExtensionIdentifier, description: IExtensionDescription, kind: ExtensionKind, isFromDifferentExtensionHost: boolean) {
+	constructor(
+		extensionService: IExtHostExtensionService,
+		originExtensionId: ExtensionIdentifier,
+		description: IExtensionDescription,
+		kind: ExtensionKind,
+		isFromDifferentExtensionHost: boolean
+	) {
 		this.#extensionService = extensionService;
 		this.#originExtensionId = originExtensionId;
 		this.#identifier = description.identifier;
@@ -1252,16 +1414,11 @@ export class Extension<T extends object | null | undefined> implements vscode.Ex
 }
 
 function filterExtensions(globalRegistry: ExtensionDescriptionRegistry, desiredExtensions: ExtensionIdentifierSet): IExtensionDescription[] {
-	return globalRegistry.getAllExtensionDescriptions().filter(
-		extension => desiredExtensions.has(extension.identifier)
-	);
+	return globalRegistry.getAllExtensionDescriptions().filter(extension => desiredExtensions.has(extension.identifier));
 }
 
 export class ExtensionPaths {
-
-	constructor(
-		private _searchTree: TernarySearchTree<URI, IExtensionDescription>
-	) { }
+	constructor(private _searchTree: TernarySearchTree<URI, IExtensionDescription>) {}
 
 	setSearchTree(searchTree: TernarySearchTree<URI, IExtensionDescription>): void {
 		this._searchTree = searchTree;
@@ -1283,7 +1440,6 @@ export class ExtensionPaths {
  * are registered only on the renderer side.
  */
 class SyncedActivationEventsReader implements IActivationEventsReader {
-
 	private readonly _map = new ExtensionIdentifierMap<string[]>();
 
 	constructor(activationEvents: { [extensionId: string]: string[] }) {

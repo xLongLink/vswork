@@ -9,7 +9,19 @@ import { Disposable, DisposableMap, DisposableStore, IDisposable, MutableDisposa
 import { autorun, ISettableObservable, observableValue } from '../../../../base/common/observable.js';
 import { URI } from '../../../../base/common/uri.js';
 import { localize } from '../../../../nls.js';
-import { CoreDataChannel, IDataChannelEvent, IDataChannelService, ILinkPresentation, ILinkPresentationProvider, ILinkPresentationProviderRegistration, ILinkPresentationRule, ILinkPresentationService, ILinkPresentationWatcher, LinkPresentationKind, parseLinkPresentation } from '../../../../platform/dataChannel/common/dataChannel.js';
+import {
+	CoreDataChannel,
+	IDataChannelEvent,
+	IDataChannelService,
+	ILinkPresentation,
+	ILinkPresentationProvider,
+	ILinkPresentationProviderRegistration,
+	ILinkPresentationRule,
+	ILinkPresentationService,
+	ILinkPresentationWatcher,
+	LinkPresentationKind,
+	parseLinkPresentation
+} from '../../../../platform/dataChannel/common/dataChannel.js';
 import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
 import { ExtensionIdentifier } from '../../../../platform/extensions/common/extensions.js';
 import { InstantiationType, registerSingleton } from '../../../../platform/instantiation/common/extensions.js';
@@ -70,13 +82,13 @@ export const linkPresentationProviderKinds: LinkPresentationKind[] = [
 	'session',
 	'chat',
 	'repository',
-	'branch',
+	'branch'
 ];
 
 const linkPresentationProviderExtensionPoint = ExtensionsRegistry.registerExtensionPoint<ILinkPresentationProviderContribution[]>({
 	extensionPoint: 'linkPresentationProviders',
 	jsonSchema: {
-		description: localize('linkPresentationProviderExtensionPoint', "Contributes link presentation providers selected by URI regular expressions."),
+		description: localize('linkPresentationProviderExtensionPoint', 'Contributes link presentation providers selected by URI regular expressions.'),
 		type: 'array',
 		items: {
 			type: 'object',
@@ -85,23 +97,26 @@ const linkPresentationProviderExtensionPoint = ExtensionsRegistry.registerExtens
 			properties: {
 				id: {
 					type: 'string',
-					description: localize('linkPresentationProvider.id', "Unique identifier used to register this link presentation provider."),
+					description: localize('linkPresentationProvider.id', 'Unique identifier used to register this link presentation provider.')
 				},
 				uriPattern: {
 					type: 'string',
-					description: localize('linkPresentationProvider.uriPattern', "Anchored regular expression matched against the canonical URI string before the extension is activated."),
+					description: localize(
+						'linkPresentationProvider.uriPattern',
+						'Anchored regular expression matched against the canonical URI string before the extension is activated.'
+					)
 				},
 				kind: {
 					type: 'string',
 					enum: linkPresentationProviderKinds,
-					description: localize('linkPresentationProvider.kind', "The semantic kind produced by this provider."),
+					description: localize('linkPresentationProvider.kind', 'The semantic kind produced by this provider.')
 				},
 				enablement: {
 					type: 'string',
-					description: localize('linkPresentationProvider.enablement', "Configuration key that must be enabled before this provider is selected."),
-				},
-			},
-		},
+					description: localize('linkPresentationProvider.enablement', 'Configuration key that must be enabled before this provider is selected.')
+				}
+			}
+		}
 	},
 	activationEventsGenerator: function* (providers) {
 		for (const provider of providers) {
@@ -109,7 +124,7 @@ const linkPresentationProviderExtensionPoint = ExtensionsRegistry.registerExtens
 				yield `onLinkPresentation:${provider.id}`;
 			}
 		}
-	},
+	}
 });
 
 export class DataChannelService extends Disposable implements IDataChannelService {
@@ -127,7 +142,7 @@ class CoreDataChannelImpl<T> implements CoreDataChannel<T> {
 	constructor(
 		private readonly channelId: string,
 		private readonly _onDidSendData: Emitter<IDataChannelEvent>
-	) { }
+	) {}
 
 	sendData(data: T): void {
 		this._onDidSendData.fire({
@@ -155,7 +170,7 @@ export class LinkPresentationService extends Disposable implements ILinkPresenta
 				.map(provider => ({ id: provider.registration.id, uriPattern: provider.regexp, kind: provider.registration.kind })),
 			...Array.from(this._declaredExtensionProviders.values())
 				.filter(provider => this._isProviderEnabled(provider.kind, provider.enablement))
-				.map(provider => ({ id: provider.id, uriPattern: provider.regexp, kind: provider.kind })),
+				.map(provider => ({ id: provider.id, uriPattern: provider.regexp, kind: provider.kind }))
 		].map(rule => ({ ...rule, uriPattern: normalizeUriPattern(rule.uriPattern) }));
 	}
 
@@ -163,60 +178,70 @@ export class LinkPresentationService extends Disposable implements ILinkPresenta
 		@IExtensionService private readonly _extensionService: IExtensionService,
 		@ILogService private readonly _logService: ILogService,
 		@IConfigurationService private readonly _configurationService: IConfigurationService,
-		@IStorageService private readonly _storageService: IStorageService,
+		@IStorageService private readonly _storageService: IStorageService
 	) {
 		super();
 		this._restoreCache();
-		this._register(linkPresentationProviderExtensionPoint.setHandler(extensions => {
-			this._declaredExtensionProviders.clear();
-			for (const extension of extensions) {
-				for (const contribution of extension.value) {
-					const regexp = readUriPattern(contribution.uriPattern);
-					if (!contribution.id || !regexp) {
-						extension.collector.error(localize(
-							'linkPresentationProvider.invalidPattern',
-							"Link presentation provider '{0}' must use a valid anchored URI regular expression of at most {1} characters.",
-							contribution.id,
-							uriPatternLengthLimit,
-						));
-						continue;
+		this._register(
+			linkPresentationProviderExtensionPoint.setHandler(extensions => {
+				this._declaredExtensionProviders.clear();
+				for (const extension of extensions) {
+					for (const contribution of extension.value) {
+						const regexp = readUriPattern(contribution.uriPattern);
+						if (!contribution.id || !regexp) {
+							extension.collector.error(
+								localize(
+									'linkPresentationProvider.invalidPattern',
+									"Link presentation provider '{0}' must use a valid anchored URI regular expression of at most {1} characters.",
+									contribution.id,
+									uriPatternLengthLimit
+								)
+							);
+							continue;
+						}
+						if (this._coreProviders.has(contribution.id)) {
+							extension.collector.error(
+								localize(
+									'linkPresentationProvider.coreDuplicateId',
+									"Link presentation provider identifier '{0}' is already registered by the core.",
+									contribution.id
+								)
+							);
+							continue;
+						}
+						if (this._declaredExtensionProviders.has(contribution.id)) {
+							extension.collector.error(
+								localize(
+									'linkPresentationProvider.duplicateId',
+									"Link presentation provider identifier '{0}' is already contributed.",
+									contribution.id
+								)
+							);
+							continue;
+						}
+						this._declaredExtensionProviders.set(contribution.id, {
+							...contribution,
+							extensionId: extension.description.identifier.value,
+							regexp
+						});
 					}
-					if (this._coreProviders.has(contribution.id)) {
-						extension.collector.error(localize(
-							'linkPresentationProvider.coreDuplicateId',
-							"Link presentation provider identifier '{0}' is already registered by the core.",
-							contribution.id,
-						));
-						continue;
-					}
-					if (this._declaredExtensionProviders.has(contribution.id)) {
-						extension.collector.error(localize(
-							'linkPresentationProvider.duplicateId',
-							"Link presentation provider identifier '{0}' is already contributed.",
-							contribution.id,
-						));
-						continue;
-					}
-					this._declaredExtensionProviders.set(contribution.id, {
-						...contribution,
-						extensionId: extension.description.identifier.value,
-						regexp,
-					});
 				}
-			}
-			this._refreshEntries();
-			this._onDidChangeLinkPresentationRules.fire();
-		}));
-		this._register(this._configurationService.onDidChangeConfiguration(event => {
-			const enablements = [
-				...Array.from(this._coreProviders.values(), provider => provider.registration.enablement),
-				...Array.from(this._declaredExtensionProviders.values(), provider => provider.enablement),
-			];
-			if (enablements.some(enablement => enablement && event.affectsConfiguration(enablement))) {
 				this._refreshEntries();
 				this._onDidChangeLinkPresentationRules.fire();
-			}
-		}));
+			})
+		);
+		this._register(
+			this._configurationService.onDidChangeConfiguration(event => {
+				const enablements = [
+					...Array.from(this._coreProviders.values(), provider => provider.registration.enablement),
+					...Array.from(this._declaredExtensionProviders.values(), provider => provider.enablement)
+				];
+				if (enablements.some(enablement => enablement && event.affectsConfiguration(enablement))) {
+					this._refreshEntries();
+					this._onDidChangeLinkPresentationRules.fire();
+				}
+			})
+		);
 	}
 
 	registerLinkPresentationProvider(registration: ILinkPresentationProviderRegistration, provider: ILinkPresentationProvider): IDisposable {
@@ -226,7 +251,7 @@ export class LinkPresentationService extends Disposable implements ILinkPresenta
 		const value: ICoreLinkPresentationProvider = {
 			registration,
 			regexp: normalizeUriPattern(registration.uriPattern),
-			provider,
+			provider
 		};
 		this._coreProviders.set(registration.id, value);
 		this._refreshEntries();
@@ -339,7 +364,11 @@ export class LinkPresentationService extends Disposable implements ILinkPresenta
 		void this._activateExtensionProvider(entry, provider, generation);
 	}
 
-	private async _activateExtensionProvider(entry: SharedLinkPresentationEntry, provider: ISelectedLinkPresentationProvider, generation: number): Promise<void> {
+	private async _activateExtensionProvider(
+		entry: SharedLinkPresentationEntry,
+		provider: ISelectedLinkPresentationProvider,
+		generation: number
+	): Promise<void> {
 		try {
 			await this._extensionService.activateByEvent(`onLinkPresentation:${provider.id}`);
 			const registration = this._registeredExtensionProviders.get(provider.id);
@@ -352,33 +381,42 @@ export class LinkPresentationService extends Disposable implements ILinkPresenta
 		}
 	}
 
-	private _attachProviderWatcher(entry: SharedLinkPresentationEntry, provider: ISelectedLinkPresentationProvider, watcher: ILinkPresentationWatcher, generation: number): void {
+	private _attachProviderWatcher(
+		entry: SharedLinkPresentationEntry,
+		provider: ISelectedLinkPresentationProvider,
+		watcher: ILinkPresentationWatcher,
+		generation: number
+	): void {
 		if (!entry.isCurrent(generation)) {
 			watcher.dispose();
 			return;
 		}
 		const store = new DisposableStore();
 		store.add(watcher);
-		store.add(autorun(reader => {
-			const presentation = watcher.presentation.read(reader);
-			if (presentation && entry.isCurrent(generation) && entry.providerId) {
-				if (presentation.kind !== provider.kind) {
-					entry.setPresentation(undefined);
-					if (this._cache.delete(entry.key)) {
-						this._persistCache();
+		store.add(
+			autorun(reader => {
+				const presentation = watcher.presentation.read(reader);
+				if (presentation && entry.isCurrent(generation) && entry.providerId) {
+					if (presentation.kind !== provider.kind) {
+						entry.setPresentation(undefined);
+						if (this._cache.delete(entry.key)) {
+							this._persistCache();
+						}
+						this._handleProviderError(
+							entry,
+							generation,
+							provider.kind,
+							new Error(
+								`Link presentation provider '${provider.id}' produced kind '${presentation.kind}', but registered kind '${provider.kind}'.`
+							)
+						);
+						return;
 					}
-					this._handleProviderError(
-						entry,
-						generation,
-						provider.kind,
-						new Error(`Link presentation provider '${provider.id}' produced kind '${presentation.kind}', but registered kind '${provider.kind}'.`),
-					);
-					return;
+					entry.setPresentation(presentation);
+					this._cachePresentation(entry.key, entry.providerId, presentation);
 				}
-				entry.setPresentation(presentation);
-				this._cachePresentation(entry.key, entry.providerId, presentation);
-			}
-		}));
+			})
+		);
 		entry.attach(store, generation);
 	}
 
@@ -390,9 +428,9 @@ export class LinkPresentationService extends Disposable implements ILinkPresenta
 		if (!entry.presentation.get()) {
 			entry.setPresentation({
 				kind,
-				status: { kind: 'error', label: localize('linkPresentation.unavailable', "Not available") },
-				tooltip: localize('linkPresentation.unavailableTooltip', "The link presentation provider failed to load."),
-				ariaLabel: localize('linkPresentation.unavailableAriaLabel', "Link presentation is not available"),
+				status: { kind: 'error', label: localize('linkPresentation.unavailable', 'Not available') },
+				tooltip: localize('linkPresentation.unavailableTooltip', 'The link presentation provider failed to load.'),
+				ariaLabel: localize('linkPresentation.unavailableAriaLabel', 'Link presentation is not available')
 			});
 		}
 	}
@@ -409,7 +447,7 @@ export class LinkPresentationService extends Disposable implements ILinkPresenta
 					regexp: candidate.regexp,
 					kind: candidate.registration.kind,
 					enablement: candidate.registration.enablement,
-					coreProvider: candidate.provider,
+					coreProvider: candidate.provider
 				};
 			}
 		}
@@ -423,7 +461,7 @@ export class LinkPresentationService extends Disposable implements ILinkPresenta
 					regexp: candidate.regexp,
 					kind: candidate.kind,
 					enablement: candidate.enablement,
-					extensionId: candidate.extensionId,
+					extensionId: candidate.extensionId
 				};
 			}
 		}
@@ -483,7 +521,7 @@ export class LinkPresentationService extends Disposable implements ILinkPresenta
 				}
 				this._cache.set(entry.key, {
 					providerId: entry.providerId,
-					presentation: { ...parseLinkPresentation(entry.presentation), isLoading: undefined },
+					presentation: { ...parseLinkPresentation(entry.presentation), isLoading: undefined }
 				});
 			}
 		} catch (error) {
@@ -493,10 +531,15 @@ export class LinkPresentationService extends Disposable implements ILinkPresenta
 	}
 
 	private _persistCache(): void {
-		this._storageService.store(cachedPresentationStorageKey, JSON.stringify({
-			version: 1,
-			entries: Array.from(this._cache, ([key, entry]) => ({ key, ...entry })),
-		}), StorageScope.PROFILE, StorageTarget.MACHINE);
+		this._storageService.store(
+			cachedPresentationStorageKey,
+			JSON.stringify({
+				version: 1,
+				entries: Array.from(this._cache, ([key, entry]) => ({ key, ...entry }))
+			}),
+			StorageScope.PROFILE,
+			StorageTarget.MACHINE
+		);
 	}
 }
 
@@ -537,7 +580,7 @@ class SharedLinkPresentationEntry extends Disposable {
 				if (this._references === 0 && !this._store.isDisposed) {
 					this._releaseTimer.value = disposableTimeout(this._onDidBecomeUnused, watcherReleaseDelay);
 				}
-			},
+			}
 		};
 	}
 

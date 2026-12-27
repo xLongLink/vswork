@@ -65,7 +65,9 @@ class DefaultLoopbackFlow implements IMsalFlow {
 			redirectUri = Config.macOSBrokerRedirectUri;
 		}
 		return await cachedPca.acquireTokenInteractive({
-			openBrowser: async (url: string) => { await env.openExternal(Uri.parse(url)); },
+			openBrowser: async (url: string) => {
+				await env.openExternal(Uri.parse(url));
+			},
 			scopes,
 			authority,
 			successTemplate: loopbackTemplate,
@@ -90,7 +92,18 @@ class UrlHandlerFlow implements IMsalFlow {
 		supportsPortableMode: false
 	};
 
-	async trigger({ cachedPca, authority, scopes, claims, resource, loginHint, windowHandle, logger, uriHandler, callbackUri }: IMsalFlowTriggerOptions): Promise<AuthenticationResult> {
+	async trigger({
+		cachedPca,
+		authority,
+		scopes,
+		claims,
+		resource,
+		loginHint,
+		windowHandle,
+		logger,
+		uriHandler,
+		callbackUri
+	}: IMsalFlowTriggerOptions): Promise<AuthenticationResult> {
 		logger.info('Trying protocol handler flow...');
 		const loopbackClient = new UriHandlerLoopbackClient(uriHandler, DEFAULT_REDIRECT_URI, callbackUri, logger);
 		let redirectUri: string | undefined;
@@ -132,11 +145,7 @@ class DeviceCodeFlow implements IMsalFlow {
 	}
 }
 
-export const allFlows: IMsalFlow[] = [
-	new DefaultLoopbackFlow(),
-	new UrlHandlerFlow(),
-	new DeviceCodeFlow()
-];
+export const allFlows: IMsalFlow[] = [new DefaultLoopbackFlow(), new UrlHandlerFlow(), new DeviceCodeFlow()];
 
 export interface IMsalFlowQuery {
 	extensionHost: ExtensionHost;

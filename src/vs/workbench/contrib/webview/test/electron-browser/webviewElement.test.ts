@@ -22,8 +22,12 @@ import { WebviewThemeDataProvider } from '../../browser/themeing.js';
 import { ElectronWebviewElement } from '../../electron-browser/webviewElement.js';
 
 class TestElectronWebviewElement extends ElectronWebviewElement {
-	public override get element(): HTMLIFrameElement | undefined { return super.element; }
-	public get frameName(): string { return this.id; }
+	public override get element(): HTMLIFrameElement | undefined {
+		return super.element;
+	}
+	public get frameName(): string {
+		return this.id;
+	}
 }
 
 suite('ElectronWebviewElement', () => {
@@ -35,30 +39,40 @@ suite('ElectronWebviewElement', () => {
 		const service: IWebviewManagerService = {
 			_serviceBrand: undefined,
 			onFoundInFrame: Event.None,
-			setIgnoreMenuShortcuts: async () => { },
-			findInFrame: async (...args) => { calls.push({ command: 'findInFrame', args }); },
-			stopFindInFrame: async (...args) => { calls.push({ command: 'stopFindInFrame', args }); },
+			setIgnoreMenuShortcuts: async () => {},
+			findInFrame: async (...args) => {
+				calls.push({ command: 'findInFrame', args });
+			},
+			stopFindInFrame: async (...args) => {
+				calls.push({ command: 'stopFindInFrame', args });
+			}
 		};
 		const channel = ProxyChannel.fromService(service, store.add(new DisposableStore()));
 		instantiationService.stub(IMainProcessService, {
 			getChannel: () => ({
 				listen: (event, args) => channel.listen(undefined, event, args),
-				call: (command, args) => channel.call(undefined, command, args),
-			}),
+				call: (command, args) => channel.call(undefined, command, args)
+			})
 		});
 		instantiationService.stub(INativeHostService, { windowId: 42 });
 		instantiationService.stub(IRemoteAuthorityResolverService, {});
 		instantiationService.stub(ITunnelService, {});
 		const themeProvider = upcastPartial<WebviewThemeDataProvider>({
 			onThemeDataChanged: Event.None,
-			getWebviewThemeData: () => ({ styles: {}, activeTheme: 'vscode-dark', themeLabel: '', themeId: '' }),
+			getWebviewThemeData: () => ({ styles: {}, activeTheme: 'vscode-dark', themeLabel: '', themeId: '' })
 		});
-		const webview = store.add(instantiationService.createInstance(TestElectronWebviewElement, {
-			title: undefined,
-			options: { enableFindWidget: true },
-			contentOptions: {},
-			extension: undefined,
-		}, themeProvider));
+		const webview = store.add(
+			instantiationService.createInstance(
+				TestElectronWebviewElement,
+				{
+					title: undefined,
+					options: { enableFindWidget: true },
+					contentOptions: {},
+					extension: undefined
+				},
+				themeProvider
+			)
+		);
 		return { webview, calls };
 	}
 
@@ -73,132 +87,140 @@ suite('ElectronWebviewElement', () => {
 	}
 
 	for (const auxiliary of [false, true]) {
-		test(`routes initial, next, previous and stop searches to the ${auxiliary ? 'auxiliary' : 'main'} window`, () => runWithFakedTimers({}, async () => {
-			const targetDocument = auxiliary ? createAuxiliaryDocument() : mainWindow.document;
-			const { webview, calls } = createWebview();
-			assert.ok(webview.element);
-			targetDocument.body.appendChild(webview.element);
+		test(`routes initial, next, previous and stop searches to the ${auxiliary ? 'auxiliary' : 'main'} window`, () =>
+			runWithFakedTimers({}, async () => {
+				const targetDocument = auxiliary ? createAuxiliaryDocument() : mainWindow.document;
+				const { webview, calls } = createWebview();
+				assert.ok(webview.element);
+				targetDocument.body.appendChild(webview.element);
 
-			webview.updateFind('text');
-			await timeout(250);
-			webview.find('text', false);
-			webview.find('text', true);
-			webview.stopFind(true);
-			webview.stopFind(false);
+				webview.updateFind('text');
+				await timeout(250);
+				webview.find('text', false);
+				webview.find('text', true);
+				webview.stopFind(true);
+				webview.stopFind(false);
 
-			const target = auxiliary ? { webContentsId: 42 } : { windowId: 42 };
-			assert.deepStrictEqual(calls, [
-				{ command: 'findInFrame', args: [target, webview.frameName, 'text', { forward: true, findNext: true, matchCase: false }] },
-				{ command: 'findInFrame', args: [target, webview.frameName, 'text', { forward: true, findNext: false, matchCase: false }] },
-				{ command: 'findInFrame', args: [target, webview.frameName, 'text', { forward: false, findNext: false, matchCase: false }] },
-				{ command: 'stopFindInFrame', args: [target, webview.frameName, { keepSelection: true }] },
-				{ command: 'stopFindInFrame', args: [target, webview.frameName, { keepSelection: false }] },
-			]);
-		}));
+				const target = auxiliary ? { webContentsId: 42 } : { windowId: 42 };
+				assert.deepStrictEqual(calls, [
+					{ command: 'findInFrame', args: [target, webview.frameName, 'text', { forward: true, findNext: true, matchCase: false }] },
+					{ command: 'findInFrame', args: [target, webview.frameName, 'text', { forward: true, findNext: false, matchCase: false }] },
+					{ command: 'findInFrame', args: [target, webview.frameName, 'text', { forward: false, findNext: false, matchCase: false }] },
+					{ command: 'stopFindInFrame', args: [target, webview.frameName, { keepSelection: true }] },
+					{ command: 'stopFindInFrame', args: [target, webview.frameName, { keepSelection: false }] }
+				]);
+			}));
 	}
 
-	test('debounces typing and cancels pending searches on stop and disposal', () => runWithFakedTimers({}, async () => {
-		const { webview, calls } = createWebview();
-		webview.updateFind('t');
-		webview.updateFind('text');
-		await timeout(250);
-		const searchesAfterTyping = [...calls];
-		calls.length = 0;
+	test('debounces typing and cancels pending searches on stop and disposal', () =>
+		runWithFakedTimers({}, async () => {
+			const { webview, calls } = createWebview();
+			webview.updateFind('t');
+			webview.updateFind('text');
+			await timeout(250);
+			const searchesAfterTyping = [...calls];
+			calls.length = 0;
 
-		webview.updateFind('cancelled');
-		webview.stopFind(false);
-		await timeout(250);
-		const searchesAfterStop = calls.filter(call => call.command === 'findInFrame');
-		calls.length = 0;
+			webview.updateFind('cancelled');
+			webview.stopFind(false);
+			await timeout(250);
+			const searchesAfterStop = calls.filter(call => call.command === 'findInFrame');
+			calls.length = 0;
 
-		webview.updateFind('disposed');
-		webview.dispose();
-		await timeout(250);
+			webview.updateFind('disposed');
+			webview.dispose();
+			await timeout(250);
 
-		assert.deepStrictEqual({
-			searchesAfterTyping,
-			searchesAfterStop,
-			searchesAfterDisposal: calls.filter(call => call.command === 'findInFrame'),
-		}, {
-			searchesAfterTyping: [{
-				command: 'findInFrame',
-				args: [{ windowId: 42 }, webview.frameName, 'text', { forward: true, findNext: true, matchCase: false }],
-			}],
-			searchesAfterStop: [],
-			searchesAfterDisposal: [],
-		});
-	}));
+			assert.deepStrictEqual(
+				{
+					searchesAfterTyping,
+					searchesAfterStop,
+					searchesAfterDisposal: calls.filter(call => call.command === 'findInFrame')
+				},
+				{
+					searchesAfterTyping: [
+						{
+							command: 'findInFrame',
+							args: [{ windowId: 42 }, webview.frameName, 'text', { forward: true, findNext: true, matchCase: false }]
+						}
+					],
+					searchesAfterStop: [],
+					searchesAfterDisposal: []
+				}
+			);
+		}));
 
-	test('does not send stop requests before a search starts', () => runWithFakedTimers({}, async () => {
-		const { webview, calls } = createWebview();
-		let stopped = 0;
-		store.add(webview.onDidStopFind(() => stopped++));
+	test('does not send stop requests before a search starts', () =>
+		runWithFakedTimers({}, async () => {
+			const { webview, calls } = createWebview();
+			let stopped = 0;
+			store.add(webview.onDidStopFind(() => stopped++));
 
-		webview.stopFind(true);
-		webview.updateFind('cancelled');
-		webview.stopFind(false);
-		await timeout(250);
+			webview.stopFind(true);
+			webview.updateFind('cancelled');
+			webview.stopFind(false);
+			await timeout(250);
 
-		assert.deepStrictEqual({ calls, stopped }, { calls: [], stopped: 2 });
-	}));
+			assert.deepStrictEqual({ calls, stopped }, { calls: [], stopped: 2 });
+		}));
 
-	test('can clear a retained selection without repeating stop requests', () => runWithFakedTimers({}, async () => {
-		const { webview, calls } = createWebview();
-		webview.updateFind('text');
-		await timeout(250);
-		calls.length = 0;
+	test('can clear a retained selection without repeating stop requests', () =>
+		runWithFakedTimers({}, async () => {
+			const { webview, calls } = createWebview();
+			webview.updateFind('text');
+			await timeout(250);
+			calls.length = 0;
 
-		webview.stopFind(true);
-		webview.stopFind(true);
-		webview.stopFind(false);
-		webview.stopFind(false);
+			webview.stopFind(true);
+			webview.stopFind(true);
+			webview.stopFind(false);
+			webview.stopFind(false);
 
-		assert.deepStrictEqual(calls, [
-			{ command: 'stopFindInFrame', args: [{ windowId: 42 }, webview.frameName, { keepSelection: true }] },
-			{ command: 'stopFindInFrame', args: [{ windowId: 42 }, webview.frameName, { keepSelection: false }] },
-		]);
-	}));
+			assert.deepStrictEqual(calls, [
+				{ command: 'stopFindInFrame', args: [{ windowId: 42 }, webview.frameName, { keepSelection: true }] },
+				{ command: 'stopFindInFrame', args: [{ windowId: 42 }, webview.frameName, { keepSelection: false }] }
+			]);
+		}));
 
-	test('clears a retained selection when the webview content changes', () => runWithFakedTimers({}, async () => {
-		const { webview, calls } = createWebview();
-		webview.updateFind('text');
-		await timeout(250);
-		webview.stopFind(true);
-		calls.length = 0;
+	test('clears a retained selection when the webview content changes', () =>
+		runWithFakedTimers({}, async () => {
+			const { webview, calls } = createWebview();
+			webview.updateFind('text');
+			await timeout(250);
+			webview.stopFind(true);
+			calls.length = 0;
 
-		webview.setHtml('new content');
+			webview.setHtml('new content');
 
-		assert.deepStrictEqual(calls, [
-			{ command: 'stopFindInFrame', args: [{ windowId: 42 }, webview.frameName, { keepSelection: false }] },
-		]);
-	}));
+			assert.deepStrictEqual(calls, [{ command: 'stopFindInFrame', args: [{ windowId: 42 }, webview.frameName, { keepSelection: false }] }]);
+		}));
 
-	test('stops an active search before disposing the webview', () => runWithFakedTimers({}, async () => {
-		const { webview, calls } = createWebview();
-		webview.updateFind('text');
-		await timeout(250);
-		calls.length = 0;
+	test('stops an active search before disposing the webview', () =>
+		runWithFakedTimers({}, async () => {
+			const { webview, calls } = createWebview();
+			webview.updateFind('text');
+			await timeout(250);
+			calls.length = 0;
 
-		webview.dispose();
-		webview.dispose();
+			webview.dispose();
+			webview.dispose();
 
-		assert.deepStrictEqual(calls, [
-			{ command: 'stopFindInFrame', args: [{ windowId: 42 }, webview.frameName, { keepSelection: false }] },
-		]);
-	}));
+			assert.deepStrictEqual(calls, [{ command: 'stopFindInFrame', args: [{ windowId: 42 }, webview.frameName, { keepSelection: false }] }]);
+		}));
 
-	test('starts a new search after stopping the previous one', () => runWithFakedTimers({}, async () => {
-		const { webview, calls } = createWebview();
-		webview.updateFind('first');
-		await timeout(250);
-		webview.stopFind(true);
-		calls.length = 0;
+	test('starts a new search after stopping the previous one', () =>
+		runWithFakedTimers({}, async () => {
+			const { webview, calls } = createWebview();
+			webview.updateFind('first');
+			await timeout(250);
+			webview.stopFind(true);
+			calls.length = 0;
 
-		webview.find('second', false);
-		await timeout(250);
+			webview.find('second', false);
+			await timeout(250);
 
-		assert.deepStrictEqual(calls, [
-			{ command: 'findInFrame', args: [{ windowId: 42 }, webview.frameName, 'second', { forward: true, findNext: true, matchCase: false }] },
-		]);
-	}));
+			assert.deepStrictEqual(calls, [
+				{ command: 'findInFrame', args: [{ windowId: 42 }, webview.frameName, 'second', { forward: true, findNext: true, matchCase: false }] }
+			]);
+		}));
 });

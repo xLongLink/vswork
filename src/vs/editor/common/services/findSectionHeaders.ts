@@ -170,7 +170,11 @@ export function collectMarkHeaders(model: ISectionHeaderFinderTarget, options: F
 				// regex may consume the comment start token itself, e.g. `^<!--\s*MARK:\s*(?<label>.*)$`
 				const separatorIndices = match.indices?.groups?.separator;
 				const labelIndices = match.indices?.groups?.label;
-				const capturesStart = Math.min(separatorIndices?.[0] ?? Number.MAX_SAFE_INTEGER, labelIndices?.[0] ?? Number.MAX_SAFE_INTEGER, match.index + match[0].length);
+				const capturesStart = Math.min(
+					separatorIndices?.[0] ?? Number.MAX_SAFE_INTEGER,
+					labelIndices?.[0] ?? Number.MAX_SAFE_INTEGER,
+					match.index + match[0].length
+				);
 				const capturesLineStart = capturesStart === 0 ? 0 : text.lastIndexOf('\n', capturesStart - 1) + 1;
 				if (isInsideBlockComment(text.substring(capturesLineStart, capturesStart), blockCommentStartToken, blockCommentEndToken)) {
 					const capturesAreContiguous = !!separatorIndices && !!labelIndices && separatorIndices[1] === labelIndices[0];
@@ -225,7 +229,12 @@ function isInsideBlockComment(linePrefix: string, blockCommentStartToken: string
  * Removes the token that closes the enclosing block comment (e.g. `-->` in `<!-- MARK: Section -->`)
  * from the end of a mark section header.
  */
-function stripBlockCommentEnd(label: string, separator: string, blockCommentEndToken: string, capturesAreContiguous: boolean): { label: string; separator: string } {
+function stripBlockCommentEnd(
+	label: string,
+	separator: string,
+	blockCommentEndToken: string,
+	capturesAreContiguous: boolean
+): { label: string; separator: string } {
 	const trimmedLabel = label.trimEnd();
 	if (trimmedLabel.endsWith(blockCommentEndToken)) {
 		return { label: trimmedLabel.substring(0, trimmedLabel.length - blockCommentEndToken.length).trimEnd(), separator };

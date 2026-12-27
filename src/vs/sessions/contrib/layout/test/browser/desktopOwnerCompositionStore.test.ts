@@ -26,7 +26,10 @@ suite('DesktopOwnerCompositionStore', () => {
 		}
 	}
 
-	function createCompositionStore(storageService: IStorageService = store.add(new TestStorageService()), logService = new RecordingLogService()): DesktopOwnerCompositionStore {
+	function createCompositionStore(
+		storageService: IStorageService = store.add(new TestStorageService()),
+		logService = new RecordingLogService()
+	): DesktopOwnerCompositionStore {
 		return new DesktopOwnerCompositionStore(false, storageService, logService);
 	}
 
@@ -58,7 +61,7 @@ suite('DesktopOwnerCompositionStore', () => {
 
 		composition.remap(owner, owner);
 
-		assert.deepStrictEqual(composition.get(owner), { editor: false, auxiliaryBar: true }, 'a same-ID remap must not lose the owner\'s composition');
+		assert.deepStrictEqual(composition.get(owner), { editor: false, auxiliaryBar: true }, `a same-ID remap must not lose the owner's composition`);
 	});
 
 	test('forget drops only the requested owners', () => {
@@ -93,19 +96,33 @@ suite('DesktopOwnerCompositionStore', () => {
 
 	test('logs and discards an unsupported schema version instead of silently misreading it', () => {
 		const storageService = store.add(new TestStorageService());
-		storageService.store('sessions.chatLayout.sidePaneComposition', JSON.stringify({ version: 2, entries: [['session:a', { editor: true, auxiliaryBar: true }]] }), StorageScope.WORKSPACE, StorageTarget.MACHINE);
+		storageService.store(
+			'sessions.chatLayout.sidePaneComposition',
+			JSON.stringify({ version: 2, entries: [['session:a', { editor: true, auxiliaryBar: true }]] }),
+			StorageScope.WORKSPACE,
+			StorageTarget.MACHINE
+		);
 		const logService = new RecordingLogService();
 
 		const composition = createCompositionStore(storageService, logService);
 
 		assert.strictEqual(composition.get(URI.parse('session:a')), undefined, 'an unsupported schema version must not be interpreted as valid data');
 		assert.strictEqual(logService.errors.length, 1, 'an unsupported schema version must be reported, not silently swallowed');
-		assert.strictEqual(storageService.get('sessions.chatLayout.sidePaneComposition', StorageScope.WORKSPACE), undefined, 'the unreadable entry must be cleared so it does not keep failing to load');
+		assert.strictEqual(
+			storageService.get('sessions.chatLayout.sidePaneComposition', StorageScope.WORKSPACE),
+			undefined,
+			'the unreadable entry must be cleared so it does not keep failing to load'
+		);
 	});
 
 	test('logs and discards a pre-versioned bare array instead of silently misreading it', () => {
 		const storageService = store.add(new TestStorageService());
-		storageService.store('sessions.chatLayout.sidePaneComposition', JSON.stringify([['session:a', { editor: true, auxiliaryBar: true }]]), StorageScope.WORKSPACE, StorageTarget.MACHINE);
+		storageService.store(
+			'sessions.chatLayout.sidePaneComposition',
+			JSON.stringify([['session:a', { editor: true, auxiliaryBar: true }]]),
+			StorageScope.WORKSPACE,
+			StorageTarget.MACHINE
+		);
 		const logService = new RecordingLogService();
 
 		const composition = createCompositionStore(storageService, logService);
@@ -116,20 +133,33 @@ suite('DesktopOwnerCompositionStore', () => {
 
 	test('a malformed entry after a well-formed one discards the whole record rather than half-applying it', () => {
 		const storageService = store.add(new TestStorageService());
-		storageService.store('sessions.chatLayout.sidePaneComposition', JSON.stringify({
-			version: 1,
-			entries: [
-				['session:a', { editor: true, auxiliaryBar: true }],
-				['session:b', { editor: 'not-a-boolean', auxiliaryBar: true }],
-			],
-		}), StorageScope.WORKSPACE, StorageTarget.MACHINE);
+		storageService.store(
+			'sessions.chatLayout.sidePaneComposition',
+			JSON.stringify({
+				version: 1,
+				entries: [
+					['session:a', { editor: true, auxiliaryBar: true }],
+					['session:b', { editor: 'not-a-boolean', auxiliaryBar: true }]
+				]
+			}),
+			StorageScope.WORKSPACE,
+			StorageTarget.MACHINE
+		);
 		const logService = new RecordingLogService();
 
 		const composition = createCompositionStore(storageService, logService);
 
-		assert.strictEqual(composition.get(URI.parse('session:a')), undefined, 'a record with any malformed entry must not leave an earlier valid entry partially applied');
+		assert.strictEqual(
+			composition.get(URI.parse('session:a')),
+			undefined,
+			'a record with any malformed entry must not leave an earlier valid entry partially applied'
+		);
 		assert.strictEqual(composition.get(URI.parse('session:b')), undefined);
 		assert.strictEqual(logService.errors.length, 1, 'the malformed entry must be reported, not silently discarded by itself while its siblings are kept');
-		assert.strictEqual(storageService.get('sessions.chatLayout.sidePaneComposition', StorageScope.WORKSPACE), undefined, 'the unreadable record must be cleared so it does not keep failing to load');
+		assert.strictEqual(
+			storageService.get('sessions.chatLayout.sidePaneComposition', StorageScope.WORKSPACE),
+			undefined,
+			'the unreadable record must be cleared so it does not keep failing to load'
+		);
 	});
 });

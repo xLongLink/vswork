@@ -4,7 +4,6 @@
  *--------------------------------------------------------------------------------------------*/
 
 declare module 'vscode' {
-
 	export interface AuthenticationSession {
 		/**
 		 * The access token's remaining lifetime, in milliseconds, when the authentication provider returns the session.

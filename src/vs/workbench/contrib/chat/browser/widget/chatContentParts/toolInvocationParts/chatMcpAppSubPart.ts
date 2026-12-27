@@ -62,7 +62,6 @@ const maxWebviewHeightPct = 0.75;
  * This is a thin view layer that delegates to ChatMcpAppModel.
  */
 export class ChatMcpAppSubPart extends BaseChatToolInvocationSubPart {
-
 	public readonly domNode: HTMLElement;
 	public override readonly codeblocks: IChatCodeBlockInfo[] = [];
 
@@ -97,7 +96,7 @@ export class ChatMcpAppSubPart extends BaseChatToolInvocationSubPart {
 		@IMarkdownRendererService private readonly _markdownRendererService: IMarkdownRendererService,
 		@IAgentHostCustomizationService private readonly _agentHostCustomizationService: IAgentHostCustomizationService,
 		@IAgentHostMcpAppToolsService appToolsService: IAgentHostMcpAppToolsService,
-		@INotificationService private readonly _notificationService: INotificationService,
+		@INotificationService private readonly _notificationService: INotificationService
 	) {
 		super(toolInvocation);
 
@@ -123,79 +122,111 @@ export class ChatMcpAppSubPart extends BaseChatToolInvocationSubPart {
 
 		const toolbarContainer = dom.append(this.domNode, dom.$('.mcp-app-toolbar'));
 		const actionBar = this._register(new ActionBar(toolbarContainer, { hoverDelegate: this._register(createInstantHoverDelegate()) }));
-		const toggleEditor = this._register(new Action('chat.mcpApp.toggleEditor', '', undefined, true, () =>
-			this._model.setDisplayMode(this._model.displayMode.get() === 'fullscreen' ? 'inline' : 'fullscreen')));
+		const toggleEditor = this._register(
+			new Action('chat.mcpApp.toggleEditor', '', undefined, true, () =>
+				this._model.setDisplayMode(this._model.displayMode.get() === 'fullscreen' ? 'inline' : 'fullscreen')
+			)
+		);
 		actionBar.push(toggleEditor, { icon: true, label: false });
 
-		const serverPresentation = derivedOpts<IMcpAppServerPresentation>({
-			equalsFn: (a, b) => a.status === b.status && a.label === b.label && a.authenticating === b.authenticating && a.canStart === b.canStart && a.error === b.error,
-		}, reader => {
-			const server = this._model.server.read(reader);
-			return {
-				status: server?.status,
-				label: server ? getMcpServerDisplayLabel(server) : this._renderData.kind === 'agentHost' ? this._renderData.serverName : undefined,
-				authenticating: !!server?.authenticating,
-				canStart: !!server?.enabled && (server.status === McpServerStatus.Stopped || server.status === McpServerStatus.Error),
-				error: server?.state.kind === McpServerStatus.Error ? server.state.error.message : undefined,
-			};
-		});
+		const serverPresentation = derivedOpts<IMcpAppServerPresentation>(
+			{
+				equalsFn: (a, b) =>
+					a.status === b.status && a.label === b.label && a.authenticating === b.authenticating && a.canStart === b.canStart && a.error === b.error
+			},
+			reader => {
+				const server = this._model.server.read(reader);
+				return {
+					status: server?.status,
+					label: server ? getMcpServerDisplayLabel(server) : this._renderData.kind === 'agentHost' ? this._renderData.serverName : undefined,
+					authenticating: !!server?.authenticating,
+					canStart: !!server?.enabled && (server.status === McpServerStatus.Stopped || server.status === McpServerStatus.Error),
+					error: server?.state.kind === McpServerStatus.Error ? server.state.error.message : undefined
+				};
+			}
+		);
 
 		// Set up load state handling
-		this._register(autorun(reader => {
-			const fullscreen = this._model.displayMode.read(reader) === 'fullscreen';
-			const loadState = this._model.loadState.read(reader);
-			const presentation = loadState.status === 'unavailable' ? serverPresentation.read(reader) : undefined;
-			this._handleLoadStateChange(this._webviewContainer, loadState, presentation, fullscreen);
-		}));
+		this._register(
+			autorun(reader => {
+				const fullscreen = this._model.displayMode.read(reader) === 'fullscreen';
+				const loadState = this._model.loadState.read(reader);
+				const presentation = loadState.status === 'unavailable' ? serverPresentation.read(reader) : undefined;
+				this._handleLoadStateChange(this._webviewContainer, loadState, presentation, fullscreen);
+			})
+		);
 
-		this._register(autorun(reader => {
-			const fullscreen = this._model.displayMode.read(reader) === 'fullscreen';
-			toolbarContainer.style.display = fullscreen || (this._model.canFullscreen.read(reader) && this._model.loadState.read(reader).status === 'loaded') ? '' : 'none';
-			toggleEditor.label = fullscreen ? localize('showMcpAppInChat', "Show in Chat") : localize('openMcpAppInEditor', "Open in Editor");
-			toggleEditor.class = ThemeIcon.asClassName(fullscreen ? Codicon.screenNormal : Codicon.screenFull);
-		}));
+		this._register(
+			autorun(reader => {
+				const fullscreen = this._model.displayMode.read(reader) === 'fullscreen';
+				toolbarContainer.style.display =
+					fullscreen || (this._model.canFullscreen.read(reader) && this._model.loadState.read(reader).status === 'loaded') ? '' : 'none';
+				toggleEditor.label = fullscreen ? localize('showMcpAppInChat', 'Show in Chat') : localize('openMcpAppInEditor', 'Open in Editor');
+				toggleEditor.class = ThemeIcon.asClassName(fullscreen ? Codicon.screenNormal : Codicon.screenFull);
+			})
+		);
 
-		this._register(autorun(reader => {
-			if (this._model.displayMode.read(reader) === 'inline') {
-				this._updateContainerHeight();
-				this._inlineAttachment.value ??= this._model.attach(this._webviewContainer, { targetWindow, maxHeight, currentWidth: context.currentWidth, clippingContainer: context.getOverlayClippingContainer?.() });
-			} else {
-				this._inlineAttachment.clear();
-			}
-		}));
+		this._register(
+			autorun(reader => {
+				if (this._model.displayMode.read(reader) === 'inline') {
+					this._updateContainerHeight();
+					this._inlineAttachment.value ??= this._model.attach(this._webviewContainer, {
+						targetWindow,
+						maxHeight,
+						currentWidth: context.currentWidth,
+						clippingContainer: context.getOverlayClippingContainer?.()
+					});
+				} else {
+					this._inlineAttachment.clear();
+				}
+			})
+		);
 
 		// Subscribe to model height changes
-		this._register(this._model.onDidChangeHeight(() => {
-			this._updateContainerHeight();
-		}));
+		this._register(
+			this._model.onDidChangeHeight(() => {
+				this._updateContainerHeight();
+			})
+		);
 
 		// Observe download parts and render resource group widget
-		this._register(autorun(reader => {
-			const parts = this._model.downloadParts.read(reader);
-			if (parts.length === 0) {
-				this._downloadWidget.clear();
+		this._register(
+			autorun(reader => {
+				const parts = this._model.downloadParts.read(reader);
+				if (parts.length === 0) {
+					this._downloadWidget.clear();
+					dom.clearNode(this._downloadContainer);
+					return;
+				}
+
 				dom.clearNode(this._downloadContainer);
-				return;
-			}
+				const widget = this._instantiationService.createInstance(ChatResourceGroupWidget, parts, undefined);
+				this._downloadWidget.value = widget;
+				this._downloadContainer.appendChild(widget.domNode);
+			})
+		);
 
-			dom.clearNode(this._downloadContainer);
-			const widget = this._instantiationService.createInstance(ChatResourceGroupWidget, parts, undefined);
-			this._downloadWidget.value = widget;
-			this._downloadContainer.appendChild(widget.domNode);
-		}));
-
-		this._register(onDidRemount(() => {
-			this._model.remount();
-		}));
-
-		this._register(context.onDidChangeVisibility(visible => {
-			if (visible) {
+		this._register(
+			onDidRemount(() => {
 				this._model.remount();
-			}
-		}));
+			})
+		);
+
+		this._register(
+			context.onDidChangeVisibility(visible => {
+				if (visible) {
+					this._model.remount();
+				}
+			})
+		);
 	}
 
-	private _handleLoadStateChange(container: HTMLElement, loadState: McpAppLoadState, server: IMcpAppServerPresentation | undefined, fullscreen: boolean): void {
+	private _handleLoadStateChange(
+		container: HTMLElement,
+		loadState: McpAppLoadState,
+		server: IMcpAppServerPresentation | undefined,
+		fullscreen: boolean
+	): void {
 		this._loadStateDisposables.clear();
 		// Remove any existing loading/error indicators
 		if (this._placeholderNode) {
@@ -224,17 +255,23 @@ export class ChatMcpAppSubPart extends BaseChatToolInvocationSubPart {
 				if (loading) {
 					text.textContent = localize('loadingMcpApp', 'Loading MCP App...');
 				} else if (server?.status === McpServerStatus.AuthRequired && server.label) {
-					text.textContent = localize('mcpAppSignIn', "Sign in to {0} to load this app.", server.label);
-					renderMcpServerSignInButton(placeholder, this._loadStateDisposables, server.label, async () => {
-						const currentServer = this._model.server.get();
-						if (currentServer) {
-							await this._agentHostCustomizationService.authenticateMcpServer(this._renderData.sessionResource, currentServer.id);
-						}
-					}, server.authenticating);
+					text.textContent = localize('mcpAppSignIn', 'Sign in to {0} to load this app.', server.label);
+					renderMcpServerSignInButton(
+						placeholder,
+						this._loadStateDisposables,
+						server.label,
+						async () => {
+							const currentServer = this._model.server.get();
+							if (currentServer) {
+								await this._agentHostCustomizationService.authenticateMcpServer(this._renderData.sessionResource, currentServer.id);
+							}
+						},
+						server.authenticating
+					);
 				} else if (server?.error !== undefined) {
 					text.textContent = server.label
-						? localize('mcpAppServerFailed', "MCP server {0} failed to start: {1}", server.label, server.error)
-						: localize('mcpAppUnknownServerFailed', "The MCP server for this app failed to start: {0}", server.error);
+						? localize('mcpAppServerFailed', 'MCP server {0} failed to start: {1}', server.label, server.error)
+						: localize('mcpAppUnknownServerFailed', 'The MCP server for this app failed to start: {0}', server.error);
 					if (server.canStart) {
 						this._renderStartServerButton(placeholder, server.label);
 					}
@@ -265,26 +302,30 @@ export class ChatMcpAppSubPart extends BaseChatToolInvocationSubPart {
 	}
 
 	private _renderStartServerButton(parent: HTMLElement, serverLabel: string | undefined): void {
-		const label = localize('mcpAppStartServer', "Start Server");
-		const button = this._loadStateDisposables.add(new Button(parent, {
-			...getButtonStyles({ buttonSecondaryHoverBackground: undefined }),
-			secondary: true,
-			small: true,
-			title: label,
-			supportIcons: true,
-		}));
+		const label = localize('mcpAppStartServer', 'Start Server');
+		const button = this._loadStateDisposables.add(
+			new Button(parent, {
+				...getButtonStyles({ buttonSecondaryHoverBackground: undefined }),
+				secondary: true,
+				small: true,
+				title: label,
+				supportIcons: true
+			})
+		);
 		button.label = label;
 		registerMcpInlineButtonAction(this._loadStateDisposables, button, async () => {
 			button.enabled = false;
-			button.label = `$(${Codicon.loading.id}) ${localize('mcpAppStartingServer', "Starting...")}`;
+			button.label = `$(${Codicon.loading.id}) ${localize('mcpAppStartingServer', 'Starting...')}`;
 			try {
 				// Startup failures arrive later as the server's Error state, which the placeholder shows.
 				await this._model.startServer();
 			} catch (error) {
 				const message = error instanceof Error ? error.message : String(error);
-				this._notificationService.error(serverLabel
-					? localize('mcpAppStartServerError', "Failed to start MCP server '{0}': {1}", serverLabel, message)
-					: localize('mcpAppStartUnknownServerError', "Failed to start the MCP server for this app: {0}", message));
+				this._notificationService.error(
+					serverLabel
+						? localize('mcpAppStartServerError', "Failed to start MCP server '{0}': {1}", serverLabel, message)
+						: localize('mcpAppStartUnknownServerError', 'Failed to start the MCP server for this app: {0}', message)
+				);
 			} finally {
 				button.label = label;
 				button.enabled = true;
@@ -314,9 +355,11 @@ export class ChatMcpAppSubPart extends BaseChatToolInvocationSubPart {
 		const buttonContainer = dom.append(errorNode, dom.$('.chat-buttons-container'));
 		const retryButton = this._loadStateDisposables.add(new Button(buttonContainer, defaultButtonStyles));
 		retryButton.label = localize('retry', 'Retry');
-		this._loadStateDisposables.add(retryButton.onDidClick(() => {
-			this._model.retry();
-		}));
+		this._loadStateDisposables.add(
+			retryButton.onDidClick(() => {
+				this._model.retry();
+			})
+		);
 
 		container.appendChild(errorNode);
 		this._errorNode = errorNode;

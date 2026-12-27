@@ -44,9 +44,7 @@ export class AnimatedCounterWidget extends Disposable {
 
 		const { cssClassName, duration } = _options;
 
-		this._element = cssClassName
-			? dom.$(`span.monaco-animated-counter.${cssClassName}`)
-			: dom.$('span.monaco-animated-counter');
+		this._element = cssClassName ? dom.$(`span.monaco-animated-counter.${cssClassName}`) : dom.$('span.monaco-animated-counter');
 
 		this._element.appendChild(dom.$('span'));
 		container.appendChild(this._element);
@@ -54,13 +52,15 @@ export class AnimatedCounterWidget extends Disposable {
 		this._animationOptions = {
 			duration: duration ?? 240,
 			easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
-			fill: 'both',
+			fill: 'both'
 		} satisfies KeyframeAnimationOptions;
 
-		this._register(autorun(reader => {
-			const count = this._options.count.read(reader);
-			this._updateThrottler.queue(() => this._update(count));
-		}));
+		this._register(
+			autorun(reader => {
+				const count = this._options.count.read(reader);
+				this._updateThrottler.queue(() => this._update(count));
+			})
+		);
 	}
 
 	private async _update(count: number | undefined): Promise<void> {
@@ -105,29 +105,30 @@ export class AnimatedCounterWidget extends Disposable {
 		const nextWidth = incomingElement.getBoundingClientRect().width;
 
 		if (Math.abs(previousWidth - nextWidth) > 0.5) {
-			this._element.animate([
-				{ width: `${previousWidth}px` },
-				{ width: `${nextWidth}px` },
-			], this._animationOptions);
+			this._element.animate([{ width: `${previousWidth}px` }, { width: `${nextWidth}px` }], this._animationOptions);
 		}
 
 		const directionOption = this._options.direction ?? 'topToBottom';
-		const directionTopBottom = directionOption === 'topToBottom'
-			? count > (this._count ?? 0)
-			: count < (this._count ?? 0);
+		const directionTopBottom = directionOption === 'topToBottom' ? count > (this._count ?? 0) : count < (this._count ?? 0);
 
 		const enterFrom = directionTopBottom ? '-100%' : '100%';
 		const exitTo = directionTopBottom ? '100%' : '-100%';
 
-		incomingElement.animate([
-			{ transform: `translateY(${enterFrom})`, opacity: 0 },
-			{ transform: 'translateY(0)', opacity: 1 },
-		], this._animationOptions);
+		incomingElement.animate(
+			[
+				{ transform: `translateY(${enterFrom})`, opacity: 0 },
+				{ transform: 'translateY(0)', opacity: 1 }
+			],
+			this._animationOptions
+		);
 
-		const exit = outgoingElement.animate([
-			{ transform: 'translateY(0)', opacity: 1 },
-			{ transform: `translateY(${exitTo})`, opacity: 0 },
-		], this._animationOptions);
+		const exit = outgoingElement.animate(
+			[
+				{ transform: 'translateY(0)', opacity: 1 },
+				{ transform: `translateY(${exitTo})`, opacity: 0 }
+			],
+			this._animationOptions
+		);
 
 		await new Promise<void>(resolve => {
 			let didCleanup = false;

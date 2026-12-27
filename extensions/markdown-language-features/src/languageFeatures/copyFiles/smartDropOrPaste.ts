@@ -14,7 +14,7 @@ const smartPasteLineRegexes = [
 	{ regex: /`[^`]*`/g }, // In inline code
 	{ regex: /\$[^$]*\$/g }, // In inline math
 	{ regex: /<[^<>\s]*>/g }, // Autolink
-	{ regex: /^[ ]{0,3}\[\w+\]:\s.*$/g, isWholeLine: true }, // Block link definition (needed as tokens are not generated for these)
+	{ regex: /^[ ]{0,3}\[\w+\]:\s.*$/g, isWholeLine: true } // Block link definition (needed as tokens are not generated for these)
 ];
 
 export async function shouldInsertMarkdownLinkByDefault(
@@ -49,15 +49,7 @@ export async function shouldInsertMarkdownLinkByDefault(
 	}
 }
 
-const textTokenTypes = new Set([
-	'paragraph_open',
-	'inline',
-	'heading_open',
-	'ordered_list_open',
-	'bullet_list_open',
-	'list_item_open',
-	'blockquote_open',
-]);
+const textTokenTypes = new Set(['paragraph_open', 'inline', 'heading_open', 'ordered_list_open', 'bullet_list_open', 'list_item_open', 'blockquote_open']);
 
 async function shouldSmartPasteForSelection(
 	parser: IMdParser,
@@ -134,18 +126,14 @@ async function shouldSmartPasteForSelection(
 	return true;
 }
 
-const externalUriSchemes: ReadonlySet<string> = new Set([
-	Schemes.http,
-	Schemes.https,
-	Schemes.mailto,
-	Schemes.file,
-]);
+const externalUriSchemes: ReadonlySet<string> = new Set([Schemes.http, Schemes.https, Schemes.mailto, Schemes.file]);
 
 export function findValidUriInText(text: string): string | undefined {
 	const trimmedUrlList = text.trim();
 
-	if (!/^\S+$/.test(trimmedUrlList) // Uri must consist of a single sequence of characters without spaces
-		|| !trimmedUrlList.includes(':') // And it must have colon somewhere for the scheme. We will verify the schema again later
+	if (
+		!/^\S+$/.test(trimmedUrlList) || // Uri must consist of a single sequence of characters without spaces
+		!trimmedUrlList.includes(':') // And it must have colon somewhere for the scheme. We will verify the schema again later
 	) {
 		return;
 	}
@@ -185,4 +173,3 @@ export enum InsertMarkdownLink {
 	Smart = 'smart',
 	Never = 'never'
 }
-

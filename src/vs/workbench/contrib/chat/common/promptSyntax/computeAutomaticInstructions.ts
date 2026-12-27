@@ -19,12 +19,33 @@ import { ILogService } from '../../../../../platform/log/common/log.js';
 import { IRemoteAgentService } from '../../../../services/remote/common/remoteAgentService.js';
 import { ITelemetryService } from '../../../../../platform/telemetry/common/telemetry.js';
 import { IWorkspaceContextService } from '../../../../../platform/workspace/common/workspace.js';
-import { ChatRequestVariableSet, IChatRequestVariableEntry, isPromptFileVariableEntry, toPromptFileVariableEntry, toPromptTextVariableEntry, PromptFileVariableKind, IPromptTextVariableEntry, ChatRequestToolReferenceEntry, toToolVariableEntry } from '../attachments/chatVariableEntries.js';
+import {
+	ChatRequestVariableSet,
+	IChatRequestVariableEntry,
+	isPromptFileVariableEntry,
+	toPromptFileVariableEntry,
+	toPromptTextVariableEntry,
+	PromptFileVariableKind,
+	IPromptTextVariableEntry,
+	ChatRequestToolReferenceEntry,
+	toToolVariableEntry
+} from '../attachments/chatVariableEntries.js';
 import { ILanguageModelToolsService, IToolData, VSCodeToolReference } from '../tools/languageModelToolsService.js';
 import { PromptsConfig } from './config/config.js';
 import { isInClaudeAgentsFolder, isInClaudeRulesFolder, isPromptOrInstructionsFile } from './config/promptFileLocations.js';
 import { isPromptFileTildePath, ParsedPromptFile } from './promptFileParser.js';
-import { AgentInstructionFileType, IAgentSkill, IInstructionFile, IPromptsService, isAgentAllowedAsSubagent, matchesSessionType, newInstructionsCollectionEvent, newInstructionsCollectionDebugInfo, type InstructionsCollectionEvent, type InstructionsCollectionDebugInfo } from './service/promptsService.js';
+import {
+	AgentInstructionFileType,
+	IAgentSkill,
+	IInstructionFile,
+	IPromptsService,
+	isAgentAllowedAsSubagent,
+	matchesSessionType,
+	newInstructionsCollectionEvent,
+	newInstructionsCollectionDebugInfo,
+	type InstructionsCollectionEvent,
+	type InstructionsCollectionDebugInfo
+} from './service/promptsService.js';
 export type { InstructionsCollectionEvent, InstructionsCollectionDebugInfo } from './service/promptsService.js';
 export { newInstructionsCollectionEvent, newInstructionsCollectionDebugInfo } from './service/promptsService.js';
 import { AGENT_DEBUG_LOG_FILE_LOGGING_ENABLED_SETTING, TROUBLESHOOT_SKILL_PATH } from './promptTypes.js';
@@ -48,27 +69,70 @@ export interface InstructionsCollectionResult {
 export let lastInstructionsCollectionResult: InstructionsCollectionResult | undefined;
 
 type InstructionsCollectionClassification = {
-	provider?: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Identifies the agent implementation handling the associated chat session, such as copilotcli, claude, or codex.' };
-	applyingInstructionsCount: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of instructions added via pattern matching.' };
-	referencedInstructionsCount: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of instructions added via references from other instruction files.' };
-	agentInstructionsCount: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of agent instructions added (copilot-instructions.md and agents.md).' };
-	listedInstructionsCount: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of instruction patterns added.' };
-	totalInstructionsCount: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Total number of instruction entries added to variables.' };
-	claudeRulesCount: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of Claude rules files (.claude/rules/) added via pattern matching.' };
-	claudeMdCount: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of CLAUDE.md agent instruction files added.' };
-	claudeAgentsCount: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of Claude agent files (.claude/agents/) listed as subagents.' };
+	provider?: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Identifies the agent implementation handling the associated chat session, such as copilotcli, claude, or codex.';
+	};
+	applyingInstructionsCount: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Number of instructions added via pattern matching.';
+	};
+	referencedInstructionsCount: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Number of instructions added via references from other instruction files.';
+	};
+	agentInstructionsCount: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Number of agent instructions added (copilot-instructions.md and agents.md).';
+	};
+	listedInstructionsCount: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Number of instruction patterns added.';
+	};
+	totalInstructionsCount: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Total number of instruction entries added to variables.';
+	};
+	claudeRulesCount: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Number of Claude rules files (.claude/rules/) added via pattern matching.';
+	};
+	claudeMdCount: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Number of CLAUDE.md agent instruction files added.';
+	};
+	claudeAgentsCount: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Number of Claude agent files (.claude/agents/) listed as subagents.';
+	};
 	owner: 'digitarald';
 	comment: 'Tracks automatic instruction collection usage in chat prompt system.';
 };
 
 export class ComputeAutomaticInstructions {
-
 	private _parseResults: ResourceMap<ParsedPromptFile> = new ResourceMap();
 
 	constructor(
 		private readonly _modeKind: ChatModeKind,
 		private readonly _enabledTools: UserSelectedTools | undefined,
-		private readonly _enabledSubagents: (readonly string[]) | undefined,
+		private readonly _enabledSubagents: readonly string[] | undefined,
 		private readonly _currentSessionType: string,
 		@IPromptsService private readonly _promptsService: IPromptsService,
 		@ILogService public readonly _logService: ILogService,
@@ -81,9 +145,8 @@ export class ComputeAutomaticInstructions {
 		@ILanguageModelToolsService private readonly _languageModelToolsService: ILanguageModelToolsService,
 		@IAgentPluginService private readonly _agentPluginService: IAgentPluginService,
 		@IPathService private readonly _pathService: IPathService,
-		@IChatSessionsService private readonly _chatSessionsService: IChatSessionsService,
-	) {
-	}
+		@IChatSessionsService private readonly _chatSessionsService: IChatSessionsService
+	) {}
 
 	private async _parseInstructionsFile(uri: URI, token: CancellationToken): Promise<ParsedPromptFile | undefined> {
 		if (this._parseResults.has(uri)) {
@@ -97,11 +160,9 @@ export class ComputeAutomaticInstructions {
 			this._logService.error(`[InstructionsContextComputer] Failed to parse instruction file: ${uri}`, error);
 			return undefined;
 		}
-
 	}
 
 	public async collect(variables: ChatRequestVariableSet, token: CancellationToken): Promise<void> {
-
 		const startTime = performance.now();
 		const instructionFiles = await this._promptsService.getInstructionFiles(token);
 
@@ -133,10 +194,14 @@ export class ComputeAutomaticInstructions {
 
 	private sendTelemetry(telemetryEvent: InstructionsCollectionEvent): void {
 		// Emit telemetry
-		telemetryEvent.totalInstructionsCount = telemetryEvent.agentInstructionsCount + telemetryEvent.referencedInstructionsCount + telemetryEvent.applyingInstructionsCount + telemetryEvent.listedInstructionsCount;
+		telemetryEvent.totalInstructionsCount =
+			telemetryEvent.agentInstructionsCount +
+			telemetryEvent.referencedInstructionsCount +
+			telemetryEvent.applyingInstructionsCount +
+			telemetryEvent.listedInstructionsCount;
 		this._telemetryService.publicLog2<InstructionsCollectionEvent, InstructionsCollectionClassification>('instructionsCollected', {
 			...telemetryEvent,
-			provider: getAgentHostProviderForTelemetry(this._currentSessionType, this._chatSessionsService),
+			provider: getAgentHostProviderForTelemetry(this._currentSessionType, this._chatSessionsService)
 		});
 	}
 
@@ -152,10 +217,26 @@ export class ComputeAutomaticInstructions {
 
 		type SkillLoadedIntoContextClassification = {
 			skillNameHash: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Hash of the skill name loaded into the agent context.' };
-			skillStorage: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The storage source of the skill (local, user, extension, plugin, internal).' };
-			extensionIdHash: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Hash of the contributing extension identifier, empty if none.' };
-			extensionVersion: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Semver version of the contributing extension, empty if none.' };
-			pluginNameHash: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Hash of the plugin display name, empty if not from a plugin.' };
+			skillStorage: {
+				classification: 'SystemMetaData';
+				purpose: 'FeatureInsight';
+				comment: 'The storage source of the skill (local, user, extension, plugin, internal).';
+			};
+			extensionIdHash: {
+				classification: 'SystemMetaData';
+				purpose: 'FeatureInsight';
+				comment: 'Hash of the contributing extension identifier, empty if none.';
+			};
+			extensionVersion: {
+				classification: 'SystemMetaData';
+				purpose: 'FeatureInsight';
+				comment: 'Semver version of the contributing extension, empty if none.';
+			};
+			pluginNameHash: {
+				classification: 'SystemMetaData';
+				purpose: 'FeatureInsight';
+				comment: 'Hash of the plugin display name, empty if not from a plugin.';
+			};
 			pluginVersion: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Semver version of the plugin, empty if unavailable.' };
 			owner: 'manishj, dbreshears';
 			comment: 'Tracks individual skill loading into agent context with provenance metadata.';
@@ -181,7 +262,7 @@ export class ComputeAutomaticInstructions {
 					extensionIdHash: hashOrEmpty(skill.extension?.identifier.value),
 					extensionVersion: skill.extension?.version ?? '',
 					pluginNameHash: hashOrEmpty(skillPlugin?.label),
-					pluginVersion: skillPlugin?.fromMarketplace?.version ?? '',
+					pluginVersion: skillPlugin?.fromMarketplace?.version ?? ''
 				});
 			}
 		} catch (err) {
@@ -190,10 +271,19 @@ export class ComputeAutomaticInstructions {
 	}
 
 	/** public for testing */
-	public async addApplyingInstructions(instructionFiles: readonly IInstructionFile[], context: { files: ResourceSet; instructions: ResourceSet }, variables: ChatRequestVariableSet, telemetryEvent: InstructionsCollectionEvent, debugInfo: InstructionsCollectionDebugInfo, token: CancellationToken): Promise<void> {
+	public async addApplyingInstructions(
+		instructionFiles: readonly IInstructionFile[],
+		context: { files: ResourceSet; instructions: ResourceSet },
+		variables: ChatRequestVariableSet,
+		telemetryEvent: InstructionsCollectionEvent,
+		debugInfo: InstructionsCollectionDebugInfo,
+		token: CancellationToken
+	): Promise<void> {
 		const includeApplyingInstructions = this._configurationService.getValue(PromptsConfig.INCLUDE_APPLYING_INSTRUCTIONS);
 		if (!includeApplyingInstructions && this._modeKind !== ChatModeKind.Edit) {
-			this._logService.trace(`[InstructionsContextComputer] includeApplyingInstructions is disabled and agent kind is not Edit. No applying instructions will be added.`);
+			this._logService.trace(
+				`[InstructionsContextComputer] includeApplyingInstructions is disabled and agent kind is not Edit. No applying instructions will be added.`
+			);
 			return;
 		}
 
@@ -212,7 +302,12 @@ export class ComputeAutomaticInstructions {
 
 			if (!pattern) {
 				this._logService.trace(`[InstructionsContextComputer] No pattern (applyTo / paths) found: ${uri}`);
-				debugInfo.debugDetails.push({ category: 'skipped', name: basename(uri).toString(), uri, reason: localize('debugDetail.noPattern', 'no applyTo pattern') });
+				debugInfo.debugDetails.push({
+					category: 'skipped',
+					name: basename(uri).toString(),
+					uri,
+					reason: localize('debugDetail.noPattern', 'no applyTo pattern')
+				});
 				continue;
 			}
 
@@ -221,7 +316,12 @@ export class ComputeAutomaticInstructions {
 			if (context.instructions.has(uri)) {
 				// the instruction file is already part of the input or has already been processed
 				this._logService.trace(`[InstructionsContextComputer] Skipping already processed instruction file: ${uri}`);
-				debugInfo.debugDetails.push({ category: 'skipped', name: basename(uri).toString(), uri, reason: localize('debugDetail.alreadyProcessed', 'already processed') });
+				debugInfo.debugDetails.push({
+					category: 'skipped',
+					name: basename(uri).toString(),
+					uri,
+					reason: localize('debugDetail.alreadyProcessed', 'already processed')
+				});
 				continue;
 			}
 
@@ -229,9 +329,14 @@ export class ComputeAutomaticInstructions {
 			if (match) {
 				this._logService.trace(`[InstructionsContextComputer] Match for ${uri} with ${match.pattern}${match.file ? ` for file ${match.file}` : ''}`);
 
-				const reason = !match.file ?
-					localize('instruction.file.reason.allFiles', 'automatically attached as pattern is **') :
-					localize('instruction.file.reason.specificFile', 'automatically attached as pattern {0} matches {1}', pattern, this._labelService.getUriLabel(match.file, { relative: true }));
+				const reason = !match.file
+					? localize('instruction.file.reason.allFiles', 'automatically attached as pattern is **')
+					: localize(
+							'instruction.file.reason.specificFile',
+							'automatically attached as pattern {0} matches {1}',
+							pattern,
+							this._labelService.getUriLabel(match.file, { relative: true })
+						);
 
 				variables.add(toPromptFileVariableEntry(uri, PromptFileVariableKind.Instruction, reason, true));
 				telemetryEvent.applyingInstructionsCount++;
@@ -241,7 +346,12 @@ export class ComputeAutomaticInstructions {
 				}
 			} else {
 				this._logService.trace(`[InstructionsContextComputer] No match for ${uri} with ${pattern}`);
-				debugInfo.debugDetails.push({ category: 'skipped', name: basename(uri).toString(), uri, reason: localize('debugDetail.noMatch', "applyTo '{0}' did not match any attached files", pattern) });
+				debugInfo.debugDetails.push({
+					category: 'skipped',
+					name: basename(uri).toString(),
+					uri,
+					reason: localize('debugDetail.noMatch', "applyTo '{0}' did not match any attached files", pattern)
+				});
 			}
 		}
 	}
@@ -263,7 +373,12 @@ export class ComputeAutomaticInstructions {
 		return { files, instructions };
 	}
 
-	private async _addAgentInstructions(variables: ChatRequestVariableSet, telemetryEvent: InstructionsCollectionEvent, debugInfo: InstructionsCollectionDebugInfo, token: CancellationToken): Promise<void> {
+	private async _addAgentInstructions(
+		variables: ChatRequestVariableSet,
+		telemetryEvent: InstructionsCollectionEvent,
+		debugInfo: InstructionsCollectionDebugInfo,
+		token: CancellationToken
+	): Promise<void> {
 		const logger = {
 			logInfo: (message: string) => this._logService.trace(`[InstructionsContextComputer] ${message}`)
 		};
@@ -283,7 +398,12 @@ export class ComputeAutomaticInstructions {
 			if (type === AgentInstructionFileType.claudeMd) {
 				telemetryEvent.claudeMdCount++;
 			}
-			debugInfo.debugDetails.push({ category: 'applying', name: basename(uri).toString(), uri, reason: localize('debugDetail.agentInstruction', 'always added') });
+			debugInfo.debugDetails.push({
+				category: 'applying',
+				name: basename(uri).toString(),
+				uri,
+				reason: localize('debugDetail.agentInstruction', 'always added')
+			});
 			logger.logInfo(`Agent instruction file added: ${uri.toString()}`);
 		}
 
@@ -348,7 +468,13 @@ export class ComputeAutomaticInstructions {
 		return undefined;
 	}
 
-	private async _getCustomizationsIndex(instructionFiles: readonly IInstructionFile[], _existingVariables: ChatRequestVariableSet, telemetryEvent: InstructionsCollectionEvent, debugInfo: InstructionsCollectionDebugInfo, token: CancellationToken): Promise<IPromptTextVariableEntry | undefined> {
+	private async _getCustomizationsIndex(
+		instructionFiles: readonly IInstructionFile[],
+		_existingVariables: ChatRequestVariableSet,
+		telemetryEvent: InstructionsCollectionEvent,
+		debugInfo: InstructionsCollectionDebugInfo,
+		token: CancellationToken
+	): Promise<IPromptTextVariableEntry | undefined> {
 		const readTool = this._getTool('readFile');
 		const runInTerminalTool = this._getTool('runInTerminal');
 		const fileReadTool = readTool ?? runInTerminalTool;
@@ -363,7 +489,6 @@ export class ComputeAutomaticInstructions {
 
 		const entries: string[] = [];
 		if (fileReadTool) {
-
 			const searchNestedAgentMd = this._configurationService.getValue(PromptsConfig.USE_NESTED_AGENT_MD);
 			const agentsMdPromise = searchNestedAgentMd ? this._promptsService.listNestedAgentMDs(token) : Promise.resolve([]);
 
@@ -371,7 +496,9 @@ export class ComputeAutomaticInstructions {
 			entries.push('Here is a list of instruction files that contain rules for working with this codebase.');
 			entries.push('These files are important for understanding the codebase structure, conventions, and best practices.');
 			entries.push('When an instruction file applies to your task (based on its description or applyTo pattern), follow the rules specified in it.');
-			entries.push(`If the file content is not already included in the context, use the ${fileReadTool.variable} tool to read it before proceeding. Use the exact value from the <file> element as-is with the tool; do not add or remove prefixes or otherwise modify it.`);
+			entries.push(
+				`If the file content is not already included in the context, use the ${fileReadTool.variable} tool to read it before proceeding. Use the exact value from the <file> element as-is with the tool; do not add or remove prefixes or otherwise modify it.`
+			);
 			entries.push('Only load instruction files when they are relevant to the current task. Do not eagerly load all instructions upfront.');
 			entries.push('When modifying or creating files, check for instructions whose applyTo pattern matches the file path and follow them.');
 			let hasContent = false;
@@ -394,13 +521,15 @@ export class ComputeAutomaticInstructions {
 			const agentsMdFiles = await agentsMdPromise;
 			for (const { uri } of agentsMdFiles) {
 				const folderName = this._labelService.getUriLabel(dirname(uri), { relative: true });
-				const description = folderName.trim().length === 0 ? localize('instruction.file.description.agentsmd.root', 'Instructions for the workspace') : localize('instruction.file.description.agentsmd.folder', 'Instructions for folder \'{0}\'', folderName);
+				const description =
+					folderName.trim().length === 0
+						? localize('instruction.file.description.agentsmd.root', 'Instructions for the workspace')
+						: localize('instruction.file.description.agentsmd.folder', "Instructions for folder '{0}'", folderName);
 				entries.push('<instruction>');
 				entries.push(`<file>${filePath(uri)}</file>`);
 				entries.push(`<description>${escapeXml(description)}</description>`);
 				entries.push('</instruction>');
 				hasContent = true;
-
 			}
 
 			if (!hasContent) {
@@ -416,19 +545,39 @@ export class ComputeAutomaticInstructions {
 			const isFileLoggingEnabled = this._configurationService.getValue<boolean>(AGENT_DEBUG_LOG_FILE_LOGGING_ENABLED_SETTING);
 			const modelInvocableSkills = agentSkills?.filter(skill => {
 				if (!skill.description) {
-					debugInfo.debugDetails.push({ category: 'skipped', name: skill.name, uri: skill.uri, reason: localize('debugDetail.skillNoDescription', 'no description for model invocation') });
+					debugInfo.debugDetails.push({
+						category: 'skipped',
+						name: skill.name,
+						uri: skill.uri,
+						reason: localize('debugDetail.skillNoDescription', 'no description for model invocation')
+					});
 					return false;
 				}
 				if (skill.disableModelInvocation) {
-					debugInfo.debugDetails.push({ category: 'skipped', name: skill.name, uri: skill.uri, reason: localize('debugDetail.skillNotModelInvocable', 'model invocation disabled') });
+					debugInfo.debugDetails.push({
+						category: 'skipped',
+						name: skill.name,
+						uri: skill.uri,
+						reason: localize('debugDetail.skillNotModelInvocable', 'model invocation disabled')
+					});
 					return false;
 				}
 				if (!matchesSessionType(skill.sessionTypes, currentSessionType)) {
-					debugInfo.debugDetails.push({ category: 'skipped', name: skill.name, uri: skill.uri, reason: localize('debugDetail.skillSessionType', 'session type not matched') });
+					debugInfo.debugDetails.push({
+						category: 'skipped',
+						name: skill.name,
+						uri: skill.uri,
+						reason: localize('debugDetail.skillSessionType', 'session type not matched')
+					});
 					return false;
 				}
 				if (!isFileLoggingEnabled && skill.uri.path.includes(TROUBLESHOOT_SKILL_PATH)) {
-					debugInfo.debugDetails.push({ category: 'skipped', name: skill.name, uri: skill.uri, reason: localize('debugDetail.skillDebugDisabled', 'debug logging disabled') });
+					debugInfo.debugDetails.push({
+						category: 'skipped',
+						name: skill.name,
+						uri: skill.uri,
+						reason: localize('debugDetail.skillDebugDisabled', 'debug logging disabled')
+					});
 					return false;
 				}
 				return true;
@@ -448,16 +597,24 @@ export class ComputeAutomaticInstructions {
 				entries.push('<skills>');
 				if (useSkillAdherencePrompt) {
 					// Stronger skill adherence prompt for experimental feature
-					entries.push('Skills provide specialized capabilities, domain knowledge, and refined workflows for producing high-quality outputs. Each skill folder contains tested instructions for specific domains like testing strategies, API design, or performance optimization. Multiple skills can be combined when a task spans different domains.');
+					entries.push(
+						'Skills provide specialized capabilities, domain knowledge, and refined workflows for producing high-quality outputs. Each skill folder contains tested instructions for specific domains like testing strategies, API design, or performance optimization. Multiple skills can be combined when a task spans different domains.'
+					);
 					if (skillTool) {
-						entries.push(`BLOCKING REQUIREMENT: When a skill applies to the user's request, you MUST invoke it IMMEDIATELY as your first action, BEFORE generating any other response or taking action on the task. Use ${skillTool.variable} with the skill name to load the relevant skill(s).`);
+						entries.push(
+							`BLOCKING REQUIREMENT: When a skill applies to the user's request, you MUST invoke it IMMEDIATELY as your first action, BEFORE generating any other response or taking action on the task. Use ${skillTool.variable} with the skill name to load the relevant skill(s).`
+						);
 					} else {
-						entries.push(`BLOCKING REQUIREMENT: When a skill applies to the user's request, you MUST load and read the SKILL.md file IMMEDIATELY as your first action, BEFORE generating any other response or taking action on the task. Use ${fileReadTool.variable} to load the relevant skill(s).`);
+						entries.push(
+							`BLOCKING REQUIREMENT: When a skill applies to the user's request, you MUST load and read the SKILL.md file IMMEDIATELY as your first action, BEFORE generating any other response or taking action on the task. Use ${fileReadTool.variable} to load the relevant skill(s).`
+						);
 					}
-					entries.push('NEVER just mention or reference a skill in your response without actually loading it first. If a skill is relevant, load it before proceeding.');
+					entries.push(
+						'NEVER just mention or reference a skill in your response without actually loading it first. If a skill is relevant, load it before proceeding.'
+					);
 					entries.push('How to determine if a skill applies:');
-					entries.push('1. Review the available skills below and match their descriptions against the user\'s request');
-					entries.push('2. If any skill\'s domain overlaps with the task, load that skill immediately');
+					entries.push(`1. Review the available skills below and match their descriptions against the user's request`);
+					entries.push(`2. If any skill's domain overlaps with the task, load that skill immediately`);
 					entries.push('3. When multiple skills apply (e.g., a flowchart in documentation), load all relevant skills');
 					entries.push('Examples:');
 					entries.push(`- "Help me write unit tests for this module" -> Load the testing skill via ${skillLoadTool.variable} FIRST, then proceed`);
@@ -467,11 +624,15 @@ export class ComputeAutomaticInstructions {
 				} else {
 					if (skillTool) {
 						entries.push('Here is a list of skills that contain domain specific knowledge on a variety of topics.');
-						entries.push(`When a user asks you to perform a task that falls within the domain of a skill, use the ${skillTool.variable} tool with the skill name to load it.`);
+						entries.push(
+							`When a user asks you to perform a task that falls within the domain of a skill, use the ${skillTool.variable} tool with the skill name to load it.`
+						);
 					} else {
 						entries.push('Here is a list of skills that contain domain specific knowledge on a variety of topics.');
 						entries.push('Each skill comes with a description of the topic and a file path that contains the detailed instructions.');
-						entries.push(`When a user asks you to perform a task that falls within the domain of a skill, use the ${fileReadTool.variable} tool to acquire the full instructions from the file URI.`);
+						entries.push(
+							`When a user asks you to perform a task that falls within the domain of a skill, use the ${fileReadTool.variable} tool to acquire the full instructions from the file URI.`
+						);
 					}
 				}
 				const SKILL_DESCRIPTION_CHAR_BUDGET = 15000;
@@ -511,9 +672,11 @@ export class ComputeAutomaticInstructions {
 					}
 					const remaining = truncatedSkills.length - names.length;
 					const nameList = names.join(', ');
-					entries.push(remaining > 0
-						? `Additional skills available (invoke by name): ${nameList}... and ${remaining} more`
-						: `Additional skills available (invoke by name): ${nameList}`);
+					entries.push(
+						remaining > 0
+							? `Additional skills available (invoke by name): ${nameList}... and ${remaining} more`
+							: `Additional skills available (invoke by name): ${nameList}`
+					);
 				}
 				entries.push('</skills>', '', ''); // add trailing newline
 			}
@@ -524,7 +687,9 @@ export class ComputeAutomaticInstructions {
 			if (agents.length > 0) {
 				entries.push('<agents>');
 				entries.push('Here is a list of agents that can be used when running a subagent.');
-				entries.push('Each agent has optionally a description with the agent\'s purpose and expertise. When asked to run a subagent, choose the most appropriate agent from this list.');
+				entries.push(
+					`Each agent has optionally a description with the agent's purpose and expertise. When asked to run a subagent, choose the most appropriate agent from this list.`
+				);
 				entries.push(`Use the ${runSubagentTool.variable} tool with the agent name to run the subagent.`);
 
 				for (const agent of agents) {
@@ -543,7 +708,12 @@ export class ComputeAutomaticInstructions {
 							telemetryEvent.claudeAgentsCount++;
 						}
 					} else {
-						debugInfo.debugDetails.push({ category: 'skipped', name: agent.name, uri: agent.uri, reason: localize('debugDetail.agentNotInvocable', 'not invocable by model') });
+						debugInfo.debugDetails.push({
+							category: 'skipped',
+							name: agent.name,
+							uri: agent.uri,
+							reason: localize('debugDetail.agentNotInvocable', 'not invocable by model')
+						});
 					}
 				}
 				entries.push('</agents>', '', ''); // add trailing newline
@@ -570,10 +740,17 @@ export class ComputeAutomaticInstructions {
 		return toPromptTextVariableEntry(content, true, toolReferences);
 	}
 
-	private async _addReferencedInstructions(attachedContext: ChatRequestVariableSet, telemetryEvent: InstructionsCollectionEvent, debugInfo: InstructionsCollectionDebugInfo, token: CancellationToken): Promise<void> {
+	private async _addReferencedInstructions(
+		attachedContext: ChatRequestVariableSet,
+		telemetryEvent: InstructionsCollectionEvent,
+		debugInfo: InstructionsCollectionDebugInfo,
+		token: CancellationToken
+	): Promise<void> {
 		const includeReferencedInstructions = this._configurationService.getValue(PromptsConfig.INCLUDE_REFERENCED_INSTRUCTIONS);
 		if (!includeReferencedInstructions && this._modeKind !== ChatModeKind.Edit) {
-			this._logService.trace(`[InstructionsContextComputer] includeReferencedInstructions is disabled and agent kind is not Edit. No referenced instructions will be added.`);
+			this._logService.trace(
+				`[InstructionsContextComputer] includeReferencedInstructions is disabled and agent kind is not Edit. No referenced instructions will be added.`
+			);
 			return;
 		}
 
@@ -627,7 +804,6 @@ export class ComputeAutomaticInstructions {
 		}
 	}
 }
-
 
 export function getFilePath(uri: URI, remoteOS: OperatingSystem | undefined, isRemote = false): string {
 	// When connected to a remote, local file:// URIs must be represented using

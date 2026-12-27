@@ -27,7 +27,15 @@ import { IOnboardingScenarioService, ONBOARDING_ENABLED_CONFIG } from '../../../
 import { IChatEntitlementService } from '../../../../services/chat/common/chatEntitlementService.js';
 import { IViewsService } from '../../../../services/views/common/viewsService.js';
 import { hashSessionIdForTelemetry } from '../../common/sessionsTelemetry.js';
-import { getChatCapabilities, getSessionOwnedGitHubPullRequestRefs, IChat, isActiveSessionStatus, ISession, SessionArtifactKind, SessionStatus } from '../../../../services/sessions/common/session.js';
+import {
+	getChatCapabilities,
+	getSessionOwnedGitHubPullRequestRefs,
+	IChat,
+	isActiveSessionStatus,
+	ISession,
+	SessionArtifactKind,
+	SessionStatus
+} from '../../../../services/sessions/common/session.js';
 import { ISessionsManagementService } from '../../common/sessionsManagement.js';
 import { ISessionsService } from '../sessionsService.js';
 import { IGitHubService } from '../github/githubService.js';
@@ -111,11 +119,34 @@ type SessionArchiveNudgeEvent = {
 type SessionArchiveNudgeClassification = {
 	owner: 'benibenj';
 	comment: 'Tracks exposure to and interaction with the session archive suggestion after GitHub pull requests associated with the session have merged.';
-	agentSessionId: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'SHA-1 hash of the globally unique session identifier, matching session lifecycle events without exposing provider or resource details.' };
-	action: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Whether the suggestion was shown, dismissed, or used to archive the session or its chat.' };
-	pullRequestCount: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of distinct merged GitHub pull requests from the artifacts and session-owned associations of the chat showing the suggestion.' };
-	hasWorktree: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Whether the suggestion explained worktree cleanup.' };
-	archivesChat: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Whether the suggestion archives only the chat showing it rather than the whole session from its main chat.' };
+	agentSessionId: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'SHA-1 hash of the globally unique session identifier, matching session lifecycle events without exposing provider or resource details.';
+	};
+	action: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Whether the suggestion was shown, dismissed, or used to archive the session or its chat.';
+	};
+	pullRequestCount: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Number of distinct merged GitHub pull requests from the artifacts and session-owned associations of the chat showing the suggestion.';
+	};
+	hasWorktree: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Whether the suggestion explained worktree cleanup.';
+	};
+	archivesChat: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Whether the suggestion archives only the chat showing it rather than the whole session from its main chat.';
+	};
 };
 
 export class SessionArchiveNudgeService extends Disposable implements ISessionArchiveNudgeService {
@@ -137,46 +168,63 @@ export class SessionArchiveNudgeService extends Disposable implements ISessionAr
 		@IConfigurationService private readonly _configurationService: IConfigurationService,
 		@IViewsService private readonly _viewsService: IViewsService,
 		@IOnboardingScenarioService private readonly _onboardingService: IOnboardingScenarioService,
-		@IChatService private readonly _chatService: IChatService,
+		@IChatService private readonly _chatService: IChatService
 	) {
 		super();
 
-		this._dismissalChanged = observableSignalFromEvent(this, Event.filter(
-			this._storageService.onDidChangeValue(StorageScope.PROFILE, undefined, this._store),
-			event => event.key.startsWith(DISMISSED_STORAGE_KEY_PREFIX),
-		));
-		this._archiveCountChanged = observableSignalFromEvent(this, this._storageService.onDidChangeValue(StorageScope.PROFILE, ARCHIVE_COUNT_STORAGE_KEY, this._store));
-		this._impressionChanged = observableSignalFromEvent(this, Event.filter(
-			this._storageService.onDidChangeValue(StorageScope.PROFILE, undefined, this._store),
-			event => event.key.startsWith(IMPRESSION_STORAGE_KEY_PREFIX),
-		));
+		this._dismissalChanged = observableSignalFromEvent(
+			this,
+			Event.filter(this._storageService.onDidChangeValue(StorageScope.PROFILE, undefined, this._store), event =>
+				event.key.startsWith(DISMISSED_STORAGE_KEY_PREFIX)
+			)
+		);
+		this._archiveCountChanged = observableSignalFromEvent(
+			this,
+			this._storageService.onDidChangeValue(StorageScope.PROFILE, ARCHIVE_COUNT_STORAGE_KEY, this._store)
+		);
+		this._impressionChanged = observableSignalFromEvent(
+			this,
+			Event.filter(this._storageService.onDidChangeValue(StorageScope.PROFILE, undefined, this._store), event =>
+				event.key.startsWith(IMPRESSION_STORAGE_KEY_PREFIX)
+			)
+		);
 		this._register(this._sessionsManagementService.onDidArchiveSession(session => this._clear(session)));
 		this._register(this._sessionsManagementService.onDidUnarchiveSession(session => this._clear(session)));
 		this._register(this._sessionsManagementService.onDidDeleteSession(session => this._clear(session)));
 
 		const sessionsChanged = observableSignalFromEvent(this, this._sessionsManagementService.onDidChangeSessions);
-		this._register(autorun(reader => {
-			sessionsChanged.read(reader);
-			this._dismissalChanged.read(reader);
-			this._impressionChanged.read(reader);
-			for (const session of this._sessionsManagementService.getSessions()) {
-				const impression = this._getImpression(session, reader);
-				if ((impression || this.isDismissed(session, reader)) && session.isArchived.read(reader)) {
-					this._clear(session);
-				} else if (impression && !impression.continued) {
-					const continued = this._getChatModels(session, reader).some(model => {
-						const request = model.lastRequestObs.read(reader);
-						const chatResource = getComparisonKey(model.sessionResource);
-						// Ignore older history revealed by request removal or lazy chat loading.
-						return !!request && request.timestamp >= impression.shownAt
-							&& (!Object.hasOwn(impression.lastRequestIds, chatResource) || request.id !== impression.lastRequestIds[chatResource]);
-					});
-					if (continued) {
-						this._storageService.store(`${IMPRESSION_STORAGE_KEY_PREFIX}${session.sessionId}`, { ...impression, continued: true }, StorageScope.PROFILE, StorageTarget.MACHINE);
+		this._register(
+			autorun(reader => {
+				sessionsChanged.read(reader);
+				this._dismissalChanged.read(reader);
+				this._impressionChanged.read(reader);
+				for (const session of this._sessionsManagementService.getSessions()) {
+					const impression = this._getImpression(session, reader);
+					if ((impression || this.isDismissed(session, reader)) && session.isArchived.read(reader)) {
+						this._clear(session);
+					} else if (impression && !impression.continued) {
+						const continued = this._getChatModels(session, reader).some(model => {
+							const request = model.lastRequestObs.read(reader);
+							const chatResource = getComparisonKey(model.sessionResource);
+							// Ignore older history revealed by request removal or lazy chat loading.
+							return (
+								!!request &&
+								request.timestamp >= impression.shownAt &&
+								(!Object.hasOwn(impression.lastRequestIds, chatResource) || request.id !== impression.lastRequestIds[chatResource])
+							);
+						});
+						if (continued) {
+							this._storageService.store(
+								`${IMPRESSION_STORAGE_KEY_PREFIX}${session.sessionId}`,
+								{ ...impression, continued: true },
+								StorageScope.PROFILE,
+								StorageTarget.MACHINE
+							);
+						}
 					}
 				}
-			}
-		}));
+			})
+		);
 	}
 
 	isDismissed(session: ISession, reader: IReader | undefined): boolean {
@@ -202,16 +250,21 @@ export class SessionArchiveNudgeService extends Disposable implements ISessionAr
 	markShown(state: ISessionArchiveNudgeCandidate): void {
 		const impression = this._getImpression(state.session, undefined);
 		if (!impression || state.pullRequestKeys.some(key => !impression.pullRequestKeys.includes(key))) {
-			const lastRequestIds = Object.fromEntries<string | undefined>(this._getChatModels(state.session, undefined).map(model => [
-				getComparisonKey(model.sessionResource), model.lastRequestObs.get()?.id,
-			]));
-			this._storageService.store(`${IMPRESSION_STORAGE_KEY_PREFIX}${state.session.sessionId}`, {
-				pullRequestKeys: [...new Set([...(impression?.pullRequestKeys ?? []), ...state.pullRequestKeys])],
-				lastRequestIds,
-				shownAt: Date.now(),
-				continued: false,
-				continuedPullRequestKeys: [...getContinuedPullRequestKeys(impression)],
-			} satisfies ISessionArchiveNudgeImpression, StorageScope.PROFILE, StorageTarget.MACHINE);
+			const lastRequestIds = Object.fromEntries<string | undefined>(
+				this._getChatModels(state.session, undefined).map(model => [getComparisonKey(model.sessionResource), model.lastRequestObs.get()?.id])
+			);
+			this._storageService.store(
+				`${IMPRESSION_STORAGE_KEY_PREFIX}${state.session.sessionId}`,
+				{
+					pullRequestKeys: [...new Set([...(impression?.pullRequestKeys ?? []), ...state.pullRequestKeys])],
+					lastRequestIds,
+					shownAt: Date.now(),
+					continued: false,
+					continuedPullRequestKeys: [...getContinuedPullRequestKeys(impression)]
+				} satisfies ISessionArchiveNudgeImpression,
+				StorageScope.PROFILE,
+				StorageTarget.MACHINE
+			);
 		}
 		if (!this._shown.has(state.session.sessionId)) {
 			this._shown.add(state.session.sessionId);
@@ -231,11 +284,16 @@ export class SessionArchiveNudgeService extends Disposable implements ISessionAr
 		} else {
 			await this._sessionsManagementService.archiveSession(state.session);
 			if (!state.session.isArchived.get()) {
-				throw new Error(localize('sessionArchiveNudge.updateFailed', "The session could not be updated. Check its connection and try again."));
+				throw new Error(localize('sessionArchiveNudge.updateFailed', 'The session could not be updated. Check its connection and try again.'));
 			}
 		}
 		const archiveCount = this._storageService.getNumber(ARCHIVE_COUNT_STORAGE_KEY, StorageScope.PROFILE, 0);
-		this._storageService.store(ARCHIVE_COUNT_STORAGE_KEY, Math.min(archiveCount + 1, COMPACT_AFTER_ARCHIVE_COUNT), StorageScope.PROFILE, StorageTarget.MACHINE);
+		this._storageService.store(
+			ARCHIVE_COUNT_STORAGE_KEY,
+			Math.min(archiveCount + 1, COMPACT_AFTER_ARCHIVE_COUNT),
+			StorageScope.PROFILE,
+			StorageTarget.MACHINE
+		);
 		this._log(state, 'archived');
 	}
 
@@ -243,8 +301,10 @@ export class SessionArchiveNudgeService extends Disposable implements ISessionAr
 		if (this._onboardingInFlight) {
 			return this._onboardingInFlight;
 		}
-		if (this._configurationService.getValue<boolean>(ONBOARDING_ENABLED_CONFIG) === false
-			|| this._onboardingService.hasBeenShown(SESSION_ARCHIVE_TOUR_ID)) {
+		if (
+			this._configurationService.getValue<boolean>(ONBOARDING_ENABLED_CONFIG) === false ||
+			this._onboardingService.hasBeenShown(SESSION_ARCHIVE_TOUR_ID)
+		) {
 			return;
 		}
 		this._onboardingInFlight = this._showArchiveOnboarding(session);
@@ -259,14 +319,18 @@ export class SessionArchiveNudgeService extends Disposable implements ISessionAr
 		const store = new DisposableStore();
 		this._onboardingStore.value = store;
 		const target = store.add(new MutableDisposable<IDisposable>());
-		const scenario = createSessionArchiveTour(getSessionArchiveOnboardingTargetId(session), getChatSessionArchiveActionWording(this._configurationService), async () => {
-			const view = await this._viewsService.openView<SessionsView>(SessionsViewId, true);
-			view?.setExpanded(true);
-			if (!view?.sessionsControl || store.isDisposed) {
-				throw new Error(localize('archiveOnboarding.listUnavailable', "The sessions list could not be opened. Try again."));
+		const scenario = createSessionArchiveTour(
+			getSessionArchiveOnboardingTargetId(session),
+			getChatSessionArchiveActionWording(this._configurationService),
+			async () => {
+				const view = await this._viewsService.openView<SessionsView>(SessionsViewId, true);
+				view?.setExpanded(true);
+				if (!view?.sessionsControl || store.isDisposed) {
+					throw new Error(localize('archiveOnboarding.listUnavailable', 'The sessions list could not be opened. Try again.'));
+				}
+				target.value = view.sessionsControl.revealArchiveAction(session);
 			}
-			target.value = view.sessionsControl.revealArchiveAction(session);
-		});
+		);
 		try {
 			store.add(onboardingScenarioRegistry.register(scenario));
 			const outcome = await this._onboardingService.runScenario(scenario.id);
@@ -291,7 +355,9 @@ export class SessionArchiveNudgeService extends Disposable implements ISessionAr
 	}
 
 	private _getChatModels(session: ISession, reader: IReader | undefined): IChatModel[] {
-		const resources = new Set([session.mainChat.read(reader).resource, ...session.chats.read(reader).map(chat => chat.resource)].map(resource => getComparisonKey(resource)));
+		const resources = new Set(
+			[session.mainChat.read(reader).resource, ...session.chats.read(reader).map(chat => chat.resource)].map(resource => getComparisonKey(resource))
+		);
 		return [...this._chatService.chatModels.read(reader)].filter(model => resources.has(getComparisonKey(model.sessionResource)));
 	}
 
@@ -301,7 +367,7 @@ export class SessionArchiveNudgeService extends Disposable implements ISessionAr
 			action,
 			pullRequestCount: state.pullRequestCount,
 			hasWorktree: state.hasWorktree,
-			archivesChat: !!state.chat,
+			archivesChat: !!state.chat
 		});
 	}
 }
@@ -310,7 +376,7 @@ export class SessionArchiveNudgeService extends Disposable implements ISessionAr
 export class SessionArchiveNudgeContribution {
 	static readonly ID = 'workbench.contrib.sessionArchiveNudge';
 
-	constructor(@ISessionArchiveNudgeService _service: ISessionArchiveNudgeService) { }
+	constructor(@ISessionArchiveNudgeService _service: ISessionArchiveNudgeService) {}
 }
 
 function getContinuedPullRequestKeys(impression: ISessionArchiveNudgeImpression | undefined): ReadonlySet<string> {
@@ -339,7 +405,11 @@ function isSessionAvailableForArchiveNudge(session: ISession, reader: IReader | 
  */
 function getChatPullRequests(session: ISession, chat: IChat, reader: IReader): readonly { owner: string; repo: string; number: number }[] | undefined {
 	const pullRequests = new Map<string, { owner: string; repo: string; number: number }>();
-	function normalize(pullRequest: { owner: string; repo: string; number: number }): { key: string; pullRequest: { owner: string; repo: string; number: number } } | undefined {
+	function normalize(pullRequest: {
+		owner: string;
+		repo: string;
+		number: number;
+	}): { key: string; pullRequest: { owner: string; repo: string; number: number } } | undefined {
 		const { number } = pullRequest;
 		if (!Number.isSafeInteger(number) || number < 1) {
 			return undefined;
@@ -411,7 +481,7 @@ export class SessionArchiveNudge extends Disposable {
 		@IGitHubService gitHubService: IGitHubService,
 		@ISessionArchiveNudgeService private readonly _nudgeService: ISessionArchiveNudgeService,
 		@ICommandService commandService: ICommandService,
-		@ISessionsService private readonly _sessionsService: ISessionsService,
+		@ISessionsService private readonly _sessionsService: ISessionsService
 	) {
 		super();
 
@@ -425,11 +495,16 @@ export class SessionArchiveNudge extends Disposable {
 				return undefined;
 			}
 			// Another chat cannot fall back to archiving the whole session.
-			if (!isEqual(current.chat.resource, current.session.mainChat.read(reader).resource)
-				&& (current.chat.isArchived.read(reader) || !getChatCapabilities(current.chat, current.session, reader).canArchive)) {
+			if (
+				!isEqual(current.chat.resource, current.session.mainChat.read(reader).resource) &&
+				(current.chat.isArchived.read(reader) || !getChatCapabilities(current.chat, current.session, reader).canArchive)
+			) {
 				return undefined;
 			}
-			if (!this._nudgeService.experimentTriggerPending.read(reader) && (!enabled.read(reader) || this._nudgeService.isDismissed(current.session, reader))) {
+			if (
+				!this._nudgeService.experimentTriggerPending.read(reader) &&
+				(!enabled.read(reader) || this._nudgeService.isDismissed(current.session, reader))
+			) {
 				return undefined;
 			}
 			return current;
@@ -438,7 +513,15 @@ export class SessionArchiveNudge extends Disposable {
 			const current = eligibleTarget.read(reader);
 			// The shared model must not resolve github.com pull requests against an enterprise host.
 			const refs = current && !gitHubService.enterpriseHost ? getChatPullRequests(current.session, current.chat, reader) : undefined;
-			return current && refs && !this._nudgeService.hasContinued(current.session, refs.map(ref => getPullRequestKey(ref.owner, ref.repo, ref.number)), reader) ? refs : undefined;
+			return current &&
+				refs &&
+				!this._nudgeService.hasContinued(
+					current.session,
+					refs.map(ref => getPullRequestKey(ref.owner, ref.repo, ref.number)),
+					reader
+				)
+				? refs
+				: undefined;
 		});
 		const models = derived(this, reader => {
 			return pullRequests.read(reader)?.map(pullRequest => {
@@ -448,71 +531,89 @@ export class SessionArchiveNudge extends Disposable {
 				return model;
 			});
 		});
-		this._state = derivedOpts({
-			owner: this,
-			equalsFn: (a: ISessionArchiveNudgeCandidate | undefined, b: ISessionArchiveNudgeCandidate | undefined) =>
-				a?.session === b?.session && a?.chat === b?.chat && a?.hasWorktree === b?.hasWorktree && structuralEquals(a?.pullRequestKeys, b?.pullRequestKeys),
-		}, reader => {
-			const eligible = eligibleTarget.read(reader);
-			if (!eligible) {
-				return undefined;
-			}
-			const current = eligible.session;
-			const refs = pullRequests.read(reader);
-			if (!refs?.length) {
-				return undefined;
-			}
-			const pullRequestModels = models.read(reader);
-			const pullRequestCount = pullRequestModels?.length;
-			if (!pullRequestCount || !pullRequestModels?.every(model => model.pullRequest.read(reader)?.state === GitHubPullRequestState.Merged)) {
-				return undefined;
-			}
-			const chat = isEqual(eligible.chat.resource, current.mainChat.read(reader).resource) ? undefined : eligible.chat;
-			const workspace = current.workspace.read(reader);
-			return {
-				session: current,
-				chat,
-				// Archiving a chat on its own keeps the session's worktree.
-				hasWorktree: !chat && !!workspace && !workspace.isVirtualWorkspace && (!!current.worktreePending?.read(reader) || workspace.folders.some(folder => !!folder.gitRepository?.workTreeUri)),
-				pullRequestCount,
-				pullRequestKeys: refs.map(ref => getPullRequestKey(ref.owner, ref.repo, ref.number)),
-			};
-		});
-		this._register(autorun(reader => {
-			if (this._state.read(reader)) {
-				this._nudgeService.reportWouldShow();
-			}
-		}));
-		this.options = this._state.map((state, reader) => state && enabled.read(reader) && !this._nudgeService.isDismissed(state.session, reader) ? {
-			hasWorktree: state.hasWorktree,
-			pullRequestCount: state.pullRequestCount,
-			archivesChat: !!state.chat,
-			compact: this._nudgeService.shouldShowCompact(reader),
-			onDismiss: () => this._nudgeService.dismiss(state),
-			// Lighter workbenches, such as the phone layout, ship without the settings editor.
-			onOpenCleanupSettings: CommandsRegistry.getCommand(OPEN_SETTINGS_COMMAND_ID)
-				? () => commandService.executeCommand(OPEN_SETTINGS_COMMAND_ID, AUTOMATIC_MERGED_SESSION_CLEANUP_SETTINGS_QUERY)
-				: undefined,
-			onArchive: async () => {
-				this._getArchiveState(state);
-				// The onboarding reveals the session's action in the sessions list, which would archive every chat.
-				if (!state.chat) {
-					await this._nudgeService.showArchiveOnboarding(state.session);
-				}
-				const archiveState = this._getArchiveState(state);
-				await this._nudgeService.archive(archiveState);
-				if (archiveState.chat) {
-					// Like Mark as Done on a chat, set the archived chat aside while its session and other chats stay open.
-					await this._sessionsService.closeChat(archiveState.session, archiveState.chat);
-				}
+		this._state = derivedOpts(
+			{
+				owner: this,
+				equalsFn: (a: ISessionArchiveNudgeCandidate | undefined, b: ISessionArchiveNudgeCandidate | undefined) =>
+					a?.session === b?.session &&
+					a?.chat === b?.chat &&
+					a?.hasWorktree === b?.hasWorktree &&
+					structuralEquals(a?.pullRequestKeys, b?.pullRequestKeys)
 			},
-		} : undefined);
+			reader => {
+				const eligible = eligibleTarget.read(reader);
+				if (!eligible) {
+					return undefined;
+				}
+				const current = eligible.session;
+				const refs = pullRequests.read(reader);
+				if (!refs?.length) {
+					return undefined;
+				}
+				const pullRequestModels = models.read(reader);
+				const pullRequestCount = pullRequestModels?.length;
+				if (!pullRequestCount || !pullRequestModels?.every(model => model.pullRequest.read(reader)?.state === GitHubPullRequestState.Merged)) {
+					return undefined;
+				}
+				const chat = isEqual(eligible.chat.resource, current.mainChat.read(reader).resource) ? undefined : eligible.chat;
+				const workspace = current.workspace.read(reader);
+				return {
+					session: current,
+					chat,
+					// Archiving a chat on its own keeps the session's worktree.
+					hasWorktree:
+						!chat &&
+						!!workspace &&
+						!workspace.isVirtualWorkspace &&
+						(!!current.worktreePending?.read(reader) || workspace.folders.some(folder => !!folder.gitRepository?.workTreeUri)),
+					pullRequestCount,
+					pullRequestKeys: refs.map(ref => getPullRequestKey(ref.owner, ref.repo, ref.number))
+				};
+			}
+		);
+		this._register(
+			autorun(reader => {
+				if (this._state.read(reader)) {
+					this._nudgeService.reportWouldShow();
+				}
+			})
+		);
+		this.options = this._state.map((state, reader) =>
+			state && enabled.read(reader) && !this._nudgeService.isDismissed(state.session, reader)
+				? {
+						hasWorktree: state.hasWorktree,
+						pullRequestCount: state.pullRequestCount,
+						archivesChat: !!state.chat,
+						compact: this._nudgeService.shouldShowCompact(reader),
+						onDismiss: () => this._nudgeService.dismiss(state),
+						// Lighter workbenches, such as the phone layout, ship without the settings editor.
+						onOpenCleanupSettings: CommandsRegistry.getCommand(OPEN_SETTINGS_COMMAND_ID)
+							? () => commandService.executeCommand(OPEN_SETTINGS_COMMAND_ID, AUTOMATIC_MERGED_SESSION_CLEANUP_SETTINGS_QUERY)
+							: undefined,
+						onArchive: async () => {
+							this._getArchiveState(state);
+							// The onboarding reveals the session's action in the sessions list, which would archive every chat.
+							if (!state.chat) {
+								await this._nudgeService.showArchiveOnboarding(state.session);
+							}
+							const archiveState = this._getArchiveState(state);
+							await this._nudgeService.archive(archiveState);
+							if (archiveState.chat) {
+								// Like Mark as Done on a chat, set the archived chat aside while its session and other chats stay open.
+								await this._sessionsService.closeChat(archiveState.session, archiveState.chat);
+							}
+						}
+					}
+				: undefined
+		);
 	}
 
 	private _getArchiveState(expected: ISessionArchiveNudgeState): ISessionArchiveNudgeState {
 		const state = this._state.get();
 		if (!state || state.session !== expected.session || state.chat !== expected.chat || this._store.isDisposed) {
-			throw new Error(localize('sessionArchiveNudge.noLongerAvailable', "This suggestion is no longer available. Review the session before trying again."));
+			throw new Error(
+				localize('sessionArchiveNudge.noLongerAvailable', 'This suggestion is no longer available. Review the session before trying again.')
+			);
 		}
 		return state;
 	}

@@ -28,7 +28,7 @@ suite('iterateObservableChanges', () => {
 		}
 		assert.deepStrictEqual(actual, [
 			{ value: 1, prevValue: 0, change: ['first'] },
-			{ value: 2, prevValue: 1, change: ['second'] },
+			{ value: 2, prevValue: 1, change: ['second'] }
 		]);
 	});
 
@@ -51,7 +51,7 @@ suite('iterateObservableChanges', () => {
 			{ done: false, value: { value: 2, prevValue: 1, change: ['second'] } },
 			{ done: false, value: { value: 3, prevValue: 2, change: ['third'] } },
 			{ done: true, value: undefined },
-			{ done: true, value: undefined },
+			{ done: true, value: undefined }
 		]);
 	});
 
@@ -67,7 +67,7 @@ suite('iterateObservableChanges', () => {
 
 		assert.deepStrictEqual(await iterator.next(), {
 			done: false,
-			value: { value: 2, prevValue: 0, change: ['first', 'second'] },
+			value: { value: 2, prevValue: 0, change: ['first', 'second'] }
 		});
 	});
 

@@ -24,7 +24,11 @@ import { IContextKeyService } from '../../../../platform/contextkey/common/conte
 import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
 import { IMarkerService } from '../../../../platform/markers/common/markers.js';
 import { IEditorProgressService } from '../../../../platform/progress/common/progress.js';
-import { editorFindMatchHighlight, editorFindMatchHighlightBorder, editorFindMatchHighlightForeground } from '../../../../platform/theme/common/colorRegistry.js';
+import {
+	editorFindMatchHighlight,
+	editorFindMatchHighlightBorder,
+	editorFindMatchHighlightForeground
+} from '../../../../platform/theme/common/colorRegistry.js';
 import { isHighContrast } from '../../../../platform/theme/common/theme.js';
 import { registerThemingParticipant } from '../../../../platform/theme/common/themeService.js';
 import { ICodeEditor } from '../../../browser/editorBrowser.js';
@@ -35,7 +39,15 @@ import { IModelDeltaDecoration } from '../../../common/model.js';
 import { ModelDecorationOptions } from '../../../common/model/textModel.js';
 import { ILanguageFeaturesService } from '../../../common/services/languageFeatures.js';
 import { MessageController } from '../../message/browser/messageController.js';
-import { CodeActionAutoApply, CodeActionFilter, CodeActionItem, CodeActionKind, CodeActionSet, CodeActionTrigger, CodeActionTriggerSource } from '../common/types.js';
+import {
+	CodeActionAutoApply,
+	CodeActionFilter,
+	CodeActionItem,
+	CodeActionKind,
+	CodeActionSet,
+	CodeActionTrigger,
+	CodeActionTriggerSource
+} from '../common/types.js';
 import { ApplyCodeActionReason, applyCodeAction, autoFixCommandId, quickFixCommandId } from './codeAction.js';
 import { CodeActionKeybindingResolver } from './codeActionKeybindingResolver.js';
 import { toMenuItems } from './codeActionMenu.js';
@@ -48,11 +60,9 @@ interface IActionShowOptions {
 	readonly fromLightbulb?: boolean;
 }
 
-
 const DECORATION_CLASS_NAME = 'quickfix-edit-highlight';
 
 export class CodeActionController extends Disposable implements IEditorContribution {
-
 	public static readonly ID = 'editor.contrib.codeActionController';
 
 	public static get(editor: ICodeEditor): CodeActionController | null {
@@ -86,19 +96,22 @@ export class CodeActionController extends Disposable implements IEditorContribut
 
 	private _hasLightBulbStateObservers = false;
 
-	public readonly lightBulbState: IObservable<LightBulbInfo | undefined> = derivedOpts<LightBulbInfo | undefined>({
-		owner: this,
-		onLastObserverRemoved: () => {
-			this._hasLightBulbStateObservers = false;
-			this._model.ignoreLightbulbOff = false;
+	public readonly lightBulbState: IObservable<LightBulbInfo | undefined> = derivedOpts<LightBulbInfo | undefined>(
+		{
+			owner: this,
+			onLastObserverRemoved: () => {
+				this._hasLightBulbStateObservers = false;
+				this._model.ignoreLightbulbOff = false;
+			}
 		},
-	}, reader => {
-		if (!this._hasLightBulbStateObservers) {
-			this._hasLightBulbStateObservers = true;
-			this._model.ignoreLightbulbOff = true;
+		reader => {
+			if (!this._hasLightBulbStateObservers) {
+				this._hasLightBulbStateObservers = true;
+				this._model.ignoreLightbulbOff = true;
+			}
+			return this._lightBulbInfoObs.read(reader);
 		}
-		return this._lightBulbInfoObs.read(reader);
-	});
+	);
 
 	constructor(
 		editor: ICodeEditor,
@@ -112,18 +125,29 @@ export class CodeActionController extends Disposable implements IEditorContribut
 		@IActionWidgetService private readonly _actionWidgetService: IActionWidgetService,
 		@IInstantiationService private readonly _instantiationService: IInstantiationService,
 		@IEditorProgressService private readonly _progressService: IEditorProgressService,
-		@IKeybindingService private readonly _keybindingService: IKeybindingService,
+		@IKeybindingService private readonly _keybindingService: IKeybindingService
 	) {
 		super();
 
 		this._editor = editor;
-		this._model = this._register(new CodeActionModel(this._editor, languageFeaturesService.codeActionProvider, markerService, contextKeyService, progressService, _configurationService));
+		this._model = this._register(
+			new CodeActionModel(
+				this._editor,
+				languageFeaturesService.codeActionProvider,
+				markerService,
+				contextKeyService,
+				progressService,
+				_configurationService
+			)
+		);
 		this._register(this._model.onDidChangeState(newState => this.update(newState)));
 
-		this._register(Event.runAndSubscribe(this._keybindingService.onDidUpdateKeybindings, () => {
-			this._preferredKbLabel.set(this._keybindingService.lookupKeybinding(autoFixCommandId)?.getLabel() ?? undefined, undefined);
-			this._quickFixKbLabel.set(this._keybindingService.lookupKeybinding(quickFixCommandId)?.getLabel() ?? undefined, undefined);
-		}));
+		this._register(
+			Event.runAndSubscribe(this._keybindingService.onDidUpdateKeybindings, () => {
+				this._preferredKbLabel.set(this._keybindingService.lookupKeybinding(autoFixCommandId)?.getLabel() ?? undefined, undefined);
+				this._quickFixKbLabel.set(this._keybindingService.lookupKeybinding(quickFixCommandId)?.getLabel() ?? undefined, undefined);
+			})
+		);
 
 		this._lightBulbWidget = new Lazy(() => {
 			const widget = this._editor.getContribution<LightBulbWidget>(LightBulbWidget.ID);
@@ -171,7 +195,7 @@ export class CodeActionController extends Disposable implements IEditorContribut
 		notAvailableMessage: string,
 		triggerAction: CodeActionTriggerSource,
 		filter?: CodeActionFilter,
-		autoApply?: CodeActionAutoApply,
+		autoApply?: CodeActionAutoApply
 	): void {
 		if (!this._editor.hasModel()) {
 			return;
@@ -227,7 +251,6 @@ export class CodeActionController extends Disposable implements IEditorContribut
 			return;
 		}
 
-
 		const selection = this._editor.getSelection();
 		if (selection?.startLineNumber !== newState.position.lineNumber) {
 			actions.dispose();
@@ -238,7 +261,8 @@ export class CodeActionController extends Disposable implements IEditorContribut
 		this._lightBulbInfoObs.set(computeLightBulbInfo(actions, newState.trigger, this._preferredKbLabel.get(), this._quickFixKbLabel.get()), undefined);
 
 		if (newState.trigger.type === CodeActionTriggerType.Invoke) {
-			if (newState.trigger.filter?.include) { // Triggered for specific scope
+			if (newState.trigger.filter?.include) {
+				// Triggered for specific scope
 				// Check to see if we want to auto apply.
 
 				const validActionToApply = this.tryGetValidActionToApply(newState.trigger, actions);
@@ -265,7 +289,7 @@ export class CodeActionController extends Disposable implements IEditorContribut
 
 			const includeDisabledActions = !!newState.trigger.filter?.include;
 			if (newState.trigger.context) {
-				if (!actions.allActions.length || !includeDisabledActions && !actions.validActions.length) {
+				if (!actions.allActions.length || (!includeDisabledActions && !actions.validActions.length)) {
 					MessageController.get(this._editor)?.showMessage(newState.trigger.context.notAvailableMessage, newState.trigger.context.position);
 					this._activeCodeActions.value = actions;
 					actions.dispose();
@@ -291,8 +315,9 @@ export class CodeActionController extends Disposable implements IEditorContribut
 			return undefined;
 		}
 
-		if ((trigger.autoApply === CodeActionAutoApply.First && actions.validActions.length === 0)
-			|| (trigger.autoApply === CodeActionAutoApply.IfSingle && actions.allActions.length === 1)
+		if (
+			(trigger.autoApply === CodeActionAutoApply.First && actions.validActions.length === 0) ||
+			(trigger.autoApply === CodeActionAutoApply.IfSingle && actions.allActions.length === 1)
 		) {
 			return actions.allActions.find(({ action }) => action.disabled);
 		}
@@ -305,8 +330,9 @@ export class CodeActionController extends Disposable implements IEditorContribut
 			return undefined;
 		}
 
-		if ((trigger.autoApply === CodeActionAutoApply.First && actions.validActions.length > 0)
-			|| (trigger.autoApply === CodeActionAutoApply.IfSingle && actions.validActions.length === 1)
+		if (
+			(trigger.autoApply === CodeActionAutoApply.First && actions.validActions.length > 0) ||
+			(trigger.autoApply === CodeActionAutoApply.IfSingle && actions.validActions.length === 1)
 		) {
 			return actions.validActions[0];
 		}
@@ -321,7 +347,6 @@ export class CodeActionController extends Disposable implements IEditorContribut
 	});
 
 	public async showCodeActionList(actions: CodeActionSet, at: IAnchor | IPosition, options: IActionShowOptions): Promise<void> {
-
 		const currentDecorations = this._editor.createDecorationsCollection();
 
 		const editorDom = this._editor.getDomNode();
@@ -329,7 +354,8 @@ export class CodeActionController extends Disposable implements IEditorContribut
 			return;
 		}
 
-		const actionsToShow = options.includeDisabledActions && (this._showDisabled || actions.validActions.length === 0) ? actions.allActions : actions.validActions;
+		const actionsToShow =
+			options.includeDisabledActions && (this._showDisabled || actions.validActions.length === 0) ? actions.allActions : actions.validActions;
 		if (!actionsToShow.length) {
 			return;
 		}
@@ -338,7 +364,12 @@ export class CodeActionController extends Disposable implements IEditorContribut
 
 		const delegate: IActionListDelegate<CodeActionItem> = {
 			onSelect: async (action: CodeActionItem, preview?: boolean) => {
-				this.applyCodeAction(action, /* retrigger */ true, !!preview, options.fromLightbulb ? ApplyCodeActionReason.FromAILightbulb : ApplyCodeActionReason.FromCodeActions);
+				this.applyCodeAction(
+					action,
+					/* retrigger */ true,
+					!!preview,
+					options.fromLightbulb ? ApplyCodeActionReason.FromAILightbulb : ApplyCodeActionReason.FromCodeActions
+				);
 				this._actionWidgetService.hide(false);
 				currentDecorations.clear();
 			},
@@ -376,17 +407,31 @@ export class CodeActionController extends Disposable implements IEditorContribut
 					currentDecorations.clear();
 					if (ranges && ranges.length > 0) {
 						// Handles case for `fix all` where there are multiple diagnostics.
-						const decorations: IModelDeltaDecoration[] = (diagnostics && diagnostics?.length > 1)
-							? diagnostics.map(diagnostic => ({ range: diagnostic, options: CodeActionController.DECORATION }))
-							: ranges.map(range => ({ range, options: CodeActionController.DECORATION }));
+						const decorations: IModelDeltaDecoration[] =
+							diagnostics && diagnostics?.length > 1
+								? diagnostics.map(diagnostic => ({ range: diagnostic, options: CodeActionController.DECORATION }))
+								: ranges.map(range => ({ range, options: CodeActionController.DECORATION }));
 						currentDecorations.set(decorations);
 					} else if (diagnostics && diagnostics.length > 0) {
-						const decorations: IModelDeltaDecoration[] = diagnostics.map(diagnostic => ({ range: diagnostic, options: CodeActionController.DECORATION }));
+						const decorations: IModelDeltaDecoration[] = diagnostics.map(diagnostic => ({
+							range: diagnostic,
+							options: CodeActionController.DECORATION
+						}));
 						currentDecorations.set(decorations);
 						const diagnostic = diagnostics[0];
 						if (diagnostic.startLineNumber && diagnostic.startColumn) {
-							const selectionText = this._editor.getModel()?.getWordAtPosition({ lineNumber: diagnostic.startLineNumber, column: diagnostic.startColumn })?.word;
-							aria.status(localize('editingNewSelection', "Context: {0} at line {1} and column {2}.", selectionText, diagnostic.startLineNumber, diagnostic.startColumn));
+							const selectionText = this._editor
+								.getModel()
+								?.getWordAtPosition({ lineNumber: diagnostic.startLineNumber, column: diagnostic.startColumn })?.word;
+							aria.status(
+								localize(
+									'editingNewSelection',
+									'Context: {0} at line {1} and column {2}.',
+									selectionText,
+									diagnostic.startLineNumber,
+									diagnostic.startColumn
+								)
+							);
 						}
 					}
 				} else {
@@ -402,7 +447,8 @@ export class CodeActionController extends Disposable implements IEditorContribut
 			delegate,
 			anchor,
 			editorDom,
-			this._getActionBarActions(actions, at, options));
+			this._getActionBarActions(actions, at, options)
+		);
 	}
 
 	private toCoords(position: IPosition): IAnchor {
@@ -438,31 +484,35 @@ export class CodeActionController extends Disposable implements IEditorContribut
 			tooltip: command.tooltip ?? '',
 			class: undefined,
 			enabled: true,
-			run: () => this._commandService.executeCommand(command.id, ...(command.arguments ?? [])),
+			run: () => this._commandService.executeCommand(command.id, ...(command.arguments ?? []))
 		}));
 
 		if (options.includeDisabledActions && actions.validActions.length > 0 && actions.allActions.length !== actions.validActions.length) {
-			resultActions.push(this._showDisabled ? {
-				id: 'hideMoreActions',
-				label: localize('hideMoreActions', 'Hide Disabled'),
-				enabled: true,
-				tooltip: '',
-				class: undefined,
-				run: () => {
-					this._showDisabled = false;
-					return this.showCodeActionList(actions, at, options);
-				}
-			} : {
-				id: 'showMoreActions',
-				label: localize('showMoreActions', 'Show Disabled'),
-				enabled: true,
-				tooltip: '',
-				class: undefined,
-				run: () => {
-					this._showDisabled = true;
-					return this.showCodeActionList(actions, at, options);
-				}
-			});
+			resultActions.push(
+				this._showDisabled
+					? {
+							id: 'hideMoreActions',
+							label: localize('hideMoreActions', 'Hide Disabled'),
+							enabled: true,
+							tooltip: '',
+							class: undefined,
+							run: () => {
+								this._showDisabled = false;
+								return this.showCodeActionList(actions, at, options);
+							}
+						}
+					: {
+							id: 'showMoreActions',
+							label: localize('showMoreActions', 'Show Disabled'),
+							enabled: true,
+							tooltip: '',
+							class: undefined,
+							run: () => {
+								this._showDisabled = true;
+								return this.showCodeActionList(actions, at, options);
+							}
+						}
+			);
 		}
 
 		return resultActions;
@@ -484,6 +534,8 @@ registerThemingParticipant((theme, collector) => {
 	const findMatchHighlightBorder = theme.getColor(editorFindMatchHighlightBorder);
 
 	if (findMatchHighlightBorder) {
-		collector.addRule(`.monaco-editor .quickfix-edit-highlight { border: 1px ${isHighContrast(theme.type) ? 'dotted' : 'solid'} ${findMatchHighlightBorder}; box-sizing: border-box; }`);
+		collector.addRule(
+			`.monaco-editor .quickfix-edit-highlight { border: 1px ${isHighContrast(theme.type) ? 'dotted' : 'solid'} ${findMatchHighlightBorder}; box-sizing: border-box; }`
+		);
 	}
 });

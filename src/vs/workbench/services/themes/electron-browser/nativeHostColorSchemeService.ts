@@ -15,7 +15,6 @@ import { IColorScheme } from '../../../../platform/window/common/window.js';
 import { ILifecycleService, StartupKind } from '../../lifecycle/common/lifecycle.js';
 
 export class NativeHostColorSchemeService extends Disposable implements IHostColorSchemeService {
-
 	// we remember the last color scheme value to restore for reloaded window
 	static readonly STORAGE_KEY = 'HostColorSchemeData';
 
@@ -66,14 +65,17 @@ export class NativeHostColorSchemeService extends Disposable implements IHostCol
 
 	private update({ highContrast, dark }: IColorScheme) {
 		if (dark !== this.dark || highContrast !== this.highContrast) {
-
 			this.dark = dark;
 			this.highContrast = highContrast;
-			this.storageService.store(NativeHostColorSchemeService.STORAGE_KEY, JSON.stringify({ highContrast, dark }), StorageScope.APPLICATION, StorageTarget.MACHINE);
+			this.storageService.store(
+				NativeHostColorSchemeService.STORAGE_KEY,
+				JSON.stringify({ highContrast, dark }),
+				StorageScope.APPLICATION,
+				StorageTarget.MACHINE
+			);
 			this._onDidChangeColorScheme.fire();
 		}
 	}
-
 }
 
 registerSingleton(IHostColorSchemeService, NativeHostColorSchemeService, InstantiationType.Delayed);

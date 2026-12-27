@@ -3,7 +3,16 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { $, addDisposableListener, append, EventType, getActiveElement, isAncestorOfActiveElement, isHTMLElement, reset } from '../../../../../base/browser/dom.js';
+import {
+	$,
+	addDisposableListener,
+	append,
+	EventType,
+	getActiveElement,
+	isAncestorOfActiveElement,
+	isHTMLElement,
+	reset
+} from '../../../../../base/browser/dom.js';
 import { IListRenderer } from '../../../../../base/browser/ui/list/list.js';
 import { HoverStyle } from '../../../../../base/browser/ui/hover/hover.js';
 import { equals } from '../../../../../base/common/arrays.js';
@@ -31,15 +40,17 @@ interface IActivityTemplate {
 
 class ActivityRenderer implements IListRenderer<IArtifactActivityViewData, IActivityTemplate> {
 	readonly templateId = 'artifactActivity';
-	constructor(private readonly hoverService: IHoverService) { }
+	constructor(private readonly hoverService: IHoverService) {}
 
 	renderTemplate(container: HTMLElement): IActivityTemplate {
 		const element = append(container, $('.artifact-activity-row'));
 		const store = new DisposableStore();
 		const template: IActivityTemplate = {
-			element, store, icon: append(element, $('span.artifact-activity-icon', { 'aria-hidden': 'true' })),
+			element,
+			store,
+			icon: append(element, $('span.artifact-activity-icon', { 'aria-hidden': 'true' })),
 			label: append(element, $('span.artifact-activity-label')),
-			actions: store.add(new ArtifactButtons(append(element, $('.artifact-controls.artifact-activity-controls')), this.hoverService, 'quiet')),
+			actions: store.add(new ArtifactButtons(append(element, $('.artifact-controls.artifact-activity-controls')), this.hoverService, 'quiet'))
 		};
 		store.add(this.hoverService.setupDelayedHoverAtMouse(template.label, () => ({ content: template.item?.description ?? '', style: HoverStyle.Mouse })));
 		store.add(addDisposableListener(template.actions.element, EventType.CLICK, event => event.stopPropagation()));
@@ -54,7 +65,9 @@ class ActivityRenderer implements IListRenderer<IArtifactActivityViewData, IActi
 		template.actions.update(item.action ? [{ ...item.action, stopPropagation: true }] : []);
 	}
 
-	disposeTemplate(template: IActivityTemplate): void { template.store.dispose(); }
+	disposeTemplate(template: IActivityTemplate): void {
+		template.store.dispose();
+	}
 }
 
 export class ArtifactActivities extends ArtifactDetailsCard {
@@ -68,22 +81,26 @@ export class ArtifactActivities extends ArtifactDetailsCard {
 	private data: IArtifactActivitiesViewData | undefined;
 	private maxHeight = 168;
 
-	constructor(
-		@IInstantiationService instantiationService: IInstantiationService,
-		@IHoverService hoverService: IHoverService,
-	) {
+	constructor(@IInstantiationService instantiationService: IInstantiationService, @IHoverService hoverService: IHoverService) {
 		super(expanded => this.data?.setExpanded(expanded));
 		this.element.classList.add('artifact-activities');
-		this.list = this._register(instantiationService.createInstance(
-			WorkbenchList<IArtifactActivityViewData>, 'ArtifactActivities', this.listContainer,
-			{ getHeight: () => 28, getTemplateId: () => 'artifactActivity' }, [new ActivityRenderer(hoverService)],
-			{
-				multipleSelectionSupport: false, openOnSingleClick: true, alwaysConsumeMouseWheel: false,
-				identityProvider: { getId: item => item.id },
-				keyboardNavigationLabelProvider: { getKeyboardNavigationLabel: item => item.label },
-				accessibilityProvider: { getWidgetAriaLabel: () => localize('artifactActivities', "Activities"), getAriaLabel: item => item.description },
-			},
-		));
+		this.list = this._register(
+			instantiationService.createInstance(
+				WorkbenchList<IArtifactActivityViewData>,
+				'ArtifactActivities',
+				this.listContainer,
+				{ getHeight: () => 28, getTemplateId: () => 'artifactActivity' },
+				[new ActivityRenderer(hoverService)],
+				{
+					multipleSelectionSupport: false,
+					openOnSingleClick: true,
+					alwaysConsumeMouseWheel: false,
+					identityProvider: { getId: item => item.id },
+					keyboardNavigationLabelProvider: { getKeyboardNavigationLabel: item => item.label },
+					accessibilityProvider: { getWidgetAriaLabel: () => localize('artifactActivities', 'Activities'), getAriaLabel: item => item.description }
+				}
+			)
+		);
 		this._register(this.list.onDidOpen(event => this.data?.items.find(item => item.id === event.element?.id)?.reveal?.()));
 		this.onDidFocusRowByKeyboard = onDidFocusListRowByKeyboard(this.list);
 		this.more = this._register(new ArtifactButtons(append(this.content, $('.artifact-controls.artifact-activities-more')), hoverService, 'quiet'));
@@ -94,13 +111,25 @@ export class ArtifactActivities extends ArtifactDetailsCard {
 		const hadFocus = isAncestorOfActiveElement(this.element);
 		const previous = this.data?.items ?? [];
 		this.data = data;
-		if (!equals(previous, data.items, (a, b) => a.id === b.id && a.label === b.label && a.description === b.description
-			&& structuralEquals(a.icon, b.icon) && a.action?.enabled === b.action?.enabled && a.action?.label === b.action?.label && !!a.reveal === !!b.reveal)) {
+		if (
+			!equals(
+				previous,
+				data.items,
+				(a, b) =>
+					a.id === b.id &&
+					a.label === b.label &&
+					a.description === b.description &&
+					structuralEquals(a.icon, b.icon) &&
+					a.action?.enabled === b.action?.enabled &&
+					a.action?.label === b.action?.label &&
+					!!a.reveal === !!b.reveal
+			)
+		) {
 			this.list.splice(0, this.list.length, data.items);
 		}
 		this.element.hidden = !data.items.length;
 		this.element.setAttribute('aria-busy', String(data.loading));
-		this.updateHeading(localize('artifactActivities', "Activities"), data.expanded);
+		this.updateHeading(localize('artifactActivities', 'Activities'), data.expanded);
 		this.summary.textContent = data.summary;
 		this.disclosure.element.setAttribute('aria-description', data.summary);
 		this.message.textContent = data.message;
@@ -121,7 +150,9 @@ export class ArtifactActivities extends ArtifactDetailsCard {
 	}
 
 	/** The rendered height of the list. */
-	get renderedListHeight(): number { return this.listContainer.offsetHeight; }
+	get renderedListHeight(): number {
+		return this.listContainer.offsetHeight;
+	}
 
 	layout(maxHeight: number): void {
 		this.maxHeight = maxHeight;
@@ -134,6 +165,8 @@ export class ArtifactActivities extends ArtifactDetailsCard {
 	}
 
 	get tabbableElements(): readonly HTMLElement[] {
-		return this.element.hidden ? [] : [this.disclosure.element, ...this.content.hidden ? [] : [this.list.getHTMLElement(), ...this.more.tabbableElements]];
+		return this.element.hidden
+			? []
+			: [this.disclosure.element, ...(this.content.hidden ? [] : [this.list.getHTMLElement(), ...this.more.tabbableElements])];
 	}
 }

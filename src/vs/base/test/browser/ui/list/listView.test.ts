@@ -23,9 +23,15 @@ suite('ListView', function () {
 				const disposables = store.add(new DisposableStore());
 				const element = document.createElement('div');
 				const delegate: IListVirtualDelegate<number> = {
-					getHeight() { return 20; },
-					getTemplateId() { return 'template'; },
-					getDynamicHeight() { return 20; }
+					getHeight() {
+						return 20;
+					},
+					getTemplateId() {
+						return 'template';
+					},
+					getDynamicHeight() {
+						return 20;
+					}
 				};
 				const rendered: number[] = [];
 				const disposed: number[] = [];
@@ -46,75 +52,94 @@ suite('ListView', function () {
 							listView.layout(0, 200);
 						}
 					},
-					disposeElement(value) { disposed.push(value); },
-					disposeTemplate() { templates--; }
-				};
-				const listView = disposables.add(new ListView<number>(element, delegate, [renderer], {
-					horizontalScrolling,
-					supportDynamicHeights,
-					dnd: {
-						getDragElements(value) { return [value]; },
-						getDragURI(value) {
-							dragURIs.push(value);
-							return value === 42 ? 'test:42' : null;
-						},
-						onDragStart() { },
-						onDragOver() { return false; },
-						drop() { },
-						dispose() { }
+					disposeElement(value) {
+						disposed.push(value);
+					},
+					disposeTemplate() {
+						templates--;
 					}
-				}));
+				};
+				const listView = disposables.add(
+					new ListView<number>(element, delegate, [renderer], {
+						horizontalScrolling,
+						supportDynamicHeights,
+						dnd: {
+							getDragElements(value) {
+								return [value];
+							},
+							getDragURI(value) {
+								dragURIs.push(value);
+								return value === 42 ? 'test:42' : null;
+							},
+							onDragStart() {},
+							onDragOver() {
+								return false;
+							},
+							drop() {},
+							dispose() {}
+						}
+					})
+				);
 				listView.layout(200, 200);
 				listView.splice(0, 0, [42]);
 
-				assert.deepStrictEqual({
-					length: listView.length,
-					row: listView.domElement(0),
-					rowsInDOM: element.querySelectorAll('.monaco-list-row').length,
-					rendered,
-					disposed,
-					dragURIs
-				}, {
-					length: 1,
-					row: null,
-					rowsInDOM: 0,
-					rendered: [42],
-					disposed: [42],
-					dragURIs: []
-				});
+				assert.deepStrictEqual(
+					{
+						length: listView.length,
+						row: listView.domElement(0),
+						rowsInDOM: element.querySelectorAll('.monaco-list-row').length,
+						rendered,
+						disposed,
+						dragURIs
+					},
+					{
+						length: 1,
+						row: null,
+						rowsInDOM: 0,
+						rendered: [42],
+						disposed: [42],
+						dragURIs: []
+					}
+				);
 
 				listView.layout(200, 200);
 				const row = listView.domElement(0)!;
-				assert.deepStrictEqual({
-					text: row.textContent,
-					draggable: row.draggable,
-					rendered,
-					dragURIs,
-					templates
-				}, {
-					text: '42',
-					draggable: true,
-					rendered: [42, 42],
-					dragURIs: [42],
-					templates: 1
-				});
+				assert.deepStrictEqual(
+					{
+						text: row.textContent,
+						draggable: row.draggable,
+						rendered,
+						dragURIs,
+						templates
+					},
+					{
+						text: '42',
+						draggable: true,
+						rendered: [42, 42],
+						dragURIs: [42],
+						templates: 1
+					}
+				);
 
 				listView.splice(0, 1, [7]);
-				assert.deepStrictEqual({
-					reused: listView.domElement(0) === row,
-					text: row.textContent,
-					draggable: row.draggable,
-					rendered,
-					disposed,
-					dragURIs
-				}, {
-					reused: true,
-					text: '7',
-					draggable: false,
-					rendered: [42, 42, 7],
-					disposed: [42, 42],
-					dragURIs: [42, 7]
-				});
+				assert.deepStrictEqual(
+					{
+						reused: listView.domElement(0) === row,
+						text: row.textContent,
+						draggable: row.draggable,
+						rendered,
+						disposed,
+						dragURIs
+					},
+					{
+						reused: true,
+						text: '7',
+						draggable: false,
+						rendered: [42, 42, 7],
+						disposed: [42, 42],
+						dragURIs: [42, 7]
+					}
+				);
 
 				disposables.dispose();
 				assert.deepStrictEqual({ templates, disposed }, { templates: 0, disposed: [42, 42, 7] });
@@ -127,7 +152,9 @@ suite('ListView', function () {
 		let collapseOnRender = false;
 		const renderer: IListRenderer<number, HTMLElement> = {
 			templateId: 'template',
-			renderTemplate(container) { return container; },
+			renderTemplate(container) {
+				return container;
+			},
 			renderElement(value, _index, container) {
 				container.textContent = String(value);
 				if (collapseOnRender) {
@@ -135,12 +162,22 @@ suite('ListView', function () {
 					listView.layout(0, 200);
 				}
 			},
-			disposeTemplate() { }
+			disposeTemplate() {}
 		};
-		const listView = store.add(new ListView<number>(element, {
-			getHeight() { return 20; },
-			getTemplateId() { return 'template'; }
-		}, [renderer]));
+		const listView = store.add(
+			new ListView<number>(
+				element,
+				{
+					getHeight() {
+						return 20;
+					},
+					getTemplateId() {
+						return 'template';
+					}
+				},
+				[renderer]
+			)
+		);
 		listView.layout(200, 200);
 		listView.splice(0, 0, [1, 2, 3]);
 		collapseOnRender = true;
@@ -150,15 +187,18 @@ suite('ListView', function () {
 		listView.splice(0, 3, [7]);
 		listView.layout(200, 200);
 
-		assert.deepStrictEqual({
-			collapsedRows,
-			length: listView.length,
-			renderedRows: Array.from(element.querySelectorAll('.monaco-list-row'), row => row.textContent)
-		}, {
-			collapsedRows: 0,
-			length: 1,
-			renderedRows: ['7']
-		});
+		assert.deepStrictEqual(
+			{
+				collapsedRows,
+				length: listView.length,
+				renderedRows: Array.from(element.querySelectorAll('.monaco-list-row'), row => row.textContent)
+			},
+			{
+				collapsedRows: 0,
+				length: 1,
+				renderedRows: ['7']
+			}
+		);
 	});
 
 	test('all rows get disposed', function () {
@@ -167,17 +207,25 @@ suite('ListView', function () {
 		element.style.width = '200px';
 
 		const delegate: IListVirtualDelegate<number> = {
-			getHeight() { return 20; },
-			getTemplateId() { return 'template'; }
+			getHeight() {
+				return 20;
+			},
+			getTemplateId() {
+				return 'template';
+			}
 		};
 
 		let templatesCount = 0;
 
 		const renderer: IListRenderer<number, void> = {
 			templateId: 'template',
-			renderTemplate() { templatesCount++; },
-			renderElement() { },
-			disposeTemplate() { templatesCount--; }
+			renderTemplate() {
+				templatesCount++;
+			},
+			renderElement() {},
+			disposeTemplate() {
+				templatesCount--;
+			}
 		};
 
 		const listView = new ListView<number>(element, delegate, [renderer]);
@@ -197,8 +245,12 @@ suite('ListView', function () {
 		document.body.appendChild(element);
 
 		const delegate: IListVirtualDelegate<number> = {
-			getHeight() { return 20; },
-			getTemplateId() { return 'template'; }
+			getHeight() {
+				return 20;
+			},
+			getTemplateId() {
+				return 'template';
+			}
 		};
 
 		const rows: HTMLElement[] = [];
@@ -225,8 +277,8 @@ suite('ListView', function () {
 					}
 				});
 			},
-			renderElement() { },
-			disposeTemplate() { }
+			renderElement() {},
+			disposeTemplate() {}
 		};
 
 		const listView = store.add(new ListView<number>(element, delegate, [renderer], { horizontalScrolling: true }));
@@ -277,10 +329,18 @@ suite('ListView', function () {
 		type TestElement = { height: number };
 		const publishedHeights = new Map<TestElement, number>();
 		const delegate: IListVirtualDelegate<TestElement> = {
-			getHeight() { return 25; },
-			getTemplateId() { return 'template'; },
-			hasDynamicHeight() { return true; },
-			setDynamicHeight(element, height) { publishedHeights.set(element, height); }
+			getHeight() {
+				return 25;
+			},
+			getTemplateId() {
+				return 'template';
+			},
+			hasDynamicHeight() {
+				return true;
+			},
+			setDynamicHeight(element, height) {
+				publishedHeights.set(element, height);
+			}
 		};
 
 		const rows: HTMLElement[] = [];
@@ -311,7 +371,7 @@ suite('ListView', function () {
 			disposeElement() {
 				disposedElements++;
 			},
-			disposeTemplate() { }
+			disposeTemplate() {}
 		};
 
 		const elements: TestElement[] = range(10).map(() => ({ height: 5 }));
@@ -320,60 +380,78 @@ suite('ListView', function () {
 		listView.layout(100, 200);
 		listView.splice(0, 0, elements);
 
-		assert.deepStrictEqual({
-			heightReads,
-			publishedHeights: elements.map(element => publishedHeights.get(element)),
-			renderCounts: elements.map(element => renderCounts.get(element)),
-			renderedRows: elements.map((_element, index) => listView.domElement(index) !== null),
-			disposedElements
-		}, {
-			heightReads: [
-				{ renderedRows: 4, unconstrainedRows: 4 },
-				{ renderedRows: 4, unconstrainedRows: 4 },
-				{ renderedRows: 4, unconstrainedRows: 4 },
-				{ renderedRows: 4, unconstrainedRows: 4 },
-				{ renderedRows: 8, unconstrainedRows: 8 },
-				{ renderedRows: 8, unconstrainedRows: 8 },
-				{ renderedRows: 8, unconstrainedRows: 8 },
-				{ renderedRows: 8, unconstrainedRows: 8 },
-				{ renderedRows: 10, unconstrainedRows: 10 },
-				{ renderedRows: 10, unconstrainedRows: 10 },
-			],
-			publishedHeights: [5, 5, 5, 5, 5, 5, 5, 5, 5, 5],
-			renderCounts: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
-			renderedRows: [true, true, true, true, true, true, true, true, true, true],
-			disposedElements: 0
-		});
+		assert.deepStrictEqual(
+			{
+				heightReads,
+				publishedHeights: elements.map(element => publishedHeights.get(element)),
+				renderCounts: elements.map(element => renderCounts.get(element)),
+				renderedRows: elements.map((_element, index) => listView.domElement(index) !== null),
+				disposedElements
+			},
+			{
+				heightReads: [
+					{ renderedRows: 4, unconstrainedRows: 4 },
+					{ renderedRows: 4, unconstrainedRows: 4 },
+					{ renderedRows: 4, unconstrainedRows: 4 },
+					{ renderedRows: 4, unconstrainedRows: 4 },
+					{ renderedRows: 8, unconstrainedRows: 8 },
+					{ renderedRows: 8, unconstrainedRows: 8 },
+					{ renderedRows: 8, unconstrainedRows: 8 },
+					{ renderedRows: 8, unconstrainedRows: 8 },
+					{ renderedRows: 10, unconstrainedRows: 10 },
+					{ renderedRows: 10, unconstrainedRows: 10 }
+				],
+				publishedHeights: [5, 5, 5, 5, 5, 5, 5, 5, 5, 5],
+				renderCounts: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+				renderedRows: [true, true, true, true, true, true, true, true, true, true],
+				disposedElements: 0
+			}
+		);
 	});
 
 	test('does not render an existing row again when the estimated render range changes', () => {
 		const rendered: number[] = [];
 		const renderer: IListRenderer<number, HTMLElement> = {
 			templateId: 'template',
-			renderTemplate(container) { return container; },
+			renderTemplate(container) {
+				return container;
+			},
 			renderElement(value, _index, container) {
 				rendered.push(value);
 				container.textContent = String(value);
 			},
-			disposeTemplate() { }
+			disposeTemplate() {}
 		};
-		const list = store.add(new class extends ListView<number> {
-			renderWithEstimatedRange(): void {
-				this.render({ start: 0, end: 1 }, 0, 100, undefined, undefined);
-			}
-		}(document.createElement('div'), {
-			getHeight() { return 20; },
-			getTemplateId() { return 'template'; },
-		}, [renderer]));
+		const list = store.add(
+			new (class extends ListView<number> {
+				renderWithEstimatedRange(): void {
+					this.render({ start: 0, end: 1 }, 0, 100, undefined, undefined);
+				}
+			})(
+				document.createElement('div'),
+				{
+					getHeight() {
+						return 20;
+					},
+					getTemplateId() {
+						return 'template';
+					}
+				},
+				[renderer]
+			)
+		);
 		list.layout(100, 200);
 		list.splice(0, 0, [1, 2]);
 		const row = list.domElement(1);
 		list.renderWithEstimatedRange();
 
-		assert.deepStrictEqual({ rendered: rendered.sort(), sameRow: list.domElement(1) === row }, {
-			rendered: [1, 2],
-			sameRow: true,
-		});
+		assert.deepStrictEqual(
+			{ rendered: rendered.sort(), sameRow: list.domElement(1) === row },
+			{
+				rendered: [1, 2],
+				sameRow: true
+			}
+		);
 	});
 
 	test('preserves existing rows while measuring overestimated appended rows', function () {
@@ -384,14 +462,22 @@ suite('ListView', function () {
 
 		type TestElement = { height: number };
 		type Template = { container: HTMLElement; element?: TestElement };
-		const delegate = new class extends CachedListVirtualDelegate<TestElement> {
-			protected estimateHeight() { return 200; }
-			getTemplateId() { return 'template'; }
-			hasDynamicHeight() { return true; }
-		};
+		const delegate = new (class extends CachedListVirtualDelegate<TestElement> {
+			protected estimateHeight() {
+				return 200;
+			}
+			getTemplateId() {
+				return 'template';
+			}
+			hasDynamicHeight() {
+				return true;
+			}
+		})();
 		const renderer: IListRenderer<TestElement, Template> = {
 			templateId: 'template',
-			renderTemplate(container) { return { container }; },
+			renderTemplate(container) {
+				return { container };
+			},
 			renderElement(element, _index, template) {
 				if (template.element !== element) {
 					template.element = element;
@@ -400,7 +486,7 @@ suite('ListView', function () {
 					template.container.replaceChildren(content);
 				}
 			},
-			disposeTemplate() { }
+			disposeTemplate() {}
 		};
 		const listView = store.add(new ListView<TestElement>(container, delegate, [renderer], { supportDynamicHeights: true }));
 		store.add(toDisposable(() => container.remove()));
@@ -413,17 +499,20 @@ suite('ListView', function () {
 		listView.splice(1, 0, [{ height: 30 }, { height: 20 }]);
 		listView.scrollTop = listView.scrollHeight;
 
-		assert.deepStrictEqual({
-			sameContent: listView.domElement(0)?.firstElementChild === originalContent,
-			connected: originalContent.isConnected,
-			contentHeight: listView.contentHeight,
-			scrollTop: listView.scrollTop,
-		}, {
-			sameContent: true,
-			connected: true,
-			contentHeight: 450,
-			scrollTop: 150,
-		});
+		assert.deepStrictEqual(
+			{
+				sameContent: listView.domElement(0)?.firstElementChild === originalContent,
+				connected: originalContent.isConnected,
+				contentHeight: listView.contentHeight,
+				scrollTop: listView.scrollTop
+			},
+			{
+				sameContent: true,
+				connected: true,
+				contentHeight: 450,
+				scrollTop: 150
+			}
+		);
 	});
 
 	for (const precedingHeight of [1500, 2999, 3000, 3001]) {
@@ -437,7 +526,7 @@ suite('ListView', function () {
 				getHeight: () => 20,
 				getTemplateId: () => 'template',
 				hasDynamicHeight: () => true,
-				getDynamicHeight: element => element.height,
+				getDynamicHeight: element => element.height
 			};
 			const renderer: IListRenderer<Element, HTMLElement> = {
 				templateId: 'template',
@@ -449,16 +538,25 @@ suite('ListView', function () {
 				disposeElement(element) {
 					disposed.push(element.id);
 				},
-				disposeTemplate() { },
+				disposeTemplate() {}
 			};
 			const list = store.add(new ListView(container, delegate, [renderer], { supportDynamicHeights: true }));
 			store.add(toDisposable(() => container.remove()));
-			const elements = [{ id: 1, height: 1000 }, { id: 2, height: 2000 }];
+			const elements = [
+				{ id: 1, height: 1000 },
+				{ id: 2, height: 2000 }
+			];
 			list.layout(100, 200);
 			list.withScrollAnchorAtBottom(() => list.splice(0, 0, elements));
-			assert.deepStrictEqual({ rendered: rendered.sort(), scrollTop: list.scrollTop, contentHeight: list.contentHeight, last: list.domElement(1)?.textContent }, {
-				rendered: [1, 2], scrollTop: 2900, contentHeight: 3000, last: '2',
-			});
+			assert.deepStrictEqual(
+				{ rendered: rendered.sort(), scrollTop: list.scrollTop, contentHeight: list.contentHeight, last: list.domElement(1)?.textContent },
+				{
+					rendered: [1, 2],
+					scrollTop: 2900,
+					contentHeight: 3000,
+					last: '2'
+				}
+			);
 			const lastRow = list.domElement(1);
 			assert.ok(lastRow);
 			lastRow.tabIndex = -1;
@@ -466,11 +564,30 @@ suite('ListView', function () {
 			const disposedBefore = disposed.length;
 			elements[0].height = precedingHeight;
 			list.withScrollAnchorAtBottom(() => list.updateElementHeight(0, precedingHeight, null));
-			assert.deepStrictEqual({ sameRow: list.domElement(1) === lastRow, focused: document.activeElement === lastRow, scrollTop: list.scrollTop, rendered, disposed: disposed.slice(disposedBefore) }, {
-				sameRow: true, focused: true, scrollTop: precedingHeight + 1900, rendered: [1, 2], disposed: [],
-			});
+			assert.deepStrictEqual(
+				{
+					sameRow: list.domElement(1) === lastRow,
+					focused: document.activeElement === lastRow,
+					scrollTop: list.scrollTop,
+					rendered,
+					disposed: disposed.slice(disposedBefore)
+				},
+				{
+					sameRow: true,
+					focused: true,
+					scrollTop: precedingHeight + 1900,
+					rendered: [1, 2],
+					disposed: []
+				}
+			);
 			list.scrollTop = 0;
-			assert.throws(() => list.withScrollAnchorAtBottom(() => { throw new Error('test'); }), /test/);
+			assert.throws(
+				() =>
+					list.withScrollAnchorAtBottom(() => {
+						throw new Error('test');
+					}),
+				/test/
+			);
 			elements[0].height = 2000;
 			list.updateElementHeight(0, 2000, null);
 			assert.strictEqual(list.scrollTop, 0, 'The bottom anchor must not outlive the operation');
@@ -486,7 +603,7 @@ suite('ListView', function () {
 			getHeight: () => 20,
 			getTemplateId: () => 'template',
 			hasDynamicHeight: () => true,
-			getDynamicHeight: () => 20,
+			getDynamicHeight: () => 20
 		};
 		const renderer: IListRenderer<number, HTMLElement> = {
 			templateId: 'template',
@@ -498,14 +615,16 @@ suite('ListView', function () {
 			disposeElement(element) {
 				disposed.push(element);
 			},
-			disposeTemplate() { },
+			disposeTemplate() {}
 		};
 		const list = store.add(new ListView(container, delegate, [renderer], { supportDynamicHeights: true }));
 		const takeSnapshot = () => ({
 			rendered: rendered.splice(0).sort((a, b) => a - b),
 			disposed: disposed.splice(0).sort((a, b) => a - b),
-			rows: range(list.length).filter(index => list.domElement(index)).map(index => list.element(index)),
-			scrollTop: list.scrollTop,
+			rows: range(list.length)
+				.filter(index => list.domElement(index))
+				.map(index => list.element(index)),
+			scrollTop: list.scrollTop
 		});
 		store.add(toDisposable(() => container.remove()));
 		list.layout(100, 200);
@@ -515,12 +634,15 @@ suite('ListView', function () {
 		const appended = takeSnapshot();
 		list.withScrollAnchorAtBottom(() => list.splice(0, 52, range(100, 160)));
 		const replaced = takeSnapshot();
-		assert.deepStrictEqual({ opened, appended, replaced }, {
-			opened: { rendered: [45, 46, 47, 48, 49], disposed: [], rows: [45, 46, 47, 48, 49], scrollTop: 900 },
-			// Rows that stay in view keep their rendering.
-			appended: { rendered: [50, 51], disposed: [45, 46], rows: [47, 48, 49, 50, 51], scrollTop: 940 },
-			replaced: { rendered: [155, 156, 157, 158, 159], disposed: [47, 48, 49, 50, 51], rows: [155, 156, 157, 158, 159], scrollTop: 1100 },
-		});
+		assert.deepStrictEqual(
+			{ opened, appended, replaced },
+			{
+				opened: { rendered: [45, 46, 47, 48, 49], disposed: [], rows: [45, 46, 47, 48, 49], scrollTop: 900 },
+				// Rows that stay in view keep their rendering.
+				appended: { rendered: [50, 51], disposed: [45, 46], rows: [47, 48, 49, 50, 51], scrollTop: 940 },
+				replaced: { rendered: [155, 156, 157, 158, 159], disposed: [47, 48, 49, 50, 51], rows: [155, 156, 157, 158, 159], scrollTop: 1100 }
+			}
+		);
 	});
 
 	test('keeps a list without dynamic heights rendered at its scroll position while anchored', () => {
@@ -529,8 +651,10 @@ suite('ListView', function () {
 		const renderer: IListRenderer<number, HTMLElement> = {
 			templateId: 'template',
 			renderTemplate: container => container,
-			renderElement(element, _index, container) { container.textContent = String(element); },
-			disposeTemplate() { },
+			renderElement(element, _index, container) {
+				container.textContent = String(element);
+			},
+			disposeTemplate() {}
 		};
 		const list = store.add(new ListView<number>(container, { getHeight: () => 20, getTemplateId: () => 'template' }, [renderer]));
 		store.add(toDisposable(() => container.remove()));
@@ -539,11 +663,14 @@ suite('ListView', function () {
 		list.scrollTop = list.scrollHeight;
 		// Growing the padding emits a synchronous scroll event; only lists with dynamic heights re-anchor afterwards.
 		list.withScrollAnchorAtBottom(() => list.updateOptions({ paddingBottom: 20 }));
-		assert.deepStrictEqual({
-			scrollTop: list.scrollTop,
-			rowsTop: container.querySelector<HTMLElement>('.monaco-list-rows')?.style.top,
-			firstVisibleIndex: list.firstVisibleIndex,
-		}, { scrollTop: 900, rowsTop: '-900px', firstVisibleIndex: 45 });
+		assert.deepStrictEqual(
+			{
+				scrollTop: list.scrollTop,
+				rowsTop: container.querySelector<HTMLElement>('.monaco-list-rows')?.style.top,
+				firstVisibleIndex: list.firstVisibleIndex
+			},
+			{ scrollTop: 900, rowsTop: '-900px', firstVisibleIndex: 45 }
+		);
 	});
 
 	test('renders the bottom when an anchored replacement ends at the previous scroll position', () => {
@@ -553,26 +680,38 @@ suite('ListView', function () {
 		const renderer: IListRenderer<Element, HTMLElement> = {
 			templateId: 'template',
 			renderTemplate: container => container,
-			renderElement(element, _index, container) { container.textContent = element.id; },
-			disposeTemplate() { },
+			renderElement(element, _index, container) {
+				container.textContent = element.id;
+			},
+			disposeTemplate() {}
 		};
 		// Rows are estimated at half their measured height, so a replacement is first rendered at an estimated bottom.
-		const list = store.add(new ListView<Element>(container, {
-			getHeight: () => 200,
-			getTemplateId: () => 'template',
-			hasDynamicHeight: () => true,
-			getDynamicHeight: element => element.height,
-		}, [renderer], { supportDynamicHeights: true }));
+		const list = store.add(
+			new ListView<Element>(
+				container,
+				{
+					getHeight: () => 200,
+					getTemplateId: () => 'template',
+					hasDynamicHeight: () => true,
+					getDynamicHeight: element => element.height
+				},
+				[renderer],
+				{ supportDynamicHeights: true }
+			)
+		);
 		store.add(toDisposable(() => container.remove()));
 		list.layout(100, 200);
 		list.withScrollAnchorAtBottom(() => list.splice(0, 0, [{ id: 'a', height: 400 }]));
 		// The replacement measures to the previous content height, so its final scroll position emits no scroll event.
 		list.withScrollAnchorAtBottom(() => list.splice(0, 1, [{ id: 'b', height: 400 }]));
-		assert.deepStrictEqual({
-			scrollTop: list.scrollTop,
-			rowsTop: container.querySelector<HTMLElement>('.monaco-list-rows')?.style.top,
-			row: list.domElement(0)?.textContent,
-		}, { scrollTop: 300, rowsTop: '-300px', row: 'b' });
+		assert.deepStrictEqual(
+			{
+				scrollTop: list.scrollTop,
+				rowsTop: container.querySelector<HTMLElement>('.monaco-list-rows')?.style.top,
+				row: list.domElement(0)?.textContent
+			},
+			{ scrollTop: 300, rowsTop: '-300px', row: 'b' }
+		);
 	});
 
 	for (const hide of ['display:none', 'detached'] as const) {
@@ -581,11 +720,17 @@ suite('ListView', function () {
 			document.body.appendChild(container);
 			store.add(toDisposable(() => container.remove()));
 			type Element = { readonly id: number; readonly height: number };
-			const delegate = new class extends CachedListVirtualDelegate<Element> {
-				protected estimateHeight() { return 100; }
-				getTemplateId() { return 'template'; }
-				hasDynamicHeight() { return true; }
-			};
+			const delegate = new (class extends CachedListVirtualDelegate<Element> {
+				protected estimateHeight() {
+					return 100;
+				}
+				getTemplateId() {
+					return 'template';
+				}
+				hasDynamicHeight() {
+					return true;
+				}
+			})();
 			let renders = 0;
 			const renderer: IListRenderer<Element, HTMLElement> = {
 				templateId: 'template',
@@ -598,7 +743,7 @@ suite('ListView', function () {
 					renders++;
 					content.style.height = `${element.height}px`;
 				},
-				disposeTemplate() { },
+				disposeTemplate() {}
 			};
 			const list = store.add(new ListView<Element>(container, delegate, [renderer], { supportDynamicHeights: true }));
 			list.layout(1000, 800);
@@ -606,7 +751,13 @@ suite('ListView', function () {
 				list.withScrollAnchorAtBottom(() => list.splice(index, 1, [{ id: index, height }]));
 				list.scrollTop = list.scrollHeight;
 			};
-			list.withScrollAnchorAtBottom(() => list.splice(0, 0, range(1000).map(id => ({ id, height: 100 }))));
+			list.withScrollAnchorAtBottom(() =>
+				list.splice(
+					0,
+					0,
+					range(1000).map(id => ({ id, height: 100 }))
+				)
+			);
 			list.scrollTop = list.scrollHeight;
 
 			if (hide === 'display:none') {
@@ -626,10 +777,13 @@ suite('ListView', function () {
 			list.withScrollAnchorAtBottom(() => list.layout(1000, 800));
 			const shown = { scrollHeight: list.scrollHeight, scrollTop: list.scrollTop, lastRowHeight: list.elementHeight(999) };
 
-			assert.deepStrictEqual({ hidden, shown }, {
-				hidden: { renders: 1, scrollHeight: 100000 },
-				shown: { scrollHeight: 100200, scrollTop: 99200, lastRowHeight: 300 },
-			});
+			assert.deepStrictEqual(
+				{ hidden, shown },
+				{
+					hidden: { renders: 1, scrollHeight: 100000 },
+					shown: { scrollHeight: 100200, scrollTop: 99200, lastRowHeight: 300 }
+				}
+			);
 		});
 	}
 
@@ -638,11 +792,17 @@ suite('ListView', function () {
 		document.body.appendChild(container);
 
 		type TestElement = { height: number };
-		const delegate = new class extends CachedListVirtualDelegate<TestElement> {
-			protected estimateHeight() { return 200; }
-			getTemplateId() { return 'template'; }
-			hasDynamicHeight() { return true; }
-		};
+		const delegate = new (class extends CachedListVirtualDelegate<TestElement> {
+			protected estimateHeight() {
+				return 200;
+			}
+			getTemplateId() {
+				return 'template';
+			}
+			hasDynamicHeight() {
+				return true;
+			}
+		})();
 		let templatesCount = 0;
 		const renderer: IListRenderer<TestElement, HTMLElement> = {
 			templateId: 'template',
@@ -655,7 +815,9 @@ suite('ListView', function () {
 			renderElement(element, _index, content) {
 				content.style.height = `${element.height}px`;
 			},
-			disposeTemplate() { templatesCount--; }
+			disposeTemplate() {
+				templatesCount--;
+			}
 		};
 		const listView = new ListView<TestElement>(container, delegate, [renderer], { supportDynamicHeights: true });
 		let warmedTemplatesCount = 0;
@@ -674,15 +836,18 @@ suite('ListView', function () {
 			listView.dispose();
 			container.remove();
 		}
-		assert.deepStrictEqual({
-			allocatedTemplates: warmedTemplatesCount > 0,
-			templatesAfterMoreRows: finalTemplatesCount,
-			templatesAfterDisposal: templatesCount,
-		}, {
-			allocatedTemplates: true,
-			templatesAfterMoreRows: warmedTemplatesCount,
-			templatesAfterDisposal: 0,
-		});
+		assert.deepStrictEqual(
+			{
+				allocatedTemplates: warmedTemplatesCount > 0,
+				templatesAfterMoreRows: finalTemplatesCount,
+				templatesAfterDisposal: templatesCount
+			},
+			{
+				allocatedTemplates: true,
+				templatesAfterMoreRows: warmedTemplatesCount,
+				templatesAfterDisposal: 0
+			}
+		);
 	});
 
 	test('updates data-index when reusing dynamic height measurement rows', function () {
@@ -692,9 +857,15 @@ suite('ListView', function () {
 		type TestElement = { id: string; height: number };
 		type Template = { row: HTMLElement; content: HTMLElement };
 		const delegate: IListVirtualDelegate<TestElement> = {
-			getHeight() { return 25; },
-			getTemplateId() { return 'template'; },
-			hasDynamicHeight() { return true; }
+			getHeight() {
+				return 25;
+			},
+			getTemplateId() {
+				return 'template';
+			},
+			hasDynamicHeight() {
+				return true;
+			}
 		};
 
 		const cachedRows = new Set<HTMLElement>();
@@ -715,14 +886,16 @@ suite('ListView', function () {
 					content.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true }));
 				}
 			},
-			disposeTemplate() { }
+			disposeTemplate() {}
 		};
 
 		const elements: TestElement[] = range(10).map(index => ({ id: String(index), height: 25 }));
 		const listView = store.add(new ListView<TestElement>(container, delegate, [renderer], { supportDynamicHeights: true }));
-		store.add(listView.onContextMenu(event => {
-			contextMenuTargets.push({ index: event.index, element: event.element?.id });
-		}));
+		store.add(
+			listView.onContextMenu(event => {
+				contextMenuTargets.push({ index: event.index, element: event.element?.id });
+			})
+		);
 		store.add(toDisposable(() => container.remove()));
 		listView.layout(250, 200);
 		listView.splice(0, 0, elements);
@@ -744,23 +917,26 @@ suite('ListView', function () {
 		listView.domElement(0)!.querySelector<HTMLElement>('div')!.style.height = '5px';
 		listView.rerender();
 
-		assert.deepStrictEqual({
-			renderedIndices,
-			contextMenuTargets,
-			finalIndices: range(listView.length).map(index => listView.domElement(index)?.dataset.index)
-		}, {
-			renderedIndices: [
-				{ phase: 'single', index: 2, dataIndex: '2', reused: true },
-				{ phase: 'batched', index: 1, dataIndex: '1', reused: true },
-				{ phase: 'batched', index: 2, dataIndex: '2', reused: true }
-			],
-			contextMenuTargets: [
-				{ index: 2, element: '2' },
-				{ index: 1, element: '1' },
-				{ index: 2, element: '2' }
-			],
-			finalIndices: ['0', '1', '2']
-		});
+		assert.deepStrictEqual(
+			{
+				renderedIndices,
+				contextMenuTargets,
+				finalIndices: range(listView.length).map(index => listView.domElement(index)?.dataset.index)
+			},
+			{
+				renderedIndices: [
+					{ phase: 'single', index: 2, dataIndex: '2', reused: true },
+					{ phase: 'batched', index: 1, dataIndex: '1', reused: true },
+					{ phase: 'batched', index: 2, dataIndex: '2', reused: true }
+				],
+				contextMenuTargets: [
+					{ index: 2, element: '2' },
+					{ index: 1, element: '1' },
+					{ index: 2, element: '2' }
+				],
+				finalIndices: ['0', '1', '2']
+			}
+		);
 	});
 
 	test('cleans up retained dynamic height rows after a render error', function () {
@@ -771,9 +947,15 @@ suite('ListView', function () {
 
 		type TestElement = { height: number; throwOnRender?: boolean };
 		const delegate: IListVirtualDelegate<TestElement> = {
-			getHeight() { return 100; },
-			getTemplateId() { return 'template'; },
-			hasDynamicHeight() { return true; }
+			getHeight() {
+				return 100;
+			},
+			getTemplateId() {
+				return 'template';
+			},
+			hasDynamicHeight() {
+				return true;
+			}
 		};
 
 		let disposedElements = 0;
@@ -795,23 +977,23 @@ suite('ListView', function () {
 			disposeElement() {
 				disposedElements++;
 			},
-			disposeTemplate() { }
+			disposeTemplate() {}
 		};
 
 		const listView = store.add(new ListView<TestElement>(element, delegate, [renderer], { supportDynamicHeights: true }));
 		try {
 			listView.layout(100, 200);
-			assert.throws(() => listView.splice(0, 0, [
-				{ height: 20 },
-				{ height: 20, throwOnRender: true },
-			]), /render failed/);
-			assert.deepStrictEqual({
-				rowsInDom: element.querySelectorAll('.monaco-list-row').length,
-				disposedElements
-			}, {
-				rowsInDom: 1,
-				disposedElements: 1
-			});
+			assert.throws(() => listView.splice(0, 0, [{ height: 20 }, { height: 20, throwOnRender: true }]), /render failed/);
+			assert.deepStrictEqual(
+				{
+					rowsInDom: element.querySelectorAll('.monaco-list-row').length,
+					disposedElements
+				},
+				{
+					rowsInDom: 1,
+					disposedElements: 1
+				}
+			);
 		} finally {
 			// Dispose before a queued animation frame can rerender the element that intentionally throws.
 			listView.dispose();
@@ -827,9 +1009,15 @@ suite('ListView', function () {
 
 		type TestElement = { id: string; height: number };
 		const delegate: IListVirtualDelegate<TestElement> = {
-			getHeight() { return 100; },
-			getTemplateId() { return 'template'; },
-			hasDynamicHeight() { return true; }
+			getHeight() {
+				return 100;
+			},
+			getTemplateId() {
+				return 'template';
+			},
+			hasDynamicHeight() {
+				return true;
+			}
 		};
 
 		const listViewRef: { value?: ListView<TestElement> } = {};
@@ -851,11 +1039,11 @@ suite('ListView', function () {
 					listViewRef.value!.splice(0, 1);
 				}
 			},
-			disposeTemplate() { }
+			disposeTemplate() {}
 		};
 
 		const elements: TestElement[] = range(10).map(index => ({ id: String(index), height: 100 }));
-		const listView = listViewRef.value = store.add(new ListView<TestElement>(element, delegate, [renderer], { supportDynamicHeights: true }));
+		const listView = (listViewRef.value = store.add(new ListView<TestElement>(element, delegate, [renderer], { supportDynamicHeights: true })));
 		store.add(toDisposable(() => element.remove()));
 		listView.layout(100, 200);
 		listView.splice(0, 0, elements);
@@ -872,16 +1060,19 @@ suite('ListView', function () {
 				element: listView.element(index).id,
 				rendered: listView.domElement(index)!.textContent
 			}));
-		assert.deepStrictEqual({
-			length: listView.length,
-			renderedRows
-		}, {
-			length: elements.length - 1,
-			renderedRows: [
-				{ element: '1', rendered: '1' },
-				{ element: '2', rendered: '2' }
-			]
-		});
+		assert.deepStrictEqual(
+			{
+				length: listView.length,
+				renderedRows
+			},
+			{
+				length: elements.length - 1,
+				renderedRows: [
+					{ element: '1', rendered: '1' },
+					{ element: '2', rendered: '2' }
+				]
+			}
+		);
 	});
 
 	test('preserves delegated height measurements after a reentrant replacement', function () {
@@ -892,10 +1083,18 @@ suite('ListView', function () {
 
 		type TestElement = { id: string; height: number; delegated?: boolean };
 		const delegate: IListVirtualDelegate<TestElement> = {
-			getHeight() { return 100; },
-			getTemplateId() { return 'template'; },
-			hasDynamicHeight() { return true; },
-			getDynamicHeight(element) { return element.delegated ? element.height : null; }
+			getHeight() {
+				return 100;
+			},
+			getTemplateId() {
+				return 'template';
+			},
+			hasDynamicHeight() {
+				return true;
+			},
+			getDynamicHeight(element) {
+				return element.delegated ? element.height : null;
+			}
 		};
 
 		const listViewRef: { value?: ListView<TestElement> } = {};
@@ -918,7 +1117,7 @@ suite('ListView', function () {
 					listViewRef.value!.splice(index, 1, [replacement]);
 				}
 			},
-			disposeTemplate() { }
+			disposeTemplate() {}
 		};
 
 		const elements: TestElement[] = [
@@ -926,17 +1125,19 @@ suite('ListView', function () {
 			{ id: 'dom', height: 100 },
 			{ id: 'last', height: 100 }
 		];
-		const listView = listViewRef.value = store.add(new class extends ListView<TestElement> {
-			includeSecond = false;
+		const listView = (listViewRef.value = store.add(
+			new (class extends ListView<TestElement> {
+				includeSecond = false;
 
-			protected override getRenderRange(renderTop: number, renderHeight: number): IRange {
-				const renderRange = super.getRenderRange(renderTop, renderHeight);
-				if (this.includeSecond) {
-					renderRange.end = Math.min(this.length, Math.max(renderRange.end, 2));
+				protected override getRenderRange(renderTop: number, renderHeight: number): IRange {
+					const renderRange = super.getRenderRange(renderTop, renderHeight);
+					if (this.includeSecond) {
+						renderRange.end = Math.min(this.length, Math.max(renderRange.end, 2));
+					}
+					return renderRange;
 				}
-				return renderRange;
-			}
-		}(element, delegate, [renderer], { supportDynamicHeights: true }));
+			})(element, delegate, [renderer], { supportDynamicHeights: true })
+		));
 		store.add(toDisposable(() => element.remove()));
 		listView.layout(100, 200);
 		listView.splice(0, 0, elements);
@@ -946,15 +1147,18 @@ suite('ListView', function () {
 
 		listView.layout(100, 201);
 
-		assert.deepStrictEqual({
-			contentHeight: listView.contentHeight,
-			elementHeights: range(listView.length).map(index => listView.elementHeight(index)),
-			elements: range(listView.length).map(index => listView.element(index).id)
-		}, {
-			contentHeight: 220,
-			elementHeights: [20, 100, 100],
-			elements: ['delegated', 'replacement', 'last']
-		});
+		assert.deepStrictEqual(
+			{
+				contentHeight: listView.contentHeight,
+				elementHeights: range(listView.length).map(index => listView.elementHeight(index)),
+				elements: range(listView.length).map(index => listView.element(index).id)
+			},
+			{
+				contentHeight: 220,
+				elementHeights: [20, 100, 100],
+				elements: ['delegated', 'replacement', 'last']
+			}
+		);
 	});
 
 	test('handles removing all items during dynamic height measurement', function () {
@@ -965,9 +1169,15 @@ suite('ListView', function () {
 
 		type TestElement = { id: string; height: number };
 		const delegate: IListVirtualDelegate<TestElement> = {
-			getHeight() { return 100; },
-			getTemplateId() { return 'template'; },
-			hasDynamicHeight() { return true; }
+			getHeight() {
+				return 100;
+			},
+			getTemplateId() {
+				return 'template';
+			},
+			hasDynamicHeight() {
+				return true;
+			}
 		};
 
 		const listViewRef: { value?: ListView<TestElement> } = {};
@@ -988,11 +1198,11 @@ suite('ListView', function () {
 					listViewRef.value!.splice(0, listViewRef.value!.length);
 				}
 			},
-			disposeTemplate() { }
+			disposeTemplate() {}
 		};
 
 		const elements: TestElement[] = range(3).map(index => ({ id: String(index), height: 100 }));
-		const listView = listViewRef.value = store.add(new ListView<TestElement>(element, delegate, [renderer], { supportDynamicHeights: true }));
+		const listView = (listViewRef.value = store.add(new ListView<TestElement>(element, delegate, [renderer], { supportDynamicHeights: true })));
 		store.add(toDisposable(() => element.remove()));
 		listView.layout(100, 200);
 		listView.splice(0, 0, elements);
@@ -1002,13 +1212,16 @@ suite('ListView', function () {
 
 		listView.layout(100, 201);
 
-		assert.deepStrictEqual({
-			length: listView.length,
-			rowsInDom: element.querySelectorAll('.monaco-list-row').length
-		}, {
-			length: 0,
-			rowsInDom: 0
-		});
+		assert.deepStrictEqual(
+			{
+				length: listView.length,
+				rowsInDom: element.querySelectorAll('.monaco-list-row').length
+			},
+			{
+				length: 0,
+				rowsInDom: 0
+			}
+		);
 	});
 
 	test('handles a reentrant shrink that leaves later probed indices out of bounds', function () {
@@ -1019,9 +1232,15 @@ suite('ListView', function () {
 
 		type TestElement = { id: string; height: number };
 		const delegate: IListVirtualDelegate<TestElement> = {
-			getHeight() { return 100; },
-			getTemplateId() { return 'template'; },
-			hasDynamicHeight() { return true; }
+			getHeight() {
+				return 100;
+			},
+			getTemplateId() {
+				return 'template';
+			},
+			hasDynamicHeight() {
+				return true;
+			}
 		};
 
 		const listViewRef: { value?: ListView<TestElement> } = {};
@@ -1043,21 +1262,23 @@ suite('ListView', function () {
 					listViewRef.value!.splice(1, listViewRef.value!.length - 1);
 				}
 			},
-			disposeTemplate() { }
+			disposeTemplate() {}
 		};
 
 		const elements: TestElement[] = range(4).map(index => ({ id: String(index), height: 100 }));
-		const listView = listViewRef.value = store.add(new class extends ListView<TestElement> {
-			includeAll = false;
+		const listView = (listViewRef.value = store.add(
+			new (class extends ListView<TestElement> {
+				includeAll = false;
 
-			protected override getRenderRange(renderTop: number, renderHeight: number): IRange {
-				const renderRange = super.getRenderRange(renderTop, renderHeight);
-				if (this.includeAll) {
-					renderRange.end = this.length;
+				protected override getRenderRange(renderTop: number, renderHeight: number): IRange {
+					const renderRange = super.getRenderRange(renderTop, renderHeight);
+					if (this.includeAll) {
+						renderRange.end = this.length;
+					}
+					return renderRange;
 				}
-				return renderRange;
-			}
-		}(element, delegate, [renderer], { supportDynamicHeights: true }));
+			})(element, delegate, [renderer], { supportDynamicHeights: true })
+		));
 		store.add(toDisposable(() => element.remove()));
 		listView.layout(100, 200);
 		listView.splice(0, 0, elements);
@@ -1069,13 +1290,16 @@ suite('ListView', function () {
 
 		listView.layout(100, 201);
 
-		assert.deepStrictEqual({
-			length: listView.length,
-			rowsInDom: element.querySelectorAll('.monaco-list-row').length
-		}, {
-			length: 1,
-			rowsInDom: 1
-		});
+		assert.deepStrictEqual(
+			{
+				length: listView.length,
+				rowsInDom: element.querySelectorAll('.monaco-list-row').length
+			},
+			{
+				length: 1,
+				rowsInDom: 1
+			}
+		);
 	});
 
 	test('publishes freshly measured dynamic heights', function () {
@@ -1085,12 +1309,20 @@ suite('ListView', function () {
 		document.body.appendChild(element);
 
 		type TestElement = { height: number };
-		const delegate = new class extends CachedListVirtualDelegate<TestElement> {
-			protected estimateHeight() { return 100; }
-			getTemplateId() { return 'template'; }
-			hasDynamicHeight() { return true; }
-			getMeasuredHeight(element: TestElement) { return this.getCachedHeight(element); }
-		};
+		const delegate = new (class extends CachedListVirtualDelegate<TestElement> {
+			protected estimateHeight() {
+				return 100;
+			}
+			getTemplateId() {
+				return 'template';
+			}
+			hasDynamicHeight() {
+				return true;
+			}
+			getMeasuredHeight(element: TestElement) {
+				return this.getCachedHeight(element);
+			}
+		})();
 		const renderer: IListRenderer<TestElement, HTMLElement> = {
 			templateId: 'template',
 			renderTemplate(container) {
@@ -1098,8 +1330,10 @@ suite('ListView', function () {
 				container.appendChild(content);
 				return content;
 			},
-			renderElement(element, _index, templateData) { templateData.style.height = `${element.height}px`; },
-			disposeTemplate() { }
+			renderElement(element, _index, templateData) {
+				templateData.style.height = `${element.height}px`;
+			},
+			disposeTemplate() {}
 		};
 
 		const elements: TestElement[] = [{ height: 40 }, { height: 100 }, { height: 160 }];
@@ -1107,30 +1341,44 @@ suite('ListView', function () {
 		store.add(toDisposable(() => element.remove()));
 		listView.layout(200, 200);
 		listView.splice(0, 0, elements);
-		assert.deepStrictEqual(elements.map(element => delegate.getMeasuredHeight(element)), [40, 100, 160]);
+		assert.deepStrictEqual(
+			elements.map(element => delegate.getMeasuredHeight(element)),
+			[40, 100, 160]
+		);
 	});
 
 	test('publishes positive delegate-provided dynamic heights', function () {
 		type TestElement = { height: number };
 		const publishedHeights = new Map<TestElement, number>();
 		const delegate: IListVirtualDelegate<TestElement> = {
-			getHeight() { return 100; },
-			getTemplateId() { return 'template'; },
-			getDynamicHeight(element) { return element.height; },
-			setDynamicHeight(element, height) { publishedHeights.set(element, height); }
+			getHeight() {
+				return 100;
+			},
+			getTemplateId() {
+				return 'template';
+			},
+			getDynamicHeight(element) {
+				return element.height;
+			},
+			setDynamicHeight(element, height) {
+				publishedHeights.set(element, height);
+			}
 		};
 		const renderer: IListRenderer<TestElement, void> = {
 			templateId: 'template',
-			renderTemplate() { },
-			renderElement() { },
-			disposeTemplate() { }
+			renderTemplate() {},
+			renderElement() {},
+			disposeTemplate() {}
 		};
 
 		const elements: TestElement[] = [{ height: 0 }, { height: 40 }, { height: 100 }, { height: 160 }];
 		const listView = store.add(new ListView<TestElement>(document.createElement('div'), delegate, [renderer], { supportDynamicHeights: true }));
 		listView.layout(400, 200);
 		listView.splice(0, 0, elements);
-		assert.deepStrictEqual(elements.map(element => publishedHeights.get(element)), [undefined, 40, 100, 160]);
+		assert.deepStrictEqual(
+			elements.map(element => publishedHeights.get(element)),
+			[undefined, 40, 100, 160]
+		);
 	});
 
 	test('preserves offscreen rows when extending user selection with shift click', function () {
@@ -1138,23 +1386,33 @@ suite('ListView', function () {
 		document.body.appendChild(element);
 
 		const delegate: IListVirtualDelegate<number> = {
-			getHeight() { return 20; },
-			getTemplateId() { return 'template'; }
+			getHeight() {
+				return 20;
+			},
+			getTemplateId() {
+				return 'template';
+			}
 		};
 		const renderer: IListRenderer<number, HTMLElement> = {
 			templateId: 'template',
-			renderTemplate(container) { return container; },
-			renderElement(element, _index, container) { container.textContent = String(element); },
-			disposeTemplate() { }
+			renderTemplate(container) {
+				return container;
+			},
+			renderElement(element, _index, container) {
+				container.textContent = String(element);
+			},
+			disposeTemplate() {}
 		};
 
 		const listView = store.add(new ListView<number>(element, delegate, [renderer], { userSelection: true }));
 		const selection = document.getSelection()!;
-		store.add(toDisposable(() => {
-			selection.removeAllRanges();
-			document.dispatchEvent(new Event('selectionchange'));
-			element.remove();
-		}));
+		store.add(
+			toDisposable(() => {
+				selection.removeAllRanges();
+				document.dispatchEvent(new Event('selectionchange'));
+				element.remove();
+			})
+		);
 		listView.layout(60, 200);
 		listView.splice(0, 0, range(10));
 
@@ -1184,15 +1442,21 @@ suite('ListView', function () {
 	test('does not throw when laid out with a collapsed viewport and zero-height dynamic items', function () {
 		type TestElement = { height: number };
 		const delegate: IListVirtualDelegate<TestElement> = {
-			getHeight() { return 0; },
-			getTemplateId() { return 'template'; },
-			getDynamicHeight(element) { return element.height; }
+			getHeight() {
+				return 0;
+			},
+			getTemplateId() {
+				return 'template';
+			},
+			getDynamicHeight(element) {
+				return element.height;
+			}
 		};
 		const renderer: IListRenderer<TestElement, void> = {
 			templateId: 'template',
-			renderTemplate() { },
-			renderElement() { },
-			disposeTemplate() { }
+			renderTemplate() {},
+			renderElement() {},
+			disposeTemplate() {}
 		};
 
 		const elements: TestElement[] = [{ height: 0 }, { height: 0 }, { height: 0 }];

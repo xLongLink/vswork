@@ -21,7 +21,7 @@ import {
 	PermissionCategory,
 	electronPermissionToCategories,
 	isAlwaysAllowedPermission,
-	toOriginKey,
+	toOriginKey
 } from '../common/browserPermissions.js';
 import { IBrowserViewPermissionRequestEvent, IBrowserViewStorageKeys, isInMemoryStorageScope } from '../common/browserView.js';
 import type { BrowserSession } from './browserSession.js';
@@ -82,7 +82,6 @@ interface IPendingDeviceRequest {
 	settle(deviceId: string | null): void;
 }
 
-
 export interface IBrowserSessionPermissions {
 	readonly storageKeys: IBrowserViewStorageKeys;
 	/**
@@ -120,7 +119,6 @@ interface IPendingRequest {
  * decisions survive a crash right after they are made.
  */
 export class BrowserSessionPermissions extends Disposable implements IBrowserSessionPermissions {
-
 	private readonly _permissionStore = this._register(new BrowserPermissionStore());
 
 	/** Fires on any change to the store (set, clear, hydrate). */
@@ -147,33 +145,35 @@ export class BrowserSessionPermissions extends Disposable implements IBrowserSes
 	constructor(session: BrowserSession) {
 		super();
 
-		this.storageKeys = isInMemoryStorageScope(session.storageScope)
-			? {}
-			: { permissions: `browser.permissions.${session.id}` };
+		this.storageKeys = isInMemoryStorageScope(session.storageScope) ? {} : { permissions: `browser.permissions.${session.id}` };
 
-		this._register(this._permissionStore.onDidChange(() => {
-			this._resolvePending();
-			// During a batched `set()` defer the write so several category
-			// changes collapse into a single storage flush.
-			if (this._batching) {
-				this._batchDirty = true;
-				return;
-			}
-			if (this._persistable) {
-				this._flushNow();
-			}
-		}));
+		this._register(
+			this._permissionStore.onDidChange(() => {
+				this._resolvePending();
+				// During a batched `set()` defer the write so several category
+				// changes collapse into a single storage flush.
+				if (this._batching) {
+					this._batchDirty = true;
+					return;
+				}
+				if (this._persistable) {
+					this._flushNow();
+				}
+			})
+		);
 
-		this._register(toDisposable(() => {
-			for (const pending of this._pending) {
-				pending.deferred.complete();
-			}
-			this._pending.clear();
-			// Cancel any in-flight device choosers so pages aren't left hanging.
-			for (const device of [...this._pendingDevices.values()]) {
-				device.settle(null);
-			}
-		}));
+		this._register(
+			toDisposable(() => {
+				for (const pending of this._pending) {
+					pending.deferred.complete();
+				}
+				this._pending.clear();
+				// Cancel any in-flight device choosers so pages aren't left hanging.
+				for (const device of [...this._pendingDevices.values()]) {
+					device.settle(null);
+				}
+			})
+		);
 	}
 
 	/**
@@ -219,7 +219,7 @@ export class BrowserSessionPermissions extends Disposable implements IBrowserSes
 				origin: target.origin,
 				deviceType: 'usb',
 				devices: details.deviceList.map(usbCandidate),
-				invoke: deviceId => deviceId === null ? callback() : callback(deviceId),
+				invoke: deviceId => (deviceId === null ? callback() : callback(deviceId))
 			});
 		});
 		electronSession.on('usb-device-added', (_event, device, webContents) => {
@@ -241,7 +241,7 @@ export class BrowserSessionPermissions extends Disposable implements IBrowserSes
 				origin,
 				deviceType: 'serial',
 				devices: portList.map(serialCandidate),
-				invoke: deviceId => callback(deviceId ?? ''),
+				invoke: deviceId => callback(deviceId ?? '')
 			});
 		});
 		electronSession.on('serial-port-added', (_event, port, webContents) => {
@@ -263,7 +263,7 @@ export class BrowserSessionPermissions extends Disposable implements IBrowserSes
 				origin: target.origin,
 				deviceType: 'hid',
 				devices: details.deviceList.map(hidCandidate),
-				invoke: deviceId => callback(deviceId ?? null),
+				invoke: deviceId => callback(deviceId ?? null)
 			});
 		});
 		electronSession.on('hid-device-added', (_event, details) => {
@@ -354,7 +354,7 @@ export class BrowserSessionPermissions extends Disposable implements IBrowserSes
 			origin,
 			deviceType: 'bluetooth',
 			devices: candidates,
-			invoke: deviceId => callback(deviceId ?? ''),
+			invoke: deviceId => callback(deviceId ?? '')
 		});
 	}
 
@@ -389,7 +389,7 @@ export class BrowserSessionPermissions extends Disposable implements IBrowserSes
 			devices: params.devices,
 			settled: false,
 			invoke: params.invoke,
-			settle,
+			settle
 		};
 		params.webContents.on('destroyed', cancel);
 		this._pendingDevices.set(requestId, pending);
@@ -408,7 +408,9 @@ export class BrowserSessionPermissions extends Disposable implements IBrowserSes
 			requestId: pending.requestId,
 			deviceType: pending.deviceType,
 			devices: pending.devices,
-			claim: () => { claimed = true; },
+			claim: () => {
+				claimed = true;
+			}
 		});
 		return claimed;
 	}
@@ -460,7 +462,11 @@ export class BrowserSessionPermissions extends Disposable implements IBrowserSes
 		return !!origin && this._permissionStore.isAllowed(origin, PermissionCategory.Devices);
 	}
 
-	private async _resolveRequest(webContents: Electron.WebContents | null, permission: string, details: PermissionRequestDetails | undefined): Promise<boolean> {
+	private async _resolveRequest(
+		webContents: Electron.WebContents | null,
+		permission: string,
+		details: PermissionRequestDetails | undefined
+	): Promise<boolean> {
 		if (isAlwaysAllowedPermission(permission)) {
 			return true;
 		}
@@ -507,7 +513,9 @@ export class BrowserSessionPermissions extends Disposable implements IBrowserSes
 		this._onDidRequestPermission.fire({
 			webContents,
 			request: { origin, category },
-			claim: () => { claimed = true; },
+			claim: () => {
+				claimed = true;
+			}
 		});
 		if (!claimed) {
 			return Promise.resolve();
@@ -599,10 +607,7 @@ export function getPermissionOrigin(requestingUrl: string | undefined, securityO
  * `MediaAccessPermissionRequest` adds `mediaTypes` and `securityOrigin`.
  */
 type PermissionRequestDetails =
-	| Electron.PermissionRequest
-	| Electron.FilesystemPermissionRequest
-	| Electron.MediaAccessPermissionRequest
-	| Electron.OpenExternalPermissionRequest;
+	Electron.PermissionRequest | Electron.FilesystemPermissionRequest | Electron.MediaAccessPermissionRequest | Electron.OpenExternalPermissionRequest;
 
 /**
  * Normalize the media hint from either permission handler's Electron details
@@ -610,7 +615,9 @@ type PermissionRequestDetails =
  * (an array); the check handler supplies a single `mediaType`. Returns
  * `undefined` when there is no usable hint, so the mapper can assume both.
  */
-function mediaKindsFromDetails(details: PermissionRequestDetails | Electron.PermissionCheckHandlerHandlerDetails | undefined): ('video' | 'audio')[] | undefined {
+function mediaKindsFromDetails(
+	details: PermissionRequestDetails | Electron.PermissionCheckHandlerHandlerDetails | undefined
+): ('video' | 'audio')[] | undefined {
 	if (!details) {
 		return undefined;
 	}
@@ -638,8 +645,8 @@ function usbCandidate(device: Electron.USBDevice): IBrowserDeviceCandidate {
 	const ids = vendorProductHex(device.vendorId, device.productId);
 	return {
 		deviceId: device.deviceId,
-		label: device.productName || device.manufacturerName || localize('browser.device.usb', "USB Device {0}", ids),
-		detail: device.serialNumber ? `${ids} · ${device.serialNumber}` : ids,
+		label: device.productName || device.manufacturerName || localize('browser.device.usb', 'USB Device {0}', ids),
+		detail: device.serialNumber ? `${ids} · ${device.serialNumber}` : ids
 	};
 }
 
@@ -648,7 +655,7 @@ function serialCandidate(port: Electron.SerialPort): IBrowserDeviceCandidate {
 	return {
 		deviceId: port.portId,
 		label: `${port.portName} (${port.displayName})`,
-		detail: ids,
+		detail: ids
 	};
 }
 
@@ -656,8 +663,8 @@ function hidCandidate(device: Electron.HIDDevice): IBrowserDeviceCandidate {
 	const ids = vendorProductHex(device.vendorId, device.productId);
 	return {
 		deviceId: device.deviceId,
-		label: device.name || localize('browser.device.hid', "HID Device {0}", ids),
-		detail: device.serialNumber ? `${ids} · ${device.serialNumber}` : ids,
+		label: device.name || localize('browser.device.hid', 'HID Device {0}', ids),
+		detail: device.serialNumber ? `${ids} · ${device.serialNumber}` : ids
 	};
 }
 
@@ -665,6 +672,6 @@ function bluetoothCandidate(device: Electron.BluetoothDevice): IBrowserDeviceCan
 	return {
 		deviceId: device.deviceId,
 		label: device.deviceName || device.deviceId,
-		detail: device.deviceId,
+		detail: device.deviceId
 	};
 }

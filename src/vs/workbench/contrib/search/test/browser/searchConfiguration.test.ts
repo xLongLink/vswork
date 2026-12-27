@@ -21,8 +21,11 @@ import { TestContextService } from '../../../../test/common/workbenchTestService
 import '../../browser/search.common.contribution.js';
 
 // Capture the common contribution before configuration tests clear the global registry.
-const sharedSearchConfiguration = deepClone(Registry.as<IConfigurationRegistry>(Extensions.Configuration)
-	.getConfigurations().find(node => node.properties?.['search.searchOnType']));
+const sharedSearchConfiguration = deepClone(
+	Registry.as<IConfigurationRegistry>(Extensions.Configuration)
+		.getConfigurations()
+		.find(node => node.properties?.['search.searchOnType'])
+);
 
 suite('Shared search configuration', () => {
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
@@ -49,53 +52,58 @@ suite('Shared search configuration', () => {
 	});
 
 	test('registers shared search defaults without the Search view', () => {
-		assert.deepStrictEqual({
-			exclude: { ...searchConfiguration.exclude },
-			useIgnoreFiles: searchConfiguration.useIgnoreFiles,
-			useGlobalIgnoreFiles: searchConfiguration.useGlobalIgnoreFiles,
-			useParentIgnoreFiles: searchConfiguration.useParentIgnoreFiles,
-			followSymlinks: searchConfiguration.followSymlinks,
-			smartCase: searchConfiguration.smartCase,
-			maxResults: searchConfiguration.maxResults,
-			sortOrder: searchConfiguration.sortOrder,
-			maxThreads: configurationService.getValue<number>('search.ripgrep.maxThreads'),
-		}, {
-			exclude: { '**/node_modules': true, '**/bower_components': true, '**/*.code-search': true },
-			useIgnoreFiles: true,
-			useGlobalIgnoreFiles: false,
-			useParentIgnoreFiles: false,
-			followSymlinks: true,
-			smartCase: false,
-			maxResults: DEFAULT_MAX_SEARCH_RESULTS,
-			sortOrder: SearchSortOrder.Default,
-			maxThreads: 0,
-		});
+		assert.deepStrictEqual(
+			{
+				exclude: { ...searchConfiguration.exclude },
+				useIgnoreFiles: searchConfiguration.useIgnoreFiles,
+				useGlobalIgnoreFiles: searchConfiguration.useGlobalIgnoreFiles,
+				useParentIgnoreFiles: searchConfiguration.useParentIgnoreFiles,
+				followSymlinks: searchConfiguration.followSymlinks,
+				smartCase: searchConfiguration.smartCase,
+				maxResults: searchConfiguration.maxResults,
+				sortOrder: searchConfiguration.sortOrder,
+				maxThreads: configurationService.getValue<number>('search.ripgrep.maxThreads')
+			},
+			{
+				exclude: { '**/node_modules': true, '**/bower_components': true, '**/*.code-search': true },
+				useIgnoreFiles: true,
+				useGlobalIgnoreFiles: false,
+				useParentIgnoreFiles: false,
+				followSymlinks: true,
+				smartCase: false,
+				maxResults: DEFAULT_MAX_SEARCH_RESULTS,
+				sortOrder: SearchSortOrder.Default,
+				maxThreads: 0
+			}
+		);
 	});
 
 	test('text and file searches respect ignore files and excludes by default', () => {
-		const queries = [
-			queryBuilder.text({ pattern: 'needle' }, [folder]),
-			queryBuilder.file([folder]),
-		];
-		assert.deepStrictEqual(queries.map(query => {
-			const folderQuery = query.folderQueries[0];
-			return {
-				disregardIgnoreFiles: folderQuery.disregardIgnoreFiles,
-				disregardGlobalIgnoreFiles: folderQuery.disregardGlobalIgnoreFiles,
-				disregardParentIgnoreFiles: folderQuery.disregardParentIgnoreFiles,
-				ignoreSymlinks: folderQuery.ignoreSymlinks,
-				excludePattern: folderQuery.excludePattern,
-			};
-		}), [0, 1].map(() => ({
-			disregardIgnoreFiles: false,
-			disregardGlobalIgnoreFiles: true,
-			disregardParentIgnoreFiles: true,
-			ignoreSymlinks: false,
-			excludePattern: [{
-				folder: undefined,
-				pattern: { '**/node_modules': true, '**/bower_components': true, '**/*.code-search': true },
-			}],
-		})));
+		const queries = [queryBuilder.text({ pattern: 'needle' }, [folder]), queryBuilder.file([folder])];
+		assert.deepStrictEqual(
+			queries.map(query => {
+				const folderQuery = query.folderQueries[0];
+				return {
+					disregardIgnoreFiles: folderQuery.disregardIgnoreFiles,
+					disregardGlobalIgnoreFiles: folderQuery.disregardGlobalIgnoreFiles,
+					disregardParentIgnoreFiles: folderQuery.disregardParentIgnoreFiles,
+					ignoreSymlinks: folderQuery.ignoreSymlinks,
+					excludePattern: folderQuery.excludePattern
+				};
+			}),
+			[0, 1].map(() => ({
+				disregardIgnoreFiles: false,
+				disregardGlobalIgnoreFiles: true,
+				disregardParentIgnoreFiles: true,
+				ignoreSymlinks: false,
+				excludePattern: [
+					{
+						folder: undefined,
+						pattern: { '**/node_modules': true, '**/bower_components': true, '**/*.code-search': true }
+					}
+				]
+			}))
+		);
 	});
 
 	test('preserves explicit ignore file settings', async () => {
@@ -103,31 +111,37 @@ suite('Shared search configuration', () => {
 			...searchConfiguration,
 			useIgnoreFiles: false,
 			useGlobalIgnoreFiles: true,
-			useParentIgnoreFiles: true,
+			useParentIgnoreFiles: true
 		});
 		const folderQuery = queryBuilder.text({ pattern: 'needle' }, [folder]).folderQueries[0];
-		assert.deepStrictEqual({
-			disregardIgnoreFiles: folderQuery.disregardIgnoreFiles,
-			disregardGlobalIgnoreFiles: folderQuery.disregardGlobalIgnoreFiles,
-			disregardParentIgnoreFiles: folderQuery.disregardParentIgnoreFiles,
-		}, {
-			disregardIgnoreFiles: true,
-			disregardGlobalIgnoreFiles: false,
-			disregardParentIgnoreFiles: false,
-		});
+		assert.deepStrictEqual(
+			{
+				disregardIgnoreFiles: folderQuery.disregardIgnoreFiles,
+				disregardGlobalIgnoreFiles: folderQuery.disregardGlobalIgnoreFiles,
+				disregardParentIgnoreFiles: folderQuery.disregardParentIgnoreFiles
+			},
+			{
+				disregardIgnoreFiles: true,
+				disregardGlobalIgnoreFiles: false,
+				disregardParentIgnoreFiles: false
+			}
+		);
 	});
 
 	test('can disable exclude settings and ignore files for a search', () => {
 		const folderQuery = queryBuilder.text({ pattern: 'needle' }, [folder], {
 			disregardIgnoreFiles: true,
-			disregardExcludeSettings: true,
+			disregardExcludeSettings: true
 		}).folderQueries[0];
-		assert.deepStrictEqual({
-			disregardIgnoreFiles: folderQuery.disregardIgnoreFiles,
-			excludePattern: folderQuery.excludePattern,
-		}, {
-			disregardIgnoreFiles: true,
-			excludePattern: [],
-		});
+		assert.deepStrictEqual(
+			{
+				disregardIgnoreFiles: folderQuery.disregardIgnoreFiles,
+				excludePattern: folderQuery.excludePattern
+			},
+			{
+				disregardIgnoreFiles: true,
+				excludePattern: []
+			}
+		);
 	});
 });

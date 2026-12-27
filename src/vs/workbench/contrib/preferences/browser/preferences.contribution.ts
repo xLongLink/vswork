@@ -38,12 +38,55 @@ import { IEditorService } from '../../../services/editor/common/editorService.js
 import { IWorkbenchEnvironmentService } from '../../../services/environment/common/environmentService.js';
 import { IExtensionService } from '../../../services/extensions/common/extensions.js';
 import { KeybindingsEditorInput } from '../../../services/preferences/browser/keybindingsEditorInput.js';
-import { DEFINE_KEYBINDING_EDITOR_CONTRIB_ID, IDefineKeybindingEditorContribution, IPreferencesService } from '../../../services/preferences/common/preferences.js';
+import {
+	DEFINE_KEYBINDING_EDITOR_CONTRIB_ID,
+	IDefineKeybindingEditorContribution,
+	IPreferencesService
+} from '../../../services/preferences/common/preferences.js';
 import { PreferencesEditorInput, SettingsEditor2Input } from '../../../services/preferences/common/preferencesEditorInput.js';
 import { SettingsEditorModel } from '../../../services/preferences/common/preferencesModels.js';
 import { CURRENT_PROFILE_CONTEXT, IUserDataProfileService } from '../../../services/userDataProfile/common/userDataProfile.js';
 import { ExplorerFolderContext, ExplorerRootContext } from '../../files/common/files.js';
-import { CONTEXT_AI_SETTING_RESULTS_AVAILABLE, CONTEXT_KEYBINDINGS_EDITOR, CONTEXT_KEYBINDINGS_SEARCH_FOCUS, CONTEXT_KEYBINDINGS_SEARCH_HAS_VALUE, CONTEXT_KEYBINDING_FOCUS, CONTEXT_SETTINGS_EDITOR, CONTEXT_SETTINGS_FIRST_ROW_FOCUS, CONTEXT_SETTINGS_JSON_EDITOR, CONTEXT_SETTINGS_ROW_FOCUS, CONTEXT_SETTINGS_SEARCH_FOCUS, CONTEXT_TOC_ROW_FOCUS, CONTEXT_WHEN_FOCUS, CONTEXT_HAS_WORKSPACE_SETTINGS, OPEN_USER_SETTINGS_UI_TITLE, KEYBINDINGS_EDITOR_COMMAND_ACCEPT_WHEN, KEYBINDINGS_EDITOR_COMMAND_ADD, KEYBINDINGS_EDITOR_COMMAND_CLEAR_SEARCH_HISTORY, KEYBINDINGS_EDITOR_COMMAND_CLEAR_SEARCH_RESULTS, KEYBINDINGS_EDITOR_COMMAND_COPY, KEYBINDINGS_EDITOR_COMMAND_COPY_COMMAND, KEYBINDINGS_EDITOR_COMMAND_COPY_COMMAND_TITLE, KEYBINDINGS_EDITOR_COMMAND_DEFINE, KEYBINDINGS_EDITOR_COMMAND_DEFINE_WHEN, KEYBINDINGS_EDITOR_COMMAND_FOCUS_KEYBINDINGS, KEYBINDINGS_EDITOR_COMMAND_RECORD_SEARCH_KEYS, KEYBINDINGS_EDITOR_COMMAND_REJECT_WHEN, KEYBINDINGS_EDITOR_COMMAND_REMOVE, KEYBINDINGS_EDITOR_COMMAND_RESET, KEYBINDINGS_EDITOR_COMMAND_SEARCH, KEYBINDINGS_EDITOR_COMMAND_SHOW_SIMILAR, KEYBINDINGS_EDITOR_COMMAND_SORTBY_PRECEDENCE, KEYBINDINGS_EDITOR_SHOW_DEFAULT_KEYBINDINGS, KEYBINDINGS_EDITOR_SHOW_EXTENSION_KEYBINDINGS, KEYBINDINGS_EDITOR_SHOW_USER_KEYBINDINGS, REQUIRE_TRUSTED_WORKSPACE_SETTING_TAG, SETTINGS_EDITOR_COMMAND_CLEAR_SEARCH_RESULTS, SETTINGS_EDITOR_COMMAND_SHOW_CONTEXT_MENU, SETTINGS_EDITOR_COMMAND_TOGGLE_AI_SEARCH } from '../common/preferences.js';
+import {
+	CONTEXT_AI_SETTING_RESULTS_AVAILABLE,
+	CONTEXT_KEYBINDINGS_EDITOR,
+	CONTEXT_KEYBINDINGS_SEARCH_FOCUS,
+	CONTEXT_KEYBINDINGS_SEARCH_HAS_VALUE,
+	CONTEXT_KEYBINDING_FOCUS,
+	CONTEXT_SETTINGS_EDITOR,
+	CONTEXT_SETTINGS_FIRST_ROW_FOCUS,
+	CONTEXT_SETTINGS_JSON_EDITOR,
+	CONTEXT_SETTINGS_ROW_FOCUS,
+	CONTEXT_SETTINGS_SEARCH_FOCUS,
+	CONTEXT_TOC_ROW_FOCUS,
+	CONTEXT_WHEN_FOCUS,
+	CONTEXT_HAS_WORKSPACE_SETTINGS,
+	OPEN_USER_SETTINGS_UI_TITLE,
+	KEYBINDINGS_EDITOR_COMMAND_ACCEPT_WHEN,
+	KEYBINDINGS_EDITOR_COMMAND_ADD,
+	KEYBINDINGS_EDITOR_COMMAND_CLEAR_SEARCH_HISTORY,
+	KEYBINDINGS_EDITOR_COMMAND_CLEAR_SEARCH_RESULTS,
+	KEYBINDINGS_EDITOR_COMMAND_COPY,
+	KEYBINDINGS_EDITOR_COMMAND_COPY_COMMAND,
+	KEYBINDINGS_EDITOR_COMMAND_COPY_COMMAND_TITLE,
+	KEYBINDINGS_EDITOR_COMMAND_DEFINE,
+	KEYBINDINGS_EDITOR_COMMAND_DEFINE_WHEN,
+	KEYBINDINGS_EDITOR_COMMAND_FOCUS_KEYBINDINGS,
+	KEYBINDINGS_EDITOR_COMMAND_RECORD_SEARCH_KEYS,
+	KEYBINDINGS_EDITOR_COMMAND_REJECT_WHEN,
+	KEYBINDINGS_EDITOR_COMMAND_REMOVE,
+	KEYBINDINGS_EDITOR_COMMAND_RESET,
+	KEYBINDINGS_EDITOR_COMMAND_SEARCH,
+	KEYBINDINGS_EDITOR_COMMAND_SHOW_SIMILAR,
+	KEYBINDINGS_EDITOR_COMMAND_SORTBY_PRECEDENCE,
+	KEYBINDINGS_EDITOR_SHOW_DEFAULT_KEYBINDINGS,
+	KEYBINDINGS_EDITOR_SHOW_EXTENSION_KEYBINDINGS,
+	KEYBINDINGS_EDITOR_SHOW_USER_KEYBINDINGS,
+	REQUIRE_TRUSTED_WORKSPACE_SETTING_TAG,
+	SETTINGS_EDITOR_COMMAND_CLEAR_SEARCH_RESULTS,
+	SETTINGS_EDITOR_COMMAND_SHOW_CONTEXT_MENU,
+	SETTINGS_EDITOR_COMMAND_TOGGLE_AI_SEARCH
+} from '../common/preferences.js';
 import { PreferencesContribution } from '../common/preferencesContribution.js';
 import { KeybindingsEditor } from './keybindingsEditor.js';
 import { ConfigureLanguageBasedSettingsAction } from './preferencesActions.js';
@@ -73,29 +116,16 @@ const SETTINGS_COMMAND_OPEN_SETTINGS = 'workbench.action.openSettings';
 const SETTINGS_COMMAND_FILTER_TELEMETRY = 'settings.filterByTelemetry';
 
 Registry.as<IEditorPaneRegistry>(EditorExtensions.EditorPane).registerEditorPane(
-	EditorPaneDescriptor.create(
-		SettingsEditor2,
-		SettingsEditor2.ID,
-		nls.localize('settingsEditor2', "Settings Editor 2")
-	),
-	[
-		new SyncDescriptor(SettingsEditor2Input)
-	]
+	EditorPaneDescriptor.create(SettingsEditor2, SettingsEditor2.ID, nls.localize('settingsEditor2', 'Settings Editor 2')),
+	[new SyncDescriptor(SettingsEditor2Input)]
 );
 
 Registry.as<IEditorPaneRegistry>(EditorExtensions.EditorPane).registerEditorPane(
-	EditorPaneDescriptor.create(
-		PreferencesEditor,
-		PreferencesEditor.ID,
-		nls.localize('preferencesEditor', "Preferences Editor")
-	),
-	[
-		new SyncDescriptor(PreferencesEditorInput)
-	]
+	EditorPaneDescriptor.create(PreferencesEditor, PreferencesEditor.ID, nls.localize('preferencesEditor', 'Preferences Editor')),
+	[new SyncDescriptor(PreferencesEditorInput)]
 );
 
 class PreferencesEditorInputSerializer implements IEditorSerializer {
-
 	canSerialize(editorInput: EditorInput): boolean {
 		return true;
 	}
@@ -110,18 +140,11 @@ class PreferencesEditorInputSerializer implements IEditorSerializer {
 }
 
 Registry.as<IEditorPaneRegistry>(EditorExtensions.EditorPane).registerEditorPane(
-	EditorPaneDescriptor.create(
-		KeybindingsEditor,
-		KeybindingsEditor.ID,
-		nls.localize('keybindingsEditor', "Keybindings Editor")
-	),
-	[
-		new SyncDescriptor(KeybindingsEditorInput)
-	]
+	EditorPaneDescriptor.create(KeybindingsEditor, KeybindingsEditor.ID, nls.localize('keybindingsEditor', 'Keybindings Editor')),
+	[new SyncDescriptor(KeybindingsEditorInput)]
 );
 
 class KeybindingsEditorInputSerializer implements IEditorSerializer {
-
 	canSerialize(editorInput: EditorInput): boolean {
 		return true;
 	}
@@ -136,7 +159,6 @@ class KeybindingsEditorInputSerializer implements IEditorSerializer {
 }
 
 class SettingsEditor2InputSerializer implements IEditorSerializer {
-
 	canSerialize(editorInput: EditorInput): boolean {
 		return true;
 	}
@@ -154,8 +176,8 @@ Registry.as<IEditorFactoryRegistry>(EditorExtensions.EditorFactory).registerEdit
 Registry.as<IEditorFactoryRegistry>(EditorExtensions.EditorFactory).registerEditorSerializer(KeybindingsEditorInput.ID, KeybindingsEditorInputSerializer);
 Registry.as<IEditorFactoryRegistry>(EditorExtensions.EditorFactory).registerEditorSerializer(SettingsEditor2Input.ID, SettingsEditor2InputSerializer);
 
-const OPEN_USER_SETTINGS_JSON_TITLE = nls.localize2('openUserSettingsJson', "Open User Settings (JSON)");
-const OPEN_APPLICATION_SETTINGS_JSON_TITLE = nls.localize2('openApplicationSettingsJson', "Open Application Settings (JSON)");
+const OPEN_USER_SETTINGS_JSON_TITLE = nls.localize2('openUserSettingsJson', 'Open User Settings (JSON)');
+const OPEN_APPLICATION_SETTINGS_JSON_TITLE = nls.localize2('openApplicationSettingsJson', 'Open Application Settings (JSON)');
 const category = Categories.Preferences;
 
 interface IOpenSettingsActionOptions {
@@ -201,7 +223,6 @@ function sanitizeOpenSettingsArgs(args: any): IOpenSettingsActionOptions {
 }
 
 class PreferencesActionsContribution extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.preferencesActions';
 
 	constructor(
@@ -211,7 +232,7 @@ class PreferencesActionsContribution extends Disposable implements IWorkbenchCon
 		@IWorkspaceContextService private readonly workspaceContextService: IWorkspaceContextService,
 		@ILabelService private readonly labelService: ILabelService,
 		@IExtensionService private readonly extensionService: IExtensionService,
-		@IUserDataProfilesService private readonly userDataProfilesService: IUserDataProfilesService,
+		@IUserDataProfilesService private readonly userDataProfilesService: IUserDataProfilesService
 	) {
 		super();
 
@@ -224,366 +245,454 @@ class PreferencesActionsContribution extends Disposable implements IWorkbenchCon
 	}
 
 	private registerSettingsActions() {
-		this._register(registerAction2(class extends Action2 {
-			constructor() {
-				super({
-					id: SETTINGS_COMMAND_OPEN_SETTINGS,
-					title: {
-						...nls.localize2('settings', "Settings"),
-						mnemonicTitle: nls.localize({ key: 'miOpenSettings', comment: ['&& denotes a mnemonic'] }, "&&Settings"),
-					},
-					keybinding: {
-						weight: KeybindingWeight.WorkbenchContrib,
-						when: null,
-						primary: KeyMod.CtrlCmd | KeyCode.Comma,
-					},
-					menu: [{
-						id: MenuId.GlobalActivity,
-						group: '2_configuration',
-						order: 2
-					}, {
-						id: MenuId.MenubarPreferencesMenu,
-						group: '2_configuration',
-						order: 2
-					}],
-				});
-			}
-			run(accessor: ServicesAccessor, args: string | IOpenSettingsActionOptions) {
-				// args takes a string for backcompat
-				const opts = typeof args === 'string' ? { query: args } : sanitizeOpenSettingsArgs(args);
-				return accessor.get(IPreferencesService).openSettings({ ...opts });
-			}
-		}));
-		this._register(registerAction2(class extends Action2 {
-			constructor() {
-				super({
-					id: 'workbench.action.openSettings2',
-					title: nls.localize2('openSettings2', "Open Settings (UI)"),
-					category,
-					f1: true,
-				});
-			}
-			run(accessor: ServicesAccessor, args: IOpenSettingsActionOptions) {
-				args = sanitizeOpenSettingsArgs(args);
-				return accessor.get(IPreferencesService).openSettings({ jsonEditor: false, ...args });
-			}
-		}));
+		this._register(
+			registerAction2(
+				class extends Action2 {
+					constructor() {
+						super({
+							id: SETTINGS_COMMAND_OPEN_SETTINGS,
+							title: {
+								...nls.localize2('settings', 'Settings'),
+								mnemonicTitle: nls.localize({ key: 'miOpenSettings', comment: ['&& denotes a mnemonic'] }, '&&Settings')
+							},
+							keybinding: {
+								weight: KeybindingWeight.WorkbenchContrib,
+								when: null,
+								primary: KeyMod.CtrlCmd | KeyCode.Comma
+							},
+							menu: [
+								{
+									id: MenuId.GlobalActivity,
+									group: '2_configuration',
+									order: 2
+								},
+								{
+									id: MenuId.MenubarPreferencesMenu,
+									group: '2_configuration',
+									order: 2
+								}
+							]
+						});
+					}
+					run(accessor: ServicesAccessor, args: string | IOpenSettingsActionOptions) {
+						// args takes a string for backcompat
+						const opts = typeof args === 'string' ? { query: args } : sanitizeOpenSettingsArgs(args);
+						return accessor.get(IPreferencesService).openSettings({ ...opts });
+					}
+				}
+			)
+		);
+		this._register(
+			registerAction2(
+				class extends Action2 {
+					constructor() {
+						super({
+							id: 'workbench.action.openSettings2',
+							title: nls.localize2('openSettings2', 'Open Settings (UI)'),
+							category,
+							f1: true
+						});
+					}
+					run(accessor: ServicesAccessor, args: IOpenSettingsActionOptions) {
+						args = sanitizeOpenSettingsArgs(args);
+						return accessor.get(IPreferencesService).openSettings({ jsonEditor: false, ...args });
+					}
+				}
+			)
+		);
 
-		this._register(registerAction2(class extends Action2 {
-			constructor() {
-				super({
-					id: 'workbench.action.openSettingsJson',
-					title: OPEN_USER_SETTINGS_JSON_TITLE,
-					metadata: {
-						description: nls.localize2('workbench.action.openSettingsJson.description', "Opens the JSON file containing the current user profile settings")
-					},
-					category,
-					f1: true,
-				});
-			}
-			run(accessor: ServicesAccessor, args: IOpenSettingsActionOptions) {
-				args = sanitizeOpenSettingsArgs(args);
-				return accessor.get(IPreferencesService).openSettings({ jsonEditor: true, ...args });
-			}
-		}));
+		this._register(
+			registerAction2(
+				class extends Action2 {
+					constructor() {
+						super({
+							id: 'workbench.action.openSettingsJson',
+							title: OPEN_USER_SETTINGS_JSON_TITLE,
+							metadata: {
+								description: nls.localize2(
+									'workbench.action.openSettingsJson.description',
+									'Opens the JSON file containing the current user profile settings'
+								)
+							},
+							category,
+							f1: true
+						});
+					}
+					run(accessor: ServicesAccessor, args: IOpenSettingsActionOptions) {
+						args = sanitizeOpenSettingsArgs(args);
+						return accessor.get(IPreferencesService).openSettings({ jsonEditor: true, ...args });
+					}
+				}
+			)
+		);
 
 		const that = this;
-		this._register(registerAction2(class extends Action2 {
-			constructor() {
-				super({
-					id: 'workbench.action.openApplicationSettingsJson',
-					title: OPEN_APPLICATION_SETTINGS_JSON_TITLE,
-					category,
-					menu: {
-						id: MenuId.CommandPalette,
-						when: ContextKeyExpr.notEquals(CURRENT_PROFILE_CONTEXT.key, that.userDataProfilesService.defaultProfile.id)
+		this._register(
+			registerAction2(
+				class extends Action2 {
+					constructor() {
+						super({
+							id: 'workbench.action.openApplicationSettingsJson',
+							title: OPEN_APPLICATION_SETTINGS_JSON_TITLE,
+							category,
+							menu: {
+								id: MenuId.CommandPalette,
+								when: ContextKeyExpr.notEquals(CURRENT_PROFILE_CONTEXT.key, that.userDataProfilesService.defaultProfile.id)
+							}
+						});
 					}
-				});
-			}
-			run(accessor: ServicesAccessor, args: IOpenSettingsActionOptions) {
-				args = sanitizeOpenSettingsArgs(args);
-				return accessor.get(IPreferencesService).openApplicationSettings({ jsonEditor: true, ...args });
-			}
-		}));
+					run(accessor: ServicesAccessor, args: IOpenSettingsActionOptions) {
+						args = sanitizeOpenSettingsArgs(args);
+						return accessor.get(IPreferencesService).openApplicationSettings({ jsonEditor: true, ...args });
+					}
+				}
+			)
+		);
 
 		// Opens the User tab of the Settings editor
-		this._register(registerAction2(class extends Action2 {
-			constructor() {
-				super({
-					id: 'workbench.action.openGlobalSettings',
-					title: nls.localize2('openGlobalSettings', "Open User Settings"),
-					category,
-					f1: true,
-				});
-			}
-			run(accessor: ServicesAccessor, args: IOpenSettingsActionOptions) {
-				args = sanitizeOpenSettingsArgs(args);
-				return accessor.get(IPreferencesService).openUserSettings(args);
-			}
-		}));
-		this._register(registerAction2(class extends Action2 {
-			constructor() {
-				super({
-					id: 'workbench.action.openRawDefaultSettings',
-					title: nls.localize2('openRawDefaultSettings', "Open Default Settings (JSON)"),
-					category,
-					f1: true,
-				});
-			}
-			run(accessor: ServicesAccessor) {
-				return accessor.get(IPreferencesService).openRawDefaultSettings();
-			}
-		}));
+		this._register(
+			registerAction2(
+				class extends Action2 {
+					constructor() {
+						super({
+							id: 'workbench.action.openGlobalSettings',
+							title: nls.localize2('openGlobalSettings', 'Open User Settings'),
+							category,
+							f1: true
+						});
+					}
+					run(accessor: ServicesAccessor, args: IOpenSettingsActionOptions) {
+						args = sanitizeOpenSettingsArgs(args);
+						return accessor.get(IPreferencesService).openUserSettings(args);
+					}
+				}
+			)
+		);
+		this._register(
+			registerAction2(
+				class extends Action2 {
+					constructor() {
+						super({
+							id: 'workbench.action.openRawDefaultSettings',
+							title: nls.localize2('openRawDefaultSettings', 'Open Default Settings (JSON)'),
+							category,
+							f1: true
+						});
+					}
+					run(accessor: ServicesAccessor) {
+						return accessor.get(IPreferencesService).openRawDefaultSettings();
+					}
+				}
+			)
+		);
 
-		this._register(registerAction2(class extends Action2 {
-			constructor() {
-				super({
-					id: ConfigureLanguageBasedSettingsAction.ID,
-					title: ConfigureLanguageBasedSettingsAction.LABEL,
-					category,
-					f1: true,
-				});
-			}
-			run(accessor: ServicesAccessor) {
-				return accessor.get(IInstantiationService).createInstance(ConfigureLanguageBasedSettingsAction, ConfigureLanguageBasedSettingsAction.ID, ConfigureLanguageBasedSettingsAction.LABEL.value).run();
-			}
-		}));
-		this._register(registerAction2(class extends Action2 {
-			constructor() {
-				super({
-					id: 'workbench.action.openWorkspaceSettings',
-					title: nls.localize2('openWorkspaceSettings', "Open Workspace Settings"),
-					category,
-					menu: {
-						id: MenuId.CommandPalette,
-						when: CONTEXT_HAS_WORKSPACE_SETTINGS
+		this._register(
+			registerAction2(
+				class extends Action2 {
+					constructor() {
+						super({
+							id: ConfigureLanguageBasedSettingsAction.ID,
+							title: ConfigureLanguageBasedSettingsAction.LABEL,
+							category,
+							f1: true
+						});
 					}
-				});
-			}
-			run(accessor: ServicesAccessor, args?: string | IOpenSettingsActionOptions) {
-				// Match the behaviour of workbench.action.openSettings
-				args = typeof args === 'string' ? { query: args } : sanitizeOpenSettingsArgs(args);
-				return accessor.get(IPreferencesService).openWorkspaceSettings(args);
-			}
-		}));
+					run(accessor: ServicesAccessor) {
+						return accessor
+							.get(IInstantiationService)
+							.createInstance(
+								ConfigureLanguageBasedSettingsAction,
+								ConfigureLanguageBasedSettingsAction.ID,
+								ConfigureLanguageBasedSettingsAction.LABEL.value
+							)
+							.run();
+					}
+				}
+			)
+		);
+		this._register(
+			registerAction2(
+				class extends Action2 {
+					constructor() {
+						super({
+							id: 'workbench.action.openWorkspaceSettings',
+							title: nls.localize2('openWorkspaceSettings', 'Open Workspace Settings'),
+							category,
+							menu: {
+								id: MenuId.CommandPalette,
+								when: CONTEXT_HAS_WORKSPACE_SETTINGS
+							}
+						});
+					}
+					run(accessor: ServicesAccessor, args?: string | IOpenSettingsActionOptions) {
+						// Match the behaviour of workbench.action.openSettings
+						args = typeof args === 'string' ? { query: args } : sanitizeOpenSettingsArgs(args);
+						return accessor.get(IPreferencesService).openWorkspaceSettings(args);
+					}
+				}
+			)
+		);
 
-		this._register(registerAction2(class extends Action2 {
-			constructor() {
-				super({
-					id: 'workbench.action.openAccessibilitySettings',
-					title: nls.localize2('openAccessibilitySettings', "Open Accessibility Settings"),
-					category,
-					menu: {
-						id: MenuId.CommandPalette,
-						when: WorkbenchStateContext.notEqualsTo('empty')
+		this._register(
+			registerAction2(
+				class extends Action2 {
+					constructor() {
+						super({
+							id: 'workbench.action.openAccessibilitySettings',
+							title: nls.localize2('openAccessibilitySettings', 'Open Accessibility Settings'),
+							category,
+							menu: {
+								id: MenuId.CommandPalette,
+								when: WorkbenchStateContext.notEqualsTo('empty')
+							}
+						});
 					}
-				});
-			}
-			async run(accessor: ServicesAccessor) {
-				await accessor.get(IPreferencesService).openSettings({ jsonEditor: false, query: '@tag:accessibility' });
-			}
-		}));
-		this._register(registerAction2(class extends Action2 {
-			constructor() {
-				super({
-					id: 'workbench.action.openWorkspaceSettingsFile',
-					title: nls.localize2('openWorkspaceSettingsFile', "Open Workspace Settings (JSON)"),
-					category,
-					menu: {
-						id: MenuId.CommandPalette,
-						when: CONTEXT_HAS_WORKSPACE_SETTINGS
-					}
-				});
-			}
-			run(accessor: ServicesAccessor, args?: IOpenSettingsActionOptions) {
-				args = sanitizeOpenSettingsArgs(args);
-				return accessor.get(IPreferencesService).openWorkspaceSettings({ jsonEditor: true, ...args });
-			}
-		}));
-		this._register(registerAction2(class extends Action2 {
-			constructor() {
-				super({
-					id: 'workbench.action.openFolderSettings',
-					title: nls.localize2('openFolderSettings', "Open Folder Settings"),
-					category,
-					menu: {
-						id: MenuId.CommandPalette,
-						when: WorkbenchStateContext.isEqualTo('workspace')
-					}
-				});
-			}
-			async run(accessor: ServicesAccessor, args?: IOpenSettingsActionOptions) {
-				const commandService = accessor.get(ICommandService);
-				const preferencesService = accessor.get(IPreferencesService);
-				const workspaceFolder = await commandService.executeCommand<IWorkspaceFolder>(PICK_WORKSPACE_FOLDER_COMMAND_ID);
-				if (workspaceFolder) {
-					args = sanitizeOpenSettingsArgs(args);
-					await preferencesService.openFolderSettings({ folderUri: workspaceFolder.uri, ...args });
-				}
-			}
-		}));
-		this._register(registerAction2(class extends Action2 {
-			constructor() {
-				super({
-					id: 'workbench.action.openFolderSettingsFile',
-					title: nls.localize2('openFolderSettingsFile', "Open Folder Settings (JSON)"),
-					category,
-					menu: {
-						id: MenuId.CommandPalette,
-						when: WorkbenchStateContext.isEqualTo('workspace')
-					}
-				});
-			}
-			async run(accessor: ServicesAccessor, args?: IOpenSettingsActionOptions) {
-				const commandService = accessor.get(ICommandService);
-				const preferencesService = accessor.get(IPreferencesService);
-				const workspaceFolder = await commandService.executeCommand<IWorkspaceFolder>(PICK_WORKSPACE_FOLDER_COMMAND_ID);
-				if (workspaceFolder) {
-					args = sanitizeOpenSettingsArgs(args);
-					await preferencesService.openFolderSettings({ folderUri: workspaceFolder.uri, jsonEditor: true, ...args });
-				}
-			}
-		}));
-		this._register(registerAction2(class extends Action2 {
-			constructor() {
-				super({
-					id: '_workbench.action.openFolderSettings',
-					title: nls.localize('openFolderSettings', "Open Folder Settings"),
-					category,
-					menu: {
-						id: MenuId.ExplorerContext,
-						group: '2_workspace',
-						order: 20,
-						when: ContextKeyExpr.and(ExplorerRootContext, ExplorerFolderContext)
-					}
-				});
-			}
-			async run(accessor: ServicesAccessor, resource?: URI) {
-				if (URI.isUri(resource)) {
-					await accessor.get(IPreferencesService).openFolderSettings({ folderUri: resource });
-				} else {
-					const commandService = accessor.get(ICommandService);
-					const preferencesService = accessor.get(IPreferencesService);
-					const workspaceFolder = await commandService.executeCommand<IWorkspaceFolder>(PICK_WORKSPACE_FOLDER_COMMAND_ID);
-					if (workspaceFolder) {
-						await preferencesService.openFolderSettings({ folderUri: workspaceFolder.uri });
+					async run(accessor: ServicesAccessor) {
+						await accessor.get(IPreferencesService).openSettings({ jsonEditor: false, query: '@tag:accessibility' });
 					}
 				}
-			}
-		}));
-		this._register(registerAction2(class extends Action2 {
-			constructor() {
-				super({
-					id: SETTINGS_EDITOR_COMMAND_FILTER_ONLINE,
-					title: nls.localize({ key: 'miOpenOnlineSettings', comment: ['&& denotes a mnemonic'] }, "&&Online Services Settings"),
-					menu: {
-						id: MenuId.MenubarPreferencesMenu,
-						group: '3_settings',
-						order: 1,
+			)
+		);
+		this._register(
+			registerAction2(
+				class extends Action2 {
+					constructor() {
+						super({
+							id: 'workbench.action.openWorkspaceSettingsFile',
+							title: nls.localize2('openWorkspaceSettingsFile', 'Open Workspace Settings (JSON)'),
+							category,
+							menu: {
+								id: MenuId.CommandPalette,
+								when: CONTEXT_HAS_WORKSPACE_SETTINGS
+							}
+						});
 					}
-				});
-			}
-			run(accessor: ServicesAccessor) {
-				const editorPane = accessor.get(IEditorService).activeEditorPane;
-				if (editorPane instanceof SettingsEditor2) {
-					editorPane.focusSearch(`@tag:usesOnlineServices`);
-				} else {
-					accessor.get(IPreferencesService).openSettings({ jsonEditor: false, query: '@tag:usesOnlineServices' });
+					run(accessor: ServicesAccessor, args?: IOpenSettingsActionOptions) {
+						args = sanitizeOpenSettingsArgs(args);
+						return accessor.get(IPreferencesService).openWorkspaceSettings({ jsonEditor: true, ...args });
+					}
 				}
-			}
-		}));
-		this._register(registerAction2(class extends Action2 {
-			constructor() {
-				super({
-					id: SETTINGS_EDITOR_COMMAND_TOGGLE_AI_SEARCH,
-					precondition: CONTEXT_SETTINGS_EDITOR,
-					keybinding: {
-						primary: KeyMod.CtrlCmd | KeyCode.KeyI,
-						weight: KeybindingWeight.EditorContrib,
-						when: CONTEXT_AI_SETTING_RESULTS_AVAILABLE
-					},
-					category,
-					f1: true,
-					title: nls.localize2('settings.toggleAiSearch', "Toggle AI Settings Search")
-				});
-			}
-			run(accessor: ServicesAccessor) {
-				const editorPane = accessor.get(IEditorService).activeEditorPane;
-				if (editorPane instanceof SettingsEditor2) {
-					editorPane.toggleAiSearch();
+			)
+		);
+		this._register(
+			registerAction2(
+				class extends Action2 {
+					constructor() {
+						super({
+							id: 'workbench.action.openFolderSettings',
+							title: nls.localize2('openFolderSettings', 'Open Folder Settings'),
+							category,
+							menu: {
+								id: MenuId.CommandPalette,
+								when: WorkbenchStateContext.isEqualTo('workspace')
+							}
+						});
+					}
+					async run(accessor: ServicesAccessor, args?: IOpenSettingsActionOptions) {
+						const commandService = accessor.get(ICommandService);
+						const preferencesService = accessor.get(IPreferencesService);
+						const workspaceFolder = await commandService.executeCommand<IWorkspaceFolder>(PICK_WORKSPACE_FOLDER_COMMAND_ID);
+						if (workspaceFolder) {
+							args = sanitizeOpenSettingsArgs(args);
+							await preferencesService.openFolderSettings({ folderUri: workspaceFolder.uri, ...args });
+						}
+					}
 				}
-			}
-		}));
-		this._register(registerAction2(class extends Action2 {
-			constructor() {
-				super({
-					id: SETTINGS_EDITOR_COMMAND_FILTER_UNTRUSTED,
-					title: nls.localize2('filterUntrusted', "Show untrusted workspace settings"),
-				});
-			}
-			run(accessor: ServicesAccessor) {
-				accessor.get(IPreferencesService).openWorkspaceSettings({ jsonEditor: false, query: `@tag:${REQUIRE_TRUSTED_WORKSPACE_SETTING_TAG}` });
-			}
-		}));
+			)
+		);
+		this._register(
+			registerAction2(
+				class extends Action2 {
+					constructor() {
+						super({
+							id: 'workbench.action.openFolderSettingsFile',
+							title: nls.localize2('openFolderSettingsFile', 'Open Folder Settings (JSON)'),
+							category,
+							menu: {
+								id: MenuId.CommandPalette,
+								when: WorkbenchStateContext.isEqualTo('workspace')
+							}
+						});
+					}
+					async run(accessor: ServicesAccessor, args?: IOpenSettingsActionOptions) {
+						const commandService = accessor.get(ICommandService);
+						const preferencesService = accessor.get(IPreferencesService);
+						const workspaceFolder = await commandService.executeCommand<IWorkspaceFolder>(PICK_WORKSPACE_FOLDER_COMMAND_ID);
+						if (workspaceFolder) {
+							args = sanitizeOpenSettingsArgs(args);
+							await preferencesService.openFolderSettings({ folderUri: workspaceFolder.uri, jsonEditor: true, ...args });
+						}
+					}
+				}
+			)
+		);
+		this._register(
+			registerAction2(
+				class extends Action2 {
+					constructor() {
+						super({
+							id: '_workbench.action.openFolderSettings',
+							title: nls.localize('openFolderSettings', 'Open Folder Settings'),
+							category,
+							menu: {
+								id: MenuId.ExplorerContext,
+								group: '2_workspace',
+								order: 20,
+								when: ContextKeyExpr.and(ExplorerRootContext, ExplorerFolderContext)
+							}
+						});
+					}
+					async run(accessor: ServicesAccessor, resource?: URI) {
+						if (URI.isUri(resource)) {
+							await accessor.get(IPreferencesService).openFolderSettings({ folderUri: resource });
+						} else {
+							const commandService = accessor.get(ICommandService);
+							const preferencesService = accessor.get(IPreferencesService);
+							const workspaceFolder = await commandService.executeCommand<IWorkspaceFolder>(PICK_WORKSPACE_FOLDER_COMMAND_ID);
+							if (workspaceFolder) {
+								await preferencesService.openFolderSettings({ folderUri: workspaceFolder.uri });
+							}
+						}
+					}
+				}
+			)
+		);
+		this._register(
+			registerAction2(
+				class extends Action2 {
+					constructor() {
+						super({
+							id: SETTINGS_EDITOR_COMMAND_FILTER_ONLINE,
+							title: nls.localize({ key: 'miOpenOnlineSettings', comment: ['&& denotes a mnemonic'] }, '&&Online Services Settings'),
+							menu: {
+								id: MenuId.MenubarPreferencesMenu,
+								group: '3_settings',
+								order: 1
+							}
+						});
+					}
+					run(accessor: ServicesAccessor) {
+						const editorPane = accessor.get(IEditorService).activeEditorPane;
+						if (editorPane instanceof SettingsEditor2) {
+							editorPane.focusSearch(`@tag:usesOnlineServices`);
+						} else {
+							accessor.get(IPreferencesService).openSettings({ jsonEditor: false, query: '@tag:usesOnlineServices' });
+						}
+					}
+				}
+			)
+		);
+		this._register(
+			registerAction2(
+				class extends Action2 {
+					constructor() {
+						super({
+							id: SETTINGS_EDITOR_COMMAND_TOGGLE_AI_SEARCH,
+							precondition: CONTEXT_SETTINGS_EDITOR,
+							keybinding: {
+								primary: KeyMod.CtrlCmd | KeyCode.KeyI,
+								weight: KeybindingWeight.EditorContrib,
+								when: CONTEXT_AI_SETTING_RESULTS_AVAILABLE
+							},
+							category,
+							f1: true,
+							title: nls.localize2('settings.toggleAiSearch', 'Toggle AI Settings Search')
+						});
+					}
+					run(accessor: ServicesAccessor) {
+						const editorPane = accessor.get(IEditorService).activeEditorPane;
+						if (editorPane instanceof SettingsEditor2) {
+							editorPane.toggleAiSearch();
+						}
+					}
+				}
+			)
+		);
+		this._register(
+			registerAction2(
+				class extends Action2 {
+					constructor() {
+						super({
+							id: SETTINGS_EDITOR_COMMAND_FILTER_UNTRUSTED,
+							title: nls.localize2('filterUntrusted', 'Show untrusted workspace settings')
+						});
+					}
+					run(accessor: ServicesAccessor) {
+						accessor.get(IPreferencesService).openWorkspaceSettings({ jsonEditor: false, query: `@tag:${REQUIRE_TRUSTED_WORKSPACE_SETTING_TAG}` });
+					}
+				}
+			)
+		);
 
-		this._register(registerAction2(class extends Action2 {
-			constructor() {
-				super({
-					id: SETTINGS_COMMAND_FILTER_TELEMETRY,
-					title: nls.localize({ key: 'miOpenTelemetrySettings', comment: ['&& denotes a mnemonic'] }, "&&Telemetry Settings")
-				});
-			}
-			run(accessor: ServicesAccessor) {
-				const editorPane = accessor.get(IEditorService).activeEditorPane;
-				if (editorPane instanceof SettingsEditor2) {
-					editorPane.focusSearch(`@tag:telemetry`);
-				} else {
-					accessor.get(IPreferencesService).openSettings({ jsonEditor: false, query: '@tag:telemetry' });
+		this._register(
+			registerAction2(
+				class extends Action2 {
+					constructor() {
+						super({
+							id: SETTINGS_COMMAND_FILTER_TELEMETRY,
+							title: nls.localize({ key: 'miOpenTelemetrySettings', comment: ['&& denotes a mnemonic'] }, '&&Telemetry Settings')
+						});
+					}
+					run(accessor: ServicesAccessor) {
+						const editorPane = accessor.get(IEditorService).activeEditorPane;
+						if (editorPane instanceof SettingsEditor2) {
+							editorPane.focusSearch(`@tag:telemetry`);
+						} else {
+							accessor.get(IPreferencesService).openSettings({ jsonEditor: false, query: '@tag:telemetry' });
+						}
+					}
 				}
-			}
-		}));
+			)
+		);
 
 		this.registerSettingsEditorActions();
 
-		this.extensionService.whenInstalledExtensionsRegistered()
-			.then(() => {
-				const remoteAuthority = this.environmentService.remoteAuthority;
-				const hostLabel = this.labelService.getHostLabel(Schemas.vscodeRemote, remoteAuthority) || remoteAuthority;
-				this._register(registerAction2(class extends Action2 {
-					constructor() {
-						super({
-							id: 'workbench.action.openRemoteSettings',
-							title: nls.localize2('openRemoteSettings', "Open Remote Settings ({0})", hostLabel),
-							category,
-							menu: {
-								id: MenuId.CommandPalette,
-								when: RemoteNameContext.notEqualsTo('')
-							}
-						});
+		this.extensionService.whenInstalledExtensionsRegistered().then(() => {
+			const remoteAuthority = this.environmentService.remoteAuthority;
+			const hostLabel = this.labelService.getHostLabel(Schemas.vscodeRemote, remoteAuthority) || remoteAuthority;
+			this._register(
+				registerAction2(
+					class extends Action2 {
+						constructor() {
+							super({
+								id: 'workbench.action.openRemoteSettings',
+								title: nls.localize2('openRemoteSettings', 'Open Remote Settings ({0})', hostLabel),
+								category,
+								menu: {
+									id: MenuId.CommandPalette,
+									when: RemoteNameContext.notEqualsTo('')
+								}
+							});
+						}
+						run(accessor: ServicesAccessor, args?: IOpenSettingsActionOptions) {
+							args = sanitizeOpenSettingsArgs(args);
+							return accessor.get(IPreferencesService).openRemoteSettings(args);
+						}
 					}
-					run(accessor: ServicesAccessor, args?: IOpenSettingsActionOptions) {
-						args = sanitizeOpenSettingsArgs(args);
-						return accessor.get(IPreferencesService).openRemoteSettings(args);
+				)
+			);
+			this._register(
+				registerAction2(
+					class extends Action2 {
+						constructor() {
+							super({
+								id: 'workbench.action.openRemoteSettingsFile',
+								title: nls.localize2('openRemoteSettingsJSON', 'Open Remote Settings (JSON) ({0})', hostLabel),
+								category,
+								menu: {
+									id: MenuId.CommandPalette,
+									when: RemoteNameContext.notEqualsTo('')
+								}
+							});
+						}
+						run(accessor: ServicesAccessor, args?: IOpenSettingsActionOptions) {
+							args = sanitizeOpenSettingsArgs(args);
+							return accessor.get(IPreferencesService).openRemoteSettings({ jsonEditor: true, ...args });
+						}
 					}
-				}));
-				this._register(registerAction2(class extends Action2 {
-					constructor() {
-						super({
-							id: 'workbench.action.openRemoteSettingsFile',
-							title: nls.localize2('openRemoteSettingsJSON', "Open Remote Settings (JSON) ({0})", hostLabel),
-							category,
-							menu: {
-								id: MenuId.CommandPalette,
-								when: RemoteNameContext.notEqualsTo('')
-							}
-						});
-					}
-					run(accessor: ServicesAccessor, args?: IOpenSettingsActionOptions) {
-						args = sanitizeOpenSettingsArgs(args);
-						return accessor.get(IPreferencesService).openRemoteSettings({ jsonEditor: true, ...args });
-					}
-				}));
-			});
+				)
+			);
+		});
 	}
 
 	private registerSettingsEditorActions() {
@@ -600,475 +709,564 @@ class PreferencesActionsContribution extends Disposable implements IWorkbenchCon
 			preferencesEditor?.focusSearch();
 		}
 
-		this._register(registerAction2(class extends Action2 {
-			constructor() {
-				super({
-					id: SETTINGS_EDITOR_COMMAND_SEARCH,
-					precondition: CONTEXT_SETTINGS_EDITOR,
-					keybinding: {
-						primary: KeyMod.CtrlCmd | KeyCode.KeyF,
-						weight: KeybindingWeight.EditorContrib,
-						when: null
-					},
-					category,
-					f1: true,
-					title: nls.localize2('settings.focusSearch', "Focus Settings Search")
-				});
-			}
+		this._register(
+			registerAction2(
+				class extends Action2 {
+					constructor() {
+						super({
+							id: SETTINGS_EDITOR_COMMAND_SEARCH,
+							precondition: CONTEXT_SETTINGS_EDITOR,
+							keybinding: {
+								primary: KeyMod.CtrlCmd | KeyCode.KeyF,
+								weight: KeybindingWeight.EditorContrib,
+								when: null
+							},
+							category,
+							f1: true,
+							title: nls.localize2('settings.focusSearch', 'Focus Settings Search')
+						});
+					}
 
-			run(accessor: ServicesAccessor) { settingsEditorFocusSearch(accessor); }
-		}));
-
-		this._register(registerAction2(class extends Action2 {
-			constructor() {
-				super({
-					id: SETTINGS_EDITOR_COMMAND_CLEAR_SEARCH_RESULTS,
-					precondition: CONTEXT_SETTINGS_EDITOR,
-					keybinding: {
-						primary: KeyCode.Escape,
-						weight: KeybindingWeight.EditorContrib,
-						when: CONTEXT_SETTINGS_SEARCH_FOCUS
-					},
-					category,
-					f1: true,
-					title: nls.localize2('settings.clearResults', "Clear Settings Search Results")
-				});
-			}
-
-			run(accessor: ServicesAccessor) {
-				const preferencesEditor = getPreferencesEditor(accessor);
-				preferencesEditor?.clearSearchResults();
-			}
-		}));
-
-		this._register(registerAction2(class extends Action2 {
-			constructor() {
-				super({
-					id: SETTINGS_EDITOR_COMMAND_FOCUS_FILE,
-					precondition: ContextKeyExpr.and(CONTEXT_SETTINGS_SEARCH_FOCUS, SuggestContext.Visible.toNegated()),
-					title: nls.localize('settings.focusFile', "Focus settings file")
-				});
-			}
-
-			run(accessor: ServicesAccessor): void {
-				const preferencesEditor = getPreferencesEditor(accessor);
-				preferencesEditor?.navigateSearchHistoryNextOrFocusSettings();
-			}
-		}));
-
-		this._register(registerAction2(class extends Action2 {
-			constructor() {
-				super({
-					id: SETTINGS_EDITOR_COMMAND_FOCUS_SETTINGS_FROM_SEARCH,
-					precondition: ContextKeyExpr.and(CONTEXT_SETTINGS_SEARCH_FOCUS, SuggestContext.Visible.toNegated()),
-					keybinding: {
-						primary: KeyCode.DownArrow,
-						weight: KeybindingWeight.WorkbenchContrib + 1,
-						when: ContextKeyExpr.and(CONTEXT_SETTINGS_SEARCH_FOCUS, SuggestContext.Visible.toNegated())
-					},
-					title: nls.localize('settings.focusFile', "Focus settings file")
-				});
-			}
-
-			run(accessor: ServicesAccessor): void {
-				const preferencesEditor = getPreferencesEditor(accessor);
-				preferencesEditor?.navigateSearchHistoryNextOrFocusSettings();
-			}
-		}));
-
-		this._register(registerAction2(class extends Action2 {
-			constructor() {
-				super({
-					id: SETTINGS_EDITOR_COMMAND_SHOW_PREVIOUS_SEARCH,
-					precondition: ContextKeyExpr.and(CONTEXT_SETTINGS_SEARCH_FOCUS, SuggestContext.Visible.toNegated()),
-					keybinding: {
-						primary: KeyCode.UpArrow,
-						weight: KeybindingWeight.WorkbenchContrib + 1,
-						when: ContextKeyExpr.and(CONTEXT_SETTINGS_SEARCH_FOCUS, SuggestContext.Visible.toNegated())
-					},
-					title: nls.localize('settings.showPreviousSearch', "Show Previous Search in Settings")
-				});
-			}
-
-			run(accessor: ServicesAccessor): void {
-				const preferencesEditor = getPreferencesEditor(accessor);
-				preferencesEditor?.navigateSearchHistoryPrevious();
-			}
-		}));
-
-		this._register(registerAction2(class extends Action2 {
-			constructor() {
-				super({
-					id: SETTINGS_EDITOR_COMMAND_FOCUS_SETTINGS_FROM_SEARCH_ON_ENTER,
-					precondition: ContextKeyExpr.and(CONTEXT_SETTINGS_SEARCH_FOCUS, SuggestContext.Visible.toNegated()),
-					keybinding: {
-						primary: KeyCode.Enter,
-						weight: KeybindingWeight.WorkbenchContrib,
-						when: ContextKeyExpr.and(CONTEXT_SETTINGS_SEARCH_FOCUS, SuggestContext.Visible.toNegated())
-					},
-					title: nls.localize('settings.focusSettingsFromSearchOnEnter', "Focus First Setting from Search")
-				});
-			}
-
-			run(accessor: ServicesAccessor): void {
-				const preferencesEditor = getPreferencesEditor(accessor);
-				preferencesEditor?.focusFirstSettingFromSearch();
-			}
-		}));
-
-		this._register(registerAction2(class extends Action2 {
-			constructor() {
-				super({
-					id: SETTINGS_EDITOR_COMMAND_FOCUS_SEARCH_FROM_SETTINGS,
-					precondition: ContextKeyExpr.and(CONTEXT_SETTINGS_EDITOR, CONTEXT_SETTINGS_ROW_FOCUS, CONTEXT_SETTINGS_FIRST_ROW_FOCUS),
-					keybinding: {
-						primary: KeyCode.UpArrow,
-						// Win over the list's own `list.focusUp` command so the first row moves focus back to search.
-						weight: KeybindingWeight.WorkbenchContrib + 1,
-						when: null
-					},
-					title: nls.localize('settings.focusSearchFromSettings', "Focus Settings Search from Settings")
-				});
-			}
-
-			run(accessor: ServicesAccessor): void {
-				const preferencesEditor = getPreferencesEditor(accessor);
-				preferencesEditor?.focusSearch();
-			}
-		}));
-
-		this._register(registerAction2(class extends Action2 {
-			constructor() {
-				super({
-					id: SETTINGS_EDITOR_COMMAND_FOCUS_SETTINGS_LIST,
-					precondition: ContextKeyExpr.and(CONTEXT_SETTINGS_EDITOR, CONTEXT_TOC_ROW_FOCUS),
-					keybinding: {
-						primary: KeyCode.Enter,
-						weight: KeybindingWeight.WorkbenchContrib,
-						when: null
-					},
-					title: nls.localize('settings.focusSettingsList', "Focus settings list")
-				});
-			}
-
-			run(accessor: ServicesAccessor): void {
-				const preferencesEditor = getPreferencesEditor(accessor);
-				if (preferencesEditor instanceof SettingsEditor2) {
-					preferencesEditor.focusSettings();
+					run(accessor: ServicesAccessor) {
+						settingsEditorFocusSearch(accessor);
+					}
 				}
-			}
-		}));
+			)
+		);
 
-		this._register(registerAction2(class extends Action2 {
-			constructor() {
-				super({
-					id: SETTINGS_EDITOR_COMMAND_FOCUS_TOC,
-					precondition: CONTEXT_SETTINGS_EDITOR,
-					f1: true,
-					keybinding: [
-						{
-							primary: KeyCode.LeftArrow,
-							weight: KeybindingWeight.WorkbenchContrib,
-							when: CONTEXT_SETTINGS_ROW_FOCUS
-						}],
-					category,
-					title: nls.localize2('settings.focusSettingsTOC', "Focus Settings Table of Contents")
-				});
-			}
+		this._register(
+			registerAction2(
+				class extends Action2 {
+					constructor() {
+						super({
+							id: SETTINGS_EDITOR_COMMAND_CLEAR_SEARCH_RESULTS,
+							precondition: CONTEXT_SETTINGS_EDITOR,
+							keybinding: {
+								primary: KeyCode.Escape,
+								weight: KeybindingWeight.EditorContrib,
+								when: CONTEXT_SETTINGS_SEARCH_FOCUS
+							},
+							category,
+							f1: true,
+							title: nls.localize2('settings.clearResults', 'Clear Settings Search Results')
+						});
+					}
 
-			run(accessor: ServicesAccessor): void {
-				const preferencesEditor = getPreferencesEditor(accessor);
-				if (!(preferencesEditor instanceof SettingsEditor2)) {
-					return;
+					run(accessor: ServicesAccessor) {
+						const preferencesEditor = getPreferencesEditor(accessor);
+						preferencesEditor?.clearSearchResults();
+					}
 				}
+			)
+		);
 
-				preferencesEditor.focusTOC();
-			}
-		}));
+		this._register(
+			registerAction2(
+				class extends Action2 {
+					constructor() {
+						super({
+							id: SETTINGS_EDITOR_COMMAND_FOCUS_FILE,
+							precondition: ContextKeyExpr.and(CONTEXT_SETTINGS_SEARCH_FOCUS, SuggestContext.Visible.toNegated()),
+							title: nls.localize('settings.focusFile', 'Focus settings file')
+						});
+					}
 
-		this._register(registerAction2(class extends Action2 {
-			constructor() {
-				super({
-					id: SETTINGS_EDITOR_COMMAND_FOCUS_CONTROL,
-					precondition: ContextKeyExpr.and(CONTEXT_SETTINGS_EDITOR, CONTEXT_SETTINGS_ROW_FOCUS),
-					keybinding: {
-						primary: KeyCode.Enter,
-						weight: KeybindingWeight.WorkbenchContrib,
-					},
-					title: nls.localize('settings.focusSettingControl', "Focus Setting Control")
-				});
-			}
-
-			run(accessor: ServicesAccessor): void {
-				const preferencesEditor = getPreferencesEditor(accessor);
-				if (!(preferencesEditor instanceof SettingsEditor2)) {
-					return;
+					run(accessor: ServicesAccessor): void {
+						const preferencesEditor = getPreferencesEditor(accessor);
+						preferencesEditor?.navigateSearchHistoryNextOrFocusSettings();
+					}
 				}
+			)
+		);
 
-				const activeElement = preferencesEditor.getContainer()?.ownerDocument.activeElement;
-				if (activeElement?.classList.contains('monaco-list')) {
-					preferencesEditor.focusSettings(true);
+		this._register(
+			registerAction2(
+				class extends Action2 {
+					constructor() {
+						super({
+							id: SETTINGS_EDITOR_COMMAND_FOCUS_SETTINGS_FROM_SEARCH,
+							precondition: ContextKeyExpr.and(CONTEXT_SETTINGS_SEARCH_FOCUS, SuggestContext.Visible.toNegated()),
+							keybinding: {
+								primary: KeyCode.DownArrow,
+								weight: KeybindingWeight.WorkbenchContrib + 1,
+								when: ContextKeyExpr.and(CONTEXT_SETTINGS_SEARCH_FOCUS, SuggestContext.Visible.toNegated())
+							},
+							title: nls.localize('settings.focusFile', 'Focus settings file')
+						});
+					}
+
+					run(accessor: ServicesAccessor): void {
+						const preferencesEditor = getPreferencesEditor(accessor);
+						preferencesEditor?.navigateSearchHistoryNextOrFocusSettings();
+					}
 				}
-			}
-		}));
+			)
+		);
 
-		this._register(registerAction2(class extends Action2 {
-			constructor() {
-				super({
-					id: SETTINGS_EDITOR_COMMAND_SHOW_CONTEXT_MENU,
-					precondition: CONTEXT_SETTINGS_EDITOR,
-					keybinding: {
-						primary: KeyMod.Shift | KeyCode.F9,
-						weight: KeybindingWeight.WorkbenchContrib,
-						when: null
-					},
-					f1: true,
-					category,
-					title: nls.localize2('settings.showContextMenu', "Show Setting Context Menu")
-				});
-			}
+		this._register(
+			registerAction2(
+				class extends Action2 {
+					constructor() {
+						super({
+							id: SETTINGS_EDITOR_COMMAND_SHOW_PREVIOUS_SEARCH,
+							precondition: ContextKeyExpr.and(CONTEXT_SETTINGS_SEARCH_FOCUS, SuggestContext.Visible.toNegated()),
+							keybinding: {
+								primary: KeyCode.UpArrow,
+								weight: KeybindingWeight.WorkbenchContrib + 1,
+								when: ContextKeyExpr.and(CONTEXT_SETTINGS_SEARCH_FOCUS, SuggestContext.Visible.toNegated())
+							},
+							title: nls.localize('settings.showPreviousSearch', 'Show Previous Search in Settings')
+						});
+					}
 
-			run(accessor: ServicesAccessor): void {
-				const preferencesEditor = getPreferencesEditor(accessor);
-				if (preferencesEditor instanceof SettingsEditor2) {
-					preferencesEditor.showContextMenu();
+					run(accessor: ServicesAccessor): void {
+						const preferencesEditor = getPreferencesEditor(accessor);
+						preferencesEditor?.navigateSearchHistoryPrevious();
+					}
 				}
-			}
-		}));
+			)
+		);
 
-		this._register(registerAction2(class extends Action2 {
-			constructor() {
-				super({
-					id: SETTINGS_EDITOR_COMMAND_FOCUS_UP,
-					precondition: ContextKeyExpr.and(CONTEXT_SETTINGS_EDITOR, CONTEXT_SETTINGS_SEARCH_FOCUS.toNegated(), CONTEXT_SETTINGS_JSON_EDITOR.toNegated()),
-					keybinding: {
-						primary: KeyCode.Escape,
-						weight: KeybindingWeight.WorkbenchContrib,
-						when: null
-					},
-					f1: true,
-					category,
-					title: nls.localize2('settings.focusLevelUp', "Move Focus Up One Level")
-				});
-			}
+		this._register(
+			registerAction2(
+				class extends Action2 {
+					constructor() {
+						super({
+							id: SETTINGS_EDITOR_COMMAND_FOCUS_SETTINGS_FROM_SEARCH_ON_ENTER,
+							precondition: ContextKeyExpr.and(CONTEXT_SETTINGS_SEARCH_FOCUS, SuggestContext.Visible.toNegated()),
+							keybinding: {
+								primary: KeyCode.Enter,
+								weight: KeybindingWeight.WorkbenchContrib,
+								when: ContextKeyExpr.and(CONTEXT_SETTINGS_SEARCH_FOCUS, SuggestContext.Visible.toNegated())
+							},
+							title: nls.localize('settings.focusSettingsFromSearchOnEnter', 'Focus First Setting from Search')
+						});
+					}
 
-			run(accessor: ServicesAccessor): void {
-				const preferencesEditor = getPreferencesEditor(accessor);
-				if (!(preferencesEditor instanceof SettingsEditor2)) {
-					return;
+					run(accessor: ServicesAccessor): void {
+						const preferencesEditor = getPreferencesEditor(accessor);
+						preferencesEditor?.focusFirstSettingFromSearch();
+					}
 				}
+			)
+		);
 
-				if (preferencesEditor.currentFocusContext === SettingsFocusContext.SettingControl) {
-					preferencesEditor.focusSettings();
-				} else if (preferencesEditor.currentFocusContext === SettingsFocusContext.SettingTree) {
-					preferencesEditor.focusTOC();
-				} else if (preferencesEditor.currentFocusContext === SettingsFocusContext.TableOfContents) {
-					preferencesEditor.focusSearch();
+		this._register(
+			registerAction2(
+				class extends Action2 {
+					constructor() {
+						super({
+							id: SETTINGS_EDITOR_COMMAND_FOCUS_SEARCH_FROM_SETTINGS,
+							precondition: ContextKeyExpr.and(CONTEXT_SETTINGS_EDITOR, CONTEXT_SETTINGS_ROW_FOCUS, CONTEXT_SETTINGS_FIRST_ROW_FOCUS),
+							keybinding: {
+								primary: KeyCode.UpArrow,
+								// Win over the list's own `list.focusUp` command so the first row moves focus back to search.
+								weight: KeybindingWeight.WorkbenchContrib + 1,
+								when: null
+							},
+							title: nls.localize('settings.focusSearchFromSettings', 'Focus Settings Search from Settings')
+						});
+					}
+
+					run(accessor: ServicesAccessor): void {
+						const preferencesEditor = getPreferencesEditor(accessor);
+						preferencesEditor?.focusSearch();
+					}
 				}
-			}
-		}));
+			)
+		);
+
+		this._register(
+			registerAction2(
+				class extends Action2 {
+					constructor() {
+						super({
+							id: SETTINGS_EDITOR_COMMAND_FOCUS_SETTINGS_LIST,
+							precondition: ContextKeyExpr.and(CONTEXT_SETTINGS_EDITOR, CONTEXT_TOC_ROW_FOCUS),
+							keybinding: {
+								primary: KeyCode.Enter,
+								weight: KeybindingWeight.WorkbenchContrib,
+								when: null
+							},
+							title: nls.localize('settings.focusSettingsList', 'Focus settings list')
+						});
+					}
+
+					run(accessor: ServicesAccessor): void {
+						const preferencesEditor = getPreferencesEditor(accessor);
+						if (preferencesEditor instanceof SettingsEditor2) {
+							preferencesEditor.focusSettings();
+						}
+					}
+				}
+			)
+		);
+
+		this._register(
+			registerAction2(
+				class extends Action2 {
+					constructor() {
+						super({
+							id: SETTINGS_EDITOR_COMMAND_FOCUS_TOC,
+							precondition: CONTEXT_SETTINGS_EDITOR,
+							f1: true,
+							keybinding: [
+								{
+									primary: KeyCode.LeftArrow,
+									weight: KeybindingWeight.WorkbenchContrib,
+									when: CONTEXT_SETTINGS_ROW_FOCUS
+								}
+							],
+							category,
+							title: nls.localize2('settings.focusSettingsTOC', 'Focus Settings Table of Contents')
+						});
+					}
+
+					run(accessor: ServicesAccessor): void {
+						const preferencesEditor = getPreferencesEditor(accessor);
+						if (!(preferencesEditor instanceof SettingsEditor2)) {
+							return;
+						}
+
+						preferencesEditor.focusTOC();
+					}
+				}
+			)
+		);
+
+		this._register(
+			registerAction2(
+				class extends Action2 {
+					constructor() {
+						super({
+							id: SETTINGS_EDITOR_COMMAND_FOCUS_CONTROL,
+							precondition: ContextKeyExpr.and(CONTEXT_SETTINGS_EDITOR, CONTEXT_SETTINGS_ROW_FOCUS),
+							keybinding: {
+								primary: KeyCode.Enter,
+								weight: KeybindingWeight.WorkbenchContrib
+							},
+							title: nls.localize('settings.focusSettingControl', 'Focus Setting Control')
+						});
+					}
+
+					run(accessor: ServicesAccessor): void {
+						const preferencesEditor = getPreferencesEditor(accessor);
+						if (!(preferencesEditor instanceof SettingsEditor2)) {
+							return;
+						}
+
+						const activeElement = preferencesEditor.getContainer()?.ownerDocument.activeElement;
+						if (activeElement?.classList.contains('monaco-list')) {
+							preferencesEditor.focusSettings(true);
+						}
+					}
+				}
+			)
+		);
+
+		this._register(
+			registerAction2(
+				class extends Action2 {
+					constructor() {
+						super({
+							id: SETTINGS_EDITOR_COMMAND_SHOW_CONTEXT_MENU,
+							precondition: CONTEXT_SETTINGS_EDITOR,
+							keybinding: {
+								primary: KeyMod.Shift | KeyCode.F9,
+								weight: KeybindingWeight.WorkbenchContrib,
+								when: null
+							},
+							f1: true,
+							category,
+							title: nls.localize2('settings.showContextMenu', 'Show Setting Context Menu')
+						});
+					}
+
+					run(accessor: ServicesAccessor): void {
+						const preferencesEditor = getPreferencesEditor(accessor);
+						if (preferencesEditor instanceof SettingsEditor2) {
+							preferencesEditor.showContextMenu();
+						}
+					}
+				}
+			)
+		);
+
+		this._register(
+			registerAction2(
+				class extends Action2 {
+					constructor() {
+						super({
+							id: SETTINGS_EDITOR_COMMAND_FOCUS_UP,
+							precondition: ContextKeyExpr.and(
+								CONTEXT_SETTINGS_EDITOR,
+								CONTEXT_SETTINGS_SEARCH_FOCUS.toNegated(),
+								CONTEXT_SETTINGS_JSON_EDITOR.toNegated()
+							),
+							keybinding: {
+								primary: KeyCode.Escape,
+								weight: KeybindingWeight.WorkbenchContrib,
+								when: null
+							},
+							f1: true,
+							category,
+							title: nls.localize2('settings.focusLevelUp', 'Move Focus Up One Level')
+						});
+					}
+
+					run(accessor: ServicesAccessor): void {
+						const preferencesEditor = getPreferencesEditor(accessor);
+						if (!(preferencesEditor instanceof SettingsEditor2)) {
+							return;
+						}
+
+						if (preferencesEditor.currentFocusContext === SettingsFocusContext.SettingControl) {
+							preferencesEditor.focusSettings();
+						} else if (preferencesEditor.currentFocusContext === SettingsFocusContext.SettingTree) {
+							preferencesEditor.focusTOC();
+						} else if (preferencesEditor.currentFocusContext === SettingsFocusContext.TableOfContents) {
+							preferencesEditor.focusSearch();
+						}
+					}
+				}
+			)
+		);
 	}
 
 	private registerKeybindingsActions() {
 		const that = this;
-		const category = nls.localize2('preferences', "Preferences");
+		const category = nls.localize2('preferences', 'Preferences');
 		const id = 'workbench.action.openGlobalKeybindings';
-		this._register(registerAction2(class extends Action2 {
-			constructor() {
-				super({
-					id,
-					title: nls.localize2('openGlobalKeybindings', "Open Keyboard Shortcuts"),
-					shortTitle: nls.localize('keyboardShortcuts', "Keyboard Shortcuts"),
-					category,
-					icon: preferencesOpenSettingsIcon,
-					keybinding: {
-						when: null,
-						weight: KeybindingWeight.WorkbenchContrib,
-						primary: KeyChord(KeyMod.CtrlCmd | KeyCode.KeyK, KeyMod.CtrlCmd | KeyCode.KeyS)
-					},
-					menu: [
-						{ id: MenuId.CommandPalette },
-						{
-							id: MenuId.EditorTitle,
-							when: ResourceContextKey.Resource.isEqualTo(that.userDataProfileService.currentProfile.keybindingsResource.toString()),
-							group: 'navigation',
-							order: 1,
-						},
-						{
-							id: MenuId.ModalEditorEditorTitle,
-							when: ResourceContextKey.Resource.isEqualTo(that.userDataProfileService.currentProfile.keybindingsResource.toString()),
-							group: 'navigation',
-							order: 1,
-						},
-						{
-							id: MenuId.GlobalActivity,
-							group: '2_configuration',
-							order: 4
-						}
-					]
-				});
-			}
-			run(accessor: ServicesAccessor, ...args: unknown[]) {
-				const query = typeof args[0] === 'string' ? args[0] : undefined;
-				const groupId = getEditorGroupFromArguments(accessor, args)?.id;
-				return accessor.get(IPreferencesService).openGlobalKeybindingSettings(false, { query, groupId });
-			}
-		}));
-		this._register(MenuRegistry.appendMenuItem(MenuId.MenubarPreferencesMenu, {
-			command: {
-				id,
-				title: nls.localize('keyboardShortcuts', "Keyboard Shortcuts"),
-			},
-			group: '2_configuration',
-			order: 4
-		}));
-		this._register(registerAction2(class extends Action2 {
-			constructor() {
-				super({
-					id: 'workbench.action.openDefaultKeybindingsFile',
-					title: nls.localize2('openDefaultKeybindingsFile', "Open Default Keyboard Shortcuts (JSON)"),
-					category,
-					menu: { id: MenuId.CommandPalette }
-				});
-			}
-			run(accessor: ServicesAccessor) {
-				return accessor.get(IPreferencesService).openDefaultKeybindingsFile();
-			}
-		}));
-		this._register(registerAction2(class extends Action2 {
-			constructor() {
-				super({
-					id: 'workbench.action.openGlobalKeybindingsFile',
-					title: nls.localize2('openGlobalKeybindingsFile', "Open Keyboard Shortcuts (JSON)"),
-					category,
-					icon: preferencesOpenSettingsIcon,
-					menu: [
-						{ id: MenuId.CommandPalette },
-						{
-							id: MenuId.EditorTitle,
-							when: ContextKeyExpr.and(CONTEXT_KEYBINDINGS_EDITOR),
-							group: 'navigation',
-						},
-						{
-							id: MenuId.ModalEditorEditorTitle,
-							when: ContextKeyExpr.and(CONTEXT_KEYBINDINGS_EDITOR),
-							group: 'navigation',
-						}
-					]
-				});
-			}
-			run(accessor: ServicesAccessor, ...args: unknown[]) {
-				const groupId = getEditorGroupFromArguments(accessor, args)?.id;
-				return accessor.get(IPreferencesService).openGlobalKeybindingSettings(true, { groupId });
-			}
-		}));
-		this._register(registerAction2(class extends Action2 {
-			constructor() {
-				super({
-					id: KEYBINDINGS_EDITOR_SHOW_DEFAULT_KEYBINDINGS,
-					title: nls.localize2('showDefaultKeybindings', "Show System Keybindings"),
-					menu: [
-						{
-							id: MenuId.EditorTitle,
-							when: ContextKeyExpr.and(CONTEXT_KEYBINDINGS_EDITOR),
-							group: '1_keyboard_preferences_actions'
-						}
-					]
-				});
-			}
-			run(accessor: ServicesAccessor, ...args: unknown[]) {
-				const group = getEditorGroupFromArguments(accessor, args);
-				const editorPane = group?.activeEditorPane;
-				if (editorPane instanceof KeybindingsEditor) {
-					editorPane.search('@source:system');
-				}
-			}
-		}));
-		this._register(registerAction2(class extends Action2 {
-			constructor() {
-				super({
-					id: KEYBINDINGS_EDITOR_SHOW_EXTENSION_KEYBINDINGS,
-					title: nls.localize2('showExtensionKeybindings', "Show Extension Keybindings"),
-					menu: [
-						{
-							id: MenuId.EditorTitle,
-							when: ContextKeyExpr.and(CONTEXT_KEYBINDINGS_EDITOR),
-							group: '1_keyboard_preferences_actions'
-						}
-					]
-				});
-			}
-			run(accessor: ServicesAccessor, ...args: unknown[]) {
-				const group = getEditorGroupFromArguments(accessor, args);
-				const editorPane = group?.activeEditorPane;
-				if (editorPane instanceof KeybindingsEditor) {
-					editorPane.search('@source:extension');
-				}
-			}
-		}));
-		this._register(registerAction2(class extends Action2 {
-			constructor() {
-				super({
-					id: KEYBINDINGS_EDITOR_SHOW_USER_KEYBINDINGS,
-					title: nls.localize2('showUserKeybindings', "Show User Keybindings"),
-					menu: [
-						{
-							id: MenuId.EditorTitle,
-							when: ContextKeyExpr.and(CONTEXT_KEYBINDINGS_EDITOR),
-							group: '1_keyboard_preferences_actions'
-						}
-					]
-				});
-			}
-			run(accessor: ServicesAccessor, ...args: unknown[]) {
-				const group = getEditorGroupFromArguments(accessor, args);
-				const editorPane = group?.activeEditorPane;
-				if (editorPane instanceof KeybindingsEditor) {
-					editorPane.search('@source:user');
-				}
-			}
-		}));
-		this._register(registerAction2(class extends Action2 {
-			constructor() {
-				super({
-					id: KEYBINDINGS_EDITOR_COMMAND_CLEAR_SEARCH_RESULTS,
-					title: nls.localize('clear', "Clear Search Results"),
-					keybinding: {
-						weight: KeybindingWeight.WorkbenchContrib,
-						when: ContextKeyExpr.and(CONTEXT_KEYBINDINGS_EDITOR, CONTEXT_KEYBINDINGS_SEARCH_FOCUS, CONTEXT_KEYBINDINGS_SEARCH_HAS_VALUE),
-						primary: KeyCode.Escape,
+		this._register(
+			registerAction2(
+				class extends Action2 {
+					constructor() {
+						super({
+							id,
+							title: nls.localize2('openGlobalKeybindings', 'Open Keyboard Shortcuts'),
+							shortTitle: nls.localize('keyboardShortcuts', 'Keyboard Shortcuts'),
+							category,
+							icon: preferencesOpenSettingsIcon,
+							keybinding: {
+								when: null,
+								weight: KeybindingWeight.WorkbenchContrib,
+								primary: KeyChord(KeyMod.CtrlCmd | KeyCode.KeyK, KeyMod.CtrlCmd | KeyCode.KeyS)
+							},
+							menu: [
+								{ id: MenuId.CommandPalette },
+								{
+									id: MenuId.EditorTitle,
+									when: ResourceContextKey.Resource.isEqualTo(that.userDataProfileService.currentProfile.keybindingsResource.toString()),
+									group: 'navigation',
+									order: 1
+								},
+								{
+									id: MenuId.ModalEditorEditorTitle,
+									when: ResourceContextKey.Resource.isEqualTo(that.userDataProfileService.currentProfile.keybindingsResource.toString()),
+									group: 'navigation',
+									order: 1
+								},
+								{
+									id: MenuId.GlobalActivity,
+									group: '2_configuration',
+									order: 4
+								}
+							]
+						});
 					}
-				});
-			}
-			run(accessor: ServicesAccessor) {
-				const editorPane = accessor.get(IEditorService).activeEditorPane;
-				if (editorPane instanceof KeybindingsEditor) {
-					editorPane.clearSearchResults();
+					run(accessor: ServicesAccessor, ...args: unknown[]) {
+						const query = typeof args[0] === 'string' ? args[0] : undefined;
+						const groupId = getEditorGroupFromArguments(accessor, args)?.id;
+						return accessor.get(IPreferencesService).openGlobalKeybindingSettings(false, { query, groupId });
+					}
 				}
-			}
-		}));
-
-		this._register(registerAction2(class extends Action2 {
-			constructor() {
-				super({
-					id: KEYBINDINGS_EDITOR_COMMAND_CLEAR_SEARCH_HISTORY,
-					title: nls.localize('clearHistory', "Clear Keyboard Shortcuts Search History"),
-					category,
-					menu: [
-						{
-							id: MenuId.CommandPalette,
-							when: ContextKeyExpr.and(CONTEXT_KEYBINDINGS_EDITOR),
+			)
+		);
+		this._register(
+			MenuRegistry.appendMenuItem(MenuId.MenubarPreferencesMenu, {
+				command: {
+					id,
+					title: nls.localize('keyboardShortcuts', 'Keyboard Shortcuts')
+				},
+				group: '2_configuration',
+				order: 4
+			})
+		);
+		this._register(
+			registerAction2(
+				class extends Action2 {
+					constructor() {
+						super({
+							id: 'workbench.action.openDefaultKeybindingsFile',
+							title: nls.localize2('openDefaultKeybindingsFile', 'Open Default Keyboard Shortcuts (JSON)'),
+							category,
+							menu: { id: MenuId.CommandPalette }
+						});
+					}
+					run(accessor: ServicesAccessor) {
+						return accessor.get(IPreferencesService).openDefaultKeybindingsFile();
+					}
+				}
+			)
+		);
+		this._register(
+			registerAction2(
+				class extends Action2 {
+					constructor() {
+						super({
+							id: 'workbench.action.openGlobalKeybindingsFile',
+							title: nls.localize2('openGlobalKeybindingsFile', 'Open Keyboard Shortcuts (JSON)'),
+							category,
+							icon: preferencesOpenSettingsIcon,
+							menu: [
+								{ id: MenuId.CommandPalette },
+								{
+									id: MenuId.EditorTitle,
+									when: ContextKeyExpr.and(CONTEXT_KEYBINDINGS_EDITOR),
+									group: 'navigation'
+								},
+								{
+									id: MenuId.ModalEditorEditorTitle,
+									when: ContextKeyExpr.and(CONTEXT_KEYBINDINGS_EDITOR),
+									group: 'navigation'
+								}
+							]
+						});
+					}
+					run(accessor: ServicesAccessor, ...args: unknown[]) {
+						const groupId = getEditorGroupFromArguments(accessor, args)?.id;
+						return accessor.get(IPreferencesService).openGlobalKeybindingSettings(true, { groupId });
+					}
+				}
+			)
+		);
+		this._register(
+			registerAction2(
+				class extends Action2 {
+					constructor() {
+						super({
+							id: KEYBINDINGS_EDITOR_SHOW_DEFAULT_KEYBINDINGS,
+							title: nls.localize2('showDefaultKeybindings', 'Show System Keybindings'),
+							menu: [
+								{
+									id: MenuId.EditorTitle,
+									when: ContextKeyExpr.and(CONTEXT_KEYBINDINGS_EDITOR),
+									group: '1_keyboard_preferences_actions'
+								}
+							]
+						});
+					}
+					run(accessor: ServicesAccessor, ...args: unknown[]) {
+						const group = getEditorGroupFromArguments(accessor, args);
+						const editorPane = group?.activeEditorPane;
+						if (editorPane instanceof KeybindingsEditor) {
+							editorPane.search('@source:system');
 						}
-					]
-				});
-			}
-			run(accessor: ServicesAccessor) {
-				const editorPane = accessor.get(IEditorService).activeEditorPane;
-				if (editorPane instanceof KeybindingsEditor) {
-					editorPane.clearKeyboardShortcutSearchHistory();
+					}
 				}
-			}
-		}));
+			)
+		);
+		this._register(
+			registerAction2(
+				class extends Action2 {
+					constructor() {
+						super({
+							id: KEYBINDINGS_EDITOR_SHOW_EXTENSION_KEYBINDINGS,
+							title: nls.localize2('showExtensionKeybindings', 'Show Extension Keybindings'),
+							menu: [
+								{
+									id: MenuId.EditorTitle,
+									when: ContextKeyExpr.and(CONTEXT_KEYBINDINGS_EDITOR),
+									group: '1_keyboard_preferences_actions'
+								}
+							]
+						});
+					}
+					run(accessor: ServicesAccessor, ...args: unknown[]) {
+						const group = getEditorGroupFromArguments(accessor, args);
+						const editorPane = group?.activeEditorPane;
+						if (editorPane instanceof KeybindingsEditor) {
+							editorPane.search('@source:extension');
+						}
+					}
+				}
+			)
+		);
+		this._register(
+			registerAction2(
+				class extends Action2 {
+					constructor() {
+						super({
+							id: KEYBINDINGS_EDITOR_SHOW_USER_KEYBINDINGS,
+							title: nls.localize2('showUserKeybindings', 'Show User Keybindings'),
+							menu: [
+								{
+									id: MenuId.EditorTitle,
+									when: ContextKeyExpr.and(CONTEXT_KEYBINDINGS_EDITOR),
+									group: '1_keyboard_preferences_actions'
+								}
+							]
+						});
+					}
+					run(accessor: ServicesAccessor, ...args: unknown[]) {
+						const group = getEditorGroupFromArguments(accessor, args);
+						const editorPane = group?.activeEditorPane;
+						if (editorPane instanceof KeybindingsEditor) {
+							editorPane.search('@source:user');
+						}
+					}
+				}
+			)
+		);
+		this._register(
+			registerAction2(
+				class extends Action2 {
+					constructor() {
+						super({
+							id: KEYBINDINGS_EDITOR_COMMAND_CLEAR_SEARCH_RESULTS,
+							title: nls.localize('clear', 'Clear Search Results'),
+							keybinding: {
+								weight: KeybindingWeight.WorkbenchContrib,
+								when: ContextKeyExpr.and(CONTEXT_KEYBINDINGS_EDITOR, CONTEXT_KEYBINDINGS_SEARCH_FOCUS, CONTEXT_KEYBINDINGS_SEARCH_HAS_VALUE),
+								primary: KeyCode.Escape
+							}
+						});
+					}
+					run(accessor: ServicesAccessor) {
+						const editorPane = accessor.get(IEditorService).activeEditorPane;
+						if (editorPane instanceof KeybindingsEditor) {
+							editorPane.clearSearchResults();
+						}
+					}
+				}
+			)
+		);
+
+		this._register(
+			registerAction2(
+				class extends Action2 {
+					constructor() {
+						super({
+							id: KEYBINDINGS_EDITOR_COMMAND_CLEAR_SEARCH_HISTORY,
+							title: nls.localize('clearHistory', 'Clear Keyboard Shortcuts Search History'),
+							category,
+							menu: [
+								{
+									id: MenuId.CommandPalette,
+									when: ContextKeyExpr.and(CONTEXT_KEYBINDINGS_EDITOR)
+								}
+							]
+						});
+					}
+					run(accessor: ServicesAccessor) {
+						const editorPane = accessor.get(IEditorService).activeEditorPane;
+						if (editorPane instanceof KeybindingsEditor) {
+							editorPane.clearKeyboardShortcutSearchHistory();
+						}
+					}
+				}
+			)
+		);
 
 		this.registerKeybindingEditorActions();
 	}
@@ -1279,33 +1477,39 @@ class PreferencesActionsContribution extends Disposable implements IWorkbenchCon
 		const profileScopedActionDisposables = this._register(new DisposableStore());
 		const registerProfileScopedActions = () => {
 			profileScopedActionDisposables.clear();
-			profileScopedActionDisposables.add(registerAction2(class DefineKeybindingAction extends Action2 {
-				constructor() {
-					const when = ResourceContextKey.Resource.isEqualTo(that.userDataProfileService.currentProfile.keybindingsResource.toString());
-					super({
-						id: 'editor.action.defineKeybinding',
-						title: nls.localize2('defineKeybinding.start', "Define Keybinding"),
-						f1: true,
-						precondition: when,
-						keybinding: {
-							weight: KeybindingWeight.WorkbenchContrib,
-							when,
-							primary: KeyChord(KeyMod.CtrlCmd | KeyCode.KeyK, KeyMod.CtrlCmd | KeyCode.KeyK)
-						},
-						menu: {
-							id: MenuId.EditorContent,
-							when,
+			profileScopedActionDisposables.add(
+				registerAction2(
+					class DefineKeybindingAction extends Action2 {
+						constructor() {
+							const when = ResourceContextKey.Resource.isEqualTo(that.userDataProfileService.currentProfile.keybindingsResource.toString());
+							super({
+								id: 'editor.action.defineKeybinding',
+								title: nls.localize2('defineKeybinding.start', 'Define Keybinding'),
+								f1: true,
+								precondition: when,
+								keybinding: {
+									weight: KeybindingWeight.WorkbenchContrib,
+									when,
+									primary: KeyChord(KeyMod.CtrlCmd | KeyCode.KeyK, KeyMod.CtrlCmd | KeyCode.KeyK)
+								},
+								menu: {
+									id: MenuId.EditorContent,
+									when
+								}
+							});
 						}
-					});
-				}
 
-				async run(accessor: ServicesAccessor): Promise<void> {
-					const codeEditor = accessor.get(IEditorService).activeTextEditorControl;
-					if (isCodeEditor(codeEditor)) {
-						codeEditor.getContribution<IDefineKeybindingEditorContribution>(DEFINE_KEYBINDING_EDITOR_CONTRIB_ID)?.showDefineKeybindingWidget();
+						async run(accessor: ServicesAccessor): Promise<void> {
+							const codeEditor = accessor.get(IEditorService).activeTextEditorControl;
+							if (isCodeEditor(codeEditor)) {
+								codeEditor
+									.getContribution<IDefineKeybindingEditorContribution>(DEFINE_KEYBINDING_EDITOR_CONTRIB_ID)
+									?.showDefineKeybindingWidget();
+							}
+						}
 					}
-				}
-			}));
+				)
+			);
 		};
 
 		registerProfileScopedActions();
@@ -1324,7 +1528,10 @@ class PreferencesActionsContribution extends Disposable implements IWorkbenchCon
 						return this.preferencesService.openFolderSettings({ folderUri: folder.uri, jsonEditor: false, groupId });
 					}
 				});
-				const when = ContextKeyExpr.and(ResourceContextKey.Resource.isEqualTo(this.preferencesService.getFolderSettingsResource(folder.uri)!.toString()), ContextKeyExpr.not('isInDiffEditor'));
+				const when = ContextKeyExpr.and(
+					ResourceContextKey.Resource.isEqualTo(this.preferencesService.getFolderSettingsResource(folder.uri)!.toString()),
+					ContextKeyExpr.not('isInDiffEditor')
+				);
 				MenuRegistry.appendMenuItem(MenuId.EditorTitle, {
 					command: {
 						id: commandId,
@@ -1351,12 +1558,11 @@ class PreferencesActionsContribution extends Disposable implements IWorkbenchCon
 }
 
 class SettingsEditorTitleContribution extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.settingsEditorTitleBarActions';
 
 	constructor(
 		@IUserDataProfileService private readonly userDataProfileService: IUserDataProfileService,
-		@IUserDataProfilesService private readonly userDataProfilesService: IUserDataProfilesService,
+		@IUserDataProfilesService private readonly userDataProfilesService: IUserDataProfilesService
 	) {
 		super();
 		this.registerSettingsEditorTitleActions();
@@ -1369,71 +1575,87 @@ class SettingsEditorTitleContribution extends Disposable implements IWorkbenchCo
 				CONTEXT_SETTINGS_EDITOR.toNegated(),
 				ContextKeyExpr.or(
 					ResourceContextKey.Resource.isEqualTo(this.userDataProfileService.currentProfile.settingsResource.toString()),
-					ResourceContextKey.Resource.isEqualTo(this.userDataProfilesService.defaultProfile.settingsResource.toString())),
-				ContextKeyExpr.not('isInDiffEditor'));
+					ResourceContextKey.Resource.isEqualTo(this.userDataProfilesService.defaultProfile.settingsResource.toString())
+				),
+				ContextKeyExpr.not('isInDiffEditor')
+			);
 			registerOpenUserSettingsEditorFromJsonActionDisposables.clear();
-			registerOpenUserSettingsEditorFromJsonActionDisposables.value = registerAction2(class extends Action2 {
-				constructor() {
-					super({
-						id: '_workbench.openUserSettingsEditor',
-						title: OPEN_USER_SETTINGS_UI_TITLE,
-						icon: preferencesOpenSettingsIcon,
-						menu: [{
-							id: MenuId.EditorTitle,
-							when: openUserSettingsEditorWhen,
-							group: 'navigation',
-							order: 1
-						}, {
-							id: MenuId.ModalEditorEditorTitle,
-							when: openUserSettingsEditorWhen,
-							group: 'navigation',
-							order: 1
-						}]
-					});
+			registerOpenUserSettingsEditorFromJsonActionDisposables.value = registerAction2(
+				class extends Action2 {
+					constructor() {
+						super({
+							id: '_workbench.openUserSettingsEditor',
+							title: OPEN_USER_SETTINGS_UI_TITLE,
+							icon: preferencesOpenSettingsIcon,
+							menu: [
+								{
+									id: MenuId.EditorTitle,
+									when: openUserSettingsEditorWhen,
+									group: 'navigation',
+									order: 1
+								},
+								{
+									id: MenuId.ModalEditorEditorTitle,
+									when: openUserSettingsEditorWhen,
+									group: 'navigation',
+									order: 1
+								}
+							]
+						});
+					}
+					run(accessor: ServicesAccessor, ...args: unknown[]) {
+						const sanitizedArgs = sanitizeOpenSettingsArgs(args[0]);
+						const groupId = getEditorGroupFromArguments(accessor, args)?.id;
+						return accessor.get(IPreferencesService).openUserSettings({ jsonEditor: false, ...sanitizedArgs, groupId });
+					}
 				}
-				run(accessor: ServicesAccessor, ...args: unknown[]) {
-					const sanitizedArgs = sanitizeOpenSettingsArgs(args[0]);
-					const groupId = getEditorGroupFromArguments(accessor, args)?.id;
-					return accessor.get(IPreferencesService).openUserSettings({ jsonEditor: false, ...sanitizedArgs, groupId });
-				}
-			});
+			);
 		};
 
 		registerOpenUserSettingsEditorFromJsonAction();
-		this._register(this.userDataProfileService.onDidChangeCurrentProfile(() => {
-			// Force the action to check the context again.
-			registerOpenUserSettingsEditorFromJsonAction();
-		}));
+		this._register(
+			this.userDataProfileService.onDidChangeCurrentProfile(() => {
+				// Force the action to check the context again.
+				registerOpenUserSettingsEditorFromJsonAction();
+			})
+		);
 
 		const openSettingsJsonWhen = ContextKeyExpr.and(CONTEXT_SETTINGS_JSON_EDITOR.toNegated(), CONTEXT_SETTINGS_EDITOR);
-		this._register(registerAction2(class extends Action2 {
-			constructor() {
-				super({
-					id: SETTINGS_EDITOR_COMMAND_SWITCH_TO_JSON,
-					title: nls.localize2('openSettingsJson', "Open Settings (JSON)"),
-					icon: preferencesOpenSettingsIcon,
-					menu: [{
-						id: MenuId.EditorTitle,
-						when: openSettingsJsonWhen,
-						group: 'navigation',
-						order: 1
-					}, {
-						id: MenuId.ModalEditorEditorTitle,
-						when: openSettingsJsonWhen,
-						group: 'navigation',
-						order: 1
-					}]
-				});
-			}
-			run(accessor: ServicesAccessor, ...args: unknown[]) {
-				const group = getEditorGroupFromArguments(accessor, args);
-				const editorPane = group?.activeEditorPane;
-				if (editorPane instanceof SettingsEditor2) {
-					return editorPane.switchToSettingsFile();
+		this._register(
+			registerAction2(
+				class extends Action2 {
+					constructor() {
+						super({
+							id: SETTINGS_EDITOR_COMMAND_SWITCH_TO_JSON,
+							title: nls.localize2('openSettingsJson', 'Open Settings (JSON)'),
+							icon: preferencesOpenSettingsIcon,
+							menu: [
+								{
+									id: MenuId.EditorTitle,
+									when: openSettingsJsonWhen,
+									group: 'navigation',
+									order: 1
+								},
+								{
+									id: MenuId.ModalEditorEditorTitle,
+									when: openSettingsJsonWhen,
+									group: 'navigation',
+									order: 1
+								}
+							]
+						});
+					}
+					run(accessor: ServicesAccessor, ...args: unknown[]) {
+						const group = getEditorGroupFromArguments(accessor, args);
+						const editorPane = group?.activeEditorPane;
+						if (editorPane instanceof SettingsEditor2) {
+							return editorPane.switchToSettingsFile();
+						}
+						return null;
+					}
 				}
-				return null;
-			}
-		}));
+			)
+		);
 	}
 }
 
@@ -1468,7 +1690,9 @@ class SettingsEditorContribution extends Disposable {
 				this.disposables.add(settingsModel);
 				switch (settingsModel.configurationTarget) {
 					case ConfigurationTarget.WORKSPACE:
-						this.currentRenderer = this.disposables.add(this.instantiationService.createInstance(WorkspaceSettingsRenderer, this.editor, settingsModel));
+						this.currentRenderer = this.disposables.add(
+							this.instantiationService.createInstance(WorkspaceSettingsRenderer, this.editor, settingsModel)
+						);
 						break;
 					default:
 						this.currentRenderer = this.disposables.add(this.instantiationService.createInstance(UserSettingsRenderer, this.editor, settingsModel));
@@ -1480,7 +1704,6 @@ class SettingsEditorContribution extends Disposable {
 		}
 	}
 }
-
 
 function getEditorGroupFromArguments(accessor: ServicesAccessor, args: unknown[]): IEditorGroup | undefined {
 	const context = resolveCommandsContext(args, accessor.get(IEditorService), accessor.get(IEditorGroupsService), accessor.get(IListService));
@@ -1497,7 +1720,7 @@ registerEditorContribution(SettingsEditorContribution.ID, SettingsEditorContribu
 // Preferences menu
 
 MenuRegistry.appendMenuItem(MenuId.MenubarFileMenu, {
-	title: nls.localize({ key: 'miPreferences', comment: ['&& denotes a mnemonic'] }, "&&Preferences"),
+	title: nls.localize({ key: 'miPreferences', comment: ['&& denotes a mnemonic'] }, '&&Preferences'),
 	submenu: MenuId.MenubarPreferencesMenu,
 	group: '5_autosave',
 	order: 2,

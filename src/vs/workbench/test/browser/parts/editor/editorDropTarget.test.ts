@@ -20,15 +20,27 @@ import { IThemeService } from '../../../../../platform/theme/common/themeService
 import { TestThemeService } from '../../../../../platform/theme/test/common/testThemeService.js';
 import { IWorkspaceContextService } from '../../../../../platform/workspace/common/workspace.js';
 import { DraggedEditorGroupIdentifier, DraggedEditorIdentifier, registerContentDropTarget, registerInputDropTarget } from '../../../../browser/dnd.js';
-import { DEFAULT_EDITOR_MIN_DIMENSIONS, DEFAULT_EDITOR_PART_OPTIONS, GroupTransferKind, IEditorGroupsView, IEditorGroupView } from '../../../../browser/parts/editor/editor.js';
+import {
+	DEFAULT_EDITOR_MIN_DIMENSIONS,
+	DEFAULT_EDITOR_PART_OPTIONS,
+	GroupTransferKind,
+	IEditorGroupsView,
+	IEditorGroupView
+} from '../../../../browser/parts/editor/editor.js';
 import { EditorDropTarget } from '../../../../browser/parts/editor/editorDropTarget.js';
 import { EditorInputCapabilities, EditorInputWithOptions, GroupIdentifier } from '../../../../common/editor.js';
 import { EditorInput } from '../../../../common/editor/editorInput.js';
-import { GroupDirection, IEditorGroup, IEditorGroupsService, IEditorPart, IMergeGroupOptions, MergeGroupMode } from '../../../../services/editor/common/editorGroupsService.js';
+import {
+	GroupDirection,
+	IEditorGroup,
+	IEditorGroupsService,
+	IEditorPart,
+	IMergeGroupOptions,
+	MergeGroupMode
+} from '../../../../services/editor/common/editorGroupsService.js';
 import { IEditorService } from '../../../../services/editor/common/editorService.js';
 
 suite('EditorDropTarget', () => {
-
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 	const editorTransfer = LocalSelectionTransfer.getInstance<DraggedEditorIdentifier>();
 	const groupTransfer = LocalSelectionTransfer.getInstance<DraggedEditorGroupIdentifier>();
@@ -42,7 +54,22 @@ suite('EditorDropTarget', () => {
 		readonly transferKinds: GroupTransferKind[];
 	}
 
-	function setup(options?: { readonly contentCoversGroup?: boolean; readonly inputAtBottomEdge?: boolean; readonly dragEditor?: boolean; readonly groupWidth?: number; readonly groupMinimumWidth?: number; readonly fromOtherPart?: boolean; readonly moveVeto?: string; readonly closeEmptyGroups?: boolean; readonly sourceCount?: number; readonly dragGroup?: boolean; readonly addsGroupsToSourcePart?: boolean; readonly inputAccepts?: boolean; readonly dropIntoEditor?: boolean; readonly inputArea?: boolean }): ITestSetup {
+	function setup(options?: {
+		readonly contentCoversGroup?: boolean;
+		readonly inputAtBottomEdge?: boolean;
+		readonly dragEditor?: boolean;
+		readonly groupWidth?: number;
+		readonly groupMinimumWidth?: number;
+		readonly fromOtherPart?: boolean;
+		readonly moveVeto?: string;
+		readonly closeEmptyGroups?: boolean;
+		readonly sourceCount?: number;
+		readonly dragGroup?: boolean;
+		readonly addsGroupsToSourcePart?: boolean;
+		readonly inputAccepts?: boolean;
+		readonly dropIntoEditor?: boolean;
+		readonly inputArea?: boolean;
+	}): ITestSetup {
 		const operations: string[] = [];
 		const transferKinds: GroupTransferKind[] = [];
 
@@ -64,51 +91,75 @@ suite('EditorDropTarget', () => {
 			: 'position: absolute; left: 100px; top: 200px; width: 100px; height: 50px;';
 		mainWindow.document.body.appendChild(groupElement);
 		store.add(toDisposable(() => groupElement.remove()));
-		store.add(registerInputDropTarget(input, {
-			accepts: () => options?.inputAccepts ?? true,
-			area,
-			getHint: modifier => modifier ? `Drag here or hold __${modifier}__ to attach` : 'Drag here to attach',
-		}));
+		store.add(
+			registerInputDropTarget(input, {
+				accepts: () => options?.inputAccepts ?? true,
+				area,
+				getHint: modifier => (modifier ? `Drag here or hold __${modifier}__ to attach` : 'Drag here to attach')
+			})
+		);
 		if (options?.contentCoversGroup) {
 			store.add(registerContentDropTarget(content));
 		}
 
-		const editor = new class extends mock<EditorInput>() {
+		const editor = new (class extends mock<EditorInput>() {
 			override readonly typeId = 'testEditorInput';
 			override readonly resource = undefined;
-			override hasCapability(): boolean { return false; }
-			override isDirty(): boolean { return false; }
-			override canMove(): true | string { return options?.moveVeto ?? true; }
-			override getName(): string { return 'editor'; }
-		}();
+			override hasCapability(): boolean {
+				return false;
+			}
+			override isDirty(): boolean {
+				return false;
+			}
+			override canMove(): true | string {
+				return options?.moveVeto ?? true;
+			}
+			override getName(): string {
+				return 'editor';
+			}
+		})();
 		// A group of the part of the source group, where a compact auxiliary window adds its groups instead
-		const addGroupsHere = new class extends mock<IEditorGroupView>() {
+		const addGroupsHere = new (class extends mock<IEditorGroupView>() {
 			override readonly id = 3;
-		}();
-		const groupsView = new class extends mock<IEditorGroupsView>() {
-			override readonly partOptions = { ...DEFAULT_EDITOR_PART_OPTIONS, allowDropIntoGroup: true, splitOnDragAndDrop: true, openSideBySideDirection: 'right' as const, closeEmptyGroups: options?.closeEmptyGroups ?? false };
+		})();
+		const groupsView = new (class extends mock<IEditorGroupsView>() {
+			override readonly partOptions = {
+				...DEFAULT_EDITOR_PART_OPTIONS,
+				allowDropIntoGroup: true,
+				splitOnDragAndDrop: true,
+				openSideBySideDirection: 'right' as const,
+				closeEmptyGroups: options?.closeEmptyGroups ?? false
+			};
 			override getTransferTarget(kind: GroupTransferKind, _source: IEditorGroupView | GroupIdentifier, location: IEditorGroupView): IEditorGroupView {
 				transferKinds.push(kind);
 				return options?.addsGroupsToSourcePart && kind !== GroupTransferKind.Merge ? addGroupsHere : location;
 			}
-		}();
-		const groupView = new class extends mock<IEditorGroupView>() {
+		})();
+		const groupView = new (class extends mock<IEditorGroupView>() {
 			override readonly element = groupElement;
 			override readonly isEmpty = true;
 			override readonly groupsView = groupsView;
 			override readonly minimumWidth = options?.groupMinimumWidth ?? 0;
 			override readonly minimumHeight = 0;
 			// An editor that takes drops into it while the key is held, such as a chat editor
-			override readonly activeEditor = options?.dropIntoEditor ? new class extends mock<EditorInput>() {
-				override readonly typeId = 'droppableEditorInput';
-				override readonly resource = undefined;
-				override hasCapability(capability: EditorInputCapabilities): boolean { return capability === EditorInputCapabilities.CanDropIntoEditor; }
-			}() : null;
-			override isActive(): boolean { return true; }
-			override isSticky(): boolean { return false; }
-			override focus(): void { }
-		}();
-		const sourceGroup = new class extends mock<IEditorGroup>() {
+			override readonly activeEditor = options?.dropIntoEditor
+				? new (class extends mock<EditorInput>() {
+						override readonly typeId = 'droppableEditorInput';
+						override readonly resource = undefined;
+						override hasCapability(capability: EditorInputCapabilities): boolean {
+							return capability === EditorInputCapabilities.CanDropIntoEditor;
+						}
+					})()
+				: null;
+			override isActive(): boolean {
+				return true;
+			}
+			override isSticky(): boolean {
+				return false;
+			}
+			override focus(): void {}
+		})();
+		const sourceGroup = new (class extends mock<IEditorGroup>() {
 			override readonly id = 1;
 			override readonly count = options?.sourceCount ?? 2;
 			override readonly editors = [editor];
@@ -116,56 +167,72 @@ suite('EditorDropTarget', () => {
 				operations.push(`move ${editors.length} editor(s) to ${target === groupView ? 'target group' : 'new group'}`);
 				return true;
 			}
-		}();
-		const newGroup = new class extends mock<IEditorGroup>() {
-			override focus(): void { }
-		}();
+		})();
+		const newGroup = new (class extends mock<IEditorGroup>() {
+			override focus(): void {}
+		})();
 
-		const part = new class extends mock<IEditorPart>() {
+		const part = new (class extends mock<IEditorPart>() {
 			override readonly windowId = mainWindow.vscodeWindowId;
 			override readonly groups = [];
-		}();
-		const otherPart = new class extends mock<IEditorPart>() {
+		})();
+		const otherPart = new (class extends mock<IEditorPart>() {
 			override readonly windowId = mainWindow.vscodeWindowId;
 			override readonly groups = [];
-		}();
+		})();
 
 		const instantiation = store.add(new TestInstantiationService());
 		instantiation.stub(IThemeService, new TestThemeService());
 		instantiation.stub(IConfigurationService, new TestConfigurationService({ 'editor.dropIntoEditor.enabled': !!options?.dropIntoEditor }));
-		instantiation.stub(IEditorGroupsService, new class extends mock<IEditorGroupsService>() {
-			override readonly groups = [groupView];
-			override getGroup(): IEditorGroup { return sourceGroup; }
-			override getPart(group: IEditorGroup): IEditorPart { return options?.fromOtherPart && (group === sourceGroup || group === addGroupsHere) ? otherPart : part; }
-			override moveGroup(group: IEditorGroup, location: IEditorGroup, direction: GroupDirection): IEditorGroup {
-				operations.push(`move group ${direction}`);
-				return newGroup;
-			}
-			override copyGroup(group: IEditorGroup, location: IEditorGroup, direction: GroupDirection): IEditorGroup {
-				operations.push(`copy group ${direction}`);
-				return newGroup;
-			}
-			override mergeGroup(group: IEditorGroup, target: IEditorGroup, options?: IMergeGroupOptions): boolean {
-				operations.push(`merge group${options?.mode === MergeGroupMode.COPY_EDITORS ? ' as copy' : ''}`);
-				return true;
-			}
-			override activateGroup(group: IEditorGroup): IEditorGroup {
-				operations.push('activate');
-				return group;
-			}
-			override addGroup(location: IEditorGroup, direction: GroupDirection): IEditorGroup {
-				operations.push(`split ${direction}`);
-				return newGroup;
-			}
-			override getSize() { return { width: options?.groupWidth ?? 300, height: 300 }; }
-			override setSize(group: IEditorGroup, size: { width: number; height: number }) { operations.push(`size ${size.width}`); }
-		}());
+		instantiation.stub(
+			IEditorGroupsService,
+			new (class extends mock<IEditorGroupsService>() {
+				override readonly groups = [groupView];
+				override getGroup(): IEditorGroup {
+					return sourceGroup;
+				}
+				override getPart(group: IEditorGroup): IEditorPart {
+					return options?.fromOtherPart && (group === sourceGroup || group === addGroupsHere) ? otherPart : part;
+				}
+				override moveGroup(group: IEditorGroup, location: IEditorGroup, direction: GroupDirection): IEditorGroup {
+					operations.push(`move group ${direction}`);
+					return newGroup;
+				}
+				override copyGroup(group: IEditorGroup, location: IEditorGroup, direction: GroupDirection): IEditorGroup {
+					operations.push(`copy group ${direction}`);
+					return newGroup;
+				}
+				override mergeGroup(group: IEditorGroup, target: IEditorGroup, options?: IMergeGroupOptions): boolean {
+					operations.push(`merge group${options?.mode === MergeGroupMode.COPY_EDITORS ? ' as copy' : ''}`);
+					return true;
+				}
+				override activateGroup(group: IEditorGroup): IEditorGroup {
+					operations.push('activate');
+					return group;
+				}
+				override addGroup(location: IEditorGroup, direction: GroupDirection): IEditorGroup {
+					operations.push(`split ${direction}`);
+					return newGroup;
+				}
+				override getSize() {
+					return { width: options?.groupWidth ?? 300, height: 300 };
+				}
+				override setSize(group: IEditorGroup, size: { width: number; height: number }) {
+					operations.push(`size ${size.width}`);
+				}
+			})()
+		);
 		instantiation.stub(IEditorService, {});
 		instantiation.stub(ITreeViewsDnDService, {});
 		instantiation.stub(IWorkspaceContextService, {});
-		instantiation.stub(IDialogService, new class extends mock<IDialogService>() {
-			override async error(message: string): Promise<void> { operations.push(`veto: ${message}`); }
-		}());
+		instantiation.stub(
+			IDialogService,
+			new (class extends mock<IDialogService>() {
+				override async error(message: string): Promise<void> {
+					operations.push(`veto: ${message}`);
+				}
+			})()
+		);
 		store.add(instantiation.createInstance(EditorDropTarget, groupsView, groupElement, {}));
 
 		if (options?.dragGroup) {
@@ -180,7 +247,9 @@ suite('EditorDropTarget', () => {
 	}
 
 	function dispatch(target: Element, type: string, clientX: number, clientY: number, dataTransfer = new DataTransfer(), copy = false): void {
-		target.dispatchEvent(new DragEvent(type, { dataTransfer, clientX, clientY, bubbles: true, cancelable: true, altKey: copy && isMacintosh, ctrlKey: copy && !isMacintosh }));
+		target.dispatchEvent(
+			new DragEvent(type, { dataTransfer, clientX, clientY, bubbles: true, cancelable: true, altKey: copy && isMacintosh, ctrlKey: copy && !isMacintosh })
+		);
 	}
 
 	function getOverlay(groupElement: HTMLElement): HTMLElement | null {
@@ -188,8 +257,12 @@ suite('EditorDropTarget', () => {
 	}
 
 	function getInputHints(overlay: HTMLElement | null) {
-		return [...overlay?.querySelectorAll<HTMLElement>('.input-drop-target-hint') ?? []].map(hint => ({
-			text: hint.textContent, top: hint.style.top, left: hint.style.left, width: hint.style.width, height: hint.style.height,
+		return [...(overlay?.querySelectorAll<HTMLElement>('.input-drop-target-hint') ?? [])].map(hint => ({
+			text: hint.textContent,
+			top: hint.style.top,
+			left: hint.style.left,
+			width: hint.style.width,
+			height: hint.style.height
 		}));
 	}
 
@@ -210,12 +283,15 @@ suite('EditorDropTarget', () => {
 		const overlayOverInput = !!getOverlay(groupElement);
 		dispatch(groupElement, 'dragend', 150, 225);
 
-		assert.deepStrictEqual({ overlayOnInputEnter, overlayOnGroupEnter: !!overlay, coversInput, overlayOverInput }, {
-			overlayOnInputEnter: false,
-			overlayOnGroupEnter: true,
-			coversInput: { clipPath: '', hints: [{ text: 'Drag here to attach', top: '200px', left: '100px', width: '100px', height: '50px' }] },
-			overlayOverInput: false
-		});
+		assert.deepStrictEqual(
+			{ overlayOnInputEnter, overlayOnGroupEnter: !!overlay, coversInput, overlayOverInput },
+			{
+				overlayOnInputEnter: false,
+				overlayOnGroupEnter: true,
+				coversInput: { clipPath: '', hints: [{ text: 'Drag here to attach', top: '200px', left: '100px', width: '100px', height: '50px' }] },
+				overlayOverInput: false
+			}
+		);
 	});
 
 	test('an input drop target that does not take the drag leaves it to the overlay, which covers the input and takes its drop', () => {
@@ -228,11 +304,14 @@ suite('EditorDropTarget', () => {
 		dispatch(overlay!, 'drop', 150, 285);
 		dispatch(groupElement, 'dragend', 150, 285);
 
-		assert.deepStrictEqual({ overlayOnInputEnter: !!overlay, hints, operations }, {
-			overlayOnInputEnter: true,
-			hints: [],
-			operations: [`split ${GroupDirection.DOWN}`, 'move 1 editor(s) to new group']
-		});
+		assert.deepStrictEqual(
+			{ overlayOnInputEnter: !!overlay, hints, operations },
+			{
+				overlayOnInputEnter: true,
+				hints: [],
+				operations: [`split ${GroupDirection.DOWN}`, 'move 1 editor(s) to new group']
+			}
+		);
 	});
 
 	test('where the input takes what drops into the editor, as a chat input in a chat editor does, its hint says to hold the key, in place of the drop into editor prompt', () => {
@@ -243,7 +322,7 @@ suite('EditorDropTarget', () => {
 			const overlay = getOverlay(groupElement);
 			return {
 				hints: getInputHints(overlay).map(hint => hint.text),
-				prompt: overlay?.querySelector<HTMLElement>('.editor-group-overlay-drop-into-prompt')?.style.opacity,
+				prompt: overlay?.querySelector<HTMLElement>('.editor-group-overlay-drop-into-prompt')?.style.opacity
 			};
 		};
 
@@ -252,10 +331,13 @@ suite('EditorDropTarget', () => {
 		const insideArea = dragOver(150, 170);
 		dispatch(groupElement, 'dragend', 150, 170);
 
-		assert.deepStrictEqual({ outsideArea, insideArea }, {
-			outsideArea: { hints: ['Drag here to attach'], prompt: '1' },
-			insideArea: { hints: [`Drag here or hold ${isMacintosh ? '⇧' : 'Shift'} to attach`], prompt: '0' },
-		});
+		assert.deepStrictEqual(
+			{ outsideArea, insideArea },
+			{
+				outsideArea: { hints: ['Drag here to attach'], prompt: '1' },
+				insideArea: { hints: [`Drag here or hold ${isMacintosh ? '⇧' : 'Shift'} to attach`], prompt: '0' }
+			}
+		);
 	});
 
 	test('shows the overlay and splits on an edge drop outside input drop targets', () => {
@@ -268,12 +350,15 @@ suite('EditorDropTarget', () => {
 		dispatch(overlay!, 'drop', 5, 150);
 		dispatch(groupElement, 'dragend', 5, 150);
 
-		assert.deepStrictEqual({ overlayOnEnter: !!overlay, overlayOnEdgeOver, overlayAfterDrop: !!getOverlay(groupElement), operations }, {
-			overlayOnEnter: true,
-			overlayOnEdgeOver: true,
-			overlayAfterDrop: false,
-			operations: [`split ${GroupDirection.LEFT}`, 'move 1 editor(s) to new group']
-		});
+		assert.deepStrictEqual(
+			{ overlayOnEnter: !!overlay, overlayOnEdgeOver, overlayAfterDrop: !!getOverlay(groupElement), operations },
+			{
+				overlayOnEnter: true,
+				overlayOnEdgeOver: true,
+				overlayAfterDrop: false,
+				operations: [`split ${GroupDirection.LEFT}`, 'move 1 editor(s) to new group']
+			}
+		);
 	});
 
 	test('an editor dropped on an edge of a group of another part, which it cannot go to, adds no group and moves nothing', () => {
@@ -309,7 +394,10 @@ suite('EditorDropTarget', () => {
 		dispatch(overlay!, 'drop', 5, 150);
 		dispatch(groupElement, 'dragend', 5, 150);
 
-		assert.deepStrictEqual(operations.filter(operation => !operation.startsWith('size')), [`move group ${GroupDirection.LEFT}`]);
+		assert.deepStrictEqual(
+			operations.filter(operation => !operation.startsWith('size')),
+			[`move group ${GroupDirection.LEFT}`]
+		);
 	});
 
 	test('a group copied by a drop on an edge of another part, whose editor cannot go there, adds no group: the copy shares its editors', () => {
@@ -333,7 +421,10 @@ suite('EditorDropTarget', () => {
 		dispatch(overlay!, 'drop', 5, 150, undefined, true);
 		dispatch(groupElement, 'dragend', 5, 150, undefined, true);
 
-		assert.deepStrictEqual(operations.filter(operation => !operation.startsWith('size')), [`copy group ${GroupDirection.LEFT}`, 'activate']);
+		assert.deepStrictEqual(
+			operations.filter(operation => !operation.startsWith('size')),
+			[`copy group ${GroupDirection.LEFT}`, 'activate']
+		);
 	});
 
 	test('a drop asks the part of the group where the editors land as the operation it runs puts them', () => {
@@ -347,21 +438,24 @@ suite('EditorDropTarget', () => {
 			return transferKinds;
 		};
 
-		assert.deepStrictEqual({
-			groupCopiedOnEdge: drop({ dragGroup: true }, 5, 150, true),
-			groupMovedOnEdge: drop({ dragGroup: true }, 5, 150, false),
-			groupMergedIntoGroup: drop({ dragGroup: true }, 150, 100, false),
-			editorOnEdge: drop({}, 5, 150, false),
-			lastEditorOnEdge: drop({ closeEmptyGroups: true, sourceCount: 1 }, 5, 150, false),
-			editorIntoGroup: drop({}, 150, 100, false),
-		}, {
-			groupCopiedOnEdge: [GroupTransferKind.CopyGroup],
-			groupMovedOnEdge: [GroupTransferKind.MoveGroup],
-			groupMergedIntoGroup: [GroupTransferKind.Merge],
-			editorOnEdge: [GroupTransferKind.AddGroup],
-			lastEditorOnEdge: [GroupTransferKind.MoveGroup],
-			editorIntoGroup: [GroupTransferKind.Merge],
-		});
+		assert.deepStrictEqual(
+			{
+				groupCopiedOnEdge: drop({ dragGroup: true }, 5, 150, true),
+				groupMovedOnEdge: drop({ dragGroup: true }, 5, 150, false),
+				groupMergedIntoGroup: drop({ dragGroup: true }, 150, 100, false),
+				editorOnEdge: drop({}, 5, 150, false),
+				lastEditorOnEdge: drop({ closeEmptyGroups: true, sourceCount: 1 }, 5, 150, false),
+				editorIntoGroup: drop({}, 150, 100, false)
+			},
+			{
+				groupCopiedOnEdge: [GroupTransferKind.CopyGroup],
+				groupMovedOnEdge: [GroupTransferKind.MoveGroup],
+				groupMergedIntoGroup: [GroupTransferKind.Merge],
+				editorOnEdge: [GroupTransferKind.AddGroup],
+				lastEditorOnEdge: [GroupTransferKind.MoveGroup],
+				editorIntoGroup: [GroupTransferKind.Merge]
+			}
+		);
 	});
 
 	test('a group copied by a drop into a group of another part copies each editor, so an editor that is not a singleton is not asked', () => {
@@ -395,11 +489,14 @@ suite('EditorDropTarget', () => {
 		dispatch(overlay!, 'drop', 5, 150);
 		dispatch(groupElement, 'dragend', 5, 150);
 
-		assert.deepStrictEqual({ overlayOnEnter: !!overlay, overlayOnOver, operations }, {
-			overlayOnEnter: true,
-			overlayOnOver: true,
-			operations: [`split ${GroupDirection.LEFT}`, 'move 1 editor(s) to new group']
-		});
+		assert.deepStrictEqual(
+			{ overlayOnEnter: !!overlay, overlayOnOver, operations },
+			{
+				overlayOnEnter: true,
+				overlayOnOver: true,
+				operations: [`split ${GroupDirection.LEFT}`, 'move 1 editor(s) to new group']
+			}
+		);
 	});
 
 	test('over content that handles drops, such as a chat, an editor dropped on its center goes into the group, as a tab, as the overlay shows, and the input still takes them', () => {
@@ -419,11 +516,14 @@ suite('EditorDropTarget', () => {
 		dispatch(getOverlay(groupElement)!, 'drop', 150, 150);
 		dispatch(groupElement, 'dragend', 150, 150);
 
-		assert.deepStrictEqual({ onCenter, inputHints, operations }, {
-			onCenter: { overlay: true, width: '100%', left: '0px' },
-			inputHints: ['Drag here to attach'],
-			operations: ['move 1 editor(s) to target group']
-		});
+		assert.deepStrictEqual(
+			{ onCenter, inputHints, operations },
+			{
+				onCenter: { overlay: true, width: '100%', left: '0px' },
+				inputHints: ['Drag here to attach'],
+				operations: ['move 1 editor(s) to target group']
+			}
+		);
 	});
 
 	test('over content that handles drops, an edge drop shows the size the new group gets, half of the group within the least sizes of the group and of an editor, and gives it that', () => {
@@ -436,10 +536,13 @@ suite('EditorDropTarget', () => {
 		dispatch(getOverlay(groupElement)!, 'drop', 5, 150);
 		dispatch(groupElement, 'dragend', 5, 150);
 
-		assert.deepStrictEqual({ shown, operations }, {
-			shown: `${(220 * 100 / 474).toFixed(2)}%`,
-			operations: [`split ${GroupDirection.LEFT}`, 'size 220', 'move 1 editor(s) to new group']
-		});
+		assert.deepStrictEqual(
+			{ shown, operations },
+			{
+				shown: `${((220 * 100) / 474).toFixed(2)}%`,
+				operations: [`split ${GroupDirection.LEFT}`, 'size 220', 'move 1 editor(s) to new group']
+			}
+		);
 	});
 
 	test('over content that handles drops, the overlay that shows at an edge takes the drop, also when no drag moved over it yet, and the content does not get that drag', () => {
@@ -469,14 +572,24 @@ suite('EditorDropTarget', () => {
 		dispatch(groupElement, 'dragend', 295, 150);
 
 		// The content gets no drag of editors: they split the group at its edges, and go into it in its center
-		assert.deepStrictEqual({ contentDragOvers, shown, taken: [drop.defaultPrevented, dropOnEnter.defaultPrevented], overlayAfter: !!getOverlay(groupElement), operations }, {
-			contentDragOvers: [],
-			// Half of the 300 wide group is less than an editor's least width: the new group shows, and gets, that
-			shown: { width: `${(DEFAULT_EDITOR_MIN_DIMENSIONS.width * 100 / 300).toFixed(2)}%`, height: '100%' },
-			taken: [true, true],
-			overlayAfter: false,
-			operations: [`split ${GroupDirection.LEFT}`, 'size 220', 'move 1 editor(s) to new group', `split ${GroupDirection.RIGHT}`, 'size 220', 'move 1 editor(s) to new group']
-		});
+		assert.deepStrictEqual(
+			{ contentDragOvers, shown, taken: [drop.defaultPrevented, dropOnEnter.defaultPrevented], overlayAfter: !!getOverlay(groupElement), operations },
+			{
+				contentDragOvers: [],
+				// Half of the 300 wide group is less than an editor's least width: the new group shows, and gets, that
+				shown: { width: `${((DEFAULT_EDITOR_MIN_DIMENSIONS.width * 100) / 300).toFixed(2)}%`, height: '100%' },
+				taken: [true, true],
+				overlayAfter: false,
+				operations: [
+					`split ${GroupDirection.LEFT}`,
+					'size 220',
+					'move 1 editor(s) to new group',
+					`split ${GroupDirection.RIGHT}`,
+					'size 220',
+					'move 1 editor(s) to new group'
+				]
+			}
+		);
 	});
 
 	test('content that handles drops, such as a chat that shows its own drop feedback, gets the leave of a drag that leaves it, also through the edge overlay', () => {
@@ -486,11 +599,17 @@ suite('EditorDropTarget', () => {
 		const other = append(mainWindow.document.body, $('div'));
 		store.add(toDisposable(() => other.remove()));
 		const feedback: string[] = [];
-		store.add(new DragAndDropObserver(content, {
-			onDragOver: () => { if (feedback[feedback.length - 1] !== 'show') { feedback.push('show'); } },
-			onDragLeave: () => feedback.push('hide'),
-			onDrop: () => feedback.push('drop')
-		}));
+		store.add(
+			new DragAndDropObserver(content, {
+				onDragOver: () => {
+					if (feedback[feedback.length - 1] !== 'show') {
+						feedback.push('show');
+					}
+				},
+				onDragLeave: () => feedback.push('hide'),
+				onDrop: () => feedback.push('drop')
+			})
+		);
 		const move = (from: Element, to: Element, x: number, y: number) => {
 			dispatch(to, 'dragenter', x, y);
 			dispatch(from, 'dragleave', x, y);
@@ -512,11 +631,14 @@ suite('EditorDropTarget', () => {
 		dispatch(groupElement, 'dragend', 400, 100);
 
 		// Editors split the group, so the content shows no drop feedback for them, but it gets their leave
-		assert.deepStrictEqual({ feedback, overlayAfter: !!getOverlay(groupElement), operations }, {
-			feedback: ['hide', 'hide'],
-			overlayAfter: false,
-			operations: []
-		});
+		assert.deepStrictEqual(
+			{ feedback, overlayAfter: !!getOverlay(groupElement), operations },
+			{
+				feedback: ['hide', 'hide'],
+				overlayAfter: false,
+				operations: []
+			}
+		);
 	});
 
 	test('over content that handles drops, other drags get no edge zones', () => {

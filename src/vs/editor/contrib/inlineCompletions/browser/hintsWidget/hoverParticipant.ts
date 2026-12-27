@@ -11,7 +11,17 @@ import { ICodeEditor, IEditorMouseEvent, MouseTargetType } from '../../../../bro
 import { EditorOption } from '../../../../common/config/editorOptions.js';
 import { Range } from '../../../../common/core/range.js';
 import { IModelDecoration } from '../../../../common/model.js';
-import { HoverAnchor, HoverAnchorType, HoverForeignElementAnchor, IEditorHoverParticipant, IEditorHoverRenderContext, IHoverPart, IRenderedHoverPart, IRenderedHoverParts, RenderedHoverParts } from '../../../hover/browser/hoverTypes.js';
+import {
+	HoverAnchor,
+	HoverAnchorType,
+	HoverForeignElementAnchor,
+	IEditorHoverParticipant,
+	IEditorHoverRenderContext,
+	IHoverPart,
+	IRenderedHoverPart,
+	IRenderedHoverParts,
+	RenderedHoverParts
+} from '../../../hover/browser/hoverTypes.js';
 import { InlineCompletionsController } from '../controller/inlineCompletionsController.js';
 import { InlineSuggestionHintsContentWidget } from './inlineCompletionsHintsWidget.js';
 import { IMarkdownRendererService } from '../../../../../platform/markdown/browser/markdownRenderer.js';
@@ -26,19 +36,14 @@ export class InlineCompletionsHover implements IHoverPart {
 		public readonly owner: IEditorHoverParticipant<InlineCompletionsHover>,
 		public readonly range: Range,
 		public readonly controller: InlineCompletionsController
-	) { }
+	) {}
 
 	public isValidForHoverAnchor(anchor: HoverAnchor): boolean {
-		return (
-			anchor.type === HoverAnchorType.Range
-			&& this.range.startColumn <= anchor.range.startColumn
-			&& this.range.endColumn >= anchor.range.endColumn
-		);
+		return anchor.type === HoverAnchorType.Range && this.range.startColumn <= anchor.range.startColumn && this.range.endColumn >= anchor.range.endColumn;
 	}
 }
 
 export class InlineCompletionsHoverParticipant implements IEditorHoverParticipant<InlineCompletionsHover> {
-
 	public readonly hoverOrdinal: number = 4;
 	public readonly hideCopyButton: boolean = true;
 
@@ -47,9 +52,8 @@ export class InlineCompletionsHoverParticipant implements IEditorHoverParticipan
 		@IAccessibilityService private readonly accessibilityService: IAccessibilityService,
 		@IInstantiationService private readonly _instantiationService: IInstantiationService,
 		@ITelemetryService private readonly _telemetryService: ITelemetryService,
-		@IMarkdownRendererService private readonly _markdownRendererService: IMarkdownRendererService,
-	) {
-	}
+		@IMarkdownRendererService private readonly _markdownRendererService: IMarkdownRendererService
+	) {}
 
 	suggestHoverAnchor(mouseEvent: IEditorMouseEvent): HoverAnchor | null {
 		const controller = InlineCompletionsController.get(this._editor);
@@ -62,7 +66,14 @@ export class InlineCompletionsHoverParticipant implements IEditorHoverParticipan
 			// handle the case where the mouse is over the view zone
 			const viewZoneData = target.detail;
 			if (controller.shouldShowHoverAtViewZone(viewZoneData.viewZoneId)) {
-				return new HoverForeignElementAnchor(1000, this, Range.fromPositions(this._editor.getModel()!.validatePosition(viewZoneData.positionBefore || viewZoneData.position)), mouseEvent.event.posx, mouseEvent.event.posy, false);
+				return new HoverForeignElementAnchor(
+					1000,
+					this,
+					Range.fromPositions(this._editor.getModel()!.validatePosition(viewZoneData.positionBefore || viewZoneData.position)),
+					mouseEvent.event.posx,
+					mouseEvent.event.posy,
+					false
+				);
 			}
 		}
 		if (target.type === MouseTargetType.CONTENT_EMPTY) {
@@ -103,10 +114,13 @@ export class InlineCompletionsHoverParticipant implements IEditorHoverParticipan
 		const disposables = new DisposableStore();
 		const part = hoverParts[0];
 
-		this._telemetryService.publicLog2<{}, {
-			owner: 'hediet';
-			comment: 'This event tracks whenever an inline completion hover is shown.';
-		}>('inlineCompletionHover.shown');
+		this._telemetryService.publicLog2<
+			{},
+			{
+				owner: 'hediet';
+				comment: 'This event tracks whenever an inline completion hover is shown.';
+			}
+		>('inlineCompletionHover.shown');
 
 		if (this.accessibilityService.isScreenReaderOptimized() && !this._editor.getOption(EditorOption.screenReaderAnnounceInlineSuggestion)) {
 			disposables.add(this.renderScreenReaderText(context, part));
@@ -116,29 +130,35 @@ export class InlineCompletionsHoverParticipant implements IEditorHoverParticipan
 		const widgetNode: HTMLElement = document.createElement('div');
 		context.fragment.appendChild(widgetNode);
 
-		disposables.add(autorunWithStore((reader, store) => {
-			const w = store.add(this._instantiationService.createInstance(
-				InlineSuggestionHintsContentWidget.hot.read(reader),
-				this._editor,
-				false,
-				constObservable(null),
-				model.selectedInlineCompletionIndex,
-				model.inlineCompletionsCount,
-				model.activeCommands,
-				model.warning,
-				() => {
-					context.onContentsChanged();
-				},
-			));
-			widgetNode.replaceChildren(w.getDomNode());
-		}));
+		disposables.add(
+			autorunWithStore((reader, store) => {
+				const w = store.add(
+					this._instantiationService.createInstance(
+						InlineSuggestionHintsContentWidget.hot.read(reader),
+						this._editor,
+						false,
+						constObservable(null),
+						model.selectedInlineCompletionIndex,
+						model.inlineCompletionsCount,
+						model.activeCommands,
+						model.warning,
+						() => {
+							context.onContentsChanged();
+						}
+					)
+				);
+				widgetNode.replaceChildren(w.getDomNode());
+			})
+		);
 
 		model.triggerExplicitly();
 
 		const renderedHoverPart: IRenderedHoverPart<InlineCompletionsHover> = {
 			hoverPart: part,
 			hoverElement: widgetNode,
-			dispose() { disposables.dispose(); }
+			dispose() {
+				disposables.dispose();
+			}
 		};
 		return new RenderedHoverParts([renderedHoverPart]);
 	}
@@ -153,27 +173,31 @@ export class InlineCompletionsHoverParticipant implements IEditorHoverParticipan
 		const markdownHoverElement = $('div.hover-row.markdown-hover');
 		const hoverContentsElement = dom.append(markdownHoverElement, $('div.hover-contents', { ['aria-live']: 'assertive' }));
 		const render = (code: string) => {
-			const inlineSuggestionAvailable = nls.localize('inlineSuggestionFollows', "Suggestion:");
-			const renderedContents = disposables.add(this._markdownRendererService.render(new MarkdownString().appendText(inlineSuggestionAvailable).appendCodeblock('text', code), {
-				context: this._editor,
-				asyncRenderCallback: () => {
-					hoverContentsElement.className = 'hover-contents code-hover-contents';
-					context.onContentsChanged();
-				}
-			}));
+			const inlineSuggestionAvailable = nls.localize('inlineSuggestionFollows', 'Suggestion:');
+			const renderedContents = disposables.add(
+				this._markdownRendererService.render(new MarkdownString().appendText(inlineSuggestionAvailable).appendCodeblock('text', code), {
+					context: this._editor,
+					asyncRenderCallback: () => {
+						hoverContentsElement.className = 'hover-contents code-hover-contents';
+						context.onContentsChanged();
+					}
+				})
+			);
 			hoverContentsElement.replaceChildren(renderedContents.element);
 		};
 
-		disposables.add(autorun(reader => {
-			/** @description update hover */
-			const ghostText = part.controller.model.read(reader)?.primaryGhostText.read(reader);
-			if (ghostText) {
-				const lineText = this._editor.getModel()!.getLineContent(ghostText.lineNumber);
-				render(ghostText.renderForScreenReader(lineText));
-			} else {
-				dom.reset(hoverContentsElement);
-			}
-		}));
+		disposables.add(
+			autorun(reader => {
+				/** @description update hover */
+				const ghostText = part.controller.model.read(reader)?.primaryGhostText.read(reader);
+				if (ghostText) {
+					const lineText = this._editor.getModel()!.getLineContent(ghostText.lineNumber);
+					render(ghostText.renderForScreenReader(lineText));
+				} else {
+					dom.reset(hoverContentsElement);
+				}
+			})
+		);
 
 		context.fragment.appendChild(markdownHoverElement);
 		return disposables;

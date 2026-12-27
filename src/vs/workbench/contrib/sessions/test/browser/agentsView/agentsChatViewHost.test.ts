@@ -29,7 +29,6 @@ import { IAgentsViewProvidersService } from '../../../browser/agentsView/agentsV
 import { ISessionsManagementService } from '../../../common/sessionsManagement.js';
 
 suite('AgentsChatViewHost', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	interface IHostOptions {
@@ -49,28 +48,46 @@ suite('AgentsChatViewHost', () => {
 		const composerWidget = upcastPartial<IChatWidget>({});
 		const chatPart = upcastPartial<IAgentsChatPartService>({
 			activeChat: constObservable(undefined),
-			show: async (_target, showOptions) => { calls.push(`show preserveFocus=${showOptions?.preserveFocus}`); },
-			openComposer: async (target, openOptions) => { calls.push(`openComposer ${target?.providerId ? `provider=${target.providerId} ` : ''}sessionType=${target?.sessionTypeId} newComposer=${openOptions?.newComposer}`); },
+			show: async (_target, showOptions) => {
+				calls.push(`show preserveFocus=${showOptions?.preserveFocus}`);
+			},
+			openComposer: async (target, openOptions) => {
+				calls.push(
+					`openComposer ${target?.providerId ? `provider=${target.providerId} ` : ''}sessionType=${target?.sessionTypeId} newComposer=${openOptions?.newComposer}`
+				);
+			},
 			getComposerWidget: async () => composerWidget,
-			openChat: async (session, _chat, openOptions) => { calls.push(`openChat ${session.resource.toString()}${openOptions?.commit ? ' commit' : ''}`); },
+			openChat: async (session, _chat, openOptions) => {
+				calls.push(`openChat ${session.resource.toString()}${openOptions?.commit ? ' commit' : ''}`);
+			},
 			isShowing: () => false,
-			...options.chatPart,
+			...options.chatPart
 		});
 		const content = options.content?.(chatPart) ?? constObservable(chatPart);
 		const host = new AgentsChatViewHost(
 			constObservable(options.ownsNewChat ?? true),
 			chatPart,
-			upcastPartial<ISessionsManagementService>({ getSessionForChatResource: () => undefined, getSession: () => undefined, getAllSessionTypes: () => [], getAllProviderSessionTypes: () => [], getSessions: () => [], onDidChangeSession: () => toDisposable(() => { }), ...options.sessionsManagementService }),
+			upcastPartial<ISessionsManagementService>({
+				getSessionForChatResource: () => undefined,
+				getSession: () => undefined,
+				getAllSessionTypes: () => [],
+				getAllProviderSessionTypes: () => [],
+				getSessions: () => [],
+				onDidChangeSession: () => toDisposable(() => {}),
+				...options.sessionsManagementService
+			}),
 			upcastPartial<IChatWidgetService>({ getAllWidgets: () => options.widgets ?? [] }),
 			upcastPartial<IWorkbenchLayoutService>({ isVisible: () => false }),
-			upcastPartial<IWorkspaceContextService>({ getWorkspace: () => upcastPartial<ReturnType<IWorkspaceContextService['getWorkspace']>>({ folders: [] }) }),
+			upcastPartial<IWorkspaceContextService>({
+				getWorkspace: () => upcastPartial<ReturnType<IWorkspaceContextService['getWorkspace']>>({ folders: [] })
+			}),
 			upcastPartial<IContextKeyService>({ contextMatchesRules: () => options.chatAvailable ?? true }),
 			upcastPartial<IAgentsViewProvidersService>({
 				acquire: () => {
 					options.providersAcquired?.();
 					calls.push('acquire');
 					return toDisposable(() => calls.push('release'));
-				},
+				}
 			}),
 			upcastPartial<IEditorService>({ activeEditor: undefined }),
 			upcastPartial<IChatService>({
@@ -78,10 +95,19 @@ suite('AgentsChatViewHost', () => {
 					calls.push(`hold ${resource.toString()}`);
 					return upcastPartial<IChatModelReference>({ dispose: () => calls.push(`release ${resource.toString()}`) });
 				},
-				...options.chatService,
+				...options.chatService
 			}),
-			upcastPartial<INotificationService>({ info: message => { calls.push(`info ${message}`); return undefined!; }, error: message => { calls.push(`error ${message}`); return undefined!; } }),
-			upcastPartial<IAgentsChatPartFrame>({ content, contentCreated: derived(reader => !!content.read(reader)) }),
+			upcastPartial<INotificationService>({
+				info: message => {
+					calls.push(`info ${message}`);
+					return undefined!;
+				},
+				error: message => {
+					calls.push(`error ${message}`);
+					return undefined!;
+				}
+			}),
+			upcastPartial<IAgentsChatPartFrame>({ content, contentCreated: derived(reader => !!content.read(reader)) })
 		);
 		return { host, calls, composerWidget };
 	}
@@ -101,14 +127,22 @@ suite('AgentsChatViewHost', () => {
 		const lookups: boolean[] = [];
 		const { host, calls } = createHost({
 			// Its session is known only once the providers are registered
-			sessionsManagementService: { getSessionForChatResource: () => { lookups.push(registered); return registered ? owner : undefined; } },
+			sessionsManagementService: {
+				getSessionForChatResource: () => {
+					lookups.push(registered);
+					return registered ? owner : undefined;
+				}
+			},
 			widgets: [widget],
-			providersAcquired: () => registered = true,
+			providersAcquired: () => (registered = true)
 		});
 
 		const opened = await host.openSession(chatResource);
 
-		assert.deepStrictEqual({ opened: opened === widget, lookups, calls }, { opened: true, lookups: [true], calls: ['acquire', 'openChat agent-host-copilot:/session-1', 'release'] });
+		assert.deepStrictEqual(
+			{ opened: opened === widget, lookups, calls },
+			{ opened: true, lookups: [true], calls: ['acquire', 'openChat agent-host-copilot:/session-1', 'release'] }
+		);
 	});
 
 	test('what would show the Chat view gets the widget of the composer it shows, whose submits create the session', async () => {
@@ -117,24 +151,34 @@ suite('AgentsChatViewHost', () => {
 		const revealed = await host.reveal(true);
 		const toggled = await host.toggle();
 
-		assert.deepStrictEqual({ revealed: revealed === composerWidget, toggled, calls }, {
-			revealed: true,
-			toggled: true,
-			calls: ['show preserveFocus=true', 'show preserveFocus=undefined'],
-		});
+		assert.deepStrictEqual(
+			{ revealed: revealed === composerWidget, toggled, calls },
+			{
+				revealed: true,
+				toggled: true,
+				calls: ['show preserveFocus=true', 'show preserveFocus=undefined']
+			}
+		);
 	});
 
 	test('reveals only a session that the chat part shows', async () => {
 		const chatResource = URI.parse('agent-host-copilot:/session-1');
 		const { owner, widget } = sessionOf(chatResource);
-		const showing = createHost({ chatPart: { isShowing: () => true }, sessionsManagementService: { getSessionForChatResource: () => owner }, widgets: [widget] });
+		const showing = createHost({
+			chatPart: { isShowing: () => true },
+			sessionsManagementService: { getSessionForChatResource: () => owner },
+			widgets: [widget]
+		});
 		const notShowing = createHost({ sessionsManagementService: { getSessionForChatResource: () => owner }, widgets: [widget] });
 
-		assert.deepStrictEqual({
-			showing: await showing.host.revealIfShowing(chatResource) === widget,
-			notShowing: await notShowing.host.revealIfShowing(chatResource),
-			notShowingCalls: notShowing.calls,
-		}, { showing: true, notShowing: undefined, notShowingCalls: [] });
+		assert.deepStrictEqual(
+			{
+				showing: (await showing.host.revealIfShowing(chatResource)) === widget,
+				notShowing: await notShowing.host.revealIfShowing(chatResource),
+				notShowingCalls: notShowing.calls
+			},
+			{ showing: true, notShowing: undefined, notShowingCalls: [] }
+		);
 	});
 
 	test('shows nothing while chat is hidden or disabled, such as with AI features off', async () => {
@@ -160,18 +204,38 @@ suite('AgentsChatViewHost', () => {
 		await given.complete(real, true);
 		given.dispose();
 
-		assert.deepStrictEqual({ shown, made, given: calls }, {
-			shown: true,
-			made: ['hold agent-host-copilot:/untitled-1', 'acquire', 'openChat agent-host-copilot:/session-1 commit', 'release', 'release agent-host-copilot:/untitled-1'],
-			given: ['hold agent-host-copilot:/session-1', 'acquire', 'openChat agent-host-copilot:/session-1', 'release', 'release agent-host-copilot:/session-1'],
-		});
+		assert.deepStrictEqual(
+			{ shown, made, given: calls },
+			{
+				shown: true,
+				made: [
+					'hold agent-host-copilot:/untitled-1',
+					'acquire',
+					'openChat agent-host-copilot:/session-1 commit',
+					'release',
+					'release agent-host-copilot:/untitled-1'
+				],
+				given: [
+					'hold agent-host-copilot:/session-1',
+					'acquire',
+					'openChat agent-host-copilot:/session-1',
+					'release',
+					'release agent-host-copilot:/session-1'
+				]
+			}
+		);
 	});
 
-	test('a new session that did not run is not shown: a composer of its provider\'s type shows instead, which gets the request back', async () => {
+	test(`a new session that did not run is not shown: a composer of its provider's type shows instead, which gets the request back`, async () => {
 		const untitled = URI.parse('agent-host-copilot:/untitled-1');
 		const { host, calls, composerWidget } = createHost({
 			// The provider's type of these chats differs from their chat session type, as an agent host's does
-			sessionsManagementService: { getAllProviderSessionTypes: () => [{ providerId: 'local-agent-host', sessionType: upcastPartial<ISessionType>({ id: 'claude', chatSessionType: 'agent-host-claude' }) }, { providerId: 'local-agent-host', sessionType: upcastPartial<ISessionType>({ id: 'copilot', chatSessionType: 'agent-host-copilot' }) }] },
+			sessionsManagementService: {
+				getAllProviderSessionTypes: () => [
+					{ providerId: 'local-agent-host', sessionType: upcastPartial<ISessionType>({ id: 'claude', chatSessionType: 'agent-host-claude' }) },
+					{ providerId: 'local-agent-host', sessionType: upcastPartial<ISessionType>({ id: 'copilot', chatSessionType: 'agent-host-copilot' }) }
+				]
+			}
 		});
 
 		const start = await host.startSession(untitled, { local: false, importingConversation: false });
@@ -179,11 +243,18 @@ suite('AgentsChatViewHost', () => {
 		const composer = await start.createComposer();
 		start.dispose();
 
-		assert.deepStrictEqual({ shown, composer: composer === composerWidget, calls }, {
-			shown: false,
-			composer: true,
-			calls: ['hold agent-host-copilot:/untitled-1', 'openComposer provider=local-agent-host sessionType=copilot newComposer=true', 'release agent-host-copilot:/untitled-1'],
-		});
+		assert.deepStrictEqual(
+			{ shown, composer: composer === composerWidget, calls },
+			{
+				shown: false,
+				composer: true,
+				calls: [
+					'hold agent-host-copilot:/untitled-1',
+					'openComposer provider=local-agent-host sessionType=copilot newComposer=true',
+					'release agent-host-copilot:/untitled-1'
+				]
+			}
+		);
 	});
 
 	test('completing a session that did not run waits for its composer to show, and fails as showing it fails', async () => {
@@ -193,11 +264,14 @@ suite('AgentsChatViewHost', () => {
 
 		const start = await host.startSession(untitled, { local: false, importingConversation: false });
 		let settled = false;
-		const completed = start.complete(untitled, false).finally(() => settled = true);
+		const completed = start.complete(untitled, false).finally(() => (settled = true));
 		await timeout(0);
 		const pendingWhileShowing = !settled;
 		opening.error(new Error('no composer'));
-		const error = await completed.then(() => undefined, (e: Error) => e.message);
+		const error = await completed.then(
+			() => undefined,
+			(e: Error) => e.message
+		);
 		start.dispose();
 
 		assert.deepStrictEqual({ pendingWhileShowing, error }, { pendingWhileShowing: true, error: 'no composer' });
@@ -206,12 +280,18 @@ suite('AgentsChatViewHost', () => {
 	test('does not start local chat, which the chat part does not show', async () => {
 		const { host, calls } = createHost();
 
-		const error = await host.startSession(URI.parse('vscode-chat-session://local/1'), { local: true, importingConversation: false }).then(() => undefined, e => e);
+		const error = await host.startSession(URI.parse('vscode-chat-session://local/1'), { local: true, importingConversation: false }).then(
+			() => undefined,
+			e => e
+		);
 
-		assert.deepStrictEqual({ cancelled: isCancellationError(error), calls }, {
-			cancelled: true,
-			calls: ['info Local chat sessions are not available while chats open in the chat area.'],
-		});
+		assert.deepStrictEqual(
+			{ cancelled: isCancellationError(error), calls },
+			{
+				cancelled: true,
+				calls: ['info Local chat sessions are not available while chats open in the chat area.']
+			}
+		);
 	});
 
 	test('opens a session as restored, committed or keeping the folder when asked to, so that it does not report it as opened', async () => {
@@ -219,9 +299,13 @@ suite('AgentsChatViewHost', () => {
 		const { owner, widget } = sessionOf(chatResource);
 		const opened: string[] = [];
 		const { host } = createHost({
-			chatPart: { openChat: async (_session, _chat, openOptions) => { opened.push(getChatViewHostOpenReason(openOptions)); } },
+			chatPart: {
+				openChat: async (_session, _chat, openOptions) => {
+					opened.push(getChatViewHostOpenReason(openOptions));
+				}
+			},
 			sessionsManagementService: { getSessionForChatResource: () => owner },
-			widgets: [widget],
+			widgets: [widget]
 		});
 
 		await host.openSession(chatResource, { restore: true });
@@ -235,7 +319,14 @@ suite('AgentsChatViewHost', () => {
 	test('deactivated while it loads the session it starts, it releases the session and starts nothing', async () => {
 		const load = new DeferredPromise<void>();
 		const calls: string[] = [];
-		const { host, calls: hostCalls } = createHost({ chatService: { acquireOrLoadSession: async () => { await load.p; return upcastPartial<IChatModelReference>({ dispose: () => calls.push('release model') }); } } });
+		const { host, calls: hostCalls } = createHost({
+			chatService: {
+				acquireOrLoadSession: async () => {
+					await load.p;
+					return upcastPartial<IChatModelReference>({ dispose: () => calls.push('release model') });
+				}
+			}
+		});
 
 		const starting = host.startSession(URI.parse('agent-host-copilot:/untitled-1'), { local: false, importingConversation: false });
 		host.deactivate();
@@ -256,9 +347,12 @@ suite('AgentsChatViewHost', () => {
 		const { owner } = sessionOf(chatResource);
 		const { host, calls } = createHost({
 			sessionsManagementService: {
-				getSessionForChatResource: () => lookup.isSettled ? owner : undefined,
-				onDidChangeSession: listener => { void lookup.p.then(() => listener([])); return toDisposable(() => { }); },
-			},
+				getSessionForChatResource: () => (lookup.isSettled ? owner : undefined),
+				onDidChangeSession: listener => {
+					void lookup.p.then(() => listener([]));
+					return toDisposable(() => {});
+				}
+			}
 		});
 
 		const start = await host.startSession(URI.parse('agent-host-copilot:/untitled-1'), { local: false, importingConversation: false });
@@ -269,7 +363,14 @@ suite('AgentsChatViewHost', () => {
 		const composer = await start.createComposer();
 		start.dispose();
 
-		assert.deepStrictEqual({ shown, composer, calls }, { shown: false, composer: undefined, calls: ['hold agent-host-copilot:/untitled-1', 'acquire', 'release', 'release agent-host-copilot:/untitled-1'] });
+		assert.deepStrictEqual(
+			{ shown, composer, calls },
+			{
+				shown: false,
+				composer: undefined,
+				calls: ['hold agent-host-copilot:/untitled-1', 'acquire', 'release', 'release agent-host-copilot:/untitled-1']
+			}
+		);
 	});
 
 	test('deactivated while it looks a session up, it does not open the chat part', async () => {
@@ -278,10 +379,13 @@ suite('AgentsChatViewHost', () => {
 		const lookup = new DeferredPromise<void>();
 		const { host, calls } = createHost({
 			sessionsManagementService: {
-				getSessionForChatResource: () => lookup.isSettled ? owner : undefined,
-				onDidChangeSession: listener => { void lookup.p.then(() => listener([])); return toDisposable(() => { }); },
+				getSessionForChatResource: () => (lookup.isSettled ? owner : undefined),
+				onDidChangeSession: listener => {
+					void lookup.p.then(() => listener([]));
+					return toDisposable(() => {});
+				}
 			},
-			widgets: [widget],
+			widgets: [widget]
 		});
 
 		const opening = host.openSession(chatResource);
@@ -291,25 +395,31 @@ suite('AgentsChatViewHost', () => {
 		assert.deepStrictEqual({ opened: await opening, calls }, { opened: undefined, calls: ['acquire', 'release'] });
 	});
 
-	test('shows the chats of the window\'s sessions and of the types its providers offer, and leaves other chats, such as local chat, to the Chat view', () => {
+	test(`shows the chats of the window's sessions and of the types its providers offer, and leaves other chats, such as local chat, to the Chat view`, () => {
 		const knownChat = URI.parse('known-chat:/chat-1');
 		const knownSession = URI.parse('known-session:/session-1');
 		const { host } = createHost({
 			sessionsManagementService: {
-				getSessionForChatResource: resource => resource.toString() === knownChat.toString() ? sessionOf(knownChat).owner : undefined,
-				getSession: resource => resource.toString() === knownSession.toString() ? sessionOf(knownSession).owner.session : undefined,
-				getAllSessionTypes: () => [upcastPartial<ISessionType>({ id: 'copilot-cloud', chatSessionType: 'copilot-cloud-agent' }), upcastPartial<ISessionType>({ id: 'local' })],
-			},
+				getSessionForChatResource: resource => (resource.toString() === knownChat.toString() ? sessionOf(knownChat).owner : undefined),
+				getSession: resource => (resource.toString() === knownSession.toString() ? sessionOf(knownSession).owner.session : undefined),
+				getAllSessionTypes: () => [
+					upcastPartial<ISessionType>({ id: 'copilot-cloud', chatSessionType: 'copilot-cloud-agent' }),
+					upcastPartial<ISessionType>({ id: 'local' })
+				]
+			}
 		});
 
-		assert.deepStrictEqual({
-			agentHost: host.canShow(URI.parse('agent-host-copilot:/session-1')),
-			knownChat: host.canShow(knownChat),
-			knownSession: host.canShow(knownSession),
-			untitledOfOfferedType: host.canShow(URI.parse('copilot-cloud-agent:/untitled-1')),
-			local: host.canShow(LocalChatSessionUri.forSession('local-1')),
-			extension: host.canShow(URI.parse('some-extension-chat:/session-1')),
-		}, { agentHost: true, knownChat: true, knownSession: true, untitledOfOfferedType: true, local: false, extension: false });
+		assert.deepStrictEqual(
+			{
+				agentHost: host.canShow(URI.parse('agent-host-copilot:/session-1')),
+				knownChat: host.canShow(knownChat),
+				knownSession: host.canShow(knownSession),
+				untitledOfOfferedType: host.canShow(URI.parse('copilot-cloud-agent:/untitled-1')),
+				local: host.canShow(LocalChatSessionUri.forSession('local-1')),
+				extension: host.canShow(URI.parse('some-extension-chat:/session-1'))
+			},
+			{ agentHost: true, knownChat: true, knownSession: true, untitledOfOfferedType: true, local: false, extension: false }
+		);
 	});
 
 	test('New Chat opens a new-session composer in the chat part, unless chat is hidden or disabled, or the Chat view keeps its New Chat', async () => {
@@ -317,36 +427,57 @@ suite('AgentsChatViewHost', () => {
 		const unavailable = createHost({ chatAvailable: false });
 		const notOwned = createHost({ ownsNewChat: false });
 
-		assert.deepStrictEqual({
-			available: await available.host.newChat(), availableCalls: available.calls,
-			unavailable: await unavailable.host.newChat(), unavailableCalls: unavailable.calls,
-			notOwned: await notOwned.host.newChat(), notOwnedCalls: notOwned.calls,
-		}, {
-			available: true, availableCalls: ['openComposer sessionType=undefined newComposer=true'],
-			unavailable: false, unavailableCalls: [],
-			notOwned: false, notOwnedCalls: [],
-		});
+		assert.deepStrictEqual(
+			{
+				available: await available.host.newChat(),
+				availableCalls: available.calls,
+				unavailable: await unavailable.host.newChat(),
+				unavailableCalls: unavailable.calls,
+				notOwned: await notOwned.host.newChat(),
+				notOwnedCalls: notOwned.calls
+			},
+			{
+				available: true,
+				availableCalls: ['openComposer sessionType=undefined newComposer=true'],
+				unavailable: false,
+				unavailableCalls: [],
+				notOwned: false,
+				notOwnedCalls: []
+			}
+		);
 	});
 
 	test('New Chat aims its composer at a new worktree of a folder, and refuses one without a folder', async () => {
 		const folder = URI.file('/repo');
 		const targets: (INewSessionTarget | undefined)[] = [];
-		const { host } = createHost({ chatPart: { openComposer: async target => { targets.push(target); } } });
-
-		const results = [
-			await host.newChat({ folder, placement: 'worktree' }),
-			await host.newChat({ placement: 'worktree' }),
-		];
-
-		assert.deepStrictEqual({ results, targets: targets.map(target => ({ folder: target?.folderUri?.path, placement: target?.placement })) }, {
-			results: [true, false],
-			targets: [{ folder: '/repo', placement: 'worktree' }],
+		const { host } = createHost({
+			chatPart: {
+				openComposer: async target => {
+					targets.push(target);
+				}
+			}
 		});
+
+		const results = [await host.newChat({ folder, placement: 'worktree' }), await host.newChat({ placement: 'worktree' })];
+
+		assert.deepStrictEqual(
+			{ results, targets: targets.map(target => ({ folder: target?.folderUri?.path, placement: target?.placement })) },
+			{
+				results: [true, false],
+				targets: [{ folder: '/repo', placement: 'worktree' }]
+			}
+		);
 	});
 
 	test('a default New Chat starts with what the user picked last, and one aimed at a target does not', async () => {
 		const requests: (boolean | undefined)[] = [];
-		const { host } = createHost({ chatPart: { openComposer: async (_target, openOptions) => { requests.push(openOptions?.useRememberedPicks); } } });
+		const { host } = createHost({
+			chatPart: {
+				openComposer: async (_target, openOptions) => {
+					requests.push(openOptions?.useRememberedPicks);
+				}
+			}
+		});
 
 		await host.newChat();
 		await host.newChat({ folder: URI.file('/repo'), placement: 'worktree' });
@@ -358,24 +489,47 @@ suite('AgentsChatViewHost', () => {
 		const untitled = URI.parse('agent-host-copilot:/untitled-1');
 		const folder = URI.file('/repo');
 		const targets: (INewSessionTarget | undefined)[] = [];
-		const { host, calls } = createHost({ chatPart: { openComposer: async target => { targets.push(target); } } });
+		const { host, calls } = createHost({
+			chatPart: {
+				openComposer: async target => {
+					targets.push(target);
+				}
+			}
+		});
 
 		const start = await host.startSession(untitled, { local: false, importingConversation: false, target: { folder, placement: 'worktree' } });
 		await start.complete(untitled, false);
 		start.dispose();
-		const refused = await host.startSession(untitled, { local: false, importingConversation: false, target: { placement: 'worktree' } }).then(() => false, error => isCancellationError(error));
+		const refused = await host.startSession(untitled, { local: false, importingConversation: false, target: { placement: 'worktree' } }).then(
+			() => false,
+			error => isCancellationError(error)
+		);
 
-		assert.deepStrictEqual({ refused, targets: targets.map(target => ({ folder: target?.folderUri?.path, placement: target?.placement })), errors: calls.filter(call => call.startsWith('error')).length }, {
-			refused: true,
-			targets: [{ folder: '/repo', placement: 'worktree' }],
-			errors: 1,
-		});
+		assert.deepStrictEqual(
+			{
+				refused,
+				targets: targets.map(target => ({ folder: target?.folderUri?.path, placement: target?.placement })),
+				errors: calls.filter(call => call.startsWith('error')).length
+			},
+			{
+				refused: true,
+				targets: [{ folder: '/repo', placement: 'worktree' }],
+				errors: 1
+			}
+		);
 	});
 
 	test('New Chat resolves only once its composer shows, so that a prompt run in a new chat goes to it, not to the chat shown before', async () => {
 		const opening = new DeferredPromise<void>();
 		const steps: string[] = [];
-		const { host } = createHost({ chatPart: { openComposer: async () => { await opening.p; steps.push('composer shows'); } } });
+		const { host } = createHost({
+			chatPart: {
+				openComposer: async () => {
+					await opening.p;
+					steps.push('composer shows');
+				}
+			}
+		});
 
 		const newChat = host.newChat().then(taken => steps.push(`New Chat resolves ${taken}`));
 		await timeout(0);
@@ -386,12 +540,23 @@ suite('AgentsChatViewHost', () => {
 		assert.deepStrictEqual(steps, ['composer opening', 'composer shows', 'New Chat resolves true']);
 	});
 
-	test('reports the chat of the chat part\'s active tab only once the chat part exists, without creating it', () => {
+	test(`reports the chat of the chat part's active tab only once the chat part exists, without creating it`, () => {
 		const content = observableValue<IAgentsChatPartService | undefined>('content', undefined);
 		const shown: IChatViewHostShownSession = { resource: URI.parse('agent-host-copilot:/session-1'), reason: 'restore' };
 		const read: string[] = [];
 		let created: IAgentsChatPartService | undefined;
-		const { host } = createHost({ content: chatPart => { created = chatPart; return content; }, chatPart: { get shownSession() { read.push('shownSession'); return constObservable(shown); } } });
+		const { host } = createHost({
+			content: chatPart => {
+				created = chatPart;
+				return content;
+			},
+			chatPart: {
+				get shownSession() {
+					read.push('shownSession');
+					return constObservable(shown);
+				}
+			}
+		});
 
 		const before = host.shownSession.get();
 		content.set(created, undefined);

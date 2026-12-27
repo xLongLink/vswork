@@ -6,7 +6,7 @@
 import { Position, Range } from '../modes/languageModes.js';
 
 export function beforeOrSame(p1: Position, p2: Position) {
-	return p1.line < p2.line || p1.line === p2.line && p1.character <= p2.character;
+	return p1.line < p2.line || (p1.line === p2.line && p1.character <= p2.character);
 }
 export function insideRangeButNotSame(r1: Range, r2: Range) {
 	return beforeOrSame(r1.start, r2.start) && beforeOrSame(r2.end, r1.end) && !equalRange(r1, r2);

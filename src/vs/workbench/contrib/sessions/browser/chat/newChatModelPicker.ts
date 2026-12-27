@@ -34,7 +34,7 @@ export class NewChatModelPickerService implements INewChatModelPickerService {
 
 	private readonly _modelPickers = new Set<INewChatModelPicker>();
 
-	constructor(private readonly _focusInput: () => void = () => { }) { }
+	constructor(private readonly _focusInput: () => void = () => {}) {}
 
 	registerModelPicker(modelPicker: INewChatModelPicker): IDisposable {
 		this._modelPickers.add(modelPicker);
@@ -63,9 +63,13 @@ export class NewChatModelPickerService implements INewChatModelPickerService {
 }
 
 /** The composer's models the model picker commands cycle and switch among, in picker order. */
-function getSelectableSessionModels(selection: ISessionModelSelection, languageModelsService: ILanguageModelsService): ILanguageModelChatMetadataAndIdentifier[] {
-	return selection.state.get().models
-		.filter(model => model.metadata.isUserSelectable !== false && !isModelHiddenInPicker(model, id => languageModelsService.isModelHidden(id)))
+function getSelectableSessionModels(
+	selection: ISessionModelSelection,
+	languageModelsService: ILanguageModelsService
+): ILanguageModelChatMetadataAndIdentifier[] {
+	return selection.state
+		.get()
+		.models.filter(model => model.metadata.isUserSelectable !== false && !isModelHiddenInPicker(model, id => languageModelsService.isModelHidden(id)))
 		.sort((a, b) => a.metadata.name.localeCompare(b.metadata.name));
 }
 
@@ -74,10 +78,17 @@ function getSelectableSessionModels(selection: ISessionModelSelection, languageM
  * switching among its selectable models, for the chat input's model commands
  * and their keybindings.
  */
-export function createSessionModelCommands(selection: ISessionModelSelection, languageModelsService: ILanguageModelsService): Pick<IChatInputHostModelSelection, 'switchToNextModel' | 'switchToNextPinnedModel' | 'switchModel'> {
+export function createSessionModelCommands(
+	selection: ISessionModelSelection,
+	languageModelsService: ILanguageModelsService
+): Pick<IChatInputHostModelSelection, 'switchToNextModel' | 'switchToNextPinnedModel' | 'switchModel'> {
 	const switchToNext = (pinnedOnly: boolean) => {
 		const currentIdentifier = selection.state.get().currentModel?.identifier;
-		const nextModel = getNextModelInCycle(getSelectableSessionModels(selection, languageModelsService), currentIdentifier, pinnedOnly ? languageModelsService.getPinnedModelIds() : undefined);
+		const nextModel = getNextModelInCycle(
+			getSelectableSessionModels(selection, languageModelsService),
+			currentIdentifier,
+			pinnedOnly ? languageModelsService.getPinnedModelIds() : undefined
+		);
 		if (nextModel) {
 			selection.selectModel(nextModel.identifier);
 		}
@@ -86,10 +97,12 @@ export function createSessionModelCommands(selection: ISessionModelSelection, la
 		switchToNextModel: () => switchToNext(false),
 		switchToNextPinnedModel: () => switchToNext(true),
 		switchModel: model => {
-			const match = getSelectableSessionModels(selection, languageModelsService).find(candidate => candidate.metadata.vendor === model.vendor && candidate.metadata.id === model.id && candidate.metadata.family === model.family);
+			const match = getSelectableSessionModels(selection, languageModelsService).find(
+				candidate => candidate.metadata.vendor === model.vendor && candidate.metadata.id === model.id && candidate.metadata.family === model.family
+			);
 			if (match) {
 				selection.selectModel(match.identifier);
 			}
-		},
+		}
 	};
 }

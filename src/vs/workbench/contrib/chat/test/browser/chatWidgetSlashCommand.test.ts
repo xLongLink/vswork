@@ -35,22 +35,24 @@ import { MockChatVariablesService } from '../common/mockChatVariables.js';
 import { MockPromptsService } from '../common/promptSyntax/service/mockPromptsService.js';
 
 suite('ChatWidget Slash Commands', () => {
-
 	const disposables = ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('fork prompt cleanup does not inspect the composer for unrelated submissions', () => {
 		const scenarios = [
 			{ resource: URI.parse('agent-host-copilot:/source'), query: 'programmatic prompt', options: undefined },
 			{ resource: URI.parse('agent-host-copilot:/source'), query: undefined, options: { preserveInput: true } },
-			{ resource: URI.parse('local:/source'), query: undefined, options: undefined },
+			{ resource: URI.parse('local:/source'), query: undefined, options: undefined }
 		];
 		const privateMethods = ChatWidget.prototype as unknown as {
-			_createForkPromptInputCleanup(query: string | undefined, options: IChatAcceptInputOptions | undefined): { clear(): void; dispose(): void } | undefined;
+			_createForkPromptInputCleanup(
+				query: string | undefined,
+				options: IChatAcceptInputOptions | undefined
+			): { clear(): void; dispose(): void } | undefined;
 		};
 		for (const { resource, query, options } of scenarios) {
 			const widget = upcastDeepPartial<ChatWidget>({
 				viewModel: { sessionResource: resource },
-				getInput: () => assert.fail('unrelated submissions must not inspect the draft'),
+				getInput: () => assert.fail('unrelated submissions must not inspect the draft')
 			});
 			const cleanup = privateMethods._createForkPromptInputCleanup.call(widget, query, options);
 			assert.strictEqual(cleanup, undefined);
@@ -60,33 +62,49 @@ suite('ChatWidget Slash Commands', () => {
 	test('fork prompt cleanup clears only the unchanged agent-host source input model', () => {
 		const sourceState = observableValue('sourceInput', {
 			inputText: '/fork preserve this',
-			attachments: [{ id: 'source-attachment' }],
+			attachments: [{ id: 'source-attachment' }]
 		});
 		const targetState = observableValue('targetInput', {
 			inputText: 'new target typing',
-			attachments: [{ id: 'target-attachment' }],
+			attachments: [{ id: 'target-attachment' }]
 		});
 		const inputModel = {
 			state: sourceState,
-			setState: (change: Partial<ReturnType<typeof sourceState.get>>) => sourceState.set({ ...sourceState.get(), ...change }, undefined),
+			setState: (change: Partial<ReturnType<typeof sourceState.get>>) => sourceState.set({ ...sourceState.get(), ...change }, undefined)
 		};
 		let input = sourceState.get().inputText;
 		let attachmentIds = new Set(['source-attachment']);
 		const widgetModel = {
 			sessionResource: URI.parse('agent-host-copilot:/source'),
-			model: { inputModel },
+			model: { inputModel }
 		};
 		const widget = {
 			viewModel: widgetModel,
-			chatService: { acquireExistingSession: () => ({ dispose: () => { } }) },
+			chatService: { acquireExistingSession: () => ({ dispose: () => {} }) },
 			getInput: () => input,
-			input: { attachmentModel: { getAttachmentIDs: () => attachmentIds, get attachments() { return sourceState.get().attachments; } } },
+			input: {
+				attachmentModel: {
+					getAttachmentIDs: () => attachmentIds,
+					get attachments() {
+						return sourceState.get().attachments;
+					}
+				}
+			},
 			parsedInput: upcastPartial<IParsedChatRequest>({
-				parts: [new ChatRequestSlashCommandPart(new OffsetRange(0, '/fork'.length), new Range(1, 1, 1, 6), { command: 'fork', detail: 'Fork', locations: [ChatAgentLocation.Chat] })],
-			}),
+				parts: [
+					new ChatRequestSlashCommandPart(new OffsetRange(0, '/fork'.length), new Range(1, 1, 1, 6), {
+						command: 'fork',
+						detail: 'Fork',
+						locations: [ChatAgentLocation.Chat]
+					})
+				]
+			})
 		} as unknown as ChatWidget;
 		const privateMethods = ChatWidget.prototype as unknown as {
-			_createForkPromptInputCleanup(query: string | undefined, options: IChatAcceptInputOptions | undefined): { clear(): void; dispose(): void } | undefined;
+			_createForkPromptInputCleanup(
+				query: string | undefined,
+				options: IChatAcceptInputOptions | undefined
+			): { clear(): void; dispose(): void } | undefined;
 		};
 
 		const cleanup = privateMethods._createForkPromptInputCleanup.call(widget, undefined, undefined);
@@ -122,9 +140,18 @@ suite('ChatWidget Slash Commands', () => {
 
 		input = '  @agent /fork prefixed';
 		(widget as unknown as { parsedInput: IParsedChatRequest }).parsedInput = upcastPartial<IParsedChatRequest>({
-			parts: [new ChatRequestSlashCommandPart(new OffsetRange(9, 14), new Range(1, 10, 1, 15), { command: 'fork', detail: 'Fork', locations: [ChatAgentLocation.Chat] })],
+			parts: [
+				new ChatRequestSlashCommandPart(new OffsetRange(9, 14), new Range(1, 10, 1, 15), {
+					command: 'fork',
+					detail: 'Fork',
+					locations: [ChatAgentLocation.Chat]
+				})
+			]
 		});
-		assert.ok(privateMethods._createForkPromptInputCleanup.call(widget, undefined, undefined), 'a global fork after whitespace and an agent mention owns its prompt');
+		assert.ok(
+			privateMethods._createForkPromptInputCleanup.call(widget, undefined, undefined),
+			'a global fork after whitespace and an agent mention owns its prompt'
+		);
 		input = 'plain text /fork mention';
 		(widget as unknown as { parsedInput: IParsedChatRequest }).parsedInput = upcastPartial<IParsedChatRequest>({ parts: [] });
 		assert.strictEqual(privateMethods._createForkPromptInputCleanup.call(widget, undefined, undefined), undefined);
@@ -137,22 +164,38 @@ suite('ChatWidget Slash Commands', () => {
 		const state = observableValue('sourceInput', { inputText, attachments: [original] });
 		const inputModel = {
 			state,
-			setState: (change: Partial<ReturnType<typeof state.get>>) => state.set({ ...state.get(), ...change }, undefined),
+			setState: (change: Partial<ReturnType<typeof state.get>>) => state.set({ ...state.get(), ...change }, undefined)
 		};
 		const widget = {
 			viewModel: {
 				sessionResource: URI.parse('agent-host-copilot:/source'),
-				model: { inputModel },
+				model: { inputModel }
 			},
-			chatService: { acquireExistingSession: () => ({ dispose: () => { } }) },
+			chatService: { acquireExistingSession: () => ({ dispose: () => {} }) },
 			getInput: () => state.get().inputText,
-			input: { attachmentModel: { getAttachmentIDs: () => new Set(state.get().attachments.map(attachment => attachment.id)), get attachments() { return state.get().attachments; } } },
+			input: {
+				attachmentModel: {
+					getAttachmentIDs: () => new Set(state.get().attachments.map(attachment => attachment.id)),
+					get attachments() {
+						return state.get().attachments;
+					}
+				}
+			},
 			parsedInput: upcastPartial<IParsedChatRequest>({
-				parts: [new ChatRequestSlashCommandPart(new OffsetRange(0, 5), new Range(1, 1, 1, 6), { command: 'fork', detail: 'Fork', locations: [ChatAgentLocation.Chat] })],
-			}),
+				parts: [
+					new ChatRequestSlashCommandPart(new OffsetRange(0, 5), new Range(1, 1, 1, 6), {
+						command: 'fork',
+						detail: 'Fork',
+						locations: [ChatAgentLocation.Chat]
+					})
+				]
+			})
 		} as unknown as ChatWidget;
 		const privateMethods = ChatWidget.prototype as unknown as {
-			_createForkPromptInputCleanup(query: string | undefined, options: IChatAcceptInputOptions | undefined): { clear(): void; dispose(): void } | undefined;
+			_createForkPromptInputCleanup(
+				query: string | undefined,
+				options: IChatAcceptInputOptions | undefined
+			): { clear(): void; dispose(): void } | undefined;
 		};
 		const cleanup = privateMethods._createForkPromptInputCleanup.call(widget, undefined, undefined);
 		assert.ok(cleanup);
@@ -194,8 +237,8 @@ suite('ChatWidget Slash Commands', () => {
 				sessionResource: LocalChatSessionUri.forSession('test-session'),
 				model: {
 					getRequests: () => [],
-					hasActiveRequest: { get: () => hasActiveRequest },
-				},
+					hasActiveRequest: { get: () => hasActiveRequest }
+				}
 			},
 			instantiationService,
 			requestParser: instantiationService.createInstance(ChatRequestParser),
@@ -206,20 +249,25 @@ suite('ChatWidget Slash Commands', () => {
 			chatAgentService: instantiationService.get(IChatAgentService),
 			chatSlashCommandService,
 			chatTipService: mockObject<IChatTipService>()({
-				recordSlashCommandUsage: (command: string) => recordedSlashCommands.push(command),
+				recordSlashCommandUsage: (command: string) => recordedSlashCommands.push(command)
 			}),
 			input: {
 				currentModeKind: ChatModeKind.Ask,
 				getAttachedContext: () => ({ asArray: () => [pastedText] }),
 				acceptInput(storeToHistory?: boolean, preserveFocus?: boolean): void {
 					acceptedInput = { storeToHistory, preserveFocus };
-				},
-			},
+				}
+			}
 		} as unknown as ChatWidget;
 
 		const privateMethods = ChatWidget.prototype as unknown as {
 			_getAttachedContextForConcurrentSlashCommand(preserveInput: boolean | undefined): NonNullable<IChatSendRequestOptions['attachedContext']>;
-			_executeSlashCommandDuringRequest(input: string, requestOptions: IChatSendRequestOptions, storeToHistory: boolean, preserveFocus: boolean | undefined): Promise<boolean>;
+			_executeSlashCommandDuringRequest(
+				input: string,
+				requestOptions: IChatSendRequestOptions,
+				storeToHistory: boolean,
+				preserveFocus: boolean | undefined
+			): Promise<boolean>;
 		};
 		// Owned /fork <prompt> input deliberately does not use preserveInput: its
 		// source attachments remain part of the request both before and during an
@@ -230,30 +278,39 @@ suite('ChatWidget Slash Commands', () => {
 		hasActiveRequest = false;
 		const attachedContext = idleForkPromptContext;
 		const preservedInputContext = privateMethods._getAttachedContextForConcurrentSlashCommand.call(widget, true);
-		const handledWithoutActiveRequest = await privateMethods._executeSlashCommandDuringRequest.call(widget, '   /btw   keep indentation', { attachedContext }, true, true);
+		const handledWithoutActiveRequest = await privateMethods._executeSlashCommandDuringRequest.call(
+			widget,
+			'   /btw   keep indentation',
+			{ attachedContext },
+			true,
+			true
+		);
 		hasActiveRequest = true;
 		const handled = await privateMethods._executeSlashCommandDuringRequest.call(widget, '   /btw   keep indentation', { attachedContext }, true, true);
 
-		assert.deepStrictEqual({
-			handledWithoutActiveRequest,
-			handled,
-			executedPrompt,
-			acceptedInput,
-			attachedContext: executedRequestOptions?.attachedContext,
-			idleForkPromptContext,
-			activeForkPromptContext,
-			preservedInputContext,
-			recordedSlashCommands,
-		}, {
-			handledWithoutActiveRequest: false,
-			handled: true,
-			executedPrompt: 'keep indentation',
-			acceptedInput: { storeToHistory: true, preserveFocus: true },
-			attachedContext: [pastedText],
-			idleForkPromptContext: [pastedText],
-			activeForkPromptContext: [pastedText],
-			preservedInputContext: [],
-			recordedSlashCommands: ['btw'],
-		});
+		assert.deepStrictEqual(
+			{
+				handledWithoutActiveRequest,
+				handled,
+				executedPrompt,
+				acceptedInput,
+				attachedContext: executedRequestOptions?.attachedContext,
+				idleForkPromptContext,
+				activeForkPromptContext,
+				preservedInputContext,
+				recordedSlashCommands
+			},
+			{
+				handledWithoutActiveRequest: false,
+				handled: true,
+				executedPrompt: 'keep indentation',
+				acceptedInput: { storeToHistory: true, preserveFocus: true },
+				attachedContext: [pastedText],
+				idleForkPromptContext: [pastedText],
+				activeForkPromptContext: [pastedText],
+				preservedInputContext: [],
+				recordedSlashCommands: ['btw']
+			}
+		);
 	});
 });

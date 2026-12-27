@@ -18,7 +18,6 @@ import { ViewController } from '../../../view/viewController.js';
 import { IScreenReaderContent } from './screenReaderUtils.js';
 
 export class SimpleScreenReaderContent extends Disposable implements IScreenReaderContent {
-
 	private readonly _selectionChangeListener = this._register(new MutableDisposable());
 
 	private _accessibilitySupport: AccessibilitySupport = AccessibilitySupport.Unknown;
@@ -58,12 +57,7 @@ export class SimpleScreenReaderContent extends Disposable implements IScreenRead
 				return;
 			}
 			this._setIgnoreSelectionChangeTime('setRange');
-			selection.setBaseAndExtent(
-				data.anchorNode,
-				data.anchorOffset,
-				data.focusNode,
-				data.focusOffset
-			);
+			selection.setBaseAndExtent(data.anchorNode, data.anchorOffset, data.focusNode, data.focusOffset);
 		} else {
 			this._state = undefined;
 			this._setIgnoreSelectionChangeTime('setValue');
@@ -172,7 +166,10 @@ export class SimpleScreenReaderContent extends Disposable implements IScreenRead
 		return state;
 	}
 
-	private _getScreenReaderRange(selectionOffsetStart: number, selectionOffsetEnd: number): { anchorNode: Node; anchorOffset: number; focusNode: Node; focusOffset: number } | undefined {
+	private _getScreenReaderRange(
+		selectionOffsetStart: number,
+		selectionOffsetEnd: number
+	): { anchorNode: Node; anchorOffset: number; focusNode: Node; focusOffset: number } | undefined {
 		const textContent = this._domNode.domNode.firstChild;
 		if (!textContent) {
 			return;
@@ -188,7 +185,12 @@ export class SimpleScreenReaderContent extends Disposable implements IScreenRead
 		};
 	}
 
-	private _getEditorSelectionFromDomRange(context: ViewContext, state: ISimpleScreenReaderContentState, direction: string, range: globalThis.Range): Selection {
+	private _getEditorSelectionFromDomRange(
+		context: ViewContext,
+		state: ISimpleScreenReaderContentState,
+		direction: string,
+		range: globalThis.Range
+	): Selection {
 		const viewModel = context.viewModel;
 		const model = viewModel.model;
 		const coordinatesConverter = viewModel.coordinatesConverter;

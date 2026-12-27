@@ -34,27 +34,28 @@ export function createAgentSessionArchiveButtons(configurationService: IConfigur
 	return {
 		archive: {
 			iconClass: ThemeIcon.asClassName(presentation.archive.icon),
-			tooltip: presentation.archive.title.value,
+			tooltip: presentation.archive.title.value
 		},
 		unarchive: {
 			iconClass: ThemeIcon.asClassName(presentation.unarchive.icon),
-			tooltip: presentation.unarchive.title.value,
-		},
+			tooltip: presentation.unarchive.title.value
+		}
 	};
 }
 
 export const renameButton: IQuickInputButton = {
 	iconClass: ThemeIcon.asClassName(Codicon.edit),
-	tooltip: localize('renameSession', "Rename")
+	tooltip: localize('renameSession', 'Rename')
 };
 
 export const deleteButton: IQuickInputButton = {
 	iconClass: ThemeIcon.asClassName(Codicon.trash),
-	tooltip: localize('deleteSession', "Delete")
+	tooltip: localize('deleteSession', 'Delete')
 };
 
 function getSessionDescription(session: IAgentSession): string {
-	const descriptionText = typeof session.description === 'string' ? session.description : session.description ? renderAsPlaintext(session.description) : undefined;
+	const descriptionText =
+		typeof session.description === 'string' ? session.description : session.description ? renderAsPlaintext(session.description) : undefined;
 	const timeAgo = sessionDateFromNow(session.timing.created);
 	const descriptionParts = [descriptionText, session.providerLabel, timeAgo].filter(part => !!part);
 
@@ -84,7 +85,6 @@ export interface IAgentSessionsPickerOptions {
 }
 
 export class AgentSessionsPicker {
-
 	private readonly sorter = new AgentSessionsSorter();
 
 	constructor(
@@ -94,8 +94,8 @@ export class AgentSessionsPicker {
 		@IQuickInputService private readonly quickInputService: IQuickInputService,
 		@IInstantiationService private readonly instantiationService: IInstantiationService,
 		@ICommandService private readonly commandService: ICommandService,
-		@IConfigurationService private readonly configurationService: IConfigurationService,
-	) { }
+		@IConfigurationService private readonly configurationService: IConfigurationService
+	) {}
 
 	async pickAgentSession(): Promise<void> {
 		const disposables = new DisposableStore();
@@ -105,53 +105,57 @@ export class AgentSessionsPicker {
 		picker.anchor = this.anchor;
 		picker.items = this.createPickerItems(filter);
 		picker.canAcceptInBackground = true;
-		picker.placeholder = localize('chatAgentPickerPlaceholder', "Search agent sessions by name");
+		picker.placeholder = localize('chatAgentPickerPlaceholder', 'Search agent sessions by name');
 
-		disposables.add(picker.onDidAccept(e => {
-			const pick = picker.selectedItems[0];
-			if (pick) {
-				const openOptions: ISessionOpenOptions = {
-					sideBySide: e.inBackground,
-					editorOptions: {
-						preserveFocus: e.inBackground,
-						pinned: e.inBackground
+		disposables.add(
+			picker.onDidAccept(e => {
+				const pick = picker.selectedItems[0];
+				if (pick) {
+					const openOptions: ISessionOpenOptions = {
+						sideBySide: e.inBackground,
+						editorOptions: {
+							preserveFocus: e.inBackground,
+							pinned: e.inBackground
+						}
+					};
+
+					if (this.options?.overrideSessionOpen) {
+						this.options.overrideSessionOpen(pick.session, openOptions);
+					} else {
+						this.instantiationService.invokeFunction(openSession, pick.session, openOptions);
 					}
-				};
-
-				if (this.options?.overrideSessionOpen) {
-					this.options.overrideSessionOpen(pick.session, openOptions);
-				} else {
-					this.instantiationService.invokeFunction(openSession, pick.session, openOptions);
 				}
-			}
 
-			if (!e.inBackground) {
-				picker.hide();
-			}
-		}));
+				if (!e.inBackground) {
+					picker.hide();
+				}
+			})
+		);
 
-		disposables.add(picker.onDidTriggerItemButton(async e => {
-			const session = e.item.session;
+		disposables.add(
+			picker.onDidTriggerItemButton(async e => {
+				const session = e.item.session;
 
-			let reopenResolved: boolean = false;
-			if (e.button === renameButton) {
-				reopenResolved = true;
-				await this.commandService.executeCommand(AGENT_SESSION_RENAME_ACTION_ID, session);
-			} else if (e.button === deleteButton) {
-				reopenResolved = true;
-				await this.commandService.executeCommand(AGENT_SESSION_DELETE_ACTION_ID, session);
-			} else {
-				const newArchivedState = !session.isArchived();
-				session.setArchived(newArchivedState);
-			}
+				let reopenResolved: boolean = false;
+				if (e.button === renameButton) {
+					reopenResolved = true;
+					await this.commandService.executeCommand(AGENT_SESSION_RENAME_ACTION_ID, session);
+				} else if (e.button === deleteButton) {
+					reopenResolved = true;
+					await this.commandService.executeCommand(AGENT_SESSION_DELETE_ACTION_ID, session);
+				} else {
+					const newArchivedState = !session.isArchived();
+					session.setArchived(newArchivedState);
+				}
 
-			if (reopenResolved) {
-				await this.agentSessionsService.model.resolve(session.providerType);
-				this.pickAgentSession();
-			} else {
-				picker.items = this.createPickerItems(filter);
-			}
-		}));
+				if (reopenResolved) {
+					await this.agentSessionsService.model.resolve(session.providerType);
+					this.pickAgentSession();
+				} else {
+					picker.items = this.createPickerItems(filter);
+				}
+			})
+		);
 
 		disposables.add(picker.onDidHide(() => disposables.dispose()));
 		picker.show();

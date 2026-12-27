@@ -33,12 +33,17 @@ suite('MultiSelectDropdown', () => {
 		const anchor = dom.append(container, dom.$('button', { 'aria-expanded': 'false', 'aria-haspopup': 'menu' }, 'Choose'));
 		const nextButton = dom.append(container, dom.$('button', undefined, 'Next'));
 		const instantiationService = store.add(new TestInstantiationService());
-		instantiationService.set(ILayoutService, new class extends mock<ILayoutService>() {
-			override readonly mainContainer = container;
-			override readonly activeContainer = container;
-			override readonly onDidLayoutContainer = Event.None;
-			override getContainer(): HTMLElement { return container; }
-		}());
+		instantiationService.set(
+			ILayoutService,
+			new (class extends mock<ILayoutService>() {
+				override readonly mainContainer = container;
+				override readonly activeContainer = container;
+				override readonly onDidLayoutContainer = Event.None;
+				override getContainer(): HTMLElement {
+					return container;
+				}
+			})()
+		);
 		instantiationService.set(IKeybindingService, new MockKeybindingService());
 		const contextKeys = store.add(new MockContextKeyService());
 		instantiationService.set(IContextKeyService, contextKeys);
@@ -55,18 +60,22 @@ suite('MultiSelectDropdown', () => {
 		store.add(dropdown.onDidChangeSelection(value => changes.push(value)));
 		store.add(dropdown.onDidHide(() => hides++));
 		const showOptions: IMultiSelectDropdownOptions = {
-			anchor, ariaLabel: 'Days', selectedIds: ['mon', 'fri'], sections: [
+			anchor,
+			ariaLabel: 'Days',
+			selectedIds: ['mon', 'fri'],
+			sections: [
 				{
-					label: 'Weekdays', items: [
+					label: 'Weekdays',
+					items: [
 						{ id: 'mon', label: 'Monday' },
 						{ id: 'wed', label: 'Wednesday' },
-						{ id: 'fri', label: 'Friday', disabled: true },
+						{ id: 'fri', label: 'Friday', disabled: true }
 					]
 				},
 				{ label: 'Weekend', items: [{ id: 'sat', label: 'Saturday' }] },
-				{ label: 'Empty', items: [] },
+				{ label: 'Empty', items: [] }
 			],
-			...options,
+			...options
 		};
 		dropdown.show(showOptions);
 		const rows = () => [...container.querySelectorAll<HTMLElement>('[role="menuitemcheckbox"], [role="option"]')];
@@ -78,20 +87,41 @@ suite('MultiSelectDropdown', () => {
 			input.value = value;
 			input.dispatchEvent(new InputEvent('input', { bubbles: true }));
 		};
-		return { container, anchor, nextButton, dropdown, contextView, service, contextKeys, instantiationService, changes, showOptions, rows, row, key, filter, hides: () => hides };
+		return {
+			container,
+			anchor,
+			nextButton,
+			dropdown,
+			contextView,
+			service,
+			contextKeys,
+			instantiationService,
+			changes,
+			showOptions,
+			rows,
+			row,
+			key,
+			filter,
+			hides: () => hides
+		};
 	}
 
 	test('renders sections, check states and menu semantics', () => {
 		const { container, rows } = create();
-		assert.deepStrictEqual({
-			label: container.querySelector('[role="menu"]')?.getAttribute('aria-label'),
-			sections: [...container.querySelectorAll('.group-header')].map(row => row.textContent),
-			checks: rows().map(row => row.getAttribute('aria-checked')),
-			labels: rows().map(row => row.getAttribute('aria-label')),
-		}, {
-			label: 'Days', sections: ['Weekdays', 'Weekend'], checks: ['true', 'false', 'true', 'false'],
-			labels: ['Monday, Weekdays', 'Wednesday, Weekdays', 'Friday, Weekdays, disabled', 'Saturday, Weekend'],
-		});
+		assert.deepStrictEqual(
+			{
+				label: container.querySelector('[role="menu"]')?.getAttribute('aria-label'),
+				sections: [...container.querySelectorAll('.group-header')].map(row => row.textContent),
+				checks: rows().map(row => row.getAttribute('aria-checked')),
+				labels: rows().map(row => row.getAttribute('aria-label'))
+			},
+			{
+				label: 'Days',
+				sections: ['Weekdays', 'Weekend'],
+				checks: ['true', 'false', 'true', 'false'],
+				labels: ['Monday, Weekdays', 'Wednesday, Weekdays', 'Friday, Weekdays, disabled', 'Saturday, Weekend']
+			}
+		);
 	});
 
 	for (const modifier of ['shiftKey', 'ctrlKey', 'metaKey'] as const) {
@@ -100,9 +130,13 @@ suite('MultiSelectDropdown', () => {
 			row('Wednesday').dispatchEvent(new MouseEvent('mousedown', { bubbles: true, [modifier]: true }));
 			row('Wednesday').dispatchEvent(new MouseEvent('mouseup', { bubbles: true, [modifier]: true }));
 			row('Wednesday').dispatchEvent(new MouseEvent('click', { bubbles: true, [modifier]: true }));
-			assert.deepStrictEqual({ changes, visible: dropdown.isVisible }, {
-				changes: [['mon', 'wed', 'fri']], visible: true,
-			});
+			assert.deepStrictEqual(
+				{ changes, visible: dropdown.isVisible },
+				{
+					changes: [['mon', 'wed', 'fri']],
+					visible: true
+				}
+			);
 		});
 	}
 
@@ -123,10 +157,18 @@ suite('MultiSelectDropdown', () => {
 			await Promise.resolve();
 			key('ArrowDown', 40);
 			key('Enter', 13);
-			assert.deepStrictEqual({ changes, visible: dropdown.isVisible }, {
-				changes: [['mon', 'wed', 'fri'], ['mon', 'fri'], ['mon', 'wed', 'fri'], ['mon', 'wed', 'fri', 'sat']],
-				visible: true,
-			});
+			assert.deepStrictEqual(
+				{ changes, visible: dropdown.isVisible },
+				{
+					changes: [
+						['mon', 'wed', 'fri'],
+						['mon', 'fri'],
+						['mon', 'wed', 'fri'],
+						['mon', 'wed', 'fri', 'sat']
+					],
+					visible: true
+				}
+			);
 		});
 	}
 
@@ -136,9 +178,17 @@ suite('MultiSelectDropdown', () => {
 		row('Wednesday').click();
 		row('Friday').click();
 		row('Saturday').click();
-		assert.deepStrictEqual({ changes, visible: dropdown.isVisible }, {
-			changes: [['mon', 'wed', 'fri'], ['mon', 'fri'], ['mon', 'fri', 'sat']], visible: true,
-		});
+		assert.deepStrictEqual(
+			{ changes, visible: dropdown.isVisible },
+			{
+				changes: [
+					['mon', 'wed', 'fri'],
+					['mon', 'fri'],
+					['mon', 'fri', 'sat']
+				],
+				visible: true
+			}
+		);
 	});
 
 	test('double click toggles exactly twice', async () => {
@@ -156,19 +206,30 @@ suite('MultiSelectDropdown', () => {
 		row('Wednesday').dispatchEvent(new MouseEvent('dblclick', { bubbles: true, detail: 2 }));
 		await Promise.resolve();
 
-		assert.deepStrictEqual({ changes, visible: dropdown.isVisible }, {
-			changes: [['mon', 'wed', 'fri'], ['mon', 'fri']], visible: true,
-		});
+		assert.deepStrictEqual(
+			{ changes, visible: dropdown.isVisible },
+			{
+				changes: [
+					['mon', 'wed', 'fri'],
+					['mon', 'fri']
+				],
+				visible: true
+			}
+		);
 	});
 
 	test('shows dividers only between sections and no keyboard hint footer', () => {
 		const { container, filter } = create({ searchable: true });
 		container.style.setProperty('--vscode-editorHoverWidget-border', 'currentColor');
-		const borders = () => [...container.querySelectorAll('.group-header, .separator')].map(row => parseFloat(dom.getWindow(row).getComputedStyle(row).borderTopWidth) > 0);
-		assert.deepStrictEqual({
-			borders: borders(),
-			footer: container.querySelector('.action-list-footer'),
-		}, { borders: [false, true, false], footer: null });
+		const borders = () =>
+			[...container.querySelectorAll('.group-header, .separator')].map(row => parseFloat(dom.getWindow(row).getComputedStyle(row).borderTopWidth) > 0);
+		assert.deepStrictEqual(
+			{
+				borders: borders(),
+				footer: container.querySelector('.action-list-footer')
+			},
+			{ borders: [false, true, false], footer: null }
+		);
 		filter('Saturday');
 		assert.deepStrictEqual(borders(), []);
 	});
@@ -182,10 +243,16 @@ suite('MultiSelectDropdown', () => {
 		key('Enter', 13);
 		key('Escape', 27);
 		await Promise.resolve();
-		assert.deepStrictEqual({
-			changes, visible: dropdown.isVisible, focused: document.activeElement === anchor,
-			expanded: anchor.getAttribute('aria-expanded'), hides: hides(),
-		}, { changes: [['fri'], ['wed', 'fri'], ['wed', 'fri', 'sat']], visible: false, focused: true, expanded: 'false', hides: 1 });
+		assert.deepStrictEqual(
+			{
+				changes,
+				visible: dropdown.isVisible,
+				focused: document.activeElement === anchor,
+				expanded: anchor.getAttribute('aria-expanded'),
+				hides: hides()
+			},
+			{ changes: [['fri'], ['wed', 'fri'], ['wed', 'fri', 'sat']], visible: false, focused: true, expanded: 'false', hides: 1 }
+		);
 	});
 
 	test('search follows ActionList header filtering and retains selection across no results', () => {
@@ -196,9 +263,16 @@ suite('MultiSelectDropdown', () => {
 		filter('no matching day');
 		const empty = rows().length;
 		filter('');
-		assert.deepStrictEqual({
-			filtered, empty, changes, visible: dropdown.isVisible, checks: rows().map(row => row.getAttribute('aria-checked')),
-		}, { filtered: [], empty: 0, changes: [['mon', 'wed', 'fri']], visible: true, checks: ['true', 'true', 'true', 'false'] });
+		assert.deepStrictEqual(
+			{
+				filtered,
+				empty,
+				changes,
+				visible: dropdown.isVisible,
+				checks: rows().map(row => row.getAttribute('aria-checked'))
+			},
+			{ filtered: [], empty: 0, changes: [['mon', 'wed', 'fri']], visible: true, checks: ['true', 'true', 'true', 'false'] }
+		);
 	});
 
 	test('Space remains text input and IME key events do not toggle or dismiss', () => {
@@ -239,9 +313,14 @@ suite('MultiSelectDropdown', () => {
 		nextButton.focus();
 		list.dispatchEvent(new FocusEvent('blur'));
 		await hidden;
-		assert.deepStrictEqual({
-			visible: dropdown.isVisible, hides: hides(), focused: document.activeElement === nextButton,
-		}, { visible: false, hides: 1, focused: true });
+		assert.deepStrictEqual(
+			{
+				visible: dropdown.isVisible,
+				hides: hides(),
+				focused: document.activeElement === nextButton
+			},
+			{ visible: false, hides: 1, focused: true }
+		);
 	});
 
 	test('reopening after external dismissal retains the replacement and its ownership', async () => {
@@ -259,12 +338,20 @@ suite('MultiSelectDropdown', () => {
 		const replacement = store.add(instantiationService.createInstance(MultiSelectDropdown));
 		replacement.show({ ...showOptions, searchable: true });
 		dropdown.dispose();
-		const open = { visible: replacement.isVisible, service: service.isVisible, expanded: anchor.getAttribute('aria-expanded'), popup: anchor.getAttribute('aria-haspopup') };
+		const open = {
+			visible: replacement.isVisible,
+			service: service.isVisible,
+			expanded: anchor.getAttribute('aria-expanded'),
+			popup: anchor.getAttribute('aria-haspopup')
+		};
 		replacement.hide();
-		assert.deepStrictEqual({ open, closed: { expanded: anchor.getAttribute('aria-expanded'), popup: anchor.getAttribute('aria-haspopup') } }, {
-			open: { visible: true, service: true, expanded: 'true', popup: 'listbox' },
-			closed: { expanded: 'false', popup: 'menu' },
-		});
+		assert.deepStrictEqual(
+			{ open, closed: { expanded: anchor.getAttribute('aria-expanded'), popup: anchor.getAttribute('aria-haspopup') } },
+			{
+				open: { visible: true, service: true, expanded: 'true', popup: 'listbox' },
+				closed: { expanded: 'false', popup: 'menu' }
+			}
+		);
 	});
 
 	test('search exposes checked options and retains combobox focus after toggling', async () => {
@@ -276,22 +363,33 @@ suite('MultiSelectDropdown', () => {
 			role: input.getAttribute('role'),
 			active: input.getAttribute('aria-activedescendant') === active.id,
 			multiple: container.querySelector('[role="listbox"]')?.getAttribute('aria-multiselectable'),
-			checked: active.getAttribute('aria-checked'),
+			checked: active.getAttribute('aria-checked')
 		};
 		key('Enter', 13, input);
 		await Promise.resolve();
 		const updated = container.querySelector('[role="option"]')!;
-		assert.deepStrictEqual({ state, changes, focused: dom.isActiveElement(input), active: input.getAttribute('aria-activedescendant') === updated.id, checked: updated.getAttribute('aria-checked') }, {
-			state: { role: 'combobox', active: true, multiple: 'true', checked: 'false' },
-			changes: [['mon', 'wed', 'fri']],
-			focused: true, active: true, checked: 'true',
-		});
+		assert.deepStrictEqual(
+			{
+				state,
+				changes,
+				focused: dom.isActiveElement(input),
+				active: input.getAttribute('aria-activedescendant') === updated.id,
+				checked: updated.getAttribute('aria-checked')
+			},
+			{
+				state: { role: 'combobox', active: true, multiple: 'true', checked: 'false' },
+				changes: [['mon', 'wed', 'fri']],
+				focused: true,
+				active: true,
+				checked: 'true'
+			}
+		);
 	});
 
 	test('long lists start at the section heading and scroll without losing selection', () => {
 		const { container, rows, key, changes, dropdown } = create({
 			sections: [{ label: 'Tools', items: Array.from({ length: 60 }, (_, i) => ({ id: String(i), label: `Tool ${i}` })) }],
-			selectedIds: [],
+			selectedIds: []
 		});
 		const initialTop = container.querySelector<HTMLElement>('.monaco-list-rows')!.style.top;
 		for (let i = 0; i < 55; i++) {
@@ -299,10 +397,17 @@ suite('MultiSelectDropdown', () => {
 		}
 		const beforeToggle = container.querySelector<HTMLElement>('.monaco-list-rows')!.style.top;
 		key(' ', 32);
-		assert.deepStrictEqual({
-			initialTop, scrollPreserved: container.querySelector<HTMLElement>('.monaco-list-rows')!.style.top === beforeToggle,
-			scrolled: parseFloat(beforeToggle) < 0, virtualized: rows().length < 60, changes, visible: dropdown.isVisible,
-		}, { initialTop: '0px', scrollPreserved: true, scrolled: true, virtualized: true, changes: [['55']], visible: true });
+		assert.deepStrictEqual(
+			{
+				initialTop,
+				scrollPreserved: container.querySelector<HTMLElement>('.monaco-list-rows')!.style.top === beforeToggle,
+				scrolled: parseFloat(beforeToggle) < 0,
+				virtualized: rows().length < 60,
+				changes,
+				visible: dropdown.isVisible
+			},
+			{ initialTop: '0px', scrollPreserved: true, scrolled: true, virtualized: true, changes: [['55']], visible: true }
+		);
 	});
 
 	test('invalid identities fail before replacing the open popup', () => {

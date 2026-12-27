@@ -13,7 +13,21 @@ import { basename, dirname, isEqual, isEqualOrParent, joinPath, relativePath } f
 import { IWorkspaceContextService, IWorkspaceFolder } from '../../../../../../platform/workspace/common/workspace.js';
 import { IConfigurationService } from '../../../../../../platform/configuration/common/configuration.js';
 import { CHAT_CUSTOMIZATION_LOCATION_PATTERN, isValidChatCustomizationLocation } from '../../../../../../platform/chat/common/chatSettings.js';
-import { AGENTS_SOURCE_FOLDER, CLAUDE_CONFIG_FOLDER, COPILOT_CONFIG_FOLDER, GITHUB_CONFIG_FOLDER, getPromptFileExtension, getPromptFileType, LEGACY_MODE_FILE_EXTENSION, getCleanPromptName, AGENT_FILE_EXTENSION, getPromptFileDefaultLocations, SKILL_FILENAME, IPromptSourceFolder, IResolvedPromptSourceFolder } from '../config/promptFileLocations.js';
+import {
+	AGENTS_SOURCE_FOLDER,
+	CLAUDE_CONFIG_FOLDER,
+	COPILOT_CONFIG_FOLDER,
+	GITHUB_CONFIG_FOLDER,
+	getPromptFileExtension,
+	getPromptFileType,
+	LEGACY_MODE_FILE_EXTENSION,
+	getCleanPromptName,
+	AGENT_FILE_EXTENSION,
+	getPromptFileDefaultLocations,
+	SKILL_FILENAME,
+	IPromptSourceFolder,
+	IResolvedPromptSourceFolder
+} from '../config/promptFileLocations.js';
 import { PromptFileSource, PromptsType } from '../promptTypes.js';
 import { IWorkbenchEnvironmentService } from '../../../../../services/environment/common/environmentService.js';
 import { Schemas } from '../../../../../../base/common/network.js';
@@ -45,7 +59,6 @@ export interface IWorkspaceInstructionFile {
  * Utility class to locate prompt files.
  */
 export class PromptFilesLocator {
-
 	private readonly userDataFolder: IResolvedPromptSourceFolder;
 
 	constructor(
@@ -57,9 +70,8 @@ export class PromptFilesLocator {
 		@IUserDataProfileService private readonly userDataService: IUserDataProfileService,
 		@ILogService private readonly logService: ILogService,
 		@IPathService private readonly pathService: IPathService,
-		@IWorkspaceTrustManagementService private readonly workspaceTrustManagementService: IWorkspaceTrustManagementService,
+		@IWorkspaceTrustManagementService private readonly workspaceTrustManagementService: IWorkspaceTrustManagementService
 	) {
-
 		const userDataPromptsHome = this.userDataService.currentProfile.promptsHome;
 		this.userDataFolder = {
 			uri: userDataPromptsHome,
@@ -67,7 +79,7 @@ export class PromptFilesLocator {
 			filePattern: undefined,
 			source: PromptFileSource.UserData,
 			storage: PromptsStorage.user,
-			displayPath: nls.localize('promptsUserDataFolder', "User Data"),
+			displayPath: nls.localize('promptsUserDataFolder', 'User Data'),
 			isDefault: true
 		};
 	}
@@ -106,9 +118,7 @@ export class PromptFilesLocator {
 	}
 
 	public async getWorkspaceFolderRoots(includeParents: boolean, logger?: Logger, root?: URI): Promise<URI[]> {
-		const workspaceFolders = root
-			? root.scheme === AGENT_HOST_SCHEME ? [] : [{ uri: root }]
-			: this.getWorkspaceFolders();
+		const workspaceFolders = root ? (root.scheme === AGENT_HOST_SCHEME ? [] : [{ uri: root }]) : this.getWorkspaceFolders();
 		if (includeParents) {
 			const roots = new ResourceSet();
 			const userHome = await this.pathService.userHome();
@@ -139,7 +149,9 @@ export class PromptFilesLocator {
 			return [];
 		}
 		if (!(await this.workspaceTrustManagementService.getUriTrustInfo(repositoryRoot)).trusted) {
-			logger?.logInfo(`Repository root found at ${repositoryRoot.toString()}, but it is not trusted. Skipping parent folder inclusion for this workspace folder.`);
+			logger?.logInfo(
+				`Repository root found at ${repositoryRoot.toString()}, but it is not trusted. Skipping parent folder inclusion for this workspace folder.`
+			);
 			return []; // if the repo root isn't trusted, don't include it or any parents
 		}
 		const candidates: URI[] = [];
@@ -160,17 +172,30 @@ export class PromptFilesLocator {
 		return files.map(file => file.uri);
 	}
 
-	public async listFilesWithSource(type: PromptsType, storage: PromptsStorage, token: CancellationToken, root?: URI): Promise<readonly { uri: URI; source: PromptFileSource }[]> {
+	public async listFilesWithSource(
+		type: PromptsType,
+		storage: PromptsStorage,
+		token: CancellationToken,
+		root?: URI
+	): Promise<readonly { uri: URI; source: PromptFileSource }[]> {
 		if (storage !== PromptsStorage.user && storage !== PromptsStorage.local) {
 			throw new Error(`Unsupported prompt file storage: ${storage}`);
 		}
 
 		const configuredLocations = this.getPromptSourceFolders(type);
 		const localRoot = storage === PromptsStorage.local ? root : undefined;
-		const absoluteLocations = await this.toAbsoluteLocations(type, configuredLocations.filter(location => location.storage === storage), undefined, localRoot);
+		const absoluteLocations = await this.toAbsoluteLocations(
+			type,
+			configuredLocations.filter(location => location.storage === storage),
+			undefined,
+			localRoot
+		);
 
 		if (storage === PromptsStorage.user && this.isUserDataPromptType(type)) {
-			const localLocations = await this.toAbsoluteLocations(type, configuredLocations.filter(location => location.storage === PromptsStorage.local));
+			const localLocations = await this.toAbsoluteLocations(
+				type,
+				configuredLocations.filter(location => location.storage === PromptsStorage.local)
+			);
 			absoluteLocations.push(...localLocations.filter(location => this.sourceFolderOverlapsUserData(type, location.searchRoot)));
 			absoluteLocations.push(this.userDataFolder);
 		}
@@ -179,17 +204,17 @@ export class PromptFilesLocator {
 		const result: { uri: URI; source: PromptFileSource }[] = [];
 
 		for (const { searchRoot, filePattern, source, storage: sourceStorage } of absoluteLocations) {
-			const files = (filePattern === undefined)
-				? await this.resolveFilesAtLocation(searchRoot, type, token, 0, localRoot) // if the location does not contain a glob pattern, resolve the location directly
-				: await this.searchFilesInLocation(searchRoot, filePattern, token);
+			const files =
+				filePattern === undefined
+					? await this.resolveFilesAtLocation(searchRoot, type, token, 0, localRoot) // if the location does not contain a glob pattern, resolve the location directly
+					: await this.searchFilesInLocation(searchRoot, filePattern, token);
 			for (const file of files) {
 				if (getPromptFileType(file) !== type || paths.has(file)) {
 					continue;
 				}
 
 				const isUserDataFile = this.isUserDataPromptFile(type, file);
-				if ((isUserDataFile && storage !== PromptsStorage.user)
-					|| (!isUserDataFile && sourceStorage !== storage)) {
+				if ((isUserDataFile && storage !== PromptsStorage.user) || (!isUserDataFile && sourceStorage !== storage)) {
 					continue;
 				}
 
@@ -214,8 +239,9 @@ export class PromptFilesLocator {
 	}
 
 	private sourceFolderOverlapsUserData(type: PromptsType, searchRoot: URI): boolean {
-		return this.isUserDataPromptType(type)
-			&& (isEqualOrParent(searchRoot, this.userDataFolder.uri) || isEqualOrParent(this.userDataFolder.uri, searchRoot));
+		return (
+			this.isUserDataPromptType(type) && (isEqualOrParent(searchRoot, this.userDataFolder.uri) || isEqualOrParent(this.userDataFolder.uri, searchRoot))
+		);
 	}
 
 	public createFilesUpdatedEvent(type: PromptsType): { readonly event: Event<void>; dispose: () => void } {
@@ -253,30 +279,38 @@ export class PromptFilesLocator {
 				this.logService.error(`Error updating prompt file watchers after config change:`, err);
 			}
 		};
-		disposables.add(this.configService.onDidChangeConfiguration(e => {
-			if (e.affectsConfiguration(key) || e.affectsConfiguration(PromptsConfig.USE_CUSTOMIZATIONS_IN_PARENT_REPOS)) {
+		disposables.add(
+			this.configService.onDidChangeConfiguration(e => {
+				if (e.affectsConfiguration(key) || e.affectsConfiguration(PromptsConfig.USE_CUSTOMIZATIONS_IN_PARENT_REPOS)) {
+					void update();
+					eventEmitter.fire();
+				}
+			})
+		);
+		disposables.add(
+			this.onDidChangeWorkspaceFolders()(() => {
 				void update();
 				eventEmitter.fire();
-			}
-		}));
-		disposables.add(this.onDidChangeWorkspaceFolders()(() => {
-			void update();
-			eventEmitter.fire();
-		}));
-		disposables.add(this.workspaceTrustManagementService.onDidChangeTrustedFolders(() => {
-			void update();
-			eventEmitter.fire();
-		}));
-		disposables.add(this.fileService.onDidFilesChange(e => {
-			if (e.affects(userDataFolder)) {
+			})
+		);
+		disposables.add(
+			this.workspaceTrustManagementService.onDidChangeTrustedFolders(() => {
+				void update();
 				eventEmitter.fire();
-				return;
-			}
-			if (parentFolders.some(folder => e.affects(folder.searchRoot))) {
-				eventEmitter.fire();
-				return;
-			}
-		}));
+			})
+		);
+		disposables.add(
+			this.fileService.onDidFilesChange(e => {
+				if (e.affects(userDataFolder)) {
+					eventEmitter.fire();
+					return;
+				}
+				if (parentFolders.some(folder => e.affects(folder.searchRoot))) {
+					eventEmitter.fire();
+					return;
+				}
+			})
+		);
 		disposables.add(this.fileService.watch(userDataFolder));
 
 		void update();
@@ -347,44 +381,54 @@ export class PromptFilesLocator {
 			eventEmitter.fire();
 		};
 
-		disposables.add(this.configService.onDidChangeConfiguration(e => {
-			if (
-				e.affectsConfiguration(PromptsConfig.USE_AGENT_MD) ||
-				e.affectsConfiguration(PromptsConfig.USE_CLAUDE_MD) ||
-				e.affectsConfiguration(PromptsConfig.USE_COPILOT_INSTRUCTION_FILES) ||
-				e.affectsConfiguration(PromptsConfig.USE_CUSTOMIZATIONS_IN_PARENT_REPOS)
-			) {
+		disposables.add(
+			this.configService.onDidChangeConfiguration(e => {
+				if (
+					e.affectsConfiguration(PromptsConfig.USE_AGENT_MD) ||
+					e.affectsConfiguration(PromptsConfig.USE_CLAUDE_MD) ||
+					e.affectsConfiguration(PromptsConfig.USE_COPILOT_INSTRUCTION_FILES) ||
+					e.affectsConfiguration(PromptsConfig.USE_CUSTOMIZATIONS_IN_PARENT_REPOS)
+				) {
+					refresh();
+				}
+			})
+		);
+		disposables.add(
+			this.onDidChangeWorkspaceFolders()(() => {
 				refresh();
-			}
-		}));
-		disposables.add(this.onDidChangeWorkspaceFolders()(() => {
-			refresh();
-		}));
-		disposables.add(this.workspaceTrustManagementService.onDidChangeTrustedFolders(() => {
-			refresh();
-		}));
-		disposables.add(this.fileService.onDidFilesChange(e => {
-			for (const watchedRoot of watchedRoots) {
-				if (e.affects(watchedRoot)) {
-					eventEmitter.fire();
-					return;
-				}
-			}
-		}));
-		disposables.add(this.fileService.onDidRunOperation(e => {
-			for (const watchedRoot of watchedRoots) {
-				if (isEqualOrParent(e.resource, watchedRoot)) {
-					eventEmitter.fire();
-					return;
-				}
-				if (e.isOperation(FileOperation.CREATE) || e.isOperation(FileOperation.MOVE) || e.isOperation(FileOperation.COPY)) {
-					if (isEqualOrParent(e.target.resource, watchedRoot)) {
+			})
+		);
+		disposables.add(
+			this.workspaceTrustManagementService.onDidChangeTrustedFolders(() => {
+				refresh();
+			})
+		);
+		disposables.add(
+			this.fileService.onDidFilesChange(e => {
+				for (const watchedRoot of watchedRoots) {
+					if (e.affects(watchedRoot)) {
 						eventEmitter.fire();
 						return;
 					}
 				}
-			}
-		}));
+			})
+		);
+		disposables.add(
+			this.fileService.onDidRunOperation(e => {
+				for (const watchedRoot of watchedRoots) {
+					if (isEqualOrParent(e.resource, watchedRoot)) {
+						eventEmitter.fire();
+						return;
+					}
+					if (e.isOperation(FileOperation.CREATE) || e.isOperation(FileOperation.MOVE) || e.isOperation(FileOperation.COPY)) {
+						if (isEqualOrParent(e.target.resource, watchedRoot)) {
+							eventEmitter.fire();
+							return;
+						}
+					}
+				}
+			})
+		);
 
 		void updateWatchers();
 
@@ -400,9 +444,7 @@ export class PromptFilesLocator {
 
 		// Ignore claude folders since they aren't first-class supported, so we don't want to create invalid formats
 		// Check for .claude as an actual path segment (starts with ".claude/" or contains "/.claude/")
-		const allowedHookFolders = configuredLocations.filter(loc =>
-			!loc.path.startsWith('.claude/') && !loc.path.includes('/.claude/')
-		);
+		const allowedHookFolders = configuredLocations.filter(loc => !loc.path.startsWith('.claude/') && !loc.path.includes('/.claude/'));
 
 		// Convert to absolute locations with metadata
 		const absoluteLocations = await this.toAbsoluteLocations(PromptsType.hook, allowedHookFolders);
@@ -560,12 +602,21 @@ export class PromptFilesLocator {
 	 * If userHome is provided, paths starting with `~` will be expanded. Otherwise these paths are ignored.
 	 * Preserves the type and location properties from the source folder definitions.
 	 */
-	private async toAbsoluteLocations(type: PromptsType, configuredLocations: readonly IPromptSourceFolder[], defaultLocations?: readonly IPromptSourceFolder[], root?: URI): Promise<IResolvedPromptSourceFolder[]> {
+	private async toAbsoluteLocations(
+		type: PromptsType,
+		configuredLocations: readonly IPromptSourceFolder[],
+		defaultLocations?: readonly IPromptSourceFolder[],
+		root?: URI
+	): Promise<IResolvedPromptSourceFolder[]> {
 		const result: IResolvedPromptSourceFolder[] = [];
 		const seen = new ResourceSet();
 
 		const userHome = await this.pathService.userHome();
-		const rootFolders = await this.getWorkspaceFolderRoots(this.configService.getValue(PromptsConfig.USE_CUSTOMIZATIONS_IN_PARENT_REPOS) === true, undefined, root);
+		const rootFolders = await this.getWorkspaceFolderRoots(
+			this.configService.getValue(PromptsConfig.USE_CUSTOMIZATIONS_IN_PARENT_REPOS) === true,
+			undefined,
+			root
+		);
 
 		// Create a set of default paths for quick lookup
 		const defaultPaths = new Set(defaultLocations?.map(loc => loc.path));
@@ -577,9 +628,13 @@ export class PromptFilesLocator {
 				const path = sourceFolder.path;
 				if (hasGlobPattern(path)) {
 					if (type === PromptsType.prompt) {
-						this.logService.warn(`[Deprecated] Glob patterns (* and **) in prompt file locations are deprecated: "${path}". Consider using explicit paths instead.`);
+						this.logService.warn(
+							`[Deprecated] Glob patterns (* and **) in prompt file locations are deprecated: "${path}". Consider using explicit paths instead.`
+						);
 					} else if (type === PromptsType.instructions) {
-						this.logService.info(`Glob patterns (* and **) detected in instruction file location: "${path}". Consider using explicit paths for better performance.`);
+						this.logService.info(
+							`Glob patterns (* and **) detected in instruction file location: "${path}". Consider using explicit paths for better performance.`
+						);
 					}
 				}
 				return true;
@@ -602,7 +657,15 @@ export class PromptFilesLocator {
 					if (!seen.has(uri)) {
 						seen.add(uri);
 						const { searchRoot, filePattern } = resolveSearchLocation(type, uri, userHome);
-						result.push({ uri, searchRoot: searchRoot, filePattern, source: sourceFolder.source, storage: sourceFolder.storage, displayPath: configuredLocation, isDefault });
+						result.push({
+							uri,
+							searchRoot: searchRoot,
+							filePattern,
+							source: sourceFolder.source,
+							storage: sourceFolder.storage,
+							displayPath: configuredLocation,
+							isDefault
+						});
 					}
 					continue;
 				}
@@ -618,7 +681,15 @@ export class PromptFilesLocator {
 					if (!seen.has(uri)) {
 						seen.add(uri);
 						const { searchRoot, filePattern } = resolveSearchLocation(type, uri);
-						result.push({ uri, searchRoot: searchRoot, filePattern, source: sourceFolder.source, storage: sourceFolder.storage, displayPath: configuredLocation, isDefault });
+						result.push({
+							uri,
+							searchRoot: searchRoot,
+							filePattern,
+							source: sourceFolder.source,
+							storage: sourceFolder.storage,
+							displayPath: configuredLocation,
+							isDefault
+						});
 					}
 				} else {
 					for (const folder of rootFolders) {
@@ -626,7 +697,15 @@ export class PromptFilesLocator {
 						if (!seen.has(absolutePath)) {
 							seen.add(absolutePath);
 							const { searchRoot, filePattern } = resolveSearchLocation(type, absolutePath, folder);
-							result.push({ uri: absolutePath, searchRoot: searchRoot, filePattern, source: sourceFolder.source, storage: sourceFolder.storage, displayPath: configuredLocation, isDefault });
+							result.push({
+								uri: absolutePath,
+								searchRoot: searchRoot,
+								filePattern,
+								source: sourceFolder.source,
+								storage: sourceFolder.storage,
+								displayPath: configuredLocation,
+								isDefault
+							});
 						}
 					}
 				}
@@ -653,9 +732,7 @@ export class PromptFilesLocator {
 		// - the location is not a workspace folder root (to avoid full workspace traversal)
 		// - the recursion depth hasn't exceeded the limit
 		const isWorkspaceRoot = depth === 0 && (root ? isEqual(root, location) : this.getWorkspaceFolders().some(f => isEqual(f.uri, location)));
-		const recursive = type === PromptsType.instructions
-			&& !isWorkspaceRoot
-			&& depth < MAX_INSTRUCTIONS_RECURSION_DEPTH;
+		const recursive = type === PromptsType.instructions && !isWorkspaceRoot && depth < MAX_INSTRUCTIONS_RECURSION_DEPTH;
 		try {
 			const info = await this.fileService.resolve(location);
 			if (token.isCancellationRequested) {
@@ -693,7 +770,9 @@ export class PromptFilesLocator {
 	private async searchFilesInLocation(folder: URI, filePattern: string | undefined, token: CancellationToken): Promise<URI[]> {
 		// Check if a FileSearchProvider is available for this scheme
 		if (!this.searchService.schemeHasFileSearchProvider(folder.scheme)) {
-			this.logService.warn(`[PromptFilesLocator] No FileSearchProvider available for scheme '${folder.scheme}'. Cannot search for pattern '${filePattern}' in ${folder.toString()}`);
+			this.logService.warn(
+				`[PromptFilesLocator] No FileSearchProvider available for scheme '${folder.scheme}'. Cannot search for pattern '${filePattern}' in ${folder.toString()}`
+			);
 			return [];
 		}
 
@@ -746,7 +825,7 @@ export class PromptFilesLocator {
 				shouldGlobMatchFilePattern: true,
 				excludePattern: getExcludePattern(folder),
 				filePattern: '**/AGENTS.md',
-				ignoreGlobCase: true,
+				ignoreGlobCase: true
 			};
 
 			try {
@@ -807,9 +886,13 @@ export class PromptFilesLocator {
 		return result;
 	}
 
-
-
-	public async findFilesInRoots(roots: URI[], folder: string | undefined, paths: IWorkspaceInstructionFile[], token: CancellationToken, result: IAgentInstructionFile[] = []): Promise<IAgentInstructionFile[]> {
+	public async findFilesInRoots(
+		roots: URI[],
+		folder: string | undefined,
+		paths: IWorkspaceInstructionFile[],
+		token: CancellationToken,
+		result: IAgentInstructionFile[] = []
+	): Promise<IAgentInstructionFile[]> {
 		const toResolve = roots.map(root => ({ resource: folder !== undefined ? joinPath(root, folder) : root }));
 		const resolvedRoots = await this.fileService.resolveAll(toResolve);
 		if (token.isCancellationRequested) {
@@ -899,7 +982,6 @@ export class PromptFilesLocator {
 	}
 }
 
-
 /**
  * Checks if the provided path contains a glob pattern (* or **).
  * Used to detect deprecated glob usage in prompt file locations.
@@ -910,7 +992,6 @@ export class PromptFilesLocator {
 export function hasGlobPattern(path: string): boolean {
 	return path.includes('*');
 }
-
 
 /**
  * Checks if the provided `pattern` could be a valid glob pattern.
@@ -970,12 +1051,12 @@ export function isValidGlob(pattern: string): boolean {
 	}
 
 	// if square brackets exist and are in pairs, this is a `valid glob`
-	if (squareBrackets && (squareBracketsCount === 0)) {
+	if (squareBrackets && squareBracketsCount === 0) {
 		return true;
 	}
 
 	// if curly brackets exist and are in pairs, this is a `valid glob`
-	if (curlyBrackets && (curlyBracketsCount === 0)) {
+	if (curlyBrackets && curlyBracketsCount === 0) {
 		return true;
 	}
 
@@ -1023,10 +1104,8 @@ function resolveSearchLocation(type: PromptsType, location: URI, base?: URI): IS
 		// just find all prompt files in the provided location
 		return { searchRoot: location };
 	}
-	const parent = configuredPath !== undefined
-		? joinPath(base!, ...segments.slice(0, i))
-		: location.with({ path: segments.slice(0, i).join('/') });
-	if (i === segments.length - 1 && segments[i] === '*' || segments[i] === ``) {
+	const parent = configuredPath !== undefined ? joinPath(base!, ...segments.slice(0, i)) : location.with({ path: segments.slice(0, i).join('/') });
+	if ((i === segments.length - 1 && segments[i] === '*') || segments[i] === ``) {
 		return { searchRoot: parent };
 	}
 
@@ -1036,7 +1115,6 @@ function resolveSearchLocation(type: PromptsType, location: URI, base?: URI): IS
 		filePattern: segments.slice(i).join('/')
 	};
 }
-
 
 /**
  * Regex pattern string for validating paths for all prompt files.

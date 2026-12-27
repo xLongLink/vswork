@@ -25,7 +25,14 @@ import { IContextKeyService } from '../../../../../../platform/contextkey/common
 import { IInstantiationService } from '../../../../../../platform/instantiation/common/instantiation.js';
 import { ServiceCollection } from '../../../../../../platform/instantiation/common/serviceCollection.js';
 import { IKeybindingService } from '../../../../../../platform/keybinding/common/keybinding.js';
-import { CellEditState, CellFocusMode, CellFoldingState, EXPAND_CELL_INPUT_COMMAND_ID, IActiveNotebookEditorDelegate, ICellViewModel } from '../../notebookBrowser.js';
+import {
+	CellEditState,
+	CellFocusMode,
+	CellFoldingState,
+	EXPAND_CELL_INPUT_COMMAND_ID,
+	IActiveNotebookEditorDelegate,
+	ICellViewModel
+} from '../../notebookBrowser.js';
 import { collapsedIcon, expandedIcon } from '../../notebookIcons.js';
 import { CellEditorOptions, cellEditorViewBackgrounds } from './cellEditorOptions.js';
 import { CellEditorOverflowWidgets } from './cellEditorOverflowWidgets.js';
@@ -34,7 +41,6 @@ import { MarkupCellViewModel } from '../../viewModel/markupCellViewModel.js';
 import { WordHighlighterContribution } from '../../../../../../editor/contrib/wordHighlighter/browser/wordHighlighter.js';
 
 export class MarkupCell extends Disposable {
-
 	private editor: CodeEditorWidget | null = null;
 	private editorOverflowWidgets: CellEditorOverflowWidgets | undefined;
 
@@ -59,13 +65,19 @@ export class MarkupCell extends Disposable {
 		@IInstantiationService private readonly instantiationService: IInstantiationService,
 		@ILanguageService private readonly languageService: ILanguageService,
 		@IConfigurationService private configurationService: IConfigurationService,
-		@IKeybindingService private keybindingService: IKeybindingService,
+		@IKeybindingService private keybindingService: IKeybindingService
 	) {
 		super();
 
 		this.constructDOM();
 		this.editorPart = templateData.editorPart;
-		this.cellEditorOptions = this._register(new CellEditorOptions(this.notebookEditor.getBaseCellEditorOptions(viewCell.language), this.notebookEditor.notebookOptions, this.configurationService));
+		this.cellEditorOptions = this._register(
+			new CellEditorOptions(
+				this.notebookEditor.getBaseCellEditorOptions(viewCell.language),
+				this.notebookEditor.notebookOptions,
+				this.configurationService
+			)
+		);
 		this.cellEditorOptions.setLineNumbers(this.viewCell.lineNumbers);
 		this.editorOptions = this.cellEditorOptions.getValue(this.viewCell.internalMetadata, this.viewCell.uri);
 
@@ -75,13 +87,17 @@ export class MarkupCell extends Disposable {
 		// update for init state
 		this.templateData.cellParts.scheduleRenderCell(this.viewCell);
 
-		this._register(toDisposable(() => {
-			this.templateData.cellParts.unrenderCell(this.viewCell);
-		}));
+		this._register(
+			toDisposable(() => {
+				this.templateData.cellParts.unrenderCell(this.viewCell);
+			})
+		);
 
-		this._register(this.accessibilityService.onDidChangeScreenReaderOptimized(() => {
-			this.viewUpdate();
-		}));
+		this._register(
+			this.accessibilityService.onDidChangeScreenReaderOptimized(() => {
+				this.viewUpdate();
+			})
+		);
 
 		this.updateForHover();
 		this.updateForFocusModeChange();
@@ -97,9 +113,11 @@ export class MarkupCell extends Disposable {
 		this.viewUpdate();
 
 		this.layoutCellParts();
-		this._register(this.viewCell.onDidChangeLayout(() => {
-			this.layoutCellParts();
-		}));
+		this._register(
+			this.viewCell.onDidChangeLayout(() => {
+				this.layoutCellParts();
+			})
+		);
 	}
 
 	layoutCellParts() {
@@ -124,58 +142,73 @@ export class MarkupCell extends Disposable {
 	}
 
 	private registerListeners() {
-		this._register(this.viewCell.onDidChangeState(e => {
-			this.templateData.cellParts.updateState(this.viewCell, e);
-		}));
+		this._register(
+			this.viewCell.onDidChangeState(e => {
+				this.templateData.cellParts.updateState(this.viewCell, e);
+			})
+		);
 
-		this._register(this.viewCell.model.onDidChangeMetadata(() => {
-			this.viewUpdate();
-		}));
-
-		this._register(this.viewCell.onDidChangeState((e) => {
-			if (e.editStateChanged || e.contentChanged) {
+		this._register(
+			this.viewCell.model.onDidChangeMetadata(() => {
 				this.viewUpdate();
-			}
+			})
+		);
 
-			if (e.focusModeChanged) {
-				this.updateForFocusModeChange();
-			}
-
-			if (e.foldingStateChanged) {
-				const foldingState = this.viewCell.foldingState;
-
-				if (foldingState !== this.foldingState) {
-					this.foldingState = foldingState;
-					this.layoutFoldingIndicator();
+		this._register(
+			this.viewCell.onDidChangeState(e => {
+				if (e.editStateChanged || e.contentChanged) {
+					this.viewUpdate();
 				}
-			}
 
-			if (e.cellIsHoveredChanged) {
-				this.updateForHover();
-			}
+				if (e.focusModeChanged) {
+					this.updateForFocusModeChange();
+				}
 
-			if (e.inputCollapsedChanged) {
-				this.updateCollapsedState();
-				this.viewUpdate();
-			}
+				if (e.foldingStateChanged) {
+					const foldingState = this.viewCell.foldingState;
 
-			if (e.cellLineNumberChanged) {
-				this.cellEditorOptions.setLineNumbers(this.viewCell.lineNumbers);
-			}
-		}));
+					if (foldingState !== this.foldingState) {
+						this.foldingState = foldingState;
+						this.layoutFoldingIndicator();
+					}
+				}
 
-		this._register(this.notebookEditor.notebookOptions.onDidChangeOptions(e => {
-			if (e.showFoldingControls) {
-				this.updateFoldingIconShowClass();
-			}
-		}));
+				if (e.cellIsHoveredChanged) {
+					this.updateForHover();
+				}
 
-		this._register(this.viewCell.onDidChangeLayout((e) => {
-			const layoutInfo = this.editor?.getLayoutInfo();
-			if (e.outerWidth && this.viewCell.getEditState() === CellEditState.Editing && layoutInfo && layoutInfo.width !== this.viewCell.layoutInfo.editorWidth) {
-				this.onCellEditorWidthChange();
-			}
-		}));
+				if (e.inputCollapsedChanged) {
+					this.updateCollapsedState();
+					this.viewUpdate();
+				}
+
+				if (e.cellLineNumberChanged) {
+					this.cellEditorOptions.setLineNumbers(this.viewCell.lineNumbers);
+				}
+			})
+		);
+
+		this._register(
+			this.notebookEditor.notebookOptions.onDidChangeOptions(e => {
+				if (e.showFoldingControls) {
+					this.updateFoldingIconShowClass();
+				}
+			})
+		);
+
+		this._register(
+			this.viewCell.onDidChangeLayout(e => {
+				const layoutInfo = this.editor?.getLayoutInfo();
+				if (
+					e.outerWidth &&
+					this.viewCell.getEditState() === CellEditState.Editing &&
+					layoutInfo &&
+					layoutInfo.width !== this.viewCell.layoutInfo.editorWidth
+				) {
+					this.onCellEditorWidthChange();
+				}
+			})
+		);
 
 		this._register(this.cellEditorOptions.onDidChange(() => this.updateMarkupCellOptions()));
 	}
@@ -187,7 +220,11 @@ export class MarkupCell extends Disposable {
 			this.editor.updateOptions(this.cellEditorOptions.getUpdatedValue(this.viewCell.internalMetadata, this.viewCell.uri));
 
 			const cts = new CancellationTokenSource();
-			this._register({ dispose() { cts.dispose(true); } });
+			this._register({
+				dispose() {
+					cts.dispose(true);
+				}
+			});
 			raceCancellation(this.viewCell.resolveTextModel(), cts.token).then(model => {
 				if (this._isDisposed) {
 					return;
@@ -197,7 +234,7 @@ export class MarkupCell extends Disposable {
 					model.updateOptions({
 						indentSize: this.cellEditorOptions.indentSize,
 						tabSize: this.cellEditorOptions.tabSize,
-						insertSpaces: this.cellEditorOptions.insertSpaces,
+						insertSpaces: this.cellEditorOptions.insertSpaces
 					});
 				}
 			});
@@ -229,7 +266,12 @@ export class MarkupCell extends Disposable {
 		this.editorOverflowWidgets?.setVisible(false);
 
 		// move focus back to the cell list otherwise the focus goes to body
-		if (this.notebookEditor.getActiveCell() === this.viewCell && this.viewCell.focusMode === CellFocusMode.Editor && (this.notebookEditor.hasEditorFocus() || this.notebookEditor.getDomNode().ownerDocument.activeElement === this.notebookEditor.getDomNode().ownerDocument.body)) {
+		if (
+			this.notebookEditor.getActiveCell() === this.viewCell &&
+			this.viewCell.focusMode === CellFocusMode.Editor &&
+			(this.notebookEditor.hasEditorFocus() ||
+				this.notebookEditor.getDomNode().ownerDocument.activeElement === this.notebookEditor.getDomNode().ownerDocument.body)
+		) {
 			this.notebookEditor.focusContainer();
 		}
 
@@ -274,8 +316,8 @@ export class MarkupCell extends Disposable {
 		expandIcon.classList.add(...ThemeIcon.asClassNameArray(Codicon.more));
 		const keybinding = this.keybindingService.lookupKeybinding(EXPAND_CELL_INPUT_COMMAND_ID);
 		if (keybinding) {
-			element.title = localize('cellExpandInputButtonLabelWithDoubleClick', "Double-click to expand cell input ({0})", keybinding.getLabel());
-			expandIcon.title = localize('cellExpandInputButtonLabel', "Expand Cell Input ({0})", keybinding.getLabel());
+			element.title = localize('cellExpandInputButtonLabelWithDoubleClick', 'Double-click to expand cell input ({0})', keybinding.getLabel());
+			expandIcon.title = localize('cellExpandInputButtonLabel', 'Expand Cell Input ({0})', keybinding.getLabel());
 		}
 
 		this.markdownAccessibilityContainer.ariaHidden = 'true';
@@ -284,7 +326,6 @@ export class MarkupCell extends Disposable {
 		this.viewCell.renderedMarkdownHeight = 0;
 		this.viewCell.layoutChange({});
 	}
-
 
 	private getRichText(buffer: IReadonlyTextBuffer, language: string) {
 		return tokenizeToStringSync(this.languageService, buffer.getLineContent(1), language);
@@ -329,35 +370,52 @@ export class MarkupCell extends Disposable {
 			// create a special context key service that set the inCompositeEditor-contextkey
 			const editorContextKeyService = this.editorDisposables.add(this.contextKeyService.createScoped(this.templateData.editorPart));
 			EditorContextKeys.inCompositeEditor.bindTo(editorContextKeyService).set(true);
-			const editorInstaService = this.editorDisposables.add(this.instantiationService.createChild(new ServiceCollection([IContextKeyService, editorContextKeyService])));
+			const editorInstaService = this.editorDisposables.add(
+				this.instantiationService.createChild(new ServiceCollection([IContextKeyService, editorContextKeyService]))
+			);
 			this.editorOverflowWidgets = this.editorDisposables.add(new CellEditorOverflowWidgets(this.notebookEditor.getOverflowContainerDomNode()));
-			this.editor = this.editorDisposables.add(editorInstaService.createInstance(CodeEditorWidget, this.templateData.editorContainer, {
-				...this.editorOptions,
-				overflowWidgetsDomNode: this.editorOverflowWidgets.domNode,
-				dimension: {
-					width: width,
-					height: editorHeight
-				},
-				allowVariableLineHeights: false,
-			}, {
-				contributions: this.notebookEditor.creationOptions.cellEditorContributions,
-				editorViewBackgrounds: cellEditorViewBackgrounds,
-			}));
+			this.editor = this.editorDisposables.add(
+				editorInstaService.createInstance(
+					CodeEditorWidget,
+					this.templateData.editorContainer,
+					{
+						...this.editorOptions,
+						overflowWidgetsDomNode: this.editorOverflowWidgets.domNode,
+						dimension: {
+							width: width,
+							height: editorHeight
+						},
+						allowVariableLineHeights: false
+					},
+					{
+						contributions: this.notebookEditor.creationOptions.cellEditorContributions,
+						editorViewBackgrounds: cellEditorViewBackgrounds
+					}
+				)
+			);
 			this.editorOverflowWidgets.bindEditor(this.editor);
 			this.templateData.currentEditor = this.editor;
-			this.editorDisposables.add(this.editor.onDidBlurEditorWidget(() => {
-				if (this.editor) {
-					WordHighlighterContribution.get(this.editor)?.stopHighlighting();
-				}
-			}));
-			this.editorDisposables.add(this.editor.onDidFocusEditorWidget(() => {
-				if (this.editor) {
-					WordHighlighterContribution.get(this.editor)?.restoreViewState(true);
-				}
-			}));
+			this.editorDisposables.add(
+				this.editor.onDidBlurEditorWidget(() => {
+					if (this.editor) {
+						WordHighlighterContribution.get(this.editor)?.stopHighlighting();
+					}
+				})
+			);
+			this.editorDisposables.add(
+				this.editor.onDidFocusEditorWidget(() => {
+					if (this.editor) {
+						WordHighlighterContribution.get(this.editor)?.restoreViewState(true);
+					}
+				})
+			);
 
 			const cts = new CancellationTokenSource();
-			this.editorDisposables.add({ dispose() { cts.dispose(true); } });
+			this.editorDisposables.add({
+				dispose() {
+					cts.dispose(true);
+				}
+			});
 			raceCancellation(this.viewCell.resolveTextModel(), cts.token).then(model => {
 				if (!model) {
 					return;
@@ -367,17 +425,15 @@ export class MarkupCell extends Disposable {
 				model.updateOptions({
 					indentSize: this.cellEditorOptions.indentSize,
 					tabSize: this.cellEditorOptions.tabSize,
-					insertSpaces: this.cellEditorOptions.insertSpaces,
+					insertSpaces: this.cellEditorOptions.insertSpaces
 				});
 
 				const realContentHeight = this.editor!.getContentHeight();
 				if (realContentHeight !== editorHeight) {
-					this.editor!.layout(
-						{
-							width: width,
-							height: realContentHeight
-						}
-					);
+					this.editor!.layout({
+						width: width,
+						height: realContentHeight
+					});
 					editorHeight = realContentHeight;
 				}
 
@@ -423,9 +479,12 @@ export class MarkupCell extends Disposable {
 	}
 
 	private focusEditorIfNeeded() {
-		if (this.viewCell.focusMode === CellFocusMode.Editor &&
-			(this.notebookEditor.hasEditorFocus() || this.notebookEditor.getDomNode().ownerDocument.activeElement === this.notebookEditor.getDomNode().ownerDocument.body)
-		) { // Don't steal focus from other workbench parts, but if body has focus, we can take it
+		if (
+			this.viewCell.focusMode === CellFocusMode.Editor &&
+			(this.notebookEditor.hasEditorFocus() ||
+				this.notebookEditor.getDomNode().ownerDocument.activeElement === this.notebookEditor.getDomNode().ownerDocument.body)
+		) {
+			// Don't steal focus from other workbench parts, but if body has focus, we can take it
 			if (!this.editor) {
 				return;
 			}
@@ -447,12 +506,10 @@ export class MarkupCell extends Disposable {
 
 	private onCellEditorWidthChange(): void {
 		const realContentHeight = this.editor!.getContentHeight();
-		this.layoutEditor(
-			{
-				width: this.viewCell.layoutInfo.editorWidth,
-				height: realContentHeight
-			}
-		);
+		this.layoutEditor({
+			width: this.viewCell.layoutInfo.editorWidth,
+			height: realContentHeight
+		});
 
 		// LET the content size observer to handle it
 		// this.viewCell.editorHeight = realContentHeight;
@@ -490,51 +547,58 @@ export class MarkupCell extends Disposable {
 	}
 
 	private bindEditorListeners(editor: CodeEditorWidget) {
-
 		this.localDisposables.clear();
 		this.focusSwitchDisposable.clear();
 
-		this.localDisposables.add(editor.onDidContentSizeChange(e => {
-			if (e.contentHeightChanged) {
-				this.onCellEditorHeightChange(editor, e.contentHeight);
-			}
-		}));
-
-		this.localDisposables.add(editor.onDidChangeCursorSelection((e) => {
-			if (e.source === 'restoreState') {
-				// do not reveal the cell into view if this selection change was caused by restoring editors...
-				return;
-			}
-
-			const selections = editor.getSelections();
-
-			if (selections?.length) {
-				const contentHeight = editor.getContentHeight();
-				const layoutContentHeight = this.viewCell.layoutInfo.editorHeight;
-
-				if (contentHeight !== layoutContentHeight) {
-					this.onCellEditorHeightChange(editor, contentHeight);
+		this.localDisposables.add(
+			editor.onDidContentSizeChange(e => {
+				if (e.contentHeightChanged) {
+					this.onCellEditorHeightChange(editor, e.contentHeight);
 				}
-				const lastSelection = selections[selections.length - 1];
-				this.notebookEditor.revealRangeInViewAsync(this.viewCell, lastSelection);
-			}
-		}));
+			})
+		);
 
-		const updateFocusMode = () => this.viewCell.focusMode = editor.hasWidgetFocus() ? CellFocusMode.Editor : CellFocusMode.Container;
-		this.localDisposables.add(editor.onDidFocusEditorWidget(() => {
-			updateFocusMode();
-		}));
+		this.localDisposables.add(
+			editor.onDidChangeCursorSelection(e => {
+				if (e.source === 'restoreState') {
+					// do not reveal the cell into view if this selection change was caused by restoring editors...
+					return;
+				}
 
-		this.localDisposables.add(editor.onDidBlurEditorWidget(() => {
-			// this is for a special case:
-			// users click the status bar empty space, which we will then focus the editor
-			// so we don't want to update the focus state too eagerly
-			if (this.templateData.container.ownerDocument.activeElement?.contains(this.templateData.container)) {
-				this.focusSwitchDisposable.value = disposableTimeout(() => updateFocusMode(), 300);
-			} else {
+				const selections = editor.getSelections();
+
+				if (selections?.length) {
+					const contentHeight = editor.getContentHeight();
+					const layoutContentHeight = this.viewCell.layoutInfo.editorHeight;
+
+					if (contentHeight !== layoutContentHeight) {
+						this.onCellEditorHeightChange(editor, contentHeight);
+					}
+					const lastSelection = selections[selections.length - 1];
+					this.notebookEditor.revealRangeInViewAsync(this.viewCell, lastSelection);
+				}
+			})
+		);
+
+		const updateFocusMode = () => (this.viewCell.focusMode = editor.hasWidgetFocus() ? CellFocusMode.Editor : CellFocusMode.Container);
+		this.localDisposables.add(
+			editor.onDidFocusEditorWidget(() => {
 				updateFocusMode();
-			}
-		}));
+			})
+		);
+
+		this.localDisposables.add(
+			editor.onDidBlurEditorWidget(() => {
+				// this is for a special case:
+				// users click the status bar empty space, which we will then focus the editor
+				// so we don't want to update the focus state too eagerly
+				if (this.templateData.container.ownerDocument.activeElement?.contains(this.templateData.container)) {
+					this.focusSwitchDisposable.value = disposableTimeout(() => updateFocusMode(), 300);
+				} else {
+					updateFocusMode();
+				}
+			})
+		);
 
 		updateFocusMode();
 	}
@@ -542,11 +606,9 @@ export class MarkupCell extends Disposable {
 	private onCellEditorHeightChange(editor: CodeEditorWidget, newHeight: number): void {
 		const viewLayout = editor.getLayoutInfo();
 		this.viewCell.editorHeight = newHeight;
-		editor.layout(
-			{
-				width: viewLayout.width,
-				height: newHeight
-			}
-		);
+		editor.layout({
+			width: viewLayout.width,
+			height: newHeight
+		});
 	}
 }

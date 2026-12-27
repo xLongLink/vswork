@@ -36,13 +36,15 @@ suite('bracket matching', () => {
 	function createTextModelWithBrackets(text: string) {
 		const languageId = 'bracketMode';
 		disposables.add(languageService.registerLanguage({ id: languageId }));
-		disposables.add(languageConfigurationService.register(languageId, {
-			brackets: [
-				['{', '}'],
-				['[', ']'],
-				['(', ')'],
-			]
-		}));
+		disposables.add(
+			languageConfigurationService.register(languageId, {
+				brackets: [
+					['{', '}'],
+					['[', ']'],
+					['(', ')']
+				]
+			})
+		);
 		return disposables.add(instantiateTextModel(instantiationService, text, languageId));
 	}
 
@@ -137,13 +139,7 @@ suite('bracket matching', () => {
 	});
 
 	test('issue #1772: jump to enclosing brackets', () => {
-		const text = [
-			'const x = {',
-			'    something: [0, 1, 2],',
-			'    another: true,',
-			'    somethingmore: [0, 2, 4]',
-			'};',
-		].join('\n');
+		const text = ['const x = {', '    something: [0, 1, 2],', '    another: true,', '    somethingmore: [0, 2, 4]', '};'].join('\n');
 		const editor = createCodeEditorWithBrackets(text);
 		const bracketMatchingController = disposables.add(editor.registerAndInstantiateContribution(BracketMatchingController.ID, BracketMatchingController));
 
@@ -153,13 +149,7 @@ suite('bracket matching', () => {
 	});
 
 	test('issue #43371: argument to not select brackets', () => {
-		const text = [
-			'const x = {',
-			'    something: [0, 1, 2],',
-			'    another: true,',
-			'    somethingmore: [0, 2, 4]',
-			'};',
-		].join('\n');
+		const text = ['const x = {', '    something: [0, 1, 2],', '    another: true,', '    somethingmore: [0, 2, 4]', '};'].join('\n');
 		const editor = createCodeEditorWithBrackets(text);
 		const bracketMatchingController = disposables.add(editor.registerAndInstantiateContribution(BracketMatchingController.ID, BracketMatchingController));
 
@@ -173,43 +163,19 @@ suite('bracket matching', () => {
 		const bracketMatchingController = disposables.add(editor.registerAndInstantiateContribution(BracketMatchingController.ID, BracketMatchingController));
 
 		// cursors inside brackets become selections of the entire bracket contents
-		editor.setSelections([
-			new Selection(1, 3, 1, 3),
-			new Selection(1, 10, 1, 10),
-			new Selection(1, 17, 1, 17)
-		]);
+		editor.setSelections([new Selection(1, 3, 1, 3), new Selection(1, 10, 1, 10), new Selection(1, 17, 1, 17)]);
 		bracketMatchingController.selectToBracket(true);
-		assert.deepStrictEqual(editor.getSelections(), [
-			new Selection(1, 1, 1, 5),
-			new Selection(1, 8, 1, 13),
-			new Selection(1, 16, 1, 19)
-		]);
+		assert.deepStrictEqual(editor.getSelections(), [new Selection(1, 1, 1, 5), new Selection(1, 8, 1, 13), new Selection(1, 16, 1, 19)]);
 
 		// cursors to the left of bracket pairs become selections of the entire pair
-		editor.setSelections([
-			new Selection(1, 1, 1, 1),
-			new Selection(1, 6, 1, 6),
-			new Selection(1, 14, 1, 14)
-		]);
+		editor.setSelections([new Selection(1, 1, 1, 1), new Selection(1, 6, 1, 6), new Selection(1, 14, 1, 14)]);
 		bracketMatchingController.selectToBracket(true);
-		assert.deepStrictEqual(editor.getSelections(), [
-			new Selection(1, 1, 1, 5),
-			new Selection(1, 8, 1, 13),
-			new Selection(1, 16, 1, 19)
-		]);
+		assert.deepStrictEqual(editor.getSelections(), [new Selection(1, 1, 1, 5), new Selection(1, 8, 1, 13), new Selection(1, 16, 1, 19)]);
 
 		// cursors just right of a bracket pair become selections of the entire pair
-		editor.setSelections([
-			new Selection(1, 5, 1, 5),
-			new Selection(1, 13, 1, 13),
-			new Selection(1, 19, 1, 19)
-		]);
+		editor.setSelections([new Selection(1, 5, 1, 5), new Selection(1, 13, 1, 13), new Selection(1, 19, 1, 19)]);
 		bracketMatchingController.selectToBracket(true);
-		assert.deepStrictEqual(editor.getSelections(), [
-			new Selection(1, 5, 1, 1),
-			new Selection(1, 13, 1, 8),
-			new Selection(1, 19, 1, 16)
-		]);
+		assert.deepStrictEqual(editor.getSelections(), [new Selection(1, 5, 1, 1), new Selection(1, 13, 1, 8), new Selection(1, 19, 1, 16)]);
 	});
 
 	test('Removes brackets', () => {

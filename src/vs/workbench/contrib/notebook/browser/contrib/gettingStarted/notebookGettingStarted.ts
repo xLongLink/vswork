@@ -31,7 +31,6 @@ interface INotebookGettingStartedMemento {
  * Sets a context key when a notebook has ever been opened by the user
  */
 export class NotebookGettingStarted extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.notebookGettingStarted';
 
 	constructor(
@@ -39,7 +38,7 @@ export class NotebookGettingStarted extends Disposable implements IWorkbenchCont
 		@IStorageService _storageService: IStorageService,
 		@IContextKeyService _contextKeyService: IContextKeyService,
 		@ICommandService _commandService: ICommandService,
-		@IConfigurationService _configurationService: IConfigurationService,
+		@IConfigurationService _configurationService: IConfigurationService
 	) {
 		super();
 
@@ -70,34 +69,38 @@ export class NotebookGettingStarted extends Disposable implements IWorkbenchCont
 				return;
 			}
 
-			const listener = this._register(_editorService.onDidActiveEditorChange(() => {
-				if (_editorService.activeEditor?.typeId === NotebookEditorInput.ID) {
-					listener.dispose();
-					onDidOpenNotebook();
-				}
-			}));
+			const listener = this._register(
+				_editorService.onDidActiveEditorChange(() => {
+					if (_editorService.activeEditor?.typeId === NotebookEditorInput.ID) {
+						listener.dispose();
+						onDidOpenNotebook();
+					}
+				})
+			);
 		}
 	}
 }
 
 registerWorkbenchContribution2(NotebookGettingStarted.ID, NotebookGettingStarted, WorkbenchPhase.AfterRestored);
 
-registerAction2(class NotebookClearNotebookLayoutAction extends Action2 {
-	constructor() {
-		super({
-			id: 'workbench.notebook.layout.gettingStarted',
-			title: localize2('workbench.notebook.layout.gettingStarted.label', "Reset notebook getting started"),
-			f1: true,
-			precondition: ContextKeyExpr.equals(`config.${NotebookSetting.openGettingStarted}`, true),
-			category: Categories.Developer,
-		});
-	}
-	run(accessor: ServicesAccessor): void {
-		const storageService = accessor.get(IStorageService);
-		const memento = new Memento<INotebookGettingStartedMemento>('notebookGettingStarted', storageService);
+registerAction2(
+	class NotebookClearNotebookLayoutAction extends Action2 {
+		constructor() {
+			super({
+				id: 'workbench.notebook.layout.gettingStarted',
+				title: localize2('workbench.notebook.layout.gettingStarted.label', 'Reset notebook getting started'),
+				f1: true,
+				precondition: ContextKeyExpr.equals(`config.${NotebookSetting.openGettingStarted}`, true),
+				category: Categories.Developer
+			});
+		}
+		run(accessor: ServicesAccessor): void {
+			const storageService = accessor.get(IStorageService);
+			const memento = new Memento<INotebookGettingStartedMemento>('notebookGettingStarted', storageService);
 
-		const storedValue = memento.getMemento(StorageScope.PROFILE, StorageTarget.USER);
-		storedValue[hasOpenedNotebookKey] = undefined;
-		memento.saveMemento();
+			const storedValue = memento.getMemento(StorageScope.PROFILE, StorageTarget.USER);
+			storedValue[hasOpenedNotebookKey] = undefined;
+			memento.saveMemento();
+		}
 	}
-});
+);

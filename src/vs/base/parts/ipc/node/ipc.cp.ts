@@ -23,21 +23,25 @@ import { ChannelClient as IPCClient, ChannelServer as IPCServer, IChannel, IChan
 
 export class Server<TContext extends string> extends IPCServer<TContext> {
 	constructor(ctx: TContext) {
-		super({
-			send: r => {
-				try {
-					process.send?.((<Buffer>r.buffer).toString('base64'));
-				} catch (e) { /* not much to do */ }
+		super(
+			{
+				send: r => {
+					try {
+						process.send?.((<Buffer>r.buffer).toString('base64'));
+					} catch (e) {
+						/* not much to do */
+					}
+				},
+				onMessage: Event.fromNodeEventEmitter(process, 'message', msg => VSBuffer.wrap(Buffer.from(msg, 'base64')))
 			},
-			onMessage: Event.fromNodeEventEmitter(process, 'message', msg => VSBuffer.wrap(Buffer.from(msg, 'base64')))
-		}, ctx);
+			ctx
+		);
 
 		process.once('disconnect', () => this.dispose());
 	}
 }
 
 export interface IIPCOptions {
-
 	/**
 	 * A descriptive name for the server this connection is to. Used in logging.
 	 */
@@ -82,7 +86,6 @@ export interface IIPCOptions {
 }
 
 export class Client implements IChannelClient, IDisposable {
-
 	private disposeDelayer: Delayer<void> | undefined;
 	private activeRequests = new Set<IDisposable>();
 	private child: ChildProcess | null;
@@ -92,7 +95,10 @@ export class Client implements IChannelClient, IDisposable {
 	private readonly _onDidProcessExit = new Emitter<{ code: number; signal: string }>();
 	readonly onDidProcessExit = this._onDidProcessExit.event;
 
-	constructor(private modulePath: string, private options: IIPCOptions) {
+	constructor(
+		private modulePath: string,
+		private options: IIPCOptions
+	) {
 		const timeout = options.timeout || 60000;
 		this.disposeDelayer = new Delayer<void>(timeout);
 		this.child = null;
@@ -197,9 +203,9 @@ export class Client implements IChannelClient, IDisposable {
 			}
 
 			if (forkOpts.execArgv === undefined) {
-				forkOpts.execArgv = process.execArgv			// if not set, the forked process inherits the execArgv of the parent process
+				forkOpts.execArgv = process.execArgv // if not set, the forked process inherits the execArgv of the parent process
 					.filter(a => !/^--inspect(-brk)?=/.test(a)) // --inspect and --inspect-brk can not be inherited as the port would conflict
-					.filter(a => !a.startsWith('--vscode-')); 	// --vscode-* arguments are unsupported by node.js and thus need to remove
+					.filter(a => !a.startsWith('--vscode-')); // --vscode-* arguments are unsupported by node.js and thus need to remove
 			}
 
 			removeDangerousEnvVariables(forkOpts.env);
@@ -210,7 +216,6 @@ export class Client implements IChannelClient, IDisposable {
 			const onRawMessage = Event.fromNodeEventEmitter(this.child, 'message', msg => msg);
 
 			const rawMessageDisposable = onRawMessage(msg => {
-
 				// Handle remote console logs specially
 				if (isRemoteConsoleLog(msg)) {
 					log(msg, `IPC Library: ${this.options.serverName}`);

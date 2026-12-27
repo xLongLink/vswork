@@ -55,58 +55,65 @@ export interface IMobileSortGroupSheetItem {
 export async function showMobileSortGroupSheet(
 	workbenchContainer: HTMLElement,
 	title: string,
-	items: readonly IMobileSortGroupSheetItem[],
+	items: readonly IMobileSortGroupSheetItem[]
 ): Promise<string | undefined> {
 	let selectedId: string | undefined;
-	await showMobileContentSheet(workbenchContainer, title, (list, api) => {
-		const disposables = new DisposableStore();
-		const focusTargets: HTMLElement[] = [];
-		list.classList.add('mobile-sort-group-sheet-list');
-		list.setAttribute('role', 'listbox');
+	await showMobileContentSheet(
+		workbenchContainer,
+		title,
+		(list, api) => {
+			const disposables = new DisposableStore();
+			const focusTargets: HTMLElement[] = [];
+			list.classList.add('mobile-sort-group-sheet-list');
+			list.setAttribute('role', 'listbox');
 
-		let lastGroup: string | undefined;
-		let firstRow: HTMLButtonElement | undefined;
-		let firstCheckedRow: HTMLButtonElement | undefined;
-		for (const item of items) {
-			if (item.group !== lastGroup) {
-				if (lastGroup !== undefined) {
-					DOM.append(list, $('div.mobile-sort-group-sheet-divider'));
+			let lastGroup: string | undefined;
+			let firstRow: HTMLButtonElement | undefined;
+			let firstCheckedRow: HTMLButtonElement | undefined;
+			for (const item of items) {
+				if (item.group !== lastGroup) {
+					if (lastGroup !== undefined) {
+						DOM.append(list, $('div.mobile-sort-group-sheet-divider'));
+					}
+					if (item.groupTitle) {
+						const sectionTitle = DOM.append(list, $('div.mobile-sort-group-sheet-section-title'));
+						sectionTitle.textContent = item.groupTitle;
+					}
+					lastGroup = item.group;
 				}
-				if (item.groupTitle) {
-					const sectionTitle = DOM.append(list, $('div.mobile-sort-group-sheet-section-title'));
-					sectionTitle.textContent = item.groupTitle;
+
+				const row = DOM.append(list, $('button.mobile-sort-group-sheet-item', { type: 'button' })) as HTMLButtonElement;
+				row.setAttribute('role', 'option');
+				row.setAttribute('aria-selected', String(item.checked));
+				if (item.checked) {
+					row.classList.add('checked');
 				}
-				lastGroup = item.group;
+				focusTargets.push(row);
+				firstRow ??= row;
+				if (item.checked && !firstCheckedRow) {
+					firstCheckedRow = row;
+				}
+
+				const checkSlot = DOM.append(row, $('span.mobile-sort-group-sheet-check', { 'aria-hidden': 'true' }));
+				if (item.checked) {
+					checkSlot.classList.add(...ThemeIcon.asClassNameArray(Codicon.check));
+				}
+				DOM.append(row, $('span.mobile-sort-group-sheet-label')).textContent = item.label;
+
+				disposables.add(
+					DOM.addDisposableListener(row, DOM.EventType.CLICK, (e: MouseEvent) => {
+						e.preventDefault();
+						selectedId = item.id;
+						api.close();
+					})
+				);
 			}
 
-			const row = DOM.append(list, $('button.mobile-sort-group-sheet-item', { type: 'button' })) as HTMLButtonElement;
-			row.setAttribute('role', 'option');
-			row.setAttribute('aria-selected', String(item.checked));
-			if (item.checked) {
-				row.classList.add('checked');
-			}
-			focusTargets.push(row);
-			firstRow ??= row;
-			if (item.checked && !firstCheckedRow) {
-				firstCheckedRow = row;
-			}
-
-			const checkSlot = DOM.append(row, $('span.mobile-sort-group-sheet-check', { 'aria-hidden': 'true' }));
-			if (item.checked) {
-				checkSlot.classList.add(...ThemeIcon.asClassNameArray(Codicon.check));
-			}
-			DOM.append(row, $('span.mobile-sort-group-sheet-label')).textContent = item.label;
-
-			disposables.add(DOM.addDisposableListener(row, DOM.EventType.CLICK, (e: MouseEvent) => {
-				e.preventDefault();
-				selectedId = item.id;
-				api.close();
-			}));
-		}
-
-		api.setBodyFocusTargets(focusTargets);
-		(firstCheckedRow ?? firstRow)?.focus();
-		return disposables;
-	}, { iconClose: true, trapFocus: true });
+			api.setBodyFocusTargets(focusTargets);
+			(firstCheckedRow ?? firstRow)?.focus();
+			return disposables;
+		},
+		{ iconClose: true, trapFocus: true }
+	);
 	return selectedId;
 }

@@ -20,14 +20,12 @@ import { ILifecycleService, LifecyclePhase } from '../../lifecycle/common/lifecy
 import type { Terminal as XtermTerminal } from '@xterm/xterm';
 
 export class BrowserWindowDriver implements IWindowDriver {
-
 	constructor(
 		@IFileService private readonly fileService: IFileService,
 		@IEnvironmentService private readonly environmentService: IEnvironmentService,
 		@ILifecycleService private readonly lifecycleService: ILifecycleService,
 		@ILogService private readonly logService: ILogService
-	) {
-	}
+	) {}
 
 	async getLogs(): Promise<ILogFile[]> {
 		return getLogs(this.fileService, this.environmentService);
@@ -67,7 +65,9 @@ export class BrowserWindowDriver implements IWindowDriver {
 			while (el) {
 				const tagName = el.tagName;
 				const id = el.id ? `#${el.id}` : '';
-				const classes = coalesce(el.className.split(/\s+/g).map(c => c.trim())).map(c => `.${c}`).join('');
+				const classes = coalesce(el.className.split(/\s+/g).map(c => c.trim()))
+					.map(c => `.${c}`)
+					.join('');
 				chain.unshift(`${tagName}${id}${classes}`);
 
 				el = el.parentElement;
@@ -220,7 +220,7 @@ export class BrowserWindowDriver implements IWindowDriver {
 		}
 
 		// eslint-disable-next-line local/code-no-any-casts, @typescript-eslint/no-explicit-any
-		const xterm = (element as any).xterm as (XtermTerminal | undefined);
+		const xterm = (element as any).xterm as XtermTerminal | undefined;
 
 		if (!xterm) {
 			throw new Error(`Xterm not found: ${selector}`);
@@ -260,8 +260,8 @@ export class BrowserWindowDriver implements IWindowDriver {
 			x = left + offset.x;
 			y = top + offset.y;
 		} else {
-			x = left + (width / 2);
-			y = top + (height / 2);
+			x = left + width / 2;
+			y = top + height / 2;
 		}
 
 		x = Math.round(x);

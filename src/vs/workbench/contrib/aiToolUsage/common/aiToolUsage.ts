@@ -18,7 +18,7 @@ export const enum AiTool {
 	Copilot = 'copilot',
 	Gemini = 'gemini',
 	Cursor = 'cursor',
-	Aider = 'aider',
+	Aider = 'aider'
 }
 
 export const allAiTools: readonly AiTool[] = [AiTool.ClaudeCode, AiTool.Codex, AiTool.Copilot, AiTool.Gemini, AiTool.Cursor, AiTool.Aider];
@@ -49,7 +49,7 @@ export const enum AiToolSignal {
 	/** Team tool configuration that is usually committed. Weak on its own: teammates may have added it. */
 	ProjectConfig = 'projectConfig',
 	/** The tool's VS Code extension is installed and enabled. */
-	Extension = 'extension',
+	Extension = 'extension'
 }
 
 /**
@@ -116,7 +116,7 @@ export const enum AiToolConfidence {
 	None = 'none',
 	Low = 'low',
 	Medium = 'medium',
-	High = 'high',
+	High = 'high'
 }
 
 /**
@@ -131,7 +131,7 @@ export const enum AiToolWorkflow {
 	InEditorAi = 'inEditorAi',
 	/** Code is mostly typed by the user. */
 	Manual = 'manual',
-	Mixed = 'mixed',
+	Mixed = 'mixed'
 }
 
 /**

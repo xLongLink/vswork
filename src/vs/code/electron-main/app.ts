@@ -3,7 +3,19 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { app, BrowserWindow, desktopCapturer, globalShortcut, powerMonitor, protocol, screen as electronScreen, session, Session, systemPreferences, WebFrameMain } from 'electron';
+import {
+	app,
+	BrowserWindow,
+	desktopCapturer,
+	globalShortcut,
+	powerMonitor,
+	protocol,
+	screen as electronScreen,
+	session,
+	Session,
+	systemPreferences,
+	WebFrameMain
+} from 'electron';
 import { addUNCHostToAllowlist, disableUNCAccessRestrictions } from '../../base/node/unc.js';
 import { validatedIpcMain } from '../../base/parts/ipc/electron-main/ipcMain.js';
 import { hostname, release } from 'os';
@@ -50,7 +62,11 @@ import { ExtensionHostStarter } from '../../platform/extensions/electron-main/ex
 import { ipcExtensionLockChannelName } from '../../platform/extensions/common/extensionLock.js';
 import { ExtensionLockMainService, IExtensionLockMainService } from '../../platform/extensions/electron-main/extensionLockMainService.js';
 import { IExternalTerminalMainService } from '../../platform/externalTerminal/electron-main/externalTerminal.js';
-import { LinuxExternalTerminalService, MacExternalTerminalService, WindowsExternalTerminalService } from '../../platform/externalTerminal/node/externalTerminalService.js';
+import {
+	LinuxExternalTerminalService,
+	MacExternalTerminalService,
+	WindowsExternalTerminalService
+} from '../../platform/externalTerminal/node/externalTerminalService.js';
 import { ISandboxHelperMainService } from '../../platform/sandbox/electron-main/sandboxHelperService.js';
 import { SandboxHelperService } from '../../platform/sandbox/node/sandboxHelper.js';
 import { LOCAL_FILE_SYSTEM_CHANNEL_NAME } from '../../platform/files/common/diskFileSystemProviderClient.js';
@@ -82,12 +98,24 @@ import { SharedProcess } from '../../platform/sharedProcess/electron-main/shared
 import { ISignService } from '../../platform/sign/common/sign.js';
 import { IStateService } from '../../platform/state/node/state.js';
 import { StorageDatabaseChannel } from '../../platform/storage/electron-main/storageIpc.js';
-import { ApplicationStorageMainService, IApplicationStorageMainService, IStorageMainService, StorageMainService } from '../../platform/storage/electron-main/storageMainService.js';
+import {
+	ApplicationStorageMainService,
+	IApplicationStorageMainService,
+	IStorageMainService,
+	StorageMainService
+} from '../../platform/storage/electron-main/storageMainService.js';
 import { resolveCommonProperties } from '../../platform/telemetry/common/commonProperties.js';
 import { ITelemetryService, TelemetryLevel } from '../../platform/telemetry/common/telemetry.js';
 import { TelemetryAppenderClient } from '../../platform/telemetry/common/telemetryIpc.js';
 import { ITelemetryServiceConfig, TelemetryService } from '../../platform/telemetry/common/telemetryService.js';
-import { getPiiPathsFromEnvironment, getTelemetryLevel, getUserContentPathsFromEnvironment, isInternalTelemetry, NullTelemetryService, supportsTelemetry } from '../../platform/telemetry/common/telemetryUtils.js';
+import {
+	getPiiPathsFromEnvironment,
+	getTelemetryLevel,
+	getUserContentPathsFromEnvironment,
+	isInternalTelemetry,
+	NullTelemetryService,
+	supportsTelemetry
+} from '../../platform/telemetry/common/telemetryUtils.js';
 import { IUpdateService } from '../../platform/update/common/update.js';
 import { UpdateChannel } from '../../platform/update/common/updateIpc.js';
 import { NotAvailableUpdateDialog } from '../../platform/update/electron-main/notAvailableUpdateDialog.js';
@@ -132,13 +160,21 @@ import { ExtensionsProfileScannerService } from '../../platform/extensionManagem
 import { LoggerChannel } from '../../platform/log/electron-main/logIpc.js';
 import { ILoggerMainService } from '../../platform/log/electron-main/loggerService.js';
 import { IInitialProtocolUrls, IProtocolUrl } from '../../platform/url/electron-main/url.js';
-import { IUtilityProcessWorkerMainService, UtilityProcessWorkerMainService } from '../../platform/utilityProcess/electron-main/utilityProcessWorkerMainService.js';
+import {
+	IUtilityProcessWorkerMainService,
+	UtilityProcessWorkerMainService
+} from '../../platform/utilityProcess/electron-main/utilityProcessWorkerMainService.js';
 import { ipcUtilityProcessWorkerChannelName } from '../../platform/utilityProcess/common/utilityProcessWorkerService.js';
 import { ILocalPtyService, LocalReconnectConstants, TerminalIpcChannels, TerminalSettingId } from '../../platform/terminal/common/terminal.js';
 import { createLocalPtyChannel } from '../../platform/terminal/common/localPtyChannel.js';
 import { ElectronPtyHostStarter } from '../../platform/terminal/electron-main/electronPtyHostStarter.js';
 import { PtyHostService } from '../../platform/terminal/node/ptyHostService.js';
-import { NODE_REMOTE_RESOURCE_CHANNEL_NAME, NODE_REMOTE_RESOURCE_IPC_METHOD_NAME, NodeRemoteResourceResponse, NodeRemoteResourceRouter } from '../../platform/remote/common/electronRemoteResources.js';
+import {
+	NODE_REMOTE_RESOURCE_CHANNEL_NAME,
+	NODE_REMOTE_RESOURCE_IPC_METHOD_NAME,
+	NodeRemoteResourceResponse,
+	NodeRemoteResourceRouter
+} from '../../platform/remote/common/electronRemoteResources.js';
 import { Lazy } from '../../base/common/lazy.js';
 import { IAuxiliaryWindowsMainService } from '../../platform/auxiliaryWindow/electron-main/auxiliaryWindows.js';
 import { AuxiliaryWindowsMainService } from '../../platform/auxiliaryWindow/electron-main/auxiliaryWindowsMainService.js';
@@ -181,28 +217,124 @@ type OSProxyConfigEvent = {
 };
 
 type OSProxyConfigClassification = {
-	success: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; isMeasurement: true; comment: 'Whether reading the operating system proxy configuration completed successfully.' };
-	durationMs: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; isMeasurement: true; comment: 'Wall-clock duration of the operating system proxy configuration read in milliseconds.' };
-	platformKind?: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The operating system proxy configuration source (windows, macos, linux, unknown, or none).' };
+	success: {
+		classification: 'SystemMetaData';
+		purpose: 'PerformanceAndHealth';
+		isMeasurement: true;
+		comment: 'Whether reading the operating system proxy configuration completed successfully.';
+	};
+	durationMs: {
+		classification: 'SystemMetaData';
+		purpose: 'PerformanceAndHealth';
+		isMeasurement: true;
+		comment: 'Wall-clock duration of the operating system proxy configuration read in milliseconds.';
+	};
+	platformKind?: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'The operating system proxy configuration source (windows, macos, linux, unknown, or none).';
+	};
 	autoDetect?: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Whether automatic proxy discovery is enabled.' };
-	httpProxyEnvironmentState?: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Whether the effective HTTP proxy environment variable is unset, configured, or invalid. The variable name and value are not collected.' };
-	httpsProxyEnvironmentState?: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Whether the effective HTTPS proxy environment variable is unset, configured, or invalid. The variable name and value are not collected.' };
-	allProxyEnvironmentState?: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Whether the effective all-proxy environment variable is unset, configured, or invalid. The variable name and value are not collected.' };
-	noProxyEnvironmentState?: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Whether the effective no-proxy environment variable is unset, configured, or invalid. The variable name and value are not collected.' };
-	wpadDhcpState?: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The DHCP WPAD inspection state. Discovered URLs and errors are not collected.' };
-	wpadDnsState?: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The DNS WPAD inspection state. Discovered URLs and errors are not collected.' };
-	configuredPacState?: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The configured PAC inspection state. Configured URLs and errors are not collected.' };
-	hasConfiguredPac?: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Whether the operating system has a PAC URL configured. The URL is not collected.' };
-	hasLoadedPac?: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Whether a PAC script was discovered and loaded. The URL and script contents are not collected.' };
-	pacSource?: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'How the loaded PAC script was selected (wpad-dhcp, wpad-dns, configured, unknown, or none).' };
-	pacScriptCharacterCount?: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of characters in the loaded PAC script. The script contents are not collected.' };
-	pacScriptLineCount?: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of lines in the loaded PAC script. The script contents are not collected.' };
-	pacScriptReturnCount?: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of return keyword occurrences in the loaded PAC script. The script contents are not collected.' };
-	hasHttpProxy?: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Whether normalized static HTTP proxy settings are present. Proxy addresses are not collected.' };
-	hasHttpsProxy?: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Whether normalized static HTTPS proxy settings are present. Proxy addresses are not collected.' };
-	hasSocksProxy?: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Whether normalized static SOCKS proxy settings are present. Proxy addresses are not collected.' };
-	hasBypassRules?: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Whether operating system proxy bypass rules are present. Bypass entries are not collected.' };
-	excludeSimpleHostnames?: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Whether macOS excludes simple hostnames from proxying. Undefined on other platforms.' };
+	httpProxyEnvironmentState?: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Whether the effective HTTP proxy environment variable is unset, configured, or invalid. The variable name and value are not collected.';
+	};
+	httpsProxyEnvironmentState?: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Whether the effective HTTPS proxy environment variable is unset, configured, or invalid. The variable name and value are not collected.';
+	};
+	allProxyEnvironmentState?: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Whether the effective all-proxy environment variable is unset, configured, or invalid. The variable name and value are not collected.';
+	};
+	noProxyEnvironmentState?: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Whether the effective no-proxy environment variable is unset, configured, or invalid. The variable name and value are not collected.';
+	};
+	wpadDhcpState?: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'The DHCP WPAD inspection state. Discovered URLs and errors are not collected.';
+	};
+	wpadDnsState?: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'The DNS WPAD inspection state. Discovered URLs and errors are not collected.';
+	};
+	configuredPacState?: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'The configured PAC inspection state. Configured URLs and errors are not collected.';
+	};
+	hasConfiguredPac?: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Whether the operating system has a PAC URL configured. The URL is not collected.';
+	};
+	hasLoadedPac?: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Whether a PAC script was discovered and loaded. The URL and script contents are not collected.';
+	};
+	pacSource?: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'How the loaded PAC script was selected (wpad-dhcp, wpad-dns, configured, unknown, or none).';
+	};
+	pacScriptCharacterCount?: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Number of characters in the loaded PAC script. The script contents are not collected.';
+	};
+	pacScriptLineCount?: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Number of lines in the loaded PAC script. The script contents are not collected.';
+	};
+	pacScriptReturnCount?: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Number of return keyword occurrences in the loaded PAC script. The script contents are not collected.';
+	};
+	hasHttpProxy?: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Whether normalized static HTTP proxy settings are present. Proxy addresses are not collected.';
+	};
+	hasHttpsProxy?: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Whether normalized static HTTPS proxy settings are present. Proxy addresses are not collected.';
+	};
+	hasSocksProxy?: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Whether normalized static SOCKS proxy settings are present. Proxy addresses are not collected.';
+	};
+	hasBypassRules?: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Whether operating system proxy bypass rules are present. Bypass entries are not collected.';
+	};
+	excludeSimpleHostnames?: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Whether macOS excludes simple hostnames from proxying. Undefined on other platforms.';
+	};
 	owner: 'chrmarti';
 	comment: 'Tracks categorized operating system proxy configuration after startup without collecting proxy addresses, URLs, scripts, bypass entries, or error text.';
 };
@@ -212,7 +344,6 @@ type OSProxyConfigClassification = {
  * even if the user starts many instances (e.g. from the command line).
  */
 export class CodeApplication extends Disposable {
-
 	private static readonly SECURITY_PROTOCOL_HANDLING_CONFIRMATION_SETTING_KEY = {
 		[Schemas.file]: 'security.promptForLocalFileProtocolHandling' as const,
 		[Schemas.vscodeRemote]: 'security.promptForRemoteFileProtocolHandling' as const
@@ -243,7 +374,6 @@ export class CodeApplication extends Disposable {
 	}
 
 	private configureSession(): void {
-
 		//#region Security related measures (https://electronjs.org/docs/tutorial/security)
 		//
 		// !!! DO NOT CHANGE without consulting the documentation !!!
@@ -266,7 +396,7 @@ export class CodeApplication extends Disposable {
 			'clipboard-sanitized-write',
 			// TODO(deepak1556): Should be removed once migration is complete
 			// https://github.com/microsoft/vscode/issues/239228
-			'deprecated-sync-clipboard-read',
+			'deprecated-sync-clipboard-read'
 		]);
 
 		const allowedPermissionsInCore = new Set([
@@ -275,7 +405,7 @@ export class CodeApplication extends Disposable {
 			'local-fonts',
 			// TODO(deepak1556): Should be removed once migration is complete
 			// https://github.com/microsoft/vscode/issues/239228
-			'deprecated-sync-clipboard-read',
+			'deprecated-sync-clipboard-read'
 		]);
 
 		session.defaultSession.setPermissionRequestHandler((webContents, permission, callback, details) => {
@@ -305,11 +435,13 @@ export class CodeApplication extends Disposable {
 		electronScreen.on('display-added', invalidateScreenSourceCache);
 		electronScreen.on('display-removed', invalidateScreenSourceCache);
 		electronScreen.on('display-metrics-changed', invalidateScreenSourceCache);
-		this._register(toDisposable(() => {
-			electronScreen.off('display-added', invalidateScreenSourceCache);
-			electronScreen.off('display-removed', invalidateScreenSourceCache);
-			electronScreen.off('display-metrics-changed', invalidateScreenSourceCache);
-		}));
+		this._register(
+			toDisposable(() => {
+				electronScreen.off('display-added', invalidateScreenSourceCache);
+				electronScreen.off('display-removed', invalidateScreenSourceCache);
+				electronScreen.off('display-metrics-changed', invalidateScreenSourceCache);
+			})
+		);
 		session.defaultSession.setDisplayMediaRequestHandler(async (request, callback) => {
 			try {
 				const frame = request.frame;
@@ -321,14 +453,14 @@ export class CodeApplication extends Disposable {
 					const winBounds = win.getBounds();
 					targetDisplay = electronScreen.getDisplayNearestPoint({
 						x: winBounds.x + winBounds.width / 2,
-						y: winBounds.y + winBounds.height / 2,
+						y: winBounds.y + winBounds.height / 2
 					});
 				}
 
 				if (!cachedScreenSources) {
 					cachedScreenSources = await desktopCapturer.getSources({
 						types: ['screen'],
-						thumbnailSize: { width: 0, height: 0 },
+						thumbnailSize: { width: 0, height: 0 }
 					});
 				}
 
@@ -337,7 +469,7 @@ export class CodeApplication extends Disposable {
 					// Cache may be stale even without a topology event
 					cachedScreenSources = await desktopCapturer.getSources({
 						types: ['screen'],
-						thumbnailSize: { width: 0, height: 0 },
+						thumbnailSize: { width: 0, height: 0 }
 					});
 					match = cachedScreenSources.find(s => s.display_id === String(targetDisplay.id));
 				}
@@ -359,7 +491,13 @@ export class CodeApplication extends Disposable {
 		//#region Request filtering
 
 		// Block all SVG requests from unsupported origins
-		const supportedSvgSchemes = new Set([Schemas.file, Schemas.vscodeFileResource, Schemas.vscodeRemoteResource, Schemas.vscodeManagedRemoteResource, 'devtools']);
+		const supportedSvgSchemes = new Set([
+			Schemas.file,
+			Schemas.vscodeFileResource,
+			Schemas.vscodeRemoteResource,
+			Schemas.vscodeManagedRemoteResource,
+			'devtools'
+		]);
 
 		// But allow them if they are made from inside an webview
 		const isSafeFrame = (requestFrame: WebFrameMain | null | undefined): boolean => {
@@ -466,8 +604,8 @@ export class CodeApplication extends Disposable {
 		// Configure SVG header content type properly
 		// https://github.com/microsoft/vscode/issues/97564
 		session.defaultSession.webRequest.onHeadersReceived((details, callback) => {
-			const responseHeaders = details.responseHeaders as Record<string, (string) | (string[])>;
-			const contentTypes = (responseHeaders['content-type'] || responseHeaders['Content-Type']);
+			const responseHeaders = details.responseHeaders as Record<string, string | string[]>;
+			const contentTypes = responseHeaders['content-type'] || responseHeaders['Content-Type'];
 
 			if (contentTypes && Array.isArray(contentTypes)) {
 				const uri = URI.parse(details.url);
@@ -544,7 +682,6 @@ export class CodeApplication extends Disposable {
 	}
 
 	private registerListeners(): void {
-
 		// Dispose on shutdown
 		Event.once(this.lifecycleMainService.onWillShutdown)(() => this.dispose());
 
@@ -573,7 +710,6 @@ export class CodeApplication extends Disposable {
 		// !!! DO NOT CHANGE without consulting the documentation !!!
 		//
 		app.on('web-contents-created', (event, contents) => {
-
 			// Auxiliary Window: delegate to `AuxiliaryWindow` class
 			if (contents?.opener?.url.startsWith(`${Schemas.vscodeFileResource}://${VSCODE_AUTHORITY}/`)) {
 				this.logService.trace('[aux window]  app.on("web-contents-created"): Registering auxiliary window');
@@ -595,7 +731,6 @@ export class CodeApplication extends Disposable {
 			// All Windows: only allow about:blank auxiliary windows to open
 			// For all other URLs, delegate to the OS.
 			contents.setWindowOpenHandler(details => {
-
 				// about:blank windows can open with our default options
 				if (details.url === 'about:blank') {
 					this.logService.trace('[aux window] webContents#setWindowOpenHandler: Allowing auxiliary window to open on about:blank');
@@ -658,7 +793,6 @@ export class CodeApplication extends Disposable {
 		//#region Bootstrap IPC Handlers
 
 		validatedIpcMain.handle('vscode:fetchShellEnv', event => {
-
 			// Prefer to use the args and env from the target window
 			// when resolving the shell env. It is possible that
 			// a first window was opened from the UI but a second
@@ -719,7 +853,11 @@ export class CodeApplication extends Disposable {
 		// Explicitly opt out of the patch here before creating any windows.
 		// See: https://github.com/microsoft/vscode/issues/35361#issuecomment-399794085
 		try {
-			if (isMacintosh && this.configurationService.getValue('window.nativeTabs') === true && !systemPreferences.getUserDefault('NSUseImprovedLayoutPass', 'boolean')) {
+			if (
+				isMacintosh &&
+				this.configurationService.getValue('window.nativeTabs') === true &&
+				!systemPreferences.getUserDefault('NSUseImprovedLayoutPass', 'boolean')
+			) {
 				systemPreferences.setUserDefault('NSUseImprovedLayoutPass', 'boolean', true);
 			}
 		} catch (error) {
@@ -777,7 +915,9 @@ export class CodeApplication extends Disposable {
 
 		// Setup Protocol URL Handlers
 		mark('code/willSetupProtocolUrlHandlers');
-		const initialProtocolUrls = await appInstantiationService.invokeFunction(accessor => this.setupProtocolUrlHandlers(accessor, mainProcessElectronServer));
+		const initialProtocolUrls = await appInstantiationService.invokeFunction(accessor =>
+			this.setupProtocolUrlHandlers(accessor, mainProcessElectronServer)
+		);
 		mark('code/didSetupProtocolUrlHandlers');
 
 		// Signal phase: ready - before opening first window
@@ -795,11 +935,14 @@ export class CodeApplication extends Disposable {
 		this.afterWindowOpen(appInstantiationService);
 
 		// Restart to apply updates while the screen is locked
-		this._register(appInstantiationService.createInstance(UnattendedRestartScheduler, {
-			getWindowReadiness: window => ProxyChannel.toService<IUnattendedRestartReadinessProvider>(
-				mainProcessElectronServer.getChannel(UnattendedRestartChannelName, client => client.ctx === `window:${window.id}`)
-			).canRestartUnattended()
-		}));
+		this._register(
+			appInstantiationService.createInstance(UnattendedRestartScheduler, {
+				getWindowReadiness: window =>
+					ProxyChannel.toService<IUnattendedRestartReadinessProvider>(
+						mainProcessElectronServer.getChannel(UnattendedRestartChannelName, client => client.ctx === `window:${window.id}`)
+					).canRestartUnattended()
+			})
+		);
 
 		const isGeneratingNodeCompileCache = process.env['VSCODE_GENERATE_NODE_COMPILE_CACHE'] === '1';
 		const shouldStartCriticalNodeProcesses = isGeneratingNodeCompileCache || process.env['VSCODE_MEASURE_NODE_COMPILE_CACHE'] === '1';
@@ -812,35 +955,38 @@ export class CodeApplication extends Disposable {
 		}
 
 		// Set lifecycle phase to `Eventually` after a short delay and when idle (min 2.5sec, max 5sec)
-		const eventuallyPhaseScheduler = this._register(new RunOnceScheduler(() => {
-			this._register(runWhenGlobalIdle(() => {
+		const eventuallyPhaseScheduler = this._register(
+			new RunOnceScheduler(() => {
+				this._register(
+					runWhenGlobalIdle(() => {
+						// Signal phase: eventually
+						this.lifecycleMainService.phase = LifecycleMainPhase.Eventually;
 
-				// Signal phase: eventually
-				this.lifecycleMainService.phase = LifecycleMainPhase.Eventually;
+						// Eventually Post Open Window Tasks
+						this.eventuallyAfterWindowOpen(appInstantiationService);
 
-				// Eventually Post Open Window Tasks
-				this.eventuallyAfterWindowOpen(appInstantiationService);
-
-				if (shouldStartCriticalNodeProcesses) {
-					markNodeCompileCacheReady(message => this.logService.info(message));
-				}
-			}, 2500));
-		}, 2500));
+						if (shouldStartCriticalNodeProcesses) {
+							markNodeCompileCacheReady(message => this.logService.info(message));
+						}
+					}, 2500)
+				);
+			}, 2500)
+		);
 		eventuallyPhaseScheduler.schedule();
 
 		if (isGeneratingNodeCompileCache) {
-			await Promise.all([
-				this.lifecycleMainService.when(LifecycleMainPhase.Eventually),
-				waitForNodeCompileCacheReady()
-			]);
+			await Promise.all([this.lifecycleMainService.when(LifecycleMainPhase.Eventually), waitForNodeCompileCacheReady()]);
 			await this.lifecycleMainService.quit();
 		}
 	}
 
-	private async setupProtocolUrlHandlers(accessor: ServicesAccessor, mainProcessElectronServer: ElectronIPCServer): Promise<IInitialProtocolUrls | undefined> {
-		const windowsMainService = this.windowsMainService = accessor.get(IWindowsMainService);
+	private async setupProtocolUrlHandlers(
+		accessor: ServicesAccessor,
+		mainProcessElectronServer: ElectronIPCServer
+	): Promise<IInitialProtocolUrls | undefined> {
+		const windowsMainService = (this.windowsMainService = accessor.get(IWindowsMainService));
 		const urlService = accessor.get(IURLService);
-		const nativeHostMainService = this.nativeHostMainService = accessor.get(INativeHostMainService);
+		const nativeHostMainService = (this.nativeHostMainService = accessor.get(INativeHostMainService));
 		const dialogMainService = accessor.get(IDialogMainService);
 		const protocolMainService = accessor.get(IProtocolMainService);
 
@@ -855,32 +1001,42 @@ export class CodeApplication extends Disposable {
 			}
 		});
 
-		const activeWindowManager = this._register(new ActiveWindowManager({
-			onDidOpenMainWindow: nativeHostMainService.onDidOpenMainWindow,
-			onDidFocusMainWindow: nativeHostMainService.onDidFocusMainWindow,
-			getActiveWindowId: () => nativeHostMainService.getActiveWindowId(-1)
-		}));
+		const activeWindowManager = this._register(
+			new ActiveWindowManager({
+				onDidOpenMainWindow: nativeHostMainService.onDidOpenMainWindow,
+				onDidFocusMainWindow: nativeHostMainService.onDidFocusMainWindow,
+				getActiveWindowId: () => nativeHostMainService.getActiveWindowId(-1)
+			})
+		);
 		const activeWindowRouter = new StaticRouter(ctx => activeWindowManager.getActiveClientId().then(id => ctx === id));
 		const urlHandlerRouter = new URLHandlerRouter(activeWindowRouter, this.logService);
 		const urlHandlerChannel = mainProcessElectronServer.getChannel('urlHandler', urlHandlerRouter);
 		urlService.registerHandler(new URLHandlerChannelClient(urlHandlerChannel));
 
-		const remoteResourceChannel = new Lazy(() => mainProcessElectronServer.getChannel(
-			NODE_REMOTE_RESOURCE_CHANNEL_NAME,
-			new NodeRemoteResourceRouter(),
-		));
-		protocolMainService.registerManagedRemoteResourceProtocol(
-			url => remoteResourceChannel.value.call<NodeRemoteResourceResponse>(NODE_REMOTE_RESOURCE_IPC_METHOD_NAME, [url])
+		const remoteResourceChannel = new Lazy(() => mainProcessElectronServer.getChannel(NODE_REMOTE_RESOURCE_CHANNEL_NAME, new NodeRemoteResourceRouter()));
+		protocolMainService.registerManagedRemoteResourceProtocol(url =>
+			remoteResourceChannel.value.call<NodeRemoteResourceResponse>(NODE_REMOTE_RESOURCE_IPC_METHOD_NAME, [url])
 		);
 
 		const initialProtocolUrls = await this.resolveInitialProtocolUrls(windowsMainService, dialogMainService);
-		this._register(new ElectronURLListener(initialProtocolUrls?.urls, urlService, windowsMainService, this.environmentMainService, this.productService, this.logService));
+		this._register(
+			new ElectronURLListener(
+				initialProtocolUrls?.urls,
+				urlService,
+				windowsMainService,
+				this.environmentMainService,
+				this.productService,
+				this.logService
+			)
+		);
 
 		return initialProtocolUrls;
 	}
 
-	private async resolveInitialProtocolUrls(windowsMainService: IWindowsMainService, dialogMainService: IDialogMainService): Promise<IInitialProtocolUrls | undefined> {
-
+	private async resolveInitialProtocolUrls(
+		windowsMainService: IWindowsMainService,
+		dialogMainService: IDialogMainService
+	): Promise<IInitialProtocolUrls | undefined> {
 		/**
 		 * Protocol URL handling on startup is complex, refer to
 		 * {@link IInitialProtocolUrls} for an explainer.
@@ -893,7 +1049,7 @@ export class CodeApplication extends Disposable {
 		}
 
 		// macOS: open-url events that were received before the app is ready
-		const protocolUrlsFromEvent = ((global as { getOpenUrls?: () => string[] }).getOpenUrls?.() || []);
+		const protocolUrlsFromEvent = (global as { getOpenUrls?: () => string[] }).getOpenUrls?.() || [];
 		if (protocolUrlsFromEvent.length > 0) {
 			this.logService.trace(`app#resolveInitialProtocolUrls() protocol urls from macOS 'open-url' event:`, protocolUrlsFromEvent);
 		}
@@ -902,10 +1058,7 @@ export class CodeApplication extends Disposable {
 			return undefined;
 		}
 
-		const protocolUrls = [
-			...protocolUrlsFromCommandLine,
-			...protocolUrlsFromEvent
-		].map(url => {
+		const protocolUrls = [...protocolUrlsFromCommandLine, ...protocolUrlsFromEvent].map(url => {
 			try {
 				return { uri: URI.parse(url), originalUrl: url };
 			} catch {
@@ -932,12 +1085,19 @@ export class CodeApplication extends Disposable {
 
 					continue; // blocked
 				} else {
-					this.logService.trace('app#resolveInitialProtocolUrls() protocol url will be handled as window to open:', protocolUrl.uri.toString(true), windowOpenable);
+					this.logService.trace(
+						'app#resolveInitialProtocolUrls() protocol url will be handled as window to open:',
+						protocolUrl.uri.toString(true),
+						windowOpenable
+					);
 
 					openables.push(windowOpenable); // handled as window to open
 				}
 			} else {
-				this.logService.trace('app#resolveInitialProtocolUrls() protocol url will be passed to active window for handling:', protocolUrl.uri.toString(true));
+				this.logService.trace(
+					'app#resolveInitialProtocolUrls() protocol url will be passed to active window for handling:',
+					protocolUrl.uri.toString(true)
+				);
 
 				urls.push(protocolUrl); // handled within active window
 			}
@@ -949,22 +1109,40 @@ export class CodeApplication extends Disposable {
 		};
 	}
 
-	private async shouldBlockOpenable(openable: IWindowOpenable, windowsMainService: IWindowsMainService, dialogMainService: IDialogMainService): Promise<boolean> {
+	private async shouldBlockOpenable(
+		openable: IWindowOpenable,
+		windowsMainService: IWindowsMainService,
+		dialogMainService: IDialogMainService
+	): Promise<boolean> {
 		let openableUri: URI;
 		let message: string;
 		if (isWorkspaceToOpen(openable)) {
 			openableUri = openable.workspaceUri;
-			message = localize('confirmOpenMessageWorkspace', "An external application wants to open '{0}' in {1}. Do you want to open this workspace file?", openableUri.scheme === Schemas.file ? getPathLabel(openableUri, { os: OS, tildify: this.environmentMainService }) : openableUri.toString(true), this.productService.nameShort);
+			message = localize(
+				'confirmOpenMessageWorkspace',
+				"An external application wants to open '{0}' in {1}. Do you want to open this workspace file?",
+				openableUri.scheme === Schemas.file ? getPathLabel(openableUri, { os: OS, tildify: this.environmentMainService }) : openableUri.toString(true),
+				this.productService.nameShort
+			);
 		} else if (isFolderToOpen(openable)) {
 			openableUri = openable.folderUri;
-			message = localize('confirmOpenMessageFolder', "An external application wants to open '{0}' in {1}. Do you want to open this folder?", openableUri.scheme === Schemas.file ? getPathLabel(openableUri, { os: OS, tildify: this.environmentMainService }) : openableUri.toString(true), this.productService.nameShort);
+			message = localize(
+				'confirmOpenMessageFolder',
+				"An external application wants to open '{0}' in {1}. Do you want to open this folder?",
+				openableUri.scheme === Schemas.file ? getPathLabel(openableUri, { os: OS, tildify: this.environmentMainService }) : openableUri.toString(true),
+				this.productService.nameShort
+			);
 		} else {
 			openableUri = openable.fileUri;
-			message = localize('confirmOpenMessageFileOrFolder', "An external application wants to open '{0}' in {1}. Do you want to open this file or folder?", openableUri.scheme === Schemas.file ? getPathLabel(openableUri, { os: OS, tildify: this.environmentMainService }) : openableUri.toString(true), this.productService.nameShort);
+			message = localize(
+				'confirmOpenMessageFileOrFolder',
+				"An external application wants to open '{0}' in {1}. Do you want to open this file or folder?",
+				openableUri.scheme === Schemas.file ? getPathLabel(openableUri, { os: OS, tildify: this.environmentMainService }) : openableUri.toString(true),
+				this.productService.nameShort
+			);
 		}
 
 		if (openableUri.scheme !== Schemas.file && openableUri.scheme !== Schemas.vscodeRemote) {
-
 			// !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 			//
 			// NOTE: we currently only ask for confirmation for `file` and `vscode-remote`
@@ -979,7 +1157,9 @@ export class CodeApplication extends Disposable {
 			return false;
 		}
 
-		const askForConfirmation = this.configurationService.getValue<unknown>(CodeApplication.SECURITY_PROTOCOL_HANDLING_CONFIRMATION_SETTING_KEY[openableUri.scheme]);
+		const askForConfirmation = this.configurationService.getValue<unknown>(
+			CodeApplication.SECURITY_PROTOCOL_HANDLING_CONFIRMATION_SETTING_KEY[openableUri.scheme]
+		);
 		if (askForConfirmation === false) {
 			return false; // not blocked via settings
 		}
@@ -987,12 +1167,18 @@ export class CodeApplication extends Disposable {
 		const { response, checkboxChecked } = await dialogMainService.showMessageBox({
 			type: 'warning',
 			buttons: [
-				localize({ key: 'open', comment: ['&& denotes a mnemonic'] }, "&&Yes"),
-				localize({ key: 'cancel', comment: ['&& denotes a mnemonic'] }, "&&No")
+				localize({ key: 'open', comment: ['&& denotes a mnemonic'] }, '&&Yes'),
+				localize({ key: 'cancel', comment: ['&& denotes a mnemonic'] }, '&&No')
 			],
 			message,
-			detail: localize('confirmOpenDetail', "If you did not initiate this request, it may represent an attempted attack on your system. Unless you took an explicit action to initiate this request, you should press 'No'"),
-			checkboxLabel: openableUri.scheme === Schemas.file ? localize('doNotAskAgainLocal', "Allow opening local paths without asking") : localize('doNotAskAgainRemote', "Allow opening remote paths without asking"),
+			detail: localize(
+				'confirmOpenDetail',
+				"If you did not initiate this request, it may represent an attempted attack on your system. Unless you took an explicit action to initiate this request, you should press 'No'"
+			),
+			checkboxLabel:
+				openableUri.scheme === Schemas.file
+					? localize('doNotAskAgainLocal', 'Allow opening local paths without asking')
+					: localize('doNotAskAgainRemote', 'Allow opening remote paths without asking'),
 			cancelId: 1
 		});
 
@@ -1031,7 +1217,6 @@ export class CodeApplication extends Disposable {
 
 		// Remote path
 		else if (uri.authority === Schemas.vscodeRemote) {
-
 			// Example conversion:
 			// From: vscode://vscode-remote/wsl+ubuntu/mnt/c/GitDevelopment/monaco
 			//   To: vscode-remote://wsl+ubuntu/mnt/c/GitDevelopment/monaco
@@ -1072,7 +1257,13 @@ export class CodeApplication extends Disposable {
 		return undefined;
 	}
 
-	private async handleProtocolUrl(windowsMainService: IWindowsMainService, dialogMainService: IDialogMainService, urlService: IURLService, uri: URI, options?: IOpenURLOptions): Promise<boolean> {
+	private async handleProtocolUrl(
+		windowsMainService: IWindowsMainService,
+		dialogMainService: IDialogMainService,
+		urlService: IURLService,
+		uri: URI,
+		options?: IOpenURLOptions
+	): Promise<boolean> {
 		this.logService.trace('app#handleProtocolUrl():', uri.toString(true), options);
 
 		// Support 'workspace' URLs (https://github.com/microsoft/vscode/issues/124263)
@@ -1127,14 +1318,16 @@ export class CodeApplication extends Disposable {
 			} else {
 				this.logService.trace('app#handleProtocolUrl() opening protocol url as window:', windowOpenableFromProtocolUrl, uri.toString(true));
 
-				const window = (await windowsMainService.open({
-					context: OpenContext.LINK,
-					cli: { ...this.environmentMainService.args },
-					urisToOpen: [windowOpenableFromProtocolUrl],
-					forceNewWindow: shouldOpenInNewWindow,
-					gotoLineMode: true,
-					// remoteAuthority: will be determined based on windowOpenableFromProtocolUrl
-				})).at(0);
+				const window = (
+					await windowsMainService.open({
+						context: OpenContext.LINK,
+						cli: { ...this.environmentMainService.args },
+						urisToOpen: [windowOpenableFromProtocolUrl],
+						forceNewWindow: shouldOpenInNewWindow,
+						gotoLineMode: true
+						// remoteAuthority: will be determined based on windowOpenableFromProtocolUrl
+					})
+				).at(0);
 
 				window?.focus(); // this should help ensuring that the right window gets focus when multiple are opened
 
@@ -1146,14 +1339,16 @@ export class CodeApplication extends Disposable {
 		if (shouldOpenInNewWindow) {
 			this.logService.trace('app#handleProtocolUrl() opening empty window and passing in protocol url:', uri.toString(true));
 
-			const window = (await windowsMainService.open({
-				context: OpenContext.LINK,
-				cli: { ...this.environmentMainService.args },
-				forceNewWindow: true,
-				forceEmpty: true,
-				gotoLineMode: true,
-				remoteAuthority: getRemoteAuthority(uri)
-			})).at(0);
+			const window = (
+				await windowsMainService.open({
+					context: OpenContext.LINK,
+					cli: { ...this.environmentMainService.args },
+					forceNewWindow: true,
+					forceEmpty: true,
+					gotoLineMode: true,
+					remoteAuthority: getRemoteAuthority(uri)
+				})
+			).at(0);
 
 			await window?.ready();
 
@@ -1165,7 +1360,11 @@ export class CodeApplication extends Disposable {
 		return false;
 	}
 
-	private setupSharedProcess(machineId: string, sqmId: string, devDeviceId: string): { sharedProcessReady: Promise<MessagePortClient>; sharedProcessClient: Promise<MessagePortClient> } {
+	private setupSharedProcess(
+		machineId: string,
+		sqmId: string,
+		devDeviceId: string
+	): { sharedProcessReady: Promise<MessagePortClient>; sharedProcessClient: Promise<MessagePortClient> } {
 		const sharedProcess = this._register(this.mainInstantiationService.createInstance(SharedProcess, machineId, sqmId, devDeviceId));
 
 		this._register(sharedProcess.onDidCrash(() => this.windowsMainService?.sendToFocused('vscode:reportSharedProcessCrash')));
@@ -1189,7 +1388,12 @@ export class CodeApplication extends Disposable {
 		return { sharedProcessReady, sharedProcessClient };
 	}
 
-	private async initServices(machineId: string, sqmId: string, devDeviceId: string, sharedProcessReady: Promise<MessagePortClient>): Promise<IInstantiationService> {
+	private async initServices(
+		machineId: string,
+		sqmId: string,
+		devDeviceId: string,
+		sharedProcessReady: Promise<MessagePortClient>
+	): Promise<IInstantiationService> {
 		const services = new ServiceCollection();
 
 		// Update
@@ -1269,17 +1473,18 @@ export class CodeApplication extends Disposable {
 		services.set(IApplicationStorageMainService, new SyncDescriptor(ApplicationStorageMainService));
 
 		// Terminal
-		const ptyHostStarter = new ElectronPtyHostStarter({
-			graceTime: LocalReconnectConstants.GraceTime,
-			shortGraceTime: LocalReconnectConstants.ShortGraceTime,
-			scrollback: this.configurationService.getValue<number>(TerminalSettingId.PersistentSessionScrollback) ?? 100
-		}, this.configurationService, this.environmentMainService, this.lifecycleMainService, this.logService);
-		const ptyHostService = new PtyHostService(
-			ptyHostStarter,
+		const ptyHostStarter = new ElectronPtyHostStarter(
+			{
+				graceTime: LocalReconnectConstants.GraceTime,
+				shortGraceTime: LocalReconnectConstants.ShortGraceTime,
+				scrollback: this.configurationService.getValue<number>(TerminalSettingId.PersistentSessionScrollback) ?? 100
+			},
 			this.configurationService,
-			this.logService,
-			this.loggerService
+			this.environmentMainService,
+			this.lifecycleMainService,
+			this.logService
 		);
+		const ptyHostService = new PtyHostService(ptyHostStarter, this.configurationService, this.logService, this.loggerService);
 		services.set(ILocalPtyService, ptyHostService);
 
 		// External terminal
@@ -1297,7 +1502,13 @@ export class CodeApplication extends Disposable {
 		services.set(IBackupMainService, backupMainService);
 
 		// Workspaces
-		const workspacesManagementMainService = new WorkspacesManagementMainService(this.environmentMainService, this.logService, this.userDataProfilesMainService, backupMainService, dialogMainService);
+		const workspacesManagementMainService = new WorkspacesManagementMainService(
+			this.environmentMainService,
+			this.logService,
+			this.userDataProfilesMainService,
+			backupMainService,
+			dialogMainService
+		);
 		services.set(IWorkspacesManagementMainService, workspacesManagementMainService);
 		services.set(IWorkspacesService, new SyncDescriptor(WorkspacesMainService, undefined, false /* proxied to other processes */));
 		services.set(IWorkspacesHistoryMainService, new SyncDescriptor(WorkspacesHistoryMainService, undefined, false));
@@ -1310,7 +1521,18 @@ export class CodeApplication extends Disposable {
 			const isInternal = isInternalTelemetry(this.productService, this.configurationService);
 			const channel = getDelayedChannel(sharedProcessReady.then(client => client.getChannel('telemetryAppender')));
 			const appender = new TelemetryAppenderClient(channel);
-			const commonProperties = resolveCommonProperties(release(), hostname(), process.arch, this.productService.commit, this.productService.version, machineId, sqmId, devDeviceId, isInternal, this.productService.date);
+			const commonProperties = resolveCommonProperties(
+				release(),
+				hostname(),
+				process.arch,
+				this.productService.commit,
+				this.productService.version,
+				machineId,
+				sqmId,
+				devDeviceId,
+				isInternal,
+				this.productService.date
+			);
 			const piiPaths = getPiiPathsFromEnvironment(this.environmentMainService);
 			const userContentPaths = getUserContentPathsFromEnvironment(this.environmentMainService);
 			const config: ITelemetryServiceConfig = { appenders: [appender], commonProperties, piiPaths, userContentPaths, sendErrorTelemetry: true };
@@ -1331,25 +1553,24 @@ export class CodeApplication extends Disposable {
 		services.set(IProxyAuthService, new SyncDescriptor(ProxyAuthService));
 
 		// MCP
-		services.set(INativeMcpDiscoveryHelperService, new SyncDescriptor(NativeMcpDiscoveryHelperService, [
-			process.env,
-			() => this.resolveShellEnvironment(this.environmentMainService.args, process.env, false),
-		]));
+		services.set(
+			INativeMcpDiscoveryHelperService,
+			new SyncDescriptor(NativeMcpDiscoveryHelperService, [
+				process.env,
+				() => this.resolveShellEnvironment(this.environmentMainService.args, process.env, false)
+			])
+		);
 
 		// Dev Only: CSS service (for ESM)
 		services.set(ICSSDevelopmentService, new SyncDescriptor(CSSDevelopmentService, undefined, true));
 
 		// Init services that require it
-		await Promises.settled([
-			backupMainService.initialize(),
-			workspacesManagementMainService.initialize()
-		]);
+		await Promises.settled([backupMainService.initialize(), workspacesManagementMainService.initialize()]);
 
 		return this.mainInstantiationService.createChild(services);
 	}
 
 	private initChannels(accessor: ServicesAccessor, mainProcessElectronServer: ElectronIPCServer, sharedProcessClient: Promise<MessagePortClient>): void {
-
 		// Channels registered to node.js are exposed to second instances
 		// launching because that is the only way the second instance
 		// can talk to the first instance. Electron IPC does not work
@@ -1377,7 +1598,9 @@ export class CodeApplication extends Disposable {
 		// Local Files
 		const diskFileSystemProvider = this.fileService.getProvider(Schemas.file);
 		assertType(diskFileSystemProvider instanceof DiskFileSystemProvider);
-		const fileSystemProviderChannel = disposables.add(new DiskFileSystemProviderChannel(diskFileSystemProvider, this.logService, this.environmentMainService));
+		const fileSystemProviderChannel = disposables.add(
+			new DiskFileSystemProviderChannel(diskFileSystemProvider, this.logService, this.environmentMainService)
+		);
 		mainProcessElectronServer.registerChannel(LOCAL_FILE_SYSTEM_CHANNEL_NAME, fileSystemProviderChannel);
 		sharedProcessClient.then(client => client.registerChannel(LOCAL_FILE_SYSTEM_CHANNEL_NAME, fileSystemProviderChannel));
 
@@ -1400,7 +1623,10 @@ export class CodeApplication extends Disposable {
 		sharedProcessClient.then(client => client.registerChannel(METERED_CONNECTION_CHANNEL, meteredConnectionChannel));
 
 		// Process
-		const processChannel = ProxyChannel.fromService(new ProcessMainService(this.logService, accessor.get(IDiagnosticsService), accessor.get(IDiagnosticsMainService)), disposables);
+		const processChannel = ProxyChannel.fromService(
+			new ProcessMainService(this.logService, accessor.get(IDiagnosticsService), accessor.get(IDiagnosticsMainService)),
+			disposables
+		);
 		mainProcessElectronServer.registerChannel('process', processChannel);
 
 		// Encryption
@@ -1408,7 +1634,9 @@ export class CodeApplication extends Disposable {
 		mainProcessElectronServer.registerChannel('encryption', encryptionChannel);
 
 		// Browser View
-		const browserViewChannel = ProxyChannel.fromService(accessor.get(IBrowserViewMainService), disposables, { unbufferedEvents: ['onDidCreateBrowserView'] });
+		const browserViewChannel = ProxyChannel.fromService(accessor.get(IBrowserViewMainService), disposables, {
+			unbufferedEvents: ['onDidCreateBrowserView']
+		});
 		mainProcessElectronServer.registerChannel(ipcBrowserViewChannelName, browserViewChannel);
 		sharedProcessClient.then(client => client.registerChannel(ipcBrowserViewChannelName, browserViewChannel));
 
@@ -1463,12 +1691,14 @@ export class CodeApplication extends Disposable {
 		mainProcessElectronServer.registerChannel('webview', webviewChannel);
 
 		// Storage (main & shared process)
-		const storageChannel = disposables.add((new StorageDatabaseChannel(this.logService, accessor.get(IStorageMainService))));
+		const storageChannel = disposables.add(new StorageDatabaseChannel(this.logService, accessor.get(IStorageMainService)));
 		mainProcessElectronServer.registerChannel('storage', storageChannel);
 		sharedProcessClient.then(client => client.registerChannel('storage', storageChannel));
 
 		// Profile Storage Changes Listener (shared process)
-		const profileStorageListener = disposables.add((new ProfileStorageChangesListenerChannel(accessor.get(IStorageMainService), accessor.get(IUserDataProfilesMainService), this.logService)));
+		const profileStorageListener = disposables.add(
+			new ProfileStorageChangesListenerChannel(accessor.get(IStorageMainService), accessor.get(IUserDataProfilesMainService), this.logService)
+		);
 		sharedProcessClient.then(client => client.registerChannel('profileStorageListener', profileStorageListener));
 
 		// Terminal
@@ -1510,7 +1740,7 @@ export class CodeApplication extends Disposable {
 	}
 
 	private async openFirstWindow(accessor: ServicesAccessor, initialProtocolUrls: IInitialProtocolUrls | undefined): Promise<ICodeWindow[]> {
-		const windowsMainService = this.windowsMainService = accessor.get(IWindowsMainService);
+		const windowsMainService = (this.windowsMainService = accessor.get(IWindowsMainService));
 		this.auxiliaryWindowsMainService = accessor.get(IAuxiliaryWindowsMainService);
 
 		const context = isLaunchedFromCli(process.env) ? OpenContext.CLI : OpenContext.DESKTOP;
@@ -1524,7 +1754,7 @@ export class CodeApplication extends Disposable {
 					cli: args,
 					urisToOpen: initialProtocolUrls.openables,
 					gotoLineMode: true,
-					initialStartup: true,
+					initialStartup: true
 					// remoteAuthority: will be determined based on openables
 				});
 			}
@@ -1541,7 +1771,6 @@ export class CodeApplication extends Disposable {
 				for (const protocolUrl of initialProtocolUrls.urls) {
 					const params = new URLSearchParams(protocolUrl.uri.query);
 					if (params.get('windowId') === '_blank') {
-
 						// It is important here that we remove `windowId=_blank` from
 						// this URL because here we open an empty window for it.
 
@@ -1575,7 +1804,6 @@ export class CodeApplication extends Disposable {
 
 		// Started without file/folder arguments
 		if (!hasCliArgs && !hasFolderURIs && !hasFileURIs) {
-
 			// Force new window
 			if (args['new-window'] || forceProfile || forceTempProfile) {
 				return windowsMainService.open({
@@ -1600,11 +1828,11 @@ export class CodeApplication extends Disposable {
 					urisToOpen: macOpenFiles.map(path => {
 						path = normalizeNFC(path); // macOS only: normalize paths to NFC form
 
-						return (hasWorkspaceFileExtension(path) ? { workspaceUri: URI.file(path) } : { fileUri: URI.file(path) });
+						return hasWorkspaceFileExtension(path) ? { workspaceUri: URI.file(path) } : { fileUri: URI.file(path) };
 					}),
 					noRecentEntry,
 					waitMarkerFileURI,
-					initialStartup: true,
+					initialStartup: true
 					// remoteAuthority: will be determined based on macOpenFiles
 				});
 			}
@@ -1628,7 +1856,6 @@ export class CodeApplication extends Disposable {
 	}
 
 	private afterWindowOpen(instantiationService: IInstantiationService): void {
-
 		// Accurate Windows version info
 		if (isWindows) {
 			initWindowsVersionInfo();
@@ -1666,10 +1893,28 @@ export class CodeApplication extends Disposable {
 				readonly onBattery: boolean;
 			};
 			type PowerEventClassification = {
-				idleState: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; comment: 'The system idle state (active, idle, locked, unknown).' };
-				idleTime: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; isMeasurement: true; comment: 'The system idle time in seconds.' };
-				thermalState: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; comment: 'The system thermal state (unknown, nominal, fair, serious, critical).' };
-				onBattery: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; isMeasurement: true; comment: 'Whether the system is running on battery power.' };
+				idleState: {
+					classification: 'SystemMetaData';
+					purpose: 'PerformanceAndHealth';
+					comment: 'The system idle state (active, idle, locked, unknown).';
+				};
+				idleTime: {
+					classification: 'SystemMetaData';
+					purpose: 'PerformanceAndHealth';
+					isMeasurement: true;
+					comment: 'The system idle time in seconds.';
+				};
+				thermalState: {
+					classification: 'SystemMetaData';
+					purpose: 'PerformanceAndHealth';
+					comment: 'The system thermal state (unknown, nominal, fair, serious, critical).';
+				};
+				onBattery: {
+					classification: 'SystemMetaData';
+					purpose: 'PerformanceAndHealth';
+					isMeasurement: true;
+					comment: 'Whether the system is running on battery power.';
+				};
 				owner: 'chrmarti';
 				comment: 'Tracks OS power suspend and resume events for reliability insights.';
 			};
@@ -1681,22 +1926,34 @@ export class CodeApplication extends Disposable {
 				onBattery: powerMonitor.isOnBatteryPower()
 			});
 
-			this._register(Event.fromNodeEventEmitter(powerMonitor, 'suspend')(() => {
-				telemetryService.publicLog2<PowerEvent, PowerEventClassification>('power.suspend', getPowerEventData());
-			}));
+			this._register(
+				Event.fromNodeEventEmitter(
+					powerMonitor,
+					'suspend'
+				)(() => {
+					telemetryService.publicLog2<PowerEvent, PowerEventClassification>('power.suspend', getPowerEventData());
+				})
+			);
 
-			this._register(Event.fromNodeEventEmitter(powerMonitor, 'resume')(() => {
-				telemetryService.publicLog2<PowerEvent, PowerEventClassification>('power.resume', getPowerEventData());
-			}));
+			this._register(
+				Event.fromNodeEventEmitter(
+					powerMonitor,
+					'resume'
+				)(() => {
+					telemetryService.publicLog2<PowerEvent, PowerEventClassification>('power.resume', getPowerEventData());
+				})
+			);
 		});
 
 		// GPU crash telemetry for skia graphite out of order recording failures
 		// Refs https://github.com/microsoft/vscode/issues/284162
 		if (isMacintosh) {
-			this._register(instantiationService.createInstance(GPUProcessTelemetry, () => {
-				const customApp: typeof app & { getGPULogMessages?(): IGPULogMessage[] } = app;
-				return typeof customApp.getGPULogMessages === 'function' ? customApp.getGPULogMessages() : [];
-			}));
+			this._register(
+				instantiationService.createInstance(GPUProcessTelemetry, () => {
+					const customApp: typeof app & { getGPULogMessages?(): IGPULogMessage[] } = app;
+					return typeof customApp.getGPULogMessages === 'function' ? customApp.getGPULogMessages() : [];
+				})
+			);
 		}
 
 		{
@@ -1726,31 +1983,56 @@ export class CodeApplication extends Disposable {
 				};
 
 				type NetworkProcessGoneClassification = {
-					exitCode: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; isMeasurement: true; comment: 'The exit code of the network process.' };
+					exitCode: {
+						classification: 'SystemMetaData';
+						purpose: 'PerformanceAndHealth';
+						isMeasurement: true;
+						comment: 'The exit code of the network process.';
+					};
 					crashed: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; comment: 'Whether the network process crashed.' };
-					crashedPreIPC: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; comment: 'Whether the network process crashed before IPC was established.' };
+					crashedPreIPC: {
+						classification: 'SystemMetaData';
+						purpose: 'PerformanceAndHealth';
+						comment: 'Whether the network process crashed before IPC was established.';
+					};
 					owner: 'deepak1556';
 					comment: 'Tracks network process gone events for reliability insights.';
 				};
 
-				this._register(Event.fromNodeEventEmitter<NetworkProcessLaunchedDetails>(customApp, 'network-process-launched', (_event, details) => details)(details => {
-					this.logService.info(`[network process] launched with pid ${details.pid}`);
+				this._register(
+					Event.fromNodeEventEmitter<NetworkProcessLaunchedDetails>(
+						customApp,
+						'network-process-launched',
+						(_event, details) => details
+					)(details => {
+						this.logService.info(`[network process] launched with pid ${details.pid}`);
 
-					telemetryService.publicLog2<{}, NetworkProcessLaunchedClassification>('networkProcess.launched', {});
-				}));
+						telemetryService.publicLog2<{}, NetworkProcessLaunchedClassification>('networkProcess.launched', {});
+					})
+				);
 
-				this._register(Event.fromNodeEventEmitter<NetworkProcessGoneDetails>(customApp, 'network-process-gone', (_event, details) => details)(details => {
-					this.logService.info(`[network process] gone - pid: ${details.pid}, exitCode: ${details.exitCode}, crashed: ${details.crashed}, crashedPreIPC: ${details.crashedPreIPC}`);
+				this._register(
+					Event.fromNodeEventEmitter<NetworkProcessGoneDetails>(
+						customApp,
+						'network-process-gone',
+						(_event, details) => details
+					)(details => {
+						this.logService.info(
+							`[network process] gone - pid: ${details.pid}, exitCode: ${details.exitCode}, crashed: ${details.crashed}, crashedPreIPC: ${details.crashedPreIPC}`
+						);
 
-					telemetryService.publicLog2<{ exitCode: number; crashed: boolean; crashedPreIPC: boolean }, NetworkProcessGoneClassification>('networkProcess.gone', {
-						exitCode: details.exitCode,
-						crashed: details.crashed,
-						crashedPreIPC: details.crashedPreIPC
-					});
-				}));
+						telemetryService.publicLog2<{ exitCode: number; crashed: boolean; crashedPreIPC: boolean }, NetworkProcessGoneClassification>(
+							'networkProcess.gone',
+							{
+								exitCode: details.exitCode,
+								crashed: details.crashed,
+								crashedPreIPC: details.crashedPreIPC
+							}
+						);
+					})
+				);
 			});
 		}
-
 	}
 
 	private async installMutex(): Promise<void> {
@@ -1782,7 +2064,6 @@ export class CodeApplication extends Disposable {
 	}
 
 	private async updateCrashReporterEnablement(): Promise<void> {
-
 		// If enable-crash-reporter argv is undefined then this is a fresh start,
 		// based on `telemetry.enableCrashreporter` settings, generate a UUID which
 		// will be used as crash reporter id and also update the json file.
@@ -1828,7 +2109,6 @@ export class CodeApplication extends Disposable {
 	}
 
 	private eventuallyAfterWindowOpen(instantiationService: IInstantiationService): void {
-
 		// Validate Device ID is up to date (delay this as it has shown significant perf impact)
 		// Refs: https://github.com/microsoft/vscode/issues/234064
 		validateDevDeviceId(this.stateService, this.logService);
@@ -1872,12 +2152,12 @@ export class CodeApplication extends Disposable {
 				hasHttpsProxy: !!config.staticRules?.https,
 				hasSocksProxy: !!config.staticRules?.socks,
 				hasBypassRules: hasOSProxyBypassRules(config),
-				excludeSimpleHostnames: config.platform?.kind === 'macos' ? config.platform.excludeSimpleHostnames : undefined,
+				excludeSimpleHostnames: config.platform?.kind === 'macos' ? config.platform.excludeSimpleHostnames : undefined
 			});
 		} catch {
 			telemetryService.publicLog2<OSProxyConfigEvent, OSProxyConfigClassification>('osProxyConfig', {
 				success: false,
-				durationMs: Date.now() - startTime,
+				durationMs: Date.now() - startTime
 			});
 		}
 	}
@@ -1885,21 +2165,25 @@ export class CodeApplication extends Disposable {
 
 function hasOSProxyBypassRules(config: IOSProxyConfig): boolean {
 	switch (config.platform?.kind) {
-		case 'windows': return !!config.platform.proxyBypass;
-		case 'macos': return config.platform.excludeSimpleHostnames || config.platform.exceptions.length > 0;
-		case 'linux': return config.platform.ignoreHosts.length > 0;
-		default: return false;
+		case 'windows':
+			return !!config.platform.proxyBypass;
+		case 'macos':
+			return config.platform.excludeSimpleHostnames || config.platform.exceptions.length > 0;
+		case 'linux':
+			return config.platform.ignoreHosts.length > 0;
+		default:
+			return false;
 	}
 }
 
 function getOSProxyEnvironmentState(status: IOSProxyConfig['environment']['httpProxy']): 'unset' | 'configured' | 'invalid' {
-	return status ? status.error ? 'invalid' : 'configured' : 'unset';
+	return status ? (status.error ? 'invalid' : 'configured') : 'unset';
 }
 
 function getPACScriptStats(content: string): { characterCount: number; lineCount: number; returnCount: number } {
 	return {
 		characterCount: content.length,
 		lineCount: content.length === 0 ? 0 : content.split(/\r\n|\r|\n/).length,
-		returnCount: content.match(/\breturn\b/g)?.length ?? 0,
+		returnCount: content.match(/\breturn\b/g)?.length ?? 0
 	};
 }

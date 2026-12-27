@@ -41,33 +41,33 @@ import { IWorkbenchContribution, registerWorkbenchContribution2, WorkbenchPhase 
 import { EnablementState, IWorkbenchExtensionEnablementService } from '../../../../services/extensionManagement/common/extensionManagement.js';
 import { IExtensionsWorkbenchService } from '../../../extensions/common/extensions.js';
 
-const languageModelsOpenSettingsIcon = registerIcon('language-models-open-settings', Codicon.goToFile, localize('languageModelsOpenSettings', 'Icon for open language models settings commands.'));
+const languageModelsOpenSettingsIcon = registerIcon(
+	'language-models-open-settings',
+	Codicon.goToFile,
+	localize('languageModelsOpenSettings', 'Icon for open language models settings commands.')
+);
 
-const LANGUAGE_MODELS_ENTITLEMENT_PRECONDITION = ContextKeyExpr.and(ChatContextKeys.enabled, ContextKeyExpr.or(
-	ChatContextKeys.Entitlement.planFree,
-	ChatContextKeys.Entitlement.planEdu,
-	ChatContextKeys.Entitlement.planPro,
-	ChatContextKeys.Entitlement.planProPlus,
-	ChatContextKeys.Entitlement.planMax,
-	ChatContextKeys.Entitlement.planBusiness,
-	ChatContextKeys.Entitlement.planEnterprise,
-	ChatContextKeys.Entitlement.internal,
-	ChatEntitlementContextKeys.clientByokEnabled
-));
+const LANGUAGE_MODELS_ENTITLEMENT_PRECONDITION = ContextKeyExpr.and(
+	ChatContextKeys.enabled,
+	ContextKeyExpr.or(
+		ChatContextKeys.Entitlement.planFree,
+		ChatContextKeys.Entitlement.planEdu,
+		ChatContextKeys.Entitlement.planPro,
+		ChatContextKeys.Entitlement.planProPlus,
+		ChatContextKeys.Entitlement.planMax,
+		ChatContextKeys.Entitlement.planBusiness,
+		ChatContextKeys.Entitlement.planEnterprise,
+		ChatContextKeys.Entitlement.internal,
+		ChatEntitlementContextKeys.clientByokEnabled
+	)
+);
 
 Registry.as<IEditorPaneRegistry>(EditorExtensions.EditorPane).registerEditorPane(
-	EditorPaneDescriptor.create(
-		ModelsManagementEditor,
-		ModelsManagementEditor.ID,
-		localize('modelsManagementEditor', "Models Management Editor")
-	),
-	[
-		new SyncDescriptor(ModelsManagementEditorInput)
-	]
+	EditorPaneDescriptor.create(ModelsManagementEditor, ModelsManagementEditor.ID, localize('modelsManagementEditor', 'Models Management Editor')),
+	[new SyncDescriptor(ModelsManagementEditorInput)]
 );
 
 class ModelsManagementEditorInputSerializer implements IEditorSerializer {
-
 	canSerialize(editorInput: EditorInput): boolean {
 		return true;
 	}
@@ -81,7 +81,10 @@ class ModelsManagementEditorInputSerializer implements IEditorSerializer {
 	}
 }
 
-Registry.as<IEditorFactoryRegistry>(EditorExtensions.EditorFactory).registerEditorSerializer(ModelsManagementEditorInput.ID, ModelsManagementEditorInputSerializer);
+Registry.as<IEditorFactoryRegistry>(EditorExtensions.EditorFactory).registerEditorSerializer(
+	ModelsManagementEditorInput.ID,
+	ModelsManagementEditorInputSerializer
+);
 
 /**
  * Enable + activate the Copilot Chat extension if installed but disabled.
@@ -102,22 +105,16 @@ async function ensureChatExtensionEnabled(accessor: ServicesAccessor): Promise<v
 		return;
 	}
 
-	await progressService.withProgress(
-		{ location: ProgressLocation.Window, title: localize('enableChatForByok', "Enabling AI features…") },
-		async () => {
-			await extensionsWorkbenchService.setEnablement([chatExtension], EnablementState.EnabledGlobally);
-			await extensionsWorkbenchService.updateRunningExtensions(localize('enableChatForByokReason', "Enabling AI features"));
-		}
-	);
+	await progressService.withProgress({ location: ProgressLocation.Window, title: localize('enableChatForByok', 'Enabling AI features…') }, async () => {
+		await extensionsWorkbenchService.setEnablement([chatExtension], EnablementState.EnabledGlobally);
+		await extensionsWorkbenchService.updateRunningExtensions(localize('enableChatForByokReason', 'Enabling AI features'));
+	});
 }
 
 class ChatManagementActionsContribution extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.chatManagementActions';
 
-	constructor(
-		@ILanguageModelsConfigurationService private readonly languageModelsConfigurationService: ILanguageModelsConfigurationService,
-	) {
+	constructor(@ILanguageModelsConfigurationService private readonly languageModelsConfigurationService: ILanguageModelsConfigurationService) {
 		super();
 		this.registerChatManagementActions();
 		this._register(registerModelRouterDecisionCommands());
@@ -125,103 +122,122 @@ class ChatManagementActionsContribution extends Disposable implements IWorkbench
 	}
 
 	private registerChatManagementActions() {
-		this._register(registerAction2(class extends Action2 {
-			constructor() {
-				super({
-					id: MANAGE_CHAT_COMMAND_ID,
-					title: localize2('openAiManagement', "Manage Language Models"),
-					category: CHAT_CATEGORY,
-					precondition: LANGUAGE_MODELS_ENTITLEMENT_PRECONDITION,
-					f1: true,
-				});
-			}
-			async run(accessor: ServicesAccessor, searchQuery?: string, sessionType?: string, editorId?: string, modelRouterFile?: URI) {
-				const editorService = accessor.get(IEditorService);
-				const configurationService = accessor.get(IConfigurationService);
-				const chatEntitlementService = accessor.get(IChatEntitlementService);
-				// Without an explicit harness, use the one the last focused chat selects models for.
-				const modelsSessionType = sessionType ?? accessor.get(IChatWidgetService).lastFocusedWidget?.input.modelTargetSessionType
-					?? accessor.get(ICustomizationHarnessService).activeHarness.get();
-				await ensureChatExtensionEnabled(accessor);
-				const pane = await editorService.openEditor(new ModelsManagementEditorInput(), { pinned: true });
-				if (pane instanceof ModelsManagementEditor) {
-					pane.setSessionType(modelsSessionType);
-					if (searchQuery) {
-						pane.search(searchQuery);
+		this._register(
+			registerAction2(
+				class extends Action2 {
+					constructor() {
+						super({
+							id: MANAGE_CHAT_COMMAND_ID,
+							title: localize2('openAiManagement', 'Manage Language Models'),
+							category: CHAT_CATEGORY,
+							precondition: LANGUAGE_MODELS_ENTITLEMENT_PRECONDITION,
+							f1: true
+						});
+					}
+					async run(accessor: ServicesAccessor, searchQuery?: string, sessionType?: string, editorId?: string, modelRouterFile?: URI) {
+						const editorService = accessor.get(IEditorService);
+						const configurationService = accessor.get(IConfigurationService);
+						const chatEntitlementService = accessor.get(IChatEntitlementService);
+						// Without an explicit harness, use the one the last focused chat selects models for.
+						const modelsSessionType =
+							sessionType ??
+							accessor.get(IChatWidgetService).lastFocusedWidget?.input.modelTargetSessionType ??
+							accessor.get(ICustomizationHarnessService).activeHarness.get();
+						await ensureChatExtensionEnabled(accessor);
+						const pane = await editorService.openEditor(new ModelsManagementEditorInput(), { pinned: true });
+						if (pane instanceof ModelsManagementEditor) {
+							pane.setSessionType(modelsSessionType);
+							if (searchQuery) {
+								pane.search(searchQuery);
+							}
+						}
+
+						// Model routers open as a second editor, beside the models of the agent that reads them and beside
+						// every model, in a window that has an editor for them. A search is for the models.
+						const offersRouters =
+							configurationService.getValue(ModelRouterEnabledSettingId) === true &&
+							!chatEntitlementService.sentiment.hidden &&
+							(modelsSessionType === undefined || modelsSessionType === SessionType.AgentHostCopilot) &&
+							hasModelRoutersEditor();
+						if (!offersRouters) {
+							return pane;
+						}
+						const showRouters = !searchQuery && editorId === MODEL_ROUTERS_EDITOR_ID;
+						const options: IModelRoutersEditorOptions = {
+							pinned: true,
+							inactive: !showRouters,
+							modelRouterFile: showRouters ? modelRouterFile : undefined
+						};
+						const routersPane = await editorService.openEditor(new ModelRoutersEditorInput(), options);
+						return showRouters ? routersPane : pane;
 					}
 				}
-
-				// Model routers open as a second editor, beside the models of the agent that reads them and beside
-				// every model, in a window that has an editor for them. A search is for the models.
-				const offersRouters = configurationService.getValue(ModelRouterEnabledSettingId) === true
-					&& !chatEntitlementService.sentiment.hidden
-					&& (modelsSessionType === undefined || modelsSessionType === SessionType.AgentHostCopilot)
-					&& hasModelRoutersEditor();
-				if (!offersRouters) {
-					return pane;
-				}
-				const showRouters = !searchQuery && editorId === MODEL_ROUTERS_EDITOR_ID;
-				const options: IModelRoutersEditorOptions = { pinned: true, inactive: !showRouters, modelRouterFile: showRouters ? modelRouterFile : undefined };
-				const routersPane = await editorService.openEditor(new ModelRoutersEditorInput(), options);
-				return showRouters ? routersPane : pane;
-			}
-		}));
-
-		this._register(registerAction2(class extends Action2 {
-			constructor() {
-				super({
-					id: 'chat.models.action.clearSearchResults',
-					precondition: CONTEXT_MODELS_EDITOR,
-					keybinding: {
-						primary: KeyCode.Escape,
-						weight: KeybindingWeight.EditorContrib,
-						when: CONTEXT_MODELS_SEARCH_FOCUS
-					},
-					title: localize2('models.clearResults', "Clear Models Search Results")
-				});
-			}
-
-			run(accessor: ServicesAccessor) {
-				const activeEditorPane = accessor.get(IEditorService).activeEditorPane;
-				if (activeEditorPane instanceof ModelsManagementEditor) {
-					activeEditorPane.clearSearch();
-				}
-				return null;
-			}
-		}));
-
-		const openLanguageModelsJsonWhen = ContextKeyExpr.and(
-			CONTEXT_MODELS_EDITOR,
-			LANGUAGE_MODELS_ENTITLEMENT_PRECONDITION
+			)
 		);
-		this._register(registerAction2(class extends Action2 {
-			constructor() {
-				super({
-					id: 'workbench.action.openLanguageModelsJson',
-					title: localize2('openLanguageModelsJson', "Open Language Models (JSON)"),
-					category: CHAT_CATEGORY,
-					precondition: LANGUAGE_MODELS_ENTITLEMENT_PRECONDITION,
-					icon: languageModelsOpenSettingsIcon,
-					f1: true,
-					menu: [{
-						id: MenuId.EditorTitle,
-						when: openLanguageModelsJsonWhen,
-						group: 'navigation',
-						order: 1
-					}, {
-						id: MenuId.ModalEditorEditorTitle,
-						when: openLanguageModelsJsonWhen,
-						group: 'navigation',
-						order: 1
-					}]
-				});
-			}
 
-			async run(accessor: ServicesAccessor) {
-				const languageModelsConfigurationService = accessor.get(ILanguageModelsConfigurationService);
-				await languageModelsConfigurationService.configureLanguageModels();
-			}
-		}));
+		this._register(
+			registerAction2(
+				class extends Action2 {
+					constructor() {
+						super({
+							id: 'chat.models.action.clearSearchResults',
+							precondition: CONTEXT_MODELS_EDITOR,
+							keybinding: {
+								primary: KeyCode.Escape,
+								weight: KeybindingWeight.EditorContrib,
+								when: CONTEXT_MODELS_SEARCH_FOCUS
+							},
+							title: localize2('models.clearResults', 'Clear Models Search Results')
+						});
+					}
+
+					run(accessor: ServicesAccessor) {
+						const activeEditorPane = accessor.get(IEditorService).activeEditorPane;
+						if (activeEditorPane instanceof ModelsManagementEditor) {
+							activeEditorPane.clearSearch();
+						}
+						return null;
+					}
+				}
+			)
+		);
+
+		const openLanguageModelsJsonWhen = ContextKeyExpr.and(CONTEXT_MODELS_EDITOR, LANGUAGE_MODELS_ENTITLEMENT_PRECONDITION);
+		this._register(
+			registerAction2(
+				class extends Action2 {
+					constructor() {
+						super({
+							id: 'workbench.action.openLanguageModelsJson',
+							title: localize2('openLanguageModelsJson', 'Open Language Models (JSON)'),
+							category: CHAT_CATEGORY,
+							precondition: LANGUAGE_MODELS_ENTITLEMENT_PRECONDITION,
+							icon: languageModelsOpenSettingsIcon,
+							f1: true,
+							menu: [
+								{
+									id: MenuId.EditorTitle,
+									when: openLanguageModelsJsonWhen,
+									group: 'navigation',
+									order: 1
+								},
+								{
+									id: MenuId.ModalEditorEditorTitle,
+									when: openLanguageModelsJsonWhen,
+									group: 'navigation',
+									order: 1
+								}
+							]
+						});
+					}
+
+					async run(accessor: ServicesAccessor) {
+						const languageModelsConfigurationService = accessor.get(ILanguageModelsConfigurationService);
+						await languageModelsConfigurationService.configureLanguageModels();
+					}
+				}
+			)
+		);
 	}
 
 	private registerLanguageModelsEditorTitleActions() {
@@ -236,7 +252,7 @@ class ChatManagementActionsContribution extends Disposable implements IWorkbench
 		MenuRegistry.appendMenuItem(MenuId.EditorTitle, {
 			command: {
 				id: MANAGE_CHAT_COMMAND_ID,
-				title: localize2('openAiManagement', "Manage Language Models"),
+				title: localize2('openAiManagement', 'Manage Language Models'),
 				icon: languageModelsOpenSettingsIcon
 			},
 			when: openModelsManagementEditorWhen,

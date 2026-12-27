@@ -33,19 +33,29 @@ import { ICustomizationHarnessService } from '../../common/customizationHarnessS
 export class PromptLanguageFeaturesProvider extends Disposable implements IWorkbenchContribution {
 	static readonly ID = 'chat.promptLanguageFeatures';
 
-	constructor(
-		@ILanguageFeaturesService languageService: ILanguageFeaturesService,
-		@IInstantiationService instantiationService: IInstantiationService,
-	) {
+	constructor(@ILanguageFeaturesService languageService: ILanguageFeaturesService, @IInstantiationService instantiationService: IInstantiationService) {
 		super();
 
 		this._register(languageService.linkProvider.register(ALL_PROMPTS_LANGUAGE_SELECTOR, instantiationService.createInstance(PromptLinkProvider)));
-		this._register(languageService.completionProvider.register(ALL_PROMPTS_LANGUAGE_SELECTOR, instantiationService.createInstance(PromptBodyAutocompletion)));
-		this._register(languageService.completionProvider.register(ALL_PROMPTS_LANGUAGE_SELECTOR, instantiationService.createInstance(PromptHeaderAutocompletion)));
+		this._register(
+			languageService.completionProvider.register(ALL_PROMPTS_LANGUAGE_SELECTOR, instantiationService.createInstance(PromptBodyAutocompletion))
+		);
+		this._register(
+			languageService.completionProvider.register(ALL_PROMPTS_LANGUAGE_SELECTOR, instantiationService.createInstance(PromptHeaderAutocompletion))
+		);
 		this._register(languageService.hoverProvider.register(ALL_PROMPTS_LANGUAGE_SELECTOR, instantiationService.createInstance(PromptHoverProvider)));
-		this._register(languageService.definitionProvider.register(ALL_PROMPTS_LANGUAGE_SELECTOR, instantiationService.createInstance(PromptHeaderDefinitionProvider)));
-		this._register(languageService.documentSemanticTokensProvider.register(ALL_PROMPTS_LANGUAGE_SELECTOR, instantiationService.createInstance(PromptDocumentSemanticTokensProvider)));
-		this._register(languageService.codeActionProvider.register(ALL_PROMPTS_LANGUAGE_SELECTOR, instantiationService.createInstance(PromptCodeActionProvider)));
+		this._register(
+			languageService.definitionProvider.register(ALL_PROMPTS_LANGUAGE_SELECTOR, instantiationService.createInstance(PromptHeaderDefinitionProvider))
+		);
+		this._register(
+			languageService.documentSemanticTokensProvider.register(
+				ALL_PROMPTS_LANGUAGE_SELECTOR,
+				instantiationService.createInstance(PromptDocumentSemanticTokensProvider)
+			)
+		);
+		this._register(
+			languageService.codeActionProvider.register(ALL_PROMPTS_LANGUAGE_SELECTOR, instantiationService.createInstance(PromptCodeActionProvider))
+		);
 
 		this._register(instantiationService.createInstance(PromptValidatorContribution));
 	}
@@ -56,7 +66,6 @@ export class PromptLanguageFeaturesProvider extends Disposable implements IWorkb
  * Only emits markers for models that are currently open in an editor.
  */
 class PromptValidatorContribution extends Disposable {
-
 	private readonly validator: PromptValidator;
 	private readonly localDisposables = this._register(new DisposableStore());
 
@@ -68,7 +77,7 @@ class PromptValidatorContribution extends Disposable {
 		@ILanguageModelsService private readonly languageModelsService: ILanguageModelsService,
 		@ILanguageModelToolsService private readonly languageModelToolsService: ILanguageModelToolsService,
 		@IChatModeService private readonly chatModeService: IChatModeService,
-		@ICustomizationHarnessService private readonly customizationHarnessService: ICustomizationHarnessService,
+		@ICustomizationHarnessService private readonly customizationHarnessService: ICustomizationHarnessService
 	) {
 		super();
 		this.validator = instantiationService.createInstance(PromptValidator);
@@ -79,10 +88,12 @@ class PromptValidatorContribution extends Disposable {
 	async updateRegistration(): Promise<void> {
 		this.localDisposables.clear();
 		const trackers = new ResourceMap<ModelTracker>();
-		this.localDisposables.add(toDisposable(() => {
-			trackers.forEach(tracker => tracker.dispose());
-			trackers.clear();
-		}));
+		this.localDisposables.add(
+			toDisposable(() => {
+				trackers.forEach(tracker => tracker.dispose());
+				trackers.clear();
+			})
+		);
 
 		// Increment the ref count for a model, creating a tracker if needed
 		const acquire = (editor: ICodeEditor): void => {
@@ -117,19 +128,23 @@ class PromptValidatorContribution extends Disposable {
 			acquire(editor);
 			const store = new DisposableStore();
 			// Track model changes within the editor (e.g. when a different file is opened in the same editor)
-			store.add(editor.onDidChangeModel((e) => {
-				if (e.oldModelUrl) {
-					release(e.oldModelUrl);
-				}
-				acquire(editor);
-			}));
-			store.add(editor.onDidChangeModelLanguage((e) => {
-				const model = editor.getModel();
-				if (model) {
-					release(model.uri);
+			store.add(
+				editor.onDidChangeModel(e => {
+					if (e.oldModelUrl) {
+						release(e.oldModelUrl);
+					}
 					acquire(editor);
-				}
-			}));
+				})
+			);
+			store.add(
+				editor.onDidChangeModelLanguage(e => {
+					const model = editor.getModel();
+					if (model) {
+						release(model.uri);
+						acquire(editor);
+					}
+				})
+			);
 			perEditorDisposables.set(editor.getId(), store);
 		};
 
@@ -139,38 +154,43 @@ class PromptValidatorContribution extends Disposable {
 		}
 
 		// When an editor is added, start tracking its model
-		this.localDisposables.add(this.codeEditorService.onCodeEditorAdd((editor: ICodeEditor) => {
-			onCodeEditorAdd(editor);
-		}));
+		this.localDisposables.add(
+			this.codeEditorService.onCodeEditorAdd((editor: ICodeEditor) => {
+				onCodeEditorAdd(editor);
+			})
+		);
 
 		// When an editor is removed, clean up its per-editor listeners and release its model
-		this.localDisposables.add(this.codeEditorService.onCodeEditorRemove((editor: ICodeEditor) => {
-			perEditorDisposables.deleteAndDispose(editor.getId());
-			const model = editor.getModel();
-			if (model) {
-				release(model.uri);
-			}
-		}));
+		this.localDisposables.add(
+			this.codeEditorService.onCodeEditorRemove((editor: ICodeEditor) => {
+				perEditorDisposables.deleteAndDispose(editor.getId());
+				const model = editor.getModel();
+				if (model) {
+					release(model.uri);
+				}
+			})
+		);
 
 		const validateAll = (): void => trackers.forEach(tracker => tracker.validate());
 		const localModes = await this.chatModeService.getLocalModes();
 		this.localDisposables.add(this.languageModelToolsService.onDidChangeTools(() => validateAll()));
 		this.localDisposables.add(localModes.onDidChange(() => validateAll()));
 		this.localDisposables.add(this.languageModelsService.onDidChangeLanguageModels(() => validateAll()));
-		this.localDisposables.add(autorun(reader => {
-			this.customizationHarnessService.activeHarness.read(reader);
-			for (const descriptor of this.customizationHarnessService.availableHarnesses.read(reader)) {
-				if (descriptor.itemProvider) {
-					reader.store.add(descriptor.itemProvider.onDidChange(() => validateAll()));
+		this.localDisposables.add(
+			autorun(reader => {
+				this.customizationHarnessService.activeHarness.read(reader);
+				for (const descriptor of this.customizationHarnessService.availableHarnesses.read(reader)) {
+					if (descriptor.itemProvider) {
+						reader.store.add(descriptor.itemProvider.onDidChange(() => validateAll()));
+					}
 				}
-			}
-			validateAll();
-		}));
+				validateAll();
+			})
+		);
 	}
 }
 
 class ModelTracker extends Disposable {
-
 	public refCount = 1;
 	private readonly delayer: Delayer<void>;
 
@@ -179,7 +199,7 @@ class ModelTracker extends Disposable {
 		private readonly promptType: PromptsType,
 		private readonly validator: PromptValidator,
 		private readonly promptsService: IPromptsService,
-		private readonly markerService: IMarkerService,
+		private readonly markerService: IMarkerService
 	) {
 		super();
 		this.delayer = this._register(new Delayer<void>(200));

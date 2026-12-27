@@ -24,7 +24,6 @@ import { IPlaywrightServiceInitializeOptions } from '../common/playwrightService
  * disconnects the instance is automatically disposed.
  */
 export class PlaywrightChannel extends Disposable implements IServerChannel<string> {
-
 	private readonly _instances = this._register(new DisposableMap<string, PlaywrightService>());
 	private readonly browserViewGroupRemoteService: BrowserViewGroupRemoteService;
 
@@ -33,13 +32,15 @@ export class PlaywrightChannel extends Disposable implements IServerChannel<stri
 		mainProcessService: IMainProcessService,
 		private readonly logService: ILogService,
 		private readonly agentNetworkFilterService: IAgentNetworkFilterService,
-		private readonly telemetryService: ITelemetryService,
+		private readonly telemetryService: ITelemetryService
 	) {
 		super();
 		this.browserViewGroupRemoteService = new BrowserViewGroupRemoteService(mainProcessService);
-		this._register(ipcServer.onDidRemoveConnection(c => {
-			this._instances.deleteAndDispose(c.ctx);
-		}));
+		this._register(
+			ipcServer.onDidRemoveConnection(c => {
+				this._instances.deleteAndDispose(c.ctx);
+			})
+		);
 	}
 
 	listen<T>(ctx: string, event: string): Event<T> {
@@ -61,7 +62,17 @@ export class PlaywrightChannel extends Disposable implements IServerChannel<stri
 				throw new Error('Invalid argument for __initialize: expected window options');
 			}
 			if (!this._instances.has(ctx)) {
-				this._instances.set(ctx, new PlaywrightService(arg.windowId, arg.useSessionStorageAffinity, this.browserViewGroupRemoteService, this.logService, this.agentNetworkFilterService, this.telemetryService));
+				this._instances.set(
+					ctx,
+					new PlaywrightService(
+						arg.windowId,
+						arg.useSessionStorageAffinity,
+						this.browserViewGroupRemoteService,
+						this.logService,
+						this.agentNetworkFilterService,
+						this.telemetryService
+					)
+				);
 			}
 			return Promise.resolve(undefined as T);
 		}
@@ -91,6 +102,5 @@ function isPlaywrightServiceInitializeOptions(value: unknown): value is IPlaywri
 	}
 
 	const candidate = value as Partial<IPlaywrightServiceInitializeOptions>;
-	return typeof candidate.windowId === 'number'
-		&& typeof candidate.useSessionStorageAffinity === 'boolean';
+	return typeof candidate.windowId === 'number' && typeof candidate.useSessionStorageAffinity === 'boolean';
 }

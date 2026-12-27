@@ -95,7 +95,14 @@ export function findOverlayAnchorAt(document: Document, x: number, y: number, to
 			continue;
 		}
 		const rect = anchor.getBoundingClientRect();
-		if (rect.width > 0 && rect.height > 0 && x >= rect.left - tolerance && x <= rect.right + tolerance && y >= rect.top - tolerance && y <= rect.bottom + tolerance) {
+		if (
+			rect.width > 0 &&
+			rect.height > 0 &&
+			x >= rect.left - tolerance &&
+			x <= rect.right + tolerance &&
+			y >= rect.top - tolerance &&
+			y <= rect.bottom + tolerance
+		) {
 			return anchor;
 		}
 	}
@@ -168,7 +175,6 @@ function getOrCreateAnchorName(element: HTMLElement): string {
  * same anchor element is passed again the call is a no-op (the browser keeps them in sync).
  */
 export class OverlayLayoutElement implements IDisposable {
-
 	private _currentAnchor?: { readonly element: HTMLElement; readonly name: string; readonly registration: IDisposable };
 	private _clippingAnchor?: { readonly element: HTMLElement; readonly name: string };
 
@@ -214,7 +220,9 @@ export class OverlayLayoutElement implements IDisposable {
 		const layout = this;
 		return {
 			setHidden: (hidden: boolean) => layout.setHidden(hidden),
-			get element() { return layout._root; },
+			get element() {
+				return layout._root;
+			},
 			// The pointer in a frame inside the overlay, such as a webview's, hovers the overlay
 			isPointerOver: () => layout._root.matches(':hover')
 		};
@@ -262,14 +270,19 @@ export class OverlayLayoutElement implements IDisposable {
 		anchorElement: HTMLElement,
 		options?: {
 			readonly clippingContainer?: HTMLElement;
-		},
+		}
 	): void {
 		if (anchorElement.isConnected && anchorElement.getClientRects().length > 0) {
 			this.content.style.width = 'anchor-size(width)';
 			this.content.style.height = 'anchor-size(height)';
 		}
 		const parent = this._root.parentElement;
-		if (parent && typeof parent.moveBefore === 'function' && this._root.isConnected && (this._root.compareDocumentPosition(anchorElement) & Node.DOCUMENT_POSITION_FOLLOWING)) {
+		if (
+			parent &&
+			typeof parent.moveBefore === 'function' &&
+			this._root.isConnected &&
+			this._root.compareDocumentPosition(anchorElement) & Node.DOCUMENT_POSITION_FOLLOWING
+		) {
 			// CSS anchors must precede the overlay; moveBefore preserves iframe state.
 			parent.moveBefore(this._root, null);
 		}

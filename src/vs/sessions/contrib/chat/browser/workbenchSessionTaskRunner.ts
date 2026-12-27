@@ -20,14 +20,13 @@ import { ITaskEntry } from './sessionsTasksService.js';
  * session.
  */
 export class WorkbenchSessionTaskRunner implements ISessionTaskRunner {
-
 	readonly id = 'workbench';
 	readonly priority = 0;
 
 	constructor(
 		@ITaskService private readonly _taskService: ITaskService,
-		@IWorkspaceContextService private readonly _workspaceContextService: IWorkspaceContextService,
-	) { }
+		@IWorkspaceContextService private readonly _workspaceContextService: IWorkspaceContextService
+	) {}
 
 	canRun(session: ISession, chat?: IChat): boolean {
 		const cwd = this._getCwd(chat ?? session);

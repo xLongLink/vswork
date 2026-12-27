@@ -14,13 +14,16 @@ suite('SimpleTypedRpcConnection', () => {
 	test('API proxies are not thenable', async () => {
 		// A thenable proxy would forward `then` over the channel and never settle.
 		const channel: IChannel = {
-			sendNotification: () => { },
-			sendRequest: async () => ({ type: 'result', value: undefined }),
+			sendNotification: () => {},
+			sendRequest: async () => ({ type: 'result', value: undefined })
 		};
-		const connection = SimpleTypedRpcConnection.createHost<API>(() => channel, () => ({
-			notifications: {},
-			requests: {},
-		}));
+		const connection = SimpleTypedRpcConnection.createHost<API>(
+			() => channel,
+			() => ({
+				notifications: {},
+				requests: {}
+			})
+		);
 
 		assert.strictEqual((connection.api.requests as { then?: unknown }).then, undefined);
 		assert.strictEqual((connection.api.notifications as { then?: unknown }).then, undefined);

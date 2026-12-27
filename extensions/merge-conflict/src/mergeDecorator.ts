@@ -5,9 +5,7 @@
 import * as vscode from 'vscode';
 import * as interfaces from './interfaces';
 
-
 export default class MergeDecorator implements vscode.Disposable {
-
 	private decorations: { [key: string]: vscode.TextEditorDecorationType } = {};
 
 	private decorationUsesWholeLine: boolean = true; // Useful for debugging, set to false to see exact match ranges
@@ -16,7 +14,10 @@ export default class MergeDecorator implements vscode.Disposable {
 	private tracker: interfaces.IDocumentMergeConflictTracker;
 	private updating = new Map<vscode.TextEditor, boolean>();
 
-	constructor(private context: vscode.ExtensionContext, trackerService: interfaces.IDocumentMergeConflictTrackerService) {
+	constructor(
+		private context: vscode.ExtensionContext,
+		trackerService: interfaces.IDocumentMergeConflictTrackerService
+	) {
 		this.tracker = trackerService.createTracker('decorator');
 	}
 
@@ -27,18 +28,30 @@ export default class MergeDecorator implements vscode.Disposable {
 		// Check if we already have a set of active windows, attempt to track these.
 		vscode.window.visibleTextEditors.forEach(e => this.applyDecorations(e));
 
-		vscode.workspace.onDidOpenTextDocument(event => {
-			this.applyDecorationsFromEvent(event);
-		}, null, this.context.subscriptions);
+		vscode.workspace.onDidOpenTextDocument(
+			event => {
+				this.applyDecorationsFromEvent(event);
+			},
+			null,
+			this.context.subscriptions
+		);
 
-		vscode.workspace.onDidChangeTextDocument(event => {
-			this.applyDecorationsFromEvent(event.document);
-		}, null, this.context.subscriptions);
+		vscode.workspace.onDidChangeTextDocument(
+			event => {
+				this.applyDecorationsFromEvent(event.document);
+			},
+			null,
+			this.context.subscriptions
+		);
 
-		vscode.window.onDidChangeVisibleTextEditors((e) => {
-			// Any of which could be new (not just the active one).
-			e.forEach(e => this.applyDecorations(e));
-		}, null, this.context.subscriptions);
+		vscode.window.onDidChangeVisibleTextEditors(
+			e => {
+				// Any of which could be new (not just the active one).
+				e.forEach(e => this.applyDecorations(e));
+			},
+			null,
+			this.context.subscriptions
+		);
 	}
 
 	configurationUpdated(config: interfaces.IExtensionConfiguration) {
@@ -53,7 +66,6 @@ export default class MergeDecorator implements vscode.Disposable {
 	}
 
 	private registerDecorationTypes(config: interfaces.IExtensionConfiguration) {
-
 		// Dispose of existing decorations
 		Object.keys(this.decorations).forEach(k => this.decorations[k].dispose());
 		this.decorations = {};
@@ -87,7 +99,7 @@ export default class MergeDecorator implements vscode.Disposable {
 				outlineWidth: '1pt',
 				outlineColor: new vscode.ThemeColor('merge.border'),
 				after: {
-					contentText: ' ' + vscode.l10n.t("(Current Change)"),
+					contentText: ' ' + vscode.l10n.t('(Current Change)'),
 					color: new vscode.ThemeColor('descriptionForeground')
 				}
 			});
@@ -106,7 +118,7 @@ export default class MergeDecorator implements vscode.Disposable {
 				outlineStyle: 'solid',
 				outlineWidth: '1pt',
 				outlineColor: new vscode.ThemeColor('merge.border'),
-				isWholeLine: this.decorationUsesWholeLine,
+				isWholeLine: this.decorationUsesWholeLine
 			});
 
 			this.decorations['incoming.header'] = vscode.window.createTextEditorDecorationType({
@@ -117,7 +129,7 @@ export default class MergeDecorator implements vscode.Disposable {
 				outlineColor: new vscode.ThemeColor('merge.border'),
 				isWholeLine: this.decorationUsesWholeLine,
 				after: {
-					contentText: ' ' + vscode.l10n.t("(Incoming Change)"),
+					contentText: ' ' + vscode.l10n.t('(Incoming Change)'),
 					color: new vscode.ThemeColor('descriptionForeground')
 				}
 			});
@@ -125,7 +137,6 @@ export default class MergeDecorator implements vscode.Disposable {
 	}
 
 	dispose() {
-
 		// TODO: Replace with Map<string, T>
 		Object.keys(this.decorations).forEach(name => {
 			this.decorations[name].dispose();
@@ -134,8 +145,11 @@ export default class MergeDecorator implements vscode.Disposable {
 		this.decorations = {};
 	}
 
-	private generateBlockRenderOptions(backgroundColor: string, overviewRulerColor: string, config: interfaces.IExtensionConfiguration): vscode.DecorationRenderOptions {
-
+	private generateBlockRenderOptions(
+		backgroundColor: string,
+		overviewRulerColor: string,
+		config: interfaces.IExtensionConfiguration
+	): vscode.DecorationRenderOptions {
 		const renderOptions: vscode.DecorationRenderOptions = {};
 
 		if (config.enableDecorations) {
@@ -161,7 +175,9 @@ export default class MergeDecorator implements vscode.Disposable {
 	}
 
 	private async applyDecorations(editor: vscode.TextEditor) {
-		if (!editor || !editor.document) { return; }
+		if (!editor || !editor.document) {
+			return;
+		}
 
 		if (!this.config || (!this.config.enableDecorations && !this.config.enableEditorOverview)) {
 			return;
@@ -229,7 +245,6 @@ export default class MergeDecorator implements vscode.Disposable {
 					editor.setDecorations(decorationType, matchDecorations[decorationKey]);
 				}
 			});
-
 		} finally {
 			this.updating.delete(editor);
 		}
@@ -238,7 +253,6 @@ export default class MergeDecorator implements vscode.Disposable {
 	private removeDecorations(editor: vscode.TextEditor) {
 		// Remove all decorations, there might be none
 		Object.keys(this.decorations).forEach(decorationKey => {
-
 			// Race condition, while editing the settings, it's possible to
 			// generate regions before the configuration has been refreshed
 			const decorationType = this.decorations[decorationKey];

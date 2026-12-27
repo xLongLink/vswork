@@ -6,7 +6,11 @@ import assert from 'assert';
 import { Registry } from '../../../../../platform/registry/common/platform.js';
 import { StandaloneConfigurationModelParser, Configuration } from '../../common/configurationModels.js';
 import { ConfigurationModelParser, ConfigurationModel, ConfigurationParseOptions } from '../../../../../platform/configuration/common/configurationModels.js';
-import { IConfigurationRegistry, Extensions as ConfigurationExtensions, ConfigurationScope } from '../../../../../platform/configuration/common/configurationRegistry.js';
+import {
+	IConfigurationRegistry,
+	Extensions as ConfigurationExtensions,
+	ConfigurationScope
+} from '../../../../../platform/configuration/common/configurationRegistry.js';
 import { ResourceMap } from '../../../../../base/common/map.js';
 import { WorkspaceFolder } from '../../../../../platform/workspace/common/workspace.js';
 import { URI } from '../../../../../base/common/uri.js';
@@ -15,7 +19,6 @@ import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/tes
 import { NullLogService } from '../../../../../platform/log/common/log.js';
 
 suite('FolderSettingsModelParser', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	suiteSetup(() => {
@@ -31,12 +34,12 @@ suite('FolderSettingsModelParser', () => {
 				'FolderSettingsModelParser.resource': {
 					'type': 'string',
 					'default': 'isSet',
-					scope: ConfigurationScope.RESOURCE,
+					scope: ConfigurationScope.RESOURCE
 				},
 				'FolderSettingsModelParser.resourceLanguage': {
 					'type': 'string',
 					'default': 'isSet',
-					scope: ConfigurationScope.LANGUAGE_OVERRIDABLE,
+					scope: ConfigurationScope.LANGUAGE_OVERRIDABLE
 				},
 				'FolderSettingsModelParser.application': {
 					'type': 'string',
@@ -55,7 +58,15 @@ suite('FolderSettingsModelParser', () => {
 	test('parse all folder settings', () => {
 		const testObject = new ConfigurationModelParser('settings', new NullLogService());
 
-		testObject.parse(JSON.stringify({ 'FolderSettingsModelParser.window': 'window', 'FolderSettingsModelParser.resource': 'resource', 'FolderSettingsModelParser.application': 'application', 'FolderSettingsModelParser.machine': 'executable' }), { scopes: [ConfigurationScope.RESOURCE, ConfigurationScope.WINDOW] });
+		testObject.parse(
+			JSON.stringify({
+				'FolderSettingsModelParser.window': 'window',
+				'FolderSettingsModelParser.resource': 'resource',
+				'FolderSettingsModelParser.application': 'application',
+				'FolderSettingsModelParser.machine': 'executable'
+			}),
+			{ scopes: [ConfigurationScope.RESOURCE, ConfigurationScope.WINDOW] }
+		);
 
 		const expected = Object.create(null);
 		expected.FolderSettingsModelParser = Object.create(null);
@@ -67,7 +78,15 @@ suite('FolderSettingsModelParser', () => {
 	test('parse resource folder settings', () => {
 		const testObject = new ConfigurationModelParser('settings', new NullLogService());
 
-		testObject.parse(JSON.stringify({ 'FolderSettingsModelParser.window': 'window', 'FolderSettingsModelParser.resource': 'resource', 'FolderSettingsModelParser.application': 'application', 'FolderSettingsModelParser.machine': 'executable' }), { scopes: [ConfigurationScope.RESOURCE] });
+		testObject.parse(
+			JSON.stringify({
+				'FolderSettingsModelParser.window': 'window',
+				'FolderSettingsModelParser.resource': 'resource',
+				'FolderSettingsModelParser.application': 'application',
+				'FolderSettingsModelParser.machine': 'executable'
+			}),
+			{ scopes: [ConfigurationScope.RESOURCE] }
+		);
 
 		const expected = Object.create(null);
 		expected.FolderSettingsModelParser = Object.create(null);
@@ -78,20 +97,36 @@ suite('FolderSettingsModelParser', () => {
 	test('parse resource and resource language settings', () => {
 		const testObject = new ConfigurationModelParser('settings', new NullLogService());
 
-		testObject.parse(JSON.stringify({ '[json]': { 'FolderSettingsModelParser.window': 'window', 'FolderSettingsModelParser.resource': 'resource', 'FolderSettingsModelParser.resourceLanguage': 'resourceLanguage', 'FolderSettingsModelParser.application': 'application', 'FolderSettingsModelParser.machine': 'executable' } }), { scopes: [ConfigurationScope.RESOURCE, ConfigurationScope.LANGUAGE_OVERRIDABLE] });
+		testObject.parse(
+			JSON.stringify({
+				'[json]': {
+					'FolderSettingsModelParser.window': 'window',
+					'FolderSettingsModelParser.resource': 'resource',
+					'FolderSettingsModelParser.resourceLanguage': 'resourceLanguage',
+					'FolderSettingsModelParser.application': 'application',
+					'FolderSettingsModelParser.machine': 'executable'
+				}
+			}),
+			{ scopes: [ConfigurationScope.RESOURCE, ConfigurationScope.LANGUAGE_OVERRIDABLE] }
+		);
 
 		const expected = Object.create(null);
 		expected.FolderSettingsModelParser = Object.create(null);
 		expected.FolderSettingsModelParser.resource = 'resource';
 		expected.FolderSettingsModelParser.resourceLanguage = 'resourceLanguage';
-		assert.deepStrictEqual(testObject.configurationModel.overrides, [{ 'contents': expected, 'identifiers': ['json'], 'keys': ['FolderSettingsModelParser.resource', 'FolderSettingsModelParser.resourceLanguage'] }]);
+		assert.deepStrictEqual(testObject.configurationModel.overrides, [
+			{ 'contents': expected, 'identifiers': ['json'], 'keys': ['FolderSettingsModelParser.resource', 'FolderSettingsModelParser.resourceLanguage'] }
+		]);
 	});
 
 	test('reparse folder settings excludes application and machine setting', () => {
 		const parseOptions: ConfigurationParseOptions = { scopes: [ConfigurationScope.RESOURCE, ConfigurationScope.WINDOW] };
 		const testObject = new ConfigurationModelParser('settings', new NullLogService());
 
-		testObject.parse(JSON.stringify({ 'FolderSettingsModelParser.resource': 'resource', 'FolderSettingsModelParser.anotherApplicationSetting': 'executable' }), parseOptions);
+		testObject.parse(
+			JSON.stringify({ 'FolderSettingsModelParser.resource': 'resource', 'FolderSettingsModelParser.anotherApplicationSetting': 'executable' }),
+			parseOptions
+		);
 
 		let expected = Object.create(null);
 		expected.FolderSettingsModelParser = Object.create(null);
@@ -124,11 +159,9 @@ suite('FolderSettingsModelParser', () => {
 		expected.FolderSettingsModelParser.resource = 'resource';
 		assert.deepStrictEqual(testObject.configurationModel.contents, expected);
 	});
-
 });
 
 suite('StandaloneConfigurationModelParser', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('parse tasks stand alone configuration model', () => {
@@ -152,28 +185,29 @@ suite('StandaloneConfigurationModelParser', () => {
 		try {
 			const merged = settings.configurationModel.merge(standalone.configurationModel);
 
-			assert.deepStrictEqual({
-				pollutedPrototype: (Object.prototype as Record<string, unknown>).pollutedByStandaloneMerge,
-				pollutedObject: ({} as Record<string, unknown>).pollutedByStandaloneMerge,
-				mergedPrototype: Object.getPrototypeOf(merged.getValue('mcp')),
-				servers: merged.getValue('mcp.servers'),
-				container: merged.getValue('mcp.container'),
-			}, {
-				pollutedPrototype: undefined,
-				pollutedObject: undefined,
-				mergedPrototype: Object.prototype,
-				servers: { 'a': { 'command': 'b' } },
-				container: true,
-			});
+			assert.deepStrictEqual(
+				{
+					pollutedPrototype: (Object.prototype as Record<string, unknown>).pollutedByStandaloneMerge,
+					pollutedObject: ({} as Record<string, unknown>).pollutedByStandaloneMerge,
+					mergedPrototype: Object.getPrototypeOf(merged.getValue('mcp')),
+					servers: merged.getValue('mcp.servers'),
+					container: merged.getValue('mcp.container')
+				},
+				{
+					pollutedPrototype: undefined,
+					pollutedObject: undefined,
+					mergedPrototype: Object.prototype,
+					servers: { 'a': { 'command': 'b' } },
+					container: true
+				}
+			);
 		} finally {
 			delete (Object.prototype as Record<string, unknown>).pollutedByStandaloneMerge;
 		}
 	});
-
 });
 
 suite('Workspace Configuration', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	const defaultConfigurationModel = toConfigurationModel({
@@ -189,15 +223,43 @@ suite('Workspace Configuration', () => {
 	});
 
 	test('Test compare same configurations', () => {
-		const workspace = new Workspace('a', [new WorkspaceFolder({ index: 0, name: 'a', uri: URI.file('folder1') }), new WorkspaceFolder({ index: 1, name: 'b', uri: URI.file('folder2') }), new WorkspaceFolder({ index: 2, name: 'c', uri: URI.file('folder3') })]);
-		const configuration1 = new Configuration(ConfigurationModel.createEmptyModel(new NullLogService()), ConfigurationModel.createEmptyModel(new NullLogService()), ConfigurationModel.createEmptyModel(new NullLogService()), ConfigurationModel.createEmptyModel(new NullLogService()), ConfigurationModel.createEmptyModel(new NullLogService()), ConfigurationModel.createEmptyModel(new NullLogService()), new ResourceMap<ConfigurationModel>(), ConfigurationModel.createEmptyModel(new NullLogService()), new ResourceMap<ConfigurationModel>(), workspace, new NullLogService());
+		const workspace = new Workspace('a', [
+			new WorkspaceFolder({ index: 0, name: 'a', uri: URI.file('folder1') }),
+			new WorkspaceFolder({ index: 1, name: 'b', uri: URI.file('folder2') }),
+			new WorkspaceFolder({ index: 2, name: 'c', uri: URI.file('folder3') })
+		]);
+		const configuration1 = new Configuration(
+			ConfigurationModel.createEmptyModel(new NullLogService()),
+			ConfigurationModel.createEmptyModel(new NullLogService()),
+			ConfigurationModel.createEmptyModel(new NullLogService()),
+			ConfigurationModel.createEmptyModel(new NullLogService()),
+			ConfigurationModel.createEmptyModel(new NullLogService()),
+			ConfigurationModel.createEmptyModel(new NullLogService()),
+			new ResourceMap<ConfigurationModel>(),
+			ConfigurationModel.createEmptyModel(new NullLogService()),
+			new ResourceMap<ConfigurationModel>(),
+			workspace,
+			new NullLogService()
+		);
 		configuration1.updateDefaultConfiguration(defaultConfigurationModel);
 		configuration1.updateLocalUserConfiguration(toConfigurationModel({ 'window.title': 'native', '[typescript]': { 'editor.insertSpaces': false } }));
 		configuration1.updateWorkspaceConfiguration(toConfigurationModel({ 'editor.lineNumbers': 'on' }));
 		configuration1.updateFolderConfiguration(URI.file('folder1'), toConfigurationModel({ 'editor.fontSize': 14 }));
 		configuration1.updateFolderConfiguration(URI.file('folder2'), toConfigurationModel({ 'editor.wordWrap': 'on' }));
 
-		const configuration2 = new Configuration(ConfigurationModel.createEmptyModel(new NullLogService()), ConfigurationModel.createEmptyModel(new NullLogService()), ConfigurationModel.createEmptyModel(new NullLogService()), ConfigurationModel.createEmptyModel(new NullLogService()), ConfigurationModel.createEmptyModel(new NullLogService()), ConfigurationModel.createEmptyModel(new NullLogService()), new ResourceMap<ConfigurationModel>(), ConfigurationModel.createEmptyModel(new NullLogService()), new ResourceMap<ConfigurationModel>(), workspace, new NullLogService());
+		const configuration2 = new Configuration(
+			ConfigurationModel.createEmptyModel(new NullLogService()),
+			ConfigurationModel.createEmptyModel(new NullLogService()),
+			ConfigurationModel.createEmptyModel(new NullLogService()),
+			ConfigurationModel.createEmptyModel(new NullLogService()),
+			ConfigurationModel.createEmptyModel(new NullLogService()),
+			ConfigurationModel.createEmptyModel(new NullLogService()),
+			new ResourceMap<ConfigurationModel>(),
+			ConfigurationModel.createEmptyModel(new NullLogService()),
+			new ResourceMap<ConfigurationModel>(),
+			workspace,
+			new NullLogService()
+		);
 		configuration2.updateDefaultConfiguration(defaultConfigurationModel);
 		configuration2.updateLocalUserConfiguration(toConfigurationModel({ 'window.title': 'native', '[typescript]': { 'editor.insertSpaces': false } }));
 		configuration2.updateWorkspaceConfiguration(toConfigurationModel({ 'editor.lineNumbers': 'on' }));
@@ -210,32 +272,67 @@ suite('Workspace Configuration', () => {
 	});
 
 	test('Test compare different configurations', () => {
-		const workspace = new Workspace('a', [new WorkspaceFolder({ index: 0, name: 'a', uri: URI.file('folder1') }), new WorkspaceFolder({ index: 1, name: 'b', uri: URI.file('folder2') }), new WorkspaceFolder({ index: 2, name: 'c', uri: URI.file('folder3') })]);
-		const configuration1 = new Configuration(ConfigurationModel.createEmptyModel(new NullLogService()), ConfigurationModel.createEmptyModel(new NullLogService()), ConfigurationModel.createEmptyModel(new NullLogService()), ConfigurationModel.createEmptyModel(new NullLogService()), ConfigurationModel.createEmptyModel(new NullLogService()), ConfigurationModel.createEmptyModel(new NullLogService()), new ResourceMap<ConfigurationModel>(), ConfigurationModel.createEmptyModel(new NullLogService()), new ResourceMap<ConfigurationModel>(), workspace, new NullLogService());
+		const workspace = new Workspace('a', [
+			new WorkspaceFolder({ index: 0, name: 'a', uri: URI.file('folder1') }),
+			new WorkspaceFolder({ index: 1, name: 'b', uri: URI.file('folder2') }),
+			new WorkspaceFolder({ index: 2, name: 'c', uri: URI.file('folder3') })
+		]);
+		const configuration1 = new Configuration(
+			ConfigurationModel.createEmptyModel(new NullLogService()),
+			ConfigurationModel.createEmptyModel(new NullLogService()),
+			ConfigurationModel.createEmptyModel(new NullLogService()),
+			ConfigurationModel.createEmptyModel(new NullLogService()),
+			ConfigurationModel.createEmptyModel(new NullLogService()),
+			ConfigurationModel.createEmptyModel(new NullLogService()),
+			new ResourceMap<ConfigurationModel>(),
+			ConfigurationModel.createEmptyModel(new NullLogService()),
+			new ResourceMap<ConfigurationModel>(),
+			workspace,
+			new NullLogService()
+		);
 		configuration1.updateDefaultConfiguration(defaultConfigurationModel);
 		configuration1.updateLocalUserConfiguration(toConfigurationModel({ 'window.title': 'native', '[typescript]': { 'editor.insertSpaces': false } }));
 		configuration1.updateWorkspaceConfiguration(toConfigurationModel({ 'editor.lineNumbers': 'on' }));
 		configuration1.updateFolderConfiguration(URI.file('folder1'), toConfigurationModel({ 'editor.fontSize': 14 }));
 		configuration1.updateFolderConfiguration(URI.file('folder2'), toConfigurationModel({ 'editor.wordWrap': 'on' }));
 
-		const configuration2 = new Configuration(ConfigurationModel.createEmptyModel(new NullLogService()), ConfigurationModel.createEmptyModel(new NullLogService()), ConfigurationModel.createEmptyModel(new NullLogService()), ConfigurationModel.createEmptyModel(new NullLogService()), ConfigurationModel.createEmptyModel(new NullLogService()), ConfigurationModel.createEmptyModel(new NullLogService()), new ResourceMap<ConfigurationModel>(), ConfigurationModel.createEmptyModel(new NullLogService()), new ResourceMap<ConfigurationModel>(), workspace, new NullLogService());
+		const configuration2 = new Configuration(
+			ConfigurationModel.createEmptyModel(new NullLogService()),
+			ConfigurationModel.createEmptyModel(new NullLogService()),
+			ConfigurationModel.createEmptyModel(new NullLogService()),
+			ConfigurationModel.createEmptyModel(new NullLogService()),
+			ConfigurationModel.createEmptyModel(new NullLogService()),
+			ConfigurationModel.createEmptyModel(new NullLogService()),
+			new ResourceMap<ConfigurationModel>(),
+			ConfigurationModel.createEmptyModel(new NullLogService()),
+			new ResourceMap<ConfigurationModel>(),
+			workspace,
+			new NullLogService()
+		);
 		configuration2.updateDefaultConfiguration(defaultConfigurationModel);
 		configuration2.updateLocalUserConfiguration(toConfigurationModel({ 'workbench.enableTabs': true, '[typescript]': { 'editor.insertSpaces': true } }));
 		configuration2.updateWorkspaceConfiguration(toConfigurationModel({ 'editor.fontSize': 11 }));
 		configuration2.updateFolderConfiguration(URI.file('folder1'), toConfigurationModel({ 'editor.insertSpaces': true }));
-		configuration2.updateFolderConfiguration(URI.file('folder2'), toConfigurationModel({
-			'[markdown]': {
-				'editor.wordWrap': 'on',
-				'editor.lineNumbers': 'relative'
-			},
-		}));
+		configuration2.updateFolderConfiguration(
+			URI.file('folder2'),
+			toConfigurationModel({
+				'[markdown]': {
+					'editor.wordWrap': 'on',
+					'editor.lineNumbers': 'relative'
+				}
+			})
+		);
 
 		const actual = configuration2.compare(configuration1);
 
-		assert.deepStrictEqual(actual, { keys: ['editor.wordWrap', 'editor.fontSize', '[markdown]', 'window.title', 'workbench.enableTabs', '[typescript]'], overrides: [['markdown', ['editor.lineNumbers', 'editor.wordWrap']], ['typescript', ['editor.insertSpaces']]] });
+		assert.deepStrictEqual(actual, {
+			keys: ['editor.wordWrap', 'editor.fontSize', '[markdown]', 'window.title', 'workbench.enableTabs', '[typescript]'],
+			overrides: [
+				['markdown', ['editor.lineNumbers', 'editor.wordWrap']],
+				['typescript', ['editor.insertSpaces']]
+			]
+		});
 	});
-
-
 });
 
 function toConfigurationModel(obj: Record<string, unknown>): ConfigurationModel {

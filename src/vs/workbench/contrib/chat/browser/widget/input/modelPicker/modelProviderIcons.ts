@@ -11,16 +11,36 @@ import { ILanguageModelChatMetadata, ILanguageModelChatMetadataAndIdentifier, is
 import { getCompactCodicon } from '../../../chatIcons.js';
 import { isHydraFusionModel, isModelRouter } from './modelPickerPresentation.js';
 
-const copilotModelProviderIcon = registerIcon('chat-model-provider-copilot', Codicon.copilotCompact, localize('chatModelProviderCopilotIcon', "Icon for Copilot models."));
-const openAIModelProviderIcon = registerIcon('chat-model-provider-openai', Codicon.openai, localize('chatModelProviderOpenAIIcon', "Icon for OpenAI models."));
-const claudeModelProviderIcon = registerIcon('chat-model-provider-claude', Codicon.claude, localize('chatModelProviderClaudeIcon', "Icon for Claude models."));
-const geminiModelProviderIcon = registerIcon('chat-model-provider-gemini', Codicon.googleGemini, localize('chatModelProviderGeminiIcon', "Icon for Gemini models."));
-const kimiModelProviderIcon = registerIcon('chat-model-provider-kimi', Codicon.kimi, localize('chatModelProviderKimiIcon', "Icon for Kimi models."));
-const microsoftModelProviderIcon = registerIcon('chat-model-provider-microsoft', Codicon.microsoft, localize('chatModelProviderMicrosoftIcon', "Icon for Microsoft models."));
-const xAIModelProviderIcon = registerIcon('chat-model-provider-xai', Codicon.xai, localize('chatModelProviderXAIIcon', "Icon for xAI models."));
-const genericModelProviderIcon = registerIcon('chat-model-provider-generic', Codicon.sparkle, localize('chatModelProviderGenericIcon', "Icon for other model providers."));
-const genericModelProviderCompactIcon = registerIcon('chat-model-provider-generic-compact', Codicon.sparkleCompact, localize('chatModelProviderGenericCompactIcon', "Compact icon for other model providers."));
-export const modelRouterIcon = registerIcon('chat-model-router', Codicon.typeHierarchySub, localize('chatModelRouterIcon', "Icon for model routers."));
+const copilotModelProviderIcon = registerIcon(
+	'chat-model-provider-copilot',
+	Codicon.copilotCompact,
+	localize('chatModelProviderCopilotIcon', 'Icon for Copilot models.')
+);
+const openAIModelProviderIcon = registerIcon('chat-model-provider-openai', Codicon.openai, localize('chatModelProviderOpenAIIcon', 'Icon for OpenAI models.'));
+const claudeModelProviderIcon = registerIcon('chat-model-provider-claude', Codicon.claude, localize('chatModelProviderClaudeIcon', 'Icon for Claude models.'));
+const geminiModelProviderIcon = registerIcon(
+	'chat-model-provider-gemini',
+	Codicon.googleGemini,
+	localize('chatModelProviderGeminiIcon', 'Icon for Gemini models.')
+);
+const kimiModelProviderIcon = registerIcon('chat-model-provider-kimi', Codicon.kimi, localize('chatModelProviderKimiIcon', 'Icon for Kimi models.'));
+const microsoftModelProviderIcon = registerIcon(
+	'chat-model-provider-microsoft',
+	Codicon.microsoft,
+	localize('chatModelProviderMicrosoftIcon', 'Icon for Microsoft models.')
+);
+const xAIModelProviderIcon = registerIcon('chat-model-provider-xai', Codicon.xai, localize('chatModelProviderXAIIcon', 'Icon for xAI models.'));
+const genericModelProviderIcon = registerIcon(
+	'chat-model-provider-generic',
+	Codicon.sparkle,
+	localize('chatModelProviderGenericIcon', 'Icon for other model providers.')
+);
+const genericModelProviderCompactIcon = registerIcon(
+	'chat-model-provider-generic-compact',
+	Codicon.sparkleCompact,
+	localize('chatModelProviderGenericCompactIcon', 'Compact icon for other model providers.')
+);
+export const modelRouterIcon = registerIcon('chat-model-router', Codicon.typeHierarchySub, localize('chatModelRouterIcon', 'Icon for model routers.'));
 
 /**
  * The provider icon matching a free-form identity string (vendor, family, model
@@ -43,7 +63,13 @@ export function getProviderIconForIdentity(identity: string, copilotIdentity: st
 	if (normalized.includes('microsoft') || /\bmai\b/.test(normalized)) {
 		return microsoftModelProviderIcon;
 	}
-	if (normalized.includes('openai') || normalized.includes('chatgpt') || normalized.includes('gpt') || normalized.includes('codex') || /\bo[134]\b/.test(normalized)) {
+	if (
+		normalized.includes('openai') ||
+		normalized.includes('chatgpt') ||
+		normalized.includes('gpt') ||
+		normalized.includes('codex') ||
+		/\bo[134]\b/.test(normalized)
+	) {
 		return openAIModelProviderIcon;
 	}
 	// Checked last, so a more specific match always wins.
@@ -81,9 +107,10 @@ export function getModelProviderLogo(modelName: string, modelId: string | undefi
 	// An agent host registers its models under a vendor of its own, which also starts their identifiers.
 	// That vendor can hold the name of a remote host, which says nothing about a model's provider.
 	// As in `getModelProviderIcon`, the Copilot fallback reads the model's own name only.
-	const icon = modelId && metadata
-		? getModelProviderIcon({ identifier: modelId, metadata: metadata.targetChatSessionType ? { ...metadata, vendor: '' } : metadata })
-		: getProviderIconForIdentity(modelId ? `${modelId.substring(modelId.indexOf(':') + 1)} ${modelName}` : modelName, modelName);
+	const icon =
+		modelId && metadata
+			? getModelProviderIcon({ identifier: modelId, metadata: metadata.targetChatSessionType ? { ...metadata, vendor: '' } : metadata })
+			: getProviderIconForIdentity(modelId ? `${modelId.substring(modelId.indexOf(':') + 1)} ${modelName}` : modelName, modelName);
 	return icon.id === genericModelProviderIcon.id ? undefined : icon;
 }
 

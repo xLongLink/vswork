@@ -15,7 +15,11 @@ export const IDiagnosticsService = createDecorator<IDiagnosticsService>(ID);
 export interface IDiagnosticsService {
 	readonly _serviceBrand: undefined;
 
-	getPerformanceInfo(mainProcessInfo: IMainProcessDiagnostics, remoteInfo: (IRemoteDiagnosticInfo | IRemoteDiagnosticError)[], options?: { skipCache?: boolean; unbounded?: boolean }): Promise<PerformanceInfo>;
+	getPerformanceInfo(
+		mainProcessInfo: IMainProcessDiagnostics,
+		remoteInfo: (IRemoteDiagnosticInfo | IRemoteDiagnosticError)[],
+		options?: { skipCache?: boolean; unbounded?: boolean }
+	): Promise<PerformanceInfo>;
 	getSystemInfo(mainProcessInfo: IMainProcessDiagnostics, remoteInfo: (IRemoteDiagnosticInfo | IRemoteDiagnosticError)[]): Promise<SystemInfo>;
 	getDiagnostics(mainProcessInfo: IMainProcessDiagnostics, remoteInfo: (IRemoteDiagnosticInfo | IRemoteDiagnosticError)[]): Promise<string>;
 	getWorkspaceFileExtensions(workspace: IWorkspace): Promise<{ extensions: string[] }>;
@@ -101,7 +105,11 @@ export function isRemoteDiagnosticError(x: unknown): x is IRemoteDiagnosticError
 export class NullDiagnosticsService implements IDiagnosticsService {
 	_serviceBrand: undefined;
 
-	async getPerformanceInfo(mainProcessInfo: IMainProcessDiagnostics, remoteInfo: (IRemoteDiagnosticInfo | IRemoteDiagnosticError)[], options?: { skipCache?: boolean; unbounded?: boolean }): Promise<PerformanceInfo> {
+	async getPerformanceInfo(
+		mainProcessInfo: IMainProcessDiagnostics,
+		remoteInfo: (IRemoteDiagnosticInfo | IRemoteDiagnosticError)[],
+		options?: { skipCache?: boolean; unbounded?: boolean }
+	): Promise<PerformanceInfo> {
 		return {};
 	}
 
@@ -113,7 +121,7 @@ export class NullDiagnosticsService implements IDiagnosticsService {
 			remoteData: [],
 			os: 'nullOs',
 			memory: 'nullMemory',
-			vmHint: 'nullVmHint',
+			vmHint: 'nullVmHint'
 		};
 	}
 
@@ -125,8 +133,7 @@ export class NullDiagnosticsService implements IDiagnosticsService {
 		return { extensions: [] };
 	}
 
-	async reportWorkspaceStats(workspace: IWorkspaceInformation): Promise<void> { }
-
+	async reportWorkspaceStats(workspace: IWorkspaceInformation): Promise<void> {}
 }
 
 export interface IWindowDiagnostics {

@@ -9,7 +9,12 @@ import { isEqual } from '../../../../../base/common/resources.js';
 import { URI } from '../../../../../base/common/uri.js';
 import { IRange } from '../../../../../editor/common/core/range.js';
 import { IWorkbenchContribution } from '../../../../common/contributions.js';
-import { IAgentEditorComment, IAgentEditorCommentRevealEvent, IAgentEditorCommentsBridge, IAgentEditorCommentsProvider } from '../../../../services/agentEditorComments/common/agentEditorComments.js';
+import {
+	IAgentEditorComment,
+	IAgentEditorCommentRevealEvent,
+	IAgentEditorCommentsBridge,
+	IAgentEditorCommentsProvider
+} from '../../../../services/agentEditorComments/common/agentEditorComments.js';
 import { IAgentFeedbackService } from '../agentFeedback.js';
 import { getSessionEditorComments, fromSessionEditorCommentId, SessionEditorCommentSource } from './sessionEditorComments.js';
 import { IPlanReviewFeedbackService } from '../../../chat/browser/planReviewFeedback/planReviewFeedbackService.js';
@@ -23,7 +28,6 @@ import { AgentFeedbackState } from '../agentFeedbackModel.js';
  * layer because the feedback service does.
  */
 export class AgentEditorCommentsProviderContribution extends Disposable implements IWorkbenchContribution, IAgentEditorCommentsProvider {
-
 	static readonly ID = 'workbench.contrib.agentEditorCommentsProvider';
 	readonly priority = 100;
 
@@ -36,24 +40,32 @@ export class AgentEditorCommentsProviderContribution extends Disposable implemen
 	constructor(
 		@IAgentFeedbackService private readonly _agentFeedbackService: IAgentFeedbackService,
 		@IPlanReviewFeedbackService planReviewFeedbackService: IPlanReviewFeedbackService,
-		@IAgentEditorCommentsBridge bridge: IAgentEditorCommentsBridge,
+		@IAgentEditorCommentsBridge bridge: IAgentEditorCommentsBridge
 	) {
 		super();
-		const onDidChangeComments = Event.any(this._agentFeedbackService.onDidChangeFeedback, this._agentFeedbackService.onDidChangeFeedbackVisibility, this._agentFeedbackService.onDidChangeFeedbackScope);
+		const onDidChangeComments = Event.any(
+			this._agentFeedbackService.onDidChangeFeedback,
+			this._agentFeedbackService.onDidChangeFeedbackVisibility,
+			this._agentFeedbackService.onDidChangeFeedbackScope
+		);
 		this.onDidChangeComments = Event.signal(onDidChangeComments);
 		this._register(bridge.registerProvider(this));
-		this._register(this._agentFeedbackService.onDidRevealSessionComment(event => {
-			this._pendingReveal = { resource: event.resourceUri, id: event.commentId };
-			this._revealPendingComment();
-		}));
+		this._register(
+			this._agentFeedbackService.onDidRevealSessionComment(event => {
+				this._pendingReveal = { resource: event.resourceUri, id: event.commentId };
+				this._revealPendingComment();
+			})
+		);
 		this._register(onDidChangeComments(() => this._revealPendingComment()));
-		this._register(planReviewFeedbackService.onDidChangePlanReviewScope(({ planUri, sessionResource, active }) => {
-			if (active) {
-				this._planScopes.set(planUri.toString(), this._agentFeedbackService.registerFeedbackResourceScope(planUri, sessionResource));
-			} else {
-				this._planScopes.deleteAndDispose(planUri.toString());
-			}
-		}));
+		this._register(
+			planReviewFeedbackService.onDidChangePlanReviewScope(({ planUri, sessionResource, active }) => {
+				if (active) {
+					this._planScopes.set(planUri.toString(), this._agentFeedbackService.registerFeedbackResourceScope(planUri, sessionResource));
+				} else {
+					this._planScopes.deleteAndDispose(planUri.toString());
+				}
+			})
+		);
 	}
 
 	acceptsComments(resource: URI): boolean {
@@ -70,11 +82,13 @@ export class AgentEditorCommentsProviderContribution extends Disposable implemen
 			sessionResource,
 			this._agentFeedbackService.getFeedback(sessionResource),
 			undefined,
-			this._agentFeedbackService.getVisibleResolvedFeedbackIds(sessionResource),
+			this._agentFeedbackService.getVisibleResolvedFeedbackIds(sessionResource)
 		);
 		for (const comment of sessionComments) {
-			if ((includeRelated && comment.source === SessionEditorCommentSource.AgentFeedback && comment.state === AgentFeedbackState.Accepted)
-				|| (!includeRelated && isEqual(comment.resourceUri, resource))) {
+			if (
+				(includeRelated && comment.source === SessionEditorCommentSource.AgentFeedback && comment.state === AgentFeedbackState.Accepted) ||
+				(!includeRelated && isEqual(comment.resourceUri, resource))
+			) {
 				comments.push({ id: comment.id, resource: comment.resourceUri, range: comment.range, body: comment.text });
 			}
 		}
@@ -90,7 +104,7 @@ export class AgentEditorCommentsProviderContribution extends Disposable implemen
 			sessionResource,
 			this._agentFeedbackService.getFeedback(sessionResource),
 			undefined,
-			this._agentFeedbackService.getVisibleResolvedFeedbackIds(sessionResource),
+			this._agentFeedbackService.getVisibleResolvedFeedbackIds(sessionResource)
 		)
 			.filter(comment => includeRelated || isEqual(comment.resourceUri, resource))
 			.map(comment => comment.id);

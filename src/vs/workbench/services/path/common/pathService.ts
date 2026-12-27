@@ -20,7 +20,6 @@ export { IPathService } from '../../../../platform/path/common/pathService.js';
 export type { IResourcePathProvider } from '../../../../platform/path/common/pathService.js';
 
 export abstract class AbstractPathService implements IPathService {
-
 	declare readonly _serviceBrand: undefined;
 
 	private resolveOS: Promise<OperatingSystem>;
@@ -35,7 +34,6 @@ export abstract class AbstractPathService implements IPathService {
 		@IWorkbenchEnvironmentService private readonly environmentService: IWorkbenchEnvironmentService,
 		@IWorkspaceContextService private contextService: IWorkspaceContextService
 	) {
-
 		// OS
 		this.resolveOS = (async () => {
 			const env = await this.remoteAgentService.getEnvironment();
@@ -46,7 +44,7 @@ export abstract class AbstractPathService implements IPathService {
 		// User Home
 		this.resolveUserHome = (async () => {
 			const env = await this.remoteAgentService.getEnvironment();
-			const userHome = this.maybeUnresolvedUserHome = env?.userHome ?? localUserHome;
+			const userHome = (this.maybeUnresolvedUserHome = env?.userHome ?? localUserHome);
 
 			return userHome;
 		})();
@@ -55,7 +53,6 @@ export abstract class AbstractPathService implements IPathService {
 	hasValidBasename(resource: URI, basename?: string): Promise<boolean>;
 	hasValidBasename(resource: URI, os: OperatingSystem, basename?: string): boolean;
 	hasValidBasename(resource: URI, arg2?: string | OperatingSystem, basename?: string): boolean | Promise<boolean> {
-
 		// async version
 		if (typeof arg2 === 'string' || typeof arg2 === 'undefined') {
 			return this.resolveOS.then(os => this.doHasValidBasename(resource, os, arg2));
@@ -66,7 +63,6 @@ export abstract class AbstractPathService implements IPathService {
 	}
 
 	private doHasValidBasename(resource: URI, os: OperatingSystem, name?: string): boolean {
-
 		// Our `isValidBasename` method only works with our
 		// standard schemes for files on disk, either locally
 		// or remote.

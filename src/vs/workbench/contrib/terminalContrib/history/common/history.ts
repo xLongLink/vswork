@@ -57,7 +57,9 @@ const enum StorageKeys {
 let directoryHistory: ITerminalPersistedHistory<{ remoteAuthority?: string }> | undefined = undefined;
 export function getDirectoryHistory(accessor: ServicesAccessor): ITerminalPersistedHistory<{ remoteAuthority?: string }> {
 	if (!directoryHistory) {
-		directoryHistory = accessor.get(IInstantiationService).createInstance(TerminalPersistedHistory, 'dirs') as TerminalPersistedHistory<{ remoteAuthority?: string }>;
+		directoryHistory = accessor.get(IInstantiationService).createInstance(TerminalPersistedHistory, 'dirs') as TerminalPersistedHistory<{
+			remoteAuthority?: string;
+		}>;
 	}
 	return directoryHistory;
 }
@@ -65,7 +67,9 @@ export function getDirectoryHistory(accessor: ServicesAccessor): ITerminalPersis
 let commandHistory: ITerminalPersistedHistory<{ shellType: TerminalShellType }> | undefined = undefined;
 export function getCommandHistory(accessor: ServicesAccessor): ITerminalPersistedHistory<{ shellType: TerminalShellType | undefined }> {
 	if (!commandHistory) {
-		commandHistory = accessor.get(IInstantiationService).createInstance(TerminalPersistedHistory, 'commands') as TerminalPersistedHistory<{ shellType: TerminalShellType }>;
+		commandHistory = accessor.get(IInstantiationService).createInstance(TerminalPersistedHistory, 'commands') as TerminalPersistedHistory<{
+			shellType: TerminalShellType;
+		}>;
 	}
 	return commandHistory;
 }
@@ -84,7 +88,7 @@ export class TerminalPersistedHistory<T> extends Disposable implements ITerminal
 	constructor(
 		private readonly _storageDataKey: string,
 		@IConfigurationService private readonly _configurationService: IConfigurationService,
-		@IStorageService private readonly _storageService: IStorageService,
+		@IStorageService private readonly _storageService: IStorageService
 	) {
 		super();
 
@@ -92,18 +96,26 @@ export class TerminalPersistedHistory<T> extends Disposable implements ITerminal
 		this._entries = new LRUCache<string, T>(this._getHistoryLimit());
 
 		// Listen for config changes to set history limit
-		this._register(this._configurationService.onDidChangeConfiguration(e => {
-			if (e.affectsConfiguration(TerminalHistorySettingId.ShellIntegrationCommandHistory)) {
-				this._entries.limit = this._getHistoryLimit();
-			}
-		}));
+		this._register(
+			this._configurationService.onDidChangeConfiguration(e => {
+				if (e.affectsConfiguration(TerminalHistorySettingId.ShellIntegrationCommandHistory)) {
+					this._entries.limit = this._getHistoryLimit();
+				}
+			})
+		);
 
 		// Listen to cache changes from other windows
-		this._register(this._storageService.onDidChangeValue(StorageScope.APPLICATION, this._getTimestampStorageKey(), this._store)(() => {
-			if (!this._isStale) {
-				this._isStale = this._storageService.getNumber(this._getTimestampStorageKey(), StorageScope.APPLICATION, 0) !== this._timestamp;
-			}
-		}));
+		this._register(
+			this._storageService.onDidChangeValue(
+				StorageScope.APPLICATION,
+				this._getTimestampStorageKey(),
+				this._store
+			)(() => {
+				if (!this._isStale) {
+					this._isStale = this._storageService.getNumber(this._getTimestampStorageKey(), StorageScope.APPLICATION, 0) !== this._timestamp;
+				}
+			})
+		);
 	}
 
 	add(key: string, value: T) {
@@ -222,7 +234,8 @@ export async function getShellFileHistory(accessor: ServicesAccessor, shellType:
 		case GeneralShellType.Python:
 			result = await fetchPythonHistory(accessor);
 			break;
-		default: return undefined;
+		default:
+			return undefined;
 	}
 	if (result === undefined) {
 		shellFileHistory.set(shellType, null);
@@ -239,7 +252,7 @@ export async function fetchBashHistory(accessor: ServicesAccessor): Promise<IShe
 	const fileService = accessor.get(IFileService);
 	const remoteAgentService = accessor.get(IRemoteAgentService);
 	const remoteEnvironment = await remoteAgentService.getEnvironment();
-	if (remoteEnvironment?.os === OperatingSystem.Windows || !remoteEnvironment && isWindows) {
+	if (remoteEnvironment?.os === OperatingSystem.Windows || (!remoteEnvironment && isWindows)) {
 		return undefined;
 	}
 	const sourceLabel = '~/.bash_history';
@@ -292,7 +305,7 @@ export async function fetchZshHistory(accessor: ServicesAccessor): Promise<IShel
 	const fileService = accessor.get(IFileService);
 	const remoteAgentService = accessor.get(IRemoteAgentService);
 	const remoteEnvironment = await remoteAgentService.getEnvironment();
-	if (remoteEnvironment?.os === OperatingSystem.Windows || !remoteEnvironment && isWindows) {
+	if (remoteEnvironment?.os === OperatingSystem.Windows || (!remoteEnvironment && isWindows)) {
 		return undefined;
 	}
 
@@ -317,7 +330,6 @@ export async function fetchZshHistory(accessor: ServicesAccessor): Promise<IShel
 		commands: Array.from(result.values())
 	};
 }
-
 
 export async function fetchPythonHistory(accessor: ServicesAccessor): Promise<IShellFileHistoryEntry | undefined> {
 	const fileService = accessor.get(IFileService);
@@ -355,7 +367,7 @@ export async function fetchPwshHistory(accessor: ServicesAccessor): Promise<IShe
 	let folderPrefix: string | undefined;
 	let filePath: string;
 	const remoteEnvironment = await remoteAgentService.getEnvironment();
-	const isFileWindows = remoteEnvironment?.os === OperatingSystem.Windows || !remoteEnvironment && isWindows;
+	const isFileWindows = remoteEnvironment?.os === OperatingSystem.Windows || (!remoteEnvironment && isWindows);
 	let sourceLabel: string;
 	if (isFileWindows) {
 		folderPrefix = env.APPDATA;
@@ -429,7 +441,7 @@ export async function fetchFishHistory(accessor: ServicesAccessor): Promise<IShe
 	const fileService = accessor.get(IFileService);
 	const remoteAgentService = accessor.get(IRemoteAgentService);
 	const remoteEnvironment = await remoteAgentService.getEnvironment();
-	if (remoteEnvironment?.os === OperatingSystem.Windows || !remoteEnvironment && isWindows) {
+	if (remoteEnvironment?.os === OperatingSystem.Windows || (!remoteEnvironment && isWindows)) {
 		return undefined;
 	}
 
@@ -478,7 +490,8 @@ export async function fetchFishHistory(accessor: ServicesAccessor): Promise<IShe
 	 * - If `cmd` value is multiline , it just takes the first line. Also YAML operators like `>-` or `|-` are not supported.
 	 */
 	const result: Set<string> = new Set();
-	const cmds = resolvedFile.content.split('\n')
+	const cmds = resolvedFile.content
+		.split('\n')
 		.filter(x => x.startsWith('- cmd:'))
 		.map(x => x.substring(6).trimStart());
 	for (let i = 0; i < cmds.length; i++) {
@@ -499,7 +512,7 @@ export async function fetchFishHistory(accessor: ServicesAccessor): Promise<IShe
  * new lines as `\n`. Any other backslash is kept as is.
  */
 export function sanitizeFishHistoryCmd(cmd: string): string {
-	return cmd.replace(/\\([\\n])/g, (_, ch: string) => ch === 'n' ? '\n' : '\\');
+	return cmd.replace(/\\([\\n])/g, (_, ch: string) => (ch === 'n' ? '\n' : '\\'));
 }
 
 async function fetchFileContents(
@@ -507,7 +520,7 @@ async function fetchFileContents(
 	filePath: string,
 	isFileWindows: boolean,
 	fileService: Pick<IFileService, 'readFile'>,
-	remoteAgentService: Pick<IRemoteAgentService, 'getConnection'>,
+	remoteAgentService: Pick<IRemoteAgentService, 'getConnection'>
 ): Promise<{ resource: URI; content: string } | undefined> {
 	if (!folderPrefix) {
 		return undefined;

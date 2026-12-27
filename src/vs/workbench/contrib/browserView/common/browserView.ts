@@ -20,12 +20,9 @@ import { ISandboxNetworkRestrictions } from '../../../../platform/sandbox/common
 import {
 	BrowserHistoryStore,
 	ISerializedBrowserFaviconsSnapshot,
-	ISerializedBrowserHistoryEntriesSnapshot,
+	ISerializedBrowserHistoryEntriesSnapshot
 } from '../../../../platform/browserView/common/browserHistory.js';
-import {
-	BrowserPermissionStore,
-	IPermissionCategoryState,
-} from '../../../../platform/browserView/common/browserPermissions.js';
+import { BrowserPermissionStore, IPermissionCategoryState } from '../../../../platform/browserView/common/browserPermissions.js';
 import type { BrowserEditorInput, IBrowserEditorInputData } from './browserEditorInput.js';
 import type { PreferredGroup } from '../../../services/editor/common/editorService.js';
 import {
@@ -70,7 +67,7 @@ import {
 	getBrowserViewSessionNetwork,
 	BROWSER_REMOTE_FILE_SCHEMES,
 	IBrowserViewDialog,
-	IBrowserViewDialogResponse,
+	IBrowserViewDialogResponse
 } from '../../../../platform/browserView/common/browserView.js';
 import { ITelemetryService } from '../../../../platform/telemetry/common/telemetry.js';
 import { isLocalhostAuthority } from '../../../../platform/url/common/trustedDomains.js';
@@ -95,7 +92,7 @@ export const enum BrowserViewSharingState {
 	/** The current page cannot be shared because its URL is blocked by network policy. */
 	BlockedByNetworkPolicy = 'blockedByNetworkPolicy',
 	/** Browser tools are disabled — sharing is not possible. */
-	Unavailable = 'unavailable',
+	Unavailable = 'unavailable'
 }
 
 /**
@@ -131,12 +128,11 @@ export function browserViewUrlMatches(candidateUrl: string | undefined, targetUr
 	}
 
 	const candidate = URL.parse(candidateUrl ?? '');
-	return candidate?.host === target.host ||
+	return (
+		candidate?.host === target.host ||
 		(target.protocol === 'file:' && candidate?.protocol === 'file:') ||
-		!!(candidate?.host && target.host && (
-			candidate.host.endsWith('.' + target.host) ||
-			target.host.endsWith('.' + candidate.host)
-		));
+		!!(candidate?.host && target.host && (candidate.host.endsWith('.' + target.host) || target.host.endsWith('.' + candidate.host)))
+	);
 }
 
 /**
@@ -145,7 +141,7 @@ export function browserViewUrlMatches(candidateUrl: string | undefined, targetUr
  */
 export function getAgentBrowserViewsNewestFirst(
 	browserViewService: Pick<IBrowserViewWorkbenchService, 'getKnownBrowserViews'>,
-	ownerIds: ReadonlySet<string>,
+	ownerIds: ReadonlySet<string>
 ): BrowserEditorInput[] {
 	const views: BrowserEditorInput[] = [];
 	for (const input of browserViewService.getKnownBrowserViews().values()) {
@@ -210,7 +206,6 @@ type IntegratedBrowserNavigationClassification = {
 	comment: 'Tracks navigation patterns in integrated browser';
 };
 
-
 type IntegratedBrowserShareWithAgentEvent = {
 	shared: boolean;
 	dontAskAgain: boolean;
@@ -234,11 +229,13 @@ type IntegratedBrowserAddElementToChatStartClassification = {
  * The requested session; an omitted scope uses configured storage, and an omitted network means local.
  * Saved tabs retain this request even when current restrictions require a different session.
  */
-export type IBrowserViewSessionRequest = IBrowserViewSessionOptions | {
-	readonly scope?: undefined;
-	readonly affinity?: string;
-	readonly network?: IBrowserViewNetwork;
-};
+export type IBrowserViewSessionRequest =
+	| IBrowserViewSessionOptions
+	| {
+			readonly scope?: undefined;
+			readonly affinity?: string;
+			readonly network?: IBrowserViewNetwork;
+	  };
 
 /** Local file resources in a remote context need an isolated session on the local network. */
 export function getLocalFileBrowserViewSession(resource: URI | undefined, network: IBrowserViewNetwork | undefined): IBrowserViewSessionOptions | undefined {
@@ -505,7 +502,12 @@ export interface IBrowserViewWorkbenchService {
 	 * fails rather than load from the local network when it cannot use that network.
 	 * `onCreated` attaches its host before navigation, so load-time dialogs can be presented.
 	 */
-	createExternalBrowserView(initialUrl: string, openSource?: IntegratedBrowserOpenSource, networkOwner?: IBrowserViewOwner, onCreated?: (model: IBrowserViewModel) => void): Promise<IBrowserViewModel>;
+	createExternalBrowserView(
+		initialUrl: string,
+		openSource?: IntegratedBrowserOpenSource,
+		networkOwner?: IBrowserViewOwner,
+		onCreated?: (model: IBrowserViewModel) => void
+	): Promise<IBrowserViewModel>;
 
 	/**
 	 * Get an existing browser view for the given ID, or create a new one if it doesn't exist.
@@ -554,7 +556,6 @@ export interface IBrowserViewCDPService {
 	/** Fires when a CDP group is destroyed. */
 	onDidDestroy(groupId: string): Event<void>;
 }
-
 
 /**
  * A browser view model that represents a single browser view instance in the workbench.
@@ -675,7 +676,7 @@ export function createBrowserViewEventEmitters(store: DisposableStore): BrowserV
 		onDidRequestPermission: store.add(new Emitter<BrowserViewEventData['onDidRequestPermission']>()),
 		onDidChangeDialog: store.add(new Emitter<IBrowserViewDialog | undefined>()),
 		onDidRequestOpenExternal: store.add(new Emitter<BrowserViewEventData['onDidRequestOpenExternal']>()),
-		onDidSelectElement: store.add(new Emitter<BrowserViewEventData['onDidSelectElement']>()),
+		onDidSelectElement: store.add(new Emitter<BrowserViewEventData['onDidSelectElement']>())
 	};
 }
 
@@ -708,25 +709,63 @@ export class BrowserViewModel extends Disposable implements IBrowserViewModel {
 	readonly history = this._register(new BrowserHistoryStore());
 	readonly permissions = this._register(new BrowserPermissionStore());
 
-	get onDidNavigate() { return this._remoteEvents.onDidNavigate.event; }
-	get onDidChangeLoadingState() { return this._remoteEvents.onDidChangeLoadingState.event; }
-	get onDidChangeFocus() { return this._remoteEvents.onDidChangeFocus.event; }
-	get onDidChangeDevToolsState() { return this._remoteEvents.onDidChangeDevToolsState.event; }
-	get onDidKeyCommand() { return this._remoteEvents.onDidKeyCommand.event; }
-	get onDidChangeTitle() { return this._remoteEvents.onDidChangeTitle.event; }
-	get onDidChangeFavicon() { return this._remoteEvents.onDidChangeFavicon.event; }
-	get onDidChangeOwner() { return this._remoteEvents.onDidChangeOwner.event; }
-	get onDidFindInPage() { return this._remoteEvents.onDidFindInPage.event; }
-	get onDidChangeVisibility() { return this._remoteEvents.onDidChangeVisibility.event; }
-	get onDidClose() { return this._remoteEvents.onDidClose.event; }
-	get onDidSelectElement() { return this._remoteEvents.onDidSelectElement.event; }
-	get onDidRemoveElementComment() { return this._remoteEvents.onDidRemoveElementComment.event; }
-	get onDidChangeElementSelectionState() { return this._remoteEvents.onDidChangeElementSelectionState.event; }
-	get onDidPickArea() { return this._remoteEvents.onDidPickArea.event; }
-	get onDidChangeAreaSelectionActive() { return this._remoteEvents.onDidChangeAreaSelectionActive.event; }
-	get onDidRequestPermission() { return this._remoteEvents.onDidRequestPermission.event; }
-	get onDidChangeDialog() { return this._remoteEvents.onDidChangeDialog.event; }
-	get onDidRequestOpenExternal() { return this._remoteEvents.onDidRequestOpenExternal.event; }
+	get onDidNavigate() {
+		return this._remoteEvents.onDidNavigate.event;
+	}
+	get onDidChangeLoadingState() {
+		return this._remoteEvents.onDidChangeLoadingState.event;
+	}
+	get onDidChangeFocus() {
+		return this._remoteEvents.onDidChangeFocus.event;
+	}
+	get onDidChangeDevToolsState() {
+		return this._remoteEvents.onDidChangeDevToolsState.event;
+	}
+	get onDidKeyCommand() {
+		return this._remoteEvents.onDidKeyCommand.event;
+	}
+	get onDidChangeTitle() {
+		return this._remoteEvents.onDidChangeTitle.event;
+	}
+	get onDidChangeFavicon() {
+		return this._remoteEvents.onDidChangeFavicon.event;
+	}
+	get onDidChangeOwner() {
+		return this._remoteEvents.onDidChangeOwner.event;
+	}
+	get onDidFindInPage() {
+		return this._remoteEvents.onDidFindInPage.event;
+	}
+	get onDidChangeVisibility() {
+		return this._remoteEvents.onDidChangeVisibility.event;
+	}
+	get onDidClose() {
+		return this._remoteEvents.onDidClose.event;
+	}
+	get onDidSelectElement() {
+		return this._remoteEvents.onDidSelectElement.event;
+	}
+	get onDidRemoveElementComment() {
+		return this._remoteEvents.onDidRemoveElementComment.event;
+	}
+	get onDidChangeElementSelectionState() {
+		return this._remoteEvents.onDidChangeElementSelectionState.event;
+	}
+	get onDidPickArea() {
+		return this._remoteEvents.onDidPickArea.event;
+	}
+	get onDidChangeAreaSelectionActive() {
+		return this._remoteEvents.onDidChangeAreaSelectionActive.event;
+	}
+	get onDidRequestPermission() {
+		return this._remoteEvents.onDidRequestPermission.event;
+	}
+	get onDidChangeDialog() {
+		return this._remoteEvents.onDidChangeDialog.event;
+	}
+	get onDidRequestOpenExternal() {
+		return this._remoteEvents.onDidRequestOpenExternal.event;
+	}
 
 	private readonly _onDidChangeDevice = this._register(new Emitter<IBrowserDeviceProfile | undefined>());
 	readonly onDidChangeDevice: Event<IBrowserDeviceProfile | undefined> = this._onDidChangeDevice.event;
@@ -757,7 +796,7 @@ export class BrowserViewModel extends Disposable implements IBrowserViewModel {
 		@IStorageService private readonly storageService: IStorageService,
 		@IBrowserZoomService private readonly zoomService: IBrowserZoomService,
 		@IAgentNetworkFilterService private readonly agentNetworkFilterService: IAgentNetworkFilterService,
-		@ILogService private readonly logService: ILogService,
+		@ILogService private readonly logService: ILogService
 	) {
 		super();
 		this._owner = owner;
@@ -790,23 +829,22 @@ export class BrowserViewModel extends Disposable implements IBrowserViewModel {
 		const { history: entriesKey, favicons: faviconsKey } = initialState.storageKeys;
 		if (entriesKey) {
 			this._reloadHistoryEntries(entriesKey);
-			this._register(this.storageService.onDidChangeValue(
-				StorageScope.APPLICATION, entriesKey, this._store,
-			)(() => this._reloadHistoryEntries(entriesKey)));
+			this._register(
+				this.storageService.onDidChangeValue(StorageScope.APPLICATION, entriesKey, this._store)(() => this._reloadHistoryEntries(entriesKey))
+			);
 		}
 		if (faviconsKey) {
 			this._reloadHistoryFavicons(faviconsKey);
-			this._register(this.storageService.onDidChangeValue(
-				StorageScope.APPLICATION, faviconsKey, this._store,
-			)(() => this._reloadHistoryFavicons(faviconsKey)));
+			this._register(
+				this.storageService.onDidChangeValue(StorageScope.APPLICATION, faviconsKey, this._store)(() => this._reloadHistoryFavicons(faviconsKey))
+			);
 		}
 
 		// Permissions are synced via browser-view state + a dynamic event rather
 		// than storage, so they work for ephemeral sessions (which never persist).
 		this.permissions.hydrate(initialState.permissions);
-		this._register(this._remoteEvents.onDidChangePermissions.event(
-			snapshot => this.permissions.hydrate(snapshot)));
-		this._register(this.onDidChangeDialog(dialog => this._pendingDialog = dialog));
+		this._register(this._remoteEvents.onDidChangePermissions.event(snapshot => this.permissions.hydrate(snapshot)));
+		this._register(this.onDidChangeDialog(dialog => (this._pendingDialog = dialog)));
 
 		// Sync initial zoom
 		const effectiveZoomIndex = this.zoomService.getEffectiveZoomIndex(this._zoomHost, this._isInMemory);
@@ -817,109 +855,167 @@ export class BrowserViewModel extends Disposable implements IBrowserViewModel {
 		}
 		// Set up state synchronization
 
-		this._register(this.zoomService.onDidChangeZoom(({ host, isInMemoryChange }) => {
-			if (isInMemoryChange && !this._isInMemory) {
-				return;
-			}
-			if (host === undefined || host === this._zoomHost) {
-				void this.setBrowserZoomIndex(
-					this.zoomService.getEffectiveZoomIndex(this._zoomHost, this._isInMemory)
-				).catch(() => { });
-			}
-		}));
+		this._register(
+			this.zoomService.onDidChangeZoom(({ host, isInMemoryChange }) => {
+				if (isInMemoryChange && !this._isInMemory) {
+					return;
+				}
+				if (host === undefined || host === this._zoomHost) {
+					void this.setBrowserZoomIndex(this.zoomService.getEffectiveZoomIndex(this._zoomHost, this._isInMemory)).catch(() => {});
+				}
+			})
+		);
 
-		this._register(this.onDidNavigate(e => {
-			this._zoomHost = parseZoomHost(e.url);
-			this._url = e.url;
-			this._title = e.title;
-			this._canGoBack = e.canGoBack;
-			this._canGoForward = e.canGoForward;
-			this._certificateError = e.certificateError;
-			this._updateSharingState();
+		this._register(
+			this.onDidNavigate(e => {
+				this._zoomHost = parseZoomHost(e.url);
+				this._url = e.url;
+				this._title = e.title;
+				this._canGoBack = e.canGoBack;
+				this._canGoForward = e.canGoForward;
+				this._certificateError = e.certificateError;
+				this._updateSharingState();
 
-			// Always forceApply because Chromium resets zoom on cross-origin navigation,
-			// and an origin change may not correspond to a host change (e.g. http→https).
-			void this.setBrowserZoomIndex(
-				this.zoomService.getEffectiveZoomIndex(this._zoomHost, this._isInMemory),
-				true
-			);
-		}));
+				// Always forceApply because Chromium resets zoom on cross-origin navigation,
+				// and an origin change may not correspond to a host change (e.g. http→https).
+				void this.setBrowserZoomIndex(this.zoomService.getEffectiveZoomIndex(this._zoomHost, this._isInMemory), true);
+			})
+		);
 
-		this._register(this.onDidChangeLoadingState(e => {
-			this._loading = e.loading;
-			this._error = e.error;
-		}));
+		this._register(
+			this.onDidChangeLoadingState(e => {
+				this._loading = e.loading;
+				this._error = e.error;
+			})
+		);
 
-		this._register(this.onDidChangeDevToolsState(e => {
-			this._isDevToolsOpen = e.isDevToolsOpen;
-		}));
+		this._register(
+			this.onDidChangeDevToolsState(e => {
+				this._isDevToolsOpen = e.isDevToolsOpen;
+			})
+		);
 
-		this._register(this.onDidChangeTitle(e => {
-			this._title = e.title;
-		}));
+		this._register(
+			this.onDidChangeTitle(e => {
+				this._title = e.title;
+			})
+		);
 
-		this._register(this.onDidChangeFavicon(e => {
-			this._favicon = e.favicon;
-		}));
+		this._register(
+			this.onDidChangeFavicon(e => {
+				this._favicon = e.favicon;
+			})
+		);
 
-		this._register(this.onDidChangeOwner(owner => {
-			this._owner = owner;
-		}));
+		this._register(
+			this.onDidChangeOwner(owner => {
+				this._owner = owner;
+			})
+		);
 
-		this._register(this.onDidChangeFocus(({ focused }) => {
-			this._focused = focused;
-		}));
+		this._register(
+			this.onDidChangeFocus(({ focused }) => {
+				this._focused = focused;
+			})
+		);
 
-		this._register(this.onDidChangeVisibility(({ visible }) => {
-			this._visible = visible;
-		}));
+		this._register(
+			this.onDidChangeVisibility(({ visible }) => {
+				this._visible = visible;
+			})
+		);
 
-		this._register(this._remoteEvents.onDidChangeDeviceEmulation.event(device => {
-			if (!structuralEquals(this._device, device)) {
-				this._device = device;
-				this._onDidChangeDevice.fire(device);
-			}
-		}));
+		this._register(
+			this._remoteEvents.onDidChangeDeviceEmulation.event(device => {
+				if (!structuralEquals(this._device, device)) {
+					this._device = device;
+					this._onDidChangeDevice.fire(device);
+				}
+			})
+		);
 
-		this._register(this.onDidChangeElementSelectionState(state => {
-			if (state.active && !this._elementSelectionState.active) {
-				this.telemetryService.publicLog2<IntegratedBrowserAddElementToChatStartEvent, IntegratedBrowserAddElementToChatStartClassification>('integratedBrowser.addElementToChat.start', {});
-			}
-			this._elementSelectionState = state;
-		}));
+		this._register(
+			this.onDidChangeElementSelectionState(state => {
+				if (state.active && !this._elementSelectionState.active) {
+					this.telemetryService.publicLog2<IntegratedBrowserAddElementToChatStartEvent, IntegratedBrowserAddElementToChatStartClassification>(
+						'integratedBrowser.addElementToChat.start',
+						{}
+					);
+				}
+				this._elementSelectionState = state;
+			})
+		);
 
-		this._register(this.onDidChangeAreaSelectionActive(active => {
-			this._isAreaSelectionActive = active;
-		}));
+		this._register(
+			this.onDidChangeAreaSelectionActive(active => {
+				this._isAreaSelectionActive = active;
+			})
+		);
 
-		this._register(this._remoteEvents.onDidChangeAudiences.event(audiences => {
-			this._audiences = audiences;
-			this._updateSharingState();
-		}));
+		this._register(
+			this._remoteEvents.onDidChangeAudiences.event(audiences => {
+				this._audiences = audiences;
+				this._updateSharingState();
+			})
+		);
 
-		this._register(this.browserViewWorkbenchService.onDidChangeSharingAvailable(() => {
-			this._updateSharingState();
-		}));
+		this._register(
+			this.browserViewWorkbenchService.onDidChangeSharingAvailable(() => {
+				this._updateSharingState();
+			})
+		);
 
 		this._register(this.agentNetworkFilterService.onDidChange(() => this._updateSharingState()));
 	}
 
-	get url(): string { return this._url; }
-	get owner(): IBrowserViewOwner { return this._owner; }
-	get title(): string { return this._title; }
-	get favicon(): string | undefined { return this._favicon; }
-	get loading(): boolean { return this._loading; }
-	get focused(): boolean { return this._focused; }
-	get visible(): boolean { return this._visible; }
-	get isDevToolsOpen(): boolean { return this._isDevToolsOpen; }
-	get canGoBack(): boolean { return this._canGoBack; }
-	get canGoForward(): boolean { return this._canGoForward; }
-	get screenshot(): VSBuffer | undefined { return this._screenshot; }
-	get error(): IBrowserViewLoadError | undefined { return this._error; }
-	get certificateError(): IBrowserViewCertificateError | undefined { return this._certificateError; }
-	get pendingDialog(): IBrowserViewDialog | undefined { return this._pendingDialog; }
-	get storageScope(): BrowserViewStorageScope { return this._session.scope; }
-	get network(): IBrowserViewNetwork | undefined { return getBrowserViewSessionNetwork(this._session); }
+	get url(): string {
+		return this._url;
+	}
+	get owner(): IBrowserViewOwner {
+		return this._owner;
+	}
+	get title(): string {
+		return this._title;
+	}
+	get favicon(): string | undefined {
+		return this._favicon;
+	}
+	get loading(): boolean {
+		return this._loading;
+	}
+	get focused(): boolean {
+		return this._focused;
+	}
+	get visible(): boolean {
+		return this._visible;
+	}
+	get isDevToolsOpen(): boolean {
+		return this._isDevToolsOpen;
+	}
+	get canGoBack(): boolean {
+		return this._canGoBack;
+	}
+	get canGoForward(): boolean {
+		return this._canGoForward;
+	}
+	get screenshot(): VSBuffer | undefined {
+		return this._screenshot;
+	}
+	get error(): IBrowserViewLoadError | undefined {
+		return this._error;
+	}
+	get certificateError(): IBrowserViewCertificateError | undefined {
+		return this._certificateError;
+	}
+	get pendingDialog(): IBrowserViewDialog | undefined {
+		return this._pendingDialog;
+	}
+	get storageScope(): BrowserViewStorageScope {
+		return this._session.scope;
+	}
+	get network(): IBrowserViewNetwork | undefined {
+		return getBrowserViewSessionNetwork(this._session);
+	}
 	get sharingState(): BrowserViewSharingState {
 		if (!this.browserViewWorkbenchService.isSharingAvailable) {
 			return BrowserViewSharingState.Unavailable;
@@ -935,12 +1031,24 @@ export class BrowserViewModel extends Disposable implements IBrowserViewModel {
 	get isDirectlyShareable(): boolean {
 		return isBrowserViewStorageScopeShareableWithAgent(this.storageScope, this.agentNetworkFilterService.isEnabled());
 	}
-	get zoomFactor(): number { return browserZoomFactors[this._browserZoomIndex]; }
-	get canZoomIn(): boolean { return this._browserZoomIndex < browserZoomFactors.length - 1; }
-	get canZoomOut(): boolean { return this._browserZoomIndex > 0; }
-	get elementSelectionState(): IBrowserElementSelectionState { return this._elementSelectionState; }
-	get isAreaSelectionActive(): boolean { return this._isAreaSelectionActive; }
-	get device(): IBrowserDeviceProfile | undefined { return this._device; }
+	get zoomFactor(): number {
+		return browserZoomFactors[this._browserZoomIndex];
+	}
+	get canZoomIn(): boolean {
+		return this._browserZoomIndex < browserZoomFactors.length - 1;
+	}
+	get canZoomOut(): boolean {
+		return this._browserZoomIndex > 0;
+	}
+	get elementSelectionState(): IBrowserElementSelectionState {
+		return this._elementSelectionState;
+	}
+	get isAreaSelectionActive(): boolean {
+		return this._isAreaSelectionActive;
+	}
+	get device(): IBrowserDeviceProfile | undefined {
+		return this._device;
+	}
 
 	async layout(bounds: IBrowserViewBounds): Promise<void> {
 		return this.browserViewService.layout(this.id, bounds);
@@ -1132,18 +1240,21 @@ export class BrowserViewModel extends Disposable implements IBrowserViewModel {
 		if (this.sharingState === BrowserViewSharingState.BlockedByNetworkPolicy) {
 			const uri = URI.parse(this._url);
 			await this.dialogService.info(
-				localize('browserView.shareBlocked.title', "Cannot Share with Agent"),
-				this.agentNetworkFilterService.formatError(uri),
+				localize('browserView.shareBlocked.title', 'Cannot Share with Agent'),
+				this.agentNetworkFilterService.formatError(uri)
 			);
 			return undefined;
 		}
 		if (!this.isDirectlyShareable) {
 			const result = await this.dialogService.confirm({
 				type: 'question',
-				message: localize('browserView.openShareableCopy.message', "Open a New Tab for Sharing?"),
-				detail: localize('browserView.openShareableCopy.detail', "This tab does not enforce the configured policy restrictions required for agent sharing.\n\nOpen the page in a new tab to share it with agents."),
-				primaryButton: localize('browserView.openShareableCopy.confirm', "&&Open and Share"),
-				cancelButton: localize('browserView.openShareableCopy.cancel', "Cancel"),
+				message: localize('browserView.openShareableCopy.message', 'Open a New Tab for Sharing?'),
+				detail: localize(
+					'browserView.openShareableCopy.detail',
+					'This tab does not enforce the configured policy restrictions required for agent sharing.\n\nOpen the page in a new tab to share it with agents.'
+				),
+				primaryButton: localize('browserView.openShareableCopy.confirm', '&&Open and Share'),
+				cancelButton: localize('browserView.openShareableCopy.cancel', 'Cancel')
 			});
 			this.telemetryService.publicLog2<IntegratedBrowserShareWithAgentEvent, IntegratedBrowserShareWithAgentClassification>(
 				'integratedBrowser.shareWithAgent',
@@ -1153,16 +1264,19 @@ export class BrowserViewModel extends Disposable implements IBrowserViewModel {
 				return undefined;
 			}
 
-			const input = await this.browserViewWorkbenchService.createBrowserView({
-				owner: { type: 'user' },
-				// The isolated copy keeps the page's network.
-				session: {
-					scope: BrowserViewStorageScope.Agent,
-					network: this.network,
+			const input = await this.browserViewWorkbenchService.createBrowserView(
+				{
+					owner: { type: 'user' },
+					// The isolated copy keeps the page's network.
+					session: {
+						scope: BrowserViewStorageScope.Agent,
+						network: this.network
+					},
+					initialAudiences: [{ type: 'agent' }],
+					initialUrl: this.url
 				},
-				initialAudiences: [{ type: 'agent' }],
-				initialUrl: this.url,
-			}, { preserveFocus: false, parentViewId: this.id });
+				{ preserveFocus: false, parentViewId: this.id }
+			);
 			return input.resolve();
 		}
 
@@ -1180,7 +1294,7 @@ export class BrowserViewModel extends Disposable implements IBrowserViewModel {
 				),
 				primaryButton: localize('browserView.shareWithAgent.allow', '&&Allow'),
 				cancelButton: localize('browserView.shareWithAgent.deny', 'Deny'),
-				checkbox: { label: localize('browserView.shareWithAgent.dontAskAgain', "Don't ask again"), checked: false },
+				checkbox: { label: localize('browserView.shareWithAgent.dontAskAgain', "Don't ask again"), checked: false }
 			});
 
 			// Only persist "don't ask again" if user accepted sharing, so the button doesn't just do nothing.
@@ -1242,13 +1356,10 @@ export class BrowserViewModel extends Disposable implements IBrowserViewModel {
 			localhost = false;
 		}
 
-		this.telemetryService.publicLog2<IntegratedBrowserNavigationEvent, IntegratedBrowserNavigationClassification>(
-			'integratedBrowser.navigation',
-			{
-				navigationType,
-				isLocalhost: localhost
-			}
-		);
+		this.telemetryService.publicLog2<IntegratedBrowserNavigationEvent, IntegratedBrowserNavigationClassification>('integratedBrowser.navigation', {
+			navigationType,
+			isLocalhost: localhost
+		});
 	}
 
 	override dispose(): void {

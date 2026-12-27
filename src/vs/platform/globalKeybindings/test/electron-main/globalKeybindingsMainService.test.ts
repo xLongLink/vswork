@@ -49,7 +49,7 @@ class FakeCodeWindow {
 	focusCalls = 0;
 	readonly sent: { channel: string; args: unknown[] }[] = [];
 
-	constructor(readonly id: number) { }
+	constructor(readonly id: number) {}
 
 	focus(): void {
 		this.focusCalls++;
@@ -113,7 +113,7 @@ class FakeLifecycleMainService {
 	}
 
 	shutdown(): void {
-		this._onWillShutdown.fire({ reason: 1, join: () => { } });
+		this._onWillShutdown.fire({ reason: 1, join: () => {} });
 	}
 
 	/** Models a normal window close, which never fires `onDidDestroyWindow`. */
@@ -127,19 +127,20 @@ function binding(accelerator: string, commandId: string, args?: unknown, userSet
 }
 
 suite('GlobalKeybindingsMainService', () => {
-
 	const ds = ensureNoDisposablesAreLeakedInTestSuite();
 
 	function createService(shortcut = new FakeGlobalShortcut()) {
 		const store = ds.add(new DisposableStore());
 		const windows = new FakeWindowsMainService(store);
 		const lifecycle = new FakeLifecycleMainService(store);
-		const service = store.add(new GlobalKeybindingsMainService(
-			shortcut,
-			windows as unknown as IWindowsMainService,
-			lifecycle as unknown as ILifecycleMainService,
-			new NullLogService()
-		));
+		const service = store.add(
+			new GlobalKeybindingsMainService(
+				shortcut,
+				windows as unknown as IWindowsMainService,
+				lifecycle as unknown as ILifecycleMainService,
+				new NullLogService()
+			)
+		);
 		return { service, windows, lifecycle, shortcut };
 	}
 
@@ -193,10 +194,12 @@ suite('GlobalKeybindingsMainService', () => {
 		// The command controls what is surfaced/focused (e.g. it reveals the agents window), so the
 		// routing window must NOT be pulled to the foreground — doing so would flicker the wrong window.
 		assert.strictEqual(window.focusCalls, 0);
-		assert.deepStrictEqual(window.sent, [{
-			channel: 'vscode:runAction',
-			args: [{ id: 'workbench.action.openAgentsWindow', from: 'systemWideKeybinding', args: [{ foo: 'bar' }] }]
-		}]);
+		assert.deepStrictEqual(window.sent, [
+			{
+				channel: 'vscode:runAction',
+				args: [{ id: 'workbench.action.openAgentsWindow', from: 'systemWideKeybinding', args: [{ foo: 'bar' }] }]
+			}
+		]);
 	});
 
 	test('trigger passes undefined args when the binding has none', () => {
@@ -263,13 +266,16 @@ suite('GlobalKeybindingsMainService', () => {
 		const registeredAfterFirstClose = [...shortcut.registered.keys()].sort();
 		lifecycle.closeWindow(window2);
 
-		assert.deepStrictEqual({
-			registeredAfterFirstClose,
-			registeredAfterLastClose: [...shortcut.registered.keys()],
-		}, {
-			registeredAfterFirstClose: ['Control+Cmd+B', 'Control+Cmd+C'],
-			registeredAfterLastClose: [],
-		});
+		assert.deepStrictEqual(
+			{
+				registeredAfterFirstClose,
+				registeredAfterLastClose: [...shortcut.registered.keys()]
+			},
+			{
+				registeredAfterFirstClose: ['Control+Cmd+B', 'Control+Cmd+C'],
+				registeredAfterLastClose: []
+			}
+		);
 	});
 
 	test('destroying a crashed window unregisters accelerators no other window owns', () => {
@@ -292,16 +298,21 @@ suite('GlobalKeybindingsMainService', () => {
 		windows.destroyWindow(window1);
 		shortcut.trigger('Control+Cmd+A');
 
-		assert.deepStrictEqual({
-			isRegistered: shortcut.isRegistered('Control+Cmd+A'),
-			sent: window2.sent,
-		}, {
-			isRegistered: true,
-			sent: [{
-				channel: 'vscode:runAction',
-				args: [{ id: 'a', from: 'systemWideKeybinding', args: undefined }]
-			}],
-		});
+		assert.deepStrictEqual(
+			{
+				isRegistered: shortcut.isRegistered('Control+Cmd+A'),
+				sent: window2.sent
+			},
+			{
+				isRegistered: true,
+				sent: [
+					{
+						channel: 'vscode:runAction',
+						args: [{ id: 'a', from: 'systemWideKeybinding', args: undefined }]
+					}
+				]
+			}
+		);
 	});
 
 	test('shutdown unregisters all owned accelerators', () => {

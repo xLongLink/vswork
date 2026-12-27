@@ -27,15 +27,23 @@ suite('Component fixture TextMate syntax highlighting', () => {
 	const darkTheme = ColorThemeData.fromExtensionTheme(
 		{ id: '2026-dark', path: '2026-dark.json', uiTheme: ThemeTypeSelector.VS_DARK, _watch: false },
 		fixtureResourceUri('extensions/theme-defaults/themes/2026-dark.json'),
-		ExtensionData.fromName('vscode', 'theme-defaults', true),
+		ExtensionData.fromName('vscode', 'theme-defaults', true)
 	);
-	const themeLoader = new class implements IExtensionResourceLoaderService {
+	const themeLoader = new (class implements IExtensionResourceLoaderService {
 		declare readonly _serviceBrand: undefined;
-		readExtensionResource(uri: URI): Promise<string> { return readFixtureTextResource(uri); }
-		supportsExtensionGalleryResources(): Promise<boolean> { return Promise.resolve(false); }
-		isExtensionGalleryResource(): Promise<boolean> { return Promise.resolve(false); }
-		getExtensionGalleryResourceURL(): Promise<undefined> { return Promise.resolve(undefined); }
-	}();
+		readExtensionResource(uri: URI): Promise<string> {
+			return readFixtureTextResource(uri);
+		}
+		supportsExtensionGalleryResources(): Promise<boolean> {
+			return Promise.resolve(false);
+		}
+		isExtensionGalleryResource(): Promise<boolean> {
+			return Promise.resolve(false);
+		}
+		getExtensionGalleryResourceURL(): Promise<undefined> {
+			return Promise.resolve(undefined);
+		}
+	})();
 	let themeLoaded: Promise<void> | undefined;
 
 	async function createTokenizers(theme: IColorTheme = darkTheme): Promise<{ store: DisposableStore; languageService: LanguageService; host: HTMLElement }> {
@@ -58,7 +66,7 @@ suite('Component fixture TextMate syntax highlighting', () => {
 			['javascriptreact', 'const view = <div>{value}</div>;'],
 			['json', '{ "enabled": true }'],
 			['css', '.fixture { color: #ff7b72; }'],
-			['html', '<main class="fixture">text</main>'],
+			['html', '<main class="fixture">text</main>']
 		]);
 
 		const actual = [...samples].map(([languageId, line]) => {
@@ -69,7 +77,7 @@ suite('Component fixture TextMate syntax highlighting', () => {
 				languageId,
 				registered: languageService.isRegisteredLanguageId(languageId),
 				tokenCount: result.tokens.length / 2,
-				encodedLanguageIds: distinctLanguageIds(result.tokens).map(id => languageService.languageIdCodec.decodeLanguageId(id)),
+				encodedLanguageIds: distinctLanguageIds(result.tokens).map(id => languageService.languageIdCodec.decodeLanguageId(id))
 			};
 		});
 
@@ -80,7 +88,7 @@ suite('Component fixture TextMate syntax highlighting', () => {
 			{ languageId: 'javascriptreact', registered: true, tokenCount: 16, encodedLanguageIds: ['javascriptreact', 'jsx-tags'] },
 			{ languageId: 'json', registered: true, tokenCount: 5, encodedLanguageIds: ['json'] },
 			{ languageId: 'css', registered: true, tokenCount: 6, encodedLanguageIds: ['css'] },
-			{ languageId: 'html', registered: true, tokenCount: 11, encodedLanguageIds: ['html'] },
+			{ languageId: 'html', registered: true, tokenCount: 11, encodedLanguageIds: ['html'] }
 		]);
 	});
 
@@ -90,23 +98,26 @@ suite('Component fixture TextMate syntax highlighting', () => {
 		const line = 'import value from "./value"; class Example { private readonly field = 1; } const result = value;';
 		const result = support.tokenizeEncoded(line, true, support.getInitialState());
 
-		assert.deepStrictEqual({
-			import: colorAt(result.tokens, line.indexOf('import')),
-			private: colorAt(result.tokens, line.indexOf('private')),
-			readonly: colorAt(result.tokens, line.indexOf('readonly')),
-			const: colorAt(result.tokens, line.indexOf('const')),
-			hasPurpleRule: host.querySelector('style')?.textContent?.includes('#c586c0'),
-			hasBlueRule: host.querySelector('style')?.textContent?.includes('#569cd6'),
-			hasCoralRule: host.querySelector('style')?.textContent?.includes('#ff7b72'),
-		}, {
-			import: '#c586c0',
-			private: '#569cd6',
-			readonly: '#569cd6',
-			const: '#ff7b72',
-			hasPurpleRule: true,
-			hasBlueRule: true,
-			hasCoralRule: true,
-		});
+		assert.deepStrictEqual(
+			{
+				import: colorAt(result.tokens, line.indexOf('import')),
+				private: colorAt(result.tokens, line.indexOf('private')),
+				readonly: colorAt(result.tokens, line.indexOf('readonly')),
+				const: colorAt(result.tokens, line.indexOf('const')),
+				hasPurpleRule: host.querySelector('style')?.textContent?.includes('#c586c0'),
+				hasBlueRule: host.querySelector('style')?.textContent?.includes('#569cd6'),
+				hasCoralRule: host.querySelector('style')?.textContent?.includes('#ff7b72')
+			},
+			{
+				import: '#c586c0',
+				private: '#569cd6',
+				readonly: '#569cd6',
+				const: '#ff7b72',
+				hasPurpleRule: true,
+				hasBlueRule: true,
+				hasCoralRule: true
+			}
+		);
 	});
 
 	test('preserves multiline TextMate state and embedded language IDs', async () => {
@@ -121,17 +132,20 @@ suite('Component fixture TextMate syntax highlighting', () => {
 		const scriptStart = html.tokenizeEncoded('<script>', true, html.getInitialState());
 		const embeddedScript = html.tokenizeEncoded('const value = 1;', true, scriptStart.endState);
 
-		assert.deepStrictEqual({
-			stateChanged: !commentStart.endState.equals(initialState),
-			continuedComment: colorAt(commentEnd.tokens, 0),
-			constAfterComment: colorAt(commentEnd.tokens, commentEndLine.indexOf('const')),
-			embeddedLanguages: distinctLanguageIds(embeddedScript.tokens).map(id => languageService.languageIdCodec.decodeLanguageId(id)),
-		}, {
-			stateChanged: true,
-			continuedComment: '#8b949e',
-			constAfterComment: '#ff7b72',
-			embeddedLanguages: ['javascript'],
-		});
+		assert.deepStrictEqual(
+			{
+				stateChanged: !commentStart.endState.equals(initialState),
+				continuedComment: colorAt(commentEnd.tokens, 0),
+				constAfterComment: colorAt(commentEnd.tokens, commentEndLine.indexOf('const')),
+				embeddedLanguages: distinctLanguageIds(embeddedScript.tokens).map(id => languageService.languageIdCodec.decodeLanguageId(id))
+			},
+			{
+				stateChanged: true,
+				continuedComment: '#8b949e',
+				constAfterComment: '#ff7b72',
+				embeddedLanguages: ['javascript']
+			}
+		);
 	});
 
 	test('uses monochrome token styles in non-Dark fixtures without affecting Dark', async () => {
@@ -139,14 +153,14 @@ suite('Component fixture TextMate syntax highlighting', () => {
 			{ name: 'Light', path: 'light_modern.json', uiTheme: ThemeTypeSelector.VS },
 			{ name: 'DarkHighContrast', path: 'hc_black.json', uiTheme: ThemeTypeSelector.HC_BLACK },
 			{ name: 'LightHighContrast', path: 'hc_light.json', uiTheme: ThemeTypeSelector.HC_LIGHT },
-			{ name: 'Dark', path: '2026-dark.json', uiTheme: ThemeTypeSelector.VS_DARK },
+			{ name: 'Dark', path: '2026-dark.json', uiTheme: ThemeTypeSelector.VS_DARK }
 		];
 		const rendered = [];
 		for (const variant of variants) {
 			const theme = ColorThemeData.fromExtensionTheme(
 				{ id: variant.name, path: variant.path, uiTheme: variant.uiTheme, _watch: false },
 				fixtureResourceUri(`extensions/theme-defaults/themes/${variant.path}`),
-				ExtensionData.fromName('vscode', 'theme-defaults', true),
+				ExtensionData.fromName('vscode', 'theme-defaults', true)
 			);
 			await theme.ensureLoaded(themeLoader);
 			const { host } = await createTokenizers(theme);
@@ -161,22 +175,25 @@ suite('Component fixture TextMate syntax highlighting', () => {
 			rendered.push({ name: variant.name, token, foreground });
 		}
 
-		assert.deepStrictEqual(rendered.map(({ name, token }) => {
-			const style = mainWindow.getComputedStyle(token);
-			return {
+		assert.deepStrictEqual(
+			rendered.map(({ name, token }) => {
+				const style = mainWindow.getComputedStyle(token);
+				return {
+					name,
+					color: style.color,
+					fontStyle: style.fontStyle,
+					fontWeight: style.fontWeight,
+					textDecoration: style.textDecorationLine
+				};
+			}),
+			rendered.map(({ name, foreground }) => ({
 				name,
-				color: style.color,
-				fontStyle: style.fontStyle,
-				fontWeight: style.fontWeight,
-				textDecoration: style.textDecorationLine,
-			};
-		}), rendered.map(({ name, foreground }) => ({
-			name,
-			color: name === 'Dark' ? 'rgb(197, 134, 192)' : Color.Format.CSS.formatRGB(foreground),
-			fontStyle: name === 'Dark' ? 'italic' : 'normal',
-			fontWeight: name === 'Dark' ? '700' : '400',
-			textDecoration: name === 'Dark' ? 'underline line-through' : 'none',
-		})));
+				color: name === 'Dark' ? 'rgb(197, 134, 192)' : Color.Format.CSS.formatRGB(foreground),
+				fontStyle: name === 'Dark' ? 'italic' : 'normal',
+				fontWeight: name === 'Dark' ? '700' : '400',
+				textDecoration: name === 'Dark' ? 'underline line-through' : 'none'
+			}))
+		);
 	});
 
 	test('retains shared tokenizers until the final fixture is disposed', async () => {
@@ -191,27 +208,33 @@ suite('Component fixture TextMate syntax highlighting', () => {
 		const support = TokenizationRegistry.get('typescript');
 		first.store.dispose();
 
-		assert.deepStrictEqual({
-			retainedAfterFirstDispose: TokenizationRegistry.get('typescript') === support,
-			secondUsesCanonicalDarkCSS: second.host.querySelector('style')?.textContent?.includes('#ff7b72'),
-		}, {
-			retainedAfterFirstDispose: true,
-			secondUsesCanonicalDarkCSS: true,
-		});
+		assert.deepStrictEqual(
+			{
+				retainedAfterFirstDispose: TokenizationRegistry.get('typescript') === support,
+				secondUsesCanonicalDarkCSS: second.host.querySelector('style')?.textContent?.includes('#ff7b72')
+			},
+			{
+				retainedAfterFirstDispose: true,
+				secondUsesCanonicalDarkCSS: true
+			}
+		);
 
 		second.store.dispose();
 		const finalColorMap = TokenizationRegistry.getColorMap();
 		const defaultBackground = TokenizationRegistry.getDefaultBackground();
-		assert.deepStrictEqual({
-			tokenizerRemoved: TokenizationRegistry.get('typescript') === null,
-			sentinelColorMapRestored: finalColorMap?.length === sentinelColorMap.length
-				&& sentinelColorMap.every((color, index) => finalColorMap[index] === color),
-			defaultBackgroundLuminance: typeof defaultBackground?.getRelativeLuminance() === 'number',
-		}, {
-			tokenizerRemoved: true,
-			sentinelColorMapRestored: true,
-			defaultBackgroundLuminance: true,
-		});
+		assert.deepStrictEqual(
+			{
+				tokenizerRemoved: TokenizationRegistry.get('typescript') === null,
+				sentinelColorMapRestored:
+					finalColorMap?.length === sentinelColorMap.length && sentinelColorMap.every((color, index) => finalColorMap[index] === color),
+				defaultBackgroundLuminance: typeof defaultBackground?.getRelativeLuminance() === 'number'
+			},
+			{
+				tokenizerRemoved: true,
+				sentinelColorMapRestored: true,
+				defaultBackgroundLuminance: true
+			}
+		);
 	});
 });
 

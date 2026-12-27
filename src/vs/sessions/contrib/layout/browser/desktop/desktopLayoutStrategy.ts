@@ -73,9 +73,7 @@ export abstract class DesktopLayoutStrategy extends Disposable {
 
 	protected _multipleLayoutOwnersVisible(reader?: IReader, shownOnly = false): boolean {
 		const chats = shownOnly ? this._ctx.multipleChatsShownObs : this._ctx.multipleChatsVisibleObs;
-		const observable = this._ctx.chatLayoutActive(reader) && !this._ctx.sharedChatLayout
-			? chats
-			: this._ctx.multipleSessionsVisibleObs;
+		const observable = this._ctx.chatLayoutActive(reader) && !this._ctx.sharedChatLayout ? chats : this._ctx.multipleSessionsVisibleObs;
 		return reader ? observable.read(reader) : observable.get();
 	}
 

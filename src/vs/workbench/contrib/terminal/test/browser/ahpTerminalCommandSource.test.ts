@@ -8,7 +8,13 @@ import { Emitter } from '../../../../../base/common/event.js';
 import { DisposableStore } from '../../../../../base/common/lifecycle.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
 import { AhpTerminalCommand, AhpTerminalCommandSource } from '../../browser/ahpTerminalCommandSource.js';
-import { AgentHostPty, AhpCommandMarkKind, getAhpCommandMarkId, type IAgentHostPtyCommandExecutedEvent, type IAgentHostPtyCommandFinishedEvent } from '../../browser/agentHostPty.js';
+import {
+	AgentHostPty,
+	AhpCommandMarkKind,
+	getAhpCommandMarkId,
+	type IAgentHostPtyCommandExecutedEvent,
+	type IAgentHostPtyCommandFinishedEvent
+} from '../../browser/agentHostPty.js';
 import { ITerminalCapabilityStore, TerminalCapability, type ITerminalCommand } from '../../../../../platform/terminal/common/capabilities/capabilities.js';
 import type { ITerminalInstance } from '../../browser/terminal.js';
 
@@ -39,7 +45,7 @@ suite('AhpTerminalCommand', () => {
 
 	test('getOutput returns stored output with ANSI codes stripped', () => {
 		const cmd = new AhpTerminalCommand('cmd-1', 'echo hello', 1000, {
-			storedOutput: '\x1b[32mhello\x1b[0m\r\nworld',
+			storedOutput: '\x1b[32mhello\x1b[0m\r\nworld'
 		});
 		assert.strictEqual(cmd.getOutput(), 'hello\r\nworld');
 		assert.strictEqual(cmd.hasOutput(), true);
@@ -48,7 +54,7 @@ suite('AhpTerminalCommand', () => {
 	test('getRawOutput returns raw VT output', () => {
 		const rawOutput = '\x1b[32mhello\x1b[0m';
 		const cmd = new AhpTerminalCommand('cmd-1', 'echo hello', 1000, {
-			storedOutput: rawOutput,
+			storedOutput: rawOutput
 		});
 		assert.strictEqual(cmd.getRawOutput(), rawOutput);
 	});
@@ -84,7 +90,7 @@ suite('AhpTerminalCommand', () => {
 
 	test('getOutputMatch returns undefined', () => {
 		const cmd = new AhpTerminalCommand('cmd-1', 'echo hello', 1000, {
-			storedOutput: 'output',
+			storedOutput: 'output'
 		});
 		assert.strictEqual(cmd.getOutputMatch({ lineMatcher: 'foo', anchor: 'bottom', offset: 0, length: 1 }), undefined);
 	});
@@ -108,7 +114,10 @@ suite('AhpTerminalCommandSource', () => {
 
 	/** Simple marker stub for testing */
 	let markerIdCounter: number;
-	const mockMarkers = new Map<string, { id: number; line: number; isDisposed: boolean; dispose: () => void; onDispose: { (listener: () => void): { dispose(): void } } }>();
+	const mockMarkers = new Map<
+		string,
+		{ id: number; line: number; isDisposed: boolean; dispose: () => void; onDispose: { (listener: () => void): { dispose(): void } } }
+	>();
 
 	function createMockBufferMarkCapability() {
 		return {
@@ -116,13 +125,13 @@ suite('AhpTerminalCommandSource', () => {
 			addMark(props?: { id?: string; hidden?: boolean; marker?: unknown }) {
 				const id = props?.id;
 				if (id) {
-					const marker = { id: markerIdCounter++, line: 0, isDisposed: false, dispose: () => { }, onDispose: () => ({ dispose: () => { } }) };
+					const marker = { id: markerIdCounter++, line: 0, isDisposed: false, dispose: () => {}, onDispose: () => ({ dispose: () => {} }) };
 					mockMarkers.set(id, marker);
 				}
 			},
 			getMark(id: string) {
 				return mockMarkers.get(id);
-			},
+			}
 		};
 	}
 
@@ -142,7 +151,7 @@ suite('AhpTerminalCommandSource', () => {
 			onCommandExecuted: onCommandExecuted.event,
 			onCommandFinished: onCommandFinished.event,
 			onSupportsCommandDetection: onSupportsCommandDetection.event,
-			supportsCommandDetection: false,
+			supportsCommandDetection: false
 		};
 
 		mockInstance = {
@@ -154,8 +163,8 @@ suite('AhpTerminalCommandSource', () => {
 						return bufferMarkCapability;
 					}
 					return undefined;
-				},
-			} as unknown as ITerminalCapabilityStore,
+				}
+			} as unknown as ITerminalCapabilityStore
 		};
 	});
 
@@ -194,7 +203,7 @@ suite('AhpTerminalCommandSource', () => {
 		onCommandExecuted.fire({
 			commandId: 'cmd-1',
 			commandLine: 'echo hello',
-			timestamp: 1000,
+			timestamp: 1000
 		});
 
 		assert.strictEqual(source.executingCommandObject?.id, 'cmd-1');
@@ -214,14 +223,14 @@ suite('AhpTerminalCommandSource', () => {
 		onCommandExecuted.fire({
 			commandId: 'cmd-1',
 			commandLine: 'echo hello',
-			timestamp: 1000,
+			timestamp: 1000
 		});
 
 		simulateMark('cmd-1', AhpCommandMarkKind.End);
 		onCommandFinished.fire({
 			commandId: 'cmd-1',
 			exitCode: 0,
-			durationMs: 500,
+			durationMs: 500
 		});
 
 		assert.strictEqual(source.executingCommandObject, undefined);
@@ -239,7 +248,7 @@ suite('AhpTerminalCommandSource', () => {
 		onCommandExecuted.fire({
 			commandId: 'cmd-1',
 			commandLine: 'echo hello',
-			timestamp: 1000,
+			timestamp: 1000
 		});
 
 		const executing = source.executingCommandObject;
@@ -259,7 +268,7 @@ suite('AhpTerminalCommandSource', () => {
 		onCommandExecuted.fire({
 			commandId: 'cmd-1',
 			commandLine: 'ls',
-			timestamp: 1000,
+			timestamp: 1000
 		});
 		assert.strictEqual(source.getCommandById('cmd-1')?.command, 'ls');
 
@@ -297,7 +306,7 @@ suite('AhpTerminalCommandSource', () => {
 		onCommandExecuted.fire({
 			commandId: 'cmd-1',
 			commandLine: 'echo hello',
-			timestamp: 1000,
+			timestamp: 1000
 			// No storedOutput — this is a streaming command
 		});
 
@@ -334,7 +343,7 @@ suite('AhpTerminalCommandSource', () => {
 			commandId: 'cmd-1',
 			commandLine: 'echo hello',
 			timestamp: 1000,
-			storedOutput: 'existing output', // Replayed command
+			storedOutput: 'existing output' // Replayed command
 		});
 
 		onWillData.fire('extra data');
@@ -351,7 +360,7 @@ suite('AhpTerminalCommandSource', () => {
 
 		onCommandFinished.fire({
 			commandId: 'nonexistent',
-			exitCode: 1,
+			exitCode: 1
 		});
 
 		assert.deepStrictEqual(source.commands, []);
@@ -368,7 +377,7 @@ suite('AhpTerminalCommandSource', () => {
 		onCommandExecuted.fire({
 			commandId: 'cmd-1',
 			commandLine: 'test',
-			timestamp: 1000,
+			timestamp: 1000
 		});
 
 		innerStore.dispose();
@@ -379,7 +388,7 @@ suite('AhpTerminalCommandSource', () => {
 		onCommandExecuted.fire({
 			commandId: 'cmd-2',
 			commandLine: 'test2',
-			timestamp: 2000,
+			timestamp: 2000
 		});
 		assert.strictEqual(executedEvents.length, 0);
 	});

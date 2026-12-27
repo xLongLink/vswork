@@ -12,7 +12,6 @@ import { ChatWindowBlurListener } from '../../../browser/widget/chatWindowBlurLi
 import { registerTestIframe } from '../../../../../../base/test/browser/testWindow.js';
 
 suite('ChatWindowBlurListener', () => {
-
 	const disposables = ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('follows a chat that renders detached into the window that it shows in, and listens to that window only', () => {

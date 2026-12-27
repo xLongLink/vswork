@@ -9,18 +9,19 @@ import { ILogService } from '../../log/common/log.js';
 import { AbstractPolicyService, IPolicyService, PolicyDefinition, PolicyValue } from './policy.js';
 
 export class MultiplexPolicyService extends AbstractPolicyService implements IPolicyService {
-
 	constructor(
 		private readonly policyServices: ReadonlyArray<IPolicyService>,
-		@ILogService private readonly logService: ILogService,
+		@ILogService private readonly logService: ILogService
 	) {
 		super();
 
 		this.updatePolicies();
-		this._register(Event.any(...this.policyServices.map(service => service.onDidChange))(names => {
-			this.updatePolicies();
-			this._onDidChange.fire(names);
-		}));
+		this._register(
+			Event.any(...this.policyServices.map(service => service.onDidChange))(names => {
+				this.updatePolicies();
+				this._onDidChange.fire(names);
+			})
+		);
 	}
 
 	override async updatePolicyDefinitions(policyDefinitions: IStringDictionary<PolicyDefinition>): Promise<IStringDictionary<PolicyValue>> {

@@ -10,7 +10,6 @@ import { ITextModel } from '../../../common/model.js';
 import { SelectionRange, SelectionRangeProvider } from '../../../common/languages.js';
 
 export class BracketSelectionRangeProvider implements SelectionRangeProvider {
-
 	async provideSelectionRanges(model: ITextModel, positions: Position[]): Promise<SelectionRange[][]> {
 		const result: SelectionRange[][] = [];
 
@@ -75,7 +74,14 @@ export class BracketSelectionRangeProvider implements SelectionRangeProvider {
 		}
 	}
 
-	private static _bracketsLeftYield(resolve: () => void, round: number, model: ITextModel, pos: Position, ranges: Map<string, LinkedList<Range>>, bucket: SelectionRange[]): void {
+	private static _bracketsLeftYield(
+		resolve: () => void,
+		round: number,
+		model: ITextModel,
+		pos: Position,
+		ranges: Map<string, LinkedList<Range>>,
+		bucket: SelectionRange[]
+	): void {
 		const counts = new Map<string, number>();
 		const t1 = Date.now();
 		while (true) {

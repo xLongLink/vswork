@@ -16,29 +16,37 @@ import { TestInstantiationService } from '../../../../../../platform/instantiati
 import { IUntypedEditorInput, isResourceDiffEditorInput, isResourceEditorInput } from '../../../../../common/editor.js';
 import { IEditorService } from '../../../../../services/editor/common/editorService.js';
 import { AcceptAction, AcceptHunkAction, RejectAction, RejectHunkAction } from '../../../browser/chatEditing/chatEditingEditorActions.js';
-import { findChatEditingSessionEntry, IChatEditReviewSession, IModifiedFileEntry, IModifiedFileEntryEditorIntegration, ModifiedFileEntryState } from '../../../common/editing/chatEditingService.js';
+import {
+	findChatEditingSessionEntry,
+	IChatEditReviewSession,
+	IModifiedFileEntry,
+	IModifiedFileEntryEditorIntegration,
+	ModifiedFileEntryState
+} from '../../../common/editing/chatEditingService.js';
 import { ChatConfiguration } from '../../../common/constants.js';
 
 suite('Chat editing editor actions', () => {
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 
 	function entry(path: string, state = ModifiedFileEntryState.Modified, changes = 1): IModifiedFileEntry {
-		return new class extends mock<IModifiedFileEntry>() {
+		return new (class extends mock<IModifiedFileEntry>() {
 			override readonly originalURI = URI.parse(`snapshot:${path}`);
 			override readonly modifiedURI = URI.file(path);
 			override readonly state = observableValue('state', state);
 			override readonly changesCount = constObservable(changes);
-		}();
+		})();
 	}
 
 	function session(initialEntries: readonly IModifiedFileEntry[]) {
-		return new class extends mock<IChatEditReviewSession>() {
+		return new (class extends mock<IChatEditReviewSession>() {
 			override readonly entries = observableValue('entries', initialEntries);
-			override getEntry(uri: URI) { return this.entries.get().find(entry => entry.modifiedURI.path === uri.path); }
+			override getEntry(uri: URI) {
+				return this.entries.get().find(entry => entry.modifiedURI.path === uri.path);
+			}
 			override readEntry(uri: URI, reader: Parameters<IChatEditReviewSession['readEntry']>[1]) {
 				return this.entries.read(reader).find(entry => entry.modifiedURI.path === uri.path);
 			}
-		}();
+		})();
 	}
 
 	test('a settled entry cannot hide a pending entry in another session', () => {
@@ -58,14 +66,17 @@ suite('Chat editing editor actions', () => {
 					instantiation.stub(IInstantiationService, instantiation);
 					instantiation.stub(IConfigurationService, new TestConfigurationService({ [ChatConfiguration.RevealNextChangeOnResolve]: true }));
 					const opened: string[] = [];
-					instantiation.stub(IEditorService, new class extends mock<IEditorService>() {
-						override async openEditor(input: IUntypedEditorInput) {
-							if (isResourceEditorInput(input)) {
-								opened.push(input.resource.path);
+					instantiation.stub(
+						IEditorService,
+						new (class extends mock<IEditorService>() {
+							override async openEditor(input: IUntypedEditorInput) {
+								if (isResourceEditorInput(input)) {
+									opened.push(input.resource.path);
+								}
+								return undefined;
 							}
-							return undefined;
-						}
-					});
+						})()
+					);
 					const first = entry('/first.ts');
 					const second = entry('/second.ts');
 					const review = session([first, second]);
@@ -78,13 +89,11 @@ suite('Chat editing editor actions', () => {
 					};
 					review.accept = resolve;
 					review.reject = resolve;
-					const integration = new class extends mock<IModifiedFileEntryEditorIntegration>() {
+					const integration = new (class extends mock<IModifiedFileEntryEditorIntegration>() {
 						override acceptNearestChange = resolve;
 						override rejectNearestChange = resolve;
-					}();
-					const action = hunk
-						? keep ? new AcceptHunkAction() : new RejectHunkAction()
-						: keep ? new AcceptAction() : new RejectAction();
+					})();
+					const action = hunk ? (keep ? new AcceptHunkAction() : new RejectHunkAction()) : keep ? new AcceptAction() : new RejectAction();
 					const pending = instantiation.invokeFunction(accessor => action.runChatEditingCommand(accessor, review, first, integration));
 					await timeout(0);
 					const beforeCompletion = [...opened];
@@ -101,13 +110,23 @@ suite('Chat editing editor actions', () => {
 		instantiation.stub(IInstantiationService, instantiation);
 		instantiation.stub(IConfigurationService, new TestConfigurationService({ [ChatConfiguration.RevealNextChangeOnResolve]: true }));
 		const opened: IUntypedEditorInput[] = [];
-		instantiation.stub(IEditorService, new class extends mock<IEditorService>() {
-			override async openEditor(input: IUntypedEditorInput) { opened.push(input); return undefined; }
-		});
+		instantiation.stub(
+			IEditorService,
+			new (class extends mock<IEditorService>() {
+				override async openEditor(input: IUntypedEditorInput) {
+					opened.push(input);
+					return undefined;
+				}
+			})()
+		);
 		const first = entry('/first.ts');
 		const review = session([first]);
-		review.accept = async () => { review.entries.set([], undefined); };
-		await instantiation.invokeFunction(accessor => new AcceptAction().runChatEditingCommand(accessor, review, first, new class extends mock<IModifiedFileEntryEditorIntegration>() { }()));
+		review.accept = async () => {
+			review.entries.set([], undefined);
+		};
+		await instantiation.invokeFunction(accessor =>
+			new AcceptAction().runChatEditingCommand(accessor, review, first, new (class extends mock<IModifiedFileEntryEditorIntegration>() {})())
+		);
 		assert.deepStrictEqual(opened, []);
 	});
 
@@ -117,14 +136,17 @@ suite('Chat editing editor actions', () => {
 			instantiation.stub(IInstantiationService, instantiation);
 			instantiation.stub(IConfigurationService, new TestConfigurationService({ [ChatConfiguration.RevealNextChangeOnResolve]: true }));
 			const opened: string[] = [];
-			instantiation.stub(IEditorService, new class extends mock<IEditorService>() {
-				override async openEditor(input: IUntypedEditorInput) {
-					if (isResourceEditorInput(input)) {
-						opened.push(input.resource.path);
+			instantiation.stub(
+				IEditorService,
+				new (class extends mock<IEditorService>() {
+					override async openEditor(input: IUntypedEditorInput) {
+						if (isResourceEditorInput(input)) {
+							opened.push(input.resource.path);
+						}
+						return undefined;
 					}
-					return undefined;
-				}
-			});
+				})()
+			);
 			const first = entry('/first.ts');
 			const third = entry('/third.ts');
 			const review = session(replacement ? [first, entry('/second.ts'), third] : [first]);
@@ -133,7 +155,9 @@ suite('Chat editing editor actions', () => {
 				await gate.p;
 				review.entries.set([entry('/second.ts'), third], undefined);
 			};
-			const pending = instantiation.invokeFunction(accessor => new AcceptAction().runChatEditingCommand(accessor, review, first, new class extends mock<IModifiedFileEntryEditorIntegration>() { }()));
+			const pending = instantiation.invokeFunction(accessor =>
+				new AcceptAction().runChatEditingCommand(accessor, review, first, new (class extends mock<IModifiedFileEntryEditorIntegration>() {})())
+			);
 			await timeout(0);
 			const beforeCompletion = [...opened];
 			gate.complete();
@@ -147,14 +171,20 @@ suite('Chat editing editor actions', () => {
 		instantiation.stub(IInstantiationService, instantiation);
 		instantiation.stub(IConfigurationService, new TestConfigurationService({ [ChatConfiguration.RevealNextChangeOnResolve]: true }));
 		const opened: IUntypedEditorInput[] = [];
-		instantiation.stub(IEditorService, new class extends mock<IEditorService>() {
-			override async openEditor(input: IUntypedEditorInput) { opened.push(input); return undefined; }
-		});
+		instantiation.stub(
+			IEditorService,
+			new (class extends mock<IEditorService>() {
+				override async openEditor(input: IUntypedEditorInput) {
+					opened.push(input);
+					return undefined;
+				}
+			})()
+		);
 		const first = entry('/first.ts', ModifiedFileEntryState.Modified, 0);
 		const review = session([first]);
-		const integration = new class extends mock<IModifiedFileEntryEditorIntegration>() {
-			override async acceptNearestChange() { }
-		}();
+		const integration = new (class extends mock<IModifiedFileEntryEditorIntegration>() {
+			override async acceptNearestChange() {}
+		})();
 		await instantiation.invokeFunction(accessor => new AcceptHunkAction().runChatEditingCommand(accessor, review, first, integration));
 		assert.deepStrictEqual(opened, []);
 	});
@@ -162,24 +192,34 @@ suite('Chat editing editor actions', () => {
 	test('navigates to next change in a diff editor when reviewInDiffEditor is enabled', async () => {
 		const instantiation = store.add(new TestInstantiationService());
 		instantiation.stub(IInstantiationService, instantiation);
-		instantiation.stub(IConfigurationService, new TestConfigurationService({
-			[ChatConfiguration.RevealNextChangeOnResolve]: true,
-			[ChatConfiguration.ReviewInDiffEditor]: true,
-		}));
+		instantiation.stub(
+			IConfigurationService,
+			new TestConfigurationService({
+				[ChatConfiguration.RevealNextChangeOnResolve]: true,
+				[ChatConfiguration.ReviewInDiffEditor]: true
+			})
+		);
 		const opened: { original?: string; modified?: string }[] = [];
-		instantiation.stub(IEditorService, new class extends mock<IEditorService>() {
-			override async openEditor(input: IUntypedEditorInput) {
-				if (isResourceDiffEditorInput(input)) {
-					opened.push({ original: input.original.resource?.toString(), modified: input.modified.resource?.toString() });
+		instantiation.stub(
+			IEditorService,
+			new (class extends mock<IEditorService>() {
+				override async openEditor(input: IUntypedEditorInput) {
+					if (isResourceDiffEditorInput(input)) {
+						opened.push({ original: input.original.resource?.toString(), modified: input.modified.resource?.toString() });
+					}
+					return undefined;
 				}
-				return undefined;
-			}
-		});
+			})()
+		);
 		const first = entry('/first.ts');
 		const second = entry('/second.ts');
 		const review = session([first, second]);
-		review.accept = async () => { review.entries.set([second], undefined); };
-		await instantiation.invokeFunction(accessor => new AcceptAction().runChatEditingCommand(accessor, review, first, new class extends mock<IModifiedFileEntryEditorIntegration>() { }()));
+		review.accept = async () => {
+			review.entries.set([second], undefined);
+		};
+		await instantiation.invokeFunction(accessor =>
+			new AcceptAction().runChatEditingCommand(accessor, review, first, new (class extends mock<IModifiedFileEntryEditorIntegration>() {})())
+		);
 		assert.deepStrictEqual(opened, [{ original: second.originalURI.toString(), modified: second.modifiedURI.toString() }]);
 	});
 });

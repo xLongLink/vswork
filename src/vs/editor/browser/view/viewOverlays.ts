@@ -164,7 +164,6 @@ export class ViewOverlays extends ViewPart {
 }
 
 export class ViewOverlayLine implements IVisibleLine {
-
 	private readonly _dynamicOverlays: DynamicViewOverlay[];
 	private _domNode: FastDomNode<HTMLElement> | null;
 	private _renderedContent: string | null;
@@ -230,7 +229,6 @@ export class ViewOverlayLine implements IVisibleLine {
 }
 
 export class ContentViewOverlays extends ViewOverlays {
-
 	private _contentWidth: number;
 
 	constructor(context: ViewContext) {
@@ -264,7 +262,6 @@ export class ContentViewOverlays extends ViewOverlays {
 }
 
 export class MarginViewOverlays extends ViewOverlays {
-
 	private _contentLeft: number;
 
 	constructor(context: ViewContext) {

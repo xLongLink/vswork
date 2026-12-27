@@ -18,7 +18,6 @@ export interface IExtHostApiDeprecationService {
 export const IExtHostApiDeprecationService = createDecorator<IExtHostApiDeprecationService>('IExtHostApiDeprecationService');
 
 export class ExtHostApiDeprecationService implements IExtHostApiDeprecationService {
-
 	declare readonly _serviceBrand: undefined;
 
 	private readonly _reportedUsages = new Set<string>();
@@ -26,7 +25,7 @@ export class ExtHostApiDeprecationService implements IExtHostApiDeprecationServi
 
 	constructor(
 		@IExtHostRpcService rpc: IExtHostRpcService,
-		@ILogService private readonly _extHostLogService: ILogService,
+		@ILogService private readonly _extHostLogService: ILogService
 	) {
 		this._telemetryShape = rpc.getProxy(extHostProtocol.MainContext.MainThreadTelemetry);
 	}
@@ -48,7 +47,11 @@ export class ExtHostApiDeprecationService implements IExtHostApiDeprecationServi
 			usageId: string;
 		};
 		type DeprecationTelemetryMeta = {
-			extensionId: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; comment: 'The id of the extension that is using the deprecated API' };
+			extensionId: {
+				classification: 'SystemMetaData';
+				purpose: 'PerformanceAndHealth';
+				comment: 'The id of the extension that is using the deprecated API';
+			};
 			apiId: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; comment: 'The id of the deprecated API' };
 			usageId: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; comment: 'Id identifying the specific usage of the deprecated API' };
 			owner: 'mjbvz';
@@ -57,7 +60,7 @@ export class ExtHostApiDeprecationService implements IExtHostApiDeprecationServi
 		this._telemetryShape.$publicLog2<DeprecationTelemetry, DeprecationTelemetryMeta>('extHostDeprecatedApiUsage', {
 			extensionId: extension.identifier.value,
 			apiId: apiId,
-			usageId: options?.usageId ?? '',
+			usageId: options?.usageId ?? ''
 		});
 	}
 
@@ -67,11 +70,12 @@ export class ExtHostApiDeprecationService implements IExtHostApiDeprecationServi
 	}
 }
 
+export const NullApiDeprecationService = Object.freeze(
+	new (class implements IExtHostApiDeprecationService {
+		declare readonly _serviceBrand: undefined;
 
-export const NullApiDeprecationService = Object.freeze(new class implements IExtHostApiDeprecationService {
-	declare readonly _serviceBrand: undefined;
-
-	public report(_apiId: string, _extension: IExtensionDescription, _warningMessage: string): void {
-		// noop
-	}
-}());
+		public report(_apiId: string, _extension: IExtensionDescription, _warningMessage: string): void {
+			// noop
+		}
+	})()
+);

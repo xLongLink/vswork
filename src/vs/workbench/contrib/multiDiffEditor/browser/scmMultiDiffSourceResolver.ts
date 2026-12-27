@@ -25,7 +25,7 @@ export class ScmMultiDiffSourceResolver implements IMultiDiffSourceResolver {
 	public static getMultiDiffSourceUri(repositoryUri: string, groupId: string): URI {
 		return URI.from({
 			scheme: ScmMultiDiffSourceResolver._scheme,
-			query: JSON.stringify({ repositoryUri, groupId } satisfies UriFields),
+			query: JSON.stringify({ repositoryUri, groupId } satisfies UriFields)
 		});
 	}
 
@@ -55,9 +55,8 @@ export class ScmMultiDiffSourceResolver implements IMultiDiffSourceResolver {
 
 	constructor(
 		@ISCMService private readonly _scmService: ISCMService,
-		@IActivityService private readonly _activityService: IActivityService,
-	) {
-	}
+		@IActivityService private readonly _activityService: IActivityService
+	) {}
 
 	canHandleUri(uri: URI): boolean {
 		return ScmMultiDiffSourceResolver.parseUri(uri) !== undefined;
@@ -66,26 +65,28 @@ export class ScmMultiDiffSourceResolver implements IMultiDiffSourceResolver {
 	async resolveDiffSource(uri: URI): Promise<IResolvedMultiDiffSource> {
 		const { repositoryUri, groupId } = ScmMultiDiffSourceResolver.parseUri(uri)!;
 
-		const repository = await waitForState(observableFromEvent(this,
-			this._scmService.onDidAddRepository,
-			() => [...this._scmService.repositories].find(r => r.provider.rootUri?.toString() === repositoryUri.toString()))
+		const repository = await waitForState(
+			observableFromEvent(this, this._scmService.onDidAddRepository, () =>
+				[...this._scmService.repositories].find(r => r.provider.rootUri?.toString() === repositoryUri.toString())
+			)
 		);
-		const group = await waitForState(observableFromEvent(this,
-			repository.provider.onDidChangeResourceGroups,
-			() => repository.provider.groups.find(g => g.id === groupId)
-		));
+		const group = await waitForState(
+			observableFromEvent(this, repository.provider.onDidChangeResourceGroups, () => repository.provider.groups.find(g => g.id === groupId))
+		);
 
-		const scmActivities = observableFromEvent(
-			this._activityService.onDidChangeActivity,
-			() => [...this._activityService.getViewContainerActivities('workbench.view.scm')],
-		);
+		const scmActivities = observableFromEvent(this._activityService.onDidChangeActivity, () => [
+			...this._activityService.getViewContainerActivities('workbench.view.scm')
+		]);
 		const scmViewHasNoProgressBadge = scmActivities.map(activities => !activities.some(a => a.badge instanceof ProgressBadge));
 		const groupHasResources = observableFromEvent(this, group.onDidChangeResources, () => group.resources.length > 0);
 
 		// Wait for SCM progress (such as the initial repository scan) only while the group is
 		// still empty, so that long-running progress (such as commit message generation) does
 		// not block opening a group whose resources are already known.
-		await waitForState(derived(reader => groupHasResources.read(reader) || scmViewHasNoProgressBadge.read(reader)), v => v);
+		await waitForState(
+			derived(reader => groupHasResources.read(reader) || scmViewHasNoProgressBadge.read(reader)),
+			v => v
+		);
 
 		return new ScmResolvedMultiDiffSource(group, repository);
 	}
@@ -101,17 +102,25 @@ interface ScmHistoryItemUriFields {
 export class ScmHistoryItemResolver implements IMultiDiffSourceResolver {
 	static readonly scheme = 'scm-history-item';
 
-	public static getMultiDiffSourceUri(provider: ISCMProvider, historyItemId: string, historyItemParentId: string | undefined, historyItemDisplayId: string | undefined): URI {
-		return URI.from({
-			scheme: ScmHistoryItemResolver.scheme,
-			path: provider.rootUri?.fsPath,
-			query: JSON.stringify({
-				repositoryId: provider.id,
-				historyItemId,
-				historyItemParentId,
-				historyItemDisplayId
-			} satisfies ScmHistoryItemUriFields)
-		}, true);
+	public static getMultiDiffSourceUri(
+		provider: ISCMProvider,
+		historyItemId: string,
+		historyItemParentId: string | undefined,
+		historyItemDisplayId: string | undefined
+	): URI {
+		return URI.from(
+			{
+				scheme: ScmHistoryItemResolver.scheme,
+				path: provider.rootUri?.fsPath,
+				query: JSON.stringify({
+					repositoryId: provider.id,
+					historyItemId,
+					historyItemParentId,
+					historyItemDisplayId
+				} satisfies ScmHistoryItemUriFields)
+			},
+			true
+		);
 	}
 
 	public static parseUri(uri: URI): ScmHistoryItemUriFields | undefined {
@@ -131,16 +140,19 @@ export class ScmHistoryItemResolver implements IMultiDiffSourceResolver {
 		}
 
 		const { repositoryId, historyItemId, historyItemParentId, historyItemDisplayId } = query;
-		if (typeof repositoryId !== 'string' || typeof historyItemId !== 'string' ||
+		if (
+			typeof repositoryId !== 'string' ||
+			typeof historyItemId !== 'string' ||
 			(typeof historyItemParentId !== 'string' && historyItemParentId !== undefined) ||
-			(typeof historyItemDisplayId !== 'string' && historyItemDisplayId !== undefined)) {
+			(typeof historyItemDisplayId !== 'string' && historyItemDisplayId !== undefined)
+		) {
 			return undefined;
 		}
 
 		return { repositoryId, historyItemId, historyItemParentId, historyItemDisplayId };
 	}
 
-	constructor(@ISCMService private readonly _scmService: ISCMService) { }
+	constructor(@ISCMService private readonly _scmService: ISCMService) {}
 
 	canHandleUri(uri: URI): boolean {
 		return ScmHistoryItemResolver.parseUri(uri) !== undefined;
@@ -149,12 +161,11 @@ export class ScmHistoryItemResolver implements IMultiDiffSourceResolver {
 	async resolveDiffSource(uri: URI): Promise<IResolvedMultiDiffSource> {
 		const { repositoryId, historyItemId, historyItemParentId, historyItemDisplayId } = ScmHistoryItemResolver.parseUri(uri)!;
 
-		const repository = await waitForState(observableFromEvent(this,
-			this._scmService.onDidAddRepository,
-			() => this._scmService.getRepository(repositoryId))
+		const repository = await waitForState(
+			observableFromEvent(this, this._scmService.onDidAddRepository, () => this._scmService.getRepository(repositoryId))
 		);
 		const historyProvider = await waitForState(repository.provider.historyProvider);
-		const historyItemChanges = await historyProvider.provideHistoryItemChanges(historyItemId, historyItemParentId) ?? [];
+		const historyItemChanges = (await historyProvider.provideHistoryItemChanges(historyItemId, historyItemParentId)) ?? [];
 
 		const resources = ValueWithChangeEvent.const<readonly MultiDiffEditorItem[]>(
 			historyItemChanges.map(change => {
@@ -178,18 +189,17 @@ class ScmResolvedMultiDiffSource implements IResolvedMultiDiffSource {
 
 	constructor(
 		private readonly _group: ISCMResourceGroup,
-		private readonly _repository: ISCMRepository,
+		private readonly _repository: ISCMRepository
 	) {
-		this._resources = observableFromEvent<MultiDiffEditorItem[]>(
-			this._group.onDidChangeResources,
-			() => /** @description resources */[...this._group.resources]
+		this._resources = observableFromEvent<MultiDiffEditorItem[]>(this._group.onDidChangeResources, () =>
+			/** @description resources */ [...this._group.resources]
 				.sort((a, b) => comparePaths(a.sourceUri.fsPath, b.sourceUri.fsPath))
 				.map(e => new MultiDiffEditorItem(e.multiDiffEditorOriginalUri, e.multiDiffEditorModifiedUri, e.sourceUri))
 		);
 		this.resources = new ValueWithChangeEventFromObservable(this._resources);
 		this.contextKeys = {
 			scmResourceGroup: this._group.id,
-			scmProvider: this._repository.provider.providerId,
+			scmProvider: this._repository.provider.providerId
 		};
 	}
 }
@@ -200,12 +210,11 @@ interface UriFields {
 }
 
 export class ScmMultiDiffSourceResolverContribution extends Disposable {
-
 	static readonly ID = 'workbench.contrib.scmMultiDiffSourceResolver';
 
 	constructor(
 		@IInstantiationService instantiationService: IInstantiationService,
-		@IMultiDiffSourceResolverService multiDiffSourceResolverService: IMultiDiffSourceResolverService,
+		@IMultiDiffSourceResolverService multiDiffSourceResolverService: IMultiDiffSourceResolverService
 	) {
 		super();
 
@@ -221,7 +230,13 @@ interface OpenScmGroupActionOptions {
 }
 
 export class OpenScmGroupAction extends Action2 {
-	public static async openMultiFileDiffEditor(editorService: IEditorService, label: string, repositoryRootUri: URI | undefined, resourceGroupId: string, options?: IMultiDiffEditorOptions) {
+	public static async openMultiFileDiffEditor(
+		editorService: IEditorService,
+		label: string,
+		repositoryRootUri: URI | undefined,
+		resourceGroupId: string,
+		options?: IMultiDiffEditorOptions
+	) {
 		if (!repositoryRootUri) {
 			return;
 		}

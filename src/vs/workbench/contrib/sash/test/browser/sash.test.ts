@@ -37,11 +37,11 @@ suite('Sash grippers', () => {
 		});
 		store.add(configurationService.onDidChangeConfigurationEmitter);
 		const addedContainer = store.add(new Emitter<{ container: HTMLElement; disposables: DisposableStore }>());
-		const layoutService = new class extends TestLayoutService {
+		const layoutService = new (class extends TestLayoutService {
 			override readonly mainContainer = container;
 			override readonly containers = [container, ...existingContainers];
 			override readonly onDidAddContainer = addedContainer.event;
-		};
+		})();
 		const instantiationService = workbenchInstantiationService(undefined, store);
 		instantiationService.stub(IConfigurationService, configurationService);
 		instantiationService.stub(ILayoutService, layoutService);
@@ -72,144 +72,169 @@ suite('Sash grippers', () => {
 		assert.deepStrictEqual({ enabled: properties[setting].default, delay: properties[delaySetting].default }, { enabled: true, delay: 2000 });
 	});
 
-	test('hides after two seconds and restarts the delay on mouse movement', () => runWithFakedTimers({}, async () => {
-		const { container } = createController();
-		const states = [isHidden(container)];
-		await timeout(1999);
-		states.push(isHidden(container));
-		await timeout(1);
-		states.push(isHidden(container));
-		moveMouse(container);
-		states.push(isHidden(container));
-		await timeout(1000);
-		moveMouse(container, 2);
-		await timeout(1999);
-		states.push(isHidden(container));
-		await timeout(1);
-		states.push(isHidden(container));
-		assert.deepStrictEqual(states, [false, false, true, false, false, true]);
-	}));
+	test('hides after two seconds and restarts the delay on mouse movement', () =>
+		runWithFakedTimers({}, async () => {
+			const { container } = createController();
+			const states = [isHidden(container)];
+			await timeout(1999);
+			states.push(isHidden(container));
+			await timeout(1);
+			states.push(isHidden(container));
+			moveMouse(container);
+			states.push(isHidden(container));
+			await timeout(1000);
+			moveMouse(container, 2);
+			await timeout(1999);
+			states.push(isHidden(container));
+			await timeout(1);
+			states.push(isHidden(container));
+			assert.deepStrictEqual(states, [false, false, true, false, false, true]);
+		}));
 
-	test('ignores mouse events without a position change and captures stopped events', () => runWithFakedTimers({}, async () => {
-		const { container } = createController();
-		const child = append(container, $('div'));
-		child.onmousemove = e => e.stopPropagation();
-		moveMouse(child);
-		await timeout(1999);
-		moveMouse(child);
-		await timeout(1);
-		const hidden = isHidden(container);
-		moveMouse(child, 2);
-		assert.deepStrictEqual({ hidden, afterMovement: isHidden(container) }, { hidden: true, afterMovement: false });
-	}));
+	test('ignores mouse events without a position change and captures stopped events', () =>
+		runWithFakedTimers({}, async () => {
+			const { container } = createController();
+			const child = append(container, $('div'));
+			child.onmousemove = e => e.stopPropagation();
+			moveMouse(child);
+			await timeout(1999);
+			moveMouse(child);
+			await timeout(1);
+			const hidden = isHidden(container);
+			moveMouse(child, 2);
+			assert.deepStrictEqual({ hidden, afterMovement: isHidden(container) }, { hidden: true, afterMovement: false });
+		}));
 
-	test('keeps grippers visible when auto-hide is disabled', () => runWithFakedTimers({}, async () => {
-		const { container, configurationService } = createController(false);
-		await setConfiguration(configurationService, delaySetting, 10);
-		moveMouse(container);
-		await timeout(10000);
-		assert.strictEqual(isHidden(container), false);
-	}));
+	test('keeps grippers visible when auto-hide is disabled', () =>
+		runWithFakedTimers({}, async () => {
+			const { container, configurationService } = createController(false);
+			await setConfiguration(configurationService, delaySetting, 10);
+			moveMouse(container);
+			await timeout(10000);
+			assert.strictEqual(isHidden(container), false);
+		}));
 
-	test('ignores malformed webview activity without resetting the idle timer', () => runWithFakedTimers({}, async () => {
-		const { container } = createController();
-		const targetWindow = getWindow(container);
-		const malformedEvents = [
-			new Event(webviewMouseActivityEvent),
-			...[undefined, null, 'invalid', {}, { screenX: 1 }, { screenX: '1', screenY: 2 },
-				{ screenX: 1, screenY: '2' }, { screenX: NaN, screenY: 2 }, { screenX: 1, screenY: Infinity }]
-				.map(detail => new CustomEvent(webviewMouseActivityEvent, { detail })),
-		];
-		await timeout(1999);
-		for (const event of malformedEvents) {
-			targetWindow.dispatchEvent(event);
-		}
-		await timeout(1);
-		const idle = isHidden(container);
-		const invalidWhileIdle = malformedEvents.map(event => {
-			targetWindow.dispatchEvent(event);
-			return isHidden(container);
-		});
-		targetWindow.dispatchEvent(new CustomEvent(webviewMouseActivityEvent, { detail: { screenX: 1, screenY: 2 } }));
-		assert.deepStrictEqual({ idle, invalidWhileIdle, afterValidMovement: isHidden(container) }, {
-			idle: true,
-			invalidWhileIdle: malformedEvents.map(() => true),
-			afterValidMovement: false,
-		});
-	}));
+	test('ignores malformed webview activity without resetting the idle timer', () =>
+		runWithFakedTimers({}, async () => {
+			const { container } = createController();
+			const targetWindow = getWindow(container);
+			const malformedEvents = [
+				new Event(webviewMouseActivityEvent),
+				...[
+					undefined,
+					null,
+					'invalid',
+					{},
+					{ screenX: 1 },
+					{ screenX: '1', screenY: 2 },
+					{ screenX: 1, screenY: '2' },
+					{ screenX: NaN, screenY: 2 },
+					{ screenX: 1, screenY: Infinity }
+				].map(detail => new CustomEvent(webviewMouseActivityEvent, { detail }))
+			];
+			await timeout(1999);
+			for (const event of malformedEvents) {
+				targetWindow.dispatchEvent(event);
+			}
+			await timeout(1);
+			const idle = isHidden(container);
+			const invalidWhileIdle = malformedEvents.map(event => {
+				targetWindow.dispatchEvent(event);
+				return isHidden(container);
+			});
+			targetWindow.dispatchEvent(new CustomEvent(webviewMouseActivityEvent, { detail: { screenX: 1, screenY: 2 } }));
+			assert.deepStrictEqual(
+				{ idle, invalidWhileIdle, afterValidMovement: isHidden(container) },
+				{
+					idle: true,
+					invalidWhileIdle: malformedEvents.map(() => true),
+					afterValidMovement: false
+				}
+			);
+		}));
 
-	test('uses the configured delay and reschedules pending hides when it changes', () => runWithFakedTimers({}, async () => {
-		const { container, configurationService } = createController();
-		await timeout(1500);
-		await setConfiguration(configurationService, delaySetting, 5000);
-		await timeout(500);
-		const states = [isHidden(container)];
-		await timeout(4499);
-		states.push(isHidden(container));
-		await timeout(1);
-		states.push(isHidden(container));
-		await setConfiguration(configurationService, delaySetting, 500);
-		states.push(isHidden(container));
-		await timeout(499);
-		states.push(isHidden(container));
-		await timeout(1);
-		states.push(isHidden(container));
-		assert.deepStrictEqual(states, [false, false, true, false, false, true]);
-	}));
+	test('uses the configured delay and reschedules pending hides when it changes', () =>
+		runWithFakedTimers({}, async () => {
+			const { container, configurationService } = createController();
+			await timeout(1500);
+			await setConfiguration(configurationService, delaySetting, 5000);
+			await timeout(500);
+			const states = [isHidden(container)];
+			await timeout(4499);
+			states.push(isHidden(container));
+			await timeout(1);
+			states.push(isHidden(container));
+			await setConfiguration(configurationService, delaySetting, 500);
+			states.push(isHidden(container));
+			await timeout(499);
+			states.push(isHidden(container));
+			await timeout(1);
+			states.push(isHidden(container));
+			assert.deepStrictEqual(states, [false, false, true, false, false, true]);
+		}));
 
-	test('allows a zero delay without disabling auto-hide', () => runWithFakedTimers({}, async () => {
-		const { container, configurationService } = createController();
-		await setConfiguration(configurationService, delaySetting, 0);
-		await timeout(0);
-		const idle = isHidden(container);
-		moveMouse(container);
-		const moving = isHidden(container);
-		await timeout(0);
-		assert.deepStrictEqual({ idle, moving, idleAgain: isHidden(container) }, { idle: true, moving: false, idleAgain: true });
-	}));
+	test('allows a zero delay without disabling auto-hide', () =>
+		runWithFakedTimers({}, async () => {
+			const { container, configurationService } = createController();
+			await setConfiguration(configurationService, delaySetting, 0);
+			await timeout(0);
+			const idle = isHidden(container);
+			moveMouse(container);
+			const moving = isHidden(container);
+			await timeout(0);
+			assert.deepStrictEqual({ idle, moving, idleAgain: isHidden(container) }, { idle: true, moving: false, idleAgain: true });
+		}));
 
-	test('applies setting changes immediately and cancels pending hides', () => runWithFakedTimers({}, async () => {
-		const { container, configurationService } = createController();
-		await timeout(2000);
-		const states = [isHidden(container)];
-		await setConfiguration(configurationService, setting, false);
-		states.push(isHidden(container));
-		moveMouse(container);
-		await timeout(2000);
-		states.push(isHidden(container));
-		await setConfiguration(configurationService, setting, true);
-		await timeout(1999);
-		states.push(isHidden(container));
-		await setConfiguration(configurationService, setting, false);
-		await timeout(1);
-		states.push(isHidden(container));
-		await setConfiguration(configurationService, setting, true);
-		await timeout(2000);
-		states.push(isHidden(container));
-		assert.deepStrictEqual(states, [true, false, false, false, false, true]);
-	}));
+	test('applies setting changes immediately and cancels pending hides', () =>
+		runWithFakedTimers({}, async () => {
+			const { container, configurationService } = createController();
+			await timeout(2000);
+			const states = [isHidden(container)];
+			await setConfiguration(configurationService, setting, false);
+			states.push(isHidden(container));
+			moveMouse(container);
+			await timeout(2000);
+			states.push(isHidden(container));
+			await setConfiguration(configurationService, setting, true);
+			await timeout(1999);
+			states.push(isHidden(container));
+			await setConfiguration(configurationService, setting, false);
+			await timeout(1);
+			states.push(isHidden(container));
+			await setConfiguration(configurationService, setting, true);
+			await timeout(2000);
+			states.push(isHidden(container));
+			assert.deepStrictEqual(states, [true, false, false, false, false, true]);
+		}));
 
-	test('disposal clears idle state, timers and listeners', () => runWithFakedTimers({}, async () => {
-		const { container, controller, configurationService } = createController();
-		await timeout(2000);
-		const beforeDisposal = isHidden(container);
-		controller.dispose();
-		const afterDisposal = isHidden(container);
-		moveMouse(container);
-		await setConfiguration(configurationService, setting, true);
-		await timeout(2000);
-		assert.deepStrictEqual({ beforeDisposal, afterDisposal, afterMovement: isHidden(container) }, {
-			beforeDisposal: true, afterDisposal: false, afterMovement: false
-		});
-	}));
+	test('disposal clears idle state, timers and listeners', () =>
+		runWithFakedTimers({}, async () => {
+			const { container, controller, configurationService } = createController();
+			await timeout(2000);
+			const beforeDisposal = isHidden(container);
+			controller.dispose();
+			const afterDisposal = isHidden(container);
+			moveMouse(container);
+			await setConfiguration(configurationService, setting, true);
+			await timeout(2000);
+			assert.deepStrictEqual(
+				{ beforeDisposal, afterDisposal, afterMovement: isHidden(container) },
+				{
+					beforeDisposal: true,
+					afterDisposal: false,
+					afterMovement: false
+				}
+			);
+		}));
 
-	test('disposal cancels a pending idle timeout', () => runWithFakedTimers({}, async () => {
-		const { container, controller } = createController();
-		await timeout(1999);
-		controller.dispose();
-		await timeout(2000);
-		assert.strictEqual(isHidden(container), false);
-	}));
+	test('disposal cancels a pending idle timeout', () =>
+		runWithFakedTimers({}, async () => {
+			const { container, controller } = createController();
+			await timeout(1999);
+			controller.dispose();
+			await timeout(2000);
+			assert.strictEqual(isHidden(container), false);
+		}));
 
 	test('tracks auxiliary windows independently and releases closed containers', async () => {
 		const { container, addedContainer } = createController();
@@ -230,15 +255,18 @@ suite('Sash grippers', () => {
 		auxiliaryDisposables.dispose();
 		auxiliaryContainer.setAttribute(SASH_GRIPPERS_HIDDEN_ATTRIBUTE, '');
 		moveMouse(auxiliaryContainer, 2);
-		assert.deepStrictEqual({ idle, mainMoving, auxiliaryMoving, closedListenerRemoved: isHidden(auxiliaryContainer) }, {
-			idle: [true, true],
-			mainMoving: [false, true],
-			auxiliaryMoving: [false, false],
-			closedListenerRemoved: true
-		});
+		assert.deepStrictEqual(
+			{ idle, mainMoving, auxiliaryMoving, closedListenerRemoved: isHidden(auxiliaryContainer) },
+			{
+				idle: [true, true],
+				mainMoving: [false, true],
+				auxiliaryMoving: [false, false],
+				closedListenerRemoved: true
+			}
+		);
 	}).timeout(10000);
 
-	test('an auxiliary window keeps its own idle state while it mirrors the class of the main window\'s container', async () => {
+	test(`an auxiliary window keeps its own idle state while it mirrors the class of the main window's container`, async () => {
 		const { container, addedContainer } = createController();
 		const frame = append(document.body, $<HTMLIFrameElement>('iframe'));
 		store.add(toDisposable(() => frame.remove()));
@@ -254,11 +282,14 @@ suite('Sash grippers', () => {
 		auxiliaryWindow.dispatchEvent(new auxiliaryWindow.MouseEvent('mousemove', { screenX: 5 }));
 		container.classList.add('some-main-window-state');
 		await timeout(0);
-		assert.deepStrictEqual({ main: isHidden(container), auxiliary: isHidden(auxiliaryContainer), mirrored: auxiliaryContainer.classList.contains('some-main-window-state') }, {
-			main: true,
-			auxiliary: false,
-			mirrored: true,
-		});
+		assert.deepStrictEqual(
+			{ main: isHidden(container), auxiliary: isHidden(auxiliaryContainer), mirrored: auxiliaryContainer.classList.contains('some-main-window-state') },
+			{
+				main: true,
+				auxiliary: false,
+				mirrored: true
+			}
+		);
 	}).timeout(10000);
 
 	test('releases auxiliary windows that were already open at startup', async () => {
@@ -283,11 +314,12 @@ suite('Sash grippers', () => {
 		container.style.setProperty('--vscode-sash-hoverBorder', '#123456');
 		const sashes = [append(container, $('.monaco-sash.vertical')), append(container, $('.monaco-sash.horizontal'))];
 		const targetWindow = getWindow(container);
-		const snapshot = () => sashes.map(sash => ({
-			opacity: targetWindow.getComputedStyle(sash, '::after').opacity,
-			pointerEvents: targetWindow.getComputedStyle(sash).pointerEvents,
-			highlight: targetWindow.getComputedStyle(sash, '::before').backgroundColor
-		}));
+		const snapshot = () =>
+			sashes.map(sash => ({
+				opacity: targetWindow.getComputedStyle(sash, '::after').opacity,
+				pointerEvents: targetWindow.getComputedStyle(sash).pointerEvents,
+				highlight: targetWindow.getComputedStyle(sash, '::before').backgroundColor
+			}));
 		const visible = snapshot();
 		container.setAttribute(SASH_GRIPPERS_HIDDEN_ATTRIBUTE, '');
 		const hidden = snapshot();
@@ -299,12 +331,15 @@ suite('Sash grippers', () => {
 		const resting = { opacity: '1', pointerEvents: 'auto', highlight: 'rgba(0, 0, 0, 0)' };
 		const idle = { ...resting, opacity: '0' };
 		const active = { ...idle, highlight: 'rgb(18, 52, 86)' };
-		assert.deepStrictEqual({ visible, hidden, interacting, interactingWhileVisible }, {
-			visible: [resting, resting],
-			hidden: [idle, idle],
-			interacting: [active, active],
-			interactingWhileVisible: [active, active]
-		});
+		assert.deepStrictEqual(
+			{ visible, hidden, interacting, interactingWhileVisible },
+			{
+				visible: [resting, resting],
+				hidden: [idle, idle],
+				interacting: [active, active],
+				interactingWhileVisible: [active, active]
+			}
+		);
 	});
 
 	test('idle styling does not reach elements outside the sashes', () => {
@@ -315,14 +350,17 @@ suite('Sash grippers', () => {
 		const targetWindow = getWindow(container);
 		const snapshot = () => ({
 			content: targetWindow.getComputedStyle(content).getPropertyValue('--sash-grip-opacity'),
-			sash: targetWindow.getComputedStyle(sash).getPropertyValue('--sash-grip-opacity'),
+			sash: targetWindow.getComputedStyle(sash).getPropertyValue('--sash-grip-opacity')
 		});
 		const visible = snapshot();
 		container.setAttribute(SASH_GRIPPERS_HIDDEN_ATTRIBUTE, '');
-		assert.deepStrictEqual({ visible, hidden: snapshot() }, {
-			visible: { content: '', sash: '' },
-			hidden: { content: '', sash: '0' },
-		});
+		assert.deepStrictEqual(
+			{ visible, hidden: snapshot() },
+			{
+				visible: { content: '', sash: '' },
+				hidden: { content: '', sash: '0' }
+			}
+		);
 	});
 
 	test('fades in both directions and respects reduced motion on the workbench root', () => {
@@ -351,11 +389,14 @@ suite('Sash grippers', () => {
 		container.setAttribute(SASH_GRIPPERS_HIDDEN_ATTRIBUTE, '');
 		const reducedMotionOut = opacity();
 		container.removeAttribute(SASH_GRIPPERS_HIDDEN_ATTRIBUTE);
-		assert.deepStrictEqual({ fadeOut, fadeIn, reducedMotionOut, reducedMotionIn: opacity() }, {
-			fadeOut: { duration: '0.3s', intermediate: true, final: 0 },
-			fadeIn: { duration: '0.15s', intermediate: true, final: 1 },
-			reducedMotionOut: 0,
-			reducedMotionIn: 1
-		});
+		assert.deepStrictEqual(
+			{ fadeOut, fadeIn, reducedMotionOut, reducedMotionIn: opacity() },
+			{
+				fadeOut: { duration: '0.3s', intermediate: true, final: 0 },
+				fadeIn: { duration: '0.15s', intermediate: true, final: 1 },
+				reducedMotionOut: 0,
+				reducedMotionIn: 1
+			}
+		);
 	});
 });

@@ -70,7 +70,7 @@ suite('Agents Window titlebar copy experiment', () => {
 		const expansionRequests: DeferredPromise<string | number | boolean | undefined>[] = [];
 		const sharedExpansionRequests: DeferredPromise<string | number | boolean | undefined>[] = [];
 		const queriedTreatments: string[] = [];
-		const assignment = new class extends NullWorkbenchAssignmentService {
+		const assignment = new (class extends NullWorkbenchAssignmentService {
 			override readonly onDidRefetchAssignments = refetched.event;
 			override async getTreatment<T extends string | number | boolean>(name: string): Promise<T | undefined> {
 				const request = new DeferredPromise<string | number | boolean | undefined>();
@@ -82,21 +82,23 @@ suite('Agents Window titlebar copy experiment', () => {
 					queriedTreatments.push(name);
 					requests.push(request);
 				}
-				return await request.p as T | undefined;
+				return (await request.p) as T | undefined;
 			}
-		}();
+		})();
 		const telemetry = new TestExperimentTriggerTelemetryService();
 		const warnings: string[] = [];
-		const log = new class extends NullLogService {
+		const log = new (class extends NullLogService {
 			override warn(message: string): void {
 				warnings.push(message);
 			}
-		}();
+		})();
 		let factory: IActionViewItemFactory | undefined;
 		let hoverContent: IManagedHoverContent;
 		const hover = upcastPartial<IManagedHover>({
-			dispose: () => { },
-			update: content => { hoverContent = content; },
+			dispose: () => {},
+			update: content => {
+				hoverContent = content;
+			}
 		});
 		const configuration = iconConfiguration ?? new TestConfigurationService({ [AGENTS_WINDOW_TITLE_BAR_ICONS_SETTING]: true });
 		disposables.add(configuration.onDidChangeConfigurationEmitter);
@@ -104,12 +106,15 @@ suite('Agents Window titlebar copy experiment', () => {
 		instantiation.stub(IStorageService, storage);
 		instantiation.stub(IContextKeyService, disposables.add(new MockContextKeyService()));
 		instantiation.stub(IProductService, upcastPartial<IProductService>({}));
-		instantiation.stub(IActionViewItemService, upcastPartial<IActionViewItemService>({
-			register: (_menu, _command, provider) => {
-				factory = provider;
-				return Disposable.None;
-			},
-		}));
+		instantiation.stub(
+			IActionViewItemService,
+			upcastPartial<IActionViewItemService>({
+				register: (_menu, _command, provider) => {
+					factory = provider;
+					return Disposable.None;
+				}
+			})
+		);
 		instantiation.stub(IWorkbenchAssignmentService, assignment);
 		instantiation.stub(ITelemetryService, telemetry);
 		instantiation.stub(ILogService, log);
@@ -118,7 +123,11 @@ suite('Agents Window titlebar copy experiment', () => {
 		disposables.add(instantiation.createInstance(OpenWorkspaceInAgentsContribution));
 		assert.ok(factory);
 		let actionRuns = 0;
-		const action = disposables.add(new Action('test', 'Open in Agents', undefined, true, async () => { actionRuns++; }));
+		const action = disposables.add(
+			new Action('test', 'Open in Agents', undefined, true, async () => {
+				actionRuns++;
+			})
+		);
 		const item = factory(action, {}, instantiation, 1);
 		assert.ok(item instanceof BaseActionViewItem);
 		disposables.add(item);
@@ -129,7 +138,7 @@ suite('Agents Window titlebar copy experiment', () => {
 			ariaLabel: container.getAttribute('aria-label'),
 			hoverContent,
 			actionLabel: action.label,
-			triggers: [...telemetry.triggers],
+			triggers: [...telemetry.triggers]
 		});
 		const resolve = async (value: string | number | boolean | undefined, index = requests.length - 1) => {
 			await requests[index].complete(value);
@@ -140,24 +149,43 @@ suite('Agents Window titlebar copy experiment', () => {
 			await sharedExpansionRequests[index].complete(value);
 			await timeout(0);
 		};
-		const resolveExpansion = async (value: string | number | boolean | undefined, index = expansionRequests.length - 1, sharedValue?: string | number | boolean) => {
+		const resolveExpansion = async (
+			value: string | number | boolean | undefined,
+			index = expansionRequests.length - 1,
+			sharedValue?: string | number | boolean
+		) => {
 			await expansionRequests[index].complete(value);
 			await sharedExpansionRequests[index].complete(sharedValue);
 			await timeout(0);
 		};
-		return { storage, telemetry, createFirstSession, refetched, requests, expansionRequests, sharedExpansionRequests, queriedTreatments, warnings, item, container, resolve, resolveExpansion, resolveSharedExpansion, snapshot, getActionRuns: () => actionRuns };
+		return {
+			storage,
+			telemetry,
+			createFirstSession,
+			refetched,
+			requests,
+			expansionRequests,
+			sharedExpansionRequests,
+			queriedTreatments,
+			warnings,
+			item,
+			container,
+			resolve,
+			resolveExpansion,
+			resolveSharedExpansion,
+			snapshot,
+			getActionRuns: () => actionRuns
+		};
 	}
 
 	for (const useCodicons of [false, true]) {
 		test(`uses the ${useCodicons ? 'codicon' : 'branded'} title-bar icon in the ${useCodicons ? 'treatment' : 'control'} arm and logs its trigger`, async () => {
-			const configuration = new class extends TestConfigurationService {
+			const configuration = new (class extends TestConfigurationService {
 				override inspect<T>(key: string) {
 					const inspected = super.inspect<T>(key);
-					return key === AGENTS_WINDOW_TITLE_BAR_ICONS_SETTING
-						? { ...inspected, userValue: undefined, userLocalValue: undefined }
-						: inspected;
+					return key === AGENTS_WINDOW_TITLE_BAR_ICONS_SETTING ? { ...inspected, userValue: undefined, userLocalValue: undefined } : inspected;
 				}
-			}({ [AGENTS_WINDOW_TITLE_BAR_ICONS_SETTING]: useCodicons });
+			})({ [AGENTS_WINDOW_TITLE_BAR_ICONS_SETTING]: useCodicons });
 			const h = createHarness(undefined, configuration);
 			const icon = h.container.querySelector<HTMLElement>('.open-in-agents-titlebar-widget-icon')!;
 			icon.style.cssText = 'width: 16px; height: 16px';
@@ -168,29 +196,34 @@ suite('Agents Window titlebar copy experiment', () => {
 			assert.deepStrictEqual(h.snapshot().triggers, []);
 			root.style.display = '';
 			await triggered;
-			assert.deepStrictEqual({
-				hasCodicon: icon?.classList.contains('codicon'),
-				triggerLogged: h.snapshot().triggers.includes(`config.${AGENTS_WINDOW_TITLE_BAR_ICONS_SETTING}`),
-			}, { hasCodicon: useCodicons, triggerLogged: true });
+			assert.deepStrictEqual(
+				{
+					hasCodicon: icon?.classList.contains('codicon'),
+					triggerLogged: h.snapshot().triggers.includes(`config.${AGENTS_WINDOW_TITLE_BAR_ICONS_SETTING}`)
+				},
+				{ hasCodicon: useCodicons, triggerLogged: true }
+			);
 
 			await configuration.setUserConfiguration(AGENTS_WINDOW_TITLE_BAR_ICONS_SETTING, !useCodicons);
-			configuration.onDidChangeConfigurationEmitter.fire(new class extends mock<IConfigurationChangeEvent>() {
-				override affectsConfiguration(section: string): boolean {
-					return section === AGENTS_WINDOW_TITLE_BAR_ICONS_SETTING;
-				}
-			}());
+			configuration.onDidChangeConfigurationEmitter.fire(
+				new (class extends mock<IConfigurationChangeEvent>() {
+					override affectsConfiguration(section: string): boolean {
+						return section === AGENTS_WINDOW_TITLE_BAR_ICONS_SETTING;
+					}
+				})()
+			);
 			assert.strictEqual(icon?.classList.contains('codicon'), !useCodicons);
 		});
 
 		test(`logs the Agents icon trigger when a user resets to the ${useCodicons ? 'codicon' : 'branded'} default`, async () => {
 			const setting = AGENTS_WINDOW_TITLE_BAR_ICONS_SETTING;
-			const configuration = new class extends TestConfigurationService {
+			const configuration = new (class extends TestConfigurationService {
 				usingDefault = false;
 				override inspect<T>(key: string) {
 					const inspected = super.inspect<T>(key);
 					return key === setting && this.usingDefault ? { ...inspected, userValue: undefined, userLocalValue: undefined } : inspected;
 				}
-			}({ [setting]: !useCodicons });
+			})({ [setting]: !useCodicons });
 			const h = createHarness(undefined, configuration);
 			h.container.querySelector<HTMLElement>('.open-in-agents-titlebar-widget-icon')!.style.cssText = 'width: 16px; height: 16px';
 			attach(h.container);
@@ -199,19 +232,22 @@ suite('Agents Window titlebar copy experiment', () => {
 			await configuration.setUserConfiguration(setting, useCodicons);
 			configuration.usingDefault = true;
 			const triggered = Event.toPromise(h.telemetry.onDidTrigger);
-			const change = new class extends mock<IConfigurationChangeEvent>() {
+			const change = new (class extends mock<IConfigurationChangeEvent>() {
 				override affectsConfiguration(section: string): boolean {
 					return section === setting;
 				}
-			}();
+			})();
 			configuration.onDidChangeConfigurationEmitter.fire(change);
 			configuration.onDidChangeConfigurationEmitter.fire(change);
 			await triggered;
-			assert.deepStrictEqual({
-				beforeReset,
-				hasCodicon: h.container.querySelector('.open-in-agents-titlebar-widget-icon')?.classList.contains('codicon'),
-				triggers: h.snapshot().triggers,
-			}, { beforeReset: [], hasCodicon: useCodicons, triggers: [`config.${setting}`] });
+			assert.deepStrictEqual(
+				{
+					beforeReset,
+					hasCodicon: h.container.querySelector('.open-in-agents-titlebar-widget-icon')?.classList.contains('codicon'),
+					triggers: h.snapshot().triggers
+				},
+				{ beforeReset: [], hasCodicon: useCodicons, triggers: [`config.${setting}`] }
+			);
 		});
 	}
 
@@ -245,7 +281,7 @@ suite('Agents Window titlebar copy experiment', () => {
 				ariaLabel: `${value ?? 'Open in Agents Window'} (shortcut)`,
 				hoverContent: `${value ?? 'Open in Agents Window'} (shortcut)`,
 				actionLabel: 'Open in Agents',
-				triggers: [treatmentName],
+				triggers: [treatmentName]
 			});
 		});
 	}
@@ -253,46 +289,55 @@ suite('Agents Window titlebar copy experiment', () => {
 	for (const sessionCount of [1, 2]) {
 		test(`keeps default copy without querying or triggering for ${sessionCount} existing sessions`, () => {
 			const h = createHarness(sessionCount);
-			assert.deepStrictEqual({ snapshot: h.snapshot(), queried: h.queriedTreatments }, {
-				snapshot: {
-					label: 'Open in Agents',
-					ariaLabel: 'Open in Agents Window (shortcut)',
-					hoverContent: 'Open in Agents Window (shortcut)',
-					actionLabel: 'Open in Agents',
-					triggers: [],
-				},
-				queried: [],
-			});
+			assert.deepStrictEqual(
+				{ snapshot: h.snapshot(), queried: h.queriedTreatments },
+				{
+					snapshot: {
+						label: 'Open in Agents',
+						ariaLabel: 'Open in Agents Window (shortcut)',
+						hoverContent: 'Open in Agents Window (shortcut)',
+						actionLabel: 'Open in Agents',
+						triggers: []
+					},
+					queried: []
+				}
+			);
 		});
 	}
 
 	test('uses a zero session count for eligibility without writing additional storage', async () => {
 		const h = createHarness(0);
 		await h.resolve('Try Agents');
-		assert.deepStrictEqual({
-			label: h.snapshot().label,
-			application: h.storage.keys(StorageScope.APPLICATION, StorageTarget.MACHINE),
-			shared: h.storage.keys(StorageScope.APPLICATION_SHARED, StorageTarget.MACHINE),
-		}, {
-			label: 'Try Agents',
-			application: [AGENTS_WINDOW_TOTAL_SESSIONS_STORAGE_KEY],
-			shared: [],
-		});
+		assert.deepStrictEqual(
+			{
+				label: h.snapshot().label,
+				application: h.storage.keys(StorageScope.APPLICATION, StorageTarget.MACHINE),
+				shared: h.storage.keys(StorageScope.APPLICATION_SHARED, StorageTarget.MACHINE)
+			},
+			{
+				label: 'Try Agents',
+				application: [AGENTS_WINDOW_TOTAL_SESSIONS_STORAGE_KEY],
+				shared: []
+			}
+		);
 	});
 
 	for (const value of ['', '   ', false, 42]) {
 		test(`logs and falls back for invalid treatment ${JSON.stringify(value)}`, async () => {
 			const h = createHarness();
 			await h.resolve(value);
-			assert.deepStrictEqual({
-				label: h.snapshot().label,
-				triggers: h.snapshot().triggers,
-				warnings: h.warnings,
-			}, {
-				label: 'Open in Agents',
-				triggers: [treatmentName],
-				warnings: [`[OpenWorkspaceInAgentsTitleBarWidget] Ignoring invalid ${treatmentName} treatment`],
-			});
+			assert.deepStrictEqual(
+				{
+					label: h.snapshot().label,
+					triggers: h.snapshot().triggers,
+					warnings: h.warnings
+				},
+				{
+					label: 'Open in Agents',
+					triggers: [treatmentName],
+					warnings: [`[OpenWorkspaceInAgentsTitleBarWidget] Ignoring invalid ${treatmentName} treatment`]
+				}
+			);
 		});
 	}
 
@@ -304,17 +349,20 @@ suite('Agents Window titlebar copy experiment', () => {
 		const refreshed = h.snapshot().label;
 		h.createFirstSession();
 		h.refetched.fire();
-		assert.deepStrictEqual({ refreshed, snapshot: h.snapshot(), queries: h.queriedTreatments }, {
-			refreshed: 'New assignment',
-			snapshot: {
-				label: 'Open in Agents',
-				ariaLabel: 'Open in Agents Window (shortcut)',
-				hoverContent: 'Open in Agents Window (shortcut)',
-				actionLabel: 'Open in Agents',
-				triggers: [treatmentName],
-			},
-			queries: [treatmentName, treatmentName],
-		});
+		assert.deepStrictEqual(
+			{ refreshed, snapshot: h.snapshot(), queries: h.queriedTreatments },
+			{
+				refreshed: 'New assignment',
+				snapshot: {
+					label: 'Open in Agents',
+					ariaLabel: 'Open in Agents Window (shortcut)',
+					hoverContent: 'Open in Agents Window (shortcut)',
+					actionLabel: 'Open in Agents',
+					triggers: [treatmentName]
+				},
+				queries: [treatmentName, treatmentName]
+			}
+		);
 	});
 
 	test('does not apply or trigger a pending assignment after the first session', async () => {
@@ -337,10 +385,13 @@ suite('Agents Window titlebar copy experiment', () => {
 		h.refetched.fire();
 		await h.requests[1].error(new Error('Assignment unavailable'));
 		await timeout(0);
-		assert.deepStrictEqual({ label: h.snapshot().label, warnings: h.warnings }, {
-			label: 'Try Agents',
-			warnings: ['[OpenWorkspaceInAgentsTitleBarWidget] Failed to resolve treatments'],
-		});
+		assert.deepStrictEqual(
+			{ label: h.snapshot().label, warnings: h.warnings },
+			{
+				label: 'Try Agents',
+				warnings: ['[OpenWorkspaceInAgentsTitleBarWidget] Failed to resolve treatments']
+			}
+		);
 	});
 
 	for (const sessionCount of [0, 2]) {
@@ -353,19 +404,22 @@ suite('Agents Window titlebar copy experiment', () => {
 				h.container.dispatchEvent(new MouseEvent('mouseenter'));
 				h.container.dispatchEvent(new MouseEvent('mouseleave'));
 				h.container.dispatchEvent(new MouseEvent('mouseenter'));
-				assert.deepStrictEqual({
-					before,
-					expandOnHover: h.container.classList.contains('expand-on-hover'),
-					beforeHover,
-					triggers: h.snapshot().triggers,
-					ariaLabel: h.snapshot().ariaLabel,
-				}, {
-					before: true,
-					expandOnHover: value ?? true,
-					beforeHover: [],
-					triggers: [expansionTreatmentName, sharedExpansionTreatmentName],
-					ariaLabel: 'Open in Agents Window (shortcut)',
-				});
+				assert.deepStrictEqual(
+					{
+						before,
+						expandOnHover: h.container.classList.contains('expand-on-hover'),
+						beforeHover,
+						triggers: h.snapshot().triggers,
+						ariaLabel: h.snapshot().ariaLabel
+					},
+					{
+						before: true,
+						expandOnHover: value ?? true,
+						beforeHover: [],
+						triggers: [expansionTreatmentName, sharedExpansionTreatmentName],
+						ariaLabel: 'Open in Agents Window (shortcut)'
+					}
+				);
 			});
 		}
 	}
@@ -374,13 +428,16 @@ suite('Agents Window titlebar copy experiment', () => {
 		test(`invalid expansion treatment logs and retains default (${JSON.stringify(value)})`, async () => {
 			const h = createHarness(2);
 			await h.resolveExpansion(value);
-			assert.deepStrictEqual({
-				expandOnHover: h.container.classList.contains('expand-on-hover'),
-				warnings: h.warnings,
-			}, {
-				expandOnHover: true,
-				warnings: [`[OpenWorkspaceInAgentsTitleBarWidget] Ignoring invalid ${expansionTreatmentName} treatment`],
-			});
+			assert.deepStrictEqual(
+				{
+					expandOnHover: h.container.classList.contains('expand-on-hover'),
+					warnings: h.warnings
+				},
+				{
+					expandOnHover: true,
+					warnings: [`[OpenWorkspaceInAgentsTitleBarWidget] Ignoring invalid ${expansionTreatmentName} treatment`]
+				}
+			);
 		});
 	}
 
@@ -392,11 +449,14 @@ suite('Agents Window titlebar copy experiment', () => {
 		h.createFirstSession();
 		h.refetched.fire();
 		await h.resolveExpansion(true);
-		assert.deepStrictEqual({
-			disabled,
-			refreshed: h.container.classList.contains('expand-on-hover'),
-			triggers: h.snapshot().triggers,
-		}, { disabled: false, refreshed: true, triggers: [expansionTreatmentName, sharedExpansionTreatmentName] });
+		assert.deepStrictEqual(
+			{
+				disabled,
+				refreshed: h.container.classList.contains('expand-on-hover'),
+				triggers: h.snapshot().triggers
+			},
+			{ disabled: false, refreshed: true, triggers: [expansionTreatmentName, sharedExpansionTreatmentName] }
+		);
 	});
 
 	test('ignores stale expansion assignments and does not update after disposal', async () => {
@@ -409,11 +469,14 @@ suite('Agents Window titlebar copy experiment', () => {
 		h.item.dispose();
 		await h.resolveExpansion(true, 2);
 		h.container.dispatchEvent(new MouseEvent('mouseenter'));
-		assert.deepStrictEqual({
-			latest,
-			afterDisposal: h.container.classList.contains('expand-on-hover'),
-			triggers: h.snapshot().triggers,
-		}, { latest: false, afterDisposal: false, triggers: [] });
+		assert.deepStrictEqual(
+			{
+				latest,
+				afterDisposal: h.container.classList.contains('expand-on-hover'),
+				triggers: h.snapshot().triggers
+			},
+			{ latest: false, afterDisposal: false, triggers: [] }
+		);
 	});
 
 	test('keeps resolved expansion state when refetch fails', async () => {
@@ -422,13 +485,16 @@ suite('Agents Window titlebar copy experiment', () => {
 		h.refetched.fire();
 		await h.expansionRequests[1].error(new Error('Assignment unavailable'));
 		await timeout(0);
-		assert.deepStrictEqual({
-			expandOnHover: h.container.classList.contains('expand-on-hover'),
-			warnings: h.warnings,
-		}, {
-			expandOnHover: false,
-			warnings: ['[OpenWorkspaceInAgentsTitleBarWidget] Failed to resolve treatments'],
-		});
+		assert.deepStrictEqual(
+			{
+				expandOnHover: h.container.classList.contains('expand-on-hover'),
+				warnings: h.warnings
+			},
+			{
+				expandOnHover: false,
+				warnings: ['[OpenWorkspaceInAgentsTitleBarWidget] Failed to resolve treatments']
+			}
+		);
 	});
 
 	test('disabled hover expansion preserves copy treatment, tooltip, accessible name, and action execution', async () => {
@@ -438,21 +504,24 @@ suite('Agents Window titlebar copy experiment', () => {
 		h.container.dispatchEvent(new MouseEvent('mouseenter'));
 		h.container.dispatchEvent(new MouseEvent('click'));
 		await timeout(0);
-		assert.deepStrictEqual({
-			snapshot: h.snapshot(),
-			expandOnHover: h.container.classList.contains('expand-on-hover'),
-			actionRuns: h.getActionRuns(),
-		}, {
-			snapshot: {
-				label: 'Try Agents',
-				ariaLabel: 'Try Agents (shortcut)',
-				hoverContent: 'Try Agents (shortcut)',
-				actionLabel: 'Open in Agents',
-				triggers: [treatmentName, expansionTreatmentName, sharedExpansionTreatmentName],
+		assert.deepStrictEqual(
+			{
+				snapshot: h.snapshot(),
+				expandOnHover: h.container.classList.contains('expand-on-hover'),
+				actionRuns: h.getActionRuns()
 			},
-			expandOnHover: false,
-			actionRuns: 1,
-		});
+			{
+				snapshot: {
+					label: 'Try Agents',
+					ariaLabel: 'Try Agents (shortcut)',
+					hoverContent: 'Try Agents (shortcut)',
+					actionLabel: 'Open in Agents',
+					triggers: [treatmentName, expansionTreatmentName, sharedExpansionTreatmentName]
+				},
+				expandOnHover: false,
+				actionRuns: 1
+			}
+		);
 	});
 
 	for (const expandOnHover of [true, false]) {
@@ -465,23 +534,26 @@ suite('Agents Window titlebar copy experiment', () => {
 			await h.expansionRequests[0].complete(!expandOnHover);
 			h.container.dispatchEvent(new MouseEvent('click'));
 			await timeout(0);
-			assert.deepStrictEqual({
-				beforeExistingAssignment,
-				expandOnHover: h.container.classList.contains('expand-on-hover'),
-				snapshot: h.snapshot(),
-				actionRuns: h.getActionRuns(),
-			}, {
-				beforeExistingAssignment: expandOnHover,
-				expandOnHover,
-				snapshot: {
-					label: 'Try Agents',
-					ariaLabel: 'Try Agents (shortcut)',
-					hoverContent: 'Try Agents (shortcut)',
-					actionLabel: 'Open in Agents',
-					triggers: [treatmentName, sharedExpansionTreatmentName],
+			assert.deepStrictEqual(
+				{
+					beforeExistingAssignment,
+					expandOnHover: h.container.classList.contains('expand-on-hover'),
+					snapshot: h.snapshot(),
+					actionRuns: h.getActionRuns()
 				},
-				actionRuns: 1,
-			});
+				{
+					beforeExistingAssignment: expandOnHover,
+					expandOnHover,
+					snapshot: {
+						label: 'Try Agents',
+						ariaLabel: 'Try Agents (shortcut)',
+						hoverContent: 'Try Agents (shortcut)',
+						actionLabel: 'Open in Agents',
+						triggers: [treatmentName, sharedExpansionTreatmentName]
+					},
+					actionRuns: 1
+				}
+			);
 		});
 	}
 
@@ -492,15 +564,18 @@ suite('Agents Window titlebar copy experiment', () => {
 		await timeout(0);
 		const beforeSharedAssignment = h.snapshot().triggers;
 		await h.resolveSharedExpansion(true);
-		assert.deepStrictEqual({
-			beforeSharedAssignment,
-			expandOnHover: h.container.classList.contains('expand-on-hover'),
-			triggers: h.snapshot().triggers,
-		}, {
-			beforeSharedAssignment: [],
-			expandOnHover: true,
-			triggers: [sharedExpansionTreatmentName],
-		});
+		assert.deepStrictEqual(
+			{
+				beforeSharedAssignment,
+				expandOnHover: h.container.classList.contains('expand-on-hover'),
+				triggers: h.snapshot().triggers
+			},
+			{
+				beforeSharedAssignment: [],
+				expandOnHover: true,
+				triggers: [sharedExpansionTreatmentName]
+			}
+		);
 	});
 
 	for (const sharedExpansion of [undefined, true, false]) {
@@ -511,26 +586,27 @@ suite('Agents Window titlebar copy experiment', () => {
 			h.container.dispatchEvent(new MouseEvent('mouseenter'));
 			const beforeSharedAssignment = {
 				expandOnHover: h.container.classList.contains('expand-on-hover'),
-				triggers: h.snapshot().triggers,
+				triggers: h.snapshot().triggers
 			};
 			h.container.dispatchEvent(new MouseEvent('mouseleave'));
 			await h.resolveSharedExpansion(sharedExpansion);
 			const afterSharedAssignment = {
 				expandOnHover: h.container.classList.contains('expand-on-hover'),
-				triggers: h.snapshot().triggers,
+				triggers: h.snapshot().triggers
 			};
 			h.container.dispatchEvent(new MouseEvent('mouseenter'));
-			assert.deepStrictEqual({
-				beforeSharedAssignment,
-				afterSharedAssignment,
-				triggersAfterHover: h.snapshot().triggers,
-			}, {
-				beforeSharedAssignment: { expandOnHover: true, triggers: [] },
-				afterSharedAssignment: { expandOnHover: sharedExpansion ?? false, triggers: [] },
-				triggersAfterHover: sharedExpansion === undefined
-					? [expansionTreatmentName, sharedExpansionTreatmentName]
-					: [sharedExpansionTreatmentName],
-			});
+			assert.deepStrictEqual(
+				{
+					beforeSharedAssignment,
+					afterSharedAssignment,
+					triggersAfterHover: h.snapshot().triggers
+				},
+				{
+					beforeSharedAssignment: { expandOnHover: true, triggers: [] },
+					afterSharedAssignment: { expandOnHover: sharedExpansion ?? false, triggers: [] },
+					triggersAfterHover: sharedExpansion === undefined ? [expansionTreatmentName, sharedExpansionTreatmentName] : [sharedExpansionTreatmentName]
+				}
+			);
 		});
 	}
 
@@ -543,15 +619,18 @@ suite('Agents Window titlebar copy experiment', () => {
 		await h.resolveSharedExpansion(undefined, 1);
 		const afterStaleAssignment = h.snapshot().triggers;
 		await h.resolveSharedExpansion(false, 2);
-		assert.deepStrictEqual({
-			afterStaleAssignment,
-			expandOnHover: h.container.classList.contains('expand-on-hover'),
-			triggers: h.snapshot().triggers,
-		}, {
-			afterStaleAssignment: [sharedExpansionTreatmentName],
-			expandOnHover: false,
-			triggers: [sharedExpansionTreatmentName],
-		});
+		assert.deepStrictEqual(
+			{
+				afterStaleAssignment,
+				expandOnHover: h.container.classList.contains('expand-on-hover'),
+				triggers: h.snapshot().triggers
+			},
+			{
+				afterStaleAssignment: [sharedExpansionTreatmentName],
+				expandOnHover: false,
+				triggers: [sharedExpansionTreatmentName]
+			}
+		);
 	});
 
 	test('uses the previous shared assignment for triggers when a refetch fails', async () => {
@@ -562,17 +641,20 @@ suite('Agents Window titlebar copy experiment', () => {
 		const duringRefetch = h.snapshot().triggers;
 		await h.sharedExpansionRequests[1].error(new Error('Assignment unavailable'));
 		await timeout(0);
-		assert.deepStrictEqual({
-			duringRefetch,
-			expandOnHover: h.container.classList.contains('expand-on-hover'),
-			warnings: h.warnings,
-			triggers: h.snapshot().triggers,
-		}, {
-			duringRefetch: [expansionTreatmentName, sharedExpansionTreatmentName],
-			expandOnHover: false,
-			warnings: ['[OpenWorkspaceInAgentsTitleBarWidget] Failed to resolve treatments'],
-			triggers: [expansionTreatmentName, sharedExpansionTreatmentName],
-		});
+		assert.deepStrictEqual(
+			{
+				duringRefetch,
+				expandOnHover: h.container.classList.contains('expand-on-hover'),
+				warnings: h.warnings,
+				triggers: h.snapshot().triggers
+			},
+			{
+				duringRefetch: [expansionTreatmentName, sharedExpansionTreatmentName],
+				expandOnHover: false,
+				warnings: ['[OpenWorkspaceInAgentsTitleBarWidget] Failed to resolve treatments'],
+				triggers: [expansionTreatmentName, sharedExpansionTreatmentName]
+			}
+		);
 	});
 
 	test('applies the shared hover treatment when the existing lookup fails', async () => {
@@ -580,15 +662,18 @@ suite('Agents Window titlebar copy experiment', () => {
 		await h.expansionRequests[0].error(new Error('Assignment unavailable'));
 		await h.resolveSharedExpansion(false);
 		h.container.dispatchEvent(new MouseEvent('mouseenter'));
-		assert.deepStrictEqual({
-			expandOnHover: h.container.classList.contains('expand-on-hover'),
-			warnings: h.warnings,
-			triggers: h.snapshot().triggers,
-		}, {
-			expandOnHover: false,
-			warnings: ['[OpenWorkspaceInAgentsTitleBarWidget] Failed to resolve treatments'],
-			triggers: [sharedExpansionTreatmentName],
-		});
+		assert.deepStrictEqual(
+			{
+				expandOnHover: h.container.classList.contains('expand-on-hover'),
+				warnings: h.warnings,
+				triggers: h.snapshot().triggers
+			},
+			{
+				expandOnHover: false,
+				warnings: ['[OpenWorkspaceInAgentsTitleBarWidget] Failed to resolve treatments'],
+				triggers: [sharedExpansionTreatmentName]
+			}
+		);
 	});
 
 	test('falls back to the existing hover treatment when the shared assignment is removed', async () => {
@@ -598,27 +683,33 @@ suite('Agents Window titlebar copy experiment', () => {
 		const beforeRefetch = h.container.classList.contains('expand-on-hover');
 		h.refetched.fire();
 		await h.resolveSharedExpansion(undefined, 1);
-		assert.deepStrictEqual({
-			beforeRefetch,
-			afterRefetch: h.container.classList.contains('expand-on-hover'),
-			triggers: h.snapshot().triggers,
-		}, {
-			beforeRefetch: false,
-			afterRefetch: true,
-			triggers: [sharedExpansionTreatmentName, expansionTreatmentName],
-		});
+		assert.deepStrictEqual(
+			{
+				beforeRefetch,
+				afterRefetch: h.container.classList.contains('expand-on-hover'),
+				triggers: h.snapshot().triggers
+			},
+			{
+				beforeRefetch: false,
+				afterRefetch: true,
+				triggers: [sharedExpansionTreatmentName, expansionTreatmentName]
+			}
+		);
 	});
 
 	test('invalid shared hover treatment logs and preserves the existing experiment', async () => {
 		const h = createHarness(2);
 		await h.resolveExpansion(false, 0, 'false');
-		assert.deepStrictEqual({
-			expandOnHover: h.container.classList.contains('expand-on-hover'),
-			warnings: h.warnings,
-		}, {
-			expandOnHover: false,
-			warnings: [`[OpenWorkspaceInAgentsTitleBarWidget] Ignoring invalid ${sharedExpansionTreatmentName} treatment`],
-		});
+		assert.deepStrictEqual(
+			{
+				expandOnHover: h.container.classList.contains('expand-on-hover'),
+				warnings: h.warnings
+			},
+			{
+				expandOnHover: false,
+				warnings: [`[OpenWorkspaceInAgentsTitleBarWidget] Ignoring invalid ${sharedExpansionTreatmentName} treatment`]
+			}
+		);
 	});
 
 	test('initial expansion lookup failure logs and preserves enabled default without triggering after hover ends', async () => {
@@ -627,14 +718,17 @@ suite('Agents Window titlebar copy experiment', () => {
 		h.container.dispatchEvent(new MouseEvent('mouseleave'));
 		await h.expansionRequests[0].error(new Error('Assignment unavailable'));
 		await timeout(0);
-		assert.deepStrictEqual({
-			expandOnHover: h.container.classList.contains('expand-on-hover'),
-			warnings: h.warnings,
-			triggers: h.snapshot().triggers,
-		}, {
-			expandOnHover: true,
-			warnings: ['[OpenWorkspaceInAgentsTitleBarWidget] Failed to resolve treatments'],
-			triggers: [],
-		});
+		assert.deepStrictEqual(
+			{
+				expandOnHover: h.container.classList.contains('expand-on-hover'),
+				warnings: h.warnings,
+				triggers: h.snapshot().triggers
+			},
+			{
+				expandOnHover: true,
+				warnings: ['[OpenWorkspaceInAgentsTitleBarWidget] Failed to resolve treatments'],
+				triggers: []
+			}
+		);
 	});
 });

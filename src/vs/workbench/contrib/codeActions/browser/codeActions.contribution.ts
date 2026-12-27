@@ -8,10 +8,8 @@ import { Registry } from '../../../../platform/registry/common/platform.js';
 import { registerWorkbenchContribution2, WorkbenchPhase } from '../../../common/contributions.js';
 import { CodeActionsContribution, editorConfiguration, notebookEditorConfiguration } from './codeActionsContribution.js';
 
-Registry.as<IConfigurationRegistry>(Extensions.Configuration)
-	.registerConfiguration(editorConfiguration);
+Registry.as<IConfigurationRegistry>(Extensions.Configuration).registerConfiguration(editorConfiguration);
 
-Registry.as<IConfigurationRegistry>(Extensions.Configuration)
-	.registerConfiguration(notebookEditorConfiguration);
+Registry.as<IConfigurationRegistry>(Extensions.Configuration).registerConfiguration(notebookEditorConfiguration);
 
 registerWorkbenchContribution2(CodeActionsContribution.ID, CodeActionsContribution, WorkbenchPhase.Eventually);

@@ -19,7 +19,12 @@ import { INativeHostService } from '../../../../platform/native/common/native.js
 import { INotificationService } from '../../../../platform/notification/common/notification.js';
 import { IRemoteAuthorityResolverService } from '../../../../platform/remote/common/remoteAuthorityResolver.js';
 import { ITunnelService } from '../../../../platform/tunnel/common/tunnel.js';
-import { FindInFrameOptions, IWebviewManagerService, WebviewWebContentsId, WebviewWindowId } from '../../../../platform/webview/common/webviewManagerService.js';
+import {
+	FindInFrameOptions,
+	IWebviewManagerService,
+	WebviewWebContentsId,
+	WebviewWindowId
+} from '../../../../platform/webview/common/webviewManagerService.js';
 import { IWorkbenchEnvironmentService } from '../../../services/environment/common/environmentService.js';
 import { IRemoteAgentService } from '../../../services/remote/common/remoteAgentService.js';
 import { WebviewThemeDataProvider } from '../browser/themeing.js';
@@ -31,7 +36,6 @@ import { WindowIgnoreMenuShortcutsManager } from './windowIgnoreMenuShortcutsMan
  * Webview backed by an iframe but that uses Electron APIs to power the webview.
  */
 export class ElectronWebviewElement extends WebviewElement {
-
 	private readonly _webviewKeyboardHandler: WindowIgnoreMenuShortcutsManager;
 
 	private _findStarted: boolean = false;
@@ -41,7 +45,9 @@ export class ElectronWebviewElement extends WebviewElement {
 	private readonly _webviewMainService: IWebviewManagerService;
 	private readonly _iframeDelayer = this._register(new Delayer<void>(200));
 
-	protected override get platform() { return 'electron'; }
+	protected override get platform() {
+		return 'electron';
+	}
 
 	constructor(
 		initInfo: WebviewInitInfo,
@@ -57,27 +63,42 @@ export class ElectronWebviewElement extends WebviewElement {
 		@INativeHostService private readonly _nativeHostService: INativeHostService,
 		@IInstantiationService instantiationService: IInstantiationService,
 		@IAccessibilityService accessibilityService: IAccessibilityService,
-		@IRemoteAgentService remoteAgentService: IRemoteAgentService,
+		@IRemoteAgentService remoteAgentService: IRemoteAgentService
 	) {
-		super(initInfo, webviewThemeDataProvider,
-			configurationService, contextMenuService, notificationService, environmentService,
-			logService, remoteAuthorityResolverService, tunnelService, accessibilityService, instantiationService, remoteAgentService);
+		super(
+			initInfo,
+			webviewThemeDataProvider,
+			configurationService,
+			contextMenuService,
+			notificationService,
+			environmentService,
+			logService,
+			remoteAuthorityResolverService,
+			tunnelService,
+			accessibilityService,
+			instantiationService,
+			remoteAgentService
+		);
 
 		this._webviewKeyboardHandler = new WindowIgnoreMenuShortcutsManager(configurationService, mainProcessService, _nativeHostService);
 
 		this._webviewMainService = ProxyChannel.toService<IWebviewManagerService>(mainProcessService.getChannel('webview'));
 
 		if (initInfo.options.enableFindWidget) {
-			this._register(this.onDidHtmlChange((newContent) => {
-				if ((this._findStarted || this._findSelectionRetained) && this._cachedHtmlContent !== newContent) {
-					this.stopFind(false);
-					this._cachedHtmlContent = newContent;
-				}
-			}));
+			this._register(
+				this.onDidHtmlChange(newContent => {
+					if ((this._findStarted || this._findSelectionRetained) && this._cachedHtmlContent !== newContent) {
+						this.stopFind(false);
+						this._cachedHtmlContent = newContent;
+					}
+				})
+			);
 
-			this._register(this._webviewMainService.onFoundInFrame((result) => {
-				this._hasFindResult.fire(result.matches > 0);
-			}));
+			this._register(
+				this._webviewMainService.onFoundInFrame(result => {
+					this._hasFindResult.fire(result.matches > 0);
+				})
+			);
 		}
 	}
 
@@ -96,9 +117,7 @@ export class ElectronWebviewElement extends WebviewElement {
 
 	private get findTarget(): WebviewWebContentsId | WebviewWindowId {
 		const targetWindow = getWindow(this.element);
-		return isAuxiliaryWindow(targetWindow)
-			? { webContentsId: targetWindow.vscodeWindowId }
-			: { windowId: this._nativeHostService.windowId };
+		return isAuxiliaryWindow(targetWindow) ? { webContentsId: targetWindow.vscodeWindowId } : { windowId: this._nativeHostService.windowId };
 	}
 
 	/**
@@ -134,10 +153,12 @@ export class ElectronWebviewElement extends WebviewElement {
 			matchCase: false
 		};
 
-		this._iframeDelayer.trigger(() => {
-			this._findStarted = true;
-			return this._webviewMainService.findInFrame(this.findTarget, this.id, value, options);
-		}).catch(onUnexpectedError);
+		this._iframeDelayer
+			.trigger(() => {
+				this._findStarted = true;
+				return this._webviewMainService.findInFrame(this.findTarget, this.id, value, options);
+			})
+			.catch(onUnexpectedError);
 	}
 
 	public override stopFind(keepSelection?: boolean): void {
@@ -146,9 +167,11 @@ export class ElectronWebviewElement extends WebviewElement {
 		}
 		this._iframeDelayer.cancel();
 		if (this._findStarted || (this._findSelectionRetained && !keepSelection)) {
-			this._webviewMainService.stopFindInFrame(this.findTarget, this.id, {
-				keepSelection
-			}).catch(onUnexpectedError);
+			this._webviewMainService
+				.stopFindInFrame(this.findTarget, this.id, {
+					keepSelection
+				})
+				.catch(onUnexpectedError);
 			this._findSelectionRetained = !!keepSelection;
 		}
 		this._findStarted = false;

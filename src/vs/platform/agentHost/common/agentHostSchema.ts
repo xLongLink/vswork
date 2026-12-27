@@ -4,7 +4,12 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { localize } from '../../../nls.js';
-import { ChatExternalSessionsMode, DEFAULT_EDIT_AUTO_APPROVE_PATTERNS, type ChatEditAutoApprovePatterns, type IChatSensitiveEditLocation } from '../../chat/common/chatSettings.js';
+import {
+	ChatExternalSessionsMode,
+	DEFAULT_EDIT_AUTO_APPROVE_PATTERNS,
+	type ChatEditAutoApprovePatterns,
+	type IChatSensitiveEditLocation
+} from '../../chat/common/chatSettings.js';
 import type { IMcpServerConfiguration } from '../../mcp/common/mcpPlatformTypes.js';
 import { TelemetryConfiguration, TelemetryLevel } from '../../telemetry/common/telemetry.js';
 import { telemetryLevelToAgentHostValue } from './agentHostTelemetry.js';
@@ -180,7 +185,7 @@ export function createSchema<D extends SchemaDefinition>(definition: D): ISchema
 				// → leave unset so higher-scope defaults can fill in.
 			}
 			return result as T;
-		},
+		}
 	};
 }
 
@@ -244,14 +249,37 @@ function buildPrimitiveAssert(schema: SessionConfigPropertySchema): AssertValida
 	const enumDynamic = schema.enumDynamic === true;
 	return (value, path) => {
 		switch (schema.type) {
-			case 'string': if (typeof value !== 'string') { throw invalidParams(path, 'string', value); } break;
-			case 'number': if (typeof value !== 'number') { throw invalidParams(path, 'number', value); } break;
-			case 'boolean': if (typeof value !== 'boolean') { throw invalidParams(path, 'boolean', value); } break;
-			case 'array': if (!Array.isArray(value)) { throw invalidParams(path, 'array', value); } break;
-			case 'object': if (typeof value !== 'object' || value === null || Array.isArray(value)) { throw invalidParams(path, 'object', value); } break;
+			case 'string':
+				if (typeof value !== 'string') {
+					throw invalidParams(path, 'string', value);
+				}
+				break;
+			case 'number':
+				if (typeof value !== 'number') {
+					throw invalidParams(path, 'number', value);
+				}
+				break;
+			case 'boolean':
+				if (typeof value !== 'boolean') {
+					throw invalidParams(path, 'boolean', value);
+				}
+				break;
+			case 'array':
+				if (!Array.isArray(value)) {
+					throw invalidParams(path, 'array', value);
+				}
+				break;
+			case 'object':
+				if (typeof value !== 'object' || value === null || Array.isArray(value)) {
+					throw invalidParams(path, 'object', value);
+				}
+				break;
 		}
 		if (schema.enum && !enumDynamic && !schema.enum.includes(value as string)) {
-			throw new ProtocolError(JsonRpcErrorCodes.InvalidParams, `Invalid value at '${path || '<root>'}': ${safeStringify(value)} is not one of [${schema.enum.map(v => JSON.stringify(v)).join(', ')}]`);
+			throw new ProtocolError(
+				JsonRpcErrorCodes.InvalidParams,
+				`Invalid value at '${path || '<root>'}': ${safeStringify(value)} is not one of [${schema.enum.map(v => JSON.stringify(v)).join(', ')}]`
+			);
 		}
 	};
 }
@@ -287,37 +315,40 @@ export interface IPermissionsValue {
 
 const permissionsProperty = schemaProperty<IPermissionsValue>({
 	type: 'object',
-	title: localize('agentHost.sessionConfig.permissions', "Permissions"),
-	description: localize('agentHost.sessionConfig.permissionsDescription', "Permission rules: a tool name or Tool(specifier), e.g. Shell(npm run *), WebFetch(example.com), WebFetch(example.com/docs/*), Read(./src/**), Edit(./docs/**), Mcp(server), or Mcp(server/tool). Shell specifiers support wildcards, /regex/flags, and commandLine:<specifier> for the full command line. Deny rules reject matching calls; ask rules require confirmation before allow rules or implicit defaults. Updated automatically when approving \"in this Session\" or \"Always Allow\"."),
+	title: localize('agentHost.sessionConfig.permissions', 'Permissions'),
+	description: localize(
+		'agentHost.sessionConfig.permissionsDescription',
+		'Permission rules: a tool name or Tool(specifier), e.g. Shell(npm run *), WebFetch(example.com), WebFetch(example.com/docs/*), Read(./src/**), Edit(./docs/**), Mcp(server), or Mcp(server/tool). Shell specifiers support wildcards, /regex/flags, and commandLine:<specifier> for the full command line. Deny rules reject matching calls; ask rules require confirmation before allow rules or implicit defaults. Updated automatically when approving "in this Session" or "Always Allow".'
+	),
 	properties: {
 		allow: {
 			type: 'array',
-			title: localize('agentHost.sessionConfig.permissions.allow', "Allowed permission rules"),
+			title: localize('agentHost.sessionConfig.permissions.allow', 'Allowed permission rules'),
 			items: {
 				type: 'string',
-				title: localize('agentHost.sessionConfig.permissions.rule', "Permission rule"),
-			},
+				title: localize('agentHost.sessionConfig.permissions.rule', 'Permission rule')
+			}
 		},
 		deny: {
 			type: 'array',
-			title: localize('agentHost.sessionConfig.permissions.deny', "Denied permission rules"),
+			title: localize('agentHost.sessionConfig.permissions.deny', 'Denied permission rules'),
 			items: {
 				type: 'string',
-				title: localize('agentHost.sessionConfig.permissions.rule', "Permission rule"),
-			},
+				title: localize('agentHost.sessionConfig.permissions.rule', 'Permission rule')
+			}
 		},
 		ask: {
 			type: 'array',
-			title: localize('agentHost.sessionConfig.permissions.ask', "Permission Rules Requiring Confirmation"),
+			title: localize('agentHost.sessionConfig.permissions.ask', 'Permission Rules Requiring Confirmation'),
 			items: {
 				type: 'string',
-				title: localize('agentHost.sessionConfig.permissions.rule', "Permission rule"),
-			},
-		},
+				title: localize('agentHost.sessionConfig.permissions.rule', 'Permission rule')
+			}
+		}
 	},
 	default: { allow: [], deny: [] },
 	sessionMutable: true,
-	chatMutable: true,
+	chatMutable: true
 });
 
 /**
@@ -333,49 +364,52 @@ const permissionsProperty = schemaProperty<IPermissionsValue>({
  */
 const shellInitScriptsProperty = schemaProperty<readonly IShellInitScript[]>({
 	type: 'array',
-	title: localize('agentHost.sessionConfig.shellInitScripts', "Shell Init Script"),
-	description: localize('agentHost.sessionConfig.shellInitScriptsDescription', "A script sourced before each built-in shell tool command."),
+	title: localize('agentHost.sessionConfig.shellInitScripts', 'Shell Init Script'),
+	description: localize('agentHost.sessionConfig.shellInitScriptsDescription', 'A script sourced before each built-in shell tool command.'),
 	items: {
 		type: 'object',
-		title: localize('agentHost.sessionConfig.shellInitScripts.item', "Shell Init Script"),
+		title: localize('agentHost.sessionConfig.shellInitScripts.item', 'Shell Init Script'),
 		properties: {
 			shell: {
 				type: 'string',
-				title: localize('agentHost.sessionConfig.shellInitScripts.shell', "Shell"),
-				enum: ['bash', 'powershell'],
+				title: localize('agentHost.sessionConfig.shellInitScripts.shell', 'Shell'),
+				enum: ['bash', 'powershell']
 			},
 			script: {
 				type: 'string',
-				title: localize('agentHost.sessionConfig.shellInitScripts.script', "Script"),
-			},
+				title: localize('agentHost.sessionConfig.shellInitScripts.script', 'Script')
+			}
 		},
-		required: ['shell', 'script'],
+		required: ['shell', 'script']
 	},
 	readOnly: true,
-	sessionMutable: true,
+	sessionMutable: true
 });
 
 const sensitiveEditLocationsProperty = schemaProperty<readonly IChatSensitiveEditLocation[]>({
 	type: 'array',
-	title: localize('agentHost.sessionConfig.sensitiveEditLocations', "Sensitive Edit Locations"),
-	description: localize('agentHost.sessionConfig.sensitiveEditLocationsDescription', "Workspace-relative customization locations whose edits always require confirmation."),
+	title: localize('agentHost.sessionConfig.sensitiveEditLocations', 'Sensitive Edit Locations'),
+	description: localize(
+		'agentHost.sessionConfig.sensitiveEditLocationsDescription',
+		'Workspace-relative customization locations whose edits always require confirmation.'
+	),
 	items: {
 		type: 'object',
-		title: localize('agentHost.sessionConfig.sensitiveEditLocations.item', "Sensitive Edit Location"),
+		title: localize('agentHost.sessionConfig.sensitiveEditLocations.item', 'Sensitive Edit Location'),
 		properties: {
 			path: {
 				type: 'string',
-				title: localize('agentHost.sessionConfig.sensitiveEditLocations.path', "Path"),
+				title: localize('agentHost.sessionConfig.sensitiveEditLocations.path', 'Path')
 			},
 			isDirectory: {
 				type: 'boolean',
-				title: localize('agentHost.sessionConfig.sensitiveEditLocations.isDirectory', "Directory"),
-			},
+				title: localize('agentHost.sessionConfig.sensitiveEditLocations.isDirectory', 'Directory')
+			}
 		},
-		required: ['path', 'isDirectory'],
+		required: ['path', 'isDirectory']
 	},
 	readOnly: true,
-	sessionMutable: true,
+	sessionMutable: true
 });
 
 /**
@@ -389,60 +423,60 @@ const sensitiveEditLocationsProperty = schemaProperty<readonly IChatSensitiveEdi
 export const platformSessionSchema = createSchema({
 	[SessionConfigKey.SandboxEnabled]: schemaProperty<SessionSandboxEnabled>({
 		type: 'string',
-		title: localize('agentHost.sessionConfig.sandboxEnabled', "Sandbox"),
-		description: localize('agentHost.sessionConfig.sandboxEnabledDescription', "Sandbox behavior for this session. Default follows the global setting."),
+		title: localize('agentHost.sessionConfig.sandboxEnabled', 'Sandbox'),
+		description: localize('agentHost.sessionConfig.sandboxEnabledDescription', 'Sandbox behavior for this session. Default follows the global setting.'),
 		enum: ['default', 'on', 'off'],
 		sessionMutable: true,
-		chatMutable: true,
+		chatMutable: true
 	}),
 	[SessionConfigKey.SandboxSource]: schemaProperty<string>({
 		type: 'string',
-		title: localize('agentHost.sessionConfig.sandboxSource', "Sandbox Source"),
+		title: localize('agentHost.sessionConfig.sandboxSource', 'Sandbox Source'),
 		description: localize('agentHost.sessionConfig.sandboxSourceDescription', "Identifies which client profile's sandbox settings apply to this chat."),
 		sessionMutable: true,
-		chatMutable: true,
+		chatMutable: true
 	}),
 	[SessionConfigKey.AutoApprove]: schemaProperty<AutoApproveLevel>({
 		type: 'string',
-		title: localize('agentHost.sessionConfig.autoApprove', "Approvals"),
-		description: localize('agentHost.sessionConfig.autoApproveDescription', "Tool approval behavior for this session"),
+		title: localize('agentHost.sessionConfig.autoApprove', 'Approvals'),
+		description: localize('agentHost.sessionConfig.autoApproveDescription', 'Tool approval behavior for this session'),
 		enum: ['default', 'assisted', 'autoApprove'],
 		enumLabels: [
-			localize('agentHost.sessionConfig.autoApprove.default', "Manual permissions"),
-			localize('agentHost.sessionConfig.autoApprove.assisted', "Assisted permissions"),
-			localize('agentHost.sessionConfig.autoApprove.bypass', "Allow all"),
+			localize('agentHost.sessionConfig.autoApprove.default', 'Manual permissions'),
+			localize('agentHost.sessionConfig.autoApprove.assisted', 'Assisted permissions'),
+			localize('agentHost.sessionConfig.autoApprove.bypass', 'Allow all')
 		],
 		enumDescriptions: [
 			localize('agentHost.sessionConfig.autoApprove.defaultDescription', "Asks when approval settings don't apply"),
-			localize('agentHost.sessionConfig.autoApprove.assistedDescription', "Evaluates risk before running tools"),
-			localize('agentHost.sessionConfig.autoApprove.bypassDescription', "Runs tool calls without asking"),
+			localize('agentHost.sessionConfig.autoApprove.assistedDescription', 'Evaluates risk before running tools'),
+			localize('agentHost.sessionConfig.autoApprove.bypassDescription', 'Runs tool calls without asking')
 		],
 		default: 'default',
 		sessionMutable: true,
-		chatMutable: true,
+		chatMutable: true
 	}),
 	[SessionConfigKey.Permissions]: permissionsProperty,
 	[SessionConfigKey.Mode]: schemaProperty<SessionMode>({
 		type: 'string',
-		title: localize('agentHost.sessionConfig.mode', "Agent Mode"),
-		description: localize('agentHost.sessionConfig.modeDescription', "How the agent should approach this turn"),
+		title: localize('agentHost.sessionConfig.mode', 'Agent Mode'),
+		description: localize('agentHost.sessionConfig.modeDescription', 'How the agent should approach this turn'),
 		enum: ['interactive', 'plan', 'autopilot'],
 		enumLabels: [
-			localize('agentHost.sessionConfig.mode.interactive', "Interactive"),
-			localize('agentHost.sessionConfig.mode.plan', "Plan"),
-			localize('agentHost.sessionConfig.mode.autopilot', "Autopilot"),
+			localize('agentHost.sessionConfig.mode.interactive', 'Interactive'),
+			localize('agentHost.sessionConfig.mode.plan', 'Plan'),
+			localize('agentHost.sessionConfig.mode.autopilot', 'Autopilot')
 		],
 		enumDescriptions: [
-			localize('agentHost.sessionConfig.mode.interactiveDescription', "Step-by-step collaboration"),
-			localize('agentHost.sessionConfig.mode.planDescription', "Plan first, execute when ready"),
-			localize('agentHost.sessionConfig.mode.autopilotDescription', "Works autonomously within permissions"),
+			localize('agentHost.sessionConfig.mode.interactiveDescription', 'Step-by-step collaboration'),
+			localize('agentHost.sessionConfig.mode.planDescription', 'Plan first, execute when ready'),
+			localize('agentHost.sessionConfig.mode.autopilotDescription', 'Works autonomously within permissions')
 		],
 		default: 'interactive',
 		sessionMutable: true,
-		chatMutable: true,
+		chatMutable: true
 	}),
 	[SessionConfigKey.ShellInitScripts]: shellInitScriptsProperty,
-	[SessionConfigKey.SensitiveEditLocations]: sensitiveEditLocationsProperty,
+	[SessionConfigKey.SensitiveEditLocations]: sensitiveEditLocationsProperty
 });
 
 /**
@@ -516,7 +550,7 @@ export const AgentHostByokUtilityModelDefaultConfigKey = 'byokUtilityModelDefaul
 
 /** Values of {@link AgentHostByokUtilityModelDefaultConfigKey}; keep in sync with `BYOKUtilityModelDefault` in the chat contribution. */
 export const AgentHostByokUtilityModelDefaults = ['none', 'mainAgent', 'copilot'] as const;
-export type AgentHostByokUtilityModelDefault = typeof AgentHostByokUtilityModelDefaults[number];
+export type AgentHostByokUtilityModelDefault = (typeof AgentHostByokUtilityModelDefaults)[number];
 
 /**
  * Root config key forwarded from the renderer carrying the experiment-aware
@@ -575,7 +609,8 @@ export const AgentHostAssistedApprovalInstructionsConfigKey = 'assistedApprovalI
  */
 export const AgentHostAutoReplyEnabledConfigKey = 'autoReplyEnabled';
 
-export const AgentHostAutoReplyAnswer = 'The user is not available to answer your question. Choose a pragmatic option best aligned with the context of the request.';
+export const AgentHostAutoReplyAnswer =
+	'The user is not available to answer your question. Choose a pragmatic option best aligned with the context of the request.';
 
 export const AgentHostNextActionPredictionEnabledConfigKey = 'nextActionPredictionEnabled';
 export const AgentHostNextActionPredictionEnabledDefault = false;
@@ -641,51 +676,60 @@ export const AgentHostProxyConfigKey = {
 	NoProxy: 'http.noProxy',
 	ProxySupport: 'http.proxySupport',
 	SystemCertificates: 'http.systemCertificates',
-	SystemCertificatesNode: 'http.systemCertificatesNode',
+	SystemCertificatesNode: 'http.systemCertificatesNode'
 } as const;
 
 const agentHostProxyConfigDefinition = {
 	[AgentHostProxyConfigKey.Proxy]: schemaProperty<string>({
 		type: 'string',
-		title: localize('agentHost.config.httpProxy.title', "HTTP Proxy"),
-		description: localize('agentHost.config.httpProxy.description', "The proxy URL used by network requests from the Agent Host."),
+		title: localize('agentHost.config.httpProxy.title', 'HTTP Proxy'),
+		description: localize('agentHost.config.httpProxy.description', 'The proxy URL used by network requests from the Agent Host.')
 	}),
 	[AgentHostProxyConfigKey.ProxyKerberosServicePrincipal]: schemaProperty<string>({
 		type: 'string',
-		title: localize('agentHost.config.httpProxyKerberosServicePrincipal.title', "HTTP Proxy Kerberos Service Principal"),
-		description: localize('agentHost.config.httpProxyKerberosServicePrincipal.description', "The Kerberos service principal used to authenticate with the HTTP proxy."),
+		title: localize('agentHost.config.httpProxyKerberosServicePrincipal.title', 'HTTP Proxy Kerberos Service Principal'),
+		description: localize(
+			'agentHost.config.httpProxyKerberosServicePrincipal.description',
+			'The Kerberos service principal used to authenticate with the HTTP proxy.'
+		)
 	}),
 	[AgentHostProxyConfigKey.NoProxy]: schemaProperty<string[]>({
 		type: 'array',
-		title: localize('agentHost.config.httpNoProxy.title', "HTTP No Proxy"),
-		description: localize('agentHost.config.httpNoProxy.description', "Domain names that bypass the configured HTTP proxy."),
-		items: { type: 'string', title: localize('agentHost.config.httpNoProxy.item.title', "Domain") },
-		default: [],
+		title: localize('agentHost.config.httpNoProxy.title', 'HTTP No Proxy'),
+		description: localize('agentHost.config.httpNoProxy.description', 'Domain names that bypass the configured HTTP proxy.'),
+		items: { type: 'string', title: localize('agentHost.config.httpNoProxy.item.title', 'Domain') },
+		default: []
 	}),
 	[AgentHostProxyConfigKey.ProxySupport]: schemaProperty<'off' | 'on' | 'fallback' | 'override'>({
 		type: 'string',
-		title: localize('agentHost.config.httpProxySupport.title', "HTTP Proxy Support"),
-		description: localize('agentHost.config.httpProxySupport.description', "Controls whether network requests from the Agent Host use the resolved proxy."),
+		title: localize('agentHost.config.httpProxySupport.title', 'HTTP Proxy Support'),
+		description: localize('agentHost.config.httpProxySupport.description', 'Controls whether network requests from the Agent Host use the resolved proxy.'),
 		enum: ['off', 'on', 'fallback', 'override'],
 		enumDescriptions: [
-			localize('agentHost.config.httpProxySupport.off', "Disable proxy support."),
-			localize('agentHost.config.httpProxySupport.on', "Enable proxy support."),
-			localize('agentHost.config.httpProxySupport.fallback', "Enable proxy support, falling back to request options when no proxy is found."),
-			localize('agentHost.config.httpProxySupport.override', "Enable proxy support, overriding request options."),
+			localize('agentHost.config.httpProxySupport.off', 'Disable proxy support.'),
+			localize('agentHost.config.httpProxySupport.on', 'Enable proxy support.'),
+			localize('agentHost.config.httpProxySupport.fallback', 'Enable proxy support, falling back to request options when no proxy is found.'),
+			localize('agentHost.config.httpProxySupport.override', 'Enable proxy support, overriding request options.')
 		],
-		default: 'override',
+		default: 'override'
 	}),
 	[AgentHostProxyConfigKey.SystemCertificates]: schemaProperty<boolean>({
 		type: 'boolean',
-		title: localize('agentHost.config.httpSystemCertificates.title', "HTTP System Certificates"),
-		description: localize('agentHost.config.httpSystemCertificates.description', "Whether network requests from the Agent Host trust CA certificates loaded from the OS."),
-		default: true,
+		title: localize('agentHost.config.httpSystemCertificates.title', 'HTTP System Certificates'),
+		description: localize(
+			'agentHost.config.httpSystemCertificates.description',
+			'Whether network requests from the Agent Host trust CA certificates loaded from the OS.'
+		),
+		default: true
 	}),
 	[AgentHostProxyConfigKey.SystemCertificatesNode]: schemaProperty<boolean>({
 		type: 'boolean',
-		title: localize('agentHost.config.httpSystemCertificatesNode.title', "HTTP System Certificates Node"),
-		description: localize('agentHost.config.httpSystemCertificatesNode.description', "Whether the Agent Host loads system certificates using Node.js built-in support."),
-	}),
+		title: localize('agentHost.config.httpSystemCertificatesNode.title', 'HTTP System Certificates Node'),
+		description: localize(
+			'agentHost.config.httpSystemCertificatesNode.description',
+			'Whether the Agent Host loads system certificates using Node.js built-in support.'
+		)
+	})
 };
 export const agentHostProxyConfigSchema = createSchema(agentHostProxyConfigDefinition);
 
@@ -704,7 +748,7 @@ export const AgentHostDeferredTitleGenerationConfigKey = 'deferredTitleGeneratio
  *   response, and a soft reminder lets the active agent rename the chat when that title no longer fits.
  */
 export const AgentHostTitleGenerationStrategies = ['utility', 'activeAgent', 'agentReview'] as const;
-export type AgentHostSelectableTitleGenerationStrategy = typeof AgentHostTitleGenerationStrategies[number];
+export type AgentHostSelectableTitleGenerationStrategy = (typeof AgentHostTitleGenerationStrategies)[number];
 
 /** `deferred` is `agentReview` without the reminder; it is kept for existing sessions and the legacy boolean key. */
 export type AgentHostTitleGenerationStrategy = AgentHostSelectableTitleGenerationStrategy | 'deferred';
@@ -722,7 +766,7 @@ export type AgentHostAgentOrchestrationLimits = 'on' | 'off';
 /** Root config key controlling whether agents can choose a model's reasoning effort and context size in `create_session`, and how they find the models and options. */
 export const AgentHostSessionModelOptionsConfigKey = 'sessionModelOptions';
 export const agentHostSessionModelOptionsValues = ['off', 'inline', 'tool'] as const;
-export type AgentHostSessionModelOptions = typeof agentHostSessionModelOptionsValues[number];
+export type AgentHostSessionModelOptions = (typeof agentHostSessionModelOptionsValues)[number];
 
 /** Root config key controlling the host-provided `request_agent_handoff` tool. */
 export const AgentHostHandoffsEnabledConfigKey = 'handoffsEnabled';
@@ -837,41 +881,44 @@ export function agentHostConfigValueToTelemetryLevel(value: unknown): TelemetryL
 const mcpServerConfigProperties: Record<string, SessionConfigPropertySchema> = {
 	type: {
 		type: 'string',
-		title: localize('agentHost.config.mcpServers.type.title', "Server Type"),
-		description: localize('agentHost.config.mcpServers.type.description', "The transport used to reach the server: `stdio` for a local command, `http` for a remote endpoint."),
-		enum: ['stdio', 'http'],
+		title: localize('agentHost.config.mcpServers.type.title', 'Server Type'),
+		description: localize(
+			'agentHost.config.mcpServers.type.description',
+			'The transport used to reach the server: `stdio` for a local command, `http` for a remote endpoint.'
+		),
+		enum: ['stdio', 'http']
 	},
 	command: {
 		type: 'string',
-		title: localize('agentHost.config.mcpServers.command.title', "Command"),
-		description: localize('agentHost.config.mcpServers.command.description', "For `stdio` servers, the executable to spawn."),
+		title: localize('agentHost.config.mcpServers.command.title', 'Command'),
+		description: localize('agentHost.config.mcpServers.command.description', 'For `stdio` servers, the executable to spawn.')
 	},
 	args: {
 		type: 'array',
-		title: localize('agentHost.config.mcpServers.args.title', "Arguments"),
-		description: localize('agentHost.config.mcpServers.args.description', "For `stdio` servers, the arguments passed to the command."),
-		items: { type: 'string', title: localize('agentHost.config.mcpServers.arg.title', "Argument") },
+		title: localize('agentHost.config.mcpServers.args.title', 'Arguments'),
+		description: localize('agentHost.config.mcpServers.args.description', 'For `stdio` servers, the arguments passed to the command.'),
+		items: { type: 'string', title: localize('agentHost.config.mcpServers.arg.title', 'Argument') }
 	},
 	env: {
 		type: 'object',
-		title: localize('agentHost.config.mcpServers.env.title', "Environment"),
-		description: localize('agentHost.config.mcpServers.env.description', "For `stdio` servers, environment variables set on the spawned process."),
+		title: localize('agentHost.config.mcpServers.env.title', 'Environment'),
+		description: localize('agentHost.config.mcpServers.env.description', 'For `stdio` servers, environment variables set on the spawned process.')
 	},
 	cwd: {
 		type: 'string',
-		title: localize('agentHost.config.mcpServers.cwd.title', "Working Directory"),
-		description: localize('agentHost.config.mcpServers.cwd.description', "For `stdio` servers, the working directory the command runs in."),
+		title: localize('agentHost.config.mcpServers.cwd.title', 'Working Directory'),
+		description: localize('agentHost.config.mcpServers.cwd.description', 'For `stdio` servers, the working directory the command runs in.')
 	},
 	url: {
 		type: 'string',
-		title: localize('agentHost.config.mcpServers.url.title', "URL"),
-		description: localize('agentHost.config.mcpServers.url.description', "For `http` servers, the endpoint URL of the MCP server."),
+		title: localize('agentHost.config.mcpServers.url.title', 'URL'),
+		description: localize('agentHost.config.mcpServers.url.description', 'For `http` servers, the endpoint URL of the MCP server.')
 	},
 	headers: {
 		type: 'object',
-		title: localize('agentHost.config.mcpServers.headers.title', "Headers"),
-		description: localize('agentHost.config.mcpServers.headers.description', "For `http` servers, HTTP headers sent with every request."),
-	},
+		title: localize('agentHost.config.mcpServers.headers.title', 'Headers'),
+		description: localize('agentHost.config.mcpServers.headers.description', 'For `http` servers, HTTP headers sent with every request.')
+	}
 };
 
 /**
@@ -887,403 +934,567 @@ const mcpServerConfigProperties: Record<string, SessionConfigPropertySchema> = {
 const mcpServersValueProperties: Record<string, SessionConfigPropertySchema> = {
 	'<serverName>': {
 		type: 'object',
-		title: localize('agentHost.config.mcpServers.entry.title', "MCP Server"),
-		description: localize('agentHost.config.mcpServers.entry.description', "A single MCP server entry. The property key is the server name."),
-		properties: mcpServerConfigProperties,
-	},
+		title: localize('agentHost.config.mcpServers.entry.title', 'MCP Server'),
+		description: localize('agentHost.config.mcpServers.entry.description', 'A single MCP server entry. The property key is the server name.'),
+		properties: mcpServerConfigProperties
+	}
 };
 
 export const platformRootSchema = createSchema({
 	...agentHostProxyConfigDefinition,
 	[MissionControlUseLocalCredentialsConfigKey]: schemaProperty<boolean>({
 		type: 'boolean',
-		title: localize('agentHost.config.localCredentials.title', "Use Local Credentials"),
-		description: localize('agentHost.config.localCredentials.description', "Use this host's GitHub and Copilot credentials for same-account Mission Control sessions."),
-		readOnly: true,
+		title: localize('agentHost.config.localCredentials.title', 'Use Local Credentials'),
+		description: localize(
+			'agentHost.config.localCredentials.description',
+			"Use this host's GitHub and Copilot credentials for same-account Mission Control sessions."
+		),
+		readOnly: true
 	}),
 	[AgentHostAhpJsonlLoggingEnabledConfigKey]: schemaProperty<boolean>({
 		type: 'boolean',
-		title: localize('agentHost.config.ahpJsonlLogging.title', "AHP Transport Logging"),
-		description: localize('agentHost.config.ahpJsonlLogging.description', "Capture Mission Control AHP transport messages on the host."),
-		readOnly: true,
+		title: localize('agentHost.config.ahpJsonlLogging.title', 'AHP Transport Logging'),
+		description: localize('agentHost.config.ahpJsonlLogging.description', 'Capture Mission Control AHP transport messages on the host.'),
+		readOnly: true
 	}),
 	[SessionConfigKey.Permissions]: permissionsProperty,
 	[AgentHostDisableRepoInfoTelemetryConfigKey]: schemaProperty<boolean>({
 		type: 'boolean',
-		title: localize('agentHost.config.disableRepoInfoTelemetry.title', "Disable Repository Information Telemetry"),
-		description: localize('agentHost.config.disableRepoInfoTelemetry.description', "Whether repository information telemetry is disabled for Agent Host sessions."),
-		default: false,
+		title: localize('agentHost.config.disableRepoInfoTelemetry.title', 'Disable Repository Information Telemetry'),
+		description: localize(
+			'agentHost.config.disableRepoInfoTelemetry.description',
+			'Whether repository information telemetry is disabled for Agent Host sessions.'
+		),
+		default: false
 	}),
 	[AgentHostTelemetryLevelConfigKey]: schemaProperty<TelemetryConfiguration>({
 		type: 'string',
-		title: localize('agentHost.config.telemetryLevel.title', "Telemetry Level"),
-		description: localize('agentHost.config.telemetryLevel.description', "Most restrictive telemetry level requested by connected clients."),
+		title: localize('agentHost.config.telemetryLevel.title', 'Telemetry Level'),
+		description: localize('agentHost.config.telemetryLevel.description', 'Most restrictive telemetry level requested by connected clients.'),
 		enum: [TelemetryConfiguration.ON, TelemetryConfiguration.ERROR, TelemetryConfiguration.CRASH, TelemetryConfiguration.OFF],
-		default: TelemetryConfiguration.ON,
+		default: TelemetryConfiguration.ON
 	}),
 	[AgentHostEditTelemetryEnabledConfigKey]: schemaProperty<boolean>({
 		type: 'boolean',
-		title: localize('agentHost.config.editTelemetryEnabled.title', "Edit Telemetry"),
-		description: localize('agentHost.config.editTelemetryEnabled.description', "Whether edit attribution telemetry is enabled for Agent Host sessions."),
-		default: true,
+		title: localize('agentHost.config.editTelemetryEnabled.title', 'Edit Telemetry'),
+		description: localize('agentHost.config.editTelemetryEnabled.description', 'Whether edit attribution telemetry is enabled for Agent Host sessions.'),
+		default: true
 	}),
 	[AgentHostByokModelsEnabledConfigKey]: schemaProperty<boolean>({
 		type: 'boolean',
-		title: localize('agentHost.config.byokModelsEnabled.title', "BYOK Models"),
-		description: localize('agentHost.config.byokModelsEnabled.description', "Whether extension-provided BYOK models are enabled."),
-		default: AgentHostByokModelsEnabledDefault,
+		title: localize('agentHost.config.byokModelsEnabled.title', 'BYOK Models'),
+		description: localize('agentHost.config.byokModelsEnabled.description', 'Whether extension-provided BYOK models are enabled.'),
+		default: AgentHostByokModelsEnabledDefault
 	}),
 	[AgentHostUtilitySmallModelConfigKey]: schemaProperty<string>({
 		type: 'string',
-		title: localize('agentHost.config.utilitySmallModel.title', "Utility Model"),
-		description: localize('agentHost.config.utilitySmallModel.description', "The `vendor/id` of a BYOK model that overrides the default model for utility flows such as title and pull request generation. Empty uses the default behavior."),
-		default: '',
+		title: localize('agentHost.config.utilitySmallModel.title', 'Utility Model'),
+		description: localize(
+			'agentHost.config.utilitySmallModel.description',
+			'The `vendor/id` of a BYOK model that overrides the default model for utility flows such as title and pull request generation. Empty uses the default behavior.'
+		),
+		default: ''
 	}),
 	[AgentHostByokUtilityModelDefaultConfigKey]: schemaProperty<AgentHostByokUtilityModelDefault>({
 		type: 'string',
-		title: localize('agentHost.config.byokUtilityModelDefault.title', "BYOK Utility Model Default"),
-		description: localize('agentHost.config.byokUtilityModelDefault.description', "The default model for utility flows when the chat's selected main agent model is a BYOK model. A configured utility model takes precedence."),
+		title: localize('agentHost.config.byokUtilityModelDefault.title', 'BYOK Utility Model Default'),
+		description: localize(
+			'agentHost.config.byokUtilityModelDefault.description',
+			"The default model for utility flows when the chat's selected main agent model is a BYOK model. A configured utility model takes precedence."
+		),
 		enum: [...AgentHostByokUtilityModelDefaults],
 		enumDescriptions: [
-			localize('agentHost.config.byokUtilityModelDefault.none', "Do not use a default utility model."),
-			localize('agentHost.config.byokUtilityModelDefault.mainAgent', "Use the selected BYOK main agent model."),
-			localize('agentHost.config.byokUtilityModelDefault.copilot', "Use the default GitHub Copilot utility model."),
+			localize('agentHost.config.byokUtilityModelDefault.none', 'Do not use a default utility model.'),
+			localize('agentHost.config.byokUtilityModelDefault.mainAgent', 'Use the selected BYOK main agent model.'),
+			localize('agentHost.config.byokUtilityModelDefault.copilot', 'Use the default GitHub Copilot utility model.')
 		],
-		default: 'copilot',
+		default: 'copilot'
 	}),
 	[AgentHostCodexEnabledConfigKey]: schemaProperty<boolean>({
 		type: 'boolean',
-		title: localize('agentHost.config.codexAgentEnabled.title', "Codex Agent"),
-		description: localize('agentHost.config.codexAgentEnabled.description', "Whether the Codex provider is enabled."),
-		default: false,
+		title: localize('agentHost.config.codexAgentEnabled.title', 'Codex Agent'),
+		description: localize('agentHost.config.codexAgentEnabled.description', 'Whether the Codex provider is enabled.'),
+		default: false
 	}),
 	[AgentHostTerminalAutoApproveEnabledConfigKey]: schemaProperty<boolean>({
 		type: 'boolean',
-		title: localize('agentHost.config.terminalAutoApproveEnabled.title', "Terminal Auto Approve"),
-		description: localize('agentHost.config.terminalAutoApproveEnabled.description', "Whether terminal auto-approve rules forwarded by the connected client are allowed to apply to agent-host shell permission requests."),
-		default: true,
+		title: localize('agentHost.config.terminalAutoApproveEnabled.title', 'Terminal Auto Approve'),
+		description: localize(
+			'agentHost.config.terminalAutoApproveEnabled.description',
+			'Whether terminal auto-approve rules forwarded by the connected client are allowed to apply to agent-host shell permission requests.'
+		),
+		default: true
 	}),
 	[AgentHostGlobalAutoApproveEnabledConfigKey]: schemaProperty<boolean>({
 		type: 'boolean',
-		title: localize('agentHost.config.globalAutoApproveEnabled.title', "Global Auto Approve"),
-		description: localize('agentHost.config.globalAutoApproveEnabled.description', "Whether VS Code's global auto-approve setting is enabled. When `true`, every tool call is auto-approved, equivalent to a session using Allow all."),
-		default: false,
+		title: localize('agentHost.config.globalAutoApproveEnabled.title', 'Global Auto Approve'),
+		description: localize(
+			'agentHost.config.globalAutoApproveEnabled.description',
+			"Whether VS Code's global auto-approve setting is enabled. When `true`, every tool call is auto-approved, equivalent to a session using Allow all."
+		),
+		default: false
 	}),
 	[AgentHostAutoApprovePolicyRestrictedConfigKey]: schemaProperty<boolean>({
 		type: 'boolean',
-		title: localize('agentHost.config.autoApprovePolicyRestricted', "Auto Approve Policy Restricted"),
+		title: localize('agentHost.config.autoApprovePolicyRestricted', 'Auto Approve Policy Restricted'),
 		default: false,
-		readOnly: true,
+		readOnly: true
 	}),
 	[AgentHostAssistedApprovalInstructionsConfigKey]: schemaProperty<string>({
 		type: 'string',
-		title: localize('agentHost.config.assistedApprovalInstructions.title', "Assisted Permissions Instructions"),
-		description: localize('agentHost.config.assistedApprovalInstructions.description', "User-authored instructions for the reviewer that decides which tool calls run without confirmation under Assisted permissions. Empty uses the default guidance."),
-		default: '',
+		title: localize('agentHost.config.assistedApprovalInstructions.title', 'Assisted Permissions Instructions'),
+		description: localize(
+			'agentHost.config.assistedApprovalInstructions.description',
+			'User-authored instructions for the reviewer that decides which tool calls run without confirmation under Assisted permissions. Empty uses the default guidance.'
+		),
+		default: ''
 	}),
 	[AgentHostWorkspaceTrustConfigKey]: schemaProperty<IAgentHostWorkspaceTrust>({
 		type: 'object',
-		title: localize('agentHost.config.workspaceTrust', "Workspace Trust"),
+		title: localize('agentHost.config.workspaceTrust', 'Workspace Trust'),
 		properties: {
-			enabled: { type: 'boolean', title: localize('agentHost.config.workspaceTrust.enabled', "Enabled") },
+			enabled: { type: 'boolean', title: localize('agentHost.config.workspaceTrust.enabled', 'Enabled') },
 			trustedUris: {
 				type: 'array',
-				title: localize('agentHost.config.workspaceTrust.trustedUris', "Trusted Folders"),
-				items: { type: 'string', title: localize('agentHost.config.workspaceTrust.uri', "Folder URI") },
-			},
+				title: localize('agentHost.config.workspaceTrust.trustedUris', 'Trusted Folders'),
+				items: { type: 'string', title: localize('agentHost.config.workspaceTrust.uri', 'Folder URI') }
+			}
 		},
 		required: ['enabled', 'trustedUris'],
-		readOnly: true,
+		readOnly: true
 	}),
 	[AgentHostHooksEnabledConfigKey]: schemaProperty<boolean>({
 		type: 'boolean',
-		title: localize('agentHost.config.hooksEnabled.title', "Hooks"),
-		description: localize('agentHost.config.hooksEnabled.description', "Whether VS Code's `chat.useHooks` setting allows hooks. When `false`, Copilot sessions run no repository, user, plugin or custom agent hooks. Managed policy hooks, and hooks of plugins that managed policy requires, still run."),
-		default: true,
+		title: localize('agentHost.config.hooksEnabled.title', 'Hooks'),
+		description: localize(
+			'agentHost.config.hooksEnabled.description',
+			"Whether VS Code's `chat.useHooks` setting allows hooks. When `false`, Copilot sessions run no repository, user, plugin or custom agent hooks. Managed policy hooks, and hooks of plugins that managed policy requires, still run."
+		),
+		default: true
 	}),
 	[AgentHostAutoReplyEnabledConfigKey]: schemaProperty<boolean>({
 		type: 'boolean',
-		title: localize('agentHost.config.autoReplyEnabled.title', "Auto Reply"),
-		description: localize('agentHost.config.autoReplyEnabled.description', "Whether VS Code's auto-reply setting is enabled. When `true`, `ask_user` questions are auto-answered instead of blocking on the user, mirroring autopilot mode."),
-		default: false,
+		title: localize('agentHost.config.autoReplyEnabled.title', 'Auto Reply'),
+		description: localize(
+			'agentHost.config.autoReplyEnabled.description',
+			"Whether VS Code's auto-reply setting is enabled. When `true`, `ask_user` questions are auto-answered instead of blocking on the user, mirroring autopilot mode."
+		),
+		default: false
 	}),
 	[AgentHostNextActionPredictionEnabledConfigKey]: schemaProperty<boolean>({
 		type: 'boolean',
-		title: localize('agentHost.config.nextActionPredictionEnabled.title', "Next Action Prediction"),
-		description: localize('agentHost.config.nextActionPredictionEnabled.description', "Whether Copilot sessions request suggestions, and may share drafts and other chat sessions from opted-in clients."),
-		default: false,
+		title: localize('agentHost.config.nextActionPredictionEnabled.title', 'Next Action Prediction'),
+		description: localize(
+			'agentHost.config.nextActionPredictionEnabled.description',
+			'Whether Copilot sessions request suggestions, and may share drafts and other chat sessions from opted-in clients.'
+		),
+		default: false
 	}),
 	[AgentHostNextActionPredictionWorkIqConfigKey]: schemaProperty<boolean>({
 		type: 'boolean',
-		title: localize('agentHost.config.nextActionPredictionWorkIq.title', "Next Action Prediction: Work IQ"),
-		description: localize('agentHost.config.nextActionPredictionWorkIq.description', "VS Code's `chat.nextActionPrediction.workiq.enabled` setting: the `workIq` option."),
-		default: false,
+		title: localize('agentHost.config.nextActionPredictionWorkIq.title', 'Next Action Prediction: Work IQ'),
+		description: localize(
+			'agentHost.config.nextActionPredictionWorkIq.description',
+			"VS Code's `chat.nextActionPrediction.workiq.enabled` setting: the `workIq` option."
+		),
+		default: false
 	}),
 	[AgentHostNextActionPredictionHarnessAnswerQuestionsConfigKey]: schemaProperty<boolean>({
 		type: 'boolean',
-		title: localize('agentHost.config.nextActionPredictionHarnessAnswerQuestions.title', "Next Action Prediction: Answer Questions in Autopilot"),
-		description: localize('agentHost.config.nextActionPredictionHarnessAnswerQuestions.description', "VS Code's `chat.nextActionPrediction.harness.answerQuestions` setting: whether, in autopilot, Next Action Prediction answers the agent's questions with the reply it predicts, instead of telling the agent the user is not available."),
-		default: false,
+		title: localize('agentHost.config.nextActionPredictionHarnessAnswerQuestions.title', 'Next Action Prediction: Answer Questions in Autopilot'),
+		description: localize(
+			'agentHost.config.nextActionPredictionHarnessAnswerQuestions.description',
+			"VS Code's `chat.nextActionPrediction.harness.answerQuestions` setting: whether, in autopilot, Next Action Prediction answers the agent's questions with the reply it predicts, instead of telling the agent the user is not available."
+		),
+		default: false
 	}),
 	[AgentHostNextActionPredictionHarnessApplySteersConfigKey]: schemaProperty<boolean>({
 		type: 'boolean',
-		title: localize('agentHost.config.nextActionPredictionHarnessApplySteers.title', "Next Action Prediction: Apply Steers in Autopilot"),
-		description: localize('agentHost.config.nextActionPredictionHarnessApplySteers.description', "VS Code's `chat.nextActionPrediction.harness.applySteers` setting: whether, in autopilot, Next Action Prediction sends its steers to the running agent itself."),
-		default: false,
+		title: localize('agentHost.config.nextActionPredictionHarnessApplySteers.title', 'Next Action Prediction: Apply Steers in Autopilot'),
+		description: localize(
+			'agentHost.config.nextActionPredictionHarnessApplySteers.description',
+			"VS Code's `chat.nextActionPrediction.harness.applySteers` setting: whether, in autopilot, Next Action Prediction sends its steers to the running agent itself."
+		),
+		default: false
 	}),
 	[AgentHostSystemProxyEnabledConfigKey]: schemaProperty<boolean>({
 		type: 'boolean',
-		title: localize('agentHost.config.systemProxyEnabled.title', "System Proxy Discovery"),
-		description: localize('agentHost.config.systemProxyEnabled.description', "Whether Copilot sessions automatically discover and use the operating system's proxy configuration."),
-		default: true,
+		title: localize('agentHost.config.systemProxyEnabled.title', 'System Proxy Discovery'),
+		description: localize(
+			'agentHost.config.systemProxyEnabled.description',
+			"Whether Copilot sessions automatically discover and use the operating system's proxy configuration."
+		),
+		default: true
 	}),
 	[AgentHostGitHubMcpServerEnabledConfigKey]: schemaProperty<boolean>({
 		type: 'boolean',
-		title: localize('agentHost.config.githubMcpServerEnabled.title', "GitHub MCP Server"),
-		description: localize('agentHost.config.githubMcpServerEnabled.description', "Whether agent sessions include a GitHub MCP server by default."),
-		default: true,
+		title: localize('agentHost.config.githubMcpServerEnabled.title', 'GitHub MCP Server'),
+		description: localize('agentHost.config.githubMcpServerEnabled.description', 'Whether agent sessions include a GitHub MCP server by default.'),
+		default: true
 	}),
 	[AgentHostComputerUseEnabledConfigKey]: schemaProperty<boolean>({
 		type: 'boolean',
-		title: localize('agentHost.config.computerUseEnabled.title', "Computer Use"),
-		description: localize('agentHost.config.computerUseEnabled.description', "Whether Copilot agent sessions on macOS and Windows offer GitHub's Computer Use plugin to operate desktop applications on the machine running the agent host."),
-		default: false,
+		title: localize('agentHost.config.computerUseEnabled.title', 'Computer Use'),
+		description: localize(
+			'agentHost.config.computerUseEnabled.description',
+			"Whether Copilot agent sessions on macOS and Windows offer GitHub's Computer Use plugin to operate desktop applications on the machine running the agent host."
+		),
+		default: false
 	}),
 	[AgentHostBrowserUseEnabledConfigKey]: schemaProperty<boolean>({
 		type: 'boolean',
-		title: localize('agentHost.config.browserUseEnabled.title', "Browser Use"),
+		title: localize('agentHost.config.browserUseEnabled.title', 'Browser Use'),
 		description: localize('agentHost.config.browserUseEnabled.description', "Whether local Copilot agent sessions offer GitHub's Browser Use plugin."),
-		default: false,
+		default: false
 	}),
 	[AgentHostMcpToolRoutingEnabledConfigKey]: schemaProperty<boolean>({
 		type: 'boolean',
-		title: localize('agentHost.config.mcpToolRoutingEnabled.title', "MCP Tool Routing"),
-		description: localize('agentHost.config.mcpToolRoutingEnabled.description', "Whether Copilot agent sessions use cached MCP tool metadata for routing."),
-		default: true,
+		title: localize('agentHost.config.mcpToolRoutingEnabled.title', 'MCP Tool Routing'),
+		description: localize('agentHost.config.mcpToolRoutingEnabled.description', 'Whether Copilot agent sessions use cached MCP tool metadata for routing.'),
+		default: true
 	}),
 	[AgentHostMcpGalleryServiceUrlConfigKey]: schemaProperty<string>({
 		type: 'string',
-		title: localize('agentHost.config.mcpGalleryServiceUrl.title', "MCP Gallery Service URL"),
-		description: localize('agentHost.config.mcpGalleryServiceUrl.description', "The MCP Gallery service URL configured in VS Code. The agent host downloads MCP server details for installation from this gallery itself, including when it is on a private network. Empty when no gallery is configured."),
-		default: '',
+		title: localize('agentHost.config.mcpGalleryServiceUrl.title', 'MCP Gallery Service URL'),
+		description: localize(
+			'agentHost.config.mcpGalleryServiceUrl.description',
+			'The MCP Gallery service URL configured in VS Code. The agent host downloads MCP server details for installation from this gallery itself, including when it is on a private network. Empty when no gallery is configured.'
+		),
+		default: ''
 	}),
 	[AgentHostMcpSamplingAllowedServersConfigKey]: schemaProperty<string[]>({
 		type: 'array',
-		title: localize('agentHost.config.mcpSamplingAllowedServers.title', "MCP Sampling Allowed Servers"),
-		description: localize('agentHost.config.mcpSamplingAllowedServers.description', "MCP server identities whose sampling requests are automatically approved in all sessions on this agent host. Approvals include known configuration and source identity, or the exact server name when no other identity is available. Remove an entry to require confirmation again. This does not approve its tool calls."),
-		items: { type: 'string', title: localize('agentHost.config.mcpSamplingAllowedServers.item', "MCP Server Identity") },
-		default: [],
+		title: localize('agentHost.config.mcpSamplingAllowedServers.title', 'MCP Sampling Allowed Servers'),
+		description: localize(
+			'agentHost.config.mcpSamplingAllowedServers.description',
+			'MCP server identities whose sampling requests are automatically approved in all sessions on this agent host. Approvals include known configuration and source identity, or the exact server name when no other identity is available. Remove an entry to require confirmation again. This does not approve its tool calls.'
+		),
+		items: { type: 'string', title: localize('agentHost.config.mcpSamplingAllowedServers.item', 'MCP Server Identity') },
+		default: []
 	}),
 	[AgentHostMcpSkillsServerApprovalsConfigKey]: schemaProperty<Record<string, 'allow' | 'deny'>>({
 		type: 'object',
-		title: localize('agentHost.config.mcpSkillsServerApprovals.title', "MCP Skills Server Approvals"),
-		description: localize('agentHost.config.mcpSkillsServerApprovals.description', "Per-server-identity decisions for loading and using MCP-served skills in all sessions on this agent host. Identities include known server configuration and source, or the exact server name when no other identity is available. Remove an entry to ask again. This does not approve ordinary tool permission requests."),
-		additionalProperties: { type: 'string', title: localize('agentHost.config.mcpSkillsServerApprovals.entry', "MCP Server Skills Decision"), enum: ['allow', 'deny'] },
-		default: {},
+		title: localize('agentHost.config.mcpSkillsServerApprovals.title', 'MCP Skills Server Approvals'),
+		description: localize(
+			'agentHost.config.mcpSkillsServerApprovals.description',
+			'Per-server-identity decisions for loading and using MCP-served skills in all sessions on this agent host. Identities include known server configuration and source, or the exact server name when no other identity is available. Remove an entry to ask again. This does not approve ordinary tool permission requests.'
+		),
+		additionalProperties: {
+			type: 'string',
+			title: localize('agentHost.config.mcpSkillsServerApprovals.entry', 'MCP Server Skills Decision'),
+			enum: ['allow', 'deny']
+		},
+		default: {}
 	}),
 	[AgentHostExtensionPermissionApprovalsConfigKey]: schemaProperty<Record<string, 'allow' | 'deny'>>({
 		type: 'object',
-		title: localize('agentHost.config.extensionPermissionApprovals.title', "Extension Permission Approvals"),
-		description: localize('agentHost.config.extensionPermissionApprovals.description', "Per-extension-identity decisions for letting Copilot extensions start, or read sensitive environment variables, in all sessions on this agent host. Identities are the extension name, followed by the requested variable names for environment variables. Decisions about a project's extensions to read sensitive environment variables are never stored. Remove an entry to ask again."),
-		additionalProperties: { type: 'string', title: localize('agentHost.config.extensionPermissionApprovals.entry', "Extension Permission Decision"), enum: ['allow', 'deny'] },
-		default: {},
+		title: localize('agentHost.config.extensionPermissionApprovals.title', 'Extension Permission Approvals'),
+		description: localize(
+			'agentHost.config.extensionPermissionApprovals.description',
+			"Per-extension-identity decisions for letting Copilot extensions start, or read sensitive environment variables, in all sessions on this agent host. Identities are the extension name, followed by the requested variable names for environment variables. Decisions about a project's extensions to read sensitive environment variables are never stored. Remove an entry to ask again."
+		),
+		additionalProperties: {
+			type: 'string',
+			title: localize('agentHost.config.extensionPermissionApprovals.entry', 'Extension Permission Decision'),
+			enum: ['allow', 'deny']
+		},
+		default: {}
 	}),
 	[AgentHostActiveAgentTitleGenerationConfigKey]: schemaProperty<boolean>({
 		type: 'boolean',
-		title: localize('agentHost.config.activeAgentTitleGeneration.title', "Active Agent Title Generation"),
-		description: localize('agentHost.config.activeAgentTitleGeneration.description', "Whether the active agent names sessions and chats with rename tools instead of immediate utility-model title generation. Deferred title generation takes precedence. Changes apply to new sessions."),
-		default: false,
+		title: localize('agentHost.config.activeAgentTitleGeneration.title', 'Active Agent Title Generation'),
+		description: localize(
+			'agentHost.config.activeAgentTitleGeneration.description',
+			'Whether the active agent names sessions and chats with rename tools instead of immediate utility-model title generation. Deferred title generation takes precedence. Changes apply to new sessions.'
+		),
+		default: false
 	}),
 	[AgentHostDeferredTitleGenerationConfigKey]: schemaProperty<boolean>({
 		type: 'boolean',
-		title: localize('agentHost.config.deferredTitleGeneration.title', "Deferred Title Generation"),
-		description: localize('agentHost.config.deferredTitleGeneration.description', "Seed titles immediately and refine them in the background if the first response turn completes successfully, without asking the active agent to name chats. Explicit rename tools remain available. Overrides active agent title generation for new sessions; existing sessions and their chats retain their strategy."),
-		default: false,
+		title: localize('agentHost.config.deferredTitleGeneration.title', 'Deferred Title Generation'),
+		description: localize(
+			'agentHost.config.deferredTitleGeneration.description',
+			'Seed titles immediately and refine them in the background if the first response turn completes successfully, without asking the active agent to name chats. Explicit rename tools remain available. Overrides active agent title generation for new sessions; existing sessions and their chats retain their strategy.'
+		),
+		default: false
 	}),
 	[AgentHostTitleGenerationConfigKey]: schemaProperty<AgentHostSelectableTitleGenerationStrategy>({
 		type: 'string',
-		title: localize('agentHost.config.titleGeneration.title', "Title Generation"),
-		description: localize('agentHost.config.titleGeneration.description', "Controls how new sessions and chats get an automatic title. Takes precedence over the legacy active agent and deferred title generation keys. Changes apply to new sessions; existing sessions and their chats retain their strategy."),
+		title: localize('agentHost.config.titleGeneration.title', 'Title Generation'),
+		description: localize(
+			'agentHost.config.titleGeneration.description',
+			'Controls how new sessions and chats get an automatic title. Takes precedence over the legacy active agent and deferred title generation keys. Changes apply to new sessions; existing sessions and their chats retain their strategy.'
+		),
 		enum: [...AgentHostTitleGenerationStrategies],
 		enumDescriptions: [
-			localize('agentHost.config.titleGeneration.utility', "A utility model generates titles immediately."),
-			localize('agentHost.config.titleGeneration.activeAgent', "The active agent names sessions and chats with rename tools."),
-			localize('agentHost.config.titleGeneration.agentReview', "Seed titles immediately, refine them in the background after the first response turn completes successfully, and remind the active agent that it may rename a chat when the generated title is inaccurate or no longer reflects the user's goal."),
+			localize('agentHost.config.titleGeneration.utility', 'A utility model generates titles immediately.'),
+			localize('agentHost.config.titleGeneration.activeAgent', 'The active agent names sessions and chats with rename tools.'),
+			localize(
+				'agentHost.config.titleGeneration.agentReview',
+				"Seed titles immediately, refine them in the background after the first response turn completes successfully, and remind the active agent that it may rename a chat when the generated title is inaccurate or no longer reflects the user's goal."
+			)
 		],
-		default: 'utility',
+		default: 'utility'
 	}),
 	[AgentHostMcpConnectorsEnabledConfigKey]: schemaProperty<boolean>({
 		type: 'boolean',
-		title: localize('agentHost.config.mcpConnectorsEnabled.title', "Copilot Connectors"),
-		description: localize('agentHost.config.mcpConnectorsEnabled.description', "Whether Copilot agent sessions expose MCP servers provided by connected Copilot Connectors."),
-		default: false,
+		title: localize('agentHost.config.mcpConnectorsEnabled.title', 'Copilot Connectors'),
+		description: localize(
+			'agentHost.config.mcpConnectorsEnabled.description',
+			'Whether Copilot agent sessions expose MCP servers provided by connected Copilot Connectors.'
+		),
+		default: false
 	}),
 	[AgentHostMcpSkillsEnabledConfigKey]: schemaProperty<boolean>({
 		type: 'boolean',
-		title: localize('agentHost.config.mcpSkillsEnabled.title', "MCP Skills"),
-		description: localize('agentHost.config.mcpSkillsEnabled.description', "Whether Copilot agent sessions discover and use skills served by MCP servers. Changes apply to new sessions."),
-		default: true,
+		title: localize('agentHost.config.mcpSkillsEnabled.title', 'MCP Skills'),
+		description: localize(
+			'agentHost.config.mcpSkillsEnabled.description',
+			'Whether Copilot agent sessions discover and use skills served by MCP servers. Changes apply to new sessions.'
+		),
+		default: true
 	}),
 	[AgentHostMarkdownPlanRichLinksEnabledConfigKey]: schemaProperty<boolean>({
 		type: 'boolean',
-		title: localize('agentHost.config.markdownPlanRichLinks.title', "Markdown Plan Rich Links"),
-		description: localize('agentHost.config.markdownPlanRichLinks.description', "Whether agents receive guidance for using rich links and running task markers in Markdown plan documents."),
-		default: false,
+		title: localize('agentHost.config.markdownPlanRichLinks.title', 'Markdown Plan Rich Links'),
+		description: localize(
+			'agentHost.config.markdownPlanRichLinks.description',
+			'Whether agents receive guidance for using rich links and running task markers in Markdown plan documents.'
+		),
+		default: false
 	}),
 	[AgentHostWorkspaceSnapshotEnabledConfigKey]: schemaProperty<boolean>({
 		type: 'boolean',
-		title: localize('agentHost.config.workspaceSnapshot.title', "Initial Workspace Snapshot"),
-		description: localize('agentHost.config.workspaceSnapshot.description', "Whether the first turn of a new Copilot chat includes a bounded file-name snapshot of its working directories."),
-		default: false,
+		title: localize('agentHost.config.workspaceSnapshot.title', 'Initial Workspace Snapshot'),
+		description: localize(
+			'agentHost.config.workspaceSnapshot.description',
+			'Whether the first turn of a new Copilot chat includes a bounded file-name snapshot of its working directories.'
+		),
+		default: false
 	}),
 	[AgentHostAgentOrchestrationLimitsConfigKey]: schemaProperty<AgentHostAgentOrchestrationLimits>({
 		type: 'string',
-		title: localize('agentHost.config.agentOrchestrationLimits.title', "Agent Orchestration Limits"),
-		description: localize('agentHost.config.agentOrchestrationLimits.description', "Controls creation, messaging, and recursion safety limits for Agent Host session tools."),
+		title: localize('agentHost.config.agentOrchestrationLimits.title', 'Agent Orchestration Limits'),
+		description: localize(
+			'agentHost.config.agentOrchestrationLimits.description',
+			'Controls creation, messaging, and recursion safety limits for Agent Host session tools.'
+		),
 		enum: ['on', 'off'],
 		enumDescriptions: [
-			localize('agentHost.config.agentOrchestrationLimits.on', "Enforce agent orchestration safety limits."),
-			localize('agentHost.config.agentOrchestrationLimits.off', "Do not enforce agent orchestration safety limits."),
+			localize('agentHost.config.agentOrchestrationLimits.on', 'Enforce agent orchestration safety limits.'),
+			localize('agentHost.config.agentOrchestrationLimits.off', 'Do not enforce agent orchestration safety limits.')
 		],
-		default: 'on',
+		default: 'on'
 	}),
 	[AgentHostSessionModelOptionsConfigKey]: schemaProperty<AgentHostSessionModelOptions>({
 		type: 'string',
-		title: localize('agentHost.config.sessionModelOptions.title', "Session Model Options"),
-		description: localize('agentHost.config.sessionModelOptions.description', "Controls whether agents can choose a model's reasoning effort and context size in `create_session`, and how they find the models and options."),
+		title: localize('agentHost.config.sessionModelOptions.title', 'Session Model Options'),
+		description: localize(
+			'agentHost.config.sessionModelOptions.description',
+			"Controls whether agents can choose a model's reasoning effort and context size in `create_session`, and how they find the models and options."
+		),
 		enum: [...agentHostSessionModelOptionsValues],
 		enumDescriptions: [
-			localize('agentHost.config.sessionModelOptions.off', "Agents choose only a model in `create_session`."),
-			localize('agentHost.config.sessionModelOptions.inline', "Agents can also choose a reasoning effort and context size, and `create_session` lists the models and their options when the agent loads it through tool search."),
-			localize('agentHost.config.sessionModelOptions.tool', "Agents can also choose a reasoning effort and context size, and list the models and their options with `list_models`."),
+			localize('agentHost.config.sessionModelOptions.off', 'Agents choose only a model in `create_session`.'),
+			localize(
+				'agentHost.config.sessionModelOptions.inline',
+				'Agents can also choose a reasoning effort and context size, and `create_session` lists the models and their options when the agent loads it through tool search.'
+			),
+			localize(
+				'agentHost.config.sessionModelOptions.tool',
+				'Agents can also choose a reasoning effort and context size, and list the models and their options with `list_models`.'
+			)
 		],
-		default: 'off',
+		default: 'off'
 	}),
 	[AgentHostHandoffsEnabledConfigKey]: schemaProperty<boolean>({
 		type: 'boolean',
-		title: localize('agentHost.config.handoffs.title', "Agent Handoffs"),
-		description: localize('agentHost.config.handoffs.description', "Whether agents can offer user-confirmed handoffs to another agent with a follow-up prompt."),
-		default: false,
+		title: localize('agentHost.config.handoffs.title', 'Agent Handoffs'),
+		description: localize(
+			'agentHost.config.handoffs.description',
+			'Whether agents can offer user-confirmed handoffs to another agent with a follow-up prompt.'
+		),
+		default: false
 	}),
 	[AgentHostArtifactToolsConfigKey]: schemaProperty<boolean>({
 		type: 'boolean',
-		title: localize('agentHost.config.artifactTools.title', "Artifact Tools"),
-		description: localize('agentHost.config.artifactTools.description', "Whether agents can record artifacts — pull requests, issues, commits, websites, files and other resources — with the artifact tools."),
-		default: false,
+		title: localize('agentHost.config.artifactTools.title', 'Artifact Tools'),
+		description: localize(
+			'agentHost.config.artifactTools.description',
+			'Whether agents can record artifacts — pull requests, issues, commits, websites, files and other resources — with the artifact tools.'
+		),
+		default: false
 	}),
 	[AgentHostWorkPresentationConfigKey]: schemaProperty<boolean>({
 		type: 'boolean',
-		title: localize('agentHost.config.workPresentation.title', "Work Presentations"),
-		description: localize('agentHost.config.workPresentation.description', "Whether agents can present finished work to the user with the `present_work` tool."),
-		default: false,
+		title: localize('agentHost.config.workPresentation.title', 'Work Presentations'),
+		description: localize(
+			'agentHost.config.workPresentation.description',
+			'Whether agents can present finished work to the user with the `present_work` tool.'
+		),
+		default: false
 	}),
 	[AgentHostChatResourcesConfigKey]: schemaProperty<boolean>({
 		type: 'boolean',
-		title: localize('agentHost.config.chatResources.title', "Chat Resources"),
-		description: localize('agentHost.config.chatResources.description', "Whether agents can choose how the chat shows the files they record, such as above the chat input."),
-		default: false,
+		title: localize('agentHost.config.chatResources.title', 'Chat Resources'),
+		description: localize(
+			'agentHost.config.chatResources.description',
+			'Whether agents can choose how the chat shows the files they record, such as above the chat input.'
+		),
+		default: false
 	}),
 	[AgentHostArtifactIntegrationsConfigKey]: schemaProperty<boolean>({
 		type: 'boolean',
-		title: localize('agentHost.config.artifactIntegrations.title', "Artifact Integrations"),
-		description: localize('agentHost.config.artifactIntegrations.description', "Enables live artifact state, actions, and opt-in automation instead of Agent Merge. Saved automation choices are preserved when switching."),
-		default: false,
+		title: localize('agentHost.config.artifactIntegrations.title', 'Artifact Integrations'),
+		description: localize(
+			'agentHost.config.artifactIntegrations.description',
+			'Enables live artifact state, actions, and opt-in automation instead of Agent Merge. Saved automation choices are preserved when switching.'
+		),
+		default: false
 	}),
 	[AgentHostGitHubArtifactIgnoredChecksConfigKey]: schemaProperty<readonly string[]>({
 		type: 'array',
-		title: localize('agentHost.config.githubArtifactIgnoredChecks.title', "Checks Excluded from Automatic Mark Ready"),
-		description: localize('agentHost.config.githubArtifactIgnoredChecks.description', "Check-name patterns that do not need to pass before a pull request artifact is automatically marked ready."),
-		items: { type: 'string', title: localize('agentHost.config.githubArtifactIgnoredChecks.item', "Check Name Pattern") },
-		default: [],
+		title: localize('agentHost.config.githubArtifactIgnoredChecks.title', 'Checks Excluded from Automatic Mark Ready'),
+		description: localize(
+			'agentHost.config.githubArtifactIgnoredChecks.description',
+			'Check-name patterns that do not need to pass before a pull request artifact is automatically marked ready.'
+		),
+		items: { type: 'string', title: localize('agentHost.config.githubArtifactIgnoredChecks.item', 'Check Name Pattern') },
+		default: []
 	}),
 	[AgentHostCanvasesEnabledConfigKey]: schemaProperty<boolean>({
 		type: 'boolean',
-		title: localize('agentHost.config.canvases.title', "Canvases"),
-		description: localize('agentHost.config.canvases.description', "Whether Copilot sessions can use Canvas extensions to present interactive content."),
-		default: false,
+		title: localize('agentHost.config.canvases.title', 'Canvases'),
+		description: localize('agentHost.config.canvases.description', 'Whether Copilot sessions can use Canvas extensions to present interactive content.'),
+		default: false
 	}),
 	[AgentHostAutoAttachPullRequestsConfigKey]: schemaProperty<boolean>({
 		type: 'boolean',
-		title: localize('agentHost.config.autoAttachPullRequests.title', "Automatic Pull Request Association"),
-		description: localize('agentHost.config.autoAttachPullRequests.description', "Whether the Agent Host automatically discovers and associates a pull request for the currently checked-out branch. When disabled, only pull requests recorded as artifacts or explicitly associated by session actions are considered."),
-		default: true,
+		title: localize('agentHost.config.autoAttachPullRequests.title', 'Automatic Pull Request Association'),
+		description: localize(
+			'agentHost.config.autoAttachPullRequests.description',
+			'Whether the Agent Host automatically discovers and associates a pull request for the currently checked-out branch. When disabled, only pull requests recorded as artifacts or explicitly associated by session actions are considered.'
+		),
+		default: true
 	}),
 	[AgentHostGitTurnCheckpointsConfigKey]: schemaProperty<boolean>({
 		type: 'boolean',
-		title: localize('agentHost.config.gitTurnCheckpoints.title', "Git Turn Checkpoints"),
-		description: localize('agentHost.config.gitTurnCheckpoints.description', "Whether the Agent Host captures git checkpoints when a session starts and at the start and end of each turn."),
-		default: false,
+		title: localize('agentHost.config.gitTurnCheckpoints.title', 'Git Turn Checkpoints'),
+		description: localize(
+			'agentHost.config.gitTurnCheckpoints.description',
+			'Whether the Agent Host captures git checkpoints when a session starts and at the start and end of each turn.'
+		),
+		default: false
 	}),
 	[ModelRouterEnabledConfigKey]: schemaProperty<boolean>({
 		type: 'boolean',
-		title: localize('agentHost.config.modelRouterEnabled.title', "Model Routers"),
-		description: localize('agentHost.config.modelRouterEnabled.description', "Whether model routers are offered as Copilot models: the routers in ~/.agents/model-routers and ~/.copilot/model-routers, and the routers that clients register."),
-		default: false,
+		title: localize('agentHost.config.modelRouterEnabled.title', 'Model Routers'),
+		description: localize(
+			'agentHost.config.modelRouterEnabled.description',
+			'Whether model routers are offered as Copilot models: the routers in ~/.agents/model-routers and ~/.copilot/model-routers, and the routers that clients register.'
+		),
+		default: false
 	}),
 	[ModelRouterDecisionModelConfigKey]: schemaProperty<string>({
 		type: 'string',
-		title: localize('agentHost.config.modelRouterDecisionModel.title', "Model Router Decision Model"),
-		description: localize('agentHost.config.modelRouterDecisionModel.description', "The id of the decision model that picks a model router's route for each turn. Empty uses the default decision model."),
-		default: MODEL_ROUTER_DEFAULT_DECISION_MODEL,
+		title: localize('agentHost.config.modelRouterDecisionModel.title', 'Model Router Decision Model'),
+		description: localize(
+			'agentHost.config.modelRouterDecisionModel.description',
+			"The id of the decision model that picks a model router's route for each turn. Empty uses the default decision model."
+		),
+		default: MODEL_ROUTER_DEFAULT_DECISION_MODEL
 	}),
 	[AgentHostOverlapProviderPreparationConfigKey]: schemaProperty<boolean>({
 		type: 'boolean',
-		title: localize('agentHost.config.overlapProviderPreparation.title', "Overlap Provider Preparation"),
-		description: localize('agentHost.config.overlapProviderPreparation.description', "Whether agents prepare their session for a turn while the turn-start checkpoint is captured, instead of after it."),
-		default: false,
+		title: localize('agentHost.config.overlapProviderPreparation.title', 'Overlap Provider Preparation'),
+		description: localize(
+			'agentHost.config.overlapProviderPreparation.description',
+			'Whether agents prepare their session for a turn while the turn-start checkpoint is captured, instead of after it.'
+		),
+		default: false
 	}),
 	[AgentHostShowExternalSessionsConfigKey]: schemaProperty<ChatExternalSessionsMode>({
 		type: 'string',
-		title: localize('agentHost.config.showExternalSessions.title', "Show External Agent Sessions"),
-		description: localize('agentHost.config.showExternalSessions.description', "Controls whether sessions created outside the Agent Host are included in the session catalog."),
-		enum: [ChatExternalSessionsMode.None, ChatExternalSessionsMode.Recent, ChatExternalSessionsMode.Last24Hours, ChatExternalSessionsMode.Last7Days, ChatExternalSessionsMode.Last30Days],
-		enumDescriptions: [
-			localize('agentHost.config.showExternalSessions.none', "Do not show external sessions."),
-			localize('agentHost.config.showExternalSessions.recent', "Show the 2 most recently updated external sessions from the last 7 days, hiding any that are older than your 2 newest local sessions."),
-			localize('agentHost.config.showExternalSessions.last24Hours', "Show external sessions updated in the last 24 hours."),
-			localize('agentHost.config.showExternalSessions.last7Days', "Show external sessions updated in the last 7 days."),
-			localize('agentHost.config.showExternalSessions.last30Days', "Show external sessions updated in the last 30 days."),
+		title: localize('agentHost.config.showExternalSessions.title', 'Show External Agent Sessions'),
+		description: localize(
+			'agentHost.config.showExternalSessions.description',
+			'Controls whether sessions created outside the Agent Host are included in the session catalog.'
+		),
+		enum: [
+			ChatExternalSessionsMode.None,
+			ChatExternalSessionsMode.Recent,
+			ChatExternalSessionsMode.Last24Hours,
+			ChatExternalSessionsMode.Last7Days,
+			ChatExternalSessionsMode.Last30Days
 		],
-		default: ChatExternalSessionsMode.None,
+		enumDescriptions: [
+			localize('agentHost.config.showExternalSessions.none', 'Do not show external sessions.'),
+			localize(
+				'agentHost.config.showExternalSessions.recent',
+				'Show the 2 most recently updated external sessions from the last 7 days, hiding any that are older than your 2 newest local sessions.'
+			),
+			localize('agentHost.config.showExternalSessions.last24Hours', 'Show external sessions updated in the last 24 hours.'),
+			localize('agentHost.config.showExternalSessions.last7Days', 'Show external sessions updated in the last 7 days.'),
+			localize('agentHost.config.showExternalSessions.last30Days', 'Show external sessions updated in the last 30 days.')
+		],
+		default: ChatExternalSessionsMode.None
 	}),
 	[AgentHostAutoArchiveMergedSessionsAfterDaysConfigKey]: schemaProperty<number>({
 		type: 'number',
-		title: localize('agentHost.config.autoArchiveMergedSessionsAfterDays.title', "Auto-Archive Merged Sessions"),
-		description: localize('agentHost.config.autoArchiveMergedSessionsAfterDays.description', "Number of inactive days after which a session with a merged pull request is automatically archived. Zero disables automatic archival."),
-		default: 0,
+		title: localize('agentHost.config.autoArchiveMergedSessionsAfterDays.title', 'Auto-Archive Merged Sessions'),
+		description: localize(
+			'agentHost.config.autoArchiveMergedSessionsAfterDays.description',
+			'Number of inactive days after which a session with a merged pull request is automatically archived. Zero disables automatic archival.'
+		),
+		default: 0
 	}),
 	[AgentHostAutoDeleteArchivedMergedSessionsAfterDaysConfigKey]: schemaProperty<number>({
 		type: 'number',
-		title: localize('agentHost.config.autoDeleteArchivedMergedSessionsAfterDays.title', "Auto-Delete Archived Merged Sessions"),
-		description: localize('agentHost.config.autoDeleteArchivedMergedSessionsAfterDays.description', "Number of days after automatic archival before a session with a merged pull request is permanently deleted. Zero disables permanent deletion."),
-		default: 0,
+		title: localize('agentHost.config.autoDeleteArchivedMergedSessionsAfterDays.title', 'Auto-Delete Archived Merged Sessions'),
+		description: localize(
+			'agentHost.config.autoDeleteArchivedMergedSessionsAfterDays.description',
+			'Number of days after automatic archival before a session with a merged pull request is permanently deleted. Zero disables permanent deletion.'
+		),
+		default: 0
 	}),
 	[AgentHostEditAutoApprovePatternsConfigKey]: schemaProperty<ChatEditAutoApprovePatterns>({
 		type: 'object',
-		title: localize('agentHost.config.editAutoApprovePatterns.title', "Edit Auto Approve Patterns"),
-		description: localize('agentHost.config.editAutoApprovePatterns.description', "Effective edit auto-approve patterns forwarded by the connected client for agent-host write permission checks."),
-		default: DEFAULT_EDIT_AUTO_APPROVE_PATTERNS,
+		title: localize('agentHost.config.editAutoApprovePatterns.title', 'Edit Auto Approve Patterns'),
+		description: localize(
+			'agentHost.config.editAutoApprovePatterns.description',
+			'Effective edit auto-approve patterns forwarded by the connected client for agent-host write permission checks.'
+		),
+		default: DEFAULT_EDIT_AUTO_APPROVE_PATTERNS
 	}),
 	[AgentHostTerminalIgnoreDefaultAutoApproveRulesConfigKey]: schemaProperty<boolean>({
 		type: 'boolean',
-		title: localize('agentHost.config.terminalIgnoreDefaultAutoApproveRules.title', "Ignore Default Terminal Auto Approve Rules"),
-		description: localize('agentHost.config.terminalIgnoreDefaultAutoApproveRules.description', "Ignore implicit terminal auto-approve rules and use only explicit permission rules."),
-		default: false,
+		title: localize('agentHost.config.terminalIgnoreDefaultAutoApproveRules.title', 'Ignore Default Terminal Auto Approve Rules'),
+		description: localize(
+			'agentHost.config.terminalIgnoreDefaultAutoApproveRules.description',
+			'Ignore implicit terminal auto-approve rules and use only explicit permission rules.'
+		),
+		default: false
 	}),
 	[AgentHostDefaultUrlAllowRulesConfigKey]: schemaProperty<string[]>({
 		type: 'array',
-		title: localize('agentHost.config.defaultUrlAllowRules.title', "Default URL Allow Rules"),
-		description: localize('agentHost.config.defaultUrlAllowRules.description', "Allow rules that mirror built-in URL approval defaults. They never satisfy a confirmation that a permissions reviewer requires."),
-		items: { type: 'string', title: localize('agentHost.sessionConfig.permissions.rule', "Permission rule") },
-		default: [],
+		title: localize('agentHost.config.defaultUrlAllowRules.title', 'Default URL Allow Rules'),
+		description: localize(
+			'agentHost.config.defaultUrlAllowRules.description',
+			'Allow rules that mirror built-in URL approval defaults. They never satisfy a confirmation that a permissions reviewer requires.'
+		),
+		items: { type: 'string', title: localize('agentHost.sessionConfig.permissions.rule', 'Permission rule') },
+		default: []
 	}),
 	[AgentHostMcpServersConfigKey]: schemaProperty<AgentHostMcpServers>({
 		type: 'object',
-		title: localize('agentHost.config.mcpServers.title', "MCP Servers"),
-		description: localize('agentHost.config.mcpServers.description', "Agent-host-level MCP servers exposed to every session, keyed by server name. Each value is a server configuration (see `<serverName>`)."),
+		title: localize('agentHost.config.mcpServers.title', 'MCP Servers'),
+		description: localize(
+			'agentHost.config.mcpServers.description',
+			'Agent-host-level MCP servers exposed to every session, keyed by server name. Each value is a server configuration (see `<serverName>`).'
+		),
 		properties: mcpServersValueProperties,
-		default: {},
-	}),
+		default: {}
+	})
 });
 
 /**
@@ -1309,5 +1520,5 @@ export const clientOwnedApprovalRootConfigKeys: ReadonlySet<string> = new Set([
 	AgentHostNextActionPredictionEnabledConfigKey,
 	AgentHostNextActionPredictionWorkIqConfigKey,
 	AgentHostNextActionPredictionHarnessAnswerQuestionsConfigKey,
-	AgentHostNextActionPredictionHarnessApplySteersConfigKey,
+	AgentHostNextActionPredictionHarnessApplySteersConfigKey
 ]);

@@ -6,7 +6,17 @@
 import assert from 'assert';
 import { ensureNoDisposablesAreLeakedInTestSuite, toResource } from '../../../../../base/test/common/utils.js';
 import { URI } from '../../../../../base/common/uri.js';
-import { workbenchInstantiationService, TestFileEditorInput, registerTestEditor, createEditorPart, registerTestFileEditor, TestServiceAccessor, TestTextFileEditor, workbenchTeardown, registerTestSideBySideEditor } from '../../../../test/browser/workbenchTestServices.js';
+import {
+	workbenchInstantiationService,
+	TestFileEditorInput,
+	registerTestEditor,
+	createEditorPart,
+	registerTestFileEditor,
+	TestServiceAccessor,
+	TestTextFileEditor,
+	workbenchTeardown,
+	registerTestSideBySideEditor
+} from '../../../../test/browser/workbenchTestServices.js';
 import { EditorPart } from '../../../../browser/parts/editor/editorPart.js';
 import { SyncDescriptor } from '../../../../../platform/instantiation/common/descriptors.js';
 import { IEditorGroupsService, GroupDirection } from '../../../editor/common/editorGroupsService.js';
@@ -22,7 +32,14 @@ import { IResourceEditorInput, ITextEditorOptions } from '../../../../../platfor
 import { EditorInput } from '../../../../common/editor/editorInput.js';
 import { IResolvedTextFileEditorModel, ITextFileService } from '../../../textfile/common/textfiles.js';
 import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
-import { FileChangesEvent, FileChangeType, FileOperation, FileOperationEvent, IFileService, IFileStatWithMetadata } from '../../../../../platform/files/common/files.js';
+import {
+	FileChangesEvent,
+	FileChangeType,
+	FileOperation,
+	FileOperationEvent,
+	IFileService,
+	IFileStatWithMetadata
+} from '../../../../../platform/files/common/files.js';
 import { IContextKeyService } from '../../../../../platform/contextkey/common/contextkey.js';
 import { isLinux } from '../../../../../base/common/platform.js';
 import { Selection } from '../../../../../editor/common/core/selection.js';
@@ -36,11 +53,14 @@ import { TestContextService, TestFileService } from '../../../../test/common/wor
 import { IStorageService, StorageScope, StorageTarget } from '../../../../../platform/storage/common/storage.js';
 
 suite('HistoryService', function () {
-
 	const TEST_EDITOR_ID = 'MyTestEditorForEditorHistory';
 	const TEST_EDITOR_INPUT_ID = 'testEditorInputForHistoyService';
 
-	async function createServices(scope = GoScope.DEFAULT, configureSearchExclude = false, contextService?: IWorkspaceContextService): Promise<[EditorPart, HistoryService, EditorService, ITextFileService, IInstantiationService, TestConfigurationService]> {
+	async function createServices(
+		scope = GoScope.DEFAULT,
+		configureSearchExclude = false,
+		contextService?: IWorkspaceContextService
+	): Promise<[EditorPart, HistoryService, EditorService, ITextFileService, IInstantiationService, TestConfigurationService]> {
 		const instantiationService = workbenchInstantiationService(undefined, disposables);
 		if (contextService) {
 			instantiationService.stub(IWorkspaceContextService, contextService);
@@ -154,7 +174,7 @@ suite('HistoryService', function () {
 
 		const resource = toResource.call(this, '/path/index.txt');
 
-		const pane = await editorService.openEditor({ resource, options: { pinned: true } }) as TestTextFileEditor;
+		const pane = (await editorService.openEditor({ resource, options: { pinned: true } })) as TestTextFileEditor;
 
 		await setTextSelection(historyService, pane, new Selection(1, 2, 1, 2));
 		await setTextSelection(historyService, pane, new Selection(15, 1, 15, 1)); // will be merged and dropped
@@ -183,7 +203,7 @@ suite('HistoryService', function () {
 
 		const resource = toResource.call(this, '/path/index.txt');
 
-		const pane = await editorService.openEditor({ resource, options: { pinned: true } }) as TestTextFileEditor;
+		const pane = (await editorService.openEditor({ resource, options: { pinned: true } })) as TestTextFileEditor;
 
 		await setTextSelection(historyService, pane, new Selection(2, 2, 2, 10)); // this is our starting point
 		await setTextSelection(historyService, pane, new Selection(5, 3, 5, 20), EditorPaneSelectionChangeReason.NAVIGATION); // this is our first target definition
@@ -218,7 +238,7 @@ suite('HistoryService', function () {
 
 		const resource = toResource.call(this, '/path/index.txt');
 
-		const pane = await editorService.openEditor({ resource, options: { pinned: true } }) as TestTextFileEditor;
+		const pane = (await editorService.openEditor({ resource, options: { pinned: true } })) as TestTextFileEditor;
 
 		await setTextSelection(historyService, pane, new Selection(2, 2, 2, 10), EditorPaneSelectionChangeReason.USER);
 		await setTextSelection(historyService, pane, new Selection(5, 3, 5, 20), EditorPaneSelectionChangeReason.JUMP);
@@ -250,7 +270,7 @@ suite('HistoryService', function () {
 
 		const resource = toResource.call(this, '/path/index.txt');
 
-		const pane = await editorService.openEditor({ resource, options: { pinned: true } }) as TestTextFileEditor;
+		const pane = (await editorService.openEditor({ resource, options: { pinned: true } })) as TestTextFileEditor;
 
 		await setTextSelection(historyService, pane, new Selection(2, 2, 2, 10), EditorPaneSelectionChangeReason.USER);
 		await setTextSelection(historyService, pane, new Selection(5, 3, 5, 20), EditorPaneSelectionChangeReason.JUMP);
@@ -270,7 +290,7 @@ suite('HistoryService', function () {
 
 		const resource = toResource.call(this, '/path/index.txt');
 
-		const pane = await editorService.openEditor({ resource, options: { pinned: true } }) as TestTextFileEditor;
+		const pane = (await editorService.openEditor({ resource, options: { pinned: true } })) as TestTextFileEditor;
 
 		await setTextSelection(historyService, pane, new Selection(2, 2, 2, 10));
 		await setTextSelection(historyService, pane, new Selection(50, 3, 50, 20), EditorPaneSelectionChangeReason.EDIT);
@@ -292,7 +312,12 @@ suite('HistoryService', function () {
 		return workbenchTeardown(instantiationService);
 	});
 
-	async function setTextSelection(historyService: IHistoryService, pane: TestTextFileEditor, selection: Selection, reason = EditorPaneSelectionChangeReason.USER): Promise<void> {
+	async function setTextSelection(
+		historyService: IHistoryService,
+		pane: TestTextFileEditor,
+		selection: Selection,
+		reason = EditorPaneSelectionChangeReason.USER
+	): Promise<void> {
 		const promise = Event.toPromise((historyService as HistoryService).onDidChangeEditorNavigationStack);
 		pane.setSelection(selection, reason);
 		await promise;
@@ -378,7 +403,7 @@ suite('HistoryService', function () {
 		const pane = await editorService.openEditor({ resource, options: { pinned: true } });
 
 		let changed = false;
-		disposables.add(stack.onDidChange(() => changed = true));
+		disposables.add(stack.onDidChange(() => (changed = true)));
 
 		assert.strictEqual(stack.canGoBack(), false);
 		assert.strictEqual(stack.canGoForward(), false);
@@ -582,7 +607,7 @@ suite('HistoryService', function () {
 		const resource1 = toResource.call(this, '/path/one.txt');
 		const resource2 = toResource.call(this, '/path/two.html');
 
-		const pane = await editorService.openEditor({ resource: resource1, options: { pinned: true } }) as TestTextFileEditor;
+		const pane = (await editorService.openEditor({ resource: resource1, options: { pinned: true } })) as TestTextFileEditor;
 
 		await setTextSelection(historyService, pane, new Selection(2, 2, 2, 10));
 		await setTextSelection(historyService, pane, new Selection(50, 3, 50, 20));
@@ -612,7 +637,6 @@ suite('HistoryService', function () {
 		return workbenchTeardown(instantiationService);
 	});
 
-
 	test('go to last edit location', async function () {
 		const [, historyService, editorService, textFileService, instantiationService] = await createServices();
 
@@ -620,16 +644,18 @@ suite('HistoryService', function () {
 		const otherResource = toResource.call(this, '/path/index.html');
 		await editorService.openEditor({ resource });
 
-		const model = await textFileService.files.resolve(resource) as IResolvedTextFileEditorModel;
+		const model = (await textFileService.files.resolve(resource)) as IResolvedTextFileEditorModel;
 		model.textEditorModel.setValue('Hello World');
 		await timeout(10); // history debounces change events
 
 		await editorService.openEditor({ resource: otherResource });
 
 		const onDidActiveEditorChange = new DeferredPromise<void>();
-		disposables.add(editorService.onDidActiveEditorChange(e => {
-			onDidActiveEditorChange.complete(e);
-		}));
+		disposables.add(
+			editorService.onDidActiveEditorChange(e => {
+				onDidActiveEditorChange.complete(e);
+			})
+		);
 
 		historyService.goLast(GoFilter.EDITS);
 		await onDidActiveEditorChange.p;
@@ -648,9 +674,11 @@ suite('HistoryService', function () {
 		await pane?.group.closeAllEditors();
 
 		const onDidActiveEditorChange = new DeferredPromise<void>();
-		disposables.add(editorService.onDidActiveEditorChange(e => {
-			onDidActiveEditorChange.complete(e);
-		}));
+		disposables.add(
+			editorService.onDidActiveEditorChange(e => {
+				onDidActiveEditorChange.complete(e);
+			})
+		);
 
 		historyService.reopenLastClosedEditor();
 		await onDidActiveEditorChange.p;
@@ -687,9 +715,7 @@ suite('HistoryService', function () {
 	});
 
 	test('getHistory', async () => {
-
 		class TestFileEditorInputWithUntyped extends TestFileEditorInput {
-
 			override toUntyped(): IUntypedEditorInput {
 				return {
 					resource: this.resource,
@@ -754,7 +780,6 @@ suite('HistoryService', function () {
 	});
 
 	suite('recently opened per workspace folder', () => {
-
 		class UntypedTestFileEditorInput extends TestFileEditorInput {
 			override toUntyped(): IUntypedEditorInput {
 				return { resource: this.resource };
@@ -762,9 +787,10 @@ suite('HistoryService', function () {
 		}
 
 		class FoldersTestContextService extends TestContextService {
-
 			private readonly _onDidChangeFolders = disposables.add(new Emitter<IWorkspaceFoldersChangeEvent>());
-			override get onDidChangeWorkspaceFolders(): Event<IWorkspaceFoldersChangeEvent> { return this._onDidChangeFolders.event; }
+			override get onDidChangeWorkspaceFolders(): Event<IWorkspaceFoldersChangeEvent> {
+				return this._onDidChangeFolders.event;
+			}
 
 			setFolders(folders: URI[], options?: { isFolderLocationChange?: boolean; silent?: boolean }): void {
 				const publish = this.setFoldersUnpublished(folders, options);
@@ -801,9 +827,19 @@ suite('HistoryService', function () {
 			const [part, historyService, editorService, , instantiationService] = await createServices(undefined, undefined, contextService);
 			historyService.getHistory(); // load
 
-			const open = async (path: string) => { await part.activeGroup.openEditor(disposables.add(new UntypedTestFileEditorInput(URI.file(path), TEST_EDITOR_INPUT_ID)), { pinned: true }); };
+			const open = async (path: string) => {
+				await part.activeGroup.openEditor(disposables.add(new UntypedTestFileEditorInput(URI.file(path), TEST_EDITOR_INPUT_ID)), { pinned: true });
+			};
 			const openSideBySide = async (secondary: string, primary: string) => {
-				const editor = disposables.add(new SideBySideEditorInput(undefined, undefined, disposables.add(new UntypedTestFileEditorInput(URI.file(secondary), TEST_EDITOR_INPUT_ID)), disposables.add(new UntypedTestFileEditorInput(URI.file(primary), TEST_EDITOR_INPUT_ID)), editorService));
+				const editor = disposables.add(
+					new SideBySideEditorInput(
+						undefined,
+						undefined,
+						disposables.add(new UntypedTestFileEditorInput(URI.file(secondary), TEST_EDITOR_INPUT_ID)),
+						disposables.add(new UntypedTestFileEditorInput(URI.file(primary), TEST_EDITOR_INPUT_ID)),
+						editorService
+					)
+				);
 				await part.activeGroup.openEditor(editor, { pinned: true });
 
 				return editor;
@@ -829,7 +865,21 @@ suite('HistoryService', function () {
 		}
 
 		function stat(path: string, isFile: boolean): IFileStatWithMetadata {
-			return { resource: URI.file(path), name: path.substring(path.lastIndexOf('/') + 1), isFile, isDirectory: !isFile, isSymbolicLink: false, mtime: 0, ctime: 0, etag: '', size: 0, readonly: false, locked: false, executable: false, children: undefined };
+			return {
+				resource: URI.file(path),
+				name: path.substring(path.lastIndexOf('/') + 1),
+				isFile,
+				isDirectory: !isFile,
+				isSymbolicLink: false,
+				mtime: 0,
+				ctime: 0,
+				etag: '',
+				size: 0,
+				readonly: false,
+				locked: false,
+				executable: false,
+				children: undefined
+			};
 		}
 
 		function editorPaths(part: EditorPart): (string | undefined)[] {
@@ -869,10 +919,13 @@ suite('HistoryService', function () {
 			await closeAllBySwitch(part);
 			const backAtFolder = await reopenTwice(historyService, part);
 
-			assert.deepStrictEqual({ atWorktree, backAtFolder }, {
-				atWorktree: ['/worktree/c.txt'],
-				backAtFolder: ['/repo/a.txt']
-			});
+			assert.deepStrictEqual(
+				{ atWorktree, backAtFolder },
+				{
+					atWorktree: ['/worktree/c.txt'],
+					backAtFolder: ['/repo/a.txt']
+				}
+			);
 
 			return workbenchTeardown(instantiationService);
 		});
@@ -889,7 +942,9 @@ suite('HistoryService', function () {
 			pending.isApplyingWorkingSet = true;
 			pending.isSwitchingEditors = true;
 			try {
-				await part.activeGroup.closeEditor(part.activeGroup.getEditors(EditorsOrder.SEQUENTIAL).find(editor => editor.resource?.path === '/worktree/c.txt'));
+				await part.activeGroup.closeEditor(
+					part.activeGroup.getEditors(EditorsOrder.SEQUENTIAL).find(editor => editor.resource?.path === '/worktree/c.txt')
+				);
 				await closeAllBySwitch(part);
 			} finally {
 				pending.isApplyingWorkingSet = false;
@@ -956,10 +1011,13 @@ suite('HistoryService', function () {
 			await closeAllBySwitch(part);
 			const backAtFolder = await reopenTwice(historyService, part);
 
-			assert.deepStrictEqual({ atWorktree, backAtFolder }, {
-				atWorktree: ['/repo/.worktrees/one/x.txt'],
-				backAtFolder: ['/outside.txt', '/repo/.worktrees/one/x.txt']
-			});
+			assert.deepStrictEqual(
+				{ atWorktree, backAtFolder },
+				{
+					atWorktree: ['/repo/.worktrees/one/x.txt'],
+					backAtFolder: ['/outside.txt', '/repo/.worktrees/one/x.txt']
+				}
+			);
 
 			return workbenchTeardown(instantiationService);
 		});
@@ -1006,7 +1064,10 @@ suite('HistoryService', function () {
 			const canReopen = () => contextKeyService.getContextKeyValue<boolean>('canReopenClosedEditor');
 
 			// Reopening is not exercised: the test text files cannot resolve a UNC path
-			await part.activeGroup.openEditor(disposables.add(new UntypedTestFileEditorInput(URI.from({ scheme: 'file', authority: 'server', path: '/share/a.txt' }), TEST_EDITOR_INPUT_ID)), { pinned: true });
+			await part.activeGroup.openEditor(
+				disposables.add(new UntypedTestFileEditorInput(URI.from({ scheme: 'file', authority: 'server', path: '/share/a.txt' }), TEST_EDITOR_INPUT_ID)),
+				{ pinned: true }
+			);
 			await part.activeGroup.closeAllEditors();
 
 			contextService.setFolders([worktree], { isFolderLocationChange: true });
@@ -1052,10 +1113,13 @@ suite('HistoryService', function () {
 			contextService.setFolders([folder], { isFolderLocationChange: true });
 			const backAtFolder = await reopenTwice(historyService, part);
 
-			assert.deepStrictEqual({ atWorktree, backAtFolder }, {
-				atWorktree: [],
-				backAtFolder: ['/repo/a.txt']
-			});
+			assert.deepStrictEqual(
+				{ atWorktree, backAtFolder },
+				{
+					atWorktree: [],
+					backAtFolder: ['/repo/a.txt']
+				}
+			);
 
 			return workbenchTeardown(instantiationService);
 		});
@@ -1078,12 +1142,15 @@ suite('HistoryService', function () {
 			contextService.setFolders([worktree], { isFolderLocationChange: true });
 			const backAtWorktree = paths(historyService);
 
-			assert.deepStrictEqual({ firstVisit, atWorktree, backAtFolder, backAtWorktree }, {
-				firstVisit: ['/outside.txt'],
-				atWorktree: ['/worktree/b.txt', '/outside.txt'],
-				backAtFolder: ['/repo/a.txt', '/outside.txt'],
-				backAtWorktree: ['/worktree/b.txt', '/outside.txt']
-			});
+			assert.deepStrictEqual(
+				{ firstVisit, atWorktree, backAtFolder, backAtWorktree },
+				{
+					firstVisit: ['/outside.txt'],
+					atWorktree: ['/worktree/b.txt', '/outside.txt'],
+					backAtFolder: ['/repo/a.txt', '/outside.txt'],
+					backAtWorktree: ['/worktree/b.txt', '/outside.txt']
+				}
+			);
 
 			return workbenchTeardown(instantiationService);
 		});
@@ -1205,7 +1272,10 @@ suite('HistoryService', function () {
 			contextService.setFolders([nestedWorktree], { isFolderLocationChange: true });
 			const atNestedWorktree = paths(historyService);
 
-			assert.deepStrictEqual({ atFolder, atNestedWorktree }, { atFolder: ['/repo/n.txt', '/repo/c.txt'], atNestedWorktree: ['/repo/.worktrees/one/a.txt'] });
+			assert.deepStrictEqual(
+				{ atFolder, atNestedWorktree },
+				{ atFolder: ['/repo/n.txt', '/repo/c.txt'], atNestedWorktree: ['/repo/.worktrees/one/a.txt'] }
+			);
 
 			return workbenchTeardown(instantiationService);
 		});
@@ -1309,11 +1379,14 @@ suite('HistoryService', function () {
 			contextService.setFolders([folder, other]);
 			const added = paths(historyService);
 
-			assert.deepStrictEqual({ removed, openedAfterRemove, added }, {
-				removed: ['/other/b.txt', '/repo/a.txt'],
-				openedAfterRemove: ['/other/c.txt', '/other/b.txt', '/repo/a.txt'],
-				added: ['/other/c.txt', '/other/b.txt', '/repo/a.txt']
-			});
+			assert.deepStrictEqual(
+				{ removed, openedAfterRemove, added },
+				{
+					removed: ['/other/b.txt', '/repo/a.txt'],
+					openedAfterRemove: ['/other/c.txt', '/other/b.txt', '/repo/a.txt'],
+					added: ['/other/c.txt', '/other/b.txt', '/repo/a.txt']
+				}
+			);
 
 			return workbenchTeardown(instantiationService);
 		});
@@ -1352,12 +1425,15 @@ suite('HistoryService', function () {
 			await open('/worktree/c.txt');
 			const afterOpen = paths(restarted);
 
-			assert.deepStrictEqual({ beforeReload, afterReload, afterRestart, afterOpen }, {
-				beforeReload: ['/worktree/b.txt'],
-				afterReload: ['/worktree/b.txt'],
-				afterRestart: ['/repo/a.txt'],
-				afterOpen: ['/repo/a.txt']
-			});
+			assert.deepStrictEqual(
+				{ beforeReload, afterReload, afterRestart, afterOpen },
+				{
+					beforeReload: ['/worktree/b.txt'],
+					afterReload: ['/worktree/b.txt'],
+					afterRestart: ['/repo/a.txt'],
+					afterOpen: ['/repo/a.txt']
+				}
+			);
 
 			return workbenchTeardown(instantiationService);
 		});
@@ -1365,7 +1441,8 @@ suite('HistoryService', function () {
 		test('a restart of a multi-root workspace with other folders keeps the list', async () => {
 			const other = URI.file('/other');
 			const { contextService, instantiationService, open, closeAll, reload } = await createFolderServices(folder);
-			const multiRootWorkspace = (...folders: URI[]) => new Workspace('test-workspace', folders.map(toWorkspaceFolder), false, URI.file('/test.code-workspace'), () => false);
+			const multiRootWorkspace = (...folders: URI[]) =>
+				new Workspace('test-workspace', folders.map(toWorkspaceFolder), false, URI.file('/test.code-workspace'), () => false);
 
 			contextService.setWorkspace(multiRootWorkspace(folder, other));
 			await open('/repo/a.txt');
@@ -1386,7 +1463,12 @@ suite('HistoryService', function () {
 			const { instantiationService } = await createFolderServices(folder);
 
 			const storageService = instantiationService.invokeFunction(accessor => accessor.get(IStorageService));
-			storageService.store('history.entries', JSON.stringify([{ editor: { resource: URI.file('/worktree/a.txt').toString() } }]), StorageScope.WORKSPACE, StorageTarget.MACHINE);
+			storageService.store(
+				'history.entries',
+				JSON.stringify([{ editor: { resource: URI.file('/worktree/a.txt').toString() } }]),
+				StorageScope.WORKSPACE,
+				StorageTarget.MACHINE
+			);
 			storageService.remove('history.entries.folders', StorageScope.WORKSPACE);
 
 			const legacy = disposables.add(instantiationService.createInstance(HistoryService));
@@ -1414,11 +1496,14 @@ suite('HistoryService', function () {
 			contextService.setFolders([worktree], { isFolderLocationChange: true });
 			const backAtWorktree = paths(historyService);
 
-			assert.deepStrictEqual({ backAtFolder, afterClose, backAtWorktree }, {
-				backAtFolder: [],
-				afterClose: ['/repo/c.ts'],
-				backAtWorktree: ['/worktree/app.ts']
-			});
+			assert.deepStrictEqual(
+				{ backAtFolder, afterClose, backAtWorktree },
+				{
+					backAtFolder: [],
+					afterClose: ['/repo/c.ts'],
+					backAtWorktree: ['/worktree/app.ts']
+				}
+			);
 
 			return workbenchTeardown(instantiationService);
 		});
@@ -1506,15 +1591,18 @@ suite('HistoryService', function () {
 			restarted.restoreRecentlyOpened();
 			const savedTwice = paths(restarted);
 
-			assert.deepStrictEqual({ withoutClear, afterClear, afterRestartWithoutClear, afterRestart, restoredTwice, putAway, savedTwice }, {
-				withoutClear: ['/worktree/b.txt'],
-				afterClear: ['/worktree/b.txt'],
-				afterRestartWithoutClear: ['/worktree/b.txt'],
-				afterRestart: ['/worktree/b.txt'],
-				restoredTwice: [],
-				putAway: ['/repo/a.txt'],
-				savedTwice: ['/repo/f.txt'],
-			});
+			assert.deepStrictEqual(
+				{ withoutClear, afterClear, afterRestartWithoutClear, afterRestart, restoredTwice, putAway, savedTwice },
+				{
+					withoutClear: ['/worktree/b.txt'],
+					afterClear: ['/worktree/b.txt'],
+					afterRestartWithoutClear: ['/worktree/b.txt'],
+					afterRestart: ['/worktree/b.txt'],
+					restoredTwice: [],
+					putAway: ['/repo/a.txt'],
+					savedTwice: ['/repo/f.txt']
+				}
+			);
 
 			return workbenchTeardown(instantiationService);
 		});
@@ -1538,10 +1626,13 @@ suite('HistoryService', function () {
 			const malformedEntry = await restoreAfter({ version: 1, entries: [null], putAway: [] });
 			const malformedPutAway = await restoreAfter({ version: 1, entries: [], putAway: 'folders' });
 
-			assert.deepStrictEqual({ malformedEntry, malformedPutAway }, {
-				malformedEntry: { paths: [], forgotten: true },
-				malformedPutAway: { paths: ['/repo/b.txt'], forgotten: true },
-			});
+			assert.deepStrictEqual(
+				{ malformedEntry, malformedPutAway },
+				{
+					malformedEntry: { paths: [], forgotten: true },
+					malformedPutAway: { paths: ['/repo/b.txt'], forgotten: true }
+				}
+			);
 
 			return workbenchTeardown(instantiationService);
 		});
@@ -1580,10 +1671,13 @@ suite('HistoryService', function () {
 			const afterRestart = { paths: paths(restarted), savedKeys: savedKeys() };
 
 			// The entered workspace holds the history from before the mode, like entering it outside the mode, and no saved history is left in either storage
-			assert.deepStrictEqual({ onLeave, afterRestart }, {
-				onLeave: { paths: ['/repo/a.txt'], savedKeys: [], savedKeysLeft: [] },
-				afterRestart: { paths: ['/repo/a.txt'], savedKeys: [] },
-			});
+			assert.deepStrictEqual(
+				{ onLeave, afterRestart },
+				{
+					onLeave: { paths: ['/repo/a.txt'], savedKeys: [], savedKeysLeft: [] },
+					afterRestart: { paths: ['/repo/a.txt'], savedKeys: [] }
+				}
+			);
 
 			return workbenchTeardown(instantiationService);
 		});
@@ -1611,11 +1705,14 @@ suite('HistoryService', function () {
 			historyService.restoreRecentlyOpened();
 			const afterLeave = state();
 
-			assert.deepStrictEqual({ afterDecline, afterSwitch, afterLeave }, {
-				afterDecline: { paths: ['/repo/a.txt'], saved: true },
-				afterSwitch: { paths: ['/repo/other-session.txt'], saved: true },
-				afterLeave: { paths: ['/repo/a.txt'], saved: false },
-			});
+			assert.deepStrictEqual(
+				{ afterDecline, afterSwitch, afterLeave },
+				{
+					afterDecline: { paths: ['/repo/a.txt'], saved: true },
+					afterSwitch: { paths: ['/repo/other-session.txt'], saved: true },
+					afterLeave: { paths: ['/repo/a.txt'], saved: false }
+				}
+			);
 
 			return workbenchTeardown(instantiationService);
 		});
@@ -1655,11 +1752,18 @@ suite('HistoryService', function () {
 			};
 
 			// The history from before the mode does not come back, and nothing opened in the mode stays
-			assert.deepStrictEqual({ onLeave: await clearAndRestore(), afterRestart: await clearAndRestore({ restart: true }), withoutSwitch: await clearAndRestore({ switchAgain: false }) }, {
-				onLeave: { paths: [], savedKeys: [] },
-				afterRestart: { paths: [], savedKeys: [] },
-				withoutSwitch: { paths: [], savedKeys: [] },
-			});
+			assert.deepStrictEqual(
+				{
+					onLeave: await clearAndRestore(),
+					afterRestart: await clearAndRestore({ restart: true }),
+					withoutSwitch: await clearAndRestore({ switchAgain: false })
+				},
+				{
+					onLeave: { paths: [], savedKeys: [] },
+					afterRestart: { paths: [], savedKeys: [] },
+					withoutSwitch: { paths: [], savedKeys: [] }
+				}
+			);
 		});
 
 		test('clearing recently opened clears the put away lists too', async () => {
@@ -1826,8 +1930,7 @@ suite('HistoryService', function () {
 		await part.activeGroup.openEditor(input3, { transient: true });
 		assert.strictEqual(part.activeGroup.activeEditor, input3);
 
-		editorChangePromise = Event.toPromise(editorService.onDidActiveEditorChange)
-			.then(() => Event.toPromise(editorService.onDidActiveEditorChange));
+		editorChangePromise = Event.toPromise(editorService.onDidActiveEditorChange).then(() => Event.toPromise(editorService.onDidActiveEditorChange));
 
 		await part.activeGroup.openEditor(input4, { pinned: true });
 		assert.strictEqual(part.activeGroup.activeEditor, input4);

@@ -8,7 +8,12 @@ import { KeyCode } from '../../../../base/common/keyCodes.js';
 import { DisposableStore, IReference } from '../../../../base/common/lifecycle.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
 import { StandaloneCodeEditorService } from '../../browser/standaloneCodeEditorService.js';
-import { StandaloneCommandService, StandaloneConfigurationService, StandaloneKeybindingService, StandaloneNotificationService } from '../../browser/standaloneServices.js';
+import {
+	StandaloneCommandService,
+	StandaloneConfigurationService,
+	StandaloneKeybindingService,
+	StandaloneNotificationService
+} from '../../browser/standaloneServices.js';
 import { InMemoryTextModelService } from '../../../common/services/inMemoryTextModelService.js';
 import { IResolvedTextEditorModel } from '../../../common/services/resolverService.js';
 import { URI } from '../../../../base/common/uri.js';
@@ -48,9 +53,11 @@ suite('InMemoryTextModelService', () => {
 		const services = createModelServices(disposables.add(new DisposableStore()));
 		const resolver = services.createInstance(InMemoryTextModelService);
 		let pending: Promise<IReference<IResolvedTextEditorModel>> | undefined;
-		disposables.add(services.get(IModelService).onModelAdded(model => {
-			pending = resolver.createModelReference(model.uri);
-		}));
+		disposables.add(
+			services.get(IModelService).onModelAdded(model => {
+				pending = resolver.createModelReference(model.uri);
+			})
+		);
 		const owner = disposables.add(await resolver.createSyntheticDocument('', null));
 		assert.ok(pending);
 		const reference = disposables.add(await pending);
@@ -80,7 +87,6 @@ suite('InMemoryTextModelService', () => {
 });
 
 suite('StandaloneKeybindingService', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	class TestStandaloneKeybindingService extends StandaloneKeybindingService {
@@ -90,7 +96,6 @@ suite('StandaloneKeybindingService', () => {
 	}
 
 	test('issue microsoft/monaco-editor#167', () => {
-
 		const disposables = new DisposableStore();
 		const serviceCollection = new ServiceCollection();
 		const instantiationService = new InstantiationService(serviceCollection, true);
@@ -100,12 +105,28 @@ suite('StandaloneKeybindingService', () => {
 		const notificationService = new StandaloneNotificationService();
 		const standaloneThemeService = disposables.add(new StandaloneThemeService());
 		const codeEditorService = disposables.add(new StandaloneCodeEditorService(contextKeyService, standaloneThemeService));
-		const keybindingService = disposables.add(new TestStandaloneKeybindingService(contextKeyService, commandService, NullTelemetryService, notificationService, new NullLogService(), codeEditorService));
+		const keybindingService = disposables.add(
+			new TestStandaloneKeybindingService(
+				contextKeyService,
+				commandService,
+				NullTelemetryService,
+				notificationService,
+				new NullLogService(),
+				codeEditorService
+			)
+		);
 
 		let commandInvoked = false;
-		disposables.add(keybindingService.addDynamicKeybinding('testCommand', KeyCode.F9, () => {
-			commandInvoked = true;
-		}, undefined));
+		disposables.add(
+			keybindingService.addDynamicKeybinding(
+				'testCommand',
+				KeyCode.F9,
+				() => {
+					commandInvoked = true;
+				},
+				undefined
+			)
+		);
 
 		keybindingService.testDispatch({
 			_standardKeyboardEventBrand: true,

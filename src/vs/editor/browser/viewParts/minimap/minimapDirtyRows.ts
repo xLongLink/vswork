@@ -16,7 +16,6 @@ export interface IDirtyRows {
  * can be compared without reading their pixels back.
  */
 export class RowSignatures {
-
 	private readonly _rows: string[];
 
 	constructor(public readonly height: number) {
@@ -75,7 +74,6 @@ interface IRecordedDrawing {
  * that differ from the previous frame need to be drawn.
  */
 export class RecordedFrame {
-
 	private readonly _drawings: IRecordedDrawing[] = [];
 	public readonly rows: RowSignatures;
 

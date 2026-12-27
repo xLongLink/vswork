@@ -56,8 +56,14 @@ export interface StartOptions {
 	target?: (targets: Target[]) => Target;
 }
 
-
-async function connectWithRetry(host: string | undefined, port: number, tries: number = 10, retryWait: number = 50, errors: Error[] = [], target?: (targets: Target[]) => Target): Promise<Client> {
+async function connectWithRetry(
+	host: string | undefined,
+	port: number,
+	tries: number = 10,
+	retryWait: number = 50,
+	errors: Error[] = [],
+	target?: (targets: Target[]) => Target
+): Promise<Client> {
 	if (typeof target === 'undefined') {
 		target = function (targets: Target[]) {
 			const target = targets.find(target => {
@@ -71,13 +77,13 @@ async function connectWithRetry(host: string | undefined, port: number, tries: n
 				return false;
 			});
 			if (!target) {
-				throw new class extends Error {
+				throw new (class extends Error {
 					code: string;
 					constructor() {
 						super('no target');
 						this.code = 'ECONNREFUSED';
 					}
-				};
+				})();
 			}
 			return target;
 		};
@@ -90,18 +96,18 @@ async function connectWithRetry(host: string | undefined, port: number, tries: n
 			host,
 			port,
 			target,
-			local: true,
+			local: true
 		});
 	} catch (e) {
 		errors.push(e);
 		if (tries <= 1) {
-			throw new class extends Error {
+			throw new (class extends Error {
 				errors: Error[];
 				constructor() {
 					super('failed to connect');
 					this.errors = errors;
 				}
-			};
+			})();
 		}
 		await timeout(retryWait);
 		return connectWithRetry(host, port, tries - 1, retryWait, errors, target);
@@ -109,7 +115,6 @@ async function connectWithRetry(host: string | undefined, port: number, tries: n
 }
 
 export async function startProfiling(options: StartOptions): Promise<ProfilingSession> {
-
 	const client = await connectWithRetry(options.host, options.port, options.tries, options.retryWait, [], options.target);
 	const { Runtime, Profiler } = client;
 
@@ -117,7 +122,7 @@ export async function startProfiling(options: StartOptions): Promise<ProfilingSe
 		// ensure the runtime isn't being debugged
 		const { Debugger } = client;
 		let isPaused = false;
-		client.on('event', (message) => {
+		client.on('event', message => {
 			if (message.method === 'Debugger.paused') {
 				isPaused = true;
 			}

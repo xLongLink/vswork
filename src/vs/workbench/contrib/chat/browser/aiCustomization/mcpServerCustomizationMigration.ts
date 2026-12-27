@@ -18,7 +18,13 @@ import { URI } from '../../../../../base/common/uri.js';
 import { normalizeMcpServerConfiguration } from '../../../../../platform/agentPlugins/common/pluginParsers.js';
 import { IConfigurationService, IConfigurationValue } from '../../../../../platform/configuration/common/configuration.js';
 import { hasConfigurationVariable } from '../../../../../platform/configuration/common/configurationVariables.js';
-import { FileOperationError, FileOperationResult, IFileService, IFileStatWithMetadata, toFileOperationResult } from '../../../../../platform/files/common/files.js';
+import {
+	FileOperationError,
+	FileOperationResult,
+	IFileService,
+	IFileStatWithMetadata,
+	toFileOperationResult
+} from '../../../../../platform/files/common/files.js';
 import { ILogService } from '../../../../../platform/log/common/log.js';
 import { ISecretStorageService } from '../../../../../platform/secrets/common/secrets.js';
 import { hasEnvVarReferences, MAX_ENV_VAR_RESOLVE_LENGTH } from '../../../../../platform/mcp/common/envVarResolution.js';
@@ -29,10 +35,39 @@ import { IWorkspaceFolderData } from '../../../../../platform/workspace/common/w
 import { IConfigurationResolverService } from '../../../../services/configurationResolver/common/configurationResolver.js';
 import { mcpOAuthClientSecretStorageKey } from '../../../mcp/common/mcpTypes.js';
 import { ConfigurationResolverExpression, Replacement } from '../../../../services/configurationResolver/common/configurationResolverExpression.js';
-import { CustomizationMigrationType, IMcpServerCustomizationMigrationCandidate, IMcpServerCustomizationMigrationFailure, IMcpServerCustomizationMigrationOAuthClient, IMcpServerCustomizationMigrationResult, IMcpServerCustomizationMigrationSettingVariable, IMcpServerCustomizationMigrationVariable, McpServerCustomizationMigrationFailureReason, mcpServerCustomizationMigrationRemovableProperties } from '../../common/promptSyntax/service/customizationMigrationService.js';
+import {
+	CustomizationMigrationType,
+	IMcpServerCustomizationMigrationCandidate,
+	IMcpServerCustomizationMigrationFailure,
+	IMcpServerCustomizationMigrationOAuthClient,
+	IMcpServerCustomizationMigrationResult,
+	IMcpServerCustomizationMigrationSettingVariable,
+	IMcpServerCustomizationMigrationVariable,
+	McpServerCustomizationMigrationFailureReason,
+	mcpServerCustomizationMigrationRemovableProperties
+} from '../../common/promptSyntax/service/customizationMigrationService.js';
 import { PromptsStorage } from '../../common/promptSyntax/service/promptsService.js';
-import { AgentHostMcpServerApplicability, AgentHostMcpServerDelivery, AgentHostMcpServerSourceKind, AgentHostMcpSupportReason, IAgentHostMcpServerSupport, IAgentHostMcpServerSupportSnapshot } from '../agentSessions/agentHost/agentHostMcpServerSupport.js';
-import { environmentVariableNamePattern, getConfigurationVariables, getMcpSourceFile, getMigratedSettingNames, getMigratedVariables, IMcpSourceFile, isDefaultReferenceIntact, isJsonObject, parseJsonContent, removeUnreferencedInputs, replaceConfigurationVariables } from './mcpServerEnvironmentVariables.js';
+import {
+	AgentHostMcpServerApplicability,
+	AgentHostMcpServerDelivery,
+	AgentHostMcpServerSourceKind,
+	AgentHostMcpSupportReason,
+	IAgentHostMcpServerSupport,
+	IAgentHostMcpServerSupportSnapshot
+} from '../agentSessions/agentHost/agentHostMcpServerSupport.js';
+import {
+	environmentVariableNamePattern,
+	getConfigurationVariables,
+	getMcpSourceFile,
+	getMigratedSettingNames,
+	getMigratedVariables,
+	IMcpSourceFile,
+	isDefaultReferenceIntact,
+	isJsonObject,
+	parseJsonContent,
+	removeUnreferencedInputs,
+	replaceConfigurationVariables
+} from './mcpServerEnvironmentVariables.js';
 
 const LOG_PREFIX = '[MCP Customization Migration]';
 
@@ -67,22 +102,29 @@ interface IMcpServerCustomizationMigrationExecutionOptions {
  * Allows migration of forwarded servers, shadowed workspace servers, and undelivered user/workspace
  * configurations with unresolved variables. The planner still validates which variables can migrate.
  */
-export function isMcpServerMigrationDeliverable(server: IAgentHostMcpServerSupport): server is IAgentHostMcpServerSupport & { readonly projectedConfiguration: IMcpServerConfiguration } {
+export function isMcpServerMigrationDeliverable(
+	server: IAgentHostMcpServerSupport
+): server is IAgentHostMcpServerSupport & { readonly projectedConfiguration: IMcpServerConfiguration } {
 	if (server.applicability !== AgentHostMcpServerApplicability.Applicable || server.projectedConfiguration === undefined) {
 		return false;
 	}
 	const isSupported = server.compatibility.kind === 'supported' || server.compatibility.kind === 'partiallySupported';
 	const isUserSource = server.source.kind === AgentHostMcpServerSourceKind.UserProfile || server.source.kind === AgentHostMcpServerSourceKind.RemoteUser;
-	const onlyHasUnresolvedVariables = server.compatibility.kind === 'unsupported'
-		&& server.compatibility.reasons.length > 0
-		&& server.compatibility.reasons.every(reason => reason === AgentHostMcpSupportReason.UnresolvedConfiguration || reason === AgentHostMcpSupportReason.RequiresUserInteraction);
+	const onlyHasUnresolvedVariables =
+		server.compatibility.kind === 'unsupported' &&
+		server.compatibility.reasons.length > 0 &&
+		server.compatibility.reasons.every(
+			reason => reason === AgentHostMcpSupportReason.UnresolvedConfiguration || reason === AgentHostMcpSupportReason.RequiresUserInteraction
+		);
 	switch (server.delivery) {
 		case AgentHostMcpServerDelivery.ClientForwarded:
 			return isSupported || (onlyHasUnresolvedVariables && isUserSource);
 		case AgentHostMcpServerDelivery.NotDelivered:
-			return (onlyHasUnresolvedVariables && isUserSource)
-				|| (server.source.kind === AgentHostMcpServerSourceKind.VscodeWorkspaceFolder
-					&& ((isSupported && server.shadowedBy !== undefined) || onlyHasUnresolvedVariables));
+			return (
+				(onlyHasUnresolvedVariables && isUserSource) ||
+				(server.source.kind === AgentHostMcpServerSourceKind.VscodeWorkspaceFolder &&
+					((isSupported && server.shadowedBy !== undefined) || onlyHasUnresolvedVariables))
+			);
 		default:
 			return false;
 	}
@@ -99,27 +141,38 @@ export class McpServerCustomizationMigrator {
 		private readonly logService: ILogService,
 		configurationResolverService: IConfigurationResolverService,
 		configurationService: IConfigurationService,
-		private readonly secretStorageService: ISecretStorageService,
+		private readonly secretStorageService: ISecretStorageService
 	) {
 		this.services = { configurationResolverService, configurationService };
 	}
 
-	async createPlan(snapshot: IAgentHostMcpServerSupportSnapshot, roots: readonly URI[], token = CancellationToken.None, userTarget?: URI): Promise<IMcpServerCustomizationMigrationPlan> {
+	async createPlan(
+		snapshot: IAgentHostMcpServerSupportSnapshot,
+		roots: readonly URI[],
+		token = CancellationToken.None,
+		userTarget?: URI
+	): Promise<IMcpServerCustomizationMigrationPlan> {
 		if (token.isCancellationRequested) {
 			throw new CancellationError();
 		}
 		const candidates: IMcpServerCustomizationMigrationCandidate[] = [];
 		const exclusions: IMcpServerCustomizationMigrationFailure[] = [];
 		const sourceFiles = new ResourceMap<Promise<IMcpSourceFile | undefined>>();
-		this.logService.trace(`${LOG_PREFIX} Planning: servers=${snapshot.servers.length}, roots=${roots.length}, discoveryComplete=${snapshot.discoveryComplete}`);
+		this.logService.trace(
+			`${LOG_PREFIX} Planning: servers=${snapshot.servers.length}, roots=${roots.length}, discoveryComplete=${snapshot.discoveryComplete}`
+		);
 
 		for (const server of snapshot.servers) {
 			const sourceUri = server.source.collectionUri;
 			const isUser = server.source.kind === AgentHostMcpServerSourceKind.UserProfile || server.source.kind === AgentHostMcpServerSourceKind.RemoteUser;
 			const root = !isUser && sourceUri ? roots.find(candidate => isEqual(sourceUri, URI.joinPath(candidate, '.vscode', 'mcp.json'))) : undefined;
 			const targetUri = isUser
-				? userTarget && server.source.remoteAuthority === (userTarget.scheme === Schemas.vscodeRemote ? userTarget.authority : null) ? userTarget : undefined
-				: server.source.kind === AgentHostMcpServerSourceKind.VscodeWorkspaceFolder && root ? URI.joinPath(root, '.mcp.json') : undefined;
+				? userTarget && server.source.remoteAuthority === (userTarget.scheme === Schemas.vscodeRemote ? userTarget.authority : null)
+					? userTarget
+					: undefined
+				: server.source.kind === AgentHostMcpServerSourceKind.VscodeWorkspaceFolder && root
+					? URI.joinPath(root, '.mcp.json')
+					: undefined;
 			if (!sourceUri || !targetUri || (isUser && !isUserSourceTargetPair(sourceUri, targetUri))) {
 				continue;
 			}
@@ -134,7 +187,7 @@ export class McpServerCustomizationMigrator {
 					sourceUri,
 					targetUri,
 					reason,
-					error,
+					error
 				});
 			};
 			if (!isMcpServerMigrationDeliverable(server)) {
@@ -176,10 +229,16 @@ export class McpServerCustomizationMigrator {
 				excluded(analysis);
 				continue;
 			}
-			if (!isConfigurationRepresentable(server.projectedConfiguration)
-				|| !isConfigurationRepresentable(analysis.migration)
-				|| Iterable.some(ConfigurationResolverExpression.parse(server.projectedConfiguration).unresolved(), replacement => !isForwardedUnresolved(replacement, storage, !!analysis.projectedAsWritten) && !analysis.settingValueVariables?.has(replacement.id))
-				|| !equals(analysis.projection, canonicalizeConfiguration(server.projectedConfiguration))) {
+			if (
+				!isConfigurationRepresentable(server.projectedConfiguration) ||
+				!isConfigurationRepresentable(analysis.migration) ||
+				Iterable.some(
+					ConfigurationResolverExpression.parse(server.projectedConfiguration).unresolved(),
+					replacement =>
+						!isForwardedUnresolved(replacement, storage, !!analysis.projectedAsWritten) && !analysis.settingValueVariables?.has(replacement.id)
+				) ||
+				!equals(analysis.projection, canonicalizeConfiguration(server.projectedConfiguration))
+			) {
 				excluded(McpServerCustomizationMigrationFailureReason.UnrepresentableConfiguration);
 				continue;
 			}
@@ -213,7 +272,7 @@ export class McpServerCustomizationMigrator {
 				...(analysis.environmentVariables ? { environmentVariables: analysis.environmentVariables } : {}),
 				...(analysis.settingVariables ? { settingVariables: analysis.settingVariables } : {}),
 				...(removedProperties ? { removedProperties } : {}),
-				...(oauth ? { oauth } : {}),
+				...(oauth ? { oauth } : {})
 			});
 		}
 
@@ -223,7 +282,7 @@ export class McpServerCustomizationMigrator {
 
 	migrate(
 		candidates: readonly IMcpServerCustomizationMigrationCandidate[],
-		options: IMcpServerCustomizationMigrationExecutionOptions = {},
+		options: IMcpServerCustomizationMigrationExecutionOptions = {}
 	): Promise<IMcpServerCustomizationMigrationResult> {
 		return executeMigration(candidates, this.fileService, this.logService, this.services, this.secretStorageService, options);
 	}
@@ -244,7 +303,7 @@ export class McpServerCustomizationMigrator {
 		if (!sourceFile) {
 			throw new McpServerMigrationError(
 				McpServerCustomizationMigrationFailureReason.InvalidSource,
-				new Error(`MCP configuration ${resource.toString()} does not contain a valid servers object.`),
+				new Error(`MCP configuration ${resource.toString()} does not contain a valid servers object.`)
 			);
 		}
 		return sourceFile;
@@ -257,16 +316,19 @@ async function executeMigration(
 	logService: ILogService,
 	services: IMcpServerVariableServices,
 	secretStorageService: ISecretStorageService,
-	options: IMcpServerCustomizationMigrationExecutionOptions,
+	options: IMcpServerCustomizationMigrationExecutionOptions
 ): Promise<IMcpServerCustomizationMigrationResult> {
 	const groups = new Map<string, IMcpServerMigrationGroup>();
 	const failures: IMcpServerCustomizationMigrationFailure[] = [];
 	for (const candidate of candidates) {
-		const validPair = candidate.storage === PromptsStorage.user
-			? options.userTarget && isEqual(candidate.targetUri, options.userTarget) && isUserSourceTargetPair(candidate.sourceUri, candidate.targetUri)
-			: isStrictSourceTargetPair(candidate.sourceUri, candidate.targetUri);
+		const validPair =
+			candidate.storage === PromptsStorage.user
+				? options.userTarget && isEqual(candidate.targetUri, options.userTarget) && isUserSourceTargetPair(candidate.sourceUri, candidate.targetUri)
+				: isStrictSourceTargetPair(candidate.sourceUri, candidate.targetUri);
 		if (!validPair || isEqual(candidate.sourceUri, candidate.targetUri)) {
-			logService.trace(`${LOG_PREFIX} Rejected '${candidate.name}': ${candidate.sourceUri.toString()} to ${candidate.targetUri.toString()} is not a supported migration pair.`);
+			logService.trace(
+				`${LOG_PREFIX} Rejected '${candidate.name}': ${candidate.sourceUri.toString()} to ${candidate.targetUri.toString()} is not a supported migration pair.`
+			);
 			failures.push(createFailure(candidate, McpServerCustomizationMigrationFailureReason.InconsistentTarget));
 			continue;
 		}
@@ -275,7 +337,7 @@ async function executeMigration(
 			storage: candidate.storage,
 			sourceUri: candidate.sourceUri,
 			targetUri: candidate.targetUri,
-			candidates: [],
+			candidates: []
 		};
 		group.candidates.push(candidate);
 		groups.set(key, group);
@@ -285,7 +347,7 @@ async function executeMigration(
 	// Each workspace root migrates into its own `.mcp.json`, so the same server name in another root is not a conflict.
 	let migratedCount = 0;
 	for (const group of groups.values()) {
-		if (await options.isContextCurrent?.(group.candidates) === false) {
+		if ((await options.isContextCurrent?.(group.candidates)) === false) {
 			logService.trace(`${LOG_PREFIX} Skipping ${group.sourceUri.toString()}: execution context changed before the group started.`);
 			failures.push(...group.candidates.map(candidate => createFailure(candidate, McpServerCustomizationMigrationFailureReason.NoLongerEligible)));
 			continue;
@@ -310,7 +372,7 @@ async function migrateGroup(
 	logService: ILogService,
 	services: IMcpServerVariableServices,
 	secretStorageService: ISecretStorageService,
-	options: IMcpServerCustomizationMigrationExecutionOptions,
+	options: IMcpServerCustomizationMigrationExecutionOptions
 ): Promise<IMcpServerCustomizationMigrationResult> {
 	logService.trace(`${LOG_PREFIX} Migrating ${group.candidates.length} server(s) from ${group.sourceUri.toString()} to ${group.targetUri.toString()}.`);
 	let source: IJsonDocument;
@@ -327,7 +389,7 @@ async function migrateGroup(
 	if (!sourceFile) {
 		throw new McpServerMigrationError(
 			McpServerCustomizationMigrationFailureReason.InvalidSource,
-			new Error(`MCP configuration ${group.sourceUri.toString()} does not contain a servers object.`),
+			new Error(`MCP configuration ${group.sourceUri.toString()} does not contain a servers object.`)
 		);
 	}
 	const sourceServers = sourceFile.servers;
@@ -362,8 +424,7 @@ async function migrateGroup(
 			reject(candidate, analysis);
 			continue;
 		}
-		if (!isAnalysisOfCandidate(analysis, candidate)
-			|| !equals(getRemovedProperties(sourceServers[candidate.name]), candidate.removedProperties)) {
+		if (!isAnalysisOfCandidate(analysis, candidate) || !equals(getRemovedProperties(sourceServers[candidate.name]), candidate.removedProperties)) {
 			reject(candidate, McpServerCustomizationMigrationFailureReason.SourceChanged);
 			continue;
 		}
@@ -391,11 +452,14 @@ async function migrateGroup(
 		logService.trace(`${LOG_PREFIX} Nothing left to migrate from ${group.sourceUri.toString()}.`);
 		return { migratedCount: 0, failures };
 	}
-	if (await options.isContextCurrent?.(candidatesToMigrate) === false) {
+	if ((await options.isContextCurrent?.(candidatesToMigrate)) === false) {
 		logService.trace(`${LOG_PREFIX} Aborting ${group.sourceUri.toString()} before any write: execution context changed.`);
 		return {
 			migratedCount: 0,
-			failures: [...failures, ...candidatesToMigrate.map(candidate => createFailure(candidate, McpServerCustomizationMigrationFailureReason.NoLongerEligible))],
+			failures: [
+				...failures,
+				...candidatesToMigrate.map(candidate => createFailure(candidate, McpServerCustomizationMigrationFailureReason.NoLongerEligible))
+			]
 		};
 	}
 
@@ -403,11 +467,7 @@ async function migrateGroup(
 	let targetChanged = false;
 	for (const candidate of candidatesToMigrate) {
 		if (!Object.hasOwn(targetServers, candidate.name)) {
-			targetContent = setJsonValue(
-				targetContent,
-				target.wrapped ? ['mcpServers', candidate.name] : [candidate.name],
-				getTargetConfiguration(candidate),
-			);
+			targetContent = setJsonValue(targetContent, target.wrapped ? ['mcpServers', candidate.name] : [candidate.name], getTargetConfiguration(candidate));
 			targetChanged = true;
 		}
 	}
@@ -415,14 +475,20 @@ async function migrateGroup(
 	for (const candidate of candidatesToMigrate) {
 		sourceContent = setJsonValue(sourceContent, ['servers', candidate.name], undefined);
 	}
-	sourceContent = removeUnreferencedInputs(sourceContent, new Set(candidatesToMigrate.flatMap(candidate => (candidate.environmentVariables ?? []).map(variable => variable.id))));
+	sourceContent = removeUnreferencedInputs(
+		sourceContent,
+		new Set(candidatesToMigrate.flatMap(candidate => (candidate.environmentVariables ?? []).map(variable => variable.id)))
+	);
 	const expectedSource = parseJsonContent(sourceContent);
 
 	let writtenTarget: IFileStatWithMetadata | undefined;
 	const migrationGroup = { ...group, candidates: candidatesToMigrate };
 	const beforeWrite = async () => {
-		if (await options.isContextCurrent?.(candidatesToMigrate) === false) {
-			throw new McpServerMigrationError(McpServerCustomizationMigrationFailureReason.NoLongerEligible, new Error('MCP migration context changed before writing.'));
+		if ((await options.isContextCurrent?.(candidatesToMigrate)) === false) {
+			throw new McpServerMigrationError(
+				McpServerCustomizationMigrationFailureReason.NoLongerEligible,
+				new Error('MCP migration context changed before writing.')
+			);
 		}
 	};
 	if (targetChanged) {
@@ -437,35 +503,41 @@ async function migrateGroup(
 				error instanceof McpServerDocumentChangedError
 					? McpServerCustomizationMigrationFailureReason.TargetChanged
 					: McpServerCustomizationMigrationFailureReason.WriteFailed,
-				toError(error),
+				toError(error)
 			);
 		}
 	} else {
 		logService.trace(`${LOG_PREFIX} Target ${group.targetUri.toString()} already contains every selected entry.`);
 	}
 
-	if (await options.isContextCurrent?.(candidatesToMigrate) === false) {
+	if ((await options.isContextCurrent?.(candidatesToMigrate)) === false) {
 		logService.trace(`${LOG_PREFIX} Aborting ${group.sourceUri.toString()} after the target write: execution context changed.`);
 		if (writtenTarget) {
 			await rollbackTarget(migrationGroup, target, writtenTarget, targetContent, fileService, logService, services);
 		}
 		return {
 			migratedCount: 0,
-			failures: [...failures, ...candidatesToMigrate.map(candidate => createFailure(candidate, McpServerCustomizationMigrationFailureReason.NoLongerEligible))],
+			failures: [
+				...failures,
+				...candidatesToMigrate.map(candidate => createFailure(candidate, McpServerCustomizationMigrationFailureReason.NoLongerEligible))
+			]
 		};
 	}
 
 	let writtenSource: IFileStatWithMetadata;
-	logService.trace(`${LOG_PREFIX} Removing ${candidatesToMigrate.length} migrated entr${candidatesToMigrate.length === 1 ? 'y' : 'ies'} from ${group.sourceUri.toString()}.`);
+	logService.trace(
+		`${LOG_PREFIX} Removing ${candidatesToMigrate.length} migrated entr${candidatesToMigrate.length === 1 ? 'y' : 'ies'} from ${group.sourceUri.toString()}.`
+	);
 	try {
 		writtenSource = await writeDocument(group.sourceUri, sourceContent, source, fileService, beforeWrite);
 	} catch (error) {
 		const sourceChangedBeforeWrite = error instanceof McpServerDocumentChangedError;
-		if (sourceChangedBeforeWrite && await isConcurrentMigrationComplete(migrationGroup, expectedSource, fileService)) {
+		if (sourceChangedBeforeWrite && (await isConcurrentMigrationComplete(migrationGroup, expectedSource, fileService))) {
 			logService.info(`${LOG_PREFIX} Concurrent migration already completed for ${group.sourceUri.toString()}; retaining ${group.targetUri.toString()}.`);
 			return { migratedCount: candidatesToMigrate.length, failures };
 		}
-		const contextChangedBeforeWrite = error instanceof McpServerMigrationError && error.reason === McpServerCustomizationMigrationFailureReason.NoLongerEligible;
+		const contextChangedBeforeWrite =
+			error instanceof McpServerMigrationError && error.reason === McpServerCustomizationMigrationFailureReason.NoLongerEligible;
 		if (!sourceChangedBeforeWrite && !contextChangedBeforeWrite) {
 			logService.trace(`${LOG_PREFIX} Source write failed; restoring ${group.sourceUri.toString()}.`);
 			try {
@@ -486,10 +558,8 @@ async function migrateGroup(
 			throw error;
 		}
 		throw new McpServerMigrationError(
-			sourceChangedBeforeWrite
-				? McpServerCustomizationMigrationFailureReason.SourceChanged
-				: McpServerCustomizationMigrationFailureReason.WriteFailed,
-			toError(error),
+			sourceChangedBeforeWrite ? McpServerCustomizationMigrationFailureReason.SourceChanged : McpServerCustomizationMigrationFailureReason.WriteFailed,
+			toError(error)
 		);
 	}
 
@@ -515,7 +585,10 @@ async function migrateGroup(
 		if (rollbackErrors.length > 0) {
 			throw new McpServerMigrationError(
 				McpServerCustomizationMigrationFailureReason.RollbackFailed,
-				new AggregateError([toError(verificationError), ...rollbackErrors], `Failed to verify and roll back MCP servers from ${group.sourceUri.toString()}.`),
+				new AggregateError(
+					[toError(verificationError), ...rollbackErrors],
+					`Failed to verify and roll back MCP servers from ${group.sourceUri.toString()}.`
+				)
 			);
 		}
 		if (verificationError instanceof McpServerMigrationError) {
@@ -532,16 +605,16 @@ async function migrateGroup(
  * Whether another migration of the same servers completed first: the source is the document this
  * migration would have written, including the servers, inputs and other root properties.
  */
-async function isConcurrentMigrationComplete(
-	group: IMcpServerMigrationGroup,
-	expectedSource: unknown,
-	fileService: IFileService,
-): Promise<boolean> {
+async function isConcurrentMigrationComplete(group: IMcpServerMigrationGroup, expectedSource: unknown, fileService: IFileService): Promise<boolean> {
 	try {
 		const source = await readSourceDocument(group.sourceUri, fileService);
 		const targetServers = getTargetServers(await readTargetDocument(group.targetUri, fileService, group.storage === PromptsStorage.user));
-		return equals(source.value, expectedSource)
-			&& group.candidates.every(candidate => Object.hasOwn(targetServers, candidate.name) && isEquivalentTargetConfiguration(targetServers[candidate.name], candidate));
+		return (
+			equals(source.value, expectedSource) &&
+			group.candidates.every(
+				candidate => Object.hasOwn(targetServers, candidate.name) && isEquivalentTargetConfiguration(targetServers[candidate.name], candidate)
+			)
+		);
 	} catch {
 		return false;
 	}
@@ -575,7 +648,7 @@ async function verifyMigration(
 	group: IMcpServerMigrationGroup,
 	candidates: readonly IMcpServerCustomizationMigrationCandidate[],
 	expectedSource: unknown,
-	fileService: IFileService,
+	fileService: IFileService
 ): Promise<void> {
 	// The expected source no longer contains the migrated servers.
 	const source = await readSourceDocument(group.sourceUri, fileService);
@@ -598,7 +671,7 @@ async function readSourceDocument(resource: URI, fileService: IFileService): Pro
 	if (errors.length > 0 || !isJsonObject(value)) {
 		throw new McpServerMigrationError(
 			McpServerCustomizationMigrationFailureReason.InvalidSource,
-			new Error(`MCP configuration ${resource.toString()} contains invalid JSON.`),
+			new Error(`MCP configuration ${resource.toString()} contains invalid JSON.`)
 		);
 	}
 	return { content, value, exists: true };
@@ -630,18 +703,20 @@ async function readTargetDocument(resource: URI, fileService: IFileService, copi
 			content: `${JSON.stringify(value, undefined, '\t')}\n`,
 			value,
 			exists: false,
-			wrapped: true,
+			wrapped: true
 		};
 	}
 }
 
 function getTargetServers(target: IMcpTargetDocument): Record<string, unknown> {
-	return target.wrapped ? getObjectProperty(target.value, 'mcpServers') ?? {} : target.value;
+	return target.wrapped ? (getObjectProperty(target.value, 'mcpServers') ?? {}) : target.value;
 }
 
 function getTargetConfiguration(candidate: IMcpServerCustomizationMigrationCandidate) {
 	const migrated = getMigratedConfiguration(candidate);
-	return toCopilotMcpServerConfiguration(candidate.oauth && migrated.type === McpServerType.REMOTE ? { ...migrated, oauth: { clientId: candidate.oauth.clientId } } : migrated);
+	return toCopilotMcpServerConfiguration(
+		candidate.oauth && migrated.type === McpServerType.REMOTE ? { ...migrated, oauth: { clientId: candidate.oauth.clientId } } : migrated
+	);
 }
 
 /**
@@ -652,14 +727,14 @@ function getTargetConfiguration(candidate: IMcpServerCustomizationMigrationCandi
 async function hasOAuthClientSecret(
 	oauth: IMcpServerCustomizationMigrationOAuthClient,
 	rawConfiguration: unknown,
-	secretStorageService: ISecretStorageService,
+	secretStorageService: ISecretStorageService
 ): Promise<boolean> {
 	const rawUrl = isJsonObject(rawConfiguration) ? rawConfiguration.url : undefined;
 	if (typeof rawUrl !== 'string' || !rawUrl) {
 		return false;
 	}
 	const serverUrl = URI.parse(rawUrl).toString(true);
-	return !!await secretStorageService.get(mcpOAuthClientSecretStorageKey(serverUrl, oauth.clientId));
+	return !!(await secretStorageService.get(mcpOAuthClientSecretStorageKey(serverUrl, oauth.clientId)));
 }
 
 function getMigratedConfiguration(candidate: IMcpServerCustomizationMigrationCandidate): IMcpServerConfiguration {
@@ -670,16 +745,25 @@ function isEquivalentTargetConfiguration(raw: unknown, candidate: IMcpServerCust
 	if (!isJsonObject(raw)) {
 		return false;
 	}
-	return equals({
-		...(candidate.projectedConfiguration.type === McpServerType.LOCAL ? { args: [] } : {}),
-		tools: ['*'],
-		...raw,
-		// Earlier migrations wrote the legacy `local` alias for stdio servers.
-		...(raw.type === 'local' ? { type: McpServerType.LOCAL } : {}),
-	}, getTargetConfiguration(candidate));
+	return equals(
+		{
+			...(candidate.projectedConfiguration.type === McpServerType.LOCAL ? { args: [] } : {}),
+			tools: ['*'],
+			...raw,
+			// Earlier migrations wrote the legacy `local` alias for stdio servers.
+			...(raw.type === 'local' ? { type: McpServerType.LOCAL } : {})
+		},
+		getTargetConfiguration(candidate)
+	);
 }
 
-async function writeDocument(resource: URI, content: string, document: IJsonDocument, fileService: IFileService, beforeWrite?: () => Promise<void>): Promise<IFileStatWithMetadata> {
+async function writeDocument(
+	resource: URI,
+	content: string,
+	document: IJsonDocument,
+	fileService: IFileService,
+	beforeWrite?: () => Promise<void>
+): Promise<IFileStatWithMetadata> {
 	if (document.exists) {
 		return writeExistingDocument(resource, content, document.content, fileService, beforeWrite);
 	}
@@ -687,7 +771,13 @@ async function writeDocument(resource: URI, content: string, document: IJsonDocu
 	return fileService.createFile(resource, VSBuffer.fromString(content), { overwrite: false });
 }
 
-async function writeExistingDocument(resource: URI, content: string, expectedContent: string, fileService: IFileService, beforeWrite?: () => Promise<void>): Promise<IFileStatWithMetadata> {
+async function writeExistingDocument(
+	resource: URI,
+	content: string,
+	expectedContent: string,
+	fileService: IFileService,
+	beforeWrite?: () => Promise<void>
+): Promise<IFileStatWithMetadata> {
 	await ensureFileExists(resource, fileService);
 	const current = await fileService.readFile(resource);
 	if (current.value.toString() !== expectedContent) {
@@ -696,7 +786,7 @@ async function writeExistingDocument(resource: URI, content: string, expectedCon
 	await beforeWrite?.();
 	return fileService.writeFile(resource, VSBuffer.fromString(content), {
 		etag: current.etag,
-		mtime: current.mtime,
+		mtime: current.mtime
 	});
 }
 
@@ -705,7 +795,7 @@ async function restoreExistingDocument(
 	original: IJsonDocument,
 	written: IFileStatWithMetadata,
 	writtenContent: string,
-	fileService: IFileService,
+	fileService: IFileService
 ): Promise<void> {
 	const current = await fileService.readFile(resource);
 	if (current.etag !== written.etag || current.mtime !== written.mtime || current.value.toString() !== writtenContent) {
@@ -721,14 +811,14 @@ async function rollbackTarget(
 	writtenContent: string,
 	fileService: IFileService,
 	logService: ILogService,
-	services: IMcpServerVariableServices,
+	services: IMcpServerVariableServices
 ): Promise<void> {
 	const resource = group.targetUri;
 	const current = await fileService.readFile(resource);
 	if (current.etag !== written.etag || current.mtime !== written.mtime || current.value.toString() !== writtenContent) {
 		throw new McpServerMigrationError(
 			McpServerCustomizationMigrationFailureReason.RollbackFailed,
-			new Error(`Cannot safely restore ${resource.toString()} because it changed after migration.`),
+			new Error(`Cannot safely restore ${resource.toString()} because it changed after migration.`)
 		);
 	}
 	if (original.exists) {
@@ -745,7 +835,13 @@ async function rollbackTarget(
 					if (!Object.hasOwn(sourceServers, candidate.name)) {
 						throw new Error(`Source ${group.sourceUri.toString()} no longer contains all entries added to ${resource.toString()}.`);
 					}
-					const analysis = await analyzeSourceConfiguration(sourceServers[candidate.name], sourceFile, group.storage === PromptsStorage.local ? dirname(group.targetUri) : undefined, group.storage, services);
+					const analysis = await analyzeSourceConfiguration(
+						sourceServers[candidate.name],
+						sourceFile,
+						group.storage === PromptsStorage.local ? dirname(group.targetUri) : undefined,
+						group.storage,
+						services
+					);
 					if (typeof analysis === 'string' || !isAnalysisOfCandidate(analysis, candidate)) {
 						throw new Error(`Source ${group.sourceUri.toString()} no longer contains all entries added to ${resource.toString()}.`);
 					}
@@ -758,7 +854,7 @@ async function rollbackTarget(
 	} else {
 		throw new McpServerMigrationError(
 			McpServerCustomizationMigrationFailureReason.RollbackFailed,
-			new Error(`Cannot safely remove newly created ${resource.toString()} during rollback.`),
+			new Error(`Cannot safely remove newly created ${resource.toString()} during rollback.`)
 		);
 	}
 }
@@ -775,18 +871,22 @@ async function ensureFileExists(resource: URI, fileService: IFileService): Promi
 }
 
 function isStrictSourceTargetPair(sourceUri: URI, targetUri: URI): boolean {
-	return basename(sourceUri) === 'mcp.json'
-		&& basename(dirname(sourceUri)) === '.vscode'
-		&& isEqual(targetUri, URI.joinPath(dirname(dirname(sourceUri)), '.mcp.json'));
+	return (
+		basename(sourceUri) === 'mcp.json' &&
+		basename(dirname(sourceUri)) === '.vscode' &&
+		isEqual(targetUri, URI.joinPath(dirname(dirname(sourceUri)), '.mcp.json'))
+	);
 }
 
 function isUserSourceTargetPair(sourceUri: URI, targetUri: URI): boolean {
-	return basename(sourceUri) === 'mcp.json'
-		&& basename(targetUri) === 'mcp-config.json'
-		&& sourceUri.authority === targetUri.authority
-		&& (targetUri.scheme === Schemas.vscodeRemote
+	return (
+		basename(sourceUri) === 'mcp.json' &&
+		basename(targetUri) === 'mcp-config.json' &&
+		sourceUri.authority === targetUri.authority &&
+		(targetUri.scheme === Schemas.vscodeRemote
 			? sourceUri.scheme === Schemas.vscodeRemote
-			: targetUri.scheme === Schemas.file && (sourceUri.scheme === Schemas.file || sourceUri.scheme === Schemas.vscodeUserData));
+			: targetUri.scheme === Schemas.file && (sourceUri.scheme === Schemas.file || sourceUri.scheme === Schemas.vscodeUserData))
+	);
 }
 
 function getObjectProperty(value: Record<string, unknown>, key: string): Record<string, unknown> | undefined {
@@ -801,14 +901,14 @@ function canonicalizeConfiguration(configuration: IMcpServerConfiguration): IMcp
 			command: configuration.command,
 			...(configuration.args?.length ? { args: [...configuration.args] } : {}),
 			...(configuration.env && Object.keys(configuration.env).length > 0 ? { env: { ...configuration.env } } : {}),
-			...(configuration.cwd !== undefined ? { cwd: configuration.cwd } : {}),
+			...(configuration.cwd !== undefined ? { cwd: configuration.cwd } : {})
 		};
 	}
 	return {
 		type: configuration.type,
 		...(configuration.transport === 'sse' ? { transport: 'sse' } : {}),
 		url: configuration.url,
-		...(configuration.headers && Object.keys(configuration.headers).length > 0 ? { headers: { ...configuration.headers } } : {}),
+		...(configuration.headers && Object.keys(configuration.headers).length > 0 ? { headers: { ...configuration.headers } } : {})
 	};
 }
 
@@ -817,10 +917,12 @@ function isConfigurationRepresentable(configuration: IMcpServerConfiguration): b
 		return false;
 	}
 	if (configuration.type === McpServerType.LOCAL) {
-		return configuration.envFile === undefined
-			&& configuration.cwd === undefined
-			&& configuration.sandboxEnabled !== true
-			&& (!configuration.env || Object.values(configuration.env).every(value => value !== null));
+		return (
+			configuration.envFile === undefined &&
+			configuration.cwd === undefined &&
+			configuration.sandboxEnabled !== true &&
+			(!configuration.env || Object.values(configuration.env).every(value => value !== null))
+		);
 	}
 	return configuration.transport !== 'sse';
 }
@@ -834,12 +936,19 @@ function canonicalizeSourceConfiguration(rawConfiguration: unknown): IMcpServerC
 		return undefined;
 	}
 	if (configuration.type === McpServerType.LOCAL) {
-		if ((rawConfiguration.args !== undefined && (!Array.isArray(rawConfiguration.args) || rawConfiguration.args.some(value => typeof value !== 'string')))
-			|| (rawConfiguration.env !== undefined && (!isJsonObject(rawConfiguration.env) || Object.values(rawConfiguration.env).some(value => typeof value !== 'string' && typeof value !== 'number' && value !== null)))) {
+		if (
+			(rawConfiguration.args !== undefined &&
+				(!Array.isArray(rawConfiguration.args) || rawConfiguration.args.some(value => typeof value !== 'string'))) ||
+			(rawConfiguration.env !== undefined &&
+				(!isJsonObject(rawConfiguration.env) ||
+					Object.values(rawConfiguration.env).some(value => typeof value !== 'string' && typeof value !== 'number' && value !== null)))
+		) {
 			return undefined;
 		}
-	} else if (rawConfiguration.headers !== undefined
-		&& (!isJsonObject(rawConfiguration.headers) || Object.values(rawConfiguration.headers).some(value => typeof value !== 'string'))) {
+	} else if (
+		rawConfiguration.headers !== undefined &&
+		(!isJsonObject(rawConfiguration.headers) || Object.values(rawConfiguration.headers).some(value => typeof value !== 'string'))
+	) {
 		return undefined;
 	}
 	return canonicalizeConfiguration(configuration);
@@ -885,7 +994,7 @@ async function analyzeSourceConfiguration(
 	sourceFile: IMcpSourceFile,
 	root: URI | undefined,
 	storage: PromptsStorage.local | PromptsStorage.user,
-	services: IMcpServerVariableServices,
+	services: IMcpServerVariableServices
 ): Promise<IMcpServerSourceAnalysis | McpServerCustomizationMigrationFailureReason> {
 	const configuration = canonicalizeSourceConfiguration(rawConfiguration);
 	if (!configuration || !isJsonObject(rawConfiguration)) {
@@ -910,10 +1019,12 @@ function getSourceOAuthClient(rawConfiguration: Record<string, unknown>): { read
 	if (oauth === undefined) {
 		return {};
 	}
-	if (!isJsonObject(oauth)
-		|| Object.keys(oauth).some(key => key !== 'clientId' && key !== 'enterpriseManaged')
-		|| (oauth.clientId !== undefined && typeof oauth.clientId !== 'string')
-		|| (oauth.enterpriseManaged !== undefined && typeof oauth.enterpriseManaged !== 'boolean')) {
+	if (
+		!isJsonObject(oauth) ||
+		Object.keys(oauth).some(key => key !== 'clientId' && key !== 'enterpriseManaged') ||
+		(oauth.clientId !== undefined && typeof oauth.clientId !== 'string') ||
+		(oauth.enterpriseManaged !== undefined && typeof oauth.enterpriseManaged !== 'boolean')
+	) {
 		return McpServerCustomizationMigrationFailureReason.UnrepresentableConfiguration;
 	}
 	if (oauth.enterpriseManaged === true) {
@@ -930,11 +1041,11 @@ async function analyzeSourceConnection(
 	sourceFile: IMcpSourceFile,
 	root: URI | undefined,
 	storage: PromptsStorage.local | PromptsStorage.user,
-	services: IMcpServerVariableServices,
+	services: IMcpServerVariableServices
 ): Promise<IMcpServerSourceAnalysis | McpServerCustomizationMigrationFailureReason> {
 	const { configurationResolverService } = services;
-	const isPortable = (replacement: Replacement) => isPortableMigrationVariable(replacement.name, replacement.arg)
-		&& (!!root || replacement.name === 'pathSeparator' || replacement.name === '/');
+	const isPortable = (replacement: Replacement) =>
+		isPortableMigrationVariable(replacement.name, replacement.arg) && (!!root || replacement.name === 'pathSeparator' || replacement.name === '/');
 	let hasEnvironmentVariables = false;
 	const inputIds = new Set<string>();
 	const settingKeys = new Set<string>();
@@ -972,23 +1083,27 @@ async function analyzeSourceConnection(
 	if (typeof migration === 'string') {
 		return migration;
 	}
-	if (hasEnvironmentVariables && await hasVariablesInEnvironmentValues(configuration, folder, configurationResolverService)) {
+	if (hasEnvironmentVariables && (await hasVariablesInEnvironmentValues(configuration, folder, configurationResolverService))) {
 		return McpServerCustomizationMigrationFailureReason.UnrepresentableConfiguration;
 	}
 	const settingVariables = {
 		...(settings.variables.length > 0 ? { settingVariables: settings.variables } : {}),
-		...(settings.valueVariables.size > 0 ? { settingValueVariables: settings.valueVariables } : {}),
+		...(settings.valueVariables.size > 0 ? { settingValueVariables: settings.valueVariables } : {})
 	};
 	// The client never resolves user servers, so a setting it can't resolve only matters for `.vscode/mcp.json` servers.
 	if (variables.length > 0 || (!settings.resolvable && storage === PromptsStorage.local)) {
 		// The client stops at the first input, or fails on a setting it can't resolve, and projects the server as written.
-		return { projection: configuration, migration, ...(variables.length > 0 ? { environmentVariables: variables } : {}), ...settingVariables, projectedAsWritten: true };
+		return {
+			projection: configuration,
+			migration,
+			...(variables.length > 0 ? { environmentVariables: variables } : {}),
+			...settingVariables,
+			projectedAsWritten: true
+		};
 	}
 	// The client resolves the variables of `.vscode/mcp.json` servers before forwarding them, including
 	// settings, but forwards user servers as written.
-	const projection = storage === PromptsStorage.user
-		? withEnvironmentVariables
-		: await resolveVariables(configuration, folder, configurationResolverService);
+	const projection = storage === PromptsStorage.user ? withEnvironmentVariables : await resolveVariables(configuration, folder, configurationResolverService);
 	return projection ? { projection, migration, ...settingVariables } : McpServerCustomizationMigrationFailureReason.UnrepresentableConfiguration;
 }
 
@@ -1008,8 +1123,11 @@ async function getSettingVariables(
 	sourceFile: IMcpSourceFile,
 	folder: IWorkspaceFolderData | undefined,
 	storage: PromptsStorage.local | PromptsStorage.user,
-	services: IMcpServerVariableServices,
-): Promise<{ readonly variables: IMcpServerCustomizationMigrationSettingVariable[]; readonly resolvable: boolean; readonly valueVariables: ReadonlySet<string> } | McpServerCustomizationMigrationFailureReason> {
+	services: IMcpServerVariableServices
+): Promise<
+	| { readonly variables: IMcpServerCustomizationMigrationSettingVariable[]; readonly resolvable: boolean; readonly valueVariables: ReadonlySet<string> }
+	| McpServerCustomizationMigrationFailureReason
+> {
 	const names = getMigratedSettingNames(settingKeys, sourceFile);
 	if (typeof names === 'string') {
 		return names;
@@ -1044,17 +1162,21 @@ async function getSettingVariables(
  * takes precedence over them.
  */
 function isWorkspaceSettingValue(inspected: IConfigurationValue<unknown>): boolean {
-	return inspected.policyValue === undefined
-		&& inspected.memoryValue === undefined
-		&& (inspected.workspaceFolderValue !== undefined || inspected.workspaceValue !== undefined);
+	return (
+		inspected.policyValue === undefined &&
+		inspected.memoryValue === undefined &&
+		(inspected.workspaceFolderValue !== undefined || inspected.workspaceValue !== undefined)
+	);
 }
 
 function isAnalysisOfCandidate(analysis: IMcpServerSourceAnalysis, candidate: IMcpServerCustomizationMigrationCandidate): boolean {
-	return equals(analysis.projection, canonicalizeConfiguration(candidate.projectedConfiguration))
-		&& equals(analysis.migration, canonicalizeConfiguration(getMigratedConfiguration(candidate)))
-		&& equals(analysis.environmentVariables, candidate.environmentVariables)
-		&& equals(analysis.settingVariables, candidate.settingVariables)
-		&& analysis.oauthClientId === candidate.oauth?.clientId;
+	return (
+		equals(analysis.projection, canonicalizeConfiguration(candidate.projectedConfiguration)) &&
+		equals(analysis.migration, canonicalizeConfiguration(getMigratedConfiguration(candidate))) &&
+		equals(analysis.environmentVariables, candidate.environmentVariables) &&
+		equals(analysis.settingVariables, candidate.settingVariables) &&
+		analysis.oauthClientId === candidate.oauth?.clientId
+	);
 }
 
 /**
@@ -1063,7 +1185,12 @@ function isAnalysisOfCandidate(analysis: IMcpServerSourceAnalysis, candidate: IM
  */
 function isForwardedUnresolved(replacement: Replacement, storage: PromptsStorage.local | PromptsStorage.user, projectedAsWritten: boolean): boolean {
 	if (projectedAsWritten) {
-		return replacement.name === 'input' || replacement.name === 'env' || replacement.name === 'config' || isPortableMigrationVariable(replacement.name, replacement.arg);
+		return (
+			replacement.name === 'input' ||
+			replacement.name === 'env' ||
+			replacement.name === 'config' ||
+			isPortableMigrationVariable(replacement.name, replacement.arg)
+		);
 	}
 	return storage === PromptsStorage.user && (replacement.name === 'env' || replacement.name === 'config');
 }
@@ -1071,7 +1198,7 @@ function isForwardedUnresolved(replacement: Replacement, storage: PromptsStorage
 async function resolveVariables(
 	configuration: IMcpServerConfiguration,
 	folder: IWorkspaceFolderData | undefined,
-	configurationResolverService: IConfigurationResolverService,
+	configurationResolverService: IConfigurationResolverService
 ): Promise<IMcpServerConfiguration | undefined> {
 	const expression = ConfigurationResolverExpression.parse(configuration);
 	try {
@@ -1089,7 +1216,7 @@ async function resolveVariables(
 async function hasVariablesInEnvironmentValues(
 	configuration: IMcpServerConfiguration,
 	folder: IWorkspaceFolderData | undefined,
-	configurationResolverService: IConfigurationResolverService,
+	configurationResolverService: IConfigurationResolverService
 ): Promise<boolean> {
 	const expression = ConfigurationResolverExpression.parse(configuration);
 	// Settings are migrated separately, and one that VS Code can't resolve must not hide the environment variables.
@@ -1103,9 +1230,10 @@ async function hasVariablesInEnvironmentValues(
 	} catch {
 		return true;
 	}
-	return Iterable.some(expression.resolved(), ([replacement, resolved]) => replacement.name === 'env'
-		&& resolved.value !== undefined
-		&& hasConfigurationVariable(resolved.value));
+	return Iterable.some(
+		expression.resolved(),
+		([replacement, resolved]) => replacement.name === 'env' && resolved.value !== undefined && hasConfigurationVariable(resolved.value)
+	);
 }
 
 /**
@@ -1117,7 +1245,7 @@ async function resolvePortableVariables(
 	configuration: IMcpServerConfiguration,
 	folder: IWorkspaceFolderData | undefined,
 	isPortable: (replacement: Replacement) => boolean,
-	configurationResolverService: IConfigurationResolverService,
+	configurationResolverService: IConfigurationResolverService
 ): Promise<IMcpServerConfiguration | undefined> {
 	const expression = ConfigurationResolverExpression.parse(configuration);
 	for (const replacement of expression.unresolved()) {
@@ -1152,7 +1280,7 @@ async function resolvePortableVariables(
 function rewriteEnvironmentVariables(
 	configuration: IMcpServerConfiguration,
 	variables: readonly IMcpServerCustomizationMigrationVariable[],
-	settingVariables: readonly IMcpServerCustomizationMigrationSettingVariable[],
+	settingVariables: readonly IMcpServerCustomizationMigrationSettingVariable[]
 ): IMcpServerConfiguration | McpServerCustomizationMigrationFailureReason {
 	const names = Object.keys((configuration.type === McpServerType.LOCAL ? configuration.env : configuration.headers) ?? {});
 	if (names.some(hasMigratedVariableReference)) {
@@ -1168,7 +1296,13 @@ function rewriteEnvironmentVariables(
 	const referencedSettings = new Set<string>();
 	const rewrite = (value: string, isEnvironmentValue = false): string => {
 		let rewritten = false;
-		const defaults: { readonly offset: number; readonly reference: string; readonly name: string; readonly defaultValue: string; readonly failure: McpServerCustomizationMigrationFailureReason }[] = [];
+		const defaults: {
+			readonly offset: number;
+			readonly reference: string;
+			readonly name: string;
+			readonly defaultValue: string;
+			readonly failure: McpServerCustomizationMigrationFailureReason;
+		}[] = [];
 		const withDefault = (offset: number, name: string, defaultValue: string, failure: McpServerCustomizationMigrationFailureReason) => {
 			const reference = `\${${name}:-${defaultValue}}`;
 			defaults.push({ offset, reference, name, defaultValue, failure });
@@ -1200,9 +1334,7 @@ function rewriteEnvironmentVariables(
 				referencedSettings.add(setting.key);
 				// Unlike an input's default, a setting's value is written as is: a value that doesn't read back
 				// exactly, such as one with a `}`, is rare enough not to keep the server from migrating.
-				return declaresVariables || setting.value === ''
-					? `\${${setting.name}}`
-					: `\${${setting.name}:-${setting.value}}`;
+				return declaresVariables || setting.value === '' ? `\${${setting.name}}` : `\${${setting.name}:-${setting.value}}`;
 			}
 			if (variable.name !== 'env') {
 				failures.push(McpServerCustomizationMigrationFailureReason.UnrepresentableConfiguration);
@@ -1217,7 +1349,9 @@ function rewriteEnvironmentVariables(
 		if (rewritten && result.length > MAX_ENV_VAR_RESOLVE_LENGTH) {
 			failures.push(McpServerCustomizationMigrationFailureReason.EnvironmentVariableValueTooLong);
 		} else {
-			const broken = defaults.find(({ offset, reference, name, defaultValue }) => !isDefaultReferenceIntact(result, offset, reference, name, defaultValue));
+			const broken = defaults.find(
+				({ offset, reference, name, defaultValue }) => !isDefaultReferenceIntact(result, offset, reference, name, defaultValue)
+			);
 			if (broken) {
 				failures.push(broken.failure);
 			}
@@ -1232,11 +1366,23 @@ function rewriteEnvironmentVariables(
 		}
 		const command = rewrite(configuration.command);
 		const args = configuration.args?.map(arg => rewrite(arg));
-		const env = configuration.env ? Object.fromEntries(Object.entries(configuration.env).map(([name, value]) => [name, typeof value === 'string' ? rewrite(value, true) : value])) : {};
+		const env = configuration.env
+			? Object.fromEntries(Object.entries(configuration.env).map(([name, value]) => [name, typeof value === 'string' ? rewrite(value, true) : value]))
+			: {};
 		// Only settings that `command` or `args` read from the environment are declared.
 		const declared = declareEnvironmentVariables(env, [
-			...variables.map(input => ({ name: input.name, value: input.declaration.default ?? '', invalidValue: McpServerCustomizationMigrationFailureReason.UnsupportedInputDefault })),
-			...settingVariables.filter(setting => referencedSettings.has(setting.key)).map(setting => ({ name: setting.name, value: setting.value, invalidValue: McpServerCustomizationMigrationFailureReason.UnrepresentableConfiguration })),
+			...variables.map(input => ({
+				name: input.name,
+				value: input.declaration.default ?? '',
+				invalidValue: McpServerCustomizationMigrationFailureReason.UnsupportedInputDefault
+			})),
+			...settingVariables
+				.filter(setting => referencedSettings.has(setting.key))
+				.map(setting => ({
+					name: setting.name,
+					value: setting.value,
+					invalidValue: McpServerCustomizationMigrationFailureReason.UnrepresentableConfiguration
+				}))
 		]);
 		if (typeof declared === 'string') {
 			failures.push(declared);
@@ -1245,7 +1391,7 @@ function rewriteEnvironmentVariables(
 			...configuration,
 			command,
 			...(args ? { args } : {}),
-			...(typeof declared !== 'string' && Object.keys(declared).length > 0 ? { env: declared } : {}),
+			...(typeof declared !== 'string' && Object.keys(declared).length > 0 ? { env: declared } : {})
 		};
 	} else {
 		const url = rewrite(configuration.url);
@@ -1256,7 +1402,9 @@ function rewriteEnvironmentVariables(
 		migration = {
 			...configuration,
 			url,
-			...(configuration.headers ? { headers: Object.fromEntries(Object.entries(configuration.headers).map(([name, value]) => [name, rewrite(value)])) } : {}),
+			...(configuration.headers
+				? { headers: Object.fromEntries(Object.entries(configuration.headers).map(([name, value]) => [name, rewrite(value)])) }
+				: {})
 		};
 	}
 	return failures[0] ?? migration;
@@ -1270,7 +1418,7 @@ function rewriteEnvironmentVariables(
  */
 function declareEnvironmentVariables(
 	env: Record<string, string | number | null>,
-	declarations: readonly { readonly name: string; readonly value: string; readonly invalidValue: McpServerCustomizationMigrationFailureReason }[],
+	declarations: readonly { readonly name: string; readonly value: string; readonly invalidValue: McpServerCustomizationMigrationFailureReason }[]
 ): Record<string, string | number | null> | McpServerCustomizationMigrationFailureReason {
 	const result = { ...env };
 	for (const { name, value, invalidValue } of declarations) {
@@ -1296,17 +1444,21 @@ function isPortableMigrationVariable(name: string, argument: string | undefined)
 	if (name === 'pathSeparator' || name === '/') {
 		return argument === undefined;
 	}
-	return name === 'workspaceFolder'
-		|| name === 'workspaceRoot'
-		|| name === 'workspaceFolderBasename'
-		|| name === 'workspaceRootFolderName'
-		|| name === 'cwd';
+	return name === 'workspaceFolder' || name === 'workspaceRoot' || name === 'workspaceFolderBasename' || name === 'workspaceRootFolderName' || name === 'cwd';
 }
 
 function hasOnlyRepresentableProperties(rawConfiguration: Record<string, unknown>, type: McpServerType): boolean {
-	const allowed = type === McpServerType.LOCAL
-		? new Set(['type', 'command', 'args', 'env', 'cwd', ...mcpServerCustomizationMigrationRemovableProperties])
-		: new Set(['type', 'transport', 'url', 'headers', 'oauth', ...mcpServerCustomizationMigrationRemovableProperties.filter(property => property !== 'sandboxEnabled')]);
+	const allowed =
+		type === McpServerType.LOCAL
+			? new Set(['type', 'command', 'args', 'env', 'cwd', ...mcpServerCustomizationMigrationRemovableProperties])
+			: new Set([
+					'type',
+					'transport',
+					'url',
+					'headers',
+					'oauth',
+					...mcpServerCustomizationMigrationRemovableProperties.filter(property => property !== 'sandboxEnabled')
+				]);
 	return Object.keys(rawConfiguration).every(key => allowed.has(key));
 }
 
@@ -1330,14 +1482,14 @@ function getFormattingOptions(content: string): FormattingOptions {
 	return {
 		insertSpaces,
 		tabSize: insertSpaces ? indentation.length : 1,
-		eol: content.includes('\r\n') ? '\r\n' : '\n',
+		eol: content.includes('\r\n') ? '\r\n' : '\n'
 	};
 }
 
 function rollbackErrorWith(error: unknown, rollbackError: unknown, sourceUri: URI): McpServerMigrationError {
 	return new McpServerMigrationError(
 		McpServerCustomizationMigrationFailureReason.RollbackFailed,
-		new AggregateError([toError(error), toError(rollbackError)], `Failed to migrate and roll back MCP servers from ${sourceUri.toString()}.`),
+		new AggregateError([toError(error), toError(rollbackError)], `Failed to migrate and roll back MCP servers from ${sourceUri.toString()}.`)
 	);
 }
 
@@ -1348,7 +1500,7 @@ function toError(error: unknown): Error {
 class McpServerMigrationError extends Error {
 	constructor(
 		readonly reason: McpServerCustomizationMigrationFailureReason,
-		readonly underlyingError: Error,
+		readonly underlyingError: Error
 	) {
 		super(underlyingError.message);
 	}
@@ -1369,7 +1521,7 @@ function toMigrationError(error: unknown): McpServerMigrationError {
 function createFailure(
 	candidate: IMcpServerCustomizationMigrationCandidate,
 	reason: McpServerCustomizationMigrationFailureReason,
-	error?: Error,
+	error?: Error
 ): IMcpServerCustomizationMigrationFailure {
 	return {
 		storage: candidate.storage,
@@ -1378,6 +1530,6 @@ function createFailure(
 		sourceUri: candidate.sourceUri,
 		targetUri: candidate.targetUri,
 		reason,
-		error,
+		error
 	};
 }

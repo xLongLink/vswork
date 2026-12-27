@@ -19,18 +19,15 @@ import { TerminalCommandId } from '../../../terminal/common/terminal.js';
 import { TerminalContextKeys } from '../../../terminal/common/terminalContextKey.js';
 import { TerminalVoiceSession } from './terminalVoice.js';
 
-const VOICE_CATEGORY = localize2('voiceCategory', "Voice");
+const VOICE_CATEGORY = localize2('voiceCategory', 'Voice');
 
 export function registerTerminalVoiceActions() {
 	registerActiveInstanceAction({
 		id: TerminalCommandId.StartVoice,
-		title: localize2('workbench.action.terminal.startDictation', "Start Dictation in Terminal"),
+		title: localize2('workbench.action.terminal.startDictation', 'Start Dictation in Terminal'),
 		category: VOICE_CATEGORY,
 		precondition: ContextKeyExpr.and(
-			ContextKeyExpr.or(
-				HasSpeechProvider,
-				ContextKeyExpr.and(ChatContextKeys.enabled, ChatContextKeys.speechToTextConfigured)
-			),
+			ContextKeyExpr.or(HasSpeechProvider, ContextKeyExpr.and(ChatContextKeys.enabled, ChatContextKeys.speechToTextConfigured)),
 			// Keep the toggle available for terminal dictation, but not unrelated speech-to-text sessions.
 			ContextKeyExpr.or(SpeechToTextInProgress.toNegated(), TerminalContextKeys.terminalDictationInProgress),
 			sharedWhenClause.terminalAvailable
@@ -64,25 +61,25 @@ export function registerTerminalVoiceActions() {
 			let message: string;
 			let primaryButton: string;
 			if (extensionIsDisabled) {
-				message = localize('terminal.voice.enableSpeechExtension', "Would you like to enable the speech extension?");
-				primaryButton = localize('enableExtension', "Enable Extension");
+				message = localize('terminal.voice.enableSpeechExtension', 'Would you like to enable the speech extension?');
+				primaryButton = localize('enableExtension', 'Enable Extension');
 				run = () => workbenchExtensionEnablementService.setEnablement([extension], EnablementState.EnabledWorkspace);
 			} else {
 				message = localize('terminal.voice.installSpeechExtension', "Would you like to install 'VS Code Speech' extension from 'Microsoft'?");
 				run = () => commandService.executeCommand('workbench.extensions.installExtension', 'ms-vscode.vscode-speech');
-				primaryButton = localize('installExtension', "Install Extension");
+				primaryButton = localize('installExtension', 'Install Extension');
 			}
-			const detail = localize('terminal.voice.detail', "Microphone support requires this extension.");
+			const detail = localize('terminal.voice.detail', 'Microphone support requires this extension.');
 			const confirmed = await dialogService.confirm({ message, primaryButton, type: 'info', detail });
 			if (confirmed.confirmed) {
 				await run();
 			}
-		},
+		}
 	});
 
 	registerActiveInstanceAction({
 		id: TerminalCommandId.StopVoice,
-		title: localize2('workbench.action.terminal.stopDictation', "Stop Dictation in Terminal"),
+		title: localize2('workbench.action.terminal.stopDictation', 'Stop Dictation in Terminal'),
 		category: VOICE_CATEGORY,
 		precondition: TerminalContextKeys.terminalDictationInProgress,
 		f1: true,

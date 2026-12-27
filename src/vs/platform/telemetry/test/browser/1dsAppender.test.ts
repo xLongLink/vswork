@@ -28,7 +28,6 @@ suite('AIAdapter', () => {
 	let adapter: OneDataSystemWebAppender;
 	const prefix = 'prefix';
 
-
 	teardown(() => {
 		adapter.flush();
 	});
@@ -39,7 +38,6 @@ suite('AIAdapter', () => {
 		appInsightsMock = new AppInsightsCoreMock();
 		adapter = new OneDataSystemWebAppender(false, prefix, undefined!, () => appInsightsMock);
 	});
-
 
 	test('Simple event', () => {
 		adapter.log('testEvent');
@@ -88,7 +86,14 @@ suite('AIAdapter', () => {
 
 	test('Different data types', () => {
 		const date = new Date();
-		adapter.log('testEvent', { favoriteDate: date, likeRed: false, likeBlue: true, favoriteNumber: 1, favoriteColor: 'blue', favoriteCars: ['bmw', 'audi', 'ford'] });
+		adapter.log('testEvent', {
+			favoriteDate: date,
+			likeRed: false,
+			likeBlue: true,
+			favoriteNumber: 1,
+			favoriteColor: 'blue',
+			favoriteCars: ['bmw', 'audi', 'ford']
+		});
 
 		assert.strictEqual(appInsightsMock.events.length, 1);
 		assert.strictEqual(appInsightsMock.events[0].name, `${prefix}/testEvent`);
@@ -112,7 +117,7 @@ suite('AIAdapter', () => {
 			nestedObj: {
 				nestedObj2: {
 					nestedObj3: {
-						testProperty: 'test',
+						testProperty: 'test'
 					}
 				},
 				testMeasurement: 1
@@ -138,17 +143,19 @@ suite('AIAdapter', () => {
 			return envelope.ext?.utc?.flags;
 		};
 
-		assert.deepStrictEqual({
-			external: flagsFor(false),
-			internalMachine: flagsFor(true),
-			internalAccount: flagsFor(false, { 'common.msftInternal': true }),
-			externalAccount: flagsFor(false, { 'common.msftInternal': false }),
-		}, {
-			external: undefined,
-			internalMachine: 0x0000811ECD,
-			internalAccount: 0x0000811ECD,
-			externalAccount: undefined,
-		});
+		assert.deepStrictEqual(
+			{
+				external: flagsFor(false),
+				internalMachine: flagsFor(true),
+				internalAccount: flagsFor(false, { 'common.msftInternal': true }),
+				externalAccount: flagsFor(false, { 'common.msftInternal': false })
+			},
+			{
+				external: undefined,
+				internalMachine: 0x0000811ecd,
+				internalAccount: 0x0000811ecd,
+				externalAccount: undefined
+			}
+		);
 	});
-
 });

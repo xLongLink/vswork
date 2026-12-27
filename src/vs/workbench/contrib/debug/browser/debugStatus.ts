@@ -11,7 +11,6 @@ import { IStatusbarEntry, IStatusbarService, StatusbarAlignment, IStatusbarEntry
 import { IWorkbenchContribution } from '../../../common/contributions.js';
 
 export class DebugStatusContribution implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.debugStatus';
 
 	private showInStatusBar!: 'never' | 'always' | 'onFirstSessionStart';
@@ -23,7 +22,6 @@ export class DebugStatusContribution implements IWorkbenchContribution {
 		@IDebugService private readonly debugService: IDebugService,
 		@IConfigurationService configurationService: IConfigurationService
 	) {
-
 		const addStatusBarEntry = () => {
 			this.entryAccessor = this.statusBarService.addEntry(this.entry, 'status.debug', StatusbarAlignment.LEFT, 30 /* Low Priority */);
 		};
@@ -36,23 +34,29 @@ export class DebugStatusContribution implements IWorkbenchContribution {
 		};
 		setShowInStatusBar();
 
-		this.toDispose.push(this.debugService.onDidChangeState(state => {
-			if (state !== State.Inactive && this.showInStatusBar === 'onFirstSessionStart' && !this.entryAccessor) {
-				addStatusBarEntry();
-			}
-		}));
-		this.toDispose.push(configurationService.onDidChangeConfiguration(e => {
-			if (e.affectsConfiguration('debug.showInStatusBar')) {
-				setShowInStatusBar();
-				if (this.entryAccessor && this.showInStatusBar === 'never') {
-					this.entryAccessor.dispose();
-					this.entryAccessor = undefined;
+		this.toDispose.push(
+			this.debugService.onDidChangeState(state => {
+				if (state !== State.Inactive && this.showInStatusBar === 'onFirstSessionStart' && !this.entryAccessor) {
+					addStatusBarEntry();
 				}
-			}
-		}));
-		this.toDispose.push(this.debugService.getConfigurationManager().onDidSelectConfiguration(e => {
-			this.entryAccessor?.update(this.entry);
-		}));
+			})
+		);
+		this.toDispose.push(
+			configurationService.onDidChangeConfiguration(e => {
+				if (e.affectsConfiguration('debug.showInStatusBar')) {
+					setShowInStatusBar();
+					if (this.entryAccessor && this.showInStatusBar === 'never') {
+						this.entryAccessor.dispose();
+						this.entryAccessor = undefined;
+					}
+				}
+			})
+		);
+		this.toDispose.push(
+			this.debugService.getConfigurationManager().onDidSelectConfiguration(e => {
+				this.entryAccessor?.update(this.entry);
+			})
+		);
 	}
 
 	private get entry(): IStatusbarEntry {
@@ -61,14 +65,14 @@ export class DebugStatusContribution implements IWorkbenchContribution {
 		const name = manager.selectedConfiguration.name || '';
 		const nameAndLaunchPresent = name && manager.selectedConfiguration.launch;
 		if (nameAndLaunchPresent) {
-			text = (manager.getLaunches().length > 1 ? `${name} (${manager.selectedConfiguration.launch!.name})` : name);
+			text = manager.getLaunches().length > 1 ? `${name} (${manager.selectedConfiguration.launch!.name})` : name;
 		}
 
 		return {
-			name: nls.localize('status.debug', "Debug"),
+			name: nls.localize('status.debug', 'Debug'),
 			text: '$(debug-alt-small) ' + text,
-			ariaLabel: nls.localize('debugTarget', "Debug: {0}", text),
-			tooltip: nls.localize('selectAndStartDebug', "Select and Start Debug Configuration"),
+			ariaLabel: nls.localize('debugTarget', 'Debug: {0}', text),
+			tooltip: nls.localize('selectAndStartDebug', 'Select and Start Debug Configuration'),
 			command: 'workbench.action.debug.selectandstart'
 		};
 	}

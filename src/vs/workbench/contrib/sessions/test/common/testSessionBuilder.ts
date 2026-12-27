@@ -7,7 +7,16 @@ import { Codicon } from '../../../../../base/common/codicons.js';
 import { MarkdownString } from '../../../../../base/common/htmlContent.js';
 import { constObservable, ISettableObservable, observableValue } from '../../../../../base/common/observable.js';
 import { URI } from '../../../../../base/common/uri.js';
-import { ChatInteractivity, DEFAULT_CHAT_CAPABILITIES, IChat, ISession, ISessionApplication, ISessionChangesSummary, ISessionWorkspace, SessionStatus } from '../../../../services/sessions/common/session.js';
+import {
+	ChatInteractivity,
+	DEFAULT_CHAT_CAPABILITIES,
+	IChat,
+	ISession,
+	ISessionApplication,
+	ISessionChangesSummary,
+	ISessionWorkspace,
+	SessionStatus
+} from '../../../../services/sessions/common/session.js';
 import { getSessionApplication } from '../../../../services/sessions/common/sessionApplication.js';
 
 /** A peer chat of a {@link ITestSessionSpec}. */
@@ -111,23 +120,37 @@ export function getTestChatResource(sessionId: string, chatId: string): URI {
 	return URI.parse(`vscode-session://session/${sessionId}/chat/${chatId}`);
 }
 
-export function buildTestWorkspace(label: string, folderLabels: readonly [string, ...string[]] = [label], repository?: string, git: Pick<ITestSessionSpec, 'branch' | 'pullRequest' | 'workspaceFile' | 'recordedWorkspaceName'> = {}): ISessionWorkspace {
+export function buildTestWorkspace(
+	label: string,
+	folderLabels: readonly [string, ...string[]] = [label],
+	repository?: string,
+	git: Pick<ITestSessionSpec, 'branch' | 'pullRequest' | 'workspaceFile' | 'recordedWorkspaceName'> = {}
+): ISessionWorkspace {
 	const [owner, repo] = repository?.split('/') ?? [];
 	if (git.pullRequest && !repository) {
 		throw new Error(`Pull request #${git.pullRequest.number} needs the repository it belongs to.`);
 	}
-	const pullRequests = git.pullRequest && [{ owner, repo, number: git.pullRequest.number, uri: URI.parse(`https://github.com/${repository}/pull/${git.pullRequest.number}`), title: git.pullRequest.title }];
+	const pullRequests = git.pullRequest && [
+		{
+			owner,
+			repo,
+			number: git.pullRequest.number,
+			uri: URI.parse(`https://github.com/${repository}/pull/${git.pullRequest.number}`),
+			title: git.pullRequest.title
+		}
+	];
 	const folders = folderLabels.map((folderLabel, index) => {
 		const root = URI.file(`/home/user/projects/${folderLabel}`);
-		const gitRepository = (repository || git.branch) && index === 0
-			? {
-				uri: root,
-				workTreeUri: undefined,
-				...(git.branch ? { branchName: git.branch } : {}),
-				baseBranchName: undefined,
-				gitHubInfo: constObservable(repository ? { owner, repo, ...(pullRequests ? { pullRequests } : {}) } : undefined),
-			}
-			: undefined;
+		const gitRepository =
+			(repository || git.branch) && index === 0
+				? {
+						uri: root,
+						workTreeUri: undefined,
+						...(git.branch ? { branchName: git.branch } : {}),
+						baseBranchName: undefined,
+						gitHubInfo: constObservable(repository ? { owner, repo, ...(pullRequests ? { pullRequests } : {}) } : undefined)
+					}
+				: undefined;
 		return { root, workingDirectory: root, name: folderLabel, description: undefined, gitRepository };
 	});
 	return {
@@ -135,9 +158,11 @@ export function buildTestWorkspace(label: string, folderLabels: readonly [string
 		label,
 		icon: Codicon.folder,
 		folders,
-		workspaceConfig: git.workspaceFile ? { uri: getTestWorkspaceFile(git.workspaceFile), name: git.recordedWorkspaceName ?? label, folders: folders.map(folder => folder.root) } : undefined,
+		workspaceConfig: git.workspaceFile
+			? { uri: getTestWorkspaceFile(git.workspaceFile), name: git.recordedWorkspaceName ?? label, folders: folders.map(folder => folder.root) }
+			: undefined,
 		requiresWorkspaceTrust: false,
-		isVirtualWorkspace: false,
+		isVirtualWorkspace: false
 	};
 }
 
@@ -170,7 +195,7 @@ function buildTestChat(resource: URI, spec: Omit<ITestChatSpec, 'id'>, createdAt
 		interactivity: constObservable(spec.interactivity ?? ChatInteractivity.Full),
 		description: constObservable(undefined),
 		lastTurnEnd: constObservable(undefined),
-		capabilities: constObservable({ ...DEFAULT_CHAT_CAPABILITIES, canArchive: spec.canArchive ?? DEFAULT_CHAT_CAPABILITIES.canArchive }),
+		capabilities: constObservable({ ...DEFAULT_CHAT_CAPABILITIES, canArchive: spec.canArchive ?? DEFAULT_CHAT_CAPABILITIES.canArchive })
 	};
 	return { chat, title, status, updatedAt: updatedAtObservable, isArchived, isRead };
 }
@@ -181,11 +206,18 @@ export function buildTestSession(spec: ITestSessionSpec, now: number = Date.now(
 	const createdAt = new Date(now - (spec.createdMinutesAgo ?? spec.minutesAgo ?? 0) * 60_000);
 	const status = observableValue('testSessionStatus', spec.status ?? SessionStatus.Completed);
 	const mainChatUpdatedAt = spec.mainChatHasModifiedTime === false ? undefined : new Date(now - (spec.mainChatMinutesAgo ?? spec.minutesAgo ?? 0) * 60_000);
-	const mainChat = buildTestChat(getTestChatResource(spec.id, 'main'), { title: spec.title, status: spec.mainChatStatus ?? spec.status, isRead: spec.mainChatIsRead ?? spec.isRead }, createdAt, mainChatUpdatedAt);
-	const chats = new Map((spec.chats ?? []).map(chat => {
-		const chatUpdatedAt = chat.hasModifiedTime === false ? undefined : new Date(now - (chat.minutesAgo ?? spec.minutesAgo ?? 0) * 60_000);
-		return [chat.id, buildTestChat(getTestChatResource(spec.id, chat.id), chat, createdAt, chatUpdatedAt)] as const;
-	}));
+	const mainChat = buildTestChat(
+		getTestChatResource(spec.id, 'main'),
+		{ title: spec.title, status: spec.mainChatStatus ?? spec.status, isRead: spec.mainChatIsRead ?? spec.isRead },
+		createdAt,
+		mainChatUpdatedAt
+	);
+	const chats = new Map(
+		(spec.chats ?? []).map(chat => {
+			const chatUpdatedAt = chat.hasModifiedTime === false ? undefined : new Date(now - (chat.minutesAgo ?? spec.minutesAgo ?? 0) * 60_000);
+			return [chat.id, buildTestChat(getTestChatResource(spec.id, chat.id), chat, createdAt, chatUpdatedAt)] as const;
+		})
+	);
 	const title = observableValue('testSessionTitle', spec.title);
 	const isRead = observableValue('testSessionIsRead', spec.isRead ?? true);
 	const isArchived = observableValue('testSessionIsArchived', spec.isArchived ?? false);
@@ -219,8 +251,8 @@ export function buildTestSession(spec: ITestSessionSpec, now: number = Date.now(
 		capabilities: constObservable({
 			supportsMultipleChats: spec.supportsMultipleChats ?? chats.size > 0,
 			supportsRename: true,
-			supportsImport: spec.isExternal === true,
-		}),
+			supportsImport: spec.isExternal === true
+		})
 	};
 	return { session, application, mainChat, chats, title, status, isRead, isArchived };
 }

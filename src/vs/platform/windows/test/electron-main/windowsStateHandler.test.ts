@@ -21,7 +21,6 @@ import { getWindowsStateStoreData, IWindowsState, IWindowState, restoreWindowsSt
 import { IWorkspaceIdentifier } from '../../../workspace/common/workspace.js';
 
 suite('Windows State Storing', () => {
-
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 
 	function getUIState(): IWindowUIState {
@@ -111,11 +110,17 @@ suite('Windows State Storing', () => {
 
 		// A folder location carried by state of an older version is ignored
 		const stored = getWindowsStateStoreData({ openedWindows: [{ backupPath: testBackupPath2, uiState: getUIState(), folderUri: testFolderURI }] });
-		const restored = restoreWindowsState({ ...stored, openedWindows: stored.openedWindows.map(window => ({ ...window, folderLocation: { uri: 'file:///alt', label: 'Alt', providerId: 'p' } })) });
+		const restored = restoreWindowsState({
+			...stored,
+			openedWindows: stored.openedWindows.map(window => ({ ...window, folderLocation: { uri: 'file:///alt', label: 'Alt', providerId: 'p' } }))
+		});
 		assert.deepStrictEqual(Object.keys(restored.openedWindows[0]).includes('folderLocation'), false);
 
 		windowState = {
-			openedWindows: [{ backupPath: testBackupPath1, uiState: getUIState(), folderUri: testFolderURI }, { backupPath: testBackupPath1, uiState: getUIState(), folderUri: testRemoteFolderURI, remoteAuthority: 'bar' }]
+			openedWindows: [
+				{ backupPath: testBackupPath1, uiState: getUIState(), folderUri: testFolderURI },
+				{ backupPath: testBackupPath1, uiState: getUIState(), folderUri: testRemoteFolderURI, remoteAuthority: 'bar' }
+			]
 		};
 		assertRestoring(windowState, 'multiple windows');
 
@@ -147,10 +152,16 @@ suite('Windows State Storing', () => {
 
 	test('removes the app blur listener when disposed', () => {
 		const app = new EventEmitter();
-		const handler = store.add(new WindowsStateHandler(
-			upcastPartial<IWindowsMainService>({ onDidChangeWindowsCount: Event.None, onDidDestroyWindow: Event.None }),
-			upcastPartial<IStateService>({ getItem: () => undefined }), new TestLifecycleMainService(), new NullLogService(), new TestConfigurationService(), app,
-		));
+		const handler = store.add(
+			new WindowsStateHandler(
+				upcastPartial<IWindowsMainService>({ onDidChangeWindowsCount: Event.None, onDidDestroyWindow: Event.None }),
+				upcastPartial<IStateService>({ getItem: () => undefined }),
+				new TestLifecycleMainService(),
+				new NullLogService(),
+				new TestConfigurationService(),
+				app
+			)
+		);
 		const before = app.listenerCount('browser-window-blur');
 		handler.dispose();
 		assert.deepStrictEqual({ before, after: app.listenerCount('browser-window-blur') }, { before: 1, after: 0 });

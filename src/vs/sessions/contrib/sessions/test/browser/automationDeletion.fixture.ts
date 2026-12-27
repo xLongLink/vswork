@@ -14,16 +14,24 @@ import { IConfirmation, IConfirmationResult, IDialogService } from '../../../../
 import { defaultButtonStyles, defaultCheckboxStyles, defaultDialogStyles, defaultInputBoxStyles } from '../../../../../platform/theme/browser/defaultStyles.js';
 import { IAutomationDescriptor } from '../../../../../workbench/contrib/chat/common/automations/automation.js';
 import { IAutomationService } from '../../../../../workbench/contrib/chat/common/automations/automationService.js';
-import { ComponentFixtureContext, createEditorServices, defineComponentFixture, defineThemedFixtureGroup } from '../../../../../workbench/test/browser/componentFixtures/fixtureUtils.js';
+import {
+	ComponentFixtureContext,
+	createEditorServices,
+	defineComponentFixture,
+	defineThemedFixtureGroup
+} from '../../../../../workbench/test/browser/componentFixtures/fixtureUtils.js';
 import '../../browser/views/automationsView.js';
 
-export default defineThemedFixtureGroup({ path: 'sessions/automationDeletion/' }, {
-	Confirmation: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		additionalThemes: ['darkHighContrast'],
-		render: renderConfirmation,
-	}),
-});
+export default defineThemedFixtureGroup(
+	{ path: 'sessions/automationDeletion/' },
+	{
+		Confirmation: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			additionalThemes: ['darkHighContrast'],
+			render: renderConfirmation
+		})
+	}
+);
 
 async function renderConfirmation(ctx: ComponentFixtureContext): Promise<void> {
 	ctx.container.style.width = '700px';
@@ -37,41 +45,53 @@ async function renderConfirmation(ctx: ComponentFixtureContext): Promise<void> {
 		target: { kind: 'workspace', folderUri: URI.file('/workspace'), isolation: { kind: 'default' } },
 		enabled: true,
 		createdAt: '2026-01-01T00:00:00.000Z',
-		updatedAt: '2026-01-01T00:00:00.000Z',
+		updatedAt: '2026-01-01T00:00:00.000Z'
 	};
 	const instantiationService = createEditorServices(ctx.disposableStore, {
 		colorTheme: ctx.theme,
 		additionalServices: reg => {
 			reg.defineInstance(IConfigurationService, new TestConfigurationService({ chat: { automations: { enabled: true } } }));
-			reg.defineInstance(IAutomationService, new class extends mock<IAutomationService>() {
-				override canDeleteAutomation(): boolean { return true; }
-				override supportsDeleteHistoryChoice(): boolean { return true; }
-				override async deleteAutomation(): Promise<void> { }
-			}());
-			reg.defineInstance(IDialogService, new class extends mock<IDialogService>() {
-				override async confirm(confirmation: IConfirmation): Promise<IConfirmationResult> {
-					const dialog = ctx.disposableStore.add(new Dialog(ctx.container, confirmation.message, [confirmation.primaryButton ?? 'Yes', 'Cancel'], {
-						cancelId: 1,
-						detail: typeof confirmation.detail === 'string' ? confirmation.detail : confirmation.detail?.value,
-						type: typeof confirmation.type === 'string' ? confirmation.type : 'question',
-						checkboxLabel: confirmation.checkbox?.label,
-						checkboxChecked: confirmation.checkbox?.checked,
-						buttonStyles: defaultButtonStyles,
-						checkboxStyles: defaultCheckboxStyles,
-						inputBoxStyles: defaultInputBoxStyles,
-						dialogStyles: defaultDialogStyles,
-					}));
-					const result = dialog.show();
-					void shown.complete();
-					try {
-						const { button, checkboxChecked } = await result;
-						return { confirmed: button === 0, checkboxChecked };
-					} finally {
-						dialog.dispose();
+			reg.defineInstance(
+				IAutomationService,
+				new (class extends mock<IAutomationService>() {
+					override canDeleteAutomation(): boolean {
+						return true;
 					}
-				}
-			}());
-		},
+					override supportsDeleteHistoryChoice(): boolean {
+						return true;
+					}
+					override async deleteAutomation(): Promise<void> {}
+				})()
+			);
+			reg.defineInstance(
+				IDialogService,
+				new (class extends mock<IDialogService>() {
+					override async confirm(confirmation: IConfirmation): Promise<IConfirmationResult> {
+						const dialog = ctx.disposableStore.add(
+							new Dialog(ctx.container, confirmation.message, [confirmation.primaryButton ?? 'Yes', 'Cancel'], {
+								cancelId: 1,
+								detail: typeof confirmation.detail === 'string' ? confirmation.detail : confirmation.detail?.value,
+								type: typeof confirmation.type === 'string' ? confirmation.type : 'question',
+								checkboxLabel: confirmation.checkbox?.label,
+								checkboxChecked: confirmation.checkbox?.checked,
+								buttonStyles: defaultButtonStyles,
+								checkboxStyles: defaultCheckboxStyles,
+								inputBoxStyles: defaultInputBoxStyles,
+								dialogStyles: defaultDialogStyles
+							})
+						);
+						const result = dialog.show();
+						void shown.complete();
+						try {
+							const { button, checkboxChecked } = await result;
+							return { confirmed: button === 0, checkboxChecked };
+						} finally {
+							dialog.dispose();
+						}
+					}
+				})()
+			);
+		}
 	});
 	const command = CommandsRegistry.getCommand('sessions.automations.delete');
 	if (!command) {

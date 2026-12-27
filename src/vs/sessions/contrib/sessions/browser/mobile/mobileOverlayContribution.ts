@@ -15,7 +15,13 @@ import { IFileService } from '../../../../../platform/files/common/files.js';
 import { INotificationService } from '../../../../../platform/notification/common/notification.js';
 import { ITextFileService } from '../../../../../workbench/services/textfile/common/textfiles.js';
 import { IFocusedSessionHostService } from '../../../../../workbench/services/sessions/browser/sessionHost.js';
-import { IFileDiffViewData, IMobileDiffViewData, MobileDiffView, MOBILE_OPEN_DIFF_VIEW_COMMAND_ID, openMobileDiffView } from '../../../../../sessions/browser/parts/mobile/contributions/mobileDiffView.js';
+import {
+	IFileDiffViewData,
+	IMobileDiffViewData,
+	MobileDiffView,
+	MOBILE_OPEN_DIFF_VIEW_COMMAND_ID,
+	openMobileDiffView
+} from '../../../../../sessions/browser/parts/mobile/contributions/mobileDiffView.js';
 import { MOBILE_OPEN_CHANGES_VIEW_COMMAND_ID, toRow, rowToDiffData } from '../../../../../sessions/browser/parts/mobile/contributions/mobileChangesView.js';
 import { MobileMultiDiffView, IMobileMultiDiffViewData } from '../../../../../sessions/browser/parts/mobile/contributions/mobileMultiDiffView.js';
 import { IsPhoneLayoutContext } from '../../../../../workbench/contrib/sessions/common/contextkeys.js';
@@ -36,7 +42,7 @@ class MobileOpenDiffViewAction extends Action2 {
 			id: MOBILE_OPEN_DIFF_VIEW_COMMAND_ID,
 			title: localize2('mobileOpenFileDiff', 'Open File Diff'),
 			precondition: IsPhoneLayoutContext,
-			f1: false,
+			f1: false
 		});
 	}
 
@@ -49,9 +55,7 @@ class MobileOpenDiffViewAction extends Action2 {
 		// Accept either the legacy single-file payload or the new
 		// payload-with-siblings shape. The new shape's discriminator is
 		// the presence of a `diff` field; the legacy shape *is* the diff.
-		const data: IMobileDiffViewData = isMobileDiffViewData(arg)
-			? arg
-			: { diff: arg };
+		const data: IMobileDiffViewData = isMobileDiffViewData(arg) ? arg : { diff: arg };
 
 		activeDiffView.value = openMobileDiffView(layoutService.mainContainer, data, textFileService, languageService, async uri => {
 			const reference = await textModelService.createModelReference(uri);
@@ -81,7 +85,7 @@ class MobileOpenChangesViewAction extends Action2 {
 			id: MOBILE_OPEN_CHANGES_VIEW_COMMAND_ID,
 			title: localize2('mobileOpenChanges', 'Open Changes'),
 			precondition: IsPhoneLayoutContext,
-			f1: false,
+			f1: false
 		});
 	}
 
@@ -98,12 +102,10 @@ class MobileOpenChangesViewAction extends Action2 {
 		// Build per-file diff data, filtering out synthetic aggregate entries
 		// (entries with no original/modified URIs can't be diffed).
 		const rows = changes.map(c => toRow(c));
-		const diffs: IFileDiffViewData[] = rows
-			.map(r => rowToDiffData(r))
-			.filter(d => d.originalURI || d.modifiedURI);
+		const diffs: IFileDiffViewData[] = rows.map(r => rowToDiffData(r)).filter(d => d.originalURI || d.modifiedURI);
 
 		if (diffs.length === 0) {
-			notificationService.info(localize('mobileChangesNotAvailable', "File-level changes are not available yet."));
+			notificationService.info(localize('mobileChangesNotAvailable', 'File-level changes are not available yet.'));
 			return;
 		}
 
@@ -116,13 +118,7 @@ class MobileOpenChangesViewAction extends Action2 {
 		}
 
 		const data: IMobileMultiDiffViewData = { diffs };
-		activeMultiDiffView.value = new MobileMultiDiffView(
-			layoutService.mainContainer,
-			data,
-			textFileService,
-			fileService,
-			languageService,
-		);
+		activeMultiDiffView.value = new MobileMultiDiffView(layoutService.mainContainer, data, textFileService, fileService, languageService);
 		const view = activeMultiDiffView.value;
 		Event.once(view.onDidDispose)(() => {
 			if (activeMultiDiffView.value === view) {

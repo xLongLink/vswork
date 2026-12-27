@@ -85,7 +85,7 @@ export class DiffEditorItemTemplate extends VirtualizedItemTemplate<DocumentDiff
 		private readonly _optionsOverride: IObservable<IDiffEditorOptions> | undefined,
 		private readonly _splitViewRatioSync: ISplitViewRatioSync,
 		@IInstantiationService private readonly _instantiationService: IInstantiationService,
-		@IContextKeyService _parentContextKeyService: IContextKeyService,
+		@IContextKeyService _parentContextKeyService: IContextKeyService
 	) {
 		super();
 		this._viewModel = observableValue<DocumentDiffItemViewModel | undefined>(this, undefined);
@@ -111,7 +111,7 @@ export class DiffEditorItemTemplate extends VirtualizedItemTemplate<DocumentDiff
 				return { maxScroll: scroll2, width: this._originalWidth.read(reader) };
 			}
 		});
-		const binaryFileChangedLabel = localize('binaryFileChanged', "Binary file changed");
+		const binaryFileChangedLabel = localize('binaryFileChanged', 'Binary file changed');
 		this._elements = h('div.multiDiffEntry', [
 			h('div.header@header', [
 				h('div.header-content', [
@@ -121,10 +121,10 @@ export class DiffEditorItemTemplate extends VirtualizedItemTemplate<DocumentDiff
 						h('div.title.modified.show-file-icons@primaryPath', [] as any),
 						h('div.status.deleted@status', ['R']),
 						// eslint-disable-next-line local/code-no-any-casts, @typescript-eslint/no-explicit-any
-						h('div.title.original.show-file-icons@secondaryPath', [] as any),
+						h('div.title.original.show-file-icons@secondaryPath', [] as any)
 					]),
-					h('div.actions@actions'),
-				]),
+					h('div.actions@actions')
+				])
 			]),
 
 			h('div.editorParent', [
@@ -132,57 +132,69 @@ export class DiffEditorItemTemplate extends VirtualizedItemTemplate<DocumentDiff
 				h('div.binary-file-placeholder@binaryFilePlaceholder', { role: 'group', 'aria-label': binaryFileChangedLabel }, [
 					h('div.binary-file-placeholder-content', [
 						h('span', [binaryFileChangedLabel]),
-						h('div.binary-file-placeholder-actions@binaryFilePlaceholderActions'),
-					]),
-				]),
+						h('div.binary-file-placeholder-actions@binaryFilePlaceholderActions')
+					])
+				])
 			])
 		]) as Record<string, HTMLElement>;
-		this.editor = this._register(this._instantiationService.createInstance(DiffEditorWidget, this._elements.editor, {
-			overflowWidgetsDomNode: this._overflowWidgetsDomNode,
-			fixedOverflowWidgets: true
-		}, {
-			variant: this._variantConfiguration.diffEditorVariant,
-			runWithOriginalEditorScrollAnchor: (anchorLineNumber, update) => this._runWithEditorScrollAnchor(
-				() => this._outerEditorHeight + this._getOriginalEditorLineTop(anchorLineNumber),
-				update
-			),
-			runWithModifiedEditorScrollAnchor: (anchorLineNumber, update) => this._runWithEditorScrollAnchor(
-				() => this._outerEditorHeight + this._getModifiedEditorLineTop(anchorLineNumber),
-				update
-			),
-		}));
+		this.editor = this._register(
+			this._instantiationService.createInstance(
+				DiffEditorWidget,
+				this._elements.editor,
+				{
+					overflowWidgetsDomNode: this._overflowWidgetsDomNode,
+					fixedOverflowWidgets: true
+				},
+				{
+					variant: this._variantConfiguration.diffEditorVariant,
+					runWithOriginalEditorScrollAnchor: (anchorLineNumber, update) =>
+						this._runWithEditorScrollAnchor(() => this._outerEditorHeight + this._getOriginalEditorLineTop(anchorLineNumber), update),
+					runWithModifiedEditorScrollAnchor: (anchorLineNumber, update) =>
+						this._runWithEditorScrollAnchor(() => this._outerEditorHeight + this._getModifiedEditorLineTop(anchorLineNumber), update)
+				}
+			)
+		);
 		this.isModifedFocused = observableCodeEditor(this.editor.getModifiedEditor()).isFocused;
 		this.isOriginalFocused = observableCodeEditor(this.editor.getOriginalEditor()).isFocused;
 		this.isBinaryFilePlaceholderFocused = observableValue(this, false);
 		const binaryFilePlaceholderFocus = this._register(trackFocus(this._elements.binaryFilePlaceholder));
 		this._register(binaryFilePlaceholderFocus.onDidFocus(() => this.isBinaryFilePlaceholderFocused.set(true, undefined)));
 		this._register(binaryFilePlaceholderFocus.onDidBlur(() => this.isBinaryFilePlaceholderFocused.set(false, undefined)));
-		this.isFocused = derived(this, reader =>
-			this.isModifedFocused.read(reader)
-			|| this.isOriginalFocused.read(reader)
-			|| this.isBinaryFilePlaceholderFocused.read(reader)
+		this.isFocused = derived(
+			this,
+			reader => this.isModifedFocused.read(reader) || this.isOriginalFocused.read(reader) || this.isBinaryFilePlaceholderFocused.read(reader)
 		);
 		this._elements.binaryFilePlaceholder.tabIndex = 0;
 		if (this._workbenchUIElementFactory.openDiffEditor) {
 			this._openBinaryDiffButton = this._register(new Button(this._elements.binaryFilePlaceholderActions, { ...defaultButtonStyles, secondary: true }));
-			this._openBinaryDiffButton.label = localize('openBinaryDiff', "Open Diff");
-			this._register(this._openBinaryDiffButton.onDidClick(() => {
-				const item = this._viewModel.get();
-				if (item?.originalUri && item.modifiedUri) {
-					this._workbenchUIElementFactory.openDiffEditor?.(item.originalUri, item.modifiedUri);
-				}
-			}));
+			this._openBinaryDiffButton.label = localize('openBinaryDiff', 'Open Diff');
+			this._register(
+				this._openBinaryDiffButton.onDidClick(() => {
+					const item = this._viewModel.get();
+					if (item?.originalUri && item.modifiedUri) {
+						this._workbenchUIElementFactory.openDiffEditor?.(item.originalUri, item.modifiedUri);
+					}
+				})
+			);
 		} else {
 			this._openBinaryDiffButton = undefined;
 		}
 		const primaryAccessory = h('div.multi-diff-resource-label-accessory').root;
 		this._resourceLabel = this._workbenchUIElementFactory.createResourceLabel
-			? this._register(this._workbenchUIElementFactory.createResourceLabel(this._elements.primaryPath, MultiDiffEditorItemLabelKind.Primary, primaryAccessory))
+			? this._register(
+					this._workbenchUIElementFactory.createResourceLabel(this._elements.primaryPath, MultiDiffEditorItemLabelKind.Primary, primaryAccessory)
+				)
 			: undefined;
 		this._elements.primaryPath.appendChild(primaryAccessory);
 		const secondaryAccessory = h('div.multi-diff-resource-label-accessory').root;
 		this._resourceLabel2 = this._workbenchUIElementFactory.createResourceLabel
-			? this._register(this._workbenchUIElementFactory.createResourceLabel(this._elements.secondaryPath, MultiDiffEditorItemLabelKind.Secondary, secondaryAccessory))
+			? this._register(
+					this._workbenchUIElementFactory.createResourceLabel(
+						this._elements.secondaryPath,
+						MultiDiffEditorItemLabelKind.Secondary,
+						secondaryAccessory
+					)
+				)
 			: undefined;
 		this._elements.secondaryPath.appendChild(secondaryAccessory);
 		this._dataStore = this._register(new DisposableStore());
@@ -191,27 +203,33 @@ export class DiffEditorItemTemplate extends VirtualizedItemTemplate<DocumentDiff
 		const btn = this._register(new Button(this._elements.collapseButton, {}));
 		const activateItem = () => this._viewModel.get()?.setActive(undefined);
 
-		this._register(autorun(reader => {
-			btn.element.className = '';
-			btn.icon = this._collapsed.read(reader) ? Codicon.chevronRight : Codicon.chevronDown;
-		}));
-		this._register(btn.onDidClick(() => {
-			activateItem();
-			this._viewModel.get()?.collapsed.set(!this._collapsed.get(), undefined);
-		}));
+		this._register(
+			autorun(reader => {
+				btn.element.className = '';
+				btn.icon = this._collapsed.read(reader) ? Codicon.chevronRight : Codicon.chevronDown;
+			})
+		);
+		this._register(
+			btn.onDidClick(() => {
+				activateItem();
+				this._viewModel.get()?.collapsed.set(!this._collapsed.get(), undefined);
+			})
+		);
 
 		if (this._workbenchUIElementFactory.handleHeaderMiddleClick) {
-			this._register(addDisposableListener(this._elements.header, EventType.AUXCLICK, e => {
-				if (e.button !== 1) {
-					return;
-				}
+			this._register(
+				addDisposableListener(this._elements.header, EventType.AUXCLICK, e => {
+					if (e.button !== 1) {
+						return;
+					}
 
-				const viewModel = this._viewModel.get();
-				const resource = viewModel?.modifiedUri ?? viewModel?.originalUri;
-				if (resource && this._workbenchUIElementFactory.handleHeaderMiddleClick?.(resource)) {
-					EventHelper.stop(e, true);
-				}
-			}));
+					const viewModel = this._viewModel.get();
+					const resource = viewModel?.modifiedUri ?? viewModel?.originalUri;
+					if (resource && this._workbenchUIElementFactory.handleHeaderMiddleClick?.(resource)) {
+						EventHelper.stop(e, true);
+					}
+				})
+			);
 		}
 
 		if (this._variantConfiguration.headerClickToCollapse) {
@@ -221,113 +239,141 @@ export class DiffEditorItemTemplate extends VirtualizedItemTemplate<DocumentDiff
 			this._register(addDisposableListener(this._elements.header, EventType.MOUSE_ENTER, () => this._elements.root.classList.add('header-hovered')));
 			this._register(addDisposableListener(this._elements.header, EventType.MOUSE_LEAVE, () => this._elements.root.classList.remove('header-hovered')));
 			const headerFocus = this._register(trackFocus(this._elements.header));
-			this._register(headerFocus.onDidFocus(() => {
-				this._elements.root.classList.add('header-focused');
-				activateItem();
-			}));
+			this._register(
+				headerFocus.onDidFocus(() => {
+					this._elements.root.classList.add('header-focused');
+					activateItem();
+				})
+			);
 			this._register(headerFocus.onDidBlur(() => this._elements.root.classList.remove('header-focused')));
 
-			this._register(addDisposableListener(this._elements.header, EventType.CLICK, (e) => {
-				activateItem();
-				// Don't toggle if clicking on actions or the collapse button itself (already handled)
-				const target = e.target;
-				if (!(target instanceof Element)) {
-					return;
-				}
-				if (target.closest('.actions') || target.closest('.collapse-button')) {
-					return;
-				}
-				this._viewModel.get()?.collapsed.set(!this._collapsed.get(), undefined);
-			}));
-
-			this._register(addDisposableListener(this._elements.header, EventType.KEY_DOWN, (e) => {
-				if (e.key === 'Enter' || e.key === ' ') {
+			this._register(
+				addDisposableListener(this._elements.header, EventType.CLICK, e => {
 					activateItem();
+					// Don't toggle if clicking on actions or the collapse button itself (already handled)
 					const target = e.target;
-					if (target instanceof Element && (target.closest('.actions') || target.closest('.collapse-button'))) {
+					if (!(target instanceof Element)) {
 						return;
 					}
-					e.preventDefault();
+					if (target.closest('.actions') || target.closest('.collapse-button')) {
+						return;
+					}
 					this._viewModel.get()?.collapsed.set(!this._collapsed.get(), undefined);
-				}
-			}));
+				})
+			);
+
+			this._register(
+				addDisposableListener(this._elements.header, EventType.KEY_DOWN, e => {
+					if (e.key === 'Enter' || e.key === ' ') {
+						activateItem();
+						const target = e.target;
+						if (target instanceof Element && (target.closest('.actions') || target.closest('.collapse-button'))) {
+							return;
+						}
+						e.preventDefault();
+						this._viewModel.get()?.collapsed.set(!this._collapsed.get(), undefined);
+					}
+				})
+			);
 		}
 
-		this._register(autorun(reader => {
-			const collapsed = this._collapsed.read(reader);
-			const item = this._viewModel.read(reader);
-			const isBinary = item?.isBinary === true;
-			const canOpenDiff = !!(item?.originalUri && item.modifiedUri && this._openBinaryDiffButton);
-			this._elements.editor.style.display = collapsed || isBinary ? 'none' : 'block';
-			this._elements.binaryFilePlaceholder.style.display = !collapsed && isBinary ? 'grid' : 'none';
-			this._elements.binaryFilePlaceholder.tabIndex = canOpenDiff ? -1 : 0;
-			this._elements.binaryFilePlaceholderActions.style.display = canOpenDiff ? '' : 'none';
-			if (this._variantConfiguration.headerClickToCollapse) {
-				this._elements.header.setAttribute('aria-expanded', String(!collapsed));
-			}
-		}));
+		this._register(
+			autorun(reader => {
+				const collapsed = this._collapsed.read(reader);
+				const item = this._viewModel.read(reader);
+				const isBinary = item?.isBinary === true;
+				const canOpenDiff = !!(item?.originalUri && item.modifiedUri && this._openBinaryDiffButton);
+				this._elements.editor.style.display = collapsed || isBinary ? 'none' : 'block';
+				this._elements.binaryFilePlaceholder.style.display = !collapsed && isBinary ? 'grid' : 'none';
+				this._elements.binaryFilePlaceholder.tabIndex = canOpenDiff ? -1 : 0;
+				this._elements.binaryFilePlaceholderActions.style.display = canOpenDiff ? '' : 'none';
+				if (this._variantConfiguration.headerClickToCollapse) {
+					this._elements.header.setAttribute('aria-expanded', String(!collapsed));
+				}
+			})
+		);
 
-		this._register(this.editor.getModifiedEditor().onDidLayoutChange(e => {
-			const width = this.editor.getModifiedEditor().getLayoutInfo().contentWidth;
-			this._modifiedWidth.set(width, undefined);
-		}));
+		this._register(
+			this.editor.getModifiedEditor().onDidLayoutChange(e => {
+				const width = this.editor.getModifiedEditor().getLayoutInfo().contentWidth;
+				this._modifiedWidth.set(width, undefined);
+			})
+		);
 
-		this._register(this.editor.getOriginalEditor().onDidLayoutChange(e => {
-			const width = this.editor.getOriginalEditor().getLayoutInfo().contentWidth;
-			this._originalWidth.set(width, undefined);
-		}));
+		this._register(
+			this.editor.getOriginalEditor().onDidLayoutChange(e => {
+				const width = this.editor.getOriginalEditor().getLayoutInfo().contentWidth;
+				this._originalWidth.set(width, undefined);
+			})
+		);
 
-		this._register(this.editor.onDidResizeSplitView(() => {
-			if (this._viewModel.get()) {
-				this._splitViewRatioSync.ratio.set(this.editor.getSplitViewRatio(), undefined);
-			}
-		}));
+		this._register(
+			this.editor.onDidResizeSplitView(() => {
+				if (this._viewModel.get()) {
+					this._splitViewRatioSync.ratio.set(this.editor.getSplitViewRatio(), undefined);
+				}
+			})
+		);
 
-		this._register(autorun(reader => {
-			if (!this._viewModel.read(reader) || !this._splitViewRatioSync.enabled.read(reader)) {
-				return;
-			}
-			this.editor.setSplitViewRatio(this._splitViewRatioSync.ratio.read(reader));
-		}));
+		this._register(
+			autorun(reader => {
+				if (!this._viewModel.read(reader) || !this._splitViewRatioSync.enabled.read(reader)) {
+					return;
+				}
+				this.editor.setSplitViewRatio(this._splitViewRatioSync.ratio.read(reader));
+			})
+		);
 
-		this._register(this.editor.onDidContentSizeChange(e => {
-			globalTransaction(tx => {
-				this._modifiedContentWidth.set(this.editor.getModifiedEditor().getContentWidth(), tx);
-				this._originalContentWidth.set(this.editor.getOriginalEditor().getContentWidth(), tx);
-			});
-			const viewModel = this._viewModel.get();
-			if (this._isSettingData || viewModel?.isBinary || !viewModel?.diffEditorViewModel.isDiffUpToDate.get()) {
-				return;
-			}
-			this._observedEditorContentHeight = e.contentHeight;
-			this._scheduleVerticalStateUpdate();
-		}));
+		this._register(
+			this.editor.onDidContentSizeChange(e => {
+				globalTransaction(tx => {
+					this._modifiedContentWidth.set(this.editor.getModifiedEditor().getContentWidth(), tx);
+					this._originalContentWidth.set(this.editor.getOriginalEditor().getContentWidth(), tx);
+				});
+				const viewModel = this._viewModel.get();
+				if (this._isSettingData || viewModel?.isBinary || !viewModel?.diffEditorViewModel.isDiffUpToDate.get()) {
+					return;
+				}
+				this._observedEditorContentHeight = e.contentHeight;
+				this._scheduleVerticalStateUpdate();
+			})
+		);
 
-		this._register(autorun(reader => {
-			const isActive = this._viewModel.read(reader)?.isActive.read(reader);
-			this._elements.root.classList.toggle('active', isActive);
-			const isFirst = this._viewModel.read(reader)?.isFirst.read(reader);
-			this._elements.root.classList.toggle('first-diff-entry', isFirst);
-		}));
+		this._register(
+			autorun(reader => {
+				const isActive = this._viewModel.read(reader)?.isActive.read(reader);
+				this._elements.root.classList.toggle('active', isActive);
+				const isFirst = this._viewModel.read(reader)?.isFirst.read(reader);
+				this._elements.root.classList.toggle('first-diff-entry', isFirst);
+			})
+		);
 
 		this._container.appendChild(this._elements.root);
 		this._outerEditorHeight = this._headerHeight + this._variantConfiguration.contentBottomPadding;
 
 		this._contextKeyService = this._register(_parentContextKeyService.createScoped(this._elements.actions));
 		const ctxAllUnchangedRegionsShown = EditorContextKeys.multiDiffEditorItemAllUnchangedRegionsShown.bindTo(this._contextKeyService);
-		this._register(autorun(reader => {
-			ctxAllUnchangedRegionsShown.set(this.editor.allUnchangedRegionsShown.read(reader));
-		}));
-		const instantiationService = this._register(this._instantiationService.createChild(new ServiceCollection([IContextKeyService, this._contextKeyService])));
-		this._register(instantiationService.createInstance(MenuWorkbenchToolBar, this._elements.actions, MenuId.MultiDiffEditorFileToolbar, {
-			actionRunner: this._register(new ActionRunnerWithContext(() => (this._viewModel.get()?.modifiedUri ?? this._viewModel.get()?.originalUri))),
-			highlightToggledItems: true,
-			menuOptions: {
-				shouldForwardArgs: true,
-			},
-			toolbarOptions: { primaryGroup: g => g.startsWith('navigation') },
-			actionViewItemProvider: (action, options) => this._workbenchUIElementFactory.createToolbarActionViewItem?.(action, options) ?? createActionViewItem(instantiationService, action, options),
-		}));
+		this._register(
+			autorun(reader => {
+				ctxAllUnchangedRegionsShown.set(this.editor.allUnchangedRegionsShown.read(reader));
+			})
+		);
+		const instantiationService = this._register(
+			this._instantiationService.createChild(new ServiceCollection([IContextKeyService, this._contextKeyService]))
+		);
+		this._register(
+			instantiationService.createInstance(MenuWorkbenchToolBar, this._elements.actions, MenuId.MultiDiffEditorFileToolbar, {
+				actionRunner: this._register(new ActionRunnerWithContext(() => this._viewModel.get()?.modifiedUri ?? this._viewModel.get()?.originalUri)),
+				highlightToggledItems: true,
+				menuOptions: {
+					shouldForwardArgs: true
+				},
+				toolbarOptions: { primaryGroup: g => g.startsWith('navigation') },
+				actionViewItemProvider: (action, options) =>
+					this._workbenchUIElementFactory.createToolbarActionViewItem?.(action, options) ??
+					createActionViewItem(instantiationService, action, options)
+			})
+		);
 	}
 
 	public setScrollLeft(left: number): void {
@@ -372,7 +418,7 @@ export class DiffEditorItemTemplate extends VirtualizedItemTemplate<DocumentDiff
 		// The view zones wrap deleted lines like the modified editor wraps its lines.
 		const lineBreaksComputer = modifiedEditor._getViewModel()?.createLineBreaksComputer({
 			getLineContent: lineNumber => originalModel.getLineContent(lineNumber),
-			getLineInjectedText: () => null,
+			getLineInjectedText: () => null
 		});
 		lineBreaksComputer?.addRequest(position.lineNumber, null);
 		const row = lineBreaksComputer?.finalize()[0]?.translateToOutputPosition(position.column - 1).outputLineIndex ?? 0;
@@ -440,29 +486,22 @@ export class DiffEditorItemTemplate extends VirtualizedItemTemplate<DocumentDiff
 			throw new BugIndicatingError('Cannot preserve a diff editor scroll anchor without an active item binding');
 		}
 
-		context.runWithScrollAnchor(
-			getItemOffset,
-			tx => {
-				update();
-				this._verticalStateUpdate.clear();
-				this._observedEditorContentHeight = this.editor.getContentHeight();
-				this._editorContentHeight.set(this._observedEditorContentHeight, tx);
-			}
-		);
+		context.runWithScrollAnchor(getItemOffset, tx => {
+			update();
+			this._verticalStateUpdate.clear();
+			this._observedEditorContentHeight = this.editor.getContentHeight();
+			this._editorContentHeight.set(this._observedEditorContentHeight, tx);
+		});
 	}
 
 	private _getOriginalEditorLineTop(lineNumber: number): number {
 		const originalEditor = this.editor.getOriginalEditor();
-		return lineNumber > originalEditor.getModel()!.getLineCount()
-			? originalEditor.getContentHeight()
-			: originalEditor.getTopForLineNumber(lineNumber);
+		return lineNumber > originalEditor.getModel()!.getLineCount() ? originalEditor.getContentHeight() : originalEditor.getTopForLineNumber(lineNumber);
 	}
 
 	private _getModifiedEditorLineTop(lineNumber: number): number {
 		const modifiedEditor = this.editor.getModifiedEditor();
-		return lineNumber > modifiedEditor.getModel()!.getLineCount()
-			? modifiedEditor.getContentHeight()
-			: modifiedEditor.getTopForLineNumber(lineNumber);
+		return lineNumber > modifiedEditor.getModel()!.getLineCount() ? modifiedEditor.getContentHeight() : modifiedEditor.getTopForLineNumber(lineNumber);
 	}
 
 	private setItem(item: DocumentDiffItemViewModel | undefined, initialSize = 0): void {
@@ -474,20 +513,21 @@ export class DiffEditorItemTemplate extends VirtualizedItemTemplate<DocumentDiff
 				...variantOptions,
 				...options,
 				...optionsOverride?.get(),
-				hideOriginalLineNumbers: optionsOverride?.get()?.hideOriginalLineNumbers ?? options.hideOriginalLineNumbers ?? variantOptions?.hideOriginalLineNumbers ?? false,
+				hideOriginalLineNumbers:
+					optionsOverride?.get()?.hideOriginalLineNumbers ?? options.hideOriginalLineNumbers ?? variantOptions?.hideOriginalLineNumbers ?? false,
 				scrollBeyondLastLine: false,
 				hideUnchangedRegions: {
-					enabled: true,
+					enabled: true
 				},
 				scrollbar: {
 					vertical: 'hidden',
 					horizontal: 'hidden',
 					handleMouseWheel: false,
-					useShadows: false,
+					useShadows: false
 				},
 				renderOverviewRuler: false,
 				fixedOverflowWidgets: true,
-				overviewRulerBorder: false,
+				overviewRulerBorder: false
 			};
 		}
 
@@ -547,31 +587,37 @@ export class DiffEditorItemTemplate extends VirtualizedItemTemplate<DocumentDiff
 		} finally {
 			this._isSettingData = false;
 		}
-		this._dataStore.add(autorun(reader => {
-			if (item.isBinary) {
-				return;
-			}
-			const viewModel = item.diffEditorViewModel;
-			if (!viewModel.isDiffUpToDate.read(reader)) {
-				return;
-			}
-			const hasChanges = (viewModel.diff.read(reader)?.mappings.length ?? 0) > 0;
-			if (hasChanges && viewModel.unchangedRegions.read(reader).length > 0) {
-				return;
-			}
-			this._observedEditorContentHeight = this.editor.getContentHeight();
-			this._scheduleVerticalStateUpdate();
-		}));
+		this._dataStore.add(
+			autorun(reader => {
+				if (item.isBinary) {
+					return;
+				}
+				const viewModel = item.diffEditorViewModel;
+				if (!viewModel.isDiffUpToDate.read(reader)) {
+					return;
+				}
+				const hasChanges = (viewModel.diff.read(reader)?.mappings.length ?? 0) > 0;
+				if (hasChanges && viewModel.unchangedRegions.read(reader).length > 0) {
+					return;
+				}
+				this._observedEditorContentHeight = this.editor.getContentHeight();
+				this._scheduleVerticalStateUpdate();
+			})
+		);
 		if (value.onOptionsDidChange) {
-			this._dataStore.add(value.onOptionsDidChange(() => {
-				this.editor.updateOptions(updateOptions(value.options ?? {}));
-			}));
+			this._dataStore.add(
+				value.onOptionsDidChange(() => {
+					this.editor.updateOptions(updateOptions(value.options ?? {}));
+				})
+			);
 		}
 		if (optionsOverride) {
-			this._dataStore.add(autorun(reader => {
-				optionsOverride.read(reader);
-				this.editor.updateOptions(updateOptions(value.options ?? {}));
-			}));
+			this._dataStore.add(
+				autorun(reader => {
+					optionsOverride.read(reader);
+					this.editor.updateOptions(updateOptions(value.options ?? {}));
+				})
+			);
 		}
 		if (item.documentDiffItem.contextKeys) {
 			for (const [key, value] of Object.entries(item.documentDiffItem.contextKeys)) {
@@ -597,7 +643,7 @@ export class DiffEditorItemTemplate extends VirtualizedItemTemplate<DocumentDiff
 		globalTransaction(tx => {
 			this.editor.layout({
 				width: width - this._itemHorizontalInsets.left - this._itemHorizontalInsets.right,
-				height: verticalRange.length - this._outerEditorHeight,
+				height: verticalRange.length - this._outerEditorHeight
 			});
 		});
 		this.editor.getOriginalEditor().setScrollTop(editorScroll);
@@ -653,7 +699,7 @@ export class DiffEditorItemBinding extends VirtualizedItemBinding<DocumentDiffIt
 
 	constructor(
 		item: DocumentDiffItemViewModel,
-		private readonly _template: DiffEditorItemTemplate,
+		private readonly _template: DiffEditorItemTemplate
 	) {
 		super(item);
 		this.size = _template.size;

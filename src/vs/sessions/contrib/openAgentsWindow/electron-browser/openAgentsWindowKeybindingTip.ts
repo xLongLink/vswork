@@ -22,7 +22,6 @@ export const OPEN_AGENTS_WINDOW_SYSTEM_WIDE_KEYBINDING = 'ctrl+cmd+a';
 
 /** Offers to open the Agents Window with Ctrl+Cmd+A from any app, on macOS. */
 export class OpenAgentsWindowSystemWideKeybindingTip extends SystemWideKeybindingTip {
-
 	constructor(
 		supported: boolean,
 		chatTipService: IChatTipService,
@@ -30,35 +29,55 @@ export class OpenAgentsWindowSystemWideKeybindingTip extends SystemWideKeybindin
 		keybindingEditingService: IKeybindingEditingService,
 		storageService: IStorageService,
 		notificationService: INotificationService,
-		logService: ILogService,
+		logService: ILogService
 	) {
-		super({
-			tipId: 'sessions.openAgentsWindowSystemWideKeybinding',
-			enableCommandId: ENABLE_OPEN_AGENTS_WINDOW_SYSTEM_WIDE_KEYBINDING_COMMAND_ID,
-			commandId: OPEN_AGENTS_WINDOW_COMMAND_ID,
-			commandArgs: { source: AgentsWindowOpenSource.KeyboardShortcut },
-			dismissedStorageKey: 'sessions.openAgentsWindowSystemWideKeybindingTip.dismissed',
-			dismissedStorageScope: StorageScope.APPLICATION,
-			getKeybinding: () => keybindingService.resolveUserBinding(OPEN_AGENTS_WINDOW_SYSTEM_WIDE_KEYBINDING)[0],
-			isEligible: () => supported,
-			copy: {
-				appendOffer: (content, keybindingLabel, enableLink) => {
-					content.appendMarkdown(localize('openAgentsWindowSystemWideKeybinding.tipPrefix', "**Tip:** "));
-					content.appendLink(enableLink, localize('openAgentsWindowSystemWideKeybinding.enable', "Enable {0}", keybindingLabel));
-					content.appendMarkdown(localize('openAgentsWindowSystemWideKeybinding.tipSuffix', " to open the Agents Window from any app while VS Code is running."));
-				},
-				appendEnabled: (content, keybindingLabel, manageLink) => {
-					content.appendMarkdown(localize('openAgentsWindowSystemWideKeybinding.enabled', "**Shortcut enabled:** Press `{0}` from any app to open the Agents Window. ", keybindingLabel));
-					content.appendLink(manageLink, localize('openAgentsWindowSystemWideKeybinding.manage', "Manage Shortcut"));
-				},
-				getEnabledStatus: keybindingLabel => localize('openAgentsWindowSystemWideKeybinding.enabledStatus', "Shortcut {0} enabled. Press it from any app to open the Agents Window.", keybindingLabel),
+		super(
+			{
+				tipId: 'sessions.openAgentsWindowSystemWideKeybinding',
+				enableCommandId: ENABLE_OPEN_AGENTS_WINDOW_SYSTEM_WIDE_KEYBINDING_COMMAND_ID,
+				commandId: OPEN_AGENTS_WINDOW_COMMAND_ID,
+				commandArgs: { source: AgentsWindowOpenSource.KeyboardShortcut },
+				dismissedStorageKey: 'sessions.openAgentsWindowSystemWideKeybindingTip.dismissed',
+				dismissedStorageScope: StorageScope.APPLICATION,
+				getKeybinding: () => keybindingService.resolveUserBinding(OPEN_AGENTS_WINDOW_SYSTEM_WIDE_KEYBINDING)[0],
+				isEligible: () => supported,
+				copy: {
+					appendOffer: (content, keybindingLabel, enableLink) => {
+						content.appendMarkdown(localize('openAgentsWindowSystemWideKeybinding.tipPrefix', '**Tip:** '));
+						content.appendLink(enableLink, localize('openAgentsWindowSystemWideKeybinding.enable', 'Enable {0}', keybindingLabel));
+						content.appendMarkdown(
+							localize('openAgentsWindowSystemWideKeybinding.tipSuffix', ' to open the Agents Window from any app while VS Code is running.')
+						);
+					},
+					appendEnabled: (content, keybindingLabel, manageLink) => {
+						content.appendMarkdown(
+							localize(
+								'openAgentsWindowSystemWideKeybinding.enabled',
+								'**Shortcut enabled:** Press `{0}` from any app to open the Agents Window. ',
+								keybindingLabel
+							)
+						);
+						content.appendLink(manageLink, localize('openAgentsWindowSystemWideKeybinding.manage', 'Manage Shortcut'));
+					},
+					getEnabledStatus: keybindingLabel =>
+						localize(
+							'openAgentsWindowSystemWideKeybinding.enabledStatus',
+							'Shortcut {0} enabled. Press it from any app to open the Agents Window.',
+							keybindingLabel
+						)
+				}
 			},
-		}, chatTipService, keybindingService, keybindingEditingService, storageService, notificationService, logService);
+			chatTipService,
+			keybindingService,
+			keybindingEditingService,
+			storageService,
+			notificationService,
+			logService
+		);
 	}
 }
 
 class OpenAgentsWindowSystemWideKeybindingTipContribution extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.openAgentsWindowSystemWideKeybindingTip';
 
 	constructor(
@@ -67,24 +86,26 @@ class OpenAgentsWindowSystemWideKeybindingTipContribution extends Disposable imp
 		@IKeybindingEditingService keybindingEditingService: IKeybindingEditingService,
 		@IStorageService storageService: IStorageService,
 		@INotificationService notificationService: INotificationService,
-		@ILogService logService: ILogService,
+		@ILogService logService: ILogService
 	) {
 		super();
 
-		this._register(new OpenAgentsWindowSystemWideKeybindingTip(
-			isMacintosh,
-			chatTipService,
-			keybindingService,
-			keybindingEditingService,
-			storageService,
-			notificationService,
-			logService,
-		));
+		this._register(
+			new OpenAgentsWindowSystemWideKeybindingTip(
+				isMacintosh,
+				chatTipService,
+				keybindingService,
+				keybindingEditingService,
+				storageService,
+				notificationService,
+				logService
+			)
+		);
 	}
 }
 
 registerWorkbenchContribution2(
 	OpenAgentsWindowSystemWideKeybindingTipContribution.ID,
 	OpenAgentsWindowSystemWideKeybindingTipContribution,
-	WorkbenchPhase.BlockRestore,
+	WorkbenchPhase.BlockRestore
 );

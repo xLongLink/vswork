@@ -56,7 +56,12 @@ suite('MainThreadWorkspace', () => {
 			}
 		});
 
-		const mtw = disposables.add(instantiationService.createInstance(MainThreadWorkspace, SingleProxyRPCProtocol({ $initializeWorkspace: () => { }, $acceptWorkspaceFolderLocations: () => { } })));
+		const mtw = disposables.add(
+			instantiationService.createInstance(
+				MainThreadWorkspace,
+				SingleProxyRPCProtocol({ $initializeWorkspace: () => {}, $acceptWorkspaceFolderLocations: () => {} })
+			)
+		);
 		return mtw.$startFileSearch(null, { maxResults: 10, includePattern: 'foo', disregardSearchExcludeSettings: true }, CancellationToken.None);
 	});
 
@@ -79,7 +84,12 @@ suite('MainThreadWorkspace', () => {
 			}
 		});
 
-		const mtw = disposables.add(instantiationService.createInstance(MainThreadWorkspace, SingleProxyRPCProtocol({ $initializeWorkspace: () => { }, $acceptWorkspaceFolderLocations: () => { } })));
+		const mtw = disposables.add(
+			instantiationService.createInstance(
+				MainThreadWorkspace,
+				SingleProxyRPCProtocol({ $initializeWorkspace: () => {}, $acceptWorkspaceFolderLocations: () => {} })
+			)
+		);
 		return mtw.$startFileSearch(null, { maxResults: 10, includePattern: '', disregardSearchExcludeSettings: true }, CancellationToken.None);
 	});
 
@@ -100,8 +110,17 @@ suite('MainThreadWorkspace', () => {
 			}
 		});
 
-		const mtw = disposables.add(instantiationService.createInstance(MainThreadWorkspace, SingleProxyRPCProtocol({ $initializeWorkspace: () => { }, $acceptWorkspaceFolderLocations: () => { } })));
-		return mtw.$startFileSearch(null, { maxResults: 10, includePattern: '', disregardSearchExcludeSettings: true, disregardExcludeSettings: true }, CancellationToken.None);
+		const mtw = disposables.add(
+			instantiationService.createInstance(
+				MainThreadWorkspace,
+				SingleProxyRPCProtocol({ $initializeWorkspace: () => {}, $acceptWorkspaceFolderLocations: () => {} })
+			)
+		);
+		return mtw.$startFileSearch(
+			null,
+			{ maxResults: 10, includePattern: '', disregardSearchExcludeSettings: true, disregardExcludeSettings: true },
+			CancellationToken.None
+		);
 	});
 
 	test('do not disregard anything if disregardExcludeSettings is true', () => {
@@ -122,8 +141,17 @@ suite('MainThreadWorkspace', () => {
 			}
 		});
 
-		const mtw = disposables.add(instantiationService.createInstance(MainThreadWorkspace, SingleProxyRPCProtocol({ $initializeWorkspace: () => { }, $acceptWorkspaceFolderLocations: () => { } })));
-		return mtw.$startFileSearch(null, { maxResults: 10, includePattern: '', disregardExcludeSettings: true, disregardSearchExcludeSettings: false }, CancellationToken.None);
+		const mtw = disposables.add(
+			instantiationService.createInstance(
+				MainThreadWorkspace,
+				SingleProxyRPCProtocol({ $initializeWorkspace: () => {}, $acceptWorkspaceFolderLocations: () => {} })
+			)
+		);
+		return mtw.$startFileSearch(
+			null,
+			{ maxResults: 10, includePattern: '', disregardExcludeSettings: true, disregardSearchExcludeSettings: false },
+			CancellationToken.None
+		);
 	});
 
 	test('exclude string', () => {
@@ -136,13 +164,22 @@ suite('MainThreadWorkspace', () => {
 			}
 		});
 
-		const mtw = disposables.add(instantiationService.createInstance(MainThreadWorkspace, SingleProxyRPCProtocol({ $initializeWorkspace: () => { }, $acceptWorkspaceFolderLocations: () => { } })));
-		return mtw.$startFileSearch(null, { maxResults: 10, includePattern: '', excludePattern: [{ pattern: 'exclude/**' }], disregardSearchExcludeSettings: true }, CancellationToken.None);
+		const mtw = disposables.add(
+			instantiationService.createInstance(
+				MainThreadWorkspace,
+				SingleProxyRPCProtocol({ $initializeWorkspace: () => {}, $acceptWorkspaceFolderLocations: () => {} })
+			)
+		);
+		return mtw.$startFileSearch(
+			null,
+			{ maxResults: 10, includePattern: '', excludePattern: [{ pattern: 'exclude/**' }], disregardSearchExcludeSettings: true },
+			CancellationToken.None
+		);
 	});
 	test('Valid revived URI after moving to EH', () => {
 		const uriComponents: UriComponents = {
 			scheme: 'test',
-			path: '/Users/username/Downloads',
+			path: '/Users/username/Downloads'
 		};
 		instantiationService.stub(ISearchService, {
 			fileSearch(query: IFileQuery) {
@@ -155,16 +192,28 @@ suite('MainThreadWorkspace', () => {
 			}
 		});
 
-		const mtw = disposables.add(instantiationService.createInstance(MainThreadWorkspace, SingleProxyRPCProtocol({ $initializeWorkspace: () => { }, $acceptWorkspaceFolderLocations: () => { } })));
+		const mtw = disposables.add(
+			instantiationService.createInstance(
+				MainThreadWorkspace,
+				SingleProxyRPCProtocol({ $initializeWorkspace: () => {}, $acceptWorkspaceFolderLocations: () => {} })
+			)
+		);
 		return mtw.$startFileSearch(uriComponents, { filePattern: '*.md' }, CancellationToken.None);
 	});
 
 	test('pushes the locations of the workspace folders to the extension host', async () => {
 		const pushed: IWorkspaceFolderLocationsDto[][] = [];
-		const mtw = disposables.add(instantiationService.createInstance(MainThreadWorkspace, SingleProxyRPCProtocol({
-			$initializeWorkspace: () => { },
-			$acceptWorkspaceFolderLocations: (data: IWorkspaceFolderLocationsDto[]) => { pushed.push(data); }
-		})));
+		const mtw = disposables.add(
+			instantiationService.createInstance(
+				MainThreadWorkspace,
+				SingleProxyRPCProtocol({
+					$initializeWorkspace: () => {},
+					$acceptWorkspaceFolderLocations: (data: IWorkspaceFolderLocationsDto[]) => {
+						pushed.push(data);
+					}
+				})
+			)
+		);
 		mtw.$getWorkspaceFolderLocations();
 		await new Promise<void>(resolve => setTimeout(resolve, 0));
 
@@ -173,22 +222,46 @@ suite('MainThreadWorkspace', () => {
 
 	test('refuses extension folder updates in Agents mode and applies them in Editor mode', async () => {
 		let mode = WorkbenchMode.Agents;
-		instantiationService.stub(IWorkspaceContextService, new class {
-			getWorkspace() { return testWorkspace(URI.file('/work/repo')); }
-			hasWorkspaceData() { return true; }
-			getCompleteWorkspace() { return Promise.resolve(testWorkspace(URI.file('/work/repo'))); }
-			getWorkbenchState() { return WorkbenchState.FOLDER; }
-			onDidChangeWorkspaceFolders = Event.None;
-			onDidChangeWorkbenchState = Event.None;
-			getWorkbenchMode() { return mode; }
-			onDidChangeWorkbenchMode = Event.None;
-		} as unknown as IWorkspaceContextService);
+		instantiationService.stub(
+			IWorkspaceContextService,
+			new (class {
+				getWorkspace() {
+					return testWorkspace(URI.file('/work/repo'));
+				}
+				hasWorkspaceData() {
+					return true;
+				}
+				getCompleteWorkspace() {
+					return Promise.resolve(testWorkspace(URI.file('/work/repo')));
+				}
+				getWorkbenchState() {
+					return WorkbenchState.FOLDER;
+				}
+				onDidChangeWorkspaceFolders = Event.None;
+				onDidChangeWorkbenchState = Event.None;
+				getWorkbenchMode() {
+					return mode;
+				}
+				onDidChangeWorkbenchMode = Event.None;
+			})() as unknown as IWorkspaceContextService
+		);
 		const updates: string[][] = [];
 		instantiationService.stub(IWorkspaceEditingService, {
-			updateFolders: async (_index: number, _deleteCount: number, foldersToAdd?: { uri: URI }[]) => { updates.push((foldersToAdd ?? []).map(f => f.uri.path)); }
+			updateFolders: async (_index: number, _deleteCount: number, foldersToAdd?: { uri: URI }[]) => {
+				updates.push((foldersToAdd ?? []).map(f => f.uri.path));
+			}
 		});
-		const mtw = disposables.add(instantiationService.createInstance(MainThreadWorkspace, SingleProxyRPCProtocol({ $initializeWorkspace: () => { }, $acceptWorkspaceData: () => { }, $acceptWorkspaceFolderLocations: () => { } })));
-		const update = () => mtw.$updateWorkspaceFolders('ext', 1, 0, [{ uri: URI.file('/work/other') }]).then(() => 'applied', () => 'refused');
+		const mtw = disposables.add(
+			instantiationService.createInstance(
+				MainThreadWorkspace,
+				SingleProxyRPCProtocol({ $initializeWorkspace: () => {}, $acceptWorkspaceData: () => {}, $acceptWorkspaceFolderLocations: () => {} })
+			)
+		);
+		const update = () =>
+			mtw.$updateWorkspaceFolders('ext', 1, 0, [{ uri: URI.file('/work/other') }]).then(
+				() => 'applied',
+				() => 'refused'
+			);
 
 		const inAgentsMode = await update();
 		mode = WorkbenchMode.Editor;
@@ -200,30 +273,54 @@ suite('MainThreadWorkspace', () => {
 	test('sends the workbench mode even when there is no workspace data', async () => {
 		const modeChanged = disposables.add(new Emitter<WorkbenchMode>());
 		let mode = WorkbenchMode.Agents;
-		instantiationService.stub(IWorkspaceContextService, new class {
-			getWorkspace() { return testWorkspace(); }
-			hasWorkspaceData() { return false; }
-			getCompleteWorkspace() { return Promise.resolve(testWorkspace()); }
-			getWorkbenchState() { return WorkbenchState.EMPTY; }
-			onDidChangeWorkspaceFolders = Event.None;
-			onDidChangeWorkbenchState = Event.None;
-			getWorkbenchMode() { return mode; }
-			onDidChangeWorkbenchMode = modeChanged.event;
-		} as unknown as IWorkspaceContextService);
+		instantiationService.stub(
+			IWorkspaceContextService,
+			new (class {
+				getWorkspace() {
+					return testWorkspace();
+				}
+				hasWorkspaceData() {
+					return false;
+				}
+				getCompleteWorkspace() {
+					return Promise.resolve(testWorkspace());
+				}
+				getWorkbenchState() {
+					return WorkbenchState.EMPTY;
+				}
+				onDidChangeWorkspaceFolders = Event.None;
+				onDidChangeWorkbenchState = Event.None;
+				getWorkbenchMode() {
+					return mode;
+				}
+				onDidChangeWorkbenchMode = modeChanged.event;
+			})() as unknown as IWorkspaceContextService
+		);
 		const received: { data: unknown; mode: WorkbenchMode }[] = [];
-		disposables.add(instantiationService.createInstance(MainThreadWorkspace, SingleProxyRPCProtocol({
-			$initializeWorkspace: (data: unknown, mode: WorkbenchMode) => { received.push({ data, mode }); },
-			$acceptWorkspaceData: (data: unknown, mode: WorkbenchMode) => { received.push({ data, mode }); },
-			$acceptWorkspaceFolderLocations: () => { }
-		})));
+		disposables.add(
+			instantiationService.createInstance(
+				MainThreadWorkspace,
+				SingleProxyRPCProtocol({
+					$initializeWorkspace: (data: unknown, mode: WorkbenchMode) => {
+						received.push({ data, mode });
+					},
+					$acceptWorkspaceData: (data: unknown, mode: WorkbenchMode) => {
+						received.push({ data, mode });
+					},
+					$acceptWorkspaceFolderLocations: () => {}
+				})
+			)
+		);
 		await new Promise<void>(resolve => setTimeout(resolve, 0));
 		mode = WorkbenchMode.Editor;
 		modeChanged.fire(mode);
 
-		assert.deepStrictEqual(received, [{ data: null, mode: WorkbenchMode.Agents }, { data: null, mode: WorkbenchMode.Editor }]);
+		assert.deepStrictEqual(received, [
+			{ data: null, mode: WorkbenchMode.Agents },
+			{ data: null, mode: WorkbenchMode.Editor }
+		]);
 	});
 	suite('location resolution lifetime', () => {
-
 		const folder = URI.file('/work/repo');
 
 		function location(uri: URI): IFolderLocation {
@@ -248,23 +345,43 @@ suite('MainThreadWorkspace', () => {
 			if (context) {
 				instantiationService.stub(IWorkspaceContextService, context);
 			} else {
-				instantiationService.stub(IWorkspaceContextService, new class {
-					getWorkspace() { return testWorkspace(folder); }
-					hasWorkspaceData() { return true; }
-					getCompleteWorkspace() { return Promise.resolve(testWorkspace(folder)); }
-					getWorkbenchState() { return WorkbenchState.FOLDER; }
-					onDidChangeWorkspaceFolders = Event.None;
-					onDidChangeWorkbenchState = Event.None;
-					getWorkbenchMode() { return WorkbenchMode.Editor; }
-					onDidChangeWorkbenchMode = Event.None;
-				} as unknown as IWorkspaceContextService);
+				instantiationService.stub(
+					IWorkspaceContextService,
+					new (class {
+						getWorkspace() {
+							return testWorkspace(folder);
+						}
+						hasWorkspaceData() {
+							return true;
+						}
+						getCompleteWorkspace() {
+							return Promise.resolve(testWorkspace(folder));
+						}
+						getWorkbenchState() {
+							return WorkbenchState.FOLDER;
+						}
+						onDidChangeWorkspaceFolders = Event.None;
+						onDidChangeWorkbenchState = Event.None;
+						getWorkbenchMode() {
+							return WorkbenchMode.Editor;
+						}
+						onDidChangeWorkbenchMode = Event.None;
+					})() as unknown as IWorkspaceContextService
+				);
 			}
 			const pushed: IWorkspaceFolderLocationsDto[][] = [];
-			const mtw = disposables.add(instantiationService.createInstance(MainThreadWorkspace, SingleProxyRPCProtocol({
-				$initializeWorkspace: () => { },
-				$acceptWorkspaceData: () => { },
-				$acceptWorkspaceFolderLocations: (data: IWorkspaceFolderLocationsDto[]) => { pushed.push(data); }
-			})));
+			const mtw = disposables.add(
+				instantiationService.createInstance(
+					MainThreadWorkspace,
+					SingleProxyRPCProtocol({
+						$initializeWorkspace: () => {},
+						$acceptWorkspaceData: () => {},
+						$acceptWorkspaceFolderLocations: (data: IWorkspaceFolderLocationsDto[]) => {
+							pushed.push(data);
+						}
+					})
+				)
+			);
 			if (requested) {
 				// let the deferred workspace initialization settle before the extension host asks
 				await tick();
@@ -296,7 +413,10 @@ suite('MainThreadWorkspace', () => {
 			requests[0].complete([location(URI.file('/work/a'))]);
 			await tick();
 
-			assert.deepStrictEqual(pushed.map(p => p[0].locations.map(l => l.uri.path)), [['/work/b']]);
+			assert.deepStrictEqual(
+				pushed.map(p => p[0].locations.map(l => l.uri.path)),
+				[['/work/b']]
+			);
 		});
 
 		test('nothing is pushed after dispose', async () => {
@@ -310,16 +430,19 @@ suite('MainThreadWorkspace', () => {
 
 		test('a workspace completing after dispose starts no resolve', async () => {
 			const complete = new DeferredPromise<ReturnType<typeof testWorkspace>>();
-			const { requests, pushed, mtw } = await setup2({
-				getWorkspace: () => testWorkspace(folder),
-				hasWorkspaceData: () => true,
-				getCompleteWorkspace: () => complete.p,
-				getWorkbenchState: () => WorkbenchState.FOLDER,
-				onDidChangeWorkspaceFolders: Event.None,
-				onDidChangeWorkbenchState: Event.None,
-				getWorkbenchMode: () => WorkbenchMode.Editor,
-				onDidChangeWorkbenchMode: Event.None
-			}, false);
+			const { requests, pushed, mtw } = await setup2(
+				{
+					getWorkspace: () => testWorkspace(folder),
+					hasWorkspaceData: () => true,
+					getCompleteWorkspace: () => complete.p,
+					getWorkbenchState: () => WorkbenchState.FOLDER,
+					onDidChangeWorkspaceFolders: Event.None,
+					onDidChangeWorkbenchState: Event.None,
+					getWorkbenchMode: () => WorkbenchMode.Editor,
+					onDidChangeWorkbenchMode: Event.None
+				},
+				false
+			);
 			mtw.dispose();
 			complete.complete(testWorkspace(folder));
 			await tick();
@@ -354,14 +477,25 @@ suite('MainThreadWorkspace', () => {
 			requests[0].complete([location(URI.file('/work/old'))]);
 			await tick();
 
-			assert.deepStrictEqual(pushed.map(p => p[0].locations.map(l => l.uri.path)), [['/work/new']]);
+			assert.deepStrictEqual(
+				pushed.map(p => p[0].locations.map(l => l.uri.path)),
+				[['/work/new']]
+			);
 		});
 
 		test('the pushed model comes from the location service', async () => {
 			const { requests, pushed } = await setup2();
 			requests[0].complete([{ uri: folder, label: 'repo', icon: Codicon.folder }, location(URI.file('/work/wt'))]);
 			await tick();
-			assert.deepStrictEqual(pushed.map(p => p[0].locations.map(l => [l.uri.path, l.name])), [[['/work/repo', 'repo'], ['/work/wt', '/work/wt']]]);
+			assert.deepStrictEqual(
+				pushed.map(p => p[0].locations.map(l => [l.uri.path, l.name])),
+				[
+					[
+						['/work/repo', 'repo'],
+						['/work/wt', '/work/wt']
+					]
+				]
+			);
 		});
 
 		test('a service locations change resolves and pushes again', async () => {
@@ -372,7 +506,10 @@ suite('MainThreadWorkspace', () => {
 			assert.strictEqual(requests.length, 2);
 			requests[1].complete([location(folder), location(URI.file('/work/wt'))]);
 			await tick();
-			assert.deepStrictEqual(pushed.map(p => p[0].locations.length), [1, 2]);
+			assert.deepStrictEqual(
+				pushed.map(p => p[0].locations.length),
+				[1, 2]
+			);
 		});
 	});
 });

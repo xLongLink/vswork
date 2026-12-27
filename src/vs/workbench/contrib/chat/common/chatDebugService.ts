@@ -126,7 +126,13 @@ export interface IChatDebugAgentResponseEvent extends IChatDebugEventCommon {
 /**
  * Union of all internal chat debug event types.
  */
-export type IChatDebugEvent = IChatDebugToolCallEvent | IChatDebugModelTurnEvent | IChatDebugGenericEvent | IChatDebugSubagentInvocationEvent | IChatDebugUserMessageEvent | IChatDebugAgentResponseEvent;
+export type IChatDebugEvent =
+	| IChatDebugToolCallEvent
+	| IChatDebugModelTurnEvent
+	| IChatDebugGenericEvent
+	| IChatDebugSubagentInvocationEvent
+	| IChatDebugUserMessageEvent
+	| IChatDebugAgentResponseEvent;
 
 export const IChatDebugService = createDecorator<IChatDebugService>('chatDebugService');
 
@@ -157,7 +163,13 @@ export interface IChatDebugService extends IDisposable {
 	/**
 	 * Log a generic event to the debug service.
 	 */
-	log(sessionResource: URI, name: string, details?: string, level?: ChatDebugLogLevel, options?: { id?: string; category?: string; parentEventId?: string }): void;
+	log(
+		sessionResource: URI,
+		name: string,
+		details?: string,
+		level?: ChatDebugLogLevel,
+		options?: { id?: string; category?: string; parentEventId?: string }
+	): void;
 
 	/**
 	 * Add a typed event to the debug service.
@@ -278,7 +290,6 @@ export interface IChatDebugService extends IDisposable {
 	 * Get the stored title for a historical session discovered from disk.
 	 */
 	getHistoricalSessionTitle(sessionResource: URI): string | undefined;
-
 }
 
 /**
@@ -426,7 +437,14 @@ export interface IChatDebugEventCustomizationSummaryContent {
 /**
  * Union of all resolved event content types.
  */
-export type IChatDebugResolvedEventContent = IChatDebugEventTextContent | IChatDebugEventFileListContent | IChatDebugEventMessageContent | IChatDebugEventToolCallContent | IChatDebugEventModelTurnContent | IChatDebugEventHookContent | IChatDebugEventCustomizationSummaryContent;
+export type IChatDebugResolvedEventContent =
+	| IChatDebugEventTextContent
+	| IChatDebugEventFileListContent
+	| IChatDebugEventMessageContent
+	| IChatDebugEventToolCallContent
+	| IChatDebugEventModelTurnContent
+	| IChatDebugEventHookContent
+	| IChatDebugEventCustomizationSummaryContent;
 
 /**
  * Provider interface for debug events.

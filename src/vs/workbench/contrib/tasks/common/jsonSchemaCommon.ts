@@ -20,14 +20,20 @@ const schema: IJSONSchema = {
 			properties: {
 				cwd: {
 					type: 'string',
-					description: nls.localize('JsonSchema.options.cwd', 'The current working directory of the executed program or script. If omitted Code\'s current workspace root is used.')
+					description: nls.localize(
+						'JsonSchema.options.cwd',
+						"The current working directory of the executed program or script. If omitted Code's current workspace root is used."
+					)
 				},
 				env: {
 					type: 'object',
 					additionalProperties: {
 						type: 'string'
 					},
-					description: nls.localize('JsonSchema.options.env', 'The environment of the executed program or shell. If omitted the parent process\' environment is used.')
+					description: nls.localize(
+						'JsonSchema.options.env',
+						"The environment of the executed program or shell. If omitted the parent process' environment is used."
+					)
 				}
 			},
 			additionalProperties: {
@@ -38,7 +44,10 @@ const schema: IJSONSchema = {
 			oneOf: [
 				{
 					type: 'string',
-					errorMessage: nls.localize('JsonSchema.tasks.matcherError', 'Unrecognized problem matcher. Is the extension that contributes this problem matcher installed?')
+					errorMessage: nls.localize(
+						'JsonSchema.tasks.matcherError',
+						'Unrecognized problem matcher. Is the extension that contributes this problem matcher installed?'
+					)
 				},
 				Schemas.LegacyProblemMatcher,
 				{
@@ -47,7 +56,10 @@ const schema: IJSONSchema = {
 						anyOf: [
 							{
 								type: 'string',
-								errorMessage: nls.localize('JsonSchema.tasks.matcherError', 'Unrecognized problem matcher. Is the extension that contributes this problem matcher installed?')
+								errorMessage: nls.localize(
+									'JsonSchema.tasks.matcherError',
+									'Unrecognized problem matcher. Is the extension that contributes this problem matcher installed?'
+								)
 							},
 							Schemas.LegacyProblemMatcher
 						]
@@ -120,13 +132,16 @@ const schema: IJSONSchema = {
 					anyOf: [
 						{
 							$ref: '#/definitions/commandConfiguration',
-							description: nls.localize('JsonSchema.tasks.windows', 'Windows specific command configuration'),
+							description: nls.localize('JsonSchema.tasks.windows', 'Windows specific command configuration')
 						},
 						{
 							properties: {
 								problemMatcher: {
 									$ref: '#/definitions/problemMatcherType',
-									description: nls.localize('JsonSchema.tasks.matchers', 'The problem matcher(s) to use. Can either be a string or a problem matcher definition or an array of strings and problem matchers.')
+									description: nls.localize(
+										'JsonSchema.tasks.matchers',
+										'The problem matcher(s) to use. Can either be a string or a problem matcher definition or an array of strings and problem matchers.'
+									)
 								}
 							}
 						}
@@ -142,7 +157,10 @@ const schema: IJSONSchema = {
 							properties: {
 								problemMatcher: {
 									$ref: '#/definitions/problemMatcherType',
-									description: nls.localize('JsonSchema.tasks.matchers', 'The problem matcher(s) to use. Can either be a string or a problem matcher definition or an array of strings and problem matchers.')
+									description: nls.localize(
+										'JsonSchema.tasks.matchers',
+										'The problem matcher(s) to use. Can either be a string or a problem matcher definition or an array of strings and problem matchers.'
+									)
 								}
 							}
 						}
@@ -158,7 +176,10 @@ const schema: IJSONSchema = {
 							properties: {
 								problemMatcher: {
 									$ref: '#/definitions/problemMatcherType',
-									description: nls.localize('JsonSchema.tasks.matchers', 'The problem matcher(s) to use. Can either be a string or a problem matcher definition or an array of strings and problem matchers.')
+									description: nls.localize(
+										'JsonSchema.tasks.matchers',
+										'The problem matcher(s) to use. Can either be a string or a problem matcher definition or an array of strings and problem matchers.'
+									)
 								}
 							}
 						}
@@ -166,12 +187,18 @@ const schema: IJSONSchema = {
 				},
 				suppressTaskName: {
 					type: 'boolean',
-					description: nls.localize('JsonSchema.tasks.suppressTaskName', 'Controls whether the task name is added as an argument to the command. If omitted the globally defined value is used.'),
+					description: nls.localize(
+						'JsonSchema.tasks.suppressTaskName',
+						'Controls whether the task name is added as an argument to the command. If omitted the globally defined value is used.'
+					),
 					default: true
 				},
 				showOutput: {
 					$ref: '#/definitions/showOutputType',
-					description: nls.localize('JsonSchema.tasks.showOutput', 'Controls whether the output of the running task is shown or not. If omitted the globally defined value is used.')
+					description: nls.localize(
+						'JsonSchema.tasks.showOutput',
+						'Controls whether the output of the running task is shown or not. If omitted the globally defined value is used.'
+					)
 				},
 				echoCommand: {
 					type: 'boolean',
@@ -196,17 +223,20 @@ const schema: IJSONSchema = {
 				},
 				isBuildCommand: {
 					type: 'boolean',
-					description: nls.localize('JsonSchema.tasks.build', 'Maps this task to Code\'s default build command.'),
+					description: nls.localize('JsonSchema.tasks.build', "Maps this task to Code's default build command."),
 					default: true
 				},
 				isTestCommand: {
 					type: 'boolean',
-					description: nls.localize('JsonSchema.tasks.test', 'Maps this task to Code\'s default test command.'),
+					description: nls.localize('JsonSchema.tasks.test', "Maps this task to Code's default test command."),
 					default: true
 				},
 				problemMatcher: {
 					$ref: '#/definitions/problemMatcherType',
-					description: nls.localize('JsonSchema.tasks.matchers', 'The problem matcher(s) to use. Can either be a string or a problem matcher definition or an array of strings and problem matchers.')
+					description: nls.localize(
+						'JsonSchema.tasks.matchers',
+						'The problem matcher(s) to use. Can either be a string or a problem matcher definition or an array of strings and problem matchers.'
+					)
 				}
 			}
 		},
@@ -230,7 +260,10 @@ const schema: IJSONSchema = {
 				},
 				showOutput: {
 					$ref: '#/definitions/showOutputType',
-					description: nls.localize('JsonSchema.showOutput', 'Controls whether the output of the running task is shown or not. If omitted \'always\' is used.')
+					description: nls.localize(
+						'JsonSchema.showOutput',
+						"Controls whether the output of the running task is shown or not. If omitted 'always' is used."
+					)
 				},
 				isWatching: {
 					type: 'boolean',
@@ -255,7 +288,10 @@ const schema: IJSONSchema = {
 				},
 				suppressTaskName: {
 					type: 'boolean',
-					description: nls.localize('JsonSchema.suppressTaskName', 'Controls whether the task name is added as an argument to the command. Default is false.'),
+					description: nls.localize(
+						'JsonSchema.suppressTaskName',
+						'Controls whether the task name is added as an argument to the command. Default is false.'
+					),
 					default: true
 				},
 				taskSelector: {
@@ -264,11 +300,17 @@ const schema: IJSONSchema = {
 				},
 				problemMatcher: {
 					$ref: '#/definitions/problemMatcherType',
-					description: nls.localize('JsonSchema.matchers', 'The problem matcher(s) to use. Can either be a string or a problem matcher definition or an array of strings and problem matchers.')
+					description: nls.localize(
+						'JsonSchema.matchers',
+						'The problem matcher(s) to use. Can either be a string or a problem matcher definition or an array of strings and problem matchers.'
+					)
 				},
 				tasks: {
 					type: 'array',
-					description: nls.localize('JsonSchema.tasks', 'The task configurations. Usually these are enrichments of task already defined in the external task runner.'),
+					description: nls.localize(
+						'JsonSchema.tasks',
+						'The task configurations. Usually these are enrichments of task already defined in the external task runner.'
+					),
 					items: {
 						type: 'object',
 						$ref: '#/definitions/taskDescription'

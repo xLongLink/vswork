@@ -16,7 +16,7 @@ const SETTING_SELECTOR = `.settings-editor .setting-item-contents[data-key="${SE
 export function setup(logger: Logger) {
 	for (const testCase of [
 		{ name: 'without policy', policyValue: undefined, expectedValue: 'on' },
-		{ name: 'with policy', policyValue: 'off', expectedValue: 'off' },
+		{ name: 'with policy', policyValue: 'off', expectedValue: 'off' }
 	]) {
 		describe(`Policy Plumbing (${testCase.name})`, () => {
 			let createdPolicy = false;
@@ -39,10 +39,7 @@ export function setup(logger: Logger) {
 				const app = this.app as Application;
 
 				await app.workbench.settingsEditor.searchSettingsUI(`@id:${SETTING_KEY}`);
-				await app.code.waitForTextContent(
-					`${SETTING_SELECTOR} .setting-item-control select option:checked`,
-					testCase.expectedValue
-				);
+				await app.code.waitForTextContent(`${SETTING_SELECTOR} .setting-item-control select option:checked`, testCase.expectedValue);
 				await app.code.waitForElement(
 					`${SETTING_SELECTOR} .setting-item-control select:${testCase.policyValue === undefined ? 'enabled' : 'disabled'}`
 				);
@@ -51,8 +48,7 @@ export function setup(logger: Logger) {
 				await app.code.waitForElements(
 					indicatorSelector,
 					false,
-					elements => elements.some(element => element.textContent.includes('Managed by your organization'))
-						=== (testCase.policyValue !== undefined)
+					elements => elements.some(element => element.textContent.includes('Managed by your organization')) === (testCase.policyValue !== undefined)
 				);
 			});
 		});

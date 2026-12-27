@@ -16,7 +16,11 @@ import { SessionsChangesAccessibilityHelp } from './sessionsChangesAccessibility
 registerWorkbenchContribution2(ChangesPickerActionViewItemContribution.ID, ChangesPickerActionViewItemContribution, WorkbenchPhase.BlockRestore);
 registerAction2(VersionsPickerAction);
 registerAction2(ChangesRepositoryPickerAction);
-registerWorkbenchContribution2(ChangesRepositoryPickerActionViewItemContribution.ID, ChangesRepositoryPickerActionViewItemContribution, WorkbenchPhase.BlockRestore);
+registerWorkbenchContribution2(
+	ChangesRepositoryPickerActionViewItemContribution.ID,
+	ChangesRepositoryPickerActionViewItemContribution,
+	WorkbenchPhase.BlockRestore
+);
 
 // The help of the Changes editor of an editor window, as the Agents window registers it
 AccessibleViewRegistry.register(new SessionsChangesAccessibilityHelp());

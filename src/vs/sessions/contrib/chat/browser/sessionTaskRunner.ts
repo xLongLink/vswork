@@ -66,7 +66,6 @@ export interface ISessionTaskRunnerRegistry {
 export const ISessionTaskRunnerRegistry = createDecorator<ISessionTaskRunnerRegistry>('sessionTaskRunnerRegistry');
 
 export class SessionTaskRunnerRegistry implements ISessionTaskRunnerRegistry {
-
 	declare readonly _serviceBrand: undefined;
 
 	private readonly _runners: ISessionTaskRunner[] = [];

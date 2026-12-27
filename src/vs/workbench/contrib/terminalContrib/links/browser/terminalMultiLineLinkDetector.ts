@@ -22,7 +22,7 @@ const enum Constants {
 	 * The maximum length of a link to resolve against the file system. This limit is put in place
 	 * to avoid sending excessive data when remote connections are in place.
 	 */
-	MaxResolvedLinkLength = 1024,
+	MaxResolvedLinkLength = 1024
 }
 
 const lineNumberPrefixMatchers = [
@@ -54,13 +54,14 @@ export class TerminalMultiLineLinkDetector implements ITerminalLinkDetector {
 
 	constructor(
 		readonly xterm: Terminal,
-		private readonly _processManager: Pick<ITerminalProcessManager, 'initialCwd' | 'os' | 'remoteAuthority' | 'userHome'> & { backend?: Pick<ITerminalBackend, 'getWslPath'> },
+		private readonly _processManager: Pick<ITerminalProcessManager, 'initialCwd' | 'os' | 'remoteAuthority' | 'userHome'> & {
+			backend?: Pick<ITerminalBackend, 'getWslPath'>;
+		},
 		private readonly _linkResolver: ITerminalLinkResolver,
 		@ITerminalLogService private readonly _logService: ITerminalLogService,
 		@IUriIdentityService private readonly _uriIdentityService: IUriIdentityService,
 		@IWorkspaceContextService private readonly _workspaceContextService: IWorkspaceContextService
-	) {
-	}
+	) {}
 
 	async detect(lines: IBufferLine[], startLine: number): Promise<ITerminalSimpleLink[]> {
 		const links: ITerminalSimpleLink[] = [];
@@ -165,7 +166,6 @@ export class TerminalMultiLineLinkDetector implements ITerminalLinkDetector {
 				}
 
 				this._logService.trace('terminalMultiLineLinkDetector#detect candidate', link);
-
 
 				// Scan up looking for the first line that could be a path
 				let possiblePath: string | undefined;

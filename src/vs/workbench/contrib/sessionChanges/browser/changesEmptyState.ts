@@ -15,18 +15,17 @@ export class ChangesEmptyState extends Disposable {
 	private readonly emptyStateLayout: SessionsEmptyStateLayout;
 	private readonly actions: SessionsEmptyStateActions;
 
-	constructor(
-		container: HTMLElement,
-		@IInstantiationService instantiationService: IInstantiationService,
-	) {
+	constructor(container: HTMLElement, @IInstantiationService instantiationService: IInstantiationService) {
 		super();
 		const content = append(container, $('.sessions-empty-state-content'));
-		append(content, $('.sessions-empty-state-description')).textContent = localize('changes.empty', "No changed files");
+		append(content, $('.sessions-empty-state-description')).textContent = localize('changes.empty', 'No changed files');
 		const actions = append(content, $('.changes-empty-state-actions'));
-		this.actions = this._register(instantiationService.createInstance(SessionsEmptyStateActions, actions, Menus.EmptyChangesActions, {
-			ariaLabel: localize('changes.emptyActions', "Changes actions"),
-			telemetrySource: 'changes.emptyState',
-		}));
+		this.actions = this._register(
+			instantiationService.createInstance(SessionsEmptyStateActions, actions, Menus.EmptyChangesActions, {
+				ariaLabel: localize('changes.emptyActions', 'Changes actions'),
+				telemetrySource: 'changes.emptyState'
+			})
+		);
 		this.emptyStateLayout = this._register(new SessionsEmptyStateLayout(container, [content], actions));
 	}
 

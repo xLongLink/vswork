@@ -34,17 +34,24 @@ suite('MCP Icons', () => {
 			const logger = new NullLogger();
 			const launch = createHttpLaunch('https://example.com');
 
-			const result = parseAndValidateMcpIcon({
-				icons: [
-					{ src: 'ftp://example.com/ignored.png', mimeType: 'image/png' },
-					{ src: 'data:image/png;base64,AAA', mimeType: 'image/png', sizes: ['64x64', '16x16'] },
-					{ src: 'https://example.com/icon.png', mimeType: 'image/png', sizes: ['128x128'] }
-				]
-			}, launch, logger);
+			const result = parseAndValidateMcpIcon(
+				{
+					icons: [
+						{ src: 'ftp://example.com/ignored.png', mimeType: 'image/png' },
+						{ src: 'data:image/png;base64,AAA', mimeType: 'image/png', sizes: ['64x64', '16x16'] },
+						{ src: 'https://example.com/icon.png', mimeType: 'image/png', sizes: ['128x128'] }
+					]
+				},
+				launch,
+				logger
+			);
 
 			assert.strictEqual(result.length, 2);
 			assert.strictEqual((result[0].src as URI).toString(true), 'data:image/png;base64,AAA');
-			assert.deepStrictEqual(result[0].sizes.map(s => s.width), [16, 64]);
+			assert.deepStrictEqual(
+				result[0].sizes.map(s => s.width),
+				[16, 64]
+			);
 			assert.strictEqual(result[1].src.toString(), 'https://example.com/icon.png');
 			assert.deepStrictEqual(result[1].sizes, [{ width: 128, height: 128 }]);
 		});
@@ -62,7 +69,10 @@ suite('MCP Icons', () => {
 			};
 
 			const httpResult = parseAndValidateMcpIcon(icons, httpLaunch, logger);
-			assert.deepStrictEqual(httpResult.map(icon => icon.src.toString()), ['https://example.com/icon.png']);
+			assert.deepStrictEqual(
+				httpResult.map(icon => icon.src.toString()),
+				['https://example.com/icon.png']
+			);
 
 			const stdioResult = parseAndValidateMcpIcon(icons, stdioLaunch, logger);
 			assert.strictEqual(stdioResult.length, 0);
@@ -74,9 +84,7 @@ suite('MCP Icons', () => {
 			const httpLaunch = createHttpLaunch('https://example.com');
 
 			const icons = {
-				icons: [
-					{ src: 'file:///tmp/icon.png', mimeType: 'image/png', sizes: ['32x32'] }
-				]
+				icons: [{ src: 'file:///tmp/icon.png', mimeType: 'image/png', sizes: ['32x32'] }]
 			};
 
 			const stdioResult = parseAndValidateMcpIcon(icons, stdioLaunch, logger);
@@ -99,13 +107,17 @@ suite('MCP Icons', () => {
 		test('getUrl prefers theme-specific icons and keeps light fallback', () => {
 			const logger = new NullLogger();
 			const launch = createHttpLaunch('https://example.com');
-			const parsed = parseAndValidateMcpIcon({
-				icons: [
-					{ src: 'https://example.com/dark.png', mimeType: 'image/png', sizes: ['16x16', '48x48'], theme: 'dark' },
-					{ src: 'https://example.com/any.png', mimeType: 'image/png', sizes: ['24x24'] },
-					{ src: 'https://example.com/light.png', mimeType: 'image/png', sizes: ['64x64'], theme: 'light' }
-				]
-			}, launch, logger);
+			const parsed = parseAndValidateMcpIcon(
+				{
+					icons: [
+						{ src: 'https://example.com/dark.png', mimeType: 'image/png', sizes: ['16x16', '48x48'], theme: 'dark' },
+						{ src: 'https://example.com/any.png', mimeType: 'image/png', sizes: ['24x24'] },
+						{ src: 'https://example.com/light.png', mimeType: 'image/png', sizes: ['64x64'], theme: 'light' }
+					]
+				},
+				launch,
+				logger
+			);
 			const icons = McpIcons.fromParsed(parsed);
 			const result = icons.getUrl(32);
 
@@ -117,12 +129,16 @@ suite('MCP Icons', () => {
 		test('getUrl falls back to any-theme icons when no exact size exists', () => {
 			const logger = new NullLogger();
 			const launch = createHttpLaunch('https://example.com');
-			const parsed = parseAndValidateMcpIcon({
-				icons: [
-					{ src: 'https://example.com/dark.png', mimeType: 'image/png', sizes: ['16x16'], theme: 'dark' },
-					{ src: 'https://example.com/any.png', mimeType: 'image/png', sizes: ['64x64'] }
-				]
-			}, launch, logger);
+			const parsed = parseAndValidateMcpIcon(
+				{
+					icons: [
+						{ src: 'https://example.com/dark.png', mimeType: 'image/png', sizes: ['16x16'], theme: 'dark' },
+						{ src: 'https://example.com/any.png', mimeType: 'image/png', sizes: ['64x64'] }
+					]
+				},
+				launch,
+				logger
+			);
 			const icons = McpIcons.fromParsed(parsed);
 			const result = icons.getUrl(60);
 
@@ -134,11 +150,13 @@ suite('MCP Icons', () => {
 		test('getUrl reuses light icons when dark theme assets are missing', () => {
 			const logger = new NullLogger();
 			const launch = createHttpLaunch('https://example.com');
-			const parsed = parseAndValidateMcpIcon({
-				icons: [
-					{ src: 'https://example.com/light.png', mimeType: 'image/png', sizes: ['32x32'], theme: 'light' }
-				]
-			}, launch, logger);
+			const parsed = parseAndValidateMcpIcon(
+				{
+					icons: [{ src: 'https://example.com/light.png', mimeType: 'image/png', sizes: ['32x32'], theme: 'light' }]
+				},
+				launch,
+				logger
+			);
 			const icons = McpIcons.fromParsed(parsed);
 			const result = icons.getUrl(16);
 

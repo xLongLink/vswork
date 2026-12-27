@@ -43,7 +43,7 @@ export async function assertLinkHelper(
 			link: hasKey(e, { uri: true }) ? e.uri.toString() : e.text,
 			bufferRange: {
 				start: { x: e.range[0][0], y: e.range[0][1] },
-				end: { x: e.range[1][0], y: e.range[1][1] },
+				end: { x: e.range[1][0], y: e.range[1][1] }
 			}
 		};
 	});

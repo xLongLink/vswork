@@ -10,9 +10,7 @@ export class SourceLineMap<T extends { readonly line: number }> {
 	#previousLine = -Infinity;
 	#index = 0;
 
-	constructor(
-		readonly elements: readonly [T, ...T[]],
-	) { }
+	constructor(readonly elements: readonly [T, ...T[]]) {}
 
 	getElementsForSourceLine(targetLine: number): { previous: T; next?: T } {
 		const lineNumber = Math.floor(targetLine);

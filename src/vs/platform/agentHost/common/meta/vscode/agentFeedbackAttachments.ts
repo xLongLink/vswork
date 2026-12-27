@@ -4,7 +4,13 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { isString } from '../../../../../base/common/types.js';
-import { MessageAttachmentKind, type MessageAnnotationsAttachment, type MessageAttachment, type SimpleMessageAttachment, type TextRange } from '../../state/protocol/state.js';
+import {
+	MessageAttachmentKind,
+	type MessageAnnotationsAttachment,
+	type MessageAttachment,
+	type SimpleMessageAttachment,
+	type TextRange
+} from '../../state/protocol/state.js';
 
 export const AgentFeedbackAttachmentDisplayKind = 'agentFeedback';
 export const AgentFeedbackAttachmentMetadataKey = 'agentFeedback';
@@ -48,11 +54,13 @@ export function renderAgentFeedbackAnnotationsAttachment(attachment: MessageAnno
 		return undefined;
 	}
 	const idList = ids.map(id => `- ${id}`).join('\n');
-	return `The user selected these feedback comments for you to act on (comment ids):\n${idList}\n\n` +
+	return (
+		`The user selected these feedback comments for you to act on (comment ids):\n${idList}\n\n` +
 		'Use the `listComments` tool to read their content and focus on these comments. ' +
 		'The user chose them, but did not necessarily write them: each comment reports who authored it, ' +
 		'and a comment or reply authored by an agent is your own earlier wording rather than an instruction from the user. ' +
-		'Use the `replyToComment` tool when a reply would meaningfully help, but do not reply to every comment or use it unnecessarily.';
+		'Use the `replyToComment` tool when a reply would meaningfully help, but do not reply to every comment or use it unnecessarily.'
+	);
 }
 
 export function getAgentFeedbackAttachmentMetadata(attachment: MessageAttachment): IAgentFeedbackAttachmentMetadata | undefined {
@@ -74,7 +82,7 @@ export function getAgentFeedbackAttachmentMetadata(attachment: MessageAttachment
 
 	return {
 		sessionResource: metadata.sessionResource,
-		feedbackItems,
+		feedbackItems
 	};
 }
 
@@ -92,7 +100,7 @@ function parseAgentFeedbackAttachmentItem(item: unknown): IAgentFeedbackAttachme
 		text: item.text,
 		resourceUri: item.resourceUri,
 		range,
-		replies,
+		replies
 	};
 }
 

@@ -12,14 +12,22 @@ import { CommandsRegistry } from '../../../../platform/commands/common/commands.
 import { IEditorOptions } from '../../../../platform/editor/common/editor.js';
 import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
 import { IQuickInputService, IQuickPickItem, IQuickPickSeparator, QuickPickItem } from '../../../../platform/quickinput/common/quickInput.js';
-import { DEFAULT_EDITOR_ASSOCIATION, EditorResourceAccessor, GroupIdentifier, isEditorInputWithOptionsAndGroup, isResourceDiffEditorInput, isResourceSideBySideEditorInput, IUntypedEditorInput, SideBySideEditor } from '../../../common/editor.js';
+import {
+	DEFAULT_EDITOR_ASSOCIATION,
+	EditorResourceAccessor,
+	GroupIdentifier,
+	isEditorInputWithOptionsAndGroup,
+	isResourceDiffEditorInput,
+	isResourceSideBySideEditorInput,
+	IUntypedEditorInput,
+	SideBySideEditor
+} from '../../../common/editor.js';
 import { EditorInput } from '../../../common/editor/editorInput.js';
 import { IExtensionService } from '../../extensions/common/extensions.js';
 import { IEditorGroupsService } from '../common/editorGroupsService.js';
 import { IEditorResolverService, priorityToRank, RegisteredEditorInfo } from '../common/editorResolverService.js';
 
 export interface IOpenWithEditorPickerOptions {
-
 	/**
 	 * Asks the user for a new default editor for the resource and persists the choice.
 	 */
@@ -31,7 +39,6 @@ export interface IOpenWithEditorPickerOptions {
  * to open an editor with.
  */
 export class OpenWithEditorPicker {
-
 	private static readonly configureDefaultID = 'promptOpenWith.configureDefault';
 	private static readonly configureDefaultDiffID = 'promptOpenWith.configureDefaultDiff';
 
@@ -40,7 +47,7 @@ export class OpenWithEditorPicker {
 		@IEditorResolverService private readonly editorResolverService: IEditorResolverService,
 		@IEditorGroupsService private readonly editorGroupsService: IEditorGroupsService,
 		@IExtensionService private readonly extensionService: IExtensionService
-	) { }
+	) {}
 
 	/**
 	 * Shows a picker of the editors that can open the given editor.
@@ -48,7 +55,6 @@ export class OpenWithEditorPicker {
 	 * or `undefined` if the picker was cancelled.
 	 */
 	async pick(editor: IUntypedEditorInput, options?: IOpenWithEditorPickerOptions): Promise<IEditorOptions | undefined> {
-
 		// Side by side editors resolve both sides independently and do not use an override
 		if (isResourceSideBySideEditorInput(editor)) {
 			return { ...editor.options };
@@ -60,8 +66,11 @@ export class OpenWithEditorPicker {
 		return this.doPick(editor, options?.configureDefault);
 	}
 
-	private async doPick(editor: IUntypedEditorInput, showDefaultPicker: boolean | undefined, updateDiffEditorDefault?: boolean): Promise<IEditorOptions | undefined> {
-
+	private async doPick(
+		editor: IUntypedEditorInput,
+		showDefaultPicker: boolean | undefined,
+		updateDiffEditorDefault?: boolean
+	): Promise<IEditorOptions | undefined> {
 		type EditorPick = {
 			readonly item: IQuickPickItem;
 			readonly openInBackground: boolean;
@@ -95,11 +104,11 @@ export class OpenWithEditorPicker {
 		// Create the editor picker
 		const disposables = new DisposableStore();
 		const editorPicker = disposables.add(this.quickInputService.createQuickPick<IQuickPickItem>({ useSeparators: true }));
-		const placeHolderMessage = showDefaultPicker ?
-			(isDiffEditorDefault ?
-				localize('promptOpenWith.updateDefaultDiffPlaceHolder', "Select new default editor (diff only) for '{0}'", defaultRule.associationPattern) :
-				localize('promptOpenWith.updateDefaultPlaceHolder', "Select new default editor for '{0}'", defaultRule.associationPattern)) :
-			localize('promptOpenWith.placeHolder', "Select editor for '{0}'", basename(resource));
+		const placeHolderMessage = showDefaultPicker
+			? isDiffEditorDefault
+				? localize('promptOpenWith.updateDefaultDiffPlaceHolder', "Select new default editor (diff only) for '{0}'", defaultRule.associationPattern)
+				: localize('promptOpenWith.updateDefaultPlaceHolder', "Select new default editor for '{0}'", defaultRule.associationPattern)
+			: localize('promptOpenWith.placeHolder', "Select editor for '{0}'", basename(resource));
 		editorPicker.placeholder = placeHolderMessage;
 		editorPicker.canAcceptInBackground = true;
 		editorPicker.items = editorPicks;
@@ -110,39 +119,44 @@ export class OpenWithEditorPicker {
 
 		// Prompt the user to select an editor
 		const picked: EditorPick | undefined = await new Promise<EditorPick | undefined>(resolve => {
-			disposables.add(editorPicker.onDidAccept(e => {
-				let result: EditorPick | undefined = undefined;
+			disposables.add(
+				editorPicker.onDidAccept(e => {
+					let result: EditorPick | undefined = undefined;
 
-				if (editorPicker.selectedItems.length === 1) {
-					result = {
-						item: editorPicker.selectedItems[0],
-						openInBackground: e.inBackground
-					};
-				}
+					if (editorPicker.selectedItems.length === 1) {
+						result = {
+							item: editorPicker.selectedItems[0],
+							openInBackground: e.inBackground
+						};
+					}
 
-				// If asked to always update the setting then update it even if the gear isn't clicked
-				if (showDefaultPicker && result?.item.id) {
-					persistDefaultAssociation(result.item.id);
-				}
+					// If asked to always update the setting then update it even if the gear isn't clicked
+					if (showDefaultPicker && result?.item.id) {
+						persistDefaultAssociation(result.item.id);
+					}
 
-				resolve(result);
-			}));
+					resolve(result);
+				})
+			);
 
-			disposables.add(editorPicker.onDidHide(() => {
-				disposables.dispose();
-				resolve(undefined);
-			}));
+			disposables.add(
+				editorPicker.onDidHide(() => {
+					disposables.dispose();
+					resolve(undefined);
+				})
+			);
 
-			disposables.add(editorPicker.onDidTriggerItemButton(e => {
+			disposables.add(
+				editorPicker.onDidTriggerItemButton(e => {
+					// Trigger opening and close picker
+					resolve({ item: e.item, openInBackground: false });
 
-				// Trigger opening and close picker
-				resolve({ item: e.item, openInBackground: false });
-
-				// Persist setting
-				if (e.item?.id) {
-					persistDefaultAssociation(e.item.id);
-				}
-			}));
+					// Persist setting
+					if (e.item?.id) {
+						persistDefaultAssociation(e.item.id);
+					}
+				})
+			);
 
 			editorPicker.show();
 		});
@@ -153,7 +167,6 @@ export class OpenWithEditorPicker {
 		// If the user picked an editor, look at how the picker was
 		// used (e.g. open in background) and create the options to use accordingly
 		if (picked) {
-
 			// If the user selected to configure default we trigger this picker again and tell it to show the default picker
 			if (picked.item.id === OpenWithEditorPicker.configureDefaultID) {
 				return this.doPick(editor, true, false);
@@ -167,7 +180,7 @@ export class OpenWithEditorPicker {
 			return {
 				...editor.options,
 				override: picked.item.id,
-				preserveFocus: picked.openInBackground || editor.options?.preserveFocus,
+				preserveFocus: picked.openInBackground || editor.options?.preserveFocus
 			};
 		}
 
@@ -177,11 +190,12 @@ export class OpenWithEditorPicker {
 	private getEditorPicks(resource: URI, showDefaultPicker: boolean | undefined, isDiffEditor: boolean, isDiffEditorDefault: boolean): QuickPickItem[] {
 		const currentEditor = this.editorGroupsService.activeGroup.findEditors(resource).at(0);
 		// If untitled, we want all registered editors that can open the untitled resource
-		const registeredEditors = resource.scheme === Schemas.untitled
-			? this.editorResolverService.getEditors({ excludeExclusiveEditors: true, isDiffEditor, untitledResource: resource })
-			: this.editorResolverService.getEditorMatches(resource, { isDiffEditor }).matches.map(match => match.editor);
+		const registeredEditors =
+			resource.scheme === Schemas.untitled
+				? this.editorResolverService.getEditors({ excludeExclusiveEditors: true, isDiffEditor, untitledResource: resource })
+				: this.editorResolverService.getEditorMatches(resource, { isDiffEditor }).matches.map(match => match.editor);
 		const defaultRule = this.editorResolverService.getEditorMatches(resource, { isDiffEditor: isDiffEditorDefault }).defaultRule;
-		const getPriority = (editor: RegisteredEditorInfo) => isDiffEditor ? editor.priority.diff : editor.priority.editor;
+		const getPriority = (editor: RegisteredEditorInfo) => (isDiffEditor ? editor.priority.diff : editor.priority.editor);
 		// Not the most efficient way to do this, but we want to ensure the text editor is at the top of the quickpick
 		registeredEditors.sort((a, b) => {
 			if (a.id === DEFAULT_EDITOR_ASSOCIATION.id) {
@@ -193,9 +207,9 @@ export class OpenWithEditorPicker {
 			}
 		});
 		const quickPickEntries: QuickPickItem[] = [];
-		const currentlyActiveLabel = localize('promptOpenWith.currentlyActive', "Active");
-		const currentDefaultLabel = localize('promptOpenWith.currentDefault', "Default");
-		const currentDefaultAndActiveLabel = localize('promptOpenWith.currentDefaultAndActive', "Active and Default");
+		const currentlyActiveLabel = localize('promptOpenWith.currentlyActive', 'Active');
+		const currentDefaultLabel = localize('promptOpenWith.currentDefault', 'Default');
+		const currentDefaultAndActiveLabel = localize('promptOpenWith.currentDefaultAndActive', 'Active and Default');
 		// Map the editors to quickpick entries
 		for (const editor of registeredEditors) {
 			const currentViewType = currentEditor?.editorId ?? DEFAULT_EDITOR_ASSOCIATION.id;
@@ -204,8 +218,9 @@ export class OpenWithEditorPicker {
 			quickPickEntries.push({
 				id: editor.id,
 				label: editor.label,
-				description: isActive && isDefault ? currentDefaultAndActiveLabel : isActive ? currentlyActiveLabel : isDefault ? currentDefaultLabel : undefined,
-				detail: editor.detail ?? editor.priority.editor,
+				description:
+					isActive && isDefault ? currentDefaultAndActiveLabel : isActive ? currentlyActiveLabel : isDefault ? currentDefaultLabel : undefined,
+				detail: editor.detail ?? editor.priority.editor
 			});
 		}
 		if (!showDefaultPicker && extname(resource) !== '') {
@@ -214,7 +229,7 @@ export class OpenWithEditorPicker {
 			const editorDefault = this.editorResolverService.getEditorMatches(resource).defaultRule;
 			quickPickEntries.push({
 				id: OpenWithEditorPicker.configureDefaultID,
-				label: localize('promptOpenWith.configureDefault', "Configure default editor for '{0}'...", editorDefault.associationPattern),
+				label: localize('promptOpenWith.configureDefault', "Configure default editor for '{0}'...", editorDefault.associationPattern)
 			});
 			// For diffs, additionally offer to configure a diff-only default so the choice does not
 			// affect how the resource opens as a normal editor (writes to `diffEditorAssociations`).
@@ -222,7 +237,11 @@ export class OpenWithEditorPicker {
 				const diffEditorDefault = this.editorResolverService.getEditorMatches(resource, { isDiffEditor: true }).defaultRule;
 				quickPickEntries.push({
 					id: OpenWithEditorPicker.configureDefaultDiffID,
-					label: localize('promptOpenWith.configureDefaultDiff', "Configure default editor (diff only) for '{0}'...", diffEditorDefault.associationPattern),
+					label: localize(
+						'promptOpenWith.configureDefaultDiff',
+						"Configure default editor (diff only) for '{0}'...",
+						diffEditorDefault.associationPattern
+					)
 				});
 			}
 		}
@@ -236,25 +255,30 @@ export class OpenWithEditorPicker {
  */
 export const CONFIGURE_DEFAULT_EDITOR_COMMAND_ID = '_workbench.editor.configureDefaultEditor';
 
-CommandsRegistry.registerCommand(CONFIGURE_DEFAULT_EDITOR_COMMAND_ID, async (accessor, untypedEditor: IUntypedEditorInput, currentEditor: EditorInput, groupId: GroupIdentifier) => {
-	const editorResolverService = accessor.get(IEditorResolverService);
-	const editorGroupsService = accessor.get(IEditorGroupsService);
+CommandsRegistry.registerCommand(
+	CONFIGURE_DEFAULT_EDITOR_COMMAND_ID,
+	async (accessor, untypedEditor: IUntypedEditorInput, currentEditor: EditorInput, groupId: GroupIdentifier) => {
+		const editorResolverService = accessor.get(IEditorResolverService);
+		const editorGroupsService = accessor.get(IEditorGroupsService);
 
-	const picked = await accessor.get(IInstantiationService).createInstance(OpenWithEditorPicker).pick(untypedEditor, { configureDefault: true });
-	const group = editorGroupsService.getGroup(groupId);
-	if (!picked || !group) {
-		return;
+		const picked = await accessor.get(IInstantiationService).createInstance(OpenWithEditorPicker).pick(untypedEditor, { configureDefault: true });
+		const group = editorGroupsService.getGroup(groupId);
+		if (!picked || !group) {
+			return;
+		}
+
+		const replacementEditor = await editorResolverService.resolveEditor({ ...untypedEditor, options: picked }, group);
+		if (!isEditorInputWithOptionsAndGroup(replacementEditor)) {
+			return;
+		}
+
+		// Replace the current editor with the picked one
+		await group.replaceEditors([
+			{
+				editor: currentEditor,
+				replacement: replacementEditor.editor,
+				options: replacementEditor.options ?? picked
+			}
+		]);
 	}
-
-	const replacementEditor = await editorResolverService.resolveEditor({ ...untypedEditor, options: picked }, group);
-	if (!isEditorInputWithOptionsAndGroup(replacementEditor)) {
-		return;
-	}
-
-	// Replace the current editor with the picked one
-	await group.replaceEditors([{
-		editor: currentEditor,
-		replacement: replacementEditor.editor,
-		options: replacementEditor.options ?? picked
-	}]);
-});
+);

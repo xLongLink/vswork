@@ -47,13 +47,16 @@ type ChatDebugViewSwitchedEvent = {
 };
 
 type ChatDebugViewSwitchedClassification = {
-	viewState: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The view the user navigated to (home, overview, logs, flowchart, cache).' };
+	viewState: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'The view the user navigated to (home, overview, logs, flowchart, cache).';
+	};
 	owner: 'vijayu';
 	comment: 'Tracks which views users navigate to in the Agent Debug Logs.';
 };
 
 export class ChatDebugEditor extends EditorPane {
-
 	static readonly ID: string = 'workbench.editor.chatDebug';
 
 	private container: HTMLElement | undefined;
@@ -108,7 +111,7 @@ export class ChatDebugEditor extends EditorPane {
 		@IChatService private readonly chatService: IChatService,
 		@IContextKeyService private readonly contextKeyService: IContextKeyService,
 		@IConfigurationService private readonly configurationService: IConfigurationService,
-		@IPreferencesService private readonly preferencesService: IPreferencesService,
+		@IPreferencesService private readonly preferencesService: IPreferencesService
 	) {
 		super(ChatDebugEditor.ID, group, telemetryService, themeService, storageService);
 	}
@@ -124,116 +127,145 @@ export class ChatDebugEditor extends EditorPane {
 
 		// Create sub-views via DI
 		this.homeView = this._register(this.instantiationService.createInstance(ChatDebugHomeView, this.container));
-		this._register(this.homeView.onNavigateToSession(sessionResource => {
-			this.navigateToSession(sessionResource);
-		}));
+		this._register(
+			this.homeView.onNavigateToSession(sessionResource => {
+				this.navigateToSession(sessionResource);
+			})
+		);
 
 		this.overviewView = this._register(this.instantiationService.createInstance(ChatDebugOverviewView, this.container));
-		this._register(this.overviewView.onNavigate(nav => {
-			switch (nav) {
-				case OverviewNavigation.Home:
-					this.endActiveSession();
-					this.showView(ViewState.Home);
-					break;
-				case OverviewNavigation.Logs:
-					this.showView(ViewState.Logs);
-					break;
-				case OverviewNavigation.FlowChart:
-					this.showView(ViewState.FlowChart);
-					break;
-				case OverviewNavigation.CacheExplorer:
-					this.showView(ViewState.CacheExplorer);
-					break;
-			}
-		}));
+		this._register(
+			this.overviewView.onNavigate(nav => {
+				switch (nav) {
+					case OverviewNavigation.Home:
+						this.endActiveSession();
+						this.showView(ViewState.Home);
+						break;
+					case OverviewNavigation.Logs:
+						this.showView(ViewState.Logs);
+						break;
+					case OverviewNavigation.FlowChart:
+						this.showView(ViewState.FlowChart);
+						break;
+					case OverviewNavigation.CacheExplorer:
+						this.showView(ViewState.CacheExplorer);
+						break;
+				}
+			})
+		);
 
 		this.logsView = this._register(this.instantiationService.createInstance(ChatDebugLogsView, this.container, this.filterState));
-		this._register(this.logsView.onNavigate(nav => {
-			switch (nav) {
-				case LogsNavigation.Home:
-					this.endActiveSession();
-					this.showView(ViewState.Home);
-					break;
-				case LogsNavigation.Overview:
-					this.showView(ViewState.Overview);
-					break;
-			}
-		}));
+		this._register(
+			this.logsView.onNavigate(nav => {
+				switch (nav) {
+					case LogsNavigation.Home:
+						this.endActiveSession();
+						this.showView(ViewState.Home);
+						break;
+					case LogsNavigation.Overview:
+						this.showView(ViewState.Overview);
+						break;
+				}
+			})
+		);
 
 		this.flowChartView = this._register(this.instantiationService.createInstance(ChatDebugFlowChartView, this.container, this.filterState));
-		this._register(this.flowChartView.onNavigate(nav => {
-			switch (nav) {
-				case FlowChartNavigation.Home:
-					this.endActiveSession();
-					this.showView(ViewState.Home);
-					break;
-				case FlowChartNavigation.Overview:
-					this.showView(ViewState.Overview);
-					break;
-			}
-		}));
+		this._register(
+			this.flowChartView.onNavigate(nav => {
+				switch (nav) {
+					case FlowChartNavigation.Home:
+						this.endActiveSession();
+						this.showView(ViewState.Home);
+						break;
+					case FlowChartNavigation.Overview:
+						this.showView(ViewState.Overview);
+						break;
+				}
+			})
+		);
 
 		this.cacheExplorerView = this._register(this.instantiationService.createInstance(ChatDebugCacheExplorerView, this.container));
-		this._register(this.cacheExplorerView.onNavigate(nav => {
-			switch (nav) {
-				case CacheExplorerNavigation.Home:
-					this.endActiveSession();
-					this.showView(ViewState.Home);
-					break;
-				case CacheExplorerNavigation.Overview:
-					this.showView(ViewState.Overview);
-					break;
-			}
-		}));
+		this._register(
+			this.cacheExplorerView.onNavigate(nav => {
+				switch (nav) {
+					case CacheExplorerNavigation.Home:
+						this.endActiveSession();
+						this.showView(ViewState.Home);
+						break;
+					case CacheExplorerNavigation.Overview:
+						this.showView(ViewState.Overview);
+						break;
+				}
+			})
+		);
 
 		// When new debug events arrive, refresh the active session view
-		this._register(this.chatDebugService.onDidAddEvent(event => {
-			if (this.viewState === ViewState.Home) {
-				this.homeView?.render();
-			} else if (this.chatDebugService.activeSessionResource && event.sessionResource.toString() === this.chatDebugService.activeSessionResource.toString()) {
-				if (this.viewState === ViewState.Overview) {
-					this.overviewView?.refresh();
-				} else if (this.viewState === ViewState.FlowChart) {
-					this.flowChartView?.refresh();
-				} else if (this.viewState === ViewState.CacheExplorer) {
-					this.cacheExplorerView?.refresh();
+		this._register(
+			this.chatDebugService.onDidAddEvent(event => {
+				if (this.viewState === ViewState.Home) {
+					this.homeView?.render();
+				} else if (
+					this.chatDebugService.activeSessionResource &&
+					event.sessionResource.toString() === this.chatDebugService.activeSessionResource.toString()
+				) {
+					if (this.viewState === ViewState.Overview) {
+						this.overviewView?.refresh();
+					} else if (this.viewState === ViewState.FlowChart) {
+						this.flowChartView?.refresh();
+					} else if (this.viewState === ViewState.CacheExplorer) {
+						this.cacheExplorerView?.refresh();
+					}
+					// Note: Logs view is intentionally omitted here — it handles
+					// onDidAddEvent internally via loadEvents() → addEvent() →
+					// scheduleRefresh() to avoid a redundant full refresh.
 				}
-				// Note: Logs view is intentionally omitted here — it handles
-				// onDidAddEvent internally via loadEvents() → addEvent() →
-				// scheduleRefresh() to avoid a redundant full refresh.
-			}
-		}));
+			})
+		);
 
 		// When the focused chat widget changes, refresh home view session list
-		this._register(this.chatWidgetService.onDidChangeFocusedSession(() => {
-			if (this.viewState === ViewState.Home) {
-				this.homeView?.render();
-			}
-		}));
-
-		this._register(this.chatService.onDidCreateModel(model => {
-			// Track title changes per model, disposing the previous listener
-			// for the same model URI to avoid leaks.
-			const key = model.sessionResource.toString();
-			this.modelChangeListeners.set(key, model.onDidChange(e => {
-				if (e.kind === 'setCustomTitle') {
-					if (this.viewState === ViewState.Home) {
-						this.homeView?.render();
-					} else if (this.viewState === ViewState.Overview || this.viewState === ViewState.Logs || this.viewState === ViewState.FlowChart || this.viewState === ViewState.CacheExplorer) {
-						this.overviewView?.updateBreadcrumb();
-						this.logsView?.updateBreadcrumb();
-						this.flowChartView?.updateBreadcrumb();
-						this.cacheExplorerView?.updateBreadcrumb();
-					}
+		this._register(
+			this.chatWidgetService.onDidChangeFocusedSession(() => {
+				if (this.viewState === ViewState.Home) {
+					this.homeView?.render();
 				}
-			}));
-		}));
+			})
+		);
 
-		this._register(this.chatService.onDidDisposeSession(() => {
-			if (this.viewState === ViewState.Home) {
-				this.homeView?.render();
-			}
-		}));
+		this._register(
+			this.chatService.onDidCreateModel(model => {
+				// Track title changes per model, disposing the previous listener
+				// for the same model URI to avoid leaks.
+				const key = model.sessionResource.toString();
+				this.modelChangeListeners.set(
+					key,
+					model.onDidChange(e => {
+						if (e.kind === 'setCustomTitle') {
+							if (this.viewState === ViewState.Home) {
+								this.homeView?.render();
+							} else if (
+								this.viewState === ViewState.Overview ||
+								this.viewState === ViewState.Logs ||
+								this.viewState === ViewState.FlowChart ||
+								this.viewState === ViewState.CacheExplorer
+							) {
+								this.overviewView?.updateBreadcrumb();
+								this.logsView?.updateBreadcrumb();
+								this.flowChartView?.updateBreadcrumb();
+								this.cacheExplorerView?.updateBreadcrumb();
+							}
+						}
+					})
+				);
+			})
+		);
+
+		this._register(
+			this.chatService.onDidDisposeSession(() => {
+				if (this.viewState === ViewState.Home) {
+					this.homeView?.render();
+				}
+			})
+		);
 
 		// Shared overlay shown when agent debug logging is disabled for the
 		// current session. Appended last so it stacks above the sub-views.
@@ -242,11 +274,13 @@ export class ChatDebugEditor extends EditorPane {
 
 		// Re-evaluate the active view when an enablement setting changes so the
 		// disabled message appears/disappears without needing to re-navigate.
-		this._register(this.configurationService.onDidChangeConfiguration(e => {
-			if (e.affectsConfiguration(AGENT_DEBUG_LOG_FILE_LOGGING_ENABLED_SETTING)) {
-				this.displayView(this.viewState);
-			}
-		}));
+		this._register(
+			this.configurationService.onDidChangeConfiguration(e => {
+				if (e.affectsConfiguration(AGENT_DEBUG_LOG_FILE_LOGGING_ENABLED_SETTING)) {
+					this.displayView(this.viewState);
+				}
+			})
+		);
 
 		this.showView(ViewState.Home);
 	}
@@ -259,15 +293,14 @@ export class ChatDebugEditor extends EditorPane {
 		this.viewState = state;
 
 		this.telemetryService.publicLog2<ChatDebugViewSwitchedEvent, ChatDebugViewSwitchedClassification>('chatDebugViewSwitched', {
-			viewState: state,
+			viewState: state
 		});
 
 		this.displayView(state);
 	}
 
 	private displayView(state: ViewState): void {
-		const dataViewDisabled = (state === ViewState.Logs || state === ViewState.FlowChart || state === ViewState.CacheExplorer)
-			&& !this._isDebugEnabled();
+		const dataViewDisabled = (state === ViewState.Logs || state === ViewState.FlowChart || state === ViewState.CacheExplorer) && !this._isDebugEnabled();
 
 		if (state === ViewState.Home) {
 			this.homeView?.show();
@@ -336,10 +369,8 @@ export class ChatDebugEditor extends EditorPane {
 		this.flowChartView?.setSession(sessionResource);
 		this.cacheExplorerView?.setSession(sessionResource);
 
-		const targetState = view === 'logs' ? ViewState.Logs
-			: view === 'flowchart' ? ViewState.FlowChart
-				: view === 'cache' ? ViewState.CacheExplorer
-					: ViewState.Overview;
+		const targetState =
+			view === 'logs' ? ViewState.Logs : view === 'flowchart' ? ViewState.FlowChart : view === 'cache' ? ViewState.CacheExplorer : ViewState.Overview;
 		this.showView(targetState);
 	}
 

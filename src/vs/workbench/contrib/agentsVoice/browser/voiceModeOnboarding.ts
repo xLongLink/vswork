@@ -24,7 +24,12 @@ import { IContextViewService } from '../../../../platform/contextview/browser/co
 import { IStorageService, StorageScope, StorageTarget } from '../../../../platform/storage/common/storage.js';
 import { ITelemetryService } from '../../../../platform/telemetry/common/telemetry.js';
 import { CONFIGURE_VOICE_INSTRUCTIONS_ACTION_ID } from '../../chat/browser/actions/configureVoiceInstructionsAction.js';
-import { ChatInputOnboarding, IChatInputOnboardingBanner, IChatInputOnboardingContext, IChatInputOnboardingHostOptions } from '../../chat/browser/widget/input/chatInputOnboarding.js';
+import {
+	ChatInputOnboarding,
+	IChatInputOnboardingBanner,
+	IChatInputOnboardingContext,
+	IChatInputOnboardingHostOptions
+} from '../../chat/browser/widget/input/chatInputOnboarding.js';
 import { ChatInputNoticeVariant, ChatInputNoticeWidget } from '../../chat/browser/widget/input/chatInputNoticeWidget.js';
 import { IThemeService } from '../../../../platform/theme/common/themeService.js';
 import { defaultSelectBoxStyles } from '../../../../platform/theme/browser/defaultStyles.js';
@@ -46,7 +51,11 @@ type VoiceModeOnboardingAction = 'shown' | 'selectVoice' | 'previewVoice' | 'sel
 
 type VoiceModeOnboardingActionClassification = {
 	action: { classification: 'PublicNonPersonalData'; purpose: 'FeatureInsight'; comment: 'The action taken in the Voice Mode onboarding card.' };
-	source: { classification: 'PublicNonPersonalData'; purpose: 'FeatureInsight'; comment: 'Whether the card appeared automatically on first use or was opened manually.' };
+	source: {
+		classification: 'PublicNonPersonalData';
+		purpose: 'FeatureInsight';
+		comment: 'Whether the card appeared automatically on first use or was opened manually.';
+	};
 	owner: 'meganrogge';
 	comment: 'Tracks engagement with the Voice Mode onboarding card.';
 };
@@ -86,51 +95,51 @@ const VOICES: readonly IVoiceModeVoice[] = [
 	{
 		id: 'birch_neutral',
 		sampleId: 'maya_neutral',
-		label: localize('voiceMode.onboarding.voice.birch', "Birch (Default)"),
+		label: localize('voiceMode.onboarding.voice.birch', 'Birch (Default)'),
 		// Flowing mid-range: even spread, gentle drift.
 		signature: [
 			{ frequency: 1.0, amplitude: 0.42, speed: 0.42, phase: 0.0 },
 			{ frequency: 1.7, amplitude: 0.26, speed: -0.31, phase: 1.1 },
 			{ frequency: 2.6, amplitude: 0.19, speed: 0.24, phase: 2.4 },
-			{ frequency: 4.1, amplitude: 0.13, speed: -0.18, phase: 0.7 },
-		],
+			{ frequency: 4.1, amplitude: 0.13, speed: -0.18, phase: 0.7 }
+		]
 	},
 	{
 		id: 'harper_neutral',
 		sampleId: 'victoria_neutral',
-		label: localize('voiceMode.onboarding.voice.harper', "Harper"),
+		label: localize('voiceMode.onboarding.voice.harper', 'Harper'),
 		// Bright and quick: higher frequencies, tighter ripple.
 		signature: [
 			{ frequency: 1.4, amplitude: 0.38, speed: 0.52, phase: 0.0 },
 			{ frequency: 2.3, amplitude: 0.27, speed: -0.38, phase: 1.1 },
-			{ frequency: 3.6, amplitude: 0.21, speed: 0.30, phase: 2.4 },
-			{ frequency: 5.2, amplitude: 0.14, speed: -0.22, phase: 0.7 },
-		],
+			{ frequency: 3.6, amplitude: 0.21, speed: 0.3, phase: 2.4 },
+			{ frequency: 5.2, amplitude: 0.14, speed: -0.22, phase: 0.7 }
+		]
 	},
 	{
 		id: 'oak_neutral',
 		sampleId: 'kevin_neutral',
-		label: localize('voiceMode.onboarding.voice.oak', "Oak"),
+		label: localize('voiceMode.onboarding.voice.oak', 'Oak'),
 		// Low and broad: long swells with little high-frequency detail.
 		signature: [
-			{ frequency: 0.7, amplitude: 0.48, speed: 0.30, phase: 0.4 },
+			{ frequency: 0.7, amplitude: 0.48, speed: 0.3, phase: 0.4 },
 			{ frequency: 1.2, amplitude: 0.28, speed: -0.22, phase: 1.7 },
 			{ frequency: 2.0, amplitude: 0.16, speed: 0.18, phase: 0.9 },
-			{ frequency: 3.1, amplitude: 0.09, speed: -0.14, phase: 2.2 },
-		],
+			{ frequency: 3.1, amplitude: 0.09, speed: -0.14, phase: 2.2 }
+		]
 	},
 	{
 		id: 'junho_neutral',
 		sampleId: 'daniel_neutral',
-		label: localize('voiceMode.onboarding.voice.junho', "Junho"),
+		label: localize('voiceMode.onboarding.voice.junho', 'Junho'),
 		// Steady and measured: slow drift, calm regular crests.
 		signature: [
 			{ frequency: 0.9, amplitude: 0.44, speed: 0.24, phase: 1.3 },
-			{ frequency: 1.5, amplitude: 0.30, speed: -0.18, phase: 0.2 },
+			{ frequency: 1.5, amplitude: 0.3, speed: -0.18, phase: 0.2 },
 			{ frequency: 2.4, amplitude: 0.14, speed: 0.15, phase: 2.0 },
-			{ frequency: 3.4, amplitude: 0.10, speed: -0.12, phase: 1.5 },
-		],
-	},
+			{ frequency: 3.4, amplitude: 0.1, speed: -0.12, phase: 1.5 }
+		]
+	}
 ];
 
 /**
@@ -145,14 +154,14 @@ interface ILocalizedVoice {
 }
 
 const LOCALIZED_VOICES: Readonly<Record<string, ILocalizedVoice>> = {
-	de: { id: 'de_marc_neutral', label: localize('voiceMode.onboarding.voice.marc', "Marc") },
-	es: { id: 'es-ES_maria_neutral', label: localize('voiceMode.onboarding.voice.maria', "Maria") },
-	fr: { id: 'fr_david_neutral', label: localize('voiceMode.onboarding.voice.david', "David") },
-	it: { id: 'it_eva_neutral', label: localize('voiceMode.onboarding.voice.eva', "Eva") },
-	ja: { id: 'ja_aruha_neutral', label: localize('voiceMode.onboarding.voice.aruha', "Aruha") },
-	ko: { id: 'ko_jiyon_neutral', label: localize('voiceMode.onboarding.voice.jiyon', "Jiyon") },
-	pt: { id: 'pt-BR_gil_neutral', label: localize('voiceMode.onboarding.voice.gil', "Gil") },
-	zh: { id: 'zh_wuzhi_neutral', label: localize('voiceMode.onboarding.voice.wuzhi', "Wuzhi") },
+	de: { id: 'de_marc_neutral', label: localize('voiceMode.onboarding.voice.marc', 'Marc') },
+	es: { id: 'es-ES_maria_neutral', label: localize('voiceMode.onboarding.voice.maria', 'Maria') },
+	fr: { id: 'fr_david_neutral', label: localize('voiceMode.onboarding.voice.david', 'David') },
+	it: { id: 'it_eva_neutral', label: localize('voiceMode.onboarding.voice.eva', 'Eva') },
+	ja: { id: 'ja_aruha_neutral', label: localize('voiceMode.onboarding.voice.aruha', 'Aruha') },
+	ko: { id: 'ko_jiyon_neutral', label: localize('voiceMode.onboarding.voice.jiyon', 'Jiyon') },
+	pt: { id: 'pt-BR_gil_neutral', label: localize('voiceMode.onboarding.voice.gil', 'Gil') },
+	zh: { id: 'zh_wuzhi_neutral', label: localize('voiceMode.onboarding.voice.wuzhi', 'Wuzhi') }
 };
 
 /**
@@ -178,13 +187,12 @@ function localizedVoiceForLanguage(language: string): ILocalizedVoice | undefine
  */
 const RESTING_SIGNATURE: readonly IWave[] = VOICES[0].signature.map((_, index) => {
 	const components = VOICES.map(voice => voice.signature[index]);
-	const mean = (pick: (wave: IWave) => number) =>
-		components.reduce((sum, wave) => sum + pick(wave), 0) / components.length;
+	const mean = (pick: (wave: IWave) => number) => components.reduce((sum, wave) => sum + pick(wave), 0) / components.length;
 	return {
 		frequency: mean(wave => wave.frequency),
 		amplitude: mean(wave => wave.amplitude),
 		speed: mean(wave => wave.speed),
-		phase: mean(wave => wave.phase),
+		phase: mean(wave => wave.phase)
 	};
 });
 
@@ -315,11 +323,7 @@ function advanceOscillation(waves: readonly MutableWave[], dt: number): void {
  * a centre-peak silhouette so the trace reads as one instrument rather than a
  * strip of unrelated levels.
  */
-function drawBars(
-	context: CanvasRenderingContext2D,
-	width: number, height: number,
-	waves: readonly MutableWave[], gain: number,
-): void {
+function drawBars(context: CanvasRenderingContext2D, width: number, height: number, waves: readonly MutableWave[], gain: number): void {
 	const pitch = BAR_WIDTH + BAR_GAP;
 	const count = Math.max(1, Math.floor(width / pitch));
 	// Centre the row: whatever does not divide evenly becomes even margins
@@ -378,7 +382,6 @@ interface IWaveformSource {
  * a single static frame instead of animating.
  */
 class VoiceModeOnboardingAnimator extends Disposable {
-
 	private readonly context: CanvasRenderingContext2D;
 	private readonly animationFrame = this._register(new MutableDisposable<IDisposable>());
 	private width = 0;
@@ -403,7 +406,7 @@ class VoiceModeOnboardingAnimator extends Disposable {
 		private readonly container: HTMLElement,
 		private readonly source: IWaveformSource,
 		@IThemeService private readonly themeService: IThemeService,
-		@IAccessibilityService private readonly accessibilityService: IAccessibilityService,
+		@IAccessibilityService private readonly accessibilityService: IAccessibilityService
 	) {
 		super();
 
@@ -419,10 +422,12 @@ class VoiceModeOnboardingAnimator extends Disposable {
 		observer.observe(container);
 		this._register(toDisposable(() => observer.disconnect()));
 
-		this._register(this.themeService.onDidColorThemeChange(() => {
-			this.readStroke();
-			this.draw(targetWindow.performance.now());
-		}));
+		this._register(
+			this.themeService.onDidColorThemeChange(() => {
+				this.readStroke();
+				this.draw(targetWindow.performance.now());
+			})
+		);
 		this._register(this.accessibilityService.onDidChangeReducedMotion(() => this.updateMotion()));
 		this._register(toDisposable(() => this.stop()));
 
@@ -505,9 +510,7 @@ class VoiceModeOnboardingAnimator extends Disposable {
 		// phase is periodic and the easing factor stays bounded, so there is no
 		// lurch to guard against.
 		// Redraws for resize or theme changes must not advance a reduced-motion or suspended waveform.
-		const dt = !this.running || this.lastTimestamp === undefined
-			? 0
-			: Math.max(0, (timestamp - this.lastTimestamp) * 0.001);
+		const dt = !this.running || this.lastTimestamp === undefined ? 0 : Math.max(0, (timestamp - this.lastTimestamp) * 0.001);
 		this.lastTimestamp = timestamp;
 
 		// Idle, the waveform drifts gently; while a voice plays it flows and swells
@@ -526,7 +529,6 @@ class VoiceModeOnboardingAnimator extends Disposable {
 
 		drawBars(this.context, this.width, this.height, this.waves, gain);
 	}
-
 }
 
 // --- Banner -------------------------------------------------------------
@@ -536,7 +538,6 @@ class VoiceModeOnboardingAnimator extends Disposable {
  * is reused for every preview so picking a second voice cuts the first one off.
  */
 class VoiceSamplePlayer extends Disposable {
-
 	private readonly playback = this._register(new MutableDisposable<DisposableStore>());
 
 	/** Reused across previews: a media element source can only be created once
@@ -550,12 +551,14 @@ class VoiceSamplePlayer extends Disposable {
 	readonly onDidChangePlayingVoice = this._onDidChangePlayingVoice.event;
 
 	private _playingVoice: string | undefined;
-	get playingVoice(): string | undefined { return this._playingVoice; }
+	get playingVoice(): string | undefined {
+		return this._playingVoice;
+	}
 
 	constructor(
 		private readonly element: HTMLElement,
 		private readonly audioFactory: (() => HTMLAudioElement) | undefined,
-		@ILogService private readonly logService: ILogService,
+		@ILogService private readonly logService: ILogService
 	) {
 		super();
 		this._register(toDisposable(() => this.stop()));
@@ -615,10 +618,12 @@ class VoiceSamplePlayer extends Disposable {
 		const targetWindow = dom.getWindow(this.element);
 		const audio = this.audioFactory?.() ?? new targetWindow.Audio();
 		this.audio = audio;
-		this._register(toDisposable(() => {
-			audio.pause();
-			audio.src = '';
-		}));
+		this._register(
+			toDisposable(() => {
+				audio.pause();
+				audio.src = '';
+			})
+		);
 
 		// Tests inject audio elements to avoid opening the host audio output device.
 		if (this.audioFactory) {
@@ -627,7 +632,14 @@ class VoiceSamplePlayer extends Disposable {
 
 		try {
 			const context = new targetWindow.AudioContext();
-			this._register(toDisposable(() => void context.close().catch(() => { /* already closing */ })));
+			this._register(
+				toDisposable(
+					() =>
+						void context.close().catch(() => {
+							/* already closing */
+						})
+				)
+			);
 			const analyser = context.createAnalyser();
 			analyser.fftSize = 256;
 			context.createMediaElementSource(audio).connect(analyser);
@@ -683,7 +695,6 @@ interface IVoiceElement {
  * animating bars while it speaks, then a check once it is yours.
  */
 export class VoiceModeOnboardingBanner extends ChatInputNoticeWidget implements IChatInputOnboardingBanner {
-
 	private readonly player: VoiceSamplePlayer;
 	private animator: VoiceModeOnboardingAnimator | undefined;
 	private readonly options: IVoiceModeOnboardingBannerOptions;
@@ -713,18 +724,18 @@ export class VoiceModeOnboardingBanner extends ChatInputNoticeWidget implements 
 		@IInstantiationService instantiationService: IInstantiationService,
 		@ILogService private readonly logService: ILogService,
 		@IStorageService private readonly storageService: IStorageService,
-		@ITelemetryService private readonly telemetryService: ITelemetryService,
+		@ITelemetryService private readonly telemetryService: ITelemetryService
 	) {
 		super({
 			container: options.container,
 			variant: ChatInputNoticeVariant.Onboarding,
 			className: 'voice-mode-onboarding-banner',
-			ariaLabel: localize('voiceMode.onboarding.region', "Voice Mode introduction"),
-			ariaDescription: localize('voiceMode.onboarding.regionDescription', "Choose how your agent speaks to you. Adjust settings anytime."),
+			ariaLabel: localize('voiceMode.onboarding.region', 'Voice Mode introduction'),
+			ariaDescription: localize('voiceMode.onboarding.regionDescription', 'Choose how your agent speaks to you. Adjust settings anytime.'),
 			onEscape: () => {
 				this.logAction('escape');
 				this.options.onDismiss();
-			},
+			}
 		});
 
 		this.options = options;
@@ -734,7 +745,7 @@ export class VoiceModeOnboardingBanner extends ChatInputNoticeWidget implements 
 
 		const copy = dom.append(this.domNode, dom.$('.voice-mode-onboarding-copy'));
 		const title = dom.append(copy, dom.$('.chat-input-notice-title.voice-mode-onboarding-title'));
-		title.textContent = localize('voiceMode.onboarding.title', "Welcome to Voice Mode");
+		title.textContent = localize('voiceMode.onboarding.title', 'Welcome to Voice Mode');
 		this.renderDescription(copy);
 
 		this.renderSharedWaveform(instantiationService);
@@ -749,11 +760,13 @@ export class VoiceModeOnboardingBanner extends ChatInputNoticeWidget implements 
 		// "Changing this while voice mode is connected takes effect immediately"
 		// applies to the card too: swap the chips for the new language's voice
 		// rather than leaving stale ones behind.
-		this._register(this.configurationService.onDidChangeConfiguration(event => {
-			if (event.affectsConfiguration(VOICE_LANGUAGE_SETTING)) {
-				this.updateForLanguage();
-			}
-		}));
+		this._register(
+			this.configurationService.onDidChangeConfiguration(event => {
+				if (event.affectsConfiguration(VOICE_LANGUAGE_SETTING)) {
+					this.updateForLanguage();
+				}
+			})
+		);
 	}
 
 	/**
@@ -769,18 +782,22 @@ export class VoiceModeOnboardingBanner extends ChatInputNoticeWidget implements 
 		const wave = dom.append(this.domNode, dom.$('.voice-mode-onboarding-wave'));
 		const canvas = dom.append(wave, dom.$('canvas.voice-mode-onboarding-canvas')) as HTMLCanvasElement;
 		canvas.setAttribute('aria-hidden', 'true');
-		this.animator = this._register(instantiationService.createInstance(VoiceModeOnboardingAnimator, canvas, wave, {
-			getLevel: () => this.player.getLevel(),
-			getSignature: () => this.currentSignature(),
-		}));
+		this.animator = this._register(
+			instantiationService.createInstance(VoiceModeOnboardingAnimator, canvas, wave, {
+				getLevel: () => this.player.getLevel(),
+				getSignature: () => this.currentSignature()
+			})
+		);
 	}
 
 	private renderMicrophonePicker(): void {
 		this.microphonePickerContainer = dom.append(this.domNode, dom.$('.chat-input-notice-picker.voice-mode-onboarding-microphone-picker'));
-		this.microphoneOptions = [{
-			deviceId: '',
-			label: localize('voiceMode.onboarding.systemDefault', "System default"),
-		}];
+		this.microphoneOptions = [
+			{
+				deviceId: '',
+				label: localize('voiceMode.onboarding.systemDefault', 'System default')
+			}
+		];
 		this.updateMicrophonePicker();
 
 		const mediaDevices = dom.getWindow(this.domNode).navigator.mediaDevices;
@@ -828,25 +845,29 @@ export class VoiceModeOnboardingBanner extends ChatInputNoticeWidget implements 
 			return;
 		}
 
-		dom.append(this.microphonePickerContainer, dom.$(`span.codicon.codicon-${Codicon.mic.id}.voice-mode-onboarding-microphone-icon`))
-			.setAttribute('aria-hidden', 'true');
+		dom.append(this.microphonePickerContainer, dom.$(`span.codicon.codicon-${Codicon.mic.id}.voice-mode-onboarding-microphone-icon`)).setAttribute(
+			'aria-hidden',
+			'true'
+		);
 
 		const selected = indexOfMicrophone(this.microphoneOptions, this.currentMicrophoneId());
 
 		const store = new DisposableStore();
-		const selectBox = store.add(new SelectBox(
-			this.microphoneOptions.map(option => ({ text: option.label })),
-			selected,
-			this.contextViewService,
-			{
-				...defaultSelectBoxStyles,
-				selectBackground: undefined,
-				selectBorder: undefined,
-				selectForeground: undefined,
-				selectListBackground: asCssVariableWithDefault(selectListBackground, asCssVariable(selectBackground)),
-			},
-			{ ariaLabel: localize('voiceMode.onboarding.microphone', "Microphone"), useCustomDrawn: true },
-		));
+		const selectBox = store.add(
+			new SelectBox(
+				this.microphoneOptions.map(option => ({ text: option.label })),
+				selected,
+				this.contextViewService,
+				{
+					...defaultSelectBoxStyles,
+					selectBackground: undefined,
+					selectBorder: undefined,
+					selectForeground: undefined,
+					selectListBackground: asCssVariableWithDefault(selectListBackground, asCssVariable(selectBackground))
+				},
+				{ ariaLabel: localize('voiceMode.onboarding.microphone', 'Microphone'), useCustomDrawn: true }
+			)
+		);
 		selectBox.render(this.microphonePickerContainer);
 		store.add(selectBox.onDidSelect(event => this.selectMicrophone(event.index)));
 		this.microphonePicker.value = store;
@@ -867,7 +888,7 @@ export class VoiceModeOnboardingBanner extends ChatInputNoticeWidget implements 
 		} else {
 			this.storageService.remove(AgentsVoiceStorageKeys.MicrophoneDevice, StorageScope.APPLICATION);
 		}
-		status(localize('voiceMode.onboarding.microphoneSelected', "{0} selected.", option.label));
+		status(localize('voiceMode.onboarding.microphoneSelected', '{0} selected.', option.label));
 	}
 
 	/**
@@ -889,7 +910,7 @@ export class VoiceModeOnboardingBanner extends ChatInputNoticeWidget implements 
 		this.voiceElements.clear();
 		dom.clearNode(container);
 
-		const labelText = localize('voiceMode.onboarding.voices', "Agent Voice:");
+		const labelText = localize('voiceMode.onboarding.voices', 'Agent Voice:');
 		const label = dom.append(container, dom.$('.voice-mode-onboarding-voices-label'));
 		label.textContent = labelText;
 
@@ -905,7 +926,7 @@ export class VoiceModeOnboardingBanner extends ChatInputNoticeWidget implements 
 		for (const voice of VOICES) {
 			const option = dom.append(group, dom.$('.voice-mode-onboarding-voice'));
 			option.setAttribute('role', 'radio');
-			const restingAria = localize('voiceMode.onboarding.voice.ariaLabel', "{0}. Hear this voice and use it for every conversation.", voice.label);
+			const restingAria = localize('voiceMode.onboarding.voice.ariaLabel', '{0}. Hear this voice and use it for every conversation.', voice.label);
 			option.setAttribute('aria-label', restingAria);
 
 			this.appendVoiceIcon(option);
@@ -953,7 +974,7 @@ export class VoiceModeOnboardingBanner extends ChatInputNoticeWidget implements 
 		const option = dom.append(group, dom.$('.voice-mode-onboarding-voice'));
 		option.setAttribute('role', 'button');
 		option.tabIndex = 0;
-		const restingAria = localize('voiceMode.onboarding.voice.previewAriaLabel', "{0}. Hear how your agent will sound.", voice.label);
+		const restingAria = localize('voiceMode.onboarding.voice.previewAriaLabel', '{0}. Hear how your agent will sound.', voice.label);
 		option.setAttribute('aria-label', restingAria);
 
 		this.appendVoiceIcon(option);
@@ -963,13 +984,15 @@ export class VoiceModeOnboardingBanner extends ChatInputNoticeWidget implements 
 		this.voiceElements.set(voice.id, { element: option, label: voice.label, restingAria });
 
 		this.voicesDisposables.add(dom.addDisposableListener(option, dom.EventType.CLICK, () => this.previewLocalizedVoice(voice)));
-		this.voicesDisposables.add(dom.addDisposableListener(option, dom.EventType.KEY_DOWN, event => {
-			const keyboardEvent = new StandardKeyboardEvent(event);
-			if (keyboardEvent.equals(KeyCode.Enter) || keyboardEvent.equals(KeyCode.Space)) {
-				keyboardEvent.preventDefault();
-				this.previewLocalizedVoice(voice);
-			}
-		}));
+		this.voicesDisposables.add(
+			dom.addDisposableListener(option, dom.EventType.KEY_DOWN, event => {
+				const keyboardEvent = new StandardKeyboardEvent(event);
+				if (keyboardEvent.equals(KeyCode.Enter) || keyboardEvent.equals(KeyCode.Space)) {
+					keyboardEvent.preventDefault();
+					this.previewLocalizedVoice(voice);
+				}
+			})
+		);
 	}
 
 	/**
@@ -1021,24 +1044,33 @@ export class VoiceModeOnboardingBanner extends ChatInputNoticeWidget implements 
 	 */
 	private renderDescription(container: HTMLElement): void {
 		const description = dom.append(container, dom.$('.chat-input-notice-description.voice-mode-onboarding-description'));
-		const text = localize({
-			key: 'voiceMode.onboarding.description',
-			comment: [
-				'Preserve the double square brackets: they mark the text that becomes a link. Keep both links, in this order - the first opens Voice Mode settings, the second opens the voice.md customization file.',
-			],
-		}, "Choose how your agent speaks to you. Adjust [[settings]] or [[how it's written]] anytime.");
-
-		dom.append(description, renderFormattedText(text, {
-			actionHandler: {
-				callback: index => {
-					const commandId = index === '0' ? VOICE_SETTINGS_COMMAND : CONFIGURE_VOICE_INSTRUCTIONS_ACTION_ID;
-					this.logAction(index === '0' ? 'openSettings' : 'openInstructions');
-					this.commandService.executeCommand(commandId)
-						.catch(error => this.logService.error(`[voice] Failed to run ${commandId}: ${error}`));
-				},
-				disposables: this._store,
+		const text = localize(
+			{
+				key: 'voiceMode.onboarding.description',
+				comment: [
+					'Preserve the double square brackets: they mark the text that becomes a link. Keep both links, in this order - the first opens Voice Mode settings, the second opens the voice.md customization file.'
+				]
 			},
-		}, dom.$('span')));
+			"Choose how your agent speaks to you. Adjust [[settings]] or [[how it's written]] anytime."
+		);
+
+		dom.append(
+			description,
+			renderFormattedText(
+				text,
+				{
+					actionHandler: {
+						callback: index => {
+							const commandId = index === '0' ? VOICE_SETTINGS_COMMAND : CONFIGURE_VOICE_INSTRUCTIONS_ACTION_ID;
+							this.logAction(index === '0' ? 'openSettings' : 'openInstructions');
+							this.commandService.executeCommand(commandId).catch(error => this.logService.error(`[voice] Failed to run ${commandId}: ${error}`));
+						},
+						disposables: this._store
+					}
+				},
+				dom.$('span')
+			)
+		);
 
 		// `renderFormattedText` gives each anchor a click listener and nothing
 		// else, so make them real controls: reachable by Tab and operable by
@@ -1048,13 +1080,15 @@ export class VoiceModeOnboardingBanner extends ChatInputNoticeWidget implements 
 		for (const link of description.querySelectorAll('a')) {
 			link.tabIndex = 0;
 			link.setAttribute('role', 'button');
-			this._register(dom.addDisposableListener(link, dom.EventType.KEY_DOWN, event => {
-				const keyboardEvent = new StandardKeyboardEvent(event);
-				if (keyboardEvent.equals(KeyCode.Enter) || keyboardEvent.equals(KeyCode.Space)) {
-					keyboardEvent.preventDefault();
-					link.click();
-				}
-			}));
+			this._register(
+				dom.addDisposableListener(link, dom.EventType.KEY_DOWN, event => {
+					const keyboardEvent = new StandardKeyboardEvent(event);
+					if (keyboardEvent.equals(KeyCode.Enter) || keyboardEvent.equals(KeyCode.Space)) {
+						keyboardEvent.preventDefault();
+						link.click();
+					}
+				})
+			);
 		}
 	}
 
@@ -1066,8 +1100,8 @@ export class VoiceModeOnboardingBanner extends ChatInputNoticeWidget implements 
 	private renderClose(): void {
 		this.addDismissAction({
 			className: 'voice-mode-onboarding-close',
-			ariaLabel: localize('voiceMode.onboarding.close', "Close the introduction"),
-			onActivate: () => this.finish(),
+			ariaLabel: localize('voiceMode.onboarding.close', 'Close the introduction'),
+			onActivate: () => this.finish()
 		});
 	}
 
@@ -1087,15 +1121,16 @@ export class VoiceModeOnboardingBanner extends ChatInputNoticeWidget implements 
 	private selectVoice(voice: IVoiceModeVoice): void {
 		if (this.player.playingVoice === voice.id) {
 			this.player.stop();
-			status(localize('voiceMode.onboarding.voice.previewStopped', "{0} preview stopped.", voice.label));
+			status(localize('voiceMode.onboarding.voice.previewStopped', '{0} preview stopped.', voice.label));
 			return;
 		}
 		this.logAction('selectVoice');
 		this.selectedVoice = voice;
 		this.updateSelection();
 		this.player.play(voice.sampleId, voice.id);
-		status(localize('voiceMode.onboarding.voice.selected', "{0} selected.", voice.label));
-		this.configurationService.updateValue(VOICE_SETTING, voice.id, ConfigurationTarget.USER)
+		status(localize('voiceMode.onboarding.voice.selected', '{0} selected.', voice.label));
+		this.configurationService
+			.updateValue(VOICE_SETTING, voice.id, ConfigurationTarget.USER)
 			.catch(error => this.logService.error(`[voice] Failed to persist the Voice Mode voice: ${error}`));
 	}
 
@@ -1106,12 +1141,12 @@ export class VoiceModeOnboardingBanner extends ChatInputNoticeWidget implements 
 	private previewLocalizedVoice(voice: ILocalizedVoice): void {
 		if (this.player.playingVoice === voice.id) {
 			this.player.stop();
-			status(localize('voiceMode.onboarding.voice.localizedStopped', "{0} preview stopped.", voice.label));
+			status(localize('voiceMode.onboarding.voice.localizedStopped', '{0} preview stopped.', voice.label));
 			return;
 		}
 		this.logAction('previewVoice');
 		this.player.play(voice.id);
-		status(localize('voiceMode.onboarding.voice.localizedPlaying', "Playing {0} preview.", voice.label));
+		status(localize('voiceMode.onboarding.voice.localizedPlaying', 'Playing {0} preview.', voice.label));
 	}
 
 	/**
@@ -1157,9 +1192,10 @@ export class VoiceModeOnboardingBanner extends ChatInputNoticeWidget implements 
 		for (const [id, entry] of this.voiceElements) {
 			const playing = id === playingVoice;
 			entry.element.classList.toggle('playing', playing);
-			entry.element.setAttribute('aria-label', playing
-				? localize('voiceMode.onboarding.voice.stopPreview', "Stop {0} preview.", entry.label)
-				: entry.restingAria);
+			entry.element.setAttribute(
+				'aria-label',
+				playing ? localize('voiceMode.onboarding.voice.stopPreview', 'Stop {0} preview.', entry.label) : entry.restingAria
+			);
 		}
 		this.domNode.classList.toggle('playing', playingVoice !== undefined);
 	}
@@ -1171,10 +1207,10 @@ export class VoiceModeOnboardingBanner extends ChatInputNoticeWidget implements 
 	}
 
 	private logAction(action: VoiceModeOnboardingAction): void {
-		this.telemetryService.publicLog2<VoiceModeOnboardingActionEvent, VoiceModeOnboardingActionClassification>(
-			'voiceModeOnboarding.action',
-			{ action, source: this.options.source }
-		);
+		this.telemetryService.publicLog2<VoiceModeOnboardingActionEvent, VoiceModeOnboardingActionClassification>('voiceModeOnboarding.action', {
+			action,
+			source: this.options.source
+		});
 	}
 }
 
@@ -1201,7 +1237,6 @@ export interface IVoiceModeOnboardingService {
 }
 
 export class VoiceModeOnboardingService extends Disposable implements IVoiceModeOnboardingService {
-
 	declare readonly _serviceBrand: undefined;
 
 	private readonly onboarding: ChatInputOnboarding;
@@ -1210,14 +1245,14 @@ export class VoiceModeOnboardingService extends Disposable implements IVoiceMode
 		return this.onboarding.isVisible;
 	}
 
-	constructor(
-		@IInstantiationService private readonly instantiationService: IInstantiationService,
-	) {
+	constructor(@IInstantiationService private readonly instantiationService: IInstantiationService) {
 		super();
 
-		this.onboarding = this._register(this.instantiationService.createInstance(ChatInputOnboarding, {
-			storageKey: AgentsVoiceStorageKeys.IntroBannerShown,
-		}));
+		this.onboarding = this._register(
+			this.instantiationService.createInstance(ChatInputOnboarding, {
+				storageKey: AgentsVoiceStorageKeys.IntroBannerShown
+			})
+		);
 	}
 
 	registerHost(options: IChatInputOnboardingHostOptions): IDisposable {
@@ -1236,7 +1271,7 @@ export class VoiceModeOnboardingService extends Disposable implements IVoiceMode
 		return this.instantiationService.createInstance(VoiceModeOnboardingBanner, {
 			container: context.container,
 			onDismiss: () => context.dismiss(dom.isAncestorOfActiveElement(context.container)),
-			source,
+			source
 		});
 	}
 }

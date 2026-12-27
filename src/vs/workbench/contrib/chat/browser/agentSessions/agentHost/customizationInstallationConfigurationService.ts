@@ -5,16 +5,24 @@
 
 import { CancellationToken } from '../../../../../../base/common/cancellation.js';
 import { IDisposable, toDisposable } from '../../../../../../base/common/lifecycle.js';
-import { IAgentCustomizationInstallationAnswers, IAgentCustomizationInstallationConfigurationRequest } from '../../../../../../platform/agentHost/common/agent.js';
+import {
+	IAgentCustomizationInstallationAnswers,
+	IAgentCustomizationInstallationConfigurationRequest
+} from '../../../../../../platform/agentHost/common/agent.js';
 import { InstantiationType, registerSingleton } from '../../../../../../platform/instantiation/common/extensions.js';
 import { createDecorator } from '../../../../../../platform/instantiation/common/instantiation.js';
 
-export const ICustomizationInstallationConfigurationService = createDecorator<ICustomizationInstallationConfigurationService>('customizationInstallationConfigurationService');
+export const ICustomizationInstallationConfigurationService = createDecorator<ICustomizationInstallationConfigurationService>(
+	'customizationInstallationConfigurationService'
+);
 
 /** Shows a configuration request to the user and collects the answers. */
 export interface ICustomizationInstallationConfigurationPresenter {
 	/** Resolves with the user's answers, or with `undefined` when the user cancels. */
-	collect(request: IAgentCustomizationInstallationConfigurationRequest, token: CancellationToken): Promise<IAgentCustomizationInstallationAnswers | undefined>;
+	collect(
+		request: IAgentCustomizationInstallationConfigurationRequest,
+		token: CancellationToken
+	): Promise<IAgentCustomizationInstallationAnswers | undefined>;
 }
 
 /**
@@ -45,7 +53,10 @@ export class CustomizationInstallationConfigurationService implements ICustomiza
 		});
 	}
 
-	async collect(request: IAgentCustomizationInstallationConfigurationRequest, token: CancellationToken): Promise<IAgentCustomizationInstallationAnswers | undefined> {
+	async collect(
+		request: IAgentCustomizationInstallationConfigurationRequest,
+		token: CancellationToken
+	): Promise<IAgentCustomizationInstallationAnswers | undefined> {
 		return this.presenters.at(-1)?.collect(request, token);
 	}
 }

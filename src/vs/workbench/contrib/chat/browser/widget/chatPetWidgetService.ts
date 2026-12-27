@@ -45,7 +45,6 @@ interface IChatPetWindowEntry {
 }
 
 export class ChatPetWidgetCoordinator extends Disposable {
-
 	private readonly hosts = new Map<object, IChatPetHostEntry>();
 	private readonly windows = new Map<number, IChatPetWindowEntry>();
 
@@ -61,15 +60,17 @@ export class ChatPetWidgetCoordinator extends Disposable {
 	constructor(
 		private readonly createPet: (host: IChatPetWidgetHost) => IChatPetWidgetInstance,
 		private readonly chatWidgetService: IChatWidgetService,
-		onWillUnregisterWindow: Event<number> = Event.None,
+		onWillUnregisterWindow: Event<number> = Event.None
 	) {
 		super();
-		this._register(this.chatWidgetService.onDidChangeFocusedWidget(widget => {
-			const host = widget ? this.hosts.get(widget) : undefined;
-			if (host) {
-				this.activate(host);
-			}
-		}));
+		this._register(
+			this.chatWidgetService.onDidChangeFocusedWidget(widget => {
+				const host = widget ? this.hosts.get(widget) : undefined;
+				if (host) {
+					this.activate(host);
+				}
+			})
+		);
 		this._register(onWillUnregisterWindow(windowId => this.disposeWindow(windowId)));
 	}
 
@@ -85,7 +86,7 @@ export class ChatPetWidgetCoordinator extends Disposable {
 			windowId,
 			preferred,
 			active: observableValue(this, false),
-			store: new DisposableStore(),
+			store: new DisposableStore()
 		};
 		this.hosts.set(owner, entry);
 
@@ -94,16 +95,18 @@ export class ChatPetWidgetCoordinator extends Disposable {
 		}
 
 		if (preferred) {
-			entry.store.add(autorun(reader => {
-				if (preferred.read(reader)) {
-					this.activate(entry);
-				} else if (entry.active.read(reader)) {
-					const replacement = this.findPreferredHost(windowId);
-					if (replacement) {
-						this.activate(replacement);
+			entry.store.add(
+				autorun(reader => {
+					if (preferred.read(reader)) {
+						this.activate(entry);
+					} else if (entry.active.read(reader)) {
+						const replacement = this.findPreferredHost(windowId);
+						if (replacement) {
+							this.activate(replacement);
+						}
 					}
-				}
-			}));
+				})
+			);
 		}
 
 		if (this.chatWidgetService.lastFocusedWidget === owner || (!preferred && !this.windows.has(windowId))) {
@@ -112,7 +115,7 @@ export class ChatPetWidgetCoordinator extends Disposable {
 
 		return {
 			active: entry.active,
-			dispose: () => this.unregister(entry),
+			dispose: () => this.unregister(entry)
 		};
 	}
 
@@ -137,7 +140,7 @@ export class ChatPetWidgetCoordinator extends Disposable {
 		this.windows.set(entry.windowId, {
 			pet,
 			dormantHost: this.createDormantHost(),
-			activeHost: entry,
+			activeHost: entry
 		});
 	}
 
@@ -175,7 +178,7 @@ export class ChatPetWidgetCoordinator extends Disposable {
 			hasInput: constObservable(false),
 			inputChanged: Event.None,
 			getPlatformTop: () => undefined,
-			onDidChangePlatform: Event.None,
+			onDidChangePlatform: Event.None
 		};
 	}
 
@@ -221,21 +224,19 @@ export class ChatPetWidgetCoordinator extends Disposable {
 }
 
 export class ChatPetWidgetService extends Disposable implements IChatPetWidgetService {
-
 	declare readonly _serviceBrand: undefined;
 
 	private readonly coordinator: ChatPetWidgetCoordinator;
 
-	constructor(
-		@IInstantiationService instantiationService: IInstantiationService,
-		@IChatWidgetService chatWidgetService: IChatWidgetService,
-	) {
+	constructor(@IInstantiationService instantiationService: IInstantiationService, @IChatWidgetService chatWidgetService: IChatWidgetService) {
 		super();
-		this.coordinator = this._register(new ChatPetWidgetCoordinator(
-			host => instantiationService.createInstance(ChatPetWidget, host, undefined),
-			chatWidgetService,
-			Event.map(dom.onWillUnregisterWindow, window => dom.getWindowId(window)),
-		));
+		this.coordinator = this._register(
+			new ChatPetWidgetCoordinator(
+				host => instantiationService.createInstance(ChatPetWidget, host, undefined),
+				chatWidgetService,
+				Event.map(dom.onWillUnregisterWindow, window => dom.getWindowId(window))
+			)
+		);
 	}
 
 	register(owner: object, host: IChatPetWidgetHost, preferred?: IObservable<boolean>, onDidFocus?: Event<void>): IChatPetWidgetHostRegistration {

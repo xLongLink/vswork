@@ -29,28 +29,29 @@ import { showToolsPicker } from '../actions/chatToolPicker.js';
  * new selection back into the array using qualified reference names.
  */
 class ToolSetsCodeLensProvider extends Disposable implements CodeLensProvider {
-
 	// `_`-prefix marks this as private command
 	private readonly cmdId = `_configureToolSetTools/${generateUuid()}`;
 
 	constructor(
 		@ILanguageFeaturesService private readonly languageFeaturesService: ILanguageFeaturesService,
 		@ILanguageModelToolsService private readonly languageModelToolsService: ILanguageModelToolsService,
-		@IInstantiationService private readonly instantiationService: IInstantiationService,
+		@IInstantiationService private readonly instantiationService: IInstantiationService
 	) {
 		super();
 
 		this._register(this.languageFeaturesService.codeLensProvider.register({ language: 'jsonc' }, this));
 
-		this._register(CommandsRegistry.registerCommand(this.cmdId, (_accessor, ...args) => {
-			const modelArg = args[0] as IEditorModel;
-			const rangeArg = args[1];
-			const toolsArg = args[2];
-			if (isITextModel(modelArg) && Range.isIRange(rangeArg) && Array.isArray(toolsArg) && toolsArg.every(isString)) {
-				return this.updateTools(modelArg, Range.lift(rangeArg), toolsArg);
-			}
-			return undefined;
-		}));
+		this._register(
+			CommandsRegistry.registerCommand(this.cmdId, (_accessor, ...args) => {
+				const modelArg = args[0] as IEditorModel;
+				const rangeArg = args[1];
+				const toolsArg = args[2];
+				if (isITextModel(modelArg) && Range.isIRange(rangeArg) && Array.isArray(toolsArg) && toolsArg.every(isString)) {
+					return this.updateTools(modelArg, Range.lift(rangeArg), toolsArg);
+				}
+				return undefined;
+			})
+		);
 	}
 
 	provideCodeLenses(model: ITextModel, _token: CancellationToken): CodeLensList | undefined {
@@ -77,9 +78,7 @@ class ToolSetsCodeLensProvider extends Disposable implements CodeLensProvider {
 				continue;
 			}
 
-			const selectedTools = (toolsNode.children ?? [])
-				.filter(item => item.type === 'string' && isString(item.value))
-				.map(item => item.value as string);
+			const selectedTools = (toolsNode.children ?? []).filter(item => item.type === 'string' && isString(item.value)).map(item => item.value as string);
 
 			const keyStart = model.getPositionAt(keyNode.offset);
 			const valueRange = this.rangeFromNode(model, toolsNode);
@@ -87,7 +86,7 @@ class ToolSetsCodeLensProvider extends Disposable implements CodeLensProvider {
 			lenses.push({
 				range: Range.fromPositions(keyStart),
 				command: {
-					title: localize('configure-tools.capitalized.ellipsis', "Configure Tools..."),
+					title: localize('configure-tools.capitalized.ellipsis', 'Configure Tools...'),
 					id: this.cmdId,
 					arguments: [model, valueRange, selectedTools]
 				}
@@ -105,7 +104,13 @@ class ToolSetsCodeLensProvider extends Disposable implements CodeLensProvider {
 
 	private async updateTools(model: ITextModel, range: Range, selectedTools: readonly string[]): Promise<void> {
 		const getToolsEntries = () => this.languageModelToolsService.toToolAndToolSetEnablementMap(selectedTools, undefined);
-		const newSelected = await this.instantiationService.invokeFunction(showToolsPicker, localize('placeholder', "Select tools"), 'toolSetCodeLens', undefined, getToolsEntries);
+		const newSelected = await this.instantiationService.invokeFunction(
+			showToolsPicker,
+			localize('placeholder', 'Select tools'),
+			'toolSetCodeLens',
+			undefined,
+			getToolsEntries
+		);
 		if (!newSelected) {
 			return;
 		}

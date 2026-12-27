@@ -28,72 +28,106 @@ const scenarios: readonly IFixtureScenario[] = [
 	{
 		label: 'Remote indicator hovered',
 		entries: [
-			{ entry: statusbarEntry('$(remote) SSH: 10.62.2.118', 'Editing on SSH: 10.62.2.118', 'remote'), classes: ['first-visible-item'], hoverBackground: 'var(--vscode-statusBarItem-remoteHoverBackground)' },
+			{
+				entry: statusbarEntry('$(remote) SSH: 10.62.2.118', 'Editing on SSH: 10.62.2.118', 'remote'),
+				classes: ['first-visible-item'],
+				hoverBackground: 'var(--vscode-statusBarItem-remoteHoverBackground)'
+			},
 			{ entry: statusbarEntry('$(error) 0', 'No Errors') },
-			{ entry: statusbarEntry('$(warning) 0', 'No Warnings') },
-		],
+			{ entry: statusbarEntry('$(warning) 0', 'No Warnings') }
+		]
 	},
 	{
 		label: 'Simple buttons',
 		entries: [
 			{ entry: statusbarEntry('$(remote)', 'Open a Remote Window') },
 			{ entry: statusbarEntry('main*', 'Source Control') },
-			{ entry: statusbarEntry('Ln 12, Col 8', 'Cursor Position') },
-		],
+			{ entry: statusbarEntry('Ln 12, Col 8', 'Cursor Position') }
+		]
 	},
 	{
 		label: 'Simple button hovered',
 		entries: [
 			{ entry: statusbarEntry('$(check) Ready', 'Ready'), hoverBackground: 'var(--vscode-statusBarItem-hoverBackground)' },
-			{ entry: statusbarEntry('UTF-8', 'Select Encoding') },
-		],
+			{ entry: statusbarEntry('UTF-8', 'Select Encoding') }
+		]
 	},
 	{
 		label: 'Colored buttons',
 		entries: [
 			{ entry: statusbarEntry('$(warning) 2 Warnings', 'Warnings', 'warning') },
 			{ entry: statusbarEntry('$(error) 1 Error', 'Errors', 'error') },
-			{ entry: statusbarEntry('$(remote) Remote', 'Remote', 'remote') },
-		],
+			{ entry: statusbarEntry('$(remote) Remote', 'Remote', 'remote') }
+		]
 	},
 	{
 		label: 'Two-part split button hovered',
 		entries: [
-			{ entry: statusbarEntry('$(sync) Sync Changes', 'Sync Changes'), classes: ['compact-right'], hoverBackground: 'var(--vscode-statusBarItem-hoverBackground)' },
-			{ entry: statusbarEntry('$(chevron-down)', 'More Sync Actions'), classes: ['compact-left'], hoverBackground: 'var(--vscode-statusBarItem-hoverBackground)' },
-		],
+			{
+				entry: statusbarEntry('$(sync) Sync Changes', 'Sync Changes'),
+				classes: ['compact-right'],
+				hoverBackground: 'var(--vscode-statusBarItem-hoverBackground)'
+			},
+			{
+				entry: statusbarEntry('$(chevron-down)', 'More Sync Actions'),
+				classes: ['compact-left'],
+				hoverBackground: 'var(--vscode-statusBarItem-hoverBackground)'
+			}
+		]
 	},
 	{
 		label: 'Three-part split button hovered',
 		entries: [
 			{ entry: statusbarEntry('$(debug-start) Run', 'Run'), classes: ['compact-right'], hoverBackground: 'var(--vscode-statusBarItem-hoverBackground)' },
-			{ entry: statusbarEntry('$(debug-pause)', 'Pause'), classes: ['compact-left', 'compact-right'], hoverBackground: 'var(--vscode-statusBarItem-hoverBackground)' },
-			{ entry: statusbarEntry('$(chevron-down)', 'More Run Actions'), classes: ['compact-left'], hoverBackground: 'var(--vscode-statusBarItem-hoverBackground)' },
-		],
+			{
+				entry: statusbarEntry('$(debug-pause)', 'Pause'),
+				classes: ['compact-left', 'compact-right'],
+				hoverBackground: 'var(--vscode-statusBarItem-hoverBackground)'
+			},
+			{
+				entry: statusbarEntry('$(chevron-down)', 'More Run Actions'),
+				classes: ['compact-left'],
+				hoverBackground: 'var(--vscode-statusBarItem-hoverBackground)'
+			}
+		]
 	},
 	{
 		label: 'Colored split button hovered',
 		entries: [
-			{ entry: statusbarEntry('$(warning) Restricted Mode', 'Restricted Mode', 'warning'), classes: ['compact-right'], hoverBackground: 'var(--vscode-statusBarItem-warningHoverBackground)' },
-			{ entry: statusbarEntry('$(chevron-down)', 'Restricted Mode Actions', 'warning'), classes: ['compact-left'], hoverBackground: 'var(--vscode-statusBarItem-warningHoverBackground)' },
-		],
-	},
+			{
+				entry: statusbarEntry('$(warning) Restricted Mode', 'Restricted Mode', 'warning'),
+				classes: ['compact-right'],
+				hoverBackground: 'var(--vscode-statusBarItem-warningHoverBackground)'
+			},
+			{
+				entry: statusbarEntry('$(chevron-down)', 'Restricted Mode Actions', 'warning'),
+				classes: ['compact-left'],
+				hoverBackground: 'var(--vscode-statusBarItem-warningHoverBackground)'
+			}
+		]
+	}
 ];
 
 const comparisonScenarios: readonly IFixtureScenario[] = [
 	{
 		label: 'Simple button',
-		entries: [
-			{ entry: statusbarEntry('$(check) Ready', 'Ready'), hoverBackground: 'var(--vscode-statusBarItem-hoverBackground)' },
-		],
+		entries: [{ entry: statusbarEntry('$(check) Ready', 'Ready'), hoverBackground: 'var(--vscode-statusBarItem-hoverBackground)' }]
 	},
 	{
 		label: 'Branch + sync split button',
 		entries: [
-			{ entry: statusbarEntry('$(git-branch) main*', 'Git Branch'), classes: ['compact-right'], hoverBackground: 'var(--vscode-statusBarItem-hoverBackground)' },
-			{ entry: statusbarEntry('$(sync) 2↓ 1↑', 'Synchronize Changes'), classes: ['compact-left'], hoverBackground: 'var(--vscode-statusBarItem-hoverBackground)' },
-		],
-	},
+			{
+				entry: statusbarEntry('$(git-branch) main*', 'Git Branch'),
+				classes: ['compact-right'],
+				hoverBackground: 'var(--vscode-statusBarItem-hoverBackground)'
+			},
+			{
+				entry: statusbarEntry('$(sync) 2↓ 1↑', 'Synchronize Changes'),
+				classes: ['compact-left'],
+				hoverBackground: 'var(--vscode-statusBarItem-hoverBackground)'
+			}
+		]
+	}
 ];
 
 function statusbarEntry(text: string, ariaLabel: string, kind?: IStatusbarEntry['kind']): IStatusbarEntry {
@@ -103,7 +137,7 @@ function statusbarEntry(text: string, ariaLabel: string, kind?: IStatusbarEntry[
 		ariaLabel,
 		tooltip: ariaLabel,
 		command: 'fixture.statusbarAction',
-		kind,
+		kind
 	};
 }
 
@@ -111,7 +145,7 @@ function renderStatusBar(
 	{ container, disposableStore, theme }: ComponentFixtureContext,
 	compact: boolean,
 	fixtureScenarios: readonly IFixtureScenario[] = scenarios,
-	simulateIssue = false,
+	simulateIssue = false
 ): void {
 	container.style.width = '760px';
 	container.style.padding = '16px';
@@ -147,14 +181,9 @@ function renderStatusBar(
 
 		for (const fixtureEntry of scenario.entries) {
 			const itemContainer = dom.append(items, dom.$('.statusbar-item.left'));
-			itemContainer.classList.add(...fixtureEntry.classes ?? []);
+			itemContainer.classList.add(...(fixtureEntry.classes ?? []));
 
-			const item = disposableStore.add(instantiationService.createInstance(
-				StatusbarEntryItem,
-				itemContainer,
-				fixtureEntry.entry,
-				nativeHoverDelegate,
-			));
+			const item = disposableStore.add(instantiationService.createInstance(StatusbarEntryItem, itemContainer, fixtureEntry.entry, nativeHoverDelegate));
 			if (fixtureEntry.hoverBackground) {
 				item.labelContainer.style.backgroundColor = fixtureEntry.hoverBackground;
 			}
@@ -168,7 +197,7 @@ function renderStatusBar(
 
 function renderZoomedOutStatusBar(
 	{ container, disposableStore, theme }: ComponentFixtureContext,
-	{ floatingPanels = false, activityBarHorizontal = true }: { floatingPanels?: boolean; activityBarHorizontal?: boolean } = {},
+	{ floatingPanels = false, activityBarHorizontal = true }: { floatingPanels?: boolean; activityBarHorizontal?: boolean } = {}
 ): void {
 	container.style.width = '520px';
 	container.style.padding = '16px';
@@ -196,12 +225,9 @@ function renderZoomedOutStatusBar(
 
 	const addItem = (items: HTMLElement, classes: string, text: string) => {
 		const itemContainer = dom.append(items, dom.$(`.statusbar-item.${classes}.has-background-color`));
-		const item = disposableStore.add(instantiationService.createInstance(
-			StatusbarEntryItem,
-			itemContainer,
-			statusbarEntry(text, text, 'remote'),
-			nativeHoverDelegate,
-		));
+		const item = disposableStore.add(
+			instantiationService.createInstance(StatusbarEntryItem, itemContainer, statusbarEntry(text, text, 'remote'), nativeHoverDelegate)
+		);
 		itemContainer.style.backgroundColor = 'var(--vscode-statusBarItem-remoteBackground)';
 		item.labelContainer.style.backgroundColor = 'var(--vscode-statusBarItem-remoteHoverBackground)';
 	};
@@ -210,52 +236,73 @@ function renderZoomedOutStatusBar(
 	addItem(rightItems, 'right.last-visible-item', '$(check) Connected');
 }
 
-export default defineThemedFixtureGroup({ path: 'workbench/statusBar/' }, {
-	DefaultDensity: defineComponentFixture({
-		labels: { kind: 'screenshot', blocksCi: true },
-		additionalThemes: ['darkHighContrast'],
-		expectedVisualDescriptions: ['Seven status-bar scenarios at default density show a first-position remote indicator plus simple, colored, two-part split, three-part split, and colored split buttons. Hover fills cover each complete colored item and meet without gaps at every split-button seam.'],
-		render: context => renderStatusBar(context, false),
-	}),
-	CompactDensity: defineComponentFixture({
-		labels: { kind: 'screenshot', blocksCi: true },
-		additionalThemes: ['darkHighContrast'],
-		expectedVisualDescriptions: ['The same seven status-bar scenarios at compact density use tighter spacing while preserving contiguous hover fills at split-button seams and full-width hover fills on colored items.'],
-		render: context => renderStatusBar(context, true),
-	}),
-	ZoomedOutDockedCorners: defineComponentFixture({
-		labels: { kind: 'screenshot', blocksCi: true },
-		expectedVisualDescriptions: ['A zoomed-out macOS Tahoe workbench shows remote status-bar item and label backgrounds clipped by the native frame curve at both bottom corners, while their remaining control corners stay small and rounded.'],
-		render: context => renderZoomedOutStatusBar(context),
-	}),
-	ZoomedOutFloatingVerticalCorners: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		expectedVisualDescriptions: ['A zoomed-out macOS Tahoe workbench with floating panels and a vertical Activity Bar keeps ordinary control-rounded status-bar item corners.'],
-		render: context => renderZoomedOutStatusBar(context, { floatingPanels: true, activityBarHorizontal: false }),
-	}),
-	ZoomedOutFloatingHorizontalCorners: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		expectedVisualDescriptions: ['A zoomed-out macOS Tahoe workbench with floating panels and a horizontal Activity Bar aligns status-bar item corners with the native window frame.'],
-		render: context => renderZoomedOutStatusBar(context, { floatingPanels: true }),
-	}),
-	Comparison_Default_Before: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		expectedVisualDescriptions: ['A hovered simple Ready button and a hovered branch plus sync split control use default density. The split control has no seam because the reported regression only affected compact density.'],
-		render: context => renderStatusBar(context, false, comparisonScenarios, true),
-	}),
-	Comparison_Default_After: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		expectedVisualDescriptions: ['A hovered simple Ready button and a hovered branch plus sync split control use default density. Their geometry matches the before fixture because the fix does not change default density.'],
-		render: context => renderStatusBar(context, false, comparisonScenarios),
-	}),
-	Comparison_Compact_Before: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		expectedVisualDescriptions: ['A hovered simple Ready button and branch plus sync split control reproduce the old compact-density cascade. The simple button remains valid, while a visible gap separates the two split-control hover regions.'],
-		render: context => renderStatusBar(context, true, comparisonScenarios, true),
-	}),
-	Comparison_Compact_After: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		expectedVisualDescriptions: ['A hovered simple Ready button and branch plus sync split control use corrected compact-density geometry. The simple button retains compact spacing and the split-control hover regions meet without a gap.'],
-		render: context => renderStatusBar(context, true, comparisonScenarios),
-	}),
-});
+export default defineThemedFixtureGroup(
+	{ path: 'workbench/statusBar/' },
+	{
+		DefaultDensity: defineComponentFixture({
+			labels: { kind: 'screenshot', blocksCi: true },
+			additionalThemes: ['darkHighContrast'],
+			expectedVisualDescriptions: [
+				'Seven status-bar scenarios at default density show a first-position remote indicator plus simple, colored, two-part split, three-part split, and colored split buttons. Hover fills cover each complete colored item and meet without gaps at every split-button seam.'
+			],
+			render: context => renderStatusBar(context, false)
+		}),
+		CompactDensity: defineComponentFixture({
+			labels: { kind: 'screenshot', blocksCi: true },
+			additionalThemes: ['darkHighContrast'],
+			expectedVisualDescriptions: [
+				'The same seven status-bar scenarios at compact density use tighter spacing while preserving contiguous hover fills at split-button seams and full-width hover fills on colored items.'
+			],
+			render: context => renderStatusBar(context, true)
+		}),
+		ZoomedOutDockedCorners: defineComponentFixture({
+			labels: { kind: 'screenshot', blocksCi: true },
+			expectedVisualDescriptions: [
+				'A zoomed-out macOS Tahoe workbench shows remote status-bar item and label backgrounds clipped by the native frame curve at both bottom corners, while their remaining control corners stay small and rounded.'
+			],
+			render: context => renderZoomedOutStatusBar(context)
+		}),
+		ZoomedOutFloatingVerticalCorners: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			expectedVisualDescriptions: [
+				'A zoomed-out macOS Tahoe workbench with floating panels and a vertical Activity Bar keeps ordinary control-rounded status-bar item corners.'
+			],
+			render: context => renderZoomedOutStatusBar(context, { floatingPanels: true, activityBarHorizontal: false })
+		}),
+		ZoomedOutFloatingHorizontalCorners: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			expectedVisualDescriptions: [
+				'A zoomed-out macOS Tahoe workbench with floating panels and a horizontal Activity Bar aligns status-bar item corners with the native window frame.'
+			],
+			render: context => renderZoomedOutStatusBar(context, { floatingPanels: true })
+		}),
+		Comparison_Default_Before: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			expectedVisualDescriptions: [
+				'A hovered simple Ready button and a hovered branch plus sync split control use default density. The split control has no seam because the reported regression only affected compact density.'
+			],
+			render: context => renderStatusBar(context, false, comparisonScenarios, true)
+		}),
+		Comparison_Default_After: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			expectedVisualDescriptions: [
+				'A hovered simple Ready button and a hovered branch plus sync split control use default density. Their geometry matches the before fixture because the fix does not change default density.'
+			],
+			render: context => renderStatusBar(context, false, comparisonScenarios)
+		}),
+		Comparison_Compact_Before: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			expectedVisualDescriptions: [
+				'A hovered simple Ready button and branch plus sync split control reproduce the old compact-density cascade. The simple button remains valid, while a visible gap separates the two split-control hover regions.'
+			],
+			render: context => renderStatusBar(context, true, comparisonScenarios, true)
+		}),
+		Comparison_Compact_After: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			expectedVisualDescriptions: [
+				'A hovered simple Ready button and branch plus sync split control use corrected compact-density geometry. The simple button retains compact spacing and the split-control hover regions meet without a gap.'
+			],
+			render: context => renderStatusBar(context, true, comparisonScenarios)
+		})
+	}
+);

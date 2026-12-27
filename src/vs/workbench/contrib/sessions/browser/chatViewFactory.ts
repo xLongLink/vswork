@@ -16,7 +16,6 @@ export const IChatViewFactory = createDecorator<IChatViewFactory>('chatViewFacto
  * concrete view implementations, which live in `sessions/contrib/chat/`.
  */
 export interface IChatViewFactory {
-
 	readonly _serviceBrand: undefined;
 
 	/** Entry-owned metrics for chat inputs composed outside a chat view, such as automation prompts. */

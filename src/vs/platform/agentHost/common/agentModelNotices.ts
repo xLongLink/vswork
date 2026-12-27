@@ -34,12 +34,11 @@ export function createAgentModelNoticesMeta(source: ModelNoticeSource): Record<s
 			warningText[code || 'warning'] = message;
 		}
 	}
-	const rowWarning = source.warningMessages?.find(({ message }) => !!message)?.message
-		?? warningText[PENDING_DEPRECATION_WARNING_CODE];
+	const rowWarning = source.warningMessages?.find(({ message }) => !!message)?.message ?? warningText[PENDING_DEPRECATION_WARNING_CODE];
 	const result = {
 		...(Object.keys(warningText).length > 0 ? { warningText } : {}),
 		...(Object.keys(infoText).length > 0 ? { infoText } : {}),
-		...(rowWarning ? { rowWarning } : {}),
+		...(rowWarning ? { rowWarning } : {})
 	};
 	return Object.keys(result).length > 0 ? result : undefined;
 }
@@ -50,7 +49,7 @@ export function readAgentModelNoticesMeta(model: IAgentModelInfo | SessionModelI
 	return {
 		warningText: asStringDictionary(meta?.warningText),
 		infoText: asStringDictionary(meta?.infoText),
-		rowWarning: typeof meta?.rowWarning === 'string' && meta.rowWarning.length > 0 ? meta.rowWarning : undefined,
+		rowWarning: typeof meta?.rowWarning === 'string' && meta.rowWarning.length > 0 ? meta.rowWarning : undefined
 	};
 }
 
@@ -58,7 +57,8 @@ function asStringDictionary(value: unknown): Record<string, string> | undefined 
 	if (!value || typeof value !== 'object' || Array.isArray(value)) {
 		return undefined;
 	}
-	const entries = Object.entries(value).filter((entry): entry is [string, string] =>
-		entry[0].length > 0 && typeof entry[1] === 'string' && entry[1].length > 0);
+	const entries = Object.entries(value).filter(
+		(entry): entry is [string, string] => entry[0].length > 0 && typeof entry[1] === 'string' && entry[1].length > 0
+	);
 	return entries.length > 0 ? Object.fromEntries(entries) : undefined;
 }

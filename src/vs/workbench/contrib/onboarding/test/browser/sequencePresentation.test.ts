@@ -20,7 +20,15 @@ import { SpotlightPresentation } from '../../browser/spotlight/spotlightPresenta
 import { ISpotlightStep, SPOTLIGHT_PRESENTATION_KIND } from '../../browser/spotlight/spotlightTypes.js';
 import { IOnboardingRunContext } from '../../common/onboardingPresentation.js';
 import { IOnboardingRunResult, IOnboardingScenario, OnboardingDismissReason, OnboardingOutcome } from '../../common/onboardingScenario.js';
-import { IOnboardingSequencePayload, IOnboardingSequenceStep, IOnboardingSequenceStepContext, IOnboardingSequenceStepPresentation, IOnboardingSequenceStepResult, ONBOARDING_SEQUENCE_PRESENTATION_KIND, onboardingSequenceStepPresentationRegistry } from '../../common/onboardingSequence.js';
+import {
+	IOnboardingSequencePayload,
+	IOnboardingSequenceStep,
+	IOnboardingSequenceStepContext,
+	IOnboardingSequenceStepPresentation,
+	IOnboardingSequenceStepResult,
+	ONBOARDING_SEQUENCE_PRESENTATION_KIND,
+	onboardingSequenceStepPresentationRegistry
+} from '../../common/onboardingSequence.js';
 import { NullTelemetryService } from '../../../../../platform/telemetry/common/telemetryUtils.js';
 import { TestDialogService } from '../../../../../platform/dialogs/test/common/testDialogService.js';
 
@@ -30,8 +38,8 @@ class TestVisualStepPresentation implements IOnboardingSequenceStepPresentation 
 
 	constructor(
 		readonly kind: string,
-		private readonly _actions: Map<string, IOnboardingSequenceStepResult[]>,
-	) { }
+		private readonly _actions: Map<string, IOnboardingSequenceStepResult[]>
+	) {}
 
 	async runStep(step: IOnboardingSequenceStep, context: IOnboardingSequenceStepContext): Promise<IOnboardingSequenceStepResult> {
 		this.contexts.push({
@@ -39,7 +47,7 @@ class TestVisualStepPresentation implements IOnboardingSequenceStepPresentation 
 			index: context.visualStepIndex,
 			count: context.visualStepCount,
 			canGoBack: context.canGoBack,
-			isLast: context.isLastVisualStep,
+			isLast: context.isLastVisualStep
 		});
 		return this._actions.get(step.id)?.shift() ?? { action: 'next', shown: true };
 	}
@@ -65,8 +73,8 @@ suite('OnboardingSequencePresentation', () => {
 			trigger: { kind: 'auto' },
 			presentation: {
 				kind: ONBOARDING_SEQUENCE_PRESENTATION_KIND,
-				payload: { steps },
-			},
+				payload: { steps }
+			}
 		};
 	}
 
@@ -91,7 +99,17 @@ suite('OnboardingSequencePresentation', () => {
 		mainWindow.document.body.appendChild(container);
 		disposables.add({ dispose: () => container.remove() });
 		const contextKeyService = disposables.add(new ContextKeyService(new TestConfigurationService()));
-		const spotlight = disposables.add(new SpotlightPresentation(new SequenceTestLayoutService(container), new TestHostService(), contextKeyService, new TestConfigurationService(), NullTelemetryService, new TestDialogService(), new TestQuickInputService()));
+		const spotlight = disposables.add(
+			new SpotlightPresentation(
+				new SequenceTestLayoutService(container),
+				new TestHostService(),
+				contextKeyService,
+				new TestConfigurationService(),
+				NullTelemetryService,
+				new TestDialogService(),
+				new TestQuickInputService()
+			)
+		);
 		disposables.add(onboardingSequenceStepPresentationRegistry.register(spotlight));
 		disposables.add(onboardingSequenceStepPresentationRegistry.register(new RunOnboardingStepPresentation()));
 		const counters: string[] = [];
@@ -100,7 +118,7 @@ suite('OnboardingSequencePresentation', () => {
 				open: () => {
 					counters.push(container.getElementsByClassName('spotlight-callout-counter')[0].textContent ?? '');
 					target.click();
-				},
+				}
 			});
 			return target;
 		};
@@ -112,26 +130,32 @@ suite('OnboardingSequencePresentation', () => {
 			title: id,
 			description: id,
 			openTarget: true,
-			advanceOnTargetClick: true,
+			advanceOnTargetClick: true
 		});
 		const presentation = disposables.add(new OnboardingSequencePresentation());
 
-		const result = await presentation.run(createScenario([
-			{ id: 'first', kind: SPOTLIGHT_PRESENTATION_KIND, payload: spotlightStep('first') },
-			{ id: 'script', kind: RUN_ONBOARDING_STEP_KIND, payload: { run: () => undefined } },
-			{ id: 'second', kind: SPOTLIGHT_PRESENTATION_KIND, payload: spotlightStep('second') },
-		]), context());
+		const result = await presentation.run(
+			createScenario([
+				{ id: 'first', kind: SPOTLIGHT_PRESENTATION_KIND, payload: spotlightStep('first') },
+				{ id: 'script', kind: RUN_ONBOARDING_STEP_KIND, payload: { run: () => undefined } },
+				{ id: 'second', kind: SPOTLIGHT_PRESENTATION_KIND, payload: spotlightStep('second') }
+			]),
+			context()
+		);
 
-		assert.deepStrictEqual({ counters, result }, {
-			counters: ['1 of 2', '2 of 2'],
-			result: {
-				outcome: OnboardingOutcome.Completed,
-				shown: true,
-				dismissReason: OnboardingDismissReason.TargetClick,
-				lastStepIndex: 2,
-				stepCount: 3,
-			},
-		});
+		assert.deepStrictEqual(
+			{ counters, result },
+			{
+				counters: ['1 of 2', '2 of 2'],
+				result: {
+					outcome: OnboardingOutcome.Completed,
+					shown: true,
+					dismissReason: OnboardingDismissReason.TargetClick,
+					lastStepIndex: 2,
+					stepCount: 3
+				}
+			}
+		);
 	});
 
 	test('counts only visual steps while retaining sequence indices in the result', async () => {
@@ -142,61 +166,83 @@ suite('OnboardingSequencePresentation', () => {
 		const runCalls: string[] = [];
 		const presentation = disposables.add(new OnboardingSequencePresentation());
 
-		const result = await presentation.run(createScenario([
-			{ id: 'first', kind: visualKind, payload: undefined },
-			{ id: 'script', kind: RUN_ONBOARDING_STEP_KIND, payload: { run: () => runCalls.push('script') } },
-			{ id: 'second', kind: visualKind, payload: undefined },
-		]), context());
+		const result = await presentation.run(
+			createScenario([
+				{ id: 'first', kind: visualKind, payload: undefined },
+				{ id: 'script', kind: RUN_ONBOARDING_STEP_KIND, payload: { run: () => runCalls.push('script') } },
+				{ id: 'second', kind: visualKind, payload: undefined }
+			]),
+			context()
+		);
 
-		assert.deepStrictEqual({ contexts: visual.contexts, runCalls, result }, {
-			contexts: [
-				{ id: 'first', index: 0, count: 2, canGoBack: false, isLast: false },
-				{ id: 'second', index: 1, count: 2, canGoBack: true, isLast: true },
-			],
-			runCalls: ['script'],
-			result: {
-				outcome: OnboardingOutcome.Completed,
-				shown: true,
-				dismissReason: OnboardingDismissReason.Completed,
-				lastStepIndex: 2,
-				stepCount: 3,
-			},
-		});
+		assert.deepStrictEqual(
+			{ contexts: visual.contexts, runCalls, result },
+			{
+				contexts: [
+					{ id: 'first', index: 0, count: 2, canGoBack: false, isLast: false },
+					{ id: 'second', index: 1, count: 2, canGoBack: true, isLast: true }
+				],
+				runCalls: ['script'],
+				result: {
+					outcome: OnboardingOutcome.Completed,
+					shown: true,
+					dismissReason: OnboardingDismissReason.Completed,
+					lastStepIndex: 2,
+					stepCount: 3
+				}
+			}
+		);
 	});
 
 	test('reports a user-visible run step as shown when preceding visuals are skipped', async () => {
 		const visualKind = `test-visual-${kindSeed++}`;
-		const visual = new TestVisualStepPresentation(visualKind, new Map([
-			['skipped', [{ action: 'skipStep', shown: false }]],
-		]));
+		const visual = new TestVisualStepPresentation(visualKind, new Map([['skipped', [{ action: 'skipStep', shown: false }]]]));
 		disposables.add(onboardingSequenceStepPresentationRegistry.register(visual));
 		disposables.add(onboardingSequenceStepPresentationRegistry.register(new RunOnboardingStepPresentation()));
 		const presentation = disposables.add(new OnboardingSequencePresentation());
 		let impressions = 0;
 
-		const result = await presentation.run(createScenario([
-			{ id: 'skipped', kind: visualKind, payload: undefined },
-			{ id: 'hidden', kind: RUN_ONBOARDING_STEP_KIND, payload: { run: () => ({ shown: false }) } },
-			{ id: 'script', kind: RUN_ONBOARDING_STEP_KIND, payload: { run: () => ({ shown: true }) } },
-		]), { ...context(), onDidShow: () => impressions++ });
+		const result = await presentation.run(
+			createScenario([
+				{ id: 'skipped', kind: visualKind, payload: undefined },
+				{ id: 'hidden', kind: RUN_ONBOARDING_STEP_KIND, payload: { run: () => ({ shown: false }) } },
+				{ id: 'script', kind: RUN_ONBOARDING_STEP_KIND, payload: { run: () => ({ shown: true }) } }
+			]),
+			{ ...context(), onDidShow: () => impressions++ }
+		);
 
-		assert.deepStrictEqual({ impressions, result }, {
-			impressions: 1,
-			result: {
-				outcome: OnboardingOutcome.Completed,
-				shown: true,
-				dismissReason: OnboardingDismissReason.Completed,
-				lastStepIndex: 2,
-				stepCount: 3,
-			},
-		});
+		assert.deepStrictEqual(
+			{ impressions, result },
+			{
+				impressions: 1,
+				result: {
+					outcome: OnboardingOutcome.Completed,
+					shown: true,
+					dismissReason: OnboardingDismissReason.Completed,
+					lastStepIndex: 2,
+					stepCount: 3
+				}
+			}
+		);
 	});
 
 	test('Back skips run steps and forward traversal runs them at most once', async () => {
 		const visualKind = `test-visual-${kindSeed++}`;
 		const actions = new Map<string, IOnboardingSequenceStepResult[]>([
-			['first', [{ action: 'next', shown: true }, { action: 'next', shown: true }]],
-			['second', [{ action: 'back', shown: true }, { action: 'next', shown: true }]],
+			[
+				'first',
+				[
+					{ action: 'next', shown: true },
+					{ action: 'next', shown: true }
+				]
+			],
+			[
+				'second',
+				[
+					{ action: 'back', shown: true },
+					{ action: 'next', shown: true }
+				]
+			]
 		]);
 		const visual = new TestVisualStepPresentation(visualKind, actions);
 		disposables.add(onboardingSequenceStepPresentationRegistry.register(visual));
@@ -204,23 +250,29 @@ suite('OnboardingSequencePresentation', () => {
 		let runCount = 0;
 		const presentation = disposables.add(new OnboardingSequencePresentation());
 
-		const result = await presentation.run(createScenario([
-			{ id: 'first', kind: visualKind, payload: undefined },
-			{ id: 'script', kind: RUN_ONBOARDING_STEP_KIND, payload: { run: () => runCount++ } },
-			{ id: 'second', kind: visualKind, payload: undefined },
-		]), context());
+		const result = await presentation.run(
+			createScenario([
+				{ id: 'first', kind: visualKind, payload: undefined },
+				{ id: 'script', kind: RUN_ONBOARDING_STEP_KIND, payload: { run: () => runCount++ } },
+				{ id: 'second', kind: visualKind, payload: undefined }
+			]),
+			context()
+		);
 
-		assert.deepStrictEqual({ ids: visual.contexts.map(item => item.id), runCount, result }, {
-			ids: ['first', 'second', 'first', 'second'],
-			runCount: 1,
-			result: {
-				outcome: OnboardingOutcome.Completed,
-				shown: true,
-				dismissReason: OnboardingDismissReason.Completed,
-				lastStepIndex: 2,
-				stepCount: 3,
-			},
-		});
+		assert.deepStrictEqual(
+			{ ids: visual.contexts.map(item => item.id), runCount, result },
+			{
+				ids: ['first', 'second', 'first', 'second'],
+				runCount: 1,
+				result: {
+					outcome: OnboardingOutcome.Completed,
+					shown: true,
+					dismissReason: OnboardingDismissReason.Completed,
+					lastStepIndex: 2,
+					stepCount: 3
+				}
+			}
+		);
 	});
 
 	test('reports run errors and continues to the next step', async () => {
@@ -234,22 +286,36 @@ suite('OnboardingSequencePresentation', () => {
 		const presentation = disposables.add(new OnboardingSequencePresentation());
 
 		try {
-			const result = await presentation.run(createScenario([
-				{ id: 'script', kind: RUN_ONBOARDING_STEP_KIND, payload: { run: () => { throw new Error('run failed'); } } },
-				{ id: 'visual', kind: visualKind, payload: undefined },
-			]), context());
+			const result = await presentation.run(
+				createScenario([
+					{
+						id: 'script',
+						kind: RUN_ONBOARDING_STEP_KIND,
+						payload: {
+							run: () => {
+								throw new Error('run failed');
+							}
+						}
+					},
+					{ id: 'visual', kind: visualKind, payload: undefined }
+				]),
+				context()
+			);
 
-			assert.deepStrictEqual({ errors, ids: visual.contexts.map(item => item.id), result }, {
-				errors: ['run failed'],
-				ids: ['visual'],
-				result: {
-					outcome: OnboardingOutcome.Completed,
-					shown: true,
-					dismissReason: OnboardingDismissReason.Completed,
-					lastStepIndex: 1,
-					stepCount: 2,
-				},
-			});
+			assert.deepStrictEqual(
+				{ errors, ids: visual.contexts.map(item => item.id), result },
+				{
+					errors: ['run failed'],
+					ids: ['visual'],
+					result: {
+						outcome: OnboardingOutcome.Completed,
+						shown: true,
+						dismissReason: OnboardingDismissReason.Completed,
+						lastStepIndex: 1,
+						stepCount: 2
+					}
+				}
+			);
 		} finally {
 			setUnexpectedErrorHandler(originalErrorHandler);
 		}
@@ -263,41 +329,48 @@ suite('OnboardingSequencePresentation', () => {
 		const abort = disposables.add(new Emitter<void>());
 		let tokenCancelled = false;
 		let signalStarted!: () => void;
-		const started = new Promise<void>(resolve => signalStarted = resolve);
+		const started = new Promise<void>(resolve => (signalStarted = resolve));
 		const presentation = disposables.add(new OnboardingSequencePresentation());
 
-		const resultPromise = presentation.run(createScenario([
-			{ id: 'before', kind: visualKind, payload: undefined },
-			{
-				id: 'script',
-				kind: RUN_ONBOARDING_STEP_KIND,
-				payload: {
-					run: (token: CancellationToken) => new Promise<void>(resolve => {
-						signalStarted();
-						const listener = token.onCancellationRequested(() => {
-							listener.dispose();
-							tokenCancelled = true;
-							resolve();
-						});
-					}),
+		const resultPromise = presentation.run(
+			createScenario([
+				{ id: 'before', kind: visualKind, payload: undefined },
+				{
+					id: 'script',
+					kind: RUN_ONBOARDING_STEP_KIND,
+					payload: {
+						run: (token: CancellationToken) =>
+							new Promise<void>(resolve => {
+								signalStarted();
+								const listener = token.onCancellationRequested(() => {
+									listener.dispose();
+									tokenCancelled = true;
+									resolve();
+								});
+							})
+					}
 				},
-			},
-			{ id: 'after', kind: visualKind, payload: undefined },
-		]), context(abort.event));
+				{ id: 'after', kind: visualKind, payload: undefined }
+			]),
+			context(abort.event)
+		);
 		await started;
 		abort.fire();
 		const result: IOnboardingRunResult = await resultPromise;
 
-		assert.deepStrictEqual({ tokenCancelled, visualRuns: visual.contexts.map(item => item.id), result }, {
-			tokenCancelled: true,
-			visualRuns: ['before'],
-			result: {
-				outcome: OnboardingOutcome.Aborted,
-				shown: true,
-				dismissReason: OnboardingDismissReason.Aborted,
-				lastStepIndex: 1,
-				stepCount: 3,
-			},
-		});
+		assert.deepStrictEqual(
+			{ tokenCancelled, visualRuns: visual.contexts.map(item => item.id), result },
+			{
+				tokenCancelled: true,
+				visualRuns: ['before'],
+				result: {
+					outcome: OnboardingOutcome.Aborted,
+					shown: true,
+					dismissReason: OnboardingDismissReason.Aborted,
+					lastStepIndex: 1,
+					stepCount: 3
+				}
+			}
+		);
 	});
 });

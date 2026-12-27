@@ -51,7 +51,16 @@ import { IEditorOpenContext } from '../../../../common/editor.js';
 import { IEditorGroup } from '../../../../services/editor/common/editorGroupsService.js';
 import { getSimpleCodeEditorWidgetOptions, getSimpleEditorOptions } from '../../../codeEditor/browser/simpleEditorOptions.js';
 import { IListDataItem, ListSettingWidget, SettingListEvent } from '../../../preferences/browser/settingsWidgets.js';
-import { settingsSashBorder, settingsSelectBackground, settingsSelectBorder, settingsSelectForeground, settingsSelectListBorder, settingsTextInputBackground, settingsTextInputBorder, settingsTextInputForeground } from '../../../preferences/common/settingsEditorColorRegistry.js';
+import {
+	settingsSashBorder,
+	settingsSelectBackground,
+	settingsSelectBorder,
+	settingsSelectForeground,
+	settingsSelectListBorder,
+	settingsTextInputBackground,
+	settingsTextInputBorder,
+	settingsTextInputForeground
+} from '../../../preferences/common/settingsEditorColorRegistry.js';
 import { sandboxProfileGroups, SandboxProfilesInput } from './sandboxProfilesInput.js';
 import './media/sandboxProfiles.css';
 
@@ -60,8 +69,17 @@ const $ = dom.$;
 const SANDBOX_PROFILE_SCHEME = 'vscode-sandbox-profile';
 const jsonSchemaRegistry = Registry.as<IJSONContributionRegistry>(JSONExtensions.JSONContribution);
 
-const inputStyles = getInputBoxStyle({ inputBackground: settingsTextInputBackground, inputForeground: settingsTextInputForeground, inputBorder: settingsTextInputBorder });
-const selectStyles = getSelectBoxStyles({ selectBackground: settingsSelectBackground, selectForeground: settingsSelectForeground, selectBorder: settingsSelectBorder, selectListBorder: settingsSelectListBorder });
+const inputStyles = getInputBoxStyle({
+	inputBackground: settingsTextInputBackground,
+	inputForeground: settingsTextInputForeground,
+	inputBorder: settingsTextInputBorder
+});
+const selectStyles = getSelectBoxStyles({
+	selectBackground: settingsSelectBackground,
+	selectForeground: settingsSelectForeground,
+	selectBorder: settingsSelectBorder,
+	selectListBorder: settingsSelectListBorder
+});
 
 interface IProfileRow {
 	readonly id: string;
@@ -83,8 +101,8 @@ class ProfileRowRenderer implements IListRenderer<IProfileRow, IProfileRowTempla
 	constructor(
 		private readonly _onDelete: (row: IProfileRow) => void,
 		private readonly _instantiationService: IInstantiationService,
-		private readonly _hoverService: IHoverService,
-	) { }
+		private readonly _hoverService: IHoverService
+	) {}
 
 	renderTemplate(container: HTMLElement): IProfileRowTemplate {
 		const disposables = new DisposableStore();
@@ -101,7 +119,9 @@ class ProfileRowRenderer implements IListRenderer<IProfileRow, IProfileRowTempla
 		};
 		const toolbar = disposables.add(this._instantiationService.createInstance(WorkbenchToolBar, actions, { hoverDelegate: this._hoverDelegate }));
 		toolbar.setActions([
-			disposables.add(new Action('sandboxProfiles.deleteRow', localize('delete', "Delete Profile"), ThemeIcon.asClassName(Codicon.trash), true, run(this._onDelete))),
+			disposables.add(
+				new Action('sandboxProfiles.deleteRow', localize('delete', 'Delete Profile'), ThemeIcon.asClassName(Codicon.trash), true, run(this._onDelete))
+			)
 		]);
 		return template;
 	}
@@ -139,7 +159,8 @@ export class SandboxProfilesEditor extends EditorPane {
 	private readonly _invalidJson = new Set<CodeEditorWidget>();
 	private _bodyScrollable!: DomScrollableElement;
 
-	constructor(group: IEditorGroup,
+	constructor(
+		group: IEditorGroup,
 		@ITelemetryService telemetry: ITelemetryService,
 		@IThemeService theme: IThemeService,
 		@IStorageService storage: IStorageService,
@@ -149,8 +170,10 @@ export class SandboxProfilesEditor extends EditorPane {
 		@IHoverService private readonly _hoverService: IHoverService,
 		@IModelService private readonly _modelService: IModelService,
 		@ILanguageService private readonly _languageService: ILanguageService,
-		@IConfigurationService private readonly _configurationService: IConfigurationService,
-	) { super(SandboxProfilesEditor.ID, group, telemetry, theme, storage); }
+		@IConfigurationService private readonly _configurationService: IConfigurationService
+	) {
+		super(SandboxProfilesEditor.ID, group, telemetry, theme, storage);
+	}
 
 	private get _profileInput(): SandboxProfilesInput | undefined {
 		return this.input instanceof SandboxProfilesInput ? this.input : undefined;
@@ -160,50 +183,79 @@ export class SandboxProfilesEditor extends EditorPane {
 	protected override createEditor(parent: HTMLElement): void {
 		this._root = dom.append(parent, $('.sandbox-profiles-editor'));
 		const sidebarView = dom.append(this._root, $('.sidebar-view'));
-		const newProfile = this._newProfileButton = this._register(new Button(dom.append(sidebarView, $('.new-profile-button')), defaultButtonStyles));
-		newProfile.label = localize('new', "New Profile");
+		const newProfile = (this._newProfileButton = this._register(new Button(dom.append(sidebarView, $('.new-profile-button')), defaultButtonStyles)));
+		newProfile.label = localize('new', 'New Profile');
 		this._register(newProfile.onDidClick(() => this._createProfile()));
-		this._list = this._register(this._instantiationService.createInstance(WorkbenchList<IProfileRow>, 'SandboxProfiles', dom.append(sidebarView, $('.profiles-list')),
-			{ getHeight: () => 22, getTemplateId: () => ProfileRowRenderer.ID } satisfies IListVirtualDelegate<IProfileRow>,
-			[this._register(new ProfileRowRenderer(row => this._deleteProfile(row), this._instantiationService, this._hoverService))], {
-			multipleSelectionSupport: false,
-			setRowLineHeight: false,
-			horizontalScrolling: false,
-			openOnSingleClick: true,
-			identityProvider: { getId: row => row.id },
-			accessibilityProvider: {
-				getAriaLabel: row => row.name,
-				getWidgetAriaLabel: () => localize('library', "Sandbox profiles"),
-			},
-		}));
+		this._list = this._register(
+			this._instantiationService.createInstance(
+				WorkbenchList<IProfileRow>,
+				'SandboxProfiles',
+				dom.append(sidebarView, $('.profiles-list')),
+				{ getHeight: () => 22, getTemplateId: () => ProfileRowRenderer.ID } satisfies IListVirtualDelegate<IProfileRow>,
+				[this._register(new ProfileRowRenderer(row => this._deleteProfile(row), this._instantiationService, this._hoverService))],
+				{
+					multipleSelectionSupport: false,
+					setRowLineHeight: false,
+					horizontalScrolling: false,
+					openOnSingleClick: true,
+					identityProvider: { getId: row => row.id },
+					accessibilityProvider: {
+						getAriaLabel: row => row.name,
+						getWidgetAriaLabel: () => localize('library', 'Sandbox profiles')
+					}
+				}
+			)
+		);
 		this._register(this._list.onDidChangeSelection(event => this._onDidSelectRow(event.elements[0])));
 
 		const contentsView = dom.append(this._root, $('.contents-view'));
 		this._header = dom.append(contentsView, $('.profile-header'));
 		const bodyContent = $('.profile-body-content');
 		this._body = dom.append(bodyContent, $('.profile-body-inner'));
-		const bodyScrollable = this._bodyScrollable = this._register(new DomScrollableElement(bodyContent, { vertical: ScrollbarVisibility.Auto, horizontal: ScrollbarVisibility.Hidden, useShadows: true }));
+		const bodyScrollable = (this._bodyScrollable = this._register(
+			new DomScrollableElement(bodyContent, { vertical: ScrollbarVisibility.Auto, horizontal: ScrollbarVisibility.Hidden, useShadows: true })
+		));
 		dom.append(contentsView, bodyScrollable.getDomNode()).classList.add('profile-body');
-		const resizeObserver = this._register(new dom.DisposableResizeObserver('sandboxProfilesBody', () => bodyScrollable.scanDomNode(), dom.getWindow(parent)));
+		const resizeObserver = this._register(
+			new dom.DisposableResizeObserver('sandboxProfilesBody', () => bodyScrollable.scanDomNode(), dom.getWindow(parent))
+		);
 		this._register(resizeObserver.observe(this._body));
 		this._register(resizeObserver.observe(bodyContent));
 
 		this._splitView = this._register(new SplitView(this._root, { orientation: Orientation.HORIZONTAL, proportionalLayout: true }));
-		this._splitView.addView({
-			onDidChange: Event.None, element: sidebarView, minimumSize: 160, maximumSize: 320,
-			layout: (width, _offset, height) => {
-				sidebarView.style.width = `${width}px`;
-				if (height) {
-					const listHeight = height - 40;
-					this._list.getHTMLElement().style.height = `${listHeight}px`;
-					this._list.layout(listHeight, width);
+		this._splitView.addView(
+			{
+				onDidChange: Event.None,
+				element: sidebarView,
+				minimumSize: 160,
+				maximumSize: 320,
+				layout: (width, _offset, height) => {
+					sidebarView.style.width = `${width}px`;
+					if (height) {
+						const listHeight = height - 40;
+						this._list.getHTMLElement().style.height = `${listHeight}px`;
+						this._list.layout(listHeight, width);
+					}
 				}
 			},
-		}, 220, undefined, true);
-		this._splitView.addView({
-			onDidChange: Event.None, element: contentsView, minimumSize: 360, maximumSize: Number.POSITIVE_INFINITY,
-			layout: width => { contentsView.style.width = `${width}px`; },
-		}, Sizing.Distribute, undefined, true);
+			220,
+			undefined,
+			true
+		);
+		this._splitView.addView(
+			{
+				onDidChange: Event.None,
+				element: contentsView,
+				minimumSize: 360,
+				maximumSize: Number.POSITIVE_INFINITY,
+				layout: width => {
+					contentsView.style.width = `${width}px`;
+				}
+			},
+			Sizing.Distribute,
+			undefined,
+			true
+		);
 		this.updateStyles();
 	}
 
@@ -228,16 +280,23 @@ export class SandboxProfilesEditor extends EditorPane {
 		}
 	}
 
-	override async setInput(input: SandboxProfilesInput, options: IEditorOptions | undefined, context: IEditorOpenContext, token: CancellationToken): Promise<void> {
+	override async setInput(
+		input: SandboxProfilesInput,
+		options: IEditorOptions | undefined,
+		context: IEditorOpenContext,
+		token: CancellationToken
+	): Promise<void> {
 		await super.setInput(input, options, context, token);
 		if (!token.isCancellationRequested) {
 			const listeners = new DisposableStore();
 			listeners.add(input.onDidSelect(() => this._render(input)));
-			listeners.add(input.onDidChangeProfiles(() => {
-				this._renderList(input);
-				// Another window can take or free the name being edited.
-				this._nameInput?.validate();
-			}));
+			listeners.add(
+				input.onDidChangeProfiles(() => {
+					this._renderList(input);
+					// Another window can take or free the name being edited.
+					this._nameInput?.validate();
+				})
+			);
 			this._selectionListener.value = listeners;
 			this._render(input);
 		}
@@ -254,19 +313,24 @@ export class SandboxProfilesEditor extends EditorPane {
 	/** Saves pending valid changes, then asks before discarding changes that can't be saved. */
 	private async _confirmDiscard(input: SandboxProfilesInput): Promise<boolean> {
 		input.flush();
-		return !input.isDirty() || (await this._dialogs.confirm({
-			message: localize('discardPrompt', "Discard unsaved profile changes?"),
-			primaryButton: localize('discard', "&&Discard Changes"),
-		})).confirmed;
+		return (
+			!input.isDirty() ||
+			(
+				await this._dialogs.confirm({
+					message: localize('discardPrompt', 'Discard unsaved profile changes?'),
+					primaryButton: localize('discard', '&&Discard Changes')
+				})
+			).confirmed
+		);
 	}
 
 	/** Like the Profiles editor, New Profile saves a profile right away and selects its name to rename it. */
 	private async _createProfile(): Promise<void> {
 		const input = this._profileInput;
-		if (input && await this._confirmDiscard(input)) {
+		if (input && (await this._confirmDiscard(input))) {
 			this._showNameValidation = false;
 			const profile = input.createProfile();
-			status(localize('created', "Sandbox profile {0} created.", profile.name));
+			status(localize('created', 'Sandbox profile {0} created.', profile.name));
 			this._nameInput?.focus();
 			this._nameInput?.select();
 		}
@@ -277,14 +341,18 @@ export class SandboxProfilesEditor extends EditorPane {
 		if (!input) {
 			return;
 		}
-		if ((await this._dialogs.confirm({
-			type: 'warning',
-			message: localize('deletePrompt', "Delete sandbox profile '{0}'?", row.name),
-			detail: localize('deleteDetail', "This removes the profile from this machine."),
-			primaryButton: localize('deleteButton', "&&Delete"),
-		})).confirmed) {
+		if (
+			(
+				await this._dialogs.confirm({
+					type: 'warning',
+					message: localize('deletePrompt', "Delete sandbox profile '{0}'?", row.name),
+					detail: localize('deleteDetail', 'This removes the profile from this machine.'),
+					primaryButton: localize('deleteButton', '&&Delete')
+				})
+			).confirmed
+		) {
 			input.deleteProfile(row.id);
-			status(localize('deleted', "Sandbox profile {0} deleted.", row.name));
+			status(localize('deleted', 'Sandbox profile {0} deleted.', row.name));
 		}
 	}
 
@@ -324,8 +392,11 @@ export class SandboxProfilesEditor extends EditorPane {
 		const draft = input.draft;
 		if (!draft) {
 			const empty = dom.append(this._header, $('.profiles-empty'));
-			dom.append(empty, $('h2.section-title', {}, localize('noProfiles', "No Sandbox Profiles")));
-			dom.append(empty, $('p.section-description', {}, localize('noProfilesDescription', "Select New Profile to create a profile from your current sandbox settings.")));
+			dom.append(empty, $('h2.section-title', {}, localize('noProfiles', 'No Sandbox Profiles')));
+			dom.append(
+				empty,
+				$('p.section-description', {}, localize('noProfilesDescription', 'Select New Profile to create a profile from your current sandbox settings.'))
+			);
 			this._bodyScrollable.scanDomNode();
 			return;
 		}
@@ -334,29 +405,33 @@ export class SandboxProfilesEditor extends EditorPane {
 		dom.append(heading, renderIcon(Codicon.settings)).setAttribute('aria-hidden', 'true');
 		const title = dom.append(heading, $('h2.section-title'));
 		title.textContent = draft.name;
-		dom.append(this._header, $('p.section-description', {}, localize('autoSaveDescription', "Changes are saved automatically on this machine.")));
+		dom.append(this._header, $('p.section-description', {}, localize('autoSaveDescription', 'Changes are saved automatically on this machine.')));
 
 		const nameRow = dom.append(this._header, $('.inline-field'));
-		dom.append(nameRow, $('label.inline-field-label', {}, localize('name', "Name")));
-		const nameInput = this._nameInput = this._controls.add(new InputBox(dom.append(nameRow, $('.inline-field-control')), this._contextViewService, {
-			inputBoxStyles: inputStyles,
-			ariaLabel: localize('profileName', "Profile Name"),
-			placeholder: localize('profileName', "Profile Name"),
-			validationOptions: {
-				validation: () => {
-					const message = this._showNameValidation ? input.validationMessage : undefined;
-					return message ? { content: message, type: MessageType.ERROR } : null;
-				},
-			},
-		}));
+		dom.append(nameRow, $('label.inline-field-label', {}, localize('name', 'Name')));
+		const nameInput = (this._nameInput = this._controls.add(
+			new InputBox(dom.append(nameRow, $('.inline-field-control')), this._contextViewService, {
+				inputBoxStyles: inputStyles,
+				ariaLabel: localize('profileName', 'Profile Name'),
+				placeholder: localize('profileName', 'Profile Name'),
+				validationOptions: {
+					validation: () => {
+						const message = this._showNameValidation ? input.validationMessage : undefined;
+						return message ? { content: message, type: MessageType.ERROR } : null;
+					}
+				}
+			})
+		));
 		nameInput.value = draft.name;
-		this._controls.add(nameInput.onDidChange(value => {
-			draft.name = value;
-			this._showNameValidation = true;
-			nameInput.validate();
-			input.changed();
-			title.textContent = value.trim() || input.profiles.find(profile => profile.id === draft.id)?.name || '';
-		}));
+		this._controls.add(
+			nameInput.onDidChange(value => {
+				draft.name = value;
+				this._showNameValidation = true;
+				nameInput.validate();
+				input.changed();
+				title.textContent = value.trim() || input.profiles.find(profile => profile.id === draft.id)?.name || '';
+			})
+		);
 
 		const settings = draft.settings;
 		const properties = Registry.as<IConfigurationRegistry>(Extensions.Configuration).getConfigurationProperties();
@@ -367,18 +442,50 @@ export class SandboxProfilesEditor extends EditorPane {
 				const description = describe(schema);
 				const value = settings[key];
 				if (schema?.type === 'boolean') {
-					this._boolRow(label, description, value === true, checked => { settings[key] = checked; input.changed(); });
+					this._boolRow(label, description, value === true, checked => {
+						settings[key] = checked;
+						input.changed();
+					});
 				} else if (key === Sandbox.AgentSandboxEnabled) {
 					const values = (schema?.enum ?? []).map(String);
 					const control = dom.append(this._settingRow(this._body, label, description), $('.setting-item-select'));
-					const select = this._controls.add(new SelectBox(values.map((text, index) => ({ text, description: schema?.enumDescriptions?.[index] })), Math.max(0, values.indexOf(String(value))), this._contextViewService, selectStyles, { ariaLabel: label, useCustomDrawn: true }));
+					const select = this._controls.add(
+						new SelectBox(
+							values.map((text, index) => ({ text, description: schema?.enumDescriptions?.[index] })),
+							Math.max(0, values.indexOf(String(value))),
+							this._contextViewService,
+							selectStyles,
+							{ ariaLabel: label, useCustomDrawn: true }
+						)
+					);
 					select.render(control);
-					this._controls.add(select.onDidSelect(({ selected }) => { settings[key] = selected; input.changed(); }));
+					this._controls.add(
+						select.onDidSelect(({ selected }) => {
+							settings[key] = selected;
+							input.changed();
+						})
+					);
 				} else if (key === Sandbox.AgentSandboxUserConfiguredPaths) {
-					this._jsonRow(label, key, description, schema, value ?? {}, validateUserConfiguredPaths, parsed => { settings[key] = parsed as IAgentSandboxUserConfiguredPaths; input.changed(); }, input.invalidText(key), text => input.setInvalidText(key, text));
+					this._jsonRow(
+						label,
+						key,
+						description,
+						schema,
+						value ?? {},
+						validateUserConfiguredPaths,
+						parsed => {
+							settings[key] = parsed as IAgentSandboxUserConfiguredPaths;
+							input.changed();
+						},
+						input.invalidText(key),
+						text => input.setInvalidText(key, text)
+					);
 				} else {
 					const control = this._settingRow(this._body, label, description);
-					this._stringList(control, label, Array.isArray(value) ? value : [], items => { settings[key] = items; input.changed(); });
+					this._stringList(control, label, Array.isArray(value) ? value : [], items => {
+						settings[key] = items;
+						input.changed();
+					});
 				}
 			}
 		}
@@ -397,7 +504,17 @@ export class SandboxProfilesEditor extends EditorPane {
 	}
 
 	/** Renders an inline settings.json editor for an object setting that the Settings editor cannot edit directly. */
-	private _jsonRow(label: string, key: string, description: string | undefined, schema: IConfigurationPropertySchema | undefined, value: unknown, validateValue: (value: unknown) => string | undefined, change: (value: unknown) => void, invalidText: string | undefined, setInvalidText: (text: string | undefined) => void): void {
+	private _jsonRow(
+		label: string,
+		key: string,
+		description: string | undefined,
+		schema: IConfigurationPropertySchema | undefined,
+		value: unknown,
+		validateValue: (value: unknown) => string | undefined,
+		change: (value: unknown) => void,
+		invalidText: string | undefined,
+		setInvalidText: (text: string | undefined) => void
+	): void {
 		const control = this._settingRow(this._body, label, description);
 		control.classList.add('setting-item-json');
 		const frame = dom.append(control, $('.json-frame'));
@@ -406,17 +523,24 @@ export class SandboxProfilesEditor extends EditorPane {
 		dom.append(caption, $('span.json-caption-key', {}, `"${key}"`));
 		const editorContainer = dom.append(frame, $('.json-editor'));
 		const message = dom.append(control, $('.json-message', { role: 'alert' }));
-		const editor = this._controls.add(this._instantiationService.createInstance(CodeEditorWidget, editorContainer, {
-			...getSimpleEditorOptions(this._configurationService),
-			ariaLabel: localize('jsonEditor', "{0}, JSON", label),
-			lineNumbers: 'on',
-			lineNumbersMinChars: 2,
-			folding: true,
-			wordWrap: 'off',
-			automaticLayout: true,
-			padding: { top: 4, bottom: 4 },
-			scrollbar: { vertical: 'auto', horizontal: 'auto', alwaysConsumeMouseWheel: false },
-		}, getSimpleCodeEditorWidgetOptions()));
+		const editor = this._controls.add(
+			this._instantiationService.createInstance(
+				CodeEditorWidget,
+				editorContainer,
+				{
+					...getSimpleEditorOptions(this._configurationService),
+					ariaLabel: localize('jsonEditor', '{0}, JSON', label),
+					lineNumbers: 'on',
+					lineNumbersMinChars: 2,
+					folding: true,
+					wordWrap: 'off',
+					automaticLayout: true,
+					padding: { top: 4, bottom: 4 },
+					scrollbar: { vertical: 'auto', horizontal: 'auto', alwaysConsumeMouseWheel: false }
+				},
+				getSimpleCodeEditorWidgetOptions()
+			)
+		);
 		// A dedicated document URI associated with the setting's schema lets the JSON language service suggest and validate properties.
 		const resource = URI.from({ scheme: SANDBOX_PROFILE_SCHEME, path: `/${key}.json` });
 		if (schema) {
@@ -425,7 +549,9 @@ export class SandboxProfilesEditor extends EditorPane {
 			jsonSchemaRegistry.registerSchema(schemaId, toJsonSchema(schema), schemaStore);
 			schemaStore.add(jsonSchemaRegistry.registerSchemaAssociation(schemaId, resource.toString()));
 		}
-		const model = this._controls.add(this._modelService.createModel(invalidText ?? JSON.stringify(value, undefined, 2), this._languageService.createById('json'), resource));
+		const model = this._controls.add(
+			this._modelService.createModel(invalidText ?? JSON.stringify(value, undefined, 2), this._languageService.createById('json'), resource)
+		);
 		editor.setModel(model);
 		model.updateOptions({ tabSize: 2, insertSpaces: true });
 		const resize = () => {
@@ -441,7 +567,13 @@ export class SandboxProfilesEditor extends EditorPane {
 			let problem: string | undefined;
 			if (errors.length) {
 				const position = model.getPositionAt(errors[0].offset);
-				problem = localize('jsonSyntax', "Line {0}, column {1}: {2}", position.lineNumber, position.column, getParseErrorMessage(errors[0].error) || localize('jsonInvalid', "Invalid JSON"));
+				problem = localize(
+					'jsonSyntax',
+					'Line {0}, column {1}: {2}',
+					position.lineNumber,
+					position.column,
+					getParseErrorMessage(errors[0].error) || localize('jsonInvalid', 'Invalid JSON')
+				);
 			} else {
 				problem = validateValue(parsed);
 			}
@@ -454,17 +586,19 @@ export class SandboxProfilesEditor extends EditorPane {
 			this._invalidJson.add(editor);
 			validate();
 		}
-		this._controls.add(model.onDidChangeContent(() => {
-			const { problem, parsed } = validate();
-			if (problem) {
-				this._invalidJson.add(editor);
-				setInvalidText(model.getValue());
-			} else {
-				this._invalidJson.delete(editor);
-				change(parsed);
-				setInvalidText(undefined);
-			}
-		}));
+		this._controls.add(
+			model.onDidChangeContent(() => {
+				const { problem, parsed } = validate();
+				if (problem) {
+					this._invalidJson.add(editor);
+					setInvalidText(model.getValue());
+				} else {
+					this._invalidJson.delete(editor);
+					change(parsed);
+					setInvalidText(undefined);
+				}
+			})
+		);
 	}
 
 	private _boolRow(label: string, description: string | undefined, checked: boolean, change: (checked: boolean) => void): void {
@@ -476,11 +610,13 @@ export class SandboxProfilesEditor extends EditorPane {
 		this._controls.add(checkbox.onChange(() => change(checkbox.checked)));
 		if (description) {
 			const text = dom.append(value, $('.setting-item-description', {}, description));
-			this._controls.add(dom.addDisposableListener(text, dom.EventType.CLICK, () => {
-				checkbox.checked = !checkbox.checked;
-				change(checkbox.checked);
-				checkbox.focus();
-			}));
+			this._controls.add(
+				dom.addDisposableListener(text, dom.EventType.CLICK, () => {
+					checkbox.checked = !checkbox.checked;
+					change(checkbox.checked);
+					checkbox.focus();
+				})
+			);
 		}
 	}
 
@@ -490,28 +626,30 @@ export class SandboxProfilesEditor extends EditorPane {
 		const update = () => widget.setValue(items.map(data => ({ value: { type: 'string', data } })));
 		widget.domNode.setAttribute('aria-label', label);
 		update();
-		this._controls.add(widget.onDidChangeList((event: SettingListEvent<IListDataItem>) => {
-			const next = [...items];
-			if (event.type === 'remove' || event.type === 'reset') {
-				next.splice(event.targetIndex, 1);
-			} else if (event.type === 'move') {
-				next.splice(event.targetIndex, 0, next.splice(event.sourceIndex, 1)[0]);
-			} else {
-				const data = String(event.newItem.value.data).trim();
-				if (!data) {
-					update();
-					return;
-				}
-				if (event.type === 'change' && event.targetIndex > -1) {
-					next[event.targetIndex] = data;
+		this._controls.add(
+			widget.onDidChangeList((event: SettingListEvent<IListDataItem>) => {
+				const next = [...items];
+				if (event.type === 'remove' || event.type === 'reset') {
+					next.splice(event.targetIndex, 1);
+				} else if (event.type === 'move') {
+					next.splice(event.targetIndex, 0, next.splice(event.sourceIndex, 1)[0]);
 				} else {
-					next.push(data);
+					const data = String(event.newItem.value.data).trim();
+					if (!data) {
+						update();
+						return;
+					}
+					if (event.type === 'change' && event.targetIndex > -1) {
+						next[event.targetIndex] = data;
+					} else {
+						next.push(data);
+					}
 				}
-			}
-			items = next;
-			update();
-			change(next);
-		}));
+				items = next;
+				update();
+				change(next);
+			})
+		);
 	}
 }
 
@@ -522,21 +660,21 @@ function toJsonSchema(schema: IConfigurationPropertySchema): IJSONSchema {
 		description: schema.description ?? schema.markdownDescription,
 		properties: schema.properties,
 		additionalProperties: schema.additionalProperties ?? false,
-		defaultSnippets: schema.properties ? [{ body: Object.fromEntries(Object.keys(schema.properties).map(property => [property, []])) }] : undefined,
+		defaultSnippets: schema.properties ? [{ body: Object.fromEntries(Object.keys(schema.properties).map(property => [property, []])) }] : undefined
 	};
 }
 
 /** Validates the user-configured paths object: each known access level is an array of paths. */
 function validateUserConfiguredPaths(value: unknown): string | undefined {
 	if (!value || typeof value !== 'object' || Array.isArray(value)) {
-		return localize('pathsObject', "Expected an object with readwritePaths, readonlyPaths, and deniedPaths.");
+		return localize('pathsObject', 'Expected an object with readwritePaths, readonlyPaths, and deniedPaths.');
 	}
 	for (const [property, paths] of Object.entries(value)) {
 		if (!['readwritePaths', 'readonlyPaths', 'deniedPaths'].includes(property)) {
-			return localize('pathsUnknown', "Unknown property \"{0}\". Use readwritePaths, readonlyPaths, or deniedPaths.", property);
+			return localize('pathsUnknown', 'Unknown property "{0}". Use readwritePaths, readonlyPaths, or deniedPaths.', property);
 		}
 		if (!Array.isArray(paths) || paths.some(path => typeof path !== 'string')) {
-			return localize('pathsArray', "\"{0}\" must be an array of path strings.", property);
+			return localize('pathsArray', '"{0}" must be an array of path strings.', property);
 		}
 	}
 	return undefined;

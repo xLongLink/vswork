@@ -4,7 +4,20 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { IConfigurationService, isConfigured } from '../../../../platform/configuration/common/configuration.js';
-import { IExtensionManifest, ExtensionUntrustedWorkspaceSupportType, ExtensionVirtualWorkspaceSupportType, IExtensionIdentifier, ALL_EXTENSION_KINDS, ExtensionIdentifier, ExtensionIdentifierMap, ExtensionIdentifierSet, IExtensionContributions, EXTENSIONS_AGENTS_WINDOW_AUTO_ENABLE, EXTENSIONS_AGENTS_WINDOW_AUTO_ENABLE_EXTENSIONS, EXTENSIONS_AGENTS_WINDOW_MANAGEMENT } from '../../../../platform/extensions/common/extensions.js';
+import {
+	IExtensionManifest,
+	ExtensionUntrustedWorkspaceSupportType,
+	ExtensionVirtualWorkspaceSupportType,
+	IExtensionIdentifier,
+	ALL_EXTENSION_KINDS,
+	ExtensionIdentifier,
+	ExtensionIdentifierMap,
+	ExtensionIdentifierSet,
+	IExtensionContributions,
+	EXTENSIONS_AGENTS_WINDOW_AUTO_ENABLE,
+	EXTENSIONS_AGENTS_WINDOW_AUTO_ENABLE_EXTENSIONS,
+	EXTENSIONS_AGENTS_WINDOW_MANAGEMENT
+} from '../../../../platform/extensions/common/extensions.js';
 import { ExtensionKind } from '../../../../platform/environment/common/environment.js';
 import { ExtensionsRegistry } from './extensionsRegistry.js';
 import { getGalleryExtensionId } from '../../../../platform/extensionManagement/common/extensionManagementUtil.js';
@@ -20,7 +33,11 @@ import { IWorkspaceTrustEnablementService } from '../../../../platform/workspace
 import { ILogService } from '../../../../platform/log/common/log.js';
 import { isWeb } from '../../../../base/common/platform.js';
 import { localize } from '../../../../nls.js';
-import { ConfigurationScope, Extensions as ConfigurationExtensions, IConfigurationRegistry } from '../../../../platform/configuration/common/configurationRegistry.js';
+import {
+	ConfigurationScope,
+	Extensions as ConfigurationExtensions,
+	IConfigurationRegistry
+} from '../../../../platform/configuration/common/configurationRegistry.js';
 import { Registry } from '../../../../platform/registry/common/platform.js';
 
 export const IExtensionManifestPropertiesService = createDecorator<IExtensionManifestPropertiesService>('extensionManifestPropertiesService');
@@ -37,7 +54,7 @@ const SESSIONS_WINDOW_ALLOWED_CONTRIBUTION_POINTS: ReadonlySet<keyof IExtensionC
 	'jsonValidationRegistry',
 	'localizations',
 	'grammars',
-	'languages',
+	'languages'
 ]);
 
 /**
@@ -52,13 +69,13 @@ const SESSIONS_WINDOW_LLM_CONTRIBUTION_POINTS = [
 	'chatAgents',
 	'chatInstructions',
 	'chatPromptFiles',
-	'chatPlugins',
+	'chatPlugins'
 ] as const satisfies readonly (keyof IExtensionContributions)[];
 
 /**
  * A contribution point that makes an extension worth enabling in the sessions window.
  */
-export type SessionsWindowLLMContributionPoint = typeof SESSIONS_WINDOW_LLM_CONTRIBUTION_POINTS[number];
+export type SessionsWindowLLMContributionPoint = (typeof SESSIONS_WINDOW_LLM_CONTRIBUTION_POINTS)[number];
 
 /**
  * Features that the sessions window lacks, which some extensions rely on.
@@ -67,7 +84,7 @@ export const enum SessionsWindowMissingFeature {
 	Views = 'views',
 	Debugging = 'debugging',
 	StatusBar = 'statusBar',
-	Walkthroughs = 'walkthroughs',
+	Walkthroughs = 'walkthroughs'
 }
 
 /**
@@ -85,7 +102,7 @@ const SESSIONS_WINDOW_WARNING_SIGN_CONTRIBUTION_POINTS: ReadonlyMap<string, Sess
 	// There is no Status Bar.
 	['statusBarItems', SessionsWindowMissingFeature.StatusBar],
 	// There is no Getting Started page.
-	['walkthroughs', SessionsWindowMissingFeature.Walkthroughs],
+	['walkthroughs', SessionsWindowMissingFeature.Walkthroughs]
 ]);
 
 function isContributed(value: unknown): boolean {
@@ -109,7 +126,11 @@ export function getSessionsWindowSuggestedContributions(manifest: IExtensionMani
  * Returns the features that the sessions window lacks and that an extension's contributions rely on, in a stable order.
  */
 export function getSessionsWindowMissingFeatures(manifest: IExtensionManifest): SessionsWindowMissingFeature[] {
-	const contributed = new Set(getContributedPoints(manifest, SESSIONS_WINDOW_WARNING_SIGN_CONTRIBUTION_POINTS).map(point => SESSIONS_WINDOW_WARNING_SIGN_CONTRIBUTION_POINTS.get(point)));
+	const contributed = new Set(
+		getContributedPoints(manifest, SESSIONS_WINDOW_WARNING_SIGN_CONTRIBUTION_POINTS).map(point =>
+			SESSIONS_WINDOW_WARNING_SIGN_CONTRIBUTION_POINTS.get(point)
+		)
+	);
 	return [...new Set(SESSIONS_WINDOW_WARNING_SIGN_CONTRIBUTION_POINTS.values())].filter(feature => contributed.has(feature));
 }
 
@@ -195,7 +216,6 @@ export interface IExtensionManifestPropertiesService {
 }
 
 export class ExtensionManifestPropertiesService extends Disposable implements IExtensionManifestPropertiesService {
-
 	readonly _serviceBrand: undefined;
 
 	private _extensionPointExtensionKindsMap: Map<string, ExtensionKind[]> | null = null;
@@ -207,20 +227,29 @@ export class ExtensionManifestPropertiesService extends Disposable implements IE
 	private _configuredSessionsWindowSupportMap: ExtensionIdentifierMap<boolean> | null = null;
 	private readonly _productSessionsWindowAllowedExtensions: ExtensionIdentifierSet;
 
-	private readonly _configuredExtensionWorkspaceTrustRequestMap: ExtensionIdentifierMap<{ supported: ExtensionUntrustedWorkspaceSupportType; version?: string }>;
+	private readonly _configuredExtensionWorkspaceTrustRequestMap: ExtensionIdentifierMap<{
+		supported: ExtensionUntrustedWorkspaceSupportType;
+		version?: string;
+	}>;
 	private readonly _productExtensionWorkspaceTrustRequestMap: Map<string, ExtensionUntrustedWorkspaceSupport>;
 
 	constructor(
 		@IProductService private readonly productService: IProductService,
 		@IConfigurationService private readonly configurationService: IConfigurationService,
 		@IWorkspaceTrustEnablementService private readonly workspaceTrustEnablementService: IWorkspaceTrustEnablementService,
-		@ILogService private readonly logService: ILogService,
+		@ILogService private readonly logService: ILogService
 	) {
 		super();
 
 		// Workspace trust request type (settings.json)
-		this._configuredExtensionWorkspaceTrustRequestMap = new ExtensionIdentifierMap<{ supported: ExtensionUntrustedWorkspaceSupportType; version?: string }>();
-		const configuredExtensionWorkspaceTrustRequests = configurationService.inspect<{ [key: string]: { supported: ExtensionUntrustedWorkspaceSupportType; version?: string } }>(WORKSPACE_TRUST_EXTENSION_SUPPORT).userValue || {};
+		this._configuredExtensionWorkspaceTrustRequestMap = new ExtensionIdentifierMap<{
+			supported: ExtensionUntrustedWorkspaceSupportType;
+			version?: string;
+		}>();
+		const configuredExtensionWorkspaceTrustRequests =
+			configurationService.inspect<{ [key: string]: { supported: ExtensionUntrustedWorkspaceSupportType; version?: string } }>(
+				WORKSPACE_TRUST_EXTENSION_SUPPORT
+			).userValue || {};
 		for (const id of Object.keys(configuredExtensionWorkspaceTrustRequests)) {
 			this._configuredExtensionWorkspaceTrustRequestMap.set(id, configuredExtensionWorkspaceTrustRequests[id]);
 		}
@@ -268,8 +297,11 @@ export class ExtensionManifestPropertiesService extends Disposable implements IE
 	}
 
 	canAutoEnableOnSessionsWindow(manifest: IExtensionManifest, isBuiltin: boolean = false): boolean {
-		return this.isEligibleForSessionsWindowAutoEnablement(manifest, isBuiltin)
-			&& getSessionsWindowSuggestedContributions(manifest).length > 0 && getSessionsWindowMissingFeatures(manifest).length === 0;
+		return (
+			this.isEligibleForSessionsWindowAutoEnablement(manifest, isBuiltin) &&
+			getSessionsWindowSuggestedContributions(manifest).length > 0 &&
+			getSessionsWindowMissingFeatures(manifest).length === 0
+		);
 	}
 
 	shouldAutoEnableOnSessionsWindow(manifest: IExtensionManifest, isBuiltin: boolean = false): boolean {
@@ -280,7 +312,8 @@ export class ExtensionManifestPropertiesService extends Disposable implements IE
 		const autoEnable = this.configurationService.inspect<unknown>(EXTENSIONS_AGENTS_WINDOW_AUTO_ENABLE);
 		const autoEnableExtensions = this.configurationService.inspect<unknown>(EXTENSIONS_AGENTS_WINDOW_AUTO_ENABLE_EXTENSIONS);
 		// What users set for an extension wins over its experiment, and what users set for all extensions wins over experiments for single extensions.
-		const userValue = getExtensionValue(autoEnableExtensions.applicationValue, extensionId) ?? getExtensionValue(autoEnableExtensions.userValue, extensionId);
+		const userValue =
+			getExtensionValue(autoEnableExtensions.applicationValue, extensionId) ?? getExtensionValue(autoEnableExtensions.userValue, extensionId);
 		if (userValue !== undefined) {
 			return userValue;
 		}
@@ -297,23 +330,27 @@ export class ExtensionManifestPropertiesService extends Disposable implements IE
 	}
 
 	isEligibleForSessionsWindowAutoEnablement(manifest: IExtensionManifest, isBuiltin: boolean = false): boolean {
-		return !isBuiltin && !this.canExecuteOnSessionsWindow(manifest, isBuiltin)
-			&& manifest.capabilities?.agentsWindow?.supported !== false && this.getConfiguredSessionsWindowSupport(manifest) !== false;
+		return (
+			!isBuiltin &&
+			!this.canExecuteOnSessionsWindow(manifest, isBuiltin) &&
+			manifest.capabilities?.agentsWindow?.supported !== false &&
+			this.getConfiguredSessionsWindowSupport(manifest) !== false
+		);
 	}
 
 	prefersExecuteOnUI(manifest: IExtensionManifest): boolean {
 		const extensionKind = this.getExtensionKind(manifest);
-		return (extensionKind.length > 0 && extensionKind[0] === 'ui');
+		return extensionKind.length > 0 && extensionKind[0] === 'ui';
 	}
 
 	prefersExecuteOnWorkspace(manifest: IExtensionManifest): boolean {
 		const extensionKind = this.getExtensionKind(manifest);
-		return (extensionKind.length > 0 && extensionKind[0] === 'workspace');
+		return extensionKind.length > 0 && extensionKind[0] === 'workspace';
 	}
 
 	prefersExecuteOnWeb(manifest: IExtensionManifest): boolean {
 		const extensionKind = this.getExtensionKind(manifest);
-		return (extensionKind.length > 0 && extensionKind[0] === 'web');
+		return extensionKind.length > 0 && extensionKind[0] === 'web';
 	}
 
 	canExecuteOnUI(manifest: IExtensionManifest): boolean {
@@ -363,7 +400,8 @@ export class ExtensionManifestPropertiesService extends Disposable implements IE
 	getUserConfiguredExtensionKind(extensionIdentifier: IExtensionIdentifier): ExtensionKind[] | undefined {
 		if (this._configuredExtensionKindsMap === null) {
 			const configuredExtensionKindsMap = new ExtensionIdentifierMap<ExtensionKind | ExtensionKind[]>();
-			const configuredExtensionKinds = this.configurationService.getValue<{ [key: string]: ExtensionKind | ExtensionKind[] }>('remote.extensionKind') || {};
+			const configuredExtensionKinds =
+				this.configurationService.getValue<{ [key: string]: ExtensionKind | ExtensionKind[] }>('remote.extensionKind') || {};
 			for (const id of Object.keys(configuredExtensionKinds)) {
 				configuredExtensionKindsMap.set(id, configuredExtensionKinds[id]);
 			}
@@ -491,7 +529,9 @@ export class ExtensionManifestPropertiesService extends Disposable implements IE
 			return extensionPointExtensionKind;
 		}
 
-		extensionPointExtensionKind = this.productService.extensionPointExtensionKind ? this.productService.extensionPointExtensionKind[extensionPoint] : undefined;
+		extensionPointExtensionKind = this.productService.extensionPointExtensionKind
+			? this.productService.extensionPointExtensionKind[extensionPoint]
+			: undefined;
 		if (extensionPointExtensionKind) {
 			return extensionPointExtensionKind;
 		}
@@ -591,7 +631,10 @@ export class ExtensionManifestPropertiesService extends Disposable implements IE
 		const extensionId = getGalleryExtensionId(manifest.publisher, manifest.name);
 		const extensionWorkspaceTrustRequest = this._configuredExtensionWorkspaceTrustRequestMap.get(extensionId);
 
-		if (extensionWorkspaceTrustRequest && (extensionWorkspaceTrustRequest.version === undefined || extensionWorkspaceTrustRequest.version === manifest.version)) {
+		if (
+			extensionWorkspaceTrustRequest &&
+			(extensionWorkspaceTrustRequest.version === undefined || extensionWorkspaceTrustRequest.version === manifest.version)
+		) {
 			return extensionWorkspaceTrustRequest.supported;
 		}
 
@@ -619,7 +662,10 @@ Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Configuration).regis
 		[EXTENSIONS_SUPPORT_AGENTS_WINDOW]: {
 			type: 'object',
 			scope: ConfigurationScope.APPLICATION,
-			markdownDescription: localize('extensions.supportAgentsWindow', "Override the Agents window support of an extension. Set an extension to `true` to enable it even when it would otherwise be disabled, or to `false` to disable it even when it is supported by default. This does not affect editor windows. Reload the Agents window to apply changes."),
+			markdownDescription: localize(
+				'extensions.supportAgentsWindow',
+				'Override the Agents window support of an extension. Set an extension to `true` to enable it even when it would otherwise be disabled, or to `false` to disable it even when it is supported by default. This does not affect editor windows. Reload the Agents window to apply changes.'
+			),
 			patternProperties: {
 				'([a-z0-9A-Z][a-z0-9-A-Z]*)\\.([a-z0-9A-Z][a-z0-9-A-Z]*)$': {
 					type: 'boolean',
@@ -628,11 +674,13 @@ Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Configuration).regis
 			},
 			additionalProperties: false,
 			default: {},
-			defaultSnippets: [{
-				'body': {
-					'pub.name': true
+			defaultSnippets: [
+				{
+					'body': {
+						'pub.name': true
+					}
 				}
-			}]
+			]
 		}
 	}
 });

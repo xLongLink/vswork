@@ -17,8 +17,19 @@ import { asCssVariable } from '../../../../../platform/theme/common/colorUtils.j
 import { IThemeService } from '../../../../../platform/theme/common/themeService.js';
 import { ChatConfiguration, ChatProgressAnimation } from '../../common/constants.js';
 import { chatWorkingProgressInsidersIconForeground, chatWorkingProgressStableIconForeground } from '../../common/widget/chatColors.js';
-import { CHAT_WORKING_LOGO_DRAW_PAINT_ORDER, ChatWorkingLogoDrawBand, chatWorkingLogoDrawDuration, chatWorkingLogoFacePaths, getChatWorkingLogoDrawFrame } from './chatWorkingLogoDraw.js';
-import { acquireChatWorkingLogoAtlas, getChatWorkingLogoAtlasKeyframes, hasChatWorkingLogoAtlas, loadChatWorkingLogoAtlasImage } from './chatWorkingLogoAtlas.js';
+import {
+	CHAT_WORKING_LOGO_DRAW_PAINT_ORDER,
+	ChatWorkingLogoDrawBand,
+	chatWorkingLogoDrawDuration,
+	chatWorkingLogoFacePaths,
+	getChatWorkingLogoDrawFrame
+} from './chatWorkingLogoDraw.js';
+import {
+	acquireChatWorkingLogoAtlas,
+	getChatWorkingLogoAtlasKeyframes,
+	hasChatWorkingLogoAtlas,
+	loadChatWorkingLogoAtlasImage
+} from './chatWorkingLogoAtlas.js';
 import './media/chatWorkingLogo.css';
 
 const fallbackFrameRate = 60;
@@ -107,29 +118,42 @@ export class ChatWorkingLogo extends Disposable {
 			readonly hasAtlas?: typeof hasChatWorkingLogoAtlas;
 			readonly atlasPreparationDelay?: number;
 			readonly onAtlasError?: (error: Error) => void;
-		} = {},
+		} = {}
 	) {
 		super();
 		this.domNode = $('span.chat-working-logo', { 'aria-hidden': 'true' });
 		this.domNode.style.color = asCssVariable(quality === 'insider' ? chatWorkingProgressInsidersIconForeground : chatWorkingProgressStableIconForeground);
-		this.now = animationOptions.now ?? (() => {
-			const targetWindow = getWindow(this.domNode);
-			const time = targetWindow.document.timeline.currentTime;
-			return typeof time === 'number' ? time : targetWindow.performance.now();
-		});
+		this.now =
+			animationOptions.now ??
+			(() => {
+				const targetWindow = getWindow(this.domNode);
+				const time = targetWindow.document.timeline.currentTime;
+				return typeof time === 'number' ? time : targetWindow.performance.now();
+			});
 		this.scheduleFrame = animationOptions.scheduleFrame ?? ((targetWindow, runner) => scheduleAtNextAnimationFrame(targetWindow, runner));
 		this.isMotionReducedOverride = animationOptions.isMotionReduced;
 
 		const wrapper = append(this.domNode, $('span.chat-working-logo-face'));
-		wrapper.appendChild($.SVG<SVGSVGElement>('svg', { viewBox: '6 6 84 84', width: '100%', height: '100%', focusable: 'false' },
-			...chatWorkingLogoFacePaths.map(path => $.SVG<SVGPathElement>('path', { d: path, fill: 'currentColor' }))));
+		wrapper.appendChild(
+			$.SVG<SVGSVGElement>(
+				'svg',
+				{ viewBox: '6 6 84 84', width: '100%', height: '100%', focusable: 'false' },
+				...chatWorkingLogoFacePaths.map(path => $.SVG<SVGPathElement>('path', { d: path, fill: 'currentColor' }))
+			)
+		);
 		const visibilityObserver: typeof observeVisibility = animationOptions.observeVisibility ?? observeVisibility;
-		this._register(visibilityObserver(this.domNode, visible => {
-			if (this.visible !== visible) {
-				this.visible = visible;
-				this.restartDrawAnimation();
-			}
-		}, animationOptions.intersectionObserver));
+		this._register(
+			visibilityObserver(
+				this.domNode,
+				visible => {
+					if (this.visible !== visible) {
+						this.visible = visible;
+						this.restartDrawAnimation();
+					}
+				},
+				animationOptions.intersectionObserver
+			)
+		);
 		this.setAnimation(animation);
 		this.setActive(true);
 		queueMicrotask(() => {
@@ -194,9 +218,11 @@ export class ChatWorkingLogo extends Disposable {
 		this.targetWindow = targetWindow;
 		this.pixelRatio = this.animationOptions.pixelRatio ?? PixelRatio.getInstance(targetWindow);
 		this.windowDisposables.add(this.pixelRatio.onDidChange(() => this.refreshAppearance()));
-		const resizeObserver = this.windowDisposables.add(new DisposableResizeObserver('ChatWorkingLogo.atlasSize', () => this.scheduleAtlasRefresh(), targetWindow, {
-			resizeObserverCtor: this.animationOptions.resizeObserver,
-		}));
+		const resizeObserver = this.windowDisposables.add(
+			new DisposableResizeObserver('ChatWorkingLogo.atlasSize', () => this.scheduleAtlasRefresh(), targetWindow, {
+				resizeObserverCtor: this.animationOptions.resizeObserver
+			})
+		);
 		this.windowDisposables.add(resizeObserver.observe(this.domNode));
 		this.windowDisposables.add(addDisposableListener(targetWindow.matchMedia('(prefers-reduced-motion: reduce)'), 'change', () => this.refreshMotion()));
 		this.scheduleAtlasRefresh();
@@ -251,7 +277,7 @@ export class ChatWorkingLogo extends Disposable {
 			return;
 		}
 		this.atlasKey = key;
-		const request = this.atlasRequest.value = new DisposableStore();
+		const request = (this.atlasRequest.value = new DisposableStore());
 		const cancellation = new CancellationTokenSource();
 		request.add(toDisposable(() => cancellation.dispose(true)));
 		try {
@@ -259,12 +285,14 @@ export class ChatWorkingLogo extends Disposable {
 			const atlas = await raceCancellationError(reference.object, cancellation.token);
 			const viewport = $('span.chat-working-logo-atlas-viewport');
 			const image = $<HTMLImageElement>('img.chat-working-logo-atlas-sheet', { alt: '', 'aria-hidden': 'true', draggable: false });
-			request.add(toDisposable(() => {
-				viewport.remove();
-				image.removeAttribute('src');
-			}));
-			image.style.width = `${atlas.width * bounds.width / atlas.frameWidth}px`;
-			image.style.height = `${atlas.height * bounds.height / atlas.frameHeight}px`;
+			request.add(
+				toDisposable(() => {
+					viewport.remove();
+					image.removeAttribute('src');
+				})
+			);
+			image.style.width = `${(atlas.width * bounds.width) / atlas.frameWidth}px`;
+			image.style.height = `${(atlas.height * bounds.height) / atlas.frameHeight}px`;
 			viewport.appendChild(image);
 			await loadChatWorkingLogoAtlasImage(image, atlas.url, cancellation.token);
 			if (request !== this.atlasRequest.value) {
@@ -277,7 +305,9 @@ export class ChatWorkingLogo extends Disposable {
 			}
 			this.domNode.appendChild(viewport);
 			const animation = image.animate(getChatWorkingLogoAtlasKeyframes(atlas, bounds.width, bounds.height), {
-				duration: this.drawDurationMs, iterations: Infinity, fill: 'both',
+				duration: this.drawDurationMs,
+				iterations: Infinity,
+				fill: 'both'
 			});
 			request.add(toDisposable(() => animation.cancel()));
 			animation.currentTime = (this.now() - this.animationStartedAt) % this.drawDurationMs;
@@ -314,35 +344,46 @@ export class ChatWorkingLogo extends Disposable {
 				stroke: '#fff',
 				'stroke-width': '4',
 				'stroke-linejoin': 'round',
-				transform: 'translate(6 6) scale(0.84)',
+				transform: 'translate(6 6) scale(0.84)'
 			});
-			const mask = $.SVG<SVGMaskElement>('mask', {
-				id: `chat-working-logo-draw-mask-${maskId}-${band}`,
-				x: '0',
-				y: '0',
-				width: '96',
-				height: '96',
-				maskUnits: 'userSpaceOnUse',
-				'mask-type': 'alpha',
-			}, maskPath);
+			const mask = $.SVG<SVGMaskElement>(
+				'mask',
+				{
+					id: `chat-working-logo-draw-mask-${maskId}-${band}`,
+					x: '0',
+					y: '0',
+					width: '96',
+					height: '96',
+					maskUnits: 'userSpaceOnUse',
+					'mask-type': 'alpha'
+				},
+				maskPath
+			);
 			const renderedFace = $.SVG<SVGPathElement>('path', {
 				class: `chat-working-logo-draw-face chat-working-logo-draw-face-${band}`,
 				d: chatWorkingLogoFacePaths[index],
 				fill: 'currentColor',
-				mask: `url(#chat-working-logo-draw-mask-${maskId}-${band})`,
+				mask: `url(#chat-working-logo-draw-mask-${maskId}-${band})`
 			});
 			defs.appendChild(mask);
 			artwork.appendChild(renderedFace);
 			this.drawPaths.set(band, maskPath);
 		}
 		const wrapper = append(this.domNode, $('span.chat-working-logo-draw-container'));
-		wrapper.appendChild($.SVG<SVGSVGElement>('svg', {
-			viewBox: '6 6 84 84',
-			width: '100%',
-			height: '100%',
-			focusable: 'false',
-			'shape-rendering': 'geometricPrecision',
-		}, defs, artwork));
+		wrapper.appendChild(
+			$.SVG<SVGSVGElement>(
+				'svg',
+				{
+					viewBox: '6 6 84 84',
+					width: '100%',
+					height: '100%',
+					focusable: 'false',
+					'shape-rendering': 'geometricPrecision'
+				},
+				defs,
+				artwork
+			)
+		);
 		this.renderDrawFrame(0.5);
 	}
 
@@ -360,7 +401,7 @@ export class ChatWorkingLogo extends Disposable {
 			return;
 		}
 		this.animationStartedAt = this.now();
-		this.lastDrawFrame = Math.floor(this.animationStartedAt * fallbackFrameRate / 1000);
+		this.lastDrawFrame = Math.floor((this.animationStartedAt * fallbackFrameRate) / 1000);
 		this.renderDrawFrame(0);
 		this.queueAnimationFrame();
 		this.scheduleAtlasRefresh();
@@ -386,7 +427,7 @@ export class ChatWorkingLogo extends Disposable {
 			return;
 		}
 		const now = this.now();
-		const frame = Math.floor(now * fallbackFrameRate / 1000);
+		const frame = Math.floor((now * fallbackFrameRate) / 1000);
 		if (frame !== this.lastDrawFrame) {
 			this.lastDrawFrame = frame;
 			this.renderDrawFrame(((now - this.animationStartedAt) % this.drawDurationMs) / this.drawDurationMs);
@@ -434,17 +475,19 @@ export class ChatWorkingProgressLogo extends ChatWorkingLogo {
 		@IConfigurationService configurationService: IConfigurationService,
 		@ILogService logService: ILogService,
 		@IAccessibilityService accessibilityService: IAccessibilityService,
-		@IThemeService themeService: IThemeService,
+		@IThemeService themeService: IThemeService
 	) {
 		super(getConfiguredProgressAnimation(configurationService, logService), quality, {
 			isMotionReduced: () => accessibilityService.isMotionReduced(),
-			onAtlasError: error => logService.error(error),
+			onAtlasError: error => logService.error(error)
 		});
-		this._register(configurationService.onDidChangeConfiguration(event => {
-			if (event.affectsConfiguration(ChatConfiguration.PersistentProgress)) {
-				this.setAnimation(getConfiguredProgressAnimation(configurationService, logService));
-			}
-		}));
+		this._register(
+			configurationService.onDidChangeConfiguration(event => {
+				if (event.affectsConfiguration(ChatConfiguration.PersistentProgress)) {
+					this.setAnimation(getConfiguredProgressAnimation(configurationService, logService));
+				}
+			})
+		);
 		this._register(accessibilityService.onDidChangeReducedMotion(() => this.refreshMotion()));
 		this._register(themeService.onDidColorThemeChange(() => this.refreshAppearance()));
 	}

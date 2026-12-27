@@ -7,14 +7,20 @@ import { IAnchor } from '../../../base/browser/ui/contextview/contextview.js';
 import { Emitter, Event } from '../../../base/common/event.js';
 import { StopWatch } from '../../../base/common/stopwatch.js';
 import { ContextKeyExpr } from '../../../platform/contextkey/common/contextkey.js';
-import { AppearanceColorKind, AppearanceIconKind, getAppearanceColorKind, getAppearanceIconKind, IAppearanceColor } from '../../common/appearanceCustomization/appearanceValue.js';
+import {
+	AppearanceColorKind,
+	AppearanceIconKind,
+	getAppearanceColorKind,
+	getAppearanceIconKind,
+	IAppearanceColor
+} from '../../common/appearanceCustomization/appearanceValue.js';
 
 export const mixedAppearanceValue = Symbol('mixedAppearanceValue');
 export type AppearanceCustomizationValue = string | undefined | typeof mixedAppearanceValue;
 export type AppearanceCustomizationControl = 'name' | 'color' | 'icon';
 
 export const enum AppearanceCustomizationSettings {
-	ENABLED = 'workbench.appearanceCustomization.enabled',
+	ENABLED = 'workbench.appearanceCustomization.enabled'
 }
 
 /** Whether session groups, sections and terminals offer the appearance items, see {@link AppearanceCustomizationSettings.ENABLED}. */
@@ -110,7 +116,7 @@ export class AppearanceCustomizationModel {
 
 	interact(event: globalThis.Event | undefined): void {
 		// Enter and Space on a button dispatch a click with no click count
-		if (event?.type.startsWith('key') || event?.type === 'click' && (event as MouseEvent).detail === 0) {
+		if (event?.type.startsWith('key') || (event?.type === 'click' && (event as MouseEvent).detail === 0)) {
 			this.keyboardInteractions++;
 		} else {
 			this.pointerInteractions++;
@@ -190,7 +196,7 @@ export class AppearanceCustomizationModel {
 			keyboardInteractionCount: this.keyboardInteractions,
 			usedIconFilter: this.usedIconFilter,
 			usedCustomColor: this.usedCustomColor,
-			durationMs: this.stopwatch.elapsed(),
+			durationMs: this.stopwatch.elapsed()
 		};
 	}
 

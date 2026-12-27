@@ -39,7 +39,7 @@ export enum OutputMonitorState {
 	Prompting = 'Prompting',
 	Timeout = 'Timeout',
 	Active = 'Active',
-	Cancelled = 'Cancelled',
+	Cancelled = 'Cancelled'
 }
 
 export const enum PollingConsts {

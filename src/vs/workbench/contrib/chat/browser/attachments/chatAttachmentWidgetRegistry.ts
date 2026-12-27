@@ -51,7 +51,7 @@ export type ChatAttachmentWidgetFactory = (
 	attachment: IChatRequestVariableEntry,
 	options: { shouldFocusClearButton: boolean; supportsDeletion: boolean },
 	container: HTMLElement,
-	sessionResource: URI | undefined,
+	sessionResource: URI | undefined
 ) => IChatAttachmentWidgetInstance;
 
 export const IChatAttachmentWidgetRegistry = createDecorator<IChatAttachmentWidgetRegistry>('chatAttachmentWidgetRegistry');
@@ -79,12 +79,11 @@ export interface IChatAttachmentWidgetRegistry {
 		attachment: IChatRequestVariableEntry,
 		options: { shouldFocusClearButton: boolean; supportsDeletion: boolean },
 		container: HTMLElement,
-		sessionResource: URI | undefined,
+		sessionResource: URI | undefined
 	): IChatAttachmentWidgetInstance | undefined;
 }
 
 export class ChatAttachmentWidgetRegistry implements IChatAttachmentWidgetRegistry {
-
 	declare readonly _serviceBrand: undefined;
 
 	private readonly _factories = new Map<string, ChatAttachmentWidgetFactory>();
@@ -108,7 +107,7 @@ export class ChatAttachmentWidgetRegistry implements IChatAttachmentWidgetRegist
 		attachment: IChatRequestVariableEntry,
 		options: { shouldFocusClearButton: boolean; supportsDeletion: boolean },
 		container: HTMLElement,
-		sessionResource: URI | undefined,
+		sessionResource: URI | undefined
 	): IChatAttachmentWidgetInstance | undefined {
 		const factory = this._factories.get(attachment.kind);
 		if (!factory) {

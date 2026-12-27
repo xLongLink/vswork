@@ -28,12 +28,16 @@ export function toggleComment(): Thenable<boolean> | undefined {
 
 	return editor.edit(editBuilder => {
 		const allEdits: vscode.TextEdit[][] = [];
-		Array.from(editor.selections).reverse().forEach(selection => {
-			const edits = isStyleSheet(editor.document.languageId) ? toggleCommentStylesheet(editor.document, selection, <Stylesheet>rootNode) : toggleCommentHTML(editor.document, selection, rootNode!);
-			if (edits.length > 0) {
-				allEdits.push(edits);
-			}
-		});
+		Array.from(editor.selections)
+			.reverse()
+			.forEach(selection => {
+				const edits = isStyleSheet(editor.document.languageId)
+					? toggleCommentStylesheet(editor.document, selection, <Stylesheet>rootNode)
+					: toggleCommentHTML(editor.document, selection, rootNode!);
+				if (edits.length > 0) {
+					allEdits.push(edits);
+				}
+			});
 
 		// Apply edits in order so we can skip nested ones.
 		allEdits.sort((arr1, arr2) => {
@@ -66,12 +70,15 @@ function toggleCommentHTML(document: vscode.TextDocument, selection: vscode.Sele
 		return [];
 	}
 
-	if (sameNodes(startNode, endNode) && startNode.name === 'style'
-		&& startNode.open && startNode.close
-		&& startNode.open.end < selectionStartOffset
-		&& startNode.close.start > selectionEndOffset) {
-		const buffer = ' '.repeat(startNode.open.end) +
-			documentText.substring(startNode.open.end, startNode.close.start);
+	if (
+		sameNodes(startNode, endNode) &&
+		startNode.name === 'style' &&
+		startNode.open &&
+		startNode.close &&
+		startNode.open.end < selectionStartOffset &&
+		startNode.close.start > selectionEndOffset
+	) {
+		const buffer = ' '.repeat(startNode.open.end) + documentText.substring(startNode.open.end, startNode.close.start);
 		const cssRootNode = parseStylesheet(buffer);
 		return toggleCommentStylesheet(document, selection, cssRootNode);
 	}
@@ -86,7 +93,6 @@ function toggleCommentHTML(document: vscode.TextDocument, selection: vscode.Sele
 	if (startNode.type === 'comment') {
 		return edits;
 	}
-
 
 	edits.push(new vscode.TextEdit(offsetRangeToVsRange(document, allNodes[0].start, allNodes[0].start), startCommentHTML));
 	edits.push(new vscode.TextEdit(offsetRangeToVsRange(document, allNodes[allNodes.length - 1].end, allNodes[allNodes.length - 1].end), endCommentHTML));
@@ -231,5 +237,3 @@ function adjustEndNodeCss(node: Node | undefined, offset: number, rootNode: Styl
 
 	return newEndNode.end;
 }
-
-

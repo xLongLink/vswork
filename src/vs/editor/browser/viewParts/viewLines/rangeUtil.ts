@@ -8,7 +8,6 @@ import { FloatHorizontalRange } from '../../view/renderingContext.js';
 import { DomReadingContext } from './domReadingContext.js';
 
 export class RangeUtil {
-
 	/**
 	 * Reusing the same range here
 	 * because IE is buggy and constantly freezes when using a large number
@@ -71,7 +70,11 @@ export class RangeUtil {
 		return result;
 	}
 
-	private static _createHorizontalRangesFromClientRects(clientRects: DOMRectList | null, clientRectDeltaLeft: number, clientRectScale: number): FloatHorizontalRange[] | null {
+	private static _createHorizontalRangesFromClientRects(
+		clientRects: DOMRectList | null,
+		clientRectDeltaLeft: number,
+		clientRectScale: number
+	): FloatHorizontalRange[] | null {
 		if (!clientRects || clientRects.length === 0) {
 			return null;
 		}
@@ -103,7 +106,14 @@ export class RangeUtil {
 		return ranges && ranges.length > 0 ? ranges[0] : null;
 	}
 
-	public static readHorizontalRanges(domNode: HTMLElement, startChildIndex: number, startOffset: number, endChildIndex: number, endOffset: number, context: DomReadingContext): FloatHorizontalRange[] | null {
+	public static readHorizontalRanges(
+		domNode: HTMLElement,
+		startChildIndex: number,
+		startOffset: number,
+		endChildIndex: number,
+		endOffset: number,
+		context: DomReadingContext
+	): FloatHorizontalRange[] | null {
 		// Panic check
 		const min = 0;
 		const max = domNode.children.length - 1;

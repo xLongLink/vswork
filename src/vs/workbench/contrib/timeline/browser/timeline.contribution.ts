@@ -47,28 +47,33 @@ const configurationRegistry = Registry.as<IConfigurationRegistry>(ConfigurationE
 configurationRegistry.registerConfiguration({
 	id: 'timeline',
 	order: 1001,
-	title: localize('timelineConfigurationTitle', "Timeline"),
+	title: localize('timelineConfigurationTitle', 'Timeline'),
 	type: 'object',
 	properties: {
 		'timeline.pageSize': {
 			type: ['number', 'null'],
 			default: 50,
-			markdownDescription: localize('timeline.pageSize', "The number of items to show in the Timeline view by default and when loading more items. Setting to `null` will automatically choose a page size based on the visible area of the Timeline view."),
+			markdownDescription: localize(
+				'timeline.pageSize',
+				'The number of items to show in the Timeline view by default and when loading more items. Setting to `null` will automatically choose a page size based on the visible area of the Timeline view.'
+			)
 		},
 		'timeline.pageOnScroll': {
 			type: 'boolean',
 			default: true,
-			description: localize('timeline.pageOnScroll', "Controls whether the Timeline view will load the next page of items when you scroll to the end of the list."),
-		},
+			description: localize(
+				'timeline.pageOnScroll',
+				'Controls whether the Timeline view will load the next page of items when you scroll to the end of the list.'
+			)
+		}
 	}
 });
 
 Registry.as<IViewsRegistry>(ViewExtensions.ViewsRegistry).registerViews([new TimelinePaneDescriptor()], VIEW_CONTAINER);
 
 namespace OpenTimelineAction {
-
 	export const ID = 'files.openTimeline';
-	export const LABEL = localize('files.openTimeline', "Open Timeline");
+	export const LABEL = localize('files.openTimeline', 'Open Timeline');
 
 	export function handler(): ICommandHandler {
 		return async (accessor, arg) => {
@@ -88,7 +93,7 @@ namespace OpenTimelineAction {
 
 CommandsRegistry.registerCommand(OpenTimelineAction.ID, OpenTimelineAction.handler());
 
-MenuRegistry.appendMenuItem(MenuId.ExplorerContext, ({
+MenuRegistry.appendMenuItem(MenuId.ExplorerContext, {
 	group: '4_timeline',
 	order: 1,
 	command: {
@@ -97,13 +102,13 @@ MenuRegistry.appendMenuItem(MenuId.ExplorerContext, ({
 		icon: timelineOpenIcon
 	},
 	when: ContextKeyExpr.and(ResourceContextKey.HasResource, TimelineHasProviderContext)
-}));
+});
 
 const timelineFilter = registerIcon('timeline-filter', Codicon.filter, localize('timelineFilter', 'Icon for the filter timeline action.'));
 
 MenuRegistry.appendMenuItem(MenuId.TimelineTitle, {
 	submenu: MenuId.TimelineFilterSubMenu,
-	title: localize('filterTimeline', "Filter Timeline"),
+	title: localize('filterTimeline', 'Filter Timeline'),
 	group: 'navigation',
 	order: 100,
 	icon: timelineFilter

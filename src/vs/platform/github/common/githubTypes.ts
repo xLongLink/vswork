@@ -38,7 +38,6 @@ export interface GitHubResponseMetadata {
 
 /** GitHub transport error preserving the service's established error and GraphQL payload contract. */
 export class GitHubRequestError extends RequestError {
-
 	constructor(
 		message: string,
 		kind: RequestErrorKind,
@@ -46,7 +45,7 @@ export class GitHubRequestError extends RequestError {
 		responseBody?: string,
 		readonly graphQLErrors?: readonly GitHubGraphQLError[],
 		statusText?: string,
-		readonly responseMetadata?: GitHubResponseMetadata,
+		readonly responseMetadata?: GitHubResponseMetadata
 	) {
 		super(message, kind, statusCode, responseBody, statusText);
 		this.name = 'GitHubRequestError';
@@ -133,11 +132,13 @@ export interface GitHubAuthorizationContext {
 
 /** Compares authorization grants, ignoring scope order but requiring identical account and issuer provenance. */
 export function isEqualAuthorization(first: GitHubAuthorizationContext, second: GitHubAuthorizationContext): boolean {
-	return first.providerId === second.providerId
-		&& first.sessionId === second.sessionId
-		&& first.accountId === second.accountId
-		&& first.authorizationServer === second.authorizationServer
-		&& scopesMatch(first.scopes, second.scopes);
+	return (
+		first.providerId === second.providerId &&
+		first.sessionId === second.sessionId &&
+		first.accountId === second.accountId &&
+		first.authorizationServer === second.authorizationServer &&
+		scopesMatch(first.scopes, second.scopes)
+	);
 }
 
 /** Authorization and endpoints selected by the caller for one GitHub client. */

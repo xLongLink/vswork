@@ -48,30 +48,30 @@ export interface IEnvVarResolverOptions {
 
 const enum Char {
 	Dollar = 0x24, // $
-	OpenBrace = 0x7B, // {
-	CloseBrace = 0x7D, // }
+	OpenBrace = 0x7b, // {
+	CloseBrace = 0x7d, // }
 	OpenParen = 0x28, // (
 	CloseParen = 0x29, // )
-	Colon = 0x3A, // :
-	Dash = 0x2D, // -
-	Backslash = 0x5C, // \
+	Colon = 0x3a, // :
+	Dash = 0x2d, // -
+	Backslash = 0x5c, // \
 	SingleQuote = 0x27, // '
 	DoubleQuote = 0x22, // "
 	Hash = 0x23, // #
 	Backtick = 0x60, // `
-	LessThan = 0x3C, // <
-	Underscore = 0x5F, // _
+	LessThan = 0x3c, // <
+	Underscore = 0x5f // _
 }
 
 const enum ShellQuoting {
 	Unquoted,
 	Single,
-	Double,
+	Double
 }
 
 const enum ShellGroup {
 	Brace,
-	Parenthesis,
+	Parenthesis
 }
 
 interface IEnvVarReference {
@@ -82,7 +82,7 @@ interface IEnvVarReference {
 }
 
 function isAsciiAlpha(code: number): boolean {
-	return (code >= 0x41 && code <= 0x5A) || (code >= 0x61 && code <= 0x7A);
+	return (code >= 0x41 && code <= 0x5a) || (code >= 0x61 && code <= 0x7a);
 }
 
 function isAsciiDigit(code: number): boolean {
@@ -257,7 +257,11 @@ function parseReference(value: string, start: number, options: IEnvVarResolverOp
  * to case. This mirrors Node.js's case-insensitive `process.env` lookups on
  * Windows, where e.g. `${PATH}` must resolve against a `Path` entry.
  */
-export function createEnvVarResolver(env: EnvVarEnvironment | undefined, caseInsensitive: boolean, options?: IEnvVarResolverOptions): (value: string) => string {
+export function createEnvVarResolver(
+	env: EnvVarEnvironment | undefined,
+	caseInsensitive: boolean,
+	options?: IEnvVarResolverOptions
+): (value: string) => string {
 	if (!env) {
 		return value => value;
 	}

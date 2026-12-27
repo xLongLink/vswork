@@ -16,7 +16,6 @@ const workbenchPromise = new DeferredPromise<IWorkbench>();
  * Creates the Sessions workbench with mock services for E2E testing.
  */
 export function create(domElement: HTMLElement, options: IWorkbenchConstructionOptions, workbenchFactory: SessionsWorkbenchFactory): IDisposable {
-
 	mark('code/didLoadWorkbenchMain');
 
 	let instantiatedWorkbench: IWorkbench | undefined = undefined;

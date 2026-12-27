@@ -3,7 +3,16 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IBuiltinExtensionsScannerService, ExtensionType, IExtensionIdentifier, IExtension, IExtensionManifest, TargetPlatform, IRelaxedExtensionManifest, parseEnabledApiProposalNames } from '../../../../platform/extensions/common/extensions.js';
+import {
+	IBuiltinExtensionsScannerService,
+	ExtensionType,
+	IExtensionIdentifier,
+	IExtension,
+	IExtensionManifest,
+	TargetPlatform,
+	IRelaxedExtensionManifest,
+	parseEnabledApiProposalNames
+} from '../../../../platform/extensions/common/extensions.js';
 import { IBrowserWorkbenchEnvironmentService } from '../../environment/browser/environmentService.js';
 import { IScannedExtension, IWebExtensionsScannerService, ScanOptions } from '../common/extensionManagement.js';
 import { isWeb, Language } from '../../../../base/common/platform.js';
@@ -15,8 +24,19 @@ import { Queue } from '../../../../base/common/async.js';
 import { VSBuffer } from '../../../../base/common/buffer.js';
 import { ILogService } from '../../../../platform/log/common/log.js';
 import { CancellationToken } from '../../../../base/common/cancellation.js';
-import { IExtensionGalleryService, IExtensionInfo, IGalleryExtension, IGalleryMetadata, Metadata } from '../../../../platform/extensionManagement/common/extensionManagement.js';
-import { areSameExtensions, getGalleryExtensionId, getExtensionId, isMalicious } from '../../../../platform/extensionManagement/common/extensionManagementUtil.js';
+import {
+	IExtensionGalleryService,
+	IExtensionInfo,
+	IGalleryExtension,
+	IGalleryMetadata,
+	Metadata
+} from '../../../../platform/extensionManagement/common/extensionManagement.js';
+import {
+	areSameExtensions,
+	getGalleryExtensionId,
+	getExtensionId,
+	isMalicious
+} from '../../../../platform/extensionManagement/common/extensionManagementUtil.js';
 import { Disposable } from '../../../../base/common/lifecycle.js';
 import { ITranslations, localizeManifest } from '../../../../platform/extensionManagement/common/extensionNls.js';
 import { localize, localize2 } from '../../../../nls.js';
@@ -25,7 +45,10 @@ import { isString, isUndefined } from '../../../../base/common/types.js';
 import { getErrorMessage } from '../../../../base/common/errors.js';
 import { ResourceMap } from '../../../../base/common/map.js';
 import { IExtensionManifestPropertiesService } from '../../extensions/common/extensionManifestPropertiesService.js';
-import { IExtensionResourceLoaderService, migratePlatformSpecificExtensionGalleryResourceURL } from '../../../../platform/extensionResourceLoader/common/extensionResourceLoader.js';
+import {
+	IExtensionResourceLoaderService,
+	migratePlatformSpecificExtensionGalleryResourceURL
+} from '../../../../platform/extensionResourceLoader/common/extensionResourceLoader.js';
 import { Action2, registerAction2 } from '../../../../platform/actions/common/actions.js';
 import { Categories } from '../../../../platform/action/common/actionCommonCategories.js';
 import { IsWebContext } from '../../../../platform/contextkey/common/contextkeys.js';
@@ -49,9 +72,11 @@ type ExtensionInfo = { readonly id: string; preRelease: boolean };
 
 function isGalleryExtensionInfo(obj: unknown): obj is GalleryExtensionInfo {
 	const galleryExtensionInfo = obj as GalleryExtensionInfo | undefined;
-	return typeof galleryExtensionInfo?.id === 'string'
-		&& (galleryExtensionInfo.preRelease === undefined || typeof galleryExtensionInfo.preRelease === 'boolean')
-		&& (galleryExtensionInfo.migrateStorageFrom === undefined || typeof galleryExtensionInfo.migrateStorageFrom === 'string');
+	return (
+		typeof galleryExtensionInfo?.id === 'string' &&
+		(galleryExtensionInfo.preRelease === undefined || typeof galleryExtensionInfo.preRelease === 'boolean') &&
+		(galleryExtensionInfo.migrateStorageFrom === undefined || typeof galleryExtensionInfo.migrateStorageFrom === 'string')
+	);
 }
 
 function isUriComponents(obj: unknown): obj is UriComponents {
@@ -59,8 +84,7 @@ function isUriComponents(obj: unknown): obj is UriComponents {
 		return false;
 	}
 	const thing = obj as UriComponents | undefined;
-	return typeof thing?.path === 'string' &&
-		typeof thing?.scheme === 'string';
+	return typeof thing?.path === 'string' && typeof thing?.scheme === 'string';
 }
 
 interface IStoredWebExtension {
@@ -94,7 +118,6 @@ interface IWebExtension {
 }
 
 export class WebExtensionsScannerService extends Disposable implements IWebExtensionsScannerService {
-
 	declare readonly _serviceBrand: undefined;
 
 	private readonly systemExtensionsCacheResource: URI | undefined = undefined;
@@ -114,7 +137,7 @@ export class WebExtensionsScannerService extends Disposable implements IWebExten
 		@IProductService private readonly productService: IProductService,
 		@IUserDataProfilesService private readonly userDataProfilesService: IUserDataProfilesService,
 		@IUriIdentityService private readonly uriIdentityService: IUriIdentityService,
-		@ILifecycleService lifecycleService: ILifecycleService,
+		@ILifecycleService lifecycleService: ILifecycleService
 	) {
 		super();
 		if (isWeb) {
@@ -126,17 +149,27 @@ export class WebExtensionsScannerService extends Disposable implements IWebExten
 		}
 	}
 
-	private _customBuiltinExtensionsInfoPromise: Promise<{ extensions: ExtensionInfo[]; extensionsToMigrate: [string, string][]; extensionLocations: URI[]; extensionGalleryResources: URI[] }> | undefined;
-	private readCustomBuiltinExtensionsInfoFromEnv(): Promise<{ extensions: ExtensionInfo[]; extensionsToMigrate: [string, string][]; extensionLocations: URI[]; extensionGalleryResources: URI[] }> {
+	private _customBuiltinExtensionsInfoPromise:
+		| Promise<{ extensions: ExtensionInfo[]; extensionsToMigrate: [string, string][]; extensionLocations: URI[]; extensionGalleryResources: URI[] }>
+		| undefined;
+	private readCustomBuiltinExtensionsInfoFromEnv(): Promise<{
+		extensions: ExtensionInfo[];
+		extensionsToMigrate: [string, string][];
+		extensionLocations: URI[];
+		extensionGalleryResources: URI[];
+	}> {
 		if (!this._customBuiltinExtensionsInfoPromise) {
 			this._customBuiltinExtensionsInfoPromise = (async () => {
 				let extensions: ExtensionInfo[] = [];
 				const extensionLocations: URI[] = [];
 				const extensionGalleryResources: URI[] = [];
 				const extensionsToMigrate: [string, string][] = [];
-				const customBuiltinExtensionsInfo = this.environmentService.options && Array.isArray(this.environmentService.options.additionalBuiltinExtensions)
-					? this.environmentService.options.additionalBuiltinExtensions.map(additionalBuiltinExtension => isString(additionalBuiltinExtension) ? { id: additionalBuiltinExtension } : additionalBuiltinExtension)
-					: [];
+				const customBuiltinExtensionsInfo =
+					this.environmentService.options && Array.isArray(this.environmentService.options.additionalBuiltinExtensions)
+						? this.environmentService.options.additionalBuiltinExtensions.map(additionalBuiltinExtension =>
+								isString(additionalBuiltinExtension) ? { id: additionalBuiltinExtension } : additionalBuiltinExtension
+							)
+						: [];
 				for (const e of customBuiltinExtensionsInfo) {
 					if (isGalleryExtensionInfo(e)) {
 						extensions.push({ id: e.id, preRelease: !!e.preRelease });
@@ -159,10 +192,16 @@ export class WebExtensionsScannerService extends Disposable implements IWebExten
 					this.logService.info('Found additional builtin gallery extensions in env', extensions);
 				}
 				if (extensionLocations.length) {
-					this.logService.info('Found additional builtin location extensions in env', extensionLocations.map(e => e.toString()));
+					this.logService.info(
+						'Found additional builtin location extensions in env',
+						extensionLocations.map(e => e.toString())
+					);
 				}
 				if (extensionGalleryResources.length) {
-					this.logService.info('Found additional builtin extension gallery resources in env', extensionGalleryResources.map(e => e.toString()));
+					this.logService.info(
+						'Found additional builtin extension gallery resources in env',
+						extensionGalleryResources.map(e => e.toString())
+					);
 				}
 				return { extensions, extensionsToMigrate, extensionLocations, extensionGalleryResources };
 			})();
@@ -195,7 +234,9 @@ export class WebExtensionsScannerService extends Disposable implements IWebExten
 	 */
 	private async readSystemExtensions(): Promise<IExtension[]> {
 		const systemExtensions = await this.builtinExtensionsScannerService.scanBuiltinExtensions();
-		const cachedSystemExtensions = await Promise.all((await this.readSystemExtensionsCache()).map(e => this.toScannedExtension(e, true, ExtensionType.System)));
+		const cachedSystemExtensions = await Promise.all(
+			(await this.readSystemExtensionsCache()).map(e => this.toScannedExtension(e, true, ExtensionType.System))
+		);
 
 		const result = new Map<string, IExtension>();
 		for (const extension of [...systemExtensions, ...cachedSystemExtensions]) {
@@ -217,7 +258,7 @@ export class WebExtensionsScannerService extends Disposable implements IWebExten
 	private async readCustomBuiltinExtensions(scanOptions?: ScanOptions): Promise<IScannedExtension[]> {
 		const [customBuiltinExtensionsFromLocations, customBuiltinExtensionsFromGallery] = await Promise.all([
 			this.getCustomBuiltinExtensionsFromLocations(scanOptions),
-			this.getCustomBuiltinExtensionsFromGallery(scanOptions),
+			this.getCustomBuiltinExtensionsFromGallery(scanOptions)
 		]);
 		const customBuiltinExtensions: IScannedExtension[] = [...customBuiltinExtensionsFromLocations, ...customBuiltinExtensionsFromGallery];
 		await this.migrateExtensionsStorage(customBuiltinExtensions);
@@ -230,19 +271,21 @@ export class WebExtensionsScannerService extends Disposable implements IWebExten
 			return [];
 		}
 		const result: IScannedExtension[] = [];
-		await Promise.allSettled(extensionLocations.map(async extensionLocation => {
-			try {
-				const webExtension = await this.toWebExtension(extensionLocation);
-				const extension = await this.toScannedExtension(webExtension, true);
-				if (extension.isValid || !scanOptions?.skipInvalidExtensions) {
-					result.push(extension);
-				} else {
-					this.logService.info(`Skipping invalid additional builtin extension ${webExtension.identifier.id}`);
+		await Promise.allSettled(
+			extensionLocations.map(async extensionLocation => {
+				try {
+					const webExtension = await this.toWebExtension(extensionLocation);
+					const extension = await this.toScannedExtension(webExtension, true);
+					if (extension.isValid || !scanOptions?.skipInvalidExtensions) {
+						result.push(extension);
+					} else {
+						this.logService.info(`Skipping invalid additional builtin extension ${webExtension.identifier.id}`);
+					}
+				} catch (error) {
+					this.logService.info(`Error while fetching the additional builtin extension ${extensionLocation.toString()}.`, getErrorMessage(error));
 				}
-			} catch (error) {
-				this.logService.info(`Error while fetching the additional builtin extension ${extensionLocation.toString()}.`, getErrorMessage(error));
-			}
-		}));
+			})
+		);
 		return result;
 	}
 
@@ -261,22 +304,31 @@ export class WebExtensionsScannerService extends Disposable implements IWebExten
 			const useCache = this.storageService.get('additionalBuiltinExtensions', StorageScope.APPLICATION, '{}') === cacheValue;
 			const webExtensions = await (useCache ? this.getCustomBuiltinExtensionsFromCache() : this.updateCustomBuiltinExtensionsCache());
 			if (webExtensions.length) {
-				await Promise.all(webExtensions.map(async webExtension => {
-					try {
-						const extension = await this.toScannedExtension(webExtension, true);
-						if (extension.isValid || !scanOptions?.skipInvalidExtensions) {
-							result.push(extension);
-						} else {
-							this.logService.info(`Skipping invalid additional builtin gallery extension ${webExtension.identifier.id}`);
+				await Promise.all(
+					webExtensions.map(async webExtension => {
+						try {
+							const extension = await this.toScannedExtension(webExtension, true);
+							if (extension.isValid || !scanOptions?.skipInvalidExtensions) {
+								result.push(extension);
+							} else {
+								this.logService.info(`Skipping invalid additional builtin gallery extension ${webExtension.identifier.id}`);
+							}
+						} catch (error) {
+							this.logService.info(
+								`Ignoring additional builtin extension ${webExtension.identifier.id} because there is an error while converting it into scanned extension`,
+								getErrorMessage(error)
+							);
 						}
-					} catch (error) {
-						this.logService.info(`Ignoring additional builtin extension ${webExtension.identifier.id} because there is an error while converting it into scanned extension`, getErrorMessage(error));
-					}
-				}));
+					})
+				);
 			}
 			this.storageService.store('additionalBuiltinExtensions', cacheValue, StorageScope.APPLICATION, StorageTarget.MACHINE);
 		} catch (error) {
-			this.logService.info('Ignoring following additional builtin extensions as there is an error while fetching them from gallery', extensions.map(({ id }) => id), getErrorMessage(error));
+			this.logService.info(
+				'Ignoring following additional builtin extensions as there is an error while fetching them from gallery',
+				extensions.map(({ id }) => id),
+				getErrorMessage(error)
+			);
 		}
 		return result;
 	}
@@ -309,20 +361,31 @@ export class WebExtensionsScannerService extends Disposable implements IWebExten
 				if (!extensionsToMigrate.length) {
 					return;
 				}
-				const fromExtensions = await this.galleryService.getExtensions(extensionsToMigrate.map(([id]) => ({ id })), CancellationToken.None);
+				const fromExtensions = await this.galleryService.getExtensions(
+					extensionsToMigrate.map(([id]) => ({ id })),
+					CancellationToken.None
+				);
 				try {
-					await Promise.allSettled(extensionsToMigrate.map(async ([from, to]) => {
-						const toExtension = customBuiltinExtensions.find(extension => areSameExtensions(extension.identifier, { id: to }));
-						if (toExtension) {
-							const fromExtension = fromExtensions.find(extension => areSameExtensions(extension.identifier, { id: from }));
-							const fromExtensionManifest = fromExtension ? await this.galleryService.getManifest(fromExtension, CancellationToken.None) : null;
-							const fromExtensionId = fromExtensionManifest ? getExtensionId(fromExtensionManifest.publisher, fromExtensionManifest.name) : from;
-							const toExtensionId = getExtensionId(toExtension.manifest.publisher, toExtension.manifest.name);
-							this.extensionStorageService.addToMigrationList(fromExtensionId, toExtensionId);
-						} else {
-							this.logService.info(`Skipped migrating extension storage from '${from}' to '${to}', because the '${to}' extension is not found.`);
-						}
-					}));
+					await Promise.allSettled(
+						extensionsToMigrate.map(async ([from, to]) => {
+							const toExtension = customBuiltinExtensions.find(extension => areSameExtensions(extension.identifier, { id: to }));
+							if (toExtension) {
+								const fromExtension = fromExtensions.find(extension => areSameExtensions(extension.identifier, { id: from }));
+								const fromExtensionManifest = fromExtension
+									? await this.galleryService.getManifest(fromExtension, CancellationToken.None)
+									: null;
+								const fromExtensionId = fromExtensionManifest
+									? getExtensionId(fromExtensionManifest.publisher, fromExtensionManifest.name)
+									: from;
+								const toExtensionId = getExtensionId(toExtension.manifest.publisher, toExtension.manifest.name);
+								this.extensionStorageService.addToMigrationList(fromExtensionId, toExtensionId);
+							} else {
+								this.logService.info(
+									`Skipped migrating extension storage from '${from}' to '${to}', because the '${to}' extension is not found.`
+								);
+							}
+						})
+					);
 				} catch (error) {
 					this.logService.error(error);
 				}
@@ -338,11 +401,10 @@ export class WebExtensionsScannerService extends Disposable implements IWebExten
 
 	private async updateSystemExtensionsCache(): Promise<void> {
 		const systemExtensions = await this.builtinExtensionsScannerService.scanBuiltinExtensions();
-		const cachedSystemExtensions = (await this.readSystemExtensionsCache())
-			.filter(cached => {
-				const systemExtension = systemExtensions.find(e => areSameExtensions(e.identifier, cached.identifier));
-				return systemExtension && semver.gt(cached.version, systemExtension.manifest.version);
-			});
+		const cachedSystemExtensions = (await this.readSystemExtensionsCache()).filter(cached => {
+			const systemExtension = systemExtensions.find(e => areSameExtensions(e.identifier, cached.identifier));
+			return systemExtension && semver.gt(cached.version, systemExtension.manifest.version);
+		});
 		await this.writeSystemExtensionsCache(() => cachedSystemExtensions);
 	}
 
@@ -375,15 +437,20 @@ export class WebExtensionsScannerService extends Disposable implements IWebExten
 		}
 		const result = new Map<string, IWebExtension>();
 		const extensionInfos: IExtensionInfo[] = [];
-		await Promise.all(extensionGalleryResources.map(async extensionGalleryResource => {
-			try {
-				const webExtension = await this.toWebExtensionFromExtensionGalleryResource(extensionGalleryResource);
-				result.set(webExtension.identifier.id.toLowerCase(), webExtension);
-				extensionInfos.push({ id: webExtension.identifier.id, version: webExtension.version });
-			} catch (error) {
-				this.logService.info(`Ignoring additional builtin extension from gallery resource ${extensionGalleryResource.toString()} because there is an error while converting it into web extension`, getErrorMessage(error));
-			}
-		}));
+		await Promise.all(
+			extensionGalleryResources.map(async extensionGalleryResource => {
+				try {
+					const webExtension = await this.toWebExtensionFromExtensionGalleryResource(extensionGalleryResource);
+					result.set(webExtension.identifier.id.toLowerCase(), webExtension);
+					extensionInfos.push({ id: webExtension.identifier.id, version: webExtension.version });
+				} catch (error) {
+					this.logService.info(
+						`Ignoring additional builtin extension from gallery resource ${extensionGalleryResource.toString()} because there is an error while converting it into web extension`,
+						getErrorMessage(error)
+					);
+				}
+			})
+		);
 		const galleryExtensions = await this.galleryService.getExtensions(extensionInfos, CancellationToken.None);
 		for (const galleryExtension of galleryExtensions) {
 			const webExtension = result.get(galleryExtension.identifier.id.toLowerCase());
@@ -393,7 +460,12 @@ export class WebExtensionsScannerService extends Disposable implements IWebExten
 					identifier: { id: webExtension.identifier.id, uuid: galleryExtension.identifier.uuid },
 					readmeUri: galleryExtension.assets.readme ? URI.parse(galleryExtension.assets.readme.uri) : undefined,
 					changelogUri: galleryExtension.assets.changelog ? URI.parse(galleryExtension.assets.changelog.uri) : undefined,
-					metadata: { isPreReleaseVersion: galleryExtension.properties.isPreReleaseVersion, preRelease: galleryExtension.properties.isPreReleaseVersion, isBuiltin: true, pinned: true }
+					metadata: {
+						isPreReleaseVersion: galleryExtension.properties.isPreReleaseVersion,
+						preRelease: galleryExtension.properties.isPreReleaseVersion,
+						isBuiltin: true,
+						pinned: true
+					}
 				});
 			}
 		}
@@ -410,14 +482,23 @@ export class WebExtensionsScannerService extends Disposable implements IWebExten
 		if (missingExtensions.length) {
 			this.logService.info('Skipping the additional builtin extensions because their compatible versions are not found.', missingExtensions);
 		}
-		await Promise.all([...galleryExtensionsMap.values()].map(async gallery => {
-			try {
-				const webExtension = await this.toWebExtensionFromGallery(gallery, { isPreReleaseVersion: gallery.properties.isPreReleaseVersion, preRelease: gallery.properties.isPreReleaseVersion, isBuiltin: true });
-				webExtensions.push(webExtension);
-			} catch (error) {
-				this.logService.info(`Ignoring additional builtin extension ${gallery.identifier.id} because there is an error while converting it into web extension`, getErrorMessage(error));
-			}
-		}));
+		await Promise.all(
+			[...galleryExtensionsMap.values()].map(async gallery => {
+				try {
+					const webExtension = await this.toWebExtensionFromGallery(gallery, {
+						isPreReleaseVersion: gallery.properties.isPreReleaseVersion,
+						preRelease: gallery.properties.isPreReleaseVersion,
+						isBuiltin: true
+					});
+					webExtensions.push(webExtension);
+				} catch (error) {
+					this.logService.info(
+						`Ignoring additional builtin extension ${gallery.identifier.id} because there is an error while converting it into web extension`,
+						getErrorMessage(error)
+					);
+				}
+			})
+		);
 		return webExtensions;
 	}
 
@@ -434,17 +515,30 @@ export class WebExtensionsScannerService extends Disposable implements IWebExten
 			return;
 		}
 		const galleryExtensions = await this.getExtensionsWithDependenciesAndPackedExtensions(extensionInfos, new Set<string>([...result.keys()]));
-		await Promise.all([...galleryExtensions.values()].map(async gallery => {
-			try {
-				const webExtension = await this.toWebExtensionFromGallery(gallery, { isPreReleaseVersion: gallery.properties.isPreReleaseVersion, preRelease: gallery.properties.isPreReleaseVersion, isBuiltin: true });
-				result.set(webExtension.identifier.id.toLowerCase(), webExtension);
-			} catch (error) {
-				this.logService.info(`Ignoring additional builtin extension ${gallery.identifier.id} because there is an error while converting it into web extension`, getErrorMessage(error));
-			}
-		}));
+		await Promise.all(
+			[...galleryExtensions.values()].map(async gallery => {
+				try {
+					const webExtension = await this.toWebExtensionFromGallery(gallery, {
+						isPreReleaseVersion: gallery.properties.isPreReleaseVersion,
+						preRelease: gallery.properties.isPreReleaseVersion,
+						isBuiltin: true
+					});
+					result.set(webExtension.identifier.id.toLowerCase(), webExtension);
+				} catch (error) {
+					this.logService.info(
+						`Ignoring additional builtin extension ${gallery.identifier.id} because there is an error while converting it into web extension`,
+						getErrorMessage(error)
+					);
+				}
+			})
+		);
 	}
 
-	private async getExtensionsWithDependenciesAndPackedExtensions(toGet: IExtensionInfo[], seen: Set<string> = new Set<string>(), result: Map<string, IGalleryExtension> = new Map<string, IGalleryExtension>()): Promise<Map<string, IGalleryExtension>> {
+	private async getExtensionsWithDependenciesAndPackedExtensions(
+		toGet: IExtensionInfo[],
+		seen: Set<string> = new Set<string>(),
+		result: Map<string, IGalleryExtension> = new Map<string, IGalleryExtension>()
+	): Promise<Map<string, IGalleryExtension>> {
 		if (toGet.length === 0) {
 			return result;
 		}
@@ -452,14 +546,21 @@ export class WebExtensionsScannerService extends Disposable implements IWebExten
 		const packsAndDependencies = new Map<string, IExtensionInfo>();
 		for (const extension of extensions) {
 			result.set(extension.identifier.id.toLowerCase(), extension);
-			for (const id of [...(isNonEmptyArray(extension.properties.dependencies) ? extension.properties.dependencies : []), ...(isNonEmptyArray(extension.properties.extensionPack) ? extension.properties.extensionPack : [])]) {
+			for (const id of [
+				...(isNonEmptyArray(extension.properties.dependencies) ? extension.properties.dependencies : []),
+				...(isNonEmptyArray(extension.properties.extensionPack) ? extension.properties.extensionPack : [])
+			]) {
 				if (!result.has(id.toLowerCase()) && !packsAndDependencies.has(id.toLowerCase()) && !seen.has(id.toLowerCase())) {
 					const extensionInfo = toGet.find(e => areSameExtensions(e, extension.identifier));
 					packsAndDependencies.set(id.toLowerCase(), { id, preRelease: extensionInfo?.preRelease });
 				}
 			}
 		}
-		return this.getExtensionsWithDependenciesAndPackedExtensions([...packsAndDependencies.values()].filter(({ id }) => !result.has(id.toLowerCase())), seen, result);
+		return this.getExtensionsWithDependenciesAndPackedExtensions(
+			[...packsAndDependencies.values()].filter(({ id }) => !result.has(id.toLowerCase())),
+			seen,
+			result
+		);
 	}
 
 	async scanSystemExtensions(): Promise<IExtension[]> {
@@ -488,19 +589,21 @@ export class WebExtensionsScannerService extends Disposable implements IWebExten
 		const devExtensions = this.environmentService.options?.developmentOptions?.extensions;
 		const result: IExtension[] = [];
 		if (Array.isArray(devExtensions)) {
-			await Promise.allSettled(devExtensions.map(async devExtension => {
-				try {
-					const location = URI.revive(devExtension);
-					if (URI.isUri(location)) {
-						const webExtension = await this.toWebExtension(location);
-						result.push(await this.toScannedExtension(webExtension, false));
-					} else {
-						this.logService.info(`Skipping the extension under development ${devExtension} as it is not URI type.`);
+			await Promise.allSettled(
+				devExtensions.map(async devExtension => {
+					try {
+						const location = URI.revive(devExtension);
+						if (URI.isUri(location)) {
+							const webExtension = await this.toWebExtension(location);
+							result.push(await this.toScannedExtension(webExtension, false));
+						} else {
+							this.logService.info(`Skipping the extension under development ${devExtension} as it is not URI type.`);
+						}
+					} catch (error) {
+						this.logService.info(`Error while fetching the extension under development ${devExtension.toString()}.`, getErrorMessage(error));
 					}
-				} catch (error) {
-					this.logService.info(`Error while fetching the extension under development ${devExtension.toString()}.`, getErrorMessage(error));
-				}
-			}));
+				})
+			);
 		}
 		return result;
 	}
@@ -536,7 +639,9 @@ export class WebExtensionsScannerService extends Disposable implements IWebExten
 	}
 
 	async removeExtension(extension: IScannedExtension, profileLocation: URI): Promise<void> {
-		await this.writeInstalledExtensions(profileLocation, installedExtensions => installedExtensions.filter(installedExtension => !areSameExtensions(installedExtension.identifier, extension.identifier)));
+		await this.writeInstalledExtensions(profileLocation, installedExtensions =>
+			installedExtensions.filter(installedExtension => !areSameExtensions(installedExtension.identifier, extension.identifier))
+		);
 	}
 
 	async updateMetadata(extension: IScannedExtension, metadata: Partial<Metadata>, profileLocation: URI): Promise<IScannedExtension> {
@@ -563,12 +668,14 @@ export class WebExtensionsScannerService extends Disposable implements IWebExten
 	async copyExtensions(fromProfileLocation: URI, toProfileLocation: URI, filter: (extension: IScannedExtension) => boolean): Promise<void> {
 		const extensionsToCopy: IWebExtension[] = [];
 		const fromWebExtensions = await this.readInstalledExtensions(fromProfileLocation);
-		await Promise.all(fromWebExtensions.map(async webExtension => {
-			const scannedExtension = await this.toScannedExtension(webExtension, false);
-			if (filter(scannedExtension)) {
-				extensionsToCopy.push(webExtension);
-			}
-		}));
+		await Promise.all(
+			fromWebExtensions.map(async webExtension => {
+				const scannedExtension = await this.toScannedExtension(webExtension, false);
+				if (filter(scannedExtension)) {
+					extensionsToCopy.push(webExtension);
+				}
+			})
+		);
 		if (extensionsToCopy.length) {
 			await this.addToInstalledExtensions(extensionsToCopy, toProfileLocation);
 		}
@@ -614,7 +721,9 @@ export class WebExtensionsScannerService extends Disposable implements IWebExten
 	private async addToInstalledExtensions(webExtensions: IWebExtension[], profileLocation: URI): Promise<void> {
 		await this.writeInstalledExtensions(profileLocation, installedExtensions => {
 			// Remove the existing extension to avoid duplicates
-			installedExtensions = installedExtensions.filter(installedExtension => webExtensions.some(extension => !areSameExtensions(installedExtension.identifier, extension.identifier)));
+			installedExtensions = installedExtensions.filter(installedExtension =>
+				webExtensions.some(extension => !areSameExtensions(installedExtension.identifier, extension.identifier))
+			);
 			installedExtensions.push(...webExtensions);
 			return installedExtensions;
 		});
@@ -632,7 +741,9 @@ export class WebExtensionsScannerService extends Disposable implements IWebExten
 			installedExtensions.push(...defaultProfileExtensions.filter(i => i.metadata?.isApplicationScoped));
 		}
 
-		installedExtensions.sort((a, b) => a.identifier.id < b.identifier.id ? -1 : a.identifier.id > b.identifier.id ? 1 : semver.rcompare(a.version, b.version));
+		installedExtensions.sort((a, b) =>
+			a.identifier.id < b.identifier.id ? -1 : a.identifier.id > b.identifier.id ? 1 : semver.rcompare(a.version, b.version)
+		);
 		const result = new Map<string, IScannedExtension>();
 		for (const webExtension of installedExtensions) {
 			const existing = result.get(webExtension.identifier.id.toLowerCase());
@@ -650,25 +761,36 @@ export class WebExtensionsScannerService extends Disposable implements IWebExten
 	}
 
 	private async toWebExtensionFromGallery(galleryExtension: IGalleryExtension, metadata?: Metadata): Promise<IWebExtension> {
-		const extensionLocation = await this.extensionResourceLoaderService.getExtensionGalleryResourceURL({
-			publisher: galleryExtension.publisher,
-			name: galleryExtension.name,
-			version: galleryExtension.version,
-			targetPlatform: galleryExtension.properties.targetPlatform === TargetPlatform.WEB ? TargetPlatform.WEB : undefined
-		}, 'extension');
+		const extensionLocation = await this.extensionResourceLoaderService.getExtensionGalleryResourceURL(
+			{
+				publisher: galleryExtension.publisher,
+				name: galleryExtension.name,
+				version: galleryExtension.version,
+				targetPlatform: galleryExtension.properties.targetPlatform === TargetPlatform.WEB ? TargetPlatform.WEB : undefined
+			},
+			'extension'
+		);
 
 		if (!extensionLocation) {
 			throw new Error('No extension gallery service configured.');
 		}
 
-		return this.toWebExtensionFromExtensionGalleryResource(extensionLocation,
+		return this.toWebExtensionFromExtensionGalleryResource(
+			extensionLocation,
 			galleryExtension.identifier,
 			galleryExtension.assets.readme ? URI.parse(galleryExtension.assets.readme.uri) : undefined,
 			galleryExtension.assets.changelog ? URI.parse(galleryExtension.assets.changelog.uri) : undefined,
-			metadata);
+			metadata
+		);
 	}
 
-	private async toWebExtensionFromExtensionGalleryResource(extensionLocation: URI, identifier?: IExtensionIdentifier, readmeUri?: URI, changelogUri?: URI, metadata?: Metadata): Promise<IWebExtension> {
+	private async toWebExtensionFromExtensionGalleryResource(
+		extensionLocation: URI,
+		identifier?: IExtensionIdentifier,
+		readmeUri?: URI,
+		changelogUri?: URI,
+		metadata?: Metadata
+	): Promise<IWebExtension> {
 		const extensionResources = await this.listExtensionResources(extensionLocation);
 		const packageNLSResources = this.getPackageNLSResourceMapFromResources(extensionResources);
 
@@ -682,7 +804,8 @@ export class WebExtensionsScannerService extends Disposable implements IWebExten
 			fallbackPackageNLSResource ? URI.parse(fallbackPackageNLSResource) : null,
 			readmeUri,
 			changelogUri,
-			metadata);
+			metadata
+		);
 	}
 
 	private getPackageNLSResourceMapFromResources(extensionResources: string[]): Map<string, URI> {
@@ -697,7 +820,16 @@ export class WebExtensionsScannerService extends Disposable implements IWebExten
 		return packageNLSResources;
 	}
 
-	private async toWebExtension(extensionLocation: URI, identifier?: IExtensionIdentifier, manifest?: IExtensionManifest, packageNLSUris?: Map<string, URI>, fallbackPackageNLSUri?: URI | ITranslations | null, readmeUri?: URI, changelogUri?: URI, metadata?: Metadata): Promise<IWebExtension> {
+	private async toWebExtension(
+		extensionLocation: URI,
+		identifier?: IExtensionIdentifier,
+		manifest?: IExtensionManifest,
+		packageNLSUris?: Map<string, URI>,
+		fallbackPackageNLSUri?: URI | ITranslations | null,
+		readmeUri?: URI,
+		changelogUri?: URI,
+		metadata?: Metadata
+	): Promise<IWebExtension> {
 		if (!manifest) {
 			try {
 				manifest = await this.getExtensionManifest(extensionLocation);
@@ -707,7 +839,9 @@ export class WebExtensionsScannerService extends Disposable implements IWebExten
 		}
 
 		if (!this.extensionManifestPropertiesService.canExecuteOnWeb(manifest)) {
-			throw new Error(localize('not a web extension', "Cannot add '{0}' because this extension is not a web extension.", manifest.displayName || manifest.name));
+			throw new Error(
+				localize('not a web extension', "Cannot add '{0}' because this extension is not a web extension.", manifest.displayName || manifest.name)
+			);
 		}
 
 		if (fallbackPackageNLSUri === undefined) {
@@ -718,7 +852,11 @@ export class WebExtensionsScannerService extends Disposable implements IWebExten
 				fallbackPackageNLSUri = undefined;
 			}
 		}
-		const defaultManifestTranslations: ITranslations | null | undefined = fallbackPackageNLSUri ? URI.isUri(fallbackPackageNLSUri) ? await this.getTranslations(fallbackPackageNLSUri) : fallbackPackageNLSUri : null;
+		const defaultManifestTranslations: ITranslations | null | undefined = fallbackPackageNLSUri
+			? URI.isUri(fallbackPackageNLSUri)
+				? await this.getTranslations(fallbackPackageNLSUri)
+				: fallbackPackageNLSUri
+			: null;
 
 		return {
 			identifier: { id: getGalleryExtensionId(manifest.publisher, manifest.name), uuid: identifier?.uuid },
@@ -730,7 +868,7 @@ export class WebExtensionsScannerService extends Disposable implements IWebExten
 			packageNLSUris,
 			fallbackPackageNLSUri: URI.isUri(fallbackPackageNLSUri) ? fallbackPackageNLSUri : undefined,
 			defaultManifestTranslations,
-			metadata,
+			metadata
 		};
 	}
 
@@ -752,7 +890,7 @@ export class WebExtensionsScannerService extends Disposable implements IWebExten
 				name,
 				publisher,
 				version: webExtension.version,
-				engines: { vscode: '*' },
+				engines: { vscode: '*' }
 			};
 		}
 
@@ -792,7 +930,7 @@ export class WebExtensionsScannerService extends Disposable implements IWebExten
 			targetPlatform: TargetPlatform.WEB,
 			validations,
 			isValid,
-			preRelease: !!webExtension.metadata?.preRelease,
+			preRelease: !!webExtension.metadata?.preRelease
 		};
 	}
 
@@ -806,14 +944,20 @@ export class WebExtensionsScannerService extends Disposable implements IWebExten
 		return [];
 	}
 
-	private async translateManifest(manifest: IExtensionManifest, nlsURL: ITranslations | URI, fallbackNLS?: ITranslations | URI): Promise<IRelaxedExtensionManifest> {
+	private async translateManifest(
+		manifest: IExtensionManifest,
+		nlsURL: ITranslations | URI,
+		fallbackNLS?: ITranslations | URI
+	): Promise<IRelaxedExtensionManifest> {
 		try {
 			const translations = URI.isUri(nlsURL) ? await this.getTranslations(nlsURL) : nlsURL;
 			const fallbackTranslations = URI.isUri(fallbackNLS) ? await this.getTranslations(fallbackNLS) : fallbackNLS;
 			if (translations) {
 				manifest = localizeManifest(this.logService, manifest, translations, fallbackTranslations);
 			}
-		} catch (error) { /* ignore */ }
+		} catch (error) {
+			/* ignore */
+		}
 		return manifest;
 	}
 
@@ -890,7 +1034,7 @@ export class WebExtensionsScannerService extends Disposable implements IWebExten
 						fallbackPackageNLSUri: URI.revive(e.fallbackPackageNLSUri),
 						defaultManifestTranslations: e.defaultManifestTranslations,
 						packageNLSUri: URI.revive(e.packageNLSUri),
-						metadata: e.metadata,
+						metadata: e.metadata
 					});
 				}
 
@@ -899,7 +1043,6 @@ export class WebExtensionsScannerService extends Disposable implements IWebExten
 				} catch (error) {
 					this.logService.error(`Error while migrating scanned extensions in ${file.toString()}`, getErrorMessage(error));
 				}
-
 			} catch (error) {
 				/* Ignore */
 				if ((<FileOperationError>error).fileOperationResult !== FileOperationResult.FILE_NOT_FOUND) {
@@ -909,7 +1052,7 @@ export class WebExtensionsScannerService extends Disposable implements IWebExten
 
 			// Update
 			if (updateFn) {
-				await this.storeWebExtensions(webExtensions = updateFn(webExtensions), file);
+				await this.storeWebExtensions((webExtensions = updateFn(webExtensions)), file);
 			}
 
 			return webExtensions;
@@ -918,40 +1061,50 @@ export class WebExtensionsScannerService extends Disposable implements IWebExten
 
 	private async migrateWebExtensions(webExtensions: IWebExtension[], file: URI): Promise<IWebExtension[]> {
 		let update = false;
-		webExtensions = await Promise.all(webExtensions.map(async webExtension => {
-			if (!webExtension.manifest) {
-				try {
-					webExtension.manifest = await this.getExtensionManifest(webExtension.location);
-					update = true;
-				} catch (error) {
-					this.logService.error(`Error while updating manifest of an extension in ${file.toString()}`, webExtension.identifier.id, getErrorMessage(error));
-				}
-			}
-			if (isUndefined(webExtension.defaultManifestTranslations)) {
-				if (webExtension.fallbackPackageNLSUri) {
+		webExtensions = await Promise.all(
+			webExtensions.map(async webExtension => {
+				if (!webExtension.manifest) {
 					try {
-						const content = await this.extensionResourceLoaderService.readExtensionResource(webExtension.fallbackPackageNLSUri);
-						webExtension.defaultManifestTranslations = JSON.parse(content);
+						webExtension.manifest = await this.getExtensionManifest(webExtension.location);
 						update = true;
 					} catch (error) {
-						this.logService.error(`Error while fetching default manifest translations of an extension`, webExtension.identifier.id, getErrorMessage(error));
+						this.logService.error(
+							`Error while updating manifest of an extension in ${file.toString()}`,
+							webExtension.identifier.id,
+							getErrorMessage(error)
+						);
 					}
-				} else {
-					update = true;
-					webExtension.defaultManifestTranslations = null;
 				}
-			}
-			const migratedLocation = migratePlatformSpecificExtensionGalleryResourceURL(webExtension.location, TargetPlatform.WEB);
-			if (migratedLocation) {
-				update = true;
-				webExtension.location = migratedLocation;
-			}
-			if (isUndefined(webExtension.metadata?.hasPreReleaseVersion) && webExtension.metadata?.preRelease) {
-				update = true;
-				webExtension.metadata.hasPreReleaseVersion = true;
-			}
-			return webExtension;
-		}));
+				if (isUndefined(webExtension.defaultManifestTranslations)) {
+					if (webExtension.fallbackPackageNLSUri) {
+						try {
+							const content = await this.extensionResourceLoaderService.readExtensionResource(webExtension.fallbackPackageNLSUri);
+							webExtension.defaultManifestTranslations = JSON.parse(content);
+							update = true;
+						} catch (error) {
+							this.logService.error(
+								`Error while fetching default manifest translations of an extension`,
+								webExtension.identifier.id,
+								getErrorMessage(error)
+							);
+						}
+					} else {
+						update = true;
+						webExtension.defaultManifestTranslations = null;
+					}
+				}
+				const migratedLocation = migratePlatformSpecificExtensionGalleryResourceURL(webExtension.location, TargetPlatform.WEB);
+				if (migratedLocation) {
+					update = true;
+					webExtension.location = migratedLocation;
+				}
+				if (isUndefined(webExtension.metadata?.hasPreReleaseVersion) && webExtension.metadata?.preRelease) {
+					update = true;
+					webExtension.metadata.hasPreReleaseVersion = true;
+				}
+				return webExtension;
+			})
+		);
 		if (update) {
 			await this.storeWebExtensions(webExtensions, file);
 		}
@@ -964,7 +1117,7 @@ export class WebExtensionsScannerService extends Disposable implements IWebExten
 				return undefined;
 			}
 			const result: IStringDictionary<UriComponents> = Object.create(null);
-			dictionary.forEach((value, key) => result[key] = value.toJSON());
+			dictionary.forEach((value, key) => (result[key] = value.toJSON()));
 			return result;
 		}
 		const storedWebExtensions: IStoredWebExtension[] = webExtensions.map(e => ({
@@ -985,30 +1138,31 @@ export class WebExtensionsScannerService extends Disposable implements IWebExten
 	private getResourceAccessQueue(file: URI): Queue<IWebExtension[]> {
 		let resourceQueue = this.resourcesAccessQueueMap.get(file);
 		if (!resourceQueue) {
-			this.resourcesAccessQueueMap.set(file, resourceQueue = new Queue<IWebExtension[]>());
+			this.resourcesAccessQueueMap.set(file, (resourceQueue = new Queue<IWebExtension[]>()));
 		}
 		return resourceQueue;
 	}
-
 }
 
 if (isWeb) {
-	registerAction2(class extends Action2 {
-		constructor() {
-			super({
-				id: 'workbench.extensions.action.openInstalledWebExtensionsResource',
-				title: localize2('openInstalledWebExtensionsResource', 'Open Installed Web Extensions Resource'),
-				category: Categories.Developer,
-				f1: true,
-				precondition: IsWebContext
-			});
+	registerAction2(
+		class extends Action2 {
+			constructor() {
+				super({
+					id: 'workbench.extensions.action.openInstalledWebExtensionsResource',
+					title: localize2('openInstalledWebExtensionsResource', 'Open Installed Web Extensions Resource'),
+					category: Categories.Developer,
+					f1: true,
+					precondition: IsWebContext
+				});
+			}
+			run(serviceAccessor: ServicesAccessor): void {
+				const editorService = serviceAccessor.get(IEditorService);
+				const userDataProfileService = serviceAccessor.get(IUserDataProfileService);
+				editorService.openEditor({ resource: userDataProfileService.currentProfile.extensionsResource });
+			}
 		}
-		run(serviceAccessor: ServicesAccessor): void {
-			const editorService = serviceAccessor.get(IEditorService);
-			const userDataProfileService = serviceAccessor.get(IUserDataProfileService);
-			editorService.openEditor({ resource: userDataProfileService.currentProfile.extensionsResource });
-		}
-	});
+	);
 }
 
 registerSingleton(IWebExtensionsScannerService, WebExtensionsScannerService, InstantiationType.Delayed);

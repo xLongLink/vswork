@@ -22,7 +22,6 @@ import { EditorInput } from '../../../common/editor/editorInput.js';
  * Base class of editors that want to store and restore view state.
  */
 export abstract class AbstractEditorWithViewState<T extends object> extends EditorPane {
-
 	private viewState: IEditorMemento<T>;
 
 	private readonly groupListener = this._register(new MutableDisposable());
@@ -47,7 +46,6 @@ export abstract class AbstractEditorWithViewState<T extends object> extends Edit
 	}
 
 	protected override setEditorVisible(visible: boolean): void {
-
 		// Listen to close events to trigger `onWillCloseEditorInGroup`
 		this.groupListener.value = this.group.onWillCloseEditor(e => this.onWillCloseEditor(e));
 
@@ -65,7 +63,6 @@ export abstract class AbstractEditorWithViewState<T extends object> extends Edit
 	}
 
 	override clearInput(): void {
-
 		// Preserve current input view state before clearing
 		this.updateEditorViewState(this.input);
 
@@ -73,7 +70,6 @@ export abstract class AbstractEditorWithViewState<T extends object> extends Edit
 	}
 
 	protected override saveState(): void {
-
 		// Preserve current input view state before shutting down
 		this.updateEditorViewState(this.input);
 
@@ -109,20 +105,20 @@ export abstract class AbstractEditorWithViewState<T extends object> extends Edit
 			}
 
 			if (!this.editorViewStateDisposables.has(input)) {
-				this.editorViewStateDisposables.set(input, Event.once(input.onWillDispose)(() => {
-					this.clearEditorViewState(resource, this.group);
-					this.editorViewStateDisposables?.deleteAndDispose(input);
-				}));
+				this.editorViewStateDisposables.set(
+					input,
+					Event.once(input.onWillDispose)(() => {
+						this.clearEditorViewState(resource, this.group);
+						this.editorViewStateDisposables?.deleteAndDispose(input);
+					})
+				);
 			}
 		}
 
 		// Clear the editor view state if:
 		// - the editor view state should not be tracked for disposed editors
 		// - the user configured to not restore view state unless the editor is still opened in the group
-		if (
-			(input.isDisposed() && !this.tracksDisposedEditorViewState()) ||
-			(!this.shouldRestoreEditorViewState(input) && !this.group.contains(input))
-		) {
+		if ((input.isDisposed() && !this.tracksDisposedEditorViewState()) || (!this.shouldRestoreEditorViewState(input) && !this.group.contains(input))) {
 			this.clearEditorViewState(resource, this.group);
 			this.editorViewStateDisposables?.deleteAndDispose(input);
 		}
@@ -134,10 +130,14 @@ export abstract class AbstractEditorWithViewState<T extends object> extends Edit
 	}
 
 	private shouldRestoreEditorViewState(input: EditorInput, context?: IEditorOpenContext): boolean {
-
 		// new editor: check with workbench.editor.restoreViewState setting
 		if (context?.newInGroup) {
-			return this.textResourceConfigurationService.getValue<boolean>(EditorResourceAccessor.getOriginalUri(input, { supportSideBySide: SideBySideEditor.PRIMARY }), 'workbench.editor.restoreViewState') !== false /* restore by default */;
+			return (
+				this.textResourceConfigurationService.getValue<boolean>(
+					EditorResourceAccessor.getOriginalUri(input, { supportSideBySide: SideBySideEditor.PRIMARY }),
+					'workbench.editor.restoreViewState'
+				) !== false
+			); /* restore by default */
 		}
 
 		// existing editor: always restore viewstate

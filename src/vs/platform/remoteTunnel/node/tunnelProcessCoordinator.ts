@@ -10,7 +10,14 @@ import { IConfigurationService } from '../../configuration/common/configuration.
 import { INativeEnvironmentService } from '../../environment/common/environment.js';
 import { LogLevel, LogLevelToString } from '../../log/common/log.js';
 import { IProductService } from '../../product/common/productService.js';
-import { CONFIGURATION_KEY_HOST_NAME, CONFIGURATION_KEY_PREVENT_SLEEP, normalizeTunnelName, tunnelNameFromHostname, TunnelMode, TunnelStatus } from '../common/remoteTunnel.js';
+import {
+	CONFIGURATION_KEY_HOST_NAME,
+	CONFIGURATION_KEY_PREVENT_SLEEP,
+	normalizeTunnelName,
+	tunnelNameFromHostname,
+	TunnelMode,
+	TunnelStatus
+} from '../common/remoteTunnel.js';
 import { parseTunnelMachineStatus, TunnelMachineStatus } from '../common/tunnelMachineStatus.js';
 import { CodeTunnelCli, CodeTunnelCliOutput, ICodeTunnelCliRun } from './codeTunnelCliProcess.js';
 import { hostname } from 'os';
@@ -103,7 +110,6 @@ export function resolveTunnelProcessMode(remoteAccess: TunnelMode): TunnelProces
  * before another mode can claim it.
  */
 export class TunnelProcessCoordinator extends Disposable implements ITunnelProcessCoordinator {
-
 	declare readonly _serviceBrand: undefined;
 
 	private readonly _onDidChangeStatus = this._register(new Emitter<ITunnelProcessStatus>());
@@ -128,22 +134,30 @@ export class TunnelProcessCoordinator extends Disposable implements ITunnelProce
 	private _uninstallServicePending = false;
 	/** Inputs of the currently running process, or undefined when none runs. */
 	private _launched: ILaunchDescription | undefined;
-	private _status: ITunnelProcessStatus = { mode: 'none', tunnelName: undefined, tunnelId: undefined, connectionState: 'disconnected', serviceInstallFailed: false };
+	private _status: ITunnelProcessStatus = {
+		mode: 'none',
+		tunnelName: undefined,
+		tunnelId: undefined,
+		connectionState: 'disconnected',
+		serviceInstallFailed: false
+	};
 
 	constructor(
 		tunnelCliFactory: TunnelCliFactory | undefined,
 		@IConfigurationService private readonly configurationService: IConfigurationService,
 		@INativeEnvironmentService environmentService: INativeEnvironmentService,
 		@IProductService productService: IProductService,
-		@ITelemetryService private readonly telemetryService: ITelemetryService,
+		@ITelemetryService private readonly telemetryService: ITelemetryService
 	) {
 		super();
-		this._tunnelCli = tunnelCliFactory?.(() => { }) ?? new CodeTunnelCli({
-			appRoot: environmentService.appRoot,
-			isBuilt: environmentService.isBuilt,
-			tunnelApplicationName: productService.tunnelApplicationName,
-			win32VersionedUpdate: !!productService.win32VersionedUpdate,
-		});
+		this._tunnelCli =
+			tunnelCliFactory?.(() => {}) ??
+			new CodeTunnelCli({
+				appRoot: environmentService.appRoot,
+				isBuilt: environmentService.isBuilt,
+				tunnelApplicationName: productService.tunnelApplicationName,
+				win32VersionedUpdate: !!productService.win32VersionedUpdate
+			});
 	}
 
 	getStatus(): ITunnelProcessStatus {
@@ -191,7 +205,7 @@ export class TunnelProcessCoordinator extends Disposable implements ITunnelProce
 		const generation = ++this._generation;
 		void this._currentProcess?.stop();
 		const operation = this._queue.then(() => this._reconcile(generation));
-		this._queue = operation.catch(() => { });
+		this._queue = operation.catch(() => {});
 		return operation;
 	}
 
@@ -215,13 +229,15 @@ export class TunnelProcessCoordinator extends Disposable implements ITunnelProce
 		}
 		const launched = this._launched;
 		const wanted = this._describeLaunch(target);
-		return !!launched
-			&& launched.mode === wanted.mode
-			&& launched.tunnelName === wanted.tunnelName
-			&& launched.providerId === wanted.providerId
-			&& launched.token === wanted.token
-			&& launched.logLevel === wanted.logLevel
-			&& launched.preventSleep === wanted.preventSleep;
+		return (
+			!!launched &&
+			launched.mode === wanted.mode &&
+			launched.tunnelName === wanted.tunnelName &&
+			launched.providerId === wanted.providerId &&
+			launched.token === wanted.token &&
+			launched.logLevel === wanted.logLevel &&
+			launched.preventSleep === wanted.preventSleep
+		);
 	}
 
 	/** Everything that changes what a launched tunnel process actually does. */
@@ -232,7 +248,7 @@ export class TunnelProcessCoordinator extends Disposable implements ITunnelProce
 			providerId: target.login?.providerId,
 			token: target.login?.token,
 			logLevel: target.logLevel,
-			preventSleep: this._preventSleep(),
+			preventSleep: this._preventSleep()
 		};
 	}
 
@@ -269,7 +285,7 @@ export class TunnelProcessCoordinator extends Disposable implements ITunnelProce
 			return;
 		}
 		if (target.mode === 'service' && !isServiceInstalled) {
-			const serviceInstallFailed = await this._installService(target.logLevel, tunnelName!, generation) === false;
+			const serviceInstallFailed = (await this._installService(target.logLevel, tunnelName!, generation)) === false;
 			if (generation !== this._generation) {
 				return;
 			}
@@ -285,7 +301,7 @@ export class TunnelProcessCoordinator extends Disposable implements ITunnelProce
 				['tunnel', 'user', 'login', '--provider', target.login.providerId, '--log', LogLevelToString(target.logLevel)],
 				target.mode,
 				generation,
-				{ VSCODE_CLI_ACCESS_TOKEN: target.login.token },
+				{ VSCODE_CLI_ACCESS_TOKEN: target.login.token }
 			);
 			if (generation !== this._generation || loginExitCode !== 0) {
 				if (generation === this._generation) {
@@ -314,7 +330,7 @@ export class TunnelProcessCoordinator extends Disposable implements ITunnelProce
 			return {
 				mode: resolveTunnelProcessMode(this._remoteAccess.mode),
 				login: session.token ? { providerId: session.providerId, token: session.token } : undefined,
-				logLevel: this._remoteAccess.logLevel,
+				logLevel: this._remoteAccess.logLevel
 			};
 		}
 		return { mode: 'none', login: undefined, logLevel: LogLevel.Info };
@@ -331,7 +347,12 @@ export class TunnelProcessCoordinator extends Disposable implements ITunnelProce
 			return false;
 		}
 		try {
-			const status = JSON.parse(output.trim().split('\n').find(line => line.startsWith('{'))!) as { service_installed: boolean };
+			const status = JSON.parse(
+				output
+					.trim()
+					.split('\n')
+					.find(line => line.startsWith('{'))!
+			) as { service_installed: boolean };
 			return status.service_installed;
 		} catch {
 			return false;
@@ -345,10 +366,15 @@ export class TunnelProcessCoordinator extends Disposable implements ITunnelProce
 
 	private _startTunnel(args: readonly string[], mode: TunnelProcessMode, generation: number): void {
 		const correlation = createTunnelServiceCorrelation(this.telemetryService, 'host');
-		const tunnelRun = this._tunnelCli.run('tunnel', args, (message, isError) => this._fireOutput(mode, message, isError, true, () => tunnelRun.result.cancel(), generation, correlation), {
-			VSCODE_CLI_MACHINE_STATUS: '1',
-			...this._correlationEnvironment(correlation),
-		});
+		const tunnelRun = this._tunnelCli.run(
+			'tunnel',
+			args,
+			(message, isError) => this._fireOutput(mode, message, isError, true, () => tunnelRun.result.cancel(), generation, correlation),
+			{
+				VSCODE_CLI_MACHINE_STATUS: '1',
+				...this._correlationEnvironment(correlation)
+			}
+		);
 		this._currentProcess = tunnelRun;
 		const onSettled = () => {
 			if (this._currentProcess === tunnelRun) {
@@ -362,12 +388,24 @@ export class TunnelProcessCoordinator extends Disposable implements ITunnelProce
 		void tunnelRun.result.then(onSettled, onSettled);
 	}
 
-	private async _runTransient(logLabel: string, args: readonly string[], mode: TunnelProcessMode, generation: number, env?: Record<string, string>, onOutput?: CodeTunnelCliOutput): Promise<number> {
+	private async _runTransient(
+		logLabel: string,
+		args: readonly string[],
+		mode: TunnelProcessMode,
+		generation: number,
+		env?: Record<string, string>,
+		onOutput?: CodeTunnelCliOutput
+	): Promise<number> {
 		const correlation = createTunnelServiceCorrelation(this.telemetryService, undefined);
-		const run = this._tunnelCli.run(logLabel, args, (message, isError) => {
-			onOutput?.(message, isError);
-			this._fireOutput(mode, message, isError, false, () => run.result.cancel(), generation, correlation);
-		}, { ...env, ...this._correlationEnvironment(correlation) });
+		const run = this._tunnelCli.run(
+			logLabel,
+			args,
+			(message, isError) => {
+				onOutput?.(message, isError);
+				this._fireOutput(mode, message, isError, false, () => run.result.cancel(), generation, correlation);
+			},
+			{ ...env, ...this._correlationEnvironment(correlation) }
+		);
 		this._currentProcess = run;
 		try {
 			return await run.result;
@@ -396,7 +434,15 @@ export class TunnelProcessCoordinator extends Disposable implements ITunnelProce
 		}
 	}
 
-	private _fireOutput(mode: TunnelProcessMode, message: string, isError: boolean, isTunnelProcess: boolean, cancel: () => void, generation: number, correlation: ITunnelServiceCorrelation): void {
+	private _fireOutput(
+		mode: TunnelProcessMode,
+		message: string,
+		isError: boolean,
+		isTunnelProcess: boolean,
+		cancel: () => void,
+		generation: number,
+		correlation: ITunnelServiceCorrelation
+	): void {
 		this._onDidOutput.fire({ mode, message, isError });
 		if (!isError && isTunnelProcess && generation === this._generation) {
 			const status = parseTunnelMachineStatus(message);
@@ -404,17 +450,24 @@ export class TunnelProcessCoordinator extends Disposable implements ITunnelProce
 				if (status.type === 'connected' && this._status.mode === mode) {
 					this._setStatus({ ...this._status, tunnelId: status.tunnelId, connectionState: 'connected' });
 				}
-				this._onDidMachineStatus.fire({ mode, status, cancel, correlation: status.type === 'connected' && status.isAttached ? undefined : correlation });
+				this._onDidMachineStatus.fire({
+					mode,
+					status,
+					cancel,
+					correlation: status.type === 'connected' && status.isAttached ? undefined : correlation
+				});
 			}
 		}
 	}
 
 	private _setStatus(status: ITunnelProcessStatus): void {
-		if (this._status.mode === status.mode
-			&& this._status.tunnelName === status.tunnelName
-			&& this._status.tunnelId === status.tunnelId
-			&& this._status.connectionState === status.connectionState
-			&& this._status.serviceInstallFailed === status.serviceInstallFailed) {
+		if (
+			this._status.mode === status.mode &&
+			this._status.tunnelName === status.tunnelName &&
+			this._status.tunnelId === status.tunnelId &&
+			this._status.connectionState === status.connectionState &&
+			this._status.serviceInstallFailed === status.serviceInstallFailed
+		) {
 			return;
 		}
 		this._status = status;

@@ -30,7 +30,6 @@ interface IResolvedLanguage {
 }
 
 export class LanguageIdCodec implements ILanguageIdCodec {
-
 	private _nextLanguageId: number;
 	private readonly _languageIdToLanguage: string[] = [];
 	private readonly _languageToLanguageId = new Map<string, number>();
@@ -64,7 +63,6 @@ export class LanguageIdCodec implements ILanguageIdCodec {
 }
 
 export class LanguagesRegistry extends Disposable {
-
 	static instanceCount = 0;
 
 	private readonly _onDidChange: Emitter<void> = this._register(new Emitter<void>());
@@ -92,9 +90,11 @@ export class LanguagesRegistry extends Disposable {
 
 		if (useModesRegistry) {
 			this._initializeFromRegistry();
-			this._register(ModesRegistry.onDidChangeLanguages((m) => {
-				this._initializeFromRegistry();
-			}));
+			this._register(
+				ModesRegistry.onDidChangeLanguages(m => {
+					this._initializeFromRegistry();
+				})
+			);
 		}
 	}
 
@@ -124,7 +124,6 @@ export class LanguagesRegistry extends Disposable {
 	}
 
 	_registerLanguages(desc: ILanguageExtensionPoint[]): void {
-
 		for (const d of desc) {
 			this._registerLanguage(d);
 		}
@@ -133,15 +132,15 @@ export class LanguagesRegistry extends Disposable {
 		this._mimeTypesMap = {};
 		this._nameMap = {};
 		this._lowercaseNameMap = {};
-		Object.keys(this._languages).forEach((langId) => {
+		Object.keys(this._languages).forEach(langId => {
 			const language = this._languages[langId];
 			if (language.name) {
 				this._nameMap[language.name] = language.identifier;
 			}
-			language.aliases.forEach((alias) => {
+			language.aliases.forEach(alias => {
 				this._lowercaseNameMap[alias.toLowerCase()] = language.identifier;
 			});
-			language.mimetypes.forEach((mimetype) => {
+			language.mimetypes.forEach(mimetype => {
 				this._mimeTypesMap[mimetype] = language.identifier;
 			});
 		});
@@ -252,7 +251,7 @@ export class LanguagesRegistry extends Disposable {
 			}
 		}
 
-		const containsAliases = (langAliases !== null && langAliases.length > 0);
+		const containsAliases = langAliases !== null && langAliases.length > 0;
 		if (containsAliases && langAliases![0] === null) {
 			// signal that this language should not get a name
 		} else {
@@ -308,7 +307,7 @@ export class LanguagesRegistry extends Disposable {
 			return null;
 		}
 		const language = this._languages[languageId];
-		return (language.mimetypes[0] || null);
+		return language.mimetypes[0] || null;
 	}
 
 	public getExtensions(languageId: string): ReadonlyArray<string> {
@@ -330,7 +329,7 @@ export class LanguagesRegistry extends Disposable {
 			return null;
 		}
 		const language = this._languages[languageId];
-		return (language.icons[0] || null);
+		return language.icons[0] || null;
 	}
 
 	public getConfigurationFiles(languageId: string): ReadonlyArray<URI> {

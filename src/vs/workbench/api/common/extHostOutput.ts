@@ -23,7 +23,6 @@ import { DisposableStore, toDisposable } from '../../../base/common/lifecycle.js
 import { ResourceMap } from '../../../base/common/map.js';
 
 class ExtHostOutputChannel extends AbstractMessageLogger implements vscode.LogOutputChannel {
-
 	private offset: number = 0;
 
 	public visible: boolean = false;
@@ -33,7 +32,7 @@ class ExtHostOutputChannel extends AbstractMessageLogger implements vscode.LogOu
 		readonly name: string,
 		protected readonly logger: ILogger,
 		protected readonly proxy: MainThreadOutputServiceShape,
-		readonly extension: IExtensionDescription,
+		readonly extension: IExtensionDescription
 	) {
 		super();
 		this.setLevel(logger.getLevel());
@@ -85,19 +84,15 @@ class ExtHostOutputChannel extends AbstractMessageLogger implements vscode.LogOu
 			this.proxy.$update(this.id, OutputChannelUpdateMode.Append);
 		}
 	}
-
 }
 
 class ExtHostLogOutputChannel extends ExtHostOutputChannel {
-
 	override appendLine(value: string): void {
 		this.append(value);
 	}
-
 }
 
 export class ExtHostOutputService implements ExtHostOutputServiceShape {
-
 	readonly _serviceBrand: undefined;
 
 	private readonly proxy: MainThreadOutputServiceShape;
@@ -117,10 +112,13 @@ export class ExtHostOutputService implements ExtHostOutputServiceShape {
 		@IExtHostConsumerFileSystem private readonly extHostFileSystem: IExtHostConsumerFileSystem,
 		@IExtHostFileSystemInfo private readonly extHostFileSystemInfo: IExtHostFileSystemInfo,
 		@ILoggerService private readonly loggerService: ILoggerService,
-		@ILogService private readonly logService: ILogService,
+		@ILogService private readonly logService: ILogService
 	) {
 		this.proxy = extHostRpc.getProxy(MainContext.MainThreadOutputService);
-		this.outputsLocation = this.extHostFileSystemInfo.extUri.joinPath(initData.logsLocation, `output_logging_${toLocalISOString(new Date()).replace(/-|:|\.\d+Z$/g, '')}`);
+		this.outputsLocation = this.extHostFileSystemInfo.extUri.joinPath(
+			initData.logsLocation,
+			`output_logging_${toLocalISOString(new Date()).replace(/-|:|\.\d+Z$/g, '')}`
+		);
 	}
 
 	$setVisibleChannel(visibleChannelId: string | null): void {
@@ -130,7 +128,11 @@ export class ExtHostOutputService implements ExtHostOutputServiceShape {
 		}
 	}
 
-	createOutputChannel(name: string, options: string | { log: true } | undefined, extension: IExtensionDescription): vscode.OutputChannel | vscode.LogOutputChannel {
+	createOutputChannel(
+		name: string,
+		options: string | { log: true } | undefined,
+		extension: IExtensionDescription
+	): vscode.OutputChannel | vscode.LogOutputChannel {
 		name = name.trim();
 		if (!name) {
 			throw new Error('illegal argument `name`. must not be falsy');
@@ -166,35 +168,55 @@ export class ExtHostOutputService implements ExtHostOutputServiceShape {
 		extHostOutputChannelPromise.then(channel => {
 			this.channels.set(channel.id, channel);
 			channel.visible = channel.id === this.visibleChannelId;
-			channelDisposables.add(toDisposable(() => {
-				this.channels.delete(channel.id);
-				if (logFile) {
-					this.logOutputChannels.delete(logFile);
-				}
-			}));
+			channelDisposables.add(
+				toDisposable(() => {
+					this.channels.delete(channel.id);
+					if (logFile) {
+						this.logOutputChannels.delete(logFile);
+					}
+				})
+			);
 		});
 
 		if (logFile) {
-			const logOutputChannel = this.createExtHostLogOutputChannel(name, logLevel ?? this.logService.getLevel(), <Promise<ExtHostOutputChannel>>extHostOutputChannelPromise, channelDisposables);
+			const logOutputChannel = this.createExtHostLogOutputChannel(
+				name,
+				logLevel ?? this.logService.getLevel(),
+				<Promise<ExtHostOutputChannel>>extHostOutputChannelPromise,
+				channelDisposables
+			);
 			this.logOutputChannels.set(logFile, logOutputChannel);
 			return logOutputChannel;
 		}
 		return this.createExtHostOutputChannel(name, <Promise<ExtHostOutputChannel>>extHostOutputChannelPromise, channelDisposables);
 	}
 
-	private async doCreateOutputChannel(name: string, languageId: string | undefined, extension: IExtensionDescription, channelDisposables: DisposableStore): Promise<ExtHostOutputChannel> {
+	private async doCreateOutputChannel(
+		name: string,
+		languageId: string | undefined,
+		extension: IExtensionDescription,
+		channelDisposables: DisposableStore
+	): Promise<ExtHostOutputChannel> {
 		if (!this.outputDirectoryPromise) {
 			this.outputDirectoryPromise = this.extHostFileSystem.value.createDirectory(this.outputsLocation).then(() => this.outputsLocation);
 		}
 		const outputDir = await this.outputDirectoryPromise;
 		const file = this.extHostFileSystemInfo.extUri.joinPath(outputDir, `${this.namePool++}-${name.replace(/[\\/:\*\?"<>\|]/g, '')}.log`);
-		const logger = channelDisposables.add(this.loggerService.createLogger(file, { logLevel: 'always', donotRotate: true, donotUseFormatters: true, hidden: true }));
+		const logger = channelDisposables.add(
+			this.loggerService.createLogger(file, { logLevel: 'always', donotRotate: true, donotUseFormatters: true, hidden: true })
+		);
 		const id = await this.proxy.$register(name, file, languageId, extension.identifier.value);
 		channelDisposables.add(toDisposable(() => this.loggerService.deregisterLogger(file)));
 		return new ExtHostOutputChannel(id, name, logger, this.proxy, extension);
 	}
 
-	private async doCreateLogOutputChannel(name: string, file: URI, logLevel: LogLevel | undefined, extension: IExtensionDescription, channelDisposables: DisposableStore): Promise<ExtHostLogOutputChannel> {
+	private async doCreateLogOutputChannel(
+		name: string,
+		file: URI,
+		logLevel: LogLevel | undefined,
+		extension: IExtensionDescription,
+		channelDisposables: DisposableStore
+	): Promise<ExtHostLogOutputChannel> {
 		await this.createExtensionLogDirectory(file);
 		const id = `${extension.identifier.value}.${this.extHostFileSystemInfo.extUri.basename(file)}`;
 		const logger = channelDisposables.add(this.loggerService.createLogger(file, { id, name, logLevel, extensionId: extension.identifier.value }));
@@ -206,15 +228,18 @@ export class ExtHostOutputService implements ExtHostOutputServiceShape {
 		const extensionLogDirectory = this.extHostFileSystemInfo.extUri.dirname(file);
 		let extensionLogDirectoryPromise = this.extensionLogDirectoryCreationPromise.get(extensionLogDirectory);
 		if (!extensionLogDirectoryPromise) {
-			this.extensionLogDirectoryCreationPromise.set(extensionLogDirectory, extensionLogDirectoryPromise = (async () => {
-				try {
-					await this.extHostFileSystem.value.createDirectory(extensionLogDirectory);
-				} catch (err) {
-					if (toFileSystemProviderErrorCode(err) !== FileSystemProviderErrorCode.FileExists) {
-						throw err;
+			this.extensionLogDirectoryCreationPromise.set(
+				extensionLogDirectory,
+				(extensionLogDirectoryPromise = (async () => {
+					try {
+						await this.extHostFileSystem.value.createDirectory(extensionLogDirectory);
+					} catch (err) {
+						if (toFileSystemProviderErrorCode(err) !== FileSystemProviderErrorCode.FileExists) {
+							throw err;
+						}
 					}
-				}
-			})());
+				})())
+			);
 		}
 		return extensionLogDirectoryPromise;
 	}
@@ -227,7 +252,9 @@ export class ExtHostOutputService implements ExtHostOutputServiceShape {
 		};
 		channelPromise.then(channel => channelDisposables.add(channel));
 		return {
-			get name(): string { return name; },
+			get name(): string {
+				return name;
+			},
 			append(value: string): void {
 				validate();
 				channelPromise.then(channel => channel.append(value));
@@ -258,7 +285,12 @@ export class ExtHostOutputService implements ExtHostOutputServiceShape {
 		};
 	}
 
-	private createExtHostLogOutputChannel(name: string, logLevel: LogLevel, channelPromise: Promise<ExtHostOutputChannel>, channelDisposables: DisposableStore): vscode.LogOutputChannel {
+	private createExtHostLogOutputChannel(
+		name: string,
+		logLevel: LogLevel,
+		channelPromise: Promise<ExtHostOutputChannel>,
+		channelDisposables: DisposableStore
+	): vscode.LogOutputChannel {
 		const validate = () => {
 			if (channelDisposables.isDisposed) {
 				throw new Error('Channel has been closed');
@@ -277,7 +309,9 @@ export class ExtHostOutputService implements ExtHostOutputServiceShape {
 		});
 		return {
 			...this.createExtHostOutputChannel(name, channelPromise, channelDisposables),
-			get logLevel() { return logLevel; },
+			get logLevel() {
+				return logLevel;
+			},
 			onDidChangeLogLevel: onDidChangeLogLevel.event,
 			trace(value: string, ...args: unknown[]): void {
 				validate();
@@ -303,5 +337,5 @@ export class ExtHostOutputService implements ExtHostOutputServiceShape {
 	}
 }
 
-export interface IExtHostOutputService extends ExtHostOutputService { }
+export interface IExtHostOutputService extends ExtHostOutputService {}
 export const IExtHostOutputService = createDecorator<IExtHostOutputService>('IExtHostOutputService');

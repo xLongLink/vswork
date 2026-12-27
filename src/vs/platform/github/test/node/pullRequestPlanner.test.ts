@@ -18,24 +18,27 @@ suite('PullRequest planning', () => {
 		const interests = unionPullRequestInterests([
 			{
 				priority: 'visible',
-				conversation: { topLevelComments: true, includeBodies: true },
+				conversation: { topLevelComments: true, includeBodies: true }
 			},
 			{
 				priority: 'background',
-				checks: { required: true },
+				checks: { required: true }
 			},
 			{
 				priority: 'interactive',
-				conversation: { topLevelComments: true, reviewThreads: true },
-			},
+				conversation: { topLevelComments: true, reviewThreads: true }
+			}
 		]);
 
-		assert.deepStrictEqual([...interests], [
-			['core', { priority: 'interactive', includeBodies: false, requiredChecks: false, includeOptionalChecks: false }],
-			['topLevelComments', { priority: 'interactive', includeBodies: true, requiredChecks: false, includeOptionalChecks: false }],
-			['checks', { priority: 'background', requiredChecks: true, includeOptionalChecks: false }],
-			['reviewThreads', { priority: 'interactive', includeBodies: false }],
-		]);
+		assert.deepStrictEqual(
+			[...interests],
+			[
+				['core', { priority: 'interactive', includeBodies: false, requiredChecks: false, includeOptionalChecks: false }],
+				['topLevelComments', { priority: 'interactive', includeBodies: true, requiredChecks: false, includeOptionalChecks: false }],
+				['checks', { priority: 'background', requiredChecks: true, includeOptionalChecks: false }],
+				['reviewThreads', { priority: 'interactive', includeBodies: false }]
+			]
+		);
 	});
 
 	test('selects capability-aware independent request plans', () => {
@@ -45,29 +48,32 @@ suite('PullRequest planning', () => {
 			mergeQueue: true,
 			mergeQueueRemovals: true,
 			reviewThreads: true,
-			checkContextRequiredness: true,
+			checkContextRequiredness: true
 		};
 		const unavailable: GitHubHostCapabilities = {
 			graphql: false,
 			mergeQueue: false,
 			mergeQueueRemovals: false,
 			reviewThreads: false,
-			checkContextRequiredness: false,
+			checkContextRequiredness: false
 		};
 
-		assert.deepStrictEqual({
-			core: planner.plan('core', 'visible', available),
-			threads: planner.plan('reviewThreads', 'interactive', available),
-			checks: planner.plan('checks', 'background', unavailable),
-			mergeability: planner.plan('mergeability', 'visible', unavailable),
-			unavailableThreads: planner.plan('reviewThreads', 'background', unavailable),
-		}, {
-			core: { strategy: 'rest', priority: 'visible', completeWhenSuccessful: true },
-			threads: { strategy: 'graphql', priority: 'interactive', completeWhenSuccessful: true },
-			checks: { strategy: 'restChecksFallback', priority: 'background', completeWhenSuccessful: false },
-			mergeability: { strategy: 'restMergeabilityFallback', priority: 'visible', completeWhenSuccessful: false },
-			unavailableThreads: { strategy: 'unavailable', priority: 'background', completeWhenSuccessful: false },
-		});
+		assert.deepStrictEqual(
+			{
+				core: planner.plan('core', 'visible', available),
+				threads: planner.plan('reviewThreads', 'interactive', available),
+				checks: planner.plan('checks', 'background', unavailable),
+				mergeability: planner.plan('mergeability', 'visible', unavailable),
+				unavailableThreads: planner.plan('reviewThreads', 'background', unavailable)
+			},
+			{
+				core: { strategy: 'rest', priority: 'visible', completeWhenSuccessful: true },
+				threads: { strategy: 'graphql', priority: 'interactive', completeWhenSuccessful: true },
+				checks: { strategy: 'restChecksFallback', priority: 'background', completeWhenSuccessful: false },
+				mergeability: { strategy: 'restMergeabilityFallback', priority: 'visible', completeWhenSuccessful: false },
+				unavailableThreads: { strategy: 'unavailable', priority: 'background', completeWhenSuccessful: false }
+			}
+		);
 	});
 
 	test('uses one timer for ordered due-time work', () => {
@@ -81,10 +87,13 @@ suite('PullRequest planning', () => {
 		assert.strictEqual(clock.pendingCount, 1);
 
 		clock.advanceTo(110);
-		assert.deepStrictEqual({ calls, pendingTimers: clock.pendingCount }, {
-			calls: ['first', 'second'],
-			pendingTimers: 1,
-		});
+		assert.deepStrictEqual(
+			{ calls, pendingTimers: clock.pendingCount },
+			{
+				calls: ['first', 'second'],
+				pendingTimers: 1
+			}
+		);
 
 		scheduler.cancel('later');
 		assert.strictEqual(clock.pendingCount, 0);

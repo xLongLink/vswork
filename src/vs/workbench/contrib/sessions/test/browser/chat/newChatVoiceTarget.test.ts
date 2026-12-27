@@ -26,14 +26,14 @@ suite('NewChatVoiceTargetService', () => {
 			routesWhileSessionActive,
 			sendQuery: async () => true,
 			prefillInput: () => undefined,
-			focus: () => undefined,
+			focus: () => undefined
 		});
 	}
 
 	function makeActiveSession(isCreated: boolean, chatResource: URI): ITestSessionWithChat {
 		return upcastPartial<ITestSessionWithChat>({
 			...withCreatedStatus(observableValue<boolean>('isCreated', isCreated)),
-			activeChat: observableValue<IChat>('activeChat', upcastPartial<IChat>({ resource: chatResource })),
+			activeChat: observableValue<IChat>('activeChat', upcastPartial<IChat>({ resource: chatResource }))
 		});
 	}
 
@@ -43,23 +43,32 @@ suite('NewChatVoiceTargetService', () => {
 		const focusEmitter = store.add(new Emitter<void>());
 		let focusedResource: URI | undefined;
 
-		const sessionsService = new class extends mock<ISessionsService>() {
+		const sessionsService = new (class extends mock<ISessionsService>() {
 			readonly activeSession: ISettableObservable<ITestSessionWithChat | undefined> = activeSession;
-		}();
-		const chatWidgetService = new class extends mock<IChatWidgetService>() {
+		})();
+		const chatWidgetService = new (class extends mock<IChatWidgetService>() {
 			override readonly onDidChangeFocusedSession = focusEmitter.event;
 			override get lastFocusedWidget(): IChatWidget | undefined {
-				return focusedResource ? upcastPartial<IChatWidget>({ viewModel: upcastPartial<IChatViewModel>({ sessionResource: focusedResource }) }) : undefined;
+				return focusedResource
+					? upcastPartial<IChatWidget>({ viewModel: upcastPartial<IChatViewModel>({ sessionResource: focusedResource }) })
+					: undefined;
 			}
-		}();
+		})();
 
 		const service = store.add(new NewChatVoiceTargetService(focusedSessionHostServiceOf(sessionsService.activeSession), chatWidgetService));
 
 		// Keep the derived live so it recomputes on dependency changes.
 		let current: URI | undefined;
-		store.add(autorun(reader => { current = service.currentVoiceInputResource.read(reader); }));
+		store.add(
+			autorun(reader => {
+				current = service.currentVoiceInputResource.read(reader);
+			})
+		);
 
-		const setFocused = (resource: URI | undefined) => { focusedResource = resource; focusEmitter.fire(); };
+		const setFocused = (resource: URI | undefined) => {
+			focusedResource = resource;
+			focusEmitter.fire();
+		};
 		return { store, service, activeSession, setFocused, resource: (): URI | undefined => current };
 	}
 

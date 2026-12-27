@@ -25,7 +25,16 @@ import { IFileService } from '../../../../platform/files/common/files.js';
 import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
 import { ILabelService } from '../../../../platform/label/common/label.js';
 import { IUndoRedoService } from '../../../../platform/undoRedo/common/undoRedo.js';
-import { EditorInputCapabilities, GroupIdentifier, IMoveResult, IRevertOptions, ISaveOptions, IUntypedEditorInput, Verbosity, createEditorOpenError } from '../../../common/editor.js';
+import {
+	EditorInputCapabilities,
+	GroupIdentifier,
+	IMoveResult,
+	IRevertOptions,
+	ISaveOptions,
+	IUntypedEditorInput,
+	Verbosity,
+	createEditorOpenError
+} from '../../../common/editor.js';
 import { EditorInput } from '../../../common/editor/editorInput.js';
 import { ICustomEditorLabelService } from '../../../services/editor/common/customEditorLabelService.js';
 import { ICustomEditorModel, ICustomEditorService } from '../common/customEditor.js';
@@ -50,7 +59,6 @@ interface CustomEditorInputInitInfo {
 }
 
 export class CustomEditorInput extends LazilyResolvedWebviewEditorInput {
-
 	private readonly _onDidChangeNavigation = this._register(new Emitter<void>());
 	readonly onDidChangeNavigation = this._onDidChangeNavigation.event;
 	private _navigation: ICustomTextEditorNavigation | undefined;
@@ -77,7 +85,12 @@ export class CustomEditorInput extends LazilyResolvedWebviewEditorInput {
 	public override async applyOptions(options: ITextEditorOptions, token: CancellationToken): Promise<void> {
 		const selection = options.selection;
 		if (this.navigation && selection && !token.isCancellationRequested) {
-			const range = new Range(selection.startLineNumber, selection.startColumn, selection.endLineNumber ?? selection.startLineNumber, selection.endColumn ?? selection.startColumn);
+			const range = new Range(
+				selection.startLineNumber,
+				selection.startColumn,
+				selection.endLineNumber ?? selection.startLineNumber,
+				selection.endColumn ?? selection.startColumn
+			);
 			await this.navigation.revealRange(range, Selection.fromRange(range, SelectionDirection.LTR), !!options.preserveFocus, token);
 		}
 	}
@@ -86,7 +99,7 @@ export class CustomEditorInput extends LazilyResolvedWebviewEditorInput {
 		instantiationService: IInstantiationService,
 		init: CustomEditorInputInitInfo,
 		group: GroupIdentifier | undefined,
-		options?: { readonly customClasses?: string; readonly oldResource?: URI },
+		options?: { readonly customClasses?: string; readonly oldResource?: URI }
 	): EditorInput {
 		return instantiationService.invokeFunction(accessor => {
 			// If it's an untitled file we must populate the untitledDocumentData
@@ -100,9 +113,12 @@ export class CustomEditorInput extends LazilyResolvedWebviewEditorInput {
 				title: init.webviewTitle,
 				options: { customClasses: options?.customClasses },
 				contentOptions: {},
-				extension: undefined,
+				extension: undefined
 			});
-			const input = instantiationService.createInstance(CustomEditorInput, init, webview, { untitledDocumentData: untitledDocumentData, oldResource: options?.oldResource });
+			const input = instantiationService.createInstance(CustomEditorInput, init, webview, {
+				untitledDocumentData: untitledDocumentData,
+				oldResource: options?.oldResource
+			});
 			if (typeof group !== 'undefined') {
 				input.updateGroup(group);
 			}
@@ -122,7 +138,9 @@ export class CustomEditorInput extends LazilyResolvedWebviewEditorInput {
 
 	private readonly _untitledDocumentData: VSBuffer | undefined;
 
-	override get resource() { return this._editorResource; }
+	override get resource() {
+		return this._editorResource;
+	}
 
 	private _modelRef?: IReference<ICustomEditorModel>;
 
@@ -141,9 +159,14 @@ export class CustomEditorInput extends LazilyResolvedWebviewEditorInput {
 		@IFilesConfigurationService private readonly filesConfigurationService: IFilesConfigurationService,
 		@IEditorGroupsService private readonly editorGroupsService: IEditorGroupsService,
 		@IWorkbenchLayoutService private readonly layoutService: IWorkbenchLayoutService,
-		@ICustomEditorLabelService private readonly customEditorLabelService: ICustomEditorLabelService,
+		@ICustomEditorLabelService private readonly customEditorLabelService: ICustomEditorLabelService
 	) {
-		super({ providedId: init.viewType, viewType: init.viewType, name: init.preferredName ?? '', iconPath: init.iconPath }, webview, themeService, webviewWorkbenchService);
+		super(
+			{ providedId: init.viewType, viewType: init.viewType, name: init.preferredName ?? '', iconPath: init.iconPath },
+			webview,
+			themeService,
+			webviewWorkbenchService
+		);
 		this._editorResource = init.resource;
 		this.oldResource = options.oldResource;
 		this._defaultDirtyState = options.startsDirty;
@@ -169,7 +192,6 @@ export class CustomEditorInput extends LazilyResolvedWebviewEditorInput {
 	}
 
 	private updateLabel(): void {
-
 		// Clear any cached labels from before
 		this._editorName = undefined;
 		this._shortDescription = undefined;
@@ -295,16 +317,16 @@ export class CustomEditorInput extends LazilyResolvedWebviewEditorInput {
 		if (super.matches(other)) {
 			return true;
 		}
-		return this === other || (other instanceof CustomEditorInput
-			&& this.viewType === other.viewType
-			&& isEqual(this.resource, other.resource));
+		return this === other || (other instanceof CustomEditorInput && this.viewType === other.viewType && isEqual(this.resource, other.resource));
 	}
 
 	public override copy(): EditorInput {
-		return CustomEditorInput.create(this.instantiationService,
-			{ resource: this.resource, viewType: this.viewType, webviewTitle: this.getWebviewTitle(), preferredName: undefined, iconPath: this.iconPath, },
+		return CustomEditorInput.create(
+			this.instantiationService,
+			{ resource: this.resource, viewType: this.viewType, webviewTitle: this.getWebviewTitle(), preferredName: undefined, iconPath: this.iconPath },
 			this.group,
-			this.webview.options);
+			this.webview.options
+		);
 	}
 
 	public override isReadonly(): boolean | IMarkdownString {
@@ -350,7 +372,7 @@ export class CustomEditorInput extends LazilyResolvedWebviewEditorInput {
 			return undefined; // save cancelled
 		}
 
-		if (!await this._modelRef.object.saveCustomEditorAs(this._editorResource, target, options)) {
+		if (!(await this._modelRef.object.saveCustomEditorAs(this._editorResource, target, options))) {
 			return undefined;
 		}
 
@@ -447,17 +469,24 @@ export class CustomEditorInput extends LazilyResolvedWebviewEditorInput {
 
 	public override claim(claimant: unknown, targetWindow: CodeWindow, scopedContextKeyService: IContextKeyService | undefined): void {
 		if (this.doCanMove(targetWindow.vscodeWindowId) !== true) {
-			throw createEditorOpenError(localize('editorUnsupportedInWindow', "Unable to open the editor in this window, it contains modifications that can only be saved in the original window."), [
-				toAction({
-					id: 'openInOriginalWindow',
-					label: localize('reopenInOriginalWindow', "Open in Original Window"),
-					run: async () => {
-						const originalPart = this.editorGroupsService.getPart(this.layoutService.getContainer(getWindow(this.webview.container).window));
-						const currentPart = this.editorGroupsService.getPart(this.layoutService.getContainer(targetWindow.window));
-						currentPart.activeGroup.moveEditor(this, originalPart.activeGroup);
-					}
-				})
-			], { forceMessage: true });
+			throw createEditorOpenError(
+				localize(
+					'editorUnsupportedInWindow',
+					'Unable to open the editor in this window, it contains modifications that can only be saved in the original window.'
+				),
+				[
+					toAction({
+						id: 'openInOriginalWindow',
+						label: localize('reopenInOriginalWindow', 'Open in Original Window'),
+						run: async () => {
+							const originalPart = this.editorGroupsService.getPart(this.layoutService.getContainer(getWindow(this.webview.container).window));
+							const currentPart = this.editorGroupsService.getPart(this.layoutService.getContainer(targetWindow.window));
+							currentPart.activeGroup.moveEditor(this, originalPart.activeGroup);
+						}
+					})
+				],
+				{ forceMessage: true }
+			);
 		}
 		return super.claim(claimant, targetWindow, scopedContextKeyService);
 	}
@@ -485,7 +514,7 @@ export class CustomEditorInput extends LazilyResolvedWebviewEditorInput {
 			getName: () => this.getName(),
 			modified: this.isModified(),
 			canHotExit: this._modelRef?.object.canHotExit,
-			isSameWindow: () => getWindow(this.webview.container).vscodeWindowId === targetWindowId,
+			isSameWindow: () => getWindow(this.webview.container).vscodeWindowId === targetWindowId
 		});
 	}
 }
@@ -495,9 +524,18 @@ export class CustomEditorInput extends LazilyResolvedWebviewEditorInput {
  * file and without a backup) cannot: its modified state is assumed to live in the webview the extension manages, which
  * moving to another window would lose.
  */
-export function getCustomEditorWindowMoveVeto(editor: { readonly modified: boolean; readonly canHotExit: boolean | undefined; isSameWindow(): boolean; getName(): string }): true | string {
+export function getCustomEditorWindowMoveVeto(editor: {
+	readonly modified: boolean;
+	readonly canHotExit: boolean | undefined;
+	isSameWindow(): boolean;
+	getName(): string;
+}): true | string {
 	if (editor.modified && editor.canHotExit === false && !editor.isSameWindow()) {
-		return localize('editorCannotMove', "Unable to move '{0}': The editor contains changes that can only be saved in its current window.", editor.getName());
+		return localize(
+			'editorCannotMove',
+			"Unable to move '{0}': The editor contains changes that can only be saved in its current window.",
+			editor.getName()
+		);
 	}
 
 	return true;

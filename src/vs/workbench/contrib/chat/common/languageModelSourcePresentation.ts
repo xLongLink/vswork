@@ -54,17 +54,12 @@ export const languageModelSourcePresentationRegistry: ILanguageModelSourcePresen
  * Adds the source label to models provided by a ChatGPT subscription. Other model names remain
  * unadorned.
  */
-export function getLanguageModelDisplayNameWithSubscriptionSource(
-	model: ILanguageModelChatMetadataAndIdentifier,
-	displayName = model.metadata.name,
-): string {
+export function getLanguageModelDisplayNameWithSubscriptionSource(model: ILanguageModelChatMetadataAndIdentifier, displayName = model.metadata.name): string {
 	const modelGroup = model.metadata.modelGroup;
 	if (modelGroup?.sourceId !== CHATGPT_SUBSCRIPTION_MODEL_SOURCE_ID) {
 		return displayName;
 	}
 
 	const sourceLabel = languageModelSourcePresentationRegistry.get(model.metadata.vendor, modelGroup.sourceId)?.label;
-	return sourceLabel
-		? localize('chat.languageModelNameWithSubscriptionSource', "{0} ({1})", displayName, sourceLabel)
-		: displayName;
+	return sourceLabel ? localize('chat.languageModelNameWithSubscriptionSource', '{0} ({1})', displayName, sourceLabel) : displayName;
 }

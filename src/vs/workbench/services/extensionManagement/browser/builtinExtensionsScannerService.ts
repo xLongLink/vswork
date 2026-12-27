@@ -3,7 +3,13 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IBuiltinExtensionsScannerService, ExtensionType, IExtensionManifest, TargetPlatform, IExtension } from '../../../../platform/extensions/common/extensions.js';
+import {
+	IBuiltinExtensionsScannerService,
+	ExtensionType,
+	IExtensionManifest,
+	TargetPlatform,
+	IExtension
+} from '../../../../platform/extensions/common/extensions.js';
 import { isWeb, Language } from '../../../../base/common/platform.js';
 import { IWorkbenchEnvironmentService } from '../../environment/common/environmentService.js';
 import { IUriIdentityService } from '../../../../platform/uriIdentity/common/uriIdentity.js';
@@ -26,7 +32,6 @@ interface IBundledExtension {
 }
 
 export class BuiltinExtensionsScannerService implements IBuiltinExtensionsScannerService {
-
 	declare readonly _serviceBrand: undefined;
 
 	private readonly builtinExtensionsPromises: Promise<IExtension>[] = [];
@@ -62,7 +67,9 @@ export class BuiltinExtensionsScannerService implements IBuiltinExtensionsScanne
 					if (builtinExtensionsElementAttribute) {
 						try {
 							bundledExtensions = JSON.parse(builtinExtensionsElementAttribute);
-						} catch (error) { /* ignore error*/ }
+						} catch (error) {
+							/* ignore error*/
+						}
 					}
 				}
 
@@ -79,7 +86,7 @@ export class BuiltinExtensionsScannerService implements IBuiltinExtensionsScanne
 						targetPlatform: TargetPlatform.WEB,
 						validations: [],
 						isValid: true,
-						preRelease: false,
+						preRelease: false
 					};
 				});
 			}
@@ -87,7 +94,7 @@ export class BuiltinExtensionsScannerService implements IBuiltinExtensionsScanne
 	}
 
 	async scanBuiltinExtensions(): Promise<IExtension[]> {
-		return [...await Promise.all(this.builtinExtensionsPromises)];
+		return [...(await Promise.all(this.builtinExtensionsPromises))];
 	}
 
 	private async localizeManifest(extensionId: string, manifest: IExtensionManifest, fallbackTranslations: ITranslations): Promise<IExtensionManifest> {

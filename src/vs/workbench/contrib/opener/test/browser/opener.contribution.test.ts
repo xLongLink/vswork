@@ -27,46 +27,75 @@ suite('WorkbenchOpenerContribution', () => {
 		const instantiation = store.add(new TestInstantiationService());
 		const calls: object[] = [];
 		let registered: IOpener | undefined;
-		instantiation.stub(IOpenerService, upcastPartial<IOpenerService>({
-			registerOpener: opener => {
-				registered = opener;
-				return toDisposable(() => { registered = undefined; });
-			},
-			open: async (uri, openOptions) => {
-				calls.push({ external: uri.toString(), options: openOptions });
-				assert.strictEqual(await registered!.open(uri, openOptions), false);
-				return options.externalResult ?? true;
-			},
-		}));
-		instantiation.stub(ICommandService, upcastPartial<ICommandService>({
-			executeCommand: async (id, uri: URI) => { calls.push({ command: id, uri: uri.toString() }); },
-		}));
-		instantiation.stub(IWorkbenchEnvironmentService, upcastPartial<IWorkbenchEnvironmentService>({ isSessionsWindow: options.sessions ?? true }));
-		instantiation.stub(IWorkspaceContextService, upcastPartial<IWorkspaceContextService>({
-			isInsideWorkspace: uri => (options.roots ?? [root]).some(folder => extUri.isEqualOrParent(uri, folder)),
-		}));
-		instantiation.stub(IFileService, upcastPartial<IFileService>({
-			hasProvider: uri => [Schemas.file, Schemas.vscodeRemote].includes(uri.scheme),
-			stat: async uri => {
-				calls.push({ stat: uri.toString() });
-				if (options.statError) {
-					throw options.statError;
+		instantiation.stub(
+			IOpenerService,
+			upcastPartial<IOpenerService>({
+				registerOpener: opener => {
+					registered = opener;
+					return toDisposable(() => {
+						registered = undefined;
+					});
+				},
+				open: async (uri, openOptions) => {
+					calls.push({ external: uri.toString(), options: openOptions });
+					assert.strictEqual(await registered!.open(uri, openOptions), false);
+					return options.externalResult ?? true;
 				}
-				return upcastPartial<IFileStatWithPartialMetadata>({ isDirectory: options.isDirectory ?? true });
-			},
-		}));
+			})
+		);
+		instantiation.stub(
+			ICommandService,
+			upcastPartial<ICommandService>({
+				executeCommand: async (id, uri: URI) => {
+					calls.push({ command: id, uri: uri.toString() });
+				}
+			})
+		);
+		instantiation.stub(IWorkbenchEnvironmentService, upcastPartial<IWorkbenchEnvironmentService>({ isSessionsWindow: options.sessions ?? true }));
+		instantiation.stub(
+			IWorkspaceContextService,
+			upcastPartial<IWorkspaceContextService>({
+				isInsideWorkspace: uri => (options.roots ?? [root]).some(folder => extUri.isEqualOrParent(uri, folder))
+			})
+		);
+		instantiation.stub(
+			IFileService,
+			upcastPartial<IFileService>({
+				hasProvider: uri => [Schemas.file, Schemas.vscodeRemote].includes(uri.scheme),
+				stat: async uri => {
+					calls.push({ stat: uri.toString() });
+					if (options.statError) {
+						throw options.statError;
+					}
+					return upcastPartial<IFileStatWithPartialMetadata>({ isDirectory: options.isDirectory ?? true });
+				}
+			})
+		);
 		const opener = store.add(instantiation.createInstance(WorkbenchOpenerContribution));
-		return { opener, calls, get registered() { return registered; } };
+		return {
+			opener,
+			calls,
+			get registered() {
+				return registered;
+			}
+		};
 	}
 
 	for (const sessions of [false, true]) {
-		for (const uri of [root, URI.file('/workspace/project/nested/'), URI.from({ scheme: Schemas.vscodeRemote, authority: 'ssh-remote+host', path: '/project/src' })]) {
+		for (const uri of [
+			root,
+			URI.file('/workspace/project/nested/'),
+			URI.from({ scheme: Schemas.vscodeRemote, authority: 'ssh-remote+host', path: '/project/src' })
+		]) {
 			test(`reveals workspace folders through the existing command (sessions: ${sessions}, ${uri.toString()})`, async () => {
 				const { opener, calls } = createOpener({ sessions, roots: [root, uri.with({ path: '/project' })] });
-				assert.deepStrictEqual({ handled: await opener.open(uri), calls }, {
-					handled: true,
-					calls: [{ stat: uri.toString() }, { command: REVEAL_IN_EXPLORER_COMMAND_ID, uri: uri.toString() }],
-				});
+				assert.deepStrictEqual(
+					{ handled: await opener.open(uri), calls },
+					{
+						handled: true,
+						calls: [{ stat: uri.toString() }, { command: REVEAL_IN_EXPLORER_COMMAND_ID, uri: uri.toString() }]
+					}
+				);
 			});
 		}
 		test(`preserves file opening (sessions: ${sessions})`, async () => {
@@ -85,7 +114,7 @@ suite('WorkbenchOpenerContribution', () => {
 	for (const { uri, roots } of [
 		{ uri: URI.file('/elsewhere/folder with spaces'), roots: [root] },
 		{ uri: URI.file('/workspace/project-other'), roots: [root] },
-		{ uri: root, roots: [] },
+		{ uri: root, roots: [] }
 	]) {
 		test(`opens external local folders only in Sessions (${uri.toString()}, roots: ${roots.length})`, async () => {
 			const results = [];
@@ -95,12 +124,17 @@ suite('WorkbenchOpenerContribution', () => {
 			}
 			assert.deepStrictEqual(results, [
 				{ handled: false, calls: [] },
-				{ handled: true, calls: [{ stat: uri.toString() }, { external: uri.toString(), options: { openExternal: true, fromUserGesture: true } }] },
+				{ handled: true, calls: [{ stat: uri.toString() }, { external: uri.toString(), options: { openExternal: true, fromUserGesture: true } }] }
 			]);
 		});
 	}
 
-	for (const uri of [URI.parse('https://example.com'), URI.parse('command:example'), URI.parse('untitled:example'), URI.parse('vscode-remote://host/elsewhere')]) {
+	for (const uri of [
+		URI.parse('https://example.com'),
+		URI.parse('command:example'),
+		URI.parse('untitled:example'),
+		URI.parse('vscode-remote://host/elsewhere')
+	]) {
 		test(`does not intercept unrelated links: ${uri.toString()}`, async () => {
 			const { opener, calls } = createOpener();
 			assert.deepStrictEqual({ handled: await opener.open(uri), calls }, { handled: false, calls: [] });

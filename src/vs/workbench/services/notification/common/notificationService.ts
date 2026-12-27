@@ -4,7 +4,25 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { localize } from '../../../../nls.js';
-import { INotificationService, INotification, INotificationHandle, Severity, NotificationMessage, INotificationActions, IPromptChoice, IPromptOptions, IStatusMessageOptions, NoOpNotification, NeverShowAgainScope, NotificationsFilter, INeverShowAgainOptions, INotificationSource, INotificationSourceFilter, isNotificationSource, IStatusHandle } from '../../../../platform/notification/common/notification.js';
+import {
+	INotificationService,
+	INotification,
+	INotificationHandle,
+	Severity,
+	NotificationMessage,
+	INotificationActions,
+	IPromptChoice,
+	IPromptOptions,
+	IStatusMessageOptions,
+	NoOpNotification,
+	NeverShowAgainScope,
+	NotificationsFilter,
+	INeverShowAgainOptions,
+	INotificationSource,
+	INotificationSourceFilter,
+	isNotificationSource,
+	IStatusHandle
+} from '../../../../platform/notification/common/notification.js';
 import { NotificationsModel, ChoiceAction, NotificationChangeType } from '../../../common/notifications.js';
 import { Disposable, DisposableStore } from '../../../../base/common/lifecycle.js';
 import { Emitter, Event } from '../../../../base/common/event.js';
@@ -14,20 +32,21 @@ import { IStorageService, StorageScope, StorageTarget } from '../../../../platfo
 import { NotificationActionTelemetryId, withNotificationActionTelemetry } from '../../../../platform/notification/common/notificationTelemetry.js';
 
 export class NotificationService extends Disposable implements INotificationService {
-
 	declare readonly _serviceBrand: undefined;
 
 	readonly model = this._register(new NotificationsModel());
 
-	constructor(
-		@IStorageService private readonly storageService: IStorageService
-	) {
+	constructor(@IStorageService private readonly storageService: IStorageService) {
 		super();
 
 		this.mapSourceToFilter = (() => {
 			const map = new Map<string, INotificationSourceFilter>();
 
-			for (const sourceFilter of this.storageService.getObject<INotificationSourceFilter[]>(NotificationService.PER_SOURCE_FILTER_SETTINGS_KEY, StorageScope.APPLICATION, [])) {
+			for (const sourceFilter of this.storageService.getObject<INotificationSourceFilter[]>(
+				NotificationService.PER_SOURCE_FILTER_SETTINGS_KEY,
+				StorageScope.APPLICATION,
+				[]
+			)) {
 				map.set(sourceFilter.id, sourceFilter);
 			}
 
@@ -41,26 +60,31 @@ export class NotificationService extends Disposable implements INotificationServ
 	}
 
 	private registerListeners(): void {
-		this._register(this.model.onDidChangeNotification(e => {
-			switch (e.kind) {
-				case NotificationChangeType.ADD: {
-					const source = typeof e.item.sourceId === 'string' && typeof e.item.source === 'string' ? { id: e.item.sourceId, label: e.item.source } : e.item.source;
+		this._register(
+			this.model.onDidChangeNotification(e => {
+				switch (e.kind) {
+					case NotificationChangeType.ADD: {
+						const source =
+							typeof e.item.sourceId === 'string' && typeof e.item.source === 'string'
+								? { id: e.item.sourceId, label: e.item.source }
+								: e.item.source;
 
-					// Make sure to track sources for notifications by registering
-					// them with our do not disturb system which is backed by storage
+						// Make sure to track sources for notifications by registering
+						// them with our do not disturb system which is backed by storage
 
-					if (isNotificationSource(source)) {
-						if (!this.mapSourceToFilter.has(source.id)) {
-							this.setFilter({ ...source, filter: NotificationsFilter.OFF });
-						} else {
-							this.updateSourceFilter(source);
+						if (isNotificationSource(source)) {
+							if (!this.mapSourceToFilter.has(source.id)) {
+								this.setFilter({ ...source, filter: NotificationsFilter.OFF });
+							} else {
+								this.updateSourceFilter(source);
+							}
 						}
-					}
 
-					break;
+						break;
+					}
 				}
-			}
-		}));
+			})
+		);
 	}
 
 	//#region Filters
@@ -83,7 +107,12 @@ export class NotificationService extends Disposable implements INotificationServ
 
 			// Store into model and persist
 			this.globalFilterEnabled = filter === NotificationsFilter.ERROR;
-			this.storageService.store(NotificationService.GLOBAL_FILTER_SETTINGS_KEY, this.globalFilterEnabled, StorageScope.APPLICATION, StorageTarget.MACHINE);
+			this.storageService.store(
+				NotificationService.GLOBAL_FILTER_SETTINGS_KEY,
+				this.globalFilterEnabled,
+				StorageScope.APPLICATION,
+				StorageTarget.MACHINE
+			);
 
 			// Update model
 			this.updateFilters();
@@ -127,7 +156,12 @@ export class NotificationService extends Disposable implements INotificationServ
 	}
 
 	private saveSourceFilters(): void {
-		this.storageService.store(NotificationService.PER_SOURCE_FILTER_SETTINGS_KEY, JSON.stringify([...this.mapSourceToFilter.values()]), StorageScope.APPLICATION, StorageTarget.MACHINE);
+		this.storageService.store(
+			NotificationService.PER_SOURCE_FILTER_SETTINGS_KEY,
+			JSON.stringify([...this.mapSourceToFilter.values()]),
+			StorageScope.APPLICATION,
+			StorageTarget.MACHINE
+		);
 	}
 
 	getFilters(): INotificationSourceFilter[] {
@@ -143,7 +177,6 @@ export class NotificationService extends Disposable implements INotificationServ
 
 	removeFilter(sourceId: string): void {
 		if (this.mapSourceToFilter.delete(sourceId)) {
-
 			// Persist
 			this.saveSourceFilters();
 
@@ -206,17 +239,15 @@ export class NotificationService extends Disposable implements INotificationServ
 				return new NoOpNotification();
 			}
 
-			const neverShowAgainAction = toDispose.add(new Action(
-				'workbench.notification.neverShowAgain',
-				localize('neverShowAgain', "Don't Show Again"),
-				undefined, true, async () => {
-
+			const neverShowAgainAction = toDispose.add(
+				new Action('workbench.notification.neverShowAgain', localize('neverShowAgain', "Don't Show Again"), undefined, true, async () => {
 					// Close notification
 					handle.close();
 
 					// Remember choice
 					this.storageService.store(id, true, scope, StorageTarget.USER);
-				}));
+				})
+			);
 			withNotificationActionTelemetry(neverShowAgainAction, NotificationActionTelemetryId.NeverShowAgain);
 
 			// Insert as primary or secondary action
@@ -256,7 +287,6 @@ export class NotificationService extends Disposable implements INotificationServ
 	}
 
 	prompt(severity: Severity, message: NotificationMessage, choices: IPromptChoice[], options?: IPromptOptions): INotificationHandle {
-
 		// Handle neverShowAgain option accordingly
 		if (options?.neverShowAgain) {
 			const scope = this.toStorageScope(options.neverShowAgain);
@@ -286,7 +316,6 @@ export class NotificationService extends Disposable implements INotificationServ
 		let choiceClicked = false;
 		const toDispose = new DisposableStore();
 
-
 		// Convert choices into primary/secondary actions
 		const primaryActions: IAction[] = [];
 		const secondaryActions: IAction[] = [];
@@ -299,24 +328,33 @@ export class NotificationService extends Disposable implements INotificationServ
 			}
 
 			// React to action being clicked
-			toDispose.add(action.onDidRun(() => {
-				choiceClicked = true;
+			toDispose.add(
+				action.onDidRun(() => {
+					choiceClicked = true;
 
-				// Close notification unless we are told to keep open
-				if (!choice.keepOpen) {
-					handle.close();
-				}
-			}));
+					// Close notification unless we are told to keep open
+					if (!choice.keepOpen) {
+						handle.close();
+					}
+				})
+			);
 
 			toDispose.add(action);
 		});
 
 		// Show notification with actions
 		const actions: INotificationActions = { primary: primaryActions, secondary: secondaryActions };
-		const handle = this.notify({ severity, message, actions, telemetry: options?.telemetry, sticky: options?.sticky, priority: options?.priority, legacyExtensionLinkParsing: options?.legacyExtensionLinkParsing });
+		const handle = this.notify({
+			severity,
+			message,
+			actions,
+			telemetry: options?.telemetry,
+			sticky: options?.sticky,
+			priority: options?.priority,
+			legacyExtensionLinkParsing: options?.legacyExtensionLinkParsing
+		});
 
 		Event.once(handle.onDidClose)(() => {
-
 			// Cleanup when notification gets disposed
 			toDispose.dispose();
 

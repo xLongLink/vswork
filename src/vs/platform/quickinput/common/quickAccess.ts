@@ -85,12 +85,11 @@ export interface IQuickAccessOptions {
 
 	/**
 	 * A placeholder to use for this particular showing of the quick access.
-	*/
+	 */
 	readonly placeholder?: string;
 }
 
 export interface IQuickAccessController {
-
 	/**
 	 * Open the quick access picker with the optional value prefilled.
 	 */
@@ -105,7 +104,6 @@ export interface IQuickAccessController {
 }
 
 export enum DefaultQuickAccessFilterValue {
-
 	/**
 	 * Keep the value as it is given to quick access.
 	 */
@@ -118,7 +116,6 @@ export enum DefaultQuickAccessFilterValue {
 }
 
 export interface IQuickAccessProvider {
-
 	/**
 	 * Allows to set a default filter value when the provider opens. This can be:
 	 * - `undefined` to not specify any default value
@@ -148,7 +145,6 @@ export interface IQuickAccessProvider {
 }
 
 export interface IQuickAccessProviderHelp {
-
 	/**
 	 * The prefix to show for the help entry. If not provided,
 	 * the prefix used for registration will be taken.
@@ -180,12 +176,11 @@ export interface IQuickAccessProviderHelp {
 }
 
 export interface IQuickAccessProviderDescriptor {
-
 	/**
 	 * The actual provider that will be instantiated as needed.
 	 */
 	// eslint-disable-next-line @typescript-eslint/no-explicit-any
-	readonly ctor: { new(...services: any /* TS BrandedService but no clue how to type this properly */[]): IQuickAccessProvider };
+	readonly ctor: { new (...services: any /* TS BrandedService but no clue how to type this properly */[]): IQuickAccessProvider };
 
 	/**
 	 * The prefix for quick access picker to use the provider for.
@@ -222,7 +217,6 @@ export const Extensions = {
 };
 
 export interface IQuickAccessRegistry {
-
 	/**
 	 * Registers a quick access provider to the platform.
 	 */
@@ -240,12 +234,10 @@ export interface IQuickAccessRegistry {
 }
 
 export class QuickAccessRegistry implements IQuickAccessRegistry {
-
 	private providers: IQuickAccessProviderDescriptor[] = [];
 	private defaultProvider: IQuickAccessProviderDescriptor | undefined = undefined;
 
 	registerQuickAccessProvider(provider: IQuickAccessProviderDescriptor): IDisposable {
-
 		// Extract the default provider when no prefix is present
 		if (provider.prefix.length === 0) {
 			this.defaultProvider = provider;
@@ -267,8 +259,7 @@ export class QuickAccessRegistry implements IQuickAccessRegistry {
 	}
 
 	getQuickAccessProviders(contextKeyService: IContextKeyService): IQuickAccessProviderDescriptor[] {
-		return coalesce([this.defaultProvider, ...this.providers])
-			.filter(provider => !provider.when || contextKeyService.contextMatchesRules(provider.when));
+		return coalesce([this.defaultProvider, ...this.providers]).filter(provider => !provider.when || contextKeyService.contextMatchesRules(provider.when));
 	}
 
 	getQuickAccessProvider(prefix: string, contextKeyService: IContextKeyService): IQuickAccessProviderDescriptor | undefined {

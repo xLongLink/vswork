@@ -21,15 +21,17 @@ export function getControlModelsForEntitlement(manifest: IModelsControlManifest,
 export function getModelPickerControlModels(
 	manifest: IModelsControlManifest,
 	entitlement: ChatEntitlement,
-	models: readonly ILanguageModelChatMetadataAndIdentifier[],
+	models: readonly ILanguageModelChatMetadataAndIdentifier[]
 ): IStringDictionary<IModelControlEntry> {
 	if (entitlement !== ChatEntitlement.Unknown) {
 		return getControlModelsForEntitlement(manifest, entitlement);
 	}
 
-	const availableModelIds = new Set(models
-		.filter(model => !model.metadata.isBYOK && !model.metadata.byokModelIdentifier && !!model.metadata.targetChatSessionType)
-		.map(model => model.metadata.id));
+	const availableModelIds = new Set(
+		models
+			.filter(model => !model.metadata.isBYOK && !model.metadata.byokModelIdentifier && !!model.metadata.targetChatSessionType)
+			.map(model => model.metadata.id)
+	);
 	const controlModels: IStringDictionary<IModelControlEntry> = {};
 	for (const tier of [manifest.free, manifest.paid]) {
 		for (const [id, entry] of Object.entries(tier)) {
@@ -46,7 +48,8 @@ export function getModelPickerControlModels(
 }
 
 export function shouldShowManageModelsAction(chatEntitlementService: IChatEntitlementService): boolean {
-	return chatEntitlementService.clientByokEnabled ||
+	return (
+		chatEntitlementService.clientByokEnabled ||
 		chatEntitlementService.hasByokModels ||
 		chatEntitlementService.entitlement === ChatEntitlement.Free ||
 		chatEntitlementService.entitlement === ChatEntitlement.EDU ||
@@ -55,7 +58,8 @@ export function shouldShowManageModelsAction(chatEntitlementService: IChatEntitl
 		chatEntitlementService.entitlement === ChatEntitlement.Max ||
 		chatEntitlementService.entitlement === ChatEntitlement.Business ||
 		chatEntitlementService.entitlement === ChatEntitlement.Enterprise ||
-		chatEntitlementService.isInternal;
+		chatEntitlementService.isInternal
+	);
 }
 
 export function createManageModelsAction(commandService: ICommandService, sessionType?: string): IActionWidgetDropdownAction {
@@ -64,9 +68,11 @@ export function createManageModelsAction(commandService: ICommandService, sessio
 		enabled: true,
 		checked: false,
 		class: ThemeIcon.asClassName(Codicon.gear),
-		tooltip: localize('chat.manageModels.tooltip', "Manage Language Models"),
-		label: localize('chat.manageModels', "Manage Models..."),
-		run: () => { commandService.executeCommand(MANAGE_CHAT_COMMAND_ID, undefined, sessionType); },
+		tooltip: localize('chat.manageModels.tooltip', 'Manage Language Models'),
+		label: localize('chat.manageModels', 'Manage Models...'),
+		run: () => {
+			commandService.executeCommand(MANAGE_CHAT_COMMAND_ID, undefined, sessionType);
+		}
 	};
 }
 
@@ -81,8 +87,15 @@ export function getModelPickerAccessibilityProvider(isSearch = false, multiple =
 				return [element.label, element.detail, ...(element.additionalBadges?.map(badge => badge.label) ?? [])].filter(Boolean).join(', ') || null;
 			}
 			const description = element.ariaDescription ?? (typeof element.description === 'string' ? element.description : element.description?.value);
-			const currentModel = isSearch && element.item?.checked ? (multiple ? localize('chat.modelPicker.selectedModel', "Selected") : localize('chat.modelPicker.currentModel', "Current model")) : undefined;
-			return [element.label, element.badge, ...(element.additionalBadges?.map(badge => badge.label) ?? []), description, currentModel].filter((part): part is string => !!part).join(', ');
+			const currentModel =
+				isSearch && element.item?.checked
+					? multiple
+						? localize('chat.modelPicker.selectedModel', 'Selected')
+						: localize('chat.modelPicker.currentModel', 'Current model')
+					: undefined;
+			return [element.label, element.badge, ...(element.additionalBadges?.map(badge => badge.label) ?? []), description, currentModel]
+				.filter((part): part is string => !!part)
+				.join(', ');
 		},
 		isChecked(element: IActionListItem<IActionWidgetDropdownAction>) {
 			if (isSearch || isCommand(element)) {
@@ -105,6 +118,6 @@ export function getModelPickerAccessibilityProvider(isSearch = false, multiple =
 					return 'separator';
 			}
 		},
-		getWidgetRole: () => isSearch ? 'listbox' : 'menu',
+		getWidgetRole: () => (isSearch ? 'listbox' : 'menu')
 	} as const;
 }

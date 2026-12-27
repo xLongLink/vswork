@@ -22,7 +22,7 @@ suite('createSandboxLines', () => {
 				sandboxMode: 'on-network-available',
 				allowToRunUnsandboxedCommands: false,
 				retryWithAllowNetworkRequests: false,
-				networkDomains: undefined,
+				networkDomains: undefined
 			});
 		});
 
@@ -31,7 +31,7 @@ suite('createSandboxLines', () => {
 				sandboxMode: 'on-network-available',
 				allowToRunUnsandboxedCommands: true,
 				retryWithAllowNetworkRequests: false,
-				networkDomains: undefined,
+				networkDomains: undefined
 			});
 		});
 	});
@@ -42,7 +42,7 @@ suite('createSandboxLines', () => {
 				sandboxMode: 'on-network-restricted',
 				allowToRunUnsandboxedCommands: false,
 				retryWithAllowNetworkRequests: false,
-				networkDomains: undefined,
+				networkDomains: undefined
 			});
 		});
 
@@ -51,7 +51,7 @@ suite('createSandboxLines', () => {
 				sandboxMode: 'on-network-restricted',
 				allowToRunUnsandboxedCommands: true,
 				retryWithAllowNetworkRequests: false,
-				networkDomains: undefined,
+				networkDomains: undefined
 			});
 		});
 
@@ -60,7 +60,7 @@ suite('createSandboxLines', () => {
 				sandboxMode: 'on-network-restricted',
 				allowToRunUnsandboxedCommands: false,
 				retryWithAllowNetworkRequests: true,
-				networkDomains: undefined,
+				networkDomains: undefined
 			});
 		});
 
@@ -69,7 +69,7 @@ suite('createSandboxLines', () => {
 				sandboxMode: 'on-network-restricted',
 				allowToRunUnsandboxedCommands: true,
 				retryWithAllowNetworkRequests: true,
-				networkDomains: undefined,
+				networkDomains: undefined
 			});
 		});
 
@@ -78,7 +78,7 @@ suite('createSandboxLines', () => {
 				sandboxMode: 'on-network-restricted',
 				allowToRunUnsandboxedCommands: true,
 				retryWithAllowNetworkRequests: true,
-				networkDomains: { allowedDomains: [], deniedDomains: [] },
+				networkDomains: { allowedDomains: [], deniedDomains: [] }
 			});
 		});
 
@@ -87,7 +87,7 @@ suite('createSandboxLines', () => {
 				sandboxMode: 'on-network-restricted',
 				allowToRunUnsandboxedCommands: true,
 				retryWithAllowNetworkRequests: true,
-				networkDomains: { allowedDomains: ['github.com', 'registry.npmjs.org'], deniedDomains: [] },
+				networkDomains: { allowedDomains: ['github.com', 'registry.npmjs.org'], deniedDomains: [] }
 			});
 		});
 
@@ -96,7 +96,7 @@ suite('createSandboxLines', () => {
 				sandboxMode: 'on-network-restricted',
 				allowToRunUnsandboxedCommands: true,
 				retryWithAllowNetworkRequests: true,
-				networkDomains: { allowedDomains: [], deniedDomains: ['evil.example.com'] },
+				networkDomains: { allowedDomains: [], deniedDomains: ['evil.example.com'] }
 			});
 		});
 
@@ -105,7 +105,7 @@ suite('createSandboxLines', () => {
 				sandboxMode: 'on-network-restricted',
 				allowToRunUnsandboxedCommands: true,
 				retryWithAllowNetworkRequests: true,
-				networkDomains: { allowedDomains: ['github.com', 'registry.npmjs.org'], deniedDomains: ['evil.example.com'] },
+				networkDomains: { allowedDomains: ['github.com', 'registry.npmjs.org'], deniedDomains: ['evil.example.com'] }
 			});
 		});
 
@@ -114,7 +114,7 @@ suite('createSandboxLines', () => {
 				sandboxMode: 'on-network-restricted',
 				allowToRunUnsandboxedCommands: true,
 				retryWithAllowNetworkRequests: true,
-				networkDomains: { allowedDomains: ['github.com', 'evil.example.com'], deniedDomains: ['evil.example.com'] },
+				networkDomains: { allowedDomains: ['github.com', 'evil.example.com'], deniedDomains: ['evil.example.com'] }
 			});
 		});
 
@@ -123,7 +123,7 @@ suite('createSandboxLines', () => {
 				sandboxMode: 'on-network-restricted',
 				allowToRunUnsandboxedCommands: false,
 				retryWithAllowNetworkRequests: false,
-				networkDomains: { allowedDomains: ['github.com'], deniedDomains: ['evil.example.com'] },
+				networkDomains: { allowedDomains: ['github.com'], deniedDomains: ['evil.example.com'] }
 			});
 		});
 	});

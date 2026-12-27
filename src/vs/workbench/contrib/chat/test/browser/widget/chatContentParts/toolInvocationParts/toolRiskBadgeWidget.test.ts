@@ -21,17 +21,20 @@ suite('ToolRiskBadgeWidget', () => {
 			classNames.push(icon?.className);
 		}
 
-		assert.deepStrictEqual({
-			ariaHidden: icon?.getAttribute('aria-hidden'),
-			classNames,
-		}, {
-			ariaHidden: 'true',
-			classNames: [
-				'tool-risk-icon codicon codicon-loading-compact codicon-modifier-spin',
-				'tool-risk-icon codicon codicon-pass-compact',
-				'tool-risk-icon codicon codicon-warning-compact',
-				'tool-risk-icon codicon codicon-error-compact',
-			],
-		});
+		assert.deepStrictEqual(
+			{
+				ariaHidden: icon?.getAttribute('aria-hidden'),
+				classNames
+			},
+			{
+				ariaHidden: 'true',
+				classNames: [
+					'tool-risk-icon codicon codicon-loading-compact codicon-modifier-spin',
+					'tool-risk-icon codicon codicon-pass-compact',
+					'tool-risk-icon codicon codicon-warning-compact',
+					'tool-risk-icon codicon codicon-error-compact'
+				]
+			}
+		);
 	});
 });

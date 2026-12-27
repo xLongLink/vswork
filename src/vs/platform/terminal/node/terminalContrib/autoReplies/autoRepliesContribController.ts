@@ -14,10 +14,7 @@ export class AutoRepliesPtyServiceContribution implements IPtyServiceContributio
 	private readonly _terminalProcesses: Map<number, ITerminalChildProcess> = new Map();
 	private readonly _autoResponders: Map<number, Map<string, TerminalAutoResponder>> = new Map();
 
-	constructor(
-		@ILogService private readonly _logService: ILogService
-	) {
-	}
+	constructor(@ILogService private readonly _logService: ILogService) {}
 
 	async installAutoReply(match: string, reply: string, ownerId: string) {
 		let owners = this._autoReplies.get(match);

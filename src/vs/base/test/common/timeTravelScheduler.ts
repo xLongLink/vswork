@@ -25,11 +25,7 @@ export {
 	pushGlobalTimeApi,
 	realTimeApi as originalGlobalValues,
 	runWithFakedTimers,
-	VirtualClock as TimeTravelScheduler,
+	VirtualClock as TimeTravelScheduler
 } from './virtualScheduling/index.js';
 
-export type {
-	CreateVirtualTimeApiOptions,
-	RunWithFakedTimersOptions,
-	TimeApi,
-} from './virtualScheduling/index.js';
+export type { CreateVirtualTimeApiOptions, RunWithFakedTimersOptions, TimeApi } from './virtualScheduling/index.js';

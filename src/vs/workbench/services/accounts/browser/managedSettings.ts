@@ -21,10 +21,7 @@ const MANAGED_SETTINGS_CLIENT_ID = 'vscode';
  * settings, identifying a server by exactly one strategy: name, remote URL pattern, or local
  * command invocation.
  */
-export type IManagedMcpServerMatcher =
-	| { readonly serverName: string }
-	| { readonly serverUrl: string }
-	| { readonly serverCommand: readonly string[] };
+export type IManagedMcpServerMatcher = { readonly serverName: string } | { readonly serverUrl: string } | { readonly serverCommand: readonly string[] };
 
 /**
  * Response shape from the Copilot `/copilot_internal/managed_settings` endpoint.
@@ -61,11 +58,14 @@ export interface IManagedSettingsResponse {
 	 */
 	readonly modelDefaultMode?: 'enforced' | 'soft' | 'last-used';
 	readonly enabledPlugins?: Record<string, boolean>;
-	readonly extraKnownMarketplaces?: Record<string, {
-		readonly source:
-		| { readonly source: 'github'; readonly repo: string; readonly ref?: string }
-		| { readonly source: 'git'; readonly url: string; readonly ref?: string };
-	}>;
+	readonly extraKnownMarketplaces?: Record<
+		string,
+		{
+			readonly source:
+				| { readonly source: 'github'; readonly repo: string; readonly ref?: string }
+				| { readonly source: 'git'; readonly url: string; readonly ref?: string };
+		}
+	>;
 	readonly strictKnownMarketplaces?: readonly unknown[];
 	readonly allowedMcpServers?: ReadonlyArray<IManagedMcpServerMatcher>;
 	readonly deniedMcpServers?: ReadonlyArray<IManagedMcpServerMatcher>;
@@ -155,7 +155,7 @@ export function parseManagedSettingsCompatibilityError(response: unknown): IMana
 	return {
 		errorCode: MANAGED_SETTINGS_UPDATE_REQUIRED_ERROR_CODE,
 		...(clientVersion ? { clientVersion } : {}),
-		...(minimumClientVersion ? { minimumClientVersion } : {}),
+		...(minimumClientVersion ? { minimumClientVersion } : {})
 	};
 }
 
@@ -173,6 +173,6 @@ export function adaptManagedSettings(response: IManagedSettingsResponse, onWarn?
 	const unrepresentedGovernance = !hasRawManagedSettings(managedSettings) && hasRawManagedSettings(response);
 	return {
 		managedSettings,
-		...(unrepresentedGovernance ? { managedSettingsActive: true } : !hasRawManagedSettings(response) ? { managedSettingsActive: false } : {}),
+		...(unrepresentedGovernance ? { managedSettingsActive: true } : !hasRawManagedSettings(response) ? { managedSettingsActive: false } : {})
 	};
 }

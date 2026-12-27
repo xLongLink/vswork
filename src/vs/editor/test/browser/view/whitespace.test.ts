@@ -24,45 +24,60 @@ suite('WhitespaceOverlay', () => {
 
 	function renderWhitespace(text: string[], options: IEditorOptions = {}, selections: Selection[] = []): HTMLElement[] {
 		const result: HTMLElement[] = [];
-		testViewModel(text, {
-			lineHeight: 19,
-			renderWhitespace: 'all',
-			experimentalWhitespaceRendering: 'svg',
-			...options
-		}, (viewModel, model, configuration) => {
-			const overlay = store.add(new WhitespaceOverlay(new ViewContext(configuration, new TestColorTheme(), viewModel)));
-			try {
-				const lineCount = viewModel.getLineCount();
-				const spaceWidth = configuration.options.get(EditorOption.fontInfo).spaceWidth;
-				const lineHeight = configuration.options.get(EditorOption.lineHeight);
-				const viewLines: IViewLines = {
-					linesVisibleRangesForRange: () => null,
-					visibleRangeForPosition: position => new HorizontalPosition(false, CursorColumns.visibleColumnFromColumn(
-						viewModel.getLineContent(position.lineNumber), position.column, model.getOptions().tabSize
-					) * spaceWidth)
-				};
-				const viewportData = new ViewportData(selections, {
-					bigNumbersDelta: 0,
-					startLineNumber: 1,
-					endLineNumber: lineCount,
-					relativeVerticalOffset: Array.from({ length: lineCount }, (_, i) => i * lineHeight),
-					centeredLineNumber: 1,
-					completelyVisibleStartLineNumber: 1,
-					completelyVisibleEndLineNumber: lineCount,
-					lineHeight
-				}, [], viewModel);
+		testViewModel(
+			text,
+			{
+				lineHeight: 19,
+				renderWhitespace: 'all',
+				experimentalWhitespaceRendering: 'svg',
+				...options
+			},
+			(viewModel, model, configuration) => {
+				const overlay = store.add(new WhitespaceOverlay(new ViewContext(configuration, new TestColorTheme(), viewModel)));
+				try {
+					const lineCount = viewModel.getLineCount();
+					const spaceWidth = configuration.options.get(EditorOption.fontInfo).spaceWidth;
+					const lineHeight = configuration.options.get(EditorOption.lineHeight);
+					const viewLines: IViewLines = {
+						linesVisibleRangesForRange: () => null,
+						visibleRangeForPosition: position =>
+							new HorizontalPosition(
+								false,
+								CursorColumns.visibleColumnFromColumn(
+									viewModel.getLineContent(position.lineNumber),
+									position.column,
+									model.getOptions().tabSize
+								) * spaceWidth
+							)
+					};
+					const viewportData = new ViewportData(
+						selections,
+						{
+							bigNumbersDelta: 0,
+							startLineNumber: 1,
+							endLineNumber: lineCount,
+							relativeVerticalOffset: Array.from({ length: lineCount }, (_, i) => i * lineHeight),
+							centeredLineNumber: 1,
+							completelyVisibleStartLineNumber: 1,
+							completelyVisibleEndLineNumber: lineCount,
+							lineHeight
+						},
+						[],
+						viewModel
+					);
 
-				overlay.onCursorStateChanged(new ViewCursorStateChangedEvent(selections, selections, CursorChangeReason.NotSet));
-				overlay.prepareRender(new RenderingContext(viewModel.viewLayout, viewportData, viewLines));
-				for (let lineNumber = 1; lineNumber <= lineCount; lineNumber++) {
-					const element = document.createElement('div');
-					element.innerHTML = overlay.render(1, lineNumber);
-					result.push(element);
+					overlay.onCursorStateChanged(new ViewCursorStateChangedEvent(selections, selections, CursorChangeReason.NotSet));
+					overlay.prepareRender(new RenderingContext(viewModel.viewLayout, viewportData, viewLines));
+					for (let lineNumber = 1; lineNumber <= lineCount; lineNumber++) {
+						const element = document.createElement('div');
+						element.innerHTML = overlay.render(1, lineNumber);
+						result.push(element);
+					}
+				} finally {
+					overlay.dispose();
 				}
-			} finally {
-				overlay.dispose();
 			}
-		});
+		);
 		return result;
 	}
 
@@ -72,29 +87,39 @@ suite('WhitespaceOverlay', () => {
 
 	test('batches whitespace into one SVG path per line', () => {
 		const [element] = renderWhitespace([' '.repeat(1000)]);
-		assert.deepStrictEqual({
-			svgs: element.querySelectorAll('svg').length,
-			shapes: element.querySelectorAll('svg > *').length,
-			paths: element.querySelectorAll('path').length,
-			glyphs: glyphCount(element)
-		}, { svgs: 1, shapes: 1, paths: 1, glyphs: 1000 });
+		assert.deepStrictEqual(
+			{
+				svgs: element.querySelectorAll('svg').length,
+				shapes: element.querySelectorAll('svg > *').length,
+				paths: element.querySelectorAll('path').length,
+				glyphs: glyphCount(element)
+			},
+			{ svgs: 1, shapes: 1, paths: 1, glyphs: 1000 }
+		);
 	});
 
 	test('leaves SVGs empty on lines without whitespace', () => {
-		assert.deepStrictEqual(renderWhitespace(['', 'text']).map(element => element.querySelector('svg')?.innerHTML), ['', '']);
+		assert.deepStrictEqual(
+			renderWhitespace(['', 'text']).map(element => element.querySelector('svg')?.innerHTML),
+			['', '']
+		);
 	});
 
 	test('preserves circle and tab-arrow geometry in separate closed subpaths', () => {
 		const [element] = renderWhitespace([' \t ']);
-		assert.deepStrictEqual({
-			viewBox: element.querySelector('svg')?.getAttribute('viewBox'),
-			path: element.querySelector('path')?.getAttribute('d')?.trim()
-		}, {
-			viewBox: '0 0 50 19',
-			path: 'M 3.57 9.50 a 1.43 1.43 0 1 0 2.86 0 a 1.43 1.43 0 1 0 -2.86 0 Z '
-				+ 'M 10.00 10.21 L 18.00 10.21 L 16.40 11.81 L 17.20 12.61 L 20.00 9.81 L 20.00 9.19 L 17.20 6.39 L 16.40 7.19 L 18.00 8.79 L 10.00 8.79 Z '
-				+ 'M 43.57 9.50 a 1.43 1.43 0 1 0 2.86 0 a 1.43 1.43 0 1 0 -2.86 0 Z'
-		});
+		assert.deepStrictEqual(
+			{
+				viewBox: element.querySelector('svg')?.getAttribute('viewBox'),
+				path: element.querySelector('path')?.getAttribute('d')?.trim()
+			},
+			{
+				viewBox: '0 0 50 19',
+				path:
+					'M 3.57 9.50 a 1.43 1.43 0 1 0 2.86 0 a 1.43 1.43 0 1 0 -2.86 0 Z ' +
+					'M 10.00 10.21 L 18.00 10.21 L 16.40 11.81 L 17.20 12.61 L 20.00 9.81 L 20.00 9.19 L 17.20 6.39 L 16.40 7.19 L 18.00 8.79 L 10.00 8.79 Z ' +
+					'M 43.57 9.50 a 1.43 1.43 0 1 0 2.86 0 a 1.43 1.43 0 1 0 -2.86 0 Z'
+			}
+		);
 	});
 
 	const text = ['a  b', '\ta\tb', 'a   ', '   ', 'a b'];
@@ -106,10 +131,13 @@ suite('WhitespaceOverlay', () => {
 		['selection', [0, 0, 0, 0, 0]]
 	] as const) {
 		test(`respects ${mode} whitespace rendering`, () => {
-			assert.deepStrictEqual(renderWhitespace(text, { renderWhitespace: mode }).map(element => ({
-				glyphs: glyphCount(element),
-				shapes: element.querySelectorAll('svg > *').length
-			})), expected.map(glyphs => ({ glyphs, shapes: glyphs > 0 ? 1 : 0 })));
+			assert.deepStrictEqual(
+				renderWhitespace(text, { renderWhitespace: mode }).map(element => ({
+					glyphs: glyphCount(element),
+					shapes: element.querySelectorAll('svg > *').length
+				})),
+				expected.map(glyphs => ({ glyphs, shapes: glyphs > 0 ? 1 : 0 }))
+			);
 		});
 	}
 
@@ -134,13 +162,19 @@ suite('WhitespaceOverlay', () => {
 
 	test('leaves font rendering unchanged', () => {
 		const [element] = renderWhitespace([' \t '], { experimentalWhitespaceRendering: 'font' });
-		assert.deepStrictEqual({
-			svgs: element.querySelectorAll('svg').length,
-			markers: element.querySelectorAll('.mwh').length
-		}, { svgs: 0, markers: 3 });
+		assert.deepStrictEqual(
+			{
+				svgs: element.querySelectorAll('svg').length,
+				markers: element.querySelectorAll('.mwh').length
+			},
+			{ svgs: 0, markers: 3 }
+		);
 	});
 
 	test('does not render an overlay when the legacy renderer is enabled', () => {
-		assert.deepStrictEqual(renderWhitespace([' \t '], { experimentalWhitespaceRendering: 'off' }).map(element => element.innerHTML), ['']);
+		assert.deepStrictEqual(
+			renderWhitespace([' \t '], { experimentalWhitespaceRendering: 'off' }).map(element => element.innerHTML),
+			['']
+		);
 	});
 });

@@ -8,7 +8,11 @@ import { CancellationToken } from '../../../../base/common/cancellation.js';
 import { Disposable, MutableDisposable, toDisposable } from '../../../../base/common/lifecycle.js';
 import { MultiDiffEditorWidget } from '../../../../editor/browser/widget/multiDiffEditor/multiDiffEditorWidget.js';
 import { MultiDiffEditorLogger } from '../../../../editor/browser/widget/multiDiffEditor/multiDiffEditorLogging.js';
-import { IResourceLabel, IWorkbenchUIElementFactory, MultiDiffEditorItemLabelKind } from '../../../../editor/browser/widget/multiDiffEditor/workbenchUIElementFactory.js';
+import {
+	IResourceLabel,
+	IWorkbenchUIElementFactory,
+	MultiDiffEditorItemLabelKind
+} from '../../../../editor/browser/widget/multiDiffEditor/workbenchUIElementFactory.js';
 import { ITextResourceConfigurationService } from '../../../../editor/common/services/textResourceConfiguration.js';
 import { MenuId } from '../../../../platform/actions/common/actions.js';
 import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
@@ -39,7 +43,18 @@ import { ILogService } from '../../../../platform/log/common/log.js';
 import { autorun, derived, IObservable, observableValue } from '../../../../base/common/observable.js';
 import { FloatingEditorToolbarWidget } from '../../../../editor/contrib/floatingMenu/browser/floatingMenu.js';
 import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { bindMultiDiffEditorFileListContextKeys, MULTI_DIFF_EDITOR_ID, MultiDiffEditorFileListEnabledContext, MultiDiffEditorFileListViewMode, observableMultiDiffEditorFileListPosition, observableMultiDiffEditorFileListViewMode, observableMultiDiffEditorFileListVisible, observableWorkbenchMultiDiffEditorVariant, sortMultiDiffEditorFileListItems, toggleMultiDiffEditorFileList } from '../common/multiDiffEditor.js';
+import {
+	bindMultiDiffEditorFileListContextKeys,
+	MULTI_DIFF_EDITOR_ID,
+	MultiDiffEditorFileListEnabledContext,
+	MultiDiffEditorFileListViewMode,
+	observableMultiDiffEditorFileListPosition,
+	observableMultiDiffEditorFileListViewMode,
+	observableMultiDiffEditorFileListVisible,
+	observableWorkbenchMultiDiffEditorVariant,
+	sortMultiDiffEditorFileListItems,
+	toggleMultiDiffEditorFileList
+} from '../common/multiDiffEditor.js';
 import { MultiDiffEditorWithFileListWidget } from './multiDiffEditorWithFileListWidget.js';
 
 type ResourceOrder = (resources: readonly MultiDiffEditorItem[]) => readonly MultiDiffEditorItem[];
@@ -51,7 +66,7 @@ function getResourceUri(resource: MultiDiffEditorItem): URI {
 /** The order of the file list for each of its view modes. */
 const fileListResourceOrders: Record<MultiDiffEditorFileListViewMode, ResourceOrder> = {
 	list: resources => sortMultiDiffEditorFileListItems(resources, getResourceUri, 'list'),
-	tree: resources => sortMultiDiffEditorFileListItems(resources, getResourceUri, 'tree'),
+	tree: resources => sortMultiDiffEditorFileListItems(resources, getResourceUri, 'tree')
 };
 
 export class MultiDiffEditor extends AbstractEditorWithViewState<IMultiDiffEditorViewState> {
@@ -90,7 +105,7 @@ export class MultiDiffEditor extends AbstractEditorWithViewState<IMultiDiffEdito
 		@IEditorProgressService private editorProgressService: IEditorProgressService,
 		@ILogService logService: ILogService,
 		@IConfigurationService private readonly configurationService: IConfigurationService,
-		@IContextKeyService private readonly contextKeyService: IContextKeyService,
+		@IContextKeyService private readonly contextKeyService: IContextKeyService
 	) {
 		super(
 			MultiDiffEditor.ID,
@@ -114,36 +129,44 @@ export class MultiDiffEditor extends AbstractEditorWithViewState<IMultiDiffEdito
 		const fileListViewMode = observableMultiDiffEditorFileListViewMode(this, this.storageService, this._store);
 		const fileListPosition = observableMultiDiffEditorFileListPosition(this, this.storageService, this._store);
 		this._fileListResourceOrder = fileListViewMode.map(this, viewMode => fileListResourceOrders[viewMode]);
-		this._register(bindMultiDiffEditorFileListContextKeys(this.contextKeyService, this._paneVisible, {
-			available: this._fileListAvailable,
-			visible: fileListVisible,
-			viewMode: fileListViewMode,
-			position: fileListPosition,
-		}));
-		this._multiDiffEditorWithFileListWidget = this._register(this.instantiationService.createInstance(
-			MultiDiffEditorWithFileListWidget,
-			parent,
-			this.instantiationService.createInstance(WorkbenchUIElementFactory),
-			{ variant: variant.get() },
-			fileListVisible,
-			fileListViewMode,
-			fileListPosition,
-		));
+		this._register(
+			bindMultiDiffEditorFileListContextKeys(this.contextKeyService, this._paneVisible, {
+				available: this._fileListAvailable,
+				visible: fileListVisible,
+				viewMode: fileListViewMode,
+				position: fileListPosition
+			})
+		);
+		this._multiDiffEditorWithFileListWidget = this._register(
+			this.instantiationService.createInstance(
+				MultiDiffEditorWithFileListWidget,
+				parent,
+				this.instantiationService.createInstance(WorkbenchUIElementFactory),
+				{ variant: variant.get() },
+				fileListVisible,
+				fileListViewMode,
+				fileListPosition
+			)
+		);
 		this._multiDiffEditorWidget = this._multiDiffEditorWithFileListWidget.multiDiffEditorWidget;
 		let currentVariant = variant.get();
-		this._register(autorun(reader => {
-			const nextVariant = variant.read(reader);
-			if (nextVariant === currentVariant) {
-				return;
-			}
-			currentVariant = nextVariant;
-			this._multiDiffEditorWidget?.setVariant(nextVariant);
-			this._createContentOverlay();
-		}));
+		this._register(
+			autorun(reader => {
+				const nextVariant = variant.read(reader);
+				if (nextVariant === currentVariant) {
+					return;
+				}
+				currentVariant = nextVariant;
+				this._multiDiffEditorWidget?.setVariant(nextVariant);
+				this._createContentOverlay();
+			})
+		);
 
-		this._register(this._multiDiffEditorWidget.onDidChangeActiveControl(() => {
-			this._onDidChangeControl.fire();
-		}));
+		this._register(
+			this._multiDiffEditorWidget.onDidChangeActiveControl(() => {
+				this._onDidChangeControl.fire();
+			})
+		);
 
 		this._createContentOverlay();
 	}
@@ -161,15 +184,19 @@ export class MultiDiffEditor extends AbstractEditorWithViewState<IMultiDiffEdito
 		this._contentOverlay.value.updateResource(this.input instanceof MultiDiffEditorInput ? this.input.resource : undefined);
 	}
 
-	override async setInput(input: MultiDiffEditorInput, options: IMultiDiffEditorOptions | undefined, context: IEditorOpenContext, token: CancellationToken): Promise<void> {
+	override async setInput(
+		input: MultiDiffEditorInput,
+		options: IMultiDiffEditorOptions | undefined,
+		context: IEditorOpenContext,
+		token: CancellationToken
+	): Promise<void> {
 		await super.setInput(input, options, context, token);
 		this._fileListAvailable.set(input.showFileList, undefined);
 		// Order the diffs like the file list before the view model is created, unless the input has none. The input keeps
 		// the order when the list is no longer shown, so that the diffs do not move when it is shown again.
 		const fileListResourceOrder = this._fileListResourceOrder;
-		this._inputResourceOrder.value = fileListResourceOrder && input.showFileList
-			? autorun(reader => input.setResourceOrder(fileListResourceOrder.read(reader)))
-			: undefined;
+		this._inputResourceOrder.value =
+			fileListResourceOrder && input.showFileList ? autorun(reader => input.setResourceOrder(fileListResourceOrder.read(reader))) : undefined;
 		this._viewModel = await input.getViewModel();
 		this._contentOverlay.value?.updateResource(input.resource);
 
@@ -181,7 +208,7 @@ export class MultiDiffEditor extends AbstractEditorWithViewState<IMultiDiffEdito
 			resource: input.resource,
 			preserveFocus: !!options?.preserveFocus,
 			hasPersistedViewState: !!viewState,
-			reveal: options?.viewState?.revealData?.resource.modified ?? options?.viewState?.revealData?.resource.original,
+			reveal: options?.viewState?.revealData?.resource.modified ?? options?.viewState?.revealData?.resource.original
 		});
 		this._multiDiffEditorWidget!.setViewModel(this._viewModel, { preserveFocus: options?.preserveFocus, viewState });
 
@@ -272,7 +299,9 @@ export class MultiDiffEditor extends AbstractEditorWithViewState<IMultiDiffEdito
 
 	public findDocumentDiffItem(resource: URI): MultiDiffEditorItem | undefined {
 		const i = this._multiDiffEditorWidget!.findDocumentDiffItem(resource);
-		if (!i) { return undefined; }
+		if (!i) {
+			return undefined;
+		}
 		const i2 = i as IDocumentDiffItemWithMultiDiffEditorItem;
 		return i2.multiDiffEditorItem;
 	}
@@ -297,19 +326,11 @@ export class MultiDiffEditor extends AbstractEditorWithViewState<IMultiDiffEdito
 class MultiDiffEditorContentMenuOverlay extends Disposable {
 	private readonly resourceObs = observableValue<URI | undefined>(this, undefined);
 
-	constructor(
-		root: HTMLElement,
-		contextKeyService: IContextKeyService,
-		instantiationService: IInstantiationService
-	) {
+	constructor(root: HTMLElement, contextKeyService: IContextKeyService, instantiationService: IInstantiationService) {
 		super();
 
 		// Widget
-		const widget = instantiationService.createInstance(
-			FloatingEditorToolbarWidget,
-			MenuId.MultiDiffEditorContent,
-			contextKeyService,
-			this.resourceObs);
+		const widget = instantiationService.createInstance(FloatingEditorToolbarWidget, MenuId.MultiDiffEditorContent, contextKeyService, this.resourceObs);
 		widget.element.classList.add('multi-diff-root-floating-menu');
 		this._register(widget);
 
@@ -321,17 +342,21 @@ class MultiDiffEditorContentMenuOverlay extends Disposable {
 			return resource !== undefined && hasActions;
 		});
 
-		this._register(autorun(reader => {
-			const showToolbar = showToolbarObs.read(reader);
-			if (!showToolbar) {
-				return;
-			}
+		this._register(
+			autorun(reader => {
+				const showToolbar = showToolbarObs.read(reader);
+				if (!showToolbar) {
+					return;
+				}
 
-			root.appendChild(widget.element);
-			reader.store.add(toDisposable(() => {
-				widget.element.remove();
-			}));
-		}));
+				root.appendChild(widget.element);
+				reader.store.add(
+					toDisposable(() => {
+						widget.element.remove();
+					})
+				);
+			})
+		);
 	}
 
 	public updateResource(resource: URI | undefined): void {
@@ -342,8 +367,8 @@ class MultiDiffEditorContentMenuOverlay extends Disposable {
 class WorkbenchUIElementFactory implements IWorkbenchUIElementFactory {
 	constructor(
 		@IInstantiationService private readonly _instantiationService: IInstantiationService,
-		@IEditorService private readonly editorService: IEditorService,
-	) { }
+		@IEditorService private readonly editorService: IEditorService
+	) {}
 
 	createResourceLabel(element: HTMLElement, _kind: MultiDiffEditorItemLabelKind): IResourceLabel {
 		const label = this._instantiationService.createInstance(ResourceLabel, element, {});
@@ -365,7 +390,7 @@ class WorkbenchUIElementFactory implements IWorkbenchUIElementFactory {
 		void this.editorService.openEditor({
 			original: { resource: original },
 			modified: { resource: modified },
-			options: { pinned: true },
+			options: { pinned: true }
 		});
 	}
 }

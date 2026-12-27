@@ -16,23 +16,30 @@ import { ChatWindowLayoutMode } from '../common/chatWindowLayout.js';
  * Follows the editors of a chat window's main part: `onDidOpenEditor` when an editor opens in it, and
  * `onDidCloseLastEditor` once its last editor closed, but not when that editor moved, or while the window closes.
  */
-export function trackMainPartEditors(part: Pick<IEditorPart, 'groups' | 'onDidAddGroup' | 'onDidRemoveGroup'>, handlers: { onDidOpenEditor(editor: EditorInput | undefined): void; onDidCloseLastEditor(): void; isClosing(): boolean }): IDisposable {
+export function trackMainPartEditors(
+	part: Pick<IEditorPart, 'groups' | 'onDidAddGroup' | 'onDidRemoveGroup'>,
+	handlers: { onDidOpenEditor(editor: EditorInput | undefined): void; onDidCloseLastEditor(): void; isClosing(): boolean }
+): IDisposable {
 	const store = new DisposableStore();
 	const groups = store.add(new DisposableStore());
 	const isEmpty = () => part.groups.every(group => group.isEmpty);
 	const track = () => {
 		groups.clear();
 		for (const group of part.groups) {
-			groups.add(group.onDidModelChange(e => {
-				if (e.kind === GroupModelChangeKind.EDITOR_OPEN && !handlers.isClosing()) {
-					handlers.onDidOpenEditor(e.editor);
-				}
-			}));
-			groups.add(group.onDidCloseEditor(e => {
-				if (e.context !== EditorCloseContext.MOVE && !handlers.isClosing() && isEmpty()) {
-					handlers.onDidCloseLastEditor();
-				}
-			}));
+			groups.add(
+				group.onDidModelChange(e => {
+					if (e.kind === GroupModelChangeKind.EDITOR_OPEN && !handlers.isClosing()) {
+						handlers.onDidOpenEditor(e.editor);
+					}
+				})
+			);
+			groups.add(
+				group.onDidCloseEditor(e => {
+					if (e.context !== EditorCloseContext.MOVE && !handlers.isClosing() && isEmpty()) {
+						handlers.onDidCloseLastEditor();
+					}
+				})
+			);
 		}
 	};
 	track();
@@ -49,7 +56,10 @@ export function trackMainPartEditors(part: Pick<IEditorPart, 'groups' | 'onDidAd
  *
  * @returns whether it showed only the chat.
  */
-export function showChatInsteadOfEmptyMainPart(part: Pick<IEditorPart, 'groups'>, window: { readonly layoutMode: IObservable<ChatWindowLayoutMode>; showChatOnly(): void }): boolean {
+export function showChatInsteadOfEmptyMainPart(
+	part: Pick<IEditorPart, 'groups'>,
+	window: { readonly layoutMode: IObservable<ChatWindowLayoutMode>; showChatOnly(): void }
+): boolean {
 	if (window.layoutMode.get() === ChatWindowLayoutMode.ChatOnly || part.groups.some(group => !group.isEmpty)) {
 		return false;
 	}
@@ -95,10 +105,15 @@ export function moveEditorsToChatWindow(groups: readonly IEditorGroup[], target:
 		if (editors.length) {
 			// A group opens an editor that matches one it shows as that one, rather than as another tab
 			const inTargetBefore = new Set(editors.filter(editor => target.contains(editor)));
-			group.moveEditors(editors.map(editor => ({ editor, options: { pinned: true, preserveFocus: true, inactive: editor !== active?.editor } })), target);
-			moved.push(...editors
-				.filter(editor => !group.contains(editor, { strictEquals: true }) && target.contains(editor))
-				.map(editor => ({ editor, from: group, wasActive: editor === groupActive, inTargetBefore: inTargetBefore.has(editor) })));
+			group.moveEditors(
+				editors.map(editor => ({ editor, options: { pinned: true, preserveFocus: true, inactive: editor !== active?.editor } })),
+				target
+			);
+			moved.push(
+				...editors
+					.filter(editor => !group.contains(editor, { strictEquals: true }) && target.contains(editor))
+					.map(editor => ({ editor, from: group, wasActive: editor === groupActive, inTargetBefore: inTargetBefore.has(editor) }))
+			);
 		}
 	}
 	if (active && target.contains(active.editor)) {
@@ -113,27 +128,38 @@ export function moveEditorsToChatWindow(groups: readonly IEditorGroup[], target:
  * copied back, so that the target keeps its tab. One no longer in `target`, such as one the user closed or moved
  * meanwhile, stays where it is. The target shows the editor it showed as active before again.
  */
-export function moveEditorsBackFromChatWindow(transfer: IChatWindowEditorTransfer, target: IEditorGroup, fallback: () => IEditorGroup, exists: (group: IEditorGroup) => boolean): void {
+export function moveEditorsBackFromChatWindow(
+	transfer: IChatWindowEditorTransfer,
+	target: IEditorGroup,
+	fallback: () => IEditorGroup,
+	exists: (group: IEditorGroup) => boolean
+): void {
 	const targetEditors = target.getEditors(EditorsOrder.SEQUENTIAL);
 	const byGroup = new Map<IEditorGroup, { readonly editor: EditorInput; readonly entry: IMovedChatWindowEditor }[]>();
 	for (const entry of transfer.editors) {
 		// The editor as the target shows it: the one that moved, or, if it showed it already, its own, which matches it
-		const editor = targetEditors.find(candidate => entry.inTargetBefore ? candidate.matches(entry.editor) : candidate === entry.editor);
+		const editor = targetEditors.find(candidate => (entry.inTargetBefore ? candidate.matches(entry.editor) : candidate === entry.editor));
 		const to = editor && (exists(entry.from) ? entry.from : fallback());
 		if (!editor || !to || to === target) {
 			continue;
 		}
-		byGroup.set(to, [...byGroup.get(to) ?? [], { editor, entry }]);
+		byGroup.set(to, [...(byGroup.get(to) ?? []), { editor, entry }]);
 	}
 	for (const [to, entries] of byGroup) {
 		const options = (entry: IMovedChatWindowEditor) => ({ pinned: true, preserveFocus: true, inactive: !entry.wasActive });
 		const copies = entries.filter(({ entry }) => entry.inTargetBefore);
 		const moves = entries.filter(({ entry }) => !entry.inTargetBefore);
 		if (moves.length) {
-			target.moveEditors(moves.map(({ editor, entry }) => ({ editor, options: options(entry) })), to);
+			target.moveEditors(
+				moves.map(({ editor, entry }) => ({ editor, options: options(entry) })),
+				to
+			);
 		}
 		if (copies.length) {
-			target.copyEditors(copies.map(({ editor, entry }) => ({ editor, options: options(entry) })), to);
+			target.copyEditors(
+				copies.map(({ editor, entry }) => ({ editor, options: options(entry) })),
+				to
+			);
 		}
 		const active = entries.find(({ entry }) => entry.wasActive)?.editor;
 		const shown = active && to.getEditors(EditorsOrder.SEQUENTIAL).find(candidate => candidate.matches(active));
@@ -152,7 +178,11 @@ export function moveEditorsBackFromChatWindow(transfer: IChatWindowEditorTransfe
  * window shows them, whether the main window's editor area shows or not, such as the part holding its terminals, which
  * shows also while only the chat shows; on its main part's own context, the main part shows as the window's mode says.
  */
-export function bindChatWindowPartsVisible(windowContextKeyService: IContextKeyService, mainPartContextKeyService: IContextKeyService, layoutMode: IObservable<ChatWindowLayoutMode>): IDisposable {
+export function bindChatWindowPartsVisible(
+	windowContextKeyService: IContextKeyService,
+	mainPartContextKeyService: IContextKeyService,
+	layoutMode: IObservable<ChatWindowLayoutMode>
+): IDisposable {
 	const partsVisible = MainEditorAreaVisibleContext.bindTo(windowContextKeyService);
 	partsVisible.set(true);
 	const mainPartVisible = MainEditorAreaVisibleContext.bindTo(mainPartContextKeyService);

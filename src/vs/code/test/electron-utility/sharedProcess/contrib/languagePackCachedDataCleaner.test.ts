@@ -17,7 +17,6 @@ import { IProductService } from '../../../../../platform/product/common/productS
 import { LanguagePackCachedDataCleaner } from '../../../../electron-utility/sharedProcess/contrib/languagePackCachedDataCleaner.js';
 
 suite('LanguagePackCachedDataCleaner', () => {
-
 	const disposables = ensureNoDisposablesAreLeakedInTestSuite();
 
 	let testDir: string;
@@ -32,12 +31,15 @@ suite('LanguagePackCachedDataCleaner', () => {
 	});
 
 	test('ignores an installed language pack without cached data', async () => {
-		await fs.promises.writeFile(join(testDir, 'languagepacks.json'), JSON.stringify({
-			de: {
-				hash: 'language-pack-hash',
-				extensions: []
-			}
-		}));
+		await fs.promises.writeFile(
+			join(testDir, 'languagepacks.json'),
+			JSON.stringify({
+				de: {
+					hash: 'language-pack-hash',
+					extensions: []
+				}
+			})
+		);
 
 		const environmentService = {
 			isBuilt: false,

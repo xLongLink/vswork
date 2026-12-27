@@ -24,14 +24,25 @@ import { INotebookSerializer, INotebookService, SimpleNotebookProviderInfo } fro
 import { IFilesConfigurationService } from '../../../services/filesConfiguration/common/filesConfigurationService.js';
 import { IFileWorkingCopyModelConfiguration, SnapshotContext } from '../../../services/workingCopy/common/fileWorkingCopy.js';
 import { IFileWorkingCopyManager } from '../../../services/workingCopy/common/fileWorkingCopyManager.js';
-import { IStoredFileWorkingCopy, IStoredFileWorkingCopyModel, IStoredFileWorkingCopyModelContentChangedEvent, IStoredFileWorkingCopyModelFactory, IStoredFileWorkingCopySaveEvent, StoredFileWorkingCopyState } from '../../../services/workingCopy/common/storedFileWorkingCopy.js';
-import { IUntitledFileWorkingCopy, IUntitledFileWorkingCopyModel, IUntitledFileWorkingCopyModelContentChangedEvent, IUntitledFileWorkingCopyModelFactory } from '../../../services/workingCopy/common/untitledFileWorkingCopy.js';
+import {
+	IStoredFileWorkingCopy,
+	IStoredFileWorkingCopyModel,
+	IStoredFileWorkingCopyModelContentChangedEvent,
+	IStoredFileWorkingCopyModelFactory,
+	IStoredFileWorkingCopySaveEvent,
+	StoredFileWorkingCopyState
+} from '../../../services/workingCopy/common/storedFileWorkingCopy.js';
+import {
+	IUntitledFileWorkingCopy,
+	IUntitledFileWorkingCopyModel,
+	IUntitledFileWorkingCopyModelContentChangedEvent,
+	IUntitledFileWorkingCopyModelFactory
+} from '../../../services/workingCopy/common/untitledFileWorkingCopy.js';
 import { WorkingCopyCapabilities } from '../../../services/workingCopy/common/workingCopy.js';
 
 //#region --- simple content provider
 
 export class SimpleNotebookEditorModel extends EditorModel implements INotebookEditorModel {
-
 	private readonly _onDidChangeDirty = this._register(new Emitter<void>());
 	private readonly _onDidSave = this._register(new Emitter<IStoredFileWorkingCopySaveEvent>());
 	private readonly _onDidChangeOrphaned = this._register(new Emitter<void>());
@@ -54,7 +65,7 @@ export class SimpleNotebookEditorModel extends EditorModel implements INotebookE
 		readonly viewType: string,
 		private readonly _workingCopyManager: IFileWorkingCopyManager<NotebookFileWorkingCopyModel, NotebookFileWorkingCopyModel>,
 		scratchpad: boolean,
-		@IFilesConfigurationService private readonly _filesConfigurationService: IFilesConfigurationService,
+		@IFilesConfigurationService private readonly _filesConfigurationService: IFilesConfigurationService
 	) {
 		super();
 
@@ -148,10 +159,12 @@ export class SimpleNotebookEditorModel extends EditorModel implements INotebookE
 			}
 			this._workingCopyListeners.add(this._workingCopy.onDidChangeDirty(() => this._onDidChangeDirty.fire(), undefined));
 
-			this._workingCopyListeners.add(this._workingCopy.onWillDispose(() => {
-				this._workingCopyListeners.clear();
-				this._workingCopy?.model?.dispose();
-			}));
+			this._workingCopyListeners.add(
+				this._workingCopy.onWillDispose(() => {
+					this._workingCopyListeners.clear();
+					this._workingCopy?.model?.dispose();
+				})
+			);
 		} else {
 			await this._workingCopyManager.resolve(this.resource, {
 				reload: {
@@ -176,7 +189,9 @@ export class SimpleNotebookEditorModel extends EditorModel implements INotebookE
 		return { resource: newWorkingCopy.resource };
 	}
 
-	private static _isStoredFileWorkingCopy(candidate?: IStoredFileWorkingCopy<NotebookFileWorkingCopyModel> | IUntitledFileWorkingCopy<NotebookFileWorkingCopyModel>): candidate is IStoredFileWorkingCopy<NotebookFileWorkingCopyModel> {
+	private static _isStoredFileWorkingCopy(
+		candidate?: IStoredFileWorkingCopy<NotebookFileWorkingCopyModel> | IUntitledFileWorkingCopy<NotebookFileWorkingCopyModel>
+	): candidate is IStoredFileWorkingCopy<NotebookFileWorkingCopyModel> {
 		const isUntitled = candidate && candidate.capabilities & WorkingCopyCapabilities.Untitled;
 
 		return !isUntitled;
@@ -184,8 +199,9 @@ export class SimpleNotebookEditorModel extends EditorModel implements INotebookE
 }
 
 export class NotebookFileWorkingCopyModel extends Disposable implements IStoredFileWorkingCopyModel, IUntitledFileWorkingCopyModel {
-
-	private readonly _onDidChangeContent = this._register(new Emitter<IStoredFileWorkingCopyModelContentChangedEvent & IUntitledFileWorkingCopyModelContentChangedEvent>());
+	private readonly _onDidChangeContent = this._register(
+		new Emitter<IStoredFileWorkingCopyModelContentChangedEvent & IUntitledFileWorkingCopyModelContentChangedEvent>()
+	);
 	readonly onDidChangeContent = this._onDidChangeContent.event;
 
 	readonly onWillDispose: Event<void>;
@@ -198,28 +214,30 @@ export class NotebookFileWorkingCopyModel extends Disposable implements IStoredF
 		private readonly _notebookService: INotebookService,
 		private readonly _configurationService: IConfigurationService,
 		private readonly _telemetryService: ITelemetryService,
-		private readonly _notebookLogService: INotebookLoggingService,
+		private readonly _notebookLogService: INotebookLoggingService
 	) {
 		super();
 
 		this.onWillDispose = _notebookModel.onWillDispose.bind(_notebookModel);
 
-		this._register(_notebookModel.onDidChangeContent(e => {
-			for (const rawEvent of e.rawEvents) {
-				if (rawEvent.kind === NotebookCellsChangeType.Initialize) {
-					continue;
+		this._register(
+			_notebookModel.onDidChangeContent(e => {
+				for (const rawEvent of e.rawEvents) {
+					if (rawEvent.kind === NotebookCellsChangeType.Initialize) {
+						continue;
+					}
+					if (rawEvent.transient) {
+						continue;
+					}
+					this._onDidChangeContent.fire({
+						isRedoing: false, //todo@rebornix forward this information from notebook model
+						isUndoing: false,
+						isInitial: false //_notebookModel.cells.length === 0 // todo@jrieken non transient metadata?
+					});
+					break;
 				}
-				if (rawEvent.transient) {
-					continue;
-				}
-				this._onDidChangeContent.fire({
-					isRedoing: false, //todo@rebornix forward this information from notebook model
-					isUndoing: false,
-					isInitial: false, //_notebookModel.cells.length === 0 // todo@jrieken non transient metadata?
-				});
-				break;
-			}
-		}));
+			})
+		);
 
 		const saveWithReducedCommunication = this._configurationService.getValue(NotebookSetting.remoteSaving);
 
@@ -246,7 +264,10 @@ export class NotebookFileWorkingCopyModel extends Disposable implements IStoredF
 				let serializer = this._notebookService.tryGetDataProviderSync(this.notebookModel.viewType)?.serializer;
 
 				if (!serializer) {
-					this._notebookLogService.info('WorkingCopyModel', 'No serializer found for notebook model, checking if provider still needs to be resolved');
+					this._notebookLogService.info(
+						'WorkingCopyModel',
+						'No serializer found for notebook model, checking if provider still needs to be resolved'
+					);
 					serializer = await this.getNotebookSerializer().catch(error => {
 						this._notebookLogService.error('WorkingCopyModel', `Failed to get notebook serializer: ${error}`);
 						// The serializer was set initially but somehow is no longer available
@@ -271,8 +292,16 @@ export class NotebookFileWorkingCopyModel extends Disposable implements IStoredF
 					type notebookSaveErrorClassification = {
 						owner: 'amunger';
 						comment: 'Detect if we are having issues saving a notebook on the Extension Host';
-						isRemote: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; comment: 'Whether the save is happening on a remote file system' };
-						isIPyNbWorkerSerializer: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; comment: 'Whether the IPynb files are serialized in workers' };
+						isRemote: {
+							classification: 'SystemMetaData';
+							purpose: 'PerformanceAndHealth';
+							comment: 'Whether the save is happening on a remote file system';
+						};
+						isIPyNbWorkerSerializer: {
+							classification: 'SystemMetaData';
+							purpose: 'PerformanceAndHealth';
+							comment: 'Whether the IPynb files are serialized in workers';
+						};
 						error: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; comment: 'Info about the error that occurred' };
 					};
 					const isIPynb = this._notebookModel.viewType === 'jupyter-notebook' || this._notebookModel.viewType === 'interactive';
@@ -335,22 +364,28 @@ export class NotebookFileWorkingCopyModel extends Disposable implements IStoredF
 	}
 }
 
-export class NotebookFileWorkingCopyModelFactory implements IStoredFileWorkingCopyModelFactory<NotebookFileWorkingCopyModel>, IUntitledFileWorkingCopyModelFactory<NotebookFileWorkingCopyModel> {
-
+export class NotebookFileWorkingCopyModelFactory
+	implements IStoredFileWorkingCopyModelFactory<NotebookFileWorkingCopyModel>, IUntitledFileWorkingCopyModelFactory<NotebookFileWorkingCopyModel>
+{
 	constructor(
 		private readonly _viewType: string,
 		@INotebookService private readonly _notebookService: INotebookService,
 		@IConfigurationService private readonly _configurationService: IConfigurationService,
 		@ITelemetryService private readonly _telemetryService: ITelemetryService,
 		@INotebookLoggingService private readonly _notebookLogService: INotebookLoggingService
-	) { }
+	) {}
 
 	async createModel(resource: URI, stream: VSBufferReadableStream, token: CancellationToken): Promise<NotebookFileWorkingCopyModel> {
+		const notebookModel =
+			this._notebookService.getNotebookTextModel(resource) ?? (await this._notebookService.createNotebookTextModel(this._viewType, resource, stream));
 
-		const notebookModel = this._notebookService.getNotebookTextModel(resource) ??
-			await this._notebookService.createNotebookTextModel(this._viewType, resource, stream);
-
-		return new NotebookFileWorkingCopyModel(notebookModel, this._notebookService, this._configurationService, this._telemetryService, this._notebookLogService);
+		return new NotebookFileWorkingCopyModel(
+			notebookModel,
+			this._notebookService,
+			this._configurationService,
+			this._telemetryService,
+			this._notebookLogService
+		);
 	}
 }
 

@@ -24,7 +24,11 @@ class WindowStorageService extends InMemoryStorageService {
 		return this.shared.get(key);
 	}
 
-	override async compareAndSwapApplicationSharedValue(key: string, expectedValue: string | undefined, newValue: string): Promise<{ swapped: boolean; currentValue: string | undefined }> {
+	override async compareAndSwapApplicationSharedValue(
+		key: string,
+		expectedValue: string | undefined,
+		newValue: string
+	): Promise<{ swapped: boolean; currentValue: string | undefined }> {
 		const currentValue = this.shared.get(key);
 		if (currentValue !== expectedValue) {
 			return { swapped: false, currentValue };
@@ -51,10 +55,37 @@ suite('ChatDailyUsage', () => {
 		usage.recordMessage(true, 94 * day);
 		usage.recordMessage(false, 100 * day + hour);
 		usage.recordMessage(false, 100 * day + 2 * hour);
-		assert.deepStrictEqual({ empty, recorded: new ChatDailyUsage(storage).getTelemetry(100 * day + 12 * hour) }, {
-			empty: { messagesLast7Days: 0, messagesLast30Days: 0, messagesTotal: 0, sessionsLast7Days: 0, sessionsLast30Days: 0, sessionsTotal: 0, activeDaysLast7Days: 0, activeDaysLast30Days: 0, activeDaysTotal: 0, minutesSinceLastMessage: undefined, trackedDays: 0 },
-			recorded: { messagesLast7Days: 3, messagesLast30Days: 5, messagesTotal: 6, sessionsLast7Days: 1, sessionsLast30Days: 2, sessionsTotal: 3, activeDaysLast7Days: 2, activeDaysLast30Days: 4, activeDaysTotal: 5, minutesSinceLastMessage: 600, trackedDays: 30 },
-		});
+		assert.deepStrictEqual(
+			{ empty, recorded: new ChatDailyUsage(storage).getTelemetry(100 * day + 12 * hour) },
+			{
+				empty: {
+					messagesLast7Days: 0,
+					messagesLast30Days: 0,
+					messagesTotal: 0,
+					sessionsLast7Days: 0,
+					sessionsLast30Days: 0,
+					sessionsTotal: 0,
+					activeDaysLast7Days: 0,
+					activeDaysLast30Days: 0,
+					activeDaysTotal: 0,
+					minutesSinceLastMessage: undefined,
+					trackedDays: 0
+				},
+				recorded: {
+					messagesLast7Days: 3,
+					messagesLast30Days: 5,
+					messagesTotal: 6,
+					sessionsLast7Days: 1,
+					sessionsLast30Days: 2,
+					sessionsTotal: 3,
+					activeDaysLast7Days: 2,
+					activeDaysLast30Days: 4,
+					activeDaysTotal: 5,
+					minutesSinceLastMessage: 600,
+					trackedDays: 30
+				}
+			}
+		);
 	});
 
 	test('claims one report per UTC day across windows sharing storage and keeps the first tracking day', async () => {
@@ -64,17 +95,44 @@ suite('ChatDailyUsage', () => {
 		first.startTracking(10 * day);
 		second.startTracking(11 * day);
 		first.recordMessage(true, 10 * day + hour);
-		assert.deepStrictEqual([
-			await first.takeDailyReport(10 * day + 2 * hour),
-			await second.takeDailyReport(10 * day + 23 * hour),
-			await second.takeDailyReport(11 * day),
-			await first.takeDailyReport(11 * day + hour),
-		], [
-			{ messagesLast7Days: 1, messagesLast30Days: 1, messagesTotal: 1, sessionsLast7Days: 1, sessionsLast30Days: 1, sessionsTotal: 1, activeDaysLast7Days: 1, activeDaysLast30Days: 1, activeDaysTotal: 1, minutesSinceLastMessage: 60, trackedDays: 0 },
-			undefined,
-			{ messagesLast7Days: 1, messagesLast30Days: 1, messagesTotal: 1, sessionsLast7Days: 1, sessionsLast30Days: 1, sessionsTotal: 1, activeDaysLast7Days: 1, activeDaysLast30Days: 1, activeDaysTotal: 1, minutesSinceLastMessage: 23 * 60, trackedDays: 1 },
-			undefined,
-		]);
+		assert.deepStrictEqual(
+			[
+				await first.takeDailyReport(10 * day + 2 * hour),
+				await second.takeDailyReport(10 * day + 23 * hour),
+				await second.takeDailyReport(11 * day),
+				await first.takeDailyReport(11 * day + hour)
+			],
+			[
+				{
+					messagesLast7Days: 1,
+					messagesLast30Days: 1,
+					messagesTotal: 1,
+					sessionsLast7Days: 1,
+					sessionsLast30Days: 1,
+					sessionsTotal: 1,
+					activeDaysLast7Days: 1,
+					activeDaysLast30Days: 1,
+					activeDaysTotal: 1,
+					minutesSinceLastMessage: 60,
+					trackedDays: 0
+				},
+				undefined,
+				{
+					messagesLast7Days: 1,
+					messagesLast30Days: 1,
+					messagesTotal: 1,
+					sessionsLast7Days: 1,
+					sessionsLast30Days: 1,
+					sessionsTotal: 1,
+					activeDaysLast7Days: 1,
+					activeDaysLast30Days: 1,
+					activeDaysTotal: 1,
+					minutesSinceLastMessage: 23 * 60,
+					trackedDays: 1
+				},
+				undefined
+			]
+		);
 	});
 
 	test('claims the daily report atomically when windows have stale local caches', async () => {
@@ -85,12 +143,15 @@ suite('ChatDailyUsage', () => {
 		const sequential = [
 			await second.takeDailyReport(10 * day + 23 * hour),
 			await second.takeDailyReport(11 * day),
-			await first.takeDailyReport(11 * day + hour),
+			await first.takeDailyReport(11 * day + hour)
 		];
-		assert.deepStrictEqual({ concurrent: concurrent.map(Boolean), sequential: sequential.map(Boolean) }, {
-			concurrent: [true, false],
-			sequential: [false, true, false],
-		});
+		assert.deepStrictEqual(
+			{ concurrent: concurrent.map(Boolean), sequential: sequential.map(Boolean) },
+			{
+				concurrent: [true, false],
+				sequential: [false, true, false]
+			}
+		);
 	});
 
 	test('seeds totals and last usage once from editor and Agents Window usage recorded before tracking, and ignores their later usage', () => {
@@ -108,11 +169,50 @@ suite('ChatDailyUsage', () => {
 		usage.startTracking(10 * day + 40 * minute);
 		const restarted = usage.getTelemetry(10 * day + hour);
 		usage.recordMessage(true, 10 * day + 45 * minute);
-		assert.deepStrictEqual({ seeded, restarted, recorded: usage.getTelemetry(10 * day + hour) }, {
-			seeded: { messagesLast7Days: 0, messagesLast30Days: 0, messagesTotal: 3, sessionsLast7Days: 0, sessionsLast30Days: 0, sessionsTotal: 2, activeDaysLast7Days: 0, activeDaysLast30Days: 0, activeDaysTotal: 0, minutesSinceLastMessage: 60, trackedDays: 0 },
-			restarted: { messagesLast7Days: 0, messagesLast30Days: 0, messagesTotal: 3, sessionsLast7Days: 0, sessionsLast30Days: 0, sessionsTotal: 2, activeDaysLast7Days: 0, activeDaysLast30Days: 0, activeDaysTotal: 0, minutesSinceLastMessage: 60, trackedDays: 0 },
-			recorded: { messagesLast7Days: 1, messagesLast30Days: 1, messagesTotal: 4, sessionsLast7Days: 1, sessionsLast30Days: 1, sessionsTotal: 3, activeDaysLast7Days: 1, activeDaysLast30Days: 1, activeDaysTotal: 1, minutesSinceLastMessage: 15, trackedDays: 0 },
-		});
+		assert.deepStrictEqual(
+			{ seeded, restarted, recorded: usage.getTelemetry(10 * day + hour) },
+			{
+				seeded: {
+					messagesLast7Days: 0,
+					messagesLast30Days: 0,
+					messagesTotal: 3,
+					sessionsLast7Days: 0,
+					sessionsLast30Days: 0,
+					sessionsTotal: 2,
+					activeDaysLast7Days: 0,
+					activeDaysLast30Days: 0,
+					activeDaysTotal: 0,
+					minutesSinceLastMessage: 60,
+					trackedDays: 0
+				},
+				restarted: {
+					messagesLast7Days: 0,
+					messagesLast30Days: 0,
+					messagesTotal: 3,
+					sessionsLast7Days: 0,
+					sessionsLast30Days: 0,
+					sessionsTotal: 2,
+					activeDaysLast7Days: 0,
+					activeDaysLast30Days: 0,
+					activeDaysTotal: 0,
+					minutesSinceLastMessage: 60,
+					trackedDays: 0
+				},
+				recorded: {
+					messagesLast7Days: 1,
+					messagesLast30Days: 1,
+					messagesTotal: 4,
+					sessionsLast7Days: 1,
+					sessionsLast30Days: 1,
+					sessionsTotal: 3,
+					activeDaysLast7Days: 1,
+					activeDaysLast30Days: 1,
+					activeDaysTotal: 1,
+					minutesSinceLastMessage: 15,
+					trackedDays: 0
+				}
+			}
+		);
 	});
 
 	test('seeds the last message time once for machines that started tracking before it was seeded, from usage up to the end of the first tracked day', () => {
@@ -133,7 +233,12 @@ suite('ChatDailyUsage', () => {
 
 	test('derives the active day total from retained days for usage stored before the total existed', () => {
 		const storage = disposables.add(new InMemoryStorageService());
-		storage.store('chat.dailyUsage', '{"days":[[3,2,1],[4,1,0],[5,0,0]],"messagesTotal":10,"sessionsTotal":4}', StorageScope.APPLICATION_SHARED, StorageTarget.MACHINE);
+		storage.store(
+			'chat.dailyUsage',
+			'{"days":[[3,2,1],[4,1,0],[5,0,0]],"messagesTotal":10,"sessionsTotal":4}',
+			StorageScope.APPLICATION_SHARED,
+			StorageTarget.MACHINE
+		);
 		const usage = new ChatDailyUsage(storage);
 		const totals = [usage.getTelemetry(5 * day).activeDaysTotal];
 		for (const time of [5 * day, 5 * day + hour, 6 * day]) {
@@ -145,24 +250,56 @@ suite('ChatDailyUsage', () => {
 
 	test('recovers from malformed state and keeps usage in machine-local shared storage', () => {
 		const storage = disposables.add(new InMemoryStorageService());
-		storage.store('chat.dailyUsage', '{"days":[[5,"x",0],[5,2],[4,0,0]],"lastMessage":"y","messagesTotal":-1,"sessionsTotal":"z"}', StorageScope.APPLICATION_SHARED, StorageTarget.MACHINE);
+		storage.store(
+			'chat.dailyUsage',
+			'{"days":[[5,"x",0],[5,2],[4,0,0]],"lastMessage":"y","messagesTotal":-1,"sessionsTotal":"z"}',
+			StorageScope.APPLICATION_SHARED,
+			StorageTarget.MACHINE
+		);
 		const malformed = new ChatDailyUsage(storage).getTelemetry(5 * day);
 		storage.store('chat.dailyUsage', 'not json', StorageScope.APPLICATION_SHARED, StorageTarget.MACHINE);
 		const usage = new ChatDailyUsage(storage);
 		usage.startTracking(5 * day);
 		usage.recordMessage(false, 5 * day);
-		assert.deepStrictEqual({
-			malformed,
-			shared: storage.keys(StorageScope.APPLICATION_SHARED, StorageTarget.MACHINE).sort(),
-			synced: storage.keys(StorageScope.APPLICATION_SHARED, StorageTarget.USER),
-			application: storage.keys(StorageScope.APPLICATION, StorageTarget.MACHINE),
-			recorded: new ChatDailyUsage(storage).getTelemetry(5 * day),
-		}, {
-			malformed: { messagesLast7Days: 0, messagesLast30Days: 0, messagesTotal: 0, sessionsLast7Days: 0, sessionsLast30Days: 0, sessionsTotal: 0, activeDaysLast7Days: 0, activeDaysLast30Days: 0, activeDaysTotal: 0, minutesSinceLastMessage: undefined, trackedDays: 0 },
-			shared: ['chat.dailyUsage', 'chat.dailyUsage.trackingStartDay'],
-			synced: [],
-			application: [],
-			recorded: { messagesLast7Days: 1, messagesLast30Days: 1, messagesTotal: 1, sessionsLast7Days: 0, sessionsLast30Days: 0, sessionsTotal: 0, activeDaysLast7Days: 1, activeDaysLast30Days: 1, activeDaysTotal: 1, minutesSinceLastMessage: 0, trackedDays: 0 },
-		});
+		assert.deepStrictEqual(
+			{
+				malformed,
+				shared: storage.keys(StorageScope.APPLICATION_SHARED, StorageTarget.MACHINE).sort(),
+				synced: storage.keys(StorageScope.APPLICATION_SHARED, StorageTarget.USER),
+				application: storage.keys(StorageScope.APPLICATION, StorageTarget.MACHINE),
+				recorded: new ChatDailyUsage(storage).getTelemetry(5 * day)
+			},
+			{
+				malformed: {
+					messagesLast7Days: 0,
+					messagesLast30Days: 0,
+					messagesTotal: 0,
+					sessionsLast7Days: 0,
+					sessionsLast30Days: 0,
+					sessionsTotal: 0,
+					activeDaysLast7Days: 0,
+					activeDaysLast30Days: 0,
+					activeDaysTotal: 0,
+					minutesSinceLastMessage: undefined,
+					trackedDays: 0
+				},
+				shared: ['chat.dailyUsage', 'chat.dailyUsage.trackingStartDay'],
+				synced: [],
+				application: [],
+				recorded: {
+					messagesLast7Days: 1,
+					messagesLast30Days: 1,
+					messagesTotal: 1,
+					sessionsLast7Days: 0,
+					sessionsLast30Days: 0,
+					sessionsTotal: 0,
+					activeDaysLast7Days: 1,
+					activeDaysLast30Days: 1,
+					activeDaysTotal: 1,
+					minutesSinceLastMessage: 0,
+					trackedDays: 0
+				}
+			}
+		);
 	});
 });

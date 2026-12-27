@@ -9,18 +9,14 @@ import { AppResourcePath, COI, FileAccess, Schemas } from '../../../base/common/
 import { URI } from '../../../base/common/uri.js';
 import { IFileService } from '../../files/common/files.js';
 
-
 export class WebviewProtocolProvider implements IDisposable {
-
 	private static validWebviewFilePaths = new Map<string, { readonly mime: string }>([
 		['/index.html', { mime: 'text/html' }],
 		['/fake.html', { mime: 'text/html' }],
-		['/service-worker.js', { mime: 'application/javascript' }],
+		['/service-worker.js', { mime: 'application/javascript' }]
 	]);
 
-	constructor(
-		@IFileService private readonly _fileService: IFileService
-	) {
+	constructor(@IFileService private readonly _fileService: IFileService) {
 		// Register the protocol for loading webview html
 		const webviewHandler = this.handleWebviewRequest.bind(this);
 		electron.protocol.handle(Schemas.vscodeWebview, webviewHandler);
@@ -43,7 +39,7 @@ export class WebviewProtocolProvider implements IDisposable {
 					headers: {
 						'Content-Type': entry.mime,
 						...COI.getHeadersFromQuery(request.url),
-						'Cross-Origin-Resource-Policy': 'cross-origin',
+						'Cross-Origin-Resource-Policy': 'cross-origin'
 					}
 				});
 			} else {

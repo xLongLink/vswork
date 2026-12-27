@@ -29,7 +29,12 @@ import { RenderLineNumbersType } from '../../../editor/common/config/editorOptio
 import { IPosition } from '../../../editor/common/core/position.js';
 import * as editorRange from '../../../editor/common/core/range.js';
 import { ISelection } from '../../../editor/common/core/selection.js';
-import { IContentDecorationRenderOptions, IDecorationOptions, IDecorationRenderOptions, IThemeDecorationRenderOptions } from '../../../editor/common/editorCommon.js';
+import {
+	IContentDecorationRenderOptions,
+	IDecorationOptions,
+	IDecorationRenderOptions,
+	IThemeDecorationRenderOptions
+} from '../../../editor/common/editorCommon.js';
 import * as encodedTokenAttributes from '../../../editor/common/encodedTokenAttributes.js';
 import * as languageSelector from '../../../editor/common/languageSelector.js';
 import * as languages from '../../../editor/common/languages.js';
@@ -44,15 +49,60 @@ import { DEFAULT_EDITOR_ASSOCIATION, SaveReason } from '../../common/editor.js';
 import { IViewBadge } from '../../common/views.js';
 import { IChatAgentRequest, IChatAgentResult } from '../../contrib/chat/common/participants/chatAgents.js';
 import { IChatRequestModeInstructions } from '../../contrib/chat/common/model/chatModel.js';
-import { IChatAgentMarkdownContentWithVulnerability, IChatAutoModeResolutionPart, IChatCodeCitation, IChatCommandButton, IChatConfirmation, IChatContentInlineReference, IChatContentReference, IChatExtensionsContent, IChatExternalToolInvocationUpdate, IChatFollowup, IChatHookPart, IChatMarkdownContent, IChatMoveMessage, IChatMultiDiffDataSerialized, IChatProgressMessage, IChatPullRequestContent, IChatQuestionCarousel, IChatResponseCodeblockUriPart, IChatTaskDto, IChatTaskResult, IChatTerminalToolInvocationData, IChatTextEdit, IChatThinkingPart, IChatToolInvocationSerialized, IChatTreeData, IChatUserActionEvent, IChatVoiceProgressPart, IChatWarningMessage, IChatInfoMessage, IChatWorkspaceEdit } from '../../contrib/chat/common/chatService/chatService.js';
+import {
+	IChatAgentMarkdownContentWithVulnerability,
+	IChatAutoModeResolutionPart,
+	IChatCodeCitation,
+	IChatCommandButton,
+	IChatConfirmation,
+	IChatContentInlineReference,
+	IChatContentReference,
+	IChatExtensionsContent,
+	IChatExternalToolInvocationUpdate,
+	IChatFollowup,
+	IChatHookPart,
+	IChatMarkdownContent,
+	IChatMoveMessage,
+	IChatMultiDiffDataSerialized,
+	IChatProgressMessage,
+	IChatPullRequestContent,
+	IChatQuestionCarousel,
+	IChatResponseCodeblockUriPart,
+	IChatTaskDto,
+	IChatTaskResult,
+	IChatTerminalToolInvocationData,
+	IChatTextEdit,
+	IChatThinkingPart,
+	IChatToolInvocationSerialized,
+	IChatTreeData,
+	IChatUserActionEvent,
+	IChatVoiceProgressPart,
+	IChatWarningMessage,
+	IChatInfoMessage,
+	IChatWorkspaceEdit
+} from '../../contrib/chat/common/chatService/chatService.js';
 import { LocalChatSessionUri } from '../../contrib/chat/common/model/chatUri.js';
-import { ChatRequestToolReferenceEntry, IChatRequestVariableEntry, isElementVariableEntry, isImageVariableEntry, isPromptFileVariableEntry, isPromptTextVariableEntry } from '../../contrib/chat/common/attachments/chatVariableEntries.js';
+import {
+	ChatRequestToolReferenceEntry,
+	IChatRequestVariableEntry,
+	isElementVariableEntry,
+	isImageVariableEntry,
+	isPromptFileVariableEntry,
+	isPromptTextVariableEntry
+} from '../../contrib/chat/common/attachments/chatVariableEntries.js';
 import { coerceImageBuffer } from '../../contrib/chat/common/chatImageExtraction.js';
 import { ChatSessionStatus, IChatSessionItem } from '../../contrib/chat/common/chatSessionsService.js';
 import { ChatAgentLocation } from '../../contrib/chat/common/constants.js';
 import { ChatRequestHooks, resolveEffectiveCommand } from '../../contrib/chat/common/promptSyntax/hookSchema.js';
 import { type IParsedHookCommand } from '../../../platform/agentPlugins/common/pluginParsers.js';
-import { IToolInvocationContext, IToolResult, IToolResultInputOutputDetails, IToolResultOutputDetails, ToolDataSource, ToolInvocationPresentation } from '../../contrib/chat/common/tools/languageModelToolsService.js';
+import {
+	IToolInvocationContext,
+	IToolResult,
+	IToolResultInputOutputDetails,
+	IToolResultOutputDetails,
+	ToolDataSource,
+	ToolInvocationPresentation
+} from '../../contrib/chat/common/tools/languageModelToolsService.js';
 import * as chatProvider from '../../contrib/chat/common/languageModels.js';
 import { IChatMessageDataPart, IChatResponseDataPart, IChatResponsePromptTsxPart, IChatResponseTextPart } from '../../contrib/chat/common/languageModels.js';
 import { DebugTreeItemCollapsibleState, IDebugVisualizationTreeItem } from '../../contrib/debug/common/debug.js';
@@ -63,7 +113,22 @@ import { ICellRange } from '../../contrib/notebook/common/notebookRange.js';
 import { InputValidationType } from '../../contrib/scm/common/scm.js';
 import * as search from '../../contrib/search/common/search.js';
 import { TestId } from '../../contrib/testing/common/testId.js';
-import { CoverageDetails, DetailType, ICoverageCount, IFileCoverage, ISerializedTestResults, ITestErrorMessage, ITestItem, ITestRunProfileReference, ITestTag, TestMessageType, TestResultItem, TestRunProfileBitset, denamespaceTestTag, namespaceTestTag } from '../../contrib/testing/common/testTypes.js';
+import {
+	CoverageDetails,
+	DetailType,
+	ICoverageCount,
+	IFileCoverage,
+	ISerializedTestResults,
+	ITestErrorMessage,
+	ITestItem,
+	ITestRunProfileReference,
+	ITestTag,
+	TestMessageType,
+	TestResultItem,
+	TestRunProfileBitset,
+	denamespaceTestTag,
+	namespaceTestTag
+} from '../../contrib/testing/common/testTypes.js';
 import { AiSettingsSearchResult, AiSettingsSearchResultKind } from '../../services/aiSettingsSearch/common/aiSettingsSearch.js';
 import { EditorGroupColumn } from '../../services/editor/common/editorGroupColumn.js';
 import { ACTIVE_GROUP, SIDE_GROUP } from '../../services/editor/common/editorService.js';
@@ -76,7 +141,6 @@ import * as types from './extHostTypes.js';
 import { LanguageModelDataPart, LanguageModelPromptTsxPart, LanguageModelTextPart } from './extHostTypes.js';
 
 export namespace Command {
-
 	export interface ICommandsConverter {
 		fromInternal(command: extHostProtocol.ICommandDto): vscode.Command | undefined;
 		toInternal(command: vscode.Command | undefined, disposables: DisposableStore): extHostProtocol.ICommandDto | undefined;
@@ -98,7 +162,6 @@ export interface SelectionLike extends RangeLike {
 	active: PositionLike;
 }
 export namespace Selection {
-
 	export function to(selection: ISelection): types.Selection {
 		const { selectionStartLineNumber, selectionStartColumn, positionLineNumber, positionColumn } = selection;
 		const start = new types.Position(selectionStartLineNumber - 1, selectionStartColumn - 1);
@@ -117,7 +180,6 @@ export namespace Selection {
 	}
 }
 export namespace Range {
-
 	export function from(range: undefined): undefined;
 	export function from(range: RangeLike): editorRange.IRange;
 	export function from(range: RangeLike | undefined): editorRange.IRange | undefined;
@@ -147,7 +209,6 @@ export namespace Range {
 }
 
 export namespace Location {
-
 	export function from(location: vscode.Location): Dto<languages.Location> {
 		return {
 			uri: location.uri,
@@ -163,10 +224,14 @@ export namespace Location {
 export namespace TokenType {
 	export function to(type: encodedTokenAttributes.StandardTokenType): types.StandardTokenType {
 		switch (type) {
-			case encodedTokenAttributes.StandardTokenType.Comment: return types.StandardTokenType.Comment;
-			case encodedTokenAttributes.StandardTokenType.Other: return types.StandardTokenType.Other;
-			case encodedTokenAttributes.StandardTokenType.RegEx: return types.StandardTokenType.RegEx;
-			case encodedTokenAttributes.StandardTokenType.String: return types.StandardTokenType.String;
+			case encodedTokenAttributes.StandardTokenType.Comment:
+				return types.StandardTokenType.Comment;
+			case encodedTokenAttributes.StandardTokenType.Other:
+				return types.StandardTokenType.Other;
+			case encodedTokenAttributes.StandardTokenType.RegEx:
+				return types.StandardTokenType.RegEx;
+			case encodedTokenAttributes.StandardTokenType.String:
+				return types.StandardTokenType.String;
 		}
 	}
 }
@@ -181,17 +246,24 @@ export namespace Position {
 }
 
 export namespace DocumentSelector {
-
-	export function from(value: vscode.DocumentSelector, uriTransformer?: IURITransformer, extension?: IExtensionDescription): extHostProtocol.IDocumentFilterDto[] {
+	export function from(
+		value: vscode.DocumentSelector,
+		uriTransformer?: IURITransformer,
+		extension?: IExtensionDescription
+	): extHostProtocol.IDocumentFilterDto[] {
 		return coalesce(asArray(value).map(sel => _doTransformDocumentSelector(sel, uriTransformer, extension)));
 	}
 
-	function _doTransformDocumentSelector(selector: string | vscode.DocumentFilter, uriTransformer: IURITransformer | undefined, extension: IExtensionDescription | undefined): extHostProtocol.IDocumentFilterDto | undefined {
+	function _doTransformDocumentSelector(
+		selector: string | vscode.DocumentFilter,
+		uriTransformer: IURITransformer | undefined,
+		extension: IExtensionDescription | undefined
+	): extHostProtocol.IDocumentFilterDto | undefined {
 		if (typeof selector === 'string') {
 			return {
 				$serialized: true,
 				language: selector,
-				isBuiltin: extension?.isBuiltin,
+				isBuiltin: extension?.isBuiltin
 			};
 		}
 
@@ -219,7 +291,6 @@ export namespace DocumentSelector {
 }
 
 export namespace TabSelector {
-
 	function isViewTypeSelector(value: vscode.TabSelector): value is { viewType: string } {
 		return (value as { viewType?: string }).viewType !== undefined;
 	}
@@ -264,7 +335,7 @@ export namespace Diagnostic {
 			} else {
 				code = {
 					value: String(value.code.value),
-					target: value.code.target,
+					target: value.code.target
 				};
 			}
 		}
@@ -276,7 +347,7 @@ export namespace Diagnostic {
 			code,
 			severity: DiagnosticSeverity.from(value.severity),
 			relatedInformation: value.relatedInformation && value.relatedInformation.map(DiagnosticRelatedInformation.from),
-			tags: Array.isArray(value.tags) ? coalesce(value.tags.map(DiagnosticTag.from)) : undefined,
+			tags: Array.isArray(value.tags) ? coalesce(value.tags.map(DiagnosticTag.from)) : undefined
 		};
 	}
 
@@ -303,7 +374,6 @@ export namespace DiagnosticRelatedInformation {
 	}
 }
 export namespace DiagnosticSeverity {
-
 	export function from(value: number): MarkerSeverity {
 		switch (value) {
 			case types.DiagnosticSeverity.Error:
@@ -357,7 +427,7 @@ export namespace ViewColumn {
 }
 
 function isDecorationOptions(something: any): something is vscode.DecorationOptions {
-	return (typeof something.range !== 'undefined');
+	return typeof something.range !== 'undefined';
 }
 
 export function isDecorationOptionsArr(something: vscode.Range[] | vscode.DecorationOptions[]): something is vscode.DecorationOptions[] {
@@ -368,7 +438,6 @@ export function isDecorationOptionsArr(something: vscode.Range[] | vscode.Decora
 }
 
 export namespace MarkdownString {
-
 	export function fromMany(markup: (vscode.MarkdownString | vscode.MarkedString)[]): htmlContent.IMarkdownString[] {
 		return markup.map(MarkdownString.from);
 	}
@@ -379,9 +448,7 @@ export namespace MarkdownString {
 	}
 
 	function isCodeblock(thing: any): thing is Codeblock {
-		return thing && typeof thing === 'object'
-			&& typeof (<Codeblock>thing).language === 'string'
-			&& typeof (<Codeblock>thing).value === 'string';
+		return thing && typeof thing === 'object' && typeof (<Codeblock>thing).language === 'string' && typeof (<Codeblock>thing).value === 'string';
 	}
 
 	export function from(markup: vscode.MarkdownString | vscode.MarkedString): htmlContent.IMarkdownString {
@@ -390,7 +457,14 @@ export namespace MarkdownString {
 			const { language, value } = markup;
 			res = { value: '```' + language + '\n' + value + '\n```\n' };
 		} else if (types.MarkdownString.isMarkdownString(markup)) {
-			res = { value: markup.value, isTrusted: markup.isTrusted, supportThemeIcons: markup.supportThemeIcons, supportHtml: markup.supportHtml, supportAlertSyntax: markup.supportAlertSyntax, baseUri: markup.baseUri };
+			res = {
+				value: markup.value,
+				isTrusted: markup.isTrusted,
+				supportThemeIcons: markup.supportThemeIcons,
+				supportHtml: markup.supportHtml,
+				supportAlertSyntax: markup.supportAlertSyntax,
+				baseUri: markup.baseUri
+			};
 		} else if (typeof markup === 'string') {
 			res = { value: markup };
 		} else {
@@ -481,9 +555,11 @@ export function fromRangeOrRangeWithMessage(ranges: vscode.Range[] | vscode.Deco
 				range: Range.from(r.range),
 				hoverMessage: Array.isArray(r.hoverMessage)
 					? MarkdownString.fromMany(r.hoverMessage)
-					: (r.hoverMessage ? MarkdownString.from(r.hoverMessage) : undefined),
+					: r.hoverMessage
+						? MarkdownString.from(r.hoverMessage)
+						: undefined,
 				// eslint-disable-next-line local/code-no-any-casts
-				renderOptions: <any> /* URI vs Uri */r.renderOptions
+				renderOptions: <any>/* URI vs Uri */ r.renderOptions
 			};
 		});
 	} else {
@@ -523,7 +599,7 @@ export namespace ThemableDecorationAttachmentRenderOptions {
 			backgroundColor: <string | types.ThemeColor>options.backgroundColor,
 			margin: options.margin,
 			width: options.width,
-			height: options.height,
+			height: options.height
 		};
 	}
 }
@@ -556,7 +632,7 @@ export namespace ThemableDecorationRenderOptions {
 			gutterIconSize: options.gutterIconSize,
 			overviewRulerColor: <string | types.ThemeColor>options.overviewRulerColor,
 			before: options.before ? ThemableDecorationAttachmentRenderOptions.from(options.before) : undefined,
-			after: options.after ? ThemableDecorationAttachmentRenderOptions.from(options.after) : undefined,
+			after: options.after ? ThemableDecorationAttachmentRenderOptions.from(options.after) : undefined
 		};
 	}
 }
@@ -610,13 +686,12 @@ export namespace DecorationRenderOptions {
 			gutterIconSize: options.gutterIconSize,
 			overviewRulerColor: <string | types.ThemeColor>options.overviewRulerColor,
 			before: options.before ? ThemableDecorationAttachmentRenderOptions.from(options.before) : undefined,
-			after: options.after ? ThemableDecorationAttachmentRenderOptions.from(options.after) : undefined,
+			after: options.after ? ThemableDecorationAttachmentRenderOptions.from(options.after) : undefined
 		};
 	}
 }
 
 export namespace TextEdit {
-
 	export function from(edit: vscode.TextEdit): languages.TextEdit {
 		return {
 			text: edit.newText,
@@ -633,7 +708,6 @@ export namespace TextEdit {
 }
 
 export namespace WorkspaceEdit {
-
 	export interface IVersionInformationProvider {
 		getTextDocumentVersion(uri: URI): number | undefined;
 		getNotebookDocumentVersion(uri: URI): number | undefined;
@@ -645,7 +719,6 @@ export namespace WorkspaceEdit {
 		};
 
 		if (value instanceof types.WorkspaceEdit) {
-
 			// collect all files that are to be created so that their version
 			// information (in case they exist as text model already) can be ignored
 			const toCreate = new ResourceSet();
@@ -656,7 +729,6 @@ export namespace WorkspaceEdit {
 			}
 
 			for (const entry of value._allEntries()) {
-
 				if (entry._type === types.FileEditType.File) {
 					let contents: { type: 'base64'; value: string } | { type: 'dataTransferItem'; id: string } | undefined;
 					if (entry.options?.contents) {
@@ -674,7 +746,6 @@ export namespace WorkspaceEdit {
 						options: { ...entry.options, contents },
 						metadata: entry.metadata
 					});
-
 				} else if (entry._type === types.FileEditType.Text) {
 					// text edits
 					result.edits.push({
@@ -695,7 +766,6 @@ export namespace WorkspaceEdit {
 						versionId: !toCreate.has(entry.uri) ? versionInfo?.getTextDocumentVersion(entry.uri) : undefined,
 						metadata: entry.metadata
 					});
-
 				} else if (entry._type === types.FileEditType.Cell) {
 					// cell edit
 					result.edits.push({
@@ -704,7 +774,6 @@ export namespace WorkspaceEdit {
 						cellEdit: entry.edit,
 						notebookVersionId: versionInfo?.getNotebookDocumentVersion(entry.uri)
 					});
-
 				} else if (entry._type === types.FileEditType.CellReplace) {
 					// cell replace
 					result.edits.push({
@@ -729,7 +798,6 @@ export namespace WorkspaceEdit {
 		const edits = new ResourceMap<(types.TextEdit | types.SnippetTextEdit)[]>();
 		for (const edit of value.edits) {
 			if ((<extHostProtocol.IWorkspaceTextEditDto>edit).textEdit) {
-
 				const item = <extHostProtocol.IWorkspaceTextEditDto>edit;
 				const uri = URI.revive(item.resource);
 				const range = Range.to(item.textEdit.range);
@@ -750,7 +818,6 @@ export namespace WorkspaceEdit {
 				} else {
 					array.push(editOrSnippetTest);
 				}
-
 			} else {
 				result.renameFile(
 					URI.revive((<extHostProtocol.IWorkspaceFileEditDto>edit).oldResource!),
@@ -767,9 +834,7 @@ export namespace WorkspaceEdit {
 	}
 }
 
-
 export namespace SymbolKind {
-
 	const _fromMapping: { [kind: number]: languages.SymbolKind } = Object.create(null);
 	_fromMapping[types.SymbolKind.File] = languages.SymbolKind.File;
 	_fromMapping[types.SymbolKind.Module] = languages.SymbolKind.Module;
@@ -813,16 +878,17 @@ export namespace SymbolKind {
 }
 
 export namespace SymbolTag {
-
 	export function from(kind: types.SymbolTag): languages.SymbolTag {
 		switch (kind) {
-			case types.SymbolTag.Deprecated: return languages.SymbolTag.Deprecated;
+			case types.SymbolTag.Deprecated:
+				return languages.SymbolTag.Deprecated;
 		}
 	}
 
 	export function to(kind: languages.SymbolTag): types.SymbolTag {
 		switch (kind) {
-			case languages.SymbolTag.Deprecated: return types.SymbolTag.Deprecated;
+			case languages.SymbolTag.Deprecated:
+				return types.SymbolTag.Deprecated;
 		}
 	}
 }
@@ -838,12 +904,7 @@ export namespace WorkspaceSymbol {
 		};
 	}
 	export function to(info: search.IWorkspaceSymbol): types.SymbolInformation {
-		const result = new types.SymbolInformation(
-			info.name,
-			SymbolKind.to(info.kind),
-			info.containerName,
-			location.to(info.location)
-		);
+		const result = new types.SymbolInformation(info.name, SymbolKind.to(info.kind), info.containerName, location.to(info.location));
 		result.tags = info.tags && info.tags.map(SymbolTag.to);
 		return result;
 	}
@@ -865,13 +926,7 @@ export namespace DocumentSymbol {
 		return result;
 	}
 	export function to(info: languages.DocumentSymbol): vscode.DocumentSymbol {
-		const result = new types.DocumentSymbol(
-			info.name,
-			info.detail,
-			SymbolKind.to(info.kind),
-			Range.to(info.range),
-			Range.to(info.selectionRange),
-		);
+		const result = new types.DocumentSymbol(info.name, info.detail, SymbolKind.to(info.kind), Range.to(info.range), Range.to(info.selectionRange));
 		if (isNonEmptyArray(info.tags)) {
 			result.tags = info.tags.map(SymbolTag.to);
 		}
@@ -888,8 +943,8 @@ export namespace StructuralDiffContext {
 		return {
 			changes: context.changes.map(change => ({
 				originalRange: Range.to(change.originalRange),
-				modifiedRange: Range.to(change.modifiedRange),
-			})),
+				modifiedRange: Range.to(change.modifiedRange)
+			}))
 		};
 	}
 }
@@ -902,7 +957,7 @@ export namespace StructuralDiff {
 	export function from(diff: vscode.StructuralDiff): languages.StructuralDiff {
 		return {
 			root: nodeFrom(diff.root),
-			isIncomplete: diff.isIncomplete,
+			isIncomplete: diff.isIncomplete
 		};
 	}
 
@@ -914,7 +969,7 @@ export namespace StructuralDiff {
 			originalChanges: node.originalChanges.map(coverage => coverageFrom(node, 'original', coverage)),
 			modifiedChanges: node.modifiedChanges.map(coverage => coverageFrom(node, 'modified', coverage)),
 			// Only a missing list means no children, so that null does not become a valid value.
-			children: node.children === undefined ? [] : node.children.map(nodeFrom),
+			children: node.children === undefined ? [] : node.children.map(nodeFrom)
 		};
 	}
 
@@ -928,16 +983,20 @@ export namespace StructuralDiff {
 			detail: item.detail,
 			kind: SymbolKind.from(item.kind),
 			range: rangeFrom(node, `${side} item range`, item.range),
-			selectionRange: item.selectionRange && rangeFrom(node, `${side} selection range`, item.selectionRange),
+			selectionRange: item.selectionRange && rangeFrom(node, `${side} selection range`, item.selectionRange)
 		};
 	}
 
-	function coverageFrom(node: vscode.StructuralDiffNode, side: 'original' | 'modified', coverage: vscode.StructuralDiffCoverage): languages.StructuralDiffCoverage {
+	function coverageFrom(
+		node: vscode.StructuralDiffNode,
+		side: 'original' | 'modified',
+		coverage: vscode.StructuralDiffCoverage
+	): languages.StructuralDiffCoverage {
 		return {
 			textChangeIndex: coverage.textChangeIndex,
 			range: rangeFrom(node, `${side} change range`, coverage.range),
 			classification: coverage.classification,
-			tags: Array.isArray(coverage.tags) ? coverage.tags.slice() : coverage.tags,
+			tags: Array.isArray(coverage.tags) ? coverage.tags.slice() : coverage.tags
 		};
 	}
 
@@ -953,7 +1012,7 @@ export namespace StructuralDiff {
 		return {
 			root: nodeTo(result.root),
 			isIncomplete: result.isIncomplete,
-			context: StructuralDiffContext.to(result.context),
+			context: StructuralDiffContext.to(result.context)
 		};
 	}
 
@@ -964,7 +1023,7 @@ export namespace StructuralDiff {
 			modifiedItem: node.modifiedItem && itemTo(node.modifiedItem),
 			originalChanges: node.originalChanges.map(coverageTo),
 			modifiedChanges: node.modifiedChanges.map(coverageTo),
-			children: node.children.map(nodeTo),
+			children: node.children.map(nodeTo)
 		};
 	}
 
@@ -974,7 +1033,7 @@ export namespace StructuralDiff {
 			detail: item.detail,
 			kind: SymbolKind.to(item.kind),
 			range: Range.to(item.range),
-			selectionRange: item.selectionRange && Range.to(item.selectionRange),
+			selectionRange: item.selectionRange && Range.to(item.selectionRange)
 		};
 	}
 
@@ -983,13 +1042,12 @@ export namespace StructuralDiff {
 			textChangeIndex: coverage.textChangeIndex,
 			range: Range.to(coverage.range),
 			classification: coverage.classification,
-			tags: coverage.tags?.slice(),
+			tags: coverage.tags?.slice()
 		};
 	}
 }
 
 export namespace CallHierarchyItem {
-
 	export function to(item: extHostProtocol.ICallHierarchyItemDto): types.CallHierarchyItem {
 		const result = new types.CallHierarchyItem(
 			SymbolKind.to(item.kind),
@@ -1007,7 +1065,6 @@ export namespace CallHierarchyItem {
 	}
 
 	export function from(item: vscode.CallHierarchyItem, sessionId?: string, itemId?: string): extHostProtocol.ICallHierarchyItemDto {
-
 		sessionId = sessionId ?? (<types.CallHierarchyItem>item)._sessionId;
 		itemId = itemId ?? (<types.CallHierarchyItem>item)._itemId;
 
@@ -1030,7 +1087,6 @@ export namespace CallHierarchyItem {
 }
 
 export namespace CallHierarchyIncomingCall {
-
 	export function to(item: extHostProtocol.IIncomingCallDto): types.CallHierarchyIncomingCall {
 		return new types.CallHierarchyIncomingCall(
 			CallHierarchyItem.to(item.from),
@@ -1040,7 +1096,6 @@ export namespace CallHierarchyIncomingCall {
 }
 
 export namespace CallHierarchyOutgoingCall {
-
 	export function to(item: extHostProtocol.IOutgoingCallDto): types.CallHierarchyOutgoingCall {
 		return new types.CallHierarchyOutgoingCall(
 			CallHierarchyItem.to(item.to),
@@ -1048,7 +1103,6 @@ export namespace CallHierarchyOutgoingCall {
 		);
 	}
 }
-
 
 export namespace location {
 	export function from(value: vscode.Location): languages.Location {
@@ -1068,26 +1122,18 @@ export namespace DefinitionLink {
 		const definitionLink = <vscode.DefinitionLink>value;
 		const location = <vscode.Location>value;
 		return {
-			originSelectionRange: definitionLink.originSelectionRange
-				? Range.from(definitionLink.originSelectionRange)
-				: undefined,
+			originSelectionRange: definitionLink.originSelectionRange ? Range.from(definitionLink.originSelectionRange) : undefined,
 			uri: definitionLink.targetUri ? definitionLink.targetUri : location.uri,
 			range: Range.from(definitionLink.targetRange ? definitionLink.targetRange : location.range),
-			targetSelectionRange: definitionLink.targetSelectionRange
-				? Range.from(definitionLink.targetSelectionRange)
-				: undefined,
+			targetSelectionRange: definitionLink.targetSelectionRange ? Range.from(definitionLink.targetSelectionRange) : undefined
 		};
 	}
 	export function to(value: extHostProtocol.ILocationLinkDto): vscode.LocationLink {
 		return {
 			targetUri: URI.revive(value.uri),
 			targetRange: Range.to(value.range),
-			targetSelectionRange: value.targetSelectionRange
-				? Range.to(value.targetSelectionRange)
-				: undefined,
-			originSelectionRange: value.originSelectionRange
-				? Range.to(value.originSelectionRange)
-				: undefined
+			targetSelectionRange: value.targetSelectionRange ? Range.to(value.targetSelectionRange) : undefined,
+			originSelectionRange: value.originSelectionRange ? Range.to(value.originSelectionRange) : undefined
 		};
 	}
 }
@@ -1098,7 +1144,7 @@ export namespace Hover {
 			range: Range.from(hover.range),
 			contents: MarkdownString.fromMany(hover.contents),
 			canIncreaseVerbosity: hover.canIncreaseVerbosity,
-			canDecreaseVerbosity: hover.canDecreaseVerbosity,
+			canDecreaseVerbosity: hover.canDecreaseVerbosity
 		};
 		return convertedHover;
 	}
@@ -1235,22 +1281,27 @@ export namespace CompletionContext {
 }
 
 export namespace CompletionItemTag {
-
 	export function from(kind: types.CompletionItemTag): languages.CompletionItemTag {
 		switch (kind) {
-			case types.CompletionItemTag.Deprecated: return languages.CompletionItemTag.Deprecated;
+			case types.CompletionItemTag.Deprecated:
+				return languages.CompletionItemTag.Deprecated;
 		}
 	}
 
 	export function to(kind: languages.CompletionItemTag): types.CompletionItemTag {
 		switch (kind) {
-			case languages.CompletionItemTag.Deprecated: return types.CompletionItemTag.Deprecated;
+			case languages.CompletionItemTag.Deprecated:
+				return types.CompletionItemTag.Deprecated;
 		}
 	}
 }
 
 export namespace CompletionCommand {
-	export function from(c: vscode.Command | { command: vscode.Command; icon: vscode.ThemeIcon }, converter: CommandsConverter, disposables: DisposableStore): { command: extHostProtocol.ICommandDto; icon?: languages.IconPath } {
+	export function from(
+		c: vscode.Command | { command: vscode.Command; icon: vscode.ThemeIcon },
+		converter: CommandsConverter,
+		disposables: DisposableStore
+	): { command: extHostProtocol.ICommandDto; icon?: languages.IconPath } {
 		if ('icon' in c && 'command' in c) {
 			return {
 				command: converter.toInternal(c.command, disposables),
@@ -1262,7 +1313,6 @@ export namespace CompletionCommand {
 }
 
 export namespace CompletionItemKind {
-
 	const _from = new Map<types.CompletionItemKind, languages.CompletionItemKind>([
 		[types.CompletionItemKind.Method, languages.CompletionItemKind.Method],
 		[types.CompletionItemKind.Function, languages.CompletionItemKind.Function],
@@ -1290,7 +1340,7 @@ export namespace CompletionItemKind {
 		[types.CompletionItemKind.Operator, languages.CompletionItemKind.Operator],
 		[types.CompletionItemKind.TypeParameter, languages.CompletionItemKind.TypeParameter],
 		[types.CompletionItemKind.Issue, languages.CompletionItemKind.Issue],
-		[types.CompletionItemKind.User, languages.CompletionItemKind.User],
+		[types.CompletionItemKind.User, languages.CompletionItemKind.User]
 	]);
 
 	export function from(kind: types.CompletionItemKind): languages.CompletionItemKind {
@@ -1324,7 +1374,7 @@ export namespace CompletionItemKind {
 		[languages.CompletionItemKind.Operator, types.CompletionItemKind.Operator],
 		[languages.CompletionItemKind.TypeParameter, types.CompletionItemKind.TypeParameter],
 		[languages.CompletionItemKind.User, types.CompletionItemKind.User],
-		[languages.CompletionItemKind.Issue, types.CompletionItemKind.Issue],
+		[languages.CompletionItemKind.Issue, types.CompletionItemKind.Issue]
 	]);
 
 	export function to(kind: languages.CompletionItemKind): types.CompletionItemKind {
@@ -1333,9 +1383,7 @@ export namespace CompletionItemKind {
 }
 
 export namespace CompletionItem {
-
 	export function to(suggestion: languages.CompletionItem, converter?: Command.ICommandsConverter): types.CompletionItem {
-
 		const result = new types.CompletionItem(suggestion.label);
 		result.insertText = suggestion.insertText;
 		result.kind = CompletionItemKind.to(suggestion.kind);
@@ -1354,7 +1402,10 @@ export namespace CompletionItem {
 			result.range = { inserting: Range.to(suggestion.range.insert), replacing: Range.to(suggestion.range.replace) };
 		}
 
-		result.keepWhitespace = typeof suggestion.insertTextRules === 'undefined' ? false : Boolean(suggestion.insertTextRules & languages.CompletionItemInsertTextRule.KeepWhitespace);
+		result.keepWhitespace =
+			typeof suggestion.insertTextRules === 'undefined'
+				? false
+				: Boolean(suggestion.insertTextRules & languages.CompletionItemInsertTextRule.KeepWhitespace);
 		// 'insertText'-logic
 		if (typeof suggestion.insertTextRules !== 'undefined' && suggestion.insertTextRules & languages.CompletionItemInsertTextRule.InsertAsSnippet) {
 			result.insertText = new types.SnippetString(suggestion.insertText);
@@ -1391,13 +1442,12 @@ export namespace ParameterInformation {
 }
 
 export namespace SignatureInformation {
-
 	export function from(info: types.SignatureInformation): languages.SignatureInformation {
 		return {
 			label: info.label,
 			documentation: MarkdownString.fromStrict(info.documentation),
 			parameters: Array.isArray(info.parameters) ? info.parameters.map(ParameterInformation.from) : [],
-			activeParameter: info.activeParameter,
+			activeParameter: info.activeParameter
 		};
 	}
 
@@ -1406,18 +1456,17 @@ export namespace SignatureInformation {
 			label: info.label,
 			documentation: htmlContent.isMarkdownString(info.documentation) ? MarkdownString.to(info.documentation) : info.documentation,
 			parameters: Array.isArray(info.parameters) ? info.parameters.map(ParameterInformation.to) : [],
-			activeParameter: info.activeParameter,
+			activeParameter: info.activeParameter
 		};
 	}
 }
 
 export namespace SignatureHelp {
-
 	export function from(help: types.SignatureHelp): languages.SignatureHelp {
 		return {
 			activeSignature: help.activeSignature,
 			activeParameter: help.activeParameter,
-			signatures: Array.isArray(help.signatures) ? help.signatures.map(SignatureInformation.from) : [],
+			signatures: Array.isArray(help.signatures) ? help.signatures.map(SignatureInformation.from) : []
 		};
 	}
 
@@ -1425,13 +1474,12 @@ export namespace SignatureHelp {
 		return {
 			activeSignature: help.activeSignature,
 			activeParameter: help.activeParameter,
-			signatures: Array.isArray(help.signatures) ? help.signatures.map(SignatureInformation.to) : [],
+			signatures: Array.isArray(help.signatures) ? help.signatures.map(SignatureInformation.to) : []
 		};
 	}
 }
 
 export namespace InlayHint {
-
 	export function to(converter: Command.ICommandsConverter, hint: languages.InlayHint): vscode.InlayHint {
 		const res = new types.InlayHint(
 			Position.to(hint.position),
@@ -1447,12 +1495,9 @@ export namespace InlayHint {
 }
 
 export namespace InlayHintLabelPart {
-
 	export function to(converter: Command.ICommandsConverter, part: languages.InlayHintLabelPart): types.InlayHintLabelPart {
 		const result = new types.InlayHintLabelPart(part.label);
-		result.tooltip = htmlContent.isMarkdownString(part.tooltip)
-			? MarkdownString.to(part.tooltip)
-			: part.tooltip;
+		result.tooltip = htmlContent.isMarkdownString(part.tooltip) ? MarkdownString.to(part.tooltip) : part.tooltip;
 		if (languages.Command.is(part.command)) {
 			result.command = converter.fromInternal(part.command);
 		}
@@ -1473,7 +1518,6 @@ export namespace InlayHintKind {
 }
 
 export namespace DocumentLink {
-
 	export function from(link: vscode.DocumentLink): languages.ILink {
 		return {
 			range: Range.from(link.range),
@@ -1527,7 +1571,6 @@ export namespace Color {
 	}
 }
 
-
 export namespace SelectionRange {
 	export function from(obj: vscode.SelectionRange): languages.SelectionRange {
 		return { range: Range.from(obj.range) };
@@ -1539,7 +1582,6 @@ export namespace SelectionRange {
 }
 
 export namespace TextDocumentSaveReason {
-
 	export function to(reason: SaveReason): vscode.TextDocumentSaveReason {
 		switch (reason) {
 			case SaveReason.AUTO:
@@ -1595,7 +1637,6 @@ export namespace TextEditorLineNumbersStyle {
 }
 
 export namespace EndOfLine {
-
 	export function from(eol: vscode.EndOfLine): EndOfLineSequence | undefined {
 		if (eol === types.EndOfLine.CRLF) {
 			return EndOfLineSequence.CRLF;
@@ -1622,9 +1663,12 @@ export namespace ProgressLocation {
 		}
 
 		switch (loc) {
-			case types.ProgressLocation.SourceControl: return MainProgressLocation.Scm;
-			case types.ProgressLocation.Window: return MainProgressLocation.Window;
-			case types.ProgressLocation.Notification: return MainProgressLocation.Notification;
+			case types.ProgressLocation.SourceControl:
+				return MainProgressLocation.Scm;
+			case types.ProgressLocation.Window:
+				return MainProgressLocation.Window;
+			case types.ProgressLocation.Notification:
+				return MainProgressLocation.Notification;
 		}
 		throw new Error(`Unknown 'ProgressLocation'`);
 	}
@@ -1682,7 +1726,6 @@ export interface TextEditorOpenOptions extends vscode.TextDocumentShowOptions {
 }
 
 export namespace TextEditorOpenOptions {
-
 	export function from(options?: TextEditorOpenOptions): ITextEditorOptions | undefined {
 		if (options) {
 			return {
@@ -1696,11 +1739,9 @@ export namespace TextEditorOpenOptions {
 
 		return undefined;
 	}
-
 }
 
 export namespace GlobPattern {
-
 	export function from(pattern: vscode.GlobPattern): string | extHostProtocol.IRelativePatternDto;
 	export function from(pattern: undefined): undefined;
 	export function from(pattern: null): null;
@@ -1736,7 +1777,6 @@ export namespace GlobPattern {
 	}
 
 	function isLegacyRelativePatternShape(obj: unknown): obj is { base: string; pattern: string } {
-
 		// Before 1.64.x, `RelativePattern` did not have any `baseUri: Uri`
 		// property. To preserve backwards compatibility with older extensions
 		// we allow this old format when creating the `vscode.RelativePattern`.
@@ -1759,7 +1799,6 @@ export namespace GlobPattern {
 }
 
 export namespace LanguageSelector {
-
 	export function from(selector: undefined): undefined;
 	export function from(selector: vscode.DocumentSelector): languageSelector.LanguageSelector;
 	export function from(selector: vscode.DocumentSelector | undefined): languageSelector.LanguageSelector | undefined;
@@ -1784,7 +1823,6 @@ export namespace LanguageSelector {
 }
 
 export namespace NotebookRange {
-
 	export function from(range: vscode.NotebookRange): ICellRange {
 		return { start: range.start, end: range.end };
 	}
@@ -1797,7 +1835,10 @@ export namespace NotebookRange {
 export namespace NotebookCellExecutionSummary {
 	export function to(data: notebooks.NotebookCellInternalMetadata): vscode.NotebookCellExecutionSummary {
 		return {
-			timing: typeof data.runStartTime === 'number' && typeof data.runEndTime === 'number' ? { startTime: data.runStartTime, endTime: data.runEndTime } : undefined,
+			timing:
+				typeof data.runStartTime === 'number' && typeof data.runEndTime === 'number'
+					? { startTime: data.runStartTime, endTime: data.runEndTime }
+					: undefined,
 			executionOrder: data.executionOrder,
 			success: data.lastRunSuccess
 		};
@@ -1836,11 +1877,10 @@ export namespace NotebookCellKind {
 }
 
 export namespace NotebookData {
-
 	export function from(data: vscode.NotebookData): extHostProtocol.NotebookDataDto {
 		const res: extHostProtocol.NotebookDataDto = {
 			metadata: data.metadata ?? Object.create(null),
-			cells: [],
+			cells: []
 		};
 		for (const cell of data.cells) {
 			types.NotebookCellData.validate(cell);
@@ -1850,9 +1890,7 @@ export namespace NotebookData {
 	}
 
 	export function to(data: extHostProtocol.NotebookDataDto): vscode.NotebookData {
-		const res = new types.NotebookData(
-			data.cells.map(NotebookCellData.to),
-		);
+		const res = new types.NotebookData(data.cells.map(NotebookCellData.to));
 		if (!isEmptyObject(data.metadata)) {
 			res.metadata = data.metadata;
 		}
@@ -1861,7 +1899,6 @@ export namespace NotebookData {
 }
 
 export namespace NotebookCellData {
-
 	export function from(data: vscode.NotebookCellData): extHostProtocol.NotebookCellDataDto {
 		return {
 			cellKind: NotebookCellKind.from(data.kind),
@@ -1891,7 +1928,7 @@ export namespace NotebookCellOutputItem {
 	export function from(item: types.NotebookCellOutputItem): extHostProtocol.NotebookOutputItemDto {
 		return {
 			mime: item.mime,
-			valueBytes: VSBuffer.wrap(item.data),
+			valueBytes: VSBuffer.wrap(item.data)
 		};
 	}
 
@@ -1915,24 +1952,43 @@ export namespace NotebookCellOutput {
 	}
 }
 
-
 export namespace NotebookExclusiveDocumentPattern {
-	export function from(pattern: { include: vscode.GlobPattern | undefined; exclude: vscode.GlobPattern | undefined }): { include: string | extHostProtocol.IRelativePatternDto | undefined; exclude: string | extHostProtocol.IRelativePatternDto | undefined };
+	export function from(pattern: { include: vscode.GlobPattern | undefined; exclude: vscode.GlobPattern | undefined }): {
+		include: string | extHostProtocol.IRelativePatternDto | undefined;
+		exclude: string | extHostProtocol.IRelativePatternDto | undefined;
+	};
 	export function from(pattern: vscode.GlobPattern): string | extHostProtocol.IRelativePatternDto;
 	export function from(pattern: undefined): undefined;
-	export function from(pattern: { include: vscode.GlobPattern | undefined | null; exclude: vscode.GlobPattern | undefined } | vscode.GlobPattern | undefined): string | extHostProtocol.IRelativePatternDto | { include: string | extHostProtocol.IRelativePatternDto | undefined; exclude: string | extHostProtocol.IRelativePatternDto | undefined } | undefined;
-	export function from(pattern: { include: vscode.GlobPattern | undefined | null; exclude: vscode.GlobPattern | undefined } | vscode.GlobPattern | undefined): string | extHostProtocol.IRelativePatternDto | { include: string | extHostProtocol.IRelativePatternDto | undefined; exclude: string | extHostProtocol.IRelativePatternDto | undefined } | undefined {
+	export function from(
+		pattern: { include: vscode.GlobPattern | undefined | null; exclude: vscode.GlobPattern | undefined } | vscode.GlobPattern | undefined
+	):
+		| string
+		| extHostProtocol.IRelativePatternDto
+		| { include: string | extHostProtocol.IRelativePatternDto | undefined; exclude: string | extHostProtocol.IRelativePatternDto | undefined }
+		| undefined;
+	export function from(
+		pattern: { include: vscode.GlobPattern | undefined | null; exclude: vscode.GlobPattern | undefined } | vscode.GlobPattern | undefined
+	):
+		| string
+		| extHostProtocol.IRelativePatternDto
+		| { include: string | extHostProtocol.IRelativePatternDto | undefined; exclude: string | extHostProtocol.IRelativePatternDto | undefined }
+		| undefined {
 		if (isExclusivePattern(pattern)) {
 			return {
 				include: GlobPattern.from(pattern.include) ?? undefined,
-				exclude: GlobPattern.from(pattern.exclude) ?? undefined,
+				exclude: GlobPattern.from(pattern.exclude) ?? undefined
 			};
 		}
 
 		return GlobPattern.from(pattern) ?? undefined;
 	}
 
-	export function to(pattern: string | extHostProtocol.IRelativePatternDto | { include: string | extHostProtocol.IRelativePatternDto; exclude: string | extHostProtocol.IRelativePatternDto }): { include: vscode.GlobPattern; exclude: vscode.GlobPattern } | vscode.GlobPattern {
+	export function to(
+		pattern:
+			| string
+			| extHostProtocol.IRelativePatternDto
+			| { include: string | extHostProtocol.IRelativePatternDto; exclude: string | extHostProtocol.IRelativePatternDto }
+	): { include: vscode.GlobPattern; exclude: vscode.GlobPattern } | vscode.GlobPattern {
 		if (isExclusivePattern(pattern)) {
 			return {
 				include: GlobPattern.to(pattern.include),
@@ -1953,10 +2009,15 @@ export namespace NotebookExclusiveDocumentPattern {
 }
 
 export namespace NotebookStatusBarItem {
-	export function from(item: vscode.NotebookCellStatusBarItem, commandsConverter: Command.ICommandsConverter, disposables: DisposableStore): notebooks.INotebookCellStatusBarItem {
+	export function from(
+		item: vscode.NotebookCellStatusBarItem,
+		commandsConverter: Command.ICommandsConverter,
+		disposables: DisposableStore
+	): notebooks.INotebookCellStatusBarItem {
 		const command = typeof item.command === 'string' ? { title: '', command: item.command } : item.command;
 		return {
-			alignment: item.alignment === types.NotebookCellStatusBarAlignment.Left ? notebooks.CellStatusbarAlignment.Left : notebooks.CellStatusbarAlignment.Right,
+			alignment:
+				item.alignment === types.NotebookCellStatusBarAlignment.Left ? notebooks.CellStatusbarAlignment.Left : notebooks.CellStatusbarAlignment.Right,
 			command: commandsConverter.toInternal(command, disposables), // TODO@roblou
 			text: item.text,
 			tooltip: item.tooltip,
@@ -1967,7 +2028,11 @@ export namespace NotebookStatusBarItem {
 }
 
 export namespace NotebookKernelSourceAction {
-	export function from(item: vscode.NotebookKernelSourceAction, commandsConverter: Command.ICommandsConverter, disposables: DisposableStore): notebooks.INotebookKernelSourceAction {
+	export function from(
+		item: vscode.NotebookKernelSourceAction,
+		commandsConverter: Command.ICommandsConverter,
+		disposables: DisposableStore
+	): notebooks.INotebookKernelSourceAction {
 		const command = typeof item.command === 'string' ? { title: '', command: item.command } : item.command;
 
 		return {
@@ -2012,12 +2077,12 @@ export namespace TestMessage {
 			expected: message.expectedOutput,
 			actual: message.actualOutput,
 			contextValue: message.contextValue,
-			location: message.location && ({ range: Range.from(message.location.range), uri: message.location.uri }),
+			location: message.location && { range: Range.from(message.location.range), uri: message.location.uri },
 			stackTrace: message.stackTrace?.map(s => ({
 				label: s.label,
 				position: s.position && Position.from(s.position),
-				uri: s.uri && URI.revive(s.uri).toJSON(),
-			})),
+				uri: s.uri && URI.revive(s.uri).toJSON()
+			}))
 		};
 	}
 
@@ -2042,7 +2107,7 @@ export namespace TestRunProfile {
 		return {
 			controllerId: item.controllerId,
 			profileId: item.profileId,
-			group: TestRunProfileKind.from(item.kind),
+			group: TestRunProfileKind.from(item.kind)
 		};
 	}
 }
@@ -2051,7 +2116,7 @@ export namespace TestRunProfileKind {
 	const profileGroupToBitset: { [K in vscode.TestRunProfileKind]: TestRunProfileBitset } = {
 		[types.TestRunProfileKind.Coverage]: TestRunProfileBitset.Coverage,
 		[types.TestRunProfileKind.Debug]: TestRunProfileBitset.Debug,
-		[types.TestRunProfileKind.Run]: TestRunProfileBitset.Run,
+		[types.TestRunProfileKind.Run]: TestRunProfileBitset.Run
 	};
 
 	export function from(kind: types.TestRunProfileKind): TestRunProfileBitset {
@@ -2073,7 +2138,7 @@ export namespace TestItem {
 			range: editorRange.Range.lift(Range.from(item.range)),
 			description: item.description || null,
 			sortText: item.sortText || null,
-			error: item.error ? (MarkdownString.fromStrict(item.error) || null) : null,
+			error: item.error ? MarkdownString.fromStrict(item.error) || null : null
 		};
 	}
 
@@ -2089,19 +2154,19 @@ export namespace TestItem {
 				return new types.TestTag(tagId);
 			}),
 			children: {
-				add: () => { },
-				delete: () => { },
-				forEach: () => { },
-				*[Symbol.iterator]() { },
+				add: () => {},
+				delete: () => {},
+				forEach: () => {},
+				*[Symbol.iterator]() {},
 				get: () => undefined,
-				replace: () => { },
-				size: 0,
+				replace: () => {},
+				size: 0
 			},
 			range: Range.to(item.range || undefined),
 			canResolveChildren: false,
 			busy: item.busy,
 			description: item.description || undefined,
-			sortText: item.sortText || undefined,
+			sortText: item.sortText || undefined
 		};
 	}
 }
@@ -2117,24 +2182,25 @@ export namespace TestTag {
 }
 
 export namespace TestResults {
-	const convertTestResultItem = (node: IPrefixTreeNode<TestResultItem.Serialized>, parent?: vscode.TestResultSnapshot): vscode.TestResultSnapshot | undefined => {
+	const convertTestResultItem = (
+		node: IPrefixTreeNode<TestResultItem.Serialized>,
+		parent?: vscode.TestResultSnapshot
+	): vscode.TestResultSnapshot | undefined => {
 		const item = node.value;
 		if (!item) {
 			return undefined; // should be unreachable
 		}
 
-		const snapshot: vscode.TestResultSnapshot = ({
+		const snapshot: vscode.TestResultSnapshot = {
 			...TestItem.toPlain(item.item),
 			parent,
 			taskStates: item.tasks.map(t => ({
 				state: t.state as number as types.TestResultState,
 				duration: t.duration,
-				messages: t.messages
-					.filter((m): m is ITestErrorMessage.Serialized => m.type === TestMessageType.Error)
-					.map(TestMessage.to),
+				messages: t.messages.filter((m): m is ITestErrorMessage.Serialized => m.type === TestMessageType.Error).map(TestMessage.to)
 			})),
-			children: [],
-		});
+			children: []
+		};
 
 		if (node.children) {
 			for (const child of node.children.values()) {
@@ -2169,7 +2235,7 @@ export namespace TestResults {
 
 		return {
 			completedAt: serialized.completedAt,
-			results: roots.map(r => convertTestResultItem(r)).filter(isDefined),
+			results: roots.map(r => convertTestResultItem(r)).filter(isDefined)
 		};
 	}
 }
@@ -2186,7 +2252,9 @@ export namespace TestCoverage {
 	function toLocation(location: IPosition | editorRange.IRange): types.Position | types.Range;
 	function toLocation(location: IPosition | editorRange.IRange | undefined): types.Position | types.Range | undefined;
 	function toLocation(location: IPosition | editorRange.IRange | undefined): types.Position | types.Range | undefined {
-		if (!location) { return undefined; }
+		if (!location) {
+			return undefined;
+		}
 		return 'endLineNumber' in location ? Range.to(location) : Position.to(location);
 	}
 
@@ -2205,18 +2273,10 @@ export namespace TestCoverage {
 			return new types.StatementCoverage(
 				serialized.count,
 				toLocation(serialized.location),
-				serialized.branches?.map(b => new types.BranchCoverage(
-					b.count,
-					toLocation(b.location)!,
-					b.label,
-				))
+				serialized.branches?.map(b => new types.BranchCoverage(b.count, toLocation(b.location)!, b.label))
 			);
 		} else {
-			return new types.DeclarationCoverage(
-				serialized.name,
-				serialized.count,
-				toLocation(serialized.location),
-			);
+			return new types.DeclarationCoverage(serialized.name, serialized.count, toLocation(serialized.location));
 		}
 	}
 
@@ -2232,14 +2292,14 @@ export namespace TestCoverage {
 				type: DetailType.Statement,
 				branches: coverage.branches.length
 					? coverage.branches.map(b => ({ count: b.executed, location: b.location && fromLocation(b.location), label: b.label }))
-					: undefined,
+					: undefined
 			};
 		} else {
 			return {
 				type: DetailType.Declaration,
 				name: coverage.name,
 				count: coverage.executed,
-				location: fromLocation(coverage.location),
+				location: fromLocation(coverage.location)
 			};
 		}
 	}
@@ -2255,14 +2315,15 @@ export namespace TestCoverage {
 			statement: fromCoverageCount(coverage.statementCoverage),
 			branch: coverage.branchCoverage && fromCoverageCount(coverage.branchCoverage),
 			declaration: coverage.declarationCoverage && fromCoverageCount(coverage.declarationCoverage),
-			testIds: coverage instanceof types.FileCoverage && coverage.includesTests.length ?
-				coverage.includesTests.map(t => TestId.fromExtHostTestItem(t, controllerId).toString()) : undefined,
+			testIds:
+				coverage instanceof types.FileCoverage && coverage.includesTests.length
+					? coverage.includesTests.map(t => TestId.fromExtHostTestItem(t, controllerId).toString())
+					: undefined
 		};
 	}
 }
 
 export namespace CodeActionTriggerKind {
-
 	export function to(value: languages.CodeActionTriggerType): types.CodeActionTriggerKind {
 		switch (value) {
 			case languages.CodeActionTriggerType.Invoke:
@@ -2275,7 +2336,6 @@ export namespace CodeActionTriggerKind {
 }
 
 export namespace TypeHierarchyItem {
-
 	export function to(item: extHostProtocol.ITypeHierarchyItemDto): types.TypeHierarchyItem {
 		const result = new types.TypeHierarchyItem(
 			SymbolKind.to(item.kind),
@@ -2293,7 +2353,6 @@ export namespace TypeHierarchyItem {
 	}
 
 	export function from(item: vscode.TypeHierarchyItem, sessionId?: string, itemId?: string): extHostProtocol.ITypeHierarchyItemDto {
-
 		sessionId = sessionId ?? (<types.TypeHierarchyItem>item)._sessionId;
 		itemId = itemId ?? (<types.TypeHierarchyItem>item)._itemId;
 
@@ -2333,7 +2392,13 @@ export namespace DataTransferItem {
 		const file = item.fileData;
 		if (file) {
 			return new types.InternalFileDataTransferItem(
-				new types.DataTransferFile(file.name, URI.revive(file.uri), file.id, createSingleCallFunction(() => resolveFileData(file.id))));
+				new types.DataTransferFile(
+					file.name,
+					URI.revive(file.uri),
+					file.id,
+					createSingleCallFunction(() => resolveFileData(file.id))
+				)
+			);
 		}
 
 		if (mime === Mimes.uriList && item.uriListData) {
@@ -2343,7 +2408,11 @@ export namespace DataTransferItem {
 		return new types.InternalDataTransferItem(item.asString);
 	}
 
-	export async function from(mime: string, item: vscode.DataTransferItem | IDataTransferItem, id: string = generateUuid()): Promise<extHostProtocol.DataTransferItemDTO> {
+	export async function from(
+		mime: string,
+		item: vscode.DataTransferItem | IDataTransferItem,
+		id: string = generateUuid()
+	): Promise<extHostProtocol.DataTransferItemDTO> {
 		const stringValue = await item.asString();
 
 		if (mime === Mimes.uriList) {
@@ -2351,7 +2420,7 @@ export namespace DataTransferItem {
 				id,
 				asString: stringValue,
 				fileData: undefined,
-				uriListData: serializeUriList(stringValue),
+				uriListData: serializeUriList(stringValue)
 			};
 		}
 
@@ -2359,11 +2428,13 @@ export namespace DataTransferItem {
 		return {
 			id,
 			asString: stringValue,
-			fileData: fileValue ? {
-				name: fileValue.name,
-				uri: fileValue.uri,
-				id: (fileValue as types.DataTransferFile)._itemId ?? (fileValue as IDataTransferFile).id,
-			} : undefined,
+			fileData: fileValue
+				? {
+						name: fileValue.name,
+						uri: fileValue.uri,
+						id: (fileValue as types.DataTransferFile)._itemId ?? (fileValue as IDataTransferFile).id
+					}
+				: undefined
 		};
 	}
 
@@ -2384,9 +2455,11 @@ export namespace DataTransferItem {
 	}
 
 	function reviveUriList(parts: ReadonlyArray<string | UriComponents>): string {
-		return UriList.create(parts.map(part => {
-			return typeof part === 'string' ? part : URI.revive(part);
-		}));
+		return UriList.create(
+			parts.map(part => {
+				return typeof part === 'string' ? part : URI.revive(part);
+			})
+		);
 	}
 }
 
@@ -2399,17 +2472,21 @@ export namespace DataTransfer {
 	}
 
 	export async function from(dataTransfer: vscode.DataTransfer): Promise<extHostProtocol.DataTransferDTO> {
-		const items = await Promise.all(Array.from(dataTransfer, async ([mime, value]) => {
-			return [mime, await DataTransferItem.from(mime, value)] as const;
-		}));
+		const items = await Promise.all(
+			Array.from(dataTransfer, async ([mime, value]) => {
+				return [mime, await DataTransferItem.from(mime, value)] as const;
+			})
+		);
 
 		return { items };
 	}
 
 	export async function fromList(dataTransfer: Iterable<readonly [string, IDataTransferItem]>): Promise<extHostProtocol.DataTransferDTO> {
-		const items = await Promise.all(Array.from(dataTransfer, async ([mime, value]) => {
-			return [mime, await DataTransferItem.from(mime, value, value.id)] as const;
-		}));
+		const items = await Promise.all(
+			Array.from(dataTransfer, async ([mime, value]) => {
+				return [mime, await DataTransferItem.from(mime, value, value.id)] as const;
+			})
+		);
 
 		return { items };
 	}
@@ -2431,7 +2508,7 @@ export namespace ChatFollowup {
 			prompt: followup.message,
 			label: followup.title,
 			participant: followup.agentId,
-			command: followup.subCommand,
+			command: followup.subCommand
 		};
 	}
 }
@@ -2439,51 +2516,60 @@ export namespace ChatFollowup {
 export namespace LanguageModelChatMessageRole {
 	export function to(role: chatProvider.ChatMessageRole): vscode.LanguageModelChatMessageRole {
 		switch (role) {
-			case chatProvider.ChatMessageRole.System: return types.LanguageModelChatMessageRole.System;
-			case chatProvider.ChatMessageRole.User: return types.LanguageModelChatMessageRole.User;
-			case chatProvider.ChatMessageRole.Assistant: return types.LanguageModelChatMessageRole.Assistant;
+			case chatProvider.ChatMessageRole.System:
+				return types.LanguageModelChatMessageRole.System;
+			case chatProvider.ChatMessageRole.User:
+				return types.LanguageModelChatMessageRole.User;
+			case chatProvider.ChatMessageRole.Assistant:
+				return types.LanguageModelChatMessageRole.Assistant;
 		}
 	}
 
 	export function from(role: vscode.LanguageModelChatMessageRole): chatProvider.ChatMessageRole {
 		switch (role) {
-			case types.LanguageModelChatMessageRole.System: return chatProvider.ChatMessageRole.System;
-			case types.LanguageModelChatMessageRole.User: return chatProvider.ChatMessageRole.User;
-			case types.LanguageModelChatMessageRole.Assistant: return chatProvider.ChatMessageRole.Assistant;
+			case types.LanguageModelChatMessageRole.System:
+				return chatProvider.ChatMessageRole.System;
+			case types.LanguageModelChatMessageRole.User:
+				return chatProvider.ChatMessageRole.User;
+			case types.LanguageModelChatMessageRole.Assistant:
+				return chatProvider.ChatMessageRole.Assistant;
 		}
 		return chatProvider.ChatMessageRole.User;
 	}
 }
 
 export namespace LanguageModelChatMessage {
-
 	export function to(message: chatProvider.IChatMessage): vscode.LanguageModelChatMessage {
-		const content = message.content.map(c => {
-			if (c.type === 'text') {
-				return new LanguageModelTextPart(c.value, c.audience);
-			} else if (c.type === 'tool_result') {
-				const content: (LanguageModelTextPart | LanguageModelPromptTsxPart | LanguageModelDataPart)[] = coalesce(c.value.map(part => {
-					if (part.type === 'text') {
-						return new types.LanguageModelTextPart(part.value, part.audience);
-					} else if (part.type === 'data') {
-						return new types.LanguageModelDataPart(part.data.buffer, part.mimeType);
-					} else if (part.type === 'prompt_tsx') {
-						return new types.LanguageModelPromptTsxPart(part.value);
-					} else {
-						return undefined; // Strip unknown parts
-					}
-				}));
-				return new types.LanguageModelToolResultPart(c.toolCallId, content, c.isError);
-			} else if (c.type === 'image_url') {
-				return new types.LanguageModelDataPart(c.value.data.buffer, c.value.mimeType);
-			} else if (c.type === 'data') {
-				return new types.LanguageModelDataPart(c.data.buffer, c.mimeType);
-			} else if (c.type === 'tool_use') {
-				return new types.LanguageModelToolCallPart(c.toolCallId, c.name, c.parameters);
-			}
+		const content = message.content
+			.map(c => {
+				if (c.type === 'text') {
+					return new LanguageModelTextPart(c.value, c.audience);
+				} else if (c.type === 'tool_result') {
+					const content: (LanguageModelTextPart | LanguageModelPromptTsxPart | LanguageModelDataPart)[] = coalesce(
+						c.value.map(part => {
+							if (part.type === 'text') {
+								return new types.LanguageModelTextPart(part.value, part.audience);
+							} else if (part.type === 'data') {
+								return new types.LanguageModelDataPart(part.data.buffer, part.mimeType);
+							} else if (part.type === 'prompt_tsx') {
+								return new types.LanguageModelPromptTsxPart(part.value);
+							} else {
+								return undefined; // Strip unknown parts
+							}
+						})
+					);
+					return new types.LanguageModelToolResultPart(c.toolCallId, content, c.isError);
+				} else if (c.type === 'image_url') {
+					return new types.LanguageModelDataPart(c.value.data.buffer, c.value.mimeType);
+				} else if (c.type === 'data') {
+					return new types.LanguageModelDataPart(c.data.buffer, c.mimeType);
+				} else if (c.type === 'tool_use') {
+					return new types.LanguageModelToolCallPart(c.toolCallId, c.name, c.parameters);
+				}
 
-			return undefined;
-		}).filter(c => c !== undefined);
+				return undefined;
+			})
+			.filter(c => c !== undefined);
 
 		const role = LanguageModelChatMessageRole.to(message.role);
 		const result = new types.LanguageModelChatMessage(role, content, message.name);
@@ -2491,7 +2577,6 @@ export namespace LanguageModelChatMessage {
 	}
 
 	export function from(message: vscode.LanguageModelChatMessage): chatProvider.IChatMessage {
-
 		const role = LanguageModelChatMessageRole.from(message.role);
 		const name = message.name;
 
@@ -2505,37 +2590,39 @@ export namespace LanguageModelChatMessage {
 				return {
 					type: 'tool_result',
 					toolCallId: c.callId,
-					value: coalesce(c.content.map(part => {
-						if (part instanceof types.LanguageModelTextPart) {
-							return {
-								type: 'text',
-								value: part.value,
-								audience: part.audience,
-							} satisfies IChatResponseTextPart;
-						} else if (part instanceof types.LanguageModelPromptTsxPart) {
-							return {
-								type: 'prompt_tsx',
-								value: part.value,
-							} satisfies IChatResponsePromptTsxPart;
-						} else if (part instanceof types.LanguageModelDataPart) {
-							return {
-								type: 'data',
-								mimeType: part.mimeType,
-								data: VSBuffer.wrap(part.data),
-								audience: part.audience
-							} satisfies IChatResponseDataPart;
-						} else {
-							// Strip unknown parts
-							return undefined;
-						}
-					})),
+					value: coalesce(
+						c.content.map(part => {
+							if (part instanceof types.LanguageModelTextPart) {
+								return {
+									type: 'text',
+									value: part.value,
+									audience: part.audience
+								} satisfies IChatResponseTextPart;
+							} else if (part instanceof types.LanguageModelPromptTsxPart) {
+								return {
+									type: 'prompt_tsx',
+									value: part.value
+								} satisfies IChatResponsePromptTsxPart;
+							} else if (part instanceof types.LanguageModelDataPart) {
+								return {
+									type: 'data',
+									mimeType: part.mimeType,
+									data: VSBuffer.wrap(part.data),
+									audience: part.audience
+								} satisfies IChatResponseDataPart;
+							} else {
+								// Strip unknown parts
+								return undefined;
+							}
+						})
+					),
 					isError: c.isError
 				};
 			} else if (c instanceof types.LanguageModelDataPart) {
 				if (isImageDataPart(c)) {
 					const value: chatProvider.IChatImageURLPart = {
 						mimeType: c.mimeType as chatProvider.ChatImageMimeType,
-						data: VSBuffer.wrap(c.data),
+						data: VSBuffer.wrap(c.data)
 					};
 
 					return {
@@ -2583,7 +2670,6 @@ export namespace LanguageModelChatMessage {
 }
 
 export namespace LanguageModelChatMessage2 {
-
 	export function to(message: chatProvider.IChatMessage): vscode.LanguageModelChatMessage2 {
 		const content = message.content.map(c => {
 			if (c.type === 'text') {
@@ -2615,7 +2701,6 @@ export namespace LanguageModelChatMessage2 {
 	}
 
 	export function from(message: vscode.LanguageModelChatMessage2): chatProvider.IChatMessage {
-
 		const role = LanguageModelChatMessageRole.from(message.role);
 		const name = message.name;
 
@@ -2629,37 +2714,39 @@ export namespace LanguageModelChatMessage2 {
 				return {
 					type: 'tool_result',
 					toolCallId: c.callId,
-					value: coalesce(c.content.map(part => {
-						if (part instanceof types.LanguageModelTextPart) {
-							return {
-								type: 'text',
-								value: part.value,
-								audience: part.audience,
-							} satisfies IChatResponseTextPart;
-						} else if (part instanceof types.LanguageModelPromptTsxPart) {
-							return {
-								type: 'prompt_tsx',
-								value: part.value,
-							} satisfies IChatResponsePromptTsxPart;
-						} else if (part instanceof types.LanguageModelDataPart) {
-							return {
-								type: 'data',
-								mimeType: part.mimeType,
-								data: VSBuffer.wrap(part.data),
-								audience: part.audience
-							} satisfies IChatResponseDataPart;
-						} else {
-							// Strip unknown parts
-							return undefined;
-						}
-					})),
+					value: coalesce(
+						c.content.map(part => {
+							if (part instanceof types.LanguageModelTextPart) {
+								return {
+									type: 'text',
+									value: part.value,
+									audience: part.audience
+								} satisfies IChatResponseTextPart;
+							} else if (part instanceof types.LanguageModelPromptTsxPart) {
+								return {
+									type: 'prompt_tsx',
+									value: part.value
+								} satisfies IChatResponsePromptTsxPart;
+							} else if (part instanceof types.LanguageModelDataPart) {
+								return {
+									type: 'data',
+									mimeType: part.mimeType,
+									data: VSBuffer.wrap(part.data),
+									audience: part.audience
+								} satisfies IChatResponseDataPart;
+							} else {
+								// Strip unknown parts
+								return undefined;
+							}
+						})
+					),
 					isError: c.isError
 				};
 			} else if (c instanceof types.LanguageModelDataPart) {
 				if (isImageDataPart(c)) {
 					const value: chatProvider.IChatImageURLPart = {
 						mimeType: c.mimeType as chatProvider.ChatImageMimeType,
-						data: VSBuffer.wrap(c.data),
+						data: VSBuffer.wrap(c.data)
 					};
 
 					return {
@@ -2693,7 +2780,6 @@ export namespace LanguageModelChatMessage2 {
 					id: c.id,
 					metadata: c.metadata
 				};
-
 			} else {
 				if (typeof c !== 'string') {
 					throw new Error('Unexpected chat message content type llm 2');
@@ -2760,7 +2846,7 @@ export namespace ChatResponseMarkdownWithVulnerabilitiesPart {
 		return {
 			kind: 'markdownVuln',
 			content: MarkdownString.from(part.value),
-			vulnerabilities: part.vulnerabilities,
+			vulnerabilities: part.vulnerabilities
 		};
 	}
 	export function to(part: Dto<IChatAgentMarkdownContentWithVulnerability>): vscode.ChatResponseMarkdownWithVulnerabilitiesPart {
@@ -2783,19 +2869,27 @@ export namespace ChatResponseConfirmationPart {
 export namespace ChatResponseQuestionCarouselPart {
 	function questionTypeToString(type: vscode.ChatQuestionType): 'text' | 'singleSelect' | 'multiSelect' {
 		switch (type) {
-			case types.ChatQuestionType.Text: return 'text';
-			case types.ChatQuestionType.SingleSelect: return 'singleSelect';
-			case types.ChatQuestionType.MultiSelect: return 'multiSelect';
-			default: return 'text';
+			case types.ChatQuestionType.Text:
+				return 'text';
+			case types.ChatQuestionType.SingleSelect:
+				return 'singleSelect';
+			case types.ChatQuestionType.MultiSelect:
+				return 'multiSelect';
+			default:
+				return 'text';
 		}
 	}
 
 	function stringToQuestionType(type: 'text' | 'singleSelect' | 'multiSelect'): vscode.ChatQuestionType {
 		switch (type) {
-			case 'text': return types.ChatQuestionType.Text;
-			case 'singleSelect': return types.ChatQuestionType.SingleSelect;
-			case 'multiSelect': return types.ChatQuestionType.MultiSelect;
-			default: return types.ChatQuestionType.Text;
+			case 'text':
+				return types.ChatQuestionType.Text;
+			case 'singleSelect':
+				return types.ChatQuestionType.SingleSelect;
+			case 'multiSelect':
+				return types.ChatQuestionType.MultiSelect;
+			default:
+				return types.ChatQuestionType.Text;
 		}
 	}
 
@@ -2816,21 +2910,19 @@ export namespace ChatResponseQuestionCarouselPart {
 	}
 
 	export function to(part: Dto<IChatQuestionCarousel>): vscode.ChatResponseQuestionCarouselPart {
-		const questions = part.questions.map(q => new types.ChatQuestion(
-			q.id,
-			stringToQuestionType(q.type),
-			q.title,
-			{
-				message: q.message ? (typeof q.message === 'string' ? new types.MarkdownString(q.message) : MarkdownString.to(q.message)) : undefined,
-				options: q.options?.map(opt => ({
-					id: opt.id,
-					label: opt.label,
-					value: opt.value
-				})),
-				defaultValue: q.defaultValue,
-				allowFreeformInput: q.allowFreeformInput
-			}
-		));
+		const questions = part.questions.map(
+			q =>
+				new types.ChatQuestion(q.id, stringToQuestionType(q.type), q.title, {
+					message: q.message ? (typeof q.message === 'string' ? new types.MarkdownString(q.message) : MarkdownString.to(q.message)) : undefined,
+					options: q.options?.map(opt => ({
+						id: opt.id,
+						label: opt.label,
+						value: opt.value
+					})),
+					defaultValue: q.defaultValue,
+					allowFreeformInput: q.allowFreeformInput
+				})
+		);
 		return new types.ChatResponseQuestionCarouselPart(questions, part.allowSkip);
 	}
 }
@@ -2885,7 +2977,7 @@ export namespace ChatResponseMultiDiffPart {
 					modifiedUri: entry.modifiedUri,
 					goToFileUri: entry.goToFileUri,
 					added: entry.added,
-					removed: entry.removed,
+					removed: entry.removed
 				}))
 			},
 			readOnly: part.readOnly
@@ -2897,7 +2989,7 @@ export namespace ChatResponseMultiDiffPart {
 			modifiedUri: resource.modifiedUri ? URI.revive(resource.modifiedUri) : undefined,
 			goToFileUri: resource.goToFileUri ? URI.revive(resource.goToFileUri) : undefined,
 			added: resource.added,
-			removed: resource.removed,
+			removed: resource.removed
 		}));
 		return new types.ChatResponseMultiDiffPart(resources, part.multiDiffData.title, part.readOnly);
 	}
@@ -2912,11 +3004,7 @@ export namespace ChatResponseAnchorPart {
 		return {
 			kind: 'inlineReference',
 			name: part.title,
-			inlineReference: isUri(part.value)
-				? part.value
-				: isSymbolInformation(part.value)
-					? WorkspaceSymbol.from(part.value)
-					: Location.from(part.value)
+			inlineReference: isUri(part.value) ? part.value : isSymbolInformation(part.value) ? WorkspaceSymbol.from(part.value) : Location.from(part.value)
 		};
 	}
 
@@ -2926,7 +3014,7 @@ export namespace ChatResponseAnchorPart {
 			URI.isUri(value.inlineReference)
 				? value.inlineReference
 				: 'location' in value.inlineReference
-					? WorkspaceSymbol.to(value.inlineReference) as vscode.SymbolInformation
+					? (WorkspaceSymbol.to(value.inlineReference) as vscode.SymbolInformation)
 					: Location.to(value.inlineReference),
 			part.name
 		);
@@ -2979,7 +3067,7 @@ export namespace ChatResponseVoiceProgressPart {
 		return {
 			kind: 'voiceProgress',
 			id: part.id,
-			value: part.value,
+			value: part.value
 		};
 	}
 }
@@ -2988,7 +3076,7 @@ export namespace ChatResponseAutoModeResolutionPart {
 	export function from(part: vscode.ChatResponseAutoModeResolutionPart): Dto<IChatAutoModeResolutionPart> {
 		return {
 			kind: 'autoModeResolution',
-			resolved: part.resolvedModel,
+			resolved: part.resolvedModel
 		};
 	}
 	export function to(part: Dto<IChatAutoModeResolutionPart>): vscode.ChatResponseAutoModeResolutionPart {
@@ -3030,7 +3118,11 @@ export namespace ChatResponseExtensionsPart {
 }
 
 export namespace ChatResponsePullRequestPart {
-	export function from(part: Omit<vscode.ChatResponsePullRequestPart, 'command'> & { command?: vscode.Command }, commandsConverter: CommandsConverter, commandDisposables: DisposableStore): Dto<IChatPullRequestContent> {
+	export function from(
+		part: Omit<vscode.ChatResponsePullRequestPart, 'command'> & { command?: vscode.Command },
+		commandsConverter: CommandsConverter,
+		commandDisposables: DisposableStore
+	): Dto<IChatPullRequestContent> {
 		// If the command isn't in the converter, then this session may have been restored, and the command args don't exist anymore
 		let command: extHostProtocol.ICommandDto;
 		if (!part.command) {
@@ -3062,7 +3154,7 @@ export namespace ChatResponseMovePart {
 		return {
 			kind: 'move',
 			uri: part.uri,
-			range: Range.from(part.range),
+			range: Range.from(part.range)
 		};
 	}
 	export function to(part: Dto<IChatMoveMessage>): vscode.ChatResponseMovePart {
@@ -3085,11 +3177,12 @@ export namespace ChatToolInvocationPart {
 			toolSpecificData = part.toolSpecificData ? convertToolSpecificData(part.toolSpecificData) : undefined;
 		}
 
-		const presentation = part.presentation === 'hidden'
-			? ToolInvocationPresentation.Hidden
-			: part.presentation === 'hiddenAfterComplete'
-				? ToolInvocationPresentation.HiddenAfterComplete
-				: undefined;
+		const presentation =
+			part.presentation === 'hidden'
+				? ToolInvocationPresentation.Hidden
+				: part.presentation === 'hiddenAfterComplete'
+					? ToolInvocationPresentation.HiddenAfterComplete
+					: undefined;
 
 		// When isComplete is explicitly set (not undefined), use the update DTO to enable
 		// live tool invocation updates. Extensions can push with isComplete: false to start
@@ -3128,24 +3221,22 @@ export namespace ChatToolInvocationPart {
 	}
 
 	function isChatMcpToolInvocationData(data: any): data is vscode.ChatMcpToolInvocationData {
-		return data !== null && typeof data === 'object' &&
-			'input' in data && typeof data.input === 'string' &&
-			'output' in data && Array.isArray(data.output);
+		return data !== null && typeof data === 'object' && 'input' in data && typeof data.input === 'string' && 'output' in data && Array.isArray(data.output);
 	}
 
 	function convertMcpToResultDetails(data: vscode.ChatMcpToolInvocationData, isError?: boolean): IToolResultInputOutputDetails {
 		return {
 			input: data.input,
-			output: data.output.map((o) => {
+			output: data.output.map(o => {
 				const isText = o.mimeType.startsWith('text/');
 				return {
 					type: 'embed' as const,
 					mimeType: o.mimeType,
 					value: isText ? VSBuffer.wrap(o.data).toString() : encodeBase64(VSBuffer.wrap(o.data)),
-					isText: isText,
+					isText: isText
 				};
 			}),
-			isError: isError ?? false,
+			isError: isError ?? false
 		};
 	}
 
@@ -3158,22 +3249,30 @@ export namespace ChatToolInvocationPart {
 				language: data.language
 			};
 		} else if ('commandLine' in data && 'language' in data) {
-			const presentationOverrides = data.presentationOverrides && typeof data.presentationOverrides.commandLine === 'string' ? {
-				commandLine: data.presentationOverrides.commandLine,
-				language: data.presentationOverrides.language
-			} : undefined;
+			const presentationOverrides =
+				data.presentationOverrides && typeof data.presentationOverrides.commandLine === 'string'
+					? {
+							commandLine: data.presentationOverrides.commandLine,
+							language: data.presentationOverrides.language
+						}
+					: undefined;
 			const result: IChatTerminalToolInvocationData = {
 				kind: 'terminal',
 				presentationOverrides,
 				commandLine: data.commandLine,
 				language: data.language,
-				terminalCommandOutput: typeof data.output?.text === 'string' ? {
-					text: data.output.text,
-				} : undefined,
-				terminalCommandState: data.state ? {
-					exitCode: data.state.exitCode,
-					duration: data.state.duration,
-				} : undefined,
+				terminalCommandOutput:
+					typeof data.output?.text === 'string'
+						? {
+								text: data.output.text
+							}
+						: undefined,
+				terminalCommandState: data.state
+					? {
+							exitCode: data.state.exitCode,
+							duration: data.state.duration
+						}
+					: undefined
 			};
 
 			return result;
@@ -3214,7 +3313,7 @@ export namespace ChatToolInvocationPart {
 				agentName: data.agentName,
 				prompt: data.prompt,
 				result: data.result,
-				modelName: data.modelName,
+				modelName: data.modelName
 			};
 		}
 		return data;
@@ -3248,11 +3347,7 @@ export namespace ChatToolInvocationPart {
 	}
 
 	export function to(part: any): vscode.ChatToolInvocationPart {
-		const toolInvocation = new types.ChatToolInvocationPart(
-			part.toolId || part.toolName,
-			part.toolCallId,
-			part.errorMessage
-		);
+		const toolInvocation = new types.ChatToolInvocationPart(part.toolId || part.toolName, part.toolCallId, part.errorMessage);
 
 		if (part.invocationMessage) {
 			toolInvocation.invocationMessage = part.invocationMessage;
@@ -3340,7 +3435,7 @@ export namespace ChatTask {
 	export function from(part: vscode.ChatResponseProgressPart2): IChatTaskDto {
 		return {
 			kind: 'progressTask',
-			content: MarkdownString.from(part.value),
+			content: MarkdownString.from(part.value)
 		};
 	}
 }
@@ -3355,7 +3450,11 @@ export namespace ChatTaskResult {
 }
 
 export namespace ChatResponseCommandButtonPart {
-	export function from(part: vscode.ChatResponseCommandButtonPart, commandsConverter: CommandsConverter, commandDisposables: DisposableStore): Dto<IChatCommandButton> {
+	export function from(
+		part: vscode.ChatResponseCommandButtonPart,
+		commandsConverter: CommandsConverter,
+		commandDisposables: DisposableStore
+	): Dto<IChatCommandButton> {
 		// If the command isn't in the converter, then this session may have been restored, and the command args don't exist anymore
 		const command = commandsConverter.toInternal(part.value, commandDisposables) ?? { command: part.value.command, title: part.value.title };
 		return {
@@ -3376,16 +3475,18 @@ export namespace ChatResponseTextEditPart {
 			uri: part.uri,
 			edits: part.edits.map(e => TextEdit.from(e)),
 			done: part.isDone,
-			...(part.autoTier !== undefined ? { autoTier: part.autoTier } : {}),
+			...(part.autoTier !== undefined ? { autoTier: part.autoTier } : {})
 		};
 	}
 	export function to(part: Dto<IChatTextEdit>): vscode.ChatResponseTextEditPart {
-		const result = new types.ChatResponseTextEditPart(URI.revive(part.uri), part.edits.map(e => TextEdit.to(e)));
+		const result = new types.ChatResponseTextEditPart(
+			URI.revive(part.uri),
+			part.edits.map(e => TextEdit.to(e))
+		);
 		result.isDone = part.done;
 		result.autoTier = part.autoTier;
 		return result;
 	}
-
 }
 
 export namespace NotebookEdit {
@@ -3412,7 +3513,6 @@ export namespace NotebookEdit {
 	}
 }
 
-
 export namespace ChatResponseNotebookEditPart {
 	export function from(part: vscode.ChatResponseNotebookEditPart): extHostProtocol.IChatNotebookEditDto {
 		return {
@@ -3420,7 +3520,7 @@ export namespace ChatResponseNotebookEditPart {
 			uri: part.uri,
 			edits: part.edits.map(NotebookEdit.from),
 			done: part.isDone,
-			...(part.autoTier !== undefined ? { autoTier: part.autoTier } : {}),
+			...(part.autoTier !== undefined ? { autoTier: part.autoTier } : {})
 		};
 	}
 }
@@ -3431,27 +3531,28 @@ export namespace ChatResponseWorkspaceEditPart {
 			kind: 'workspaceEdit',
 			edits: part.edits.map(e => ({
 				oldResource: e.oldResource,
-				newResource: e.newResource,
-			})),
+				newResource: e.newResource
+			}))
 		};
 	}
 }
 
 export namespace ChatResponseReferencePart {
 	export function from(part: types.ChatResponseReferencePart): Dto<IChatContentReference> {
-		const iconPath = ThemeIcon.isThemeIcon(part.iconPath) ? part.iconPath
-			: URI.isUri(part.iconPath) ? { light: URI.revive(part.iconPath) }
-				: (part.iconPath && 'light' in part.iconPath && 'dark' in part.iconPath && URI.isUri(part.iconPath.light) && URI.isUri(part.iconPath.dark) ? { light: URI.revive(part.iconPath.light), dark: URI.revive(part.iconPath.dark) }
-					: undefined);
+		const iconPath = ThemeIcon.isThemeIcon(part.iconPath)
+			? part.iconPath
+			: URI.isUri(part.iconPath)
+				? { light: URI.revive(part.iconPath) }
+				: part.iconPath && 'light' in part.iconPath && 'dark' in part.iconPath && URI.isUri(part.iconPath.light) && URI.isUri(part.iconPath.dark)
+					? { light: URI.revive(part.iconPath.light), dark: URI.revive(part.iconPath.dark) }
+					: undefined;
 
 		if (typeof part.value === 'object' && 'variableName' in part.value) {
 			return {
 				kind: 'reference',
 				reference: {
 					variableName: part.value.variableName,
-					value: URI.isUri(part.value.value) || !part.value.value ?
-						part.value.value :
-						Location.from(part.value.value as vscode.Location)
+					value: URI.isUri(part.value.value) || !part.value.value ? part.value.value : Location.from(part.value.value as vscode.Location)
 				},
 				iconPath,
 				options: part.options
@@ -3460,9 +3561,7 @@ export namespace ChatResponseReferencePart {
 
 		return {
 			kind: 'reference',
-			reference: URI.isUri(part.value) || typeof part.value === 'string' ?
-				part.value :
-				Location.from(<vscode.Location>part.value),
+			reference: URI.isUri(part.value) || typeof part.value === 'string' ? part.value : Location.from(<vscode.Location>part.value),
 			iconPath,
 			options: part.options
 		};
@@ -3470,16 +3569,17 @@ export namespace ChatResponseReferencePart {
 	export function to(part: Dto<IChatContentReference>): vscode.ChatResponseReferencePart {
 		const value = revive<IChatContentReference>(part);
 
-		const mapValue = (value: URI | languages.Location): vscode.Uri | vscode.Location => URI.isUri(value) ?
-			value :
-			Location.to(value);
+		const mapValue = (value: URI | languages.Location): vscode.Uri | vscode.Location => (URI.isUri(value) ? value : Location.to(value));
 
 		return new types.ChatResponseReferencePart(
-			typeof value.reference === 'string' ? value.reference : 'variableName' in value.reference ? {
-				variableName: value.reference.variableName,
-				value: value.reference.value && mapValue(value.reference.value)
-			} :
-				mapValue(value.reference)
+			typeof value.reference === 'string'
+				? value.reference
+				: 'variableName' in value.reference
+					? {
+							variableName: value.reference.variableName,
+							value: value.reference.value && mapValue(value.reference.value)
+						}
+					: mapValue(value.reference)
 		) as vscode.ChatResponseReferencePart; // 'value' is extended with variableName
 	}
 }
@@ -3496,8 +3596,11 @@ export namespace ChatResponseCodeCitationPart {
 }
 
 export namespace ChatResponsePart {
-
-	export function from(part: vscode.ExtendedChatResponsePart, commandsConverter: CommandsConverter, commandDisposables: DisposableStore): extHostProtocol.IChatProgressDto {
+	export function from(
+		part: vscode.ExtendedChatResponsePart,
+		commandsConverter: CommandsConverter,
+		commandDisposables: DisposableStore
+	): extHostProtocol.IChatProgressDto {
 		if (part instanceof types.ChatResponseMarkdownPart) {
 			return ChatResponseMarkdownPart.from(part);
 		} else if (part instanceof types.ChatResponseAnchorPart) {
@@ -3558,7 +3661,8 @@ export namespace ChatResponsePart {
 
 	export function to(part: extHostProtocol.IChatProgressDto, commandsConverter: CommandsConverter): vscode.ChatResponsePart | undefined {
 		switch (part.kind) {
-			case 'reference': return ChatResponseReferencePart.to(part);
+			case 'reference':
+				return ChatResponseReferencePart.to(part);
 			case 'markdownContent':
 			case 'inlineReference':
 			case 'progressMessage':
@@ -3569,13 +3673,21 @@ export namespace ChatResponsePart {
 		return undefined;
 	}
 
-	export function toContent(part: extHostProtocol.IChatContentProgressDto, commandsConverter: CommandsConverter): vscode.ChatResponseMarkdownPart | vscode.ChatResponseFileTreePart | vscode.ChatResponseAnchorPart | vscode.ChatResponseCommandButtonPart | undefined {
+	export function toContent(
+		part: extHostProtocol.IChatContentProgressDto,
+		commandsConverter: CommandsConverter
+	): vscode.ChatResponseMarkdownPart | vscode.ChatResponseFileTreePart | vscode.ChatResponseAnchorPart | vscode.ChatResponseCommandButtonPart | undefined {
 		switch (part.kind) {
-			case 'markdownContent': return ChatResponseMarkdownPart.to(part);
-			case 'inlineReference': return ChatResponseAnchorPart.to(part);
-			case 'progressMessage': return undefined;
-			case 'treeData': return ChatResponseFilesPart.to(part);
-			case 'command': return ChatResponseCommandButtonPart.to(part, commandsConverter);
+			case 'markdownContent':
+				return ChatResponseMarkdownPart.to(part);
+			case 'inlineReference':
+				return ChatResponseAnchorPart.to(part);
+			case 'progressMessage':
+				return undefined;
+			case 'treeData':
+				return ChatResponseFilesPart.to(part);
+			case 'command':
+				return ChatResponseCommandButtonPart.to(part, commandsConverter);
 		}
 
 		return undefined;
@@ -3583,8 +3695,16 @@ export namespace ChatResponsePart {
 }
 
 export namespace ChatAgentRequest {
-	export function to(request: IChatAgentRequest, location2: vscode.ChatRequestEditorData | vscode.ChatRequestNotebookData | undefined, model: vscode.LanguageModelChat, modelConfiguration: IStringDictionary<unknown> | undefined, diagnostics: readonly [vscode.Uri, readonly vscode.Diagnostic[]][], tools: Map<vscode.LanguageModelToolInformation, boolean>, extension: IRelaxedExtensionDescription, logService: ILogService): vscode.ChatRequest {
-
+	export function to(
+		request: IChatAgentRequest,
+		location2: vscode.ChatRequestEditorData | vscode.ChatRequestNotebookData | undefined,
+		model: vscode.LanguageModelChat,
+		modelConfiguration: IStringDictionary<unknown> | undefined,
+		diagnostics: readonly [vscode.Uri, readonly vscode.Diagnostic[]][],
+		tools: Map<vscode.LanguageModelToolInformation, boolean>,
+		extension: IRelaxedExtensionDescription,
+		logService: ILogService
+	): vscode.ChatRequest {
 		const toolReferences: IChatRequestVariableEntry[] = [];
 		const variableReferences: IChatRequestVariableEntry[] = [];
 		for (const v of request.variables.variables) {
@@ -3608,14 +3728,17 @@ export namespace ChatAgentRequest {
 			isVoiceModeInput: request.isVoiceModeInput,
 			sessionId,
 			sessionResource: request.sessionResource,
-			references: variableReferences
-				.flatMap(v => ChatPromptReference.toReferences(v, diagnostics, logService)),
+			references: variableReferences.flatMap(v => ChatPromptReference.toReferences(v, diagnostics, logService)),
 			toolReferences: toolReferences.map(ChatLanguageModelToolReference.to),
 			location: ChatLocation.to(request.location),
 			acceptedConfirmationData: request.acceptedConfirmationData,
 			rejectedConfirmationData: request.rejectedConfirmationData,
 			location2,
-			toolInvocationToken: Object.freeze<IToolInvocationContext>({ sessionResource: request.sessionResource, requestId: request.requestId, workingDirectory: URI.revive(request.workingDirectory) }) as never,
+			toolInvocationToken: Object.freeze<IToolInvocationContext>({
+				sessionResource: request.sessionResource,
+				requestId: request.requestId,
+				workingDirectory: URI.revive(request.workingDirectory)
+			}) as never,
 			tools,
 			model,
 			modelConfiguration,
@@ -3628,7 +3751,7 @@ export namespace ChatAgentRequest {
 			parentRequestId: request.parentRequestId,
 			hasHooksEnabled: request.hasHooksEnabled ?? false,
 			hooks: request.hooks ? ChatRequestHooksConverter.to(request.hooks) : undefined,
-			isSystemInitiated: request.isSystemInitiated,
+			isSystemInitiated: request.isSystemInitiated
 		};
 
 		if (!isProposedApiEnabled(extension, 'chatParticipantPrivate')) {
@@ -3669,7 +3792,6 @@ export namespace ChatAgentRequest {
 			delete (requestWithAllProps as any).tools;
 		}
 
-
 		return requestWithAllProps;
 	}
 }
@@ -3677,19 +3799,27 @@ export namespace ChatAgentRequest {
 export namespace ChatLocation {
 	export function to(loc: ChatAgentLocation): types.ChatLocation {
 		switch (loc) {
-			case ChatAgentLocation.Notebook: return types.ChatLocation.Notebook;
-			case ChatAgentLocation.Terminal: return types.ChatLocation.Terminal;
-			case ChatAgentLocation.Chat: return types.ChatLocation.Panel;
-			case ChatAgentLocation.EditorInline: return types.ChatLocation.Editor;
+			case ChatAgentLocation.Notebook:
+				return types.ChatLocation.Notebook;
+			case ChatAgentLocation.Terminal:
+				return types.ChatLocation.Terminal;
+			case ChatAgentLocation.Chat:
+				return types.ChatLocation.Panel;
+			case ChatAgentLocation.EditorInline:
+				return types.ChatLocation.Editor;
 		}
 	}
 
 	export function from(loc: types.ChatLocation): ChatAgentLocation {
 		switch (loc) {
-			case types.ChatLocation.Notebook: return ChatAgentLocation.Notebook;
-			case types.ChatLocation.Terminal: return ChatAgentLocation.Terminal;
-			case types.ChatLocation.Panel: return ChatAgentLocation.Chat;
-			case types.ChatLocation.Editor: return ChatAgentLocation.EditorInline;
+			case types.ChatLocation.Notebook:
+				return ChatAgentLocation.Notebook;
+			case types.ChatLocation.Terminal:
+				return ChatAgentLocation.Terminal;
+			case types.ChatLocation.Panel:
+				return ChatAgentLocation.Chat;
+			case types.ChatLocation.Editor:
+				return ChatAgentLocation.EditorInline;
 		}
 	}
 }
@@ -3701,19 +3831,30 @@ export namespace ChatSessionCustomizationType {
 
 	export function to(id: string): types.ChatSessionCustomizationType {
 		switch (id) {
-			case 'agent': return types.ChatSessionCustomizationType.Agent;
-			case 'skill': return types.ChatSessionCustomizationType.Skill;
-			case 'instructions': return types.ChatSessionCustomizationType.Instructions;
-			case 'prompt': return types.ChatSessionCustomizationType.Prompt;
-			case 'hook': return types.ChatSessionCustomizationType.Hook;
-			case 'plugins': return types.ChatSessionCustomizationType.Plugins;
-			default: return new types.ChatSessionCustomizationType(id);
+			case 'agent':
+				return types.ChatSessionCustomizationType.Agent;
+			case 'skill':
+				return types.ChatSessionCustomizationType.Skill;
+			case 'instructions':
+				return types.ChatSessionCustomizationType.Instructions;
+			case 'prompt':
+				return types.ChatSessionCustomizationType.Prompt;
+			case 'hook':
+				return types.ChatSessionCustomizationType.Hook;
+			case 'plugins':
+				return types.ChatSessionCustomizationType.Plugins;
+			default:
+				return new types.ChatSessionCustomizationType(id);
 		}
 	}
 }
 
 export namespace ChatPromptReference {
-	export function toReferences(variable: IChatRequestVariableEntry, diagnostics: readonly [vscode.Uri, readonly vscode.Diagnostic[]][], logService: ILogService): vscode.ChatPromptReference[] {
+	export function toReferences(
+		variable: IChatRequestVariableEntry,
+		diagnostics: readonly [vscode.Uri, readonly vscode.Diagnostic[]][],
+		logService: ILogService
+	): vscode.ChatPromptReference[] {
 		const reference = to(variable, diagnostics, logService);
 		if (!reference) {
 			return [];
@@ -3734,15 +3875,16 @@ export namespace ChatPromptReference {
 			{
 				id: `${variable.id}-screenshot`,
 				name: `${variable.name} screenshot`,
-				value: new types.ChatReferenceBinaryData(
-					element.imageMimeType ?? 'image/png',
-					() => Promise.resolve(imageData),
-				),
+				value: new types.ChatReferenceBinaryData(element.imageMimeType ?? 'image/png', () => Promise.resolve(imageData))
 			}
 		];
 	}
 
-	export function to(variable: IChatRequestVariableEntry, diagnostics: readonly [vscode.Uri, readonly vscode.Diagnostic[]][], logService: ILogService): vscode.ChatPromptReference | undefined {
+	export function to(
+		variable: IChatRequestVariableEntry,
+		diagnostics: readonly [vscode.Uri, readonly vscode.Diagnostic[]][],
+		logService: ILogService
+	): vscode.ChatPromptReference | undefined {
 		let value: vscode.ChatPromptReference['value'] = variable.value;
 		if (!value) {
 			let varStr: string;
@@ -3772,22 +3914,29 @@ export namespace ChatPromptReference {
 		} else if (variable.kind === 'diagnostic') {
 			const filterSeverity = variable.filterSeverity && DiagnosticSeverity.to(variable.filterSeverity);
 			const filterUri = variable.filterUri && URI.revive(variable.filterUri).toString();
-			value = new types.ChatReferenceDiagnostic(diagnostics.map(([uri, d]): [vscode.Uri, vscode.Diagnostic[]] => {
-				if (variable.filterUri && uri.toString() !== filterUri) {
-					return [uri, []];
-				}
+			value = new types.ChatReferenceDiagnostic(
+				diagnostics
+					.map(([uri, d]): [vscode.Uri, vscode.Diagnostic[]] => {
+						if (variable.filterUri && uri.toString() !== filterUri) {
+							return [uri, []];
+						}
 
-				return [uri, d.filter(d => {
-					if (filterSeverity && d.severity > filterSeverity) {
-						return false;
-					}
-					if (variable.filterRange && !editorRange.Range.areIntersectingOrTouching(variable.filterRange, Range.from(d.range))) {
-						return false;
-					}
+						return [
+							uri,
+							d.filter(d => {
+								if (filterSeverity && d.severity > filterSeverity) {
+									return false;
+								}
+								if (variable.filterRange && !editorRange.Range.areIntersectingOrTouching(variable.filterRange, Range.from(d.range))) {
+									return false;
+								}
 
-					return true;
-				})];
-			}).filter(([, d]) => d.length > 0));
+								return true;
+							})
+						];
+					})
+					.filter(([, d]) => d.length > 0)
+			);
 		}
 		let toolReferences;
 		if (isPromptFileVariableEntry(variable) || isPromptTextVariableEntry(variable)) {
@@ -3802,7 +3951,7 @@ export namespace ChatPromptReference {
 			range: variable.range && [variable.range.start, variable.range.endExclusive],
 			toolReferences,
 			value,
-			modelDescription: variable.modelDescription,
+			modelDescription: variable.modelDescription
 		};
 	}
 }
@@ -3816,7 +3965,7 @@ export namespace ChatLanguageModelToolReference {
 
 		return {
 			name: variable.id,
-			range: variable.range && [variable.range.start, variable.range.endExclusive],
+			range: variable.range && [variable.range.start, variable.range.endExclusive]
 		};
 	}
 }
@@ -3847,7 +3996,7 @@ export namespace ChatRequestModeInstructions {
 				toolReferences: ChatLanguageModelToolReferences.to(revive(mode.toolReferences)),
 				allowedSubagents: mode.allowedSubagents,
 				metadata: mode.metadata,
-				isBuiltin: mode.isBuiltin,
+				isBuiltin: mode.isBuiltin
 			};
 		}
 		return undefined;
@@ -3859,16 +4008,17 @@ export namespace ChatRequestModeInstructions {
 				uri: mode.uri,
 				name: mode.name,
 				content: mode.content,
-				toolReferences: mode.toolReferences?.map(ref => ({
-					kind: 'tool' as const,
-					id: ref.name,
-					name: ref.name,
-					value: undefined,
-					range: ref.range ? { start: ref.range[0], endExclusive: ref.range[1] } : undefined,
-				})) ?? [],
+				toolReferences:
+					mode.toolReferences?.map(ref => ({
+						kind: 'tool' as const,
+						id: ref.name,
+						name: ref.name,
+						value: undefined,
+						range: ref.range ? { start: ref.range[0], endExclusive: ref.range[1] } : undefined
+					})) ?? [],
 				allowedSubagents: mode.allowedSubagents,
 				metadata: mode.metadata,
-				isBuiltin: mode.isBuiltin,
+				isBuiltin: mode.isBuiltin
 			};
 		}
 		return undefined;
@@ -3876,7 +4026,11 @@ export namespace ChatRequestModeInstructions {
 }
 
 export namespace ChatAgentCompletionItem {
-	export function from(item: vscode.ChatCompletionItem, commandsConverter: CommandsConverter, disposables: DisposableStore): extHostProtocol.IChatAgentCompletionItem {
+	export function from(
+		item: vscode.ChatCompletionItem,
+		commandsConverter: CommandsConverter,
+		disposables: DisposableStore
+	): extHostProtocol.IChatAgentCompletionItem {
 		return {
 			id: item.id,
 			label: item.label,
@@ -3886,7 +4040,7 @@ export namespace ChatAgentCompletionItem {
 			insertText: item.insertText,
 			detail: item.detail,
 			documentation: item.documentation,
-			command: commandsConverter.toInternal(item.command, disposables),
+			command: commandsConverter.toInternal(item.command, disposables)
 		};
 	}
 }
@@ -3897,7 +4051,7 @@ export namespace ChatAgentResult {
 			errorDetails: result.errorDetails,
 			metadata: reviveMetadata(result.metadata),
 			nextQuestion: result.nextQuestion,
-			details: result.details,
+			details: result.details
 		};
 	}
 	export function from(result: vscode.ChatResult): Dto<IChatAgentResult> {
@@ -3905,7 +4059,7 @@ export namespace ChatAgentResult {
 			errorDetails: result.errorDetails,
 			metadata: result.metadata,
 			nextQuestion: result.nextQuestion,
-			details: result.details,
+			details: result.details
 		};
 	}
 
@@ -3953,7 +4107,7 @@ export namespace ChatAgentUserActionEvent {
 		if (event.action.kind === 'command') {
 			const command = event.action.commandButton.command;
 			const commandButton = {
-				command: commandsConverter.fromInternal(command) ?? { command: command.id, title: command.title },
+				command: commandsConverter.fromInternal(command) ?? { command: command.id, title: command.title }
 			};
 			const commandAction: vscode.ChatCommandAction = { kind: 'command', commandButton };
 			return { action: commandAction, result: ehResult };
@@ -3963,11 +4117,10 @@ export namespace ChatAgentUserActionEvent {
 		} else if (event.action.kind === 'inlineChat') {
 			return { action: { kind: 'editor', accepted: event.action.action === 'accepted' }, result: ehResult };
 		} else if (event.action.kind === 'chatEditingSessionAction') {
-
 			const outcomes = new Map([
 				['accepted', types.ChatEditingSessionActionOutcome.Accepted],
 				['rejected', types.ChatEditingSessionActionOutcome.Rejected],
-				['saved', types.ChatEditingSessionActionOutcome.Saved],
+				['saved', types.ChatEditingSessionActionOutcome.Saved]
 			]);
 
 			return {
@@ -3976,12 +4129,13 @@ export namespace ChatAgentUserActionEvent {
 					outcome: outcomes.get(event.action.outcome) ?? types.ChatEditingSessionActionOutcome.Rejected,
 					uri: URI.revive(event.action.uri),
 					hasRemainingEdits: event.action.hasRemainingEdits
-				}, result: ehResult
+				},
+				result: ehResult
 			};
 		} else if (event.action.kind === 'chatEditingHunkAction') {
 			const outcomes = new Map([
 				['accepted', types.ChatEditingSessionActionOutcome.Accepted],
-				['rejected', types.ChatEditingSessionActionOutcome.Rejected],
+				['rejected', types.ChatEditingSessionActionOutcome.Rejected]
 			]);
 
 			return {
@@ -3993,7 +4147,8 @@ export namespace ChatAgentUserActionEvent {
 					lineCount: event.action.lineCount,
 					linesAdded: event.action.linesAdded,
 					linesRemoved: event.action.linesRemoved
-				}, result: ehResult
+				},
+				result: ehResult
 			};
 		} else {
 			return { action: event.action, result: ehResult };
@@ -4002,7 +4157,11 @@ export namespace ChatAgentUserActionEvent {
 }
 
 export namespace TerminalQuickFix {
-	export function from(quickFix: vscode.TerminalQuickFixTerminalCommand | vscode.TerminalQuickFixOpener | vscode.Command, converter: Command.ICommandsConverter, disposables: DisposableStore): extHostProtocol.ITerminalQuickFixTerminalCommandDto | extHostProtocol.ITerminalQuickFixOpenerDto | extHostProtocol.ICommandDto | undefined {
+	export function from(
+		quickFix: vscode.TerminalQuickFixTerminalCommand | vscode.TerminalQuickFixOpener | vscode.Command,
+		converter: Command.ICommandsConverter,
+		disposables: DisposableStore
+	): extHostProtocol.ITerminalQuickFixTerminalCommandDto | extHostProtocol.ITerminalQuickFixOpenerDto | extHostProtocol.ICommandDto | undefined {
 		if ('terminalCommand' in quickFix) {
 			return { terminalCommand: quickFix.terminalCommand, shouldExecute: quickFix.shouldExecute };
 		}
@@ -4016,27 +4175,33 @@ export namespace TerminalCompletionItemDto {
 	export function from(item: vscode.TerminalCompletionItem): extHostProtocol.ITerminalCompletionItemDto {
 		return {
 			...item,
-			documentation: MarkdownString.fromStrict(item.documentation),
+			documentation: MarkdownString.fromStrict(item.documentation)
 		};
 	}
 }
 
 export namespace TerminalCompletionList {
-	export function from(completions: vscode.TerminalCompletionList | vscode.TerminalCompletionItem[], pathSeparator: string): extHostProtocol.TerminalCompletionListDto {
+	export function from(
+		completions: vscode.TerminalCompletionList | vscode.TerminalCompletionItem[],
+		pathSeparator: string
+	): extHostProtocol.TerminalCompletionListDto {
 		if (Array.isArray(completions)) {
 			return {
-				items: completions.map(i => TerminalCompletionItemDto.from(i)),
+				items: completions.map(i => TerminalCompletionItemDto.from(i))
 			};
 		}
 		return {
 			items: completions.items.map(i => TerminalCompletionItemDto.from(i)),
-			resourceOptions: completions.resourceOptions ? TerminalCompletionResourceOptions.from(completions.resourceOptions, pathSeparator) : undefined,
+			resourceOptions: completions.resourceOptions ? TerminalCompletionResourceOptions.from(completions.resourceOptions, pathSeparator) : undefined
 		};
 	}
 }
 
 export namespace TerminalCompletionResourceOptions {
-	export function from(resourceOptions: vscode.TerminalCompletionResourceOptions, pathSeparator: string): extHostProtocol.TerminalCompletionResourceOptionsDto {
+	export function from(
+		resourceOptions: vscode.TerminalCompletionResourceOptions,
+		pathSeparator: string
+	): extHostProtocol.TerminalCompletionResourceOptionsDto {
 		return {
 			...resourceOptions,
 			pathSeparator,
@@ -4050,7 +4215,7 @@ export namespace PartialAcceptInfo {
 	export function to(info: languages.PartialAcceptInfo): types.PartialAcceptInfo {
 		return {
 			kind: PartialAcceptTriggerKind.to(info.kind),
-			acceptedLength: info.acceptedLength,
+			acceptedLength: info.acceptedLength
 		};
 	}
 }
@@ -4071,21 +4236,24 @@ export namespace PartialAcceptTriggerKind {
 }
 
 export namespace InlineCompletionEndOfLifeReason {
-	export function to<T>(reason: languages.InlineCompletionEndOfLifeReason<T>, convertFn: (item: T) => vscode.InlineCompletionItem | undefined): vscode.InlineCompletionEndOfLifeReason {
+	export function to<T>(
+		reason: languages.InlineCompletionEndOfLifeReason<T>,
+		convertFn: (item: T) => vscode.InlineCompletionItem | undefined
+	): vscode.InlineCompletionEndOfLifeReason {
 		if (reason.kind === languages.InlineCompletionEndOfLifeReasonKind.Ignored) {
 			const supersededBy = reason.supersededBy ? convertFn(reason.supersededBy) : undefined;
 			return {
 				kind: types.InlineCompletionEndOfLifeReasonKind.Ignored,
 				supersededBy: supersededBy,
-				userTypingDisagreed: reason.userTypingDisagreed,
+				userTypingDisagreed: reason.userTypingDisagreed
 			};
 		} else if (reason.kind === languages.InlineCompletionEndOfLifeReasonKind.Accepted) {
 			return {
-				kind: types.InlineCompletionEndOfLifeReasonKind.Accepted,
+				kind: types.InlineCompletionEndOfLifeReasonKind.Accepted
 			};
 		}
 		return {
-			kind: types.InlineCompletionEndOfLifeReasonKind.Rejected,
+			kind: types.InlineCompletionEndOfLifeReasonKind.Rejected
 		};
 	}
 }
@@ -4117,7 +4285,7 @@ export namespace DebugTreeItem {
 			description: item.description,
 			canEdit: item.canEdit,
 			collapsibleState: (item.collapsibleState || DebugTreeItemCollapsibleState.None) as DebugTreeItemCollapsibleState,
-			contextValue: item.contextValue,
+			contextValue: item.contextValue
 		};
 	}
 }
@@ -4136,15 +4304,17 @@ export namespace LanguageModelToolSource {
 
 export namespace LanguageModelToolResult {
 	export function to(result: IToolResult): vscode.ExtendedLanguageModelToolResult {
-		const toolResult = new types.LanguageModelToolResult(result.content.map(item => {
-			if (item.kind === 'text') {
-				return new types.LanguageModelTextPart(item.value, item.audience);
-			} else if (item.kind === 'data') {
-				return new types.LanguageModelDataPart(item.value.data.buffer, item.value.mimeType, item.audience);
-			} else {
-				return new types.LanguageModelPromptTsxPart(item.value);
-			}
-		})) as vscode.ExtendedLanguageModelToolResult;
+		const toolResult = new types.LanguageModelToolResult(
+			result.content.map(item => {
+				if (item.kind === 'text') {
+					return new types.LanguageModelTextPart(item.value, item.audience);
+				} else if (item.kind === 'data') {
+					return new types.LanguageModelDataPart(item.value.data.buffer, item.value.mimeType, item.audience);
+				} else {
+					return new types.LanguageModelPromptTsxPart(item.value);
+				}
+			})
+		) as vscode.ExtendedLanguageModelToolResult;
 		if (result.toolMetadata !== undefined) {
 			toolResult.toolMetadata = result.toolMetadata;
 		}
@@ -4154,7 +4324,10 @@ export namespace LanguageModelToolResult {
 		return toolResult;
 	}
 
-	export function from(result: vscode.ExtendedLanguageModelToolResult2, extension: IExtensionDescription): Dto<IToolResult> | SerializableObjectWithBuffers<Dto<IToolResult>> {
+	export function from(
+		result: vscode.ExtendedLanguageModelToolResult2,
+		extension: IExtensionDescription
+	): Dto<IToolResult> | SerializableObjectWithBuffers<Dto<IToolResult>> {
 		if (result.toolResultMessage) {
 			checkProposedApiEnabled(extension, 'chatParticipantPrivate');
 		}
@@ -4177,7 +4350,7 @@ export namespace LanguageModelToolResult {
 					output: {
 						type: 'data',
 						mimeType: (result.toolResultDetails2 as vscode.ToolResultDataOutput).mime,
-						value: VSBuffer.wrap((result.toolResultDetails2 as vscode.ToolResultDataOutput).value),
+						value: VSBuffer.wrap((result.toolResultDetails2 as vscode.ToolResultDataOutput).value)
 					}
 				} satisfies IToolResultOutputDetails;
 				hasBuffers = true;
@@ -4196,7 +4369,7 @@ export namespace LanguageModelToolResult {
 				} else if (item instanceof types.LanguageModelPromptTsxPart) {
 					return {
 						kind: 'promptTsx',
-						value: item.value,
+						value: item.value
 					};
 				} else if (item instanceof types.LanguageModelDataPart) {
 					checkAudienceApi(item);
@@ -4216,7 +4389,7 @@ export namespace LanguageModelToolResult {
 			toolResultMessage: MarkdownString.fromStrict(result.toolResultMessage),
 			toolResultDetails: detailsDto,
 			toolMetadata: result.toolMetadata,
-			toolResultError: result.hasError,
+			toolResultError: result.hasError
 		};
 
 		return hasBuffers ? new SerializableObjectWithBuffers(dto) : dto;
@@ -4311,23 +4484,25 @@ export namespace McpServerDefinition {
 		return McpServerLaunch.toSerialized(
 			isHttpConfig(item)
 				? {
-					type: McpServerTransportType.HTTP,
-					uri: item.uri,
-					headers: Object.entries(item.headers),
-					authentication: (item as vscode.McpHttpServerDefinition2).authentication ? {
-						providerId: (item as vscode.McpHttpServerDefinition2).authentication!.providerId,
-						scopes: (item as vscode.McpHttpServerDefinition2).authentication!.scopes
-					} : undefined,
-				}
+						type: McpServerTransportType.HTTP,
+						uri: item.uri,
+						headers: Object.entries(item.headers),
+						authentication: (item as vscode.McpHttpServerDefinition2).authentication
+							? {
+									providerId: (item as vscode.McpHttpServerDefinition2).authentication!.providerId,
+									scopes: (item as vscode.McpHttpServerDefinition2).authentication!.scopes
+								}
+							: undefined
+					}
 				: {
-					type: McpServerTransportType.Stdio,
-					cwd: item.cwd?.fsPath,
-					args: item.args,
-					command: item.command,
-					env: item.env,
-					envFile: undefined,
-					sandbox: undefined
-				}
+						type: McpServerTransportType.Stdio,
+						cwd: item.cwd?.fsPath,
+						args: item.args,
+						command: item.command,
+						env: item.env,
+						envFile: undefined,
+						sandbox: undefined
+					}
 		);
 	}
 
@@ -4339,7 +4514,7 @@ export namespace McpServerDefinition {
 				dto.label,
 				launch.uri,
 				Object.fromEntries(launch.headers),
-				dto.cacheNonce === '$$NONE' ? undefined : dto.cacheNonce,
+				dto.cacheNonce === '$$NONE' ? undefined : dto.cacheNonce
 			);
 		} else {
 			const result = new types.McpStdioServerDefinition(
@@ -4347,7 +4522,7 @@ export namespace McpServerDefinition {
 				launch.command,
 				[...launch.args],
 				Object.fromEntries(Object.entries(launch.env).map(([key, value]) => [key, value === null ? null : String(value)])),
-				dto.cacheNonce === '$$NONE' ? undefined : dto.cacheNonce,
+				dto.cacheNonce === '$$NONE' ? undefined : dto.cacheNonce
 			);
 			if (launch.cwd) {
 				result.cwd = URI.file(launch.cwd);
@@ -4404,13 +4579,12 @@ export namespace ChatHookCommand {
 			command,
 			cwd: hook.cwd,
 			env: hook.env,
-			timeout: hook.timeout,
+			timeout: hook.timeout
 		};
 	}
 }
 
 export namespace ChatSessionItem {
-
 	function convertStatus(status: vscode.ChatSessionStatus | undefined): ChatSessionStatus | undefined {
 		if (status === undefined) {
 			return undefined;
@@ -4448,11 +4622,11 @@ export namespace ChatSessionItem {
 			timing: {
 				created,
 				lastRequestStarted,
-				lastRequestEnded,
+				lastRequestEnded
 			},
 			changes: sessionContent.changes instanceof Array ? sessionContent.changes : undefined,
 			metadata: sessionContent.metadata,
-			legacyResource: sessionContent.legacyResource,
+			legacyResource: sessionContent.legacyResource
 		};
 	}
 }

@@ -13,7 +13,7 @@ const enum Constants {
 	 * The _normal_ buffer length threshold at which point resizing starts being debounced.
 	 */
 	StartDebouncingThreshold = 200,
-	DebounceResizeXDelay = 100,
+	DebounceResizeXDelay = 100
 }
 
 export class TerminalResizeDebouncer extends Disposable {
@@ -25,17 +25,16 @@ export class TerminalResizeDebouncer extends Disposable {
 
 	// Owned by the disposable store so the pending timer is cancelled on dispose,
 	// avoiding callbacks that fire against a torn-down xterm renderer.
-	private readonly _debounceResizeXScheduler = this._register(new RunOnceScheduler(
-		() => this._resizeXCallback(this._latestX),
-		Constants.DebounceResizeXDelay,
-	));
+	private readonly _debounceResizeXScheduler = this._register(
+		new RunOnceScheduler(() => this._resizeXCallback(this._latestX), Constants.DebounceResizeXDelay)
+	);
 
 	constructor(
 		private readonly _isVisible: () => boolean,
 		private readonly _getXterm: () => XtermTerminal | undefined,
 		private readonly _resizeBothCallback: (cols: number, rows: number) => void,
 		private readonly _resizeXCallback: (cols: number) => void,
-		private readonly _resizeYCallback: (rows: number) => void,
+		private readonly _resizeYCallback: (rows: number) => void
 	) {
 		super();
 	}

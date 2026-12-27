@@ -67,15 +67,64 @@ export const enum OperationKind {
 	Worktree = 'Worktree'
 }
 
-export type Operation = AddOperation | ApplyOperation | BlameOperation | BranchOperation | CheckIgnoreOperation | CherryPickOperation |
-	CheckoutOperation | CheckoutTrackingOperation | CleanOperation | CommitOperation | ConfigOperation | DeleteBranchOperation |
-	DeleteRefOperation | DeleteRemoteRefOperation | DeleteTagOperation | DiffOperation | FetchOperation | FindTrackingBranchesOperation |
-	GetBranchOperation | GetBranchesOperation | GetCommitTemplateOperation | GetObjectDetailsOperation | GetObjectFilesOperation | GetRefsOperation |
-	GetRemoteRefsOperation | HashObjectOperation | IgnoreOperation | LogOperation | LogFileOperation | MergeOperation | MergeAbortOperation |
-	MergeBaseOperation | MoveOperation | PostCommitCommandOperation | PullOperation | PushOperation | RemoteOperation | RenameBranchOperation |
-	RemoveOperation | ResetOperation | RebaseOperation | RebaseAbortOperation | RebaseContinueOperation | RefreshOperation | RestoreOperation | RevertFilesOperation |
-	RevListOperation | RevParseOperation | SetBranchUpstreamOperation | ShowOperation | StageOperation | StatusOperation | StashOperation |
-	SubmoduleUpdateOperation | SyncOperation | TagOperation | WorktreeOperation;
+export type Operation =
+	| AddOperation
+	| ApplyOperation
+	| BlameOperation
+	| BranchOperation
+	| CheckIgnoreOperation
+	| CherryPickOperation
+	| CheckoutOperation
+	| CheckoutTrackingOperation
+	| CleanOperation
+	| CommitOperation
+	| ConfigOperation
+	| DeleteBranchOperation
+	| DeleteRefOperation
+	| DeleteRemoteRefOperation
+	| DeleteTagOperation
+	| DiffOperation
+	| FetchOperation
+	| FindTrackingBranchesOperation
+	| GetBranchOperation
+	| GetBranchesOperation
+	| GetCommitTemplateOperation
+	| GetObjectDetailsOperation
+	| GetObjectFilesOperation
+	| GetRefsOperation
+	| GetRemoteRefsOperation
+	| HashObjectOperation
+	| IgnoreOperation
+	| LogOperation
+	| LogFileOperation
+	| MergeOperation
+	| MergeAbortOperation
+	| MergeBaseOperation
+	| MoveOperation
+	| PostCommitCommandOperation
+	| PullOperation
+	| PushOperation
+	| RemoteOperation
+	| RenameBranchOperation
+	| RemoveOperation
+	| ResetOperation
+	| RebaseOperation
+	| RebaseAbortOperation
+	| RebaseContinueOperation
+	| RefreshOperation
+	| RestoreOperation
+	| RevertFilesOperation
+	| RevListOperation
+	| RevParseOperation
+	| SetBranchUpstreamOperation
+	| ShowOperation
+	| StageOperation
+	| StatusOperation
+	| StashOperation
+	| SubmoduleUpdateOperation
+	| SyncOperation
+	| TagOperation
+	| WorktreeOperation;
 
 type BaseOperation = { kind: OperationKind; blocking: boolean; readOnly: boolean; remote: boolean; retry: boolean; showProgress: boolean };
 export type AddOperation = BaseOperation & { kind: OperationKind.Add };
@@ -139,29 +188,92 @@ export type WorktreeOperation = BaseOperation & { kind: OperationKind.Worktree }
 export const Operation = {
 	Add: (showProgress: boolean): AddOperation => ({ kind: OperationKind.Add, blocking: false, readOnly: false, remote: false, retry: false, showProgress }),
 	Apply: { kind: OperationKind.Apply, blocking: false, readOnly: false, remote: false, retry: false, showProgress: true } as ApplyOperation,
-	Blame: (showProgress: boolean) => ({ kind: OperationKind.Blame, blocking: false, readOnly: true, remote: false, retry: false, showProgress } as BlameOperation),
+	Blame: (showProgress: boolean) =>
+		({ kind: OperationKind.Blame, blocking: false, readOnly: true, remote: false, retry: false, showProgress }) as BlameOperation,
 	Branch: { kind: OperationKind.Branch, blocking: false, readOnly: false, remote: false, retry: false, showProgress: true } as BranchOperation,
 	CheckIgnore: { kind: OperationKind.CheckIgnore, blocking: false, readOnly: true, remote: false, retry: false, showProgress: false } as CheckIgnoreOperation,
 	CherryPick: { kind: OperationKind.CherryPick, blocking: false, readOnly: false, remote: false, retry: false, showProgress: true } as CherryPickOperation,
-	Checkout: (refLabel: string) => ({ kind: OperationKind.Checkout, blocking: true, readOnly: false, remote: false, retry: false, showProgress: true, refLabel } as CheckoutOperation),
-	CheckoutTracking: (refLabel: string) => ({ kind: OperationKind.CheckoutTracking, blocking: true, readOnly: false, remote: false, retry: false, showProgress: true, refLabel } as CheckoutTrackingOperation),
-	Clean: (showProgress: boolean) => ({ kind: OperationKind.Clean, blocking: false, readOnly: false, remote: false, retry: false, showProgress } as CleanOperation),
+	Checkout: (refLabel: string) =>
+		({ kind: OperationKind.Checkout, blocking: true, readOnly: false, remote: false, retry: false, showProgress: true, refLabel }) as CheckoutOperation,
+	CheckoutTracking: (refLabel: string) =>
+		({
+			kind: OperationKind.CheckoutTracking,
+			blocking: true,
+			readOnly: false,
+			remote: false,
+			retry: false,
+			showProgress: true,
+			refLabel
+		}) as CheckoutTrackingOperation,
+	Clean: (showProgress: boolean) =>
+		({ kind: OperationKind.Clean, blocking: false, readOnly: false, remote: false, retry: false, showProgress }) as CleanOperation,
 	Commit: { kind: OperationKind.Commit, blocking: true, readOnly: false, remote: false, retry: false, showProgress: true } as CommitOperation,
-	Config: (readOnly: boolean) => ({ kind: OperationKind.Config, blocking: false, readOnly, remote: false, retry: false, showProgress: false } as ConfigOperation),
-	DeleteBranch: { kind: OperationKind.DeleteBranch, blocking: false, readOnly: false, remote: false, retry: false, showProgress: true } as DeleteBranchOperation,
+	Config: (readOnly: boolean) =>
+		({ kind: OperationKind.Config, blocking: false, readOnly, remote: false, retry: false, showProgress: false }) as ConfigOperation,
+	DeleteBranch: {
+		kind: OperationKind.DeleteBranch,
+		blocking: false,
+		readOnly: false,
+		remote: false,
+		retry: false,
+		showProgress: true
+	} as DeleteBranchOperation,
 	DeleteRef: { kind: OperationKind.DeleteRef, blocking: false, readOnly: false, remote: false, retry: false, showProgress: true } as DeleteRefOperation,
-	DeleteRemoteRef: { kind: OperationKind.DeleteRemoteRef, blocking: false, readOnly: false, remote: true, retry: false, showProgress: true } as DeleteRemoteRefOperation,
+	DeleteRemoteRef: {
+		kind: OperationKind.DeleteRemoteRef,
+		blocking: false,
+		readOnly: false,
+		remote: true,
+		retry: false,
+		showProgress: true
+	} as DeleteRemoteRefOperation,
 	DeleteTag: { kind: OperationKind.DeleteTag, blocking: false, readOnly: false, remote: false, retry: false, showProgress: true } as DeleteTagOperation,
 	Diff: { kind: OperationKind.Diff, blocking: false, readOnly: true, remote: false, retry: false, showProgress: false } as DiffOperation,
-	Fetch: (showProgress: boolean) => ({ kind: OperationKind.Fetch, blocking: false, readOnly: false, remote: true, retry: true, showProgress } as FetchOperation),
-	FindTrackingBranches: { kind: OperationKind.FindTrackingBranches, blocking: false, readOnly: true, remote: false, retry: false, showProgress: true } as FindTrackingBranchesOperation,
+	Fetch: (showProgress: boolean) =>
+		({ kind: OperationKind.Fetch, blocking: false, readOnly: false, remote: true, retry: true, showProgress }) as FetchOperation,
+	FindTrackingBranches: {
+		kind: OperationKind.FindTrackingBranches,
+		blocking: false,
+		readOnly: true,
+		remote: false,
+		retry: false,
+		showProgress: true
+	} as FindTrackingBranchesOperation,
 	GetBranch: { kind: OperationKind.GetBranch, blocking: false, readOnly: true, remote: false, retry: false, showProgress: false } as GetBranchOperation,
 	GetBranches: { kind: OperationKind.GetBranches, blocking: false, readOnly: true, remote: false, retry: false, showProgress: true } as GetBranchesOperation,
-	GetCommitTemplate: { kind: OperationKind.GetCommitTemplate, blocking: false, readOnly: true, remote: false, retry: false, showProgress: true } as GetCommitTemplateOperation,
-	GetObjectDetails: { kind: OperationKind.GetObjectDetails, blocking: false, readOnly: true, remote: false, retry: false, showProgress: false } as GetObjectDetailsOperation,
-	GetObjectFiles: { kind: OperationKind.GetObjectFiles, blocking: false, readOnly: true, remote: false, retry: false, showProgress: false } as GetObjectFilesOperation,
+	GetCommitTemplate: {
+		kind: OperationKind.GetCommitTemplate,
+		blocking: false,
+		readOnly: true,
+		remote: false,
+		retry: false,
+		showProgress: true
+	} as GetCommitTemplateOperation,
+	GetObjectDetails: {
+		kind: OperationKind.GetObjectDetails,
+		blocking: false,
+		readOnly: true,
+		remote: false,
+		retry: false,
+		showProgress: false
+	} as GetObjectDetailsOperation,
+	GetObjectFiles: {
+		kind: OperationKind.GetObjectFiles,
+		blocking: false,
+		readOnly: true,
+		remote: false,
+		retry: false,
+		showProgress: false
+	} as GetObjectFilesOperation,
 	GetRefs: { kind: OperationKind.GetRefs, blocking: false, readOnly: true, remote: false, retry: false, showProgress: false } as GetRefsOperation,
-	GetRemoteRefs: { kind: OperationKind.GetRemoteRefs, blocking: false, readOnly: true, remote: true, retry: false, showProgress: false } as GetRemoteRefsOperation,
+	GetRemoteRefs: {
+		kind: OperationKind.GetRemoteRefs,
+		blocking: false,
+		readOnly: true,
+		remote: true,
+		retry: false,
+		showProgress: false
+	} as GetRemoteRefsOperation,
 	HashObject: { kind: OperationKind.HashObject, blocking: false, readOnly: false, remote: false, retry: false, showProgress: true } as HashObjectOperation,
 	Ignore: { kind: OperationKind.Ignore, blocking: false, readOnly: false, remote: false, retry: false, showProgress: true } as IgnoreOperation,
 	Log: (showProgress: boolean) => ({ kind: OperationKind.Log, blocking: false, readOnly: true, remote: false, retry: false, showProgress }) as LogOperation,
@@ -170,30 +282,68 @@ export const Operation = {
 	MergeAbort: { kind: OperationKind.MergeAbort, blocking: false, readOnly: false, remote: false, retry: false, showProgress: true } as MergeAbortOperation,
 	MergeBase: { kind: OperationKind.MergeBase, blocking: false, readOnly: true, remote: false, retry: false, showProgress: true } as MergeBaseOperation,
 	Move: { kind: OperationKind.Move, blocking: false, readOnly: false, remote: false, retry: false, showProgress: true } as MoveOperation,
-	PostCommitCommand: { kind: OperationKind.PostCommitCommand, blocking: false, readOnly: false, remote: false, retry: false, showProgress: true } as PostCommitCommandOperation,
+	PostCommitCommand: {
+		kind: OperationKind.PostCommitCommand,
+		blocking: false,
+		readOnly: false,
+		remote: false,
+		retry: false,
+		showProgress: true
+	} as PostCommitCommandOperation,
 	Pull: { kind: OperationKind.Pull, blocking: true, readOnly: false, remote: true, retry: true, showProgress: true } as PullOperation,
 	Push: { kind: OperationKind.Push, blocking: true, readOnly: false, remote: true, retry: false, showProgress: true } as PushOperation,
 	Remote: { kind: OperationKind.Remote, blocking: false, readOnly: false, remote: false, retry: false, showProgress: true } as RemoteOperation,
-	RenameBranch: { kind: OperationKind.RenameBranch, blocking: false, readOnly: false, remote: false, retry: false, showProgress: true } as RenameBranchOperation,
+	RenameBranch: {
+		kind: OperationKind.RenameBranch,
+		blocking: false,
+		readOnly: false,
+		remote: false,
+		retry: false,
+		showProgress: true
+	} as RenameBranchOperation,
 	Remove: { kind: OperationKind.Remove, blocking: false, readOnly: false, remote: false, retry: false, showProgress: true } as RemoveOperation,
 	Reset: { kind: OperationKind.Reset, blocking: false, readOnly: false, remote: false, retry: false, showProgress: true } as ResetOperation,
 	Rebase: { kind: OperationKind.Rebase, blocking: false, readOnly: false, remote: false, retry: false, showProgress: true } as RebaseOperation,
 	RebaseAbort: { kind: OperationKind.RebaseAbort, blocking: false, readOnly: false, remote: false, retry: false, showProgress: true } as RebaseAbortOperation,
-	RebaseContinue: { kind: OperationKind.RebaseContinue, blocking: false, readOnly: false, remote: false, retry: false, showProgress: true } as RebaseContinueOperation,
+	RebaseContinue: {
+		kind: OperationKind.RebaseContinue,
+		blocking: false,
+		readOnly: false,
+		remote: false,
+		retry: false,
+		showProgress: true
+	} as RebaseContinueOperation,
 	Refresh: { kind: OperationKind.Refresh, blocking: false, readOnly: false, remote: false, retry: false, showProgress: true } as RefreshOperation,
-	Restore: (showProgress: boolean) => ({ kind: OperationKind.Restore, blocking: false, readOnly: false, remote: false, retry: false, showProgress } as RestoreOperation),
-	RevertFiles: (showProgress: boolean) => ({ kind: OperationKind.RevertFiles, blocking: false, readOnly: false, remote: false, retry: false, showProgress } as RevertFilesOperation),
+	Restore: (showProgress: boolean) =>
+		({ kind: OperationKind.Restore, blocking: false, readOnly: false, remote: false, retry: false, showProgress }) as RestoreOperation,
+	RevertFiles: (showProgress: boolean) =>
+		({ kind: OperationKind.RevertFiles, blocking: false, readOnly: false, remote: false, retry: false, showProgress }) as RevertFilesOperation,
 	RevList: { kind: OperationKind.RevList, blocking: false, readOnly: true, remote: false, retry: false, showProgress: false } as RevListOperation,
 	RevParse: { kind: OperationKind.RevParse, blocking: false, readOnly: true, remote: false, retry: false, showProgress: false } as RevParseOperation,
-	SetBranchUpstream: { kind: OperationKind.SetBranchUpstream, blocking: false, readOnly: false, remote: false, retry: false, showProgress: true } as SetBranchUpstreamOperation,
+	SetBranchUpstream: {
+		kind: OperationKind.SetBranchUpstream,
+		blocking: false,
+		readOnly: false,
+		remote: false,
+		retry: false,
+		showProgress: true
+	} as SetBranchUpstreamOperation,
 	Show: { kind: OperationKind.Show, blocking: false, readOnly: true, remote: false, retry: false, showProgress: false } as ShowOperation,
 	Stage: { kind: OperationKind.Stage, blocking: false, readOnly: false, remote: false, retry: false, showProgress: true } as StageOperation,
 	Status: { kind: OperationKind.Status, blocking: false, readOnly: false, remote: false, retry: false, showProgress: true } as StatusOperation,
-	Stash: (readOnly: boolean) => ({ kind: OperationKind.Stash, blocking: false, readOnly, remote: false, retry: false, showProgress: true } as StashOperation),
-	SubmoduleUpdate: { kind: OperationKind.SubmoduleUpdate, blocking: false, readOnly: false, remote: false, retry: false, showProgress: true } as SubmoduleUpdateOperation,
+	Stash: (readOnly: boolean) => ({ kind: OperationKind.Stash, blocking: false, readOnly, remote: false, retry: false, showProgress: true }) as StashOperation,
+	SubmoduleUpdate: {
+		kind: OperationKind.SubmoduleUpdate,
+		blocking: false,
+		readOnly: false,
+		remote: false,
+		retry: false,
+		showProgress: true
+	} as SubmoduleUpdateOperation,
 	Sync: { kind: OperationKind.Sync, blocking: true, readOnly: false, remote: true, retry: true, showProgress: true } as SyncOperation,
 	Tag: { kind: OperationKind.Tag, blocking: false, readOnly: false, remote: false, retry: false, showProgress: true } as TagOperation,
-	Worktree: (readOnly: boolean) => ({ kind: OperationKind.Worktree, blocking: false, readOnly, remote: false, retry: false, showProgress: true } as WorktreeOperation)
+	Worktree: (readOnly: boolean) =>
+		({ kind: OperationKind.Worktree, blocking: false, readOnly, remote: false, retry: false, showProgress: true }) as WorktreeOperation
 };
 
 export interface OperationResult {
@@ -210,10 +360,9 @@ interface IOperationManager {
 }
 
 export class OperationManager implements IOperationManager {
-
 	private operations = new Map<OperationKind, Set<Operation>>();
 
-	constructor(private readonly logger: LogOutputChannel) { }
+	constructor(private readonly logger: LogOutputChannel) {}
 
 	start(operation: Operation): void {
 		if (this.operations.has(operation.kind)) {
@@ -222,7 +371,9 @@ export class OperationManager implements IOperationManager {
 			this.operations.set(operation.kind, new Set([operation]));
 		}
 
-		this.logger.trace(`[OperationManager][start] ${operation.kind} (blocking: ${operation.blocking}, readOnly: ${operation.readOnly}; retry: ${operation.retry}; showProgress: ${operation.showProgress})`);
+		this.logger.trace(
+			`[OperationManager][start] ${operation.kind} (blocking: ${operation.blocking}, readOnly: ${operation.readOnly}; retry: ${operation.retry}; showProgress: ${operation.showProgress})`
+		);
 	}
 
 	end(operation: Operation): void {
@@ -234,7 +385,9 @@ export class OperationManager implements IOperationManager {
 			}
 		}
 
-		this.logger.trace(`[OperationManager][end] ${operation.kind} (blocking: ${operation.blocking}, readOnly: ${operation.readOnly}; retry: ${operation.retry}; showProgress: ${operation.showProgress})`);
+		this.logger.trace(
+			`[OperationManager][end] ${operation.kind} (blocking: ${operation.blocking}, readOnly: ${operation.readOnly}; retry: ${operation.retry}; showProgress: ${operation.showProgress})`
+		);
 	}
 
 	getOperations(operationKind: OperationKind): Operation[] {

@@ -26,16 +26,20 @@ import { TestDiffProviderFactoryService } from '../diff/testDiffProviderFactoryS
 import { createCodeEditorServices, instantiateTestCodeEditor } from '../testCodeEditor.js';
 
 suite('DiffEditorWidget2', () => {
-
 	const disposables = ensureNoDisposablesAreLeakedInTestSuite();
 
 	for (const renderSideBySide of [true, false]) {
 		test(`compact disclosures expand and collapse with a persistent keyboard target (side by side: ${renderSideBySide})`, async () => {
 			const services = new ServiceCollection();
-			services.set(IAccessibilitySignalService, new class extends mock<IAccessibilitySignalService>() { }());
-			services.set(IEditorProgressService, new class extends mock<IEditorProgressService>() {
-				override show() { return emptyProgressRunner; }
-			}());
+			services.set(IAccessibilitySignalService, new (class extends mock<IAccessibilitySignalService>() {})());
+			services.set(
+				IEditorProgressService,
+				new (class extends mock<IEditorProgressService>() {
+					override show() {
+						return emptyProgressRunner;
+					}
+				})()
+			);
 			services.set(IDiffProviderFactoryService, new TestDiffProviderFactoryService());
 			const instantiationService = createCodeEditorServices(disposables, services);
 			const container = document.createElement('div');
@@ -45,16 +49,23 @@ suite('DiffEditorWidget2', () => {
 			const original = disposables.add(instantiateTextModel(instantiationService, lines.join('\n')));
 			lines[20] = 'const value20 = 100;';
 			const modified = disposables.add(instantiateTextModel(instantiationService, lines.join('\n')));
-			const widget = disposables.add(instantiationService.createInstance(DiffEditorWidget, container, {
-				renderSideBySide,
-				renderGutterMenu: false,
-				useInlineViewWhenSpaceIsLimited: false,
-				hideUnchangedRegions: { enabled: true, contextLineCount: 2, minimumLineCount: 4 },
-			}, {
-				variant: 'compact',
-				originalEditor: { contributions: [] },
-				modifiedEditor: { contributions: [] },
-			}));
+			const widget = disposables.add(
+				instantiationService.createInstance(
+					DiffEditorWidget,
+					container,
+					{
+						renderSideBySide,
+						renderGutterMenu: false,
+						useInlineViewWhenSpaceIsLimited: false,
+						hideUnchangedRegions: { enabled: true, contextLineCount: 2, minimumLineCount: 4 }
+					},
+					{
+						variant: 'compact',
+						originalEditor: { contributions: [] },
+						modifiedEditor: { contributions: [] }
+					}
+				)
+			);
 			const model = disposables.add(RefCounted.create(widget.createViewModel({ original, modified })));
 			widget.layout(new Dimension(800, 500));
 			widget.setDiffModel(model);
@@ -70,18 +81,21 @@ suite('DiffEditorWidget2', () => {
 					hiddenLines: region.getHiddenModifiedRange(undefined).length,
 					ariaExpanded: toggle.getAttribute('aria-expanded'),
 					retainsFocus: document.activeElement === toggle,
-					retainsControl: toggle.isConnected,
+					retainsControl: toggle.isConnected
 				};
 				toggle.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', bubbles: true }));
-				assert.deepStrictEqual({
-					expanded,
-					collapsedHiddenLines: region.getHiddenModifiedRange(undefined).length,
-					collapsedAriaExpanded: toggle.getAttribute('aria-expanded'),
-				}, {
-					expanded: { hiddenLines: 0, ariaExpanded: 'true', retainsFocus: true, retainsControl: true },
-					collapsedHiddenLines: initiallyHidden,
-					collapsedAriaExpanded: 'false',
-				});
+				assert.deepStrictEqual(
+					{
+						expanded,
+						collapsedHiddenLines: region.getHiddenModifiedRange(undefined).length,
+						collapsedAriaExpanded: toggle.getAttribute('aria-expanded')
+					},
+					{
+						expanded: { hiddenLines: 0, ariaExpanded: 'true', retainsFocus: true, retainsControl: true },
+						collapsedHiddenLines: initiallyHidden,
+						collapsedAriaExpanded: 'false'
+					}
+				);
 			} finally {
 				widget.setDiffModel(null);
 			}
@@ -90,11 +104,14 @@ suite('DiffEditorWidget2', () => {
 
 	suite('width based layout', () => {
 		test('commits temporary inline when smoothly enlarging from automatic inline', () => {
-			const options = new DiffEditorOptions({
-				renderSideBySide: true,
-				renderSideBySideInlineBreakpoint: 900,
-				useInlineViewWhenSpaceIsLimited: true,
-			}, new TestAccessibilityService());
+			const options = new DiffEditorOptions(
+				{
+					renderSideBySide: true,
+					renderSideBySideInlineBreakpoint: 900,
+					useInlineViewWhenSpaceIsLimited: true
+				},
+				new TestAccessibilityService()
+			);
 
 			options.setWidth(1000);
 			const initiallySideBySide = options.renderSideBySide.get();
@@ -120,53 +137,62 @@ suite('DiffEditorWidget2', () => {
 			options.updateOptions({ renderSideBySide: false });
 			options.updateOptions({ renderSideBySide: true });
 
-			assert.deepStrictEqual({
-				initiallySideBySide,
-				inlineDuringResize,
-				temporaryInlineAfterShrinking,
-				restoredDuringResize,
-				temporaryInlineAfterEndingNarrow,
-				wideAfterInlineWasCommitted,
-				temporaryInlineMode,
-				temporaryInlineAfterBecomingNarrow,
-				wideAfterResettingAutomatic,
-				automaticInlineResult,
-				automaticSideBySideResult,
-				wideAfterExplicitlyRestoringAuto: options.renderSideBySide.get(),
-			}, {
-				initiallySideBySide: true,
-				inlineDuringResize: false,
-				temporaryInlineAfterShrinking: false,
-				restoredDuringResize: true,
-				temporaryInlineAfterEndingNarrow: false,
-				wideAfterInlineWasCommitted: false,
-				temporaryInlineMode: true,
-				temporaryInlineAfterBecomingNarrow: false,
-				wideAfterResettingAutomatic: true,
-				automaticInlineResult: false,
-				automaticSideBySideResult: true,
-				wideAfterExplicitlyRestoringAuto: true,
-			});
+			assert.deepStrictEqual(
+				{
+					initiallySideBySide,
+					inlineDuringResize,
+					temporaryInlineAfterShrinking,
+					restoredDuringResize,
+					temporaryInlineAfterEndingNarrow,
+					wideAfterInlineWasCommitted,
+					temporaryInlineMode,
+					temporaryInlineAfterBecomingNarrow,
+					wideAfterResettingAutomatic,
+					automaticInlineResult,
+					automaticSideBySideResult,
+					wideAfterExplicitlyRestoringAuto: options.renderSideBySide.get()
+				},
+				{
+					initiallySideBySide: true,
+					inlineDuringResize: false,
+					temporaryInlineAfterShrinking: false,
+					restoredDuringResize: true,
+					temporaryInlineAfterEndingNarrow: false,
+					wideAfterInlineWasCommitted: false,
+					temporaryInlineMode: true,
+					temporaryInlineAfterBecomingNarrow: false,
+					wideAfterResettingAutomatic: true,
+					automaticInlineResult: false,
+					automaticSideBySideResult: true,
+					wideAfterExplicitlyRestoringAuto: true
+				}
+			);
 		});
 
 		test('keeps auto layout after a non-resize layout change', () => {
-			const options = new DiffEditorOptions({
-				renderSideBySide: true,
-				renderSideBySideInlineBreakpoint: 900,
-				useInlineViewWhenSpaceIsLimited: true,
-			}, new TestAccessibilityService());
+			const options = new DiffEditorOptions(
+				{
+					renderSideBySide: true,
+					renderSideBySideInlineBreakpoint: 900,
+					useInlineViewWhenSpaceIsLimited: true
+				},
+				new TestAccessibilityService()
+			);
 
 			options.setWidth(800);
 			const narrow = options.renderSideBySide.get();
 			options.setWidth(1000);
 
-			assert.deepStrictEqual({
-				narrow,
-				wideAfterLayoutChange: options.renderSideBySide.get(),
-			}, {
-				narrow: false,
-				wideAfterLayoutChange: true,
-			});
+			assert.deepStrictEqual(
+				{
+					narrow,
+					wideAfterLayoutChange: options.renderSideBySide.get()
+				},
+				{
+					narrow: false,
+					wideAfterLayoutChange: true
+				}
+			);
 		});
 	});
 
@@ -176,48 +202,28 @@ suite('DiffEditorWidget2', () => {
 		}
 
 		test('Everything changed', () => {
-			assert.deepStrictEqual(serialize(UnchangedRegion.fromDiffs(
-				[new DetailedLineRangeMapping(new LineRange(1, 10), new LineRange(1, 10), [])],
-				10,
-				10,
-				3,
-				3,
-			)), []);
+			assert.deepStrictEqual(
+				serialize(UnchangedRegion.fromDiffs([new DetailedLineRangeMapping(new LineRange(1, 10), new LineRange(1, 10), [])], 10, 10, 3, 3)),
+				[]
+			);
 		});
 
 		test('Nothing changed', () => {
-			assert.deepStrictEqual(serialize(UnchangedRegion.fromDiffs(
-				[],
-				10,
-				10,
-				3,
-				3,
-			)), [
-				'[1,11) - [1,11)'
-			]);
+			assert.deepStrictEqual(serialize(UnchangedRegion.fromDiffs([], 10, 10, 3, 3)), ['[1,11) - [1,11)']);
 		});
 
 		test('Change in the middle', () => {
-			assert.deepStrictEqual(serialize(UnchangedRegion.fromDiffs(
-				[new DetailedLineRangeMapping(new LineRange(50, 60), new LineRange(50, 60), [])],
-				100,
-				100,
-				3,
-				3,
-			)), ([
-				'[1,47) - [1,47)',
-				'[63,101) - [63,101)'
-			]));
+			assert.deepStrictEqual(
+				serialize(UnchangedRegion.fromDiffs([new DetailedLineRangeMapping(new LineRange(50, 60), new LineRange(50, 60), [])], 100, 100, 3, 3)),
+				['[1,47) - [1,47)', '[63,101) - [63,101)']
+			);
 		});
 
 		test('Change at the end', () => {
-			assert.deepStrictEqual(serialize(UnchangedRegion.fromDiffs(
-				[new DetailedLineRangeMapping(new LineRange(99, 100), new LineRange(100, 100), [])],
-				100,
-				100,
-				3,
-				3,
-			)), (['[1,96) - [1,96)']));
+			assert.deepStrictEqual(
+				serialize(UnchangedRegion.fromDiffs([new DetailedLineRangeMapping(new LineRange(99, 100), new LineRange(100, 100), [])], 100, 100, 3, 3)),
+				['[1,96) - [1,96)']
+			);
 		});
 	});
 
@@ -230,12 +236,24 @@ suite('DiffEditorWidget2', () => {
 			// Reading it would force a layout on every scroll event.
 			const domNode = document.createElement('div');
 			let heightReads = 0;
-			Object.defineProperty(domNode, 'clientHeight', { get: () => { heightReads++; return 200; } });
+			Object.defineProperty(domNode, 'clientHeight', {
+				get: () => {
+					heightReads++;
+					return 200;
+				}
+			});
 			let layouts = 0;
-			disposables.add(new EditorGutter(editor, domNode, {
-				getIntersectingGutterItems: () => [{ id: 'all', range: new LineRange(1, 301) }],
-				createView: () => ({ layout: () => { layouts++; }, dispose: () => { } }),
-			}));
+			disposables.add(
+				new EditorGutter(editor, domNode, {
+					getIntersectingGutterItems: () => [{ id: 'all', range: new LineRange(1, 301) }],
+					createView: () => ({
+						layout: () => {
+							layouts++;
+						},
+						dispose: () => {}
+					})
+				})
+			);
 
 			heightReads = 0;
 			layouts = 0;

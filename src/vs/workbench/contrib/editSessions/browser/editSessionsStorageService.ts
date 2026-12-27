@@ -15,7 +15,16 @@ import { IStorageService, StorageScope, StorageTarget } from '../../../../platfo
 import { createSyncHeaders, IAuthenticationProvider, IResourceRefHandle } from '../../../../platform/userDataSync/common/userDataSync.js';
 import { AuthenticationSession, AuthenticationSessionsChangeEvent, IAuthenticationService } from '../../../services/authentication/common/authentication.js';
 import { IExtensionService } from '../../../services/extensions/common/extensions.js';
-import { EDIT_SESSIONS_SIGNED_IN, EditSession, EDIT_SESSION_SYNC_CATEGORY, IEditSessionsStorageService, EDIT_SESSIONS_SIGNED_IN_KEY, IEditSessionsLogService, SyncResource, EDIT_SESSIONS_PENDING_KEY } from '../common/editSessions.js';
+import {
+	EDIT_SESSIONS_SIGNED_IN,
+	EditSession,
+	EDIT_SESSION_SYNC_CATEGORY,
+	IEditSessionsStorageService,
+	EDIT_SESSIONS_SIGNED_IN_KEY,
+	IEditSessionsLogService,
+	SyncResource,
+	EDIT_SESSIONS_PENDING_KEY
+} from '../common/editSessions.js';
 import { IDialogService } from '../../../../platform/dialogs/common/dialogs.js';
 import { generateUuid } from '../../../../base/common/uuid.js';
 import { getCurrentAuthenticationSessionInfo } from '../../../services/authentication/browser/authenticationService.js';
@@ -30,7 +39,6 @@ type ExistingSession = IQuickPickItem & { session: AuthenticationSession & { pro
 type AuthenticationProviderOption = IQuickPickItem & { provider: IAuthenticationProvider };
 
 export class EditSessionsWorkbenchService extends Disposable implements IEditSessionsStorageService {
-
 	declare _serviceBrand: undefined;
 
 	public readonly SIZE_LIMIT = Math.floor(1024 * 1024 * 1.9); // 2 MB
@@ -86,10 +94,16 @@ export class EditSessionsWorkbenchService extends Disposable implements IEditSes
 		super();
 		this.serverConfiguration = this.productService['editSessions.store'];
 		// If the user signs out of the current session, reset our cached auth state in memory and on disk
-		this._register(this.authenticationService.onDidChangeSessions((e) => this.onDidChangeSessions(e.event)));
+		this._register(this.authenticationService.onDidChangeSessions(e => this.onDidChangeSessions(e.event)));
 
 		// If another window changes the preferred session storage, reset our cached auth state in memory
-		this._register(this.storageService.onDidChangeValue(StorageScope.APPLICATION, EditSessionsWorkbenchService.CACHED_SESSION_STORAGE_KEY, this._store)(() => this.onDidChangeStorage()));
+		this._register(
+			this.storageService.onDidChangeValue(
+				StorageScope.APPLICATION,
+				EditSessionsWorkbenchService.CACHED_SESSION_STORAGE_KEY,
+				this._store
+			)(() => this.onDidChangeStorage())
+		);
 
 		this.registerSignInAction();
 		this.registerResetAuthenticationAction();
@@ -194,7 +208,6 @@ export class EditSessionsWorkbenchService extends Disposable implements IEditSes
 			this._didSignIn.fire();
 		}
 		return this.initialized;
-
 	}
 
 	/**
@@ -215,13 +228,22 @@ export class EditSessionsWorkbenchService extends Disposable implements IEditSes
 			return false;
 		}
 
-		this._register(this.storeClient.onTokenFailed(() => {
-			this.logService.info('Clearing edit sessions authentication preference because of successive token failures.');
-			this.clearAuthenticationPreference();
-		}));
+		this._register(
+			this.storeClient.onTokenFailed(() => {
+				this.logService.info('Clearing edit sessions authentication preference because of successive token failures.');
+				this.clearAuthenticationPreference();
+			})
+		);
 
 		if (this.machineClient === undefined) {
-			this.machineClient = new UserDataSyncMachinesService(this.environmentService, this.fileService, this.storageService, this.storeClient, this.logService, this.productService);
+			this.machineClient = new UserDataSyncMachinesService(
+				this.environmentService,
+				this.fileService,
+				this.storageService,
+				this.storeClient,
+				this.logService,
+				this.productService
+			);
 		}
 
 		// If we already have an existing auth session in memory, use that
@@ -252,11 +274,11 @@ export class EditSessionsWorkbenchService extends Disposable implements IEditSes
 	}
 
 	private async getOrCreateCurrentMachineId(): Promise<string> {
-		const currentMachineId = await this.machineClient!.getMachines().then((machines) => machines.find((m) => m.isCurrent)?.id);
+		const currentMachineId = await this.machineClient!.getMachines().then(machines => machines.find(m => m.isCurrent)?.id);
 
 		if (currentMachineId === undefined) {
 			await this.machineClient!.addCurrentMachine();
-			return await this.machineClient!.getMachines().then((machines) => machines.find((m) => m.isCurrent)!.id);
+			return await this.machineClient!.getMachines().then(machines => machines.find(m => m.isCurrent)!.id);
 		}
 
 		return currentMachineId;
@@ -269,7 +291,11 @@ export class EditSessionsWorkbenchService extends Disposable implements IEditSes
 			const existingSession = await this.getExistingSession();
 			if (existingSession) {
 				this.logService.info(`Found existing authentication session with ID ${existingSession.session.id}`);
-				return { sessionId: existingSession.session.id, token: existingSession.session.idToken ?? existingSession.session.accessToken, providerId: existingSession.session.providerId };
+				return {
+					sessionId: existingSession.session.id,
+					token: existingSession.session.idToken ?? existingSession.session.accessToken,
+					providerId: existingSession.session.providerId
+				};
 			} else {
 				this._didSignOut.fire();
 			}
@@ -282,7 +308,11 @@ export class EditSessionsWorkbenchService extends Disposable implements IEditSes
 			if (authenticationSessionInfo !== undefined) {
 				this.logService.info(`Using current authentication session with ID ${authenticationSessionInfo.id}`);
 				this.existingSessionId = authenticationSessionInfo.id;
-				return { sessionId: authenticationSessionInfo.id, token: authenticationSessionInfo.accessToken, providerId: authenticationSessionInfo.providerId };
+				return {
+					sessionId: authenticationSessionInfo.id,
+					token: authenticationSessionInfo.accessToken,
+					providerId: authenticationSessionInfo.providerId
+				};
 			}
 		}
 
@@ -296,7 +326,11 @@ export class EditSessionsWorkbenchService extends Disposable implements IEditSes
 		const authenticationSession = await this.getAccountPreference(reason);
 		if (authenticationSession !== undefined) {
 			this.existingSessionId = authenticationSession.id;
-			return { sessionId: authenticationSession.id, token: authenticationSession.idToken ?? authenticationSession.accessToken, providerId: authenticationSession.providerId };
+			return {
+				sessionId: authenticationSession.id,
+				token: authenticationSession.idToken ?? authenticationSession.accessToken,
+				providerId: authenticationSession.providerId
+			};
 		}
 
 		return undefined;
@@ -310,46 +344,65 @@ export class EditSessionsWorkbenchService extends Disposable implements IEditSes
 	 *
 	 * Prompts the user to pick an authentication option for storing and getting edit sessions.
 	 */
-	private async getAccountPreference(reason: 'read' | 'write'): Promise<AuthenticationSession & { providerId: string } | undefined> {
+	private async getAccountPreference(reason: 'read' | 'write'): Promise<(AuthenticationSession & { providerId: string }) | undefined> {
 		const disposables = new DisposableStore();
-		const quickpick = disposables.add(this.quickInputService.createQuickPick<ExistingSession | AuthenticationProviderOption | IQuickPickItem>({ useSeparators: true }));
+		const quickpick = disposables.add(
+			this.quickInputService.createQuickPick<ExistingSession | AuthenticationProviderOption | IQuickPickItem>({ useSeparators: true })
+		);
 		quickpick.ok = false;
-		quickpick.placeholder = reason === 'read' ? localize('choose account read placeholder', "Select an account to restore your working changes from the cloud") : localize('choose account placeholder', "Select an account to store your working changes in the cloud");
+		quickpick.placeholder =
+			reason === 'read'
+				? localize('choose account read placeholder', 'Select an account to restore your working changes from the cloud')
+				: localize('choose account placeholder', 'Select an account to store your working changes in the cloud');
 		quickpick.ignoreFocusOut = true;
 		quickpick.items = await this.createQuickpickItems();
 
 		return new Promise((resolve, reject) => {
-			disposables.add(quickpick.onDidHide((e) => {
-				reject(new CancellationError());
-				disposables.dispose();
-			}));
+			disposables.add(
+				quickpick.onDidHide(e => {
+					reject(new CancellationError());
+					disposables.dispose();
+				})
+			);
 
-			disposables.add(quickpick.onDidAccept(async (e) => {
-				const selection = quickpick.selectedItems[0];
-				const session = 'provider' in selection ? { ...await this.authenticationService.createSession(selection.provider.id, selection.provider.scopes), providerId: selection.provider.id } : ('session' in selection ? selection.session : undefined);
-				resolve(session);
-				quickpick.hide();
-			}));
+			disposables.add(
+				quickpick.onDidAccept(async e => {
+					const selection = quickpick.selectedItems[0];
+					const session =
+						'provider' in selection
+							? {
+									...(await this.authenticationService.createSession(selection.provider.id, selection.provider.scopes)),
+									providerId: selection.provider.id
+								}
+							: 'session' in selection
+								? selection.session
+								: undefined;
+					resolve(session);
+					quickpick.hide();
+				})
+			);
 
 			quickpick.show();
 		});
 	}
 
-	private async createQuickpickItems(): Promise<(ExistingSession | AuthenticationProviderOption | IQuickPickSeparator | IQuickPickItem & { canceledAuthentication: boolean })[]> {
-		const options: (ExistingSession | AuthenticationProviderOption | IQuickPickSeparator | IQuickPickItem & { canceledAuthentication: boolean })[] = [];
+	private async createQuickpickItems(): Promise<
+		(ExistingSession | AuthenticationProviderOption | IQuickPickSeparator | (IQuickPickItem & { canceledAuthentication: boolean }))[]
+	> {
+		const options: (ExistingSession | AuthenticationProviderOption | IQuickPickSeparator | (IQuickPickItem & { canceledAuthentication: boolean }))[] = [];
 
-		options.push({ type: 'separator', label: localize('signed in', "Signed In") });
+		options.push({ type: 'separator', label: localize('signed in', 'Signed In') });
 
 		const sessions = await this.getAllSessions();
 		options.push(...sessions);
 
-		options.push({ type: 'separator', label: localize('others', "Others") });
+		options.push({ type: 'separator', label: localize('others', 'Others') });
 
-		for (const authenticationProvider of (await this.getAuthenticationProviders())) {
+		for (const authenticationProvider of await this.getAuthenticationProviders()) {
 			const signedInForProvider = sessions.some(account => account.session.providerId === authenticationProvider.id);
 			if (!signedInForProvider || this.authenticationService.getProvider(authenticationProvider.id).supportsMultipleAccounts) {
 				const providerName = this.authenticationService.getProvider(authenticationProvider.id).label;
-				options.push({ label: localize('sign in using account', "Sign in with {0}", providerName), provider: authenticationProvider });
+				options.push({ label: localize('sign in using account', 'Sign in with {0}', providerName), provider: authenticationProvider });
 			}
 		}
 
@@ -427,7 +480,7 @@ export class EditSessionsWorkbenchService extends Disposable implements IEditSes
 
 	private async getExistingSession() {
 		const accounts = await this.getAllSessions();
-		return accounts.find((account) => account.session.id === this.existingSessionId);
+		return accounts.find(account => account.session.id === this.existingSessionId);
 	}
 
 	private async onDidChangeStorage(): Promise<void> {
@@ -435,7 +488,9 @@ export class EditSessionsWorkbenchService extends Disposable implements IEditSes
 		const previousSessionId = this.authenticationInfo?.sessionId;
 
 		if (previousSessionId !== newSessionId) {
-			this.logService.trace(`Resetting authentication state because authentication session ID preference changed from ${previousSessionId} to ${newSessionId}.`);
+			this.logService.trace(
+				`Resetting authentication state because authentication session ID preference changed from ${previousSessionId} to ${newSessionId}.`
+			);
 			this.authenticationInfo = undefined;
 			this.initialized = false;
 		}
@@ -461,71 +516,85 @@ export class EditSessionsWorkbenchService extends Disposable implements IEditSes
 		const that = this;
 		const id = 'workbench.editSessions.actions.signIn';
 		const when = ContextKeyExpr.and(ContextKeyExpr.equals(EDIT_SESSIONS_PENDING_KEY, false), ContextKeyExpr.equals(EDIT_SESSIONS_SIGNED_IN_KEY, false));
-		this._register(registerAction2(class ResetEditSessionAuthenticationAction extends Action2 {
-			constructor() {
-				super({
+		this._register(
+			registerAction2(
+				class ResetEditSessionAuthenticationAction extends Action2 {
+					constructor() {
+						super({
+							id,
+							title: localize('sign in', 'Turn on Cloud Changes...'),
+							category: EDIT_SESSION_SYNC_CATEGORY,
+							precondition: when,
+							menu: [
+								{
+									id: MenuId.CommandPalette
+								},
+								{
+									id: MenuId.AccountsContext,
+									group: '2_editSessions',
+									when
+								}
+							]
+						});
+					}
+
+					async run() {
+						return await that.initialize('write', false);
+					}
+				}
+			)
+		);
+
+		this._register(
+			MenuRegistry.appendMenuItem(MenuId.AccountsContext, {
+				group: '2_editSessions',
+				command: {
 					id,
-					title: localize('sign in', 'Turn on Cloud Changes...'),
-					category: EDIT_SESSION_SYNC_CATEGORY,
-					precondition: when,
-					menu: [{
-						id: MenuId.CommandPalette,
-					},
-					{
-						id: MenuId.AccountsContext,
-						group: '2_editSessions',
-						when,
-					}]
-				});
-			}
-
-			async run() {
-				return await that.initialize('write', false);
-			}
-		}));
-
-		this._register(MenuRegistry.appendMenuItem(MenuId.AccountsContext, {
-			group: '2_editSessions',
-			command: {
-				id,
-				title: localize('sign in badge', 'Turn on Cloud Changes... (1)'),
-			},
-			when: ContextKeyExpr.and(ContextKeyExpr.equals(EDIT_SESSIONS_PENDING_KEY, true), ContextKeyExpr.equals(EDIT_SESSIONS_SIGNED_IN_KEY, false))
-		}));
+					title: localize('sign in badge', 'Turn on Cloud Changes... (1)')
+				},
+				when: ContextKeyExpr.and(ContextKeyExpr.equals(EDIT_SESSIONS_PENDING_KEY, true), ContextKeyExpr.equals(EDIT_SESSIONS_SIGNED_IN_KEY, false))
+			})
+		);
 	}
 
 	private registerResetAuthenticationAction() {
 		const that = this;
-		this._register(registerAction2(class ResetEditSessionAuthenticationAction extends Action2 {
-			constructor() {
-				super({
-					id: 'workbench.editSessions.actions.resetAuth',
-					title: localize('reset auth.v3', 'Turn off Cloud Changes...'),
-					category: EDIT_SESSION_SYNC_CATEGORY,
-					precondition: ContextKeyExpr.equals(EDIT_SESSIONS_SIGNED_IN_KEY, true),
-					menu: [{
-						id: MenuId.CommandPalette,
-					},
-					{
-						id: MenuId.AccountsContext,
-						group: '2_editSessions',
-						when: ContextKeyExpr.equals(EDIT_SESSIONS_SIGNED_IN_KEY, true),
-					}]
-				});
-			}
-
-			async run() {
-				const result = await that.dialogService.confirm({
-					message: localize('sign out of cloud changes clear data prompt', 'Do you want to disable storing working changes in the cloud?'),
-					checkbox: { label: localize('delete all cloud changes', 'Delete all stored data from the cloud.') }
-				});
-				if (result.confirmed) {
-					if (result.checkboxChecked) {
-						that.storeClient?.deleteResource('editSessions', null);
+		this._register(
+			registerAction2(
+				class ResetEditSessionAuthenticationAction extends Action2 {
+					constructor() {
+						super({
+							id: 'workbench.editSessions.actions.resetAuth',
+							title: localize('reset auth.v3', 'Turn off Cloud Changes...'),
+							category: EDIT_SESSION_SYNC_CATEGORY,
+							precondition: ContextKeyExpr.equals(EDIT_SESSIONS_SIGNED_IN_KEY, true),
+							menu: [
+								{
+									id: MenuId.CommandPalette
+								},
+								{
+									id: MenuId.AccountsContext,
+									group: '2_editSessions',
+									when: ContextKeyExpr.equals(EDIT_SESSIONS_SIGNED_IN_KEY, true)
+								}
+							]
+						});
 					}
-					that.clearAuthenticationPreference();
+
+					async run() {
+						const result = await that.dialogService.confirm({
+							message: localize('sign out of cloud changes clear data prompt', 'Do you want to disable storing working changes in the cloud?'),
+							checkbox: { label: localize('delete all cloud changes', 'Delete all stored data from the cloud.') }
+						});
+						if (result.confirmed) {
+							if (result.checkboxChecked) {
+								that.storeClient?.deleteResource('editSessions', null);
+							}
+							that.clearAuthenticationPreference();
+						}
+					}
 				}
-			}
-		}));
+			)
+		);
 	}
 }

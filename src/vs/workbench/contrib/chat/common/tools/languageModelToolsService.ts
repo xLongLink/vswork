@@ -26,7 +26,25 @@ import { createDecorator } from '../../../../../platform/instantiation/common/in
 import { IProgress } from '../../../../../platform/progress/common/progress.js';
 import { ChatRequestToolReferenceEntry } from '../attachments/chatVariableEntries.js';
 import { IVariableReference } from '../chatModes.js';
-import { ConfirmedReason, IChatAgentFeedbackReviewConfirmationData, IChatAutomationConfigurationData, IChatAutomationConfiguredData, IChatConnectorSuggestionData, IChatExtensionsContent, IChatGeneratedImageData, IChatModifiedFilesConfirmationData, IChatSearchToolInvocationData, IChatSessionTargetData, IChatSimpleToolInvocationData, IChatSubagentToolInvocationData, IChatTodoListContent, IChatToolInputInvocationData, IChatToolInvocation, ToolDeniedReason, type IChatTerminalToolInvocationData } from '../chatService/chatService.js';
+import {
+	ConfirmedReason,
+	IChatAgentFeedbackReviewConfirmationData,
+	IChatAutomationConfigurationData,
+	IChatAutomationConfiguredData,
+	IChatConnectorSuggestionData,
+	IChatExtensionsContent,
+	IChatGeneratedImageData,
+	IChatModifiedFilesConfirmationData,
+	IChatSearchToolInvocationData,
+	IChatSessionTargetData,
+	IChatSimpleToolInvocationData,
+	IChatSubagentToolInvocationData,
+	IChatTodoListContent,
+	IChatToolInputInvocationData,
+	IChatToolInvocation,
+	ToolDeniedReason,
+	type IChatTerminalToolInvocationData
+} from '../chatService/chatService.js';
 import { ILanguageModelChatMetadata, LanguageModelPartAudience } from '../languageModels.js';
 import { UserSelectedTools } from '../participants/chatAgents.js';
 import { PromptElementJSON, stringifyPromptElementJSON } from './promptTsxTypes.js';
@@ -95,11 +113,12 @@ export function toolMatchesModel(toolData: IToolData, model: ILanguageModelChatM
 		return true;
 	}
 	// Check if any selector matches the model (OR logic)
-	return toolData.models.some(selector =>
-		(!selector.id || selector.id === model.id) &&
-		(!selector.vendor || selector.vendor === model.vendor) &&
-		(!selector.family || selector.family === model.family) &&
-		(!selector.version || selector.version === model.version)
+	return toolData.models.some(
+		selector =>
+			(!selector.id || selector.id === model.id) &&
+			(!selector.vendor || selector.vendor === model.vendor) &&
+			(!selector.family || selector.family === model.family) &&
+			(!selector.version || selector.version === model.version)
 	);
 }
 
@@ -113,52 +132,59 @@ export type ToolProgress = IProgress<IToolProgressStep>;
 
 export type ToolDataSource =
 	| {
-		type: 'extension';
-		label: string;
-		extensionId: ExtensionIdentifier;
-	}
+			type: 'extension';
+			label: string;
+			extensionId: ExtensionIdentifier;
+	  }
 	| {
-		type: 'mcp';
-		label: string;
-		serverLabel: string | undefined;
-		instructions: string | undefined;
-		collectionId: string;
-		definitionId: string;
-	}
+			type: 'mcp';
+			label: string;
+			serverLabel: string | undefined;
+			instructions: string | undefined;
+			collectionId: string;
+			definitionId: string;
+	  }
 	| {
-		type: 'user';
-		label: string;
-		file: URI;
-	}
+			type: 'user';
+			label: string;
+			file: URI;
+	  }
 	| {
-		type: 'internal';
-		label: string;
-	} | {
-		type: 'agent-host-mcp';
-		label: string;
-	} | {
-		type: 'external';
-		label: string;
-	};
+			type: 'internal';
+			label: string;
+	  }
+	| {
+			type: 'agent-host-mcp';
+			label: string;
+	  }
+	| {
+			type: 'external';
+			label: string;
+	  };
 
 export namespace ToolDataSource {
-
 	export const Internal: ToolDataSource = { type: 'internal', label: 'Built-In' };
 
 	/** Agent Host MCP invocations are not registered with the workbench MCP service. */
-	export const AgentHostMcp: ToolDataSource = { type: 'agent-host-mcp', label: localize('agentHostMcp', "Agent Host MCP") };
+	export const AgentHostMcp: ToolDataSource = { type: 'agent-host-mcp', label: localize('agentHostMcp', 'Agent Host MCP') };
 
 	/** External tools may not be contributed or invoked, but may be invoked externally and described in an IChatToolInvocationSerialized */
 	export const External: ToolDataSource = { type: 'external', label: 'External' };
 
 	export function toKey(source: ToolDataSource): string {
 		switch (source.type) {
-			case 'extension': return `extension:${source.extensionId.value}`;
-			case 'mcp': return `mcp:${source.collectionId}:${source.definitionId}`;
-			case 'user': return `user:${source.file.toString()}`;
-			case 'internal': return 'internal';
-			case 'agent-host-mcp': return 'agent-host-mcp';
-			case 'external': return 'external';
+			case 'extension':
+				return `extension:${source.extensionId.value}`;
+			case 'mcp':
+				return `mcp:${source.collectionId}:${source.definitionId}`;
+			case 'user':
+				return `user:${source.file.toString()}`;
+			case 'internal':
+				return 'internal';
+			case 'agent-host-mcp':
+				return 'agent-host-mcp';
+			case 'external':
+				return 'external';
 		}
 	}
 
@@ -210,7 +236,21 @@ export interface IToolInvocation {
 	 * Lets us add some nicer UI to toolcalls that came from a sub-agent, but in the long run, this should probably just be rendered in a similar way to thinking text + tool call groups
 	 */
 	subAgentInvocationId?: string;
-	toolSpecificData?: IChatTerminalToolInvocationData | IChatToolInputInvocationData | IChatExtensionsContent | IChatTodoListContent | IChatSubagentToolInvocationData | IChatSimpleToolInvocationData | IChatSearchToolInvocationData | IChatModifiedFilesConfirmationData | IChatAgentFeedbackReviewConfirmationData | IChatSessionTargetData | IChatGeneratedImageData | IChatAutomationConfigurationData | IChatAutomationConfiguredData | IChatConnectorSuggestionData;
+	toolSpecificData?:
+		| IChatTerminalToolInvocationData
+		| IChatToolInputInvocationData
+		| IChatExtensionsContent
+		| IChatTodoListContent
+		| IChatSubagentToolInvocationData
+		| IChatSimpleToolInvocationData
+		| IChatSearchToolInvocationData
+		| IChatModifiedFilesConfirmationData
+		| IChatAgentFeedbackReviewConfirmationData
+		| IChatSessionTargetData
+		| IChatGeneratedImageData
+		| IChatAutomationConfigurationData
+		| IChatAutomationConfiguredData
+		| IChatConnectorSuggestionData;
 	modelId?: string;
 	userSelectedTools?: UserSelectedTools;
 	/** The label of the custom button selected by the user during confirmation, if custom buttons were used. */
@@ -326,7 +366,19 @@ export function isToolResultOutputDetails(obj: any): obj is IToolResultOutputDet
 
 export interface IToolResult {
 	content: (IToolResultPromptTsxPart | IToolResultTextPart | IToolResultDataPart)[];
-	toolSpecificData?: IChatTerminalToolInvocationData | IChatToolInputInvocationData | IChatExtensionsContent | IChatTodoListContent | IChatSubagentToolInvocationData | IChatSimpleToolInvocationData | IChatSearchToolInvocationData | IChatModifiedFilesConfirmationData | IChatAgentFeedbackReviewConfirmationData | IChatSessionTargetData | IChatGeneratedImageData | IChatAutomationConfiguredData;
+	toolSpecificData?:
+		| IChatTerminalToolInvocationData
+		| IChatToolInputInvocationData
+		| IChatExtensionsContent
+		| IChatTodoListContent
+		| IChatSubagentToolInvocationData
+		| IChatSimpleToolInvocationData
+		| IChatSearchToolInvocationData
+		| IChatModifiedFilesConfirmationData
+		| IChatAgentFeedbackReviewConfirmationData
+		| IChatSessionTargetData
+		| IChatGeneratedImageData
+		| IChatAutomationConfiguredData;
 	toolResultMessage?: string | IMarkdownString;
 	toolResultDetails?: Array<URI | Location> | IToolResultInputOutputDetails | IToolResultOutputDetails;
 	toolResultError?: string | boolean;
@@ -336,16 +388,23 @@ export interface IToolResult {
 }
 
 export function toolContentToA11yString(part: IToolResult['content']) {
-	return part.map(p => {
-		switch (p.kind) {
-			case 'promptTsx':
-				return stringifyPromptTsxPart(p);
-			case 'text':
-				return p.value;
-			case 'data':
-				return localize('toolResultDataPartA11y', "{0} of {1} binary data", ByteSize.formatSize(p.value.data.byteLength), p.value.mimeType || 'unknown');
-		}
-	}).join(', ');
+	return part
+		.map(p => {
+			switch (p.kind) {
+				case 'promptTsx':
+					return stringifyPromptTsxPart(p);
+				case 'text':
+					return p.value;
+				case 'data':
+					return localize(
+						'toolResultDataPartA11y',
+						'{0} of {1} binary data',
+						ByteSize.formatSize(p.value.data.byteLength),
+						p.value.mimeType || 'unknown'
+					);
+			}
+		})
+		.join(', ');
 }
 
 export function toolResultHasBuffers(result: IToolResult): boolean {
@@ -381,10 +440,10 @@ export interface IToolResultDataPart {
 export type IToolApprovalReason =
 	| { readonly status: 'loading' }
 	| {
-		readonly status: 'complete';
-		readonly explanation: string | IMarkdownString;
-		readonly safety: number;
-	};
+			readonly status: 'complete';
+			readonly explanation: string | IMarkdownString;
+			readonly safety: number;
+	  };
 
 export interface IToolConfirmationMessages {
 	/** Title for the confirmation. If set, the user will be asked to confirm execution of the tool */
@@ -463,7 +522,21 @@ export interface IPreparedToolInvocation {
 	presentation?: ToolInvocationPresentation;
 	icon?: ThemeIcon;
 	source?: Extract<ToolDataSource, { type: 'agent-host-mcp' }>;
-	toolSpecificData?: IChatTerminalToolInvocationData | IChatToolInputInvocationData | IChatExtensionsContent | IChatTodoListContent | IChatSubagentToolInvocationData | IChatSimpleToolInvocationData | IChatSearchToolInvocationData | IChatModifiedFilesConfirmationData | IChatAgentFeedbackReviewConfirmationData | IChatSessionTargetData | IChatGeneratedImageData | IChatAutomationConfigurationData | IChatAutomationConfiguredData | IChatConnectorSuggestionData;
+	toolSpecificData?:
+		| IChatTerminalToolInvocationData
+		| IChatToolInputInvocationData
+		| IChatExtensionsContent
+		| IChatTodoListContent
+		| IChatSubagentToolInvocationData
+		| IChatSimpleToolInvocationData
+		| IChatSearchToolInvocationData
+		| IChatModifiedFilesConfirmationData
+		| IChatAgentFeedbackReviewConfirmationData
+		| IChatSessionTargetData
+		| IChatGeneratedImageData
+		| IChatAutomationConfigurationData
+		| IChatAutomationConfiguredData
+		| IChatConnectorSuggestionData;
 }
 
 export interface IToolImpl {
@@ -494,14 +567,11 @@ export interface IToolSet {
 	getTools(r?: IReader): Iterable<IToolData>;
 }
 
-
-
 /**
-* Maps tools and tool sets to their enablement state. Use a class to control creation of the map and ensure
-* that it is not mutated after creation.
-*/
+ * Maps tools and tool sets to their enablement state. Use a class to control creation of the map and ensure
+ * that it is not mutated after creation.
+ */
 export class ToolAndToolSetEnablementMap implements Iterable<[IToolData | IToolSet, boolean]> {
-
 	static fromEntries(entries: Iterable<[IToolData | IToolSet, boolean]>): ToolAndToolSetEnablementMap {
 		return new ToolAndToolSetEnablementMap(new Map(entries));
 	}
@@ -510,8 +580,7 @@ export class ToolAndToolSetEnablementMap implements Iterable<[IToolData | IToolS
 		return new ToolAndToolSetEnablementMap(new Map(map));
 	}
 
-	private constructor(private readonly _map: Map<IToolData | IToolSet, boolean>) {
-	}
+	private constructor(private readonly _map: Map<IToolData | IToolSet, boolean>) {}
 
 	[Symbol.iterator](): IterableIterator<[IToolData | IToolSet, boolean]> {
 		return this._map[Symbol.iterator]();
@@ -539,7 +608,6 @@ export function isToolSet(obj: IToolData | IToolSet | undefined): obj is IToolSe
 }
 
 export class ToolSet implements IToolSet {
-
 	protected readonly _tools = new ObservableSet<IToolData>();
 
 	protected readonly _toolSets = new ObservableSet<IToolSet>();
@@ -559,12 +627,13 @@ export class ToolSet implements IToolSet {
 		readonly legacyFullNames: string[] | undefined,
 		readonly deprecated: boolean | undefined,
 		readonly hiddenInToolsPicker: boolean | undefined,
-		private readonly _contextKeyService: IContextKeyService,
+		private readonly _contextKeyService: IContextKeyService
 	) {
-
 		this.isHomogenous = derived(r => {
-			return !Iterable.some(this._tools.observable.read(r), tool => !ToolDataSource.equals(tool.source, this.source))
-				&& !Iterable.some(this._toolSets.observable.read(r), toolSet => !ToolDataSource.equals(toolSet.source, this.source));
+			return (
+				!Iterable.some(this._tools.observable.read(r), tool => !ToolDataSource.equals(tool.source, this.source)) &&
+				!Iterable.some(this._toolSets.observable.read(r), toolSet => !ToolDataSource.equals(toolSet.source, this.source))
+			);
 		});
 	}
 
@@ -647,14 +716,16 @@ export class ToolSetForModel {
 	constructor(
 		private readonly _toolSet: IToolSet,
 		private readonly model: ILanguageModelChatMetadata | undefined,
-		private readonly toolFilter?: (toolData: IToolData) => boolean,
-	) { }
+		private readonly toolFilter?: (toolData: IToolData) => boolean
+	) {}
 
 	public getTools(r?: IReader): Iterable<IToolData> {
-		return Iterable.filter(this._toolSet.getTools(r), toolData => toolMatchesModel(toolData, this.model) && (!this.toolFilter || this.toolFilter(toolData)));
+		return Iterable.filter(
+			this._toolSet.getTools(r),
+			toolData => toolMatchesModel(toolData, this.model) && (!this.toolFilter || this.toolFilter(toolData))
+		);
 	}
 }
-
 
 export interface IBeginToolCallOptions {
 	toolCallId: string;
@@ -756,7 +827,12 @@ export interface ILanguageModelToolsService {
 	getToolSetsForModel(model: ILanguageModelChatMetadata | undefined, reader?: IReader): Iterable<IToolSet>;
 	getToolSet(id: string): IToolSet | undefined;
 	getToolSetByName(name: string): IToolSet | undefined;
-	createToolSet(source: ToolDataSource, id: string, referenceName: string, options?: { icon?: ThemeIcon; description?: string; detail?: string; legacyFullNames?: string[]; deprecated?: boolean; hiddenInToolsPicker?: boolean }): ToolSet & IDisposable;
+	createToolSet(
+		source: ToolDataSource,
+		id: string,
+		referenceName: string,
+		options?: { icon?: ThemeIcon; description?: string; detail?: string; legacyFullNames?: string[]; deprecated?: boolean; hiddenInToolsPicker?: boolean }
+	): ToolSet & IDisposable;
 
 	// tool names in prompt and agent files ('full reference names')
 	getFullReferenceNames(): Iterable<string>;
@@ -783,7 +859,6 @@ export interface ILanguageModelToolsService {
 	toToolReferences(variableReferences: readonly IVariableReference[]): ChatRequestToolReferenceEntry[];
 }
 
-
 export function createToolSchemaUri(toolOrId: IToolData | string): URI {
 	if (typeof toolOrId !== 'string') {
 		toolOrId = toolOrId.id;
@@ -804,5 +879,4 @@ export namespace SpecedToolAliases {
 export namespace VSCodeToolReference {
 	export const runSubagent = 'runSubagent';
 	export const vscode = 'vscode';
-
 }

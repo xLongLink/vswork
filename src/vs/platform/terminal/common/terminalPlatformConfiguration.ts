@@ -30,7 +30,7 @@ export const terminalColorSchema: IJSONSchema = {
 export const terminalIconSchema: IJSONSchema = {
 	type: 'string',
 	enum: Array.from(getAllCodicons(), icon => icon.id),
-	markdownEnumDescriptions: Array.from(getAllCodicons(), icon => `$(${icon.id})`),
+	markdownEnumDescriptions: Array.from(getAllCodicons(), icon => `$(${icon.id})`)
 };
 
 export const terminalProfileBaseProperties: IJSONSchemaMap = {
@@ -50,7 +50,10 @@ export const terminalProfileBaseProperties: IJSONSchemaMap = {
 		...terminalColorSchema
 	},
 	env: {
-		markdownDescription: localize('terminalProfile.env', "An object with environment variables that will be added to the terminal profile process. Set to `null` to delete environment variables from the base environment."),
+		markdownDescription: localize(
+			'terminalProfile.env',
+			'An object with environment variables that will be added to the terminal profile process. Set to `null` to delete environment variables from the base environment.'
+		),
 		type: 'object',
 		additionalProperties: {
 			type: ['string', 'null']
@@ -64,14 +67,20 @@ const terminalProfileSchema: IJSONSchema = {
 	required: ['path'],
 	properties: {
 		path: {
-			description: localize('terminalProfile.path', 'A single path to a shell executable or an array of paths that will be used as fallbacks when one fails.'),
+			description: localize(
+				'terminalProfile.path',
+				'A single path to a shell executable or an array of paths that will be used as fallbacks when one fails.'
+			),
 			type: ['string', 'array'],
 			items: {
 				type: 'string'
 			}
 		},
 		overrideName: {
-			description: localize('terminalProfile.overrideName', 'Whether or not to replace the dynamic terminal title that detects what program is running with the static profile name.'),
+			description: localize(
+				'terminalProfile.overrideName',
+				'Whether or not to replace the dynamic terminal title that detects what program is running with the static profile name.'
+			),
 			type: 'boolean'
 		},
 		...terminalProfileBaseProperties
@@ -100,7 +109,7 @@ function createTerminalProfileMarkdownDescription(platform: Platform.Linux | Pla
 			key: 'terminal.integrated.profile',
 			comment: ['{0} is the platform, {1} is a code block, {2} and {3} are a link start and end']
 		},
-		"A set of terminal profile customizations for {0} which allows adding, removing or changing how terminals are launched. Profiles are made up of a mandatory path, optional arguments and other presentation options.\n\nTo override an existing profile use its profile name as the key, for example:\n\n{1}\n\n{2}Read more about configuring profiles{3}.",
+		'A set of terminal profile customizations for {0} which allows adding, removing or changing how terminals are launched. Profiles are made up of a mandatory path, optional arguments and other presentation options.\n\nTo override an existing profile use its profile name as the key, for example:\n\n{1}\n\n{2}Read more about configuring profiles{3}.',
 		PlatformToString(platform),
 		'```json\n"terminal.integrated.profile.' + key + '": {\n  "bash": null\n}\n```',
 		'[',
@@ -111,18 +120,18 @@ function createTerminalProfileMarkdownDescription(platform: Platform.Linux | Pla
 const terminalPlatformConfiguration: IConfigurationNode = {
 	id: 'terminal',
 	order: 100,
-	title: localize('terminalIntegratedConfigurationTitle', "Integrated Terminal"),
+	title: localize('terminalIntegratedConfigurationTitle', 'Integrated Terminal'),
 	type: 'object',
 	properties: {
 		[TerminalSettingId.AutomationProfileLinux]: {
 			restricted: true,
-			markdownDescription: localize('terminal.integrated.automationProfile.linux', "The terminal profile to use on Linux for automation-related terminal usage like tasks and debug."),
+			markdownDescription: localize(
+				'terminal.integrated.automationProfile.linux',
+				'The terminal profile to use on Linux for automation-related terminal usage like tasks and debug.'
+			),
 			type: ['object', 'null'],
 			default: null,
-			'anyOf': [
-				{ type: 'null' },
-				terminalAutomationProfileSchema
-			],
+			'anyOf': [{ type: 'null' }, terminalAutomationProfileSchema],
 			defaultSnippets: [
 				{
 					body: {
@@ -134,13 +143,13 @@ const terminalPlatformConfiguration: IConfigurationNode = {
 		},
 		[TerminalSettingId.AutomationProfileMacOs]: {
 			restricted: true,
-			markdownDescription: localize('terminal.integrated.automationProfile.osx', "The terminal profile to use on macOS for automation-related terminal usage like tasks and debug."),
+			markdownDescription: localize(
+				'terminal.integrated.automationProfile.osx',
+				'The terminal profile to use on macOS for automation-related terminal usage like tasks and debug.'
+			),
 			type: ['object', 'null'],
 			default: null,
-			'anyOf': [
-				{ type: 'null' },
-				terminalAutomationProfileSchema
-			],
+			'anyOf': [{ type: 'null' }, terminalAutomationProfileSchema],
 			defaultSnippets: [
 				{
 					body: {
@@ -152,13 +161,14 @@ const terminalPlatformConfiguration: IConfigurationNode = {
 		},
 		[TerminalSettingId.AutomationProfileWindows]: {
 			restricted: true,
-			markdownDescription: localize('terminal.integrated.automationProfile.windows', "The terminal profile to use for automation-related terminal usage like tasks and debug. This setting will currently be ignored if {0} (now deprecated) is set.", '`terminal.integrated.automationShell.windows`'),
+			markdownDescription: localize(
+				'terminal.integrated.automationProfile.windows',
+				'The terminal profile to use for automation-related terminal usage like tasks and debug. This setting will currently be ignored if {0} (now deprecated) is set.',
+				'`terminal.integrated.automationShell.windows`'
+			),
 			type: ['object', 'null'],
 			default: null,
-			'anyOf': [
-				{ type: 'null' },
-				terminalAutomationProfileSchema
-			],
+			'anyOf': [{ type: 'null' }, terminalAutomationProfileSchema],
 			defaultSnippets: [
 				{
 					body: {
@@ -170,14 +180,15 @@ const terminalPlatformConfiguration: IConfigurationNode = {
 		},
 		[TerminalSettingId.AgentHostProfileLinux]: {
 			restricted: true,
-			markdownDescription: localize('terminal.integrated.agentHostProfile.linux', "The terminal profile to use on Linux for agent host terminals, including shells launched by AI agent tools. Accepts either a profile name from {0} or an inline profile object. When unset, falls back to {1}. Currently applies to the local agent host. Only the executable `path` is honored today; `args` and `env` from the profile are ignored. Remote agent hosts need remote-side shell configuration because local resolved paths may be invalid on the remote.", '`#terminal.integrated.profiles.linux#`', '`#terminal.integrated.defaultProfile.linux#`'),
+			markdownDescription: localize(
+				'terminal.integrated.agentHostProfile.linux',
+				'The terminal profile to use on Linux for agent host terminals, including shells launched by AI agent tools. Accepts either a profile name from {0} or an inline profile object. When unset, falls back to {1}. Currently applies to the local agent host. Only the executable `path` is honored today; `args` and `env` from the profile are ignored. Remote agent hosts need remote-side shell configuration because local resolved paths may be invalid on the remote.',
+				'`#terminal.integrated.profiles.linux#`',
+				'`#terminal.integrated.defaultProfile.linux#`'
+			),
 			type: ['string', 'object', 'null'],
 			default: null,
-			'anyOf': [
-				{ type: 'null' },
-				{ type: 'string' },
-				terminalAutomationProfileSchema
-			],
+			'anyOf': [{ type: 'null' }, { type: 'string' }, terminalAutomationProfileSchema],
 			defaultSnippets: [
 				{
 					body: {
@@ -189,14 +200,15 @@ const terminalPlatformConfiguration: IConfigurationNode = {
 		},
 		[TerminalSettingId.AgentHostProfileMacOs]: {
 			restricted: true,
-			markdownDescription: localize('terminal.integrated.agentHostProfile.osx', "The terminal profile to use on macOS for agent host terminals, including shells launched by AI agent tools. Accepts either a profile name from {0} or an inline profile object. When unset, falls back to {1}. Currently applies to the local agent host. Only the executable `path` is honored today; `args` and `env` from the profile are ignored. Remote agent hosts need remote-side shell configuration because local resolved paths may be invalid on the remote.", '`#terminal.integrated.profiles.osx#`', '`#terminal.integrated.defaultProfile.osx#`'),
+			markdownDescription: localize(
+				'terminal.integrated.agentHostProfile.osx',
+				'The terminal profile to use on macOS for agent host terminals, including shells launched by AI agent tools. Accepts either a profile name from {0} or an inline profile object. When unset, falls back to {1}. Currently applies to the local agent host. Only the executable `path` is honored today; `args` and `env` from the profile are ignored. Remote agent hosts need remote-side shell configuration because local resolved paths may be invalid on the remote.',
+				'`#terminal.integrated.profiles.osx#`',
+				'`#terminal.integrated.defaultProfile.osx#`'
+			),
 			type: ['string', 'object', 'null'],
 			default: null,
-			'anyOf': [
-				{ type: 'null' },
-				{ type: 'string' },
-				terminalAutomationProfileSchema
-			],
+			'anyOf': [{ type: 'null' }, { type: 'string' }, terminalAutomationProfileSchema],
 			defaultSnippets: [
 				{
 					body: {
@@ -208,14 +220,15 @@ const terminalPlatformConfiguration: IConfigurationNode = {
 		},
 		[TerminalSettingId.AgentHostProfileWindows]: {
 			restricted: true,
-			markdownDescription: localize('terminal.integrated.agentHostProfile.windows', "The terminal profile to use on Windows for agent host terminals, including shells launched by AI agent tools. Accepts either a profile name from {0} or an inline profile object. When unset, falls back to {1}. Currently applies to the local agent host. Only the executable `path` is honored today; `args` and `env` from the profile are ignored. Remote agent hosts need remote-side shell configuration because local resolved paths may be invalid on the remote.", '`#terminal.integrated.profiles.windows#`', '`#terminal.integrated.defaultProfile.windows#`'),
+			markdownDescription: localize(
+				'terminal.integrated.agentHostProfile.windows',
+				'The terminal profile to use on Windows for agent host terminals, including shells launched by AI agent tools. Accepts either a profile name from {0} or an inline profile object. When unset, falls back to {1}. Currently applies to the local agent host. Only the executable `path` is honored today; `args` and `env` from the profile are ignored. Remote agent hosts need remote-side shell configuration because local resolved paths may be invalid on the remote.',
+				'`#terminal.integrated.profiles.windows#`',
+				'`#terminal.integrated.defaultProfile.windows#`'
+			),
 			type: ['string', 'object', 'null'],
 			default: null,
-			'anyOf': [
-				{ type: 'null' },
-				{ type: 'string' },
-				terminalAutomationProfileSchema
-			],
+			'anyOf': [{ type: 'null' }, { type: 'string' }, terminalAutomationProfileSchema],
 			defaultSnippets: [
 				{
 					body: {
@@ -232,19 +245,16 @@ const terminalPlatformConfiguration: IConfigurationNode = {
 			default: {
 				'PowerShell': {
 					source: 'PowerShell',
-					icon: Codicon.terminalPowershell.id,
+					icon: Codicon.terminalPowershell.id
 				},
 				'Command Prompt': {
-					path: [
-						'${env:windir}\\Sysnative\\cmd.exe',
-						'${env:windir}\\System32\\cmd.exe'
-					],
+					path: ['${env:windir}\\Sysnative\\cmd.exe', '${env:windir}\\System32\\cmd.exe'],
 					args: [],
-					icon: Codicon.terminalCmd.id,
+					icon: Codicon.terminalCmd.id
 				},
 				'Git Bash': {
 					source: 'Git Bash',
-					icon: Codicon.terminalGitBash.id,
+					icon: Codicon.terminalGitBash.id
 				}
 			},
 			additionalProperties: {
@@ -254,7 +264,10 @@ const terminalPlatformConfiguration: IConfigurationNode = {
 						required: ['source'],
 						properties: {
 							source: {
-								description: localize('terminalProfile.windowsSource', 'A profile source that will auto detect the paths to the shell. Note that non-standard executable locations are not supported and must be created manually in a new profile.'),
+								description: localize(
+									'terminalProfile.windowsSource',
+									'A profile source that will auto detect the paths to the shell. Note that non-standard executable locations are not supported and must be created manually in a new profile.'
+								),
 								enum: ['PowerShell', 'Git Bash']
 							},
 							...terminalProfileBaseProperties
@@ -394,24 +407,34 @@ const terminalPlatformConfiguration: IConfigurationNode = {
 		},
 		[TerminalSettingId.InheritEnv]: {
 			scope: ConfigurationScope.APPLICATION,
-			description: localize('terminal.integrated.inheritEnv', "Whether new shells should inherit their environment from VS Code, which may source a login shell to ensure $PATH and other development variables are initialized. This has no effect on Windows."),
+			description: localize(
+				'terminal.integrated.inheritEnv',
+				'Whether new shells should inherit their environment from VS Code, which may source a login shell to ensure $PATH and other development variables are initialized. This has no effect on Windows.'
+			),
 			type: 'boolean',
 			default: true
 		},
 		[TerminalSettingId.PersistentSessionScrollback]: {
 			scope: ConfigurationScope.APPLICATION,
-			markdownDescription: localize('terminal.integrated.persistentSessionScrollback', "Controls the maximum amount of lines that will be restored when reconnecting to a persistent terminal session. Increasing this will restore more lines of scrollback at the cost of more memory and increase the time it takes to connect to terminals on start up. This setting requires a restart to take effect and should be set to a value less than or equal to `#terminal.integrated.scrollback#`."),
+			markdownDescription: localize(
+				'terminal.integrated.persistentSessionScrollback',
+				'Controls the maximum amount of lines that will be restored when reconnecting to a persistent terminal session. Increasing this will restore more lines of scrollback at the cost of more memory and increase the time it takes to connect to terminals on start up. This setting requires a restart to take effect and should be set to a value less than or equal to `#terminal.integrated.scrollback#`.'
+			),
 			type: 'number',
 			default: 100
 		},
 		[TerminalSettingId.ShowLinkHover]: {
 			scope: ConfigurationScope.APPLICATION,
-			description: localize('terminal.integrated.showLinkHover', "Whether to show hovers for links in the terminal output."),
+			description: localize('terminal.integrated.showLinkHover', 'Whether to show hovers for links in the terminal output.'),
 			type: 'boolean',
 			default: true
 		},
 		[TerminalSettingId.IgnoreProcessNames]: {
-			markdownDescription: localize('terminal.integrated.confirmIgnoreProcesses', "A set of process names to ignore when using the {0} setting.", '`#terminal.integrated.confirmOnKill#`'),
+			markdownDescription: localize(
+				'terminal.integrated.confirmIgnoreProcesses',
+				'A set of process names to ignore when using the {0} setting.',
+				'`#terminal.integrated.confirmOnKill#`'
+			),
 			type: 'array',
 			items: {
 				type: 'string',
@@ -423,7 +446,7 @@ const terminalPlatformConfiguration: IConfigurationNode = {
 				'oh-my-posh',
 				// Git bash may runs a subprocess of itself (bin\bash.exe -> usr\bin\bash.exe)
 				'bash',
-				'zsh',
+				'zsh'
 			]
 		}
 	}
@@ -438,7 +461,10 @@ export function registerTerminalPlatformConfiguration() {
 }
 
 let defaultProfilesConfiguration: IConfigurationNode | undefined;
-export function registerTerminalDefaultProfileConfiguration(detectedProfiles?: { os: OperatingSystem; profiles: ITerminalProfile[] }, extensionContributedProfiles?: readonly IExtensionTerminalProfile[]) {
+export function registerTerminalDefaultProfileConfiguration(
+	detectedProfiles?: { os: OperatingSystem; profiles: ITerminalProfile[] },
+	extensionContributedProfiles?: readonly IExtensionTerminalProfile[]
+) {
 	const registry = Registry.as<IConfigurationRegistry>(Extensions.Configuration);
 	let profileEnum;
 	if (detectedProfiles) {
@@ -448,12 +474,12 @@ export function registerTerminalDefaultProfileConfiguration(detectedProfiles?: {
 	defaultProfilesConfiguration = {
 		id: 'terminal',
 		order: 100,
-		title: localize('terminalIntegratedConfigurationTitle', "Integrated Terminal"),
+		title: localize('terminalIntegratedConfigurationTitle', 'Integrated Terminal'),
 		type: 'object',
 		properties: {
 			[TerminalSettingId.DefaultProfileLinux]: {
 				restricted: true,
-				markdownDescription: localize('terminal.integrated.defaultProfile.linux', "The default terminal profile on Linux."),
+				markdownDescription: localize('terminal.integrated.defaultProfile.linux', 'The default terminal profile on Linux.'),
 				type: ['string', 'null'],
 				default: null,
 				enum: detectedProfiles?.os === OperatingSystem.Linux ? profileEnum?.values : undefined,
@@ -461,7 +487,7 @@ export function registerTerminalDefaultProfileConfiguration(detectedProfiles?: {
 			},
 			[TerminalSettingId.DefaultProfileMacOs]: {
 				restricted: true,
-				markdownDescription: localize('terminal.integrated.defaultProfile.osx', "The default terminal profile on macOS."),
+				markdownDescription: localize('terminal.integrated.defaultProfile.osx', 'The default terminal profile on macOS.'),
 				type: ['string', 'null'],
 				default: null,
 				enum: detectedProfiles?.os === OperatingSystem.Macintosh ? profileEnum?.values : undefined,
@@ -469,12 +495,12 @@ export function registerTerminalDefaultProfileConfiguration(detectedProfiles?: {
 			},
 			[TerminalSettingId.DefaultProfileWindows]: {
 				restricted: true,
-				markdownDescription: localize('terminal.integrated.defaultProfile.windows', "The default terminal profile on Windows."),
+				markdownDescription: localize('terminal.integrated.defaultProfile.windows', 'The default terminal profile on Windows.'),
 				type: ['string', 'null'],
 				default: null,
 				enum: detectedProfiles?.os === OperatingSystem.Windows ? profileEnum?.values : undefined,
 				markdownEnumDescriptions: detectedProfiles?.os === OperatingSystem.Windows ? profileEnum?.markdownDescriptions : undefined
-			},
+			}
 		}
 	};
 	registry.updateConfigurations({ add: [defaultProfilesConfiguration], remove: oldDefaultProfilesConfiguration ? [oldDefaultProfilesConfiguration] : [] });

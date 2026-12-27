@@ -30,9 +30,12 @@ class TestExtHostTask extends ExtHostTask {
 	readonly cache = this._providedCustomExecutions2;
 	readonly active = this._activeCustomExecutions2;
 	readonly emitters = [
-		this._onDidExecuteTask, this._onDidTerminateTask,
-		this._onDidTaskProcessStarted, this._onDidTaskProcessEnded,
-		this._onDidStartTaskProblemMatchers, this._onDidEndTaskProblemMatchers
+		this._onDidExecuteTask,
+		this._onDidTerminateTask,
+		this._onDidTaskProcessStarted,
+		this._onDidTaskProcessEnded,
+		this._onDidStartTaskProblemMatchers,
+		this._onDidEndTaskProblemMatchers
 	];
 }
 
@@ -40,19 +43,22 @@ class TestWorkerExtHostTask extends WorkerExtHostTask {
 	readonly cache = this._providedCustomExecutions2;
 	readonly active = this._activeCustomExecutions2;
 	readonly emitters = [
-		this._onDidExecuteTask, this._onDidTerminateTask,
-		this._onDidTaskProcessStarted, this._onDidTaskProcessEnded,
-		this._onDidStartTaskProblemMatchers, this._onDidEndTaskProblemMatchers
+		this._onDidExecuteTask,
+		this._onDidTerminateTask,
+		this._onDidTaskProcessStarted,
+		this._onDidTaskProcessEnded,
+		this._onDidStartTaskProblemMatchers,
+		this._onDidEndTaskProblemMatchers
 	];
 }
 
 for (const host of ['node', 'worker'] as const) {
 	suite(`ExtHostTask custom execution ownership (${host})`, () => {
 		const store = ensureNoDisposablesAreLeakedInTestSuite();
-		const extension = new class extends mock<IExtensionDescription>() {
+		const extension = new (class extends mock<IExtensionDescription>() {
 			override readonly identifier = new ExtensionIdentifier('test.tasks');
-		};
-		const pty: vscode.Pseudoterminal = { onDidWrite: Event.None, open() { }, close() { } };
+		})();
+		const pty: vscode.Pseudoterminal = { onDidWrite: Event.None, open() {}, close() {} };
 
 		function createTask(name: string, callback: CustomExecution['callback'] = async () => pty): Task {
 			return new Task({ type: 'testTask', name }, TaskScope.Workspace, name, 'test', new CustomExecution(callback));
@@ -66,17 +72,21 @@ for (const host of ['node', 'worker'] as const) {
 
 		function createService(
 			createTaskId: (task: ITaskDTO) => Promise<string> = async task => task.name!,
-			unregister: (handle: number) => Promise<void> = async () => { }
+			unregister: (handle: number) => Promise<void> = async () => {}
 		) {
 			let lastHandle = -1;
 			let unregistered = Promise.resolve();
 			const knownTasks = new Map<string, ITaskDTO>();
 			const attached: vscode.Pseudoterminal[] = [];
-			const proxy = new class extends mock<MainThreadTaskShape>() {
-				override async $registerSupportedExecutions() { }
-				override $registerTaskSystem() { }
-				override async $registerTaskProvider(handle: number) { lastHandle = handle; }
-				override $unregisterTaskProvider(handle: number) { return unregistered = unregister(handle); }
+			const proxy = new (class extends mock<MainThreadTaskShape>() {
+				override async $registerSupportedExecutions() {}
+				override $registerTaskSystem() {}
+				override async $registerTaskProvider(handle: number) {
+					lastHandle = handle;
+				}
+				override $unregisterTaskProvider(handle: number) {
+					return (unregistered = unregister(handle));
+				}
 				override async $createTaskId(task: ITaskDTO) {
 					const id = await createTaskId(task);
 					knownTasks.set(id, { ...task, _id: id });
@@ -90,30 +100,41 @@ for (const host of ['node', 'worker'] as const) {
 				override async $executeTask(value: ITaskDTO | ITaskHandleDTO) {
 					return this.$getTaskExecution(value);
 				}
-			};
+			})();
 			const args = [
 				SingleProxyRPCProtocol(proxy),
 				upcastPartial<IExtHostInitDataService>({ remote: { isRemote: false, authority: undefined, connectionData: null } }),
-				new class extends mock<IExtHostWorkspace>() { },
-				new class extends mock<IExtHostDocumentsAndEditors>() { },
-				new class extends mock<IExtHostConfiguration>() { },
-				new class extends mock<IExtHostTerminalService>() {
-					override attachPtyToTerminal(_id: number, terminal: vscode.Pseudoterminal) { attached.push(terminal); }
-					override getTerminalById() { return null; }
-				},
+				new (class extends mock<IExtHostWorkspace>() {})(),
+				new (class extends mock<IExtHostDocumentsAndEditors>() {})(),
+				new (class extends mock<IExtHostConfiguration>() {})(),
+				new (class extends mock<IExtHostTerminalService>() {
+					override attachPtyToTerminal(_id: number, terminal: vscode.Pseudoterminal) {
+						attached.push(terminal);
+					}
+					override getTerminalById() {
+						return null;
+					}
+				})(),
 				store.add(new NullLogService()),
 				NullApiDeprecationService
 			] as const;
-			const service = host === 'node'
-				? new TestExtHostTask(...args, new class extends mock<IExtHostVariableResolverProvider>() { })
-				: new TestWorkerExtHostTask(...args);
+			const service =
+				host === 'node'
+					? new TestExtHostTask(...args, new (class extends mock<IExtHostVariableResolverProvider>() {})())
+					: new TestWorkerExtHostTask(...args);
 			for (const emitter of service.emitters) {
 				store.add(emitter);
 			}
 
 			function register(provider: vscode.TaskProvider) {
 				const registration = store.add(service.registerTaskProvider(extension, 'testTask', provider));
-				return { handle: lastHandle, dispose: async () => { registration.dispose(); await unregistered; } };
+				return {
+					handle: lastHandle,
+					dispose: async () => {
+						registration.dispose();
+						await unregistered;
+					}
+				};
 			}
 			return {
 				service,
@@ -135,8 +156,14 @@ for (const host of ['node', 'worker'] as const) {
 			test(`owner disposal preserves a reserved callback unless fresh discovery replaces it (rediscover: ${rediscover})`, async () => {
 				const h = createService();
 				const called: string[] = [];
-				const first = createTask('same', async () => { called.push('first'); return pty; });
-				const second = createTask('same', async () => { called.push('second'); return pty; });
+				const first = createTask('same', async () => {
+					called.push('first');
+					return pty;
+				});
+				const second = createTask('same', async () => {
+					called.push('second');
+					return pty;
+				});
 				const a = h.register(provider(first));
 				const b = h.register(provider(second));
 				await h.provide(a.handle);
@@ -188,14 +215,24 @@ for (const host of ['node', 'worker'] as const) {
 			await h.end(task);
 			await result.complete({ ...pty, close: () => closed++ });
 			await starting;
-			assert.deepStrictEqual({
-				closed, started, attached: h.attached, cached: [...h.cache], active: [...h.active], executions: h.service.taskExecutions
-			}, { closed: 1, started: 0, attached: [], cached: [], active: [], executions: [] });
+			assert.deepStrictEqual(
+				{
+					closed,
+					started,
+					attached: h.attached,
+					cached: [...h.cache],
+					active: [...h.active],
+					executions: h.service.taskExecutions
+				},
+				{ closed: 1, started: 0, attached: [], cached: [], active: [], executions: [] }
+			);
 		});
 
 		test('a failed callback releases its startup reservation when the task ends', async () => {
 			const h = createService();
-			const task = createTask('failed', async () => { throw new Error('callback failed'); });
+			const task = createTask('failed', async () => {
+				throw new Error('callback failed');
+			});
 			const registration = h.register(provider(task));
 			await h.provide(registration.handle);
 			h.service.$onWillStartTask(task.name);
@@ -204,8 +241,10 @@ for (const host of ['node', 'worker'] as const) {
 			await h.end(task);
 			await h.start(task);
 			await h.end(task);
-			assert.deepStrictEqual({ attached: h.attached, cached: [...h.cache], active: [...h.active], executions: h.service.taskExecutions },
-				{ attached: [], cached: [], active: [], executions: [] });
+			assert.deepStrictEqual(
+				{ attached: h.attached, cached: [...h.cache], active: [...h.active], executions: h.service.taskExecutions },
+				{ attached: [], cached: [], active: [], executions: [] }
+			);
 		});
 
 		test('an unregister reply cannot remove a newer registration with the same identity', async () => {
@@ -222,8 +261,10 @@ for (const host of ['node', 'worker'] as const) {
 			await disposing;
 			await h.start(replacement);
 			await h.end(replacement);
-			assert.deepStrictEqual({ cached: [...h.cache], active: [...h.active], attached: h.attached },
-				{ cached: [['same', replacement.execution]], active: [], attached: [pty] });
+			assert.deepStrictEqual(
+				{ cached: [...h.cache], active: [...h.active], attached: h.attached },
+				{ cached: [['same', replacement.execution]], active: [], attached: [pty] }
+			);
 		});
 
 		test('releases every successfully discovered identity when its provider is disposed', async () => {
@@ -307,7 +348,10 @@ for (const host of ['node', 'worker'] as const) {
 			const task = createTask('resolved');
 			const registration = h.register({
 				provideTasks: () => [],
-				resolveTask: value => { value.execution = task.execution; return value; }
+				resolveTask: value => {
+					value.execution = task.execution;
+					return value;
+				}
 			});
 			await h.service.$resolveTask(registration.handle, toDTO(task));
 			assert.deepStrictEqual([...h.cache], [['resolved', task.execution]]);
@@ -329,15 +373,19 @@ for (const host of ['node', 'worker'] as const) {
 			test(`task ID finishing after ${resolve ? 'resolution' : 'discovery'} disposal cannot reinsert callbacks`, async () => {
 				const requested = new DeferredPromise<void>();
 				const taskId = new DeferredPromise<string>();
-				const h = createService(async () => { requested.complete(); return taskId.p; });
+				const h = createService(async () => {
+					requested.complete();
+					return taskId.p;
+				});
 				const task = createTask('late');
 				const registration = h.register({
 					provideTasks: () => [task],
-					resolveTask: value => { value.execution = task.execution; return value; }
+					resolveTask: value => {
+						value.execution = task.execution;
+						return value;
+					}
 				});
-				const pending = resolve
-					? h.service.$resolveTask(registration.handle, toDTO(task))
-					: h.provide(registration.handle);
+				const pending = resolve ? h.service.$resolveTask(registration.handle, toDTO(task)) : h.provide(registration.handle);
 				await requested.p;
 				await registration.dispose();
 				await taskId.complete('late');
@@ -353,7 +401,10 @@ for (const host of ['node', 'worker'] as const) {
 			const task = createTask('late');
 			const registration = h.register({
 				provideTasks: () => [],
-				resolveTask: value => { requested.complete(value); return result.p; }
+				resolveTask: value => {
+					requested.complete(value);
+					return result.p;
+				}
 			});
 			const pending = h.service.$resolveTask(registration.handle, toDTO(task));
 			const resolving = await requested.p;
@@ -408,7 +459,10 @@ for (const host of ['node', 'worker'] as const) {
 			await registration.dispose();
 			await result.complete(pty);
 			await starting;
-			assert.deepStrictEqual({ callback: h.service.taskExecutions[0].task.execution, attached: h.attached }, { callback: task.execution, attached: [pty] });
+			assert.deepStrictEqual(
+				{ callback: h.service.taskExecutions[0].task.execution, attached: h.attached },
+				{ callback: task.execution, attached: [pty] }
+			);
 			await h.end(task);
 			assert.deepStrictEqual({ active: [...h.active], cached: [...h.cache] }, { active: [], cached: [] });
 		});
@@ -430,11 +484,17 @@ for (const host of ['node', 'worker'] as const) {
 		test('a running task does not mask a newly provided callback with the same identity', async () => {
 			const h = createService();
 			const called: string[] = [];
-			let task = createTask('same', async () => { called.push('first'); return pty; });
+			let task = createTask('same', async () => {
+				called.push('first');
+				return pty;
+			});
 			const registration = h.register({ provideTasks: () => [task], resolveTask: value => value });
 			await h.provide(registration.handle);
 			await h.start(task);
-			task = createTask('same', async () => { called.push('second'); return pty; });
+			task = createTask('same', async () => {
+				called.push('second');
+				return pty;
+			});
 			await h.provide(registration.handle);
 			await h.start(task);
 			assert.deepStrictEqual(called, ['first', 'second']);
@@ -450,7 +510,10 @@ for (const host of ['node', 'worker'] as const) {
 			await h.service.executeTask(extension, task);
 			await h.start(task);
 			await h.end(task);
-			assert.deepStrictEqual({ attached: h.attached, active: [...h.active], tasks: h.service.taskExecutions }, { attached: [pty], active: [], tasks: [] });
+			assert.deepStrictEqual(
+				{ attached: h.attached, active: [...h.active], tasks: h.service.taskExecutions },
+				{ attached: [pty], active: [], tasks: [] }
+			);
 		});
 
 		test('a fetched task requested before disposal keeps its callback until it starts', async () => {
@@ -500,8 +563,14 @@ for (const host of ['node', 'worker'] as const) {
 		test('rediscovery cannot replace a pending direct execution callback', async () => {
 			const h = createService();
 			const called: string[] = [];
-			const direct = createTask('same', async () => { called.push('direct'); return pty; });
-			const provided = createTask('same', async () => { called.push('provider'); return pty; });
+			const direct = createTask('same', async () => {
+				called.push('direct');
+				return pty;
+			});
+			const provided = createTask('same', async () => {
+				called.push('provider');
+				return pty;
+			});
 			await h.service.executeTask(extension, direct);
 			const registration = h.register(provider(provided));
 			await h.provide(registration.handle);

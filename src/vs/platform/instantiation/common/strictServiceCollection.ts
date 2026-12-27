@@ -24,8 +24,8 @@ export class StrictServiceCollection extends ServiceCollection {
 			const dependencies = _util.getServiceDependencies(instanceOrDescriptor.ctor).sort((a, b) => a.index - b.index);
 			if (dependencies.length > 0 && instanceOrDescriptor.staticArguments.length !== dependencies[0].index) {
 				throw new Error(
-					`Descriptor ${instanceOrDescriptor.ctor.name} must pass exactly ${dependencies[0].index} leading static arguments `
-					+ `(got ${instanceOrDescriptor.staticArguments.length})`
+					`Descriptor ${instanceOrDescriptor.ctor.name} must pass exactly ${dependencies[0].index} leading static arguments ` +
+						`(got ${instanceOrDescriptor.staticArguments.length})`
 				);
 			}
 		}

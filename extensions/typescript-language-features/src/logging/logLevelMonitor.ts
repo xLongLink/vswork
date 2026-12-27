@@ -8,9 +8,7 @@ import { TsServerLogLevel } from '../configuration/configuration';
 import { UnifiedConfigValue, unifiedConfigSection } from '../utils/configuration';
 import { Disposable } from '../utils/dispose';
 
-
 export class LogLevelMonitor extends Disposable {
-
 	private static readonly logLevelChangedStorageKey = 'typescript.tsserver.logLevelChanged';
 	private static readonly doNotPromptLogLevelStorageKey = 'typescript.tsserver.doNotPromptLogLevel';
 
@@ -21,9 +19,11 @@ export class LogLevelMonitor extends Disposable {
 
 		this._logLevel = this._register(new UnifiedConfigValue<string>('tsserver.log', 'off', { fallbackSection: 'typescript' }));
 
-		this._register(this._logLevel.onDidChange(() => {
-			this.context.globalState.update(LogLevelMonitor.logLevelChangedStorageKey, new Date());
-		}));
+		this._register(
+			this._logLevel.onDidChange(() => {
+				this.context.globalState.update(LogLevelMonitor.logLevelChangedStorageKey, new Date());
+			})
+		);
 
 		if (this.shouldNotifyExtendedLogging()) {
 			this.notifyExtendedLogging();
@@ -73,16 +73,18 @@ export class LogLevelMonitor extends Disposable {
 			readonly choice: Choice;
 		}
 
-		vscode.window.showInformationMessage<Item>(
-			vscode.l10n.t("TS Server logging is currently enabled which may impact performance."),
-			{
-				title: vscode.l10n.t("Disable logging"),
-				choice: Choice.DisableLogging
-			},
-			{
-				title: vscode.l10n.t("Don't show again"),
-				choice: Choice.DoNotShowAgain
-			})
+		vscode.window
+			.showInformationMessage<Item>(
+				vscode.l10n.t('TS Server logging is currently enabled which may impact performance.'),
+				{
+					title: vscode.l10n.t('Disable logging'),
+					choice: Choice.DisableLogging
+				},
+				{
+					title: vscode.l10n.t("Don't show again"),
+					choice: Choice.DoNotShowAgain
+				}
+			)
 			.then(selection => {
 				if (!selection) {
 					return;

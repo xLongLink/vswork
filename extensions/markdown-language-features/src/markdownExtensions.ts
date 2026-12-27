@@ -26,14 +26,18 @@ function* resolveExtensionResources(extension: vscode.Extension<any>, resourcePa
 import { codeBlockEditorPresentation, type CodeBlockEditorProviderDefinition, type ResolvedCodeBlockEditor } from './preview/markdownEditorProtocol';
 
 export function codeBlockEditorPresentationEqual(a: ResolvedCodeBlockEditor['presentation'], b: ResolvedCodeBlockEditor['presentation']): boolean {
-	return a?.resizable === b?.resizable && a?.fullWidth === b?.fullWidth
-		&& a?.fullView === b?.fullView && a?.minHeight === b?.minHeight
-		&& a?.maxAutomaticHeight === b?.maxAutomaticHeight;
+	return (
+		a?.resizable === b?.resizable &&
+		a?.fullWidth === b?.fullWidth &&
+		a?.fullView === b?.fullView &&
+		a?.minHeight === b?.minHeight &&
+		a?.maxAutomaticHeight === b?.maxAutomaticHeight
+	);
 }
 
 export function codeBlockEditorInsertActionsEqual(
 	a: CodeBlockEditorProviderDefinition['insertActions'],
-	b: CodeBlockEditorProviderDefinition['insertActions'],
+	b: CodeBlockEditorProviderDefinition['insertActions']
 ): boolean {
 	if (a === b) {
 		return true;
@@ -50,8 +54,7 @@ export interface MarkdownPreviewScript {
 }
 
 export type MarkdownCodeBlockEditorSelector =
-	| { readonly language: string; readonly languagePrefix?: never }
-	| { readonly language?: never; readonly languagePrefix: string };
+	{ readonly language: string; readonly languagePrefix?: never } | { readonly language?: never; readonly languagePrefix: string };
 
 export interface MarkdownCodeBlockEditorSandbox {
 	readonly forms?: boolean;
@@ -61,8 +64,7 @@ export interface MarkdownCodeBlockEditorSandbox {
 }
 
 export type MarkdownCodeBlockEditorSource =
-	| { readonly kind: 'static'; readonly resource: vscode.Uri }
-	| { readonly kind: 'exportApi'; readonly apiVersion: number };
+	{ readonly kind: 'static'; readonly resource: vscode.Uri } | { readonly kind: 'exportApi'; readonly apiVersion: number };
 
 export interface MarkdownCodeBlockEditorProvider {
 	readonly id: string;
@@ -93,7 +95,7 @@ export namespace MarkdownContributions {
 		previewStyles: [],
 		previewResourceRoots: [],
 		markdownItPlugins: new Map(),
-		codeBlockEditorProviders: [],
+		codeBlockEditorProviders: []
 	};
 
 	export function merge(a: MarkdownContributions, b: MarkdownContributions): MarkdownContributions {
@@ -102,7 +104,7 @@ export namespace MarkdownContributions {
 			previewStyles: [...a.previewStyles, ...b.previewStyles],
 			previewResourceRoots: [...a.previewResourceRoots, ...b.previewResourceRoots],
 			markdownItPlugins: new Map([...a.markdownItPlugins.entries(), ...b.markdownItPlugins.entries()]),
-			codeBlockEditorProviders: [...a.codeBlockEditorProviders, ...b.codeBlockEditorProviders],
+			codeBlockEditorProviders: [...a.codeBlockEditorProviders, ...b.codeBlockEditorProviders]
 		};
 	}
 
@@ -115,23 +117,29 @@ export namespace MarkdownContributions {
 	}
 
 	export function equal(a: MarkdownContributions, b: MarkdownContributions): boolean {
-		return arrays.equals(a.previewScripts, b.previewScripts, previewScriptEqual)
-			&& arrays.equals(a.previewStyles, b.previewStyles, uriEqual)
-			&& arrays.equals(a.previewResourceRoots, b.previewResourceRoots, uriEqual)
-			&& arrays.equals(Array.from(a.markdownItPlugins.keys()), Array.from(b.markdownItPlugins.keys()))
-			&& arrays.equals(a.codeBlockEditorProviders, b.codeBlockEditorProviders, (x, y) =>
-				x.id === y.id
-				&& x.providerId === y.providerId
-				&& x.extension.id === y.extension.id
-				&& x.extensionVersion === y.extensionVersion
-				&& x.runtimeKey === y.runtimeKey
-				&& selectorEqual(x.selector, y.selector)
-				&& sourceEqual(x.source, y.source)
-				&& x.contentType === y.contentType
-				&& x.initialHeight === y.initialHeight
-				&& codeBlockEditorPresentationEqual(x.presentation, y.presentation)
-				&& sandboxEqual(x.sandbox, y.sandbox)
-				&& codeBlockEditorInsertActionsEqual(x.insertActions, y.insertActions));
+		return (
+			arrays.equals(a.previewScripts, b.previewScripts, previewScriptEqual) &&
+			arrays.equals(a.previewStyles, b.previewStyles, uriEqual) &&
+			arrays.equals(a.previewResourceRoots, b.previewResourceRoots, uriEqual) &&
+			arrays.equals(Array.from(a.markdownItPlugins.keys()), Array.from(b.markdownItPlugins.keys())) &&
+			arrays.equals(
+				a.codeBlockEditorProviders,
+				b.codeBlockEditorProviders,
+				(x, y) =>
+					x.id === y.id &&
+					x.providerId === y.providerId &&
+					x.extension.id === y.extension.id &&
+					x.extensionVersion === y.extensionVersion &&
+					x.runtimeKey === y.runtimeKey &&
+					selectorEqual(x.selector, y.selector) &&
+					sourceEqual(x.source, y.source) &&
+					x.contentType === y.contentType &&
+					x.initialHeight === y.initialHeight &&
+					codeBlockEditorPresentationEqual(x.presentation, y.presentation) &&
+					sandboxEqual(x.sandbox, y.sandbox) &&
+					codeBlockEditorInsertActionsEqual(x.insertActions, y.insertActions)
+			)
+		);
 	}
 
 	export function fromExtension(extension: vscode.Extension<any>): MarkdownContributions {
@@ -151,44 +159,35 @@ export namespace MarkdownContributions {
 			previewStyles,
 			previewResourceRoots,
 			markdownItPlugins,
-			codeBlockEditorProviders,
+			codeBlockEditorProviders
 		};
 	}
 
-	function getContributedMarkdownItPlugins(
-		contributes: any,
-		extension: vscode.Extension<any>
-	): Map<string, Thenable<(md: any) => any>> {
+	function getContributedMarkdownItPlugins(contributes: any, extension: vscode.Extension<any>): Map<string, Thenable<(md: any) => any>> {
 		const map = new Map<string, Thenable<(md: any) => any>>();
 		if (contributes['markdown.markdownItPlugins']) {
-			map.set(extension.id, extension.activate().then(() => {
-				if (extension.exports?.extendMarkdownIt) {
-					return (md: any) => extension.exports.extendMarkdownIt(md);
-				}
-				return (md: any) => md;
-			}));
+			map.set(
+				extension.id,
+				extension.activate().then(() => {
+					if (extension.exports?.extendMarkdownIt) {
+						return (md: any) => extension.exports.extendMarkdownIt(md);
+					}
+					return (md: any) => md;
+				})
+			);
 		}
 		return map;
 	}
 
-	function getContributedScripts(
-		contributes: any,
-		extension: vscode.Extension<any>
-	): Iterable<MarkdownPreviewScript> {
+	function getContributedScripts(contributes: any, extension: vscode.Extension<any>): Iterable<MarkdownPreviewScript> {
 		return resolvePreviewScripts(extension, contributes['markdown.previewScripts']);
 	}
 
-	function getContributedStyles(
-		contributes: any,
-		extension: vscode.Extension<any>
-	) {
+	function getContributedStyles(contributes: any, extension: vscode.Extension<any>) {
 		return resolveExtensionResources(extension, contributes['markdown.previewStyles']);
 	}
 
-	function* getContributedCodeBlockEditorProviders(
-		contributes: any,
-		extension: vscode.Extension<unknown>
-	): Iterable<MarkdownCodeBlockEditorProvider> {
+	function* getContributedCodeBlockEditorProviders(contributes: any, extension: vscode.Extension<unknown>): Iterable<MarkdownCodeBlockEditorProvider> {
 		yield* getLegacyCodeBlockEditors(contributes, extension);
 
 		const providers = contributes['markdown.codeBlockEditorProviders'];
@@ -204,14 +203,15 @@ export namespace MarkdownContributions {
 			const source = readCodeBlockEditorSource(provider.source, extension);
 			const insertActions = readCodeBlockEditorInsertActions(provider);
 			if (
-				typeof provider.id !== 'string'
-				|| !selector
-				|| !source
-				|| (provider.runtimeKey !== undefined && (typeof provider.runtimeKey !== 'string' || provider.runtimeKey.length === 0 || provider.runtimeKey.length > 256))
-				|| (provider.contentType !== undefined && provider.contentType !== 'text' && provider.contentType !== 'json')
-				|| (provider.initialHeight !== undefined && !isPositiveNumber(provider.initialHeight))
-				|| (provider.presentation !== undefined && !codeBlockEditorPresentation.safeParse(provider.presentation).success)
-				|| !insertActions.valid
+				typeof provider.id !== 'string' ||
+				!selector ||
+				!source ||
+				(provider.runtimeKey !== undefined &&
+					(typeof provider.runtimeKey !== 'string' || provider.runtimeKey.length === 0 || provider.runtimeKey.length > 256)) ||
+				(provider.contentType !== undefined && provider.contentType !== 'text' && provider.contentType !== 'json') ||
+				(provider.initialHeight !== undefined && !isPositiveNumber(provider.initialHeight)) ||
+				(provider.presentation !== undefined && !codeBlockEditorPresentation.safeParse(provider.presentation).success) ||
+				!insertActions.valid
 			) {
 				continue;
 			}
@@ -227,15 +227,12 @@ export namespace MarkdownContributions {
 				initialHeight: provider.initialHeight as number | undefined,
 				presentation: provider.presentation === undefined ? undefined : codeBlockEditorPresentation.parse(provider.presentation),
 				sandbox: readSandbox(provider.sandbox),
-				insertActions: insertActions.value,
+				insertActions: insertActions.value
 			};
 		}
 	}
 
-	function* getLegacyCodeBlockEditors(
-		contributes: any,
-		extension: vscode.Extension<unknown>
-	): Iterable<MarkdownCodeBlockEditorProvider> {
+	function* getLegacyCodeBlockEditors(contributes: any, extension: vscode.Extension<unknown>): Iterable<MarkdownCodeBlockEditorProvider> {
 		const editors = contributes['markdown.codeBlockEditors'];
 		if (!Array.isArray(editors)) {
 			return;
@@ -246,10 +243,10 @@ export namespace MarkdownContributions {
 			}
 			const editor = value as Record<string, unknown>;
 			if (
-				typeof editor.id !== 'string'
-				|| typeof editor.language !== 'string'
-				|| typeof editor.entrypoint !== 'string'
-				|| (editor.contentType !== undefined && editor.contentType !== 'text' && editor.contentType !== 'json')
+				typeof editor.id !== 'string' ||
+				typeof editor.language !== 'string' ||
+				typeof editor.entrypoint !== 'string' ||
+				(editor.contentType !== undefined && editor.contentType !== 'text' && editor.contentType !== 'json')
 			) {
 				continue;
 			}
@@ -261,9 +258,9 @@ export namespace MarkdownContributions {
 				selector: { language: editor.language },
 				source: {
 					kind: 'static',
-					resource: resolveExtensionResource(extension, editor.entrypoint),
+					resource: resolveExtensionResource(extension, editor.entrypoint)
 				},
-				contentType: editor.contentType ?? 'text',
+				contentType: editor.contentType ?? 'text'
 			};
 		}
 	}
@@ -307,12 +304,12 @@ export namespace MarkdownContributions {
 			forms: sandbox.forms === true,
 			downloads: sandbox.downloads === true,
 			pointerLock: sandbox.pointerLock === true,
-			clipboardWrite: sandbox.clipboardWrite === true,
+			clipboardWrite: sandbox.clipboardWrite === true
 		};
 	}
 
 	function readCodeBlockEditorInsertActions(
-		provider: Record<string, unknown>,
+		provider: Record<string, unknown>
 	): { readonly valid: true; readonly value: CodeBlockEditorProviderDefinition['insertActions'] } | { readonly valid: false } {
 		if (provider.insertActions !== undefined) {
 			if (!Array.isArray(provider.insertActions)) {
@@ -339,10 +336,7 @@ export namespace MarkdownContributions {
 		return { valid: true, value: undefined };
 	}
 
-	function parseCodeBlockEditorInsertAction(
-		value: unknown,
-		requireLabel: boolean,
-	): { readonly label?: string; readonly content?: string } | undefined {
+	function parseCodeBlockEditorInsertAction(value: unknown, requireLabel: boolean): { readonly label?: string; readonly content?: string } | undefined {
 		if (!value || typeof value !== 'object' || Array.isArray(value)) {
 			return undefined;
 		}
@@ -390,16 +384,11 @@ export namespace MarkdownContributions {
 		if (a.kind !== b.kind) {
 			return false;
 		}
-		return a.kind === 'static'
-			? b.kind === 'static' && uriEqual(a.resource, b.resource)
-			: b.kind === 'exportApi' && a.apiVersion === b.apiVersion;
+		return a.kind === 'static' ? b.kind === 'static' && uriEqual(a.resource, b.resource) : b.kind === 'exportApi' && a.apiVersion === b.apiVersion;
 	}
 
 	function sandboxEqual(a: MarkdownCodeBlockEditorSandbox | undefined, b: MarkdownCodeBlockEditorSandbox | undefined): boolean {
-		return a?.forms === b?.forms
-			&& a?.downloads === b?.downloads
-			&& a?.pointerLock === b?.pointerLock
-			&& a?.clipboardWrite === b?.clipboardWrite;
+		return a?.forms === b?.forms && a?.downloads === b?.downloads && a?.pointerLock === b?.pointerLock && a?.clipboardWrite === b?.clipboardWrite;
 	}
 
 	function* resolvePreviewScripts(extension: vscode.Extension<any>, scripts: unknown): Iterable<MarkdownPreviewScript> {
@@ -416,7 +405,7 @@ export namespace MarkdownContributions {
 			try {
 				yield {
 					resource: resolveExtensionResource(extension, contribution.path),
-					type: contribution.type,
+					type: contribution.type
 				};
 			} catch {
 				// noop
@@ -440,7 +429,7 @@ export namespace MarkdownContributions {
 
 		return {
 			path: contribution.path,
-			type: contribution.type === 'module' ? contribution.type : undefined,
+			type: contribution.type === 'module' ? contribution.type : undefined
 		};
 	}
 }
@@ -455,24 +444,23 @@ export interface MarkdownContributionProvider {
 }
 
 class VSCodeExtensionMarkdownContributionProvider extends Disposable implements MarkdownContributionProvider {
-
 	#contributions?: MarkdownContributions;
 	readonly #extensionContext: vscode.ExtensionContext;
 
-	public constructor(
-		extensionContext: vscode.ExtensionContext,
-	) {
+	public constructor(extensionContext: vscode.ExtensionContext) {
 		super();
 		this.#extensionContext = extensionContext;
 
-		this._register(vscode.extensions.onDidChange(() => {
-			const currentContributions = this.#getCurrentContributions();
-			const existingContributions = this.#contributions || MarkdownContributions.Empty;
-			if (!MarkdownContributions.equal(existingContributions, currentContributions)) {
-				this.#contributions = currentContributions;
-				this.#onContributionsChanged.fire(this);
-			}
-		}));
+		this._register(
+			vscode.extensions.onDidChange(() => {
+				const currentContributions = this.#getCurrentContributions();
+				const existingContributions = this.#contributions || MarkdownContributions.Empty;
+				if (!MarkdownContributions.equal(existingContributions, currentContributions)) {
+					this.#contributions = currentContributions;
+					this.#onContributionsChanged.fire(this);
+				}
+			})
+		);
 	}
 
 	public get extensionUri() {
@@ -488,9 +476,7 @@ class VSCodeExtensionMarkdownContributionProvider extends Disposable implements 
 	}
 
 	#getCurrentContributions(): MarkdownContributions {
-		return vscode.extensions.all
-			.map(MarkdownContributions.fromExtension)
-			.reduce(MarkdownContributions.merge, MarkdownContributions.Empty);
+		return vscode.extensions.all.map(MarkdownContributions.fromExtension).reduce(MarkdownContributions.merge, MarkdownContributions.Empty);
 	}
 }
 

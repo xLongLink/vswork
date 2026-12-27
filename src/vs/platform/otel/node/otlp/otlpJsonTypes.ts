@@ -26,12 +26,11 @@
  * fields are ignored by the decoder (forwards-compatible).
  */
 
-
 /** Status code as defined by the OTLP trace status enum. */
 export const enum OtlpStatusCode {
 	UNSET = 0,
 	OK = 1,
-	ERROR = 2,
+	ERROR = 2
 }
 
 /** Span kind as defined by the OTLP trace span_kind enum. */
@@ -41,7 +40,7 @@ export const enum OtlpSpanKind {
 	SERVER = 2,
 	CLIENT = 3,
 	PRODUCER = 4,
-	CONSUMER = 5,
+	CONSUMER = 5
 }
 
 /**

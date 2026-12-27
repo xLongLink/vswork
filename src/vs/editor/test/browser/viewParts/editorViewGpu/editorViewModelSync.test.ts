@@ -19,7 +19,6 @@ import { EditorViewModelSync } from '../../../../browser/viewParts/editorViewGpu
  * line count, and every line it holds must be current.
  */
 class Sim {
-
 	private readonly _sync = new EditorViewModelSync();
 
 	// Ground-truth view model: text + a per-line token "signature".
@@ -142,7 +141,6 @@ class Sim {
 }
 
 suite('EditorViewModelSync', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('initial state schedules a full reload, then a clean incremental state', () => {
@@ -210,8 +208,8 @@ suite('EditorViewModelSync', () => {
 		const sim = new Sim(['a', 'b', 'c', 'd', 'e']);
 		sim.sync();
 		sim.send(1, 5);
-		sim.change(4, 1);   // line 4 goes stale
-		sim.insert(2, 2);   // insert 2 lines at 2 -> old line 4 becomes line 6
+		sim.change(4, 1); // line 4 goes stale
+		sim.insert(2, 2); // insert 2 lines at 2 -> old line 4 becomes line 6
 		sim.sync();
 		sim.assertSynced();
 		sim.assertComplete();
@@ -220,8 +218,8 @@ suite('EditorViewModelSync', () => {
 	test('a stale line removed by a later delete is dropped', () => {
 		const sim = new Sim(['a', 'b', 'c', 'd', 'e']);
 		sim.sync();
-		sim.tokens(3, 3);   // line 3 goes stale
-		sim.delete(3, 1);   // delete line 3
+		sim.tokens(3, 3); // line 3 goes stale
+		sim.delete(3, 1); // delete line 3
 		const plan = sim.planner().takePlan();
 		assert.deepStrictEqual(plan.staleLines, [], 'the deleted line is no longer stale');
 		assert.strictEqual(plan.structural.length, 1);
@@ -269,9 +267,9 @@ suite('EditorViewModelSync', () => {
 			fullReload: false,
 			structural: [
 				{ start: 100_001, deleteCount: 0, insertCount: 1 },
-				{ start: 100_003, deleteCount: 1, insertCount: 0 },
+				{ start: 100_003, deleteCount: 1, insertCount: 0 }
 			],
-			staleLines: [100_001, 100_002, 100_003],
+			staleLines: [100_001, 100_002, 100_003]
 		});
 	});
 

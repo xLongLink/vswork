@@ -28,22 +28,22 @@ export interface IMicrosoftToken {
 export type IMicrosoftTokenRequest =
 	/** May put an account picker, a consent prompt or a whole sign in in front of the user. */
 	| {
-		readonly silent?: false;
-		/** Starts a brand new sign in, forgetting whichever account was remembered as preferred. */
-		readonly forceNewSession: boolean;
-		/** The identity to mint the token for, when the caller knows which one it needs. */
-		readonly account?: vscode.AuthenticationSessionAccountInformation;
-	}
+			readonly silent?: false;
+			/** Starts a brand new sign in, forgetting whichever account was remembered as preferred. */
+			readonly forceNewSession: boolean;
+			/** The identity to mint the token for, when the caller knows which one it needs. */
+			readonly account?: vscode.AuthenticationSessionAccountInformation;
+	  }
 	/**
 	 * Shows nothing, and takes no for an answer. This is what a background renewal needs: the user
 	 * is busy doing something else and did not ask to be interrupted, so a token that cannot be had
 	 * on the provider's own is simply not had.
 	 */
 	| {
-		readonly silent: true;
-		/** Required: a silent acquisition has no picker to fall back on. */
-		readonly account: vscode.AuthenticationSessionAccountInformation;
-	};
+			readonly silent: true;
+			/** Required: a silent acquisition has no picker to fall back on. */
+			readonly account: vscode.AuthenticationSessionAccountInformation;
+	  };
 
 /**
  * The Microsoft accounts this extension can reach. Everything that talks to the built-in provider
@@ -60,12 +60,8 @@ export interface IMicrosoftAuthentication {
 }
 
 export class MicrosoftAuthentication implements IMicrosoftAuthentication {
-
 	async getToken(request: IMicrosoftTokenRequest): Promise<IMicrosoftToken | undefined> {
-		const session = await vscode.authentication.getSession(
-			MICROSOFT_PROVIDER_ID,
-			[ENTRA_GITHUB_AUDIENCE_SCOPE],
-			optionsFor(request));
+		const session = await vscode.authentication.getSession(MICROSOFT_PROVIDER_ID, [ENTRA_GITHUB_AUDIENCE_SCOPE], optionsFor(request));
 		return session && { token: session.accessToken, account: session.account };
 	}
 
@@ -82,7 +78,5 @@ function optionsFor(request: IMicrosoftTokenRequest): vscode.AuthenticationGetSe
 	}
 	// When the user asks for a different account we must both forget the remembered account
 	// preference and force a brand new session, otherwise the same identity comes back.
-	return request.forceNewSession
-		? { forceNewSession: true, clearSessionPreference: true }
-		: { createIfNone: true, account: request.account };
+	return request.forceNewSession ? { forceNewSession: true, clearSessionPreference: true } : { createIfNone: true, account: request.account };
 }

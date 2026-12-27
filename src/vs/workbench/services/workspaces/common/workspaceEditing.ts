@@ -30,7 +30,6 @@ export interface IDidEnterWorkspaceEvent {
  * What runs against these folders can ask the user to confirm.
  */
 export interface IWillRemoveFoldersEvent {
-
 	/**
 	 * The folders about to be removed. A location switch removes the folder at its current location.
 	 */
@@ -47,7 +46,6 @@ export interface IWillRemoveFoldersEvent {
  * Options of {@link IWorkspaceEditingService.removeFolders} and {@link IWorkspaceEditingService.updateFolders}.
  */
 export interface IWorkspaceFoldersEditOptions {
-
 	/**
 	 * When `true`, errors are bubbled up. Otherwise, the service handles the error with proper message and action.
 	 */
@@ -61,7 +59,6 @@ export interface IWorkspaceFoldersEditOptions {
 }
 
 export interface IWorkspaceEditingService {
-
 	readonly _serviceBrand: undefined;
 
 	/**
@@ -109,7 +106,10 @@ export interface IWorkspaceEditingService {
 	 * When `options.ifIdle` is `true`, the call does nothing if another switch is still in flight,
 	 * so that background callers never override a switch requested by the user.
 	 */
-	setFolderLocation(location: URI, options?: { readonly ifIdle?: boolean; readonly reason?: FolderLocationChangeReason; readonly folder?: URI; readonly force?: boolean }): Promise<void>;
+	setFolderLocation(
+		location: URI,
+		options?: { readonly ifIdle?: boolean; readonly reason?: FolderLocationChangeReason; readonly folder?: URI; readonly force?: boolean }
+	): Promise<void>;
 
 	/**
 	 * Names the workspace after what its folders follow, such as the workspace file of the session whose folders the

@@ -41,17 +41,26 @@ suite('Onboarding presentation isolation', () => {
 		const active = runWithOnboardingPresentation(mainWindow, CancellationToken.None, () => finish.p);
 		const cancellation = store.add(new CancellationTokenSource());
 		let launches = 0;
-		const queued = runWithOnboardingPresentation(mainWindow, cancellation.token, async () => { launches++; });
+		const queued = runWithOnboardingPresentation(mainWindow, cancellation.token, async () => {
+			launches++;
+		});
 		cancellation.cancel();
 		await assert.rejects(queued, isCancellationError);
-		const later = runWithOnboardingPresentation(mainWindow, CancellationToken.None, async () => { launches++; });
+		const later = runWithOnboardingPresentation(mainWindow, CancellationToken.None, async () => {
+			launches++;
+		});
 		await finish.complete();
 		await Promise.all([active, later]);
 		assert.strictEqual(launches, 1);
 	});
 
 	test('a failed presentation releases its window for later work', async () => {
-		await assert.rejects(runWithOnboardingPresentation(mainWindow, CancellationToken.None, async () => { throw new Error('Failed'); }), /Failed/);
+		await assert.rejects(
+			runWithOnboardingPresentation(mainWindow, CancellationToken.None, async () => {
+				throw new Error('Failed');
+			}),
+			/Failed/
+		);
 		assert.strictEqual(await runWithOnboardingPresentation(mainWindow, CancellationToken.None, async () => 'ready'), 'ready');
 	});
 
@@ -62,13 +71,27 @@ suite('Onboarding presentation isolation', () => {
 		const configuration = new TestConfigurationService();
 		const contextKeys = store.add(new ContextKeyService(configuration));
 		const dimming: boolean[] = [];
-		const host = new class extends TestHostService {
-			override async setWindowDimmed(_window: Window, dimmed: boolean): Promise<void> { dimming.push(dimmed); }
-		};
-		const layout = new class extends TestLayoutService {
-			override getContainer(): HTMLElement { return container; }
-		};
-		const spotlight = store.add(new SpotlightPresentation(layout, host, contextKeys, new TestConfigurationService(), NullTelemetryService, new TestDialogService(), new TestQuickInputService()));
+		const host = new (class extends TestHostService {
+			override async setWindowDimmed(_window: Window, dimmed: boolean): Promise<void> {
+				dimming.push(dimmed);
+			}
+		})();
+		const layout = new (class extends TestLayoutService {
+			override getContainer(): HTMLElement {
+				return container;
+			}
+		})();
+		const spotlight = store.add(
+			new SpotlightPresentation(
+				layout,
+				host,
+				contextKeys,
+				new TestConfigurationService(),
+				NullTelemetryService,
+				new TestDialogService(),
+				new TestQuickInputService()
+			)
+		);
 		store.add(onboardingPresentationRegistry.register(spotlight));
 		store.add(onboardingSequenceStepPresentationRegistry.register(spotlight));
 		function target(id: string) {
@@ -84,39 +107,58 @@ suite('Onboarding presentation isolation', () => {
 		}
 		const automatic = target('test.automaticTarget');
 		const guided = target('test.guidedTarget');
-		store.add(onboardingScenarioRegistry.register({
-			id: 'test.automatic',
-			trigger: { kind: 'auto' },
-			presentation: { kind: spotlight.kind, payload: { steps: [step('test.automaticTarget')] } },
-		}));
-		const scenarioService = store.add(new OnboardingScenarioService(
-			store.add(new InMemoryStorageService()), contextKeys, configuration,
-			store.add(new TestLifecycleService()), new NullWorkbenchAssignmentService(), NullTelemetryService,
-			new TestDialogService(),
-			new TestQuickInputService(),
-		));
+		store.add(
+			onboardingScenarioRegistry.register({
+				id: 'test.automatic',
+				trigger: { kind: 'auto' },
+				presentation: { kind: spotlight.kind, payload: { steps: [step('test.automaticTarget')] } }
+			})
+		);
+		const scenarioService = store.add(
+			new OnboardingScenarioService(
+				store.add(new InMemoryStorageService()),
+				contextKeys,
+				configuration,
+				store.add(new TestLifecycleService()),
+				new NullWorkbenchAssignmentService(),
+				NullTelemetryService,
+				new TestDialogService(),
+				new TestQuickInputService()
+			)
+		);
 		scenarioService.start();
 		const automaticRun = scenarioService.runScenario('test.automatic');
 		await automatic.opened.p;
 		let launches = 0;
-		store.add(onboardingTryoutPresentationRegistry.register({
-			kind: 'test.isolatedLaunch',
-			getAvailability: () => ({ kind: 'ready' }),
-			prepare: async () => ({ kind: 'ready', run: async () => { launches++; return { kind: 'prepared' }; } }),
-		}));
+		store.add(
+			onboardingTryoutPresentationRegistry.register({
+				kind: 'test.isolatedLaunch',
+				getAvailability: () => ({ kind: 'ready' }),
+				prepare: async () => ({
+					kind: 'ready',
+					run: async () => {
+						launches++;
+						return { kind: 'prepared' };
+					}
+				})
+			})
+		);
 		const presentation = store.add(new GuidedTryoutPresentation());
 		const cancellation = store.add(new CancellationTokenSource());
-		const preparation = await presentation.prepare({
-			id: 'test.guided',
-			trigger: { kind: 'command', commandId: 'test.guided' },
-			presentation: {
-				kind: presentation.kind,
-				payload: {
-					launch: { kind: 'test.isolatedLaunch', payload: {} },
-					steps: [{ id: 'guide', kind: spotlight.kind, payload: step('test.guidedTarget') }],
-				},
+		const preparation = await presentation.prepare(
+			{
+				id: 'test.guided',
+				trigger: { kind: 'command', commandId: 'test.guided' },
+				presentation: {
+					kind: presentation.kind,
+					payload: {
+						launch: { kind: 'test.isolatedLaunch', payload: {} },
+						steps: [{ id: 'guide', kind: spotlight.kind, payload: step('test.guidedTarget') }]
+					}
+				}
 			},
-		}, { id: 'test.guided', token: cancellation.token, store: store.add(new DisposableStore()) });
+			{ id: 'test.guided', token: cancellation.token, store: store.add(new DisposableStore()) }
+		);
 		assert.strictEqual(preparation.kind, 'ready');
 		if (preparation.kind !== 'ready') {
 			return;
@@ -132,11 +174,14 @@ suite('Onboarding presentation isolation', () => {
 			cancellation.cancel();
 			assert.deepStrictEqual(await guidedRun, { kind: 'cancelled' });
 			await timeout(0);
-			assert.deepStrictEqual({ whileWaiting, whileGuided, after: dimming }, {
-				whileWaiting: { launches: 0, overlays: 1, dimming: [true] },
-				whileGuided: { launches: 1, overlays: 1, dimming: [true, false, true] },
-				after: [true, false, true, false],
-			});
+			assert.deepStrictEqual(
+				{ whileWaiting, whileGuided, after: dimming },
+				{
+					whileWaiting: { launches: 0, overlays: 1, dimming: [true] },
+					whileGuided: { launches: 1, overlays: 1, dimming: [true, false, true] },
+					after: [true, false, true, false]
+				}
+			);
 		} finally {
 			cancellation.cancel();
 			automatic.element.click();

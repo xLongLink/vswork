@@ -11,7 +11,22 @@ import { IFileService } from '../../files/common/files.js';
 import { getServiceMachineId } from '../../externalServices/common/serviceMachineId.js';
 import { IStorageService } from '../../storage/common/storage.js';
 import { IUriIdentityService } from '../../uriIdentity/common/uriIdentity.js';
-import { ISyncData, ISyncResourceHandle, IUserData, IUserDataSyncLocalStoreService, IUserDataSyncLogService, IUserDataSyncStoreService, SyncResource, UserDataSyncError, UserDataSyncErrorCode, USER_DATA_SYNC_SCHEME, IUserDataSyncResourceProviderService, ISyncUserDataProfile, CONFIG_SYNC_KEYBINDINGS_PER_PLATFORM, IUserDataSyncResource } from './userDataSync.js';
+import {
+	ISyncData,
+	ISyncResourceHandle,
+	IUserData,
+	IUserDataSyncLocalStoreService,
+	IUserDataSyncLogService,
+	IUserDataSyncStoreService,
+	SyncResource,
+	UserDataSyncError,
+	UserDataSyncErrorCode,
+	USER_DATA_SYNC_SCHEME,
+	IUserDataSyncResourceProviderService,
+	ISyncUserDataProfile,
+	CONFIG_SYNC_KEYBINDINGS_PER_PLATFORM,
+	IUserDataSyncResource
+} from './userDataSync.js';
 import { IUserDataProfile, IUserDataProfilesService } from '../../userDataProfile/common/userDataProfile.js';
 import { isSyncData } from './abstractSynchronizer.js';
 import { parseSnippets } from './snippetsSync.js';
@@ -40,7 +55,6 @@ interface ISyncResourceUriInfo {
 }
 
 export class UserDataSyncResourceProviderService implements IUserDataSyncResourceProviderService {
-
 	_serviceBrand: undefined;
 
 	private static readonly NOT_EXISTING_RESOURCE = 'not-existing-resource';
@@ -59,7 +73,7 @@ export class UserDataSyncResourceProviderService implements IUserDataSyncResourc
 		@IFileService private readonly fileService: IFileService,
 		@IUserDataProfilesService private readonly userDataProfilesService: IUserDataProfilesService,
 		@IConfigurationService private readonly configurationService: IConfigurationService,
-		@IInstantiationService private readonly instantiationService: IInstantiationService,
+		@IInstantiationService private readonly instantiationService: IInstantiationService
 	) {
 		this.extUri = uriIdentityService.extUri;
 	}
@@ -108,7 +122,7 @@ export class UserDataSyncResourceProviderService implements IUserDataSyncResourc
 				location: undefined,
 				collection: profile?.collection,
 				ref,
-				node: undefined,
+				node: undefined
 			})
 		}));
 	}
@@ -124,7 +138,7 @@ export class UserDataSyncResourceProviderService implements IUserDataSyncResourc
 				collection: profile?.collection,
 				ref,
 				node: undefined,
-				location,
+				location
 			})
 		}));
 	}
@@ -143,16 +157,26 @@ export class UserDataSyncResourceProviderService implements IUserDataSyncResourc
 
 		const profile = this.userDataProfilesService.profiles.find(p => p.id === resolved.profile);
 		switch (resolved.syncResource) {
-			case SyncResource.Settings: return this.getSettingsAssociatedResources(uri, profile);
-			case SyncResource.Keybindings: return this.getKeybindingsAssociatedResources(uri, profile);
-			case SyncResource.Tasks: return this.getTasksAssociatedResources(uri, profile);
-			case SyncResource.Mcp: return this.getMcpAssociatedResources(uri, profile);
-			case SyncResource.Snippets: return this.getSnippetsAssociatedResources(uri, profile);
-			case SyncResource.Prompts: return this.getPromptsAssociatedResources(uri, profile);
-			case SyncResource.GlobalState: return this.getGlobalStateAssociatedResources(uri, profile);
-			case SyncResource.Extensions: return this.getExtensionsAssociatedResources(uri, profile);
-			case SyncResource.Profiles: return this.getProfilesAssociatedResources(uri, profile);
-			case SyncResource.WorkspaceState: return [];
+			case SyncResource.Settings:
+				return this.getSettingsAssociatedResources(uri, profile);
+			case SyncResource.Keybindings:
+				return this.getKeybindingsAssociatedResources(uri, profile);
+			case SyncResource.Tasks:
+				return this.getTasksAssociatedResources(uri, profile);
+			case SyncResource.Mcp:
+				return this.getMcpAssociatedResources(uri, profile);
+			case SyncResource.Snippets:
+				return this.getSnippetsAssociatedResources(uri, profile);
+			case SyncResource.Prompts:
+				return this.getPromptsAssociatedResources(uri, profile);
+			case SyncResource.GlobalState:
+				return this.getGlobalStateAssociatedResources(uri, profile);
+			case SyncResource.Extensions:
+				return this.getExtensionsAssociatedResources(uri, profile);
+			case SyncResource.Profiles:
+				return this.getProfilesAssociatedResources(uri, profile);
+			case SyncResource.WorkspaceState:
+				return [];
 		}
 	}
 
@@ -174,7 +198,12 @@ export class UserDataSyncResourceProviderService implements IUserDataSyncResourc
 
 		if (resolved.location) {
 			if (resolved.ref) {
-				const content = await this.userDataSyncLocalStoreService.resolveResourceContent(resolved.syncResource, resolved.ref, resolved.collection, resolved.location);
+				const content = await this.userDataSyncLocalStoreService.resolveResourceContent(
+					resolved.syncResource,
+					resolved.ref,
+					resolved.collection,
+					resolved.location
+				);
 				if (content) {
 					const syncData = this.parseSyncData(content, resolved.syncResource);
 					return syncData?.machineId;
@@ -211,7 +240,13 @@ export class UserDataSyncResourceProviderService implements IUserDataSyncResourc
 		return null;
 	}
 
-	private async getContentFromStore(remote: boolean, syncResource: SyncResource, collection: string | undefined, ref: string, location?: URI): Promise<string | null> {
+	private async getContentFromStore(
+		remote: boolean,
+		syncResource: SyncResource,
+		collection: string | undefined,
+		ref: string,
+		location?: URI
+	): Promise<string | null> {
 		if (remote) {
 			const { content } = await this.getUserData(syncResource, ref, collection);
 			return content;
@@ -222,16 +257,26 @@ export class UserDataSyncResourceProviderService implements IUserDataSyncResourc
 	private resolveNodeContent(syncResource: SyncResource, content: string, node: string): string | null {
 		const syncData = this.parseSyncData(content, syncResource);
 		switch (syncResource) {
-			case SyncResource.Settings: return this.resolveSettingsNodeContent(syncData, node);
-			case SyncResource.Keybindings: return this.resolveKeybindingsNodeContent(syncData, node);
-			case SyncResource.Tasks: return this.resolveTasksNodeContent(syncData, node);
-			case SyncResource.Mcp: return this.resolveMcpNodeContent(syncData, node);
-			case SyncResource.Snippets: return this.resolveSnippetsNodeContent(syncData, node);
-			case SyncResource.Prompts: return this.resolvePromptsNodeContent(syncData, node);
-			case SyncResource.GlobalState: return this.resolveGlobalStateNodeContent(syncData, node);
-			case SyncResource.Extensions: return this.resolveExtensionsNodeContent(syncData, node);
-			case SyncResource.Profiles: return this.resolveProfileNodeContent(syncData, node);
-			case SyncResource.WorkspaceState: return null;
+			case SyncResource.Settings:
+				return this.resolveSettingsNodeContent(syncData, node);
+			case SyncResource.Keybindings:
+				return this.resolveKeybindingsNodeContent(syncData, node);
+			case SyncResource.Tasks:
+				return this.resolveTasksNodeContent(syncData, node);
+			case SyncResource.Mcp:
+				return this.resolveMcpNodeContent(syncData, node);
+			case SyncResource.Snippets:
+				return this.resolveSnippetsNodeContent(syncData, node);
+			case SyncResource.Prompts:
+				return this.resolvePromptsNodeContent(syncData, node);
+			case SyncResource.GlobalState:
+				return this.resolveGlobalStateNodeContent(syncData, node);
+			case SyncResource.Extensions:
+				return this.resolveExtensionsNodeContent(syncData, node);
+			case SyncResource.Profiles:
+				return this.resolveProfileNodeContent(syncData, node);
+			case SyncResource.WorkspaceState:
+				return null;
 		}
 	}
 
@@ -241,16 +286,26 @@ export class UserDataSyncResourceProviderService implements IUserDataSyncResourc
 			return null;
 		}
 		switch (syncResource) {
-			case SyncResource.GlobalState: return this.resolveLatestGlobalStateContent(profile);
-			case SyncResource.Extensions: return this.resolveLatestExtensionsContent(profile);
-			case SyncResource.Profiles: return this.resolveLatestProfilesContent(profile);
-			case SyncResource.Settings: return null;
-			case SyncResource.Keybindings: return null;
-			case SyncResource.Tasks: return null;
-			case SyncResource.Mcp: return null;
-			case SyncResource.Snippets: return null;
-			case SyncResource.Prompts: return null;
-			case SyncResource.WorkspaceState: return null;
+			case SyncResource.GlobalState:
+				return this.resolveLatestGlobalStateContent(profile);
+			case SyncResource.Extensions:
+				return this.resolveLatestExtensionsContent(profile);
+			case SyncResource.Profiles:
+				return this.resolveLatestProfilesContent(profile);
+			case SyncResource.Settings:
+				return null;
+			case SyncResource.Keybindings:
+				return null;
+			case SyncResource.Tasks:
+				return null;
+			case SyncResource.Mcp:
+				return null;
+			case SyncResource.Snippets:
+				return null;
+			case SyncResource.Prompts:
+				return null;
+			case SyncResource.WorkspaceState:
+				return null;
 		}
 	}
 
@@ -277,7 +332,11 @@ export class UserDataSyncResourceProviderService implements IUserDataSyncResourc
 	private resolveKeybindingsNodeContent(syncData: ISyncData, node: string): string | null {
 		switch (node) {
 			case 'keybindings.json':
-				return getKeybindingsContentFromSyncContent(syncData.content, !!this.configurationService.getValue(CONFIG_SYNC_KEYBINDINGS_PER_PLATFORM), this.logService);
+				return getKeybindingsContentFromSyncContent(
+					syncData.content,
+					!!this.configurationService.getValue(CONFIG_SYNC_KEYBINDINGS_PER_PLATFORM),
+					this.logService
+				);
 		}
 		return null;
 	}
@@ -305,7 +364,9 @@ export class UserDataSyncResourceProviderService implements IUserDataSyncResourc
 				const result = [];
 				for (const snippet of Object.keys(snippets)) {
 					const resource = this.extUri.joinPath(uri, snippet);
-					const comparableResource = profile ? this.extUri.joinPath(profile.snippetsHome, snippet) : this.extUri.joinPath(uri, UserDataSyncResourceProviderService.NOT_EXISTING_RESOURCE);
+					const comparableResource = profile
+						? this.extUri.joinPath(profile.snippetsHome, snippet)
+						: this.extUri.joinPath(uri, UserDataSyncResourceProviderService.NOT_EXISTING_RESOURCE);
 					result.push({ resource, comparableResource });
 				}
 				return result;
@@ -327,7 +388,7 @@ export class UserDataSyncResourceProviderService implements IUserDataSyncResourc
 				const result = [];
 				for (const prompt of Object.keys(prompts)) {
 					const resource = this.extUri.joinPath(uri, prompt);
-					const comparableResource = (profile)
+					const comparableResource = profile
 						? this.extUri.joinPath(profile.promptsHome, prompt)
 						: this.extUri.joinPath(uri, UserDataSyncResourceProviderService.NOT_EXISTING_RESOURCE);
 					result.push({ resource, comparableResource });
@@ -346,14 +407,14 @@ export class UserDataSyncResourceProviderService implements IUserDataSyncResourc
 		const resource = this.extUri.joinPath(uri, 'extensions.json');
 		const comparableResource = profile
 			? this.toUri({
-				remote: false,
-				syncResource: SyncResource.Extensions,
-				profile: profile.id,
-				location: undefined,
-				collection: undefined,
-				ref: undefined,
-				node: undefined,
-			})
+					remote: false,
+					syncResource: SyncResource.Extensions,
+					profile: profile.id,
+					location: undefined,
+					collection: undefined,
+					ref: undefined,
+					node: undefined
+				})
 			: this.extUri.joinPath(uri, UserDataSyncResourceProviderService.NOT_EXISTING_RESOURCE);
 		return [{ resource, comparableResource }];
 	}
@@ -375,14 +436,14 @@ export class UserDataSyncResourceProviderService implements IUserDataSyncResourc
 		const resource = this.extUri.joinPath(uri, 'globalState.json');
 		const comparableResource = profile
 			? this.toUri({
-				remote: false,
-				syncResource: SyncResource.GlobalState,
-				profile: profile.id,
-				location: undefined,
-				collection: undefined,
-				ref: undefined,
-				node: undefined,
-			})
+					remote: false,
+					syncResource: SyncResource.GlobalState,
+					profile: profile.id,
+					location: undefined,
+					collection: undefined,
+					ref: undefined,
+					node: undefined
+				})
 			: this.extUri.joinPath(uri, UserDataSyncResourceProviderService.NOT_EXISTING_RESOURCE);
 		return [{ resource, comparableResource }];
 	}
@@ -409,7 +470,7 @@ export class UserDataSyncResourceProviderService implements IUserDataSyncResourc
 			location: undefined,
 			collection: undefined,
 			ref: undefined,
-			node: undefined,
+			node: undefined
 		});
 		return [{ resource, comparableResource }];
 	}
@@ -423,11 +484,16 @@ export class UserDataSyncResourceProviderService implements IUserDataSyncResourc
 	}
 
 	private async resolveLatestProfilesContent(profile: IUserDataProfile): Promise<string | null> {
-		return stringifyLocalProfiles(this.userDataProfilesService.profiles.filter(p => !p.isDefault && !p.isTransient), true);
+		return stringifyLocalProfiles(
+			this.userDataProfilesService.profiles.filter(p => !p.isDefault && !p.isTransient),
+			true
+		);
 	}
 
 	private toUri(syncResourceUriInfo: ISyncResourceUriInfo): URI {
-		const authority = syncResourceUriInfo.remote ? UserDataSyncResourceProviderService.REMOTE_BACKUP_AUTHORITY : UserDataSyncResourceProviderService.LOCAL_BACKUP_AUTHORITY;
+		const authority = syncResourceUriInfo.remote
+			? UserDataSyncResourceProviderService.REMOTE_BACKUP_AUTHORITY
+			: UserDataSyncResourceProviderService.LOCAL_BACKUP_AUTHORITY;
 		const paths = [];
 		if (syncResourceUriInfo.location) {
 			paths.push(`scheme:${syncResourceUriInfo.location.scheme}`);
@@ -445,7 +511,16 @@ export class UserDataSyncResourceProviderService implements IUserDataSyncResourc
 		if (syncResourceUriInfo.node) {
 			paths.push(syncResourceUriInfo.node);
 		}
-		return this.extUri.joinPath(URI.from({ scheme: USER_DATA_SYNC_SCHEME, authority, path: `/`, query: syncResourceUriInfo.location?.query, fragment: syncResourceUriInfo.location?.fragment }), ...paths);
+		return this.extUri.joinPath(
+			URI.from({
+				scheme: USER_DATA_SYNC_SCHEME,
+				authority,
+				path: `/`,
+				query: syncResourceUriInfo.location?.query,
+				fragment: syncResourceUriInfo.location?.fragment
+			}),
+			...paths
+		);
 	}
 
 	private resolveUri(uri: URI): ISyncResourceUriInfo | undefined {
@@ -496,7 +571,10 @@ export class UserDataSyncResourceProviderService implements IUserDataSyncResourc
 			collection,
 			ref,
 			node,
-			location: scheme && authority !== undefined ? this.extUri.joinPath(URI.from({ scheme, authority, query: uri.query, fragment: uri.fragment, path: '/' }), ...locationPaths) : undefined
+			location:
+				scheme && authority !== undefined
+					? this.extUri.joinPath(URI.from({ scheme, authority, query: uri.query, fragment: uri.fragment, path: '/' }), ...locationPaths)
+					: undefined
 		};
 	}
 
@@ -509,7 +587,11 @@ export class UserDataSyncResourceProviderService implements IUserDataSyncResourc
 		} catch (error) {
 			this.logService.error(error);
 		}
-		throw new UserDataSyncError(localize('incompatible sync data', "Cannot parse sync data as it is not compatible with the current version."), UserDataSyncErrorCode.IncompatibleRemoteContent, syncResource);
+		throw new UserDataSyncError(
+			localize('incompatible sync data', 'Cannot parse sync data as it is not compatible with the current version.'),
+			UserDataSyncErrorCode.IncompatibleRemoteContent,
+			syncResource
+		);
 	}
 
 	private async getUserData(syncResource: SyncResource, ref: string, collection?: string): Promise<IUserData> {
@@ -530,5 +612,4 @@ export class UserDataSyncResourceProviderService implements IUserDataSyncResourc
 		}
 		return null;
 	}
-
 }

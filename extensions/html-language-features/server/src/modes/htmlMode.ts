@@ -5,10 +5,19 @@
 
 import { getLanguageModelCache } from '../languageModelCache.js';
 import {
-	LanguageService as HTMLLanguageService, HTMLDocument, DocumentContext, FormattingOptions,
-	HTMLFormatConfiguration, SelectionRange,
-	TextDocument, Position, Range, FoldingRange,
-	LanguageMode, Workspace, Settings
+	LanguageService as HTMLLanguageService,
+	HTMLDocument,
+	DocumentContext,
+	FormattingOptions,
+	HTMLFormatConfiguration,
+	SelectionRange,
+	TextDocument,
+	Position,
+	Range,
+	FoldingRange,
+	LanguageMode,
+	Workspace,
+	Settings
 } from './languageModes.js';
 
 export function getHTMLMode(htmlLanguageService: HTMLLanguageService, workspace: Workspace): LanguageMode {

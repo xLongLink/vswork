@@ -15,7 +15,13 @@ import { MockContextKeyService } from '../../../../../../platform/keybinding/tes
 import { ILogService, NullLogService } from '../../../../../../platform/log/common/log.js';
 import { InMemoryStorageService, IStorageService } from '../../../../../../platform/storage/common/storage.js';
 import { IChatService } from '../../../../chat/common/chatService/chatService.js';
-import { IAhpTerminalCommandSource, IChatTerminalOutputSource, IChatTerminalToolProgressPart, ITerminalInstance, ITerminalService } from '../../../../terminal/browser/terminal.js';
+import {
+	IAhpTerminalCommandSource,
+	IChatTerminalOutputSource,
+	IChatTerminalToolProgressPart,
+	ITerminalInstance,
+	ITerminalService
+} from '../../../../terminal/browser/terminal.js';
 import { TerminalChatService } from '../../browser/terminalChatService.js';
 
 /**
@@ -40,22 +46,33 @@ suite('TerminalChatService', () => {
 		instantiationService.stub(ILogService, new NullLogService());
 		instantiationService.stub(IStorageService, store.add(new InMemoryStorageService()));
 		instantiationService.stub(IContextKeyService, new MockContextKeyService());
-		instantiationService.stub(ITerminalService, new class extends mock<ITerminalService>() {
-			override onDidChangeInstances = Event.None;
-			override instances: readonly ITerminalInstance[] = [];
-			override foregroundInstances: readonly ITerminalInstance[] = [];
-			override whenConnected = Promise.resolve();
-		});
-		instantiationService.stub(IChatService, new class extends mock<IChatService>() {
-			override onDidDisposeSession = onDidDisposeSessionEmitter.event;
-		});
+		instantiationService.stub(
+			ITerminalService,
+			new (class extends mock<ITerminalService>() {
+				override onDidChangeInstances = Event.None;
+				override instances: readonly ITerminalInstance[] = [];
+				override foregroundInstances: readonly ITerminalInstance[] = [];
+				override whenConnected = Promise.resolve();
+			})()
+		);
+		instantiationService.stub(
+			IChatService,
+			new (class extends mock<IChatService>() {
+				override onDidDisposeSession = onDidDisposeSessionEmitter.event;
+			})()
+		);
 
 		service = store.add(instantiationService.createInstance(TerminalChatService));
 	});
 
 	test('registerTerminalInstanceWithToolSession does not accumulate onDidDisposeSession listeners when re-registering the same instance (#309906)', () => {
 		const onInstanceDisposed = store.add(new Emitter<ITerminalInstance>());
-		const instance = { onDisposed: onInstanceDisposed.event, shellLaunchConfig: {}, persistentProcessId: undefined, instanceId: 1 } as unknown as ITerminalInstance;
+		const instance = {
+			onDisposed: onInstanceDisposed.event,
+			shellLaunchConfig: {},
+			persistentProcessId: undefined,
+			instanceId: 1
+		} as unknown as ITerminalInstance;
 
 		// Simulate the real-world scenario: the RunInTerminalTool generates a fresh
 		// `terminalToolSessionId` (via generateUuid()) per invocation and re-registers the
@@ -71,22 +88,21 @@ suite('TerminalChatService', () => {
 		const addedListeners = listenerCount(onDidDisposeSessionEmitter) - initialListenerCount;
 
 		// After the fix at most one listener should be attached per instance (not one per call).
-		assert.ok(
-			addedListeners <= 1,
-			`Expected at most 1 listener on onDidDisposeSession after ${registrations} re-registrations, saw ${addedListeners}`
-		);
+		assert.ok(addedListeners <= 1, `Expected at most 1 listener on onDidDisposeSession after ${registrations} re-registrations, saw ${addedListeners}`);
 
 		// Only the latest tool-session-id should remain mapped to the instance; stale
 		// mappings must have been cleaned up to prevent orphan entries from surviving.
-		assert.strictEqual(
-			service.getToolSessionIdForInstance(instance),
-			`tool-session-${registrations - 1}`
-		);
+		assert.strictEqual(service.getToolSessionIdForInstance(instance), `tool-session-${registrations - 1}`);
 	});
 
 	test('registerTerminalInstanceWithToolSession is a no-op when the same tool session id is re-registered', () => {
 		const onInstanceDisposed = store.add(new Emitter<ITerminalInstance>());
-		const instance = { onDisposed: onInstanceDisposed.event, shellLaunchConfig: {}, persistentProcessId: undefined, instanceId: 2 } as unknown as ITerminalInstance;
+		const instance = {
+			onDisposed: onInstanceDisposed.event,
+			shellLaunchConfig: {},
+			persistentProcessId: undefined,
+			instanceId: 2
+		} as unknown as ITerminalInstance;
 
 		service.registerTerminalInstanceWithToolSession('tool-session-a', instance);
 		const listenersAfterFirst = listenerCount(onDidDisposeSessionEmitter);
@@ -103,35 +119,42 @@ suite('TerminalChatService', () => {
 		const targetSessionId = 'tool-session-target';
 		for (let index = 0; index < 50; index++) {
 			const partSessionId = index === 25 || index === 26 ? targetSessionId : `tool-session-${index}`;
-			store.add(service.registerProgressPart(new class extends mock<IChatTerminalToolProgressPart>() {
-				override readonly elementIndex = index;
-				override readonly contentIndex = 0;
-				override readonly terminalToolSessionId = partSessionId;
+			store.add(
+				service.registerProgressPart(
+					new (class extends mock<IChatTerminalToolProgressPart>() {
+						override readonly elementIndex = index;
+						override readonly contentIndex = 0;
+						override readonly terminalToolSessionId = partSessionId;
 
-				override didRegisterOutputSource(terminalToolSessionId: string): void {
-					if (terminalToolSessionId === partSessionId) {
-						notifiedPartIndices.push(index);
-					}
-				}
-			}()));
+						override didRegisterOutputSource(terminalToolSessionId: string): void {
+							if (terminalToolSessionId === partSessionId) {
+								notifiedPartIndices.push(index);
+							}
+						}
+					})()
+				)
+			);
 		}
 		const source: IChatTerminalOutputSource = {
 			onDidChange: Event.None,
 			output: 'output',
 			outputPosition: { generation: 0, start: 0 },
 			hasExited: false,
-			exitCode: undefined,
+			exitCode: undefined
 		};
 
 		store.add(service.registerOutputSource(targetSessionId, source));
 
-		assert.deepStrictEqual({
-			notifiedPartIndices,
-			registeredSource: service.getOutputSource(targetSessionId),
-		}, {
-			notifiedPartIndices: [25, 26],
-			registeredSource: source,
-		});
+		assert.deepStrictEqual(
+			{
+				notifiedPartIndices,
+				registeredSource: service.getOutputSource(targetSessionId)
+			},
+			{
+				notifiedPartIndices: [25, 26],
+				registeredSource: source
+			}
+		);
 	});
 
 	test('continueInBackground notifies every matching progress part', () => {
@@ -139,38 +162,41 @@ suite('TerminalChatService', () => {
 		const targetSessionId = 'tool-session-target';
 		for (let index = 0; index < 50; index++) {
 			const sessionId = index === 25 || index === 26 ? targetSessionId : `tool-session-${index}`;
-			store.add(service.registerProgressPart(new class extends mock<IChatTerminalToolProgressPart>() {
-				override readonly elementIndex = index;
-				override readonly contentIndex = 0;
-				override readonly terminalToolSessionId = sessionId;
+			store.add(
+				service.registerProgressPart(
+					new (class extends mock<IChatTerminalToolProgressPart>() {
+						override readonly elementIndex = index;
+						override readonly contentIndex = 0;
+						override readonly terminalToolSessionId = sessionId;
 
-				override markContinuedInBackground(): void {
-					markedPartIndices.push(index);
-				}
-			}()));
+						override markContinuedInBackground(): void {
+							markedPartIndices.push(index);
+						}
+					})()
+				)
+			);
 		}
 		const eventSessionIds: string[] = [];
 		store.add(service.onDidContinueInBackground(sessionId => eventSessionIds.push(sessionId)));
 
 		service.continueInBackground(targetSessionId);
 
-		assert.deepStrictEqual({
-			markedPartIndices,
-			eventSessionIds,
-		}, {
-			markedPartIndices: [25, 26],
-			eventSessionIds: [targetSessionId],
-		});
+		assert.deepStrictEqual(
+			{
+				markedPartIndices,
+				eventSessionIds
+			},
+			{
+				markedPartIndices: [25, 26],
+				eventSessionIds: [targetSessionId]
+			}
+		);
 	});
 
 	test('getTerminalInstanceByToolSessionId waits for pending AHP terminal creation', async () => {
 		const pendingTerminal = new DeferredPromise<ITerminalInstance>();
 		const instance = { instanceId: 3 } as ITerminalInstance;
-		store.add(service.registerAhpCommandSource(
-			'tool-session-a',
-			{ dispose() { } } as IAhpTerminalCommandSource,
-			pendingTerminal.p,
-		));
+		store.add(service.registerAhpCommandSource('tool-session-a', { dispose() {} } as IAhpTerminalCommandSource, pendingTerminal.p));
 
 		let resolved = false;
 		const lookup = service.getTerminalInstanceByToolSessionId('tool-session-a').then(instance => {
@@ -182,27 +208,25 @@ suite('TerminalChatService', () => {
 
 		await pendingTerminal.complete(instance);
 
-		assert.deepStrictEqual({
-			resolvedBeforeCreation,
-			instance: await lookup,
-		}, {
-			resolvedBeforeCreation: false,
-			instance,
-		});
+		assert.deepStrictEqual(
+			{
+				resolvedBeforeCreation,
+				instance: await lookup
+			},
+			{
+				resolvedBeforeCreation: false,
+				instance
+			}
+		);
 	});
 
 	test('getTerminalInstanceByToolSessionId handles failed AHP terminal creation', async () => {
 		const pendingTerminal = new DeferredPromise<ITerminalInstance>();
-		store.add(service.registerAhpCommandSource(
-			'tool-session-a',
-			{ dispose() { } } as IAhpTerminalCommandSource,
-			pendingTerminal.p,
-		));
+		store.add(service.registerAhpCommandSource('tool-session-a', { dispose() {} } as IAhpTerminalCommandSource, pendingTerminal.p));
 
 		const lookup = service.getTerminalInstanceByToolSessionId('tool-session-a');
 		await pendingTerminal.error(new Error('terminal creation failed'));
 
 		assert.strictEqual(await lookup, undefined);
 	});
-
 });

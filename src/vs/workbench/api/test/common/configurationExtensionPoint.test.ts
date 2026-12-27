@@ -26,18 +26,25 @@ suite('Configuration extension point', () => {
 		const errors: string[] = [];
 		disposables.add(toDisposable(() => configurationExtensionPoint.acceptUsers([])));
 
-		configurationExtensionPoint.acceptUsers([{
-			description,
-			value: { properties: { 'layoutOverridableTest.setting': { type: 'boolean', default: true, layoutOverridable: true } } },
-			collector: new ExtensionMessageCollector(message => errors.push(message.message), description, 'configuration')
-		}]);
+		configurationExtensionPoint.acceptUsers([
+			{
+				description,
+				value: { properties: { 'layoutOverridableTest.setting': { type: 'boolean', default: true, layoutOverridable: true } } },
+				collector: new ExtensionMessageCollector(message => errors.push(message.message), description, 'configuration')
+			}
+		]);
 
-		const property = Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Configuration).getConfigurationProperties()['layoutOverridableTest.setting'];
-		assert.deepStrictEqual({ registered: !!property, layoutOverridable: property?.layoutOverridable, errors }, {
-			registered: true,
-			layoutOverridable: undefined,
-			errors: [`Extension 'test.layoutOverridable' CANNOT use the 'layoutOverridable' property on configuration 'layoutOverridableTest.setting'.`]
-		});
+		const property = Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Configuration).getConfigurationProperties()[
+			'layoutOverridableTest.setting'
+		];
+		assert.deepStrictEqual(
+			{ registered: !!property, layoutOverridable: property?.layoutOverridable, errors },
+			{
+				registered: true,
+				layoutOverridable: undefined,
+				errors: [`Extension 'test.layoutOverridable' CANNOT use the 'layoutOverridable' property on configuration 'layoutOverridableTest.setting'.`]
+			}
+		);
 	});
 });
 
@@ -48,10 +55,12 @@ suite('Workspace file schema', () => {
 		const jsonRegistry = Registry.as<IJSONContributionRegistry>(JSONExtensions.JSONContribution);
 		const changes: string[] = [];
 		disposables.add(jsonRegistry.onDidChangeSchema(uri => changes.push(uri)));
-		disposables.add(toDisposable(() => {
-			getIconRegistry().deregisterIcon('test-workspace-icon');
-			getColorRegistry().deregisterColor('test.workspaceColor');
-		}));
+		disposables.add(
+			toDisposable(() => {
+				getIconRegistry().deregisterIcon('test-workspace-icon');
+				getColorRegistry().deregisterColor('test.workspaceColor');
+			})
+		);
 		getIconRegistry().registerIcon('test-workspace-icon', { fontCharacter: '\\f8fe' });
 		getColorRegistry().registerColor('test.workspaceColor', { dark: null, light: null, hcDark: null, hcLight: null }, 'Test color');
 
@@ -63,11 +72,14 @@ suite('Workspace file schema', () => {
 		const afterColors = workspaceChanges();
 
 		const properties = jsonRegistry.getSchemaContributions().schemas[workspaceConfigSchemaId].properties!;
-		assert.deepStrictEqual({
-			afterIcons: afterIcons - before,
-			afterColors: afterColors - before,
-			icon: properties.icon.enum?.includes('test-workspace-icon'),
-			color: (properties.color.anyOf![0] as IJSONSchema).enum?.includes('test.workspaceColor'),
-		}, { afterIcons: 1, afterColors: 2, icon: true, color: true });
+		assert.deepStrictEqual(
+			{
+				afterIcons: afterIcons - before,
+				afterColors: afterColors - before,
+				icon: properties.icon.enum?.includes('test-workspace-icon'),
+				color: (properties.color.anyOf![0] as IJSONSchema).enum?.includes('test.workspaceColor')
+			},
+			{ afterIcons: 1, afterColors: 2, icon: true, color: true }
+		);
 	});
 });

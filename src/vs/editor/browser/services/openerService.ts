@@ -16,7 +16,18 @@ import { URI } from '../../../base/common/uri.js';
 import { ICodeEditorService } from './codeEditorService.js';
 import { ICommandService } from '../../../platform/commands/common/commands.js';
 import { EditorOpenSource, ViewColumn } from '../../../platform/editor/common/editor.js';
-import { defaultExternalUriOpenerId, extractSelection, IExternalOpener, IExternalUriResolver, IOpener, IOpenerService, IResolvedExternalUri, IValidator, OpenOptions, ResolveExternalUriOptions } from '../../../platform/opener/common/opener.js';
+import {
+	defaultExternalUriOpenerId,
+	extractSelection,
+	IExternalOpener,
+	IExternalUriResolver,
+	IOpener,
+	IOpenerService,
+	IResolvedExternalUri,
+	IValidator,
+	OpenOptions,
+	ResolveExternalUriOptions
+} from '../../../platform/opener/common/opener.js';
 
 interface IExternalUriOpenTarget {
 	readonly sourceUri: URI;
@@ -26,8 +37,7 @@ interface IExternalUriOpenTarget {
 }
 
 class CommandOpener implements IOpener {
-
-	constructor(@ICommandService private readonly _commandService: ICommandService) { }
+	constructor(@ICommandService private readonly _commandService: ICommandService) {}
 
 	async open(target: URI | string, options?: OpenOptions): Promise<boolean> {
 		if (!matchesScheme(target, Schemas.command)) {
@@ -73,8 +83,7 @@ class CommandOpener implements IOpener {
 }
 
 class EditorOpener implements IOpener {
-
-	constructor(@ICodeEditorService private readonly _editorService: ICodeEditorService) { }
+	constructor(@ICodeEditorService private readonly _editorService: ICodeEditorService) {}
 
 	async open(target: URI | string, options: OpenOptions) {
 		if (typeof target === 'string') {
@@ -111,13 +120,10 @@ function shouldOpenExternal(target: URI | string, options: OpenOptions | undefin
 }
 
 function shouldUseContributedExternalOpeners(target: URI | string, options: OpenOptions | undefined): boolean {
-	return !!options?.allowContributedOpeners
-		&& options.allowContributedOpeners !== defaultExternalUriOpenerId
-		&& shouldOpenExternal(target, options);
+	return !!options?.allowContributedOpeners && options.allowContributedOpeners !== defaultExternalUriOpenerId && shouldOpenExternal(target, options);
 }
 
 export class OpenerService implements IOpenerService {
-
 	declare readonly _serviceBrand: undefined;
 
 	private readonly _openers = new LinkedList<IOpener>();
@@ -129,10 +135,7 @@ export class OpenerService implements IOpenerService {
 	private readonly _externalOpeners = new LinkedList<IExternalOpener>();
 	private readonly _externalResourceOpener: IOpener;
 
-	constructor(
-		@ICodeEditorService editorService: ICodeEditorService,
-		@ICommandService commandService: ICommandService
-	) {
+	constructor(@ICodeEditorService editorService: ICodeEditorService, @ICommandService commandService: ICommandService) {
 		// Default external opener is going through window.open()
 		this._defaultExternalOpener = {
 			openExternal: async href => {
@@ -269,21 +272,25 @@ export class OpenerService implements IOpenerService {
 			sourceUri: uri,
 			sourceHref: typeof resource === 'string' ? resource : uri.toString(true),
 			href,
-			validationTarget: preserveOriginalString ? resource : externalUri,
+			validationTarget: preserveOriginalString ? resource : externalUri
 		};
 	}
 
 	private async _openWithContributedExternalOpeners(target: IExternalUriOpenTarget, options: OpenOptions | undefined): Promise<boolean> {
 		const preferredOpenerId = typeof options?.allowContributedOpeners === 'string' ? options.allowContributedOpeners : undefined;
 		for (const opener of this._externalOpeners) {
-			const didOpen = await opener.openExternal(target.href, {
-				sourceUri: target.sourceUri,
-				sourceHref: target.sourceHref,
-				preferredOpenerId,
-				viewColumn: options?.openToSide ? ViewColumn.Beside : undefined,
-				...(options?.openInModal ? { openInModal: true } : undefined),
-				sourceWindowId: options?.sourceWindowId,
-			}, CancellationToken.None);
+			const didOpen = await opener.openExternal(
+				target.href,
+				{
+					sourceUri: target.sourceUri,
+					sourceHref: target.sourceHref,
+					preferredOpenerId,
+					viewColumn: options?.openToSide ? ViewColumn.Beside : undefined,
+					...(options?.openInModal ? { openInModal: true } : undefined),
+					sourceWindowId: options?.sourceWindowId
+				},
+				CancellationToken.None
+			);
 			if (didOpen) {
 				return true;
 			}

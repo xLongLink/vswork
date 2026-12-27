@@ -79,7 +79,7 @@ export const basicMarkupHtmlTags = Object.freeze([
 	'ul',
 	'var',
 	'video',
-	'wbr',
+	'wbr'
 ]);
 
 export const defaultAllowedAttrs = Object.freeze([
@@ -100,9 +100,8 @@ export const defaultAllowedAttrs = Object.freeze([
 	'start',
 	'width',
 	'height',
-	'align',
+	'align'
 ]);
-
 
 const fakeRelativeUrlProtocol = 'vscode-relative-path';
 
@@ -122,9 +121,10 @@ function validateLink(value: string, allowedProtocols: AllowedLinksConfig): bool
 			return true;
 		}
 
-		if (allowedProtocols.allowRelativePaths
-			&& url.protocol === fakeRelativeUrlProtocol + ':'
-			&& !value.trim().toLowerCase().startsWith(fakeRelativeUrlProtocol)
+		if (
+			allowedProtocols.allowRelativePaths &&
+			url.protocol === fakeRelativeUrlProtocol + ':' &&
+			!value.trim().toLowerCase().startsWith(fakeRelativeUrlProtocol)
 		) {
 			return true;
 		}
@@ -142,9 +142,9 @@ function hookDomPurifyHrefAndSrcSanitizer(
 	allowedLinkProtocols: AllowedLinksConfig,
 	allowedMediaProtocols: AllowedLinksConfig,
 	mediaSourceIsAllowed: ((source: string) => boolean) | undefined,
-	replaceWithPlaintext: boolean,
+	replaceWithPlaintext: boolean
 ) {
-	dompurify.addHook('afterSanitizeAttributes', (node) => {
+	dompurify.addHook('afterSanitizeAttributes', node => {
 		for (const attr of ['href', 'src', 'poster']) {
 			if (node.hasAttribute(attr)) {
 				const attrValue = node.getAttribute(attr) as string;
@@ -183,7 +183,6 @@ export interface SanitizeAttributeRule {
 	readonly attributeName: string;
 	shouldKeep: SanitizeAttributePredicate;
 }
-
 
 export interface DomSanitizerConfig {
 	/**
@@ -243,7 +242,7 @@ const defaultDomPurifyConfig = Object.freeze({
 	ALLOWED_TAGS: [...basicMarkupHtmlTags],
 	ALLOWED_ATTR: [...defaultAllowedAttrs],
 	// We sanitize the src/href attributes later if needed
-	ALLOW_UNKNOWN_PROTOCOLS: true,
+	ALLOW_UNKNOWN_PROTOCOLS: true
 } satisfies DomPurifyTypes.Config);
 
 /**
@@ -292,11 +291,11 @@ function doSanitizeHtml(untrusted: string, config: DomSanitizerConfig | undefine
 			}
 			return {
 				attributeName: attr.attributeName.toLowerCase(),
-				shouldKeep: attr.shouldKeep,
+				shouldKeep: attr.shouldKeep
 			};
 		});
 
-		const allowedAttrNames = new Set(resolvedAttributes.map(attr => typeof attr === 'string' ? attr : attr.attributeName));
+		const allowedAttrNames = new Set(resolvedAttributes.map(attr => (typeof attr === 'string' ? attr : attr.attributeName)));
 		const allowedAttrPredicates = new Map<string, SanitizeAttributeRule>();
 		for (const attr of resolvedAttributes) {
 			if (typeof attr === 'string') {
@@ -319,7 +318,7 @@ function doSanitizeHtml(untrusted: string, config: DomSanitizerConfig | undefine
 				allowRelativePaths: config?.allowRelativeMediaPaths ?? false
 			},
 			config?.mediaSourceIsAllowed,
-			config?.replaceWithPlaintext ?? false,
+			config?.replaceWithPlaintext ?? false
 		);
 
 		if (config?.replaceWithPlaintext) {
@@ -371,7 +370,7 @@ type SanitizeCall = (untrusted: string, config: DomPurifyTypes.Config) => Return
 export function sanitizeSurvivingStalePolicy(
 	untrusted: string,
 	config: DomPurifyTypes.Config,
-	sanitize: SanitizeCall = (html, cfg) => dompurify.sanitize(html, cfg),
+	sanitize: SanitizeCall = (html, cfg) => dompurify.sanitize(html, cfg)
 ): string | DocumentFragment | TrustedHTML {
 	try {
 		return sanitize(untrusted, config);
@@ -381,7 +380,7 @@ export function sanitizeSurvivingStalePolicy(
 		}
 		const replacement = createTrustedTypesPolicy(`domSanitize${stalePolicyReplacementCount++}`, {
 			createHTML: (value: string) => value,
-			createScriptURL: (value: string) => value,
+			createScriptURL: (value: string) => value
 		});
 		if (!replacement) {
 			throw error;
@@ -429,10 +428,11 @@ export function convertTagToPlaintext(node: Node): DocumentFragment | undefined 
 	} else if (node instanceof Element) {
 		const tagName = node.tagName.toLowerCase();
 		const isSelfClosing = selfClosingTags.includes(tagName);
-		const attrString = node.attributes.length ?
-			' ' + Array.from(node.attributes)
-				.map(attr => `${attr.name}="${attr.value}"`)
-				.join(' ')
+		const attrString = node.attributes.length
+			? ' ' +
+				Array.from(node.attributes)
+					.map(attr => `${attr.name}="${attr.value}"`)
+					.join(' ')
 			: '';
 		startTagText = `<${tagName}${attrString}>`;
 		if (!isSelfClosing) {

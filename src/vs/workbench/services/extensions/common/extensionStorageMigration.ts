@@ -20,7 +20,12 @@ import { IWorkspaceContextService } from '../../../../platform/workspace/common/
  * 	- State: Stored using storage service with extension id as key and state as value.
  *  - Resources: Stored under a location scoped to the extension.
  */
-export async function migrateExtensionStorage(fromExtensionId: string, toExtensionId: string, global: boolean, instantionService: IInstantiationService): Promise<void> {
+export async function migrateExtensionStorage(
+	fromExtensionId: string,
+	toExtensionId: string,
+	global: boolean,
+	instantionService: IInstantiationService
+): Promise<void> {
 	return instantionService.invokeFunction(async serviceAccessor => {
 		const environmentService = serviceAccessor.get(IEnvironmentService);
 		const userDataProfilesService = serviceAccessor.get(IUserDataProfilesService);
@@ -31,7 +36,10 @@ export async function migrateExtensionStorage(fromExtensionId: string, toExtensi
 		const workspaceContextService = serviceAccessor.get(IWorkspaceContextService);
 		const logService = serviceAccessor.get(ILogService);
 		const storageMigratedKey = `extensionStorage.migrate.${fromExtensionId}-${toExtensionId}`;
-		const migrateLowerCaseStorageKey = fromExtensionId.toLowerCase() === toExtensionId.toLowerCase() ? `extension.storage.migrateFromLowerCaseKey.${fromExtensionId.toLowerCase()}` : undefined;
+		const migrateLowerCaseStorageKey =
+			fromExtensionId.toLowerCase() === toExtensionId.toLowerCase()
+				? `extension.storage.migrateFromLowerCaseKey.${fromExtensionId.toLowerCase()}`
+				: undefined;
 
 		if (fromExtensionId === toExtensionId) {
 			return;
@@ -39,13 +47,19 @@ export async function migrateExtensionStorage(fromExtensionId: string, toExtensi
 
 		const getExtensionStorageLocation = (extensionId: string, global: boolean): URI => {
 			if (global) {
-				return uriIdentityService.extUri.joinPath(userDataProfilesService.defaultProfile.globalStorageHome, extensionId.toLowerCase() /* Extension id is lower cased for global storage */);
+				return uriIdentityService.extUri.joinPath(
+					userDataProfilesService.defaultProfile.globalStorageHome,
+					extensionId.toLowerCase() /* Extension id is lower cased for global storage */
+				);
 			}
 			return uriIdentityService.extUri.joinPath(environmentService.workspaceStorageHome, workspaceContextService.getWorkspace().id, extensionId);
 		};
 
 		const storageScope = global ? StorageScope.PROFILE : StorageScope.WORKSPACE;
-		if (!storageService.getBoolean(storageMigratedKey, storageScope, false) && !(migrateLowerCaseStorageKey && storageService.getBoolean(migrateLowerCaseStorageKey, storageScope, false))) {
+		if (
+			!storageService.getBoolean(storageMigratedKey, storageScope, false) &&
+			!(migrateLowerCaseStorageKey && storageService.getBoolean(migrateLowerCaseStorageKey, storageScope, false))
+		) {
 			logService.info(`Migrating ${global ? 'global' : 'workspace'} extension storage from ${fromExtensionId} to ${toExtensionId}...`);
 			// Migrate state
 			const value = extensionStorageService.getExtensionState(fromExtensionId, global);
@@ -62,7 +76,10 @@ export async function migrateExtensionStorage(fromExtensionId: string, toExtensi
 					await fileService.move(fromPath, toPath, true);
 				} catch (error) {
 					if ((<FileSystemProviderError>error).code !== FileSystemProviderErrorCode.FileNotFound) {
-						logService.info(`Error while migrating ${global ? 'global' : 'workspace'} file storage from '${fromExtensionId}' to '${toExtensionId}'`, getErrorMessage(error));
+						logService.info(
+							`Error while migrating ${global ? 'global' : 'workspace'} file storage from '${fromExtensionId}' to '${toExtensionId}'`,
+							getErrorMessage(error)
+						);
 					}
 				}
 			}

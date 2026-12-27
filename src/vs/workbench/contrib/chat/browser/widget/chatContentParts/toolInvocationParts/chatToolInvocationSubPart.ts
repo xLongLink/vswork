@@ -28,15 +28,13 @@ export abstract class BaseChatToolInvocationSubPart extends Disposable {
 		this.primaryAction?.();
 	}
 
-	private readonly _codeBlocksPartId = 'tool-' + (BaseChatToolInvocationSubPart.idPool++);
+	private readonly _codeBlocksPartId = 'tool-' + BaseChatToolInvocationSubPart.idPool++;
 
 	public get codeblocksPartId() {
 		return this._codeBlocksPartId;
 	}
 
-	constructor(
-		protected readonly toolInvocation: IChatToolInvocation | IChatToolInvocationSerialized,
-	) {
+	constructor(protected readonly toolInvocation: IChatToolInvocation | IChatToolInvocationSerialized) {
 		super();
 	}
 
@@ -48,10 +46,11 @@ export abstract class BaseChatToolInvocationSubPart extends Disposable {
 			return Codicon.circleSlash;
 		}
 
-		return confirmState?.type === ToolConfirmKind.Denied || hasToolInvocationError(toolInvocation) ?
-			Codicon.error :
-			IChatToolInvocation.isComplete(toolInvocation) ?
-				Codicon.check : ThemeIcon.modify(Codicon.loading, 'spin');
+		return confirmState?.type === ToolConfirmKind.Denied || hasToolInvocationError(toolInvocation)
+			? Codicon.error
+			: IChatToolInvocation.isComplete(toolInvocation)
+				? Codicon.check
+				: ThemeIcon.modify(Codicon.loading, 'spin');
 	}
 
 	/**

@@ -69,11 +69,10 @@ interface IRelatedInformationTemplateData {
 }
 
 export class MarkersWidgetAccessibilityProvider implements IListAccessibilityProvider<MarkerElement | MarkerTableItem> {
-
-	constructor(@ILabelService private readonly labelService: ILabelService) { }
+	constructor(@ILabelService private readonly labelService: ILabelService) {}
 
 	getWidgetAriaLabel(): string {
-		return localize('problemsView', "Problems View");
+		return localize('problemsView', 'Problems View');
 	}
 
 	public getAriaLabel(element: MarkerElement | MarkerTableItem): string | null {
@@ -98,10 +97,9 @@ const enum TemplateId {
 }
 
 export class VirtualDelegate implements IListVirtualDelegate<MarkerElement> {
-
 	static LINE_HEIGHT: number = 22;
 
-	constructor(private readonly markersViewState: MarkersViewModel) { }
+	constructor(private readonly markersViewState: MarkersViewModel) {}
 
 	getHeight(element: MarkerElement): number {
 		if (element instanceof Marker) {
@@ -150,13 +148,12 @@ interface RelatedInformationFilterData {
 export type FilterData = ResourceMarkersFilterData | MarkerFilterData | RelatedInformationFilterData;
 
 export class ResourceMarkersRenderer implements ITreeRenderer<ResourceMarkers, ResourceMarkersFilterData, IResourceMarkersTemplateData> {
-
 	private renderedNodes = new Map<ResourceMarkers, IResourceMarkersTemplateData[]>();
 	private readonly disposables = new DisposableStore();
 
 	constructor(
 		private labels: ResourceLabels,
-		onDidChangeRenderNodeCount: Event<ITreeNode<ResourceMarkers, ResourceMarkersFilterData>>,
+		onDidChangeRenderNodeCount: Event<ITreeNode<ResourceMarkers, ResourceMarkersFilterData>>
 	) {
 		onDidChangeRenderNodeCount(this.onDidChangeRenderNodeCount, this, this.disposables);
 	}
@@ -175,7 +172,7 @@ export class ResourceMarkersRenderer implements ITreeRenderer<ResourceMarkers, R
 
 	renderElement(node: ITreeNode<ResourceMarkers, ResourceMarkersFilterData>, _: number, templateData: IResourceMarkersTemplateData): void {
 		const resourceMarkers = node.element;
-		const uriMatches = node.filterData && node.filterData.uriMatches || [];
+		const uriMatches = (node.filterData && node.filterData.uriMatches) || [];
 
 		templateData.resourceLabel.setFile(resourceMarkers.resource, { matches: uriMatches });
 
@@ -223,17 +220,15 @@ export class ResourceMarkersRenderer implements ITreeRenderer<ResourceMarkers, R
 	}
 }
 
-export class FileResourceMarkersRenderer extends ResourceMarkersRenderer {
-}
+export class FileResourceMarkersRenderer extends ResourceMarkersRenderer {}
 
 export class MarkerRenderer implements ITreeRenderer<Marker, MarkerFilterData, IMarkerTemplateData> {
-
 	constructor(
 		private readonly markersViewState: MarkersViewModel,
 		@IHoverService protected hoverService: IHoverService,
 		@IInstantiationService protected instantiationService: IInstantiationService,
-		@IOpenerService protected openerService: IOpenerService,
-	) { }
+		@IOpenerService protected openerService: IOpenerService
+	) {}
 
 	templateId = TemplateId.Marker;
 
@@ -250,16 +245,22 @@ export class MarkerRenderer implements ITreeRenderer<Marker, MarkerFilterData, I
 	disposeTemplate(templateData: IMarkerTemplateData): void {
 		templateData.markerWidget.dispose();
 	}
-
 }
 
-const expandedIcon = registerIcon('markers-view-multi-line-expanded', Codicon.chevronUp, localize('expandedIcon', 'Icon indicating that multiple lines are shown in the markers view.'));
-const collapsedIcon = registerIcon('markers-view-multi-line-collapsed', Codicon.chevronDown, localize('collapsedIcon', 'Icon indicating that multiple lines are collapsed in the markers view.'));
+const expandedIcon = registerIcon(
+	'markers-view-multi-line-expanded',
+	Codicon.chevronUp,
+	localize('expandedIcon', 'Icon indicating that multiple lines are shown in the markers view.')
+);
+const collapsedIcon = registerIcon(
+	'markers-view-multi-line-collapsed',
+	Codicon.chevronDown,
+	localize('collapsedIcon', 'Icon indicating that multiple lines are collapsed in the markers view.')
+);
 
 const toggleMultilineAction = 'problems.action.toggleMultiline';
 
 class ToggleMultilineActionViewItem extends ActionViewItem {
-
 	override render(container: HTMLElement): void {
 		super.render(container);
 		this.updateExpandedAttribute();
@@ -273,11 +274,9 @@ class ToggleMultilineActionViewItem extends ActionViewItem {
 	private updateExpandedAttribute(): void {
 		this.element?.setAttribute('aria-expanded', `${this._action.class === ThemeIcon.asClassName(expandedIcon)}`);
 	}
-
 }
 
 class MarkerWidget extends Disposable {
-
 	private readonly actionBar: ActionBar;
 	private readonly icon: HTMLElement;
 	private readonly iconContainer: HTMLElement;
@@ -293,9 +292,12 @@ class MarkerWidget extends Disposable {
 		_instantiationService: IInstantiationService
 	) {
 		super();
-		this.actionBar = this._register(new ActionBar(dom.append(parent, dom.$('.actions')), {
-			actionViewItemProvider: (action: IAction, options) => action.id === QuickFixAction.ID ? _instantiationService.createInstance(QuickFixActionViewItem, <QuickFixAction>action, options) : undefined
-		}));
+		this.actionBar = this._register(
+			new ActionBar(dom.append(parent, dom.$('.actions')), {
+				actionViewItemProvider: (action: IAction, options) =>
+					action.id === QuickFixAction.ID ? _instantiationService.createInstance(QuickFixActionViewItem, <QuickFixAction>action, options) : undefined
+			})
+		);
 
 		// wrap the icon in a container that get the icon color as foreground color. That way, if the
 		// list view does not have a specific color for the icon (=the color variable is invalid) it
@@ -303,7 +305,9 @@ class MarkerWidget extends Disposable {
 		this.iconContainer = dom.append(parent, dom.$(''));
 		this.icon = dom.append(this.iconContainer, dom.$(''));
 		this.messageAndDetailsContainer = dom.append(parent, dom.$('.marker-message-details-container'));
-		this.messageAndDetailsContainerHover = this._register(this._hoverService.setupManagedHover(getDefaultHoverDelegate('mouse'), this.messageAndDetailsContainer, ''));
+		this.messageAndDetailsContainerHover = this._register(
+			this._hoverService.setupManagedHover(getDefaultHoverDelegate('mouse'), this.messageAndDetailsContainer, '')
+		);
 	}
 
 	render(element: Marker, filterData: MarkerFilterData | undefined): void {
@@ -326,38 +330,53 @@ class MarkerWidget extends Disposable {
 			const quickFixAction = viewModel.quickFixAction;
 			this.actionBar.push([quickFixAction], { icon: true, label: false });
 			this.iconContainer.classList.toggle('quickFix', quickFixAction.enabled);
-			quickFixAction.onDidChange(({ enabled }) => {
-				if (!isUndefinedOrNull(enabled)) {
-					this.iconContainer.classList.toggle('quickFix', enabled);
-				}
-			}, this, this.disposables);
-			quickFixAction.onShowQuickFixes(() => {
-				const quickFixActionViewItem = <QuickFixActionViewItem>this.actionBar.viewItems[0];
-				if (quickFixActionViewItem) {
-					quickFixActionViewItem.showQuickFixes();
-				}
-			}, this, this.disposables);
+			quickFixAction.onDidChange(
+				({ enabled }) => {
+					if (!isUndefinedOrNull(enabled)) {
+						this.iconContainer.classList.toggle('quickFix', enabled);
+					}
+				},
+				this,
+				this.disposables
+			);
+			quickFixAction.onShowQuickFixes(
+				() => {
+					const quickFixActionViewItem = <QuickFixActionViewItem>this.actionBar.viewItems[0];
+					if (quickFixActionViewItem) {
+						quickFixActionViewItem.showQuickFixes();
+					}
+				},
+				this,
+				this.disposables
+			);
 		}
 	}
 
 	private renderMultilineActionbar(marker: Marker, parent: HTMLElement): void {
-		const multilineActionbar = this.disposables.add(new ActionBar(dom.append(parent, dom.$('.multiline-actions')), {
-			actionViewItemProvider: (action, options) => {
-				if (action.id === toggleMultilineAction) {
-					return new ToggleMultilineActionViewItem(undefined, action, { ...options, icon: true });
+		const multilineActionbar = this.disposables.add(
+			new ActionBar(dom.append(parent, dom.$('.multiline-actions')), {
+				actionViewItemProvider: (action, options) => {
+					if (action.id === toggleMultilineAction) {
+						return new ToggleMultilineActionViewItem(undefined, action, { ...options, icon: true });
+					}
+					return undefined;
 				}
-				return undefined;
-			}
-		}));
+			})
+		);
 		this.disposables.add(multilineActionbar);
 
 		const viewModel = this.markersViewModel.getViewModel(marker);
 		const multiline = viewModel && viewModel.multiline;
 		const action = this.disposables.add(new Action(toggleMultilineAction));
 		action.enabled = !!viewModel && marker.lines.length > 1;
-		action.tooltip = multiline ? localize('single line', "Show message in single line") : localize('multi line', "Show message in multiple lines");
+		action.tooltip = multiline ? localize('single line', 'Show message in single line') : localize('multi line', 'Show message in multiple lines');
 		action.class = ThemeIcon.asClassName(multiline ? expandedIcon : collapsedIcon);
-		action.run = () => { if (viewModel) { viewModel.multiline = !viewModel.multiline; } return Promise.resolve(); };
+		action.run = () => {
+			if (viewModel) {
+				viewModel.multiline = !viewModel.multiline;
+			}
+			return Promise.resolve();
+		};
 		multilineActionbar.push([action], { icon: true, label: false });
 	}
 
@@ -365,7 +384,7 @@ class MarkerWidget extends Disposable {
 		const { marker, lines } = element;
 		const viewState = this.markersViewModel.getViewModel(element);
 		const multiline = !viewState || viewState.multiline;
-		const lineMatches = filterData && filterData.lineMatches || [];
+		const lineMatches = (filterData && filterData.lineMatches) || [];
 		this.messageAndDetailsContainerHover.update(element.marker.message);
 
 		const lineElements: HTMLElement[] = [];
@@ -388,20 +407,20 @@ class MarkerWidget extends Disposable {
 
 		if (marker.source || marker.code) {
 			const source = this.disposables.add(new HighlightedLabel(dom.append(parent, dom.$('.marker-source'))));
-			const sourceMatches = filterData && filterData.sourceMatches || [];
+			const sourceMatches = (filterData && filterData.sourceMatches) || [];
 			source.set(marker.source, sourceMatches);
 
 			if (marker.code) {
 				if (typeof marker.code === 'string') {
 					const code = this.disposables.add(new HighlightedLabel(dom.append(parent, dom.$('.marker-code'))));
-					const codeMatches = filterData && filterData.codeMatches || [];
+					const codeMatches = (filterData && filterData.codeMatches) || [];
 					code.set(marker.code, codeMatches);
 				} else {
 					const container = dom.$('.marker-code');
 					const code = this.disposables.add(new HighlightedLabel(container));
 					const link = marker.code.target.toString(true);
 					this.disposables.add(new Link(parent, { href: link, label: container, title: link }, undefined, this._hoverService, this._openerService));
-					const codeMatches = filterData && filterData.codeMatches || [];
+					const codeMatches = (filterData && filterData.codeMatches) || [];
 					code.set(marker.code.value, codeMatches);
 				}
 			}
@@ -410,14 +429,10 @@ class MarkerWidget extends Disposable {
 		const lnCol = dom.append(parent, dom.$('span.marker-line'));
 		lnCol.textContent = Messages.MARKERS_PANEL_AT_LINE_COL_NUMBER(marker.startLineNumber, marker.startColumn);
 	}
-
 }
 
 export class RelatedInformationRenderer implements ITreeRenderer<RelatedInformation, RelatedInformationFilterData, IRelatedInformationTemplateData> {
-
-	constructor(
-		@ILabelService private readonly labelService: ILabelService
-	) { }
+	constructor(@ILabelService private readonly labelService: ILabelService) {}
 
 	templateId = TemplateId.RelatedInformation;
 
@@ -440,8 +455,8 @@ export class RelatedInformationRenderer implements ITreeRenderer<RelatedInformat
 
 	renderElement(node: ITreeNode<RelatedInformation, RelatedInformationFilterData>, _: number, templateData: IRelatedInformationTemplateData): void {
 		const relatedInformation = node.element.raw;
-		const uriMatches = node.filterData && node.filterData.uriMatches || [];
-		const messageMatches = node.filterData && node.filterData.messageMatches || [];
+		const uriMatches = (node.filterData && node.filterData.uriMatches) || [];
+		const messageMatches = (node.filterData && node.filterData.messageMatches) || [];
 
 		const resourceLabelTitle = this.labelService.getUriLabel(relatedInformation.resource, { relative: true });
 		templateData.resourceLabel.set(basename(relatedInformation.resource), uriMatches, resourceLabelTitle);
@@ -456,8 +471,7 @@ export class RelatedInformationRenderer implements ITreeRenderer<RelatedInformat
 }
 
 export class Filter implements ITreeFilter<MarkerElement, FilterData> {
-
-	constructor(public options: FilterOptions) { }
+	constructor(public options: FilterOptions) {}
 
 	filter(element: MarkerElement, parentVisibility: TreeVisibility): TreeFilterResult<FilterData> {
 		if (element instanceof ResourceMarkers) {
@@ -497,10 +511,10 @@ export class Filter implements ITreeFilter<MarkerElement, FilterData> {
 	}
 
 	private filterMarker(marker: Marker, parentVisibility: TreeVisibility): TreeFilterResult<FilterData> {
-
-		const matchesSeverity = this.options.showErrors && MarkerSeverity.Error === marker.marker.severity ||
-			this.options.showWarnings && MarkerSeverity.Warning === marker.marker.severity ||
-			this.options.showInfos && MarkerSeverity.Info === marker.marker.severity;
+		const matchesSeverity =
+			(this.options.showErrors && MarkerSeverity.Error === marker.marker.severity) ||
+			(this.options.showWarnings && MarkerSeverity.Warning === marker.marker.severity) ||
+			(this.options.showInfos && MarkerSeverity.Info === marker.marker.severity);
 
 		if (!matchesSeverity) {
 			return false;
@@ -522,7 +536,9 @@ export class Filter implements ITreeFilter<MarkerElement, FilterData> {
 		}
 
 		const sourceMatches = marker.marker.source ? FilterOptions._filter(this.options.textFilter.text, marker.marker.source) : undefined;
-		const codeMatches = marker.marker.code ? FilterOptions._filter(this.options.textFilter.text, typeof marker.marker.code === 'string' ? marker.marker.code : marker.marker.code.value) : undefined;
+		const codeMatches = marker.marker.code
+			? FilterOptions._filter(this.options.textFilter.text, typeof marker.marker.code === 'string' ? marker.marker.code : marker.marker.code.value)
+			: undefined;
 		const matched = sourceMatches || codeMatches || lineMatches.some(lineMatch => lineMatch.length > 0);
 
 		// Matched and not negated
@@ -572,7 +588,6 @@ export class Filter implements ITreeFilter<MarkerElement, FilterData> {
 }
 
 export class MarkerViewModel extends Disposable {
-
 	private readonly _onDidChange: Emitter<void> = this._register(new Emitter<void>());
 	readonly onDidChange: Event<void> = this._onDidChange.event;
 
@@ -584,17 +599,19 @@ export class MarkerViewModel extends Disposable {
 		@IModelService private modelService: IModelService,
 		@IInstantiationService private instantiationService: IInstantiationService,
 		@IEditorService private readonly editorService: IEditorService,
-		@ILanguageFeaturesService private readonly languageFeaturesService: ILanguageFeaturesService,
+		@ILanguageFeaturesService private readonly languageFeaturesService: ILanguageFeaturesService
 	) {
 		super();
-		this._register(toDisposable(() => {
-			if (this.modelPromise) {
-				this.modelPromise.cancel();
-			}
-			if (this.codeActionsPromise) {
-				this.codeActionsPromise.cancel();
-			}
-		}));
+		this._register(
+			toDisposable(() => {
+				if (this.modelPromise) {
+					this.modelPromise.cancel();
+				}
+				if (this.codeActionsPromise) {
+					this.codeActionsPromise.cancel();
+				}
+			})
+		);
 	}
 
 	private _multiline: boolean = true;
@@ -631,46 +648,66 @@ export class MarkerViewModel extends Disposable {
 		if (this.codeActionsPromise !== null) {
 			return this.codeActionsPromise;
 		}
-		return this.getModel(waitForModel)
-			.then<CodeActionSet | null>(model => {
-				if (model) {
-					if (!this.codeActionsPromise) {
-						this.codeActionsPromise = createCancelablePromise(cancellationToken => {
-							return getCodeActions(this.languageFeaturesService.codeActionProvider, model, new Range(this.marker.range.startLineNumber, this.marker.range.startColumn, this.marker.range.endLineNumber, this.marker.range.endColumn), {
-								type: CodeActionTriggerType.Invoke, triggerAction: CodeActionTriggerSource.ProblemsView, filter: { include: CodeActionKind.QuickFix }
-							}, Progress.None, cancellationToken).then(actions => {
-								return this._register(actions);
-							});
+		return this.getModel(waitForModel).then<CodeActionSet | null>(model => {
+			if (model) {
+				if (!this.codeActionsPromise) {
+					this.codeActionsPromise = createCancelablePromise(cancellationToken => {
+						return getCodeActions(
+							this.languageFeaturesService.codeActionProvider,
+							model,
+							new Range(
+								this.marker.range.startLineNumber,
+								this.marker.range.startColumn,
+								this.marker.range.endLineNumber,
+								this.marker.range.endColumn
+							),
+							{
+								type: CodeActionTriggerType.Invoke,
+								triggerAction: CodeActionTriggerSource.ProblemsView,
+								filter: { include: CodeActionKind.QuickFix }
+							},
+							Progress.None,
+							cancellationToken
+						).then(actions => {
+							return this._register(actions);
 						});
-					}
-					return this.codeActionsPromise;
+					});
 				}
-				return null;
-			});
+				return this.codeActionsPromise;
+			}
+			return null;
+		});
 	}
 
 	private toActions(codeActions: CodeActionSet): IAction[] {
-		return codeActions.validActions.map(item => toAction({
-			id: item.action.command ? item.action.command.id : item.action.title,
-			label: item.action.title,
-			run: async () => {
-				await this.openFileAtMarker(this.marker);
-				return await this.instantiationService.invokeFunction(applyCodeAction, item, ApplyCodeActionReason.FromProblemsView);
-			}
-		}));
+		return codeActions.validActions.map(item =>
+			toAction({
+				id: item.action.command ? item.action.command.id : item.action.title,
+				label: item.action.title,
+				run: async () => {
+					await this.openFileAtMarker(this.marker);
+					return await this.instantiationService.invokeFunction(applyCodeAction, item, ApplyCodeActionReason.FromProblemsView);
+				}
+			})
+		);
 	}
 
 	private openFileAtMarker(element: Marker): Promise<void> {
 		const { resource, selection } = { resource: element.resource, selection: element.range };
-		return this.editorService.openEditor({
-			resource,
-			options: {
-				selection,
-				preserveFocus: true,
-				pinned: false,
-				revealIfVisible: true
-			},
-		}, ACTIVE_GROUP).then(() => undefined);
+		return this.editorService
+			.openEditor(
+				{
+					resource,
+					options: {
+						selection,
+						preserveFocus: true,
+						pinned: false,
+						revealIfVisible: true
+					}
+				},
+				ACTIVE_GROUP
+			)
+			.then(() => undefined);
 	}
 
 	private getModel(waitForModel: boolean): Promise<ITextModel | null> {
@@ -681,12 +718,14 @@ export class MarkerViewModel extends Disposable {
 		if (waitForModel) {
 			if (!this.modelPromise) {
 				this.modelPromise = createCancelablePromise(cancellationToken => {
-					return new Promise((c) => {
-						this._register(this.modelService.onModelAdded(model => {
-							if (isEqual(model.uri, this.marker.resource)) {
-								c(model);
-							}
-						}));
+					return new Promise(c => {
+						this._register(
+							this.modelService.onModelAdded(model => {
+								if (isEqual(model.uri, this.marker.resource)) {
+									c(model);
+								}
+							})
+						);
 					});
 				});
 			}
@@ -694,18 +733,19 @@ export class MarkerViewModel extends Disposable {
 		}
 		return Promise.resolve(null);
 	}
-
 }
 
 export class MarkersViewModel extends Disposable {
-
 	private readonly _onDidChange: Emitter<Marker | undefined> = this._register(new Emitter<Marker | undefined>());
 	readonly onDidChange: Event<Marker | undefined> = this._onDidChange.event;
 
 	private readonly _onDidChangeViewMode: Emitter<MarkersViewMode> = this._register(new Emitter<MarkersViewMode>());
 	readonly onDidChangeViewMode: Event<MarkersViewMode> = this._onDidChangeViewMode.event;
 
-	private readonly markersViewStates: Map<string, { viewModel: MarkerViewModel; disposables: IDisposable[] }> = new Map<string, { viewModel: MarkerViewModel; disposables: IDisposable[] }>();
+	private readonly markersViewStates: Map<string, { viewModel: MarkerViewModel; disposables: IDisposable[] }> = new Map<
+		string,
+		{ viewModel: MarkerViewModel; disposables: IDisposable[] }
+	>();
 	private readonly markersPerResource: Map<string, Marker[]> = new Map<string, Marker[]>();
 
 	private bulkUpdate: boolean = false;
@@ -733,11 +773,15 @@ export class MarkersViewModel extends Disposable {
 			const viewModel = this.instantiationService.createInstance(MarkerViewModel, marker);
 			const disposables: IDisposable[] = [viewModel];
 			viewModel.multiline = this.multiline;
-			viewModel.onDidChange(() => {
-				if (!this.bulkUpdate) {
-					this._onDidChange.fire(marker);
-				}
-			}, this, disposables);
+			viewModel.onDidChange(
+				() => {
+					if (!this.bulkUpdate) {
+						this._onDidChange.fire(marker);
+					}
+				},
+				this,
+				disposables
+			);
 			this.markersViewStates.set(marker.id, { viewModel, disposables });
 
 			const markers = this.markersPerResource.get(marker.resource.toString()) || [];
@@ -829,5 +873,4 @@ export class MarkersViewModel extends Disposable {
 		this.markersPerResource.clear();
 		super.dispose();
 	}
-
 }

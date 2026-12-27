@@ -96,7 +96,7 @@ export class LoopbackAuthServer implements ILoopbackServer {
 		}
 		this._startingRedirect = new URL(startingRedirect);
 		let deferred: { resolve: (result: IOAuthResult) => void; reject: (reason: any) => void };
-		this._resultPromise = new Promise<IOAuthResult>((resolve, reject) => deferred = { resolve, reject });
+		this._resultPromise = new Promise<IOAuthResult>((resolve, reject) => (deferred = { resolve, reject }));
 
 		const appNameQueryParam = `&app_name=${encodeURIComponent(env.appName)}`;
 		this._server = http.createServer((req, res) => {
@@ -192,7 +192,7 @@ export class LoopbackAuthServer implements ILoopbackServer {
 			if (!this._server.listening) {
 				throw new Error('Server is not started');
 			}
-			this._server.close((err) => {
+			this._server.close(err => {
 				if (err) {
 					reject(err);
 				} else {

@@ -16,7 +16,22 @@ import { URI } from '../../../base/common/uri.js';
 import { localize } from '../../../nls.js';
 import { ILogService, LogLevel } from '../../log/common/log.js';
 import { IProductService } from '../../product/common/productService.js';
-import { FlowControlConstants, IShellLaunchConfig, ITerminalChildProcess, ITerminalLaunchError, IProcessProperty, IProcessPropertyMap, ProcessPropertyType, TerminalShellType, IProcessReadyEvent, ITerminalProcessOptions, PosixShellType, IProcessReadyWindowsPty, GeneralShellType, ITerminalLaunchResult } from '../common/terminal.js';
+import {
+	FlowControlConstants,
+	IShellLaunchConfig,
+	ITerminalChildProcess,
+	ITerminalLaunchError,
+	IProcessProperty,
+	IProcessPropertyMap,
+	ProcessPropertyType,
+	TerminalShellType,
+	IProcessReadyEvent,
+	ITerminalProcessOptions,
+	PosixShellType,
+	IProcessReadyWindowsPty,
+	GeneralShellType,
+	ITerminalLaunchResult
+} from '../common/terminal.js';
 import { ChildProcessMonitor } from './childProcessMonitor.js';
 import { getShellIntegrationInjection, IShellIntegrationConfigInjection, sanitizeEnvForLogging } from './terminalEnvironment.js';
 import { WindowsShellHelper } from './windowsShellHelper.js';
@@ -57,7 +72,7 @@ const enum Constants {
 	 * try prevent early timeouts causing a kill/spawn call to happen at double the regular
 	 * interval.
 	 */
-	KillSpawnSpacingDuration = 50,
+	KillSpawnSpacingDuration = 50
 }
 
 const posixShellTypeMap = new Map<string, PosixShellType>([
@@ -81,7 +96,7 @@ const generalShellTypeMap = new Map<string, GeneralShellType>([
 	['julia', GeneralShellType.Julia],
 	['nu', GeneralShellType.NuShell],
 	['node', GeneralShellType.Node],
-	['xonsh', GeneralShellType.Xonsh],
+	['xonsh', GeneralShellType.Xonsh]
 ]);
 export class TerminalProcess extends Disposable implements ITerminalChildProcess {
 	readonly id = 0;
@@ -98,7 +113,7 @@ export class TerminalProcess extends Disposable implements ITerminalChildProcess
 		overrideDimensions: undefined,
 		failedShellIntegrationActivation: false,
 		usedShellIntegrationInjection: undefined,
-		shellIntegrationInjectionFailureReason: undefined,
+		shellIntegrationInjectionFailureReason: undefined
 	};
 	private static _lastKillOrStart = 0;
 	private _exitCode: number | undefined;
@@ -117,11 +132,19 @@ export class TerminalProcess extends Disposable implements ITerminalChildProcess
 
 	private _isPtyPaused: boolean = false;
 	private _unacknowledgedCharCount: number = 0;
-	get exitMessage(): string | undefined { return this._exitMessage; }
+	get exitMessage(): string | undefined {
+		return this._exitMessage;
+	}
 
-	get currentTitle(): string { return this._windowsShellHelper?.shellTitle || this._currentTitle; }
-	get shellType(): TerminalShellType | undefined { return isWindows ? this._windowsShellHelper?.shellType : posixShellTypeMap.get(this._currentTitle) || generalShellTypeMap.get(this._currentTitle); }
-	get hasChildProcesses(): boolean { return this._childProcessMonitor?.hasChildProcesses || false; }
+	get currentTitle(): string {
+		return this._windowsShellHelper?.shellTitle || this._currentTitle;
+	}
+	get shellType(): TerminalShellType | undefined {
+		return isWindows ? this._windowsShellHelper?.shellType : posixShellTypeMap.get(this._currentTitle) || generalShellTypeMap.get(this._currentTitle);
+	}
+	get hasChildProcesses(): boolean {
+		return this._childProcessMonitor?.hasChildProcesses || false;
+	}
 
 	private readonly _onProcessData = this._register(new Emitter<string>());
 	readonly onProcessData = this._onProcessData.event;
@@ -176,31 +199,43 @@ export class TerminalProcess extends Disposable implements ITerminalChildProcess
 		if (isWindows) {
 			if (useConpty && cols === 0 && rows === 0 && this.shellLaunchConfig.executable?.endsWith('Git\\bin\\bash.exe')) {
 				this._delayedResizer = this._register(new DelayedResizer());
-				this._register(this._delayedResizer.onTrigger(dimensions => {
-					this._delayedResizer?.dispose();
-					this._delayedResizer = undefined;
-					if (dimensions.cols && dimensions.rows) {
-						this.resize(dimensions.cols, dimensions.rows);
-					}
-				}));
+				this._register(
+					this._delayedResizer.onTrigger(dimensions => {
+						this._delayedResizer?.dispose();
+						this._delayedResizer = undefined;
+						if (dimensions.cols && dimensions.rows) {
+							this.resize(dimensions.cols, dimensions.rows);
+						}
+					})
+				);
 			}
 			// WindowsShellHelper is used to fetch the process title and shell type
-			this._register(this.onProcessReady(e => {
-				this._windowsShellHelper = this._register(new WindowsShellHelper(e.pid));
-				this._register(this._windowsShellHelper.onShellTypeChanged(e => this._onDidChangeProperty.fire({ type: ProcessPropertyType.ShellType, value: e })));
-				this._register(this._windowsShellHelper.onShellNameChanged(e => this._onDidChangeProperty.fire({ type: ProcessPropertyType.Title, value: e })));
-			}));
+			this._register(
+				this.onProcessReady(e => {
+					this._windowsShellHelper = this._register(new WindowsShellHelper(e.pid));
+					this._register(
+						this._windowsShellHelper.onShellTypeChanged(e => this._onDidChangeProperty.fire({ type: ProcessPropertyType.ShellType, value: e }))
+					);
+					this._register(
+						this._windowsShellHelper.onShellNameChanged(e => this._onDidChangeProperty.fire({ type: ProcessPropertyType.Title, value: e }))
+					);
+				})
+			);
 		}
-		this._register(toDisposable(() => {
-			if (this._titleInterval) {
-				clearInterval(this._titleInterval);
-				this._titleInterval = undefined;
-			}
-		}));
-		this._register(toDisposable(() => {
-			this._ptyProcess = undefined;
-			this._processStartupComplete = undefined;
-		}));
+		this._register(
+			toDisposable(() => {
+				if (this._titleInterval) {
+					clearInterval(this._titleInterval);
+					this._titleInterval = undefined;
+				}
+			})
+		);
+		this._register(
+			toDisposable(() => {
+				this._ptyProcess = undefined;
+				this._processStartupComplete = undefined;
+			})
+		);
 	}
 
 	async start(): Promise<ITerminalLaunchError | ITerminalLaunchResult | undefined> {
@@ -210,7 +245,13 @@ export class TerminalProcess extends Disposable implements ITerminalChildProcess
 			return firstError;
 		}
 
-		const injection = await getShellIntegrationInjection(this.shellLaunchConfig, this._options, this._ptyOptions.env, this._logService, this._productService);
+		const injection = await getShellIntegrationInjection(
+			this.shellLaunchConfig,
+			this._options,
+			this._ptyOptions.env,
+			this._logService,
+			this._productService
+		);
 		if (injection.type === 'injection') {
 			this._onDidChangeProperty.fire({ type: ProcessPropertyType.UsedShellIntegrationInjection, value: true });
 			if (injection.envMixin) {
@@ -254,7 +295,14 @@ export class TerminalProcess extends Disposable implements ITerminalChildProcess
 			this._logService.trace('node-pty.node-pty.IPty#spawn native exception', err);
 			const errorMessage = err.message;
 			if (errorMessage?.includes('Cannot launch conpty')) {
-				return { message: localize('conptyLaunchFailed', "A native exception occurred during launch (Cannot launch conpty). Winpty has been removed, see {0} for more details. You can also try enabling the `{1}` setting.", 'https://code.visualstudio.com/updates/v1_109#_removal-of-winpty-support', 'terminal.integrated.windowsUseConptyDll') };
+				return {
+					message: localize(
+						'conptyLaunchFailed',
+						'A native exception occurred during launch (Cannot launch conpty). Winpty has been removed, see {0} for more details. You can also try enabling the `{1}` setting.',
+						'https://code.visualstudio.com/updates/v1_109#_removal-of-winpty-support',
+						'terminal.integrated.windowsUseConptyDll'
+					)
+				};
 			}
 			return { message: `A native exception occurred during launch (${errorMessage})` };
 		}
@@ -264,11 +312,11 @@ export class TerminalProcess extends Disposable implements ITerminalChildProcess
 		try {
 			const result = await fs.promises.stat(this._initialCwd);
 			if (!result.isDirectory()) {
-				return { message: localize('launchFail.cwdNotDirectory', "Starting directory (cwd) \"{0}\" is not a directory", this._initialCwd.toString()) };
+				return { message: localize('launchFail.cwdNotDirectory', 'Starting directory (cwd) "{0}" is not a directory', this._initialCwd.toString()) };
 			}
 		} catch (err) {
 			if (err?.code === 'ENOENT') {
-				return { message: localize('launchFail.cwdDoesNotExist', "Starting directory (cwd) \"{0}\" does not exist", this._initialCwd.toString()) };
+				return { message: localize('launchFail.cwdDoesNotExist', 'Starting directory (cwd) "{0}" does not exist', this._initialCwd.toString()) };
 			}
 		}
 		this._onDidChangeProperty.fire({ type: ProcessPropertyType.InitialCwd, value: this._initialCwd });
@@ -282,16 +330,18 @@ export class TerminalProcess extends Disposable implements ITerminalChildProcess
 		}
 
 		const cwd = slc.cwd instanceof URI ? slc.cwd.path : slc.cwd;
-		const envPaths: string[] | undefined = (slc.env && slc.env.PATH) ? slc.env.PATH.split(path.delimiter) : undefined;
+		const envPaths: string[] | undefined = slc.env && slc.env.PATH ? slc.env.PATH.split(path.delimiter) : undefined;
 		const executable = await findExecutable(slc.executable, cwd, envPaths, this._executableEnv);
 		if (!executable) {
-			return { message: localize('launchFail.executableDoesNotExist', "Path to shell executable \"{0}\" does not exist", slc.executable) };
+			return { message: localize('launchFail.executableDoesNotExist', 'Path to shell executable "{0}" does not exist', slc.executable) };
 		}
 
 		try {
 			const result = await fs.promises.stat(executable);
 			if (!result.isFile() && !result.isSymbolicLink()) {
-				return { message: localize('launchFail.executableIsNotFileOrSymlink', "Path to shell executable \"{0}\" is not a file or a symlink", slc.executable) };
+				return {
+					message: localize('launchFail.executableIsNotFileOrSymlink', 'Path to shell executable "{0}" is not a file or a symlink', slc.executable)
+				};
 			}
 			// Set the executable explicitly here so that node-pty doesn't need to search the
 			// $PATH too.
@@ -326,32 +376,40 @@ export class TerminalProcess extends Disposable implements ITerminalChildProcess
 			this._sendParentWindow(ptyProcess, this._parentWindow);
 		}
 		this._childProcessMonitor = this._register(new ChildProcessMonitor(ptyProcess.pid, this._logService));
-		this._register(this._childProcessMonitor.onDidChangeHasChildProcesses(value => this._onDidChangeProperty.fire({ type: ProcessPropertyType.HasChildProcesses, value })));
+		this._register(
+			this._childProcessMonitor.onDidChangeHasChildProcesses(value =>
+				this._onDidChangeProperty.fire({ type: ProcessPropertyType.HasChildProcesses, value })
+			)
+		);
 		this._processStartupComplete = new Promise<void>(c => {
 			this._register(this.onProcessReady(() => c()));
 		});
-		this._register(ptyProcess.onData(data => {
-			// Handle flow control
-			this._unacknowledgedCharCount += data.length;
-			if (!this._isPtyPaused && this._unacknowledgedCharCount > FlowControlConstants.HighWatermarkChars) {
-				this._logService.trace(`Flow control: Pause (${this._unacknowledgedCharCount} > ${FlowControlConstants.HighWatermarkChars})`);
-				this._isPtyPaused = true;
-				ptyProcess.pause();
-			}
+		this._register(
+			ptyProcess.onData(data => {
+				// Handle flow control
+				this._unacknowledgedCharCount += data.length;
+				if (!this._isPtyPaused && this._unacknowledgedCharCount > FlowControlConstants.HighWatermarkChars) {
+					this._logService.trace(`Flow control: Pause (${this._unacknowledgedCharCount} > ${FlowControlConstants.HighWatermarkChars})`);
+					this._isPtyPaused = true;
+					ptyProcess.pause();
+				}
 
-			// Refire the data event
-			this._logService.trace('node-pty.IPty#onData', data);
-			this._onProcessData.fire(data);
-			if (this._closeTimeout) {
+				// Refire the data event
+				this._logService.trace('node-pty.IPty#onData', data);
+				this._onProcessData.fire(data);
+				if (this._closeTimeout) {
+					this._queueProcessExit();
+				}
+				this._windowsShellHelper?.checkShell();
+				this._childProcessMonitor?.handleOutput();
+			})
+		);
+		this._register(
+			ptyProcess.onExit(e => {
+				this._exitCode = e.exitCode;
 				this._queueProcessExit();
-			}
-			this._windowsShellHelper?.checkShell();
-			this._childProcessMonitor?.handleOutput();
-		}));
-		this._register(ptyProcess.onExit(e => {
-			this._exitCode = e.exitCode;
-			this._queueProcessExit();
-		}));
+			})
+		);
 		// node-pty >= 1.2.0-beta.11 defers conptyNative.connect() on Windows, so
 		// ptyProcess.pid may be 0 immediately after spawn. In that case we wait
 		// for the first data event which only fires after the connection completes
@@ -449,7 +507,7 @@ export class TerminalProcess extends Disposable implements ITerminalChildProcess
 			return;
 		}
 		// HACK: The node-pty API can return undefined somehow https://github.com/microsoft/vscode/issues/222323
-		this._currentTitle = (ptyProcess.process ?? '');
+		this._currentTitle = ptyProcess.process ?? '';
 		this._onDidChangeProperty.fire({ type: ProcessPropertyType.Title, value: this._currentTitle });
 		// If fig is installed it may change the title of the process
 		let sanitizedTitle = this.currentTitle.replace(/ \(figterm\)$/g, '');
@@ -566,16 +624,12 @@ export class TerminalProcess extends Disposable implements ITerminalChildProcess
 
 			this._logService.trace('node-pty.IPty#resize', cols, rows);
 			try {
-				const pixelSize = pixelWidth !== undefined && pixelHeight !== undefined
-					? { width: pixelWidth, height: pixelHeight }
-					: undefined;
+				const pixelSize = pixelWidth !== undefined && pixelHeight !== undefined ? { width: pixelWidth, height: pixelHeight } : undefined;
 				this._ptyProcess.resize(cols, rows, pixelSize);
 			} catch (e) {
 				// Swallow error if the pty has already exited
 				this._logService.trace('node-pty.IPty#resize exception ' + e.message);
-				if (this._exitCode !== undefined &&
-					e.message !== 'ioctl(2) failed, EBADF' &&
-					e.message !== 'Cannot resize a pty that has already exited') {
+				if (this._exitCode !== undefined && e.message !== 'ioctl(2) failed, EBADF' && e.message !== 'Cannot resize a pty that has already exited') {
 					throw e;
 				}
 			}
@@ -674,10 +728,12 @@ export class TerminalProcess extends Disposable implements ITerminalChildProcess
 	}
 
 	getWindowsPty(): IProcessReadyWindowsPty | undefined {
-		return isWindows ? {
-			backend: 'conpty',
-			buildNumber: getWindowsBuildNumberSync()
-		} : undefined;
+		return isWindows
+			? {
+					backend: 'conpty',
+					buildNumber: getWindowsBuildNumberSync()
+				}
+			: undefined;
 	}
 }
 
@@ -690,7 +746,9 @@ class DelayedResizer extends Disposable {
 	private _timeout: Timeout;
 
 	private readonly _onTrigger = this._register(new Emitter<{ rows?: number; cols?: number }>());
-	get onTrigger(): Event<{ rows?: number; cols?: number }> { return this._onTrigger.event; }
+	get onTrigger(): Event<{ rows?: number; cols?: number }> {
+		return this._onTrigger.event;
+	}
 
 	constructor() {
 		super();

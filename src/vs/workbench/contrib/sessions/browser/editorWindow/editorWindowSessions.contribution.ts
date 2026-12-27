@@ -33,7 +33,11 @@ import { ISessionsListPresentation } from '../sessionsListPresentation.js';
 import { SessionsManagementService } from '../sessionsManagementService.js';
 import { ISessionsProvidersService } from '../sessionsProvidersService.js';
 import { EditorWindowSessionsProvidersService } from './editorWindowSessionsProvidersService.js';
-import { IWorkspaceFolderRepositories, WorkspaceFolderRepositories, WorkspaceFolderRepositoriesPreviousWorkspaceFiles } from '../workspaceFolderRepositories.js';
+import {
+	IWorkspaceFolderRepositories,
+	WorkspaceFolderRepositories,
+	WorkspaceFolderRepositoriesPreviousWorkspaceFiles
+} from '../workspaceFolderRepositories.js';
 import { ISessionsRecentWorkspacesService, SessionsRecentWorkspacesService } from '../sessionsRecentWorkspacesService.js';
 import { SessionWorkspacesContextKeys } from '../sessionWorkspacesContextKeys.js';
 import { SessionWorkspacesService } from '../sessionWorkspacesService.js';
@@ -42,7 +46,13 @@ import { IAgentHostFilterService } from '../../common/agentHostFilter.js';
 import { ISessionComparisonService } from '../../common/sessionComparison.js';
 import { SessionsWindowChatsContribution } from '../views/sessionsWindowChats.js';
 import { ISessionsManagementService } from '../../common/sessionsManagement.js';
-import { EditorWindowAquariumService, EditorWindowCodeReviewService, EditorWindowCustomViewService, EditorWindowPinnedCanvasService, EditorWindowSideChatPlacementService } from './editorWindowNullServices.js';
+import {
+	EditorWindowAquariumService,
+	EditorWindowCodeReviewService,
+	EditorWindowCustomViewService,
+	EditorWindowPinnedCanvasService,
+	EditorWindowSideChatPlacementService
+} from './editorWindowNullServices.js';
 import { EditorWindowAgentFeedbackService } from '../agentFeedback/editorWindowAgentFeedbackService.js';
 import { ISideChatPlacementService } from '../sideChatPlacement.js';
 import { ISessionsChatViewStateService, SessionsChatViewStateService } from '../chat/chatViewStateService.js';
@@ -102,7 +112,7 @@ export class EditorWindowAutomationToolsContribution extends Disposable {
 
 	constructor(
 		@IInstantiationService instantiationService: IInstantiationService,
-		@IAgentsViewProvidersService providersService: IAgentsViewProvidersService,
+		@IAgentsViewProvidersService providersService: IAgentsViewProvidersService
 	) {
 		super();
 		this._register(instantiationService.createInstance(AutomationTools, () => providersService.acquire()));
@@ -124,7 +134,11 @@ registerWorkbenchContribution2(AgentsModeEditorHistoryContribution.ID, AgentsMod
 registerEditorWindowSessionsSingleton(ISessionsHostLayoutService, EditorWindowSessionsHostLayout, InstantiationType.Delayed);
 registerEditorWindowSessionsSingleton(ISessionsProvidersService, EditorWindowSessionsProvidersService, InstantiationType.Delayed);
 registerEditorWindowSessionsSingleton(IWorkspaceFolderRepositories, WorkspaceFolderRepositories, InstantiationType.Delayed);
-registerWorkbenchContribution2(WorkspaceFolderRepositoriesPreviousWorkspaceFiles.ID, WorkspaceFolderRepositoriesPreviousWorkspaceFiles, WorkbenchPhase.AfterRestored);
+registerWorkbenchContribution2(
+	WorkspaceFolderRepositoriesPreviousWorkspaceFiles.ID,
+	WorkspaceFolderRepositoriesPreviousWorkspaceFiles,
+	WorkbenchPhase.AfterRestored
+);
 registerEditorWindowSessionsSingleton(ISessionsManagementService, SessionsManagementService, InstantiationType.Delayed);
 registerEditorWindowSessionsSingleton(IChatHostOpenerService, ChatHostOpenerService, InstantiationType.Delayed);
 registerEditorWindowSessionsSingleton(ISessionChangesStatsCache, SessionChangesStatsCache, InstantiationType.Delayed);

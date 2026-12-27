@@ -13,7 +13,13 @@ import { activeContrastBorder } from '../../../../../platform/theme/common/color
 import { IThemeService, Themable } from '../../../../../platform/theme/common/themeService.js';
 import { EDITOR_DRAG_AND_DROP_BACKGROUND } from '../../../../common/theme.js';
 import { IDraggedSessionChat } from '../dnd.js';
-import { InputDropTargetHints, isInputDropTarget, isPassThroughToInputDrag, PASS_THROUGH_MODIFIER_LABEL, registerPassThroughDropTarget } from '../../../../browser/dnd.js';
+import {
+	InputDropTargetHints,
+	isInputDropTarget,
+	isPassThroughToInputDrag,
+	PASS_THROUGH_MODIFIER_LABEL,
+	registerPassThroughDropTarget
+} from '../../../../browser/dnd.js';
 
 /** Zone of a target group where a dragged chat can be dropped. */
 export type ChatDropZone = 'left' | 'right' | 'top' | 'bottom' | 'center';
@@ -23,7 +29,6 @@ export type ChatDropZone = 'left' | 'right' | 'top' | 'bottom' | 'center';
  * to, and receives drop notifications.
  */
 export interface IChatGroupDropTargetDelegate {
-
 	/** Whether the drag can be accepted by this session's grid. */
 	isChatDrag(event: DragEvent): boolean;
 
@@ -44,7 +49,6 @@ export interface IChatGroupDropTargetDelegate {
 const EDGE_THRESHOLD = 0.25;
 
 class ChatGroupDropOverlay extends Themable {
-
 	private static readonly OVERLAY_ID = 'monaco-workbench-chat-group-drop-overlay';
 
 	private _container: HTMLElement | undefined;
@@ -54,7 +58,9 @@ class ChatGroupDropOverlay extends Themable {
 	private _currentZone: ChatDropZone | undefined;
 
 	private _disposed = false;
-	get disposed(): boolean { return this._disposed; }
+	get disposed(): boolean {
+		return this._disposed;
+	}
 
 	private readonly _cleanupOverlayScheduler: RunOnceScheduler;
 
@@ -67,7 +73,7 @@ class ChatGroupDropOverlay extends Themable {
 		private readonly _getChatDragData: (event: DragEvent) => IDraggedSessionChat | undefined,
 		private readonly _canMerge: () => boolean,
 		event: DragEvent,
-		@IThemeService themeService: IThemeService,
+		@IThemeService themeService: IThemeService
 	) {
 		super(themeService);
 
@@ -77,14 +83,16 @@ class ChatGroupDropOverlay extends Themable {
 	}
 
 	private _create(event: DragEvent): void {
-		const container = this._container = $('div', { id: ChatGroupDropOverlay.OVERLAY_ID });
+		const container = (this._container = $('div', { id: ChatGroupDropOverlay.OVERLAY_ID }));
 
 		this._targetElement.appendChild(container);
 		this._targetElement.classList.add('chat-group-dragged-over');
-		this._register(toDisposable(() => {
-			container.remove();
-			this._targetElement.classList.remove('chat-group-dragged-over');
-		}));
+		this._register(
+			toDisposable(() => {
+				container.remove();
+				this._targetElement.classList.remove('chat-group-dragged-over');
+			})
+		);
 
 		this._overlay = $('.chat-group-drop-overlay-indicator');
 		container.appendChild(this._overlay);
@@ -109,49 +117,53 @@ class ChatGroupDropOverlay extends Themable {
 	}
 
 	private _registerListeners(container: HTMLElement): void {
-		this._register(new DragAndDropObserver(container, {
-			onDragOver: e => {
-				// An input that takes the drag takes it once the drag moves over it, and so does the chat around it while the
-				// key that lets drags through is held: the overlay, which covers them until then, goes away.
-				if ((isHTMLElement(e.target) && isInputDropTarget(e.target, e, this._targetElement)) || isPassThroughToInputDrag(e, this._targetElement)) {
+		this._register(
+			new DragAndDropObserver(container, {
+				onDragOver: e => {
+					// An input that takes the drag takes it once the drag moves over it, and so does the chat around it while the
+					// key that lets drags through is held: the overlay, which covers them until then, goes away.
+					if ((isHTMLElement(e.target) && isInputDropTarget(e.target, e, this._targetElement)) || isPassThroughToInputDrag(e, this._targetElement)) {
+						this.dispose();
+						return;
+					}
+
+					if (!this._isChatDrag(e)) {
+						this._hideOverlay();
+						return;
+					}
+
+					this._inputHints?.update(e);
+					this._positionOverlay(e.clientX, e.clientY);
+
+					if (this._cleanupOverlayScheduler.isScheduled()) {
+						this._cleanupOverlayScheduler.cancel();
+					}
+				},
+
+				onDragLeave: () => this.dispose(),
+				onDragEnd: () => this.dispose(),
+
+				onDrop: e => {
+					EventHelper.stop(e, true);
+
+					const zone = this._currentZone;
+					const data = this._getChatDragData(e);
 					this.dispose();
-					return;
+
+					if (zone) {
+						this._onDrop(this.targetGroupId, zone, data);
+					}
 				}
+			})
+		);
 
-				if (!this._isChatDrag(e)) {
-					this._hideOverlay();
-					return;
+		this._register(
+			addDisposableListener(container, EventType.MOUSE_OVER, () => {
+				if (!this._cleanupOverlayScheduler.isScheduled()) {
+					this._cleanupOverlayScheduler.schedule();
 				}
-
-				this._inputHints?.update(e);
-				this._positionOverlay(e.clientX, e.clientY);
-
-				if (this._cleanupOverlayScheduler.isScheduled()) {
-					this._cleanupOverlayScheduler.cancel();
-				}
-			},
-
-			onDragLeave: () => this.dispose(),
-			onDragEnd: () => this.dispose(),
-
-			onDrop: e => {
-				EventHelper.stop(e, true);
-
-				const zone = this._currentZone;
-				const data = this._getChatDragData(e);
-				this.dispose();
-
-				if (zone) {
-					this._onDrop(this.targetGroupId, zone, data);
-				}
-			}
-		}));
-
-		this._register(addDisposableListener(container, EventType.MOUSE_OVER, () => {
-			if (!this._cleanupOverlayScheduler.isScheduled()) {
-				this._cleanupOverlayScheduler.schedule();
-			}
-		}));
+			})
+		);
 	}
 
 	private _positionOverlay(clientX: number, clientY: number): void {
@@ -159,8 +171,8 @@ class ChatGroupDropOverlay extends Themable {
 		const height = this._targetElement.clientHeight;
 		const bounds = this._targetElement.getBoundingClientRect();
 		const tabs = this._tabsElement?.getBoundingClientRect();
-		const overTabs = tabs && tabs.width > 0 && tabs.height > 0
-			&& clientX >= tabs.left && clientX <= tabs.right && clientY >= tabs.top && clientY <= tabs.bottom;
+		const overTabs =
+			tabs && tabs.width > 0 && tabs.height > 0 && clientX >= tabs.left && clientX <= tabs.right && clientY >= tabs.top && clientY <= tabs.bottom;
 		const zone = overTabs ? 'center' : this._computeZone(clientX - bounds.left, clientY - bounds.top, width, height);
 		if (zone === 'center' && !this._canMerge()) {
 			this._hideOverlay();
@@ -211,10 +223,18 @@ class ChatGroupDropOverlay extends Themable {
 		}
 
 		const candidates: { zone: ChatDropZone; ratio: number }[] = [];
-		if (inLeft) { candidates.push({ zone: 'left', ratio: distLeft / edgeX }); }
-		if (inRight) { candidates.push({ zone: 'right', ratio: distRight / edgeX }); }
-		if (inTop) { candidates.push({ zone: 'top', ratio: distTop / edgeY }); }
-		if (inBottom) { candidates.push({ zone: 'bottom', ratio: distBottom / edgeY }); }
+		if (inLeft) {
+			candidates.push({ zone: 'left', ratio: distLeft / edgeX });
+		}
+		if (inRight) {
+			candidates.push({ zone: 'right', ratio: distRight / edgeX });
+		}
+		if (inTop) {
+			candidates.push({ zone: 'top', ratio: distTop / edgeY });
+		}
+		if (inBottom) {
+			candidates.push({ zone: 'bottom', ratio: distBottom / edgeY });
+		}
 
 		candidates.sort((a, b) => a.ratio - b.ratio);
 		return candidates[0].zone;
@@ -257,7 +277,6 @@ class ChatGroupDropOverlay extends Themable {
  * the chat into an existing group (center) or split it into a new group (edge).
  */
 export class ChatGroupDropTarget extends Themable {
-
 	private _overlay?: ChatGroupDropOverlay;
 
 	private _counter = 0;
@@ -266,7 +285,7 @@ export class ChatGroupDropTarget extends Themable {
 		private readonly _container: HTMLElement,
 		private readonly _delegate: IChatGroupDropTargetDelegate,
 		@IThemeService themeService: IThemeService,
-		@IInstantiationService private readonly _instantiationService: IInstantiationService,
+		@IInstantiationService private readonly _instantiationService: IInstantiationService
 	) {
 		super(themeService);
 
@@ -337,7 +356,7 @@ export class ChatGroupDropTarget extends Themable {
 			event => this._delegate.isChatDrag(event),
 			event => this._delegate.getChatDragData(event),
 			() => this._delegate.canMerge?.() ?? true,
-			event,
+			event
 		);
 	}
 

@@ -23,23 +23,32 @@ suite('Chat copy action feedback', () => {
 	test('shows temporary feedback only after a successful action run', async () => {
 		store.add(toDisposable(() => ModifierKeyEmitter.disposeInstance()));
 		const instantiationService = workbenchInstantiationService(undefined, store);
-		const action = instantiationService.createInstance(MenuItemAction, {
-			id: 'workbench.action.chat.copyItem',
-			title: 'Copy',
-			tooltip: 'Copy',
-			icon: Codicon.copy,
-		}, undefined, undefined, undefined, undefined);
+		const action = instantiationService.createInstance(
+			MenuItemAction,
+			{
+				id: 'workbench.action.chat.copyItem',
+				title: 'Copy',
+				tooltip: 'Copy',
+				icon: Codicon.copy
+			},
+			undefined,
+			undefined,
+			undefined,
+			undefined
+		);
 		const viewItem = store.add(instantiationService.createInstance(ChatCopyActionViewItem, action, undefined));
 		const container = append(mainWindow.document.body, $('div'));
 		store.add(toDisposable(() => container.remove()));
 		let shouldFail = true;
-		const actionRunner = store.add(new class extends ActionRunner {
-			protected override async runAction(_action: IAction): Promise<void> {
-				if (shouldFail) {
-					throw new Error('Copy failed');
+		const actionRunner = store.add(
+			new (class extends ActionRunner {
+				protected override async runAction(_action: IAction): Promise<void> {
+					if (shouldFail) {
+						throw new Error('Copy failed');
+					}
 				}
-			}
-		});
+			})()
+		);
 		viewItem.actionRunner = actionRunner;
 		viewItem.render(container);
 
@@ -47,25 +56,28 @@ suite('Chat copy action feedback', () => {
 		await actionRunner.run(action);
 		const failedState = {
 			copied: viewItem.element?.classList.contains('copied') ?? false,
-			label: viewItem.element?.getAttribute('aria-label'),
+			label: viewItem.element?.getAttribute('aria-label')
 		};
 
 		shouldFail = false;
 		await actionRunner.run(action);
 		const successState = {
 			copied: viewItem.element?.classList.contains('copied') ?? false,
-			label: viewItem.element?.getAttribute('aria-label'),
+			label: viewItem.element?.getAttribute('aria-label')
 		};
 		clock.tick(1200);
 		const resetState = {
 			copied: viewItem.element?.classList.contains('copied') ?? false,
-			label: viewItem.element?.getAttribute('aria-label'),
+			label: viewItem.element?.getAttribute('aria-label')
 		};
 
-		assert.deepStrictEqual({ failedState, successState, resetState }, {
-			failedState: { copied: false, label: 'Copy' },
-			successState: { copied: true, label: 'Copied' },
-			resetState: { copied: false, label: 'Copy' },
-		});
+		assert.deepStrictEqual(
+			{ failedState, successState, resetState },
+			{
+				failedState: { copied: false, label: 'Copy' },
+				successState: { copied: true, label: 'Copied' },
+				resetState: { copied: false, label: 'Copy' }
+			}
+		);
 	});
 });

@@ -11,7 +11,7 @@ type ManagedRemoteResourceRequestHandler = (request: GlobalRequest) => Promise<G
 
 export function createManagedRemoteResourceRequestHandler(
 	requestRemoteResource: (url: URI) => Promise<NodeRemoteResourceResponse>,
-	logService: ILogService,
+	logService: ILogService
 ): ManagedRemoteResourceRequestHandler {
 	const notFound = (): GlobalResponse => new Response('Not found', { status: 404 });
 

@@ -24,7 +24,6 @@ import { CONTEXT_MODELS_EDITOR } from '../../common/constants.js';
 const $ = DOM.$;
 
 export class ModelsManagementEditor extends EditorPane {
-
 	static readonly ID: string = 'workbench.editor.modelsManagement';
 
 	private readonly editorDisposables = this._register(new DisposableStore());
@@ -40,7 +39,7 @@ export class ModelsManagementEditor extends EditorPane {
 		@IThemeService themeService: IThemeService,
 		@IStorageService storageService: IStorageService,
 		@IInstantiationService private readonly instantiationService: IInstantiationService,
-		@IContextKeyService contextKeyService: IContextKeyService,
+		@IContextKeyService contextKeyService: IContextKeyService
 	) {
 		super(ModelsManagementEditor.ID, group, telemetryService, themeService, storageService);
 		this.inModelsEditorContextKey = CONTEXT_MODELS_EDITOR.bindTo(contextKeyService);
@@ -53,7 +52,12 @@ export class ModelsManagementEditor extends EditorPane {
 		this.bodyContainer.appendChild(this.modelsWidget.element);
 	}
 
-	override async setInput(input: ModelsManagementEditorInput, options: IEditorOptions | undefined, context: IEditorOpenContext, token: CancellationToken): Promise<void> {
+	override async setInput(
+		input: ModelsManagementEditorInput,
+		options: IEditorOptions | undefined,
+		context: IEditorOpenContext,
+		token: CancellationToken
+	): Promise<void> {
 		this.inModelsEditorContextKey.set(true);
 		await super.setInput(input, options, context, token);
 		if (this.dimension) {

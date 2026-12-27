@@ -13,7 +13,6 @@ import { IEditorWorkingSet } from '../../../../services/editor/common/editorGrou
 import { createEditorParts, workbenchInstantiationService } from '../../workbenchTestServices.js';
 
 suite('EditorParts - applying working set', () => {
-
 	const disposables = new DisposableStore();
 
 	teardown(() => {
@@ -24,7 +23,14 @@ suite('EditorParts - applying working set', () => {
 
 	async function createParts() {
 		const instantiationService = workbenchInstantiationService(undefined, disposables);
-		instantiationService.stub(IAuxiliaryWindowService, new class extends mock<IAuxiliaryWindowService>() { override getWindow() { return undefined; } }());
+		instantiationService.stub(
+			IAuxiliaryWindowService,
+			new (class extends mock<IAuxiliaryWindowService>() {
+				override getWindow() {
+					return undefined;
+				}
+			})()
+		);
 		return createEditorParts(instantiationService, disposables);
 	}
 
@@ -75,7 +81,12 @@ suite('EditorParts - applying working set', () => {
 		disposables.add(parts.onDidChangeApplyingWorkingSet(applying => changes.push(applying)));
 
 		parts.saveWorkingSet('saved');
-		const failing: IEditorWorkingSet = { get id(): string { throw new Error('boom'); }, name: 'failing' };
+		const failing: IEditorWorkingSet = {
+			get id(): string {
+				throw new Error('boom');
+			},
+			name: 'failing'
+		};
 		await assert.rejects(() => parts.applyWorkingSet(failing), /boom/);
 
 		assert.deepStrictEqual({ applying: parts.isApplyingWorkingSet, changes }, { applying: false, changes: [true, false] });

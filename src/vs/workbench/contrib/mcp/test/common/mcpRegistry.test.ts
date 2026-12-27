@@ -31,7 +31,12 @@ import { IWorkspaceTrustManagementService, IWorkspaceTrustRequestService } from 
 import { IConfigurationResolverService } from '../../../../services/configurationResolver/common/configurationResolver.js';
 import { ConfigurationResolverExpression, Replacement } from '../../../../services/configurationResolver/common/configurationResolverExpression.js';
 import { IOutputService } from '../../../../services/output/common/output.js';
-import { TestLoggerService, TestStorageService, TestWorkspaceTrustManagementService, TestWorkspaceTrustRequestService } from '../../../../test/common/workbenchTestServices.js';
+import {
+	TestLoggerService,
+	TestStorageService,
+	TestWorkspaceTrustManagementService,
+	TestWorkspaceTrustRequestService
+} from '../../../../test/common/workbenchTestServices.js';
 import { ContributionEnablementState, EnablementModel, isContributionEnabled } from '../../../chat/common/enablement.js';
 import { McpCollisionBehavior, mcpServerCollisionBehaviorSection } from '../../common/mcpConfiguration.js';
 import { expandEnvironmentVariablesInLaunch } from '../../common/mcpEnvironmentVariableExpansion.js';
@@ -41,7 +46,20 @@ import { IMcpSandboxService } from '../../common/mcpSandboxService.js';
 import { McpServerConnection } from '../../common/mcpServerConnection.js';
 import { McpCollisionEnablementModel } from '../../common/mcpService.js';
 import { McpTaskManager } from '../../common/mcpTaskManager.js';
-import { IMcpPotentialSandboxBlock, LazyCollectionState, MCP_PLUGIN_COLLECTION_ID_PREFIX, McpCollectionDefinition, McpCollectionProvenance, McpServerDefinition, McpServerLaunch, McpServerTransportStdio, McpServerTransportType, McpServerTrust, McpStartServerInteraction, UserInteractionRequiredError } from '../../common/mcpTypes.js';
+import {
+	IMcpPotentialSandboxBlock,
+	LazyCollectionState,
+	MCP_PLUGIN_COLLECTION_ID_PREFIX,
+	McpCollectionDefinition,
+	McpCollectionProvenance,
+	McpServerDefinition,
+	McpServerLaunch,
+	McpServerTransportStdio,
+	McpServerTransportType,
+	McpServerTrust,
+	McpStartServerInteraction,
+	UserInteractionRequiredError
+} from '../../common/mcpTypes.js';
 import { TestMcpMessageTransport } from './mcpRegistryTypes.js';
 import { COPILOT_STRICT_PLUGIN_ONLY_CUSTOMIZATION_CONFIG } from '../../../../../platform/policy/common/copilotManagedSettings.js';
 
@@ -71,7 +89,13 @@ class TestConfigurationResolverService {
 		return Promise.resolve(parsed.toObject());
 	}
 
-	resolveWithInteraction(folder: IWorkspaceFolderData | undefined, config: unknown, section?: string, variables?: Record<string, string>, target?: ConfigurationTarget): Promise<Map<string, string> | undefined> {
+	resolveWithInteraction(
+		folder: IWorkspaceFolderData | undefined,
+		config: unknown,
+		section?: string,
+		variables?: Record<string, string>,
+		target?: ConfigurationTarget
+	): Promise<Map<string, string> | undefined> {
 		const parsed = ConfigurationResolverExpression.parse(config);
 		// For testing, we simulate interaction by returning a map with some variables
 		const result = new Map<string, string>();
@@ -156,16 +180,22 @@ class TestMcpSandboxService implements IMcpSandboxService {
 	declare readonly _serviceBrand: undefined;
 	public callCount = 0;
 	public enabled = false;
-	public lastLaunchCallArgs: { serverDef: McpServerDefinition; launch: McpServerLaunch; remoteAuthority: string | undefined; configTarget: ConfigurationTarget } | undefined;
+	public lastLaunchCallArgs:
+		{ serverDef: McpServerDefinition; launch: McpServerLaunch; remoteAuthority: string | undefined; configTarget: ConfigurationTarget } | undefined;
 
-	launchInSandboxIfEnabled(serverDef: McpServerDefinition, launch: McpServerLaunch, remoteAuthority: string | undefined, configTarget: ConfigurationTarget): Promise<McpServerLaunch> {
+	launchInSandboxIfEnabled(
+		serverDef: McpServerDefinition,
+		launch: McpServerLaunch,
+		remoteAuthority: string | undefined,
+		configTarget: ConfigurationTarget
+	): Promise<McpServerLaunch> {
 		this.callCount++;
 		this.lastLaunchCallArgs = { serverDef, launch, remoteAuthority, configTarget };
 
 		if (this.enabled && launch.type === McpServerTransportType.Stdio) {
 			return Promise.resolve({
 				...launch,
-				command: 'sandboxed-command',
+				command: 'sandboxed-command'
 			});
 		}
 
@@ -176,11 +206,21 @@ class TestMcpSandboxService implements IMcpSandboxService {
 		return Promise.resolve(this.enabled);
 	}
 
-	getSandboxConfigSuggestionMessage(_serverLabel: string, _potentialBlocks: readonly IMcpPotentialSandboxBlock[], _existingSandboxConfig?: IMcpSandboxConfiguration): { message: string; sandboxConfig: IMcpSandboxConfiguration } | undefined {
+	getSandboxConfigSuggestionMessage(
+		_serverLabel: string,
+		_potentialBlocks: readonly IMcpPotentialSandboxBlock[],
+		_existingSandboxConfig?: IMcpSandboxConfiguration
+	): { message: string; sandboxConfig: IMcpSandboxConfiguration } | undefined {
 		return undefined;
 	}
 
-	applySandboxConfigSuggestion(_serverDef: McpServerDefinition, _mcpResource: URI, _configTarget: ConfigurationTarget, _potentialBlocks: readonly IMcpPotentialSandboxBlock[], _suggestedSandboxConfig?: IMcpSandboxConfiguration): Promise<boolean> {
+	applySandboxConfigSuggestion(
+		_serverDef: McpServerDefinition,
+		_mcpResource: URI,
+		_configTarget: ConfigurationTarget,
+		_potentialBlocks: readonly IMcpPotentialSandboxBlock[],
+		_suggestedSandboxConfig?: IMcpSandboxConfiguration
+	): Promise<boolean> {
 		return Promise.resolve(false);
 	}
 }
@@ -220,12 +260,12 @@ suite('Workbench - MCP - Registry', () => {
 			[ILoggerService, store.add(new TestLoggerService())],
 			[ILogService, store.add(new NullLogService())],
 			[INotificationService, new TestNotificationService()],
-			[IOutputService, upcast({ showChannel: () => { } })],
+			[IOutputService, upcast({ showChannel: () => {} })],
 			[IDialogService, testDialogService],
 			[IMcpSandboxService, testMcpSandboxService],
 			[IWorkspaceTrustManagementService, workspaceTrustManagementService],
 			[IWorkspaceTrustRequestService, workspaceTrustRequestService],
-			[IProductService, {}],
+			[IProductService, {}]
 		);
 
 		logger = new NullLogger();
@@ -243,7 +283,7 @@ suite('Workbench - MCP - Registry', () => {
 			trustBehavior: McpServerTrust.Kind.Trusted,
 			scope: StorageScope.APPLICATION,
 			configTarget: ConfigurationTarget.USER,
-			order: 0,
+			order: 0
 		};
 
 		// Create base definition that can be reused
@@ -284,22 +324,25 @@ suite('Workbench - MCP - Registry', () => {
 			...testCollection,
 			id: `${MCP_PLUGIN_COLLECTION_ID_PREFIX}test`,
 			provenance: McpCollectionProvenance.Plugin,
-			serverDefinitions: observableValue<McpServerDefinition[]>('pluginDefinitions', [baseDefinition]),
+			serverDefinitions: observableValue<McpServerDefinition[]>('pluginDefinitions', [baseDefinition])
 		};
 		store.add(registry.registerCollection(pluginCollection));
 		const spoofedCollection = {
 			...testCollection,
 			id: `${MCP_PLUGIN_COLLECTION_ID_PREFIX}spoofed-extension/collection`,
-			serverDefinitions: observableValue<McpServerDefinition[]>('spoofedDefinitions', [baseDefinition]),
+			serverDefinitions: observableValue<McpServerDefinition[]>('spoofedDefinitions', [baseDefinition])
 		};
 		store.add(registry.registerCollection(spoofedCollection));
 
 		configurationService.setUserConfiguration(COPILOT_STRICT_PLUGIN_ONLY_CUSTOMIZATION_CONFIG, true);
 		configurationService.onDidChangeConfigurationEmitter.fire({
-			affectsConfiguration: (key: string) => key === COPILOT_STRICT_PLUGIN_ONLY_CUSTOMIZATION_CONFIG,
+			affectsConfiguration: (key: string) => key === COPILOT_STRICT_PLUGIN_ONLY_CUSTOMIZATION_CONFIG
 		} as unknown as IConfigurationChangeEvent);
 
-		assert.deepStrictEqual(registry.collections.get().map(collection => collection.id), [pluginCollection.id]);
+		assert.deepStrictEqual(
+			registry.collections.get().map(collection => collection.id),
+			[pluginCollection.id]
+		);
 		assert.deepStrictEqual(registry.getServerDefinition(testCollection, baseDefinition).get(), { collection: undefined, server: undefined });
 		assert.deepStrictEqual(registry.getServerDefinition(spoofedCollection, baseDefinition).get(), { collection: undefined, server: undefined });
 		assert.strictEqual(registry.getServerDefinition(pluginCollection, baseDefinition).get().server, baseDefinition);
@@ -317,7 +360,8 @@ suite('Workbench - MCP - Registry', () => {
 			affectedKeys: new Set([mcpAccessConfig]),
 			change: { keys: [mcpAccessConfig], overrides: [] },
 			source: ConfigurationTarget.USER
-		} as IConfigurationChangeEvent); assert.strictEqual(registry.collections.get().length, 0);
+		} as IConfigurationChangeEvent);
+		assert.strictEqual(registry.collections.get().length, 0);
 
 		configurationService.setUserConfiguration(mcpAccessConfig, McpAccessValue.All);
 		configurationService.onDidChangeConfigurationEmitter.fire({
@@ -353,10 +397,11 @@ suite('Workbench - MCP - Registry', () => {
 				const collection: McpCollectionDefinition = {
 					...testCollection,
 					resolveServerLanch: resolveLaunch,
-					lazy: duringLoad ? { isCached: true, load: () => loaded.p } : undefined,
+					lazy: duringLoad ? { isCached: true, load: () => loaded.p } : undefined
 				};
 				const registration = store.add(registry.registerCollection(collection));
-				const resolve = () => registry.resolveConnection({ collectionRef: collection, definitionRef: baseDefinition, logger, trustNonceBearer, taskManager });
+				const resolve = () =>
+					registry.resolveConnection({ collectionRef: collection, definitionRef: baseDefinition, logger, trustNonceBearer, taskManager });
 				const pending = duringLoad ? resolve() : undefined;
 
 				if (removed === 'collection') {
@@ -370,19 +415,22 @@ suite('Workbench - MCP - Registry', () => {
 				if (connection) {
 					store.add(connection);
 				}
-				assert.deepStrictEqual({
-					connection,
-					launchResolutions: resolveLaunch.callCount,
-					variableSubstitutions: substituteVariables.callCount,
-					inputResolutions: resolveInputs.callCount,
-					sandboxLaunches: testMcpSandboxService.callCount,
-				}, {
-					connection: undefined,
-					launchResolutions: 0,
-					variableSubstitutions: 0,
-					inputResolutions: 0,
-					sandboxLaunches: 0,
-				});
+				assert.deepStrictEqual(
+					{
+						connection,
+						launchResolutions: resolveLaunch.callCount,
+						variableSubstitutions: substituteVariables.callCount,
+						inputResolutions: resolveInputs.callCount,
+						sandboxLaunches: testMcpSandboxService.callCount
+					},
+					{
+						connection: undefined,
+						launchResolutions: 0,
+						variableSubstitutions: 0,
+						inputResolutions: 0,
+						sandboxLaunches: 0
+					}
+				);
 			});
 		}
 	}
@@ -391,13 +439,18 @@ suite('Workbench - MCP - Registry', () => {
 		const error = new Error('Failed to load the MCP collection');
 		const collection: McpCollectionDefinition = {
 			...testCollection,
-			lazy: { isCached: true, load: async () => { throw error; } },
+			lazy: {
+				isCached: true,
+				load: async () => {
+					throw error;
+				}
+			}
 		};
 		store.add(registry.registerCollection(collection));
 
 		await assert.rejects(
 			registry.resolveConnection({ collectionRef: collection, definitionRef: baseDefinition, logger, trustNonceBearer, taskManager }),
-			error,
+			error
 		);
 	});
 
@@ -407,7 +460,7 @@ suite('Workbench - MCP - Registry', () => {
 
 		await assert.rejects(
 			registry.resolveConnection({ collectionRef: testCollection, definitionRef: baseDefinition, logger, trustNonceBearer, taskManager }),
-			/No delegate found that can handle the connection/,
+			/No delegate found that can handle the connection/
 		);
 	});
 
@@ -419,12 +472,12 @@ suite('Workbench - MCP - Registry', () => {
 			source: ConfigurationTarget.USER,
 			affectedKeys: new Set([COPILOT_STRICT_PLUGIN_ONLY_CUSTOMIZATION_CONFIG]),
 			change: { keys: [COPILOT_STRICT_PLUGIN_ONLY_CUSTOMIZATION_CONFIG], overrides: [] },
-			affectsConfiguration: key => key === COPILOT_STRICT_PLUGIN_ONLY_CUSTOMIZATION_CONFIG,
+			affectsConfiguration: key => key === COPILOT_STRICT_PLUGIN_ONLY_CUSTOMIZATION_CONFIG
 		});
 
 		await assert.rejects(
 			registry.resolveConnection({ collectionRef: testCollection, definitionRef: baseDefinition, logger, trustNonceBearer, taskManager }),
-			/MCP collection test-collection is blocked by enterprise customization policy/,
+			/MCP collection test-collection is blocked by enterprise customization policy/
 		);
 	});
 
@@ -444,7 +497,7 @@ suite('Workbench - MCP - Registry', () => {
 			},
 			variableReplacement: {
 				section: 'mcp',
-				target: ConfigurationTarget.WORKSPACE,
+				target: ConfigurationTarget.WORKSPACE
 			}
 		};
 
@@ -453,7 +506,13 @@ suite('Workbench - MCP - Registry', () => {
 		testCollection.serverDefinitions.set([definition], undefined);
 		store.add(registry.registerCollection(testCollection));
 
-		const connection = await registry.resolveConnection({ collectionRef: testCollection, definitionRef: definition, logger, trustNonceBearer, taskManager }) as McpServerConnection;
+		const connection = (await registry.resolveConnection({
+			collectionRef: testCollection,
+			definitionRef: definition,
+			logger,
+			trustNonceBearer,
+			taskManager
+		})) as McpServerConnection;
 
 		assert.ok(connection);
 		assert.strictEqual(connection.definition, definition);
@@ -461,7 +520,13 @@ suite('Workbench - MCP - Registry', () => {
 		assert.strictEqual((connection.launchDefinition as unknown as { env: { PATH: string } }).env.PATH, 'interactiveValue0');
 		connection.dispose();
 
-		const connection2 = await registry.resolveConnection({ collectionRef: testCollection, definitionRef: definition, logger, trustNonceBearer, taskManager }) as McpServerConnection;
+		const connection2 = (await registry.resolveConnection({
+			collectionRef: testCollection,
+			definitionRef: definition,
+			logger,
+			trustNonceBearer,
+			taskManager
+		})) as McpServerConnection;
 
 		assert.ok(connection2);
 		assert.strictEqual((connection2.launchDefinition as unknown as { env: { PATH: string } }).env.PATH, 'interactiveValue0');
@@ -469,7 +534,13 @@ suite('Workbench - MCP - Registry', () => {
 
 		registry.clearSavedInputs(StorageScope.WORKSPACE);
 
-		const connection3 = await registry.resolveConnection({ collectionRef: testCollection, definitionRef: definition, logger, trustNonceBearer, taskManager }) as McpServerConnection;
+		const connection3 = (await registry.resolveConnection({
+			collectionRef: testCollection,
+			definitionRef: definition,
+			logger,
+			trustNonceBearer,
+			taskManager
+		})) as McpServerConnection;
 
 		assert.ok(connection3);
 		assert.strictEqual((connection3.launchDefinition as unknown as { env: { PATH: string } }).env.PATH, 'interactiveValue4');
@@ -482,11 +553,11 @@ suite('Workbench - MCP - Registry', () => {
 			launch: {
 				type: McpServerTransportType.HTTP,
 				uri: URI.parse('https://mcp.example.com/mcp'),
-				headers: [],
+				headers: []
 			},
 			variableReplacement: {
 				section: 'mcp',
-				target: ConfigurationTarget.WORKSPACE,
+				target: ConfigurationTarget.WORKSPACE
 			}
 		};
 
@@ -495,16 +566,27 @@ suite('Workbench - MCP - Registry', () => {
 		testCollection.serverDefinitions.set([definition], undefined);
 		store.add(registry.registerCollection(testCollection));
 
-		const connection = await registry.resolveConnection({ collectionRef: testCollection, definitionRef: definition, logger, trustNonceBearer, taskManager }) as McpServerConnection;
+		const connection = (await registry.resolveConnection({
+			collectionRef: testCollection,
+			definitionRef: definition,
+			logger,
+			trustNonceBearer,
+			taskManager
+		})) as McpServerConnection;
 		const launch = connection.launchDefinition;
 
-		assert.deepStrictEqual(launch.type === McpServerTransportType.HTTP ? {
-			isUri: URI.isUri(launch.uri),
-			url: launch.uri.toString(true),
-		} : { type: launch.type }, {
-			isUri: true,
-			url: 'https://mcp.example.com/mcp',
-		});
+		assert.deepStrictEqual(
+			launch.type === McpServerTransportType.HTTP
+				? {
+						isUri: URI.isUri(launch.uri),
+						url: launch.uri.toString(true)
+					}
+				: { type: launch.type },
+			{
+				isUri: true,
+				url: 'https://mcp.example.com/mcp'
+			}
+		);
 		connection.dispose();
 	});
 
@@ -514,11 +596,11 @@ suite('Workbench - MCP - Registry', () => {
 			launch: {
 				type: McpServerTransportType.HTTP,
 				uri: URI.parse('https://${input:testInteractive}.example.com/mcp'),
-				headers: [],
+				headers: []
 			},
 			variableReplacement: {
 				section: 'mcp',
-				target: ConfigurationTarget.WORKSPACE,
+				target: ConfigurationTarget.WORKSPACE
 			}
 		};
 
@@ -527,16 +609,27 @@ suite('Workbench - MCP - Registry', () => {
 		testCollection.serverDefinitions.set([definition], undefined);
 		store.add(registry.registerCollection(testCollection));
 
-		const connection = await registry.resolveConnection({ collectionRef: testCollection, definitionRef: definition, logger, trustNonceBearer, taskManager }) as McpServerConnection;
+		const connection = (await registry.resolveConnection({
+			collectionRef: testCollection,
+			definitionRef: definition,
+			logger,
+			trustNonceBearer,
+			taskManager
+		})) as McpServerConnection;
 		const launch = connection.launchDefinition;
 
-		assert.deepStrictEqual(launch.type === McpServerTransportType.HTTP ? {
-			isUri: URI.isUri(launch.uri),
-			url: launch.uri.toString(true),
-		} : { type: launch.type }, {
-			isUri: true,
-			url: 'https://interactivevalue0.example.com/mcp',
-		});
+		assert.deepStrictEqual(
+			launch.type === McpServerTransportType.HTTP
+				? {
+						isUri: URI.isUri(launch.uri),
+						url: launch.uri.toString(true)
+					}
+				: { type: launch.type },
+			{
+				isUri: true,
+				url: 'https://interactivevalue0.example.com/mcp'
+			}
+		);
 		connection.dispose();
 	});
 
@@ -545,19 +638,29 @@ suite('Workbench - MCP - Registry', () => {
 
 		async function resolve(definition: McpServerDefinition) {
 			const delegate = new TestMcpHostDelegate();
-			const expand = sinon.stub(delegate, 'expandEnvironmentVariables').callsFake(async (def, launch) =>
-				expandEnvironmentVariablesInLaunch(launch, def.environmentVariableExpansion!, { env: hostEnv, caseInsensitive: false }));
+			const expand = sinon
+				.stub(delegate, 'expandEnvironmentVariables')
+				.callsFake(async (def, launch) =>
+					expandEnvironmentVariablesInLaunch(launch, def.environmentVariableExpansion!, { env: hostEnv, caseInsensitive: false })
+				);
 			store.add(registry.registerDelegate(delegate));
 			testCollection.serverDefinitions.set([definition], undefined);
 			store.add(registry.registerCollection(testCollection));
-			const connection = await registry.resolveConnection({ collectionRef: testCollection, definitionRef: definition, logger, trustNonceBearer, taskManager }) as McpServerConnection;
+			const connection = (await registry.resolveConnection({
+				collectionRef: testCollection,
+				definitionRef: definition,
+				logger,
+				trustNonceBearer,
+				taskManager
+			})) as McpServerConnection;
 			const launch = connection.launchDefinition;
 			connection.dispose();
 			return {
 				expansions: expand.callCount,
-				launch: launch.type === McpServerTransportType.HTTP
-					? { url: launch.uri.toString(true), headers: launch.headers }
-					: { command: launch.command, args: launch.args, env: launch.env },
+				launch:
+					launch.type === McpServerTransportType.HTTP
+						? { url: launch.uri.toString(true), headers: launch.headers }
+						: { command: launch.command, args: launch.args, env: launch.env }
 			};
 		}
 
@@ -568,44 +671,57 @@ suite('Workbench - MCP - Registry', () => {
 			env: { API_KEY: '${API_KEY}' },
 			envFile: undefined,
 			cwd: undefined,
-			sandbox: undefined,
+			sandbox: undefined
 		};
 
 		test('expands a flagged stdio launch with the delegate', async () => {
 			assert.deepStrictEqual(await resolve({ ...baseDefinition, launch: stdioLaunch, environmentVariableExpansion: {} }), {
 				expansions: 1,
-				launch: { command: '/opt/tools/server', args: ['secret', '$API_KEY', '${workspaceFolder}'], env: { API_KEY: 'secret' } },
+				launch: { command: '/opt/tools/server', args: ['secret', '$API_KEY', '${workspaceFolder}'], env: { API_KEY: 'secret' } }
 			});
 		});
 
 		test('expands a flagged HTTP launch from its raw URL', async () => {
 			const url = 'https://${HOST}/mcp';
-			assert.deepStrictEqual(await resolve({
-				...baseDefinition,
-				launch: { type: McpServerTransportType.HTTP, uri: URI.parse(url), headers: [['Authorization', 'Bearer ${API_KEY}']] },
-				environmentVariableExpansion: { url },
-			}), {
-				expansions: 1,
-				launch: { url: 'https://mcp.example.com/mcp', headers: [['Authorization', 'Bearer secret']] },
-			});
+			assert.deepStrictEqual(
+				await resolve({
+					...baseDefinition,
+					launch: { type: McpServerTransportType.HTTP, uri: URI.parse(url), headers: [['Authorization', 'Bearer ${API_KEY}']] },
+					environmentVariableExpansion: { url }
+				}),
+				{
+					expansions: 1,
+					launch: { url: 'https://mcp.example.com/mcp', headers: [['Authorization', 'Bearer secret']] }
+				}
+			);
 		});
 
 		test('does not call the delegate for a flagged launch without references', async () => {
-			assert.deepStrictEqual(await resolve({ ...baseDefinition, launch: { ...stdioLaunch, command: 'node', args: ['$API_KEY'], env: {} }, environmentVariableExpansion: {} }), {
-				expansions: 0,
-				launch: { command: 'node', args: ['$API_KEY'], env: {} },
-			});
+			assert.deepStrictEqual(
+				await resolve({
+					...baseDefinition,
+					launch: { ...stdioLaunch, command: 'node', args: ['$API_KEY'], env: {} },
+					environmentVariableExpansion: {}
+				}),
+				{
+					expansions: 0,
+					launch: { command: 'node', args: ['$API_KEY'], env: {} }
+				}
+			);
 		});
 
 		test('keeps VS Code variable resolution for other sources, such as .vscode/mcp.json', async () => {
-			assert.deepStrictEqual(await resolve({
-				...baseDefinition,
-				launch: stdioLaunch,
-				variableReplacement: { section: 'mcp', target: ConfigurationTarget.WORKSPACE },
-			}), {
-				expansions: 0,
-				launch: { command: '${TOOLS}/server', args: ['${API_KEY}', '$API_KEY', '/test/workspace'], env: { API_KEY: '${API_KEY}' } },
-			});
+			assert.deepStrictEqual(
+				await resolve({
+					...baseDefinition,
+					launch: stdioLaunch,
+					variableReplacement: { section: 'mcp', target: ConfigurationTarget.WORKSPACE }
+				}),
+				{
+					expansions: 0,
+					launch: { command: '${TOOLS}/server', args: ['${API_KEY}', '$API_KEY', '/test/workspace'], env: { API_KEY: '${API_KEY}' } }
+				}
+			);
 		});
 	});
 
@@ -613,10 +729,10 @@ suite('Workbench - MCP - Registry', () => {
 		// Create a collection with custom launch resolver
 		const customCollection: McpCollectionDefinition = {
 			...testCollection,
-			resolveServerLanch: async (def) => {
+			resolveServerLanch: async def => {
 				return {
 					...(def.launch as McpServerTransportStdio),
-					env: { CUSTOM_ENV: 'value' },
+					env: { CUSTOM_ENV: 'value' }
 				};
 			}
 		};
@@ -626,7 +742,7 @@ suite('Workbench - MCP - Registry', () => {
 			...baseDefinition,
 			variableReplacement: {
 				section: 'mcp',
-				target: ConfigurationTarget.WORKSPACE,
+				target: ConfigurationTarget.WORKSPACE
 			}
 		};
 
@@ -636,13 +752,13 @@ suite('Workbench - MCP - Registry', () => {
 		store.add(registry.registerCollection(customCollection));
 
 		// Resolve connection should use the custom launch configuration
-		const connection = await registry.resolveConnection({
+		const connection = (await registry.resolveConnection({
 			collectionRef: customCollection,
 			definitionRef: definition,
 			logger,
 			trustNonceBearer,
-			taskManager,
-		}) as McpServerConnection;
+			taskManager
+		})) as McpServerConnection;
 
 		assert.ok(connection);
 
@@ -661,8 +777,8 @@ suite('Workbench - MCP - Registry', () => {
 			id: 'sandbox-collection',
 			remoteAuthority: 'ssh-remote+test',
 			presentation: {
-				origin: mcpResource,
-			},
+				origin: mcpResource
+			}
 		};
 
 		const definition: McpServerDefinition = {
@@ -676,7 +792,7 @@ suite('Workbench - MCP - Registry', () => {
 				envFile: undefined,
 				cwd: '/test',
 				sandbox: undefined
-			},
+			}
 		};
 
 		const delegate = new TestMcpHostDelegate();
@@ -684,13 +800,13 @@ suite('Workbench - MCP - Registry', () => {
 		sandboxCollection.serverDefinitions.set([definition], undefined);
 		store.add(registry.registerCollection(sandboxCollection));
 
-		const connection = await registry.resolveConnection({
+		const connection = (await registry.resolveConnection({
 			collectionRef: sandboxCollection,
 			definitionRef: definition,
 			logger,
 			trustNonceBearer,
-			taskManager,
-		}) as McpServerConnection;
+			taskManager
+		})) as McpServerConnection;
 
 		assert.ok(connection);
 		assert.strictEqual(testMcpSandboxService.callCount, 1);
@@ -716,7 +832,9 @@ suite('Workbench - MCP - Registry', () => {
 				lazy: {
 					isCached: false,
 					load: () => Promise.resolve(),
-					removed: () => { removedCalled = true; }
+					removed: () => {
+						removedCalled = true;
+					}
 				}
 			};
 			normalCollection = {
@@ -786,18 +904,20 @@ suite('Workbench - MCP - Registry', () => {
 				...lazyCollection,
 				lazy: {
 					...lazyCollection.lazy!,
-					load: async () => { loadCalled = true; },
-				},
+					load: async () => {
+						loadCalled = true;
+					}
+				}
 			};
 			store.add(registry.registerCollection(lazyCollection));
 			configurationService.setUserConfiguration(COPILOT_STRICT_PLUGIN_ONLY_CUSTOMIZATION_CONFIG, true);
 			configurationService.onDidChangeConfigurationEmitter.fire({
-				affectsConfiguration: (key: string) => key === COPILOT_STRICT_PLUGIN_ONLY_CUSTOMIZATION_CONFIG,
+				affectsConfiguration: (key: string) => key === COPILOT_STRICT_PLUGIN_ONLY_CUSTOMIZATION_CONFIG
 			} as unknown as IConfigurationChangeEvent);
 
 			await assert.rejects(
 				registry.resolveConnection({ collectionRef: lazyCollection, definitionRef: baseDefinition, logger, trustNonceBearer, taskManager }),
-				/blocked by enterprise customization policy/,
+				/blocked by enterprise customization policy/
 			);
 			assert.strictEqual(loadCalled, false);
 		});
@@ -828,12 +948,12 @@ suite('Workbench - MCP - Registry', () => {
 			const collection1 = {
 				...testCollection,
 				id: 'duplicate-test',
-				label: 'Collection 1',
+				label: 'Collection 1'
 			};
 			const collection2 = {
 				...testCollection,
 				id: 'duplicate-test',
-				label: 'Collection 2',
+				label: 'Collection 2'
 			};
 
 			store.add(registry.registerCollection(collection1));
@@ -853,13 +973,13 @@ suite('Workbench - MCP - Registry', () => {
 				label: 'Lazy Collection',
 				lazy: {
 					isCached: false,
-					load: () => Promise.resolve(),
+					load: () => Promise.resolve()
 				}
 			};
 			const nonLazyCollection = {
 				...testCollection,
 				id: 'replaceable-test',
-				label: 'Non-Lazy Collection',
+				label: 'Non-Lazy Collection'
 			};
 
 			store.add(registry.registerCollection(lazyCollection));
@@ -877,7 +997,7 @@ suite('Workbench - MCP - Registry', () => {
 			const nonLazyCollection = {
 				...testCollection,
 				id: 'protected-test',
-				label: 'Non-Lazy Collection',
+				label: 'Non-Lazy Collection'
 			};
 			const lazyCollection = {
 				...testCollection,
@@ -885,7 +1005,7 @@ suite('Workbench - MCP - Registry', () => {
 				label: 'Lazy Collection',
 				lazy: {
 					isCached: false,
-					load: () => Promise.resolve(),
+					load: () => Promise.resolve()
 				}
 			};
 
@@ -903,12 +1023,12 @@ suite('Workbench - MCP - Registry', () => {
 			const collection1 = {
 				...testCollection,
 				id: 'collection-1',
-				label: 'Collection 1',
+				label: 'Collection 1'
 			};
 			const collection2 = {
 				...testCollection,
 				id: 'collection-2',
-				label: 'Collection 2',
+				label: 'Collection 2'
 			};
 
 			store.add(registry.registerCollection(collection1));
@@ -924,12 +1044,12 @@ suite('Workbench - MCP - Registry', () => {
 			const collection1 = {
 				...testCollection,
 				id: 'disposal-test',
-				label: 'Original Collection',
+				label: 'Original Collection'
 			};
 			const collection2 = {
 				...testCollection,
 				id: 'disposal-test',
-				label: 'Duplicate Attempt',
+				label: 'Duplicate Attempt'
 			};
 
 			const disposable1 = store.add(registry.registerCollection(collection1));
@@ -958,7 +1078,7 @@ suite('Workbench - MCP - Registry', () => {
 				label: 'Cached Lazy Collection',
 				lazy: {
 					isCached: true,
-					load: () => Promise.resolve(),
+					load: () => Promise.resolve()
 				}
 			};
 			store.add(registry.registerCollection(lazyCollection));
@@ -969,7 +1089,7 @@ suite('Workbench - MCP - Registry', () => {
 			const nonLazyFromExtension = {
 				...testCollection,
 				id: 'ext-restart-test',
-				label: 'Extension-Provided Collection',
+				label: 'Extension-Provided Collection'
 			};
 			store.add(registry.registerCollection(nonLazyFromExtension));
 			assert.strictEqual(registry.collections.get().length, 1);
@@ -981,7 +1101,7 @@ suite('Workbench - MCP - Registry', () => {
 			const duplicateAttempt = {
 				...testCollection,
 				id: 'ext-restart-test',
-				label: 'Should Not Duplicate',
+				label: 'Should Not Duplicate'
 			};
 			const disposable = registry.registerCollection(duplicateAttempt);
 
@@ -998,21 +1118,24 @@ suite('Workbench - MCP - Registry', () => {
 		function createCollectionWithServers(
 			id: string,
 			order: number,
-			servers: { id: string; label: string }[],
+			servers: { id: string; label: string }[]
 		): McpCollectionDefinition & { serverDefinitions: ISettableObservable<McpServerDefinition[]> } {
 			return {
 				id,
 				label: `Collection ${id}`,
 				remoteAuthority: null,
 				order,
-				serverDefinitions: observableValue('serverDefs', servers.map(s => ({
-					...baseDefinition,
-					id: s.id,
-					label: s.label,
-				}))),
+				serverDefinitions: observableValue(
+					'serverDefs',
+					servers.map(s => ({
+						...baseDefinition,
+						id: s.id,
+						label: s.label
+					}))
+				),
 				trustBehavior: McpServerTrust.Kind.Trusted,
 				scope: StorageScope.APPLICATION,
-				configTarget: ConfigurationTarget.USER,
+				configTarget: ConfigurationTarget.USER
 			};
 		}
 
@@ -1085,7 +1208,7 @@ suite('Workbench - MCP - Registry', () => {
 		test('no collision effect when behavior is "suffix"', () => {
 			configurationService.setUserConfiguration('chat.mcp.collisionBehavior', McpCollisionBehavior.Suffix);
 			configurationService.onDidChangeConfigurationEmitter.fire({
-				affectsConfiguration: (key: string) => key === 'chat.mcp.collisionBehavior',
+				affectsConfiguration: (key: string) => key === 'chat.mcp.collisionBehavior'
 			} as unknown as IConfigurationChangeEvent);
 
 			const col1 = createCollectionWithServers('col-1', 0, [{ id: 'col-1.srv-a', label: 'My Server' }]);
@@ -1117,7 +1240,7 @@ suite('Workbench - MCP - Registry', () => {
 		test('updates when server definitions change', () => {
 			const col1 = createCollectionWithServers('col-1', 0, [{ id: 'col-1.srv-a', label: 'Server A' }]);
 			const col2: McpCollectionDefinition & { serverDefinitions: ISettableObservable<McpServerDefinition[]> } = {
-				...createCollectionWithServers('col-2', 100, []),
+				...createCollectionWithServers('col-2', 100, [])
 			};
 			store.add(registry.registerCollection(col1));
 			store.add(registry.registerCollection(col2));
@@ -1182,7 +1305,7 @@ suite('Workbench - MCP - Registry', () => {
 		test('both servers in same collection with same label: only first enabled', () => {
 			const col = createCollectionWithServers('col-1', 0, [
 				{ id: 'col-1.srv-a', label: 'My Server' },
-				{ id: 'col-1.srv-b', label: 'My Server' },
+				{ id: 'col-1.srv-b', label: 'My Server' }
 			]);
 			store.add(registry.registerCollection(col));
 			setupModel();
@@ -1228,11 +1351,11 @@ suite('Workbench - MCP - Registry', () => {
 		test('non-colliding servers in same collection as colliding ones are unaffected', () => {
 			const col1 = createCollectionWithServers('col-1', 0, [
 				{ id: 'col-1.srv-a', label: 'My Server' },
-				{ id: 'col-1.srv-b', label: 'Unique Server' },
+				{ id: 'col-1.srv-b', label: 'Unique Server' }
 			]);
 			const col2 = createCollectionWithServers('col-2', 100, [
 				{ id: 'col-2.srv-a', label: 'My Server' },
-				{ id: 'col-2.srv-c', label: 'Another Unique' },
+				{ id: 'col-2.srv-c', label: 'Another Unique' }
 			]);
 			store.add(registry.registerCollection(col1));
 			store.add(registry.registerCollection(col2));
@@ -1265,7 +1388,10 @@ suite('Workbench - MCP - Registry', () => {
 		/**
 		 * Helper to create a test MCP collection with a specific trust behavior
 		 */
-		function createTestCollection(trustBehavior: McpServerTrust.Kind.Trusted | McpServerTrust.Kind.TrustedOnNonce, scope = StorageScope.APPLICATION): McpCollectionDefinition & { serverDefinitions: ISettableObservable<McpServerDefinition[]> } {
+		function createTestCollection(
+			trustBehavior: McpServerTrust.Kind.Trusted | McpServerTrust.Kind.TrustedOnNonce,
+			scope = StorageScope.APPLICATION
+		): McpCollectionDefinition & { serverDefinitions: ISettableObservable<McpServerDefinition[]> } {
 			return {
 				id: 'test-collection',
 				label: 'Test Collection',
@@ -1274,7 +1400,7 @@ suite('Workbench - MCP - Registry', () => {
 				trustBehavior,
 				scope,
 				configTarget: scope === StorageScope.WORKSPACE ? ConfigurationTarget.WORKSPACE_FOLDER : ConfigurationTarget.USER,
-				order: 0,
+				order: 0
 			};
 		}
 
@@ -1301,7 +1427,11 @@ suite('Workbench - MCP - Registry', () => {
 		/**
 		 * Helper to set up a basic registry with delegate and collection
 		 */
-		function setupRegistry(trustBehavior: McpServerTrust.Kind.Trusted | McpServerTrust.Kind.TrustedOnNonce = McpServerTrust.Kind.TrustedOnNonce, cacheNonce = 'nonce-a', scope = StorageScope.APPLICATION) {
+		function setupRegistry(
+			trustBehavior: McpServerTrust.Kind.Trusted | McpServerTrust.Kind.TrustedOnNonce = McpServerTrust.Kind.TrustedOnNonce,
+			cacheNonce = 'nonce-a',
+			scope = StorageScope.APPLICATION
+		) {
 			const delegate = new TestMcpHostDelegate();
 			store.add(registry.registerDelegate(delegate));
 
@@ -1321,7 +1451,7 @@ suite('Workbench - MCP - Registry', () => {
 				definitionRef: definition,
 				logger,
 				trustNonceBearer,
-				taskManager,
+				taskManager
 			});
 
 			assert.ok(connection, 'Connection should be created for trusted collection');
@@ -1332,7 +1462,7 @@ suite('Workbench - MCP - Registry', () => {
 		for (const { name, trustedAtNonce } of [
 			{ name: 'new', trustedAtNonce: undefined },
 			{ name: 'changed', trustedAtNonce: 'nonce-a' },
-			{ name: 'previously rejected', trustedAtNonce: '__vscode_not_trusted' },
+			{ name: 'previously rejected', trustedAtNonce: '__vscode_not_trusted' }
 		]) {
 			test(`trusted workspace collection resolves a ${name} server without interaction`, async () => {
 				const { collection, definition } = setupRegistry(McpServerTrust.Kind.Trusted, 'nonce-b', StorageScope.WORKSPACE);
@@ -1344,19 +1474,22 @@ suite('Workbench - MCP - Registry', () => {
 					logger,
 					trustNonceBearer,
 					taskManager,
-					errorOnUserInteraction: true,
+					errorOnUserInteraction: true
 				});
 				if (connection) {
 					store.add(connection);
 				}
 
-				assert.deepStrictEqual({
-					hasConnection: !!connection,
-					trustedAtNonce: trustNonceBearer.trustedAtNonce,
-				}, {
-					hasConnection: true,
-					trustedAtNonce,
-				});
+				assert.deepStrictEqual(
+					{
+						hasConnection: !!connection,
+						trustedAtNonce: trustNonceBearer.trustedAtNonce
+					},
+					{
+						hasConnection: true,
+						trustedAtNonce
+					}
+				);
 			});
 		}
 
@@ -1366,14 +1499,17 @@ suite('Workbench - MCP - Registry', () => {
 			const requestSpy = sinon.spy(workspaceTrustRequestService, 'requestWorkspaceTrust');
 			store.add(toDisposable(() => requestSpy.restore()));
 
-			await assert.rejects(registry.resolveConnection({
-				collectionRef: collection,
-				definitionRef: definition,
-				logger,
-				trustNonceBearer,
-				taskManager,
-				errorOnUserInteraction: true,
-			}), new UserInteractionRequiredError('workspaceTrust'));
+			await assert.rejects(
+				registry.resolveConnection({
+					collectionRef: collection,
+					definitionRef: definition,
+					logger,
+					trustNonceBearer,
+					taskManager,
+					errorOnUserInteraction: true
+				}),
+				new UserInteractionRequiredError('workspaceTrust')
+			);
 			assert.strictEqual(requestSpy.callCount, 0);
 		});
 
@@ -1389,19 +1525,22 @@ suite('Workbench - MCP - Registry', () => {
 					definitionRef: definition,
 					logger,
 					trustNonceBearer,
-					taskManager,
+					taskManager
 				});
 				if (connection) {
 					store.add(connection);
 				}
 
-				assert.deepStrictEqual({
-					hasConnection: !!connection,
-					workspaceTrustRequests: requestStub.callCount,
-				}, {
-					hasConnection: accepted,
-					workspaceTrustRequests: 1,
-				});
+				assert.deepStrictEqual(
+					{
+						hasConnection: !!connection,
+						workspaceTrustRequests: requestStub.callCount
+					},
+					{
+						hasConnection: accepted,
+						workspaceTrustRequests: 1
+					}
+				);
 			});
 		}
 
@@ -1414,7 +1553,7 @@ suite('Workbench - MCP - Registry', () => {
 				definitionRef: definition,
 				logger,
 				trustNonceBearer,
-				taskManager,
+				taskManager
 			});
 
 			assert.ok(connection, 'Connection should be created when nonce matches');
@@ -1431,7 +1570,8 @@ suite('Workbench - MCP - Registry', () => {
 				collectionRef: collection,
 				definitionRef: definition,
 				logger,
-				trustNonceBearer, taskManager,
+				trustNonceBearer,
+				taskManager
 			});
 
 			assert.ok(connection, 'Connection should be created when user trusts');
@@ -1448,7 +1588,8 @@ suite('Workbench - MCP - Registry', () => {
 				collectionRef: collection,
 				definitionRef: definition,
 				logger,
-				trustNonceBearer, taskManager,
+				trustNonceBearer,
+				taskManager
 			});
 
 			assert.strictEqual(connection, undefined, 'Connection should not be created when user rejects');
@@ -1465,7 +1606,7 @@ suite('Workbench - MCP - Registry', () => {
 				logger,
 				trustNonceBearer,
 				autoTrustChanges: true,
-				taskManager,
+				taskManager
 			});
 
 			assert.ok(connection, 'Connection should be created with autoTrustChanges');
@@ -1484,7 +1625,7 @@ suite('Workbench - MCP - Registry', () => {
 				logger,
 				trustNonceBearer,
 				promptType: 'never',
-				taskManager,
+				taskManager
 			});
 
 			assert.strictEqual(connection, undefined, 'Connection should not be created with promptType "never"');
@@ -1501,7 +1642,7 @@ suite('Workbench - MCP - Registry', () => {
 				logger,
 				trustNonceBearer,
 				promptType: 'only-new',
-				taskManager,
+				taskManager
 			});
 
 			assert.strictEqual(connection, undefined, 'Connection should not be created for previously untrusted server');
@@ -1519,7 +1660,7 @@ suite('Workbench - MCP - Registry', () => {
 				logger,
 				trustNonceBearer,
 				promptType: 'all-untrusted',
-				taskManager,
+				taskManager
 			});
 
 			assert.ok(connection, 'Connection should be created when user trusts previously untrusted server');
@@ -1555,7 +1696,7 @@ suite('Workbench - MCP - Registry', () => {
 					logger,
 					trustNonceBearer,
 					interaction,
-					taskManager,
+					taskManager
 				}),
 				registry.resolveConnection({
 					collectionRef: collection,
@@ -1563,7 +1704,7 @@ suite('Workbench - MCP - Registry', () => {
 					logger,
 					trustNonceBearer: trustNonceBearer2,
 					interaction,
-					taskManager,
+					taskManager
 				})
 			]);
 
@@ -1604,7 +1745,7 @@ suite('Workbench - MCP - Registry', () => {
 					logger,
 					trustNonceBearer,
 					interaction,
-					taskManager,
+					taskManager
 				}),
 				registry.resolveConnection({
 					collectionRef: collection,
@@ -1612,7 +1753,7 @@ suite('Workbench - MCP - Registry', () => {
 					logger,
 					trustNonceBearer: trustNonceBearer2,
 					interaction,
-					taskManager,
+					taskManager
 				})
 			]);
 
@@ -1648,7 +1789,7 @@ suite('Workbench - MCP - Registry', () => {
 					logger,
 					trustNonceBearer,
 					interaction,
-					taskManager,
+					taskManager
 				}),
 				registry.resolveConnection({
 					collectionRef: collection,
@@ -1656,7 +1797,7 @@ suite('Workbench - MCP - Registry', () => {
 					logger,
 					trustNonceBearer: trustNonceBearer2,
 					interaction,
-					taskManager,
+					taskManager
 				})
 			]);
 
@@ -1668,5 +1809,4 @@ suite('Workbench - MCP - Registry', () => {
 			connection1!.dispose();
 		});
 	});
-
 });

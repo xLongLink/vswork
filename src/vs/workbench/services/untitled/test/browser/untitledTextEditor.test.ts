@@ -29,9 +29,10 @@ import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/tes
 import { DeferredPromise, timeout } from '../../../../../base/common/async.js';
 
 suite('Untitled text editors', () => {
-
 	class TestUntitledTextEditorInput extends UntitledTextEditorInput {
-		getModel() { return this.model; }
+		getModel() {
+			return this.model;
+		}
 	}
 
 	const disposables = new DisposableStore();
@@ -54,9 +55,11 @@ suite('Untitled text editors', () => {
 		const workingCopyService = accessor.workingCopyService;
 
 		const events: IUntitledTextEditorModel[] = [];
-		disposables.add(service.onDidCreate(model => {
-			events.push(model);
-		}));
+		disposables.add(
+			service.onDidCreate(model => {
+				events.push(model);
+			})
+		);
 
 		const input1 = instantiationService.createInstance(TestUntitledTextEditorInput, service.create());
 		await input1.resolve();
@@ -160,9 +163,11 @@ suite('Untitled text editors', () => {
 		const file = URI.file(join('C:\\', '/foo/file.txt'));
 
 		let onDidChangeDirtyModel: IUntitledTextEditorModel | undefined = undefined;
-		disposables.add(service.onDidChangeDirty(model => {
-			onDidChangeDirtyModel = model;
-		}));
+		disposables.add(
+			service.onDidChangeDirty(model => {
+				onDidChangeDirtyModel = model;
+			})
+		);
 
 		const model = disposables.add(service.create({ associatedResource: file }));
 		assert.ok(accessor.untitledTextEditorService.isUntitledWithAssociatedResource(model.resource));
@@ -352,9 +357,11 @@ suite('Untitled text editors', () => {
 	test('can change language afterwards', async () => {
 		const languageId = 'untitled-input-test';
 
-		disposables.add(accessor.languageService.registerLanguage({
-			id: languageId,
-		}));
+		disposables.add(
+			accessor.languageService.registerLanguage({
+				id: languageId
+			})
+		);
 
 		const service = accessor.untitledTextEditorService;
 		const input = disposables.add(instantiationService.createInstance(UntitledTextEditorInput, service.create({ languageId: languageId })));
@@ -372,9 +379,11 @@ suite('Untitled text editors', () => {
 	test('remembers that language was set explicitly', async () => {
 		const language = 'untitled-input-test';
 
-		disposables.add(accessor.languageService.registerLanguage({
-			id: language,
-		}));
+		disposables.add(
+			accessor.languageService.registerLanguage({
+				id: language
+			})
+		);
 
 		const service = accessor.untitledTextEditorService;
 		const model = disposables.add(service.create());
@@ -391,9 +400,11 @@ suite('Untitled text editors', () => {
 	test('remembers that language was set explicitly if set by another source (i.e. ModelService)', async () => {
 		const language = 'untitled-input-test';
 
-		disposables.add(accessor.languageService.registerLanguage({
-			id: language,
-		}));
+		disposables.add(
+			accessor.languageService.registerLanguage({
+				id: language
+			})
+		);
 
 		const service = accessor.untitledTextEditorService;
 		const model = disposables.add(service.create());
@@ -410,9 +421,11 @@ suite('Untitled text editors', () => {
 	test('Language is not set explicitly if set by language detection source', async () => {
 		const language = 'untitled-input-test';
 
-		disposables.add(accessor.languageService.registerLanguage({
-			id: language,
-		}));
+		disposables.add(
+			accessor.languageService.registerLanguage({
+				id: language
+			})
+		);
 
 		const service = accessor.untitledTextEditorService;
 		const model = disposables.add(service.create());
@@ -423,7 +436,8 @@ suite('Untitled text editors', () => {
 		model.textEditorModel!.setLanguage(
 			accessor.languageService.createById(language),
 			// This is really what this is testing
-			LanguageDetectionLanguageEventSource);
+			LanguageDetectionLanguageEventSource
+		);
 		assert.ok(!input.hasLanguageSetExplicitly);
 
 		assert.strictEqual(model.getLanguageId(), language);
@@ -435,10 +449,12 @@ suite('Untitled text editors', () => {
 
 		let counter = 0;
 
-		disposables.add(service.onDidChangeEncoding(model => {
-			counter++;
-			assert.strictEqual(model.resource.toString(), input.resource.toString());
-		}));
+		disposables.add(
+			service.onDidChangeEncoding(model => {
+				counter++;
+				assert.strictEqual(model.resource.toString(), input.resource.toString());
+			})
+		);
 
 		// encoding
 		const model = disposables.add(await input.resolve());
@@ -452,10 +468,12 @@ suite('Untitled text editors', () => {
 
 		let counter = 0;
 
-		disposables.add(service.onDidChangeLabel(model => {
-			counter++;
-			assert.strictEqual(model.resource.toString(), input.resource.toString());
-		}));
+		disposables.add(
+			service.onDidChangeLabel(model => {
+				counter++;
+				assert.strictEqual(model.resource.toString(), input.resource.toString());
+			})
+		);
 
 		// label
 		const model = disposables.add(await input.resolve());
@@ -469,17 +487,18 @@ suite('Untitled text editors', () => {
 
 		let counter = 0;
 
-		disposables.add(service.onWillDispose(model => {
-			counter++;
-			assert.strictEqual(model.resource.toString(), input.resource.toString());
-		}));
+		disposables.add(
+			service.onWillDispose(model => {
+				counter++;
+				assert.strictEqual(model.resource.toString(), input.resource.toString());
+			})
+		);
 
 		const model = disposables.add(await input.resolve());
 		assert.strictEqual(counter, 0);
 		model.dispose();
 		assert.strictEqual(counter, 1);
 	});
-
 
 	test('service#getValue', async () => {
 		const service = accessor.untitledTextEditorService;
@@ -586,13 +605,14 @@ suite('Untitled text editors', () => {
 		model.textEditorModel?.setValue('Hello\nWorld');
 		assert.strictEqual(counter, 8);
 
-		function createSingleEditOp(text: string, positionLineNumber: number, positionColumn: number, selectionLineNumber: number = positionLineNumber, selectionColumn: number = positionColumn): ISingleEditOperation {
-			const range = new Range(
-				selectionLineNumber,
-				selectionColumn,
-				positionLineNumber,
-				positionColumn
-			);
+		function createSingleEditOp(
+			text: string,
+			positionLineNumber: number,
+			positionColumn: number,
+			selectionLineNumber: number = positionLineNumber,
+			selectionColumn: number = positionColumn
+		): ISingleEditOperation {
+			const range = new Range(selectionLineNumber, selectionColumn, positionLineNumber, positionColumn);
 
 			return {
 				range,
@@ -678,7 +698,6 @@ suite('Untitled text editors', () => {
 });
 
 suite('UntitledTextEditorWorkingCopyEditorHandler', () => {
-
 	const disposables = new DisposableStore();
 	let instantiationService: IInstantiationService;
 	let handler: UntitledTextEditorWorkingCopyEditorHandler;
@@ -706,7 +725,12 @@ suite('UntitledTextEditorWorkingCopyEditorHandler', () => {
 		const untitledResource = URI.from({ scheme: Schemas.untitled, path: 'Untitled-1' });
 		const workingCopy = { resource: untitledResource, typeId: NO_TYPE_ID };
 
-		const untitledInput = disposables.add(instantiationService.createInstance(UntitledTextEditorInput, instantiationService.createInstance(TestServiceAccessor).untitledTextEditorService.create({ untitledResource })));
+		const untitledInput = disposables.add(
+			instantiationService.createInstance(
+				UntitledTextEditorInput,
+				instantiationService.createInstance(TestServiceAccessor).untitledTextEditorService.create({ untitledResource })
+			)
+		);
 		assert.strictEqual(handler.isOpen(workingCopy, untitledInput), true);
 	});
 

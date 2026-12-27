@@ -13,13 +13,7 @@
 // ---- Re-exports from protocol -----------------------------------------------
 
 // JSON-RPC base types
-export type {
-	JsonRpcErrorResponse,
-	JsonRpcNotification,
-	JsonRpcRequest,
-	JsonRpcResponse,
-	JsonRpcSuccessResponse,
-} from './protocol/messages.js';
+export type { JsonRpcErrorResponse, JsonRpcNotification, JsonRpcRequest, JsonRpcResponse, JsonRpcSuccessResponse } from './protocol/messages.js';
 
 /** A JSON-RPC parse error cannot identify the request that failed to parse. */
 export interface JsonRpcParseErrorResponse {
@@ -39,7 +33,7 @@ export type {
 	CommandMap,
 	ClientNotificationMap,
 	ProtocolMessage,
-	ServerNotificationMap,
+	ServerNotificationMap
 } from './protocol/messages.js';
 
 // Command params and results
@@ -79,13 +73,10 @@ export type {
 	ResourceWriteResult,
 	SubscribeParams,
 	SubscribeResult,
-	UnsubscribeParams,
+	UnsubscribeParams
 } from './protocol/commands.js';
 
-export type {
-	CreateResourceWatchParams,
-	CreateResourceWatchResult,
-} from './protocol/channels-resource-watch/commands.js';
+export type { CreateResourceWatchParams, CreateResourceWatchResult } from './protocol/channels-resource-watch/commands.js';
 
 export { AuthenticateTargetKind, ContentEncoding, ReconnectResultType, ResourceType, ResourceWriteMode } from './protocol/commands.js';
 export { ResourceChangeType } from './protocol/channels-resource-watch/state.js';
@@ -121,7 +112,12 @@ export const AHP_NOT_FOUND = -32008 as const;
 // ---- Type guards -----------------------------------------------------------
 
 import type { AhpRequest, AhpNotification, AhpSuccessResponse, ProtocolMessage, JsonRpcErrorResponse } from './protocol/messages.js';
-import { AuthenticateTargetKind as ProtocolAuthenticateTargetKind, type AuthenticateTarget as ProtocolAuthenticateTarget, type McpServerAuthenticateTarget as ProtocolMcpServerAuthenticateTarget, type ModelSourceAuthenticateTarget as ProtocolModelSourceAuthenticateTarget } from './protocol/commands.js';
+import {
+	AuthenticateTargetKind as ProtocolAuthenticateTargetKind,
+	type AuthenticateTarget as ProtocolAuthenticateTarget,
+	type McpServerAuthenticateTarget as ProtocolMcpServerAuthenticateTarget,
+	type ModelSourceAuthenticateTarget as ProtocolModelSourceAuthenticateTarget
+} from './protocol/commands.js';
 
 /** Whether an `authenticate` target names an MCP server. */
 export function isMcpServerAuthenticateTarget(target: ProtocolAuthenticateTarget | undefined): target is ProtocolMcpServerAuthenticateTarget {
@@ -135,9 +131,7 @@ export function isModelSourceAuthenticateTarget(target: ProtocolAuthenticateTarg
 
 /** The consumer an `authenticate` target names, for keying credentials by target. */
 export function getAuthenticateTargetIdentity(target: ProtocolAuthenticateTarget): readonly string[] {
-	return isMcpServerAuthenticateTarget(target)
-		? [target.kind, target.session, target.customizationId]
-		: [target.kind, target.modelSourceId];
+	return isMcpServerAuthenticateTarget(target) ? [target.kind, target.session, target.customizationId] : [target.kind, target.modelSourceId];
 }
 
 export function isJsonRpcRequest(msg: ProtocolMessage): msg is AhpRequest {
@@ -159,7 +153,11 @@ export function isJsonRpcResponse(msg: ProtocolMessage): msg is AhpSuccessRespon
  * Optionally carries a `data` payload for structured error details.
  */
 export class ProtocolError extends Error {
-	constructor(readonly code: number, message: string, readonly data?: unknown) {
+	constructor(
+		readonly code: number,
+		message: string,
+		readonly data?: unknown
+	) {
 		super(message);
 	}
 }
@@ -168,7 +166,7 @@ export class ProtocolError extends Error {
  * An error a client raises itself, rather than an error response its host answered with, which may use the same code: its
  * connection failures, timeouts, local authentication expiry, and its own validation of a host's result.
  */
-export class ClientProtocolError extends ProtocolError { }
+export class ClientProtocolError extends ProtocolError {}
 
 /**
  * VS Code-specific extension: set the auth token on the server.

@@ -12,14 +12,17 @@ import { isDefined } from '../../../../../base/common/types.js';
 import { URI } from '../../../../../base/common/uri.js';
 import { ConfigurationTarget } from '../../../../../platform/configuration/common/configuration.js';
 import { StorageScope } from '../../../../../platform/storage/common/storage.js';
-import {
-	IAgentPlugin,
-	IAgentPluginMcpServerDefinition,
-	IAgentPluginService
-} from '../../../chat/common/plugins/agentPluginService.js';
+import { IAgentPlugin, IAgentPluginMcpServerDefinition, IAgentPluginService } from '../../../chat/common/plugins/agentPluginService.js';
 import { isContributionEnabled } from '../../../chat/common/enablement.js';
 import { IMcpRegistry } from '../mcpRegistryTypes.js';
-import { MCP_PLUGIN_COLLECTION_ID_PREFIX, McpCollectionProvenance, McpCollectionSortOrder, McpServerDefinition, McpServerLaunch, McpServerTrust } from '../mcpTypes.js';
+import {
+	MCP_PLUGIN_COLLECTION_ID_PREFIX,
+	McpCollectionProvenance,
+	McpCollectionSortOrder,
+	McpServerDefinition,
+	McpServerLaunch,
+	McpServerTrust
+} from '../mcpTypes.js';
 import { IMcpDiscovery } from './mcpDiscovery.js';
 
 /**
@@ -41,44 +44,46 @@ export class PluginMcpDiscovery extends Disposable implements IMcpDiscovery {
 
 	constructor(
 		@IAgentPluginService private readonly _agentPluginService: IAgentPluginService,
-		@IMcpRegistry private readonly _mcpRegistry: IMcpRegistry,
+		@IMcpRegistry private readonly _mcpRegistry: IMcpRegistry
 	) {
 		super();
 	}
 
 	public start(): void {
-		this._register(autorun(reader => {
-			const plugins = this._agentPluginService.plugins.read(reader);
-			const seen = new ResourceSet();
-			for (const plugin of plugins) {
-				if (!isContributionEnabled(plugin.enablement.read(reader))) {
-					continue;
-				}
-				const servers = plugin.mcpServerDefinitions.read(reader);
-				if (servers.length === 0) {
-					continue;
+		this._register(
+			autorun(reader => {
+				const plugins = this._agentPluginService.plugins.read(reader);
+				const seen = new ResourceSet();
+				for (const plugin of plugins) {
+					if (!isContributionEnabled(plugin.enablement.read(reader))) {
+						continue;
+					}
+					const servers = plugin.mcpServerDefinitions.read(reader);
+					if (servers.length === 0) {
+						continue;
+					}
+
+					seen.add(plugin.uri);
+
+					let collectionState = this._collections.get(plugin.uri);
+					if (collectionState && collectionState.plugin !== plugin) {
+						this._collections.deleteAndDispose(plugin.uri);
+						collectionState = undefined;
+					}
+					if (!collectionState) {
+						// note: all plugin servers are currently defined in the same file
+						collectionState = this.createCollectionState(plugin, servers[0].uri);
+						this._collections.set(plugin.uri, collectionState);
+					}
 				}
 
-				seen.add(plugin.uri);
-
-				let collectionState = this._collections.get(plugin.uri);
-				if (collectionState && collectionState.plugin !== plugin) {
-					this._collections.deleteAndDispose(plugin.uri);
-					collectionState = undefined;
+				for (const [pluginUri] of this._collections) {
+					if (!seen.has(pluginUri)) {
+						this._collections.deleteAndDispose(pluginUri);
+					}
 				}
-				if (!collectionState) {
-					// note: all plugin servers are currently defined in the same file
-					collectionState = this.createCollectionState(plugin, servers[0].uri);
-					this._collections.set(plugin.uri, collectionState);
-				}
-			}
-
-			for (const [pluginUri] of this._collections) {
-				if (!seen.has(pluginUri)) {
-					this._collections.deleteAndDispose(pluginUri);
-				}
-			}
-		}));
+			})
+		);
 	}
 
 	private createCollectionState(plugin: IAgentPlugin, manifestURI: URI) {
@@ -91,23 +96,19 @@ export class PluginMcpDiscovery extends Disposable implements IMcpDiscovery {
 			configTarget: ConfigurationTarget.USER,
 			scope: StorageScope.PROFILE,
 			trustBehavior: McpServerTrust.Kind.Trusted,
-			serverDefinitions: plugin.mcpServerDefinitions.map(defs =>
-				defs.map(d => this._toServerDefinition(collectionId, d)).filter(isDefined)),
+			serverDefinitions: plugin.mcpServerDefinitions.map(defs => defs.map(d => this._toServerDefinition(collectionId, d)).filter(isDefined)),
 			order: McpCollectionSortOrder.Plugin,
 			presentation: {
-				origin: manifestURI,
-			},
+				origin: manifestURI
+			}
 		});
 		return {
 			plugin,
-			dispose: () => registration.dispose(),
+			dispose: () => registration.dispose()
 		};
 	}
 
-	private _toServerDefinition(
-		collectionId: string,
-		{ name, configuration, defaultCwd }: IAgentPluginMcpServerDefinition,
-	): McpServerDefinition | undefined {
+	private _toServerDefinition(collectionId: string, { name, configuration, defaultCwd }: IAgentPluginMcpServerDefinition): McpServerDefinition | undefined {
 		const launch = McpServerLaunch.fromServerConfiguration(configuration);
 		if (!launch) {
 			return undefined;
@@ -119,7 +120,7 @@ export class PluginMcpDiscovery extends Disposable implements IMcpDiscovery {
 			launch,
 			defaultCwd,
 			variableReplacement: { target: ConfigurationTarget.USER },
-			cacheNonce: String(hash(launch)),
+			cacheNonce: String(hash(launch))
 		};
 	}
 }

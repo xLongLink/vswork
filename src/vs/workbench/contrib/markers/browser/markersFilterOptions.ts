@@ -14,15 +14,10 @@ import { IUriIdentityService } from '../../../../platform/uriIdentity/common/uri
 const SOURCE_FILTER_REGEX = /(!)?@source:("[^"]*"|[^\s,]+)(\s*)/i;
 
 export class ResourceGlobMatcher {
-
 	private readonly globalExpression: ParsedExpression;
 	private readonly expressionsByRoot: TernarySearchTree<URI, { root: URI; expression: ParsedExpression }>;
 
-	constructor(
-		globalExpression: IExpression,
-		rootExpressions: { root: URI; expression: IExpression }[],
-		uriIdentityService: IUriIdentityService
-	) {
+	constructor(globalExpression: IExpression, rootExpressions: { root: URI; expression: IExpression }[], uriIdentityService: IUriIdentityService) {
 		this.globalExpression = parseExcludeExpression(globalExpression).matches;
 		this.expressionsByRoot = TernarySearchTree.forUris<{ root: URI; expression: ParsedExpression }>(uri => uriIdentityService.extUri.ignorePathCasing(uri));
 		for (const expression of rootExpressions) {
@@ -43,7 +38,6 @@ export class ResourceGlobMatcher {
 }
 
 export class FilterOptions {
-
 	static readonly _filter: IFilter = matchesFuzzy2;
 	static readonly _messageFilter: IFilter = matchesFuzzy;
 
@@ -57,7 +51,9 @@ export class FilterOptions {
 	readonly includeSourceFilters: string[];
 	readonly excludeSourceFilters: string[];
 
-	static EMPTY(uriIdentityService: IUriIdentityService) { return new FilterOptions('', [], false, false, false, uriIdentityService); }
+	static EMPTY(uriIdentityService: IUriIdentityService) {
+		return new FilterOptions('', [], false, false, false, uriIdentityService);
+	}
 
 	constructor(
 		readonly filter: string,
@@ -110,7 +106,9 @@ export class FilterOptions {
 		const includeExpression: IExpression = getEmptyExpression();
 
 		if (filter) {
-			const filters = splitGlobAware(filter, ',').map(s => s.trim()).filter(s => !!s.length);
+			const filters = splitGlobAware(filter, ',')
+				.map(s => s.trim())
+				.filter(s => !!s.length);
 			for (const f of filters) {
 				if (f.startsWith('!')) {
 					const filterText = strings.ltrim(f, '!');

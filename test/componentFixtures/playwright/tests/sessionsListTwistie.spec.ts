@@ -8,13 +8,17 @@ import { openFixture } from './utils.js';
 
 /** Titles of the session and chat rows that draw a hierarchy guide, as rendered, in list order. */
 function shownGuides(page: Page): Promise<string[]> {
-	return page.locator('.session-item, .session-chat-item').evaluateAll(items => items
-		.filter(item => {
-			const style = getComputedStyle(item, '::after');
-			return style.content !== 'none' && style.display !== 'none' && style.opacity === '1';
-		})
-		.sort((a, b) => Number(a.closest('.monaco-list-row')?.getAttribute('data-index')) - Number(b.closest('.monaco-list-row')?.getAttribute('data-index')))
-		.map(item => item.querySelector('.session-title, .session-chat-title')?.textContent ?? ''));
+	return page.locator('.session-item, .session-chat-item').evaluateAll(items =>
+		items
+			.filter(item => {
+				const style = getComputedStyle(item, '::after');
+				return style.content !== 'none' && style.display !== 'none' && style.opacity === '1';
+			})
+			.sort(
+				(a, b) => Number(a.closest('.monaco-list-row')?.getAttribute('data-index')) - Number(b.closest('.monaco-list-row')?.getAttribute('data-index'))
+			)
+			.map(item => item.querySelector('.session-title, .session-chat-title')?.textContent ?? '')
+	);
 }
 
 test('reveals the guides of every hierarchy while the pointer is anywhere over the pane', async ({ page }) => {
@@ -51,7 +55,7 @@ test('renders empty-section placeholders at the compact row height', async ({ pa
 	const placeholder = page.locator('.session-placeholder').filter({ hasText: 'No session' });
 	const dimensions = await placeholder.evaluate(element => ({
 		content: element.getBoundingClientRect().height,
-		row: element.closest('.monaco-list-row')?.getBoundingClientRect().height,
+		row: element.closest('.monaco-list-row')?.getBoundingClientRect().height
 	}));
 
 	expect(dimensions).toEqual({ content: 28, row: 28 });
@@ -60,7 +64,10 @@ test('renders empty-section placeholders at the compact row height', async ({ pa
 test('reveals the nested chat twistie only while hovering the session row', async ({ page }) => {
 	await openFixture(page, 'sessions/sessionsList/SessionsList_NestedChatApprovals/Dark', '.session-item');
 
-	const sessionRow = page.locator('.monaco-list-row').filter({ has: page.locator('.session-item') }).first();
+	const sessionRow = page
+		.locator('.monaco-list-row')
+		.filter({ has: page.locator('.session-item') })
+		.first();
 	const twistie = sessionRow.locator('.session-chat-twistie.collapsible');
 	const statusIcon = sessionRow.locator('.session-icon');
 
@@ -83,7 +90,10 @@ test('reveals the nested chat twistie only while hovering the session row', asyn
 test('aligns the nested chat twistie with the compact session status icon', async ({ page }) => {
 	await openFixture(page, 'sessions/sessionsList/SessionsList_Compact/Dark', '.sessions-list-control');
 
-	const sessionRow = page.locator('.monaco-list-row').filter({ has: page.locator('.session-item') }).first();
+	const sessionRow = page
+		.locator('.monaco-list-row')
+		.filter({ has: page.locator('.session-item') })
+		.first();
 	const twistie = sessionRow.locator('.session-chat-twistie.collapsible');
 	const statusIcon = sessionRow.locator('.session-icon > .codicon');
 
@@ -101,7 +111,7 @@ for (const theme of ['Dark', 'Light']) {
 	for (const { fixture, pinned, sticky } of [
 		{ fixture: 'SessionsList_NestedChats', pinned: false, sticky: false },
 		{ fixture: 'SessionsList_NestedChats_PinnedView', pinned: false, sticky: true },
-		{ fixture: 'SessionsList_NestedChatHierarchyGuides', pinned: true, sticky: true },
+		{ fixture: 'SessionsList_NestedChatHierarchyGuides', pinned: true, sticky: true }
 	]) {
 		test(`renders nested chats with independent sidebar and view pinning (${fixture}, ${theme})`, async ({ page }) => {
 			await openFixture(page, `sessions/sessionsList/${fixture}/${theme}`, '.session-item');
@@ -131,9 +141,30 @@ for (const theme of ['Dark', 'Light']) {
 
 for (const theme of ['Dark', 'Light', 'DarkHighContrast', 'LightHighContrast']) {
 	for (const { name, fixture, ariaStatus, indicatorClass, color, count } of [
-		{ name: 'unread', fixture: 'SessionsList_CollapsedUnreadSections', ariaStatus: 'contains unread sessions', indicatorClass: '.codicon-circle-filled', color: '--vscode-textLink-foreground', count: 1 },
-		{ name: 'needs-input', fixture: 'SessionsList_CollapsedNeedsInputSections', ariaStatus: 'session needs attention', indicatorClass: '.codicon-report-question', color: '--vscode-agentSessionNeedsInput-foreground', count: 2 },
-		{ name: 'CI-failure', fixture: 'SessionsList_CollapsedCIFailureSections', ariaStatus: 'session has failing CI checks', indicatorClass: '.codicon-circle-filled', color: '--vscode-list-warningForeground', count: 2 },
+		{
+			name: 'unread',
+			fixture: 'SessionsList_CollapsedUnreadSections',
+			ariaStatus: 'contains unread sessions',
+			indicatorClass: '.codicon-circle-filled',
+			color: '--vscode-textLink-foreground',
+			count: 1
+		},
+		{
+			name: 'needs-input',
+			fixture: 'SessionsList_CollapsedNeedsInputSections',
+			ariaStatus: 'session needs attention',
+			indicatorClass: '.codicon-report-question',
+			color: '--vscode-agentSessionNeedsInput-foreground',
+			count: 2
+		},
+		{
+			name: 'CI-failure',
+			fixture: 'SessionsList_CollapsedCIFailureSections',
+			ariaStatus: 'session has failing CI checks',
+			indicatorClass: '.codicon-circle-filled',
+			color: '--vscode-list-warningForeground',
+			count: 2
+		}
 	]) {
 		test.describe(`collapsed section ${name} indicators (${theme})`, () => {
 			test('replaces only the owning section icons and preserves hover and keyboard chevrons', async ({ page }) => {

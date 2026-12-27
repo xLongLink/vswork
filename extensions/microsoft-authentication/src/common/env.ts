@@ -17,7 +17,7 @@ const VALID_DESKTOP_CALLBACK_SCHEMES = [
 	// As a result, you get stuck in the auth flow. We exclude this from the
 	// list until we can figure out a way to fix this behavior in browsers.
 	// 'code-oss',
-	'vscode-wsl',
+	'vscode-wsl'
 ];
 
 export function isSupportedClient(uri: Uri): boolean {

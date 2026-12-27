@@ -23,7 +23,18 @@ import { IEditorService } from '../../../services/editor/common/editorService.js
 import { errorIcon, infoIcon, manageExtensionIcon, trustIcon, warningIcon } from '../../extensions/browser/extensionsIcons.js';
 import { McpCommandIds } from '../common/mcpCommandIds.js';
 import { IMcpRegistry } from '../common/mcpRegistryTypes.js';
-import { IMcpSamplingService, IMcpServer, IMcpServerContainer, IMcpService, IMcpWorkbenchService, IWorkbenchMcpServer, McpCapability, McpConnectionState, McpServerEditorTab, McpServerInstallState } from '../common/mcpTypes.js';
+import {
+	IMcpSamplingService,
+	IMcpServer,
+	IMcpServerContainer,
+	IMcpService,
+	IMcpWorkbenchService,
+	IWorkbenchMcpServer,
+	McpCapability,
+	McpConnectionState,
+	McpServerEditorTab,
+	McpServerInstallState
+} from '../common/mcpTypes.js';
 import { startServerByFilter } from '../common/mcpTypesUtils.js';
 import { ConfigurationTarget } from '../../../../platform/configuration/common/configuration.js';
 import { isWorkspaceFolder, IWorkspaceContextService, IWorkspaceFolder, WorkbenchState } from '../../../../platform/workspace/common/workspace.js';
@@ -47,9 +58,10 @@ export interface IMcpServerActionChangeEvent extends IActionChangeEvent {
 }
 
 export abstract class McpServerAction extends Action implements IMcpServerContainer {
-
 	protected override _onDidChange = this._register(new Emitter<IMcpServerActionChangeEvent>());
-	override get onDidChange() { return this._onDidChange.event; }
+	override get onDidChange() {
+		return this._onDidChange.event;
+	}
 
 	static readonly EXTENSION_ACTION_CLASS = 'extension-action';
 	static readonly TEXT_ACTION_CLASS = `${McpServerAction.EXTENSION_ACTION_CLASS} text`;
@@ -58,7 +70,9 @@ export abstract class McpServerAction extends Action implements IMcpServerContai
 	static readonly ICON_ACTION_CLASS = `${McpServerAction.EXTENSION_ACTION_CLASS} icon`;
 
 	private _hidden: boolean = false;
-	get hidden(): boolean { return this._hidden; }
+	get hidden(): boolean {
+		return this._hidden;
+	}
 	set hidden(hidden: boolean) {
 		if (this._hidden !== hidden) {
 			this._hidden = hidden;
@@ -76,26 +90,32 @@ export abstract class McpServerAction extends Action implements IMcpServerContai
 	protected hideOnDisabled: boolean = true;
 
 	private _mcpServer: IWorkbenchMcpServer | null = null;
-	get mcpServer(): IWorkbenchMcpServer | null { return this._mcpServer; }
-	set mcpServer(mcpServer: IWorkbenchMcpServer | null) { this._mcpServer = mcpServer; this.update(); }
+	get mcpServer(): IWorkbenchMcpServer | null {
+		return this._mcpServer;
+	}
+	set mcpServer(mcpServer: IWorkbenchMcpServer | null) {
+		this._mcpServer = mcpServer;
+		this.update();
+	}
 
 	abstract update(): void;
 }
 
 export class ButtonWithDropDownExtensionAction extends McpServerAction {
-
 	private primaryAction: IAction | undefined;
 
 	readonly menuActionClassNames: string[] = [];
 	private _menuActions: IAction[] = [];
-	get menuActions(): IAction[] { return [...this._menuActions]; }
+	get menuActions(): IAction[] {
+		return [...this._menuActions];
+	}
 
 	override get mcpServer(): IWorkbenchMcpServer | null {
 		return super.mcpServer;
 	}
 
 	override set mcpServer(mcpServer: IWorkbenchMcpServer | null) {
-		this.actions.forEach(a => a.mcpServer = mcpServer);
+		this.actions.forEach(a => (a.mcpServer = mcpServer));
 		super.mcpServer = mcpServer;
 	}
 
@@ -104,7 +124,7 @@ export class ButtonWithDropDownExtensionAction extends McpServerAction {
 	constructor(
 		id: string,
 		clazz: string,
-		private readonly actionsGroups: McpServerAction[][],
+		private readonly actionsGroups: McpServerAction[][]
 	) {
 		clazz = `${clazz} action-dropdown`;
 		super(id, undefined, clazz);
@@ -158,18 +178,19 @@ export class ButtonWithDropDownExtensionAction extends McpServerAction {
 }
 
 export class ButtonWithDropdownExtensionActionViewItem extends ActionWithDropdownActionViewItem {
-
 	constructor(
 		action: ButtonWithDropDownExtensionAction,
 		options: IActionViewItemOptions & IActionWithDropdownActionViewItemOptions,
 		contextMenuProvider: IContextMenuProvider
 	) {
 		super(null, action, options, contextMenuProvider);
-		this._register(action.onDidChange(e => {
-			if (e.hidden !== undefined || e.menuActions !== undefined) {
-				this.updateClass();
-			}
-		}));
+		this._register(
+			action.onDidChange(e => {
+				if (e.hidden !== undefined || e.menuActions !== undefined) {
+					this.updateClass();
+				}
+			})
+		);
 	}
 
 	override render(container: HTMLElement): void {
@@ -186,11 +207,9 @@ export class ButtonWithDropdownExtensionActionViewItem extends ActionWithDropdow
 			this.dropdownMenuActionViewItem.element.classList.toggle('hide', isMenuEmpty);
 		}
 	}
-
 }
 
 export abstract class DropDownAction extends McpServerAction {
-
 	constructor(
 		id: string,
 		label: string,
@@ -214,7 +233,6 @@ export abstract class DropDownAction extends McpServerAction {
 }
 
 export class DropDownExtensionActionViewItem extends ActionViewItem {
-
 	constructor(
 		action: IAction,
 		options: IActionViewItemOptions,
@@ -245,7 +263,6 @@ export class DropDownExtensionActionViewItem extends ActionViewItem {
 }
 
 export class InstallAction extends McpServerAction {
-
 	static readonly CLASS = `${this.LABEL_ACTION_CLASS} prominent install`;
 	private static readonly HIDE = `${this.CLASS} hide`;
 
@@ -253,9 +270,9 @@ export class InstallAction extends McpServerAction {
 		private readonly open: boolean,
 		@IMcpWorkbenchService private readonly mcpWorkbenchService: IMcpWorkbenchService,
 		@ITelemetryService private readonly telemetryService: ITelemetryService,
-		@IMcpService private readonly mcpService: IMcpService,
+		@IMcpService private readonly mcpService: IMcpService
 	) {
-		super('extensions.install', localize('install', "Install"), InstallAction.CLASS, false);
+		super('extensions.install', localize('install', 'Install'), InstallAction.CLASS, false);
 		this.update();
 	}
 
@@ -279,7 +296,13 @@ export class InstallAction extends McpServerAction {
 
 		if (this.open) {
 			this.mcpWorkbenchService.open(this.mcpServer);
-			alert(localize('mcpServerInstallation', "Installing MCP Server {0} started. An editor is now open with more details on this MCP Server", this.mcpServer.label));
+			alert(
+				localize(
+					'mcpServerInstallation',
+					'Installing MCP Server {0} started. An editor is now open with more details on this MCP Server',
+					this.mcpServer.label
+				)
+			);
 		}
 
 		type McpServerInstallClassification = {
@@ -301,7 +324,6 @@ export class InstallAction extends McpServerAction {
 }
 
 export class InstallInWorkspaceAction extends McpServerAction {
-
 	static readonly CLASS = `${this.LABEL_ACTION_CLASS} prominent install`;
 	private static readonly HIDE = `${this.CLASS} hide`;
 
@@ -312,9 +334,9 @@ export class InstallInWorkspaceAction extends McpServerAction {
 		@IQuickInputService private readonly quickInputService: IQuickInputService,
 		@ITelemetryService private readonly telemetryService: ITelemetryService,
 		@IMcpService private readonly mcpService: IMcpService,
-		@IInstantiationService private readonly instantiationService: IInstantiationService,
+		@IInstantiationService private readonly instantiationService: IInstantiationService
 	) {
-		super('extensions.installWorkspace', localize('installInWorkspace', "Install in Workspace"), InstallAction.CLASS, false);
+		super('extensions.installWorkspace', localize('installInWorkspace', 'Install in Workspace'), InstallAction.CLASS, false);
 		this.update();
 	}
 
@@ -341,7 +363,13 @@ export class InstallInWorkspaceAction extends McpServerAction {
 
 		if (this.open) {
 			this.mcpWorkbenchService.open(this.mcpServer, { preserveFocus: true });
-			alert(localize('mcpServerInstallation', "Installing MCP Server {0} started. An editor is now open with more details on this MCP Server", this.mcpServer.label));
+			alert(
+				localize(
+					'mcpServerInstallation',
+					'Installing MCP Server {0} started. An editor is now open with more details on this MCP Server',
+					this.mcpServer.label
+				)
+			);
 		}
 
 		const target = await this.getConfigurationTarget();
@@ -366,7 +394,9 @@ export class InstallInWorkspaceAction extends McpServerAction {
 		type McpServerInstall = {
 			name?: string;
 		};
-		this.telemetryService.publicLog2<McpServerInstall, McpServerInstallClassification>('mcp:action:install:workspace', { name: this.mcpServer.gallery?.name });
+		this.telemetryService.publicLog2<McpServerInstall, McpServerInstallClassification>('mcp:action:install:workspace', {
+			name: this.mcpServer.gallery?.name
+		});
 
 		const installed = await this.mcpWorkbenchService.install(this.mcpServer, { target, workspaceConfig });
 		await startServerByFilter(this.mcpService, s => {
@@ -383,14 +413,18 @@ export class InstallInWorkspaceAction extends McpServerAction {
 		}
 
 		for (const folder of targets.filter(isWorkspaceFolder)) {
-			options.push({ target: folder, label: localize('mcp.target.workspaceFolderLabel', "Workspace ({0})", folder.name), description: localize('install in workspace folder', "Workspace Folder") });
+			options.push({
+				target: folder,
+				label: localize('mcp.target.workspaceFolderLabel', 'Workspace ({0})', folder.name),
+				description: localize('install in workspace folder', 'Workspace Folder')
+			});
 		}
 
 		if (targets.includes(ConfigurationTarget.WORKSPACE)) {
 			if (options.length > 0) {
 				options.push({ type: 'separator' });
 			}
-			options.push({ target: ConfigurationTarget.WORKSPACE, label: localize('mcp.target.workspace', "Workspace") });
+			options.push({ target: ConfigurationTarget.WORKSPACE, label: localize('mcp.target.workspace', 'Workspace') });
 		}
 
 		if (options.length === 1) {
@@ -398,7 +432,7 @@ export class InstallInWorkspaceAction extends McpServerAction {
 		}
 
 		const targetPick = await this.quickInputService.pick(options, {
-			title: localize('mcp.target.title', "Choose where to install the MCP server"),
+			title: localize('mcp.target.title', 'Choose where to install the MCP server')
 		});
 
 		return (targetPick as OptionQuickPickItem)?.target;
@@ -406,7 +440,6 @@ export class InstallInWorkspaceAction extends McpServerAction {
 }
 
 export class InstallInRemoteAction extends McpServerAction {
-
 	static readonly CLASS = `${this.LABEL_ACTION_CLASS} prominent install`;
 	private static readonly HIDE = `${this.CLASS} hide`;
 
@@ -416,11 +449,11 @@ export class InstallInRemoteAction extends McpServerAction {
 		@IWorkbenchEnvironmentService private readonly environmentService: IWorkbenchEnvironmentService,
 		@ITelemetryService private readonly telemetryService: ITelemetryService,
 		@ILabelService private readonly labelService: ILabelService,
-		@IMcpService private readonly mcpService: IMcpService,
+		@IMcpService private readonly mcpService: IMcpService
 	) {
-		super('extensions.installRemote', localize('installInRemote', "Install (Remote)"), InstallAction.CLASS, false);
+		super('extensions.installRemote', localize('installInRemote', 'Install (Remote)'), InstallAction.CLASS, false);
 		const remoteLabel = this.labelService.getHostLabel(Schemas.vscodeRemote, this.environmentService.remoteAuthority);
-		this.label = localize('installInRemoteLabel', "Install in {0}", remoteLabel);
+		this.label = localize('installInRemoteLabel', 'Install in {0}', remoteLabel);
 		this.update();
 	}
 
@@ -437,7 +470,11 @@ export class InstallInRemoteAction extends McpServerAction {
 			if (this.mcpServer.local?.scope === LocalMcpServerScope.RemoteUser) {
 				return;
 			}
-			if (this.mcpWorkbenchService.local.find(mcpServer => mcpServer.name === this.mcpServer?.name && mcpServer.local?.scope === LocalMcpServerScope.RemoteUser)) {
+			if (
+				this.mcpWorkbenchService.local.find(
+					mcpServer => mcpServer.name === this.mcpServer?.name && mcpServer.local?.scope === LocalMcpServerScope.RemoteUser
+				)
+			) {
 				return;
 			}
 		}
@@ -452,7 +489,13 @@ export class InstallInRemoteAction extends McpServerAction {
 
 		if (this.open) {
 			this.mcpWorkbenchService.open(this.mcpServer);
-			alert(localize('mcpServerInstallation', "Installing MCP Server {0} started. An editor is now open with more details on this MCP Server", this.mcpServer.label));
+			alert(
+				localize(
+					'mcpServerInstallation',
+					'Installing MCP Server {0} started. An editor is now open with more details on this MCP Server',
+					this.mcpServer.label
+				)
+			);
 		}
 
 		type McpServerInstallClassification = {
@@ -470,12 +513,10 @@ export class InstallInRemoteAction extends McpServerAction {
 			return s.definition.id === installed.id;
 		});
 	}
-
 }
 
 export class InstallingLabelAction extends McpServerAction {
-
-	private static readonly LABEL = localize('installing', "Installing");
+	private static readonly LABEL = localize('installing', 'Installing');
 	private static readonly CLASS = `${McpServerAction.LABEL_ACTION_CLASS} install installing`;
 
 	constructor() {
@@ -488,14 +529,11 @@ export class InstallingLabelAction extends McpServerAction {
 }
 
 export class UninstallAction extends McpServerAction {
-
 	static readonly CLASS = `${this.LABEL_ACTION_CLASS} prominent uninstall`;
 	private static readonly HIDE = `${this.CLASS} hide`;
 
-	constructor(
-		@IMcpWorkbenchService private readonly mcpWorkbenchService: IMcpWorkbenchService,
-	) {
-		super('extensions.uninstall', localize('uninstall', "Uninstall"), UninstallAction.CLASS, false);
+	constructor(@IMcpWorkbenchService private readonly mcpWorkbenchService: IMcpWorkbenchService) {
+		super('extensions.uninstall', localize('uninstall', 'Uninstall'), UninstallAction.CLASS, false);
 		this.update();
 	}
 
@@ -514,7 +552,7 @@ export class UninstallAction extends McpServerAction {
 		}
 		this.class = UninstallAction.CLASS;
 		this.enabled = true;
-		this.label = localize('uninstall', "Uninstall");
+		this.label = localize('uninstall', 'Uninstall');
 	}
 
 	override async run(): Promise<void> {
@@ -526,14 +564,11 @@ export class UninstallAction extends McpServerAction {
 }
 
 export class EnableMcpServerGloballyAction extends McpServerAction {
-
 	static readonly ID = 'mcpServer.enableGlobally';
 
-	constructor(
-		@IMcpService private readonly mcpService: IMcpService,
-	) {
-		super(EnableMcpServerGloballyAction.ID, localize('enableGlobally', "Enable"), McpServerAction.LABEL_ACTION_CLASS);
-		this.tooltip = localize('enableGloballyTooltip', "Enable this MCP server");
+	constructor(@IMcpService private readonly mcpService: IMcpService) {
+		super(EnableMcpServerGloballyAction.ID, localize('enableGlobally', 'Enable'), McpServerAction.LABEL_ACTION_CLASS);
+		this.tooltip = localize('enableGloballyTooltip', 'Enable this MCP server');
 		this.update();
 	}
 
@@ -559,15 +594,14 @@ export class EnableMcpServerGloballyAction extends McpServerAction {
 }
 
 export class EnableMcpServerForWorkspaceAction extends McpServerAction {
-
 	static readonly ID = 'mcpServer.enableForWorkspace';
 
 	constructor(
 		@IMcpService private readonly mcpService: IMcpService,
-		@IWorkspaceContextService private readonly workspaceService: IWorkspaceContextService,
+		@IWorkspaceContextService private readonly workspaceService: IWorkspaceContextService
 	) {
-		super(EnableMcpServerForWorkspaceAction.ID, localize('enableForWorkspace', "Enable (Workspace)"), McpServerAction.LABEL_ACTION_CLASS);
-		this.tooltip = localize('enableForWorkspaceTooltip', "Enable this MCP server only in this workspace");
+		super(EnableMcpServerForWorkspaceAction.ID, localize('enableForWorkspace', 'Enable (Workspace)'), McpServerAction.LABEL_ACTION_CLASS);
+		this.tooltip = localize('enableForWorkspaceTooltip', 'Enable this MCP server only in this workspace');
 		this.update();
 	}
 
@@ -596,14 +630,11 @@ export class EnableMcpServerForWorkspaceAction extends McpServerAction {
 }
 
 export class DisableMcpServerGloballyAction extends McpServerAction {
-
 	static readonly ID = 'mcpServer.disableGlobally';
 
-	constructor(
-		@IMcpService private readonly mcpService: IMcpService,
-	) {
-		super(DisableMcpServerGloballyAction.ID, localize('disableGlobally', "Disable (Globally)"), McpServerAction.LABEL_ACTION_CLASS);
-		this.tooltip = localize('disableGloballyTooltip', "Disable this MCP server");
+	constructor(@IMcpService private readonly mcpService: IMcpService) {
+		super(DisableMcpServerGloballyAction.ID, localize('disableGlobally', 'Disable (Globally)'), McpServerAction.LABEL_ACTION_CLASS);
+		this.tooltip = localize('disableGloballyTooltip', 'Disable this MCP server');
 		this.update();
 	}
 
@@ -629,15 +660,14 @@ export class DisableMcpServerGloballyAction extends McpServerAction {
 }
 
 export class DisableMcpServerForWorkspaceAction extends McpServerAction {
-
 	static readonly ID = 'mcpServer.disableForWorkspace';
 
 	constructor(
 		@IMcpService private readonly mcpService: IMcpService,
-		@IWorkspaceContextService private readonly workspaceService: IWorkspaceContextService,
+		@IWorkspaceContextService private readonly workspaceService: IWorkspaceContextService
 	) {
-		super(DisableMcpServerForWorkspaceAction.ID, localize('disableForWorkspace', "Disable (Workspace)"), McpServerAction.LABEL_ACTION_CLASS);
-		this.tooltip = localize('disableForWorkspaceTooltip', "Disable this MCP server only in this workspace");
+		super(DisableMcpServerForWorkspaceAction.ID, localize('disableForWorkspace', 'Disable (Workspace)'), McpServerAction.LABEL_ACTION_CLASS);
+		this.tooltip = localize('disableForWorkspaceTooltip', 'Disable this MCP server only in this workspace');
 		this.update();
 	}
 
@@ -666,29 +696,17 @@ export class DisableMcpServerForWorkspaceAction extends McpServerAction {
 }
 
 export class EnableMcpDropDownAction extends ButtonWithDropDownExtensionAction {
-
-	constructor(
-		@IInstantiationService instantiationService: IInstantiationService,
-	) {
+	constructor(@IInstantiationService instantiationService: IInstantiationService) {
 		super('mcpServer.enable', McpServerAction.LABEL_ACTION_CLASS, [
-			[
-				instantiationService.createInstance(EnableMcpServerGloballyAction),
-				instantiationService.createInstance(EnableMcpServerForWorkspaceAction),
-			]
+			[instantiationService.createInstance(EnableMcpServerGloballyAction), instantiationService.createInstance(EnableMcpServerForWorkspaceAction)]
 		]);
 	}
 }
 
 export class DisableMcpDropDownAction extends ButtonWithDropDownExtensionAction {
-
-	constructor(
-		@IInstantiationService instantiationService: IInstantiationService,
-	) {
+	constructor(@IInstantiationService instantiationService: IInstantiationService) {
 		super('mcpServer.disable', McpServerAction.LABEL_ACTION_CLASS, [
-			[
-				instantiationService.createInstance(DisableMcpServerGloballyAction),
-				instantiationService.createInstance(DisableMcpServerForWorkspaceAction),
-			]
+			[instantiationService.createInstance(DisableMcpServerGloballyAction), instantiationService.createInstance(DisableMcpServerForWorkspaceAction)]
 		]);
 	}
 }
@@ -702,34 +720,22 @@ export function getContextMenuActions(mcpServer: IWorkbenchMcpServer, isEditorAc
 		const isInstalled = mcpServer.installState === McpServerInstallState.Installed;
 
 		if (isInstalled) {
-			groups.push([
-				instantiationService.createInstance(StartServerAction),
-			]);
-			groups.push([
-				instantiationService.createInstance(StopServerAction),
-				instantiationService.createInstance(RestartServerAction),
-			]);
+			groups.push([instantiationService.createInstance(StartServerAction)]);
+			groups.push([instantiationService.createInstance(StopServerAction), instantiationService.createInstance(RestartServerAction)]);
 			groups.push([
 				instantiationService.createInstance(EnableMcpServerGloballyAction),
 				instantiationService.createInstance(EnableMcpServerForWorkspaceAction),
 				instantiationService.createInstance(DisableMcpServerGloballyAction),
-				instantiationService.createInstance(DisableMcpServerForWorkspaceAction),
+				instantiationService.createInstance(DisableMcpServerForWorkspaceAction)
 			]);
-			groups.push([
-				instantiationService.createInstance(AuthServerAction),
-			]);
+			groups.push([instantiationService.createInstance(AuthServerAction)]);
 			groups.push([
 				instantiationService.createInstance(ShowServerOutputAction),
 				instantiationService.createInstance(ShowServerConfigurationAction),
-				instantiationService.createInstance(ShowServerJsonConfigurationAction),
+				instantiationService.createInstance(ShowServerJsonConfigurationAction)
 			]);
-			groups.push([
-				instantiationService.createInstance(ConfigureModelAccessAction),
-				instantiationService.createInstance(ShowSamplingRequestsAction),
-			]);
-			groups.push([
-				instantiationService.createInstance(BrowseResourcesAction),
-			]);
+			groups.push([instantiationService.createInstance(ConfigureModelAccessAction), instantiationService.createInstance(ShowSamplingRequestsAction)]);
+			groups.push([instantiationService.createInstance(BrowseResourcesAction)]);
 			if (!isEditorAction) {
 				const installGroup: McpServerAction[] = [instantiationService.createInstance(UninstallAction)];
 				if (workspaceInstallTargetService.getTargets().length > 0) {
@@ -750,14 +756,13 @@ export function getContextMenuActions(mcpServer: IWorkbenchMcpServer, isEditorAc
 			}
 			groups.push(installGroup);
 		}
-		groups.forEach(group => group.forEach(extensionAction => extensionAction.mcpServer = mcpServer));
+		groups.forEach(group => group.forEach(extensionAction => (extensionAction.mcpServer = mcpServer)));
 
 		return groups;
 	});
 }
 
 export class ManageMcpServerAction extends DropDownAction {
-
 	static readonly ID = 'mcpServer.manage';
 
 	private static readonly Class = `${McpServerAction.ICON_ACTION_CLASS} manage ` + ThemeIcon.asClassName(manageExtensionIcon);
@@ -765,11 +770,10 @@ export class ManageMcpServerAction extends DropDownAction {
 
 	constructor(
 		private readonly isEditorAction: boolean,
-		@IInstantiationService instantiationService: IInstantiationService,
+		@IInstantiationService instantiationService: IInstantiationService
 	) {
-
 		super(ManageMcpServerAction.ID, '', '', true, instantiationService);
-		this.tooltip = localize('manage', "Manage");
+		this.tooltip = localize('manage', 'Manage');
 		this.update();
 	}
 
@@ -794,14 +798,11 @@ export class ManageMcpServerAction extends DropDownAction {
 }
 
 export class StartServerAction extends McpServerAction {
-
 	static readonly CLASS = `${this.LABEL_ACTION_CLASS} prominent start`;
 	private static readonly HIDE = `${this.CLASS} hide`;
 
-	constructor(
-		@IMcpService private readonly mcpService: IMcpService,
-	) {
-		super('extensions.start', localize('start', "Start Server"), StartServerAction.CLASS, false);
+	constructor(@IMcpService private readonly mcpService: IMcpService) {
+		super('extensions.start', localize('start', 'Start Server'), StartServerAction.CLASS, false);
 		this.update();
 	}
 
@@ -818,7 +819,7 @@ export class StartServerAction extends McpServerAction {
 		}
 		this.class = StartServerAction.CLASS;
 		this.enabled = true;
-		this.label = localize('start', "Start Server");
+		this.label = localize('start', 'Start Server');
 	}
 
 	override async run(): Promise<void> {
@@ -842,14 +843,11 @@ export class StartServerAction extends McpServerAction {
 }
 
 export class StopServerAction extends McpServerAction {
-
 	static readonly CLASS = `${this.LABEL_ACTION_CLASS} prominent stop`;
 	private static readonly HIDE = `${this.CLASS} hide`;
 
-	constructor(
-		@IMcpService private readonly mcpService: IMcpService,
-	) {
-		super('extensions.stop', localize('stop', "Stop Server"), StopServerAction.CLASS, false);
+	constructor(@IMcpService private readonly mcpService: IMcpService) {
+		super('extensions.stop', localize('stop', 'Stop Server'), StopServerAction.CLASS, false);
 		this.update();
 	}
 
@@ -866,7 +864,7 @@ export class StopServerAction extends McpServerAction {
 		}
 		this.class = StopServerAction.CLASS;
 		this.enabled = true;
-		this.label = localize('stop', "Stop Server");
+		this.label = localize('stop', 'Stop Server');
 	}
 
 	override async run(): Promise<void> {
@@ -889,14 +887,11 @@ export class StopServerAction extends McpServerAction {
 }
 
 export class RestartServerAction extends McpServerAction {
-
 	static readonly CLASS = `${this.LABEL_ACTION_CLASS} prominent restart`;
 	private static readonly HIDE = `${this.CLASS} hide`;
 
-	constructor(
-		@IMcpService private readonly mcpService: IMcpService,
-	) {
-		super('extensions.restart', localize('restart', "Restart Server"), RestartServerAction.CLASS, false);
+	constructor(@IMcpService private readonly mcpService: IMcpService) {
+		super('extensions.restart', localize('restart', 'Restart Server'), RestartServerAction.CLASS, false);
 		this.update();
 	}
 
@@ -913,7 +908,7 @@ export class RestartServerAction extends McpServerAction {
 		}
 		this.class = RestartServerAction.CLASS;
 		this.enabled = true;
-		this.label = localize('restart', "Restart Server");
+		this.label = localize('restart', 'Restart Server');
 	}
 
 	override async run(): Promise<void> {
@@ -938,7 +933,6 @@ export class RestartServerAction extends McpServerAction {
 }
 
 export class AuthServerAction extends McpServerAction {
-
 	static readonly CLASS = `${this.LABEL_ACTION_CLASS} prominent account`;
 	private static readonly HIDE = `${this.CLASS} hide`;
 
@@ -952,7 +946,7 @@ export class AuthServerAction extends McpServerAction {
 		@IAuthenticationQueryService private readonly _authenticationQueryService: IAuthenticationQueryService,
 		@IAuthenticationService private readonly _authenticationService: IAuthenticationService
 	) {
-		super('extensions.restart', localize('restart', "Restart Server"), RestartServerAction.CLASS, false);
+		super('extensions.restart', localize('restart', 'Restart Server'), RestartServerAction.CLASS, false);
 		this.update();
 	}
 
@@ -1031,18 +1025,14 @@ export class AuthServerAction extends McpServerAction {
 		}
 		return undefined;
 	}
-
 }
 
 export class ShowServerOutputAction extends McpServerAction {
-
 	static readonly CLASS = `${this.LABEL_ACTION_CLASS} prominent output`;
 	private static readonly HIDE = `${this.CLASS} hide`;
 
-	constructor(
-		@IMcpService private readonly mcpService: IMcpService,
-	) {
-		super('extensions.output', localize('output', "Show Output"), ShowServerOutputAction.CLASS, false);
+	constructor(@IMcpService private readonly mcpService: IMcpService) {
+		super('extensions.output', localize('output', 'Show Output'), ShowServerOutputAction.CLASS, false);
 		this.update();
 	}
 
@@ -1055,7 +1045,7 @@ export class ShowServerOutputAction extends McpServerAction {
 		}
 		this.class = ShowServerOutputAction.CLASS;
 		this.enabled = true;
-		this.label = localize('output', "Show Output");
+		this.label = localize('output', 'Show Output');
 	}
 
 	override async run(): Promise<void> {
@@ -1078,14 +1068,11 @@ export class ShowServerOutputAction extends McpServerAction {
 }
 
 export class ShowServerConfigurationAction extends McpServerAction {
-
 	static readonly CLASS = `${this.LABEL_ACTION_CLASS} prominent config`;
 	private static readonly HIDE = `${this.CLASS} hide`;
 
-	constructor(
-		@IMcpWorkbenchService private readonly mcpWorkbenchService: IMcpWorkbenchService
-	) {
-		super('extensions.config', localize('config', "Show Configuration"), ShowServerConfigurationAction.CLASS, false);
+	constructor(@IMcpWorkbenchService private readonly mcpWorkbenchService: IMcpWorkbenchService) {
+		super('extensions.config', localize('config', 'Show Configuration'), ShowServerConfigurationAction.CLASS, false);
 		this.update();
 	}
 
@@ -1105,20 +1092,18 @@ export class ShowServerConfigurationAction extends McpServerAction {
 		}
 		this.mcpWorkbenchService.open(this.mcpServer, { tab: McpServerEditorTab.Configuration });
 	}
-
 }
 
 export class ShowServerJsonConfigurationAction extends McpServerAction {
-
 	static readonly CLASS = `${this.LABEL_ACTION_CLASS} prominent config`;
 	private static readonly HIDE = `${this.CLASS} hide`;
 
 	constructor(
 		@IMcpService private readonly mcpService: IMcpService,
 		@IMcpRegistry private readonly mcpRegistry: IMcpRegistry,
-		@IEditorService private readonly editorService: IEditorService,
+		@IEditorService private readonly editorService: IEditorService
 	) {
-		super('extensions.jsonConfig', localize('configJson', "Show Configuration (JSON)"), ShowServerJsonConfigurationAction.CLASS, false);
+		super('extensions.jsonConfig', localize('configJson', 'Show Configuration (JSON)'), ShowServerJsonConfigurationAction.CLASS, false);
 		this.update();
 	}
 
@@ -1162,13 +1147,12 @@ export class ShowServerJsonConfigurationAction extends McpServerAction {
 }
 
 export class ConfigureModelAccessAction extends McpServerAction {
-
 	static readonly CLASS = `${this.LABEL_ACTION_CLASS} prominent config`;
 	private static readonly HIDE = `${this.CLASS} hide`;
 
 	constructor(
 		@IMcpService private readonly mcpService: IMcpService,
-		@ICommandService private readonly commandService: ICommandService,
+		@ICommandService private readonly commandService: ICommandService
 	) {
 		super('extensions.config', localize('mcp.configAccess', 'Configure Model Access'), ConfigureModelAccessAction.CLASS, false);
 		this.update();
@@ -1206,14 +1190,13 @@ export class ConfigureModelAccessAction extends McpServerAction {
 }
 
 export class ShowSamplingRequestsAction extends McpServerAction {
-
 	static readonly CLASS = `${this.LABEL_ACTION_CLASS} prominent config`;
 	private static readonly HIDE = `${this.CLASS} hide`;
 
 	constructor(
 		@IMcpService private readonly mcpService: IMcpService,
 		@IMcpSamplingService private readonly samplingService: IMcpSamplingService,
-		@IEditorService private readonly editorService: IEditorService,
+		@IEditorService private readonly editorService: IEditorService
 	) {
 		super('extensions.config', localize('mcp.samplingLog', 'Show Sampling Requests'), ShowSamplingRequestsAction.CLASS, false);
 		this.update();
@@ -1244,7 +1227,7 @@ export class ShowSamplingRequestsAction extends McpServerAction {
 		this.editorService.openEditor({
 			resource: undefined,
 			contents: this.samplingService.getLogText(server),
-			label: localize('mcp.samplingLog.title', 'MCP Sampling: {0}', server.definition.label),
+			label: localize('mcp.samplingLog.title', 'MCP Sampling: {0}', server.definition.label)
 		});
 	}
 
@@ -1260,13 +1243,12 @@ export class ShowSamplingRequestsAction extends McpServerAction {
 }
 
 export class BrowseResourcesAction extends McpServerAction {
-
 	static readonly CLASS = `${this.LABEL_ACTION_CLASS} prominent config`;
 	private static readonly HIDE = `${this.CLASS} hide`;
 
 	constructor(
 		@IMcpService private readonly mcpService: IMcpService,
-		@ICommandService private readonly commandService: ICommandService,
+		@ICommandService private readonly commandService: ICommandService
 	) {
 		super('extensions.config', localize('mcp.resources', 'Browse Resources'), BrowseResourcesAction.CLASS, false);
 		this.update();
@@ -1313,18 +1295,19 @@ export class BrowseResourcesAction extends McpServerAction {
 export type McpServerStatus = { readonly message: IMarkdownString; readonly icon?: ThemeIcon };
 
 export class McpServerStatusAction extends McpServerAction {
-
 	private static readonly CLASS = `${McpServerAction.ICON_ACTION_CLASS} extension-status`;
 
 	private _status: McpServerStatus[] = [];
-	get status(): McpServerStatus[] { return this._status; }
+	get status(): McpServerStatus[] {
+		return this._status;
+	}
 
 	private readonly _onDidChangeStatus = this._register(new Emitter<void>());
 	readonly onDidChangeStatus = this._onDidChangeStatus.event;
 
 	constructor(
 		@IMcpWorkbenchService private readonly mcpWorkbenchService: IMcpWorkbenchService,
-		@ICommandService private readonly commandService: ICommandService,
+		@ICommandService private readonly commandService: ICommandService
 	) {
 		super('extensions.status', '', `${McpServerStatusAction.CLASS} hide`, false);
 		this.update();
@@ -1352,7 +1335,18 @@ export class McpServerStatusAction extends McpServerAction {
 
 		const runtimeState = this.mcpServer.runtimeStatus;
 		if (runtimeState?.message) {
-			this.updateStatus({ icon: runtimeState.message.severity === Severity.Warning ? warningIcon : runtimeState.message.severity === Severity.Error ? errorIcon : infoIcon, message: runtimeState.message.text }, true);
+			this.updateStatus(
+				{
+					icon:
+						runtimeState.message.severity === Severity.Warning
+							? warningIcon
+							: runtimeState.message.severity === Severity.Error
+								? errorIcon
+								: infoIcon,
+					message: runtimeState.message.text
+				},
+				true
+			);
 		}
 	}
 
@@ -1371,32 +1365,36 @@ export class McpServerStatusAction extends McpServerAction {
 		if (status) {
 			this._status.push(status);
 			this._status.sort((a, b) =>
-				b.icon === trustIcon ? -1 :
-					a.icon === trustIcon ? 1 :
-						b.icon === errorIcon ? -1 :
-							a.icon === errorIcon ? 1 :
-								b.icon === warningIcon ? -1 :
-									a.icon === warningIcon ? 1 :
-										b.icon === infoIcon ? -1 :
-											a.icon === infoIcon ? 1 :
-												0
+				b.icon === trustIcon
+					? -1
+					: a.icon === trustIcon
+						? 1
+						: b.icon === errorIcon
+							? -1
+							: a.icon === errorIcon
+								? 1
+								: b.icon === warningIcon
+									? -1
+									: a.icon === warningIcon
+										? 1
+										: b.icon === infoIcon
+											? -1
+											: a.icon === infoIcon
+												? 1
+												: 0
 			);
 		}
 
 		if (updateClass) {
 			if (status?.icon === errorIcon) {
 				this.class = `${McpServerStatusAction.CLASS} extension-status-error ${ThemeIcon.asClassName(errorIcon)}`;
-			}
-			else if (status?.icon === warningIcon) {
+			} else if (status?.icon === warningIcon) {
 				this.class = `${McpServerStatusAction.CLASS} extension-status-warning ${ThemeIcon.asClassName(warningIcon)}`;
-			}
-			else if (status?.icon === infoIcon) {
+			} else if (status?.icon === infoIcon) {
 				this.class = `${McpServerStatusAction.CLASS} extension-status-info ${ThemeIcon.asClassName(infoIcon)}`;
-			}
-			else if (status?.icon === trustIcon) {
+			} else if (status?.icon === trustIcon) {
 				this.class = `${McpServerStatusAction.CLASS} ${ThemeIcon.asClassName(trustIcon)}`;
-			}
-			else {
+			} else {
 				this.class = `${McpServerStatusAction.CLASS} hide`;
 			}
 		}

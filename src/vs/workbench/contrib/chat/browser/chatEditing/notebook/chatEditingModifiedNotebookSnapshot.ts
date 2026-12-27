@@ -10,23 +10,48 @@ import { IConfigurationService } from '../../../../../../platform/configuration/
 import { SnapshotContext } from '../../../../../services/workingCopy/common/fileWorkingCopy.js';
 import { NotebookCellTextModel } from '../../../../notebook/common/model/notebookCellTextModel.js';
 import { NotebookTextModel } from '../../../../notebook/common/model/notebookTextModel.js';
-import { CellEditType, ICellDto2, ICellEditOperation, INotebookTextModel, IOutputItemDto, NotebookData, NotebookSetting, TransientOptions } from '../../../../notebook/common/notebookCommon.js';
+import {
+	CellEditType,
+	ICellDto2,
+	ICellEditOperation,
+	INotebookTextModel,
+	IOutputItemDto,
+	NotebookData,
+	NotebookSetting,
+	TransientOptions
+} from '../../../../notebook/common/notebookCommon.js';
 
 const BufferMarker = 'ArrayBuffer-4f56482b-5a03-49ba-8356-210d3b0c1c3d';
 
 type ChatEditingSnapshotNotebookContentQueryData = { session: UriComponents; requestId: string | undefined; undoStop: string | undefined; viewType: string };
 export const ChatEditingNotebookSnapshotScheme = 'chat-editing-notebook-snapshot-model';
 
-export function getNotebookSnapshotFileURI(chatSessionResource: URI, requestId: string | undefined, undoStop: string | undefined, path: string, viewType: string): URI {
+export function getNotebookSnapshotFileURI(
+	chatSessionResource: URI,
+	requestId: string | undefined,
+	undoStop: string | undefined,
+	path: string,
+	viewType: string
+): URI {
 	return URI.from({
 		scheme: ChatEditingNotebookSnapshotScheme,
 		path,
-		query: JSON.stringify({ session: chatSessionResource, requestId: requestId ?? '', undoStop: undoStop ?? '', viewType } satisfies ChatEditingSnapshotNotebookContentQueryData),
+		query: JSON.stringify({
+			session: chatSessionResource,
+			requestId: requestId ?? '',
+			undoStop: undoStop ?? '',
+			viewType
+		} satisfies ChatEditingSnapshotNotebookContentQueryData)
 	});
 }
 
-export function createSnapshot(notebook: INotebookTextModel, transientOptions: TransientOptions | undefined, outputSizeConfig: IConfigurationService | number): string {
-	const outputSizeLimit = (typeof outputSizeConfig === 'number' ? outputSizeConfig : outputSizeConfig.getValue<number>(NotebookSetting.outputBackupSizeLimit)) * 1024;
+export function createSnapshot(
+	notebook: INotebookTextModel,
+	transientOptions: TransientOptions | undefined,
+	outputSizeConfig: IConfigurationService | number
+): string {
+	const outputSizeLimit =
+		(typeof outputSizeConfig === 'number' ? outputSizeConfig : outputSizeConfig.getValue<number>(NotebookSetting.outputBackupSizeLimit)) * 1024;
 	return serializeSnapshot(notebook.createSnapshot({ context: SnapshotContext.Backup, outputSizeLimit, transientOptions }), transientOptions);
 }
 
@@ -42,8 +67,7 @@ export function restoreSnapshot(notebook: INotebookTextModel, snapshot: string):
 			}
 		});
 		notebook.applyEdits(edits, true, undefined, () => undefined, undefined, false);
-	}
-	catch (ex) {
+	} catch (ex) {
 		console.error('Error restoring Notebook snapshot', ex);
 	}
 }
@@ -100,7 +124,10 @@ export class SnapshotComparer {
 				}
 
 				// When comparing ignore transient items.
-				if (JSON.stringify(sanitizeCellDto2(notebookCell, true, this.transientOptions)) !== JSON.stringify(sanitizeCellDto2(comparerCell, true, this.transientOptions))) {
+				if (
+					JSON.stringify(sanitizeCellDto2(notebookCell, true, this.transientOptions)) !==
+					JSON.stringify(sanitizeCellDto2(comparerCell, true, this.transientOptions))
+				) {
 					return false;
 				}
 			}
@@ -112,20 +139,22 @@ export class SnapshotComparer {
 
 function sanitizeCellDto2(cell: ICellDto2, ignoreInternalMetadata?: boolean, transientOptions?: TransientOptions): ICellDto2 {
 	const transientCellMetadata = transientOptions?.transientCellMetadata || {};
-	const outputs = transientOptions?.transientOutputs ? [] : cell.outputs.map(output => {
-		// Ensure we're in full control of the data being stored.
-		// Possible we have classes instead of plain objects.
-		return {
-			outputId: output.outputId,
-			metadata: output.metadata,
-			outputs: output.outputs.map(item => {
+	const outputs = transientOptions?.transientOutputs
+		? []
+		: cell.outputs.map(output => {
+				// Ensure we're in full control of the data being stored.
+				// Possible we have classes instead of plain objects.
 				return {
-					data: item.data,
-					mime: item.mime,
-				} satisfies IOutputItemDto;
-			}),
-		};
-	});
+					outputId: output.outputId,
+					metadata: output.metadata,
+					outputs: output.outputs.map(item => {
+						return {
+							data: item.data,
+							mime: item.mime
+						} satisfies IOutputItemDto;
+					})
+				};
+			});
 	// Ensure we're in full control of the data being stored.
 	// Possible we have classes instead of plain objects.
 	return {
@@ -147,11 +176,11 @@ function serializeSnapshot(data: NotebookData, transientOptions: TransientOption
 		// Whether its persisted or not is up to the serializer.
 		// However when reloading/restoring we need to preserve outputs.
 		cells: data.cells.map(cell => sanitizeCellDto2(cell)),
-		metadata: data.metadata,
+		metadata: data.metadata
 	};
 	return JSON.stringify([
-		JSON.stringify(transientOptions)
-		, JSON.stringify(dataDto, (_key, value) => {
+		JSON.stringify(transientOptions),
+		JSON.stringify(dataDto, (_key, value) => {
 			if (value instanceof VSBuffer) {
 				return {
 					type: BufferMarker,
@@ -165,7 +194,7 @@ function serializeSnapshot(data: NotebookData, transientOptions: TransientOption
 
 export function deserializeSnapshot(snapshot: string): { transientOptions: TransientOptions | undefined; data: NotebookData } {
 	const [transientOptionsStr, dataStr] = JSON.parse(snapshot);
-	const transientOptions = transientOptionsStr ? JSON.parse(transientOptionsStr) as TransientOptions : undefined;
+	const transientOptions = transientOptionsStr ? (JSON.parse(transientOptionsStr) as TransientOptions) : undefined;
 
 	const data: NotebookData = JSON.parse(dataStr, (_key, value) => {
 		if (value && value.type === BufferMarker) {

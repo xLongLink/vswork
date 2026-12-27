@@ -8,17 +8,55 @@ import assert from 'assert';
 import { DeferredPromise, timeout } from '../../../../../base/common/async.js';
 import { generateUuid } from '../../../../../base/common/uuid.js';
 import { runWithFakedTimers } from '../../../../../base/test/common/virtualScheduling/index.js';
-import { ExtensionState, AutoCheckUpdatesConfigurationKey, AutoUpdateConfigurationKey, AutoUpdateDelayConfigurationKey, ExtensionRuntimeActionType, AutoUpdateConfigurationValue, IExtensionsWorkbenchService } from '../../common/extensions.js';
+import {
+	ExtensionState,
+	AutoCheckUpdatesConfigurationKey,
+	AutoUpdateConfigurationKey,
+	AutoUpdateDelayConfigurationKey,
+	ExtensionRuntimeActionType,
+	AutoUpdateConfigurationValue,
+	IExtensionsWorkbenchService
+} from '../../common/extensions.js';
 import { Extension, ExtensionsWorkbenchService } from '../../browser/extensionsWorkbenchService.js';
 import '../../browser/extensions.contribution.js';
 import {
-	IExtensionManagementService, IExtensionGalleryService, ILocalExtension, IGalleryExtension,
-	DidUninstallExtensionEvent, InstallExtensionEvent, IGalleryExtensionAssets, InstallOperation, IExtensionTipsService, InstallExtensionResult, getTargetPlatform, IExtensionsControlManifest, UninstallExtensionEvent, Metadata, ExtensionBlockingOrigin, ExtensionBlockingScope, IExtensionInfo, IExtensionQueryOptions, ExtensionManagementError, ExtensionManagementErrorCode, IDeprecationInfo, MarketplaceDeprecationConfigKey
+	IExtensionManagementService,
+	IExtensionGalleryService,
+	ILocalExtension,
+	IGalleryExtension,
+	DidUninstallExtensionEvent,
+	InstallExtensionEvent,
+	IGalleryExtensionAssets,
+	InstallOperation,
+	IExtensionTipsService,
+	InstallExtensionResult,
+	getTargetPlatform,
+	IExtensionsControlManifest,
+	UninstallExtensionEvent,
+	Metadata,
+	ExtensionBlockingOrigin,
+	ExtensionBlockingScope,
+	IExtensionInfo,
+	IExtensionQueryOptions,
+	ExtensionManagementError,
+	ExtensionManagementErrorCode,
+	IDeprecationInfo,
+	MarketplaceDeprecationConfigKey
 } from '../../../../../platform/extensionManagement/common/extensionManagement.js';
-import { IWorkbenchExtensionEnablementService, EnablementState, IExtensionManagementServerService, IExtensionManagementServer, IProfileAwareExtensionManagementService, IWorkbenchExtensionManagementService } from '../../../../services/extensionManagement/common/extensionManagement.js';
+import {
+	IWorkbenchExtensionEnablementService,
+	EnablementState,
+	IExtensionManagementServerService,
+	IExtensionManagementServer,
+	IProfileAwareExtensionManagementService,
+	IWorkbenchExtensionManagementService
+} from '../../../../services/extensionManagement/common/extensionManagement.js';
 import { IExtensionRecommendationsService } from '../../../../services/extensionRecommendations/common/extensionRecommendations.js';
 import { getGalleryExtensionId } from '../../../../../platform/extensionManagement/common/extensionManagementUtil.js';
-import { anExtensionManagementServerService, TestExtensionEnablementService } from '../../../../services/extensionManagement/test/browser/extensionEnablementService.test.js';
+import {
+	anExtensionManagementServerService,
+	TestExtensionEnablementService
+} from '../../../../services/extensionManagement/test/browser/extensionEnablementService.test.js';
 import { ExtensionGalleryService } from '../../../../../platform/extensionManagement/common/extensionGalleryService.js';
 import { IURLService } from '../../../../../platform/url/common/url.js';
 import { TestInstantiationService } from '../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
@@ -62,13 +100,16 @@ import { IUserDataProfileService } from '../../../../services/userDataProfile/co
 import { toUserDataProfile } from '../../../../../platform/userDataProfile/common/userDataProfile.js';
 import { IDialogService } from '../../../../../platform/dialogs/common/dialogs.js';
 import { IMeteredConnectionService } from '../../../../../platform/meteredConnection/common/meteredConnection.js';
-import { ExtensionGalleryManifestStatus, ExtensionGalleryServiceUrlConfigKey, IExtensionGalleryManifestService } from '../../../../../platform/extensionManagement/common/extensionGalleryManifest.js';
+import {
+	ExtensionGalleryManifestStatus,
+	ExtensionGalleryServiceUrlConfigKey,
+	IExtensionGalleryManifestService
+} from '../../../../../platform/extensionManagement/common/extensionGalleryManifest.js';
 import { CommandsRegistry } from '../../../../../platform/commands/common/commands.js';
 import { IEditorService } from '../../../../services/editor/common/editorService.js';
 import { ExtensionsInput } from '../../common/extensionsInput.js';
 
 suite('ExtensionsWorkbenchServiceTest', () => {
-
 	let instantiationService: TestInstantiationService;
 	let testObject: ExtensionsWorkbenchService;
 	const disposableStore = ensureNoDisposablesAreLeakedInTestSuite();
@@ -98,7 +139,9 @@ suite('ExtensionsWorkbenchServiceTest', () => {
 			onDidChangeExtensionGalleryManifest: Event.None,
 			onDidChangeExtensionGalleryManifestStatus: Event.None,
 			extensionGalleryManifestStatus: ExtensionGalleryManifestStatus.Unavailable,
-			async getExtensionGalleryManifest() { return null; }
+			async getExtensionGalleryManifest() {
+				return null;
+			}
 		});
 		instantiationService.stub(IURLService, NativeURLService);
 		instantiationService.stub(ISharedProcessService, TestSharedProcessService);
@@ -108,7 +151,10 @@ suite('ExtensionsWorkbenchServiceTest', () => {
 		stubConfiguration();
 
 		instantiationService.stub(IRemoteAgentService, RemoteAgentService);
-		instantiationService.stub(IUserDataProfileService, disposableStore.add(new UserDataProfileService(toUserDataProfile('test', 'test', URI.file('foo'), URI.file('cache')))));
+		instantiationService.stub(
+			IUserDataProfileService,
+			disposableStore.add(new UserDataProfileService(toUserDataProfile('test', 'test', URI.file('foo'), URI.file('cache'))))
+		);
 
 		instantiationService.stub(IWorkbenchExtensionManagementService, {
 			onDidInstallExtensions: didInstallEvent.event,
@@ -121,25 +167,40 @@ suite('ExtensionsWorkbenchServiceTest', () => {
 			onDidUpdateExtensionMetadata: Event.None,
 			onDidChangeProfile: Event.None,
 			onProfileAwareDidInstallExtensions: Event.None,
-			async getInstalled() { return []; },
-			async getInstalledWorkspaceExtensions() { return []; },
-			async getExtensionsControlManifest() { return { malicious: [], deprecated: {}, search: [], publisherMapping: {} }; },
+			async getInstalled() {
+				return [];
+			},
+			async getInstalledWorkspaceExtensions() {
+				return [];
+			},
+			async getExtensionsControlManifest() {
+				return { malicious: [], deprecated: {}, search: [], publisherMapping: {} };
+			},
 			async updateMetadata(local: Mutable<ILocalExtension>, metadata: Partial<Metadata>) {
 				local.identifier.uuid = metadata.id;
 				local.publisherDisplayName = metadata.publisherDisplayName!;
 				local.publisherId = metadata.publisherId!;
 				return local;
 			},
-			async canInstall() { return true; },
+			async canInstall() {
+				return true;
+			},
 			getTargetPlatform: async () => getTargetPlatform(platform, arch),
-			async resetPinnedStateForAllUserExtensions(pinned: boolean) { }
+			async resetPinnedStateForAllUserExtensions(pinned: boolean) {}
 		});
 
-		instantiationService.stub(IExtensionManagementServerService, anExtensionManagementServerService({
-			id: 'local',
-			label: 'local',
-			extensionManagementService: instantiationService.get(IExtensionManagementService) as IProfileAwareExtensionManagementService,
-		}, null, null));
+		instantiationService.stub(
+			IExtensionManagementServerService,
+			anExtensionManagementServerService(
+				{
+					id: 'local',
+					label: 'local',
+					extensionManagementService: instantiationService.get(IExtensionManagementService) as IProfileAwareExtensionManagementService
+				},
+				null,
+				null
+			)
+		);
 
 		instantiationService.stub(IWorkbenchExtensionEnablementService, disposableStore.add(new TestExtensionEnablementService(instantiationService)));
 
@@ -152,9 +213,15 @@ suite('ExtensionsWorkbenchServiceTest', () => {
 		instantiationService.stub(IExtensionService, {
 			onDidChangeExtensions: Event.None,
 			extensions: [],
-			canAddExtension(extension: any) { return false; },
-			canRemoveExtension(extension: any) { return false; },
-			async whenInstalledExtensionsRegistered() { return true; }
+			canAddExtension(extension: any) {
+				return false;
+			},
+			canRemoveExtension(extension: any) {
+				return false;
+			},
+			async whenInstalledExtensionsRegistered() {
+				return true;
+			}
 		});
 
 		instantiationService.stubPromise(IExtensionManagementService, 'getInstalled', []);
@@ -168,29 +235,34 @@ suite('ExtensionsWorkbenchServiceTest', () => {
 	});
 
 	test('test gallery extension', async () => {
-		const expected = aGalleryExtension('expectedName', {
-			displayName: 'expectedDisplayName',
-			version: '1.5.0',
-			publisherId: 'expectedPublisherId',
-			publisher: 'expectedPublisher',
-			publisherDisplayName: 'expectedPublisherDisplayName',
-			description: 'expectedDescription',
-			installCount: 1000,
-			rating: 4,
-			ratingCount: 100
-		}, {
-			dependencies: ['pub.1', 'pub.2'],
-		}, {
-			manifest: { uri: 'uri:manifest', fallbackUri: 'fallback:manifest' },
-			readme: { uri: 'uri:readme', fallbackUri: 'fallback:readme' },
-			changelog: { uri: 'uri:changelog', fallbackUri: 'fallback:changlog' },
-			download: { uri: 'uri:download', fallbackUri: 'fallback:download' },
-			icon: { uri: 'uri:icon', fallbackUri: 'fallback:icon' },
-			license: { uri: 'uri:license', fallbackUri: 'fallback:license' },
-			repository: { uri: 'uri:repository', fallbackUri: 'fallback:repository' },
-			signature: { uri: 'uri:signature', fallbackUri: 'fallback:signature' },
-			coreTranslations: []
-		});
+		const expected = aGalleryExtension(
+			'expectedName',
+			{
+				displayName: 'expectedDisplayName',
+				version: '1.5.0',
+				publisherId: 'expectedPublisherId',
+				publisher: 'expectedPublisher',
+				publisherDisplayName: 'expectedPublisherDisplayName',
+				description: 'expectedDescription',
+				installCount: 1000,
+				rating: 4,
+				ratingCount: 100
+			},
+			{
+				dependencies: ['pub.1', 'pub.2']
+			},
+			{
+				manifest: { uri: 'uri:manifest', fallbackUri: 'fallback:manifest' },
+				readme: { uri: 'uri:readme', fallbackUri: 'fallback:readme' },
+				changelog: { uri: 'uri:changelog', fallbackUri: 'fallback:changlog' },
+				download: { uri: 'uri:download', fallbackUri: 'fallback:download' },
+				icon: { uri: 'uri:icon', fallbackUri: 'fallback:icon' },
+				license: { uri: 'uri:license', fallbackUri: 'fallback:license' },
+				repository: { uri: 'uri:repository', fallbackUri: 'fallback:repository' },
+				signature: { uri: 'uri:signature', fallbackUri: 'fallback:signature' },
+				coreTranslations: []
+			}
+		);
 
 		testObject = await aWorkbenchService();
 		instantiationService.stubPromise(IExtensionGalleryService, 'query', aPage(expected));
@@ -227,29 +299,37 @@ suite('ExtensionsWorkbenchServiceTest', () => {
 	});
 
 	test('test for installed extensions', async () => {
-		const expected1 = aLocalExtension('local1', {
-			publisher: 'localPublisher1',
-			version: '1.1.0',
-			displayName: 'localDisplayName1',
-			description: 'localDescription1',
-			icon: 'localIcon1',
-			extensionDependencies: ['pub.1', 'pub.2'],
-		}, {
-			type: ExtensionType.User,
-			readmeUrl: 'localReadmeUrl1',
-			changelogUrl: 'localChangelogUrl1',
-			location: URI.file('localPath1')
-		});
-		const expected2 = aLocalExtension('local2', {
-			publisher: 'localPublisher2',
-			version: '1.2.0',
-			displayName: 'localDisplayName2',
-			description: 'localDescription2',
-		}, {
-			type: ExtensionType.System,
-			readmeUrl: 'localReadmeUrl2',
-			changelogUrl: 'localChangelogUrl2',
-		});
+		const expected1 = aLocalExtension(
+			'local1',
+			{
+				publisher: 'localPublisher1',
+				version: '1.1.0',
+				displayName: 'localDisplayName1',
+				description: 'localDescription1',
+				icon: 'localIcon1',
+				extensionDependencies: ['pub.1', 'pub.2']
+			},
+			{
+				type: ExtensionType.User,
+				readmeUrl: 'localReadmeUrl1',
+				changelogUrl: 'localChangelogUrl1',
+				location: URI.file('localPath1')
+			}
+		);
+		const expected2 = aLocalExtension(
+			'local2',
+			{
+				publisher: 'localPublisher2',
+				version: '1.2.0',
+				displayName: 'localDisplayName2',
+				description: 'localDescription2'
+			},
+			{
+				type: ExtensionType.System,
+				readmeUrl: 'localReadmeUrl2',
+				changelogUrl: 'localChangelogUrl2'
+			}
+		);
 		instantiationService.stubPromise(IExtensionManagementService, 'getInstalled', [expected1, expected2]);
 		testObject = await aWorkbenchService();
 
@@ -294,53 +374,66 @@ suite('ExtensionsWorkbenchServiceTest', () => {
 	});
 
 	test('test installed extensions get syncs with gallery', async () => {
-		const local1 = aLocalExtension('local1', {
-			publisher: 'localPublisher1',
-			version: '1.1.0',
-			displayName: 'localDisplayName1',
-			description: 'localDescription1',
-			icon: 'localIcon1',
-			extensionDependencies: ['pub.1', 'pub.2'],
-		}, {
-			type: ExtensionType.User,
-			readmeUrl: 'localReadmeUrl1',
-			changelogUrl: 'localChangelogUrl1',
-			location: URI.file('localPath1')
-		});
-		const local2 = aLocalExtension('local2', {
-			publisher: 'localPublisher2',
-			version: '1.2.0',
-			displayName: 'localDisplayName2',
-			description: 'localDescription2',
-		}, {
-			type: ExtensionType.System,
-			readmeUrl: 'localReadmeUrl2',
-			changelogUrl: 'localChangelogUrl2',
-		});
-		const gallery1 = aGalleryExtension(local1.manifest.name, {
-			identifier: local1.identifier,
-			displayName: 'expectedDisplayName',
-			version: '1.5.0',
-			publisherId: 'expectedPublisherId',
-			publisher: local1.manifest.publisher,
-			publisherDisplayName: 'expectedPublisherDisplayName',
-			description: 'expectedDescription',
-			installCount: 1000,
-			rating: 4,
-			ratingCount: 100
-		}, {
-			dependencies: ['pub.1'],
-		}, {
-			manifest: { uri: 'uri:manifest', fallbackUri: 'fallback:manifest' },
-			readme: { uri: 'uri:readme', fallbackUri: 'fallback:readme' },
-			changelog: { uri: 'uri:changelog', fallbackUri: 'fallback:changlog' },
-			download: { uri: 'uri:download', fallbackUri: 'fallback:download' },
-			icon: { uri: 'uri:icon', fallbackUri: 'fallback:icon' },
-			license: { uri: 'uri:license', fallbackUri: 'fallback:license' },
-			repository: { uri: 'uri:repository', fallbackUri: 'fallback:repository' },
-			signature: { uri: 'uri:signature', fallbackUri: 'fallback:signature' },
-			coreTranslations: []
-		});
+		const local1 = aLocalExtension(
+			'local1',
+			{
+				publisher: 'localPublisher1',
+				version: '1.1.0',
+				displayName: 'localDisplayName1',
+				description: 'localDescription1',
+				icon: 'localIcon1',
+				extensionDependencies: ['pub.1', 'pub.2']
+			},
+			{
+				type: ExtensionType.User,
+				readmeUrl: 'localReadmeUrl1',
+				changelogUrl: 'localChangelogUrl1',
+				location: URI.file('localPath1')
+			}
+		);
+		const local2 = aLocalExtension(
+			'local2',
+			{
+				publisher: 'localPublisher2',
+				version: '1.2.0',
+				displayName: 'localDisplayName2',
+				description: 'localDescription2'
+			},
+			{
+				type: ExtensionType.System,
+				readmeUrl: 'localReadmeUrl2',
+				changelogUrl: 'localChangelogUrl2'
+			}
+		);
+		const gallery1 = aGalleryExtension(
+			local1.manifest.name,
+			{
+				identifier: local1.identifier,
+				displayName: 'expectedDisplayName',
+				version: '1.5.0',
+				publisherId: 'expectedPublisherId',
+				publisher: local1.manifest.publisher,
+				publisherDisplayName: 'expectedPublisherDisplayName',
+				description: 'expectedDescription',
+				installCount: 1000,
+				rating: 4,
+				ratingCount: 100
+			},
+			{
+				dependencies: ['pub.1']
+			},
+			{
+				manifest: { uri: 'uri:manifest', fallbackUri: 'fallback:manifest' },
+				readme: { uri: 'uri:readme', fallbackUri: 'fallback:readme' },
+				changelog: { uri: 'uri:changelog', fallbackUri: 'fallback:changlog' },
+				download: { uri: 'uri:download', fallbackUri: 'fallback:download' },
+				icon: { uri: 'uri:icon', fallbackUri: 'fallback:icon' },
+				license: { uri: 'uri:license', fallbackUri: 'fallback:license' },
+				repository: { uri: 'uri:repository', fallbackUri: 'fallback:repository' },
+				signature: { uri: 'uri:signature', fallbackUri: 'fallback:signature' },
+				coreTranslations: []
+			}
+		);
 		instantiationService.stubPromise(IExtensionManagementService, 'getInstalled', [local1, local2]);
 		instantiationService.stubPromise(IExtensionGalleryService, 'query', aPage(gallery1));
 		instantiationService.stubPromise(IExtensionGalleryService, 'getCompatibleExtension', gallery1);
@@ -428,7 +521,15 @@ suite('ExtensionsWorkbenchServiceTest', () => {
 			blockingInfo: { origin: ExtensionBlockingOrigin.Service, scope: ExtensionBlockingScope.Extension }
 		});
 		const configurationService = instantiationService.get(IConfigurationService);
-		const extension = instantiationService.createInstance(Extension, () => ExtensionState.Installed, () => undefined, undefined, local, undefined, undefined);
+		const extension = instantiationService.createInstance(
+			Extension,
+			() => ExtensionState.Installed,
+			() => undefined,
+			undefined,
+			local,
+			undefined,
+			undefined
+		);
 		extension.setExtensionsControlManifest({ malicious: [], search: [], deprecated: { 'pub.deprecated': legacy } });
 		extension.gallery = gallery;
 		const afterGallery = { deprecation: extension.deprecationInfo, blocking: extension.blockingInfo, installedBlocking: extension.installedBlockingInfo };
@@ -440,14 +541,31 @@ suite('ExtensionsWorkbenchServiceTest', () => {
 		extension.gallery = aGalleryExtension('deprecated');
 		assert.deepStrictEqual(
 			{ afterGallery, overridden, disabled, afterRefresh: extension.deprecationInfo },
-			{ afterGallery: { deprecation: marketplace, blocking: gallery.blockingInfo, installedBlocking: gallery.blockingInfo }, overridden: override, disabled: legacy, afterRefresh: legacy });
+			{
+				afterGallery: { deprecation: marketplace, blocking: gallery.blockingInfo, installedBlocking: gallery.blockingInfo },
+				overridden: override,
+				disabled: legacy,
+				afterRefresh: legacy
+			}
+		);
 	});
 
 	test('Marketplace deprecation selects whole records and preserves operational migrations', () => {
 		const marketplace: IDeprecationInfo = { source: 'marketplace', additionalInfo: 'Publisher message' };
 		const legacy: IDeprecationInfo = { disallowInstall: true, extension: { id: 'pub.legacy', displayName: 'Legacy' }, settings: ['legacy.setting'] };
-		const migration: IDeprecationInfo = { ...legacy, extension: { id: 'pub.migration', displayName: 'Migration', autoMigrate: { storage: true }, preRelease: true } };
-		const extension = instantiationService.createInstance(Extension, () => ExtensionState.Uninstalled, () => undefined, undefined, undefined, aGalleryExtension('deprecated'), undefined);
+		const migration: IDeprecationInfo = {
+			...legacy,
+			extension: { id: 'pub.migration', displayName: 'Migration', autoMigrate: { storage: true }, preRelease: true }
+		};
+		const extension = instantiationService.createInstance(
+			Extension,
+			() => ExtensionState.Uninstalled,
+			() => undefined,
+			undefined,
+			undefined,
+			aGalleryExtension('deprecated'),
+			undefined
+		);
 		extension.setMarketplaceDeprecationInfo(marketplace);
 		const states: (IDeprecationInfo | undefined)[] = [];
 		for (const record of [legacy, migration, undefined]) {
@@ -456,7 +574,10 @@ suite('ExtensionsWorkbenchServiceTest', () => {
 		}
 		extension.setExtensionsControlManifest({ malicious: [], search: [], deprecated: { 'pub.deprecated': legacy } });
 		const changed = extension.setMarketplaceDeprecationInfo(undefined);
-		assert.deepStrictEqual({ states, changed, fallback: extension.deprecationInfo }, { states: [marketplace, migration, marketplace], changed: true, fallback: legacy });
+		assert.deepStrictEqual(
+			{ states, changed, fallback: extension.deprecationInfo },
+			{ states: [marketplace, migration, marketplace], changed: true, fallback: legacy }
+		);
 	});
 
 	test('Marketplace deprecation refreshes same-version returned models without replacing their gallery', async () => {
@@ -507,13 +628,23 @@ suite('ExtensionsWorkbenchServiceTest', () => {
 			queries++;
 			return aPage(aGalleryExtension('deprecated', { deprecationInfo: marketplace }));
 		});
-		instantiationService.stubPromise(IWorkbenchExtensionManagementService, 'getExtensionsControlManifest', { malicious: [], search: [], deprecated: { 'pub.deprecated': legacy } });
+		instantiationService.stubPromise(IWorkbenchExtensionManagementService, 'getExtensionsControlManifest', {
+			malicious: [],
+			search: [],
+			deprecated: { 'pub.deprecated': legacy }
+		});
 		await instantiationService.get(IConfigurationService).updateValue(MarketplaceDeprecationConfigKey, false);
 		testObject = await aWorkbenchService();
 		const [extension] = (await testObject.queryGallery(CancellationToken.None)).firstPage;
 		const states = [extension.deprecationInfo];
 		const invalidations: (IDeprecationInfo | undefined)[] = [];
-		disposableStore.add(testObject.onChange(e => { if (!e) { invalidations.push(extension.deprecationInfo); } }));
+		disposableStore.add(
+			testObject.onChange(e => {
+				if (!e) {
+					invalidations.push(extension.deprecationInfo);
+				}
+			})
+		);
 		for (const enabled of [true, false]) {
 			await instantiationService.get(IConfigurationService).updateValue(MarketplaceDeprecationConfigKey, enabled);
 			states.push(extension.deprecationInfo);
@@ -534,7 +665,11 @@ suite('ExtensionsWorkbenchServiceTest', () => {
 				const editors: ExtensionsInput[] = [];
 				instantiationService.stub(IEditorService, { editors });
 				instantiationService.stubPromise(IExtensionManagementService, 'getInstalled', installed ? [local] : []);
-				instantiationService.stubPromise(IWorkbenchExtensionManagementService, 'getExtensionsControlManifest', { malicious: [], search: [], deprecated: { 'pub.deprecated': legacy } });
+				instantiationService.stubPromise(IWorkbenchExtensionManagementService, 'getExtensionsControlManifest', {
+					malicious: [],
+					search: [],
+					deprecated: { 'pub.deprecated': legacy }
+				});
 				instantiationService.stubPromise(IExtensionGalleryService, 'isExtensionCompatible', true);
 				instantiationService.stub(IExtensionGalleryService, 'getExtensions', async () => {
 					requests++;
@@ -567,13 +702,16 @@ suite('ExtensionsWorkbenchServiceTest', () => {
 				const afterEnabling = extension.deprecationInfo;
 				const refetchedOnToggle = requests !== requestsBeforeEnabling;
 				await refresh();
-				assert.deepStrictEqual({
-					whileDisabled,
-					afterEnabling,
-					afterRefresh: extension.deprecationInfo,
-					refetchedOnToggle,
-					retainedGallery: installed || extension.gallery === selectedGallery
-				}, { whileDisabled: legacy, afterEnabling: latest ?? legacy, afterRefresh: latest ?? legacy, refetchedOnToggle: false, retainedGallery: true });
+				assert.deepStrictEqual(
+					{
+						whileDisabled,
+						afterEnabling,
+						afterRefresh: extension.deprecationInfo,
+						refetchedOnToggle,
+						retainedGallery: installed || extension.gallery === selectedGallery
+					},
+					{ whileDisabled: legacy, afterEnabling: latest ?? legacy, afterRefresh: latest ?? legacy, refetchedOnToggle: false, retainedGallery: true }
+				);
 			});
 		}
 	}
@@ -615,10 +753,13 @@ suite('ExtensionsWorkbenchServiceTest', () => {
 		await testObject.checkForUpdates();
 		states.push(extension.deprecationInfo);
 
-		assert.deepStrictEqual({ states, retainedModel: testObject.local[0] === extension }, {
-			states: [legacy, legacy, updatedLegacy, marketplace, marketplace, marketplace, undefined, undefined, marketplace, marketplace],
-			retainedModel: true
-		});
+		assert.deepStrictEqual(
+			{ states, retainedModel: testObject.local[0] === extension },
+			{
+				states: [legacy, legacy, updatedLegacy, marketplace, marketplace, marketplace, undefined, undefined, marketplace, marketplace],
+				retainedModel: true
+			}
+		);
 	});
 
 	test('failed and omitted gallery lookups preserve deprecation without duplicate equivalent notifications', async () => {
@@ -632,7 +773,13 @@ suite('ExtensionsWorkbenchServiceTest', () => {
 		await testObject.checkForUpdates();
 		const extension = testObject.local[0];
 		let changes = 0;
-		disposableStore.add(testObject.onChange(e => { if (e === extension) { changes++; } }));
+		disposableStore.add(
+			testObject.onChange(e => {
+				if (e === extension) {
+					changes++;
+				}
+			})
+		);
 		const equivalent = aGalleryExtension(local.manifest.name, { deprecationInfo: { ...marketplace } });
 		equivalent.identifier = gallery.identifier;
 		instantiationService.stubPromise(IExtensionGalleryService, 'getExtensions', [equivalent]);
@@ -640,9 +787,14 @@ suite('ExtensionsWorkbenchServiceTest', () => {
 		instantiationService.stubPromise(IExtensionGalleryService, 'getExtensions', []);
 		await testObject.getExtensions([{ id: local.identifier.id }], CancellationToken.None);
 		const afterOmitted = extension.deprecationInfo;
-		instantiationService.stub(IExtensionGalleryService, 'getExtensions', async () => { throw new Error('Gallery unavailable'); });
+		instantiationService.stub(IExtensionGalleryService, 'getExtensions', async () => {
+			throw new Error('Gallery unavailable');
+		});
 		await assert.rejects(testObject.getExtensions([{ id: local.identifier.id }], CancellationToken.None), /Gallery unavailable/);
-		assert.deepStrictEqual({ afterOmitted, afterFailure: extension.deprecationInfo, changes }, { afterOmitted: marketplace, afterFailure: marketplace, changes: 0 });
+		assert.deepStrictEqual(
+			{ afterOmitted, afterFailure: extension.deprecationInfo, changes },
+			{ afterOmitted: marketplace, afterFailure: marketplace, changes: 0 }
+		);
 	});
 
 	for (const hasCompatibleVersion of [false, true]) {
@@ -657,23 +809,33 @@ suite('ExtensionsWorkbenchServiceTest', () => {
 			instantiationService.stubPromise(IExtensionManagementService, 'getInstalled', [local]);
 			instantiationService.stubPromise(IExtensionGalleryService, 'isExtensionCompatible', false);
 			instantiationService.stub(IExtensionGalleryService, 'getExtensions', async (_infos: IExtensionInfo[], options: IExtensionQueryOptions) =>
-				options.queryAllVersions ? hasCompatibleVersion ? [compatible] : [] : [latest]);
+				options.queryAllVersions ? (hasCompatibleVersion ? [compatible] : []) : [latest]
+			);
 			testObject = await aWorkbenchService();
 			const previousGallery = hasCompatibleVersion ? aGalleryExtension(local.manifest.name, { version: '0.9.0' }) : compatible;
 			(testObject.local[0] as Extension).gallery = previousGallery;
 			const changes: (IDeprecationInfo | undefined)[] = [];
-			disposableStore.add(testObject.onChange(e => { if (e === testObject.local[0]) { changes.push(e.deprecationInfo); } }));
+			disposableStore.add(
+				testObject.onChange(e => {
+					if (e === testObject.local[0]) {
+						changes.push(e.deprecationInfo);
+					}
+				})
+			);
 			await testObject.checkForUpdates();
 
-			assert.deepStrictEqual({
-				deprecation: testObject.local[0].deprecationInfo,
-				galleryVersion: testObject.local[0].gallery?.version,
-				changes
-			}, {
-				deprecation: marketplace,
-				galleryVersion: '1.0.0',
-				changes: [marketplace]
-			});
+			assert.deepStrictEqual(
+				{
+					deprecation: testObject.local[0].deprecationInfo,
+					galleryVersion: testObject.local[0].gallery?.version,
+					changes
+				},
+				{
+					deprecation: marketplace,
+					galleryVersion: '1.0.0',
+					changes: [marketplace]
+				}
+			);
 		});
 	}
 
@@ -708,7 +870,13 @@ suite('ExtensionsWorkbenchServiceTest', () => {
 		const extension = testObject.local[0];
 		const initiallyCompatible = extension.gallery === compatible;
 		const notifications: (IDeprecationInfo | undefined)[] = [];
-		disposableStore.add(testObject.onChange(e => { if (e === extension) { notifications.push(e.deprecationInfo); } }));
+		disposableStore.add(
+			testObject.onChange(e => {
+				if (e === extension) {
+					notifications.push(e.deprecationInfo);
+				}
+			})
+		);
 		const marketplace: IDeprecationInfo = { source: 'marketplace', additionalInfo: 'Retired' };
 		latest = aGalleryExtension(local.manifest.name, { version: '2.0.0', deprecationInfo: marketplace });
 		latest.identifier = identifier;
@@ -718,27 +886,39 @@ suite('ExtensionsWorkbenchServiceTest', () => {
 		failCompatibleLookup = false;
 		await query();
 
-		assert.deepStrictEqual({
-			initiallyCompatible,
-			failedLookups,
-			afterFailure,
-			notifications,
-			retainedGallery: extension.gallery === compatible
-		}, {
-			initiallyCompatible: true,
-			failedLookups: 1,
-			afterFailure: { deprecation: marketplace, notifications: [marketplace] },
-			notifications: [marketplace],
-			retainedGallery: true
-		});
+		assert.deepStrictEqual(
+			{
+				initiallyCompatible,
+				failedLookups,
+				afterFailure,
+				notifications,
+				retainedGallery: extension.gallery === compatible
+			},
+			{
+				initiallyCompatible: true,
+				failedLookups: 1,
+				afterFailure: { deprecation: marketplace, notifications: [marketplace] },
+				notifications: [marketplace],
+				retainedGallery: true
+			}
+		);
 	});
 
 	test('operational migrations survive Marketplace changes and rollout toggles on installed models', async () => {
 		const local = aLocalExtension('deprecated');
-		const migration: IDeprecationInfo = { disallowInstall: true, extension: { id: 'pub.migrated', displayName: 'Migrated', preRelease: true, autoMigrate: { storage: true } } };
-		const gallery = aGalleryExtension(local.manifest.name, { deprecationInfo: { source: 'marketplace', extension: { id: 'pub.publisher', displayName: 'Publisher replacement' } } });
+		const migration: IDeprecationInfo = {
+			disallowInstall: true,
+			extension: { id: 'pub.migrated', displayName: 'Migrated', preRelease: true, autoMigrate: { storage: true } }
+		};
+		const gallery = aGalleryExtension(local.manifest.name, {
+			deprecationInfo: { source: 'marketplace', extension: { id: 'pub.publisher', displayName: 'Publisher replacement' } }
+		});
 		instantiationService.stubPromise(IExtensionManagementService, 'getInstalled', [local]);
-		instantiationService.stubPromise(IWorkbenchExtensionManagementService, 'getExtensionsControlManifest', { malicious: [], search: [], deprecated: { 'pub.deprecated': migration } });
+		instantiationService.stubPromise(IWorkbenchExtensionManagementService, 'getExtensionsControlManifest', {
+			malicious: [],
+			search: [],
+			deprecated: { 'pub.deprecated': migration }
+		});
 		instantiationService.stubPromise(IExtensionGalleryService, 'getExtensions', [gallery]);
 		instantiationService.stubPromise(IExtensionGalleryService, 'isExtensionCompatible', true);
 		testObject = await aWorkbenchService();
@@ -746,7 +926,9 @@ suite('ExtensionsWorkbenchServiceTest', () => {
 		const states = [testObject.local[0].deprecationInfo];
 		for (const enabled of [false, true]) {
 			await instantiationService.get(IConfigurationService).updateValue(MarketplaceDeprecationConfigKey, enabled);
-			const response = aGalleryExtension(local.manifest.name, { deprecationInfo: enabled ? undefined : { source: 'marketplace', additionalInfo: 'Changed' } });
+			const response = aGalleryExtension(local.manifest.name, {
+				deprecationInfo: enabled ? undefined : { source: 'marketplace', additionalInfo: 'Changed' }
+			});
 			response.identifier = gallery.identifier;
 			instantiationService.stubPromise(IExtensionGalleryService, 'getExtensions', [response]);
 			await testObject.checkForUpdates();
@@ -764,7 +946,8 @@ suite('ExtensionsWorkbenchServiceTest', () => {
 		instantiationService.stubPromise(IExtensionManagementService, 'getInstalled', [local]);
 		instantiationService.stubPromise(IExtensionGalleryService, 'isExtensionCompatible', true);
 		instantiationService.stub(IExtensionGalleryService, 'getExtensions', async (_infos: IExtensionInfo[], options: IExtensionQueryOptions) =>
-			options.includeBlockedVersions ? [installedGallery] : [gallery]);
+			options.includeBlockedVersions ? [installedGallery] : [gallery]
+		);
 		testObject = await aWorkbenchService();
 		await testObject.checkForUpdates();
 		const marketplace: IDeprecationInfo = { source: 'marketplace', additionalInfo: 'Retired' };
@@ -775,13 +958,22 @@ suite('ExtensionsWorkbenchServiceTest', () => {
 		installedGallery = aGalleryExtension(local.manifest.name, { blockingInfo: installedBlockingInfo });
 		installedGallery.identifier = galleryIdentifier;
 		let changes = 0;
-		disposableStore.add(testObject.onChange(e => { if (e === testObject.local[0]) { changes++; } }));
+		disposableStore.add(
+			testObject.onChange(e => {
+				if (e === testObject.local[0]) {
+					changes++;
+				}
+			})
+		);
 		await testObject.checkForUpdates();
-		assert.deepStrictEqual({
-			deprecation: testObject.local[0].deprecationInfo,
-			installedBlockingInfo: testObject.local[0].installedBlockingInfo,
-			changes
-		}, { deprecation: marketplace, installedBlockingInfo, changes: 1 });
+		assert.deepStrictEqual(
+			{
+				deprecation: testObject.local[0].deprecationInfo,
+				installedBlockingInfo: testObject.local[0].installedBlockingInfo,
+				changes
+			},
+			{ deprecation: marketplace, installedBlockingInfo, changes: 1 }
+		);
 	});
 
 	test('test same-version blocking metadata refresh preserves the server gallery and fires a change', async () => {
@@ -799,23 +991,32 @@ suite('ExtensionsWorkbenchServiceTest', () => {
 		await initialSync;
 		const extension = testObject.local[0];
 
-		gallery = aGalleryExtension(local.manifest.name, {
-			version: local.manifest.version,
-			blockingInfo: { origin: ExtensionBlockingOrigin.Policy, scope: ExtensionBlockingScope.Extension }
-		}, { targetPlatform: otherTargetPlatform });
-		const blockingChange = Event.toPromise(Event.filter(testObject.onChange, changed => changed === extension && changed.blockingInfo?.origin === ExtensionBlockingOrigin.Policy));
+		gallery = aGalleryExtension(
+			local.manifest.name,
+			{
+				version: local.manifest.version,
+				blockingInfo: { origin: ExtensionBlockingOrigin.Policy, scope: ExtensionBlockingScope.Extension }
+			},
+			{ targetPlatform: otherTargetPlatform }
+		);
+		const blockingChange = Event.toPromise(
+			Event.filter(testObject.onChange, changed => changed === extension && changed.blockingInfo?.origin === ExtensionBlockingOrigin.Policy)
+		);
 		const result = await testObject.queryGallery(CancellationToken.None);
 		const changedExtension = await blockingChange;
 
-		assert.deepStrictEqual({
-			returnedBlockingInfo: result.firstPage[0].blockingInfo,
-			changedBlockingInfo: changedExtension?.blockingInfo,
-			galleryTargetPlatform: extension.gallery?.properties.targetPlatform,
-		}, {
-			returnedBlockingInfo: { origin: ExtensionBlockingOrigin.Policy, scope: ExtensionBlockingScope.Extension },
-			changedBlockingInfo: { origin: ExtensionBlockingOrigin.Policy, scope: ExtensionBlockingScope.Extension },
-			galleryTargetPlatform: targetPlatform,
-		});
+		assert.deepStrictEqual(
+			{
+				returnedBlockingInfo: result.firstPage[0].blockingInfo,
+				changedBlockingInfo: changedExtension?.blockingInfo,
+				galleryTargetPlatform: extension.gallery?.properties.targetPlatform
+			},
+			{
+				returnedBlockingInfo: { origin: ExtensionBlockingOrigin.Policy, scope: ExtensionBlockingScope.Extension },
+				changedBlockingInfo: { origin: ExtensionBlockingOrigin.Policy, scope: ExtensionBlockingScope.Extension },
+				galleryTargetPlatform: targetPlatform
+			}
+		);
 	});
 
 	test('test gallery queries do not wait for installed extension synchronization', async () => {
@@ -846,25 +1047,36 @@ suite('ExtensionsWorkbenchServiceTest', () => {
 		instantiationService.stubPromise(IExtensionManagementService, 'getInstalled', [local]);
 		instantiationService.stubPromise(IExtensionGalleryService, 'query', aPage(gallery));
 		instantiationService.stubPromise(IExtensionGalleryService, 'isExtensionCompatible', true);
-		instantiationService.stub(IExtensionGalleryService, 'getExtensions', async (_extensionInfos: ReadonlyArray<IExtensionInfo>, options: CancellationToken | IExtensionQueryOptions) =>
-			CancellationToken.isCancellationToken(options) ? [gallery] : options.includeBlockedVersions ? [installedGallery] : [gallery]);
+		instantiationService.stub(
+			IExtensionGalleryService,
+			'getExtensions',
+			async (_extensionInfos: ReadonlyArray<IExtensionInfo>, options: CancellationToken | IExtensionQueryOptions) =>
+				CancellationToken.isCancellationToken(options) ? [gallery] : options.includeBlockedVersions ? [installedGallery] : [gallery]
+		);
 		testObject = await aWorkbenchService();
 
 		await testObject.checkForUpdates();
 		const extension = testObject.local[0];
-		(extension as Extension).local = aLocalExtension(local.manifest.name, { version: local.manifest.version }, { identifier: local.identifier, publisherDisplayName: 'Publisher' });
+		(extension as Extension).local = aLocalExtension(
+			local.manifest.name,
+			{ version: local.manifest.version },
+			{ identifier: local.identifier, publisherDisplayName: 'Publisher' }
+		);
 
-		assert.deepStrictEqual({
-			version: extension.version,
-			blockingInfo: extension.blockingInfo,
-			installedBlockingInfo: extension.installedBlockingInfo,
-			autoUpdate: testObject.isAutoUpdateEnabledFor(extension)
-		}, {
-			version: '2.0.0',
-			blockingInfo: undefined,
-			installedBlockingInfo: { origin: ExtensionBlockingOrigin.Policy, scope: ExtensionBlockingScope.Version },
-			autoUpdate: true
-		});
+		assert.deepStrictEqual(
+			{
+				version: extension.version,
+				blockingInfo: extension.blockingInfo,
+				installedBlockingInfo: extension.installedBlockingInfo,
+				autoUpdate: testObject.isAutoUpdateEnabledFor(extension)
+			},
+			{
+				version: '2.0.0',
+				blockingInfo: undefined,
+				installedBlockingInfo: { origin: ExtensionBlockingOrigin.Policy, scope: ExtensionBlockingScope.Version },
+				autoUpdate: true
+			}
+		);
 	});
 
 	test('test a blocked installed version does not block a permitted update', async () => {
@@ -877,24 +1089,31 @@ suite('ExtensionsWorkbenchServiceTest', () => {
 		await instantiationService.get(IConfigurationService).updateValue(ExtensionGalleryServiceUrlConfigKey, 'https://marketplace.example.com');
 		instantiationService.stubPromise(IExtensionManagementService, 'getInstalled', [local]);
 		instantiationService.stubPromise(IExtensionGalleryService, 'isExtensionCompatible', true);
-		instantiationService.stub(IExtensionGalleryService, 'getExtensions', async (_extensionInfos: ReadonlyArray<IExtensionInfo>, options: CancellationToken | IExtensionQueryOptions) =>
-			CancellationToken.isCancellationToken(options) ? [gallery] : options.includeBlockedVersions ? [installedGallery] : [gallery]);
+		instantiationService.stub(
+			IExtensionGalleryService,
+			'getExtensions',
+			async (_extensionInfos: ReadonlyArray<IExtensionInfo>, options: CancellationToken | IExtensionQueryOptions) =>
+				CancellationToken.isCancellationToken(options) ? [gallery] : options.includeBlockedVersions ? [installedGallery] : [gallery]
+		);
 		testObject = await aWorkbenchService();
 
 		await testObject.checkForUpdates();
 		const extension = testObject.local[0];
 
-		assert.deepStrictEqual({
-			blockingInfo: extension.blockingInfo,
-			installedBlockingInfo: extension.installedBlockingInfo,
-			autoUpdate: testObject.isAutoUpdateEnabledFor(extension),
-			canInstall: await testObject.canInstall(extension)
-		}, {
-			blockingInfo: undefined,
-			installedBlockingInfo: { origin: ExtensionBlockingOrigin.Policy, scope: ExtensionBlockingScope.Version },
-			autoUpdate: true,
-			canInstall: true
-		});
+		assert.deepStrictEqual(
+			{
+				blockingInfo: extension.blockingInfo,
+				installedBlockingInfo: extension.installedBlockingInfo,
+				autoUpdate: testObject.isAutoUpdateEnabledFor(extension),
+				canInstall: await testObject.canInstall(extension)
+			},
+			{
+				blockingInfo: undefined,
+				installedBlockingInfo: { origin: ExtensionBlockingOrigin.Policy, scope: ExtensionBlockingScope.Version },
+				autoUpdate: true,
+				canInstall: true
+			}
+		);
 	});
 
 	test('test public gallery update checks do not request installed version blocking metadata', async () => {
@@ -903,23 +1122,30 @@ suite('ExtensionsWorkbenchServiceTest', () => {
 		let exactVersionRequests = 0;
 		instantiationService.stubPromise(IExtensionManagementService, 'getInstalled', [local]);
 		instantiationService.stubPromise(IExtensionGalleryService, 'isExtensionCompatible', true);
-		instantiationService.stub(IExtensionGalleryService, 'getExtensions', async (_extensionInfos: ReadonlyArray<IExtensionInfo>, options: CancellationToken | IExtensionQueryOptions) => {
-			if (!CancellationToken.isCancellationToken(options) && options.includeBlockedVersions) {
-				exactVersionRequests++;
+		instantiationService.stub(
+			IExtensionGalleryService,
+			'getExtensions',
+			async (_extensionInfos: ReadonlyArray<IExtensionInfo>, options: CancellationToken | IExtensionQueryOptions) => {
+				if (!CancellationToken.isCancellationToken(options) && options.includeBlockedVersions) {
+					exactVersionRequests++;
+				}
+				return [gallery];
 			}
-			return [gallery];
-		});
+		);
 		testObject = await aWorkbenchService();
 
 		await testObject.checkForUpdates();
 
-		assert.deepStrictEqual({
-			galleryVersion: testObject.local[0].gallery?.version,
-			exactVersionRequests,
-		}, {
-			galleryVersion: '2.0.0',
-			exactVersionRequests: 0,
-		});
+		assert.deepStrictEqual(
+			{
+				galleryVersion: testObject.local[0].gallery?.version,
+				exactVersionRequests
+			},
+			{
+				galleryVersion: '2.0.0',
+				exactVersionRequests: 0
+			}
+		);
 	});
 
 	test('test missing installed version blocking metadata preserves the known state', async () => {
@@ -929,16 +1155,20 @@ suite('ExtensionsWorkbenchServiceTest', () => {
 		await instantiationService.get(IConfigurationService).updateValue(ExtensionGalleryServiceUrlConfigKey, 'https://marketplace.example.com');
 		instantiationService.stubPromise(IExtensionManagementService, 'getInstalled', [local]);
 		instantiationService.stubPromise(IExtensionGalleryService, 'isExtensionCompatible', true);
-		instantiationService.stub(IExtensionGalleryService, 'getExtensions', async (_extensionInfos: ReadonlyArray<IExtensionInfo>, options: CancellationToken | IExtensionQueryOptions) => {
-			if (!CancellationToken.isCancellationToken(options) && options.includeBlockedVersions) {
-				exactVersionRequestCount++;
-				if (exactVersionRequestCount === 1) {
-					return [];
+		instantiationService.stub(
+			IExtensionGalleryService,
+			'getExtensions',
+			async (_extensionInfos: ReadonlyArray<IExtensionInfo>, options: CancellationToken | IExtensionQueryOptions) => {
+				if (!CancellationToken.isCancellationToken(options) && options.includeBlockedVersions) {
+					exactVersionRequestCount++;
+					if (exactVersionRequestCount === 1) {
+						return [];
+					}
+					throw new Error('Unavailable');
 				}
-				throw new Error('Unavailable');
+				return [gallery];
 			}
-			return [gallery];
-		});
+		);
 		testObject = await aWorkbenchService();
 		const blockingInfo = { origin: ExtensionBlockingOrigin.Policy, scope: ExtensionBlockingScope.Version };
 		(testObject.local[0] as Extension).setInstalledBlockingInfo(blockingInfo);
@@ -947,15 +1177,18 @@ suite('ExtensionsWorkbenchServiceTest', () => {
 		const afterMissingResult = testObject.local[0].installedBlockingInfo;
 		await testObject.checkForUpdates();
 
-		assert.deepStrictEqual({
-			galleryVersion: testObject.local[0].gallery?.version,
-			afterMissingResult,
-			afterFailure: testObject.local[0].installedBlockingInfo
-		}, {
-			galleryVersion: '2.0.0',
-			afterMissingResult: blockingInfo,
-			afterFailure: blockingInfo
-		});
+		assert.deepStrictEqual(
+			{
+				galleryVersion: testObject.local[0].gallery?.version,
+				afterMissingResult,
+				afterFailure: testObject.local[0].installedBlockingInfo
+			},
+			{
+				galleryVersion: '2.0.0',
+				afterMissingResult: blockingInfo,
+				afterFailure: blockingInfo
+			}
+		);
 	});
 
 	test('test returned installed version metadata can clear a known block', async () => {
@@ -965,8 +1198,12 @@ suite('ExtensionsWorkbenchServiceTest', () => {
 		await instantiationService.get(IConfigurationService).updateValue(ExtensionGalleryServiceUrlConfigKey, 'https://marketplace.example.com');
 		instantiationService.stubPromise(IExtensionManagementService, 'getInstalled', [local]);
 		instantiationService.stubPromise(IExtensionGalleryService, 'isExtensionCompatible', true);
-		instantiationService.stub(IExtensionGalleryService, 'getExtensions', async (_extensionInfos: ReadonlyArray<IExtensionInfo>, options: CancellationToken | IExtensionQueryOptions) =>
-			CancellationToken.isCancellationToken(options) ? [gallery] : options.includeBlockedVersions ? [installedGallery] : [gallery]);
+		instantiationService.stub(
+			IExtensionGalleryService,
+			'getExtensions',
+			async (_extensionInfos: ReadonlyArray<IExtensionInfo>, options: CancellationToken | IExtensionQueryOptions) =>
+				CancellationToken.isCancellationToken(options) ? [gallery] : options.includeBlockedVersions ? [installedGallery] : [gallery]
+		);
 		testObject = await aWorkbenchService();
 		(testObject.local[0] as Extension).setInstalledBlockingInfo({ origin: ExtensionBlockingOrigin.Policy, scope: ExtensionBlockingScope.Version });
 
@@ -994,36 +1231,48 @@ suite('ExtensionsWorkbenchServiceTest', () => {
 		});
 		const extension = (await testObject.queryGallery(CancellationToken.None)).firstPage[0];
 
-		assert.deepStrictEqual({
-			wasOutdated,
-			outdated: extension.outdated,
-			outdatedCount: testObject.outdated.length,
-			autoUpdate: testObject.isAutoUpdateEnabledFor(extension)
-		}, {
-			wasOutdated: true,
-			outdated: false,
-			outdatedCount: 0,
-			autoUpdate: false
-		});
+		assert.deepStrictEqual(
+			{
+				wasOutdated,
+				outdated: extension.outdated,
+				outdatedCount: testObject.outdated.length,
+				autoUpdate: testObject.isAutoUpdateEnabledFor(extension)
+			},
+			{
+				wasOutdated: true,
+				outdated: false,
+				outdatedCount: 0,
+				autoUpdate: false
+			}
+		);
 	});
 
 	test('test blocked extensions are rejected by direct and cross-server install paths', async () => {
 		const local = aLocalExtension('blocked');
 		const gallery = aGalleryExtension(local.manifest.name);
-		const extension = instantiationService.createInstance(Extension, () => ExtensionState.Installed, () => undefined, undefined, local, gallery, undefined);
+		const extension = instantiationService.createInstance(
+			Extension,
+			() => ExtensionState.Installed,
+			() => undefined,
+			undefined,
+			local,
+			gallery,
+			undefined
+		);
 		extension.setBlockingInfo({ origin: ExtensionBlockingOrigin.Policy, scope: ExtensionBlockingScope.Extension });
 		const installFromGallery = sinon.spy(async () => local);
 		instantiationService.stub(IWorkbenchExtensionManagementService, 'installFromGallery', installFromGallery);
 		testObject = await aWorkbenchService();
 		const server = instantiationService.get(IExtensionManagementServerService).localExtensionManagementServer!;
 
-		for (const install of [
-			() => testObject.install(extension),
-			() => testObject.installInServer(extension, server),
-		]) {
-			await assert.rejects(install, error => error instanceof ExtensionManagementError
-				&& error.code === ExtensionManagementErrorCode.NotAllowed
-				&& error.message === 'This extension is not allowed by your organization.');
+		for (const install of [() => testObject.install(extension), () => testObject.installInServer(extension, server)]) {
+			await assert.rejects(
+				install,
+				error =>
+					error instanceof ExtensionManagementError &&
+					error.code === ExtensionManagementErrorCode.NotAllowed &&
+					error.message === 'This extension is not allowed by your organization.'
+			);
 		}
 
 		assert.strictEqual(installFromGallery.callCount, 0);
@@ -1049,7 +1298,15 @@ suite('ExtensionsWorkbenchServiceTest', () => {
 			assert.strictEqual(ExtensionState.Installing, actual.state);
 
 			// Installed
-			didInstallEvent.fire([{ identifier, source: gallery, operation: InstallOperation.Install, local: aLocalExtension(gallery.name, gallery, { identifier }), profileLocation: null! }]);
+			didInstallEvent.fire([
+				{
+					identifier,
+					source: gallery,
+					operation: InstallOperation.Install,
+					local: aLocalExtension(gallery.name, gallery, { identifier }),
+					profileLocation: null!
+				}
+			]);
 			assert.strictEqual(ExtensionState.Installed, actual.state);
 			assert.strictEqual(1, testObject.local.length);
 
@@ -1070,7 +1327,11 @@ suite('ExtensionsWorkbenchServiceTest', () => {
 	test('test extension doesnot show outdated for system extensions', async () => {
 		const local = aLocalExtension('a', { version: '1.0.1' }, { type: ExtensionType.System });
 		instantiationService.stubPromise(IExtensionManagementService, 'getInstalled', [local]);
-		instantiationService.stubPromise(IExtensionGalleryService, 'query', aPage(aGalleryExtension(local.manifest.name, { identifier: local.identifier, version: '1.0.2' })));
+		instantiationService.stubPromise(
+			IExtensionGalleryService,
+			'query',
+			aPage(aGalleryExtension(local.manifest.name, { identifier: local.identifier, version: '1.0.2' }))
+		);
 		testObject = await aWorkbenchService();
 		await testObject.queryLocal();
 
@@ -1078,28 +1339,28 @@ suite('ExtensionsWorkbenchServiceTest', () => {
 	});
 
 	test('test isAutoUpdateDelayed returns true for a recently published version', async () => {
-		testObject = await anOutdatedExtensionWorkbenchService(Date.now() - (1000 * 60 * 60) /* 1 hour ago */);
+		testObject = await anOutdatedExtensionWorkbenchService(Date.now() - 1000 * 60 * 60 /* 1 hour ago */);
 
 		assert.strictEqual(testObject.local[0].outdated, true);
 		assert.strictEqual(testObject.isAutoUpdateDelayed(testObject.local[0]), true);
 	});
 
 	test('test isAutoUpdateDelayed returns true for a recently published signed version', async () => {
-		testObject = await anOutdatedExtensionWorkbenchService(Date.now() - (1000 * 60 * 60) /* 1 hour ago */, true);
+		testObject = await anOutdatedExtensionWorkbenchService(Date.now() - 1000 * 60 * 60 /* 1 hour ago */, true);
 
 		assert.strictEqual(testObject.local[0].outdated, true);
 		assert.strictEqual(testObject.isAutoUpdateDelayed(testObject.local[0]), true);
 	});
 
 	test('test isAutoUpdateDelayed returns false for a version published more than 2 hours ago', async () => {
-		testObject = await anOutdatedExtensionWorkbenchService(Date.now() - (1000 * 60 * 60 * 3) /* 3 hours ago */);
+		testObject = await anOutdatedExtensionWorkbenchService(Date.now() - 1000 * 60 * 60 * 3 /* 3 hours ago */);
 
 		assert.strictEqual(testObject.local[0].outdated, true);
 		assert.strictEqual(testObject.isAutoUpdateDelayed(testObject.local[0]), false);
 	});
 
 	test('test isAutoUpdateDelayed returns false for a version with a future published timestamp', async () => {
-		testObject = await anOutdatedExtensionWorkbenchService(Date.now() + (1000 * 60 * 60) /* 1 hour in the future */);
+		testObject = await anOutdatedExtensionWorkbenchService(Date.now() + 1000 * 60 * 60 /* 1 hour in the future */);
 
 		assert.strictEqual(testObject.local[0].outdated, true);
 		assert.strictEqual(testObject.isAutoUpdateDelayed(testObject.local[0]), false);
@@ -1107,25 +1368,25 @@ suite('ExtensionsWorkbenchServiceTest', () => {
 
 	test('test isAutoUpdateDelayed returns false when auto update is disabled', async () => {
 		stubConfiguration(false);
-		testObject = await anOutdatedExtensionWorkbenchService(Date.now() - (1000 * 60 * 60) /* 1 hour ago */);
+		testObject = await anOutdatedExtensionWorkbenchService(Date.now() - 1000 * 60 * 60 /* 1 hour ago */);
 
 		assert.strictEqual(testObject.local[0].outdated, true);
 		assert.strictEqual(testObject.isAutoUpdateDelayed(testObject.local[0]), false);
 	});
 
 	test('test getAutoUpdateDelayRemaining returns remaining time within the delay window', async () => {
-		testObject = await anOutdatedExtensionWorkbenchService(Date.now() - (1000 * 60 * 60) /* 1 hour ago */);
+		testObject = await anOutdatedExtensionWorkbenchService(Date.now() - 1000 * 60 * 60 /* 1 hour ago */);
 
 		const remaining = testObject.getAutoUpdateDelayRemaining(testObject.local[0]);
 		// Published 1 hour ago, so ~1 hour of the 2 hour window remains.
-		assert.ok(remaining > (1000 * 60 * 30) && remaining <= (1000 * 60 * 60), `unexpected remaining time ${remaining}`);
+		assert.ok(remaining > 1000 * 60 * 30 && remaining <= 1000 * 60 * 60, `unexpected remaining time ${remaining}`);
 	});
 
 	test('test getAutoUpdateDelayRemaining returns remaining time regardless of signing', async () => {
-		testObject = await anOutdatedExtensionWorkbenchService(Date.now() - (1000 * 60 * 60) /* 1 hour ago */, false);
+		testObject = await anOutdatedExtensionWorkbenchService(Date.now() - 1000 * 60 * 60 /* 1 hour ago */, false);
 
 		const remaining = testObject.getAutoUpdateDelayRemaining(testObject.local[0]);
-		assert.ok(remaining > (1000 * 60 * 30) && remaining <= (1000 * 60 * 60), `unexpected remaining time ${remaining}`);
+		assert.ok(remaining > 1000 * 60 * 30 && remaining <= 1000 * 60 * 60, `unexpected remaining time ${remaining}`);
 	});
 
 	test('test getAutoUpdateDelayRemaining returns 0 when the published timestamp is missing', async () => {
@@ -1136,36 +1397,37 @@ suite('ExtensionsWorkbenchServiceTest', () => {
 
 	test('test getAutoUpdateDelayRemaining returns 0 for a trusted publisher', async () => {
 		instantiationService.stub(IProductService, { ...TestProductService, trustedExtensionPublishers: ['pub'] });
-		testObject = await anOutdatedExtensionWorkbenchService(Date.now() - (1000 * 60 * 60) /* 1 hour ago */);
+		testObject = await anOutdatedExtensionWorkbenchService(Date.now() - 1000 * 60 * 60 /* 1 hour ago */);
 
 		assert.strictEqual(testObject.getAutoUpdateDelayRemaining(testObject.local[0]), 0);
 		assert.strictEqual(testObject.isAutoUpdateDelayed(testObject.local[0]), false);
 	});
 
-	test('test delayed auto update does not reschedule the marketplace update check', () => runWithFakedTimers({ useFakeTimers: true, startTime: 1000 * 60 * 60 * 3 }, async () => {
-		const local = aLocalExtension('a', { version: '1.0.1' });
-		const gallery = aGalleryExtension(local.manifest.name, {
-			identifier: local.identifier,
-			version: '1.0.2',
-			lastUpdated: Date.now() - (1000 * 60 * 60)
-		});
-		let updateCheckCount = 0;
-		instantiationService.stubPromise(IExtensionManagementService, 'getInstalled', [local]);
-		instantiationService.stub(IExtensionGalleryService, 'getExtensions', async () => {
-			updateCheckCount++;
-			return [gallery];
-		});
+	test('test delayed auto update does not reschedule the marketplace update check', () =>
+		runWithFakedTimers({ useFakeTimers: true, startTime: 1000 * 60 * 60 * 3 }, async () => {
+			const local = aLocalExtension('a', { version: '1.0.1' });
+			const gallery = aGalleryExtension(local.manifest.name, {
+				identifier: local.identifier,
+				version: '1.0.2',
+				lastUpdated: Date.now() - 1000 * 60 * 60
+			});
+			let updateCheckCount = 0;
+			instantiationService.stubPromise(IExtensionManagementService, 'getInstalled', [local]);
+			instantiationService.stub(IExtensionGalleryService, 'getExtensions', async () => {
+				updateCheckCount++;
+				return [gallery];
+			});
 
-		testObject = await aWorkbenchService();
-		await testObject.checkForUpdates();
-		await timeout(1001);
-		const updateCheckCountBeforeQuarantineExpires = updateCheckCount;
+			testObject = await aWorkbenchService();
+			await testObject.checkForUpdates();
+			await timeout(1001);
+			const updateCheckCountBeforeQuarantineExpires = updateCheckCount;
 
-		await timeout(1000 * 60 * 60);
+			await timeout(1000 * 60 * 60);
 
-		assert.strictEqual(updateCheckCount, updateCheckCountBeforeQuarantineExpires);
-		testObject.dispose();
-	}));
+			assert.strictEqual(updateCheckCount, updateCheckCountBeforeQuarantineExpires);
+			testObject.dispose();
+		}));
 
 	test('test getAutoUpdateValue normalizes legacy and migrated values', async () => {
 		const expected = new Map<unknown, AutoUpdateConfigurationValue>([
@@ -1175,7 +1437,7 @@ suite('ExtensionsWorkbenchServiceTest', () => {
 			['onlySelectedExtensions', 'off'],
 			[true, 'on'],
 			[false, 'off'],
-			['onlyEnabledExtensions', 'on'],
+			['onlyEnabledExtensions', 'on']
 		]);
 		for (const [configured, normalized] of expected) {
 			stubConfiguration(configured);
@@ -1193,7 +1455,7 @@ suite('ExtensionsWorkbenchServiceTest', () => {
 		uninstallEvent.fire({ identifier: local.identifier, profileLocation: null! });
 		didUninstallEvent.fire({ identifier: local.identifier, profileLocation: null! });
 
-		assert.ok(await testObject.canInstall(target) !== true);
+		assert.ok((await testObject.canInstall(target)) !== true);
 	});
 
 	test('test canInstall returns false for a system extension', async () => {
@@ -1203,7 +1465,7 @@ suite('ExtensionsWorkbenchServiceTest', () => {
 		testObject = await aWorkbenchService();
 		const target = testObject.local[0];
 
-		assert.ok(await testObject.canInstall(target) !== true);
+		assert.ok((await testObject.canInstall(target)) !== true);
 	});
 
 	test('test canInstall returns true for extensions with gallery', async () => {
@@ -1237,27 +1499,32 @@ suite('ExtensionsWorkbenchServiceTest', () => {
 		let gallery = aGalleryExtension('deprecated', { deprecationInfo: { source: 'marketplace', additionalInfo: 'Publisher advice' } });
 		instantiationService.stub(IExtensionGalleryService, 'query', async () => aPage(gallery));
 		instantiationService.stubPromise(IWorkbenchExtensionManagementService, 'getExtensionsControlManifest', {
-			malicious: [], search: [], deprecated: { 'pub.deprecated': { disallowInstall: true, additionalInfo: 'Legacy restriction' } }
+			malicious: [],
+			search: [],
+			deprecated: { 'pub.deprecated': { disallowInstall: true, additionalInfo: 'Legacy restriction' } }
 		});
 		testObject = await aWorkbenchService();
 		const states: { installable: boolean; autoUpdate: boolean }[] = [];
 		for (const enabled of [true, false, true]) {
 			await instantiationService.get(IConfigurationService).updateValue(MarketplaceDeprecationConfigKey, enabled);
 			const [extension] = (await testObject.queryGallery(CancellationToken.None)).firstPage;
-			states.push({ installable: await testObject.canInstall(extension) === true, autoUpdate: testObject.isAutoUpdateEnabledFor(extension) });
+			states.push({ installable: (await testObject.canInstall(extension)) === true, autoUpdate: testObject.isAutoUpdateEnabledFor(extension) });
 		}
 		gallery = aGalleryExtension('deprecated');
 		const [refreshed] = (await testObject.queryGallery(CancellationToken.None)).firstPage;
-		states.push({ installable: await testObject.canInstall(refreshed) === true, autoUpdate: testObject.isAutoUpdateEnabledFor(refreshed) });
-		assert.deepStrictEqual({ states, fallback: refreshed.deprecationInfo }, {
-			states: [
-				{ installable: true, autoUpdate: true },
-				{ installable: false, autoUpdate: false },
-				{ installable: true, autoUpdate: true },
-				{ installable: false, autoUpdate: false }
-			],
-			fallback: { disallowInstall: true, additionalInfo: 'Legacy restriction' }
-		});
+		states.push({ installable: (await testObject.canInstall(refreshed)) === true, autoUpdate: testObject.isAutoUpdateEnabledFor(refreshed) });
+		assert.deepStrictEqual(
+			{ states, fallback: refreshed.deprecationInfo },
+			{
+				states: [
+					{ installable: true, autoUpdate: true },
+					{ installable: false, autoUpdate: false },
+					{ installable: true, autoUpdate: true },
+					{ installable: false, autoUpdate: false }
+				],
+				fallback: { disallowInstall: true, additionalInfo: 'Legacy restriction' }
+			}
+		);
 	});
 
 	suite('installExtension waits for installed inventory', () => {
@@ -1271,23 +1538,41 @@ suite('ExtensionsWorkbenchServiceTest', () => {
 		]) {
 			test(name, async () => {
 				const gallery = aGalleryExtension('a', { version: '1.26.53' }, { isPreReleaseVersion: false });
-				const local = version ? aLocalExtension('a', { version }, {
-					isPreReleaseVersion: preRelease, preRelease, installedTimestamp: 1000
-				}) : undefined;
+				const local = version
+					? aLocalExtension(
+							'a',
+							{ version },
+							{
+								isPreReleaseVersion: preRelease,
+								preRelease,
+								installedTimestamp: 1000
+							}
+						)
+					: undefined;
 				const inventory = new DeferredPromise<ILocalExtension[]>();
-				instantiationService.stub(IExtensionManagementService, 'getInstalled', async () => [...await inventory.p]);
+				instantiationService.stub(IExtensionManagementService, 'getInstalled', async () => [...(await inventory.p)]);
 				instantiationService.stubPromise(IExtensionGalleryService, 'getExtensions', [gallery]);
 				instantiationService.stub(IProgressService, {
-					withProgress: (_options, task) => task({ report() { } })
+					withProgress: (_options, task) => task({ report() {} })
 				});
 				const installFromGallery = sinon.spy(async (extension: IGalleryExtension) => {
-					const installed = aLocalExtension(extension.name, { version: extension.version }, {
-						isPreReleaseVersion: extension.properties.isPreReleaseVersion, installedTimestamp: 2000
-					});
-					didInstallEvent.fire([{
-						identifier: installed.identifier, source: extension, local: installed,
-						operation: InstallOperation.Install, profileLocation: null!
-					}]);
+					const installed = aLocalExtension(
+						extension.name,
+						{ version: extension.version },
+						{
+							isPreReleaseVersion: extension.properties.isPreReleaseVersion,
+							installedTimestamp: 2000
+						}
+					);
+					didInstallEvent.fire([
+						{
+							identifier: installed.identifier,
+							source: extension,
+							local: installed,
+							operation: InstallOperation.Install,
+							profileLocation: null!
+						}
+					]);
 					return installed;
 				});
 				instantiationService.stub(IWorkbenchExtensionManagementService, 'installFromGallery', installFromGallery);
@@ -1306,21 +1591,24 @@ suite('ExtensionsWorkbenchServiceTest', () => {
 				await inventory.complete(local ? [local] : []);
 				await pending;
 
-				assert.deepStrictEqual({
-					installedBeforeInventoryLoaded,
-					installCount: installFromGallery.callCount,
-					version: testObject.local[0].version,
-					preRelease: testObject.local[0].local?.isPreReleaseVersion,
-					installedTimestamp: testObject.local[0].local?.installedTimestamp,
-					enablement: testObject.local[0].enablementState
-				}, {
-					installedBeforeInventoryLoaded: false,
-					installCount: local ? 0 : 1,
-					version: version ?? gallery.version,
-					preRelease,
-					installedTimestamp: local ? 1000 : 2000,
-					enablement: EnablementState.EnabledGlobally
-				});
+				assert.deepStrictEqual(
+					{
+						installedBeforeInventoryLoaded,
+						installCount: installFromGallery.callCount,
+						version: testObject.local[0].version,
+						preRelease: testObject.local[0].local?.isPreReleaseVersion,
+						installedTimestamp: testObject.local[0].local?.installedTimestamp,
+						enablement: testObject.local[0].enablementState
+					},
+					{
+						installedBeforeInventoryLoaded: false,
+						installCount: local ? 0 : 1,
+						version: version ?? gallery.version,
+						preRelease,
+						installedTimestamp: local ? 1000 : 2000,
+						enablement: EnablementState.EnabledGlobally
+					}
+				);
 			});
 		}
 	});
@@ -1338,7 +1626,15 @@ suite('ExtensionsWorkbenchServiceTest', () => {
 		const promise = Event.toPromise(testObject.onChange);
 
 		// Installed
-		didInstallEvent.fire([{ identifier: gallery.identifier, source: gallery, operation: InstallOperation.Install, local: aLocalExtension(gallery.name, gallery, gallery), profileLocation: null! }]);
+		didInstallEvent.fire([
+			{
+				identifier: gallery.identifier,
+				source: gallery,
+				operation: InstallOperation.Install,
+				local: aLocalExtension(gallery.name, gallery, gallery),
+				profileLocation: null!
+			}
+		]);
 
 		await promise;
 	});
@@ -1390,7 +1686,9 @@ suite('ExtensionsWorkbenchServiceTest', () => {
 	});
 
 	test('test uninstalled extensions are always enabled', async () => {
-		return instantiationService.get(IWorkbenchExtensionEnablementService).setEnablement([aLocalExtension('b')], EnablementState.DisabledGlobally)
+		return instantiationService
+			.get(IWorkbenchExtensionEnablementService)
+			.setEnablement([aLocalExtension('b')], EnablementState.DisabledGlobally)
 			.then(() => instantiationService.get(IWorkbenchExtensionEnablementService).setEnablement([aLocalExtension('c')], EnablementState.DisabledWorkspace))
 			.then(async () => {
 				testObject = await aWorkbenchService();
@@ -1403,7 +1701,9 @@ suite('ExtensionsWorkbenchServiceTest', () => {
 	});
 
 	test('test enablement state installed enabled extension', async () => {
-		return instantiationService.get(IWorkbenchExtensionEnablementService).setEnablement([aLocalExtension('b')], EnablementState.DisabledGlobally)
+		return instantiationService
+			.get(IWorkbenchExtensionEnablementService)
+			.setEnablement([aLocalExtension('b')], EnablementState.DisabledGlobally)
 			.then(() => instantiationService.get(IWorkbenchExtensionEnablementService).setEnablement([aLocalExtension('c')], EnablementState.DisabledWorkspace))
 			.then(async () => {
 				instantiationService.stubPromise(IExtensionManagementService, 'getInstalled', [aLocalExtension('a')]);
@@ -1417,7 +1717,9 @@ suite('ExtensionsWorkbenchServiceTest', () => {
 
 	test('test workspace disabled extension', async () => {
 		const extensionA = aLocalExtension('a');
-		return instantiationService.get(IWorkbenchExtensionEnablementService).setEnablement([aLocalExtension('b')], EnablementState.DisabledGlobally)
+		return instantiationService
+			.get(IWorkbenchExtensionEnablementService)
+			.setEnablement([aLocalExtension('b')], EnablementState.DisabledGlobally)
 			.then(() => instantiationService.get(IWorkbenchExtensionEnablementService).setEnablement([aLocalExtension('d')], EnablementState.DisabledGlobally))
 			.then(() => instantiationService.get(IWorkbenchExtensionEnablementService).setEnablement([extensionA], EnablementState.DisabledWorkspace))
 			.then(() => instantiationService.get(IWorkbenchExtensionEnablementService).setEnablement([aLocalExtension('e')], EnablementState.DisabledWorkspace))
@@ -1433,7 +1735,9 @@ suite('ExtensionsWorkbenchServiceTest', () => {
 
 	test('test globally disabled extension', async () => {
 		const localExtension = aLocalExtension('a');
-		return instantiationService.get(IWorkbenchExtensionEnablementService).setEnablement([localExtension], EnablementState.DisabledGlobally)
+		return instantiationService
+			.get(IWorkbenchExtensionEnablementService)
+			.setEnablement([localExtension], EnablementState.DisabledGlobally)
 			.then(() => instantiationService.get(IWorkbenchExtensionEnablementService).setEnablement([aLocalExtension('d')], EnablementState.DisabledGlobally))
 			.then(() => instantiationService.get(IWorkbenchExtensionEnablementService).setEnablement([aLocalExtension('c')], EnablementState.DisabledWorkspace))
 			.then(async () => {
@@ -1447,30 +1751,32 @@ suite('ExtensionsWorkbenchServiceTest', () => {
 	});
 
 	test('test enablement state is updated for user extensions', async () => {
-		return instantiationService.get(IWorkbenchExtensionEnablementService).setEnablement([aLocalExtension('c')], EnablementState.DisabledGlobally)
+		return instantiationService
+			.get(IWorkbenchExtensionEnablementService)
+			.setEnablement([aLocalExtension('c')], EnablementState.DisabledGlobally)
 			.then(() => instantiationService.get(IWorkbenchExtensionEnablementService).setEnablement([aLocalExtension('b')], EnablementState.DisabledWorkspace))
 			.then(async () => {
 				instantiationService.stubPromise(IExtensionManagementService, 'getInstalled', [aLocalExtension('a')]);
 				testObject = await aWorkbenchService();
-				return testObject.setEnablement(testObject.local[0], EnablementState.DisabledWorkspace)
-					.then(() => {
-						const actual = testObject.local[0];
-						assert.strictEqual(actual.enablementState, EnablementState.DisabledWorkspace);
-					});
+				return testObject.setEnablement(testObject.local[0], EnablementState.DisabledWorkspace).then(() => {
+					const actual = testObject.local[0];
+					assert.strictEqual(actual.enablementState, EnablementState.DisabledWorkspace);
+				});
 			});
 	});
 
 	test('test enable extension globally when extension is disabled for workspace', async () => {
 		const localExtension = aLocalExtension('a');
-		return instantiationService.get(IWorkbenchExtensionEnablementService).setEnablement([localExtension], EnablementState.DisabledWorkspace)
+		return instantiationService
+			.get(IWorkbenchExtensionEnablementService)
+			.setEnablement([localExtension], EnablementState.DisabledWorkspace)
 			.then(async () => {
 				instantiationService.stubPromise(IExtensionManagementService, 'getInstalled', [localExtension]);
 				testObject = await aWorkbenchService();
-				return testObject.setEnablement(testObject.local[0], EnablementState.EnabledGlobally)
-					.then(() => {
-						const actual = testObject.local[0];
-						assert.strictEqual(actual.enablementState, EnablementState.EnabledGlobally);
-					});
+				return testObject.setEnablement(testObject.local[0], EnablementState.EnabledGlobally).then(() => {
+					const actual = testObject.local[0];
+					assert.strictEqual(actual.enablementState, EnablementState.EnabledGlobally);
+				});
 			});
 	});
 
@@ -1478,33 +1784,35 @@ suite('ExtensionsWorkbenchServiceTest', () => {
 		instantiationService.stubPromise(IExtensionManagementService, 'getInstalled', [aLocalExtension('a')]);
 		testObject = await aWorkbenchService();
 
-		return testObject.setEnablement(testObject.local[0], EnablementState.DisabledGlobally)
-			.then(() => {
-				const actual = testObject.local[0];
-				assert.strictEqual(actual.enablementState, EnablementState.DisabledGlobally);
-			});
+		return testObject.setEnablement(testObject.local[0], EnablementState.DisabledGlobally).then(() => {
+			const actual = testObject.local[0];
+			assert.strictEqual(actual.enablementState, EnablementState.DisabledGlobally);
+		});
 	});
 
 	test('test system extensions can be disabled', async () => {
 		instantiationService.stubPromise(IExtensionManagementService, 'getInstalled', [aLocalExtension('a', {}, { type: ExtensionType.System })]);
 		testObject = await aWorkbenchService();
 
-		return testObject.setEnablement(testObject.local[0], EnablementState.DisabledGlobally)
-			.then(() => {
-				const actual = testObject.local[0];
-				assert.strictEqual(actual.enablementState, EnablementState.DisabledGlobally);
-			});
+		return testObject.setEnablement(testObject.local[0], EnablementState.DisabledGlobally).then(() => {
+			const actual = testObject.local[0];
+			assert.strictEqual(actual.enablementState, EnablementState.DisabledGlobally);
+		});
 	});
 
 	test('test enablement state is updated on change from outside', async () => {
 		const localExtension = aLocalExtension('a');
-		return instantiationService.get(IWorkbenchExtensionEnablementService).setEnablement([aLocalExtension('c')], EnablementState.DisabledGlobally)
+		return instantiationService
+			.get(IWorkbenchExtensionEnablementService)
+			.setEnablement([aLocalExtension('c')], EnablementState.DisabledGlobally)
 			.then(() => instantiationService.get(IWorkbenchExtensionEnablementService).setEnablement([aLocalExtension('b')], EnablementState.DisabledWorkspace))
 			.then(async () => {
 				instantiationService.stubPromise(IExtensionManagementService, 'getInstalled', [localExtension]);
 				testObject = await aWorkbenchService();
 
-				return instantiationService.get(IWorkbenchExtensionEnablementService).setEnablement([localExtension], EnablementState.DisabledGlobally)
+				return instantiationService
+					.get(IWorkbenchExtensionEnablementService)
+					.setEnablement([localExtension], EnablementState.DisabledGlobally)
 					.then(() => {
 						const actual = testObject.local[0];
 						assert.strictEqual(actual.enablementState, EnablementState.DisabledGlobally);
@@ -1517,18 +1825,19 @@ suite('ExtensionsWorkbenchServiceTest', () => {
 		const extensionB = aLocalExtension('b');
 		const extensionC = aLocalExtension('c');
 
-		return instantiationService.get(IWorkbenchExtensionEnablementService).setEnablement([extensionA], EnablementState.EnabledGlobally)
+		return instantiationService
+			.get(IWorkbenchExtensionEnablementService)
+			.setEnablement([extensionA], EnablementState.EnabledGlobally)
 			.then(() => instantiationService.get(IWorkbenchExtensionEnablementService).setEnablement([extensionB], EnablementState.EnabledGlobally))
 			.then(() => instantiationService.get(IWorkbenchExtensionEnablementService).setEnablement([extensionC], EnablementState.EnabledGlobally))
 			.then(async () => {
 				instantiationService.stubPromise(IExtensionManagementService, 'getInstalled', [extensionA, extensionB, extensionC]);
 				testObject = await aWorkbenchService();
 
-				return testObject.setEnablement(testObject.local[0], EnablementState.DisabledGlobally)
-					.then(() => {
-						assert.strictEqual(testObject.local[0].enablementState, EnablementState.DisabledGlobally);
-						assert.strictEqual(testObject.local[1].enablementState, EnablementState.EnabledGlobally);
-					});
+				return testObject.setEnablement(testObject.local[0], EnablementState.DisabledGlobally).then(() => {
+					assert.strictEqual(testObject.local[0].enablementState, EnablementState.DisabledGlobally);
+					assert.strictEqual(testObject.local[1].enablementState, EnablementState.EnabledGlobally);
+				});
 			});
 	});
 
@@ -1537,18 +1846,19 @@ suite('ExtensionsWorkbenchServiceTest', () => {
 		const extensionB = aLocalExtension('b');
 		const extensionC = aLocalExtension('c');
 
-		return instantiationService.get(IWorkbenchExtensionEnablementService).setEnablement([extensionA], EnablementState.EnabledGlobally)
+		return instantiationService
+			.get(IWorkbenchExtensionEnablementService)
+			.setEnablement([extensionA], EnablementState.EnabledGlobally)
 			.then(() => instantiationService.get(IWorkbenchExtensionEnablementService).setEnablement([extensionB], EnablementState.EnabledGlobally))
 			.then(() => instantiationService.get(IWorkbenchExtensionEnablementService).setEnablement([extensionC], EnablementState.EnabledGlobally))
 			.then(async () => {
 				instantiationService.stubPromise(IExtensionManagementService, 'getInstalled', [extensionA, extensionB, extensionC]);
 				testObject = await aWorkbenchService();
 
-				return testObject.setEnablement(testObject.local[0], EnablementState.DisabledGlobally)
-					.then(() => {
-						assert.strictEqual(testObject.local[0].enablementState, EnablementState.DisabledGlobally);
-						assert.strictEqual(testObject.local[1].enablementState, EnablementState.DisabledGlobally);
-					});
+				return testObject.setEnablement(testObject.local[0], EnablementState.DisabledGlobally).then(() => {
+					assert.strictEqual(testObject.local[0].enablementState, EnablementState.DisabledGlobally);
+					assert.strictEqual(testObject.local[1].enablementState, EnablementState.DisabledGlobally);
+				});
 			});
 	});
 
@@ -1557,18 +1867,19 @@ suite('ExtensionsWorkbenchServiceTest', () => {
 		const extensionB = aLocalExtension('b');
 		const extensionC = aLocalExtension('c');
 
-		return instantiationService.get(IWorkbenchExtensionEnablementService).setEnablement([extensionA], EnablementState.EnabledGlobally)
+		return instantiationService
+			.get(IWorkbenchExtensionEnablementService)
+			.setEnablement([extensionA], EnablementState.EnabledGlobally)
 			.then(() => instantiationService.get(IWorkbenchExtensionEnablementService).setEnablement([extensionB], EnablementState.EnabledGlobally))
 			.then(() => instantiationService.get(IWorkbenchExtensionEnablementService).setEnablement([extensionC], EnablementState.EnabledGlobally))
 			.then(async () => {
 				instantiationService.stubPromise(IExtensionManagementService, 'getInstalled', [extensionA, extensionB, extensionC]);
 				testObject = await aWorkbenchService();
 
-				return testObject.setEnablement(testObject.local[0], EnablementState.DisabledGlobally)
-					.then(() => {
-						assert.strictEqual(testObject.local[0].enablementState, EnablementState.DisabledGlobally);
-						assert.strictEqual(testObject.local[1].enablementState, EnablementState.DisabledGlobally);
-					});
+				return testObject.setEnablement(testObject.local[0], EnablementState.DisabledGlobally).then(() => {
+					assert.strictEqual(testObject.local[0].enablementState, EnablementState.DisabledGlobally);
+					assert.strictEqual(testObject.local[1].enablementState, EnablementState.DisabledGlobally);
+				});
 			});
 	});
 
@@ -1583,13 +1894,18 @@ suite('ExtensionsWorkbenchServiceTest', () => {
 				return null!;
 			}
 		});
-		return instantiationService.get(IWorkbenchExtensionEnablementService).setEnablement([extensionA], EnablementState.EnabledGlobally)
+		return instantiationService
+			.get(IWorkbenchExtensionEnablementService)
+			.setEnablement([extensionA], EnablementState.EnabledGlobally)
 			.then(() => instantiationService.get(IWorkbenchExtensionEnablementService).setEnablement([extensionB], EnablementState.EnabledGlobally))
 			.then(() => instantiationService.get(IWorkbenchExtensionEnablementService).setEnablement([extensionC], EnablementState.EnabledGlobally))
 			.then(async () => {
 				instantiationService.stubPromise(IExtensionManagementService, 'getInstalled', [extensionA, extensionB, extensionC]);
 				testObject = await aWorkbenchService();
-				return testObject.setEnablement(testObject.local[1], EnablementState.DisabledGlobally).then(() => assert.fail('Should fail'), error => assert.ok(true));
+				return testObject.setEnablement(testObject.local[1], EnablementState.DisabledGlobally).then(
+					() => assert.fail('Should fail'),
+					error => assert.ok(true)
+				);
 			});
 	});
 
@@ -1603,7 +1919,9 @@ suite('ExtensionsWorkbenchServiceTest', () => {
 				return Promise.resolve({ result: true });
 			}
 		});
-		return instantiationService.get(IWorkbenchExtensionEnablementService).setEnablement([extensionA], EnablementState.EnabledGlobally)
+		return instantiationService
+			.get(IWorkbenchExtensionEnablementService)
+			.setEnablement([extensionA], EnablementState.EnabledGlobally)
 			.then(() => instantiationService.get(IWorkbenchExtensionEnablementService).setEnablement([extensionB], EnablementState.EnabledGlobally))
 			.then(() => instantiationService.get(IWorkbenchExtensionEnablementService).setEnablement([extensionC], EnablementState.EnabledGlobally))
 			.then(async () => {
@@ -1620,16 +1938,17 @@ suite('ExtensionsWorkbenchServiceTest', () => {
 		const extensionB = aLocalExtension('b');
 		const extensionC = aLocalExtension('c');
 
-		return instantiationService.get(IWorkbenchExtensionEnablementService).setEnablement([extensionA], EnablementState.EnabledGlobally)
+		return instantiationService
+			.get(IWorkbenchExtensionEnablementService)
+			.setEnablement([extensionA], EnablementState.EnabledGlobally)
 			.then(() => instantiationService.get(IWorkbenchExtensionEnablementService).setEnablement([extensionB], EnablementState.EnabledGlobally))
 			.then(() => instantiationService.get(IWorkbenchExtensionEnablementService).setEnablement([extensionC], EnablementState.EnabledGlobally))
 			.then(async () => {
 				instantiationService.stubPromise(IExtensionManagementService, 'getInstalled', [extensionA, extensionB, extensionC]);
 				testObject = await aWorkbenchService();
-				return testObject.setEnablement(testObject.local[1], EnablementState.DisabledGlobally)
-					.then(() => {
-						assert.strictEqual(testObject.local[1].enablementState, EnablementState.DisabledGlobally);
-					});
+				return testObject.setEnablement(testObject.local[1], EnablementState.DisabledGlobally).then(() => {
+					assert.strictEqual(testObject.local[1].enablementState, EnablementState.DisabledGlobally);
+				});
 			});
 	});
 
@@ -1638,7 +1957,9 @@ suite('ExtensionsWorkbenchServiceTest', () => {
 		const extensionB = aLocalExtension('b');
 		const extensionC = aLocalExtension('c');
 
-		return instantiationService.get(IWorkbenchExtensionEnablementService).setEnablement([extensionA], EnablementState.EnabledGlobally)
+		return instantiationService
+			.get(IWorkbenchExtensionEnablementService)
+			.setEnablement([extensionA], EnablementState.EnabledGlobally)
 			.then(() => instantiationService.get(IWorkbenchExtensionEnablementService).setEnablement([extensionB], EnablementState.EnabledGlobally))
 			.then(() => instantiationService.get(IWorkbenchExtensionEnablementService).setEnablement([extensionC], EnablementState.EnabledGlobally))
 			.then(async () => {
@@ -1646,12 +1967,11 @@ suite('ExtensionsWorkbenchServiceTest', () => {
 				const target = sinon.spy();
 				testObject = await aWorkbenchService();
 
-				return testObject.setEnablement([testObject.local[1], testObject.local[0]], EnablementState.DisabledGlobally)
-					.then(() => {
-						assert.ok(!target.called);
-						assert.strictEqual(testObject.local[0].enablementState, EnablementState.DisabledGlobally);
-						assert.strictEqual(testObject.local[1].enablementState, EnablementState.DisabledGlobally);
-					});
+				return testObject.setEnablement([testObject.local[1], testObject.local[0]], EnablementState.DisabledGlobally).then(() => {
+					assert.ok(!target.called);
+					assert.strictEqual(testObject.local[0].enablementState, EnablementState.DisabledGlobally);
+					assert.strictEqual(testObject.local[1].enablementState, EnablementState.DisabledGlobally);
+				});
 			});
 	});
 
@@ -1660,7 +1980,9 @@ suite('ExtensionsWorkbenchServiceTest', () => {
 		const extensionB = aLocalExtension('b');
 		const extensionC = aLocalExtension('c');
 
-		return instantiationService.get(IWorkbenchExtensionEnablementService).setEnablement([extensionA], EnablementState.DisabledGlobally)
+		return instantiationService
+			.get(IWorkbenchExtensionEnablementService)
+			.setEnablement([extensionA], EnablementState.DisabledGlobally)
 			.then(() => instantiationService.get(IWorkbenchExtensionEnablementService).setEnablement([extensionB], EnablementState.DisabledGlobally))
 			.then(() => instantiationService.get(IWorkbenchExtensionEnablementService).setEnablement([extensionC], EnablementState.DisabledGlobally))
 			.then(async () => {
@@ -1668,12 +1990,11 @@ suite('ExtensionsWorkbenchServiceTest', () => {
 				const target = sinon.spy();
 				testObject = await aWorkbenchService();
 
-				return testObject.setEnablement([testObject.local[1], testObject.local[0]], EnablementState.EnabledGlobally)
-					.then(() => {
-						assert.ok(!target.called);
-						assert.strictEqual(testObject.local[0].enablementState, EnablementState.EnabledGlobally);
-						assert.strictEqual(testObject.local[1].enablementState, EnablementState.EnabledGlobally);
-					});
+				return testObject.setEnablement([testObject.local[1], testObject.local[0]], EnablementState.EnabledGlobally).then(() => {
+					assert.ok(!target.called);
+					assert.strictEqual(testObject.local[0].enablementState, EnablementState.EnabledGlobally);
+					assert.strictEqual(testObject.local[1].enablementState, EnablementState.EnabledGlobally);
+				});
 			});
 	});
 
@@ -1682,17 +2003,18 @@ suite('ExtensionsWorkbenchServiceTest', () => {
 		const extensionB = aLocalExtension('b');
 		const extensionC = aLocalExtension('c', { extensionDependencies: ['pub.b'] });
 
-		return instantiationService.get(IWorkbenchExtensionEnablementService).setEnablement([extensionA], EnablementState.EnabledGlobally)
+		return instantiationService
+			.get(IWorkbenchExtensionEnablementService)
+			.setEnablement([extensionA], EnablementState.EnabledGlobally)
 			.then(() => instantiationService.get(IWorkbenchExtensionEnablementService).setEnablement([extensionB], EnablementState.EnabledGlobally))
 			.then(() => instantiationService.get(IWorkbenchExtensionEnablementService).setEnablement([extensionC], EnablementState.EnabledGlobally))
 			.then(async () => {
 				instantiationService.stubPromise(IExtensionManagementService, 'getInstalled', [extensionA, extensionB, extensionC]);
 				testObject = await aWorkbenchService();
 
-				return testObject.setEnablement(testObject.local[0], EnablementState.DisabledGlobally)
-					.then(() => {
-						assert.strictEqual(testObject.local[0].enablementState, EnablementState.DisabledGlobally);
-					});
+				return testObject.setEnablement(testObject.local[0], EnablementState.DisabledGlobally).then(() => {
+					assert.strictEqual(testObject.local[0].enablementState, EnablementState.DisabledGlobally);
+				});
 			});
 	});
 
@@ -1701,17 +2023,18 @@ suite('ExtensionsWorkbenchServiceTest', () => {
 		const extensionB = aLocalExtension('b');
 		const extensionC = aLocalExtension('c', { extensionDependencies: ['pub.b'] });
 
-		return instantiationService.get(IWorkbenchExtensionEnablementService).setEnablement([extensionA], EnablementState.EnabledGlobally)
+		return instantiationService
+			.get(IWorkbenchExtensionEnablementService)
+			.setEnablement([extensionA], EnablementState.EnabledGlobally)
 			.then(() => instantiationService.get(IWorkbenchExtensionEnablementService).setEnablement([extensionB], EnablementState.EnabledGlobally))
 			.then(() => instantiationService.get(IWorkbenchExtensionEnablementService).setEnablement([extensionC], EnablementState.DisabledGlobally))
 			.then(async () => {
 				instantiationService.stubPromise(IExtensionManagementService, 'getInstalled', [extensionA, extensionB, extensionC]);
 				testObject = await aWorkbenchService();
 
-				return testObject.setEnablement(testObject.local[0], EnablementState.DisabledGlobally)
-					.then(() => {
-						assert.strictEqual(testObject.local[0].enablementState, EnablementState.DisabledGlobally);
-					});
+				return testObject.setEnablement(testObject.local[0], EnablementState.DisabledGlobally).then(() => {
+					assert.strictEqual(testObject.local[0].enablementState, EnablementState.DisabledGlobally);
+				});
 			});
 	});
 
@@ -1726,15 +2049,19 @@ suite('ExtensionsWorkbenchServiceTest', () => {
 				return null!;
 			}
 		});
-		return instantiationService.get(IWorkbenchExtensionEnablementService).setEnablement([extensionA], EnablementState.EnabledGlobally)
+		return instantiationService
+			.get(IWorkbenchExtensionEnablementService)
+			.setEnablement([extensionA], EnablementState.EnabledGlobally)
 			.then(() => instantiationService.get(IWorkbenchExtensionEnablementService).setEnablement([extensionB], EnablementState.EnabledGlobally))
 			.then(() => instantiationService.get(IWorkbenchExtensionEnablementService).setEnablement([extensionC], EnablementState.EnabledGlobally))
 			.then(async () => {
 				instantiationService.stubPromise(IExtensionManagementService, 'getInstalled', [extensionA, extensionB, extensionC]);
 				testObject = await aWorkbenchService();
 
-				return testObject.setEnablement(testObject.local[0], EnablementState.DisabledGlobally)
-					.then(() => assert.fail('An extension with dependent should not be disabled'), () => null);
+				return testObject.setEnablement(testObject.local[0], EnablementState.DisabledGlobally).then(
+					() => assert.fail('An extension with dependent should not be disabled'),
+					() => null
+				);
 			});
 	});
 
@@ -1743,7 +2070,9 @@ suite('ExtensionsWorkbenchServiceTest', () => {
 		const extensionB = aLocalExtension('b');
 		const extensionC = aLocalExtension('c', { extensionDependencies: ['pub.b'] });
 
-		return instantiationService.get(IWorkbenchExtensionEnablementService).setEnablement([extensionA], EnablementState.EnabledGlobally)
+		return instantiationService
+			.get(IWorkbenchExtensionEnablementService)
+			.setEnablement([extensionA], EnablementState.EnabledGlobally)
 			.then(() => instantiationService.get(IWorkbenchExtensionEnablementService).setEnablement([extensionB], EnablementState.DisabledGlobally))
 			.then(() => instantiationService.get(IWorkbenchExtensionEnablementService).setEnablement([extensionC], EnablementState.EnabledGlobally))
 			.then(async () => {
@@ -1751,7 +2080,8 @@ suite('ExtensionsWorkbenchServiceTest', () => {
 
 				testObject = await aWorkbenchService();
 
-				return testObject.setEnablement(testObject.local[0], EnablementState.DisabledGlobally)
+				return testObject
+					.setEnablement(testObject.local[0], EnablementState.DisabledGlobally)
 					.then(() => assert.strictEqual(testObject.local[0].enablementState, EnablementState.DisabledGlobally));
 			});
 	});
@@ -1767,14 +2097,18 @@ suite('ExtensionsWorkbenchServiceTest', () => {
 				return null!;
 			}
 		});
-		return instantiationService.get(IWorkbenchExtensionEnablementService).setEnablement([extensionA], EnablementState.EnabledGlobally)
+		return instantiationService
+			.get(IWorkbenchExtensionEnablementService)
+			.setEnablement([extensionA], EnablementState.EnabledGlobally)
 			.then(() => instantiationService.get(IWorkbenchExtensionEnablementService).setEnablement([extensionB], EnablementState.EnabledGlobally))
 			.then(() => instantiationService.get(IWorkbenchExtensionEnablementService).setEnablement([extensionC], EnablementState.EnabledGlobally))
 			.then(async () => {
 				instantiationService.stubPromise(IExtensionManagementService, 'getInstalled', [extensionA, extensionB, extensionC]);
 				testObject = await aWorkbenchService();
-				return testObject.setEnablement(testObject.local[0], EnablementState.DisabledGlobally)
-					.then(() => assert.fail('An extension with dependent should not be disabled'), () => null);
+				return testObject.setEnablement(testObject.local[0], EnablementState.DisabledGlobally).then(
+					() => assert.fail('An extension with dependent should not be disabled'),
+					() => null
+				);
 			});
 	});
 
@@ -1799,9 +2133,15 @@ suite('ExtensionsWorkbenchServiceTest', () => {
 		instantiationService.stub(IExtensionService, {
 			onDidChangeExtensions: Event.None,
 			extensions: [runningExtension],
-			canAddExtension() { return false; },
-			canRemoveExtension() { return false; },
-			async whenInstalledExtensionsRegistered() { return true; }
+			canAddExtension() {
+				return false;
+			},
+			canRemoveExtension() {
+				return false;
+			},
+			async whenInstalledExtensionsRegistered() {
+				return true;
+			}
 		});
 
 		testObject = await aWorkbenchService();
@@ -1833,9 +2173,15 @@ suite('ExtensionsWorkbenchServiceTest', () => {
 		instantiationService.stub(IExtensionService, {
 			onDidChangeExtensions: Event.None,
 			extensions: [runningExtension],
-			canAddExtension() { return false; },
-			canRemoveExtension() { return false; },
-			async whenInstalledExtensionsRegistered() { return true; }
+			canAddExtension() {
+				return false;
+			},
+			canRemoveExtension() {
+				return false;
+			},
+			async whenInstalledExtensionsRegistered() {
+				return true;
+			}
 		});
 
 		testObject = await aWorkbenchService();
@@ -1851,18 +2197,19 @@ suite('ExtensionsWorkbenchServiceTest', () => {
 		const extensionB = aLocalExtension('b');
 		const extensionC = aLocalExtension('c');
 
-		return instantiationService.get(IWorkbenchExtensionEnablementService).setEnablement([extensionA], EnablementState.DisabledGlobally)
+		return instantiationService
+			.get(IWorkbenchExtensionEnablementService)
+			.setEnablement([extensionA], EnablementState.DisabledGlobally)
 			.then(() => instantiationService.get(IWorkbenchExtensionEnablementService).setEnablement([extensionB], EnablementState.DisabledGlobally))
 			.then(() => instantiationService.get(IWorkbenchExtensionEnablementService).setEnablement([extensionC], EnablementState.DisabledGlobally))
 			.then(async () => {
 				instantiationService.stubPromise(IExtensionManagementService, 'getInstalled', [extensionA, extensionB, extensionC]);
 				testObject = await aWorkbenchService();
 
-				return testObject.setEnablement(testObject.local[0], EnablementState.EnabledGlobally)
-					.then(() => {
-						assert.strictEqual(testObject.local[0].enablementState, EnablementState.EnabledGlobally);
-						assert.strictEqual(testObject.local[1].enablementState, EnablementState.EnabledGlobally);
-					});
+				return testObject.setEnablement(testObject.local[0], EnablementState.EnabledGlobally).then(() => {
+					assert.strictEqual(testObject.local[0].enablementState, EnablementState.EnabledGlobally);
+					assert.strictEqual(testObject.local[1].enablementState, EnablementState.EnabledGlobally);
+				});
 			});
 	});
 
@@ -1871,7 +2218,9 @@ suite('ExtensionsWorkbenchServiceTest', () => {
 		const extensionB = aLocalExtension('b');
 		const extensionC = aLocalExtension('c');
 
-		return instantiationService.get(IWorkbenchExtensionEnablementService).setEnablement([extensionA], EnablementState.DisabledGlobally)
+		return instantiationService
+			.get(IWorkbenchExtensionEnablementService)
+			.setEnablement([extensionA], EnablementState.DisabledGlobally)
 			.then(() => instantiationService.get(IWorkbenchExtensionEnablementService).setEnablement([extensionB], EnablementState.EnabledGlobally))
 			.then(() => instantiationService.get(IWorkbenchExtensionEnablementService).setEnablement([extensionC], EnablementState.DisabledGlobally))
 			.then(async () => {
@@ -1879,11 +2228,10 @@ suite('ExtensionsWorkbenchServiceTest', () => {
 				const target = sinon.spy();
 				testObject = await aWorkbenchService();
 
-				return testObject.setEnablement(testObject.local[0], EnablementState.EnabledGlobally)
-					.then(() => {
-						assert.ok(!target.called);
-						assert.strictEqual(testObject.local[0].enablementState, EnablementState.EnabledGlobally);
-					});
+				return testObject.setEnablement(testObject.local[0], EnablementState.EnabledGlobally).then(() => {
+					assert.ok(!target.called);
+					assert.strictEqual(testObject.local[0].enablementState, EnablementState.EnabledGlobally);
+				});
 			});
 	});
 
@@ -1892,7 +2240,9 @@ suite('ExtensionsWorkbenchServiceTest', () => {
 		const extensionB = aLocalExtension('b');
 		const extensionC = aLocalExtension('c');
 
-		return instantiationService.get(IWorkbenchExtensionEnablementService).setEnablement([extensionA], EnablementState.DisabledGlobally)
+		return instantiationService
+			.get(IWorkbenchExtensionEnablementService)
+			.setEnablement([extensionA], EnablementState.DisabledGlobally)
 			.then(() => instantiationService.get(IWorkbenchExtensionEnablementService).setEnablement([extensionB], EnablementState.DisabledGlobally))
 			.then(() => instantiationService.get(IWorkbenchExtensionEnablementService).setEnablement([extensionC], EnablementState.DisabledGlobally))
 			.then(async () => {
@@ -1900,12 +2250,11 @@ suite('ExtensionsWorkbenchServiceTest', () => {
 				const target = sinon.spy();
 				testObject = await aWorkbenchService();
 
-				return testObject.setEnablement([testObject.local[1], testObject.local[0]], EnablementState.EnabledGlobally)
-					.then(() => {
-						assert.ok(!target.called);
-						assert.strictEqual(testObject.local[0].enablementState, EnablementState.EnabledGlobally);
-						assert.strictEqual(testObject.local[1].enablementState, EnablementState.EnabledGlobally);
-					});
+				return testObject.setEnablement([testObject.local[1], testObject.local[0]], EnablementState.EnabledGlobally).then(() => {
+					assert.ok(!target.called);
+					assert.strictEqual(testObject.local[0].enablementState, EnablementState.EnabledGlobally);
+					assert.strictEqual(testObject.local[1].enablementState, EnablementState.EnabledGlobally);
+				});
 			});
 	});
 
@@ -1914,7 +2263,9 @@ suite('ExtensionsWorkbenchServiceTest', () => {
 		const extensionB = aLocalExtension('b', { extensionDependencies: ['pub.c'] });
 		const extensionC = aLocalExtension('c', { extensionDependencies: ['pub.a'] });
 
-		return instantiationService.get(IWorkbenchExtensionEnablementService).setEnablement([extensionA], EnablementState.DisabledGlobally)
+		return instantiationService
+			.get(IWorkbenchExtensionEnablementService)
+			.setEnablement([extensionA], EnablementState.DisabledGlobally)
 			.then(() => instantiationService.get(IWorkbenchExtensionEnablementService).setEnablement([extensionB], EnablementState.DisabledGlobally))
 			.then(() => instantiationService.get(IWorkbenchExtensionEnablementService).setEnablement([extensionC], EnablementState.DisabledGlobally))
 			.then(async () => {
@@ -1922,17 +2273,18 @@ suite('ExtensionsWorkbenchServiceTest', () => {
 
 				testObject = await aWorkbenchService();
 
-				return testObject.setEnablement(testObject.local[0], EnablementState.EnabledGlobally)
-					.then(() => {
-						assert.strictEqual(testObject.local[0].enablementState, EnablementState.EnabledGlobally);
-						assert.strictEqual(testObject.local[1].enablementState, EnablementState.EnabledGlobally);
-						assert.strictEqual(testObject.local[2].enablementState, EnablementState.EnabledGlobally);
-					});
+				return testObject.setEnablement(testObject.local[0], EnablementState.EnabledGlobally).then(() => {
+					assert.strictEqual(testObject.local[0].enablementState, EnablementState.EnabledGlobally);
+					assert.strictEqual(testObject.local[1].enablementState, EnablementState.EnabledGlobally);
+					assert.strictEqual(testObject.local[2].enablementState, EnablementState.EnabledGlobally);
+				});
 			});
 	});
 
 	test('test change event is fired when disablement flags are changed', async () => {
-		return instantiationService.get(IWorkbenchExtensionEnablementService).setEnablement([aLocalExtension('c')], EnablementState.DisabledGlobally)
+		return instantiationService
+			.get(IWorkbenchExtensionEnablementService)
+			.setEnablement([aLocalExtension('c')], EnablementState.DisabledGlobally)
 			.then(() => instantiationService.get(IWorkbenchExtensionEnablementService).setEnablement([aLocalExtension('b')], EnablementState.DisabledWorkspace))
 			.then(async () => {
 				instantiationService.stubPromise(IExtensionManagementService, 'getInstalled', [aLocalExtension('a')]);
@@ -1940,14 +2292,15 @@ suite('ExtensionsWorkbenchServiceTest', () => {
 				const target = sinon.spy();
 				disposableStore.add(testObject.onChange(target));
 
-				return testObject.setEnablement(testObject.local[0], EnablementState.DisabledGlobally)
-					.then(() => assert.ok(target.calledOnce));
+				return testObject.setEnablement(testObject.local[0], EnablementState.DisabledGlobally).then(() => assert.ok(target.calledOnce));
 			});
 	});
 
 	test('test change event is fired when disablement flags are changed from outside', async () => {
 		const localExtension = aLocalExtension('a');
-		return instantiationService.get(IWorkbenchExtensionEnablementService).setEnablement([aLocalExtension('c')], EnablementState.DisabledGlobally)
+		return instantiationService
+			.get(IWorkbenchExtensionEnablementService)
+			.setEnablement([aLocalExtension('c')], EnablementState.DisabledGlobally)
 			.then(() => instantiationService.get(IWorkbenchExtensionEnablementService).setEnablement([aLocalExtension('b')], EnablementState.DisabledWorkspace))
 			.then(async () => {
 				instantiationService.stubPromise(IExtensionManagementService, 'getInstalled', [localExtension]);
@@ -1955,7 +2308,9 @@ suite('ExtensionsWorkbenchServiceTest', () => {
 				const target = sinon.spy();
 				disposableStore.add(testObject.onChange(target));
 
-				return instantiationService.get(IWorkbenchExtensionEnablementService).setEnablement([localExtension], EnablementState.DisabledGlobally)
+				return instantiationService
+					.get(IWorkbenchExtensionEnablementService)
+					.setEnablement([localExtension], EnablementState.DisabledGlobally)
 					.then(() => assert.ok(target.calledOnce));
 			});
 	});
@@ -2011,7 +2366,11 @@ suite('ExtensionsWorkbenchServiceTest', () => {
 		const extensionKind: ExtensionKind[] = ['ui'];
 		const localExtension = aLocalExtension('a', { extensionKind }, { location: URI.file(`pub.a`) });
 
-		const extensionManagementServerService = aMultiExtensionManagementServerService(instantiationService, createExtensionManagementService([localExtension]), createExtensionManagementService([]));
+		const extensionManagementServerService = aMultiExtensionManagementServerService(
+			instantiationService,
+			createExtensionManagementService([localExtension]),
+			createExtensionManagementService([])
+		);
 		instantiationService.stub(IExtensionManagementServerService, extensionManagementServerService);
 		instantiationService.stub(IWorkbenchExtensionEnablementService, disposableStore.add(new TestExtensionEnablementService(instantiationService)));
 		testObject = await aWorkbenchService();
@@ -2027,7 +2386,11 @@ suite('ExtensionsWorkbenchServiceTest', () => {
 		const extensionKind: ExtensionKind[] = ['workspace'];
 		const localExtension = aLocalExtension('a', { extensionKind }, { location: URI.file(`pub.a`) });
 
-		const extensionManagementServerService = aMultiExtensionManagementServerService(instantiationService, createExtensionManagementService([localExtension]), createExtensionManagementService([]));
+		const extensionManagementServerService = aMultiExtensionManagementServerService(
+			instantiationService,
+			createExtensionManagementService([localExtension]),
+			createExtensionManagementService([])
+		);
 		instantiationService.stub(IExtensionManagementServerService, extensionManagementServerService);
 		instantiationService.stub(IWorkbenchExtensionEnablementService, disposableStore.add(new TestExtensionEnablementService(instantiationService)));
 		testObject = await aWorkbenchService();
@@ -2043,7 +2406,11 @@ suite('ExtensionsWorkbenchServiceTest', () => {
 		const extensionKind: ExtensionKind[] = ['web'];
 		const localExtension = aLocalExtension('a', { extensionKind }, { location: URI.file(`pub.a`) });
 
-		const extensionManagementServerService = aMultiExtensionManagementServerService(instantiationService, createExtensionManagementService([localExtension]), createExtensionManagementService([]));
+		const extensionManagementServerService = aMultiExtensionManagementServerService(
+			instantiationService,
+			createExtensionManagementService([localExtension]),
+			createExtensionManagementService([])
+		);
 		instantiationService.stub(IExtensionManagementServerService, extensionManagementServerService);
 		instantiationService.stub(IWorkbenchExtensionEnablementService, disposableStore.add(new TestExtensionEnablementService(instantiationService)));
 		testObject = await aWorkbenchService();
@@ -2059,7 +2426,11 @@ suite('ExtensionsWorkbenchServiceTest', () => {
 		const extensionKind: ExtensionKind[] = ['ui', 'workspace'];
 		const localExtension = aLocalExtension('a', { extensionKind }, { location: URI.file(`pub.a`) });
 
-		const extensionManagementServerService = aMultiExtensionManagementServerService(instantiationService, createExtensionManagementService([localExtension]), createExtensionManagementService([]));
+		const extensionManagementServerService = aMultiExtensionManagementServerService(
+			instantiationService,
+			createExtensionManagementService([localExtension]),
+			createExtensionManagementService([])
+		);
 		instantiationService.stub(IExtensionManagementServerService, extensionManagementServerService);
 		instantiationService.stub(IWorkbenchExtensionEnablementService, disposableStore.add(new TestExtensionEnablementService(instantiationService)));
 		testObject = await aWorkbenchService();
@@ -2075,7 +2446,11 @@ suite('ExtensionsWorkbenchServiceTest', () => {
 		const extensionKind: ExtensionKind[] = ['workspace', 'ui'];
 		const localExtension = aLocalExtension('a', { extensionKind }, { location: URI.file(`pub.a`) });
 
-		const extensionManagementServerService = aMultiExtensionManagementServerService(instantiationService, createExtensionManagementService([localExtension]), createExtensionManagementService([]));
+		const extensionManagementServerService = aMultiExtensionManagementServerService(
+			instantiationService,
+			createExtensionManagementService([localExtension]),
+			createExtensionManagementService([])
+		);
 		instantiationService.stub(IExtensionManagementServerService, extensionManagementServerService);
 		instantiationService.stub(IWorkbenchExtensionEnablementService, disposableStore.add(new TestExtensionEnablementService(instantiationService)));
 		testObject = await aWorkbenchService();
@@ -2091,7 +2466,11 @@ suite('ExtensionsWorkbenchServiceTest', () => {
 		const extensionKind: ExtensionKind[] = ['ui', 'workspace', 'web'];
 		const localExtension = aLocalExtension('a', { extensionKind }, { location: URI.file(`pub.a`) });
 
-		const extensionManagementServerService = aMultiExtensionManagementServerService(instantiationService, createExtensionManagementService([localExtension]), createExtensionManagementService([]));
+		const extensionManagementServerService = aMultiExtensionManagementServerService(
+			instantiationService,
+			createExtensionManagementService([localExtension]),
+			createExtensionManagementService([])
+		);
 		instantiationService.stub(IExtensionManagementServerService, extensionManagementServerService);
 		instantiationService.stub(IWorkbenchExtensionEnablementService, disposableStore.add(new TestExtensionEnablementService(instantiationService)));
 		testObject = await aWorkbenchService();
@@ -2107,7 +2486,11 @@ suite('ExtensionsWorkbenchServiceTest', () => {
 		const extensionKind: ExtensionKind[] = ['ui', 'web', 'workspace'];
 		const localExtension = aLocalExtension('a', { extensionKind }, { location: URI.file(`pub.a`) });
 
-		const extensionManagementServerService = aMultiExtensionManagementServerService(instantiationService, createExtensionManagementService([localExtension]), createExtensionManagementService([]));
+		const extensionManagementServerService = aMultiExtensionManagementServerService(
+			instantiationService,
+			createExtensionManagementService([localExtension]),
+			createExtensionManagementService([])
+		);
 		instantiationService.stub(IExtensionManagementServerService, extensionManagementServerService);
 		instantiationService.stub(IWorkbenchExtensionEnablementService, disposableStore.add(new TestExtensionEnablementService(instantiationService)));
 		testObject = await aWorkbenchService();
@@ -2123,7 +2506,11 @@ suite('ExtensionsWorkbenchServiceTest', () => {
 		const extensionKind: ExtensionKind[] = ['web', 'ui', 'workspace'];
 		const localExtension = aLocalExtension('a', { extensionKind }, { location: URI.file(`pub.a`) });
 
-		const extensionManagementServerService = aMultiExtensionManagementServerService(instantiationService, createExtensionManagementService([localExtension]), createExtensionManagementService([]));
+		const extensionManagementServerService = aMultiExtensionManagementServerService(
+			instantiationService,
+			createExtensionManagementService([localExtension]),
+			createExtensionManagementService([])
+		);
 		instantiationService.stub(IExtensionManagementServerService, extensionManagementServerService);
 		instantiationService.stub(IWorkbenchExtensionEnablementService, disposableStore.add(new TestExtensionEnablementService(instantiationService)));
 		testObject = await aWorkbenchService();
@@ -2139,7 +2526,11 @@ suite('ExtensionsWorkbenchServiceTest', () => {
 		const extensionKind: ExtensionKind[] = ['web', 'workspace', 'ui'];
 		const localExtension = aLocalExtension('a', { extensionKind }, { location: URI.file(`pub.a`) });
 
-		const extensionManagementServerService = aMultiExtensionManagementServerService(instantiationService, createExtensionManagementService([localExtension]), createExtensionManagementService([]));
+		const extensionManagementServerService = aMultiExtensionManagementServerService(
+			instantiationService,
+			createExtensionManagementService([localExtension]),
+			createExtensionManagementService([])
+		);
 		instantiationService.stub(IExtensionManagementServerService, extensionManagementServerService);
 		instantiationService.stub(IWorkbenchExtensionEnablementService, disposableStore.add(new TestExtensionEnablementService(instantiationService)));
 		testObject = await aWorkbenchService();
@@ -2155,7 +2546,11 @@ suite('ExtensionsWorkbenchServiceTest', () => {
 		const extensionKind: ExtensionKind[] = ['workspace', 'web', 'ui'];
 		const localExtension = aLocalExtension('a', { extensionKind }, { location: URI.file(`pub.a`) });
 
-		const extensionManagementServerService = aMultiExtensionManagementServerService(instantiationService, createExtensionManagementService([localExtension]), createExtensionManagementService([]));
+		const extensionManagementServerService = aMultiExtensionManagementServerService(
+			instantiationService,
+			createExtensionManagementService([localExtension]),
+			createExtensionManagementService([])
+		);
 		instantiationService.stub(IExtensionManagementServerService, extensionManagementServerService);
 		instantiationService.stub(IWorkbenchExtensionEnablementService, disposableStore.add(new TestExtensionEnablementService(instantiationService)));
 		testObject = await aWorkbenchService();
@@ -2171,7 +2566,11 @@ suite('ExtensionsWorkbenchServiceTest', () => {
 		const extensionKind: ExtensionKind[] = ['workspace', 'ui', 'web'];
 		const localExtension = aLocalExtension('a', { extensionKind }, { location: URI.file(`pub.a`) });
 
-		const extensionManagementServerService = aMultiExtensionManagementServerService(instantiationService, createExtensionManagementService([localExtension]), createExtensionManagementService([]));
+		const extensionManagementServerService = aMultiExtensionManagementServerService(
+			instantiationService,
+			createExtensionManagementService([localExtension]),
+			createExtensionManagementService([])
+		);
 		instantiationService.stub(IExtensionManagementServerService, extensionManagementServerService);
 		instantiationService.stub(IWorkbenchExtensionEnablementService, disposableStore.add(new TestExtensionEnablementService(instantiationService)));
 		testObject = await aWorkbenchService();
@@ -2188,7 +2587,11 @@ suite('ExtensionsWorkbenchServiceTest', () => {
 		const localExtension = aLocalExtension('a', { extensionKind }, { location: URI.file(`pub.a`) });
 		const remoteExtension = aLocalExtension('a', { extensionKind }, { location: URI.file(`pub.a`).with({ scheme: Schemas.vscodeRemote }) });
 
-		const extensionManagementServerService = aMultiExtensionManagementServerService(instantiationService, createExtensionManagementService([localExtension]), createExtensionManagementService([remoteExtension]));
+		const extensionManagementServerService = aMultiExtensionManagementServerService(
+			instantiationService,
+			createExtensionManagementService([localExtension]),
+			createExtensionManagementService([remoteExtension])
+		);
 		instantiationService.stub(IExtensionManagementServerService, extensionManagementServerService);
 		instantiationService.stub(IWorkbenchExtensionEnablementService, disposableStore.add(new TestExtensionEnablementService(instantiationService)));
 		testObject = await aWorkbenchService();
@@ -2205,7 +2608,11 @@ suite('ExtensionsWorkbenchServiceTest', () => {
 		const localExtension = aLocalExtension('a', { extensionKind }, { location: URI.file(`pub.a`) });
 		const remoteExtension = aLocalExtension('a', { extensionKind }, { location: URI.file(`pub.a`).with({ scheme: Schemas.vscodeRemote }) });
 
-		const extensionManagementServerService = aMultiExtensionManagementServerService(instantiationService, createExtensionManagementService([localExtension]), createExtensionManagementService([remoteExtension]));
+		const extensionManagementServerService = aMultiExtensionManagementServerService(
+			instantiationService,
+			createExtensionManagementService([localExtension]),
+			createExtensionManagementService([remoteExtension])
+		);
 		instantiationService.stub(IExtensionManagementServerService, extensionManagementServerService);
 		instantiationService.stub(IWorkbenchExtensionEnablementService, disposableStore.add(new TestExtensionEnablementService(instantiationService)));
 		testObject = await aWorkbenchService();
@@ -2221,7 +2628,11 @@ suite('ExtensionsWorkbenchServiceTest', () => {
 		const extensionKind: ExtensionKind[] = ['workspace'];
 		const remoteExtension = aLocalExtension('a', { extensionKind }, { location: URI.file(`pub.a`).with({ scheme: Schemas.vscodeRemote }) });
 
-		const extensionManagementServerService = aMultiExtensionManagementServerService(instantiationService, createExtensionManagementService(), createExtensionManagementService([remoteExtension]));
+		const extensionManagementServerService = aMultiExtensionManagementServerService(
+			instantiationService,
+			createExtensionManagementService(),
+			createExtensionManagementService([remoteExtension])
+		);
 		instantiationService.stub(IExtensionManagementServerService, extensionManagementServerService);
 		instantiationService.stub(IWorkbenchExtensionEnablementService, disposableStore.add(new TestExtensionEnablementService(instantiationService)));
 		testObject = await aWorkbenchService();
@@ -2238,7 +2649,11 @@ suite('ExtensionsWorkbenchServiceTest', () => {
 		const localExtension = aLocalExtension('a', { extensionKind }, { location: URI.file(`pub.a`) });
 		const remoteExtension = aLocalExtension('a', { extensionKind }, { location: URI.file(`pub.a`).with({ scheme: Schemas.vscodeRemote }) });
 
-		const extensionManagementServerService = aMultiExtensionManagementServerService(instantiationService, createExtensionManagementService([localExtension]), createExtensionManagementService([remoteExtension]));
+		const extensionManagementServerService = aMultiExtensionManagementServerService(
+			instantiationService,
+			createExtensionManagementService([localExtension]),
+			createExtensionManagementService([remoteExtension])
+		);
 		instantiationService.stub(IExtensionManagementServerService, extensionManagementServerService);
 		instantiationService.stub(IWorkbenchExtensionEnablementService, disposableStore.add(new TestExtensionEnablementService(instantiationService)));
 		testObject = await aWorkbenchService();
@@ -2255,7 +2670,11 @@ suite('ExtensionsWorkbenchServiceTest', () => {
 		const localExtension = aLocalExtension('a', { extensionKind }, { location: URI.file(`pub.a`) });
 		const remoteExtension = aLocalExtension('a', { extensionKind }, { location: URI.file(`pub.a`).with({ scheme: Schemas.vscodeRemote }) });
 
-		const extensionManagementServerService = aMultiExtensionManagementServerService(instantiationService, createExtensionManagementService([localExtension]), createExtensionManagementService([remoteExtension]));
+		const extensionManagementServerService = aMultiExtensionManagementServerService(
+			instantiationService,
+			createExtensionManagementService([localExtension]),
+			createExtensionManagementService([remoteExtension])
+		);
 		instantiationService.stub(IExtensionManagementServerService, extensionManagementServerService);
 		instantiationService.stub(IWorkbenchExtensionEnablementService, disposableStore.add(new TestExtensionEnablementService(instantiationService)));
 		await instantiationService.get(IWorkbenchExtensionEnablementService).setEnablement([remoteExtension], EnablementState.DisabledGlobally);
@@ -2274,7 +2693,11 @@ suite('ExtensionsWorkbenchServiceTest', () => {
 		const localExtension = aLocalExtension('a', { extensionKind }, { location: URI.file(`pub.a`) });
 		const remoteExtension = aLocalExtension('a', { extensionKind }, { location: URI.file(`pub.a`).with({ scheme: Schemas.vscodeRemote }) });
 
-		const extensionManagementServerService = aMultiExtensionManagementServerService(instantiationService, createExtensionManagementService([localExtension]), createExtensionManagementService([remoteExtension]));
+		const extensionManagementServerService = aMultiExtensionManagementServerService(
+			instantiationService,
+			createExtensionManagementService([localExtension]),
+			createExtensionManagementService([remoteExtension])
+		);
 		instantiationService.stub(IExtensionManagementServerService, extensionManagementServerService);
 		instantiationService.stub(IWorkbenchExtensionEnablementService, disposableStore.add(new TestExtensionEnablementService(instantiationService)));
 		await instantiationService.get(IWorkbenchExtensionEnablementService).setEnablement([remoteExtension], EnablementState.DisabledWorkspace);
@@ -2293,7 +2716,11 @@ suite('ExtensionsWorkbenchServiceTest', () => {
 		const localExtension = aLocalExtension('a', { extensionKind }, { location: URI.file(`pub.a`) });
 		const remoteExtension = aLocalExtension('a', { extensionKind }, { location: URI.file(`pub.a`).with({ scheme: Schemas.vscodeRemote }) });
 
-		const extensionManagementServerService = aMultiExtensionManagementServerService(instantiationService, createExtensionManagementService([localExtension]), createExtensionManagementService([remoteExtension]));
+		const extensionManagementServerService = aMultiExtensionManagementServerService(
+			instantiationService,
+			createExtensionManagementService([localExtension]),
+			createExtensionManagementService([remoteExtension])
+		);
 		instantiationService.stub(IExtensionManagementServerService, extensionManagementServerService);
 		instantiationService.stub(IWorkbenchExtensionEnablementService, disposableStore.add(new TestExtensionEnablementService(instantiationService)));
 		await instantiationService.get(IWorkbenchExtensionEnablementService).setEnablement([localExtension], EnablementState.DisabledGlobally);
@@ -2312,7 +2739,11 @@ suite('ExtensionsWorkbenchServiceTest', () => {
 		const localExtension = aLocalExtension('a', { extensionKind }, { location: URI.file(`pub.a`) });
 		const remoteExtension = aLocalExtension('a', { extensionKind }, { location: URI.file(`pub.a`).with({ scheme: Schemas.vscodeRemote }) });
 
-		const extensionManagementServerService = aMultiExtensionManagementServerService(instantiationService, createExtensionManagementService([localExtension]), createExtensionManagementService([remoteExtension]));
+		const extensionManagementServerService = aMultiExtensionManagementServerService(
+			instantiationService,
+			createExtensionManagementService([localExtension]),
+			createExtensionManagementService([remoteExtension])
+		);
 		instantiationService.stub(IExtensionManagementServerService, extensionManagementServerService);
 		instantiationService.stub(IWorkbenchExtensionEnablementService, disposableStore.add(new TestExtensionEnablementService(instantiationService)));
 		await instantiationService.get(IWorkbenchExtensionEnablementService).setEnablement([localExtension], EnablementState.DisabledWorkspace);
@@ -2331,7 +2762,11 @@ suite('ExtensionsWorkbenchServiceTest', () => {
 		const localExtension = aLocalExtension('a', { extensionKind }, { location: URI.file(`pub.a`) });
 		const remoteExtension = aLocalExtension('a', { extensionKind }, { location: URI.file(`pub.a`).with({ scheme: Schemas.vscodeRemote }) });
 
-		const extensionManagementServerService = aMultiExtensionManagementServerService(instantiationService, createExtensionManagementService([localExtension]), createExtensionManagementService([remoteExtension]));
+		const extensionManagementServerService = aMultiExtensionManagementServerService(
+			instantiationService,
+			createExtensionManagementService([localExtension]),
+			createExtensionManagementService([remoteExtension])
+		);
 		instantiationService.stub(IExtensionManagementServerService, extensionManagementServerService);
 		instantiationService.stub(IWorkbenchExtensionEnablementService, disposableStore.add(new TestExtensionEnablementService(instantiationService)));
 		testObject = await aWorkbenchService();
@@ -2347,7 +2782,11 @@ suite('ExtensionsWorkbenchServiceTest', () => {
 		const extensionKind: ExtensionKind[] = ['web'];
 		const remoteExtension = aLocalExtension('a', { extensionKind }, { location: URI.file(`pub.a`).with({ scheme: Schemas.vscodeRemote }) });
 
-		const extensionManagementServerService = aMultiExtensionManagementServerService(instantiationService, createExtensionManagementService([]), createExtensionManagementService([remoteExtension]));
+		const extensionManagementServerService = aMultiExtensionManagementServerService(
+			instantiationService,
+			createExtensionManagementService([]),
+			createExtensionManagementService([remoteExtension])
+		);
 		instantiationService.stub(IExtensionManagementServerService, extensionManagementServerService);
 		instantiationService.stub(IWorkbenchExtensionEnablementService, disposableStore.add(new TestExtensionEnablementService(instantiationService)));
 		testObject = await aWorkbenchService();
@@ -2593,7 +3032,7 @@ suite('ExtensionsWorkbenchServiceTest', () => {
 					change: { keys: [], overrides: [] },
 					affectsConfiguration(configuration, overrides) {
 						return configuration === key;
-					},
+					}
 				});
 			},
 			inspect: (key: string) => {
@@ -2609,7 +3048,7 @@ suite('ExtensionsWorkbenchServiceTest', () => {
 			location: URI.file(`pub.${name}`),
 			identifier: { id: getGalleryExtensionId(manifest.publisher, manifest.name) },
 			...properties,
-			isValid: properties.isValid ?? true,
+			isValid: properties.isValid ?? true
 		};
 		return <ILocalExtension>Object.create({ manifest, ...properties });
 	}
@@ -2626,9 +3065,23 @@ suite('ExtensionsWorkbenchServiceTest', () => {
 		coreTranslations: []
 	};
 
-	function aGalleryExtension(name: string, properties: any = {}, galleryExtensionProperties: any = {}, assets: IGalleryExtensionAssets = noAssets): IGalleryExtension {
+	function aGalleryExtension(
+		name: string,
+		properties: any = {},
+		galleryExtensionProperties: any = {},
+		assets: IGalleryExtensionAssets = noAssets
+	): IGalleryExtension {
 		const targetPlatform = getTargetPlatform(platform, arch);
-		const galleryExtension = <IGalleryExtension>Object.create({ name, publisher: 'pub', version: '1.0.0', allTargetPlatforms: [targetPlatform], properties: {}, assets: {}, isSigned: true, ...properties });
+		const galleryExtension = <IGalleryExtension>Object.create({
+			name,
+			publisher: 'pub',
+			version: '1.0.0',
+			allTargetPlatforms: [targetPlatform],
+			properties: {},
+			assets: {},
+			isSigned: true,
+			...properties
+		});
 		galleryExtension.properties = { ...galleryExtension.properties, dependencies: [], targetPlatform, ...galleryExtensionProperties };
 		galleryExtension.assets = { ...galleryExtension.assets, ...assets };
 		galleryExtension.identifier = { id: getGalleryExtensionId(galleryExtension.publisher, galleryExtension.name), uuid: generateUuid() };
@@ -2639,16 +3092,20 @@ suite('ExtensionsWorkbenchServiceTest', () => {
 		return { firstPage: objects, total: objects.length, pageSize: objects.length, getPage: () => null! };
 	}
 
-	function aMultiExtensionManagementServerService(instantiationService: TestInstantiationService, localExtensionManagementService?: IProfileAwareExtensionManagementService, remoteExtensionManagementService?: IProfileAwareExtensionManagementService): IExtensionManagementServerService {
+	function aMultiExtensionManagementServerService(
+		instantiationService: TestInstantiationService,
+		localExtensionManagementService?: IProfileAwareExtensionManagementService,
+		remoteExtensionManagementService?: IProfileAwareExtensionManagementService
+	): IExtensionManagementServerService {
 		const localExtensionManagementServer: IExtensionManagementServer = {
 			id: 'vscode-local',
 			label: 'local',
-			extensionManagementService: localExtensionManagementService || createExtensionManagementService(),
+			extensionManagementService: localExtensionManagementService || createExtensionManagementService()
 		};
 		const remoteExtensionManagementServer: IExtensionManagementServer = {
 			id: 'vscode-remote',
 			label: 'remote',
-			extensionManagementService: remoteExtensionManagementService || createExtensionManagementService(),
+			extensionManagementService: remoteExtensionManagementService || createExtensionManagementService()
 		};
 		return anExtensionManagementServerService(localExtensionManagementServer, remoteExtensionManagementServer, null);
 	}
@@ -2671,8 +3128,10 @@ suite('ExtensionsWorkbenchServiceTest', () => {
 				return local;
 			},
 			getTargetPlatform: async () => getTargetPlatform(platform, arch),
-			async getExtensionsControlManifest() { return <IExtensionsControlManifest>{ malicious: [], deprecated: {}, search: [], publisherMapping: {} }; },
-			async resetPinnedStateForAllUserExtensions(pinned: boolean) { }
+			async getExtensionsControlManifest() {
+				return <IExtensionsControlManifest>{ malicious: [], deprecated: {}, search: [], publisherMapping: {} };
+			},
+			async resetPinnedStateForAllUserExtensions(pinned: boolean) {}
 		};
 	}
 });

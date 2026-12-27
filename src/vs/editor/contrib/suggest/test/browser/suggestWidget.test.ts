@@ -42,27 +42,27 @@ suite('SuggestWidget', () => {
 		auxiliaryDocument.createElement = () => {
 			throw new Error('Not allowed to create elements in child window JavaScript context.');
 		};
-		store.add(toDisposable(() => auxiliaryDocument.createElement = createElement));
+		store.add(toDisposable(() => (auxiliaryDocument.createElement = createElement)));
 
 		const services = new ServiceCollection(
 			[IStorageService, store.add(new InMemoryStorageService())],
-			[IMarkdownRendererService, new class extends mock<IMarkdownRendererService>() { }],
-			[IMenuService, new class extends mock<IMenuService>() {
-				override createMenu(): IMenu {
-					return new class extends mock<IMenu>() {
-						override readonly onDidChange = Event.None;
-						override dispose(): void { }
-					};
-				}
-			}],
+			[IMarkdownRendererService, new (class extends mock<IMarkdownRendererService>() {})()],
+			[
+				IMenuService,
+				new (class extends mock<IMenuService>() {
+					override createMenu(): IMenu {
+						return new (class extends mock<IMenu>() {
+							override readonly onDidChange = Event.None;
+							override dispose(): void {}
+						})();
+					}
+				})()
+			]
 		);
 		const instantiationService = createCodeEditorServices(store, services);
-		const editor = store.add(instantiationService.createInstance(
-			CodeEditorWidget,
-			container,
-			{ suggest: { fitWidthToDetails: true } },
-			{ contributions: [] },
-		));
+		const editor = store.add(
+			instantiationService.createInstance(CodeEditorWidget, container, { suggest: { fitWidthToDetails: true } }, { contributions: [] })
+		);
 		const textModel = store.add(createTextModel('a'));
 		editor.setModel(textModel);
 		editor.layout({ width: 500, height: 300 });
@@ -72,12 +72,12 @@ suite('SuggestWidget', () => {
 			label: { label: 'agent', detail: ' with a detailed description' },
 			insertText: 'agent',
 			kind: CompletionItemKind.Function,
-			range: { startLineNumber: 1, startColumn: 1, endLineNumber: 1, endColumn: 2 },
+			range: { startLineNumber: 1, startColumn: 1, endLineNumber: 1, endColumn: 2 }
 		};
 		const completionList = { suggestions: [completion] };
 		const provider: CompletionItemProvider = {
 			_debugDisplayName: 'test',
-			provideCompletionItems: () => completionList,
+			provideCompletionItems: () => completionList
 		};
 		const completionModel = new CompletionModel(
 			[new CompletionItem(position, completion, completionList, provider)],
@@ -85,20 +85,23 @@ suite('SuggestWidget', () => {
 			{ leadingLineContent: 'a', characterCountDelta: 0 },
 			WordDistance.None,
 			editor.getOption(EditorOption.suggest),
-			editor.getOption(EditorOption.snippetSuggestions),
+			editor.getOption(EditorOption.snippetSuggestions)
 		);
 		const widget = store.add(instantiationService.createInstance(SuggestWidget, editor));
 
 		widget.showSuggestions(completionModel, 0, false, false, false);
 
-		assert.deepStrictEqual({
-			ownerDocument: widget.element.domNode.ownerDocument === auxiliaryDocument,
-			mainRealmElement: widget.element.domNode instanceof HTMLElement,
-			attached: auxiliaryDocument.body.contains(widget.element.domNode),
-		}, {
-			ownerDocument: true,
-			mainRealmElement: true,
-			attached: true,
-		});
+		assert.deepStrictEqual(
+			{
+				ownerDocument: widget.element.domNode.ownerDocument === auxiliaryDocument,
+				mainRealmElement: widget.element.domNode instanceof HTMLElement,
+				attached: auxiliaryDocument.body.contains(widget.element.domNode)
+			},
+			{
+				ownerDocument: true,
+				mainRealmElement: true,
+				attached: true
+			}
+		);
 	});
 });

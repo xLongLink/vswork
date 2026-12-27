@@ -17,7 +17,7 @@ export class MarkdownEditorRename {
 		readonly document: vscode.TextDocument,
 		text: MarkdownEditorText,
 		isActive: () => boolean,
-		api: MarkdownRenameApi = renameApi,
+		api: MarkdownRenameApi = renameApi
 	) {
 		this.#text = text;
 		this.#isActive = isActive;
@@ -51,7 +51,7 @@ export class MarkdownEditorRename {
 				start: this.document.offsetAt(prepared.range.start),
 				endExclusive: this.document.offsetAt(prepared.range.end),
 				placeholder: prepared.placeholder,
-				version: contentVersion,
+				version: contentVersion
 			};
 		} finally {
 			requested?.dispose();
@@ -102,7 +102,7 @@ export class MarkdownEditorRename {
 				throw new Error(vscode.l10n.t('A document changed while computing the rename. Start rename again.'));
 			}
 		}
-		if (!await this.#api.apply(edit)) {
+		if (!(await this.#api.apply(edit))) {
 			throw new Error(vscode.l10n.t('The workspace rejected the rename.'));
 		}
 		if (this.#session === session) {
@@ -138,5 +138,5 @@ export interface MarkdownRenameApi {
 export const renameApi: MarkdownRenameApi = {
 	prepare: async (uri, position) => vscode.commands.executeCommand('vscode.prepareRename', uri, position),
 	rename: async (uri, position, newName) => vscode.commands.executeCommand('vscode.executeDocumentRenameProvider', uri, position, newName),
-	apply: edit => vscode.workspace.applyEdit(edit),
+	apply: edit => vscode.workspace.applyEdit(edit)
 };

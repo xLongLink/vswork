@@ -60,7 +60,13 @@ import { ExtensionTipsService } from '../platform/extensionManagement/common/ext
 import { IWorkbenchExtensionManagementService } from '../workbench/services/extensionManagement/common/extensionManagement.js';
 import { ExtensionManagementService } from '../workbench/services/extensionManagement/common/extensionManagementService.js';
 import { UserDataSyncMachinesService, IUserDataSyncMachinesService } from '../platform/userDataSync/common/userDataSyncMachines.js';
-import { IUserDataSyncStoreService, IUserDataSyncService, IUserDataAutoSyncService, IUserDataSyncLocalStoreService, IUserDataSyncResourceProviderService } from '../platform/userDataSync/common/userDataSync.js';
+import {
+	IUserDataSyncStoreService,
+	IUserDataSyncService,
+	IUserDataAutoSyncService,
+	IUserDataSyncLocalStoreService,
+	IUserDataSyncResourceProviderService
+} from '../platform/userDataSync/common/userDataSync.js';
 import { UserDataSyncStoreService } from '../platform/userDataSync/common/userDataSyncStoreService.js';
 import { UserDataSyncLocalStoreService } from '../platform/userDataSync/common/userDataSyncLocalStoreService.js';
 import { UserDataSyncService } from '../platform/userDataSync/common/userDataSyncService.js';
@@ -74,7 +80,12 @@ import { ITimerService, TimerService } from '../workbench/services/timer/browser
 import { IDiagnosticsService, NullDiagnosticsService } from '../platform/diagnostics/common/diagnostics.js';
 import { ILanguagePackService } from '../platform/languagePacks/common/languagePacks.js';
 import { WebLanguagePacksService } from '../platform/languagePacks/browser/languagePacks.js';
-import { IWebContentExtractorService, NullWebContentExtractorService, ISharedWebContentExtractorService, NullSharedWebContentExtractorService } from '../platform/webContentExtractor/common/webContentExtractor.js';
+import {
+	IWebContentExtractorService,
+	NullWebContentExtractorService,
+	ISharedWebContentExtractorService,
+	NullSharedWebContentExtractorService
+} from '../platform/webContentExtractor/common/webContentExtractor.js';
 import { IMcpGalleryManifestService } from '../platform/mcp/common/mcpGalleryManifest.js';
 import { WorkbenchMcpGalleryManifestService } from '../workbench/services/mcp/browser/mcpGalleryManifestService.js';
 import { UserDataSyncResourceProviderService } from '../platform/userDataSync/common/userDataSyncResourceProvider.js';

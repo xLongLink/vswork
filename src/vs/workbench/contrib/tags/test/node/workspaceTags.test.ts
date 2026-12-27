@@ -21,24 +21,36 @@ export async function getHashedRemotesFromConfig(text: string, stripEndingDotGit
 }
 
 suite('Telemetry - WorkspaceTags', () => {
-
 	test('Single remote hashed', async function () {
-		assert.deepStrictEqual(await getHashedRemotesFromConfig(remote('https://username:password@github3.com/username/repository.git')), [hash('github3.com/username/repository.git')]);
+		assert.deepStrictEqual(await getHashedRemotesFromConfig(remote('https://username:password@github3.com/username/repository.git')), [
+			hash('github3.com/username/repository.git')
+		]);
 		assert.deepStrictEqual(await getHashedRemotesFromConfig(remote('ssh://user@git.server.org/project.git')), [hash('git.server.org/project.git')]);
 		assert.deepStrictEqual(await getHashedRemotesFromConfig(remote('user@git.server.org:project.git')), [hash('git.server.org/project.git')]);
 		assert.deepStrictEqual(await getHashedRemotesFromConfig(remote('/opt/git/project.git')), []);
 
 		// Strip .git
-		assert.deepStrictEqual(await getHashedRemotesFromConfig(remote('https://username:password@github3.com/username/repository.git'), true), [hash('github3.com/username/repository')]);
+		assert.deepStrictEqual(await getHashedRemotesFromConfig(remote('https://username:password@github3.com/username/repository.git'), true), [
+			hash('github3.com/username/repository')
+		]);
 		assert.deepStrictEqual(await getHashedRemotesFromConfig(remote('ssh://user@git.server.org/project.git'), true), [hash('git.server.org/project')]);
 		assert.deepStrictEqual(await getHashedRemotesFromConfig(remote('user@git.server.org:project.git'), true), [hash('git.server.org/project')]);
 		assert.deepStrictEqual(await getHashedRemotesFromConfig(remote('/opt/git/project.git'), true), []);
 
 		// Compare Striped .git with no .git
-		assert.deepStrictEqual(await getHashedRemotesFromConfig(remote('https://username:password@github3.com/username/repository.git'), true), await getHashedRemotesFromConfig(remote('https://username:password@github3.com/username/repository')));
-		assert.deepStrictEqual(await getHashedRemotesFromConfig(remote('ssh://user@git.server.org/project.git'), true), await getHashedRemotesFromConfig(remote('ssh://user@git.server.org/project')));
+		assert.deepStrictEqual(
+			await getHashedRemotesFromConfig(remote('https://username:password@github3.com/username/repository.git'), true),
+			await getHashedRemotesFromConfig(remote('https://username:password@github3.com/username/repository'))
+		);
+		assert.deepStrictEqual(
+			await getHashedRemotesFromConfig(remote('ssh://user@git.server.org/project.git'), true),
+			await getHashedRemotesFromConfig(remote('ssh://user@git.server.org/project'))
+		);
 		assert.deepStrictEqual(await getHashedRemotesFromConfig(remote('user@git.server.org:project.git'), true), [hash('git.server.org/project')]);
-		assert.deepStrictEqual(await getHashedRemotesFromConfig(remote('/opt/git/project.git'), true), await getHashedRemotesFromConfig(remote('/opt/git/project')));
+		assert.deepStrictEqual(
+			await getHashedRemotesFromConfig(remote('/opt/git/project.git'), true),
+			await getHashedRemotesFromConfig(remote('/opt/git/project'))
+		);
 	});
 
 	test('Multiple remotes hashed', async function () {

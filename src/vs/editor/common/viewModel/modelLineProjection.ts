@@ -18,7 +18,7 @@ export interface IModelLineProjection {
 
 	/**
 	 * This invalidates the current instance (potentially reuses and returns it again).
-	*/
+	 */
 	setVisible(isVisible: boolean): IModelLineProjection;
 
 	getProjectionData(): ModelLineProjectionData | null;
@@ -29,7 +29,16 @@ export interface IModelLineProjection {
 	getViewLineMaxColumn(model: ISimpleModel, modelLineNumber: number, outputLineIndex: number): number;
 	getViewLineContinuesWithWrappedLine(outputLineIndex: number): boolean;
 	getViewLineData(model: ISimpleModel, modelLineNumber: number, outputLineIndex: number, baseViewLineNumber: number): ViewLineData;
-	getViewLinesData(model: ISimpleModel, modelLineNumber: number, outputLineIdx: number, lineCount: number, baseViewLineNumber: number, globalStartIndex: number, needed: boolean[], result: Array<ViewLineData | null>): void;
+	getViewLinesData(
+		model: ISimpleModel,
+		modelLineNumber: number,
+		outputLineIdx: number,
+		lineCount: number,
+		baseViewLineNumber: number,
+		globalStartIndex: number,
+		needed: boolean[],
+		result: Array<ViewLineData | null>
+	): void;
 
 	getModelColumnOfViewPosition(outputLineIndex: number, outputColumn: number): number;
 	getViewPositionOfModelPosition(deltaLineNumber: number, inputColumn: number, affinity?: PositionAffinity): Position;
@@ -105,18 +114,9 @@ class ModelLineProjection implements IModelLineProjection {
 		let r: string;
 		if (this._projectionData.injectionOffsets !== null) {
 			const injectedTexts = this._projectionData.injectionOffsets.map(
-				(offset, idx) => new LineInjectedText(
-					0,
-					0,
-					offset + 1,
-					this._projectionData.injectionOptions![idx],
-					0
-				)
+				(offset, idx) => new LineInjectedText(0, 0, offset + 1, this._projectionData.injectionOptions![idx], 0)
 			);
-			const lineWithInjections = LineInjectedText.applyInjectedText(
-				model.getLineContent(modelLineNumber),
-				injectedTexts
-			);
+			const lineWithInjections = LineInjectedText.applyInjectedText(model.getLineContent(modelLineNumber), injectedTexts);
 			r = lineWithInjections.substring(startOffsetInInputWithInjections, endOffsetInInputWithInjections);
 		} else {
 			r = model.getValueInRange({
@@ -155,14 +155,23 @@ class ModelLineProjection implements IModelLineProjection {
 
 	/**
 	 * Try using {@link getViewLinesData} instead.
-	*/
+	 */
 	public getViewLineData(model: ISimpleModel, modelLineNumber: number, outputLineIndex: number, baseViewLineNumber: number): ViewLineData {
 		const arr = new Array<ViewLineData>();
 		this.getViewLinesData(model, modelLineNumber, outputLineIndex, 1, baseViewLineNumber, 0, [true], arr);
 		return arr[0];
 	}
 
-	public getViewLinesData(model: ISimpleModel, modelLineNumber: number, outputLineIdx: number, lineCount: number, baseViewLineNumber: number, globalStartIndex: number, needed: boolean[], result: Array<ViewLineData | null>): void {
+	public getViewLinesData(
+		model: ISimpleModel,
+		modelLineNumber: number,
+		outputLineIdx: number,
+		lineCount: number,
+		baseViewLineNumber: number,
+		globalStartIndex: number,
+		needed: boolean[],
+		result: Array<ViewLineData | null>
+	): void {
 		this._assertVisible();
 
 		const lineBreakData = this._projectionData;
@@ -188,14 +197,18 @@ class ModelLineProjection implements IModelLineProjection {
 				result[globalIndex] = null;
 				continue;
 			}
-			result[globalIndex] = this._getViewLineData(lineWithInjections, lineInlineDecorations ? lineInlineDecorations[outputLineIndex] : null, outputLineIndex);
+			result[globalIndex] = this._getViewLineData(
+				lineWithInjections,
+				lineInlineDecorations ? lineInlineDecorations[outputLineIndex] : null,
+				outputLineIndex
+			);
 		}
 	}
 
 	private _getViewLineData(lineWithInjections: LineTokens, inlineDecorations: null | InlineDecoration[], outputLineIndex: number): ViewLineData {
 		this._assertVisible();
 		const lineBreakData = this._projectionData;
-		const deltaStartIndex = (outputLineIndex > 0 ? lineBreakData.wrappedTextIndentLength : 0);
+		const deltaStartIndex = outputLineIndex > 0 ? lineBreakData.wrappedTextIndentLength : 0;
 
 		const lineStartOffsetInInputWithInjections = outputLineIndex > 0 ? lineBreakData.breakOffsets[outputLineIndex - 1] : 0;
 		const lineEndOffsetInInputWithInjections = lineBreakData.breakOffsets[outputLineIndex];
@@ -209,17 +222,9 @@ class ModelLineProjection implements IModelLineProjection {
 		const minColumn = this._projectionData.getMinOutputOffset(outputLineIndex) + 1;
 		const maxColumn = lineContent.length + 1;
 		const continuesWithWrappedLine = this.getViewLineContinuesWithWrappedLine(outputLineIndex);
-		const startVisibleColumn = (outputLineIndex === 0 ? 0 : lineBreakData.breakOffsetsVisibleColumn[outputLineIndex - 1]);
+		const startVisibleColumn = outputLineIndex === 0 ? 0 : lineBreakData.breakOffsetsVisibleColumn[outputLineIndex - 1];
 
-		return new ViewLineData(
-			lineContent,
-			continuesWithWrappedLine,
-			minColumn,
-			maxColumn,
-			startVisibleColumn,
-			tokens,
-			inlineDecorations
-		);
+		return new ViewLineData(lineContent, continuesWithWrappedLine, minColumn, maxColumn, startVisibleColumn, tokens, inlineDecorations);
 	}
 
 	public getModelColumnOfViewPosition(outputLineIndex: number, outputColumn: number): number {
@@ -259,11 +264,11 @@ class ModelLineProjection implements IModelLineProjection {
 
 /**
  * This projection does not change the model line.
-*/
+ */
 class IdentityModelLineProjection implements IModelLineProjection {
 	public static readonly INSTANCE = new IdentityModelLineProjection();
 
-	private constructor() { }
+	private constructor() {}
 
 	public isVisible(): boolean {
 		return true;
@@ -307,18 +312,19 @@ class IdentityModelLineProjection implements IModelLineProjection {
 	public getViewLineData(model: ISimpleModel, modelLineNumber: number, _outputLineIndex: number, _baseViewLineNumber: number): ViewLineData {
 		const lineTokens = model.tokenization.getLineTokens(modelLineNumber);
 		const lineContent = lineTokens.getLineContent();
-		return new ViewLineData(
-			lineContent,
-			false,
-			1,
-			lineContent.length + 1,
-			0,
-			lineTokens.inflate(),
-			null
-		);
+		return new ViewLineData(lineContent, false, 1, lineContent.length + 1, 0, lineTokens.inflate(), null);
 	}
 
-	public getViewLinesData(model: ISimpleModel, modelLineNumber: number, _fromOuputLineIndex: number, _toOutputLineIndex: number, _baseViewLineNumber: number, globalStartIndex: number, needed: boolean[], result: Array<ViewLineData | null>): void {
+	public getViewLinesData(
+		model: ISimpleModel,
+		modelLineNumber: number,
+		_fromOuputLineIndex: number,
+		_toOutputLineIndex: number,
+		_baseViewLineNumber: number,
+		globalStartIndex: number,
+		needed: boolean[],
+		result: Array<ViewLineData | null>
+	): void {
 		if (!needed[globalStartIndex]) {
 			result[globalStartIndex] = null;
 			return;
@@ -353,7 +359,7 @@ class IdentityModelLineProjection implements IModelLineProjection {
 class HiddenModelLineProjection implements IModelLineProjection {
 	public static readonly INSTANCE = new HiddenModelLineProjection();
 
-	private constructor() { }
+	private constructor() {}
 
 	public isVisible(): boolean {
 		return false;
@@ -398,7 +404,16 @@ class HiddenModelLineProjection implements IModelLineProjection {
 		throw new Error('Not supported');
 	}
 
-	public getViewLinesData(_model: ISimpleModel, _modelLineNumber: number, _fromOuputLineIndex: number, _toOutputLineIndex: number, _baseViewLineNumber: number, _globalStartIndex: number, _needed: boolean[], _result: ViewLineData[]): void {
+	public getViewLinesData(
+		_model: ISimpleModel,
+		_modelLineNumber: number,
+		_fromOuputLineIndex: number,
+		_toOutputLineIndex: number,
+		_baseViewLineNumber: number,
+		_globalStartIndex: number,
+		_needed: boolean[],
+		_result: ViewLineData[]
+	): void {
 		throw new Error('Not supported');
 	}
 

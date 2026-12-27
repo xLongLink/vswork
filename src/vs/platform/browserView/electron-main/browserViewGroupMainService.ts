@@ -33,7 +33,7 @@ export class BrowserViewGroupMainService extends Disposable implements IBrowserV
 
 	constructor(
 		@IInstantiationService private readonly instantiationService: IInstantiationService,
-		@IBrowserViewMainService private readonly browserViewMainService: IBrowserViewMainService,
+		@IBrowserViewMainService private readonly browserViewMainService: IBrowserViewMainService
 	) {
 		super();
 	}
@@ -54,7 +54,6 @@ export class BrowserViewGroupMainService extends Disposable implements IBrowserV
 			this.groups.deleteAndDispose(id);
 			throw error;
 		}
-
 	}
 
 	setSessionNetworkRestrictions(sessionId: string, restrictions: ISandboxNetworkRestrictions): Promise<void> {

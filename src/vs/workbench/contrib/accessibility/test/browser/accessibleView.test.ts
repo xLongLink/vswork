@@ -11,7 +11,14 @@ import { Emitter, Event } from '../../../../../base/common/event.js';
 import { IDisposable, toDisposable } from '../../../../../base/common/lifecycle.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
 import { mock } from '../../../../../base/test/common/mock.js';
-import { AccesibleViewContentProvider, AccessibleContentProvider, AccessibleViewProviderId, AccessibleViewType, ExtensionContentProvider, IAccessibleViewContentProvider } from '../../../../../platform/accessibility/browser/accessibleView.js';
+import {
+	AccesibleViewContentProvider,
+	AccessibleContentProvider,
+	AccessibleViewProviderId,
+	AccessibleViewType,
+	ExtensionContentProvider,
+	IAccessibleViewContentProvider
+} from '../../../../../platform/accessibility/browser/accessibleView.js';
 import { EditorOption } from '../../../../../editor/common/config/editorOptions.js';
 import { shouldSynchronizeModel } from '../../../../../editor/common/model.js';
 import { IModelService } from '../../../../../editor/common/services/model.js';
@@ -37,15 +44,17 @@ suite('AccessibleView', () => {
 			disposables.add(toDisposable(() => show.restore()));
 			const modelService = instantiationService.get(IModelService);
 			disposables.add(toDisposable(() => modelService.getModels().forEach(model => model.dispose())));
-			const provider = disposables.add(new AccessibleContentProvider(
-				AccessibleViewProviderId.Notification,
-				{ type: AccessibleViewType.View },
-				() => 'Synthetic notification',
-				() => { },
-				'test.verbosity',
-				undefined,
-				hasLinks ? [toAction({ id: 'notification.link.0', label: 'Learn More', run: () => { } })] : [],
-			));
+			const provider = disposables.add(
+				new AccessibleContentProvider(
+					AccessibleViewProviderId.Notification,
+					{ type: AccessibleViewType.View },
+					() => 'Synthetic notification',
+					() => {},
+					'test.verbosity',
+					undefined,
+					hasLinks ? [toAction({ id: 'notification.link.0', label: 'Learn More', run: () => {} })] : []
+				)
+			);
 
 			accessibleView.show(provider);
 			accessibleView.showAccessibleViewHelp();
@@ -64,15 +73,22 @@ suite('AccessibleView', () => {
 	test('disposes toolbar menus when they are replaced and when the view is disposed', () => {
 		let disposeCount = 0;
 		const instantiationService = workbenchInstantiationService({}, disposables);
-		instantiationService.stub(IMenuService, new class extends mock<IMenuService>() {
-			override createMenu(): IMenu {
-				return new class extends mock<IMenu>() {
-					override readonly onDidChange = Event.None;
-					override getActions() { return []; }
-					override dispose() { disposeCount++; }
-				};
-			}
-		});
+		instantiationService.stub(
+			IMenuService,
+			new (class extends mock<IMenuService>() {
+				override createMenu(): IMenu {
+					return new (class extends mock<IMenu>() {
+						override readonly onDidChange = Event.None;
+						override getActions() {
+							return [];
+						}
+						override dispose() {
+							disposeCount++;
+						}
+					})();
+				}
+			})()
+		);
 
 		const accessibleView = disposables.add(instantiationService.createInstance(AccessibleView));
 		const updateToolbar = (accessibleView as unknown as { _updateToolbar(): void })._updateToolbar.bind(accessibleView);
@@ -88,7 +104,7 @@ suite('AccessibleView', () => {
 	test('disposes the toolbar menu when the context view hides', () => {
 		let disposeCount = 0;
 		let delegate: IContextViewDelegate | undefined;
-		const contextViewService = new class extends mock<IContextViewService>() {
+		const contextViewService = new (class extends mock<IContextViewService>() {
 			override showContextView(contextViewDelegate: IContextViewDelegate): IOpenContextView {
 				delegate = contextViewDelegate;
 				return { close: () => this.hideContextView() };
@@ -98,27 +114,36 @@ suite('AccessibleView', () => {
 				delegate?.onHide?.();
 				delegate = undefined;
 			}
-		};
+		})();
 		const instantiationService = workbenchInstantiationService({}, disposables);
 		instantiationService.stub(IContextViewService, contextViewService);
-		instantiationService.stub(IMenuService, new class extends mock<IMenuService>() {
-			override createMenu(): IMenu {
-				return new class extends mock<IMenu>() {
-					override readonly onDidChange = Event.None;
-					override getActions() { return []; }
-					override dispose() { disposeCount++; }
-				};
-			}
-		});
+		instantiationService.stub(
+			IMenuService,
+			new (class extends mock<IMenuService>() {
+				override createMenu(): IMenu {
+					return new (class extends mock<IMenu>() {
+						override readonly onDidChange = Event.None;
+						override getActions() {
+							return [];
+						}
+						override dispose() {
+							disposeCount++;
+						}
+					})();
+				}
+			})()
+		);
 
 		const accessibleView = disposables.add(instantiationService.createInstance(AccessibleView));
-		const provider = disposables.add(new AccessibleContentProvider(
-			AccessibleViewProviderId.Editor,
-			{ type: AccessibleViewType.View },
-			() => 'content',
-			() => { },
-			'test.verbosity'
-		));
+		const provider = disposables.add(
+			new AccessibleContentProvider(
+				AccessibleViewProviderId.Editor,
+				{ type: AccessibleViewType.View },
+				() => 'content',
+				() => {},
+				'test.verbosity'
+			)
+		);
 
 		const updateToolbar = (accessibleView as unknown as { _updateToolbar(): void })._updateToolbar.bind(accessibleView);
 		updateToolbar();
@@ -135,7 +160,7 @@ suite('AccessibleView', () => {
 
 	test('releases provider listeners when the context view hides', () => {
 		let delegate: IContextViewDelegate | undefined;
-		const contextViewService = new class extends mock<IContextViewService>() {
+		const contextViewService = new (class extends mock<IContextViewService>() {
 			override showContextView(contextViewDelegate: IContextViewDelegate): IOpenContextView {
 				delegate?.onHide?.();
 				delegate = contextViewDelegate;
@@ -146,7 +171,7 @@ suite('AccessibleView', () => {
 				delegate?.onHide?.();
 				delegate = undefined;
 			}
-		};
+		})();
 		const instantiationService = workbenchInstantiationService({}, disposables);
 		instantiationService.stub(IContextViewService, contextViewService);
 
@@ -160,18 +185,20 @@ suite('AccessibleView', () => {
 				listenerDisposable.dispose();
 			});
 		};
-		const provider = disposables.add(new AccessibleContentProvider(
-			AccessibleViewProviderId.Editor,
-			{ type: AccessibleViewType.View },
-			() => 'content',
-			() => { },
-			'test.verbosity',
-			undefined,
-			undefined,
-			undefined,
-			undefined,
-			countingEvent
-		));
+		const provider = disposables.add(
+			new AccessibleContentProvider(
+				AccessibleViewProviderId.Editor,
+				{ type: AccessibleViewType.View },
+				() => 'content',
+				() => {},
+				'test.verbosity',
+				undefined,
+				undefined,
+				undefined,
+				undefined,
+				countingEvent
+			)
+		);
 
 		const accessibleView = disposables.add(instantiationService.createInstance(AccessibleView));
 		const counts: number[] = [];
@@ -188,7 +215,7 @@ suite('AccessibleView', () => {
 	test('forgets a directly implemented last provider when it requests to be cleared', () => {
 		let showCount = 0;
 		let delegate: IContextViewDelegate | undefined;
-		const contextViewService = new class extends mock<IContextViewService>() {
+		const contextViewService = new (class extends mock<IContextViewService>() {
 			override showContextView(contextViewDelegate: IContextViewDelegate): IOpenContextView {
 				showCount++;
 				delegate = contextViewDelegate;
@@ -199,7 +226,7 @@ suite('AccessibleView', () => {
 				delegate?.onHide?.();
 				delegate = undefined;
 			}
-		};
+		})();
 		const instantiationService = workbenchInstantiationService({}, disposables);
 		instantiationService.stub(IContextViewService, contextViewService);
 
@@ -209,9 +236,9 @@ suite('AccessibleView', () => {
 			options: { type: AccessibleViewType.View, id: AccessibleViewProviderId.Terminal },
 			verbositySettingKey: 'test.verbosity',
 			provideContent: () => 'content',
-			onClose: () => { },
+			onClose: () => {},
 			onDidRequestClearLastProvider: onDidRequestClearLastProvider.event,
-			dispose: () => { },
+			dispose: () => {}
 		};
 
 		const accessibleView = disposables.add(instantiationService.createInstance(AccessibleView));
@@ -237,14 +264,16 @@ suite('AccessibleView', () => {
 
 		const closeEvent = disposables.add(new Emitter<void>());
 		let calls = 0;
-		const provider = disposables.add(new AccessibleContentProvider(
-			AccessibleViewProviderId.Notification,
-			{ type: AccessibleViewType.View },
-			() => 'Synthetic notification',
-			() => { },
-			'test.verbosity',
-			() => closeEvent.event(() => calls++)
-		));
+		const provider = disposables.add(
+			new AccessibleContentProvider(
+				AccessibleViewProviderId.Notification,
+				{ type: AccessibleViewType.View },
+				() => 'Synthetic notification',
+				() => {},
+				'test.verbosity',
+				() => closeEvent.event(() => calls++)
+			)
+		);
 		const counts: number[] = [];
 		accessibleView.show(provider);
 		closeEvent.fire();
@@ -275,18 +304,20 @@ suite('AccessibleView', () => {
 		instantiationService.stub(IUserInteractionService, new MockUserInteractionService());
 
 		const onDidChangeContent = disposables.add(new Emitter<void>());
-		const provider = disposables.add(new AccessibleContentProvider(
-			AccessibleViewProviderId.Editor,
-			{ type: AccessibleViewType.View },
-			() => 'content',
-			() => { },
-			'test.verbosity',
-			undefined,
-			undefined,
-			undefined,
-			undefined,
-			onDidChangeContent.event
-		));
+		const provider = disposables.add(
+			new AccessibleContentProvider(
+				AccessibleViewProviderId.Editor,
+				{ type: AccessibleViewType.View },
+				() => 'content',
+				() => {},
+				'test.verbosity',
+				undefined,
+				undefined,
+				undefined,
+				undefined,
+				onDidChangeContent.event
+			)
+		);
 
 		const accessibleView = disposables.add(instantiationService.createInstance(AccessibleView));
 		const modelService = instantiationService.get(IModelService);
@@ -321,9 +352,9 @@ suite('AccessibleView', () => {
 			options: { type: AccessibleViewType.View, id: AccessibleViewProviderId.Terminal },
 			verbositySettingKey: 'test.verbosity',
 			provideContent: () => 'content',
-			onClose: () => { },
+			onClose: () => {},
 			onDidRequestClearLastProvider: onDidRequestClearLastProvider.event,
-			dispose: () => { },
+			dispose: () => {}
 		};
 
 		const accessibleView = disposables.add(instantiationService.createInstance(AccessibleView));
@@ -356,9 +387,9 @@ suite('AccessibleView', () => {
 			options: { type: AccessibleViewType.View, id: AccessibleViewProviderId.Terminal },
 			verbositySettingKey: 'test.verbosity',
 			provideContent: () => 'content',
-			onClose: () => { },
+			onClose: () => {},
 			onDidRequestClearLastProvider: onDidRequestClearLastProvider.event,
-			dispose: () => { },
+			dispose: () => {}
 		};
 
 		const accessibleView = disposables.add(instantiationService.createInstance(AccessibleView));
@@ -389,21 +420,35 @@ suite('AccessibleView', () => {
 			executeCommand: async (id: string) => {
 				executed.push(id);
 				return undefined;
-			},
+			}
 		});
 		const accessibleView = disposables.add(instantiationService.createInstance(AccessibleView));
 		const modelService = instantiationService.get(IModelService);
 		disposables.add(toDisposable(() => modelService.getModels().forEach(model => model.dispose())));
 
-		const show = (untrustedContent: boolean, content: string) => accessibleView.show(disposables.add(new AccessibleContentProvider(
-			AccessibleViewProviderId.Editor,
-			{ type: AccessibleViewType.View, untrustedContent },
-			() => content,
-			() => { },
-			'test.verbosity'
-		)));
+		const show = (untrustedContent: boolean, content: string) =>
+			accessibleView.show(
+				disposables.add(
+					new AccessibleContentProvider(
+						AccessibleViewProviderId.Editor,
+						{ type: AccessibleViewType.View, untrustedContent },
+						() => content,
+						() => {},
+						'test.verbosity'
+					)
+				)
+			);
 		// This provider's ID only looks like the marker for untrusted content. Its model must not become the model of untrusted content.
-		accessibleView.show(disposables.add(new ExtensionContentProvider(`${AccessibleViewProviderId.Editor}-untrusted`, { type: AccessibleViewType.Help }, () => 'help', () => { })));
+		accessibleView.show(
+			disposables.add(
+				new ExtensionContentProvider(
+					`${AccessibleViewProviderId.Editor}-untrusted`,
+					{ type: AccessibleViewType.Help },
+					() => 'help',
+					() => {}
+				)
+			)
+		);
 		await timeout(0);
 		contextViewService.hideContextView();
 
@@ -420,7 +465,7 @@ suite('AccessibleView', () => {
 				untrustedContent,
 				detectsLinks: accessibleView.editorWidget.getOption(EditorOption.links),
 				synchronizedToExtensions: shouldSynchronizeModel(accessibleView.editorWidget.getModel()!),
-				executed: [...executed],
+				executed: [...executed]
 			});
 			contextViewService.hideContextView();
 		}
@@ -431,18 +476,21 @@ suite('AccessibleView', () => {
 		await timeout(0);
 		const replacedRender = {
 			shown: accessibleView.editorWidget.getModel()!.getValue().includes('untrusted text'),
-			readableByExtensions: modelService.getModels().some(model => shouldSynchronizeModel(model) && model.getValue().includes('untrusted text')),
+			readableByExtensions: modelService.getModels().some(model => shouldSynchronizeModel(model) && model.getValue().includes('untrusted text'))
 		};
 		contextViewService.hideContextView();
 
-		assert.deepStrictEqual({ results, replacedRender }, {
-			results: [
-				{ untrustedContent: false, detectsLinks: true, synchronizedToExtensions: true, executed: ['editor.action.openLink'] },
-				{ untrustedContent: true, detectsLinks: false, synchronizedToExtensions: false, executed: [] },
-				{ untrustedContent: false, detectsLinks: true, synchronizedToExtensions: true, executed: ['editor.action.openLink'] },
-			],
-			replacedRender: { shown: true, readableByExtensions: false },
-		});
+		assert.deepStrictEqual(
+			{ results, replacedRender },
+			{
+				results: [
+					{ untrustedContent: false, detectsLinks: true, synchronizedToExtensions: true, executed: ['editor.action.openLink'] },
+					{ untrustedContent: true, detectsLinks: false, synchronizedToExtensions: false, executed: [] },
+					{ untrustedContent: false, detectsLinks: true, synchronizedToExtensions: true, executed: ['editor.action.openLink'] }
+				],
+				replacedRender: { shown: true, readableByExtensions: false }
+			}
+		);
 	});
 });
 

@@ -3,7 +3,19 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { LogOutputChannel, SourceControlArtifactProvider, SourceControlArtifactGroup, SourceControlArtifact, Event, EventEmitter, l10n, workspace, Uri, Disposable, Command } from 'vscode';
+import {
+	LogOutputChannel,
+	SourceControlArtifactProvider,
+	SourceControlArtifactGroup,
+	SourceControlArtifact,
+	Event,
+	EventEmitter,
+	l10n,
+	workspace,
+	Uri,
+	Disposable,
+	Command
+} from 'vscode';
 import { coalesce, dispose, filterEvent, IDisposable, isCopilotWorktreeFolder } from './util';
 import { Repository } from './repository';
 import type { Ref, Worktree } from './api/git';
@@ -58,7 +70,10 @@ function sortRefByName(refA: Ref, refB: Ref): number {
 }
 
 function getWorktreesKey(worktrees: Worktree[]): string {
-	return worktrees.map(w => `${w.path}\0${w.ref}`).sort().join('\n');
+	return worktrees
+		.map(w => `${w.path}\0${w.ref}`)
+		.sort()
+		.join('\n');
 }
 
 function sortByWorktreeTypeAndNameAsc(a: Worktree, b: Worktree): number {
@@ -98,41 +113,46 @@ export class GitArtifactProvider implements SourceControlArtifactProvider, IDisp
 		];
 
 		this._disposables.push(this._onDidChangeArtifacts);
-		this._disposables.push(repository.historyProvider.onDidChangeHistoryItemRefs(e => {
-			const groups = new Set<string>();
-			for (const ref of e.added.concat(e.modified).concat(e.removed)) {
-				if (ref.id.startsWith('refs/heads/')) {
-					groups.add('branches');
-				} else if (ref.id.startsWith('refs/tags/')) {
-					groups.add('tags');
+		this._disposables.push(
+			repository.historyProvider.onDidChangeHistoryItemRefs(e => {
+				const groups = new Set<string>();
+				for (const ref of e.added.concat(e.modified).concat(e.removed)) {
+					if (ref.id.startsWith('refs/heads/')) {
+						groups.add('branches');
+					} else if (ref.id.startsWith('refs/tags/')) {
+						groups.add('tags');
+					}
 				}
-			}
 
-			this._onDidChangeArtifacts.fire(Array.from(groups));
-		}));
+				this._onDidChangeArtifacts.fire(Array.from(groups));
+			})
+		);
 
-		const onDidRunWriteOperation = filterEvent(
-			repository.onDidRunOperation, e => !e.operation.readOnly);
+		const onDidRunWriteOperation = filterEvent(repository.onDidRunOperation, e => !e.operation.readOnly);
 
-		this._disposables.push(onDidRunWriteOperation(result => {
-			if (result.operation.kind === OperationKind.Stash) {
-				this._onDidChangeArtifacts.fire(['stashes']);
-			} else if (result.operation.kind === OperationKind.Worktree) {
-				this._onDidChangeArtifacts.fire(['worktrees']);
-			}
-		}));
+		this._disposables.push(
+			onDidRunWriteOperation(result => {
+				if (result.operation.kind === OperationKind.Stash) {
+					this._onDidChangeArtifacts.fire(['stashes']);
+				} else if (result.operation.kind === OperationKind.Worktree) {
+					this._onDidChangeArtifacts.fire(['worktrees']);
+				}
+			})
+		);
 
 		// Worktrees can be added or removed outside of this repository
 		// (ex: another window, the command line), so refresh the group
 		// whenever `git status` detects a change in the list of worktrees
 		let worktreesKey = getWorktreesKey(repository.worktrees);
-		this._disposables.push(repository.onDidRunGitStatus(() => {
-			const key = getWorktreesKey(repository.worktrees);
-			if (key !== worktreesKey) {
-				worktreesKey = key;
-				this._onDidChangeArtifacts.fire(['worktrees']);
-			}
-		}));
+		this._disposables.push(
+			repository.onDidRunGitStatus(() => {
+				const key = getWorktreesKey(repository.worktrees);
+				if (key !== worktreesKey) {
+					worktreesKey = key;
+					this._onDidChangeArtifacts.fire(['worktrees']);
+				}
+			})
+		);
 	}
 
 	provideArtifactGroups(): SourceControlArtifactGroup[] {
@@ -145,35 +165,23 @@ export class GitArtifactProvider implements SourceControlArtifactProvider, IDisp
 
 		try {
 			if (group === 'branches') {
-				const refs = await this.repository
-					.getRefs({ pattern: 'refs/heads', includeCommitDetails: true, sort: 'creatordate' });
+				const refs = await this.repository.getRefs({ pattern: 'refs/heads', includeCommitDetails: true, sort: 'creatordate' });
 
 				return refs.sort(sortRefByName).map(r => ({
 					id: `refs/heads/${r.name}`,
 					name: r.name ?? r.commit ?? '',
-					description: coalesce([
-						r.commit?.substring(0, shortCommitLength),
-						r.commitDetails?.message.split('\n')[0]
-					]).join(' \u2022 '),
-					icon: this.repository.HEAD?.type === RefType.Head && r.name === this.repository.HEAD?.name
-						? Icons.head
-						: Icons.branch,
+					description: coalesce([r.commit?.substring(0, shortCommitLength), r.commitDetails?.message.split('\n')[0]]).join(' \u2022 '),
+					icon: this.repository.HEAD?.type === RefType.Head && r.name === this.repository.HEAD?.name ? Icons.head : Icons.branch,
 					timestamp: r.commitDetails?.commitDate?.getTime()
 				}));
 			} else if (group === 'tags') {
-				const refs = await this.repository
-					.getRefs({ pattern: 'refs/tags', includeCommitDetails: true, sort: 'creatordate' });
+				const refs = await this.repository.getRefs({ pattern: 'refs/tags', includeCommitDetails: true, sort: 'creatordate' });
 
 				return refs.sort(sortRefByName).map(r => ({
 					id: `refs/tags/${r.name}`,
 					name: r.name ?? r.commit ?? '',
-					description: coalesce([
-						r.commit?.substring(0, shortCommitLength),
-						r.commitDetails?.message.split('\n')[0]
-					]).join(' \u2022 '),
-					icon: this.repository.HEAD?.type === RefType.Tag && r.name === this.repository.HEAD?.name
-						? Icons.head
-						: Icons.tag,
+					description: coalesce([r.commit?.substring(0, shortCommitLength), r.commitDetails?.message.split('\n')[0]]).join(' \u2022 '),
+					icon: this.repository.HEAD?.type === RefType.Tag && r.name === this.repository.HEAD?.name ? Icons.head : Icons.tag,
 					timestamp: r.commitDetails?.commitDate?.getTime()
 				}));
 			} else if (group === 'stashes') {
@@ -201,11 +209,7 @@ export class GitArtifactProvider implements SourceControlArtifactProvider, IDisp
 						w.commitDetails?.hash.substring(0, shortCommitLength),
 						w.commitDetails?.message.split('\n')[0]
 					]).join(' \u2022 '),
-					icon: w.main
-						? Icons.repository
-						: isCopilotWorktreeFolder(w.path)
-							? Icons.chatWorktree
-							: Icons.worktree
+					icon: w.main ? Icons.repository : isCopilotWorktreeFolder(w.path) ? Icons.chatWorktree : Icons.worktree
 				}));
 			}
 		} catch (err) {

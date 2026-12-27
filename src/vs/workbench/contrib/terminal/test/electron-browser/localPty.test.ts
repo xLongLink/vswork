@@ -32,8 +32,12 @@ suite('LocalPty replay', () => {
 		const hostService = {
 			onProcessData: output.event,
 			onProcessReplay: replay.event,
-			async attachToProcess() { calls.push('attach'); },
-			async detachFromProcess() { calls.push('detach'); },
+			async attachToProcess() {
+				calls.push('attach');
+			},
+			async detachFromProcess() {
+				calls.push('detach');
+			},
 			async start() {
 				calls.push('start');
 				if (started) {
@@ -50,7 +54,11 @@ suite('LocalPty replay', () => {
 		};
 		const hostChannel = ProxyChannel.fromService(hostService, store.add(new DisposableStore()));
 		const replayWrite = new DeferredPromise<void>();
-		store.add(toDisposable(() => { void replayWrite.complete(); }));
+		store.add(
+			toDisposable(() => {
+				void replayWrite.complete();
+			})
+		);
 		const replayWriteStarted = new DeferredPromise<void>();
 		const replayHandled = new DeferredPromise<void>();
 		let replayEvents = 0;
@@ -64,10 +72,15 @@ suite('LocalPty replay', () => {
 			const proxy = ProxyChannel.toService<IPtyService>(renderer.getChannel(TerminalIpcChannels.PtyHostWindow));
 			const pty = connection.add(new LocalPty(1, true, proxy));
 			connection.add(proxy.onProcessData(e => pty.handleData(e.event)));
-			connection.add(proxy.onProcessReplay(e => {
-				replayEvents++;
-				void pty.handleReplay(e.event).then(() => replayHandled.complete(), error => replayHandled.error(error));
-			}));
+			connection.add(
+				proxy.onProcessReplay(e => {
+					replayEvents++;
+					void pty.handleReplay(e.event).then(
+						() => replayHandled.complete(),
+						error => replayHandled.error(error)
+					);
+				})
+			);
 			return { connection, proxy, pty };
 		}
 
@@ -88,36 +101,44 @@ suite('LocalPty replay', () => {
 		const second = connect();
 		const received: string[] = [];
 		let completions = 0;
-		second.connection.add(second.pty.onProcessData(e => {
-			if (typeof e === 'string') {
-				received.push(e);
-			} else {
-				received.push(e.data);
-				e.writePromise = replayWrite.p;
-				void replayWriteStarted.complete();
-			}
-		}));
+		second.connection.add(
+			second.pty.onProcessData(e => {
+				if (typeof e === 'string') {
+					received.push(e);
+				} else {
+					received.push(e.data);
+					e.writePromise = replayWrite.p;
+					void replayWriteStarted.complete();
+				}
+			})
+		);
 		second.connection.add(second.pty.onProcessReplayComplete(() => completions++));
 		await second.proxy.attachToProcess(1);
 		await second.pty.start();
 		await replayWriteStarted.p;
-		deepStrictEqual({ replayEvents, completions, received }, {
-			replayEvents: 1,
-			completions: 0,
-			received: ['before\r\nduring\r\n']
-		});
+		deepStrictEqual(
+			{ replayEvents, completions, received },
+			{
+				replayEvents: 1,
+				completions: 0,
+				received: ['before\r\nduring\r\n']
+			}
+		);
 
 		await replayWrite.complete();
 		await replayHandled.p;
 		const afterOutput = Event.toPromise(second.pty.onProcessData);
 		emit('after\r\n');
 		await afterOutput;
-		deepStrictEqual({ calls, replayEvents, completions, received, mainReplayBuffered: mainReplay.hasListeners() }, {
-			calls: ['start', 'detach', 'attach', 'start'],
-			replayEvents: 1,
-			completions: 1,
-			received: ['before\r\nduring\r\n', 'after\r\n'],
-			mainReplayBuffered: false
-		});
+		deepStrictEqual(
+			{ calls, replayEvents, completions, received, mainReplayBuffered: mainReplay.hasListeners() },
+			{
+				calls: ['start', 'detach', 'attach', 'start'],
+				replayEvents: 1,
+				completions: 1,
+				received: ['before\r\nduring\r\n', 'after\r\n'],
+				mainReplayBuffered: false
+			}
+		);
 	});
 });

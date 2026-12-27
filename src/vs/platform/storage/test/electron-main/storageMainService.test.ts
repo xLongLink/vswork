@@ -17,7 +17,12 @@ import product from '../../../product/common/product.js';
 import { IProductService } from '../../../product/common/productService.js';
 import { SaveStrategy, StateService } from '../../../state/node/stateService.js';
 import { IS_NEW_KEY, StorageScope } from '../../common/storage.js';
-import { IBaseSerializableStorageRequest, ISerializableCompareAndSwapRequest, ISerializableCompareAndSwapResult, ISerializableUpdateRequest } from '../../common/storageIpc.js';
+import {
+	IBaseSerializableStorageRequest,
+	ISerializableCompareAndSwapRequest,
+	ISerializableCompareAndSwapResult,
+	ISerializableUpdateRequest
+} from '../../common/storageIpc.js';
 import { IStorageChangeEvent, IStorageMain, IStorageMainOptions } from '../../electron-main/storageMain.js';
 import { StorageDatabaseChannel } from '../../electron-main/storageIpc.js';
 import { StorageMainService } from '../../electron-main/storageMainService.js';
@@ -30,7 +35,6 @@ import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/c
 import { DisposableStore } from '../../../../base/common/lifecycle.js';
 
 suite('StorageMainService', function () {
-
 	const disposables = new DisposableStore();
 
 	const productService: IProductService = { _serviceBrand: undefined, ...product };
@@ -51,11 +55,10 @@ suite('StorageMainService', function () {
 		promptsHome: joinPath(inMemoryProfileRoot, 'promptsHome'),
 		extensionsResource: joinPath(inMemoryProfileRoot, 'extensionsResource'),
 		cacheHome: joinPath(inMemoryProfileRoot, 'cache'),
-		agentPluginsHome: joinPath(inMemoryProfileRoot, 'agentPluginsHome'),
+		agentPluginsHome: joinPath(inMemoryProfileRoot, 'agentPluginsHome')
 	};
 
 	class TestStorageMainService extends StorageMainService {
-
 		protected override getStorageOptions(): IStorageMainOptions {
 			return {
 				useInMemoryStorage: true
@@ -77,12 +80,14 @@ suite('StorageMainService', function () {
 		}
 
 		let storageChangeEvent: IStorageChangeEvent | undefined = undefined;
-		disposables.add(storage.onDidChangeStorage(e => {
-			storageChangeEvent = e;
-		}));
+		disposables.add(
+			storage.onDidChangeStorage(e => {
+				storageChangeEvent = e;
+			})
+		);
 
 		let storageDidClose = false;
-		disposables.add(storage.onDidCloseStorage(() => storageDidClose = true));
+		disposables.add(storage.onDidCloseStorage(() => (storageDidClose = true)));
 
 		// Basic store/get/remove
 		const size = storage.items.size;
@@ -115,7 +120,6 @@ suite('StorageMainService', function () {
 	const storageMainServices: TestStorageMainService[] = [];
 
 	teardown(async () => {
-
 		// The storage main service warms up application storage in the background once
 		// a window has opened, which `TestLifecycleMainService` reports immediately. Await
 		// that warm-up before disposing, otherwise it can complete after the service is
@@ -129,7 +133,25 @@ suite('StorageMainService', function () {
 		const environmentService = new NativeEnvironmentService(parseArgs(process.argv, OPTIONS), productService);
 		const fileService = disposables.add(new FileService(new NullLogService()));
 		const uriIdentityService = disposables.add(new UriIdentityService(fileService));
-		const testStorageService = disposables.add(new TestStorageMainService(new NullLogService(), environmentService, disposables.add(new UserDataProfilesMainService(disposables.add(new StateService(SaveStrategy.DELAYED, environmentService, new NullLogService(), fileService)), disposables.add(uriIdentityService), environmentService, fileService, new NullLogService(), productService)), lifecycleMainService, fileService, uriIdentityService));
+		const testStorageService = disposables.add(
+			new TestStorageMainService(
+				new NullLogService(),
+				environmentService,
+				disposables.add(
+					new UserDataProfilesMainService(
+						disposables.add(new StateService(SaveStrategy.DELAYED, environmentService, new NullLogService(), fileService)),
+						disposables.add(uriIdentityService),
+						environmentService,
+						fileService,
+						new NullLogService(),
+						productService
+					)
+				),
+				lifecycleMainService,
+				fileService,
+				uriIdentityService
+			)
+		);
 		storageMainServices.push(testStorageService);
 
 		disposables.add(testStorageService.applicationStorage);
@@ -174,43 +196,44 @@ suite('StorageMainService', function () {
 			{
 				name: 'application',
 				request: { profile: undefined, workspace: undefined },
-				storage: storageMainService.applicationStorage,
+				storage: storageMainService.applicationStorage
 			},
 			{
 				name: 'applicationShared',
 				request: { profile: undefined, workspace: undefined, applicationShared: true },
-				storage: applicationSharedStorage,
+				storage: applicationSharedStorage
 			},
 			{
 				name: 'profile',
 				request: { profile: inMemoryProfile, workspace: undefined },
-				storage: profileStorage,
+				storage: profileStorage
 			},
 			{
 				name: 'workspace',
 				request: { profile: undefined, workspace },
-				storage: workspaceStorage,
-			},
+				storage: workspaceStorage
+			}
 		];
 		for (const testCase of cases) {
 			const request: ISerializableUpdateRequest = {
 				...testCase.request,
 				insert: [
 					['key', `${testCase.name}-first`],
-					['unrelated', `${testCase.name}-sentinel`],
-				],
+					['unrelated', `${testCase.name}-sentinel`]
+				]
 			};
 			await channel.call(undefined, 'updateItems', request);
 		}
 
-		const compareAndSwap = (request: ISerializableCompareAndSwapRequest): Promise<ISerializableCompareAndSwapResult> => channel.call(undefined, 'compareAndSwap', request);
+		const compareAndSwap = (request: ISerializableCompareAndSwapRequest): Promise<ISerializableCompareAndSwapResult> =>
+			channel.call(undefined, 'compareAndSwap', request);
 		const results: ISerializableCompareAndSwapResult[] = [];
 		for (const testCase of cases) {
 			const request: ISerializableCompareAndSwapRequest = {
 				...testCase.request,
 				key: 'key',
 				expectedValue: `${testCase.name}-first`,
-				newValue: `${testCase.name}-second`,
+				newValue: `${testCase.name}-second`
 			};
 			results.push(await compareAndSwap(request));
 		}
@@ -218,33 +241,32 @@ suite('StorageMainService', function () {
 			...cases[0].request,
 			key: 'key',
 			expectedValue: 'stale',
-			newValue: 'should-not-write',
+			newValue: 'should-not-write'
 		};
 		const rejected = await compareAndSwap(rejectedRequest);
 		const stored = cases.map(testCase => ({
 			name: testCase.name,
 			value: testCase.storage.get('key'),
-			unrelated: testCase.storage.get('unrelated'),
+			unrelated: testCase.storage.get('unrelated')
 		}));
-		await Promise.all([
-			applicationSharedStorage.close(),
-			profileStorage.close(),
-			workspaceStorage.close(),
-		]);
+		await Promise.all([applicationSharedStorage.close(), profileStorage.close(), workspaceStorage.close()]);
 
-		deepStrictEqual({
-			results,
-			rejected,
-			stored,
-		}, {
-			results: cases.map(testCase => ({ swapped: true, currentValue: `${testCase.name}-second` })),
-			rejected: { swapped: false, currentValue: 'application-second' },
-			stored: cases.map(testCase => ({
-				name: testCase.name,
-				value: `${testCase.name}-second`,
-				unrelated: `${testCase.name}-sentinel`,
-			})),
-		});
+		deepStrictEqual(
+			{
+				results,
+				rejected,
+				stored
+			},
+			{
+				results: cases.map(testCase => ({ swapped: true, currentValue: `${testCase.name}-second` })),
+				rejected: { swapped: false, currentValue: 'application-second' },
+				stored: cases.map(testCase => ({
+					name: testCase.name,
+					value: `${testCase.name}-second`,
+					unrelated: `${testCase.name}-sentinel`
+				}))
+			}
+		);
 	});
 
 	test('storage closed onWillShutdown', async function () {
@@ -256,21 +278,27 @@ suite('StorageMainService', function () {
 
 		const workspaceStorage = storageMainService.workspaceStorage(workspace);
 		let didCloseWorkspaceStorage = false;
-		disposables.add(workspaceStorage.onDidCloseStorage(() => {
-			didCloseWorkspaceStorage = true;
-		}));
+		disposables.add(
+			workspaceStorage.onDidCloseStorage(() => {
+				didCloseWorkspaceStorage = true;
+			})
+		);
 
 		const profileStorage = storageMainService.profileStorage(profile);
 		let didCloseProfileStorage = false;
-		disposables.add(profileStorage.onDidCloseStorage(() => {
-			didCloseProfileStorage = true;
-		}));
+		disposables.add(
+			profileStorage.onDidCloseStorage(() => {
+				didCloseProfileStorage = true;
+			})
+		);
 
 		const applicationStorage = storageMainService.applicationStorage;
 		let didCloseApplicationStorage = false;
-		disposables.add(applicationStorage.onDidCloseStorage(() => {
-			didCloseApplicationStorage = true;
-		}));
+		disposables.add(
+			applicationStorage.onDidCloseStorage(() => {
+				didCloseApplicationStorage = true;
+			})
+		);
 
 		strictEqual(applicationStorage, storageMainService.applicationStorage); // same instance as long as not closed
 		strictEqual(profileStorage, storageMainService.profileStorage(profile)); // same instance as long as not closed
@@ -303,21 +331,27 @@ suite('StorageMainService', function () {
 
 		const workspaceStorage = storageMainService.workspaceStorage(workspace);
 		let didCloseWorkspaceStorage = false;
-		disposables.add(workspaceStorage.onDidCloseStorage(() => {
-			didCloseWorkspaceStorage = true;
-		}));
+		disposables.add(
+			workspaceStorage.onDidCloseStorage(() => {
+				didCloseWorkspaceStorage = true;
+			})
+		);
 
 		const profileStorage = storageMainService.profileStorage(profile);
 		let didCloseProfileStorage = false;
-		disposables.add(profileStorage.onDidCloseStorage(() => {
-			didCloseProfileStorage = true;
-		}));
+		disposables.add(
+			profileStorage.onDidCloseStorage(() => {
+				didCloseProfileStorage = true;
+			})
+		);
 
 		const applicationStorage = storageMainService.applicationStorage;
 		let didCloseApplicationStorage = false;
-		disposables.add(applicationStorage.onDidCloseStorage(() => {
-			didCloseApplicationStorage = true;
-		}));
+		disposables.add(
+			applicationStorage.onDidCloseStorage(() => {
+				didCloseApplicationStorage = true;
+			})
+		);
 
 		await applicationStorage.close();
 		await profileStorage.close();
@@ -335,21 +369,27 @@ suite('StorageMainService', function () {
 
 		const workspaceStorage = storageMainService.workspaceStorage(workspace);
 		let didCloseWorkspaceStorage = false;
-		disposables.add(workspaceStorage.onDidCloseStorage(() => {
-			didCloseWorkspaceStorage = true;
-		}));
+		disposables.add(
+			workspaceStorage.onDidCloseStorage(() => {
+				didCloseWorkspaceStorage = true;
+			})
+		);
 
 		const profileStorage = storageMainService.profileStorage(profile);
 		let didCloseProfileStorage = false;
-		disposables.add(profileStorage.onDidCloseStorage(() => {
-			didCloseProfileStorage = true;
-		}));
+		disposables.add(
+			profileStorage.onDidCloseStorage(() => {
+				didCloseProfileStorage = true;
+			})
+		);
 
 		const applicationtorage = storageMainService.applicationStorage;
 		let didCloseApplicationStorage = false;
-		disposables.add(applicationtorage.onDidCloseStorage(() => {
-			didCloseApplicationStorage = true;
-		}));
+		disposables.add(
+			applicationtorage.onDidCloseStorage(() => {
+				didCloseApplicationStorage = true;
+			})
+		);
 
 		applicationtorage.init();
 		profileStorage.init();
@@ -370,9 +410,11 @@ suite('StorageMainService', function () {
 
 		const applicationSharedStorage = storageMainService.applicationSharedStorage;
 		let didCloseApplicationSharedStorage = false;
-		disposables.add(applicationSharedStorage.onDidCloseStorage(() => {
-			didCloseApplicationSharedStorage = true;
-		}));
+		disposables.add(
+			applicationSharedStorage.onDidCloseStorage(() => {
+				didCloseApplicationSharedStorage = true;
+			})
+		);
 
 		await applicationSharedStorage.init();
 		await lifecycleMainService.fireOnWillShutdown();

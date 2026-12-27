@@ -11,13 +11,26 @@ import { IMarkdownString } from '../../../../base/common/htmlContent.js';
 import { Disposable, MutableDisposable, toDisposable } from '../../../../base/common/lifecycle.js';
 import { IPager } from '../../../../base/common/paging.js';
 import { URI } from '../../../../base/common/uri.js';
-import { IExtensionInfo, IExtensionQueryOptions, InstallExtensionResult, InstallOptions, IQueryOptions } from '../../../../platform/extensionManagement/common/extensionManagement.js';
+import {
+	IExtensionInfo,
+	IExtensionQueryOptions,
+	InstallExtensionResult,
+	InstallOptions,
+	IQueryOptions
+} from '../../../../platform/extensionManagement/common/extensionManagement.js';
 import { areSameExtensions } from '../../../../platform/extensionManagement/common/extensionManagementUtil.js';
 import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
 import { ServiceCollection } from '../../../../platform/instantiation/common/serviceCollection.js';
 import { ProgressLocation } from '../../../../platform/progress/common/progress.js';
 import { ExtensionEditor } from '../../../../workbench/contrib/extensions/browser/extensionEditor.js';
-import { AutoUpdateConfigurationValue, ExtensionState, IExtension, IExtensionsNotification, IExtensionsWorkbenchService, InstallExtensionOptions } from '../../../../workbench/contrib/extensions/common/extensions.js';
+import {
+	AutoUpdateConfigurationValue,
+	ExtensionState,
+	IExtension,
+	IExtensionsNotification,
+	IExtensionsWorkbenchService,
+	InstallExtensionOptions
+} from '../../../../workbench/contrib/extensions/common/extensions.js';
 import { ExtensionsInput, IExtensionEditorOptions } from '../../../../workbench/contrib/extensions/common/extensionsInput.js';
 import { IEditorGroup } from '../../../../workbench/services/editor/common/editorGroupsService.js';
 import { EnablementState, IExtensionManagementServer } from '../../../../workbench/services/extensionManagement/common/extensionManagement.js';
@@ -48,21 +61,37 @@ export class AgentsWindowExtensionPageWorkbenchService implements IExtensionsWor
 
 	constructor(
 		private readonly delegate: IExtensionsWorkbenchService,
-		private readonly host: IAgentsWindowExtensionPageHost,
-	) { }
+		private readonly host: IAgentsWindowExtensionPageHost
+	) {}
 
-	get onChange(): Event<IExtension | undefined> { return this.delegate.onChange; }
-	get onReset(): Event<void> { return this.delegate.onReset; }
-	get onDidChangeExtensionsNotification(): Event<IExtensionsNotification | undefined> { return this.delegate.onDidChangeExtensionsNotification; }
-	get local(): IExtension[] { return this.delegate.local; }
-	get installed(): IExtension[] { return this.delegate.installed; }
-	get outdated(): IExtension[] { return this.delegate.outdated; }
-	get whenInitialized(): Promise<void> { return this.delegate.whenInitialized; }
+	get onChange(): Event<IExtension | undefined> {
+		return this.delegate.onChange;
+	}
+	get onReset(): Event<void> {
+		return this.delegate.onReset;
+	}
+	get onDidChangeExtensionsNotification(): Event<IExtensionsNotification | undefined> {
+		return this.delegate.onDidChangeExtensionsNotification;
+	}
+	get local(): IExtension[] {
+		return this.delegate.local;
+	}
+	get installed(): IExtension[] {
+		return this.delegate.installed;
+	}
+	get outdated(): IExtension[] {
+		return this.delegate.outdated;
+	}
+	get whenInitialized(): Promise<void> {
+		return this.delegate.whenInitialized;
+	}
 
 	async open(extension: IExtension | string, options?: IExtensionEditorOptions): Promise<void> {
-		const resolved = typeof extension === 'string'
-			? this.delegate.installed.find(installed => areSameExtensions(installed.identifier, { id: extension })) ?? (await this.delegate.getExtensions([{ id: extension }], CancellationToken.None))[0]
-			: extension;
+		const resolved =
+			typeof extension === 'string'
+				? (this.delegate.installed.find(installed => areSameExtensions(installed.identifier, { id: extension })) ??
+					(await this.delegate.getExtensions([{ id: extension }], CancellationToken.None))[0])
+				: extension;
 		if (!resolved) {
 			throw new Error(`Extension not found. ${extension}`);
 		}
@@ -97,7 +126,7 @@ export class AgentsWindowExtensionPageWorkbenchService implements IExtensionsWor
 	}
 
 	async uninstall(extension: IExtension): Promise<void> {
-		if (!await this.host.uninstall(extension, () => this.delegate.uninstall(extension))) {
+		if (!(await this.host.uninstall(extension, () => this.delegate.uninstall(extension)))) {
 			// Like when users cancel uninstalling an extension from all profiles, which the Uninstall action ignores.
 			throw new CancellationError();
 		}
@@ -117,7 +146,11 @@ export class AgentsWindowExtensionPageWorkbenchService implements IExtensionsWor
 
 	getExtensions(extensionInfos: IExtensionInfo[], token: CancellationToken): Promise<IExtension[]>;
 	getExtensions(extensionInfos: IExtensionInfo[], options: IExtensionQueryOptions, token: CancellationToken): Promise<IExtension[]>;
-	getExtensions(extensionInfos: IExtensionInfo[], optionsOrToken: IExtensionQueryOptions | CancellationToken, token?: CancellationToken): Promise<IExtension[]> {
+	getExtensions(
+		extensionInfos: IExtensionInfo[],
+		optionsOrToken: IExtensionQueryOptions | CancellationToken,
+		token?: CancellationToken
+	): Promise<IExtension[]> {
 		return CancellationToken.isCancellationToken(optionsOrToken)
 			? this.delegate.getExtensions(extensionInfos, optionsOrToken)
 			: this.delegate.getExtensions(extensionInfos, optionsOrToken, token ?? CancellationToken.None);
@@ -155,8 +188,12 @@ export class AgentsWindowExtensionPageWorkbenchService implements IExtensionsWor
 		// Like the section, changes only apply to the Agents window, which has a dedicated workspace, while the page's Enable
 		// and Disable actions would also enable or disable extensions in editor windows.
 		switch (enablementState) {
-			case EnablementState.EnabledGlobally: enablementState = EnablementState.EnabledWorkspace; break;
-			case EnablementState.DisabledGlobally: enablementState = EnablementState.DisabledWorkspace; break;
+			case EnablementState.EnabledGlobally:
+				enablementState = EnablementState.EnabledWorkspace;
+				break;
+			case EnablementState.DisabledGlobally:
+				enablementState = EnablementState.DisabledWorkspace;
+				break;
 		}
 		return this.delegate.setEnablement(extensions, enablementState);
 	}
@@ -231,7 +268,6 @@ export class AgentsWindowExtensionPageWorkbenchService implements IExtensionsWor
  * editor windows.
  */
 export class AgentsWindowExtensionPage extends Disposable {
-
 	readonly element: HTMLElement;
 	private readonly editor: ExtensionEditor;
 	private readonly input = this._register(new MutableDisposable<ExtensionsInput>());
@@ -242,14 +278,16 @@ export class AgentsWindowExtensionPage extends Disposable {
 		group: IEditorGroup,
 		host: IAgentsWindowExtensionPageHost,
 		@IInstantiationService instantiationService: IInstantiationService,
-		@IExtensionsWorkbenchService extensionsWorkbenchService: IExtensionsWorkbenchService,
+		@IExtensionsWorkbenchService extensionsWorkbenchService: IExtensionsWorkbenchService
 	) {
 		super();
 
 		this.element = DOM.append(container, DOM.$('.agents-window-extension-page'));
-		const pageInstantiationService = this._register(instantiationService.createChild(new ServiceCollection(
-			[IExtensionsWorkbenchService, new AgentsWindowExtensionPageWorkbenchService(extensionsWorkbenchService, host)],
-		)));
+		const pageInstantiationService = this._register(
+			instantiationService.createChild(
+				new ServiceCollection([IExtensionsWorkbenchService, new AgentsWindowExtensionPageWorkbenchService(extensionsWorkbenchService, host)])
+			)
+		);
 		this.editor = this._register(pageInstantiationService.createInstance(ExtensionEditor, group));
 		this.editor.create(this.element);
 		this._register(toDisposable(() => this.cancellation?.dispose(true)));
@@ -263,8 +301,8 @@ export class AgentsWindowExtensionPage extends Disposable {
 	 */
 	async show(extension: IExtension, options: IExtensionEditorOptions | undefined): Promise<void> {
 		this.cancellation?.dispose(true);
-		const cancellation = this.cancellation = new CancellationTokenSource();
-		const input = this.input.value = new ExtensionsInput(extension);
+		const cancellation = (this.cancellation = new CancellationTokenSource());
+		const input = (this.input.value = new ExtensionsInput(extension));
 		this.editor.setVisible(true);
 		await this.editor.setInput(input, { ...options, preserveFocus: true }, {}, cancellation.token);
 		this.layout();

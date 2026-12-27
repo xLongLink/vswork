@@ -23,23 +23,27 @@ suite('WebviewMainService', () => {
 	teardown(() => sinon.restore());
 
 	function createService(contents: WebContents | undefined, windowDestroyed = false) {
-		const window = contents && upcastPartial<BrowserWindow>({
-			isDestroyed: () => windowDestroyed,
-			get webContents() {
-				assert.ok(!windowDestroyed, 'Destroyed windows must not be accessed');
-				return contents;
-			},
-		});
+		const window =
+			contents &&
+			upcastPartial<BrowserWindow>({
+				isDestroyed: () => windowDestroyed,
+				get webContents() {
+					assert.ok(!windowDestroyed, 'Destroyed windows must not be accessed');
+					return contents;
+				}
+			});
 		const logService = store.add(new NullLogService());
 		const trace = sinon.spy(logService, 'trace');
 		const warn = sinon.spy(logService, 'warn');
-		const service = store.add(new WebviewMainService(
-			upcastPartial<IInstantiationService>({ createInstance: sinon.stub().returns(Disposable.None) }),
-			upcastPartial<IWindowsMainService>({
-				getWindowById: () => window ? upcastPartial<ICodeWindow>({ win: window }) : undefined,
-			}),
-			logService,
-		));
+		const service = store.add(
+			new WebviewMainService(
+				upcastPartial<IInstantiationService>({ createInstance: sinon.stub().returns(Disposable.None) }),
+				upcastPartial<IWindowsMainService>({
+					getWindowById: () => (window ? upcastPartial<ICodeWindow>({ win: window }) : undefined)
+				}),
+				logService
+			)
+		);
 		return { service, trace, warn };
 	}
 
@@ -48,7 +52,7 @@ suite('WebviewMainService', () => {
 			isDestroyed: () => false,
 			detached: false,
 			name: 'target',
-			...overrides,
+			...overrides
 		});
 	}
 
@@ -58,7 +62,7 @@ suite('WebviewMainService', () => {
 			mainFrame,
 			on: sinon.stub().returnsThis(),
 			once: sinon.stub().returnsThis(),
-			off: sinon.stub().returnsThis(),
+			off: sinon.stub().returnsThis()
 		});
 	}
 
@@ -94,10 +98,14 @@ suite('WebviewMainService', () => {
 	});
 
 	test('does not access frames of destroyed web contents', async () => {
-		const { service, trace } = createService(upcastPartial<WebContents>({
-			isDestroyed: () => true,
-			get mainFrame(): WebFrameMain { throw new Error('Destroyed web contents must not be accessed'); },
-		}));
+		const { service, trace } = createService(
+			upcastPartial<WebContents>({
+				isDestroyed: () => true,
+				get mainFrame(): WebFrameMain {
+					throw new Error('Destroyed web contents must not be accessed');
+				}
+			})
+		);
 		await findAndStop(service);
 		assert.strictEqual(trace.callCount, 2);
 	});
@@ -109,10 +117,16 @@ suite('WebviewMainService', () => {
 	});
 
 	test('does not enumerate a disposed main frame', async () => {
-		const { service, trace } = createService(createContents(upcastPartial<WebFrameMain>({
-			isDestroyed: () => true,
-			get framesInSubtree(): WebFrameMain[] { throw new Error('Disposed frames must not be accessed'); },
-		})));
+		const { service, trace } = createService(
+			createContents(
+				upcastPartial<WebFrameMain>({
+					isDestroyed: () => true,
+					get framesInSubtree(): WebFrameMain[] {
+						throw new Error('Disposed frames must not be accessed');
+					}
+				})
+			)
+		);
 		await findAndStop(service);
 		assert.strictEqual(trace.callCount, 2);
 	});
@@ -129,19 +143,28 @@ suite('WebviewMainService', () => {
 		const find = sinon.spy();
 		const target = Object.assign(createFrame({ on: sinon.stub().returnsThis() }), { findInFrame: find });
 		const getFrames = sinon.stub<[], WebFrameMain[] | undefined>();
-		const { service, warn } = createService(createContents(upcastPartial<WebFrameMain>({
-			isDestroyed: () => false,
-			get framesInSubtree() { return getFrames(); },
-		})));
+		const { service, warn } = createService(
+			createContents(
+				upcastPartial<WebFrameMain>({
+					isDestroyed: () => false,
+					get framesInSubtree() {
+						return getFrames();
+					}
+				})
+			)
+		);
 
 		await service.findInFrame({ windowId: 1 }, 'target', 'first', {});
 		getFrames.returns([target]);
 		await service.findInFrame({ windowId: 1 }, 'target', 'second', {});
 
-		assert.deepStrictEqual({ warnings: warn.callCount, searches: find.args }, {
-			warnings: 1,
-			searches: [['second', { findNext: undefined, forward: undefined }]],
-		});
+		assert.deepStrictEqual(
+			{ warnings: warn.callCount, searches: find.args },
+			{
+				warnings: 1,
+				searches: [['second', { findNext: undefined, forward: undefined }]]
+			}
+		);
 	});
 
 	test('ignores a target that was removed from a live subtree', async () => {
@@ -151,34 +174,50 @@ suite('WebviewMainService', () => {
 	});
 
 	test('skips disposed and detached frames before accessing their names', async () => {
-		const unreadableFrame = (destroyed: boolean) => upcastPartial<WebFrameMain>({
-			isDestroyed: () => destroyed,
-			detached: !destroyed,
-			get name(): string { throw new Error('Unavailable frame names must not be accessed'); },
-		});
+		const unreadableFrame = (destroyed: boolean) =>
+			upcastPartial<WebFrameMain>({
+				isDestroyed: () => destroyed,
+				detached: !destroyed,
+				get name(): string {
+					throw new Error('Unavailable frame names must not be accessed');
+				}
+			});
 		const find = sinon.spy();
 		const stop = sinon.spy();
 		const target = Object.assign(createFrame({ on: sinon.stub().returnsThis() }), { findInFrame: find, stopFindInFrame: stop });
-		const { service } = createService(createContents(createFrame({
-			framesInSubtree: [unreadableFrame(true), unreadableFrame(false), target],
-		})));
+		const { service } = createService(
+			createContents(
+				createFrame({
+					framesInSubtree: [unreadableFrame(true), unreadableFrame(false), target]
+				})
+			)
+		);
 
 		await service.findInFrame({ windowId: 1 }, 'target', 'text', { findNext: true, forward: false });
 		await service.stopFindInFrame({ windowId: 1 }, 'target', { keepSelection: true });
 		await service.stopFindInFrame({ windowId: 1 }, 'target', { keepSelection: false });
 
-		assert.deepStrictEqual({ find: find.args, stop: stop.args }, {
-			find: [['text', { findNext: true, forward: false }]],
-			stop: [['keepSelection'], ['clearSelection']],
-		});
+		assert.deepStrictEqual(
+			{ find: find.args, stop: stop.args },
+			{
+				find: [['text', { findNext: true, forward: false }]],
+				stop: [['keepSelection'], ['clearSelection']]
+			}
+		);
 	});
 
 	test('preserves unexpected Electron errors', async () => {
 		const error = new Error('Unexpected frame enumeration failure');
-		const { service } = createService(createContents(upcastPartial<WebFrameMain>({
-			isDestroyed: () => false,
-			get framesInSubtree(): WebFrameMain[] { throw error; },
-		})));
+		const { service } = createService(
+			createContents(
+				upcastPartial<WebFrameMain>({
+					isDestroyed: () => false,
+					get framesInSubtree(): WebFrameMain[] {
+						throw error;
+					}
+				})
+			)
+		);
 		await assert.rejects(service.findInFrame({ windowId: 1 }, 'target', 'text', {}), error);
 		await assert.rejects(service.stopFindInFrame({ windowId: 1 }, 'target', {}), error);
 	});
@@ -198,30 +237,43 @@ suite('WebviewMainService', () => {
 
 	test('detects focus in frames nested in a webview', () => {
 		const isNested = (focusedFrame: WebFrameMain | null) => isFocusInFrameNestedInWebview(upcastPartial<WebContents>({ focusedFrame }));
-		assert.deepStrictEqual([
-			isNested(null),
-			isNested(createFrames(workbench)),
-			isNested(createFrames(workbench, webview)),
-			isNested(createFrames(workbench, webview, webviewContent)),
-			isNested(createFrames(workbench, webview, webviewContent, nested)),
-			isNested(createFrames(workbench, webview, webviewContent, nested, 'about:srcdoc')),
-			isNested(upcastPartial<WebFrameMain>({ get url(): string { throw new Error('Render frame was disposed'); } })),
-		], [false, false, false, false, true, true, false]);
+		assert.deepStrictEqual(
+			[
+				isNested(null),
+				isNested(createFrames(workbench)),
+				isNested(createFrames(workbench, webview)),
+				isNested(createFrames(workbench, webview, webviewContent)),
+				isNested(createFrames(workbench, webview, webviewContent, nested)),
+				isNested(createFrames(workbench, webview, webviewContent, nested, 'about:srcdoc')),
+				isNested(
+					upcastPartial<WebFrameMain>({
+						get url(): string {
+							throw new Error('Render frame was disposed');
+						}
+					})
+				)
+			],
+			[false, false, false, false, true, true, false]
+		);
 	});
 
 	(isMacintosh ? test : test.skip)('lets edit shortcuts reach the menu while a frame nested in a webview has focus', async () => {
 		let focusedFrame = createFrames(workbench, webview, webviewContent, nested);
 		const setIgnoreMenuShortcuts = sinon.spy();
 		const on = sinon.stub().returnsThis();
-		const { service } = createService(upcastPartial<WebContents>({
-			id: 1,
-			isDestroyed: () => false,
-			get focusedFrame() { return focusedFrame; },
-			setIgnoreMenuShortcuts,
-			on,
-			once: sinon.stub().returnsThis(),
-			off: sinon.stub().returnsThis(),
-		}));
+		const { service } = createService(
+			upcastPartial<WebContents>({
+				id: 1,
+				isDestroyed: () => false,
+				get focusedFrame() {
+					return focusedFrame;
+				},
+				setIgnoreMenuShortcuts,
+				on,
+				once: sinon.stub().returnsThis(),
+				off: sinon.stub().returnsThis()
+			})
+		);
 		const press = (key: string, code: string, modifiers: Partial<Electron.Input> = {}) => {
 			const onBeforeInput = on.args.find(([event]) => event === 'before-input-event')?.[1];
 			onBeforeInput({}, { type: 'keyDown', key, code, meta: true, shift: false, control: false, alt: false, ...modifiers });
@@ -237,7 +289,7 @@ suite('WebviewMainService', () => {
 			press('w', 'KeyW'),
 			press('x', 'KeyX', { shift: true }),
 			press('c', 'KeyC', { control: true }),
-			press('q', 'KeyA'), // Quit on AZERTY
+			press('q', 'KeyA') // Quit on AZERTY
 		];
 		focusedFrame = createFrames(workbench, webview, webviewContent);
 		ignored.push(press('c', 'KeyC'));
@@ -246,9 +298,12 @@ suite('WebviewMainService', () => {
 		const calls = setIgnoreMenuShortcuts.callCount;
 		press('w', 'KeyW');
 
-		assert.deepStrictEqual({ ignored, callsWhileNotIgnoring: setIgnoreMenuShortcuts.callCount - calls }, {
-			ignored: [false, false, false, false, true, true, true, true, true],
-			callsWhileNotIgnoring: 0,
-		});
+		assert.deepStrictEqual(
+			{ ignored, callsWhileNotIgnoring: setIgnoreMenuShortcuts.callCount - calls },
+			{
+				ignored: [false, false, false, false, true, true, true, true, true],
+				callsWhileNotIgnoring: 0
+			}
+		);
 	});
 });

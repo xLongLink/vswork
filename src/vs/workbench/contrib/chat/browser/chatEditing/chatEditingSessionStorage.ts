@@ -36,13 +36,14 @@ export interface StoredSessionState {
  */
 function isEmptySessionState(state: StoredSessionState): boolean {
 	const timeline = state.timeline;
-	return state.initialFileContents.size === 0
-		&& state.recentSnapshot.entries.size === 0
-		&& (!timeline || (
-			timeline.operations.length === 0
-			&& timeline.fileBaselines.length === 0
-			&& timeline.checkpoints.every(checkpoint => checkpoint.requestId === undefined)
-		));
+	return (
+		state.initialFileContents.size === 0 &&
+		state.recentSnapshot.entries.size === 0 &&
+		(!timeline ||
+			(timeline.operations.length === 0 &&
+				timeline.fileBaselines.length === 0 &&
+				timeline.checkpoints.every(checkpoint => checkpoint.requestId === undefined)))
+	);
 }
 
 export class ChatEditingSessionStorage {
@@ -52,7 +53,7 @@ export class ChatEditingSessionStorage {
 		@IFileService private readonly _fileService: IFileService,
 		@IEnvironmentService private readonly _environmentService: IEnvironmentService,
 		@ILogService private readonly _logService: ILogService,
-		@IWorkspaceContextService private readonly _workspaceContextService: IWorkspaceContextService,
+		@IWorkspaceContextService private readonly _workspaceContextService: IWorkspaceContextService
 	) {
 		this.storageKey = getKeyForChatSessionResource(_chatSessionResource);
 	}
@@ -82,7 +83,9 @@ export class ChatEditingSessionStorage {
 			}
 			return entries;
 		};
-		const deserializeChatEditingStopDTO = async (stopDTO: IChatEditingSessionStopDTO | IChatEditingSessionSnapshotDTO): Promise<IChatEditingSessionStop> => {
+		const deserializeChatEditingStopDTO = async (
+			stopDTO: IChatEditingSessionStopDTO | IChatEditingSessionSnapshotDTO
+		): Promise<IChatEditingSessionStop> => {
 			const entries = await deserializeSnapshotEntriesDTO(stopDTO.entries);
 			return { stopId: hasKey(stopDTO, { stopId: true }) ? stopDTO.stopId : undefined, entries };
 		};
@@ -103,14 +106,14 @@ export class ChatEditingSessionStorage {
 					modelId: entry.telemetryInfo.modelId,
 					modeId: entry.telemetryInfo.modeId,
 					applyCodeBlockSuggestionId: entry.telemetryInfo.applyCodeBlockSuggestionId,
-					feature: entry.telemetryInfo.feature,
+					feature: entry.telemetryInfo.feature
 				},
-				isDeleted: entry.isDeleted,
+				isDeleted: entry.isDeleted
 			} satisfies ISnapshotEntry;
 		};
 		try {
 			const stateFilePath = joinPath(storageLocation, STORAGE_STATE_FILE);
-			if (! await this._fileService.exists(stateFilePath)) {
+			if (!(await this._fileService.exists(stateFilePath))) {
 				this._logService.debug(`chatEditingSession: No editing session state found at ${stateFilePath.toString()}`);
 				return undefined;
 			}
@@ -130,7 +133,7 @@ export class ChatEditingSessionStorage {
 			return {
 				initialFileContents,
 				recentSnapshot,
-				timeline: revive(data.timeline),
+				timeline: revive(data.timeline)
 			};
 		} catch (e) {
 			this._logService.error(`Error restoring chat editing session from ${storageLocation.toString()}`, e);
@@ -203,8 +206,14 @@ export class ChatEditingSessionStorage {
 				currentHash: await addFileContent(entry.current),
 				state: entry.state,
 				snapshotUri: entry.snapshotUri.toString(),
-				telemetryInfo: { requestId: entry.telemetryInfo.requestId, agentId: entry.telemetryInfo.agentId, command: entry.telemetryInfo.command, modelId: entry.telemetryInfo.modelId, modeId: entry.telemetryInfo.modeId },
-				isDeleted: entry.isDeleted,
+				telemetryInfo: {
+					requestId: entry.telemetryInfo.requestId,
+					agentId: entry.telemetryInfo.agentId,
+					command: entry.telemetryInfo.command,
+					modelId: entry.telemetryInfo.modelId,
+					modeId: entry.telemetryInfo.modeId
+				},
+				isDeleted: entry.isDeleted
 			};
 		};
 
@@ -213,7 +222,7 @@ export class ChatEditingSessionStorage {
 				version: STORAGE_VERSION,
 				initialFileContents: await serializeResourceMap(state.initialFileContents, value => addFileContent(value)),
 				timeline: state.timeline,
-				recentSnapshot: await serializeChatEditingSessionStop(state.recentSnapshot),
+				recentSnapshot: await serializeChatEditingSessionStop(state.recentSnapshot)
 			};
 
 			this._logService.debug(`chatEditingSession: Storing editing session at ${storageFolder.toString()}: ${contentWritePromises.size} files`);
@@ -248,7 +257,6 @@ interface IChatEditingSessionStopDTO {
 	readonly stopId: string | undefined;
 	readonly entries: ISnapshotEntryDTO[];
 }
-
 
 interface IChatEditingSessionSnapshotDTO {
 	readonly requestId: string | undefined;
@@ -287,7 +295,7 @@ const STORAGE_VERSION = 2;
 /** Old history uses IChatEditingSessionSnapshotDTO, new history uses IChatEditingSessionSnapshotDTO. */
 interface IChatEditingSessionDTO {
 	readonly version: number;
-	readonly recentSnapshot: (IChatEditingSessionStopDTO | IChatEditingSessionSnapshotDTO);
+	readonly recentSnapshot: IChatEditingSessionStopDTO | IChatEditingSessionSnapshotDTO;
 	readonly timeline: Dto<IChatEditingTimelineState> | undefined;
 	readonly initialFileContents: ResourceMapDTO<string>;
 }

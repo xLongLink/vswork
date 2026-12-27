@@ -13,13 +13,12 @@ import { IUriIdentityService } from '../../uriIdentity/common/uriIdentity.js';
 import { IUserDataProfile, IUserDataProfilesService } from '../../userDataProfile/common/userDataProfile.js';
 
 export class ExtensionsManifestCache extends Disposable {
-
 	constructor(
 		private readonly userDataProfilesService: IUserDataProfilesService,
 		private readonly fileService: IFileService,
 		private readonly uriIdentityService: IUriIdentityService,
 		extensionsManagementService: IExtensionManagementService,
-		private readonly logService: ILogService,
+		private readonly logService: ILogService
 	) {
 		super();
 		this._register(extensionsManagementService.onDidInstallExtensions(e => this.onDidInstallExtensions(e)));
@@ -57,9 +56,11 @@ export class ExtensionsManifestCache extends Disposable {
 			// Every consumer scans with a language, so there is one cache file per language
 			const cacheHome = await this.fileService.resolve(profile.cacheHome);
 			const ignorePathCasing = this.uriIdentityService.extUri.ignorePathCasing(profile.cacheHome);
-			await Promise.all((cacheHome.children ?? [])
-				.filter(child => !child.isDirectory && isManifestCacheFileName(child.name, ExtensionType.User, ignorePathCasing))
-				.map(child => this.fileService.del(child.resource)));
+			await Promise.all(
+				(cacheHome.children ?? [])
+					.filter(child => !child.isDirectory && isManifestCacheFileName(child.name, ExtensionType.User, ignorePathCasing))
+					.map(child => this.fileService.del(child.resource))
+			);
 		} catch (error) {
 			if (toFileOperationResult(error) !== FileOperationResult.FILE_NOT_FOUND) {
 				this.logService.error(error);

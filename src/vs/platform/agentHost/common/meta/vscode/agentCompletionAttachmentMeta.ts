@@ -71,7 +71,7 @@ export function readCompletionAttachmentMeta(attachment: SimpleMessageAttachment
 			...(typeof meta.argumentHint === 'string' ? { argumentHint: meta.argumentHint } : {}),
 			...(meta.retriggerSuggestions === true ? { retriggerSuggestions: true } : {}),
 			...(meta.submitOnAccept === true ? { submitOnAccept: true } : {}),
-			...(action ? { action } : {}),
+			...(action ? { action } : {})
 		};
 	}
 	return undefined;
@@ -91,7 +91,7 @@ export function restoreLegacySkillAttachment(attachment: SimpleMessageAttachment
 		label: attachment.label,
 		displayKind: 'skill',
 		...(attachment.range ? { range: attachment.range } : {}),
-		...(attachment._meta ? { _meta: attachment._meta } : {}),
+		...(attachment._meta ? { _meta: attachment._meta } : {})
 	};
 }
 

@@ -32,9 +32,7 @@ function shiftSchedule(schedule: IAutomationSchedule, minutes: number): IAutomat
 		...schedule,
 		scheduleHour: Math.floor(minuteOfDay / 60),
 		scheduleMinute: minuteOfDay % 60,
-		scheduleDay: schedule.interval === 'weekly'
-			? ((schedule.scheduleDay + Math.floor(shifted / 1440)) % 7 + 7) % 7
-			: schedule.scheduleDay,
+		scheduleDay: schedule.interval === 'weekly' ? (((schedule.scheduleDay + Math.floor(shifted / 1440)) % 7) + 7) % 7 : schedule.scheduleDay
 	};
 }
 
@@ -51,11 +49,11 @@ export function getAutomationCronValidationError(expression: string, timeZone: s
 }
 
 export const DAYS_OF_WEEK: readonly string[] = [
-	localize('automation.day.sun', "Sunday"),
-	localize('automation.day.mon', "Monday"),
-	localize('automation.day.tue', "Tuesday"),
-	localize('automation.day.wed', "Wednesday"),
-	localize('automation.day.thu', "Thursday"),
-	localize('automation.day.fri', "Friday"),
-	localize('automation.day.sat', "Saturday"),
+	localize('automation.day.sun', 'Sunday'),
+	localize('automation.day.mon', 'Monday'),
+	localize('automation.day.tue', 'Tuesday'),
+	localize('automation.day.wed', 'Wednesday'),
+	localize('automation.day.thu', 'Thursday'),
+	localize('automation.day.fri', 'Friday'),
+	localize('automation.day.sat', 'Saturday')
 ];

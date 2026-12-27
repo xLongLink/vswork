@@ -41,41 +41,60 @@ export class ChatUpdateRequiredView extends ViewPane {
 		@IOpenerService openerService: IOpenerService,
 		@IThemeService themeService: IThemeService,
 		@IHoverService hoverService: IHoverService,
-		@IManagedSettingsUpdateService private readonly updateService: IManagedSettingsUpdateService,
+		@IManagedSettingsUpdateService private readonly updateService: IManagedSettingsUpdateService
 	) {
-		super(options, keybindingService, contextMenuService, configurationService, contextKeyService, viewDescriptorService, instantiationService, openerService, themeService, hoverService);
+		super(
+			options,
+			keybindingService,
+			contextMenuService,
+			configurationService,
+			contextKeyService,
+			viewDescriptorService,
+			instantiationService,
+			openerService,
+			themeService,
+			hoverService
+		);
 	}
 
 	protected override renderBody(parent: HTMLElement): void {
 		super.renderBody(parent);
 		parent.classList.add('chat-view-welcome-visible');
 		const container = append(parent, $('.chat-view-welcome.chat-update-required'));
-		const content = this.content = $('.chat-update-required-content', { tabIndex: 0, role: 'region' });
-		const scrollable = this.scrollable = this._register(new DomScrollableElement(content, { horizontal: ScrollbarVisibility.Hidden, vertical: ScrollbarVisibility.Auto }));
+		const content = (this.content = $('.chat-update-required-content', { tabIndex: 0, role: 'region' }));
+		const scrollable = (this.scrollable = this._register(
+			new DomScrollableElement(content, { horizontal: ScrollbarVisibility.Hidden, vertical: ScrollbarVisibility.Auto })
+		));
 		container.appendChild(scrollable.getDomNode());
-		this._register(autorun(reader => {
-			const hadFocus = content.contains(content.ownerDocument.activeElement);
-			this.welcome.clear();
-			clearNode(content);
-			const info = this.updateService.updateInfo.read(reader);
-			if (!info) {
-				content.removeAttribute('aria-label');
-				return;
-			}
-			content.setAttribute('aria-label', info.title);
-			const welcome = this.welcome.value = this.instantiationService.createInstance(ChatViewWelcomePart, {
-				title: info.title,
-				message: info.message,
-				additionalMessage: info.detail,
-				tips: info.updateStatus ? new MarkdownString(info.updateStatus) : undefined,
-				primaryAction: info.action,
-			}, { location: ChatAgentLocation.Chat });
-			content.appendChild(welcome.element);
-			scrollable.scanDomNode();
-			if (hadFocus) {
-				content.focus();
-			}
-		}));
+		this._register(
+			autorun(reader => {
+				const hadFocus = content.contains(content.ownerDocument.activeElement);
+				this.welcome.clear();
+				clearNode(content);
+				const info = this.updateService.updateInfo.read(reader);
+				if (!info) {
+					content.removeAttribute('aria-label');
+					return;
+				}
+				content.setAttribute('aria-label', info.title);
+				const welcome = (this.welcome.value = this.instantiationService.createInstance(
+					ChatViewWelcomePart,
+					{
+						title: info.title,
+						message: info.message,
+						additionalMessage: info.detail,
+						tips: info.updateStatus ? new MarkdownString(info.updateStatus) : undefined,
+						primaryAction: info.action
+					},
+					{ location: ChatAgentLocation.Chat }
+				));
+				content.appendChild(welcome.element);
+				scrollable.scanDomNode();
+				if (hadFocus) {
+					content.focus();
+				}
+			})
+		);
 	}
 
 	protected override layoutBody(height: number, width: number): void {

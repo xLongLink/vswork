@@ -11,15 +11,9 @@ import { TerminalCapability, type ITerminalCommand } from '../../../../../../pla
 import { ITerminalLogService } from '../../../../../../platform/terminal/common/terminal.js';
 
 export class TerminalCommandArtifactCollector {
-	constructor(
-		@ITerminalLogService private readonly _logService: ITerminalLogService,
-	) { }
+	constructor(@ITerminalLogService private readonly _logService: ITerminalLogService) {}
 
-	async capture(
-		toolSpecificData: IChatTerminalToolInvocationData,
-		instance: ITerminalInstance,
-		commandId: string | undefined,
-	): Promise<void> {
+	async capture(toolSpecificData: IChatTerminalToolInvocationData, instance: ITerminalInstance, commandId: string | undefined): Promise<void> {
 		if (commandId) {
 			try {
 				toolSpecificData.terminalCommandUri = this._createTerminalCommandUri(instance, commandId);
@@ -53,7 +47,10 @@ export class TerminalCommandArtifactCollector {
 		this._applyTheme(toolSpecificData, instance);
 	}
 
-	private async _captureCommandOutput(instance: ITerminalInstance, command: ITerminalCommand): Promise<IChatTerminalToolInvocationData['terminalCommandOutput'] | undefined> {
+	private async _captureCommandOutput(
+		instance: ITerminalInstance,
+		command: ITerminalCommand
+	): Promise<IChatTerminalToolInvocationData['terminalCommandOutput'] | undefined> {
 		try {
 			await instance.xtermReadyPromise;
 		} catch {
@@ -74,7 +71,10 @@ export class TerminalCommandArtifactCollector {
 	 * Captures output from a partial/current command that hasn't finished yet.
 	 * This is used when the command is cancelled mid-execution.
 	 */
-	private async _capturePartialCommandOutput(instance: ITerminalInstance, commandId: string): Promise<IChatTerminalToolInvocationData['terminalCommandOutput'] | undefined> {
+	private async _capturePartialCommandOutput(
+		instance: ITerminalInstance,
+		commandId: string
+	): Promise<IChatTerminalToolInvocationData['terminalCommandOutput'] | undefined> {
 		try {
 			await instance.xtermReadyPromise;
 		} catch {

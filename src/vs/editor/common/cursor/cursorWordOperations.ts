@@ -61,7 +61,6 @@ export interface DeleteWordContext {
 }
 
 export class WordOperations {
-
 	private static _createWord(lineContent: string, wordType: WordType, nextCharClass: WordCharacterClass, start: number, end: number): IFindWordResult {
 		// console.log('WORD ==> ' + start + ' => ' + end + ':::: <<<' + lineContent.substring(start, end) + '>>>');
 		return { start: start, end: end, wordType: wordType, nextCharClass: nextCharClass };
@@ -92,17 +91,35 @@ export class WordOperations {
 
 			if (chClass === WordCharacterClass.Regular) {
 				if (wordType === WordType.Separator) {
-					return this._createWord(lineContent, wordType, chClass, chIndex + 1, this._findEndOfWord(lineContent, wordSeparators, wordType, chIndex + 1));
+					return this._createWord(
+						lineContent,
+						wordType,
+						chClass,
+						chIndex + 1,
+						this._findEndOfWord(lineContent, wordSeparators, wordType, chIndex + 1)
+					);
 				}
 				wordType = WordType.Regular;
 			} else if (chClass === WordCharacterClass.WordSeparator) {
 				if (wordType === WordType.Regular) {
-					return this._createWord(lineContent, wordType, chClass, chIndex + 1, this._findEndOfWord(lineContent, wordSeparators, wordType, chIndex + 1));
+					return this._createWord(
+						lineContent,
+						wordType,
+						chClass,
+						chIndex + 1,
+						this._findEndOfWord(lineContent, wordSeparators, wordType, chIndex + 1)
+					);
 				}
 				wordType = WordType.Separator;
 			} else if (chClass === WordCharacterClass.Whitespace) {
 				if (wordType !== WordType.None) {
-					return this._createWord(lineContent, wordType, chClass, chIndex + 1, this._findEndOfWord(lineContent, wordSeparators, wordType, chIndex + 1));
+					return this._createWord(
+						lineContent,
+						wordType,
+						chClass,
+						chIndex + 1,
+						this._findEndOfWord(lineContent, wordSeparators, wordType, chIndex + 1)
+					);
 				}
 			}
 		}
@@ -115,7 +132,6 @@ export class WordOperations {
 	}
 
 	private static _findEndOfWord(lineContent: string, wordSeparators: WordCharacterClassifier, wordType: WordType, startIndex: number): number {
-
 		const nextIntlWord = wordSeparators.findNextIntlWordAtOrAfterOffset(lineContent, startIndex);
 
 		const len = lineContent.length;
@@ -177,14 +193,19 @@ export class WordOperations {
 		}
 
 		if (wordType !== WordType.None) {
-			return this._createWord(lineContent, wordType, WordCharacterClass.Whitespace, this._findStartOfWord(lineContent, wordSeparators, wordType, len - 1), len);
+			return this._createWord(
+				lineContent,
+				wordType,
+				WordCharacterClass.Whitespace,
+				this._findStartOfWord(lineContent, wordSeparators, wordType, len - 1),
+				len
+			);
 		}
 
 		return null;
 	}
 
 	private static _findStartOfWord(lineContent: string, wordSeparators: WordCharacterClassifier, wordType: WordType, startIndex: number): number {
-
 		const previousIntlWord = wordSeparators.findPrevIntlWordBeforeOrAtOffset(lineContent, startIndex);
 
 		for (let chIndex = startIndex; chIndex >= 0; chIndex--) {
@@ -208,7 +229,13 @@ export class WordOperations {
 		return 0;
 	}
 
-	public static moveWordLeft(wordSeparators: WordCharacterClassifier, model: ICursorSimpleModel, position: Position, wordNavigationType: WordNavigationType, hasMulticursor: boolean): Position {
+	public static moveWordLeft(
+		wordSeparators: WordCharacterClassifier,
+		model: ICursorSimpleModel,
+		position: Position,
+		wordNavigationType: WordNavigationType,
+		hasMulticursor: boolean
+	): Position {
 		let lineNumber = position.lineNumber;
 		let column = position.column;
 
@@ -227,11 +254,11 @@ export class WordOperations {
 
 		if (wordNavigationType === WordNavigationType.WordStartFast) {
 			if (
-				!hasMulticursor // avoid having multiple cursors stop at different locations when doing word start
-				&& prevWordOnLine
-				&& prevWordOnLine.wordType === WordType.Separator
-				&& prevWordOnLine.end - prevWordOnLine.start === 1
-				&& prevWordOnLine.nextCharClass === WordCharacterClass.Regular
+				!hasMulticursor && // avoid having multiple cursors stop at different locations when doing word start
+				prevWordOnLine &&
+				prevWordOnLine.wordType === WordType.Separator &&
+				prevWordOnLine.end - prevWordOnLine.start === 1 &&
+				prevWordOnLine.nextCharClass === WordCharacterClass.Regular
 			) {
 				// Skip over a word made up of one single separator and followed by a regular character
 				prevWordOnLine = WordOperations._findPreviousWordOnLine(wordSeparators, model, new Position(lineNumber, prevWordOnLine.start + 1));
@@ -241,10 +268,7 @@ export class WordOperations {
 		}
 
 		if (wordNavigationType === WordNavigationType.WordAccessibility) {
-			while (
-				prevWordOnLine
-				&& prevWordOnLine.wordType === WordType.Separator
-			) {
+			while (prevWordOnLine && prevWordOnLine.wordType === WordType.Separator) {
 				// Skip over words made up of only separators
 				prevWordOnLine = WordOperations._findPreviousWordOnLine(wordSeparators, model, new Position(lineNumber, prevWordOnLine.start + 1));
 			}
@@ -266,7 +290,7 @@ export class WordOperations {
 		const maxColumn = model.getLineMaxColumn(lineNumber);
 
 		if (position.column === 1) {
-			return (lineNumber > 1 ? new Position(lineNumber - 1, model.getLineMaxColumn(lineNumber - 1)) : position);
+			return lineNumber > 1 ? new Position(lineNumber - 1, model.getLineMaxColumn(lineNumber - 1)) : position;
 		}
 
 		const lineContent = model.getLineContent(lineNumber);
@@ -303,7 +327,12 @@ export class WordOperations {
 		return new Position(lineNumber, 1);
 	}
 
-	public static moveWordRight(wordSeparators: WordCharacterClassifier, model: ICursorSimpleModel, position: Position, wordNavigationType: WordNavigationType): Position {
+	public static moveWordRight(
+		wordSeparators: WordCharacterClassifier,
+		model: ICursorSimpleModel,
+		position: Position,
+		wordNavigationType: WordNavigationType
+	): Position {
 		let lineNumber = position.lineNumber;
 		let column = position.column;
 
@@ -338,12 +367,7 @@ export class WordOperations {
 				column = 0;
 			}
 
-			while (
-				nextWordOnLine
-				&& (nextWordOnLine.wordType === WordType.Separator
-					|| nextWordOnLine.start + 1 <= column
-				)
-			) {
+			while (nextWordOnLine && (nextWordOnLine.wordType === WordType.Separator || nextWordOnLine.start + 1 <= column)) {
 				// Skip over a word made up of one single separator
 				// Also skip over word if it begins before current cursor position to ascertain we're moving forward at least 1 character.
 				nextWordOnLine = WordOperations._findNextWordOnLine(wordSeparators, model, new Position(lineNumber, nextWordOnLine.end + 1));
@@ -373,7 +397,7 @@ export class WordOperations {
 		const maxColumn = model.getLineMaxColumn(lineNumber);
 
 		if (position.column === maxColumn) {
-			return (lineNumber < model.getLineCount() ? new Position(lineNumber + 1, 1) : position);
+			return lineNumber < model.getLineCount() ? new Position(lineNumber + 1, 1) : position;
 		}
 
 		const lineContent = model.getLineContent(lineNumber);
@@ -430,7 +454,17 @@ export class WordOperations {
 			return selection;
 		}
 
-		if (DeleteOperations.isAutoClosingPairDelete(ctx.autoClosingDelete, ctx.autoClosingBrackets, ctx.autoClosingQuotes, ctx.autoClosingPairs.autoClosingPairsOpenByEnd, ctx.model, [ctx.selection], ctx.autoClosedCharacters)) {
+		if (
+			DeleteOperations.isAutoClosingPairDelete(
+				ctx.autoClosingDelete,
+				ctx.autoClosingBrackets,
+				ctx.autoClosingQuotes,
+				ctx.autoClosingPairs.autoClosingPairsOpenByEnd,
+				ctx.model,
+				[ctx.selection],
+				ctx.autoClosedCharacters
+			)
+		) {
 			const position = ctx.selection.getPosition();
 			return new Range(position.lineNumber, position.column - 1, position.lineNumber, position.column + 1);
 		}
@@ -501,7 +535,7 @@ export class WordOperations {
 
 	private static _charAtIsWhitespace(str: string, index: number): boolean {
 		const charCode = str.charCodeAt(index);
-		return (charCode === CharCode.Space || charCode === CharCode.Tab);
+		return charCode === CharCode.Space || charCode === CharCode.Tab;
 	}
 
 	private static _deleteInsideWordWhitespace(model: ICursorSimpleModel, position: Position): Range | null {
@@ -538,7 +572,12 @@ export class WordOperations {
 		return new Range(position.lineNumber, leftIndex + 1, position.lineNumber, rightIndex + 2);
 	}
 
-	private static _deleteInsideWordDetermineDeleteRange(wordSeparators: WordCharacterClassifier, model: ICursorSimpleModel, position: Position, onlyWord: boolean): Range {
+	private static _deleteInsideWordDetermineDeleteRange(
+		wordSeparators: WordCharacterClassifier,
+		model: ICursorSimpleModel,
+		position: Position,
+		onlyWord: boolean
+	): Range {
 		const lineContent = model.getLineContent(position.lineNumber);
 		const lineLength = lineContent.length;
 		if (lineLength === 0) {
@@ -556,7 +595,7 @@ export class WordOperations {
 		}
 
 		const touchesWord = (word: IFindWordResult) => {
-			return (word.start + 1 <= position.column && position.column <= word.end + 1);
+			return word.start + 1 <= position.column && position.column <= word.end + 1;
 		};
 		const createRangeWithPosition = (startColumn: number, endColumn: number) => {
 			startColumn = Math.min(startColumn, position.column);
@@ -738,7 +777,13 @@ export class WordOperations {
 		return null;
 	}
 
-	public static word(config: CursorConfiguration, model: ICursorSimpleModel, cursor: SingleCursorState, inSelectionMode: boolean, position: Position): SingleCursorState {
+	public static word(
+		config: CursorConfiguration,
+		model: ICursorSimpleModel,
+		cursor: SingleCursorState,
+		inSelectionMode: boolean,
+		position: Position
+	): SingleCursorState {
 		const wordSeparators = getMapForWordSeparators(config.wordSeparators, config.wordSegmenterLocales);
 		const prevWord = WordOperations._findPreviousWordOnLine(wordSeparators, model, position);
 		const nextWord = WordOperations._findNextWordOnLine(wordSeparators, model, position);
@@ -778,8 +823,11 @@ export class WordOperations {
 			}
 
 			return new SingleCursorState(
-				new Range(position.lineNumber, startColumn, position.lineNumber, endColumn), SelectionStartKind.Word, 0,
-				new Position(position.lineNumber, endColumn), 0
+				new Range(position.lineNumber, startColumn, position.lineNumber, endColumn),
+				SelectionStartKind.Word,
+				0,
+				new Position(position.lineNumber, endColumn),
+				0
 			);
 		}
 

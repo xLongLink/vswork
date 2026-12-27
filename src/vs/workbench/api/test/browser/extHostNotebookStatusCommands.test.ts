@@ -33,36 +33,63 @@ suite('Notebook cell status command lifetime', () => {
 	let handle: number;
 
 	setup(() => {
-		const commands = new class extends mock<ExtHostCommands>() {
+		const commands = new (class extends mock<ExtHostCommands>() {
 			override readonly converter = new CommandsConverter(this, () => undefined, new NullLogService());
-			override registerCommand(): Disposable { return store.add(new Disposable(() => { })); }
-			override registerApiCommand(): Disposable { return this.registerCommand(); }
-			override registerArgumentProcessor(): void { }
-		};
+			override registerCommand(): Disposable {
+				return store.add(new Disposable(() => {}));
+			}
+			override registerApiCommand(): Disposable {
+				return this.registerCommand();
+			}
+			override registerArgumentProcessor(): void {}
+		})();
 		converter = commands.converter;
 		const cellUri = CellUri.generate(uri, 0);
 		const document = new ExtHostDocumentData(undefined!, cellUri, ['sample'], '\n', 1, 'plaintext', false, 'utf8');
-		service = new ExtHostNotebookController(SingleProxyRPCProtocol(new class extends mock<MainThreadNotebookShape>() {
-			override async $registerNotebookCellStatusBarItemProvider(value: number): Promise<void> { handle = value; }
-			override async $unregisterNotebookCellStatusBarItemProvider(): Promise<void> { }
-		}), commands, new class extends mock<ExtHostDocumentsAndEditors>() {
-			override $acceptDocumentsAndEditorsDelta(): void { }
-			override acceptDocumentsAndEditorsDelta(): void { }
-			override getDocument(): ExtHostDocumentData { return document; }
-		}, new class extends mock<ExtHostDocuments>() { }, new class extends mock<IExtHostConsumerFileSystem>() { }, new class extends mock<IExtHostSearch>() { }, new NullLogService());
-		service.$acceptDocumentAndEditorsDelta(new SerializableObjectWithBuffers({
-			addedDocuments: [{
-				uri, viewType: 'test', versionId: 0, cells: [{ handle: 0, uri: cellUri, source: ['sample'], eol: '\n', language: 'plaintext', cellKind: CellKind.Code, outputs: [] }]
-			}]
-		}));
+		service = new ExtHostNotebookController(
+			SingleProxyRPCProtocol(
+				new (class extends mock<MainThreadNotebookShape>() {
+					override async $registerNotebookCellStatusBarItemProvider(value: number): Promise<void> {
+						handle = value;
+					}
+					override async $unregisterNotebookCellStatusBarItemProvider(): Promise<void> {}
+				})()
+			),
+			commands,
+			new (class extends mock<ExtHostDocumentsAndEditors>() {
+				override $acceptDocumentsAndEditorsDelta(): void {}
+				override acceptDocumentsAndEditorsDelta(): void {}
+				override getDocument(): ExtHostDocumentData {
+					return document;
+				}
+			})(),
+			new (class extends mock<ExtHostDocuments>() {})(),
+			new (class extends mock<IExtHostConsumerFileSystem>() {})(),
+			new (class extends mock<IExtHostSearch>() {})(),
+			new NullLogService()
+		);
+		service.$acceptDocumentAndEditorsDelta(
+			new SerializableObjectWithBuffers({
+				addedDocuments: [
+					{
+						uri,
+						viewType: 'test',
+						versionId: 0,
+						cells: [{ handle: 0, uri: cellUri, source: ['sample'], eol: '\n', language: 'plaintext', cellKind: CellKind.Code, outputs: [] }]
+					}
+				]
+			})
+		);
 		store.add(toDisposable(() => service.$acceptDocumentAndEditorsDelta(new SerializableObjectWithBuffers({ removedDocuments: [uri] }))));
 	});
 
 	function register() {
 		const command: vscode.Command = { command: 'test.status', title: 'Inspect Status', arguments: [{ value: 'original' }] };
-		store.add(service.registerNotebookCellStatusBarItemProvider(nullExtensionDescription, 'test', {
-			provideCellStatusBarItems: () => ({ text: 'Inspect', alignment: NotebookCellStatusBarAlignment.Left, command })
-		}));
+		store.add(
+			service.registerNotebookCellStatusBarItemProvider(nullExtensionDescription, 'test', {
+				provideCellStatusBarItems: () => ({ text: 'Inspect', alignment: NotebookCellStatusBarAlignment.Left, command })
+			})
+		);
 		return command;
 	}
 
@@ -80,7 +107,9 @@ suite('Notebook cell status command lifetime', () => {
 		const command = register();
 		const first = await service.$provideNotebookCellStatusBarItems(handle, uri, 0, CancellationToken.None);
 		const second = await service.$provideNotebookCellStatusBarItems(handle, uri, 0, CancellationToken.None);
-		assert.ok(first?.items[0].command && typeof first.items[0].command !== 'string' && second?.items[0].command && typeof second.items[0].command !== 'string');
+		assert.ok(
+			first?.items[0].command && typeof first.items[0].command !== 'string' && second?.items[0].command && typeof second.items[0].command !== 'string'
+		);
 		service.$releaseNotebookCellStatusBarItems(first.cacheId);
 		assert.deepStrictEqual([converter.fromInternal(first.items[0].command), converter.fromInternal(second.items[0].command)], [undefined, command]);
 		service.$releaseNotebookCellStatusBarItems(second.cacheId);

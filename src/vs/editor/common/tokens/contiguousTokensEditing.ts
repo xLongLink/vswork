@@ -5,10 +5,9 @@
 
 import { LineTokens } from './lineTokens.js';
 
-export const EMPTY_LINE_TOKENS = (new Uint32Array(0)).buffer;
+export const EMPTY_LINE_TOKENS = new Uint32Array(0).buffer;
 
 export class ContiguousTokensEditing {
-
 	public static deleteBeginning(lineTokens: Uint32Array | ArrayBuffer | null, toChIndex: number): Uint32Array | ArrayBuffer | null {
 		if (lineTokens === null || lineTokens === EMPTY_LINE_TOKENS) {
 			return lineTokens;
@@ -32,7 +31,7 @@ export class ContiguousTokensEditing {
 		}
 
 		const tokens = toUint32Array(lineTokens);
-		const tokensCount = (tokens.length >>> 1);
+		const tokensCount = tokens.length >>> 1;
 
 		// special case: deleting everything
 		if (fromChIndex === 0 && tokens[tokens.length - 2] === toChIndex) {
@@ -40,12 +39,12 @@ export class ContiguousTokensEditing {
 		}
 
 		const fromTokenIndex = LineTokens.findIndexInTokensArray(tokens, fromChIndex);
-		const fromTokenStartOffset = (fromTokenIndex > 0 ? tokens[(fromTokenIndex - 1) << 1] : 0);
+		const fromTokenStartOffset = fromTokenIndex > 0 ? tokens[(fromTokenIndex - 1) << 1] : 0;
 		const fromTokenEndOffset = tokens[fromTokenIndex << 1];
 
 		if (toChIndex < fromTokenEndOffset) {
 			// the delete range is inside a single token
-			const delta = (toChIndex - fromChIndex);
+			const delta = toChIndex - fromChIndex;
 			for (let i = fromTokenIndex; i < tokensCount; i++) {
 				tokens[i << 1] -= delta;
 			}
@@ -56,14 +55,14 @@ export class ContiguousTokensEditing {
 		let lastEnd: number;
 		if (fromTokenStartOffset !== fromChIndex) {
 			tokens[fromTokenIndex << 1] = fromChIndex;
-			dest = ((fromTokenIndex + 1) << 1);
+			dest = (fromTokenIndex + 1) << 1;
 			lastEnd = fromChIndex;
 		} else {
-			dest = (fromTokenIndex << 1);
+			dest = fromTokenIndex << 1;
 			lastEnd = fromTokenStartOffset;
 		}
 
-		const delta = (toChIndex - fromChIndex);
+		const delta = toChIndex - fromChIndex;
 		for (let tokenIndex = fromTokenIndex + 1; tokenIndex < tokensCount; tokenIndex++) {
 			const tokenEndOffset = tokens[tokenIndex << 1] - delta;
 			if (tokenEndOffset > lastEnd) {
@@ -99,14 +98,14 @@ export class ContiguousTokensEditing {
 		}
 		const myTokens = toUint32Array(lineTokens);
 		const otherTokens = toUint32Array(_otherTokens);
-		const otherTokensCount = (otherTokens.length >>> 1);
+		const otherTokensCount = otherTokens.length >>> 1;
 
 		const result = new Uint32Array(myTokens.length + otherTokens.length);
 		result.set(myTokens, 0);
 		let dest = myTokens.length;
 		const delta = myTokens[myTokens.length - 2];
 		for (let i = 0; i < otherTokensCount; i++) {
-			result[dest++] = otherTokens[(i << 1)] + delta;
+			result[dest++] = otherTokens[i << 1] + delta;
 			result[dest++] = otherTokens[(i << 1) + 1];
 		}
 		return result.buffer;
@@ -119,7 +118,7 @@ export class ContiguousTokensEditing {
 		}
 
 		const tokens = toUint32Array(lineTokens);
-		const tokensCount = (tokens.length >>> 1);
+		const tokensCount = tokens.length >>> 1;
 
 		let fromTokenIndex = LineTokens.findIndexInTokensArray(tokens, chIndex);
 		if (fromTokenIndex > 0) {

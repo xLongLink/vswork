@@ -14,12 +14,28 @@ import { isEqual } from '../../../../../base/common/resources.js';
 import { URI } from '../../../../../base/common/uri.js';
 import { Position } from '../../../../../editor/common/core/position.js';
 import { Range } from '../../../../../editor/common/core/range.js';
-import { InlineCompletion, InlineCompletionContext, InlineCompletionEndOfLifeReason, InlineCompletionEndOfLifeReasonKind, InlineCompletions, InlineCompletionsProvider } from '../../../../../editor/common/languages.js';
+import {
+	InlineCompletion,
+	InlineCompletionContext,
+	InlineCompletionEndOfLifeReason,
+	InlineCompletionEndOfLifeReasonKind,
+	InlineCompletions,
+	InlineCompletionsProvider
+} from '../../../../../editor/common/languages.js';
 import { ITextModel } from '../../../../../editor/common/model.js';
 import { ILanguageFeaturesService } from '../../../../../editor/common/services/languageFeatures.js';
 import { InlineCompletionsController } from '../../../../../editor/contrib/inlineCompletions/browser/controller/inlineCompletionsController.js';
 import { ChatRequestQueueKind, IChatService } from '../../common/chatService/chatService.js';
-import { ChatInputSuggestionState, IChatInputAnswerSurface, IChatInputSuggestion, IChatInputSuggestionEvent, IChatInputSuggestionQuestionAnswer, IChatInputSuggestionService, IChatRequestSubmission, suggestedAnswerForQuestion } from '../../common/sessionObserver/chatSessionObserver.js';
+import {
+	ChatInputSuggestionState,
+	IChatInputAnswerSurface,
+	IChatInputSuggestion,
+	IChatInputSuggestionEvent,
+	IChatInputSuggestionQuestionAnswer,
+	IChatInputSuggestionService,
+	IChatRequestSubmission,
+	suggestedAnswerForQuestion
+} from '../../common/sessionObserver/chatSessionObserver.js';
 import { IChatWidget, IChatWidgetService } from '../chat.js';
 import { CHAT_QUESTION_ANSWER_SCHEME } from '../widget/chatContentParts/chatQuestionAnswerEditor.js';
 import { chatInputInlineCompletionsSetting } from '../widget/input/editor/chatInputInlineSuggestions.js';
@@ -37,7 +53,10 @@ KeybindingsRegistry.registerKeybindingRule({
 	id: hideInlineCompletionId,
 	weight: KeybindingWeight.EditorContrib + 90,
 	primary: KeyCode.Escape,
-	when: ContextKeyExpr.and(ChatContextKeys.inChatInput, ContextKeyExpr.or(InlineCompletionContextKeys.inlineSuggestionVisible, InlineCompletionContextKeys.inlineEditVisible)),
+	when: ContextKeyExpr.and(
+		ChatContextKeys.inChatInput,
+		ContextKeyExpr.or(InlineCompletionContextKeys.inlineSuggestionVisible, InlineCompletionContextKeys.inlineEditVisible)
+	)
 });
 
 interface IEntry {
@@ -60,7 +79,8 @@ function suggestionText(s: IChatInputSuggestion): string {
 		return s.text;
 	}
 	const a = s.answer;
-	const line = (q: { readonly selectedOptions?: readonly string[]; readonly freeform?: string }) => [q.selectedOptions?.join(', '), q.freeform].filter(Boolean).join(' — ');
+	const line = (q: { readonly selectedOptions?: readonly string[]; readonly freeform?: string }) =>
+		[q.selectedOptions?.join(', '), q.freeform].filter(Boolean).join(' — ');
 	return a ? (a.questions ? a.questions.map(line).filter(Boolean).join('\n') : line(a)) : '';
 }
 
@@ -70,14 +90,22 @@ function startsFrom(text: string, suggestion: string): boolean {
 	return !!typed.trim() && (suggested.startsWith(typed) || typed.split(' ')[0] === suggested.split(' ')[0]);
 }
 
-function answerUsesSuggestion(e: IEntry, selected: readonly string[], words: string, questions?: readonly { readonly selected: readonly string[]; readonly words: string }[]): boolean {
+function answerUsesSuggestion(
+	e: IEntry,
+	selected: readonly string[],
+	words: string,
+	questions?: readonly { readonly selected: readonly string[]; readonly words: string }[]
+): boolean {
 	const uses = (q: IChatInputSuggestionQuestionAnswer | undefined, picked: readonly string[], typed: string) =>
 		!!q?.selectedOptions?.some(p => picked.some(s => s === p || s.startsWith(`${p} - `))) || (!!q?.freeform?.trim() && typed.includes(q.freeform.trim()));
 	const suggested = e.suggestion.answer;
 	// Several questions are compared one by one: a pick or words one suggestion gives another question aren't its.
-	return !!e.accepted || (suggested?.questions && questions
-		? suggested.questions.some((q, i) => !!questions[i] && uses(q, questions[i].selected, questions[i].words))
-		: [suggested, ...suggested?.questions ?? []].some(q => uses(q, selected, words)));
+	return (
+		!!e.accepted ||
+		(suggested?.questions && questions
+			? suggested.questions.some((q, i) => !!questions[i] && uses(q, questions[i].selected, questions[i].words))
+			: [suggested, ...(suggested?.questions ?? [])].some(q => uses(q, selected, words)))
+	);
 }
 
 type AnswerKind = 'answer' | 'planDecision';
@@ -103,7 +131,7 @@ export class ChatInputSuggestionService extends Disposable implements IChatInput
 		@ILanguageFeaturesService languageFeaturesService: ILanguageFeaturesService,
 		@IChatWidgetService private readonly chatWidgetService: IChatWidgetService,
 		@IChatService chatService: IChatService,
-		@IConfigurationService private readonly configurationService: IConfigurationService,
+		@IConfigurationService private readonly configurationService: IConfigurationService
 	) {
 		super();
 		const provider: InlineCompletionsProvider<InlineCompletions<ISuggestionItem>> = {
@@ -113,13 +141,15 @@ export class ChatInputSuggestionService extends Disposable implements IChatInput
 			handleItemDidShow: (_list, item) => this.onShown(item),
 			handlePartialAccept: (_list, item) => this.onAccepted(item),
 			handleEndOfLifetime: (_list, item, reason) => this.onEnd(item, reason),
-			disposeInlineCompletions: () => { },
+			disposeInlineCompletions: () => {}
 		};
 		for (const scheme of [Schemas.vscodeChatInput, Schemas.sessionsChatInput]) {
 			this._register(languageFeaturesService.inlineCompletionsProvider.register({ scheme }, provider));
 		}
 		// An answer box's model is a simple widget's, which a selector reaches only with access to all models.
-		this._register(languageFeaturesService.inlineCompletionsProvider.register({ scheme: CHAT_QUESTION_ANSWER_SCHEME, hasAccessToAllModels: true }, provider));
+		this._register(
+			languageFeaturesService.inlineCompletionsProvider.register({ scheme: CHAT_QUESTION_ANSWER_SCHEME, hasAccessToAllModels: true }, provider)
+		);
 
 		// Chat inputs keep inline suggestions off unless Copilot's chat completions are on; a
 		// pushed suggestion turns them on for the inputs bound to its session, while it lasts.
@@ -133,23 +163,27 @@ export class ChatInputSuggestionService extends Disposable implements IChatInput
 			store.add(w.inputEditor.onDidFocusEditorText(() => this.showIn(w)));
 			store.add(w.onDidShow(() => this.showIn(w)));
 			store.add(w.onDidChangeViewModel(() => this.syncWidget(w)));
-			store.add(w.inputEditor.onDidChangeModelContent(() => {
-				const session = w.input.boundSessionResource;
-				const taken = session && this.taken.get(session);
-				if (session && taken && !startsFrom(w.inputEditor.getModel()?.getValue() ?? '', taken.text)) {
-					this.taken.delete(session);
-				}
-			}));
+			store.add(
+				w.inputEditor.onDidChangeModelContent(() => {
+					const session = w.input.boundSessionResource;
+					const taken = session && this.taken.get(session);
+					if (session && taken && !startsFrom(w.inputEditor.getModel()?.getValue() ?? '', taken.text)) {
+						this.taken.delete(session);
+					}
+				})
+			);
 			// Focus in any other editor stops every other editor's ghost text; bring it back here.
 			const controller = InlineCompletionsController.get(w.inputEditor);
 			if (controller) {
 				const reshow = store.add(new MutableDisposable());
-				store.add(autorun(reader => {
-					const state = controller.model.read(reader)?.state.read(reader);
-					if (!state && this.fits(w)) {
-						reshow.value = disposableTimeout(() => this.showIn(w), 0);
-					}
-				}));
+				store.add(
+					autorun(reader => {
+						const state = controller.model.read(reader)?.state.read(reader);
+						if (!state && this.fits(w)) {
+							reshow.value = disposableTimeout(() => this.showIn(w), 0);
+						}
+					})
+				);
 			}
 			this.widgetListeners.set(w, store);
 		};
@@ -157,25 +191,27 @@ export class ChatInputSuggestionService extends Disposable implements IChatInput
 		this._register(this.chatWidgetService.onDidAddWidget(bindWidget));
 		this._register(this.chatWidgetService.onDidRemoveWidget(w => this.widgetListeners.deleteAndDispose(w)));
 
-		this._register(chatService.onDidAcceptRequest(e => {
-			// Only what the user sends from a composer uses (and consumes) its suggestion: not a suggested request sent from its row.
-			if (e.text === undefined || !e.fromInput) {
-				return;
-			}
-			const session = e.chatSessionResource;
-			const text = e.text;
-			const entry = this.composerEntry(session);
-			const kind = e.queue === ChatRequestQueueKind.Steering ? 'steer' : e.queue === ChatRequestQueueKind.Queued ? 'queue' : 'send';
-			const taken = this.taken.get(session);
-			const fromSuggestion = taken && this.taken.delete(session) ? { id: taken.id } : undefined;
-			this._onDidSubmitRequest.fire({ session, text, kind, ...(fromSuggestion ? { fromSuggestion } : {}) });
-			if (entry && this.entries.get(session) === entry) {
-				this.entries.delete(session);
-				this.clearShown(session);
-				this._onDidChangeSuggestions.fire(session);
-				this.restore(session);
-			}
-		}));
+		this._register(
+			chatService.onDidAcceptRequest(e => {
+				// Only what the user sends from a composer uses (and consumes) its suggestion: not a suggested request sent from its row.
+				if (e.text === undefined || !e.fromInput) {
+					return;
+				}
+				const session = e.chatSessionResource;
+				const text = e.text;
+				const entry = this.composerEntry(session);
+				const kind = e.queue === ChatRequestQueueKind.Steering ? 'steer' : e.queue === ChatRequestQueueKind.Queued ? 'queue' : 'send';
+				const taken = this.taken.get(session);
+				const fromSuggestion = taken && this.taken.delete(session) ? { id: taken.id } : undefined;
+				this._onDidSubmitRequest.fire({ session, text, kind, ...(fromSuggestion ? { fromSuggestion } : {}) });
+				if (entry && this.entries.get(session) === entry) {
+					this.entries.delete(session);
+					this.clearShown(session);
+					this._onDidChangeSuggestions.fire(session);
+					this.restore(session);
+				}
+			})
+		);
 	}
 
 	private readonly widgetListeners = this._register(new DisposableMap<IChatWidget>());
@@ -267,7 +303,10 @@ export class ChatInputSuggestionService extends Disposable implements IChatInput
 
 	private readonly answerSurfaces = new ResourceMap<Set<IAnswerSurface>>();
 	/** The carousel question each answer box answers, as its carousel bound it to its surface. */
-	private readonly answerBoxes = new WeakMap<ITextModel, { readonly session: URI; readonly requestId: string; readonly index: number; readonly count: number }>();
+	private readonly answerBoxes = new WeakMap<
+		ITextModel,
+		{ readonly session: URI; readonly requestId: string; readonly index: number; readonly count: number }
+	>();
 	private readonly focusedAnswers = new ResourceMap<{ readonly requestId: string; readonly question: number }>();
 	private readonly _onDidChangeFocusedAnswer = this._register(new Emitter<URI>());
 	readonly onDidChangeFocusedAnswer = this._onDidChangeFocusedAnswer.event;
@@ -297,9 +336,13 @@ export class ChatInputSuggestionService extends Disposable implements IChatInput
 		if (!requestId || !answer || entry?.dismissed) {
 			return undefined;
 		}
-		return (kind === 'answer'
-			? answer.questionId === requestId && answer.reviewId === undefined
-			: answer.reviewId === requestId && answer.questionId === undefined) ? entry : undefined;
+		return (
+			kind === 'answer'
+				? answer.questionId === requestId && answer.reviewId === undefined
+				: answer.reviewId === requestId && answer.questionId === undefined
+		)
+			? entry
+			: undefined;
 	}
 
 	/** The surface's suggestion: the one on offer, or else the last it showed, which stays until it is submitted. */
@@ -316,20 +359,26 @@ export class ChatInputSuggestionService extends Disposable implements IChatInput
 			this.clearShown(session);
 			this.restore(session);
 		}
-		const entryForSurface = () => active.has(target) ? this.surfaceEntry(session, target) : undefined;
+		const entryForSurface = () => (active.has(target) ? this.surfaceEntry(session, target) : undefined);
 		let previous = entryForSurface();
 		const store = new DisposableStore();
-		const onDidChangeAnswer = Event.signal(Event.filter(this.onDidChangeSuggestions, uri => {
-			if (!active.has(target) || !isEqual(uri, session)) {
-				return false;
-			}
-			const entry = entryForSurface();
-			if (previous === entry) {
-				return false;
-			}
-			previous = entry;
-			return true;
-		}, store));
+		const onDidChangeAnswer = Event.signal(
+			Event.filter(
+				this.onDidChangeSuggestions,
+				uri => {
+					if (!active.has(target) || !isEqual(uri, session)) {
+						return false;
+					}
+					const entry = entryForSurface();
+					if (previous === entry) {
+						return false;
+					}
+					previous = entry;
+					return true;
+				},
+				store
+			)
+		);
 		const dispose = () => {
 			store.dispose();
 			this.setFocusedAnswer(session, requestId ?? '', undefined);
@@ -341,7 +390,9 @@ export class ChatInputSuggestionService extends Disposable implements IChatInput
 			}
 		};
 		return {
-			get answer() { return entryForSurface()?.suggestion.answer; },
+			get answer() {
+				return entryForSurface()?.suggestion.answer;
+			},
 			onDidChangeAnswer,
 			reportInteraction: state => {
 				const entry = entryForSurface();
@@ -358,8 +409,11 @@ export class ChatInputSuggestionService extends Disposable implements IChatInput
 				const used = entry && answerUsesSuggestion(entry, selected, words, questions) ? entry : undefined;
 				dispose();
 				this._onDidSubmitRequest.fire({
-					session, requestId, text: [selected.join(', '), words].filter(Boolean).join(' — '), kind,
-					...(used ? { fromSuggestion: { id: used.suggestion.id } } : {}),
+					session,
+					requestId,
+					text: [selected.join(', '), words].filter(Boolean).join(' — '),
+					kind,
+					...(used ? { fromSuggestion: { id: used.suggestion.id } } : {})
 				});
 				if (entry && this.entries.get(session) === entry) {
 					this.entries.delete(session);
@@ -383,7 +437,7 @@ export class ChatInputSuggestionService extends Disposable implements IChatInput
 					this.setFocusedAnswer(session, requestId, focused ? index : undefined);
 				}
 			},
-			dispose,
+			dispose
 		};
 	}
 
@@ -399,7 +453,12 @@ export class ChatInputSuggestionService extends Disposable implements IChatInput
 		this._onDidChangeSuggestionState.fire({ id: e.suggestion.id, session, state });
 	}
 
-	private provide(model: ITextModel, position: Position, _context: InlineCompletionContext, _token: CancellationToken): InlineCompletions<ISuggestionItem> | undefined {
+	private provide(
+		model: ITextModel,
+		position: Position,
+		_context: InlineCompletionContext,
+		_token: CancellationToken
+	): InlineCompletions<ISuggestionItem> | undefined {
 		const question = model.uri.scheme === CHAT_QUESTION_ANSWER_SCHEME ? this.answerBoxes.get(model) : undefined;
 		let session: URI | undefined;
 		let text: string | undefined;
@@ -438,13 +497,13 @@ export class ChatInputSuggestionService extends Disposable implements IChatInput
 			range: new Range(1, 1, end.lineNumber, end.column),
 			entry,
 			session,
-			...(question ? { answerRequestId: question.requestId } : {}),
+			...(question ? { answerRequestId: question.requestId } : {})
 		};
 		return { items: [item], enableForwardStability: true };
 	}
 
 	private answerBox(session: URI, requestId: string): IAnswerSurface | undefined {
-		return [...this.answerSurfaces.get(session) ?? []].find(s => s.kind === 'answer' && s.requestId === requestId);
+		return [...(this.answerSurfaces.get(session) ?? [])].find(s => s.kind === 'answer' && s.requestId === requestId);
 	}
 
 	private answerBoxEntry(session: URI, requestId: string): IEntry | undefined {

@@ -41,7 +41,6 @@ interface ILocalCommandArgumentHint {
  * dynamic-variable parsing runs.
  */
 export class InputEditorCommandArgumentHint extends Disposable {
-
 	public static readonly ID = 'inputEditorCommandArgumentHint';
 
 	public readonly id = InputEditorCommandArgumentHint.ID;
@@ -63,7 +62,7 @@ export class InputEditorCommandArgumentHint extends Disposable {
 	constructor(
 		private readonly widget: IChatWidget,
 		@ICodeEditorService private readonly codeEditorService: ICodeEditorService,
-		@IThemeService private readonly themeService: IThemeService,
+		@IThemeService private readonly themeService: IThemeService
 	) {
 		super();
 
@@ -71,10 +70,12 @@ export class InputEditorCommandArgumentHint extends Disposable {
 		this._register(registerChatInputReferenceDecorationType(this.codeEditorService, localCommandPrefixDecorationType));
 		this._register(this.widget.onDidChangeParsedInput(() => this.update()));
 		this._register(this.widget.onDidChangeViewModel(() => this.clearLocalHint()));
-		this._register(this.widget.onDidChangeActiveInputEditor(() => {
-			this.localHint = undefined;
-			this.rebindEditor();
-		}));
+		this._register(
+			this.widget.onDidChangeActiveInputEditor(() => {
+				this.localHint = undefined;
+				this.rebindEditor();
+			})
+		);
 		this.rebindEditor();
 	}
 
@@ -95,7 +96,7 @@ export class InputEditorCommandArgumentHint extends Disposable {
 			model,
 			range: Range.lift(range),
 			prefix,
-			argumentHint,
+			argumentHint
 		};
 		this.update();
 	}
@@ -105,16 +106,20 @@ export class InputEditorCommandArgumentHint extends Disposable {
 		this.editor = this.widget.inputEditor;
 		const editorListeners = new DisposableStore();
 		this._editorListeners.value = editorListeners;
-		editorListeners.add(this.editor.onDidChangeModelContent(e => {
-			if (e.isFlush || e.changes.some(change => this.doesChangeTouchLocalHint(change.range))) {
+		editorListeners.add(
+			this.editor.onDidChangeModelContent(e => {
+				if (e.isFlush || e.changes.some(change => this.doesChangeTouchLocalHint(change.range))) {
+					this.localHint = undefined;
+				}
+				this.update();
+			})
+		);
+		editorListeners.add(
+			this.editor.onDidChangeModel(() => {
 				this.localHint = undefined;
-			}
-			this.update();
-		}));
-		editorListeners.add(this.editor.onDidChangeModel(() => {
-			this.localHint = undefined;
-			this.update();
-		}));
+				this.update();
+			})
+		);
 		this.update();
 	}
 
@@ -226,7 +231,7 @@ export class InputEditorCommandArgumentHint extends Disposable {
 			renderOptions: {
 				after: {
 					contentText: argumentHint,
-					color: getInputPlaceholderColor(this.themeService),
+					color: getInputPlaceholderColor(this.themeService)
 				}
 			}
 		};

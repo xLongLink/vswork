@@ -16,13 +16,19 @@ suite('MCP workspace install targets', () => {
 
 	test('offers the workspace file of a workspace, but not of a temporary one, such as the one an editor window in Agents mode shows several folders in', () => {
 		const folders = [URI.file('/project'), URI.file('/tools')].map(folder => toWorkspaceFolder(folder));
-		const targetsIn = (transient: boolean) => new McpWorkspaceInstallTargetService(new TestContextService(new BaseWorkspace('id', folders, transient, URI.file('/my.code-workspace'), () => false)))
-			.getTargets()
-			.map(target => target === ConfigurationTarget.WORKSPACE ? 'workspace file' : target.uri.path);
+		const targetsIn = (transient: boolean) =>
+			new McpWorkspaceInstallTargetService(
+				new TestContextService(new BaseWorkspace('id', folders, transient, URI.file('/my.code-workspace'), () => false))
+			)
+				.getTargets()
+				.map(target => (target === ConfigurationTarget.WORKSPACE ? 'workspace file' : target.uri.path));
 
-		assert.deepStrictEqual({ workspace: targetsIn(false), transient: targetsIn(true) }, {
-			workspace: ['/project', '/tools', 'workspace file'],
-			transient: ['/project', '/tools'],
-		});
+		assert.deepStrictEqual(
+			{ workspace: targetsIn(false), transient: targetsIn(true) },
+			{
+				workspace: ['/project', '/tools', 'workspace file'],
+				transient: ['/project', '/tools']
+			}
+		);
 	});
 });

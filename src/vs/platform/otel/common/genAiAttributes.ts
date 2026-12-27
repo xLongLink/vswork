@@ -17,13 +17,13 @@ export const GenAiOperationName = {
 	/** Extension-specific: standalone markdown content event */
 	CONTENT_EVENT: 'content_event',
 	/** Extension-specific: hook command execution */
-	EXECUTE_HOOK: 'execute_hook',
+	EXECUTE_HOOK: 'execute_hook'
 } as const;
 
 // gen_ai.token.type values
 export const GenAiTokenType = {
 	INPUT: 'input',
-	OUTPUT: 'output',
+	OUTPUT: 'output'
 } as const;
 
 /**
@@ -63,7 +63,7 @@ export const GenAiAttr = {
 	// Tool
 	TOOL_NAME: 'gen_ai.tool.name',
 	TOOL_TYPE: 'gen_ai.tool.type',
-	TOOL_CALL_ID: 'gen_ai.tool.call.id',
+	TOOL_CALL_ID: 'gen_ai.tool.call.id'
 } as const;
 
 /**
@@ -81,7 +81,7 @@ export const CopilotChatAttr = {
 	/** Serialized hook command output */
 	HOOK_OUTPUT: 'copilot_chat.hook_output',
 	/** Hook result kind: 'success', 'error', or 'non_blocking_error' */
-	HOOK_RESULT_KIND: 'copilot_chat.hook_result_kind',
+	HOOK_RESULT_KIND: 'copilot_chat.hook_result_kind'
 } as const;
 
 /**
@@ -90,5 +90,5 @@ export const CopilotChatAttr = {
  */
 export const CopilotCliSdkAttr = {
 	HOOK_TYPE: 'github.copilot.hook.type',
-	HOOK_INVOCATION_ID: 'github.copilot.hook.invocation_id',
+	HOOK_INVOCATION_ID: 'github.copilot.hook.invocation_id'
 } as const;

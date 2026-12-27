@@ -14,8 +14,24 @@ import { INotificationService } from '../../../platform/notification/common/noti
 import { IStorageService } from '../../../platform/storage/common/storage.js';
 import { IThemeService } from '../../../platform/theme/common/themeService.js';
 import { ActiveAuxiliaryContext, AuxiliaryBarFocusContext } from '../../../workbench/common/contextkeys.js';
-import { ACTIVITY_BAR_TOP_ACTIVE_BORDER, ACTIVITY_BAR_TOP_DRAG_AND_DROP_BORDER, ACTIVITY_BAR_TOP_FOREGROUND, ACTIVITY_BAR_TOP_INACTIVE_FOREGROUND, PANEL_ACTIVE_TITLE_BORDER, PANEL_ACTIVE_TITLE_FOREGROUND, PANEL_DRAG_AND_DROP_BORDER, PANEL_INACTIVE_TITLE_FOREGROUND, SIDE_BAR_TITLE_BORDER } from '../../../workbench/common/theme.js';
-import { agentsPanelBackground, agentsPanelBorder, agentsPanelForeground, agentsBadgeBackground, agentsBadgeForeground } from '../../../workbench/contrib/sessions/common/theme.js';
+import {
+	ACTIVITY_BAR_TOP_ACTIVE_BORDER,
+	ACTIVITY_BAR_TOP_DRAG_AND_DROP_BORDER,
+	ACTIVITY_BAR_TOP_FOREGROUND,
+	ACTIVITY_BAR_TOP_INACTIVE_FOREGROUND,
+	PANEL_ACTIVE_TITLE_BORDER,
+	PANEL_ACTIVE_TITLE_FOREGROUND,
+	PANEL_DRAG_AND_DROP_BORDER,
+	PANEL_INACTIVE_TITLE_FOREGROUND,
+	SIDE_BAR_TITLE_BORDER
+} from '../../../workbench/common/theme.js';
+import {
+	agentsPanelBackground,
+	agentsPanelBorder,
+	agentsPanelForeground,
+	agentsBadgeBackground,
+	agentsBadgeForeground
+} from '../../../workbench/contrib/sessions/common/theme.js';
 import { IViewDescriptorService, ViewContainerLocation } from '../../../workbench/common/views.js';
 import { IExtensionService } from '../../../workbench/services/extensions/common/extensions.js';
 import { IWorkbenchLayoutService, Parts } from '../../../workbench/services/layout/browser/layoutService.js';
@@ -44,7 +60,6 @@ import { getSidePaneBottomFrameInset } from '../../../workbench/browser/parts/se
  * This is a simplified version of the AuxiliaryBarPart for agent session contexts.
  */
 export class AuxiliaryBarPart extends AbstractPaneCompositePart {
-
 	static readonly activeViewSettingsKey = 'workbench.agentsession.auxiliarybar.activepanelid';
 	static readonly pinnedViewsKey = 'workbench.agentsession.auxiliarybar.pinnedPanels';
 	static readonly placeholderViewContainersKey = 'workbench.agentsession.auxiliarybar.placeholderPanels';
@@ -110,14 +125,14 @@ export class AuxiliaryBarPart extends AbstractPaneCompositePart {
 		@IContextKeyService contextKeyService: IContextKeyService,
 		@IExtensionService extensionService: IExtensionService,
 		@IMenuService menuService: IMenuService,
-		@IConfigurationService configurationService: IConfigurationService,
+		@IConfigurationService configurationService: IConfigurationService
 	) {
 		super(
 			Parts.AUXILIARYBAR_PART,
 			{
 				hasTitle: true,
 				trailingSeparator: false,
-				borderWidth: () => 0,
+				borderWidth: () => 0
 			},
 			AuxiliaryBarPart.activeViewSettingsKey,
 			ActiveAuxiliaryContext.bindTo(contextKeyService),
@@ -141,28 +156,30 @@ export class AuxiliaryBarPart extends AbstractPaneCompositePart {
 			contextKeyService,
 			extensionService,
 			menuService,
-			configurationService,
+			configurationService
 		);
 
-		this._register(this.layoutService.onDidChangePartVisibility(e => {
-			if (e.partId === Parts.AUXILIARYBAR_PART || e.partId === Parts.EDITOR_PART) {
-				this._onDidChange.fire(undefined);
-			}
+		this._register(
+			this.layoutService.onDidChangePartVisibility(e => {
+				if (e.partId === Parts.AUXILIARYBAR_PART || e.partId === Parts.EDITOR_PART) {
+					this._onDidChange.fire(undefined);
+				}
 
-			// The card's inner area dimensions depend on editor visibility
-			// (see layout()). Re-run layout with the cached grid dimensions
-			// so the inner area is sized correctly without waiting for the
-			// next grid layout pass.
-			if (e.partId === Parts.EDITOR_PART && this.dimension && this.contentPosition) {
-				this.layout(this.dimension.width, this.dimension.height, this.contentPosition.top, this.contentPosition.left);
-			}
-		}));
+				// The card's inner area dimensions depend on editor visibility
+				// (see layout()). Re-run layout with the cached grid dimensions
+				// so the inner area is sized correctly without waiting for the
+				// next grid layout pass.
+				if (e.partId === Parts.EDITOR_PART && this.dimension && this.contentPosition) {
+					this.layout(this.dimension.width, this.dimension.height, this.contentPosition.top, this.contentPosition.left);
+				}
+			})
+		);
 	}
 
 	override create(parent: HTMLElement): void {
 		super.create(parent);
 		parent.setAttribute('role', 'complementary');
-		parent.setAttribute('aria-label', localize('auxiliaryBarAriaLabel', "Session Details"));
+		parent.setAttribute('aria-label', localize('auxiliaryBarAriaLabel', 'Session Details'));
 	}
 
 	override updateStyles(): void {
@@ -203,21 +220,39 @@ export class AuxiliaryBarPart extends AbstractPaneCompositePart {
 			orientation: ActionsOrientation.HORIZONTAL,
 			recomputeSizes: true,
 			activityHoverOptions: {
-				position: () => this.getCompositeBarPosition() === CompositeBarPosition.BOTTOM ? HoverPosition.ABOVE : HoverPosition.BELOW,
+				position: () => (this.getCompositeBarPosition() === CompositeBarPosition.BOTTOM ? HoverPosition.ABOVE : HoverPosition.BELOW)
 			},
 			fillExtraContextMenuActions: actions => this.fillExtraContextMenuActions(actions),
 			compositeSize: 0,
 			iconSize: 16,
-			get overflowActionSize() { return $this.getCompositeBarPosition() === CompositeBarPosition.TITLE ? 40 : 30; },
+			get overflowActionSize() {
+				return $this.getCompositeBarPosition() === CompositeBarPosition.TITLE ? 40 : 30;
+			},
 			colors: theme => ({
 				activeBackgroundColor: theme.getColor(agentsPanelBackground),
 				inactiveBackgroundColor: theme.getColor(agentsPanelBackground),
-				get activeBorderBottomColor() { return $this.getCompositeBarPosition() === CompositeBarPosition.TITLE ? theme.getColor(PANEL_ACTIVE_TITLE_BORDER) : theme.getColor(ACTIVITY_BAR_TOP_ACTIVE_BORDER); },
-				get activeForegroundColor() { return $this.getCompositeBarPosition() === CompositeBarPosition.TITLE ? theme.getColor(PANEL_ACTIVE_TITLE_FOREGROUND) : theme.getColor(ACTIVITY_BAR_TOP_FOREGROUND); },
-				get inactiveForegroundColor() { return $this.getCompositeBarPosition() === CompositeBarPosition.TITLE ? theme.getColor(PANEL_INACTIVE_TITLE_FOREGROUND) : theme.getColor(ACTIVITY_BAR_TOP_INACTIVE_FOREGROUND); },
+				get activeBorderBottomColor() {
+					return $this.getCompositeBarPosition() === CompositeBarPosition.TITLE
+						? theme.getColor(PANEL_ACTIVE_TITLE_BORDER)
+						: theme.getColor(ACTIVITY_BAR_TOP_ACTIVE_BORDER);
+				},
+				get activeForegroundColor() {
+					return $this.getCompositeBarPosition() === CompositeBarPosition.TITLE
+						? theme.getColor(PANEL_ACTIVE_TITLE_FOREGROUND)
+						: theme.getColor(ACTIVITY_BAR_TOP_FOREGROUND);
+				},
+				get inactiveForegroundColor() {
+					return $this.getCompositeBarPosition() === CompositeBarPosition.TITLE
+						? theme.getColor(PANEL_INACTIVE_TITLE_FOREGROUND)
+						: theme.getColor(ACTIVITY_BAR_TOP_INACTIVE_FOREGROUND);
+				},
 				badgeBackground: theme.getColor(agentsBadgeBackground),
 				badgeForeground: theme.getColor(agentsBadgeForeground),
-				get dragAndDropBorder() { return $this.getCompositeBarPosition() === CompositeBarPosition.TITLE ? theme.getColor(PANEL_DRAG_AND_DROP_BORDER) : theme.getColor(ACTIVITY_BAR_TOP_DRAG_AND_DROP_BORDER); }
+				get dragAndDropBorder() {
+					return $this.getCompositeBarPosition() === CompositeBarPosition.TITLE
+						? theme.getColor(PANEL_DRAG_AND_DROP_BORDER)
+						: theme.getColor(ACTIVITY_BAR_TOP_DRAG_AND_DROP_BORDER);
+				}
 			}),
 			compact: true
 		};
@@ -240,7 +275,7 @@ export class AuxiliaryBarPart extends AbstractPaneCompositePart {
 				tooltip: '',
 				class: undefined,
 				enabled: true,
-				run: () => { }
+				run: () => {}
 			};
 
 			this._runScriptDropdown.value = this.instantiationService.createInstance(
@@ -277,18 +312,17 @@ export class AuxiliaryBarPart extends AbstractPaneCompositePart {
 				tooltip: '',
 				class: undefined,
 				enabled: true,
-				run: () => { }
+				run: () => {}
 			};
 			this._runScriptDropdown.value.update(dropdownAction, dropdownActions);
 		}
 	}
 
 	private hasAttachedEditorRequiringSidebarSpace(): boolean {
-		return this.layoutService.isVisible(Parts.AUXILIARYBAR_PART)
-			&& this.layoutService.isVisible(Parts.EDITOR_PART, mainWindow);
+		return this.layoutService.isVisible(Parts.AUXILIARYBAR_PART) && this.layoutService.isVisible(Parts.EDITOR_PART, mainWindow);
 	}
 
-	private fillExtraContextMenuActions(_actions: IAction[]): void { }
+	private fillExtraContextMenuActions(_actions: IAction[]): void {}
 
 	protected shouldShowCompositeBar(): boolean {
 		return true;
@@ -311,11 +345,7 @@ export class AuxiliaryBarPart extends AbstractPaneCompositePart {
 			? getSidePaneBottomFrameInset(this.layoutService.mainContainer, this.layoutService.getPanelSpacing())
 			: AuxiliaryBarPart.MARGIN_BOTTOM;
 
-		super.layout(
-			width - borderTotal - paddingLeft,
-			height - AuxiliaryBarPart.MARGIN_TOP - marginBottom - borderTotal,
-			top, left
-		);
+		super.layout(width - borderTotal - paddingLeft, height - AuxiliaryBarPart.MARGIN_TOP - marginBottom - borderTotal, top, left);
 
 		// Restore the full grid-allocated dimensions so that Part.relayout() works correctly.
 		// Part.layout() only stores _dimension and _contentPosition - no other side effects.

@@ -18,8 +18,17 @@ KeybindingsRegistry.registerCommandAndKeybindingRule({
 	// Below other editor contributions, so Escape still closes their widgets first
 	weight: KeybindingWeight.EditorContrib - 50,
 	primary: KeyCode.Escape,
-	when: ContextKeyExpr.and(EmptyEditorHintVisible, EditorContextKeys.editorTextFocus, EditorContextKeys.hasNonEmptySelection.toNegated(), EditorContextKeys.hasMultipleSelections.toNegated()),
+	when: ContextKeyExpr.and(
+		EmptyEditorHintVisible,
+		EditorContextKeys.editorTextFocus,
+		EditorContextKeys.hasNonEmptySelection.toNegated(),
+		EditorContextKeys.hasMultipleSelections.toNegated()
+	),
 	handler: accessor => {
-		accessor.get(ICodeEditorService).getFocusedCodeEditor()?.getContribution<EmptyTextEditorHintContribution>(EmptyTextEditorHintContribution.ID)?.closeHint();
+		accessor
+			.get(ICodeEditorService)
+			.getFocusedCodeEditor()
+			?.getContribution<EmptyTextEditorHintContribution>(EmptyTextEditorHintContribution.ID)
+			?.closeHint();
 	}
 });

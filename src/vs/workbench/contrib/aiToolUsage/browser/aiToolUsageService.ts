@@ -18,7 +18,13 @@ import { IChatEntitlementService } from '../../../services/chat/common/chatEntit
 import { ILifecycleService, LifecyclePhase } from '../../../services/lifecycle/common/lifecycle.js';
 import { IAiEditTelemetryService } from '../../editTelemetry/browser/telemetry/aiEditTelemetry/aiEditTelemetryService.js';
 import { IAiToolSnapshotCollector, IAiToolUsageObservations, IAiToolUsageProfile, IAiToolUsageService } from '../common/aiToolUsage.js';
-import { AiToolUsageTelemetryClassification, AiToolUsageTelemetryEvent, classifyAiToolUsage, toAiToolUsageTelemetryEvent, toCopilotPlan } from '../common/aiToolUsageClassifier.js';
+import {
+	AiToolUsageTelemetryClassification,
+	AiToolUsageTelemetryEvent,
+	classifyAiToolUsage,
+	toAiToolUsageTelemetryEvent,
+	toCopilotPlan
+} from '../common/aiToolUsageClassifier.js';
 import { AiToolUsagePeriod } from '../common/aiToolUsagePeriod.js';
 import { ExtensionCollector, ScmCollector, WorkspaceConfigCollector } from './aiToolUsageCollectors.js';
 import { DiffViewObserver, ExternalChangeObserver, TerminalAgentObserver } from './aiToolUsageObservers.js';
@@ -33,7 +39,6 @@ const COLLECTOR_TIMEOUT = 30 * 1000;
 export const AI_TOOL_USAGE_TELEMETRY_EVENT = 'aiToolUsage.profile';
 
 export class AiToolUsageService extends Disposable implements IAiToolUsageService {
-
 	declare readonly _serviceBrand: undefined;
 
 	private readonly _profile: ISettableObservable<IAiToolUsageProfile | undefined>;
@@ -51,7 +56,7 @@ export class AiToolUsageService extends Disposable implements IAiToolUsageServic
 		@IAiEditTelemetryService aiEditTelemetryService: IAiEditTelemetryService,
 		@ILifecycleService lifecycleService: ILifecycleService,
 		@ILogService private readonly _logService: ILogService,
-		@IConfigurationService configurationService: IConfigurationService,
+		@IConfigurationService configurationService: IConfigurationService
 	) {
 		super();
 
@@ -63,16 +68,28 @@ export class AiToolUsageService extends Disposable implements IAiToolUsageServic
 		this._collectors.add(instantiationService.createInstance(ScmCollector));
 		this._collectors.add(instantiationService.createInstance(ExtensionCollector));
 
-		const onDidChangeTelemetryLevel = Event.filter(configurationService.onDidChangeConfiguration, e => e.affectsConfiguration(TELEMETRY_SETTING_ID) || e.affectsConfiguration(TELEMETRY_OLD_SETTING_ID));
+		const onDidChangeTelemetryLevel = Event.filter(
+			configurationService.onDidChangeConfiguration,
+			e => e.affectsConfiguration(TELEMETRY_SETTING_ID) || e.affectsConfiguration(TELEMETRY_OLD_SETTING_ID)
+		);
 		const isUsageTelemetryOn = observableFromEvent(this, onDidChangeTelemetryLevel, () => this._isUsageTelemetryOn());
-		this._register(autorun(reader => {
-			const recording = isUsageTelemetryOn.read(reader);
-			this._period.setRecording(recording).catch(error => this._logService.error('[AiToolUsage] Updating whether to record failed', error));
-		}));
+		this._register(
+			autorun(reader => {
+				const recording = isUsageTelemetryOn.read(reader);
+				this._period.setRecording(recording).catch(error => this._logService.error('[AiToolUsage] Updating whether to record failed', error));
+			})
+		);
 
 		this._register(aiEditTelemetryService.onDidReportDocumentAuthorship(authorship => this._period.addAuthoredCharacters(authorship)));
 		// Edit tracking reports the authorship of open documents while this event fires, so merge after every listener ran.
-		this._register(lifecycleService.onWillShutdown(e => e.join(Promise.resolve().then(() => this._period.flush()), { id: 'join.aiToolUsage', label: localize('join.aiToolUsage', "Saving AI tool usage") })));
+		this._register(
+			lifecycleService.onWillShutdown(e =>
+				e.join(
+					Promise.resolve().then(() => this._period.flush()),
+					{ id: 'join.aiToolUsage', label: localize('join.aiToolUsage', 'Saving AI tool usage') }
+				)
+			)
+		);
 
 		void lifecycleService.when(LifecyclePhase.Eventually).then(() => {
 			if (this._store.isDisposed) {
@@ -82,12 +99,14 @@ export class AiToolUsageService extends Disposable implements IAiToolUsageServic
 			this._register(instantiationService.createInstance(ExternalChangeObserver, this._period, terminal));
 			this._register(instantiationService.createInstance(DiffViewObserver, this._period));
 
-			this._register(disposableTimeout(() => {
-				// Snapshots are only kept while recording, so do not run the collectors' git commands for nothing.
-				if (this._isUsageTelemetryOn()) {
-					void this._collectSnapshot(CancellationToken.None);
-				}
-			}, STARTUP_SNAPSHOT_DELAY));
+			this._register(
+				disposableTimeout(() => {
+					// Snapshots are only kept while recording, so do not run the collectors' git commands for nothing.
+					if (this._isUsageTelemetryOn()) {
+						void this._collectSnapshot(CancellationToken.None);
+					}
+				}, STARTUP_SNAPSHOT_DELAY)
+			);
 			this._register(disposableTimeout(() => void this._reportIfDue(), FIRST_REPORT_CHECK_DELAY));
 			this._register(new IntervalTimer()).cancelAndSet(() => void this._reportIfDue(), REPORT_CHECK_INTERVAL);
 		});
@@ -113,16 +132,18 @@ export class AiToolUsageService extends Disposable implements IAiToolUsageServic
 	private async _collectSnapshot(token: CancellationToken): Promise<void> {
 		// Without knowing when usage telemetry was turned on, look back no further than now.
 		const since = await this._period.readReportableSince().catch(() => Date.now());
-		await Promise.all([...this._collectors].map(async collector => {
-			try {
-				const snapshot = await raceTimeout(collector.collect({ since }, token), COLLECTOR_TIMEOUT);
-				if (snapshot) {
-					this._period.addSnapshot(snapshot);
+		await Promise.all(
+			[...this._collectors].map(async collector => {
+				try {
+					const snapshot = await raceTimeout(collector.collect({ since }, token), COLLECTOR_TIMEOUT);
+					if (snapshot) {
+						this._period.addSnapshot(snapshot);
+					}
+				} catch (error) {
+					this._logService.trace('[AiToolUsage] Collecting a snapshot failed', error);
 				}
-			} catch (error) {
-				this._logService.trace('[AiToolUsage] Collecting a snapshot failed', error);
-			}
-		}));
+			})
+		);
 	}
 
 	private async _reportIfDue(): Promise<void> {
@@ -131,7 +152,7 @@ export class AiToolUsageService extends Disposable implements IAiToolUsageServic
 		}
 		this._isReporting = true;
 		try {
-			if (!await this._period.isReportDue()) {
+			if (!(await this._period.isReportDue())) {
 				return;
 			}
 			await this._collectSnapshot(CancellationToken.None);
@@ -141,7 +162,10 @@ export class AiToolUsageService extends Disposable implements IAiToolUsageServic
 				return;
 			}
 			const profile = this._setProfile(observations);
-			this._telemetryService.publicLog2<AiToolUsageTelemetryEvent, AiToolUsageTelemetryClassification>(AI_TOOL_USAGE_TELEMETRY_EVENT, toAiToolUsageTelemetryEvent(profile));
+			this._telemetryService.publicLog2<AiToolUsageTelemetryEvent, AiToolUsageTelemetryClassification>(
+				AI_TOOL_USAGE_TELEMETRY_EVENT,
+				toAiToolUsageTelemetryEvent(profile)
+			);
 			this._logService.trace(`[AiToolUsage] Reported a profile covering ${profile.periodHours} hours`);
 		} catch (error) {
 			this._logService.error('[AiToolUsage] Reporting the AI tool usage profile failed', error);

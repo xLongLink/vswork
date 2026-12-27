@@ -14,9 +14,7 @@ import { IConfigurationService } from '../../../../../platform/configuration/com
 import { IListView } from '../../../../../base/browser/ui/list/listView.js';
 import { CellViewModel } from '../viewModel/notebookViewModelImpl.js';
 
-
 export class NotebookCellAnchor implements IDisposable {
-
 	private stopAnchoring = false;
 	private executionWatcher: IDisposable | undefined;
 	private scrollWatcher: IDisposable | undefined;
@@ -24,8 +22,8 @@ export class NotebookCellAnchor implements IDisposable {
 	constructor(
 		private readonly notebookExecutionStateService: INotebookExecutionStateService,
 		private readonly configurationService: IConfigurationService,
-		private readonly scrollEvent: Event<ScrollEvent>) {
-	}
+		private readonly scrollEvent: Event<ScrollEvent>
+	) {}
 
 	public shouldAnchor(cellListView: IListView<CellViewModel>, focusedIndex: number, heightDelta: number, executingCellUri: ICellViewModel) {
 		if (cellListView.element(focusedIndex).focusMode === CellFocusMode.Editor) {
@@ -61,7 +59,7 @@ export class NotebookCellAnchor implements IDisposable {
 					this.scrollWatcher?.dispose();
 					this.stopAnchoring = false;
 				});
-				this.scrollWatcher = this.scrollEvent((scrollEvent) => {
+				this.scrollWatcher = this.scrollEvent(scrollEvent => {
 					if (scrollEvent.scrollTop < scrollEvent.oldScrollTop) {
 						this.stopAnchoring = true;
 						this.scrollWatcher?.dispose();

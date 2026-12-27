@@ -11,7 +11,12 @@ import { toDisposable } from '../../../../../base/common/lifecycle.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
 import { TestInstantiationService } from '../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
 import { workbenchInstantiationService } from '../../../../../workbench/test/browser/workbenchTestServices.js';
-import { ChatInputNotificationActionKind, ChatInputNotificationSeverity, IChatInputNotification, IChatInputNotificationService } from '../../../../../workbench/contrib/chat/browser/widget/input/chatInputNotificationService.js';
+import {
+	ChatInputNotificationActionKind,
+	ChatInputNotificationSeverity,
+	IChatInputNotification,
+	IChatInputNotificationService
+} from '../../../../../workbench/contrib/chat/browser/widget/input/chatInputNotificationService.js';
 import { ChatInputNotificationWidget } from '../../../../../workbench/contrib/chat/browser/widget/input/chatInputNotificationWidget.js';
 import { mobileNewSessionPresentation } from '../../browser/mobileNewSessionPresentation.js';
 import '../../../../../base/browser/ui/segmentedIconToggle/segmentedIconToggle.css';
@@ -63,30 +68,37 @@ suite('Mobile composer presentation', () => {
 			item.style.display = '';
 			const available = {
 				height: submit.getBoundingClientRect().height,
-				touchInset: mainWindow.getComputedStyle(submit, '::after').top,
+				touchInset: mainWindow.getComputedStyle(submit, '::after').top
 			};
 			item.style.display = 'none';
 			const configurationBounds = configuration.getBoundingClientRect();
 			const x = configurationBounds.left + configurationBounds.width / 2;
 			const y = configurationBounds.top + configurationBounds.height / 2;
-			assert.deepStrictEqual({
-				hidden,
-				available,
-				hiddenAgain: submit.getBoundingClientRect().height,
-				configuration: {
-					height: configuration.getBoundingClientRect().height,
-					touchInset: mainWindow.getComputedStyle(configuration, '::after').top,
-					touchHits: [-21.5, 21.5].map(offset => configuration.contains(mainWindow.document.elementFromPoint(x, y + offset))),
+			assert.deepStrictEqual(
+				{
+					hidden,
+					available,
+					hiddenAgain: submit.getBoundingClientRect().height,
+					configuration: {
+						height: configuration.getBoundingClientRect().height,
+						touchInset: mainWindow.getComputedStyle(configuration, '::after').top,
+						touchHits: [-21.5, 21.5].map(offset => configuration.contains(mainWindow.document.elementFromPoint(x, y + offset)))
+					}
 				},
-			}, {
-				hidden: 0,
-				available: { height: 36, touchInset: '-4px' },
-				hiddenAgain: 0,
-				configuration: { height: 36, touchInset: '-4px', touchHits: [true, true] },
-			});
+				{
+					hidden: 0,
+					available: { height: 36, touchInset: '-4px' },
+					hiddenAgain: 0,
+					configuration: { height: 36, touchInset: '-4px', touchHits: [true, true] }
+				}
+			);
 		});
 
-		for (const [width, height] of [[320, 568], [390, 844], [844, 390]]) {
+		for (const [width, height] of [
+			[320, 568],
+			[390, 844],
+			[844, 390]
+		]) {
 			test(`${theme}, ${width}x${height}: an enabled greeting replaces the logo and stays above the controls`, () => {
 				const root = createRoot(theme, width, height);
 				const container = dom.append(root, dom.$('.new-chat-widget-container.revealed'));
@@ -105,13 +117,16 @@ suite('Mobile composer presentation', () => {
 				const welcomeRect = welcome.getBoundingClientRect();
 				const workspaceRect = workspace.getBoundingClientRect();
 				const inputRect = input.getBoundingClientRect();
-				assert.deepStrictEqual({
-					logo: mainWindow.getComputedStyle(workspace, '::before').content,
-					welcomeAboveControls: welcomeRect.bottom <= workspaceRect.top,
-					controlsAboveInput: workspaceRect.bottom <= inputRect.top,
-					welcomeWithinViewport: welcomeRect.left >= root.getBoundingClientRect().left && welcomeRect.right <= root.getBoundingClientRect().right,
-					inputWithinViewport: inputRect.bottom <= root.getBoundingClientRect().bottom,
-				}, { logo: 'none', welcomeAboveControls: true, controlsAboveInput: true, welcomeWithinViewport: true, inputWithinViewport: true });
+				assert.deepStrictEqual(
+					{
+						logo: mainWindow.getComputedStyle(workspace, '::before').content,
+						welcomeAboveControls: welcomeRect.bottom <= workspaceRect.top,
+						controlsAboveInput: workspaceRect.bottom <= inputRect.top,
+						welcomeWithinViewport: welcomeRect.left >= root.getBoundingClientRect().left && welcomeRect.right <= root.getBoundingClientRect().right,
+						inputWithinViewport: inputRect.bottom <= root.getBoundingClientRect().bottom
+					},
+					{ logo: 'none', welcomeAboveControls: true, controlsAboveInput: true, welcomeWithinViewport: true, inputWithinViewport: true }
+				);
 			});
 		}
 	}
@@ -137,7 +152,8 @@ suite('Mobile composer presentation', () => {
 			const pill = dom.append(voice, dom.$('.monaco-segmented-icon-toggle.chat-voice-input-mode'));
 			const reel = dom.append(pill, dom.$('.monaco-segmented-icon-toggle-reel.chat-voice-input-mode-reel'));
 			const cells = ['dictation', 'voice', 'listen', 'mute'].map(mode =>
-				dom.append(reel, dom.$(`button.monaco-segmented-icon-toggle-cell.chat-voice-input-mode-cell.${mode}`, { type: 'button', 'aria-label': mode })));
+				dom.append(reel, dom.$(`button.monaco-segmented-icon-toggle-cell.chat-voice-input-mode-cell.${mode}`, { type: 'button', 'aria-label': mode }))
+			);
 			const submitItem = dom.append(actions, dom.$('li.action-item.chat-submit-button'));
 			const submit = dom.append(submitItem, dom.$('a.action-label.codicon.codicon-arrow-up', { role: 'button' }));
 
@@ -149,9 +165,16 @@ suite('Mobile composer presentation', () => {
 					const bounds = cell.getBoundingClientRect();
 					const x = bounds.left + bounds.width / 2;
 					const y = bounds.top + bounds.height / 2;
-					return bounds.width >= 44 && bounds.height >= 44 &&
-						[[bounds.left + 1, y], [bounds.right - 1, y], [x, bounds.top + 1], [x, bounds.bottom - 1]].every(([hitX, hitY]) =>
-							cell.contains(mainWindow.document.elementFromPoint(hitX, hitY)));
+					return (
+						bounds.width >= 44 &&
+						bounds.height >= 44 &&
+						[
+							[bounds.left + 1, y],
+							[bounds.right - 1, y],
+							[x, bounds.top + 1],
+							[x, bounds.bottom - 1]
+						].every(([hitX, hitY]) => cell.contains(mainWindow.document.elementFromPoint(hitX, hitY)))
+					);
 				});
 				const last = activeCells.at(-1)!.getBoundingClientRect();
 				const send = submit.getBoundingClientRect();
@@ -159,13 +182,20 @@ suite('Mobile composer presentation', () => {
 					touchTargets,
 					separateFromSend: last.right <= send.left - 4,
 					withinComposer: send.right + 4 <= root.getBoundingClientRect().right,
-					collapsed: cells.filter((_, index) => !visible.includes(index)).every(cell =>
-						cell.getBoundingClientRect().width === 0 && mainWindow.getComputedStyle(cell).visibility === 'hidden'),
+					collapsed: cells
+						.filter((_, index) => !visible.includes(index))
+						.every(cell => cell.getBoundingClientRect().width === 0 && mainWindow.getComputedStyle(cell).visibility === 'hidden')
 				};
 			});
-			assert.deepStrictEqual(states, [2, 1, 2, 2].map(count => ({
-				touchTargets: Array(count).fill(true), separateFromSend: true, withinComposer: true, collapsed: true,
-			})));
+			assert.deepStrictEqual(
+				states,
+				[2, 1, 2, 2].map(count => ({
+					touchTargets: Array(count).fill(true),
+					separateFromSend: true,
+					withinComposer: true,
+					collapsed: true
+				}))
+			);
 		});
 	}
 
@@ -177,16 +207,20 @@ suite('Mobile composer presentation', () => {
 		chat.style.width = '100%';
 		const stack = dom.append(dom.append(chat, dom.$('.interactive-input-part')), dom.$('.chat-input-stack'));
 		const notification: IChatInputNotification = {
-			id: 'test.notice', severity: ChatInputNotificationSeverity.Info, message: 'Credit Limit Reached',
-			description: 'Upgrade to keep going.', dismissible: true, autoDismissOnMessage: false,
+			id: 'test.notice',
+			severity: ChatInputNotificationSeverity.Info,
+			message: 'Credit Limit Reached',
+			description: 'Upgrade to keep going.',
+			dismissible: true,
+			autoDismissOnMessage: false,
 			mute: { commandId: 'test.mute', tooltip: 'Mute' },
-			actions: [{ kind: ChatInputNotificationActionKind.Command, commandId: 'test.upgrade', label: 'Upgrade' }],
+			actions: [{ kind: ChatInputNotificationActionKind.Command, commandId: 'test.upgrade', label: 'Upgrade' }]
 		};
 		const services = store.add(workbenchInstantiationService(undefined, store));
 		services.stub(IChatInputNotificationService, {
 			onDidChange: Event.None,
-			getActiveNotification: filter => (!filter || filter(notification)) ? notification : undefined,
-			announceRendered() { },
+			getActiveNotification: filter => (!filter || filter(notification) ? notification : undefined),
+			announceRendered() {}
 		});
 		const widget = store.add(services.createInstance(ChatInputNotificationWidget, undefined));
 		widget.attachTo(dom.append(stack, dom.$('.chat-input-notification-container')));
@@ -195,13 +229,16 @@ suite('Mobile composer presentation', () => {
 		const muteBounds = mute.getBoundingClientRect();
 		const dismissBounds = dismiss.getBoundingClientRect();
 		const upgradeBounds = upgrade.getBoundingClientRect();
-		assert.deepStrictEqual({
-			headerTargetsSeparate: muteBounds.right <= dismissBounds.left,
-			bodyTargetSeparate: dismissBounds.bottom <= upgradeBounds.top,
-			touchSized: [muteBounds, dismissBounds, upgradeBounds].every(rect => rect.width >= 44 && rect.height >= 44),
-			muteOwnsRightEdge: mute.contains(mainWindow.document.elementFromPoint(muteBounds.right - 2, muteBounds.top + muteBounds.height / 2)),
-			upgradeOwnsTopEdge: upgrade.contains(mainWindow.document.elementFromPoint(upgradeBounds.right - 6, upgradeBounds.top + 2)),
-		}, { headerTargetsSeparate: true, bodyTargetSeparate: true, touchSized: true, muteOwnsRightEdge: true, upgradeOwnsTopEdge: true });
+		assert.deepStrictEqual(
+			{
+				headerTargetsSeparate: muteBounds.right <= dismissBounds.left,
+				bodyTargetSeparate: dismissBounds.bottom <= upgradeBounds.top,
+				touchSized: [muteBounds, dismissBounds, upgradeBounds].every(rect => rect.width >= 44 && rect.height >= 44),
+				muteOwnsRightEdge: mute.contains(mainWindow.document.elementFromPoint(muteBounds.right - 2, muteBounds.top + muteBounds.height / 2)),
+				upgradeOwnsTopEdge: upgrade.contains(mainWindow.document.elementFromPoint(upgradeBounds.right - 6, upgradeBounds.top + 2))
+			},
+			{ headerTargetsSeparate: true, bodyTargetSeparate: true, touchSized: true, muteOwnsRightEdge: true, upgradeOwnsTopEdge: true }
+		);
 	});
 
 	test('a compact host choice retains its full touch target', () => {
@@ -215,7 +252,10 @@ suite('Mobile composer presentation', () => {
 		const bounds = host.getBoundingClientRect();
 		const x = bounds.left + bounds.width / 2;
 		const y = bounds.top + bounds.height / 2;
-		assert.deepStrictEqual([-21.5, 21.5].map(offset => host.contains(root.ownerDocument.elementFromPoint(x, y + offset))), [true, true]);
+		assert.deepStrictEqual(
+			[-21.5, 21.5].map(offset => host.contains(root.ownerDocument.elementFromPoint(x, y + offset))),
+			[true, true]
+		);
 	});
 
 	test('a long configuration label shrinks without taking space from Add Context', () => {
@@ -240,15 +280,19 @@ suite('Mobile composer presentation', () => {
 		const attachBounds = attach.getBoundingClientRect();
 		const configurationBounds = configuration.getBoundingClientRect();
 		const touchTargetInset = -parseFloat(mainWindow.getComputedStyle(configuration, '::after').right);
-		assert.deepStrictEqual({
-			attachWidth: attachBounds.width,
-			emptyControlsWidth: emptyControls.getBoundingClientRect().width,
-			separateControls: attachBounds.right <= configurationBounds.left,
-			boundedLabel: label.getBoundingClientRect().right <= configurationBounds.right && configurationBounds.right <= primary.getBoundingClientRect().right,
-			noTextSpill: configuration.scrollWidth <= configuration.clientWidth + touchTargetInset,
-			singleLine: label.getBoundingClientRect().height <= parseFloat(mainWindow.getComputedStyle(configuration).lineHeight),
-			truncated: label.scrollWidth > label.clientWidth,
-		}, { attachWidth: 36, emptyControlsWidth: 0, separateControls: true, boundedLabel: true, noTextSpill: true, singleLine: true, truncated: true });
+		assert.deepStrictEqual(
+			{
+				attachWidth: attachBounds.width,
+				emptyControlsWidth: emptyControls.getBoundingClientRect().width,
+				separateControls: attachBounds.right <= configurationBounds.left,
+				boundedLabel:
+					label.getBoundingClientRect().right <= configurationBounds.right && configurationBounds.right <= primary.getBoundingClientRect().right,
+				noTextSpill: configuration.scrollWidth <= configuration.clientWidth + touchTargetInset,
+				singleLine: label.getBoundingClientRect().height <= parseFloat(mainWindow.getComputedStyle(configuration).lineHeight),
+				truncated: label.scrollWidth > label.clientWidth
+			},
+			{ attachWidth: 36, emptyControlsWidth: 0, separateControls: true, boundedLabel: true, noTextSpill: true, singleLine: true, truncated: true }
+		);
 	});
 
 	test('mobile has a hero only when welcome phrases are off and the view has room', () => {
@@ -263,6 +307,9 @@ suite('Mobile composer presentation', () => {
 		const mobileWithoutGreeting = mainWindow.getComputedStyle(workspace, '::before').content;
 		root.style.height = '300px';
 		const mobileWithKeyboard = mainWindow.getComputedStyle(workspace, '::before').content;
-		assert.deepStrictEqual({ mobileWithGreeting, mobileWithoutGreeting, mobileWithKeyboard }, { mobileWithGreeting: 'none', mobileWithoutGreeting: '""', mobileWithKeyboard: 'none' });
+		assert.deepStrictEqual(
+			{ mobileWithGreeting, mobileWithoutGreeting, mobileWithKeyboard },
+			{ mobileWithGreeting: 'none', mobileWithoutGreeting: '""', mobileWithKeyboard: 'none' }
+		);
 	});
 });

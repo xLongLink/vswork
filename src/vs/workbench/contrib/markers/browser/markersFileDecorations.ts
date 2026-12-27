@@ -16,13 +16,10 @@ import { IConfigurationService } from '../../../../platform/configuration/common
 import { IConfigurationRegistry, Extensions as ConfigurationExtensions } from '../../../../platform/configuration/common/configurationRegistry.js';
 
 class MarkersDecorationsProvider implements IDecorationsProvider {
-
-	readonly label: string = localize('label', "Problems");
+	readonly label: string = localize('label', 'Problems');
 	readonly onDidChange: Event<readonly URI[]>;
 
-	constructor(
-		private readonly _markerService: IMarkerService
-	) {
+	constructor(private readonly _markerService: IMarkerService) {
 		this.onDidChange = _markerService.onMarkerChanged;
 	}
 
@@ -45,15 +42,15 @@ class MarkersDecorationsProvider implements IDecorationsProvider {
 		return {
 			weight: 100 * first.severity,
 			bubble: true,
-			tooltip: markers.length === 1 ? localize('tooltip.1', "1 problem in this file") : localize('tooltip.N', "{0} problems in this file", markers.length),
+			tooltip:
+				markers.length === 1 ? localize('tooltip.1', '1 problem in this file') : localize('tooltip.N', '{0} problems in this file', markers.length),
 			letter: markers.length < 10 ? markers.length.toString() : '9+',
-			color: first.severity === MarkerSeverity.Error ? listErrorForeground : listWarningForeground,
+			color: first.severity === MarkerSeverity.Error ? listErrorForeground : listWarningForeground
 		};
 	}
 }
 
 class MarkersFileDecorations implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.markersFileDecorations';
 
 	private readonly _disposables: IDisposable[];
@@ -70,7 +67,7 @@ class MarkersFileDecorations implements IWorkbenchContribution {
 				if (e.affectsConfiguration('problems.visibility')) {
 					this._updateEnablement();
 				}
-			}),
+			})
 		];
 		this._updateEnablement();
 	}
@@ -86,7 +83,7 @@ class MarkersFileDecorations implements IWorkbenchContribution {
 			return;
 		}
 		const value = this._configurationService.getValue<{ decorations: { enabled: boolean } }>('problems');
-		const shouldEnable = (problem && value.decorations.enabled);
+		const shouldEnable = problem && value.decorations.enabled;
 
 		if (shouldEnable === this._enabled) {
 			if (!problem || !value.decorations.enabled) {
@@ -112,7 +109,11 @@ Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Configuration).regis
 	'type': 'object',
 	'properties': {
 		'problems.decorations.enabled': {
-			'markdownDescription': localize('markers.showOnFile', "Show Errors & Warnings on files and folder. Overwritten by {0} when it is off.", '`#problems.visibility#`'),
+			'markdownDescription': localize(
+				'markers.showOnFile',
+				'Show Errors & Warnings on files and folder. Overwritten by {0} when it is off.',
+				'`#problems.visibility#`'
+			),
 			'type': 'boolean',
 			'default': true
 		}

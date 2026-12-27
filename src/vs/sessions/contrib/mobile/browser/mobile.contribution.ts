@@ -31,7 +31,10 @@ import { IChatViewFactory } from '../../../../workbench/contrib/sessions/browser
 import { MobileChatViewFactory } from './mobileChatViewFactory.js';
 import { IChatEditPresentationService } from '../../../../workbench/contrib/chat/browser/widget/chatContentParts/chatEditPresentation.js';
 import { MobileChatEditPresenter } from './mobileChatEditPresenter.js';
-import { ChatAttachmentWidgetRegistry, IChatAttachmentWidgetRegistry } from '../../../../workbench/contrib/chat/browser/attachments/chatAttachmentWidgetRegistry.js';
+import {
+	ChatAttachmentWidgetRegistry,
+	IChatAttachmentWidgetRegistry
+} from '../../../../workbench/contrib/chat/browser/attachments/chatAttachmentWidgetRegistry.js';
 import { SessionsChatAccessibilityHelp } from '../../chat/browser/sessionsChatAccessibilityHelp.js';
 import './mobileAttachmentContext.js';
 import './mobileBackgroundNotifier.js';
@@ -98,15 +101,21 @@ AccessibleViewRegistry.register(new MobileAutomationsAccessibilityHelp());
 AccessibleViewRegistry.register(new MobileAutomationsAccessibleView());
 registerWorkbenchContribution2('sessions.mobile.automations', MobileAutomationsContribution, WorkbenchPhase.BlockRestore);
 registerAction2(MobileOpenImageCarouselAction);
-registerAction2(class extends Action2 {
-	constructor() {
-		super({ id: 'sessionsView.manageAutomations', title: localize2('manageAutomations', "Manage Automations"), precondition: ChatAutomationsEnabledContext });
-	}
-	override async run(accessor: ServicesAccessor): Promise<void> {
-		if (accessor.get(IContextKeyService).contextMatchesRules(ChatAutomationsEnabledContext)) {
-			const views = accessor.get(ICustomViewService);
-			await accessor.get(ICommandService).executeCommand(CLOSE_MOBILE_SIDEBAR_DRAWER_COMMAND_ID);
-			views.showCustomView(AUTOMATIONS_CUSTOM_VIEW_ID);
+registerAction2(
+	class extends Action2 {
+		constructor() {
+			super({
+				id: 'sessionsView.manageAutomations',
+				title: localize2('manageAutomations', 'Manage Automations'),
+				precondition: ChatAutomationsEnabledContext
+			});
+		}
+		override async run(accessor: ServicesAccessor): Promise<void> {
+			if (accessor.get(IContextKeyService).contextMatchesRules(ChatAutomationsEnabledContext)) {
+				const views = accessor.get(ICustomViewService);
+				await accessor.get(ICommandService).executeCommand(CLOSE_MOBILE_SIDEBAR_DRAWER_COMMAND_ID);
+				views.showCustomView(AUTOMATIONS_CUSTOM_VIEW_ID);
+			}
 		}
 	}
-});
+);

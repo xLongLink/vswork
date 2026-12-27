@@ -43,7 +43,9 @@ export abstract class BaseTerminalProfileResolverService extends Disposable impl
 	private readonly _iconRegistry: IIconRegistry = getIconRegistry();
 
 	private _defaultProfileName: string | undefined;
-	get defaultProfileName(): string | undefined { return this._defaultProfileName; }
+	get defaultProfileName(): string | undefined {
+		return this._defaultProfileName;
+	}
 
 	constructor(
 		private readonly _context: IProfileContextProvider,
@@ -58,27 +60,33 @@ export abstract class BaseTerminalProfileResolverService extends Disposable impl
 		super();
 
 		if (this._remoteAgentService.getConnection()) {
-			this._remoteAgentService.getEnvironment().then(env => this._primaryBackendOs = env?.os || OS);
+			this._remoteAgentService.getEnvironment().then(env => (this._primaryBackendOs = env?.os || OS));
 		} else {
 			this._primaryBackendOs = OS;
 		}
-		this._register(this._configurationService.onDidChangeConfiguration(e => {
-			if (e.affectsConfiguration(TerminalSettingId.DefaultProfileWindows) ||
-				e.affectsConfiguration(TerminalSettingId.DefaultProfileMacOs) ||
-				e.affectsConfiguration(TerminalSettingId.DefaultProfileLinux)) {
-				this._refreshDefaultProfileName();
-			}
-		}));
+		this._register(
+			this._configurationService.onDidChangeConfiguration(e => {
+				if (
+					e.affectsConfiguration(TerminalSettingId.DefaultProfileWindows) ||
+					e.affectsConfiguration(TerminalSettingId.DefaultProfileMacOs) ||
+					e.affectsConfiguration(TerminalSettingId.DefaultProfileLinux)
+				) {
+					this._refreshDefaultProfileName();
+				}
+			})
+		);
 		this._register(this._terminalProfileService.onDidChangeAvailableProfiles(() => this._refreshDefaultProfileName()));
 	}
 
 	@debounce(200)
 	private async _refreshDefaultProfileName() {
 		if (this._primaryBackendOs) {
-			this._defaultProfileName = (await this.getDefaultProfile({
-				remoteAuthority: this._remoteAgentService.getConnection()?.remoteAuthority,
-				os: this._primaryBackendOs
-			}))?.profileName;
+			this._defaultProfileName = (
+				await this.getDefaultProfile({
+					remoteAuthority: this._remoteAgentService.getConnection()?.remoteAuthority,
+					os: this._primaryBackendOs
+				})
+			)?.profileName;
 		}
 	}
 
@@ -111,12 +119,15 @@ export abstract class BaseTerminalProfileResolverService extends Disposable impl
 		// Resolve the shell and shell args
 		let resolvedProfile: ITerminalProfile;
 		if (shellLaunchConfig.executable) {
-			resolvedProfile = await this._resolveProfile({
-				path: shellLaunchConfig.executable,
-				args: shellLaunchConfig.args,
-				profileName: generatedProfileName,
-				isDefault: false
-			}, options);
+			resolvedProfile = await this._resolveProfile(
+				{
+					path: shellLaunchConfig.executable,
+					args: shellLaunchConfig.args,
+					profileName: generatedProfileName,
+					isDefault: false
+				},
+				options
+			);
 		} else {
 			resolvedProfile = await this.getDefaultProfile(options);
 		}
@@ -133,9 +144,7 @@ export abstract class BaseTerminalProfileResolverService extends Disposable impl
 		// Verify the icon is valid, and fallback correctly to the generic terminal id if there is
 		// an issue
 		const resource = shellLaunchConfig === undefined || isString(shellLaunchConfig.cwd) ? undefined : shellLaunchConfig.cwd;
-		shellLaunchConfig.icon = this._getCustomIcon(shellLaunchConfig.icon)
-			|| this._getCustomIcon(resolvedProfile.icon)
-			|| this.getDefaultIcon(resource);
+		shellLaunchConfig.icon = this._getCustomIcon(shellLaunchConfig.icon) || this._getCustomIcon(resolvedProfile.icon) || this.getDefaultIcon(resource);
 
 		// Override the name if specified
 		if (resolvedProfile.overrideName) {
@@ -143,9 +152,8 @@ export abstract class BaseTerminalProfileResolverService extends Disposable impl
 		}
 
 		// Apply the color
-		shellLaunchConfig.color = shellLaunchConfig.color
-			|| resolvedProfile.color
-			|| this._configurationService.getValue(TerminalSettingId.TabsDefaultColor, { resource });
+		shellLaunchConfig.color =
+			shellLaunchConfig.color || resolvedProfile.color || this._configurationService.getValue(TerminalSettingId.TabsDefaultColor, { resource });
 
 		// Resolve useShellEnvironment based on the setting if it's not set
 		if (shellLaunchConfig.useShellEnvironment === undefined) {
@@ -332,7 +340,9 @@ export abstract class BaseTerminalProfileResolverService extends Disposable impl
 
 		// Resolve path variables
 		const activeWorkspaceRootUri = this._historyService.getLastActiveWorkspaceRoot(options.remoteAuthority ? Schemas.vscodeRemote : Schemas.file);
-		const lastActiveWorkspace = activeWorkspaceRootUri ? this._workspaceContextService.getWorkspaceFolder(activeWorkspaceRootUri) ?? undefined : undefined;
+		const lastActiveWorkspace = activeWorkspaceRootUri
+			? (this._workspaceContextService.getWorkspaceFolder(activeWorkspaceRootUri) ?? undefined)
+			: undefined;
 		profile.path = await this._resolveVariables(profile.path, env, lastActiveWorkspace);
 
 		// Resolve args variables
@@ -358,9 +368,12 @@ export abstract class BaseTerminalProfileResolverService extends Disposable impl
 
 	private _getOsKey(os: OperatingSystem): string {
 		switch (os) {
-			case OperatingSystem.Linux: return 'linux';
-			case OperatingSystem.Macintosh: return 'osx';
-			case OperatingSystem.Windows: return 'windows';
+			case OperatingSystem.Linux:
+				return 'linux';
+			case OperatingSystem.Macintosh:
+				return 'osx';
+			case OperatingSystem.Windows:
+				return 'windows';
 		}
 	}
 
@@ -393,7 +406,6 @@ export abstract class BaseTerminalProfileResolverService extends Disposable impl
 }
 
 export class BrowserTerminalProfileResolverService extends BaseTerminalProfileResolverService {
-
 	constructor(
 		@IConfigurationResolverService configurationResolverService: IConfigurationResolverService,
 		@IConfigurationService configurationService: IConfigurationService,
@@ -414,7 +426,7 @@ export class BrowserTerminalProfileResolverService extends BaseTerminalProfileRe
 					}
 					return backend.getDefaultSystemShell(os);
 				},
-				getEnvironment: async (remoteAuthority) => {
+				getEnvironment: async remoteAuthority => {
 					const backend = await terminalInstanceService.getBackend(remoteAuthority);
 					if (!remoteAuthority || !backend) {
 						return env;

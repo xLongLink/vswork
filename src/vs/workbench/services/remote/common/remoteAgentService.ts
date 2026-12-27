@@ -71,7 +71,6 @@ export interface IRemoteAgentConnection {
 }
 
 export interface IRemoteConnectionLatencyMeasurement {
-
 	readonly initial: number | undefined;
 	readonly current: number;
 	readonly average: number;
@@ -79,8 +78,7 @@ export interface IRemoteConnectionLatencyMeasurement {
 	readonly high: boolean;
 }
 
-export const remoteConnectionLatencyMeasurer = new class {
-
+export const remoteConnectionLatencyMeasurer = new (class {
 	readonly maxSampleCount = 5;
 	readonly sampleDelay = 2000;
 
@@ -95,7 +93,9 @@ export const remoteConnectionLatencyMeasurer = new class {
 	readonly highLatencyMaxThreshold = 1500;
 
 	lastMeasurement: IRemoteConnectionLatencyMeasurement | undefined = undefined;
-	get latency() { return this.lastMeasurement; }
+	get latency() {
+		return this.lastMeasurement;
+	}
 
 	async measure(remoteAgentService: IRemoteAgentService): Promise<IRemoteConnectionLatencyMeasurement | undefined> {
 		let currentLatency = Infinity;
@@ -131,7 +131,6 @@ export const remoteConnectionLatencyMeasurer = new class {
 			current: currentLatency,
 			average: this.average.reduce((sum, value) => sum + value, 0) / this.average.length,
 			high: (() => {
-
 				// based on the initial, average and current latency, try to decide
 				// if the connection has high latency
 				// Some rules:
@@ -158,4 +157,4 @@ export const remoteConnectionLatencyMeasurer = new class {
 
 		return this.lastMeasurement;
 	}
-};
+})();

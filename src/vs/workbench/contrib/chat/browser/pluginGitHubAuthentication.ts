@@ -9,12 +9,20 @@ import { AuthenticationSession, IAuthenticationService } from '../../../services
 /**
  * Returns an existing GitHub session token without prompting.
  */
-export async function getExistingGitHubAuthenticationToken(authenticationService: IAuthenticationService, logService: ILogService, requiredScopes: readonly string[] = []): Promise<string | undefined> {
+export async function getExistingGitHubAuthenticationToken(
+	authenticationService: IAuthenticationService,
+	logService: ILogService,
+	requiredScopes: readonly string[] = []
+): Promise<string | undefined> {
 	return (await getExistingGitHubAuthenticationSession(authenticationService, logService, requiredScopes))?.accessToken;
 }
 
 /** Returns an existing GitHub session without prompting, preferring repository access. */
-export async function getExistingGitHubAuthenticationSession(authenticationService: IAuthenticationService, logService: ILogService, requiredScopes: readonly string[] = []): Promise<AuthenticationSession | undefined> {
+export async function getExistingGitHubAuthenticationSession(
+	authenticationService: IAuthenticationService,
+	logService: ILogService,
+	requiredScopes: readonly string[] = []
+): Promise<AuthenticationSession | undefined> {
 	try {
 		const sessions = await authenticationService.getSessions('github', [], { silent: true });
 		if (requiredScopes.length) {

@@ -36,9 +36,11 @@ export function matchesCustomizationSearchQuery(query: string, target: string): 
 	}
 	const normalizedTarget = normalizeSeparators(target);
 	const collapsedQuery = trimmedQuery.replace(/\s+/g, ' ');
-	return matchesContiguousSubString(trimmedQuery, normalizedTarget)
-		?? (collapsedQuery !== trimmedQuery ? matchesContiguousSubString(collapsedQuery, normalizedTarget) : null)
-		?? matchesWords(collapsedQuery, normalizedTarget, true);
+	return (
+		matchesContiguousSubString(trimmedQuery, normalizedTarget) ??
+		(collapsedQuery !== trimmedQuery ? matchesContiguousSubString(collapsedQuery, normalizedTarget) : null) ??
+		matchesWords(collapsedQuery, normalizedTarget, true)
+	);
 }
 
 /**
@@ -58,5 +60,8 @@ export function customizationSearchMatchesAny(query: string, values: readonly (s
  * score words independently (for example relevance-ranked connectors).
  */
 export function splitCustomizationSearchWords(query: string): string[] {
-	return query.toLowerCase().split(customizationSearchSeparators).filter(word => word.length > 0);
+	return query
+		.toLowerCase()
+		.split(customizationSearchSeparators)
+		.filter(word => word.length > 0);
 }

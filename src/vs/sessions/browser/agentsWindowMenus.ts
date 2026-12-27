@@ -70,7 +70,7 @@ export const AgentsWindowMenus = {
 	SessionsEmptyEditorGroupAddTab: new MenuId('SessionsEmptyEditorGroupAddTab'),
 	SessionActivityBarCanvas: new MenuId('SessionActivityBarCanvas'),
 	/** The side chats of the active chat, a submenu of the Session Activity Bar while it has more than one. */
-	SessionActivityBarSideChats: new MenuId('SessionActivityBarSideChats'),
+	SessionActivityBarSideChats: new MenuId('SessionActivityBarSideChats')
 } as const;
 
 /**
@@ -83,5 +83,5 @@ export const SessionCanvasMenuGroup = {
 	/** The canvases that can be opened: the active chat's canvas types and the window's canvases. */
 	Available: '2_available',
 	/** Entries that create a canvas or find more canvas types. */
-	Discover: '3_discover',
+	Discover: '3_discover'
 } as const;

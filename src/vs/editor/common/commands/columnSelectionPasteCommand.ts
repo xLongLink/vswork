@@ -11,16 +11,19 @@ import { ITextModel } from '../model.js';
 import { ReplaceCommand, ReplaceOvertypeCommand } from './replaceCommand.js';
 
 export class ColumnSelectionPasteCommand implements ICommand {
-
 	constructor(
 		private readonly _selection: Selection,
 		private readonly _text: readonly string[],
 		private readonly _tabSize: number,
 		private readonly _overtype: boolean
-	) { }
+	) {}
 
 	public getEditOperations(model: ITextModel, builder: IEditOperationBuilder): void {
-		const visibleColumn = CursorColumns.visibleColumnFromColumn(model.getLineContent(this._selection.startLineNumber), this._selection.startColumn, this._tabSize);
+		const visibleColumn = CursorColumns.visibleColumnFromColumn(
+			model.getLineContent(this._selection.startLineNumber),
+			this._selection.startColumn,
+			this._tabSize
+		);
 		const text = this._padTextToBlockWidth(visibleColumn);
 		const lineCount = model.getLineCount();
 		const ChosenReplaceCommand = this._overtype ? ReplaceOvertypeCommand : ReplaceCommand;

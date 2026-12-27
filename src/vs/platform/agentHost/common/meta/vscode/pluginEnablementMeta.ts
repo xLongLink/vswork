@@ -26,12 +26,18 @@ export function readRuntimePluginEnablement(customization: { readonly _meta?: Re
 		return undefined;
 	}
 	const value = metadata as Record<string, unknown>;
-	if (typeof value.provider !== 'string' || !value.provider || typeof value.plugin !== 'string' || !value.plugin
-		|| typeof value.globalEnabled !== 'boolean' || typeof value.repositorySupported !== 'boolean'
-		|| value.effectiveEnabled !== undefined && typeof value.effectiveEnabled !== 'boolean'
-		|| value.repositoryEnabled !== undefined && value.repositoryEnabled !== null && typeof value.repositoryEnabled !== 'boolean'
-		|| value.managedDesiredEnabled !== undefined && typeof value.managedDesiredEnabled !== 'boolean'
-		|| value.contentRevision !== undefined && typeof value.contentRevision !== 'string') {
+	if (
+		typeof value.provider !== 'string' ||
+		!value.provider ||
+		typeof value.plugin !== 'string' ||
+		!value.plugin ||
+		typeof value.globalEnabled !== 'boolean' ||
+		typeof value.repositorySupported !== 'boolean' ||
+		(value.effectiveEnabled !== undefined && typeof value.effectiveEnabled !== 'boolean') ||
+		(value.repositoryEnabled !== undefined && value.repositoryEnabled !== null && typeof value.repositoryEnabled !== 'boolean') ||
+		(value.managedDesiredEnabled !== undefined && typeof value.managedDesiredEnabled !== 'boolean') ||
+		(value.contentRevision !== undefined && typeof value.contentRevision !== 'string')
+	) {
 		return undefined;
 	}
 	return {
@@ -42,7 +48,7 @@ export function readRuntimePluginEnablement(customization: { readonly _meta?: Re
 		...(value.repositoryEnabled === undefined ? {} : { repositoryEnabled: value.repositoryEnabled }),
 		repositorySupported: value.repositorySupported,
 		managedDesiredEnabled: value.managedDesiredEnabled,
-		...(value.contentRevision === undefined ? {} : { contentRevision: value.contentRevision }),
+		...(value.contentRevision === undefined ? {} : { contentRevision: value.contentRevision })
 	};
 }
 

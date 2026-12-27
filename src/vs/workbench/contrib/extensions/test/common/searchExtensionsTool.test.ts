@@ -13,7 +13,6 @@ import { ExtensionState, IExtension, IExtensionsWorkbenchService } from '../../c
 import { SearchExtensionsTool } from '../../common/searchExtensionsTool.js';
 
 suite('SearchExtensionsTool', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('excludes blocked extensions', async () => {
@@ -21,21 +20,21 @@ suite('SearchExtensionsTool', () => {
 		const allowed = anExtension('pub.allowed');
 		const extensionWorkbenchService = <IExtensionsWorkbenchService>Object.create({
 			queryGallery: async (): Promise<IPager<IExtension>> => aPage(),
-			getExtensions: async (): Promise<IExtension[]> => [blocked, allowed],
+			getExtensions: async (): Promise<IExtension[]> => [blocked, allowed]
 		});
 		const tool = new SearchExtensionsTool(extensionWorkbenchService);
 		const invocation: IToolInvocation = {
 			callId: 'call',
 			toolId: 'extensions',
 			parameters: { ids: [blocked.identifier.id, allowed.identifier.id] },
-			context: undefined,
+			context: undefined
 		};
 
 		const result = await tool.invoke(invocation, null!, null!, CancellationToken.None);
 
 		assert.deepStrictEqual(result.toolResultDetails, {
 			input: '{"ids":["pub.blocked","pub.allowed"]}',
-			output: [{ type: 'embed', isText: true, value: '["pub.allowed"]' }],
+			output: [{ type: 'embed', isText: true, value: '["pub.allowed"]' }]
 		});
 	});
 });
@@ -52,7 +51,7 @@ function anExtension(id: string, blockingInfo?: IExtension['blockingInfo']): IEx
 		gallery: { tags: [] },
 		deprecationInfo: undefined,
 		isMalicious: false,
-		blockingInfo,
+		blockingInfo
 	});
 }
 
@@ -61,6 +60,6 @@ function aPage(...extensions: IExtension[]): IPager<IExtension> {
 		firstPage: extensions,
 		total: extensions.length,
 		pageSize: extensions.length,
-		getPage: async () => [],
+		getPage: async () => []
 	};
 }

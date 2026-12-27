@@ -33,14 +33,14 @@ export interface ICanvasIconClasses extends IDisposable {
  */
 export function acquireCanvasIconClasses(icon: URI | undefined): ICanvasIconClasses {
 	if (!icon) {
-		return { classes: ThemeIcon.asClassNameArray(Codicon.preview), dispose: () => { } };
+		return { classes: ThemeIcon.asClassNameArray(Codicon.preview), dispose: () => {} };
 	}
 	const key = icon.path;
 	let style = iconStyles.get(key);
 	if (!style) {
 		style = { className: getIconClassName(key), store: new DisposableStore(), references: 0 };
 		const rule = `.${style.className} { display: inline-block; flex-shrink: 0; width: var(--vscode-codiconFontSize, 16px); height: var(--vscode-codiconFontSize, 16px); background: center / contain no-repeat ${asCSSUrl(icon)}; }`;
-		createStyleSheet(undefined, element => element.textContent = rule, style.store);
+		createStyleSheet(undefined, element => (element.textContent = rule), style.store);
 		iconStyles.set(key, style);
 	}
 	style.references++;
@@ -57,7 +57,7 @@ export function acquireCanvasIconClasses(icon: URI | undefined): ICanvasIconClas
 				iconStyles.delete(key);
 				acquired.store.dispose();
 			}
-		},
+		}
 	};
 }
 
@@ -70,4 +70,3 @@ function getIconClassName(key: string): string {
 	}
 	return className;
 }
-

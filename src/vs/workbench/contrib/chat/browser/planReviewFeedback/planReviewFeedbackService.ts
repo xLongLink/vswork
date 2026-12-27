@@ -11,7 +11,11 @@ import { createDecorator } from '../../../../../platform/instantiation/common/in
 import { IChatPlanApprovalAction } from '../../common/chatService/chatService.js';
 import { ChatPlanReviewFeedback, IChatPlanReviewFeedbackItem } from '../../common/model/chatProgressTypes/chatPlanReviewData.js';
 import { IRange } from '../../../../../editor/common/core/range.js';
-import { IAgentEditorComment, IAgentEditorCommentsBridge, IAgentEditorCommentsProvider } from '../../../../services/agentEditorComments/common/agentEditorComments.js';
+import {
+	IAgentEditorComment,
+	IAgentEditorCommentsBridge,
+	IAgentEditorCommentsProvider
+} from '../../../../services/agentEditorComments/common/agentEditorComments.js';
 
 export type IPlanReviewFeedbackItem = IChatPlanReviewFeedbackItem;
 
@@ -62,7 +66,6 @@ interface IPlanReviewRegistration {
 }
 
 export class PlanReviewFeedbackService extends Disposable implements IPlanReviewFeedbackService, IAgentEditorCommentsProvider {
-
 	declare readonly _serviceBrand: undefined;
 	readonly priority = 0;
 
@@ -76,14 +79,14 @@ export class PlanReviewFeedbackService extends Disposable implements IPlanReview
 
 	private readonly _onDidChangeRegistrations = this._register(new Emitter<void>());
 	readonly onDidChangeRegistrations: Event<void> = this._onDidChangeRegistrations.event;
-	private readonly _onDidChangePlanReviewScope = this._register(new Emitter<{ readonly planUri: URI; readonly sessionResource: URI; readonly active: boolean }>());
+	private readonly _onDidChangePlanReviewScope = this._register(
+		new Emitter<{ readonly planUri: URI; readonly sessionResource: URI; readonly active: boolean }>()
+	);
 	readonly onDidChangePlanReviewScope = this._onDidChangePlanReviewScope.event;
 	readonly onDidChangeComments = Event.signal(Event.any(this.onDidChangeFeedback, this.onDidChangeRegistrations));
 	readonly onDidRevealComment = Event.None;
 
-	constructor(
-		@IAgentEditorCommentsBridge private readonly _commentsBridge: IAgentEditorCommentsBridge,
-	) {
+	constructor(@IAgentEditorCommentsBridge private readonly _commentsBridge: IAgentEditorCommentsBridge) {
 		super();
 		this._register(this._commentsBridge.registerProvider(this));
 	}
@@ -142,12 +145,16 @@ export class PlanReviewFeedbackService extends Disposable implements IPlanReview
 	}
 
 	addFeedback(planUri: URI, line: number, column: number, text: string): string {
-		return this._addFeedback(planUri, {
-			startLineNumber: line,
-			startColumn: column,
-			endLineNumber: line,
-			endColumn: column,
-		}, text);
+		return this._addFeedback(
+			planUri,
+			{
+				startLineNumber: line,
+				startColumn: column,
+				endLineNumber: line,
+				endColumn: column
+			},
+			text
+		);
 	}
 
 	private _addFeedback(planUri: URI, range: IRange, text: string): string {
@@ -163,7 +170,7 @@ export class PlanReviewFeedbackService extends Disposable implements IPlanReview
 			range,
 			line: range.startLineNumber,
 			column: range.startColumn,
-			text,
+			text
 		});
 		registration.feedback.items.sort((a, b) => a.line - b.line || a.column - b.column);
 		this._onDidChangeFeedback.fire(planUri);
@@ -207,7 +214,8 @@ export class PlanReviewFeedbackService extends Disposable implements IPlanReview
 		if (!registration) {
 			return [];
 		}
-		return this._commentsBridge.getComments(planUri, true)
+		return this._commentsBridge
+			.getComments(planUri, true)
 			.filter(comment => !registration.feedback.existingCommentIds.has(comment.id))
 			.map(comment => ({
 				id: comment.id,
@@ -215,7 +223,7 @@ export class PlanReviewFeedbackService extends Disposable implements IPlanReview
 				range: comment.range,
 				line: comment.range.startLineNumber,
 				column: comment.range.startColumn,
-				text: comment.body,
+				text: comment.body
 			}));
 	}
 
@@ -243,17 +251,13 @@ export class PlanReviewFeedbackService extends Disposable implements IPlanReview
 			return undefined;
 		}
 
-		const anchorIdx = registration.feedback.navigationAnchor
-			? items.findIndex(item => item.id === registration.feedback.navigationAnchor)
-			: -1;
+		const anchorIdx = registration.feedback.navigationAnchor ? items.findIndex(item => item.id === registration.feedback.navigationAnchor) : -1;
 
 		let targetIdx: number;
 		if (anchorIdx === -1) {
 			targetIdx = next ? 0 : items.length - 1;
 		} else {
-			targetIdx = next
-				? (anchorIdx + 1) % items.length
-				: (anchorIdx - 1 + items.length) % items.length;
+			targetIdx = next ? (anchorIdx + 1) % items.length : (anchorIdx - 1 + items.length) % items.length;
 		}
 
 		const target = items[targetIdx];
@@ -308,12 +312,14 @@ export class PlanReviewFeedbackService extends Disposable implements IPlanReview
 	}
 
 	getComments(resource: URI): readonly IAgentEditorComment[] {
-		return this._getRegistration(resource)?.feedback.items.map(item => ({
-			id: item.id,
-			resource,
-			range: item.range,
-			body: item.text,
-		})) ?? [];
+		return (
+			this._getRegistration(resource)?.feedback.items.map(item => ({
+				id: item.id,
+				resource,
+				range: item.range,
+				body: item.text
+			})) ?? []
+		);
 	}
 
 	getCommentIds(resource: URI): readonly string[] {

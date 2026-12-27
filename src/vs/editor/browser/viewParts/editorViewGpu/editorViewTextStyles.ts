@@ -59,7 +59,7 @@ export function applyTextStyleRuns(tokens: readonly TokenInput[], runs: readonly
 			}
 			const next = runs[run];
 			const covered = next !== undefined && next.start <= column;
-			const pieceEnd = Math.min(token.endColumn, covered ? next.end : next?.start ?? Infinity);
+			const pieceEnd = Math.min(token.endColumn, covered ? next.end : (next?.start ?? Infinity));
 			const piece = { ...token, startColumn: column, endColumn: pieceEnd };
 			result.push(covered ? patchToken(piece, next.style) : piece);
 			column = pieceEnd;
@@ -90,7 +90,7 @@ function patchToken(token: TokenInput, style: ITextStylePatch): TokenInput {
 		...(decorationColor !== undefined ? { decorationColor } : {}),
 		...(style.fontFamily !== undefined ? { fontFamily: style.fontFamily } : {}),
 		...(style.fontSize !== undefined ? { fontSize: style.fontSize } : {}),
-		...(style.collapsed ? { collapsed: true } : {}),
+		...(style.collapsed ? { collapsed: true } : {})
 	};
 }
 

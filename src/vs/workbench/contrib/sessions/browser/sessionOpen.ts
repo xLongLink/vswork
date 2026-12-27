@@ -21,7 +21,13 @@ export const SESSION_OPEN_WAIT_TIMEOUT = 5_000;
  * cancelled, such as by a later open, or `timeout` passes. Providers, such as the agent host's, load their sessions
  * asynchronously: the session can appear as a provider registers or as its sessions change.
  */
-export function waitForSession(sessionsManagementService: ISessionsManagementService, sessionsProvidersService: ISessionsProvidersService, sessionResource: URI, token: CancellationToken, timeout?: number): Promise<ISession | undefined> {
+export function waitForSession(
+	sessionsManagementService: ISessionsManagementService,
+	sessionsProvidersService: ISessionsProvidersService,
+	sessionResource: URI,
+	token: CancellationToken,
+	timeout?: number
+): Promise<ISession | undefined> {
 	const existing = sessionsManagementService.getSession(sessionResource);
 	if (existing) {
 		return Promise.resolve(existing);
@@ -53,11 +59,13 @@ export function waitForSession(sessionsManagementService: ISessionsManagementSer
 		disposables.add(sessionsManagementService.onDidChangeSessions(() => tryFind()));
 		// Also a change of a session outside a provider's listing scope, which `onDidChangeSessions` does not report: only a
 		// change of the session waited for is looked up, and an empty change, by which a provider asks to read every session again
-		disposables.add(sessionsManagementService.onDidChangeSession(changes => {
-			if (changes.length === 0 || changes.some(change => change.kind !== 'removed' && isSessionResource(change.session, sessionResource))) {
-				tryFind();
-			}
-		}));
+		disposables.add(
+			sessionsManagementService.onDidChangeSession(changes => {
+				if (changes.length === 0 || changes.some(change => change.kind !== 'removed' && isSessionResource(change.session, sessionResource))) {
+					tryFind();
+				}
+			})
+		);
 		if (timeout !== undefined) {
 			disposables.add(disposableTimeout(() => finish(undefined), timeout));
 		}
@@ -77,7 +85,12 @@ function isSessionResource(session: ISession, resource: URI): boolean {
  * chats of the sessions that change meanwhile, and of the session that the resource names without its fragment, also once
  * a provider asks to read every session again, rather than of every session.
  */
-export function waitForSessionChat(sessionsManagementService: ISessionsManagementService, chatResource: URI, token: CancellationToken, timeout?: number): Promise<{ readonly session: ISession; readonly chat: IChat } | undefined> {
+export function waitForSessionChat(
+	sessionsManagementService: ISessionsManagementService,
+	chatResource: URI,
+	token: CancellationToken,
+	timeout?: number
+): Promise<{ readonly session: ISession; readonly chat: IChat } | undefined> {
 	const existing = sessionsManagementService.getSessionForChatResource(chatResource);
 	if (existing || token.isCancellationRequested) {
 		return Promise.resolve(existing);
@@ -125,22 +138,24 @@ export function waitForSessionChat(sessionsManagementService: ISessionsManagemen
 
 		disposables.add(token.onCancellationRequested(() => finish(undefined)));
 		// As a provider registers, its sessions are added; an empty change asks to read every session again
-		disposables.add(sessionsManagementService.onDidChangeSession(changes => {
-			if (changes.length === 0) {
-				const found = sessionsManagementService.getSessionForChatResource(chatResource);
-				if (found) {
-					finish(found);
-				} else {
-					followOwner();
+		disposables.add(
+			sessionsManagementService.onDidChangeSession(changes => {
+				if (changes.length === 0) {
+					const found = sessionsManagementService.getSessionForChatResource(chatResource);
+					if (found) {
+						finish(found);
+					} else {
+						followOwner();
+					}
+					return;
 				}
-				return;
-			}
-			for (const change of changes) {
-				if (change.kind !== 'removed') {
-					follow(change.session);
+				for (const change of changes) {
+					if (change.kind !== 'removed') {
+						follow(change.session);
+					}
 				}
-			}
-		}));
+			})
+		);
 		if (timeout !== undefined) {
 			disposables.add(disposableTimeout(() => finish(undefined), timeout));
 		}
@@ -168,11 +183,13 @@ export async function waitForSessionToLoad(session: ISession, token: Cancellatio
 			resolve();
 		};
 		disposables.add(token.onCancellationRequested(finish));
-		disposables.add(autorun(reader => {
-			if (!session.loading.read(reader)) {
-				finish();
-			}
-		}));
+		disposables.add(
+			autorun(reader => {
+				if (!session.loading.read(reader)) {
+					finish();
+				}
+			})
+		);
 	});
 	return !token.isCancellationRequested;
 }
@@ -187,9 +204,16 @@ export async function prepareSessionForOpen(sessionsProvidersService: ISessionsP
  * of a session it adopted, once its provider knows it. `undefined` when `token` is cancelled meanwhile, such as by a later
  * open, or the session is not known within {@link SESSION_OPEN_WAIT_TIMEOUT}.
  */
-export async function resolveSessionForOpen(sessionsManagementService: ISessionsManagementService, sessionsProvidersService: ISessionsProvidersService, sessionResource: URI, token: CancellationToken): Promise<ISession | undefined> {
+export async function resolveSessionForOpen(
+	sessionsManagementService: ISessionsManagementService,
+	sessionsProvidersService: ISessionsProvidersService,
+	sessionResource: URI,
+	token: CancellationToken
+): Promise<ISession | undefined> {
 	const resolved = await sessionsManagementService.resolveSessionResource(sessionResource, 'open');
-	const session = token.isCancellationRequested ? undefined : await waitForSession(sessionsManagementService, sessionsProvidersService, resolved, token, SESSION_OPEN_WAIT_TIMEOUT);
+	const session = token.isCancellationRequested
+		? undefined
+		: await waitForSession(sessionsManagementService, sessionsProvidersService, resolved, token, SESSION_OPEN_WAIT_TIMEOUT);
 	if (!session || token.isCancellationRequested) {
 		return undefined;
 	}
@@ -202,7 +226,6 @@ export async function resolveSessionForOpen(sessionsManagementService: ISessions
  * neither waits nor shows its session once a later one started or its owner is gone.
  */
 export class LatestSessionOpen extends Disposable {
-
 	private _source: CancellationTokenSource | undefined;
 
 	/** Cancels the open under way, if any, and starts another; once disposed, the open it starts is cancelled. */

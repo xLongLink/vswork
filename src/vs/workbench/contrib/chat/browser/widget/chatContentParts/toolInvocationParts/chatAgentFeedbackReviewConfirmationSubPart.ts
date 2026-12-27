@@ -25,7 +25,12 @@ import { ILogService } from '../../../../../../../platform/log/common/log.js';
 import { INotificationService, Severity } from '../../../../../../../platform/notification/common/notification.js';
 import { defaultCheckboxStyles } from '../../../../../../../platform/theme/browser/defaultStyles.js';
 import { DEFAULT_LABELS_CONTAINER, ResourceLabels } from '../../../../../../browser/labels.js';
-import { AgentFeedbackReviewCommandId, IChatAgentFeedbackReviewComment, IChatToolInvocation, ToolConfirmKind } from '../../../../common/chatService/chatService.js';
+import {
+	AgentFeedbackReviewCommandId,
+	IChatAgentFeedbackReviewComment,
+	IChatToolInvocation,
+	ToolConfirmKind
+} from '../../../../common/chatService/chatService.js';
 import { ILanguageModelToolsService } from '../../../../common/tools/languageModelToolsService.js';
 import { ChatContextKeys } from '../../../../common/actions/chatContextKeys.js';
 import { IChatCodeBlockInfo, IChatWidgetService } from '../../../chat.js';
@@ -72,9 +77,18 @@ export class ChatAgentFeedbackReviewConfirmationSubPart extends AbstractToolConf
 		@ICommandService private readonly commandService: ICommandService,
 		@ILogService private readonly logService: ILogService,
 		@INotificationService private readonly notificationService: INotificationService,
-		@IHoverService private readonly hoverService: IHoverService,
+		@IHoverService private readonly hoverService: IHoverService
 	) {
-		super(toolInvocation, context, instantiationService, keybindingService, contextKeyService, chatWidgetService, languageModelToolsService, riskAssessmentService);
+		super(
+			toolInvocation,
+			context,
+			instantiationService,
+			keybindingService,
+			contextKeyService,
+			chatWidgetService,
+			languageModelToolsService,
+			riskAssessmentService
+		);
 
 		const data = toolInvocation.toolSpecificData;
 		if (!data || data.kind !== 'agentFeedbackReviewConfirmation') {
@@ -86,42 +100,42 @@ export class ChatAgentFeedbackReviewConfirmationSubPart extends AbstractToolConf
 		const listElement = dom.$('.chat-agent-feedback-review-list');
 		void this._populate(listElement);
 
-		const revealLabel = data.options[0] ?? localize('agentFeedback.reveal', "Reveal Selected");
+		const revealLabel = data.options[0] ?? localize('agentFeedback.reveal', 'Reveal Selected');
 		const buttons: IChatConfirmationButton<() => void>[] = [
 			{
 				label: revealLabel,
 				data: () => this._onReveal(),
 				disabled: true,
-				onDidChangeDisablement: this._onDidChangeRevealButtonDisablement.event,
+				onDidChangeDisablement: this._onDidChangeRevealButtonDisablement.event
 			},
 			{
-				label: localize('agentFeedback.cancel', "Cancel"),
+				label: localize('agentFeedback.cancel', 'Cancel'),
 				isSecondary: true,
-				data: () => this.confirmWith(this.toolInvocation, { type: ToolConfirmKind.Skipped, source: 'user' }),
-			},
+				data: () => this.confirmWith(this.toolInvocation, { type: ToolConfirmKind.Skipped, source: 'user' })
+			}
 		];
 
-		const confirmWidget = this._register(this.instantiationService.createInstance(
-			ChatCustomConfirmationWidget<() => void>,
-			this.context,
-			{
+		const confirmWidget = this._register(
+			this.instantiationService.createInstance(ChatCustomConfirmationWidget<() => void>, this.context, {
 				title: this.getTitle(),
 				icon: Codicon.commentDiscussion,
 				message: listElement,
-				buttons,
-			}
-		));
+				buttons
+			})
+		);
 
 		const hasToolConfirmation = ChatContextKeys.Editing.hasToolConfirmation.bindTo(this.contextKeyService);
 		hasToolConfirmation.set(true);
 		this.primaryAction = () => confirmWidget.runPrimaryAction();
 
-		this._register(confirmWidget.onDidClick(({ button, isTouchClick }) => {
-			button.data();
-			if (!isTouchClick) {
-				this.focusChatInput();
-			}
-		}));
+		this._register(
+			confirmWidget.onDidClick(({ button, isTouchClick }) => {
+				button.data();
+				if (!isTouchClick) {
+					this.focusChatInput();
+				}
+			})
+		);
 
 		this._register(toDisposable(() => hasToolConfirmation.reset()));
 		this.domNode = confirmWidget.domNode;
@@ -134,10 +148,11 @@ export class ChatAgentFeedbackReviewConfirmationSubPart extends AbstractToolConf
 	private async _populate(listElement: HTMLElement): Promise<void> {
 		let comments: readonly IChatAgentFeedbackReviewComment[] = [];
 		try {
-			comments = await this.commandService.executeCommand<IChatAgentFeedbackReviewComment[]>(
-				AgentFeedbackReviewCommandId.GetComments,
-				this._sessionResource,
-			) ?? [];
+			comments =
+				(await this.commandService.executeCommand<IChatAgentFeedbackReviewComment[]>(
+					AgentFeedbackReviewCommandId.GetComments,
+					this._sessionResource
+				)) ?? [];
 		} catch (error) {
 			this.logService.warn('[AgentFeedbackReview] Failed to fetch unreviewed comments', error);
 		}
@@ -148,7 +163,7 @@ export class ChatAgentFeedbackReviewConfirmationSubPart extends AbstractToolConf
 
 		dom.clearNode(listElement);
 		if (!comments.length) {
-			listElement.append(dom.$('.chat-agent-feedback-review-empty', undefined, localize('agentFeedback.none', "No unreviewed comments.")));
+			listElement.append(dom.$('.chat-agent-feedback-review-empty', undefined, localize('agentFeedback.none', 'No unreviewed comments.')));
 			return;
 		}
 
@@ -162,11 +177,7 @@ export class ChatAgentFeedbackReviewConfirmationSubPart extends AbstractToolConf
 		this._rowStores.set(comment.id, rowStore);
 		const rowElement = dom.append(listElement, dom.$('.chat-agent-feedback-review-row'));
 
-		const checkbox = rowStore.add(new Checkbox(
-			localize('agentFeedback.revealComment', "Reveal this comment to the agent"),
-			true,
-			defaultCheckboxStyles,
-		));
+		const checkbox = rowStore.add(new Checkbox(localize('agentFeedback.revealComment', 'Reveal this comment to the agent'), true, defaultCheckboxStyles));
 		dom.append(rowElement, checkbox.domNode);
 
 		const main = dom.append(rowElement, dom.$('.chat-agent-feedback-review-main'));
@@ -177,27 +188,34 @@ export class ChatAgentFeedbackReviewConfirmationSubPart extends AbstractToolConf
 		const fileUri = URI.revive(comment.fileUri);
 		const fileLabel = rowStore.add(this._resourceLabels.create(header));
 		fileLabel.element.classList.add('chat-agent-feedback-review-file');
-		fileLabel.setResource(
-			{ resource: fileUri, name: basename(fileUri) },
-			{ fileKind: FileKind.FILE, title: fileUri.fsPath || fileUri.path },
-		);
+		fileLabel.setResource({ resource: fileUri, name: basename(fileUri) }, { fileKind: FileKind.FILE, title: fileUri.fsPath || fileUri.path });
 
 		const actionsContainer = dom.append(rowElement, dom.$('.chat-agent-feedback-review-actions'));
 		const actionBar = rowStore.add(new ActionBar(actionsContainer));
-		actionBar.push(rowStore.add(new Action(
-			'agentFeedbackReview.reveal',
-			localize('agentFeedback.openFile', "Open File and Reveal Comment"),
-			ThemeIcon.asClassName(Codicon.goToFile),
-			true,
-			() => this._reveal(comment.id),
-		)), { icon: true, label: false });
-		actionBar.push(rowStore.add(new Action(
-			'agentFeedbackReview.delete',
-			localize('agentFeedback.delete', "Delete Comment"),
-			ThemeIcon.asClassName(Codicon.closeSmall),
-			true,
-			() => this._delete(comment.id),
-		)), { icon: true, label: false });
+		actionBar.push(
+			rowStore.add(
+				new Action(
+					'agentFeedbackReview.reveal',
+					localize('agentFeedback.openFile', 'Open File and Reveal Comment'),
+					ThemeIcon.asClassName(Codicon.goToFile),
+					true,
+					() => this._reveal(comment.id)
+				)
+			),
+			{ icon: true, label: false }
+		);
+		actionBar.push(
+			rowStore.add(
+				new Action(
+					'agentFeedbackReview.delete',
+					localize('agentFeedback.delete', 'Delete Comment'),
+					ThemeIcon.asClassName(Codicon.closeSmall),
+					true,
+					() => this._delete(comment.id)
+				)
+			),
+			{ icon: true, label: false }
+		);
 
 		this._renderCommentText(rowStore, main, actionsContainer, comment.text);
 
@@ -226,8 +244,8 @@ export class ChatAgentFeedbackReviewConfirmationSubPart extends AbstractToolConf
 		const toggleIcon = dom.append(toggle, dom.$('span.codicon'));
 		toggleIcon.setAttribute('aria-hidden', 'true');
 
-		const expandLabel = localize('agentFeedback.expandComment', "Show More");
-		const collapseLabel = localize('agentFeedback.collapseComment', "Show Less");
+		const expandLabel = localize('agentFeedback.expandComment', 'Show More');
+		const collapseLabel = localize('agentFeedback.collapseComment', 'Show Less');
 
 		let expanded = false;
 
@@ -268,21 +286,19 @@ export class ChatAgentFeedbackReviewConfirmationSubPart extends AbstractToolConf
 			}
 		};
 
-		rowStore.add(this.hoverService.setupManagedHover(
-			getDefaultHoverDelegate('element'),
-			toggle,
-			() => expanded ? collapseLabel : expandLabel,
-		));
+		rowStore.add(this.hoverService.setupManagedHover(getDefaultHoverDelegate('element'), toggle, () => (expanded ? collapseLabel : expandLabel)));
 
-		rowStore.add(dom.addDisposableListener(toggle, dom.EventType.CLICK, e => {
-			e.preventDefault();
-			e.stopPropagation();
-			// Announce the toggle before the row grows so the list anchors this comment instead of
-			// auto-scrolling to the new end of the transcript when it is already at the bottom.
-			container.dispatchEvent(new CustomEvent(ChatCollapsibleContentPart.userToggleEvent, { bubbles: true }));
-			expanded = !expanded;
-			renderState();
-		}));
+		rowStore.add(
+			dom.addDisposableListener(toggle, dom.EventType.CLICK, e => {
+				e.preventDefault();
+				e.stopPropagation();
+				// Announce the toggle before the row grows so the list anchors this comment instead of
+				// auto-scrolling to the new end of the transcript when it is already at the bottom.
+				container.dispatchEvent(new CustomEvent(ChatCollapsibleContentPart.userToggleEvent, { bubbles: true }));
+				expanded = !expanded;
+				renderState();
+			})
+		);
 
 		renderState();
 
@@ -333,7 +349,7 @@ export class ChatAgentFeedbackReviewConfirmationSubPart extends AbstractToolConf
 			this.logService.warn('[AgentFeedbackReview] Failed to accept comments', error);
 			this.notificationService.notify({
 				severity: Severity.Error,
-				message: localize('agentFeedback.acceptFailed', "Failed to reveal the selected comments. Please try again."),
+				message: localize('agentFeedback.acceptFailed', 'Failed to reveal the selected comments. Please try again.')
 			});
 			return;
 		}
@@ -354,6 +370,6 @@ export class ChatAgentFeedbackReviewConfirmationSubPart extends AbstractToolConf
 			return '';
 		}
 		const title = state.confirmationMessages?.title;
-		return typeof title === 'string' ? title : title?.value ?? '';
+		return typeof title === 'string' ? title : (title?.value ?? '');
 	}
 }

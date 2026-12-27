@@ -14,7 +14,6 @@ import { IExtensionDescription } from '../../../platform/extensions/common/exten
 import { GitHubErrorCodeDto, GitHubResultDto, IGitHubGistDto, MainThreadGitHubShape } from './extHost.protocol.js';
 
 export class GitHubError extends Error {
-
 	readonly code: GitHubErrorCodeDto;
 	readonly status: number | undefined;
 
@@ -28,10 +27,9 @@ export class GitHubError extends Error {
 
 /** Owns extension-host client handles; the main thread owns the corresponding GitHub service leases. */
 export class ExtHostGitHub {
-
 	private _nextHandle = 0;
 
-	constructor(private readonly _proxy: MainThreadGitHubShape) { }
+	constructor(private readonly _proxy: MainThreadGitHubShape) {}
 
 	async getClient(extension: IExtensionDescription, sessionId: string, token: vscode.CancellationToken | undefined): Promise<internalGitHub.GitHubClient> {
 		if (typeof sessionId !== 'string' || !sessionId) {
@@ -39,32 +37,46 @@ export class ExtHostGitHub {
 		}
 		const client = await this._acquire(token, (handle, token) => this._proxy.$getClient(handle, extension.identifier.value, sessionId, token));
 		const gists: internalGitHub.GitHubGists = Object.freeze({
-			get: (gistId: string, token?: vscode.CancellationToken) => client.run(token, (handle, token) => this._proxy.$getGist(handle, gistId, token)).then(toGist),
-			create: (gist: internalGitHub.GitHubGistCreateOptions, token?: vscode.CancellationToken) => client.run(token, (handle, token) => this._proxy.$createGist(handle, {
-				public: gist?.public,
-				files: gist?.files,
-			}, token)).then(toGist),
+			get: (gistId: string, token?: vscode.CancellationToken) =>
+				client.run(token, (handle, token) => this._proxy.$getGist(handle, gistId, token)).then(toGist),
+			create: (gist: internalGitHub.GitHubGistCreateOptions, token?: vscode.CancellationToken) =>
+				client
+					.run(token, (handle, token) =>
+						this._proxy.$createGist(
+							handle,
+							{
+								public: gist?.public,
+								files: gist?.files
+							},
+							token
+						)
+					)
+					.then(toGist)
 		});
 		const repositories = Object.freeze<internalGitHub.GitHubRepositories>({
 			get: (repository, token) => client.run(token, (handle, token) => this._proxy.$getGitHubRepository(handle, repository, token)),
 			listForAuthenticatedUser: (options, token) => client.run(token, (handle, token) => this._proxy.$listGitHubRepositories(handle, options, token)),
-			listBranches: (repository, options, token) => client.run(token, (handle, token) => this._proxy.$listGitHubBranches(handle, repository, options, token)),
+			listBranches: (repository, options, token) =>
+				client.run(token, (handle, token) => this._proxy.$listGitHubBranches(handle, repository, options, token)),
 			create: (request, token) => client.run(token, (handle, token) => this._proxy.$createGitHubRepository(handle, request, token)),
 			fork: (repository, token) => client.run(token, (handle, token) => this._proxy.$forkGitHubRepository(handle, repository, token)),
 			getViewerInfo: (repository, token) => client.run(token, (handle, token) => this._proxy.$getGitHubRepositoryViewerInfo(handle, repository, token)),
-			listRulesetConnection: (repository, options, token) => client.run(token, (handle, token) => this._proxy.$listGitHubRulesetConnection(handle, repository, options?.after, options?.maxPages, token)),
+			listRulesetConnection: (repository, options, token) =>
+				client.run(token, (handle, token) => this._proxy.$listGitHubRulesetConnection(handle, repository, options?.after, options?.maxPages, token)),
 			listAssignableUsers: (repository, token) => client.run(token, (handle, token) => this._proxy.$listGitHubAssignableUsers(handle, repository, token)),
-			getCommitAuthor: (repository, ref, token) => client.run(token, (handle, token) => this._proxy.$getGitHubCommitAuthor(handle, repository, ref, token)),
+			getCommitAuthor: (repository, ref, token) =>
+				client.run(token, (handle, token) => this._proxy.$getGitHubCommitAuthor(handle, repository, ref, token))
 		});
 		const users = Object.freeze<internalGitHub.GitHubClient['users']>({
-			getAuthenticated: token => client.run(token, (handle, token) => this._proxy.$getGitHubUser(handle, token)),
+			getAuthenticated: token => client.run(token, (handle, token) => this._proxy.$getGitHubUser(handle, token))
 		});
 		const search = Object.freeze<internalGitHub.GitHubClient['search']>({
-			repositories: (query, token) => client.run(token, (handle, token) => this._proxy.$searchGitHubRepositories(handle, query, token)),
+			repositories: (query, token) => client.run(token, (handle, token) => this._proxy.$searchGitHubRepositories(handle, query, token))
 		});
 		const pullRequests = Object.freeze<internalGitHub.GitHubClient['pullRequests']>({
 			list: (repository, options, token) => client.run(token, (handle, token) => this._proxy.$listGitHubPullRequests(handle, repository, options, token)),
-			create: (repository, request, token) => client.run(token, (handle, token) => this._proxy.$createGitHubPullRequest(handle, repository, request, token)),
+			create: (repository, request, token) =>
+				client.run(token, (handle, token) => this._proxy.$createGitHubPullRequest(handle, repository, request, token))
 		});
 		return Object.freeze({
 			onDidInvalidate: client.onDidInvalidate,
@@ -80,12 +92,16 @@ export class ExtHostGitHub {
 	async getAnonymousClient(extension: IExtensionDescription, token: vscode.CancellationToken | undefined): Promise<internalGitHub.GitHubAnonymousClient> {
 		const client = await this._acquire(token, (handle, token) => this._proxy.$getAnonymousClient(handle, extension.identifier.value, token));
 		const gists: internalGitHub.GitHubGistReader = Object.freeze({
-			get: (gistId: string, token?: vscode.CancellationToken) => client.run(token, (handle, token) => this._proxy.$getGist(handle, gistId, token)).then(toGist),
+			get: (gistId: string, token?: vscode.CancellationToken) =>
+				client.run(token, (handle, token) => this._proxy.$getGist(handle, gistId, token)).then(toGist)
 		});
 		return Object.freeze({ gists, dispose: () => client.dispose() });
 	}
 
-	private async _acquire(token: vscode.CancellationToken | undefined, acquire: (handle: number, token: CancellationToken) => Promise<GitHubResultDto<void>>): Promise<ExtHostGitHubClient> {
+	private async _acquire(
+		token: vscode.CancellationToken | undefined,
+		acquire: (handle: number, token: CancellationToken) => Promise<GitHubResultDto<void>>
+	): Promise<ExtHostGitHubClient> {
 		if (token?.isCancellationRequested) {
 			throw new CancellationError();
 		}
@@ -107,7 +123,6 @@ export class ExtHostGitHub {
 }
 
 class ExtHostGitHubClient extends Disposable {
-
 	private _disposed = false;
 	private _invalidated = false;
 	private readonly _onDidInvalidate = this._register(new Emitter<void>());
@@ -116,10 +131,15 @@ class ExtHostGitHubClient extends Disposable {
 
 	constructor(
 		private readonly _proxy: MainThreadGitHubShape,
-		private readonly _handle: number,
-	) { super(); }
+		private readonly _handle: number
+	) {
+		super();
+	}
 
-	async run<T>(token: vscode.CancellationToken | undefined, operation: (handle: number, token: CancellationToken) => Promise<GitHubResultDto<T>>): Promise<T> {
+	async run<T>(
+		token: vscode.CancellationToken | undefined,
+		operation: (handle: number, token: CancellationToken) => Promise<GitHubResultDto<T>>
+	): Promise<T> {
 		if (this._disposed) {
 			throw disposedError();
 		}
@@ -169,10 +189,7 @@ class ExtHostGitHubClient extends Disposable {
  * Built-in extensions that may import {@link internalGitHubModuleName}. Eligibility is an explicit
  * allowlist of built-in extensions; the module name alone is not access control.
  */
-const internalGitHubConsumers: ReadonlySet<string> = new Set([
-	'vscode.configuration-editing',
-	'vscode.github',
-]);
+const internalGitHubConsumers: ReadonlySet<string> = new Set(['vscode.configuration-editing', 'vscode.github']);
 
 export const internalGitHubModuleName = '@vscode/internal-github';
 
@@ -184,7 +201,7 @@ export function createInternalGitHubModule(extension: IExtensionDescription, ext
 	return Object.freeze({
 		getClient: (sessionId: string, token?: vscode.CancellationToken) => extHostGitHub.getClient(extension, sessionId, token),
 		getAnonymousClient: (token?: vscode.CancellationToken) => extHostGitHub.getAnonymousClient(extension, token),
-		GitHubError,
+		GitHubError
 	});
 }
 
@@ -195,15 +212,14 @@ export function createInternalGitHubModule(extension: IExtensionDescription, ext
  * or is not on the allowlist is rejected; there is no fallback identity.
  */
 export class InternalGitHubModuleFactory {
-
 	readonly nodeModuleName = internalGitHubModuleName;
 
 	private readonly _modules = new Map<string, typeof internalGitHub>();
 
 	constructor(
 		private readonly _extensionPaths: { findSubstr(uri: URI): IExtensionDescription | undefined },
-		private readonly _extHostGitHub: ExtHostGitHub,
-	) { }
+		private readonly _extHostGitHub: ExtHostGitHub
+	) {}
 
 	load(_request: string, parent: URI): typeof internalGitHub {
 		const extension = this._extensionPaths.findSubstr(parent);
@@ -223,11 +239,15 @@ function toGist(dto: IGitHubGistDto): internalGitHub.GitHubGist {
 	return Object.freeze({
 		id: dto.id,
 		htmlUrl: URI.parse(dto.htmlUrl),
-		files: Object.freeze(dto.files.map(file => Object.freeze({
-			content: file.content,
-			isBinary: file.isBinary,
-			truncated: file.truncated,
-		}))),
+		files: Object.freeze(
+			dto.files.map(file =>
+				Object.freeze({
+					content: file.content,
+					isBinary: file.isBinary,
+					truncated: file.truncated
+				})
+			)
+		)
 	});
 }
 

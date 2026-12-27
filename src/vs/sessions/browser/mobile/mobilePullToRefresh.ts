@@ -49,7 +49,10 @@ export function installPullToRefresh(container: HTMLElement, options: IPullToRef
 	let refreshing = false;
 
 	const setPull = (px: number, animate: boolean) => {
-		indicator.style.transition = animate && !dom.getWindow(container).matchMedia('(prefers-reduced-motion: reduce)').matches ? 'transform 200ms ease-out, opacity 200ms ease-out' : 'none';
+		indicator.style.transition =
+			animate && !dom.getWindow(container).matchMedia('(prefers-reduced-motion: reduce)').matches
+				? 'transform 200ms ease-out, opacity 200ms ease-out'
+				: 'none';
 		indicator.style.transform = `translateY(${px}px)`;
 		indicator.style.opacity = String(Math.min(1, px / REFRESHING_OFFSET_PX));
 	};
@@ -58,27 +61,41 @@ export function installPullToRefresh(container: HTMLElement, options: IPullToRef
 		indicator.classList.toggle('armed', value);
 	};
 
-	store.add(dom.addDisposableListener(container, 'touchstart', (e: TouchEvent) => {
-		if (refreshing || e.touches.length !== 1 || !options.isAtTop()) {
-			startY = undefined;
-			return;
-		}
-		startY = e.touches[0].clientY;
-	}, { passive: true }));
+	store.add(
+		dom.addDisposableListener(
+			container,
+			'touchstart',
+			(e: TouchEvent) => {
+				if (refreshing || e.touches.length !== 1 || !options.isAtTop()) {
+					startY = undefined;
+					return;
+				}
+				startY = e.touches[0].clientY;
+			},
+			{ passive: true }
+		)
+	);
 
-	store.add(dom.addDisposableListener(container, 'touchmove', (e: TouchEvent) => {
-		if (startY === undefined || refreshing) {
-			return;
-		}
-		const delta = e.touches[0].clientY - startY - DEAD_ZONE_PX;
-		if (delta <= 0 || !options.isAtTop()) {
-			setPull(0, false);
-			setArmed(false);
-			return;
-		}
-		setPull(Math.min(MAX_PULL_PX, delta * RESISTANCE), false);
-		setArmed(delta >= TRIGGER_DISTANCE_PX);
-	}, { passive: true }));
+	store.add(
+		dom.addDisposableListener(
+			container,
+			'touchmove',
+			(e: TouchEvent) => {
+				if (startY === undefined || refreshing) {
+					return;
+				}
+				const delta = e.touches[0].clientY - startY - DEAD_ZONE_PX;
+				if (delta <= 0 || !options.isAtTop()) {
+					setPull(0, false);
+					setArmed(false);
+					return;
+				}
+				setPull(Math.min(MAX_PULL_PX, delta * RESISTANCE), false);
+				setArmed(delta >= TRIGGER_DISTANCE_PX);
+			},
+			{ passive: true }
+		)
+	);
 
 	const end = async () => {
 		if (startY === undefined) {
@@ -93,13 +110,13 @@ export function installPullToRefresh(container: HTMLElement, options: IPullToRef
 		refreshing = true;
 		indicator.classList.add('refreshing');
 		glyph.className = `mobile-pull-glyph ${ThemeIcon.asClassName(ThemeIcon.modify(Codicon.loading, 'spin'))}`;
-		live.textContent = localize('mobilePullToRefresh.refreshing', "Refreshing");
+		live.textContent = localize('mobilePullToRefresh.refreshing', 'Refreshing');
 		setPull(REFRESHING_OFFSET_PX, true);
 		try {
 			await options.refresh();
-			live.textContent = localize('mobilePullToRefresh.done', "Refreshed");
+			live.textContent = localize('mobilePullToRefresh.done', 'Refreshed');
 		} catch (error) {
-			live.textContent = localize('mobilePullToRefresh.failed', "Could not refresh");
+			live.textContent = localize('mobilePullToRefresh.failed', 'Could not refresh');
 			throw error;
 		} finally {
 			refreshing = false;
@@ -112,6 +129,11 @@ export function installPullToRefresh(container: HTMLElement, options: IPullToRef
 	store.add(dom.addDisposableListener(container, 'touchend', () => void end().catch(onUnexpectedError), { passive: true }));
 	store.add(dom.addDisposableListener(container, 'touchcancel', () => void end().catch(onUnexpectedError), { passive: true }));
 
-	store.add({ dispose: () => { indicator.remove(); live.remove(); } });
+	store.add({
+		dispose: () => {
+			indicator.remove();
+			live.remove();
+		}
+	});
 	return store;
 }

@@ -8,7 +8,20 @@ import { Queue } from '../../../../../base/common/async.js';
 import { removeTrailingPathSeparator } from '../../../../../base/common/resources.js';
 import { URI } from '../../../../../base/common/uri.js';
 import { IUriIdentityService } from '../../../../../platform/uriIdentity/common/uriIdentity.js';
-import { Workspace, WorkspaceFolder, IWorkspace, IWorkspaceFoldersChangeEvent, IWorkspaceFoldersWillChangeEvent, IWorkspaceIdentifier, IEmptyWorkspaceIdentifier, isWorkspaceIdentifier, ISingleFolderWorkspaceIdentifier, IWorkspaceFolder, WorkbenchState, WorkbenchMode } from '../../../../../platform/workspace/common/workspace.js';
+import {
+	Workspace,
+	WorkspaceFolder,
+	IWorkspace,
+	IWorkspaceFoldersChangeEvent,
+	IWorkspaceFoldersWillChangeEvent,
+	IWorkspaceIdentifier,
+	IEmptyWorkspaceIdentifier,
+	isWorkspaceIdentifier,
+	ISingleFolderWorkspaceIdentifier,
+	IWorkspaceFolder,
+	WorkbenchState,
+	WorkbenchMode
+} from '../../../../../platform/workspace/common/workspace.js';
 import { IWorkspaceFolderCreationData } from '../../../../../platform/workspaces/common/workspaces.js';
 import { IWorkspaceEditingService } from '../../../workspaces/common/workspaceEditing.js';
 import { Disposable } from '../../../../../base/common/lifecycle.js';
@@ -34,7 +47,6 @@ class AgentsWorkspace extends Workspace {
 }
 
 export class AgentsWorkspaceContextService extends Disposable implements IWorkbenchWorkspaceContextService, IWorkspaceEditingService {
-
 	declare readonly _serviceBrand: undefined;
 
 	readonly onDidChangeWorkbenchState = Event.None;
@@ -80,12 +92,19 @@ export class AgentsWorkspaceContextService extends Disposable implements IWorkbe
 	constructor(
 		workspaceIdentifier: IWorkspaceIdentifier | IEmptyWorkspaceIdentifier,
 		private readonly uriIdentityService: IUriIdentityService,
-		defaultName: string | null = localize('agentsWindow', "Agents Window"),
+		defaultName: string | null = localize('agentsWindow', 'Agents Window')
 	) {
 		super();
 		this.defaultName = defaultName ?? undefined;
 		this.primaryLocations = new ResourceMap<URI>(uri => uriIdentityService.extUri.getComparisonKey(uri));
-		this.workspace = new AgentsWorkspace(workspaceIdentifier.id, [], false, isWorkspaceIdentifier(workspaceIdentifier) ? workspaceIdentifier.configPath : null, uri => uriIdentityService.extUri.ignorePathCasing(uri), this.defaultName);
+		this.workspace = new AgentsWorkspace(
+			workspaceIdentifier.id,
+			[],
+			false,
+			isWorkspaceIdentifier(workspaceIdentifier) ? workspaceIdentifier.configPath : null,
+			uri => uriIdentityService.extUri.ignorePathCasing(uri),
+			this.defaultName
+		);
 	}
 
 	/**
@@ -97,13 +116,22 @@ export class AgentsWorkspaceContextService extends Disposable implements IWorkbe
 		if (newName === this.workspace.name) {
 			return;
 		}
-		this.workspace.update(new AgentsWorkspace(this.workspace.id, this.workspace.folders, false, this.workspace.configuration, uri => this.uriIdentityService.extUri.ignorePathCasing(uri), newName));
+		this.workspace.update(
+			new AgentsWorkspace(
+				this.workspace.id,
+				this.workspace.folders,
+				false,
+				this.workspace.configuration,
+				uri => this.uriIdentityService.extUri.ignorePathCasing(uri),
+				newName
+			)
+		);
 		this._onDidChangeWorkspaceName.fire();
 	}
 
 	/** The name the workspace gets from `name`, as {@link setWorkspaceName} names it; no `name` keeps the current one. */
 	private resolveName(name: IMountName | undefined): string | undefined {
-		return name ? name.value ?? this.defaultName : this.workspace.name;
+		return name ? (name.value ?? this.defaultName) : this.workspace.name;
 	}
 
 	getCompleteWorkspace(): Promise<IWorkspace> {
@@ -181,7 +209,11 @@ export class AgentsWorkspaceContextService extends Disposable implements IWorkbe
 	 * Adds and removes folders in one edit, inserting the added folders at `index`.
 	 */
 	public applyFolderChanges(foldersToAdd: IWorkspaceFolderCreationData[], foldersToRemove: URI[], index?: number): Promise<void> {
-		return this.doUpdateFolders(foldersToAdd.map(folder => ({ uri: removeTrailingPathSeparator(folder.uri), name: folder.name })), foldersToRemove, index);
+		return this.doUpdateFolders(
+			foldersToAdd.map(folder => ({ uri: removeTrailingPathSeparator(folder.uri), name: folder.name })),
+			foldersToRemove,
+			index
+		);
 	}
 
 	/**
@@ -191,8 +223,23 @@ export class AgentsWorkspaceContextService extends Disposable implements IWorkbe
 	 * A `name` names the workspace in the same change as its folders, as {@link setWorkspaceName} does, also when the
 	 * folders already show unless it names it `onlyWithFolders`; a dropped change doesn't name it.
 	 */
-	public mountFolders(foldersToAdd: IWorkspaceFolderCreationData[], foldersToRemove: URI[], index: number | undefined, isCurrent: () => boolean, name?: IMountName): Promise<void> {
-		return this._updateFoldersQueue.queue(() => this._doUpdateFolders(foldersToAdd.map(folder => ({ uri: removeTrailingPathSeparator(folder.uri), name: folder.name })), foldersToRemove, index, isCurrent, true, name));
+	public mountFolders(
+		foldersToAdd: IWorkspaceFolderCreationData[],
+		foldersToRemove: URI[],
+		index: number | undefined,
+		isCurrent: () => boolean,
+		name?: IMountName
+	): Promise<void> {
+		return this._updateFoldersQueue.queue(() =>
+			this._doUpdateFolders(
+				foldersToAdd.map(folder => ({ uri: removeTrailingPathSeparator(folder.uri), name: folder.name })),
+				foldersToRemove,
+				index,
+				isCurrent,
+				true,
+				name
+			)
+		);
 	}
 
 	/** Whether `e` is the event of a change made by {@link mountFolders}. */
@@ -200,7 +247,7 @@ export class AgentsWorkspaceContextService extends Disposable implements IWorkbe
 		return this.mountChanges.has(e);
 	}
 
-	async setFolderLocation(_location: URI, _options?: { readonly folder?: URI }): Promise<void> { }
+	async setFolderLocation(_location: URI, _options?: { readonly folder?: URI }): Promise<void> {}
 
 	/**
 	 * Moves a mounted folder, the first one by default, to another location of it, such as a worktree of its
@@ -220,7 +267,9 @@ export class AgentsWorkspaceContextService extends Disposable implements IWorkbe
 	 * moved. `undefined` if `folder` is no mounted folder.
 	 */
 	getPrimaryLocation(folder: URI): URI | undefined {
-		return this.workspace.folders.some(f => this.uriIdentityService.extUri.isEqual(f.uri, folder)) ? this.primaryLocations.get(folder) ?? folder : undefined;
+		return this.workspace.folders.some(f => this.uriIdentityService.extUri.isEqual(f.uri, folder))
+			? (this.primaryLocations.get(folder) ?? folder)
+			: undefined;
 	}
 
 	/**
@@ -241,15 +290,17 @@ export class AgentsWorkspaceContextService extends Disposable implements IWorkbe
 		}
 	}
 
-	async enterWorkspace(_path: URI): Promise<void> { }
+	async enterWorkspace(_path: URI): Promise<void> {}
 
-	async createAndEnterWorkspace(_folders: IWorkspaceFolderCreationData[], _path?: URI): Promise<void> { }
+	async createAndEnterWorkspace(_folders: IWorkspaceFolderCreationData[], _path?: URI): Promise<void> {}
 
-	async saveAndEnterWorkspace(_path: URI): Promise<void> { }
+	async saveAndEnterWorkspace(_path: URI): Promise<void> {}
 
-	async copyWorkspaceSettings(_toWorkspace: IWorkspaceIdentifier): Promise<void> { }
+	async copyWorkspaceSettings(_toWorkspace: IWorkspaceIdentifier): Promise<void> {}
 
-	async pickNewWorkspacePath(): Promise<URI | undefined> { return undefined; }
+	async pickNewWorkspacePath(): Promise<URI | undefined> {
+		return undefined;
+	}
 
 	private async _moveFolder(folderUri: URI | undefined, location: URI): Promise<boolean> {
 		const extUri = this.uriIdentityService.extUri;
@@ -267,7 +318,7 @@ export class AgentsWorkspaceContextService extends Disposable implements IWorkbe
 		}
 
 		const moved = new WorkspaceFolder({ uri: location, name: current.name, index }, { uri: location.toString() });
-		const newFolders = currentFolders.map((folder, i) => i === index ? moved : folder);
+		const newFolders = currentFolders.map((folder, i) => (i === index ? moved : folder));
 		// A move is reported like an editor window reports one: the folder at its old location is removed and added at the new
 		const changes: IWorkspaceFoldersChangeEvent = { added: [moved], removed: [current], changed: [] };
 
@@ -276,7 +327,9 @@ export class AgentsWorkspaceContextService extends Disposable implements IWorkbe
 			changes,
 			fromCache: false,
 			isFolderLocationChange: true,
-			join(promise: Promise<void>) { joinPromises.push(promise); }
+			join(promise: Promise<void>) {
+				joinPromises.push(promise);
+			}
 		});
 		await Promise.allSettled(joinPromises);
 
@@ -287,7 +340,9 @@ export class AgentsWorkspaceContextService extends Disposable implements IWorkbe
 			this.primaryLocations.set(location, primary);
 		}
 
-		this.workspace.update(new AgentsWorkspace(this.workspace.id, newFolders, false, this.workspace.configuration, uri => extUri.ignorePathCasing(uri), this.workspace.name));
+		this.workspace.update(
+			new AgentsWorkspace(this.workspace.id, newFolders, false, this.workspace.configuration, uri => extUri.ignorePathCasing(uri), this.workspace.name)
+		);
 		this._onDidChangeWorkspaceFolders.fire(changes);
 		return true;
 	}
@@ -296,7 +351,14 @@ export class AgentsWorkspaceContextService extends Disposable implements IWorkbe
 		return this._updateFoldersQueue.queue(() => this._doUpdateFolders(foldersToAdd, foldersToRemove, index, () => true, false));
 	}
 
-	private async _doUpdateFolders(foldersToAdd: IWorkspaceFolderCreationData[], foldersToRemove: URI[], index: number | undefined, isCurrent: () => boolean, isMount: boolean, name?: IMountName): Promise<void> {
+	private async _doUpdateFolders(
+		foldersToAdd: IWorkspaceFolderCreationData[],
+		foldersToRemove: URI[],
+		index: number | undefined,
+		isCurrent: () => boolean,
+		isMount: boolean,
+		name?: IMountName
+	): Promise<void> {
 		if (!isCurrent()) {
 			return;
 		}
@@ -310,17 +372,18 @@ export class AgentsWorkspaceContextService extends Disposable implements IWorkbe
 		const currentFolders = this.workspace.folders;
 
 		// Remove folders
-		let newFolders = currentFolders.filter(folder =>
-			!foldersToRemove.some(toRemove => this.uriIdentityService.extUri.isEqual(folder.uri, toRemove))
-		);
+		let newFolders = currentFolders.filter(folder => !foldersToRemove.some(toRemove => this.uriIdentityService.extUri.isEqual(folder.uri, toRemove)));
 
 		// Add folders
 		const foldersToAddWorkspaceFolders = foldersToAdd
 			.filter(folderToAdd => !newFolders.some(existing => this.uriIdentityService.extUri.isEqual(existing.uri, folderToAdd.uri)))
-			.map(folderToAdd => new WorkspaceFolder(
-				{ uri: folderToAdd.uri, name: folderToAdd.name || this.uriIdentityService.extUri.basenameOrAuthority(folderToAdd.uri), index: 0 },
-				{ uri: folderToAdd.uri.toString() }
-			));
+			.map(
+				folderToAdd =>
+					new WorkspaceFolder(
+						{ uri: folderToAdd.uri, name: folderToAdd.name || this.uriIdentityService.extUri.basenameOrAuthority(folderToAdd.uri), index: 0 },
+						{ uri: folderToAdd.uri.toString() }
+					)
+			);
 
 		if (foldersToAddWorkspaceFolders.length > 0) {
 			if (typeof index === 'number' && index >= 0 && index < newFolders.length) {
@@ -334,7 +397,10 @@ export class AgentsWorkspaceContextService extends Disposable implements IWorkbe
 		newFolders = newFolders.map((f, i) => new WorkspaceFolder({ uri: f.uri, name: f.name, index: i }, f.raw));
 
 		// Compute change event
-		const notKept = new ResourceMap<IWorkspaceFolder>(currentFolders.map(folder => [folder.uri, folder] as const), uri => this.uriIdentityService.extUri.getComparisonKey(uri));
+		const notKept = new ResourceMap<IWorkspaceFolder>(
+			currentFolders.map(folder => [folder.uri, folder] as const),
+			uri => this.uriIdentityService.extUri.getComparisonKey(uri)
+		);
 		const added: IWorkspaceFolder[] = [];
 		// A kept folder changes when it is re-mounted with another name or at another index, as in an editor window
 		const changed: IWorkspaceFolder[] = [];
@@ -364,7 +430,9 @@ export class AgentsWorkspaceContextService extends Disposable implements IWorkbe
 		const willChange: IWorkspaceFoldersWillChangeEvent = {
 			changes,
 			fromCache: false,
-			join(promise: Promise<void>) { joinPromises.push(promise); }
+			join(promise: Promise<void>) {
+				joinPromises.push(promise);
+			}
 		};
 		if (isMount) {
 			this.mountChanges.add(willChange);
@@ -386,7 +454,14 @@ export class AgentsWorkspaceContextService extends Disposable implements IWorkbe
 		// Update workspace
 		const newName = this.resolveName(name);
 		const nameChanged = newName !== this.workspace.name;
-		const workspace = new AgentsWorkspace(this.workspace.id, newFolders, false, this.workspace.configuration, uri => this.uriIdentityService.extUri.ignorePathCasing(uri), newName);
+		const workspace = new AgentsWorkspace(
+			this.workspace.id,
+			newFolders,
+			false,
+			this.workspace.configuration,
+			uri => this.uriIdentityService.extUri.ignorePathCasing(uri),
+			newName
+		);
 		this.workspace.update(workspace);
 
 		// Fire did change event

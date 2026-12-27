@@ -24,7 +24,14 @@ import { MainEditorPart as MainEditorPartBase } from '../../../workbench/browser
 import { AbstractPaneCompositePart } from '../../../workbench/browser/parts/paneCompositePart.js';
 import { MODERN_SASH_GRIP_FOREGROUND } from '../../../workbench/common/theme.js';
 import { ColorThemeData } from '../../../workbench/services/themes/common/colorThemeData.js';
-import { AGENTS_SIDE_PANE_MULTIPLE_TABS_CLASS, getAgentsPartCardContentSize, getSessionsPartCardMarginRight, getSessionsPartFrameInset, getSidePaneBottomFrameInset, getSidePaneFrameInset } from '../../../workbench/browser/parts/sessions/agentsPartCard.js';
+import {
+	AGENTS_SIDE_PANE_MULTIPLE_TABS_CLASS,
+	getAgentsPartCardContentSize,
+	getSessionsPartCardMarginRight,
+	getSessionsPartFrameInset,
+	getSidePaneBottomFrameInset,
+	getSidePaneFrameInset
+} from '../../../workbench/browser/parts/sessions/agentsPartCard.js';
 import { Parts } from '../../../workbench/services/layout/browser/layoutService.js';
 import { CustomViewGridPart } from '../../browser/parts/customViewGridPart.js';
 import { AgentWorkbenchLayout } from '../../../workbench/services/sessions/browser/sessionsHostLayoutService.js';
@@ -74,23 +81,30 @@ suite('Sessions - Agents Part Card', () => {
 		};
 		const motionEnabled = !mainWindow.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-		assert.deepStrictEqual({
-			sessions: transition(sessionsCard),
-			customView: transition(customViewCard),
-			...(motionEnabled ? {
-				auxiliaryBar: transition(auxiliaryBar),
-				panel: transition(panel),
-				sideBarContent: transition(sideBarContent),
-			} : {}),
-		}, {
-			sessions: { property: 'all', duration: '0s' },
-			customView: { property: 'all', duration: '0s' },
-			...(motionEnabled ? {
-				auxiliaryBar: { property: 'opacity, margin-top, margin-right, margin-bottom', duration: '0.25s, 0.25s, 0.25s, 0.25s' },
-				panel: { property: 'opacity, margin-top, margin-right, margin-bottom', duration: '0.25s, 0.25s, 0.25s, 0.25s' },
-				sideBarContent: { property: 'opacity, transform', duration: '0.25s, 0.25s' },
-			} : {}),
-		});
+		assert.deepStrictEqual(
+			{
+				sessions: transition(sessionsCard),
+				customView: transition(customViewCard),
+				...(motionEnabled
+					? {
+							auxiliaryBar: transition(auxiliaryBar),
+							panel: transition(panel),
+							sideBarContent: transition(sideBarContent)
+						}
+					: {})
+			},
+			{
+				sessions: { property: 'all', duration: '0s' },
+				customView: { property: 'all', duration: '0s' },
+				...(motionEnabled
+					? {
+							auxiliaryBar: { property: 'opacity, margin-top, margin-right, margin-bottom', duration: '0.25s, 0.25s, 0.25s, 0.25s' },
+							panel: { property: 'opacity, margin-top, margin-right, margin-bottom', duration: '0.25s, 0.25s, 0.25s, 0.25s' },
+							sideBarContent: { property: 'opacity, transform', duration: '0.25s, 0.25s' }
+						}
+					: {})
+			}
+		);
 	});
 
 	for (const compact of [false, true]) {
@@ -102,8 +116,8 @@ suite('Sessions - Agents Part Card', () => {
 					'agentsWindow.toolsPanel.cornerRadius': 1,
 					'agentsWindow.chatPanels.cornerRadius': 2,
 					'agentsWindow.editorArea.cornerRadius': 4,
-					'agentsWindow.secondarySideBar.cornerRadius': 6,
-				},
+					'agentsWindow.secondarySideBar.cornerRadius': 6
+				}
 			});
 			store.add(configuration.onDidChangeConfigurationEmitter);
 			const sizes = store.add(new WorkbenchSizeService(configuration, store.add(new NullLogService())));
@@ -122,16 +136,19 @@ suite('Sessions - Agents Part Card', () => {
 				const css = mainWindow.getComputedStyle(element);
 				return [css.borderTopLeftRadius, css.borderTopRightRadius, css.borderBottomRightRadius, css.borderBottomLeftRadius];
 			};
-			assert.deepStrictEqual([card, session, customView, editor, auxiliary, panel].map(read), compact
-				? Array.from({ length: 6 }, () => ['0px', '0px', '0px', '0px'])
-				: [
-					['2px', '2px', '2px', '2px'],
-					['1px', '1px', '1px', '1px'],
-					['7px', '7px', '7px', '7px'],
-					['4px', '0px', '0px', '4px'],
-					['0px', '6px', '6px', '0px'],
-					['1px', '1px', '1px', '1px'],
-				]);
+			assert.deepStrictEqual(
+				[card, session, customView, editor, auxiliary, panel].map(read),
+				compact
+					? Array.from({ length: 6 }, () => ['0px', '0px', '0px', '0px'])
+					: [
+							['2px', '2px', '2px', '2px'],
+							['1px', '1px', '1px', '1px'],
+							['7px', '7px', '7px', '7px'],
+							['4px', '0px', '0px', '4px'],
+							['0px', '6px', '6px', '0px'],
+							['1px', '1px', '1px', '1px']
+						]
+			);
 		});
 	}
 
@@ -170,33 +187,36 @@ suite('Sessions - Agents Part Card', () => {
 				const cssSideInset = targetWindow.getComputedStyle(container).getPropertyValue('--agents-side-pane-frame-inset');
 				const sashBounds = divider.getBoundingClientRect();
 				const sessionBounds = session.getBoundingClientRect();
-				assert.deepStrictEqual({
-					actualGap,
-					contentWidth: content.clientWidth,
-					availableWidth: card.clientWidth,
-					contentHeight: content.clientHeight,
-					availableHeight: card.clientHeight,
-					insets: [sessionInset, sideInset],
-					borderWidths: [targetWindow.getComputedStyle(card).borderLeftWidth, targetWindow.getComputedStyle(editor).borderLeftWidth],
-					nonnegativeMargins: Number.parseFloat(targetWindow.getComputedStyle(card).marginRight) >= 0,
-					sashSize: sashBounds.width,
-					sashCenter: sashBounds.left + sashBounds.width / 2 - sessionBounds.right,
-					outerGutter: targetWindow.getComputedStyle(row).marginRight,
-					insetVariablesPresent: cssSessionInset.length > 0 && cssSideInset.length > 0,
-				}, {
-					actualGap: spacing,
-					contentWidth: cardSize.width,
-					availableWidth: cardSize.width,
-					contentHeight: cardSize.height,
-					availableHeight: cardSize.height,
-					insets: [Math.min(1, spacing), connected ? Math.min(1, Math.max(0, spacing - 1)) : 0],
-					borderWidths: [`${sessionInset}px`, connected ? `${sideInset}px` : '1px'],
-					nonnegativeMargins: true,
-					sashSize: 4,
-					sashCenter: spacing / 2,
-					outerGutter: '4px',
-					insetVariablesPresent: true,
-				});
+				assert.deepStrictEqual(
+					{
+						actualGap,
+						contentWidth: content.clientWidth,
+						availableWidth: card.clientWidth,
+						contentHeight: content.clientHeight,
+						availableHeight: card.clientHeight,
+						insets: [sessionInset, sideInset],
+						borderWidths: [targetWindow.getComputedStyle(card).borderLeftWidth, targetWindow.getComputedStyle(editor).borderLeftWidth],
+						nonnegativeMargins: Number.parseFloat(targetWindow.getComputedStyle(card).marginRight) >= 0,
+						sashSize: sashBounds.width,
+						sashCenter: sashBounds.left + sashBounds.width / 2 - sessionBounds.right,
+						outerGutter: targetWindow.getComputedStyle(row).marginRight,
+						insetVariablesPresent: cssSessionInset.length > 0 && cssSideInset.length > 0
+					},
+					{
+						actualGap: spacing,
+						contentWidth: cardSize.width,
+						availableWidth: cardSize.width,
+						contentHeight: cardSize.height,
+						availableHeight: cardSize.height,
+						insets: [Math.min(1, spacing), connected ? Math.min(1, Math.max(0, spacing - 1)) : 0],
+						borderWidths: [`${sessionInset}px`, connected ? `${sideInset}px` : '1px'],
+						nonnegativeMargins: true,
+						sashSize: 4,
+						sashCenter: spacing / 2,
+						outerGutter: '4px',
+						insetVariablesPresent: true
+					}
+				);
 			});
 		}
 	}
@@ -206,26 +226,29 @@ suite('Sessions - Agents Part Card', () => {
 			{ sidebarVisible: true, editorPaneVisible: true, contentWidth: 794 },
 			{ sidebarVisible: true, editorPaneVisible: false, contentWidth: 798 },
 			{ sidebarVisible: false, editorPaneVisible: true, contentWidth: 790 },
-			{ sidebarVisible: false, editorPaneVisible: false, contentWidth: 794 },
+			{ sidebarVisible: false, editorPaneVisible: false, contentWidth: 794 }
 		]) {
 			test(`matches ${compact ? 'compact' : 'default'} card margins with sidebar ${sidebarVisible ? 'visible' : 'hidden'} and editor pane ${editorPaneVisible ? 'visible' : 'hidden'}`, () => {
 				const { container, card } = createCard(sidebarVisible, editorPaneVisible, false, compact);
 				const containerBounds = container.getBoundingClientRect();
 				const cardBounds = card.getBoundingClientRect();
 
-				assert.deepStrictEqual({
-					leftGap: cardBounds.left - containerBounds.left,
-					rightGap: containerBounds.right - cardBounds.right,
-					renderedContentWidth: card.clientWidth,
-					contentSize: getAgentsPartCardContentSize(800, 600, editorPaneVisible, sidebarVisible, false, compact),
-					cornerRadius: mainWindow.getComputedStyle(card).borderTopLeftRadius,
-				}, {
-					leftGap: sidebarVisible || compact ? 0 : 4,
-					rightGap: editorPaneVisible && !compact ? 4 : 0,
-					renderedContentWidth: compact ? 800 : contentWidth,
-					contentSize: { width: compact ? 800 : contentWidth, height: compact ? 600 : 598 },
-					cornerRadius: compact ? '0px' : '8px',
-				});
+				assert.deepStrictEqual(
+					{
+						leftGap: cardBounds.left - containerBounds.left,
+						rightGap: containerBounds.right - cardBounds.right,
+						renderedContentWidth: card.clientWidth,
+						contentSize: getAgentsPartCardContentSize(800, 600, editorPaneVisible, sidebarVisible, false, compact),
+						cornerRadius: mainWindow.getComputedStyle(card).borderTopLeftRadius
+					},
+					{
+						leftGap: sidebarVisible || compact ? 0 : 4,
+						rightGap: editorPaneVisible && !compact ? 4 : 0,
+						renderedContentWidth: compact ? 800 : contentWidth,
+						contentSize: { width: compact ? 800 : contentWidth, height: compact ? 600 : 598 },
+						cornerRadius: compact ? '0px' : '8px'
+					}
+				);
 			});
 		}
 	}
@@ -235,17 +258,20 @@ suite('Sessions - Agents Part Card', () => {
 		const containerBounds = container.getBoundingClientRect();
 		const cardBounds = card.getBoundingClientRect();
 
-		assert.deepStrictEqual({
-			leftGap: cardBounds.left - containerBounds.left,
-			rightGap: containerBounds.right - cardBounds.right,
-			contentWidth: card.clientWidth,
-			contentSize: getAgentsPartCardContentSize(800, 600, false, false, true),
-		}, {
-			leftGap: 0,
-			rightGap: 0,
-			contentWidth: 800,
-			contentSize: { width: 800, height: 600 },
-		});
+		assert.deepStrictEqual(
+			{
+				leftGap: cardBounds.left - containerBounds.left,
+				rightGap: containerBounds.right - cardBounds.right,
+				contentWidth: card.clientWidth,
+				contentSize: getAgentsPartCardContentSize(800, 600, false, false, true)
+			},
+			{
+				leftGap: 0,
+				rightGap: 0,
+				contentWidth: 800,
+				contentSize: { width: 800, height: 600 }
+			}
+		);
 	});
 
 	for (const themeId of ['vs-dark', 'vs', 'hc-black', 'hc-light']) {
@@ -268,13 +294,17 @@ suite('Sessions - Agents Part Card', () => {
 				append(card, $('.monaco-sash.vertical.part-grid-gap-sash')),
 				append(card, $('.monaco-sash.horizontal.part-grid-gap-sash')),
 				append(container, $('.monaco-sash.vertical.sessions-side-pane-divider')),
-				append(sashContainer, $('.monaco-sash.horizontal')),
+				append(sashContainer, $('.monaco-sash.horizontal'))
 			];
 			const readGrip = (sash: HTMLElement) => {
 				const style = mainWindow.getComputedStyle(sash, '::after');
 				return {
-					content: style.content, background: style.backgroundColor, color: style.color, opacity: style.opacity,
-					size: [style.width, style.height], shadow: style.boxShadow.replace(/rgba?\([^)]*\)\s*/g, '').trim(),
+					content: style.content,
+					background: style.backgroundColor,
+					color: style.color,
+					opacity: style.opacity,
+					size: [style.width, style.height],
+					shadow: style.boxShadow.replace(/rgba?\([^)]*\)\s*/g, '').trim()
 				};
 			};
 
@@ -285,15 +315,25 @@ suite('Sessions - Agents Part Card', () => {
 
 				for (const gap of [0, 1, 4, 8, 16]) {
 					container.style.setProperty('--vscode-agentsWindow-panels-spacing', `${gap}px`);
-					assert.deepStrictEqual(sashes.map(readGrip), sashes.map(sash => ({
-						content: '""', background: color, color, opacity: '1', size: ['2px', '2px'],
-						shadow: sash.classList.contains('vertical') ? '0px -4px 0px 0px, 0px 4px 0px 0px' : '-4px 0px 0px 0px, 4px 0px 0px 0px',
-					})));
+					assert.deepStrictEqual(
+						sashes.map(readGrip),
+						sashes.map(sash => ({
+							content: '""',
+							background: color,
+							color,
+							opacity: '1',
+							size: ['2px', '2px'],
+							shadow: sash.classList.contains('vertical') ? '0px -4px 0px 0px, 0px 4px 0px 0px' : '-4px 0px 0px 0px, 4px 0px 0px 0px'
+						}))
+					);
 				}
 
 				for (const state of ['hover', 'active']) {
 					sashes.forEach(sash => sash.classList.add(state));
-					assert.deepStrictEqual(sashes.map(sash => readGrip(sash).opacity), sashes.map(() => '0'));
+					assert.deepStrictEqual(
+						sashes.map(sash => readGrip(sash).opacity),
+						sashes.map(() => '0')
+					);
 					sashes.forEach(sash => sash.classList.remove(state));
 				}
 			}
@@ -303,7 +343,7 @@ suite('Sessions - Agents Part Card', () => {
 	for (const { connectedEditorTabs, showTabs } of [
 		{ connectedEditorTabs: false, showTabs: 'multiple' as const },
 		{ connectedEditorTabs: true, showTabs: 'multiple' as const },
-		{ connectedEditorTabs: true, showTabs: 'single' as const },
+		{ connectedEditorTabs: true, showTabs: 'single' as const }
 	]) {
 		test(`matches the ${connectedEditorTabs ? `connected ${showTabs}-tab` : 'pill'} side-pane gap to the floating-panel gap`, () => {
 			const { container, card } = createCard(true, true);
@@ -340,39 +380,42 @@ suite('Sessions - Agents Part Card', () => {
 			const sidePaneFrameLeft = editorBounds.left + sidePaneFrameInset;
 			const insetFrame = connectedEditorTabs && showTabs === 'multiple';
 
-			assert.deepStrictEqual({
-				sessionFrameInset: getSessionsPartFrameInset(container),
-				sidePaneFrameInset,
-				sidePaneMarginRight,
-				marginRight: mainWindow.getComputedStyle(card).marginRight,
-				backgroundClip: mainWindow.getComputedStyle(card).backgroundClip,
-				renderedContentWidth: card.clientWidth,
-				contentSize,
-				frameGap: sidePaneFrameLeft - session.getBoundingClientRect().right,
-				divider: {
-					transform: dividerStyle.transform,
-					width: dividerStyle.width,
-					gripContent: gripStyle.content,
-					gripWidth: gripStyle.width,
-					gripHeight: gripStyle.height,
+			assert.deepStrictEqual(
+				{
+					sessionFrameInset: getSessionsPartFrameInset(container),
+					sidePaneFrameInset,
+					sidePaneMarginRight,
+					marginRight: mainWindow.getComputedStyle(card).marginRight,
+					backgroundClip: mainWindow.getComputedStyle(card).backgroundClip,
+					renderedContentWidth: card.clientWidth,
+					contentSize,
+					frameGap: sidePaneFrameLeft - session.getBoundingClientRect().right,
+					divider: {
+						transform: dividerStyle.transform,
+						width: dividerStyle.width,
+						gripContent: gripStyle.content,
+						gripWidth: gripStyle.width,
+						gripHeight: gripStyle.height
+					}
 				},
-			}, {
-				sessionFrameInset: 1,
-				sidePaneFrameInset: insetFrame ? 1 : 0,
-				sidePaneMarginRight: insetFrame ? 2 : 3,
-				marginRight: insetFrame ? '2px' : '3px',
-				backgroundClip: 'padding-box',
-				renderedContentWidth: insetFrame ? 496 : 495,
-				contentSize: { width: insetFrame ? 496 : 495, height: 398 },
-				frameGap: 4,
-				divider: {
-					transform: insetFrame ? 'matrix(1, 0, 0, 1, -1, 0)' : 'matrix(1, 0, 0, 1, -2, 0)',
-					width: '4px',
-					gripContent: '""',
-					gripWidth: '2px',
-					gripHeight: '2px',
-				},
-			});
+				{
+					sessionFrameInset: 1,
+					sidePaneFrameInset: insetFrame ? 1 : 0,
+					sidePaneMarginRight: insetFrame ? 2 : 3,
+					marginRight: insetFrame ? '2px' : '3px',
+					backgroundClip: 'padding-box',
+					renderedContentWidth: insetFrame ? 496 : 495,
+					contentSize: { width: insetFrame ? 496 : 495, height: 398 },
+					frameGap: 4,
+					divider: {
+						transform: insetFrame ? 'matrix(1, 0, 0, 1, -1, 0)' : 'matrix(1, 0, 0, 1, -2, 0)',
+						width: '4px',
+						gripContent: '""',
+						gripWidth: '2px',
+						gripHeight: '2px'
+					}
+				}
+			);
 		});
 	}
 
@@ -394,17 +437,17 @@ suite('Sessions - Agents Part Card', () => {
 				mainContainer: container,
 				agentWorkbenchLayout: AgentWorkbenchLayout.Desktop,
 				isModernUICompact: () => false,
-				getPanelSpacing() { return this.isModernUICompact() ? 0 : 4; },
-				isVisible: (partId: Parts) => partId === Parts.EDITOR_PART
-					|| partId === Parts.SESSIONS_PART
-					|| partId === Parts.PANEL_PART,
-			},
+				getPanelSpacing() {
+					return this.isModernUICompact() ? 0 : 4;
+				},
+				isVisible: (partId: Parts) => partId === Parts.EDITOR_PART || partId === Parts.SESSIONS_PART || partId === Parts.PANEL_PART
+			}
 		};
 		const layout = MainEditorPart.prototype.layout as (this: typeof part, width: number, height: number, top: number, left: number) => void;
 		const states = [
 			{ name: 'pill multiple', connected: false, multiple: true },
 			{ name: 'connected single', connected: true, multiple: false },
-			{ name: 'connected multiple', connected: true, multiple: true },
+			{ name: 'connected multiple', connected: true, multiple: true }
 		];
 
 		const actual = states.map(state => {
@@ -419,14 +462,14 @@ suite('Sessions - Agents Part Card', () => {
 				sidePaneFrameInset,
 				bottomFrameInset: getSidePaneBottomFrameInset(container),
 				visibleFrameHeight: editor.getBoundingClientRect().height - sidePaneFrameInset,
-				layout: baseLayout.lastCall.args,
+				layout: baseLayout.lastCall.args
 			};
 		});
 
 		assert.deepStrictEqual(actual, [
 			{ name: 'pill multiple', sidePaneFrameInset: 0, bottomFrameInset: 1, visibleFrameHeight: 399, layout: [298, 397, 0, 0] },
 			{ name: 'connected single', sidePaneFrameInset: 0, bottomFrameInset: 1, visibleFrameHeight: 399, layout: [298, 397, 0, 0] },
-			{ name: 'connected multiple', sidePaneFrameInset: 1, bottomFrameInset: 0, visibleFrameHeight: 399, layout: [298, 398, 0, 0] },
+			{ name: 'connected multiple', sidePaneFrameInset: 1, bottomFrameInset: 0, visibleFrameHeight: 399, layout: [298, 398, 0, 0] }
 		]);
 	});
 
@@ -468,13 +511,16 @@ suite('Sessions - Agents Part Card', () => {
 			mainContainer: container,
 			agentWorkbenchLayout: AgentWorkbenchLayout.Mobile,
 			isModernUICompact: () => false,
-			getPanelSpacing() { return this.isModernUICompact() ? 0 : 4; },
-			isVisible: (partId: Parts) => partId === Parts.EDITOR_PART
-				|| partId === Parts.AUXILIARYBAR_PART
-				|| partId === Parts.SESSIONS_PART
-				|| partId === Parts.SIDEBAR_PART
-				|| partId === Parts.PANEL_PART,
-			getPanelAlignment: () => 'justify' as const,
+			getPanelSpacing() {
+				return this.isModernUICompact() ? 0 : 4;
+			},
+			isVisible: (partId: Parts) =>
+				partId === Parts.EDITOR_PART ||
+				partId === Parts.AUXILIARYBAR_PART ||
+				partId === Parts.SESSIONS_PART ||
+				partId === Parts.SIDEBAR_PART ||
+				partId === Parts.PANEL_PART,
+			getPanelAlignment: () => 'justify' as const
 		};
 		const editorLayout = sinon.stub(MainEditorPartBase.prototype, 'layout').callsFake((width, height) => {
 			editorContent.style.width = `${width}px`;
@@ -484,36 +530,45 @@ suite('Sessions - Agents Part Card', () => {
 			auxiliaryContent.style.width = `${width}px`;
 			auxiliaryContent.style.height = `${height}px`;
 		});
-		const layoutEditor = MainEditorPart.prototype.layout as (this: { layoutService: typeof layoutService }, width: number, height: number, top: number, left: number) => void;
+		const layoutEditor = MainEditorPart.prototype.layout as (
+			this: { layoutService: typeof layoutService },
+			width: number,
+			height: number,
+			top: number,
+			left: number
+		) => void;
 		const layoutAuxiliaryBar = AuxiliaryBarPart.prototype.layout as typeof layoutEditor;
 		layoutEditor.call({ layoutService }, 200, 400, 0, 500);
 		layoutAuxiliaryBar.call({ layoutService }, 100, 400, 0, 700);
 
-		assert.deepStrictEqual({
-			docked: container.classList.contains('dock-detail-panel'),
-			sessionFrameInset: getSessionsPartFrameInset(container),
-			sidePaneFrameInset: getSidePaneFrameInset(container),
-			bottomFrameInset: getSidePaneBottomFrameInset(container),
-			sidePaneMarginRight,
-			renderedMarginRight: mainWindow.getComputedStyle(card).marginRight,
-			horizontalGap: editor.getBoundingClientRect().left - session.getBoundingClientRect().right,
-			editorFrameHeight: editor.getBoundingClientRect().height,
-			auxiliaryFrameHeight: auxiliaryBar.getBoundingClientRect().height,
-			editorLayout: editorLayout.lastCall.args,
-			auxiliaryLayout: auxiliaryLayout.lastCall.args,
-		}, {
-			docked: false,
-			sessionFrameInset: 1,
-			sidePaneFrameInset: 0,
-			bottomFrameInset: 1,
-			sidePaneMarginRight: 3,
-			renderedMarginRight: '3px',
-			horizontalGap: 4,
-			editorFrameHeight: 399,
-			auxiliaryFrameHeight: 399,
-			editorLayout: [198, 397, 0, 500],
-			auxiliaryLayout: [93, 397, 0, 700],
-		});
+		assert.deepStrictEqual(
+			{
+				docked: container.classList.contains('dock-detail-panel'),
+				sessionFrameInset: getSessionsPartFrameInset(container),
+				sidePaneFrameInset: getSidePaneFrameInset(container),
+				bottomFrameInset: getSidePaneBottomFrameInset(container),
+				sidePaneMarginRight,
+				renderedMarginRight: mainWindow.getComputedStyle(card).marginRight,
+				horizontalGap: editor.getBoundingClientRect().left - session.getBoundingClientRect().right,
+				editorFrameHeight: editor.getBoundingClientRect().height,
+				auxiliaryFrameHeight: auxiliaryBar.getBoundingClientRect().height,
+				editorLayout: editorLayout.lastCall.args,
+				auxiliaryLayout: auxiliaryLayout.lastCall.args
+			},
+			{
+				docked: false,
+				sessionFrameInset: 1,
+				sidePaneFrameInset: 0,
+				bottomFrameInset: 1,
+				sidePaneMarginRight: 3,
+				renderedMarginRight: '3px',
+				horizontalGap: 4,
+				editorFrameHeight: 399,
+				auxiliaryFrameHeight: 399,
+				editorLayout: [198, 397, 0, 500],
+				auxiliaryLayout: [93, 397, 0, 700]
+			}
+		);
 	});
 
 	test('compensates the bottom-panel margin for the inset session frame', () => {
@@ -527,12 +582,13 @@ suite('Sessions - Agents Part Card', () => {
 			layoutService: {
 				mainContainer: container,
 				isModernUICompact: () => false,
-				getPanelSpacing() { return this.isModernUICompact() ? 0 : 4; },
-				isVisible: (partId: Parts) => partId === Parts.PANEL_PART
-					|| partId === Parts.SIDEBAR_PART
-					|| (partId === Parts.SESSIONS_PART && sessionsVisible),
-				getPanelAlignment: () => 'justify' as const,
-			},
+				getPanelSpacing() {
+					return this.isModernUICompact() ? 0 : 4;
+				},
+				isVisible: (partId: Parts) =>
+					partId === Parts.PANEL_PART || partId === Parts.SIDEBAR_PART || (partId === Parts.SESSIONS_PART && sessionsVisible),
+				getPanelAlignment: () => 'justify' as const
+			}
 		};
 		const layoutPanel = PanelPart.prototype.layout as (this: typeof part, width: number, height: number, top: number, left: number) => void;
 
@@ -544,14 +600,14 @@ suite('Sessions - Agents Part Card', () => {
 				sessionsVisible: visible,
 				sessionFrameInset: getSessionsPartFrameInset(container),
 				marginTop: mainWindow.getComputedStyle(panel).marginTop,
-				layout: baseLayout.lastCall.args,
+				layout: baseLayout.lastCall.args
 			};
 		});
 
 		assert.deepStrictEqual(actual, [
 			{ sessionsVisible: true, sessionFrameInset: 1, marginTop: '3px', layout: [798, 195, 400, 0] },
 			{ sessionsVisible: false, sessionFrameInset: 0, marginTop: '4px', layout: [798, 194, 400, 0] },
-			{ sessionsVisible: true, sessionFrameInset: 1, marginTop: '3px', layout: [798, 195, 400, 0] },
+			{ sessionsVisible: true, sessionFrameInset: 1, marginTop: '3px', layout: [798, 195, 400, 0] }
 		]);
 	});
 
@@ -578,7 +634,7 @@ suite('Sessions - Agents Part Card', () => {
 				{ name: 'restored', sidebar: false, sessions: true, phone: false, leftGap: 0, contentWidth: 794 },
 				{ name: 'phone', sidebar: false, sessions: false, phone: true, leftGap: 0, contentWidth: 794 },
 				{ name: 'desktop restored', sidebar: false, sessions: false, phone: false, leftGap: 4, contentWidth: 790 },
-				{ name: 'sidebar restored', sidebar: true, sessions: false, phone: false, leftGap: 0, contentWidth: 794 },
+				{ name: 'sidebar restored', sidebar: true, sessions: false, phone: false, leftGap: 0, contentWidth: 794 }
 			];
 			const actual = states.map(state => {
 				workbench.classList.toggle('nosidebar', !state.sidebar);
@@ -589,11 +645,14 @@ suite('Sessions - Agents Part Card', () => {
 						mainContainer: workbench,
 						agentWorkbenchLayout: desktop ? AgentWorkbenchLayout.Desktop : AgentWorkbenchLayout.Mobile,
 						isModernUICompact: () => false,
-						getPanelSpacing() { return this.isModernUICompact() ? 0 : 4; },
-						isVisible: (partId: Parts) => partId === Parts.EDITOR_PART
-							|| (partId === Parts.SIDEBAR_PART && state.sidebar)
-							|| (partId === Parts.SESSIONS_PART && state.sessions),
-					},
+						getPanelSpacing() {
+							return this.isModernUICompact() ? 0 : 4;
+						},
+						isVisible: (partId: Parts) =>
+							partId === Parts.EDITOR_PART ||
+							(partId === Parts.SIDEBAR_PART && state.sidebar) ||
+							(partId === Parts.SESSIONS_PART && state.sessions)
+					}
 				};
 				const layout = MainEditorPart.prototype.layout as (this: typeof part, width: number, height: number, top: number, left: number) => void;
 				layout.call(part, 796, 600, 36, 0);
@@ -604,18 +663,21 @@ suite('Sessions - Agents Part Card', () => {
 					rightGap: workbench.getBoundingClientRect().right - editor.getBoundingClientRect().right,
 					contentWidth: content.clientWidth,
 					editorContentWidth: editor.clientWidth,
-					layout: baseLayout.lastCall.args,
+					layout: baseLayout.lastCall.args
 				};
 			});
 
-			assert.deepStrictEqual(actual, states.map(state => ({
-				name: state.name,
-				leftGap: state.leftGap,
-				rightGap: 4,
-				contentWidth: state.contentWidth,
-				editorContentWidth: state.contentWidth,
-				layout: [state.contentWidth, 598, 36, 0],
-			})));
+			assert.deepStrictEqual(
+				actual,
+				states.map(state => ({
+					name: state.name,
+					leftGap: state.leftGap,
+					rightGap: 4,
+					contentWidth: state.contentWidth,
+					editorContentWidth: state.contentWidth,
+					layout: [state.contentWidth, 598, 36, 0]
+				}))
+			);
 		});
 
 		test(`updates ${desktop ? 'desktop' : 'mobile'} editor gutters when density changes`, () => {
@@ -638,9 +700,11 @@ suite('Sessions - Agents Part Card', () => {
 						mainContainer: workbench,
 						agentWorkbenchLayout: desktop ? AgentWorkbenchLayout.Desktop : AgentWorkbenchLayout.Mobile,
 						isModernUICompact: () => compact,
-						getPanelSpacing() { return this.isModernUICompact() ? 0 : 4; },
-						isVisible: (partId: Parts) => partId === Parts.EDITOR_PART,
-					},
+						getPanelSpacing() {
+							return this.isModernUICompact() ? 0 : 4;
+						},
+						isVisible: (partId: Parts) => partId === Parts.EDITOR_PART
+					}
 				};
 				const layout = MainEditorPart.prototype.layout as (this: typeof part, width: number, height: number, top: number, left: number) => void;
 				layout.call(part, grid.clientWidth, 600, 36, 0);
@@ -650,7 +714,7 @@ suite('Sessions - Agents Part Card', () => {
 					rightGap: workbench.getBoundingClientRect().right - editor.getBoundingClientRect().right,
 					contentWidth: content.clientWidth,
 					editorContentWidth: editor.clientWidth,
-					cornerRadius: mainWindow.getComputedStyle(editor).borderBottomRightRadius,
+					cornerRadius: mainWindow.getComputedStyle(editor).borderBottomRightRadius
 				};
 			});
 
@@ -658,7 +722,7 @@ suite('Sessions - Agents Part Card', () => {
 			assert.deepStrictEqual(actual, [
 				defaultState,
 				{ gridWidth: 800, leftGap: 0, rightGap: 0, contentWidth: 800, editorContentWidth: 800, cornerRadius: '0px' },
-				defaultState,
+				defaultState
 			]);
 		});
 	}
@@ -685,7 +749,7 @@ suite('Sessions - Agents Part Card', () => {
 					paddingLeft: style.paddingLeft,
 					paddingRight: style.paddingRight,
 					tabsInset: tabs.getBoundingClientRect().left - bounds.left,
-					actionsInset: bounds.right - actions.getBoundingClientRect().right,
+					actionsInset: bounds.right - actions.getBoundingClientRect().right
 				};
 			});
 		});
@@ -694,7 +758,7 @@ suite('Sessions - Agents Part Card', () => {
 		assert.deepStrictEqual(states, [
 			[expected, expected],
 			[expected, expected],
-			[expected, expected],
+			[expected, expected]
 		]);
 	});
 
@@ -712,10 +776,12 @@ suite('Sessions - Agents Part Card', () => {
 				layoutService: {
 					mainContainer: container,
 					isModernUICompact: () => compact,
-					getPanelSpacing() { return this.isModernUICompact() ? 0 : 4; },
+					getPanelSpacing() {
+						return this.isModernUICompact() ? 0 : 4;
+					},
 					isVisible: () => true,
-					getPanelAlignment: () => 'justify' as const,
-				},
+					getPanelAlignment: () => 'justify' as const
+				}
 			};
 			const panelLayout = PanelPart.prototype.layout as (this: typeof part, width: number, height: number, top: number, left: number) => void;
 			const auxiliaryBarLayout = AuxiliaryBarPart.prototype.layout as typeof panelLayout;
@@ -727,7 +793,7 @@ suite('Sessions - Agents Part Card', () => {
 				panelSize,
 				auxiliaryBarSize: baseLayout.lastCall.args,
 				panelMargin: mainWindow.getComputedStyle(panel).marginTop,
-				auxiliaryBarPadding: mainWindow.getComputedStyle(auxiliaryBar).paddingLeft,
+				auxiliaryBarPadding: mainWindow.getComputedStyle(auxiliaryBar).paddingLeft
 			};
 		});
 
@@ -735,7 +801,7 @@ suite('Sessions - Agents Part Card', () => {
 		assert.deepStrictEqual(actual, [
 			defaultState,
 			{ panelSize: [800, 600, 36, 0], auxiliaryBarSize: [800, 600, 36, 0], panelMargin: '0px', auxiliaryBarPadding: '0px' },
-			defaultState,
+			defaultState
 		]);
 	});
 
@@ -755,12 +821,15 @@ suite('Sessions - Agents Part Card', () => {
 			layoutService: {
 				mainContainer: container,
 				isModernUICompact: () => false,
-				getPanelSpacing() { return this.isModernUICompact() ? 0 : 4; },
-				isVisible: (partId: Parts) => partId === Parts.PANEL_PART
-					|| (partId === Parts.SIDEBAR_PART && sidebarVisible)
-					|| ((partId === Parts.EDITOR_PART || partId === Parts.AUXILIARYBAR_PART) && editorPaneVisible),
-				getPanelAlignment: () => alignment,
-			},
+				getPanelSpacing() {
+					return this.isModernUICompact() ? 0 : 4;
+				},
+				isVisible: (partId: Parts) =>
+					partId === Parts.PANEL_PART ||
+					(partId === Parts.SIDEBAR_PART && sidebarVisible) ||
+					((partId === Parts.EDITOR_PART || partId === Parts.AUXILIARYBAR_PART) && editorPaneVisible),
+				getPanelAlignment: () => alignment
+			}
 		};
 		const layoutPanel = PanelPart.prototype.layout as (this: typeof part, width: number, height: number, top: number, left: number) => void;
 		const states = [
@@ -768,7 +837,7 @@ suite('Sessions - Agents Part Card', () => {
 			{ name: 'full span without sidebar', sidebar: false, editorPane: true, alignment: 'justify' as const, width: 794 },
 			{ name: 'chat aligned', sidebar: true, editorPane: true, alignment: 'center' as const, width: 794 },
 			{ name: 'chat aligned without sidebar', sidebar: false, editorPane: true, alignment: 'center' as const, width: 790 },
-			{ name: 'chat aligned without side pane', sidebar: false, editorPane: false, alignment: 'center' as const, width: 794 },
+			{ name: 'chat aligned without side pane', sidebar: false, editorPane: false, alignment: 'center' as const, width: 794 }
 		];
 
 		const actual = states.map(state => {
@@ -785,16 +854,19 @@ suite('Sessions - Agents Part Card', () => {
 				name: state.name,
 				renderedWidth: panel.clientWidth,
 				contentWidth: content.clientWidth,
-				layout: baseLayout.lastCall.args,
+				layout: baseLayout.lastCall.args
 			};
 		});
 
-		assert.deepStrictEqual(actual, states.map(state => ({
-			name: state.name,
-			renderedWidth: state.width,
-			contentWidth: state.width,
-			layout: [state.width, 194, 400, 0],
-		})));
+		assert.deepStrictEqual(
+			actual,
+			states.map(state => ({
+				name: state.name,
+				renderedWidth: state.width,
+				contentWidth: state.width,
+				layout: [state.width, 194, 400, 0]
+			}))
+		);
 	});
 
 	test('keeps connected chat and editor frames flush in compact density', () => {
@@ -817,15 +889,22 @@ suite('Sessions - Agents Part Card', () => {
 				sessionInset: mainWindow.getComputedStyle(card).borderWidth,
 				editorInset: mainWindow.getComputedStyle(editor).borderWidth,
 				sessionFrame: mainWindow.getComputedStyle(session, '::after').borderWidth,
-				editorFrame: mainWindow.getComputedStyle(group, '::after').borderWidth,
+				editorFrame: mainWindow.getComputedStyle(group, '::after').borderWidth
 			};
 		});
 
 		const defaultState = { sessionCorner: '7px', editorCorner: '7px', sessionInset: '1px', editorInset: '1px', sessionFrame: '1px', editorFrame: '1px' };
 		assert.deepStrictEqual(actual, [
 			defaultState,
-			{ sessionCorner: '0px', editorCorner: '0px', sessionInset: '0px', editorInset: '0px', sessionFrame: '1px 0px 0px 1px', editorFrame: '1px 0px 0px 1px' },
-			defaultState,
+			{
+				sessionCorner: '0px',
+				editorCorner: '0px',
+				sessionInset: '0px',
+				editorInset: '0px',
+				sessionFrame: '1px 0px 0px 1px',
+				editorFrame: '1px 0px 0px 1px'
+			},
+			defaultState
 		]);
 	});
 
@@ -855,13 +934,13 @@ suite('Sessions - Agents Part Card', () => {
 			return {
 				frameWidth: mainWindow.getComputedStyle(group, '::after').borderWidth,
 				viewInset: [view.top - frame.top, frame.right - view.right, frame.bottom - view.bottom, view.left - frame.left].join(' '),
-				cornerRadius: mainWindow.getComputedStyle(nativeView).borderTopLeftRadius,
+				cornerRadius: mainWindow.getComputedStyle(nativeView).borderTopLeftRadius
 			};
 		});
 
 		assert.deepStrictEqual(actual, [
 			{ frameWidth: '1px', viewInset: '0 1 1 1', cornerRadius: '7px' },
-			{ frameWidth: '1px 0px 0px 1px', viewInset: '0 0 0 1', cornerRadius: '0px' },
+			{ frameWidth: '1px 0px 0px 1px', viewInset: '0 0 0 1', cornerRadius: '0px' }
 		]);
 	});
 
@@ -872,17 +951,20 @@ suite('Sessions - Agents Part Card', () => {
 			container.style.setProperty('--part-border-color', '#808080');
 			const frame = mainWindow.getComputedStyle(card, '::after');
 
-			assert.deepStrictEqual({
-				contentWidth: card.clientWidth,
-				borderWidth: mainWindow.getComputedStyle(card).borderWidth,
-				frameWidth: frame.borderWidth,
-				frameColor: frame.borderColor,
-			}, {
-				contentWidth: 800,
-				borderWidth: '0px',
-				frameWidth: '1px',
-				frameColor: 'rgb(128, 128, 128)',
-			});
+			assert.deepStrictEqual(
+				{
+					contentWidth: card.clientWidth,
+					borderWidth: mainWindow.getComputedStyle(card).borderWidth,
+					frameWidth: frame.borderWidth,
+					frameColor: frame.borderColor
+				},
+				{
+					contentWidth: 800,
+					borderWidth: '0px',
+					frameWidth: '1px',
+					frameColor: 'rgb(128, 128, 128)'
+				}
+			);
 		});
 	}
 
@@ -918,9 +1000,11 @@ suite('Sessions - Agents Part Card', () => {
 			const layoutService = {
 				mainContainer: container,
 				isModernUICompact: () => true,
-				getPanelSpacing() { return this.isModernUICompact() ? 0 : 4; },
+				getPanelSpacing() {
+					return this.isModernUICompact() ? 0 : 4;
+				},
 				isVisible: () => true,
-				getPanelAlignment: () => 'justify' as const,
+				getPanelAlignment: () => 'justify' as const
 			};
 			const auxiliaryPart = { layoutService };
 			const panelPart = { layoutService };
@@ -929,7 +1013,13 @@ suite('Sessions - Agents Part Card', () => {
 				contentToLayout.style.width = `${width}px`;
 				contentToLayout.style.height = `${height}px`;
 			});
-			const layoutAuxiliaryBar = AuxiliaryBarPart.prototype.layout as (this: typeof auxiliaryPart, width: number, height: number, top: number, left: number) => void;
+			const layoutAuxiliaryBar = AuxiliaryBarPart.prototype.layout as (
+				this: typeof auxiliaryPart,
+				width: number,
+				height: number,
+				top: number,
+				left: number
+			) => void;
 			const layoutPanel = PanelPart.prototype.layout as typeof layoutAuxiliaryBar;
 			layoutAuxiliaryBar.call(auxiliaryPart, 300, 400, 0, 500);
 			contentToLayout = panelContent;
@@ -942,23 +1032,26 @@ suite('Sessions - Agents Part Card', () => {
 				return [style.borderTopWidth, style.borderRightWidth, style.borderBottomWidth, style.borderLeftWidth];
 			};
 
-			assert.deepStrictEqual({
-				horizontalGap: auxiliaryBounds.left - sessionBounds.right,
-				sessionPanelGap: panelBounds.top - sessionBounds.bottom,
-				auxiliaryPanelGap: panelBounds.top - auxiliaryBounds.bottom,
-				sessionInset: sessionBounds.left - card.getBoundingClientRect().left,
-				sessionFrame: frameWidths(connected ? session : card),
-				auxiliaryFrame: frameWidths(auxiliaryBar),
-				panelFrame: frameWidths(panel),
-			}, {
-				horizontalGap: 0,
-				sessionPanelGap: 0,
-				auxiliaryPanelGap: 0,
-				sessionInset: 0,
-				sessionFrame: ['1px', '0px', '0px', '1px'],
-				auxiliaryFrame: ['1px', '0px', '0px', '1px'],
-				panelFrame: ['1px', '0px', '0px', '1px'],
-			});
+			assert.deepStrictEqual(
+				{
+					horizontalGap: auxiliaryBounds.left - sessionBounds.right,
+					sessionPanelGap: panelBounds.top - sessionBounds.bottom,
+					auxiliaryPanelGap: panelBounds.top - auxiliaryBounds.bottom,
+					sessionInset: sessionBounds.left - card.getBoundingClientRect().left,
+					sessionFrame: frameWidths(connected ? session : card),
+					auxiliaryFrame: frameWidths(auxiliaryBar),
+					panelFrame: frameWidths(panel)
+				},
+				{
+					horizontalGap: 0,
+					sessionPanelGap: 0,
+					auxiliaryPanelGap: 0,
+					sessionInset: 0,
+					sessionFrame: ['1px', '0px', '0px', '1px'],
+					auxiliaryFrame: ['1px', '0px', '0px', '1px'],
+					panelFrame: ['1px', '0px', '0px', '1px']
+				}
+			);
 		});
 	}
 
@@ -977,7 +1070,7 @@ suite('Sessions - Agents Part Card', () => {
 			return rows.map(row => ({
 				left: mainWindow.getComputedStyle(row).left,
 				right: mainWindow.getComputedStyle(row).right,
-				width: row.getBoundingClientRect().width,
+				width: row.getBoundingClientRect().width
 			}));
 		});
 
@@ -986,7 +1079,7 @@ suite('Sessions - Agents Part Card', () => {
 		assert.deepStrictEqual(actual, [
 			[defaultInsets, defaultInsets],
 			[compactInsets, compactInsets],
-			[defaultInsets, defaultInsets],
+			[defaultInsets, defaultInsets]
 		]);
 	});
 
@@ -1003,23 +1096,31 @@ suite('Sessions - Agents Part Card', () => {
 				layoutService: {
 					mainContainer: container,
 					isModernUICompact: () => compact && !container.classList.contains('phone-layout'),
-					getPanelSpacing() { return this.isModernUICompact() ? 0 : 4; },
-					isVisible: (partId: Parts) => partId !== Parts.SIDEBAR_PART,
+					getPanelSpacing() {
+						return this.isModernUICompact() ? 0 : 4;
+					},
+					isVisible: (partId: Parts) => partId !== Parts.SIDEBAR_PART
 				},
 				agentWorkbenchLayoutService: {
-					isEditorPaneVisible: () => false,
+					isEditorPaneVisible: () => false
 				},
 				hostLayoutService: {
-					sidePane: { isEditorPaneVisible: () => false },
+					sidePane: { isEditorPaneVisible: () => false }
 				},
 				layoutContents: (width: number, height: number) => {
 					contentLayouts.push({ width, height });
 					return { contentSize: { width, height } };
 				},
 				layoutContent: (width: number, height: number) => layoutGrid(width, height),
-				_layoutNode: layoutGrid,
+				_layoutNode: layoutGrid
 			};
-			const layout = Reflect.get(partConstructor.prototype, 'layout') as (this: typeof part, width: number, height: number, top: number, left: number) => void;
+			const layout = Reflect.get(partConstructor.prototype, 'layout') as (
+				this: typeof part,
+				width: number,
+				height: number,
+				top: number,
+				left: number
+			) => void;
 
 			layout.call(part, 800, 600, 36, 0);
 			compact = true;
@@ -1040,12 +1141,15 @@ suite('Sessions - Agents Part Card', () => {
 				{ width: 800, height: 600 },
 				{ width: 390, height: 796 },
 				{ width: 800, height: 600 },
-				{ width: 794, height: 598 },
+				{ width: 794, height: 598 }
 			];
-			assert.deepStrictEqual({ contentLayouts, gridLayouts }, {
-				contentLayouts: expectedLayouts,
-				gridLayouts: expectedLayouts,
-			});
+			assert.deepStrictEqual(
+				{ contentLayouts, gridLayouts },
+				{
+					contentLayouts: expectedLayouts,
+					gridLayouts: expectedLayouts
+				}
+			);
 		});
 	}
 });

@@ -32,7 +32,7 @@ function createWillFrameNavigateEvent(url: string): MockWillFrameNavigateEvent {
 		isSameDocument: false,
 		isMainFrame: false,
 		frame: null,
-		preventDefault: sinon.stub(),
+		preventDefault: sinon.stub()
 	} as MockWillFrameNavigateEvent;
 }
 
@@ -96,8 +96,7 @@ class MockWebContents {
 		setTimeout(() => callback(), 0);
 	}
 
-	endFrameSubscription(): void {
-	}
+	endFrameSubscription(): void {}
 }
 
 class MockDebugger {
@@ -139,19 +138,31 @@ suite('WebPageLoader', () => {
 		sinon.restore();
 	});
 
-	function createWebPageLoader(uri: URI, options?: IWebContentExtractorOptions, isTrustedDomain?: (uri: URI) => boolean, isDomainAllowed?: (uri: URI) => boolean): WebPageLoader {
+	function createWebPageLoader(
+		uri: URI,
+		options?: IWebContentExtractorOptions,
+		isTrustedDomain?: (uri: URI) => boolean,
+		isDomainAllowed?: (uri: URI) => boolean
+	): WebPageLoader {
 		const agentNetworkFilterService: IAgentNetworkFilterService = {
 			_serviceBrand: undefined,
 			onDidChange: Event.None,
 			isEnabled: () => true,
 			isUriAllowed: isDomainAllowed ?? (() => true),
-			formatError: (u) => `Access to ${u.authority} is blocked by network domain policy.`,
+			formatError: u => `Access to ${u.authority} is blocked by network domain policy.`
 		};
-		const loader = new WebPageLoader((options) => {
-			window = new MockBrowserWindow(options);
-			// eslint-disable-next-line local/code-no-any-casts
-			return window as any;
-		}, new NullLogService(), uri, options, isTrustedDomain ?? (() => false), agentNetworkFilterService);
+		const loader = new WebPageLoader(
+			options => {
+				window = new MockBrowserWindow(options);
+				// eslint-disable-next-line local/code-no-any-casts
+				return window as any;
+			},
+			new NullLogService(),
+			uri,
+			options,
+			isTrustedDomain ?? (() => false),
+			agentNetworkFilterService
+		);
 		disposables.add(loader);
 		return loader;
 	}
@@ -180,11 +191,7 @@ suite('WebPageLoader', () => {
 	}
 
 	function setupDebuggerMock(options: DebuggerMockOptions = {}): void {
-		const {
-			axNodes = createMockAXNodes(),
-			frameTree = { frame: { id: 'main-frame' }, childFrames: [] },
-			accessibilityHang
-		} = options;
+		const { axNodes = createMockAXNodes(), frameTree = { frame: { id: 'main-frame' }, childFrames: [] }, accessibilityHang } = options;
 
 		window.webContents.debugger.sendCommand.callsFake((command: string, params?: { frameId?: string }) => {
 			switch (command) {
@@ -196,7 +203,7 @@ suite('WebPageLoader', () => {
 					return Promise.resolve({ frameTree });
 				case 'Accessibility.getFullAXTree':
 					if (accessibilityHang) {
-						return new Promise(() => { });
+						return new Promise(() => {});
 					} else if (typeof axNodes === 'function') {
 						return Promise.resolve({ nodes: axNodes(params?.frameId ?? '') });
 					} else {
@@ -210,24 +217,25 @@ suite('WebPageLoader', () => {
 
 	//#region Basic Loading Tests
 
-	test('successful page load returns ok status with content', () => runWithFakedTimers({ useFakeTimers: true }, async () => {
-		const uri = URI.parse('https://example.com/page');
+	test('successful page load returns ok status with content', () =>
+		runWithFakedTimers({ useFakeTimers: true }, async () => {
+			const uri = URI.parse('https://example.com/page');
 
-		const loader = createWebPageLoader(uri);
-		setupDebuggerMock();
+			const loader = createWebPageLoader(uri);
+			setupDebuggerMock();
 
-		const loadPromise = loader.load();
+			const loadPromise = loader.load();
 
-		// Simulate page load events
-		window.webContents.emit('did-start-loading');
-		window.webContents.emit('did-finish-load');
+			// Simulate page load events
+			window.webContents.emit('did-start-loading');
+			window.webContents.emit('did-finish-load');
 
-		const result = await loadPromise;
+			const result = await loadPromise;
 
-		assert.strictEqual(result.status, 'ok');
-		assert.strictEqual(result.title, 'Test Page Title');
-		assert.ok(result.result.includes('Test content from page'));
-	}));
+			assert.strictEqual(result.status, 'ok');
+			assert.strictEqual(result.title, 'Test Page Title');
+			assert.ok(result.result.includes('Test content from page'));
+		}));
 
 	test('page load failure returns error status', async () => {
 		const uri = URI.parse('https://example.com/page');
@@ -250,47 +258,49 @@ suite('WebPageLoader', () => {
 		}
 	});
 
-	test('ERR_ABORTED is ignored and content extraction continues', () => runWithFakedTimers({ useFakeTimers: true }, async () => {
-		const uri = URI.parse('https://example.com/page');
+	test('ERR_ABORTED is ignored and content extraction continues', () =>
+		runWithFakedTimers({ useFakeTimers: true }, async () => {
+			const uri = URI.parse('https://example.com/page');
 
-		const loader = createWebPageLoader(uri);
-		setupDebuggerMock();
+			const loader = createWebPageLoader(uri);
+			setupDebuggerMock();
 
-		const loadPromise = loader.load();
+			const loadPromise = loader.load();
 
-		// Simulate ERR_ABORTED (-3) which should be ignored
-		const mockEvent: MockElectronEvent = {};
-		window.webContents.emit('did-fail-load', mockEvent, -3, 'ERR_ABORTED');
+			// Simulate ERR_ABORTED (-3) which should be ignored
+			const mockEvent: MockElectronEvent = {};
+			window.webContents.emit('did-fail-load', mockEvent, -3, 'ERR_ABORTED');
 
-		const result = await loadPromise;
+			const result = await loadPromise;
 
-		// ERR_ABORTED should not cause an error status, content should be extracted
-		assert.strictEqual(result.status, 'ok');
-		if (result.status === 'ok') {
-			assert.ok(result.result.includes('Test content from page'));
-		}
-	}));
+			// ERR_ABORTED should not cause an error status, content should be extracted
+			assert.strictEqual(result.status, 'ok');
+			if (result.status === 'ok') {
+				assert.ok(result.result.includes('Test content from page'));
+			}
+		}));
 
-	test('ERR_BLOCKED_BY_CLIENT is ignored and content extraction continues', () => runWithFakedTimers({ useFakeTimers: true }, async () => {
-		const uri = URI.parse('https://example.com/page');
+	test('ERR_BLOCKED_BY_CLIENT is ignored and content extraction continues', () =>
+		runWithFakedTimers({ useFakeTimers: true }, async () => {
+			const uri = URI.parse('https://example.com/page');
 
-		const loader = createWebPageLoader(uri);
-		setupDebuggerMock();
+			const loader = createWebPageLoader(uri);
+			setupDebuggerMock();
 
-		const loadPromise = loader.load();
+			const loadPromise = loader.load();
 
-		// Simulate ERR_BLOCKED_BY_CLIENT (-27) which should be ignored
-		const mockEvent: MockElectronEvent = {};
-		window.webContents.emit('did-fail-load', mockEvent, -27, 'ERR_BLOCKED_BY_CLIENT');
+			// Simulate ERR_BLOCKED_BY_CLIENT (-27) which should be ignored
+			const mockEvent: MockElectronEvent = {};
+			window.webContents.emit('did-fail-load', mockEvent, -27, 'ERR_BLOCKED_BY_CLIENT');
 
-		const result = await loadPromise;
+			const result = await loadPromise;
 
-		// ERR_BLOCKED_BY_CLIENT should not cause an error status, content should be extracted
-		assert.strictEqual(result.status, 'ok');
-		if (result.status === 'ok') {
-			assert.ok(result.result.includes('Test content from page'));
-		}
-	}));
+			// ERR_BLOCKED_BY_CLIENT should not cause an error status, content should be extracted
+			assert.strictEqual(result.status, 'ok');
+			if (result.status === 'ok') {
+				assert.ok(result.result.includes('Test content from page'));
+			}
+		}));
 
 	//#endregion
 
@@ -318,212 +328,217 @@ suite('WebPageLoader', () => {
 		if (result.status === 'redirect') {
 			assert.strictEqual(result.toURI.authority, 'other-domain.com');
 		}
-		assert.ok((mockEvent.preventDefault!).called);
+		assert.ok(mockEvent.preventDefault!.called);
 	});
 
-	test('redirect to same authority is not treated as redirect', () => runWithFakedTimers({ useFakeTimers: true }, async () => {
-		const uri = URI.parse('https://example.com/page');
-		const redirectUrl = 'https://example.com/other-page';
+	test('redirect to same authority is not treated as redirect', () =>
+		runWithFakedTimers({ useFakeTimers: true }, async () => {
+			const uri = URI.parse('https://example.com/page');
+			const redirectUrl = 'https://example.com/other-page';
 
-		const loader = createWebPageLoader(uri, { followRedirects: false });
-		setupDebuggerMock();
+			const loader = createWebPageLoader(uri, { followRedirects: false });
+			setupDebuggerMock();
 
-		const loadPromise = loader.load();
+			const loadPromise = loader.load();
 
-		// Simulate redirect to same authority
-		const mockEvent: MockElectronEvent = {
-			preventDefault: sinon.stub()
-		};
-		window.webContents.emit('will-redirect', mockEvent, redirectUrl);
+			// Simulate redirect to same authority
+			const mockEvent: MockElectronEvent = {
+				preventDefault: sinon.stub()
+			};
+			window.webContents.emit('will-redirect', mockEvent, redirectUrl);
 
-		// Should not prevent default for same-authority redirects
-		assert.ok(!(mockEvent.preventDefault!).called);
+			// Should not prevent default for same-authority redirects
+			assert.ok(!mockEvent.preventDefault!.called);
 
-		// Continue with normal load
-		window.webContents.emit('did-start-loading');
-		window.webContents.emit('did-finish-load');
+			// Continue with normal load
+			window.webContents.emit('did-start-loading');
+			window.webContents.emit('did-finish-load');
 
-		const result = await loadPromise;
-		assert.strictEqual(result.status, 'ok');
-	}));
+			const result = await loadPromise;
+			assert.strictEqual(result.status, 'ok');
+		}));
 
-	test('redirect is followed when followRedirects option is true', () => runWithFakedTimers({ useFakeTimers: true }, async () => {
-		const uri = URI.parse('https://example.com/page');
-		const redirectUrl = 'https://other-domain.com/redirected';
+	test('redirect is followed when followRedirects option is true', () =>
+		runWithFakedTimers({ useFakeTimers: true }, async () => {
+			const uri = URI.parse('https://example.com/page');
+			const redirectUrl = 'https://other-domain.com/redirected';
 
-		const loader = createWebPageLoader(uri, { followRedirects: true });
-		setupDebuggerMock();
+			const loader = createWebPageLoader(uri, { followRedirects: true });
+			setupDebuggerMock();
 
-		const loadPromise = loader.load();
+			const loadPromise = loader.load();
 
-		// Simulate redirect
-		const mockEvent: MockElectronEvent = {
-			preventDefault: sinon.stub()
-		};
-		window.webContents.emit('will-redirect', mockEvent, redirectUrl);
+			// Simulate redirect
+			const mockEvent: MockElectronEvent = {
+				preventDefault: sinon.stub()
+			};
+			window.webContents.emit('will-redirect', mockEvent, redirectUrl);
 
-		// Should not prevent default when followRedirects is true
-		assert.ok(!(mockEvent.preventDefault!).called);
+			// Should not prevent default when followRedirects is true
+			assert.ok(!mockEvent.preventDefault!.called);
 
-		// Continue with normal load after redirect
-		window.webContents.emit('did-start-loading');
-		window.webContents.emit('did-finish-load');
+			// Continue with normal load after redirect
+			window.webContents.emit('did-start-loading');
+			window.webContents.emit('did-finish-load');
 
-		const result = await loadPromise;
-		assert.strictEqual(result.status, 'ok');
-	}));
+			const result = await loadPromise;
+			assert.strictEqual(result.status, 'ok');
+		}));
 
-	test('redirect from www to non-www same domain is allowed', () => runWithFakedTimers({ useFakeTimers: true }, async () => {
-		const uri = URI.parse('https://www.example.com/page');
-		const redirectUrl = 'https://example.com/other-page';
+	test('redirect from www to non-www same domain is allowed', () =>
+		runWithFakedTimers({ useFakeTimers: true }, async () => {
+			const uri = URI.parse('https://www.example.com/page');
+			const redirectUrl = 'https://example.com/other-page';
 
-		const loader = createWebPageLoader(uri, { followRedirects: false });
-		setupDebuggerMock();
+			const loader = createWebPageLoader(uri, { followRedirects: false });
+			setupDebuggerMock();
 
-		const loadPromise = loader.load();
+			const loadPromise = loader.load();
 
-		// Simulate redirect from www to non-www
-		const mockEvent: MockElectronEvent = {
-			preventDefault: sinon.stub()
-		};
-		window.webContents.emit('will-redirect', mockEvent, redirectUrl);
+			// Simulate redirect from www to non-www
+			const mockEvent: MockElectronEvent = {
+				preventDefault: sinon.stub()
+			};
+			window.webContents.emit('will-redirect', mockEvent, redirectUrl);
 
-		// Should not prevent default for www prefix redirect
-		assert.ok(!(mockEvent.preventDefault!).called);
+			// Should not prevent default for www prefix redirect
+			assert.ok(!mockEvent.preventDefault!.called);
 
-		// Continue with normal load
-		window.webContents.emit('did-start-loading');
-		window.webContents.emit('did-finish-load');
+			// Continue with normal load
+			window.webContents.emit('did-start-loading');
+			window.webContents.emit('did-finish-load');
 
-		const result = await loadPromise;
-		assert.strictEqual(result.status, 'ok');
-	}));
+			const result = await loadPromise;
+			assert.strictEqual(result.status, 'ok');
+		}));
 
-	test('redirect from non-www to www same domain is allowed', () => runWithFakedTimers({ useFakeTimers: true }, async () => {
-		const uri = URI.parse('https://example.com/page');
-		const redirectUrl = 'https://www.example.com/other-page';
+	test('redirect from non-www to www same domain is allowed', () =>
+		runWithFakedTimers({ useFakeTimers: true }, async () => {
+			const uri = URI.parse('https://example.com/page');
+			const redirectUrl = 'https://www.example.com/other-page';
 
-		const loader = createWebPageLoader(uri, { followRedirects: false });
-		setupDebuggerMock();
+			const loader = createWebPageLoader(uri, { followRedirects: false });
+			setupDebuggerMock();
 
-		const loadPromise = loader.load();
+			const loadPromise = loader.load();
 
-		// Simulate redirect from non-www to www
-		const mockEvent: MockElectronEvent = {
-			preventDefault: sinon.stub()
-		};
-		window.webContents.emit('will-redirect', mockEvent, redirectUrl);
+			// Simulate redirect from non-www to www
+			const mockEvent: MockElectronEvent = {
+				preventDefault: sinon.stub()
+			};
+			window.webContents.emit('will-redirect', mockEvent, redirectUrl);
 
-		// Should not prevent default for www prefix redirect
-		assert.ok(!(mockEvent.preventDefault!).called);
+			// Should not prevent default for www prefix redirect
+			assert.ok(!mockEvent.preventDefault!.called);
 
-		// Continue with normal load
-		window.webContents.emit('did-start-loading');
-		window.webContents.emit('did-finish-load');
+			// Continue with normal load
+			window.webContents.emit('did-start-loading');
+			window.webContents.emit('did-finish-load');
 
-		const result = await loadPromise;
-		assert.strictEqual(result.status, 'ok');
-	}));
+			const result = await loadPromise;
+			assert.strictEqual(result.status, 'ok');
+		}));
 
-	test('redirect to trusted domain is allowed', () => runWithFakedTimers({ useFakeTimers: true }, async () => {
-		const uri = URI.parse('https://example.com/page');
-		const redirectUrl = 'https://trusted-domain.com/redirected';
+	test('redirect to trusted domain is allowed', () =>
+		runWithFakedTimers({ useFakeTimers: true }, async () => {
+			const uri = URI.parse('https://example.com/page');
+			const redirectUrl = 'https://trusted-domain.com/redirected';
 
-		const loader = createWebPageLoader(uri,
-			{ followRedirects: false },
-			(uri) => uri.authority === 'trusted-domain.com' || uri.authority === 'another-trusted.com'
-		);
-		setupDebuggerMock();
+			const loader = createWebPageLoader(
+				uri,
+				{ followRedirects: false },
+				uri => uri.authority === 'trusted-domain.com' || uri.authority === 'another-trusted.com'
+			);
+			setupDebuggerMock();
 
-		const loadPromise = loader.load();
+			const loadPromise = loader.load();
 
-		// Simulate redirect to trusted domain
-		const mockEvent: MockElectronEvent = {
-			preventDefault: sinon.stub()
-		};
-		window.webContents.emit('will-redirect', mockEvent, redirectUrl);
+			// Simulate redirect to trusted domain
+			const mockEvent: MockElectronEvent = {
+				preventDefault: sinon.stub()
+			};
+			window.webContents.emit('will-redirect', mockEvent, redirectUrl);
 
-		// Should not prevent default for trusted domain redirect
-		assert.ok(!(mockEvent.preventDefault!).called);
+			// Should not prevent default for trusted domain redirect
+			assert.ok(!mockEvent.preventDefault!.called);
 
-		// Continue with normal load
-		window.webContents.emit('did-start-loading');
-		window.webContents.emit('did-finish-load');
+			// Continue with normal load
+			window.webContents.emit('did-start-loading');
+			window.webContents.emit('did-finish-load');
 
-		const result = await loadPromise;
-		assert.strictEqual(result.status, 'ok');
-	}));
+			const result = await loadPromise;
+			assert.strictEqual(result.status, 'ok');
+		}));
 
-	test('post-load navigation to different domain is blocked silently and content is extracted', () => runWithFakedTimers({ useFakeTimers: true }, async () => {
-		const uri = URI.parse('https://example.com/page');
-		const adRedirectUrl = 'https://eus.rubiconproject.com/usync.html?p=12776';
+	test('post-load navigation to different domain is blocked silently and content is extracted', () =>
+		runWithFakedTimers({ useFakeTimers: true }, async () => {
+			const uri = URI.parse('https://example.com/page');
+			const adRedirectUrl = 'https://eus.rubiconproject.com/usync.html?p=12776';
 
-		const loader = createWebPageLoader(uri, { followRedirects: false });
-		setupDebuggerMock();
+			const loader = createWebPageLoader(uri, { followRedirects: false });
+			setupDebuggerMock();
 
-		const loadPromise = loader.load();
+			const loadPromise = loader.load();
 
-		// Simulate successful page load
-		window.webContents.emit('did-start-loading');
-		window.webContents.emit('did-finish-load');
+			// Simulate successful page load
+			window.webContents.emit('did-start-loading');
+			window.webContents.emit('did-finish-load');
 
-		// Simulate ad/tracker script redirecting after page load
-		const mockEvent: MockElectronEvent = {
-			preventDefault: sinon.stub()
-		};
-		window.webContents.emit('will-navigate', mockEvent, adRedirectUrl);
+			// Simulate ad/tracker script redirecting after page load
+			const mockEvent: MockElectronEvent = {
+				preventDefault: sinon.stub()
+			};
+			window.webContents.emit('will-navigate', mockEvent, adRedirectUrl);
 
-		const result = await loadPromise;
+			const result = await loadPromise;
 
-		// Navigation should be prevented
-		assert.ok((mockEvent.preventDefault!).called);
-		// But result should be ok (content extracted), NOT redirect
-		assert.strictEqual(result.status, 'ok');
-		assert.ok(result.result.includes('Test content from page'));
-	}));
+			// Navigation should be prevented
+			assert.ok(mockEvent.preventDefault!.called);
+			// But result should be ok (content extracted), NOT redirect
+			assert.strictEqual(result.status, 'ok');
+			assert.ok(result.result.includes('Test content from page'));
+		}));
 
-	test('initial same-domain navigation is allowed but later cross-domain navigation is blocked', () => runWithFakedTimers({ useFakeTimers: true }, async () => {
-		const uri = URI.parse('https://example.com/page');
-		const sameDomainUrl = 'https://example.com/otherpage';
-		const crossDomainUrl = 'https://eus.rubiconproject.com/usync.html?p=12776';
+	test('initial same-domain navigation is allowed but later cross-domain navigation is blocked', () =>
+		runWithFakedTimers({ useFakeTimers: true }, async () => {
+			const uri = URI.parse('https://example.com/page');
+			const sameDomainUrl = 'https://example.com/otherpage';
+			const crossDomainUrl = 'https://eus.rubiconproject.com/usync.html?p=12776';
 
-		const loader = createWebPageLoader(uri, { followRedirects: false });
-		setupDebuggerMock();
+			const loader = createWebPageLoader(uri, { followRedirects: false });
+			setupDebuggerMock();
 
-		const loadPromise = loader.load();
+			const loadPromise = loader.load();
 
-		// First navigation: same-authority, should be allowed
-		const initialEvent: MockElectronEvent = {
-			preventDefault: sinon.stub()
-		};
-		window.webContents.emit('will-navigate', initialEvent, sameDomainUrl);
-		assert.ok(!(initialEvent.preventDefault!).called);
+			// First navigation: same-authority, should be allowed
+			const initialEvent: MockElectronEvent = {
+				preventDefault: sinon.stub()
+			};
+			window.webContents.emit('will-navigate', initialEvent, sameDomainUrl);
+			assert.ok(!initialEvent.preventDefault!.called);
 
-		// Simulate successful page load
-		window.webContents.emit('did-start-loading');
-		window.webContents.emit('did-finish-load');
+			// Simulate successful page load
+			window.webContents.emit('did-start-loading');
+			window.webContents.emit('did-finish-load');
 
-		// Second navigation: cross-domain after load, should be blocked
-		const crossDomainEvent: MockElectronEvent = {
-			preventDefault: sinon.stub()
-		};
-		window.webContents.emit('will-navigate', crossDomainEvent, crossDomainUrl);
+			// Second navigation: cross-domain after load, should be blocked
+			const crossDomainEvent: MockElectronEvent = {
+				preventDefault: sinon.stub()
+			};
+			window.webContents.emit('will-navigate', crossDomainEvent, crossDomainUrl);
 
-		const result = await loadPromise;
+			const result = await loadPromise;
 
-		assert.ok((crossDomainEvent.preventDefault!).called);
-		assert.strictEqual(result.status, 'ok');
-		assert.ok(result.result.includes('Test content from page'));
-	}));
+			assert.ok(crossDomainEvent.preventDefault!.called);
+			assert.strictEqual(result.status, 'ok');
+			assert.ok(result.result.includes('Test content from page'));
+		}));
 
 	test('redirect to non-trusted domain is blocked', async () => {
 		const uri = URI.parse('https://example.com/page');
 		const redirectUrl = 'https://untrusted-domain.com/redirected';
 
-		const loader = createWebPageLoader(uri,
-			{ followRedirects: false },
-			(uri) => uri.authority === 'trusted-domain.com'
-		);
+		const loader = createWebPageLoader(uri, { followRedirects: false }, uri => uri.authority === 'trusted-domain.com');
 
 		window.webContents.debugger.sendCommand.resolves({});
 
@@ -538,7 +553,7 @@ suite('WebPageLoader', () => {
 		const result = await loadPromise;
 
 		// Should prevent redirect to non-trusted domain
-		assert.ok((mockEvent.preventDefault!).called);
+		assert.ok(mockEvent.preventDefault!.called);
 		assert.strictEqual(result.status, 'redirect');
 		if (result.status === 'redirect') {
 			assert.strictEqual(result.toURI.authority, 'untrusted-domain.com');
@@ -548,11 +563,7 @@ suite('WebPageLoader', () => {
 	test('redirect with encoded user information does not inherit trusted domain approval', async () => {
 		const uri = URI.parse('https://example.com/page');
 		const redirectUrl = 'https://example.com%2F@evil.example/redirected';
-		const loader = createWebPageLoader(
-			uri,
-			{ followRedirects: false },
-			uri => isURLDomainTrusted(uri, ['https://example.com'])
-		);
+		const loader = createWebPageLoader(uri, { followRedirects: false }, uri => isURLDomainTrusted(uri, ['https://example.com']));
 		window.webContents.debugger.sendCommand.resolves({});
 
 		const loadPromise = loader.load();
@@ -560,49 +571,54 @@ suite('WebPageLoader', () => {
 		window.webContents.emit('will-redirect', event, redirectUrl);
 		const result = await loadPromise;
 
-		assert.deepStrictEqual({
-			prevented: event.preventDefault.calledOnce,
-			status: result.status,
-		}, {
-			prevented: true,
-			status: 'redirect',
-		});
+		assert.deepStrictEqual(
+			{
+				prevented: event.preventDefault.calledOnce,
+				status: result.status
+			},
+			{
+				prevented: true,
+				status: 'redirect'
+			}
+		);
 	});
 
-	test('redirect to wildcard subdomain trusted domain is allowed', () => runWithFakedTimers({ useFakeTimers: true }, async () => {
-		const uri = URI.parse('https://example.com/page');
-		const redirectUrl = 'https://sub.trusted-domain.com/redirected';
+	test('redirect to wildcard subdomain trusted domain is allowed', () =>
+		runWithFakedTimers({ useFakeTimers: true }, async () => {
+			const uri = URI.parse('https://example.com/page');
+			const redirectUrl = 'https://sub.trusted-domain.com/redirected';
 
-		const loader = createWebPageLoader(uri,
-			{ followRedirects: false },
-			(uri) => uri.authority.endsWith('.trusted-domain.com') || uri.authority === 'trusted-domain.com'
-		);
-		setupDebuggerMock();
+			const loader = createWebPageLoader(
+				uri,
+				{ followRedirects: false },
+				uri => uri.authority.endsWith('.trusted-domain.com') || uri.authority === 'trusted-domain.com'
+			);
+			setupDebuggerMock();
 
-		const loadPromise = loader.load();
+			const loadPromise = loader.load();
 
-		// Simulate redirect to subdomain of trusted wildcard domain
-		const mockEvent: MockElectronEvent = {
-			preventDefault: sinon.stub()
-		};
-		window.webContents.emit('will-redirect', mockEvent, redirectUrl);
+			// Simulate redirect to subdomain of trusted wildcard domain
+			const mockEvent: MockElectronEvent = {
+				preventDefault: sinon.stub()
+			};
+			window.webContents.emit('will-redirect', mockEvent, redirectUrl);
 
-		// Should not prevent default for wildcard subdomain match
-		assert.ok(!(mockEvent.preventDefault!).called);
+			// Should not prevent default for wildcard subdomain match
+			assert.ok(!mockEvent.preventDefault!.called);
 
-		// Continue with normal load
-		window.webContents.emit('did-start-loading');
-		window.webContents.emit('did-finish-load');
+			// Continue with normal load
+			window.webContents.emit('did-start-loading');
+			window.webContents.emit('did-finish-load');
 
-		const result = await loadPromise;
-		assert.strictEqual(result.status, 'ok');
-	}));
+			const result = await loadPromise;
+			assert.strictEqual(result.status, 'ok');
+		}));
 
 	test('navigation to domain blocked by isDomainAllowed returns error', async () => {
 		const uri = URI.parse('https://example.com/page');
 		const blockedUrl = 'https://blocked-domain.com/path';
 
-		const loader = createWebPageLoader(uri, { followRedirects: true }, undefined, (u) => u.authority !== 'blocked-domain.com');
+		const loader = createWebPageLoader(uri, { followRedirects: true }, undefined, u => u.authority !== 'blocked-domain.com');
 
 		window.webContents.debugger.sendCommand.resolves({});
 
@@ -615,44 +631,40 @@ suite('WebPageLoader', () => {
 
 		const result = await loadPromise;
 
-		assert.ok((mockEvent.preventDefault!).called);
+		assert.ok(mockEvent.preventDefault!.called);
 		assert.strictEqual(result.status, 'error');
 		if (result.status === 'error') {
 			assert.ok(result.error?.includes('blocked-domain.com'));
 		}
 	});
 
-	test('navigation to allowed domain is not blocked by isDomainAllowed', () => runWithFakedTimers({ useFakeTimers: true }, async () => {
-		const uri = URI.parse('https://example.com/page');
-		const allowedUrl = 'https://allowed-domain.com/path';
+	test('navigation to allowed domain is not blocked by isDomainAllowed', () =>
+		runWithFakedTimers({ useFakeTimers: true }, async () => {
+			const uri = URI.parse('https://example.com/page');
+			const allowedUrl = 'https://allowed-domain.com/path';
 
-		const loader = createWebPageLoader(uri, { followRedirects: true }, undefined, (u) => u.authority !== 'blocked-domain.com');
-		setupDebuggerMock();
+			const loader = createWebPageLoader(uri, { followRedirects: true }, undefined, u => u.authority !== 'blocked-domain.com');
+			setupDebuggerMock();
 
-		const loadPromise = loader.load();
+			const loadPromise = loader.load();
 
-		const mockEvent: MockElectronEvent = {
-			preventDefault: sinon.stub()
-		};
-		window.webContents.emit('will-navigate', mockEvent, allowedUrl);
+			const mockEvent: MockElectronEvent = {
+				preventDefault: sinon.stub()
+			};
+			window.webContents.emit('will-navigate', mockEvent, allowedUrl);
 
-		// Should not prevent navigation to allowed domain
-		assert.ok(!(mockEvent.preventDefault!).called);
+			// Should not prevent navigation to allowed domain
+			assert.ok(!mockEvent.preventDefault!.called);
 
-		window.webContents.emit('did-start-loading');
-		window.webContents.emit('did-finish-load');
+			window.webContents.emit('did-start-loading');
+			window.webContents.emit('did-finish-load');
 
-		const result = await loadPromise;
-		assert.strictEqual(result.status, 'ok');
-	}));
+			const result = await loadPromise;
+			assert.strictEqual(result.status, 'ok');
+		}));
 
 	test('network policy cancels denied subframe requests and allows trusted requests', () => {
-		createWebPageLoader(
-			URI.parse('https://allowed.example/page'),
-			undefined,
-			undefined,
-			uri => uri.authority === 'allowed.example'
-		);
+		createWebPageLoader(URI.parse('https://allowed.example/page'), undefined, undefined, uri => uri.authority === 'allowed.example');
 
 		assert.ok(window.webContents.session.webRequest.onBeforeRequest.calledOnce);
 		const listener = window.webContents.session.webRequest.onBeforeRequest.firstCall.args[0];
@@ -662,13 +674,16 @@ suite('WebPageLoader', () => {
 		listener({ url: 'https://denied.example/private', resourceType: 'subFrame' }, deniedCallback);
 		listener({ url: 'https://allowed.example/frame', resourceType: 'subFrame' }, allowedCallback);
 
-		assert.deepStrictEqual({
-			denied: deniedCallback.firstCall?.args[0],
-			allowed: allowedCallback.firstCall?.args[0],
-		}, {
-			denied: { cancel: true },
-			allowed: { cancel: false },
-		});
+		assert.deepStrictEqual(
+			{
+				denied: deniedCallback.firstCall?.args[0],
+				allowed: allowedCallback.firstCall?.args[0]
+			},
+			{
+				denied: { cancel: true },
+				allowed: { cancel: false }
+			}
+		);
 	});
 
 	test('network policy cancels reported parser-differential requests with the real filter', () => {
@@ -677,12 +692,7 @@ suite('WebPageLoader', () => {
 		configService.setUserConfiguration(AgentNetworkDomainSettingId.AllowedNetworkDomains, ['allowed.example']);
 		configService.setUserConfiguration(AgentNetworkDomainSettingId.DeniedNetworkDomains, ['127.0.0.1', 'evil.com']);
 		const networkFilterService = disposables.add(new AgentNetworkFilterService(configService));
-		createWebPageLoader(
-			URI.parse('https://allowed.example/page'),
-			undefined,
-			undefined,
-			uri => networkFilterService.isUriAllowed(uri)
-		);
+		createWebPageLoader(URI.parse('https://allowed.example/page'), undefined, undefined, uri => networkFilterService.isUriAllowed(uri));
 
 		const listener = window.webContents.session.webRequest.onBeforeRequest.firstCall.args[0];
 		const urls = [
@@ -691,7 +701,7 @@ suite('WebPageLoader', () => {
 			'http://[::1]/private',
 			'http://[::ffff:127.0.0.1]/private',
 			'https://evil.com%2fx/',
-			'https://evil.com%5c/',
+			'https://evil.com%5c/'
 		];
 		const callbacks = urls.map(() => sinon.stub());
 		urls.forEach((url, index) => listener({ url, resourceType: 'subFrame' }, callbacks[index]));
@@ -714,22 +724,19 @@ suite('WebPageLoader', () => {
 			'http://[::1]/private',
 			'http://[::ffff:127.0.0.1]/private',
 			'https://evil.com%2fx/',
-			'https://evil.com%5c/',
+			'https://evil.com%5c/'
 		];
 		const results = [];
 		for (const url of urls) {
-			const loader = createWebPageLoader(
-				URI.parse('https://allowed.example/page'),
-				{ followRedirects: true },
-				undefined,
-				uri => networkFilterService.isUriAllowed(uri)
+			const loader = createWebPageLoader(URI.parse('https://allowed.example/page'), { followRedirects: true }, undefined, uri =>
+				networkFilterService.isUriAllowed(uri)
 			);
 			const loadPromise = loader.load();
 			const event = { preventDefault: sinon.stub() };
 			window.webContents.emit('will-redirect', event, url);
 			results.push({
 				prevented: event.preventDefault.called,
-				result: await loadPromise,
+				result: await loadPromise
 			});
 		}
 
@@ -745,26 +752,19 @@ suite('WebPageLoader', () => {
 		assert.ok(window.webContents.setWindowOpenHandler.calledOnce);
 		const handler = window.webContents.setWindowOpenHandler.firstCall.args[0];
 
-		assert.deepStrictEqual([
-			handler({ url: 'about:blank' }),
-			handler({ url: 'https://allowed.example/popup' }),
-			handler({ url: 'vscode:mcp/install?test' }),
-			handler({ url: 'calculator:' }),
-		], [
-			{ action: 'deny' },
-			{ action: 'deny' },
-			{ action: 'deny' },
-			{ action: 'deny' },
-		]);
+		assert.deepStrictEqual(
+			[
+				handler({ url: 'about:blank' }),
+				handler({ url: 'https://allowed.example/popup' }),
+				handler({ url: 'vscode:mcp/install?test' }),
+				handler({ url: 'calculator:' })
+			],
+			[{ action: 'deny' }, { action: 'deny' }, { action: 'deny' }, { action: 'deny' }]
+		);
 	});
 
 	test('rejects unsafe schemes before domain filtering requests', () => {
-		createWebPageLoader(
-			URI.parse('https://allowed.example/page'),
-			undefined,
-			undefined,
-			() => true
-		);
+		createWebPageLoader(URI.parse('https://allowed.example/page'), undefined, undefined, () => true);
 
 		assert.ok(window.webContents.session.webRequest.onBeforeRequest.calledOnce);
 		const listener = window.webContents.session.webRequest.onBeforeRequest.firstCall.args[0];
@@ -774,7 +774,7 @@ suite('WebPageLoader', () => {
 			'http://allowed.example/resource',
 			'vscode:mcp/install?test',
 			'file:///private/file',
-			'calculator:',
+			'calculator:'
 		]) {
 			listener({ url, resourceType: 'subFrame' }, (result: unknown) => callbackResults.set(url, result));
 		}
@@ -784,26 +784,16 @@ suite('WebPageLoader', () => {
 			'http://allowed.example/resource': { cancel: false },
 			'vscode:mcp/install?test': { cancel: true },
 			'file:///private/file': { cancel: true },
-			'calculator:': { cancel: true },
+			'calculator:': { cancel: true }
 		});
 	});
 
 	test('applies domain policy to WebSocket requests', () => {
-		createWebPageLoader(
-			URI.parse('https://allowed.example/page'),
-			undefined,
-			undefined,
-			uri => uri.authority === 'allowed.example'
-		);
+		createWebPageLoader(URI.parse('https://allowed.example/page'), undefined, undefined, uri => uri.authority === 'allowed.example');
 
 		const listener = window.webContents.session.webRequest.onBeforeRequest.firstCall.args[0];
 		const callbackResults = new Map<string, unknown>();
-		for (const url of [
-			'ws://allowed.example/socket',
-			'wss://allowed.example/socket',
-			'ws://denied.example/socket',
-			'wss://denied.example/socket',
-		]) {
+		for (const url of ['ws://allowed.example/socket', 'wss://allowed.example/socket', 'ws://denied.example/socket', 'wss://denied.example/socket']) {
 			listener({ url, resourceType: 'webSocket' }, (result: unknown) => callbackResults.set(url, result));
 		}
 
@@ -811,7 +801,7 @@ suite('WebPageLoader', () => {
 			'ws://allowed.example/socket': { cancel: false },
 			'wss://allowed.example/socket': { cancel: false },
 			'ws://denied.example/socket': { cancel: true },
-			'wss://denied.example/socket': { cancel: true },
+			'wss://denied.example/socket': { cancel: true }
 		});
 	});
 
@@ -820,18 +810,10 @@ suite('WebPageLoader', () => {
 		configService.setUserConfiguration(AgentNetworkDomainSettingId.NetworkFilter, true);
 		configService.setUserConfiguration(AgentNetworkDomainSettingId.AllowedNetworkDomains, ['*']);
 		const networkFilterService = disposables.add(new AgentNetworkFilterService(configService));
-		createWebPageLoader(
-			URI.parse('https://allowed.example/page'),
-			undefined,
-			undefined,
-			uri => networkFilterService.isUriAllowed(uri)
-		);
+		createWebPageLoader(URI.parse('https://allowed.example/page'), undefined, undefined, uri => networkFilterService.isUriAllowed(uri));
 
 		const listener = window.webContents.session.webRequest.onBeforeRequest.firstCall.args[0];
-		const urls = [
-			String.raw`ws:\\evil.example/socket`,
-			String.raw`wss:\evil.example/socket`,
-		];
+		const urls = [String.raw`ws:\\evil.example/socket`, String.raw`wss:\evil.example/socket`];
 		const callbackResults = new Map<string, unknown>();
 		for (const url of urls) {
 			listener({ url, resourceType: 'webSocket' }, (result: unknown) => callbackResults.set(url, result));
@@ -852,13 +834,16 @@ suite('WebPageLoader', () => {
 		requestListener({ url: 'not a uri', resourceType: 'subFrame' }, requestCallback);
 		window.webContents.emit('will-frame-navigate', frameEvent);
 
-		assert.deepStrictEqual({
-			request: requestCallback.firstCall?.args[0],
-			framePrevented: frameEvent.preventDefault.calledOnce,
-		}, {
-			request: { cancel: true },
-			framePrevented: true,
-		});
+		assert.deepStrictEqual(
+			{
+				request: requestCallback.firstCall?.args[0],
+				framePrevented: frameEvent.preventDefault.calledOnce
+			},
+			{
+				request: { cancel: true },
+				framePrevented: true
+			}
+		);
 	});
 
 	test('blocks unsafe frame navigation schemes and preserves browser content schemes', () => {
@@ -874,7 +859,7 @@ suite('WebPageLoader', () => {
 			'vscode:mcp/install?test',
 			'file:///private/file',
 			'mailto:test@example.com',
-			'calculator:',
+			'calculator:'
 		]) {
 			const details = createWillFrameNavigateEvent(url);
 			window.webContents.emit('will-frame-navigate', details);
@@ -890,17 +875,12 @@ suite('WebPageLoader', () => {
 			'vscode:mcp/install?test': true,
 			'file:///private/file': true,
 			'mailto:test@example.com': true,
-			'calculator:': true,
+			'calculator:': true
 		});
 	});
 
 	test('blocks unsafe main-frame schemes when redirects are enabled', () => {
-		createWebPageLoader(
-			URI.parse('https://allowed.example/page'),
-			{ followRedirects: true },
-			undefined,
-			() => true
-		);
+		createWebPageLoader(URI.parse('https://allowed.example/page'), { followRedirects: true }, undefined, () => true);
 		const event = { preventDefault: sinon.stub() };
 
 		window.webContents.emit('will-navigate', event, 'vscode:mcp/install?test');
@@ -999,378 +979,387 @@ suite('WebPageLoader', () => {
 
 	//#region Network Request Tracking Tests
 
-	test('tracks network requests and waits for completion', () => runWithFakedTimers({ useFakeTimers: true }, async () => {
-		const uri = URI.parse('https://example.com/page');
+	test('tracks network requests and waits for completion', () =>
+		runWithFakedTimers({ useFakeTimers: true }, async () => {
+			const uri = URI.parse('https://example.com/page');
 
-		const loader = createWebPageLoader(uri);
-		setupDebuggerMock();
+			const loader = createWebPageLoader(uri);
+			setupDebuggerMock();
 
-		const loadPromise = loader.load();
+			const loadPromise = loader.load();
 
-		// Simulate page starting to load
-		window.webContents.emit('did-start-loading');
+			// Simulate page starting to load
+			window.webContents.emit('did-start-loading');
 
-		// Simulate network requests
-		const mockEvent: MockElectronEvent = {};
-		window.webContents.debugger.emit('message', mockEvent, 'Network.requestWillBeSent', {
-			requestId: 'req1'
-		});
-		window.webContents.debugger.emit('message', mockEvent, 'Network.requestWillBeSent', {
-			requestId: 'req2'
-		});
+			// Simulate network requests
+			const mockEvent: MockElectronEvent = {};
+			window.webContents.debugger.emit('message', mockEvent, 'Network.requestWillBeSent', {
+				requestId: 'req1'
+			});
+			window.webContents.debugger.emit('message', mockEvent, 'Network.requestWillBeSent', {
+				requestId: 'req2'
+			});
 
-		// Simulate page finish load (but network requests still pending)
-		window.webContents.emit('did-finish-load');
+			// Simulate page finish load (but network requests still pending)
+			window.webContents.emit('did-finish-load');
 
-		// Simulate network requests completing
-		window.webContents.debugger.emit('message', mockEvent, 'Network.loadingFinished', {
-			requestId: 'req1'
-		});
-		window.webContents.debugger.emit('message', mockEvent, 'Network.loadingFinished', {
-			requestId: 'req2'
-		});
+			// Simulate network requests completing
+			window.webContents.debugger.emit('message', mockEvent, 'Network.loadingFinished', {
+				requestId: 'req1'
+			});
+			window.webContents.debugger.emit('message', mockEvent, 'Network.loadingFinished', {
+				requestId: 'req2'
+			});
 
-		const result = await loadPromise;
+			const result = await loadPromise;
 
-		assert.strictEqual(result.status, 'ok');
-	}));
+			assert.strictEqual(result.status, 'ok');
+		}));
 
-	test('handles network request failures gracefully', () => runWithFakedTimers({ useFakeTimers: true }, async () => {
-		const uri = URI.parse('https://example.com/page');
+	test('handles network request failures gracefully', () =>
+		runWithFakedTimers({ useFakeTimers: true }, async () => {
+			const uri = URI.parse('https://example.com/page');
 
-		const loader = createWebPageLoader(uri);
-		setupDebuggerMock();
+			const loader = createWebPageLoader(uri);
+			setupDebuggerMock();
 
-		const loadPromise = loader.load();
+			const loadPromise = loader.load();
 
-		// Simulate page load
-		window.webContents.emit('did-start-loading');
+			// Simulate page load
+			window.webContents.emit('did-start-loading');
 
-		// Simulate a network request that fails
-		const mockEvent: MockElectronEvent = {};
-		window.webContents.debugger.emit('message', mockEvent, 'Network.requestWillBeSent', {
-			requestId: 'req1'
-		});
-		window.webContents.debugger.emit('message', mockEvent, 'Network.loadingFailed', {
-			requestId: 'req1'
-		});
+			// Simulate a network request that fails
+			const mockEvent: MockElectronEvent = {};
+			window.webContents.debugger.emit('message', mockEvent, 'Network.requestWillBeSent', {
+				requestId: 'req1'
+			});
+			window.webContents.debugger.emit('message', mockEvent, 'Network.loadingFailed', {
+				requestId: 'req1'
+			});
 
-		window.webContents.emit('did-finish-load');
+			window.webContents.emit('did-finish-load');
 
-		const result = await loadPromise;
+			const result = await loadPromise;
 
-		assert.strictEqual(result.status, 'ok');
-	}));
+			assert.strictEqual(result.status, 'ok');
+		}));
 
 	//#endregion
 
 	//#region Accessibility Tree Extraction Tests
 
-	test('extracts content from accessibility tree', () => runWithFakedTimers({ useFakeTimers: true }, async () => {
-		const uri = URI.parse('https://example.com/page');
-		const axNodes: AXNode[] = [
-			{
-				nodeId: 'heading1',
-				ignored: false,
-				role: { type: 'role', value: 'heading' },
-				name: { type: 'string', value: 'Page Title' },
-				properties: [{ name: 'level', value: { type: 'integer', value: 1 } }],
-				childIds: ['text1']
-			},
-			{
-				nodeId: 'text1',
-				ignored: false,
-				role: { type: 'role', value: 'StaticText' },
-				name: { type: 'string', value: 'Page Title' }
-			}
-		];
-
-		const loader = createWebPageLoader(uri);
-		setupDebuggerMock({ axNodes });
-
-		const loadPromise = loader.load();
-
-		window.webContents.emit('did-start-loading');
-		window.webContents.emit('did-finish-load');
-
-		const result = await loadPromise;
-
-		assert.strictEqual(result.status, 'ok');
-		if (result.status === 'ok') {
-			assert.ok(result.result.includes('# Page Title'));
-		}
-	}));
-
-	test('falls back to DOM extraction when accessibility tree yields insufficient content', () => runWithFakedTimers({ useFakeTimers: true }, async () => {
-		const uri = URI.parse('https://example.com/page');
-		// Create AX tree with very short content (less than MIN_CONTENT_LENGTH)
-		const shortAXNodes: AXNode[] = [
-			{
-				nodeId: 'node1',
-				ignored: false,
-				role: { type: 'role', value: 'StaticText' },
-				name: { type: 'string', value: 'Short' }
-			}
-		];
-
-		const loader = createWebPageLoader(uri);
-		setupDebuggerMock({ axNodes: shortAXNodes });
-
-		// Mock DOM extraction returning longer content
-		const domContent = 'This is much longer content extracted from the DOM that exceeds the minimum content length requirement and should be used instead of the short accessibility tree content.';
-		window.webContents.executeJavaScript.resolves(domContent);
-
-		const loadPromise = loader.load();
-
-		window.webContents.emit('did-start-loading');
-		window.webContents.emit('did-finish-load');
-
-		const result = await loadPromise;
-
-		assert.strictEqual(result.status, 'ok');
-		if (result.status === 'ok') {
-			assert.strictEqual(result.result, domContent);
-		}
-		// Verify executeJavaScript was called for DOM extraction
-		assert.ok(window.webContents.executeJavaScript.called);
-	}));
-
-	test('returns error when accessibility tree extraction hangs', () => runWithFakedTimers({ useFakeTimers: true }, async () => {
-		const uri = URI.parse('https://example.com/page');
-		const loader = createWebPageLoader(uri);
-		setupDebuggerMock({ accessibilityHang: true });
-
-		const loadPromise = loader.load();
-		window.webContents.emit('did-start-loading');
-		const result = await loadPromise;
-
-		assert.strictEqual(result.status, 'error');
-		if (result.status === 'error') {
-			assert.ok(result.error.includes('Failed to extract meaningful content'));
-		}
-		// Verify executeJavaScript was NOT called for DOM extraction
-		assert.ok(!window.webContents.executeJavaScript.called);
-	}));
-
-	test('returns error when both accessibility tree and DOM extraction yield no content', () => runWithFakedTimers({ useFakeTimers: true }, async () => {
-		const uri = URI.parse('https://example.com/empty-page');
-
-		const loader = createWebPageLoader(uri);
-		setupDebuggerMock({ axNodes: [] });
-
-		// Mock DOM extraction returning undefined (no content)
-		window.webContents.executeJavaScript.resolves(undefined);
-
-		const loadPromise = loader.load();
-
-		window.webContents.emit('did-start-loading');
-		window.webContents.emit('did-finish-load');
-
-		const result = await loadPromise;
-
-		assert.strictEqual(result.status, 'error');
-		if (result.status === 'error') {
-			assert.ok(result.error.includes('Failed to extract meaningful content'));
-		}
-		// Verify both extraction methods were attempted
-		assert.ok(window.webContents.executeJavaScript.called);
-	}));
-
-	test('extracts content from multiple frames including iframes', () => runWithFakedTimers({ useFakeTimers: true }, async () => {
-		const uri = URI.parse('https://example.com/page-with-iframes');
-
-		// Accessibility nodes for the main frame
-		const mainFrameNodes: AXNode[] = [
-			{
-				nodeId: 'main-root',
-				ignored: false,
-				role: { type: 'role', value: 'RootWebArea' },
-				childIds: ['main-heading']
-			},
-			{
-				nodeId: 'main-heading',
-				ignored: false,
-				role: { type: 'role', value: 'heading' },
-				name: { type: 'string', value: 'Main Page Content' },
-				properties: [{ name: 'level', value: { type: 'integer', value: 1 } }],
-				childIds: ['main-text']
-			},
-			{
-				nodeId: 'main-text',
-				ignored: false,
-				role: { type: 'role', value: 'StaticText' },
-				name: { type: 'string', value: 'Main Page Content' }
-			}
-		];
-
-		// Accessibility nodes for an iframe (simulating nested documentation content)
-		const iframeNodes: AXNode[] = [
-			{
-				nodeId: 'iframe-root',
-				ignored: false,
-				role: { type: 'role', value: 'RootWebArea' },
-				childIds: ['iframe-heading']
-			},
-			{
-				nodeId: 'iframe-heading',
-				ignored: false,
-				role: { type: 'role', value: 'heading' },
-				name: { type: 'string', value: 'Iframe Documentation Content' },
-				properties: [{ name: 'level', value: { type: 'integer', value: 2 } }],
-				childIds: ['iframe-text']
-			},
-			{
-				nodeId: 'iframe-text',
-				ignored: false,
-				role: { type: 'role', value: 'StaticText' },
-				name: { type: 'string', value: 'Iframe Documentation Content' }
-			}
-		];
-
-		// Accessibility nodes for a nested iframe
-		const nestedIframeNodes: AXNode[] = [
-			{
-				nodeId: 'nested-root',
-				ignored: false,
-				role: { type: 'role', value: 'RootWebArea' },
-				childIds: ['nested-paragraph']
-			},
-			{
-				nodeId: 'nested-paragraph',
-				ignored: false,
-				role: { type: 'role', value: 'paragraph' },
-				childIds: ['nested-text']
-			},
-			{
-				nodeId: 'nested-text',
-				ignored: false,
-				role: { type: 'role', value: 'StaticText' },
-				name: { type: 'string', value: 'Deeply nested iframe content that should also be extracted' }
-			}
-		];
-
-		const loader = createWebPageLoader(uri);
-
-		const frameTree = {
-			frame: { id: 'main-frame', url: 'https://example.com/page-with-iframes' },
-			childFrames: [
+	test('extracts content from accessibility tree', () =>
+		runWithFakedTimers({ useFakeTimers: true }, async () => {
+			const uri = URI.parse('https://example.com/page');
+			const axNodes: AXNode[] = [
 				{
-					frame: { id: 'iframe-1', url: 'https://example.com/iframe-content' },
-					childFrames: [
-						{
-							frame: { id: 'nested-iframe', url: 'https://example.com/nested-content' },
-							childFrames: []
-						}
-					]
-				}
-			]
-		};
-
-		setupDebuggerMock({
-			frameTree,
-			axNodes: (frameId: string) => {
-				switch (frameId) {
-					case 'main-frame':
-						return mainFrameNodes;
-					case 'iframe-1':
-						return iframeNodes;
-					case 'nested-iframe':
-						return nestedIframeNodes;
-					default:
-						return [];
-				}
-			}
-		});
-
-		const loadPromise = loader.load();
-
-		window.webContents.emit('did-start-loading');
-		window.webContents.emit('did-finish-load');
-
-		const result = await loadPromise;
-
-		assert.strictEqual(result.status, 'ok');
-		if (result.status === 'ok') {
-			// Verify content from main frame is included
-			assert.ok(result.result.includes('Main Page Content'), 'Should include main frame content');
-			// Verify content from iframe is included
-			assert.ok(result.result.includes('Iframe Documentation Content'), 'Should include iframe content');
-			// Verify content from nested iframe is included
-			assert.ok(result.result.includes('Deeply nested iframe content'), 'Should include nested iframe content');
-		}
-
-		// Verify Accessibility.getFullAXTree was called for each frame
-		const getFullAXTreeCalls = window.webContents.debugger.sendCommand.getCalls()
-			.filter(call => call.args[0] === 'Accessibility.getFullAXTree');
-		assert.strictEqual(getFullAXTreeCalls.length, 3, 'Should call getFullAXTree for all 3 frames');
-	}));
-
-	test('network policy skips denied frames and their descendants during extraction', () => runWithFakedTimers({ useFakeTimers: true }, async () => {
-		const uri = URI.parse('https://allowed.example/page-with-iframes');
-		const frameTree = {
-			frame: { id: 'main-frame', url: uri.toString() },
-			childFrames: [
-				{
-					frame: { id: 'allowed-frame', url: 'https://allowed.example/frame' },
-					childFrames: []
+					nodeId: 'heading1',
+					ignored: false,
+					role: { type: 'role', value: 'heading' },
+					name: { type: 'string', value: 'Page Title' },
+					properties: [{ name: 'level', value: { type: 'integer', value: 1 } }],
+					childIds: ['text1']
 				},
 				{
-					frame: { id: 'denied-frame', url: 'https://denied.example/private' },
-					childFrames: [
-						{
-							frame: { id: 'denied-descendant', url: 'https://allowed.example/nested' },
-							childFrames: []
-						}
-					]
+					nodeId: 'text1',
+					ignored: false,
+					role: { type: 'role', value: 'StaticText' },
+					name: { type: 'string', value: 'Page Title' }
 				}
-			]
-		};
-		const contentByFrame = new Map<string, string>([
-			['main-frame', 'Allowed main frame content'],
-			['allowed-frame', 'Allowed child frame content'],
-			['denied-frame', 'DENIED_FRAME_SECRET_MARKER'],
-			['denied-descendant', 'DENIED_DESCENDANT_SECRET_MARKER'],
-		]);
-		const loader = createWebPageLoader(
-			uri,
-			undefined,
-			undefined,
-			frameUri => frameUri.authority === 'allowed.example'
-		);
-		setupDebuggerMock({
-			frameTree,
-			axNodes: frameId => [{
-				nodeId: `${frameId}-text`,
-				ignored: false,
-				role: { type: 'role', value: 'StaticText' },
-				name: { type: 'string', value: contentByFrame.get(frameId) ?? '' }
-			}]
-		});
+			];
 
-		const loadPromise = loader.load();
-		window.webContents.emit('did-start-loading');
-		window.webContents.emit('did-finish-load');
-		const result = await loadPromise;
+			const loader = createWebPageLoader(uri);
+			setupDebuggerMock({ axNodes });
 
-		assert.strictEqual(result.status, 'ok');
-		const extractedFrameIds = window.webContents.debugger.sendCommand.getCalls()
-			.filter(call => call.args[0] === 'Accessibility.getFullAXTree')
-			.map(call => call.args[1]?.frameId);
-		const content = result.status === 'ok' ? result.result : '';
-		assert.deepStrictEqual({
-			extractedFrameIds,
-			includesMainContent: content.includes('Allowed main frame content'),
-			includesAllowedFrameContent: content.includes('Allowed child frame content'),
-			includesDeniedFrameContent: content.includes('DENIED_FRAME_SECRET_MARKER'),
-			includesDeniedDescendantContent: content.includes('DENIED_DESCENDANT_SECRET_MARKER'),
-		}, {
-			extractedFrameIds: ['main-frame', 'allowed-frame'],
-			includesMainContent: true,
-			includesAllowedFrameContent: true,
-			includesDeniedFrameContent: false,
-			includesDeniedDescendantContent: false,
-		});
-	}));
+			const loadPromise = loader.load();
+
+			window.webContents.emit('did-start-loading');
+			window.webContents.emit('did-finish-load');
+
+			const result = await loadPromise;
+
+			assert.strictEqual(result.status, 'ok');
+			if (result.status === 'ok') {
+				assert.ok(result.result.includes('# Page Title'));
+			}
+		}));
+
+	test('falls back to DOM extraction when accessibility tree yields insufficient content', () =>
+		runWithFakedTimers({ useFakeTimers: true }, async () => {
+			const uri = URI.parse('https://example.com/page');
+			// Create AX tree with very short content (less than MIN_CONTENT_LENGTH)
+			const shortAXNodes: AXNode[] = [
+				{
+					nodeId: 'node1',
+					ignored: false,
+					role: { type: 'role', value: 'StaticText' },
+					name: { type: 'string', value: 'Short' }
+				}
+			];
+
+			const loader = createWebPageLoader(uri);
+			setupDebuggerMock({ axNodes: shortAXNodes });
+
+			// Mock DOM extraction returning longer content
+			const domContent =
+				'This is much longer content extracted from the DOM that exceeds the minimum content length requirement and should be used instead of the short accessibility tree content.';
+			window.webContents.executeJavaScript.resolves(domContent);
+
+			const loadPromise = loader.load();
+
+			window.webContents.emit('did-start-loading');
+			window.webContents.emit('did-finish-load');
+
+			const result = await loadPromise;
+
+			assert.strictEqual(result.status, 'ok');
+			if (result.status === 'ok') {
+				assert.strictEqual(result.result, domContent);
+			}
+			// Verify executeJavaScript was called for DOM extraction
+			assert.ok(window.webContents.executeJavaScript.called);
+		}));
+
+	test('returns error when accessibility tree extraction hangs', () =>
+		runWithFakedTimers({ useFakeTimers: true }, async () => {
+			const uri = URI.parse('https://example.com/page');
+			const loader = createWebPageLoader(uri);
+			setupDebuggerMock({ accessibilityHang: true });
+
+			const loadPromise = loader.load();
+			window.webContents.emit('did-start-loading');
+			const result = await loadPromise;
+
+			assert.strictEqual(result.status, 'error');
+			if (result.status === 'error') {
+				assert.ok(result.error.includes('Failed to extract meaningful content'));
+			}
+			// Verify executeJavaScript was NOT called for DOM extraction
+			assert.ok(!window.webContents.executeJavaScript.called);
+		}));
+
+	test('returns error when both accessibility tree and DOM extraction yield no content', () =>
+		runWithFakedTimers({ useFakeTimers: true }, async () => {
+			const uri = URI.parse('https://example.com/empty-page');
+
+			const loader = createWebPageLoader(uri);
+			setupDebuggerMock({ axNodes: [] });
+
+			// Mock DOM extraction returning undefined (no content)
+			window.webContents.executeJavaScript.resolves(undefined);
+
+			const loadPromise = loader.load();
+
+			window.webContents.emit('did-start-loading');
+			window.webContents.emit('did-finish-load');
+
+			const result = await loadPromise;
+
+			assert.strictEqual(result.status, 'error');
+			if (result.status === 'error') {
+				assert.ok(result.error.includes('Failed to extract meaningful content'));
+			}
+			// Verify both extraction methods were attempted
+			assert.ok(window.webContents.executeJavaScript.called);
+		}));
+
+	test('extracts content from multiple frames including iframes', () =>
+		runWithFakedTimers({ useFakeTimers: true }, async () => {
+			const uri = URI.parse('https://example.com/page-with-iframes');
+
+			// Accessibility nodes for the main frame
+			const mainFrameNodes: AXNode[] = [
+				{
+					nodeId: 'main-root',
+					ignored: false,
+					role: { type: 'role', value: 'RootWebArea' },
+					childIds: ['main-heading']
+				},
+				{
+					nodeId: 'main-heading',
+					ignored: false,
+					role: { type: 'role', value: 'heading' },
+					name: { type: 'string', value: 'Main Page Content' },
+					properties: [{ name: 'level', value: { type: 'integer', value: 1 } }],
+					childIds: ['main-text']
+				},
+				{
+					nodeId: 'main-text',
+					ignored: false,
+					role: { type: 'role', value: 'StaticText' },
+					name: { type: 'string', value: 'Main Page Content' }
+				}
+			];
+
+			// Accessibility nodes for an iframe (simulating nested documentation content)
+			const iframeNodes: AXNode[] = [
+				{
+					nodeId: 'iframe-root',
+					ignored: false,
+					role: { type: 'role', value: 'RootWebArea' },
+					childIds: ['iframe-heading']
+				},
+				{
+					nodeId: 'iframe-heading',
+					ignored: false,
+					role: { type: 'role', value: 'heading' },
+					name: { type: 'string', value: 'Iframe Documentation Content' },
+					properties: [{ name: 'level', value: { type: 'integer', value: 2 } }],
+					childIds: ['iframe-text']
+				},
+				{
+					nodeId: 'iframe-text',
+					ignored: false,
+					role: { type: 'role', value: 'StaticText' },
+					name: { type: 'string', value: 'Iframe Documentation Content' }
+				}
+			];
+
+			// Accessibility nodes for a nested iframe
+			const nestedIframeNodes: AXNode[] = [
+				{
+					nodeId: 'nested-root',
+					ignored: false,
+					role: { type: 'role', value: 'RootWebArea' },
+					childIds: ['nested-paragraph']
+				},
+				{
+					nodeId: 'nested-paragraph',
+					ignored: false,
+					role: { type: 'role', value: 'paragraph' },
+					childIds: ['nested-text']
+				},
+				{
+					nodeId: 'nested-text',
+					ignored: false,
+					role: { type: 'role', value: 'StaticText' },
+					name: { type: 'string', value: 'Deeply nested iframe content that should also be extracted' }
+				}
+			];
+
+			const loader = createWebPageLoader(uri);
+
+			const frameTree = {
+				frame: { id: 'main-frame', url: 'https://example.com/page-with-iframes' },
+				childFrames: [
+					{
+						frame: { id: 'iframe-1', url: 'https://example.com/iframe-content' },
+						childFrames: [
+							{
+								frame: { id: 'nested-iframe', url: 'https://example.com/nested-content' },
+								childFrames: []
+							}
+						]
+					}
+				]
+			};
+
+			setupDebuggerMock({
+				frameTree,
+				axNodes: (frameId: string) => {
+					switch (frameId) {
+						case 'main-frame':
+							return mainFrameNodes;
+						case 'iframe-1':
+							return iframeNodes;
+						case 'nested-iframe':
+							return nestedIframeNodes;
+						default:
+							return [];
+					}
+				}
+			});
+
+			const loadPromise = loader.load();
+
+			window.webContents.emit('did-start-loading');
+			window.webContents.emit('did-finish-load');
+
+			const result = await loadPromise;
+
+			assert.strictEqual(result.status, 'ok');
+			if (result.status === 'ok') {
+				// Verify content from main frame is included
+				assert.ok(result.result.includes('Main Page Content'), 'Should include main frame content');
+				// Verify content from iframe is included
+				assert.ok(result.result.includes('Iframe Documentation Content'), 'Should include iframe content');
+				// Verify content from nested iframe is included
+				assert.ok(result.result.includes('Deeply nested iframe content'), 'Should include nested iframe content');
+			}
+
+			// Verify Accessibility.getFullAXTree was called for each frame
+			const getFullAXTreeCalls = window.webContents.debugger.sendCommand.getCalls().filter(call => call.args[0] === 'Accessibility.getFullAXTree');
+			assert.strictEqual(getFullAXTreeCalls.length, 3, 'Should call getFullAXTree for all 3 frames');
+		}));
+
+	test('network policy skips denied frames and their descendants during extraction', () =>
+		runWithFakedTimers({ useFakeTimers: true }, async () => {
+			const uri = URI.parse('https://allowed.example/page-with-iframes');
+			const frameTree = {
+				frame: { id: 'main-frame', url: uri.toString() },
+				childFrames: [
+					{
+						frame: { id: 'allowed-frame', url: 'https://allowed.example/frame' },
+						childFrames: []
+					},
+					{
+						frame: { id: 'denied-frame', url: 'https://denied.example/private' },
+						childFrames: [
+							{
+								frame: { id: 'denied-descendant', url: 'https://allowed.example/nested' },
+								childFrames: []
+							}
+						]
+					}
+				]
+			};
+			const contentByFrame = new Map<string, string>([
+				['main-frame', 'Allowed main frame content'],
+				['allowed-frame', 'Allowed child frame content'],
+				['denied-frame', 'DENIED_FRAME_SECRET_MARKER'],
+				['denied-descendant', 'DENIED_DESCENDANT_SECRET_MARKER']
+			]);
+			const loader = createWebPageLoader(uri, undefined, undefined, frameUri => frameUri.authority === 'allowed.example');
+			setupDebuggerMock({
+				frameTree,
+				axNodes: frameId => [
+					{
+						nodeId: `${frameId}-text`,
+						ignored: false,
+						role: { type: 'role', value: 'StaticText' },
+						name: { type: 'string', value: contentByFrame.get(frameId) ?? '' }
+					}
+				]
+			});
+
+			const loadPromise = loader.load();
+			window.webContents.emit('did-start-loading');
+			window.webContents.emit('did-finish-load');
+			const result = await loadPromise;
+
+			assert.strictEqual(result.status, 'ok');
+			const extractedFrameIds = window.webContents.debugger.sendCommand
+				.getCalls()
+				.filter(call => call.args[0] === 'Accessibility.getFullAXTree')
+				.map(call => call.args[1]?.frameId);
+			const content = result.status === 'ok' ? result.result : '';
+			assert.deepStrictEqual(
+				{
+					extractedFrameIds,
+					includesMainContent: content.includes('Allowed main frame content'),
+					includesAllowedFrameContent: content.includes('Allowed child frame content'),
+					includesDeniedFrameContent: content.includes('DENIED_FRAME_SECRET_MARKER'),
+					includesDeniedDescendantContent: content.includes('DENIED_DESCENDANT_SECRET_MARKER')
+				},
+				{
+					extractedFrameIds: ['main-frame', 'allowed-frame'],
+					includesMainContent: true,
+					includesAllowedFrameContent: true,
+					includesDeniedFrameContent: false,
+					includesDeniedDescendantContent: false
+				}
+			);
+		}));
 
 	//#endregion
 
@@ -1446,7 +1435,15 @@ suite('WebPageLoader', () => {
 		assert.ok(window.webContents.session.webRequest.onHeadersReceived.called);
 		const listener = window.webContents.session.webRequest.onHeadersReceived.getCall(0).args[0];
 
-		for (const contentType of ['application/xml', 'text/html', 'text/plain', 'application/json', 'application/xhtml+xml', 'application/rss+xml', 'application/vnd.custom+json']) {
+		for (const contentType of [
+			'application/xml',
+			'text/html',
+			'text/plain',
+			'application/json',
+			'application/xhtml+xml',
+			'application/rss+xml',
+			'application/vnd.custom+json'
+		]) {
 			let response: { responseHeaders?: Record<string, string[]>; cancel?: boolean } | undefined;
 			const mockCallback = (result: { responseHeaders?: Record<string, string[]>; cancel?: boolean }) => {
 				response = result;
@@ -1554,8 +1551,7 @@ suite('WebPageLoader', () => {
 
 		// Get the will-download handler
 		assert.ok(window.webContents.session.on.called);
-		const willDownloadCall = window.webContents.session.on.getCalls()
-			.find(call => call.args[0] === 'will-download');
+		const willDownloadCall = window.webContents.session.on.getCalls().find(call => call.args[0] === 'will-download');
 		assert.ok(willDownloadCall);
 		const willDownloadHandler = willDownloadCall!.args[1];
 
@@ -1611,72 +1607,77 @@ suite('WebPageLoader', () => {
 		assert.strictEqual(response!.cancel, false);
 	});
 
-	test('markdown content-type extraction uses raw body', () => runWithFakedTimers({ useFakeTimers: true }, async () => {
-		const uri = URI.parse('https://learn.microsoft.com/en-us/docs');
+	test('markdown content-type extraction uses raw body', () =>
+		runWithFakedTimers({ useFakeTimers: true }, async () => {
+			const uri = URI.parse('https://learn.microsoft.com/en-us/docs');
 
-		const loader = createWebPageLoader(uri);
-		// Use AX nodes that exceed MIN_CONTENT_LENGTH so the test only passes
-		// if the markdown branch short-circuits before accessibility extraction.
-		const longAXNodes: AXNode[] = [
-			{
-				nodeId: 'node1',
-				ignored: false,
-				role: { type: 'role', value: 'StaticText' },
-				name: { type: 'string', value: 'This is a long accessibility tree content that exceeds the minimum content length requirement of one hundred characters easily.' }
-			}
-		];
-		setupDebuggerMock({ axNodes: longAXNodes });
-
-		// Get the onHeadersReceived listener to simulate markdown response
-		const headersListener = window.webContents.session.webRequest.onHeadersReceived.getCall(0).args[0];
-
-		const loadPromise = loader.load();
-
-		// Simulate receiving a markdown content-type response
-		headersListener(
-			{
-				url: uri.toString(),
-				resourceType: 'mainFrame',
-				responseHeaders: {
-					'Content-Type': ['text/markdown; charset=utf-8']
+			const loader = createWebPageLoader(uri);
+			// Use AX nodes that exceed MIN_CONTENT_LENGTH so the test only passes
+			// if the markdown branch short-circuits before accessibility extraction.
+			const longAXNodes: AXNode[] = [
+				{
+					nodeId: 'node1',
+					ignored: false,
+					role: { type: 'role', value: 'StaticText' },
+					name: {
+						type: 'string',
+						value: 'This is a long accessibility tree content that exceeds the minimum content length requirement of one hundred characters easily.'
+					}
 				}
-			},
-			() => { }
-		);
+			];
+			setupDebuggerMock({ axNodes: longAXNodes });
 
-		// Make executeJavaScript return markdown content
-		window.webContents.executeJavaScript.resolves('# Hello World\n\nThis is markdown content.');
+			// Get the onHeadersReceived listener to simulate markdown response
+			const headersListener = window.webContents.session.webRequest.onHeadersReceived.getCall(0).args[0];
 
-		window.webContents.emit('did-start-loading');
-		window.webContents.emit('did-finish-load');
+			const loadPromise = loader.load();
 
-		const result = await loadPromise;
+			// Simulate receiving a markdown content-type response
+			headersListener(
+				{
+					url: uri.toString(),
+					resourceType: 'mainFrame',
+					responseHeaders: {
+						'Content-Type': ['text/markdown; charset=utf-8']
+					}
+				},
+				() => {}
+			);
 
-		assert.strictEqual(result.status, 'ok');
-		assert.ok(result.result.includes('# Hello World'));
-		assert.ok(result.result.includes('This is markdown content.'));
-	}));
+			// Make executeJavaScript return markdown content
+			window.webContents.executeJavaScript.resolves('# Hello World\n\nThis is markdown content.');
+
+			window.webContents.emit('did-start-loading');
+			window.webContents.emit('did-finish-load');
+
+			const result = await loadPromise;
+
+			assert.strictEqual(result.status, 'ok');
+			assert.ok(result.result.includes('# Hello World'));
+			assert.ok(result.result.includes('This is markdown content.'));
+		}));
 
 	//#endregion
 
 	//#region Disposal Tests
 
-	test('disposes resources after load completes', () => runWithFakedTimers({ useFakeTimers: true }, async () => {
-		const uri = URI.parse('https://example.com/page');
+	test('disposes resources after load completes', () =>
+		runWithFakedTimers({ useFakeTimers: true }, async () => {
+			const uri = URI.parse('https://example.com/page');
 
-		const loader = createWebPageLoader(uri);
-		setupDebuggerMock();
+			const loader = createWebPageLoader(uri);
+			setupDebuggerMock();
 
-		const loadPromise = loader.load();
+			const loadPromise = loader.load();
 
-		window.webContents.emit('did-start-loading');
-		window.webContents.emit('did-finish-load');
+			window.webContents.emit('did-start-loading');
+			window.webContents.emit('did-finish-load');
 
-		await loadPromise;
+			await loadPromise;
 
-		// The loader should call destroy on the window when disposed
-		assert.ok(window.destroy.called);
-	}));
+			// The loader should call destroy on the window when disposed
+			assert.ok(window.destroy.called);
+		}));
 
 	//#endregion
 });

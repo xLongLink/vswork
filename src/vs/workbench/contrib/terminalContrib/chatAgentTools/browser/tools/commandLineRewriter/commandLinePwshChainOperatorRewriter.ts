@@ -10,9 +10,7 @@ import type { TreeSitterCommandParser } from '../../treeSitterCommandParser.js';
 import type { ICommandLineRewriter, ICommandLineRewriterOptions, ICommandLineRewriterResult } from './commandLineRewriter.js';
 
 export class CommandLinePwshChainOperatorRewriter extends Disposable implements ICommandLineRewriter {
-	constructor(
-		private readonly _treeSitterCommandParser: TreeSitterCommandParser,
-	) {
+	constructor(private readonly _treeSitterCommandParser: TreeSitterCommandParser) {
 		super();
 	}
 

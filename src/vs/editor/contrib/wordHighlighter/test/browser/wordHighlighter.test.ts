@@ -46,12 +46,22 @@ suite('DocumentHighlightProviders', () => {
 
 	test('keeps the first answer when merging is disabled', async () => {
 		const calls: string[] = [];
-		store.add(registry.register('*', {
-			provideDocumentHighlights: () => { calls.push('lower'); return [second]; }
-		}));
-		store.add(registry.register('plaintext', {
-			provideDocumentHighlights: () => { calls.push('higher'); return [first]; }
-		}));
+		store.add(
+			registry.register('*', {
+				provideDocumentHighlights: () => {
+					calls.push('lower');
+					return [second];
+				}
+			})
+		);
+		store.add(
+			registry.register('plaintext', {
+				provideDocumentHighlights: () => {
+					calls.push('higher');
+					return [first];
+				}
+			})
+		);
 
 		const result = await getOccurrencesAtPosition(registry, model, position, CancellationToken.None, false);
 		assert.deepStrictEqual({ calls, highlights: result?.get(model.uri) }, { calls: ['higher'], highlights: [first] });
@@ -59,12 +69,22 @@ suite('DocumentHighlightProviders', () => {
 
 	test('an empty answer still stops the default provider search', async () => {
 		const calls: string[] = [];
-		store.add(registry.register('*', {
-			provideDocumentHighlights: () => { calls.push('lower'); return [second]; }
-		}));
-		store.add(registry.register('plaintext', {
-			provideDocumentHighlights: () => { calls.push('higher'); return []; }
-		}));
+		store.add(
+			registry.register('*', {
+				provideDocumentHighlights: () => {
+					calls.push('lower');
+					return [second];
+				}
+			})
+		);
+		store.add(
+			registry.register('plaintext', {
+				provideDocumentHighlights: () => {
+					calls.push('higher');
+					return [];
+				}
+			})
+		);
 
 		const result = await getOccurrencesAtPosition(registry, model, position, CancellationToken.None, false);
 		assert.deepStrictEqual({ calls, highlights: result?.get(model.uri) }, { calls: ['higher'], highlights: [] });
@@ -80,12 +100,22 @@ suite('DocumentHighlightProviders', () => {
 		const higherHighlights = [first, first, text, unspecified];
 		Object.freeze(higherHighlights);
 
-		store.add(registry.register('*', {
-			provideDocumentHighlights: () => { calls.push('lower'); return lower.p; }
-		}));
-		store.add(registry.register('plaintext', {
-			provideDocumentHighlights: () => { calls.push('higher'); return higher.p; }
-		}));
+		store.add(
+			registry.register('*', {
+				provideDocumentHighlights: () => {
+					calls.push('lower');
+					return lower.p;
+				}
+			})
+		);
+		store.add(
+			registry.register('plaintext', {
+				provideDocumentHighlights: () => {
+					calls.push('higher');
+					return higher.p;
+				}
+			})
+		);
 
 		const pending = getOccurrencesAtPosition(registry, model, position, CancellationToken.None, true);
 		const callsBeforeCompletion = [...calls];
@@ -138,34 +168,51 @@ suite('DocumentHighlightProviders', () => {
 		const synchronousError = new Error('synchronous failure');
 		const asynchronousError = new Error('asynchronous failure');
 		store.add(registry.register('plaintext', { provideDocumentHighlights: () => [first] }));
-		store.add(registry.register('plaintext', { provideDocumentHighlights: () => { throw new CancellationError(); } }));
+		store.add(
+			registry.register('plaintext', {
+				provideDocumentHighlights: () => {
+					throw new CancellationError();
+				}
+			})
+		);
 		store.add(registry.register('plaintext', { provideDocumentHighlights: () => Promise.reject(asynchronousError) }));
-		store.add(registry.register('plaintext', { provideDocumentHighlights: () => { throw synchronousError; } }));
+		store.add(
+			registry.register('plaintext', {
+				provideDocumentHighlights: () => {
+					throw synchronousError;
+				}
+			})
+		);
 
 		const result = await getOccurrencesAtPosition(registry, model, position, CancellationToken.None, true);
-		assert.deepStrictEqual(
-			{ errors, highlights: result?.get(model.uri) },
-			{ errors: [synchronousError, asynchronousError], highlights: [first] }
-		);
+		assert.deepStrictEqual({ errors, highlights: result?.get(model.uri) }, { errors: [synchronousError, asynchronousError], highlights: [first] });
 	});
 
 	test('uses textual fallback only when no other provider matches', async () => {
 		let nonMatchingCalls = 0;
-		store.add(registry.register('javascript', {
-			provideDocumentHighlights: () => { nonMatchingCalls++; return [first]; }
-		}));
+		store.add(
+			registry.register('javascript', {
+				provideDocumentHighlights: () => {
+					nonMatchingCalls++;
+					return [first];
+				}
+			})
+		);
 		store.add(registry.register('*', new TextualDocumentHighlightProvider()));
 
 		const result = await getOccurrencesAtPosition(registry, model, position, CancellationToken.None, true);
-		assert.deepStrictEqual({ nonMatchingCalls, highlights: result?.get(model.uri) }, {
-			nonMatchingCalls: 0,
-			highlights: [
-				{ range: new Range(1, 1, 1, 5), kind: DocumentHighlightKind.Text },
-				{ range: new Range(1, 6, 1, 10), kind: DocumentHighlightKind.Text },
-				{ range: new Range(1, 11, 1, 15), kind: DocumentHighlightKind.Text },
-				{ range: new Range(2, 1, 2, 5), kind: DocumentHighlightKind.Text }
-			]
-		});
+		assert.deepStrictEqual(
+			{ nonMatchingCalls, highlights: result?.get(model.uri) },
+			{
+				nonMatchingCalls: 0,
+				highlights: [
+					{ range: new Range(1, 1, 1, 5), kind: DocumentHighlightKind.Text },
+					{ range: new Range(1, 6, 1, 10), kind: DocumentHighlightKind.Text },
+					{ range: new Range(1, 11, 1, 15), kind: DocumentHighlightKind.Text },
+					{ range: new Range(2, 1, 2, 5), kind: DocumentHighlightKind.Text }
+				]
+			}
+		);
 	});
 
 	test('keeps wildcard extension providers but excludes the built-in textual provider', async () => {
@@ -181,19 +228,33 @@ suite('DocumentHighlightProviders', () => {
 		store.add(registry.register('plaintext', { provideDocumentHighlights: () => undefined }));
 
 		const result = await getOccurrencesAtPosition(registry, model, position, CancellationToken.None, false);
-		assert.deepStrictEqual(result?.get(model.uri)?.map(highlight => highlight.range), [
-			new Range(1, 1, 1, 5), new Range(1, 6, 1, 10), new Range(1, 11, 1, 15), new Range(2, 1, 2, 5)
-		]);
+		assert.deepStrictEqual(
+			result?.get(model.uri)?.map(highlight => highlight.range),
+			[new Range(1, 1, 1, 5), new Range(1, 6, 1, 10), new Range(1, 11, 1, 15), new Range(2, 1, 2, 5)]
+		);
 	});
 
 	test('preserves exclusive document selectors', async () => {
 		const calls: string[] = [];
-		store.add(registry.register('*', {
-			provideDocumentHighlights: () => { calls.push('wildcard'); return [second]; }
-		}));
-		store.add(registry.register({ language: 'plaintext', exclusive: true }, {
-			provideDocumentHighlights: () => { calls.push('exclusive'); return [first]; }
-		}));
+		store.add(
+			registry.register('*', {
+				provideDocumentHighlights: () => {
+					calls.push('wildcard');
+					return [second];
+				}
+			})
+		);
+		store.add(
+			registry.register(
+				{ language: 'plaintext', exclusive: true },
+				{
+					provideDocumentHighlights: () => {
+						calls.push('exclusive');
+						return [first];
+					}
+				}
+			)
+		);
 
 		const result = await getOccurrencesAtPosition(registry, model, position, CancellationToken.None, true);
 		assert.deepStrictEqual({ calls, highlights: result?.get(model.uri) }, { calls: ['exclusive'], highlights: [first] });
@@ -203,7 +264,6 @@ suite('DocumentHighlightProviders', () => {
 		const result = await getOccurrencesAtPosition(registry, model, position, CancellationToken.None, true);
 		assert.strictEqual(result?.size, 0);
 	});
-
 });
 
 suite('WordHighlighterContribution', () => {
@@ -211,11 +271,16 @@ suite('WordHighlighterContribution', () => {
 	const first: DocumentHighlight = { range: new Range(1, 1, 1, 5), kind: DocumentHighlightKind.Read };
 	const second: DocumentHighlight = { range: new Range(1, 6, 1, 10), kind: DocumentHighlightKind.Write };
 
-	function withHighlighter(options: IEditorOptions, run: (editor: ITestCodeEditor, contribution: WordHighlighterContribution, services: TestInstantiationService) => Promise<void>, resource?: URI): Promise<void> {
+	function withHighlighter(
+		options: IEditorOptions,
+		run: (editor: ITestCodeEditor, contribution: WordHighlighterContribution, services: TestInstantiationService) => Promise<void>,
+		resource?: URI
+	): Promise<void> {
 		return runWithFakedTimers({ useFakeTimers: true }, async () => {
-			const services = createCodeEditorServices(store, new ServiceCollection(
-				[IConfigurationService, new TestConfigurationService({ 'editor.occurrencesHighlightDelay': 0 })]
-			));
+			const services = createCodeEditorServices(
+				store,
+				new ServiceCollection([IConfigurationService, new TestConfigurationService({ 'editor.occurrencesHighlightDelay': 0 })])
+			);
 			const model = store.add(services.get(IModelService).createModel('word word word', null, resource));
 			const editor = store.add(instantiateTestCodeEditor(services, model, options));
 			const contribution = store.add(editor.registerAndInstantiateContribution(WordHighlighterContribution.ID, WordHighlighterContribution));
@@ -229,13 +294,21 @@ suite('WordHighlighterContribution', () => {
 		});
 	}
 
-	async function renderHighlights(editor: ITestCodeEditor, contribution: WordHighlighterContribution, services: TestInstantiationService): Promise<ResourceMap<string[]>> {
-		store.add(services.get(ILanguageFeaturesService).documentHighlightProvider.register('*', {
-			provideDocumentHighlights: () => [first]
-		}));
+	async function renderHighlights(
+		editor: ITestCodeEditor,
+		contribution: WordHighlighterContribution,
+		services: TestInstantiationService
+	): Promise<ResourceMap<string[]>> {
+		store.add(
+			services.get(ILanguageFeaturesService).documentHighlightProvider.register('*', {
+				provideDocumentHighlights: () => [first]
+			})
+		);
 		const model = editor.getModel();
 		const highlighter = contribution.wordHighlighter!;
-		const rendered = Event.toPromise(Event.filter(model.onDidChangeDecorations, () => model.getAllDecorations().some(decoration => decoration.options.description === 'word-highlight')));
+		const rendered = Event.toPromise(
+			Event.filter(model.onDidChangeDecorations, () => model.getAllDecorations().some(decoration => decoration.options.description === 'word-highlight'))
+		);
 		highlighter.trigger();
 		await rendered;
 		const ids = Reflect.get(highlighter.constructor, 'storedDecorationIDs') as ResourceMap<string[]>;
@@ -278,44 +351,60 @@ suite('WordHighlighterContribution', () => {
 	});
 
 	test('preserves stored decoration IDs until the last editor using a model detaches', async () => {
-		await withHighlighter({}, async (editor, contribution, services) => {
-			const model = editor.getModel();
-			const otherEditor = store.add(instantiateTestCodeEditor(services, model));
-			const otherContribution = store.add(otherEditor.registerAndInstantiateContribution(WordHighlighterContribution.ID, WordHighlighterContribution));
-			const focusedModel = store.add(services.get(IModelService).createModel('other', null));
-			store.add(instantiateTestCodeEditor(services, focusedModel));
-			const ids = await renderHighlights(editor, contribution, services);
-			assert.ok(editor instanceof TestCodeEditor);
-			assert.ok(otherEditor instanceof TestCodeEditor);
-			editor.setHasTextFocus(false);
-			otherEditor.setHasTextFocus(false);
+		await withHighlighter(
+			{},
+			async (editor, contribution, services) => {
+				const model = editor.getModel();
+				const otherEditor = store.add(instantiateTestCodeEditor(services, model));
+				const otherContribution = store.add(
+					otherEditor.registerAndInstantiateContribution(WordHighlighterContribution.ID, WordHighlighterContribution)
+				);
+				const focusedModel = store.add(services.get(IModelService).createModel('other', null));
+				store.add(instantiateTestCodeEditor(services, focusedModel));
+				const ids = await renderHighlights(editor, contribution, services);
+				assert.ok(editor instanceof TestCodeEditor);
+				assert.ok(otherEditor instanceof TestCodeEditor);
+				editor.setHasTextFocus(false);
+				otherEditor.setHasTextFocus(false);
 
-			editor.setModel(null);
+				editor.setModel(null);
 
-			assert.deepStrictEqual({ retained: ids.has(model.uri), otherHighlights: otherContribution.saveViewState() }, { retained: true, otherHighlights: true });
-			otherEditor.setModel(null);
-			assert.strictEqual(ids.has(model.uri), false);
-		}, URI.from({ scheme: Schemas.vscodeNotebookCell, path: '/shared-cell' }));
+				assert.deepStrictEqual(
+					{ retained: ids.has(model.uri), otherHighlights: otherContribution.saveViewState() },
+					{ retained: true, otherHighlights: true }
+				);
+				otherEditor.setModel(null);
+				assert.strictEqual(ids.has(model.uri), false);
+			},
+			URI.from({ scheme: Schemas.vscodeNotebookCell, path: '/shared-cell' })
+		);
 	});
 
 	test('releases stored decoration IDs when the remaining editor has no highlighter', async () => {
-		await withHighlighter({}, async (editor, contribution, services) => {
-			const model = editor.getModel();
-			const otherEditor = store.add(instantiateTestCodeEditor(services, model));
-			const focusedModel = store.add(services.get(IModelService).createModel('other', null));
-			store.add(instantiateTestCodeEditor(services, focusedModel));
-			const ids = await renderHighlights(editor, contribution, services);
-			assert.ok(editor instanceof TestCodeEditor);
-			assert.ok(otherEditor instanceof TestCodeEditor);
-			editor.setHasTextFocus(false);
-			otherEditor.setHasTextFocus(false);
+		await withHighlighter(
+			{},
+			async (editor, contribution, services) => {
+				const model = editor.getModel();
+				const otherEditor = store.add(instantiateTestCodeEditor(services, model));
+				const focusedModel = store.add(services.get(IModelService).createModel('other', null));
+				store.add(instantiateTestCodeEditor(services, focusedModel));
+				const ids = await renderHighlights(editor, contribution, services);
+				assert.ok(editor instanceof TestCodeEditor);
+				assert.ok(otherEditor instanceof TestCodeEditor);
+				editor.setHasTextFocus(false);
+				otherEditor.setHasTextFocus(false);
 
-			editor.setModel(null);
-			const retainedAfterOwnerDetach = ids.has(model.uri);
-			otherEditor.setModel(null);
+				editor.setModel(null);
+				const retainedAfterOwnerDetach = ids.has(model.uri);
+				otherEditor.setModel(null);
 
-			assert.deepStrictEqual({ retainedAfterOwnerDetach, retainedAfterLastDetach: ids.has(model.uri) }, { retainedAfterOwnerDetach: false, retainedAfterLastDetach: false });
-		}, URI.from({ scheme: Schemas.vscodeNotebookCell, path: '/shared-cell-without-highlighter' }));
+				assert.deepStrictEqual(
+					{ retainedAfterOwnerDetach, retainedAfterLastDetach: ids.has(model.uri) },
+					{ retainedAfterOwnerDetach: false, retainedAfterLastDetach: false }
+				);
+			},
+			URI.from({ scheme: Schemas.vscodeNotebookCell, path: '/shared-cell-without-highlighter' })
+		);
 	});
 
 	test('cancels in-flight merged results when the setting is disabled', async () => {
@@ -323,9 +412,14 @@ suite('WordHighlighterContribution', () => {
 			const providers = services.get(ILanguageFeaturesService).documentHighlightProvider;
 			const pending = new DeferredPromise<DocumentHighlight[]>();
 			let requestToken: CancellationToken | undefined;
-			store.add(providers.register('*', {
-				provideDocumentHighlights: (_model, _position, token) => { requestToken = token; return pending.p; }
-			}));
+			store.add(
+				providers.register('*', {
+					provideDocumentHighlights: (_model, _position, token) => {
+						requestToken = token;
+						return pending.p;
+					}
+				})
+			);
 			store.add(providers.register('plaintext', { provideDocumentHighlights: () => [first] }));
 
 			contribution.wordHighlighter?.trigger();
@@ -336,19 +430,21 @@ suite('WordHighlighterContribution', () => {
 			await timeout(0);
 			contribution.moveNext();
 
-			assert.deepStrictEqual(
-				{ cancelled: requestToken?.isCancellationRequested, column: editor.getPosition().column },
-				{ cancelled: true, column: 1 }
-			);
+			assert.deepStrictEqual({ cancelled: requestToken?.isCancellationRequested, column: editor.getPosition().column }, { cancelled: true, column: 1 });
 		});
 	});
 
 	test('does not start highlighting when occurrences are disabled', async () => {
 		await withHighlighter({ occurrencesHighlight: 'off' }, async (editor, contribution, services) => {
 			let calls = 0;
-			store.add(services.get(ILanguageFeaturesService).documentHighlightProvider.register('*', {
-				provideDocumentHighlights: () => { calls++; return [first]; }
-			}));
+			store.add(
+				services.get(ILanguageFeaturesService).documentHighlightProvider.register('*', {
+					provideDocumentHighlights: () => {
+						calls++;
+						return [first];
+					}
+				})
+			);
 
 			editor.updateOptions({ occurrencesHighlightFromAllProviders: true });
 			await timeout(0);
@@ -362,15 +458,17 @@ suite('WordHighlighterContribution', () => {
 			const pending = new DeferredPromise<DocumentHighlight[]>();
 			let initialToken: CancellationToken | undefined;
 			const providers = services.get(ILanguageFeaturesService).documentHighlightProvider;
-			store.add(providers.register('*', {
-				provideDocumentHighlights: (model, _position, token) => {
-					if (model === initialModel) {
-						initialToken = token;
-						return pending.p;
+			store.add(
+				providers.register('*', {
+					provideDocumentHighlights: (model, _position, token) => {
+						if (model === initialModel) {
+							initialToken = token;
+							return pending.p;
+						}
+						return [second];
 					}
-					return [second];
-				}
-			}));
+				})
+			);
 			store.add(providers.register('plaintext', { provideDocumentHighlights: () => [first] }));
 
 			contribution.wordHighlighter?.trigger();
@@ -382,10 +480,7 @@ suite('WordHighlighterContribution', () => {
 			await timeout(0);
 			contribution.moveNext();
 
-			assert.deepStrictEqual(
-				{ cancelled: initialToken?.isCancellationRequested, column: editor.getPosition().column },
-				{ cancelled: true, column: 6 }
-			);
+			assert.deepStrictEqual({ cancelled: initialToken?.isCancellationRequested, column: editor.getPosition().column }, { cancelled: true, column: 6 });
 		});
 	});
 });

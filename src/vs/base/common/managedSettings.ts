@@ -52,7 +52,9 @@ export interface IStrictMarketplaceSource {
  * so `__proto__` / `constructor` / `prototype` keys are skipped to avoid prototype pollution
  * (mirroring the guard in the managed-settings normalizer's string-map encoder).
  */
-export function extraKnownMarketplacesToConfigDict(entries: readonly (string | IExtraKnownMarketplaceEntry)[] | undefined): ExtraKnownMarketplacesConfigDict | undefined {
+export function extraKnownMarketplacesToConfigDict(
+	entries: readonly (string | IExtraKnownMarketplaceEntry)[] | undefined
+): ExtraKnownMarketplacesConfigDict | undefined {
 	if (!entries?.length) {
 		return undefined;
 	}
@@ -70,7 +72,8 @@ export function extraKnownMarketplacesToConfigDict(entries: readonly (string | I
 			const s = entry.source;
 			const base = s.source === 'github' ? s.repo : s.url;
 			const source = s.ref ? `${base}#${s.ref}` : base;
-			obj[entry.name] = entry.autoUpdate === undefined ? source : JSON.stringify({ source, autoUpdate: entry.autoUpdate } satisfies IExtraKnownMarketplaceConfigValue);
+			obj[entry.name] =
+				entry.autoUpdate === undefined ? source : JSON.stringify({ source, autoUpdate: entry.autoUpdate } satisfies IExtraKnownMarketplaceConfigValue);
 		}
 	}
 	return obj;

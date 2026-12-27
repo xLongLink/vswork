@@ -9,5 +9,5 @@
  */
 export const enum CopilotConnectorToolId {
 	List = 'vscode_listConnectors',
-	Suggest = 'vscode_suggestConnector',
+	Suggest = 'vscode_suggestConnector'
 }

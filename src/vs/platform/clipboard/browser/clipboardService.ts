@@ -23,7 +23,6 @@ import { ILogService } from '../../log/common/log.js';
 const vscodeResourcesMime = 'application/vnd.code.resources';
 
 export class BrowserClipboardService extends Disposable implements IClipboardService {
-
 	declare readonly _serviceBrand: undefined;
 
 	constructor(
@@ -40,9 +39,15 @@ export class BrowserClipboardService extends Disposable implements IClipboardSer
 		// copied resources: since we keep resources in memory
 		// and not in the clipboard, we have to invalidate
 		// that state when the user copies other data.
-		this._register(Event.runAndSubscribe(onDidRegisterWindow, ({ window, disposables }) => {
-			disposables.add(addDisposableListener(window.document, 'copy', () => this.clearResourcesState()));
-		}, { window: mainWindow, disposables: this._store }));
+		this._register(
+			Event.runAndSubscribe(
+				onDidRegisterWindow,
+				({ window, disposables }) => {
+					disposables.add(addDisposableListener(window.document, 'copy', () => this.clearResourcesState()));
+				},
+				{ window: mainWindow, disposables: this._store }
+			)
+		);
 	}
 
 	triggerPaste(): Promise<void> | undefined {
@@ -79,9 +84,7 @@ export class BrowserClipboardService extends Disposable implements IClipboardSer
 
 		// Start the write synchronously and let the clipboard wait for the image data
 		const image = Promise.resolve(data).then(bytes => new Blob([bytes as Uint8Array<ArrayBuffer>], { type: 'image/png' }));
-		await getActiveWindow().navigator.clipboard.write([
-			new ClipboardItem({ 'image/png': image })
-		]);
+		await getActiveWindow().navigator.clipboard.write([new ClipboardItem({ 'image/png': image })]);
 	}
 
 	private webKitPendingClipboardWritePromise: DeferredPromise<string> | undefined;
@@ -120,20 +123,29 @@ export class BrowserClipboardService extends Disposable implements IClipboardSer
 			// This allows us to pass in a Promise that will either be cancelled by another event or
 			// resolved with the contents of the first call to this.writeText.
 			// see https://developer.mozilla.org/en-US/docs/Web/API/ClipboardItem/ClipboardItem#parameters
-			clipboard.write([new ClipboardItem({
-				'text/plain': currentWritePromise.p,
-			})]).catch(async err => {
-				if (!(err instanceof Error) || err.name !== 'NotAllowedError' || !currentWritePromise.isRejected) {
-					this.logService.error(err);
-				}
-			});
+			clipboard
+				.write([
+					new ClipboardItem({
+						'text/plain': currentWritePromise.p
+					})
+				])
+				.catch(async err => {
+					if (!(err instanceof Error) || err.name !== 'NotAllowedError' || !currentWritePromise.isRejected) {
+						this.logService.error(err);
+					}
+				});
 		};
 
-
-		this._register(Event.runAndSubscribe(this.layoutService.onDidAddContainer, ({ container, disposables }) => {
-			disposables.add(addDisposableListener(container, 'click', handler));
-			disposables.add(addDisposableListener(container, 'keydown', handler));
-		}, { container: this.layoutService.mainContainer, disposables: this._store }));
+		this._register(
+			Event.runAndSubscribe(
+				this.layoutService.onDidAddContainer,
+				({ container, disposables }) => {
+					disposables.add(addDisposableListener(container, 'click', handler));
+					disposables.add(addDisposableListener(container, 'keydown', handler));
+				},
+				{ container: this.layoutService.mainContainer, disposables: this._store }
+			)
+		);
 	}
 
 	private readonly mapTextToType = new Map<string, string>(); // unsupported in web (only in-memory)
@@ -239,9 +251,7 @@ export class BrowserClipboardService extends Disposable implements IClipboardSer
 		try {
 			await getActiveWindow().navigator.clipboard.write([
 				new ClipboardItem({
-					[`web ${vscodeResourcesMime}`]: new Blob([
-						JSON.stringify(resources.map(x => x.toJSON()))
-					], {
+					[`web ${vscodeResourcesMime}`]: new Blob([JSON.stringify(resources.map(x => x.toJSON()))], {
 						type: vscodeResourcesMime
 					})
 				})

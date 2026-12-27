@@ -43,9 +43,7 @@ export function parseConfigurationVariable(value: string, start: number): { repl
 	// `${:}` is the shorthand for `${pathListSeparator}`, so its colon is the name, not a separator
 	const colon = inner === ':' ? -1 : inner.indexOf(':');
 	return {
-		replacement: colon === -1
-			? { id, name: inner, inner }
-			: { id, inner, name: inner.slice(0, colon), arg: inner.slice(colon + 1) },
+		replacement: colon === -1 ? { id, name: inner, inner } : { id, inner, name: inner.slice(0, colon), arg: inner.slice(colon + 1) },
 		end
 	};
 }

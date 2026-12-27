@@ -11,8 +11,39 @@ import * as path from '../../../../base/common/path.js';
 import * as resources from '../../../../base/common/resources.js';
 import { URI } from '../../../../base/common/uri.js';
 import { FolderQuerySearchTree } from './folderQuerySearchTree.js';
-import { DEFAULT_MAX_SEARCH_RESULTS, hasSiblingPromiseFn, IAITextQuery, IFileMatch, IFolderQuery, excludeToGlobPattern, IPatternInfo, ISearchCompleteStats, ITextQuery, ITextSearchContext, ITextSearchMatch, ITextSearchResult, ITextSearchStats, QueryGlobTester, QueryType, resolvePatternsForProvider, resolveExcludePatternsForProvider, resolveExcludeExceptionsForProvider, ISearchRange, DEFAULT_TEXT_SEARCH_PREVIEW_OPTIONS } from './search.js';
-import { TextSearchComplete2, TextSearchMatch2, TextSearchProvider2, TextSearchProviderOptions, TextSearchQuery2, TextSearchResult2, AITextSearchProvider, AISearchResult, AISearchKeyword } from './searchExtTypes.js';
+import {
+	DEFAULT_MAX_SEARCH_RESULTS,
+	hasSiblingPromiseFn,
+	IAITextQuery,
+	IFileMatch,
+	IFolderQuery,
+	excludeToGlobPattern,
+	IPatternInfo,
+	ISearchCompleteStats,
+	ITextQuery,
+	ITextSearchContext,
+	ITextSearchMatch,
+	ITextSearchResult,
+	ITextSearchStats,
+	QueryGlobTester,
+	QueryType,
+	resolvePatternsForProvider,
+	resolveExcludePatternsForProvider,
+	resolveExcludeExceptionsForProvider,
+	ISearchRange,
+	DEFAULT_TEXT_SEARCH_PREVIEW_OPTIONS
+} from './search.js';
+import {
+	TextSearchComplete2,
+	TextSearchMatch2,
+	TextSearchProvider2,
+	TextSearchProviderOptions,
+	TextSearchQuery2,
+	TextSearchResult2,
+	AITextSearchProvider,
+	AISearchResult,
+	AISearchKeyword
+} from './searchExtTypes.js';
 import { supportsExcludeExceptions, TextSearchProviderFolderOptionsRipgrep } from './searchExtTypesInternal.js';
 
 export interface IFileUtils {
@@ -20,11 +51,13 @@ export interface IFileUtils {
 	toCanonicalName: (encoding: string) => string;
 }
 interface IAITextQueryProviderPair {
-	query: IAITextQuery; provider: AITextSearchProvider;
+	query: IAITextQuery;
+	provider: AITextSearchProvider;
 }
 
 interface ITextQueryProviderPair {
-	query: ITextQuery; provider: TextSearchProvider2;
+	query: ITextQuery;
+	provider: TextSearchProvider2;
 }
 interface FolderQueryInfo {
 	queryTester: QueryGlobTester;
@@ -33,15 +66,16 @@ interface FolderQueryInfo {
 }
 
 export class TextSearchManager {
-
 	private collector: TextSearchResultsCollector | null = null;
 
 	private isLimitHit = false;
 	private resultCount = 0;
 
-	constructor(private queryProviderPair: IAITextQueryProviderPair | ITextQueryProviderPair,
+	constructor(
+		private queryProviderPair: IAITextQueryProviderPair | ITextQueryProviderPair,
 		private fileUtils: IFileUtils,
-		private processType: ITextSearchStats['type']) { }
+		private processType: ITextSearchStats['type']
+	) {}
 
 	private get query() {
 		return this.queryProviderPair.query;
@@ -54,7 +88,11 @@ export class TextSearchManager {
 		return this.query.maxResults ?? DEFAULT_MAX_SEARCH_RESULTS;
 	}
 
-	search(onProgress: (matches: IFileMatch[]) => void, token: CancellationToken, onKeywordResult?: (keyword: AISearchKeyword) => void): Promise<ISearchCompleteStats> {
+	search(
+		onProgress: (matches: IFileMatch[]) => void,
+		token: CancellationToken,
+		onKeywordResult?: (keyword: AISearchKeyword) => void
+	): Promise<ISearchCompleteStats> {
 		const folderQueries = this.query.folderQueries || [];
 		const tokenSource = new CancellationTokenSource(token);
 
@@ -92,38 +130,42 @@ export class TextSearchManager {
 			};
 
 			// For each root folder
-			this.doSearch(folderQueries, onResult, tokenSource.token, onKeywordResult).then(result => {
-				tokenSource.dispose();
-				this.collector!.flush();
+			this.doSearch(folderQueries, onResult, tokenSource.token, onKeywordResult).then(
+				result => {
+					tokenSource.dispose();
+					this.collector!.flush();
 
-				resolve({
-					limitHit: this.isLimitHit || result?.limitHit,
-					messages: this.getMessagesFromResults(result),
-					stats: {
-						type: this.processType
-					}
-				});
-			}, (err: Error) => {
-				tokenSource.dispose();
-				const errMsg = toErrorMessage(err);
-				reject(new Error(errMsg));
-			});
+					resolve({
+						limitHit: this.isLimitHit || result?.limitHit,
+						messages: this.getMessagesFromResults(result),
+						stats: {
+							type: this.processType
+						}
+					});
+				},
+				(err: Error) => {
+					tokenSource.dispose();
+					const errMsg = toErrorMessage(err);
+					reject(new Error(errMsg));
+				}
+			);
 		});
 	}
 
 	private getMessagesFromResults(result: TextSearchComplete2 | null | undefined) {
-		if (!result?.message) { return []; }
-		if (Array.isArray(result.message)) { return result.message; }
+		if (!result?.message) {
+			return [];
+		}
+		if (Array.isArray(result.message)) {
+			return result.message;
+		}
 		return [result.message];
 	}
 
 	private resultSize(result: TextSearchResult2): number {
 		if (result instanceof TextSearchMatch2) {
-			return Array.isArray(result.ranges) ?
-				result.ranges.length :
-				1;
-		}
-		else {
+			return Array.isArray(result.ranges) ? result.ranges.length : 1;
+		} else {
 			// #104400 context lines shoudn't count towards result count
 			return 0;
 		}
@@ -133,7 +175,12 @@ export class TextSearchManager {
 		return new TextSearchMatch2(result.uri, result.ranges.slice(0, size), result.previewText);
 	}
 
-	private async doSearch(folderQueries: IFolderQuery<URI>[], onResult: (result: TextSearchResult2, folderIdx: number) => void, token: CancellationToken, onKeywordResult?: (keyword: AISearchKeyword) => void): Promise<TextSearchComplete2 | null | undefined> {
+	private async doSearch(
+		folderQueries: IFolderQuery<URI>[],
+		onResult: (result: TextSearchResult2, folderIdx: number) => void,
+		token: CancellationToken,
+		onKeywordResult?: (keyword: AISearchKeyword) => void
+	): Promise<TextSearchComplete2 | null | undefined> {
 		const folderMappings: FolderQuerySearchTree<FolderQueryInfo> = new FolderQuerySearchTree<FolderQueryInfo>(
 			folderQueries,
 			(fq, i) => {
@@ -154,11 +201,12 @@ export class TextSearchManager {
 					}
 					const folderQuery = folderMappings.findQueryFragmentAwareSubstr(result.uri);
 					if (folderQuery?.folder?.scheme) {
-						const hasSibling = folderQuery.folder.scheme === Schemas.file ?
-							hasSiblingPromiseFn(() => {
-								return this.fileUtils.readdir(resources.dirname(result.uri));
-							}) :
-							undefined;
+						const hasSibling =
+							folderQuery.folder.scheme === Schemas.file
+								? hasSiblingPromiseFn(() => {
+										return this.fileUtils.readdir(resources.dirname(result.uri));
+									})
+								: undefined;
 
 						const relativePath = resources.relativePath(folderQuery.folder, result.uri);
 						if (relativePath) {
@@ -170,7 +218,8 @@ export class TextSearchManager {
 										if (isIncluded) {
 											onResult(result, folderQuery.folderIdx);
 										}
-									}));
+									})
+								);
 							} else if (included) {
 								onResult(result, folderQuery.folderIdx);
 							}
@@ -186,14 +235,24 @@ export class TextSearchManager {
 			maxFileSize: this.query.maxFileSize,
 			maxResults: this.maxResults,
 			previewOptions: this.query.previewOptions ?? DEFAULT_TEXT_SEARCH_PREVIEW_OPTIONS,
-			surroundingContext: this.query.surroundingContext ?? 0,
+			surroundingContext: this.query.surroundingContext ?? 0
 		};
 
 		let result;
 		if (this.queryProviderPair.query.type === QueryType.aiText) {
-			result = await (this.queryProviderPair as IAITextQueryProviderPair).provider.provideAITextSearchResults(this.queryProviderPair.query.contentPattern, searchOptions, progress, token);
+			result = await (this.queryProviderPair as IAITextQueryProviderPair).provider.provideAITextSearchResults(
+				this.queryProviderPair.query.contentPattern,
+				searchOptions,
+				progress,
+				token
+			);
 		} else {
-			result = await (this.queryProviderPair as ITextQueryProviderPair).provider.provideTextSearchResults(patternInfoToQuery(this.queryProviderPair.query.contentPattern), searchOptions, progress, token);
+			result = await (this.queryProviderPair as ITextQueryProviderPair).provider.provideTextSearchResults(
+				patternInfoToQuery(this.queryProviderPair.query.contentPattern),
+				searchOptions,
+				progress,
+				token
+			);
 		}
 		if (testingPs.length) {
 			await Promise.all(testingPs);
@@ -211,10 +270,12 @@ export class TextSearchManager {
 		}));
 
 		if (!excludePattern || excludePattern.length === 0) {
-			excludePattern = [{
-				folder: undefined,
-				patterns: resolveExcludePatternsForProvider(this.query.excludePattern, undefined)
-			}];
+			excludePattern = [
+				{
+					folder: undefined,
+					patterns: resolveExcludePatternsForProvider(this.query.excludePattern, undefined)
+				}
+			];
 		}
 		const excludes = excludeToGlobPattern(excludePattern);
 
@@ -229,7 +290,7 @@ export class TextSearchManager {
 			},
 			followSymlinks: !fq.ignoreSymlinks,
 			encoding: (fq.fileEncoding && this.fileUtils.toCanonicalName(fq.fileEncoding)) ?? '',
-			ignoreGlobCase: this.query.ignoreGlobCase || fq.ignoreGlobCase,
+			ignoreGlobCase: this.query.ignoreGlobCase || fq.ignoreGlobCase
 		};
 
 		if (supportsExcludeExceptions(this.queryProviderPair.provider)) {
@@ -291,9 +352,7 @@ export class TextSearchResultsCollector {
 	}
 
 	private pushToCollector(): void {
-		const size = this._currentFileMatch && this._currentFileMatch.results ?
-			this._currentFileMatch.results.length :
-			0;
+		const size = this._currentFileMatch && this._currentFileMatch.results ? this._currentFileMatch.results.length : 0;
 		this._batchedCollector.addItem(this._currentFileMatch!, size);
 	}
 
@@ -324,8 +383,8 @@ function extensionResultToFrontendResult(data: TextSearchResult2): ITextSearchRe
 					startColumn: r.sourceRange.start.character,
 					endLineNumber: r.sourceRange.end.line,
 					endColumn: r.sourceRange.end.character
-				} satisfies ISearchRange,
-			})),
+				} satisfies ISearchRange
+			}))
 		} satisfies ITextSearchMatch;
 	} else {
 		return {
@@ -334,7 +393,6 @@ function extensionResultToFrontendResult(data: TextSearchResult2): ITextSearchRe
 		} satisfies ITextSearchContext;
 	}
 }
-
 
 /**
  * Collects items that have a size - before the cumulative size of collected items reaches START_BATCH_AFTER_COUNT, the callback is called for every
@@ -353,8 +411,10 @@ export class BatchedCollector<T> {
 	private batchSize = 0;
 	private timeoutHandle: Timeout | undefined;
 
-	constructor(private maxBatchSize: number, private cb: (items: T[]) => void) {
-	}
+	constructor(
+		private maxBatchSize: number,
+		private cb: (items: T[]) => void
+	) {}
 
 	addItem(item: T, size: number): void {
 		if (!item) {

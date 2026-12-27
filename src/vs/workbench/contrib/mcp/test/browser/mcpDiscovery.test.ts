@@ -23,11 +23,11 @@ suite('Workbench - MCP - Discovery Policy', () => {
 
 	test('managed allowlist presence replaces registry discovery restrictions and responds to policy removal', async () => {
 		const policy: Record<string, unknown> = {};
-		const configurationService = new class extends TestConfigurationService {
+		const configurationService = new (class extends TestConfigurationService {
 			override inspect<T>(key: string): IConfigurationValue<T> {
 				return { ...super.inspect<T>(key), policyValue: policy[key] as T | undefined };
 			}
-		}({ [mcpAccessConfig]: McpAccessValue.Registry });
+		})({ [mcpAccessConfig]: McpAccessValue.Registry });
 		store.add(configurationService.onDidChangeConfigurationEmitter);
 		const active = new Set<string>();
 		class TestDiscovery extends Disposable implements IMcpDiscovery {
@@ -40,15 +40,16 @@ suite('Workbench - MCP - Discovery Policy', () => {
 				this._register(toDisposable(() => active.delete(name)));
 			}
 		}
-		const descriptors = sinon.stub(mcpDiscoveryRegistry, 'getAll').returns([
-			new SyncDescriptor(TestDiscovery, [true]), new SyncDescriptor(TestDiscovery, [false])
-		]);
+		const descriptors = sinon
+			.stub(mcpDiscoveryRegistry, 'getAll')
+			.returns([new SyncDescriptor(TestDiscovery, [true]), new SyncDescriptor(TestDiscovery, [false])]);
 		store.add(toDisposable(() => descriptors.restore()));
 		const allowedMcpServersService = store.add(new AllowedMcpServersService(configurationService));
-		const instantiationService = store.add(new TestInstantiationService(new ServiceCollection(
-			[IConfigurationService, configurationService],
-			[IAllowedMcpServersService, allowedMcpServersService],
-		)));
+		const instantiationService = store.add(
+			new TestInstantiationService(
+				new ServiceCollection([IConfigurationService, configurationService], [IAllowedMcpServersService, allowedMcpServersService])
+			)
+		);
 		store.add(instantiationService.createInstance(McpDiscovery));
 		const snapshots = [[...active]];
 		const update = async (key: string, value: unknown, managed: boolean) => {
@@ -58,7 +59,7 @@ suite('Workbench - MCP - Discovery Policy', () => {
 				source: ConfigurationTarget.DEFAULT,
 				affectedKeys: new Set([key]),
 				change: { keys: [key], overrides: [] },
-				affectsConfiguration: candidate => candidate === key,
+				affectsConfiguration: candidate => candidate === key
 			});
 			snapshots.push([...active]);
 		};
@@ -68,9 +69,6 @@ suite('Workbench - MCP - Discovery Policy', () => {
 		await update(mcpAllowedServersConfig, undefined, true);
 		await update(COPILOT_ALLOW_MANAGED_MCP_SERVERS_ONLY_CONFIG, true, true);
 		await update(mcpAccessConfig, McpAccessValue.None, true);
-		assert.deepStrictEqual(snapshots, [
-			['gallery'], ['gallery'], ['gallery', 'other'], ['gallery', 'other'],
-			['gallery'], ['gallery', 'other'], [],
-		]);
+		assert.deepStrictEqual(snapshots, [['gallery'], ['gallery'], ['gallery', 'other'], ['gallery', 'other'], ['gallery'], ['gallery', 'other'], []]);
 	});
 });

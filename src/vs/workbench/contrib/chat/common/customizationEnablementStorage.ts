@@ -48,7 +48,12 @@ export function migrateCustomizationEnablementToApplicationStorage(storageServic
 
 	// Mark migrated even when a profile value is unreadable. The owners already treat such a
 	// value as empty, and retrying later could merge stale choices over newer shared ones.
-	storageService.store(CUSTOMIZATION_ENABLEMENT_MIGRATED_PROFILES_KEY, JSON.stringify([...migratedProfiles, profile.id]), StorageScope.APPLICATION, StorageTarget.MACHINE);
+	storageService.store(
+		CUSTOMIZATION_ENABLEMENT_MIGRATED_PROFILES_KEY,
+		JSON.stringify([...migratedProfiles, profile.id]),
+		StorageScope.APPLICATION,
+		StorageTarget.MACHINE
+	);
 }
 
 function mergeIntoApplication(storageService: IStorageService, key: string, merge: Merge): void {
@@ -123,7 +128,7 @@ type ToolEnablementRecord = Record<string, boolean>;
 type ToolSetEnablementShape = Record<string, { toolSets?: ToolEnablementRecord; tools?: ToolEnablementRecord }>;
 
 function asToolSetEnablement(value: unknown): ToolSetEnablementShape | undefined {
-	return value && typeof value === 'object' && !Array.isArray(value) ? value as ToolSetEnablementShape : undefined;
+	return value && typeof value === 'object' && !Array.isArray(value) ? (value as ToolSetEnablementShape) : undefined;
 }
 
 function mergeOffWins(target: ToolEnablementRecord, source: ToolEnablementRecord | undefined): void {
@@ -146,7 +151,7 @@ function mergeToolSetEnablement(applicationValue: string | undefined, profileVal
 	const merged: Record<string, { toolSets: ToolEnablementRecord; tools: ToolEnablementRecord }> = {};
 	for (const state of [applicationState, profileState]) {
 		for (const [sessionType, entry] of Object.entries(state)) {
-			const target = merged[sessionType] ??= { toolSets: {}, tools: {} };
+			const target = (merged[sessionType] ??= { toolSets: {}, tools: {} });
 			mergeOffWins(target.toolSets, entry?.toolSets);
 			mergeOffWins(target.tools, entry?.tools);
 		}

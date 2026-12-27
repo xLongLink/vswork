@@ -33,13 +33,12 @@ export const ATTACH_INSTRUCTIONS_ACTION_ID = 'workbench.action.chat.attach.instr
  */
 export const CONFIGURE_INSTRUCTIONS_ACTION_ID = 'workbench.action.chat.configure.instructions';
 
-
 class ManageInstructionsFilesAction extends Action2 {
 	constructor() {
 		super({
 			id: CONFIGURE_INSTRUCTIONS_ACTION_ID,
-			title: localize2('configure-instructions', "Configure Instructions & Rules..."),
-			shortTitle: localize2('configure-instructions.short', "Instructions & Rules"),
+			title: localize2('configure-instructions', 'Configure Instructions & Rules...'),
+			shortTitle: localize2('configure-instructions.short', 'Instructions & Rules'),
 			icon: Codicon.bookmark,
 			f1: true,
 			precondition: ChatContextKeys.enabled,
@@ -47,24 +46,18 @@ class ManageInstructionsFilesAction extends Action2 {
 		});
 	}
 
-	public override async run(
-		accessor: ServicesAccessor,
-	): Promise<void> {
+	public override async run(accessor: ServicesAccessor): Promise<void> {
 		const openerService = accessor.get(IOpenerService);
 		const instaService = accessor.get(IInstantiationService);
 
 		const pickers = instaService.createInstance(PromptFilePickers);
 
-		const placeholder = localize(
-			'commands.prompt.manage-dialog.placeholder',
-			'Select the instructions file to open'
-		);
+		const placeholder = localize('commands.prompt.manage-dialog.placeholder', 'Select the instructions file to open');
 
 		const result = await pickers.selectPromptFile({ placeholder, type: PromptsType.instructions, optionEdit: false });
 		if (result !== undefined) {
 			await openerService.open(result.promptFile);
 		}
-
 	}
 }
 
@@ -78,26 +71,20 @@ export function registerAttachPromptActions(): DisposableStore {
 	return store;
 }
 
-
 export class ChatInstructionsPickerPick implements IChatContextPickerItem {
-
 	readonly type = 'pickerPick';
 	readonly label = localize('chatContext.attach.instructions.label', 'Instructions...');
 	readonly icon = Codicon.bookmark;
 	readonly commandId = ATTACH_INSTRUCTIONS_ACTION_ID;
 
-	constructor(
-		@IPromptsService private readonly promptsService: IPromptsService,
-	) { }
+	constructor(@IPromptsService private readonly promptsService: IPromptsService) {}
 
 	isEnabled(widget: IChatWidget): Promise<boolean> | boolean {
 		return !!widget.attachmentCapabilities.supportsInstructionAttachments;
 	}
 
 	asPicker(): IChatContextPicker {
-
 		const picks = this.promptsService.listPromptFiles(PromptsType.instructions, CancellationToken.None).then(value => {
-
 			const result: (IChatContextPickerPickItem | IQuickPickSeparator)[] = [];
 
 			value = value.slice(0).sort((a, b) => compare(a.storage, b.storage));
@@ -105,7 +92,6 @@ export class ChatInstructionsPickerPick implements IChatContextPickerItem {
 			let storageType: string | undefined;
 
 			for (const promptsPath of value) {
-
 				if (storageType !== promptsPath.storage) {
 					storageType = promptsPath.storage;
 					result.push({

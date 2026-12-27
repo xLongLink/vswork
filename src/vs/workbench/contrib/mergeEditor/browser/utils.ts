@@ -32,12 +32,14 @@ function toSize(value: number | string): string {
 export function applyObservableDecorations(editor: CodeEditorWidget, decorations: IObservable<IModelDeltaDecoration[]>): IDisposable {
 	const d = new DisposableStore();
 	let decorationIds: string[] = [];
-	d.add(autorunOpts({ debugName: () => `Apply decorations from ${decorations.debugName}` }, reader => {
-		const d = decorations.read(reader);
-		editor.changeDecorations(a => {
-			decorationIds = a.deltaDecorations(decorationIds, d);
-		});
-	}));
+	d.add(
+		autorunOpts({ debugName: () => `Apply decorations from ${decorations.debugName}` }, reader => {
+			const d = decorations.read(reader);
+			editor.changeDecorations(a => {
+				decorationIds = a.deltaDecorations(decorationIds, d);
+			});
+		})
+	);
 	d.add({
 		dispose: () => {
 			editor.changeDecorations(a => {
@@ -51,7 +53,7 @@ export function applyObservableDecorations(editor: CodeEditorWidget, decorations
 export function* leftJoin<TLeft, TRight>(
 	left: Iterable<TLeft>,
 	right: readonly TRight[],
-	compare: (left: TLeft, right: TRight) => CompareResult,
+	compare: (left: TLeft, right: TRight) => CompareResult
 ): IterableIterator<{ left: TLeft; rights: TRight[] }> {
 	const rightQueue = new ArrayQueue(right);
 	for (const leftElement of left) {
@@ -64,7 +66,7 @@ export function* leftJoin<TLeft, TRight>(
 export function* join<TLeft, TRight>(
 	left: Iterable<TLeft>,
 	right: readonly TRight[],
-	compare: (left: TLeft, right: TRight) => CompareResult,
+	compare: (left: TLeft, right: TRight) => CompareResult
 ): IterableIterator<{ left?: TLeft; rights: TRight[] }> {
 	const rightQueue = new ArrayQueue(right);
 	for (const leftElement of left) {
@@ -110,7 +112,7 @@ export class PersistentStore<T> {
 	constructor(
 		private readonly key: string,
 		@IStorageService private readonly storageService: IStorageService
-	) { }
+	) {}
 
 	public get(): Readonly<T> | undefined {
 		if (!this.hasValue) {
@@ -132,11 +134,6 @@ export class PersistentStore<T> {
 	public set(newValue: T | undefined): void {
 		this.value = newValue;
 
-		this.storageService.store(
-			this.key,
-			JSON.stringify(this.value),
-			StorageScope.PROFILE,
-			StorageTarget.USER
-		);
+		this.storageService.store(this.key, JSON.stringify(this.value), StorageScope.PROFILE, StorageTarget.USER);
 	}
 }

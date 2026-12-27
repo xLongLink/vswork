@@ -22,9 +22,7 @@ export class TestViewDescriptorService implements Partial<IViewDescriptorService
 		const oldLocation = this._location;
 		this._location = to;
 		this._onDidChangeLocation.fire({
-			views: [
-				upcastPartial<IViewDescriptor>({ id: TERMINAL_VIEW_ID })
-			],
+			views: [upcastPartial<IViewDescriptor>({ id: TERMINAL_VIEW_ID })],
 			from: oldLocation,
 			to
 		});
@@ -59,7 +57,7 @@ export class TestWebglAddon implements WebglAddon {
 		this._onRemoveTextureAtlasCanvas.dispose();
 		this._onContextLoss.dispose();
 	}
-	clearTextureAtlas(): void { }
+	clearTextureAtlas(): void {}
 }
 
 export class TestXtermAddonImporter extends XtermAddonImporter {

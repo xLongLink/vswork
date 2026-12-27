@@ -16,7 +16,11 @@ import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/tes
  * properties the same. Order of the profiles is ignored.
  */
 function profilesEqual(actualProfiles: ITerminalProfile[], expectedProfiles: ITerminalProfile[]) {
-	strictEqual(actualProfiles.length, expectedProfiles.length, `Actual: ${actualProfiles.map(e => e.profileName).join(',')}\nExpected: ${expectedProfiles.map(e => e.profileName).join(',')}`);
+	strictEqual(
+		actualProfiles.length,
+		expectedProfiles.length,
+		`Actual: ${actualProfiles.map(e => e.profileName).join(',')}\nExpected: ${expectedProfiles.map(e => e.profileName).join(',')}`
+	);
 	for (const expected of expectedProfiles) {
 		const actual = actualProfiles.find(e => e.profileName === expected.profileName);
 		ok(actual, `Expected profile ${expected.profileName} not found`);
@@ -34,9 +38,7 @@ suite('Workbench - TerminalProfiles', () => {
 	suite('detectAvailableProfiles', () => {
 		if (isWindows) {
 			test('should detect Git Bash and provide login args', async () => {
-				const fsProvider = createFsProvider([
-					'C:\\Program Files\\Git\\bin\\bash.exe'
-				]);
+				const fsProvider = createFsProvider(['C:\\Program Files\\Git\\bin\\bash.exe']);
 				const config: ITestTerminalConfig = {
 					profiles: {
 						windows: {
@@ -48,16 +50,22 @@ suite('Workbench - TerminalProfiles', () => {
 					useWslProfiles: false
 				};
 				const configurationService = new TestConfigurationService({ terminal: { integrated: config } });
-				const profiles = await detectAvailableProfiles(undefined, undefined, false, configurationService, process.env, fsProvider, undefined, undefined, undefined);
-				const expected = [
-					{ profileName: 'Git Bash', path: 'C:\\Program Files\\Git\\bin\\bash.exe', args: ['--login', '-i'], isDefault: true }
-				];
+				const profiles = await detectAvailableProfiles(
+					undefined,
+					undefined,
+					false,
+					configurationService,
+					process.env,
+					fsProvider,
+					undefined,
+					undefined,
+					undefined
+				);
+				const expected = [{ profileName: 'Git Bash', path: 'C:\\Program Files\\Git\\bin\\bash.exe', args: ['--login', '-i'], isDefault: true }];
 				profilesEqual(profiles, expected);
 			});
 			test('should allow source to have args', async () => {
-				const pwshSourcePaths = [
-					'C:\\Program Files\\PowerShell\\7\\pwsh.exe'
-				];
+				const pwshSourcePaths = ['C:\\Program Files\\PowerShell\\7\\pwsh.exe'];
 				const fsProvider = createFsProvider(pwshSourcePaths);
 				const config: ITestTerminalConfig = {
 					profiles: {
@@ -65,21 +73,29 @@ suite('Workbench - TerminalProfiles', () => {
 							'PowerShell': { source: ProfileSource.Pwsh, args: ['-NoProfile'], overrideName: true }
 						},
 						linux: {},
-						osx: {},
+						osx: {}
 					},
 					useWslProfiles: false
 				};
 				const configurationService = new TestConfigurationService({ terminal: { integrated: config } });
-				const profiles = await detectAvailableProfiles(undefined, undefined, false, configurationService, process.env, fsProvider, undefined, undefined, pwshSourcePaths);
+				const profiles = await detectAvailableProfiles(
+					undefined,
+					undefined,
+					false,
+					configurationService,
+					process.env,
+					fsProvider,
+					undefined,
+					undefined,
+					pwshSourcePaths
+				);
 				const expected = [
 					{ profileName: 'PowerShell', path: 'C:\\Program Files\\PowerShell\\7\\pwsh.exe', overrideName: true, args: ['-NoProfile'], isDefault: true }
 				];
 				profilesEqual(profiles, expected);
 			});
 			test('configured args should override default source ones', async () => {
-				const fsProvider = createFsProvider([
-					'C:\\Program Files\\Git\\bin\\bash.exe'
-				]);
+				const fsProvider = createFsProvider(['C:\\Program Files\\Git\\bin\\bash.exe']);
 				const config: ITestTerminalConfig = {
 					profiles: {
 						windows: {
@@ -91,21 +107,40 @@ suite('Workbench - TerminalProfiles', () => {
 					useWslProfiles: false
 				};
 				const configurationService = new TestConfigurationService({ terminal: { integrated: config } });
-				const profiles = await detectAvailableProfiles(undefined, undefined, false, configurationService, process.env, fsProvider, undefined, undefined, undefined);
-				const expected = [{ profileName: 'Git Bash', path: 'C:\\Program Files\\Git\\bin\\bash.exe', args: [], isAutoDetected: undefined, overrideName: undefined, isDefault: true }];
+				const profiles = await detectAvailableProfiles(
+					undefined,
+					undefined,
+					false,
+					configurationService,
+					process.env,
+					fsProvider,
+					undefined,
+					undefined,
+					undefined
+				);
+				const expected = [
+					{
+						profileName: 'Git Bash',
+						path: 'C:\\Program Files\\Git\\bin\\bash.exe',
+						args: [],
+						isAutoDetected: undefined,
+						overrideName: undefined,
+						isDefault: true
+					}
+				];
 				profilesEqual(profiles, expected);
 			});
 			suite('pwsh source detection/fallback', () => {
-				const pwshSourceConfig = ({
+				const pwshSourceConfig = {
 					profiles: {
 						windows: {
 							'PowerShell': { source: ProfileSource.Pwsh }
 						},
 						linux: {},
-						osx: {},
+						osx: {}
 					},
 					useWslProfiles: false
-				} as ITestTerminalConfig) as ITerminalConfiguration;
+				} as ITestTerminalConfig as ITerminalConfiguration;
 
 				test('should prefer pwsh 7 to Windows PowerShell', async () => {
 					const pwshSourcePaths = [
@@ -115,10 +150,18 @@ suite('Workbench - TerminalProfiles', () => {
 					];
 					const fsProvider = createFsProvider(pwshSourcePaths);
 					const configurationService = new TestConfigurationService({ terminal: { integrated: pwshSourceConfig } });
-					const profiles = await detectAvailableProfiles(undefined, undefined, false, configurationService, process.env, fsProvider, undefined, undefined, pwshSourcePaths);
-					const expected = [
-						{ profileName: 'PowerShell', path: 'C:\\Program Files\\PowerShell\\7\\pwsh.exe', isDefault: true }
-					];
+					const profiles = await detectAvailableProfiles(
+						undefined,
+						undefined,
+						false,
+						configurationService,
+						process.env,
+						fsProvider,
+						undefined,
+						undefined,
+						pwshSourcePaths
+					);
+					const expected = [{ profileName: 'PowerShell', path: 'C:\\Program Files\\PowerShell\\7\\pwsh.exe', isDefault: true }];
 					profilesEqual(profiles, expected);
 				});
 				test('should prefer pwsh 7 to pwsh 6', async () => {
@@ -130,10 +173,18 @@ suite('Workbench - TerminalProfiles', () => {
 					];
 					const fsProvider = createFsProvider(pwshSourcePaths);
 					const configurationService = new TestConfigurationService({ terminal: { integrated: pwshSourceConfig } });
-					const profiles = await detectAvailableProfiles(undefined, undefined, false, configurationService, process.env, fsProvider, undefined, undefined, pwshSourcePaths);
-					const expected = [
-						{ profileName: 'PowerShell', path: 'C:\\Program Files\\PowerShell\\7\\pwsh.exe', isDefault: true }
-					];
+					const profiles = await detectAvailableProfiles(
+						undefined,
+						undefined,
+						false,
+						configurationService,
+						process.env,
+						fsProvider,
+						undefined,
+						undefined,
+						pwshSourcePaths
+					);
+					const expected = [{ profileName: 'PowerShell', path: 'C:\\Program Files\\PowerShell\\7\\pwsh.exe', isDefault: true }];
 					profilesEqual(profiles, expected);
 				});
 				test('should fallback to Windows PowerShell', async () => {
@@ -143,13 +194,23 @@ suite('Workbench - TerminalProfiles', () => {
 					];
 					const fsProvider = createFsProvider(pwshSourcePaths);
 					const configurationService = new TestConfigurationService({ terminal: { integrated: pwshSourceConfig } });
-					const profiles = await detectAvailableProfiles(undefined, undefined, false, configurationService, process.env, fsProvider, undefined, undefined, pwshSourcePaths);
+					const profiles = await detectAvailableProfiles(
+						undefined,
+						undefined,
+						false,
+						configurationService,
+						process.env,
+						fsProvider,
+						undefined,
+						undefined,
+						pwshSourcePaths
+					);
 					strictEqual(profiles.length, 1);
 					strictEqual(profiles[0].profileName, 'PowerShell');
 				});
 			});
 		} else {
-			const absoluteConfig = ({
+			const absoluteConfig = {
 				profiles: {
 					windows: {},
 					osx: {
@@ -164,8 +225,8 @@ suite('Workbench - TerminalProfiles', () => {
 					}
 				},
 				useWslProfiles: false
-			} as ITestTerminalConfig) as ITerminalConfiguration;
-			const onPathConfig = ({
+			} as ITestTerminalConfig as ITerminalConfiguration;
+			const onPathConfig = {
 				profiles: {
 					windows: {},
 					osx: {
@@ -180,15 +241,22 @@ suite('Workbench - TerminalProfiles', () => {
 					}
 				},
 				useWslProfiles: false
-			} as ITestTerminalConfig) as ITerminalConfiguration;
+			} as ITestTerminalConfig as ITerminalConfiguration;
 
 			test('should detect shells via absolute paths', async () => {
-				const fsProvider = createFsProvider([
-					'/bin/fakeshell1',
-					'/bin/fakeshell3'
-				]);
+				const fsProvider = createFsProvider(['/bin/fakeshell1', '/bin/fakeshell3']);
 				const configurationService = new TestConfigurationService({ terminal: { integrated: absoluteConfig } });
-				const profiles = await detectAvailableProfiles(undefined, undefined, false, configurationService, process.env, fsProvider, undefined, undefined, undefined);
+				const profiles = await detectAvailableProfiles(
+					undefined,
+					undefined,
+					false,
+					configurationService,
+					process.env,
+					fsProvider,
+					undefined,
+					undefined,
+					undefined
+				);
 				const expected: ITerminalProfile[] = [
 					{ profileName: 'fakeshell1', path: '/bin/fakeshell1', isDefault: true },
 					{ profileName: 'fakeshell3', path: '/bin/fakeshell3', isDefault: true }
@@ -196,12 +264,19 @@ suite('Workbench - TerminalProfiles', () => {
 				profilesEqual(profiles, expected);
 			});
 			test('should auto detect shells via /etc/shells', async () => {
-				const fsProvider = createFsProvider([
-					'/bin/fakeshell1',
-					'/bin/fakeshell3'
-				], '/bin/fakeshell1\n/bin/fakeshell3');
+				const fsProvider = createFsProvider(['/bin/fakeshell1', '/bin/fakeshell3'], '/bin/fakeshell1\n/bin/fakeshell3');
 				const configurationService = new TestConfigurationService({ terminal: { integrated: onPathConfig } });
-				const profiles = await detectAvailableProfiles(undefined, undefined, true, configurationService, process.env, fsProvider, undefined, undefined, undefined);
+				const profiles = await detectAvailableProfiles(
+					undefined,
+					undefined,
+					true,
+					configurationService,
+					process.env,
+					fsProvider,
+					undefined,
+					undefined,
+					undefined
+				);
 				const expected: ITerminalProfile[] = [
 					{ profileName: 'fakeshell1', path: '/bin/fakeshell1', isFromPath: true, isDefault: true },
 					{ profileName: 'fakeshell3', path: '/bin/fakeshell3', isFromPath: true, isDefault: true }
@@ -210,18 +285,24 @@ suite('Workbench - TerminalProfiles', () => {
 			});
 			test('should validate auto detected shells from /etc/shells exist', async () => {
 				// fakeshell3 exists in /etc/shells but not on FS
-				const fsProvider = createFsProvider([
-					'/bin/fakeshell1'
-				], '/bin/fakeshell1\n/bin/fakeshell3');
+				const fsProvider = createFsProvider(['/bin/fakeshell1'], '/bin/fakeshell1\n/bin/fakeshell3');
 				const configurationService = new TestConfigurationService({ terminal: { integrated: onPathConfig } });
-				const profiles = await detectAvailableProfiles(undefined, undefined, true, configurationService, process.env, fsProvider, undefined, undefined, undefined);
-				const expected: ITerminalProfile[] = [
-					{ profileName: 'fakeshell1', path: '/bin/fakeshell1', isFromPath: true, isDefault: true }
-				];
+				const profiles = await detectAvailableProfiles(
+					undefined,
+					undefined,
+					true,
+					configurationService,
+					process.env,
+					fsProvider,
+					undefined,
+					undefined,
+					undefined
+				);
+				const expected: ITerminalProfile[] = [{ profileName: 'fakeshell1', path: '/bin/fakeshell1', isFromPath: true, isDefault: true }];
 				profilesEqual(profiles, expected);
 			});
 			test('should find a bare-name profile at the login shell path when it is not on PATH', async () => {
-				const config = ({
+				const config = {
 					profiles: {
 						windows: {},
 						osx: {
@@ -236,15 +317,21 @@ suite('Workbench - TerminalProfiles', () => {
 						}
 					},
 					useWslProfiles: false
-				} as ITestTerminalConfig) as ITerminalConfiguration;
-				const fsProvider = createFsProvider([
-					'/opt/homebrew/bin/fish',
-					'/opt/homebrew/bin/tmux',
-					'/bin/zsh',
-					'/opt/homebrew/bin/zsh'
-				]);
+				} as ITestTerminalConfig as ITerminalConfiguration;
+				const fsProvider = createFsProvider(['/opt/homebrew/bin/fish', '/opt/homebrew/bin/tmux', '/bin/zsh', '/opt/homebrew/bin/zsh']);
 				const configurationService = new TestConfigurationService({ terminal: { integrated: config } });
-				const profiles = await detectAvailableProfiles(undefined, 'fish', false, configurationService, { PATH: '/usr/bin:/bin' }, fsProvider, undefined, undefined, undefined, ['/opt/homebrew/bin/zsh', '/opt/homebrew/bin/fish']);
+				const profiles = await detectAvailableProfiles(
+					undefined,
+					'fish',
+					false,
+					configurationService,
+					{ PATH: '/usr/bin:/bin' },
+					fsProvider,
+					undefined,
+					undefined,
+					undefined,
+					['/opt/homebrew/bin/zsh', '/opt/homebrew/bin/fish']
+				);
 				const expected: ITerminalProfile[] = [
 					{ profileName: 'fish', path: '/opt/homebrew/bin/fish', args: ['-l'], overrideName: true, isDefault: true },
 					{ profileName: 'zsh', path: '/bin/zsh', isFromPath: true, isDefault: false }
@@ -252,23 +339,29 @@ suite('Workbench - TerminalProfiles', () => {
 				profilesEqual(profiles, expected);
 			});
 			test('should try login shell paths in the configured path order', async () => {
-				const config = ({
+				const config = {
 					profiles: {
 						windows: {},
 						osx: { 'shell': { path: ['fish', 'zsh'] } },
 						linux: { 'shell': { path: ['fish', 'zsh'] } }
 					},
 					useWslProfiles: false
-				} as ITestTerminalConfig) as ITerminalConfiguration;
-				const fsProvider = createFsProvider([
-					'/opt/homebrew/bin/fish',
-					'/opt/homebrew/bin/zsh'
-				]);
+				} as ITestTerminalConfig as ITerminalConfiguration;
+				const fsProvider = createFsProvider(['/opt/homebrew/bin/fish', '/opt/homebrew/bin/zsh']);
 				const configurationService = new TestConfigurationService({ terminal: { integrated: config } });
-				const profiles = await detectAvailableProfiles(undefined, undefined, false, configurationService, { PATH: '/usr/bin:/bin' }, fsProvider, undefined, undefined, undefined, ['/opt/homebrew/bin/zsh', '/opt/homebrew/bin/fish']);
-				const expected: ITerminalProfile[] = [
-					{ profileName: 'shell', path: '/opt/homebrew/bin/fish', isDefault: false }
-				];
+				const profiles = await detectAvailableProfiles(
+					undefined,
+					undefined,
+					false,
+					configurationService,
+					{ PATH: '/usr/bin:/bin' },
+					fsProvider,
+					undefined,
+					undefined,
+					undefined,
+					['/opt/homebrew/bin/zsh', '/opt/homebrew/bin/fish']
+				);
+				const expected: ITerminalProfile[] = [{ profileName: 'shell', path: '/opt/homebrew/bin/fish', isDefault: false }];
 				profilesEqual(profiles, expected);
 			});
 		}

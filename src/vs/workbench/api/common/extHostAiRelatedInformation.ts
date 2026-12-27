@@ -28,7 +28,7 @@ export class ExtHostRelatedInformation implements ExtHostAiRelatedInformationSha
 			throw new Error('related information provider not found');
 		}
 
-		const result = await provider.provideRelatedInformation(query, token) ?? [];
+		const result = (await provider.provideRelatedInformation(query, token)) ?? [];
 		return result;
 	}
 

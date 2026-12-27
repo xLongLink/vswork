@@ -16,10 +16,20 @@ import { TestInstantiationService } from '../../../../platform/instantiation/tes
 import { TerminalCapability } from '../../../../platform/terminal/common/capabilities/capabilities.js';
 import { CwdDetectionCapability } from '../../../../platform/terminal/common/capabilities/cwdDetectionCapability.js';
 import { TerminalCapabilityStore, TerminalCapabilityStoreMultiplexer } from '../../../../platform/terminal/common/capabilities/terminalCapabilityStore.js';
-import { EnvironmentVariableMutatorType, IEnvironmentVariableMutator, ISerializableEnvironmentVariableCollection } from '../../../../platform/terminal/common/environmentVariable.js';
+import {
+	EnvironmentVariableMutatorType,
+	IEnvironmentVariableMutator,
+	ISerializableEnvironmentVariableCollection
+} from '../../../../platform/terminal/common/environmentVariable.js';
 import { TerminalLocation, TerminalLocationConfigValue } from '../../../../platform/terminal/common/terminal.js';
 import { IViewDescriptorService } from '../../../common/views.js';
-import { ITerminalEditorService, ITerminalGroupService, ITerminalInstance, ITerminalInstanceService, ITerminalService } from '../../../contrib/terminal/browser/terminal.js';
+import {
+	ITerminalEditorService,
+	ITerminalGroupService,
+	ITerminalInstance,
+	ITerminalInstanceService,
+	ITerminalService
+} from '../../../contrib/terminal/browser/terminal.js';
 import { TerminalEditorService } from '../../../contrib/terminal/browser/terminalEditorService.js';
 import { TerminalGroupService } from '../../../contrib/terminal/browser/terminalGroupService.js';
 import { TerminalInstanceService } from '../../../contrib/terminal/browser/terminalInstanceService.js';
@@ -40,7 +50,6 @@ import { ExtHostTerminalServiceShape } from '../../common/extHost.protocol.js';
 import { AnyCallRPCProtocol } from '../common/testRPCProtocol.js';
 
 suite('MainThreadTerminalService', () => {
-
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 	let service: MainThreadTerminalService;
 	let terminals: TerminalService;
@@ -70,16 +79,26 @@ suite('MainThreadTerminalService', () => {
 				}
 			}
 		});
-		instantiationService = workbenchInstantiationService({
-			configurationService: () => configurationService
-		}, store);
+		instantiationService = workbenchInstantiationService(
+			{
+				configurationService: () => configurationService
+			},
+			store
+		);
 		instantiationService.stub(IViewDescriptorService, new TestViewDescriptorService());
 		instantiationService.stub(IViewsService, { isViewVisible: () => false });
-		instantiationService.set(ITerminalProfileService, new class extends TestTerminalProfileService {
-			override async getContributedDefaultProfile() { return undefined; }
-			override refreshAvailableProfiles() { }
-			override getDefaultProfileName() { return undefined; }
-		});
+		instantiationService.set(
+			ITerminalProfileService,
+			new (class extends TestTerminalProfileService {
+				override async getContributedDefaultProfile() {
+					return undefined;
+				}
+				override refreshAvailableProfiles() {}
+				override getDefaultProfileName() {
+					return undefined;
+				}
+			})()
+		);
 		instantiationService.set(ITerminalInstanceService, store.add(instantiationService.createInstance(TerminalInstanceService)));
 		editors = store.add(instantiationService.createInstance(TerminalEditorService));
 		instantiationService.set(ITerminalEditorService, editors);
@@ -89,22 +108,30 @@ suite('MainThreadTerminalService', () => {
 		terminals.registerProcessSupport(true);
 		instantiationService.set(ITerminalService, terminals);
 		// The window is remote, while the default extension host below is local.
-		instantiationService.stub(IWorkbenchEnvironmentService, new class extends mock<IWorkbenchEnvironmentService>() {
-			override readonly remoteAuthority = 'ssh-remote+linux';
-		});
+		instantiationService.stub(
+			IWorkbenchEnvironmentService,
+			new (class extends mock<IWorkbenchEnvironmentService>() {
+				override readonly remoteAuthority = 'ssh-remote+linux';
+			})()
+		);
 		environmentVariableService = instantiationService.get(IEnvironmentVariableService);
 		// These provider registries are not used by terminal creation or disposal.
 		instantiationService.stub(ITerminalLinkProviderService, {});
 		instantiationService.stub(ITerminalQuickFixService, {});
 		instantiationService.stub(ITerminalCompletionService, {});
-		service = store.add(instantiationService.createInstance(MainThreadTerminalService, AnyCallRPCProtocol<Pick<ExtHostTerminalServiceShape, '$startExtensionTerminal' | '$acceptProcessInput'>>({
-			$startExtensionTerminal: async id => {
-				const cwd = terminals.getInstanceFromId(id)?.shellLaunchConfig.cwd;
-				service.$sendProcessReady(id, -1, typeof cwd === 'string' ? cwd : '', undefined);
-				return undefined;
-			},
-			$acceptProcessInput: (_id, data) => input.push(data)
-		})));
+		service = store.add(
+			instantiationService.createInstance(
+				MainThreadTerminalService,
+				AnyCallRPCProtocol<Pick<ExtHostTerminalServiceShape, '$startExtensionTerminal' | '$acceptProcessInput'>>({
+					$startExtensionTerminal: async id => {
+						const cwd = terminals.getInstanceFromId(id)?.shellLaunchConfig.cwd;
+						service.$sendProcessReady(id, -1, typeof cwd === 'string' ? cwd : '', undefined);
+						return undefined;
+					},
+					$acceptProcessInput: (_id, data) => input.push(data)
+				})
+			)
+		);
 		// TerminalService initializes its editor styles asynchronously, even when the test skips.
 		await timeout(0);
 	});
@@ -114,24 +141,30 @@ suite('MainThreadTerminalService', () => {
 			...configurationService.getValue<ITerminalConfiguration>('terminal.integrated'),
 			...configuration
 		});
-		configurationService.onDidChangeConfigurationEmitter.fire(new class extends mock<IConfigurationChangeEvent>() {
-			override affectsConfiguration(section: string): boolean {
-				return section.startsWith('terminal.integrated');
-			}
-		});
+		configurationService.onDidChangeConfigurationEmitter.fire(
+			new (class extends mock<IConfigurationChangeEvent>() {
+				override affectsConfiguration(section: string): boolean {
+					return section.startsWith('terminal.integrated');
+				}
+			})()
+		);
 	}
 
-	function createBridge(remoteAuthority: string | null, onInitialCollections: (collections: [string, ISerializableEnvironmentVariableCollection][]) => void, remoteOS = OperatingSystem.Linux): MainThreadTerminalService {
+	function createBridge(
+		remoteAuthority: string | null,
+		onInitialCollections: (collections: [string, ISerializableEnvironmentVariableCollection][]) => void,
+		remoteOS = OperatingSystem.Linux
+	): MainThreadTerminalService {
 		const rpc = AnyCallRPCProtocol<Pick<ExtHostTerminalServiceShape, '$initEnvironmentVariableCollections'>>({
 			$initEnvironmentVariableCollections: onInitialCollections
 		});
-		const extHostContext = new class extends mock<IExtHostContext>() {
+		const extHostContext = new (class extends mock<IExtHostContext>() {
 			override readonly remoteAuthority = remoteAuthority;
 			override readonly remoteOS = remoteOS;
 			override getProxy<T>(identifier: ProxyIdentifier<T>) {
 				return rpc.getProxy(identifier);
 			}
-		};
+		})();
 		return store.add(instantiationService.createInstance(MainThreadTerminalService, extHostContext));
 	}
 
@@ -144,10 +177,9 @@ suite('MainThreadTerminalService', () => {
 	}
 
 	test('records a local extension host origin in a remote window', () => {
-		const pathCollection: ISerializableEnvironmentVariableCollection = [[
-			'PATH',
-			{ variable: 'PATH', value: 'C:\\copilot', type: EnvironmentVariableMutatorType.Prepend }
-		]];
+		const pathCollection: ISerializableEnvironmentVariableCollection = [
+			['PATH', { variable: 'PATH', value: 'C:\\copilot', type: EnvironmentVariableMutatorType.Prepend }]
+		];
 
 		service.$setEnvironmentVariableCollection('publisher.local', true, pathCollection, []);
 
@@ -171,9 +203,9 @@ suite('MainThreadTerminalService', () => {
 
 		const remoteBridge = createBridge('ssh-remote+linux', collections => initialCollections.push(collections));
 
-		assert.deepStrictEqual(initialCollections, [[['publisher.extension', [
-			['EDITOR', { variable: 'EDITOR', value: 'code', type: EnvironmentVariableMutatorType.Replace }]
-		]]]]);
+		assert.deepStrictEqual(initialCollections, [
+			[['publisher.extension', [['EDITOR', { variable: 'EDITOR', value: 'code', type: EnvironmentVariableMutatorType.Replace }]]]]
+		]);
 
 		const resyncedCollection = initialCollections[0][0][1].map<[string, IEnvironmentVariableMutator]>(([key, mutator]) => [
 			key,
@@ -187,10 +219,9 @@ suite('MainThreadTerminalService', () => {
 	});
 
 	test('bootstraps same-host persisted PATH into its extension host', () => {
-		const pathCollection: ISerializableEnvironmentVariableCollection = [[
-			'PATH',
-			{ variable: 'PATH', value: ':/copilot', type: EnvironmentVariableMutatorType.Prepend }
-		]];
+		const pathCollection: ISerializableEnvironmentVariableCollection = [
+			['PATH', { variable: 'PATH', value: ':/copilot', type: EnvironmentVariableMutatorType.Prepend }]
+		];
 		const persistedCollection: IEnvironmentVariableCollectionWithPersistence = {
 			...collection(pathCollection),
 			remoteAuthority: 'ssh-remote+Linux'
@@ -204,7 +235,7 @@ suite('MainThreadTerminalService', () => {
 	});
 
 	test('normalizes the producing authority when an extension publishes its collection', () => {
-		const bridge = createBridge('wsl+Ubuntu', () => { });
+		const bridge = createBridge('wsl+Ubuntu', () => {});
 		bridge.$setEnvironmentVariableCollection('publisher.extension', true, [], []);
 		assert.deepStrictEqual(environmentVariableService.collections.get('publisher.extension'), {
 			...collection([]),
@@ -215,24 +246,30 @@ suite('MainThreadTerminalService', () => {
 	for (const os of [OperatingSystem.Windows, OperatingSystem.Linux, OperatingSystem.Macintosh]) {
 		test(`uses extension-host OS ${os} synchronously for cached PATH spelling`, () => {
 			const entries: ISerializableEnvironmentVariableCollection = ['PATH', 'Path', 'path', 'EDITOR'].map(variable => [
-				variable, { variable, value: 'value', type: EnvironmentVariableMutatorType.Replace }
+				variable,
+				{ variable, value: 'value', type: EnvironmentVariableMutatorType.Replace }
 			]);
 			environmentVariableService.set('publisher.legacy', collection(entries));
 			const initial: [string, ISerializableEnvironmentVariableCollection][][] = [];
 
 			createBridge('ssh-remote+target', collections => initial.push(collections), os);
 
-			assert.deepStrictEqual(initial, [[['publisher.legacy', entries.filter(([, mutator]) =>
-				os === OperatingSystem.Windows ? mutator.variable === 'EDITOR' : mutator.variable !== 'PATH'
-			)]]]);
+			assert.deepStrictEqual(initial, [
+				[
+					[
+						'publisher.legacy',
+						entries.filter(([, mutator]) => (os === OperatingSystem.Windows ? mutator.variable === 'EDITOR' : mutator.variable !== 'PATH'))
+					]
+				]
+			]);
 		});
 	}
 
 	test('initializes an empty filtered snapshot and permits empty sync and delete', () => {
-		environmentVariableService.set('publisher.legacy', collection([[
-			'PATH',
-			{ variable: 'PATH', value: 'C:\\copilot', type: EnvironmentVariableMutatorType.Prepend }
-		]]));
+		environmentVariableService.set(
+			'publisher.legacy',
+			collection([['PATH', { variable: 'PATH', value: 'C:\\copilot', type: EnvironmentVariableMutatorType.Prepend }]])
+		);
 		const initialCollections: [string, ISerializableEnvironmentVariableCollection][][] = [];
 		const remoteBridge = createBridge('ssh-remote+linux', collections => initialCollections.push(collections));
 
@@ -364,17 +401,20 @@ suite('MainThreadTerminalService', () => {
 					store.add(editors.getInputFromResource(child.resource));
 				}
 				try {
-					assert.deepStrictEqual({
-						childLocation: child.target,
-						editorInstances: editors.instances.map(instance => instance.instanceId),
-						panelInstances: groups.instances.map(instance => instance.instanceId),
-						parentInForeground: terminals.foregroundInstances.includes(parent)
-					}, {
-						childLocation: TerminalLocation.Editor,
-						editorInstances: [child.instanceId],
-						panelInstances: [],
-						parentInForeground: false
-					});
+					assert.deepStrictEqual(
+						{
+							childLocation: child.target,
+							editorInstances: editors.instances.map(instance => instance.instanceId),
+							panelInstances: groups.instances.map(instance => instance.instanceId),
+							parentInForeground: terminals.foregroundInstances.includes(parent)
+						},
+						{
+							childLocation: TerminalLocation.Editor,
+							editorInstances: [child.instanceId],
+							panelInstances: [],
+							parentInForeground: false
+						}
+					);
 				} finally {
 					child.dispose();
 					parent.dispose();
@@ -405,17 +445,20 @@ suite('MainThreadTerminalService', () => {
 						store.add(editors.getInputFromResource(child.resource));
 					}
 					try {
-						assert.deepStrictEqual({
-							childLocation: child.target,
-							editorInstances: editors.instances.map(instance => instance.instanceId),
-							panelInstances: groups.instances.map(instance => instance.instanceId),
-							parentInForeground: terminals.foregroundInstances.includes(parent)
-						}, {
-							childLocation: TerminalLocation.Panel,
-							editorInstances: [],
-							panelInstances: hideChild ? [] : [child.instanceId],
-							parentInForeground: false
-						});
+						assert.deepStrictEqual(
+							{
+								childLocation: child.target,
+								editorInstances: editors.instances.map(instance => instance.instanceId),
+								panelInstances: groups.instances.map(instance => instance.instanceId),
+								parentInForeground: terminals.foregroundInstances.includes(parent)
+							},
+							{
+								childLocation: TerminalLocation.Panel,
+								editorInstances: [],
+								panelInstances: hideChild ? [] : [child.instanceId],
+								parentInForeground: false
+							}
+						);
 					} finally {
 						child.dispose();
 						parent.dispose();
@@ -458,16 +501,19 @@ suite('MainThreadTerminalService', () => {
 							const child = store.add(terminals.instances.find(instance => instance.shellLaunchConfig.extHostTerminalId === childId)!);
 							children.push({ cwd: child.shellLaunchConfig.cwd, location: child.target });
 						}
-						assert.deepStrictEqual({
-							children,
-							foreground: terminals.foregroundInstances.map(instance => instance.instanceId)
-						}, {
-							children: [
-								{ cwd: splitCwd === 'initial' ? '/parent-initial' : '/parent-current', location: TerminalLocation.Panel },
-								{ cwd: '/child-explicit', location: TerminalLocation.Panel }
-							],
-							foreground: []
-						});
+						assert.deepStrictEqual(
+							{
+								children,
+								foreground: terminals.foregroundInstances.map(instance => instance.instanceId)
+							},
+							{
+								children: [
+									{ cwd: splitCwd === 'initial' ? '/parent-initial' : '/parent-current', location: TerminalLocation.Panel },
+									{ cwd: '/child-explicit', location: TerminalLocation.Panel }
+								],
+								foreground: []
+							}
+						);
 					} finally {
 						for (const instance of [...terminals.instances]) {
 							instance.dispose();
@@ -487,15 +533,18 @@ suite('MainThreadTerminalService', () => {
 			});
 			const child = store.add(terminals.foregroundInstances[0]);
 			try {
-				assert.deepStrictEqual({
-					parentGroup: groups.getGroupForInstance(parent),
-					groups: groups.groups.map(group => group.terminalInstances),
-					foreground: terminals.foregroundInstances
-				}, {
-					parentGroup: undefined,
-					groups: [[child]],
-					foreground: [child]
-				});
+				assert.deepStrictEqual(
+					{
+						parentGroup: groups.getGroupForInstance(parent),
+						groups: groups.groups.map(group => group.terminalInstances),
+						foreground: terminals.foregroundInstances
+					},
+					{
+						parentGroup: undefined,
+						groups: [[child]],
+						foreground: [child]
+					}
+				);
 			} finally {
 				child.dispose();
 				parent.dispose();
@@ -513,7 +562,10 @@ suite('MainThreadTerminalService', () => {
 			});
 			const child = store.add(terminals.instances.find(instance => instance.shellLaunchConfig.extHostTerminalId === 'child-terminal')!);
 			try {
-				assert.deepStrictEqual(groups.groups.map(group => group.terminalInstances), [[parent, child]]);
+				assert.deepStrictEqual(
+					groups.groups.map(group => group.terminalInstances),
+					[[parent, child]]
+				);
 			} finally {
 				child.dispose();
 				parent.dispose();
@@ -532,15 +584,18 @@ suite('MainThreadTerminalService', () => {
 		});
 		const child = store.add(terminals.foregroundInstances[0]);
 		try {
-			assert.deepStrictEqual({
-				parentGroup: groups.getGroupForInstance(parent),
-				groups: groups.groups.map(group => group.terminalInstances),
-				foreground: terminals.foregroundInstances
-			}, {
-				parentGroup: undefined,
-				groups: [[child]],
-				foreground: [child]
-			});
+			assert.deepStrictEqual(
+				{
+					parentGroup: groups.getGroupForInstance(parent),
+					groups: groups.groups.map(group => group.terminalInstances),
+					foreground: terminals.foregroundInstances
+				},
+				{
+					parentGroup: undefined,
+					groups: [[child]],
+					foreground: [child]
+				}
+			);
 		} finally {
 			child.dispose();
 			parent.dispose();

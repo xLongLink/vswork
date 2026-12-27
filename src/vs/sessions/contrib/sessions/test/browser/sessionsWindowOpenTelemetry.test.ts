@@ -10,7 +10,12 @@ import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/tes
 import { AgentsWindowOpenSource } from '../../../../../platform/window/common/window.js';
 import { TestLifecycleService } from '../../../../../workbench/test/common/workbenchTestServices.js';
 import { ShutdownReason } from '../../../../../workbench/services/lifecycle/common/lifecycle.js';
-import { FIRST_TIME_WINDOW_OPEN_DURATION_LIMIT_MS, ISessionsWindowOpenViewState, SessionsWindowOpenTelemetry, SessionsWindowSessionStartTelemetry } from '../../browser/sessionsWindowOpenTelemetry.js';
+import {
+	FIRST_TIME_WINDOW_OPEN_DURATION_LIMIT_MS,
+	ISessionsWindowOpenViewState,
+	SessionsWindowOpenTelemetry,
+	SessionsWindowSessionStartTelemetry
+} from '../../browser/sessionsWindowOpenTelemetry.js';
 import { IWorkspaceSelectionSnapshot, WorkspaceSelectionOrigin } from '../../../../../workbench/services/sessions/common/workspaceSelection.js';
 import { URI } from '../../../../../base/common/uri.js';
 import { InMemoryStorageService } from '../../../../../platform/storage/common/storage.js';
@@ -18,24 +23,25 @@ import { EditorChatUsage } from '../../../../../workbench/contrib/chat/common/ed
 import { TestDataTelemetryService } from '../../../../../platform/telemetry/test/common/testTelemetryService.js';
 
 suite('SessionsWindowOpenTelemetry', () => {
-
 	const disposables = ensureNoDisposablesAreLeakedInTestSuite();
 	const emptyEditorUsage = {
 		editorSessionsByProvider: '{}',
 		editorMessages: 0,
 		editorMessagesWithOtherSessionInProgress: 0,
 		editorMessagesWithOtherSessionInProgressAcrossWindows: 0,
-		editorLastMessageSecondsAgo: undefined,
+		editorLastMessageSecondsAgo: undefined
 	};
 
 	test('emits one window session start when initialized', () => {
 		const telemetryService = new TestDataTelemetryService();
 		new SessionsWindowSessionStartTelemetry(AgentsWindowOpenSource.TitleBar, false, true, telemetryService);
 
-		assert.deepStrictEqual(telemetryService.events, [{
-			name: 'agents/windowSessionStart',
-			data: { sessionStart: true, source: 'titleBar', hasPreviouslyStartedSession: false, hasSessionArgument: true },
-		}]);
+		assert.deepStrictEqual(telemetryService.events, [
+			{
+				name: 'agents/windowSessionStart',
+				data: { sessionStart: true, source: 'titleBar', hasPreviouslyStartedSession: false, hasSessionArgument: true }
+			}
+		]);
 	});
 
 	test('emits captured initial state and close duration for a quick close', async () => {
@@ -51,18 +57,20 @@ suite('SessionsWindowOpenTelemetry', () => {
 				state: 'selected',
 				historyState: 'loaded',
 				sessionFallbackState: 'completed',
-				registeredProviderCount: 2,
+				registeredProviderCount: 2
 			} satisfies IWorkspaceSelectionSnapshot;
-			const tracker = disposables.add(new SessionsWindowOpenTelemetry(
-				AgentsWindowOpenSource.TitleBar,
-				{ workspaceArgumentKind: 'none', hasSessionArgument: false },
-				() => true,
-				() => ({ workspacePreselected, workspacePreselectionSource, viewKind: 'newSession', workspaceSelection: selection }),
-				() => nonArchivedSessionListCount,
-				telemetryService,
-				lifecycleService,
-				disposables.add(new InMemoryStorageService()),
-			));
+			const tracker = disposables.add(
+				new SessionsWindowOpenTelemetry(
+					AgentsWindowOpenSource.TitleBar,
+					{ workspaceArgumentKind: 'none', hasSessionArgument: false },
+					() => true,
+					() => ({ workspacePreselected, workspacePreselectionSource, viewKind: 'newSession', workspaceSelection: selection }),
+					() => nonArchivedSessionListCount,
+					telemetryService,
+					lifecycleService,
+					disposables.add(new InMemoryStorageService())
+				)
+			);
 
 			tracker.captureInitialViewState();
 			workspacePreselected = false;
@@ -72,38 +80,40 @@ suite('SessionsWindowOpenTelemetry', () => {
 			await timeout(4_000);
 			lifecycleService.fireShutdown(ShutdownReason.CLOSE);
 
-			assert.deepStrictEqual(telemetryService.events, [{
-				name: 'agents/firstTimeWindowOpen',
-				data: {
-					...emptyEditorUsage,
-					source: 'titleBar',
-					signInDialogShown: true,
-					workspacePreselected: true,
-					workspacePreselectionSource: 'existingSessions',
-					workspaceArgumentKind: 'none',
-					workspaceArgumentRemoteKind: 'none',
-					hasSessionArgument: false,
-					workspaceArgumentIsDefault: false,
-					initialViewKind: 'newSession',
-					initialStateCaptureReason: 'initialization',
-					initialStateCaptureDurationMs: 0,
-					workspaceSelectionOrigin: 'existingSessions',
-					workspaceSelectionState: 'selected',
-					workspaceHistoryState: 'loaded',
-					workspaceSessionFallbackState: 'completed',
-					workspaceProviderCount: 2,
-					workspaceHandoffState: 'notRequested',
-					workspaceHandoffStateAtEmission: 'notRequested',
-					workspaceHandoffDurationMs: undefined,
-					viewKindAtEmission: 'newSession',
-					workspacePreselectedAtEmission: false,
-					workspaceSelectionOriginAtEmission: 'existingSessions',
-					workspaceSelectionStateAtEmission: 'selected',
-					nonArchivedSessionListCount: 2,
-					windowCloseDurationMs: 4_000,
-					emissionReason: 'close',
-				},
-			}]);
+			assert.deepStrictEqual(telemetryService.events, [
+				{
+					name: 'agents/firstTimeWindowOpen',
+					data: {
+						...emptyEditorUsage,
+						source: 'titleBar',
+						signInDialogShown: true,
+						workspacePreselected: true,
+						workspacePreselectionSource: 'existingSessions',
+						workspaceArgumentKind: 'none',
+						workspaceArgumentRemoteKind: 'none',
+						hasSessionArgument: false,
+						workspaceArgumentIsDefault: false,
+						initialViewKind: 'newSession',
+						initialStateCaptureReason: 'initialization',
+						initialStateCaptureDurationMs: 0,
+						workspaceSelectionOrigin: 'existingSessions',
+						workspaceSelectionState: 'selected',
+						workspaceHistoryState: 'loaded',
+						workspaceSessionFallbackState: 'completed',
+						workspaceProviderCount: 2,
+						workspaceHandoffState: 'notRequested',
+						workspaceHandoffStateAtEmission: 'notRequested',
+						workspaceHandoffDurationMs: undefined,
+						viewKindAtEmission: 'newSession',
+						workspacePreselectedAtEmission: false,
+						workspaceSelectionOriginAtEmission: 'existingSessions',
+						workspaceSelectionStateAtEmission: 'selected',
+						nonArchivedSessionListCount: 2,
+						windowCloseDurationMs: 4_000,
+						emissionReason: 'close'
+					}
+				}
+			]);
 			tracker.dispose();
 			lifecycleService.dispose();
 		});
@@ -113,52 +123,56 @@ suite('SessionsWindowOpenTelemetry', () => {
 		await runWithFakedTimers({ useFakeTimers: true }, async () => {
 			const lifecycleService = disposables.add(new TestLifecycleService());
 			const telemetryService = new TestDataTelemetryService();
-			const tracker = disposables.add(new SessionsWindowOpenTelemetry(
-				AgentsWindowOpenSource.CommandPalette,
-				{ workspaceArgumentKind: 'local', hasSessionArgument: true },
-				() => false,
-				() => ({ workspacePreselected: undefined, workspacePreselectionSource: undefined, viewKind: 'createdSession' }),
-				() => 3,
-				telemetryService,
-				lifecycleService,
-				disposables.add(new InMemoryStorageService()),
-			));
+			const tracker = disposables.add(
+				new SessionsWindowOpenTelemetry(
+					AgentsWindowOpenSource.CommandPalette,
+					{ workspaceArgumentKind: 'local', hasSessionArgument: true },
+					() => false,
+					() => ({ workspacePreselected: undefined, workspacePreselectionSource: undefined, viewKind: 'createdSession' }),
+					() => 3,
+					telemetryService,
+					lifecycleService,
+					disposables.add(new InMemoryStorageService())
+				)
+			);
 
 			await timeout(FIRST_TIME_WINDOW_OPEN_DURATION_LIMIT_MS);
 			lifecycleService.fireShutdown(ShutdownReason.CLOSE);
 
-			assert.deepStrictEqual(telemetryService.events, [{
-				name: 'agents/firstTimeWindowOpen',
-				data: {
-					...emptyEditorUsage,
-					source: 'commandPalette',
-					signInDialogShown: false,
-					workspacePreselected: undefined,
-					workspacePreselectionSource: undefined,
-					workspaceArgumentKind: 'local',
-					workspaceArgumentRemoteKind: 'none',
-					hasSessionArgument: true,
-					workspaceArgumentIsDefault: false,
-					initialViewKind: 'createdSession',
-					initialStateCaptureReason: 'timer',
-					initialStateCaptureDurationMs: FIRST_TIME_WINDOW_OPEN_DURATION_LIMIT_MS,
-					workspaceSelectionOrigin: undefined,
-					workspaceSelectionState: undefined,
-					workspaceHistoryState: undefined,
-					workspaceSessionFallbackState: undefined,
-					workspaceProviderCount: undefined,
-					workspaceHandoffState: 'notApplicable',
-					workspaceHandoffStateAtEmission: 'notApplicable',
-					workspaceHandoffDurationMs: undefined,
-					viewKindAtEmission: 'createdSession',
-					workspacePreselectedAtEmission: undefined,
-					workspaceSelectionOriginAtEmission: undefined,
-					workspaceSelectionStateAtEmission: undefined,
-					nonArchivedSessionListCount: 3,
-					windowCloseDurationMs: undefined,
-					emissionReason: 'timer',
-				},
-			}]);
+			assert.deepStrictEqual(telemetryService.events, [
+				{
+					name: 'agents/firstTimeWindowOpen',
+					data: {
+						...emptyEditorUsage,
+						source: 'commandPalette',
+						signInDialogShown: false,
+						workspacePreselected: undefined,
+						workspacePreselectionSource: undefined,
+						workspaceArgumentKind: 'local',
+						workspaceArgumentRemoteKind: 'none',
+						hasSessionArgument: true,
+						workspaceArgumentIsDefault: false,
+						initialViewKind: 'createdSession',
+						initialStateCaptureReason: 'timer',
+						initialStateCaptureDurationMs: FIRST_TIME_WINDOW_OPEN_DURATION_LIMIT_MS,
+						workspaceSelectionOrigin: undefined,
+						workspaceSelectionState: undefined,
+						workspaceHistoryState: undefined,
+						workspaceSessionFallbackState: undefined,
+						workspaceProviderCount: undefined,
+						workspaceHandoffState: 'notApplicable',
+						workspaceHandoffStateAtEmission: 'notApplicable',
+						workspaceHandoffDurationMs: undefined,
+						viewKindAtEmission: 'createdSession',
+						workspacePreselectedAtEmission: undefined,
+						workspaceSelectionOriginAtEmission: undefined,
+						workspaceSelectionStateAtEmission: undefined,
+						nonArchivedSessionListCount: 3,
+						windowCloseDurationMs: undefined,
+						emissionReason: 'timer'
+					}
+				}
+			]);
 			tracker.dispose();
 			lifecycleService.dispose();
 		});
@@ -168,49 +182,51 @@ suite('SessionsWindowOpenTelemetry', () => {
 		const reasons: readonly [ShutdownReason, 'quit' | 'reload' | 'otherShutdown'][] = [
 			[ShutdownReason.QUIT, 'quit'],
 			[ShutdownReason.RELOAD, 'reload'],
-			[ShutdownReason.LOAD, 'otherShutdown'],
+			[ShutdownReason.LOAD, 'otherShutdown']
 		];
 
 		for (const [shutdownReason, emissionReason] of reasons) {
 			const lifecycleService = disposables.add(new TestLifecycleService());
 			const telemetryService = new TestDataTelemetryService();
-			const tracker = disposables.add(new SessionsWindowOpenTelemetry(
-				AgentsWindowOpenSource.CommandPalette,
-				{ workspaceArgumentKind: 'none', hasSessionArgument: false },
-				() => false,
-				() => ({ workspacePreselected: undefined, workspacePreselectionSource: undefined, viewKind: 'createdSession' }),
-				() => 0,
-				telemetryService,
-				lifecycleService,
-				disposables.add(new InMemoryStorageService()),
-			));
+			const tracker = disposables.add(
+				new SessionsWindowOpenTelemetry(
+					AgentsWindowOpenSource.CommandPalette,
+					{ workspaceArgumentKind: 'none', hasSessionArgument: false },
+					() => false,
+					() => ({ workspacePreselected: undefined, workspacePreselectionSource: undefined, viewKind: 'createdSession' }),
+					() => 0,
+					telemetryService,
+					lifecycleService,
+					disposables.add(new InMemoryStorageService())
+				)
+			);
 
 			lifecycleService.fireShutdown(shutdownReason);
 			lifecycleService.fireShutdown(ShutdownReason.CLOSE);
 
 			assert.strictEqual(telemetryService.events.length, 1);
 			const event = telemetryService.events[0];
-			assert.deepStrictEqual({
-				name: event.name,
-				source: Reflect.get(event.data, 'source'),
-				signInDialogShown: Reflect.get(event.data, 'signInDialogShown'),
-				workspacePreselected: Reflect.get(event.data, 'workspacePreselected'),
-				workspacePreselectionSource: Reflect.get(event.data, 'workspacePreselectionSource'),
-				emissionReason: Reflect.get(event.data, 'emissionReason'),
-				captureReason: event.data.initialStateCaptureReason,
-			}, {
-				name: 'agents/firstTimeWindowOpen',
-				source: 'commandPalette',
-				signInDialogShown: false,
-				workspacePreselected: undefined,
-				workspacePreselectionSource: undefined,
-				emissionReason,
-				captureReason: emissionReason,
-			});
-			assert.strictEqual(
-				typeof Reflect.get(event.data, 'windowCloseDurationMs'),
-				shutdownReason === ShutdownReason.QUIT ? 'number' : 'undefined',
+			assert.deepStrictEqual(
+				{
+					name: event.name,
+					source: Reflect.get(event.data, 'source'),
+					signInDialogShown: Reflect.get(event.data, 'signInDialogShown'),
+					workspacePreselected: Reflect.get(event.data, 'workspacePreselected'),
+					workspacePreselectionSource: Reflect.get(event.data, 'workspacePreselectionSource'),
+					emissionReason: Reflect.get(event.data, 'emissionReason'),
+					captureReason: event.data.initialStateCaptureReason
+				},
+				{
+					name: 'agents/firstTimeWindowOpen',
+					source: 'commandPalette',
+					signInDialogShown: false,
+					workspacePreselected: undefined,
+					workspacePreselectionSource: undefined,
+					emissionReason,
+					captureReason: emissionReason
+				}
 			);
+			assert.strictEqual(typeof Reflect.get(event.data, 'windowCloseDurationMs'), shutdownReason === ShutdownReason.QUIT ? 'number' : 'undefined');
 			tracker.dispose();
 			lifecycleService.dispose();
 		}
@@ -220,36 +236,41 @@ suite('SessionsWindowOpenTelemetry', () => {
 		await runWithFakedTimers({ useFakeTimers: true }, async () => {
 			const lifecycleService = disposables.add(new TestLifecycleService());
 			const telemetryService = new TestDataTelemetryService();
-			const tracker = disposables.add(new SessionsWindowOpenTelemetry(
-				AgentsWindowOpenSource.WelcomeTryOut,
-				{ workspaceArgumentKind: 'local', hasSessionArgument: false },
-				() => true,
-				() => ({ workspacePreselected: false, workspacePreselectionSource: 'none', viewKind: 'noComposer' }),
-				() => 0,
-				telemetryService,
-				lifecycleService,
-				disposables.add(new InMemoryStorageService()),
-			));
+			const tracker = disposables.add(
+				new SessionsWindowOpenTelemetry(
+					AgentsWindowOpenSource.WelcomeTryOut,
+					{ workspaceArgumentKind: 'local', hasSessionArgument: false },
+					() => true,
+					() => ({ workspacePreselected: false, workspacePreselectionSource: 'none', viewKind: 'noComposer' }),
+					() => 0,
+					telemetryService,
+					lifecycleService,
+					disposables.add(new InMemoryStorageService())
+				)
+			);
 			tracker.recordWorkspaceHandoffState('waitingForSetup');
 			await timeout(1_000);
 			lifecycleService.fireShutdown(ShutdownReason.CLOSE);
 
 			const data = telemetryService.events[0].data;
-			assert.deepStrictEqual({
-				captureReason: data.initialStateCaptureReason,
-				captureDurationMs: data.initialStateCaptureDurationMs,
-				viewKind: data.initialViewKind,
-				handoff: data.workspaceHandoffState,
-				selected: data.workspacePreselected,
-				selectionState: data.workspaceSelectionState,
-			}, {
-				captureReason: 'close',
-				captureDurationMs: 1_000,
-				viewKind: 'noComposer',
-				handoff: 'waitingForSetup',
-				selected: false,
-				selectionState: undefined,
-			});
+			assert.deepStrictEqual(
+				{
+					captureReason: data.initialStateCaptureReason,
+					captureDurationMs: data.initialStateCaptureDurationMs,
+					viewKind: data.initialViewKind,
+					handoff: data.workspaceHandoffState,
+					selected: data.workspacePreselected,
+					selectionState: data.workspaceSelectionState
+				},
+				{
+					captureReason: 'close',
+					captureDurationMs: 1_000,
+					viewKind: 'noComposer',
+					handoff: 'waitingForSetup',
+					selected: false,
+					selectionState: undefined
+				}
+			);
 			tracker.dispose();
 		});
 	});
@@ -264,24 +285,26 @@ suite('SessionsWindowOpenTelemetry', () => {
 				state: 'none',
 				historyState: 'loading',
 				sessionFallbackState: 'pending',
-				registeredProviderCount: 0,
+				registeredProviderCount: 0
 			};
 			const getViewState = (): ISessionsWindowOpenViewState => ({
 				workspacePreselected: selection.state === 'selected',
 				workspacePreselectionSource: selection.state === 'selected' ? 'providedWorkspace' : 'none',
 				viewKind: 'newSession',
-				workspaceSelection: selection,
+				workspaceSelection: selection
 			});
-			const tracker = disposables.add(new SessionsWindowOpenTelemetry(
-				AgentsWindowOpenSource.TitleBar,
-				{ workspaceArgumentKind: 'local', hasSessionArgument: false },
-				() => false,
-				getViewState,
-				() => 0,
-				telemetryService,
-				lifecycleService,
-				disposables.add(new InMemoryStorageService()),
-			));
+			const tracker = disposables.add(
+				new SessionsWindowOpenTelemetry(
+					AgentsWindowOpenSource.TitleBar,
+					{ workspaceArgumentKind: 'local', hasSessionArgument: false },
+					() => false,
+					getViewState,
+					() => 0,
+					telemetryService,
+					lifecycleService,
+					disposables.add(new InMemoryStorageService())
+				)
+			);
 			tracker.recordWorkspaceHandoffState('waitingForProvider');
 			await timeout(100);
 			tracker.captureInitialViewState();
@@ -292,26 +315,41 @@ suite('SessionsWindowOpenTelemetry', () => {
 				state: 'selected',
 				historyState: 'loaded',
 				sessionFallbackState: 'idle',
-				registeredProviderCount: 1,
+				registeredProviderCount: 1
 			};
 			tracker.recordWorkspaceHandoffState('applied');
 			tracker.captureInitialViewState();
 			lifecycleService.fireShutdown(ShutdownReason.CLOSE);
 
 			const data = telemetryService.events[0].data;
-			assert.deepStrictEqual({
-				captureReason: data.initialStateCaptureReason,
-				captureDurationMs: data.initialStateCaptureDurationMs,
-				initial: [data.workspacePreselected, data.workspaceSelectionOrigin, data.workspaceHistoryState, data.workspaceSessionFallbackState, data.workspaceProviderCount, data.workspaceHandoffState],
-				atEmission: [data.workspacePreselectedAtEmission, data.workspaceSelectionOriginAtEmission, data.workspaceSelectionStateAtEmission, data.workspaceHandoffStateAtEmission],
-				handoffDurationMs: data.workspaceHandoffDurationMs,
-			}, {
-				captureReason: 'initialization',
-				captureDurationMs: 100,
-				initial: [false, 'none', 'loading', 'pending', 0, 'waitingForProvider'],
-				atEmission: [true, 'windowOpen', 'selected', 'applied'],
-				handoffDurationMs: 1_100,
-			});
+			assert.deepStrictEqual(
+				{
+					captureReason: data.initialStateCaptureReason,
+					captureDurationMs: data.initialStateCaptureDurationMs,
+					initial: [
+						data.workspacePreselected,
+						data.workspaceSelectionOrigin,
+						data.workspaceHistoryState,
+						data.workspaceSessionFallbackState,
+						data.workspaceProviderCount,
+						data.workspaceHandoffState
+					],
+					atEmission: [
+						data.workspacePreselectedAtEmission,
+						data.workspaceSelectionOriginAtEmission,
+						data.workspaceSelectionStateAtEmission,
+						data.workspaceHandoffStateAtEmission
+					],
+					handoffDurationMs: data.workspaceHandoffDurationMs
+				},
+				{
+					captureReason: 'initialization',
+					captureDurationMs: 100,
+					initial: [false, 'none', 'loading', 'pending', 0, 'waitingForProvider'],
+					atEmission: [true, 'windowOpen', 'selected', 'applied'],
+					handoffDurationMs: 1_100
+				}
+			);
 			tracker.dispose();
 		});
 	});
@@ -319,48 +357,53 @@ suite('SessionsWindowOpenTelemetry', () => {
 	test('records unsupported arguments separately from history selection and caps provider counts', () => {
 		const lifecycleService = disposables.add(new TestLifecycleService());
 		const telemetryService = new TestDataTelemetryService();
-		const tracker = disposables.add(new SessionsWindowOpenTelemetry(
-			AgentsWindowOpenSource.CommandPalette,
-			{ workspaceArgumentKind: 'remote', workspaceArgumentRemoteKind: 'codespaces', hasSessionArgument: false },
-			() => false,
-			() => ({
-				workspacePreselected: true,
-				workspacePreselectionSource: 'recentWorkspace',
-				viewKind: 'newSession',
-				workspaceSelection: {
-					folderUri: URI.file('/private/fallback'),
-					origin: WorkspaceSelectionOrigin.VSCodeRecent,
-					state: 'selected',
-					historyState: 'loaded',
-					sessionFallbackState: 'idle',
-					registeredProviderCount: 120,
-				},
-			}),
-			() => 0,
-			telemetryService,
-			lifecycleService,
-			disposables.add(new InMemoryStorageService()),
-		));
+		const tracker = disposables.add(
+			new SessionsWindowOpenTelemetry(
+				AgentsWindowOpenSource.CommandPalette,
+				{ workspaceArgumentKind: 'remote', workspaceArgumentRemoteKind: 'codespaces', hasSessionArgument: false },
+				() => false,
+				() => ({
+					workspacePreselected: true,
+					workspacePreselectionSource: 'recentWorkspace',
+					viewKind: 'newSession',
+					workspaceSelection: {
+						folderUri: URI.file('/private/fallback'),
+						origin: WorkspaceSelectionOrigin.VSCodeRecent,
+						state: 'selected',
+						historyState: 'loaded',
+						sessionFallbackState: 'idle',
+						registeredProviderCount: 120
+					}
+				}),
+				() => 0,
+				telemetryService,
+				lifecycleService,
+				disposables.add(new InMemoryStorageService())
+			)
+		);
 		lifecycleService.fireShutdown(ShutdownReason.CLOSE);
 
 		const data = telemetryService.events[0].data;
-		assert.deepStrictEqual({
-			argument: data.workspaceArgumentKind,
-			remote: data.workspaceArgumentRemoteKind,
-			handoff: data.workspaceHandoffState,
-			selected: data.workspacePreselected,
-			origin: data.workspaceSelectionOrigin,
-			providers: data.workspaceProviderCount,
-			containsPath: JSON.stringify(data).includes('/private/'),
-		}, {
-			argument: 'remote',
-			remote: 'codespaces',
-			handoff: 'unsupportedWorkspace',
-			selected: true,
-			origin: 'vscodeRecent',
-			providers: 100,
-			containsPath: false,
-		});
+		assert.deepStrictEqual(
+			{
+				argument: data.workspaceArgumentKind,
+				remote: data.workspaceArgumentRemoteKind,
+				handoff: data.workspaceHandoffState,
+				selected: data.workspacePreselected,
+				origin: data.workspaceSelectionOrigin,
+				providers: data.workspaceProviderCount,
+				containsPath: JSON.stringify(data).includes('/private/')
+			},
+			{
+				argument: 'remote',
+				remote: 'codespaces',
+				handoff: 'unsupportedWorkspace',
+				selected: true,
+				origin: 'vscodeRecent',
+				providers: 100,
+				containsPath: false
+			}
+		);
 		tracker.dispose();
 	});
 
@@ -370,20 +413,25 @@ suite('SessionsWindowOpenTelemetry', () => {
 			new EditorChatUsage(storage).recordSubmission('local', true, true, false, 7_500);
 			const lifecycle = disposables.add(new TestLifecycleService());
 			const telemetry = new TestDataTelemetryService();
-			disposables.add(new SessionsWindowOpenTelemetry(
-				AgentsWindowOpenSource.TitleBar,
-				{ workspaceArgumentKind: 'none', hasSessionArgument: false },
-				() => false,
-				() => ({ workspacePreselected: false, workspacePreselectionSource: 'none', viewKind: 'newSession' }),
-				() => 0, telemetry, lifecycle, storage,
-			));
+			disposables.add(
+				new SessionsWindowOpenTelemetry(
+					AgentsWindowOpenSource.TitleBar,
+					{ workspaceArgumentKind: 'none', hasSessionArgument: false },
+					() => false,
+					() => ({ workspacePreselected: false, workspacePreselectionSource: 'none', viewKind: 'newSession' }),
+					() => 0,
+					telemetry,
+					lifecycle,
+					storage
+				)
+			);
 			lifecycle.fireShutdown(ShutdownReason.CLOSE);
 			assert.deepStrictEqual(Object.fromEntries(Object.entries(telemetry.events[0].data).filter(([key]) => key.startsWith('editor'))), {
 				editorSessionsByProvider: '{"local":1}',
 				editorMessages: 1,
 				editorMessagesWithOtherSessionInProgress: 1,
 				editorMessagesWithOtherSessionInProgressAcrossWindows: 1,
-				editorLastMessageSecondsAgo: 2,
+				editorLastMessageSecondsAgo: 2
 			});
 		});
 	});

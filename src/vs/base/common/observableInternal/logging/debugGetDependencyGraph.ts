@@ -89,15 +89,7 @@ class Info {
 	public static from(obs: IObservable<any> | IObserver, debugNamePostProcessor: (name: string) => string): Info | undefined {
 		if (obs instanceof AutorunObserver) {
 			const state = obs.debugGetState();
-			return new Info(
-				obs,
-				debugNamePostProcessor(obs.debugName),
-				'autorun',
-				undefined,
-				state.stateStr,
-				Array.from(state.dependencies),
-				[]
-			);
+			return new Info(obs, debugNamePostProcessor(obs.debugName), 'autorun', undefined, state.stateStr, Array.from(state.dependencies), []);
 		} else if (obs instanceof Derived) {
 			const state = obs.debugGetState();
 			return new Info(
@@ -111,15 +103,7 @@ class Info {
 			);
 		} else if (obs instanceof ObservableValue) {
 			const state = obs.debugGetState();
-			return new Info(
-				obs,
-				debugNamePostProcessor(obs.debugName),
-				'observableValue',
-				state.value,
-				'upToDate',
-				[],
-				Array.from(obs.debugGetObservers())
-			);
+			return new Info(obs, debugNamePostProcessor(obs.debugName), 'observableValue', state.value, 'upToDate', [], Array.from(obs.debugGetObservers()));
 		} else if (obs instanceof FromEventObservable) {
 			const state = obs.debugGetState();
 			return new Info(
@@ -136,15 +120,7 @@ class Info {
 	}
 
 	public static unknown(obs: IObservable<any> | IObserver): Info {
-		return new Info(
-			obs,
-			'(unknown)',
-			'unknown',
-			undefined,
-			'unknown',
-			[],
-			[]
-		);
+		return new Info(obs, '(unknown)', 'unknown', undefined, 'unknown', [], []);
 	}
 
 	constructor(
@@ -154,6 +130,6 @@ class Info {
 		public readonly value: any,
 		public readonly state: string,
 		public readonly dependencies: (IObservable<any> | IObserver)[],
-		public readonly observers: (IObservable<any> | IObserver)[],
-	) { }
+		public readonly observers: (IObservable<any> | IObserver)[]
+	) {}
 }

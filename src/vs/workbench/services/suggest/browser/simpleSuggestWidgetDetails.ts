@@ -18,7 +18,7 @@ import { IInstantiationService } from '../../../../platform/instantiation/common
 import { ISimpleSuggestWidgetFontInfo } from './simpleSuggestWidgetRenderer.js';
 
 export function canExpandCompletionItem(item: SimpleCompletionItem | undefined): boolean {
-	return !!item && Boolean(item.completion.documentation || item.completion.detail && item.completion.detail !== item.completion.label);
+	return !!item && Boolean(item.completion.documentation || (item.completion.detail && item.completion.detail !== item.completion.label));
 }
 
 export const SuggestDetailsClassName = 'suggest-details';
@@ -31,7 +31,6 @@ export const enum SimpleSuggestDetailsPlacement {
 }
 
 export class SimpleSuggestDetailsWidget {
-
 	readonly domNode: HTMLDivElement;
 
 	private readonly _onDidClose = new Emitter<void>();
@@ -57,7 +56,7 @@ export class SimpleSuggestDetailsWidget {
 		onDidFontInfoChange: Event<void>,
 		private readonly _getAdvancedExplainModeDetails: () => string | undefined,
 		@IInstantiationService instaService: IInstantiationService,
-		@IMarkdownRendererService private readonly markdownRendererService: IMarkdownRendererService,
+		@IMarkdownRendererService private readonly markdownRendererService: IMarkdownRendererService
 	) {
 		this.domNode = dom.$('.suggest-details');
 		this.domNode.classList.add('no-docs');
@@ -65,14 +64,14 @@ export class SimpleSuggestDetailsWidget {
 		this._body = dom.$('.body');
 
 		this._scrollbar = new DomScrollableElement(this._body, {
-			alwaysConsumeMouseWheel: true,
+			alwaysConsumeMouseWheel: true
 		});
 		dom.append(this.domNode, this._scrollbar.getDomNode());
 		this._disposables.add(this._scrollbar);
 
 		this._header = dom.append(this._body, dom.$('.header'));
 		this._close = dom.append(this._header, dom.$('span' + ThemeIcon.asCSSSelector(Codicon.close)));
-		this._close.title = nls.localize('details.close', "Close");
+		this._close.title = nls.localize('details.close', 'Close');
 		this._close.role = 'button';
 		this._close.tabIndex = -1;
 		this._type = dom.append(this._header, dom.$('p.type'));
@@ -101,7 +100,6 @@ export class SimpleSuggestDetailsWidget {
 		this._type.style.fontFamily = fontFamily;
 		this._close.style.height = lineHeightPx;
 		this._close.style.width = lineHeightPx;
-
 	}
 
 	dispose(): void {
@@ -124,7 +122,7 @@ export class SimpleSuggestDetailsWidget {
 	}
 
 	renderLoading(): void {
-		this._type.textContent = nls.localize('loading', "Loading...");
+		this._type.textContent = nls.localize('loading', 'Loading...');
 		this._docs.textContent = '';
 		this.domNode.classList.remove('no-docs', 'no-type');
 		this.layout(this.size.width, this.getLayoutInfo().lineHeight * 2);
@@ -155,9 +153,7 @@ export class SimpleSuggestDetailsWidget {
 		}
 
 		const hasDetail = typeof detail === 'string' ? detail.trim().length > 0 : !!detail;
-		const hasDocs = typeof documentation === 'string'
-			? documentation.trim().length > 0
-			: !!(documentation && documentation.value?.trim().length > 0);
+		const hasDocs = typeof documentation === 'string' ? documentation.trim().length > 0 : !!(documentation && documentation.value?.trim().length > 0);
 
 		const updateSize = () => {
 			this.layout(this._size.width, this._type.clientHeight + this._docs.clientHeight);
@@ -178,7 +174,7 @@ export class SimpleSuggestDetailsWidget {
 			this._type.textContent = cappedDetail;
 			this._type.title = cappedDetail;
 			dom.show(this._type);
-			this._type.classList.toggle('auto-wrap', !/\r?\n^\s+/gmi.test(cappedDetail));
+			this._type.classList.toggle('auto-wrap', !/\r?\n^\s+/gim.test(cappedDetail));
 		} else {
 			dom.clearNode(this._type);
 			this._type.title = '';
@@ -192,7 +188,6 @@ export class SimpleSuggestDetailsWidget {
 		if (hasDocs && typeof documentation === 'string') {
 			this._docs.classList.remove('markdown-docs');
 			this._docs.textContent = documentation;
-
 		} else if (hasDocs && documentation && typeof documentation !== 'string') {
 			this._docs.classList.add('markdown-docs');
 			dom.clearNode(this._docs);
@@ -288,7 +283,6 @@ export class SimpleSuggestDetailsWidget {
 }
 
 export class SimpleSuggestDetailsOverlay {
-
 	private readonly _disposables = new DisposableStore();
 	private readonly _resizable: ResizableHTMLElement;
 
@@ -304,7 +298,6 @@ export class SimpleSuggestDetailsOverlay {
 		private _container: HTMLElement,
 		preventPlacements?: readonly SimpleSuggestDetailsPlacement[]
 	) {
-
 		this._resizable = this._disposables.add(new ResizableHTMLElement());
 		this._resizable.domNode.classList.add('suggest-details-container');
 		this._resizable.domNode.appendChild(widget.domNode);
@@ -315,45 +308,51 @@ export class SimpleSuggestDetailsOverlay {
 		let sizeNow: dom.Dimension | undefined;
 		let deltaTop: number = 0;
 		let deltaLeft: number = 0;
-		this._disposables.add(this._resizable.onDidWillResize(() => {
-			topLeftNow = this._topLeft;
-			sizeNow = this._resizable.size;
-		}));
+		this._disposables.add(
+			this._resizable.onDidWillResize(() => {
+				topLeftNow = this._topLeft;
+				sizeNow = this._resizable.size;
+			})
+		);
 
-		this._disposables.add(this._resizable.onDidResize(e => {
-			if (topLeftNow && sizeNow) {
-				this.widget.layout(e.dimension.width, e.dimension.height);
+		this._disposables.add(
+			this._resizable.onDidResize(e => {
+				if (topLeftNow && sizeNow) {
+					this.widget.layout(e.dimension.width, e.dimension.height);
 
-				let updateTopLeft = false;
-				if (e.west) {
-					deltaLeft = sizeNow.width - e.dimension.width;
-					updateTopLeft = true;
+					let updateTopLeft = false;
+					if (e.west) {
+						deltaLeft = sizeNow.width - e.dimension.width;
+						updateTopLeft = true;
+					}
+					if (e.north) {
+						deltaTop = sizeNow.height - e.dimension.height;
+						updateTopLeft = true;
+					}
+					if (updateTopLeft) {
+						this._applyTopLeft({
+							top: topLeftNow.top + deltaTop,
+							left: topLeftNow.left + deltaLeft
+						});
+					}
 				}
-				if (e.north) {
-					deltaTop = sizeNow.height - e.dimension.height;
-					updateTopLeft = true;
+				if (e.done) {
+					topLeftNow = undefined;
+					sizeNow = undefined;
+					deltaTop = 0;
+					deltaLeft = 0;
+					this._userSize = e.dimension;
 				}
-				if (updateTopLeft) {
-					this._applyTopLeft({
-						top: topLeftNow.top + deltaTop,
-						left: topLeftNow.left + deltaLeft,
-					});
-				}
-			}
-			if (e.done) {
-				topLeftNow = undefined;
-				sizeNow = undefined;
-				deltaTop = 0;
-				deltaLeft = 0;
-				this._userSize = e.dimension;
-			}
-		}));
+			})
+		);
 
-		this._disposables.add(this.widget.onDidChangeContents(() => {
-			if (this._anchorBox) {
-				this._placeAtAnchor(this._anchorBox, this._userSize ?? this.widget.size);
-			}
-		}));
+		this._disposables.add(
+			this.widget.onDidChangeContents(() => {
+				if (this._anchorBox) {
+					this._placeAtAnchor(this._anchorBox, this._userSize ?? this.widget.size);
+				}
+			})
+		);
 	}
 
 	dispose(): void {
@@ -415,7 +414,14 @@ export class SimpleSuggestDetailsOverlay {
 			const left = -info.borderWidth + anchorBox.left + anchorBox.width;
 			const maxSizeTop = new dom.Dimension(width, bodyBox.height - anchorBox.top - info.borderHeight - info.verticalPadding);
 			const maxSizeBottom = maxSizeTop.with(undefined, anchorBox.top + anchorBox.height - info.borderHeight - info.verticalPadding);
-			return { top: defaultTop, left, fit: width - size.width, maxSizeTop, maxSizeBottom, minSize: defaultMinSize.with(Math.min(width, defaultMinSize.width)) };
+			return {
+				top: defaultTop,
+				left,
+				fit: width - size.width,
+				maxSizeTop,
+				maxSizeBottom,
+				minSize: defaultMinSize.with(Math.min(width, defaultMinSize.width))
+			};
 		})();
 
 		// WEST
@@ -424,15 +430,32 @@ export class SimpleSuggestDetailsOverlay {
 			const left = Math.max(info.horizontalPadding, anchorBox.left - size.width - info.borderWidth);
 			const maxSizeTop = new dom.Dimension(width, bodyBox.height - anchorBox.top - info.borderHeight - info.verticalPadding);
 			const maxSizeBottom = maxSizeTop.with(undefined, anchorBox.top + anchorBox.height - info.borderHeight - info.verticalPadding);
-			return { top: defaultTop, left, fit: width - size.width, maxSizeTop, maxSizeBottom, minSize: defaultMinSize.with(Math.min(width, defaultMinSize.width)) };
+			return {
+				top: defaultTop,
+				left,
+				fit: width - size.width,
+				maxSizeTop,
+				maxSizeBottom,
+				minSize: defaultMinSize.with(Math.min(width, defaultMinSize.width))
+			};
 		})();
 
 		// SOUTH
 		const southPlacement: Placement = (function () {
 			const left = anchorBox.left;
 			const top = -info.borderWidth + anchorBox.top + anchorBox.height;
-			const maxSizeBottom = new dom.Dimension(anchorBox.width - info.borderHeight, bodyBox.height - anchorBox.top - anchorBox.height - info.verticalPadding);
-			return { top, left, fit: maxSizeBottom.height - size.height, maxSizeBottom, maxSizeTop: maxSizeBottom, minSize: defaultMinSize.with(maxSizeBottom.width) };
+			const maxSizeBottom = new dom.Dimension(
+				anchorBox.width - info.borderHeight,
+				bodyBox.height - anchorBox.top - anchorBox.height - info.verticalPadding
+			);
+			return {
+				top,
+				left,
+				fit: maxSizeBottom.height - size.height,
+				maxSizeBottom,
+				maxSizeTop: maxSizeBottom,
+				minSize: defaultMinSize.with(maxSizeBottom.width)
+			};
 		})();
 
 		// NORTH
@@ -453,13 +476,14 @@ export class SimpleSuggestDetailsOverlay {
 			[SimpleSuggestDetailsPlacement.North, northPlacement],
 			[SimpleSuggestDetailsPlacement.West, westPlacement]
 		];
-		const orientations = (this._preventPlacements
-			? placementEntries.filter(([direction]) => !this._preventPlacements!.has(direction))
-			: placementEntries).map(([, entry]) => entry);
+		const orientations = (
+			this._preventPlacements ? placementEntries.filter(([direction]) => !this._preventPlacements!.has(direction)) : placementEntries
+		).map(([, entry]) => entry);
 		const candidates = orientations.length ? orientations : placementEntries.map(([, entry]) => entry);
-		const placement = candidates.find(p => p.fit >= 0)
-			?? candidates.reduce<Placement | undefined>((best, current) => !best || current.fit > best.fit ? current : best, undefined)
-			?? eastPlacement;
+		const placement =
+			candidates.find(p => p.fit >= 0) ??
+			candidates.reduce<Placement | undefined>((best, current) => (!best || current.fit > best.fit ? current : best), undefined) ??
+			eastPlacement;
 
 		// top/bottom placement
 		const bottom = anchorBox.top + anchorBox.height - info.borderHeight;

@@ -26,15 +26,29 @@ suite('Open Timeline command', () => {
 			const calls: string[] = [];
 			const instantiationService = disposables.add(new TestInstantiationService());
 			instantiationService.stub(IListService, upcastPartial<IListService>({ lastFocusedList: undefined }));
-			instantiationService.stub(IEditorService, upcastPartial<IEditorService>({
-				activeEditor: options.activeEditor ? disposables.add(new TestEditorInput(URI.file(options.activeEditor), 'testEditor')) : undefined,
-			}));
-			instantiationService.stub(IViewsService, upcastPartial<IViewsService>({
-				openView: async id => { calls.push(`openView ${id}`); return null; },
-			}));
-			instantiationService.stub(ITimelineService, upcastPartial<ITimelineService>({
-				setUri: async uri => { calls.push(`setUri ${uri?.path}`); },
-			}));
+			instantiationService.stub(
+				IEditorService,
+				upcastPartial<IEditorService>({
+					activeEditor: options.activeEditor ? disposables.add(new TestEditorInput(URI.file(options.activeEditor), 'testEditor')) : undefined
+				})
+			);
+			instantiationService.stub(
+				IViewsService,
+				upcastPartial<IViewsService>({
+					openView: async id => {
+						calls.push(`openView ${id}`);
+						return null;
+					}
+				})
+			);
+			instantiationService.stub(
+				ITimelineService,
+				upcastPartial<ITimelineService>({
+					setUri: async uri => {
+						calls.push(`setUri ${uri?.path}`);
+					}
+				})
+			);
 
 			await instantiationService.invokeFunction(CommandsRegistry.getCommand('files.openTimeline')!.handler, options.argument);
 			return calls;
@@ -44,14 +58,17 @@ suite('Open Timeline command', () => {
 	}
 
 	test('resolves the resource from the argument or the active editor', async () => {
-		assert.deepStrictEqual({
-			argument: await runCommand({ argument: URI.file('/workspace/argument.txt'), activeEditor: '/workspace/active.txt' }),
-			activeEditor: await runCommand({ activeEditor: '/workspace/active.txt' }),
-			noResource: await runCommand({}),
-		}, {
-			argument: ['setUri /workspace/argument.txt'],
-			activeEditor: ['setUri /workspace/active.txt'],
-			noResource: [`openView ${TimelinePaneId}`],
-		});
+		assert.deepStrictEqual(
+			{
+				argument: await runCommand({ argument: URI.file('/workspace/argument.txt'), activeEditor: '/workspace/active.txt' }),
+				activeEditor: await runCommand({ activeEditor: '/workspace/active.txt' }),
+				noResource: await runCommand({})
+			},
+			{
+				argument: ['setUri /workspace/argument.txt'],
+				activeEditor: ['setUri /workspace/active.txt'],
+				noResource: [`openView ${TimelinePaneId}`]
+			}
+		);
 	});
 });

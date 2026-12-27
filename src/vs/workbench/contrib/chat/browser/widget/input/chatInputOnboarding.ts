@@ -6,7 +6,13 @@
 import { onUnexpectedError } from '../../../../../../base/common/errors.js';
 import { Disposable, DisposableStore, IDisposable, MutableDisposable, toDisposable } from '../../../../../../base/common/lifecycle.js';
 import { IStorageService, StorageScope, StorageTarget } from '../../../../../../platform/storage/common/storage.js';
-import { IChatInputNoticeClaimOptions, IChatInputNoticeFocusTarget, IChatInputSurface, pickActiveChatInput, trackChatInputRecency } from './chatInputNoticeHost.js';
+import {
+	IChatInputNoticeClaimOptions,
+	IChatInputNoticeFocusTarget,
+	IChatInputSurface,
+	pickActiveChatInput,
+	trackChatInputRecency
+} from './chatInputNoticeHost.js';
 import { ChatInputStackSlot, setChatInputStackSlot } from './chatInputStack.js';
 
 /**
@@ -58,7 +64,6 @@ export interface IChatInputOnboardingBanner extends IDisposable, IChatInputNotic
 }
 
 export class ChatInputOnboarding extends Disposable {
-
 	private readonly hosts = new Set<IChatInputOnboardingHost>();
 	/** The built card, kept alive while standing down so its state survives. */
 	private readonly currentOnboarding = this._register(new MutableDisposable<IDisposable>());
@@ -83,15 +88,17 @@ export class ChatInputOnboarding extends Disposable {
 
 	constructor(
 		private readonly options: IChatInputOnboardingOptions,
-		@IStorageService private readonly storageService: IStorageService,
+		@IStorageService private readonly storageService: IStorageService
 	) {
 		super();
 
-		this._register(toDisposable(() => {
-			const claim = this.claim;
-			this.claim = undefined;
-			claim?.dispose();
-		}));
+		this._register(
+			toDisposable(() => {
+				const claim = this.claim;
+				this.claim = undefined;
+				claim?.dispose();
+			})
+		);
 	}
 
 	registerHost(options: IChatInputOnboardingHostOptions): IDisposable {
@@ -100,12 +107,14 @@ export class ChatInputOnboarding extends Disposable {
 
 		const store = new DisposableStore();
 		store.add(trackChatInputRecency(host));
-		store.add(toDisposable(() => {
-			this.hosts.delete(host);
-			if (this.activeHost === host) {
-				this.hide(false);
-			}
-		}));
+		store.add(
+			toDisposable(() => {
+				this.hosts.delete(host);
+				if (this.activeHost === host) {
+					this.hide(false);
+				}
+			})
+		);
 		return store;
 	}
 
@@ -160,7 +169,7 @@ export class ChatInputOnboarding extends Disposable {
 				focus: () => this.activeBanner?.focus(),
 				// The claim is held from here on, but the card is only built once it
 				// leads - so until then there is nothing for focus to land on.
-				canFocus: () => !!this.activeBanner,
+				canFocus: () => !!this.activeBanner
 			},
 			// Scoped to this request: the card can move to another input, and the
 			// claim left behind on the old one still reports standing down when it
@@ -169,7 +178,7 @@ export class ChatInputOnboarding extends Disposable {
 				if (this.generation === generation) {
 					this.setLeading(leading);
 				}
-			},
+			}
 		});
 
 		// Leadership is announced synchronously from the call above, so the card may
@@ -233,7 +242,7 @@ export class ChatInputOnboarding extends Disposable {
 		try {
 			banner = createOnboarding({
 				container: host.container,
-				dismiss: (restoreFocus = true) => this.hide(restoreFocus),
+				dismiss: (restoreFocus = true) => this.hide(restoreFocus)
 			});
 			onboardingStore.add(banner);
 		} catch (error) {

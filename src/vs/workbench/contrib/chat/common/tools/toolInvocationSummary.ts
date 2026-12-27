@@ -21,7 +21,7 @@ export type ChatToolInvocationSummary =
 	| { readonly kind: 'edit' | 'list' | 'diagnostics'; readonly resources: readonly IChatToolSummaryResource[] };
 
 export function getToolInvocationSummary(invocation: IChatToolInvocation | IChatToolInvocationSerialized): ChatToolInvocationSummary | undefined {
-	if (!IChatToolInvocation.isComplete(invocation) || invocation.kind === 'toolInvocationSerialized' && invocation.isComplete === false) {
+	if (!IChatToolInvocation.isComplete(invocation) || (invocation.kind === 'toolInvocationSerialized' && invocation.isComplete === false)) {
 		return { kind: 'incomplete' };
 	}
 	return invocation.summary;
@@ -31,7 +31,12 @@ export function getToolInvocationSummary(invocation: IChatToolInvocation | IChat
  * Called at the agent-host boundary after validating native tool provenance and successful completion.
  * `viewedResourceType` is what the host reports the path of a `view` call named, when it knows.
  */
-export function getToolInvocationSummaryFromInput(toolId: string, input: unknown, mapResource: (uri: URI) => URI = uri => uri, viewedResourceType?: 'file' | 'directory'): ChatToolInvocationSummary | undefined {
+export function getToolInvocationSummaryFromInput(
+	toolId: string,
+	input: unknown,
+	mapResource: (uri: URI) => URI = uri => uri,
+	viewedResourceType?: 'file' | 'directory'
+): ChatToolInvocationSummary | undefined {
 	const resource = (value: unknown): IChatToolSummaryResource | undefined => {
 		if (typeof value !== 'string' || !value) {
 			return undefined;
@@ -69,8 +74,13 @@ export function getToolInvocationSummaryFromInput(toolId: string, input: unknown
 				return { kind: 'list', resources: [target] };
 			}
 			const viewRange = getProperty(input, 'view_range');
-			const hasLineRange = Array.isArray(viewRange) && viewRange.length === 2 && Number.isSafeInteger(viewRange[0]) && viewRange[0] > 0
-				&& Number.isSafeInteger(viewRange[1]) && (viewRange[1] === -1 || viewRange[1] >= viewRange[0]);
+			const hasLineRange =
+				Array.isArray(viewRange) &&
+				viewRange.length === 2 &&
+				Number.isSafeInteger(viewRange[0]) &&
+				viewRange[0] > 0 &&
+				Number.isSafeInteger(viewRange[1]) &&
+				(viewRange[1] === -1 || viewRange[1] >= viewRange[0]);
 			return viewedResourceType === 'file' || hasLineRange ? { kind: 'read', resources: [target] } : undefined;
 		}
 		case 'copilot_findTextInFiles':
@@ -89,7 +99,7 @@ export function getToolInvocationSummaryFromInput(toolId: string, input: unknown
 			return {
 				kind: 'search',
 				queries: [query],
-				searchKind: toolId === 'copilot_findFiles' || toolId === 'file_search' || toolId === 'glob' ? 'files' : 'text',
+				searchKind: toolId === 'copilot_findFiles' || toolId === 'file_search' || toolId === 'glob' ? 'files' : 'text'
 			};
 		}
 		case 'run_in_terminal':

@@ -8,7 +8,7 @@ import { filepaths } from '../helpers/filepaths';
 export const commonOptions: Fig.Option[] = [
 	{
 		name: '-',
-		description: `Read from stdin (e.g. 'ps aux | grep code | code -')`,
+		description: `Read from stdin (e.g. 'ps aux | grep code | code -')`
 	},
 	{
 		name: ['-d', '--diff'],
@@ -16,13 +16,13 @@ export const commonOptions: Fig.Option[] = [
 		args: [
 			{
 				name: 'file',
-				template: 'filepaths',
+				template: 'filepaths'
 			},
 			{
 				name: 'file',
-				template: 'filepaths',
-			},
-		],
+				template: 'filepaths'
+			}
+		]
 	},
 	{
 		name: ['-m', '--merge'],
@@ -31,21 +31,21 @@ export const commonOptions: Fig.Option[] = [
 		args: [
 			{
 				name: 'file',
-				template: 'filepaths',
+				template: 'filepaths'
 			},
 			{
 				name: 'file',
-				template: 'filepaths',
+				template: 'filepaths'
 			},
 			{
 				name: 'base',
-				template: 'filepaths',
+				template: 'filepaths'
 			},
 			{
 				name: 'result',
-				template: 'filepaths',
-			},
-		],
+				template: 'filepaths'
+			}
+		]
 	},
 	{
 		name: ['-a', '--add'],
@@ -53,8 +53,8 @@ export const commonOptions: Fig.Option[] = [
 		args: {
 			name: 'folder',
 			template: 'folders',
-			isVariadic: true,
-		},
+			isVariadic: true
+		}
 	},
 	{
 		name: '--remove',
@@ -62,29 +62,28 @@ export const commonOptions: Fig.Option[] = [
 		args: {
 			name: 'folder',
 			template: 'folders',
-			isVariadic: true,
-		},
+			isVariadic: true
+		}
 	},
 	{
 		name: ['-g', '--goto'],
-		description:
-			'Open a file at the path on the specified line and character position',
+		description: 'Open a file at the path on the specified line and character position',
 		args: {
 			name: 'file:line[:character]',
-			template: 'filepaths',
-		},
+			template: 'filepaths'
+		}
 	},
 	{
 		name: ['-n', '--new-window'],
-		description: 'Force to open a new window',
+		description: 'Force to open a new window'
 	},
 	{
 		name: ['-r', '--reuse-window'],
-		description: 'Force to open a file or folder in an already opened window',
+		description: 'Force to open a file or folder in an already opened window'
 	},
 	{
 		name: ['-w', '--wait'],
-		description: 'Wait for the files to be closed before returning',
+		description: 'Wait for the files to be closed before returning'
 	},
 	{
 		name: '--locale',
@@ -120,53 +119,46 @@ export const commonOptions: Fig.Option[] = [
 				// allow-any-unicode-next-line
 				{ name: 'pt-br', icon: '🇧🇷', description: 'Portuguese (Brazil)' },
 				// allow-any-unicode-next-line
-				{ name: 'tr', icon: '🇹🇷', description: 'Turkish' },
-			],
-		},
+				{ name: 'tr', icon: '🇹🇷', description: 'Turkish' }
+			]
+		}
 	},
 	{
 		name: '--user-data-dir',
-		description:
-			'Specifies the directory that user data is kept in. Can be used to open multiple distinct instances of Code',
+		description: 'Specifies the directory that user data is kept in. Can be used to open multiple distinct instances of Code',
 		args: {
 			name: 'dir',
-			template: 'folders',
-		},
+			template: 'folders'
+		}
 	},
 	{
 		name: '--profile',
 		description:
 			'Opens the provided folder or workspace with the given profile and associates the profile with the workspace. If the profile does not exist, a new empty one is created. A folder or workspace must be provided for the profile to take effect',
 		args: {
-			name: 'profileName',
-		},
+			name: 'profileName'
+		}
 	},
 	{
 		name: ['-h', '--help'],
-		description: 'Print usage',
+		description: 'Print usage'
 	},
 	{
 		name: '--add-mcp',
 		description: 'Adds a Model Context Protocol server definition to the user profile. Accepts JSON input in the form {"name":"server-name","command":...}',
 		args: {
 			name: 'json',
-			description: 'JSON string for MCP server',
-		},
+			description: 'JSON string for MCP server'
+		}
 	},
 	{
 		name: '--locate-shell-integration-path',
-		description:
-			'Print the path to the shell integration script for the provided shell',
+		description: 'Print the path to the shell integration script for the provided shell',
 		args: {
 			isOptional: false,
 			name: 'shell',
 			description: 'The shell to locate the integration script for',
-			suggestions: [
-				'bash',
-				'fish',
-				'pwsh',
-				'zsh',
-			]
+			suggestions: ['bash', 'fish', 'pwsh', 'zsh']
 		}
 	}
 ];
@@ -177,22 +169,20 @@ export const extensionManagementOptions = (cliName: string): Fig.Option[] => [
 		description: 'Set the root path for extensions',
 		args: {
 			name: 'dir',
-			template: 'folders',
-		},
+			template: 'folders'
+		}
 	},
 	{
 		name: '--list-extensions',
-		description: 'List the installed extensions',
+		description: 'List the installed extensions'
 	},
 	{
 		name: '--show-versions',
-		description:
-			'Show versions of installed extensions, when using --list-extensions',
+		description: 'Show versions of installed extensions, when using --list-extensions'
 	},
 	{
 		name: '--category',
-		description:
-			'Filters installed extensions by provided category, when using --list-extensions',
+		description: 'Filters installed extensions by provided category, when using --list-extensions',
 		args: {
 			name: 'category',
 			suggestions: [
@@ -213,28 +203,26 @@ export const extensionManagementOptions = (cliName: string): Fig.Option[] => [
 				'testing',
 				'themes',
 				'visualization',
-				'other',
-			],
-		},
+				'other'
+			]
+		}
 	},
 	{
 		name: '--install-extension',
-		description:
-			`Installs or updates an extension. The argument is either an extension id or a path to a VSIX. The identifier of an extension is '\${ publisher }.\${ name }'. Use '--force' argument to update to latest version. To install a specific version provide '@\${version}'. For example: 'vscode.csharp@1.2.3'`,
+		description: `Installs or updates an extension. The argument is either an extension id or a path to a VSIX. The identifier of an extension is '\${ publisher }.\${ name }'. Use '--force' argument to update to latest version. To install a specific version provide '@\${version}'. For example: 'vscode.csharp@1.2.3'`,
 		args: {
 			name: 'extension-id[@version] | path-to-vsix',
 			generators: [
 				createCodeGenerators(cliName),
 				filepaths({
-					extensions: ['vsix'],
-				}),
-			],
-		},
+					extensions: ['vsix']
+				})
+			]
+		}
 	},
 	{
 		name: '--pre-release',
-		description:
-			'Installs the pre-release version of the extension, when using --install-extension',
+		description: 'Installs the pre-release version of the extension, when using --install-extension'
 	},
 	{
 		name: '--uninstall-extension',
@@ -242,32 +230,31 @@ export const extensionManagementOptions = (cliName: string): Fig.Option[] => [
 		args: {
 			name: 'extension-id',
 			generators: createCodeGenerators(cliName)
-		},
+		}
 	},
 	{
 		name: '--update-extensions',
-		description: 'Update the installed extensions',
+		description: 'Update the installed extensions'
 	},
 	{
 		name: '--enable-proposed-api',
-		description:
-			'Enables proposed API features for extensions. Can receive one or more extension IDs to enable individually',
+		description: 'Enables proposed API features for extensions. Can receive one or more extension IDs to enable individually',
 		args: {
 			name: 'extension-id',
 			generators: createCodeGenerators(cliName),
-			isVariadic: true,
+			isVariadic: true
 		}
-	},
+	}
 ];
 
 export const troubleshootingOptions = (cliName: string): Fig.Option[] => [
 	{
 		name: ['-v', '--version'],
-		description: 'Print version',
+		description: 'Print version'
 	},
 	{
 		name: '--verbose',
-		description: 'Print verbose output (implies --wait)',
+		description: 'Print verbose output (implies --wait)'
 	},
 	{
 		name: '--log',
@@ -275,30 +262,22 @@ export const troubleshootingOptions = (cliName: string): Fig.Option[] => [
 		isRepeatable: true,
 		args: {
 			name: 'level',
-			description: 'Log level or \'publisher.name:logLevel\'',
+			description: `Log level or 'publisher.name:logLevel'`,
 			default: 'info',
-			suggestions: [
-				'critical',
-				'error',
-				'warn',
-				'info',
-				'debug',
-				'trace',
-				'off',
-			],
-		},
+			suggestions: ['critical', 'error', 'warn', 'info', 'debug', 'trace', 'off']
+		}
 	},
 	{
 		name: ['-s', '--status'],
-		description: 'Print process usage and diagnostics information',
+		description: 'Print process usage and diagnostics information'
 	},
 	{
 		name: '--prof-startup',
-		description: 'Run CPU profiler during startup',
+		description: 'Run CPU profiler during startup'
 	},
 	{
 		name: '--disable-extensions',
-		description: 'Disable all installed extensions',
+		description: 'Disable all installed extensions'
 	},
 	{
 		name: '--disable-extension',
@@ -306,7 +285,7 @@ export const troubleshootingOptions = (cliName: string): Fig.Option[] => [
 		args: {
 			name: 'extension-id',
 			generators: createCodeGenerators(cliName)
-		},
+		}
 	},
 	{
 		name: '--sync',
@@ -314,53 +293,53 @@ export const troubleshootingOptions = (cliName: string): Fig.Option[] => [
 		args: {
 			name: 'sync',
 			description: 'Whether to enable sync',
-			suggestions: ['on', 'off'],
-		},
+			suggestions: ['on', 'off']
+		}
 	},
 	{
 		name: '--inspect-extensions',
-		description:
-			'Allow debugging and profiling of extensions. Check the developer tools for the connection URI',
+		description: 'Allow debugging and profiling of extensions. Check the developer tools for the connection URI',
 		args: {
-			name: 'port',
-		},
+			name: 'port'
+		}
 	},
 	{
 		name: '--inspect-brk-extensions',
 		description:
 			'Allow debugging and profiling of extensions with the extension host being paused after start. Check the developer tools for the connection URI',
 		args: {
-			name: 'port',
-		},
+			name: 'port'
+		}
 	},
 	{
 		name: '--disable-gpu',
-		description: 'Disable GPU hardware acceleration',
+		description: 'Disable GPU hardware acceleration'
 	},
 	{
 		name: '--disable-lcd-text',
-		description: 'Disable LCD font rendering',
+		description: 'Disable LCD font rendering'
 	},
 	{
 		name: '--disable-chromium-sandbox',
-		description: 'Use this option only when there is requirement to launch the application as sudo user on Linux or when running as an elevated user in an applocker environment on Windows.',
+		description:
+			'Use this option only when there is requirement to launch the application as sudo user on Linux or when running as an elevated user in an applocker environment on Windows.'
 	},
 	{
 		name: '--max-memory',
 		description: 'Max memory size for a window (in Mbytes)',
 		args: {
 			name: 'memory',
-			description: 'Memory in megabytes',
-		},
+			description: 'Memory in megabytes'
+		}
 	},
 	{
 		name: '--telemetry',
-		description: 'Shows all telemetry events which VS code collects',
+		description: 'Shows all telemetry events which VS code collects'
 	},
 	{
 		name: '--transient',
-		description: 'Run with temporary data and extension directories, as if launched for the first time.',
-	},
+		description: 'Run with temporary data and extension directories, as if launched for the first time.'
+	}
 ];
 
 export function createCodeGenerators(cliName: string): Fig.Generator {
@@ -371,14 +350,17 @@ export function createCodeGenerators(cliName: string): Fig.Generator {
 }
 
 export function parseInstalledExtensions(out: string): Fig.Suggestion[] | undefined {
-	const extensions = out.split('\n').filter(Boolean).map((line) => {
-		const [id, version] = line.split('@');
-		return {
-			name: id,
-			type: 'option' as Fig.SuggestionType,
-			description: `Version: ${version}`
-		};
-	});
+	const extensions = out
+		.split('\n')
+		.filter(Boolean)
+		.map(line => {
+			const [id, version] = line.split('@');
+			return {
+				name: id,
+				type: 'option' as Fig.SuggestionType,
+				description: `Version: ${version}`
+			};
+		});
 	return extensions;
 }
 
@@ -389,8 +371,8 @@ export const commonAuthOptions: Fig.Option[] = [
 		isRepeatable: true,
 		args: {
 			name: 'access_token',
-			isOptional: true,
-		},
+			isOptional: true
+		}
 	},
 	{
 		name: '--refresh-token',
@@ -398,8 +380,8 @@ export const commonAuthOptions: Fig.Option[] = [
 		isRepeatable: true,
 		args: {
 			name: 'refresh_token',
-			isOptional: true,
-		},
+			isOptional: true
+		}
 	},
 	{
 		name: '--provider',
@@ -408,19 +390,16 @@ export const commonAuthOptions: Fig.Option[] = [
 		args: {
 			name: 'provider',
 			isOptional: true,
-			suggestions: [
-				'microsoft',
-				'github',
-			],
-		},
+			suggestions: ['microsoft', 'github']
+		}
 	}
 ];
 
 export const tunnelHelpOptions: Fig.Option[] = [
 	{
 		name: ['-h', '--help'],
-		description: 'Print help',
-	},
+		description: 'Print help'
+	}
 ];
 
 export const globalTunnelOptions: Fig.Option[] = [
@@ -428,12 +407,12 @@ export const globalTunnelOptions: Fig.Option[] = [
 		name: '--cli-data-dir',
 		description: 'Directory where CLI metadata should be stored',
 		args: {
-			name: 'cli_data_dir',
-		},
+			name: 'cli_data_dir'
+		}
 	},
 	{
 		name: '--verbose',
-		description: 'Print verbose output (implies --wait)',
+		description: 'Print verbose output (implies --wait)'
 	},
 	{
 		name: '--log',
@@ -442,80 +421,72 @@ export const globalTunnelOptions: Fig.Option[] = [
 		args: {
 			name: 'log',
 			isOptional: true,
-			suggestions: [
-				'trace',
-				'debug',
-				'info',
-				'warn',
-				'error',
-				'critical',
-				'off',
-			],
-		},
-	},
+			suggestions: ['trace', 'debug', 'info', 'warn', 'error', 'critical', 'off']
+		}
+	}
 ];
-
 
 const agentHostOptions: Fig.Option[] = [
 	{
 		name: '--host',
-		description: 'Host the agent host should bind on. Defaults to \'localhost\'',
-		args: { name: 'host' },
+		description: `Host the agent host should bind on. Defaults to 'localhost'`,
+		args: { name: 'host' }
 	},
 	{
 		name: '--port',
 		description: 'Port the agent host should bind on. If 0 the OS picks a free ephemeral port',
-		args: { name: 'port' },
+		args: { name: 'port' }
 	},
 	{
 		name: '--connection-token',
 		description: 'A secret that must be included with all requests',
-		args: { name: 'connection_token' },
+		args: { name: 'connection_token' }
 	},
 	{
 		name: '--connection-token-file',
 		description: 'A file containing a secret that must be included with all requests',
-		args: { name: 'connection_token_file' },
+		args: { name: 'connection_token_file' }
 	},
 	{
 		name: '--without-connection-token',
-		description: 'Run without a connection token. Only use this if the connection is secured by other means',
+		description: 'Run without a connection token. Only use this if the connection is secured by other means'
 	},
 	{
 		name: '--server-data-dir',
 		description: 'Specifies the directory that server data is kept in',
-		args: { name: 'server_data_dir' },
+		args: { name: 'server_data_dir' }
 	},
 	{
 		name: '--replace',
-		description: 'Stop any agent host already running on this machine and start a fresh one',
+		description: 'Stop any agent host already running on this machine and start a fresh one'
 	},
 	{
 		name: '--tunnel',
-		description: 'Expose the agent host over a dev tunnel',
+		description: 'Expose the agent host over a dev tunnel'
 	},
 	{
 		name: '--name',
 		description: 'Sets the machine name for the tunnel',
-		args: { name: 'name' },
+		args: { name: 'name' }
 	},
 	{
 		name: '--random-name',
-		description: 'Randomly name the machine for the tunnel',
-	},
+		description: 'Randomly name the machine for the tunnel'
+	}
 ];
 
 const agentConnectionOptions: Fig.Option[] = [
 	{
 		name: '--address',
-		description: 'WebSocket address of a running agent host (e.g. ws://127.0.0.1:1234?tkn=secret). If omitted, the CLI discovers a locally running agent host automatically',
-		args: { name: 'address' },
+		description:
+			'WebSocket address of a running agent host (e.g. ws://127.0.0.1:1234?tkn=secret). If omitted, the CLI discovers a locally running agent host automatically',
+		args: { name: 'address' }
 	},
 	{
 		name: '--tunnel',
 		description: 'Connect via a named dev tunnel instead of the local address',
-		args: { name: 'tunnel' },
-	},
+		args: { name: 'tunnel' }
+	}
 ];
 
 export const codeTunnelOptions = [
@@ -525,8 +496,8 @@ export const codeTunnelOptions = [
 		isRepeatable: true,
 		args: {
 			name: 'extensions_dir',
-			isOptional: true,
-		},
+			isOptional: true
+		}
 	},
 	{
 		name: '--user-data-dir',
@@ -534,18 +505,18 @@ export const codeTunnelOptions = [
 		isRepeatable: true,
 		args: {
 			name: 'user_data_dir',
-			isOptional: true,
-		},
+			isOptional: true
+		}
 	},
 	{
 		name: '--use-version',
-		description: 'Sets the editor version to use for this command. The preferred version can be persisted with `code version use <version>`. Can be \'stable\', \'insiders\', a version number, or an absolute path to an existing install',
+		description: `Sets the editor version to use for this command. The preferred version can be persisted with \`code version use <version>\`. Can be 'stable', 'insiders', a version number, or an absolute path to an existing install`,
 		isRepeatable: true,
 		args: {
 			name: 'use_version',
-			isOptional: true,
-		},
-	},
+			isOptional: true
+		}
+	}
 ];
 
 export const extTunnelSubcommand = {
@@ -555,44 +526,48 @@ export const extTunnelSubcommand = {
 		{
 			name: 'list',
 			description: 'List installed extensions',
-			options: [...globalTunnelOptions, ...tunnelHelpOptions,
-			{
-				name: '--category',
-				description: 'Filters installed extensions by provided category, when using --list-extensions',
-				isRepeatable: true,
-				args: {
-					name: 'category',
-					isOptional: true,
+			options: [
+				...globalTunnelOptions,
+				...tunnelHelpOptions,
+				{
+					name: '--category',
+					description: 'Filters installed extensions by provided category, when using --list-extensions',
+					isRepeatable: true,
+					args: {
+						name: 'category',
+						isOptional: true
+					}
 				},
-			},
-			{
-				name: '--show-versions',
-				description: 'Show versions of installed extensions, when using --list-extensions',
-			},
+				{
+					name: '--show-versions',
+					description: 'Show versions of installed extensions, when using --list-extensions'
+				}
 			]
 		},
 		{
 			name: 'install',
 			description: 'Install an extension',
-			options: [...globalTunnelOptions, ...tunnelHelpOptions,
-			{
-				name: '--pre-release',
-				description: 'Installs the pre-release version of the extension',
-			},
-			{
-				name: '--donot-include-pack-and-dependencies',
-				description: `Don't include installing pack and dependencies of the extension`,
-			},
-			{
-				name: '--force',
-				description: `Update to the latest version of the extension if it's already installed`,
-			},
+			options: [
+				...globalTunnelOptions,
+				...tunnelHelpOptions,
+				{
+					name: '--pre-release',
+					description: 'Installs the pre-release version of the extension'
+				},
+				{
+					name: '--donot-include-pack-and-dependencies',
+					description: `Don't include installing pack and dependencies of the extension`
+				},
+				{
+					name: '--force',
+					description: `Update to the latest version of the extension if it's already installed`
+				}
 			],
 			args: {
 				name: 'ext-id | id',
 				isVariadic: true,
-				isOptional: true,
-			},
+				isOptional: true
+			}
 		},
 		{
 			name: 'uninstall',
@@ -601,57 +576,56 @@ export const extTunnelSubcommand = {
 			args: {
 				name: 'ext-id | id',
 				isVariadic: true,
-				isOptional: true,
-			},
+				isOptional: true
+			}
 		},
 		{
 			name: 'update',
 			description: 'Update the installed extensions',
 			options: [...globalTunnelOptions, ...tunnelHelpOptions]
-		},
+		}
 	],
 	...globalTunnelOptions,
 	...codeTunnelOptions
 };
 
-
 export const codeTunnelSubcommands: Fig.Subcommand[] = [
 	{
 		name: 'tunnel',
-		description: 'Create a tunnel that\'s accessible on vscode.dev from anywhere. Run`code tunnel --help` for more usage info',
+		description: `Create a tunnel that's accessible on vscode.dev from anywhere. Run\`code tunnel --help\` for more usage info`,
 		subcommands: [
 			{
 				name: 'prune',
 				description: 'Delete all servers which are currently not running',
-				options: [...globalTunnelOptions, ...tunnelHelpOptions],
+				options: [...globalTunnelOptions, ...tunnelHelpOptions]
 			},
 			{
 				name: 'kill',
 				description: 'Stops any running tunnel on the system',
-				options: [...globalTunnelOptions, ...tunnelHelpOptions],
+				options: [...globalTunnelOptions, ...tunnelHelpOptions]
 			},
 			{
 				name: 'restart',
 				description: 'Restarts any running tunnel on the system',
-				options: [...globalTunnelOptions, ...tunnelHelpOptions],
+				options: [...globalTunnelOptions, ...tunnelHelpOptions]
 			},
 			{
 				name: 'status',
 				description: 'Gets whether there is a tunnel running on the current machine',
-				options: [...globalTunnelOptions, ...tunnelHelpOptions],
+				options: [...globalTunnelOptions, ...tunnelHelpOptions]
 			},
 			{
 				name: 'rename',
 				description: 'Rename the name of this machine associated with port forwarding service',
 				options: [...globalTunnelOptions, ...tunnelHelpOptions],
 				args: {
-					name: 'name',
-				},
+					name: 'name'
+				}
 			},
 			{
 				name: 'unregister',
-				description: 'Remove this machine\'s association with the port forwarding service',
-				options: [...globalTunnelOptions, ...tunnelHelpOptions],
+				description: `Remove this machine's association with the port forwarding service`,
+				options: [...globalTunnelOptions, ...tunnelHelpOptions]
 			},
 			{
 				name: 'user',
@@ -659,17 +633,17 @@ export const codeTunnelSubcommands: Fig.Subcommand[] = [
 					{
 						name: 'login',
 						description: 'Log in to port forwarding service',
-						options: [...globalTunnelOptions, ...tunnelHelpOptions, ...commonAuthOptions],
+						options: [...globalTunnelOptions, ...tunnelHelpOptions, ...commonAuthOptions]
 					},
 					{
 						name: 'logout',
 						description: 'Log out of port forwarding service',
-						options: [...globalTunnelOptions, ...tunnelHelpOptions],
+						options: [...globalTunnelOptions, ...tunnelHelpOptions]
 					},
 					{
 						name: 'show',
-						description: 'Show the account that\'s logged into port forwarding service',
-						options: [...globalTunnelOptions, ...tunnelHelpOptions],
+						description: `Show the account that's logged into port forwarding service`,
+						options: [...globalTunnelOptions, ...tunnelHelpOptions]
 					},
 					{
 						name: 'help',
@@ -677,11 +651,11 @@ export const codeTunnelSubcommands: Fig.Subcommand[] = [
 						subcommands: [
 							{ name: 'login', description: 'Log in to port forwarding service' },
 							{ name: 'logout', description: 'Log out of port forwarding service' },
-							{ name: 'show', description: 'Show the account that\'s logged into port forwarding service' },
-							{ name: 'help', description: 'Print this message or the help of the given subcommand(s)' },
-						],
-					},
-				],
+							{ name: 'show', description: `Show the account that's logged into port forwarding service` },
+							{ name: 'help', description: 'Print this message or the help of the given subcommand(s)' }
+						]
+					}
+				]
 			},
 			{
 				name: 'service',
@@ -696,26 +670,26 @@ export const codeTunnelSubcommands: Fig.Subcommand[] = [
 								description: 'Sets the machine name for port forwarding service',
 
 								args: {
-									name: 'name',
-
-								},
+									name: 'name'
+								}
 							},
 							{
 								name: '--accept-server-license-terms',
-								description: 'If set, the user accepts the server license terms and the server will be started without a user prompt',
+								description: 'If set, the user accepts the server license terms and the server will be started without a user prompt'
 							},
-							...globalTunnelOptions, ...tunnelHelpOptions
-						],
+							...globalTunnelOptions,
+							...tunnelHelpOptions
+						]
 					},
 					{
 						name: 'uninstall',
 						description: 'Uninstalls and stops the tunnel service',
-						options: [...globalTunnelOptions, ...tunnelHelpOptions],
+						options: [...globalTunnelOptions, ...tunnelHelpOptions]
 					},
 					{
 						name: 'log',
 						description: 'Shows logs for the running service',
-						options: [...globalTunnelOptions, ...tunnelHelpOptions],
+						options: [...globalTunnelOptions, ...tunnelHelpOptions]
 					},
 					{
 						name: 'help',
@@ -724,11 +698,11 @@ export const codeTunnelSubcommands: Fig.Subcommand[] = [
 							{ name: 'install', description: 'Installs or re-installs the tunnel service on the machine' },
 							{ name: 'uninstall', description: 'Uninstalls and stops the tunnel service' },
 							{ name: 'log', description: 'Shows logs for the running service' },
-							{ name: 'help', description: 'Print this message or the help of the given subcommand(s)' },
-						],
-					},
+							{ name: 'help', description: 'Print this message or the help of the given subcommand(s)' }
+						]
+					}
 				],
-				options: [...globalTunnelOptions, ...tunnelHelpOptions],
+				options: [...globalTunnelOptions, ...tunnelHelpOptions]
 			},
 			{
 				name: 'help',
@@ -739,14 +713,14 @@ export const codeTunnelSubcommands: Fig.Subcommand[] = [
 					{ name: 'restart', description: 'Restarts any running tunnel on the system' },
 					{ name: 'status', description: 'Gets whether there is a tunnel running on the current machine' },
 					{ name: 'rename', description: 'Rename the name of this machine associated with port forwarding service' },
-					{ name: 'unregister', description: 'Remove this machine\'s association with the port forwarding service' },
+					{ name: 'unregister', description: `Remove this machine's association with the port forwarding service` },
 					{
 						name: 'user',
 						subcommands: [
 							{ name: 'login', description: 'Log in to port forwarding service' },
 							{ name: 'logout', description: 'Log out of port forwarding service' },
-							{ name: 'show', description: 'Show the account that\'s logged into port forwarding service' },
-						],
+							{ name: 'show', description: `Show the account that's logged into port forwarding service` }
+						]
 					},
 					{
 						name: 'service',
@@ -754,12 +728,12 @@ export const codeTunnelSubcommands: Fig.Subcommand[] = [
 						subcommands: [
 							{ name: 'install', description: 'Installs or re-installs the tunnel service on the machine' },
 							{ name: 'uninstall', description: 'Uninstalls and stops the tunnel service' },
-							{ name: 'log', description: 'Shows logs for the running service' },
-						],
+							{ name: 'log', description: 'Shows logs for the running service' }
+						]
 					},
-					{ name: 'help', description: 'Print this message or the help of the given subcommand(s)' },
-				],
-			},
+					{ name: 'help', description: 'Print this message or the help of the given subcommand(s)' }
+				]
+			}
 		],
 		options: [
 			{
@@ -768,8 +742,8 @@ export const codeTunnelSubcommands: Fig.Subcommand[] = [
 				isRepeatable: true,
 				args: {
 					name: 'install_extension',
-					isOptional: true,
-				},
+					isOptional: true
+				}
 			},
 			{
 				name: '--server-data-dir',
@@ -777,8 +751,8 @@ export const codeTunnelSubcommands: Fig.Subcommand[] = [
 				isRepeatable: true,
 				args: {
 					name: 'server_data_dir',
-					isOptional: true,
-				},
+					isOptional: true
+				}
 			},
 			{
 				name: '--extensions-dir',
@@ -786,8 +760,8 @@ export const codeTunnelSubcommands: Fig.Subcommand[] = [
 				isRepeatable: true,
 				args: {
 					name: 'extensions_dir',
-					isOptional: true,
-				},
+					isOptional: true
+				}
 			},
 			{
 				name: '--user-data-dir',
@@ -795,29 +769,29 @@ export const codeTunnelSubcommands: Fig.Subcommand[] = [
 				isRepeatable: true,
 				args: {
 					name: 'user_data_dir',
-					isOptional: true,
-				},
+					isOptional: true
+				}
 			},
 			{
 				name: '--use-version',
-				description: 'Sets the editor version to use for this command. The preferred version can be persisted with `code version use <version>`. Can be \'stable\', \'insiders\', a version number, or an absolute path to an existing install',
+				description: `Sets the editor version to use for this command. The preferred version can be persisted with \`code version use <version>\`. Can be 'stable', 'insiders', a version number, or an absolute path to an existing install`,
 				isRepeatable: true,
 				args: {
 					name: 'use_version',
-					isOptional: true,
-				},
+					isOptional: true
+				}
 			},
 			{
 				name: '--random-name',
-				description: 'Randomly name machine for port forwarding service',
+				description: 'Randomly name machine for port forwarding service'
 			},
 			{
 				name: '--no-sleep',
-				description: 'Prevents the machine going to sleep while this command runs',
+				description: 'Prevents the machine going to sleep while this command runs'
 			},
 			{
 				name: '--accept-server-license-terms',
-				description: 'If set, the user accepts the server license terms and the server will be started without a user prompt',
+				description: 'If set, the user accepts the server license terms and the server will be started without a user prompt'
 			},
 			{
 				name: '--name',
@@ -825,12 +799,12 @@ export const codeTunnelSubcommands: Fig.Subcommand[] = [
 				isRepeatable: true,
 				args: {
 					name: 'name',
-					isOptional: true,
-				},
+					isOptional: true
+				}
 			},
 			{
 				name: ['-h', '--help'],
-				description: 'Print help',
+				description: 'Print help'
 			},
 			{
 				name: '--log',
@@ -839,29 +813,21 @@ export const codeTunnelSubcommands: Fig.Subcommand[] = [
 				args: {
 					name: 'log',
 					isOptional: true,
-					suggestions: [
-						'trace',
-						'debug',
-						'info',
-						'warn',
-						'error',
-						'critical',
-						'off',
-					],
-				},
+					suggestions: ['trace', 'debug', 'info', 'warn', 'error', 'critical', 'off']
+				}
 			},
 			{
 				name: '--verbose',
-				description: 'Print verbose output (implies --wait)',
+				description: 'Print verbose output (implies --wait)'
 			},
 			{
 				name: '--cli-data-dir',
 				description: 'Directory where CLI metadata should be stored',
 				args: {
-					name: 'cli_data_dir',
-				},
-			},
-		],
+					name: 'cli_data_dir'
+				}
+			}
+		]
 	},
 	{
 		name: 'chat',
@@ -870,16 +836,16 @@ export const codeTunnelSubcommands: Fig.Subcommand[] = [
 			name: 'prompt',
 			description: 'The prompt to use as chat',
 			isVariadic: true,
-			isOptional: true,
+			isOptional: true
 		},
 		options: [
 			{
 				name: ['-m', '--mode'],
-				description: 'The mode to use for the chat session. Available options: \'ask\', \'edit\', \'agent\', or the identifier of a custom mode. Defaults to \'agent\'',
+				description: `The mode to use for the chat session. Available options: 'ask', 'edit', 'agent', or the identifier of a custom mode. Defaults to 'agent'`,
 				args: {
 					name: 'mode',
-					suggestions: ['agent', 'ask', 'edit'],
-				},
+					suggestions: ['agent', 'ask', 'edit']
+				}
 			},
 			{
 				name: ['-a', '--add-file'],
@@ -887,31 +853,31 @@ export const codeTunnelSubcommands: Fig.Subcommand[] = [
 				isRepeatable: true,
 				args: {
 					name: 'file',
-					template: 'filepaths',
-				},
+					template: 'filepaths'
+				}
 			},
 			{
 				name: ['--maximize'],
-				description: 'Maximize the chat session view.',
+				description: 'Maximize the chat session view.'
 			},
 			{
 				name: ['-r', '--reuse-window'],
-				description: 'Force to use the last active window for the chat session',
+				description: 'Force to use the last active window for the chat session'
 			},
 			{
 				name: ['-n', '--new-window'],
-				description: 'Force to open an empty window for the chat session',
+				description: 'Force to open an empty window for the chat session'
 			},
 			{
 				name: ['-h', '--help'],
-				description: 'Print usage',
-			},
-		],
+				description: 'Print usage'
+			}
+		]
 	},
 	{
 		name: 'status',
 		description: 'Print process usage and diagnostics information',
-		options: [...globalTunnelOptions, ...tunnelHelpOptions],
+		options: [...globalTunnelOptions, ...tunnelHelpOptions]
 	},
 	{
 		name: 'agent',
@@ -920,7 +886,7 @@ export const codeTunnelSubcommands: Fig.Subcommand[] = [
 			{
 				name: 'host',
 				description: 'Start a local agent host server',
-				options: [...agentHostOptions, ...globalTunnelOptions, ...tunnelHelpOptions],
+				options: [...agentHostOptions, ...globalTunnelOptions, ...tunnelHelpOptions]
 			},
 			{
 				name: 'ps',
@@ -929,37 +895,38 @@ export const codeTunnelSubcommands: Fig.Subcommand[] = [
 					...agentConnectionOptions,
 					{
 						name: '--json',
-						description: 'Output results as JSON instead of a human-readable table',
+						description: 'Output results as JSON instead of a human-readable table'
 					},
 					{
 						name: ['-a', '--all'],
-						description: 'Show all sessions, including idle and archived ones',
+						description: 'Show all sessions, including idle and archived ones'
 					},
-					...globalTunnelOptions, ...tunnelHelpOptions,
-				],
+					...globalTunnelOptions,
+					...tunnelHelpOptions
+				]
 			},
 			{
 				name: 'stop',
 				description: 'Cancel the active turn of a session',
 				args: {
 					name: 'session',
-					description: 'Session URI to cancel the active turn of (e.g. copilot:/<uuid>)',
+					description: 'Session URI to cancel the active turn of (e.g. copilot:/<uuid>)'
 				},
-				options: [...agentConnectionOptions, ...globalTunnelOptions, ...tunnelHelpOptions],
+				options: [...agentConnectionOptions, ...globalTunnelOptions, ...tunnelHelpOptions]
 			},
 			{
 				name: 'kill',
 				description: 'Forcefully kill the running agent host process tree',
-				options: [...globalTunnelOptions, ...tunnelHelpOptions],
+				options: [...globalTunnelOptions, ...tunnelHelpOptions]
 			},
 			{
 				name: 'logs',
 				description: 'Stream live session events',
 				args: {
 					name: 'session',
-					description: 'Session URI to stream events for (e.g. copilot:/<uuid>)',
+					description: 'Session URI to stream events for (e.g. copilot:/<uuid>)'
 				},
-				options: [...agentConnectionOptions, ...globalTunnelOptions, ...tunnelHelpOptions],
+				options: [...agentConnectionOptions, ...globalTunnelOptions, ...tunnelHelpOptions]
 			},
 			{
 				name: 'help',
@@ -970,16 +937,16 @@ export const codeTunnelSubcommands: Fig.Subcommand[] = [
 					{ name: 'stop', description: 'Cancel the active turn of a session' },
 					{ name: 'kill', description: 'Forcefully kill the running agent host process tree' },
 					{ name: 'logs', description: 'Stream live session events' },
-					{ name: 'help', description: 'Print this message or the help of the given subcommand(s)' },
-				],
-			},
+					{ name: 'help', description: 'Print this message or the help of the given subcommand(s)' }
+				]
+			}
 		],
-		options: [...agentHostOptions, ...globalTunnelOptions, ...tunnelHelpOptions],
+		options: [...agentHostOptions, ...globalTunnelOptions, ...tunnelHelpOptions]
 	},
 	{
 		name: 'version',
 		description: `Changes the version of the editor you're using`,
-		options: [...globalTunnelOptions, ...tunnelHelpOptions],
+		options: [...globalTunnelOptions, ...tunnelHelpOptions]
 	},
 	{
 		name: 'serve-web',
@@ -987,20 +954,20 @@ export const codeTunnelSubcommands: Fig.Subcommand[] = [
 		options: [
 			{
 				name: '--host',
-				description: 'Host to listen on, defaults to \'localhost\'',
+				description: `Host to listen on, defaults to 'localhost'`,
 				isRepeatable: true,
 				args: {
 					name: 'host',
-					isOptional: true,
-				},
+					isOptional: true
+				}
 			},
 			{
 				name: '--socket-path',
 				isRepeatable: true,
 				args: {
 					name: 'socket_path',
-					isOptional: true,
-				},
+					isOptional: true
+				}
 			},
 			{
 				name: '--port',
@@ -1008,8 +975,8 @@ export const codeTunnelSubcommands: Fig.Subcommand[] = [
 				isRepeatable: true,
 				args: {
 					name: 'port',
-					isOptional: true,
-				},
+					isOptional: true
+				}
 			},
 			{
 				name: '--connection-token',
@@ -1017,8 +984,8 @@ export const codeTunnelSubcommands: Fig.Subcommand[] = [
 				isRepeatable: true,
 				args: {
 					name: 'connection_token',
-					isOptional: true,
-				},
+					isOptional: true
+				}
 			},
 			{
 				name: '--connection-token-file',
@@ -1026,8 +993,8 @@ export const codeTunnelSubcommands: Fig.Subcommand[] = [
 				isRepeatable: true,
 				args: {
 					name: 'connection_token_file',
-					isOptional: true,
-				},
+					isOptional: true
+				}
 			},
 			{
 				name: '--server-base-path',
@@ -1035,8 +1002,8 @@ export const codeTunnelSubcommands: Fig.Subcommand[] = [
 				isRepeatable: true,
 				args: {
 					name: 'server_base_path',
-					isOptional: true,
-				},
+					isOptional: true
+				}
 			},
 			{
 				name: '--server-data-dir',
@@ -1044,18 +1011,19 @@ export const codeTunnelSubcommands: Fig.Subcommand[] = [
 				isRepeatable: true,
 				args: {
 					name: 'server_data_dir',
-					isOptional: true,
-				},
+					isOptional: true
+				}
 			},
 			{
 				name: '--without-connection-token',
-				description: 'Run without a connection token. Only use this if the connection is secured by other means',
+				description: 'Run without a connection token. Only use this if the connection is secured by other means'
 			},
 			{
 				name: '--accept-server-license-terms',
-				description: 'If set, the user accepts the server license terms and the server will be started without a user prompt',
+				description: 'If set, the user accepts the server license terms and the server will be started without a user prompt'
 			},
-			...globalTunnelOptions, ...tunnelHelpOptions,
+			...globalTunnelOptions,
+			...tunnelHelpOptions
 		]
 	},
 	{
@@ -1064,48 +1032,48 @@ export const codeTunnelSubcommands: Fig.Subcommand[] = [
 		subcommands: [
 			{
 				name: 'tunnel',
-				description: 'Create a tunnel that\'s accessible on vscode.dev from anywhere. Run`code tunnel --help` for more usage info',
+				description: `Create a tunnel that's accessible on vscode.dev from anywhere. Run\`code tunnel --help\` for more usage info`,
 				subcommands: [
 					{
 						name: 'prune',
-						description: 'Delete all servers which are currently not running',
+						description: 'Delete all servers which are currently not running'
 					},
 					{
 						name: 'kill',
-						description: 'Stops any running tunnel on the system',
+						description: 'Stops any running tunnel on the system'
 					},
 					{
 						name: 'restart',
-						description: 'Restarts any running tunnel on the system',
+						description: 'Restarts any running tunnel on the system'
 					},
 					{
 						name: 'status',
-						description: 'Gets whether there is a tunnel running on the current machine',
+						description: 'Gets whether there is a tunnel running on the current machine'
 					},
 					{
 						name: 'rename',
-						description: 'Rename the name of this machine associated with port forwarding service',
+						description: 'Rename the name of this machine associated with port forwarding service'
 					},
 					{
 						name: 'unregister',
-						description: `Remove this machine's association with the port forwarding service`,
+						description: `Remove this machine's association with the port forwarding service`
 					},
 					{
 						name: 'user',
 						subcommands: [
 							{
 								name: 'login',
-								description: 'Log in to port forwarding service',
+								description: 'Log in to port forwarding service'
 							},
 							{
 								name: 'logout',
-								description: 'Log out of port forwarding service',
+								description: 'Log out of port forwarding service'
 							},
 							{
 								name: 'show',
-								description: 'Show the account that\'s logged into port forwarding service',
-							},
-						],
+								description: `Show the account that's logged into port forwarding service`
+							}
+						]
 					},
 					{
 						name: 'service',
@@ -1113,28 +1081,28 @@ export const codeTunnelSubcommands: Fig.Subcommand[] = [
 						subcommands: [
 							{
 								name: 'install',
-								description: 'Installs or re-installs the tunnel service on the machine',
+								description: 'Installs or re-installs the tunnel service on the machine'
 							},
 							{
 								name: 'uninstall',
-								description: 'Uninstalls and stops the tunnel service',
+								description: 'Uninstalls and stops the tunnel service'
 							},
 							{
 								name: 'log',
-								description: 'Shows logs for the running service',
-							},
-						],
+								description: 'Shows logs for the running service'
+							}
+						]
 					}
-				],
+				]
 			},
 			{
 				name: 'chat',
-				description: 'Pass in a prompt to run in a chat session in the current working directory.',
+				description: 'Pass in a prompt to run in a chat session in the current working directory.'
 			},
 			extTunnelSubcommand,
 			{
 				name: 'status',
-				description: 'Print process usage and diagnostics information',
+				description: 'Print process usage and diagnostics information'
 			},
 			{
 				name: 'version',
@@ -1142,17 +1110,17 @@ export const codeTunnelSubcommands: Fig.Subcommand[] = [
 				subcommands: [
 					{
 						name: 'use',
-						description: 'Switches the version of the editor in use',
+						description: 'Switches the version of the editor in use'
 					},
 					{
 						name: 'show',
-						description: 'Shows the currently configured editor version',
-					},
-				],
+						description: 'Shows the currently configured editor version'
+					}
+				]
 			},
 			{
 				name: 'serve-web',
-				description: 'Runs a local web version of Code - OSS',
+				description: 'Runs a local web version of Code - OSS'
 			},
 			{
 				name: 'agent',
@@ -1162,24 +1130,24 @@ export const codeTunnelSubcommands: Fig.Subcommand[] = [
 					{ name: 'ps', description: 'List active sessions on a running agent host' },
 					{ name: 'stop', description: 'Cancel the active turn of a session' },
 					{ name: 'kill', description: 'Forcefully kill the running agent host process tree' },
-					{ name: 'logs', description: 'Stream live session events' },
-				],
+					{ name: 'logs', description: 'Stream live session events' }
+				]
 			},
 			{
 				name: 'command-shell',
 				description: 'Runs the control server on process stdin/stdout',
-				hidden: true,
+				hidden: true
 			},
 			{
 				name: 'update',
-				description: 'Updates the CLI',
+				description: 'Updates the CLI'
 			},
 			{
 				name: 'help',
-				description: 'Print this message or the help of the given subcommand(s)',
-			},
-		],
-	},
+				description: 'Print this message or the help of the given subcommand(s)'
+			}
+		]
+	}
 ];
 
 const codeCompletionSpec: Fig.Spec = {
@@ -1187,15 +1155,10 @@ const codeCompletionSpec: Fig.Spec = {
 	description: 'Visual Studio Code',
 	args: {
 		template: ['filepaths', 'folders'],
-		isVariadic: true,
+		isVariadic: true
 	},
 	subcommands: codeTunnelSubcommands,
-	options: [
-		...commonOptions,
-		...extensionManagementOptions('code'),
-		...troubleshootingOptions('code'),
-	],
+	options: [...commonOptions, ...extensionManagementOptions('code'), ...troubleshootingOptions('code')]
 };
 
 export default codeCompletionSpec;
-

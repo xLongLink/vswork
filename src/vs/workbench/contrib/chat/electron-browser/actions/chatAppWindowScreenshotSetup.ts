@@ -50,7 +50,6 @@ const ALLOWED_CLOSE_DELAY = 1000;
  * allowed, the modal closes on its own, and the keybinding attaches screenshots.
  */
 export class AppWindowScreenshotSetupDialog extends Disposable {
-
 	private readonly _dialog: Dialog;
 	private readonly _element: HTMLElement;
 	private readonly _screenRecording: IScreenRecordingStep;
@@ -68,32 +67,57 @@ export class AppWindowScreenshotSetupDialog extends Disposable {
 		@IKeybindingService keybindingService: IKeybindingService,
 		@IHostService private readonly _hostService: IHostService,
 		@IAppWindowScreenshotService private readonly _appWindowScreenshotService: IAppWindowScreenshotService,
-		@IProductService private readonly _productService: IProductService,
+		@IProductService private readonly _productService: IProductService
 	) {
 		super();
 		this._permission = permission;
 
 		// The dialog renders its icon and body when it is created, so it comes first and takes the elements after.
 		const slots: { icon?: HTMLElement; body?: HTMLElement } = {};
-		this._dialog = this._register(new Dialog(
-			layoutService.activeContainer,
-			localize('appWindowScreenshotSetup.title', "Attach Screenshots of Other Apps"),
-			[],
-			createWorkbenchDialogOptions({
-				type: 'none',
-				alignment: DialogContentsAlignment.Vertical,
-				renderIcon: container => { slots.icon = container; },
-				renderBody: container => { slots.body = container; },
-				extraClasses: ['app-window-screenshot-setup-dialog'],
-				disableDefaultAction: true,
-				// The body has no links, so the dialog mustn't style the Check Again action's label like one.
-				dialogStyles: { ...defaultDialogStyles, textLinkForeground: undefined },
-			}, keybindingService, layoutService, _hostService),
-		));
+		this._dialog = this._register(
+			new Dialog(
+				layoutService.activeContainer,
+				localize('appWindowScreenshotSetup.title', 'Attach Screenshots of Other Apps'),
+				[],
+				createWorkbenchDialogOptions(
+					{
+						type: 'none',
+						alignment: DialogContentsAlignment.Vertical,
+						renderIcon: container => {
+							slots.icon = container;
+						},
+						renderBody: container => {
+							slots.body = container;
+						},
+						extraClasses: ['app-window-screenshot-setup-dialog'],
+						disableDefaultAction: true,
+						// The body has no links, so the dialog mustn't style the Check Again action's label like one.
+						dialogStyles: { ...defaultDialogStyles, textLinkForeground: undefined }
+					},
+					keybindingService,
+					layoutService,
+					_hostService
+				)
+			)
+		);
 
 		this._element = $('.app-window-screenshot-setup');
-		append(this._element, $('p.app-window-screenshot-setup-description', undefined, localize('appWindowScreenshotSetup.description', "Let the agent see the app that you are building, whether it runs in a browser, a simulator, or its own window. {0} captures a window only when you ask it to.", _productService.nameShort)));
-		const steps = append(this._element, $('.app-window-screenshot-setup-steps', { role: 'list', 'aria-label': localize('appWindowScreenshotSetup.steps', "Setup steps") }));
+		append(
+			this._element,
+			$(
+				'p.app-window-screenshot-setup-description',
+				undefined,
+				localize(
+					'appWindowScreenshotSetup.description',
+					'Let the agent see the app that you are building, whether it runs in a browser, a simulator, or its own window. {0} captures a window only when you ask it to.',
+					_productService.nameShort
+				)
+			)
+		);
+		const steps = append(
+			this._element,
+			$('.app-window-screenshot-setup-steps', { role: 'list', 'aria-label': localize('appWindowScreenshotSetup.steps', 'Setup steps') })
+		);
 		this._screenRecording = this._createScreenRecordingStep(steps);
 
 		this._register(_hostService.onDidChangeFocus(focused => this._onWindowFocus(focused)));
@@ -122,29 +146,41 @@ export class AppWindowScreenshotSetupDialog extends Disposable {
 	}
 
 	private _createScreenRecordingStep(list: HTMLElement): IScreenRecordingStep {
-		const step = this._createStep(list, Codicon.eye, localize('appWindowScreenshotSetup.screenRecording', "Screen Recording"));
+		const step = this._createStep(list, Codicon.eye, localize('appWindowScreenshotSetup.screenRecording', 'Screen Recording'));
 
 		const recheck = $('.app-window-screenshot-setup-recheck');
-		const recheckAction = this._register(new Action('appWindowScreenshotSetup.recheck', localize('appWindowScreenshotSetup.recheck', "Check Again"), ThemeIcon.asClassName(Codicon.refresh), true, () => this._checkPermission(false)));
-		recheckAction.tooltip = localize('appWindowScreenshotSetup.recheck.tooltip', "Check Screen Recording Again");
+		const recheckAction = this._register(
+			new Action(
+				'appWindowScreenshotSetup.recheck',
+				localize('appWindowScreenshotSetup.recheck', 'Check Again'),
+				ThemeIcon.asClassName(Codicon.refresh),
+				true,
+				() => this._checkPermission(false)
+			)
+		);
+		recheckAction.tooltip = localize('appWindowScreenshotSetup.recheck.tooltip', 'Check Screen Recording Again');
 		// The modal stops every key release, so the action runs as the key goes down.
 		const actionBar = this._register(new ActionBar(recheck, { triggerKeys: { keys: [KeyCode.Enter, KeyCode.Space], keyDown: true } }));
 		actionBar.push(recheckAction, { icon: true, label: false });
 
 		const allow = this._register(new Button(step.controls, { ...defaultButtonStyles, small: true }));
-		allow.label = localize('appWindowScreenshotSetup.allow', "Allow in Settings");
-		allow.setAriaLabel(localize('appWindowScreenshotSetup.allow.aria', "Allow Screen Recording in System Settings"));
+		allow.label = localize('appWindowScreenshotSetup.allow', 'Allow in Settings');
+		allow.setAriaLabel(localize('appWindowScreenshotSetup.allow.aria', 'Allow Screen Recording in System Settings'));
 		this._register(allow.onDidClick(() => this._allowInSettings()));
 
 		const openSettings = this._register(new Button(step.controls, { ...defaultButtonStyles, secondary: true, small: true }));
-		openSettings.label = localize('appWindowScreenshotSetup.openSettings', "Open Settings");
-		openSettings.setAriaLabel(localize('appWindowScreenshotSetup.openSettings.aria', "Open Screen Recording in System Settings"));
+		openSettings.label = localize('appWindowScreenshotSetup.openSettings', 'Open Settings');
+		openSettings.setAriaLabel(localize('appWindowScreenshotSetup.openSettings.aria', 'Open Screen Recording in System Settings'));
 		this._register(openSettings.onDidClick(() => this._allowInSettings()));
 
 		const restart = this._register(new Button(step.controls, { ...defaultButtonStyles, small: true }));
-		restart.label = localize('appWindowScreenshotSetup.restart', "Restart");
-		restart.setAriaLabel(localize('appWindowScreenshotSetup.restart.aria', "Restart {0} to Apply Screen Recording", this._productService.nameShort));
-		this._register(restart.onDidClick(() => { void this._hostService.restart(); }));
+		restart.label = localize('appWindowScreenshotSetup.restart', 'Restart');
+		restart.setAriaLabel(localize('appWindowScreenshotSetup.restart.aria', 'Restart {0} to Apply Screen Recording', this._productService.nameShort));
+		this._register(
+			restart.onDidClick(() => {
+				void this._hostService.restart();
+			})
+		);
 
 		return { ...step, recheck, allow, openSettings, restart };
 	}
@@ -160,16 +196,25 @@ export class AppWindowScreenshotSetupDialog extends Disposable {
 		const restricted = this._permission === 'restricted';
 		this._renderStep(
 			screenRecording,
-			localize('appWindowScreenshotSetup.screenRecording', "Screen Recording"),
-			granted ? localize('appWindowScreenshotSetup.allowed.state', "Allowed") : restricted ? localize('appWindowScreenshotSetup.restricted.state', "Restricted") : localize('appWindowScreenshotSetup.notAllowed.state', "Not allowed"),
-			granted ? localize('appWindowScreenshotSetup.allowed.description', "{0} can see the windows of other apps.", product)
-				: restricted ? localize('appWindowScreenshotSetup.restricted.description', "This Mac doesn't let {0} record the screen.", product)
-					: this._returnedWithoutPermission ? localize('appWindowScreenshotSetup.restart.description', "If you turned it on, restart {0} to apply it.", product)
-						: localize('appWindowScreenshotSetup.notAllowed.description', "Lets {0} see the windows of other apps.", product),
+			localize('appWindowScreenshotSetup.screenRecording', 'Screen Recording'),
+			granted
+				? localize('appWindowScreenshotSetup.allowed.state', 'Allowed')
+				: restricted
+					? localize('appWindowScreenshotSetup.restricted.state', 'Restricted')
+					: localize('appWindowScreenshotSetup.notAllowed.state', 'Not allowed'),
+			granted
+				? localize('appWindowScreenshotSetup.allowed.description', '{0} can see the windows of other apps.', product)
+				: restricted
+					? localize('appWindowScreenshotSetup.restricted.description', "This Mac doesn't let {0} record the screen.", product)
+					: this._returnedWithoutPermission
+						? localize('appWindowScreenshotSetup.restart.description', 'If you turned it on, restart {0} to apply it.', product)
+						: localize('appWindowScreenshotSetup.notAllowed.description', 'Lets {0} see the windows of other apps.', product),
 			granted,
-			granted || restricted ? []
-				: this._returnedWithoutPermission ? [screenRecording.recheck, screenRecording.openSettings.element, screenRecording.restart.element]
-					: [screenRecording.recheck, screenRecording.allow.element],
+			granted || restricted
+				? []
+				: this._returnedWithoutPermission
+					? [screenRecording.recheck, screenRecording.openSettings.element, screenRecording.restart.element]
+					: [screenRecording.recheck, screenRecording.allow.element]
 		);
 
 		if (granted && !this._closeWhenAllowed.isScheduled()) {
@@ -196,7 +241,7 @@ export class AppWindowScreenshotSetupDialog extends Disposable {
 			clearNode(step.controls);
 			step.controls.append(...controls);
 		}
-		step.row.setAttribute('aria-label', localize('appWindowScreenshotSetup.step', "{0}, {1}. {2}", name, state, description));
+		step.row.setAttribute('aria-label', localize('appWindowScreenshotSetup.step', '{0}, {1}. {2}', name, state, description));
 	}
 
 	/** Moves focus to the next thing to do: restarting, or allowing Screen Recording. */
@@ -240,10 +285,16 @@ export class AppWindowScreenshotSetupDialog extends Disposable {
 		this._render();
 		if (permission === 'granted') {
 			if (previous !== 'granted') {
-				status(localize('appWindowScreenshotSetup.allowed', "Screen Recording is allowed."));
+				status(localize('appWindowScreenshotSetup.allowed', 'Screen Recording is allowed.'));
 			}
 		} else if (permission === 'notGranted') {
-			status(localize('appWindowScreenshotSetup.notAllowed', "Screen Recording is not allowed yet. If you turned it on in System Settings, restart {0}.", this._productService.nameShort));
+			status(
+				localize(
+					'appWindowScreenshotSetup.notAllowed',
+					'Screen Recording is not allowed yet. If you turned it on in System Settings, restart {0}.',
+					this._productService.nameShort
+				)
+			);
 		}
 	}
 }

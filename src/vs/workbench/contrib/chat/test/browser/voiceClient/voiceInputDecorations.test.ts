@@ -32,29 +32,34 @@ suite('Voice input decorations', () => {
 		const muted = observableValue('muted', false);
 		const configurationService = new TestConfigurationService({ 'agents.voice.showTranscript': false });
 		const input = dom.$('div');
-		store.add(setupVoiceInputDecorations({
-			voiceSessionController: new class extends mock<IVoiceSessionController>() {
-				override readonly isConnected = connected;
-				override readonly voiceState = state;
-				override readonly isMuted = muted;
-				override readonly transcriptTurns = observableValue<readonly ITranscriptTurn[]>('turns', []);
-			},
-			ttsPlaybackService: new class extends mock<ITtsPlaybackService>() {
-				override readonly analyserNode = undefined;
-			},
-			micCaptureService: new class extends mock<IMicCaptureService>() {
-				override readonly analyserNode = undefined;
-			},
-			configurationService,
-			keybindingService: new MockKeybindingService(),
-			themeService: new TestThemeService(),
-			accessibilityService: new TestAccessibilityService(),
-		}, {
-			inputContainer: input,
-			isActive: active,
-			getCurrentResource: reader => currentResource.read(reader),
-			currentVoiceInputResource: owner,
-		}));
+		store.add(
+			setupVoiceInputDecorations(
+				{
+					voiceSessionController: new (class extends mock<IVoiceSessionController>() {
+						override readonly isConnected = connected;
+						override readonly voiceState = state;
+						override readonly isMuted = muted;
+						override readonly transcriptTurns = observableValue<readonly ITranscriptTurn[]>('turns', []);
+					})(),
+					ttsPlaybackService: new (class extends mock<ITtsPlaybackService>() {
+						override readonly analyserNode = undefined;
+					})(),
+					micCaptureService: new (class extends mock<IMicCaptureService>() {
+						override readonly analyserNode = undefined;
+					})(),
+					configurationService,
+					keybindingService: new MockKeybindingService(),
+					themeService: new TestThemeService(),
+					accessibilityService: new TestAccessibilityService()
+				},
+				{
+					inputContainer: input,
+					isActive: active,
+					getCurrentResource: reader => currentResource.read(reader),
+					currentVoiceInputResource: owner
+				}
+			)
+		);
 
 		const nextFrame = () => new Promise<void>(resolve => dom.getWindow(input).requestAnimationFrame(() => resolve()));
 		const overlay = input.querySelector<HTMLElement>('.voice-transcript-overlay-scrollable')!;
@@ -67,7 +72,7 @@ suite('Voice input decorations', () => {
 				active: input.classList.contains('voice-active'),
 				listening: input.classList.contains('voice-listening'),
 				warmRims: input.querySelectorAll('.voice-glow-rim-warm').length,
-				overlayHidden: overlay.style.display === 'none',
+				overlayHidden: overlay.style.display === 'none'
 			});
 		}
 		await configurationService.setUserConfiguration('agents.voice.showTranscript', true);
@@ -82,7 +87,7 @@ suite('Voice input decorations', () => {
 		await nextFrame();
 		const mutedSnapshot = {
 			active: input.classList.contains('voice-active'),
-			hint: overlay.textContent,
+			hint: overlay.textContent
 		};
 		owner.set(undefined, undefined);
 		await nextFrame();
@@ -106,29 +111,36 @@ suite('Voice input decorations', () => {
 		connected.set(false, undefined);
 		await nextFrame();
 
-		assert.deepStrictEqual({
-			snapshots,
-			manualHint,
-			listeningOverlayHidden,
-			mutedSnapshot,
-			nonOwnerActive,
-			inactiveActive,
-			reboundSnapshots,
-			disconnectedActive: input.classList.contains('voice-active'),
-		}, {
-			snapshots: ['idle', 'listening', 'processing', 'speaking', 'error'].map(state => ({
-				state, active: true, listening: true, warmRims: 0, overlayHidden: true,
-			})),
-			manualHint: 'Click voice mode to talk',
-			listeningOverlayHidden: true,
-			mutedSnapshot: { active: true, hint: 'Unmute to speak...' },
-			nonOwnerActive: false,
-			inactiveActive: false,
-			reboundSnapshots: [
-				{ beforeBinding: false, afterBinding: true },
-				{ beforeBinding: false, afterBinding: true },
-			],
-			disconnectedActive: false,
-		});
+		assert.deepStrictEqual(
+			{
+				snapshots,
+				manualHint,
+				listeningOverlayHidden,
+				mutedSnapshot,
+				nonOwnerActive,
+				inactiveActive,
+				reboundSnapshots,
+				disconnectedActive: input.classList.contains('voice-active')
+			},
+			{
+				snapshots: ['idle', 'listening', 'processing', 'speaking', 'error'].map(state => ({
+					state,
+					active: true,
+					listening: true,
+					warmRims: 0,
+					overlayHidden: true
+				})),
+				manualHint: 'Click voice mode to talk',
+				listeningOverlayHidden: true,
+				mutedSnapshot: { active: true, hint: 'Unmute to speak...' },
+				nonOwnerActive: false,
+				inactiveActive: false,
+				reboundSnapshots: [
+					{ beforeBinding: false, afterBinding: true },
+					{ beforeBinding: false, afterBinding: true }
+				],
+				disconnectedActive: false
+			}
+		);
 	});
 });

@@ -22,7 +22,6 @@ import { ExtHostLanguageModelsShape } from '../../common/extHost.protocol.js';
 import { SingleProxyRPCProtocol } from '../common/testRPCProtocol.js';
 
 suite('MainThreadLanguageModels', function () {
-
 	const disposables = ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('bridges onDidChangeLanguageModels to $onChatModelsChange when the model id set changes', async () => {
@@ -31,23 +30,29 @@ suite('MainThreadLanguageModels', function () {
 		let onChatModelsChangeCount = 0;
 		let modelIds: string[] = [];
 		const proxy: Partial<ExtHostLanguageModelsShape> = {
-			$onChatModelsChange: () => { onChatModelsChangeCount++; },
+			$onChatModelsChange: () => {
+				onChatModelsChangeCount++;
+			}
 		};
-		const languageModelsService = new class extends mock<ILanguageModelsService>() {
+		const languageModelsService = new (class extends mock<ILanguageModelsService>() {
 			override readonly onDidChangeLanguageModels = onDidChangeLanguageModels.event;
-			override getLanguageModelIds(): string[] { return modelIds; }
-		};
+			override getLanguageModelIds(): string[] {
+				return modelIds;
+			}
+		})();
 
-		store.add(new MainThreadLanguageModels(
-			SingleProxyRPCProtocol(proxy),
-			languageModelsService,
-			new NullLogService(),
-			TestProductService,
-			new class extends mock<IAuthenticationService>() { },
-			new class extends mock<IAuthenticationAccessService>() { },
-			new TestExtensionService(),
-			new class extends mock<ILanguageModelIgnoredFilesService>() { },
-		));
+		store.add(
+			new MainThreadLanguageModels(
+				SingleProxyRPCProtocol(proxy),
+				languageModelsService,
+				new NullLogService(),
+				TestProductService,
+				new (class extends mock<IAuthenticationService>() {})(),
+				new (class extends mock<IAuthenticationAccessService>() {})(),
+				new TestExtensionService(),
+				new (class extends mock<ILanguageModelIgnoredFilesService>() {})()
+			)
+		);
 
 		assert.strictEqual(onChatModelsChangeCount, 0);
 
@@ -74,23 +79,29 @@ suite('MainThreadLanguageModels', function () {
 		// Same identifier set throughout: only metadata (e.g. baseCount) changes between fires.
 		const modelIds = ['copilot/copilot-utility'];
 		const proxy: Partial<ExtHostLanguageModelsShape> = {
-			$onChatModelsChange: () => { onChatModelsChangeCount++; },
+			$onChatModelsChange: () => {
+				onChatModelsChangeCount++;
+			}
 		};
-		const languageModelsService = new class extends mock<ILanguageModelsService>() {
+		const languageModelsService = new (class extends mock<ILanguageModelsService>() {
 			override readonly onDidChangeLanguageModels = onDidChangeLanguageModels.event;
-			override getLanguageModelIds(): string[] { return modelIds; }
-		};
+			override getLanguageModelIds(): string[] {
+				return modelIds;
+			}
+		})();
 
-		store.add(new MainThreadLanguageModels(
-			SingleProxyRPCProtocol(proxy),
-			languageModelsService,
-			new NullLogService(),
-			TestProductService,
-			new class extends mock<IAuthenticationService>() { },
-			new class extends mock<IAuthenticationAccessService>() { },
-			new TestExtensionService(),
-			new class extends mock<ILanguageModelIgnoredFilesService>() { },
-		));
+		store.add(
+			new MainThreadLanguageModels(
+				SingleProxyRPCProtocol(proxy),
+				languageModelsService,
+				new NullLogService(),
+				TestProductService,
+				new (class extends mock<IAuthenticationService>() {})(),
+				new (class extends mock<IAuthenticationAccessService>() {})(),
+				new TestExtensionService(),
+				new (class extends mock<ILanguageModelIgnoredFilesService>() {})()
+			)
+		);
 
 		for (let i = 0; i < 10; i++) {
 			onDidChangeLanguageModels.fire('copilot');
@@ -104,7 +115,7 @@ suite('MainThreadLanguageModels', function () {
 		let provider: ILanguageModelChatProvider | undefined;
 		const copilotExtensionId = TestProductService.defaultChatAgent?.chatExtensionId;
 		const proxy: Partial<ExtHostLanguageModelsShape> = {
-			$provideLanguageModelChatInfo: async () => ([
+			$provideLanguageModelChatInfo: async () => [
 				{
 					identifier: 'explicit-true',
 					metadata: {
@@ -163,65 +174,76 @@ suite('MainThreadLanguageModels', function () {
 						isDefaultForLocation: {}
 					}
 				}
-			]),
+			]
 		};
-		const languageModelsService = new class extends mock<ILanguageModelsService>() {
+		const languageModelsService = new (class extends mock<ILanguageModelsService>() {
 			override readonly onDidChangeLanguageModels = store.add(new Emitter<string>()).event;
-			override getLanguageModelIds(): string[] { return []; }
+			override getLanguageModelIds(): string[] {
+				return [];
+			}
 			override registerLanguageModelProvider(_vendor: string, value: ILanguageModelChatProvider) {
 				provider = value;
 				return Disposable.None;
 			}
-		};
+		})();
 
-		const mainThread = store.add(new MainThreadLanguageModels(
-			SingleProxyRPCProtocol(proxy),
-			languageModelsService,
-			new NullLogService(),
-			TestProductService,
-			new class extends mock<IAuthenticationService>() { },
-			new class extends mock<IAuthenticationAccessService>() { },
-			new TestExtensionService(),
-			new class extends mock<ILanguageModelIgnoredFilesService>() { },
-		));
+		const mainThread = store.add(
+			new MainThreadLanguageModels(
+				SingleProxyRPCProtocol(proxy),
+				languageModelsService,
+				new NullLogService(),
+				TestProductService,
+				new (class extends mock<IAuthenticationService>() {})(),
+				new (class extends mock<IAuthenticationAccessService>() {})(),
+				new TestExtensionService(),
+				new (class extends mock<ILanguageModelIgnoredFilesService>() {})()
+			)
+		);
 		mainThread.$registerLanguageModelProvider('test-vendor');
 
 		const infos = await provider!.provideLanguageModelChatInfo({ silent: true }, CancellationToken.None);
-		assert.deepStrictEqual(infos.map(info => ({ identifier: info.identifier, isBYOK: info.metadata.isBYOK })), [
-			{ identifier: 'explicit-true', isBYOK: true },
-			{ identifier: 'explicit-false', isBYOK: false },
-			{ identifier: 'builtin-default', isBYOK: copilotExtensionId ? false : true },
-			{ identifier: 'external-default', isBYOK: true }
-		]);
+		assert.deepStrictEqual(
+			infos.map(info => ({ identifier: info.identifier, isBYOK: info.metadata.isBYOK })),
+			[
+				{ identifier: 'explicit-true', isBYOK: true },
+				{ identifier: 'explicit-false', isBYOK: false },
+				{ identifier: 'builtin-default', isBYOK: copilotExtensionId ? false : true },
+				{ identifier: 'external-default', isBYOK: true }
+			]
+		);
 	});
 
 	test('$cancelLanguageModelChatRequest cancels the token passed to $tryStartChatRequest', async () => {
 		const store = disposables.add(new DisposableStore());
 		let capturedToken: CancellationToken | undefined;
 
-		const languageModelsService = new class extends mock<ILanguageModelsService>() {
+		const languageModelsService = new (class extends mock<ILanguageModelsService>() {
 			override readonly onDidChangeLanguageModels = store.add(new Emitter<string>()).event;
-			override getLanguageModelIds(): string[] { return []; }
+			override getLanguageModelIds(): string[] {
+				return [];
+			}
 			override sendChatRequest(_modelId: string, _from: ExtensionIdentifier, _messages: IChatMessage[], _options: unknown, token: CancellationToken) {
 				capturedToken = token;
 				// Return a response that never resolves so the CTS stays alive.
 				return Promise.resolve({
-					stream: (async function* () { })(),
-					result: new Promise<void>(() => { }) // never resolves
+					stream: (async function* () {})(),
+					result: new Promise<void>(() => {}) // never resolves
 				});
 			}
-		};
+		})();
 
-		const mainThread = store.add(new MainThreadLanguageModels(
-			SingleProxyRPCProtocol({}),
-			languageModelsService,
-			new NullLogService(),
-			TestProductService,
-			new class extends mock<IAuthenticationService>() { },
-			new class extends mock<IAuthenticationAccessService>() { },
-			new TestExtensionService(),
-			new class extends mock<ILanguageModelIgnoredFilesService>() { },
-		));
+		const mainThread = store.add(
+			new MainThreadLanguageModels(
+				SingleProxyRPCProtocol({}),
+				languageModelsService,
+				new NullLogService(),
+				TestProductService,
+				new (class extends mock<IAuthenticationService>() {})(),
+				new (class extends mock<IAuthenticationAccessService>() {})(),
+				new TestExtensionService(),
+				new (class extends mock<ILanguageModelIgnoredFilesService>() {})()
+			)
+		);
 
 		const requestId = 42;
 		const cts = store.add(new CancellationTokenSource());
@@ -246,21 +268,25 @@ suite('MainThreadLanguageModels', function () {
 	test('$cancelLanguageModelChatRequest is a no-op for unknown requestId', () => {
 		const store = disposables.add(new DisposableStore());
 		const onDidChangeLanguageModels = store.add(new Emitter<string>());
-		const languageModelsService = new class extends mock<ILanguageModelsService>() {
+		const languageModelsService = new (class extends mock<ILanguageModelsService>() {
 			override readonly onDidChangeLanguageModels = onDidChangeLanguageModels.event;
-			override getLanguageModelIds(): string[] { return []; }
-		};
+			override getLanguageModelIds(): string[] {
+				return [];
+			}
+		})();
 
-		const mainThread = store.add(new MainThreadLanguageModels(
-			SingleProxyRPCProtocol({}),
-			languageModelsService,
-			new NullLogService(),
-			TestProductService,
-			new class extends mock<IAuthenticationService>() { },
-			new class extends mock<IAuthenticationAccessService>() { },
-			new TestExtensionService(),
-			new class extends mock<ILanguageModelIgnoredFilesService>() { },
-		));
+		const mainThread = store.add(
+			new MainThreadLanguageModels(
+				SingleProxyRPCProtocol({}),
+				languageModelsService,
+				new NullLogService(),
+				TestProductService,
+				new (class extends mock<IAuthenticationService>() {})(),
+				new (class extends mock<IAuthenticationAccessService>() {})(),
+				new TestExtensionService(),
+				new (class extends mock<ILanguageModelIgnoredFilesService>() {})()
+			)
+		);
 
 		// Should not throw
 		mainThread.$cancelLanguageModelChatRequest(999999);
@@ -277,27 +303,31 @@ suite('MainThreadLanguageModels', function () {
 			},
 			$cancelLanguageModelChatRequest: () => {
 				cancelCount++;
-			},
+			}
 		};
-		const languageModelsService = new class extends mock<ILanguageModelsService>() {
+		const languageModelsService = new (class extends mock<ILanguageModelsService>() {
 			override readonly onDidChangeLanguageModels = store.add(new Emitter<string>()).event;
-			override getLanguageModelIds(): string[] { return []; }
+			override getLanguageModelIds(): string[] {
+				return [];
+			}
 			override registerLanguageModelProvider(_vendor: string, value: ILanguageModelChatProvider) {
 				provider = value;
 				return Disposable.None;
 			}
-		};
+		})();
 
-		const mainThread = store.add(new MainThreadLanguageModels(
-			SingleProxyRPCProtocol(proxy),
-			languageModelsService,
-			new NullLogService(),
-			TestProductService,
-			new class extends mock<IAuthenticationService>() { },
-			new class extends mock<IAuthenticationAccessService>() { },
-			new TestExtensionService(),
-			new class extends mock<ILanguageModelIgnoredFilesService>() { },
-		));
+		const mainThread = store.add(
+			new MainThreadLanguageModels(
+				SingleProxyRPCProtocol(proxy),
+				languageModelsService,
+				new NullLogService(),
+				TestProductService,
+				new (class extends mock<IAuthenticationService>() {})(),
+				new (class extends mock<IAuthenticationAccessService>() {})(),
+				new TestExtensionService(),
+				new (class extends mock<ILanguageModelIgnoredFilesService>() {})()
+			)
+		);
 		mainThread.$registerLanguageModelProvider('test');
 
 		const cts = store.add(new CancellationTokenSource());

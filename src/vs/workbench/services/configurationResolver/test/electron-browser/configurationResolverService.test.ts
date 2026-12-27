@@ -20,7 +20,13 @@ import { ICommandService } from '../../../../../platform/commands/common/command
 import { IConfigurationOverrides, IConfigurationService, IConfigurationValue } from '../../../../../platform/configuration/common/configuration.js';
 import { TestConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
 import { IExtensionDescription } from '../../../../../platform/extensions/common/extensions.js';
-import { IFormatterChangeEvent, ILabelService, IWorkspaceLabelDecorator, ResourceLabelFormatter, Verbosity } from '../../../../../platform/label/common/label.js';
+import {
+	IFormatterChangeEvent,
+	ILabelService,
+	IWorkspaceLabelDecorator,
+	ResourceLabelFormatter,
+	Verbosity
+} from '../../../../../platform/label/common/label.js';
 import { IWorkspace, IWorkspaceFolder, IWorkspaceIdentifier, Workspace } from '../../../../../platform/workspace/common/workspace.js';
 import { testWorkspace } from '../../../../../platform/workspace/test/common/testWorkspace.js';
 import { TestEditorService, TestQuickInputService } from '../../../../test/browser/workbenchTestServices.js';
@@ -52,9 +58,7 @@ class TestEditorServiceWithActiveEditor extends TestEditorService {
 	}
 }
 
-class TestConfigurationResolverService extends BaseConfigurationResolverService {
-
-}
+class TestConfigurationResolverService extends BaseConfigurationResolverService {}
 
 const nullContext = {
 	getAppRoot: () => undefined,
@@ -86,7 +90,19 @@ suite('Configuration Resolver Service', () => {
 		extensionService = new TestExtensionService();
 		containingWorkspace = testWorkspace(URI.parse('file:///VSCode/workspaceLocation'));
 		workspace = containingWorkspace.folders[0];
-		configurationResolverService = new TestConfigurationResolverService(nullContext, Promise.resolve(envVariables), editorService, new MockInputsConfigurationService(), mockCommandService, new TestContextService(containingWorkspace), quickInputService, labelService, pathService, extensionService, disposables.add(new TestStorageService()));
+		configurationResolverService = new TestConfigurationResolverService(
+			nullContext,
+			Promise.resolve(envVariables),
+			editorService,
+			new MockInputsConfigurationService(),
+			mockCommandService,
+			new TestContextService(containingWorkspace),
+			quickInputService,
+			labelService,
+			pathService,
+			extensionService,
+			disposables.add(new TestStorageService())
+		);
 	});
 
 	teardown(() => {
@@ -95,7 +111,10 @@ suite('Configuration Resolver Service', () => {
 
 	test('substitute one', async () => {
 		if (platform.isWindows) {
-			assert.strictEqual(await configurationResolverService!.resolveAsync(workspace, 'abc ${workspaceFolder} xyz'), 'abc \\VSCode\\workspaceLocation xyz');
+			assert.strictEqual(
+				await configurationResolverService!.resolveAsync(workspace, 'abc ${workspaceFolder} xyz'),
+				'abc \\VSCode\\workspaceLocation xyz'
+			);
 		} else {
 			assert.strictEqual(await configurationResolverService!.resolveAsync(workspace, 'abc ${workspaceFolder} xyz'), 'abc /VSCode/workspaceLocation xyz');
 		}
@@ -146,9 +165,15 @@ suite('Configuration Resolver Service', () => {
 
 	test('workspace folder with argument', async () => {
 		if (platform.isWindows) {
-			assert.strictEqual(await configurationResolverService!.resolveAsync(workspace, 'abc ${workspaceFolder:workspaceLocation} xyz'), 'abc \\VSCode\\workspaceLocation xyz');
+			assert.strictEqual(
+				await configurationResolverService!.resolveAsync(workspace, 'abc ${workspaceFolder:workspaceLocation} xyz'),
+				'abc \\VSCode\\workspaceLocation xyz'
+			);
 		} else {
-			assert.strictEqual(await configurationResolverService!.resolveAsync(workspace, 'abc ${workspaceFolder:workspaceLocation} xyz'), 'abc /VSCode/workspaceLocation xyz');
+			assert.strictEqual(
+				await configurationResolverService!.resolveAsync(workspace, 'abc ${workspaceFolder:workspaceLocation} xyz'),
+				'abc /VSCode/workspaceLocation xyz'
+			);
 		}
 	});
 
@@ -162,9 +187,15 @@ suite('Configuration Resolver Service', () => {
 
 	test('workspace folder with argument and undefined workspace folder', async () => {
 		if (platform.isWindows) {
-			assert.strictEqual(await configurationResolverService!.resolveAsync(undefined, 'abc ${workspaceFolder:workspaceLocation} xyz'), 'abc \\VSCode\\workspaceLocation xyz');
+			assert.strictEqual(
+				await configurationResolverService!.resolveAsync(undefined, 'abc ${workspaceFolder:workspaceLocation} xyz'),
+				'abc \\VSCode\\workspaceLocation xyz'
+			);
 		} else {
-			assert.strictEqual(await configurationResolverService!.resolveAsync(undefined, 'abc ${workspaceFolder:workspaceLocation} xyz'), 'abc /VSCode/workspaceLocation xyz');
+			assert.strictEqual(
+				await configurationResolverService!.resolveAsync(undefined, 'abc ${workspaceFolder:workspaceLocation} xyz'),
+				'abc /VSCode/workspaceLocation xyz'
+			);
 		}
 	});
 
@@ -194,9 +225,15 @@ suite('Configuration Resolver Service', () => {
 
 	test('relative file with undefined workspace folder', async () => {
 		if (platform.isWindows) {
-			assert.strictEqual(await configurationResolverService!.resolveAsync(undefined, 'abc ${relativeFile} xyz'), 'abc \\VSCode\\workspaceLocation\\file xyz');
+			assert.strictEqual(
+				await configurationResolverService!.resolveAsync(undefined, 'abc ${relativeFile} xyz'),
+				'abc \\VSCode\\workspaceLocation\\file xyz'
+			);
 		} else {
-			assert.strictEqual(await configurationResolverService!.resolveAsync(undefined, 'abc ${relativeFile} xyz'), 'abc /VSCode/workspaceLocation/file xyz');
+			assert.strictEqual(
+				await configurationResolverService!.resolveAsync(undefined, 'abc ${relativeFile} xyz'),
+				'abc /VSCode/workspaceLocation/file xyz'
+			);
 		}
 	});
 
@@ -210,25 +247,43 @@ suite('Configuration Resolver Service', () => {
 
 	test('substitute many', async () => {
 		if (platform.isWindows) {
-			assert.strictEqual(await configurationResolverService!.resolveAsync(workspace, '${workspaceFolder} - ${workspaceFolder}'), '\\VSCode\\workspaceLocation - \\VSCode\\workspaceLocation');
+			assert.strictEqual(
+				await configurationResolverService!.resolveAsync(workspace, '${workspaceFolder} - ${workspaceFolder}'),
+				'\\VSCode\\workspaceLocation - \\VSCode\\workspaceLocation'
+			);
 		} else {
-			assert.strictEqual(await configurationResolverService!.resolveAsync(workspace, '${workspaceFolder} - ${workspaceFolder}'), '/VSCode/workspaceLocation - /VSCode/workspaceLocation');
+			assert.strictEqual(
+				await configurationResolverService!.resolveAsync(workspace, '${workspaceFolder} - ${workspaceFolder}'),
+				'/VSCode/workspaceLocation - /VSCode/workspaceLocation'
+			);
 		}
 	});
 
 	test('substitute one env variable', async () => {
 		if (platform.isWindows) {
-			assert.strictEqual(await configurationResolverService!.resolveAsync(workspace, 'abc ${workspaceFolder} ${env:key1} xyz'), 'abc \\VSCode\\workspaceLocation Value for key1 xyz');
+			assert.strictEqual(
+				await configurationResolverService!.resolveAsync(workspace, 'abc ${workspaceFolder} ${env:key1} xyz'),
+				'abc \\VSCode\\workspaceLocation Value for key1 xyz'
+			);
 		} else {
-			assert.strictEqual(await configurationResolverService!.resolveAsync(workspace, 'abc ${workspaceFolder} ${env:key1} xyz'), 'abc /VSCode/workspaceLocation Value for key1 xyz');
+			assert.strictEqual(
+				await configurationResolverService!.resolveAsync(workspace, 'abc ${workspaceFolder} ${env:key1} xyz'),
+				'abc /VSCode/workspaceLocation Value for key1 xyz'
+			);
 		}
 	});
 
 	test('substitute many env variable', async () => {
 		if (platform.isWindows) {
-			assert.strictEqual(await configurationResolverService!.resolveAsync(workspace, '${workspaceFolder} - ${workspaceFolder} ${env:key1} - ${env:key2}'), '\\VSCode\\workspaceLocation - \\VSCode\\workspaceLocation Value for key1 - Value for key2');
+			assert.strictEqual(
+				await configurationResolverService!.resolveAsync(workspace, '${workspaceFolder} - ${workspaceFolder} ${env:key1} - ${env:key2}'),
+				'\\VSCode\\workspaceLocation - \\VSCode\\workspaceLocation Value for key1 - Value for key2'
+			);
 		} else {
-			assert.strictEqual(await configurationResolverService!.resolveAsync(workspace, '${workspaceFolder} - ${workspaceFolder} ${env:key1} - ${env:key2}'), '/VSCode/workspaceLocation - /VSCode/workspaceLocation Value for key1 - Value for key2');
+			assert.strictEqual(
+				await configurationResolverService!.resolveAsync(workspace, '${workspaceFolder} - ${workspaceFolder} ${env:key1} - ${env:key2}'),
+				'/VSCode/workspaceLocation - /VSCode/workspaceLocation Value for key1 - Value for key2'
+			);
 		}
 	});
 
@@ -240,7 +295,10 @@ suite('Configuration Resolver Service', () => {
 		const getExtension = stub(extensionService, 'getExtension');
 		getExtension.withArgs('publisher.extId').returns(Promise.resolve({ extensionLocation: URI.file('/some/path') } as IExtensionDescription));
 
-		assert.strictEqual(await configurationResolverService!.resolveAsync(workspace, '${extensionInstallFolder:publisher.extId}'), URI.file('/some/path').fsPath);
+		assert.strictEqual(
+			await configurationResolverService!.resolveAsync(workspace, '${extensionInstallFolder:publisher.extId}'),
+			URI.file('/some/path').fsPath
+		);
 	});
 
 	// test('substitute keys and values in object', () => {
@@ -253,7 +311,6 @@ suite('Configuration Resolver Service', () => {
 	// 		'hey Value for key1 ': 'workspaceLocation'
 	// 	});
 	// });
-
 
 	test('substitute one env variable using platform case sensitivity', async () => {
 		if (platform.isWindows) {
@@ -275,7 +332,19 @@ suite('Configuration Resolver Service', () => {
 			}
 		});
 
-		const service = new TestConfigurationResolverService(nullContext, Promise.resolve(envVariables), disposables.add(new TestEditorServiceWithActiveEditor()), configurationService, mockCommandService, new TestContextService(), quickInputService, labelService, pathService, extensionService, disposables.add(new TestStorageService()));
+		const service = new TestConfigurationResolverService(
+			nullContext,
+			Promise.resolve(envVariables),
+			disposables.add(new TestEditorServiceWithActiveEditor()),
+			configurationService,
+			mockCommandService,
+			new TestContextService(),
+			quickInputService,
+			labelService,
+			pathService,
+			extensionService,
+			disposables.add(new TestStorageService())
+		);
 		assert.strictEqual(await service.resolveAsync(workspace, 'abc ${config:editor.fontFamily} xyz'), 'abc foo xyz');
 	});
 
@@ -283,10 +352,22 @@ suite('Configuration Resolver Service', () => {
 		const configurationService: IConfigurationService = new TestConfigurationService({
 			editor: {
 				fontFamily: ['foo', 'bar']
-			},
+			}
 		});
 
-		const service = new TestConfigurationResolverService(nullContext, Promise.resolve(envVariables), disposables.add(new TestEditorServiceWithActiveEditor()), configurationService, mockCommandService, new TestContextService(), quickInputService, labelService, pathService, extensionService, disposables.add(new TestStorageService()));
+		const service = new TestConfigurationResolverService(
+			nullContext,
+			Promise.resolve(envVariables),
+			disposables.add(new TestEditorServiceWithActiveEditor()),
+			configurationService,
+			mockCommandService,
+			new TestContextService(),
+			quickInputService,
+			labelService,
+			pathService,
+			extensionService,
+			disposables.add(new TestStorageService())
+		);
 		assert.strictEqual(await service.resolveAsync(workspace, 'abc ${config:editor.fontFamily} xyz'), 'abc foo,bar xyz');
 	});
 
@@ -297,7 +378,19 @@ suite('Configuration Resolver Service', () => {
 			}
 		});
 
-		const service = new TestConfigurationResolverService(nullContext, Promise.resolve(envVariables), disposables.add(new TestEditorServiceWithActiveEditor()), configurationService, mockCommandService, new TestContextService(), quickInputService, labelService, pathService, extensionService, disposables.add(new TestStorageService()));
+		const service = new TestConfigurationResolverService(
+			nullContext,
+			Promise.resolve(envVariables),
+			disposables.add(new TestEditorServiceWithActiveEditor()),
+			configurationService,
+			mockCommandService,
+			new TestContextService(),
+			quickInputService,
+			labelService,
+			pathService,
+			extensionService,
+			disposables.add(new TestStorageService())
+		);
 		assert.strictEqual(await service.resolveAsync(undefined, 'abc ${config:editor.fontFamily} xyz'), 'abc foo xyz');
 	});
 
@@ -313,8 +406,23 @@ suite('Configuration Resolver Service', () => {
 			}
 		});
 
-		const service = new TestConfigurationResolverService(nullContext, Promise.resolve(envVariables), disposables.add(new TestEditorServiceWithActiveEditor()), configurationService, mockCommandService, new TestContextService(), quickInputService, labelService, pathService, extensionService, disposables.add(new TestStorageService()));
-		assert.strictEqual(await service.resolveAsync(workspace, 'abc ${config:editor.fontFamily} ${config:terminal.integrated.fontFamily} xyz'), 'abc foo bar xyz');
+		const service = new TestConfigurationResolverService(
+			nullContext,
+			Promise.resolve(envVariables),
+			disposables.add(new TestEditorServiceWithActiveEditor()),
+			configurationService,
+			mockCommandService,
+			new TestContextService(),
+			quickInputService,
+			labelService,
+			pathService,
+			extensionService,
+			disposables.add(new TestStorageService())
+		);
+		assert.strictEqual(
+			await service.resolveAsync(workspace, 'abc ${config:editor.fontFamily} ${config:terminal.integrated.fontFamily} xyz'),
+			'abc foo bar xyz'
+		);
 	});
 
 	test('substitute one env variable and a configuration variable', async () => {
@@ -329,11 +437,29 @@ suite('Configuration Resolver Service', () => {
 			}
 		});
 
-		const service = new TestConfigurationResolverService(nullContext, Promise.resolve(envVariables), disposables.add(new TestEditorServiceWithActiveEditor()), configurationService, mockCommandService, new TestContextService(), quickInputService, labelService, pathService, extensionService, disposables.add(new TestStorageService()));
+		const service = new TestConfigurationResolverService(
+			nullContext,
+			Promise.resolve(envVariables),
+			disposables.add(new TestEditorServiceWithActiveEditor()),
+			configurationService,
+			mockCommandService,
+			new TestContextService(),
+			quickInputService,
+			labelService,
+			pathService,
+			extensionService,
+			disposables.add(new TestStorageService())
+		);
 		if (platform.isWindows) {
-			assert.strictEqual(await service.resolveAsync(workspace, 'abc ${config:editor.fontFamily} ${workspaceFolder} ${env:key1} xyz'), 'abc foo \\VSCode\\workspaceLocation Value for key1 xyz');
+			assert.strictEqual(
+				await service.resolveAsync(workspace, 'abc ${config:editor.fontFamily} ${workspaceFolder} ${env:key1} xyz'),
+				'abc foo \\VSCode\\workspaceLocation Value for key1 xyz'
+			);
 		} else {
-			assert.strictEqual(await service.resolveAsync(workspace, 'abc ${config:editor.fontFamily} ${workspaceFolder} ${env:key1} xyz'), 'abc foo /VSCode/workspaceLocation Value for key1 xyz');
+			assert.strictEqual(
+				await service.resolveAsync(workspace, 'abc ${config:editor.fontFamily} ${workspaceFolder} ${env:key1} xyz'),
+				'abc foo /VSCode/workspaceLocation Value for key1 xyz'
+			);
 		}
 	});
 
@@ -341,10 +467,22 @@ suite('Configuration Resolver Service', () => {
 		const configurationService = new TestConfigurationService({
 			key1: 'key1=${config:key2}',
 			key2: 'key2=${config:key3}',
-			key3: 'we did it!',
+			key3: 'we did it!'
 		});
 
-		const service = new TestConfigurationResolverService(nullContext, Promise.resolve(envVariables), disposables.add(new TestEditorServiceWithActiveEditor()), configurationService, mockCommandService, new TestContextService(), quickInputService, labelService, pathService, extensionService, disposables.add(new TestStorageService()));
+		const service = new TestConfigurationResolverService(
+			nullContext,
+			Promise.resolve(envVariables),
+			disposables.add(new TestEditorServiceWithActiveEditor()),
+			configurationService,
+			mockCommandService,
+			new TestContextService(),
+			quickInputService,
+			labelService,
+			pathService,
+			extensionService,
+			disposables.add(new TestStorageService())
+		);
 		assert.strictEqual(await service.resolveAsync(workspace, '${config:key1}'), 'key1=key2=we did it!');
 	});
 
@@ -360,11 +498,35 @@ suite('Configuration Resolver Service', () => {
 			}
 		});
 
-		const service = new TestConfigurationResolverService(nullContext, Promise.resolve(envVariables), disposables.add(new TestEditorServiceWithActiveEditor()), configurationService, mockCommandService, new TestContextService(), quickInputService, labelService, pathService, extensionService, disposables.add(new TestStorageService()));
+		const service = new TestConfigurationResolverService(
+			nullContext,
+			Promise.resolve(envVariables),
+			disposables.add(new TestEditorServiceWithActiveEditor()),
+			configurationService,
+			mockCommandService,
+			new TestContextService(),
+			quickInputService,
+			labelService,
+			pathService,
+			extensionService,
+			disposables.add(new TestStorageService())
+		);
 		if (platform.isWindows) {
-			assert.strictEqual(await service.resolveAsync(workspace, '${config:editor.fontFamily} ${config:terminal.integrated.fontFamily} ${workspaceFolder} - ${workspaceFolder} ${env:key1} - ${env:key2}'), 'foo bar \\VSCode\\workspaceLocation - \\VSCode\\workspaceLocation Value for key1 - Value for key2');
+			assert.strictEqual(
+				await service.resolveAsync(
+					workspace,
+					'${config:editor.fontFamily} ${config:terminal.integrated.fontFamily} ${workspaceFolder} - ${workspaceFolder} ${env:key1} - ${env:key2}'
+				),
+				'foo bar \\VSCode\\workspaceLocation - \\VSCode\\workspaceLocation Value for key1 - Value for key2'
+			);
 		} else {
-			assert.strictEqual(await service.resolveAsync(workspace, '${config:editor.fontFamily} ${config:terminal.integrated.fontFamily} ${workspaceFolder} - ${workspaceFolder} ${env:key1} - ${env:key2}'), 'foo bar /VSCode/workspaceLocation - /VSCode/workspaceLocation Value for key1 - Value for key2');
+			assert.strictEqual(
+				await service.resolveAsync(
+					workspace,
+					'${config:editor.fontFamily} ${config:terminal.integrated.fontFamily} ${workspaceFolder} - ${workspaceFolder} ${env:key1} - ${env:key2}'
+				),
+				'foo bar /VSCode/workspaceLocation - /VSCode/workspaceLocation Value for key1 - Value for key2'
+			);
 		}
 	});
 
@@ -383,18 +545,30 @@ suite('Configuration Resolver Service', () => {
 			json: {
 				schemas: [
 					{
-						fileMatch: [
-							'/myfile',
-							'/myOtherfile'
-						],
+						fileMatch: ['/myfile', '/myOtherfile'],
 						url: 'schemaURL'
 					}
 				]
 			}
 		});
 
-		const service = new TestConfigurationResolverService(nullContext, Promise.resolve(envVariables), disposables.add(new TestEditorServiceWithActiveEditor()), configurationService, mockCommandService, new TestContextService(), quickInputService, labelService, pathService, extensionService, disposables.add(new TestStorageService()));
-		assert.strictEqual(await service.resolveAsync(workspace, 'abc ${config:editor.fontFamily} ${config:editor.lineNumbers} ${config:editor.insertSpaces} xyz'), 'abc foo 123 false xyz');
+		const service = new TestConfigurationResolverService(
+			nullContext,
+			Promise.resolve(envVariables),
+			disposables.add(new TestEditorServiceWithActiveEditor()),
+			configurationService,
+			mockCommandService,
+			new TestContextService(),
+			quickInputService,
+			labelService,
+			pathService,
+			extensionService,
+			disposables.add(new TestStorageService())
+		);
+		assert.strictEqual(
+			await service.resolveAsync(workspace, 'abc ${config:editor.fontFamily} ${config:editor.lineNumbers} ${config:editor.insertSpaces} xyz'),
+			'abc foo 123 false xyz'
+		);
 	});
 
 	test('uses original variable as fallback', async () => {
@@ -402,7 +576,19 @@ suite('Configuration Resolver Service', () => {
 			editor: {}
 		});
 
-		const service = new TestConfigurationResolverService(nullContext, Promise.resolve(envVariables), disposables.add(new TestEditorServiceWithActiveEditor()), configurationService, mockCommandService, new TestContextService(), quickInputService, labelService, pathService, extensionService, disposables.add(new TestStorageService()));
+		const service = new TestConfigurationResolverService(
+			nullContext,
+			Promise.resolve(envVariables),
+			disposables.add(new TestEditorServiceWithActiveEditor()),
+			configurationService,
+			mockCommandService,
+			new TestContextService(),
+			quickInputService,
+			labelService,
+			pathService,
+			extensionService,
+			disposables.add(new TestStorageService())
+		);
 		assert.strictEqual(await service.resolveAsync(workspace, 'abc ${unknownVariable} xyz'), 'abc ${unknownVariable} xyz');
 		assert.strictEqual(await service.resolveAsync(workspace, 'abc ${env:unknownVariable} xyz'), 'abc  xyz');
 	});
@@ -414,7 +600,19 @@ suite('Configuration Resolver Service', () => {
 			}
 		});
 
-		const service = new TestConfigurationResolverService(nullContext, Promise.resolve(envVariables), disposables.add(new TestEditorServiceWithActiveEditor()), configurationService, mockCommandService, new TestContextService(), quickInputService, labelService, pathService, extensionService, disposables.add(new TestStorageService()));
+		const service = new TestConfigurationResolverService(
+			nullContext,
+			Promise.resolve(envVariables),
+			disposables.add(new TestEditorServiceWithActiveEditor()),
+			configurationService,
+			mockCommandService,
+			new TestContextService(),
+			quickInputService,
+			labelService,
+			pathService,
+			extensionService,
+			disposables.add(new TestStorageService())
+		);
 
 		assert.rejects(async () => await service.resolveAsync(workspace, 'abc ${env} xyz'));
 		assert.rejects(async () => await service.resolveAsync(workspace, 'abc ${env:} xyz'));
@@ -426,7 +624,6 @@ suite('Configuration Resolver Service', () => {
 	});
 
 	test('a single command variable', () => {
-
 		const configuration = {
 			'name': 'Attach to Process',
 			'type': 'node',
@@ -438,15 +635,18 @@ suite('Configuration Resolver Service', () => {
 		};
 
 		return configurationResolverService!.resolveWithInteractionReplace(undefined, configuration).then(result => {
-			assert.deepStrictEqual({ ...result }, {
-				'name': 'Attach to Process',
-				'type': 'node',
-				'request': 'attach',
-				'processId': 'command1-result',
-				'port': 5858,
-				'sourceMaps': false,
-				'outDir': null
-			});
+			assert.deepStrictEqual(
+				{ ...result },
+				{
+					'name': 'Attach to Process',
+					'type': 'node',
+					'request': 'attach',
+					'processId': 'command1-result',
+					'port': 5858,
+					'sourceMaps': false,
+					'outDir': null
+				}
+			);
 
 			assert.strictEqual(1, mockCommandService.callCount);
 		});
@@ -466,22 +666,24 @@ suite('Configuration Resolver Service', () => {
 		commandVariables.commandVariable1 = 'command1';
 
 		return configurationResolverService!.resolveWithInteractionReplace(undefined, configuration, undefined, commandVariables).then(result => {
-			assert.deepStrictEqual({ ...result }, {
-				'name': 'Attach to Process',
-				'type': 'node',
-				'request': 'attach',
-				'processId': 'command1-result',
-				'port': 5858,
-				'sourceMaps': false,
-				'outDir': null
-			});
+			assert.deepStrictEqual(
+				{ ...result },
+				{
+					'name': 'Attach to Process',
+					'type': 'node',
+					'request': 'attach',
+					'processId': 'command1-result',
+					'port': 5858,
+					'sourceMaps': false,
+					'outDir': null
+				}
+			);
 
 			assert.strictEqual(1, mockCommandService.callCount);
 		});
 	});
 
 	test('multiple new and old-style command variables', () => {
-
 		const configuration = {
 			'name': 'Attach to Process',
 			'type': 'node',
@@ -491,7 +693,7 @@ suite('Configuration Resolver Service', () => {
 			'sourceMaps': false,
 			'outDir': 'src/${command:command2}',
 			'env': {
-				'processId': '__${command:command2}__',
+				'processId': '__${command:command2}__'
 			}
 		};
 		const commandVariables = Object.create(null);
@@ -507,7 +709,7 @@ suite('Configuration Resolver Service', () => {
 				'sourceMaps': false,
 				'outDir': 'src/command2-result',
 				'env': {
-					'processId': '__command2-result__',
+					'processId': '__command2-result__'
 				}
 			};
 
@@ -525,7 +727,6 @@ suite('Configuration Resolver Service', () => {
 	});
 
 	test('a command variable that relies on resolved env vars', () => {
-
 		const configuration = {
 			'name': 'Attach to Process',
 			'type': 'node',
@@ -537,21 +738,22 @@ suite('Configuration Resolver Service', () => {
 		commandVariables.commandVariable1 = 'command1';
 
 		return configurationResolverService!.resolveWithInteractionReplace(undefined, configuration, undefined, commandVariables).then(result => {
-
-			assert.deepStrictEqual({ ...result }, {
-				'name': 'Attach to Process',
-				'type': 'node',
-				'request': 'attach',
-				'processId': 'Value for key1',
-				'value': 'Value for key1'
-			});
+			assert.deepStrictEqual(
+				{ ...result },
+				{
+					'name': 'Attach to Process',
+					'type': 'node',
+					'request': 'attach',
+					'processId': 'Value for key1',
+					'value': 'Value for key1'
+				}
+			);
 
 			assert.strictEqual(1, mockCommandService.callCount);
 		});
 	});
 
 	test('a single prompt input variable', () => {
-
 		const configuration = {
 			'name': 'Attach to Process',
 			'type': 'node',
@@ -563,23 +765,24 @@ suite('Configuration Resolver Service', () => {
 		};
 
 		return configurationResolverService!.resolveWithInteractionReplace(workspace, configuration, 'tasks').then(result => {
-
-			assert.deepStrictEqual({ ...result }, {
-				'name': 'Attach to Process',
-				'type': 'node',
-				'request': 'attach',
-				'processId': 'resolvedEnterinput1',
-				'port': 5858,
-				'sourceMaps': false,
-				'outDir': null
-			});
+			assert.deepStrictEqual(
+				{ ...result },
+				{
+					'name': 'Attach to Process',
+					'type': 'node',
+					'request': 'attach',
+					'processId': 'resolvedEnterinput1',
+					'port': 5858,
+					'sourceMaps': false,
+					'outDir': null
+				}
+			);
 
 			assert.strictEqual(0, mockCommandService.callCount);
 		});
 	});
 
 	test('a single pick input variable', () => {
-
 		const configuration = {
 			'name': 'Attach to Process',
 			'type': 'node',
@@ -591,23 +794,24 @@ suite('Configuration Resolver Service', () => {
 		};
 
 		return configurationResolverService!.resolveWithInteractionReplace(workspace, configuration, 'tasks').then(result => {
-
-			assert.deepStrictEqual({ ...result }, {
-				'name': 'Attach to Process',
-				'type': 'node',
-				'request': 'attach',
-				'processId': 'selectedPick',
-				'port': 5858,
-				'sourceMaps': false,
-				'outDir': null
-			});
+			assert.deepStrictEqual(
+				{ ...result },
+				{
+					'name': 'Attach to Process',
+					'type': 'node',
+					'request': 'attach',
+					'processId': 'selectedPick',
+					'port': 5858,
+					'sourceMaps': false,
+					'outDir': null
+				}
+			);
 
 			assert.strictEqual(0, mockCommandService.callCount);
 		});
 	});
 
 	test('a single command input variable', () => {
-
 		const configuration = {
 			'name': 'Attach to Process',
 			'type': 'node',
@@ -619,23 +823,24 @@ suite('Configuration Resolver Service', () => {
 		};
 
 		return configurationResolverService!.resolveWithInteractionReplace(workspace, configuration, 'tasks').then(result => {
-
-			assert.deepStrictEqual({ ...result }, {
-				'name': 'Attach to Process',
-				'type': 'node',
-				'request': 'attach',
-				'processId': 'arg for command',
-				'port': 5858,
-				'sourceMaps': false,
-				'outDir': null
-			});
+			assert.deepStrictEqual(
+				{ ...result },
+				{
+					'name': 'Attach to Process',
+					'type': 'node',
+					'request': 'attach',
+					'processId': 'arg for command',
+					'port': 5858,
+					'sourceMaps': false,
+					'outDir': null
+				}
+			);
 
 			assert.strictEqual(1, mockCommandService.callCount);
 		});
 	});
 
 	test('several input variables and command', () => {
-
 		const configuration = {
 			'name': '${input:input3}',
 			'type': '${command:command1}',
@@ -648,24 +853,25 @@ suite('Configuration Resolver Service', () => {
 		};
 
 		return configurationResolverService!.resolveWithInteractionReplace(workspace, configuration, 'tasks').then(result => {
-
-			assert.deepStrictEqual({ ...result }, {
-				'name': 'resolvedEnterinput3',
-				'type': 'command1-result',
-				'request': 'resolvedEnterinput1',
-				'processId': 'selectedPick',
-				'command': 'arg for command',
-				'port': 5858,
-				'sourceMaps': false,
-				'outDir': null
-			});
+			assert.deepStrictEqual(
+				{ ...result },
+				{
+					'name': 'resolvedEnterinput3',
+					'type': 'command1-result',
+					'request': 'resolvedEnterinput1',
+					'processId': 'selectedPick',
+					'command': 'arg for command',
+					'port': 5858,
+					'sourceMaps': false,
+					'outDir': null
+				}
+			);
 
 			assert.strictEqual(2, mockCommandService.callCount);
 		});
 	});
 
 	test('input variable with undefined workspace folder', () => {
-
 		const configuration = {
 			'name': 'Attach to Process',
 			'type': 'node',
@@ -677,16 +883,18 @@ suite('Configuration Resolver Service', () => {
 		};
 
 		return configurationResolverService!.resolveWithInteractionReplace(undefined, configuration, 'tasks').then(result => {
-
-			assert.deepStrictEqual({ ...result }, {
-				'name': 'Attach to Process',
-				'type': 'node',
-				'request': 'attach',
-				'processId': 'resolvedEnterinput1',
-				'port': 5858,
-				'sourceMaps': false,
-				'outDir': null
-			});
+			assert.deepStrictEqual(
+				{ ...result },
+				{
+					'name': 'Attach to Process',
+					'type': 'node',
+					'request': 'attach',
+					'processId': 'resolvedEnterinput1',
+					'port': 5858,
+					'sourceMaps': false,
+					'outDir': null
+				}
+			);
 
 			assert.strictEqual(0, mockCommandService.callCount);
 		});
@@ -696,13 +904,18 @@ suite('Configuration Resolver Service', () => {
 		const buildTask = 'npm: compile';
 		const variable = 'defaultBuildTask';
 		const configuration = {
-			'name': '${' + variable + '}',
+			'name': '${' + variable + '}'
 		};
-		configurationResolverService!.contributeVariable(variable, async () => { return buildTask; });
+		configurationResolverService!.contributeVariable(variable, async () => {
+			return buildTask;
+		});
 		return configurationResolverService!.resolveWithInteractionReplace(workspace, configuration).then(result => {
-			assert.deepStrictEqual({ ...result }, {
-				'name': `${buildTask}`
-			});
+			assert.deepStrictEqual(
+				{ ...result },
+				{
+					'name': `${buildTask}`
+				}
+			);
 		});
 	});
 
@@ -710,13 +923,18 @@ suite('Configuration Resolver Service', () => {
 		const url = 'http://localhost:5678';
 		const variable = 'taskVar:componentExplorerUrl';
 		const configuration = {
-			'url': '${taskVar:componentExplorerUrl}/___explorer',
+			'url': '${taskVar:componentExplorerUrl}/___explorer'
 		};
-		configurationResolverService!.contributeVariable(variable, async () => { return url; });
+		configurationResolverService!.contributeVariable(variable, async () => {
+			return url;
+		});
 		return configurationResolverService!.resolveWithInteractionReplace(workspace, configuration).then(result => {
-			assert.deepStrictEqual({ ...result }, {
-				'url': `${url}/___explorer`
-			});
+			assert.deepStrictEqual(
+				{ ...result },
+				{
+					'url': `${url}/___explorer`
+				}
+			);
 		});
 	});
 
@@ -731,7 +949,6 @@ suite('Configuration Resolver Service', () => {
 	});
 
 	test('substitution in object key', async () => {
-
 		const configuration = {
 			'name': 'Test',
 			'mappings': {
@@ -742,25 +959,30 @@ suite('Configuration Resolver Service', () => {
 		};
 
 		return configurationResolverService!.resolveWithInteractionReplace(workspace, configuration, 'tasks').then(result => {
-
 			if (platform.isWindows) {
-				assert.deepStrictEqual({ ...result }, {
-					'name': 'Test',
-					'mappings': {
-						'pos1': 'value1',
-						'\\VSCode\\workspaceLocation/test1': '\\VSCode\\workspaceLocation/test2',
-						'pos3': 'value3'
+				assert.deepStrictEqual(
+					{ ...result },
+					{
+						'name': 'Test',
+						'mappings': {
+							'pos1': 'value1',
+							'\\VSCode\\workspaceLocation/test1': '\\VSCode\\workspaceLocation/test2',
+							'pos3': 'value3'
+						}
 					}
-				});
+				);
 			} else {
-				assert.deepStrictEqual({ ...result }, {
-					'name': 'Test',
-					'mappings': {
-						'pos1': 'value1',
-						'/VSCode/workspaceLocation/test1': '/VSCode/workspaceLocation/test2',
-						'pos3': 'value3'
+				assert.deepStrictEqual(
+					{ ...result },
+					{
+						'name': 'Test',
+						'mappings': {
+							'pos1': 'value1',
+							'/VSCode/workspaceLocation/test1': '/VSCode/workspaceLocation/test2',
+							'pos3': 'value3'
+						}
 					}
-				});
+				);
 			}
 
 			assert.strictEqual(0, mockCommandService.callCount);
@@ -785,9 +1007,15 @@ suite('Configuration Resolver Service', () => {
 
 	test('pathListSeparator in PATH-like string', async () => {
 		if (platform.isWindows) {
-			assert.strictEqual(await configurationResolverService!.resolveAsync(workspace, '/usr/bin${pathListSeparator}/usr/local/bin'), '/usr/bin;/usr/local/bin');
+			assert.strictEqual(
+				await configurationResolverService!.resolveAsync(workspace, '/usr/bin${pathListSeparator}/usr/local/bin'),
+				'/usr/bin;/usr/local/bin'
+			);
 		} else {
-			assert.strictEqual(await configurationResolverService!.resolveAsync(workspace, '/usr/bin${pathListSeparator}/usr/local/bin'), '/usr/bin:/usr/local/bin');
+			assert.strictEqual(
+				await configurationResolverService!.resolveAsync(workspace, '/usr/bin${pathListSeparator}/usr/local/bin'),
+				'/usr/bin:/usr/local/bin'
+			);
 		}
 	});
 
@@ -809,9 +1037,7 @@ suite('Configuration Resolver Service', () => {
 	});
 });
 
-
 class MockCommandService implements ICommandService {
-
 	public _serviceBrand: undefined;
 	public callCount = 0;
 
@@ -1067,7 +1293,7 @@ suite('ConfigurationResolverExpression', () => {
 	test('resolves nested values', () => {
 		const expr = ConfigurationResolverExpression.parse({
 			name: '${env:REDIRECTED}',
-			'key that is ${env:REDIRECTED}': 'cool!',
+			'key that is ${env:REDIRECTED}': 'cool!'
 		});
 
 		for (const r of expr.unresolved()) {
@@ -1089,8 +1315,8 @@ suite('ConfigurationResolverExpression', () => {
 			env: {
 				SITE: '${input:site}',
 				TLD: '${input:tld}',
-				HOST: '${input:host}',
-			},
+				HOST: '${input:host}'
+			}
 		});
 
 		for (const r of expr.unresolved()) {
@@ -1114,7 +1340,7 @@ suite('ConfigurationResolverExpression', () => {
 
 	test('out-of-order key resolution (#248550)', () => {
 		const expr = ConfigurationResolverExpression.parse({
-			'${input:key}': '${input:value}',
+			'${input:key}': '${input:value}'
 		});
 
 		for (const r of expr.unresolved()) {
@@ -1136,7 +1362,7 @@ suite('ConfigurationResolverExpression', () => {
 	test('inserts resolved values with `$` patterns literally', () => {
 		const expr = ConfigurationResolverExpression.parse({
 			'${env:KEY}': '--pid=${env:PID}',
-			selection: '${selectedText}',
+			selection: '${selectedText}'
 		});
 
 		for (const r of expr.unresolved()) {

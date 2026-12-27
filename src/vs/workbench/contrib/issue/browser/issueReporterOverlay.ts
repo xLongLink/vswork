@@ -7,7 +7,16 @@ import { KeybindingLabel } from '../../../../base/browser/ui/keybindingLabel/key
 import { ResolvedKeybinding } from '../../../../base/common/keybindings.js';
 import { OS } from '../../../../base/common/platform.js';
 import './media/issueReporterOverlay.css';
-import { $, addDisposableGenericMouseDownListener, addDisposableListener, append, disposableWindowInterval, EventType, getWindow, isHTMLElement } from '../../../../base/browser/dom.js';
+import {
+	$,
+	addDisposableGenericMouseDownListener,
+	addDisposableListener,
+	append,
+	disposableWindowInterval,
+	EventType,
+	getWindow,
+	isHTMLElement
+} from '../../../../base/browser/dom.js';
 import { StandardKeyboardEvent } from '../../../../base/browser/keyboardEvent.js';
 import { status } from '../../../../base/browser/ui/aria/aria.js';
 import { Button } from '../../../../base/browser/ui/button/button.js';
@@ -36,14 +45,35 @@ import { ILogService } from '../../../../platform/log/common/log.js';
 import { INotificationService } from '../../../../platform/notification/common/notification.js';
 import { isRemoteDiagnosticError } from '../../../../platform/diagnostics/common/diagnostics.js';
 import { ITelemetryService } from '../../../../platform/telemetry/common/telemetry.js';
-import { defaultButtonStyles, defaultCheckboxStyles, defaultInputBoxStyles, defaultKeybindingLabelStyles, defaultSelectBoxStyles } from '../../../../platform/theme/browser/defaultStyles.js';
+import {
+	defaultButtonStyles,
+	defaultCheckboxStyles,
+	defaultInputBoxStyles,
+	defaultKeybindingLabelStyles,
+	defaultSelectBoxStyles
+} from '../../../../platform/theme/browser/defaultStyles.js';
 import product from '../../../../platform/product/common/product.js';
-import { IIssueReporterAttachmentUpload, IIssueReporterFileAttachment, IIssueReporterScreenshot, IssueReporterAttachment, IssueReporterData, IssueReporterExtensionData, IssueReporterLayout, IssueSource, IssueType } from '../common/issue.js';
+import {
+	IIssueReporterAttachmentUpload,
+	IIssueReporterFileAttachment,
+	IIssueReporterScreenshot,
+	IssueReporterAttachment,
+	IssueReporterData,
+	IssueReporterExtensionData,
+	IssueReporterLayout,
+	IssueSource,
+	IssueType
+} from '../common/issue.js';
 import { resolveIssueReporterTarget } from '../common/issueReporterTarget.js';
 import { renderIssueReporterRepositoryPicker } from './issueReporterRepositoryPicker.js';
 import { IssueReporterModel } from './issueReporterModel.js';
 import { IssueReporterEditorInput } from './issueReporterEditorInput.js';
-import { getIssueReporterScreenshotFile, MAX_ISSUE_ATTACHMENTS as MAX_ATTACHMENTS, readIssueReporterImage, validateIssueReporterMediaFile } from './issueReporterMedia.js';
+import {
+	getIssueReporterScreenshotFile,
+	MAX_ISSUE_ATTACHMENTS as MAX_ATTACHMENTS,
+	readIssueReporterImage,
+	validateIssueReporterMediaFile
+} from './issueReporterMedia.js';
 import { RecordingState } from './recordingService.js';
 import { IAnnotationEditorState } from '../../screenshotTool/browser/screenshotAnnotation.js';
 import { IScreenshotToolEdit, IScreenshotToolService, ScreenshotToolSurface } from '../../screenshotTool/browser/screenshotTool.js';
@@ -77,7 +107,8 @@ export interface IIssueReporterTitleRequest {
 
 type PendingAttachment = { readonly id: string; readonly kind: 'pending'; readonly source: 'import' | 'screenshot' | 'recording' };
 
-type DiagnosticOption = 'includeSystemInfo' | 'includeProcessInfo' | 'includeWorkspaceInfo' | 'includeExtensions' | 'includeExperiments' | 'includeExtensionData';
+type DiagnosticOption =
+	'includeSystemInfo' | 'includeProcessInfo' | 'includeWorkspaceInfo' | 'includeExtensions' | 'includeExperiments' | 'includeExtensionData';
 
 /** How long a preview waits for a generated title before it takes the description's first line. */
 const TITLE_GENERATION_TIMEOUT = 10_000;
@@ -85,7 +116,11 @@ const MAX_FALLBACK_TITLE_LENGTH = 80;
 
 /** A title from the first line of the description, for when none can be generated. */
 function getFallbackIssueTitle(description: string): string {
-	const firstLine = description.split(/\r?\n/).map(line => line.trim()).find(line => line.length > 0) ?? '';
+	const firstLine =
+		description
+			.split(/\r?\n/)
+			.map(line => line.trim())
+			.find(line => line.length > 0) ?? '';
 	return firstLine.length > MAX_FALLBACK_TITLE_LENGTH ? `${firstLine.slice(0, MAX_FALLBACK_TITLE_LENGTH - 1).trimEnd()}…` : firstLine;
 }
 
@@ -103,7 +138,12 @@ type IssueReporterPreviewClickedClassification = {
 	owner: 'Giuspepe';
 	comment: 'Counts pointer and keyboard activations of Preview on GitHub in the new issue reporter, including validation failures. Does not indicate an issue was submitted and collects no report content.';
 	layout: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The layout of the issue reporter: simple or detailed.' };
-	automaticScreenshot: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Whether the screenshot that the simple layout attaches when a report opens is still attached, edited or not.' };
+	automaticScreenshot: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Whether the screenshot that the simple layout attaches when a report opens is still attached, edited or not.';
+	};
 };
 
 export interface IIssueReporterDiagnosticsState {
@@ -112,7 +152,6 @@ export interface IIssueReporterDiagnosticsState {
 }
 
 export class IssueReporterOverlay {
-
 	private readonly disposables = new DisposableStore();
 	private readonly screenshotDisposables = this.disposables.add(new DisposableStore());
 	private readonly _onDidClose = new Emitter<void>();
@@ -246,23 +285,25 @@ export class IssueReporterOverlay {
 		@IClipboardService private readonly clipboardService: IClipboardService,
 		@INotificationService private readonly notificationService: INotificationService,
 		@ITelemetryService private readonly telemetryService: ITelemetryService,
-		@IScreenshotToolService private readonly screenshotToolService: IScreenshotToolService,
+		@IScreenshotToolService private readonly screenshotToolService: IScreenshotToolService
 	) {
 		this._hideToolbarInScreenshots = initialHideToolbar;
 		const hasStandaloneExtensionData = !!data.data && !data.extensionId;
-		this.model = this.disposables.add(new IssueReporterModel({
-			...data,
-			issueDescription: this.descriptionInput.value,
-			issueType: data.issueType || IssueType.Bug,
-			allExtensions: data.enabledExtensions,
-			extensionData: hasStandaloneExtensionData ? data.data : undefined,
-			includeSystemInfo: true,
-			includeWorkspaceInfo: true,
-			includeProcessInfo: true,
-			includeExtensions: true,
-			includeExperiments: true,
-			includeExtensionData: hasStandaloneExtensionData,
-		}));
+		this.model = this.disposables.add(
+			new IssueReporterModel({
+				...data,
+				issueDescription: this.descriptionInput.value,
+				issueType: data.issueType || IssueType.Bug,
+				allExtensions: data.enabledExtensions,
+				extensionData: hasStandaloneExtensionData ? data.data : undefined,
+				includeSystemInfo: true,
+				includeWorkspaceInfo: true,
+				includeProcessInfo: true,
+				includeExtensions: true,
+				includeExperiments: true,
+				includeExtensionData: hasStandaloneExtensionData
+			})
+		);
 		this.selectedIssueType = data.issueType;
 		// The draft's category can be the default of an earlier form, from before the report moved to another pane.
 		this.explicitIssueType = input.initialIssueType;
@@ -275,13 +316,13 @@ export class IssueReporterOverlay {
 	private createForm(): void {
 		this.wizardPanel = append(this.container, $('div.issue-reporter-wizard'));
 		this.wizardPanel.setAttribute('role', 'dialog');
-		this.wizardPanel.setAttribute('aria-label', localize('reportIssue', "Report Issue"));
+		this.wizardPanel.setAttribute('aria-label', localize('reportIssue', 'Report Issue'));
 		this.wizardPanel.setAttribute('tabindex', '-1');
 
 		this.updateBanner = append(this.wizardPanel, $('div.wizard-update-banner'));
 		this.updateBanner.setAttribute('role', 'status');
 		this.updateBanner.setAttribute('aria-live', 'polite');
-		this.updateBanner.textContent = localize('updateAvailable', "A new version of {0} is available.", product.nameLong);
+		this.updateBanner.textContent = localize('updateAvailable', 'A new version of {0} is available.', product.nameLong);
 		this.setUpdateAvailable(this.showUpdateBanner);
 
 		this.formContent = append(this.wizardPanel, $('div.issue-reporter-form'));
@@ -294,8 +335,11 @@ export class IssueReporterOverlay {
 			append(this.formContent, $('div.wizard-simple-destination')).appendChild(this.targetStatus);
 		} else {
 			const diagnostics = append(this.formContent, $('section.wizard-diagnostics'));
-			append(diagnostics, $('h2.wizard-heading')).textContent = localize('optionalDiagnostics', "Diagnostics (optional)");
-			append(diagnostics, $('p.wizard-subtitle')).textContent = localize('diagnosticChoices', "Choose which diagnostic information to include. Expand a section to review its details.");
+			append(diagnostics, $('h2.wizard-heading')).textContent = localize('optionalDiagnostics', 'Diagnostics (optional)');
+			append(diagnostics, $('p.wizard-subtitle')).textContent = localize(
+				'diagnosticChoices',
+				'Choose which diagnostic information to include. Expand a section to review its details.'
+			);
 			this.diagnosticsContainer = append(diagnostics, $('div.review-diagnostics'));
 			this.updateDiagnostics();
 		}
@@ -320,52 +364,58 @@ export class IssueReporterOverlay {
 		// How to capture and edit screenshots follows the heading, before the attachments.
 		const header = append(page, $('div.wizard-attachments-header'));
 		const heading = append(header, $('h3.wizard-field-label.wizard-field-label-with-help'));
-		append(heading, $('span')).textContent = localize('attachmentsHeading', "Attachments");
+		append(heading, $('span')).textContent = localize('attachmentsHeading', 'Attachments');
 		// The limits of attachments are explained on demand, which keeps the form short.
 		const help = append(page, $('p.wizard-attachments-help'));
 		help.id = `issue-attachments-help-${generateUuid()}`;
 		help.hidden = true;
-		help.textContent = localize('attachmentImportHint', "Drop or paste up to {0} files. Images: 10 MB. Videos: 100 MB. Other files: 25 MB. Files stay local until you preview on GitHub.", MAX_ATTACHMENTS);
-		this.renderHelpIcon(heading, localize('attachmentsHelp', "Attachments Help"), help);
+		help.textContent = localize(
+			'attachmentImportHint',
+			'Drop or paste up to {0} files. Images: 10 MB. Videos: 100 MB. Other files: 25 MB. Files stay local until you preview on GitHub.',
+			MAX_ATTACHMENTS
+		);
+		this.renderHelpIcon(heading, localize('attachmentsHelp', 'Attachments Help'), help);
 
 		const captureShortcut = this.resolveKeybinding?.('workbench.action.issueReporter.captureScreenshot');
 		const recordShortcut = this.recordingSupported ? this.resolveKeybinding?.('workbench.action.issueReporter.toggleRecording') : undefined;
 		if (captureShortcut || recordShortcut) {
 			const targetDocument = getWindow(this.container).document;
 			const hint = append(header, $('p.wizard-subtitle.wizard-shortcut-hint'));
-			const intro = localize('shortcutHintIntro', "Use the floating capture bar, or press");
+			const intro = localize('shortcutHintIntro', 'Use the floating capture bar, or press');
 			hint.appendChild(targetDocument.createTextNode(`${intro} `));
 			if (captureShortcut) {
 				this.renderShortcutKeycap(hint, captureShortcut);
-				hint.appendChild(targetDocument.createTextNode(` ${localize('toCapture', "to capture a screenshot")}`));
+				hint.appendChild(targetDocument.createTextNode(` ${localize('toCapture', 'to capture a screenshot')}`));
 			}
 			if (captureShortcut && recordShortcut) {
-				hint.appendChild(targetDocument.createTextNode(` ${localize('or', "or")} `));
+				hint.appendChild(targetDocument.createTextNode(` ${localize('or', 'or')} `));
 			}
 			if (recordShortcut) {
 				this.renderShortcutKeycap(hint, recordShortcut);
-				hint.appendChild(targetDocument.createTextNode(` ${localize('toRecord', "to start or stop recording")}`));
+				hint.appendChild(targetDocument.createTextNode(` ${localize('toRecord', 'to start or stop recording')}`));
 			}
 			hint.appendChild(targetDocument.createTextNode('.'));
 		}
 		const editHint = append(header, $('p.wizard-subtitle'));
 		editHint.id = `issue-attachments-edit-hint-${generateUuid()}`;
-		editHint.textContent = localize('imageEditHint', "Click an image to edit it.");
+		editHint.textContent = localize('imageEditHint', 'Click an image to edit it.');
 
 		this.screenshotContainer = append(page, $('div.wizard-screenshots'));
 		this.screenshotContainer.tabIndex = 0;
 		this.screenshotContainer.setAttribute('role', 'group');
-		this.screenshotContainer.setAttribute('aria-label', localize('attachmentArea', "Attachments. Paste or drop files here."));
+		this.screenshotContainer.setAttribute('aria-label', localize('attachmentArea', 'Attachments. Paste or drop files here.'));
 		this.screenshotContainer.setAttribute('aria-describedby', `${editHint.id} ${help.id}`);
 
 		this.fileInput = append(page, $<HTMLInputElement>('input'));
 		this.fileInput.type = 'file';
 		this.fileInput.multiple = true;
 		this.fileInput.hidden = true;
-		this.disposables.add(addDisposableListener(this.fileInput, EventType.CHANGE, () => {
-			this.requestAddAttachments(Array.from(this.fileInput.files ?? []));
-			this.fileInput.value = '';
-		}));
+		this.disposables.add(
+			addDisposableListener(this.fileInput, EventType.CHANGE, () => {
+				this.requestAddAttachments(Array.from(this.fileInput.files ?? []));
+				this.fileInput.value = '';
+			})
+		);
 
 		this.attachmentStatus = append(page, $('p.wizard-subtitle.wizard-attachment-status'));
 		this.attachmentStatus.setAttribute('role', 'status');
@@ -374,23 +424,27 @@ export class IssueReporterOverlay {
 		this.attachmentStatus.hidden = true;
 		this.attachmentErrorDetails = append(page, $('details.wizard-attachment-error-details'));
 		this.attachmentErrorDetails.hidden = true;
-		append(this.attachmentErrorDetails, $('summary')).textContent = localize('attachmentErrorDetails', "Technical details");
+		append(this.attachmentErrorDetails, $('summary')).textContent = localize('attachmentErrorDetails', 'Technical details');
 		const copyDetailsButton = this.disposables.add(new Button(this.attachmentErrorDetails, { ...defaultButtonStyles, secondary: true }));
 		copyDetailsButton.element.classList.add('wizard-copy-error-details');
-		copyDetailsButton.element.setAttribute('aria-label', localize('copyAttachmentErrorDetails', "Copy technical details"));
-		copyDetailsButton.label = localize('copy', "Copy");
+		copyDetailsButton.element.setAttribute('aria-label', localize('copyAttachmentErrorDetails', 'Copy technical details'));
+		copyDetailsButton.label = localize('copy', 'Copy');
 		this.attachmentErrorDetailText = append(this.attachmentErrorDetails, $('pre'));
-		this.disposables.add(copyDetailsButton.onDidClick(async () => {
-			try {
-				await this.clipboardService.writeText(this.attachmentErrorDetailText.textContent ?? '');
-				if (!this.disposed) {
-					status(localize('attachmentErrorDetailsCopied', "Technical details copied."));
+		this.disposables.add(
+			copyDetailsButton.onDidClick(async () => {
+				try {
+					await this.clipboardService.writeText(this.attachmentErrorDetailText.textContent ?? '');
+					if (!this.disposed) {
+						status(localize('attachmentErrorDetailsCopied', 'Technical details copied.'));
+					}
+				} catch (error) {
+					this.logService.error('[IssueReporter] Failed to copy technical details:', error);
+					this.notificationService.error(
+						localize('copyAttachmentErrorDetailsFailed', 'Could not copy technical details: {0}', toErrorMessage(error))
+					);
 				}
-			} catch (error) {
-				this.logService.error('[IssueReporter] Failed to copy technical details:', error);
-				this.notificationService.error(localize('copyAttachmentErrorDetailsFailed', "Could not copy technical details: {0}", toErrorMessage(error)));
-			}
-		}));
+			})
+		);
 		this.updateScreenshotThumbnails();
 	}
 
@@ -404,7 +458,9 @@ export class IssueReporterOverlay {
 		icon.setAttribute('role', 'button');
 		icon.setAttribute('aria-label', label);
 		icon.setAttribute('aria-describedby', help.id);
-		this.disposables.add(this.hoverService.setupDelayedHover(icon, { content: help.textContent ?? '', style: HoverStyle.Pointer }, { setupKeyboardEvents: true }));
+		this.disposables.add(
+			this.hoverService.setupDelayedHover(icon, { content: help.textContent ?? '', style: HoverStyle.Pointer }, { setupKeyboardEvents: true })
+		);
 	}
 
 	private captureStripCaptureBtn: Button | undefined;
@@ -432,121 +488,133 @@ export class IssueReporterOverlay {
 
 		const captureBtn = this.disposables.add(new Button(segmented, { ...floatingButtonStyles, supportIcons: true }));
 		captureBtn.element.classList.add('wizard-segmented-main');
-		captureBtn.label = `$(device-camera) ${localize('screenshot', "Screenshot")}`;
+		captureBtn.label = `$(device-camera) ${localize('screenshot', 'Screenshot')}`;
 		this.captureStripCaptureBtn = captureBtn;
 
 		// Delay/options dropdown using VS Code's context menu
 		const delayOptions = this.getScreenshotDelayOptions();
 		const delayDropdownButton = this.disposables.add(new Button(segmented, { ...floatingButtonStyles, supportIcons: true }));
 		delayDropdownButton.element.classList.add('wizard-segmented-dropdown');
-		delayDropdownButton.element.title = localize('captureOptions', "Capture options");
-		delayDropdownButton.element.setAttribute('aria-label', localize('captureOptions', "Capture options"));
+		delayDropdownButton.element.title = localize('captureOptions', 'Capture options');
+		delayDropdownButton.element.setAttribute('aria-label', localize('captureOptions', 'Capture options'));
 		delayDropdownButton.label = '$(chevron-down)';
 		this.captureStripDelayBtn = delayDropdownButton;
 
 		if (this.contextMenuProvider) {
 			let menuOpen = false;
-			this.disposables.add(delayDropdownButton.onDidClick(() => {
-				if (!delayDropdownButton.enabled || menuOpen) {
-					return;
-				}
-				// Hide-toolbar-in-screenshots toggle (first)
-				const hideAction = new Action(
-					'hide-toolbar',
-					localize('hideToolbarInScreenshots', "Hide Toolbar in Screenshots"),
-					undefined,
-					true,
-					async () => {
-						this._hideToolbarInScreenshots = !this._hideToolbarInScreenshots;
+			this.disposables.add(
+				delayDropdownButton.onDidClick(() => {
+					if (!delayDropdownButton.enabled || menuOpen) {
+						return;
 					}
-				);
-				hideAction.checked = this._hideToolbarInScreenshots;
-
-				const actions = delayOptions.map(opt => {
-					const action = new Action(
-						`delay-${opt.value}`,
-						opt.label,
+					// Hide-toolbar-in-screenshots toggle (first)
+					const hideAction = new Action(
+						'hide-toolbar',
+						localize('hideToolbarInScreenshots', 'Hide Toolbar in Screenshots'),
 						undefined,
 						true,
-						async () => { this.screenshotDelay = opt.value; }
+						async () => {
+							this._hideToolbarInScreenshots = !this._hideToolbarInScreenshots;
+						}
 					);
-					action.checked = opt.value === this.screenshotDelay;
-					return action;
-				});
+					hideAction.checked = this._hideToolbarInScreenshots;
 
-				const allActions = [hideAction, new Separator(), ...actions];
-				menuOpen = true;
-				this.contextMenuProvider!.showContextMenu({
-					getAnchor: () => this.floatingBar!,
-					getActions: () => allActions,
-					skipTelemetry: true,
-					onHide: () => {
-						menuOpen = false;
-						hideAction.dispose();
-						for (const a of actions) { a.dispose(); }
-					},
-				});
-			}));
+					const actions = delayOptions.map(opt => {
+						const action = new Action(`delay-${opt.value}`, opt.label, undefined, true, async () => {
+							this.screenshotDelay = opt.value;
+						});
+						action.checked = opt.value === this.screenshotDelay;
+						return action;
+					});
+
+					const allActions = [hideAction, new Separator(), ...actions];
+					menuOpen = true;
+					this.contextMenuProvider!.showContextMenu({
+						getAnchor: () => this.floatingBar!,
+						getActions: () => allActions,
+						skipTelemetry: true,
+						onHide: () => {
+							menuOpen = false;
+							hideAction.dispose();
+							for (const a of actions) {
+								a.dispose();
+							}
+						}
+					});
+				})
+			);
 
 			// Close the delay menu when drag starts.
 			// The drag handler calls e.preventDefault() on pointerdown which
 			// suppresses the mousedown event that the context menu uses for
 			// outside-click detection, so we dispatch a synthetic one.
-			this.disposables.add(addDisposableListener(dragArea, EventType.POINTER_DOWN, () => {
-				dragArea.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
-			}));
+			this.disposables.add(
+				addDisposableListener(dragArea, EventType.POINTER_DOWN, () => {
+					dragArea.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
+				})
+			);
 		}
 
-		this.disposables.add(captureBtn.onDidClick(() => {
-			if (this.getTotalAttachments() >= MAX_ATTACHMENTS || !captureBtn.enabled) {
-				return;
-			}
-			if (this.screenshotDelay > 0) {
-				const reservation = this.reserveAttachment('screenshot');
-				if (!reservation) {
+		this.disposables.add(
+			captureBtn.onDidClick(() => {
+				if (this.getTotalAttachments() >= MAX_ATTACHMENTS || !captureBtn.enabled) {
 					return;
 				}
-				// Lock width so button doesn't shrink during countdown
-				captureBtn.element.style.minWidth = `${captureBtn.element.offsetWidth}px`;
-				captureBtn.enabled = false;
-				this.delayedScreenshotPending = true;
-				this.updateScreenshotThumbnails();
-				this.updateAttachmentButtons();
-				let remaining = this.screenshotDelay;
-				captureBtn.label = `${remaining}...`;
-				const targetWindow = getWindow(this.captureContainer);
-				const intervalDisposable = this.disposables.add(disposableWindowInterval(targetWindow, () => {
-					remaining--;
-					if (remaining > 0) {
-						captureBtn.label = `${remaining}...`;
-					} else {
-						this.disposables.delete(intervalDisposable);
-						captureBtn.label = `$(device-camera) ${localize('screenshot', "Screenshot")}`;
-						captureBtn.element.style.minWidth = '';
-						captureBtn.enabled = true;
-						this.delayedScreenshotPending = false;
-						this.updateScreenshotThumbnails();
-						this.updateAttachmentButtons();
-						this.requestScreenshot(reservation);
+				if (this.screenshotDelay > 0) {
+					const reservation = this.reserveAttachment('screenshot');
+					if (!reservation) {
+						return;
 					}
-				}, 1000));
-			} else {
-				this.requestScreenshot();
-			}
-		}));
+					// Lock width so button doesn't shrink during countdown
+					captureBtn.element.style.minWidth = `${captureBtn.element.offsetWidth}px`;
+					captureBtn.enabled = false;
+					this.delayedScreenshotPending = true;
+					this.updateScreenshotThumbnails();
+					this.updateAttachmentButtons();
+					let remaining = this.screenshotDelay;
+					captureBtn.label = `${remaining}...`;
+					const targetWindow = getWindow(this.captureContainer);
+					const intervalDisposable = this.disposables.add(
+						disposableWindowInterval(
+							targetWindow,
+							() => {
+								remaining--;
+								if (remaining > 0) {
+									captureBtn.label = `${remaining}...`;
+								} else {
+									this.disposables.delete(intervalDisposable);
+									captureBtn.label = `$(device-camera) ${localize('screenshot', 'Screenshot')}`;
+									captureBtn.element.style.minWidth = '';
+									captureBtn.enabled = true;
+									this.delayedScreenshotPending = false;
+									this.updateScreenshotThumbnails();
+									this.updateAttachmentButtons();
+									this.requestScreenshot(reservation);
+								}
+							},
+							1000
+						)
+					);
+				} else {
+					this.requestScreenshot();
+				}
+			})
+		);
 
 		// Record button
 		if (this.recordingSupported) {
 			this.captureStripRecordBtn = this.disposables.add(new Button(this.floatingBar, { ...defaultButtonStyles, secondary: true, supportIcons: true }));
-			this.captureStripRecordBtn.label = `$(record) ${localize('recordVideo', "Record video")}`;
+			this.captureStripRecordBtn.label = `$(record) ${localize('recordVideo', 'Record video')}`;
 			this.captureStripRecordBtn.element.classList.add('wizard-record-btn');
-			this.disposables.add(this.captureStripRecordBtn.onDidClick(() => {
-				if (this.currentRecordingState === RecordingState.Recording) {
-					this._onDidRequestStopRecording.fire();
-				} else if (this.currentRecordingState === RecordingState.Idle && this.getTotalAttachments() < MAX_ATTACHMENTS) {
-					this._onDidRequestStartRecording.fire();
-				}
-			}));
+			this.disposables.add(
+				this.captureStripRecordBtn.onDidClick(() => {
+					if (this.currentRecordingState === RecordingState.Recording) {
+						this._onDidRequestStopRecording.fire();
+					} else if (this.currentRecordingState === RecordingState.Idle && this.getTotalAttachments() < MAX_ATTACHMENTS) {
+						this._onDidRequestStartRecording.fire();
+					}
+				})
+			);
 		}
 
 		mountTarget.appendChild(this.floatingBar);
@@ -577,17 +645,19 @@ export class IssueReporterOverlay {
 			targetWindow.document.removeEventListener('pointerup', onPointerUp);
 		};
 
-		this.disposables.add(addDisposableListener(dragArea, EventType.POINTER_DOWN, (e: PointerEvent) => {
-			e.preventDefault();
-			dragArea.classList.add('dragged');
-			dragStartX = e.clientX;
-			dragStartY = e.clientY;
-			const rect = this.floatingBar!.getBoundingClientRect();
-			barStartX = rect.left;
-			barStartY = rect.top;
-			targetWindow.document.addEventListener('pointermove', onPointerMove);
-			targetWindow.document.addEventListener('pointerup', onPointerUp);
-		}));
+		this.disposables.add(
+			addDisposableListener(dragArea, EventType.POINTER_DOWN, (e: PointerEvent) => {
+				e.preventDefault();
+				dragArea.classList.add('dragged');
+				dragStartX = e.clientX;
+				dragStartY = e.clientY;
+				const rect = this.floatingBar!.getBoundingClientRect();
+				barStartX = rect.left;
+				barStartY = rect.top;
+				targetWindow.document.addEventListener('pointermove', onPointerMove);
+				targetWindow.document.addEventListener('pointerup', onPointerUp);
+			})
+		);
 
 		// Keep the bar fully within the visible viewport when the window is
 		// resized. Without this, narrowing the window can clip the bar off the
@@ -629,14 +699,16 @@ export class IssueReporterOverlay {
 		};
 		this.disposables.add(addDisposableListener(targetWindow, 'resize', clampIntoView));
 
-		this.disposables.add(toDisposable(() => {
-			this.floatingBar?.remove();
-		}));
+		this.disposables.add(
+			toDisposable(() => {
+				this.floatingBar?.remove();
+			})
+		);
 	}
 
 	private createReportFields(page: HTMLElement): void {
 		const heading = append(page, $('h2.wizard-heading'));
-		heading.textContent = localize('describeHeading', "Describe your feedback");
+		heading.textContent = localize('describeHeading', 'Describe your feedback');
 
 		// The simple layout is for people who know the guidance and want to report quickly.
 		if (!this.simpleLayout) {
@@ -663,18 +735,21 @@ export class IssueReporterOverlay {
 		// Issue guidance link — keep the same wording as the classic reporter.
 		if (this.markdownRendererService) {
 			const guidanceContainer = append(page, $('div.wizard-issue-guidance'));
-			const guidanceMd = new MarkdownString(localize(
-				{
-					key: 'reviewGuidanceLabelWizard',
-					comment: ['{Locked="https://github.com/microsoft/vscode/wiki/Submitting-Bugs-and-Suggestions"}']
-				},
-				'Before you report an issue here please [review the guidance we provide](https://github.com/microsoft/vscode/wiki/Submitting-Bugs-and-Suggestions). Please complete the form in English.'
-			), { isTrusted: true });
+			const guidanceMd = new MarkdownString(
+				localize(
+					{
+						key: 'reviewGuidanceLabelWizard',
+						comment: ['{Locked="https://github.com/microsoft/vscode/wiki/Submitting-Bugs-and-Suggestions"}']
+					},
+					'Before you report an issue here please [review the guidance we provide](https://github.com/microsoft/vscode/wiki/Submitting-Bugs-and-Suggestions). Please complete the form in English.'
+				),
+				{ isTrusted: true }
+			);
 			const rendered = this.markdownRendererService.render(guidanceMd, {
 				actionHandler: async (link: string) => {
 					await this.openExternalLink?.(link);
 					return true;
-				},
+				}
 			});
 			guidanceContainer.appendChild(rendered.element);
 			this.disposables.add(rendered);
@@ -708,7 +783,7 @@ export class IssueReporterOverlay {
 		const targetRow = append(this.classificationSection, $('div.wizard-target-row'));
 		const sourceField = append(targetRow, $('div.wizard-field.wizard-source-field'));
 		const sourceLabel = append(sourceField, $('label.wizard-field-label'));
-		sourceLabel.textContent = localize('target', "Target");
+		sourceLabel.textContent = localize('target', 'Target');
 		this.appendRequiredMarker(sourceLabel);
 		this.sourceButtonGroup = append(sourceField, $('div.wizard-type-buttons.wizard-source-buttons'));
 		// Create a button for every source up front so async-loaded extensions can
@@ -721,35 +796,39 @@ export class IssueReporterOverlay {
 			btn.element.setAttribute('aria-pressed', 'false');
 			btn.label = option.label;
 			this.issueSourceButtons.push(btn);
-			this.disposables.add(btn.onDidClick(() => {
-				this.setIssueSource(option.value);
-				if (option.value === IssueSource.Extension && this.selectedExtension) {
-					void this.updateSelectedExtension(this.selectedExtension.id);
-				}
-			}));
+			this.disposables.add(
+				btn.onDidClick(() => {
+					this.setIssueSource(option.value);
+					if (option.value === IssueSource.Extension && this.selectedExtension) {
+						void this.updateSelectedExtension(this.selectedExtension.id);
+					}
+				})
+			);
 		}
-		this.sourceError = this.createFieldError(sourceField, localize('targetRequired', "Select a target to continue."));
+		this.sourceError = this.createFieldError(sourceField, localize('targetRequired', 'Select a target to continue.'));
 		this.targetStatus = append(sourceField, $('div.wizard-target-status'));
 		this.targetStatus.setAttribute('role', 'status');
 
 		this.extensionField = append(targetRow, $('div.wizard-field.wizard-extension-field'));
 		const extensionLabel = append(this.extensionField, $('label.wizard-field-label'));
-		extensionLabel.textContent = localize('extension', "Extension");
+		extensionLabel.textContent = localize('extension', 'Extension');
 		this.appendRequiredMarker(extensionLabel);
 		const extensionSelectContainer = append(this.extensionField, $('div.wizard-extension-select'));
 		this.extensionOptions = this.getExtensionOptions();
-		this.extensionSelect = this.disposables.add(new SelectBox(
-			this.getExtensionSelectItems(),
-			this.getSelectedExtensionIndex(),
-			this.contextViewService,
-			defaultSelectBoxStyles,
-			{ ariaLabel: localize('extension', "Extension"), useCustomDrawn: true, optionsAsChildren: true }
-		));
+		this.extensionSelect = this.disposables.add(
+			new SelectBox(this.getExtensionSelectItems(), this.getSelectedExtensionIndex(), this.contextViewService, defaultSelectBoxStyles, {
+				ariaLabel: localize('extension', 'Extension'),
+				useCustomDrawn: true,
+				optionsAsChildren: true
+			})
+		);
 		this.extensionSelect.render(extensionSelectContainer);
-		this.disposables.add(this.extensionSelect.onDidSelect(e => {
-			void this.updateSelectedExtension(this.extensionOptions[e.index]?.value);
-		}));
-		this.extensionError = this.createFieldError(this.extensionField, localize('extensionRequired', "Select an extension to continue."));
+		this.disposables.add(
+			this.extensionSelect.onDidSelect(e => {
+				void this.updateSelectedExtension(this.extensionOptions[e.index]?.value);
+			})
+		);
+		this.extensionError = this.createFieldError(this.extensionField, localize('extensionRequired', 'Select an extension to continue.'));
 		this.extensionStatus = append(this.extensionField, $('div.wizard-extension-status'));
 		this.updateExtensionOptions();
 		this.updateExtensionFieldVisibility();
@@ -757,7 +836,7 @@ export class IssueReporterOverlay {
 
 		// Category selection
 		const catLabel = append(this.classificationSection, $('label.wizard-field-label'));
-		catLabel.textContent = localize('feedbackCategory', "Category");
+		catLabel.textContent = localize('feedbackCategory', 'Category');
 		this.appendRequiredMarker(catLabel);
 
 		this.typeButtonGroup = append(this.classificationSection, $('div.wizard-type-buttons'));
@@ -771,7 +850,7 @@ export class IssueReporterOverlay {
 			this.issueTypeButtons.push(btn);
 			this.disposables.add(btn.onDidClick(() => this.selectIssueType(type)));
 		}
-		this.typeError = this.createFieldError(this.classificationSection, localize('categoryRequired', "Select a category to continue."));
+		this.typeError = this.createFieldError(this.classificationSection, localize('categoryRequired', 'Select a category to continue.'));
 	}
 
 	private selectIssueType(type: IssueType): void {
@@ -793,7 +872,8 @@ export class IssueReporterOverlay {
 		if (!this.classificationSection) {
 			return;
 		}
-		const needsAttention = this.classificationNeedsAttention || this.selectedIssueSource === undefined || this.selectedIssueSource === IssueSource.Extension;
+		const needsAttention =
+			this.classificationNeedsAttention || this.selectedIssueSource === undefined || this.selectedIssueSource === IssueSource.Extension;
 		this.classificationSection.hidden = this.simpleLayout && !needsAttention;
 	}
 
@@ -803,43 +883,49 @@ export class IssueReporterOverlay {
 		const titleLabelRow = append(titleGroup, $('div.wizard-title-label-row'));
 		const titleLabel = append(titleLabelRow, $('label.wizard-field-label'));
 		if (this.simpleLayout) {
-			titleLabel.textContent = localize('optionalIssueTitle', "Title (optional)");
+			titleLabel.textContent = localize('optionalIssueTitle', 'Title (optional)');
 		} else {
-			titleLabel.textContent = localize('issueTitle', "Title");
+			titleLabel.textContent = localize('issueTitle', 'Title');
 			this.appendRequiredMarker(titleLabel);
 		}
 
 		const aiBtn = this.disposables.add(new Button(titleLabelRow, { ...defaultButtonStyles, secondary: true, supportIcons: true }));
-		aiBtn.label = `$(sparkle) ${localize('generateTitleBtn', "Generate from description")}`;
+		aiBtn.label = `$(sparkle) ${localize('generateTitleBtn', 'Generate from description')}`;
 		aiBtn.element.classList.add('wizard-ai-title-btn');
-		aiBtn.element.title = localize('generateTitle', "Generate title from description");
+		aiBtn.element.title = localize('generateTitle', 'Generate title from description');
 		aiBtn.enabled = !!this.data.issueBody?.trim();
 		this.generateTitleBtn = aiBtn;
-		this.disposables.add(aiBtn.onDidClick(() => {
-			const desc = this.descriptionInput.value.trim();
-			if (desc && !aiBtn.element.classList.contains('loading')) {
-				void this.requestGeneratedTitle(desc);
-			}
-		}));
+		this.disposables.add(
+			aiBtn.onDidClick(() => {
+				const desc = this.descriptionInput.value.trim();
+				if (desc && !aiBtn.element.classList.contains('loading')) {
+					void this.requestGeneratedTitle(desc);
+				}
+			})
+		);
 
-		this.titleInput = this.disposables.add(new InputBox(titleGroup, undefined, {
-			ariaLabel: localize('issueTitle', "Title"),
-			placeholder: localize('issueTitlePlaceholder', "Brief summary of the issue"),
-			inputBoxStyles: defaultInputBoxStyles,
-		}));
+		this.titleInput = this.disposables.add(
+			new InputBox(titleGroup, undefined, {
+				ariaLabel: localize('issueTitle', 'Title'),
+				placeholder: localize('issueTitlePlaceholder', 'Brief summary of the issue'),
+				inputBoxStyles: defaultInputBoxStyles
+			})
+		);
 		this.updateTitlePlaceholder();
 		if (this.data.issueTitle) {
 			this.titleInput.value = this.data.issueTitle;
 		}
-		this.disposables.add(this.titleInput.onDidChange(() => {
-			this.data.issueTitle = this.titleInput.value;
-			this.model.update({ issueTitle: this.titleInput.value });
-			if (this.titleInput.value.trim()) {
-				this.setFieldError(this.titleInput.element, this.titleError, false);
-			}
-			this.updatePreviewButton();
-		}));
-		this.titleError = this.createFieldError(titleGroup, localize('titleRequired', "Enter a title to continue."));
+		this.disposables.add(
+			this.titleInput.onDidChange(() => {
+				this.data.issueTitle = this.titleInput.value;
+				this.model.update({ issueTitle: this.titleInput.value });
+				if (this.titleInput.value.trim()) {
+					this.setFieldError(this.titleInput.element, this.titleError, false);
+				}
+				this.updatePreviewButton();
+			})
+		);
+		this.titleError = this.createFieldError(titleGroup, localize('titleRequired', 'Enter a title to continue.'));
 	}
 
 	private createDescriptionField(page: HTMLElement): void {
@@ -847,34 +933,44 @@ export class IssueReporterOverlay {
 		// The Write and Preview tabs follow the label, which keeps the field short.
 		const labelRow = append(descriptionGroup, $('div.wizard-description-label-row'));
 		const descLabel = append(labelRow, $<HTMLLabelElement>('label.wizard-field-label'));
-		descLabel.textContent = localize('description', "Description");
+		descLabel.textContent = localize('description', 'Description');
 		this.appendRequiredMarker(descLabel);
 
 		const tabs = append(labelRow, $('div.wizard-description-tabs'));
 		tabs.setAttribute('role', 'tablist');
-		tabs.setAttribute('aria-label', localize('descriptionMode', "Description mode"));
+		tabs.setAttribute('aria-label', localize('descriptionMode', 'Description mode'));
 		this.descriptionWriteTab = this.disposables.add(new Button(tabs, { ...defaultButtonStyles, secondary: true }));
-		this.descriptionWriteTab.label = localize('writeDescription', "Write");
+		this.descriptionWriteTab.label = localize('writeDescription', 'Write');
 		this.descriptionPreviewTab = this.disposables.add(new Button(tabs, { ...defaultButtonStyles, secondary: true }));
-		this.descriptionPreviewTab.label = localize('previewDescription', "Preview");
-		for (const [button, preview] of [[this.descriptionWriteTab, false], [this.descriptionPreviewTab, true]] as const) {
+		this.descriptionPreviewTab.label = localize('previewDescription', 'Preview');
+		for (const [button, preview] of [
+			[this.descriptionWriteTab, false],
+			[this.descriptionPreviewTab, true]
+		] as const) {
 			button.element.setAttribute('role', 'tab');
 			this.disposables.add(button.onDidClick(() => this.setDescriptionPreview(preview)));
 		}
-		this.disposables.add(addDisposableListener(tabs, EventType.KEY_DOWN, event => {
-			const keyboardEvent = new StandardKeyboardEvent(event);
-			if (keyboardEvent.keyCode === KeyCode.LeftArrow || keyboardEvent.keyCode === KeyCode.RightArrow || keyboardEvent.keyCode === KeyCode.Home || keyboardEvent.keyCode === KeyCode.End) {
-				keyboardEvent.preventDefault();
-				keyboardEvent.stopPropagation();
-				const preview = keyboardEvent.keyCode === KeyCode.End || keyboardEvent.keyCode !== KeyCode.Home && !this.previewingDescription;
-				this.setDescriptionPreview(preview);
-				(preview ? this.descriptionPreviewTab : this.descriptionWriteTab).element.focus();
-			}
-		}));
+		this.disposables.add(
+			addDisposableListener(tabs, EventType.KEY_DOWN, event => {
+				const keyboardEvent = new StandardKeyboardEvent(event);
+				if (
+					keyboardEvent.keyCode === KeyCode.LeftArrow ||
+					keyboardEvent.keyCode === KeyCode.RightArrow ||
+					keyboardEvent.keyCode === KeyCode.Home ||
+					keyboardEvent.keyCode === KeyCode.End
+				) {
+					keyboardEvent.preventDefault();
+					keyboardEvent.stopPropagation();
+					const preview = keyboardEvent.keyCode === KeyCode.End || (keyboardEvent.keyCode !== KeyCode.Home && !this.previewingDescription);
+					this.setDescriptionPreview(preview);
+					(preview ? this.descriptionPreviewTab : this.descriptionWriteTab).element.focus();
+				}
+			})
+		);
 		this.descriptionGuidance = append(descriptionGroup, $('p.wizard-subtitle.wizard-description-guidance'));
 		this.descriptionContainer = append(descriptionGroup, $('div.wizard-description-editor'));
 		this.descriptionInput.classList.add('wizard-description-input');
-		this.descriptionInput.setAttribute('aria-label', localize('descriptionInputLabel', "Description, Markdown. Paste or drop files to attach them."));
+		this.descriptionInput.setAttribute('aria-label', localize('descriptionInputLabel', 'Description, Markdown. Paste or drop files to attach them.'));
 		this.descriptionInput.required = true;
 		this.restoreDescriptionInput();
 		const descriptionId = `issue-description-${generateUuid()}`;
@@ -884,7 +980,10 @@ export class IssueReporterOverlay {
 		this.descriptionInput.setAttribute('aria-describedby', this.descriptionGuidance.id);
 		this.descriptionPreview = append(descriptionGroup, $('div.wizard-description-preview'));
 		this.descriptionPreview.tabIndex = 0;
-		for (const [button, panel, suffix] of [[this.descriptionWriteTab, this.descriptionContainer, 'write'], [this.descriptionPreviewTab, this.descriptionPreview, 'preview']] as const) {
+		for (const [button, panel, suffix] of [
+			[this.descriptionWriteTab, this.descriptionContainer, 'write'],
+			[this.descriptionPreviewTab, this.descriptionPreview, 'preview']
+		] as const) {
 			const id = `${descriptionId}-${suffix}`;
 			button.element.id = `${id}-tab`;
 			button.element.setAttribute('aria-controls', id);
@@ -893,34 +992,43 @@ export class IssueReporterOverlay {
 			panel.setAttribute('aria-labelledby', button.element.id);
 		}
 		this.setDescriptionPreview(false);
-		this.disposables.add(addDisposableListener(this.descriptionInput, EventType.INPUT, () => {
-			if (!this.descriptionContainer.contains(this.descriptionInput)) {
-				return;
-			}
-			this.data.issueBody = this.descriptionInput.value;
-			this.model.update({ issueDescription: this.data.issueBody });
-			if (this.hasDescriptionContent()) {
-				this.setFieldError(this.descriptionContainer, this.descriptionError, false);
-			}
-			this.updateGenerateTitleButtonState();
-			this.updatePreviewButton();
-			if (this.previewingDescription) {
-				this.renderDescriptionPreview();
-			}
-		}));
-		this.descriptionError = this.createFieldError(descriptionGroup, localize('descriptionRequired', "Enter a description to continue."));
+		this.disposables.add(
+			addDisposableListener(this.descriptionInput, EventType.INPUT, () => {
+				if (!this.descriptionContainer.contains(this.descriptionInput)) {
+					return;
+				}
+				this.data.issueBody = this.descriptionInput.value;
+				this.model.update({ issueDescription: this.data.issueBody });
+				if (this.hasDescriptionContent()) {
+					this.setFieldError(this.descriptionContainer, this.descriptionError, false);
+				}
+				this.updateGenerateTitleButtonState();
+				this.updatePreviewButton();
+				if (this.previewingDescription) {
+					this.renderDescriptionPreview();
+				}
+			})
+		);
+		this.descriptionError = this.createFieldError(descriptionGroup, localize('descriptionRequired', 'Enter a description to continue.'));
 		this.descriptionError.id = `${descriptionId}-error`;
-		this.disposables.add(addDisposableListener(this.descriptionContainer, EventType.PASTE, (event: ClipboardEvent) => {
-			const files = this.getAttachmentFiles(event.clipboardData);
-			if (!files.length || event.defaultPrevented) {
-				return;
-			}
-			if (!event.clipboardData?.getData('text/plain')) {
-				event.preventDefault();
-				event.stopPropagation();
-			}
-			this.requestAddAttachments(files);
-		}, true));
+		this.disposables.add(
+			addDisposableListener(
+				this.descriptionContainer,
+				EventType.PASTE,
+				(event: ClipboardEvent) => {
+					const files = this.getAttachmentFiles(event.clipboardData);
+					if (!files.length || event.defaultPrevented) {
+						return;
+					}
+					if (!event.clipboardData?.getData('text/plain')) {
+						event.preventDefault();
+						event.stopPropagation();
+					}
+					this.requestAddAttachments(files);
+				},
+				true
+			)
+		);
 	}
 
 	private setDescriptionPreview(preview: boolean): void {
@@ -944,7 +1052,7 @@ export class IssueReporterOverlay {
 		this.descriptionPreview.replaceChildren();
 		const text = this.descriptionInput.value;
 		if (!text.trim()) {
-			this.descriptionPreview.textContent = localize('emptyDescriptionPreview', "Nothing to preview.");
+			this.descriptionPreview.textContent = localize('emptyDescriptionPreview', 'Nothing to preview.');
 			return;
 		}
 		const rendered = this.descriptionPreviewDisposables.add(this.markdownRendererService.render(new MarkdownString(text)));
@@ -997,9 +1105,9 @@ export class IssueReporterOverlay {
 
 	private getAllIssueTypeOptions(): { type: IssueType; label: string; icon: { id: string } }[] {
 		return [
-			{ type: IssueType.Bug, label: localize('bug', "Bug"), icon: Codicon.bug },
-			{ type: IssueType.FeatureRequest, label: localize('featureRequest', "Feature Request"), icon: Codicon.lightbulb },
-			{ type: IssueType.PerformanceIssue, label: localize('performanceIssue', "Performance Issue"), icon: Codicon.dashboard },
+			{ type: IssueType.Bug, label: localize('bug', 'Bug'), icon: Codicon.bug },
+			{ type: IssueType.FeatureRequest, label: localize('featureRequest', 'Feature Request'), icon: Codicon.lightbulb },
+			{ type: IssueType.PerformanceIssue, label: localize('performanceIssue', 'Performance Issue'), icon: Codicon.dashboard }
 		];
 	}
 
@@ -1015,10 +1123,10 @@ export class IssueReporterOverlay {
 
 	private getAllSourceOptions(): { label: string; value: IssueSource }[] {
 		return [
-			{ label: product.nameLong || localize('vscode', "Visual Studio Code"), value: IssueSource.VSCode },
-			{ label: localize('agentsWindow', "Agents Window"), value: IssueSource.AgentsWindow },
-			{ label: localize('extensionSource', "A VS Code extension"), value: IssueSource.Extension },
-			{ label: localize('marketplace', "Extensions Marketplace"), value: IssueSource.Marketplace },
+			{ label: product.nameLong || localize('vscode', 'Visual Studio Code'), value: IssueSource.VSCode },
+			{ label: localize('agentsWindow', 'Agents Window'), value: IssueSource.AgentsWindow },
+			{ label: localize('extensionSource', 'A VS Code extension'), value: IssueSource.Extension },
+			{ label: localize('marketplace', 'Extensions Marketplace'), value: IssueSource.Marketplace }
 		];
 	}
 
@@ -1102,7 +1210,10 @@ export class IssueReporterOverlay {
 	private updateIssueSourceFlags(): void {
 		const fileOnExtension = this.selectedIssueSource === IssueSource.Extension;
 		const fileOnMarketplace = this.selectedIssueSource === IssueSource.Marketplace;
-		const fileOnProduct = this.selectedIssueSource === IssueSource.VSCode || this.selectedIssueSource === IssueSource.AgentsWindow || this.selectedIssueSource === IssueSource.Unknown;
+		const fileOnProduct =
+			this.selectedIssueSource === IssueSource.VSCode ||
+			this.selectedIssueSource === IssueSource.AgentsWindow ||
+			this.selectedIssueSource === IssueSource.Unknown;
 		const fileOnAgentsWindow = this.selectedIssueSource === IssueSource.AgentsWindow;
 		this.model.update({
 			issueSource: this.selectedIssueSource,
@@ -1110,38 +1221,36 @@ export class IssueReporterOverlay {
 			fileOnMarketplace,
 			fileOnProduct,
 			isSessionsWindow: fileOnAgentsWindow ? true : this.data.isSessionsWindow,
-			selectedExtension: this.selectedExtension,
+			selectedExtension: this.selectedExtension
 		});
 		this.data.issueSource = this.selectedIssueSource;
 		// Preserve a preset `extensionId` while the extension list is still loading:
 		// `selectedExtension` may be undefined here even though the caller asked
 		// for a specific extension, and overwriting with `undefined` would prevent
 		// the catch-up retry in `updateExtensionOptions` from re-resolving it.
-		this.data.extensionId = fileOnExtension
-			? (this.selectedExtension?.id ?? this.data.extensionId)
-			: undefined;
+		this.data.extensionId = fileOnExtension ? (this.selectedExtension?.id ?? this.data.extensionId) : undefined;
 	}
 
 	private updateTitlePlaceholder(): void {
 		if (this.simpleLayout) {
-			this.titleInput.setPlaceHolder(localize('simpleTitlePlaceholder', "Leave empty to generate a title from the description"));
+			this.titleInput.setPlaceHolder(localize('simpleTitlePlaceholder', 'Leave empty to generate a title from the description'));
 			return;
 		}
 		switch (this.selectedIssueSource) {
 			case IssueSource.Extension:
-				this.titleInput.setPlaceHolder(localize('extensionPlaceholder', "E.g. Missing alt text on extension readme image"));
+				this.titleInput.setPlaceHolder(localize('extensionPlaceholder', 'E.g. Missing alt text on extension readme image'));
 				break;
 			case IssueSource.Marketplace:
-				this.titleInput.setPlaceHolder(localize('marketplacePlaceholder', "E.g. Cannot disable installed extension"));
+				this.titleInput.setPlaceHolder(localize('marketplacePlaceholder', 'E.g. Cannot disable installed extension'));
 				break;
 			case IssueSource.AgentsWindow:
-				this.titleInput.setPlaceHolder(localize('agentsWindowPlaceholder', "E.g. Sessions list does not refresh after creating a new session"));
+				this.titleInput.setPlaceHolder(localize('agentsWindowPlaceholder', 'E.g. Sessions list does not refresh after creating a new session'));
 				break;
 			case IssueSource.VSCode:
-				this.titleInput.setPlaceHolder(localize('vscodePlaceholder', "E.g. Workbench is missing problems panel"));
+				this.titleInput.setPlaceHolder(localize('vscodePlaceholder', 'E.g. Workbench is missing problems panel'));
 				break;
 			default:
-				this.titleInput.setPlaceHolder(localize('issueTitlePlaceholder', "Brief summary of the issue"));
+				this.titleInput.setPlaceHolder(localize('issueTitlePlaceholder', 'Brief summary of the issue'));
 				break;
 		}
 	}
@@ -1153,8 +1262,8 @@ export class IssueReporterOverlay {
 			.filter(extension => !extension.isTheme && !extension.isBuiltin)
 			.sort((a, b) => (a.displayName || a.name || a.id).localeCompare(b.displayName || b.name || b.id));
 		return [
-			{ label: localize('selectExtension', "Select extension"), value: undefined, hidden: true },
-			...extensions.map(extension => ({ label: extension.displayName || extension.name || extension.id, value: extension.id })),
+			{ label: localize('selectExtension', 'Select extension'), value: undefined, hidden: true },
+			...extensions.map(extension => ({ label: extension.displayName || extension.name || extension.id, value: extension.id }))
 		];
 	}
 
@@ -1163,7 +1272,10 @@ export class IssueReporterOverlay {
 	}
 
 	private getSelectedExtensionIndex(): number {
-		return Math.max(0, this.extensionOptions.findIndex(option => option.value === this.selectedExtension?.id || option.value === this.data.extensionId));
+		return Math.max(
+			0,
+			this.extensionOptions.findIndex(option => option.value === this.selectedExtension?.id || option.value === this.data.extensionId)
+		);
 	}
 
 	private updateExtensionOptions(): void {
@@ -1208,7 +1320,9 @@ export class IssueReporterOverlay {
 		}
 
 		// Apply preset data before the built-in source switch can return.
-		const hasPresetData = this.model.getData().extensionData === undefined && (this.data.data !== undefined || this.data.uri !== undefined || this.data.privateUri !== undefined);
+		const hasPresetData =
+			this.model.getData().extensionData === undefined &&
+			(this.data.data !== undefined || this.data.uri !== undefined || this.data.privateUri !== undefined);
 		if (!loadExtensionData && hasPresetData) {
 			this.applyExtensionIssueData(extension, this.data);
 		}
@@ -1220,7 +1334,7 @@ export class IssueReporterOverlay {
 
 		if (loadExtensionData && this.resolveExtensionIssueData) {
 			const request = ++this.extensionDataRequest;
-			this.extensionStatus.textContent = localize('loadingExtensionData', "Loading extension issue data...");
+			this.extensionStatus.textContent = localize('loadingExtensionData', 'Loading extension issue data...');
 			const issueData = await this.resolveExtensionIssueData(extension.id);
 			if (request !== this.extensionDataRequest) {
 				return;
@@ -1265,7 +1379,9 @@ export class IssueReporterOverlay {
 		}
 
 		if (this.selectedIssueSource !== IssueSource.Extension) {
-			this.repositoryPicker.value = renderIssueReporterRepositoryPicker(this.targetStatus, this.data, product, this.contextMenuProvider, repository => this.setIssueRepository(repository));
+			this.repositoryPicker.value = renderIssueReporterRepositoryPicker(this.targetStatus, this.data, product, this.contextMenuProvider, repository =>
+				this.setIssueRepository(repository)
+			);
 			return;
 		}
 
@@ -1275,9 +1391,12 @@ export class IssueReporterOverlay {
 
 		const issueUrl = this.getSelectedExtensionIssueUrl();
 		if (!issueUrl) {
-			this.extensionStatus.textContent = localize('extensionNoIssueUrl', "This extension does not provide an issue reporting URL.");
+			this.extensionStatus.textContent = localize('extensionNoIssueUrl', 'This extension does not provide an issue reporting URL.');
 		} else if (!this.isGitHubUrl(issueUrl)) {
-			this.extensionStatus.textContent = localize('extensionExternalIssueUrl', "This extension uses an external issue reporter. Preview will open that issue reporter.");
+			this.extensionStatus.textContent = localize(
+				'extensionExternalIssueUrl',
+				'This extension uses an external issue reporter. Preview will open that issue reporter.'
+			);
 		} else {
 			this.extensionStatus.textContent = this.getIssueRepositoryLabel();
 		}
@@ -1286,7 +1405,7 @@ export class IssueReporterOverlay {
 	private getIssueRepositoryLabel(): string {
 		const target = resolveIssueReporterTarget(this.data, product);
 		if (!target) {
-			return localize('invalidIssueRepository', "Invalid issue destination");
+			return localize('invalidIssueRepository', 'Invalid issue destination');
 		}
 		const repository = target.repository;
 		const label = repository ? `${repository.owner}/${repository.repositoryName}` : target.url;
@@ -1300,17 +1419,17 @@ export class IssueReporterOverlay {
 	private getIssueSourceLabel(): string {
 		switch (this.selectedIssueSource) {
 			case IssueSource.VSCode:
-				return product.nameLong || localize('vscode', "Visual Studio Code");
+				return product.nameLong || localize('vscode', 'Visual Studio Code');
 			case IssueSource.AgentsWindow:
-				return localize('agentsWindow', "Agents Window");
+				return localize('agentsWindow', 'Agents Window');
 			case IssueSource.Extension:
-				return this.selectedExtension?.displayName || this.selectedExtension?.name || localize('extensionSource', "A VS Code extension");
+				return this.selectedExtension?.displayName || this.selectedExtension?.name || localize('extensionSource', 'A VS Code extension');
 			case IssueSource.Marketplace:
-				return localize('marketplace', "Extensions Marketplace");
+				return localize('marketplace', 'Extensions Marketplace');
 			case IssueSource.Unknown:
 				return localize('unknownSource', "Don't know");
 			default:
-				return localize('unknown', "Unknown");
+				return localize('unknown', 'Unknown');
 		}
 	}
 
@@ -1327,7 +1446,7 @@ export class IssueReporterOverlay {
 	 * performance issue shows above the description, since a placeholder cannot link to it.
 	 */
 	private updateDescriptionGuidance(): void {
-		const markdownHint = localize('markdownSupported', "Markdown formatting is supported.");
+		const markdownHint = localize('markdownSupported', 'Markdown formatting is supported.');
 		const perfWikiUrl = 'https://github.com/microsoft/vscode/wiki/Performance-Issues';
 
 		// Reset before updating
@@ -1336,20 +1455,26 @@ export class IssueReporterOverlay {
 
 		let guidance: string;
 		if (this.simpleLayout) {
-			guidance = localize('simpleGuidance', "Describe what you saw. A sentence or two is enough.");
+			guidance = localize('simpleGuidance', 'Describe what you saw. A sentence or two is enough.');
 		} else {
 			switch (this.selectedIssueType) {
 				case IssueType.Bug:
-					guidance = localize('bugGuidance', "Describe what happened, the steps to reproduce, what you expected, and what you observed instead.");
+					guidance = localize('bugGuidance', 'Describe what happened, the steps to reproduce, what you expected, and what you observed instead.');
 					break;
 				case IssueType.FeatureRequest:
-					guidance = localize('featureGuidance', "Describe the feature you'd like to see, what problem it would solve, and any alternatives you've considered.");
+					guidance = localize(
+						'featureGuidance',
+						"Describe the feature you'd like to see, what problem it would solve, and any alternatives you've considered."
+					);
 					break;
 				case IssueType.PerformanceIssue:
-					guidance = localize('perfGuidance', "Describe what is slow, when it happens, whether it's consistent or intermittent, and any patterns you've noticed.");
+					guidance = localize(
+						'perfGuidance',
+						"Describe what is slow, when it happens, whether it's consistent or intermittent, and any patterns you've noticed."
+					);
 					break;
 				default:
-					guidance = localize('defaultGuidanceWithoutCategory', "Describe your feedback in detail.");
+					guidance = localize('defaultGuidanceWithoutCategory', 'Describe your feedback in detail.');
 					break;
 			}
 		}
@@ -1360,11 +1485,13 @@ export class IssueReporterOverlay {
 		if (showGuide) {
 			const link = $('a.wizard-description-guidance-link') as HTMLAnchorElement;
 			link.href = perfWikiUrl;
-			link.textContent = localize('perfWikiLink', "See the performance issue reporting guide.");
-			this.descriptionGuidanceDisposables.add(addDisposableListener(link, EventType.CLICK, e => {
-				e.preventDefault();
-				this.openExternalLink?.(perfWikiUrl);
-			}));
+			link.textContent = localize('perfWikiLink', 'See the performance issue reporting guide.');
+			this.descriptionGuidanceDisposables.add(
+				addDisposableListener(link, EventType.CLICK, e => {
+					e.preventDefault();
+					this.openExternalLink?.(perfWikiUrl);
+				})
+			);
 			this.descriptionGuidance.appendChild(link);
 		}
 	}
@@ -1398,8 +1525,11 @@ export class IssueReporterOverlay {
 	}
 
 	private canSubmit(): boolean {
-		return !this.hasPendingOperations() && !this.generatingTitleForPreview
-			&& (this.selectedIssueType !== IssueType.PerformanceIssue || this.performanceInfoLoaded && !this.performanceInfoRefreshing);
+		return (
+			!this.hasPendingOperations() &&
+			!this.generatingTitleForPreview &&
+			(this.selectedIssueType !== IssueType.PerformanceIssue || (this.performanceInfoLoaded && !this.performanceInfoRefreshing))
+		);
 	}
 
 	private updatePreviewButton(): void {
@@ -1409,22 +1539,31 @@ export class IssueReporterOverlay {
 		}
 		const waitingForData = this.selectedIssueType === IssueType.PerformanceIssue && (!this.performanceInfoLoaded || this.performanceInfoRefreshing);
 		const external = resolveIssueReporterTarget(this.data, product)?.external;
-		this.previewButton.label = this.uploading ? localize('uploading', "Uploading...")
-			: waitingForData ? `$(loading~spin) ${localize('loadingDiagnostics', "Loading diagnostics...")}`
-				: this.generatingTitleForPreview ? `$(loading~spin) ${localize('generatingPreviewTitle', "Generating title...")}`
-					: external ? localize('openExternalIssueReporter', "Open External Issue Reporter")
-						: localize('previewOnGitHub', "Preview on GitHub");
+		this.previewButton.label = this.uploading
+			? localize('uploading', 'Uploading...')
+			: waitingForData
+				? `$(loading~spin) ${localize('loadingDiagnostics', 'Loading diagnostics...')}`
+				: this.generatingTitleForPreview
+					? `$(loading~spin) ${localize('generatingPreviewTitle', 'Generating title...')}`
+					: external
+						? localize('openExternalIssueReporter', 'Open External Issue Reporter')
+						: localize('previewOnGitHub', 'Preview on GitHub');
 		// The simple layout leaves out what a preview on GitHub does, but still says that an external reporter does not get this report.
-		const consent = external ? localize('externalReporterConsent', "Opens the extension's issue reporter without sending this report or its attachments.")
-			: this.simpleLayout ? ''
-				: localize('previewConsent', "Preview uploads attachments and opens your report on GitHub. You can review it there before submitting.");
+		const consent = external
+			? localize('externalReporterConsent', "Opens the extension's issue reporter without sending this report or its attachments.")
+			: this.simpleLayout
+				? ''
+				: localize('previewConsent', 'Preview uploads attachments and opens your report on GitHub. You can review it there before submitting.');
 		this.previewConsent.textContent = consent;
 		this.previewConsent.hidden = !consent;
 		this.previewButton.enabled = this.canSubmit();
-		this.previewButton.element.title = this.previewButton.enabled ? this.previewButton.label
-			: waitingForData ? localize('waitingForDiagnostics', "Waiting for performance diagnostics to finish loading")
-				: this.generatingTitleForPreview ? localize('waitingForTitle', "Waiting for a title to be generated from the description")
-					: localize('waitingForAttachments', "Wait for attachments and captures to finish.");
+		this.previewButton.element.title = this.previewButton.enabled
+			? this.previewButton.label
+			: waitingForData
+				? localize('waitingForDiagnostics', 'Waiting for performance diagnostics to finish loading')
+				: this.generatingTitleForPreview
+					? localize('waitingForTitle', 'Waiting for a title to be generated from the description')
+					: localize('waitingForAttachments', 'Wait for attachments and captures to finish.');
 		if (this.closeButton) {
 			this.closeButton.element.style.display = this.previewOpened && this.previewedDraftKey === this.getDraftKey() && this.canSubmit() ? '' : 'none';
 		}
@@ -1438,7 +1577,7 @@ export class IssueReporterOverlay {
 			includeExtensions: true,
 			includeExperiments: true,
 			includeExtensionData: !!this.model.getData().extensionData || this.selectedIssueSource === IssueSource.Extension || !!this.data.extensionId,
-			...this.diagnosticsState.included,
+			...this.diagnosticsState.included
 		};
 	}
 
@@ -1463,7 +1602,7 @@ export class IssueReporterOverlay {
 
 		this.createDiagSection(diagContainer, {
 			option: 'includeSystemInfo',
-			label: localize('systemInformation', "System Information"),
+			label: localize('systemInformation', 'System Information'),
 			renderContent: container => {
 				if (modelData.versionInfo || modelData.systemInfo) {
 					const sysTable = append(container, $('table.review-diag-table'));
@@ -1483,19 +1622,19 @@ export class IssueReporterOverlay {
 						this.addDiagRow(sysTable, 'Mode', 'Restricted');
 					}
 				} else {
-					append(container, $('div.review-diag-loading')).textContent = localize('loadingSystemInfo', "Loading system information...");
+					append(container, $('div.review-diag-loading')).textContent = localize('loadingSystemInfo', 'Loading system information...');
 				}
-			},
+			}
 		});
 
 		if (modelData.extensionData || this.selectedIssueSource === IssueSource.Extension || this.data.extensionId) {
 			this.createDiagSection(diagContainer, {
 				option: 'includeExtensionData',
-				label: localize('extensionData', "Extension Data"),
-				renderContent: (container) => {
+				label: localize('extensionData', 'Extension Data'),
+				renderContent: container => {
 					const pre = append(container, $('pre.review-diag-pre'));
-					pre.textContent = modelData.extensionData ?? localize('extensionDataUnavailable', "No extension data is available yet.");
-				},
+					pre.textContent = modelData.extensionData ?? localize('extensionDataUnavailable', 'No extension data is available yet.');
+				}
 			});
 		}
 
@@ -1504,10 +1643,10 @@ export class IssueReporterOverlay {
 		if (!modelData.fileOnExtension && !modelData.fileOnMarketplace) {
 			this.createDiagSection(diagContainer, {
 				option: 'includeExtensions',
-				label: localize('extensions', "Extensions ({0})", nonThemeExtensions.length),
-				renderContent: (container) => {
+				label: localize('extensions', 'Extensions ({0})', nonThemeExtensions.length),
+				renderContent: container => {
 					if (nonThemeExtensions.length === 0) {
-						append(container, $('div.review-diag-loading')).textContent = localize('noDiagnosticExtensions', "No extensions are currently listed.");
+						append(container, $('div.review-diag-loading')).textContent = localize('noDiagnosticExtensions', 'No extensions are currently listed.');
 						return;
 					}
 					const extTable = append(container, $('table.review-diag-table.review-ext-table'));
@@ -1523,17 +1662,17 @@ export class IssueReporterOverlay {
 						append(row, $('td')).textContent = ext.publisher ?? '';
 						append(row, $('td')).textContent = ext.version;
 					}
-				},
+				}
 			});
 		}
 
 		this.createDiagSection(diagContainer, {
 			option: 'includeExperiments',
-			label: localize('abExperiments', "A/B Experiments"),
+			label: localize('abExperiments', 'A/B Experiments'),
 			renderContent: container => {
 				const pre = append(container, $('pre.review-diag-pre'));
-				pre.textContent = modelData.experimentInfo ?? localize('experimentDataUnavailable', "No experiment data is available yet.");
-			},
+				pre.textContent = modelData.experimentInfo ?? localize('experimentDataUnavailable', 'No experiment data is available yet.');
+			}
 		});
 
 		if (this.selectedIssueType === IssueType.PerformanceIssue && !modelData.fileOnMarketplace) {
@@ -1543,52 +1682,63 @@ export class IssueReporterOverlay {
 			}
 			const performanceTitleRow = append(performanceContainer, $('div.review-performance-title-row'));
 			const performanceTitle = append(performanceTitleRow, $('div.review-performance-title'));
-			performanceTitle.textContent = localize('additionalPerformanceData', "Additional Performance Data");
+			performanceTitle.textContent = localize('additionalPerformanceData', 'Additional Performance Data');
 			if (this.refreshPerformanceInfo) {
-				const refreshBtn = this.diagnosticsDisposables.add(new Button(performanceTitleRow, { ...defaultButtonStyles, secondary: true, supportIcons: true }));
+				const refreshBtn = this.diagnosticsDisposables.add(
+					new Button(performanceTitleRow, { ...defaultButtonStyles, secondary: true, supportIcons: true })
+				);
 				refreshBtn.element.classList.add('review-performance-refresh');
-				refreshBtn.label = `$(refresh) ${localize('refresh', "Refresh")}`;
-				refreshBtn.element.title = localize('refreshPerformanceData', "Reload running processes and workspace metadata");
+				refreshBtn.label = `$(refresh) ${localize('refresh', 'Refresh')}`;
+				refreshBtn.element.title = localize('refreshPerformanceData', 'Reload running processes and workspace metadata');
 				refreshBtn.enabled = !this.performanceInfoRefreshing;
-				this.diagnosticsDisposables.add(refreshBtn.onDidClick(async () => {
-					if (!this.refreshPerformanceInfo || this.performanceInfoRefreshing) {
-						return;
-					}
-					this.performanceInfoRefreshing = true;
-					refreshBtn.enabled = false;
-					performanceContainer.classList.add('refreshing');
-					this.updatePreviewButton();
-					try {
-						await this.refreshPerformanceInfo();
-					} finally {
-						this.performanceInfoRefreshing = false;
-						this.updateDiagnostics();
+				this.diagnosticsDisposables.add(
+					refreshBtn.onDidClick(async () => {
+						if (!this.refreshPerformanceInfo || this.performanceInfoRefreshing) {
+							return;
+						}
+						this.performanceInfoRefreshing = true;
+						refreshBtn.enabled = false;
+						performanceContainer.classList.add('refreshing');
 						this.updatePreviewButton();
-					}
-				}));
+						try {
+							await this.refreshPerformanceInfo();
+						} finally {
+							this.performanceInfoRefreshing = false;
+							this.updateDiagnostics();
+							this.updatePreviewButton();
+						}
+					})
+				);
 			}
 			const performanceDescription = append(performanceContainer, $('div.review-performance-description'));
-			performanceDescription.textContent = localize('additionalPerformanceDataDescription', "Optionally include currently running processes and workspace metadata to help diagnose performance issues.");
+			performanceDescription.textContent = localize(
+				'additionalPerformanceDataDescription',
+				'Optionally include currently running processes and workspace metadata to help diagnose performance issues.'
+			);
 
 			this.createDiagSection(performanceContainer, {
 				option: 'includeProcessInfo',
-				label: localize('runningProcesses', "Running Processes"),
+				label: localize('runningProcesses', 'Running Processes'),
 				renderContent: container => {
 					const pre = append(container, $('pre.review-diag-pre'));
-					pre.textContent = modelData.processInfo ?? (this.performanceInfoLoaded
-						? localize('processDataUnavailable', "No process information is available.")
-						: localize('loadingProcessInfo', "Loading currently running processes..."));
-				},
+					pre.textContent =
+						modelData.processInfo ??
+						(this.performanceInfoLoaded
+							? localize('processDataUnavailable', 'No process information is available.')
+							: localize('loadingProcessInfo', 'Loading currently running processes...'));
+				}
 			});
 			this.createDiagSection(performanceContainer, {
 				option: 'includeWorkspaceInfo',
-				label: localize('workspaceMetadata', "Workspace Metadata"),
+				label: localize('workspaceMetadata', 'Workspace Metadata'),
 				renderContent: container => {
 					const pre = append(container, $('pre.review-diag-pre'));
-					pre.textContent = modelData.workspaceInfo ?? (this.performanceInfoLoaded
-						? localize('workspaceDataUnavailable', "No workspace metadata is available.")
-						: localize('loadingWorkspaceInfo', "Loading workspace metadata..."));
-				},
+					pre.textContent =
+						modelData.workspaceInfo ??
+						(this.performanceInfoLoaded
+							? localize('workspaceDataUnavailable', 'No workspace metadata is available.')
+							: localize('loadingWorkspaceInfo', 'Loading workspace metadata...'));
+				}
 			});
 		}
 
@@ -1597,11 +1747,14 @@ export class IssueReporterOverlay {
 		}
 	}
 
-	private createDiagSection(parent: HTMLElement, opts: {
-		option: DiagnosticOption;
-		label: string;
-		renderContent: (container: HTMLElement) => void;
-	}): void {
+	private createDiagSection(
+		parent: HTMLElement,
+		opts: {
+			option: DiagnosticOption;
+			label: string;
+			renderContent: (container: HTMLElement) => void;
+		}
+	): void {
 		const included = this.getDiagnosticOptions()[opts.option];
 		const group = append(parent, $('div.review-diag-group'));
 		group.dataset.diagnosticOption = opts.option;
@@ -1610,7 +1763,9 @@ export class IssueReporterOverlay {
 		const header = append(group, $('div.review-diag-header'));
 
 		const checkWrap = append(header, $('div.review-diag-check-wrap'));
-		const checkbox = this.diagnosticsDisposables.add(new Checkbox(localize('includeDiagnostic', "Include {0}", opts.label), included, defaultCheckboxStyles));
+		const checkbox = this.diagnosticsDisposables.add(
+			new Checkbox(localize('includeDiagnostic', 'Include {0}', opts.label), included, defaultCheckboxStyles)
+		);
 		checkbox.domNode.classList.add('review-diag-checkbox');
 		checkWrap.appendChild(checkbox.domNode);
 
@@ -1647,20 +1802,24 @@ export class IssueReporterOverlay {
 		this.diagnosticControls.set(opts.option, { include: checkbox.domNode, details: toggleArea });
 
 		this.diagnosticsDisposables.add(addDisposableListener(toggleArea, EventType.CLICK, () => setExpanded(!expanded)));
-		this.diagnosticsDisposables.add(addDisposableListener(toggleArea, EventType.KEY_DOWN, e => {
-			const event = new StandardKeyboardEvent(e);
-			if (event.equals(KeyCode.Enter) || event.equals(KeyCode.Space)) {
-				e.preventDefault();
-				setExpanded(!expanded);
-			}
-		}));
+		this.diagnosticsDisposables.add(
+			addDisposableListener(toggleArea, EventType.KEY_DOWN, e => {
+				const event = new StandardKeyboardEvent(e);
+				if (event.equals(KeyCode.Enter) || event.equals(KeyCode.Space)) {
+					e.preventDefault();
+					setExpanded(!expanded);
+				}
+			})
+		);
 
-		this.diagnosticsDisposables.add(checkbox.onChange(() => {
-			this.diagnosticsState.included[opts.option] = checkbox.checked;
-			this.model.update({ [opts.option]: checkbox.checked });
-			group.classList.toggle('excluded', !checkbox.checked);
-			this.updatePreviewButton();
-		}));
+		this.diagnosticsDisposables.add(
+			checkbox.onChange(() => {
+				this.diagnosticsState.included[opts.option] = checkbox.checked;
+				this.model.update({ [opts.option]: checkbox.checked });
+				group.classList.toggle('excluded', !checkbox.checked);
+				this.updatePreviewButton();
+			})
+		);
 	}
 
 	private addDiagRow(table: HTMLElement, label: string, value: string): void {
@@ -1673,10 +1832,19 @@ export class IssueReporterOverlay {
 
 	/** In the simple layout, one choice includes or leaves out every kind of diagnostics. */
 	private createSimpleDiagnostics(parent: HTMLElement): void {
-		const options: DiagnosticOption[] = ['includeSystemInfo', 'includeExtensions', 'includeExperiments', 'includeExtensionData', 'includeProcessInfo', 'includeWorkspaceInfo'];
+		const options: DiagnosticOption[] = [
+			'includeSystemInfo',
+			'includeExtensions',
+			'includeExperiments',
+			'includeExtensionData',
+			'includeProcessInfo',
+			'includeWorkspaceInfo'
+		];
 		const section = append(parent, $('section.wizard-simple-diagnostics'));
-		const label = localize('includeDiagnostics', "Include diagnostics: system information, extensions, and A/B experiments");
-		const checkbox = this.disposables.add(new Checkbox(label, !options.some(option => this.diagnosticsState.included[option] === false), defaultCheckboxStyles));
+		const label = localize('includeDiagnostics', 'Include diagnostics: system information, extensions, and A/B experiments');
+		const checkbox = this.disposables.add(
+			new Checkbox(label, !options.some(option => this.diagnosticsState.included[option] === false), defaultCheckboxStyles)
+		);
 		checkbox.domNode.classList.add('wizard-simple-diagnostics-checkbox');
 		section.appendChild(checkbox.domNode);
 		const text = append(section, $('span.wizard-simple-diagnostics-label'));
@@ -1692,14 +1860,18 @@ export class IssueReporterOverlay {
 		};
 		this.disposables.add(checkbox.onChange(() => apply()));
 		// Like a native label, the text focuses and toggles the checkbox.
-		this.disposables.add(addDisposableGenericMouseDownListener(text, (e: MouseEvent) => {
-			e.preventDefault();
-			checkbox.focus();
-		}));
-		this.disposables.add(addDisposableListener(text, EventType.CLICK, () => {
-			checkbox.checked = !checkbox.checked;
-			apply();
-		}));
+		this.disposables.add(
+			addDisposableGenericMouseDownListener(text, (e: MouseEvent) => {
+				e.preventDefault();
+				checkbox.focus();
+			})
+		);
+		this.disposables.add(
+			addDisposableListener(text, EventType.CLICK, () => {
+				checkbox.checked = !checkbox.checked;
+				apply();
+			})
+		);
 	}
 
 	/** Called by the form service to show upload progress */
@@ -1719,7 +1891,7 @@ export class IssueReporterOverlay {
 		this.attachmentUploadError = message;
 		this.attachmentErrorDetails.hidden = !message || !details;
 		this.attachmentErrorDetails.open = false;
-		this.attachmentErrorDetailText.textContent = message ? details ?? '' : '';
+		this.attachmentErrorDetailText.textContent = message ? (details ?? '') : '';
 		this.updateAttachmentImportStatus();
 		if (message && this.visible && !this.disposed) {
 			this.attachmentStatus.scrollIntoView({ block: 'nearest' });
@@ -1769,9 +1941,14 @@ export class IssueReporterOverlay {
 
 		overlay.textContent = '';
 		overlay.setAttribute('role', 'img');
-		overlay.setAttribute('aria-label', state === 'done' ? localize('attachmentUploaded', "Uploaded")
-			: state === 'uploading' ? localize('attachmentUploading', "Uploading")
-				: localize('attachmentPending', "Waiting to upload"));
+		overlay.setAttribute(
+			'aria-label',
+			state === 'done'
+				? localize('attachmentUploaded', 'Uploaded')
+				: state === 'uploading'
+					? localize('attachmentUploading', 'Uploading')
+					: localize('attachmentPending', 'Waiting to upload')
+		);
 		if (state === 'done') {
 			const check = $('span.review-progress-check');
 			check.appendChild(renderIcon(Codicon.check)).setAttribute('aria-hidden', 'true');
@@ -1790,7 +1967,7 @@ export class IssueReporterOverlay {
 			const automaticScreenshot = this.input.automaticScreenshot;
 			this.telemetryService.publicLog2<IssueReporterPreviewClickedEvent, IssueReporterPreviewClickedClassification>('issueReporter.previewClicked', {
 				layout: this.input.layout,
-				automaticScreenshot: !!automaticScreenshot && this.attachments.some(attachment => attachment.id === automaticScreenshot.id),
+				automaticScreenshot: !!automaticScreenshot && this.attachments.some(attachment => attachment.id === automaticScreenshot.id)
 			});
 		}
 		this.didAttemptSubmit = true;
@@ -1809,7 +1986,11 @@ export class IssueReporterOverlay {
 		}
 		const description = this.descriptionInput.value.trim();
 		this.updateIssueSourceFlags();
-		this.model.update({ issueDescription: description, issueTitle: title, ...(this.selectedIssueType !== undefined ? { issueType: this.selectedIssueType } : {}) });
+		this.model.update({
+			issueDescription: description,
+			issueTitle: title,
+			...(this.selectedIssueType !== undefined ? { issueType: this.selectedIssueType } : {})
+		});
 
 		const body = this.buildIssueBody();
 		this.submittedDraftKey = this.getDraftKey();
@@ -1819,7 +2000,7 @@ export class IssueReporterOverlay {
 	/** Returns whether the report has every field it needs, and otherwise marks the missing fields and focuses the first of them. */
 	private validateReport(): boolean {
 		const hasIssueSource = this.selectedIssueSource !== undefined;
-		const hasExtension = this.selectedIssueSource !== IssueSource.Extension || !!this.selectedExtension && !!this.getSelectedExtensionIssueUrl();
+		const hasExtension = this.selectedIssueSource !== IssueSource.Extension || (!!this.selectedExtension && !!this.getSelectedExtensionIssueUrl());
 		const hasIssueType = this.getIssueTypeOptions().some(option => option.type === this.selectedIssueType);
 		const hasDescription = this.hasDescriptionContent();
 		// The simple layout generates a missing title from the description.
@@ -1881,7 +2062,7 @@ export class IssueReporterOverlay {
 			// Lock width to prevent layout shift during loading
 			button.element.style.minWidth = `${button.element.offsetWidth}px`;
 			button.enabled = false;
-			button.label = `$(loading~spin) ${localize('generatingTitle', "Generating...")}`;
+			button.label = `$(loading~spin) ${localize('generatingTitle', 'Generating...')}`;
 			button.element.classList.add('loading');
 			this._onDidRequestGenerateTitle.fire({ description, token: generation.cancellation.token });
 		}
@@ -1941,7 +2122,10 @@ export class IssueReporterOverlay {
 		if (transfer.files.length) {
 			return Array.from(transfer.files);
 		}
-		return Array.from(transfer.items).filter(item => item.kind === 'file').map(item => item.getAsFile()).filter((file): file is File => !!file);
+		return Array.from(transfer.items)
+			.filter(item => item.kind === 'file')
+			.map(item => item.getAsFile())
+			.filter((file): file is File => !!file);
 	}
 
 	private hasAttachmentFiles(transfer: DataTransfer | null): boolean {
@@ -1955,59 +2139,70 @@ export class IssueReporterOverlay {
 	private registerAttachmentInput(): void {
 		for (const target of [this.wizardPanel, this.descriptionContainer]) {
 			for (const type of [EventType.DRAG_ENTER, EventType.DRAG_OVER, EventType.DROP]) {
-				this.disposables.add(addDisposableListener(target, type, (event: DragEvent) => {
-					if (event.defaultPrevented) {
-						return;
-					}
-					const inDescription = isHTMLElement(event.target) && this.descriptionContainer.contains(event.target);
-					const hasText = event.dataTransfer?.types.includes('text/plain');
-					if (event.target === this.descriptionInput && hasText) {
-						event.stopPropagation();
-						if (type === EventType.DROP) {
-							this.screenshotContainer.classList.remove('drag-over');
-							const files = this.getAttachmentFiles(event.dataTransfer);
-							if (files.length) {
-								this.requestAddAttachments(files);
+				this.disposables.add(
+					addDisposableListener(
+						target,
+						type,
+						(event: DragEvent) => {
+							if (event.defaultPrevented) {
+								return;
 							}
-						}
-						return;
-					}
-					if (!this.hasAttachmentFiles(event.dataTransfer)) {
-						return;
-					}
-					if (!inDescription && this.isTextInputTarget(event.target) && hasText) {
-						event.stopPropagation();
-						return;
-					}
-					event.preventDefault();
-					event.stopPropagation();
-					if (event.dataTransfer) {
-						event.dataTransfer.dropEffect = this.getOccupiedAttachmentSlots() < MAX_ATTACHMENTS && !this.uploading ? 'copy' : 'none';
-					}
-					this.screenshotContainer.classList.toggle('drag-over', type !== EventType.DROP);
-					if (type === EventType.DROP) {
-						this.requestAddAttachments(this.getAttachmentFiles(event.dataTransfer), event.dataTransfer?.getData('text/plain'));
-					}
-				}, target === this.descriptionContainer));
+							const inDescription = isHTMLElement(event.target) && this.descriptionContainer.contains(event.target);
+							const hasText = event.dataTransfer?.types.includes('text/plain');
+							if (event.target === this.descriptionInput && hasText) {
+								event.stopPropagation();
+								if (type === EventType.DROP) {
+									this.screenshotContainer.classList.remove('drag-over');
+									const files = this.getAttachmentFiles(event.dataTransfer);
+									if (files.length) {
+										this.requestAddAttachments(files);
+									}
+								}
+								return;
+							}
+							if (!this.hasAttachmentFiles(event.dataTransfer)) {
+								return;
+							}
+							if (!inDescription && this.isTextInputTarget(event.target) && hasText) {
+								event.stopPropagation();
+								return;
+							}
+							event.preventDefault();
+							event.stopPropagation();
+							if (event.dataTransfer) {
+								event.dataTransfer.dropEffect = this.getOccupiedAttachmentSlots() < MAX_ATTACHMENTS && !this.uploading ? 'copy' : 'none';
+							}
+							this.screenshotContainer.classList.toggle('drag-over', type !== EventType.DROP);
+							if (type === EventType.DROP) {
+								this.requestAddAttachments(this.getAttachmentFiles(event.dataTransfer), event.dataTransfer?.getData('text/plain'));
+							}
+						},
+						target === this.descriptionContainer
+					)
+				);
 			}
 		}
-		this.disposables.add(addDisposableListener(this.wizardPanel, EventType.PASTE, (event: ClipboardEvent) => {
-			if (event.defaultPrevented || this.isTextInputTarget(event.target)) {
-				return;
-			}
-			const files = this.getAttachmentFiles(event.clipboardData);
-			if (files.length) {
-				event.preventDefault();
-				event.stopPropagation();
-				this.requestAddAttachments(files, event.clipboardData?.getData('text/plain'));
-			}
-		}));
-		this.disposables.add(addDisposableListener(this.wizardPanel, EventType.DRAG_LEAVE, (event: DragEvent) => {
-			this.screenshotContainer.classList.remove('drag-over');
-			if (this.hasAttachmentFiles(event.dataTransfer)) {
-				event.stopPropagation();
-			}
-		}));
+		this.disposables.add(
+			addDisposableListener(this.wizardPanel, EventType.PASTE, (event: ClipboardEvent) => {
+				if (event.defaultPrevented || this.isTextInputTarget(event.target)) {
+					return;
+				}
+				const files = this.getAttachmentFiles(event.clipboardData);
+				if (files.length) {
+					event.preventDefault();
+					event.stopPropagation();
+					this.requestAddAttachments(files, event.clipboardData?.getData('text/plain'));
+				}
+			})
+		);
+		this.disposables.add(
+			addDisposableListener(this.wizardPanel, EventType.DRAG_LEAVE, (event: DragEvent) => {
+				this.screenshotContainer.classList.remove('drag-over');
+				if (this.hasAttachmentFiles(event.dataTransfer)) {
+					event.stopPropagation();
+				}
+			})
+		);
 		this.disposables.add(addDisposableListener(this.wizardPanel, EventType.DRAG_END, () => this.screenshotContainer.classList.remove('drag-over')));
 	}
 
@@ -2024,7 +2219,7 @@ export class IssueReporterOverlay {
 		}
 		if (text) {
 			this.insertDescriptionText(text);
-			status(localize('attachmentTextAdded', "Text added to the description."));
+			status(localize('attachmentTextAdded', 'Text added to the description.'));
 		}
 		const accepted: IIssueReporterAttachmentImport[] = [];
 		for (const file of files) {
@@ -2063,7 +2258,7 @@ export class IssueReporterOverlay {
 		}
 		if (attachment) {
 			this.attachmentsChanged();
-			status(localize('attachmentImported', "Attachment added."));
+			status(localize('attachmentImported', 'Attachment added.'));
 		} else {
 			this.updateAttachmentButtons();
 		}
@@ -2073,13 +2268,13 @@ export class IssueReporterOverlay {
 	private updateAttachmentImportStatus(): void {
 		const messages: string[] = [];
 		if (this.pendingAttachmentImports) {
-			messages.push(localize('attachmentsImporting', "Importing {0} file(s)...", this.pendingAttachmentImports));
+			messages.push(localize('attachmentsImporting', 'Importing {0} file(s)...', this.pendingAttachmentImports));
 		}
 		if (this.getOccupiedAttachmentSlots() >= MAX_ATTACHMENTS) {
-			messages.push(localize('attachmentImportLimit', "Attachment limit reached. Remove a file to add another."));
+			messages.push(localize('attachmentImportLimit', 'Attachment limit reached. Remove a file to add another.'));
 		}
 		if (this.uploading) {
-			messages.push(localize('attachmentsUploading', "Uploading attachments..."));
+			messages.push(localize('attachmentsUploading', 'Uploading attachments...'));
 		}
 		if (this.attachmentUploadError) {
 			messages.push(this.attachmentUploadError);
@@ -2121,10 +2316,10 @@ export class IssueReporterOverlay {
 
 	private getScreenshotDelayOptions(): { label: string; value: number }[] {
 		return [
-			{ label: localize('noDelay', "No delay"), value: 0 },
-			{ label: localize('threeSeconds', "3 seconds"), value: 3 },
-			{ label: localize('fiveSeconds', "5 seconds"), value: 5 },
-			{ label: localize('tenSeconds', "10 seconds"), value: 10 },
+			{ label: localize('noDelay', 'No delay'), value: 0 },
+			{ label: localize('threeSeconds', '3 seconds'), value: 3 },
+			{ label: localize('fiveSeconds', '5 seconds'), value: 5 },
+			{ label: localize('tenSeconds', '10 seconds'), value: 10 }
 		];
 	}
 
@@ -2136,13 +2331,15 @@ export class IssueReporterOverlay {
 			buttonForeground: cssVar('--vscode-button-foreground', '#fff'),
 			buttonBackground: cssVar('--vscode-button-background', '#0e639c'),
 			buttonHoverBackground: cssVar('--vscode-button-hoverBackground', '#1177bb'),
-			buttonBorder: cssVar('--vscode-button-border', 'transparent'),
+			buttonBorder: cssVar('--vscode-button-border', 'transparent')
 		};
 	}
 
 	/** Attaches a screenshot, which its thumbnail opens for markup. */
 	addScreenshot(screenshot: IScreenshot, id = this.getPendingAttachment('screenshot')?.id): void {
-		const reservation = id ? this.attachments.find(item => item.id === id && item.kind === 'pending' && item.source === 'screenshot') : this.reserveAttachment('screenshot');
+		const reservation = id
+			? this.attachments.find(item => item.id === id && item.kind === 'pending' && item.source === 'screenshot')
+			: this.reserveAttachment('screenshot');
 		if (this.disposed || !reservation) {
 			return;
 		}
@@ -2152,25 +2349,27 @@ export class IssueReporterOverlay {
 
 	private updateAttachmentButtons(): void {
 		const atMax = this.getOccupiedAttachmentSlots() >= MAX_ATTACHMENTS || this.uploading;
-		const maxMsg = localize('maxAttachmentsReached', "Max attachments reached");
+		const maxMsg = localize('maxAttachmentsReached', 'Max attachments reached');
 		const screenshotDisabled = atMax || this.delayedScreenshotPending || this.screenshotCapturePending;
 		const recordDisabled = atMax || this.recordingSlotReserved;
 
 		if (this.captureStripCaptureBtn) {
 			this.captureStripCaptureBtn.enabled = !screenshotDisabled;
-			this.captureStripCaptureBtn.element.title = screenshotDisabled ? maxMsg : localize('screenshot', "Screenshot");
+			this.captureStripCaptureBtn.element.title = screenshotDisabled ? maxMsg : localize('screenshot', 'Screenshot');
 		}
 		if (this.captureStripDelayBtn) {
 			// Delay dropdown also disabled while countdown is running
 			this.captureStripDelayBtn.enabled = !screenshotDisabled;
-			this.captureStripDelayBtn.element.title = screenshotDisabled ? maxMsg : localize('captureOptions', "Capture options");
+			this.captureStripDelayBtn.element.title = screenshotDisabled ? maxMsg : localize('captureOptions', 'Capture options');
 		}
 		if (this.captureStripRecordBtn) {
 			if (this.currentRecordingState !== RecordingState.Recording) {
 				this.captureStripRecordBtn.enabled = !recordDisabled;
 				this.captureStripRecordBtn.element.title = this.recordingSlotReserved
-					? localize('recordingPending', "Recording in progress")
-					: recordDisabled ? maxMsg : localize('recordVideo', "Record video");
+					? localize('recordingPending', 'Recording in progress')
+					: recordDisabled
+						? maxMsg
+						: localize('recordVideo', 'Record video');
 			} else {
 				this.captureStripRecordBtn.enabled = true;
 			}
@@ -2191,12 +2390,19 @@ export class IssueReporterOverlay {
 			thumbImg.alt = '';
 			thumbImg.setAttribute('draggable', 'false');
 			fallback.hidden = true;
-			this.screenshotDisposables.add(addDisposableListener(thumbImg, 'error', () => {
-				thumbImg.remove();
-				fallback.hidden = false;
-				append(fallback, $('span')).textContent = localize('attachmentPreviewUnavailable', "Preview unavailable");
-				this.logService.warn('[IssueReporter] Attachment preview unavailable:', name);
-			}, { once: true }));
+			this.screenshotDisposables.add(
+				addDisposableListener(
+					thumbImg,
+					'error',
+					() => {
+						thumbImg.remove();
+						fallback.hidden = false;
+						append(fallback, $('span')).textContent = localize('attachmentPreviewUnavailable', 'Preview unavailable');
+						this.logService.warn('[IssueReporter] Attachment preview unavailable:', name);
+					},
+					{ once: true }
+				)
+			);
 		}
 		const filename = append(card, $('div.wizard-file-name'));
 		filename.textContent = name;
@@ -2214,25 +2420,29 @@ export class IssueReporterOverlay {
 		element.setAttribute('role', 'button');
 		element.setAttribute('aria-label', label);
 		element.tabIndex = 0;
-		disposables.add(addDisposableListener(element, EventType.CLICK, event => {
-			event.stopPropagation();
-			if (!this.uploading) {
-				action();
-			}
-		}));
-		disposables.add(addDisposableListener(element, EventType.KEY_DOWN, event => {
-			if (event.target !== element) {
-				return;
-			}
-			const key = new StandardKeyboardEvent(event);
-			if (key.equals(KeyCode.Enter) || key.equals(KeyCode.Space)) {
-				event.preventDefault();
+		disposables.add(
+			addDisposableListener(element, EventType.CLICK, event => {
 				event.stopPropagation();
 				if (!this.uploading) {
 					action();
 				}
-			}
-		}));
+			})
+		);
+		disposables.add(
+			addDisposableListener(element, EventType.KEY_DOWN, event => {
+				if (event.target !== element) {
+					return;
+				}
+				const key = new StandardKeyboardEvent(event);
+				if (key.equals(KeyCode.Enter) || key.equals(KeyCode.Space)) {
+					event.preventDefault();
+					event.stopPropagation();
+					if (!this.uploading) {
+						action();
+					}
+				}
+			})
+		);
 	}
 
 	private updateScreenshotThumbnails(): void {
@@ -2251,28 +2461,54 @@ export class IssueReporterOverlay {
 				const screenshot = getIssueReporterScreenshotFile(attachment.screenshot, screenshotNumber);
 				name = screenshot.name;
 				card = this.renderAttachmentCard(this.screenshotContainer, name, screenshot.dataUrl, false);
-				this.registerAttachmentAction(card, localize('editScreenshotLabel', "Edit {0}", name), () => this.openAnnotationEditor(attachment.id), this.screenshotDisposables);
+				this.registerAttachmentAction(
+					card,
+					localize('editScreenshotLabel', 'Edit {0}', name),
+					() => this.openAnnotationEditor(attachment.id),
+					this.screenshotDisposables
+				);
 			} else {
 				name = attachment.file.name;
-				card = this.renderAttachmentCard(this.screenshotContainer, name, attachment.file.thumbnailDataUrl, attachment.file.mimeType.startsWith('video/'), attachment.file.durationMs);
+				card = this.renderAttachmentCard(
+					this.screenshotContainer,
+					name,
+					attachment.file.thumbnailDataUrl,
+					attachment.file.mimeType.startsWith('video/'),
+					attachment.file.durationMs
+				);
 				card.classList.add('wizard-file-card');
 				if (isEditableImageFile(attachment.file)) {
-					this.registerAttachmentAction(card, localize('editScreenshotLabel', "Edit {0}", name), () => this.openAnnotationEditor(attachment.id), this.screenshotDisposables);
+					this.registerAttachmentAction(
+						card,
+						localize('editScreenshotLabel', 'Edit {0}', name),
+						() => this.openAnnotationEditor(attachment.id),
+						this.screenshotDisposables
+					);
 				} else {
-					this.registerAttachmentAction(card, localize('openAttachment', "Open {0}", name), () => {
-						this._onDidRequestOpenFile.fire(attachment.file.filePath);
-					}, this.screenshotDisposables);
+					this.registerAttachmentAction(
+						card,
+						localize('openAttachment', 'Open {0}', name),
+						() => {
+							this._onDidRequestOpenFile.fire(attachment.file.filePath);
+						},
+						this.screenshotDisposables
+					);
 				}
 			}
 			this.attachmentCards.set(attachment.id, card);
 
 			const deleteBtn = append(card, $('div.wizard-screenshot-delete'));
 			deleteBtn.appendChild(renderIcon(Codicon.close));
-			this.registerAttachmentAction(deleteBtn, localize('removeAttachment', "Remove {0}", name), () => {
-				this.attachments.splice(this.attachments.indexOf(attachment), 1);
-				this.attachmentsChanged();
-				this.screenshotContainer.focus();
-			}, this.screenshotDisposables);
+			this.registerAttachmentAction(
+				deleteBtn,
+				localize('removeAttachment', 'Remove {0}', name),
+				() => {
+					this.attachments.splice(this.attachments.indexOf(attachment), 1);
+					this.attachmentsChanged();
+					this.screenshotContainer.focus();
+				},
+				this.screenshotDisposables
+			);
 			append(card, $('div.review-progress-overlay'));
 			this.renderAttachmentUploadState(attachment);
 		}
@@ -2284,13 +2520,18 @@ export class IssueReporterOverlay {
 			const plus = append(addCard, $('div.wizard-screenshot-plus'));
 			plus.appendChild(renderIcon(Codicon.add));
 			plus.setAttribute('aria-hidden', 'true');
-			append(addCard, $('span')).textContent = localize('addFiles', "Add Files...");
+			append(addCard, $('span')).textContent = localize('addFiles', 'Add Files...');
 			this.updateAddFilesCard();
-			this.registerAttachmentAction(addCard, localize('addFilesLabel', "Add Files"), () => {
-				if (!addCard.classList.contains('disabled')) {
-					this.fileInput.click();
-				}
-			}, this.screenshotDisposables);
+			this.registerAttachmentAction(
+				addCard,
+				localize('addFilesLabel', 'Add Files'),
+				() => {
+					if (!addCard.classList.contains('disabled')) {
+						this.fileInput.click();
+					}
+				},
+				this.screenshotDisposables
+			);
 		}
 	}
 
@@ -2345,10 +2586,14 @@ export class IssueReporterOverlay {
 		this.attachmentsBeingEdited.add(id);
 		let edit: IScreenshotToolEdit | undefined;
 		try {
-			edit = await this.screenshotToolService.edit({
-				original: { dataUrl: screenshot.dataUrl, width: screenshot.width, height: screenshot.height },
-				annotationState: screenshot.annotationState,
-			}, ScreenshotToolSurface.IssueReporter, screenshot.name);
+			edit = await this.screenshotToolService.edit(
+				{
+					original: { dataUrl: screenshot.dataUrl, width: screenshot.width, height: screenshot.height },
+					annotationState: screenshot.annotationState
+				},
+				ScreenshotToolSurface.IssueReporter,
+				screenshot.name
+			);
 		} finally {
 			this.attachmentsBeingEdited.delete(id);
 		}
@@ -2367,7 +2612,13 @@ export class IssueReporterOverlay {
 	 * Replaces an attachment with its edited image. An image file stays as it is until it has annotations, and then
 	 * becomes a screenshot that keeps its name.
 	 */
-	private applyImageEdit(id: string, screenshot: IScreenshot, annotatedDataUrl: string | undefined, annotationState: IAnnotationEditorState | undefined, annotated: boolean): boolean {
+	private applyImageEdit(
+		id: string,
+		screenshot: IScreenshot,
+		annotatedDataUrl: string | undefined,
+		annotationState: IAnnotationEditorState | undefined,
+		annotated: boolean
+	): boolean {
 		const index = this.attachments.findIndex(item => item.id === id && item.kind !== 'pending');
 		if (index === -1 || (this.attachments[index].kind === 'file' && !annotated)) {
 			return false;
@@ -2382,11 +2633,11 @@ export class IssueReporterOverlay {
 	}
 
 	getScreenshots(): readonly IScreenshot[] {
-		return this.getAttachments().flatMap(attachment => attachment.kind === 'screenshot' ? [attachment.screenshot] : []);
+		return this.getAttachments().flatMap(attachment => (attachment.kind === 'screenshot' ? [attachment.screenshot] : []));
 	}
 
 	getFileAttachments(): readonly IIssueReporterFileAttachment[] {
-		return this.getAttachments().flatMap(attachment => attachment.kind === 'file' ? [attachment.file] : []);
+		return this.getAttachments().flatMap(attachment => (attachment.kind === 'file' ? [attachment.file] : []));
 	}
 
 	/** Restore input-owned attachments without reporting a new change to their owner. */
@@ -2413,14 +2664,11 @@ export class IssueReporterOverlay {
 		this.model.update({
 			issueDescription: description,
 			issueType: this.selectedIssueType ?? IssueType.Bug,
-			...diagnosticOptions,
+			...diagnosticOptions
 		});
 
 		const modelData = this.model.getData();
-		const sections: string[] = [
-			`### Description\n\n${description}`,
-			this.generateIssueDetailsMd(),
-		];
+		const sections: string[] = [`### Description\n\n${description}`, this.generateIssueDetailsMd()];
 
 		if (diagnosticOptions.includeExtensionData && modelData.extensionData) {
 			sections.push(this.createDetails('Extension Data', modelData.extensionData));
@@ -2463,14 +2711,14 @@ export class IssueReporterOverlay {
 			['Target', this.getIssueSourceLabel()],
 			['Repository', this.getIssueRepositoryLabel()],
 			['VS Code Version', modelData.versionInfo?.vscodeVersion ?? product.version],
-			['OS Version', modelData.versionInfo?.os ?? modelData.systemInfo?.os],
+			['OS Version', modelData.versionInfo?.os ?? modelData.systemInfo?.os]
 		);
 
 		if (this.selectedIssueSource === IssueSource.Extension && this.selectedExtension) {
 			rows.push(
 				['Extension Identifier', this.selectedExtension.id],
 				['Extension Version', this.selectedExtension.version],
-				['Extension Publisher', this.selectedExtension.publisher],
+				['Extension Publisher', this.selectedExtension.publisher]
 			);
 		}
 
@@ -2482,21 +2730,23 @@ export class IssueReporterOverlay {
 		const rows: [string, string | undefined][] = [];
 
 		if (modelData.versionInfo) {
-			rows.push(
-				['VS Code Version', modelData.versionInfo.vscodeVersion],
-				['OS Version', modelData.versionInfo.os],
-			);
+			rows.push(['VS Code Version', modelData.versionInfo.vscodeVersion], ['OS Version', modelData.versionInfo.os]);
 		}
 
 		if (modelData.systemInfo) {
 			rows.push(
 				['CPUs', modelData.systemInfo.cpus],
-				['GPU Status', Object.keys(modelData.systemInfo.gpuStatus).map(key => `${key}: ${modelData.systemInfo!.gpuStatus[key]}`).join('<br>')],
+				[
+					'GPU Status',
+					Object.keys(modelData.systemInfo.gpuStatus)
+						.map(key => `${key}: ${modelData.systemInfo!.gpuStatus[key]}`)
+						.join('<br>')
+				],
 				['Load (avg)', modelData.systemInfo.load],
 				['Memory (System)', modelData.systemInfo.memory],
 				['Process Argv', modelData.systemInfo.processArgs],
 				['Screen Reader', modelData.systemInfo.screenReader],
-				['VM', modelData.systemInfo.vmHint],
+				['VM', modelData.systemInfo.vmHint]
 			);
 
 			if (modelData.systemInfo.linuxEnv) {
@@ -2504,7 +2754,7 @@ export class IssueReporterOverlay {
 					['DESKTOP_SESSION', modelData.systemInfo.linuxEnv.desktopSession],
 					['XDG_CURRENT_DESKTOP', modelData.systemInfo.linuxEnv.xdgCurrentDesktop],
 					['XDG_SESSION_DESKTOP', modelData.systemInfo.linuxEnv.xdgSessionDesktop],
-					['XDG_SESSION_TYPE', modelData.systemInfo.linuxEnv.xdgSessionType],
+					['XDG_SESSION_TYPE', modelData.systemInfo.linuxEnv.xdgSessionType]
 				);
 			}
 
@@ -2513,11 +2763,16 @@ export class IssueReporterOverlay {
 					rows.push(['Remote Error', remote.errorMessage]);
 				} else {
 					rows.push(
-						['Remote', remote.latency ? `${remote.hostName} (latency: ${remote.latency.current.toFixed(2)}ms last, ${remote.latency.average.toFixed(2)}ms average)` : remote.hostName],
+						[
+							'Remote',
+							remote.latency
+								? `${remote.hostName} (latency: ${remote.latency.current.toFixed(2)}ms last, ${remote.latency.average.toFixed(2)}ms average)`
+								: remote.hostName
+						],
 						['Remote OS', remote.machineInfo.os],
 						['Remote CPUs', remote.machineInfo.cpus],
 						['Remote Memory (System)', remote.machineInfo.memory],
-						['Remote VM', remote.machineInfo.vmHint],
+						['Remote VM', remote.machineInfo.vmHint]
 					);
 				}
 			}
@@ -2533,7 +2788,8 @@ export class IssueReporterOverlay {
 
 	private generateExtensionsMd(): string {
 		const modelData = this.model.getData();
-		const nonThemeExtensions = (modelData.enabledNonThemeExtesions ?? modelData.allExtensions.filter(extension => !extension.isTheme && !extension.isBuiltin));
+		const nonThemeExtensions =
+			modelData.enabledNonThemeExtesions ?? modelData.allExtensions.filter(extension => !extension.isTheme && !extension.isBuiltin);
 		if (modelData.extensionsDisabled) {
 			return '### Extensions\n\nExtensions disabled.';
 		}
@@ -2542,12 +2798,10 @@ export class IssueReporterOverlay {
 			return '### Extensions\n\nExtensions: none';
 		}
 
-		const rows = nonThemeExtensions.map(extension => [
-			extension.displayName || extension.name,
-			extension.id,
-			extension.publisher ?? 'N/A',
-			extension.version,
-		] as [string, string, string, string]);
+		const rows = nonThemeExtensions.map(
+			extension =>
+				[extension.displayName || extension.name, extension.id, extension.publisher ?? 'N/A', extension.version] as [string, string, string, string]
+		);
 		const details: string[] = [];
 		if (rows.length) {
 			details.push(this.createMarkdownTable(rows, ['Name', 'Identifier', 'Author', 'Version']));
@@ -2684,8 +2938,14 @@ ${rows.map(row => row.map(value => this.escapeMarkdownTableCell(value ?? '')).jo
 	}
 
 	hasPendingOperations(): boolean {
-		return this.uploading || this.pendingAttachmentImports > 0 || this.screenshotCapturePending || this.delayedScreenshotPending
-			|| this.recordingSlotReserved || this.currentRecordingState === RecordingState.Recording;
+		return (
+			this.uploading ||
+			this.pendingAttachmentImports > 0 ||
+			this.screenshotCapturePending ||
+			this.delayedScreenshotPending ||
+			this.recordingSlotReserved ||
+			this.currentRecordingState === RecordingState.Recording
+		);
 	}
 
 	private hasUserInput(): boolean {
@@ -2708,9 +2968,9 @@ ${rows.map(row => row.map(value => this.escapeMarkdownTableCell(value ?? '')).jo
 			issueTarget: this.getIssueTargetUrl(),
 			extensionId: this.selectedExtension?.id,
 			...this.getDiagnosticOptions(),
-			attachments: this.getAttachments().map(attachment => attachment.kind === 'screenshot'
-				? attachment.screenshot.annotatedDataUrl ?? attachment.screenshot.dataUrl
-				: attachment.file.filePath),
+			attachments: this.getAttachments().map(attachment =>
+				attachment.kind === 'screenshot' ? (attachment.screenshot.annotatedDataUrl ?? attachment.screenshot.dataUrl) : attachment.file.filePath
+			)
 		});
 	}
 
@@ -2725,7 +2985,7 @@ ${rows.map(row => row.map(value => this.escapeMarkdownTableCell(value ?? '')).jo
 
 	/** Ends a title generation, with the title when one was generated. */
 	resetGenerateButton(title?: string): void {
-		this.generateTitleBtn.label = `$(sparkle) ${localize('generateTitleBtn', "Generate from description")}`;
+		this.generateTitleBtn.label = `$(sparkle) ${localize('generateTitleBtn', 'Generate from description')}`;
 		this.generateTitleBtn.element.classList.remove('loading');
 		this.generateTitleBtn.element.style.minWidth = '';
 		this.generateTitleBtn.enabled = this.hasDescriptionContent();
@@ -2742,17 +3002,25 @@ ${rows.map(row => row.map(value => this.escapeMarkdownTableCell(value ?? '')).jo
 		// eslint-disable-next-line eslint-js/no-restricted-syntax
 		if (nav && !nav.querySelector('.wizard-close-btn')) {
 			this.closeButton = this.disposables.add(new Button(nav, { ...defaultButtonStyles, secondary: true }));
-			this.closeButton.label = localize('closeTab', "Close");
+			this.closeButton.label = localize('closeTab', 'Close');
 			this.closeButton.element.classList.add('wizard-close-btn');
-			this.disposables.add(this.closeButton.onDidClick(() => {
-				this._onDidClose.fire();
-			}));
+			this.disposables.add(
+				this.closeButton.onDidClick(() => {
+					this._onDidClose.fire();
+				})
+			);
 		}
 		this.updatePreviewButton();
 	}
 
 	reserveRecordingSlot(): boolean {
-		if (this.disposed || this.uploading || this.recordingSlotReserved || this.currentRecordingState === RecordingState.Recording || this.getOccupiedAttachmentSlots() >= MAX_ATTACHMENTS) {
+		if (
+			this.disposed ||
+			this.uploading ||
+			this.recordingSlotReserved ||
+			this.currentRecordingState === RecordingState.Recording ||
+			this.getOccupiedAttachmentSlots() >= MAX_ATTACHMENTS
+		) {
 			return false;
 		}
 		if (!this.reserveAttachment('recording')) {
@@ -2778,12 +3046,14 @@ ${rows.map(row => row.map(value => this.escapeMarkdownTableCell(value ?? '')).jo
 
 			const formatTime = () => {
 				const elapsed = Math.floor((Date.now() - this.recordingStartTime) / 1000);
-				const mins = Math.floor(elapsed / 60).toString().padStart(2, '0');
+				const mins = Math.floor(elapsed / 60)
+					.toString()
+					.padStart(2, '0');
 				const secs = (elapsed % 60).toString().padStart(2, '0');
 				return `${mins}:${secs}`;
 			};
 
-			const stopLabel = localize('stopRecording', "Stop recording");
+			const stopLabel = localize('stopRecording', 'Stop recording');
 			const makeLabel = () => `$(stop-circle) ${stopLabel} ${formatTime()}`;
 
 			if (this.captureStripRecordBtn) {
@@ -2806,8 +3076,8 @@ ${rows.map(row => row.map(value => this.escapeMarkdownTableCell(value ?? '')).jo
 
 			if (this.captureStripRecordBtn) {
 				this.captureStripRecordBtn.element.classList.remove('recording');
-				this.captureStripRecordBtn.element.title = localize('recordVideo', "Record video");
-				this.captureStripRecordBtn.label = `$(record) ${localize('recordVideo', "Record video")}`;
+				this.captureStripRecordBtn.element.title = localize('recordVideo', 'Record video');
+				this.captureStripRecordBtn.label = `$(record) ${localize('recordVideo', 'Record video')}`;
 			}
 		}
 

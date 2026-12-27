@@ -16,14 +16,20 @@ import { localize } from '../../../../nls.js';
 import { IWorkspaceContextService } from '../../../../platform/workspace/common/workspace.js';
 import { IPosition } from '../../../common/core/position.js';
 import { IRange } from '../../../common/core/range.js';
-import { DocumentDropEditProvider, DocumentDropEditsSession, DocumentPasteContext, DocumentPasteEdit, DocumentPasteEditProvider, DocumentPasteEditsSession, DocumentPasteTriggerKind } from '../../../common/languages.js';
+import {
+	DocumentDropEditProvider,
+	DocumentDropEditsSession,
+	DocumentPasteContext,
+	DocumentPasteEdit,
+	DocumentPasteEditProvider,
+	DocumentPasteEditsSession,
+	DocumentPasteTriggerKind
+} from '../../../common/languages.js';
 import { LanguageFilter } from '../../../common/languageSelector.js';
 import { ITextModel } from '../../../common/model.js';
 import { ILanguageFeaturesService } from '../../../common/services/languageFeatures.js';
 
-
 abstract class SimplePasteAndDropProvider implements DocumentDropEditProvider, DocumentPasteEditProvider {
-
 	readonly kind: HierarchicalKind;
 	readonly providedDropEditKinds: HierarchicalKind[];
 	readonly providedPasteEditKinds: HierarchicalKind[];
@@ -38,7 +44,13 @@ abstract class SimplePasteAndDropProvider implements DocumentDropEditProvider, D
 		this.providedPasteEditKinds = [this.kind];
 	}
 
-	async provideDocumentPasteEdits(_model: ITextModel, _ranges: readonly IRange[], dataTransfer: IReadonlyVSDataTransfer, context: DocumentPasteContext, token: CancellationToken): Promise<DocumentPasteEditsSession | undefined> {
+	async provideDocumentPasteEdits(
+		_model: ITextModel,
+		_ranges: readonly IRange[],
+		dataTransfer: IReadonlyVSDataTransfer,
+		context: DocumentPasteContext,
+		token: CancellationToken
+	): Promise<DocumentPasteEditsSession | undefined> {
 		const edit = await this.getEdit(dataTransfer, token);
 		if (!edit) {
 			return undefined;
@@ -46,18 +58,23 @@ abstract class SimplePasteAndDropProvider implements DocumentDropEditProvider, D
 
 		return {
 			edits: [{ insertText: edit.insertText, title: edit.title, kind: edit.kind, handledMimeType: edit.handledMimeType, yieldTo: edit.yieldTo }],
-			dispose() { },
+			dispose() {}
 		};
 	}
 
-	async provideDocumentDropEdits(_model: ITextModel, _position: IPosition, dataTransfer: IReadonlyVSDataTransfer, token: CancellationToken): Promise<DocumentDropEditsSession | undefined> {
+	async provideDocumentDropEdits(
+		_model: ITextModel,
+		_position: IPosition,
+		dataTransfer: IReadonlyVSDataTransfer,
+		token: CancellationToken
+	): Promise<DocumentDropEditsSession | undefined> {
 		const edit = await this.getEdit(dataTransfer, token);
 		if (!edit) {
 			return;
 		}
 		return {
 			edits: [{ insertText: edit.insertText, title: edit.title, kind: edit.kind, handledMimeType: edit.handledMimeType, yieldTo: edit.yieldTo }],
-			dispose() { },
+			dispose() {}
 		};
 	}
 
@@ -65,7 +82,6 @@ abstract class SimplePasteAndDropProvider implements DocumentDropEditProvider, D
 }
 
 export class DefaultTextPasteOrDropEditProvider extends SimplePasteAndDropProvider {
-
 	static readonly id = 'text';
 
 	readonly id = DefaultTextPasteOrDropEditProvider.id;
@@ -91,15 +107,14 @@ export class DefaultTextPasteOrDropEditProvider extends SimplePasteAndDropProvid
 		const insertText = await textEntry.asString();
 		return {
 			handledMimeType: Mimes.text,
-			title: localize('text.label', "Insert Plain Text"),
+			title: localize('text.label', 'Insert Plain Text'),
 			insertText,
-			kind: this.kind,
+			kind: this.kind
 		};
 	}
 }
 
 class PathProvider extends SimplePasteAndDropProvider {
-
 	readonly dropMimeTypes = [Mimes.uriList];
 	readonly pasteMimeTypes = [Mimes.uriList];
 
@@ -128,33 +143,30 @@ class PathProvider extends SimplePasteAndDropProvider {
 		let label: string;
 		if (uriCount > 0) {
 			// Dropping at least one generic uri (such as https) so use most generic label
-			label = entries.length > 1
-				? localize('defaultDropProvider.uriList.uris', "Insert Uris")
-				: localize('defaultDropProvider.uriList.uri', "Insert Uri");
+			label =
+				entries.length > 1 ? localize('defaultDropProvider.uriList.uris', 'Insert Uris') : localize('defaultDropProvider.uriList.uri', 'Insert Uri');
 		} else {
 			// All the paths are file paths
-			label = entries.length > 1
-				? localize('defaultDropProvider.uriList.paths', "Insert Paths")
-				: localize('defaultDropProvider.uriList.path', "Insert Path");
+			label =
+				entries.length > 1
+					? localize('defaultDropProvider.uriList.paths', 'Insert Paths')
+					: localize('defaultDropProvider.uriList.path', 'Insert Path');
 		}
 
 		return {
 			handledMimeType: Mimes.uriList,
 			insertText,
 			title: label,
-			kind: this.kind,
+			kind: this.kind
 		};
 	}
 }
 
 class RelativePathProvider extends SimplePasteAndDropProvider {
-
 	readonly dropMimeTypes = [Mimes.uriList];
 	readonly pasteMimeTypes = [Mimes.uriList];
 
-	constructor(
-		@IWorkspaceContextService private readonly _workspaceContextService: IWorkspaceContextService
-	) {
+	constructor(@IWorkspaceContextService private readonly _workspaceContextService: IWorkspaceContextService) {
 		super(HierarchicalKind.Empty.append('uri', 'path', 'relative'));
 	}
 
@@ -164,10 +176,12 @@ class RelativePathProvider extends SimplePasteAndDropProvider {
 			return;
 		}
 
-		const relativeUris = coalesce(entries.map(({ uri }) => {
-			const root = this._workspaceContextService.getWorkspaceFolder(uri);
-			return root ? relativePath(root.uri, uri) : undefined;
-		}));
+		const relativeUris = coalesce(
+			entries.map(({ uri }) => {
+				const root = this._workspaceContextService.getWorkspaceFolder(uri);
+				return root ? relativePath(root.uri, uri) : undefined;
+			})
+		);
 
 		if (!relativeUris.length) {
 			return;
@@ -176,16 +190,16 @@ class RelativePathProvider extends SimplePasteAndDropProvider {
 		return {
 			handledMimeType: Mimes.uriList,
 			insertText: relativeUris.join(' '),
-			title: entries.length > 1
-				? localize('defaultDropProvider.uriList.relativePaths', "Insert Relative Paths")
-				: localize('defaultDropProvider.uriList.relativePath', "Insert Relative Path"),
-			kind: this.kind,
+			title:
+				entries.length > 1
+					? localize('defaultDropProvider.uriList.relativePaths', 'Insert Relative Paths')
+					: localize('defaultDropProvider.uriList.relativePath', 'Insert Relative Path'),
+			kind: this.kind
 		};
 	}
 }
 
 class PasteHtmlProvider implements DocumentPasteEditProvider {
-
 	public readonly kind = new HierarchicalKind('html');
 	public readonly providedPasteEditKinds = [this.kind];
 
@@ -194,7 +208,13 @@ class PasteHtmlProvider implements DocumentPasteEditProvider {
 
 	private readonly _yieldTo = [{ mimeType: Mimes.text }];
 
-	async provideDocumentPasteEdits(_model: ITextModel, _ranges: readonly IRange[], dataTransfer: IReadonlyVSDataTransfer, context: DocumentPasteContext, token: CancellationToken): Promise<DocumentPasteEditsSession | undefined> {
+	async provideDocumentPasteEdits(
+		_model: ITextModel,
+		_ranges: readonly IRange[],
+		dataTransfer: IReadonlyVSDataTransfer,
+		context: DocumentPasteContext,
+		token: CancellationToken
+	): Promise<DocumentPasteEditsSession | undefined> {
 		if (context.triggerKind !== DocumentPasteTriggerKind.PasteAs && !context.only?.contains(this.kind)) {
 			return;
 		}
@@ -206,13 +226,15 @@ class PasteHtmlProvider implements DocumentPasteEditProvider {
 		}
 
 		return {
-			dispose() { },
-			edits: [{
-				insertText: htmlText,
-				yieldTo: this._yieldTo,
-				title: localize('pasteHtmlLabel', 'Insert HTML'),
-				kind: this.kind,
-			}],
+			dispose() {},
+			edits: [
+				{
+					insertText: htmlText,
+					yieldTo: this._yieldTo,
+					title: localize('pasteHtmlLabel', 'Insert HTML'),
+					kind: this.kind
+				}
+			]
 		};
 	}
 }
@@ -240,7 +262,7 @@ const genericLanguageSelector: LanguageFilter = { scheme: '*', hasAccessToAllMod
 export class DefaultDropProvidersFeature extends Disposable {
 	constructor(
 		@ILanguageFeaturesService languageFeaturesService: ILanguageFeaturesService,
-		@IWorkspaceContextService workspaceContextService: IWorkspaceContextService,
+		@IWorkspaceContextService workspaceContextService: IWorkspaceContextService
 	) {
 		super();
 
@@ -253,7 +275,7 @@ export class DefaultDropProvidersFeature extends Disposable {
 export class DefaultPasteProvidersFeature extends Disposable {
 	constructor(
 		@ILanguageFeaturesService languageFeaturesService: ILanguageFeaturesService,
-		@IWorkspaceContextService workspaceContextService: IWorkspaceContextService,
+		@IWorkspaceContextService workspaceContextService: IWorkspaceContextService
 	) {
 		super();
 

@@ -37,14 +37,24 @@ const InMainWindowContext = IsAuxiliaryWindowContext.toNegated();
 const InChatWindowContext = ContextKeyExpr.and(IsSessionsWindowContext, IsAuxiliaryWindowContext, LayoutModeContext)!;
 
 for (const [menu, command, precondition, when] of [
-	[Menus.SessionItemOpenIn, OPEN_SESSION_IN_WINDOW_COMMAND_ID, ContextKeyExpr.and(ChatContextKeys.enabled, SessionItemIsMultiSelectionContext.negate()), ContextKeyExpr.and(ChatContextKeys.enabled, IsSessionsWindowContext)],
-	[Menus.SessionChatItemOpenIn, OPEN_CHAT_IN_WINDOW_COMMAND_ID, ChatContextKeys.enabled, ContextKeyExpr.and(ChatContextKeys.enabled, IsSessionsWindowContext, ContextKeyExpr.has('sessionChatItem.isUntitled').negate())],
+	[
+		Menus.SessionItemOpenIn,
+		OPEN_SESSION_IN_WINDOW_COMMAND_ID,
+		ContextKeyExpr.and(ChatContextKeys.enabled, SessionItemIsMultiSelectionContext.negate()),
+		ContextKeyExpr.and(ChatContextKeys.enabled, IsSessionsWindowContext)
+	],
+	[
+		Menus.SessionChatItemOpenIn,
+		OPEN_CHAT_IN_WINDOW_COMMAND_ID,
+		ChatContextKeys.enabled,
+		ContextKeyExpr.and(ChatContextKeys.enabled, IsSessionsWindowContext, ContextKeyExpr.has('sessionChatItem.isUntitled').negate())
+	]
 ] as const) {
 	MenuRegistry.appendMenuItem(menu, {
-		command: { id: command, title: localize2('newWindow', "New Window"), precondition },
+		command: { id: command, title: localize2('newWindow', 'New Window'), precondition },
 		group: 'navigation',
 		order: 2,
-		when,
+		when
 	});
 }
 
@@ -64,8 +74,9 @@ export async function openChatInWindow(accessor: ServicesAccessor, session: ISes
 	const chatResource = chat ?? shown?.chat.get()?.resource;
 	const workingSetService = accessor.get(ISessionEditorWorkingSetService);
 	const workingSetOwner = workingSetService.restoreState.get().owner;
-	const ownsEditors = getMainWindowHost(accessor.get(ISessionHostService)).session.get()?.sessionId === session.sessionId
-		&& (!workingSetOwner || editorWorkingSetOwnerIncludes(workingSetOwner, session.resource, chatResource ?? session.resource));
+	const ownsEditors =
+		getMainWindowHost(accessor.get(ISessionHostService)).session.get()?.sessionId === session.sessionId &&
+		(!workingSetOwner || editorWorkingSetOwnerIncludes(workingSetOwner, session.resource, chatResource ?? session.resource));
 	// The editors moving out empty the main window's editor part: that is not the user closing them, so the main window
 	// keeps its side pane as it is, for the session it shows next, as when it switches sessions.
 	const suppression = ownsEditors ? layoutService.suppressEditorPartAutoVisibility() : undefined;
@@ -78,8 +89,8 @@ export async function openChatInWindow(accessor: ServicesAccessor, session: ISes
 			editors: {
 				...options?.editors,
 				moveFrom: ownsEditors ? editorGroupsService.mainPart.groups : [],
-				...(stashed && { editors: stashed.editors, activeEditor: stashed.activeEditor }),
-			},
+				...(stashed && { editors: stashed.editors, activeEditor: stashed.activeEditor })
+			}
 		});
 		if (window && stashed?.editors.every(editor => window.mainPart.groups.some(group => group.contains(editor)))) {
 			stashed.accept();
@@ -90,94 +101,102 @@ export async function openChatInWindow(accessor: ServicesAccessor, session: ISes
 	}
 }
 
-registerAction2(class OpenSessionInChatWindowAction extends Action2 {
-	constructor() {
-		super({
-			id: OPEN_SESSION_IN_WINDOW_COMMAND_ID,
-			title: localize2('openSessionInNewWindow', "Open in New Window"),
-			icon: Codicon.openInWindow,
-			precondition: ContextKeyExpr.and(ChatContextKeys.enabled, SessionItemIsMultiSelectionContext.negate()),
-			menu: SessionHeaderMenus.map(id => ({
-				id,
-				// Before Close.
-				group: 'secondary/4_pin',
-				order: 14,
-				when: ContextKeyExpr.and(ChatContextKeys.enabled, IsSessionsWindowContext, SessionIsCreatedContext, InMainWindowContext),
-			})),
-		});
-	}
+registerAction2(
+	class OpenSessionInChatWindowAction extends Action2 {
+		constructor() {
+			super({
+				id: OPEN_SESSION_IN_WINDOW_COMMAND_ID,
+				title: localize2('openSessionInNewWindow', 'Open in New Window'),
+				icon: Codicon.openInWindow,
+				precondition: ContextKeyExpr.and(ChatContextKeys.enabled, SessionItemIsMultiSelectionContext.negate()),
+				menu: SessionHeaderMenus.map(id => ({
+					id,
+					// Before Close.
+					group: 'secondary/4_pin',
+					order: 14,
+					when: ContextKeyExpr.and(ChatContextKeys.enabled, IsSessionsWindowContext, SessionIsCreatedContext, InMainWindowContext)
+				}))
+			});
+		}
 
-	override async run(accessor: ServicesAccessor, context?: ISession | ISession[]): Promise<void> {
-		const session = Array.isArray(context) ? context[0] : context;
-		if (session) {
-			await openChatInWindow(accessor, session);
+		override async run(accessor: ServicesAccessor, context?: ISession | ISession[]): Promise<void> {
+			const session = Array.isArray(context) ? context[0] : context;
+			if (session) {
+				await openChatInWindow(accessor, session);
+			}
 		}
 	}
-});
+);
 
-registerAction2(class OpenChatInChatWindowAction extends Action2 {
-	constructor() {
-		super({
-			id: OPEN_CHAT_IN_WINDOW_COMMAND_ID,
-			title: localize2('openChatInNewWindow', "Open in New Window"),
-			icon: Codicon.openInWindow,
-			precondition: ChatContextKeys.enabled,
-		});
-	}
+registerAction2(
+	class OpenChatInChatWindowAction extends Action2 {
+		constructor() {
+			super({
+				id: OPEN_CHAT_IN_WINDOW_COMMAND_ID,
+				title: localize2('openChatInNewWindow', 'Open in New Window'),
+				icon: Codicon.openInWindow,
+				precondition: ChatContextKeys.enabled
+			});
+		}
 
-	override async run(accessor: ServicesAccessor, context?: { readonly session: ISession; readonly chat: IChat }): Promise<void> {
-		if (context) {
-			await openChatInWindow(accessor, context.session, context.chat.resource);
+		override async run(accessor: ServicesAccessor, context?: { readonly session: ISession; readonly chat: IChat }): Promise<void> {
+			if (context) {
+				await openChatInWindow(accessor, context.session, context.chat.resource);
+			}
 		}
 	}
-});
+);
 
-registerAction2(class OpenActiveChatInChatWindowAction extends Action2 {
-	constructor() {
-		super({
-			id: OPEN_ACTIVE_CHAT_IN_WINDOW_COMMAND_ID,
-			title: localize2('openActiveChatInNewWindow', "Open Chat in New Window"),
-			category: SessionsCategories.Sessions,
-			icon: Codicon.openInWindow,
-			f1: true,
-			precondition: ContextKeyExpr.and(ChatContextKeys.enabled, IsSessionsWindowContext, SessionIsCreatedContext, InMainWindowContext),
-		});
-	}
+registerAction2(
+	class OpenActiveChatInChatWindowAction extends Action2 {
+		constructor() {
+			super({
+				id: OPEN_ACTIVE_CHAT_IN_WINDOW_COMMAND_ID,
+				title: localize2('openActiveChatInNewWindow', 'Open Chat in New Window'),
+				category: SessionsCategories.Sessions,
+				icon: Codicon.openInWindow,
+				f1: true,
+				precondition: ContextKeyExpr.and(ChatContextKeys.enabled, IsSessionsWindowContext, SessionIsCreatedContext, InMainWindowContext)
+			});
+		}
 
-	override async run(accessor: ServicesAccessor): Promise<void> {
-		// The chat of the focused host: the main window's, as the command is enabled there only.
-		const target = resolveSessionCommandTarget(accessor, []);
-		if (target?.session) {
-			await openChatInWindow(accessor, target.session, target.chat?.resource);
+		override async run(accessor: ServicesAccessor): Promise<void> {
+			// The chat of the focused host: the main window's, as the command is enabled there only.
+			const target = resolveSessionCommandTarget(accessor, []);
+			if (target?.session) {
+				await openChatInWindow(accessor, target.session, target.chat?.resource);
+			}
 		}
 	}
-});
+);
 
-registerAction2(class MoveChatToMainWindowAction extends Action2 {
-	constructor() {
-		super({
-			id: MOVE_CHAT_TO_MAIN_WINDOW_COMMAND_ID,
-			title: localize2('moveChatToMainWindow', "Move to Main Window"),
-			category: SessionsCategories.Sessions,
-			f1: true,
-			// Not while the window holds a new session that has not been sent, which cannot leave it; run anyway, it says why.
-			precondition: ContextKeyExpr.and(ChatContextKeys.enabled, InChatWindowContext, ChatWindowHasUnsentComposerContext.negate()),
-			menu: SessionHeaderMenus.map(id => ({
-				id,
-				// Before Close.
-				group: 'secondary/4_pin',
-				order: 14,
-				when: ContextKeyExpr.and(ChatContextKeys.enabled, InChatWindowContext),
-			})),
-		});
-	}
+registerAction2(
+	class MoveChatToMainWindowAction extends Action2 {
+		constructor() {
+			super({
+				id: MOVE_CHAT_TO_MAIN_WINDOW_COMMAND_ID,
+				title: localize2('moveChatToMainWindow', 'Move to Main Window'),
+				category: SessionsCategories.Sessions,
+				f1: true,
+				// Not while the window holds a new session that has not been sent, which cannot leave it; run anyway, it says why.
+				precondition: ContextKeyExpr.and(ChatContextKeys.enabled, InChatWindowContext, ChatWindowHasUnsentComposerContext.negate()),
+				menu: SessionHeaderMenus.map(id => ({
+					id,
+					// Before Close.
+					group: 'secondary/4_pin',
+					order: 14,
+					when: ContextKeyExpr.and(ChatContextKeys.enabled, InChatWindowContext)
+				}))
+			});
+		}
 
-	override async run(accessor: ServicesAccessor, ...args: unknown[]): Promise<void> {
-		const chatWindowService = accessor.get(IChatWindowService);
-		// The window it is run from, such as by a control of a window that does not have focus yet, else the focused one.
-		const window = resolveChatWindow(accessor, args);
-		if (window) {
-			await chatWindowService.moveToMainWindow(window);
+		override async run(accessor: ServicesAccessor, ...args: unknown[]): Promise<void> {
+			const chatWindowService = accessor.get(IChatWindowService);
+			// The window it is run from, such as by a control of a window that does not have focus yet, else the focused one.
+			const window = resolveChatWindow(accessor, args);
+			if (window) {
+				await chatWindowService.moveToMainWindow(window);
+			}
 		}
 	}
-});
+);

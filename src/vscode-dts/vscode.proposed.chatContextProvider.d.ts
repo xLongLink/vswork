@@ -3,15 +3,12 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-
 declare module 'vscode' {
-
 	// https://github.com/microsoft/vscode/issues/271104 @alexr00
 
 	export type TabSelector = { uri: DocumentSelector } | { viewType: string };
 
 	export namespace chat {
-
 		/**
 		 * Register a chat workspace context provider. Workspace context is automatically included in all chat requests.
 		 *
@@ -21,8 +18,8 @@ declare module 'vscode' {
 		 * - If your extension implements `provideChatContextExplicit`, your extension will be automatically activated when the user requests explicit context.
 		 *
 		 * @param id Unique identifier for the provider.
-		* @param provider The chat workspace context provider.
-		*/
+		 * @param provider The chat workspace context provider.
+		 */
 		export function registerChatWorkspaceContextProvider(id: string, provider: ChatWorkspaceContextProvider): Disposable;
 
 		/**
@@ -42,7 +39,6 @@ declare module 'vscode' {
 		 */
 		export function registerChatExplicitContextProvider(id: string, provider: any): Disposable;
 
-
 		/**
 		 * Register a chat resource context provider. Resource context is provided for a specific resource.
 		 * Make sure to pass a selector that matches the resource you want to provide context for.
@@ -59,7 +55,6 @@ declare module 'vscode' {
 		 * @deprecated
 		 */
 		export function registerChatResourceContextProvider(selector: DocumentSelector, id: string, provider: any): Disposable;
-
 	}
 
 	export interface ChatContextItem {
@@ -100,7 +95,6 @@ declare module 'vscode' {
 	}
 	//@api should we rename to ChatGlobalContextProvider?
 	export interface ChatWorkspaceContextProvider<T extends ChatContextItem = ChatContextItem> {
-
 		/**
 		 * An optional event that should be fired when the workspace chat context has changed.
 		 */
@@ -117,7 +111,6 @@ declare module 'vscode' {
 	}
 
 	export interface ChatAttachContextProvider<T extends ChatContextItem = ChatContextItem> {
-
 		/**
 		 * Provide a list of chat context items that a user can choose from. These context items are shown as options when the user explicitly attaches context.
 		 * Chat context items can be provided without a `value`, as the `value` can be resolved later using `resolveChatContext`.
@@ -137,7 +130,6 @@ declare module 'vscode' {
 	}
 
 	export interface ChatTabContextProvider<T extends ChatContextItem = ChatContextItem> {
-
 		/**
 		 * Given a particular resource, provide a chat context item for it. This is used for implicit context (see the settings `chat.implicitContext.enabled` and `chat.implicitContext.suggestedContext`).
 		 * Chat context items can be provided without a `value`, as the `value` can be resolved later using `resolveChatContext`.

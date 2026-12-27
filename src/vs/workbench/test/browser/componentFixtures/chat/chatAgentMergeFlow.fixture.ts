@@ -34,53 +34,64 @@ const agentMergePrompt = buildAgentMergePrompt(['fixCI'], {
 	failedChecks: ['Linux Unit Tests'],
 	behind: false,
 	conflicting: false,
-	commentWatermark: '2026-09-02T12:00:00.000Z',
+	commentWatermark: '2026-09-02T12:00:00.000Z'
 });
 
 const agentMergeFlow: IFixtureMessage[] = [
 	{
 		user: 'Create a draft pull request and enable Agent Merge.',
-		assistant: [{
-			kind: 'markdown',
-			text: `Created draft pull request [#333964](${pullRequestUrl}) and enabled Agent Merge.`,
-		}],
-		details: 'GPT-5.6 Sol - 2 credits',
+		assistant: [
+			{
+				kind: 'markdown',
+				text: `Created draft pull request [#333964](${pullRequestUrl}) and enabled Agent Merge.`
+			}
+		],
+		details: 'GPT-5.6 Sol - 2 credits'
 	},
 	{
 		user: 'Agent Merge enabled',
 		requestHidden: true,
-		assistant: [{
-			kind: 'systemNotification',
-			notification: agentMergeNotification(
-				agentMergeEnabledNotice({
-					branchName: 'sessions/draft-pr-agent-merge',
-					pullRequestUrl,
-				}, defaultAgentMergeConfiguration),
-				AgentSystemNotificationKind.AgentMergeEnabled,
-			),
-		}],
+		assistant: [
+			{
+				kind: 'systemNotification',
+				notification: agentMergeNotification(
+					agentMergeEnabledNotice(
+						{
+							branchName: 'sessions/draft-pr-agent-merge',
+							pullRequestUrl
+						},
+						defaultAgentMergeConfiguration
+					),
+					AgentSystemNotificationKind.AgentMergeEnabled
+				)
+			}
+		]
 	},
 	{
 		user: agentMergePrompt,
 		isSystemInitiated: true,
 		requestSource: 'agentMerge',
-		assistant: [{
-			kind: 'markdown',
-			text: 'Fixed the failing Linux unit test and pushed the updated commit. Agent Merge will wait for the new CI results.',
-		}],
-		details: 'GPT-5.6 Sol - 1 credit',
+		assistant: [
+			{
+				kind: 'markdown',
+				text: 'Fixed the failing Linux unit test and pushed the updated commit. Agent Merge will wait for the new CI results.'
+			}
+		],
+		details: 'GPT-5.6 Sol - 1 credit'
 	},
 	{
 		user: 'Agent Merge completed',
 		requestHidden: true,
-		assistant: [{
-			kind: 'systemNotification',
-			notification: agentMergeNotification(
-				agentMergeDisableReasons.pullRequestMerged(333964, pullRequestUrl).notice,
-				AgentSystemNotificationKind.AgentMergePullRequestMerged,
-			),
-		}],
-	},
+		assistant: [
+			{
+				kind: 'systemNotification',
+				notification: agentMergeNotification(
+					agentMergeDisableReasons.pullRequestMerged(333964, pullRequestUrl).notice,
+					AgentSystemNotificationKind.AgentMergePullRequestMerged
+				)
+			}
+		]
+	}
 ];
 
 async function renderAgentMergeFlow(context: ComponentFixtureContext, hoverMergedNotice: boolean): Promise<void> {
@@ -91,7 +102,7 @@ async function renderAgentMergeFlow(context: ComponentFixtureContext, hoverMerge
 		listHeight: 740,
 		inputVisible: false,
 		responseFooterAction: true,
-		verbose: true,
+		verbose: true
 	});
 
 	const targetWindow = dom.getWindow(context.container);
@@ -131,13 +142,16 @@ async function renderAgentMergeFlow(context: ComponentFixtureContext, hoverMerge
 	}
 }
 
-export default defineThemedFixtureGroup({ path: 'chat/' }, {
-	FullConversation: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		render: context => renderAgentMergeFlow(context, false),
-	}),
-	FullConversationMergedNoticeHovered: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		render: context => renderAgentMergeFlow(context, true),
-	}),
-});
+export default defineThemedFixtureGroup(
+	{ path: 'chat/' },
+	{
+		FullConversation: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			render: context => renderAgentMergeFlow(context, false)
+		}),
+		FullConversationMergedNoticeHovered: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			render: context => renderAgentMergeFlow(context, true)
+		})
+	}
+);

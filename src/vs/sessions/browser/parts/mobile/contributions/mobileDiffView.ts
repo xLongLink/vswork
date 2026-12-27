@@ -18,7 +18,14 @@ import { basename } from '../../../../../base/common/resources.js';
 import { ILanguageService } from '../../../../../editor/common/languages/language.js';
 import { TokenizationRegistry } from '../../../../../editor/common/languages.js';
 import { generateTokensCSSForColorMap } from '../../../../../editor/common/languages/supports/tokenization.js';
-import { computeUnifiedDiff, hasMultipleTokenClasses, type IDiffHunk, regexTokenizeLines, resolveMobileDiffLanguageId, tokenizeFileLines } from './mobileDiffHelpers.js';
+import {
+	computeUnifiedDiff,
+	hasMultipleTokenClasses,
+	type IDiffHunk,
+	regexTokenizeLines,
+	resolveMobileDiffLanguageId,
+	tokenizeFileLines
+} from './mobileDiffHelpers.js';
 
 const $ = DOM.$;
 
@@ -81,7 +88,6 @@ export interface IMobileDiffViewData {
  * container, disposes on back-button tap.
  */
 export class MobileDiffView extends Disposable {
-
 	private readonly _onDidDispose = this._register(new Emitter<void>());
 	/**
 	 * Fires when this view has been disposed (either externally or
@@ -113,7 +119,7 @@ export class MobileDiffView extends Disposable {
 		data: IMobileDiffViewData,
 		private readonly textFileService: ITextFileService,
 		private readonly languageService: ILanguageService,
-		private readonly readDiffText?: (uri: URI) => Promise<string>,
+		private readonly readDiffText?: (uri: URI) => Promise<string>
 	) {
 		super();
 
@@ -138,7 +144,7 @@ export class MobileDiffView extends Disposable {
 		const header = DOM.append(overlay, $('div.mobile-overlay-header'));
 
 		const backBtn = DOM.append(header, $('button.mobile-overlay-back-btn', { type: 'button' })) as HTMLButtonElement;
-		backBtn.setAttribute('aria-label', localize('diffView.back', "Back"));
+		backBtn.setAttribute('aria-label', localize('diffView.back', 'Back'));
 		DOM.append(backBtn, $('span')).classList.add(...ThemeIcon.asClassNameArray(Codicon.chevronLeft));
 		this.viewStore.add(Gesture.addTarget(backBtn));
 		this.viewStore.add(DOM.addDisposableListener(backBtn, DOM.EventType.CLICK, () => this.dispose()));
@@ -153,11 +159,11 @@ export class MobileDiffView extends Disposable {
 		// keep them hidden when there is only a single file.
 		const nav = DOM.append(header, $('div.mobile-diff-nav'));
 		this.prevBtn = DOM.append(nav, $('button.mobile-diff-nav-btn.prev', { type: 'button' })) as HTMLButtonElement;
-		this.prevBtn.setAttribute('aria-label', localize('diffView.prevFile', "Previous file"));
+		this.prevBtn.setAttribute('aria-label', localize('diffView.prevFile', 'Previous file'));
 		DOM.append(this.prevBtn, $('span')).classList.add(...ThemeIcon.asClassNameArray(Codicon.chevronUp));
 		this.positionEl = DOM.append(nav, $('span.mobile-diff-nav-position'));
 		this.nextBtn = DOM.append(nav, $('button.mobile-diff-nav-btn.next', { type: 'button' })) as HTMLButtonElement;
-		this.nextBtn.setAttribute('aria-label', localize('diffView.nextFile', "Next file"));
+		this.nextBtn.setAttribute('aria-label', localize('diffView.nextFile', 'Next file'));
 		DOM.append(this.nextBtn, $('span')).classList.add(...ThemeIcon.asClassNameArray(Codicon.chevronDown));
 
 		this.viewStore.add(Gesture.addTarget(this.prevBtn));
@@ -232,7 +238,11 @@ export class MobileDiffView extends Disposable {
 
 		store.add(DOM.addDisposableListener(target, 'pointerdown', onPointerDown));
 		store.add(DOM.addDisposableListener(target, 'pointerup', onPointerUp));
-		store.add(DOM.addDisposableListener(target, 'pointercancel', () => { tracking = false; }));
+		store.add(
+			DOM.addDisposableListener(target, 'pointercancel', () => {
+				tracking = false;
+			})
+		);
 		return store;
 	}
 
@@ -275,12 +285,7 @@ export class MobileDiffView extends Disposable {
 		}
 
 		if (this.siblings.length > 1) {
-			this.positionEl.textContent = localize(
-				'diffView.position',
-				"{0} / {1}",
-				this.currentIndex + 1,
-				this.siblings.length,
-			);
+			this.positionEl.textContent = localize('diffView.position', '{0} / {1}', this.currentIndex + 1, this.siblings.length);
 			this.prevBtn.disabled = this.currentIndex === 0;
 			this.nextBtn.disabled = this.currentIndex === this.siblings.length - 1;
 			this.prevBtn.setAttribute('aria-disabled', String(this.prevBtn.disabled));
@@ -298,12 +303,12 @@ export class MobileDiffView extends Disposable {
 	private loadDiffContent(container: HTMLElement, diff: IFileDiffViewData): void {
 		if (diff.identical) {
 			const empty = DOM.append(container, $('div.mobile-diff-empty-state'));
-			empty.textContent = localize('diffView.noChanges', "No changes in this file.");
+			empty.textContent = localize('diffView.noChanges', 'No changes in this file.');
 			return;
 		}
 
 		const loadingEl = DOM.append(container, $('div.mobile-diff-empty-state'));
-		loadingEl.textContent = localize('diffView.loading', "Loading…");
+		loadingEl.textContent = localize('diffView.loading', 'Loading…');
 
 		const generation = this.renderGeneration;
 		const languageId = resolveMobileDiffLanguageId(this.languageService, diff);
@@ -313,7 +318,7 @@ export class MobileDiffView extends Disposable {
 				DOM.clearNode(container);
 				const message = DOM.append(container, $('div.mobile-diff-empty-state'));
 				message.setAttribute('role', 'alert');
-				message.textContent = localize('diffView.readError', "Unable to load changes: {0}", error instanceof Error ? error.message : String(error));
+				message.textContent = localize('diffView.readError', 'Unable to load changes: {0}', error instanceof Error ? error.message : String(error));
 			}
 		});
 	}
@@ -329,15 +334,10 @@ export class MobileDiffView extends Disposable {
 		}
 	}
 
-	private async loadAndRender(
-		container: HTMLElement,
-		diff: IFileDiffViewData,
-		languageId: string,
-		generation: number,
-	): Promise<void> {
+	private async loadAndRender(container: HTMLElement, diff: IFileDiffViewData, languageId: string, generation: number): Promise<void> {
 		const [originalText, modifiedText] = await Promise.all([
 			diff.originalURI ? this.readText(diff.originalURI) : Promise.resolve(''),
-			diff.modifiedURI ? this.readText(diff.modifiedURI) : Promise.resolve(''),
+			diff.modifiedURI ? this.readText(diff.modifiedURI) : Promise.resolve('')
 		]);
 
 		if (this.disposed || generation !== this.renderGeneration) {
@@ -348,7 +348,7 @@ export class MobileDiffView extends Disposable {
 		if (hunks.length === 0) {
 			DOM.clearNode(container);
 			const empty = DOM.append(container, $('div.mobile-diff-empty-state'));
-			empty.textContent = localize('diffView.noChanges', "No changes in this file.");
+			empty.textContent = localize('diffView.noChanges', 'No changes in this file.');
 			return;
 		}
 
@@ -360,7 +360,7 @@ export class MobileDiffView extends Disposable {
 		// regex tokenizer that covers the most common syntax patterns.
 		const [origLineHtml, modLineHtml] = await Promise.all([
 			tokenizeFileLines(this.languageService, originalText, languageId),
-			tokenizeFileLines(this.languageService, modifiedText, languageId),
+			tokenizeFileLines(this.languageService, modifiedText, languageId)
 		]);
 
 		// Real tokenization produces multiple distinct mtk* classes; if ALL
@@ -389,12 +389,7 @@ export class MobileDiffView extends Disposable {
 		this.renderHunks(container, hunks, origLines, modLines);
 	}
 
-	private renderHunks(
-		container: HTMLElement,
-		hunks: IDiffHunk[],
-		origLineHtml: readonly string[],
-		modLineHtml: readonly string[],
-	): void {
+	private renderHunks(container: HTMLElement, hunks: IDiffHunk[], origLineHtml: readonly string[], modLineHtml: readonly string[]): void {
 		for (const hunk of hunks) {
 			// Hunk header — sticky inside the scroll container so the
 			// `@@ -..,.. +..,.. @@` indicator stays anchored as the user
@@ -454,7 +449,7 @@ export function openMobileDiffView(
 	data: IMobileDiffViewData,
 	textFileService: ITextFileService,
 	languageService: ILanguageService,
-	readDiffText?: (uri: URI) => Promise<string>,
+	readDiffText?: (uri: URI) => Promise<string>
 ): MobileDiffView {
 	return new MobileDiffView(workbenchContainer, data, textFileService, languageService, readDiffText);
 }

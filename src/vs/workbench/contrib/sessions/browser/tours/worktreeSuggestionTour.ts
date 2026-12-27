@@ -39,25 +39,31 @@ export function createWorktreeSuggestionTour(options: IWorktreeSuggestionTourOpt
 		presentation: {
 			kind: SPOTLIGHT_PRESENTATION_KIND,
 			payload: {
-				steps: [{
-					id: 'sendInWorktree',
-					targetId: 'sessions.newSession.isolation',
-					title: localize('worktreeSuggestion.spotlight.title', "Keep Your Changes Separate"),
-					description: localize('worktreeSuggestion.spotlight.copyDescription', "{0} Send this request in a new worktree, so the agent works on a separate copy of the files and leaves your changes untouched.", options.changes),
-					placement: 'below',
-					primaryAction: {
-						label: options.sendInWorktreeLabel,
-						// The composer switches the isolation once the spotlight closes: switching re-renders the
-						// isolation picker, which would replace this step's target.
-						run: options.sendInWorktree,
-						advance: true,
-					},
-					endTourLabel: options.sendLabel,
-					missingTarget: { kind: 'wait', timeoutMs: 2000, onTimeout: 'abort' },
-					onBeforeShow: options.reveal,
-					onDidShow: options.onDidShow,
-				}],
-			},
-		},
+				steps: [
+					{
+						id: 'sendInWorktree',
+						targetId: 'sessions.newSession.isolation',
+						title: localize('worktreeSuggestion.spotlight.title', 'Keep Your Changes Separate'),
+						description: localize(
+							'worktreeSuggestion.spotlight.copyDescription',
+							'{0} Send this request in a new worktree, so the agent works on a separate copy of the files and leaves your changes untouched.',
+							options.changes
+						),
+						placement: 'below',
+						primaryAction: {
+							label: options.sendInWorktreeLabel,
+							// The composer switches the isolation once the spotlight closes: switching re-renders the
+							// isolation picker, which would replace this step's target.
+							run: options.sendInWorktree,
+							advance: true
+						},
+						endTourLabel: options.sendLabel,
+						missingTarget: { kind: 'wait', timeoutMs: 2000, onTimeout: 'abort' },
+						onBeforeShow: options.reveal,
+						onDidShow: options.onDidShow
+					}
+				]
+			}
+		}
 	};
 }

@@ -8,7 +8,18 @@ import { toErrorMessage } from '../../../../base/common/errorMessage.js';
 import { disposableTimeout } from '../../../../base/common/async.js';
 import { Event } from '../../../../base/common/event.js';
 import { Disposable, IReference, MutableDisposable, toDisposable } from '../../../../base/common/lifecycle.js';
-import { autorun, derived, IObservable, IReader, ITransaction, observableFromEvent, observableSignalFromEvent, observableValue, subtransaction, transaction } from '../../../../base/common/observable.js';
+import {
+	autorun,
+	derived,
+	IObservable,
+	IReader,
+	ITransaction,
+	observableFromEvent,
+	observableSignalFromEvent,
+	observableValue,
+	subtransaction,
+	transaction
+} from '../../../../base/common/observable.js';
 import { isEqual } from '../../../../base/common/resources.js';
 import { hasKey } from '../../../../base/common/types.js';
 import { URI } from '../../../../base/common/uri.js';
@@ -20,15 +31,36 @@ import { ILogService } from '../../../../platform/log/common/log.js';
 import { INotificationService } from '../../../../platform/notification/common/notification.js';
 import { IStorageService, StorageScope, StorageTarget } from '../../../../platform/storage/common/storage.js';
 import { getCanvasInputResource } from '../../../../workbench/contrib/canvases/common/canvas.js';
-import { CanvasExtensionConsentDeniedError, CanvasOpenFailedError, notifyCanvasOpenFailure } from '../../../../workbench/contrib/canvases/common/agentHostCanvasConsent.js';
+import {
+	CanvasExtensionConsentDeniedError,
+	CanvasOpenFailedError,
+	notifyCanvasOpenFailure
+} from '../../../../workbench/contrib/canvases/common/agentHostCanvasConsent.js';
 import { IChatEntitlementService } from '../../../../workbench/services/chat/common/chatEntitlementService.js';
 import { ICustomViewService } from '../../../../workbench/contrib/sessions/browser/customView.js';
 import { ISessionsService } from '../../../../workbench/contrib/sessions/browser/sessionsService.js';
 import { ISessionsListModelService } from '../../../../workbench/contrib/sessions/browser/sessionsListModelService.js';
 import { ISessionsNavigationService } from '../../../../workbench/contrib/sessions/browser/sessionsNavigationService.js';
-import { getChatCapabilities, IChat, isActiveSessionStatus, ISession, ISessionCanvasDefinition } from '../../../../workbench/services/sessions/common/session.js';
+import {
+	getChatCapabilities,
+	IChat,
+	isActiveSessionStatus,
+	ISession,
+	ISessionCanvasDefinition
+} from '../../../../workbench/services/sessions/common/session.js';
 import { ISessionsManagementService } from '../../../../workbench/contrib/sessions/common/sessionsManagement.js';
-import { CanvasesPinnedToSidebarContext, IClosePinnedCanvasOptions, IPinnedCanvas, IPinnedCanvasIdentity, IPinnedCanvasService, isPinnedCanvasOwnedBy, MAX_PINNED_CANVASES, PINNED_CANVAS_PAGE_ID, PinnedCanvasState, PinnedCanvasTarget } from '../../../../workbench/contrib/sessions/browser/pinnedCanvases.js';
+import {
+	CanvasesPinnedToSidebarContext,
+	IClosePinnedCanvasOptions,
+	IPinnedCanvas,
+	IPinnedCanvasIdentity,
+	IPinnedCanvasService,
+	isPinnedCanvasOwnedBy,
+	MAX_PINNED_CANVASES,
+	PINNED_CANVAS_PAGE_ID,
+	PinnedCanvasState,
+	PinnedCanvasTarget
+} from '../../../../workbench/contrib/sessions/browser/pinnedCanvases.js';
 import { getCanvasReferenceKey, ICanvas, ICanvasOpenOptions, ICanvasReference } from '../../../../workbench/common/canvasReference.js';
 
 const PINNED_CANVASES_STORAGE_KEY = 'sessions.pinnedCanvases';
@@ -50,7 +82,14 @@ interface IStoredPinnedCanvases {
 }
 
 function getPinnedCanvasId(identity: IPinnedCanvasIdentity): string {
-	return JSON.stringify([identity.providerId, identity.session.toString(), identity.chat.toString(), identity.extensionId, identity.canvasId, identity.instanceId]);
+	return JSON.stringify([
+		identity.providerId,
+		identity.session.toString(),
+		identity.chat.toString(),
+		identity.extensionId,
+		identity.canvasId,
+		identity.instanceId
+	]);
 }
 
 function isPinnedCanvas(target: PinnedCanvasTarget): target is IPinnedCanvas {
@@ -79,7 +118,6 @@ interface IRestoringCanvasOpen {
 }
 
 class PinnedCanvas extends Disposable implements IPinnedCanvas {
-
 	readonly id: string;
 	private readonly boundResource = observableValue<URI | undefined>(this, undefined);
 	private readonly liveCanvas = observableValue<IObservable<ICanvas | undefined> | undefined>(this, undefined);
@@ -103,7 +141,7 @@ class PinnedCanvas extends Disposable implements IPinnedCanvas {
 	constructor(
 		readonly identity: IPinnedCanvasIdentity,
 		title: string,
-		readonly chatTitle: IObservable<string | undefined>,
+		readonly chatTitle: IObservable<string | undefined>
 	) {
 		super();
 		this.id = getPinnedCanvasId(identity);
@@ -112,7 +150,7 @@ class PinnedCanvas extends Disposable implements IPinnedCanvas {
 			const canvas = this.boundResource.read(reader);
 			return canvas && { providerId: identity.providerId, session: identity.session, chat: identity.chat, canvas };
 		});
-		this.canvas = derived(this, reader => this.boundResource.read(reader) ? this.liveCanvas.read(reader)?.read(reader) : undefined);
+		this.canvas = derived(this, reader => (this.boundResource.read(reader) ? this.liveCanvas.read(reader)?.read(reader) : undefined));
 		this.title = derived(this, reader => {
 			const canvas = this.canvas.read(reader);
 			return canvas?.instanceId !== undefined ? canvas.title : this.lastTitle.read(reader);
@@ -228,7 +266,10 @@ class PinnedCanvas extends Disposable implements IPinnedCanvas {
 	 * The membership of the pin's chat observed for reconnecting, acquired through `observe`
 	 * for `session` on first use. Ends reconnecting when the provider cannot observe it.
 	 */
-	observeMembership(session: ISession, observe: () => IReference<IObservable<readonly ICanvas[] | undefined>> | undefined): IObservable<readonly ICanvas[] | undefined> | undefined {
+	observeMembership(
+		session: ISession,
+		observe: () => IReference<IObservable<readonly ICanvas[] | undefined>> | undefined
+	): IObservable<readonly ICanvas[] | undefined> | undefined {
 		if (this.membershipSession !== session || !this.membershipReference.value) {
 			this.membershipSession = session;
 			this.membershipReference.value = observe();
@@ -325,7 +366,6 @@ class PinnedCanvas extends Disposable implements IPinnedCanvas {
 }
 
 export class PinnedCanvasService extends Disposable implements IPinnedCanvasService {
-
 	declare readonly _serviceBrand: undefined;
 
 	readonly enabled: IObservable<boolean>;
@@ -351,15 +391,19 @@ export class PinnedCanvasService extends Disposable implements IPinnedCanvasServ
 		@IConfigurationService configurationService: IConfigurationService,
 		@IChatEntitlementService entitlementService: IChatEntitlementService,
 		@IContextKeyService contextKeyService: IContextKeyService,
-		@ILogService private readonly logService: ILogService,
+		@ILogService private readonly logService: ILogService
 	) {
 		super();
 
-		this.enabled = observableFromEvent(this, Event.any(
-			entitlementService.onDidChangeSentiment,
-			Event.filter(configurationService.onDidChangeConfiguration, event => event.affectsConfiguration(CanvasesEnabledSettingId)),
-		), () => !entitlementService.sentiment.hidden && configurationService.getValue<boolean>(CanvasesEnabledSettingId) === true);
-		this.entries = derived(this, reader => this.enabled.read(reader) ? this.pins.read(reader) : []);
+		this.enabled = observableFromEvent(
+			this,
+			Event.any(
+				entitlementService.onDidChangeSentiment,
+				Event.filter(configurationService.onDidChangeConfiguration, event => event.affectsConfiguration(CanvasesEnabledSettingId))
+			),
+			() => !entitlementService.sentiment.hidden && configurationService.getValue<boolean>(CanvasesEnabledSettingId) === true
+		);
+		this.entries = derived(this, reader => (this.enabled.read(reader) ? this.pins.read(reader) : []));
 		this.selected = derived(this, reader => {
 			const id = this.selectedId.read(reader);
 			return id === undefined ? undefined : this.entries.read(reader).find(entry => entry.id === id);
@@ -367,161 +411,203 @@ export class PinnedCanvasService extends Disposable implements IPinnedCanvasServ
 		this.sessionsChanged = observableSignalFromEvent(this, sessionsManagementService.onDidChangeSessions);
 
 		this.load();
-		this._register(toDisposable(() => {
-			for (const pin of this.pins.get()) {
-				pin.dispose();
-			}
-		}));
+		this._register(
+			toDisposable(() => {
+				for (const pin of this.pins.get()) {
+					pin.dispose();
+				}
+			})
+		);
 
 		// A chat can be archived, or deleted from another window, without a catalog event, so the
 		// owners' state itself is watched. This also removes restored pins whose owners went away.
-		this._register(autorun(reader => {
-			this.sessionsChanged.read(reader);
-			const gone = this.pins.read(reader).filter(pin => this.isOwnerGone(pin, reader));
-			for (const pin of gone) {
-				this.removePin(pin, true);
-			}
-		}));
+		this._register(
+			autorun(reader => {
+				this.sessionsChanged.read(reader);
+				const gone = this.pins.read(reader).filter(pin => this.isOwnerGone(pin, reader));
+				for (const pin of gone) {
+					this.removePin(pin, true);
+				}
+			})
+		);
 
 		// Reconcile hidden sessions whose pending archive is rejected or whose confirmed archive is undone after their
 		// last pin is removed, so they do not stay out of the Sessions list with no pin. Confirmed archived sessions stay hidden.
-		this._register(autorun(reader => {
-			this.sessionsChanged.read(reader);
-			const pins = this.pins.read(reader);
-			const toShow: ISession[] = [];
-			for (const session of this.sessionsManagementService.getSessions()) {
-				if (session.isAutomation?.read(reader) || this.sessionsListModelService.isSessionListed(session, reader)) {
-					this.archivedOrPendingHiddenSessions.delete(session.sessionId);
-					continue;
+		this._register(
+			autorun(reader => {
+				this.sessionsChanged.read(reader);
+				const pins = this.pins.read(reader);
+				const toShow: ISession[] = [];
+				for (const session of this.sessionsManagementService.getSessions()) {
+					if (session.isAutomation?.read(reader) || this.sessionsListModelService.isSessionListed(session, reader)) {
+						this.archivedOrPendingHiddenSessions.delete(session.sessionId);
+						continue;
+					}
+					const archivedOrPending = session.isArchived.read(reader) || session.archivePending?.read(reader) === true;
+					if (archivedOrPending) {
+						this.archivedOrPendingHiddenSessions.add(session.sessionId);
+					} else if (
+						this.archivedOrPendingHiddenSessions.delete(session.sessionId) &&
+						!pins.some(pin => isPinnedCanvasOwnedBy(pin.identity, session))
+					) {
+						toShow.push(session);
+					}
 				}
-				const archivedOrPending = session.isArchived.read(reader) || session.archivePending?.read(reader) === true;
-				if (archivedOrPending) {
-					this.archivedOrPendingHiddenSessions.add(session.sessionId);
-				} else if (this.archivedOrPendingHiddenSessions.delete(session.sessionId) && !pins.some(pin => isPinnedCanvasOwnedBy(pin.identity, session))) {
-					toShow.push(session);
+				if (toShow.length > 0) {
+					this.sessionsListModelService.showCanvasSessions(toShow);
 				}
-			}
-			if (toShow.length > 0) {
-				this.sessionsListModelService.showCanvasSessions(toShow);
-			}
-		}));
+			})
+		);
 
 		// Bind each pin to its live canvas, rebinding by instance ID when its chat republishes it.
-		this._register(autorun(reader => {
-			const enabled = this.enabled.read(reader);
-			this.sessionsChanged.read(reader);
-			for (const pin of this.pins.read(reader)) {
-				if (enabled) {
-					this.reconcile(pin, reader);
-				} else {
-					// Keep a reconnect request for when canvases are enabled again, but hold no subscription meanwhile.
-					if (pin.boundCanvas) {
-						pin.suspend(undefined);
+		this._register(
+			autorun(reader => {
+				const enabled = this.enabled.read(reader);
+				this.sessionsChanged.read(reader);
+				for (const pin of this.pins.read(reader)) {
+					if (enabled) {
+						this.reconcile(pin, reader);
+					} else {
+						// Keep a reconnect request for when canvases are enabled again, but hold no subscription meanwhile.
+						if (pin.boundCanvas) {
+							pin.suspend(undefined);
+						}
+						pin.releaseMembership();
+						pin.cancelReopen(undefined);
 					}
-					pin.releaseMembership();
-					pin.cancelReopen(undefined);
 				}
-			}
-		}));
+			})
+		);
 
 		const pinnedResources = CanvasesPinnedToSidebarContext.bindTo(contextKeyService);
-		this._register(autorun(reader => {
-			pinnedResources.set(this.entries.read(reader).flatMap(entry => {
-				const reference = entry.reference.read(reader);
-				return reference ? [getCanvasInputResource(reference).toString()] : [];
-			}));
-		}));
+		this._register(
+			autorun(reader => {
+				pinnedResources.set(
+					this.entries.read(reader).flatMap(entry => {
+						const reference = entry.reference.read(reader);
+						return reference ? [getCanvasInputResource(reference).toString()] : [];
+					})
+				);
+			})
+		);
 
 		// Remember live titles so a pin that has not reconnected yet keeps its name.
-		this._register(autorun(reader => {
-			let changed = false;
-			for (const pin of this.pins.read(reader)) {
-				const canvas = pin.canvas.read(reader);
-				if (canvas?.instanceId !== undefined && canvas.title !== pin.lastTitle.read(undefined)) {
-					pin.lastTitle.set(canvas.title, undefined);
-					changed = true;
+		this._register(
+			autorun(reader => {
+				let changed = false;
+				for (const pin of this.pins.read(reader)) {
+					const canvas = pin.canvas.read(reader);
+					if (canvas?.instanceId !== undefined && canvas.title !== pin.lastTitle.read(undefined)) {
+						pin.lastTitle.set(canvas.title, undefined);
+						changed = true;
+					}
 				}
-			}
-			if (changed) {
-				this.save();
-			}
-		}));
+				if (changed) {
+					this.save();
+				}
+			})
+		);
 
 		const announcedStates = new Map<string, PinnedCanvasState>();
-		this._register(autorun(reader => {
-			const ids = new Set<string>();
-			for (const entry of this.entries.read(reader)) {
-				ids.add(entry.id);
-				const state = entry.state.read(reader);
-				const previous = announcedStates.get(entry.id);
-				announcedStates.set(entry.id, state);
-				if (previous !== undefined && previous !== state && state === PinnedCanvasState.Unavailable) {
-					status(localize('pinnedCanvas.unavailableStatus', "Canvas {0} is no longer available.", entry.title.read(undefined)));
+		this._register(
+			autorun(reader => {
+				const ids = new Set<string>();
+				for (const entry of this.entries.read(reader)) {
+					ids.add(entry.id);
+					const state = entry.state.read(reader);
+					const previous = announcedStates.get(entry.id);
+					announcedStates.set(entry.id, state);
+					if (previous !== undefined && previous !== state && state === PinnedCanvasState.Unavailable) {
+						status(localize('pinnedCanvas.unavailableStatus', 'Canvas {0} is no longer available.', entry.title.read(undefined)));
+					}
 				}
-			}
-			for (const id of [...announcedStates.keys()]) {
-				if (!ids.has(id)) {
-					announcedStates.delete(id);
+				for (const id of [...announcedStates.keys()]) {
+					if (!ids.has(id)) {
+						announcedStates.delete(id);
+					}
 				}
-			}
-		}));
+			})
+		);
 
 		// The canvas page shows the pin its opening names, which Back and Forward pass back,
 		// and closes when that pin goes away.
-		this._register(autorun(reader => {
-			const open = this.customViewService.activeCustomViewOpen.read(reader);
-			if (open?.descriptor.id !== PINNED_CANVAS_PAGE_ID) {
-				return;
-			}
-			const pinId = open.state ?? this.selectedId.read(reader);
-			const pin = this.entries.read(reader).find(candidate => candidate.id === pinId);
-			if (!pin) {
-				this.customViewService.hideCustomView();
-				return;
-			}
-			if (this.selectedId.read(undefined) !== pin.id) {
-				this.selectedId.set(pin.id, undefined);
-				this.save();
-			}
-		}));
+		this._register(
+			autorun(reader => {
+				const open = this.customViewService.activeCustomViewOpen.read(reader);
+				if (open?.descriptor.id !== PINNED_CANVAS_PAGE_ID) {
+					return;
+				}
+				const pinId = open.state ?? this.selectedId.read(reader);
+				const pin = this.entries.read(reader).find(candidate => candidate.id === pinId);
+				if (!pin) {
+					this.customViewService.hideCustomView();
+					return;
+				}
+				if (this.selectedId.read(undefined) !== pin.id) {
+					this.selectedId.set(pin.id, undefined);
+					this.save();
+				}
+			})
+		);
 
 		// A provider reports a session removed only once it is gone. One that hides its sessions, for
 		// example while it reconnects, reports no removal, so their pins wait for them to return.
-		this._register(sessionsManagementService.onDidChangeSessions(event => {
-			for (const session of event.removed) {
-				// A replaced session object is reported removed while a session with its resource remains.
-				if (!this.sessionsManagementService.getSession(session.resource)) {
-					this.removeWhere(identity => isPinnedCanvasOwnedBy(identity, session), false);
+		this._register(
+			sessionsManagementService.onDidChangeSessions(event => {
+				for (const session of event.removed) {
+					// A replaced session object is reported removed while a session with its resource remains.
+					if (!this.sessionsManagementService.getSession(session.resource)) {
+						this.removeWhere(identity => isPinnedCanvasOwnedBy(identity, session), false);
+					}
 				}
-			}
-		}));
+			})
+		);
 		this._register(sessionsManagementService.onDidArchiveSession(session => this.removeWhere(identity => isPinnedCanvasOwnedBy(identity, session), false)));
-		this._register(sessionsManagementService.onDidUnarchiveSession(session => {
-			this.archivedOrPendingHiddenSessions.delete(session.sessionId);
-			if (!session.isArchived.get() && !session.archivePending?.get()
-				&& (!this.enabled.get() || !this.sessionsListModelService.isSessionListed(session))
-				&& !this.pins.get().some(pin => isPinnedCanvasOwnedBy(pin.identity, session))) {
-				this.sessionsListModelService.showCanvasSessions([session]);
-			}
-		}));
-		this._register(sessionsManagementService.onDidReplaceSession(({ from, to }) => {
-			if (this.archivedOrPendingHiddenSessions.delete(from.sessionId)) {
-				this.archivedOrPendingHiddenSessions.add(to.sessionId);
-			}
-		}));
-		this._register(sessionsManagementService.onDidDeleteSession(session => {
-			this.archivedOrPendingHiddenSessions.delete(session.sessionId);
-			this.removeWhere(identity => isPinnedCanvasOwnedBy(identity, session), false);
-		}));
-		this._register(sessionsManagementService.onDidDeleteChat(({ session, chatResource }) => this.removeWhere(identity => isPinnedCanvasOwnedBy(identity, session) && isEqual(identity.chat, chatResource), true)));
-		this._register(sessionsManagementService.onDidCloseCanvas(({ session, chatResource, canvasResource }) => {
-			for (const pin of this.pins.get()) {
-				if (isPinnedCanvasOwnedBy(pin.identity, session) && isEqual(pin.identity.chat, chatResource) && isEqual(pin.lastBoundCanvas, canvasResource)) {
-					// A canvas closed from the sidebar marks its chat done first, which decides whether its session is listed.
-					this.removePin(pin, !this.closingAsDonePinIds.has(pin.id));
+		this._register(
+			sessionsManagementService.onDidUnarchiveSession(session => {
+				this.archivedOrPendingHiddenSessions.delete(session.sessionId);
+				if (
+					!session.isArchived.get() &&
+					!session.archivePending?.get() &&
+					(!this.enabled.get() || !this.sessionsListModelService.isSessionListed(session)) &&
+					!this.pins.get().some(pin => isPinnedCanvasOwnedBy(pin.identity, session))
+				) {
+					this.sessionsListModelService.showCanvasSessions([session]);
 				}
-			}
-		}));
+			})
+		);
+		this._register(
+			sessionsManagementService.onDidReplaceSession(({ from, to }) => {
+				if (this.archivedOrPendingHiddenSessions.delete(from.sessionId)) {
+					this.archivedOrPendingHiddenSessions.add(to.sessionId);
+				}
+			})
+		);
+		this._register(
+			sessionsManagementService.onDidDeleteSession(session => {
+				this.archivedOrPendingHiddenSessions.delete(session.sessionId);
+				this.removeWhere(identity => isPinnedCanvasOwnedBy(identity, session), false);
+			})
+		);
+		this._register(
+			sessionsManagementService.onDidDeleteChat(({ session, chatResource }) =>
+				this.removeWhere(identity => isPinnedCanvasOwnedBy(identity, session) && isEqual(identity.chat, chatResource), true)
+			)
+		);
+		this._register(
+			sessionsManagementService.onDidCloseCanvas(({ session, chatResource, canvasResource }) => {
+				for (const pin of this.pins.get()) {
+					if (
+						isPinnedCanvasOwnedBy(pin.identity, session) &&
+						isEqual(pin.identity.chat, chatResource) &&
+						isEqual(pin.lastBoundCanvas, canvasResource)
+					) {
+						// A canvas closed from the sidebar marks its chat done first, which decides whether its session is listed.
+						this.removePin(pin, !this.closingAsDonePinIds.has(pin.id));
+					}
+				}
+			})
+		);
 	}
 
 	getEntry(target: PinnedCanvasTarget, reader?: IReader): IPinnedCanvas | undefined {
@@ -568,7 +654,7 @@ export class PinnedCanvasService extends Disposable implements IPinnedCanvasServ
 		const chat = session?.chats.get().find(candidate => isEqual(candidate.resource, reference.chat));
 		const canvas = chat?.canvases?.get()?.find(candidate => isEqual(candidate.resource, reference.canvas));
 		if (!session || !chat || canvas?.instanceId === undefined) {
-			this.notificationService.info(localize('pinnedCanvas.notReady', "This canvas can be added to the sidebar once it has finished opening."));
+			this.notificationService.info(localize('pinnedCanvas.notReady', 'This canvas can be added to the sidebar once it has finished opening.'));
 			return false;
 		}
 		const identity: IPinnedCanvasIdentity = {
@@ -577,7 +663,7 @@ export class PinnedCanvasService extends Disposable implements IPinnedCanvasServ
 			chat: reference.chat,
 			extensionId: canvas.extensionId ?? '',
 			canvasId: canvas.canvasId ?? '',
-			instanceId: canvas.instanceId,
+			instanceId: canvas.instanceId
 		};
 		const id = getPinnedCanvasId(identity);
 		const existing = this.pins.get().find(pin => pin.id === id);
@@ -587,14 +673,20 @@ export class PinnedCanvasService extends Disposable implements IPinnedCanvasServ
 			return true;
 		}
 		if (this.pins.get().length >= MAX_PINNED_CANVASES) {
-			this.notificationService.info(localize('pinnedCanvas.limit', "You can add up to {0} canvases to the sidebar. Remove one from the sidebar to add another.", MAX_PINNED_CANVASES));
+			this.notificationService.info(
+				localize(
+					'pinnedCanvas.limit',
+					'You can add up to {0} canvases to the sidebar. Remove one from the sidebar to add another.',
+					MAX_PINNED_CANVASES
+				)
+			);
 			return false;
 		}
 		const pin = this.createPin(identity, canvas.title);
 		pin.bind(session, reference.canvas, this.sessionsManagementService.observeCanvas(session, chat.resource, reference.canvas), undefined);
 		this.pins.set([...this.pins.get(), pin], undefined);
 		this.save();
-		status(localize('pinnedCanvas.added', "Added canvas {0} to the sidebar.", canvas.title));
+		status(localize('pinnedCanvas.added', 'Added canvas {0} to the sidebar.', canvas.title));
 		return true;
 	}
 
@@ -609,14 +701,17 @@ export class PinnedCanvasService extends Disposable implements IPinnedCanvasServ
 	/** Removes `pin`, and when `listSession`, lists its session in the Sessions list once none of its canvases is pinned. */
 	private removePin(pin: PinnedCanvas, listSession: boolean): void {
 		transaction(tx => {
-			this.pins.set(this.pins.get().filter(candidate => candidate !== pin), tx);
+			this.pins.set(
+				this.pins.get().filter(candidate => candidate !== pin),
+				tx
+			);
 			if (this.selectedId.get() === pin.id) {
 				this.selectedId.set(undefined, tx);
 			}
 		});
 		pin.dispose();
 		this.save();
-		status(localize('pinnedCanvas.removed', "Removed canvas {0} from the sidebar.", pin.title.get()));
+		status(localize('pinnedCanvas.removed', 'Removed canvas {0} from the sidebar.', pin.title.get()));
 		if (listSession) {
 			this.listUnpinnedSession(pin.identity);
 		}
@@ -676,7 +771,7 @@ export class PinnedCanvasService extends Disposable implements IPinnedCanvasServ
 		}
 		const session = this.sessionsManagementService.getSession(entry.identity.session);
 		if (!session || !session.chats.get().some(chat => isEqual(chat.resource, entry.identity.chat))) {
-			this.notificationService.info(localize('pinnedCanvas.chatUnavailable', "The chat that owns canvas {0} is not available.", entry.title.get()));
+			this.notificationService.info(localize('pinnedCanvas.chatUnavailable', 'The chat that owns canvas {0} is not available.', entry.title.get()));
 			return;
 		}
 		await this.sessionsService.openChat(session, entry.identity.chat);
@@ -699,7 +794,7 @@ export class PinnedCanvasService extends Disposable implements IPinnedCanvasServ
 			// A completed close reports the canvas closed, which removes the pin unless it has moved on to another canvas meanwhile.
 			await this.sessionsManagementService.closeCanvas(session, chat, canvas);
 		} catch (error) {
-			this.notificationService.error(localize('pinnedCanvas.closeFailed', "Could not close canvas {0}: {1}", entry.title.get(), toErrorMessage(error)));
+			this.notificationService.error(localize('pinnedCanvas.closeFailed', 'Could not close canvas {0}: {1}', entry.title.get(), toErrorMessage(error)));
 			return;
 		} finally {
 			this.closingAsDonePinIds.delete(entry.id);
@@ -723,7 +818,8 @@ export class PinnedCanvasService extends Disposable implements IPinnedCanvasServ
 		try {
 			if (isEqual(chat.resource, session.mainChat.get().resource)) {
 				// Marking a session done stops all of its chats, and closing a canvas must not stop work that is still running.
-				const running = isActiveSessionStatus(session.status.get()) || session.chats.get().some(candidate => isActiveSessionStatus(candidate.status.get()));
+				const running =
+					isActiveSessionStatus(session.status.get()) || session.chats.get().some(candidate => isActiveSessionStatus(candidate.status.get()));
 				if (!session.isArchived.get() && !running) {
 					await this.sessionsManagementService.archiveSession(session);
 				}
@@ -732,7 +828,14 @@ export class PinnedCanvasService extends Disposable implements IPinnedCanvasServ
 				await this.sessionsNavigationService.closeArchivedChat(session, chat);
 			}
 		} catch (error) {
-			this.notificationService.error(localize('pinnedCanvas.markChatDoneFailed', "Closed the canvas, but could not mark chat {0} as done: {1}", chat.title.get(), toErrorMessage(error)));
+			this.notificationService.error(
+				localize(
+					'pinnedCanvas.markChatDoneFailed',
+					'Closed the canvas, but could not mark chat {0} as done: {1}',
+					chat.title.get(),
+					toErrorMessage(error)
+				)
+			);
 		}
 	}
 
@@ -766,9 +869,12 @@ export class PinnedCanvasService extends Disposable implements IPinnedCanvasServ
 		const { instanceId, extensionId, canvasId } = pin.identity;
 		let bound = pin.boundCanvas;
 		if (!bound || !membership.some(canvas => isEqual(canvas.resource, bound))) {
-			const match = membership.find(canvas => canvas.instanceId === instanceId
-				&& (!canvas.extensionId || !extensionId || canvas.extensionId === extensionId)
-				&& (!canvas.canvasId || !canvasId || canvas.canvasId === canvasId));
+			const match = membership.find(
+				canvas =>
+					canvas.instanceId === instanceId &&
+					(!canvas.extensionId || !extensionId || canvas.extensionId === extensionId) &&
+					(!canvas.canvasId || !canvasId || canvas.canvasId === canvasId)
+			);
 			if (match) {
 				pin.bind(session, match.resource, this.sessionsManagementService.observeCanvas(session, chat.resource, match.resource), undefined);
 				bound = match.resource;
@@ -785,7 +891,14 @@ export class PinnedCanvasService extends Disposable implements IPinnedCanvasServ
 			const restoring = canvas?.source === undefined && this.isPinShown(pin, reader);
 			// The restore waits while the canvas's extension start is held behind consent that only a turn or an open asks for, so the pin opens it.
 			// A reopen of the canvas while its chat lacked it already did.
-			if (restoring && canvas?.instanceId !== undefined && canvasId && extensionId && pin.reconnecting.read(reader) && !pin.isReopening(session, reader)) {
+			if (
+				restoring &&
+				canvas?.instanceId !== undefined &&
+				canvasId &&
+				extensionId &&
+				pin.reconnecting.read(reader) &&
+				!pin.isReopening(session, reader)
+			) {
 				const open = pin.claimOpenWhileRestoring(session, bound, reader);
 				if (open) {
 					this.openRestoringCanvas(pin, open, chat, { canvasId, extensionId });
@@ -830,29 +943,42 @@ export class PinnedCanvasService extends Disposable implements IPinnedCanvasServ
 				if (error instanceof CanvasExtensionConsentDeniedError || error instanceof CanvasOpenFailedError) {
 					notifyCanvasOpenFailure(this.notificationService, error, pin.title.get(), options => this.retryReopen(pin, type, options));
 				} else {
-					this.notificationService.error(localize('pinnedCanvas.reopenFailed', "Could not reopen canvas {0}: {1}", pin.title.get(), toErrorMessage(error)));
+					this.notificationService.error(
+						localize('pinnedCanvas.reopenFailed', 'Could not reopen canvas {0}: {1}', pin.title.get(), toErrorMessage(error))
+					);
 				}
-			});
+			}
+		);
 	}
 
 	/**
 	 * Opens a canvas its chat is restoring, which shows any consent request its extension's start waits for, and waits
 	 * for the restore. The chat then publishes the canvas's source; when the restore fails, the canvas stays unavailable.
 	 */
-	private openRestoringCanvas(pin: PinnedCanvas, open: IRestoringCanvasOpen, chat: IChat, type: Pick<ISessionCanvasDefinition, 'canvasId' | 'extensionId'>): void {
-		this.sessionsManagementService.openCanvas(open.session, chat, type, pin.identity.instanceId).then(() => {
-			open.pending = false;
-		}, error => {
-			open.pending = false;
-			if (!this.isCurrentRestoringOpen(pin, open)) {
-				return;
+	private openRestoringCanvas(
+		pin: PinnedCanvas,
+		open: IRestoringCanvasOpen,
+		chat: IChat,
+		type: Pick<ISessionCanvasDefinition, 'canvasId' | 'extensionId'>
+	): void {
+		this.sessionsManagementService.openCanvas(open.session, chat, type, pin.identity.instanceId).then(
+			() => {
+				open.pending = false;
+			},
+			error => {
+				open.pending = false;
+				if (!this.isCurrentRestoringOpen(pin, open)) {
+					return;
+				}
+				if (error instanceof CanvasExtensionConsentDeniedError) {
+					notifyCanvasOpenFailure(this.notificationService, error, pin.title.get(), options =>
+						this.retryRestoringOpen(pin, open, chat, type, options)
+					);
+				} else {
+					this.logService.warn(`[PinnedCanvasService] Opening a restoring canvas failed: ${toErrorMessage(error)}`);
+				}
 			}
-			if (error instanceof CanvasExtensionConsentDeniedError) {
-				notifyCanvasOpenFailure(this.notificationService, error, pin.title.get(), options => this.retryRestoringOpen(pin, open, chat, type, options));
-			} else {
-				this.logService.warn(`[PinnedCanvasService] Opening a restoring canvas failed: ${toErrorMessage(error)}`);
-			}
-		});
+		);
 	}
 
 	/** Whether `pin` is still pinned and shows the session and canvas lifetime `open` was for, so its outcome is reported. */
@@ -864,7 +990,13 @@ export class PinnedCanvasService extends Disposable implements IPinnedCanvasServ
 	 * Asks again about the declined extension of the canvas lifetime `open` was for. When a newer session or lifetime
 	 * superseded it, only shows the pin, which reconnects through those.
 	 */
-	private async retryRestoringOpen(pin: PinnedCanvas, open: IRestoringCanvasOpen, chat: IChat, type: Pick<ISessionCanvasDefinition, 'canvasId' | 'extensionId'>, options: ICanvasOpenOptions | undefined): Promise<void> {
+	private async retryRestoringOpen(
+		pin: PinnedCanvas,
+		open: IRestoringCanvasOpen,
+		chat: IChat,
+		type: Pick<ISessionCanvasDefinition, 'canvasId' | 'extensionId'>,
+		options: ICanvasOpenOptions | undefined
+	): Promise<void> {
 		if (!this.pins.get().includes(pin)) {
 			return;
 		}
@@ -878,7 +1010,11 @@ export class PinnedCanvasService extends Disposable implements IPinnedCanvasServ
 	 * Opens a pin's canvas again as the warning about its failed reopen offers, for example asking about its declined
 	 * extension again, then shows the pin, which binds once its chat publishes the canvas.
 	 */
-	private async retryReopen(pin: PinnedCanvas, type: Pick<ISessionCanvasDefinition, 'canvasId' | 'extensionId'>, options: ICanvasOpenOptions | undefined): Promise<void> {
+	private async retryReopen(
+		pin: PinnedCanvas,
+		type: Pick<ISessionCanvasDefinition, 'canvasId' | 'extensionId'>,
+		options: ICanvasOpenOptions | undefined
+	): Promise<void> {
 		const session = this.sessionsManagementService.getSession(pin.identity.session);
 		const chat = session?.chats.get().find(candidate => isEqual(candidate.resource, pin.identity.chat));
 		if (!session || !chat || !this.getEntry(pin)) {
@@ -925,7 +1061,10 @@ export class PinnedCanvasService extends Disposable implements IPinnedCanvasServ
 		const chatTitle = derived(this, reader => {
 			this.sessionsChanged.read(reader);
 			const session = this.sessionsManagementService.getSession(identity.session);
-			return session?.chats.read(reader).find(chat => isEqual(chat.resource, identity.chat))?.title.read(reader);
+			return session?.chats
+				.read(reader)
+				.find(chat => isEqual(chat.resource, identity.chat))
+				?.title.read(reader);
 		});
 		return new PinnedCanvas(identity, title, chatTitle);
 	}
@@ -942,7 +1081,12 @@ export class PinnedCanvasService extends Disposable implements IPinnedCanvasServ
 			}
 			const pins: PinnedCanvas[] = [];
 			for (const value of stored.pins.slice(0, MAX_PINNED_CANVASES)) {
-				if (typeof value?.providerId !== 'string' || typeof value.session !== 'string' || typeof value.chat !== 'string' || typeof value.instanceId !== 'string') {
+				if (
+					typeof value?.providerId !== 'string' ||
+					typeof value.session !== 'string' ||
+					typeof value.chat !== 'string' ||
+					typeof value.instanceId !== 'string'
+				) {
 					continue;
 				}
 				const identity: IPinnedCanvasIdentity = {
@@ -951,7 +1095,7 @@ export class PinnedCanvasService extends Disposable implements IPinnedCanvasServ
 					chat: URI.parse(value.chat),
 					extensionId: typeof value.extensionId === 'string' ? value.extensionId : '',
 					canvasId: typeof value.canvasId === 'string' ? value.canvasId : '',
-					instanceId: value.instanceId,
+					instanceId: value.instanceId
 				};
 				if (!pins.some(pin => pin.id === getPinnedCanvasId(identity))) {
 					pins.push(this.createPin(identity, typeof value.title === 'string' ? value.title : value.instanceId));
@@ -982,9 +1126,9 @@ export class PinnedCanvasService extends Disposable implements IPinnedCanvasServ
 				extensionId: pin.identity.extensionId,
 				canvasId: pin.identity.canvasId,
 				instanceId: pin.identity.instanceId,
-				title: pin.lastTitle.get(),
+				title: pin.lastTitle.get()
 			})),
-			selected: this.selectedId.get(),
+			selected: this.selectedId.get()
 		};
 		this.storageService.store(PINNED_CANVASES_STORAGE_KEY, JSON.stringify(stored), StorageScope.WORKSPACE, StorageTarget.MACHINE);
 	}

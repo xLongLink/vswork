@@ -22,16 +22,18 @@ import { CustomizationType, type AgentCustomization, type ClientPluginCustomizat
  * The picker is keyed on the agent's stable {@link AgentCustomization.uri};
  * duplicates within the session's customization list are coalesced.
  */
-export function getEffectiveAgents(
-	sessionCustomizations: readonly Customization[] | undefined,
-): readonly AgentCustomization[] {
+export function getEffectiveAgents(sessionCustomizations: readonly Customization[] | undefined): readonly AgentCustomization[] {
 	const seen = new Map<string, AgentCustomization>();
 	if (sessionCustomizations) {
 		for (const container of sessionCustomizations) {
 			if (container.type === CustomizationType.McpServer) {
 				continue;
 			}
-			if ((container.type === CustomizationType.Plugin && !isCustomizationEnabled(container)) || (container.type === CustomizationType.Directory && !container.enabled) || !container.children) {
+			if (
+				(container.type === CustomizationType.Plugin && !isCustomizationEnabled(container)) ||
+				(container.type === CustomizationType.Directory && !container.enabled) ||
+				!container.children
+			) {
 				continue;
 			}
 			for (const child of container.children) {
@@ -57,7 +59,7 @@ export function getEffectiveAgents(
  */
 export function getEffectiveClientAgents(
 	clientCustomizations: readonly ClientPluginCustomization[] | undefined,
-	clientAgents: readonly AgentCustomization[],
+	clientAgents: readonly AgentCustomization[]
 ): readonly AgentCustomization[] {
 	if (!clientCustomizations || clientCustomizations.length === 0) {
 		return clientAgents;
@@ -93,7 +95,7 @@ export function agentHostAgentPickerStorageKey(resourceScheme: string): string {
 export function resolveAgentHostAgent(
 	agents: readonly AgentCustomization[],
 	sessionAgentUri: URI | string | undefined,
-	storedAgentUri: string | undefined,
+	storedAgentUri: string | undefined
 ): AgentCustomization | undefined {
 	if (sessionAgentUri !== undefined) {
 		const sessionStr = typeof sessionAgentUri === 'string' ? sessionAgentUri : sessionAgentUri.toString();

@@ -12,8 +12,33 @@ import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/tes
 import { ContextKeyValue, IContextKey, IContextKeyService } from '../../../../../platform/contextkey/common/contextkey.js';
 import { MockContextKeyService } from '../../../../../platform/keybinding/test/common/mockKeybindingService.js';
 import { TestStorageService } from '../../../../test/common/workbenchTestServices.js';
-import { IsQuickChatSessionContext, SessionActiveChatCanArchiveContext, SessionActiveChatCanvasReferenceKeysContext, SessionActiveChatHasSideChatsContext, SessionActiveChatResourceContext, SessionHasCachedChangesContext, SessionHasChangesContext, SessionHasGitRepositoryContext, SessionHasMultipleCommittedChatsContext, SessionHasWorkspaceContext, SessionIsActiveContext, SessionIsCreatedContext, SessionIsReadContext, SessionProviderIdContext, SessionSupportsSideChatContext, SessionWorkspaceIsVirtualContext } from '../../common/contextkeys.js';
-import { ChatInteractivity, ChatOriginKind, IChat, ISession, ISessionChangeset, ISessionWorkspace, SessionStatus } from '../../../../services/sessions/common/session.js';
+import {
+	IsQuickChatSessionContext,
+	SessionActiveChatCanArchiveContext,
+	SessionActiveChatCanvasReferenceKeysContext,
+	SessionActiveChatHasSideChatsContext,
+	SessionActiveChatResourceContext,
+	SessionHasCachedChangesContext,
+	SessionHasChangesContext,
+	SessionHasGitRepositoryContext,
+	SessionHasMultipleCommittedChatsContext,
+	SessionHasWorkspaceContext,
+	SessionIsActiveContext,
+	SessionIsCreatedContext,
+	SessionIsReadContext,
+	SessionProviderIdContext,
+	SessionSupportsSideChatContext,
+	SessionWorkspaceIsVirtualContext
+} from '../../common/contextkeys.js';
+import {
+	ChatInteractivity,
+	ChatOriginKind,
+	IChat,
+	ISession,
+	ISessionChangeset,
+	ISessionWorkspace,
+	SessionStatus
+} from '../../../../services/sessions/common/session.js';
 import { setHostSessionContextKeys, setSessionContextKeys } from '../../common/sessionContextKeys.js';
 import { ISessionChangesStatsCache, SessionChangesStatsCache } from '../../../../services/sessions/common/sessionChangesStatsCache.js';
 import { getCanvasReferenceKey } from '../../../../common/canvasReference.js';
@@ -21,20 +46,36 @@ import { IChatSessionFileChange } from '../../../../common/chatSessionFileChange
 import { IPaneViewState } from '../../../../services/sessions/common/sessionPane.js';
 
 /** What a pane shows: `chat` of `session`, with its tab strip of `tabs`, shown while `showTabs`. */
-function paneShowing(session: ISession, chat: IChat, tabs: readonly IChat[], showTabs: boolean): { readonly session: ISession; readonly chat: IChat; readonly state: IPaneViewState } {
+function paneShowing(
+	session: ISession,
+	chat: IChat,
+	tabs: readonly IChat[],
+	showTabs: boolean
+): { readonly session: ISession; readonly chat: IChat; readonly state: IPaneViewState } {
 	return {
 		session,
 		chat,
 		state: {
 			sticky: constObservable(false),
-			tabs: { openChats: constObservable(tabs), closedChats: constObservable([]), lastClosedChat: undefined, visibleChatTabs: constObservable(tabs), shouldShowChatTabs: constObservable(showTabs) },
-			isDetached: false,
-		},
+			tabs: {
+				openChats: constObservable(tabs),
+				closedChats: constObservable([]),
+				lastClosedChat: undefined,
+				visibleChatTabs: constObservable(tabs),
+				shouldShowChatTabs: constObservable(showTabs)
+			},
+			isDetached: false
+		}
 	};
 }
 
 /** Sets the keys of the host of a pane that shows `shown`. */
-function setPaneKeys(shown: ReturnType<typeof paneShowing>, contextKeyService: IContextKeyService, reader: IReader | undefined, changesStatsCache?: ISessionChangesStatsCache): void {
+function setPaneKeys(
+	shown: ReturnType<typeof paneShowing>,
+	contextKeyService: IContextKeyService,
+	reader: IReader | undefined,
+	changesStatsCache?: ISessionChangesStatsCache
+): void {
 	setHostSessionContextKeys(shown.session, shown.chat, shown.state, contextKeyService, reader, changesStatsCache);
 }
 
@@ -49,7 +90,7 @@ function createSession(hasGitRepository: ISettableObservable<boolean>): ISession
 		isRead: constObservable(true),
 		status: constObservable(SessionStatus.Completed),
 		capabilities: constObservable({ supportsMultipleChats: false }),
-		mainChat: constObservable(stubChat),
+		mainChat: constObservable(stubChat)
 	});
 }
 
@@ -70,7 +111,7 @@ const stubChat: IChat = {
 	isRead: constObservable(true),
 	interactivity: constObservable(ChatInteractivity.Full),
 	description: constObservable(undefined),
-	lastTurnEnd: constObservable(undefined),
+	lastTurnEnd: constObservable(undefined)
 };
 
 function stubSession(overrides: Partial<ISession> & Pick<ISession, 'sessionId'>): ISession {
@@ -97,7 +138,7 @@ function stubSession(overrides: Partial<ISession> & Pick<ISession, 'sessionId'>)
 		chats: constObservable([stubChat]),
 		mainChat: constObservable(stubChat),
 		capabilities: constObservable({ supportsMultipleChats: false }),
-		...overrides,
+		...overrides
 	};
 }
 
@@ -116,23 +157,29 @@ suite('Session Context Keys', () => {
 		store.add(autorun(reader => setSessionContextKeys(secondSession, secondContext, reader)));
 		firstHasGit.set(true, undefined);
 
-		assert.deepStrictEqual({
-			first: firstContext.getContextKeyValue(SessionHasGitRepositoryContext.key),
-			second: secondContext.getContextKeyValue(SessionHasGitRepositoryContext.key),
-		}, {
-			first: true,
-			second: true,
-		});
+		assert.deepStrictEqual(
+			{
+				first: firstContext.getContextKeyValue(SessionHasGitRepositoryContext.key),
+				second: secondContext.getContextKeyValue(SessionHasGitRepositoryContext.key)
+			},
+			{
+				first: true,
+				second: true
+			}
+		);
 
 		firstHasGit.set(false, undefined);
 
-		assert.deepStrictEqual({
-			first: firstContext.getContextKeyValue(SessionHasGitRepositoryContext.key),
-			second: secondContext.getContextKeyValue(SessionHasGitRepositoryContext.key),
-		}, {
-			first: false,
-			second: true,
-		});
+		assert.deepStrictEqual(
+			{
+				first: firstContext.getContextKeyValue(SessionHasGitRepositoryContext.key),
+				second: secondContext.getContextKeyValue(SessionHasGitRepositoryContext.key)
+			},
+			{
+				first: false,
+				second: true
+			}
+		);
 	});
 
 	test('publishes whether the scoped session is active', () => {
@@ -149,12 +196,15 @@ suite('Session Context Keys', () => {
 		status.set(SessionStatus.Error, undefined);
 		const error = SessionIsActiveContext.getValue(contextKeyService);
 
-		assert.deepStrictEqual({ completed, inProgress, needsInput, error }, {
-			completed: false,
-			inProgress: true,
-			needsInput: true,
-			error: false,
-		});
+		assert.deepStrictEqual(
+			{ completed, inProgress, needsInput, error },
+			{
+				completed: false,
+				inProgress: true,
+				needsInput: true,
+				error: false
+			}
+		);
 	});
 
 	test('publishes the main chat read state independently of the session aggregate', () => {
@@ -165,7 +215,7 @@ suite('Session Context Keys', () => {
 		const session = stubSession({
 			sessionId: 'a',
 			isRead: sessionIsRead,
-			mainChat: constObservable(mainChat),
+			mainChat: constObservable(mainChat)
 		});
 
 		store.add(autorun(reader => setSessionContextKeys(session, contextKeyService, reader)));
@@ -174,15 +224,18 @@ suite('Session Context Keys', () => {
 		const afterMainChatUnread = SessionIsReadContext.getValue(contextKeyService);
 		sessionIsRead.set(true, undefined);
 
-		assert.deepStrictEqual({
-			initially,
-			afterMainChatUnread,
-			afterSessionRead: SessionIsReadContext.getValue(contextKeyService),
-		}, {
-			initially: true,
-			afterMainChatUnread: false,
-			afterSessionRead: false,
-		});
+		assert.deepStrictEqual(
+			{
+				initially,
+				afterMainChatUnread,
+				afterSessionRead: SessionIsReadContext.getValue(contextKeyService)
+			},
+			{
+				initially: true,
+				afterMainChatUnread: false,
+				afterSessionRead: false
+			}
+		);
 	});
 
 	test('publishes workspace keys from the active chat', () => {
@@ -191,20 +244,22 @@ suite('Session Context Keys', () => {
 			uri: URI.file('/session'),
 			label: 'session',
 			icon: Codicon.rootFolder,
-			folders: [{
-				root: URI.file('/session'),
-				workingDirectory: URI.file('/session'),
-				name: 'session',
-				description: undefined,
-				gitRepository: {
-					uri: URI.file('/session'),
-					workTreeUri: undefined,
-					baseBranchName: undefined,
-					gitHubInfo: constObservable(undefined),
-				},
-			}],
+			folders: [
+				{
+					root: URI.file('/session'),
+					workingDirectory: URI.file('/session'),
+					name: 'session',
+					description: undefined,
+					gitRepository: {
+						uri: URI.file('/session'),
+						workTreeUri: undefined,
+						baseBranchName: undefined,
+						gitHubInfo: constObservable(undefined)
+					}
+				}
+			],
 			requiresWorkspaceTrust: false,
-			isVirtualWorkspace: false,
+			isVirtualWorkspace: false
 		};
 		const activeChat = {
 			...stubChat,
@@ -212,34 +267,44 @@ suite('Session Context Keys', () => {
 				uri: URI.file('/chat'),
 				label: 'chat',
 				icon: Codicon.rootFolder,
-				folders: [{
-					root: URI.file('/chat'),
-					workingDirectory: URI.file('/chat'),
-					name: 'chat',
-					description: undefined,
-				}],
+				folders: [
+					{
+						root: URI.file('/chat'),
+						workingDirectory: URI.file('/chat'),
+						name: 'chat',
+						description: undefined
+					}
+				],
 				requiresWorkspaceTrust: false,
-				isVirtualWorkspace: true,
-			}),
+				isVirtualWorkspace: true
+			})
 		};
-		const session = paneShowing(stubSession({
-			sessionId: 'a',
-			workspace: constObservable(sessionWorkspace),
-			chats: constObservable([activeChat]),
-			mainChat: constObservable(activeChat),
-		}), activeChat, [activeChat], false);
+		const session = paneShowing(
+			stubSession({
+				sessionId: 'a',
+				workspace: constObservable(sessionWorkspace),
+				chats: constObservable([activeChat]),
+				mainChat: constObservable(activeChat)
+			}),
+			activeChat,
+			[activeChat],
+			false
+		);
 
 		setPaneKeys(session, contextKeyService, undefined);
 
-		assert.deepStrictEqual({
-			hasWorkspace: SessionHasWorkspaceContext.getValue(contextKeyService),
-			isVirtualWorkspace: SessionWorkspaceIsVirtualContext.getValue(contextKeyService),
-			hasGitRepository: SessionHasGitRepositoryContext.getValue(contextKeyService),
-		}, {
-			hasWorkspace: true,
-			isVirtualWorkspace: true,
-			hasGitRepository: true,
-		});
+		assert.deepStrictEqual(
+			{
+				hasWorkspace: SessionHasWorkspaceContext.getValue(contextKeyService),
+				isVirtualWorkspace: SessionWorkspaceIsVirtualContext.getValue(contextKeyService),
+				hasGitRepository: SessionHasGitRepositoryContext.getValue(contextKeyService)
+			},
+			{
+				hasWorkspace: true,
+				isVirtualWorkspace: true,
+				hasGitRepository: true
+			}
+		);
 	});
 
 	test('publishes the workspace of the session while no chat of it is known, such as the draft of a new-session composer, and that of the chat once it is', () => {
@@ -250,7 +315,7 @@ suite('Session Context Keys', () => {
 			icon: Codicon.rootFolder,
 			folders: [{ root: URI.file('/draft'), workingDirectory: URI.file('/draft'), name: 'draft', description: undefined }],
 			requiresWorkspaceTrust: false,
-			isVirtualWorkspace: false,
+			isVirtualWorkspace: false
 		};
 		const draft = stubSession({ sessionId: 'draft', workspace: constObservable(draftWorkspace) });
 		const shownChat = observableValue<IChat | undefined>('shownChat', undefined);
@@ -258,16 +323,19 @@ suite('Session Context Keys', () => {
 		const describe = () => ({
 			hasWorkspace: SessionHasWorkspaceContext.getValue(contextKeyService),
 			isVirtualWorkspace: SessionWorkspaceIsVirtualContext.getValue(contextKeyService),
-			isQuickChat: IsQuickChatSessionContext.getValue(contextKeyService),
+			isQuickChat: IsQuickChatSessionContext.getValue(contextKeyService)
 		});
 
 		const noChat = describe();
 		shownChat.set(stubChat, undefined);
 
-		assert.deepStrictEqual({ noChat, chatWithoutWorkspace: describe() }, {
-			noChat: { hasWorkspace: true, isVirtualWorkspace: false, isQuickChat: false },
-			chatWithoutWorkspace: { hasWorkspace: false, isVirtualWorkspace: true, isQuickChat: false },
-		});
+		assert.deepStrictEqual(
+			{ noChat, chatWithoutWorkspace: describe() },
+			{
+				noChat: { hasWorkspace: true, isVirtualWorkspace: false, isQuickChat: false },
+				chatWithoutWorkspace: { hasWorkspace: false, isVirtualWorkspace: true, isQuickChat: false }
+			}
+		);
 	});
 
 	test('publishes a chat of a quick chat that works in a folder of its own as a chat with a workspace', () => {
@@ -283,8 +351,8 @@ suite('Session Context Keys', () => {
 				icon: Codicon.rootFolder,
 				folders: [{ root: URI.file('/child'), workingDirectory: URI.file('/child'), name: 'child', description: undefined }],
 				requiresWorkspaceTrust: false,
-				isVirtualWorkspace: false,
-			}),
+				isVirtualWorkspace: false
+			})
 		};
 		const session = stubSession({ sessionId: 'quick', isQuickChat: constObservable(true), chats: constObservable([parent, child]) });
 		const shownChat = observableValue<IChat>('shownChat', child);
@@ -292,17 +360,20 @@ suite('Session Context Keys', () => {
 		setSessionContextKeys(session, listContextKeyService, undefined);
 		const describe = () => ({
 			isQuickChat: IsQuickChatSessionContext.getValue(contextKeyService),
-			hasWorkspace: SessionHasWorkspaceContext.getValue(contextKeyService),
+			hasWorkspace: SessionHasWorkspaceContext.getValue(contextKeyService)
 		});
 
 		const childShown = describe();
 		shownChat.set(parent, undefined);
 
-		assert.deepStrictEqual({ childShown, parentShown: describe(), session: IsQuickChatSessionContext.getValue(listContextKeyService) }, {
-			childShown: { isQuickChat: false, hasWorkspace: true },
-			parentShown: { isQuickChat: true, hasWorkspace: false },
-			session: true,
-		});
+		assert.deepStrictEqual(
+			{ childShown, parentShown: describe(), session: IsQuickChatSessionContext.getValue(listContextKeyService) },
+			{
+				childShown: { isQuickChat: false, hasWorkspace: true },
+				parentShown: { isQuickChat: true, hasWorkspace: false },
+				session: true
+			}
+		);
 	});
 
 	test('publishes the active chat Canvas references', () => {
@@ -311,32 +382,42 @@ suite('Session Context Keys', () => {
 			resource: URI.parse('canvas:/first'),
 			instanceId: 'first',
 			title: 'First',
-			source: URI.parse('https://example.test/first'),
+			source: URI.parse('https://example.test/first')
 		};
 		const canvases = observableValue('canvases', [canvas]);
 		const activeChat = { ...stubChat, canvases };
-		const session = paneShowing(stubSession({
-			sessionId: 'canvases',
-			chats: constObservable([activeChat]),
-			mainChat: constObservable(activeChat),
-		}), activeChat, [activeChat], false);
+		const session = paneShowing(
+			stubSession({
+				sessionId: 'canvases',
+				chats: constObservable([activeChat]),
+				mainChat: constObservable(activeChat)
+			}),
+			activeChat,
+			[activeChat],
+			false
+		);
 
 		store.add(autorun(reader => setPaneKeys(session, contextKeyService, reader)));
 		const initial = SessionActiveChatCanvasReferenceKeysContext.getValue(contextKeyService);
 		canvases.set([], undefined);
 
-		assert.deepStrictEqual({
-			initial,
-			removed: SessionActiveChatCanvasReferenceKeysContext.getValue(contextKeyService),
-		}, {
-			initial: [getCanvasReferenceKey({
-				providerId: session.session.providerId,
-				session: session.session.resource,
-				chat: activeChat.resource,
-				canvas: canvas.resource,
-			})],
-			removed: [],
-		});
+		assert.deepStrictEqual(
+			{
+				initial,
+				removed: SessionActiveChatCanvasReferenceKeysContext.getValue(contextKeyService)
+			},
+			{
+				initial: [
+					getCanvasReferenceKey({
+						providerId: session.session.providerId,
+						session: session.session.resource,
+						chat: activeChat.resource,
+						canvas: canvas.resource
+					})
+				],
+				removed: []
+			}
+		);
 	});
 
 	test('does not advertise archive for an archived active chat', () => {
@@ -347,25 +428,33 @@ suite('Session Context Keys', () => {
 			...stubChat,
 			resource: URI.parse('test:/archive-peer-chat'),
 			isArchived,
-			capabilities: constObservable({ canRename: true, canArchive: true, canDelete: true }),
+			capabilities: constObservable({ canRename: true, canArchive: true, canDelete: true })
 		};
-		const session = paneShowing(stubSession({
-			sessionId: 'archive',
-			chats: constObservable([activeChat]),
-			mainChat: constObservable(stubChat),
-		}), activeChat, [activeChat], false);
+		const session = paneShowing(
+			stubSession({
+				sessionId: 'archive',
+				chats: constObservable([activeChat]),
+				mainChat: constObservable(stubChat)
+			}),
+			activeChat,
+			[activeChat],
+			false
+		);
 
 		store.add(autorun(reader => setPaneKeys(session, contextKeyService, reader)));
 		const archived = SessionActiveChatCanArchiveContext.getValue(contextKeyService);
 		isArchived.set(false, undefined);
 
-		assert.deepStrictEqual({
-			archived,
-			active: SessionActiveChatCanArchiveContext.getValue(contextKeyService),
-		}, {
-			archived: false,
-			active: true,
-		});
+		assert.deepStrictEqual(
+			{
+				archived,
+				active: SessionActiveChatCanArchiveContext.getValue(contextKeyService)
+			},
+			{
+				archived: false,
+				active: true
+			}
+		);
 	});
 });
 
@@ -375,63 +464,73 @@ suite('setSessionContextKeys - changes', () => {
 	const change: IChatSessionFileChange = { modifiedUri: URI.parse('test:///file.ts'), insertions: 3, deletions: 1 };
 
 	test('publishes active session context keys atomically', () => {
-		const contextKeyService = disposables.add(new class extends MockContextKeyService {
-			private bufferDepth = 0;
-			readonly unbufferedKeys: string[] = [];
+		const contextKeyService = disposables.add(
+			new (class extends MockContextKeyService {
+				private bufferDepth = 0;
+				readonly unbufferedKeys: string[] = [];
 
-			override createKey<T extends ContextKeyValue = ContextKeyValue>(key: string, defaultValue: T | undefined): IContextKey<T> {
-				const contextKey = super.createKey(key, defaultValue);
-				return {
-					set: value => {
-						if (this.bufferDepth === 0) {
-							this.unbufferedKeys.push(key);
-						}
-						contextKey.set(value);
-					},
-					reset: () => {
-						if (this.bufferDepth === 0) {
-							this.unbufferedKeys.push(key);
-						}
-						contextKey.reset();
-					},
-					get: () => contextKey.get(),
-				};
-			}
-
-			override bufferChangeEvents(callback: () => void): void {
-				this.bufferDepth++;
-				try {
-					callback();
-				} finally {
-					this.bufferDepth--;
+				override createKey<T extends ContextKeyValue = ContextKeyValue>(key: string, defaultValue: T | undefined): IContextKey<T> {
+					const contextKey = super.createKey(key, defaultValue);
+					return {
+						set: value => {
+							if (this.bufferDepth === 0) {
+								this.unbufferedKeys.push(key);
+							}
+							contextKey.set(value);
+						},
+						reset: () => {
+							if (this.bufferDepth === 0) {
+								this.unbufferedKeys.push(key);
+							}
+							contextKey.reset();
+						},
+						get: () => contextKey.get()
+					};
 				}
-			}
-		});
+
+				override bufferChangeEvents(callback: () => void): void {
+					this.bufferDepth++;
+					try {
+						callback();
+					} finally {
+						this.bufferDepth--;
+					}
+				}
+			})()
+		);
 		const createActiveSession = (sessionId: string, providerId: string, changes: readonly IChatSessionFileChange[]): ReturnType<typeof paneShowing> => {
 			const chat = { ...stubChat, resource: URI.parse(`test:///${sessionId}/chat`), changes: constObservable(changes) };
-			return paneShowing(stubSession({
-				sessionId,
-				providerId,
-				mainChat: constObservable(chat),
-				chats: constObservable([chat]),
-			}), chat, [chat], false);
+			return paneShowing(
+				stubSession({
+					sessionId,
+					providerId,
+					mainChat: constObservable(chat),
+					chats: constObservable([chat])
+				}),
+				chat,
+				[chat],
+				false
+			);
 		};
 		const first = createActiveSession('first', 'first-provider', [change]);
 		const second = createActiveSession('second', 'second-provider', []);
 		setPaneKeys(first, contextKeyService, undefined);
 		setPaneKeys(second, contextKeyService, undefined);
 
-		assert.deepStrictEqual({
-			unbufferedKeys: contextKeyService.unbufferedKeys,
-			providerId: SessionProviderIdContext.getValue(contextKeyService),
-			hasChanges: SessionHasChangesContext.getValue(contextKeyService),
-			isCreated: SessionIsCreatedContext.getValue(contextKeyService),
-		}, {
-			unbufferedKeys: [],
-			providerId: 'second-provider',
-			hasChanges: false,
-			isCreated: false,
-		});
+		assert.deepStrictEqual(
+			{
+				unbufferedKeys: contextKeyService.unbufferedKeys,
+				providerId: SessionProviderIdContext.getValue(contextKeyService),
+				hasChanges: SessionHasChangesContext.getValue(contextKeyService),
+				isCreated: SessionIsCreatedContext.getValue(contextKeyService)
+			},
+			{
+				unbufferedKeys: [],
+				providerId: 'second-provider',
+				hasChanges: false,
+				isCreated: false
+			}
+		);
 	});
 
 	test('hides the changes of the checkout that a session with a pending worktree was started from', () => {
@@ -445,10 +544,13 @@ suite('setSessionContextKeys - changes', () => {
 
 		worktreePending.set(false, undefined);
 
-		assert.deepStrictEqual({ whilePending, afterWorktreeCreated: SessionHasChangesContext.getValue(contextKeyService) }, {
-			whilePending: false,
-			afterWorktreeCreated: true,
-		});
+		assert.deepStrictEqual(
+			{ whilePending, afterWorktreeCreated: SessionHasChangesContext.getValue(contextKeyService) },
+			{
+				whilePending: false,
+				afterWorktreeCreated: true
+			}
+		);
 	});
 
 	test('reports the cached changes of a session until it reports its own', () => {
@@ -464,10 +566,13 @@ suite('setSessionContextKeys - changes', () => {
 
 		changesets.set([], undefined);
 
-		assert.deepStrictEqual({ beforeReported, afterReportedNoChanges: SessionHasCachedChangesContext.getValue(contextKeyService) }, {
-			beforeReported: true,
-			afterReportedNoChanges: false,
-		});
+		assert.deepStrictEqual(
+			{ beforeReported, afterReportedNoChanges: SessionHasCachedChangesContext.getValue(contextKeyService) },
+			{
+				beforeReported: true,
+				afterReportedNoChanges: false
+			}
+		);
 	});
 
 	test('does not report the cached changes of a quick chat on its main chat, which has no workspace', () => {
@@ -475,7 +580,8 @@ suite('setSessionContextKeys - changes', () => {
 		const cache = disposables.add(new SessionChangesStatsCache(disposables.add(new TestStorageService())));
 		cache.set('a', { files: 1, insertions: 4, deletions: 0 });
 		const mainChat = { ...stubChat, changesets: constObservable<readonly ISessionChangeset[] | undefined>(undefined) };
-		const session = (isQuickChat: boolean) => stubSession({ sessionId: 'a', mainChat: constObservable(mainChat), isQuickChat: constObservable(isQuickChat) });
+		const session = (isQuickChat: boolean) =>
+			stubSession({ sessionId: 'a', mainChat: constObservable(mainChat), isQuickChat: constObservable(isQuickChat) });
 		const hasCachedChanges = (isQuickChat: boolean) => {
 			setHostSessionContextKeys(session(isQuickChat), mainChat, undefined, contextKeyService, undefined, cache);
 			return SessionHasCachedChangesContext.getValue(contextKeyService);
@@ -493,27 +599,35 @@ suite('setSessionContextKeys - changes', () => {
 			workspace: constObservable(upcastPartial<ISessionWorkspace>({ folders: [] })),
 			changesets: constObservable([]),
 			changes: chatChanges,
-			isRead: constObservable(true),
+			isRead: constObservable(true)
 		});
-		const session = paneShowing({
-			...stubSession({
-				sessionId: 'a',
-			}),
-			chats: constObservable([activeChat]),
-			mainChat: constObservable(activeChat),
-		}, activeChat, [activeChat], false);
+		const session = paneShowing(
+			{
+				...stubSession({
+					sessionId: 'a'
+				}),
+				chats: constObservable([activeChat]),
+				mainChat: constObservable(activeChat)
+			},
+			activeChat,
+			[activeChat],
+			false
+		);
 
 		disposables.add(autorun(reader => setPaneKeys(session, contextKeyService, reader)));
 		const withoutChatChanges = SessionHasChangesContext.getValue(contextKeyService);
 		chatChanges.set([change], undefined);
 
-		assert.deepStrictEqual({
-			withoutChatChanges,
-			withChatChanges: SessionHasChangesContext.getValue(contextKeyService),
-		}, {
-			withoutChatChanges: false,
-			withChatChanges: true,
-		});
+		assert.deepStrictEqual(
+			{
+				withoutChatChanges,
+				withChatChanges: SessionHasChangesContext.getValue(contextKeyService)
+			},
+			{
+				withoutChatChanges: false,
+				withChatChanges: true
+			}
+		);
 	});
 
 	test('reports cached changes while active chat changes are unresolved', () => {
@@ -523,24 +637,32 @@ suite('setSessionContextKeys - changes', () => {
 		const changesets = observableValue<readonly ISessionChangeset[] | undefined>('changesets', undefined);
 		const activeChat = upcastPartial<IChat>({
 			...stubChat,
-			changesets,
+			changesets
 		});
-		const session = paneShowing({
-			...stubSession({ sessionId: 'a', mainChat: constObservable(activeChat) }),
-			chats: constObservable([activeChat]),
-		}, activeChat, [activeChat], false);
+		const session = paneShowing(
+			{
+				...stubSession({ sessionId: 'a', mainChat: constObservable(activeChat) }),
+				chats: constObservable([activeChat])
+			},
+			activeChat,
+			[activeChat],
+			false
+		);
 
 		disposables.add(autorun(reader => setPaneKeys(session, contextKeyService, reader, cache)));
 		const beforeReported = SessionHasCachedChangesContext.getValue(contextKeyService);
 		changesets.set([], undefined);
 
-		assert.deepStrictEqual({
-			beforeReported,
-			afterReportedNoChanges: SessionHasCachedChangesContext.getValue(contextKeyService),
-		}, {
-			beforeReported: true,
-			afterReportedNoChanges: false,
-		});
+		assert.deepStrictEqual(
+			{
+				beforeReported,
+				afterReportedNoChanges: SessionHasCachedChangesContext.getValue(contextKeyService)
+			},
+			{
+				beforeReported: true,
+				afterReportedNoChanges: false
+			}
+		);
 	});
 });
 
@@ -580,39 +702,66 @@ suite('setSessionContextKeys - side chat', () => {
 		const contextKeyService = disposables.add(new MockContextKeyService());
 		const mainChat = { ...stubChat, resource: URI.parse('test:///chat/main'), status: constObservable(SessionStatus.Completed) };
 		const peerChat = { ...stubChat, resource: URI.parse('test:///chat/peer'), status: constObservable(SessionStatus.Completed) };
-		const sideChat = { ...stubChat, resource: URI.parse('test:///chat/side'), origin: { kind: ChatOriginKind.SideChat, parentChat: mainChat.resource }, status: constObservable(SessionStatus.Completed) };
-		const toolChat = { ...stubChat, resource: URI.parse('test:///chat/tool'), origin: { kind: ChatOriginKind.Tool }, status: constObservable(SessionStatus.Completed) };
+		const sideChat = {
+			...stubChat,
+			resource: URI.parse('test:///chat/side'),
+			origin: { kind: ChatOriginKind.SideChat, parentChat: mainChat.resource },
+			status: constObservable(SessionStatus.Completed)
+		};
+		const toolChat = {
+			...stubChat,
+			resource: URI.parse('test:///chat/tool'),
+			origin: { kind: ChatOriginKind.Tool },
+			status: constObservable(SessionStatus.Completed)
+		};
 
-		const withSideChat = paneShowing(stubSession({ sessionId: 'side', chats: constObservable([mainChat, sideChat]), mainChat: constObservable(mainChat) }), mainChat, [mainChat, sideChat], true);
+		const withSideChat = paneShowing(
+			stubSession({ sessionId: 'side', chats: constObservable([mainChat, sideChat]), mainChat: constObservable(mainChat) }),
+			mainChat,
+			[mainChat, sideChat],
+			true
+		);
 		setPaneKeys(withSideChat, contextKeyService, undefined);
 		const withSideChatCommittedChats = SessionHasMultipleCommittedChatsContext.getValue(contextKeyService);
 		const mainChatHasSideChats = SessionActiveChatHasSideChatsContext.getValue(contextKeyService);
 		const mainChatResource = SessionActiveChatResourceContext.getValue(contextKeyService);
 
-		const withUnrelatedActiveChat = paneShowing({ ...withSideChat.session, chats: constObservable([mainChat, peerChat, sideChat]) }, peerChat, [mainChat, sideChat], true);
+		const withUnrelatedActiveChat = paneShowing(
+			{ ...withSideChat.session, chats: constObservable([mainChat, peerChat, sideChat]) },
+			peerChat,
+			[mainChat, sideChat],
+			true
+		);
 		setPaneKeys(withUnrelatedActiveChat, contextKeyService, undefined);
 		const peerChatHasSideChats = SessionActiveChatHasSideChatsContext.getValue(contextKeyService);
 		const peerChatResource = SessionActiveChatResourceContext.getValue(contextKeyService);
 
-		const withToolChat = paneShowing(stubSession({ sessionId: 'tool', chats: constObservable([mainChat, toolChat]), mainChat: constObservable(mainChat) }), mainChat, [mainChat], false);
+		const withToolChat = paneShowing(
+			stubSession({ sessionId: 'tool', chats: constObservable([mainChat, toolChat]), mainChat: constObservable(mainChat) }),
+			mainChat,
+			[mainChat],
+			false
+		);
 		setPaneKeys(withToolChat, contextKeyService, undefined);
-		assert.deepStrictEqual({
-			withSideChatCommittedChats,
-			mainChatHasSideChats,
-			mainChatResource,
-			peerChatHasSideChats,
-			peerChatResource,
-			withToolChatCommittedChats: SessionHasMultipleCommittedChatsContext.getValue(contextKeyService),
-			withToolChatHasSideChats: SessionActiveChatHasSideChatsContext.getValue(contextKeyService),
-		}, {
-			withSideChatCommittedChats: true,
-			mainChatHasSideChats: true,
-			mainChatResource: mainChat.resource.toString(),
-			peerChatHasSideChats: false,
-			peerChatResource: peerChat.resource.toString(),
-			withToolChatCommittedChats: false,
-			withToolChatHasSideChats: false,
-		});
+		assert.deepStrictEqual(
+			{
+				withSideChatCommittedChats,
+				mainChatHasSideChats,
+				mainChatResource,
+				peerChatHasSideChats,
+				peerChatResource,
+				withToolChatCommittedChats: SessionHasMultipleCommittedChatsContext.getValue(contextKeyService),
+				withToolChatHasSideChats: SessionActiveChatHasSideChatsContext.getValue(contextKeyService)
+			},
+			{
+				withSideChatCommittedChats: true,
+				mainChatHasSideChats: true,
+				mainChatResource: mainChat.resource.toString(),
+				peerChatHasSideChats: false,
+				peerChatResource: peerChat.resource.toString(),
+				withToolChatCommittedChats: false,
+				withToolChatHasSideChats: false
+			}
+		);
 	});
-
 });

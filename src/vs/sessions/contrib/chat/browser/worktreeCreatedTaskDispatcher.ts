@@ -41,7 +41,6 @@ export const AGENT_HOST_RUN_WORKTREE_CREATED_TASKS_SETTING = 'chat.agentHost.run
  * sessions don't re-run setup tasks when the agents window opens.
  */
 export class WorktreeCreatedTaskDispatcher extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.sessions.worktreeCreatedTaskDispatcher';
 
 	// Track per-session disposables (one per in-flight session subscription) so
@@ -52,7 +51,7 @@ export class WorktreeCreatedTaskDispatcher extends Disposable implements IWorkbe
 		@ISessionsManagementService private readonly _sessionsManagementService: ISessionsManagementService,
 		@ISessionsTasksService private readonly _sessionsTasksService: ISessionsTasksService,
 		@IConfigurationService private readonly _configurationService: IConfigurationService,
-		@ILogService private readonly _logService: ILogService,
+		@ILogService private readonly _logService: ILogService
 	) {
 		super();
 
@@ -94,16 +93,20 @@ export class WorktreeCreatedTaskDispatcher extends Disposable implements IWorkbe
 			this._dispatchWorktreeCreatedTasks(session, taskHandles);
 		});
 
-		store.add(autorun(reader => {
-			if (session.isArchived.read(reader)) {
-				taskHandles.clear();
-			}
-		}));
+		store.add(
+			autorun(reader => {
+				if (session.isArchived.read(reader)) {
+					taskHandles.clear();
+				}
+			})
+		);
 	}
 
 	private async _dispatchWorktreeCreatedTasks(session: ISession, taskHandles: DisposableStore): Promise<void> {
 		if (isAgentHostProviderId(session.providerId) && !this._configurationService.getValue<boolean>(AGENT_HOST_RUN_WORKTREE_CREATED_TASKS_SETTING)) {
-			this._logService.trace(`${LOG_PREFIX} Skipping worktreeCreated tasks for agent host session '${session.sessionId}' — '${AGENT_HOST_RUN_WORKTREE_CREATED_TASKS_SETTING}' is disabled.`);
+			this._logService.trace(
+				`${LOG_PREFIX} Skipping worktreeCreated tasks for agent host session '${session.sessionId}' — '${AGENT_HOST_RUN_WORKTREE_CREATED_TASKS_SETTING}' is disabled.`
+			);
 			return;
 		}
 
@@ -120,7 +123,9 @@ export class WorktreeCreatedTaskDispatcher extends Disposable implements IWorkbe
 				continue;
 			}
 			if (this._configurationService.getValue<string>(TaskSettingId.AllowAutomaticTasks) !== 'on') {
-				this._logService.trace(`${LOG_PREFIX} Skipping worktreeCreated tasks for session '${session.sessionId}' — '${TaskSettingId.AllowAutomaticTasks}' is not enabled.`);
+				this._logService.trace(
+					`${LOG_PREFIX} Skipping worktreeCreated tasks for session '${session.sessionId}' — '${TaskSettingId.AllowAutomaticTasks}' is not enabled.`
+				);
 				return;
 			}
 			this._logService.trace(`${LOG_PREFIX} Running worktreeCreated task '${task.label}' for session '${session.sessionId}'`);

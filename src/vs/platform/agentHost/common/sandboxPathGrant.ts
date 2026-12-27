@@ -36,12 +36,15 @@ export function isSandboxPathGrant(value: unknown): value is ISandboxPathGrant {
 		return false;
 	}
 	const grant = value as Partial<ISandboxPathGrant>;
-	return typeof grant.path === 'string' && grant.path.length > 0
-		&& (grant.access === 'read' || grant.access === 'readWrite')
-		&& (grant.persistedPath === undefined || typeof grant.persistedPath === 'string' && grant.persistedPath.length > 0)
-		&& (grant.deniedPath === undefined || typeof grant.deniedPath === 'string')
-		&& (grant.removedReadonlyPaths === undefined || Array.isArray(grant.removedReadonlyPaths)
-			&& grant.removedReadonlyPaths.every(path => typeof path === 'string'));
+	return (
+		typeof grant.path === 'string' &&
+		grant.path.length > 0 &&
+		(grant.access === 'read' || grant.access === 'readWrite') &&
+		(grant.persistedPath === undefined || (typeof grant.persistedPath === 'string' && grant.persistedPath.length > 0)) &&
+		(grant.deniedPath === undefined || typeof grant.deniedPath === 'string') &&
+		(grant.removedReadonlyPaths === undefined ||
+			(Array.isArray(grant.removedReadonlyPaths) && grant.removedReadonlyPaths.every(path => typeof path === 'string')))
+	);
 }
 
 /** Applies only the list edits in an offered grant, preserving unrelated settings. */
@@ -61,18 +64,24 @@ export function parseSessionSandboxPaths(raw: string | undefined): ISessionSandb
 		return { readonlyPaths: [], readwritePaths: [], removedReadonlyPaths: [] };
 	}
 	const value: unknown = JSON.parse(raw);
-	const paths = isObject(value) ? value as Partial<ISessionSandboxPaths> : undefined;
-	if (!paths || !Array.isArray(paths.readonlyPaths) || !paths.readonlyPaths.every(path => typeof path === 'string')
-		|| !Array.isArray(paths.readwritePaths) || !paths.readwritePaths.every(path => typeof path === 'string')
-		|| !Array.isArray(paths.removedReadonlyPaths) || !paths.removedReadonlyPaths.every(path => typeof path === 'string')
-		|| (paths.deniedPaths !== undefined && (!Array.isArray(paths.deniedPaths) || !paths.deniedPaths.every(path => typeof path === 'string')))) {
-		throw new Error(localize('invalidSessionSandboxPaths', "Invalid persisted session sandbox paths"));
+	const paths = isObject(value) ? (value as Partial<ISessionSandboxPaths>) : undefined;
+	if (
+		!paths ||
+		!Array.isArray(paths.readonlyPaths) ||
+		!paths.readonlyPaths.every(path => typeof path === 'string') ||
+		!Array.isArray(paths.readwritePaths) ||
+		!paths.readwritePaths.every(path => typeof path === 'string') ||
+		!Array.isArray(paths.removedReadonlyPaths) ||
+		!paths.removedReadonlyPaths.every(path => typeof path === 'string') ||
+		(paths.deniedPaths !== undefined && (!Array.isArray(paths.deniedPaths) || !paths.deniedPaths.every(path => typeof path === 'string')))
+	) {
+		throw new Error(localize('invalidSessionSandboxPaths', 'Invalid persisted session sandbox paths'));
 	}
 	return {
 		readonlyPaths: paths.readonlyPaths,
 		readwritePaths: paths.readwritePaths,
 		removedReadonlyPaths: paths.removedReadonlyPaths,
-		...(paths.deniedPaths?.length ? { deniedPaths: paths.deniedPaths } : {}),
+		...(paths.deniedPaths?.length ? { deniedPaths: paths.deniedPaths } : {})
 	};
 }
 
@@ -81,8 +90,8 @@ export function applySessionSandboxPathGrant(current: ISessionSandboxPaths, gran
 	return {
 		readonlyPaths: paths.readonlyPaths ?? [],
 		readwritePaths: paths.readwritePaths ?? [],
-		removedReadonlyPaths: [...new Set([...current.removedReadonlyPaths, ...grant.removedReadonlyPaths ?? []])],
-		...(current.deniedPaths?.length ? { deniedPaths: current.deniedPaths } : {}),
+		removedReadonlyPaths: [...new Set([...current.removedReadonlyPaths, ...(grant.removedReadonlyPaths ?? [])])],
+		...(current.deniedPaths?.length ? { deniedPaths: current.deniedPaths } : {})
 	};
 }
 
@@ -94,7 +103,7 @@ export function applySessionSandboxPathDeny(current: ISessionSandboxPaths, path:
 	}
 	return {
 		...current,
-		deniedPaths: [...(current.deniedPaths ?? []), escaped],
+		deniedPaths: [...(current.deniedPaths ?? []), escaped]
 	};
 }
 
@@ -106,16 +115,19 @@ export function removeSandboxReadonlyPaths(current: ISessionSandboxPaths, paths:
 }
 
 /** Composes personal grants before managed lists are applied by the sandbox settings resolver. */
-export function resolveSessionSandboxPaths(paths: IAgentSandboxUserConfiguredPaths | undefined, session: ISessionSandboxPaths, os: OperatingSystem): IAgentSandboxUserConfiguredPaths {
+export function resolveSessionSandboxPaths(
+	paths: IAgentSandboxUserConfiguredPaths | undefined,
+	session: ISessionSandboxPaths,
+	os: OperatingSystem
+): IAgentSandboxUserConfiguredPaths {
 	const removed = new Set(session.removedReadonlyPaths.map(path => normalizeSandboxFileSystemPath(path, os)));
-	const deniedPaths = session.deniedPaths?.length
-		? [...new Set([...(paths?.deniedPaths ?? []), ...session.deniedPaths])]
-		: paths?.deniedPaths;
+	const deniedPaths = session.deniedPaths?.length ? [...new Set([...(paths?.deniedPaths ?? []), ...session.deniedPaths])] : paths?.deniedPaths;
 	return {
 		...paths,
-		readonlyPaths: [...new Set([...(paths?.readonlyPaths ?? []), ...session.readonlyPaths])]
-			.filter(path => !removed.has(normalizeSandboxFileSystemPath(path, os))),
+		readonlyPaths: [...new Set([...(paths?.readonlyPaths ?? []), ...session.readonlyPaths])].filter(
+			path => !removed.has(normalizeSandboxFileSystemPath(path, os))
+		),
 		readwritePaths: [...new Set([...(paths?.readwritePaths ?? []), ...session.readwritePaths])],
-		...(deniedPaths !== undefined ? { deniedPaths } : {}),
+		...(deniedPaths !== undefined ? { deniedPaths } : {})
 	};
 }

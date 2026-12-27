@@ -56,12 +56,24 @@ import { IEditorService } from '../../../../services/editor/common/editorService
 import { IExtensionService } from '../../../../services/extensions/common/extensions.js';
 import { IWorkbenchEnvironmentService } from '../../../../services/environment/common/environmentService.js';
 import { AccessibilityVerbositySettingId } from '../../../accessibility/browser/accessibilityConfiguration.js';
-import { createOnboardingTryoutUri, IOnboardingTryoutService, OnboardingTryoutAvailability, OnboardingTryoutResult, RUN_ONBOARDING_TRYOUT_COMMAND_ID } from '../../../onboarding/common/onboardingTryout.js';
+import {
+	createOnboardingTryoutUri,
+	IOnboardingTryoutService,
+	OnboardingTryoutAvailability,
+	OnboardingTryoutResult,
+	RUN_ONBOARDING_TRYOUT_COMMAND_ID
+} from '../../../onboarding/common/onboardingTryout.js';
 import { IOverlayWebview, WebviewMessageReceivedEvent } from '../../../webview/browser/webview.js';
 import { WebviewInput } from '../../../webviewPanel/browser/webviewEditorInput.js';
 import { IWebviewWorkbenchService } from '../../../webviewPanel/browser/webviewWorkbenchService.js';
 import { ReleaseNotesAccessibilityHelp } from '../../browser/releaseNotesAccessibilityHelp.js';
-import { applyReleaseNotesTokenization, initializeReleaseNotesHighlightsVideo, initializeReleaseNotesNavigation, ReleaseNotesManager, renderReleaseNotesMarkdown } from '../../browser/releaseNotesEditor.js';
+import {
+	applyReleaseNotesTokenization,
+	initializeReleaseNotesHighlightsVideo,
+	initializeReleaseNotesNavigation,
+	ReleaseNotesManager,
+	renderReleaseNotesMarkdown
+} from '../../browser/releaseNotesEditor.js';
 import { SimpleSettingRenderer } from '../../../markdown/browser/markdownSettingRenderer.js';
 import { releaseNotesWithHighlightsVideo } from './releaseNotesTestUtils.js';
 
@@ -104,21 +116,34 @@ suite('Release notes editor Try This integration', () => {
 		instantiationService.stub(ILogService, new NullLogService());
 		instantiationService.stub(IHostService, { onDidChangeFocus: Event.None, onDidChangeActiveWindow: Event.None });
 		instantiationService.stub(ILifecycleService, { onWillShutdown: Event.None });
-		const webview = new class extends mock<IOverlayWebview>() {
+		const webview = new (class extends mock<IOverlayWebview>() {
 			override readonly container = $('div');
 			override readonly onMessage = onMessage.event;
 			override readonly onDidDispose = onDispose.event;
 			override readonly onDidClickLink = onClick.event;
 			override readonly onDidFocus = Event.None;
 			override readonly onDidBlur = Event.None;
-			override get isFocused() { return focused; }
-			override setHtml(value: string): void { html.push(value); }
-			override setTitle(): void { }
-			override async postMessage(message: object): Promise<boolean> { messages.push(message); return true; }
-			override focus(): void { focusCount++; }
-			override dispose(): void { onDispose.fire(); }
-		};
-		input = store.add(new WebviewInput({ viewType: 'releaseNotes', providedId: undefined, name: 'Release Notes', iconPath: undefined }, webview, new TestThemeService()));
+			override get isFocused() {
+				return focused;
+			}
+			override setHtml(value: string): void {
+				html.push(value);
+			}
+			override setTitle(): void {}
+			override async postMessage(message: object): Promise<boolean> {
+				messages.push(message);
+				return true;
+			}
+			override focus(): void {
+				focusCount++;
+			}
+			override dispose(): void {
+				onDispose.fire();
+			}
+		})();
+		input = store.add(
+			new WebviewInput({ viewType: 'releaseNotes', providedId: undefined, name: 'Release Notes', iconPath: undefined }, webview, new TestThemeService())
+		);
 		activeEditor = input;
 		instantiationService.stub(IWebviewWorkbenchService, {
 			onDidChangeActiveWebviewEditor: Event.None,
@@ -126,25 +151,40 @@ suite('Release notes editor Try This integration', () => {
 				allowFullscreen = info.options.allowFullscreen;
 				return input;
 			},
-			revealWebview: () => undefined,
+			revealWebview: () => undefined
 		});
-		instantiationService.stub(IEditorService, { get activeEditor() { return activeEditor; } });
-		instantiationService.stub(IEditorGroupsService, { activeGroup: new class extends mock<IEditorGroup>() { } });
+		instantiationService.stub(IEditorService, {
+			get activeEditor() {
+				return activeEditor;
+			}
+		});
+		instantiationService.stub(IEditorGroupsService, { activeGroup: new (class extends mock<IEditorGroup>() {})() });
 		instantiationService.stub(ICodeEditorService, {
-			getActiveCodeEditor: () => new class extends mock<ICodeEditor>() {
-				override getModel(): ITextModel {
-					return new class extends mock<ITextModel>() {
-						override readonly uri = URI.file('release-notes.md');
-						override getValue() { return markdown; }
-					};
-				}
-			},
+			getActiveCodeEditor: () =>
+				new (class extends mock<ICodeEditor>() {
+					override getModel(): ITextModel {
+						return new (class extends mock<ITextModel>() {
+							override readonly uri = URI.file('release-notes.md');
+							override getValue() {
+								return markdown;
+							}
+						})();
+					}
+				})()
 		});
 		instantiationService.stub(IOnboardingTryoutService, {
 			onDidChange: changes.event,
-			getTryout: id => id === 'sample' ? { id, trigger: { kind: 'command', commandId: RUN_ONBOARDING_TRYOUT_COMMAND_ID }, presentation: { kind: 'test', payload: {} }, tryout: { title: 'Example', description: 'Description.' } } : undefined,
+			getTryout: id =>
+				id === 'sample'
+					? {
+							id,
+							trigger: { kind: 'command', commandId: RUN_ONBOARDING_TRYOUT_COMMAND_ID },
+							presentation: { kind: 'test', payload: {} },
+							tryout: { title: 'Example', description: 'Description.' }
+						}
+					: undefined,
 			getAvailability: () => availability,
-			run: (id, token) => run(id, token),
+			run: (id, token) => run(id, token)
 		});
 		instantiationService.stub(ICommandService, { executeCommand: stub().resolves(undefined) });
 		instantiationService.stub(INotificationService, new TestNotificationService());
@@ -170,7 +210,11 @@ suite('Release notes editor Try This integration', () => {
 		manager.dispose();
 		const telemetry = new TestExperimentTriggerTelemetryService();
 		const configuration = new TestConfigurationService({ update: { showReleaseNotes: true, showReleaseHighlightsVideo: enabled } });
-		const inspect = stub(configuration, 'inspect').callsFake(() => ({ value: enabled, defaultValue: enabled, ...(explicit ? { userValue: enabled } : {}) }));
+		const inspect = stub(configuration, 'inspect').callsFake(() => ({
+			value: enabled,
+			defaultValue: enabled,
+			...(explicit ? { userValue: enabled } : {})
+		}));
 		store.add(toDisposable(() => inspect.restore()));
 		const request = stub().callsFake(async () => ({ res: { statusCode: 200, headers: {} }, stream: bufferToStream(VSBuffer.fromString(markdown)) }));
 		instantiationService.stub(IConfigurationService, configuration);
@@ -178,10 +222,12 @@ suite('Release notes editor Try This integration', () => {
 		instantiationService.stub(IRequestService, { request });
 		instantiationService.stub(IWorkbenchEnvironmentService, { isBuilt: false, isSessionsWindow: sessionsWindow });
 		instantiationService.stub(IEditorService, {
-			get activeEditor() { return activeEditor; },
+			get activeEditor() {
+				return activeEditor;
+			},
 			visibleEditorPanes: [],
 			onDidActiveEditorChange: Event.None,
-			onDidVisibleEditorsChange: Event.None,
+			onDidVisibleEditorsChange: Event.None
 		});
 		manager = store.add(instantiationService.createInstance(ReleaseNotesManager));
 		return { telemetry, configuration, request };
@@ -191,18 +237,33 @@ suite('Release notes editor Try This integration', () => {
 		const results: { enabled: boolean; explicit: boolean; sessionsWindow: boolean; triggers: string[]; video: boolean }[] = [];
 		markdown = releaseNotesWithHighlightsVideo;
 		for (const enabled of [false, true]) {
-			for (const [explicit, sessionsWindow] of [[false, false], [true, false], [false, true]]) {
+			for (const [explicit, sessionsWindow] of [
+				[false, false],
+				[true, false],
+				[false, true]
+			]) {
 				const { telemetry } = createVideoManager(enabled, explicit, sessionsWindow);
 				await manager.show('1.147.0', false);
 				await manager.show('1.147.0', false);
 				results.push({ enabled, explicit, sessionsWindow, triggers: telemetry.triggers, video: html.at(-1)!.includes('<video') });
 			}
 		}
-		assert.deepStrictEqual(results, [false, true].flatMap(enabled => [[false, false], [true, false], [false, true]].map(([explicit, sessionsWindow]) => ({
-			enabled, explicit, sessionsWindow,
-			triggers: !isWeb && !explicit && !sessionsWindow ? ['config.update.showReleaseHighlightsVideo'] : [],
-			video: !isWeb && !sessionsWindow && enabled,
-		}))));
+		assert.deepStrictEqual(
+			results,
+			[false, true].flatMap(enabled =>
+				[
+					[false, false],
+					[true, false],
+					[false, true]
+				].map(([explicit, sessionsWindow]) => ({
+					enabled,
+					explicit,
+					sessionsWindow,
+					triggers: !isWeb && !explicit && !sessionsWindow ? ['config.update.showReleaseHighlightsVideo'] : [],
+					video: !isWeb && !sessionsWindow && enabled
+				}))
+			)
+		);
 	});
 
 	test('missing videos stay cached until a fresh manager fetches the later revision', async () => {
@@ -214,13 +275,16 @@ suite('Release notes editor Try This integration', () => {
 		const cached = { requests: first.request.callCount, triggers: [...first.telemetry.triggers], video: html.at(-1)!.includes('<video') };
 		const fresh = createVideoManager(true);
 		await manager.show('1.147.0', false);
-		assert.deepStrictEqual({
-			cached,
-			fresh: { requests: fresh.request.callCount, triggers: fresh.telemetry.triggers, video: html.at(-1)!.includes('<video') },
-		}, {
-			cached: { requests: 1, triggers: [], video: false },
-			fresh: { requests: 1, triggers: isWeb ? [] : ['config.update.showReleaseHighlightsVideo'], video: !isWeb },
-		});
+		assert.deepStrictEqual(
+			{
+				cached,
+				fresh: { requests: fresh.request.callCount, triggers: fresh.telemetry.triggers, video: html.at(-1)!.includes('<video') }
+			},
+			{
+				cached: { requests: 1, triggers: [], video: false },
+				fresh: { requests: 1, triggers: isWeb ? [] : ['config.update.showReleaseHighlightsVideo'], video: !isWeb }
+			}
+		);
 	});
 
 	test('preference changes apply on the next opening without rewriting the existing document', async () => {
@@ -229,19 +293,33 @@ suite('Release notes editor Try This integration', () => {
 		await manager.show('1.147.0', true);
 		const before = html.length;
 		await configuration.setUserConfiguration('update.showReleaseHighlightsVideo', true);
-		configuration.onDidChangeConfigurationEmitter.fire({ affectsConfiguration: key => key === 'update.showReleaseHighlightsVideo', affectedKeys: new Set(['update.showReleaseHighlightsVideo']), source: ConfigurationTarget.USER, change: { keys: [], overrides: [] } });
+		configuration.onDidChangeConfigurationEmitter.fire({
+			affectsConfiguration: key => key === 'update.showReleaseHighlightsVideo',
+			affectedKeys: new Set(['update.showReleaseHighlightsVideo']),
+			source: ConfigurationTarget.USER,
+			change: { keys: [], overrides: [] }
+		});
 		const afterChange = html.length;
 		await manager.show('1.147.0', true);
-		assert.deepStrictEqual({ before, afterChange, afterReopen: html.length, video: html.at(-1)!.includes('<video') }, {
-			before: 1, afterChange: 1, afterReopen: 2, video: !isWeb,
-		});
+		assert.deepStrictEqual(
+			{ before, afterChange, afterReopen: html.length, video: html.at(-1)!.includes('<video') },
+			{
+				before: 1,
+				afterChange: 1,
+				afterReopen: 2,
+				video: !isWeb
+			}
+		);
 	});
 
 	test('current-file video previews never trigger the experiment', async () => {
 		markdown = releaseNotesWithHighlightsVideo;
 		const { telemetry } = createVideoManager(true);
 		await manager.show('1.147.0', true);
-		assert.deepStrictEqual({ triggers: telemetry.triggers, productionTelemetry: html.at(-1)!.includes('releaseNotesTelemetrySample') }, { triggers: [], productionTelemetry: false });
+		assert.deepStrictEqual(
+			{ triggers: telemetry.triggers, productionTelemetry: html.at(-1)!.includes('releaseNotesTelemetrySample') },
+			{ triggers: [], productionTelemetry: false }
+		);
 	});
 
 	test('sizes the highlights player beside the bulleted list while keeping the introduction full-width', async () => {
@@ -250,8 +328,16 @@ suite('Release notes editor Try This integration', () => {
 			.replace('## Release highlights', '## Release highlights\n\nIntroduction.')
 			.replace(/<p><a class="release-highlights-video-transcript"[\s\S]*?<\/p>/, '');
 		const rendered = await renderReleaseNotesMarkdown(
-			content, instantiationService.get(IExtensionService), instantiationService.get(ILanguageService),
-			instantiationService.createInstance(SimpleSettingRenderer), 'stable', undefined, undefined, undefined, undefined, { enabled: true },
+			content,
+			instantiationService.get(IExtensionService),
+			instantiationService.get(ILanguageService),
+			instantiationService.createInstance(SimpleSettingRenderer),
+			'stable',
+			undefined,
+			undefined,
+			undefined,
+			undefined,
+			{ enabled: true }
 		);
 		const parser = new mainWindow.DOMParser();
 		const shell = parser.parseFromString(html[0], 'text/html');
@@ -266,7 +352,7 @@ suite('Release notes editor Try This integration', () => {
 			'--vscode-spacing-size160': '16px',
 			'--vscode-spacing-size200': '20px',
 			'--vscode-fontSize-heading2': '18px',
-			'--vscode-fontWeight-semiBold': '600',
+			'--vscode-fontWeight-semiBold': '600'
 		})) {
 			container.style.setProperty(name, value);
 		}
@@ -287,17 +373,28 @@ suite('Release notes editor Try This integration', () => {
 		bullets.style.lineHeight = '24px';
 		const widths = [320, 663, 664, 900];
 		const itemCounts = [1, 5, 12];
-		const results: { width: number; items: number; aligned: boolean; sized: boolean; aspectRatio: boolean; fullWidthIntro: boolean; belowIntro: boolean; fits: boolean }[] = [];
+		const results: {
+			width: number;
+			items: number;
+			aligned: boolean;
+			sized: boolean;
+			aspectRatio: boolean;
+			fullWidthIntro: boolean;
+			belowIntro: boolean;
+			fits: boolean;
+		}[] = [];
 		for (const width of widths) {
 			card.style.width = `${width}px`;
 			for (const items of itemCounts) {
-				bullets.replaceChildren(...Array.from({ length: items }, (_, index) => {
-					const li = mainWindow.document.createElement('li');
-					const p = mainWindow.document.createElement('p');
-					p.textContent = `Highlight item ${index + 1}.`;
-					li.append(p);
-					return li;
-				}));
+				bullets.replaceChildren(
+					...Array.from({ length: items }, (_, index) => {
+						const li = mainWindow.document.createElement('li');
+						const p = mainWindow.document.createElement('p');
+						p.textContent = `Highlight item ${index + 1}.`;
+						li.append(p);
+						return li;
+					})
+				);
 				await new Promise<void>(resolve => mainWindow.requestAnimationFrame(() => resolve()));
 				const introBox = intro.getBoundingClientRect();
 				const rowBox = layout.getBoundingClientRect();
@@ -305,21 +402,34 @@ suite('Release notes editor Try This integration', () => {
 				const videoBox = video.getBoundingClientRect();
 				const firstBulletBox = bullets.firstElementChild!.getBoundingClientRect();
 				const columns = width >= 664;
-				const expectedWidth = columns ? Math.min(media.getBoundingClientRect().width, Math.max(280, textBox.height * 16 / 9)) : width;
+				const expectedWidth = columns ? Math.min(media.getBoundingClientRect().width, Math.max(280, (textBox.height * 16) / 9)) : width;
 				results.push({
-					width, items,
+					width,
+					items,
 					aligned: columns ? Math.abs(videoBox.top - firstBulletBox.top) < 1 : videoBox.top >= textBox.bottom + 23,
 					sized: Math.abs(videoBox.width - expectedWidth) < 1,
 					aspectRatio: Math.abs(videoBox.width / videoBox.height - 16 / 9) < 0.01,
 					fullWidthIntro: Math.abs(introBox.width - rowBox.width) < 1,
 					belowIntro: rowBox.top >= introBox.bottom + 15,
-					fits: videoBox.left >= rowBox.left && videoBox.right <= rowBox.right + 1,
+					fits: videoBox.left >= rowBox.left && videoBox.right <= rowBox.right + 1
 				});
 			}
 		}
-		assert.deepStrictEqual(results, widths.flatMap(width => itemCounts.map(items => ({
-			width, items, aligned: true, sized: true, aspectRatio: true, fullWidthIntro: true, belowIntro: true, fits: true,
-		}))));
+		assert.deepStrictEqual(
+			results,
+			widths.flatMap(width =>
+				itemCounts.map(items => ({
+					width,
+					items,
+					aligned: true,
+					sized: true,
+					aspectRatio: true,
+					fullWidthIntro: true,
+					belowIntro: true,
+					fits: true
+				}))
+			)
+		);
 	});
 
 	test('toggles highlights video playback on primary surface clicks without affecting keyboard or secondary clicks', () => {
@@ -352,13 +462,16 @@ suite('Release notes editor Try This integration', () => {
 		video.dispatchEvent(primary2);
 		video.dispatchEvent(keyboard);
 		video.dispatchEvent(secondary);
-		assert.deepStrictEqual({
-			calls,
-			prevented: [primary1.defaultPrevented, primary2.defaultPrevented, keyboard.defaultPrevented, secondary.defaultPrevented],
-		}, {
-			calls: ['play', 'pause'],
-			prevented: [true, true, false, false],
-		});
+		assert.deepStrictEqual(
+			{
+				calls,
+				prevented: [primary1.defaultPrevented, primary2.defaultPrevented, keyboard.defaultPrevented, secondary.defaultPrevented]
+			},
+			{
+				calls: ['play', 'pause'],
+				prevented: [true, true, false, false]
+			}
+		);
 	});
 
 	test('preserves the CSP and only extends the existing command allowlist with the dispatcher', async () => {
@@ -368,16 +481,22 @@ suite('Release notes editor Try This integration', () => {
 			onClick.fire(`command:${command}`);
 		}
 		await timeout(0);
-		assert.deepStrictEqual({
-			csp: html[0].includes('default-src \'none\'; img-src https: data:; media-src https:; style-src \'nonce-'),
-			allowFullscreen,
-			scripts: (html[0].match(/<script /g) ?? []).length,
-			untrustedScript: html[0].includes('untrustedScript()'),
-			options: open.getCalls().map(call => call.args[1]),
-		}, {
-			csp: true, allowFullscreen: true, scripts: 2, untrustedScript: false,
-			options: Array(3).fill({ allowCommands: ['workbench.action.openSettings', 'summarize.release.notes', RUN_ONBOARDING_TRYOUT_COMMAND_ID] }),
-		});
+		assert.deepStrictEqual(
+			{
+				csp: html[0].includes(`default-src 'none'; img-src https: data:; media-src https:; style-src 'nonce-`),
+				allowFullscreen,
+				scripts: (html[0].match(/<script /g) ?? []).length,
+				untrustedScript: html[0].includes('untrustedScript()'),
+				options: open.getCalls().map(call => call.args[1])
+			},
+			{
+				csp: true,
+				allowFullscreen: true,
+				scripts: 2,
+				untrustedScript: false,
+				options: Array(3).fill({ allowCommands: ['workbench.action.openSettings', 'summarize.release.notes', RUN_ONBOARDING_TRYOUT_COMMAND_ID] })
+			}
+		);
 	});
 
 	test('fenced code and code links remain independent of the webview inline-code tint', async () => {
@@ -396,7 +515,7 @@ suite('Release notes editor Try This integration', () => {
 			'--vscode-textPreformat-foreground': '#3b3b3b',
 			'--vscode-textCodeBlock-background': '#ececec',
 			'--vscode-textLink-foreground': '#0069cc',
-			'--text-link-decoration': 'none',
+			'--text-link-decoration': 'none'
 		})) {
 			container.style.setProperty(name, color);
 		}
@@ -410,19 +529,22 @@ suite('Release notes editor Try This integration', () => {
 		const blockCode = pre.querySelector('code')!;
 		const inline = shadow.querySelector('p > code')!;
 		const linkCode = shadow.querySelector('a code')!;
-		assert.deepStrictEqual({
-			blockBackground: getWindow(pre).getComputedStyle(pre).backgroundColor,
-			codeBackground: getWindow(blockCode).getComputedStyle(blockCode).backgroundColor,
-			inlineBackground: getWindow(inline).getComputedStyle(inline).backgroundColor,
-			linkColor: getWindow(linkCode).getComputedStyle(linkCode).color,
-			linkDecoration: getWindow(linkCode).getComputedStyle(linkCode).textDecorationLine,
-		}, {
-			blockBackground: 'rgb(236, 236, 236)',
-			codeBackground: 'rgba(0, 0, 0, 0)',
-			inlineBackground: 'rgba(0, 0, 0, 0.12)',
-			linkColor: 'rgb(59, 59, 59)',
-			linkDecoration: 'underline',
-		});
+		assert.deepStrictEqual(
+			{
+				blockBackground: getWindow(pre).getComputedStyle(pre).backgroundColor,
+				codeBackground: getWindow(blockCode).getComputedStyle(blockCode).backgroundColor,
+				inlineBackground: getWindow(inline).getComputedStyle(inline).backgroundColor,
+				linkColor: getWindow(linkCode).getComputedStyle(linkCode).color,
+				linkDecoration: getWindow(linkCode).getComputedStyle(linkCode).textDecorationLine
+			},
+			{
+				blockBackground: 'rgb(236, 236, 236)',
+				codeBackground: 'rgba(0, 0, 0, 0)',
+				inlineBackground: 'rgba(0, 0, 0, 0.12)',
+				linkColor: 'rgb(59, 59, 59)',
+				linkDecoration: 'underline'
+			}
+		);
 	});
 
 	test('renders standalone kbstyle modifiers with the modifier labels of keybindings', async () => {
@@ -431,7 +553,10 @@ suite('Release notes editor Try This integration', () => {
 		const document = new mainWindow.DOMParser().parseFromString(html[0], 'text/html');
 		assert.deepStrictEqual(
 			Array.from(document.querySelectorAll('code[title]'), code => [code.getAttribute('title'), code.textContent]),
-			[['Cmd', UILabelProvider.modifierLabels[OS].metaKey], ['Ctrl', UILabelProvider.modifierLabels[OS].ctrlKey]],
+			[
+				['Cmd', UILabelProvider.modifierLabels[OS].metaKey],
+				['Ctrl', UILabelProvider.modifierLabels[OS].ctrlKey]
+			]
 		);
 	});
 
@@ -442,13 +567,21 @@ suite('Release notes editor Try This integration', () => {
 		availability = { kind: 'hidden' };
 		changes.fire();
 		changes.fire();
-		assert.deepStrictEqual({ htmlWrites: html.length, messages }, {
-			htmlWrites: 1,
-			messages: [{
-				type: 'releaseNotesTryouts', documentId: documentId(),
-				states: [{ id: 'sample', index: 0, kind: 'hidden', label: '', ariaLabel: '', href: '', message: '', setupLabel: '', setupAriaLabel: '' }],
-			}],
-		});
+		assert.deepStrictEqual(
+			{ htmlWrites: html.length, messages },
+			{
+				htmlWrites: 1,
+				messages: [
+					{
+						type: 'releaseNotesTryouts',
+						documentId: documentId(),
+						states: [
+							{ id: 'sample', index: 0, kind: 'hidden', label: '', ariaLabel: '', href: '', message: '', setupLabel: '', setupAriaLabel: '' }
+						]
+					}
+				]
+			}
+		);
 	});
 
 	test('retokenizes code metadata on a theme change without replacing the document or cancelling a tryout', async () => {
@@ -456,18 +589,25 @@ suite('Release notes editor Try This integration', () => {
 		const language = 'release-notes-theme-test';
 		store.add(languageService.registerLanguage({ id: language }));
 		const languageId = languageService.languageIdCodec.encodeLanguageId(language);
-		let theme = TokenTheme.createFromRawTokenTheme([
-			{ token: '', foreground: 'cccccc', background: '000000' },
-			{ token: 'keyword', foreground: 'ff0000' },
-		], []);
+		let theme = TokenTheme.createFromRawTokenTheme(
+			[
+				{ token: '', foreground: 'cccccc', background: '000000' },
+				{ token: 'keyword', foreground: 'ff0000' }
+			],
+			[]
+		);
 		const originalColorMap = TokenizationRegistry.getColorMap();
 		store.add(toDisposable(() => TokenizationRegistry.setColorMap(originalColorMap!)));
 		TokenizationRegistry.setColorMap(theme.getColorMap());
-		store.add(TokenizationRegistry.register(language, {
-			getInitialState: () => NullState,
-			tokenize: () => { throw new Error('Only encoded tokenization is used'); },
-			tokenizeEncoded: () => new EncodedTokenizationResult(new Uint32Array([0, theme.match(languageId, 'keyword')]), [], NullState),
-		}));
+		store.add(
+			TokenizationRegistry.register(language, {
+				getInitialState: () => NullState,
+				tokenize: () => {
+					throw new Error('Only encoded tokenization is used');
+				},
+				tokenizeEncoded: () => new EncodedTokenizationResult(new Uint32Array([0, theme.match(languageId, 'keyword')]), [], NullState)
+			})
+		);
 		markdown += `\n\`\`\`${language}\nconst value = "<script>untrusted()</script>";\n\`\`\``;
 		await manager.show('1.100.0', true);
 		const originalDocumentId = documentId();
@@ -477,17 +617,19 @@ suite('Release notes editor Try This integration', () => {
 		safeSetInnerHtml(container, html[0], {
 			allowedLinkProtocols: { override: [Schemas.command] },
 			allowedTags: { augment: ['button'] },
-			allowedAttributes: { augment: ['class', 'id', 'hidden'] },
+			allowedAttributes: { augment: ['class', 'id', 'hidden'] }
 		});
 		container.appendChild($('style', { id: 'release-notes-tokenization' }));
 		const spacer = container.appendChild($('div'));
 		spacer.style.height = '2000px';
 		mainWindow.document.body.appendChild(container);
 		store.add(toDisposable(() => container.remove()));
-		const targetDocument = new class extends mock<Document>() {
+		const targetDocument = new (class extends mock<Document>() {
 			override readonly scrollingElement = container;
-			override getElementById(id: string) { return container.querySelector<HTMLElement>(`#${id}`); }
-		};
+			override getElementById(id: string) {
+				return container.querySelector<HTMLElement>(`#${id}`);
+			}
+		})();
 		const code = container.querySelector('pre code')!;
 		const initialClass = code.querySelector('span')?.className;
 		const link = container.querySelector<HTMLAnchorElement>('.release-notes-tryout-link')!;
@@ -501,44 +643,53 @@ suite('Release notes editor Try This integration', () => {
 		onMessage.fire({ message: { type: 'releaseNotesTryout', documentId: originalDocumentId, id: 'sample', index: 0, action: 'run' } });
 		messages.length = 0;
 
-		theme = TokenTheme.createFromRawTokenTheme([
-			{ token: '', foreground: '000000', background: 'ffffff' },
-			{ token: 'comment', foreground: '00aa00' },
-			{ token: 'keyword', foreground: '0000ff', fontStyle: 'bold' },
-		], []);
+		theme = TokenTheme.createFromRawTokenTheme(
+			[
+				{ token: '', foreground: '000000', background: 'ffffff' },
+				{ token: 'comment', foreground: '00aa00' },
+				{ token: 'keyword', foreground: '0000ff', fontStyle: 'bold' }
+			],
+			[]
+		);
 		TokenizationRegistry.setColorMap(theme.getColorMap());
 		await timeout(0);
-		const update = messages.find((message): message is Parameters<typeof applyReleaseNotesTokenization>[1] & { type: string; documentId: string } => 'type' in message && message.type === 'releaseNotesTokenization')!;
+		const update = messages.find(
+			(message): message is Parameters<typeof applyReleaseNotesTokenization>[1] & { type: string; documentId: string } =>
+				'type' in message && message.type === 'releaseNotesTokenization'
+		)!;
 		// Set the scroll position after the async work so only retokenization can change it.
 		container.scrollTop = 75;
 		const scrollTop = container.scrollTop;
 		applyReleaseNotesTokenization(targetDocument, update);
 
-		assert.deepStrictEqual({
-			initialClass,
-			updatedClass: code.querySelector('span')?.className,
-			updatedColor: update.value.includes('.mtk4 { color: #0000ff; }'),
-			codeText: code.textContent?.trim(),
-			activeMarkup: code.querySelectorAll('script').length,
-			htmlWrites: html.length,
-			sameDocument: update.documentId === originalDocumentId,
-			sameLink: container.querySelector('a') === link,
-			focused: mainWindow.document.activeElement === link,
-			scrollTop: container.scrollTop,
-			cancelled: token?.isCancellationRequested,
-		}, {
-			initialClass: 'mtk3',
-			updatedClass: 'mtk4 mtkb',
-			updatedColor: true,
-			codeText: 'const value = "<script>untrusted()</script>";',
-			activeMarkup: 0,
-			htmlWrites: 1,
-			sameDocument: true,
-			sameLink: true,
-			focused: true,
-			scrollTop,
-			cancelled: false,
-		});
+		assert.deepStrictEqual(
+			{
+				initialClass,
+				updatedClass: code.querySelector('span')?.className,
+				updatedColor: update.value.includes('.mtk4 { color: #0000ff; }'),
+				codeText: code.textContent?.trim(),
+				activeMarkup: code.querySelectorAll('script').length,
+				htmlWrites: html.length,
+				sameDocument: update.documentId === originalDocumentId,
+				sameLink: container.querySelector('a') === link,
+				focused: mainWindow.document.activeElement === link,
+				scrollTop: container.scrollTop,
+				cancelled: token?.isCancellationRequested
+			},
+			{
+				initialClass: 'mtk3',
+				updatedClass: 'mtk4 mtkb',
+				updatedColor: true,
+				codeText: 'const value = "<script>untrusted()</script>";',
+				activeMarkup: 0,
+				htmlWrites: 1,
+				sameDocument: true,
+				sameLink: true,
+				focused: true,
+				scrollTop,
+				cancelled: false
+			}
+		);
 		await pending.complete({ kind: 'opened' });
 		await timeout(0);
 	});
@@ -560,9 +711,16 @@ suite('Release notes editor Try This integration', () => {
 		onMessage.fire({ message: { type: 'releaseNotesTryout', documentId: oldDocument, id: 'sample', index: 0, action: 'run' } });
 		await pending.complete({ kind: 'cancelled' });
 		await timeout(0);
-		assert.deepStrictEqual({ runs, cancelled: token?.isCancellationRequested, changedDocument: documentId() !== oldDocument, messages, focusCount }, {
-			runs: 1, cancelled: true, changedDocument: true, messages: [], focusCount: 0,
-		});
+		assert.deepStrictEqual(
+			{ runs, cancelled: token?.isCancellationRequested, changedDocument: documentId() !== oldDocument, messages, focusCount },
+			{
+				runs: 1,
+				cancelled: true,
+				changedDocument: true,
+				messages: [],
+				focusCount: 0
+			}
+		);
 	});
 
 	test('closing the source while rendering prevents late HTML writes', async () => {
@@ -596,30 +754,43 @@ suite('Release notes editor Try This integration', () => {
 		const unfocused = instantiationService.invokeFunction(accessor => help.getProvider(accessor));
 		activeEditor = undefined;
 		provider.onClose();
-		assert.deepStrictEqual({
-			releaseNotes: matches('releaseNotes', false),
-			find: matches('releaseNotes', true),
-			other: matches('otherWebview', false),
-			id: provider.id,
-			verbosity: provider.verbositySettingKey,
-			unsentChat: provider.provideContent().includes('do not send it automatically'),
-			otherWindow: provider.provideContent().includes('another editor or window'),
-			explicitSetup: provider.provideContent().includes('Setup does not automatically run the example'),
-			customLabels: provider.provideContent().includes('custom labels'),
-			currentSection: provider.provideContent().includes('does not move keyboard focus'),
-			videoControls: provider.provideContent().includes('Tab to the video player to reach its native controls, then use them to play or pause, seek, or change the volume'),
-			noDisclosureControl: !provider.provideContent().includes('Press Enter or Space on Watch release highlights'),
-			unfocused, focusCount,
-		}, {
-			releaseNotes: true, find: false, other: false,
-			id: AccessibleViewProviderId.ReleaseNotes, verbosity: AccessibilityVerbositySettingId.ReleaseNotes,
-			unsentChat: true, otherWindow: true, explicitSetup: true, customLabels: true,
-			currentSection: true,
-			videoControls: true, noDisclosureControl: true,
-			unfocused: undefined, focusCount: 1,
-		});
+		assert.deepStrictEqual(
+			{
+				releaseNotes: matches('releaseNotes', false),
+				find: matches('releaseNotes', true),
+				other: matches('otherWebview', false),
+				id: provider.id,
+				verbosity: provider.verbositySettingKey,
+				unsentChat: provider.provideContent().includes('do not send it automatically'),
+				otherWindow: provider.provideContent().includes('another editor or window'),
+				explicitSetup: provider.provideContent().includes('Setup does not automatically run the example'),
+				customLabels: provider.provideContent().includes('custom labels'),
+				currentSection: provider.provideContent().includes('does not move keyboard focus'),
+				videoControls: provider
+					.provideContent()
+					.includes('Tab to the video player to reach its native controls, then use them to play or pause, seek, or change the volume'),
+				noDisclosureControl: !provider.provideContent().includes('Press Enter or Space on Watch release highlights'),
+				unfocused,
+				focusCount
+			},
+			{
+				releaseNotes: true,
+				find: false,
+				other: false,
+				id: AccessibleViewProviderId.ReleaseNotes,
+				verbosity: AccessibilityVerbositySettingId.ReleaseNotes,
+				unsentChat: true,
+				otherWindow: true,
+				explicitSetup: true,
+				customLabels: true,
+				currentSection: true,
+				videoControls: true,
+				noDisclosureControl: true,
+				unfocused: undefined,
+				focusCount: 1
+			}
+		);
 	});
-
 });
 
 suite('Release notes navigation', () => {
@@ -639,7 +810,11 @@ suite('Release notes navigation', () => {
 				store.add(toDisposable(() => mainWindow.URL.revokeObjectURL(url)));
 				const iframe = $<HTMLIFrameElement>('iframe', { src: url });
 				const loaded = new DeferredPromise<void>();
-				store.add(addDisposableListener(iframe, 'load', () => { loaded.complete(); }));
+				store.add(
+					addDisposableListener(iframe, 'load', () => {
+						loaded.complete();
+					})
+				);
 				iframe.style.position = 'fixed';
 				iframe.style.top = '0';
 				iframe.style.left = '0';
@@ -662,17 +837,21 @@ suite('Release notes navigation', () => {
 							this.notify = () => callback([], this);
 							resizeObservers.add(this.notify);
 						}
-						observe(): void { }
-						unobserve(): void { }
-						disconnect(): void { resizeObservers.delete(this.notify); }
+						observe(): void {}
+						unobserve(): void {}
+						disconnect(): void {
+							resizeObservers.delete(this.notify);
+						}
 					},
 					requestAnimationFrame: callback => {
 						frames.set(++nextFrame, callback);
 						return nextFrame;
 					},
-					cancelAnimationFrame: handle => { frames.delete(handle); },
+					cancelAnimationFrame: handle => {
+						frames.delete(handle);
+					},
 					addEventListener: (...args: Parameters<Window['addEventListener']>) => targetWindow.addEventListener(...args),
-					removeEventListener: (...args: Parameters<Window['removeEventListener']>) => targetWindow.removeEventListener(...args),
+					removeEventListener: (...args: Parameters<Window['removeEventListener']>) => targetWindow.removeEventListener(...args)
 				});
 				targetDocument.documentElement.style.overflowAnchor = 'none';
 				targetDocument.body.style.margin = '0';
@@ -740,15 +919,18 @@ suite('Release notes navigation', () => {
 				targetWindow.scrollTo(0, 0);
 				await render();
 				states.push(current());
-				assert.deepStrictEqual({
-					states,
-					focused: targetDocument.activeElement === links[0],
-					url: targetWindow.location.href,
-				}, {
-					states: [[], ['first'], ['first'], ['second'], ['first'], []],
-					focused: true,
-					url,
-				});
+				assert.deepStrictEqual(
+					{
+						states,
+						focused: targetDocument.activeElement === links[0],
+						url: targetWindow.location.href
+					},
+					{
+						states: [[], ['first'], ['first'], ['second'], ['first'], []],
+						focused: true,
+						url
+					}
+				);
 			});
 
 			test('uses restored scroll positions and keeps the final section current at the bottom', async () => {
@@ -766,14 +948,21 @@ suite('Release notes navigation', () => {
 				links[1].setAttribute('href', '#second%3A%20section');
 				initialize();
 				const navigated = new DeferredPromise<void>();
-				store.add(addDisposableListener(targetWindow, 'hashchange', () => { navigated.complete(); }));
+				store.add(
+					addDisposableListener(targetWindow, 'hashchange', () => {
+						navigated.complete();
+					})
+				);
 				links[1].click();
 				await navigated.p;
 				await render();
-				assert.deepStrictEqual({ current: current(), hash: targetWindow.location.hash }, {
-					current: ['second'],
-					hash: '#second%3A%20section',
-				});
+				assert.deepStrictEqual(
+					{ current: current(), hash: targetWindow.location.hash },
+					{
+						current: ['second'],
+						hash: '#second%3A%20section'
+					}
+				);
 			});
 
 			test('bounds heading layout reads for a long table of contents', async () => {
@@ -794,13 +983,16 @@ suite('Release notes navigation', () => {
 				});
 				initialize();
 				await render();
-				assert.deepStrictEqual({
-					current: current(),
-					layoutReads: layoutReads.reduce((count, read) => count + read.callCount, 0),
-				}, {
-					current: ['section-96'],
-					layoutReads: 7,
-				});
+				assert.deepStrictEqual(
+					{
+						current: current(),
+						layoutReads: layoutReads.reduce((count, read) => count + read.callCount, 0)
+					},
+					{
+						current: ['section-96'],
+						layoutReads: 7
+					}
+				);
 			});
 
 			test('updates when content above the reading position changes height', async () => {
@@ -848,9 +1040,14 @@ suite('Release notes navigation', () => {
 				targetWindow.dispatchEvent(new targetWindow.Event('resize'));
 				targetDocument.getElementById('first')!.nextElementSibling!.setAttribute('style', 'height: 700px; margin: 0');
 				await render();
-				assert.deepStrictEqual({ current: current(), frames: frames.size, observers: resizeObservers.size }, {
-					current: ['first'], frames: 0, observers: 0,
-				});
+				assert.deepStrictEqual(
+					{ current: current(), frames: frames.size, observers: resizeObservers.size },
+					{
+						current: ['first'],
+						frames: 0,
+						observers: 0
+					}
+				);
 			});
 		});
 	}

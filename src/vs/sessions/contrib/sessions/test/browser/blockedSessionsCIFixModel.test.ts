@@ -24,7 +24,6 @@ import { ISession, ISessionArtifact, ISessionWorkspace, SessionArtifactKind } fr
 import { BlockedSessionsCIFixModel } from '../../browser/blockedSessionsCIFixModel.js';
 
 suite('BlockedSessionsCIFixModel', () => {
-
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 
 	interface ITestPullRequest {
@@ -37,60 +36,104 @@ suite('BlockedSessionsCIFixModel', () => {
 	 * recorded `owner/dependency#3` as an artifact.
 	 */
 	function getCIFix(primary: ITestPullRequest, recorded: ITestPullRequest, agentMerge?: ISessionAgentMergeConfiguration): ISessionCIFixState | undefined {
-		const pullRequests = new Map<string, ITestPullRequest>([['owner/repo/7', primary], ['owner/dependency/3', recorded]]);
-		const reference = <T>(object: T) => ({ object, dispose: () => { } });
-		const gitHubService = new class extends mock<IGitHubService>() {
+		const pullRequests = new Map<string, ITestPullRequest>([
+			['owner/repo/7', primary],
+			['owner/dependency/3', recorded]
+		]);
+		const reference = <T>(object: T) => ({ object, dispose: () => {} });
+		const gitHubService = new (class extends mock<IGitHubService>() {
 			override createPullRequestModelReference(owner: string, repo: string, prNumber: number): IReference<GitHubPullRequestModel> {
 				const pullRequest = pullRequests.get(`${owner}/${repo}/${prNumber}`)!.pullRequest;
-				return reference(upcastPartial<GitHubPullRequestModel>({ pullRequest: constObservable({ number: prNumber, headSha: `sha${prNumber}`, isDraft: false, state: GitHubPullRequestState.Open, ...pullRequest } as IGitHubPullRequest) }));
+				return reference(
+					upcastPartial<GitHubPullRequestModel>({
+						pullRequest: constObservable({
+							number: prNumber,
+							headSha: `sha${prNumber}`,
+							isDraft: false,
+							state: GitHubPullRequestState.Open,
+							...pullRequest
+						} as IGitHubPullRequest)
+					})
+				);
 			}
 			override createPullRequestCIModelReference(owner: string, repo: string, prNumber: number): IReference<GitHubPullRequestCIModel> {
-				const failed = Array.from({ length: pullRequests.get(`${owner}/${repo}/${prNumber}`)!.failedChecks }, () => upcastPartial<PullRequestCheck>({}));
+				const failed = Array.from({ length: pullRequests.get(`${owner}/${repo}/${prNumber}`)!.failedChecks }, () =>
+					upcastPartial<PullRequestCheck>({})
+				);
 				const requiredChecks: RequiredPullRequestChecks = { everyCheck: false, checks: [], failed, missing: [], pending: false };
-				return reference(upcastPartial<GitHubPullRequestCIModel>({ requiredChecks: constObservable(requiredChecks), fixRequested: constObservable(false) }));
+				return reference(
+					upcastPartial<GitHubPullRequestCIModel>({ requiredChecks: constObservable(requiredChecks), fixRequested: constObservable(false) })
+				);
 			}
-		};
-		const agentMergeService = new class extends mock<ISessionAgentMergeService>() {
+		})();
+		const agentMergeService = new (class extends mock<ISessionAgentMergeService>() {
 			override getConfigurationObservable() {
 				return constObservable(agentMerge);
 			}
-		};
+		})();
 		const root = URI.file('/repo');
 		const session = upcastPartial<ISession>({
-			workspace: constObservable(upcastPartial<ISessionWorkspace>({
-				folders: [{
-					root, workingDirectory: root, name: 'repo', description: undefined,
-					gitRepository: {
-						uri: root, workTreeUri: undefined, baseBranchName: undefined,
-						gitHubInfo: constObservable({ owner: 'owner', repo: 'repo', pullRequest: { number: 7, uri: URI.parse('https://github.com/owner/repo/pull/7') } }),
-					},
-				}],
-			})),
+			workspace: constObservable(
+				upcastPartial<ISessionWorkspace>({
+					folders: [
+						{
+							root,
+							workingDirectory: root,
+							name: 'repo',
+							description: undefined,
+							gitRepository: {
+								uri: root,
+								workTreeUri: undefined,
+								baseBranchName: undefined,
+								gitHubInfo: constObservable({
+									owner: 'owner',
+									repo: 'repo',
+									pullRequest: { number: 7, uri: URI.parse('https://github.com/owner/repo/pull/7') }
+								})
+							}
+						}
+					]
+				})
+			),
 			artifacts: constObservable<readonly ISessionArtifact[]>([
-				{ id: 'dependency', kind: SessionArtifactKind.PullRequest, label: 'Dependency PR', isArtifact: true, isGitHub: true, link: URI.parse('https://github.com/owner/dependency/pull/3') },
-			]),
+				{
+					id: 'dependency',
+					kind: SessionArtifactKind.PullRequest,
+					label: 'Dependency PR',
+					isArtifact: true,
+					isGitHub: true,
+					link: URI.parse('https://github.com/owner/dependency/pull/3')
+				}
+			])
 		});
-		const model = store.add(new BlockedSessionsCIFixModel(gitHubService, new class extends mock<IChatService>() { }, new NullLogService(), agentMergeService));
+		const model = store.add(
+			new BlockedSessionsCIFixModel(gitHubService, new (class extends mock<IChatService>() {})(), new NullLogService(), agentMergeService)
+		);
 		let state: ISessionCIFixState | undefined;
-		autorun(reader => { state = model.getCIFix(session).read(reader); }).dispose();
+		autorun(reader => {
+			state = model.getCIFix(session).read(reader);
+		}).dispose();
 		return state;
 	}
 
 	test('fixes the failing pull request whose failure blocks the session', () => {
 		const recorded = { pullRequest: {}, failedChecks: 2 };
 		const fixingCI = { enabled: true, actions: { ...defaultAgentMergeConfiguration, fixCI: true } };
-		assert.deepStrictEqual({
-			openPrimary: getCIFix({ pullRequest: {}, failedChecks: 1 }, recorded),
-			draftPrimary: getCIFix({ pullRequest: { isDraft: true }, failedChecks: 1 }, recorded),
-			mergedPrimary: getCIFix({ pullRequest: { state: GitHubPullRequestState.Merged }, failedChecks: 1 }, recorded),
-			primaryFixedByAgentMerge: getCIFix({ pullRequest: {}, failedChecks: 1 }, recorded, fixingCI),
-			draftRecorded: getCIFix({ pullRequest: { isDraft: true }, failedChecks: 1 }, { pullRequest: { isDraft: true }, failedChecks: 2 }),
-		}, {
-			openPrimary: { failed: 1, pending: 0 },
-			draftPrimary: { failed: 2, pending: 0 },
-			mergedPrimary: { failed: 2, pending: 0 },
-			primaryFixedByAgentMerge: { failed: 2, pending: 0 },
-			draftRecorded: undefined,
-		});
+		assert.deepStrictEqual(
+			{
+				openPrimary: getCIFix({ pullRequest: {}, failedChecks: 1 }, recorded),
+				draftPrimary: getCIFix({ pullRequest: { isDraft: true }, failedChecks: 1 }, recorded),
+				mergedPrimary: getCIFix({ pullRequest: { state: GitHubPullRequestState.Merged }, failedChecks: 1 }, recorded),
+				primaryFixedByAgentMerge: getCIFix({ pullRequest: {}, failedChecks: 1 }, recorded, fixingCI),
+				draftRecorded: getCIFix({ pullRequest: { isDraft: true }, failedChecks: 1 }, { pullRequest: { isDraft: true }, failedChecks: 2 })
+			},
+			{
+				openPrimary: { failed: 1, pending: 0 },
+				draftPrimary: { failed: 2, pending: 0 },
+				mergedPrimary: { failed: 2, pending: 0 },
+				primaryFixedByAgentMerge: { failed: 2, pending: 0 },
+				draftRecorded: undefined
+			}
+		);
 	});
 });

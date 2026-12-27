@@ -14,7 +14,14 @@ import { ContextKeyExpr, ContextKeyExpression, IContext, IContextKeyService, ICo
 import { KeybindingResolver, ResolutionResult, ResultKind } from '../../common/keybindingResolver.js';
 import { ResolvedKeybindingItem } from '../../common/resolvedKeybindingItem.js';
 import { createUSLayoutResolvedKeybinding, TestKeybindingService } from './keybindingsTestUtils.js';
-import { INotification, INotificationService, IPromptChoice, IPromptOptions, IStatusMessageOptions, NoOpNotification } from '../../../notification/common/notification.js';
+import {
+	INotification,
+	INotificationService,
+	IPromptChoice,
+	IPromptOptions,
+	IStatusMessageOptions,
+	NoOpNotification
+} from '../../../notification/common/notification.js';
 
 function createContext(ctx: any) {
 	return {
@@ -25,14 +32,12 @@ function createContext(ctx: any) {
 }
 
 suite('AbstractKeybindingService', () => {
-
 	let createTestKeybindingService: (items: ResolvedKeybindingItem[], contextValue?: any) => TestKeybindingService = null!;
 	let currentContextValue: IContext | null = null;
 	let executeCommandCalls: { commandId: string; args: unknown[] }[] = null!;
 	let showMessageCalls: { sev: Severity; message: any }[] = null!;
 	let statusMessageCalls: string[] | null = null;
 	let statusMessageCallsDisposed: string[] | null = null;
-
 
 	teardown(() => {
 		currentContextValue = null;
@@ -52,11 +57,10 @@ suite('AbstractKeybindingService', () => {
 		statusMessageCallsDisposed = [];
 
 		createTestKeybindingService = (items: ResolvedKeybindingItem[]): TestKeybindingService => {
-
 			const contextKeyService: IContextKeyService = {
 				_serviceBrand: undefined,
 				onDidChangeContext: undefined!,
-				bufferChangeEvents() { },
+				bufferChangeEvents() {},
 				createKey: undefined!,
 				contextMatchesRules: (rules: ContextKeyExpression | null | undefined) => {
 					if (!rules) {
@@ -73,7 +77,7 @@ suite('AbstractKeybindingService', () => {
 				getContext: (target: IContextKeyServiceTarget): any => {
 					return currentContextValue;
 				},
-				updateParent: () => { }
+				updateParent: () => {}
 			};
 
 			const commandService: ICommandService = {
@@ -133,24 +137,14 @@ suite('AbstractKeybindingService', () => {
 				}
 			};
 
-			const resolver = new KeybindingResolver(items, [], () => { });
+			const resolver = new KeybindingResolver(items, [], () => {});
 
 			return new TestKeybindingService(resolver, contextKeyService, commandService, notificationService);
 		};
 	});
 
 	function kbItem(keybinding: number | number[], command: string | null, when?: ContextKeyExpression, repeat?: ContextKeyExpression): ResolvedKeybindingItem {
-		return new ResolvedKeybindingItem(
-			createUSLayoutResolvedKeybinding(keybinding, OS),
-			command,
-			null,
-			when,
-			true,
-			null,
-			false,
-			false,
-			repeat
-		);
+		return new ResolvedKeybindingItem(createUSLayoutResolvedKeybinding(keybinding, OS), command, null, when, true, null, false, false, repeat);
 	}
 
 	function toUsLabel(keybinding: number): string {
@@ -158,18 +152,14 @@ suite('AbstractKeybindingService', () => {
 	}
 
 	suite('simple tests: single- and multi-chord keybindings are dispatched', () => {
-
 		test('a single-chord keybinding is dispatched correctly; this test makes sure the dispatch in general works before we test empty-string/null command ID', () => {
-
 			const key = KeyMod.CtrlCmd | KeyCode.KeyK;
-			const kbService = createTestKeybindingService([
-				kbItem(key, 'myCommand'),
-			]);
+			const kbService = createTestKeybindingService([kbItem(key, 'myCommand')]);
 
 			currentContextValue = createContext({});
 			const shouldPreventDefault = kbService.testDispatch(key);
 			assert.deepStrictEqual(shouldPreventDefault, true);
-			assert.deepStrictEqual(executeCommandCalls, ([{ commandId: 'myCommand', args: [null] }]));
+			assert.deepStrictEqual(executeCommandCalls, [{ commandId: 'myCommand', args: [null] }]);
 			assert.deepStrictEqual(showMessageCalls, []);
 			assert.deepStrictEqual(statusMessageCalls, []);
 			assert.deepStrictEqual(statusMessageCallsDisposed, []);
@@ -178,13 +168,10 @@ suite('AbstractKeybindingService', () => {
 		});
 
 		test('a multi-chord keybinding is dispatched correctly', () => {
-
 			const chord0 = KeyMod.CtrlCmd | KeyCode.KeyK;
 			const chord1 = KeyMod.CtrlCmd | KeyCode.KeyI;
 			const key = [chord0, chord1];
-			const kbService = createTestKeybindingService([
-				kbItem(key, 'myCommand'),
-			]);
+			const kbService = createTestKeybindingService([kbItem(key, 'myCommand')]);
 
 			currentContextValue = createContext({});
 
@@ -192,28 +179,23 @@ suite('AbstractKeybindingService', () => {
 			assert.deepStrictEqual(shouldPreventDefault, true);
 			assert.deepStrictEqual(executeCommandCalls, []);
 			assert.deepStrictEqual(showMessageCalls, []);
-			assert.deepStrictEqual(statusMessageCalls, ([`(${toUsLabel(chord0)}) was pressed. Waiting for second key of chord...`]));
+			assert.deepStrictEqual(statusMessageCalls, [`(${toUsLabel(chord0)}) was pressed. Waiting for second key of chord...`]);
 			assert.deepStrictEqual(statusMessageCallsDisposed, []);
 
 			shouldPreventDefault = kbService.testDispatch(chord1);
 			assert.deepStrictEqual(shouldPreventDefault, true);
-			assert.deepStrictEqual(executeCommandCalls, ([{ commandId: 'myCommand', args: [null] }]));
+			assert.deepStrictEqual(executeCommandCalls, [{ commandId: 'myCommand', args: [null] }]);
 			assert.deepStrictEqual(showMessageCalls, []);
-			assert.deepStrictEqual(statusMessageCalls, ([`(${toUsLabel(chord0)}) was pressed. Waiting for second key of chord...`]));
-			assert.deepStrictEqual(statusMessageCallsDisposed, ([`(${toUsLabel(chord0)}) was pressed. Waiting for second key of chord...`]));
+			assert.deepStrictEqual(statusMessageCalls, [`(${toUsLabel(chord0)}) was pressed. Waiting for second key of chord...`]);
+			assert.deepStrictEqual(statusMessageCallsDisposed, [`(${toUsLabel(chord0)}) was pressed. Waiting for second key of chord...`]);
 
 			kbService.dispose();
 		});
 	});
 
 	suite('keybindings with empty-string/null command ID', () => {
-
 		test('a single-chord keybinding with an empty string command ID unbinds the keybinding (shouldPreventDefault = false)', () => {
-
-			const kbService = createTestKeybindingService([
-				kbItem(KeyMod.CtrlCmd | KeyCode.KeyK, 'myCommand'),
-				kbItem(KeyMod.CtrlCmd | KeyCode.KeyK, ''),
-			]);
+			const kbService = createTestKeybindingService([kbItem(KeyMod.CtrlCmd | KeyCode.KeyK, 'myCommand'), kbItem(KeyMod.CtrlCmd | KeyCode.KeyK, '')]);
 
 			// send Ctrl/Cmd + K
 			currentContextValue = createContext({});
@@ -228,11 +210,7 @@ suite('AbstractKeybindingService', () => {
 		});
 
 		test('a single-chord keybinding with a null command ID unbinds the keybinding (shouldPreventDefault = false)', () => {
-
-			const kbService = createTestKeybindingService([
-				kbItem(KeyMod.CtrlCmd | KeyCode.KeyK, 'myCommand'),
-				kbItem(KeyMod.CtrlCmd | KeyCode.KeyK, null),
-			]);
+			const kbService = createTestKeybindingService([kbItem(KeyMod.CtrlCmd | KeyCode.KeyK, 'myCommand'), kbItem(KeyMod.CtrlCmd | KeyCode.KeyK, null)]);
 
 			// send Ctrl/Cmd + K
 			currentContextValue = createContext({});
@@ -247,14 +225,10 @@ suite('AbstractKeybindingService', () => {
 		});
 
 		test('a multi-chord keybinding with an empty-string command ID keeps the keybinding (shouldPreventDefault = true)', () => {
-
 			const chord0 = KeyMod.CtrlCmd | KeyCode.KeyK;
 			const chord1 = KeyMod.CtrlCmd | KeyCode.KeyI;
 			const key = [chord0, chord1];
-			const kbService = createTestKeybindingService([
-				kbItem(key, 'myCommand'),
-				kbItem(key, ''),
-			]);
+			const kbService = createTestKeybindingService([kbItem(key, 'myCommand'), kbItem(key, '')]);
 
 			currentContextValue = createContext({});
 
@@ -262,28 +236,27 @@ suite('AbstractKeybindingService', () => {
 			assert.deepStrictEqual(shouldPreventDefault, true);
 			assert.deepStrictEqual(executeCommandCalls, []);
 			assert.deepStrictEqual(showMessageCalls, []);
-			assert.deepStrictEqual(statusMessageCalls, ([`(${toUsLabel(chord0)}) was pressed. Waiting for second key of chord...`]));
+			assert.deepStrictEqual(statusMessageCalls, [`(${toUsLabel(chord0)}) was pressed. Waiting for second key of chord...`]);
 			assert.deepStrictEqual(statusMessageCallsDisposed, []);
 
 			shouldPreventDefault = kbService.testDispatch(KeyMod.CtrlCmd | KeyCode.KeyI);
 			assert.deepStrictEqual(shouldPreventDefault, true);
 			assert.deepStrictEqual(executeCommandCalls, []);
 			assert.deepStrictEqual(showMessageCalls, []);
-			assert.deepStrictEqual(statusMessageCalls, ([`(${toUsLabel(chord0)}) was pressed. Waiting for second key of chord...`, `The key combination (${toUsLabel(chord0)}, ${toUsLabel(chord1)}) is not a command.`]));
-			assert.deepStrictEqual(statusMessageCallsDisposed, ([`(${toUsLabel(chord0)}) was pressed. Waiting for second key of chord...`]));
+			assert.deepStrictEqual(statusMessageCalls, [
+				`(${toUsLabel(chord0)}) was pressed. Waiting for second key of chord...`,
+				`The key combination (${toUsLabel(chord0)}, ${toUsLabel(chord1)}) is not a command.`
+			]);
+			assert.deepStrictEqual(statusMessageCallsDisposed, [`(${toUsLabel(chord0)}) was pressed. Waiting for second key of chord...`]);
 
 			kbService.dispose();
 		});
 
 		test('a multi-chord keybinding with a null command ID keeps the keybinding (shouldPreventDefault = true)', () => {
-
 			const chord0 = KeyMod.CtrlCmd | KeyCode.KeyK;
 			const chord1 = KeyMod.CtrlCmd | KeyCode.KeyI;
 			const key = [chord0, chord1];
-			const kbService = createTestKeybindingService([
-				kbItem(key, 'myCommand'),
-				kbItem(key, null),
-			]);
+			const kbService = createTestKeybindingService([kbItem(key, 'myCommand'), kbItem(key, null)]);
 
 			currentContextValue = createContext({});
 
@@ -291,26 +264,27 @@ suite('AbstractKeybindingService', () => {
 			assert.deepStrictEqual(shouldPreventDefault, true);
 			assert.deepStrictEqual(executeCommandCalls, []);
 			assert.deepStrictEqual(showMessageCalls, []);
-			assert.deepStrictEqual(statusMessageCalls, ([`(${toUsLabel(chord0)}) was pressed. Waiting for second key of chord...`]));
+			assert.deepStrictEqual(statusMessageCalls, [`(${toUsLabel(chord0)}) was pressed. Waiting for second key of chord...`]);
 			assert.deepStrictEqual(statusMessageCallsDisposed, []);
 
 			shouldPreventDefault = kbService.testDispatch(KeyMod.CtrlCmd | KeyCode.KeyI);
 			assert.deepStrictEqual(shouldPreventDefault, true);
 			assert.deepStrictEqual(executeCommandCalls, []);
 			assert.deepStrictEqual(showMessageCalls, []);
-			assert.deepStrictEqual(statusMessageCalls, ([`(${toUsLabel(chord0)}) was pressed. Waiting for second key of chord...`, `The key combination (${toUsLabel(chord0)}, ${toUsLabel(chord1)}) is not a command.`]));
-			assert.deepStrictEqual(statusMessageCallsDisposed, ([`(${toUsLabel(chord0)}) was pressed. Waiting for second key of chord...`]));
+			assert.deepStrictEqual(statusMessageCalls, [
+				`(${toUsLabel(chord0)}) was pressed. Waiting for second key of chord...`,
+				`The key combination (${toUsLabel(chord0)}, ${toUsLabel(chord1)}) is not a command.`
+			]);
+			assert.deepStrictEqual(statusMessageCallsDisposed, [`(${toUsLabel(chord0)}) was pressed. Waiting for second key of chord...`]);
 
 			kbService.dispose();
 		});
-
 	});
 
 	test('issue #16498: chord mode is quit for invalid chords', () => {
-
 		const kbService = createTestKeybindingService([
 			kbItem(KeyChord(KeyMod.CtrlCmd | KeyCode.KeyK, KeyMod.CtrlCmd | KeyCode.KeyX), 'chordCommand'),
-			kbItem(KeyCode.Backspace, 'simpleCommand'),
+			kbItem(KeyCode.Backspace, 'simpleCommand')
 		]);
 
 		// send Ctrl/Cmd + K
@@ -318,9 +292,7 @@ suite('AbstractKeybindingService', () => {
 		assert.strictEqual(shouldPreventDefault, true);
 		assert.deepStrictEqual(executeCommandCalls, []);
 		assert.deepStrictEqual(showMessageCalls, []);
-		assert.deepStrictEqual(statusMessageCalls, [
-			`(${toUsLabel(KeyMod.CtrlCmd | KeyCode.KeyK)}) was pressed. Waiting for second key of chord...`
-		]);
+		assert.deepStrictEqual(statusMessageCalls, [`(${toUsLabel(KeyMod.CtrlCmd | KeyCode.KeyK)}) was pressed. Waiting for second key of chord...`]);
 		assert.deepStrictEqual(statusMessageCallsDisposed, []);
 		executeCommandCalls = [];
 		showMessageCalls = [];
@@ -335,9 +307,7 @@ suite('AbstractKeybindingService', () => {
 		assert.deepStrictEqual(statusMessageCalls, [
 			`The key combination (${toUsLabel(KeyMod.CtrlCmd | KeyCode.KeyK)}, ${toUsLabel(KeyCode.Backspace)}) is not a command.`
 		]);
-		assert.deepStrictEqual(statusMessageCallsDisposed, [
-			`(${toUsLabel(KeyMod.CtrlCmd | KeyCode.KeyK)}) was pressed. Waiting for second key of chord...`
-		]);
+		assert.deepStrictEqual(statusMessageCallsDisposed, [`(${toUsLabel(KeyMod.CtrlCmd | KeyCode.KeyK)}) was pressed. Waiting for second key of chord...`]);
 		executeCommandCalls = [];
 		showMessageCalls = [];
 		statusMessageCalls = [];
@@ -346,10 +316,12 @@ suite('AbstractKeybindingService', () => {
 		// send backspace
 		shouldPreventDefault = kbService.testDispatch(KeyCode.Backspace);
 		assert.strictEqual(shouldPreventDefault, true);
-		assert.deepStrictEqual(executeCommandCalls, [{
-			commandId: 'simpleCommand',
-			args: [null]
-		}]);
+		assert.deepStrictEqual(executeCommandCalls, [
+			{
+				commandId: 'simpleCommand',
+				args: [null]
+			}
+		]);
 		assert.deepStrictEqual(showMessageCalls, []);
 		assert.deepStrictEqual(statusMessageCalls, []);
 		assert.deepStrictEqual(statusMessageCallsDisposed, []);
@@ -362,7 +334,6 @@ suite('AbstractKeybindingService', () => {
 	});
 
 	test('issue #16833: Keybinding service should not testDispatch on modifier keys', () => {
-
 		const kbService = createTestKeybindingService([
 			kbItem(KeyCode.Ctrl, 'nope'),
 			kbItem(KeyCode.Meta, 'nope'),
@@ -372,7 +343,7 @@ suite('AbstractKeybindingService', () => {
 			kbItem(KeyMod.CtrlCmd, 'nope'),
 			kbItem(KeyMod.WinCtrl, 'nope'),
 			kbItem(KeyMod.Alt, 'nope'),
-			kbItem(KeyMod.Shift, 'nope'),
+			kbItem(KeyMod.Shift, 'nope')
 		]);
 
 		function assertIsIgnored(keybinding: number): void {
@@ -402,46 +373,29 @@ suite('AbstractKeybindingService', () => {
 	});
 
 	test('keybindings are not dispatched while an IME composition is in progress', () => {
-
-		const kbService = createTestKeybindingService([
-			kbItem(KeyCode.Enter, 'enterCommand'),
-		]);
+		const kbService = createTestKeybindingService([kbItem(KeyCode.Enter, 'enterCommand')]);
 
 		// Enter commits the IME composition and belongs to the input method, not to the workbench.
 		const shouldPreventDefaultWhileComposing = kbService.testDispatch(KeyCode.Enter, true);
-		assert.deepStrictEqual(
-			[shouldPreventDefaultWhileComposing, executeCommandCalls],
-			[false, []]
-		);
+		assert.deepStrictEqual([shouldPreventDefaultWhileComposing, executeCommandCalls], [false, []]);
 
 		// `softDispatch` must agree, otherwise callers that ask "will the workbench claim this key?"
 		// prevent the default and then nobody handles the keystroke.
-		assert.strictEqual(
-			kbService.testSoftDispatch(KeyCode.Enter, true).kind,
-			ResultKind.NoMatchingKb
-		);
+		assert.strictEqual(kbService.testSoftDispatch(KeyCode.Enter, true).kind, ResultKind.NoMatchingKb);
 
 		// Once the composition has committed, the very same key runs the command as usual.
 		const shouldPreventDefault = kbService.testDispatch(KeyCode.Enter, false);
-		assert.deepStrictEqual(
-			[shouldPreventDefault, executeCommandCalls],
-			[true, [{ commandId: 'enterCommand', args: [null] }]]
-		);
-		assert.strictEqual(
-			kbService.testSoftDispatch(KeyCode.Enter, false).kind,
-			ResultKind.KbFound
-		);
+		assert.deepStrictEqual([shouldPreventDefault, executeCommandCalls], [true, [{ commandId: 'enterCommand', args: [null] }]]);
+		assert.strictEqual(kbService.testSoftDispatch(KeyCode.Enter, false).kind, ResultKind.KbFound);
 
 		kbService.dispose();
 	});
 
 	test('can trigger command that is sharing keybinding with chord', () => {
-
 		const kbService = createTestKeybindingService([
 			kbItem(KeyChord(KeyMod.CtrlCmd | KeyCode.KeyK, KeyMod.CtrlCmd | KeyCode.KeyX), 'chordCommand'),
-			kbItem(KeyMod.CtrlCmd | KeyCode.KeyK, 'simpleCommand', ContextKeyExpr.has('key1')),
+			kbItem(KeyMod.CtrlCmd | KeyCode.KeyK, 'simpleCommand', ContextKeyExpr.has('key1'))
 		]);
-
 
 		// send Ctrl/Cmd + K
 		currentContextValue = createContext({
@@ -449,10 +403,12 @@ suite('AbstractKeybindingService', () => {
 		});
 		let shouldPreventDefault = kbService.testDispatch(KeyMod.CtrlCmd | KeyCode.KeyK);
 		assert.strictEqual(shouldPreventDefault, true);
-		assert.deepStrictEqual(executeCommandCalls, [{
-			commandId: 'simpleCommand',
-			args: [null]
-		}]);
+		assert.deepStrictEqual(executeCommandCalls, [
+			{
+				commandId: 'simpleCommand',
+				args: [null]
+			}
+		]);
 		assert.deepStrictEqual(showMessageCalls, []);
 		assert.deepStrictEqual(statusMessageCalls, []);
 		assert.deepStrictEqual(statusMessageCallsDisposed, []);
@@ -467,9 +423,7 @@ suite('AbstractKeybindingService', () => {
 		assert.strictEqual(shouldPreventDefault, true);
 		assert.deepStrictEqual(executeCommandCalls, []);
 		assert.deepStrictEqual(showMessageCalls, []);
-		assert.deepStrictEqual(statusMessageCalls, [
-			`(${toUsLabel(KeyMod.CtrlCmd | KeyCode.KeyK)}) was pressed. Waiting for second key of chord...`
-		]);
+		assert.deepStrictEqual(statusMessageCalls, [`(${toUsLabel(KeyMod.CtrlCmd | KeyCode.KeyK)}) was pressed. Waiting for second key of chord...`]);
 		assert.deepStrictEqual(statusMessageCallsDisposed, []);
 		executeCommandCalls = [];
 		showMessageCalls = [];
@@ -480,15 +434,15 @@ suite('AbstractKeybindingService', () => {
 		currentContextValue = createContext({});
 		shouldPreventDefault = kbService.testDispatch(KeyMod.CtrlCmd | KeyCode.KeyX);
 		assert.strictEqual(shouldPreventDefault, true);
-		assert.deepStrictEqual(executeCommandCalls, [{
-			commandId: 'chordCommand',
-			args: [null]
-		}]);
+		assert.deepStrictEqual(executeCommandCalls, [
+			{
+				commandId: 'chordCommand',
+				args: [null]
+			}
+		]);
 		assert.deepStrictEqual(showMessageCalls, []);
 		assert.deepStrictEqual(statusMessageCalls, []);
-		assert.deepStrictEqual(statusMessageCallsDisposed, [
-			`(${toUsLabel(KeyMod.CtrlCmd | KeyCode.KeyK)}) was pressed. Waiting for second key of chord...`
-		]);
+		assert.deepStrictEqual(statusMessageCallsDisposed, [`(${toUsLabel(KeyMod.CtrlCmd | KeyCode.KeyK)}) was pressed. Waiting for second key of chord...`]);
 		executeCommandCalls = [];
 		showMessageCalls = [];
 		statusMessageCalls = [];
@@ -498,21 +452,21 @@ suite('AbstractKeybindingService', () => {
 	});
 
 	test('cannot trigger chord if command is overwriting', () => {
-
 		const kbService = createTestKeybindingService([
 			kbItem(KeyChord(KeyMod.CtrlCmd | KeyCode.KeyK, KeyMod.CtrlCmd | KeyCode.KeyX), 'chordCommand', ContextKeyExpr.has('key1')),
-			kbItem(KeyMod.CtrlCmd | KeyCode.KeyK, 'simpleCommand'),
+			kbItem(KeyMod.CtrlCmd | KeyCode.KeyK, 'simpleCommand')
 		]);
-
 
 		// send Ctrl/Cmd + K
 		currentContextValue = createContext({});
 		let shouldPreventDefault = kbService.testDispatch(KeyMod.CtrlCmd | KeyCode.KeyK);
 		assert.strictEqual(shouldPreventDefault, true);
-		assert.deepStrictEqual(executeCommandCalls, [{
-			commandId: 'simpleCommand',
-			args: [null]
-		}]);
+		assert.deepStrictEqual(executeCommandCalls, [
+			{
+				commandId: 'simpleCommand',
+				args: [null]
+			}
+		]);
 		assert.deepStrictEqual(showMessageCalls, []);
 		assert.deepStrictEqual(statusMessageCalls, []);
 		assert.deepStrictEqual(statusMessageCallsDisposed, []);
@@ -527,10 +481,12 @@ suite('AbstractKeybindingService', () => {
 		});
 		shouldPreventDefault = kbService.testDispatch(KeyMod.CtrlCmd | KeyCode.KeyK);
 		assert.strictEqual(shouldPreventDefault, true);
-		assert.deepStrictEqual(executeCommandCalls, [{
-			commandId: 'simpleCommand',
-			args: [null]
-		}]);
+		assert.deepStrictEqual(executeCommandCalls, [
+			{
+				commandId: 'simpleCommand',
+				args: [null]
+			}
+		]);
 		assert.deepStrictEqual(showMessageCalls, []);
 		assert.deepStrictEqual(statusMessageCalls, []);
 		assert.deepStrictEqual(statusMessageCallsDisposed, []);
@@ -558,19 +514,18 @@ suite('AbstractKeybindingService', () => {
 	});
 
 	test('can have spying command', () => {
-
-		const kbService = createTestKeybindingService([
-			kbItem(KeyMod.CtrlCmd | KeyCode.KeyK, '^simpleCommand'),
-		]);
+		const kbService = createTestKeybindingService([kbItem(KeyMod.CtrlCmd | KeyCode.KeyK, '^simpleCommand')]);
 
 		// send Ctrl/Cmd + K
 		currentContextValue = createContext({});
 		const shouldPreventDefault = kbService.testDispatch(KeyMod.CtrlCmd | KeyCode.KeyK);
 		assert.strictEqual(shouldPreventDefault, false);
-		assert.deepStrictEqual(executeCommandCalls, [{
-			commandId: 'simpleCommand',
-			args: [null]
-		}]);
+		assert.deepStrictEqual(executeCommandCalls, [
+			{
+				commandId: 'simpleCommand',
+				args: [null]
+			}
+		]);
 		assert.deepStrictEqual(showMessageCalls, []);
 		assert.deepStrictEqual(statusMessageCalls, []);
 		assert.deepStrictEqual(statusMessageCallsDisposed, []);
@@ -582,11 +537,11 @@ suite('AbstractKeybindingService', () => {
 		kbService.dispose();
 	});
 
-	suite('keybindings that repeat, like tmux\'s `bind -r`', () => {
-
+	suite(`keybindings that repeat, like tmux's \`bind -r\``, () => {
 		const chord = KeyMod.CtrlCmd | KeyCode.KeyK;
 		const repeat = ContextKeyExpr.not('suggestWidgetVisible');
-		const userItem = (keybinding: number | number[], command: string) => new ResolvedKeybindingItem(createUSLayoutResolvedKeybinding(keybinding, OS), command, null, undefined, false, null, false);
+		const userItem = (keybinding: number | number[], command: string) =>
+			new ResolvedKeybindingItem(createUSLayoutResolvedKeybinding(keybinding, OS), command, null, undefined, false, null, false);
 		type Step = number | ((kbService: TestKeybindingService) => unknown);
 		// Takes `steps`, keys to press or actions, with the keybindings of the Focus and Move commands of editor groups, Ctrl/Cmd+K
 		// Ctrl/Cmd+arrow and Ctrl/Cmd+K arrow, and `overrides`, and returns the commands that ran.
@@ -599,7 +554,7 @@ suite('AbstractKeybindingService', () => {
 				kbItem([chord, KeyCode.LeftArrow], 'moveLeft', undefined, repeat),
 				kbItem([chord, KeyCode.RightArrow], 'moveRight', undefined, repeat),
 				kbItem([chord, KeyCode.UpArrow], 'moveUp'),
-				...overrides,
+				...overrides
 			]);
 			currentContextValue ??= createContext({});
 			for (const step of steps) {
@@ -615,61 +570,136 @@ suite('AbstractKeybindingService', () => {
 
 		test('for a second, which each repeat restarts, the last chord alone runs a keybinding that repeats again, or another of the same chords before and modifiers, where this holds', async () => {
 			// To the millisecond, without timers, which a busy renderer runs late.
-			const at = (time: number) => (s: TestKeybindingService) => s.time = time;
-			assert.deepStrictEqual({
-				timing: await press([chord, KeyCode.RightArrow, KeyCode.LeftArrow, at(999), KeyCode.RightArrow, at(1998), KeyCode.LeftArrow, at(2998), KeyCode.RightArrow]),
-				otherModifiers: await press([chord, KeyMod.CtrlCmd | KeyCode.RightArrow, KeyCode.LeftArrow]),
-				doesNotRepeat: await press([chord, KeyCode.UpArrow, KeyCode.RightArrow]),
-				doesNotHold: await press([chord, KeyCode.RightArrow, () => currentContextValue = createContext({ suggestWidgetVisible: true }), KeyCode.LeftArrow]),
-			}, {
-				timing: ['moveRight', 'moveLeft', 'moveRight', 'moveLeft', 'cursorRight'],
-				otherModifiers: ['focusRight', 'cursorLeft'],
-				doesNotRepeat: ['moveUp', 'cursorRight'],
-				doesNotHold: ['moveRight', 'cursorLeft'],
-			});
+			const at = (time: number) => (s: TestKeybindingService) => (s.time = time);
+			assert.deepStrictEqual(
+				{
+					timing: await press([
+						chord,
+						KeyCode.RightArrow,
+						KeyCode.LeftArrow,
+						at(999),
+						KeyCode.RightArrow,
+						at(1998),
+						KeyCode.LeftArrow,
+						at(2998),
+						KeyCode.RightArrow
+					]),
+					otherModifiers: await press([chord, KeyMod.CtrlCmd | KeyCode.RightArrow, KeyCode.LeftArrow]),
+					doesNotRepeat: await press([chord, KeyCode.UpArrow, KeyCode.RightArrow]),
+					doesNotHold: await press([
+						chord,
+						KeyCode.RightArrow,
+						() => (currentContextValue = createContext({ suggestWidgetVisible: true })),
+						KeyCode.LeftArrow
+					])
+				},
+				{
+					timing: ['moveRight', 'moveLeft', 'moveRight', 'moveLeft', 'cursorRight'],
+					otherModifiers: ['focusRight', 'cursorLeft'],
+					doesNotRepeat: ['moveUp', 'cursorRight'],
+					doesNotHold: ['moveRight', 'cursorLeft']
+				}
+			);
 		});
 
 		test('a keybinding of a user or an extension wins over a repeat, even one that starts a chord, and a keybinding that a user removed or added does not repeat', async () => {
-			const extensionItem = new ResolvedKeybindingItem(createUSLayoutResolvedKeybinding(KeyMod.CtrlCmd | KeyCode.LeftArrow, OS), 'extensionCommand', null, undefined, true, 'publisher.extension', false);
-			assert.deepStrictEqual({
-				winners: await press(
-					[chord, KeyCode.RightArrow, KeyCode.LeftArrow, KeyCode.KeyX, chord, KeyCode.RightArrow, KeyCode.RightArrow, chord, KeyMod.CtrlCmd | KeyCode.RightArrow, KeyMod.CtrlCmd | KeyCode.LeftArrow],
-					userItem([KeyCode.LeftArrow, KeyCode.KeyX], 'userChord'), userItem(KeyCode.RightArrow, 'userRight'), extensionItem,
-				),
-				// A default that the user's keybinding of its alias's source gives it.
-				alias: await press([chord, KeyCode.RightArrow, KeyCode.LeftArrow, KeyCode.KeyX], ...KeybindingResolver.applyAliases([], [userItem([KeyCode.LeftArrow, KeyCode.KeyX], 'source')], [{ command: 'alias', source: 'source', when: ContextKeyExpr.true() }]).overrides),
-				userChords: await press([chord, KeyCode.RightArrow, KeyCode.LeftArrow, chord, KeyCode.DownArrow, KeyCode.RightArrow], userItem([chord, KeyCode.LeftArrow], '-moveLeft'), userItem([chord, KeyCode.DownArrow], 'moveDown')),
-			}, {
-				winners: ['moveRight', 'userChord', 'moveRight', 'userRight', 'focusRight', 'extensionCommand'],
-				alias: ['moveRight', 'alias'],
-				userChords: ['moveRight', 'cursorLeft', 'moveDown', 'cursorRight'],
-			});
+			const extensionItem = new ResolvedKeybindingItem(
+				createUSLayoutResolvedKeybinding(KeyMod.CtrlCmd | KeyCode.LeftArrow, OS),
+				'extensionCommand',
+				null,
+				undefined,
+				true,
+				'publisher.extension',
+				false
+			);
+			assert.deepStrictEqual(
+				{
+					winners: await press(
+						[
+							chord,
+							KeyCode.RightArrow,
+							KeyCode.LeftArrow,
+							KeyCode.KeyX,
+							chord,
+							KeyCode.RightArrow,
+							KeyCode.RightArrow,
+							chord,
+							KeyMod.CtrlCmd | KeyCode.RightArrow,
+							KeyMod.CtrlCmd | KeyCode.LeftArrow
+						],
+						userItem([KeyCode.LeftArrow, KeyCode.KeyX], 'userChord'),
+						userItem(KeyCode.RightArrow, 'userRight'),
+						extensionItem
+					),
+					// A default that the user's keybinding of its alias's source gives it.
+					alias: await press(
+						[chord, KeyCode.RightArrow, KeyCode.LeftArrow, KeyCode.KeyX],
+						...KeybindingResolver.applyAliases(
+							[],
+							[userItem([KeyCode.LeftArrow, KeyCode.KeyX], 'source')],
+							[{ command: 'alias', source: 'source', when: ContextKeyExpr.true() }]
+						).overrides
+					),
+					userChords: await press(
+						[chord, KeyCode.RightArrow, KeyCode.LeftArrow, chord, KeyCode.DownArrow, KeyCode.RightArrow],
+						userItem([chord, KeyCode.LeftArrow], '-moveLeft'),
+						userItem([chord, KeyCode.DownArrow], 'moveDown')
+					)
+				},
+				{
+					winners: ['moveRight', 'userChord', 'moveRight', 'userRight', 'focusRight', 'extensionCommand'],
+					alias: ['moveRight', 'alias'],
+					userChords: ['moveRight', 'cursorLeft', 'moveDown', 'cursorRight']
+				}
+			);
 		});
 
-		test('it starts when its keybinding is dispatched, before the command completes, soft dispatch resolves it as dispatch does, and any other dispatch ends it: a modifier that its keys do not hold, `shift shift`, a click, or a menu\'s key, which does not start it either', async () => {
+		test(`it starts when its keybinding is dispatched, before the command completes, soft dispatch resolves it as dispatch does, and any other dispatch ends it: a modifier that its keys do not hold, \`shift shift\`, a click, or a menu's key, which does not start it either`, async () => {
 			let soft: ResolutionResult | undefined;
 			const ctrlCmd = KeyMod.CtrlCmd | (OS === OperatingSystem.Macintosh ? KeyCode.Meta : KeyCode.Ctrl);
-			assert.deepStrictEqual({
-				modifiers: await press([chord, KeyCode.RightArrow, KeyMod.Shift | KeyCode.Shift, KeyCode.LeftArrow, chord, KeyMod.CtrlCmd | KeyCode.RightArrow, ctrlCmd, KeyMod.CtrlCmd | KeyCode.LeftArrow]),
-				shiftShift: await press([chord, KeyCode.RightArrow, s => s.testKeyUp(KeyCode.Shift), s => s.testKeyUp(KeyCode.Shift), KeyCode.RightArrow], kbItem(KeyChord(KeyMod.Shift | KeyCode.Shift, KeyMod.Shift | KeyCode.Shift), 'shiftShift')),
-				// A click while the commands still wait, as for an extension to activate.
-				click: await press([chord, KeyCode.RightArrow, KeyCode.LeftArrow, s => s.testCancelRepeat(), () => timeout(0), KeyCode.RightArrow]),
-				menu: await press([chord, KeyCode.RightArrow, s => soft = s.testSoftDispatch(KeyCode.LeftArrow), KeyCode.LeftArrow, s => s.dispatchByUserSettingsLabel('left', null!), chord, s => s.dispatchByUserSettingsLabel('right', null!), KeyCode.LeftArrow]),
-				soft: soft?.kind === ResultKind.KbFound && soft.commandId,
-			}, {
-				modifiers: ['moveRight', 'cursorLeft', 'focusRight', 'focusLeft'],
-				shiftShift: ['moveRight', 'shiftShift', 'cursorRight'],
-				click: ['moveRight', 'moveLeft', 'cursorRight'],
-				menu: ['moveRight', 'moveLeft', 'cursorLeft', 'moveRight', 'cursorLeft'],
-				soft: 'moveLeft',
-			});
+			assert.deepStrictEqual(
+				{
+					modifiers: await press([
+						chord,
+						KeyCode.RightArrow,
+						KeyMod.Shift | KeyCode.Shift,
+						KeyCode.LeftArrow,
+						chord,
+						KeyMod.CtrlCmd | KeyCode.RightArrow,
+						ctrlCmd,
+						KeyMod.CtrlCmd | KeyCode.LeftArrow
+					]),
+					shiftShift: await press(
+						[chord, KeyCode.RightArrow, s => s.testKeyUp(KeyCode.Shift), s => s.testKeyUp(KeyCode.Shift), KeyCode.RightArrow],
+						kbItem(KeyChord(KeyMod.Shift | KeyCode.Shift, KeyMod.Shift | KeyCode.Shift), 'shiftShift')
+					),
+					// A click while the commands still wait, as for an extension to activate.
+					click: await press([chord, KeyCode.RightArrow, KeyCode.LeftArrow, s => s.testCancelRepeat(), () => timeout(0), KeyCode.RightArrow]),
+					menu: await press([
+						chord,
+						KeyCode.RightArrow,
+						s => (soft = s.testSoftDispatch(KeyCode.LeftArrow)),
+						KeyCode.LeftArrow,
+						s => s.dispatchByUserSettingsLabel('left', null!),
+						chord,
+						s => s.dispatchByUserSettingsLabel('right', null!),
+						KeyCode.LeftArrow
+					]),
+					soft: soft?.kind === ResultKind.KbFound && soft.commandId
+				},
+				{
+					modifiers: ['moveRight', 'cursorLeft', 'focusRight', 'focusLeft'],
+					shiftShift: ['moveRight', 'shiftShift', 'cursorRight'],
+					click: ['moveRight', 'moveLeft', 'cursorRight'],
+					menu: ['moveRight', 'moveLeft', 'cursorLeft', 'moveRight', 'cursorLeft'],
+					soft: 'moveLeft'
+				}
+			);
 		});
 	});
 	suite('appendKeybinding', () => {
 		test('appends keybinding label when command has a keybinding', () => {
-			const kbService = createTestKeybindingService([
-				kbItem(KeyMod.CtrlCmd | KeyCode.KeyK, 'myCommand'),
-			]);
+			const kbService = createTestKeybindingService([kbItem(KeyMod.CtrlCmd | KeyCode.KeyK, 'myCommand')]);
 
 			const result = kbService.appendKeybinding('My Label', 'myCommand');
 			const expectedLabel = toUsLabel(KeyMod.CtrlCmd | KeyCode.KeyK);
@@ -688,9 +718,7 @@ suite('AbstractKeybindingService', () => {
 		});
 
 		test('returns only label when commandId is null', () => {
-			const kbService = createTestKeybindingService([
-				kbItem(KeyMod.CtrlCmd | KeyCode.KeyK, 'myCommand'),
-			]);
+			const kbService = createTestKeybindingService([kbItem(KeyMod.CtrlCmd | KeyCode.KeyK, 'myCommand')]);
 
 			const result = kbService.appendKeybinding('My Label', null);
 			assert.strictEqual(result, 'My Label');
@@ -699,9 +727,7 @@ suite('AbstractKeybindingService', () => {
 		});
 
 		test('returns only label when commandId is undefined', () => {
-			const kbService = createTestKeybindingService([
-				kbItem(KeyMod.CtrlCmd | KeyCode.KeyK, 'myCommand'),
-			]);
+			const kbService = createTestKeybindingService([kbItem(KeyMod.CtrlCmd | KeyCode.KeyK, 'myCommand')]);
 
 			const result = kbService.appendKeybinding('My Label', undefined);
 			assert.strictEqual(result, 'My Label');
@@ -710,9 +736,7 @@ suite('AbstractKeybindingService', () => {
 		});
 
 		test('returns only label when commandId is empty string', () => {
-			const kbService = createTestKeybindingService([
-				kbItem(KeyMod.CtrlCmd | KeyCode.KeyK, 'myCommand'),
-			]);
+			const kbService = createTestKeybindingService([kbItem(KeyMod.CtrlCmd | KeyCode.KeyK, 'myCommand')]);
 
 			const result = kbService.appendKeybinding('My Label', '');
 			assert.strictEqual(result, 'My Label');
@@ -721,9 +745,7 @@ suite('AbstractKeybindingService', () => {
 		});
 
 		test('appends keybinding for command with context when context matches', () => {
-			const kbService = createTestKeybindingService([
-				kbItem(KeyMod.CtrlCmd | KeyCode.KeyK, 'myCommand', ContextKeyExpr.has('key1')),
-			]);
+			const kbService = createTestKeybindingService([kbItem(KeyMod.CtrlCmd | KeyCode.KeyK, 'myCommand', ContextKeyExpr.has('key1'))]);
 
 			currentContextValue = createContext({ key1: true });
 			const result = kbService.appendKeybinding('My Label', 'myCommand');
@@ -734,9 +756,7 @@ suite('AbstractKeybindingService', () => {
 		});
 
 		test('returns only label when context does not match and enforceContextCheck is true', () => {
-			const kbService = createTestKeybindingService([
-				kbItem(KeyMod.CtrlCmd | KeyCode.KeyK, 'myCommand', ContextKeyExpr.has('key1')),
-			]);
+			const kbService = createTestKeybindingService([kbItem(KeyMod.CtrlCmd | KeyCode.KeyK, 'myCommand', ContextKeyExpr.has('key1'))]);
 
 			currentContextValue = createContext({});
 			const result = kbService.appendKeybinding('My Label', 'myCommand', undefined, true);
@@ -746,9 +766,7 @@ suite('AbstractKeybindingService', () => {
 		});
 
 		test('appends keybinding when context does not match but enforceContextCheck is false', () => {
-			const kbService = createTestKeybindingService([
-				kbItem(KeyMod.CtrlCmd | KeyCode.KeyK, 'myCommand', ContextKeyExpr.has('key1')),
-			]);
+			const kbService = createTestKeybindingService([kbItem(KeyMod.CtrlCmd | KeyCode.KeyK, 'myCommand', ContextKeyExpr.has('key1'))]);
 
 			currentContextValue = createContext({});
 			const result = kbService.appendKeybinding('My Label', 'myCommand', undefined, false);
@@ -759,9 +777,7 @@ suite('AbstractKeybindingService', () => {
 		});
 
 		test('appends keybinding even when label is empty string', () => {
-			const kbService = createTestKeybindingService([
-				kbItem(KeyMod.CtrlCmd | KeyCode.KeyK, 'myCommand'),
-			]);
+			const kbService = createTestKeybindingService([kbItem(KeyMod.CtrlCmd | KeyCode.KeyK, 'myCommand')]);
 
 			const result = kbService.appendKeybinding('', 'myCommand');
 			const expectedLabel = toUsLabel(KeyMod.CtrlCmd | KeyCode.KeyK);

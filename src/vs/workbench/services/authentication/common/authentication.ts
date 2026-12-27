@@ -76,10 +76,7 @@ export interface IAuthenticationWwwAuthenticateRequest {
 }
 
 export function isAuthenticationWwwAuthenticateRequest(obj: unknown): obj is IAuthenticationWwwAuthenticateRequest {
-	return typeof obj === 'object'
-		&& obj !== null
-		&& 'wwwAuthenticate' in obj
-		&& (typeof obj.wwwAuthenticate === 'string');
+	return typeof obj === 'object' && obj !== null && 'wwwAuthenticate' in obj && typeof obj.wwwAuthenticate === 'string';
 }
 
 /**
@@ -122,7 +119,14 @@ export interface AllowedExtension {
 export interface IAuthenticationProviderHostDelegate {
 	/** Priority for this delegate, delegates are tested in descending priority order */
 	readonly priority: number;
-	create(authorizationServer: URI, serverMetadata: IAuthorizationServerMetadata, resource: IAuthorizationProtectedResourceMetadata | undefined, clientId?: string, clientSecret?: string, providerId?: string): Promise<string>;
+	create(
+		authorizationServer: URI,
+		serverMetadata: IAuthorizationServerMetadata,
+		resource: IAuthorizationProtectedResourceMetadata | undefined,
+		clientId?: string,
+		clientSecret?: string,
+		providerId?: string
+	): Promise<string>;
 	/**
 	 * Creates an XAA (enterprise-managed, ID-JAG) authentication provider for the given SSO issuer.
 	 * The returned string is the provider id.
@@ -226,7 +230,12 @@ export interface IAuthenticationService {
 	 * @param options Additional options for getting sessions
 	 * @param activateImmediate If true, the provider should activate immediately if it is not already
 	 */
-	getSessions(id: string, scopeListOrRequest?: ReadonlyArray<string> | IAuthenticationWwwAuthenticateRequest, options?: IAuthenticationGetSessionsOptions, activateImmediate?: boolean): Promise<ReadonlyArray<AuthenticationSession>>;
+	getSessions(
+		id: string,
+		scopeListOrRequest?: ReadonlyArray<string> | IAuthenticationWwwAuthenticateRequest,
+		options?: IAuthenticationGetSessionsOptions,
+		activateImmediate?: boolean
+	): Promise<ReadonlyArray<AuthenticationSession>>;
 
 	/**
 	 * Creates an AuthenticationSession with the given provider and scopes
@@ -234,7 +243,11 @@ export interface IAuthenticationService {
 	 * @param scopes The scopes to request
 	 * @param options Additional options for creating the session
 	 */
-	createSession(providerId: string, scopeListOrRequest: ReadonlyArray<string> | IAuthenticationWwwAuthenticateRequest, options?: IAuthenticationCreateSessionOptions): Promise<AuthenticationSession>;
+	createSession(
+		providerId: string,
+		scopeListOrRequest: ReadonlyArray<string> | IAuthenticationWwwAuthenticateRequest,
+		options?: IAuthenticationCreateSessionOptions
+	): Promise<AuthenticationSession>;
 
 	/**
 	 * Removes the session with the given id from the provider with the given id
@@ -259,7 +272,14 @@ export interface IAuthenticationService {
 	/**
 	 * Creates a dynamic authentication provider. An explicit provider ID scopes its stored registration and tokens.
 	 */
-	createDynamicAuthenticationProvider(authorizationServer: URI, serverMetadata: IAuthorizationServerMetadata, resourceMetadata: IAuthorizationProtectedResourceMetadata | undefined, clientId?: string, clientSecret?: string, providerId?: string): Promise<IAuthenticationProvider | undefined>;
+	createDynamicAuthenticationProvider(
+		authorizationServer: URI,
+		serverMetadata: IAuthorizationServerMetadata,
+		resourceMetadata: IAuthorizationProtectedResourceMetadata | undefined,
+		clientId?: string,
+		clientSecret?: string,
+		providerId?: string
+	): Promise<IAuthenticationProvider | undefined>;
 
 	/**
 	 * Gets or creates a built-in XAA (enterprise-managed, ID-JAG) authentication provider for the given
@@ -353,9 +373,29 @@ export interface IAuthenticationExtensionsService {
 	 * @param scopes
 	 */
 	removeSessionPreference(providerId: string, extensionId: string, scopes: string[]): void;
-	selectSession(providerId: string, extensionId: string, extensionName: string, scopeListOrRequest: ReadonlyArray<string> | IAuthenticationWwwAuthenticateRequest, possibleSessions: readonly AuthenticationSession[], options?: IAuthenticationProviderSessionOptions): Promise<AuthenticationSession>;
-	requestSessionAccess(providerId: string, extensionId: string, extensionName: string, scopeListOrRequest: ReadonlyArray<string> | IAuthenticationWwwAuthenticateRequest, possibleSessions: readonly AuthenticationSession[], options?: IAuthenticationProviderSessionOptions): void;
-	requestNewSession(providerId: string, scopeListOrRequest: ReadonlyArray<string> | IAuthenticationWwwAuthenticateRequest, extensionId: string, extensionName: string, options?: IAuthenticationProviderSessionOptions): Promise<void>;
+	selectSession(
+		providerId: string,
+		extensionId: string,
+		extensionName: string,
+		scopeListOrRequest: ReadonlyArray<string> | IAuthenticationWwwAuthenticateRequest,
+		possibleSessions: readonly AuthenticationSession[],
+		options?: IAuthenticationProviderSessionOptions
+	): Promise<AuthenticationSession>;
+	requestSessionAccess(
+		providerId: string,
+		extensionId: string,
+		extensionName: string,
+		scopeListOrRequest: ReadonlyArray<string> | IAuthenticationWwwAuthenticateRequest,
+		possibleSessions: readonly AuthenticationSession[],
+		options?: IAuthenticationProviderSessionOptions
+	): void;
+	requestNewSession(
+		providerId: string,
+		scopeListOrRequest: ReadonlyArray<string> | IAuthenticationWwwAuthenticateRequest,
+		extensionId: string,
+		extensionName: string,
+		options?: IAuthenticationProviderSessionOptions
+	): Promise<void>;
 	updateNewSessionRequests(providerId: string, addedSessions: readonly AuthenticationSession[]): Promise<void>;
 }
 
@@ -417,9 +457,15 @@ export function withoutWorkbenchOnlySessionOptions<T extends object>(options: T)
 }
 
 /** Builds a value-sensitive request key without splitting opaque provider scope strings. */
-export function getAuthenticationSessionRequestKey(scopeListOrRequest: readonly string[] | IAuthenticationWwwAuthenticateRequest, options: IAuthenticationProviderSessionOptions = {}): string {
+export function getAuthenticationSessionRequestKey(
+	scopeListOrRequest: readonly string[] | IAuthenticationWwwAuthenticateRequest,
+	options: IAuthenticationProviderSessionOptions = {}
+): string {
 	const request = isAuthenticationWwwAuthenticateRequest(scopeListOrRequest)
-		? { wwwAuthenticate: scopeListOrRequest.wwwAuthenticate, fallbackScopes: scopeListOrRequest.fallbackScopes ? [...scopeListOrRequest.fallbackScopes].sort() : undefined }
+		? {
+				wwwAuthenticate: scopeListOrRequest.wwwAuthenticate,
+				fallbackScopes: scopeListOrRequest.fallbackScopes ? [...scopeListOrRequest.fallbackScopes].sort() : undefined
+			}
 		: [...scopeListOrRequest].sort();
 	const keyOptions = {
 		...options,
@@ -506,7 +552,10 @@ export interface IAuthenticationProvider {
 	 * @param options Options for the session request
 	 * @returns A thenable that resolves to an array of existing authentication sessions
 	 */
-	getSessionsFromChallenges?(constraint: IAuthenticationConstraint, options: IAuthenticationProviderSessionOptions): Promise<readonly AuthenticationSession[]>;
+	getSessionsFromChallenges?(
+		constraint: IAuthenticationConstraint,
+		options: IAuthenticationProviderSessionOptions
+	): Promise<readonly AuthenticationSession[]>;
 
 	/**
 	 * Create a new session based on authentication constraints.

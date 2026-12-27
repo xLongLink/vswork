@@ -36,7 +36,6 @@ export interface IBreadcrumbsItemEvent {
 }
 
 export class BreadcrumbsWidget {
-
 	private readonly _disposables = new DisposableStore();
 	private readonly _domNode: HTMLDivElement;
 	private readonly _scrollable: DomScrollableElement;
@@ -69,7 +68,7 @@ export class BreadcrumbsWidget {
 		horizontalScrollbarVisibility: ScrollbarVisibility = ScrollbarVisibility.Auto,
 		separatorIcon: ThemeIcon,
 		styles: IBreadcrumbsWidgetStyles,
-		private readonly _measure: typeof dom.measure = dom.measure,
+		private readonly _measure: typeof dom.measure = dom.measure
 	) {
 		this._domNode = document.createElement('div');
 		this._domNode.className = 'monaco-breadcrumbs';
@@ -138,18 +137,21 @@ export class BreadcrumbsWidget {
 
 	private _updateDimensions(dim: dom.Dimension): IDisposable {
 		const disposables = new DisposableStore();
-		disposables.add(dom.modify(dom.getWindow(this._domNode), () => {
-			this._dimension = dim;
-			this._domNode.style.width = `${dim.width}px`;
-			this._domNode.style.height = `${dim.height}px`;
-			disposables.add(this._updateScrollbar());
-		}));
+		disposables.add(
+			dom.modify(dom.getWindow(this._domNode), () => {
+				this._dimension = dim;
+				this._domNode.style.width = `${dim.width}px`;
+				this._domNode.style.height = `${dim.height}px`;
+				disposables.add(this._updateScrollbar());
+			})
+		);
 		return disposables;
 	}
 
 	private _updateScrollbar(): IDisposable {
 		return dom.measure(dom.getWindow(this._domNode), () => {
-			dom.measure(dom.getWindow(this._domNode), () => { // double RAF
+			dom.measure(dom.getWindow(this._domNode), () => {
+				// double RAF
 				this._scrollable.setRevealOnScroll(false);
 				this._scrollable.scanDomNode();
 				this._scrollable.setRevealOnScroll(true);

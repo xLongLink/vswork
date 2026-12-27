@@ -33,16 +33,15 @@ import { renderToolConfirmationFeedback } from './toolConfirmationFeedback.js';
  * message so that they can be closed again once the confirmation has been answered.
  */
 export class ChatConfirmationOpenedEditors extends Disposable {
-
 	private readonly _opened: IEditorIdentifier[] = [];
 
 	readonly fileWidgetOptions: IRenderFileWidgetsOptions = {
-		trackOpen: open => this._trackOpen(open),
+		trackOpen: open => this._trackOpen(open)
 	};
 
 	constructor(
 		private readonly _toolInvocation: IChatToolInvocation,
-		@IEditorService private readonly _editorService: IEditorService,
+		@IEditorService private readonly _editorService: IEditorService
 	) {
 		super();
 	}
@@ -92,7 +91,7 @@ export interface IToolConfirmationConfig {
 	subtitle?: string;
 }
 
-export interface IAbstractToolPrimaryAction extends IChatConfirmationButton<(() => void)> {
+export interface IAbstractToolPrimaryAction extends IChatConfirmationButton<() => void> {
 	scope?: 'session' | 'workspace' | 'profile';
 }
 
@@ -107,14 +106,14 @@ export function buildCustomOptionButtons<T>(options: readonly ConfirmationOption
 
 	const makeAction = (option: ConfirmationOption): IChatConfirmationButton<T> => ({
 		label: option.label,
-		data: getData(option),
+		data: getData(option)
 	});
 
 	const makeGroupButton = (group: ConfirmationOption[], isSecondary: boolean): IChatConfirmationButton<T> => {
 		const [primary, ...rest] = group;
 		const button: IChatConfirmationButton<T> = {
 			...makeAction(primary),
-			isSecondary,
+			isSecondary
 		};
 		if (rest.length > 0) {
 			const moreActions: (IChatConfirmationButton<T> | Separator)[] = [];
@@ -163,7 +162,7 @@ export abstract class AbstractToolConfirmationSubPart extends BaseChatToolInvoca
 		@IContextKeyService protected readonly contextKeyService: IContextKeyService,
 		@IChatWidgetService protected readonly chatWidgetService: IChatWidgetService,
 		@ILanguageModelToolsService protected readonly languageModelToolsService: ILanguageModelToolsService,
-		@IChatToolRiskAssessmentService protected readonly riskAssessmentService: IChatToolRiskAssessmentService,
+		@IChatToolRiskAssessmentService protected readonly riskAssessmentService: IChatToolRiskAssessmentService
 	) {
 		super(toolInvocation);
 
@@ -177,11 +176,9 @@ export abstract class AbstractToolConfirmationSubPart extends BaseChatToolInvoca
 		const { keybindingService, languageModelToolsService, toolInvocation } = this;
 
 		const state = toolInvocation.state.get();
-		const customOptions = state.type === IChatToolInvocation.StateKind.WaitingForConfirmation
-			? state.confirmationMessages?.customOptions
-			: undefined;
+		const customOptions = state.type === IChatToolInvocation.StateKind.WaitingForConfirmation ? state.confirmationMessages?.customOptions : undefined;
 
-		let buttons: IChatConfirmationButton<(() => void)>[];
+		let buttons: IChatConfirmationButton<() => void>[];
 
 		if (customOptions && customOptions.length > 0) {
 			buttons = buildCustomOptionButtons(customOptions, option => () => {
@@ -194,38 +191,38 @@ export abstract class AbstractToolConfirmationSubPart extends BaseChatToolInvoca
 			const additionalActions = this.additionalPrimaryActions();
 
 			// find session scoped action
-			const sessionAction = this.useAllowOnceAsPrimary() ? undefined : additionalActions.find(
-				(action): action is IAbstractToolPrimaryAction => 'scope' in action && action.scope === 'session'
-			);
+			const sessionAction = this.useAllowOnceAsPrimary()
+				? undefined
+				: additionalActions.find((action): action is IAbstractToolPrimaryAction => 'scope' in action && action.scope === 'session');
 
 			// regular allow action
 			const allowAction: IAbstractToolPrimaryAction = {
 				label: config.allowLabel,
 				tooltip: allowTooltip,
-				data: () => { this.confirmWith(toolInvocation, { type: ToolConfirmKind.UserAction }); },
+				data: () => {
+					this.confirmWith(toolInvocation, { type: ToolConfirmKind.UserAction });
+				}
 			};
 
 			const primaryAction = sessionAction ?? allowAction;
 
 			// rebuild additional list with allow action
-			const moreActions = sessionAction
-				? [allowAction, ...additionalActions.filter(a => a !== sessionAction)]
-				: additionalActions;
+			const moreActions = sessionAction ? [allowAction, ...additionalActions.filter(a => a !== sessionAction)] : additionalActions;
 
 			buttons = [
 				{
 					label: primaryAction.label,
 					tooltip: primaryAction.tooltip,
 					data: primaryAction.data,
-					moreActions: moreActions.length > 0 ? moreActions : undefined,
+					moreActions: moreActions.length > 0 ? moreActions : undefined
 				},
 				{
-					label: localize('skip', "Skip"),
+					label: localize('skip', 'Skip'),
 					tooltip: skipTooltip,
 					data: () => {
 						this.confirmWith(toolInvocation, { type: ToolConfirmKind.Skipped, source: 'user' });
 					},
-					isSecondary: true,
+					isSecondary: true
 				}
 			];
 		}
@@ -234,17 +231,16 @@ export abstract class AbstractToolConfirmationSubPart extends BaseChatToolInvoca
 		const tool = languageModelToolsService.getTool(toolInvocation.toolId);
 		// Risk badges describe a pending action, so they only show on the pre-execution
 		// confirmation, not after the tool has run.
-		const approvalReasonBadge = state.type === IChatToolInvocation.StateKind.WaitingForConfirmation
-			? createApprovalReasonBadge(this._store, this.instantiationService, state.confirmationMessages?.approvalReason)
-			: undefined;
-		const riskBadge = approvalReasonBadge?.domNode ?? (state.type === IChatToolInvocation.StateKind.WaitingForConfirmation
-			? this.createRiskBadgeDomNode(state.parameters)
-			: undefined);
+		const approvalReasonBadge =
+			state.type === IChatToolInvocation.StateKind.WaitingForConfirmation
+				? createApprovalReasonBadge(this._store, this.instantiationService, state.confirmationMessages?.approvalReason)
+				: undefined;
+		const riskBadge =
+			approvalReasonBadge?.domNode ??
+			(state.type === IChatToolInvocation.StateKind.WaitingForConfirmation ? this.createRiskBadgeDomNode(state.parameters) : undefined);
 		const feedback = state.type === IChatToolInvocation.StateKind.WaitingForConfirmation ? state.confirmationMessages?.feedback : undefined;
-		const confirmWidget = this._register(this.instantiationService.createInstance(
-			ChatCustomConfirmationWidget<(() => void)>,
-			this.context,
-			{
+		const confirmWidget = this._register(
+			this.instantiationService.createInstance(ChatCustomConfirmationWidget<() => void>, this.context, {
 				title: this.getTitle(),
 				icon: isMcpToolInvocation(toolInvocation) ? Codicon.mcp : tool?.icon && hasKey(tool.icon, { id: true }) ? tool.icon : Codicon.tools,
 				subtitle: config.subtitle,
@@ -258,19 +254,21 @@ export abstract class AbstractToolConfirmationSubPart extends BaseChatToolInvoca
 					partType: config.partType,
 					partSource: toolInvocation.source.type
 				}
-			}
-		));
+			})
+		);
 
 		const hasToolConfirmation = ChatContextKeys.Editing.hasToolConfirmation.bindTo(this.contextKeyService);
 		hasToolConfirmation.set(true);
 		this.primaryAction = () => confirmWidget.runPrimaryAction();
 
-		this._register(confirmWidget.onDidClick(({ button, isTouchClick }) => {
-			button.data();
-			if (!isTouchClick) {
-				this.focusChatInput();
-			}
-		}));
+		this._register(
+			confirmWidget.onDidClick(({ button, isTouchClick }) => {
+				button.data();
+				if (!isTouchClick) {
+					this.focusChatInput();
+				}
+			})
+		);
 
 		this._register(toDisposable(() => hasToolConfirmation.reset()));
 
@@ -291,7 +289,14 @@ export abstract class AbstractToolConfirmationSubPart extends BaseChatToolInvoca
 	 * as a `footerBanner` for the confirmation widget.
 	 */
 	protected createRiskBadgeDomNode(parameters: unknown): HTMLElement | undefined {
-		return createToolRiskBadge(this._store, this.instantiationService, this.riskAssessmentService, this.languageModelToolsService, this.toolInvocation.toolId, parameters)?.domNode;
+		return createToolRiskBadge(
+			this._store,
+			this.instantiationService,
+			this.riskAssessmentService,
+			this.languageModelToolsService,
+			this.toolInvocation.toolId,
+			parameters
+		)?.domNode;
 	}
 
 	/**

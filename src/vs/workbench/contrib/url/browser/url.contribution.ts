@@ -15,7 +15,11 @@ import { TrustedDomainsFileSystemProvider } from './trustedDomainsFileSystemProv
 import { OpenerValidatorContributions } from './trustedDomainsValidator.js';
 import { ServicesAccessor } from '../../../../platform/instantiation/common/instantiation.js';
 import { Categories } from '../../../../platform/action/common/actionCommonCategories.js';
-import { ConfigurationScope, Extensions as ConfigurationExtensions, IConfigurationRegistry } from '../../../../platform/configuration/common/configurationRegistry.js';
+import {
+	ConfigurationScope,
+	Extensions as ConfigurationExtensions,
+	IConfigurationRegistry
+} from '../../../../platform/configuration/common/configurationRegistry.js';
 import { workbenchConfigurationNodeBase } from '../../../common/configuration.js';
 import { ITrustedDomainService, TrustedDomainService } from './trustedDomainService.js';
 import { registerSingleton, InstantiationType } from '../../../../platform/instantiation/common/extensions.js';
@@ -23,7 +27,6 @@ import { IStorageService, StorageScope, StorageTarget } from '../../../../platfo
 import { IOpenerService } from '../../../../platform/opener/common/opener.js';
 
 class OpenUrlAction extends Action2 {
-
 	static readonly STORAGE_KEY = 'workbench.action.url.openUrl.lastInput';
 
 	constructor() {
@@ -42,7 +45,7 @@ class OpenUrlAction extends Action2 {
 
 		const value = storageService.get(OpenUrlAction.STORAGE_KEY, StorageScope.WORKSPACE, '');
 
-		return quickInputService.input({ prompt: localize('urlToOpen', "URL to open"), value }).then(input => {
+		return quickInputService.input({ prompt: localize('urlToOpen', 'URL to open'), value }).then(input => {
 			if (input) {
 				openerService.open(input, { allowContributedOpeners: true });
 				storageService.store(OpenUrlAction.STORAGE_KEY, input, StorageScope.WORKSPACE, StorageTarget.MACHINE);
@@ -77,7 +80,6 @@ registerWorkbenchContribution2(
 	WorkbenchPhase.BlockRestore // registration only
 );
 
-
 const configurationRegistry = Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Configuration);
 configurationRegistry.registerConfiguration({
 	...workbenchConfigurationNodeBase,
@@ -86,7 +88,10 @@ configurationRegistry.registerConfiguration({
 			scope: ConfigurationScope.APPLICATION,
 			type: 'boolean',
 			default: false,
-			description: localize('workbench.trustedDomains.promptInTrustedWorkspace', "When enabled, trusted domain prompts will appear when opening links in trusted workspaces.")
+			description: localize(
+				'workbench.trustedDomains.promptInTrustedWorkspace',
+				'When enabled, trusted domain prompts will appear when opening links in trusted workspaces.'
+			)
 		}
 	}
 });

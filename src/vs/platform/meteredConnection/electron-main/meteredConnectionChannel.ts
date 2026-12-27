@@ -12,7 +12,7 @@ import { MeteredConnectionMainService } from './meteredConnectionMainService.js'
  * IPC channel implementation for the metered connection service.
  */
 export class MeteredConnectionChannel implements IServerChannel {
-	constructor(private readonly service: MeteredConnectionMainService) { }
+	constructor(private readonly service: MeteredConnectionMainService) {}
 
 	public listen(_: unknown, event: any): Event<any> {
 		switch (event) {

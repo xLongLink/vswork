@@ -14,7 +14,7 @@ async function highlight(action: Locator) {
 			foreground: label.color,
 			background: background.backgroundColor,
 			outlineStyle: background.outlineStyle,
-			outlineColor: background.outlineColor,
+			outlineColor: background.outlineColor
 		};
 	});
 }
@@ -51,15 +51,23 @@ for (const theme of ['Light2026', 'Dark', 'DarkHighContrast', 'LightHighContrast
 		await action.focus();
 		const focus = await action.evaluate(element => {
 			const style = getComputedStyle(element);
-			return { documentFocused: document.hasFocus(), visible: element.matches(':focus-visible'), style: style.outlineStyle, color: style.outlineColor, width: style.outlineWidth };
+			return {
+				documentFocused: document.hasFocus(),
+				visible: element.matches(':focus-visible'),
+				style: style.outlineStyle,
+				color: style.outlineColor,
+				width: style.outlineWidth
+			};
 		});
 		expect(focus).toMatchObject({ documentFocused: true, visible: true, style: 'solid' });
 		expect(focus.width).not.toBe('0px');
 		await action.hover();
-		expect(await action.evaluate(element => {
-			const style = getComputedStyle(element);
-			return { style: style.outlineStyle, color: style.outlineColor, width: style.outlineWidth };
-		})).toEqual({ style: focus.style, color: focus.color, width: focus.width });
+		expect(
+			await action.evaluate(element => {
+				const style = getComputedStyle(element);
+				return { style: style.outlineStyle, color: style.outlineColor, width: style.outlineWidth };
+			})
+		).toEqual({ style: focus.style, color: focus.color, width: focus.width });
 	});
 
 	test(`hover preserves checked activity bar styling in ${theme}`, async ({ page }) => {
@@ -119,7 +127,7 @@ test('docked activity bar follows toolbar color customizations and restores them
 		foreground: 'rgb(34, 56, 78)',
 		background: 'rgb(12, 34, 56)',
 		outlineStyle: 'dashed',
-		outlineColor: 'rgb(78, 90, 12)',
+		outlineColor: 'rgb(78, 90, 12)'
 	});
 
 	await bar.evaluate(element => element.classList.add('custom-hover-colors'));
@@ -127,12 +135,18 @@ test('docked activity bar follows toolbar color customizations and restores them
 		foreground: 'rgb(104, 105, 106)',
 		background: 'rgb(101, 102, 103)',
 		outlineStyle: 'dashed',
-		outlineColor: 'rgb(78, 90, 12)',
+		outlineColor: 'rgb(78, 90, 12)'
 	});
 
 	await bar.evaluate(element => {
 		element.classList.remove('custom-hover-colors');
-		for (const property of ['--vscode-toolbar-hoverBackground', '--vscode-toolbar-hoverOutline', '--vscode-icon-foreground', '--vscode-modernActivityBarItem-hoverBackground', '--vscode-modernActivityBarItem-hoverForeground']) {
+		for (const property of [
+			'--vscode-toolbar-hoverBackground',
+			'--vscode-toolbar-hoverOutline',
+			'--vscode-icon-foreground',
+			'--vscode-modernActivityBarItem-hoverBackground',
+			'--vscode-modernActivityBarItem-hoverForeground'
+		]) {
 			element.style.removeProperty(property);
 		}
 	});

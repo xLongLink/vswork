@@ -38,17 +38,27 @@ suite('Browser screenshot actions', () => {
 		const { service, telemetry } = createTestScreenshotToolService(store);
 		instantiationService.stub(IScreenshotToolService, service);
 		const attached: IChatRequestVariableEntry[] = [];
-		const widget = upcastPartial<IChatWidget>({ viewModel: upcastPartial<NonNullable<IChatWidget['viewModel']>>({}), attachmentModel: upcastPartial<IChatWidget['attachmentModel']>({ addContext: (...entries: IChatRequestVariableEntry[]) => { attached.push(...entries); } }) });
+		const widget = upcastPartial<IChatWidget>({
+			viewModel: upcastPartial<NonNullable<IChatWidget['viewModel']>>({}),
+			attachmentModel: upcastPartial<IChatWidget['attachmentModel']>({
+				addContext: (...entries: IChatRequestVariableEntry[]) => {
+					attached.push(...entries);
+				}
+			})
+		});
 		instantiationService.stub(IChatWidgetService, upcastPartial<IChatWidgetService>({ revealWidget: async () => widget }));
 		instantiationService.stub(IChatService, upcastPartial<IChatService>({ onDidSubmitRequest: Event.None }));
 		instantiationService.stub(IChatPetService, upcastPartial<IChatPetService>({}));
 		const warnings: string[] = [];
-		instantiationService.stub(IDialogService, upcastPartial<IDialogService>({
-			confirm: async options => {
-				warnings.push(options.message);
-				return { confirmed: false };
-			},
-		}));
+		instantiationService.stub(
+			IDialogService,
+			upcastPartial<IDialogService>({
+				confirm: async options => {
+					warnings.push(options.message);
+					return { confirmed: false };
+				}
+			})
+		);
 		const pageCaptures: IBrowserViewCaptureScreenshotOptions[] = [];
 		const areaSelections: (boolean | undefined)[] = [];
 		const onDidPickArea = store.add(new Emitter<IBrowserViewRect | undefined>());
@@ -65,9 +75,9 @@ suite('Browser screenshot actions', () => {
 			captureScreenshot: async options => {
 				pageCaptures.push({ ...options });
 				return createPng(4, 2);
-			},
+			}
 		});
-		const editor = upcastPartial<BrowserEditor>({ onDidChangeModel: Event.None, model, window: mainWindow, ensureBrowserFocus: () => { } });
+		const editor = upcastPartial<BrowserEditor>({ onDidChangeModel: Event.None, model, window: mainWindow, ensureBrowserFocus: () => {} });
 		const feature = store.add(instantiationService.createInstance(BrowserEditorChatIntegration, editor));
 		return { feature, service, telemetry, attached, warnings, pageCaptures, areaSelections, page };
 	}
@@ -80,33 +90,40 @@ suite('Browser screenshot actions', () => {
 		page.pickedArea = undefined;
 		await feature.addAreaScreenshotToChat();
 		await feature.addFullPageScreenshotToChat();
-		assert.deepStrictEqual({
-			pageCaptures,
-			areaSelections,
-			attached: attached.map(entry => ({ name: entry.name, mimeType: entry.kind === 'image' ? entry.mimeType : undefined, markUp: service.getEditableAttachment(entry)?.original.width })),
-			tool: service.requests,
-			captures: telemetry.captures,
-		}, {
-			pageCaptures: [
-				{ quality: 80 },
-				{ quality: 80, pageRect: { x: 10, y: 20, width: 30, height: 40 }, awaitNextPaint: true },
-				{ fullPage: true, format: 'png' },
-			],
-			areaSelections: [true, true],
-			attached: [
-				{ name: 'Browser Screenshot', mimeType: 'image/jpeg', markUp: 4 },
-				{ name: 'Browser Area Screenshot', mimeType: 'image/jpeg', markUp: 4 },
-				{ name: 'Browser Full Page Screenshot', mimeType: 'image/png', markUp: 4 },
-			],
-			// The page's own capture and area picker are used rather than the screenshot tool's selection.
-			tool: [],
-			captures: [
-				{ entryPoint: 'browserScreenshot', outcome: 'attached', mode: 'page' },
-				{ entryPoint: 'browserAreaScreenshot', outcome: 'attached', mode: 'area' },
-				{ entryPoint: 'browserAreaScreenshot', outcome: 'cancelled', mode: 'none' },
-				{ entryPoint: 'browserFullPageScreenshot', outcome: 'attached', mode: 'fullPage' },
-			],
-		});
+		assert.deepStrictEqual(
+			{
+				pageCaptures,
+				areaSelections,
+				attached: attached.map(entry => ({
+					name: entry.name,
+					mimeType: entry.kind === 'image' ? entry.mimeType : undefined,
+					markUp: service.getEditableAttachment(entry)?.original.width
+				})),
+				tool: service.requests,
+				captures: telemetry.captures
+			},
+			{
+				pageCaptures: [
+					{ quality: 80 },
+					{ quality: 80, pageRect: { x: 10, y: 20, width: 30, height: 40 }, awaitNextPaint: true },
+					{ fullPage: true, format: 'png' }
+				],
+				areaSelections: [true, true],
+				attached: [
+					{ name: 'Browser Screenshot', mimeType: 'image/jpeg', markUp: 4 },
+					{ name: 'Browser Area Screenshot', mimeType: 'image/jpeg', markUp: 4 },
+					{ name: 'Browser Full Page Screenshot', mimeType: 'image/png', markUp: 4 }
+				],
+				// The page's own capture and area picker are used rather than the screenshot tool's selection.
+				tool: [],
+				captures: [
+					{ entryPoint: 'browserScreenshot', outcome: 'attached', mode: 'page' },
+					{ entryPoint: 'browserAreaScreenshot', outcome: 'attached', mode: 'area' },
+					{ entryPoint: 'browserAreaScreenshot', outcome: 'cancelled', mode: 'none' },
+					{ entryPoint: 'browserFullPageScreenshot', outcome: 'attached', mode: 'fullPage' }
+				]
+			}
+		);
 	});
 
 	test('warns before attaching a capture of an untrusted page', async () => {
@@ -116,12 +133,15 @@ suite('Browser screenshot actions', () => {
 			// The warning is cancelled, which attaches nothing.
 			return { warnings: warnings.length, attached: attached.length, outcome: telemetry.captures.map(capture => capture.outcome) };
 		};
-		assert.deepStrictEqual({
-			localPage: await attach('http://localhost:3000/'),
-			untrustedPage: await attach('https://example.com/'),
-		}, {
-			localPage: { warnings: 0, attached: 1, outcome: ['attached'] },
-			untrustedPage: { warnings: 1, attached: 0, outcome: ['cancelled'] },
-		});
+		assert.deepStrictEqual(
+			{
+				localPage: await attach('http://localhost:3000/'),
+				untrustedPage: await attach('https://example.com/')
+			},
+			{
+				localPage: { warnings: 0, attached: 1, outcome: ['attached'] },
+				untrustedPage: { warnings: 1, attached: 0, outcome: ['cancelled'] }
+			}
+		);
 	});
 });

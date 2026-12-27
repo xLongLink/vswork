@@ -6,7 +6,6 @@
 import * as vscode from 'vscode';
 
 export class GitCommitFoldingProvider implements vscode.FoldingRangeProvider {
-
 	provideFoldingRanges(
 		document: vscode.TextDocument,
 		_context: vscode.FoldingContext,
@@ -40,11 +39,7 @@ export class GitCommitFoldingProvider implements vscode.FoldingRangeProvider {
 				if (commentBlockStart !== undefined) {
 					// Only create fold if there are at least 2 lines
 					if (i - commentBlockStart > 1) {
-						ranges.push(new vscode.FoldingRange(
-							commentBlockStart,
-							i - 1,
-							vscode.FoldingRangeKind.Comment
-						));
+						ranges.push(new vscode.FoldingRange(commentBlockStart, i - 1, vscode.FoldingRangeKind.Comment));
 					}
 					commentBlockStart = undefined;
 				}
@@ -69,21 +64,14 @@ export class GitCommitFoldingProvider implements vscode.FoldingRangeProvider {
 		// If comment block extends to end of document
 		if (commentBlockStart !== undefined) {
 			if (document.lineCount - commentBlockStart > 1) {
-				ranges.push(new vscode.FoldingRange(
-					commentBlockStart,
-					document.lineCount - 1,
-					vscode.FoldingRangeKind.Comment
-				));
+				ranges.push(new vscode.FoldingRange(commentBlockStart, document.lineCount - 1, vscode.FoldingRangeKind.Comment));
 			}
 		}
 
 		// If diff block extends to end of document
 		if (currentDiffStart !== undefined) {
 			if (document.lineCount - currentDiffStart > 1) {
-				ranges.push(new vscode.FoldingRange(
-					currentDiffStart,
-					document.lineCount - 1
-				));
+				ranges.push(new vscode.FoldingRange(currentDiffStart, document.lineCount - 1));
 			}
 		}
 

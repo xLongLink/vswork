@@ -6,7 +6,12 @@
 import { CancellationToken } from '../../../../../base/common/cancellation.js';
 import { IObservable } from '../../../../../base/common/observable.js';
 import { URI } from '../../../../../base/common/uri.js';
-import { ICustomizationMarketplaceEntry, ICustomizationMarketplaceSourceEntry, ICustomizationMarketplaceSourcePage, ICustomizationMarketplaceSourceQuery } from '../../../../../platform/customizationMarketplace/common/customizationMarketplaceService.js';
+import {
+	ICustomizationMarketplaceEntry,
+	ICustomizationMarketplaceSourceEntry,
+	ICustomizationMarketplaceSourcePage,
+	ICustomizationMarketplaceSourceQuery
+} from '../../../../../platform/customizationMarketplace/common/customizationMarketplaceService.js';
 import { ICustomizationInventory } from './customizationHarnessTypes.js';
 import { ICustomizationPluginContents } from './customizationPluginOperations.js';
 

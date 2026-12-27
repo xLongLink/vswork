@@ -72,10 +72,13 @@ suite('Log', () => {
 
 			createUnexpectedErrorHandler(logger)(error);
 
-			assert.deepStrictEqual({ messages: logger.messages, stack: error.stack }, {
-				messages: [{ level: LogLevel.Error, message: stack }],
-				stack
-			});
+			assert.deepStrictEqual(
+				{ messages: logger.messages, stack: error.stack },
+				{
+					messages: [{ level: LogLevel.Error, message: stack }],
+					stack
+				}
+			);
 		});
 
 		test('preserves formatting for stackless errors and non-native values', () => {
@@ -97,22 +100,26 @@ suite('Log', () => {
 
 			errors.forEach(handleError);
 
-			assert.deepStrictEqual(logger.errors, errors.map(error => toErrorMessage(error, true)));
+			assert.deepStrictEqual(
+				logger.errors,
+				errors.map(error => toErrorMessage(error, true))
+			);
 		});
 
-		test('suppresses duplicates through 1000ms without extending the interval', () => runWithFakedTimers({}, async () => {
-			const logger = store.add(new TestLogger());
-			const error = new Error('Repeated error');
-			const handleError = createUnexpectedErrorHandler(logger);
+		test('suppresses duplicates through 1000ms without extending the interval', () =>
+			runWithFakedTimers({}, async () => {
+				const logger = store.add(new TestLogger());
+				const error = new Error('Repeated error');
+				const handleError = createUnexpectedErrorHandler(logger);
 
-			handleError(error);
-			await timeout(1000);
-			handleError(error);
-			await timeout(1);
-			handleError(error);
+				handleError(error);
+				await timeout(1000);
+				handleError(error);
+				await timeout(1);
+				handleError(error);
 
-			assert.deepStrictEqual(logger.errors, [error, error]);
-		}));
+				assert.deepStrictEqual(logger.errors, [error, error]);
+			}));
 
 		test('compares the complete formatted stack when suppressing duplicates', () => {
 			const logger = store.add(new TestLogger());
@@ -150,11 +157,13 @@ suite('Log', () => {
 
 		test('does not swallow logging failures', () => {
 			const failure = new Error('Logging failed');
-			const logger = store.add(new class extends TestLogger {
-				override error(): void {
-					throw failure;
-				}
-			}());
+			const logger = store.add(
+				new (class extends TestLogger {
+					override error(): void {
+						throw failure;
+					}
+				})()
+			);
 
 			assert.throws(() => createUnexpectedErrorHandler(logger)(new Error('Unexpected error')), /^Error: Logging failed$/);
 		});

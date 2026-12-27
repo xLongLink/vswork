@@ -51,7 +51,7 @@ export class PolicyExportContribution extends Disposable implements IWorkbenchCo
 		@IWorkbenchConfigurationService private readonly configurationService: IWorkbenchConfigurationService,
 		@INativeHostService private readonly nativeHostService: INativeHostService,
 		@IProgressService private readonly progressService: IProgressService,
-		@ILogService private readonly logService: ILogService,
+		@ILogService private readonly logService: ILogService
 	) {
 		super();
 
@@ -73,152 +73,162 @@ export class PolicyExportContribution extends Disposable implements IWorkbenchCo
 
 	private async exportPolicyDataAndQuit(policyDataPath: string): Promise<void> {
 		try {
-			await this.progressService.withProgress({
-				location: ProgressLocation.Notification,
-				title: `Exporting policy data to ${policyDataPath}`
-			}, async (_progress) => {
-				this.log('Export started. Waiting for configurations to load.');
-				await this.extensionService.whenInstalledExtensionsRegistered();
-				await this.configurationService.whenRemoteConfigurationLoaded();
+			await this.progressService.withProgress(
+				{
+					location: ProgressLocation.Notification,
+					title: `Exporting policy data to ${policyDataPath}`
+				},
+				async _progress => {
+					this.log('Export started. Waiting for configurations to load.');
+					await this.extensionService.whenInstalledExtensionsRegistered();
+					await this.configurationService.whenRemoteConfigurationLoaded();
 
-				this.log('Extensions and configuration loaded.');
-				const configurationRegistry = Registry.as<IConfigurationRegistry>(Extensions.Configuration);
-				const configurationProperties = {
-					...configurationRegistry.getExcludedConfigurationProperties(),
-					...configurationRegistry.getConfigurationProperties(),
-				};
+					this.log('Extensions and configuration loaded.');
+					const configurationRegistry = Registry.as<IConfigurationRegistry>(Extensions.Configuration);
+					const configurationProperties = {
+						...configurationRegistry.getExcludedConfigurationProperties(),
+						...configurationRegistry.getConfigurationProperties()
+					};
 
-				const policyData: ExportedPolicyDataDto = {
-					categories: Object.values(PolicyCategory).map(category => ({
-						key: category,
-						name: PolicyCategoryData[category].name
-					})),
-					policies: []
-				};
+					const policyData: ExportedPolicyDataDto = {
+						categories: Object.values(PolicyCategory).map(category => ({
+							key: category,
+							name: PolicyCategoryData[category].name
+						})),
+						policies: []
+					};
 
-				for (const [key, schema] of Object.entries(configurationProperties)) {
-					// Check for the localization property for now to remain backwards compatible.
-					if (schema.policy?.localization) {
-						policyData.policies.push({
-							key,
-							name: schema.policy.name,
-							category: schema.policy.category,
-							minimumVersion: schema.policy.minimumVersion,
-							localization: {
-								description: schema.policy.localization.description,
-								enumDescriptions: schema.policy.localization.enumDescriptions,
-							},
-							type: schema.type,
-							default: schema.default,
-							enum: schema.enum,
-							included: schema.included !== false,
-						});
-					}
-				}
-				this.log(`Discovered ${policyData.policies.length} policies to export.`);
-
-				// Merge extension configuration policies from the distro's product.json.
-				// Checks DISTRO_PRODUCT_JSON env var (for testing),
-				// then falls back to fetching from GitHub API with GITHUB_TOKEN.
-				const distroProduct = await this.getDistroProductJson();
-				const extensionPolicies = distroProduct.extensionConfigurationPolicy as Record<string, ExtensionConfigurationPolicyEntry | ExtensionConfigurationPolicyReferenceEntry> | undefined;
-				// Reference-shaped product entries (extension settings attaching to an in-code-owned
-				// policy), collected by owning policy name so they can be linked below.
-				const productReferencesByPolicyName = new Map<string, string[]>();
-				if (extensionPolicies) {
-					const existingKeys = new Set(policyData.policies.map(p => p.key));
-					let added = 0;
-					let referenced = 0;
-					for (const [key, entry] of Object.entries(extensionPolicies)) {
-						if (existingKeys.has(key)) {
-							continue;
+					for (const [key, schema] of Object.entries(configurationProperties)) {
+						// Check for the localization property for now to remain backwards compatible.
+						if (schema.policy?.localization) {
+							policyData.policies.push({
+								key,
+								name: schema.policy.name,
+								category: schema.policy.category,
+								minimumVersion: schema.policy.minimumVersion,
+								localization: {
+									description: schema.policy.localization.description,
+									enumDescriptions: schema.policy.localization.enumDescriptions
+								},
+								type: schema.type,
+								default: schema.default,
+								enum: schema.enum,
+								included: schema.included !== false
+							});
 						}
-						// A reference entry carries a `policyReference` pointer; the owner — and its
-						// `value` callback — is declared by an in-code setting. Link it below instead
-						// of merging it as an owner.
-						if (hasKey(entry, { policyReference: true })) {
-							const ownerName = entry.policyReference?.name;
-							if (!ownerName) {
-								throw new Error(`Extension policy reference '${key}' is missing required 'policyReference.name' field.`);
+					}
+					this.log(`Discovered ${policyData.policies.length} policies to export.`);
+
+					// Merge extension configuration policies from the distro's product.json.
+					// Checks DISTRO_PRODUCT_JSON env var (for testing),
+					// then falls back to fetching from GitHub API with GITHUB_TOKEN.
+					const distroProduct = await this.getDistroProductJson();
+					const extensionPolicies = distroProduct.extensionConfigurationPolicy as
+						Record<string, ExtensionConfigurationPolicyEntry | ExtensionConfigurationPolicyReferenceEntry> | undefined;
+					// Reference-shaped product entries (extension settings attaching to an in-code-owned
+					// policy), collected by owning policy name so they can be linked below.
+					const productReferencesByPolicyName = new Map<string, string[]>();
+					if (extensionPolicies) {
+						const existingKeys = new Set(policyData.policies.map(p => p.key));
+						let added = 0;
+						let referenced = 0;
+						for (const [key, entry] of Object.entries(extensionPolicies)) {
+							if (existingKeys.has(key)) {
+								continue;
 							}
-							const list = productReferencesByPolicyName.get(ownerName) ?? [];
-							list.push(key);
-							productReferencesByPolicyName.set(ownerName, list);
-							referenced++;
-							continue;
-						}
-						// Owner ("parent") entry: full catalog metadata is required.
-						if (!entry.name || !entry.category || !entry.description) {
-							throw new Error(`Extension policy '${key}' is missing required 'name', 'category', or 'description' field.`);
-						}
-						policyData.policies.push({
-							key,
-							name: entry.name,
-							category: entry.category,
-							minimumVersion: entry.minimumVersion,
-							localization: {
-								description: { key, value: entry.description },
-							},
-							type: 'boolean',
-							default: true,
-							included: true,
-						});
-						added++;
-					}
-					this.log(`Merged ${added} extension configuration policies (${referenced} references).`);
-				}
-
-				// Link policyReference settings and enforce type match (same value is applied verbatim).
-				// References come from both in-code settings (`getPolicyReferenceConfigurations`) and
-				// reference-shaped distro product entries collected above.
-				const policyReferenceConfigurations = configurationRegistry.getPolicyReferenceConfigurations();
-				const linkedProductReferenceNames = new Set<string>();
-				let linkedReferences = 0;
-				for (const policy of policyData.policies) {
-					const references = new Set<string>(policyReferenceConfigurations.get(policy.name) ?? []);
-					const productReferences = productReferencesByPolicyName.get(policy.name);
-					if (productReferences) {
-						for (const productRefKey of productReferences) {
-							references.add(productRefKey);
-						}
-						linkedProductReferenceNames.add(policy.name);
-					}
-					if (references.size > 0) {
-						for (const referenceKey of references) {
-							const referenceType = configurationProperties[referenceKey]?.type;
-							// Extension-contributed reference settings are not registered in the
-							// headless export process, so their type cannot be validated here; only
-							// enforce the type match for settings present in the registry.
-							if (referenceType !== undefined && !arePolicyReferenceTypesCompatible(policy.type, referenceType)) {
-								throw new Error(`Policy '${policy.name}': setting '${referenceKey}' (type '${referenceType}') declares a 'policyReference' to a policy of type '${policy.type}'. A 'policyReference' must match the owning setting's type.`);
+							// A reference entry carries a `policyReference` pointer; the owner — and its
+							// `value` callback — is declared by an in-code setting. Link it below instead
+							// of merging it as an owner.
+							if (hasKey(entry, { policyReference: true })) {
+								const ownerName = entry.policyReference?.name;
+								if (!ownerName) {
+									throw new Error(`Extension policy reference '${key}' is missing required 'policyReference.name' field.`);
+								}
+								const list = productReferencesByPolicyName.get(ownerName) ?? [];
+								list.push(key);
+								productReferencesByPolicyName.set(ownerName, list);
+								referenced++;
+								continue;
 							}
+							// Owner ("parent") entry: full catalog metadata is required.
+							if (!entry.name || !entry.category || !entry.description) {
+								throw new Error(`Extension policy '${key}' is missing required 'name', 'category', or 'description' field.`);
+							}
+							policyData.policies.push({
+								key,
+								name: entry.name,
+								category: entry.category,
+								minimumVersion: entry.minimumVersion,
+								localization: {
+									description: { key, value: entry.description }
+								},
+								type: 'boolean',
+								default: true,
+								included: true
+							});
+							added++;
 						}
-						policy.referencedSettings = [...references].sort();
-						linkedReferences += references.size;
+						this.log(`Merged ${added} extension configuration policies (${referenced} references).`);
 					}
-				}
-				// A reference must point at an owner. An unmatched product reference means the
-				// in-code owner was not loaded/registered — surface it rather than silently dropping.
-				for (const policyName of productReferencesByPolicyName.keys()) {
-					if (!linkedProductReferenceNames.has(policyName)) {
-						throw new Error(`Extension policy reference to '${policyName}' has no owning policy. Ensure an in-code setting declares 'policy: { name: '${policyName}', ... }'.`);
-					}
-				}
-				this.log(`Linked ${linkedReferences} referenced settings across ${policyData.policies.length} policies.`);
 
-				for (const policy of policyData.policies) {
-					const support = Object.hasOwn(agentHostPolicySupport, policy.name) ? agentHostPolicySupport[policy.name] : undefined;
-					if (!support) {
-						throw new Error(`Policy '${policy.name}' has no Agent Host support status. Add it to 'agentHostPolicySupport' in 'src/vs/platform/agentHost/common/agentHostPolicySupport.ts'.`);
+					// Link policyReference settings and enforce type match (same value is applied verbatim).
+					// References come from both in-code settings (`getPolicyReferenceConfigurations`) and
+					// reference-shaped distro product entries collected above.
+					const policyReferenceConfigurations = configurationRegistry.getPolicyReferenceConfigurations();
+					const linkedProductReferenceNames = new Set<string>();
+					let linkedReferences = 0;
+					for (const policy of policyData.policies) {
+						const references = new Set<string>(policyReferenceConfigurations.get(policy.name) ?? []);
+						const productReferences = productReferencesByPolicyName.get(policy.name);
+						if (productReferences) {
+							for (const productRefKey of productReferences) {
+								references.add(productRefKey);
+							}
+							linkedProductReferenceNames.add(policy.name);
+						}
+						if (references.size > 0) {
+							for (const referenceKey of references) {
+								const referenceType = configurationProperties[referenceKey]?.type;
+								// Extension-contributed reference settings are not registered in the
+								// headless export process, so their type cannot be validated here; only
+								// enforce the type match for settings present in the registry.
+								if (referenceType !== undefined && !arePolicyReferenceTypesCompatible(policy.type, referenceType)) {
+									throw new Error(
+										`Policy '${policy.name}': setting '${referenceKey}' (type '${referenceType}') declares a 'policyReference' to a policy of type '${policy.type}'. A 'policyReference' must match the owning setting's type.`
+									);
+								}
+							}
+							policy.referencedSettings = [...references].sort();
+							linkedReferences += references.size;
+						}
 					}
-					policy.agentHost = { status: support.status };
-				}
+					// A reference must point at an owner. An unmatched product reference means the
+					// in-code owner was not loaded/registered — surface it rather than silently dropping.
+					for (const policyName of productReferencesByPolicyName.keys()) {
+						if (!linkedProductReferenceNames.has(policyName)) {
+							throw new Error(
+								`Extension policy reference to '${policyName}' has no owning policy. Ensure an in-code setting declares 'policy: { name: '${policyName}', ... }'.`
+							);
+						}
+					}
+					this.log(`Linked ${linkedReferences} referenced settings across ${policyData.policies.length} policies.`);
 
-				const disclaimerComment = `/** THIS FILE IS AUTOMATICALLY GENERATED USING \`npm run export-policy-data\`. DO NOT MODIFY IT MANUALLY. **/`;
-				const policyDataFileContent = `${disclaimerComment}\n${JSON.stringify(policyData, null, 4)}\n`;
-				await this.fileService.writeFile(URI.file(policyDataPath), VSBuffer.fromString(policyDataFileContent));
-				this.log(`Successfully exported ${policyData.policies.length} policies to ${policyDataPath}.`);
-			});
+					for (const policy of policyData.policies) {
+						const support = Object.hasOwn(agentHostPolicySupport, policy.name) ? agentHostPolicySupport[policy.name] : undefined;
+						if (!support) {
+							throw new Error(
+								`Policy '${policy.name}' has no Agent Host support status. Add it to 'agentHostPolicySupport' in 'src/vs/platform/agentHost/common/agentHostPolicySupport.ts'.`
+							);
+						}
+						policy.agentHost = { status: support.status };
+					}
+
+					const disclaimerComment = `/** THIS FILE IS AUTOMATICALLY GENERATED USING \`npm run export-policy-data\`. DO NOT MODIFY IT MANUALLY. **/`;
+					const policyDataFileContent = `${disclaimerComment}\n${JSON.stringify(policyData, null, 4)}\n`;
+					await this.fileService.writeFile(URI.file(policyDataPath), VSBuffer.fromString(policyDataFileContent));
+					this.log(`Successfully exported ${policyData.policies.length} policies to ${policyDataPath}.`);
+				}
+			);
 
 			await this.nativeHostService.exit(0);
 		} catch (error) {
@@ -250,17 +260,13 @@ export class PolicyExportContribution extends Disposable implements IWorkbenchCo
 		const distroCommit: string | undefined = packageJson.distro;
 
 		if (!distroCommit) {
-			throw new Error(
-				'No distro commit found in package.json. ' +
-				'Use `npm run export-policy-data` which sets up the required environment.'
-			);
+			throw new Error('No distro commit found in package.json. ' + 'Use `npm run export-policy-data` which sets up the required environment.');
 		}
 
 		const token = process.env['GITHUB_TOKEN'];
 		if (!token) {
 			throw new Error(
-				'GITHUB_TOKEN is required to fetch distro product.json. ' +
-				'Use `npm run export-policy-data` which sets up the required environment.'
+				'GITHUB_TOKEN is required to fetch distro product.json. ' + 'Use `npm run export-policy-data` which sets up the required environment.'
 			);
 		}
 
@@ -279,7 +285,7 @@ export class PolicyExportContribution extends Disposable implements IWorkbenchCo
 			throw new Error(`Failed to fetch distro product.json: ${response.status} ${response.statusText}`);
 		}
 
-		const data = await response.json() as { content: string; encoding: string };
+		const data = (await response.json()) as { content: string; encoding: string };
 		if (data.encoding !== 'base64') {
 			throw new Error(`Unexpected encoding from GitHub API: ${data.encoding}`);
 		}
@@ -288,8 +294,4 @@ export class PolicyExportContribution extends Disposable implements IWorkbenchCo
 	}
 }
 
-registerWorkbenchContribution2(
-	PolicyExportContribution.ID,
-	PolicyExportContribution,
-	WorkbenchPhase.Eventually,
-);
+registerWorkbenchContribution2(PolicyExportContribution.ID, PolicyExportContribution, WorkbenchPhase.Eventually);

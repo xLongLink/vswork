@@ -32,14 +32,13 @@ export function canOpenInMarkdownEditor(editorResolverService: IEditorResolverSe
  * so the hint offers it first next time.
  */
 export class EmptyEditorHintReopener {
-
 	constructor(
 		private readonly _editor: ICodeEditor,
 		@ICommandService private readonly _commandService: ICommandService,
 		@IEditorResolverService private readonly _editorResolverService: IEditorResolverService,
 		@IEditorService private readonly _editorService: IEditorService,
-		@IStorageService private readonly _storageService: IStorageService,
-	) { }
+		@IStorageService private readonly _storageService: IStorageService
+	) {}
 
 	getPrimaryEditor(): RegisteredEditorInfo | undefined {
 		const resource = this._editor.getModel()?.uri;

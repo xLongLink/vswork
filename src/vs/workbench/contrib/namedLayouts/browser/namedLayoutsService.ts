@@ -69,13 +69,21 @@ interface INamedLayoutState {
 
 type NamedLayoutStateKey = keyof INamedLayoutState;
 
-const NAMED_LAYOUT_STATE_KEYS: readonly NamedLayoutStateKey[] = ['sideBar', 'panel', 'auxiliaryBar', 'editorGroups', 'sideBarPinnedViewContainers', 'panelPinnedViewContainers', 'auxiliaryBarPinnedViewContainers'];
+const NAMED_LAYOUT_STATE_KEYS: readonly NamedLayoutStateKey[] = [
+	'sideBar',
+	'panel',
+	'auxiliaryBar',
+	'editorGroups',
+	'sideBarPinnedViewContainers',
+	'panelPinnedViewContainers',
+	'auxiliaryBarPinnedViewContainers'
+];
 
 /** The pinned view containers of a layout, with the locations of their bars. */
 const PINNED_VIEW_CONTAINERS = [
 	['sideBarPinnedViewContainers', ViewContainerLocation.Sidebar],
 	['panelPinnedViewContainers', ViewContainerLocation.Panel],
-	['auxiliaryBarPinnedViewContainers', ViewContainerLocation.AuxiliaryBar],
+	['auxiliaryBarPinnedViewContainers', ViewContainerLocation.AuxiliaryBar]
 ] as const;
 
 /**
@@ -92,7 +100,6 @@ interface INamedLayoutChanges {
 }
 
 export class NamedLayoutsService extends Disposable implements INamedLayoutsService {
-
 	declare readonly _serviceBrand: undefined;
 
 	private readonly _onDidChangeLayouts = this._register(new Emitter<void>());
@@ -101,7 +108,7 @@ export class NamedLayoutsService extends Disposable implements INamedLayoutsServ
 	private readonly _onDidChangeActiveLayout = this._register(new Emitter<INamedLayout>());
 	readonly onDidChangeActiveLayout = this._onDidChangeActiveLayout.event;
 
-	private readonly defaultLayout: INamedLayout = { id: DEFAULT_NAMED_LAYOUT_ID, name: localize('defaultLayout', "Default") };
+	private readonly defaultLayout: INamedLayout = { id: DEFAULT_NAMED_LAYOUT_ID, name: localize('defaultLayout', 'Default') };
 
 	private storedLayouts: readonly INamedLayout[];
 	private activeLayoutId: string;
@@ -143,7 +150,7 @@ export class NamedLayoutsService extends Disposable implements INamedLayoutsServ
 		@IViewDescriptorService private readonly viewDescriptorService: IViewDescriptorService,
 		@IPaneCompositePartService private readonly paneCompositePartService: IPaneCompositePartService,
 		@IExtensionService extensionService: IExtensionService,
-		@ILogService private readonly logService: ILogService,
+		@ILogService private readonly logService: ILogService
 	) {
 		super();
 
@@ -166,49 +173,65 @@ export class NamedLayoutsService extends Disposable implements INamedLayoutsServ
 			this.baseline = this.captureBaseline();
 		});
 
-		this._register(this.layoutService.onDidChangeZenMode(active => {
-			if (!active) {
-				this.onDidEndZenMode();
-			}
-		}));
+		this._register(
+			this.layoutService.onDidChangeZenMode(active => {
+				if (!active) {
+					this.onDidEndZenMode();
+				}
+			})
+		);
 
-		this._register(this.editorGroupService.mainPart.onDidChangeGroupMaximized(maximized => {
-			if (!maximized) {
-				this.onDidRestoreMaximizedGroup();
-			}
-		}));
+		this._register(
+			this.editorGroupService.mainPart.onDidChangeGroupMaximized(maximized => {
+				if (!maximized) {
+					this.onDidRestoreMaximizedGroup();
+				}
+			})
+		);
 
-		this._register(this.storageService.onDidChangeValue(StorageScope.APPLICATION, undefined, this._store)(e => {
-			if (e.external && e.key.startsWith(LAYOUT_STORAGE_KEY_PREFIX)) {
-				this.onDidChangeStoredLayouts();
-			}
-		}));
+		this._register(
+			this.storageService.onDidChangeValue(
+				StorageScope.APPLICATION,
+				undefined,
+				this._store
+			)(e => {
+				if (e.external && e.key.startsWith(LAYOUT_STORAGE_KEY_PREFIX)) {
+					this.onDidChangeStoredLayouts();
+				}
+			})
+		);
 
-		this._register(this.paneCompositePartService.onDidPaneCompositeClose(({ composite }) => {
-			if (!this.viewDescriptorService.getViewContainerById(composite.getId())) {
-				this.closedDeregisteredViewContainers.add(composite.getId());
-			}
-		}));
+		this._register(
+			this.paneCompositePartService.onDidPaneCompositeClose(({ composite }) => {
+				if (!this.viewDescriptorService.getViewContainerById(composite.getId())) {
+					this.closedDeregisteredViewContainers.add(composite.getId());
+				}
+			})
+		);
 		this._register(this.viewDescriptorService.onDidChangeViewContainers(({ removed }) => this.onDidRemoveViewContainers(removed)));
 		this._register(this.paneCompositePartService.onDidChangePinnedViewContainers(location => this.onDidChangePinnedViewContainers(location)));
 
-		this._register(this.configurationService.onDidChangeConfiguration(e => {
-			if (e.affectsConfiguration(NAMED_LAYOUTS_ENABLED_SETTING)) {
-				if (this.baseline) {
-					this.onDidChangeEnablement();
-				} else {
-					// The window still restores: it has the settings of the active layout already, and gets its pinned view containers once restored
-					this.applyLayoutSettings();
+		this._register(
+			this.configurationService.onDidChangeConfiguration(e => {
+				if (e.affectsConfiguration(NAMED_LAYOUTS_ENABLED_SETTING)) {
+					if (this.baseline) {
+						this.onDidChangeEnablement();
+					} else {
+						// The window still restores: it has the settings of the active layout already, and gets its pinned view containers once restored
+						this.applyLayoutSettings();
+					}
 				}
-			}
-		}));
+			})
+		);
 
 		// Storage also asks to save state periodically while the window is idle, so that changes are kept when the window does not close normally
-		this._register(this.storageService.onWillSaveState(() => {
-			if (this.isEnabled()) {
-				this.saveActiveLayout();
-			}
-		}));
+		this._register(
+			this.storageService.onWillSaveState(() => {
+				if (this.isEnabled()) {
+					this.saveActiveLayout();
+				}
+			})
+		);
 	}
 
 	get layouts(): readonly INamedLayout[] {
@@ -236,7 +259,10 @@ export class NamedLayoutsService extends Disposable implements INamedLayoutsServ
 			const layout: INamedLayout = { id: generateUuid(), name: toLayoutName(name) };
 			this.storeLayoutState(layout.id, state);
 			// A layout created from a named layout looks the same, also in the settings that the named layout defines
-			const settings = this.activeLayoutId !== DEFAULT_NAMED_LAYOUT_ID ? this.storageService.get(layoutStorageKey(this.activeLayoutId, 'settings'), StorageScope.APPLICATION) : undefined;
+			const settings =
+				this.activeLayoutId !== DEFAULT_NAMED_LAYOUT_ID
+					? this.storageService.get(layoutStorageKey(this.activeLayoutId, 'settings'), StorageScope.APPLICATION)
+					: undefined;
 			if (settings !== undefined) {
 				this.storageService.store(layoutStorageKey(layout.id, 'settings'), settings, StorageScope.APPLICATION, StorageTarget.MACHINE);
 			}
@@ -376,7 +402,7 @@ export class NamedLayoutsService extends Disposable implements INamedLayoutsServ
 		const shownParts: INamedLayoutState = {
 			...(sideBarShown ? { sideBar: sideBarShown } : {}),
 			...(panelShown ? { panel: panelShown } : {}),
-			...(auxiliaryBarShown ? { auxiliaryBar: auxiliaryBarShown } : {}),
+			...(auxiliaryBarShown ? { auxiliaryBar: auxiliaryBarShown } : {})
 		};
 		const opened = getChanges(shownParts, baseline);
 		if ((opened.sideBar || opened.panel || opened.auxiliaryBar) && this.isEnabled() && this.hasStoredLayout(this.activeLayoutId)) {
@@ -398,7 +424,7 @@ export class NamedLayoutsService extends Disposable implements INamedLayoutsServ
 			...baseline,
 			...(sideBar ? { sideBar } : {}),
 			...(panel ? { panel } : {}),
-			...(auxiliaryBar ? { auxiliaryBar } : {}),
+			...(auxiliaryBar ? { auxiliaryBar } : {})
 		};
 	}
 
@@ -485,7 +511,7 @@ export class NamedLayoutsService extends Disposable implements INamedLayoutsServ
 		const stored = this.readLayoutState(this.activeLayoutId);
 		this.storeLayoutState(this.activeLayoutId, {
 			...withChanges(stored, changes, current),
-			...withPinnedViewContainerChanges(stored, registeredBaseline, changes),
+			...withPinnedViewContainerChanges(stored, registeredBaseline, changes)
 		});
 		const bars = this.captureBarPinnedViewContainers();
 		this.baseline = {
@@ -495,7 +521,7 @@ export class NamedLayoutsService extends Disposable implements INamedLayoutsServ
 			// does not change does not differ from the baseline
 			...(changes.sideBarPinnedViewContainers ? { sideBarPinnedViewContainers: bars.sideBarPinnedViewContainers } : {}),
 			...(changes.panelPinnedViewContainers ? { panelPinnedViewContainers: bars.panelPinnedViewContainers } : {}),
-			...(changes.auxiliaryBarPinnedViewContainers ? { auxiliaryBarPinnedViewContainers: bars.auxiliaryBarPinnedViewContainers } : {}),
+			...(changes.auxiliaryBarPinnedViewContainers ? { auxiliaryBarPinnedViewContainers: bars.auxiliaryBarPinnedViewContainers } : {})
 		};
 	}
 
@@ -573,15 +599,15 @@ export class NamedLayoutsService extends Disposable implements INamedLayoutsServ
 		return {
 			...(parts ? { sideBar: parts.sideBar, panel: parts.panel, auxiliaryBar: parts.auxiliaryBar } : {}),
 			...(editorPart.hasMaximizedGroup() ? {} : { editorGroups: toFractions(editorPart.getLayout()) }),
-			...this.capturePinnedViewContainers(),
+			...this.capturePinnedViewContainers()
 		};
 	}
 
-	private capturePinnedViewContainers(): Pick<INamedLayoutState, typeof PINNED_VIEW_CONTAINERS[number][0]> {
+	private capturePinnedViewContainers(): Pick<INamedLayoutState, (typeof PINNED_VIEW_CONTAINERS)[number][0]> {
 		return {
 			sideBarPinnedViewContainers: this.getPinnedViewContainers(ViewContainerLocation.Sidebar),
 			panelPinnedViewContainers: this.getPinnedViewContainers(ViewContainerLocation.Panel),
-			auxiliaryBarPinnedViewContainers: this.getPinnedViewContainers(ViewContainerLocation.AuxiliaryBar),
+			auxiliaryBarPinnedViewContainers: this.getPinnedViewContainers(ViewContainerLocation.AuxiliaryBar)
 		};
 	}
 
@@ -595,11 +621,11 @@ export class NamedLayoutsService extends Disposable implements INamedLayoutsServ
 	/**
 	 * Returns the pinned view containers as the bars have them, also those that are not registered in their parts.
 	 */
-	private captureBarPinnedViewContainers(): Pick<INamedLayoutState, typeof PINNED_VIEW_CONTAINERS[number][0]> {
+	private captureBarPinnedViewContainers(): Pick<INamedLayoutState, (typeof PINNED_VIEW_CONTAINERS)[number][0]> {
 		return {
 			sideBarPinnedViewContainers: this.paneCompositePartService.getPinnedViewContainers(ViewContainerLocation.Sidebar),
 			panelPinnedViewContainers: this.paneCompositePartService.getPinnedViewContainers(ViewContainerLocation.Panel),
-			auxiliaryBarPinnedViewContainers: this.paneCompositePartService.getPinnedViewContainers(ViewContainerLocation.AuxiliaryBar),
+			auxiliaryBarPinnedViewContainers: this.paneCompositePartService.getPinnedViewContainers(ViewContainerLocation.AuxiliaryBar)
 		};
 	}
 
@@ -616,14 +642,15 @@ export class NamedLayoutsService extends Disposable implements INamedLayoutsServ
 	 * Returns the pinned view containers of a state, each with only the view containers that are registered in its part (see {@link getPinnedViewContainers}).
 	 */
 	private getRegisteredPinnedViewContainers(state: INamedLayoutState): INamedLayoutState {
-		const registered = (pinned: readonly IPinnedViewContainerState[] | undefined, location: ViewContainerLocation) => pinned?.filter(({ id }) => this.isRegisteredIn(id, location));
+		const registered = (pinned: readonly IPinnedViewContainerState[] | undefined, location: ViewContainerLocation) =>
+			pinned?.filter(({ id }) => this.isRegisteredIn(id, location));
 		const sideBarPinnedViewContainers = registered(state.sideBarPinnedViewContainers, ViewContainerLocation.Sidebar);
 		const panelPinnedViewContainers = registered(state.panelPinnedViewContainers, ViewContainerLocation.Panel);
 		const auxiliaryBarPinnedViewContainers = registered(state.auxiliaryBarPinnedViewContainers, ViewContainerLocation.AuxiliaryBar);
 		return {
 			...(sideBarPinnedViewContainers ? { sideBarPinnedViewContainers } : {}),
 			...(panelPinnedViewContainers ? { panelPinnedViewContainers } : {}),
-			...(auxiliaryBarPinnedViewContainers ? { auxiliaryBarPinnedViewContainers } : {}),
+			...(auxiliaryBarPinnedViewContainers ? { auxiliaryBarPinnedViewContainers } : {})
 		};
 	}
 
@@ -657,14 +684,19 @@ export class NamedLayoutsService extends Disposable implements INamedLayoutsServ
 			const { viewContainerId: _viewContainerId, ...rest } = part;
 			return rest;
 		};
-		this.applyState(getChangedParts({
-			...(state.sideBar ? { sideBar: withoutMissingViewContainer(state.sideBar) } : {}),
-			...(state.panel ? { panel: withoutMissingViewContainer(state.panel) } : {}),
-			...(state.auxiliaryBar ? { auxiliaryBar: withoutMissingViewContainer(state.auxiliaryBar) } : {}),
-			sideBarPinnedViewContainers: state.sideBarPinnedViewContainers,
-			panelPinnedViewContainers: state.panelPinnedViewContainers,
-			auxiliaryBarPinnedViewContainers: state.auxiliaryBarPinnedViewContainers,
-		}, this.captureState()));
+		this.applyState(
+			getChangedParts(
+				{
+					...(state.sideBar ? { sideBar: withoutMissingViewContainer(state.sideBar) } : {}),
+					...(state.panel ? { panel: withoutMissingViewContainer(state.panel) } : {}),
+					...(state.auxiliaryBar ? { auxiliaryBar: withoutMissingViewContainer(state.auxiliaryBar) } : {}),
+					sideBarPinnedViewContainers: state.sideBarPinnedViewContainers,
+					panelPinnedViewContainers: state.panelPinnedViewContainers,
+					auxiliaryBarPinnedViewContainers: state.auxiliaryBarPinnedViewContainers
+				},
+				this.captureState()
+			)
+		);
 	}
 
 	/**
@@ -746,7 +778,10 @@ export class NamedLayoutsService extends Disposable implements INamedLayoutsServ
 	private readStoredLayouts(): INamedLayout[] {
 		const layouts: INamedLayout[] = [];
 		for (const key of this.storageService.keys(StorageScope.APPLICATION)) {
-			const id = key.startsWith(LAYOUT_STORAGE_KEY_PREFIX) && key.endsWith(LAYOUT_NAME_STORAGE_KEY_SUFFIX) ? key.slice(LAYOUT_STORAGE_KEY_PREFIX.length, -LAYOUT_NAME_STORAGE_KEY_SUFFIX.length) : undefined;
+			const id =
+				key.startsWith(LAYOUT_STORAGE_KEY_PREFIX) && key.endsWith(LAYOUT_NAME_STORAGE_KEY_SUFFIX)
+					? key.slice(LAYOUT_STORAGE_KEY_PREFIX.length, -LAYOUT_NAME_STORAGE_KEY_SUFFIX.length)
+					: undefined;
 			const name = id && id !== DEFAULT_NAMED_LAYOUT_ID ? this.storageService.get(key, StorageScope.APPLICATION)?.trim() : undefined;
 			if (id && name) {
 				layouts.push({ id, name });
@@ -789,7 +824,12 @@ export class NamedLayoutsService extends Disposable implements INamedLayoutsServ
 
 	private storeDefaultLayoutState({ sideBar, panel, auxiliaryBar, editorGroups }: INamedLayoutState): void {
 		// The default layout shares the pinned view containers of the profile
-		this.storageService.store(DEFAULT_LAYOUT_STORAGE_KEY, JSON.stringify({ sideBar, panel, auxiliaryBar, editorGroups }), StorageScope.WORKSPACE, StorageTarget.MACHINE);
+		this.storageService.store(
+			DEFAULT_LAYOUT_STORAGE_KEY,
+			JSON.stringify({ sideBar, panel, auxiliaryBar, editorGroups }),
+			StorageScope.WORKSPACE,
+			StorageTarget.MACHINE
+		);
 	}
 }
 
@@ -806,7 +846,9 @@ function hasStoredLayout(storageService: IStorageService, id: string): boolean {
  */
 function getActiveNamedLayoutId(storageService: IStorageService, configurationService: IConfigurationService): string | undefined {
 	const activeLayoutId = storageService.get(ACTIVE_LAYOUT_STORAGE_KEY, StorageScope.WORKSPACE);
-	return configurationService.getValue(NAMED_LAYOUTS_ENABLED_SETTING) === true && activeLayoutId && hasStoredLayout(storageService, activeLayoutId) ? activeLayoutId : undefined;
+	return configurationService.getValue(NAMED_LAYOUTS_ENABLED_SETTING) === true && activeLayoutId && hasStoredLayout(storageService, activeLayoutId)
+		? activeLayoutId
+		: undefined;
 }
 
 /**
@@ -814,16 +856,17 @@ function getActiveNamedLayoutId(storageService: IStorageService, configurationSe
  * A layout that has no settings stored has none.
  */
 export class NamedLayoutSettingsStore implements ILayoutSettingsStore {
-
-	constructor(private readonly storageService: IStorageService) { }
+	constructor(private readonly storageService: IStorageService) {}
 
 	getSettings(layoutId: string): string | undefined {
-		return hasStoredLayout(this.storageService, layoutId) ? this.storageService.get(layoutStorageKey(layoutId, 'settings'), StorageScope.APPLICATION, '{}') : undefined;
+		return hasStoredLayout(this.storageService, layoutId)
+			? this.storageService.get(layoutStorageKey(layoutId, 'settings'), StorageScope.APPLICATION, '{}')
+			: undefined;
 	}
 
 	setSettings(layoutId: string, content: string): void {
 		if (!hasStoredLayout(this.storageService, layoutId)) {
-			throw createFileSystemProviderError(localize('unknownLayoutSettings', "The layout does not exist."), FileSystemProviderErrorCode.FileNotFound);
+			throw createFileSystemProviderError(localize('unknownLayoutSettings', 'The layout does not exist.'), FileSystemProviderErrorCode.FileNotFound);
 		}
 		this.storageService.store(layoutStorageKey(layoutId, 'settings'), content, StorageScope.APPLICATION, StorageTarget.MACHINE);
 	}
@@ -840,8 +883,16 @@ export class NamedLayoutSettingsStore implements ILayoutSettingsStore {
  * Gives the window the settings of the given named layout, which take precedence over user and workspace settings in this window,
  * or none without a named layout.
  */
-function applyNamedLayoutSettings(configurationService: IWorkbenchConfigurationService, storageService: IStorageService, logService: ILogService, layoutId: string | undefined): void {
-	const name = layoutId && hasStoredLayout(storageService, layoutId) ? storageService.get(layoutStorageKey(layoutId, 'name'), StorageScope.APPLICATION)!.trim() : undefined;
+function applyNamedLayoutSettings(
+	configurationService: IWorkbenchConfigurationService,
+	storageService: IStorageService,
+	logService: ILogService,
+	layoutId: string | undefined
+): void {
+	const name =
+		layoutId && hasStoredLayout(storageService, layoutId)
+			? storageService.get(layoutStorageKey(layoutId, 'name'), StorageScope.APPLICATION)!.trim()
+			: undefined;
 	if (!layoutId || !name) {
 		configurationService.setLayoutSettings(undefined);
 		return;
@@ -856,7 +907,11 @@ function applyNamedLayoutSettings(configurationService: IWorkbenchConfigurationS
  * Gives a window that starts with a named layout active the settings of the layout, before the workbench renders, so that it does not
  * show the settings without the layout first. The named layouts service is created only after the window restored.
  */
-export function applyNamedLayoutSettingsAtStartup(configurationService: IWorkbenchConfigurationService, storageService: IStorageService, logService: ILogService): void {
+export function applyNamedLayoutSettingsAtStartup(
+	configurationService: IWorkbenchConfigurationService,
+	storageService: IStorageService,
+	logService: ILogService
+): void {
 	applyNamedLayoutSettings(configurationService, storageService, logService, getActiveNamedLayoutId(storageService, configurationService));
 }
 
@@ -866,7 +921,11 @@ export function applyNamedLayoutSettingsAtStartup(configurationService: IWorkben
  * gives them up as it starts, before the bars read them as the workbench renders, so that the bars do not show them until the named
  * layouts service is created.
  */
-export function shareProfilePinnedViewContainersUnlessNamedLayoutActive(storageService: IStorageService, configurationService: IConfigurationService, paneCompositePartService: IPaneCompositePartService): void {
+export function shareProfilePinnedViewContainersUnlessNamedLayoutActive(
+	storageService: IStorageService,
+	configurationService: IConfigurationService,
+	paneCompositePartService: IPaneCompositePartService
+): void {
 	if (getActiveNamedLayoutId(storageService, configurationService)) {
 		return;
 	}
@@ -893,7 +952,7 @@ function toFractions(layout: EditorGroupLayout): EditorGroupLayout {
 	const toGroups = (groups: readonly GroupLayoutArgument[]): GroupLayoutArgument[] => {
 		const total = groups.reduce((sum, group) => sum + (group.size ?? 0), 0);
 		return groups.map(group => ({
-			...(total && group.size ? { size: Math.round(group.size / total * 10000) / 10000 } : {}),
+			...(total && group.size ? { size: Math.round((group.size / total) * 10000) / 10000 } : {}),
 			...(group.groups ? { groups: toGroups(group.groups) } : {})
 		}));
 	};
@@ -912,7 +971,10 @@ function isSameEditorGroupLayout(layout: EditorGroupLayout, other: EditorGroupLa
 		}
 		return groups.every((group, index) => {
 			const otherGroup = otherGroups[index];
-			return Math.abs((group.size ?? 0) - (otherGroup.size ?? 0)) < 0.01 && (group.groups ? isSameGroups(group.groups, otherGroup.groups) : !otherGroup.groups);
+			return (
+				Math.abs((group.size ?? 0) - (otherGroup.size ?? 0)) < 0.01 &&
+				(group.groups ? isSameGroups(group.groups, otherGroup.groups) : !otherGroup.groups)
+			);
 		});
 	};
 
@@ -925,7 +987,7 @@ function isSameEditorGroupLayout(layout: EditorGroupLayout, other: EditorGroupLa
  */
 function getPartChanges<T extends object>(part: T, other: T | undefined): Partial<T> | undefined {
 	const changes = Object.entries(part).filter(([key, value]) => !equals(value, other?.[key as keyof T]));
-	return changes.length ? Object.fromEntries(changes) as Partial<T> : undefined;
+	return changes.length ? (Object.fromEntries(changes) as Partial<T>) : undefined;
 }
 
 /**
@@ -942,9 +1004,13 @@ function getChanges(state: INamedLayoutState, other: INamedLayoutState): INamedL
 		...(panel ? { panel } : {}),
 		...(auxiliaryBar ? { auxiliaryBar } : {}),
 		...(state.editorGroups && !isSameEditorGroupLayout(state.editorGroups, other.editorGroups) ? { editorGroups: state.editorGroups } : {}),
-		...(differs(state.sideBarPinnedViewContainers, other.sideBarPinnedViewContainers) ? { sideBarPinnedViewContainers: state.sideBarPinnedViewContainers } : {}),
+		...(differs(state.sideBarPinnedViewContainers, other.sideBarPinnedViewContainers)
+			? { sideBarPinnedViewContainers: state.sideBarPinnedViewContainers }
+			: {}),
 		...(differs(state.panelPinnedViewContainers, other.panelPinnedViewContainers) ? { panelPinnedViewContainers: state.panelPinnedViewContainers } : {}),
-		...(differs(state.auxiliaryBarPinnedViewContainers, other.auxiliaryBarPinnedViewContainers) ? { auxiliaryBarPinnedViewContainers: state.auxiliaryBarPinnedViewContainers } : {}),
+		...(differs(state.auxiliaryBarPinnedViewContainers, other.auxiliaryBarPinnedViewContainers)
+			? { auxiliaryBarPinnedViewContainers: state.auxiliaryBarPinnedViewContainers }
+			: {})
 	};
 }
 
@@ -961,7 +1027,7 @@ function getChangedParts(state: INamedLayoutState, other: INamedLayoutState): IN
 		...(changes.editorGroups ? { editorGroups: changes.editorGroups } : {}),
 		...(changes.sideBarPinnedViewContainers ? { sideBarPinnedViewContainers: changes.sideBarPinnedViewContainers } : {}),
 		...(changes.panelPinnedViewContainers ? { panelPinnedViewContainers: changes.panelPinnedViewContainers } : {}),
-		...(changes.auxiliaryBarPinnedViewContainers ? { auxiliaryBarPinnedViewContainers: changes.auxiliaryBarPinnedViewContainers } : {}),
+		...(changes.auxiliaryBarPinnedViewContainers ? { auxiliaryBarPinnedViewContainers: changes.auxiliaryBarPinnedViewContainers } : {})
 	};
 }
 
@@ -984,7 +1050,7 @@ function withChanges(state: INamedLayoutState, changes: INamedLayoutChanges, cur
 		...(sideBar ? { sideBar } : {}),
 		...(panel ? { panel } : {}),
 		...(auxiliaryBar ? { auxiliaryBar } : {}),
-		...(changes.editorGroups ? { editorGroups: changes.editorGroups } : {}),
+		...(changes.editorGroups ? { editorGroups: changes.editorGroups } : {})
 	};
 }
 
@@ -993,9 +1059,33 @@ function withChanges(state: INamedLayoutState, changes: INamedLayoutChanges, cur
  */
 function withPinnedViewContainerChanges(stored: INamedLayoutState, baseline: INamedLayoutState, changes: INamedLayoutChanges): INamedLayoutState {
 	return {
-		...(changes.sideBarPinnedViewContainers ? { sideBarPinnedViewContainers: mergePinnedViewContainers(stored.sideBarPinnedViewContainers, baseline.sideBarPinnedViewContainers, changes.sideBarPinnedViewContainers) } : {}),
-		...(changes.panelPinnedViewContainers ? { panelPinnedViewContainers: mergePinnedViewContainers(stored.panelPinnedViewContainers, baseline.panelPinnedViewContainers, changes.panelPinnedViewContainers) } : {}),
-		...(changes.auxiliaryBarPinnedViewContainers ? { auxiliaryBarPinnedViewContainers: mergePinnedViewContainers(stored.auxiliaryBarPinnedViewContainers, baseline.auxiliaryBarPinnedViewContainers, changes.auxiliaryBarPinnedViewContainers) } : {}),
+		...(changes.sideBarPinnedViewContainers
+			? {
+					sideBarPinnedViewContainers: mergePinnedViewContainers(
+						stored.sideBarPinnedViewContainers,
+						baseline.sideBarPinnedViewContainers,
+						changes.sideBarPinnedViewContainers
+					)
+				}
+			: {}),
+		...(changes.panelPinnedViewContainers
+			? {
+					panelPinnedViewContainers: mergePinnedViewContainers(
+						stored.panelPinnedViewContainers,
+						baseline.panelPinnedViewContainers,
+						changes.panelPinnedViewContainers
+					)
+				}
+			: {}),
+		...(changes.auxiliaryBarPinnedViewContainers
+			? {
+					auxiliaryBarPinnedViewContainers: mergePinnedViewContainers(
+						stored.auxiliaryBarPinnedViewContainers,
+						baseline.auxiliaryBarPinnedViewContainers,
+						changes.auxiliaryBarPinnedViewContainers
+					)
+				}
+			: {})
 	};
 }
 
@@ -1005,17 +1095,31 @@ function withPinnedViewContainerChanges(stored: INamedLayoutState, baseline: INa
  * order only when it reordered the view containers. A view container that the window no longer has, as it was deregistered or moved
  * to another part, is not a change, and the stored view containers that the window does not have stay in their place.
  */
-function mergePinnedViewContainers(stored: readonly IPinnedViewContainerState[] | undefined, baseline: readonly IPinnedViewContainerState[] | undefined, current: readonly IPinnedViewContainerState[]): IPinnedViewContainerState[] {
+function mergePinnedViewContainers(
+	stored: readonly IPinnedViewContainerState[] | undefined,
+	baseline: readonly IPinnedViewContainerState[] | undefined,
+	current: readonly IPinnedViewContainerState[]
+): IPinnedViewContainerState[] {
 	if (!stored || !baseline) {
 		return withPinnedViewContainers(stored, current);
 	}
 
 	const changed = current.filter(viewContainer => baseline.find(({ id }) => id === viewContainer.id)?.pinned !== viewContainer.pinned);
 	const getChanged = (id: string) => changed.find(viewContainer => viewContainer.id === id);
-	const commonOrder = (pinned: readonly IPinnedViewContainerState[], other: readonly IPinnedViewContainerState[]) => pinned.filter(({ id }) => other.some(viewContainer => viewContainer.id === id)).map(({ id }) => id);
+	const commonOrder = (pinned: readonly IPinnedViewContainerState[], other: readonly IPinnedViewContainerState[]) =>
+		pinned.filter(({ id }) => other.some(viewContainer => viewContainer.id === id)).map(({ id }) => id);
 	if (!equals(commonOrder(current, baseline), commonOrder(baseline, current))) {
 		// The window's order, with whether the view containers that it did not pin or unpin are pinned as stored
-		return withPinnedViewContainers(stored, current.map(viewContainer => getChanged(viewContainer.id) ?? { ...viewContainer, pinned: stored.find(({ id }) => id === viewContainer.id)?.pinned ?? viewContainer.pinned }));
+		return withPinnedViewContainers(
+			stored,
+			current.map(
+				viewContainer =>
+					getChanged(viewContainer.id) ?? {
+						...viewContainer,
+						pinned: stored.find(({ id }) => id === viewContainer.id)?.pinned ?? viewContainer.pinned
+					}
+			)
+		);
 	}
 
 	// The stored order, with the view containers that the window added, each after the one that it follows
@@ -1035,7 +1139,11 @@ function mergePinnedViewContainers(stored: readonly IPinnedViewContainerState[] 
  * Returns pinned view containers in which the given view containers, which a bar added, are as the bar adds them, pinned, at the index
  * where the bar has them, so that the user unpinning one is a change. The other view containers stay as they are.
  */
-function withRegisteredViewContainers(pinned: readonly IPinnedViewContainerState[], current: readonly IPinnedViewContainerState[], ids: ReadonlySet<string>): IPinnedViewContainerState[] {
+function withRegisteredViewContainers(
+	pinned: readonly IPinnedViewContainerState[],
+	current: readonly IPinnedViewContainerState[],
+	ids: ReadonlySet<string>
+): IPinnedViewContainerState[] {
 	const result = pinned.filter(({ id }) => !ids.has(id));
 	current.forEach((viewContainer, index) => {
 		if (ids.has(viewContainer.id)) {
@@ -1049,7 +1157,10 @@ function withRegisteredViewContainers(pinned: readonly IPinnedViewContainerState
  * Returns the pinned view containers of a bar as they are now, with the view containers that only a state has, such as those of
  * extensions that are not installed in the profile, each after the view container that it follows in the state.
  */
-function withPinnedViewContainers(state: readonly IPinnedViewContainerState[] | undefined, current: readonly IPinnedViewContainerState[]): IPinnedViewContainerState[] {
+function withPinnedViewContainers(
+	state: readonly IPinnedViewContainerState[] | undefined,
+	current: readonly IPinnedViewContainerState[]
+): IPinnedViewContainerState[] {
 	const result = [...current];
 	let index = 0;
 	for (const viewContainer of state ?? []) {
@@ -1098,12 +1209,21 @@ function toNamedLayoutState(read: (key: NamedLayoutStateKey) => unknown): INamed
 		...(isEditorGroupLayout(editorGroups) ? { editorGroups } : {}),
 		...(isPinnedViewContainers(sideBarPinnedViewContainers) ? { sideBarPinnedViewContainers } : {}),
 		...(isPinnedViewContainers(panelPinnedViewContainers) ? { panelPinnedViewContainers } : {}),
-		...(isPinnedViewContainers(auxiliaryBarPinnedViewContainers) ? { auxiliaryBarPinnedViewContainers } : {}),
+		...(isPinnedViewContainers(auxiliaryBarPinnedViewContainers) ? { auxiliaryBarPinnedViewContainers } : {})
 	};
 }
 
 function isPinnedViewContainers(value: unknown): value is IPinnedViewContainerState[] {
-	return Array.isArray(value) && value.every(item => isRecord(item) && typeof item.id === 'string' && typeof item.pinned === 'boolean' && (item.order === undefined || typeof item.order === 'number'));
+	return (
+		Array.isArray(value) &&
+		value.every(
+			item =>
+				isRecord(item) &&
+				typeof item.id === 'string' &&
+				typeof item.pinned === 'boolean' &&
+				(item.order === undefined || typeof item.order === 'number')
+		)
+	);
 }
 
 /** Whether a value is a size that can apply. Stored JSON can have sizes such as `1e999`, which parse as infinite. */
@@ -1113,7 +1233,12 @@ function isSize(value: unknown): value is number {
 
 /** Whether a value has what each part stores. */
 function hasPartState(value: unknown): value is Record<string, unknown> {
-	return isRecord(value) && typeof value.visible === 'boolean' && isSize(value.size) && (value.viewContainerId === undefined || typeof value.viewContainerId === 'string');
+	return (
+		isRecord(value) &&
+		typeof value.visible === 'boolean' &&
+		isSize(value.size) &&
+		(value.viewContainerId === undefined || typeof value.viewContainerId === 'string')
+	);
 }
 
 function isSideBarState(value: unknown): value is IPartsLayoutState['sideBar'] {
@@ -1121,7 +1246,11 @@ function isSideBarState(value: unknown): value is IPartsLayoutState['sideBar'] {
 }
 
 function isPanelState(value: unknown): value is IPartsLayoutState['panel'] {
-	return hasPartState(value) && typeof value.maximized === 'boolean' && [Position.LEFT, Position.RIGHT, Position.BOTTOM, Position.TOP].includes(value.position as Position);
+	return (
+		hasPartState(value) &&
+		typeof value.maximized === 'boolean' &&
+		[Position.LEFT, Position.RIGHT, Position.BOTTOM, Position.TOP].includes(value.position as Position)
+	);
 }
 
 function isAuxiliaryBarState(value: unknown): value is IPartsLayoutState['auxiliaryBar'] {
@@ -1138,5 +1267,9 @@ function isGroupLayoutArguments(value: unknown, minimumLength: number): value is
 }
 
 function isEditorGroupLayout(value: unknown): value is EditorGroupLayout {
-	return isRecord(value) && (value.orientation === GroupOrientation.HORIZONTAL || value.orientation === GroupOrientation.VERTICAL) && isGroupLayoutArguments(value.groups, 1);
+	return (
+		isRecord(value) &&
+		(value.orientation === GroupOrientation.HORIZONTAL || value.orientation === GroupOrientation.VERTICAL) &&
+		isGroupLayoutArguments(value.groups, 1)
+	);
 }

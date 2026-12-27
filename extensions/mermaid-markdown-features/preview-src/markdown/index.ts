@@ -66,27 +66,31 @@ async function init() {
 
 	const config: MermaidConfig = {
 		...buildMermaidConfig(extConfig, themeTracker),
-		maxTextSize: extConfig.maxTextSize,
+		maxTextSize: extConfig.maxTextSize
 	};
 
 	mermaid.initialize(config);
 	await registerMermaidAddons();
 
 	const activeIds = new Set<string>();
-	await renderMermaidBlocksInElement(document.body, (mermaidContainer, content, _contentHash, isError) => {
-		const block = mermaidContainer.parentElement;
-		mermaidContainer.style.minHeight = '';
-		mermaidContainer.innerHTML = content;
-		if (!isError) {
-			placeSubgraphTitlesIn(mermaidContainer);
-			activeIds.add(mermaidContainer.id);
-			currentDisposables.push(diagramManager.setup(mermaidContainer.id, mermaidContainer));
-		}
-		if (block) {
-			// The diagram manager sizes the diagram in the next frame.
-			requestAnimationFrame(() => rememberRenderedHeight(block, mermaidContainer));
-		}
-	}, signal);
+	await renderMermaidBlocksInElement(
+		document.body,
+		(mermaidContainer, content, _contentHash, isError) => {
+			const block = mermaidContainer.parentElement;
+			mermaidContainer.style.minHeight = '';
+			mermaidContainer.innerHTML = content;
+			if (!isError) {
+				placeSubgraphTitlesIn(mermaidContainer);
+				activeIds.add(mermaidContainer.id);
+				currentDisposables.push(diagramManager.setup(mermaidContainer.id, mermaidContainer));
+			}
+			if (block) {
+				// The diagram manager sizes the diagram in the next frame.
+				requestAnimationFrame(() => rememberRenderedHeight(block, mermaidContainer));
+			}
+		},
+		signal
+	);
 
 	// Clean up saved states for diagrams that no longer exist
 	diagramManager.retainStates(activeIds);

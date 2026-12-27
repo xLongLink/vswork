@@ -36,9 +36,7 @@ suite('ModelService', () => {
 		configService.setUserConfiguration('files', { 'eol': '\n' });
 		configService.setUserConfiguration('files', { 'eol': '\r\n' }, URI.file(platform.isWindows ? 'c:\\myroot' : '/myroot'));
 
-		instantiationService = createModelServices(disposables, [
-			[IConfigurationService, configService]
-		]);
+		instantiationService = createModelServices(disposables, [[IConfigurationService, configService]]);
 		modelService = instantiationService.get(IModelService);
 	});
 
@@ -63,15 +61,16 @@ suite('ModelService', () => {
 	});
 
 	test('_computeEdits no change', function () {
-
-		const model = disposables.add(createTextModel(
-			[
-				'This is line one', //16
-				'and this is line number two', //27
-				'it is followed by #3', //20
-				'and finished with the fourth.', //29
-			].join('\n')
-		));
+		const model = disposables.add(
+			createTextModel(
+				[
+					'This is line one', //16
+					'and this is line number two', //27
+					'it is followed by #3', //20
+					'and finished with the fourth.' //29
+				].join('\n')
+			)
+		);
 
 		const textBuffer = createAndRegisterTextBuffer(
 			disposables,
@@ -79,7 +78,7 @@ suite('ModelService', () => {
 				'This is line one', //16
 				'and this is line number two', //27
 				'it is followed by #3', //20
-				'and finished with the fourth.', //29
+				'and finished with the fourth.' //29
 			].join('\n'),
 			DefaultEndOfLine.LF
 		);
@@ -90,15 +89,16 @@ suite('ModelService', () => {
 	});
 
 	test('_computeEdits first line changed', function () {
-
-		const model = disposables.add(createTextModel(
-			[
-				'This is line one', //16
-				'and this is line number two', //27
-				'it is followed by #3', //20
-				'and finished with the fourth.', //29
-			].join('\n')
-		));
+		const model = disposables.add(
+			createTextModel(
+				[
+					'This is line one', //16
+					'and this is line number two', //27
+					'it is followed by #3', //20
+					'and finished with the fourth.' //29
+				].join('\n')
+			)
+		);
 
 		const textBuffer = createAndRegisterTextBuffer(
 			disposables,
@@ -106,28 +106,27 @@ suite('ModelService', () => {
 				'This is line One', //16
 				'and this is line number two', //27
 				'it is followed by #3', //20
-				'and finished with the fourth.', //29
+				'and finished with the fourth.' //29
 			].join('\n'),
 			DefaultEndOfLine.LF
 		);
 
 		const actual = ModelService._computeEdits(model, textBuffer);
 
-		assert.deepStrictEqual(actual, [
-			EditOperation.replaceMove(new Range(1, 1, 2, 1), 'This is line One\n')
-		]);
+		assert.deepStrictEqual(actual, [EditOperation.replaceMove(new Range(1, 1, 2, 1), 'This is line One\n')]);
 	});
 
 	test('_computeEdits EOL changed', function () {
-
-		const model = disposables.add(createTextModel(
-			[
-				'This is line one', //16
-				'and this is line number two', //27
-				'it is followed by #3', //20
-				'and finished with the fourth.', //29
-			].join('\n')
-		));
+		const model = disposables.add(
+			createTextModel(
+				[
+					'This is line one', //16
+					'and this is line number two', //27
+					'it is followed by #3', //20
+					'and finished with the fourth.' //29
+				].join('\n')
+			)
+		);
 
 		const textBuffer = createAndRegisterTextBuffer(
 			disposables,
@@ -135,7 +134,7 @@ suite('ModelService', () => {
 				'This is line one', //16
 				'and this is line number two', //27
 				'it is followed by #3', //20
-				'and finished with the fourth.', //29
+				'and finished with the fourth.' //29
 			].join('\r\n'),
 			DefaultEndOfLine.LF
 		);
@@ -146,15 +145,16 @@ suite('ModelService', () => {
 	});
 
 	test('_computeEdits EOL and other change 1', function () {
-
-		const model = disposables.add(createTextModel(
-			[
-				'This is line one', //16
-				'and this is line number two', //27
-				'it is followed by #3', //20
-				'and finished with the fourth.', //29
-			].join('\n')
-		));
+		const model = disposables.add(
+			createTextModel(
+				[
+					'This is line one', //16
+					'and this is line number two', //27
+					'it is followed by #3', //20
+					'and finished with the fourth.' //29
+				].join('\n')
+			)
+		);
 
 		const textBuffer = createAndRegisterTextBuffer(
 			disposables,
@@ -162,7 +162,7 @@ suite('ModelService', () => {
 				'This is line One', //16
 				'and this is line number two', //27
 				'It is followed by #3', //20
-				'and finished with the fourth.', //29
+				'and finished with the fourth.' //29
 			].join('\r\n'),
 			DefaultEndOfLine.LF
 		);
@@ -170,34 +170,27 @@ suite('ModelService', () => {
 		const actual = ModelService._computeEdits(model, textBuffer);
 
 		assert.deepStrictEqual(actual, [
-			EditOperation.replaceMove(
-				new Range(1, 1, 4, 1),
-				[
-					'This is line One',
-					'and this is line number two',
-					'It is followed by #3',
-					''
-				].join('\r\n')
-			)
+			EditOperation.replaceMove(new Range(1, 1, 4, 1), ['This is line One', 'and this is line number two', 'It is followed by #3', ''].join('\r\n'))
 		]);
 	});
 
 	test('_computeEdits EOL and other change 2', function () {
-
-		const model = disposables.add(createTextModel(
-			[
-				'package main',	// 1
-				'func foo() {',	// 2
-				'}'				// 3
-			].join('\n')
-		));
+		const model = disposables.add(
+			createTextModel(
+				[
+					'package main', // 1
+					'func foo() {', // 2
+					'}' // 3
+				].join('\n')
+			)
+		);
 
 		const textBuffer = createAndRegisterTextBuffer(
 			disposables,
 			[
-				'package main',	// 1
-				'func foo() {',	// 2
-				'}',			// 3
+				'package main', // 1
+				'func foo() {', // 2
+				'}', // 3
 				''
 			].join('\r\n'),
 			DefaultEndOfLine.LF
@@ -205,9 +198,7 @@ suite('ModelService', () => {
 
 		const actual = ModelService._computeEdits(model, textBuffer);
 
-		assert.deepStrictEqual(actual, [
-			EditOperation.replaceMove(new Range(3, 2, 3, 2), '\r\n')
-		]);
+		assert.deepStrictEqual(actual, [EditOperation.replaceMove(new Range(3, 2, 3, 2), '\r\n')]);
 	});
 
 	test('generated1', () => {
@@ -235,92 +226,44 @@ suite('ModelService', () => {
 	});
 
 	test('does insertions in the middle of the document', () => {
-		const file1 = [
-			'line 1',
-			'line 2',
-			'line 3'
-		];
-		const file2 = [
-			'line 1',
-			'line 2',
-			'line 5',
-			'line 3'
-		];
+		const file1 = ['line 1', 'line 2', 'line 3'];
+		const file2 = ['line 1', 'line 2', 'line 5', 'line 3'];
 		assertComputeEdits(file1, file2);
 	});
 
 	test('does insertions at the end of the document', () => {
-		const file1 = [
-			'line 1',
-			'line 2',
-			'line 3'
-		];
-		const file2 = [
-			'line 1',
-			'line 2',
-			'line 3',
-			'line 4'
-		];
+		const file1 = ['line 1', 'line 2', 'line 3'];
+		const file2 = ['line 1', 'line 2', 'line 3', 'line 4'];
 		assertComputeEdits(file1, file2);
 	});
 
 	test('does insertions at the beginning of the document', () => {
-		const file1 = [
-			'line 1',
-			'line 2',
-			'line 3'
-		];
-		const file2 = [
-			'line 0',
-			'line 1',
-			'line 2',
-			'line 3'
-		];
+		const file1 = ['line 1', 'line 2', 'line 3'];
+		const file2 = ['line 0', 'line 1', 'line 2', 'line 3'];
 		assertComputeEdits(file1, file2);
 	});
 
 	test('does replacements', () => {
-		const file1 = [
-			'line 1',
-			'line 2',
-			'line 3'
-		];
-		const file2 = [
-			'line 1',
-			'line 7',
-			'line 3'
-		];
+		const file1 = ['line 1', 'line 2', 'line 3'];
+		const file2 = ['line 1', 'line 7', 'line 3'];
 		assertComputeEdits(file1, file2);
 	});
 
 	test('does deletions', () => {
-		const file1 = [
-			'line 1',
-			'line 2',
-			'line 3'
-		];
-		const file2 = [
-			'line 1',
-			'line 3'
-		];
+		const file1 = ['line 1', 'line 2', 'line 3'];
+		const file2 = ['line 1', 'line 3'];
 		assertComputeEdits(file1, file2);
 	});
 
 	test('does insert, replace, and delete', () => {
-		const file1 = [
-			'line 1',
-			'line 2',
-			'line 3',
-			'line 4',
-			'line 5',
-		];
+		const file1 = ['line 1', 'line 2', 'line 3', 'line 4', 'line 5'];
 		const file2 = [
 			'line 0', // insert line 0
 			'line 1',
 			'replace line 2', // replace line 2
 			'line 3',
 			// delete line 4
-			'line 5',
+			'line 5'
 		];
 		assertComputeEdits(file1, file2);
 	});
@@ -443,7 +386,6 @@ function generateFile(small: boolean): string[] {
 if (GENERATE_TESTS) {
 	let number = 1;
 	while (true) {
-
 		console.log('------TEST: ' + number++);
 
 		const file1 = generateFile(true);
@@ -456,8 +398,8 @@ if (GENERATE_TESTS) {
 		} catch (err) {
 			console.log(err);
 			console.log(`
-const file1 = ${JSON.stringify(file1).replace(/"/g, '\'')};
-const file2 = ${JSON.stringify(file2).replace(/"/g, '\'')};
+const file1 = ${JSON.stringify(file1).replace(/"/g, `'`)};
+const file2 = ${JSON.stringify(file2).replace(/"/g, `'`)};
 assertComputeEdits(file1, file2);
 `);
 			break;

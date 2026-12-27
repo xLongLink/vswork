@@ -12,7 +12,15 @@ import { IObservable, IReader } from '../../../../base/common/observable.js';
 import { ThemeIcon } from '../../../../base/common/themables.js';
 import { URI } from '../../../../base/common/uri.js';
 import { IPosition } from '../../../../editor/common/core/position.js';
-import { CLOUD_SANDBOX_TASK_SCHEME, isCopilotAgentHostSessionType, isRemoteAgentHostSessionType, parseAgentHostHarness, parseRemoteAgentHostSessionTypeAuthority, AMBIENT_AGENT_HOST_AUTHORITY, LOCAL_AGENT_HOST_SCHEME_PREFIX } from '../../../../platform/agentHost/common/agentHostSessionType.js';
+import {
+	CLOUD_SANDBOX_TASK_SCHEME,
+	isCopilotAgentHostSessionType,
+	isRemoteAgentHostSessionType,
+	parseAgentHostHarness,
+	parseRemoteAgentHostSessionTypeAuthority,
+	AMBIENT_AGENT_HOST_AUTHORITY,
+	LOCAL_AGENT_HOST_SCHEME_PREFIX
+} from '../../../../platform/agentHost/common/agentHostSessionType.js';
 import type { IAgentModelConfigurationReport } from '../../../../platform/agentHost/common/agentModelConfiguration.js';
 import { createDecorator, ServicesAccessor } from '../../../../platform/instantiation/common/instantiation.js';
 import { Registry } from '../../../../platform/registry/common/platform.js';
@@ -20,7 +28,13 @@ import { IChatAgentAttachmentCapabilities, IChatAgentRequest } from './participa
 import { IChatRequestVariableEntry } from './attachments/chatVariableEntries.js';
 import { IChatSideChatOrigin, IChatSideChatSelection } from './chatSideChatService.js';
 import { IChatEditingSession } from './editing/chatEditingService.js';
-import { ChatRequestSource, IChatRequestModeInstructions, IChatRequestModel, IChatRequestVariableData, ISerializableChatModelInputState } from './model/chatModel.js';
+import {
+	ChatRequestSource,
+	IChatRequestModeInstructions,
+	IChatRequestModel,
+	IChatRequestVariableData,
+	ISerializableChatModelInputState
+} from './model/chatModel.js';
 import { IChatRequestOrigin } from './chatRequestOrigin.js';
 import { IChatProgress, IChatResponseErrorDetails, IChatSendRequestOptions, IChatSessionTiming } from './chatService/chatService.js';
 import { ChatAgentLocation } from './constants.js';
@@ -279,11 +293,14 @@ export interface IChatSessionItem {
 	readonly status?: ChatSessionStatus;
 	readonly tooltip?: string | IMarkdownString;
 	readonly timing: IChatSessionTiming;
-	readonly changes?: {
-		readonly files: number;
-		readonly insertions: number;
-		readonly deletions: number;
-	} | readonly IChatSessionFileChange[] | readonly IChatSessionFileChange2[];
+	readonly changes?:
+		| {
+				readonly files: number;
+				readonly insertions: number;
+				readonly deletions: number;
+		  }
+		| readonly IChatSessionFileChange[]
+		| readonly IChatSessionFileChange2[];
 	readonly archived?: boolean;
 	/** Whether a child chat supports archiving independently of its parent. */
 	readonly canArchive?: boolean;
@@ -327,53 +344,59 @@ export interface IChatSessionItemMetadata {
 	readonly [key: string]: unknown;
 }
 
-export type IChatSessionHistoryItem = {
-	id?: string;
-	type: 'request';
-	prompt: string;
-	participant: string;
-	metadata?: Record<string, unknown>;
-	command?: string;
-	variableData?: IChatRequestVariableData;
-	modelId?: string;
-	modelConfiguration?: IStringDictionary<unknown>;
-	timestamp?: number;
-	modeInstructions?: IChatRequestModeInstructions;
-	isSystemInitiated?: boolean;
-	/** The feature that submitted this request on the user's behalf. */
-	requestSource?: ChatRequestSource;
-	artifactRequest?: IChatRequestModel['artifactRequest'];
-	isHidden?: boolean;
-	isRequestHidden?: boolean;
-	systemInitiatedLabel?: string;
-	isTerminalRequest?: boolean;
-	origin?: IChatRequestOrigin;
-} | {
-	type: 'response';
-	parts: IChatProgress[];
-	participant: string;
-	details?: string;
-	elapsedMs?: number;
-	completedAt?: number;
-	/** Whether the response was cancelled rather than completed. */
-	isCanceled?: boolean;
-	/**
-	 * Error details for a failed response. Rendered as a proper chat error
-	 * (including the quota-exceeded upgrade affordance), mirroring the live
-	 * agent result's `errorDetails`.
-	 */
-	errorDetails?: IChatResponseErrorDetails;
-};
+export type IChatSessionHistoryItem =
+	| {
+			id?: string;
+			type: 'request';
+			prompt: string;
+			participant: string;
+			metadata?: Record<string, unknown>;
+			command?: string;
+			variableData?: IChatRequestVariableData;
+			modelId?: string;
+			modelConfiguration?: IStringDictionary<unknown>;
+			timestamp?: number;
+			modeInstructions?: IChatRequestModeInstructions;
+			isSystemInitiated?: boolean;
+			/** The feature that submitted this request on the user's behalf. */
+			requestSource?: ChatRequestSource;
+			artifactRequest?: IChatRequestModel['artifactRequest'];
+			isHidden?: boolean;
+			isRequestHidden?: boolean;
+			systemInitiatedLabel?: string;
+			isTerminalRequest?: boolean;
+			origin?: IChatRequestOrigin;
+	  }
+	| {
+			type: 'response';
+			parts: IChatProgress[];
+			participant: string;
+			details?: string;
+			elapsedMs?: number;
+			completedAt?: number;
+			/** Whether the response was cancelled rather than completed. */
+			isCanceled?: boolean;
+			/**
+			 * Error details for a failed response. Rendered as a proper chat error
+			 * (including the quota-exceeded upgrade affordance), mirroring the live
+			 * agent result's `errorDetails`.
+			 */
+			errorDetails?: IChatResponseErrorDetails;
+	  };
 
 export type IChatSessionRequestHistoryItem = Extract<IChatSessionHistoryItem, { type: 'request' }>;
 
 /** Excludes model and usage decoration when comparing recorded and live transcript content. */
 export function getChatSessionHistoryContent(history: readonly IChatSessionHistoryItem[]): readonly IChatSessionHistoryItem[] {
-	return history.map(item => item.type === 'request' ? { ...item, modelId: undefined } : {
-		...item,
-		details: undefined,
-		parts: item.parts.filter(part => part.kind !== 'usage' && part.kind !== 'autoModeResolution'),
-	});
+	return history.map(item =>
+		item.type === 'request'
+			? { ...item, modelId: undefined }
+			: {
+					...item,
+					details: undefined,
+					parts: item.parts.filter(part => part.kind !== 'usage' && part.kind !== 'autoModeResolution')
+				}
+	);
 }
 
 export interface IChatSessionServerRequest {
@@ -434,8 +457,7 @@ export namespace SessionType {
  * Returns whether the given session type is a local agent host target.
  */
 export function isLocalAgentHostTarget(target: string): boolean {
-	return target === SessionType.AgentHostCopilot ||
-		target.startsWith(LOCAL_AGENT_HOST_SCHEME_PREFIX);
+	return target === SessionType.AgentHostCopilot || target.startsWith(LOCAL_AGENT_HOST_SCHEME_PREFIX);
 }
 
 /**
@@ -483,7 +505,11 @@ export function getRemoteCopilotAgentHostAuthority(sessionType: string | undefin
  * Added models are extension-provided BYOK models, which a remotely running Copilot agent host reaches only when it
  * calls their endpoints directly. `canServe` says whether the agent host with a connection authority would do so.
  */
-export function getAddModelsUnavailableReason(sessionType: string | undefined, remoteAuthority: string | undefined, canServe: (authority: string) => boolean): string | undefined {
+export function getAddModelsUnavailableReason(
+	sessionType: string | undefined,
+	remoteAuthority: string | undefined,
+	canServe: (authority: string) => boolean
+): string | undefined {
 	// A cloud sandbox task connects through a relay, which is never given keys.
 	if (sessionType !== CLOUD_SANDBOX_TASK_SCHEME) {
 		const authority = getRemoteCopilotAgentHostAuthority(sessionType, remoteAuthority);
@@ -500,7 +526,7 @@ export function getAgentHostProviderForTelemetry(sessionType: string | undefined
 		return 'unknown';
 	}
 	const provider = chatSessionsService.getChatSessionContribution(sessionType)?.agentHostProviderId;
-	return provider !== undefined ? provider || 'unknown' : (isAgentHostTarget(sessionType) ? 'unknown' : undefined);
+	return provider !== undefined ? provider || 'unknown' : isAgentHostTarget(sessionType) ? 'unknown' : undefined;
 }
 
 /**
@@ -561,8 +587,8 @@ export function getChatSessionInitialMessageVariables(intent: IChatSessionInitia
 			...variable,
 			range: {
 				start: range.start - offset,
-				endExclusive: range.endExclusive - offset,
-			},
+				endExclusive: range.endExclusive - offset
+			}
 		};
 	});
 }
@@ -584,7 +610,7 @@ export interface IChatSessionForkOptions {
 export class ChatSessionForkError extends Error {
 	constructor(
 		readonly target: URI,
-		override readonly cause: unknown,
+		override readonly cause: unknown
 	) {
 		super(cause instanceof Error ? cause.message : String(cause));
 		this.name = 'ChatSessionForkError';
@@ -679,9 +705,18 @@ export interface IChatSession extends IDisposable {
 	 * @param options Optional fork options.
 	 * @returns The forked session item. The promise is rejected if forking fails.
 	 */
-	forkSession?: (request: IChatSessionRequestHistoryItem | undefined, token: CancellationToken, options?: IChatSessionForkOptions) => Promise<IChatSessionItem>;
+	forkSession?: (
+		request: IChatSessionRequestHistoryItem | undefined,
+		token: CancellationToken,
+		options?: IChatSessionForkOptions
+	) => Promise<IChatSessionItem>;
 	/** Creates a side chat with source context by default; set `includeSourceContext` to false for a fresh chat. */
-	createSideChat?: (turnId: string, token: CancellationToken, selection?: IChatSideChatSelection, includeSourceContext?: boolean) => Promise<IChatSessionItem>;
+	createSideChat?: (
+		turnId: string,
+		token: CancellationToken,
+		selection?: IChatSideChatSelection,
+		includeSourceContext?: boolean
+	) => Promise<IChatSessionItem>;
 	/**
 	 * Renames the session.
 	 * @param title The new title for the session.
@@ -711,7 +746,11 @@ export interface IChatSessionContentProvider {
 	 * session. Returning `undefined` lets the workbench fall back to its
 	 * default in-process completion providers.
 	 */
-	provideChatInputCompletions?(sessionResource: URI, params: IChatInputCompletionsParams, token: CancellationToken): Promise<IChatInputCompletionsResult | undefined>;
+	provideChatInputCompletions?(
+		sessionResource: URI,
+		params: IChatInputCompletionsParams,
+		token: CancellationToken
+	): Promise<IChatInputCompletionsResult | undefined>;
 
 	/**
 	 * Optional. Trigger characters that, when typed in the chat input,
@@ -767,7 +806,12 @@ export interface IChatInputCompletionItem {
 	readonly start?: IPosition;
 	readonly end?: IPosition;
 	/** Attachment associated with the item. */
-	readonly attachment: IChatInputCompletionTextAttachment | IChatInputCompletionResourceAttachment | IChatInputCompletionCommandAttachment | IChatInputCompletionSkillAttachment | IChatInputCompletionChatAttachment;
+	readonly attachment:
+		| IChatInputCompletionTextAttachment
+		| IChatInputCompletionResourceAttachment
+		| IChatInputCompletionCommandAttachment
+		| IChatInputCompletionSkillAttachment
+		| IChatInputCompletionChatAttachment;
 }
 
 /**
@@ -918,7 +962,6 @@ export interface IChatSessionItemArchiveState {
 }
 
 export interface IChatSessionItemController {
-
 	readonly onDidChangeChatSessionItems: Event<IChatSessionItemsDelta>;
 
 	get items(): readonly IChatSessionItem[];
@@ -1091,13 +1134,22 @@ export interface IChatSessionsService {
 	 *
 	 * @returns An async iterable that produces the list of session items for each provider. The order is not guaranteed. Some provider may take a long time to resolve.
 	 */
-	getChatSessionItems(providerTypeFilter: readonly string[] | undefined, token: CancellationToken, onError?: (error: unknown) => void): AsyncIterable<{ readonly chatSessionType: string; readonly items: readonly IChatSessionItem[] }>;
+	getChatSessionItems(
+		providerTypeFilter: readonly string[] | undefined,
+		token: CancellationToken,
+		onError?: (error: unknown) => void
+	): AsyncIterable<{ readonly chatSessionType: string; readonly items: readonly IChatSessionItem[] }>;
 
 	/**
 	 * Refreshes the controllers' session items, optionally filtered by provider type; automatic refreshes may reuse fresh data.
 	 * The optional callback observes provider errors without changing failure isolation.
 	 */
-	refreshChatSessionItems(providerTypeFilter: readonly string[] | undefined, token: CancellationToken, onError?: (error: unknown) => void, reason?: ChatSessionRefreshReason): Promise<void>;
+	refreshChatSessionItems(
+		providerTypeFilter: readonly string[] | undefined,
+		token: CancellationToken,
+		onError?: (error: unknown) => void,
+		reason?: ChatSessionRefreshReason
+	): Promise<void>;
 
 	/** @deprecated Use `getChatSessionItems` */
 	getInProgress(): { chatSessionType: string; count: number }[];
@@ -1153,7 +1205,11 @@ export interface IChatSessionsService {
 	 * Returns `undefined` when no provider is available, in which case the
 	 * workbench's default in-process providers should be used.
 	 */
-	provideChatInputCompletions(sessionResource: URI, params: IChatInputCompletionsParams, token: CancellationToken): Promise<IChatInputCompletionsResult | undefined>;
+	provideChatInputCompletions(
+		sessionResource: URI,
+		params: IChatInputCompletionsParams,
+		token: CancellationToken
+	): Promise<IChatInputCompletionsResult | undefined>;
 
 	/**
 	 * Trigger characters announced by the content provider for the given
@@ -1225,7 +1281,13 @@ export interface IChatSessionsService {
 	observeSideChatOrigin(sessionResource: URI): IObservable<IChatSideChatOrigin | undefined>;
 
 	/** Creates a side chat with source context by default; set `includeSourceContext` to false for a fresh chat. */
-	createSideChat(sessionResource: URI, turnId: string, token: CancellationToken, selection?: IChatSideChatSelection, includeSourceContext?: boolean): Promise<IChatSessionItem>;
+	createSideChat(
+		sessionResource: URI,
+		turnId: string,
+		token: CancellationToken,
+		selection?: IChatSideChatSelection,
+		includeSourceContext?: boolean
+	): Promise<IChatSessionItem>;
 
 	/**
 	 * Forks a contributed chat session from the given request point.
@@ -1235,7 +1297,12 @@ export interface IChatSessionsService {
 	 * @param options Optional fork options.
 	 * @returns The forked session item, or undefined if forking failed.
 	 */
-	forkChatSession(sessionResource: URI, request: IChatSessionRequestHistoryItem | undefined, token: CancellationToken, options?: IChatSessionForkOptions): Promise<IChatSessionItem>;
+	forkChatSession(
+		sessionResource: URI,
+		request: IChatSessionRequestHistoryItem | undefined,
+		token: CancellationToken,
+		options?: IChatSessionForkOptions
+	): Promise<IChatSessionItem>;
 
 	/**
 	 * Returns whether the loaded session supports renaming.

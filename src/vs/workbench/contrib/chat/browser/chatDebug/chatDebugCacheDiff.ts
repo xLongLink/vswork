@@ -40,7 +40,7 @@ export const enum CacheDiffKind {
 	/** Position exists only in A. */
 	OnlyInA = 'onlyInA',
 	/** Position exists only in B. */
-	OnlyInB = 'onlyInB',
+	OnlyInB = 'onlyInB'
 }
 
 /**
@@ -205,15 +205,19 @@ export function parseInputMessages(inputMessagesJson: string | undefined): reado
 						// Tool calls live on assistant messages; include their
 						// stringified arguments so a tool-call argument change
 						// (e.g. file path) shows up as drift.
-						if (p.name) { text += `call:${p.name}`; }
-						if (p.arguments !== undefined) { text += stableStringify(p.arguments); }
+						if (p.name) {
+							text += `call:${p.name}`;
+						}
+						if (p.arguments !== undefined) {
+							text += stableStringify(p.arguments);
+						}
 						hasToolCall = true;
 						break;
 					case 'tool_search_output':
 						text += stableStringify({
 							id: p.id,
 							status: p.status,
-							tools: p.tools,
+							tools: p.tools
 						});
 						hasToolSearchOutput = true;
 						break;
@@ -331,9 +335,14 @@ export function diffPromptSignature(a: readonly INormalizedMessage[], b: readonl
 		if (messagesEqual(ai, bi)) {
 			counts.identical++;
 			signature.push({
-				index: i, kind: CacheDiffKind.Identical,
-				aRole: ai.role, aName: ai.name, aCharLength: ai.charLength,
-				bRole: bi.role, bName: bi.name, bCharLength: bi.charLength,
+				index: i,
+				kind: CacheDiffKind.Identical,
+				aRole: ai.role,
+				aName: ai.name,
+				aCharLength: ai.charLength,
+				bRole: bi.role,
+				bName: bi.name,
+				bCharLength: bi.charLength
 			});
 			continue;
 		}
@@ -345,9 +354,14 @@ export function diffPromptSignature(a: readonly INormalizedMessage[], b: readonl
 			counts.lengthChange++;
 		}
 		signature.push({
-			index: i, kind,
-			aRole: ai.role, aName: ai.name, aCharLength: ai.charLength,
-			bRole: bi.role, bName: bi.name, bCharLength: bi.charLength,
+			index: i,
+			kind,
+			aRole: ai.role,
+			aName: ai.name,
+			aCharLength: ai.charLength,
+			bRole: bi.role,
+			bName: bi.name,
+			bCharLength: bi.charLength
 		});
 		drift.push({ name: `messages[${i}]`, role: ai.role, status: kind, aSize: ai.charLength, bSize: bi.charLength });
 		if (!broken) {
@@ -425,11 +439,7 @@ function classifyStringDrift(a: string | undefined, b: string | undefined): Cach
  * {@link PREFIX_COMPONENT_ORDER} position regardless of what's already in
  * the drift list.
  */
-export function appendSystemDrift(
-	drift: IComponentDrift[],
-	aSystem: string | undefined,
-	bSystem: string | undefined,
-): IComponentDrift[] {
+export function appendSystemDrift(drift: IComponentDrift[], aSystem: string | undefined, bSystem: string | undefined): IComponentDrift[] {
 	const status = classifyStringDrift(aSystem, bSystem);
 	if (status === undefined) {
 		return drift;
@@ -449,11 +459,7 @@ export function appendSystemDrift(
  * order is always `[system, tools, ...messages]` regardless of call order
  * relative to {@link appendSystemDrift}.
  */
-export function appendToolsDrift(
-	drift: IComponentDrift[],
-	aTools: string | undefined,
-	bTools: string | undefined,
-): IComponentDrift[] {
+export function appendToolsDrift(drift: IComponentDrift[], aTools: string | undefined, bTools: string | undefined): IComponentDrift[] {
 	const status = classifyStringDrift(aTools, bTools);
 	if (status === undefined) {
 		return drift;

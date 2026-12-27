@@ -16,7 +16,7 @@ interface ISerializedCanvasPresentation {
 
 /** Resolves the service after editor-part construction, avoiding a service cycle during serializer startup. */
 class CanvasInputRestorer {
-	constructor(@ICanvasService private readonly canvasService: ICanvasService) { }
+	constructor(@ICanvasService private readonly canvasService: ICanvasService) {}
 
 	restore(serializationId: string): CanvasInput | undefined {
 		return this.canvasService.restoreCanvasInput(serializationId);
@@ -29,7 +29,7 @@ class CanvasInputRestorer {
  * identity and is unusable after the service instance that issued it is gone.
  */
 export class SessionCanvasSerializer implements IEditorSerializer {
-	constructor(@ILogService private readonly logService: ILogService) { }
+	constructor(@ILogService private readonly logService: ILogService) {}
 
 	canSerialize(input: EditorInput): input is CanvasInput {
 		return input instanceof CanvasInput && !input.isDisposed() && input.serializationId !== undefined;
@@ -45,7 +45,7 @@ export class SessionCanvasSerializer implements IEditorSerializer {
 		}
 		const data: ISerializedCanvasPresentation = {
 			version: 1,
-			id: serializationId,
+			id: serializationId
 		};
 		return JSON.stringify(data);
 	}

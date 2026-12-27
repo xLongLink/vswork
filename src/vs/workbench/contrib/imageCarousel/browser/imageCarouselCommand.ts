@@ -28,16 +28,22 @@ export interface IOpenImageCarouselSingleImageArgs {
 }
 
 function isCollectionArgs(args: unknown): args is IOpenImageCarouselCollectionArgs {
-	return typeof args === 'object' && args !== null
-		&& typeof (args as IOpenImageCarouselCollectionArgs).collection === 'object'
-		&& typeof (args as IOpenImageCarouselCollectionArgs).startIndex === 'number';
+	return (
+		typeof args === 'object' &&
+		args !== null &&
+		typeof (args as IOpenImageCarouselCollectionArgs).collection === 'object' &&
+		typeof (args as IOpenImageCarouselCollectionArgs).startIndex === 'number'
+	);
 }
 
 function isSingleImageArgs(args: unknown): args is IOpenImageCarouselSingleImageArgs {
-	return typeof args === 'object' && args !== null
-		&& typeof (args as IOpenImageCarouselSingleImageArgs).name === 'string'
-		&& typeof (args as IOpenImageCarouselSingleImageArgs).mimeType === 'string'
-		&& (args as IOpenImageCarouselSingleImageArgs).data instanceof Uint8Array;
+	return (
+		typeof args === 'object' &&
+		args !== null &&
+		typeof (args as IOpenImageCarouselSingleImageArgs).name === 'string' &&
+		typeof (args as IOpenImageCarouselSingleImageArgs).mimeType === 'string' &&
+		(args as IOpenImageCarouselSingleImageArgs).data instanceof Uint8Array
+	);
 }
 
 /**
@@ -52,18 +58,22 @@ export function toImageCarouselCollectionArgs(args: unknown): IOpenImageCarousel
 		return {
 			collection: {
 				id: generateUuid(),
-				title: args.title ?? localize('imageCarousel.title', "Images Preview"),
-				sections: [{
-					title: '',
-					images: [{
-						id: generateUuid(),
-						name: args.name,
-						mimeType: args.mimeType,
-						data: VSBuffer.wrap(args.data),
-					}],
-				}],
+				title: args.title ?? localize('imageCarousel.title', 'Images Preview'),
+				sections: [
+					{
+						title: '',
+						images: [
+							{
+								id: generateUuid(),
+								name: args.name,
+								mimeType: args.mimeType,
+								data: VSBuffer.wrap(args.data)
+							}
+						]
+					}
+				]
 			},
-			startIndex: 0,
+			startIndex: 0
 		};
 	}
 	return undefined;

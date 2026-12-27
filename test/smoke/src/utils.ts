@@ -19,14 +19,17 @@ export function itRepeat(n: number, description: string, callback: (this: Contex
 	}
 }
 
-export function installAllHandlers(logger: Logger, optionsTransform?: (opts: ApplicationOptions) => ApplicationOptions, beforeStart?: (app: Application) => Promise<void> | void) {
+export function installAllHandlers(
+	logger: Logger,
+	optionsTransform?: (opts: ApplicationOptions) => ApplicationOptions,
+	beforeStart?: (app: Application) => Promise<void> | void
+) {
 	installDiagnosticsHandler(logger);
 	installAppBeforeHandler(optionsTransform, beforeStart);
 	installAppAfterHandler();
 }
 
 export function installDiagnosticsHandler(logger: Logger, appFn?: () => Application | undefined) {
-
 	// Before each suite
 	before(async function () {
 		const suiteTitle = this.currentTest?.parent?.title;
@@ -64,7 +67,7 @@ export function installDiagnosticsHandler(logger: Logger, appFn?: () => Applicat
 		logger.log('');
 
 		const app: Application = appFn?.() ?? this.app;
-		await app?.stopTracing(testTitle.replace(/[^a-z0-9\-]/ig, '_'), failed);
+		await app?.stopTracing(testTitle.replace(/[^a-z0-9\-]/gi, '_'), failed);
 	});
 }
 
@@ -72,22 +75,28 @@ let logsCounter = 1;
 let crashCounter = 1;
 
 export function suiteLogsPath(options: ApplicationOptions, suiteName: string): string {
-	return join(dirname(options.logsPath), `${logsCounter++}_suite_${suiteName.replace(/[^a-z0-9\-]/ig, '_')}`);
+	return join(dirname(options.logsPath), `${logsCounter++}_suite_${suiteName.replace(/[^a-z0-9\-]/gi, '_')}`);
 }
 
 export function suiteCrashPath(options: ApplicationOptions, suiteName: string): string {
-	return join(dirname(options.crashesPath), `${crashCounter++}_suite_${suiteName.replace(/[^a-z0-9\-]/ig, '_')}`);
+	return join(dirname(options.crashesPath), `${crashCounter++}_suite_${suiteName.replace(/[^a-z0-9\-]/gi, '_')}`);
 }
 
-function installAppBeforeHandler(optionsTransform?: (opts: ApplicationOptions) => ApplicationOptions, beforeStart?: (app: Application) => Promise<void> | void) {
+function installAppBeforeHandler(
+	optionsTransform?: (opts: ApplicationOptions) => ApplicationOptions,
+	beforeStart?: (app: Application) => Promise<void> | void
+) {
 	before(async function () {
 		const suiteName = this.test?.parent?.title ?? 'unknown';
 
-		this.app = createApp({
-			...this.defaultOptions,
-			logsPath: suiteLogsPath(this.defaultOptions, suiteName),
-			crashesPath: suiteCrashPath(this.defaultOptions, suiteName)
-		}, optionsTransform);
+		this.app = createApp(
+			{
+				...this.defaultOptions,
+				logsPath: suiteLogsPath(this.defaultOptions, suiteName),
+				crashesPath: suiteCrashPath(this.defaultOptions, suiteName)
+			},
+			optionsTransform
+		);
 		await beforeStart?.(this.app);
 		await this.app.start();
 	});
@@ -123,7 +132,6 @@ export function createApp(options: ApplicationOptions, optionsTransform?: (opts:
 }
 
 export function getRandomUserDataDir(baseUserDataDir: string): string {
-
 	// Pick a random user data dir suffix that is not
 	// too long to not run into max path length issues
 	// https://github.com/microsoft/vscode/issues/34988
@@ -144,10 +152,13 @@ export async function retryWithRestart(app: Application, testFn: () => Promise<u
 	let lastError: Error | undefined = undefined;
 	for (let i = 0; i < retries; i++) {
 		const result = await Promise.race([
-			testFn().then(() => true, error => {
-				lastError = error;
-				return false;
-			}),
+			testFn().then(
+				() => true,
+				error => {
+					lastError = error;
+					return false;
+				}
+			),
 			timeout(timeoutMs).then(() => false)
 		]);
 

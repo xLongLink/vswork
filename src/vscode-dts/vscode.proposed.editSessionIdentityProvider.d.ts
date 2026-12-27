@@ -4,7 +4,6 @@
  *--------------------------------------------------------------------------------------------*/
 
 declare module 'vscode' {
-
 	// https://github.com/microsoft/vscode/issues/157734
 
 	export namespace workspace {
@@ -48,7 +47,6 @@ declare module 'vscode' {
 	}
 
 	export interface EditSessionIdentityWillCreateEvent {
-
 		/**
 		 * A cancellation token.
 		 */

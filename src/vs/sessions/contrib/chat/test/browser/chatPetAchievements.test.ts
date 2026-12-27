@@ -18,15 +18,15 @@ suite('Sessions - Chat Pet Achievements', () => {
 	test('unlocks Agents window and request achievements from shared contribution', () => {
 		const onDidSendRequest = disposables.add(new Emitter<ISendRequestSentEvent>());
 		const attemptedUnlocks: ChatPetAchievementId[] = [];
-		const sessionsManagementService = new class extends mock<ISessionsManagementService>() {
+		const sessionsManagementService = new (class extends mock<ISessionsManagementService>() {
 			override readonly onDidSendRequest = onDidSendRequest.event;
-		}();
-		const chatPetService = new class extends mock<IChatPetService>() {
+		})();
+		const chatPetService = new (class extends mock<IChatPetService>() {
 			override unlockAchievement(id: ChatPetAchievementId): boolean {
 				attemptedUnlocks.push(id);
 				return false;
 			}
-		}();
+		})();
 		disposables.add(new SessionsChatPetAchievementContribution(sessionsManagementService, chatPetService));
 
 		onDidSendRequest.fire({
@@ -36,16 +36,14 @@ suite('Sessions - Chat Pet Achievements', () => {
 			isNewChat: true,
 			options: {
 				query: 'hello',
-				attachedContext: [
-					{ kind: 'image', id: 'image', name: 'image', value: '' },
-				],
-			},
+				attachedContext: [{ kind: 'image', id: 'image', name: 'image', value: '' }]
+			}
 		});
 
 		assert.deepStrictEqual(attemptedUnlocks, [
 			ChatPetAchievementIds.AgentsWindowOpened,
 			ChatPetAchievementIds.FirstChatMessage,
-			ChatPetAchievementIds.ImageRequest,
+			ChatPetAchievementIds.ImageRequest
 		]);
 	});
 });

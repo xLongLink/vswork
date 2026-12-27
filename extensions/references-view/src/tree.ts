@@ -9,9 +9,7 @@ import { Navigation } from './navigation';
 import { SymbolItemDragAndDrop, SymbolTreeInput } from './references-view';
 import { ContextKey, isValidRequestPosition, WordAnchor } from './utils';
 
-
 export class SymbolsTree {
-
 	readonly viewId = 'references-view.tree';
 
 	private readonly _ctxIsActive = new ContextKey<boolean>('reference-list.isActive');
@@ -47,8 +45,7 @@ export class SymbolsTree {
 	}
 
 	async setInput(input: SymbolTreeInput<unknown>) {
-
-		if (!await isValidRequestPosition(input.location.uri, input.location.range.start)) {
+		if (!(await isValidRequestPosition(input.location.uri, input.location.range.start))) {
 			this.clearInput();
 			return;
 		}
@@ -104,11 +101,13 @@ export class SymbolsTree {
 
 		// listener
 		if (model.provider.onDidChangeTreeData) {
-			disposables.push(model.provider.onDidChangeTreeData(() => {
-				this._tree.title = input.title;
-				this._tree.message = model.message;
-				highlights?.update();
-			}));
+			disposables.push(
+				model.provider.onDidChangeTreeData(() => {
+					this._tree.title = input.title;
+					this._tree.message = model.message;
+					highlights?.update();
+				})
+			);
 		}
 		if (typeof model.dispose === 'function') {
 			disposables.push(new vscode.Disposable(() => model.dispose!()));
@@ -122,9 +121,7 @@ export class SymbolsTree {
 		this._ctxHasResult.set(false);
 		this._ctxInputSource.reset();
 		this._tree.title = vscode.l10n.t('References');
-		this._tree.message = this._history.size === 0
-			? vscode.l10n.t('No results.')
-			: vscode.l10n.t('No results. Try running a previous search again:');
+		this._tree.message = this._history.size === 0 ? vscode.l10n.t('No results.') : vscode.l10n.t('No results. Try running a previous search again:');
 		this._provider.update(Promise.resolve(this._history));
 	}
 }
@@ -136,7 +133,6 @@ interface ActiveTreeDataProviderWrapper {
 }
 
 class TreeDataProviderDelegate implements vscode.TreeDataProvider<undefined> {
-
 	provider?: Promise<vscode.TreeDataProvider<any>>;
 
 	private _sessionDispoables?: vscode.Disposable;
@@ -145,7 +141,6 @@ class TreeDataProviderDelegate implements vscode.TreeDataProvider<undefined> {
 	readonly onDidChangeTreeData = this._onDidChange.event;
 
 	update(provider: Promise<vscode.TreeDataProvider<any>>) {
-
 		this._sessionDispoables?.dispose();
 		this._sessionDispoables = undefined;
 
@@ -153,14 +148,16 @@ class TreeDataProviderDelegate implements vscode.TreeDataProvider<undefined> {
 
 		this.provider = provider;
 
-		provider.then(value => {
-			if (this.provider === provider && value.onDidChangeTreeData) {
-				this._sessionDispoables = value.onDidChangeTreeData(this._onDidChange.fire, this._onDidChange);
-			}
-		}).catch(err => {
-			this.provider = undefined;
-			console.error(err);
-		});
+		provider
+			.then(value => {
+				if (this.provider === provider && value.onDidChangeTreeData) {
+					this._sessionDispoables = value.onDidChangeTreeData(this._onDidChange.fire, this._onDidChange);
+				}
+			})
+			.catch(err => {
+				this.provider = undefined;
+				console.error(err);
+			});
 	}
 
 	async getTreeItem(element: unknown) {
@@ -189,7 +186,6 @@ class TreeDataProviderDelegate implements vscode.TreeDataProvider<undefined> {
 // --- tree dnd
 
 class TreeDndDelegate implements vscode.TreeDragAndDropController<undefined> {
-
 	private _delegate: SymbolItemDragAndDrop<undefined> | undefined;
 
 	readonly dropMimeTypes: string[] = [];
@@ -198,7 +194,7 @@ class TreeDndDelegate implements vscode.TreeDragAndDropController<undefined> {
 
 	update(delegate: Promise<SymbolItemDragAndDrop<unknown> | undefined>) {
 		this._delegate = undefined;
-		delegate.then(value => this._delegate = value);
+		delegate.then(value => (this._delegate = value));
 	}
 
 	handleDrag(source: undefined[], data: vscode.DataTransfer) {
@@ -224,21 +220,19 @@ class TreeDndDelegate implements vscode.TreeDragAndDropController<undefined> {
 // --- history
 
 class HistoryItem {
-
 	readonly description: string;
 
 	constructor(
 		readonly key: string,
 		readonly word: string,
 		readonly anchor: WordAnchor,
-		readonly input: SymbolTreeInput<unknown>,
+		readonly input: SymbolTreeInput<unknown>
 	) {
 		this.description = `${vscode.workspace.asRelativePath(input.location.uri)} • ${input.title.toLocaleLowerCase()}`;
 	}
 }
 
 class TreeInputHistory implements vscode.TreeDataProvider<HistoryItem> {
-
 	private readonly _onDidChangeTreeData = new vscode.EventEmitter<HistoryItem | undefined>();
 	readonly onDidChangeTreeData = this._onDidChangeTreeData.event;
 
@@ -247,14 +241,13 @@ class TreeInputHistory implements vscode.TreeDataProvider<HistoryItem> {
 	private readonly _inputs = new Map<string, HistoryItem>();
 
 	constructor(private readonly _tree: SymbolsTree) {
-
 		this._disposables.push(
 			vscode.commands.registerCommand('references-view.clear', () => _tree.clearInput()),
 			vscode.commands.registerCommand('references-view.clearHistory', () => {
 				this.clear();
 				_tree.clearInput();
 			}),
-			vscode.commands.registerCommand('references-view.refind', (item) => {
+			vscode.commands.registerCommand('references-view.refind', item => {
 				if (item instanceof HistoryItem) {
 					this._reRunHistoryItem(item);
 				}
@@ -265,7 +258,7 @@ class TreeInputHistory implements vscode.TreeDataProvider<HistoryItem> {
 					this._reRunHistoryItem(item);
 				}
 			}),
-			vscode.commands.registerCommand('_references-view.showHistoryItem', async (item) => {
+			vscode.commands.registerCommand('_references-view.showHistoryItem', async item => {
 				if (item instanceof HistoryItem) {
 					const position = item.anchor.guessedTrackedPosition() ?? item.input.location.range.start;
 					await vscode.commands.executeCommand('vscode.open', item.input.location.uri, { selection: new vscode.Range(position, position) });
@@ -285,7 +278,7 @@ class TreeInputHistory implements vscode.TreeDataProvider<HistoryItem> {
 				if (pick) {
 					this._reRunHistoryItem(pick.item);
 				}
-			}),
+			})
 		);
 	}
 
@@ -307,7 +300,6 @@ class TreeInputHistory implements vscode.TreeDataProvider<HistoryItem> {
 	}
 
 	async add(input: SymbolTreeInput<unknown>) {
-
 		const doc = await vscode.workspace.openTextDocument(input.location.uri);
 
 		const anchor = new WordAnchor(doc, input.location.range.start);

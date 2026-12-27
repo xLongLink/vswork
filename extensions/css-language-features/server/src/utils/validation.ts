@@ -3,7 +3,16 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { CancellationToken, Connection, Diagnostic, Disposable, DocumentDiagnosticParams, DocumentDiagnosticReport, DocumentDiagnosticReportKind, TextDocuments } from 'vscode-languageserver';
+import {
+	CancellationToken,
+	Connection,
+	Diagnostic,
+	Disposable,
+	DocumentDiagnosticParams,
+	DocumentDiagnosticReport,
+	DocumentDiagnosticReportKind,
+	TextDocuments
+} from 'vscode-languageserver';
 import { TextDocument } from 'vscode-css-languageservice';
 import { formatError, runSafeAsync } from './runner.js';
 import { RuntimeEnvironment } from '../cssServer.js';
@@ -14,8 +23,12 @@ export type DiagnosticsSupport = {
 	requestRefresh(): void;
 };
 
-export function registerDiagnosticsPushSupport(documents: TextDocuments<TextDocument>, connection: Connection, runtime: RuntimeEnvironment, validate: Validator): DiagnosticsSupport {
-
+export function registerDiagnosticsPushSupport(
+	documents: TextDocuments<TextDocument>,
+	connection: Connection,
+	runtime: RuntimeEnvironment,
+	validate: Validator
+): DiagnosticsSupport {
 	const pendingValidationRequests: { [uri: string]: Disposable } = {};
 	const validationDelayMs = 500;
 
@@ -23,15 +36,23 @@ export function registerDiagnosticsPushSupport(documents: TextDocuments<TextDocu
 
 	// The content of a text document has changed. This event is emitted
 	// when the text document first opened or when its content has changed.
-	documents.onDidChangeContent(change => {
-		triggerValidation(change.document);
-	}, undefined, disposables);
+	documents.onDidChangeContent(
+		change => {
+			triggerValidation(change.document);
+		},
+		undefined,
+		disposables
+	);
 
 	// a document has closed: clear all diagnostics
-	documents.onDidClose(event => {
-		cleanPendingValidation(event.document);
-		connection.sendDiagnostics({ uri: event.document.uri, diagnostics: [] });
-	}, undefined, disposables);
+	documents.onDidClose(
+		event => {
+			cleanPendingValidation(event.document);
+			connection.sendDiagnostics({ uri: event.document.uri, diagnostics: [] });
+		},
+		undefined,
+		disposables
+	);
 
 	function cleanPendingValidation(textDocument: TextDocument): void {
 		const request = pendingValidationRequests[textDocument.uri];
@@ -43,7 +64,7 @@ export function registerDiagnosticsPushSupport(documents: TextDocuments<TextDocu
 
 	function triggerValidation(textDocument: TextDocument): void {
 		cleanPendingValidation(textDocument);
-		const request = pendingValidationRequests[textDocument.uri] = runtime.timer.setTimeout(async () => {
+		const request = (pendingValidationRequests[textDocument.uri] = runtime.timer.setTimeout(async () => {
 			if (request === pendingValidationRequests[textDocument.uri]) {
 				try {
 					const diagnostics = await validate(textDocument);
@@ -55,7 +76,7 @@ export function registerDiagnosticsPushSupport(documents: TextDocuments<TextDocu
 					connection.console.error(formatError(`Error while validating ${textDocument.uri}`, e));
 				}
 			}
-		}, validationDelayMs);
+		}, validationDelayMs));
 	}
 
 	return {
@@ -74,8 +95,12 @@ export function registerDiagnosticsPushSupport(documents: TextDocuments<TextDocu
 	};
 }
 
-export function registerDiagnosticsPullSupport(documents: TextDocuments<TextDocument>, connection: Connection, runtime: RuntimeEnvironment, validate: Validator): DiagnosticsSupport {
-
+export function registerDiagnosticsPullSupport(
+	documents: TextDocuments<TextDocument>,
+	connection: Connection,
+	runtime: RuntimeEnvironment,
+	validate: Validator
+): DiagnosticsSupport {
 	function newDocumentDiagnosticReport(diagnostics: Diagnostic[]): DocumentDiagnosticReport {
 		return {
 			kind: DocumentDiagnosticReportKind.Full,
@@ -84,14 +109,19 @@ export function registerDiagnosticsPullSupport(documents: TextDocuments<TextDocu
 	}
 
 	const registration = connection.languages.diagnostics.on(async (params: DocumentDiagnosticParams, token: CancellationToken) => {
-		return runSafeAsync(runtime, async () => {
-			const document = documents.get(params.textDocument.uri);
-			if (document) {
-				return newDocumentDiagnosticReport(await validate(document));
-			}
-			return newDocumentDiagnosticReport([]);
-
-		}, newDocumentDiagnosticReport([]), `Error while computing diagnostics for ${params.textDocument.uri}`, token);
+		return runSafeAsync(
+			runtime,
+			async () => {
+				const document = documents.get(params.textDocument.uri);
+				if (document) {
+					return newDocumentDiagnosticReport(await validate(document));
+				}
+				return newDocumentDiagnosticReport([]);
+			},
+			newDocumentDiagnosticReport([]),
+			`Error while computing diagnostics for ${params.textDocument.uri}`,
+			token
+		);
 	});
 
 	function requestRefresh(): void {
@@ -104,5 +134,4 @@ export function registerDiagnosticsPullSupport(documents: TextDocuments<TextDocu
 			registration.dispose();
 		}
 	};
-
 }

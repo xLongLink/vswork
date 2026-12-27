@@ -3,13 +3,27 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { CancellationToken, CompletionContext, CompletionItem, CompletionItemKind, CompletionItemProvider, Position, Range, TextDocument, workspace } from 'vscode';
+import {
+	CancellationToken,
+	CompletionContext,
+	CompletionItem,
+	CompletionItemKind,
+	CompletionItemProvider,
+	Position,
+	Range,
+	TextDocument,
+	workspace
+} from 'vscode';
 import * as phpGlobalFunctions from './phpGlobalFunctions';
 import * as phpGlobals from './phpGlobals';
 
 export default class PHPCompletionItemProvider implements CompletionItemProvider {
-
-	public provideCompletionItems(document: TextDocument, position: Position, _token: CancellationToken, context: CompletionContext): Promise<CompletionItem[]> {
+	public provideCompletionItems(
+		document: TextDocument,
+		position: Position,
+		_token: CancellationToken,
+		context: CompletionContext
+	): Promise<CompletionItem[]> {
 		const result: CompletionItem[] = [];
 
 		const shouldProvideCompletionItems = workspace.getConfiguration('php').get<boolean>('suggest.basic', true);
@@ -47,7 +61,7 @@ export default class PHPCompletionItemProvider implements CompletionItemProvider
 		};
 
 		const matches = (name: string) => {
-			return prefix.length === 0 || name.length >= prefix.length && name.substr(0, prefix.length) === prefix;
+			return prefix.length === 0 || (name.length >= prefix.length && name.substr(0, prefix.length) === prefix);
 		};
 
 		if (matches('php') && range.start.character >= 2) {
@@ -92,7 +106,7 @@ export default class PHPCompletionItemProvider implements CompletionItemProvider
 		if (prefix[0] === '$') {
 			const variableMatch = /\$([a-zA-Z_\x7f-\xff][a-zA-Z0-9_\x7f-\xff]*)/g;
 			let match: RegExpExecArray | null = null;
-			while (match = variableMatch.exec(text)) {
+			while ((match = variableMatch.exec(text))) {
 				const word = match[0];
 				if (!added[word]) {
 					added[word] = true;
@@ -102,7 +116,7 @@ export default class PHPCompletionItemProvider implements CompletionItemProvider
 		}
 		const functionMatch = /function\s+([a-zA-Z_\x7f-\xff][a-zA-Z0-9_\x7f-\xff]*)\s*\(/g;
 		let match2: RegExpExecArray | null = null;
-		while (match2 = functionMatch.exec(text)) {
+		while ((match2 = functionMatch.exec(text))) {
 			const word2 = match2[1];
 			if (!added[word2]) {
 				added[word2] = true;

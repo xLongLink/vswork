@@ -35,11 +35,20 @@ class TestCanvas extends Disposable implements IWindowCanvas {
 	sessionsOpened = 0;
 	readonly input = document.createElement('input');
 	focusCalls = 0;
-	render(container: HTMLElement): void { container.appendChild(this.input); }
-	layout(): void { }
-	focus(): void { this.focusCalls++; this.input.focus(); }
-	setVisible(visible: boolean): void { this.visible = visible; }
-	async openNewSession(): Promise<void> { this.sessionsOpened++; }
+	render(container: HTMLElement): void {
+		container.appendChild(this.input);
+	}
+	layout(): void {}
+	focus(): void {
+		this.focusCalls++;
+		this.input.focus();
+	}
+	setVisible(visible: boolean): void {
+		this.visible = visible;
+	}
+	async openNewSession(): Promise<void> {
+		this.sessionsOpened++;
+	}
 }
 
 suite('WindowCanvasService', () => {
@@ -70,13 +79,15 @@ suite('WindowCanvasService', () => {
 		const group = upcastPartial<IEditorGroup>({ id: 1, windowId: 1, contains: input => input instanceof WindowCanvasInput && editors.has(input) });
 		const pane = upcastPartial<ITextDiffEditorPane & IVisibleEditorPane>({
 			group,
-			get input() { return activeEditor; },
+			get input() {
+				return activeEditor;
+			},
 			isVisible: () => paneVisible,
 			focus: () => {
 				focusCalls++;
 				sessionsVisible = false;
 				focused.fire();
-			},
+			}
 		});
 		const close = (input: WindowCanvasInput) => {
 			editors.delete(input);
@@ -91,12 +102,17 @@ suite('WindowCanvasService', () => {
 			whenReady,
 			mainPart: upcastPartial<IEditorGroupsService['mainPart']>({ activeGroup: group, groups: [group], windowId: 1, onDidFocus: focused.event }),
 			getGroup: () => group,
-			activateGroup: () => { activations++; return group; },
+			activateGroup: () => {
+				activations++;
+				return group;
+			}
 		});
 		instantiationService.stub(IEditorService, {
 			onDidActiveEditorChange: activeChanged.event,
 			onDidCloseEditor: closed.event,
-			get activeEditor() { return activeEditor; },
+			get activeEditor() {
+				return activeEditor;
+			},
 			activeEditorPane: pane,
 			openEditor: async (input, options) => {
 				assert.ok(input instanceof WindowCanvasInput);
@@ -126,32 +142,85 @@ suite('WindowCanvasService', () => {
 				return active ? pane : undefined;
 			},
 			findEditors: () => [...editors].map(editor => ({ editor, groupId: 1 })),
-			closeEditors: async inputs => { for (const { editor } of inputs) { assert.ok(editor instanceof WindowCanvasInput); close(editor); } },
+			closeEditors: async inputs => {
+				for (const { editor } of inputs) {
+					assert.ok(editor instanceof WindowCanvasInput);
+					close(editor);
+				}
+			}
 		});
-		instantiationService.stub(ICustomViewService, { activeCustomView: constObservable(undefined), hideCustomView: () => { hides++; } });
+		instantiationService.stub(ICustomViewService, {
+			activeCustomView: constObservable(undefined),
+			hideCustomView: () => {
+				hides++;
+			}
+		});
 		instantiationService.stub(IStorageService, storage);
-		instantiationService.stub(ILogService, { error: message => { errors.push(String(message)); } });
+		instantiationService.stub(ILogService, {
+			error: message => {
+				errors.push(String(message));
+			}
+		});
 		instantiationService.stub(IContextKeyService, new MockContextKeyService());
-		instantiationService.stub(ILifecycleService, { get willShutdown() { return willShutdown; } });
+		instantiationService.stub(ILifecycleService, {
+			get willShutdown() {
+				return willShutdown;
+			}
+		});
 		const service = store.add(instantiationService.createInstance(WindowCanvasService));
-		store.add(service.connectWorkingSets({
-			state: workingSetState,
-			registerEditorToRetain: () => Disposable.None,
-			suppressEditorPartAutoVisibility: () => { suppressions++; return Disposable.None; },
-		}));
+		store.add(
+			service.connectWorkingSets({
+				state: workingSetState,
+				registerEditorToRetain: () => Disposable.None,
+				suppressEditorPartAutoVisibility: () => {
+					suppressions++;
+					return Disposable.None;
+				}
+			})
+		);
 		return {
-			service, opened, editors, storage, close, workingSetState, didOpen, willOpen, errors,
-			get hides() { return hides; },
-			get suppressions() { return suppressions; },
-			get activations() { return activations; },
-			get focusCalls() { return focusCalls; },
-			get sessionsVisible() { return sessionsVisible; },
-			showSessions() { sessionsVisible = true; },
-			shutdown() { willShutdown = true; },
-			setOpenGate(gate: DeferredPromise<void>) { openGate = gate; },
-			setFailOpen(value: boolean) { failOpen = value; },
-			setPaneVisible(value: boolean) { paneVisible = value; },
-			focus() { focused.fire(); },
+			service,
+			opened,
+			editors,
+			storage,
+			close,
+			workingSetState,
+			didOpen,
+			willOpen,
+			errors,
+			get hides() {
+				return hides;
+			},
+			get suppressions() {
+				return suppressions;
+			},
+			get activations() {
+				return activations;
+			},
+			get focusCalls() {
+				return focusCalls;
+			},
+			get sessionsVisible() {
+				return sessionsVisible;
+			},
+			showSessions() {
+				sessionsVisible = true;
+			},
+			shutdown() {
+				willShutdown = true;
+			},
+			setOpenGate(gate: DeferredPromise<void>) {
+				openGate = gate;
+			},
+			setFailOpen(value: boolean) {
+				failOpen = value;
+			},
+			setPaneVisible(value: boolean) {
+				paneVisible = value;
+			},
+			focus() {
+				focused.fire();
+			}
 		};
 	}
 
@@ -163,13 +232,19 @@ suite('WindowCanvasService', () => {
 			await transferToNewWindow({
 				getVeto: target => getEditorsTransferVeto([input], 1, target, { copy }), // a singleton is asked for a copy too
 				showVeto: veto => shown.push(veto.message),
-				createPart: async () => { created++; return undefined; },
+				createPart: async () => {
+					created++;
+					return undefined;
+				},
 				isSourceAlive: () => true,
-				transfer: () => { },
+				transfer: () => {}
 			});
 		}
 
-		assert.deepStrictEqual({ created, shown }, { created: 0, shown: ['This canvas can only be shown in the main window.', 'This canvas can only be shown in the main window.'] });
+		assert.deepStrictEqual(
+			{ created, shown },
+			{ created: 0, shown: ['This canvas can only be shown in the main window.', 'This canvas can only be shown in the main window.'] }
+		);
 	});
 
 	test('repeated opens reuse one native canvas and its content without a chat owner', async () => {
@@ -179,12 +254,16 @@ suite('WindowCanvasService', () => {
 		const first = h.opened[0].input;
 		const content = h.service.getPresentation(first).content;
 		await h.service.openCanvas(descriptor.id);
-		assert.deepStrictEqual({
-			ids: h.service.canvases.get().map(canvas => canvas.id),
-			sameInput: h.opened[1].input === first,
-			sameContent: h.service.getPresentation(h.opened[1].input).content === content,
-			editors: h.editors.size, hides: h.hides,
-		}, { ids: [descriptor.id], sameInput: true, sameContent: true, editors: 1, hides: 2 });
+		assert.deepStrictEqual(
+			{
+				ids: h.service.canvases.get().map(canvas => canvas.id),
+				sameInput: h.opened[1].input === first,
+				sameContent: h.service.getPresentation(h.opened[1].input).content === content,
+				editors: h.editors.size,
+				hides: h.hides
+			},
+			{ ids: [descriptor.id], sameInput: true, sameContent: true, editors: 1, hides: 2 }
+		);
 	});
 
 	test('session working-set replacement retains draft state and reopens without taking focus', async () => {
@@ -201,27 +280,40 @@ suite('WindowCanvasService', () => {
 		const nextOpen = Event.toPromise(h.didOpen.event);
 		h.workingSetState.set({ owner: undefined, restoring: false, applying: false }, undefined);
 		const next = await nextOpen;
-		assert.deepStrictEqual({
-			recreatedInput: next !== first,
-			sameContent: h.service.getPresentation(next).content === content,
-			draft: content.draft,
-			preserveFocus: h.opened[1].options?.preserveFocus,
-			inactive: h.opened[1].options?.inactive,
-			navigation: h.service.navigationRequest.get(),
-			activeOpen: h.service.activeCanvasOpen.get(),
-		}, { recreatedInput: true, sameContent: true, draft: 'unsent draft', preserveFocus: true, inactive: true, navigation: undefined, activeOpen: undefined });
+		assert.deepStrictEqual(
+			{
+				recreatedInput: next !== first,
+				sameContent: h.service.getPresentation(next).content === content,
+				draft: content.draft,
+				preserveFocus: h.opened[1].options?.preserveFocus,
+				inactive: h.opened[1].options?.inactive,
+				navigation: h.service.navigationRequest.get(),
+				activeOpen: h.service.activeCanvasOpen.get()
+			},
+			{
+				recreatedInput: true,
+				sameContent: true,
+				draft: 'unsent draft',
+				preserveFocus: true,
+				inactive: true,
+				navigation: undefined,
+				activeOpen: undefined
+			}
+		);
 	});
 
 	test('history reuses canvas content and distinguishes repeated explicit opens from traversal', async () => {
 		const h = createHarness();
 		store.add(h.service.registerCanvas(descriptor));
 		const openings: string[] = [];
-		store.add(autorun(reader => {
-			const opening = h.service.activeCanvasOpen.read(reader);
-			if (opening) {
-				openings.push(opening.source);
-			}
-		}));
+		store.add(
+			autorun(reader => {
+				const opening = h.service.activeCanvasOpen.read(reader);
+				if (opening) {
+					openings.push(opening.source);
+				}
+			})
+		);
 		await h.service.openCanvas(descriptor.id);
 		const first = h.opened[0].input;
 		const presentation = h.service.getPresentation(first);
@@ -231,13 +323,16 @@ suite('WindowCanvasService', () => {
 		await h.service.openCanvas(descriptor.id, { source: 'history' });
 		await h.service.openCanvas(descriptor.id);
 
-		assert.deepStrictEqual({
-			openings,
-			sameInput: h.opened.every(open => open.input === first),
-			sameContent: h.service.getPresentation(first) === presentation,
-			draft: presentation.content.draft,
-			editors: h.editors.size,
-		}, { openings: ['explicit', 'history', 'explicit'], sameInput: true, sameContent: true, draft: 'unsent draft', editors: 1 });
+		assert.deepStrictEqual(
+			{
+				openings,
+				sameInput: h.opened.every(open => open.input === first),
+				sameContent: h.service.getPresentation(first) === presentation,
+				draft: presentation.content.draft,
+				editors: h.editors.size
+			},
+			{ openings: ['explicit', 'history', 'explicit'], sameInput: true, sameContent: true, draft: 'unsent draft', editors: 1 }
+		);
 	});
 
 	test('focusing a retained canvas after a session publishes a new explicit destination', async () => {
@@ -247,11 +342,14 @@ suite('WindowCanvasService', () => {
 		const first = h.service.activeCanvasOpen.get();
 		h.service.deactivateCanvas();
 		h.focus();
-		assert.deepStrictEqual({
-			destination: h.service.activeCanvasOpen.get(),
-			newRequest: h.service.navigationRequest.get() !== first,
-			editorOpens: h.opened.length,
-		}, { destination: { id: descriptor.id, source: 'explicit' }, newRequest: true, editorOpens: 1 });
+		assert.deepStrictEqual(
+			{
+				destination: h.service.activeCanvasOpen.get(),
+				newRequest: h.service.navigationRequest.get() !== first,
+				editorOpens: h.opened.length
+			},
+			{ destination: { id: descriptor.id, source: 'explicit' }, newRequest: true, editorOpens: 1 }
+		);
 	});
 
 	test('a canceled canvas open never records or reveals a destination after editor readiness', async () => {
@@ -266,10 +364,15 @@ suite('WindowCanvasService', () => {
 		h.workingSetState.set({ owner: undefined, restoring: true, applying: true }, undefined);
 		h.workingSetState.set({ owner: undefined, restoring: false, applying: false }, undefined);
 		await timeout(0);
-		assert.deepStrictEqual({
-			request, navigation: h.service.navigationRequest.get(),
-			destination: h.service.activeCanvasOpen.get(), opens: h.opened.length,
-		}, { request: { id: descriptor.id, source: 'explicit' }, navigation: undefined, destination: undefined, opens: 0 });
+		assert.deepStrictEqual(
+			{
+				request,
+				navigation: h.service.navigationRequest.get(),
+				destination: h.service.activeCanvasOpen.get(),
+				opens: h.opened.length
+			},
+			{ request: { id: descriptor.id, source: 'explicit' }, navigation: undefined, destination: undefined, opens: 0 }
+		);
 	});
 
 	test('a foreground canvas open waits for working-set restoration without losing its intent', async () => {
@@ -280,10 +383,14 @@ suite('WindowCanvasService', () => {
 		const whileRestoring = h.opened.length;
 		h.workingSetState.set({ owner: undefined, restoring: false, applying: false }, undefined);
 		await opening;
-		assert.deepStrictEqual({
-			whileRestoring, destination: h.service.activeCanvasOpen.get(),
-			options: h.opened.map(open => ({ preserveFocus: open.options?.preserveFocus, inactive: open.options?.inactive })),
-		}, { whileRestoring: 0, destination: { id: descriptor.id, source: 'history' }, options: [{ preserveFocus: true, inactive: false }] });
+		assert.deepStrictEqual(
+			{
+				whileRestoring,
+				destination: h.service.activeCanvasOpen.get(),
+				options: h.opened.map(open => ({ preserveFocus: open.options?.preserveFocus, inactive: open.options?.inactive }))
+			},
+			{ whileRestoring: 0, destination: { id: descriptor.id, source: 'history' }, options: [{ preserveFocus: true, inactive: false }] }
+		);
 	});
 
 	test('canceling Back to Inbox after the editor open starts preserves Sessions focus and visibility', async () => {
@@ -302,13 +409,16 @@ suite('WindowCanvasService', () => {
 		h.service.cancelPendingOpen();
 		await gate.complete();
 		await opening;
-		assert.deepStrictEqual({
-			navigation: h.service.navigationRequest.get(),
-			destination: h.service.activeCanvasOpen.get(),
-			focusCalls: h.focusCalls - focusCalls,
-			activations: h.activations - activations,
-			sessionsVisible: h.sessionsVisible,
-		}, { navigation: undefined, destination: undefined, focusCalls: 0, activations: 0, sessionsVisible: true });
+		assert.deepStrictEqual(
+			{
+				navigation: h.service.navigationRequest.get(),
+				destination: h.service.activeCanvasOpen.get(),
+				focusCalls: h.focusCalls - focusCalls,
+				activations: h.activations - activations,
+				sessionsVisible: h.sessionsVisible
+			},
+			{ navigation: undefined, destination: undefined, focusCalls: 0, activations: 0, sessionsVisible: true }
+		);
 	});
 
 	test('a current foreground open activates and focuses the canvas once the editor is ready', async () => {
@@ -322,10 +432,15 @@ suite('WindowCanvasService', () => {
 		const pending = { activations: h.activations, focusCalls: h.focusCalls };
 		await gate.complete();
 		await opening;
-		assert.deepStrictEqual({
-			pending, activations: h.activations, focusCalls: h.focusCalls,
-			destination: h.service.activeCanvasOpen.get(),
-		}, { pending: { activations: 0, focusCalls: 0 }, activations: 1, focusCalls: 1, destination: { id: descriptor.id, source: 'history' } });
+		assert.deepStrictEqual(
+			{
+				pending,
+				activations: h.activations,
+				focusCalls: h.focusCalls,
+				destination: h.service.activeCanvasOpen.get()
+			},
+			{ pending: { activations: 0, focusCalls: 0 }, activations: 1, focusCalls: 1, destination: { id: descriptor.id, source: 'history' } }
+		);
 	});
 
 	test('canceling an open stops waiting for background working-set restoration', async () => {
@@ -336,15 +451,20 @@ suite('WindowCanvasService', () => {
 		h.service.cancelPendingOpen();
 		await opening;
 		h.workingSetState.set({ owner: undefined, restoring: false, applying: false }, undefined);
-		assert.deepStrictEqual({ opens: h.opened.length, navigation: h.service.navigationRequest.get(), destination: h.service.activeCanvasOpen.get() }, {
-			opens: 0, navigation: undefined, destination: undefined,
-		});
+		assert.deepStrictEqual(
+			{ opens: h.opened.length, navigation: h.service.navigationRequest.get(), destination: h.service.activeCanvasOpen.get() },
+			{
+				opens: 0,
+				navigation: undefined,
+				destination: undefined
+			}
+		);
 	});
 
 	for (const { focusMoved, retainFocusOnRestore } of [
 		{ focusMoved: false, retainFocusOnRestore: false },
 		{ focusMoved: false, retainFocusOnRestore: true },
-		{ focusMoved: true, retainFocusOnRestore: true },
+		{ focusMoved: true, retainFocusOnRestore: true }
 	]) {
 		test(`working-set replacement restores focus only for opted-in canvases without overriding user focus (${retainFocusOnRestore}, ${focusMoved})`, async () => {
 			const h = createHarness();
@@ -369,9 +489,18 @@ suite('WindowCanvasService', () => {
 			h.workingSetState.set({ owner: undefined, restoring: false, applying: false }, undefined);
 			await nextOpen;
 			await timeout(0);
-			assert.deepStrictEqual({ focused: document.activeElement === (focusMoved ? otherInput : retainFocusOnRestore ? content.input : document.body), focusCalls: content.focusCalls, errors: h.errors }, {
-				focused: true, focusCalls: retainFocusOnRestore && !focusMoved ? 1 : 0, errors: [],
-			});
+			assert.deepStrictEqual(
+				{
+					focused: document.activeElement === (focusMoved ? otherInput : retainFocusOnRestore ? content.input : document.body),
+					focusCalls: content.focusCalls,
+					errors: h.errors
+				},
+				{
+					focused: true,
+					focusCalls: retainFocusOnRestore && !focusMoved ? 1 : 0,
+					errors: []
+				}
+			);
 		});
 	}
 
@@ -401,12 +530,15 @@ suite('WindowCanvasService', () => {
 			h.workingSetState.set({ owner: undefined, restoring: false, applying: false }, undefined);
 			const restored = await nextOpen;
 			await timeout(0);
-			assert.deepStrictEqual({
-				focusCalls: content.focusCalls,
-				canvas: h.service.activeCanvasOpen.get(),
-				sameContent: h.service.getPresentation(restored).content === content,
-				draft: content.draft,
-			}, { focusCalls: 0, canvas: undefined, sameContent: true, draft: 'unsent' });
+			assert.deepStrictEqual(
+				{
+					focusCalls: content.focusCalls,
+					canvas: h.service.activeCanvasOpen.get(),
+					sameContent: h.service.getPresentation(restored).content === content,
+					draft: content.draft
+				},
+				{ focusCalls: 0, canvas: undefined, sameContent: true, draft: 'unsent' }
+			);
 		});
 	}
 
@@ -464,9 +596,24 @@ suite('WindowCanvasService', () => {
 		store.add(restored.service.registerCanvas(descriptor));
 		await nextOpen;
 		await timeout(0);
-		assert.deepStrictEqual({ before, restored: restored.opened.map(entry => entry.input.descriptor.id), hides: restored.hides, errors: restored.errors, navigation: restored.service.navigationRequest.get(), destination: restored.service.activeCanvasOpen.get() }, {
-			before: 0, restored: [descriptor.id], hides: 0, errors: [], navigation: undefined, destination: undefined,
-		});
+		assert.deepStrictEqual(
+			{
+				before,
+				restored: restored.opened.map(entry => entry.input.descriptor.id),
+				hides: restored.hides,
+				errors: restored.errors,
+				navigation: restored.service.navigationRequest.get(),
+				destination: restored.service.activeCanvasOpen.get()
+			},
+			{
+				before: 0,
+				restored: [descriptor.id],
+				hides: 0,
+				errors: [],
+				navigation: undefined,
+				destination: undefined
+			}
+		);
 	});
 
 	test('disabling a canvas clears its pending restoration', async () => {
@@ -490,7 +637,10 @@ suite('WindowCanvasService', () => {
 		const nextOpen = Event.toPromise(restored.didOpen.event);
 		store.add(restored.service.registerCanvas(descriptor));
 		await nextOpen;
-		assert.deepStrictEqual(restored.opened.map(entry => entry.input.descriptor.id), [descriptor.id]);
+		assert.deepStrictEqual(
+			restored.opened.map(entry => entry.input.descriptor.id),
+			[descriptor.id]
+		);
 	});
 
 	test('closing before editor groups are ready cancels an explicit open', async () => {
@@ -513,7 +663,10 @@ suite('WindowCanvasService', () => {
 					throw new Error('test render failure');
 				}
 			}
-			override dispose(): void { disposed++; super.dispose(); }
+			override dispose(): void {
+				disposed++;
+				super.dispose();
+			}
 		}
 		const h = createHarness();
 		store.add(h.service.registerCanvas({ ...descriptor, ctor: new SyncDescriptor(FailingCanvas) }));
@@ -528,7 +681,10 @@ suite('WindowCanvasService', () => {
 		store.add(h.service.registerCanvas(descriptor));
 		h.setFailOpen(true);
 		await assert.rejects(h.service.openCanvas(descriptor.id), /test open failure/);
-		assert.deepStrictEqual({ navigation: h.service.navigationRequest.get(), destination: h.service.activeCanvasOpen.get() }, { navigation: undefined, destination: undefined });
+		assert.deepStrictEqual(
+			{ navigation: h.service.navigationRequest.get(), destination: h.service.activeCanvasOpen.get() },
+			{ navigation: undefined, destination: undefined }
+		);
 		h.setFailOpen(false);
 		await h.service.openCanvas(descriptor.id);
 		assert.strictEqual(h.editors.size, 1);
@@ -567,10 +723,13 @@ suite('WindowCanvasService', () => {
 		assert.ok(content instanceof TestCanvas);
 		h.service.deactivateCanvas();
 		const result = h.service.openNewSession();
-		assert.deepStrictEqual({
-			retainedEditor: h.service.activeCanvasId.get(),
-			sessionsOpened: content.sessionsOpened,
-			result,
-		}, { retainedEditor: descriptor.id, sessionsOpened: 0, result: undefined });
+		assert.deepStrictEqual(
+			{
+				retainedEditor: h.service.activeCanvasId.get(),
+				sessionsOpened: content.sessionsOpened,
+				result
+			},
+			{ retainedEditor: descriptor.id, sessionsOpened: 0, result: undefined }
+		);
 	});
 });

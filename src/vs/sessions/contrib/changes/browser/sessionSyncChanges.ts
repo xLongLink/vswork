@@ -27,18 +27,30 @@ import { IChatWidgetService } from '../../../../workbench/contrib/chat/browser/c
 import { ISessionsPartService } from '../../../../workbench/services/sessions/browser/sessionsPartService.js';
 import { ISessionsService } from '../../../../workbench/contrib/sessions/browser/sessionsService.js';
 import { resolveSessionCommandTarget } from '../../../../workbench/contrib/sessions/browser/sessionCommandTarget.js';
-import { getSessionWorkspaceKind, IChat, ISession, ISessionChangeset, ISessionChangesetOperation, SessionChangesetOperationScope, SessionChangesetOperationStatus, SessionWorkspaceKind, UNCOMMITTED_CHANGES_CHANGESET_ID } from '../../../../workbench/services/sessions/common/session.js';
+import {
+	getSessionWorkspaceKind,
+	IChat,
+	ISession,
+	ISessionChangeset,
+	ISessionChangesetOperation,
+	SessionChangesetOperationScope,
+	SessionChangesetOperationStatus,
+	SessionWorkspaceKind,
+	UNCOMMITTED_CHANGES_CHANGESET_ID
+} from '../../../../workbench/services/sessions/common/session.js';
 import { ISessionInputPickerVisibility } from '../../../../workbench/contrib/sessions/common/sessionPickerVisibility.js';
 import { IKeybindingService } from '../../../../platform/keybinding/common/keybinding.js';
 import { FOCUS_SESSION_SYNC_ACTION_COMMAND_ID } from '../../../../workbench/contrib/sessions/common/sessionCommands.js';
 
-function getSyncChangesOperation(chat: IChat | undefined, reader?: IReader): { changeset: ISessionChangeset; operation: ISessionChangesetOperation } | undefined {
-	const changeset = chat?.changesets.read(reader)?.find(candidate =>
-		candidate.id === UNCOMMITTED_CHANGES_CHANGESET_ID && candidate.isEnabled.read(reader));
+function getSyncChangesOperation(
+	chat: IChat | undefined,
+	reader?: IReader
+): { changeset: ISessionChangeset; operation: ISessionChangesetOperation } | undefined {
+	const changeset = chat?.changesets.read(reader)?.find(candidate => candidate.id === UNCOMMITTED_CHANGES_CHANGESET_ID && candidate.isEnabled.read(reader));
 
-	const operation = changeset?.operations.read(reader).find(candidate =>
-		candidate.id === AGENT_HOST_SYNC_CHANGESET_OPERATION_ID &&
-		candidate.scopes.includes(SessionChangesetOperationScope.Changeset));
+	const operation = changeset?.operations
+		.read(reader)
+		.find(candidate => candidate.id === AGENT_HOST_SYNC_CHANGESET_OPERATION_ID && candidate.scopes.includes(SessionChangesetOperationScope.Changeset));
 
 	return changeset && operation ? { changeset, operation } : undefined;
 }
@@ -54,24 +66,23 @@ function isFolderSession(session: Pick<ISession, 'worktreePending'> | undefined,
 
 function shouldShowSyncChanges(session: Pick<ISession, 'worktreePending'> | undefined, chat: IChat | undefined, reader?: IReader): boolean {
 	const repository = chat?.workspace.read(reader)?.folders[0]?.gitRepository;
-	return isFolderSession(session, chat, reader)
-		&& ((repository?.incomingChanges ?? 0) > 0 || (repository?.outgoingChanges ?? 0) > 0);
+	return isFolderSession(session, chat, reader) && ((repository?.incomingChanges ?? 0) > 0 || (repository?.outgoingChanges ?? 0) > 0);
 }
 
 function getSyncChangesTooltip(incomingChanges: number, outgoingChanges: number, upstreamBranchName: string | undefined): string {
 	if (!upstreamBranchName || (incomingChanges === 0 && outgoingChanges === 0)) {
-		return localize('sessions.syncChanges.tooltip', "Synchronize Changes");
+		return localize('sessions.syncChanges.tooltip', 'Synchronize Changes');
 	}
 
 	if (outgoingChanges === 0) {
-		return localize('sessions.syncChanges.pullTooltip', "Pull {0} commits from {1}", incomingChanges, upstreamBranchName);
+		return localize('sessions.syncChanges.pullTooltip', 'Pull {0} commits from {1}', incomingChanges, upstreamBranchName);
 	}
 
 	if (incomingChanges === 0) {
-		return localize('sessions.syncChanges.pushTooltip', "Push {0} commits to {1}", outgoingChanges, upstreamBranchName);
+		return localize('sessions.syncChanges.pushTooltip', 'Push {0} commits to {1}', outgoingChanges, upstreamBranchName);
 	}
 
-	return localize('sessions.syncChanges.pullPushTooltip', "Pull {0} and push {1} commits between {2}", incomingChanges, outgoingChanges, upstreamBranchName);
+	return localize('sessions.syncChanges.pullPushTooltip', 'Pull {0} and push {1} commits between {2}', incomingChanges, outgoingChanges, upstreamBranchName);
 }
 
 class SessionSyncChangesAction extends Action2 {
@@ -80,9 +91,9 @@ class SessionSyncChangesAction extends Action2 {
 	constructor() {
 		super({
 			id: SessionSyncChangesAction.ID,
-			title: localize2('sessions.syncChanges', "Sync Changes"),
+			title: localize2('sessions.syncChanges', 'Sync Changes'),
 			icon: Codicon.sync,
-			f1: false,
+			f1: false
 		});
 	}
 
@@ -94,7 +105,7 @@ class SessionSyncChangesAction extends Action2 {
 
 		const sync = getSyncChangesOperation(chat);
 		if (!sync || !isFolderSession(session, chat) || !isSyncChangesEnabled(sync.operation)) {
-			throw new Error(localize('sessions.syncChanges.unavailable', "Sync Changes is no longer available for this session."));
+			throw new Error(localize('sessions.syncChanges.unavailable', 'Sync Changes is no longer available for this session.'));
 		}
 
 		await sync.changeset.invokeOperation(sync.operation.id);
@@ -114,44 +125,45 @@ export class SessionSyncChangesActionViewItem extends ActionViewItem {
 		@ISessionsPartService private readonly sessionsPartService: ISessionsPartService,
 		@ISessionInputPickerVisibility pickerVisibility: ISessionInputPickerVisibility,
 		@IKeybindingService private readonly keybindingService: IKeybindingService,
-		@IChatWidgetService private readonly chatWidgetService: IChatWidgetService,
+		@IChatWidgetService private readonly chatWidgetService: IChatWidgetService
 	) {
 		super(undefined, action, { ...options, icon: false, label: true });
 		this._register(pickerVisibility.registerPicker('sync', () => this.focus()));
 		this._register(this.keybindingService.onDidUpdateKeybindings(() => this.updateTooltip()));
 
-		this._register(autorun(reader => {
-			const chat = sessionHost.chat.read(reader);
-			const operation = getSyncChangesOperation(chat, reader)?.operation;
-			const repository = chat?.workspace.read(reader)?.folders[0]?.gitRepository;
+		this._register(
+			autorun(reader => {
+				const chat = sessionHost.chat.read(reader);
+				const operation = getSyncChangesOperation(chat, reader)?.operation;
+				const repository = chat?.workspace.read(reader)?.folders[0]?.gitRepository;
 
-			const incomingChanges = repository?.incomingChanges ?? 0;
-			const outgoingChanges = repository?.outgoingChanges ?? 0;
+				const incomingChanges = repository?.incomingChanges ?? 0;
+				const outgoingChanges = repository?.outgoingChanges ?? 0;
 
-			// Leave the presentation untouched until the menu disposes
-			// the completed action.
-			if (incomingChanges === 0 && outgoingChanges === 0) {
-				return;
-			}
+				// Leave the presentation untouched until the menu disposes
+				// the completed action.
+				if (incomingChanges === 0 && outgoingChanges === 0) {
+					return;
+				}
 
-			this._countsLabel = incomingChanges > 0
-				? outgoingChanges > 0
-					? localize('sessions.syncChanges.incomingOutgoingCounts', "{0}\u2193 {1}\u2191", incomingChanges, outgoingChanges)
-					: localize('sessions.syncChanges.incomingCount', "{0}\u2193", incomingChanges)
-				: localize('sessions.syncChanges.outgoingCount', "{0}\u2191", outgoingChanges);
+				this._countsLabel =
+					incomingChanges > 0
+						? outgoingChanges > 0
+							? localize('sessions.syncChanges.incomingOutgoingCounts', '{0}\u2193 {1}\u2191', incomingChanges, outgoingChanges)
+							: localize('sessions.syncChanges.incomingCount', '{0}\u2193', incomingChanges)
+						: localize('sessions.syncChanges.outgoingCount', '{0}\u2191', outgoingChanges);
 
-			this._running = operation?.status === SessionChangesetOperationStatus.Running;
-			this._icon = this._running
-				? ThemeIcon.modify(Codicon.sync, 'spin')
-				: operation?.icon ?? Codicon.sync;
+				this._running = operation?.status === SessionChangesetOperationStatus.Running;
+				this._icon = this._running ? ThemeIcon.modify(Codicon.sync, 'spin') : (operation?.icon ?? Codicon.sync);
 
-			this._tooltip = this._running
-				? localize('sessions.syncChanges.running', "Synchronizing Changes...")
-				: getSyncChangesTooltip(incomingChanges, outgoingChanges, repository?.upstreamBranchName);
+				this._tooltip = this._running
+					? localize('sessions.syncChanges.running', 'Synchronizing Changes...')
+					: getSyncChangesTooltip(incomingChanges, outgoingChanges, repository?.upstreamBranchName);
 
-			this.updateLabel();
-			this.updateTooltip();
-		}));
+				this.updateLabel();
+				this.updateTooltip();
+			})
+		);
 	}
 
 	protected override getTooltip(): string | undefined {
@@ -191,48 +203,55 @@ export class SessionSyncChangesActionViewItem extends ActionViewItem {
 export class SessionSyncChangesContribution extends Disposable implements IWorkbenchContribution {
 	static readonly ID = 'workbench.contrib.sessions.syncChanges';
 
-	constructor(
-		@ISessionsService sessionsService: ISessionsService,
-		@IActionViewItemService actionViewItemService: IActionViewItemService,
-	) {
+	constructor(@ISessionsService sessionsService: ISessionsService, @IActionViewItemService actionViewItemService: IActionViewItemService) {
 		super();
 		this._register(registerAction2(SessionSyncChangesAction));
-		this._register(actionViewItemService.register(
-			Menus.NewSessionRepositoryConfig,
-			SessionSyncChangesAction.ID,
-			(action, options, scopedInstantiationService) => scopedInstantiationService.createInstance(SessionSyncChangesActionViewItem, action, options),
-		));
+		this._register(
+			actionViewItemService.register(Menus.NewSessionRepositoryConfig, SessionSyncChangesAction.ID, (action, options, scopedInstantiationService) =>
+				scopedInstantiationService.createInstance(SessionSyncChangesActionViewItem, action, options)
+			)
+		);
 
-		this._register(autorun(reader => {
-			for (const pane of sessionsService.panes.read(reader)) {
-				const session = pane.session.read(reader);
-				if (!session) {
-					continue;
-				}
-				const syncEnabled = derived(reader => {
-					const chat = pane.chat.read(reader);
-					const sync = getSyncChangesOperation(chat, reader);
-					return sync && shouldShowSyncChanges(session, chat, reader) ? isSyncChangesEnabled(sync.operation) : undefined;
-				});
-				reader.store.add(autorun(reader => {
-					const enabled = syncEnabled.read(reader);
-					if (enabled !== undefined) {
-						reader.store.add(MenuRegistry.appendMenuItem(Menus.NewSessionRepositoryConfig, {
-							command: {
-								id: SessionSyncChangesAction.ID,
-								title: localize('sessions.syncChanges', "Sync Changes"),
-								icon: Codicon.sync,
-								precondition: enabled ? undefined : ContextKeyExpr.false(),
-							},
-							group: getNewSessionRepositoryConfigGroup(Number.MAX_SAFE_INTEGER, SessionSyncChangesAction.ID),
-							order: Number.MAX_SAFE_INTEGER,
-							when: ContextKeyExpr.and(IsSessionsWindowContext, ChatContextKeys.enabled, SessionIdContext.isEqualTo(session.sessionId),
-								SessionActiveChatResourceContext.isEqualTo(pane.chat.read(reader)?.resource.toString() ?? '')),
-						}));
+		this._register(
+			autorun(reader => {
+				for (const pane of sessionsService.panes.read(reader)) {
+					const session = pane.session.read(reader);
+					if (!session) {
+						continue;
 					}
-				}));
-			}
-		}));
+					const syncEnabled = derived(reader => {
+						const chat = pane.chat.read(reader);
+						const sync = getSyncChangesOperation(chat, reader);
+						return sync && shouldShowSyncChanges(session, chat, reader) ? isSyncChangesEnabled(sync.operation) : undefined;
+					});
+					reader.store.add(
+						autorun(reader => {
+							const enabled = syncEnabled.read(reader);
+							if (enabled !== undefined) {
+								reader.store.add(
+									MenuRegistry.appendMenuItem(Menus.NewSessionRepositoryConfig, {
+										command: {
+											id: SessionSyncChangesAction.ID,
+											title: localize('sessions.syncChanges', 'Sync Changes'),
+											icon: Codicon.sync,
+											precondition: enabled ? undefined : ContextKeyExpr.false()
+										},
+										group: getNewSessionRepositoryConfigGroup(Number.MAX_SAFE_INTEGER, SessionSyncChangesAction.ID),
+										order: Number.MAX_SAFE_INTEGER,
+										when: ContextKeyExpr.and(
+											IsSessionsWindowContext,
+											ChatContextKeys.enabled,
+											SessionIdContext.isEqualTo(session.sessionId),
+											SessionActiveChatResourceContext.isEqualTo(pane.chat.read(reader)?.resource.toString() ?? '')
+										)
+									})
+								);
+							}
+						})
+					);
+				}
+			})
+		);
 	}
 }
 

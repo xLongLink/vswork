@@ -9,7 +9,13 @@ import { Range } from '../../../../common/core/range.js';
 import { TextReplacement } from '../../../../common/core/edits/textEdit.js';
 import { TextEditInfo } from '../../../../common/model/bracketPairsTextModelPart/bracketPairsTree/beforeEditPositionMapper.js';
 import { combineTextEditInfos } from '../../../../common/model/bracketPairsTextModelPart/bracketPairsTree/combineTextEditInfos.js';
-import { lengthAdd, lengthToObj, lengthToPosition, positionToLength, toLength } from '../../../../common/model/bracketPairsTextModelPart/bracketPairsTree/length.js';
+import {
+	lengthAdd,
+	lengthToObj,
+	lengthToPosition,
+	positionToLength,
+	toLength
+} from '../../../../common/model/bracketPairsTextModelPart/bracketPairsTree/length.js';
 import { TextModel } from '../../../../common/model/textModel.js';
 import { Random } from '../../core/random.js';
 import { createTextModel } from '../../testTextModel.js';
@@ -45,10 +51,12 @@ function runTest(seed: number) {
 		if (!value.match(/^(L|C|\n)*$/)) {
 			throw new Error('Invalid edit: ' + value);
 		}
-		textModelS2.applyEdits([{
-			range,
-			text: textModelS0.getValueInRange(Range.fromPositions(lengthToPosition(edit.startOffset), lengthToPosition(edit.endOffset))),
-		}]);
+		textModelS2.applyEdits([
+			{
+				range,
+				text: textModelS0.getValueInRange(Range.fromPositions(lengthToPosition(edit.startOffset), lengthToPosition(edit.endOffset)))
+			}
+		]);
 	}
 
 	assert.deepStrictEqual(textModelS2.getValue(), textModelS0.getValue());
@@ -76,7 +84,11 @@ function getRandomEdit(textModel: TextModel, rangeOffsetStart: number, rng: Rand
 	const lineCount = rng.nextIntRange(0, 3);
 	const columnCount = rng.nextIntRange(0, 5);
 
-	return new TextEditInfo(positionToLength(textModel.getPositionAt(offsetStart)), positionToLength(textModel.getPositionAt(offsetEnd)), toLength(lineCount, columnCount));
+	return new TextEditInfo(
+		positionToLength(textModel.getPositionAt(offsetStart)),
+		positionToLength(textModel.getPositionAt(offsetEnd)),
+		toLength(lineCount, columnCount)
+	);
 }
 
 function toEdit(editInfo: TextEditInfo): TextReplacement {
@@ -90,11 +102,5 @@ function toEdit(editInfo: TextEditInfo): TextReplacement {
 		text += 'C';
 	}
 
-	return new TextReplacement(
-		Range.fromPositions(
-			lengthToPosition(editInfo.startOffset),
-			lengthToPosition(editInfo.endOffset)
-		),
-		text
-	);
+	return new TextReplacement(Range.fromPositions(lengthToPosition(editInfo.startOffset), lengthToPosition(editInfo.endOffset)), text);
 }

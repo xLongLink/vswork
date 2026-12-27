@@ -10,13 +10,11 @@ import { ServerOptions, TransportKind, LanguageClientOptions, LanguageClient } f
 import * as fs from 'fs';
 import TelemetryReporter from '@vscode/extension-telemetry';
 
-
 let telemetry: TelemetryReporter | undefined;
 let client: AsyncDisposable | undefined;
 
 // this method is called when vs code is activated
 export async function activate(context: ExtensionContext) {
-
 	const clientPackageJSON = await getPackageInfo(context);
 	telemetry = new TelemetryReporter(clientPackageJSON.aiKey);
 
@@ -43,7 +41,6 @@ export async function activate(context: ExtensionContext) {
 			return { dispose: () => clearTimeout(handle) };
 		}
 	};
-
 
 	// pass the location of the localization bundle to the server
 	process.env['VSCODE_L10N_BUNDLE_LOCATION'] = l10n.uri?.toString() ?? '';

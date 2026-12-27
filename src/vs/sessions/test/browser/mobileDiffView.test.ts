@@ -27,37 +27,59 @@ suite('MobileDiffView resource presentation', () => {
 				read: async uri => {
 					reads.push(`file:${uri.toString()}`);
 					return upcastPartial<Awaited<ReturnType<ITextFileService['read']>>>({ value: '' });
-				},
+				}
 			});
-			store.add(new MobileDiffView(container, { diff }, files, language, custom ? async uri => {
-				reads.push(`model:${uri.toString()}`);
-				return '';
-			} : undefined));
+			store.add(
+				new MobileDiffView(
+					container,
+					{ diff },
+					files,
+					language,
+					custom
+						? async uri => {
+								reads.push(`model:${uri.toString()}`);
+								return '';
+							}
+						: undefined
+				)
+			);
 			await timeout(0);
-			assert.deepStrictEqual({ reads, text: container.querySelector('.mobile-diff-output')?.textContent }, {
-				reads: [`${custom ? 'model' : 'file'}:${modifiedURI.toString()}`], text: 'No changes in this file.',
-			});
+			assert.deepStrictEqual(
+				{ reads, text: container.querySelector('.mobile-diff-output')?.textContent },
+				{
+					reads: [`${custom ? 'model' : 'file'}:${modifiedURI.toString()}`],
+					text: 'No changes in this file.'
+				}
+			);
 		});
 	}
 
 	test('a failed custom read replaces loading with an accessible error', async () => {
 		const container = dom.$('div');
-		store.add(new MobileDiffView(container, { diff }, upcastPartial<ITextFileService>({}), language, async () => {
-			throw new Error('Snapshot expired');
-		}));
+		store.add(
+			new MobileDiffView(container, { diff }, upcastPartial<ITextFileService>({}), language, async () => {
+				throw new Error('Snapshot expired');
+			})
+		);
 		await timeout(0);
-		assert.deepStrictEqual({
-			text: container.querySelector('.mobile-diff-output')?.textContent,
-			alert: container.querySelector('[role="alert"]')?.textContent,
-		}, { text: 'Unable to load changes: Snapshot expired', alert: 'Unable to load changes: Snapshot expired' });
+		assert.deepStrictEqual(
+			{
+				text: container.querySelector('.mobile-diff-output')?.textContent,
+				alert: container.querySelector('[role="alert"]')?.textContent
+			},
+			{ text: 'Unable to load changes: Snapshot expired', alert: 'Unable to load changes: Snapshot expired' }
+		);
 	});
 
 	test('a late read failure cannot overwrite the next file or recreate a disposed overlay', async () => {
 		const container = dom.$('div');
 		const deferred = new DeferredPromise<string>();
 		const next = { ...diff, modifiedURI: URI.parse('snapshot:/next.txt') };
-		const view = store.add(new MobileDiffView(container, { diff, siblings: [diff, next] }, upcastPartial<ITextFileService>({}), language,
-			async uri => uri.path === '/change.txt' ? deferred.p : ''));
+		const view = store.add(
+			new MobileDiffView(container, { diff, siblings: [diff, next] }, upcastPartial<ITextFileService>({}), language, async uri =>
+				uri.path === '/change.txt' ? deferred.p : ''
+			)
+		);
 		container.querySelector<HTMLButtonElement>('.mobile-diff-nav-btn.next')!.click();
 		await timeout(0);
 		await deferred.error(new Error('Old snapshot expired'));

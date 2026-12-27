@@ -38,20 +38,22 @@ export class CommandLineAutoApprover extends Disposable {
 	constructor(
 		@IConfigurationService private readonly _configurationService: IConfigurationService,
 		@IInstantiationService instantiationService: IInstantiationService,
-		@ITerminalChatService private readonly _terminalChatService: ITerminalChatService,
+		@ITerminalChatService private readonly _terminalChatService: ITerminalChatService
 	) {
 		super();
 		this._npmScriptAutoApprover = this._register(instantiationService.createInstance(NpmScriptAutoApprover));
 		this.updateConfiguration();
-		this._register(this._configurationService.onDidChangeConfiguration(e => {
-			if (
-				e.affectsConfiguration(TerminalChatAgentToolsSettingId.AutoApprove) ||
-				e.affectsConfiguration(TerminalChatAgentToolsSettingId.IgnoreDefaultAutoApproveRules) ||
-				e.affectsConfiguration(TerminalChatAgentToolsSettingId.DeprecatedAutoApproveCompatible)
-			) {
-				this.updateConfiguration();
-			}
-		}));
+		this._register(
+			this._configurationService.onDidChangeConfiguration(e => {
+				if (
+					e.affectsConfiguration(TerminalChatAgentToolsSettingId.AutoApprove) ||
+					e.affectsConfiguration(TerminalChatAgentToolsSettingId.IgnoreDefaultAutoApproveRules) ||
+					e.affectsConfiguration(TerminalChatAgentToolsSettingId.DeprecatedAutoApproveCompatible)
+				) {
+					this.updateConfiguration();
+				}
+			})
+		);
 	}
 
 	updateConfiguration() {
@@ -65,19 +67,23 @@ export class CommandLineAutoApprover extends Disposable {
 			};
 		}
 
-		const {
-			denyListRules,
-			allowListRules,
-			allowListCommandLineRules,
-			denyListCommandLineRules
-		} = this._mapAutoApproveConfigToRules(configValue, configInspectValue);
+		const { denyListRules, allowListRules, allowListCommandLineRules, denyListCommandLineRules } = this._mapAutoApproveConfigToRules(
+			configValue,
+			configInspectValue
+		);
 		this._allowListRules = allowListRules;
 		this._denyListRules = denyListRules;
 		this._allowListCommandLineRules = allowListCommandLineRules;
 		this._denyListCommandLineRules = denyListCommandLineRules;
 	}
 
-	async isCommandAutoApproved(command: string, shell: string, os: OperatingSystem, cwd: URI | undefined, chatSessionResource?: URI): Promise<ICommandApprovalResultWithReason> {
+	async isCommandAutoApproved(
+		command: string,
+		shell: string,
+		os: OperatingSystem,
+		cwd: URI | undefined,
+		chatSessionResource?: URI
+	): Promise<ICommandApprovalResultWithReason> {
 		// Check if the command has a transient environment variable assignment prefix which we
 		// always deny for now as it can easily lead to execute other commands
 		if (transientEnvVarRegex.test(command)) {
@@ -242,7 +248,10 @@ export class CommandLineAutoApprover extends Disposable {
 		return false;
 	}
 
-	private _mapAutoApproveConfigToRules(config: unknown, configInspectValue: IConfigurationValue<Readonly<unknown>>): {
+	private _mapAutoApproveConfigToRules(
+		config: unknown,
+		configInspectValue: IConfigurationValue<Readonly<unknown>>
+	): {
 		denyListRules: IAutoApproveRule[];
 		allowListRules: IAutoApproveRule[];
 		allowListCommandLineRules: IAutoApproveRule[];
@@ -278,15 +287,19 @@ export class CommandLineAutoApprover extends Disposable {
 					structuralEquals((inspectValue as Record<string, unknown>)[key], value)
 				);
 			}
-			const sourceTarget = (
-				checkTarget(configInspectValue.workspaceFolderValue) ? ConfigurationTarget.WORKSPACE_FOLDER
-					: checkTarget(configInspectValue.workspaceValue) ? ConfigurationTarget.WORKSPACE
-						: checkTarget(configInspectValue.userRemoteValue) ? ConfigurationTarget.USER_REMOTE
-							: checkTarget(configInspectValue.userLocalValue) ? ConfigurationTarget.USER_LOCAL
-								: checkTarget(configInspectValue.userValue) ? ConfigurationTarget.USER
-									: checkTarget(configInspectValue.applicationValue) ? ConfigurationTarget.APPLICATION
-										: ConfigurationTarget.DEFAULT
-			);
+			const sourceTarget = checkTarget(configInspectValue.workspaceFolderValue)
+				? ConfigurationTarget.WORKSPACE_FOLDER
+				: checkTarget(configInspectValue.workspaceValue)
+					? ConfigurationTarget.WORKSPACE
+					: checkTarget(configInspectValue.userRemoteValue)
+						? ConfigurationTarget.USER_REMOTE
+						: checkTarget(configInspectValue.userLocalValue)
+							? ConfigurationTarget.USER_LOCAL
+							: checkTarget(configInspectValue.userValue)
+								? ConfigurationTarget.USER
+								: checkTarget(configInspectValue.applicationValue)
+									? ConfigurationTarget.APPLICATION
+									: ConfigurationTarget.DEFAULT;
 
 			// If default rules are disabled, ignore entries that come from the default config
 			if (ignoreDefaults && isDefaultRule && sourceTarget === ConfigurationTarget.DEFAULT) {
@@ -355,7 +368,6 @@ export class CommandLineAutoApprover extends Disposable {
 			// Allow .* as users expect this would match everything
 			if (regexPattern === '.*') {
 				return new RegExp(regexPattern);
-
 			}
 
 			try {

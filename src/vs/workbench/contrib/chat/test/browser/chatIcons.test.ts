@@ -11,27 +11,20 @@ import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/tes
 import { compactCodiconsIn, getChatWorkingProgressIcon, getCompactCodicon } from '../../browser/chatIcons.js';
 
 suite('ChatIcons', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('uses product branding for working progress', () => {
-		assert.deepStrictEqual([
-			getChatWorkingProgressIcon('stable').id,
-			getChatWorkingProgressIcon('insider').id,
-			getChatWorkingProgressIcon(undefined).id,
-		], [Codicon.vscode.id, Codicon.vscode.id, Codicon.vscode.id]);
+		assert.deepStrictEqual(
+			[getChatWorkingProgressIcon('stable').id, getChatWorkingProgressIcon('insider').id, getChatWorkingProgressIcon(undefined).id],
+			[Codicon.vscode.id, Codicon.vscode.id, Codicon.vscode.id]
+		);
 	});
 
 	test('uses compact variants when registered', () => {
-		assert.deepStrictEqual([
-			getCompactCodicon(Codicon.warning).id,
-			getCompactCodicon(ThemeIcon.modify(Codicon.loading, 'spin')).id,
-			getCompactCodicon(Codicon.info).id,
-		], [
-			Codicon.warningCompact.id,
-			ThemeIcon.modify(Codicon.loadingCompact, 'spin').id,
-			Codicon.info.id,
-		]);
+		assert.deepStrictEqual(
+			[getCompactCodicon(Codicon.warning).id, getCompactCodicon(ThemeIcon.modify(Codicon.loading, 'spin')).id, getCompactCodicon(Codicon.info).id],
+			[Codicon.warningCompact.id, ThemeIcon.modify(Codicon.loadingCompact, 'spin').id, Codicon.info.id]
+		);
 	});
 
 	test('updates rendered codicons', () => {
@@ -40,9 +33,9 @@ suite('ChatIcons', () => {
 
 		compactCodiconsIn(element);
 
-		assert.deepStrictEqual([...element.children].map(child => child.className), [
-			'codicon codicon-check-compact',
-			'codicon codicon-info',
-		]);
+		assert.deepStrictEqual(
+			[...element.children].map(child => child.className),
+			['codicon codicon-check-compact', 'codicon codicon-info']
+		);
 	});
 });

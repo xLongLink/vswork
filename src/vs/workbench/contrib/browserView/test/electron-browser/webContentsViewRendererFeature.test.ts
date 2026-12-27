@@ -24,22 +24,30 @@ suite('WebContentsViewRendererFeature', () => {
 		const sizesChanged = store.add(new Emitter<void>());
 		const themeChanged = store.add(new Emitter<IColorTheme>());
 		const instantiation = store.add(new TestInstantiationService());
-		instantiation.stubInstance(WebContentsViewHost, { dispose() { } });
+		instantiation.stubInstance(WebContentsViewHost, { dispose() {} });
 		instantiation.stub(ISizeService, { onDidChangeSizes: sizesChanged.event });
 		instantiation.stub(IThemeService, { onDidColorThemeChange: themeChanged.event });
 		let radius = 8;
 		const layouts: number[] = [];
-		const model = new class extends mock<IBrowserViewModel>() { }();
-		const editor = new class extends mock<BrowserEditor>() {
-			override get window() { return mainWindow; }
-			override get model() { return model; }
+		const model = new (class extends mock<IBrowserViewModel>() {})();
+		const editor = new (class extends mock<BrowserEditor>() {
+			override get window() {
+				return mainWindow;
+			}
+			override get model() {
+				return model;
+			}
 			override readonly onDidChangeModel = Event.None;
-			override layout() { layouts.push(radius); }
-		}();
+			override layout() {
+				layouts.push(radius);
+			}
+		})();
 		const feature = store.add(instantiation.createInstance(WebContentsViewRendererFeature, editor));
 		sizesChanged.fire();
 		sizesChanged.fire();
-		await Promise.resolve().then(() => { radius = 0; });
+		await Promise.resolve().then(() => {
+			radius = 0;
+		});
 		await new Promise<void>(resolve => mainWindow.requestAnimationFrame(() => resolve()));
 		themeChanged.fire(new TestColorTheme());
 		radius = 4;

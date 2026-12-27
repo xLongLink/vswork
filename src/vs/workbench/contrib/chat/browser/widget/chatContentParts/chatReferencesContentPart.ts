@@ -65,7 +65,6 @@ export interface IChatReferenceListItem extends IChatContentReference {
 export type IChatCollapsibleListItem = IChatReferenceListItem | IChatWarningMessage;
 
 export class ChatCollapsibleListContentPart extends ChatCollapsibleContentPart {
-
 	constructor(
 		private readonly data: ReadonlyArray<IChatCollapsibleListItem>,
 		labelOverride: IMarkdownString | string | undefined,
@@ -78,12 +77,19 @@ export class ChatCollapsibleListContentPart extends ChatCollapsibleContentPart {
 		@IContextMenuService private readonly contextMenuService: IContextMenuService,
 		@IHoverService hoverService: IHoverService,
 		@IConfigurationService configurationService: IConfigurationService,
-		@ITelemetryService telemetryService: ITelemetryService,
+		@ITelemetryService telemetryService: ITelemetryService
 	) {
-		super(labelOverride ?? (data.length > 1 ?
-			localize('usedReferencesPlural', "Used {0} references", data.length) :
-			localize('usedReferencesSingular', "Used {0} reference", 1)), context, hoverMessage,
-			hoverService, configurationService, telemetryService);
+		super(
+			labelOverride ??
+				(data.length > 1
+					? localize('usedReferencesPlural', 'Used {0} references', data.length)
+					: localize('usedReferencesSingular', 'Used {0} reference', 1)),
+			context,
+			hoverMessage,
+			hoverService,
+			configurationService,
+			telemetryService
+		);
 		this.icon = Codicon.check;
 	}
 
@@ -95,15 +101,13 @@ export class ChatCollapsibleListContentPart extends ChatCollapsibleContentPart {
 		const ref = this._register(this.contentReferencesListPool.get());
 		const list = ref.object;
 
-		this._register(list.onDidOpen((e) => {
-			if (e.element && 'reference' in e.element && typeof e.element.reference === 'object') {
-				const uriOrLocation = 'variableName' in e.element.reference ? e.element.reference.value : e.element.reference;
-				const uri = URI.isUri(uriOrLocation) ? uriOrLocation :
-					uriOrLocation?.uri;
-				if (uri) {
-					this.openerService.open(
-						uri,
-						{
+		this._register(
+			list.onDidOpen(e => {
+				if (e.element && 'reference' in e.element && typeof e.element.reference === 'object') {
+					const uriOrLocation = 'variableName' in e.element.reference ? e.element.reference.value : e.element.reference;
+					const uri = URI.isUri(uriOrLocation) ? uriOrLocation : uriOrLocation?.uri;
+					if (uri) {
+						this.openerService.open(uri, {
 							fromUserGesture: true,
 							editorOptions: {
 								...e.editorOptions,
@@ -112,34 +116,42 @@ export class ChatCollapsibleListContentPart extends ChatCollapsibleContentPart {
 								}
 							}
 						});
+					}
 				}
-			}
-		}));
+			})
+		);
 
-		this._register(list.onContextMenu(e => {
-			dom.EventHelper.stop(e.browserEvent, true);
+		this._register(
+			list.onContextMenu(e => {
+				dom.EventHelper.stop(e.browserEvent, true);
 
-			const uri = e.element && getResourceForElement(e.element);
-			if (!uri) {
-				return;
-			}
-
-			this.contextMenuService.showContextMenu({
-				getAnchor: () => e.anchor,
-				getActions: () => {
-					const menu = this.menuService.getMenuActions(MenuId.ChatAttachmentsContext, list.contextKeyService, { shouldForwardArgs: true, arg: uri });
-					return getFlatContextMenuActions(menu);
+				const uri = e.element && getResourceForElement(e.element);
+				if (!uri) {
+					return;
 				}
-			});
-		}));
+
+				this.contextMenuService.showContextMenu({
+					getAnchor: () => e.anchor,
+					getActions: () => {
+						const menu = this.menuService.getMenuActions(MenuId.ChatAttachmentsContext, list.contextKeyService, {
+							shouldForwardArgs: true,
+							arg: uri
+						});
+						return getFlatContextMenuActions(menu);
+					}
+				});
+			})
+		);
 
 		const resourceContextKey = this._register(this.instantiationService.createInstance(ResourceContextKey));
-		this._register(list.onDidChangeFocus(e => {
-			resourceContextKey.reset();
-			const element = e.elements.length ? e.elements[0] : undefined;
-			const uri = element && getResourceForElement(element);
-			resourceContextKey.set(uri ?? null);
-		}));
+		this._register(
+			list.onDidChangeFocus(e => {
+				resourceContextKey.reset();
+				const element = e.elements.length ? e.elements[0] : undefined;
+				const uri = element && getResourceForElement(element);
+				resourceContextKey.set(uri ?? null);
+			})
+		);
 
 		const maxItemsShown = 6;
 		const itemsShown = Math.min(this.data.length, maxItemsShown);
@@ -152,7 +164,7 @@ export class ChatCollapsibleListContentPart extends ChatCollapsibleContentPart {
 	}
 
 	hasSameContent(other: IChatRendererContent, followingContent: IChatRendererContent[], element: ChatTreeItem): boolean {
-		return other.kind === 'references' && other.references.length === this.data.length && (!!followingContent.length === this.hasFollowingContent);
+		return other.kind === 'references' && other.references.length === this.data.length && !!followingContent.length === this.hasFollowingContent;
 	}
 }
 
@@ -173,9 +185,22 @@ export class ChatUsedReferencesListContentPart extends ChatCollapsibleListConten
 		@IContextMenuService contextMenuService: IContextMenuService,
 		@IHoverService hoverService: IHoverService,
 		@IConfigurationService configurationService: IConfigurationService,
-		@ITelemetryService telemetryService: ITelemetryService,
+		@ITelemetryService telemetryService: ITelemetryService
 	) {
-		super(data, labelOverride, context, contentReferencesListPool, undefined, openerService, menuService, instantiationService, contextMenuService, hoverService, configurationService, telemetryService);
+		super(
+			data,
+			labelOverride,
+			context,
+			contentReferencesListPool,
+			undefined,
+			openerService,
+			menuService,
+			instantiationService,
+			contextMenuService,
+			hoverService,
+			configurationService,
+			telemetryService
+		);
 		if (data.length === 0) {
 			dom.hide(this.domNode);
 		}
@@ -183,9 +208,7 @@ export class ChatUsedReferencesListContentPart extends ChatCollapsibleListConten
 
 	protected override isExpanded(): boolean {
 		const element = this.element as IChatResponseViewModel;
-		return element.usedReferencesExpanded ?? !!(
-			this.options.expandedWhenEmptyResponse && element.response.value.length === 0
-		);
+		return element.usedReferencesExpanded ?? !!(this.options.expandedWhenEmptyResponse && element.response.value.length === 0);
 	}
 
 	protected override setExpanded(value: boolean): void {
@@ -211,7 +234,7 @@ export class CollapsibleListPool extends Disposable {
 		private readonly listOptions: IListOptions<IChatCollapsibleListItem> | undefined,
 		@IInstantiationService private readonly instantiationService: IInstantiationService,
 		@IThemeService private readonly themeService: IThemeService,
-		@ILabelService private readonly labelService: ILabelService,
+		@ILabelService private readonly labelService: ILabelService
 	) {
 		super();
 		this._pool = this._register(new ResourcePool(() => this.listFactory()));
@@ -224,60 +247,63 @@ export class CollapsibleListPool extends Disposable {
 		const container = $('.chat-used-context-list');
 		store.add(createFileIconThemableTreeContainerScope(container, this.themeService));
 
-		const list = store.add(this.instantiationService.createInstance(
-			WorkbenchList<IChatCollapsibleListItem>,
-			'ChatListRenderer',
-			container,
-			new CollapsibleListDelegate(),
-			[this.instantiationService.createInstance(CollapsibleListRenderer, resourceLabels, this.menuId)],
-			{
-				...this.listOptions,
-				alwaysConsumeMouseWheel: false,
-				accessibilityProvider: {
-					getAriaLabel: (element: IChatCollapsibleListItem) => {
-						if (element.kind === 'warning') {
-							return element.content.value;
-						}
-						const reference = element.reference;
-						if (typeof reference === 'string') {
-							return reference;
-						} else if ('variableName' in reference) {
-							return reference.variableName;
-						} else if (URI.isUri(reference)) {
-							return basename(reference.path);
-						} else {
-							return basename(reference.uri.path);
-						}
-					},
+		const list = store.add(
+			this.instantiationService.createInstance(
+				WorkbenchList<IChatCollapsibleListItem>,
+				'ChatListRenderer',
+				container,
+				new CollapsibleListDelegate(),
+				[this.instantiationService.createInstance(CollapsibleListRenderer, resourceLabels, this.menuId)],
+				{
+					...this.listOptions,
+					alwaysConsumeMouseWheel: false,
+					accessibilityProvider: {
+						getAriaLabel: (element: IChatCollapsibleListItem) => {
+							if (element.kind === 'warning') {
+								return element.content.value;
+							}
+							const reference = element.reference;
+							if (typeof reference === 'string') {
+								return reference;
+							} else if ('variableName' in reference) {
+								return reference.variableName;
+							} else if (URI.isUri(reference)) {
+								return basename(reference.path);
+							} else {
+								return basename(reference.uri.path);
+							}
+						},
 
-					getWidgetAriaLabel: () => localize('chatCollapsibleList', "Collapsible Chat References List")
-				},
-				dnd: {
-					getDragURI: (element: IChatCollapsibleListItem) => getResourceForElement(element)?.toString() ?? null,
-					getDragLabel: (elements, originalEvent) => {
-						const uris: URI[] = coalesce(elements.map(getResourceForElement));
-						if (!uris.length) {
-							return undefined;
-						} else if (uris.length === 1) {
-							return this.labelService.getUriLabel(uris[0], { relative: true });
-						} else {
-							return `${uris.length}`;
-						}
+						getWidgetAriaLabel: () => localize('chatCollapsibleList', 'Collapsible Chat References List')
 					},
-					dispose: () => { },
-					onDragOver: () => false,
-					drop: () => { },
-					onDragStart: (data, originalEvent) => {
-						try {
-							const elements = data.getData() as IChatCollapsibleListItem[];
+					dnd: {
+						getDragURI: (element: IChatCollapsibleListItem) => getResourceForElement(element)?.toString() ?? null,
+						getDragLabel: (elements, originalEvent) => {
 							const uris: URI[] = coalesce(elements.map(getResourceForElement));
-							this.instantiationService.invokeFunction(accessor => fillEditorsDragData(accessor, uris, originalEvent));
-						} catch {
-							// noop
+							if (!uris.length) {
+								return undefined;
+							} else if (uris.length === 1) {
+								return this.labelService.getUriLabel(uris[0], { relative: true });
+							} else {
+								return `${uris.length}`;
+							}
+						},
+						dispose: () => {},
+						onDragOver: () => false,
+						drop: () => {},
+						onDragStart: (data, originalEvent) => {
+							try {
+								const elements = data.getData() as IChatCollapsibleListItem[];
+								const uris: URI[] = coalesce(elements.map(getResourceForElement));
+								this.instantiationService.invokeFunction(accessor => fillEditorsDragData(accessor, uris, originalEvent));
+							} catch {
+								// noop
+							}
 						}
-					},
-				},
-			}));
+					}
+				}
+			)
+		);
 
 		return {
 			list,
@@ -334,8 +360,8 @@ class CollapsibleListRenderer implements IListRenderer<IChatCollapsibleListItem,
 		@IThemeService private readonly themeService: IThemeService,
 		@IProductService private readonly productService: IProductService,
 		@IInstantiationService private readonly instantiationService: IInstantiationService,
-		@IContextKeyService private readonly contextKeyService: IContextKeyService,
-	) { }
+		@IContextKeyService private readonly contextKeyService: IContextKeyService
+	) {}
 
 	renderTemplate(container: HTMLElement): ICollapsibleListTemplate {
 		const templateDisposables = new DisposableStore();
@@ -354,22 +380,25 @@ class CollapsibleListRenderer implements IListRenderer<IChatCollapsibleListItem,
 		if (this.menuId) {
 			actionBarContainer = $('.chat-collapsible-list-action-bar');
 			contextKeyService = templateDisposables.add(this.contextKeyService.createScoped(actionBarContainer));
-			const scopedInstantiationService = templateDisposables.add(this.instantiationService.createChild(new ServiceCollection([IContextKeyService, contextKeyService])));
-			toolbar = templateDisposables.add(scopedInstantiationService.createInstance(MenuWorkbenchToolBar, actionBarContainer, this.menuId, { menuOptions: { shouldForwardArgs: true, arg: undefined } }));
+			const scopedInstantiationService = templateDisposables.add(
+				this.instantiationService.createChild(new ServiceCollection([IContextKeyService, contextKeyService]))
+			);
+			toolbar = templateDisposables.add(
+				scopedInstantiationService.createInstance(MenuWorkbenchToolBar, actionBarContainer, this.menuId, {
+					menuOptions: { shouldForwardArgs: true, arg: undefined }
+				})
+			);
 			label.element.appendChild(actionBarContainer);
 		}
 
 		return { templateDisposables, label, toolbar, actionBarContainer, contextKeyService, fileDiffsContainer, addedSpan, removedSpan };
 	}
 
-
 	private getReferenceIcon(data: IChatContentReference): URI | ThemeIcon | undefined {
 		if (ThemeIcon.isThemeIcon(data.iconPath)) {
 			return data.iconPath;
 		} else {
-			return isDark(this.themeService.getColorTheme().type) && data.iconPath?.dark
-				? data.iconPath?.dark
-				: data.iconPath?.light;
+			return isDark(this.themeService.getColorTheme().type) && data.iconPath?.dark ? data.iconPath?.dark : data.iconPath?.light;
 		}
 	}
 
@@ -391,8 +420,10 @@ class CollapsibleListRenderer implements IListRenderer<IChatCollapsibleListItem,
 						resource: uri,
 						name: basenameOrAuthority(uri),
 						description: `#${reference.variableName}`,
-						range: 'range' in reference.value ? reference.value.range : undefined,
-					}, { icon, title: data.options?.status?.description ?? data.title });
+						range: 'range' in reference.value ? reference.value.range : undefined
+					},
+					{ icon, title: data.options?.status?.description ?? data.title }
+				);
 			} else if (reference.variableName.startsWith('kernelVariable')) {
 				const variable = reference.variableName.split(':')[1];
 				const asVariableName = `${variable}`;
@@ -402,21 +433,44 @@ class CollapsibleListRenderer implements IListRenderer<IChatCollapsibleListItem,
 				templateData.label.setLabel(reference.variableName, undefined, { title: data.options?.status?.description ?? data.title });
 			}
 		} else if (typeof reference === 'string') {
-			templateData.label.setLabel(reference, undefined, { iconPath: URI.isUri(icon) ? icon : undefined, title: data.options?.status?.description ?? data.title });
-
+			templateData.label.setLabel(reference, undefined, {
+				iconPath: URI.isUri(icon) ? icon : undefined,
+				title: data.options?.status?.description ?? data.title
+			});
 		} else {
 			const uri = 'uri' in reference ? reference.uri : reference;
 			arg = uri;
 			const extraClasses = data.excluded ? ['excluded'] : [];
 			if (uri.scheme === 'https' && isEqualAuthority(uri.authority, 'github.com') && uri.path.includes('/tree/')) {
 				// Parse a nicer label for GitHub URIs that point at a particular commit + file
-				templateData.label.setResource(getResourceLabelForGithubUri(uri), { icon: Codicon.github, title: data.title, strikethrough: data.excluded, extraClasses });
+				templateData.label.setResource(getResourceLabelForGithubUri(uri), {
+					icon: Codicon.github,
+					title: data.title,
+					strikethrough: data.excluded,
+					extraClasses
+				});
 			} else if (uri.scheme === this.productService.urlProtocol && isEqualAuthority(uri.authority, SETTINGS_AUTHORITY)) {
 				// a nicer label for settings URIs
 				const settingId = uri.path.substring(1);
-				templateData.label.setResource({ resource: uri, name: settingId }, { icon: Codicon.settingsGear, title: localize('setting.hover', "Open setting '{0}'", settingId), strikethrough: data.excluded, extraClasses });
+				templateData.label.setResource(
+					{ resource: uri, name: settingId },
+					{
+						icon: Codicon.settingsGear,
+						title: localize('setting.hover', "Open setting '{0}'", settingId),
+						strikethrough: data.excluded,
+						extraClasses
+					}
+				);
 			} else if (matchesSomeScheme(uri, Schemas.mailto, Schemas.http, Schemas.https)) {
-				templateData.label.setResource({ resource: uri, name: uri.toString(true) }, { icon: icon ?? Codicon.globe, title: data.options?.status?.description ?? data.title ?? uri.toString(true), strikethrough: data.excluded, extraClasses });
+				templateData.label.setResource(
+					{ resource: uri, name: uri.toString(true) },
+					{
+						icon: icon ?? Codicon.globe,
+						title: data.options?.status?.description ?? data.title ?? uri.toString(true),
+						strikethrough: data.excluded,
+						extraClasses
+					}
+				);
 			} else {
 				templateData.label.setFile(uri, {
 					fileKind: FileKind.FILE,
@@ -434,7 +488,10 @@ class CollapsibleListRenderer implements IListRenderer<IChatCollapsibleListItem,
 			// eslint-disable-next-line eslint-js/no-restricted-syntax
 			const element = templateData.label.element.querySelector(selector);
 			if (element) {
-				if (data.options?.status?.kind === ChatResponseReferencePartStatusKind.Omitted || data.options?.status?.kind === ChatResponseReferencePartStatusKind.Partial) {
+				if (
+					data.options?.status?.kind === ChatResponseReferencePartStatusKind.Omitted ||
+					data.options?.status?.kind === ChatResponseReferencePartStatusKind.Partial
+				) {
 					element.classList.add('warning');
 				} else {
 					element.classList.remove('warning');
@@ -451,7 +508,10 @@ class CollapsibleListRenderer implements IListRenderer<IChatCollapsibleListItem,
 					}
 					templateData.addedSpan.textContent = `+${diffMeta.added}`;
 					templateData.removedSpan.textContent = `-${diffMeta.removed}`;
-					templateData.fileDiffsContainer.setAttribute('aria-label', localize('chatEditingSession.fileCounts', '{0} lines added, {1} lines removed', diffMeta.added, diffMeta.removed));
+					templateData.fileDiffsContainer.setAttribute(
+						'aria-label',
+						localize('chatEditingSession.fileCounts', '{0} lines added, {1} lines removed', diffMeta.added, diffMeta.removed)
+					);
 				}
 				// eslint-disable-next-line eslint-js/no-restricted-syntax
 				templateData.label.element.querySelector('.monaco-icon-name-container')?.classList.add('modified');
@@ -531,76 +591,80 @@ function getResourceForElement(element: IChatCollapsibleListItem): URI | null {
 
 //#region Resource context menu
 
-registerAction2(class AddToChatAction extends Action2 {
+registerAction2(
+	class AddToChatAction extends Action2 {
+		static readonly id = 'workbench.action.chat.addToChatAction';
 
-	static readonly id = 'workbench.action.chat.addToChatAction';
-
-	constructor() {
-		super({
-			id: AddToChatAction.id,
-			title: {
-				...localize2('addToChat', "Add File to Chat"),
-			},
-			f1: false,
-			menu: [{
-				id: MenuId.ChatAttachmentsContext,
-				group: 'chat',
-				order: 1,
-				when: ContextKeyExpr.and(ResourceContextKey.IsFileSystemResource, ExplorerFolderContext.negate()),
-			}]
-		});
-	}
-
-	override async run(accessor: ServicesAccessor, resource: URI): Promise<void> {
-		const chatWidgetService = accessor.get(IChatWidgetService);
-		if (!resource) {
-			return;
-		}
-
-		const widget = chatWidgetService.lastFocusedWidget;
-		if (widget) {
-			widget.attachmentModel.addFile(resource);
-		}
-	}
-});
-
-registerAction2(class CopyChatReferenceLinkAction extends Action2 {
-
-	static readonly id = 'workbench.action.chat.copyLink';
-
-	constructor() {
-		super({
-			id: CopyChatReferenceLinkAction.id,
-			title: {
-				...localize2('copyLink', "Copy Link"),
-			},
-			f1: false,
-			menu: [
-				{
-					id: MenuId.ChatAttachmentsContext,
-					group: 'chat',
-					order: 0,
-					when: ContextKeyExpr.or(ResourceContextKey.Scheme.isEqualTo(Schemas.http), ResourceContextKey.Scheme.isEqualTo(Schemas.https)),
+		constructor() {
+			super({
+				id: AddToChatAction.id,
+				title: {
+					...localize2('addToChat', 'Add File to Chat')
 				},
-				{
-					id: MenuId.ChatContext,
-					group: '0_link',
-					order: 2,
-					when: ChatContextKeys.contextMenuHasLink,
-				},
-			]
-		});
-	}
+				f1: false,
+				menu: [
+					{
+						id: MenuId.ChatAttachmentsContext,
+						group: 'chat',
+						order: 1,
+						when: ContextKeyExpr.and(ResourceContextKey.IsFileSystemResource, ExplorerFolderContext.negate())
+					}
+				]
+			});
+		}
 
-	override async run(accessor: ServicesAccessor, context: unknown): Promise<void> {
-		const clipboardService = accessor.get(IClipboardService);
-		if (URI.isUri(context)) {
-			await clipboardService.writeResources([context]);
-		} else if (isChatContextMenuActionContext(context) && context.linkTarget) {
-			await clipboardService.writeText(context.linkTarget);
-			status(localize('chat.copyLink.status', "Link copied to clipboard"));
+		override async run(accessor: ServicesAccessor, resource: URI): Promise<void> {
+			const chatWidgetService = accessor.get(IChatWidgetService);
+			if (!resource) {
+				return;
+			}
+
+			const widget = chatWidgetService.lastFocusedWidget;
+			if (widget) {
+				widget.attachmentModel.addFile(resource);
+			}
 		}
 	}
-});
+);
+
+registerAction2(
+	class CopyChatReferenceLinkAction extends Action2 {
+		static readonly id = 'workbench.action.chat.copyLink';
+
+		constructor() {
+			super({
+				id: CopyChatReferenceLinkAction.id,
+				title: {
+					...localize2('copyLink', 'Copy Link')
+				},
+				f1: false,
+				menu: [
+					{
+						id: MenuId.ChatAttachmentsContext,
+						group: 'chat',
+						order: 0,
+						when: ContextKeyExpr.or(ResourceContextKey.Scheme.isEqualTo(Schemas.http), ResourceContextKey.Scheme.isEqualTo(Schemas.https))
+					},
+					{
+						id: MenuId.ChatContext,
+						group: '0_link',
+						order: 2,
+						when: ChatContextKeys.contextMenuHasLink
+					}
+				]
+			});
+		}
+
+		override async run(accessor: ServicesAccessor, context: unknown): Promise<void> {
+			const clipboardService = accessor.get(IClipboardService);
+			if (URI.isUri(context)) {
+				await clipboardService.writeResources([context]);
+			} else if (isChatContextMenuActionContext(context) && context.linkTarget) {
+				await clipboardService.writeText(context.linkTarget);
+				status(localize('chat.copyLink.status', 'Link copied to clipboard'));
+			}
+		}
+	}
+);
 
 //#endregion

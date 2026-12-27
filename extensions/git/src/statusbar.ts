@@ -18,19 +18,25 @@ interface CheckoutStatusBarState {
 }
 
 class CheckoutStatusBar {
-
 	private _onDidChange = new EventEmitter<void>();
-	get onDidChange(): Event<void> { return this._onDidChange.event; }
+	get onDidChange(): Event<void> {
+		return this._onDidChange.event;
+	}
 	private disposables: Disposable[] = [];
 
 	private _state: CheckoutStatusBarState;
-	private get state() { return this._state; }
+	private get state() {
+		return this._state;
+	}
 	private set state(state: CheckoutStatusBarState) {
 		this._state = state;
 		this._onDidChange.fire();
 	}
 
-	constructor(private repository: Repository, private readonly sourceControl: SourceControl) {
+	constructor(
+		private repository: Repository,
+		private readonly sourceControl: SourceControl
+	) {
 		this._state = {
 			isCheckoutRunning: false,
 			isCommitRunning: false,
@@ -46,13 +52,13 @@ class CheckoutStatusBar {
 
 	get command(): Command | undefined {
 		const operationData = [
-			...this.repository.operations.getOperations(OperationKind.Checkout) as CheckoutOperation[],
-			...this.repository.operations.getOperations(OperationKind.CheckoutTracking) as CheckoutTrackingOperation[]
+			...(this.repository.operations.getOperations(OperationKind.Checkout) as CheckoutOperation[]),
+			...(this.repository.operations.getOperations(OperationKind.CheckoutTracking) as CheckoutTrackingOperation[])
 		];
 
 		const rebasing = !!this.repository.rebaseCommit;
 		const label = operationData[0]?.refLabel ?? `${this.repository.headLabel}${rebasing ? ` (${l10n.t('Rebasing')})` : ''}`;
-		const command = (this.state.isCheckoutRunning || this.state.isCommitRunning || this.state.isSyncRunning) ? '' : 'git.checkout';
+		const command = this.state.isCheckoutRunning || this.state.isCommitRunning || this.state.isSyncRunning ? '' : 'git.checkout';
 
 		return {
 			command,
@@ -104,7 +110,6 @@ class CheckoutStatusBar {
 
 		if (this.state.isCommitRunning) {
 			return l10n.t('Committing Changes...');
-
 		}
 
 		if (this.state.isSyncRunning) {
@@ -116,9 +121,10 @@ class CheckoutStatusBar {
 
 	private onDidChangeOperations(): void {
 		const isCommitRunning = this.repository.operations.isRunning(OperationKind.Commit);
-		const isCheckoutRunning = this.repository.operations.isRunning(OperationKind.Checkout) ||
-			this.repository.operations.isRunning(OperationKind.CheckoutTracking);
-		const isSyncRunning = this.repository.operations.isRunning(OperationKind.Sync) ||
+		const isCheckoutRunning =
+			this.repository.operations.isRunning(OperationKind.Checkout) || this.repository.operations.isRunning(OperationKind.CheckoutTracking);
+		const isSyncRunning =
+			this.repository.operations.isRunning(OperationKind.Sync) ||
 			this.repository.operations.isRunning(OperationKind.Push) ||
 			this.repository.operations.isRunning(OperationKind.Pull);
 
@@ -141,19 +147,26 @@ interface SyncStatusBarState {
 }
 
 class SyncStatusBar {
-
 	private _onDidChange = new EventEmitter<void>();
-	get onDidChange(): Event<void> { return this._onDidChange.event; }
+	get onDidChange(): Event<void> {
+		return this._onDidChange.event;
+	}
 	private disposables: Disposable[] = [];
 
 	private _state: SyncStatusBarState;
-	private get state() { return this._state; }
+	private get state() {
+		return this._state;
+	}
 	private set state(state: SyncStatusBarState) {
 		this._state = state;
 		this._onDidChange.fire();
 	}
 
-	constructor(private repository: Repository, private readonly sourceControl: SourceControl, private remoteSourcePublisherRegistry: IRemoteSourcePublisherRegistry) {
+	constructor(
+		private repository: Repository,
+		private readonly sourceControl: SourceControl,
+		private remoteSourcePublisherRegistry: IRemoteSourcePublisherRegistry
+	) {
 		this._state = {
 			enabled: true,
 			isCheckoutRunning: false,
@@ -170,8 +183,11 @@ class SyncStatusBar {
 		repository.onDidRunGitStatus(this.onDidRunGitStatus, this, this.disposables);
 		repository.onDidChangeOperations(this.onDidChangeOperations, this, this.disposables);
 
-		anyEvent(remoteSourcePublisherRegistry.onDidAddRemoteSourcePublisher, remoteSourcePublisherRegistry.onDidRemoveRemoteSourcePublisher)
-			(this.onDidChangeRemoteSourcePublishers, this, this.disposables);
+		anyEvent(remoteSourcePublisherRegistry.onDidAddRemoteSourcePublisher, remoteSourcePublisherRegistry.onDidRemoveRemoteSourcePublisher)(
+			this.onDidChangeRemoteSourcePublishers,
+			this,
+			this.disposables
+		);
 
 		const onEnablementChange = filterEvent(workspace.onDidChangeConfiguration, e => e.affectsConfiguration('git.enableStatusBarSync'));
 		onEnablementChange(this.updateEnablement, this, this.disposables);
@@ -182,14 +198,15 @@ class SyncStatusBar {
 		const config = workspace.getConfiguration('git', Uri.file(this.repository.root));
 		const enabled = config.get<boolean>('enableStatusBarSync', true);
 
-		this.state = { ... this.state, enabled };
+		this.state = { ...this.state, enabled };
 	}
 
 	private onDidChangeOperations(): void {
 		const isCommitRunning = this.repository.operations.isRunning(OperationKind.Commit);
-		const isCheckoutRunning = this.repository.operations.isRunning(OperationKind.Checkout) ||
-			this.repository.operations.isRunning(OperationKind.CheckoutTracking);
-		const isSyncRunning = this.repository.operations.isRunning(OperationKind.Sync) ||
+		const isCheckoutRunning =
+			this.repository.operations.isRunning(OperationKind.Checkout) || this.repository.operations.isRunning(OperationKind.CheckoutTracking);
+		const isSyncRunning =
+			this.repository.operations.isRunning(OperationKind.Sync) ||
 			this.repository.operations.isRunning(OperationKind.Push) ||
 			this.repository.operations.isRunning(OperationKind.Pull);
 
@@ -221,13 +238,14 @@ class SyncStatusBar {
 				return;
 			}
 
-			const command = (this.state.isCheckoutRunning || this.state.isCommitRunning) ? '' : 'git.publish';
-			const tooltip =
-				this.state.isCheckoutRunning ? l10n.t('Checking Out Changes...') :
-					this.state.isCommitRunning ? l10n.t('Committing Changes...') :
-						this.state.remoteSourcePublishers.length === 1
-							? l10n.t('Publish to {0}', this.state.remoteSourcePublishers[0].name)
-							: l10n.t('Publish to...');
+			const command = this.state.isCheckoutRunning || this.state.isCommitRunning ? '' : 'git.publish';
+			const tooltip = this.state.isCheckoutRunning
+				? l10n.t('Checking Out Changes...')
+				: this.state.isCommitRunning
+					? l10n.t('Committing Changes...')
+					: this.state.remoteSourcePublishers.length === 1
+						? l10n.t('Publish to {0}', this.state.remoteSourcePublishers[0].name)
+						: l10n.t('Publish to...');
 
 			return {
 				command,
@@ -291,7 +309,6 @@ class SyncStatusBar {
 }
 
 export class StatusBarCommands {
-
 	readonly onDidChange: Event<void>;
 
 	private syncStatusBar: SyncStatusBar;
@@ -305,8 +322,7 @@ export class StatusBarCommands {
 	}
 
 	get commands(): Command[] {
-		return [this.checkoutStatusBar.command, this.syncStatusBar.command]
-			.filter((c): c is Command => !!c);
+		return [this.checkoutStatusBar.command, this.syncStatusBar.command].filter((c): c is Command => !!c);
 	}
 
 	dispose(): void {

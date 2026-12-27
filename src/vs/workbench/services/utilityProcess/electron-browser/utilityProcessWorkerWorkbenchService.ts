@@ -11,13 +11,17 @@ import { createDecorator } from '../../../../platform/instantiation/common/insta
 import { IPCClient, ProxyChannel } from '../../../../base/parts/ipc/common/ipc.js';
 import { generateUuid } from '../../../../base/common/uuid.js';
 import { acquirePort } from '../../../../base/parts/ipc/electron-browser/ipc.mp.js';
-import { IOnDidTerminateUtilityrocessWorkerProcess, ipcUtilityProcessWorkerChannelName, IUtilityProcessWorkerProcess, IUtilityProcessWorkerService } from '../../../../platform/utilityProcess/common/utilityProcessWorkerService.js';
+import {
+	IOnDidTerminateUtilityrocessWorkerProcess,
+	ipcUtilityProcessWorkerChannelName,
+	IUtilityProcessWorkerProcess,
+	IUtilityProcessWorkerService
+} from '../../../../platform/utilityProcess/common/utilityProcessWorkerService.js';
 import { Barrier, timeout } from '../../../../base/common/async.js';
 
 export const IUtilityProcessWorkerWorkbenchService = createDecorator<IUtilityProcessWorkerWorkbenchService>('utilityProcessWorkerWorkbenchService');
 
 export interface IUtilityProcessWorker extends IDisposable {
-
 	/**
 	 * A IPC client to communicate to the worker process.
 	 */
@@ -36,7 +40,6 @@ export interface IUtilityProcessWorker extends IDisposable {
 }
 
 export interface IUtilityProcessWorkerWorkbenchService {
-
 	readonly _serviceBrand: undefined;
 
 	/**
@@ -70,7 +73,6 @@ export interface IUtilityProcessWorkerWorkbenchService {
 }
 
 export class UtilityProcessWorkerWorkbenchService extends Disposable implements IUtilityProcessWorkerWorkbenchService {
-
 	declare readonly _serviceBrand: undefined;
 
 	private _utilityProcessWorkerService: IUtilityProcessWorkerService | undefined = undefined;
@@ -117,14 +119,16 @@ export class UtilityProcessWorkerWorkbenchService extends Disposable implements 
 
 		// Dispose worker upon disposal via utility process service
 		const disposables = new DisposableStore();
-		disposables.add(toDisposable(() => {
-			this.logService.trace('Renderer->UtilityProcess#disposeWorker', process);
+		disposables.add(
+			toDisposable(() => {
+				this.logService.trace('Renderer->UtilityProcess#disposeWorker', process);
 
-			this.utilityProcessWorkerService.disposeWorker({
-				process,
-				reply: { windowId: this.windowId }
-			});
-		}));
+				this.utilityProcessWorkerService.disposeWorker({
+					process,
+					reply: { windowId: this.windowId }
+				});
+			})
+		);
 
 		const port = await portPromise;
 		const client = disposables.add(new MessagePortClient(port, `window:${this.windowId},module:${process.moduleId}`));

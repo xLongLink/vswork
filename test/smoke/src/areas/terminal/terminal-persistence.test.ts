@@ -37,20 +37,25 @@ export function setup(options?: { skipSuite: boolean }) {
 					}
 
 					const count = 100;
-					const readSequence = (buffer: string[]) => buffer.flatMap(line => {
-						const match = /^PTY_REPLAY_SEQ:(?<sequence>\d+)$/.exec(line.trim());
-						return match?.groups ? [Number(match.groups.sequence)] : [];
-					});
+					const readSequence = (buffer: string[]) =>
+						buffer.flatMap(line => {
+							const match = /^PTY_REPLAY_SEQ:(?<sequence>\d+)$/.exec(line.trim());
+							return match?.groups ? [Number(match.groups.sequence)] : [];
+						});
 					await terminal.runCommand(TerminalCommandId.KillAll);
 					try {
 						await terminal.createTerminal();
 						// Keep the producer alive in raw mode to avoid shell prompt and input echo redraws.
-						await terminal.runCommandInTerminal(`node -e "let n=0;const t=setInterval(()=>{console.log('PTY_REPLAY_SEQ:'+n++);if(n===${count})clearInterval(t)},100);process.stdin.setRawMode(true);require('readline').createInterface({input:process.stdin}).on('line',()=>console.log('PTY_REPLAY_SEQ:'+n++))"`);
+						await terminal.runCommandInTerminal(
+							`node -e "let n=0;const t=setInterval(()=>{console.log('PTY_REPLAY_SEQ:'+n++);if(n===${count})clearInterval(t)},100);process.stdin.setRawMode(true);require('readline').createInterface({input:process.stdin}).on('line',()=>console.log('PTY_REPLAY_SEQ:'+n++))"`
+						);
 						// Finish producing output before reconnecting to avoid racing live data with replay.
 						await terminal.waitForTerminalText(buffer => readSequence(buffer).includes(count - 1));
 
 						if (reconnect === 'window reload') {
-							await app.code.reloadWindow(() => app.workbench.quickaccess.runCommand('Developer: Reload Window', { match: 'exactLabel', keepOpen: true }));
+							await app.code.reloadWindow(() =>
+								app.workbench.quickaccess.runCommand('Developer: Reload Window', { match: 'exactLabel', keepOpen: true })
+							);
 						} else {
 							const name = (await terminal.getTerminalGroups())[0][0].name;
 							ok(name);
@@ -67,7 +72,10 @@ export function setup(options?: { skipSuite: boolean }) {
 							received = readSequence(buffer);
 							return received.includes(count);
 						});
-						deepStrictEqual(received, Array.from({ length: count + 1 }, (_, i) => i));
+						deepStrictEqual(
+							received,
+							Array.from({ length: count + 1 }, (_, i) => i)
+						);
 					} finally {
 						await terminal.runCommand(TerminalCommandId.KillAll);
 					}
@@ -80,14 +88,10 @@ export function setup(options?: { skipSuite: boolean }) {
 			it('should support basic reconnection', async () => {
 				await terminal.createTerminal();
 				// TODO: Handle passing in an actual regex, not string
-				await terminal.assertTerminalGroups([
-					[{ name: '.*' }]
-				]);
+				await terminal.assertTerminalGroups([[{ name: '.*' }]]);
 
 				// Get the terminal name
-				await terminal.assertTerminalGroups([
-					[{ name: '.*' }]
-				]);
+				await terminal.assertTerminalGroups([[{ name: '.*' }]]);
 				const name = (await terminal.getTerminalGroups())[0][0].name!;
 
 				// Detach
@@ -96,22 +100,16 @@ export function setup(options?: { skipSuite: boolean }) {
 
 				// Attach
 				await terminal.runCommandWithValue(TerminalCommandIdWithValue.AttachToSession, name);
-				await terminal.assertTerminalGroups([
-					[{ name }]
-				]);
+				await terminal.assertTerminalGroups([[{ name }]]);
 			});
 
 			it.skip('should persist buffer content', async () => {
 				await terminal.createTerminal();
 				// TODO: Handle passing in an actual regex, not string
-				await terminal.assertTerminalGroups([
-					[{ name: '.*' }]
-				]);
+				await terminal.assertTerminalGroups([[{ name: '.*' }]]);
 
 				// Get the terminal name
-				await terminal.assertTerminalGroups([
-					[{ name: '.*' }]
-				]);
+				await terminal.assertTerminalGroups([[{ name: '.*' }]]);
 				const name = (await terminal.getTerminalGroups())[0][0].name!;
 
 				// Write in terminal
@@ -124,9 +122,7 @@ export function setup(options?: { skipSuite: boolean }) {
 
 				// Attach
 				await terminal.runCommandWithValue(TerminalCommandIdWithValue.AttachToSession, name);
-				await terminal.assertTerminalGroups([
-					[{ name }]
-				]);
+				await terminal.assertTerminalGroups([[{ name }]]);
 				// There can be line wrapping, so remove newlines and carriage returns #216464
 				await terminal.waitForTerminalText(buffer => buffer.some(e => e.replaceAll(/[\r\n]/g, '').includes('terminal_test_content')));
 			});

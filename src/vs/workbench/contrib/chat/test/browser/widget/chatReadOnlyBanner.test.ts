@@ -33,9 +33,27 @@ suite('ChatReadOnlyBanner', () => {
 		const refresh = new DeferredPromise<void>();
 		const migration = new DeferredPromise<void>();
 		const calls: string[] = [];
-		banner.setContent({ message: 'Couldn\'t refresh', action: { label: 'Refresh', run: () => { calls.push('refresh'); return refresh.p; } } });
+		banner.setContent({
+			message: `Couldn't refresh`,
+			action: {
+				label: 'Refresh',
+				run: () => {
+					calls.push('refresh');
+					return refresh.p;
+				}
+			}
+		});
 		const refreshing = banner.runAction();
-		banner.setContent({ message: 'Read-only', action: { label: 'Move to Copilot', run: () => { calls.push('migration'); return migration.p; } } });
+		banner.setContent({
+			message: 'Read-only',
+			action: {
+				label: 'Move to Copilot',
+				run: () => {
+					calls.push('migration');
+					return migration.p;
+				}
+			}
+		});
 		const enabledOnSwitch = banner.domNode.querySelector('a')!.getAttribute('aria-disabled');
 		const migrating = banner.runAction();
 		await refresh.complete();
@@ -43,9 +61,15 @@ suite('ChatReadOnlyBanner', () => {
 		const afterOldRefresh = banner.domNode.querySelector('a')!.getAttribute('aria-disabled');
 		await migration.complete();
 		await migrating;
-		assert.deepStrictEqual({ calls, enabledOnSwitch, afterOldRefresh, finished: banner.domNode.querySelector('a')!.getAttribute('aria-disabled') }, {
-			calls: ['refresh', 'migration'], enabledOnSwitch: 'false', afterOldRefresh: 'true', finished: 'false',
-		});
+		assert.deepStrictEqual(
+			{ calls, enabledOnSwitch, afterOldRefresh, finished: banner.domNode.querySelector('a')!.getAttribute('aria-disabled') },
+			{
+				calls: ['refresh', 'migration'],
+				enabledOnSwitch: 'false',
+				afterOldRefresh: 'true',
+				finished: 'false'
+			}
+		);
 	});
 
 	test('Refresh is keyboard accessible, coalesces repeated activations and preserves focus and announcements', async () => {
@@ -53,8 +77,14 @@ suite('ChatReadOnlyBanner', () => {
 		const pending = new DeferredPromise<void>();
 		let calls = 0;
 		const content = {
-			message: 'Couldn\'t refresh this conversation. Recent messages may be missing.',
-			action: { label: 'Refresh', run: () => { calls++; return pending.p; } },
+			message: `Couldn't refresh this conversation. Recent messages may be missing.`,
+			action: {
+				label: 'Refresh',
+				run: () => {
+					calls++;
+					return pending.p;
+				}
+			}
 		};
 		banner.setContent(content);
 		const link = banner.domNode.querySelector<HTMLElement>('.chat-readonly-banner-action .monaco-link')!;
@@ -65,17 +95,30 @@ suite('ChatReadOnlyBanner', () => {
 		banner.setContent(content);
 		link.click();
 		await banner.runAction();
-		const running = { calls, disabled: link.getAttribute('aria-disabled'), focused: mainWindow.document.activeElement === link, sameLabel: link.firstChild === labelNode };
+		const running = {
+			calls,
+			disabled: link.getAttribute('aria-disabled'),
+			focused: mainWindow.document.activeElement === link,
+			sameLabel: link.firstChild === labelNode
+		};
 		await pending.complete();
 		await timeout(0);
-		assert.deepStrictEqual({
-			running, enabled: link.getAttribute('aria-disabled'), role: banner.domNode.getAttribute('role'),
-			sameAnnouncement: banner.domNode.querySelector('.chat-readonly-banner-announcement')!.firstChild === announcement,
-			visibleActions: banner.domNode.querySelectorAll('.chat-readonly-banner-action:not([hidden])').length,
-		}, {
-			running: { calls: 1, disabled: 'true', focused: true, sameLabel: true }, enabled: 'false', role: 'status',
-			sameAnnouncement: true, visibleActions: 1,
-		});
+		assert.deepStrictEqual(
+			{
+				running,
+				enabled: link.getAttribute('aria-disabled'),
+				role: banner.domNode.getAttribute('role'),
+				sameAnnouncement: banner.domNode.querySelector('.chat-readonly-banner-announcement')!.firstChild === announcement,
+				visibleActions: banner.domNode.querySelectorAll('.chat-readonly-banner-action:not([hidden])').length
+			},
+			{
+				running: { calls: 1, disabled: 'true', focused: true, sameLabel: true },
+				enabled: 'false',
+				role: 'status',
+				sameAnnouncement: true,
+				visibleActions: 1
+			}
+		);
 	});
 
 	test('keeps archive recovery available beside Refresh and safely disposes a pending action', async () => {
@@ -85,7 +128,12 @@ suite('ChatReadOnlyBanner', () => {
 		banner.setContent({
 			message: 'Recent messages may be missing. Archived sessions are read-only.',
 			action: { label: 'Refresh', run: () => pending.p },
-			secondaryAction: { label: 'Restore', run: () => { restores++; } },
+			secondaryAction: {
+				label: 'Restore',
+				run: () => {
+					restores++;
+				}
+			}
 		});
 		const links = [...banner.domNode.querySelectorAll<HTMLAnchorElement>('.chat-readonly-banner-action:not([hidden]) .monaco-link')];
 		links[0].click();

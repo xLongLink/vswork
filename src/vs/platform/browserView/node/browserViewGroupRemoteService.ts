@@ -35,14 +35,16 @@ export interface IBrowserViewGroupRemoteService {
 class RemoteBrowserViewGroup extends Disposable implements IBrowserViewGroup {
 	constructor(
 		readonly id: string,
-		private readonly groupService: IBrowserViewGroupService,
+		private readonly groupService: IBrowserViewGroupService
 	) {
 		super();
 
-		this._register(groupService.onDynamicDidDestroy(this.id)(() => {
-			// Avoid loops
-			this.dispose(true);
-		}));
+		this._register(
+			groupService.onDynamicDidDestroy(this.id)(() => {
+				// Avoid loops
+				this.dispose(true);
+			})
+		);
 	}
 
 	get onDidDestroy(): Event<void> {
@@ -69,9 +71,7 @@ export class BrowserViewGroupRemoteService implements IBrowserViewGroupRemoteSer
 	private readonly _groupService: IBrowserViewGroupService;
 	private readonly _groups = new Map<string, IBrowserViewGroup>();
 
-	constructor(
-		mainProcessService: IMainProcessService,
-	) {
+	constructor(mainProcessService: IMainProcessService) {
 		const channel = mainProcessService.getChannel(ipcBrowserViewGroupChannelName);
 		this._groupService = ProxyChannel.toService<IBrowserViewGroupService>(channel);
 	}

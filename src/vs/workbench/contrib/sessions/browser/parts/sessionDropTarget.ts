@@ -14,7 +14,13 @@ import { activeContrastBorder } from '../../../../../platform/theme/common/color
 import { IThemeService, Themable } from '../../../../../platform/theme/common/themeService.js';
 import { EDITOR_DRAG_AND_DROP_BACKGROUND } from '../../../../common/theme.js';
 import { DraggedSessionIdentifier, getSessionChatDragData, isSessionChatDrag } from '../dnd.js';
-import { InputDropTargetHints, isInputDropTarget, isPassThroughToInputDrag, PASS_THROUGH_MODIFIER_LABEL, registerPassThroughDropTarget } from '../../../../browser/dnd.js';
+import {
+	InputDropTargetHints,
+	isInputDropTarget,
+	isPassThroughToInputDrag,
+	PASS_THROUGH_MODIFIER_LABEL,
+	registerPassThroughDropTarget
+} from '../../../../browser/dnd.js';
 import { URI } from '../../../../../base/common/uri.js';
 import { ISession, isSessionCreated } from '../../../../services/sessions/common/session.js';
 import { ISessionGridPane } from '../../../../services/sessions/browser/sessionGridPane.js';
@@ -55,11 +61,12 @@ export function getSessionDropZone(x: number, y: number, width: number, height: 
  * it belongs to (if any). Returns the session id and the view's root element.
  */
 export interface ISessionDropTargetDelegate {
-	findTargetView(child: HTMLElement): { readonly sessionId: string | undefined; readonly gridSlotId?: string; readonly chatResource?: URI; readonly element: HTMLElement } | undefined;
+	findTargetView(
+		child: HTMLElement
+	): { readonly sessionId: string | undefined; readonly gridSlotId?: string; readonly chatResource?: URI; readonly element: HTMLElement } | undefined;
 }
 
 class SessionDropOverlay extends Themable {
-
 	private static readonly OVERLAY_ID = 'monaco-workbench-session-drop-overlay';
 
 	private _container: HTMLElement | undefined;
@@ -69,7 +76,9 @@ class SessionDropOverlay extends Themable {
 	private _currentSide: DropSide | undefined;
 
 	private _disposed = false;
-	get disposed(): boolean { return this._disposed; }
+	get disposed(): boolean {
+		return this._disposed;
+	}
 
 	private readonly _cleanupOverlayScheduler: RunOnceScheduler;
 
@@ -83,7 +92,7 @@ class SessionDropOverlay extends Themable {
 		event: DragEvent,
 		@IThemeService themeService: IThemeService,
 		@ISessionsManagementService private readonly _sessionsManagementService: ISessionsManagementService,
-		@ISessionsService private readonly _sessionsService: ISessionsService,
+		@ISessionsService private readonly _sessionsService: ISessionsService
 	) {
 		super(themeService);
 
@@ -93,14 +102,16 @@ class SessionDropOverlay extends Themable {
 	}
 
 	private _create(event: DragEvent): void {
-		const container = this._container = $('div', { id: SessionDropOverlay.OVERLAY_ID });
+		const container = (this._container = $('div', { id: SessionDropOverlay.OVERLAY_ID }));
 
 		this._targetElement.appendChild(container);
 		this._targetElement.classList.add('dragged-over');
-		this._register(toDisposable(() => {
-			container.remove();
-			this._targetElement.classList.remove('dragged-over');
-		}));
+		this._register(
+			toDisposable(() => {
+				container.remove();
+				this._targetElement.classList.remove('dragged-over');
+			})
+		);
 
 		this._overlay = $('.session-drop-overlay-indicator');
 		container.appendChild(this._overlay);
@@ -125,52 +136,56 @@ class SessionDropOverlay extends Themable {
 	}
 
 	private _registerListeners(container: HTMLElement): void {
-		this._register(new DragAndDropObserver(container, {
-			onDragOver: e => {
-				// An input that takes the drag takes it once the drag moves over it, and so does the chat around it while the
-				// key that lets drags through is held: the overlay, which covers them until then, goes away.
-				if ((isHTMLElement(e.target) && isInputDropTarget(e.target, e, this._targetElement)) || isPassThroughToInputDrag(e, this._targetElement)) {
+		this._register(
+			new DragAndDropObserver(container, {
+				onDragOver: e => {
+					// An input that takes the drag takes it once the drag moves over it, and so does the chat around it while the
+					// key that lets drags through is held: the overlay, which covers them until then, goes away.
+					if ((isHTMLElement(e.target) && isInputDropTarget(e.target, e, this._targetElement)) || isPassThroughToInputDrag(e, this._targetElement)) {
+						this.dispose();
+						return;
+					}
+
+					if (!this._sessionTransfer.hasData(DraggedSessionIdentifier.prototype) && !isSessionChatDrag(e)) {
+						this._hideOverlay();
+						return;
+					}
+
+					this._inputHints?.update(e);
+					this._positionOverlay(e);
+
+					if (this._cleanupOverlayScheduler.isScheduled()) {
+						this._cleanupOverlayScheduler.cancel();
+					}
+				},
+
+				onDragLeave: () => this.dispose(),
+				onDragEnd: () => this.dispose(),
+
+				onDrop: e => {
+					EventHelper.stop(e, true);
+
+					this._positionOverlay(e);
+					const side = this._currentSide;
 					this.dispose();
-					return;
+
+					if (side) {
+						this._handleDrop(side, e);
+					}
 				}
+			})
+		);
 
-				if (!this._sessionTransfer.hasData(DraggedSessionIdentifier.prototype) && !isSessionChatDrag(e)) {
-					this._hideOverlay();
-					return;
+		this._register(
+			addDisposableListener(container, EventType.MOUSE_OVER, () => {
+				// Mirror the editor overlay's mouse-over safety net: if the overlay
+				// is somehow not cleaned up by drag events, the next mouse-over
+				// schedules disposal to free the underlying view.
+				if (!this._cleanupOverlayScheduler.isScheduled()) {
+					this._cleanupOverlayScheduler.schedule();
 				}
-
-				this._inputHints?.update(e);
-				this._positionOverlay(e);
-
-				if (this._cleanupOverlayScheduler.isScheduled()) {
-					this._cleanupOverlayScheduler.cancel();
-				}
-			},
-
-			onDragLeave: () => this.dispose(),
-			onDragEnd: () => this.dispose(),
-
-			onDrop: e => {
-				EventHelper.stop(e, true);
-
-				this._positionOverlay(e);
-				const side = this._currentSide;
-				this.dispose();
-
-				if (side) {
-					this._handleDrop(side, e);
-				}
-			}
-		}));
-
-		this._register(addDisposableListener(container, EventType.MOUSE_OVER, () => {
-			// Mirror the editor overlay's mouse-over safety net: if the overlay
-			// is somehow not cleaned up by drag events, the next mouse-over
-			// schedules disposal to free the underlying view.
-			if (!this._cleanupOverlayScheduler.isScheduled()) {
-				this._cleanupOverlayScheduler.schedule();
-			}
-		}));
+			})
+		);
 	}
 
 	private _handleDrop(side: DropSide, event: DragEvent): void {
@@ -206,7 +221,7 @@ class SessionDropOverlay extends Themable {
 		// target itself so dropping a session next to itself is a no-op.
 		const sessions: ISession[] = [];
 		for (const dragged of data) {
-			if (!dragged.resource || dragged.sessionId === this.targetSessionId && !this._targetIsChat) {
+			if (!dragged.resource || (dragged.sessionId === this.targetSessionId && !this._targetIsChat)) {
 				continue;
 			}
 			const session = this._sessionsManagementService.getSession(dragged.resource);
@@ -219,7 +234,9 @@ class SessionDropOverlay extends Themable {
 			return;
 		}
 
-		void this._sessionsService.openSessionsAt(sessions, this.targetSessionId, side, { referenceSlotId: this._targetGridSlotId, forceMainChat: true }).catch(onUnexpectedError);
+		void this._sessionsService
+			.openSessionsAt(sessions, this.targetSessionId, side, { referenceSlotId: this._targetGridSlotId, forceMainChat: true })
+			.catch(onUnexpectedError);
 	}
 
 	/**
@@ -325,7 +342,6 @@ class SessionDropOverlay extends Themable {
  * nearest normalized edge selects a split.
  */
 export class SessionDropTarget extends Themable {
-
 	private _overlay?: SessionDropOverlay;
 
 	private _counter = 0;
@@ -336,7 +352,7 @@ export class SessionDropTarget extends Themable {
 		private readonly _container: HTMLElement,
 		private readonly _delegate: ISessionDropTargetDelegate,
 		@IThemeService themeService: IThemeService,
-		@IInstantiationService private readonly _instantiationService: IInstantiationService,
+		@IInstantiationService private readonly _instantiationService: IInstantiationService
 	) {
 		super(themeService);
 
@@ -387,7 +403,11 @@ export class SessionDropTarget extends Themable {
 		if (targetView && targetView.sessionId !== undefined && !targetView.chatResource && isSessionChatDrag(event, targetView.sessionId)) {
 			return;
 		}
-		if (targetView && !targetView.chatResource && this._sessionTransfer.getData(DraggedSessionIdentifier.prototype)?.every(dragged => dragged.sessionId === targetView.sessionId)) {
+		if (
+			targetView &&
+			!targetView.chatResource &&
+			this._sessionTransfer.getData(DraggedSessionIdentifier.prototype)?.every(dragged => dragged.sessionId === targetView.sessionId)
+		) {
 			return;
 		}
 
@@ -412,7 +432,7 @@ export class SessionDropTarget extends Themable {
 			targetView.element,
 			assertReturnsDefined(targetView.gridSlotId ?? targetView.sessionId),
 			!!targetView.chatResource,
-			event,
+			event
 		);
 	}
 

@@ -27,20 +27,23 @@ suite('verifyLinesDiff', () => {
 	}
 
 	test('valid, invalid and unverified diffs', () => {
-		assert.deepStrictEqual({
-			correct: verifyLinesDiff(computeDiff(false), original, modified, false),
-			correctIgnoringTrimWhitespace: verifyLinesDiff(computeDiff(true), original, modified, true),
-			// Ignoring trim whitespace drops the indentation change, so the text is only reproduced up to trimming.
-			ignoringTrimWhitespaceCheckedStrictly: verifyLinesDiff(computeDiff(true), original, modified, false),
-			// Deletes `b` instead of replacing it with `B`.
-			wrongEdit: verifyLinesDiff(singleChange([new RangeMapping(new Range(2, 2, 2, 3), new Range(2, 3, 2, 3))]), original, modified, true),
-			noInnerChanges: verifyLinesDiff(singleChange(undefined), original, modified, false),
-		}, {
-			correct: 'valid',
-			correctIgnoringTrimWhitespace: 'valid',
-			ignoringTrimWhitespaceCheckedStrictly: 'invalid',
-			wrongEdit: 'invalid',
-			noInnerChanges: 'unverified',
-		});
+		assert.deepStrictEqual(
+			{
+				correct: verifyLinesDiff(computeDiff(false), original, modified, false),
+				correctIgnoringTrimWhitespace: verifyLinesDiff(computeDiff(true), original, modified, true),
+				// Ignoring trim whitespace drops the indentation change, so the text is only reproduced up to trimming.
+				ignoringTrimWhitespaceCheckedStrictly: verifyLinesDiff(computeDiff(true), original, modified, false),
+				// Deletes `b` instead of replacing it with `B`.
+				wrongEdit: verifyLinesDiff(singleChange([new RangeMapping(new Range(2, 2, 2, 3), new Range(2, 3, 2, 3))]), original, modified, true),
+				noInnerChanges: verifyLinesDiff(singleChange(undefined), original, modified, false)
+			},
+			{
+				correct: 'valid',
+				correctIgnoringTrimWhitespace: 'valid',
+				ignoringTrimWhitespaceCheckedStrictly: 'invalid',
+				wrongEdit: 'invalid',
+				noInnerChanges: 'unverified'
+			}
+		);
 	});
 });

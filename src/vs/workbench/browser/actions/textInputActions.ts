@@ -18,25 +18,28 @@ import { ILogService } from '../../../platform/log/common/log.js';
 
 export function createTextInputActions(clipboardService: IClipboardService, logService: ILogService): IAction[] {
 	return [
-
-		toAction({ id: 'undo', label: localize('undo', "Undo"), run: () => getActiveDocument().execCommand('undo') }),
-		toAction({ id: 'redo', label: localize('redo', "Redo"), run: () => getActiveDocument().execCommand('redo') }),
+		toAction({ id: 'undo', label: localize('undo', 'Undo'), run: () => getActiveDocument().execCommand('undo') }),
+		toAction({ id: 'redo', label: localize('redo', 'Redo'), run: () => getActiveDocument().execCommand('redo') }),
 		new Separator(),
 		toAction({
-			id: 'editor.action.clipboardCutAction', label: localize('cut', "Cut"), run: () => {
+			id: 'editor.action.clipboardCutAction',
+			label: localize('cut', 'Cut'),
+			run: () => {
 				logService.trace('TextInputActionsProvider#cut');
 				getActiveDocument().execCommand('cut');
 			}
 		}),
 		toAction({
-			id: 'editor.action.clipboardCopyAction', label: localize('copy', "Copy"), run: () => {
+			id: 'editor.action.clipboardCopyAction',
+			label: localize('copy', 'Copy'),
+			run: () => {
 				logService.trace('TextInputActionsProvider#copy');
 				getActiveDocument().execCommand('copy');
 			}
 		}),
 		toAction({
 			id: 'editor.action.clipboardPasteAction',
-			label: localize('paste', "Paste"),
+			label: localize('paste', 'Paste'),
 			run: async (element: unknown) => {
 				logService.trace('TextInputActionsProvider#paste');
 				let clipboardText: string;
@@ -61,12 +64,11 @@ export function createTextInputActions(clipboardService: IClipboardService, logS
 			}
 		}),
 		new Separator(),
-		toAction({ id: 'editor.action.selectAll', label: localize('selectAll', "Select All"), run: () => getActiveDocument().execCommand('selectAll') })
+		toAction({ id: 'editor.action.selectAll', label: localize('selectAll', 'Select All'), run: () => getActiveDocument().execCommand('selectAll') })
 	];
 }
 
 export class TextInputActionsProvider extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.textInputActionsProvider';
 
 	private readonly textInputActions = new Lazy<IAction[]>(() => createTextInputActions(this.clipboardService, this.logService));
@@ -83,11 +85,16 @@ export class TextInputActionsProvider extends Disposable implements IWorkbenchCo
 	}
 
 	private registerListeners(): void {
-
 		// Context menu support in input/textarea
-		this._register(BaseEvent.runAndSubscribe(this.layoutService.onDidAddContainer, ({ container, disposables }) => {
-			disposables.add(addDisposableListener(container, 'contextmenu', e => this.onContextMenu(getWindow(container), e)));
-		}, { container: this.layoutService.mainContainer, disposables: this._store }));
+		this._register(
+			BaseEvent.runAndSubscribe(
+				this.layoutService.onDidAddContainer,
+				({ container, disposables }) => {
+					disposables.add(addDisposableListener(container, 'contextmenu', e => this.onContextMenu(getWindow(container), e)));
+				},
+				{ container: this.layoutService.mainContainer, disposables: this._store }
+			)
+		);
 	}
 
 	private onContextMenu(targetWindow: Window, e: MouseEvent): void {
@@ -111,7 +118,7 @@ export class TextInputActionsProvider extends Disposable implements IWorkbenchCo
 			// Host the menu next to the input so that focus stays inside the input's
 			// owner (for example the quick input) while the menu is open
 			domForShadowRoot: target.parentElement ?? undefined,
-			hostAsPopover: true,
+			hostAsPopover: true
 		});
 	}
 }

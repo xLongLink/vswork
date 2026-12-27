@@ -15,18 +15,43 @@ import { URI } from '../../../../../../base/common/uri.js';
 import { mock } from '../../../../../../base/test/common/mock.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
 import { PluginFormat } from '../../../../../../platform/agentPlugins/common/pluginParsers.js';
-import { CustomizationMarketplaceMediaType, getCustomizationMarketplaceIconUri, getCustomizationMarketplaceResourceKey, ICustomizationMarketplaceResource } from '../../../../../../platform/customizationMarketplace/common/customizationMarketplaceService.js';
+import {
+	CustomizationMarketplaceMediaType,
+	getCustomizationMarketplaceIconUri,
+	getCustomizationMarketplaceResourceKey,
+	ICustomizationMarketplaceResource
+} from '../../../../../../platform/customizationMarketplace/common/customizationMarketplaceService.js';
 import { TestInstantiationService } from '../../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
 import { ColorScheme } from '../../../../../../platform/theme/common/theme.js';
 import { workbenchInstantiationService } from '../../../../../test/browser/workbenchTestServices.js';
 import { AICustomizationItemsModel } from '../../../browser/aiCustomization/aiCustomizationItemsModel.js';
-import { AICustomizationManagementSection, AICustomizationScopes, AICustomizationSources, BUILTIN_STORAGE, IAICustomizationWorkspaceService } from '../../../common/aiCustomizationWorkspaceService.js';
-import { ICustomizationHarnessService, ICustomizationItem, ICustomizationItemProvider, ICustomizationSectionNotice, ICustomizationSyncProvider, IHarnessDescriptor } from '../../../common/customizationHarnessService.js';
+import {
+	AICustomizationManagementSection,
+	AICustomizationScopes,
+	AICustomizationSources,
+	BUILTIN_STORAGE,
+	IAICustomizationWorkspaceService
+} from '../../../common/aiCustomizationWorkspaceService.js';
+import {
+	ICustomizationHarnessService,
+	ICustomizationItem,
+	ICustomizationItemProvider,
+	ICustomizationSectionNotice,
+	ICustomizationSyncProvider,
+	IHarnessDescriptor
+} from '../../../common/customizationHarnessService.js';
 import { ICustomizationHarnessOperations } from '../../../common/customizationHarness/customizationHarness.js';
 import { ICustomizationInventory } from '../../../common/customizationHarness/customizationHarnessTypes.js';
 import { ICustomizationPlugin, ICustomizationPluginOperations } from '../../../common/customizationHarness/customizationPluginOperations.js';
 import { ContributionEnablementState } from '../../../common/enablement.js';
-import { createCustomizationMarketplaceInstallationSnapshot, CustomizationMarketplaceInstallState, emptyCustomizationMarketplaceInstallationSnapshot, ICustomizationMarketplaceInstallationSnapshot, ICustomizationMarketplaceInstallService, RecordedCustomizationMarketplaceInstallState } from '../../../common/customizationMarketplaceInstallService.js';
+import {
+	createCustomizationMarketplaceInstallationSnapshot,
+	CustomizationMarketplaceInstallState,
+	emptyCustomizationMarketplaceInstallationSnapshot,
+	ICustomizationMarketplaceInstallationSnapshot,
+	ICustomizationMarketplaceInstallService,
+	RecordedCustomizationMarketplaceInstallState
+} from '../../../common/customizationMarketplaceInstallService.js';
 import { IAgentPluginService, type IAgentPlugin } from '../../../common/plugins/agentPluginService.js';
 import { PromptFileSource, PromptsType, Target } from '../../../common/promptSyntax/promptTypes.js';
 import { IAgentSource, ICustomAgent, IPromptPath, IPromptsService, PromptsStorage } from '../../../common/promptSyntax/service/promptsService.js';
@@ -37,23 +62,30 @@ suite('AICustomizationItemsModel', () => {
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	function createEmptyMarketplaceInstallService(): ICustomizationMarketplaceInstallService {
-		return new class extends mock<ICustomizationMarketplaceInstallService>() {
+		return new (class extends mock<ICustomizationMarketplaceInstallService>() {
 			override readonly onDidChange = Event.None;
 			override readonly installations = observableValue('marketplaceInstallations', emptyCustomizationMarketplaceInstallationSnapshot);
-			override getInstallState(): CustomizationMarketplaceInstallState { return { kind: 'available' }; }
-		}();
+			override getInstallState(): CustomizationMarketplaceInstallState {
+				return { kind: 'available' };
+			}
+		})();
 	}
 
 	/** The operations of a harness whose installed plugins are `inventory`. */
-	function createHarnessOperations(sessionResource: URI, inventory: IObservable<ICustomizationInventory<ICustomizationPlugin>>): ICustomizationHarnessOperations {
+	function createHarnessOperations(
+		sessionResource: URI,
+		inventory: IObservable<ICustomizationInventory<ICustomizationPlugin>>
+	): ICustomizationHarnessOperations {
 		return {
 			sessionResource,
-			plugins: constObservable(new class extends mock<ICustomizationPluginOperations>() {
-				override readonly plugins = inventory;
-			}()),
+			plugins: constObservable(
+				new (class extends mock<ICustomizationPluginOperations>() {
+					override readonly plugins = inventory;
+				})()
+			),
 			marketplaces: constObservable(undefined),
 			mcpServers: constObservable(undefined),
-			catalog: constObservable(undefined),
+			catalog: constObservable(undefined)
 		};
 	}
 
@@ -64,12 +96,11 @@ suite('AICustomizationItemsModel', () => {
 			scope: AICustomizationScopes.user,
 			contentUri: URI.parse(`plugin-test:///${name}`),
 			enablement: { effective, global: effective },
-			removable: true,
+			removable: true
 		};
 	}
 
 	suite('basics', () => {
-
 		let disposables: DisposableStore;
 		let instaService: TestInstantiationService;
 		let activeSessionResource: ISettableObservable<URI>;
@@ -97,7 +128,7 @@ suite('AICustomizationItemsModel', () => {
 				label: id,
 				icon: Codicon.settingsGear,
 				itemProvider: provider,
-				syncProvider,
+				syncProvider
 			};
 		}
 
@@ -120,11 +151,12 @@ suite('AICustomizationItemsModel', () => {
 					providerA_callCount++;
 					return Promise.resolve(providerA_items.slice());
 				},
-				provideSectionNotices: (_sessionResource: URI, type: PromptsType) => Promise.resolve(type === PromptsType.hook ? providerA_hookNotices.slice() : []),
+				provideSectionNotices: (_sessionResource: URI, type: PromptsType) =>
+					Promise.resolve(type === PromptsType.hook ? providerA_hookNotices.slice() : [])
 			};
 			const providerB: ICustomizationItemProvider = {
 				onDidChange: Event.None,
-				provideChatSessionCustomizations: (sessionResource: URI, token: CancellationToken) => Promise.resolve([]),
+				provideChatSessionCustomizations: (sessionResource: URI, token: CancellationToken) => Promise.resolve([])
 			};
 			descriptorA = createDescriptor('A', providerA);
 			descriptorB = createDescriptor('B', providerB);
@@ -137,14 +169,17 @@ suite('AICustomizationItemsModel', () => {
 			operationsLifecycle = [];
 
 			instaService = workbenchInstantiationService({}, disposables);
-			instaService.stub(ICustomizationMarketplaceInstallService, new class extends mock<ICustomizationMarketplaceInstallService>() {
-				override readonly onDidChange = Event.None;
-				override readonly installations = marketplaceInstallations;
-				override getInstallState(resource: ICustomizationMarketplaceResource): CustomizationMarketplaceInstallState {
-					marketplaceInstallStateLookups++;
-					return marketplaceStates.get(getCustomizationMarketplaceResourceKey(resource)) ?? { kind: 'available' };
-				}
-			}());
+			instaService.stub(
+				ICustomizationMarketplaceInstallService,
+				new (class extends mock<ICustomizationMarketplaceInstallService>() {
+					override readonly onDidChange = Event.None;
+					override readonly installations = marketplaceInstallations;
+					override getInstallState(resource: ICustomizationMarketplaceResource): CustomizationMarketplaceInstallState {
+						marketplaceInstallStateLookups++;
+						return marketplaceStates.get(getCustomizationMarketplaceResourceKey(resource)) ?? { kind: 'available' };
+					}
+				})()
+			);
 
 			function customAgentFromPromptPath(promptFile: IPromptPath): ICustomAgent {
 				return {
@@ -156,7 +191,7 @@ suite('AICustomizationItemsModel', () => {
 					visibility: { agentInvocable: true, userInvocable: true },
 					enabled: !disabledPromptFilesResult.has(promptFile.uri),
 					source: IAgentSource.fromPromptPath(promptFile),
-					agentInstructions: { content: '', toolReferences: [] },
+					agentInstructions: { content: '', toolReferences: [] }
 				};
 			}
 
@@ -175,7 +210,7 @@ suite('AICustomizationItemsModel', () => {
 				getInstructionFiles: async () => [],
 				getPromptSlashCommands: async () => [],
 				listAgentInstructions: async () => [],
-				getDisabledPromptFiles: () => disabledPromptFilesResult,
+				getDisabledPromptFiles: () => disabledPromptFilesResult
 			});
 
 			instaService.stub(IAICustomizationWorkspaceService, {
@@ -189,9 +224,9 @@ suite('AICustomizationItemsModel', () => {
 				hasOverrideProjectRoot: observableValue('test', false),
 				commitFiles: async () => true,
 				deleteFiles: async () => true,
-				generateCustomization: async () => { },
-				setOverrideProjectRoot: () => { },
-				clearOverrideProjectRoot: () => { },
+				generateCustomization: async () => {},
+				setOverrideProjectRoot: () => {},
+				clearOverrideProjectRoot: () => {}
 			});
 
 			instaService.stub(ICustomizationHarnessService, {
@@ -205,7 +240,7 @@ suite('AICustomizationItemsModel', () => {
 				}),
 				getActiveDescriptor: () => availableHarnesses.get().find(d => d.id === activeHarness.get())!,
 				findHarnessById: (id: string) => availableHarnesses.get().find(d => d.id === id),
-				registerExternalHarness: () => ({ dispose() { } }),
+				registerExternalHarness: () => ({ dispose() {} })
 			});
 
 			instaService.stub(IAgentPluginService, {
@@ -213,9 +248,9 @@ suite('AICustomizationItemsModel', () => {
 				enablementModel: {
 					readEnabled: () => ContributionEnablementState.EnabledProfile,
 					readProfileEnabled: () => true,
-					setEnabled: () => { },
-					remove: () => { },
-				},
+					setEnabled: () => {},
+					remove: () => {}
+				}
 			});
 		});
 
@@ -233,7 +268,7 @@ suite('AICustomizationItemsModel', () => {
 				agents: observableValue('pluginAgents', []),
 				instructions: observableValue('pluginInstructions', []),
 				mcpServerDefinitions: observableValue('pluginMcpServerDefinitions', []),
-				automations: observableValue('pluginAutomations', []),
+				automations: observableValue('pluginAutomations', [])
 			};
 		}
 
@@ -259,42 +294,47 @@ suite('AICustomizationItemsModel', () => {
 				tags: [],
 				capabilities: [],
 				representativeQueries: [],
-				icon: URI.parse('https://example.com/review.png'),
+				icon: URI.parse('https://example.com/review.png')
 			};
-			providerA_items = [{
-				uri,
-				type: PromptsType.skill,
-				name: 'Review',
-				source: AICustomizationSources.plugin,
-				extensionId: undefined,
-				pluginUri: undefined,
-				userInvocable: true,
-			}];
+			providerA_items = [
+				{
+					uri,
+					type: PromptsType.skill,
+					name: 'Review',
+					source: AICustomizationSources.plugin,
+					extensionId: undefined,
+					pluginUri: undefined,
+					userInvocable: true
+				}
+			];
 			const key = getCustomizationMarketplaceResourceKey(resource);
 			marketplaceStates.set(key, { kind: 'installed', target: { kind: 'skill', uri } });
-			marketplaceInstallations.set(createCustomizationMarketplaceInstallationSnapshot([
-				{ resource, state: marketplaceStates.get(key)! },
-			]), undefined);
+			marketplaceInstallations.set(createCustomizationMarketplaceInstallationSnapshot([{ resource, state: marketplaceStates.get(key)! }]), undefined);
 			const model = disposables.add(instaService.createInstance(AICustomizationItemsModel));
 			const items = model.getItems(AICustomizationManagementSection.Skills);
 			await model.whenSectionLoaded(AICustomizationManagementSection.Skills);
 			const installed = items.get()[0]?.marketplace;
 
 			marketplaceStates.set(key, { kind: 'uninstalling', target: { kind: 'skill', uri } });
-			marketplaceInstallations.set(createCustomizationMarketplaceInstallationSnapshot([
-				{ resource, state: marketplaceStates.get(key)! },
-			]), undefined);
+			marketplaceInstallations.set(createCustomizationMarketplaceInstallationSnapshot([{ resource, state: marketplaceStates.get(key)! }]), undefined);
 			const uninstalling = items.get()[0]?.marketplace;
 
-			assert.deepStrictEqual({
-				installed: installed && { identifier: installed.resource.identifier, icon: getCustomizationMarketplaceIconUri(installed.resource.icon, ColorScheme.LIGHT)?.toString(), state: installed.state.kind },
-				uninstalling: uninstalling?.state.kind,
-				installStateLookups: marketplaceInstallStateLookups,
-			}, {
-				installed: { identifier: 'review', icon: 'https://example.com/review.png', state: 'installed' },
-				uninstalling: 'uninstalling',
-				installStateLookups: 0,
-			});
+			assert.deepStrictEqual(
+				{
+					installed: installed && {
+						identifier: installed.resource.identifier,
+						icon: getCustomizationMarketplaceIconUri(installed.resource.icon, ColorScheme.LIGHT)?.toString(),
+						state: installed.state.kind
+					},
+					uninstalling: uninstalling?.state.kind,
+					installStateLookups: marketplaceInstallStateLookups
+				},
+				{
+					installed: { identifier: 'review', icon: 'https://example.com/review.png', state: 'installed' },
+					uninstalling: 'uninstalling',
+					installStateLookups: 0
+				}
+			);
 		});
 
 		test('does not fetch on construction (lazy)', async () => {
@@ -321,21 +361,31 @@ suite('AICustomizationItemsModel', () => {
 		});
 
 		test('session-scoped models keep discovery and counts separate from the active harness', async () => {
-			providerA_items = [{
-				uri: URI.file('/active/SKILL.md'), type: PromptsType.skill, name: 'Active Skill',
-				source: AICustomizationSources.plugin, extensionId: undefined, pluginUri: undefined, userInvocable: true,
-			}];
+			providerA_items = [
+				{
+					uri: URI.file('/active/SKILL.md'),
+					type: PromptsType.skill,
+					name: 'Active Skill',
+					source: AICustomizationSources.plugin,
+					extensionId: undefined,
+					pluginUri: undefined,
+					userInvocable: true
+				}
+			];
 			const model = disposables.add(instaService.createInstance(AICustomizationItemsModel));
 			await model.whenSectionLoaded(AICustomizationManagementSection.Skills);
 			const resource = URI.parse('B:///other-session');
 			const scope = disposables.add(model.createSessionModel(resource));
 			await scope.model.whenSectionLoaded(AICustomizationManagementSection.Skills);
-			assert.deepStrictEqual({
-				activeSession: activeSessionResource.get().toString(),
-				activeCount: model.getCount(AICustomizationManagementSection.Skills).get(),
-				scopedSession: scope.model.getActiveItemSource().sessionResource.toString(),
-				scopedCount: scope.model.getCount(AICustomizationManagementSection.Skills).get(),
-			}, { activeSession: 'A:/session', activeCount: 1, scopedSession: resource.toString(), scopedCount: 0 });
+			assert.deepStrictEqual(
+				{
+					activeSession: activeSessionResource.get().toString(),
+					activeCount: model.getCount(AICustomizationManagementSection.Skills).get(),
+					scopedSession: scope.model.getActiveItemSource().sessionResource.toString(),
+					scopedCount: scope.model.getCount(AICustomizationManagementSection.Skills).get()
+				},
+				{ activeSession: 'A:/session', activeCount: 1, scopedSession: resource.toString(), scopedCount: 0 }
+			);
 		});
 
 		test('section notices are fetched with their section and refreshed when the provider changes', async () => {
@@ -346,15 +396,18 @@ suite('AICustomizationItemsModel', () => {
 			providerA_hookNotices = [];
 			providerA_didChange.fire();
 			await model.whenSectionLoaded(AICustomizationManagementSection.Hooks);
-			assert.deepStrictEqual({
-				loaded,
-				skills: model.getSectionNotices(AICustomizationManagementSection.Skills).get(),
-				fixed: model.getSectionNotices(AICustomizationManagementSection.Hooks).get(),
-			}, {
-				loaded: [{ severity: 'warning', title: 'Some hook files could not be loaded', message: 'Invalid hook configuration in a.json' }],
-				skills: [],
-				fixed: [],
-			});
+			assert.deepStrictEqual(
+				{
+					loaded,
+					skills: model.getSectionNotices(AICustomizationManagementSection.Skills).get(),
+					fixed: model.getSectionNotices(AICustomizationManagementSection.Hooks).get()
+				},
+				{
+					loaded: [{ severity: 'warning', title: 'Some hook files could not be loaded', message: 'Invalid hook configuration in a.json' }],
+					skills: [],
+					fixed: []
+				}
+			);
 		});
 
 		test('source.onDidChange refetches only previously-observed sections', async () => {
@@ -375,13 +428,15 @@ suite('AICustomizationItemsModel', () => {
 				let pending = first.p;
 				const provider = {
 					onDidChange: providerA_didChange.event,
-					provideChatSessionCustomizations: () => pending,
+					provideChatSessionCustomizations: () => pending
 				};
 				availableHarnesses.set([createDescriptor('A', provider), descriptorB], undefined);
 				const model = disposables.add(instaService.createInstance(AICustomizationItemsModel));
 				const count = section === AICustomizationManagementSection.Plugins ? model.getPluginCount() : model.getCount(section);
 				let loaded = false;
-				const ready = model.whenSectionLoaded(section).then(() => { loaded = true; });
+				const ready = model.whenSectionLoaded(section).then(() => {
+					loaded = true;
+				});
 
 				pending = replacement.p;
 				providerA_didChange.fire();
@@ -396,7 +451,7 @@ suite('AICustomizationItemsModel', () => {
 					name: 'Example',
 					source: AICustomizationSources.plugin,
 					extensionId: undefined,
-					pluginUri: undefined,
+					pluginUri: undefined
 				};
 				await replacement.complete([item]);
 				await ready;
@@ -439,67 +494,84 @@ suite('AICustomizationItemsModel', () => {
 			await timeout(0);
 			await model.whenSectionLoaded(AICustomizationManagementSection.Agents);
 
-			assert.deepStrictEqual({
-				reusedMissingSource: repeatedMissingSource === missingSource,
-				replacedAfterRegistration: model.getActiveItemSource() !== missingSource,
-				providerCallCount: providerA_callCount,
-			}, {
-				reusedMissingSource: true,
-				replacedAfterRegistration: true,
-				providerCallCount: 1,
-			});
+			assert.deepStrictEqual(
+				{
+					reusedMissingSource: repeatedMissingSource === missingSource,
+					replacedAfterRegistration: model.getActiveItemSource() !== missingSource,
+					providerCallCount: providerA_callCount
+				},
+				{
+					reusedMissingSource: true,
+					replacedAfterRegistration: true,
+					providerCallCount: 1
+				}
+			);
 		});
 
 		test('preserves provider-supplied plugin storage when pluginUri is omitted', async () => {
-			providerA_items = [{
-				uri: URI.parse('agent-host://test-authority/plugins/my-plugin/skills/my-skill/SKILL.md'),
-				type: PromptsType.skill,
-				name: 'My Skill',
-				source: PromptsStorage.plugin,
-				extensionId: undefined,
-				pluginUri: undefined,
-				userInvocable: true,
-			}];
+			providerA_items = [
+				{
+					uri: URI.parse('agent-host://test-authority/plugins/my-plugin/skills/my-skill/SKILL.md'),
+					type: PromptsType.skill,
+					name: 'My Skill',
+					source: PromptsStorage.plugin,
+					extensionId: undefined,
+					pluginUri: undefined,
+					userInvocable: true
+				}
+			];
 
 			const model = disposables.add(instaService.createInstance(AICustomizationItemsModel));
 			const items = model.getItems(AICustomizationManagementSection.Skills);
 			await model.whenSectionLoaded(AICustomizationManagementSection.Skills);
 
-			assert.deepStrictEqual(items.get().map(item => ({
-				name: item.name,
-				source: item.source,
-			})), [{
-				name: 'My Skill',
-				source: AICustomizationSources.plugin,
-			}]);
+			assert.deepStrictEqual(
+				items.get().map(item => ({
+					name: item.name,
+					source: item.source
+				})),
+				[
+					{
+						name: 'My Skill',
+						source: AICustomizationSources.plugin
+					}
+				]
+			);
 		});
 
 		test('preserves provider-supplied builtin storage when groupKey is omitted', async () => {
-			providerA_items = [{
-				uri: URI.parse('agent-host://test-authority/builtin/skills/github/SKILL.md'),
-				type: PromptsType.skill,
-				name: 'Built-in Skill',
-				source: AICustomizationSources.builtin,
-				extensionId: undefined,
-				pluginUri: undefined,
-				userInvocable: true,
-			}];
+			providerA_items = [
+				{
+					uri: URI.parse('agent-host://test-authority/builtin/skills/github/SKILL.md'),
+					type: PromptsType.skill,
+					name: 'Built-in Skill',
+					source: AICustomizationSources.builtin,
+					extensionId: undefined,
+					pluginUri: undefined,
+					userInvocable: true
+				}
+			];
 
 			const model = disposables.add(instaService.createInstance(AICustomizationItemsModel));
 			const items = model.getItems(AICustomizationManagementSection.Skills);
 			await model.whenSectionLoaded(AICustomizationManagementSection.Skills);
 
-			assert.deepStrictEqual(items.get().map(item => ({
-				name: item.name,
-				source: item.source,
-				groupKey: item.groupKey,
-				isBuiltin: item.isBuiltin,
-			})), [{
-				name: 'Built-in Skill',
-				source: AICustomizationSources.builtin,
-				groupKey: BUILTIN_STORAGE,
-				isBuiltin: true,
-			}]);
+			assert.deepStrictEqual(
+				items.get().map(item => ({
+					name: item.name,
+					source: item.source,
+					groupKey: item.groupKey,
+					isBuiltin: item.isBuiltin
+				})),
+				[
+					{
+						name: 'Built-in Skill',
+						source: AICustomizationSources.builtin,
+						groupKey: BUILTIN_STORAGE,
+						isBuiltin: true
+					}
+				]
+			);
 		});
 
 		test('preserves builtin grouping when only groupKey is set (no storage/extensionId/pluginUri)', async () => {
@@ -509,69 +581,83 @@ suite('AICustomizationItemsModel', () => {
 			// `pluginUri`, or a workspace-anchored URI. The URI-sniffing
 			// fallback in the normalizer must preserve groupKey/isBuiltin so
 			// the list widget renders them under "Built-in" instead of "User".
-			providerA_items = [{
-				uri: URI.parse('agent-app://builtin/coder.agent.md'),
-				type: PromptsType.agent,
-				name: 'Coder',
-				groupKey: BUILTIN_STORAGE,
-				enabled: true,
-				extensionId: undefined,
-				pluginUri: undefined,
-				source: AICustomizationSources.builtin, // Ignored, should be overridden by groupKey
-			}];
+			providerA_items = [
+				{
+					uri: URI.parse('agent-app://builtin/coder.agent.md'),
+					type: PromptsType.agent,
+					name: 'Coder',
+					groupKey: BUILTIN_STORAGE,
+					enabled: true,
+					extensionId: undefined,
+					pluginUri: undefined,
+					source: AICustomizationSources.builtin // Ignored, should be overridden by groupKey
+				}
+			];
 
 			const model = disposables.add(instaService.createInstance(AICustomizationItemsModel));
 			const items = model.getItems(AICustomizationManagementSection.Agents);
 			await model.whenSectionLoaded(AICustomizationManagementSection.Agents);
 
-			assert.deepStrictEqual(items.get().map(item => ({
-				name: item.name,
-				groupKey: item.groupKey,
-				isBuiltin: item.isBuiltin,
-			})), [{
-				name: 'Coder',
-				groupKey: BUILTIN_STORAGE,
-				isBuiltin: true,
-			}]);
+			assert.deepStrictEqual(
+				items.get().map(item => ({
+					name: item.name,
+					groupKey: item.groupKey,
+					isBuiltin: item.isBuiltin
+				})),
+				[
+					{
+						name: 'Coder',
+						groupKey: BUILTIN_STORAGE,
+						isBuiltin: true
+					}
+				]
+			);
 		});
 
 		test('prompt service items preserve storage grouping, metadata, and disabled state without sync provider', async () => {
 			availableHarnesses.set([createDescriptor('A', undefined), descriptorB], undefined);
 			activeSessionResource.set(URI.parse('A:///session2'), undefined);
-			listPromptFilesResult = [{
-				uri: URI.parse('file:///workspace/agents/team-agent.agent.md'),
-				storage: PromptsStorage.local,
-				type: PromptsType.agent,
-				name: 'Team Agent',
-				description: 'Workspace agent description',
-			}];
+			listPromptFilesResult = [
+				{
+					uri: URI.parse('file:///workspace/agents/team-agent.agent.md'),
+					storage: PromptsStorage.local,
+					type: PromptsType.agent,
+					name: 'Team Agent',
+					description: 'Workspace agent description'
+				}
+			];
 			disabledPromptFilesResult = new ResourceSet([listPromptFilesResult[0].uri]);
 
 			const model = disposables.add(instaService.createInstance(AICustomizationItemsModel));
 			const items = model.getItems(AICustomizationManagementSection.Agents);
 			await model.whenSectionLoaded(AICustomizationManagementSection.Agents);
 
-			assert.deepStrictEqual(items.get().map(item => ({
-				id: item.id,
-				uri: item.uri.toString(),
-				name: item.name,
-				description: item.description,
-				source: item.source,
-				disabled: item.disabled,
-				groupKey: item.groupKey,
-				syncable: item.syncable,
-				synced: item.synced,
-			})), [{
-				id: 'file:///workspace/agents/team-agent.agent.md',
-				uri: 'file:///workspace/agents/team-agent.agent.md',
-				name: 'Team Agent',
-				description: 'Workspace agent description',
-				source: AICustomizationSources.local,
-				disabled: true,
-				groupKey: undefined,
-				syncable: undefined,
-				synced: undefined,
-			}]);
+			assert.deepStrictEqual(
+				items.get().map(item => ({
+					id: item.id,
+					uri: item.uri.toString(),
+					name: item.name,
+					description: item.description,
+					source: item.source,
+					disabled: item.disabled,
+					groupKey: item.groupKey,
+					syncable: item.syncable,
+					synced: item.synced
+				})),
+				[
+					{
+						id: 'file:///workspace/agents/team-agent.agent.md',
+						uri: 'file:///workspace/agents/team-agent.agent.md',
+						name: 'Team Agent',
+						description: 'Workspace agent description',
+						source: AICustomizationSources.local,
+						disabled: true,
+						groupKey: undefined,
+						syncable: undefined,
+						synced: undefined
+					}
+				]
+			);
 		});
 
 		test('refreshes Local hook inventory without another plugin contribution changing', async () => {
@@ -593,17 +679,20 @@ suite('AICustomizationItemsModel', () => {
 				type: PromptsType.hook,
 				storage: PromptsStorage.plugin,
 				pluginUri: plugin.uri,
-				source: PromptFileSource.Plugin,
+				source: PromptFileSource.Plugin
 			}));
 			hooksDidChange.fire();
 			await timeout(0);
 			await model.whenSectionLoaded(section);
 			snapshots.push(items.get().map(item => item.name));
 
-			assert.deepStrictEqual({ snapshots, count: count.get() }, {
-				snapshots: [[], ['sessionStart', 'userPromptSubmitted']],
-				count: 2,
-			});
+			assert.deepStrictEqual(
+				{ snapshots, count: count.get() },
+				{
+					snapshots: [[], ['sessionStart', 'userPromptSubmitted']],
+					count: 2
+				}
+			);
 		});
 
 		test('plugin count includes the plugins the harness reports for the session', async () => {
@@ -615,7 +704,7 @@ suite('AICustomizationItemsModel', () => {
 					source: AICustomizationSources.plugin,
 					extensionId: undefined,
 					pluginUri: undefined,
-					userInvocable: undefined,
+					userInvocable: undefined
 				},
 				{
 					uri: URI.parse('agent-host://test-authority/plugins/remote-two'),
@@ -624,7 +713,7 @@ suite('AICustomizationItemsModel', () => {
 					source: AICustomizationSources.plugin,
 					extensionId: undefined,
 					pluginUri: undefined,
-					userInvocable: undefined,
+					userInvocable: undefined
 				},
 				{
 					uri: URI.parse('agent-host://test-authority/plugins/remote-two/skills/my-skill/SKILL.md'),
@@ -633,7 +722,7 @@ suite('AICustomizationItemsModel', () => {
 					source: AICustomizationSources.plugin,
 					extensionId: undefined,
 					pluginUri: undefined,
-					userInvocable: true,
+					userInvocable: true
 				},
 				{
 					uri: URI.parse('agent-host://test-authority/plugins/local-synced'),
@@ -643,8 +732,8 @@ suite('AICustomizationItemsModel', () => {
 					groupKey: 'remote-client',
 					extensionId: undefined,
 					pluginUri: undefined,
-					userInvocable: undefined,
-				},
+					userInvocable: undefined
+				}
 			];
 
 			const model = disposables.add(instaService.createInstance(AICustomizationItemsModel));
@@ -667,7 +756,7 @@ suite('AICustomizationItemsModel', () => {
 					enabled: true,
 					extensionId: undefined,
 					pluginUri: undefined,
-					userInvocable: true,
+					userInvocable: true
 				},
 				{
 					uri: URI.parse('file:///workspace/skills/disabled/SKILL.md'),
@@ -677,7 +766,7 @@ suite('AICustomizationItemsModel', () => {
 					enabled: false,
 					extensionId: undefined,
 					pluginUri: undefined,
-					userInvocable: true,
+					userInvocable: true
 				},
 				{
 					uri: URI.parse('plugin-test://parent/skills/plugin-skill/SKILL.md'),
@@ -687,8 +776,8 @@ suite('AICustomizationItemsModel', () => {
 					enabled: true,
 					extensionId: undefined,
 					pluginUri: plugin.uri,
-					userInvocable: true,
-				},
+					userInvocable: true
+				}
 			];
 
 			const model = disposables.add(instaService.createInstance(AICustomizationItemsModel));
@@ -703,16 +792,18 @@ suite('AICustomizationItemsModel', () => {
 
 		test('plugin count excludes disabled installed and session plugins', async () => {
 			harnessPlugins.set({ resolved: true, items: [harnessPlugin('installed-disabled', false)] }, undefined);
-			providerA_items = [{
-				uri: URI.parse('agent-host://test-authority/plugins/remote-disabled'),
-				type: 'plugin',
-				name: 'Remote Disabled',
-				source: AICustomizationSources.plugin,
-				enabled: false,
-				extensionId: undefined,
-				pluginUri: undefined,
-				userInvocable: undefined,
-			}];
+			providerA_items = [
+				{
+					uri: URI.parse('agent-host://test-authority/plugins/remote-disabled'),
+					type: 'plugin',
+					name: 'Remote Disabled',
+					source: AICustomizationSources.plugin,
+					enabled: false,
+					extensionId: undefined,
+					pluginUri: undefined,
+					userInvocable: undefined
+				}
+			];
 
 			const model = disposables.add(instaService.createInstance(AICustomizationItemsModel));
 			const count = model.getPluginCount();
@@ -725,15 +816,17 @@ suite('AICustomizationItemsModel', () => {
 		});
 
 		test('installed plugin changes update plugin count without refetching provider customizations', async () => {
-			providerA_items = [{
-				uri: URI.parse('agent-host://test-authority/plugins/remote-one'),
-				type: 'plugin',
-				name: 'Remote One',
-				source: AICustomizationSources.plugin,
-				extensionId: undefined,
-				pluginUri: undefined,
-				userInvocable: undefined,
-			}];
+			providerA_items = [
+				{
+					uri: URI.parse('agent-host://test-authority/plugins/remote-one'),
+					type: 'plugin',
+					name: 'Remote One',
+					source: AICustomizationSources.plugin,
+					extensionId: undefined,
+					pluginUri: undefined,
+					userInvocable: undefined
+				}
+			];
 
 			const model = disposables.add(instaService.createInstance(AICustomizationItemsModel));
 			const count = model.getPluginCount();
@@ -743,25 +836,30 @@ suite('AICustomizationItemsModel', () => {
 			harnessPlugins.set({ resolved: true, items: [harnessPlugin('installed-one')] }, undefined);
 			await timeout(0);
 
-			assert.deepStrictEqual({
-				count: count.get(),
-				providerA_callCount,
-			}, {
-				count: 2,
-				providerA_callCount: callsAfterInitialCount,
-			});
+			assert.deepStrictEqual(
+				{
+					count: count.get(),
+					providerA_callCount
+				},
+				{
+					count: 2,
+					providerA_callCount: callsAfterInitialCount
+				}
+			);
 		});
 
 		test('plugin count dedupes session plugins that are also installed', async () => {
-			providerA_items = [{
-				uri: URI.parse('agent-host://test-authority/plugins/model-council'),
-				type: 'plugin',
-				name: 'model-council',
-				source: AICustomizationSources.plugin,
-				extensionId: undefined,
-				pluginUri: undefined,
-				userInvocable: undefined,
-			}];
+			providerA_items = [
+				{
+					uri: URI.parse('agent-host://test-authority/plugins/model-council'),
+					type: 'plugin',
+					name: 'model-council',
+					source: AICustomizationSources.plugin,
+					extensionId: undefined,
+					pluginUri: undefined,
+					userInvocable: undefined
+				}
+			];
 
 			const model = disposables.add(instaService.createInstance(AICustomizationItemsModel));
 			const count = model.getPluginCount();
@@ -779,7 +877,7 @@ suite('AICustomizationItemsModel', () => {
 			const model = disposables.add(instaService.createInstance(AICustomizationItemsModel));
 			const count = model.getPluginCount();
 			let loaded = false;
-			const whenLoaded = model.whenSectionLoaded(AICustomizationManagementSection.Plugins).then(() => loaded = true);
+			const whenLoaded = model.whenSectionLoaded(AICustomizationManagementSection.Plugins).then(() => (loaded = true));
 			await timeout(0);
 			const loadedBeforeInventory = loaded;
 
@@ -805,10 +903,13 @@ suite('AICustomizationItemsModel', () => {
 			const whileObserved = [...operationsLifecycle];
 			model.dispose();
 
-			assert.deepStrictEqual({ whileObserved, afterDispose: operationsLifecycle }, {
-				whileObserved: ['acquire'],
-				afterDispose: ['acquire', 'release'],
-			});
+			assert.deepStrictEqual(
+				{ whileObserved, afterDispose: operationsLifecycle },
+				{
+					whileObserved: ['acquire'],
+					afterDispose: ['acquire', 'release']
+				}
+			);
 		});
 
 		test('does not double-count local syncable items when itemProvider and syncProvider are both present', async () => {
@@ -819,36 +920,43 @@ suite('AICustomizationItemsModel', () => {
 			const syncProvider: ICustomizationSyncProvider = {
 				onDidChange: syncProvider_didChange.event,
 				isDisabled: () => false,
-				setDisabled: () => { },
+				setDisabled: () => {}
 			};
 			const providerWithSync: ICustomizationItemProvider = {
 				onDidChange: providerA_didChange.event,
 				provideChatSessionCustomizations: (sessionResource: URI, token: CancellationToken) => {
 					providerA_callCount++;
 					return Promise.resolve(providerA_items.slice());
-				},
+				}
 			};
 			availableHarnesses.set([createDescriptor('A', providerWithSync, syncProvider), descriptorB], undefined);
 
-			providerA_items = [{
-				uri: URI.parse('agent-host://test-authority/agents/coder.agent.md'),
-				type: PromptsType.agent,
-				name: 'Coder',
-				source: AICustomizationSources.user,
-				extensionId: undefined,
-				pluginUri: undefined,
-			}];
-			listPromptFilesResult = [{
-				uri: URI.parse('file:///user/agents/coder.agent.md'),
-				storage: PromptsStorage.user,
-				type: PromptsType.agent,
-			}];
+			providerA_items = [
+				{
+					uri: URI.parse('agent-host://test-authority/agents/coder.agent.md'),
+					type: PromptsType.agent,
+					name: 'Coder',
+					source: AICustomizationSources.user,
+					extensionId: undefined,
+					pluginUri: undefined
+				}
+			];
+			listPromptFilesResult = [
+				{
+					uri: URI.parse('file:///user/agents/coder.agent.md'),
+					storage: PromptsStorage.user,
+					type: PromptsType.agent
+				}
+			];
 
 			const model = disposables.add(instaService.createInstance(AICustomizationItemsModel));
 			const items = model.getItems(AICustomizationManagementSection.Agents);
 			await model.whenSectionLoaded(AICustomizationManagementSection.Agents);
 
-			assert.deepStrictEqual(items.get().map(i => i.name), ['Coder']);
+			assert.deepStrictEqual(
+				items.get().map(i => i.name),
+				['Coder']
+			);
 		});
 
 		test('syncProvider.onDidChange does not refetch when itemProvider is present', async () => {
@@ -859,14 +967,14 @@ suite('AICustomizationItemsModel', () => {
 			const syncProvider: ICustomizationSyncProvider = {
 				onDidChange: syncProvider_didChange.event,
 				isDisabled: () => false,
-				setDisabled: () => { },
+				setDisabled: () => {}
 			};
 			const providerWithSync: ICustomizationItemProvider = {
 				onDidChange: providerA_didChange.event,
 				provideChatSessionCustomizations: (sessionResource: URI, token: CancellationToken) => {
 					providerA_callCount++;
 					return Promise.resolve(providerA_items.slice());
-				},
+				}
 			};
 			availableHarnesses.set([createDescriptor('A', providerWithSync, syncProvider), descriptorB], undefined);
 
@@ -883,7 +991,6 @@ suite('AICustomizationItemsModel', () => {
 	});
 
 	suite('data sources', () => {
-
 		let disposables: DisposableStore;
 		let instaService: TestInstantiationService;
 
@@ -901,13 +1008,13 @@ suite('AICustomizationItemsModel', () => {
 
 			const provider: ICustomizationItemProvider = {
 				onDidChange: providerDidChange.event,
-				provideChatSessionCustomizations: (sessionResource: URI, token: CancellationToken) => Promise.resolve(providerItems.slice()),
+				provideChatSessionCustomizations: (sessionResource: URI, token: CancellationToken) => Promise.resolve(providerItems.slice())
 			};
 			const descriptor: IHarnessDescriptor = {
 				id: 'A',
 				label: 'A',
 				icon: Codicon.settingsGear,
-				itemProvider: provider,
+				itemProvider: provider
 			};
 			const sessionResource = URI.parse('A:///active-session');
 			const availableHarnesses = observableValue<readonly IHarnessDescriptor[]>('availableHarnesses', [descriptor]);
@@ -927,7 +1034,7 @@ suite('AICustomizationItemsModel', () => {
 				findAgentSkills: async () => [],
 				getHooks: async () => undefined,
 				getInstructionFiles: async () => [],
-				getDisabledPromptFiles: () => new ResourceSet(),
+				getDisabledPromptFiles: () => new ResourceSet()
 			});
 			instaService.stub(IAICustomizationWorkspaceService, {
 				activeProjectRoot: observableValue('test', undefined),
@@ -940,9 +1047,9 @@ suite('AICustomizationItemsModel', () => {
 				hasOverrideProjectRoot: observableValue('test', false),
 				commitFiles: async () => true,
 				deleteFiles: async () => true,
-				generateCustomization: async () => { },
-				setOverrideProjectRoot: () => { },
-				clearOverrideProjectRoot: () => { },
+				generateCustomization: async () => {},
+				setOverrideProjectRoot: () => {},
+				clearOverrideProjectRoot: () => {}
 			});
 			const activeSessionResource = observableValue('activeSessionResource', sessionResource);
 			const activeHarness = derived(reader => getChatSessionType(activeSessionResource.read(reader)));
@@ -953,16 +1060,16 @@ suite('AICustomizationItemsModel', () => {
 				activeOperations: derived(reader => createHarnessOperations(activeSessionResource.read(reader), harnessPlugins)),
 				getActiveDescriptor: () => availableHarnesses.get().find(d => d.id === activeHarness.get())!,
 				findHarnessById: (id: string) => availableHarnesses.get().find(d => d.id === id),
-				registerExternalHarness: () => ({ dispose() { } }),
+				registerExternalHarness: () => ({ dispose() {} })
 			});
 			instaService.stub(IAgentPluginService, {
 				plugins,
 				enablementModel: {
 					readEnabled: () => ContributionEnablementState.EnabledProfile,
 					readProfileEnabled: () => true,
-					setEnabled: () => { },
-					remove: () => { },
-				},
+					setEnabled: () => {},
+					remove: () => {}
+				}
 			});
 		});
 
@@ -977,7 +1084,7 @@ suite('AICustomizationItemsModel', () => {
 				extensionId: undefined,
 				pluginUri: undefined,
 				userInvocable: undefined,
-				...overrides,
+				...overrides
 			};
 		}
 
@@ -989,7 +1096,7 @@ suite('AICustomizationItemsModel', () => {
 				source: AICustomizationSources.plugin,
 				extensionId: undefined,
 				pluginUri: undefined,
-				userInvocable: true,
+				userInvocable: true
 			};
 		}
 
@@ -1004,7 +1111,7 @@ suite('AICustomizationItemsModel', () => {
 				source: AICustomizationSources.plugin,
 				extensionId: undefined,
 				pluginUri: undefined,
-				userInvocable: true,
+				userInvocable: true
 			};
 		}
 
@@ -1013,7 +1120,7 @@ suite('AICustomizationItemsModel', () => {
 			[AICustomizationManagementSection.Skills, PromptsType.skill],
 			[AICustomizationManagementSection.Instructions, PromptsType.instructions],
 			[AICustomizationManagementSection.Prompts, PromptsType.prompt],
-			[AICustomizationManagementSection.Hooks, PromptsType.hook],
+			[AICustomizationManagementSection.Hooks, PromptsType.hook]
 		] as const;
 
 		for (const [section, type] of sectionsByType) {
@@ -1022,7 +1129,7 @@ suite('AICustomizationItemsModel', () => {
 					providerOfType(type, 'a'),
 					providerOfType(type, 'b'),
 					providerOfType(PromptsType.agent, 'unrelated-1'),
-					providerOfType(PromptsType.skill, 'unrelated-2'),
+					providerOfType(PromptsType.skill, 'unrelated-2')
 				];
 
 				const model = disposables.add(instaService.createInstance(AICustomizationItemsModel));
@@ -1064,7 +1171,7 @@ suite('AICustomizationItemsModel', () => {
 			providerItems = [
 				harnessPluginRow('x'),
 				harnessPluginRow('y', { type: AICustomizationManagementSection.Plugins }),
-				harnessPluginRow('synced', { groupKey: 'remote-client' }),
+				harnessPluginRow('synced', { groupKey: 'remote-client' })
 			];
 
 			const model = disposables.add(instaService.createInstance(AICustomizationItemsModel));
@@ -1075,10 +1182,7 @@ suite('AICustomizationItemsModel', () => {
 		});
 
 		test('getPluginCount sums installed plugins and unique session plugins', async () => {
-			providerItems = [
-				harnessPluginRow('dup'),
-				harnessPluginRow('uniq'),
-			];
+			providerItems = [harnessPluginRow('dup'), harnessPluginRow('uniq')];
 			harnessPlugins.set({ resolved: true, items: [harnessPlugin('dup'), harnessPlugin('installed-only')] }, undefined);
 
 			const model = disposables.add(instaService.createInstance(AICustomizationItemsModel));
@@ -1107,7 +1211,6 @@ suite('AICustomizationItemsModel', () => {
 	// so reading one section (e.g. Agents) must not poison the cached
 	// items for any other section (e.g. Instructions).
 	suite('agent host item source caches all types', () => {
-
 		let disposables: DisposableStore;
 		let instaService: TestInstantiationService;
 		let providerItems: ICustomizationItem[];
@@ -1119,13 +1222,13 @@ suite('AICustomizationItemsModel', () => {
 			const sessionType = 'agent-host-test';
 			const provider: ICustomizationItemProvider = {
 				onDidChange: Event.None,
-				provideChatSessionCustomizations: () => Promise.resolve(providerItems.slice()),
+				provideChatSessionCustomizations: () => Promise.resolve(providerItems.slice())
 			};
 			const descriptor: IHarnessDescriptor = {
 				id: sessionType,
 				label: 'Agent Host Test',
 				icon: Codicon.settingsGear,
-				itemProvider: provider,
+				itemProvider: provider
 			};
 			const sessionResource = URI.parse(`${sessionType}:///active-session`);
 			const availableHarnesses = observableValue<readonly IHarnessDescriptor[]>('availableHarnesses', [descriptor]);
@@ -1145,7 +1248,7 @@ suite('AICustomizationItemsModel', () => {
 				findAgentSkills: async () => [],
 				getHooks: async () => undefined,
 				getInstructionFiles: async () => [],
-				getDisabledPromptFiles: () => new ResourceSet(),
+				getDisabledPromptFiles: () => new ResourceSet()
 			});
 			instaService.stub(IAICustomizationWorkspaceService, {
 				activeProjectRoot: observableValue('test', undefined),
@@ -1158,9 +1261,9 @@ suite('AICustomizationItemsModel', () => {
 				hasOverrideProjectRoot: observableValue('test', false),
 				commitFiles: async () => true,
 				deleteFiles: async () => true,
-				generateCustomization: async () => { },
-				setOverrideProjectRoot: () => { },
-				clearOverrideProjectRoot: () => { },
+				generateCustomization: async () => {},
+				setOverrideProjectRoot: () => {},
+				clearOverrideProjectRoot: () => {}
 			});
 			const activeSessionResource = observableValue('activeSessionResource', sessionResource);
 			const activeHarness = derived(reader => getChatSessionType(activeSessionResource.read(reader)));
@@ -1171,16 +1274,16 @@ suite('AICustomizationItemsModel', () => {
 				activeOperations: constObservable(undefined),
 				getActiveDescriptor: () => availableHarnesses.get().find(d => d.id === activeHarness.get())!,
 				findHarnessById: (id: string) => availableHarnesses.get().find(d => d.id === id),
-				registerExternalHarness: () => ({ dispose() { } }),
+				registerExternalHarness: () => ({ dispose() {} })
 			});
 			instaService.stub(IAgentPluginService, {
 				plugins: observableValue<readonly IAgentPlugin[]>('plugins', []),
 				enablementModel: {
 					readEnabled: () => ContributionEnablementState.EnabledProfile,
 					readProfileEnabled: () => true,
-					setEnabled: () => { },
-					remove: () => { },
-				},
+					setEnabled: () => {},
+					remove: () => {}
+				}
 			});
 		});
 
@@ -1188,9 +1291,33 @@ suite('AICustomizationItemsModel', () => {
 
 		test('observing one section does not hide items of other sections', async () => {
 			providerItems = [
-				{ uri: URI.parse('agent-host://t/agents/coder.agent.md'), type: PromptsType.agent, name: 'coder', source: AICustomizationSources.plugin, extensionId: undefined, pluginUri: undefined, userInvocable: true },
-				{ uri: URI.parse('agent-host://t/rules/style.instructions.md'), type: PromptsType.instructions, name: 'style', source: AICustomizationSources.plugin, extensionId: undefined, pluginUri: undefined, userInvocable: undefined },
-				{ uri: URI.parse('agent-host://t/skills/repo/SKILL.md'), type: PromptsType.skill, name: 'repo', source: AICustomizationSources.plugin, extensionId: undefined, pluginUri: undefined, userInvocable: true },
+				{
+					uri: URI.parse('agent-host://t/agents/coder.agent.md'),
+					type: PromptsType.agent,
+					name: 'coder',
+					source: AICustomizationSources.plugin,
+					extensionId: undefined,
+					pluginUri: undefined,
+					userInvocable: true
+				},
+				{
+					uri: URI.parse('agent-host://t/rules/style.instructions.md'),
+					type: PromptsType.instructions,
+					name: 'style',
+					source: AICustomizationSources.plugin,
+					extensionId: undefined,
+					pluginUri: undefined,
+					userInvocable: undefined
+				},
+				{
+					uri: URI.parse('agent-host://t/skills/repo/SKILL.md'),
+					type: PromptsType.skill,
+					name: 'repo',
+					source: AICustomizationSources.plugin,
+					extensionId: undefined,
+					pluginUri: undefined,
+					userInvocable: true
+				}
 			];
 
 			const model = disposables.add(instaService.createInstance(AICustomizationItemsModel));
@@ -1205,13 +1332,19 @@ suite('AICustomizationItemsModel', () => {
 
 			assert.deepStrictEqual(
 				{
-					agents: agentItems.get().map(i => i.name).sort(),
-					instructions: instructionItems.get().map(i => i.name).sort(),
+					agents: agentItems
+						.get()
+						.map(i => i.name)
+						.sort(),
+					instructions: instructionItems
+						.get()
+						.map(i => i.name)
+						.sort()
 				},
 				{
 					agents: ['coder'],
-					instructions: ['style'],
-				},
+					instructions: ['style']
+				}
 			);
 		});
 	});

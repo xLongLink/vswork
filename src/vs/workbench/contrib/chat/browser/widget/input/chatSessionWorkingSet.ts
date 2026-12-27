@@ -37,9 +37,20 @@ import { ACTIVE_GROUP, IEditorService, SIDE_GROUP } from '../../../../../service
 import { IEditorOptions } from '../../../../../../platform/editor/common/editor.js';
 import { ChatContextKeys } from '../../../common/actions/chatContextKeys.js';
 import { ChatConfiguration } from '../../../common/constants.js';
-import { chatEditingWidgetFileStateContextKey, IChatEditingSession, IEditSessionEntryDiff, IModifiedFileEntry, ModifiedFileEntryState } from '../../../common/editing/chatEditingService.js';
+import {
+	chatEditingWidgetFileStateContextKey,
+	IChatEditingSession,
+	IEditSessionEntryDiff,
+	IModifiedFileEntry,
+	ModifiedFileEntryState
+} from '../../../common/editing/chatEditingService.js';
 import { IChatSessionReviewPreferencesService } from '../../../common/editing/chatSessionReviewPreferences.js';
-import { getChatFileChangeLineCounts, IChangesSummaryFileList, openChatFileChangeDiff, renderChangesSummaryFileList } from '../chatContentParts/chatChangesSummaryPart.js';
+import {
+	getChatFileChangeLineCounts,
+	IChangesSummaryFileList,
+	openChatFileChangeDiff,
+	renderChangesSummaryFileList
+} from '../chatContentParts/chatChangesSummaryPart.js';
 import { openChatFileChanges } from '../../editorChatResponseFileChangesService.js';
 
 /** Undoes a session's changes to the files of its working set. */
@@ -116,7 +127,7 @@ export class ChatSessionWorkingSet extends Disposable {
 		@IMenuService menuService: IMenuService,
 		@IContextMenuService contextMenuService: IContextMenuService,
 		@IChatSessionReviewPreferencesService private readonly _reviewPreferences: IChatSessionReviewPreferencesService,
-		@INotificationService private readonly _notificationService: INotificationService,
+		@INotificationService private readonly _notificationService: INotificationService
 	) {
 		super();
 		const scopedContextKeyService = this._register(contextKeyService.createScoped(this.domNode));
@@ -127,18 +138,22 @@ export class ChatSessionWorkingSet extends Disposable {
 		const reviewEnabledKey = ChatContextKeys.sessionWorkingSetReviewEnabled.bindTo(scopedContextKeyService);
 		const hasUndoKey = ChatContextKeys.sessionWorkingSetHasUndo.bindTo(scopedContextKeyService);
 		const undoEnabledKey = ChatContextKeys.sessionWorkingSetUndoEnabled.bindTo(scopedContextKeyService);
-		this._register(autorun(reader => {
-			const keepEnabled = this._isKeepEnabled(reader);
-			const sessionUndo = this._fileActions.undo.read(reader);
-			const undoEnabled = !!sessionUndo?.enabled.read(reader);
-			scopedContextKeyService.bufferChangeEvents(() => {
-				keepEnabledKey.set(keepEnabled);
-				reviewEnabledKey.set(this._reviewPreferences.keepUndoEnabled.read(reader));
-				hasUndoKey.set(!!sessionUndo);
-				undoEnabledKey.set(undoEnabled && this._reviewPreferences.keepUndoEnabled.read(reader));
-			});
-		}));
-		const scopedInstantiationService = this._register(instantiationService.createChild(new ServiceCollection([IContextKeyService, scopedContextKeyService])));
+		this._register(
+			autorun(reader => {
+				const keepEnabled = this._isKeepEnabled(reader);
+				const sessionUndo = this._fileActions.undo.read(reader);
+				const undoEnabled = !!sessionUndo?.enabled.read(reader);
+				scopedContextKeyService.bufferChangeEvents(() => {
+					keepEnabledKey.set(keepEnabled);
+					reviewEnabledKey.set(this._reviewPreferences.keepUndoEnabled.read(reader));
+					hasUndoKey.set(!!sessionUndo);
+					undoEnabledKey.set(undoEnabled && this._reviewPreferences.keepUndoEnabled.read(reader));
+				});
+			})
+		);
+		const scopedInstantiationService = this._register(
+			instantiationService.createChild(new ServiceCollection([IContextKeyService, scopedContextKeyService]))
+		);
 		this.onDidFocus = this._register(dom.trackFocus(this.domNode)).onDidFocus;
 
 		const overview = dom.append(this.domNode, dom.$('.chat-editing-session-overview'));
@@ -157,19 +172,19 @@ export class ChatSessionWorkingSet extends Disposable {
 				getActions: () => [
 					toAction({
 						id: 'chat.sessionWorkingSet.toggleKeepUndo',
-						label: localize('chat.sessionWorkingSet.keepUndo', "Keep and Undo"),
+						label: localize('chat.sessionWorkingSet.keepUndo', 'Keep and Undo'),
 						checked: this.keepUndoEnabled,
-						run: () => this._reviewPreferences.setKeepUndoEnabled(!this.keepUndoEnabled),
+						run: () => this._reviewPreferences.setKeepUndoEnabled(!this.keepUndoEnabled)
 					}),
 					new Separator(),
 					toAction({
 						id: 'chat.sessionWorkingSet.showPill',
-						label: localize('chat.sessionWorkingSet.showPill', "Show Pill"),
+						label: localize('chat.sessionWorkingSet.showPill', 'Show Pill'),
 						run: async () => {
 							await configurationService.updateValue(ChatConfiguration.EditorWorkingSetEnabled, false);
 							focusInput();
-						},
-					}),
+						}
+					})
 				],
 				onHide: () => {
 					if (dom.isHTMLElement(previousFocus) && previousFocus.isConnected) {
@@ -179,125 +194,176 @@ export class ChatSessionWorkingSet extends Disposable {
 					} else {
 						focusInput();
 					}
-				},
+				}
 			});
 		};
-		this._register(dom.addDisposableListener(this.domNode, dom.EventType.CONTEXT_MENU, event => {
-			dom.EventHelper.stop(event, true);
-			showContextMenu(new StandardMouseEvent(dom.getWindow(this.domNode), event));
-		}, true));
-		this._register(dom.addDisposableListener(this.domNode, dom.EventType.KEY_DOWN, event => {
-			const keyboardEvent = new StandardKeyboardEvent(event);
-			if (keyboardEvent.equals(KeyMod.Shift | KeyCode.F10) || keyboardEvent.equals(KeyCode.ContextMenu)) {
-				dom.EventHelper.stop(event, true);
-				const focused = dom.getActiveElement();
-				showContextMenu(dom.isHTMLElement(focused) ? focused : button.element);
-			}
-		}, true));
+		this._register(
+			dom.addDisposableListener(
+				this.domNode,
+				dom.EventType.CONTEXT_MENU,
+				event => {
+					dom.EventHelper.stop(event, true);
+					showContextMenu(new StandardMouseEvent(dom.getWindow(this.domNode), event));
+				},
+				true
+			)
+		);
+		this._register(
+			dom.addDisposableListener(
+				this.domNode,
+				dom.EventType.KEY_DOWN,
+				event => {
+					const keyboardEvent = new StandardKeyboardEvent(event);
+					if (keyboardEvent.equals(KeyMod.Shift | KeyCode.F10) || keyboardEvent.equals(KeyCode.ContextMenu)) {
+						dom.EventHelper.stop(event, true);
+						const focused = dom.getActiveElement();
+						showContextMenu(dom.isHTMLElement(focused) ? focused : button.element);
+					}
+				},
+				true
+			)
+		);
 
 		// Like the editing session's working set, Keep leads and View All Edits is an icon.
-		const buttonBar = this._register(scopedInstantiationService.createInstance(WorkbenchButtonBar, actionsContainer, {
-			small: true,
-			buttonConfigProvider: action => action.id === VIEW_ALL_EDITS_ACTION_ID ? { showIcon: true, showLabel: false, isSecondary: true } : undefined,
-		}));
-		this._register(autorun(reader => {
-			const keepUndoEnabled = this._reviewPreferences.keepUndoEnabled.read(reader);
-			const sessionUndo = this._fileActions.undo.read(reader);
-			const hadFocus = dom.isAncestorOfActiveElement(actionsContainer);
-			buttonBar.update([
-				...(keepUndoEnabled ? [toAction({
-					id: 'chat.sessionWorkingSet.keepAll',
-					label: localize('chat.sessionWorkingSet.keep', "Keep"),
-					tooltip: localize('chat.sessionWorkingSet.keepAll', "Keep All Edits"),
-					run: () => this._keep(this._diffs.read(undefined), false),
-				})] : []),
-				...(keepUndoEnabled && sessionUndo ? [toAction({
-					id: 'chat.sessionWorkingSet.undoAll',
-					label: localize('chat.sessionWorkingSet.undo', "Undo"),
-					tooltip: localize('chat.sessionWorkingSet.undoAll', "Undo All Edits"),
-					run: () => this._undo(sessionUndo, this._diffs.read(undefined), true),
-				})] : []),
-				toAction({
-					id: VIEW_ALL_EDITS_ACTION_ID,
-					label: localize('chat.sessionWorkingSet.viewAll', "View All Edits"),
-					class: ThemeIcon.asClassName(Codicon.diffMultiple),
-					run: async () => {
-						const session = this._fileActions.editingSession?.();
-						const diffs = this._diffs.read(undefined);
-						const reviewFiles = session?.additionalReviewFiles?.read(undefined);
-						if (session?.supportsKeepUndo.read(undefined) && reviewFiles
-							&& diffs.every(diff => reviewFiles.some(file => isEqual(file.modifiedURI, diff.modifiedURI))
-								&& session.getEntry(diff.modifiedURI)?.state.read(undefined) === ModifiedFileEntryState.Modified)) {
-							return session.show();
-						}
-						if (await this._fileActions.openAll?.()) {
-							return;
-						}
-						return openChatFileChanges(this._editorService, localize('chat.sessionWorkingSet.changesEditor', "Session Changes"), diffs);
-					},
-				}),
-			], []);
-			if (hadFocus) {
-				button.focus();
-			}
-			if (keepUndoEnabled && sessionUndo) {
-				// Updating the button in place keeps keyboard focus on it.
-				const undoButton = buttonBar.buttons[1];
-				reader.store.add(autorun(enabledReader => {
-					undoButton.enabled = sessionUndo.enabled.read(enabledReader);
-				}));
-			}
-			const keepEnabled = this._fileActions.keepEnabled;
-			if (keepUndoEnabled && keepEnabled) {
-				const keepButton = buttonBar.buttons[0];
-				reader.store.add(autorun(enabledReader => {
-					keepButton.enabled = keepEnabled.read(enabledReader);
-				}));
-			}
-		}));
+		const buttonBar = this._register(
+			scopedInstantiationService.createInstance(WorkbenchButtonBar, actionsContainer, {
+				small: true,
+				buttonConfigProvider: action => (action.id === VIEW_ALL_EDITS_ACTION_ID ? { showIcon: true, showLabel: false, isSecondary: true } : undefined)
+			})
+		);
+		this._register(
+			autorun(reader => {
+				const keepUndoEnabled = this._reviewPreferences.keepUndoEnabled.read(reader);
+				const sessionUndo = this._fileActions.undo.read(reader);
+				const hadFocus = dom.isAncestorOfActiveElement(actionsContainer);
+				buttonBar.update(
+					[
+						...(keepUndoEnabled
+							? [
+									toAction({
+										id: 'chat.sessionWorkingSet.keepAll',
+										label: localize('chat.sessionWorkingSet.keep', 'Keep'),
+										tooltip: localize('chat.sessionWorkingSet.keepAll', 'Keep All Edits'),
+										run: () => this._keep(this._diffs.read(undefined), false)
+									})
+								]
+							: []),
+						...(keepUndoEnabled && sessionUndo
+							? [
+									toAction({
+										id: 'chat.sessionWorkingSet.undoAll',
+										label: localize('chat.sessionWorkingSet.undo', 'Undo'),
+										tooltip: localize('chat.sessionWorkingSet.undoAll', 'Undo All Edits'),
+										run: () => this._undo(sessionUndo, this._diffs.read(undefined), true)
+									})
+								]
+							: []),
+						toAction({
+							id: VIEW_ALL_EDITS_ACTION_ID,
+							label: localize('chat.sessionWorkingSet.viewAll', 'View All Edits'),
+							class: ThemeIcon.asClassName(Codicon.diffMultiple),
+							run: async () => {
+								const session = this._fileActions.editingSession?.();
+								const diffs = this._diffs.read(undefined);
+								const reviewFiles = session?.additionalReviewFiles?.read(undefined);
+								if (
+									session?.supportsKeepUndo.read(undefined) &&
+									reviewFiles &&
+									diffs.every(
+										diff =>
+											reviewFiles.some(file => isEqual(file.modifiedURI, diff.modifiedURI)) &&
+											session.getEntry(diff.modifiedURI)?.state.read(undefined) === ModifiedFileEntryState.Modified
+									)
+								) {
+									return session.show();
+								}
+								if (await this._fileActions.openAll?.()) {
+									return;
+								}
+								return openChatFileChanges(this._editorService, localize('chat.sessionWorkingSet.changesEditor', 'Session Changes'), diffs);
+							}
+						})
+					],
+					[]
+				);
+				if (hadFocus) {
+					button.focus();
+				}
+				if (keepUndoEnabled && sessionUndo) {
+					// Updating the button in place keeps keyboard focus on it.
+					const undoButton = buttonBar.buttons[1];
+					reader.store.add(
+						autorun(enabledReader => {
+							undoButton.enabled = sessionUndo.enabled.read(enabledReader);
+						})
+					);
+				}
+				const keepEnabled = this._fileActions.keepEnabled;
+				if (keepUndoEnabled && keepEnabled) {
+					const keepButton = buttonBar.buttons[0];
+					reader.store.add(
+						autorun(enabledReader => {
+							keepButton.enabled = keepEnabled.read(enabledReader);
+						})
+					);
+				}
+			})
+		);
 
 		// Like the editing session's working set, each row shows its modified files menu, run on the row's file.
 		// Its Keep and Undo follow the context keys above, so the rows update once the menu reports the change.
-		const fileMenu = this._register(menuService.createMenu(MenuId.ChatEditingWidgetModifiedFilesToolbar, scopedContextKeyService, { eventDebounceDelay: 0 }));
+		const fileMenu = this._register(
+			menuService.createMenu(MenuId.ChatEditingWidgetModifiedFilesToolbar, scopedContextKeyService, { eventDebounceDelay: 0 })
+		);
 		const fileMenuChanged = observableSignalFromEvent(this, fileMenu.onDidChange);
-		this._fileList = this._register(renderChangesSummaryFileList(listContainer, this._diffs, scopedInstantiationService, {
-			openEditor: (diff, _inDiffEditor, options, sideBySide) => {
-				if (configurationService.getValue<boolean>(ChatConfiguration.ReviewInDiffEditor) && !diff.isDeleted) {
-					void this._openFileDiff(diff, options, sideBySide).catch(onUnexpectedError);
-				} else {
-					void this._openFile(diff, options, sideBySide).catch(onUnexpectedError);
+		this._fileList = this._register(
+			renderChangesSummaryFileList(listContainer, this._diffs, scopedInstantiationService, {
+				openEditor: (diff, _inDiffEditor, options, sideBySide) => {
+					if (configurationService.getValue<boolean>(ChatConfiguration.ReviewInDiffEditor) && !diff.isDeleted) {
+						void this._openFileDiff(diff, options, sideBySide).catch(onUnexpectedError);
+					} else {
+						void this._openFile(diff, options, sideBySide).catch(onUnexpectedError);
+					}
+				},
+				ariaLabel: localize('chat.sessionWorkingSet.list', 'Session changes'),
+				rowActionIcons: true,
+				getRowActions: (diff, reader) => {
+					fileMenuChanged.read(reader);
+					// Clicking an action doesn't move focus to its chat, so the commands are told which working set to run on.
+					return getActionBarActions(fileMenu.getActions({ args: [diff.modifiedURI, this] }), 'navigation').primary;
 				}
-			},
-			ariaLabel: localize('chat.sessionWorkingSet.list', "Session changes"),
-			rowActionIcons: true,
-			getRowActions: (diff, reader) => {
-				fileMenuChanged.read(reader);
-				// Clicking an action doesn't move focus to its chat, so the commands are told which working set to run on.
-				return getActionBarActions(fileMenu.getActions({ args: [diff.modifiedURI, this] }), 'navigation').primary;
-			},
-		}));
+			})
+		);
 		this._register(button.onDidClick(() => collapsed.set(!collapsed.get(), undefined)));
-		this._register(autorun(reader => {
-			const isCollapsed = collapsed.read(reader);
-			button.icon = isCollapsed ? Codicon.chevronRightCompact : Codicon.chevronDownCompact;
-			button.element.setAttribute('aria-expanded', String(!isCollapsed));
-			if (isCollapsed && dom.isAncestorOfActiveElement(listContainer)) {
-				button.focus();
-			}
-			listContainer.classList.toggle('collapsed', isCollapsed);
-		}));
-		this._register(autorun(reader => {
-			const changes = this._diffs.read(reader);
-			const label = changes.length === 1
-				? localize('chat.sessionWorkingSet.oneFile', "1 file changed")
-				: localize('chat.sessionWorkingSet.manyFiles', "{0} files changed", changes.length);
-			const added = changes.reduce((total, diff) => total + diff.added, 0);
-			const removed = changes.reduce((total, diff) => total + diff.removed, 0);
-			button.label = label;
-			button.element.setAttribute('aria-label', localize('chat.sessionWorkingSet.summary', "Session changes, {0}, {1}", label, getChatFileChangeLineCounts(added, removed)));
-			addedLabel.textContent = `+${added}`;
-			removedLabel.textContent = `-${removed}`;
-		}));
+		this._register(
+			autorun(reader => {
+				const isCollapsed = collapsed.read(reader);
+				button.icon = isCollapsed ? Codicon.chevronRightCompact : Codicon.chevronDownCompact;
+				button.element.setAttribute('aria-expanded', String(!isCollapsed));
+				if (isCollapsed && dom.isAncestorOfActiveElement(listContainer)) {
+					button.focus();
+				}
+				listContainer.classList.toggle('collapsed', isCollapsed);
+			})
+		);
+		this._register(
+			autorun(reader => {
+				const changes = this._diffs.read(reader);
+				const label =
+					changes.length === 1
+						? localize('chat.sessionWorkingSet.oneFile', '1 file changed')
+						: localize('chat.sessionWorkingSet.manyFiles', '{0} files changed', changes.length);
+				const added = changes.reduce((total, diff) => total + diff.added, 0);
+				const removed = changes.reduce((total, diff) => total + diff.removed, 0);
+				button.label = label;
+				button.element.setAttribute(
+					'aria-label',
+					localize('chat.sessionWorkingSet.summary', 'Session changes, {0}, {1}', label, getChatFileChangeLineCounts(added, removed))
+				);
+				addedLabel.textContent = `+${added}`;
+				removedLabel.textContent = `-${removed}`;
+			})
+		);
 	}
 
 	get keepUndoEnabled(): boolean {
@@ -369,14 +435,23 @@ export class ChatSessionWorkingSet extends Disposable {
 			if (isCancellationError(error)) {
 				return;
 			}
-			this._notificationService.warn(localize('chat.sessionWorkingSet.liveReviewUnavailable', "The live review could not be loaded. Showing the recorded changes instead: {0}", toErrorMessage(error)));
+			this._notificationService.warn(
+				localize(
+					'chat.sessionWorkingSet.liveReviewUnavailable',
+					'The live review could not be loaded. Showing the recorded changes instead: {0}',
+					toErrorMessage(error)
+				)
+			);
 		}
 		if (entry?.state.get() === ModifiedFileEntryState.Modified) {
-			void this._editorService.openEditor({
-				original: { resource: entry.originalURI },
-				modified: { resource: entry.modifiedURI },
-				options,
-			}, sideBySide ? SIDE_GROUP : ACTIVE_GROUP);
+			void this._editorService.openEditor(
+				{
+					original: { resource: entry.originalURI },
+					modified: { resource: entry.modifiedURI },
+					options
+				},
+				sideBySide ? SIDE_GROUP : ACTIVE_GROUP
+			);
 		} else {
 			openChatFileChangeDiff(this._editorService, diff, options, sideBySide);
 		}
@@ -419,11 +494,13 @@ const MAX_SESSIONS_WITH_KEPT_CHANGES = 100;
 type KeptChanges = readonly (readonly [session: string, changes: Readonly<Record<string, string>>])[];
 
 function isKeptSessionChanges(value: unknown): value is KeptChanges[number] {
-	return Array.isArray(value)
-		&& value.length === 2
-		&& typeof value[0] === 'string'
-		&& isObject(value[1])
-		&& Object.values(value[1]).every(change => typeof change === 'string');
+	return (
+		Array.isArray(value) &&
+		value.length === 2 &&
+		typeof value[0] === 'string' &&
+		isObject(value[1]) &&
+		Object.values(value[1]).every(change => typeof change === 'string')
+	);
 }
 
 function readKeptChanges(value: string | undefined): KeptChanges {
@@ -455,14 +532,7 @@ function getFileKey(diff: IEditSessionEntryDiff): string {
 
 /** The parts of a file's change that differ once the file changes again. A deletion has no snapshot after it, so deleting a file again matches its earlier deletion. */
 function getChangeParts(diff: IEditSessionEntryDiff): readonly (string | number | boolean)[] {
-	return [
-		diff.originalURI.toString(),
-		diff.modifiedSnapshotURI?.toString() ?? '',
-		diff.added,
-		diff.removed,
-		!!diff.isCreated,
-		!!diff.isDeleted,
-	];
+	return [diff.originalURI.toString(), diff.modifiedSnapshotURI?.toString() ?? '', diff.added, diff.removed, !!diff.isCreated, !!diff.isDeleted];
 }
 
 /** Identifies a file's change by its snapshots and counts, which differ once the file changes again. */
@@ -480,18 +550,21 @@ export function isSameSessionFileChange(a: IEditSessionEntryDiff, b: IEditSessio
  * stays hidden until its changes differ from the ones that were kept.
  */
 export class ChatSessionWorkingSetKeptChanges extends Disposable {
-
 	private _keptChanges: KeptChanges | undefined;
 	private readonly _onDidChange = observableSignal(this);
 
-	constructor(
-		@IStorageService private readonly _storageService: IStorageService,
-	) {
+	constructor(@IStorageService private readonly _storageService: IStorageService) {
 		super();
-		this._register(this._storageService.onDidChangeValue(StorageScope.PROFILE, KEPT_CHANGES_STORAGE_KEY, this._store)(() => {
-			this._keptChanges = undefined;
-			this._onDidChange.trigger(undefined);
-		}));
+		this._register(
+			this._storageService.onDidChangeValue(
+				StorageScope.PROFILE,
+				KEPT_CHANGES_STORAGE_KEY,
+				this._store
+			)(() => {
+				this._keptChanges = undefined;
+				this._onDidChange.trigger(undefined);
+			})
+		);
 	}
 
 	/** Returns the changes of `diffs` that weren't kept in `session`. */
@@ -511,7 +584,12 @@ export class ChatSessionWorkingSetKeptChanges extends Disposable {
 			sessionChanges[getFileKey(diff)] = getChangeKey(diff);
 		}
 		const updated: KeptChanges = [...keptChanges.filter(([key]) => key !== sessionKey), [sessionKey, sessionChanges]];
-		this._storageService.store(KEPT_CHANGES_STORAGE_KEY, JSON.stringify(updated.slice(-MAX_SESSIONS_WITH_KEPT_CHANGES)), StorageScope.PROFILE, StorageTarget.MACHINE);
+		this._storageService.store(
+			KEPT_CHANGES_STORAGE_KEY,
+			JSON.stringify(updated.slice(-MAX_SESSIONS_WITH_KEPT_CHANGES)),
+			StorageScope.PROFILE,
+			StorageTarget.MACHINE
+		);
 	}
 
 	private _read(): KeptChanges {

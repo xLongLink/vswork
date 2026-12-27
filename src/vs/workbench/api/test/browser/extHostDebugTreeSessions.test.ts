@@ -28,44 +28,61 @@ suite('Extension host debug visualization session items', () => {
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 	const extension = { ...nullExtensionDescription, identifier: new ExtensionIdentifier('sample.visualizers') };
 	const treeId = 'sample.visualizers\0tree';
-	const session = (id: string): IDebugSessionDto => ({ id, type: 'test', name: id, parent: undefined, folderUri: undefined, configuration: { type: 'test', request: 'launch', name: id } });
-	const context = (sessionId: string): IDebugVisualizationContext => ({ sessionId, threadId: 1, variable: { name: 'value', value: '1', variablesReference: 0 } });
+	const session = (id: string): IDebugSessionDto => ({
+		id,
+		type: 'test',
+		name: id,
+		parent: undefined,
+		folderUri: undefined,
+		configuration: { type: 'test', request: 'launch', name: id }
+	});
+	const context = (sessionId: string): IDebugVisualizationContext => ({
+		sessionId,
+		threadId: 1,
+		variable: { name: 'value', value: '1', variablesReference: 0 }
+	});
 	let service: ExtHostDebugServiceBase;
 
 	setup(async () => {
-		const proxy = new class extends mock<MainThreadDebugServiceShape>() {
-			override $registerDebugTypes(): void { }
-			override $sessionCached(): void { }
-			override $registerDebugVisualizerTree(): void { }
-			override $unregisterDebugVisualizerTree(): void { }
-		};
-		service = store.add(new class extends ExtHostDebugServiceBase { }(
-			SingleProxyRPCProtocol(proxy),
-			new class extends mock<IExtHostWorkspace>() { },
-			upcastPartial<IExtHostExtensionService>({
-				async getExtensionRegistry(): Promise<ExtensionDescriptionRegistry> {
-					return new class extends mock<ExtensionDescriptionRegistry>() {
-						override readonly onDidChange = Event.None;
-						override getAllExtensionDescriptions() { return []; }
-					};
-				}
-			}),
-			new class extends mock<IExtHostConfiguration>() { },
-			new class extends mock<IExtHostEditorTabs>() { },
-			new class extends mock<IExtHostVariableResolverProvider>() { },
-			new class extends mock<IExtHostCommands>() { },
-			new class extends mock<IExtHostTesting>() { }
-		));
+		const proxy = new (class extends mock<MainThreadDebugServiceShape>() {
+			override $registerDebugTypes(): void {}
+			override $sessionCached(): void {}
+			override $registerDebugVisualizerTree(): void {}
+			override $unregisterDebugVisualizerTree(): void {}
+		})();
+		service = store.add(
+			new (class extends ExtHostDebugServiceBase {})(
+				SingleProxyRPCProtocol(proxy),
+				new (class extends mock<IExtHostWorkspace>() {})(),
+				upcastPartial<IExtHostExtensionService>({
+					async getExtensionRegistry(): Promise<ExtensionDescriptionRegistry> {
+						return new (class extends mock<ExtensionDescriptionRegistry>() {
+							override readonly onDidChange = Event.None;
+							override getAllExtensionDescriptions() {
+								return [];
+							}
+						})();
+					}
+				}),
+				new (class extends mock<IExtHostConfiguration>() {})(),
+				new (class extends mock<IExtHostEditorTabs>() {})(),
+				new (class extends mock<IExtHostVariableResolverProvider>() {})(),
+				new (class extends mock<IExtHostCommands>() {})(),
+				new (class extends mock<IExtHostTesting>() {})()
+			)
+		);
 		await service.$acceptDebugSessionStarted(session('first'));
 	});
 
 	function registerTree(overrides: Partial<vscode.DebugVisualizationTree> = {}): void {
-		store.add(service.registerDebugVisualizationTree(extension, 'tree', {
-			getTreeItem: () => ({ label: 'root' }),
-			getChildren: () => [{ label: 'child' }],
-			editItem: item => item,
-			...overrides
-		}));
+		store.add(
+			service.registerDebugVisualizationTree(extension, 'tree', {
+				getTreeItem: () => ({ label: 'root' }),
+				getChildren: () => [{ label: 'child' }],
+				editItem: item => item,
+				...overrides
+			})
+		);
 	}
 
 	test('releases roots and children when their debug session ends', async () => {
@@ -113,7 +130,7 @@ suite('Extension host debug visualization session items', () => {
 	for (const shared of [false, true]) {
 		test(`retains ${shared ? 'shared' : 'separate'} items while their sessions are active`, async () => {
 			const item = { label: 'root' };
-			registerTree({ getTreeItem: () => shared ? item : { ...item } });
+			registerTree({ getTreeItem: () => (shared ? item : { ...item }) });
 			const first = await service.$getVisualizerTreeItem(treeId, context('first'));
 			await service.$acceptDebugSessionStarted(session('second'));
 			const second = await service.$getVisualizerTreeItem(treeId, context('second'));

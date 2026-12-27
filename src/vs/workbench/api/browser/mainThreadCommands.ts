@@ -12,10 +12,8 @@ import { Dto, SerializableObjectWithBuffers } from '../../services/extensions/co
 import { ExtHostCommandsShape, ExtHostContext, MainContext, MainThreadCommandsShape } from '../common/extHost.protocol.js';
 import { isString } from '../../../base/common/types.js';
 
-
 @extHostNamedCustomer(MainContext.MainThreadCommands)
 export class MainThreadCommands implements MainThreadCommandsShape {
-
 	private readonly _commandRegistrations = new DisposableMap<string>();
 	private readonly _generateCommandsDocumentationRegistration: IDisposable;
 	private readonly _proxy: ExtHostCommandsShape;
@@ -23,11 +21,13 @@ export class MainThreadCommands implements MainThreadCommandsShape {
 	constructor(
 		extHostContext: IExtHostContext,
 		@ICommandService private readonly _commandService: ICommandService,
-		@IExtensionService private readonly _extensionService: IExtensionService,
+		@IExtensionService private readonly _extensionService: IExtensionService
 	) {
 		this._proxy = extHostContext.getProxy(ExtHostContext.ExtHostCommands);
 
-		this._generateCommandsDocumentationRegistration = CommandsRegistry.registerCommand('_generateCommandsDocumentation', () => this._generateCommandsDocumentation());
+		this._generateCommandsDocumentationRegistration = CommandsRegistry.registerCommand('_generateCommandsDocumentation', () =>
+			this._generateCommandsDocumentation()
+		);
 	}
 
 	dispose() {
@@ -105,8 +105,8 @@ function _generateMarkdown(description: string | Dto<ICommandMetadata> | IComman
 	} else {
 		const descriptionString = isString(description.description)
 			? description.description
-			// Our docs website is in English, so keep the original here.
-			: description.description.original;
+			: // Our docs website is in English, so keep the original here.
+				description.description.original;
 		const parts = [descriptionString];
 		parts.push('\n\n');
 		if (description.args) {

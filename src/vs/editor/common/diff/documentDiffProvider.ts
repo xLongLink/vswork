@@ -18,7 +18,12 @@ export interface IDocumentDiffProvider {
 	/**
 	 * Computes the diff between the text models `original` and `modified`.
 	 */
-	computeDiff(original: ITextModel, modified: ITextModel, options: IDocumentDiffProviderOptions, cancellationToken: CancellationToken): Promise<IDocumentDiff>;
+	computeDiff(
+		original: ITextModel,
+		modified: ITextModel,
+		options: IDocumentDiffProviderOptions,
+		cancellationToken: CancellationToken
+	): Promise<IDocumentDiff>;
 
 	/**
 	 * Is fired when settings of the diff algorithm change that could alter the result of the diffing computation.
@@ -93,7 +98,6 @@ export interface IDocumentDiff {
  * the package failed to load, threw while computing, or a sampled verification found its diff invalid.
  */
 export type DiffFallbackReason = 'load' | 'compute' | 'invalid';
-
 
 export const nullDocumentDiff: IDocumentDiff = Object.freeze({
 	identical: true,

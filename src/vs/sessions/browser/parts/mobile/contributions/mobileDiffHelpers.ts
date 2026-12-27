@@ -23,32 +23,49 @@ interface IFileDiffLike {
  * pure fallback for the leftover `'unknown'` cases. The IDs match
  * VS Code's built-in extension `package.json` contributions. */
 const EXTENSION_LANGUAGE_MAP: Record<string, string> = {
-	'.js': 'javascript', '.mjs': 'javascript', '.cjs': 'javascript',
+	'.js': 'javascript',
+	'.mjs': 'javascript',
+	'.cjs': 'javascript',
 	'.jsx': 'javascriptreact',
-	'.ts': 'typescript', '.mts': 'typescript', '.cts': 'typescript',
+	'.ts': 'typescript',
+	'.mts': 'typescript',
+	'.cts': 'typescript',
 	'.tsx': 'typescriptreact',
-	'.py': 'python', '.pyw': 'python',
+	'.py': 'python',
+	'.pyw': 'python',
 	'.java': 'java',
-	'.c': 'c', '.h': 'c',
-	'.cpp': 'cpp', '.cc': 'cpp', '.cxx': 'cpp', '.hpp': 'cpp',
+	'.c': 'c',
+	'.h': 'c',
+	'.cpp': 'cpp',
+	'.cc': 'cpp',
+	'.cxx': 'cpp',
+	'.hpp': 'cpp',
 	'.cs': 'csharp',
 	'.go': 'go',
 	'.rs': 'rust',
 	'.rb': 'ruby',
 	'.php': 'php',
-	'.html': 'html', '.htm': 'html',
-	'.css': 'css', '.scss': 'scss', '.less': 'less',
-	'.json': 'json', '.jsonc': 'jsonc',
+	'.html': 'html',
+	'.htm': 'html',
+	'.css': 'css',
+	'.scss': 'scss',
+	'.less': 'less',
+	'.json': 'json',
+	'.jsonc': 'jsonc',
 	'.md': 'markdown',
-	'.sh': 'shellscript', '.bash': 'shellscript', '.zsh': 'shellscript',
-	'.yaml': 'yaml', '.yml': 'yaml',
+	'.sh': 'shellscript',
+	'.bash': 'shellscript',
+	'.zsh': 'shellscript',
+	'.yaml': 'yaml',
+	'.yml': 'yaml',
 	'.xml': 'xml',
 	'.sql': 'sql',
 	'.swift': 'swift',
-	'.kt': 'kotlin', '.kts': 'kotlin',
+	'.kt': 'kotlin',
+	'.kts': 'kotlin',
 	'.r': 'r',
 	'.lua': 'lua',
-	'.dart': 'dart',
+	'.dart': 'dart'
 };
 
 export function resolveMobileDiffLanguageId(languageService: ILanguageService, diff: IFileDiffLike): string {
@@ -113,33 +130,128 @@ interface IRegexToken {
 type LangFamily = 'js' | 'python' | 'css' | 'html' | 'json' | 'shell' | 'generic';
 
 const LANG_FAMILY: Record<string, LangFamily> = {
-	javascript: 'js', javascriptreact: 'js',
-	typescript: 'js', typescriptreact: 'js',
-	java: 'js', csharp: 'js', go: 'js', rust: 'js',
-	cpp: 'js', c: 'js', swift: 'js', kotlin: 'js', dart: 'js', php: 'js', ruby: 'js',
+	javascript: 'js',
+	javascriptreact: 'js',
+	typescript: 'js',
+	typescriptreact: 'js',
+	java: 'js',
+	csharp: 'js',
+	go: 'js',
+	rust: 'js',
+	cpp: 'js',
+	c: 'js',
+	swift: 'js',
+	kotlin: 'js',
+	dart: 'js',
+	php: 'js',
+	ruby: 'js',
 	python: 'python',
-	css: 'css', scss: 'css', less: 'css',
-	html: 'html', xml: 'html',
-	json: 'json', jsonc: 'json',
-	shellscript: 'shell', powershell: 'shell',
+	css: 'css',
+	scss: 'css',
+	less: 'css',
+	html: 'html',
+	xml: 'html',
+	json: 'json',
+	jsonc: 'json',
+	shellscript: 'shell',
+	powershell: 'shell'
 };
 
 const JS_KEYWORDS = new Set([
-	'break', 'case', 'catch', 'class', 'const', 'continue', 'debugger', 'default',
-	'delete', 'do', 'else', 'export', 'extends', 'false', 'finally', 'for',
-	'function', 'if', 'import', 'in', 'instanceof', 'let', 'new', 'null',
-	'of', 'return', 'static', 'super', 'switch', 'this', 'throw', 'true',
-	'try', 'typeof', 'undefined', 'var', 'void', 'while', 'with', 'yield',
-	'async', 'await', 'from', 'as', 'interface', 'type', 'enum', 'declare',
-	'abstract', 'override', 'readonly', 'namespace', 'module', 'public', 'private', 'protected',
+	'break',
+	'case',
+	'catch',
+	'class',
+	'const',
+	'continue',
+	'debugger',
+	'default',
+	'delete',
+	'do',
+	'else',
+	'export',
+	'extends',
+	'false',
+	'finally',
+	'for',
+	'function',
+	'if',
+	'import',
+	'in',
+	'instanceof',
+	'let',
+	'new',
+	'null',
+	'of',
+	'return',
+	'static',
+	'super',
+	'switch',
+	'this',
+	'throw',
+	'true',
+	'try',
+	'typeof',
+	'undefined',
+	'var',
+	'void',
+	'while',
+	'with',
+	'yield',
+	'async',
+	'await',
+	'from',
+	'as',
+	'interface',
+	'type',
+	'enum',
+	'declare',
+	'abstract',
+	'override',
+	'readonly',
+	'namespace',
+	'module',
+	'public',
+	'private',
+	'protected'
 ]);
 
 const PY_KEYWORDS = new Set([
-	'False', 'None', 'True', 'and', 'as', 'assert', 'async', 'await',
-	'break', 'class', 'continue', 'def', 'del', 'elif', 'else', 'except',
-	'finally', 'for', 'from', 'global', 'if', 'import', 'in', 'is',
-	'lambda', 'nonlocal', 'not', 'or', 'pass', 'raise', 'return',
-	'try', 'while', 'with', 'yield',
+	'False',
+	'None',
+	'True',
+	'and',
+	'as',
+	'assert',
+	'async',
+	'await',
+	'break',
+	'class',
+	'continue',
+	'def',
+	'del',
+	'elif',
+	'else',
+	'except',
+	'finally',
+	'for',
+	'from',
+	'global',
+	'if',
+	'import',
+	'in',
+	'is',
+	'lambda',
+	'nonlocal',
+	'not',
+	'or',
+	'pass',
+	'raise',
+	'return',
+	'try',
+	'while',
+	'with',
+	'yield'
 ]);
 
 function escapeHtml(s: string): string {
@@ -176,11 +288,17 @@ function regexTokenizeLine(line: string, lang: LangFamily): string {
 			matched = true;
 		}
 
-		if (!matched && (lang === 'js') && line[pos] === '`') {
+		if (!matched && lang === 'js' && line[pos] === '`') {
 			let i = pos + 1;
 			while (i < len) {
-				if (line[i] === '\\') { i += 2; continue; }
-				if (line[i] === '`') { i++; break; }
+				if (line[i] === '\\') {
+					i += 2;
+					continue;
+				}
+				if (line[i] === '`') {
+					i++;
+					break;
+				}
 				i++;
 			}
 			tokens.push({ start: pos, end: i, kind: 'string' });
@@ -188,12 +306,18 @@ function regexTokenizeLine(line: string, lang: LangFamily): string {
 			matched = true;
 		}
 
-		if (!matched && (line[pos] === '"' || line[pos] === '\'')) {
+		if (!matched && (line[pos] === '"' || line[pos] === `'`)) {
 			const q = line[pos];
 			let i = pos + 1;
 			while (i < len) {
-				if (line[i] === '\\') { i += 2; continue; }
-				if (line[i] === q) { i++; break; }
+				if (line[i] === '\\') {
+					i += 2;
+					continue;
+				}
+				if (line[i] === q) {
+					i++;
+					break;
+				}
 				i++;
 			}
 			tokens.push({ start: pos, end: i, kind: 'string' });
@@ -264,7 +388,7 @@ export function computeUnifiedDiff(original: string, modified: string): IDiffHun
 	const result = linesDiffComputers.getDefault().computeDiff(origLines, modLines, {
 		ignoreTrimWhitespace: false,
 		maxComputationTimeMs: 1000,
-		computeMoves: false,
+		computeMoves: false
 	});
 
 	if (result.changes.length === 0) {
@@ -279,7 +403,7 @@ export function computeUnifiedDiff(original: string, modified: string): IDiffHun
 			origStart: change.original.startLineNumber,
 			origEnd: change.original.endLineNumberExclusive,
 			modStart: change.modified.startLineNumber,
-			modEnd: change.modified.endLineNumberExclusive,
+			modEnd: change.modified.endLineNumberExclusive
 		};
 		const last = groups[groups.length - 1];
 		const lastSub = last?.subs[last.subs.length - 1];
@@ -329,7 +453,7 @@ export function computeUnifiedDiff(original: string, modified: string): IDiffHun
 		const modCount = modTrailing - modLeading;
 		hunks.push({
 			header: `@@ -${origLeading},${origCount} +${modLeading},${modCount} @@`,
-			lines,
+			lines
 		});
 	}
 

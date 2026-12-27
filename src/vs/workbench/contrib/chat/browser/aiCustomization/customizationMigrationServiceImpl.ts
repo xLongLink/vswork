@@ -16,10 +16,37 @@ import { IFileService } from '../../../../../platform/files/common/files.js';
 import { isClaudeHookFile } from '../../common/promptSyntax/hookCompatibility.js';
 import { isCopilotAgentHostSessionType } from '../../../../../platform/agentHost/common/agentHostSessionType.js';
 import { isAgentHostSessionResource } from '../../common/chatSessionsService.js';
-import { ICustomizationHarnessService, ICustomizationMarketplaceManagementProvider, ICustomizationSourceFolder } from '../../common/customizationHarnessService.js';
+import {
+	ICustomizationHarnessService,
+	ICustomizationMarketplaceManagementProvider,
+	ICustomizationSourceFolder
+} from '../../common/customizationHarnessService.js';
 import { getChatSessionType } from '../../common/model/chatUri.js';
 import { PromptsType } from '../../common/promptSyntax/promptTypes.js';
-import { CustomizationMigration, CustomizationMigrationType, FileCustomizationMigration, FileCustomizationMigrationType, getCustomizationMigrationTargetType, GuidanceCustomizationMigration, GuidanceCustomizationMigrationType, ICustomizationMigrationHint, ICustomizationMigrationIgnoredGroup, ICustomizationMigrationService, IMcpServerCustomizationMigrationCandidate, IMcpServerCustomizationMigrationResult, IPluginMarketplaceCustomizationMigrationCandidate, IPluginMarketplaceCustomizationMigrationResult, isConfiguredLocationMigrationCandidate, isPromptFileMigrationCandidate, isUserDataMigrationCandidate, McpServerCustomizationMigration, McpServerCustomizationMigrationFailureReason, MigratableConfiguration, PluginMarketplaceCustomizationMigration, PluginMarketplaceCustomizationMigrationFailureReason } from '../../common/promptSyntax/service/customizationMigrationService.js';
+import {
+	CustomizationMigration,
+	CustomizationMigrationType,
+	FileCustomizationMigration,
+	FileCustomizationMigrationType,
+	getCustomizationMigrationTargetType,
+	GuidanceCustomizationMigration,
+	GuidanceCustomizationMigrationType,
+	ICustomizationMigrationHint,
+	ICustomizationMigrationIgnoredGroup,
+	ICustomizationMigrationService,
+	IMcpServerCustomizationMigrationCandidate,
+	IMcpServerCustomizationMigrationResult,
+	IPluginMarketplaceCustomizationMigrationCandidate,
+	IPluginMarketplaceCustomizationMigrationResult,
+	isConfiguredLocationMigrationCandidate,
+	isPromptFileMigrationCandidate,
+	isUserDataMigrationCandidate,
+	McpServerCustomizationMigration,
+	McpServerCustomizationMigrationFailureReason,
+	MigratableConfiguration,
+	PluginMarketplaceCustomizationMigration,
+	PluginMarketplaceCustomizationMigrationFailureReason
+} from '../../common/promptSyntax/service/customizationMigrationService.js';
 import { ChatConfiguration } from '../../common/constants.js';
 import { IPromptsService, PromptsStorage } from '../../common/promptSyntax/service/promptsService.js';
 import { IMcpService } from '../../../mcp/common/mcpTypes.js';
@@ -44,18 +71,23 @@ export class CustomizationMigrationService extends Disposable implements ICustom
 		@IChatAgentService private readonly chatAgentService: IChatAgentService,
 		@ILanguageModelToolsService private readonly toolsService: ILanguageModelToolsService,
 		@IProductService private readonly productService: IProductService,
-		@IFileService private readonly fileService: IFileService,
+		@IFileService private readonly fileService: IFileService
 	) {
 		super();
 		const marketplaceProviderListeners = this._register(new DisposableStore());
-		this._register(autorun(reader => {
-			const providers = new Set(customizationHarnessService.availableHarnesses.read(reader)
-				.flatMap(harness => harness.marketplaceManagementProvider ? [harness.marketplaceManagementProvider] : []));
-			marketplaceProviderListeners.clear();
-			for (const provider of providers) {
-				marketplaceProviderListeners.add(provider.onDidChange(() => this._onDidChangeMarketplaceInventory.fire()));
-			}
-		}));
+		this._register(
+			autorun(reader => {
+				const providers = new Set(
+					customizationHarnessService.availableHarnesses
+						.read(reader)
+						.flatMap(harness => (harness.marketplaceManagementProvider ? [harness.marketplaceManagementProvider] : []))
+				);
+				marketplaceProviderListeners.clear();
+				for (const provider of providers) {
+					marketplaceProviderListeners.add(provider.onDidChange(() => this._onDidChangeMarketplaceInventory.fire()));
+				}
+			})
+		);
 		this.onDidChangeCustomizations = Event.any(
 			promptsService.onDidChangeSlashCommands,
 			promptsService.onDidChangeInstructions,
@@ -69,13 +101,17 @@ export class CustomizationMigrationService extends Disposable implements ICustom
 			Event.filter(configurationService.onDidChangeConfiguration, event => event.affectsConfiguration(ChatConfiguration.PluginMarketplaces)),
 			this.onDidChangePluginMarketplaces,
 			Event.map(chatAgentService.onDidChangeAgents, () => undefined),
-			Event.fromObservableLight(toolsService.toolSets),
+			Event.fromObservableLight(toolsService.toolSets)
 		);
 	}
 
 	computeMigration(sessionResource: URI, type: FileCustomizationMigrationType, token?: CancellationToken): Promise<FileCustomizationMigration>;
 	computeMigration(sessionResource: URI, type: CustomizationMigrationType.McpServers, token?: CancellationToken): Promise<McpServerCustomizationMigration>;
-	computeMigration(sessionResource: URI, type: CustomizationMigrationType.PluginMarketplaces, token?: CancellationToken): Promise<PluginMarketplaceCustomizationMigration>;
+	computeMigration(
+		sessionResource: URI,
+		type: CustomizationMigrationType.PluginMarketplaces,
+		token?: CancellationToken
+	): Promise<PluginMarketplaceCustomizationMigration>;
 	computeMigration(sessionResource: URI, type: GuidanceCustomizationMigrationType, token?: CancellationToken): Promise<GuidanceCustomizationMigration>;
 	async computeMigration(sessionResource: URI, type: CustomizationMigrationType, token = CancellationToken.None): Promise<CustomizationMigration> {
 		if (!isAgentHostSessionResource(sessionResource)) {
@@ -89,36 +125,51 @@ export class CustomizationMigrationService extends Disposable implements ICustom
 			case CustomizationMigrationType.ChatParticipants:
 				return {
 					type,
-					items: this.chatAgentService.getAgents()
-						.filter(agent => !agent.isCore && !agent.isDefault && !agent.isDynamic && agent.extensionId.value && !isChatExtensionItem(agent.extensionId, this.productService))
+					items: this.chatAgentService
+						.getAgents()
+						.filter(
+							agent =>
+								!agent.isCore &&
+								!agent.isDefault &&
+								!agent.isDynamic &&
+								agent.extensionId.value &&
+								!isChatExtensionItem(agent.extensionId, this.productService)
+						)
 						.map(agent => ({
 							id: agent.id,
 							name: `@${agent.name}`,
 							sourceLabel: agent.extensionDisplayName || agent.extensionId.value,
 							storage: PromptsStorage.extension,
-							extensionId: agent.extensionId.value,
-						})),
+							extensionId: agent.extensionId.value
+						}))
 				};
 			case CustomizationMigrationType.ToolSets:
 				return {
 					type,
 					items: [...this.toolsService.toolSets.get()]
-						.filter(toolSet => toolSet.source.type === 'user'
-							|| toolSet.source.type === 'extension' && !toolSet.hiddenInToolsPicker && !isChatExtensionItem(toolSet.source.extensionId, this.productService))
+						.filter(
+							toolSet =>
+								toolSet.source.type === 'user' ||
+								(toolSet.source.type === 'extension' &&
+									!toolSet.hiddenInToolsPicker &&
+									!isChatExtensionItem(toolSet.source.extensionId, this.productService))
+						)
 						.map(toolSet => ({
 							id: toolSet.id,
 							name: toolSet.referenceName,
 							sourceLabel: toolSet.source.label,
 							sourceUri: toolSet.source.type === 'user' ? toolSet.source.file : undefined,
 							storage: toolSet.source.type === 'user' ? PromptsStorage.user : PromptsStorage.extension,
-							extensionId: toolSet.source.type === 'extension' ? toolSet.source.extensionId.value : undefined,
-						})),
+							extensionId: toolSet.source.type === 'extension' ? toolSet.source.extensionId.value : undefined
+						}))
 				};
 			case CustomizationMigrationType.UserData: {
-				const customizations = (await Promise.all([
-					this.promptsService.listPromptFiles(PromptsType.agent, token),
-					this.promptsService.listPromptFiles(PromptsType.instructions, token),
-				])).flat();
+				const customizations = (
+					await Promise.all([
+						this.promptsService.listPromptFiles(PromptsType.agent, token),
+						this.promptsService.listPromptFiles(PromptsType.instructions, token)
+					])
+				).flat();
 				return this.createFileMigration(sessionResource, type, customizations.filter(isUserDataMigrationCandidate), token);
 			}
 			case CustomizationMigrationType.PromptFiles: {
@@ -126,11 +177,13 @@ export class CustomizationMigrationService extends Disposable implements ICustom
 				return this.createFileMigration(sessionResource, type, customizations.filter(isPromptFileMigrationCandidate), token);
 			}
 			case CustomizationMigrationType.ConfiguredLocations: {
-				const customizations = (await Promise.all([
-					this.promptsService.listPromptFiles(PromptsType.agent, token),
-					this.promptsService.listPromptFiles(PromptsType.instructions, token),
-					this.promptsService.listPromptFiles(PromptsType.skill, token),
-				])).flat();
+				const customizations = (
+					await Promise.all([
+						this.promptsService.listPromptFiles(PromptsType.agent, token),
+						this.promptsService.listPromptFiles(PromptsType.instructions, token),
+						this.promptsService.listPromptFiles(PromptsType.skill, token)
+					])
+				).flat();
 				return this.createFileMigration(sessionResource, type, customizations.filter(isConfiguredLocationMigrationCandidate), token, true);
 			}
 			case CustomizationMigrationType.Hooks:
@@ -140,7 +193,9 @@ export class CustomizationMigrationService extends Disposable implements ICustom
 				return provider?.computeMigration(sessionResource, token) ?? this.emptyMcpServerMigration();
 			}
 			case CustomizationMigrationType.PluginMarketplaces: {
-				const marketplaceManagementProvider = this.customizationHarnessService.findHarnessById(getChatSessionType(sessionResource))?.marketplaceManagementProvider;
+				const marketplaceManagementProvider = this.customizationHarnessService.findHarnessById(
+					getChatSessionType(sessionResource)
+				)?.marketplaceManagementProvider;
 				return marketplaceManagementProvider
 					? this.computePluginMarketplaceMigration(sessionResource, marketplaceManagementProvider)
 					: { type, candidates: [] };
@@ -157,29 +212,37 @@ export class CustomizationMigrationService extends Disposable implements ICustom
 			this.computeMigration(sessionResource, CustomizationMigrationType.McpServers, token),
 			this.computeMigration(sessionResource, CustomizationMigrationType.PluginMarketplaces, token),
 			this.computeMigration(sessionResource, CustomizationMigrationType.ChatParticipants, token),
-			this.computeMigration(sessionResource, CustomizationMigrationType.ToolSets, token),
+			this.computeMigration(sessionResource, CustomizationMigrationType.ToolSets, token)
 		]);
 	}
 
-	async migrateMcpServers(sessionResource: URI, requestedCandidates: readonly IMcpServerCustomizationMigrationCandidate[]): Promise<IMcpServerCustomizationMigrationResult> {
+	async migrateMcpServers(
+		sessionResource: URI,
+		requestedCandidates: readonly IMcpServerCustomizationMigrationCandidate[]
+	): Promise<IMcpServerCustomizationMigrationResult> {
 		if (requestedCandidates.length === 0) {
 			return { migratedCount: 0, failures: [] };
 		}
 		const provider = this.customizationHarnessService.findHarnessById(getChatSessionType(sessionResource))?.mcpServerMigrationProvider;
-		return provider?.migrate(sessionResource, requestedCandidates) ?? {
-			migratedCount: 0,
-			failures: requestedCandidates.map(candidate => ({
-				storage: candidate.storage,
-				id: candidate.id,
-				name: candidate.name,
-				sourceUri: candidate.sourceUri,
-				targetUri: candidate.targetUri,
-				reason: McpServerCustomizationMigrationFailureReason.NoLongerEligible,
-			})),
-		};
+		return (
+			provider?.migrate(sessionResource, requestedCandidates) ?? {
+				migratedCount: 0,
+				failures: requestedCandidates.map(candidate => ({
+					storage: candidate.storage,
+					id: candidate.id,
+					name: candidate.name,
+					sourceUri: candidate.sourceUri,
+					targetUri: candidate.targetUri,
+					reason: McpServerCustomizationMigrationFailureReason.NoLongerEligible
+				}))
+			}
+		);
 	}
 
-	async migratePluginMarketplaces(sessionResource: URI, requestedCandidates: readonly IPluginMarketplaceCustomizationMigrationCandidate[]): Promise<IPluginMarketplaceCustomizationMigrationResult> {
+	async migratePluginMarketplaces(
+		sessionResource: URI,
+		requestedCandidates: readonly IPluginMarketplaceCustomizationMigrationCandidate[]
+	): Promise<IPluginMarketplaceCustomizationMigrationResult> {
 		if (requestedCandidates.length === 0) {
 			return { migratedCount: 0, failures: [] };
 		}
@@ -189,8 +252,8 @@ export class CustomizationMigrationService extends Disposable implements ICustom
 				migratedCount: 0,
 				failures: requestedCandidates.map(candidate => ({
 					...candidate,
-					reason: PluginMarketplaceCustomizationMigrationFailureReason.ProviderUnavailable,
-				})),
+					reason: PluginMarketplaceCustomizationMigrationFailureReason.ProviderUnavailable
+				}))
 			};
 		}
 
@@ -201,8 +264,8 @@ export class CustomizationMigrationService extends Disposable implements ICustom
 				failures: requestedCandidates.map(candidate => ({
 					...candidate,
 					reason: PluginMarketplaceCustomizationMigrationFailureReason.ProviderUnavailable,
-					error: migration.discoveryError,
-				})),
+					error: migration.discoveryError
+				}))
 			};
 		}
 		const configuredCandidates = new Map(migration.candidates.map(candidate => [candidate.canonicalId, candidate]));
@@ -216,7 +279,7 @@ export class CustomizationMigrationService extends Disposable implements ICustom
 				} else {
 					failures.push({
 						...requestedCandidate,
-						reason: PluginMarketplaceCustomizationMigrationFailureReason.NoLongerConfigured,
+						reason: PluginMarketplaceCustomizationMigrationFailureReason.NoLongerConfigured
 					});
 				}
 				continue;
@@ -228,7 +291,7 @@ export class CustomizationMigrationService extends Disposable implements ICustom
 				failures.push({
 					...candidate,
 					reason: PluginMarketplaceCustomizationMigrationFailureReason.AddFailed,
-					error: error instanceof Error ? error : new Error(String(error)),
+					error: error instanceof Error ? error : new Error(String(error))
 				});
 			}
 		}
@@ -236,86 +299,118 @@ export class CustomizationMigrationService extends Disposable implements ICustom
 		return { migratedCount: copiedCount, failures };
 	}
 
-	async computeMigrationHint(sessionResource: URI, token = CancellationToken.None, ignoredGroups: readonly ICustomizationMigrationIgnoredGroup[] = []): Promise<ICustomizationMigrationHint | undefined> {
+	async computeMigrationHint(
+		sessionResource: URI,
+		token = CancellationToken.None,
+		ignoredGroups: readonly ICustomizationMigrationIgnoredGroup[] = []
+	): Promise<ICustomizationMigrationHint | undefined> {
 		const harness = this.customizationHarnessService.findHarnessById(getChatSessionType(sessionResource));
 		if (!harness) {
 			return undefined;
 		}
 
 		const mcpMigrationEnabled = this.isMigrationEnabled();
-		const [userDataMigration, promptFilesMigration, configuredLocationsMigration, hookMigration, mcpServerMigration, pluginMarketplacesMigration, chatParticipantsMigration, toolSetsMigration] = await Promise.all([
+		const [
+			userDataMigration,
+			promptFilesMigration,
+			configuredLocationsMigration,
+			hookMigration,
+			mcpServerMigration,
+			pluginMarketplacesMigration,
+			chatParticipantsMigration,
+			toolSetsMigration
+		] = await Promise.all([
 			this.computeMigration(sessionResource, CustomizationMigrationType.UserData, token),
 			this.computeMigration(sessionResource, CustomizationMigrationType.PromptFiles, token),
 			this.computeMigration(sessionResource, CustomizationMigrationType.ConfiguredLocations, token),
 			this.computeMigration(sessionResource, CustomizationMigrationType.Hooks, token),
-			mcpMigrationEnabled ? this.computeMigration(sessionResource, CustomizationMigrationType.McpServers, token) : Promise.resolve(this.emptyMcpServerMigration()),
+			mcpMigrationEnabled
+				? this.computeMigration(sessionResource, CustomizationMigrationType.McpServers, token)
+				: Promise.resolve(this.emptyMcpServerMigration()),
 			this.computeMigration(sessionResource, CustomizationMigrationType.PluginMarketplaces, token),
 			this.computeMigration(sessionResource, CustomizationMigrationType.ChatParticipants, token),
-			this.computeMigration(sessionResource, CustomizationMigrationType.ToolSets, token),
+			this.computeMigration(sessionResource, CustomizationMigrationType.ToolSets, token)
 		]);
 		const isIgnored = (type: CustomizationMigrationType, storage: PromptsStorage) =>
 			ignoredGroups.some(group => group.type === type && group.storage === storage);
 		const userDataCandidates = userDataMigration.candidates.filter(candidate => !isIgnored(CustomizationMigrationType.UserData, candidate.storage));
 		const promptFileCandidates = promptFilesMigration.candidates.filter(candidate => !isIgnored(CustomizationMigrationType.PromptFiles, candidate.storage));
-		const configuredLocationCandidates = configuredLocationsMigration.candidates.filter(candidate => !isIgnored(CustomizationMigrationType.ConfiguredLocations, candidate.storage));
+		const configuredLocationCandidates = configuredLocationsMigration.candidates.filter(
+			candidate => !isIgnored(CustomizationMigrationType.ConfiguredLocations, candidate.storage)
+		);
 		const hookCandidates = hookMigration.candidates.filter(candidate => !isIgnored(CustomizationMigrationType.Hooks, candidate.storage));
 		const mcpServerCandidates = mcpServerMigration.candidates.filter(candidate => !isIgnored(CustomizationMigrationType.McpServers, candidate.storage));
-		const pluginMarketplaceCandidates = pluginMarketplacesMigration.candidates.filter(candidate => !isIgnored(CustomizationMigrationType.PluginMarketplaces, candidate.storage));
+		const pluginMarketplaceCandidates = pluginMarketplacesMigration.candidates.filter(
+			candidate => !isIgnored(CustomizationMigrationType.PluginMarketplaces, candidate.storage)
+		);
 		const fileCandidates = this.isMigrationEnabled()
 			? [...userDataCandidates, ...promptFileCandidates, ...configuredLocationCandidates, ...hookCandidates]
 			: [];
 		const migratableMcpServerCount = mcpServerCandidates.length;
-		const workspaceCount = fileCandidates.filter(candidate => candidate.storage === PromptsStorage.local).length
-			+ mcpServerCandidates.filter(candidate => candidate.storage === PromptsStorage.local).length;
+		const workspaceCount =
+			fileCandidates.filter(candidate => candidate.storage === PromptsStorage.local).length +
+			mcpServerCandidates.filter(candidate => candidate.storage === PromptsStorage.local).length;
 		const chatParticipantItems = chatParticipantsMigration.items.filter(item => !isIgnored(CustomizationMigrationType.ChatParticipants, item.storage));
 		const toolSetItems = toolSetsMigration.items.filter(item => !isIgnored(CustomizationMigrationType.ToolSets, item.storage));
 		const userGuidanceCount = toolSetItems.filter(item => item.storage === PromptsStorage.user).length;
-		const extensionGuidanceCount = chatParticipantItems.length
-			+ toolSetItems.filter(item => item.storage === PromptsStorage.extension).length;
-		const userCount = fileCandidates.filter(candidate => candidate.storage === PromptsStorage.user).length
-			+ mcpServerCandidates.filter(candidate => candidate.storage === PromptsStorage.user).length
-			+ pluginMarketplaceCandidates.length
-			+ userGuidanceCount;
+		const extensionGuidanceCount = chatParticipantItems.length + toolSetItems.filter(item => item.storage === PromptsStorage.extension).length;
+		const userCount =
+			fileCandidates.filter(candidate => candidate.storage === PromptsStorage.user).length +
+			mcpServerCandidates.filter(candidate => candidate.storage === PromptsStorage.user).length +
+			pluginMarketplaceCandidates.length +
+			userGuidanceCount;
 		const totalCount = workspaceCount + userCount + extensionGuidanceCount;
-		return totalCount > 0 ? {
-			migrationFlowId: this.generateMigrationFlowId(),
-			message: extensionGuidanceCount > 0
-				? this.getGenericMigrationHintMessage(totalCount)
-				: this.getMigrationHintMessage(workspaceCount, userCount),
-			counts: [
-				{ type: CustomizationMigrationType.UserData, count: userDataCandidates.length },
-				{ type: CustomizationMigrationType.PromptFiles, count: promptFileCandidates.length },
-				{ type: CustomizationMigrationType.ConfiguredLocations, count: configuredLocationCandidates.length },
-				{ type: CustomizationMigrationType.Hooks, count: hookCandidates.length },
-				{ type: CustomizationMigrationType.McpServers, count: migratableMcpServerCount },
-				{ type: CustomizationMigrationType.PluginMarketplaces, count: pluginMarketplaceCandidates.length },
-				{ type: CustomizationMigrationType.ChatParticipants, count: chatParticipantItems.length },
-				{ type: CustomizationMigrationType.ToolSets, count: toolSetItems.length },
-			].filter(({ count }) => count > 0),
-		} : undefined;
+		return totalCount > 0
+			? {
+					migrationFlowId: this.generateMigrationFlowId(),
+					message:
+						extensionGuidanceCount > 0 ? this.getGenericMigrationHintMessage(totalCount) : this.getMigrationHintMessage(workspaceCount, userCount),
+					counts: [
+						{ type: CustomizationMigrationType.UserData, count: userDataCandidates.length },
+						{ type: CustomizationMigrationType.PromptFiles, count: promptFileCandidates.length },
+						{ type: CustomizationMigrationType.ConfiguredLocations, count: configuredLocationCandidates.length },
+						{ type: CustomizationMigrationType.Hooks, count: hookCandidates.length },
+						{ type: CustomizationMigrationType.McpServers, count: migratableMcpServerCount },
+						{ type: CustomizationMigrationType.PluginMarketplaces, count: pluginMarketplaceCandidates.length },
+						{ type: CustomizationMigrationType.ChatParticipants, count: chatParticipantItems.length },
+						{ type: CustomizationMigrationType.ToolSets, count: toolSetItems.length }
+					].filter(({ count }) => count > 0)
+				}
+			: undefined;
 	}
 
 	private getGenericMigrationHintMessage(count: number): string {
 		return count === 1
-			? localize('customizationMigrationHintCountSingular', "{0} customization needs an update to keep working.", count)
-			: localize('customizationMigrationHintCountPlural', "{0} customizations need an update to keep working.", count);
+			? localize('customizationMigrationHintCountSingular', '{0} customization needs an update to keep working.', count)
+			: localize('customizationMigrationHintCountPlural', '{0} customizations need an update to keep working.', count);
 	}
 
 	private getMigrationHintMessage(workspaceCount: number, userCount: number): string {
 		if (userCount === 0) {
 			return workspaceCount === 1
-				? localize('customizationMigrationHintWorkspaceCountSingular', "{0} workspace customization needs an update to keep working.", workspaceCount)
-				: localize('customizationMigrationHintWorkspaceCountPlural', "{0} workspace customizations need an update to keep working.", workspaceCount);
+				? localize('customizationMigrationHintWorkspaceCountSingular', '{0} workspace customization needs an update to keep working.', workspaceCount)
+				: localize('customizationMigrationHintWorkspaceCountPlural', '{0} workspace customizations need an update to keep working.', workspaceCount);
 		}
 		if (workspaceCount === 0) {
 			return userCount === 1
-				? localize('customizationMigrationHintUserCountSingular', "{0} user customization needs an update to keep working.", userCount)
-				: localize('customizationMigrationHintUserCountPlural', "{0} user customizations need an update to keep working.", userCount);
+				? localize('customizationMigrationHintUserCountSingular', '{0} user customization needs an update to keep working.', userCount)
+				: localize('customizationMigrationHintUserCountPlural', '{0} user customizations need an update to keep working.', userCount);
 		}
-		return localize('customizationMigrationHintCounts', "{0} workspace and {1} user customizations need an update to keep working.", workspaceCount, userCount);
+		return localize(
+			'customizationMigrationHintCounts',
+			'{0} workspace and {1} user customizations need an update to keep working.',
+			workspaceCount,
+			userCount
+		);
 	}
 
-	private async createFileMigration(sessionResource: URI, type: FileCustomizationMigrationType, candidates: readonly MigratableConfiguration[], token: CancellationToken, excludeSupportedLocations = false): Promise<FileCustomizationMigration> {
+	private async createFileMigration(
+		sessionResource: URI,
+		type: FileCustomizationMigrationType,
+		candidates: readonly MigratableConfiguration[],
+		token: CancellationToken,
+		excludeSupportedLocations = false
+	): Promise<FileCustomizationMigration> {
 		const provider = this.customizationHarnessService.findHarnessById(getChatSessionType(sessionResource))?.itemProvider;
 		if (!provider?.provideSourceFolders) {
 			return { type, files: [], candidates: [] };
@@ -330,15 +425,18 @@ export class CustomizationMigrationService extends Disposable implements ICustom
 		const filteredCandidates = candidates.flatMap(customization => {
 			const targetType = getCustomizationMigrationTargetType(customization);
 			const compatibleFolders = sourceFolders.get(targetType)?.filter(folder => folder.source === customization.storage) ?? [];
-			if (compatibleFolders.length === 0
-				|| excludeSupportedLocations && compatibleFolders.some(folder => extUriBiasedIgnorePathCase.isEqualOrParent(customization.uri, folder.uri))
+			if (
+				compatibleFolders.length === 0 ||
+				(excludeSupportedLocations && compatibleFolders.some(folder => extUriBiasedIgnorePathCase.isEqualOrParent(customization.uri, folder.uri)))
 			) {
 				return [];
 			}
-			return [{
-				...customization,
-				workspaceGroupId: provider.getWorkspaceGroupId?.(sessionResource, customization.uri),
-			}];
+			return [
+				{
+					...customization,
+					workspaceGroupId: provider.getWorkspaceGroupId?.(sessionResource, customization.uri)
+				}
+			];
 		});
 		return { type, files: filteredCandidates.map(customization => customization.uri), candidates: filteredCandidates };
 	}
@@ -354,9 +452,13 @@ export class CustomizationMigrationService extends Disposable implements ICustom
 			return { type: CustomizationMigrationType.Hooks, files: [], candidates: [] };
 		}
 		const provider = this.customizationHarnessService.findHarnessById(getChatSessionType(sessionResource))?.itemProvider;
-		const hookFiles = (await this.promptsService.listPromptFiles(PromptsType.hook, token))
-			.filter(file => (file.storage === PromptsStorage.local || file.storage === PromptsStorage.user) && !isClaudeHookFile(file.uri));
-		const localFormatEvents = await readLocalFormatHookEvents(hookFiles.map(file => file.uri), this.fileService);
+		const hookFiles = (await this.promptsService.listPromptFiles(PromptsType.hook, token)).filter(
+			file => (file.storage === PromptsStorage.local || file.storage === PromptsStorage.user) && !isClaudeHookFile(file.uri)
+		);
+		const localFormatEvents = await readLocalFormatHookEvents(
+			hookFiles.map(file => file.uri),
+			this.fileService
+		);
 		const candidates: MigratableConfiguration[] = hookFiles
 			.filter(file => localFormatEvents.get(file.uri)?.length)
 			.map(file => ({
@@ -365,7 +467,7 @@ export class CustomizationMigrationService extends Disposable implements ICustom
 				storage: file.storage,
 				name: basename(file.uri),
 				source: file.source,
-				workspaceGroupId: provider?.getWorkspaceGroupId?.(sessionResource, file.uri),
+				workspaceGroupId: provider?.getWorkspaceGroupId?.(sessionResource, file.uri)
 			}));
 		return { type: CustomizationMigrationType.Hooks, files: candidates.map(candidate => candidate.uri), candidates };
 	}
@@ -379,8 +481,8 @@ export class CustomizationMigrationService extends Disposable implements ICustom
 			discoveryComplete: true,
 			coverage: {
 				restrictedByMcpAccess: false,
-				restrictedByCustomizationPolicy: false,
-			},
+				restrictedByCustomizationPolicy: false
+			}
 		};
 	}
 
@@ -408,29 +510,34 @@ export class CustomizationMigrationService extends Disposable implements ICustom
 				storage: PromptsStorage.user,
 				name: reference.displayLabel,
 				source: reference.rawValue,
-				canonicalId: reference.canonicalId,
+				canonicalId: reference.canonicalId
 			}));
 	}
 
-	private async computePluginMarketplaceMigration(sessionResource: URI, provider: ICustomizationMarketplaceManagementProvider): Promise<PluginMarketplaceCustomizationMigration> {
+	private async computePluginMarketplaceMigration(
+		sessionResource: URI,
+		provider: ICustomizationMarketplaceManagementProvider
+	): Promise<PluginMarketplaceCustomizationMigration> {
 		const configuredCandidates = this.getConfiguredPluginMarketplaceCandidates();
 		if (configuredCandidates.length === 0) {
 			return { type: CustomizationMigrationType.PluginMarketplaces, candidates: [] };
 		}
 		try {
-			const providerCanonicalIds = new Set((await provider.list(sessionResource)).flatMap(marketplace => {
-				const canonicalId = this.getProviderMarketplaceCanonicalId(marketplace.source);
-				return canonicalId ? [canonicalId] : [];
-			}));
+			const providerCanonicalIds = new Set(
+				(await provider.list(sessionResource)).flatMap(marketplace => {
+					const canonicalId = this.getProviderMarketplaceCanonicalId(marketplace.source);
+					return canonicalId ? [canonicalId] : [];
+				})
+			);
 			return {
 				type: CustomizationMigrationType.PluginMarketplaces,
-				candidates: configuredCandidates.filter(candidate => !providerCanonicalIds.has(candidate.canonicalId)),
+				candidates: configuredCandidates.filter(candidate => !providerCanonicalIds.has(candidate.canonicalId))
 			};
 		} catch (error) {
 			return {
 				type: CustomizationMigrationType.PluginMarketplaces,
 				candidates: [],
-				discoveryError: error instanceof Error ? error : new Error(String(error)),
+				discoveryError: error instanceof Error ? error : new Error(String(error))
 			};
 		}
 	}
@@ -446,8 +553,8 @@ export class CustomizationMigrationService extends Disposable implements ICustom
 		}
 		const kind = source.slice(0, separator).toLowerCase();
 		const value = source.slice(separator + 2);
-		const reference = parseMarketplaceReferences([value])[0]
-			?? (kind === 'directory' ? parseMarketplaceReferences([URI.file(value).toString()])[0] : undefined);
+		const reference =
+			parseMarketplaceReferences([value])[0] ?? (kind === 'directory' ? parseMarketplaceReferences([URI.file(value).toString()])[0] : undefined);
 		return reference?.canonicalId;
 	}
 

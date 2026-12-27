@@ -34,7 +34,7 @@ import { ensureNoDisposablesAreLeakedInTestSuite } from '../common/utils.js';
 		await rm(root, { recursive: true, force: true });
 	});
 
-	async function markReady(kind: typeof cache.nodeCompileCacheKinds[number]): Promise<void> {
+	async function markReady(kind: (typeof cache.nodeCompileCacheKinds)[number]): Promise<void> {
 		await mkdir(join(root, kind), { recursive: true });
 		await writeFile(join(root, kind, '.ready'), '');
 	}
@@ -48,7 +48,9 @@ import { ensureNoDisposablesAreLeakedInTestSuite } from '../common/utils.js';
 		const lastKind = cache.nodeCompileCacheKinds.at(-1)!;
 		await Promise.all(cache.nodeCompileCacheKinds.filter(kind => kind !== lastKind).map(kind => markReady(kind)));
 		let completed = false;
-		const pending = cache.waitForNodeCompileCacheReady().then(() => { completed = true; });
+		const pending = cache.waitForNodeCompileCacheReady().then(() => {
+			completed = true;
+		});
 		await new Promise<void>(resolve => setImmediate(resolve));
 		const completedBeforeLastMarker = completed;
 		try {

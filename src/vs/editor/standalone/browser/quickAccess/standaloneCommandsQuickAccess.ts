@@ -22,8 +22,9 @@ import { KeybindingWeight } from '../../../../platform/keybinding/common/keybind
 import { IQuickInputService } from '../../../../platform/quickinput/common/quickInput.js';
 
 export class StandaloneCommandsQuickAccessProvider extends AbstractEditorCommandsQuickAccessProvider {
-
-	protected get activeTextEditorControl(): IEditor | undefined { return this.codeEditorService.getFocusedCodeEditor() ?? undefined; }
+	protected get activeTextEditorControl(): IEditor | undefined {
+		return this.codeEditorService.getFocusedCodeEditor() ?? undefined;
+	}
 
 	constructor(
 		@IInstantiationService instantiationService: IInstantiationService,
@@ -50,7 +51,6 @@ export class StandaloneCommandsQuickAccessProvider extends AbstractEditorCommand
 }
 
 export class GotoLineAction extends EditorAction {
-
 	static readonly ID = 'editor.action.quickCommand';
 
 	constructor() {

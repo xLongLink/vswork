@@ -7,7 +7,10 @@ import * as dom from '../../../../base/browser/dom.js';
 import { IActionViewItem } from '../../../../base/browser/ui/actionbar/actionbar.js';
 import { IAction } from '../../../../base/common/actions.js';
 import { CancellationToken } from '../../../../base/common/cancellation.js';
-import { DropdownWithPrimaryActionViewItem, IDropdownWithPrimaryActionViewItemOptions } from '../../../../platform/actions/browser/dropdownWithPrimaryActionViewItem.js';
+import {
+	DropdownWithPrimaryActionViewItem,
+	IDropdownWithPrimaryActionViewItemOptions
+} from '../../../../platform/actions/browser/dropdownWithPrimaryActionViewItem.js';
 import { IMenu, IMenuService, MenuId, MenuItemAction } from '../../../../platform/actions/common/actions.js';
 import { IContextKeyService } from '../../../../platform/contextkey/common/contextkey.js';
 import { IContextMenuService } from '../../../../platform/contextview/browser/contextView.js';
@@ -52,7 +55,19 @@ export class TerminalEditorDropdownWithPrimaryActionViewItem extends DropdownWit
 		@IThemeService themeService: IThemeService,
 		@IAccessibilityService accessibilityService: IAccessibilityService
 	) {
-		super(primaryAction, dropdownAction, dropdownMenuActions, className, options, contextMenuProvider, keybindingService, notificationService, contextKeyService, themeService, accessibilityService);
+		super(
+			primaryAction,
+			dropdownAction,
+			dropdownMenuActions,
+			className,
+			options,
+			contextMenuProvider,
+			keybindingService,
+			notificationService,
+			contextKeyService,
+			themeService,
+			accessibilityService
+		);
 	}
 
 	setOnDidDispose(fn: () => void): void {
@@ -66,7 +81,6 @@ export class TerminalEditorDropdownWithPrimaryActionViewItem extends DropdownWit
 }
 
 export class TerminalEditor extends EditorPane {
-
 	private _editorInstanceElement: HTMLElement | undefined;
 	private _overflowGuardElement: HTMLElement | undefined;
 
@@ -104,12 +118,14 @@ export class TerminalEditor extends EditorPane {
 		this._dropdownMenu = this._register(menuService.createMenu(MenuId.TerminalNewDropdownContext, contextKeyService));
 		this._instanceMenu = this._register(menuService.createMenu(MenuId.TerminalInstanceContext, contextKeyService));
 		this._register(this._terminalProfileService.onDidChangeAvailableProfiles(profiles => this._updateTabActionBar(profiles)));
-		this._register(toDisposable(() => {
-			for (const dropdown of Array.from(this._newDropdowns)) {
-				dropdown.dispose();
-			}
-			this._newDropdowns.clear();
-		}));
+		this._register(
+			toDisposable(() => {
+				for (const dropdown of Array.from(this._newDropdowns)) {
+					dropdown.dispose();
+				}
+				this._newDropdowns.clear();
+			})
+		);
 	}
 
 	override async setInput(newInput: TerminalEditorInput, options: IEditorOptions | undefined, context: IEditorOpenContext, token: CancellationToken) {
@@ -164,25 +180,26 @@ export class TerminalEditor extends EditorPane {
 		if (!this._editorInstanceElement) {
 			return;
 		}
-		this._register(dom.addDisposableListener(this._editorInstanceElement, 'mousedown', async (event: MouseEvent) => {
-			const terminal = isLinux && event.button === 1 ? this._editorInput?.terminalInstance : this._terminalEditorService.activeInstance;
-			if (this._terminalEditorService.instances.length > 0 && terminal) {
-				const result = await terminal.handleMouseEvent(event, this._instanceMenu);
-				if (typeof result === 'object' && result.cancelContextMenu) {
-					this._cancelContextMenu = true;
+		this._register(
+			dom.addDisposableListener(this._editorInstanceElement, 'mousedown', async (event: MouseEvent) => {
+				const terminal = isLinux && event.button === 1 ? this._editorInput?.terminalInstance : this._terminalEditorService.activeInstance;
+				if (this._terminalEditorService.instances.length > 0 && terminal) {
+					const result = await terminal.handleMouseEvent(event, this._instanceMenu);
+					if (typeof result === 'object' && result.cancelContextMenu) {
+						this._cancelContextMenu = true;
+					}
 				}
-			}
-		}));
-		this._register(dom.addDisposableListener(this._editorInstanceElement, 'contextmenu', (event: MouseEvent) => {
-			const rightClickBehavior = this._terminalConfigurationService.config.rightClickBehavior;
-			if (rightClickBehavior === 'nothing' && !event.shiftKey) {
-				event.preventDefault();
-				event.stopImmediatePropagation();
-				this._cancelContextMenu = false;
-				return;
-			}
-			else
-				if (!this._cancelContextMenu && rightClickBehavior !== 'copyPaste' && rightClickBehavior !== 'paste') {
+			})
+		);
+		this._register(
+			dom.addDisposableListener(this._editorInstanceElement, 'contextmenu', (event: MouseEvent) => {
+				const rightClickBehavior = this._terminalConfigurationService.config.rightClickBehavior;
+				if (rightClickBehavior === 'nothing' && !event.shiftKey) {
+					event.preventDefault();
+					event.stopImmediatePropagation();
+					this._cancelContextMenu = false;
+					return;
+				} else if (!this._cancelContextMenu && rightClickBehavior !== 'copyPaste' && rightClickBehavior !== 'paste') {
 					if (!this._cancelContextMenu) {
 						openContextMenu(this.window, event, this._editorInput?.terminalInstance, this._instanceMenu, this._contextMenuService);
 					}
@@ -190,13 +207,22 @@ export class TerminalEditor extends EditorPane {
 					event.stopImmediatePropagation();
 					this._cancelContextMenu = false;
 				}
-		}));
+			})
+		);
 	}
 
 	private _updateTabActionBar(profiles: ITerminalProfile[]): void {
 		for (const dropdown of this._newDropdowns) {
 			dropdown.actionDisposables.clear();
-			const actions = getTerminalActionBarArgs(TerminalLocation.Editor, profiles, this._getDefaultProfileName(), this._terminalProfileService.contributedProfiles, this._terminalService, this._dropdownMenu, dropdown.actionDisposables);
+			const actions = getTerminalActionBarArgs(
+				TerminalLocation.Editor,
+				profiles,
+				this._getDefaultProfileName(),
+				this._terminalProfileService.contributedProfiles,
+				this._terminalService,
+				this._dropdownMenu,
+				dropdown.actionDisposables
+			);
 			dropdown.update(actions.dropdownAction, actions.dropdownMenuActions);
 		}
 	}
@@ -221,7 +247,15 @@ export class TerminalEditor extends EditorPane {
 				if (action instanceof MenuItemAction) {
 					const location = { viewColumn: ACTIVE_GROUP };
 					const actionDisposables = new DisposableStore();
-					const actions = getTerminalActionBarArgs(location, this._terminalProfileService.availableProfiles, this._getDefaultProfileName(), this._terminalProfileService.contributedProfiles, this._terminalService, this._dropdownMenu, actionDisposables);
+					const actions = getTerminalActionBarArgs(
+						location,
+						this._terminalProfileService.availableProfiles,
+						this._getDefaultProfileName(),
+						this._terminalProfileService.contributedProfiles,
+						this._terminalService,
+						this._dropdownMenu,
+						actionDisposables
+					);
 					const dropdown = this._instantiationService.createInstance(
 						TerminalEditorDropdownWithPrimaryActionViewItem,
 						action,

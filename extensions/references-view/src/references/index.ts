@@ -8,10 +8,13 @@ import { SymbolsTree } from '../tree';
 import { FileItem, ReferenceItem, ReferencesModel, ReferencesTreeInput } from './model';
 
 export function register(tree: SymbolsTree, context: vscode.ExtensionContext): void {
-
 	function findLocations(title: string, command: string) {
 		if (vscode.window.activeTextEditor) {
-			const input = new ReferencesTreeInput(title, new vscode.Location(vscode.window.activeTextEditor.document.uri, vscode.window.activeTextEditor.selection.active), command);
+			const input = new ReferencesTreeInput(
+				title,
+				new vscode.Location(vscode.window.activeTextEditor.document.uri, vscode.window.activeTextEditor.selection.active),
+				command
+			);
 			tree.setInput(input);
 		}
 	}
@@ -24,9 +27,8 @@ export function register(tree: SymbolsTree, context: vscode.ExtensionContext): v
 		vscode.commands.registerCommand('references-view.removeReferenceItem', removeReferenceItem),
 		vscode.commands.registerCommand('references-view.copy', copyCommand),
 		vscode.commands.registerCommand('references-view.copyAll', copyAllCommand),
-		vscode.commands.registerCommand('references-view.copyPath', copyPathCommand),
+		vscode.commands.registerCommand('references-view.copyPath', copyPathCommand)
 	);
-
 
 	// --- references.preferredLocation setting
 
@@ -42,10 +44,18 @@ export function register(tree: SymbolsTree, context: vscode.ExtensionContext): v
 		showReferencesDisposable = undefined;
 
 		if (value === 'view') {
-			showReferencesDisposable = vscode.commands.registerCommand('editor.action.showReferences', async (uri: vscode.Uri, position: vscode.Position, locations: vscode.Location[]) => {
-				const input = new ReferencesTreeInput(vscode.l10n.t('References'), new vscode.Location(uri, position), 'vscode.executeReferenceProvider', locations);
-				tree.setInput(input);
-			});
+			showReferencesDisposable = vscode.commands.registerCommand(
+				'editor.action.showReferences',
+				async (uri: vscode.Uri, position: vscode.Position, locations: vscode.Location[]) => {
+					const input = new ReferencesTreeInput(
+						vscode.l10n.t('References'),
+						new vscode.Location(uri, position),
+						'vscode.executeReferenceProvider',
+						locations
+					);
+					tree.setInput(input);
+				}
+			);
 		}
 	}
 	context.subscriptions.push(vscode.workspace.onDidChangeConfiguration(updateShowReferences));
@@ -68,7 +78,6 @@ function removeReferenceItem(item: FileItem | ReferenceItem | unknown) {
 		item.remove();
 	}
 }
-
 
 async function copyCommand(item: ReferencesModel | ReferenceItem | FileItem | unknown) {
 	let val: string | undefined;

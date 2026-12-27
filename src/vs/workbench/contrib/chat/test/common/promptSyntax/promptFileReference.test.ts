@@ -37,11 +37,9 @@ class ExpectedReference {
 
 	constructor(
 		dirname: URI,
-		public readonly ref: IBodyFileReference,
+		public readonly ref: IBodyFileReference
 	) {
-		this.uri = (ref.content.startsWith('/'))
-			? URI.file(ref.content)
-			: URI.joinPath(dirname, ref.content);
+		this.uri = ref.content.startsWith('/') ? URI.file(ref.content) : URI.joinPath(dirname, ref.content);
 	}
 
 	/**
@@ -72,7 +70,7 @@ class TestPromptFileReference extends Disposable {
 		private readonly rootFileUri: URI,
 		private readonly expectedReferences: ExpectedReference[],
 		@IFileService private readonly fileService: IFileService,
-		@IInstantiationService private readonly instantiationService: IInstantiationService,
+		@IInstantiationService private readonly instantiationService: IInstantiationService
 	) {
 		super();
 
@@ -112,8 +110,8 @@ class TestPromptFileReference extends Disposable {
 			this.expectedReferences.length,
 			[
 				`\nExpected(${this.expectedReferences.length}): [\n ${this.expectedReferences.join('\n ')}\n]`,
-				`Received(${resolvedReferences.length}): [\n ${resolvedReferences.join('\n ')}\n]`,
-			].join('\n'),
+				`Received(${resolvedReferences.length}): [\n ${resolvedReferences.join('\n ')}\n]`
+			].join('\n')
 		);
 
 		const result: any = {};
@@ -142,32 +140,22 @@ class TestPromptFileReference extends Disposable {
  * @param startColumnNumber The expected start column number of the file reference.
  */
 function createFileReference(filePath: string, lineNumber: number, startColumnNumber: number): IBodyFileReference {
-	const range = new Range(
-		lineNumber,
-		startColumnNumber + '#file:'.length,
-		lineNumber,
-		startColumnNumber + '#file:'.length + filePath.length,
-	);
+	const range = new Range(lineNumber, startColumnNumber + '#file:'.length, lineNumber, startColumnNumber + '#file:'.length + filePath.length);
 
 	return {
 		range,
 		content: filePath,
-		isMarkdownLink: false,
+		isMarkdownLink: false
 	};
 }
 
 function createMarkdownReference(lineNumber: number, startColumnNumber: number, firstSeg: string, secondSeg: string): IBodyFileReference {
-	const range = new Range(
-		lineNumber,
-		startColumnNumber + firstSeg.length + 1,
-		lineNumber,
-		startColumnNumber + firstSeg.length + secondSeg.length - 1,
-	);
+	const range = new Range(lineNumber, startColumnNumber + firstSeg.length + 1, lineNumber, startColumnNumber + firstSeg.length + secondSeg.length - 1);
 
 	return {
 		range,
 		content: secondSeg.substring(1, secondSeg.length - 1),
-		isMarkdownLink: true,
+		isMarkdownLink: true
 	};
 }
 
@@ -179,18 +167,17 @@ suite('PromptFileReference', function () {
 		const nullPolicyService = new NullPolicyService();
 		const nullLogService = testDisposables.add(new NullLogService());
 		const nullFileService = testDisposables.add(new FileService(nullLogService));
-		const nullConfigService = testDisposables.add(new ConfigurationService(
-			URI.file('/config.json'),
-			nullFileService,
-			nullPolicyService,
-			nullLogService,
-		));
+		const nullConfigService = testDisposables.add(new ConfigurationService(URI.file('/config.json'), nullFileService, nullPolicyService, nullLogService));
 		instantiationService = testDisposables.add(new TestInstantiationService());
 
 		instantiationService.stub(IFileService, nullFileService);
 		instantiationService.stub(ILogService, nullLogService);
 		instantiationService.stub(IConfigurationService, nullConfigService);
-		instantiationService.stub(IModelService, { getModel() { return null; } });
+		instantiationService.stub(IModelService, {
+			getModel() {
+				return null;
+			}
+		});
 		instantiationService.stub(ILanguageService, {
 			guessLanguageIdByFilepathOrFirstLine(uri: URI) {
 				return getPromptFileType(uri) ?? null;
@@ -203,181 +190,64 @@ suite('PromptFileReference', function () {
 		const rootFolder = `/${rootFolderName}`;
 		const rootUri = toUri(rootFolder);
 
-		const test = testDisposables.add(instantiationService.createInstance(TestPromptFileReference,
-			/**
-			 * The file structure to be created on the disk for the test.
-			 */
-			[{
-				name: rootFolderName,
-				children: [
-					{
-						name: 'file1.prompt.md',
-						contents: '## Some Header\nsome contents\n ',
-					},
-					{
-						name: 'file2.prompt.md',
-						contents: '## Files\n\t- this file #file:folder1/file3.prompt.md \n\t- also this [file4.prompt.md](./folder1/some-other-folder/file4.prompt.md) please!\n ',
-					},
-					{
-						name: 'folder1',
-						children: [
-							{
-								name: 'file3.prompt.md',
-								contents: `\n[](./some-other-folder/non-existing-folder)\n\t- some seemingly random #file:${rootFolder}/folder1/some-other-folder/yetAnotherFolder🤭/another-file.prompt.md contents\n some more\t content`,
-							},
-							{
-								name: 'some-other-folder',
-								children: [
-									{
-										name: 'file4.prompt.md',
-										contents: 'this file has a non-existing #file:./some-non-existing/file.prompt.md\t\treference\n\n\nand some\n non-prompt #file:./some-non-prompt-file.md\t\t \t[](../../folder1/)\t',
-									},
-									{
-										name: 'file.txt',
-										contents: 'contents of a non-prompt-snippet file',
-									},
-									{
-										name: 'yetAnotherFolder🤭',
-										children: [
-											{
-												name: 'another-file.prompt.md',
-												contents: `[caption](${rootFolder}/folder1/some-other-folder)\nanother-file.prompt.md contents\t [#file:file.txt](../file.txt)`,
-											},
-											{
-												name: 'one_more_file_just_in_case.prompt.md',
-												contents: 'one_more_file_just_in_case.prompt.md contents',
-											},
-										],
-									},
-								],
-							},
-						],
-					},
-				],
-			}],
-			/**
-			 * The root file path to start the resolve process from.
-			 */
-			toUri(`/${rootFolderName}/file2.prompt.md`),
-			/**
-			 * The expected references to be resolved.
-			 */
-			[
-				new ExpectedReference(
-					rootUri,
-					createFileReference('folder1/file3.prompt.md', 2, 14),
-				),
-				new ExpectedReference(
-					rootUri,
-					createMarkdownReference(
-						3, 14,
-						'[file4.prompt.md]', '(./folder1/some-other-folder/file4.prompt.md)',
-					),
-				),
-			]
-		));
-
-		await test.run();
-	});
-
-
-	suite('metadata', () => {
-		test('tools', async function () {
-			const rootFolderName = 'resolves-nested-file-references';
-			const rootFolder = `/${rootFolderName}`;
-			const rootUri = toUri(rootFolder);
-
-			const test = testDisposables.add(instantiationService.createInstance(TestPromptFileReference,
+		const test = testDisposables.add(
+			instantiationService.createInstance(
+				TestPromptFileReference,
 				/**
 				 * The file structure to be created on the disk for the test.
 				 */
-				[{
-					name: rootFolderName,
-					children: [
-						{
-							name: 'file1.prompt.md',
-							contents: [
-								'## Some Header',
-								'some contents',
-								' ',
-							],
-						},
-						{
-							name: 'file2.prompt.md',
-							contents: [
-								'---',
-								'description: \'Root prompt description.\'',
-								'tools: [\'my-tool1\']',
-								'agent: "agent" ',
-								'---',
-								'## Files',
-								'\t- this file #file:folder1/file3.prompt.md ',
-								'\t- also this [file4.prompt.md](./folder1/some-other-folder/file4.prompt.md) please!',
-								' ',
-							],
-						},
-						{
-							name: 'folder1',
-							children: [
-								{
-									name: 'file3.prompt.md',
-									contents: [
-										'---',
-										'tools: [ \'my-tool1\' , ]',
-										'---',
-										'',
-										'[](./some-other-folder/non-existing-folder)',
-										`\t- some seemingly random #file:${rootFolder}/folder1/some-other-folder/yetAnotherFolder🤭/another-file.prompt.md contents`,
-										' some more\t content',
-									],
-								},
-								{
-									name: 'some-other-folder',
-									children: [
-										{
-											name: 'file4.prompt.md',
-											contents: [
-												'---',
-												'tools: [\'my-tool1\', "my-tool2", true, , ]',
-												'something: true',
-												'agent: \'ask\'\t',
-												'---',
-												'this file has a non-existing #file:./some-non-existing/file.prompt.md\t\treference',
-												'',
-												'',
-												'and some',
-												' non-prompt #file:./some-non-prompt-file.md\t\t \t[](../../folder1/)\t',
-											],
-										},
-										{
-											name: 'file.txt',
-											contents: 'contents of a non-prompt-snippet file',
-										},
-										{
-											name: 'yetAnotherFolder🤭',
-											children: [
-												{
-													name: 'another-file.prompt.md',
-													contents: [
-														'---',
-														'tools: [\'my-tool3\', "my-tool2" ]',
-														'---',
-														`[](${rootFolder}/folder1/some-other-folder)`,
-														'another-file.prompt.md contents\t [#file:file.txt](../file.txt)',
-													],
-												},
-												{
-													name: 'one_more_file_just_in_case.prompt.md',
-													contents: 'one_more_file_just_in_case.prompt.md contents',
-												},
-											],
-										},
-									],
-								},
-							],
-						},
-					],
-				}],
+				[
+					{
+						name: rootFolderName,
+						children: [
+							{
+								name: 'file1.prompt.md',
+								contents: '## Some Header\nsome contents\n '
+							},
+							{
+								name: 'file2.prompt.md',
+								contents:
+									'## Files\n\t- this file #file:folder1/file3.prompt.md \n\t- also this [file4.prompt.md](./folder1/some-other-folder/file4.prompt.md) please!\n '
+							},
+							{
+								name: 'folder1',
+								children: [
+									{
+										name: 'file3.prompt.md',
+										contents: `\n[](./some-other-folder/non-existing-folder)\n\t- some seemingly random #file:${rootFolder}/folder1/some-other-folder/yetAnotherFolder🤭/another-file.prompt.md contents\n some more\t content`
+									},
+									{
+										name: 'some-other-folder',
+										children: [
+											{
+												name: 'file4.prompt.md',
+												contents:
+													'this file has a non-existing #file:./some-non-existing/file.prompt.md\t\treference\n\n\nand some\n non-prompt #file:./some-non-prompt-file.md\t\t \t[](../../folder1/)\t'
+											},
+											{
+												name: 'file.txt',
+												contents: 'contents of a non-prompt-snippet file'
+											},
+											{
+												name: 'yetAnotherFolder🤭',
+												children: [
+													{
+														name: 'another-file.prompt.md',
+														contents: `[caption](${rootFolder}/folder1/some-other-folder)\nanother-file.prompt.md contents\t [#file:file.txt](../file.txt)`
+													},
+													{
+														name: 'one_more_file_just_in_case.prompt.md',
+														contents: 'one_more_file_just_in_case.prompt.md contents'
+													}
+												]
+											}
+										]
+									}
+								]
+							}
+						]
+					}
+				],
 				/**
 				 * The root file path to start the resolve process from.
 				 */
@@ -386,19 +256,125 @@ suite('PromptFileReference', function () {
 				 * The expected references to be resolved.
 				 */
 				[
-					new ExpectedReference(
-						rootUri,
-						createFileReference('folder1/file3.prompt.md', 7, 14),
-					),
-					new ExpectedReference(
-						rootUri,
-						createMarkdownReference(
-							8, 14,
-							'[file4.prompt.md]', '(./folder1/some-other-folder/file4.prompt.md)',
-						),
-					),
+					new ExpectedReference(rootUri, createFileReference('folder1/file3.prompt.md', 2, 14)),
+					new ExpectedReference(rootUri, createMarkdownReference(3, 14, '[file4.prompt.md]', '(./folder1/some-other-folder/file4.prompt.md)'))
 				]
-			));
+			)
+		);
+
+		await test.run();
+	});
+
+	suite('metadata', () => {
+		test('tools', async function () {
+			const rootFolderName = 'resolves-nested-file-references';
+			const rootFolder = `/${rootFolderName}`;
+			const rootUri = toUri(rootFolder);
+
+			const test = testDisposables.add(
+				instantiationService.createInstance(
+					TestPromptFileReference,
+					/**
+					 * The file structure to be created on the disk for the test.
+					 */
+					[
+						{
+							name: rootFolderName,
+							children: [
+								{
+									name: 'file1.prompt.md',
+									contents: ['## Some Header', 'some contents', ' ']
+								},
+								{
+									name: 'file2.prompt.md',
+									contents: [
+										'---',
+										`description: 'Root prompt description.'`,
+										`tools: ['my-tool1']`,
+										'agent: "agent" ',
+										'---',
+										'## Files',
+										'\t- this file #file:folder1/file3.prompt.md ',
+										'\t- also this [file4.prompt.md](./folder1/some-other-folder/file4.prompt.md) please!',
+										' '
+									]
+								},
+								{
+									name: 'folder1',
+									children: [
+										{
+											name: 'file3.prompt.md',
+											contents: [
+												'---',
+												`tools: [ 'my-tool1' , ]`,
+												'---',
+												'',
+												'[](./some-other-folder/non-existing-folder)',
+												`\t- some seemingly random #file:${rootFolder}/folder1/some-other-folder/yetAnotherFolder🤭/another-file.prompt.md contents`,
+												' some more\t content'
+											]
+										},
+										{
+											name: 'some-other-folder',
+											children: [
+												{
+													name: 'file4.prompt.md',
+													contents: [
+														'---',
+														'tools: [\'my-tool1\', "my-tool2", true, , ]',
+														'something: true',
+														`agent: 'ask'\t`,
+														'---',
+														'this file has a non-existing #file:./some-non-existing/file.prompt.md\t\treference',
+														'',
+														'',
+														'and some',
+														' non-prompt #file:./some-non-prompt-file.md\t\t \t[](../../folder1/)\t'
+													]
+												},
+												{
+													name: 'file.txt',
+													contents: 'contents of a non-prompt-snippet file'
+												},
+												{
+													name: 'yetAnotherFolder🤭',
+													children: [
+														{
+															name: 'another-file.prompt.md',
+															contents: [
+																'---',
+																'tools: [\'my-tool3\', "my-tool2" ]',
+																'---',
+																`[](${rootFolder}/folder1/some-other-folder)`,
+																'another-file.prompt.md contents\t [#file:file.txt](../file.txt)'
+															]
+														},
+														{
+															name: 'one_more_file_just_in_case.prompt.md',
+															contents: 'one_more_file_just_in_case.prompt.md contents'
+														}
+													]
+												}
+											]
+										}
+									]
+								}
+							]
+						}
+					],
+					/**
+					 * The root file path to start the resolve process from.
+					 */
+					toUri(`/${rootFolderName}/file2.prompt.md`),
+					/**
+					 * The expected references to be resolved.
+					 */
+					[
+						new ExpectedReference(rootUri, createFileReference('folder1/file3.prompt.md', 7, 14)),
+						new ExpectedReference(rootUri, createMarkdownReference(8, 14, '[file4.prompt.md]', '(./folder1/some-other-folder/file4.prompt.md)'))
+					]
+				)
+			);
 
 			const metadata = await test.run();
 
@@ -408,11 +384,10 @@ suite('PromptFileReference', function () {
 					promptType: PromptsType.prompt,
 					agent: 'agent',
 					description: 'Root prompt description.',
-					tools: ['my-tool1'],
+					tools: ['my-tool1']
 				},
-				'Must have correct metadata.',
+				'Must have correct metadata.'
 			);
-
 		});
 
 		suite('applyTo', () => {
@@ -421,90 +396,77 @@ suite('PromptFileReference', function () {
 				const rootFolder = `/${rootFolderName}`;
 				const rootUri = toUri(rootFolder);
 
-				const test = testDisposables.add(instantiationService.createInstance(TestPromptFileReference,
-					/**
-					 * The file structure to be created on the disk for the test.
-					 */
-					[{
-						name: rootFolderName,
-						children: [
+				const test = testDisposables.add(
+					instantiationService.createInstance(
+						TestPromptFileReference,
+						/**
+						 * The file structure to be created on the disk for the test.
+						 */
+						[
 							{
-								name: 'file1.prompt.md',
-								contents: [
-									'## Some Header',
-									'some contents',
-									' ',
-								],
-							},
-							{
-								name: 'file2.prompt.md',
-								contents: [
-									'---',
-									'applyTo: \'**/*\'',
-									'tools: [ \'my-tool12\' , ]',
-									'description: \'Description of my prompt.\'',
-									'---',
-									'## Files',
-									'\t- this file #file:folder1/file3.prompt.md ',
-									'\t- also this [file4.prompt.md](./folder1/some-other-folder/file4.prompt.md) please!',
-									' ',
-								],
-							},
-							{
-								name: 'folder1',
+								name: rootFolderName,
 								children: [
 									{
-										name: 'file3.prompt.md',
-										contents: [
-											'---',
-											'tools: [ \'my-tool1\' , ]',
-											'---',
-											' some more\t content',
-										],
+										name: 'file1.prompt.md',
+										contents: ['## Some Header', 'some contents', ' ']
 									},
 									{
-										name: 'some-other-folder',
+										name: 'file2.prompt.md',
+										contents: [
+											'---',
+											`applyTo: '**/*'`,
+											`tools: [ 'my-tool12' , ]`,
+											`description: 'Description of my prompt.'`,
+											'---',
+											'## Files',
+											'\t- this file #file:folder1/file3.prompt.md ',
+											'\t- also this [file4.prompt.md](./folder1/some-other-folder/file4.prompt.md) please!',
+											' '
+										]
+									},
+									{
+										name: 'folder1',
 										children: [
 											{
-												name: 'file4.prompt.md',
-												contents: [
-													'---',
-													'tools: [\'my-tool1\', "my-tool2", true, , \'my-tool3\' , ]',
-													'something: true',
-													'agent: \'agent\'\t',
-													'---',
-													'',
-													'',
-													'and some more content',
-												],
+												name: 'file3.prompt.md',
+												contents: ['---', `tools: [ 'my-tool1' , ]`, '---', ' some more\t content']
 											},
-										],
-									},
-								],
-							},
+											{
+												name: 'some-other-folder',
+												children: [
+													{
+														name: 'file4.prompt.md',
+														contents: [
+															'---',
+															`tools: ['my-tool1', "my-tool2", true, , 'my-tool3' , ]`,
+															'something: true',
+															`agent: 'agent'\t`,
+															'---',
+															'',
+															'',
+															'and some more content'
+														]
+													}
+												]
+											}
+										]
+									}
+								]
+							}
 						],
-					}],
-					/**
-					 * The root file path to start the resolve process from.
-					 */
-					toUri(`/${rootFolderName}/file2.prompt.md`),
-					/**
-					 * The expected references to be resolved.
-					 */
-					[
-						new ExpectedReference(
-							rootUri,
-							createFileReference('folder1/file3.prompt.md', 7, 14),
-						),
-						new ExpectedReference(
-							rootUri,
-							createMarkdownReference(
-								8, 14,
-								'[file4.prompt.md]', '(./folder1/some-other-folder/file4.prompt.md)',
-							),
-						),
-					]
-				));
+						/**
+						 * The root file path to start the resolve process from.
+						 */
+						toUri(`/${rootFolderName}/file2.prompt.md`),
+						/**
+						 * The expected references to be resolved.
+						 */
+						[
+							new ExpectedReference(rootUri, createFileReference('folder1/file3.prompt.md', 7, 14)),
+							new ExpectedReference(rootUri, createMarkdownReference(8, 14, '[file4.prompt.md]', '(./folder1/some-other-folder/file4.prompt.md)'))
+						]
+					)
+				);
 
 				const metadata = await test.run();
 
@@ -514,103 +476,88 @@ suite('PromptFileReference', function () {
 						promptType: PromptsType.prompt,
 						description: 'Description of my prompt.',
 						tools: ['my-tool12'],
-						applyTo: '**/*',
+						applyTo: '**/*'
 					},
-					'Must have correct metadata.',
+					'Must have correct metadata.'
 				);
-
 			});
-
 
 			test('instructions language', async function () {
 				const rootFolderName = 'resolves-nested-file-references';
 				const rootFolder = `/${rootFolderName}`;
 				const rootUri = toUri(rootFolder);
 
-				const test = testDisposables.add(instantiationService.createInstance(TestPromptFileReference,
-					/**
-					 * The file structure to be created on the disk for the test.
-					 */
-					[{
-						name: rootFolderName,
-						children: [
+				const test = testDisposables.add(
+					instantiationService.createInstance(
+						TestPromptFileReference,
+						/**
+						 * The file structure to be created on the disk for the test.
+						 */
+						[
 							{
-								name: 'file1.prompt.md',
-								contents: [
-									'## Some Header',
-									'some contents',
-									' ',
-								],
-							},
-							{
-								name: 'file2.instructions.md',
-								contents: [
-									'---',
-									'applyTo: \'**/*\'',
-									'tools: [ \'my-tool12\' , ]',
-									'description: \'Description of my instructions file.\'',
-									'---',
-									'## Files',
-									'\t- this file #file:folder1/file3.prompt.md ',
-									'\t- also this [file4.prompt.md](./folder1/some-other-folder/file4.prompt.md) please!',
-									' ',
-								],
-							},
-							{
-								name: 'folder1',
+								name: rootFolderName,
 								children: [
 									{
-										name: 'file3.prompt.md',
-										contents: [
-											'---',
-											'tools: [ \'my-tool1\' , ]',
-											'---',
-											' some more\t content',
-										],
+										name: 'file1.prompt.md',
+										contents: ['## Some Header', 'some contents', ' ']
 									},
 									{
-										name: 'some-other-folder',
+										name: 'file2.instructions.md',
+										contents: [
+											'---',
+											`applyTo: '**/*'`,
+											`tools: [ 'my-tool12' , ]`,
+											`description: 'Description of my instructions file.'`,
+											'---',
+											'## Files',
+											'\t- this file #file:folder1/file3.prompt.md ',
+											'\t- also this [file4.prompt.md](./folder1/some-other-folder/file4.prompt.md) please!',
+											' '
+										]
+									},
+									{
+										name: 'folder1',
 										children: [
 											{
-												name: 'file4.prompt.md',
-												contents: [
-													'---',
-													'tools: [\'my-tool1\', "my-tool2", true, , \'my-tool3\' , ]',
-													'something: true',
-													'agent: \'agent\'\t',
-													'---',
-													'',
-													'',
-													'and some more content',
-												],
+												name: 'file3.prompt.md',
+												contents: ['---', `tools: [ 'my-tool1' , ]`, '---', ' some more\t content']
 											},
-										],
-									},
-								],
-							},
+											{
+												name: 'some-other-folder',
+												children: [
+													{
+														name: 'file4.prompt.md',
+														contents: [
+															'---',
+															`tools: ['my-tool1', "my-tool2", true, , 'my-tool3' , ]`,
+															'something: true',
+															`agent: 'agent'\t`,
+															'---',
+															'',
+															'',
+															'and some more content'
+														]
+													}
+												]
+											}
+										]
+									}
+								]
+							}
 						],
-					}],
-					/**
-					 * The root file path to start the resolve process from.
-					 */
-					toUri(`/${rootFolderName}/file2.instructions.md`),
-					/**
-					 * The expected references to be resolved.
-					 */
-					[
-						new ExpectedReference(
-							rootUri,
-							createFileReference('folder1/file3.prompt.md', 7, 14),
-						),
-						new ExpectedReference(
-							rootUri,
-							createMarkdownReference(
-								8, 14,
-								'[file4.prompt.md]', '(./folder1/some-other-folder/file4.prompt.md)',
-							),
-						),
-					]
-				));
+						/**
+						 * The root file path to start the resolve process from.
+						 */
+						toUri(`/${rootFolderName}/file2.instructions.md`),
+						/**
+						 * The expected references to be resolved.
+						 */
+						[
+							new ExpectedReference(rootUri, createFileReference('folder1/file3.prompt.md', 7, 14)),
+							new ExpectedReference(rootUri, createMarkdownReference(8, 14, '[file4.prompt.md]', '(./folder1/some-other-folder/file4.prompt.md)'))
+						]
+					)
+				);
 
 				const metadata = await test.run();
 
@@ -620,9 +567,9 @@ suite('PromptFileReference', function () {
 						promptType: PromptsType.instructions,
 						applyTo: '**/*',
 						description: 'Description of my instructions file.',
-						tools: ['my-tool12'],
+						tools: ['my-tool12']
 					},
-					'Must have correct metadata.',
+					'Must have correct metadata.'
 				);
 			});
 		});
@@ -633,90 +580,76 @@ suite('PromptFileReference', function () {
 				const rootFolder = `/${rootFolderName}`;
 				const rootUri = toUri(rootFolder);
 
-				const test = testDisposables.add(instantiationService.createInstance(TestPromptFileReference,
-					/**
-					 * The file structure to be created on the disk for the test.
-					 */
-					[{
-						name: rootFolderName,
-						children: [
+				const test = testDisposables.add(
+					instantiationService.createInstance(
+						TestPromptFileReference,
+						/**
+						 * The file structure to be created on the disk for the test.
+						 */
+						[
 							{
-								name: 'file1.prompt.md',
-								contents: [
-									'## Some Header',
-									'some contents',
-									' ',
-								],
-							},
-							{
-								name: 'file2.prompt.md',
-								contents: [
-									'---',
-									'description: \'Description of my prompt.\'',
-									'agent: "ask" ',
-									'---',
-									'## Files',
-									'\t- this file #file:folder1/file3.prompt.md ',
-									'\t- also this [file4.prompt.md](./folder1/some-other-folder/file4.prompt.md) please!',
-									' ',
-								],
-							},
-							{
-								name: 'folder1',
+								name: rootFolderName,
 								children: [
 									{
-										name: 'file3.prompt.md',
-										contents: [
-											'---',
-											'tools: [ \'my-tool1\' , ]',
-											'agent: \'agent\'\t',
-											'---',
-											' some more\t content',
-										],
+										name: 'file1.prompt.md',
+										contents: ['## Some Header', 'some contents', ' ']
 									},
 									{
-										name: 'some-other-folder',
+										name: 'file2.prompt.md',
+										contents: [
+											'---',
+											`description: 'Description of my prompt.'`,
+											'agent: "ask" ',
+											'---',
+											'## Files',
+											'\t- this file #file:folder1/file3.prompt.md ',
+											'\t- also this [file4.prompt.md](./folder1/some-other-folder/file4.prompt.md) please!',
+											' '
+										]
+									},
+									{
+										name: 'folder1',
 										children: [
 											{
-												name: 'file4.prompt.md',
-												contents: [
-													'---',
-													'tools: [\'my-tool1\', "my-tool2", true, , ]',
-													'something: true',
-													'agent: \'ask\'\t',
-													'---',
-													'',
-													'',
-													'and some more content',
-												],
+												name: 'file3.prompt.md',
+												contents: ['---', `tools: [ 'my-tool1' , ]`, `agent: 'agent'\t`, '---', ' some more\t content']
 											},
-										],
-									},
-								],
-							},
+											{
+												name: 'some-other-folder',
+												children: [
+													{
+														name: 'file4.prompt.md',
+														contents: [
+															'---',
+															'tools: [\'my-tool1\', "my-tool2", true, , ]',
+															'something: true',
+															`agent: 'ask'\t`,
+															'---',
+															'',
+															'',
+															'and some more content'
+														]
+													}
+												]
+											}
+										]
+									}
+								]
+							}
 						],
-					}],
-					/**
-					 * The root file path to start the resolve process from.
-					 */
-					toUri(`/${rootFolderName}/file2.prompt.md`),
-					/**
-					 * The expected references to be resolved.
-					 */
-					[
-						new ExpectedReference(
-							rootUri,
-							createFileReference('folder1/file3.prompt.md', 6, 14),
-						),
-						new ExpectedReference(
-							rootUri,
-							createMarkdownReference(
-								7, 14,
-								'[file4.prompt.md]', '(./folder1/some-other-folder/file4.prompt.md)',
-							),
-						),
-					]
-				));
+						/**
+						 * The root file path to start the resolve process from.
+						 */
+						toUri(`/${rootFolderName}/file2.prompt.md`),
+						/**
+						 * The expected references to be resolved.
+						 */
+						[
+							new ExpectedReference(rootUri, createFileReference('folder1/file3.prompt.md', 6, 14)),
+							new ExpectedReference(rootUri, createMarkdownReference(7, 14, '[file4.prompt.md]', '(./folder1/some-other-folder/file4.prompt.md)'))
+						]
+					)
+				);
 
 				const metadata = await test.run();
 
@@ -725,9 +658,9 @@ suite('PromptFileReference', function () {
 					{
 						promptType: PromptsType.prompt,
 						agent: ChatModeKind.Ask,
-						description: 'Description of my prompt.',
+						description: 'Description of my prompt.'
 					},
-					'Must have correct metadata.',
+					'Must have correct metadata.'
 				);
 			});
 
@@ -736,89 +669,76 @@ suite('PromptFileReference', function () {
 				const rootFolder = `/${rootFolderName}`;
 				const rootUri = toUri(rootFolder);
 
-				const test = testDisposables.add(instantiationService.createInstance(TestPromptFileReference,
-					/**
-					 * The file structure to be created on the disk for the test.
-					 */
-					[{
-						name: rootFolderName,
-						children: [
+				const test = testDisposables.add(
+					instantiationService.createInstance(
+						TestPromptFileReference,
+						/**
+						 * The file structure to be created on the disk for the test.
+						 */
+						[
 							{
-								name: 'file1.prompt.md',
-								contents: [
-									'## Some Header',
-									'some contents',
-									' ',
-								],
-							},
-							{
-								name: 'file2.prompt.md',
-								contents: [
-									'---',
-									'description: \'Description of my prompt.\'',
-									'agent:\t\t"edit"\t\t',
-									'---',
-									'## Files',
-									'\t- this file #file:folder1/file3.prompt.md ',
-									'\t- also this [file4.prompt.md](./folder1/some-other-folder/file4.prompt.md) please!',
-									' ',
-								],
-							},
-							{
-								name: 'folder1',
+								name: rootFolderName,
 								children: [
 									{
-										name: 'file3.prompt.md',
-										contents: [
-											'---',
-											'tools: [ \'my-tool1\' , ]',
-											'---',
-											' some more\t content',
-										],
+										name: 'file1.prompt.md',
+										contents: ['## Some Header', 'some contents', ' ']
 									},
 									{
-										name: 'some-other-folder',
+										name: 'file2.prompt.md',
+										contents: [
+											'---',
+											`description: 'Description of my prompt.'`,
+											'agent:\t\t"edit"\t\t',
+											'---',
+											'## Files',
+											'\t- this file #file:folder1/file3.prompt.md ',
+											'\t- also this [file4.prompt.md](./folder1/some-other-folder/file4.prompt.md) please!',
+											' '
+										]
+									},
+									{
+										name: 'folder1',
 										children: [
 											{
-												name: 'file4.prompt.md',
-												contents: [
-													'---',
-													'tools: [\'my-tool1\', "my-tool2", true, , ]',
-													'something: true',
-													'agent: \'agent\'\t',
-													'---',
-													'',
-													'',
-													'and some more content',
-												],
+												name: 'file3.prompt.md',
+												contents: ['---', `tools: [ 'my-tool1' , ]`, '---', ' some more\t content']
 											},
-										],
-									},
-								],
-							},
+											{
+												name: 'some-other-folder',
+												children: [
+													{
+														name: 'file4.prompt.md',
+														contents: [
+															'---',
+															'tools: [\'my-tool1\', "my-tool2", true, , ]',
+															'something: true',
+															`agent: 'agent'\t`,
+															'---',
+															'',
+															'',
+															'and some more content'
+														]
+													}
+												]
+											}
+										]
+									}
+								]
+							}
 						],
-					}],
-					/**
-					 * The root file path to start the resolve process from.
-					 */
-					toUri(`/${rootFolderName}/file2.prompt.md`),
-					/**
-					 * The expected references to be resolved.
-					 */
-					[
-						new ExpectedReference(
-							rootUri,
-							createFileReference('folder1/file3.prompt.md', 6, 14),
-						),
-						new ExpectedReference(
-							rootUri,
-							createMarkdownReference(
-								7, 14,
-								'[file4.prompt.md]', '(./folder1/some-other-folder/file4.prompt.md)',
-							),
-						),
-					]
-				));
+						/**
+						 * The root file path to start the resolve process from.
+						 */
+						toUri(`/${rootFolderName}/file2.prompt.md`),
+						/**
+						 * The expected references to be resolved.
+						 */
+						[
+							new ExpectedReference(rootUri, createFileReference('folder1/file3.prompt.md', 6, 14)),
+							new ExpectedReference(rootUri, createMarkdownReference(7, 14, '[file4.prompt.md]', '(./folder1/some-other-folder/file4.prompt.md)'))
+						]
+					)
+				);
 
 				const metadata = await test.run();
 
@@ -827,11 +747,10 @@ suite('PromptFileReference', function () {
 					{
 						promptType: PromptsType.prompt,
 						agent: ChatModeKind.Edit,
-						description: 'Description of my prompt.',
+						description: 'Description of my prompt.'
 					},
-					'Must have correct metadata.',
+					'Must have correct metadata.'
 				);
-
 			});
 
 			test('agent', async function () {
@@ -839,89 +758,76 @@ suite('PromptFileReference', function () {
 				const rootFolder = `/${rootFolderName}`;
 				const rootUri = toUri(rootFolder);
 
-				const test = testDisposables.add(instantiationService.createInstance(TestPromptFileReference,
-					/**
-					 * The file structure to be created on the disk for the test.
-					 */
-					[{
-						name: rootFolderName,
-						children: [
+				const test = testDisposables.add(
+					instantiationService.createInstance(
+						TestPromptFileReference,
+						/**
+						 * The file structure to be created on the disk for the test.
+						 */
+						[
 							{
-								name: 'file1.prompt.md',
-								contents: [
-									'## Some Header',
-									'some contents',
-									' ',
-								],
-							},
-							{
-								name: 'file2.prompt.md',
-								contents: [
-									'---',
-									'description: \'Description of my prompt.\'',
-									'agent: \t\t "agent" \t\t ',
-									'---',
-									'## Files',
-									'\t- this file #file:folder1/file3.prompt.md ',
-									'\t- also this [file4.prompt.md](./folder1/some-other-folder/file4.prompt.md) please!',
-									' ',
-								],
-							},
-							{
-								name: 'folder1',
+								name: rootFolderName,
 								children: [
 									{
-										name: 'file3.prompt.md',
-										contents: [
-											'---',
-											'tools: [ \'my-tool1\' , ]',
-											'---',
-											' some more\t content',
-										],
+										name: 'file1.prompt.md',
+										contents: ['## Some Header', 'some contents', ' ']
 									},
 									{
-										name: 'some-other-folder',
+										name: 'file2.prompt.md',
+										contents: [
+											'---',
+											`description: 'Description of my prompt.'`,
+											'agent: \t\t "agent" \t\t ',
+											'---',
+											'## Files',
+											'\t- this file #file:folder1/file3.prompt.md ',
+											'\t- also this [file4.prompt.md](./folder1/some-other-folder/file4.prompt.md) please!',
+											' '
+										]
+									},
+									{
+										name: 'folder1',
 										children: [
 											{
-												name: 'file4.prompt.md',
-												contents: [
-													'---',
-													'tools: [\'my-tool1\', "my-tool2", true, , \'my-tool3\' , ]',
-													'something: true',
-													'agent: \'agent\'\t',
-													'---',
-													'',
-													'',
-													'and some more content',
-												],
+												name: 'file3.prompt.md',
+												contents: ['---', `tools: [ 'my-tool1' , ]`, '---', ' some more\t content']
 											},
-										],
-									},
-								],
-							},
+											{
+												name: 'some-other-folder',
+												children: [
+													{
+														name: 'file4.prompt.md',
+														contents: [
+															'---',
+															`tools: ['my-tool1', "my-tool2", true, , 'my-tool3' , ]`,
+															'something: true',
+															`agent: 'agent'\t`,
+															'---',
+															'',
+															'',
+															'and some more content'
+														]
+													}
+												]
+											}
+										]
+									}
+								]
+							}
 						],
-					}],
-					/**
-					 * The root file path to start the resolve process from.
-					 */
-					toUri(`/${rootFolderName}/file2.prompt.md`),
-					/**
-					 * The expected references to be resolved.
-					 */
-					[
-						new ExpectedReference(
-							rootUri,
-							createFileReference('folder1/file3.prompt.md', 6, 14),
-						),
-						new ExpectedReference(
-							rootUri,
-							createMarkdownReference(
-								7, 14,
-								'[file4.prompt.md]', '(./folder1/some-other-folder/file4.prompt.md)',
-							),
-						),
-					]
-				));
+						/**
+						 * The root file path to start the resolve process from.
+						 */
+						toUri(`/${rootFolderName}/file2.prompt.md`),
+						/**
+						 * The expected references to be resolved.
+						 */
+						[
+							new ExpectedReference(rootUri, createFileReference('folder1/file3.prompt.md', 6, 14)),
+							new ExpectedReference(rootUri, createMarkdownReference(7, 14, '[file4.prompt.md]', '(./folder1/some-other-folder/file4.prompt.md)'))
+						]
+					)
+				);
 
 				const metadata = await test.run();
 
@@ -930,11 +836,10 @@ suite('PromptFileReference', function () {
 					{
 						promptType: PromptsType.prompt,
 						agent: ChatModeKind.Agent,
-						description: 'Description of my prompt.',
+						description: 'Description of my prompt.'
 					},
-					'Must have correct metadata.',
+					'Must have correct metadata.'
 				);
-
 			});
 
 			test('no agent', async function () {
@@ -942,89 +847,76 @@ suite('PromptFileReference', function () {
 				const rootFolder = `/${rootFolderName}`;
 				const rootUri = toUri(rootFolder);
 
-				const test = testDisposables.add(instantiationService.createInstance(TestPromptFileReference,
-					/**
-					 * The file structure to be created on the disk for the test.
-					 */
-					[{
-						name: rootFolderName,
-						children: [
+				const test = testDisposables.add(
+					instantiationService.createInstance(
+						TestPromptFileReference,
+						/**
+						 * The file structure to be created on the disk for the test.
+						 */
+						[
 							{
-								name: 'file1.prompt.md',
-								contents: [
-									'## Some Header',
-									'some contents',
-									' ',
-								],
-							},
-							{
-								name: 'file2.prompt.md',
-								contents: [
-									'---',
-									'tools: [ \'my-tool12\' , ]',
-									'description: \'Description of the prompt file.\'',
-									'---',
-									'## Files',
-									'\t- this file #file:folder1/file3.prompt.md ',
-									'\t- also this [file4.prompt.md](./folder1/some-other-folder/file4.prompt.md) please!',
-									' ',
-								],
-							},
-							{
-								name: 'folder1',
+								name: rootFolderName,
 								children: [
 									{
-										name: 'file3.prompt.md',
-										contents: [
-											'---',
-											'tools: [ \'my-tool1\' , ]',
-											'---',
-											' some more\t content',
-										],
+										name: 'file1.prompt.md',
+										contents: ['## Some Header', 'some contents', ' ']
 									},
 									{
-										name: 'some-other-folder',
+										name: 'file2.prompt.md',
+										contents: [
+											'---',
+											`tools: [ 'my-tool12' , ]`,
+											`description: 'Description of the prompt file.'`,
+											'---',
+											'## Files',
+											'\t- this file #file:folder1/file3.prompt.md ',
+											'\t- also this [file4.prompt.md](./folder1/some-other-folder/file4.prompt.md) please!',
+											' '
+										]
+									},
+									{
+										name: 'folder1',
 										children: [
 											{
-												name: 'file4.prompt.md',
-												contents: [
-													'---',
-													'tools: [\'my-tool1\', "my-tool2", true, , \'my-tool3\' , ]',
-													'something: true',
-													'agent: \'agent\'\t',
-													'---',
-													'',
-													'',
-													'and some more content',
-												],
+												name: 'file3.prompt.md',
+												contents: ['---', `tools: [ 'my-tool1' , ]`, '---', ' some more\t content']
 											},
-										],
-									},
-								],
-							},
+											{
+												name: 'some-other-folder',
+												children: [
+													{
+														name: 'file4.prompt.md',
+														contents: [
+															'---',
+															`tools: ['my-tool1', "my-tool2", true, , 'my-tool3' , ]`,
+															'something: true',
+															`agent: 'agent'\t`,
+															'---',
+															'',
+															'',
+															'and some more content'
+														]
+													}
+												]
+											}
+										]
+									}
+								]
+							}
 						],
-					}],
-					/**
-					 * The root file path to start the resolve process from.
-					 */
-					toUri(`/${rootFolderName}/file2.prompt.md`),
-					/**
-					 * The expected references to be resolved.
-					 */
-					[
-						new ExpectedReference(
-							rootUri,
-							createFileReference('folder1/file3.prompt.md', 6, 14),
-						),
-						new ExpectedReference(
-							rootUri,
-							createMarkdownReference(
-								7, 14,
-								'[file4.prompt.md]', '(./folder1/some-other-folder/file4.prompt.md)',
-							),
-						),
-					]
-				));
+						/**
+						 * The root file path to start the resolve process from.
+						 */
+						toUri(`/${rootFolderName}/file2.prompt.md`),
+						/**
+						 * The expected references to be resolved.
+						 */
+						[
+							new ExpectedReference(rootUri, createFileReference('folder1/file3.prompt.md', 6, 14)),
+							new ExpectedReference(rootUri, createMarkdownReference(7, 14, '[file4.prompt.md]', '(./folder1/some-other-folder/file4.prompt.md)'))
+						]
+					)
+				);
 
 				const metadata = await test.run();
 
@@ -1033,11 +925,10 @@ suite('PromptFileReference', function () {
 					{
 						promptType: PromptsType.prompt,
 						tools: ['my-tool12'],
-						description: 'Description of the prompt file.',
+						description: 'Description of the prompt file.'
 					},
-					'Must have correct metadata.',
+					'Must have correct metadata.'
 				);
-
 			});
 		});
 	});

@@ -24,15 +24,18 @@ import { ILogService } from '../../../platform/log/common/log.js';
 import { IWorkbenchAssignmentService } from '../../../workbench/services/assignment/common/assignmentService.js';
 import { registerExperimentTreatments } from '../../../workbench/services/assignment/common/experimentTreatments.js';
 
-const openInVSCodeIcon = registerIcon('open-in-vscode', Codicon.vscode, localize('openInVSCodeIcon', "Icon for the Open in VS Code button in the title bar."));
-const openInVSCodeInsidersIcon = registerIcon('open-in-vscode-insiders', Codicon.vscodeInsiders, localize('openInVSCodeInsidersIcon', "Icon for the Open in VS Code Insiders button in the title bar."));
+const openInVSCodeIcon = registerIcon('open-in-vscode', Codicon.vscode, localize('openInVSCodeIcon', 'Icon for the Open in VS Code button in the title bar.'));
+const openInVSCodeInsidersIcon = registerIcon(
+	'open-in-vscode-insiders',
+	Codicon.vscodeInsiders,
+	localize('openInVSCodeInsidersIcon', 'Icon for the Open in VS Code Insiders button in the title bar.')
+);
 
 /**
  * Renders the "Open in VS Code" titlebar entry as an icon-only button that may
  * expand to reveal a label on hover, and always does so on keyboard focus.
  */
 export class OpenInVSCodeTitleBarWidget extends BaseActionViewItem {
-
 	private expansionTreatmentResolved = false;
 	private isHovered = false;
 
@@ -46,14 +49,16 @@ export class OpenInVSCodeTitleBarWidget extends BaseActionViewItem {
 		@IConfigurationService private readonly configurationService: IConfigurationService,
 		@ITelemetryService private readonly telemetryService: ITelemetryService,
 		@IWorkbenchAssignmentService private readonly assignmentService: IWorkbenchAssignmentService,
-		@ILogService private readonly logService: ILogService,
+		@ILogService private readonly logService: ILogService
 	) {
 		super(undefined, action, options);
-		this._register(this.configurationService.onDidChangeConfiguration(e => {
-			if (e.affectsConfiguration(AGENTS_WINDOW_TITLE_BAR_ICONS_SETTING)) {
-				this.updateIcon();
-			}
-		}));
+		this._register(
+			this.configurationService.onDidChangeConfiguration(e => {
+				if (e.affectsConfiguration(AGENTS_WINDOW_TITLE_BAR_ICONS_SETTING)) {
+					this.updateIcon();
+				}
+			})
+		);
 	}
 
 	override render(container: HTMLElement): void {
@@ -64,28 +69,34 @@ export class OpenInVSCodeTitleBarWidget extends BaseActionViewItem {
 		if (this.productService.quality) {
 			container.setAttribute('data-product-quality', this.productService.quality);
 		}
-		this._register(addDisposableListener(container, EventType.MOUSE_ENTER, () => {
-			this.isHovered = true;
-			this.logExpansionExperimentTrigger();
-		}));
-		this._register(addDisposableListener(container, EventType.MOUSE_LEAVE, () => {
-			this.isHovered = false;
-		}));
-		this._register(registerExperimentTreatments<boolean>(
-			[AGENTS_WINDOW_SWITCHER_EXPAND_ON_HOVER_TREATMENT],
-			'OpenInVSCodeTitleBarWidget',
-			([expandOnHover]) => {
-				this.expansionTreatmentResolved = true;
+		this._register(
+			addDisposableListener(container, EventType.MOUSE_ENTER, () => {
+				this.isHovered = true;
 				this.logExpansionExperimentTrigger();
-				container.classList.toggle('expand-on-hover', expandOnHover ?? true);
-			},
-			this.assignmentService,
-			this.logService,
-			value => typeof value === 'boolean',
-		));
+			})
+		);
+		this._register(
+			addDisposableListener(container, EventType.MOUSE_LEAVE, () => {
+				this.isHovered = false;
+			})
+		);
+		this._register(
+			registerExperimentTreatments<boolean>(
+				[AGENTS_WINDOW_SWITCHER_EXPAND_ON_HOVER_TREATMENT],
+				'OpenInVSCodeTitleBarWidget',
+				([expandOnHover]) => {
+					this.expansionTreatmentResolved = true;
+					this.logExpansionExperimentTrigger();
+					container.classList.toggle('expand-on-hover', expandOnHover ?? true);
+				},
+				this.assignmentService,
+				this.logService,
+				value => typeof value === 'boolean'
+			)
+		);
 
 		const label = this.action.label;
-		const hoverText = this.keybindingService.appendKeybinding(localize('openInVSCodeHover', "Open in VS Code Editor Window"), this.keybindingCommandId);
+		const hoverText = this.keybindingService.appendKeybinding(localize('openInVSCodeHover', 'Open in VS Code Editor Window'), this.keybindingCommandId);
 		container.setAttribute('aria-label', hoverText);
 		this._register(this.hoverService.setupManagedHover(this.options.hoverDelegate ?? getDefaultHoverDelegate('element'), container, hoverText));
 

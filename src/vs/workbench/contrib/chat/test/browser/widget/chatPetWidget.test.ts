@@ -27,25 +27,134 @@ import { TestStorageService } from '../../../../../test/common/workbenchTestServ
 import { workbenchInstantiationService } from '../../../../../test/browser/workbenchTestServices.js';
 import { IWorkbenchEnvironmentService } from '../../../../../services/environment/common/environmentService.js';
 import { IHostService } from '../../../../../services/host/browser/host.js';
-import { ChatResponseModelChangeReason, IChatModel, IChatProgressResponseContent, IChatRequestModel, IChatResponseModel, IResponse } from '../../../common/model/chatModel.js';
+import {
+	ChatResponseModelChangeReason,
+	IChatModel,
+	IChatProgressResponseContent,
+	IChatRequestModel,
+	IChatResponseModel,
+	IResponse
+} from '../../../common/model/chatModel.js';
 import { ChatToolInvocation } from '../../../common/model/chatProgressTypes/chatToolInvocation.js';
 import { ChatPetJumpGameModel, IChatPetJumpPlatform, IChatPetJumpWall } from '../../../common/chatPetJumpGame.js';
 import { IChatToolInvocation, ToolConfirmKind } from '../../../common/chatService/chatService.js';
 import { ToolDataSource, ToolInvocationPresentation } from '../../../common/tools/languageModelToolsService.js';
-import { CHAT_PET_OPEN_ACHIEVEMENTS_COMMAND_ID, chatPetAchievements, ChatPetAccessoryIds, ChatPetAchievementIds, didExplicitlyEnableChatPetAutopilot, disabledChatPetAchievements, getChatPetAchievement, getChatPetAchievementForAccessory, getChatPetAchievementPresentation, isUserAuthoredChatPetCustomization, shouldUnlockChatPetIntegratedBrowserShare } from '../../../browser/chatPetAchievements.js';
+import {
+	CHAT_PET_OPEN_ACHIEVEMENTS_COMMAND_ID,
+	chatPetAchievements,
+	ChatPetAccessoryIds,
+	ChatPetAchievementIds,
+	didExplicitlyEnableChatPetAutopilot,
+	disabledChatPetAchievements,
+	getChatPetAchievement,
+	getChatPetAchievementForAccessory,
+	getChatPetAchievementPresentation,
+	isUserAuthoredChatPetCustomization,
+	shouldUnlockChatPetIntegratedBrowserShare
+} from '../../../browser/chatPetAchievements.js';
 import { ChatPetService, getChatPetVariant } from '../../../browser/chatPetService.js';
 import { CHAT_PET_CHANGE_COLOR_COMMAND_ID, ChatPetColor, getChatPetColoredSprite } from '../../../browser/chatPetColors.js';
 import '../../../browser/widget/media/chat.css';
-import { drawChatPetComposite, drawChatPetPropeller, getChatPetAccessoryImageSource, getChatPetPropellerBounds, hasChatPetAccessoryImageDimensions, hasChatPetBodyImageDimensions, IChatPetFixedOrientationDecoration } from '../../../browser/widget/chatPetAccessoryRenderer.js';
-import { getChatPetAccessoryRigFrame, getChatPetAccessoryRigPose, getChatPetAccessoryTrack, getChatPetAntennaeOcclusionBounds, getChatPetEyeAccessoryAnchor, getChatPetReducedMotionRigFrame } from '../../../browser/widget/chatPetAccessoryRig.js';
+import {
+	drawChatPetComposite,
+	drawChatPetPropeller,
+	getChatPetAccessoryImageSource,
+	getChatPetPropellerBounds,
+	hasChatPetAccessoryImageDimensions,
+	hasChatPetBodyImageDimensions,
+	IChatPetFixedOrientationDecoration
+} from '../../../browser/widget/chatPetAccessoryRenderer.js';
+import {
+	getChatPetAccessoryRigFrame,
+	getChatPetAccessoryRigPose,
+	getChatPetAccessoryTrack,
+	getChatPetAntennaeOcclusionBounds,
+	getChatPetEyeAccessoryAnchor,
+	getChatPetReducedMotionRigFrame
+} from '../../../browser/widget/chatPetAccessoryRig.js';
 import { ChatPetJumpGameRetry } from '../../../browser/widget/chatPetJumpGame.js';
-import { CHAT_PET_ACHIEVEMENT_UNLOCKED_DURATION, CHAT_PET_BOUNCE_RESULT_DURATION, CHAT_PET_CONFETTI_SCORE, CHAT_PET_CONFIRMATION_ATTENTION_DURATION, CHAT_PET_ICON_TRANSFORMATION_CHANCE, CHAT_PET_IDLE_SLEEP_DELAY, CHAT_PET_MOUSE_BOUNCE_RELEASE_GRACE_DURATION, CHAT_PET_OVERLAY_CLASS, CHAT_PET_WALL_IMPACT_DURATION, CHAT_PET_YAPPING_CHANCE, ChatPetBlinkController, ChatPetDirectionChangeController, ChatPetFacingController, ChatPetHopController, ChatPetWidget, IChatPetWidgetHost, advanceChatPetThrow, doesChatPetStateBlink, doesChatPetStateTrackCursor, drawChatPetAchievementStar, getChatPetAnchoredHorizontalPosition, getChatPetAnimationFrame, getChatPetBaseState, getChatPetBlinkDelay, getChatPetBuddyName, getChatPetClickInteraction, getChatPetDefaultHorizontalPosition, getChatPetDragPosition, getChatPetEyeAccessoryGazeOffset, getChatPetFallDuration, getChatPetFallTarget, getChatPetFrameDurations, getChatPetGazeDirection, getChatPetHorizontalAnchor, getChatPetHorizontalPlatformTop, getChatPetHorizontalPosition, getChatPetListPadding, getChatPetMouseBounceVelocity, getChatPetMouseCollisionTime, getChatPetPlatformTop, getChatPetRaisedPlatform, getChatPetStackPlatform, getChatPetStackPlatformTop, getChatPetRelativeHorizontalPosition, getChatPetRenderedState, getChatPetRespawnFrameDurations, getChatPetRestoredHorizontalPosition, getChatPetScale, getChatPetSpeechFrameDurations, getChatPetSpriteName, getChatPetSpriteSources, getChatPetThrowLanding, getChatPetThrowMaximumFallSpeed, getChatPetThrowRotation, getChatPetThrowVelocity, getChatPetVerticalOffset, getChatPetWallReboundVelocity, getChatPetWideSpriteHorizontalOffset, isChatPetImageSource, isChatPetKeyboardInteractionEnabled, isChatPetMouseBounceEligible, isChatPetMouseBounceGracePeriodElapsed, isChatPetMouseContact, isChatPetVisible, isChatPetWindowActive, setChatPetWideLayerOffset, shouldCelebrateChatPetBounceScore, shouldClaimChatPetWindowOnConstruction, shouldDismissChatPetBounceResult, shouldPlaceChatPetSpeechBubbleLeft, shouldSettleChatPetThrow } from '../../../browser/widget/chatPetWidget.js';
+import {
+	CHAT_PET_ACHIEVEMENT_UNLOCKED_DURATION,
+	CHAT_PET_BOUNCE_RESULT_DURATION,
+	CHAT_PET_CONFETTI_SCORE,
+	CHAT_PET_CONFIRMATION_ATTENTION_DURATION,
+	CHAT_PET_ICON_TRANSFORMATION_CHANCE,
+	CHAT_PET_IDLE_SLEEP_DELAY,
+	CHAT_PET_MOUSE_BOUNCE_RELEASE_GRACE_DURATION,
+	CHAT_PET_OVERLAY_CLASS,
+	CHAT_PET_WALL_IMPACT_DURATION,
+	CHAT_PET_YAPPING_CHANCE,
+	ChatPetBlinkController,
+	ChatPetDirectionChangeController,
+	ChatPetFacingController,
+	ChatPetHopController,
+	ChatPetWidget,
+	IChatPetWidgetHost,
+	advanceChatPetThrow,
+	doesChatPetStateBlink,
+	doesChatPetStateTrackCursor,
+	drawChatPetAchievementStar,
+	getChatPetAnchoredHorizontalPosition,
+	getChatPetAnimationFrame,
+	getChatPetBaseState,
+	getChatPetBlinkDelay,
+	getChatPetBuddyName,
+	getChatPetClickInteraction,
+	getChatPetDefaultHorizontalPosition,
+	getChatPetDragPosition,
+	getChatPetEyeAccessoryGazeOffset,
+	getChatPetFallDuration,
+	getChatPetFallTarget,
+	getChatPetFrameDurations,
+	getChatPetGazeDirection,
+	getChatPetHorizontalAnchor,
+	getChatPetHorizontalPlatformTop,
+	getChatPetHorizontalPosition,
+	getChatPetListPadding,
+	getChatPetMouseBounceVelocity,
+	getChatPetMouseCollisionTime,
+	getChatPetPlatformTop,
+	getChatPetRaisedPlatform,
+	getChatPetStackPlatform,
+	getChatPetStackPlatformTop,
+	getChatPetRelativeHorizontalPosition,
+	getChatPetRenderedState,
+	getChatPetRespawnFrameDurations,
+	getChatPetRestoredHorizontalPosition,
+	getChatPetScale,
+	getChatPetSpeechFrameDurations,
+	getChatPetSpriteName,
+	getChatPetSpriteSources,
+	getChatPetThrowLanding,
+	getChatPetThrowMaximumFallSpeed,
+	getChatPetThrowRotation,
+	getChatPetThrowVelocity,
+	getChatPetVerticalOffset,
+	getChatPetWallReboundVelocity,
+	getChatPetWideSpriteHorizontalOffset,
+	isChatPetImageSource,
+	isChatPetKeyboardInteractionEnabled,
+	isChatPetMouseBounceEligible,
+	isChatPetMouseBounceGracePeriodElapsed,
+	isChatPetMouseContact,
+	isChatPetVisible,
+	isChatPetWindowActive,
+	setChatPetWideLayerOffset,
+	shouldCelebrateChatPetBounceScore,
+	shouldClaimChatPetWindowOnConstruction,
+	shouldDismissChatPetBounceResult,
+	shouldPlaceChatPetSpeechBubbleLeft,
+	shouldSettleChatPetThrow
+} from '../../../browser/widget/chatPetWidget.js';
 
 suite('ChatPetWidget', () => {
-
 	const disposables = ensureNoDisposablesAreLeakedInTestSuite();
-	const editorWindowEnvironment = new class extends mock<IWorkbenchEnvironmentService>() { override readonly isSessionsWindow = false; }();
-	const agentsWindowEnvironment = new class extends mock<IWorkbenchEnvironmentService>() { override readonly isSessionsWindow = true; }();
+	const editorWindowEnvironment = new (class extends mock<IWorkbenchEnvironmentService>() {
+		override readonly isSessionsWindow = false;
+	})();
+	const agentsWindowEnvironment = new (class extends mock<IWorkbenchEnvironmentService>() {
+		override readonly isSessionsWindow = true;
+	})();
 
 	setup(() => {
 		if (mainWindow.location.protocol === `${Schemas.file}:`) {
@@ -65,7 +174,7 @@ suite('ChatPetWidget', () => {
 			},
 			onStart: () => events.push('start'),
 			onReducedMotionStart: () => events.push('reduced'),
-			onRequest: () => events.push('request'),
+			onRequest: () => events.push('request')
 		});
 		return { controller, events, getLeft: () => left };
 	}
@@ -79,7 +188,7 @@ suite('ChatPetWidget', () => {
 			hasInput: constObservable(hasInput),
 			inputChanged: Event.None,
 			getPlatformTop: () => undefined,
-			onDidChangePlatform: Event.None,
+			onDidChangePlatform: Event.None
 		};
 	}
 
@@ -106,15 +215,29 @@ suite('ChatPetWidget', () => {
 			if (this.targets.size === 0) {
 				return;
 			}
-			this.callback([...this.targets].map(target => new class extends mock<IntersectionObserverEntry>() {
-				override readonly target = target;
-				override readonly isIntersecting = visible;
-				override readonly boundingClientRect = target.getBoundingClientRect();
-			}()), this);
+			this.callback(
+				[...this.targets].map(
+					target =>
+						new (class extends mock<IntersectionObserverEntry>() {
+							override readonly target = target;
+							override readonly isIntersecting = visible;
+							override readonly boundingClientRect = target.getBoundingClientRect();
+						})()
+				),
+				this
+			);
 		}
 	}
 
-	function createHostTransitionHarness(motionReduced = false, initialTransition: IChatPetWidgetHost['transition'] = 'teleport', color?: ChatPetColor, intersectionObserverCtor?: typeof IntersectionObserver, setPlatformOccupation?: IChatPetWidgetHost['setPlatformOccupation'], supportsJumpGame = false, initializeService?: (service: ChatPetService) => void) {
+	function createHostTransitionHarness(
+		motionReduced = false,
+		initialTransition: IChatPetWidgetHost['transition'] = 'teleport',
+		color?: ChatPetColor,
+		intersectionObserverCtor?: typeof IntersectionObserver,
+		setPlatformOccupation?: IChatPetWidgetHost['setPlatformOccupation'],
+		supportsJumpGame = false,
+		initializeService?: (service: ChatPetService) => void
+	) {
 		const root = mainWindow.document.createElement('div');
 		root.style.cssText = 'position:fixed;left:0;top:0;width:800px;height:640px';
 		if (supportsJumpGame) {
@@ -132,36 +255,45 @@ suite('ChatPetWidget', () => {
 		const additionalPlatforms: HTMLElement[] = [];
 		const reducedMotionChanged = disposables.add(new Emitter<void>());
 		let contextMenu: IContextMenuDelegate | undefined;
-		const accessibilityService = new class extends TestAccessibilityService {
+		const accessibilityService = new (class extends TestAccessibilityService {
 			override onDidChangeReducedMotion = reducedMotionChanged.event;
-			override isMotionReduced(): boolean { return motionReduced; }
-		}();
-		let layout = () => { };
+			override isMotionReduced(): boolean {
+				return motionReduced;
+			}
+		})();
+		let layout = () => {};
 		class TestResizeObserver implements ResizeObserver {
-			constructor(callback: ResizeObserverCallback) { layout = () => callback([], this); }
-			observe(): void { }
-			unobserve(): void { }
-			disconnect(): void { }
+			constructor(callback: ResizeObserverCallback) {
+				layout = () => callback([], this);
+			}
+			observe(): void {}
+			unobserve(): void {}
+			disconnect(): void {}
 		}
 		const createHost = (parent: HTMLElement, transition: IChatPetWidgetHost['transition']): IChatPetWidgetHost => ({
 			...createPetHost(parent, supportsJumpGame ? secondParent : parent, root),
 			transition,
 			inputChanged: inputChanged.event,
 			getPlatformTop: () => parent.getBoundingClientRect().top,
-			getPlatforms: supportsJumpGame ? () => [...new Set([parent, secondParent, ...additionalPlatforms])].map(element => {
-				const bounds = element.getBoundingClientRect();
-				return { left: bounds.left, right: bounds.right, top: bounds.top, element, isDefault: true, supportsJumpGame: element === parent };
-			}) : undefined,
+			getPlatforms: supportsJumpGame
+				? () =>
+						[...new Set([parent, secondParent, ...additionalPlatforms])].map(element => {
+							const bounds = element.getBoundingClientRect();
+							return { left: bounds.left, right: bounds.right, top: bounds.top, element, isDefault: true, supportsJumpGame: element === parent };
+						})
+				: undefined,
 			onDidChangePlatform: platformChanged.event,
-			setPlatformOccupation,
+			setPlatformOccupation
 		});
 		const firstHost = createHost(firstParent, initialTransition);
 		const secondHost: IChatPetWidgetHost = {
 			...createHost(secondParent, 'fall'),
-			model: constObservable(new class extends mock<IChatModel>() {
-				override readonly hasActiveRequest = constObservable(true);
-				override readonly lastRequestObs = constObservable(undefined);
-			}()),
+			model: constObservable(
+				new (class extends mock<IChatModel>() {
+					override readonly hasActiveRequest = constObservable(true);
+					override readonly lastRequestObs = constObservable(undefined);
+				})()
+			)
 		};
 		const storageService = disposables.add(new TestStorageService());
 		const service = disposables.add(new ChatPetService(storageService, new TestTelemetryService(), new NullLogService(), editorWindowEnvironment));
@@ -176,33 +308,54 @@ suite('ChatPetWidget', () => {
 			service.setColor(color);
 		}
 		initializeService?.(service);
-		const widget = disposables.add(new ChatPetWidget(
-			firstHost, { resizeObserverCtor: TestResizeObserver, intersectionObserverCtor }, service, accessibilityService,
-			new class extends mock<IContextMenuService>() {
-				override showContextMenu(delegate: IContextMenuDelegate): void { contextMenu = delegate; }
-			}(),
-			new class extends mock<ICommandService>() { }(),
-			new NullLogService(),
-			new class extends mock<IHostService>() {
-				override readonly hasFocus = true;
-				override readonly onDidChangeFocus = Event.None;
-				override readonly onDidChangeActiveWindow = Event.None;
-			}(),
-			instantiationService,
-		));
+		const widget = disposables.add(
+			new ChatPetWidget(
+				firstHost,
+				{ resizeObserverCtor: TestResizeObserver, intersectionObserverCtor },
+				service,
+				accessibilityService,
+				new (class extends mock<IContextMenuService>() {
+					override showContextMenu(delegate: IContextMenuDelegate): void {
+						contextMenu = delegate;
+					}
+				})(),
+				new (class extends mock<ICommandService>() {})(),
+				new NullLogService(),
+				new (class extends mock<IHostService>() {
+					override readonly hasFocus = true;
+					override readonly onDidChangeFocus = Event.None;
+					override readonly onDidChangeActiveWindow = Event.None;
+				})(),
+				instantiationService
+			)
+		);
 		const button = firstParent.querySelector<HTMLElement>('.chat-pet-button')!;
 		const overlay = firstParent.querySelector<HTMLElement>('.chat-pet-overlay')!;
 		const effect = firstParent.querySelector<HTMLCanvasElement>('.chat-pet-respawn-effect')!;
 		const effectImage = overlay.querySelector<HTMLImageElement>(':scope > img.chat-pet-spritesheet')!;
 		button.classList.remove('entering');
 		return {
-			root, firstParent, secondParent, firstHost, secondHost, widget, service, storageService, button, overlay, effect, effectImage, platformChanged, inputChanged, additionalPlatforms,
+			root,
+			firstParent,
+			secondParent,
+			firstHost,
+			secondHost,
+			widget,
+			service,
+			storageService,
+			button,
+			overlay,
+			effect,
+			effectImage,
+			platformChanged,
+			inputChanged,
+			additionalPlatforms,
 			layout: () => layout(),
 			getContextMenu: () => contextMenu,
 			setReducedMotion: (value: boolean) => {
 				motionReduced = value;
 				reducedMotionChanged.fire();
-			},
+			}
 		};
 	}
 
@@ -238,9 +391,14 @@ suite('ChatPetWidget', () => {
 	}
 
 	function getPetFallKeyframes(button: HTMLElement) {
-		return button.getAnimations().flatMap(animation => animation.effect instanceof mainWindow.KeyframeEffect
-			? animation.effect.getKeyframes().filter(frame => frame.top !== undefined).map(frame => frame.top)
-			: []);
+		return button.getAnimations().flatMap(animation =>
+			animation.effect instanceof mainWindow.KeyframeEffect
+				? animation.effect
+						.getKeyframes()
+						.filter(frame => frame.top !== undefined)
+						.map(frame => frame.top)
+				: []
+		);
 	}
 
 	function dispatchJumpGameKey(button: HTMLElement, keyCode: number, type = 'keydown'): KeyboardEvent {
@@ -268,17 +426,20 @@ suite('ChatPetWidget', () => {
 		await waitForPetAnimation(() => welcome.button.dataset.state === 'idle');
 		const label = welcome.button.getAttribute('aria-label');
 		welcome.button.click();
-		assert.deepStrictEqual({
-			ordinary: ordinary.widget.jumpGame,
-			welcome: !!welcome.widget.jumpGame,
-			label,
-			platforms: welcome.root.querySelectorAll('.chat-pet-jump-platform').length > 1,
-		}, {
-			ordinary: undefined,
-			welcome: true,
-			label: 'Play Blobby\'s Jump Game. Activate the pet on this perch to play, or drag it to move it.',
-			platforms: true,
-		});
+		assert.deepStrictEqual(
+			{
+				ordinary: ordinary.widget.jumpGame,
+				welcome: !!welcome.widget.jumpGame,
+				label,
+				platforms: welcome.root.querySelectorAll('.chat-pet-jump-platform').length > 1
+			},
+			{
+				ordinary: undefined,
+				welcome: true,
+				label: `Play Blobby's Jump Game. Activate the pet on this perch to play, or drag it to move it.`,
+				platforms: true
+			}
+		);
 	});
 
 	for (const width of [320, 800]) {
@@ -292,28 +453,38 @@ suite('ChatPetWidget', () => {
 			const keybindings = [...hint.querySelectorAll<HTMLElement>('.monaco-keybinding')];
 			const left = isMacintosh ? '\u2190' : 'LeftArrow';
 			const right = isMacintosh ? '\u2192' : 'RightArrow';
-			assert.deepStrictEqual({
-				text: hint.textContent,
-				keys: keybindings.map(label => label.querySelector('.monaco-keybinding-key')?.textContent),
-				inline: keybindings.every(label => mainWindow.getComputedStyle(label).display === 'inline-flex'),
-				fits: hint.scrollWidth <= hint.clientWidth,
-				accessibleLabel: button.getAttribute('aria-label'),
-			}, {
-				text: `Hold Space to charge, release to jump. ${left} / ${right} to hop or aim. Escape to exit. After a fall: R to retry, Z to reset.`,
-				keys: ['Space', left, right, 'Escape', 'R', 'Z'],
-				inline: true,
-				fits: true,
-				accessibleLabel: 'Blobby\'s jump game. Hold Space to charge and release to jump. Use Left and Right Arrow to hop or aim. Press Escape to exit. After a fall, wait for Blobby to land. Retry or R returns to the last safe spot in the same game; Reset or Z starts a new game.',
-			});
+			assert.deepStrictEqual(
+				{
+					text: hint.textContent,
+					keys: keybindings.map(label => label.querySelector('.monaco-keybinding-key')?.textContent),
+					inline: keybindings.every(label => mainWindow.getComputedStyle(label).display === 'inline-flex'),
+					fits: hint.scrollWidth <= hint.clientWidth,
+					accessibleLabel: button.getAttribute('aria-label')
+				},
+				{
+					text: `Hold Space to charge, release to jump. ${left} / ${right} to hop or aim. Escape to exit. After a fall: R to retry, Z to reset.`,
+					keys: ['Space', left, right, 'Escape', 'R', 'Z'],
+					inline: true,
+					fits: true,
+					accessibleLabel: `Blobby's jump game. Hold Space to charge and release to jump. Use Left and Right Arrow to hop or aim. Press Escape to exit. After a fall, wait for Blobby to land. Retry or R returns to the last safe spot in the same game; Reset or Z starts a new game.`
+				}
+			);
 		});
 	}
 
 	for (const reducedMotion of [false, true]) {
 		test(`starts the game from the normal input surface through the pet menu (reduced motion: ${reducedMotion})`, async () => {
-			const { root, firstHost, firstParent, secondParent, widget, button, getContextMenu } = createHostTransitionHarness(reducedMotion, 'teleport', undefined, undefined, undefined, true);
+			const { root, firstHost, firstParent, secondParent, widget, button, getContextMenu } = createHostTransitionHarness(
+				reducedMotion,
+				'teleport',
+				undefined,
+				undefined,
+				undefined,
+				true
+			);
 			widget.setHost({
 				...firstHost,
-				getPlatforms: () => firstHost.getPlatforms!().map(platform => ({ ...platform, isDefault: platform.element === secondParent })),
+				getPlatforms: () => firstHost.getPlatforms!().map(platform => ({ ...platform, isDefault: platform.element === secondParent }))
 			});
 			await waitForPetAnimation(() => button.dataset.state === 'idle');
 			const initialBottom = button.getBoundingClientRect().bottom;
@@ -327,29 +498,40 @@ suite('ChatPetWidget', () => {
 			const actionState = { label: action.label, enabled: action.enabled };
 			menu!.onHide?.(false);
 			await action.run();
-			assert.deepStrictEqual({
-				initialBottom,
-				actionState,
-				playing: !!widget.jumpGame,
-				focused: mainWindow.document.activeElement === button,
-				perchBottom: button.getBoundingClientRect().bottom,
-				platforms: root.querySelectorAll('.chat-pet-jump-platform').length > 1,
-				menuAnchoredToPet: menu!.getAnchor() === button,
-				menuKeyboardSelected: menu!.autoSelectItem,
-				keyHandled: keyboardEvent.defaultPrevented,
-			}, {
-				initialBottom: secondParent.getBoundingClientRect().top,
-				actionState: { label: 'Play Jump Game', enabled: true },
-				playing: true, focused: true, perchBottom: firstParent.getBoundingClientRect().top, platforms: true,
-				menuAnchoredToPet: true, menuKeyboardSelected: true, keyHandled: true,
-			});
+			assert.deepStrictEqual(
+				{
+					initialBottom,
+					actionState,
+					playing: !!widget.jumpGame,
+					focused: mainWindow.document.activeElement === button,
+					perchBottom: button.getBoundingClientRect().bottom,
+					platforms: root.querySelectorAll('.chat-pet-jump-platform').length > 1,
+					menuAnchoredToPet: menu!.getAnchor() === button,
+					menuKeyboardSelected: menu!.autoSelectItem,
+					keyHandled: keyboardEvent.defaultPrevented
+				},
+				{
+					initialBottom: secondParent.getBoundingClientRect().top,
+					actionState: { label: 'Play Jump Game', enabled: true },
+					playing: true,
+					focused: true,
+					perchBottom: firstParent.getBoundingClientRect().top,
+					platforms: true,
+					menuAnchoredToPet: true,
+					menuKeyboardSelected: true,
+					keyHandled: true
+				}
+			);
 		});
 	}
 
 	test('only offers the game menu action on hosts with a visible welcome perch and rechecks stale actions', async () => {
 		const ordinary = createHostTransitionHarness(true);
 		ordinary.button.dispatchEvent(new mainWindow.MouseEvent('contextmenu', { bubbles: true, cancelable: true }));
-		const ordinaryHasAction = ordinary.getContextMenu()?.getActions().some(action => action.id === 'chat.pet.playJumpGame');
+		const ordinaryHasAction = ordinary
+			.getContextMenu()
+			?.getActions()
+			.some(action => action.id === 'chat.pet.playJumpGame');
 		const { firstParent, widget, button, getContextMenu } = createHostTransitionHarness(true, 'teleport', undefined, undefined, undefined, true);
 		button.dispatchEvent(new mainWindow.MouseEvent('contextmenu', { bubbles: true, cancelable: true }));
 		const menu = getContextMenu();
@@ -359,11 +541,16 @@ suite('ChatPetWidget', () => {
 		firstParent.style.visibility = 'hidden';
 		await action.run();
 		button.dispatchEvent(new mainWindow.MouseEvent('contextmenu', { bubbles: true, cancelable: true }));
-		assert.deepStrictEqual({
-			ordinaryHasAction,
-			hiddenHasAction: getContextMenu()?.getActions().some(action => action.id === 'chat.pet.playJumpGame'),
-			game: widget.jumpGame,
-		}, { ordinaryHasAction: false, hiddenHasAction: false, game: undefined });
+		assert.deepStrictEqual(
+			{
+				ordinaryHasAction,
+				hiddenHasAction: getContextMenu()
+					?.getActions()
+					.some(action => action.id === 'chat.pet.playJumpGame'),
+				game: widget.jumpGame
+			},
+			{ ordinaryHasAction: false, hiddenHasAction: false, game: undefined }
+		);
 	});
 
 	for (const scale of [1, 2]) {
@@ -384,18 +571,22 @@ suite('ChatPetWidget', () => {
 			const atBoundary = {
 				playing: widget.jumpGame === game,
 				petInside: button.getBoundingClientRect().top >= bounds.top && button.getBoundingClientRect().bottom <= bounds.bottom,
-				gaugeInside: gauge.getBoundingClientRect().top >= bounds.top && gauge.getBoundingClientRect().bottom <= bounds.bottom,
+				gaugeInside: gauge.getBoundingClientRect().top >= bounds.top && gauge.getBoundingClientRect().bottom <= bounds.bottom
 			};
 			root.style.height = `${minimumHeight - 1}px`;
 			layout();
-			assert.deepStrictEqual({
-				atBoundary,
-				playingAfterShrink: !!widget.jumpGame,
-				effectsAfterShrink: root.querySelectorAll('.chat-pet-jump-effects').length,
-			}, {
-				atBoundary: { playing: true, petInside: true, gaugeInside: true },
-				playingAfterShrink: false, effectsAfterShrink: 0,
-			});
+			assert.deepStrictEqual(
+				{
+					atBoundary,
+					playingAfterShrink: !!widget.jumpGame,
+					effectsAfterShrink: root.querySelectorAll('.chat-pet-jump-effects').length
+				},
+				{
+					atBoundary: { playing: true, petInside: true, gaugeInside: true },
+					playingAfterShrink: false,
+					effectsAfterShrink: 0
+				}
+			);
 		});
 	}
 
@@ -406,9 +597,13 @@ suite('ChatPetWidget', () => {
 			button.click();
 			root.style.height = `${height}px`;
 			layout();
-			assert.deepStrictEqual({
-				playing: !!widget.jumpGame, effects: root.querySelectorAll('.chat-pet-jump-effects').length,
-			}, { playing: false, effects: 0 });
+			assert.deepStrictEqual(
+				{
+					playing: !!widget.jumpGame,
+					effects: root.querySelectorAll('.chat-pet-jump-effects').length
+				},
+				{ playing: false, effects: 0 }
+			);
 		});
 	}
 
@@ -426,9 +621,16 @@ suite('ChatPetWidget', () => {
 		dispatchJumpGameKey(button, 32);
 		const airborneVisible = gauge.checkVisibility();
 		game.pause();
-		assert.deepStrictEqual({ initiallyVisible, chargingVisible, afterReleaseVisible, airborneVisible, pausedVisible: gauge.checkVisibility() }, {
-			initiallyVisible: false, chargingVisible: true, afterReleaseVisible: false, airborneVisible: false, pausedVisible: false,
-		});
+		assert.deepStrictEqual(
+			{ initiallyVisible, chargingVisible, afterReleaseVisible, airborneVisible, pausedVisible: gauge.checkVisibility() },
+			{
+				initiallyVisible: false,
+				chargingVisible: true,
+				afterReleaseVisible: false,
+				airborneVisible: false,
+				pausedVisible: false
+			}
+		);
 	});
 
 	test('shows hops above the device-local high score and retains only the high score between runs', async () => {
@@ -449,16 +651,28 @@ suite('ChatPetWidget', () => {
 		const hiddenAfterExit = root.querySelector('.chat-pet-jump-score') === null;
 		hops = 0;
 		button.click();
-		assert.deepStrictEqual({
-			initial, playing, restarted: readScore(), hiddenAfterExit,
-			stacked: highScoreBounds.top >= hopsBounds.bottom,
-			stored: storageService.getNumber('chat.vscodePet.jumpGame.highScore', StorageScope.APPLICATION),
-			localOnly: storageService.keys(StorageScope.APPLICATION, StorageTarget.MACHINE).includes('chat.vscodePet.jumpGame.highScore'),
-			accessible: accessible.includes('Hops: 7. High score: 7.'),
-		}, {
-			initial: ['Hops: 0', 'High score: 0'], playing: ['Hops: 7', 'High score: 7'], restarted: ['Hops: 0', 'High score: 7'],
-			hiddenAfterExit: true, stacked: true, stored: 7, localOnly: true, accessible: true,
-		});
+		assert.deepStrictEqual(
+			{
+				initial,
+				playing,
+				restarted: readScore(),
+				hiddenAfterExit,
+				stacked: highScoreBounds.top >= hopsBounds.bottom,
+				stored: storageService.getNumber('chat.vscodePet.jumpGame.highScore', StorageScope.APPLICATION),
+				localOnly: storageService.keys(StorageScope.APPLICATION, StorageTarget.MACHINE).includes('chat.vscodePet.jumpGame.highScore'),
+				accessible: accessible.includes('Hops: 7. High score: 7.')
+			},
+			{
+				initial: ['Hops: 0', 'High score: 0'],
+				playing: ['Hops: 7', 'High score: 7'],
+				restarted: ['Hops: 0', 'High score: 7'],
+				hiddenAfterExit: true,
+				stacked: true,
+				stored: 7,
+				localOnly: true,
+				accessible: true
+			}
+		);
 	});
 
 	test('updates an open score counter from storage without letting a lower score overwrite the best', async () => {
@@ -470,10 +684,15 @@ suite('ChatPetWidget', () => {
 		storageService.store('chat.vscodePet.jumpGame.highScore', 20, StorageScope.APPLICATION, StorageTarget.MACHINE);
 		const updated = root.querySelector('.chat-pet-jump-high-score')!.textContent;
 		storageService.store('chat.vscodePet.jumpGame.highScore', 3, StorageScope.APPLICATION, StorageTarget.MACHINE);
-		assert.deepStrictEqual({
-			initial, updated, final: root.querySelector('.chat-pet-jump-high-score')!.textContent,
-			stored: storageService.getNumber('chat.vscodePet.jumpGame.highScore', StorageScope.APPLICATION),
-		}, { initial: 'High score: 12', updated: 'High score: 20', final: 'High score: 20', stored: 20 });
+		assert.deepStrictEqual(
+			{
+				initial,
+				updated,
+				final: root.querySelector('.chat-pet-jump-high-score')!.textContent,
+				stored: storageService.getNumber('chat.vscodePet.jumpGame.highScore', StorageScope.APPLICATION)
+			},
+			{ initial: 'High score: 12', updated: 'High score: 20', final: 'High score: 20', stored: 20 }
+		);
 	});
 
 	test('recovers an invalid stored high score instead of rendering NaN', async () => {
@@ -481,17 +700,20 @@ suite('ChatPetWidget', () => {
 		storageService.store('chat.vscodePet.jumpGame.highScore', 'invalid', StorageScope.APPLICATION, StorageTarget.MACHINE);
 		await waitForPetAnimation(() => button.dataset.state === 'idle');
 		button.click();
-		assert.deepStrictEqual({
-			label: root.querySelector('.chat-pet-jump-high-score')!.textContent,
-			stored: storageService.getNumber('chat.vscodePet.jumpGame.highScore', StorageScope.APPLICATION),
-		}, { label: 'High score: 0', stored: 0 });
+		assert.deepStrictEqual(
+			{
+				label: root.querySelector('.chat-pet-jump-high-score')!.textContent,
+				stored: storageService.getNumber('chat.vscodePet.jumpGame.highScore', StorageScope.APPLICATION)
+			},
+			{ label: 'High score: 0', stored: 0 }
+		);
 	});
 
 	test('renders distinct hazard markings and describes moving ledges, crumbling ledges, and walls accessibly', async () => {
 		const platforms: IChatPetJumpPlatform[] = [
 			{ id: 0, left: 320, width: 144, height: 0, kind: 'static', collapseProgress: 0, fallDistance: 0 },
 			{ id: 5, left: 400, width: 80, height: 60, kind: 'moving', collapseProgress: 0, fallDistance: 0 },
-			{ id: 9, left: 300, width: 70, height: 120, kind: 'crumbling', collapseProgress: 0.5, fallDistance: 0 },
+			{ id: 9, left: 300, width: 70, height: 120, kind: 'crumbling', collapseProgress: 0.5, fallDistance: 0 }
 		];
 		const walls: IChatPetJumpWall[] = [{ id: 12, left: 500, width: 8, bottom: 60, top: 160 }];
 		sinon.stub(ChatPetJumpGameModel.prototype, 'platforms').get(() => platforms);
@@ -507,24 +729,30 @@ suite('ChatPetWidget', () => {
 		const content = game.getAccessibleContent();
 		const before = {
 			moving: root.querySelectorAll('.chat-pet-jump-platform.moving').length,
-			crumbling: root.querySelector<HTMLElement>('.chat-pet-jump-platform.crumbling-active .chat-pet-jump-platform-integrity')?.style.transform === 'scaleX(0.5)',
+			crumbling:
+				root.querySelector<HTMLElement>('.chat-pet-jump-platform.crumbling-active .chat-pet-jump-platform-integrity')?.style.transform ===
+				'scaleX(0.5)',
 			walls: root.querySelectorAll('.chat-pet-jump-wall').length,
 			paused: advance.callCount === callsBeforePause,
 			accessible: content.includes('Moving horizontally.') && content.includes('Crumbles after landing.') && content.includes('Wall beside platform 12'),
-			help: game.getHelp().includes('Only the high score is saved on this device'),
+			help: game.getHelp().includes('Only the high score is saved on this device')
 		};
 		platforms[2] = { ...platforms[2], collapseProgress: 1, fallDistance: 250 };
 		game.layout();
 		const collapsed = {
 			visible: root.querySelectorAll('.chat-pet-jump-platform.crumbling').length,
-			describedAsLandable: game.getAccessibleContent().includes('Platform 9:'),
+			describedAsLandable: game.getAccessibleContent().includes('Platform 9:')
 		};
 		game.resume();
 		dispatchJumpGameKey(button, 27);
-		assert.deepStrictEqual({ before, collapsed, cleaned: root.querySelectorAll('.chat-pet-jump-effects, .chat-pet-jump-score, .chat-pet-jump-wall').length }, {
-			before: { moving: 1, crumbling: true, walls: 1, paused: true, accessible: true, help: true },
-			collapsed: { visible: 0, describedAsLandable: false }, cleaned: 0,
-		});
+		assert.deepStrictEqual(
+			{ before, collapsed, cleaned: root.querySelectorAll('.chat-pet-jump-effects, .chat-pet-jump-score, .chat-pet-jump-wall').length },
+			{
+				before: { moving: 1, crumbling: true, walls: 1, paused: true, accessible: true, help: true },
+				collapsed: { visible: 0, describedAsLandable: false },
+				cleaned: 0
+			}
+		);
 	});
 
 	test('charged game jumps scroll platforms, keep the pet in view, and leave the host and pet preferences untouched', async () => {
@@ -548,32 +776,35 @@ suite('ChatPetWidget', () => {
 		const inFlight = {
 			petTop: button.getBoundingClientRect().top,
 			platformScrolled: platform.getBoundingClientRect().top > platformTop,
-			hostBounds: firstParent.getBoundingClientRect().toJSON(),
+			hostBounds: firstParent.getBoundingClientRect().toJSON()
 		};
 		dispatchJumpGameKey(button, 27);
-		assert.deepStrictEqual({
-			inputConsumed: chargeEvent.defaultPrevented && releaseEvent.defaultPrevented,
-			filledCells,
-			inFlight,
-			game: widget.jumpGame,
-			restoredParent: overlay.parentElement === firstParent,
-			restoredPetTop: button.getBoundingClientRect().top,
-			effectsRemaining: effects.isConnected,
-			focusRestored: mainWindow.document.activeElement === button,
-			position: service.horizontalPosition.get(),
-			draft: draft.value,
-		}, {
-			inputConsumed: true,
-			filledCells: 8,
-			inFlight: { petTop: initialPetBounds.top, platformScrolled: true, hostBounds: initialHostBounds.toJSON() },
-			game: undefined,
-			restoredParent: true,
-			restoredPetTop: initialPetBounds.top,
-			effectsRemaining: false,
-			focusRestored: true,
-			position,
-			draft: 'Keep this unsent draft',
-		});
+		assert.deepStrictEqual(
+			{
+				inputConsumed: chargeEvent.defaultPrevented && releaseEvent.defaultPrevented,
+				filledCells,
+				inFlight,
+				game: widget.jumpGame,
+				restoredParent: overlay.parentElement === firstParent,
+				restoredPetTop: button.getBoundingClientRect().top,
+				effectsRemaining: effects.isConnected,
+				focusRestored: mainWindow.document.activeElement === button,
+				position: service.horizontalPosition.get(),
+				draft: draft.value
+			},
+			{
+				inputConsumed: true,
+				filledCells: 8,
+				inFlight: { petTop: initialPetBounds.top, platformScrolled: true, hostBounds: initialHostBounds.toJSON() },
+				game: undefined,
+				restoredParent: true,
+				restoredPetTop: initialPetBounds.top,
+				effectsRemaining: false,
+				focusRestored: true,
+				position,
+				draft: 'Keep this unsent draft'
+			}
+		);
 	});
 
 	for (const variant of ['stable', 'insiders'] as const) {
@@ -623,15 +854,27 @@ suite('ChatPetWidget', () => {
 			dispatchJumpGameKey(button, 32, 'keyup');
 			charge = 0;
 			await waitForPetAnimation(() => button.dataset.state === 'falling');
-			assert.deepStrictEqual({
-				partial, full, held, aimed, reduced, restored, cancelled,
-				footprint: unchangedFootprint,
-				airborne: game.getAccessibleContent().includes('Rising.'),
-			}, { partial: true, full: true, held: true, aimed: true, reduced: true, restored: true, cancelled: true, footprint, airborne: true });
+			assert.deepStrictEqual(
+				{
+					partial,
+					full,
+					held,
+					aimed,
+					reduced,
+					restored,
+					cancelled,
+					footprint: unchangedFootprint,
+					airborne: game.getAccessibleContent().includes('Rising.')
+				},
+				{ partial: true, full: true, held: true, aimed: true, reduced: true, restored: true, cancelled: true, footprint, airborne: true }
+			);
 		});
 	}
 
-	for (const { previousDirection, reducedMotion } of [{ previousDirection: -1, reducedMotion: false }, { previousDirection: 1, reducedMotion: true }]) {
+	for (const { previousDirection, reducedMotion } of [
+		{ previousDirection: -1, reducedMotion: false },
+		{ previousDirection: 1, reducedMotion: true }
+	]) {
 		test(`charged crouch follows left and right aiming after a normal hop (reduced motion: ${reducedMotion})`, async () => {
 			const { root, widget, button } = createHostTransitionHarness(reducedMotion, 'teleport', undefined, undefined, undefined, true);
 			await waitForPetAnimation(() => button.dataset.state === 'idle');
@@ -653,16 +896,24 @@ suite('ChatPetWidget', () => {
 					charge: game.model.charge,
 					charging: game.model.charging,
 					player: { ...game.model.player },
-					pose: button.dataset.state,
+					pose: button.dataset.state
 				};
 			});
 			dispatchJumpGameKey(button, 32, 'keyup');
-			assert.deepStrictEqual({ aiming, launchVelocityX: game.model.player.velocityX }, {
-				aiming: [-1, 1, -1, 1].map(direction => ({
-					facing: direction, direction, charge: 1, charging: true, player: { ...player }, pose: 'jump',
-				})),
-				launchVelocityX: 280,
-			});
+			assert.deepStrictEqual(
+				{ aiming, launchVelocityX: game.model.player.velocityX },
+				{
+					aiming: [-1, 1, -1, 1].map(direction => ({
+						facing: direction,
+						direction,
+						charge: 1,
+						charging: true,
+						player: { ...player },
+						pose: 'jump'
+					})),
+					launchVelocityX: 280
+				}
+			);
 		});
 	}
 
@@ -683,19 +934,26 @@ suite('ChatPetWidget', () => {
 			await waitForPetAnimation(() => button.dataset.state === 'splat');
 			const recoveryDuringLanding = !!root.querySelector('.chat-pet-jump-retry');
 			await waitForPetAnimation(() => button.dataset.state === 'idle');
-			assert.deepStrictEqual({
-				gameActive: !!widget.jumpGame,
-				focusedBefore,
-				captured: space.defaultPrevented,
-				focus: mainWindow.document.activeElement === input,
-				overlay: overlay.classList.contains('chat-pet-jump-game'),
-				recoveryDuringLanding,
-				buttons: [...root.querySelectorAll('.chat-pet-jump-retry .monaco-button')].map(button => button.getAttribute('aria-label')),
-			}, {
-				gameActive: false, focusedBefore: true, captured: false, focus: true, overlay: false,
-				recoveryDuringLanding: false,
-				buttons: ['Retry Blobby\'s Jump from Before the Fall (R)', 'Reset Blobby\'s Jump Game to the Start (Z)'],
-			});
+			assert.deepStrictEqual(
+				{
+					gameActive: !!widget.jumpGame,
+					focusedBefore,
+					captured: space.defaultPrevented,
+					focus: mainWindow.document.activeElement === input,
+					overlay: overlay.classList.contains('chat-pet-jump-game'),
+					recoveryDuringLanding,
+					buttons: [...root.querySelectorAll('.chat-pet-jump-retry .monaco-button')].map(button => button.getAttribute('aria-label'))
+				},
+				{
+					gameActive: false,
+					focusedBefore: true,
+					captured: false,
+					focus: true,
+					overlay: false,
+					recoveryDuringLanding: false,
+					buttons: [`Retry Blobby's Jump from Before the Fall (R)`, `Reset Blobby's Jump Game to the Start (Z)`]
+				}
+			);
 			root.querySelector<HTMLElement>('.chat-pet-jump-retry .monaco-button')!.click();
 			assert.deepStrictEqual(widget.jumpGame?.model.platforms, initialPlatforms);
 		});
@@ -715,14 +973,17 @@ suite('ChatPetWidget', () => {
 		game.resume();
 		const restored = mainWindow.document.activeElement === button;
 		dispatchJumpGameKey(button, 32, 'keyup');
-		assert.deepStrictEqual({
-			stillPlaying,
-			restored,
-			grounded: game.getAccessibleContent().includes('On platform 0.'),
-			contentHasPlatforms: content.includes('Platform 1:'),
-			hasHelp: game.getHelp().includes('<keybinding:editor.action.accessibleView>'),
-			charge: root.querySelectorAll('.chat-pet-jump-charge-cell.filled').length,
-		}, { stillPlaying: true, restored: true, grounded: true, contentHasPlatforms: true, hasHelp: true, charge: 0 });
+		assert.deepStrictEqual(
+			{
+				stillPlaying,
+				restored,
+				grounded: game.getAccessibleContent().includes('On platform 0.'),
+				contentHasPlatforms: content.includes('Platform 1:'),
+				hasHelp: game.getHelp().includes('<keybinding:editor.action.accessibleView>'),
+				charge: root.querySelectorAll('.chat-pet-jump-charge-cell.filled').length
+			},
+			{ stillPlaying: true, restored: true, grounded: true, contentHasPlatforms: true, hasHelp: true, charge: 0 }
+		);
 	});
 
 	test('host changes, disabling the pet, and disposal remove the entire game layer', () => {
@@ -740,15 +1001,25 @@ suite('ChatPetWidget', () => {
 			results.push({
 				game: widget.jumpGame,
 				layer: overlay.classList.contains('chat-pet-jump-game'),
-				platforms: root.querySelectorAll('.chat-pet-jump-platform').length,
+				platforms: root.querySelectorAll('.chat-pet-jump-platform').length
 			});
 		}
-		assert.deepStrictEqual(results, Array.from({ length: 3 }, () => ({ game: undefined, layer: false, platforms: 0 })));
+		assert.deepStrictEqual(
+			results,
+			Array.from({ length: 3 }, () => ({ game: undefined, layer: false, platforms: 0 }))
+		);
 	});
 
 	for (const surface of ['input', 'raised']) {
 		test(`typing ends the game with a straight fall onto the ${surface} surface`, async () => {
-			const { root, widget, button, overlay, firstParent, secondParent, inputChanged, additionalPlatforms } = createHostTransitionHarness(false, 'teleport', undefined, undefined, undefined, true);
+			const { root, widget, button, overlay, firstParent, secondParent, inputChanged, additionalPlatforms } = createHostTransitionHarness(
+				false,
+				'teleport',
+				undefined,
+				undefined,
+				undefined,
+				true
+			);
 			const shelf = mainWindow.document.createElement('div');
 			shelf.style.cssText = 'position:absolute;left:40px;top:340px;width:720px;height:20px';
 			if (surface === 'raised') {
@@ -771,28 +1042,33 @@ suite('ChatPetWidget', () => {
 				left: button.getBoundingClientRect().left,
 				top: button.getBoundingClientRect().top,
 				fading: effects.classList.contains('exiting'),
-				foregroundLayer: overlay.classList.contains('relocating'),
+				foregroundLayer: overlay.classList.contains('relocating')
 			};
 			const target = surface === 'raised' ? shelf : secondParent;
-			await waitForPetAnimation(() => !button.classList.contains('throwing') && Math.abs(button.getBoundingClientRect().bottom - target.getBoundingClientRect().top) < 1);
+			await waitForPetAnimation(
+				() => !button.classList.contains('throwing') && Math.abs(button.getBoundingClientRect().bottom - target.getBoundingClientRect().top) < 1
+			);
 			await waitForPetAnimation(() => !effects.isConnected);
-			assert.deepStrictEqual({
-				handoff,
-				landingLeft: button.getBoundingClientRect().left,
-				focusKept: mainWindow.document.activeElement === input,
-				draft: input.value,
-				dead: button.classList.contains('hidden'),
-				effectsRemaining: root.querySelectorAll('.chat-pet-jump-effects').length,
-				hostRestored: overlay.parentElement === firstParent && !overlay.classList.contains('relocating'),
-			}, {
-				handoff: { gameActive: false, falling: true, left: departure.left, top: departure.top, fading: true, foregroundLayer: true },
-				landingLeft: departure.left,
-				focusKept: true,
-				draft: 'Keep typing here',
-				dead: false,
-				effectsRemaining: 0,
-				hostRestored: true,
-			});
+			assert.deepStrictEqual(
+				{
+					handoff,
+					landingLeft: button.getBoundingClientRect().left,
+					focusKept: mainWindow.document.activeElement === input,
+					draft: input.value,
+					dead: button.classList.contains('hidden'),
+					effectsRemaining: root.querySelectorAll('.chat-pet-jump-effects').length,
+					hostRestored: overlay.parentElement === firstParent && !overlay.classList.contains('relocating')
+				},
+				{
+					handoff: { gameActive: false, falling: true, left: departure.left, top: departure.top, fading: true, foregroundLayer: true },
+					landingLeft: departure.left,
+					focusKept: true,
+					draft: 'Keep typing here',
+					dead: false,
+					effectsRemaining: 0,
+					hostRestored: true
+				}
+			);
 		});
 	}
 
@@ -811,10 +1087,12 @@ suite('ChatPetWidget', () => {
 			const fallen = {
 				playing: !!widget.jumpGame,
 				focused: mainWindow.document.activeElement === button,
-				outlines: [...root.querySelectorAll<HTMLElement>('.chat-pet-jump-retry .monaco-button')].map(element => mainWindow.getComputedStyle(element).outlineStyle),
-				accessible: reset.closest('[aria-hidden="true"]') === null && reset.getAttribute('aria-label') === 'Reset Blobby\'s Jump Game to the Start (Z)',
+				outlines: [...root.querySelectorAll<HTMLElement>('.chat-pet-jump-retry .monaco-button')].map(
+					element => mainWindow.getComputedStyle(element).outlineStyle
+				),
+				accessible: reset.closest('[aria-hidden="true"]') === null && reset.getAttribute('aria-label') === `Reset Blobby's Jump Game to the Start (Z)`,
 				keycap: reset.querySelector('.monaco-keybinding-key')?.textContent,
-				abovePet: reset.getBoundingClientRect().bottom < button.getBoundingClientRect().top,
+				abovePet: reset.getBoundingClientRect().bottom < button.getBoundingClientRect().top
 			};
 			if (activation === 'click') {
 				reset.dispatchEvent(new mainWindow.PointerEvent('pointerdown', { bubbles: true }));
@@ -837,19 +1115,28 @@ suite('ChatPetWidget', () => {
 				oldPlatformsRemoved: previousPlatforms.every(platform => !platform.isConnected),
 				charge: root.querySelectorAll('.chat-pet-jump-charge-cell.filled').length,
 				teleported: { left: button.getBoundingClientRect().left, top: button.getBoundingClientRect().top },
-				falling: button.classList.contains('throwing'),
+				falling: button.classList.contains('throwing')
 			};
 			dispatchJumpGameKey(button, 32);
 			await waitForPetAnimation(() => !!root.querySelector('.chat-pet-jump-charge-cell.filled'));
-			assert.deepStrictEqual({ initiallyHidden, fallen, restarted }, {
-				initiallyHidden: true,
-				fallen: { playing: false, focused: true, outlines: ['none', 'none'], accessible: true, keycap: 'Z', abovePet: true },
-				restarted: {
-					playing: true, focused: true, recoveryHidden: true, grounded: true,
-					score: ['Hops: 0', 'High score: 7'], oldPlatformsRemoved: true, charge: 0,
-					teleported: { left: (startPlatform.left + startPlatform.right - petSize) / 2, top: startPlatform.top - petSize }, falling: false,
-				},
-			});
+			assert.deepStrictEqual(
+				{ initiallyHidden, fallen, restarted },
+				{
+					initiallyHidden: true,
+					fallen: { playing: false, focused: true, outlines: ['none', 'none'], accessible: true, keycap: 'Z', abovePet: true },
+					restarted: {
+						playing: true,
+						focused: true,
+						recoveryHidden: true,
+						grounded: true,
+						score: ['Hops: 0', 'High score: 7'],
+						oldPlatformsRemoved: true,
+						charge: 0,
+						teleported: { left: (startPlatform.left + startPlatform.right - petSize) / 2, top: startPlatform.top - petSize },
+						falling: false
+					}
+				}
+			);
 		});
 	}
 
@@ -879,22 +1166,34 @@ suite('ChatPetWidget', () => {
 			} else {
 				buttons[0].click();
 			}
-			assert.deepStrictEqual({
-				labels, keys, retryFocused,
-				sameModel: widget.jumpGame?.model === game.model,
-				player: widget.jumpGame?.model.player,
-				position: button.getBoundingClientRect().toJSON(),
-				platforms: widget.jumpGame?.model.platforms.map(platform => ({ left: platform.left, height: platform.height, kind: platform.kind })),
-				falling: button.classList.contains('throwing'),
-				recoveryRemoved: !root.querySelector('.chat-pet-jump-retry'),
-				focused: mainWindow.document.activeElement === button,
-				charge: widget.jumpGame?.model.charge,
-			}, {
-				labels: ['Retry Blobby\'s Jump from Before the Fall (R)', 'Reset Blobby\'s Jump Game to the Start (Z)'],
-				keys: ['R', 'Z'], retryFocused: true,
-				sameModel: true, player: before, position, platforms,
-				falling: false, recoveryRemoved: true, focused: true, charge: 0,
-			});
+			assert.deepStrictEqual(
+				{
+					labels,
+					keys,
+					retryFocused,
+					sameModel: widget.jumpGame?.model === game.model,
+					player: widget.jumpGame?.model.player,
+					position: button.getBoundingClientRect().toJSON(),
+					platforms: widget.jumpGame?.model.platforms.map(platform => ({ left: platform.left, height: platform.height, kind: platform.kind })),
+					falling: button.classList.contains('throwing'),
+					recoveryRemoved: !root.querySelector('.chat-pet-jump-retry'),
+					focused: mainWindow.document.activeElement === button,
+					charge: widget.jumpGame?.model.charge
+				},
+				{
+					labels: [`Retry Blobby's Jump from Before the Fall (R)`, `Reset Blobby's Jump Game to the Start (Z)`],
+					keys: ['R', 'Z'],
+					retryFocused: true,
+					sameModel: true,
+					player: before,
+					position,
+					platforms,
+					falling: false,
+					recoveryRemoved: true,
+					focused: true,
+					charge: 0
+				}
+			);
 			dispatchJumpGameKey(button, 32);
 			await waitForPetAnimation(() => !!root.querySelector('.chat-pet-jump-charge-cell.filled'));
 		});
@@ -907,13 +1206,16 @@ suite('ChatPetWidget', () => {
 		const retry = await fallInJumpGame(button, root);
 		dispatchJumpGameKey(button, 27);
 		const keys = [82, 90].map(key => dispatchJumpGameKey(button, key).defaultPrevented);
-		assert.deepStrictEqual({
-			describesRetry: game.getHelp().includes('Once Blobby has landed and recovered, Retry and Reset appear above the pet.'),
-			game: widget.jumpGame,
-			retryRemoved: !retry.isConnected,
-			focused: mainWindow.document.activeElement === button,
-			keysConsumed: keys,
-		}, { describesRetry: true, game: undefined, retryRemoved: true, focused: true, keysConsumed: [false, false] });
+		assert.deepStrictEqual(
+			{
+				describesRetry: game.getHelp().includes('Once Blobby has landed and recovered, Retry and Reset appear above the pet.'),
+				game: widget.jumpGame,
+				retryRemoved: !retry.isConnected,
+				focused: mainWindow.document.activeElement === button,
+				keysConsumed: keys
+			},
+			{ describesRetry: true, game: undefined, retryRemoved: true, focused: true, keysConsumed: [false, false] }
+		);
 	});
 
 	suite('jump game recovery controls', () => {
@@ -932,25 +1234,41 @@ suite('ChatPetWidget', () => {
 			const actions: string[] = [];
 			const instantiationService = workbenchInstantiationService(undefined, disposables);
 			const screenReaderChanged = disposables.add(new Emitter<void>());
-			instantiationService.stub(IAccessibilityService, new class extends TestAccessibilityService {
-				override readonly onDidChangeScreenReaderOptimized = screenReaderChanged.event;
-				override isScreenReaderOptimized(): boolean { return screenReaderOptimized; }
-			}());
-			const recovery = disposables.add(instantiationService.createInstance(ChatPetJumpGameRetry, overlay, pet, root,
-				() => actions.push('retry'),
-				() => actions.push('reset'),
-				() => {
-					actions.push('dismiss');
-					recovery.dispose();
-				},
-			));
+			instantiationService.stub(
+				IAccessibilityService,
+				new (class extends TestAccessibilityService {
+					override readonly onDidChangeScreenReaderOptimized = screenReaderChanged.event;
+					override isScreenReaderOptimized(): boolean {
+						return screenReaderOptimized;
+					}
+				})()
+			);
+			const recovery = disposables.add(
+				instantiationService.createInstance(
+					ChatPetJumpGameRetry,
+					overlay,
+					pet,
+					root,
+					() => actions.push('retry'),
+					() => actions.push('reset'),
+					() => {
+						actions.push('dismiss');
+						recovery.dispose();
+					}
+				)
+			);
 			const retry = overlay.querySelector<HTMLElement>('.chat-pet-jump-retry .monaco-button')!;
 			return {
-				root, recovery, pet, input, retry, actions,
+				root,
+				recovery,
+				pet,
+				input,
+				retry,
+				actions,
 				setScreenReaderOptimized: (value: boolean) => {
 					screenReaderOptimized = value;
 					screenReaderChanged.fire();
-				},
+				}
 			};
 		}
 
@@ -974,11 +1292,14 @@ suite('ChatPetWidget', () => {
 				retry.focus();
 				retry.dispatchEvent(new mainWindow.MouseEvent('mouseover', { bubbles: true }));
 				const interactiveBackground = appearance().background;
-				assert.deepStrictEqual({ normal, interactiveBackground, frontmost }, {
-					normal: { background: 'rgb(32, 32, 32)', tint: 'linear-gradient(rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.06))' },
-					interactiveBackground: 'rgb(32, 32, 32)',
-					frontmost: true,
-				});
+				assert.deepStrictEqual(
+					{ normal, interactiveBackground, frontmost },
+					{
+						normal: { background: 'rgb(32, 32, 32)', tint: 'linear-gradient(rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.06))' },
+						interactiveBackground: 'rgb(32, 32, 32)',
+						frontmost: true
+					}
+				);
 			});
 		}
 
@@ -991,16 +1312,22 @@ suite('ChatPetWidget', () => {
 				clock.tick(4_999);
 				const before = { visible: retry.checkVisibility(), actions: [...actions] };
 				clock.tick(1);
-				assert.deepStrictEqual({
-					before,
-					removed: !retry.isConnected,
-					actions,
-					focused: mainWindow.document.activeElement === (focus === 'pet' ? pet : input),
-					keysConsumed: [82, 90].map(key => dispatchJumpGameKey(pet, key).defaultPrevented),
-				}, {
-					before: { visible: true, actions: [] },
-					removed: true, actions: ['dismiss'], focused: true, keysConsumed: [false, false],
-				});
+				assert.deepStrictEqual(
+					{
+						before,
+						removed: !retry.isConnected,
+						actions,
+						focused: mainWindow.document.activeElement === (focus === 'pet' ? pet : input),
+						keysConsumed: [82, 90].map(key => dispatchJumpGameKey(pet, key).defaultPrevented)
+					},
+					{
+						before: { visible: true, actions: [] },
+						removed: true,
+						actions: ['dismiss'],
+						focused: true,
+						keysConsumed: [false, false]
+					}
+				);
 			});
 		}
 
@@ -1029,9 +1356,15 @@ suite('ChatPetWidget', () => {
 				clock.tick(4_999);
 				const beforeExpiry = retry.checkVisibility();
 				clock.tick(1);
-				assert.deepStrictEqual({ whileInteracting, beforeExpiry, actions, removed: !retry.isConnected }, {
-					whileInteracting: { visible: true, actions: [] }, beforeExpiry: true, actions: ['dismiss'], removed: true,
-				});
+				assert.deepStrictEqual(
+					{ whileInteracting, beforeExpiry, actions, removed: !retry.isConnected },
+					{
+						whileInteracting: { visible: true, actions: [] },
+						beforeExpiry: true,
+						actions: ['dismiss'],
+						removed: true
+					}
+				);
 			});
 		}
 
@@ -1046,9 +1379,15 @@ suite('ChatPetWidget', () => {
 				const available = { visible: retry.checkVisibility(), actions: [...actions] };
 				const activated = dispatchJumpGameKey(pet, 82).defaultPrevented;
 				dispatchJumpGameKey(pet, 27);
-				assert.deepStrictEqual({ available, activated, actions, removed: !retry.isConnected }, {
-					available: { visible: true, actions: [] }, activated: true, actions: ['retry', 'dismiss'], removed: true,
-				});
+				assert.deepStrictEqual(
+					{ available, activated, actions, removed: !retry.isConnected },
+					{
+						available: { visible: true, actions: [] },
+						activated: true,
+						actions: ['retry', 'dismiss'],
+						removed: true
+					}
+				);
 			});
 		}
 
@@ -1064,13 +1403,22 @@ suite('ChatPetWidget', () => {
 			clock.tick(1_999);
 			const beforeNewDeadline = second.retry.checkVisibility();
 			clock.tick(1);
-			assert.deepStrictEqual({
-				atOldDeadline, beforeNewDeadline,
-				first: first.actions, second: second.actions, removed: !second.retry.isConnected,
-			}, {
-				atOldDeadline: { first: [], second: [], visible: true }, beforeNewDeadline: true,
-				first: [], second: ['dismiss'], removed: true,
-			});
+			assert.deepStrictEqual(
+				{
+					atOldDeadline,
+					beforeNewDeadline,
+					first: first.actions,
+					second: second.actions,
+					removed: !second.retry.isConnected
+				},
+				{
+					atOldDeadline: { first: [], second: [], visible: true },
+					beforeNewDeadline: true,
+					first: [],
+					second: ['dismiss'],
+					removed: true
+				}
+			);
 		});
 	});
 
@@ -1082,7 +1430,7 @@ suite('ChatPetWidget', () => {
 		const handoff = {
 			playing: !!widget.jumpGame,
 			falling: button.classList.contains('throwing'),
-			retry: !!root.querySelector('.chat-pet-jump-retry'),
+			retry: !!root.querySelector('.chat-pet-jump-retry')
 		};
 		const input = mainWindow.document.createElement('textarea');
 		secondParent.appendChild(input);
@@ -1092,20 +1440,26 @@ suite('ChatPetWidget', () => {
 			onInput: Math.abs(button.getBoundingClientRect().bottom - secondParent.getBoundingClientRect().top) < 1,
 			recovered: button.dataset.state === 'idle' && !button.classList.contains('throwing'),
 			abovePet: retry.getBoundingClientRect().bottom < button.getBoundingClientRect().top,
-			focusKept: mainWindow.document.activeElement === input,
+			focusKept: mainWindow.document.activeElement === input
 		};
 		const key = dispatchJumpGameKey(input, 82);
 		inputChanged.fire();
-		assert.deepStrictEqual({
-			handoff, landed,
-			keyConsumed: key.defaultPrevented,
-			retryRemoved: !retry.isConnected,
-			gameEffects: root.querySelectorAll('.chat-pet-jump-effects').length,
-		}, {
-			handoff: { playing: false, falling: true, retry: false },
-			landed: { onInput: true, recovered: true, abovePet: true, focusKept: true },
-			keyConsumed: false, retryRemoved: true, gameEffects: 0,
-		});
+		assert.deepStrictEqual(
+			{
+				handoff,
+				landed,
+				keyConsumed: key.defaultPrevented,
+				retryRemoved: !retry.isConnected,
+				gameEffects: root.querySelectorAll('.chat-pet-jump-effects').length
+			},
+			{
+				handoff: { playing: false, falling: true, retry: false },
+				landed: { onInput: true, recovered: true, abovePet: true, focusKept: true },
+				keyConsumed: false,
+				retryRemoved: true,
+				gameEffects: 0
+			}
+		);
 	});
 
 	test('waits for respawn and landing before offering retry when no surface catches the fall', async () => {
@@ -1117,11 +1471,14 @@ suite('ChatPetWidget', () => {
 		const despawning = { game: !!widget.jumpGame, retry: !!root.querySelector('.chat-pet-jump-retry') };
 		secondParent.style.width = '720px';
 		const retry = await retryReady;
-		assert.deepStrictEqual({
-			despawning,
-			landed: !button.classList.contains('hidden') && Math.abs(button.getBoundingClientRect().bottom - secondParent.getBoundingClientRect().top) < 1,
-			abovePet: retry.getBoundingClientRect().bottom < button.getBoundingClientRect().top,
-		}, { despawning: { game: false, retry: false }, landed: true, abovePet: true });
+		assert.deepStrictEqual(
+			{
+				despawning,
+				landed: !button.classList.contains('hidden') && Math.abs(button.getBoundingClientRect().bottom - secondParent.getBoundingClientRect().top) < 1,
+				abovePet: retry.getBoundingClientRect().bottom < button.getBoundingClientRect().top
+			},
+			{ despawning: { game: false, retry: false }, landed: true, abovePet: true }
+		);
 	});
 
 	test('host changes and disabling the pet remove the landed retry prompt', async () => {
@@ -1141,7 +1498,14 @@ suite('ChatPetWidget', () => {
 	});
 
 	test('missing all normal surfaces uses the existing despawn and respawn sequence', async () => {
-		const { root, widget, button, firstParent, secondParent, effect } = createHostTransitionHarness(false, 'teleport', undefined, undefined, undefined, true);
+		const { root, widget, button, firstParent, secondParent, effect } = createHostTransitionHarness(
+			false,
+			'teleport',
+			undefined,
+			undefined,
+			undefined,
+			true
+		);
 		button.click();
 		const departure = button.getBoundingClientRect();
 		secondParent.style.width = '100px';
@@ -1151,15 +1515,22 @@ suite('ChatPetWidget', () => {
 		await waitForPetAnimation(() => button.classList.contains('hidden') && !effect.classList.contains('hidden'));
 		const despawning = { game: !!widget.jumpGame, effects: root.querySelectorAll('.chat-pet-jump-effects').length };
 		secondParent.style.width = '720px';
-		await waitForPetAnimation(() => !button.classList.contains('hidden') && !button.classList.contains('throwing')
-			&& Math.abs(button.getBoundingClientRect().bottom - secondParent.getBoundingClientRect().top) < 1);
+		await waitForPetAnimation(
+			() =>
+				!button.classList.contains('hidden') &&
+				!button.classList.contains('throwing') &&
+				Math.abs(button.getBoundingClientRect().bottom - secondParent.getBoundingClientRect().top) < 1
+		);
 		await recovery;
-		assert.deepStrictEqual({
-			leftStartingPlatform: handoffLeft > departure.left,
-			despawning,
-			respawnEffectHidden: effect.classList.contains('hidden'),
-			landedBelowWelcome: button.getBoundingClientRect().bottom > firstParent.getBoundingClientRect().top,
-		}, { leftStartingPlatform: true, despawning: { game: false, effects: 0 }, respawnEffectHidden: true, landedBelowWelcome: true });
+		assert.deepStrictEqual(
+			{
+				leftStartingPlatform: handoffLeft > departure.left,
+				despawning,
+				respawnEffectHidden: effect.classList.contains('hidden'),
+				landedBelowWelcome: button.getBoundingClientRect().bottom > firstParent.getBoundingClientRect().top
+			},
+			{ leftStartingPlatform: true, despawning: { game: false, effects: 0 }, respawnEffectHidden: true, landedBelowWelcome: true }
+		);
 	});
 
 	test('game and backdrop fade together without outlining the pet or intercepting the input', async () => {
@@ -1180,7 +1551,7 @@ suite('ChatPetWidget', () => {
 			petBorder: buttonStyle.borderWidth,
 			backdropOpacity: backdropStyle.opacity,
 			backdropPointerEvents: backdropStyle.pointerEvents,
-			backdropBounds: backdrop.getBoundingClientRect().toJSON(),
+			backdropBounds: backdrop.getBoundingClientRect().toJSON()
 		};
 		dispatchJumpGameKey(button, 27);
 		const fadeOut = effects.getAnimations()[0];
@@ -1188,15 +1559,25 @@ suite('ChatPetWidget', () => {
 		const exiting = fadeOut.effect.getKeyframes().map(frame => Number(frame.opacity));
 		fadeOut.finish();
 		await waitForPetAnimation(() => !effects.isConnected);
-		assert.deepStrictEqual({
-			presentation, exiting, effectsRemaining: root.querySelectorAll('.chat-pet-jump-effects').length,
-		}, {
-			presentation: {
-				entering: [0, 1], petOutline: 'none', petBorder: '0px', backdropOpacity: '1', backdropPointerEvents: 'none',
-				backdropBounds: root.getBoundingClientRect().toJSON(),
+		assert.deepStrictEqual(
+			{
+				presentation,
+				exiting,
+				effectsRemaining: root.querySelectorAll('.chat-pet-jump-effects').length
 			},
-			exiting: [1, 0], effectsRemaining: 0,
-		});
+			{
+				presentation: {
+					entering: [0, 1],
+					petOutline: 'none',
+					petBorder: '0px',
+					backdropOpacity: '1',
+					backdropPointerEvents: 'none',
+					backdropBounds: root.getBoundingClientRect().toJSON()
+				},
+				exiting: [1, 0],
+				effectsRemaining: 0
+			}
+		);
 	});
 
 	test('reduced motion skips fades and keeps normal landing behavior', async () => {
@@ -1205,11 +1586,14 @@ suite('ChatPetWidget', () => {
 		const effects = root.querySelector<HTMLElement>('.chat-pet-jump-effects')!;
 		const entryAnimations = effects.getAnimations().length;
 		await fallInJumpGame(button, root);
-		assert.deepStrictEqual({
-			entryAnimations,
-			effectsConnected: effects.isConnected,
-			landingBottom: button.getBoundingClientRect().bottom,
-		}, { entryAnimations: 0, effectsConnected: false, landingBottom: secondParent.getBoundingClientRect().top });
+		assert.deepStrictEqual(
+			{
+				entryAnimations,
+				effectsConnected: effects.isConnected,
+				landingBottom: button.getBoundingClientRect().bottom
+			},
+			{ entryAnimations: 0, effectsConnected: false, landingBottom: secondParent.getBoundingClientRect().top }
+		);
 	});
 
 	test('restarting or disposing a game clears its pending fade', () => {
@@ -1222,9 +1606,14 @@ suite('ChatPetWidget', () => {
 		const restarted = { firstRemoved: !firstEffects.isConnected, effectCount: root.querySelectorAll('.chat-pet-jump-effects').length };
 		dispatchJumpGameKey(button, 27);
 		widget.dispose();
-		assert.deepStrictEqual({
-			exiting, restarted, remaining: root.querySelectorAll('.chat-pet-jump-effects').length,
-		}, { exiting: true, restarted: { firstRemoved: true, effectCount: 1 }, remaining: 0 });
+		assert.deepStrictEqual(
+			{
+				exiting,
+				restarted,
+				remaining: root.querySelectorAll('.chat-pet-jump-effects').length
+			},
+			{ exiting: true, restarted: { firstRemoved: true, effectCount: 1 }, remaining: 0 }
+		);
 	});
 
 	for (const reducedMotion of [false, true]) {
@@ -1279,27 +1668,39 @@ suite('ChatPetWidget', () => {
 					pixels.push(context.getImageData(0, 0, canvas.width, canvas.height).data);
 				}
 				results.push({
-					variant, state,
+					variant,
+					state,
 					dimensionsValid: hasChatPetBodyImageDimensions(image, canvas.width, canvas.height, source.frameCount),
 					durations: source.frameDurations,
 					sourceFrames: source.frameIndices,
 					equivalent: pixels.every((frame, index) => {
 						const representative = index < 20 ? 0 : 20;
-						return frame.every((value, pixel) => value === pixels[representative][pixel])
-							&& JSON.stringify(getChatPetAccessoryRigFrame(state, index)) === JSON.stringify(getChatPetAccessoryRigFrame(state, representative));
+						return (
+							frame.every((value, pixel) => value === pixels[representative][pixel]) &&
+							JSON.stringify(getChatPetAccessoryRigFrame(state, index)) === JSON.stringify(getChatPetAccessoryRigFrame(state, representative))
+						);
 					}),
 					boundaries: [0, 799, 800, 1_999, 2_000].map(time => {
 						const frame = getChatPetAnimationFrame(source.frameDurations, time, source.iterations);
 						return source.frameIndices?.[frame.frameIndex];
-					}),
+					})
 				});
 			}
 		}
-		assert.deepStrictEqual(results, (['stable', 'insiders'] as const).flatMap(variant =>
-			(['idle', 'rendering', 'achievementUnlocked'] as const).map(state => ({
-				variant, state, dimensionsValid: true, durations: [800, 1_200],
-				sourceFrames: [0, 20], equivalent: true, boundaries: [0, 0, 20, 20, 0],
-			}))));
+		assert.deepStrictEqual(
+			results,
+			(['stable', 'insiders'] as const).flatMap(variant =>
+				(['idle', 'rendering', 'achievementUnlocked'] as const).map(state => ({
+					variant,
+					state,
+					dimensionsValid: true,
+					durations: [800, 1_200],
+					sourceFrames: [0, 20],
+					equivalent: true,
+					boundaries: [0, 0, 20, 20, 0]
+				}))
+			)
+		);
 	});
 
 	test('schedules only distinct poses, pauses invisible sprites, and resumes eyes at the body phase', async () => {
@@ -1319,11 +1720,12 @@ suite('ChatPetWidget', () => {
 		const draws = sinon.spy(canvas.getContext('2d')!, 'drawImage');
 		const eyes = button.querySelector('.chat-pet-eyes')!;
 		const snapshots: { draws: number; lowered: boolean; paused: boolean }[] = [];
-		const record = () => snapshots.push({
-			draws: draws.callCount,
-			lowered: eyes.classList.contains('bobbed'),
-			paused: button.classList.contains('animation-paused'),
-		});
+		const record = () =>
+			snapshots.push({
+				draws: draws.callCount,
+				lowered: eyes.classList.contains('bobbed'),
+				paused: button.classList.contains('animation-paused')
+			});
 		clock.tick(799);
 		record();
 		clock.tick(1);
@@ -1339,16 +1741,19 @@ suite('ChatPetWidget', () => {
 		const disabledWhileHidden = button.classList.contains('hidden') && button.tabIndex === -1;
 		widget.dispose();
 		clock.tick(4_000);
-		assert.deepStrictEqual({ snapshots, disabledWhileHidden, drawsAfterDisposal: draws.callCount }, {
-			snapshots: [
-				{ draws: 0, lowered: false, paused: false },
-				{ draws: 1, lowered: true, paused: false },
-				{ draws: 1, lowered: true, paused: true },
-				{ draws: 2, lowered: false, paused: false },
-			],
-			disabledWhileHidden: true,
-			drawsAfterDisposal: 2,
-		});
+		assert.deepStrictEqual(
+			{ snapshots, disabledWhileHidden, drawsAfterDisposal: draws.callCount },
+			{
+				snapshots: [
+					{ draws: 0, lowered: false, paused: false },
+					{ draws: 1, lowered: true, paused: false },
+					{ draws: 1, lowered: true, paused: true },
+					{ draws: 2, lowered: false, paused: false }
+				],
+				disabledWhileHidden: true,
+				drawsAfterDisposal: 2
+			}
+		);
 	});
 
 	test('does not rewrite pupils or redraw an accessory when the quantized gaze is unchanged', async () => {
@@ -1359,16 +1764,20 @@ suite('ChatPetWidget', () => {
 		const canvas = button.querySelector<HTMLCanvasElement>('.chat-pet-eye-accessory-canvas')!;
 		const draws = sinon.spy(canvas.getContext('2d')!, 'drawImage');
 		let mutations = 0;
-		const observer = new mainWindow.MutationObserver(records => mutations += records.length);
+		const observer = new mainWindow.MutationObserver(records => (mutations += records.length));
 		disposables.add(toDisposable(() => observer.disconnect()));
 		for (const pupil of button.querySelectorAll('.chat-pet-pupil')) {
 			observer.observe(pupil, { attributes: true, attributeFilter: ['style'] });
 		}
 		const bounds = button.getBoundingClientRect();
 		const move = async (x: number) => {
-			mainWindow.document.dispatchEvent(new mainWindow.PointerEvent('pointermove', {
-				clientX: x, clientY: bounds.top + bounds.height / 2, bubbles: true,
-			}));
+			mainWindow.document.dispatchEvent(
+				new mainWindow.PointerEvent('pointermove', {
+					clientX: x,
+					clientY: bounds.top + bounds.height / 2,
+					bubbles: true
+				})
+			);
 			await new Promise<void>(resolve => mainWindow.requestAnimationFrame(() => resolve()));
 			mutations += observer.takeRecords().length;
 		};
@@ -1386,15 +1795,18 @@ suite('ChatPetWidget', () => {
 		transientState.set(undefined, undefined);
 		await waitForPetAnimation(() => button.querySelector('.chat-pet-eyes')!.classList.contains('tracking'));
 		await new Promise<void>(resolve => mainWindow.requestAnimationFrame(() => resolve()));
-		assert.deepStrictEqual({
-			unchanged,
-			changed,
-			afterFixedEyeState: [...button.querySelectorAll<HTMLElement>('.chat-pet-pupil')].map(pupil => pupil.style.transform),
-		}, {
-			unchanged: { mutations: 0, draws: 0 },
-			changed: { mutations: true, redrawn: true, facing: 'right' },
-			afterFixedEyeState: ['translate(0px, 0px)', 'translate(0px, 0px)'],
-		});
+		assert.deepStrictEqual(
+			{
+				unchanged,
+				changed,
+				afterFixedEyeState: [...button.querySelectorAll<HTMLElement>('.chat-pet-pupil')].map(pupil => pupil.style.transform)
+			},
+			{
+				unchanged: { mutations: 0, draws: 0 },
+				changed: { mutations: true, redrawn: true, facing: 'right' },
+				afterFixedEyeState: ['translate(0px, 0px)', 'translate(0px, 0px)']
+			}
+		);
 	});
 
 	test('shows the propeller as a separate layer only while the propeller hat is equipped', async () => {
@@ -1454,18 +1866,31 @@ suite('ChatPetWidget', () => {
 		const context = canvas.getContext('2d')!;
 		const clearRect = sinon.spy(context, 'clearRect');
 		const draw = (fixedOrientationDecorations?: readonly IChatPetFixedOrientationDecoration[]) => {
-			drawChatPetComposite(context, bodyImage, accessoryImage, 0, 0, 168, 96, 'left', 'painting', fixedOrientationDecorations, false, true, false, undefined, true);
+			drawChatPetComposite(
+				context,
+				bodyImage,
+				accessoryImage,
+				0,
+				0,
+				168,
+				96,
+				'left',
+				'painting',
+				fixedOrientationDecorations,
+				false,
+				true,
+				false,
+				undefined,
+				true
+			);
 			return clearRect.getCalls().slice(-1)[0].args;
 		};
 		const fixedOrientationDecorations = [{ frameBounds: [[0, 0, 1, 1] as const], sourceFrame: 0 }] as const;
-		const maskCalls = [
-			draw(),
-			draw(fixedOrientationDecorations),
-		];
+		const maskCalls = [draw(), draw(fixedOrientationDecorations)];
 		const bounds = getChatPetPropellerBounds('painting', 0)!;
 		assert.deepStrictEqual(maskCalls, [
 			[bounds.x, bounds.y, bounds.width, bounds.height],
-			[168 - bounds.x - bounds.width, bounds.y, bounds.width, bounds.height],
+			[168 - bounds.x - bounds.width, bounds.y, bounds.width, bounds.height]
 		]);
 	});
 
@@ -1493,27 +1918,27 @@ suite('ChatPetWidget', () => {
 		const spriteCanvas = button.querySelector<HTMLCanvasElement>('.chat-pet-sprite:not(.hidden) .chat-pet-canvas')!;
 		const readFacingTransforms = (facing: 'left' | 'right') => {
 			button.dataset.facing = facing;
-			return [
-				mainWindow.getComputedStyle(spriteCanvas).transform,
-				mainWindow.getComputedStyle(propeller).transform,
-			];
+			return [mainWindow.getComputedStyle(spriteCanvas).transform, mainWindow.getComputedStyle(propeller).transform];
 		};
 		const rightFacingTransforms = readFacingTransforms('right');
 		const leftFacingTransforms = readFacingTransforms('left');
 		random.restore();
-		assert.deepStrictEqual({
-			animationRestarted: restartedAnimationTime < firstAnimationTime,
-			rightFacingTransforms,
-			leftFacingTransformsMatch: leftFacingTransforms[0] === leftFacingTransforms[1],
-			facingChangesTransform: leftFacingTransforms[0] !== rightFacingTransforms[0],
-			poseWrapsFacingLayer: propeller.parentElement === pose,
-		}, {
-			animationRestarted: true,
-			rightFacingTransforms: ['none', 'none'],
-			leftFacingTransformsMatch: true,
-			facingChangesTransform: true,
-			poseWrapsFacingLayer: true,
-		});
+		assert.deepStrictEqual(
+			{
+				animationRestarted: restartedAnimationTime < firstAnimationTime,
+				rightFacingTransforms,
+				leftFacingTransformsMatch: leftFacingTransforms[0] === leftFacingTransforms[1],
+				facingChangesTransform: leftFacingTransforms[0] !== rightFacingTransforms[0],
+				poseWrapsFacingLayer: propeller.parentElement === pose
+			},
+			{
+				animationRestarted: true,
+				rightFacingTransforms: ['none', 'none'],
+				leftFacingTransformsMatch: true,
+				facingChangesTransform: true,
+				poseWrapsFacingLayer: true
+			}
+		);
 	});
 
 	test('moves the pet without reading its changed bounds and commits the translated release position', async () => {
@@ -1524,15 +1949,26 @@ suite('ChatPetWidget', () => {
 		const initial = button.getBoundingClientRect();
 		const startLeft = Number.parseFloat(button.style.left);
 		sinon.stub(button, 'setPointerCapture').throws(new Error('Synthetic pointer events do not establish pointer capture'));
-		const move = (distance: number) => mainWindow.dispatchEvent(new mainWindow.PointerEvent('pointermove', {
-			clientX: initial.left + 24 - distance,
-			clientY: initial.top + 24 - distance,
-			buttons: 1, pointerId: 1, bubbles: true,
-		}));
-		button.dispatchEvent(new mainWindow.PointerEvent('pointerdown', {
-			clientX: initial.left + 24, clientY: initial.top + 24,
-			button: 0, buttons: 1, pointerId: 1, bubbles: true,
-		}));
+		const move = (distance: number) =>
+			mainWindow.dispatchEvent(
+				new mainWindow.PointerEvent('pointermove', {
+					clientX: initial.left + 24 - distance,
+					clientY: initial.top + 24 - distance,
+					buttons: 1,
+					pointerId: 1,
+					bubbles: true
+				})
+			);
+		button.dispatchEvent(
+			new mainWindow.PointerEvent('pointerdown', {
+				clientX: initial.left + 24,
+				clientY: initial.top + 24,
+				button: 0,
+				buttons: 1,
+				pointerId: 1,
+				bubbles: true
+			})
+		);
 		move(10);
 		await new Promise<void>(resolve => mainWindow.requestAnimationFrame(() => resolve()));
 		const enter = new mainWindow.KeyboardEvent('keydown', { key: 'Enter', code: 'Enter', bubbles: true, cancelable: true });
@@ -1549,17 +1985,22 @@ suite('ChatPetWidget', () => {
 		const afterFrame = { movementReads: movementReads.callCount, buttonReads: buttonReads.callCount, left: button.getBoundingClientRect().left };
 		move(50);
 		mainWindow.dispatchEvent(new mainWindow.PointerEvent('pointerup', { button: 0, buttons: 0, pointerId: 1 }));
-		assert.deepStrictEqual({
-			beforeFrame, afterFrame, afterRelease: Number.parseFloat(button.style.left),
-			afterReleaseBounds: button.getBoundingClientRect().left,
-			afterReleaseTranslation: button.style.translate,
-		}, {
-			beforeFrame: initial.left - 40,
-			afterFrame: { left: initial.left - 40, movementReads: 3, buttonReads: 0 },
-			afterRelease: startLeft - 50,
-			afterReleaseBounds: initial.left - 50,
-			afterReleaseTranslation: '',
-		});
+		assert.deepStrictEqual(
+			{
+				beforeFrame,
+				afterFrame,
+				afterRelease: Number.parseFloat(button.style.left),
+				afterReleaseBounds: button.getBoundingClientRect().left,
+				afterReleaseTranslation: button.style.translate
+			},
+			{
+				beforeFrame: initial.left - 40,
+				afterFrame: { left: initial.left - 40, movementReads: 3, buttonReads: 0 },
+				afterRelease: startLeft - 50,
+				afterReleaseBounds: initial.left - 50,
+				afterReleaseTranslation: ''
+			}
+		);
 	});
 
 	for (const reducedMotion of [false, true]) {
@@ -1584,34 +2025,41 @@ suite('ChatPetWidget', () => {
 				}
 				return { top: input.getBoundingClientRect().top, element: input };
 			};
-			const service = disposables.add(new ChatPetService(disposables.add(new TestStorageService()), new TestTelemetryService(), new NullLogService(), editorWindowEnvironment));
+			const service = disposables.add(
+				new ChatPetService(disposables.add(new TestStorageService()), new TestTelemetryService(), new NullLogService(), editorWindowEnvironment)
+			);
 			service.setHorizontalPosition({ edge: 'left', inset: 156 });
 			service.toggle();
-			disposables.add(new ChatPetWidget(
-				{
-					...createPetHost(parent, input, root),
-					getPlatformTop: petCenterX => platformAt(petCenterX, true).top,
-					getPlatforms: () => [input, ...(raised.hidden ? [] : [raised])].map(element => {
-						const bounds = element.getBoundingClientRect();
-						return { left: bounds.left, right: bounds.right, top: bounds.top, element, isDefault: element === input };
-					}),
-					onDidChangePlatform: platformChanged.event,
-				},
-				undefined,
-				service,
-				new class extends TestAccessibilityService {
-					override isMotionReduced(): boolean { return reducedMotion; }
-				}(),
-				new class extends mock<IContextMenuService>() { }(),
-				new class extends mock<ICommandService>() { }(),
-				new NullLogService(),
-				new class extends mock<IHostService>() {
-					override readonly hasFocus = true;
-					override readonly onDidChangeFocus = Event.None;
-					override readonly onDidChangeActiveWindow = Event.None;
-				}(),
-				workbenchInstantiationService(undefined, disposables),
-			));
+			disposables.add(
+				new ChatPetWidget(
+					{
+						...createPetHost(parent, input, root),
+						getPlatformTop: petCenterX => platformAt(petCenterX, true).top,
+						getPlatforms: () =>
+							[input, ...(raised.hidden ? [] : [raised])].map(element => {
+								const bounds = element.getBoundingClientRect();
+								return { left: bounds.left, right: bounds.right, top: bounds.top, element, isDefault: element === input };
+							}),
+						onDidChangePlatform: platformChanged.event
+					},
+					undefined,
+					service,
+					new (class extends TestAccessibilityService {
+						override isMotionReduced(): boolean {
+							return reducedMotion;
+						}
+					})(),
+					new (class extends mock<IContextMenuService>() {})(),
+					new (class extends mock<ICommandService>() {})(),
+					new NullLogService(),
+					new (class extends mock<IHostService>() {
+						override readonly hasFocus = true;
+						override readonly onDidChangeFocus = Event.None;
+						override readonly onDidChangeActiveWindow = Event.None;
+					})(),
+					workbenchInstantiationService(undefined, disposables)
+				)
+			);
 			const button = parent.querySelector<HTMLElement>('.chat-pet-button');
 			assert.ok(button);
 			button.classList.remove('entering');
@@ -1629,29 +2077,39 @@ suite('ChatPetWidget', () => {
 					bottoms.push(button.getBoundingClientRect().bottom);
 				}
 				assert.ok(!button.classList.contains('throwing'), 'The fall must reach a collision');
-				assert.ok(bottoms.every((bottom, i) => i === 0 || bottom >= bottoms[i - 1] - 0.5), 'Falling must never snap upward at the landing');
+				assert.ok(
+					bottoms.every((bottom, i) => i === 0 || bottom >= bottoms[i - 1] - 0.5),
+					'Falling must never snap upward at the landing'
+				);
 				if (!reducedMotion) {
-					assert.ok(bottoms.some(bottom => bottom > bottoms[0] + 1 && bottom < bottoms[bottoms.length - 1] - 1), 'Normal motion must render intermediate gravity positions');
+					assert.ok(
+						bottoms.some(bottom => bottom > bottoms[0] + 1 && bottom < bottoms[bottoms.length - 1] - 1),
+						'Normal motion must render intermediate gravity positions'
+					);
 				}
 				return bottoms[bottoms.length - 1];
 			};
 			const drop = async (bottom: number) => {
 				const start = button.getBoundingClientRect();
-				button.dispatchEvent(new mainWindow.PointerEvent('pointerdown', {
-					clientX: start.left + start.width / 2,
-					clientY: start.top + start.height / 2,
-					button: 0,
-					buttons: 1,
-					pointerId: 1,
-					bubbles: true,
-				}));
-				mainWindow.dispatchEvent(new mainWindow.PointerEvent('pointermove', {
-					clientX: start.left + start.width / 2,
-					clientY: bottom - start.height / 2,
-					buttons: 1,
-					pointerId: 1,
-					bubbles: true,
-				}));
+				button.dispatchEvent(
+					new mainWindow.PointerEvent('pointerdown', {
+						clientX: start.left + start.width / 2,
+						clientY: start.top + start.height / 2,
+						button: 0,
+						buttons: 1,
+						pointerId: 1,
+						bubbles: true
+					})
+				);
+				mainWindow.dispatchEvent(
+					new mainWindow.PointerEvent('pointermove', {
+						clientX: start.left + start.width / 2,
+						clientY: bottom - start.height / 2,
+						buttons: 1,
+						pointerId: 1,
+						bubbles: true
+					})
+				);
 				await timeout(100);
 				mainWindow.dispatchEvent(new mainWindow.PointerEvent('pointerup', { button: 0, buttons: 0, pointerId: 1 }));
 				return waitForLanding();
@@ -1663,19 +2121,22 @@ suite('ChatPetWidget', () => {
 			platformChanged.fire();
 			const afterSupportHidden = await waitForLanding();
 
-			assert.deepStrictEqual({
-				initialBottom,
-				afterRaisedPlatformChange,
-				releasedBelowRaisedSurface,
-				afterCollision,
-				afterSupportHidden,
-			}, {
-				initialBottom: inputTop,
-				afterRaisedPlatformChange: inputTop,
-				releasedBelowRaisedSurface: inputTop,
-				afterCollision: raisedTop,
-				afterSupportHidden: inputTop,
-			});
+			assert.deepStrictEqual(
+				{
+					initialBottom,
+					afterRaisedPlatformChange,
+					releasedBelowRaisedSurface,
+					afterCollision,
+					afterSupportHidden
+				},
+				{
+					initialBottom: inputTop,
+					afterRaisedPlatformChange: inputTop,
+					releasedBelowRaisedSurface: inputTop,
+					afterCollision: raisedTop,
+					afterSupportHidden: inputTop
+				}
+			);
 		});
 	}
 
@@ -1705,52 +2166,66 @@ suite('ChatPetWidget', () => {
 		view.append(list, inputPart);
 		mainWindow.document.body.append(view);
 		disposables.add(toDisposable(() => view.remove()));
-		let layout = () => { };
+		let layout = () => {};
 		class TestResizeObserver implements ResizeObserver {
-			constructor(callback: ResizeObserverCallback) { layout = () => callback([], this); }
-			observe(): void { }
-			unobserve(): void { }
-			disconnect(): void { }
+			constructor(callback: ResizeObserverCallback) {
+				layout = () => callback([], this);
+			}
+			observe(): void {}
+			unobserve(): void {}
+			disconnect(): void {}
 		}
-		const service = disposables.add(new ChatPetService(disposables.add(new TestStorageService()), new TestTelemetryService(), new NullLogService(), editorWindowEnvironment));
+		const service = disposables.add(
+			new ChatPetService(disposables.add(new TestStorageService()), new TestTelemetryService(), new NullLogService(), editorWindowEnvironment)
+		);
 		service.setHorizontalPosition({ edge: 'left', inset: 156 });
 		service.toggle();
-		disposables.add(new ChatPetWidget(
-			{
-				...createPetHost(inputPart, input, view),
-				getPlatforms: () => {
-					const ledgeBounds = ledge.getBoundingClientRect();
-					return [
-						getChatPetStackPlatform(inputPart, input),
-						...(ledgeBounds.height > 0 ? [{ left: ledgeBounds.left, right: ledgeBounds.right, top: ledgeBounds.top, element: ledge, isDefault: true }] : []),
-					];
+		disposables.add(
+			new ChatPetWidget(
+				{
+					...createPetHost(inputPart, input, view),
+					getPlatforms: () => {
+						const ledgeBounds = ledge.getBoundingClientRect();
+						return [
+							getChatPetStackPlatform(inputPart, input),
+							...(ledgeBounds.height > 0
+								? [{ left: ledgeBounds.left, right: ledgeBounds.right, top: ledgeBounds.top, element: ledge, isDefault: true }]
+								: [])
+						];
+					}
 				},
-			},
-			{ resizeObserverCtor: TestResizeObserver },
-			service,
-			new class extends TestAccessibilityService {
-				override isMotionReduced(): boolean { return motionReduced; }
-			}(),
-			new class extends mock<IContextMenuService>() { }(),
-			new class extends mock<ICommandService>() { }(),
-			new NullLogService(),
-			new class extends mock<IHostService>() {
-				override readonly hasFocus = true;
-				override readonly onDidChangeFocus = Event.None;
-				override readonly onDidChangeActiveWindow = Event.None;
-			}(),
-			workbenchInstantiationService(undefined, disposables),
-		));
+				{ resizeObserverCtor: TestResizeObserver },
+				service,
+				new (class extends TestAccessibilityService {
+					override isMotionReduced(): boolean {
+						return motionReduced;
+					}
+				})(),
+				new (class extends mock<IContextMenuService>() {})(),
+				new (class extends mock<ICommandService>() {})(),
+				new NullLogService(),
+				new (class extends mock<IHostService>() {
+					override readonly hasFocus = true;
+					override readonly onDidChangeFocus = Event.None;
+					override readonly onDidChangeActiveWindow = Event.None;
+				})(),
+				workbenchInstantiationService(undefined, disposables)
+			)
+		);
 		const button = inputPart.querySelector<HTMLElement>('.chat-pet-button')!;
 		button.classList.remove('entering');
 		return {
-			button, upperSurface, lowerSurface, input, ledge,
+			button,
+			upperSurface,
+			lowerSurface,
+			input,
+			ledge,
 			show: (surface: HTMLElement) => {
 				surface.style.display = '';
 				ledge.style.display = 'none';
 				layout();
 				list.style.height = `${view.clientHeight - inputPart.offsetHeight}px`;
-			},
+			}
 		};
 	}
 
@@ -1762,50 +2237,69 @@ suite('ChatPetWidget', () => {
 			const startedAt = button.getBoundingClientRect().bottom;
 			const jumped = button.classList.contains('surface-jump');
 			const fell = button.classList.contains('throwing');
-			const travel = button.getAnimations().find(animation => animation.effect instanceof mainWindow.KeyframeEffect && animation.effect.getKeyframes().some(frame => frame.translate !== undefined));
+			const travel = button
+				.getAnimations()
+				.find(
+					animation =>
+						animation.effect instanceof mainWindow.KeyframeEffect && animation.effect.getKeyframes().some(frame => frame.translate !== undefined)
+				);
 			await waitForPetAnimation(() => !button.classList.contains('surface-jump'));
 
-			assert.deepStrictEqual({
-				startedAt,
-				jumped,
-				travelDuration: travel?.effect?.getTiming().duration,
-				landedAt: button.getBoundingClientRect().bottom,
-				fellOff: fell || button.classList.contains('throwing') || button.classList.contains('hidden'),
-			}, {
-				startedAt: (reducedMotion ? upperSurface : input).getBoundingClientRect().top,
-				jumped: !reducedMotion,
-				// The travel is timed to the jump sprite, which leaps and lands within it.
-				travelDuration: reducedMotion ? undefined : getChatPetFrameDurations('jump').reduce((total, duration) => total + duration, 0),
-				landedAt: upperSurface.getBoundingClientRect().top,
-				fellOff: false,
-			});
+			assert.deepStrictEqual(
+				{
+					startedAt,
+					jumped,
+					travelDuration: travel?.effect?.getTiming().duration,
+					landedAt: button.getBoundingClientRect().bottom,
+					fellOff: fell || button.classList.contains('throwing') || button.classList.contains('hidden')
+				},
+				{
+					startedAt: (reducedMotion ? upperSurface : input).getBoundingClientRect().top,
+					jumped: !reducedMotion,
+					// The travel is timed to the jump sprite, which leaps and lands within it.
+					travelDuration: reducedMotion ? undefined : getChatPetFrameDurations('jump').reduce((total, duration) => total + duration, 0),
+					landedAt: upperSurface.getBoundingClientRect().top,
+					fellOff: false
+				}
+			);
 		});
 	}
 
-	for (const [phase, elapsed] of [['in the air', 300], ['after landing', 500]] as const) {
+	for (const [phase, elapsed] of [
+		['in the air', 300],
+		['after landing', 500]
+	] as const) {
 		test(`stays where it is drawn when another surface shows ${phase} during a jump, then jumps onto it`, async () => {
 			const { button, upperSurface, lowerSurface, show } = createInputStackHarness(false);
 			let jumps = 0;
-			button.addEventListener('animationstart', event => jumps += event.animationName === 'chat-pet-surface-jump' ? 1 : 0);
+			button.addEventListener('animationstart', event => (jumps += event.animationName === 'chat-pet-surface-jump' ? 1 : 0));
 			show(lowerSurface);
-			const travel = button.getAnimations().find(animation => animation.effect instanceof mainWindow.KeyframeEffect && animation.effect.getKeyframes().some(frame => frame.translate !== undefined));
+			const travel = button
+				.getAnimations()
+				.find(
+					animation =>
+						animation.effect instanceof mainWindow.KeyframeEffect && animation.effect.getKeyframes().some(frame => frame.translate !== undefined)
+				);
 			travel!.currentTime = elapsed;
 			const drawnAt = button.getBoundingClientRect().bottom;
 			show(upperSurface);
 			const moved = Math.abs(button.getBoundingClientRect().bottom - drawnAt) > 0.5;
 			await waitForPetAnimation(() => !button.classList.contains('surface-jump'));
 
-			assert.deepStrictEqual({
-				moved,
-				jumps,
-				landedAt: button.getBoundingClientRect().bottom,
-				fellOff: button.classList.contains('throwing') || button.classList.contains('hidden'),
-			}, {
-				moved: false,
-				jumps: 2,
-				landedAt: upperSurface.getBoundingClientRect().top,
-				fellOff: false,
-			});
+			assert.deepStrictEqual(
+				{
+					moved,
+					jumps,
+					landedAt: button.getBoundingClientRect().bottom,
+					fellOff: button.classList.contains('throwing') || button.classList.contains('hidden')
+				},
+				{
+					moved: false,
+					jumps: 2,
+					landedAt: upperSurface.getBoundingClientRect().top,
+					fellOff: false
+				}
+			);
 		});
 	}
 
@@ -1820,63 +2314,84 @@ suite('ChatPetWidget', () => {
 			respawned ||= button.classList.contains('hidden');
 		}
 
-		assert.deepStrictEqual({ startedOnLedge, fell, respawned, landedAt: button.getBoundingClientRect().bottom }, {
-			startedOnLedge: true,
-			fell: true,
-			respawned: false,
-			landedAt: lowerSurface.getBoundingClientRect().top,
-		});
+		assert.deepStrictEqual(
+			{ startedOnLedge, fell, respawned, landedAt: button.getBoundingClientRect().bottom },
+			{
+				startedOnLedge: true,
+				fell: true,
+				respawned: false,
+				landedAt: lowerSurface.getBoundingClientRect().top
+			}
+		);
 	});
 
 	test('continues falling under gravity at the throw time limit instead of teleporting to a platform', async () => {
 		await new Promise<void>(resolve => mainWindow.requestAnimationFrame(() => resolve()));
 		const clock = sinon.useFakeTimers();
 		const { root, firstParent, button, layout, setReducedMotion } = createHostTransitionHarness(true);
-		disposables.add(toDisposable(() => {
-			clock.runToFrame();
-			clock.restore();
-		}));
+		disposables.add(
+			toDisposable(() => {
+				clock.runToFrame();
+				clock.restore();
+			})
+		);
 		root.style.height = '31000px';
 		firstParent.style.top = '30000px';
 		layout();
 		setReducedMotion(false);
 		sinon.stub(button, 'setPointerCapture').throws(new Error('Synthetic pointer events do not establish pointer capture'));
 		const bounds = button.getBoundingClientRect();
-		button.dispatchEvent(new mainWindow.PointerEvent('pointerdown', {
-			clientX: bounds.left + 24, clientY: bounds.top + 24,
-			button: 0, buttons: 1, pointerId: 1, bubbles: true,
-		}));
-		mainWindow.dispatchEvent(new mainWindow.PointerEvent('pointermove', {
-			clientX: bounds.left + 24, clientY: 500 - 24,
-			buttons: 1, pointerId: 1, bubbles: true,
-		}));
+		button.dispatchEvent(
+			new mainWindow.PointerEvent('pointerdown', {
+				clientX: bounds.left + 24,
+				clientY: bounds.top + 24,
+				button: 0,
+				buttons: 1,
+				pointerId: 1,
+				bubbles: true
+			})
+		);
+		mainWindow.dispatchEvent(
+			new mainWindow.PointerEvent('pointermove', {
+				clientX: bounds.left + 24,
+				clientY: 500 - 24,
+				buttons: 1,
+				pointerId: 1,
+				bubbles: true
+			})
+		);
 		clock.tick(100);
 		mainWindow.dispatchEvent(new mainWindow.PointerEvent('pointerup', { button: 0, buttons: 0, pointerId: 1 }));
 		clock.tick(4100);
 		const bottomAtLimit = button.getBoundingClientRect().bottom;
 		const airborneAtLimit = button.classList.contains('throwing');
 		clock.tick(3000);
-		assert.deepStrictEqual({
-			airborneAtLimit,
-			progressedWithoutTeleporting: bottomAtLimit > 10000 && bottomAtLimit < 20000,
-			landedBottom: button.getBoundingClientRect().bottom,
-			airborneAfterLanding: button.classList.contains('throwing'),
-		}, {
-			airborneAtLimit: true,
-			progressedWithoutTeleporting: true,
-			landedBottom: 30000,
-			airborneAfterLanding: false,
-		});
+		assert.deepStrictEqual(
+			{
+				airborneAtLimit,
+				progressedWithoutTeleporting: bottomAtLimit > 10000 && bottomAtLimit < 20000,
+				landedBottom: button.getBoundingClientRect().bottom,
+				airborneAfterLanding: button.classList.contains('throwing')
+			},
+			{
+				airborneAtLimit: true,
+				progressedWithoutTeleporting: true,
+				landedBottom: 30000,
+				airborneAfterLanding: false
+			}
+		);
 	});
 
 	test('falls and respawns when its host moves during a drop', async () => {
 		await new Promise<void>(resolve => mainWindow.requestAnimationFrame(() => resolve()));
 		const clock = sinon.useFakeTimers();
 		const { root, firstParent, button, layout } = createHostTransitionHarness(false);
-		disposables.add(toDisposable(() => {
-			clock.runToFrame();
-			clock.restore();
-		}));
+		disposables.add(
+			toDisposable(() => {
+				clock.runToFrame();
+				clock.restore();
+			})
+		);
 		firstParent.style.left = '20px';
 		firstParent.style.width = '760px';
 		layout();
@@ -1885,36 +2400,56 @@ suite('ChatPetWidget', () => {
 		const inputBounds = firstParent.getBoundingClientRect();
 		const pointerX = root.getBoundingClientRect().right - initial.width / 2;
 		const pointerY = inputBounds.top + initial.height / 2;
-		button.dispatchEvent(new mainWindow.PointerEvent('pointerdown', {
-			clientX: initial.left + initial.width / 2, clientY: initial.top + initial.height / 2,
-			button: 0, buttons: 1, pointerId: 1, bubbles: true,
-		}));
-		mainWindow.dispatchEvent(new mainWindow.PointerEvent('pointermove', {
-			clientX: pointerX, clientY: pointerY,
-			buttons: 1, pointerId: 1, bubbles: true,
-		}));
+		button.dispatchEvent(
+			new mainWindow.PointerEvent('pointerdown', {
+				clientX: initial.left + initial.width / 2,
+				clientY: initial.top + initial.height / 2,
+				button: 0,
+				buttons: 1,
+				pointerId: 1,
+				bubbles: true
+			})
+		);
+		mainWindow.dispatchEvent(
+			new mainWindow.PointerEvent('pointermove', {
+				clientX: pointerX,
+				clientY: pointerY,
+				buttons: 1,
+				pointerId: 1,
+				bubbles: true
+			})
+		);
 		clock.tick(100);
 		firstParent.style.left = '22px';
-		mainWindow.dispatchEvent(new mainWindow.PointerEvent('pointerup', {
-			clientX: pointerX + 2, clientY: pointerY,
-			button: 0, buttons: 0, pointerId: 1, bubbles: true,
-		}));
+		mainWindow.dispatchEvent(
+			new mainWindow.PointerEvent('pointerup', {
+				clientX: pointerX + 2,
+				clientY: pointerY,
+				button: 0,
+				buttons: 0,
+				pointerId: 1,
+				bubbles: true
+			})
+		);
 		clock.tick(400);
 		const fellBelowInput = button.getBoundingClientRect().top > inputBounds.bottom;
 		clock.tick(4_000);
 
 		const bounds = button.getBoundingClientRect();
-		assert.deepStrictEqual({
-			fellBelowInput,
-			airborne: button.classList.contains('throwing'),
-			left: bounds.left,
-			bottom: bounds.bottom,
-		}, {
-			fellBelowInput: true,
-			airborne: false,
-			left: initial.left + 2,
-			bottom: inputBounds.top,
-		});
+		assert.deepStrictEqual(
+			{
+				fellBelowInput,
+				airborne: button.classList.contains('throwing'),
+				left: bounds.left,
+				bottom: bounds.bottom
+			},
+			{
+				fellBelowInput: true,
+				airborne: false,
+				left: initial.left + 2,
+				bottom: inputBounds.top
+			}
+		);
 	});
 
 	test('migrates proportional positions to stable nearest-edge anchors', () => {
@@ -1925,31 +2460,37 @@ suite('ChatPetWidget', () => {
 		parent.append(input);
 		mainWindow.document.body.append(parent);
 		disposables.add(toDisposable(() => parent.remove()));
-		let layout = () => { };
+		let layout = () => {};
 		class TestResizeObserver implements ResizeObserver {
-			constructor(callback: ResizeObserverCallback) { layout = () => callback([], this); }
-			observe(): void { }
-			unobserve(): void { }
-			disconnect(): void { }
+			constructor(callback: ResizeObserverCallback) {
+				layout = () => callback([], this);
+			}
+			observe(): void {}
+			unobserve(): void {}
+			disconnect(): void {}
 		}
-		const service = disposables.add(new ChatPetService(disposables.add(new TestStorageService()), new TestTelemetryService(), new NullLogService(), editorWindowEnvironment));
+		const service = disposables.add(
+			new ChatPetService(disposables.add(new TestStorageService()), new TestTelemetryService(), new NullLogService(), editorWindowEnvironment)
+		);
 		service.setHorizontalPosition(0.3);
 		service.toggle();
-		disposables.add(new ChatPetWidget(
-			createPetHost(parent, input, parent),
-			{ resizeObserverCtor: TestResizeObserver },
-			service,
-			new TestAccessibilityService(),
-			new class extends mock<IContextMenuService>() { }(),
-			new class extends mock<ICommandService>() { }(),
-			new NullLogService(),
-			new class extends mock<IHostService>() {
-				override readonly hasFocus = true;
-				override readonly onDidChangeFocus = Event.None;
-				override readonly onDidChangeActiveWindow = Event.None;
-			}(),
-			workbenchInstantiationService(undefined, disposables),
-		));
+		disposables.add(
+			new ChatPetWidget(
+				createPetHost(parent, input, parent),
+				{ resizeObserverCtor: TestResizeObserver },
+				service,
+				new TestAccessibilityService(),
+				new (class extends mock<IContextMenuService>() {})(),
+				new (class extends mock<ICommandService>() {})(),
+				new NullLogService(),
+				new (class extends mock<IHostService>() {
+					override readonly hasFocus = true;
+					override readonly onDidChangeFocus = Event.None;
+					override readonly onDidChangeActiveWindow = Event.None;
+				})(),
+				workbenchInstantiationService(undefined, disposables)
+			)
+		);
 		const button = parent.querySelector<HTMLElement>('.chat-pet-button');
 		assert.ok(button);
 		const before = Number.parseFloat(button.style.left);
@@ -1958,45 +2499,64 @@ suite('ChatPetWidget', () => {
 		input.style.width = '600px';
 		layout();
 
-		assert.deepStrictEqual({
-			before,
-			migratedPosition,
-			afterResize: Number.parseFloat(button.style.left),
-		}, {
-			before: 105.6,
-			migratedPosition: { edge: 'left', inset: 105.6 },
-			afterResize: 105.6,
-		});
+		assert.deepStrictEqual(
+			{
+				before,
+				migratedPosition,
+				afterResize: Number.parseFloat(button.style.left)
+			},
+			{
+				before: 105.6,
+				migratedPosition: { edge: 'left', inset: 105.6 },
+				afterResize: 105.6
+			}
+		);
 	});
 
 	test('reports platform occupation only while the pet is resting', async () => {
 		const occupations: Array<'occupied' | 'clear'> = [];
-		const { button } = createHostTransitionHarness(true, 'teleport', undefined, TestIntersectionObserver, occupation => occupations.push(occupation ? 'occupied' : 'clear'));
+		const { button } = createHostTransitionHarness(true, 'teleport', undefined, TestIntersectionObserver, occupation =>
+			occupations.push(occupation ? 'occupied' : 'clear')
+		);
 		await button.querySelector<HTMLImageElement>('.chat-pet-sprite img[src]')!.decode();
 		await new Promise<void>(resolve => mainWindow.requestAnimationFrame(() => resolve()));
 		const initial = button.getBoundingClientRect();
 		const beforeDrag = occupations.at(-1);
 		sinon.stub(button, 'setPointerCapture').throws(new Error('Synthetic pointer events do not establish pointer capture'));
-		button.dispatchEvent(new mainWindow.PointerEvent('pointerdown', {
-			clientX: initial.left + 24, clientY: initial.top + 24,
-			button: 0, buttons: 1, pointerId: 1, bubbles: true,
-		}));
-		mainWindow.dispatchEvent(new mainWindow.PointerEvent('pointermove', {
-			clientX: initial.left + 34, clientY: initial.top + 24,
-			buttons: 1, pointerId: 1, bubbles: true,
-		}));
+		button.dispatchEvent(
+			new mainWindow.PointerEvent('pointerdown', {
+				clientX: initial.left + 24,
+				clientY: initial.top + 24,
+				button: 0,
+				buttons: 1,
+				pointerId: 1,
+				bubbles: true
+			})
+		);
+		mainWindow.dispatchEvent(
+			new mainWindow.PointerEvent('pointermove', {
+				clientX: initial.left + 34,
+				clientY: initial.top + 24,
+				buttons: 1,
+				pointerId: 1,
+				bubbles: true
+			})
+		);
 		const whileDragging = occupations.at(-1);
 		mainWindow.dispatchEvent(new mainWindow.PointerEvent('pointerup', { button: 0, buttons: 0, pointerId: 1 }));
 
-		assert.deepStrictEqual({
-			initial: beforeDrag,
-			whileDragging,
-			afterLanding: occupations.at(-1),
-		}, {
-			initial: 'occupied',
-			whileDragging: 'clear',
-			afterLanding: 'occupied',
-		});
+		assert.deepStrictEqual(
+			{
+				initial: beforeDrag,
+				whileDragging,
+				afterLanding: occupations.at(-1)
+			},
+			{
+				initial: 'occupied',
+				whileDragging: 'clear',
+				afterLanding: 'occupied'
+			}
+		);
 	});
 
 	test('runs one timed hop for a single key press', () => {
@@ -2010,12 +2570,7 @@ suite('ChatPetWidget', () => {
 		controller.onAnimationComplete();
 		clock.tick(1_000);
 
-		assert.deepStrictEqual(events, [
-			'direction:1',
-			'request',
-			'start',
-			'move:24:72',
-		]);
+		assert.deepStrictEqual(events, ['direction:1', 'request', 'start', 'move:24:72']);
 	});
 
 	test('constructs body, eyes, propeller, and eye accessory layers in rendering order', () => {
@@ -2023,74 +2578,99 @@ suite('ChatPetWidget', () => {
 		const dragBounds = mainWindow.document.createElement('div');
 		const movementBounds = mainWindow.document.createElement('div');
 		mainWindow.document.body.append(parent, dragBounds, movementBounds);
-		disposables.add(toDisposable(() => {
-			parent.remove();
-			dragBounds.remove();
-			movementBounds.remove();
-		}));
-		const service = disposables.add(new ChatPetService(disposables.add(new TestStorageService()), new TestTelemetryService(), new NullLogService(), editorWindowEnvironment));
-		disposables.add(new ChatPetWidget(
-			createPetHost(parent, dragBounds, movementBounds),
-			undefined,
-			service,
-			new TestAccessibilityService(),
-			new class extends mock<IContextMenuService>() { }(),
-			new class extends mock<ICommandService>() { }(),
-			new NullLogService(),
-			new class extends mock<IHostService>() {
-				override readonly hasFocus = true;
-				override readonly onDidChangeFocus = Event.None;
-				override readonly onDidChangeActiveWindow = Event.None;
-			}(),
-			workbenchInstantiationService(undefined, disposables),
-		));
+		disposables.add(
+			toDisposable(() => {
+				parent.remove();
+				dragBounds.remove();
+				movementBounds.remove();
+			})
+		);
+		const service = disposables.add(
+			new ChatPetService(disposables.add(new TestStorageService()), new TestTelemetryService(), new NullLogService(), editorWindowEnvironment)
+		);
+		disposables.add(
+			new ChatPetWidget(
+				createPetHost(parent, dragBounds, movementBounds),
+				undefined,
+				service,
+				new TestAccessibilityService(),
+				new (class extends mock<IContextMenuService>() {})(),
+				new (class extends mock<ICommandService>() {})(),
+				new NullLogService(),
+				new (class extends mock<IHostService>() {
+					override readonly hasFocus = true;
+					override readonly onDidChangeFocus = Event.None;
+					override readonly onDidChangeActiveWindow = Event.None;
+				})(),
+				workbenchInstantiationService(undefined, disposables)
+			)
+		);
 		const visual = parent.getElementsByClassName('chat-pet-visual')[0];
 		const button = parent.getElementsByClassName('chat-pet-button')[0] as HTMLElement;
 		button.dataset.state = 'achievementUnlocked';
 		const achievementPupil = visual.getElementsByClassName('chat-pet-pupil')[0] as HTMLElement;
 
-		assert.deepStrictEqual({
-			layers: Array.from(visual.children).map(child => child.className).slice(0, 5),
-			achievementPupilHeight: mainWindow.getComputedStyle(achievementPupil).height,
-		}, {
-			layers: ['chat-pet-sprite hidden', 'chat-pet-sprite hidden', 'chat-pet-eyes', 'chat-pet-propeller-pose', 'chat-pet-eye-accessory hidden'],
-			achievementPupilHeight: '8px',
-		});
+		assert.deepStrictEqual(
+			{
+				layers: Array.from(visual.children)
+					.map(child => child.className)
+					.slice(0, 5),
+				achievementPupilHeight: mainWindow.getComputedStyle(achievementPupil).height
+			},
+			{
+				layers: ['chat-pet-sprite hidden', 'chat-pet-sprite hidden', 'chat-pet-eyes', 'chat-pet-propeller-pose', 'chat-pet-eye-accessory hidden'],
+				achievementPupilHeight: '8px'
+			}
+		);
 	});
 
 	test('observes layout bounds only while visible and enabled', () => {
 		const observedTargets = new Set<Element>();
 		class TestResizeObserver implements ResizeObserver {
-			observe(target: Element): void { observedTargets.add(target); }
-			unobserve(target: Element): void { observedTargets.delete(target); }
-			disconnect(): void { observedTargets.clear(); }
-			takeRecords(): ResizeObserverEntry[] { return []; }
+			observe(target: Element): void {
+				observedTargets.add(target);
+			}
+			unobserve(target: Element): void {
+				observedTargets.delete(target);
+			}
+			disconnect(): void {
+				observedTargets.clear();
+			}
+			takeRecords(): ResizeObserverEntry[] {
+				return [];
+			}
 		}
 		const parent = mainWindow.document.createElement('div');
 		const dragBounds = mainWindow.document.createElement('div');
 		const movementBounds = mainWindow.document.createElement('div');
 		mainWindow.document.body.append(parent, dragBounds, movementBounds);
-		disposables.add(toDisposable(() => {
-			parent.remove();
-			dragBounds.remove();
-			movementBounds.remove();
-		}));
-		const service = disposables.add(new ChatPetService(disposables.add(new TestStorageService()), new TestTelemetryService(), new NullLogService(), editorWindowEnvironment));
-		disposables.add(new ChatPetWidget(
-			createPetHost(parent, dragBounds, movementBounds),
-			{ resizeObserverCtor: TestResizeObserver as unknown as typeof ResizeObserver },
-			service,
-			new TestAccessibilityService(),
-			new class extends mock<IContextMenuService>() { }(),
-			new class extends mock<ICommandService>() { }(),
-			new NullLogService(),
-			new class extends mock<IHostService>() {
-				override readonly hasFocus = true;
-				override readonly onDidChangeFocus = Event.None;
-				override readonly onDidChangeActiveWindow = Event.None;
-			}(),
-			workbenchInstantiationService(undefined, disposables),
-		));
+		disposables.add(
+			toDisposable(() => {
+				parent.remove();
+				dragBounds.remove();
+				movementBounds.remove();
+			})
+		);
+		const service = disposables.add(
+			new ChatPetService(disposables.add(new TestStorageService()), new TestTelemetryService(), new NullLogService(), editorWindowEnvironment)
+		);
+		disposables.add(
+			new ChatPetWidget(
+				createPetHost(parent, dragBounds, movementBounds),
+				{ resizeObserverCtor: TestResizeObserver as unknown as typeof ResizeObserver },
+				service,
+				new TestAccessibilityService(),
+				new (class extends mock<IContextMenuService>() {})(),
+				new (class extends mock<ICommandService>() {})(),
+				new NullLogService(),
+				new (class extends mock<IHostService>() {
+					override readonly hasFocus = true;
+					override readonly onDidChangeFocus = Event.None;
+					override readonly onDidChangeActiveWindow = Event.None;
+				})(),
+				workbenchInstantiationService(undefined, disposables)
+			)
+		);
 
 		assert.strictEqual(observedTargets.size, 0);
 		service.toggle();
@@ -2107,49 +2687,60 @@ suite('ChatPetWidget', () => {
 		parent.append(input);
 		mainWindow.document.body.append(parent);
 		disposables.add(toDisposable(() => parent.remove()));
-		const service = disposables.add(new ChatPetService(disposables.add(new TestStorageService()), new TestTelemetryService(), new NullLogService(), editorWindowEnvironment));
+		const service = disposables.add(
+			new ChatPetService(disposables.add(new TestStorageService()), new TestTelemetryService(), new NullLogService(), editorWindowEnvironment)
+		);
 		service.toggle();
-		disposables.add(new ChatPetWidget(
-			{
-				...createPetHost(parent, input, parent),
-				getPlatformTop: () => input.getBoundingClientRect().top,
-			},
-			undefined,
-			service,
-			new class extends TestAccessibilityService {
-				override isMotionReduced(): boolean { return false; }
-			}(),
-			new class extends mock<IContextMenuService>() { }(),
-			new class extends mock<ICommandService>() { }(),
-			new NullLogService(),
-			new class extends mock<IHostService>() {
-				override readonly hasFocus = true;
-				override readonly onDidChangeFocus = Event.None;
-				override readonly onDidChangeActiveWindow = Event.None;
-			}(),
-			workbenchInstantiationService(undefined, disposables),
-		));
+		disposables.add(
+			new ChatPetWidget(
+				{
+					...createPetHost(parent, input, parent),
+					getPlatformTop: () => input.getBoundingClientRect().top
+				},
+				undefined,
+				service,
+				new (class extends TestAccessibilityService {
+					override isMotionReduced(): boolean {
+						return false;
+					}
+				})(),
+				new (class extends mock<IContextMenuService>() {})(),
+				new (class extends mock<ICommandService>() {})(),
+				new NullLogService(),
+				new (class extends mock<IHostService>() {
+					override readonly hasFocus = true;
+					override readonly onDidChangeFocus = Event.None;
+					override readonly onDidChangeActiveWindow = Event.None;
+				})(),
+				workbenchInstantiationService(undefined, disposables)
+			)
+		);
 		const button = parent.querySelector<HTMLElement>('.chat-pet-button');
 		assert.ok(button);
 		const initialLeft = button.offsetLeft;
-		button.dispatchEvent(new mainWindow.PointerEvent('pointerdown', {
-			pointerId: 1,
-			button: 0,
-			buttons: 1,
-			bubbles: true,
-		}));
+		button.dispatchEvent(
+			new mainWindow.PointerEvent('pointerdown', {
+				pointerId: 1,
+				button: 0,
+				buttons: 1,
+				bubbles: true
+			})
+		);
 		const arrowEvent = new mainWindow.KeyboardEvent('keydown', { code: 'ArrowLeft', key: 'ArrowLeft', bubbles: true, cancelable: true });
 		Object.defineProperty(arrowEvent, 'keyCode', { value: 37 });
 		button.dispatchEvent(arrowEvent);
 		await timeout(650);
 
-		assert.deepStrictEqual({
-			initialLeft,
-			currentLeft: button.offsetLeft,
-		}, {
-			initialLeft,
-			currentLeft: initialLeft - 24,
-		});
+		assert.deepStrictEqual(
+			{
+				initialLeft,
+				currentLeft: button.offsetLeft
+			},
+			{
+				initialLeft,
+				currentLeft: initialLeft - 24
+			}
+		);
 	});
 
 	test('always offers Change Color without revealing the slash command', async () => {
@@ -2158,30 +2749,36 @@ suite('ChatPetWidget', () => {
 		disposables.add(toDisposable(() => parent.remove()));
 		let menu: IContextMenuDelegate | undefined;
 		const commands: string[] = [];
-		const service = disposables.add(new ChatPetService(disposables.add(new TestStorageService()), new TestTelemetryService(), new NullLogService(), editorWindowEnvironment));
+		const service = disposables.add(
+			new ChatPetService(disposables.add(new TestStorageService()), new TestTelemetryService(), new NullLogService(), editorWindowEnvironment)
+		);
 		service.toggle();
-		disposables.add(new ChatPetWidget(
-			createPetHost(parent, parent, parent),
-			undefined,
-			service,
-			new TestAccessibilityService(),
-			new class extends mock<IContextMenuService>() {
-				override showContextMenu(delegate: IContextMenuDelegate): void { menu = delegate; }
-			}(),
-			new class extends mock<ICommandService>() {
-				override async executeCommand<T>(id: string): Promise<T | undefined> {
-					commands.push(id);
-					return undefined;
-				}
-			}(),
-			new NullLogService(),
-			new class extends mock<IHostService>() {
-				override readonly hasFocus = true;
-				override readonly onDidChangeFocus = Event.None;
-				override readonly onDidChangeActiveWindow = Event.None;
-			}(),
-			workbenchInstantiationService(undefined, disposables),
-		));
+		disposables.add(
+			new ChatPetWidget(
+				createPetHost(parent, parent, parent),
+				undefined,
+				service,
+				new TestAccessibilityService(),
+				new (class extends mock<IContextMenuService>() {
+					override showContextMenu(delegate: IContextMenuDelegate): void {
+						menu = delegate;
+					}
+				})(),
+				new (class extends mock<ICommandService>() {
+					override async executeCommand<T>(id: string): Promise<T | undefined> {
+						commands.push(id);
+						return undefined;
+					}
+				})(),
+				new NullLogService(),
+				new (class extends mock<IHostService>() {
+					override readonly hasFocus = true;
+					override readonly onDidChangeFocus = Event.None;
+					override readonly onDidChangeActiveWindow = Event.None;
+				})(),
+				workbenchInstantiationService(undefined, disposables)
+			)
+		);
 		const button = parent.querySelector<HTMLElement>('.chat-pet-button');
 		assert.ok(button);
 		button.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true }));
@@ -2195,19 +2792,22 @@ suite('ChatPetWidget', () => {
 		const unlocked = actions?.find(action => action.id === CHAT_PET_CHANGE_COLOR_COMMAND_ID);
 		assert.ok(unlocked);
 		await unlocked.run();
-		assert.deepStrictEqual({
-			lockedState,
-			unlockedState: { label: unlocked.label, enabled: unlocked.enabled },
-			legacyVariants: actions?.filter(action => action.id.startsWith('chat.pet.variant.')).length,
-			revealsSlashCommand: actions?.some(action => action.label.includes('/blobby')),
-			commands,
-		}, {
-			lockedState: { label: 'Change Color', enabled: true },
-			unlockedState: { label: 'Change Color', enabled: true },
-			legacyVariants: 0,
-			revealsSlashCommand: false,
-			commands: [CHAT_PET_CHANGE_COLOR_COMMAND_ID, CHAT_PET_CHANGE_COLOR_COMMAND_ID],
-		});
+		assert.deepStrictEqual(
+			{
+				lockedState,
+				unlockedState: { label: unlocked.label, enabled: unlocked.enabled },
+				legacyVariants: actions?.filter(action => action.id.startsWith('chat.pet.variant.')).length,
+				revealsSlashCommand: actions?.some(action => action.label.includes('/blobby')),
+				commands
+			},
+			{
+				lockedState: { label: 'Change Color', enabled: true },
+				unlockedState: { label: 'Change Color', enabled: true },
+				legacyVariants: 0,
+				revealsSlashCommand: false,
+				commands: [CHAT_PET_CHANGE_COLOR_COMMAND_ID, CHAT_PET_CHANGE_COLOR_COMMAND_ID]
+			}
+		);
 	});
 
 	test('resets pet size from the context menu', async () => {
@@ -2215,35 +2815,41 @@ suite('ChatPetWidget', () => {
 		const dragBounds = mainWindow.document.createElement('div');
 		const movementBounds = mainWindow.document.createElement('div');
 		mainWindow.document.body.append(parent, dragBounds, movementBounds);
-		disposables.add(toDisposable(() => {
-			parent.remove();
-			dragBounds.remove();
-			movementBounds.remove();
-		}));
+		disposables.add(
+			toDisposable(() => {
+				parent.remove();
+				dragBounds.remove();
+				movementBounds.remove();
+			})
+		);
 		let contextMenuDelegate: IContextMenuDelegate | undefined;
-		const contextMenuService = new class extends mock<IContextMenuService>() {
+		const contextMenuService = new (class extends mock<IContextMenuService>() {
 			override showContextMenu(delegate: IContextMenuDelegate): void {
 				contextMenuDelegate = delegate;
 			}
-		}();
-		const service = disposables.add(new ChatPetService(disposables.add(new TestStorageService()), new TestTelemetryService(), new NullLogService(), editorWindowEnvironment));
+		})();
+		const service = disposables.add(
+			new ChatPetService(disposables.add(new TestStorageService()), new TestTelemetryService(), new NullLogService(), editorWindowEnvironment)
+		);
 		service.toggle();
 		service.setScale(4);
-		disposables.add(new ChatPetWidget(
-			createPetHost(parent, dragBounds, movementBounds),
-			undefined,
-			service,
-			new TestAccessibilityService(),
-			contextMenuService,
-			new class extends mock<ICommandService>() { }(),
-			new NullLogService(),
-			new class extends mock<IHostService>() {
-				override readonly hasFocus = true;
-				override readonly onDidChangeFocus = Event.None;
-				override readonly onDidChangeActiveWindow = Event.None;
-			}(),
-			workbenchInstantiationService(undefined, disposables),
-		));
+		disposables.add(
+			new ChatPetWidget(
+				createPetHost(parent, dragBounds, movementBounds),
+				undefined,
+				service,
+				new TestAccessibilityService(),
+				contextMenuService,
+				new (class extends mock<ICommandService>() {})(),
+				new NullLogService(),
+				new (class extends mock<IHostService>() {
+					override readonly hasFocus = true;
+					override readonly onDidChangeFocus = Event.None;
+					override readonly onDidChangeActiveWindow = Event.None;
+				})(),
+				workbenchInstantiationService(undefined, disposables)
+			)
+		);
 		const button = parent.getElementsByClassName('chat-pet-button')[0] as HTMLElement;
 
 		button.dispatchEvent(new mainWindow.MouseEvent('contextmenu', { bubbles: true, cancelable: true }));
@@ -2256,19 +2862,22 @@ suite('ChatPetWidget', () => {
 		assert.ok(contextMenuDelegate);
 		const resetSizeActionAtDefault = contextMenuDelegate.getActions().find(action => action.id === 'chat.pet.resetSize');
 
-		assert.deepStrictEqual({
-			label: resetSizeAction.label,
-			enabledBeforeReset,
-			scale: service.scale.get(),
-			displaySize: button.style.width,
-			enabledAtDefault: resetSizeActionAtDefault?.enabled,
-		}, {
-			label: 'Reset Size',
-			enabledBeforeReset: true,
-			scale: 1,
-			displaySize: '48px',
-			enabledAtDefault: false,
-		});
+		assert.deepStrictEqual(
+			{
+				label: resetSizeAction.label,
+				enabledBeforeReset,
+				scale: service.scale.get(),
+				displaySize: button.style.width,
+				enabledAtDefault: resetSizeActionAtDefault?.enabled
+			},
+			{
+				label: 'Reset Size',
+				enabledBeforeReset: true,
+				scale: 1,
+				displaySize: '48px',
+				enabledAtDefault: false
+			}
+		);
 	});
 
 	test('hides the pet from its context menu', async () => {
@@ -2276,25 +2885,31 @@ suite('ChatPetWidget', () => {
 		mainWindow.document.body.append(parent);
 		disposables.add(toDisposable(() => parent.remove()));
 		let menu: IContextMenuDelegate | undefined;
-		const service = disposables.add(new ChatPetService(disposables.add(new TestStorageService()), new TestTelemetryService(), new NullLogService(), editorWindowEnvironment));
+		const service = disposables.add(
+			new ChatPetService(disposables.add(new TestStorageService()), new TestTelemetryService(), new NullLogService(), editorWindowEnvironment)
+		);
 		service.toggle();
-		disposables.add(new ChatPetWidget(
-			createPetHost(parent, parent, parent),
-			undefined,
-			service,
-			new TestAccessibilityService(),
-			new class extends mock<IContextMenuService>() {
-				override showContextMenu(delegate: IContextMenuDelegate): void { menu = delegate; }
-			}(),
-			new class extends mock<ICommandService>() { }(),
-			new NullLogService(),
-			new class extends mock<IHostService>() {
-				override readonly hasFocus = true;
-				override readonly onDidChangeFocus = Event.None;
-				override readonly onDidChangeActiveWindow = Event.None;
-			}(),
-			workbenchInstantiationService(undefined, disposables),
-		));
+		disposables.add(
+			new ChatPetWidget(
+				createPetHost(parent, parent, parent),
+				undefined,
+				service,
+				new TestAccessibilityService(),
+				new (class extends mock<IContextMenuService>() {
+					override showContextMenu(delegate: IContextMenuDelegate): void {
+						menu = delegate;
+					}
+				})(),
+				new (class extends mock<ICommandService>() {})(),
+				new NullLogService(),
+				new (class extends mock<IHostService>() {
+					override readonly hasFocus = true;
+					override readonly onDidChangeFocus = Event.None;
+					override readonly onDidChangeActiveWindow = Event.None;
+				})(),
+				workbenchInstantiationService(undefined, disposables)
+			)
+		);
 		const button = parent.querySelector<HTMLElement>('.chat-pet-button');
 		assert.ok(button);
 		button.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true }));
@@ -2304,15 +2919,18 @@ suite('ChatPetWidget', () => {
 		await hide.run();
 		await hide.run();
 
-		assert.deepStrictEqual({
-			label: hide.label,
-			isLast: actions[actions.length - 1] === hide,
-			enabled: service.enabled.get(),
-		}, {
-			label: 'Hide Blobby',
-			isLast: true,
-			enabled: false,
-		});
+		assert.deepStrictEqual(
+			{
+				label: hide.label,
+				isLast: actions[actions.length - 1] === hide,
+				enabled: service.enabled.get()
+			},
+			{
+				label: 'Hide Blobby',
+				isLast: true,
+				enabled: false
+			}
+		);
 	});
 
 	test('stacks dragging above sticky scroll and leaves the persistent content fade to the input', () => {
@@ -2328,29 +2946,37 @@ suite('ChatPetWidget', () => {
 		parent.append(persistentContent, input);
 		session.append(parent);
 		mainWindow.document.body.append(session, movementBounds);
-		disposables.add(toDisposable(() => {
-			session.remove();
-			movementBounds.remove();
-		}));
-		const service = disposables.add(new ChatPetService(disposables.add(new TestStorageService()), new TestTelemetryService(), new NullLogService(), editorWindowEnvironment));
+		disposables.add(
+			toDisposable(() => {
+				session.remove();
+				movementBounds.remove();
+			})
+		);
+		const service = disposables.add(
+			new ChatPetService(disposables.add(new TestStorageService()), new TestTelemetryService(), new NullLogService(), editorWindowEnvironment)
+		);
 		service.toggle();
-		disposables.add(new ChatPetWidget(
-			createPetHost(parent, input, movementBounds),
-			undefined,
-			service,
-			new class extends TestAccessibilityService {
-				override isMotionReduced(): boolean { return false; }
-			}(),
-			new class extends mock<IContextMenuService>() { }(),
-			new class extends mock<ICommandService>() { }(),
-			new NullLogService(),
-			new class extends mock<IHostService>() {
-				override readonly hasFocus = true;
-				override readonly onDidChangeFocus = Event.None;
-				override readonly onDidChangeActiveWindow = Event.None;
-			}(),
-			workbenchInstantiationService(undefined, disposables),
-		));
+		disposables.add(
+			new ChatPetWidget(
+				createPetHost(parent, input, movementBounds),
+				undefined,
+				service,
+				new (class extends TestAccessibilityService {
+					override isMotionReduced(): boolean {
+						return false;
+					}
+				})(),
+				new (class extends mock<IContextMenuService>() {})(),
+				new (class extends mock<ICommandService>() {})(),
+				new NullLogService(),
+				new (class extends mock<IHostService>() {
+					override readonly hasFocus = true;
+					override readonly onDidChangeFocus = Event.None;
+					override readonly onDidChangeActiveWindow = Event.None;
+				})(),
+				workbenchInstantiationService(undefined, disposables)
+			)
+		);
 		const overlay = parent.getElementsByClassName('chat-pet-overlay')[0];
 		const button = parent.getElementsByClassName('chat-pet-button')[0] as HTMLElement;
 		const restingZIndex = mainWindow.getComputedStyle(button).zIndex;
@@ -2358,21 +2984,24 @@ suite('ChatPetWidget', () => {
 		const draggingZIndex = mainWindow.getComputedStyle(button).zIndex;
 		button.classList.remove('dragging');
 
-		assert.deepStrictEqual({
-			overlayPrecedesPersistentContent: !!(overlay.compareDocumentPosition(persistentContent) & mainWindow.Node.DOCUMENT_POSITION_FOLLOWING),
-			restingZIndex,
-			draggingZIndex,
-			overlayIsolation: mainWindow.getComputedStyle(overlay).isolation,
-			overlayFadeVisible: mainWindow.getComputedStyle(overlay, '::before').content !== 'none',
-			persistentFadeVisible: mainWindow.getComputedStyle(persistentContent, '::before').content !== 'none',
-		}, {
-			overlayPrecedesPersistentContent: true,
-			restingZIndex: '1',
-			draggingZIndex: '14',
-			overlayIsolation: 'auto',
-			overlayFadeVisible: false,
-			persistentFadeVisible: true,
-		});
+		assert.deepStrictEqual(
+			{
+				overlayPrecedesPersistentContent: !!(overlay.compareDocumentPosition(persistentContent) & mainWindow.Node.DOCUMENT_POSITION_FOLLOWING),
+				restingZIndex,
+				draggingZIndex,
+				overlayIsolation: mainWindow.getComputedStyle(overlay).isolation,
+				overlayFadeVisible: mainWindow.getComputedStyle(overlay, '::before').content !== 'none',
+				persistentFadeVisible: mainWindow.getComputedStyle(persistentContent, '::before').content !== 'none'
+			},
+			{
+				overlayPrecedesPersistentContent: true,
+				restingZIndex: '1',
+				draggingZIndex: '14',
+				overlayIsolation: 'auto',
+				overlayFadeVisible: false,
+				persistentFadeVisible: true
+			}
+		);
 	});
 
 	test('keeps the resting pet above pinned progress without blocking the other controls', () => {
@@ -2401,7 +3030,7 @@ suite('ChatPetWidget', () => {
 				progressOverlapsPet: overlapTop < overlapBottom,
 				petOnTop: button.contains(mainWindow.document.elementFromPoint(petBounds.left + petBounds.width / 2, overlapY)),
 				progressClickable: progress.contains(mainWindow.document.elementFromPoint(progressBounds.left + 4, overlapY)),
-				inputClickable: mainWindow.document.elementFromPoint(inputBounds.left + 4, inputBounds.top + inputBounds.height / 2) === input,
+				inputClickable: mainWindow.document.elementFromPoint(inputBounds.left + 4, inputBounds.top + inputBounds.height / 2) === input
 			};
 		};
 		const inFlow = hitTest();
@@ -2418,46 +3047,55 @@ suite('ChatPetWidget', () => {
 		const secondBounds = mainWindow.document.createElement('div');
 		const movementBounds = mainWindow.document.createElement('div');
 		mainWindow.document.body.append(firstParent, firstBounds, secondParent, secondBounds, movementBounds);
-		disposables.add(toDisposable(() => {
-			firstParent.remove();
-			firstBounds.remove();
-			secondParent.remove();
-			secondBounds.remove();
-			movementBounds.remove();
-		}));
-		const service = disposables.add(new ChatPetService(disposables.add(new TestStorageService()), new TestTelemetryService(), new NullLogService(), editorWindowEnvironment));
-		const widget = disposables.add(new ChatPetWidget(
-			createPetHost(firstParent, firstBounds, movementBounds),
-			undefined,
-			service,
-			new TestAccessibilityService(),
-			new class extends mock<IContextMenuService>() { }(),
-			new class extends mock<ICommandService>() { }(),
-			new NullLogService(),
-			new class extends mock<IHostService>() {
-				override readonly hasFocus = true;
-				override readonly onDidChangeFocus = Event.None;
-				override readonly onDidChangeActiveWindow = Event.None;
-			}(),
-			workbenchInstantiationService(undefined, disposables),
-		));
+		disposables.add(
+			toDisposable(() => {
+				firstParent.remove();
+				firstBounds.remove();
+				secondParent.remove();
+				secondBounds.remove();
+				movementBounds.remove();
+			})
+		);
+		const service = disposables.add(
+			new ChatPetService(disposables.add(new TestStorageService()), new TestTelemetryService(), new NullLogService(), editorWindowEnvironment)
+		);
+		const widget = disposables.add(
+			new ChatPetWidget(
+				createPetHost(firstParent, firstBounds, movementBounds),
+				undefined,
+				service,
+				new TestAccessibilityService(),
+				new (class extends mock<IContextMenuService>() {})(),
+				new (class extends mock<ICommandService>() {})(),
+				new NullLogService(),
+				new (class extends mock<IHostService>() {
+					override readonly hasFocus = true;
+					override readonly onDidChangeFocus = Event.None;
+					override readonly onDidChangeActiveWindow = Event.None;
+				})(),
+				workbenchInstantiationService(undefined, disposables)
+			)
+		);
 		const button = firstParent.getElementsByClassName('chat-pet-button')[0];
 
 		widget.setHost(createPetHost(secondParent, secondBounds, movementBounds, true));
 
-		assert.deepStrictEqual({
-			firstPetCount: firstParent.getElementsByClassName('chat-pet-button').length,
-			secondPetCount: secondParent.getElementsByClassName('chat-pet-button').length,
-			sameButton: secondParent.getElementsByClassName('chat-pet-button')[0] === button,
-			firstHostClass: firstParent.classList.contains('chat-pet-host'),
-			secondHostClass: secondParent.classList.contains('chat-pet-host'),
-		}, {
-			firstPetCount: 0,
-			secondPetCount: 1,
-			sameButton: true,
-			firstHostClass: false,
-			secondHostClass: true,
-		});
+		assert.deepStrictEqual(
+			{
+				firstPetCount: firstParent.getElementsByClassName('chat-pet-button').length,
+				secondPetCount: secondParent.getElementsByClassName('chat-pet-button').length,
+				sameButton: secondParent.getElementsByClassName('chat-pet-button')[0] === button,
+				firstHostClass: firstParent.classList.contains('chat-pet-host'),
+				secondHostClass: secondParent.classList.contains('chat-pet-host')
+			},
+			{
+				firstPetCount: 0,
+				secondPetCount: 1,
+				sameButton: true,
+				firstHostClass: false,
+				secondHostClass: true
+			}
+		);
 	});
 
 	test('falls directly from the previous input without hopping and resumes the active request', async () => {
@@ -2473,10 +3111,11 @@ suite('ChatPetWidget', () => {
 			left: button.getBoundingClientRect().left,
 			top: button.getBoundingClientRect().top,
 			relocating: overlay.classList.contains('relocating'),
-			tabIndex: button.tabIndex,
+			tabIndex: button.tabIndex
 		};
 		await waitForPetAnimation(() => button.classList.contains('falling'));
-		const jumpFrames = spriteDraws.flatMap(draw => draw.getCalls())
+		const jumpFrames = spriteDraws
+			.flatMap(draw => draw.getCalls())
 			.filter(call => call.args[0] instanceof mainWindow.HTMLImageElement && call.args[0].getAttribute('src')?.includes('buddy-jump-'))
 			.map(call => call.args[1] / 96)
 			.filter((frame, index, frames) => index === 0 || frame !== frames[index - 1]);
@@ -2487,25 +3126,28 @@ suite('ChatPetWidget', () => {
 		await waitForPetAnimation(() => button.dataset.state === 'rendering');
 		const target = secondParent.getBoundingClientRect();
 
-		assert.deepStrictEqual({
-			departure,
-			jumpFrames,
-			fallKeyframes,
-			fallsDown: duringFall >= source.top && duringFall < target.top - source.height,
-			landed: button.getBoundingClientRect().bottom === target.top,
-			attached: overlay.parentElement === secondParent,
-			tabIndex: button.tabIndex,
-			savedPosition: service.horizontalPosition.get(),
-		}, {
-			departure: { left: source.left, top: source.top, relocating: true, tabIndex: -1 },
-			jumpFrames: [],
-			fallKeyframes: [`${source.top}px`, `${target.top - source.height}px`],
-			fallsDown: true,
-			landed: true,
-			attached: true,
-			tabIndex: 0,
-			savedPosition: undefined,
-		});
+		assert.deepStrictEqual(
+			{
+				departure,
+				jumpFrames,
+				fallKeyframes,
+				fallsDown: duringFall >= source.top && duringFall < target.top - source.height,
+				landed: button.getBoundingClientRect().bottom === target.top,
+				attached: overlay.parentElement === secondParent,
+				tabIndex: button.tabIndex,
+				savedPosition: service.horizontalPosition.get()
+			},
+			{
+				departure: { left: source.left, top: source.top, relocating: true, tabIndex: -1 },
+				jumpFrames: [],
+				fallKeyframes: [`${source.top}px`, `${target.top - source.height}px`],
+				fallsDown: true,
+				landed: true,
+				attached: true,
+				tabIndex: 0,
+				savedPosition: undefined
+			}
+		);
 	});
 
 	test('preserves the visible departure through a detached host gap and waits for the destination layout', async () => {
@@ -2526,17 +3168,20 @@ suite('ChatPetWidget', () => {
 		layout();
 		await waitForPetAnimation(() => button.classList.contains('falling'));
 
-		assert.deepStrictEqual({
-			pending,
-			pendingPosition,
-			relocating: overlay.classList.contains('relocating'),
-			fallStart: getPetFallKeyframes(button)[0],
-		}, {
-			pending: true,
-			pendingPosition: { left: source.left, top: source.top },
-			relocating: true,
-			fallStart: `${source.top}px`,
-		});
+		assert.deepStrictEqual(
+			{
+				pending,
+				pendingPosition,
+				relocating: overlay.classList.contains('relocating'),
+				fallStart: getPetFallKeyframes(button)[0]
+			},
+			{
+				pending: true,
+				pendingPosition: { left: source.left, top: source.top },
+				relocating: true,
+				fallStart: `${source.top}px`
+			}
+		);
 	});
 
 	// Flaky in macOS CI: real-time sprite updates can skip frames under load.
@@ -2560,38 +3205,42 @@ suite('ChatPetWidget', () => {
 			state: button.dataset.state,
 			effectHidden: effect.classList.contains('hidden'),
 			aboveInput: button.getBoundingClientRect().bottom < targetTop,
-			tabIndex: button.tabIndex,
+			tabIndex: button.tabIndex
 		};
 		await waitForPetAnimation(() => !overlay.classList.contains('relocating'));
-		const frames = drawImage.getCalls().map(call => call.args[1] / 96)
+		const frames = drawImage
+			.getCalls()
+			.map(call => call.args[1] / 96)
 			.filter((frame, index, allFrames) => index === 0 || frame !== allFrames[index - 1]);
 		const respawnIndex = frames.indexOf(0);
 
-		assert.deepStrictEqual({
-			departure,
-			respawn,
-			duringFall,
-			// Elapsed-time animation can skip intermediate frames when callbacks run late.
-			frameEndpoints: [frames[0], frames[respawnIndex], frames.at(-1)],
-			framesInOrder: frames.every((frame, index) => index === 0
-				|| (index <= respawnIndex ? frame < frames[index - 1] : frame > frames[index - 1])),
-			attached: overlay.parentElement === firstParent,
-			landed: button.getBoundingClientRect().bottom,
-			effectHidden: effect.classList.contains('hidden'),
-			buttonHidden: button.classList.contains('hidden'),
-			tabIndex: button.tabIndex,
-		}, {
-			departure: { left: source.left, top: source.top, hidden: true },
-			respawn: { top: root.getBoundingClientRect().top, aboveInput: true },
-			duringFall: { state: 'falling', effectHidden: true, aboveInput: true, tabIndex: -1 },
-			frameEndpoints: [5, 0, 5],
-			framesInOrder: true,
-			attached: true,
-			landed: targetTop,
-			effectHidden: true,
-			buttonHidden: false,
-			tabIndex: 0,
-		});
+		assert.deepStrictEqual(
+			{
+				departure,
+				respawn,
+				duringFall,
+				// Elapsed-time animation can skip intermediate frames when callbacks run late.
+				frameEndpoints: [frames[0], frames[respawnIndex], frames.at(-1)],
+				framesInOrder: frames.every((frame, index) => index === 0 || (index <= respawnIndex ? frame < frames[index - 1] : frame > frames[index - 1])),
+				attached: overlay.parentElement === firstParent,
+				landed: button.getBoundingClientRect().bottom,
+				effectHidden: effect.classList.contains('hidden'),
+				buttonHidden: button.classList.contains('hidden'),
+				tabIndex: button.tabIndex
+			},
+			{
+				departure: { left: source.left, top: source.top, hidden: true },
+				respawn: { top: root.getBoundingClientRect().top, aboveInput: true },
+				duringFall: { state: 'falling', effectHidden: true, aboveInput: true, tabIndex: -1 },
+				frameEndpoints: [5, 0, 5],
+				framesInOrder: true,
+				attached: true,
+				landed: targetTop,
+				effectHidden: true,
+				buttonHidden: false,
+				tabIndex: 0
+			}
+		);
 	});
 
 	test('retries a failed respawn image on the next teleport', async () => {
@@ -2610,7 +3259,7 @@ suite('ChatPetWidget', () => {
 			relocating: overlay.classList.contains('relocating'),
 			effectHidden: effect.classList.contains('hidden'),
 			buttonHidden: button.classList.contains('hidden'),
-			tabIndex: button.tabIndex,
+			tabIndex: button.tabIndex
 		};
 		failedWidth.restore();
 		const sourceWrites = sinon.spy(effectImage, 'src', ['set']);
@@ -2622,17 +3271,20 @@ suite('ChatPetWidget', () => {
 		await waitForPetAnimation(() => !effect.classList.contains('hidden'));
 		await waitForPetAnimation(() => !overlay.classList.contains('relocating'));
 
-		assert.deepStrictEqual({
-			afterFailure,
-			reloaded: sourceWrites.set.calledOnce,
-			attached: overlay.parentElement === firstParent,
-			landed: button.getBoundingClientRect().bottom,
-		}, {
-			afterFailure: { source: null, relocating: false, effectHidden: true, buttonHidden: false, tabIndex: 0 },
-			reloaded: true,
-			attached: true,
-			landed: firstParent.getBoundingClientRect().top,
-		});
+		assert.deepStrictEqual(
+			{
+				afterFailure,
+				reloaded: sourceWrites.set.calledOnce,
+				attached: overlay.parentElement === firstParent,
+				landed: button.getBoundingClientRect().bottom
+			},
+			{
+				afterFailure: { source: null, relocating: false, effectHidden: true, buttonHidden: false, tabIndex: 0 },
+				reloaded: true,
+				attached: true,
+				landed: firstParent.getBoundingClientRect().top
+			}
+		);
 	});
 
 	test('ignores a late respawn image error after retargeting a teleport into a fall', async () => {
@@ -2648,19 +3300,22 @@ suite('ChatPetWidget', () => {
 		const afterError = {
 			relocating: overlay.classList.contains('relocating'),
 			falling: button.classList.contains('falling'),
-			tabIndex: button.tabIndex,
+			tabIndex: button.tabIndex
 		};
 		await waitForPetAnimation(() => !overlay.classList.contains('relocating'));
 
-		assert.deepStrictEqual({
-			afterError,
-			attached: overlay.parentElement === secondParent,
-			landed: button.getBoundingClientRect().bottom,
-		}, {
-			afterError: { relocating: true, falling: true, tabIndex: -1 },
-			attached: true,
-			landed: secondParent.getBoundingClientRect().top,
-		});
+		assert.deepStrictEqual(
+			{
+				afterError,
+				attached: overlay.parentElement === secondParent,
+				landed: button.getBoundingClientRect().bottom
+			},
+			{
+				afterError: { relocating: true, falling: true, tabIndex: -1 },
+				attached: true,
+				landed: secondParent.getBoundingClientRect().top
+			}
+		);
 	});
 
 	test('ignores unpainted intermediate hosts and waits for the final input layout', async () => {
@@ -2674,7 +3329,7 @@ suite('ChatPetWidget', () => {
 			...firstHost,
 			parent: provisionalParent,
 			dragBounds: provisionalParent,
-			getPlatformTop: () => provisionalParent.getBoundingClientRect().top,
+			getPlatformTop: () => provisionalParent.getBoundingClientRect().top
 		});
 		secondParent.style.top = '80px';
 		widget.setHost(secondHost);
@@ -2683,13 +3338,16 @@ suite('ChatPetWidget', () => {
 		layout();
 		await waitForPetAnimation(() => button.classList.contains('falling'));
 
-		assert.deepStrictEqual({
-			pendingPosition,
-			fallStart: getPetFallKeyframes(button)[0],
-		}, {
-			pendingPosition: { left: source.left, top: source.top },
-			fallStart: `${source.top}px`,
-		});
+		assert.deepStrictEqual(
+			{
+				pendingPosition,
+				fallStart: getPetFallKeyframes(button)[0]
+			},
+			{
+				pendingPosition: { left: source.left, top: source.top },
+				fallStart: `${source.top}px`
+			}
+		);
 	});
 
 	test('continues a fall through replacement of a disposed provisional host', async () => {
@@ -2700,7 +3358,7 @@ suite('ChatPetWidget', () => {
 			getPlatformTop: () => {
 				assert.ok(!disposed, 'must not read platform geometry after the host is disposed');
 				return secondParent.getBoundingClientRect().top;
-			},
+			}
 		});
 		await waitForPetAnimation(() => button.classList.contains('falling'));
 		disposed = true;
@@ -2711,15 +3369,18 @@ suite('ChatPetWidget', () => {
 		const continuesFall = overlay.classList.contains('relocating');
 		await waitForPetAnimation(() => !overlay.classList.contains('relocating'));
 
-		assert.deepStrictEqual({
-			continuesFall,
-			attached: overlay.parentElement === secondParent,
-			landed: button.getBoundingClientRect().bottom,
-		}, {
-			continuesFall: true,
-			attached: true,
-			landed: secondParent.getBoundingClientRect().top,
-		});
+		assert.deepStrictEqual(
+			{
+				continuesFall,
+				attached: overlay.parentElement === secondParent,
+				landed: button.getBoundingClientRect().bottom
+			},
+			{
+				continuesFall: true,
+				attached: true,
+				landed: secondParent.getBoundingClientRect().top
+			}
+		);
 	});
 
 	test('moves instantly in both directions with reduced motion and between matching host kinds', () => {
@@ -2730,19 +3391,22 @@ suite('ChatPetWidget', () => {
 		const matching = createHostTransitionHarness(false, 'fall');
 		matching.widget.setHost(matching.secondHost);
 
-		assert.deepStrictEqual({
-			lower,
-			upper: reduced.button.getBoundingClientRect().bottom,
-			reducedRelocating: reduced.overlay.classList.contains('relocating'),
-			matchingRelocating: matching.overlay.classList.contains('relocating'),
-			matchingAttached: matching.overlay.parentElement === matching.secondParent,
-		}, {
-			lower: reduced.secondParent.getBoundingClientRect().top,
-			upper: reduced.firstParent.getBoundingClientRect().top,
-			reducedRelocating: false,
-			matchingRelocating: false,
-			matchingAttached: true,
-		});
+		assert.deepStrictEqual(
+			{
+				lower,
+				upper: reduced.button.getBoundingClientRect().bottom,
+				reducedRelocating: reduced.overlay.classList.contains('relocating'),
+				matchingRelocating: matching.overlay.classList.contains('relocating'),
+				matchingAttached: matching.overlay.parentElement === matching.secondParent
+			},
+			{
+				lower: reduced.secondParent.getBoundingClientRect().top,
+				upper: reduced.firstParent.getBoundingClientRect().top,
+				reducedRelocating: false,
+				matchingRelocating: false,
+				matchingAttached: true
+			}
+		);
 	});
 
 	test('settles a host transition when reduced motion is enabled or the pet is disabled', async () => {
@@ -2755,19 +3419,22 @@ suite('ChatPetWidget', () => {
 		await waitForPetAnimation(() => disabled.button.classList.contains('falling'));
 		disabled.service.toggle();
 
-		assert.deepStrictEqual({
-			reducedRelocating: reduced.overlay.classList.contains('relocating'),
-			reducedBottom: reduced.button.getBoundingClientRect().bottom,
-			disabledRelocating: disabled.overlay.classList.contains('relocating'),
-			disabledAttached: disabled.overlay.parentElement === disabled.secondParent,
-			disabledTabIndex: disabled.button.tabIndex,
-		}, {
-			reducedRelocating: false,
-			reducedBottom: reduced.secondParent.getBoundingClientRect().top,
-			disabledRelocating: false,
-			disabledAttached: true,
-			disabledTabIndex: -1,
-		});
+		assert.deepStrictEqual(
+			{
+				reducedRelocating: reduced.overlay.classList.contains('relocating'),
+				reducedBottom: reduced.button.getBoundingClientRect().bottom,
+				disabledRelocating: disabled.overlay.classList.contains('relocating'),
+				disabledAttached: disabled.overlay.parentElement === disabled.secondParent,
+				disabledTabIndex: disabled.button.tabIndex
+			},
+			{
+				reducedRelocating: false,
+				reducedBottom: reduced.secondParent.getBoundingClientRect().top,
+				disabledRelocating: false,
+				disabledAttached: true,
+				disabledTabIndex: -1
+			}
+		);
 	});
 
 	test('retargets a fall when the destination platform moves without completing on transitioncancel', async () => {
@@ -2780,15 +3447,18 @@ suite('ChatPetWidget', () => {
 		const retargeting = overlay.classList.contains('relocating');
 		await waitForPetAnimation(() => !overlay.classList.contains('relocating'));
 
-		assert.deepStrictEqual({
-			retargeting,
-			landed: button.getBoundingClientRect().bottom,
-			attached: overlay.parentElement === secondParent,
-		}, {
-			retargeting: true,
-			landed: secondParent.getBoundingClientRect().top,
-			attached: true,
-		});
+		assert.deepStrictEqual(
+			{
+				retargeting,
+				landed: button.getBoundingClientRect().bottom,
+				attached: overlay.parentElement === secondParent
+			},
+			{
+				retargeting: true,
+				landed: secondParent.getBoundingClientRect().top,
+				attached: true
+			}
+		);
 	});
 
 	test('cancels an interrupted host transition without leaving a floating overlay or pending animation', async () => {
@@ -2797,19 +3467,22 @@ suite('ChatPetWidget', () => {
 		widget.setHost(firstHost);
 		await timeout(700);
 
-		assert.deepStrictEqual({
-			relocating: overlay.classList.contains('relocating'),
-			attached: overlay.parentElement === firstParent,
-			falling: button.classList.contains('falling'),
-			tabIndex: button.tabIndex,
-			bottom: button.getBoundingClientRect().bottom,
-		}, {
-			relocating: false,
-			attached: true,
-			falling: false,
-			tabIndex: 0,
-			bottom: firstParent.getBoundingClientRect().top,
-		});
+		assert.deepStrictEqual(
+			{
+				relocating: overlay.classList.contains('relocating'),
+				attached: overlay.parentElement === firstParent,
+				falling: button.classList.contains('falling'),
+				tabIndex: button.tabIndex,
+				bottom: button.getBoundingClientRect().bottom
+			},
+			{
+				relocating: false,
+				attached: true,
+				falling: false,
+				tabIndex: 0,
+				bottom: firstParent.getBoundingClientRect().top
+			}
+		);
 	});
 
 	test('repeats hops while key requests remain within the hold grace period', () => {
@@ -2824,16 +3497,7 @@ suite('ChatPetWidget', () => {
 		clock.tick(90);
 		clock.tick(300);
 
-		assert.deepStrictEqual(events, [
-			'direction:1',
-			'request',
-			'start',
-			'move:24:72',
-			'direction:1',
-			'request',
-			'start',
-			'move:24:96',
-		]);
+		assert.deepStrictEqual(events, ['direction:1', 'request', 'start', 'move:24:72', 'direction:1', 'request', 'start', 'move:24:96']);
 	});
 
 	test('uses the latest direction when a hop changes direction before its step', () => {
@@ -2845,20 +3509,16 @@ suite('ChatPetWidget', () => {
 		controller.request(1, false);
 		clock.tick(200);
 
-		assert.deepStrictEqual({
-			events,
-			left: getLeft(),
-		}, {
-			events: [
-				'direction:-1',
-				'request',
-				'start',
-				'direction:1',
-				'request',
-				'move:24:72',
-			],
-			left: 72,
-		});
+		assert.deepStrictEqual(
+			{
+				events,
+				left: getLeft()
+			},
+			{
+				events: ['direction:-1', 'request', 'start', 'direction:1', 'request', 'move:24:72'],
+				left: 72
+			}
+		);
 	});
 
 	test('moves immediately without repetition when motion is reduced', () => {
@@ -2869,12 +3529,7 @@ suite('ChatPetWidget', () => {
 		clock.tick(1_000);
 		controller.onAnimationComplete();
 
-		assert.deepStrictEqual(events, [
-			'direction:-1',
-			'request',
-			'move:-24:24',
-			'reduced',
-		]);
+		assert.deepStrictEqual(events, ['direction:-1', 'request', 'move:-24:24', 'reduced']);
 	});
 
 	test('clamps repeated hop steps to the movement bounds', () => {
@@ -2890,17 +3545,16 @@ suite('ChatPetWidget', () => {
 		controller.request(1, false);
 		clock.tick(300);
 
-		assert.deepStrictEqual({
-			moves: events.filter(event => event.startsWith('move:')),
-			left: getLeft(),
-		}, {
-			moves: [
-				'move:-24:0',
-				'move:24:24',
-				'move:24:24',
-			],
-			left: 24,
-		});
+		assert.deepStrictEqual(
+			{
+				moves: events.filter(event => event.startsWith('move:')),
+				left: getLeft()
+			},
+			{
+				moves: ['move:-24:0', 'move:24:24', 'move:24:24'],
+				left: 24
+			}
+		);
 	});
 
 	test('cancels pending steps and rests when disabled', () => {
@@ -2920,45 +3574,26 @@ suite('ChatPetWidget', () => {
 		controller.cancel();
 		clock.tick(1_000);
 
-		assert.deepStrictEqual(events, [
-			'direction:1',
-			'request',
-			'start',
-			'direction:1',
-			'request',
-			'start',
-			'move:24:72',
-			'direction:1',
-			'request',
-		]);
+		assert.deepStrictEqual(events, ['direction:1', 'request', 'start', 'direction:1', 'request', 'start', 'move:24:72', 'direction:1', 'request']);
 	});
 
 	test('maps chat activity to pet states by priority', () => {
-		assert.deepStrictEqual([
-			getChatPetBaseState(false, false, false, false, false),
-			getChatPetBaseState(false, false, false, false, true),
-			getChatPetBaseState(false, false, false, true, false),
-			getChatPetBaseState(false, false, false, true, true),
-			getChatPetBaseState(true, false, false, true, true),
-			getChatPetBaseState(true, true, false, true, true),
-			getChatPetBaseState(true, true, true, true, true),
-			getChatPetBaseState(true, false, false, true, true, true),
-			getChatPetBaseState(true, true, false, true, true, true),
-			getChatPetBaseState(true, true, true, true, true, true),
-			getChatPetBaseState(false, false, false, false, false, true),
-		], [
-			'idle',
-			'sleep',
-			'typing',
-			'sleep',
-			'rendering',
-			'clapping',
-			'idle',
-			'painting',
-			'clapping',
-			'idle',
-			'idle',
-		]);
+		assert.deepStrictEqual(
+			[
+				getChatPetBaseState(false, false, false, false, false),
+				getChatPetBaseState(false, false, false, false, true),
+				getChatPetBaseState(false, false, false, true, false),
+				getChatPetBaseState(false, false, false, true, true),
+				getChatPetBaseState(true, false, false, true, true),
+				getChatPetBaseState(true, true, false, true, true),
+				getChatPetBaseState(true, true, true, true, true),
+				getChatPetBaseState(true, false, false, true, true, true),
+				getChatPetBaseState(true, true, false, true, true, true),
+				getChatPetBaseState(true, true, true, true, true, true),
+				getChatPetBaseState(false, false, false, false, false, true)
+			],
+			['idle', 'sleep', 'typing', 'sleep', 'rendering', 'clapping', 'idle', 'painting', 'clapping', 'idle', 'idle']
+		);
 	});
 
 	for (const variant of ['stable', 'insiders'] as const) {
@@ -2968,20 +3603,20 @@ suite('ChatPetWidget', () => {
 				const responseChanged = disposables.add(new Emitter<ChatResponseModelChangeReason>());
 				const parts: IChatProgressResponseContent[] = [];
 				const hasActiveRequest = observableValue('hasActiveRequest', true);
-				const response = new class extends mock<IChatResponseModel>() {
+				const response = new (class extends mock<IChatResponseModel>() {
 					override readonly onDidChange = responseChanged.event;
 					override readonly isPendingConfirmation = constObservable(undefined);
-					override readonly response = new class extends mock<IResponse>() {
+					override readonly response = new (class extends mock<IResponse>() {
 						override readonly value = parts;
-					}();
-				}();
-				const request = new class extends mock<IChatRequestModel>() {
+					})();
+				})();
+				const request = new (class extends mock<IChatRequestModel>() {
 					override readonly response = response;
-				}();
-				const model = new class extends mock<IChatModel>() {
+				})();
+				const model = new (class extends mock<IChatModel>() {
 					override readonly hasActiveRequest = hasActiveRequest;
 					override readonly lastRequestObs = constObservable(request);
-				}();
+				})();
 				const modelValue = observableValue<IChatModel | undefined>('model', model);
 				widget.setHost({ ...firstHost, model: modelValue });
 
@@ -2990,12 +3625,20 @@ suite('ChatPetWidget', () => {
 					await waitForPetAnimation(() => button.dataset.state === state);
 					states.push(button.dataset.state!);
 				};
-				const createTool = (id: string, streaming = false) => new ChatToolInvocation(undefined, {
-					id,
-					displayName: id,
-					modelDescription: 'Test tool',
-					source: ToolDataSource.Internal,
-				}, `call-${parts.length}`, undefined, {}, { startInStreaming: streaming });
+				const createTool = (id: string, streaming = false) =>
+					new ChatToolInvocation(
+						undefined,
+						{
+							id,
+							displayName: id,
+							modelDescription: 'Test tool',
+							source: ToolDataSource.Internal
+						},
+						`call-${parts.length}`,
+						undefined,
+						{},
+						{ startInStreaming: streaming }
+					);
 				const addTool = (tool: ChatToolInvocation) => {
 					parts.push(tool);
 					responseChanged.fire({ reason: 'other' });
@@ -3021,7 +3664,7 @@ suite('ChatPetWidget', () => {
 					canvasSize: [canvas.width, canvas.height],
 					blinking: eyes.classList.contains('blinking'),
 					tracking: eyes.classList.contains('tracking'),
-					accessible: button.getAttribute('aria-label')?.startsWith('Painting an image.'),
+					accessible: button.getAttribute('aria-label')?.startsWith('Painting an image.')
 				};
 
 				const codexTool = createTool('image_gen.imagegen');
@@ -3037,7 +3680,7 @@ suite('ChatPetWidget', () => {
 				metadataTool.toolSpecificData = {
 					kind: 'input',
 					rawInput: '{}',
-					imageGeneration: { requestedModel: { id: 'image-model' } },
+					imageGeneration: { requestedModel: { id: 'image-model' } }
 				};
 				await recordState('painting');
 				metadataTool.presentation = ToolInvocationPresentation.Hidden;
@@ -3058,59 +3701,86 @@ suite('ChatPetWidget', () => {
 				modelValue.set(undefined, undefined);
 				await recordState('idle');
 
-				assert.deepStrictEqual({ painting, preparingLabelDescribesPainting: preparingLabel?.startsWith('Painting an image.'), states, observingOldResponse: responseChanged.hasListeners() }, {
-					painting: {
-						source: true,
-						imageSize: [192 * (reducedMotion ? 1 : 8), 96],
-						canvasSize: [192, 96],
-						blinking: true,
-						tracking: false,
-						accessible: true,
+				assert.deepStrictEqual(
+					{
+						painting,
+						preparingLabelDescribesPainting: preparingLabel?.startsWith('Painting an image.'),
+						states,
+						observingOldResponse: responseChanged.hasListeners()
 					},
-					preparingLabelDescribesPainting: false,
-					states: ['rendering', 'rendering', 'rendering', 'painting', 'painting', 'rendering', 'rendering', 'painting', 'rendering', 'painting', 'rendering', 'painting', 'idle', 'painting', 'idle'],
-					observingOldResponse: false,
-				});
+					{
+						painting: {
+							source: true,
+							imageSize: [192 * (reducedMotion ? 1 : 8), 96],
+							canvasSize: [192, 96],
+							blinking: true,
+							tracking: false,
+							accessible: true
+						},
+						preparingLabelDescribesPainting: false,
+						states: [
+							'rendering',
+							'rendering',
+							'rendering',
+							'painting',
+							'painting',
+							'rendering',
+							'rendering',
+							'painting',
+							'rendering',
+							'painting',
+							'rendering',
+							'painting',
+							'idle',
+							'painting',
+							'idle'
+						],
+						observingOldResponse: false
+					}
+				);
 			});
 		}
 	}
 
 	test('painting keeps body-owned accessories and yields to gestures but not idle reactions', () => {
-		assert.deepStrictEqual({
-			sprites: [getChatPetSpriteName('painting', 'stable'), getChatPetSpriteName('painting', 'insiders')],
-			rig: [getChatPetAccessoryRigFrame('painting', 0), getChatPetAccessoryRigFrame('painting', 7)],
-			reducedMotionFrame: getChatPetReducedMotionRigFrame('painting'),
-			eyeAnchors: [
-				getChatPetEyeAccessoryAnchor('painting', 3, 'right', false, 192),
-				getChatPetEyeAccessoryAnchor('painting', 3, 'left', false, 192),
-			],
-			states: [
-				getChatPetRenderedState('painting', undefined, false),
-				getChatPetRenderedState('painting', 'yapping', false),
-				getChatPetRenderedState('painting', 'yappingMouthOpen', false),
-				getChatPetRenderedState('painting', 'falling', false),
-				getChatPetRenderedState('painting', undefined, true),
-			],
-			eyes: [doesChatPetStateTrackCursor('painting'), doesChatPetStateBlink('painting')],
-			bounds: [
-				getChatPetWideSpriteHorizontalOffset('painting', 'right', 903, 951, 0, 1000),
-				getChatPetWideSpriteHorizontalOffset('painting', 'right', 905, 953, 0, 1000),
-				getChatPetWideSpriteHorizontalOffset('painting', 'left', 49, 97, 0, 1000),
-				getChatPetWideSpriteHorizontalOffset('painting', 'left', 47, 95, 0, 1000),
-				getChatPetWideSpriteHorizontalOffset('painting', 'right', 810, 906, 0, 1000, 2),
-			],
-		}, {
-			sprites: ['buddy-painting-stable', 'buddy-painting-insiders'],
-			rig: [
-				{ pose: 'upright', head: { x: 48, y: 40 }, rightEye: { x: 56, y: 56 } },
-				{ pose: 'upright', head: { x: 48, y: 40 }, rightEye: { x: 56, y: 56 } },
-			],
-			reducedMotionFrame: 3,
-			eyeAnchors: [{ x: 56, y: 56 }, { x: 136, y: 56 }],
-			states: ['painting', 'painting', 'painting', 'falling', 'idle'],
-			eyes: [false, true],
-			bounds: [0, -1, 0, 1, -1],
-		});
+		assert.deepStrictEqual(
+			{
+				sprites: [getChatPetSpriteName('painting', 'stable'), getChatPetSpriteName('painting', 'insiders')],
+				rig: [getChatPetAccessoryRigFrame('painting', 0), getChatPetAccessoryRigFrame('painting', 7)],
+				reducedMotionFrame: getChatPetReducedMotionRigFrame('painting'),
+				eyeAnchors: [getChatPetEyeAccessoryAnchor('painting', 3, 'right', false, 192), getChatPetEyeAccessoryAnchor('painting', 3, 'left', false, 192)],
+				states: [
+					getChatPetRenderedState('painting', undefined, false),
+					getChatPetRenderedState('painting', 'yapping', false),
+					getChatPetRenderedState('painting', 'yappingMouthOpen', false),
+					getChatPetRenderedState('painting', 'falling', false),
+					getChatPetRenderedState('painting', undefined, true)
+				],
+				eyes: [doesChatPetStateTrackCursor('painting'), doesChatPetStateBlink('painting')],
+				bounds: [
+					getChatPetWideSpriteHorizontalOffset('painting', 'right', 903, 951, 0, 1000),
+					getChatPetWideSpriteHorizontalOffset('painting', 'right', 905, 953, 0, 1000),
+					getChatPetWideSpriteHorizontalOffset('painting', 'left', 49, 97, 0, 1000),
+					getChatPetWideSpriteHorizontalOffset('painting', 'left', 47, 95, 0, 1000),
+					getChatPetWideSpriteHorizontalOffset('painting', 'right', 810, 906, 0, 1000, 2)
+				]
+			},
+			{
+				sprites: ['buddy-painting-stable', 'buddy-painting-insiders'],
+				rig: [
+					{ pose: 'upright', head: { x: 48, y: 40 }, rightEye: { x: 56, y: 56 } },
+					{ pose: 'upright', head: { x: 48, y: 40 }, rightEye: { x: 56, y: 56 } }
+				],
+				reducedMotionFrame: 3,
+				eyeAnchors: [
+					{ x: 56, y: 56 },
+					{ x: 136, y: 56 }
+				],
+				states: ['painting', 'painting', 'painting', 'falling', 'idle'],
+				eyes: [false, true],
+				bounds: [0, -1, 0, 1, -1]
+			}
+		);
 	});
 
 	test('limits confirmation attention to two seconds', () => {
@@ -3118,135 +3788,117 @@ suite('ChatPetWidget', () => {
 	});
 
 	test('shows the window pet only in the active VS Code window and pads every visible chat list', () => {
-		assert.deepStrictEqual({
-			visible: [
-				isChatPetVisible(false, false),
-				isChatPetVisible(true, false),
-				isChatPetVisible(true, true),
-			],
-			listPadding: [
-				getChatPetListPadding(false, false, 1),
-				getChatPetListPadding(true, false, 2),
-				getChatPetListPadding(true, true, 0.5),
-				getChatPetListPadding(true, true, 1),
-				getChatPetListPadding(true, true, 2),
-			],
-		}, {
-			visible: [false, false, true],
-			listPadding: [0, 0, 24, 48, 96],
-		});
+		assert.deepStrictEqual(
+			{
+				visible: [isChatPetVisible(false, false), isChatPetVisible(true, false), isChatPetVisible(true, true)],
+				listPadding: [
+					getChatPetListPadding(false, false, 1),
+					getChatPetListPadding(true, false, 2),
+					getChatPetListPadding(true, true, 0.5),
+					getChatPetListPadding(true, true, 1),
+					getChatPetListPadding(true, true, 2)
+				]
+			},
+			{
+				visible: [false, false, true],
+				listPadding: [0, 0, 24, 48, 96]
+			}
+		);
 	});
 
 	test('tracks only the active VS Code renderer window', () => {
-		assert.deepStrictEqual({
-			windowActive: [
-				isChatPetWindowActive(1, 1),
-				isChatPetWindowActive(2, 1),
-				isChatPetWindowActive(1, 2),
-			],
-			claimOnConstruction: [
-				shouldClaimChatPetWindowOnConstruction(true, true),
-				shouldClaimChatPetWindowOnConstruction(true, false),
-				shouldClaimChatPetWindowOnConstruction(false, true),
-			],
-		}, {
-			windowActive: [true, false, false],
-			claimOnConstruction: [true, false, false],
-		});
+		assert.deepStrictEqual(
+			{
+				windowActive: [isChatPetWindowActive(1, 1), isChatPetWindowActive(2, 1), isChatPetWindowActive(1, 2)],
+				claimOnConstruction: [
+					shouldClaimChatPetWindowOnConstruction(true, true),
+					shouldClaimChatPetWindowOnConstruction(true, false),
+					shouldClaimChatPetWindowOnConstruction(false, true)
+				]
+			},
+			{
+				windowActive: [true, false, false],
+				claimOnConstruction: [true, false, false]
+			}
+		);
 	});
 
 	test('blocks keyboard interaction while unavailable or already interacting', () => {
-		assert.deepStrictEqual([
-			isChatPetKeyboardInteractionEnabled(false, false, false, false),
-			isChatPetKeyboardInteractionEnabled(true, true, false, false),
-			isChatPetKeyboardInteractionEnabled(true, false, true, false),
-			isChatPetKeyboardInteractionEnabled(true, false, false, true),
-			isChatPetKeyboardInteractionEnabled(true, false, false, false),
-		], [
-			false,
-			false,
-			false,
-			false,
-			true,
-		]);
+		assert.deepStrictEqual(
+			[
+				isChatPetKeyboardInteractionEnabled(false, false, false, false),
+				isChatPetKeyboardInteractionEnabled(true, true, false, false),
+				isChatPetKeyboardInteractionEnabled(true, false, true, false),
+				isChatPetKeyboardInteractionEnabled(true, false, false, true),
+				isChatPetKeyboardInteractionEnabled(true, false, false, false)
+			],
+			[false, false, false, false, true]
+		);
 	});
 
 	test('restores a custom position or uses the default position when reopening', () => {
-		assert.deepStrictEqual([
-			getChatPetRestoredHorizontalPosition(undefined, 20, 220),
-			getChatPetRestoredHorizontalPosition(0.3, 20, 220),
-			getChatPetRestoredHorizontalPosition({ edge: 'left', inset: 50 }, 20, 220),
-			getChatPetRestoredHorizontalPosition({ edge: 'left', inset: 50 }, 20, 420),
-			getChatPetRestoredHorizontalPosition({ edge: 'right', inset: 50 }, 20, 220),
-			getChatPetRestoredHorizontalPosition({ edge: 'right', inset: 50 }, 20, 420),
-			getChatPetRestoredHorizontalPosition(0, 20, 220),
-			getChatPetRestoredHorizontalPosition(1.1, 20, 220),
-			getChatPetRelativeHorizontalPosition(80, 20, 220),
-			getChatPetRelativeHorizontalPosition(0, 20, 220),
-			getChatPetRelativeHorizontalPosition(240, 20, 220),
-			getChatPetRelativeHorizontalPosition(20, 20, 20),
-		], [
-			188,
-			80,
-			70,
-			70,
-			170,
-			370,
-			20,
-			220,
-			0.3,
-			0,
-			1,
-			undefined,
-		]);
+		assert.deepStrictEqual(
+			[
+				getChatPetRestoredHorizontalPosition(undefined, 20, 220),
+				getChatPetRestoredHorizontalPosition(0.3, 20, 220),
+				getChatPetRestoredHorizontalPosition({ edge: 'left', inset: 50 }, 20, 220),
+				getChatPetRestoredHorizontalPosition({ edge: 'left', inset: 50 }, 20, 420),
+				getChatPetRestoredHorizontalPosition({ edge: 'right', inset: 50 }, 20, 220),
+				getChatPetRestoredHorizontalPosition({ edge: 'right', inset: 50 }, 20, 420),
+				getChatPetRestoredHorizontalPosition(0, 20, 220),
+				getChatPetRestoredHorizontalPosition(1.1, 20, 220),
+				getChatPetRelativeHorizontalPosition(80, 20, 220),
+				getChatPetRelativeHorizontalPosition(0, 20, 220),
+				getChatPetRelativeHorizontalPosition(240, 20, 220),
+				getChatPetRelativeHorizontalPosition(20, 20, 20)
+			],
+			[188, 80, 70, 70, 170, 370, 20, 220, 0.3, 0, 1, undefined]
+		);
 	});
 
 	test('preserves the inset from the nearest edge while resizing', () => {
 		const leftAnchor = getChatPetHorizontalAnchor(70, 20, 220);
 		const rightAnchor = getChatPetHorizontalAnchor(170, 20, 220);
-		assert.deepStrictEqual({
-			leftAnchor,
-			rightAnchor,
-			centerAnchor: getChatPetHorizontalAnchor(120, 20, 220),
-			leftNarrow: getChatPetAnchoredHorizontalPosition(leftAnchor, 20, 120),
-			leftClamped: getChatPetAnchoredHorizontalPosition(leftAnchor, 20, 60),
-			leftWide: getChatPetAnchoredHorizontalPosition(leftAnchor, 20, 220),
-			rightNarrow: getChatPetAnchoredHorizontalPosition(rightAnchor, 20, 120),
-			rightClamped: getChatPetAnchoredHorizontalPosition(rightAnchor, 20, 60),
-			rightWide: getChatPetAnchoredHorizontalPosition(rightAnchor, 20, 220),
-		}, {
-			leftAnchor: { edge: 'left', inset: 50 },
-			rightAnchor: { edge: 'right', inset: 50 },
-			centerAnchor: { edge: 'left', inset: 100 },
-			leftNarrow: 70,
-			leftClamped: 60,
-			leftWide: 70,
-			rightNarrow: 70,
-			rightClamped: 20,
-			rightWide: 170,
-		});
+		assert.deepStrictEqual(
+			{
+				leftAnchor,
+				rightAnchor,
+				centerAnchor: getChatPetHorizontalAnchor(120, 20, 220),
+				leftNarrow: getChatPetAnchoredHorizontalPosition(leftAnchor, 20, 120),
+				leftClamped: getChatPetAnchoredHorizontalPosition(leftAnchor, 20, 60),
+				leftWide: getChatPetAnchoredHorizontalPosition(leftAnchor, 20, 220),
+				rightNarrow: getChatPetAnchoredHorizontalPosition(rightAnchor, 20, 120),
+				rightClamped: getChatPetAnchoredHorizontalPosition(rightAnchor, 20, 60),
+				rightWide: getChatPetAnchoredHorizontalPosition(rightAnchor, 20, 220)
+			},
+			{
+				leftAnchor: { edge: 'left', inset: 50 },
+				rightAnchor: { edge: 'right', inset: 50 },
+				centerAnchor: { edge: 'left', inset: 100 },
+				leftNarrow: 70,
+				leftClamped: 60,
+				leftWide: 70,
+				rightNarrow: 70,
+				rightClamped: 20,
+				rightWide: 170
+			}
+		);
 	});
 
 	test('gives dragging precedence over base and transient states', () => {
-		assert.deepStrictEqual([
-			getChatPetRenderedState('rendering', undefined, false),
-			getChatPetRenderedState('rendering', 'complete', false),
-			getChatPetRenderedState('rendering', undefined, true),
-			getChatPetRenderedState('rendering', 'complete', true),
-			getChatPetRenderedState('idle', 'yappingMouthOpen', false),
-			getChatPetRenderedState('typing', 'yappingMouthOpen', false),
-			getChatPetRenderedState('rendering', 'yapping', false),
-			getChatPetRenderedState('sleep', 'yappingMouthOpen', false),
-		], [
-			'rendering',
-			'complete',
-			'idle',
-			'idle',
-			'yappingMouthOpen',
-			'typing',
-			'rendering',
-			'sleep',
-		]);
+		assert.deepStrictEqual(
+			[
+				getChatPetRenderedState('rendering', undefined, false),
+				getChatPetRenderedState('rendering', 'complete', false),
+				getChatPetRenderedState('rendering', undefined, true),
+				getChatPetRenderedState('rendering', 'complete', true),
+				getChatPetRenderedState('idle', 'yappingMouthOpen', false),
+				getChatPetRenderedState('typing', 'yappingMouthOpen', false),
+				getChatPetRenderedState('rendering', 'yapping', false),
+				getChatPetRenderedState('sleep', 'yappingMouthOpen', false)
+			],
+			['rendering', 'complete', 'idle', 'idle', 'yappingMouthOpen', 'typing', 'rendering', 'sleep']
+		);
 	});
 
 	test('sleeps after twenty seconds of inactivity', () => {
@@ -3271,29 +3923,39 @@ suite('ChatPetWidget', () => {
 		for (let y = 0; y < canvas.height; y++) {
 			for (let x = 0; x < canvas.width; x++) {
 				const index = (y * canvas.width + x) * 4;
-				if (imageData.data[index] === 255 && imageData.data[index + 1] === 205 && imageData.data[index + 2] === 15 && imageData.data[index + 3] === 255) {
+				if (
+					imageData.data[index] === 255 &&
+					imageData.data[index + 1] === 205 &&
+					imageData.data[index + 2] === 15 &&
+					imageData.data[index + 3] === 255
+				) {
 					goldPixels.push([x, y]);
 				}
 			}
 		}
-		const rows = Array.from({ length: 5 }, (_, y) => Array.from({ length: 5 }, (_, x) => {
-			const index = ((36 + y * 4) * canvas.width + 58 + x * 4) * 4;
-			return imageData.data[index] === 255 && imageData.data[index + 1] === 205 && imageData.data[index + 2] === 15 ? '#' : '.';
-		}).join(''));
-		assert.deepStrictEqual({
-			count: goldPixels.length,
-			rows,
-			bounds: [
-				Math.min(...goldPixels.map(([x]) => x)),
-				Math.min(...goldPixels.map(([, y]) => y)),
-				Math.max(...goldPixels.map(([x]) => x)),
-				Math.max(...goldPixels.map(([, y]) => y)),
-			],
-		}, {
-			count: 208,
-			rows: ['..#..', '.###.', '#####', '.#.#.', '#...#'],
-			bounds: [58, 36, 77, 55],
-		});
+		const rows = Array.from({ length: 5 }, (_, y) =>
+			Array.from({ length: 5 }, (_, x) => {
+				const index = ((36 + y * 4) * canvas.width + 58 + x * 4) * 4;
+				return imageData.data[index] === 255 && imageData.data[index + 1] === 205 && imageData.data[index + 2] === 15 ? '#' : '.';
+			}).join('')
+		);
+		assert.deepStrictEqual(
+			{
+				count: goldPixels.length,
+				rows,
+				bounds: [
+					Math.min(...goldPixels.map(([x]) => x)),
+					Math.min(...goldPixels.map(([, y]) => y)),
+					Math.max(...goldPixels.map(([x]) => x)),
+					Math.max(...goldPixels.map(([, y]) => y))
+				]
+			},
+			{
+				count: 208,
+				rows: ['..#..', '.###.', '#####', '.#.#.', '#...#'],
+				bounds: [58, 36, 77, 55]
+			}
+		);
 	});
 
 	test('opens achievements when activated during the unlock state', () => {
@@ -3304,31 +3966,35 @@ suite('ChatPetWidget', () => {
 		const commands: string[] = [];
 		const storageService = disposables.add(new TestStorageService());
 		const service = disposables.add(new ChatPetService(storageService, new TestTelemetryService(), new NullLogService(), editorWindowEnvironment));
-		const widget = disposables.add(new ChatPetWidget(
-			createPetHost(parent, dragBounds, movementBounds),
-			undefined,
-			service,
-			new TestAccessibilityService(),
-			new class extends mock<IContextMenuService>() { }(),
-			new class extends mock<ICommandService>() {
-				override async executeCommand<R = unknown>(commandId: string): Promise<R | undefined> {
-					commands.push(commandId);
-					return undefined;
-				}
-			}(),
-			new NullLogService(),
-			new class extends mock<IHostService>() {
-				override readonly hasFocus = true;
-				override readonly onDidChangeFocus = Event.None;
-				override readonly onDidChangeActiveWindow = Event.None;
-			}(),
-			workbenchInstantiationService(undefined, disposables),
-		));
-		disposables.add(toDisposable(() => {
-			parent.remove();
-			dragBounds.remove();
-			movementBounds.remove();
-		}));
+		const widget = disposables.add(
+			new ChatPetWidget(
+				createPetHost(parent, dragBounds, movementBounds),
+				undefined,
+				service,
+				new TestAccessibilityService(),
+				new (class extends mock<IContextMenuService>() {})(),
+				new (class extends mock<ICommandService>() {
+					override async executeCommand<R = unknown>(commandId: string): Promise<R | undefined> {
+						commands.push(commandId);
+						return undefined;
+					}
+				})(),
+				new NullLogService(),
+				new (class extends mock<IHostService>() {
+					override readonly hasFocus = true;
+					override readonly onDidChangeFocus = Event.None;
+					override readonly onDidChangeActiveWindow = Event.None;
+				})(),
+				workbenchInstantiationService(undefined, disposables)
+			)
+		);
+		disposables.add(
+			toDisposable(() => {
+				parent.remove();
+				dragBounds.remove();
+				movementBounds.remove();
+			})
+		);
 
 		service.toggle();
 		service.unlockAchievement(ChatPetAchievementIds.FirstChatMessage);
@@ -3336,46 +4002,44 @@ suite('ChatPetWidget', () => {
 		const stateBeforeActivation = transientState.get();
 		(parent.querySelector('.chat-pet-button') as HTMLElement).click();
 
-		assert.deepStrictEqual({
-			stateBeforeActivation,
-			stateAfterActivation: transientState.get(),
-			commands,
-		}, {
-			stateBeforeActivation: 'achievementUnlocked',
-			stateAfterActivation: undefined,
-			commands: [CHAT_PET_OPEN_ACHIEVEMENTS_COMMAND_ID],
-		});
+		assert.deepStrictEqual(
+			{
+				stateBeforeActivation,
+				stateAfterActivation: transientState.get(),
+				commands
+			},
+			{
+				stateBeforeActivation: 'achievementUnlocked',
+				stateAfterActivation: undefined,
+				commands: [CHAT_PET_OPEN_ACHIEVEMENTS_COMMAND_ID]
+			}
+		);
 	});
 
 	test('selects the buddy for the product quality', () => {
-		assert.deepStrictEqual([
-			getChatPetBuddyName('stable'),
-			getChatPetBuddyName('insider'),
-			getChatPetBuddyName(undefined),
-		], [
-			'buddy-idle-stable',
-			'buddy-idle-insiders',
-			'buddy-idle-insiders',
-		]);
+		assert.deepStrictEqual(
+			[getChatPetBuddyName('stable'), getChatPetBuddyName('insider'), getChatPetBuddyName(undefined)],
+			['buddy-idle-stable', 'buddy-idle-insiders', 'buddy-idle-insiders']
+		);
 	});
 
 	test('resolves configured and product pet variants', () => {
-		assert.deepStrictEqual([
-			getChatPetVariant('stable', 'insider'),
-			getChatPetVariant('insiders', 'stable'),
-			getChatPetVariant(undefined, 'stable'),
-			getChatPetVariant(undefined, 'insider'),
-		], [
-			'stable',
-			'insiders',
-			'stable',
-			'insiders',
-		]);
+		assert.deepStrictEqual(
+			[
+				getChatPetVariant('stable', 'insider'),
+				getChatPetVariant('insiders', 'stable'),
+				getChatPetVariant(undefined, 'stable'),
+				getChatPetVariant(undefined, 'insider')
+			],
+			['stable', 'insiders', 'stable', 'insiders']
+		);
 	});
 
 	test('logs pet enablement at startup and when toggled', () => {
 		const telemetryService = new TestTelemetryService();
-		const service = disposables.add(new ChatPetService(disposables.add(new TestStorageService()), telemetryService, new NullLogService(), editorWindowEnvironment));
+		const service = disposables.add(
+			new ChatPetService(disposables.add(new TestStorageService()), telemetryService, new NullLogService(), editorWindowEnvironment)
+		);
 
 		service.toggle();
 		service.toggle();
@@ -3383,7 +4047,7 @@ suite('ChatPetWidget', () => {
 		assert.deepStrictEqual(telemetryService.events, [
 			{ name: 'chatPetEnablement', data: { enabled: false, source: 'startup' } },
 			{ name: 'chatPetEnablement', data: { enabled: true, source: 'change' } },
-			{ name: 'chatPetEnablement', data: { enabled: false, source: 'change' } },
+			{ name: 'chatPetEnablement', data: { enabled: false, source: 'change' } }
 		]);
 	});
 
@@ -3397,21 +4061,24 @@ suite('ChatPetWidget', () => {
 		const dismissed = firstWindow.toggle();
 		const restartedWindow = disposables.add(new ChatPetService(storageService, new TestTelemetryService(), new NullLogService(), editorWindowEnvironment));
 
-		assert.deepStrictEqual({
-			firstWindow: firstWindow.scale.get(),
-			secondWindow: secondWindow.scale.get(),
-			secondWindowPosition: secondWindow.horizontalPosition.get(),
-			dismissed,
-			restartedWindow: restartedWindow.scale.get(),
-			restartedWindowPosition: restartedWindow.horizontalPosition.get(),
-		}, {
-			firstWindow: 1.4,
-			secondWindow: 1.4,
-			secondWindowPosition: { edge: 'left', inset: 48 },
-			dismissed: false,
-			restartedWindow: 1.4,
-			restartedWindowPosition: { edge: 'left', inset: 48 },
-		});
+		assert.deepStrictEqual(
+			{
+				firstWindow: firstWindow.scale.get(),
+				secondWindow: secondWindow.scale.get(),
+				secondWindowPosition: secondWindow.horizontalPosition.get(),
+				dismissed,
+				restartedWindow: restartedWindow.scale.get(),
+				restartedWindowPosition: restartedWindow.horizontalPosition.get()
+			},
+			{
+				firstWindow: 1.4,
+				secondWindow: 1.4,
+				secondWindowPosition: { edge: 'left', inset: 48 },
+				dismissed: false,
+				restartedWindow: 1.4,
+				restartedWindowPosition: { edge: 'left', inset: 48 }
+			}
+		);
 	});
 
 	test('reads legacy proportional pet positions and migrates them when anchored', () => {
@@ -3422,15 +4089,18 @@ suite('ChatPetWidget', () => {
 		legacyWindow.setHorizontalPosition({ edge: 'right', inset: 32 });
 		const anchoredWindow = disposables.add(new ChatPetService(storageService, new TestTelemetryService(), new NullLogService(), editorWindowEnvironment));
 
-		assert.deepStrictEqual({
-			legacyPosition,
-			stored: storageService.get('chat.vscodePet.horizontalPosition', StorageScope.APPLICATION),
-			anchoredPosition: anchoredWindow.horizontalPosition.get(),
-		}, {
-			legacyPosition: 0.3,
-			stored: 'right:32',
-			anchoredPosition: { edge: 'right', inset: 32 },
-		});
+		assert.deepStrictEqual(
+			{
+				legacyPosition,
+				stored: storageService.get('chat.vscodePet.horizontalPosition', StorageScope.APPLICATION),
+				anchoredPosition: anchoredWindow.horizontalPosition.get()
+			},
+			{
+				legacyPosition: 0.3,
+				stored: 'right:32',
+				anchoredPosition: { edge: 'right', inset: 32 }
+			}
+		);
 	});
 
 	test('resets pet size to the default without changing the position', () => {
@@ -3442,19 +4112,22 @@ suite('ChatPetWidget', () => {
 		firstWindow.resetScale();
 		const restartedWindow = disposables.add(new ChatPetService(storageService, new TestTelemetryService(), new NullLogService(), editorWindowEnvironment));
 
-		assert.deepStrictEqual({
-			firstWindow: firstWindow.scale.get(),
-			secondWindow: secondWindow.scale.get(),
-			restartedWindow: restartedWindow.scale.get(),
-			storedScale: storageService.get('chat.vscodePet.scale', StorageScope.APPLICATION),
-			restartedWindowPosition: restartedWindow.horizontalPosition.get(),
-		}, {
-			firstWindow: 1,
-			secondWindow: 1,
-			restartedWindow: 1,
-			storedScale: undefined,
-			restartedWindowPosition: 0.3,
-		});
+		assert.deepStrictEqual(
+			{
+				firstWindow: firstWindow.scale.get(),
+				secondWindow: secondWindow.scale.get(),
+				restartedWindow: restartedWindow.scale.get(),
+				storedScale: storageService.get('chat.vscodePet.scale', StorageScope.APPLICATION),
+				restartedWindowPosition: restartedWindow.horizontalPosition.get()
+			},
+			{
+				firstWindow: 1,
+				secondWindow: 1,
+				restartedWindow: 1,
+				storedScale: undefined,
+				restartedWindowPosition: 0.3
+			}
+		);
 	});
 
 	test('persists idempotent achievements and synchronizes the selected accessory', () => {
@@ -3473,47 +4146,53 @@ suite('ChatPetWidget', () => {
 		firstService.setAccessory(ChatPetAccessoryIds.CowboyHat);
 		const unseenBeforeAcknowledgement = {
 			first: firstService.unseenAchievements.get(),
-			second: secondService.unseenAchievements.get(),
+			second: secondService.unseenAchievements.get()
 		};
 		const markedSeen = firstService.markAchievementSeen(ChatPetAchievementIds.FirstChatMessage);
 
-		assert.deepStrictEqual({
-			unlocks,
-			synchronizedUnlocks,
-			firstUnlocked: firstService.unlockedAchievements.get(),
-			secondUnlocked: secondService.unlockedAchievements.get(),
-			firstAccessory: firstService.selectedAccessory.get(),
-			secondAccessory: secondService.selectedAccessory.get(),
-			storedAchievement: storageService.getBoolean('chat.vscodePet.achievement.firstChatMessage', StorageScope.APPLICATION_SHARED),
-			storedAccessory: storageService.get('chat.vscodePet.accessory', StorageScope.APPLICATION_SHARED),
-			unseenBeforeAcknowledgement,
-			markedSeen,
-			firstUnseen: firstService.unseenAchievements.get(),
-			secondUnseen: secondService.unseenAchievements.get(),
-		}, {
-			unlocks: [ChatPetAchievementIds.FirstChatMessage],
-			synchronizedUnlocks: [ChatPetAchievementIds.FirstChatMessage],
-			firstUnlocked: [ChatPetAchievementIds.FirstChatMessage],
-			secondUnlocked: [ChatPetAchievementIds.FirstChatMessage],
-			firstAccessory: ChatPetAccessoryIds.CowboyHat,
-			secondAccessory: ChatPetAccessoryIds.CowboyHat,
-			storedAchievement: true,
-			storedAccessory: ChatPetAccessoryIds.CowboyHat,
-			unseenBeforeAcknowledgement: {
-				first: [ChatPetAchievementIds.FirstChatMessage],
-				second: [ChatPetAchievementIds.FirstChatMessage],
+		assert.deepStrictEqual(
+			{
+				unlocks,
+				synchronizedUnlocks,
+				firstUnlocked: firstService.unlockedAchievements.get(),
+				secondUnlocked: secondService.unlockedAchievements.get(),
+				firstAccessory: firstService.selectedAccessory.get(),
+				secondAccessory: secondService.selectedAccessory.get(),
+				storedAchievement: storageService.getBoolean('chat.vscodePet.achievement.firstChatMessage', StorageScope.APPLICATION_SHARED),
+				storedAccessory: storageService.get('chat.vscodePet.accessory', StorageScope.APPLICATION_SHARED),
+				unseenBeforeAcknowledgement,
+				markedSeen,
+				firstUnseen: firstService.unseenAchievements.get(),
+				secondUnseen: secondService.unseenAchievements.get()
 			},
-			markedSeen: true,
-			firstUnseen: [],
-			secondUnseen: [],
-		});
+			{
+				unlocks: [ChatPetAchievementIds.FirstChatMessage],
+				synchronizedUnlocks: [ChatPetAchievementIds.FirstChatMessage],
+				firstUnlocked: [ChatPetAchievementIds.FirstChatMessage],
+				secondUnlocked: [ChatPetAchievementIds.FirstChatMessage],
+				firstAccessory: ChatPetAccessoryIds.CowboyHat,
+				secondAccessory: ChatPetAccessoryIds.CowboyHat,
+				storedAchievement: true,
+				storedAccessory: ChatPetAccessoryIds.CowboyHat,
+				unseenBeforeAcknowledgement: {
+					first: [ChatPetAchievementIds.FirstChatMessage],
+					second: [ChatPetAchievementIds.FirstChatMessage]
+				},
+				markedSeen: true,
+				firstUnseen: [],
+				secondUnseen: []
+			}
+		);
 	});
 
 	test('gives each window kind its own hat, including no hat, until a hat is chosen for both', () => {
 		const storageService = disposables.add(new TestStorageService());
 		const editorWindow = disposables.add(new ChatPetService(storageService, new TestTelemetryService(), new NullLogService(), editorWindowEnvironment));
 		const agentsWindow = disposables.add(new ChatPetService(storageService, new TestTelemetryService(), new NullLogService(), agentsWindowEnvironment));
-		const getStoredAccessories = () => ['chat.vscodePet.accessory', 'chat.vscodePet.accessory.editor', 'chat.vscodePet.accessory.agents'].map(key => storageService.get(key, StorageScope.APPLICATION_SHARED));
+		const getStoredAccessories = () =>
+			['chat.vscodePet.accessory', 'chat.vscodePet.accessory.editor', 'chat.vscodePet.accessory.agents'].map(key =>
+				storageService.get(key, StorageScope.APPLICATION_SHARED)
+			);
 		editorWindow.toggle();
 		editorWindow.unlockAchievement(ChatPetAchievementIds.FirstChatMessage);
 		editorWindow.unlockAchievement(ChatPetAchievementIds.AgentChangesReviewed);
@@ -3524,26 +4203,33 @@ suite('ChatPetWidget', () => {
 			editorWindow: editorWindow.selectedAccessory.get(),
 			agentsWindow: agentsWindow.selectedAccessory.get(),
 			agentsSeenFromEditor: editorWindow.getWindowAccessory('agents').get(),
-			stored: getStoredAccessories(),
+			stored: getStoredAccessories()
 		};
 		storageService.store('chat.vscodePet.accessory.editor', 'unknown', StorageScope.APPLICATION_SHARED, StorageTarget.USER);
 		const unknownOverride = editorWindow.selectedAccessory.get();
 		agentsWindow.setAccessory(ChatPetAccessoryIds.BambooHat);
 
-		assert.deepStrictEqual({
-			separate,
-			unknownOverride,
-			both: { editorWindow: editorWindow.selectedAccessory.get(), agentsWindow: agentsWindow.selectedAccessory.get(), stored: getStoredAccessories() },
-		}, {
-			separate: {
-				editorWindow: ChatPetAccessoryIds.BambooHat,
-				agentsWindow: undefined,
-				agentsSeenFromEditor: undefined,
-				stored: [ChatPetAccessoryIds.CowboyHat, ChatPetAccessoryIds.BambooHat, 'none'],
+		assert.deepStrictEqual(
+			{
+				separate,
+				unknownOverride,
+				both: { editorWindow: editorWindow.selectedAccessory.get(), agentsWindow: agentsWindow.selectedAccessory.get(), stored: getStoredAccessories() }
 			},
-			unknownOverride: ChatPetAccessoryIds.CowboyHat,
-			both: { editorWindow: ChatPetAccessoryIds.BambooHat, agentsWindow: ChatPetAccessoryIds.BambooHat, stored: [ChatPetAccessoryIds.BambooHat, undefined, undefined] },
-		});
+			{
+				separate: {
+					editorWindow: ChatPetAccessoryIds.BambooHat,
+					agentsWindow: undefined,
+					agentsSeenFromEditor: undefined,
+					stored: [ChatPetAccessoryIds.CowboyHat, ChatPetAccessoryIds.BambooHat, 'none']
+				},
+				unknownOverride: ChatPetAccessoryIds.CowboyHat,
+				both: {
+					editorWindow: ChatPetAccessoryIds.BambooHat,
+					agentsWindow: ChatPetAccessoryIds.BambooHat,
+					stored: [ChatPetAccessoryIds.BambooHat, undefined, undefined]
+				}
+			}
+		);
 	});
 
 	test('starts fresh with no achievements and resets persisted developer state', () => {
@@ -3562,33 +4248,36 @@ suite('ChatPetWidget', () => {
 		storageService.store('chat.vscodePet.achievementCatalogVersion', 3, StorageScope.APPLICATION_SHARED, StorageTarget.USER);
 		const migratedService = disposables.add(new ChatPetService(storageService, new TestTelemetryService(), new NullLogService(), editorWindowEnvironment));
 
-		assert.deepStrictEqual({
-			freshUnlocked,
-			disabledUnlock,
-			unlocked: service.unlockedAchievements.get(),
-			unseen: service.unseenAchievements.get(),
-			accessory: service.selectedAccessory.get(),
-			scale: service.scale.get(),
-			horizontalPosition: service.horizontalPosition.get(),
-			storedFirstMessage: storageService.getBoolean('chat.vscodePet.achievement.firstChatMessage', StorageScope.APPLICATION_SHARED, false),
-			storedDisabled: storageService.getBoolean('chat.vscodePet.achievement.modelSwitch', StorageScope.APPLICATION_SHARED, false),
-			storedChatForkShared: storageService.getBoolean('chat.vscodePet.achievement.chatFork', StorageScope.APPLICATION_SHARED, false),
-			storedChatForkLocal: storageService.getBoolean('chat.vscodePet.achievement.chatFork', StorageScope.APPLICATION, false),
-			migratedUnlocks: migratedService.unlockedAchievements.get(),
-		}, {
-			freshUnlocked: [],
-			disabledUnlock: false,
-			unlocked: [],
-			unseen: [],
-			accessory: undefined,
-			scale: 1.4,
-			horizontalPosition: 0.3,
-			storedFirstMessage: false,
-			storedDisabled: false,
-			storedChatForkShared: false,
-			storedChatForkLocal: false,
-			migratedUnlocks: [],
-		});
+		assert.deepStrictEqual(
+			{
+				freshUnlocked,
+				disabledUnlock,
+				unlocked: service.unlockedAchievements.get(),
+				unseen: service.unseenAchievements.get(),
+				accessory: service.selectedAccessory.get(),
+				scale: service.scale.get(),
+				horizontalPosition: service.horizontalPosition.get(),
+				storedFirstMessage: storageService.getBoolean('chat.vscodePet.achievement.firstChatMessage', StorageScope.APPLICATION_SHARED, false),
+				storedDisabled: storageService.getBoolean('chat.vscodePet.achievement.modelSwitch', StorageScope.APPLICATION_SHARED, false),
+				storedChatForkShared: storageService.getBoolean('chat.vscodePet.achievement.chatFork', StorageScope.APPLICATION_SHARED, false),
+				storedChatForkLocal: storageService.getBoolean('chat.vscodePet.achievement.chatFork', StorageScope.APPLICATION, false),
+				migratedUnlocks: migratedService.unlockedAchievements.get()
+			},
+			{
+				freshUnlocked: [],
+				disabledUnlock: false,
+				unlocked: [],
+				unseen: [],
+				accessory: undefined,
+				scale: 1.4,
+				horizontalPosition: 0.3,
+				storedFirstMessage: false,
+				storedDisabled: false,
+				storedChatForkShared: false,
+				storedChatForkLocal: false,
+				migratedUnlocks: []
+			}
+		);
 	});
 
 	test('preserves achievements while disabled and rejects locked or malformed accessories', () => {
@@ -3602,15 +4291,18 @@ suite('ChatPetWidget', () => {
 		service.setAccessory(ChatPetAccessoryIds.TopHatMonocle);
 		service.toggle();
 
-		assert.deepStrictEqual({
-			enabled: service.enabled.get(),
-			unlocked: service.unlockedAchievements.get(),
-			accessory: service.selectedAccessory.get(),
-		}, {
-			enabled: false,
-			unlocked: [ChatPetAchievementIds.RequestRevision],
-			accessory: ChatPetAccessoryIds.TopHatMonocle,
-		});
+		assert.deepStrictEqual(
+			{
+				enabled: service.enabled.get(),
+				unlocked: service.unlockedAchievements.get(),
+				accessory: service.selectedAccessory.get()
+			},
+			{
+				enabled: false,
+				unlocked: [ChatPetAchievementIds.RequestRevision],
+				accessory: ChatPetAccessoryIds.TopHatMonocle
+			}
+		);
 	});
 
 	test('migrates legacy achievement rewards and selected accessories', () => {
@@ -3622,23 +4314,22 @@ suite('ChatPetWidget', () => {
 
 		const service = disposables.add(new ChatPetService(storageService, new TestTelemetryService(), new NullLogService(), editorWindowEnvironment));
 
-		assert.deepStrictEqual({
-			unlocked: service.unlockedAchievements.get(),
-			accessory: service.selectedAccessory.get(),
-			sharedRequestRevision: storageService.getBoolean('chat.vscodePet.achievement.requestRevision', StorageScope.APPLICATION_SHARED),
-			sharedModelSwitch: storageService.getBoolean('chat.vscodePet.achievement.modelSwitch', StorageScope.APPLICATION_SHARED),
-			sharedAccessory: storageService.get('chat.vscodePet.accessory', StorageScope.APPLICATION_SHARED),
-		}, {
-			unlocked: [
-				ChatPetAchievementIds.RequestRevision,
-				ChatPetAchievementIds.FirstChatMessage,
-				ChatPetAchievementIds.ModelSwitch,
-			],
-			accessory: undefined,
-			sharedRequestRevision: true,
-			sharedModelSwitch: true,
-			sharedAccessory: ChatPetAccessoryIds.BaseballCap,
-		});
+		assert.deepStrictEqual(
+			{
+				unlocked: service.unlockedAchievements.get(),
+				accessory: service.selectedAccessory.get(),
+				sharedRequestRevision: storageService.getBoolean('chat.vscodePet.achievement.requestRevision', StorageScope.APPLICATION_SHARED),
+				sharedModelSwitch: storageService.getBoolean('chat.vscodePet.achievement.modelSwitch', StorageScope.APPLICATION_SHARED),
+				sharedAccessory: storageService.get('chat.vscodePet.accessory', StorageScope.APPLICATION_SHARED)
+			},
+			{
+				unlocked: [ChatPetAchievementIds.RequestRevision, ChatPetAchievementIds.FirstChatMessage, ChatPetAchievementIds.ModelSwitch],
+				accessory: undefined,
+				sharedRequestRevision: true,
+				sharedModelSwitch: true,
+				sharedAccessory: ChatPetAccessoryIds.BaseballCap
+			}
+		);
 	});
 
 	test('migrates app-local achievements after another app advanced the shared catalog', () => {
@@ -3650,26 +4341,26 @@ suite('ChatPetWidget', () => {
 
 		const service = disposables.add(new ChatPetService(storageService, new TestTelemetryService(), new NullLogService(), editorWindowEnvironment));
 
-		assert.deepStrictEqual({
-			unlocked: service.unlockedAchievements.get(),
-			accessory: service.selectedAccessory.get(),
-			sharedRequestRevision: storageService.getBoolean('chat.vscodePet.achievement.requestRevision', StorageScope.APPLICATION_SHARED),
-			sharedModelSwitch: storageService.getBoolean('chat.vscodePet.achievement.modelSwitch', StorageScope.APPLICATION_SHARED),
-			sharedChatOutputCopied: storageService.getBoolean('chat.vscodePet.achievement.chatOutputCopied', StorageScope.APPLICATION_SHARED),
-			sharedQueueOrSteeringMessage: storageService.getBoolean('chat.vscodePet.achievement.queueOrSteeringMessage', StorageScope.APPLICATION_SHARED),
-			sharedAccessory: storageService.get('chat.vscodePet.accessory', StorageScope.APPLICATION_SHARED),
-		}, {
-			unlocked: [
-				ChatPetAchievementIds.RequestRevision,
-				ChatPetAchievementIds.ModelSwitch,
-			],
-			accessory: undefined,
-			sharedRequestRevision: true,
-			sharedModelSwitch: true,
-			sharedChatOutputCopied: true,
-			sharedQueueOrSteeringMessage: true,
-			sharedAccessory: ChatPetAccessoryIds.PartyHat,
-		});
+		assert.deepStrictEqual(
+			{
+				unlocked: service.unlockedAchievements.get(),
+				accessory: service.selectedAccessory.get(),
+				sharedRequestRevision: storageService.getBoolean('chat.vscodePet.achievement.requestRevision', StorageScope.APPLICATION_SHARED),
+				sharedModelSwitch: storageService.getBoolean('chat.vscodePet.achievement.modelSwitch', StorageScope.APPLICATION_SHARED),
+				sharedChatOutputCopied: storageService.getBoolean('chat.vscodePet.achievement.chatOutputCopied', StorageScope.APPLICATION_SHARED),
+				sharedQueueOrSteeringMessage: storageService.getBoolean('chat.vscodePet.achievement.queueOrSteeringMessage', StorageScope.APPLICATION_SHARED),
+				sharedAccessory: storageService.get('chat.vscodePet.accessory', StorageScope.APPLICATION_SHARED)
+			},
+			{
+				unlocked: [ChatPetAchievementIds.RequestRevision, ChatPetAchievementIds.ModelSwitch],
+				accessory: undefined,
+				sharedRequestRevision: true,
+				sharedModelSwitch: true,
+				sharedChatOutputCopied: true,
+				sharedQueueOrSteeringMessage: true,
+				sharedAccessory: ChatPetAccessoryIds.PartyHat
+			}
+		);
 	});
 
 	test('replays version 2 reward mappings from shared achievement state', () => {
@@ -3680,16 +4371,16 @@ suite('ChatPetWidget', () => {
 
 		const service = disposables.add(new ChatPetService(storageService, new TestTelemetryService(), new NullLogService(), editorWindowEnvironment));
 
-		assert.deepStrictEqual({
-			unlocked: service.unlockedAchievements.get(),
-			catalogVersion: storageService.getNumber('chat.vscodePet.achievementCatalogVersion', StorageScope.APPLICATION_SHARED),
-		}, {
-			unlocked: [
-				ChatPetAchievementIds.RequestRevision,
-				ChatPetAchievementIds.ModelSwitch,
-			],
-			catalogVersion: 4,
-		});
+		assert.deepStrictEqual(
+			{
+				unlocked: service.unlockedAchievements.get(),
+				catalogVersion: storageService.getNumber('chat.vscodePet.achievementCatalogVersion', StorageScope.APPLICATION_SHARED)
+			},
+			{
+				unlocked: [ChatPetAchievementIds.RequestRevision, ChatPetAchievementIds.ModelSwitch],
+				catalogVersion: 4
+			}
+		);
 	});
 
 	test('preserves the Cowboy Hat from the former fork achievement', () => {
@@ -3700,126 +4391,141 @@ suite('ChatPetWidget', () => {
 
 		const service = disposables.add(new ChatPetService(storageService, new TestTelemetryService(), new NullLogService(), editorWindowEnvironment));
 
-		assert.deepStrictEqual({
-			unlocked: service.unlockedAchievements.get(),
-			accessory: service.selectedAccessory.get(),
-			catalogVersion: storageService.getNumber('chat.vscodePet.achievementCatalogVersion', StorageScope.APPLICATION_SHARED),
-		}, {
-			unlocked: [ChatPetAchievementIds.FirstChatMessage],
-			accessory: ChatPetAccessoryIds.CowboyHat,
-			catalogVersion: 4,
-		});
+		assert.deepStrictEqual(
+			{
+				unlocked: service.unlockedAchievements.get(),
+				accessory: service.selectedAccessory.get(),
+				catalogVersion: storageService.getNumber('chat.vscodePet.achievementCatalogVersion', StorageScope.APPLICATION_SHARED)
+			},
+			{
+				unlocked: [ChatPetAchievementIds.FirstChatMessage],
+				accessory: ChatPetAccessoryIds.CowboyHat,
+				catalogVersion: 4
+			}
+		);
 	});
 
 	test('detects user-authored customizations', () => {
-		assert.deepStrictEqual([
-			isUserAuthoredChatPetCustomization('local', false),
-			isUserAuthoredChatPetCustomization('user', undefined),
-			isUserAuthoredChatPetCustomization('extension', false),
-			isUserAuthoredChatPetCustomization('plugin', false),
-			isUserAuthoredChatPetCustomization('builtin', true),
-			isUserAuthoredChatPetCustomization('local', true),
-		], [true, true, false, false, false, false]);
+		assert.deepStrictEqual(
+			[
+				isUserAuthoredChatPetCustomization('local', false),
+				isUserAuthoredChatPetCustomization('user', undefined),
+				isUserAuthoredChatPetCustomization('extension', false),
+				isUserAuthoredChatPetCustomization('plugin', false),
+				isUserAuthoredChatPetCustomization('builtin', true),
+				isUserAuthoredChatPetCustomization('local', true)
+			],
+			[true, true, false, false, false, false]
+		);
 	});
 
 	test('unlocks browser sharing only after sharing succeeds', () => {
-		assert.deepStrictEqual([
-			shouldUnlockChatPetIntegratedBrowserShare(false, false),
-			shouldUnlockChatPetIntegratedBrowserShare(false, true),
-			shouldUnlockChatPetIntegratedBrowserShare(true, false),
-			shouldUnlockChatPetIntegratedBrowserShare(true, true),
-		], [false, false, false, true]);
+		assert.deepStrictEqual(
+			[
+				shouldUnlockChatPetIntegratedBrowserShare(false, false),
+				shouldUnlockChatPetIntegratedBrowserShare(false, true),
+				shouldUnlockChatPetIntegratedBrowserShare(true, false),
+				shouldUnlockChatPetIntegratedBrowserShare(true, true)
+			],
+			[false, false, false, true]
+		);
 	});
 
 	test('recognizes only an explicit Interactive to Autopilot switch', () => {
-		assert.deepStrictEqual([
-			didExplicitlyEnableChatPetAutopilot('interactive', 'plan'),
-			didExplicitlyEnableChatPetAutopilot('plan', 'autopilot'),
-			didExplicitlyEnableChatPetAutopilot('interactive', 'autopilot'),
-			didExplicitlyEnableChatPetAutopilot('autopilot', 'autopilot'),
-		], [false, false, true, false]);
+		assert.deepStrictEqual(
+			[
+				didExplicitlyEnableChatPetAutopilot('interactive', 'plan'),
+				didExplicitlyEnableChatPetAutopilot('plan', 'autopilot'),
+				didExplicitlyEnableChatPetAutopilot('interactive', 'autopilot'),
+				didExplicitlyEnableChatPetAutopilot('autopilot', 'autopilot')
+			],
+			[false, false, true, false]
+		);
 	});
 
 	test('defines unique hats and a color customization reward', () => {
 		const accessoryIds = chatPetAchievements.flatMap(achievement => achievement.accessories.map(accessory => accessory.id));
-		assert.deepStrictEqual({
-			count: chatPetAchievements.length,
-			achievementIds: chatPetAchievements.map(achievement => achievement.id),
-			accessoryIds,
-			uniqueAccessoryCount: new Set(accessoryIds).size,
-			atlasNames: chatPetAchievements.flatMap(achievement => achievement.accessories.map(accessory => accessory.atlasName)),
-			atlasCellSizes: chatPetAchievements.flatMap(achievement => achievement.accessories.map(accessory => accessory.atlasCellSize ?? 64)),
-			rewardCounts: chatPetAchievements.map(achievement => achievement.accessories.length),
-			coversAntennae: chatPetAchievements.every(achievement => achievement.accessories.every(accessory => accessory.coversAntennae)),
-			crownAccessoryId: ChatPetAccessoryIds.Crown,
-			disabledAchievementIds: disabledChatPetAchievements.map(achievement => achievement.id),
-			disabledAccessoryIds: disabledChatPetAchievements.flatMap(achievement => achievement.accessories.map(accessory => accessory.id)),
-		}, {
-			count: 14,
-			achievementIds: [
-				ChatPetAchievementIds.RequestRevision,
-				ChatPetAchievementIds.FirstChatMessage,
-				ChatPetAchievementIds.IntegratedBrowserShared,
-				ChatPetAchievementIds.ModelSwitch,
-				ChatPetAchievementIds.McpServerPresent,
-				ChatPetAchievementIds.CustomSkillPresent,
-				ChatPetAchievementIds.AgentsWindowOpened,
-				ChatPetAchievementIds.CreatePullRequest,
-				ChatPetAchievementIds.AgentEditKept,
-				ChatPetAchievementIds.AgentChangesReviewed,
-				ChatPetAchievementIds.ChatReferenceOpened,
-				ChatPetAchievementIds.UsefulOutputCopied,
-				ChatPetAchievementIds.AutopilotEnabled,
-				ChatPetAchievementIds.Blobby,
-			],
-			accessoryIds: [
-				ChatPetAccessoryIds.TopHatMonocle,
-				ChatPetAccessoryIds.CowboyHat,
-				ChatPetAccessoryIds.BaseballCap,
-				ChatPetAccessoryIds.ConstructionHardHat,
-				ChatPetAccessoryIds.FirefighterHelmet,
-				ChatPetAccessoryIds.Crown,
-				ChatPetAccessoryIds.PropellerHat,
-				ChatPetAccessoryIds.DarkSailorHat,
-				ChatPetAccessoryIds.WhiteChefHat,
-				ChatPetAccessoryIds.BambooHat,
-				ChatPetAccessoryIds.StrawHat,
-				ChatPetAccessoryIds.PinkPartyHat,
-				ChatPetAccessoryIds.WizardHat,
-			],
-			uniqueAccessoryCount: 13,
-			atlasNames: [
-				'grand-top-hat-monocle',
-				'cowboy-hat',
-				'baseball-cap',
-				'construction-hard-hat',
-				'firefighter-helmet',
-				'crown',
-				'propeller-hat',
-				'dark-sailor-hat',
-				'white-chef-hat',
-				'bamboo-hat',
-				'straw-hat',
-				'pink-party-hat',
-				'wizard-hat',
-			],
-			atlasCellSizes: Array(13).fill(96),
-			rewardCounts: [...Array(13).fill(1), 0],
-			coversAntennae: true,
-			crownAccessoryId: 'crown',
-			disabledAchievementIds: [
-				ChatPetAchievementIds.InstructionPresent,
-				ChatPetAchievementIds.QueueOrSteeringMessage,
-				ChatPetAchievementIds.ChatOutputCopied,
-				ChatPetAchievementIds.ImageRequest,
-			],
-			disabledAccessoryIds: [
-				ChatPetAccessoryIds.SailorHat,
-				ChatPetAccessoryIds.SpinnerHat,
-				ChatPetAccessoryIds.PartyHat,
-				ChatPetAccessoryIds.ArtistBeret,
-			],
-		});
+		assert.deepStrictEqual(
+			{
+				count: chatPetAchievements.length,
+				achievementIds: chatPetAchievements.map(achievement => achievement.id),
+				accessoryIds,
+				uniqueAccessoryCount: new Set(accessoryIds).size,
+				atlasNames: chatPetAchievements.flatMap(achievement => achievement.accessories.map(accessory => accessory.atlasName)),
+				atlasCellSizes: chatPetAchievements.flatMap(achievement => achievement.accessories.map(accessory => accessory.atlasCellSize ?? 64)),
+				rewardCounts: chatPetAchievements.map(achievement => achievement.accessories.length),
+				coversAntennae: chatPetAchievements.every(achievement => achievement.accessories.every(accessory => accessory.coversAntennae)),
+				crownAccessoryId: ChatPetAccessoryIds.Crown,
+				disabledAchievementIds: disabledChatPetAchievements.map(achievement => achievement.id),
+				disabledAccessoryIds: disabledChatPetAchievements.flatMap(achievement => achievement.accessories.map(accessory => accessory.id))
+			},
+			{
+				count: 14,
+				achievementIds: [
+					ChatPetAchievementIds.RequestRevision,
+					ChatPetAchievementIds.FirstChatMessage,
+					ChatPetAchievementIds.IntegratedBrowserShared,
+					ChatPetAchievementIds.ModelSwitch,
+					ChatPetAchievementIds.McpServerPresent,
+					ChatPetAchievementIds.CustomSkillPresent,
+					ChatPetAchievementIds.AgentsWindowOpened,
+					ChatPetAchievementIds.CreatePullRequest,
+					ChatPetAchievementIds.AgentEditKept,
+					ChatPetAchievementIds.AgentChangesReviewed,
+					ChatPetAchievementIds.ChatReferenceOpened,
+					ChatPetAchievementIds.UsefulOutputCopied,
+					ChatPetAchievementIds.AutopilotEnabled,
+					ChatPetAchievementIds.Blobby
+				],
+				accessoryIds: [
+					ChatPetAccessoryIds.TopHatMonocle,
+					ChatPetAccessoryIds.CowboyHat,
+					ChatPetAccessoryIds.BaseballCap,
+					ChatPetAccessoryIds.ConstructionHardHat,
+					ChatPetAccessoryIds.FirefighterHelmet,
+					ChatPetAccessoryIds.Crown,
+					ChatPetAccessoryIds.PropellerHat,
+					ChatPetAccessoryIds.DarkSailorHat,
+					ChatPetAccessoryIds.WhiteChefHat,
+					ChatPetAccessoryIds.BambooHat,
+					ChatPetAccessoryIds.StrawHat,
+					ChatPetAccessoryIds.PinkPartyHat,
+					ChatPetAccessoryIds.WizardHat
+				],
+				uniqueAccessoryCount: 13,
+				atlasNames: [
+					'grand-top-hat-monocle',
+					'cowboy-hat',
+					'baseball-cap',
+					'construction-hard-hat',
+					'firefighter-helmet',
+					'crown',
+					'propeller-hat',
+					'dark-sailor-hat',
+					'white-chef-hat',
+					'bamboo-hat',
+					'straw-hat',
+					'pink-party-hat',
+					'wizard-hat'
+				],
+				atlasCellSizes: Array(13).fill(96),
+				rewardCounts: [...Array(13).fill(1), 0],
+				coversAntennae: true,
+				crownAccessoryId: 'crown',
+				disabledAchievementIds: [
+					ChatPetAchievementIds.InstructionPresent,
+					ChatPetAchievementIds.QueueOrSteeringMessage,
+					ChatPetAchievementIds.ChatOutputCopied,
+					ChatPetAchievementIds.ImageRequest
+				],
+				disabledAccessoryIds: [
+					ChatPetAccessoryIds.SailorHat,
+					ChatPetAccessoryIds.SpinnerHat,
+					ChatPetAccessoryIds.PartyHat,
+					ChatPetAccessoryIds.ArtistBeret
+				]
+			}
+		);
 	});
 
 	test('keeps legacy disabled hats out of the enabled catalog', () => {
@@ -3829,14 +4535,17 @@ suite('ChatPetWidget', () => {
 			ChatPetAccessoryIds.SailorHat,
 			ChatPetAccessoryIds.SpinnerHat,
 			ChatPetAccessoryIds.PartyHat,
-			ChatPetAccessoryIds.ArtistBeret,
+			ChatPetAccessoryIds.ArtistBeret
 		];
 
-		assert.deepStrictEqual(legacyDisabledAccessoryIds.map(id => ({
-			id,
-			enabled: enabledAccessoryIds.has(id),
-			disabled: disabledAccessoryIds.has(id),
-		})), legacyDisabledAccessoryIds.map(id => ({ id, enabled: false, disabled: true })));
+		assert.deepStrictEqual(
+			legacyDisabledAccessoryIds.map(id => ({
+				id,
+				enabled: enabledAccessoryIds.has(id),
+				disabled: disabledAccessoryIds.has(id)
+			})),
+			legacyDisabledAccessoryIds.map(id => ({ id, enabled: false, disabled: true }))
+		);
 	});
 
 	test('maps every newly added hat to a distinct achievement', () => {
@@ -3847,188 +4556,193 @@ suite('ChatPetWidget', () => {
 			ChatPetAchievementIds.AutopilotEnabled,
 			ChatPetAchievementIds.AgentsWindowOpened,
 			ChatPetAchievementIds.CreatePullRequest,
-			ChatPetAchievementIds.AgentEditKept,
+			ChatPetAchievementIds.AgentEditKept
 		];
 
-		assert.deepStrictEqual({
-			firstMessageRewards: getChatPetAchievement(ChatPetAchievementIds.FirstChatMessage).accessories.map(accessory => accessory.id),
-			newAchievements: achievementIds.map(id => {
-				const achievement = getChatPetAchievement(id);
-				return { title: achievement.title, reward: achievement.accessories[0]?.id };
-			}),
-		}, {
-			firstMessageRewards: [ChatPetAccessoryIds.CowboyHat],
-			newAchievements: [
-				{ title: 'Trust but Verify', reward: ChatPetAccessoryIds.BambooHat },
-				{ title: 'Follow the Trail', reward: ChatPetAccessoryIds.StrawHat },
-				{ title: 'Copy That', reward: ChatPetAccessoryIds.PinkPartyHat },
-				{ title: 'Party Mode', reward: ChatPetAccessoryIds.WizardHat },
-				{ title: 'Mission Control', reward: ChatPetAccessoryIds.PropellerHat },
-				{ title: 'Ship it', reward: ChatPetAccessoryIds.DarkSailorHat },
-				{ title: 'Let it cook', reward: ChatPetAccessoryIds.WhiteChefHat },
-			],
-		});
+		assert.deepStrictEqual(
+			{
+				firstMessageRewards: getChatPetAchievement(ChatPetAchievementIds.FirstChatMessage).accessories.map(accessory => accessory.id),
+				newAchievements: achievementIds.map(id => {
+					const achievement = getChatPetAchievement(id);
+					return { title: achievement.title, reward: achievement.accessories[0]?.id };
+				})
+			},
+			{
+				firstMessageRewards: [ChatPetAccessoryIds.CowboyHat],
+				newAchievements: [
+					{ title: 'Trust but Verify', reward: ChatPetAccessoryIds.BambooHat },
+					{ title: 'Follow the Trail', reward: ChatPetAccessoryIds.StrawHat },
+					{ title: 'Copy That', reward: ChatPetAccessoryIds.PinkPartyHat },
+					{ title: 'Party Mode', reward: ChatPetAccessoryIds.WizardHat },
+					{ title: 'Mission Control', reward: ChatPetAccessoryIds.PropellerHat },
+					{ title: 'Ship it', reward: ChatPetAccessoryIds.DarkSailorHat },
+					{ title: 'Let it cook', reward: ChatPetAccessoryIds.WhiteChefHat }
+				]
+			}
+		);
 	});
 
 	test('rewards keeping agent edits with the white chef hat', () => {
 		const letItCook = getChatPetAchievement(ChatPetAchievementIds.AgentEditKept);
 
-		assert.deepStrictEqual({
-			title: letItCook.title,
-			description: letItCook.description,
-			hint: letItCook.hint,
-			accessoryIds: letItCook.accessories.map(accessory => accessory.id),
-		}, {
-			title: 'Let it cook',
-			description: 'You kept a change prepared by Chat.',
-			hint: 'Give a good idea time to come together.',
-			accessoryIds: [ChatPetAccessoryIds.WhiteChefHat],
-		});
+		assert.deepStrictEqual(
+			{
+				title: letItCook.title,
+				description: letItCook.description,
+				hint: letItCook.hint,
+				accessoryIds: letItCook.accessories.map(accessory => accessory.id)
+			},
+			{
+				title: 'Let it cook',
+				description: 'You kept a change prepared by Chat.',
+				hint: 'Give a good idea time to come together.',
+				accessoryIds: [ChatPetAccessoryIds.WhiteChefHat]
+			}
+		);
 	});
 
 	test('rewards Create PR with the dark sailor hat and the Agents window with the propeller hat', () => {
 		const shipIt = getChatPetAchievement(ChatPetAchievementIds.CreatePullRequest);
 		const missionControl = getChatPetAchievement(ChatPetAchievementIds.AgentsWindowOpened);
 
-		assert.deepStrictEqual({
-			shipIt: {
-				title: shipIt.title,
-				description: shipIt.description,
-				hint: shipIt.hint,
-				accessoryIds: shipIt.accessories.map(accessory => accessory.id),
+		assert.deepStrictEqual(
+			{
+				shipIt: {
+					title: shipIt.title,
+					description: shipIt.description,
+					hint: shipIt.hint,
+					accessoryIds: shipIt.accessories.map(accessory => accessory.id)
+				},
+				missionControl: {
+					title: missionControl.title,
+					accessoryIds: missionControl.accessories.map(accessory => accessory.id)
+				}
 			},
-			missionControl: {
-				title: missionControl.title,
-				accessoryIds: missionControl.accessories.map(accessory => accessory.id),
-			},
-		}, {
-			shipIt: {
-				title: 'Ship it',
-				description: 'You used Create PR in the Agents window.',
-				hint: 'When the changes are ready, send them on their way.',
-				accessoryIds: [ChatPetAccessoryIds.DarkSailorHat],
-			},
-			missionControl: {
-				title: 'Mission Control',
-				accessoryIds: [ChatPetAccessoryIds.PropellerHat],
-			},
-		});
+			{
+				shipIt: {
+					title: 'Ship it',
+					description: 'You used Create PR in the Agents window.',
+					hint: 'When the changes are ready, send them on their way.',
+					accessoryIds: [ChatPetAccessoryIds.DarkSailorHat]
+				},
+				missionControl: {
+					title: 'Mission Control',
+					accessoryIds: [ChatPetAccessoryIds.PropellerHat]
+				}
+			}
+		);
 	});
 
 	test('rewards model changes with the hard hat and custom skills with the crown', () => {
 		const modelSwitch = getChatPetAchievement(ChatPetAchievementIds.ModelSwitch);
 		const customSkill = getChatPetAchievement(ChatPetAchievementIds.CustomSkillPresent);
 
-		assert.deepStrictEqual({
-			modelSwitch: {
-				title: modelSwitch.title,
-				description: modelSwitch.description,
-				accessoryId: modelSwitch.accessories[0]?.id,
+		assert.deepStrictEqual(
+			{
+				modelSwitch: {
+					title: modelSwitch.title,
+					description: modelSwitch.description,
+					accessoryId: modelSwitch.accessories[0]?.id
+				},
+				customSkill: {
+					title: customSkill.title,
+					description: customSkill.description,
+					accessoryId: customSkill.accessories[0]?.id
+				}
 			},
-			customSkill: {
-				title: customSkill.title,
-				description: customSkill.description,
-				accessoryId: customSkill.accessories[0]?.id,
-			},
-		}, {
-			modelSwitch: {
-				title: 'Model Citizen',
-				description: 'You selected a different model from the model picker.',
-				accessoryId: ChatPetAccessoryIds.ConstructionHardHat,
-			},
-			customSkill: {
-				title: 'Skilled Builder',
-				description: 'You added a custom skill.',
-				accessoryId: ChatPetAccessoryIds.Crown,
-			},
-		});
+			{
+				modelSwitch: {
+					title: 'Model Citizen',
+					description: 'You selected a different model from the model picker.',
+					accessoryId: ChatPetAccessoryIds.ConstructionHardHat
+				},
+				customSkill: {
+					title: 'Skilled Builder',
+					description: 'You added a custom skill.',
+					accessoryId: ChatPetAccessoryIds.Crown
+				}
+			}
+		);
 	});
 
 	test('reveals locked hints and rewards without exposing achievement identity or exact requirements', () => {
 		const lockedPresentation = getChatPetAchievementPresentation(chatPetAchievements[0], false);
 
-		assert.deepStrictEqual({
-			lockedPresentation,
-			lockedSerializationContainsTitle: JSON.stringify(lockedPresentation).includes(chatPetAchievements[0].title),
-			lockedSerializationContainsDescription: JSON.stringify(lockedPresentation).includes(chatPetAchievements[0].description),
-			lockedSerializationContainsExactRequirement: JSON.stringify(lockedPresentation).includes('Edit and resend an earlier chat request.'),
-			lockedSerializationContainsReward: chatPetAchievements[0].accessories.some(accessory => JSON.stringify(lockedPresentation).includes(accessory.label)),
-		}, {
-			lockedPresentation: {
-				locked: true,
-				id: ChatPetAchievementIds.RequestRevision,
-				hint: 'An earlier request may deserve a second pass.',
-				rewardLabels: ['Grand Top Hat & Monocle'],
+		assert.deepStrictEqual(
+			{
+				lockedPresentation,
+				lockedSerializationContainsTitle: JSON.stringify(lockedPresentation).includes(chatPetAchievements[0].title),
+				lockedSerializationContainsDescription: JSON.stringify(lockedPresentation).includes(chatPetAchievements[0].description),
+				lockedSerializationContainsExactRequirement: JSON.stringify(lockedPresentation).includes('Edit and resend an earlier chat request.'),
+				lockedSerializationContainsReward: chatPetAchievements[0].accessories.some(accessory =>
+					JSON.stringify(lockedPresentation).includes(accessory.label)
+				)
 			},
-			lockedSerializationContainsTitle: false,
-			lockedSerializationContainsDescription: false,
-			lockedSerializationContainsExactRequirement: false,
-			lockedSerializationContainsReward: true,
-		});
+			{
+				lockedPresentation: {
+					locked: true,
+					id: ChatPetAchievementIds.RequestRevision,
+					hint: 'An earlier request may deserve a second pass.',
+					rewardLabels: ['Grand Top Hat & Monocle']
+				},
+				lockedSerializationContainsTitle: false,
+				lockedSerializationContainsDescription: false,
+				lockedSerializationContainsExactRequirement: false,
+				lockedSerializationContainsReward: true
+			}
+		);
 	});
 
 	test('cycles through click interactions without repeating and reserves one percent each for icon and yapping', () => {
 		const interactionInterval = 0.98 / 6;
 		assert.strictEqual(CHAT_PET_ICON_TRANSFORMATION_CHANCE, 1 / 100);
 		assert.strictEqual(CHAT_PET_YAPPING_CHANCE, 1 / 100);
-		assert.deepStrictEqual([
-			getChatPetClickInteraction(0),
-			getChatPetClickInteraction(0.009_999),
-			getChatPetClickInteraction(0.01),
-			getChatPetClickInteraction(0.019_999),
-			getChatPetClickInteraction(0.02),
-			getChatPetClickInteraction(0.02 + interactionInterval * 1.5),
-			getChatPetClickInteraction(0.02 + interactionInterval * 2.5),
-			getChatPetClickInteraction(0.02 + interactionInterval * 3.5),
-			getChatPetClickInteraction(0.02 + interactionInterval * 4.5),
-			getChatPetClickInteraction(0.02 + interactionInterval * 5.5),
-			getChatPetClickInteraction(0.99),
-			getChatPetClickInteraction(0.02, 'buttonPress'),
-			getChatPetClickInteraction(0.99, 'worry'),
-		], [
-			'complete',
-			'complete',
-			'yapping',
-			'yapping',
-			'buttonPress',
-			'love',
-			'cool',
-			'sing',
-			'speechless',
-			'worry',
-			'worry',
-			'love',
-			'speechless',
-		]);
+		assert.deepStrictEqual(
+			[
+				getChatPetClickInteraction(0),
+				getChatPetClickInteraction(0.009_999),
+				getChatPetClickInteraction(0.01),
+				getChatPetClickInteraction(0.019_999),
+				getChatPetClickInteraction(0.02),
+				getChatPetClickInteraction(0.02 + interactionInterval * 1.5),
+				getChatPetClickInteraction(0.02 + interactionInterval * 2.5),
+				getChatPetClickInteraction(0.02 + interactionInterval * 3.5),
+				getChatPetClickInteraction(0.02 + interactionInterval * 4.5),
+				getChatPetClickInteraction(0.02 + interactionInterval * 5.5),
+				getChatPetClickInteraction(0.99),
+				getChatPetClickInteraction(0.02, 'buttonPress'),
+				getChatPetClickInteraction(0.99, 'worry')
+			],
+			['complete', 'complete', 'yapping', 'yapping', 'buttonPress', 'love', 'cool', 'sing', 'speechless', 'worry', 'worry', 'love', 'speechless']
+		);
 	});
 
 	test('blinks fixed eyes during typing, love, and button press', () => {
-		assert.deepStrictEqual([
-			doesChatPetStateBlink('typing'),
-			doesChatPetStateBlink('love'),
-			doesChatPetStateBlink('buttonPress'),
-			doesChatPetStateBlink('buttonPress', 4),
-			doesChatPetStateBlink('buttonPress', 5),
-			doesChatPetStateBlink('idle'),
-			doesChatPetStateBlink('rendering'),
-			doesChatPetStateBlink(undefined),
-		], [
-			true,
-			true,
-			true,
-			true,
-			false,
-			false,
-			false,
-			false,
-		]);
+		assert.deepStrictEqual(
+			[
+				doesChatPetStateBlink('typing'),
+				doesChatPetStateBlink('love'),
+				doesChatPetStateBlink('buttonPress'),
+				doesChatPetStateBlink('buttonPress', 4),
+				doesChatPetStateBlink('buttonPress', 5),
+				doesChatPetStateBlink('idle'),
+				doesChatPetStateBlink('rendering'),
+				doesChatPetStateBlink(undefined)
+			],
+			[true, true, true, true, false, false, false, false]
+		);
 	});
 
 	test('varies blink timing independently between breaths', () => {
 		const clock = sinon.useFakeTimers();
 		const changes: { readonly time: number; readonly blinking: boolean }[] = [];
 		const randomValues = [0, 0.5, 1];
-		const controller = disposables.add(new ChatPetBlinkController(blinking => changes.push({ time: Date.now(), blinking }), () => randomValues.shift() ?? 1));
+		const controller = disposables.add(
+			new ChatPetBlinkController(
+				blinking => changes.push({ time: Date.now(), blinking }),
+				() => randomValues.shift() ?? 1
+			)
+		);
 		controller.setEnabled(true);
 		clock.tick(1_400);
 		clock.tick(260);
@@ -4041,64 +4755,70 @@ suite('ChatPetWidget', () => {
 		controller.onAnimationComplete();
 		controller.setEnabled(false);
 
-		assert.deepStrictEqual({
-			delays: [getChatPetBlinkDelay(0), getChatPetBlinkDelay(0.5), getChatPetBlinkDelay(1)],
-			changes,
-		}, {
-			delays: [1_400, 2_400, 3_400],
-			changes: [
-				{ time: 1_400, blinking: true },
-				{ time: 1_660, blinking: false },
-				{ time: 4_060, blinking: true },
-				{ time: 4_320, blinking: false },
-				{ time: 7_720, blinking: true },
-				{ time: 7_980, blinking: false },
-			],
-		});
+		assert.deepStrictEqual(
+			{
+				delays: [getChatPetBlinkDelay(0), getChatPetBlinkDelay(0.5), getChatPetBlinkDelay(1)],
+				changes
+			},
+			{
+				delays: [1_400, 2_400, 3_400],
+				changes: [
+					{ time: 1_400, blinking: true },
+					{ time: 1_660, blinking: false },
+					{ time: 4_060, blinking: true },
+					{ time: 4_320, blinking: false },
+					{ time: 7_720, blinking: true },
+					{ time: 7_980, blinking: false }
+				]
+			}
+		);
 	});
 
 	test('disables cursor tracking for fixed-eye sprite states', () => {
-		assert.deepStrictEqual({
-			idle: doesChatPetStateTrackCursor('idle'),
-			sleep: doesChatPetStateTrackCursor('sleep'),
-			waking: doesChatPetStateTrackCursor('waking'),
-			typing: doesChatPetStateTrackCursor('typing'),
-			rendering: doesChatPetStateTrackCursor('rendering'),
-			buttonPress: doesChatPetStateTrackCursor('buttonPress'),
-			complete: doesChatPetStateTrackCursor('complete'),
-			jump: doesChatPetStateTrackCursor('jump'),
-			love: doesChatPetStateTrackCursor('love'),
-			cool: doesChatPetStateTrackCursor('cool'),
-			yapping: doesChatPetStateTrackCursor('yapping'),
-			yappingMouthOpen: doesChatPetStateTrackCursor('yappingMouthOpen'),
-			sing: doesChatPetStateTrackCursor('sing'),
-			speechless: doesChatPetStateTrackCursor('speechless'),
-			worry: doesChatPetStateTrackCursor('worry'),
-			dizzy: doesChatPetStateTrackCursor('dizzy'),
-			falling: doesChatPetStateTrackCursor('falling'),
-			wallImpact: doesChatPetStateTrackCursor('wallImpact'),
-			splat: doesChatPetStateTrackCursor('splat'),
-		}, {
-			idle: true,
-			sleep: false,
-			waking: false,
-			typing: false,
-			rendering: true,
-			buttonPress: false,
-			complete: false,
-			jump: false,
-			love: false,
-			cool: false,
-			yapping: true,
-			yappingMouthOpen: false,
-			sing: false,
-			speechless: false,
-			worry: false,
-			dizzy: false,
-			falling: false,
-			wallImpact: false,
-			splat: false,
-		});
+		assert.deepStrictEqual(
+			{
+				idle: doesChatPetStateTrackCursor('idle'),
+				sleep: doesChatPetStateTrackCursor('sleep'),
+				waking: doesChatPetStateTrackCursor('waking'),
+				typing: doesChatPetStateTrackCursor('typing'),
+				rendering: doesChatPetStateTrackCursor('rendering'),
+				buttonPress: doesChatPetStateTrackCursor('buttonPress'),
+				complete: doesChatPetStateTrackCursor('complete'),
+				jump: doesChatPetStateTrackCursor('jump'),
+				love: doesChatPetStateTrackCursor('love'),
+				cool: doesChatPetStateTrackCursor('cool'),
+				yapping: doesChatPetStateTrackCursor('yapping'),
+				yappingMouthOpen: doesChatPetStateTrackCursor('yappingMouthOpen'),
+				sing: doesChatPetStateTrackCursor('sing'),
+				speechless: doesChatPetStateTrackCursor('speechless'),
+				worry: doesChatPetStateTrackCursor('worry'),
+				dizzy: doesChatPetStateTrackCursor('dizzy'),
+				falling: doesChatPetStateTrackCursor('falling'),
+				wallImpact: doesChatPetStateTrackCursor('wallImpact'),
+				splat: doesChatPetStateTrackCursor('splat')
+			},
+			{
+				idle: true,
+				sleep: false,
+				waking: false,
+				typing: false,
+				rendering: true,
+				buttonPress: false,
+				complete: false,
+				jump: false,
+				love: false,
+				cool: false,
+				yapping: true,
+				yappingMouthOpen: false,
+				sing: false,
+				speechless: false,
+				worry: false,
+				dizzy: false,
+				falling: false,
+				wallImpact: false,
+				splat: false
+			}
+		);
 	});
 
 	test('tracks body facing while idle and locks it during animations', () => {
@@ -4118,15 +4838,7 @@ suite('ChatPetWidget', () => {
 		controller.setState('idle', true);
 		directions.push(controller.update(-10, 0));
 
-		assert.deepStrictEqual(directions, [
-			'right',
-			'left',
-			'left',
-			'left',
-			'left',
-			'right',
-			'right',
-		]);
+		assert.deepStrictEqual(directions, ['right', 'left', 'left', 'left', 'left', 'right', 'right']);
 	});
 
 	test('snapshots the splat direction after falling and locks it during the animation', () => {
@@ -4138,241 +4850,281 @@ suite('ChatPetWidget', () => {
 		controller.setState('splat', false);
 		const splatDirectionAfterPointerMove = controller.update(10, 0);
 
-		assert.deepStrictEqual({
-			fallingDirection,
-			splatDirection,
-			splatDirectionAfterPointerMove,
-		}, {
-			fallingDirection: 'right',
-			splatDirection: 'left',
-			splatDirectionAfterPointerMove: 'left',
-		});
+		assert.deepStrictEqual(
+			{
+				fallingDirection,
+				splatDirection,
+				splatDirectionAfterPointerMove
+			},
+			{
+				fallingDirection: 'right',
+				splatDirection: 'left',
+				splatDirectionAfterPointerMove: 'left'
+			}
+		);
 	});
 
 	test('gets dizzy after rapid direction changes and resets slow sequences', () => {
 		const controller = new ChatPetDirectionChangeController(3, 500);
 
-		assert.deepStrictEqual([
-			controller.record('left', 0),
-			controller.record('left', 50),
-			controller.record('right', 100),
-			controller.record('left', 200),
-			controller.record('right', 300),
-			controller.record('left', 400),
-			controller.record('right', 1_000),
-			controller.record('left', 1_100),
-			controller.record('right', 1_200),
-		], [
-			false,
-			false,
-			false,
-			false,
-			true,
-			false,
-			false,
-			false,
-			true,
-		]);
+		assert.deepStrictEqual(
+			[
+				controller.record('left', 0),
+				controller.record('left', 50),
+				controller.record('right', 100),
+				controller.record('left', 200),
+				controller.record('right', 300),
+				controller.record('left', 400),
+				controller.record('right', 1_000),
+				controller.record('left', 1_100),
+				controller.record('right', 1_200)
+			],
+			[false, false, false, false, true, false, false, false, true]
+		);
 	});
 
 	test('maps activity and interaction states to their sprites', () => {
-		assert.deepStrictEqual([
-			getChatPetSpriteName('complete', 'insider'),
-			getChatPetSpriteName('buttonPress', 'insider'),
-			getChatPetSpriteName('sleep', 'insider'),
-			getChatPetSpriteName('waking', 'stable'),
-			getChatPetSpriteName('typing', 'insider'),
-			getChatPetSpriteName('rendering', 'stable'),
-			getChatPetSpriteName('achievementUnlocked', 'stable'),
-			getChatPetSpriteName('cool', 'stable'),
-			getChatPetSpriteName('yappingMouthOpen', 'insider'),
-			getChatPetSpriteName('sing', 'stable'),
-			getChatPetSpriteName('sing', 'insider'),
-			getChatPetSpriteName('speechless', 'stable'),
-			getChatPetSpriteName('speechless', 'insider'),
-			getChatPetSpriteName('worry', 'stable'),
-			getChatPetSpriteName('worry', 'insider'),
-			getChatPetSpriteName('dizzy', 'stable'),
-			getChatPetSpriteName('dizzy', 'insider'),
-			getChatPetSpriteName('falling', 'stable'),
-			getChatPetSpriteName('wallImpact', 'stable'),
-			getChatPetSpriteName('wallImpact', 'insider'),
-			getChatPetSpriteName('jump', 'stable'),
-			getChatPetSpriteName('jump', 'insider'),
-			getChatPetSpriteName('splat', 'insider'),
-		], [
-			'buddy-idle-insiders',
-			'buddy-press-button-insiders',
-			'buddy-sleep-insiders',
-			'buddy-waking-stable',
-			'buddy-typing-insiders',
-			'buddy-rendering-stable',
-			'buddy-rendering-stable',
-			'buddy-cool-stable',
-			'buddy-yapping-insiders',
-			'buddy-sing-stable',
-			'buddy-sing-insiders',
-			'buddy-speechless-stable',
-			'buddy-speechless-insiders',
-			'buddy-worry-stable',
-			'buddy-worry-insiders',
-			'buddy-dizzy-stable',
-			'buddy-dizzy-insiders',
-			'buddy-falling-stable',
-			'buddy-wall-impact-stable',
-			'buddy-wall-impact-insiders',
-			'buddy-jump-stable',
-			'buddy-jump-insiders',
-			'buddy-splat-insiders',
-		]);
+		assert.deepStrictEqual(
+			[
+				getChatPetSpriteName('complete', 'insider'),
+				getChatPetSpriteName('buttonPress', 'insider'),
+				getChatPetSpriteName('sleep', 'insider'),
+				getChatPetSpriteName('waking', 'stable'),
+				getChatPetSpriteName('typing', 'insider'),
+				getChatPetSpriteName('rendering', 'stable'),
+				getChatPetSpriteName('achievementUnlocked', 'stable'),
+				getChatPetSpriteName('cool', 'stable'),
+				getChatPetSpriteName('yappingMouthOpen', 'insider'),
+				getChatPetSpriteName('sing', 'stable'),
+				getChatPetSpriteName('sing', 'insider'),
+				getChatPetSpriteName('speechless', 'stable'),
+				getChatPetSpriteName('speechless', 'insider'),
+				getChatPetSpriteName('worry', 'stable'),
+				getChatPetSpriteName('worry', 'insider'),
+				getChatPetSpriteName('dizzy', 'stable'),
+				getChatPetSpriteName('dizzy', 'insider'),
+				getChatPetSpriteName('falling', 'stable'),
+				getChatPetSpriteName('wallImpact', 'stable'),
+				getChatPetSpriteName('wallImpact', 'insider'),
+				getChatPetSpriteName('jump', 'stable'),
+				getChatPetSpriteName('jump', 'insider'),
+				getChatPetSpriteName('splat', 'insider')
+			],
+			[
+				'buddy-idle-insiders',
+				'buddy-press-button-insiders',
+				'buddy-sleep-insiders',
+				'buddy-waking-stable',
+				'buddy-typing-insiders',
+				'buddy-rendering-stable',
+				'buddy-rendering-stable',
+				'buddy-cool-stable',
+				'buddy-yapping-insiders',
+				'buddy-sing-stable',
+				'buddy-sing-insiders',
+				'buddy-speechless-stable',
+				'buddy-speechless-insiders',
+				'buddy-worry-stable',
+				'buddy-worry-insiders',
+				'buddy-dizzy-stable',
+				'buddy-dizzy-insiders',
+				'buddy-falling-stable',
+				'buddy-wall-impact-stable',
+				'buddy-wall-impact-insiders',
+				'buddy-jump-stable',
+				'buddy-jump-insiders',
+				'buddy-splat-insiders'
+			]
+		);
 	});
 
 	test('maps every runtime state to a body-owned accessory track', () => {
-		assert.deepStrictEqual([
-			'idle', 'sleep', 'waking', 'typing', 'rendering', 'painting', 'achievementUnlocked', 'buttonPress', 'complete', 'love', 'clapping', 'jump', 'cool', 'yapping', 'yappingMouthOpen', 'sing', 'speechless', 'worry', 'dizzy', 'falling', 'wallImpact', 'splat',
-		].map(state => getChatPetAccessoryTrack(state as Parameters<typeof getChatPetAccessoryTrack>[0])), [
-			'idle', 'sleep', 'waking', 'typing', 'rendering', 'painting', 'rendering', 'buttonPress', 'idle', 'love', 'clapping', 'jump', 'cool', 'idle', 'yapping', 'sing', 'speechless', 'worry', 'dizzy', 'falling', 'wallImpact', 'splat',
-		]);
+		assert.deepStrictEqual(
+			[
+				'idle',
+				'sleep',
+				'waking',
+				'typing',
+				'rendering',
+				'painting',
+				'achievementUnlocked',
+				'buttonPress',
+				'complete',
+				'love',
+				'clapping',
+				'jump',
+				'cool',
+				'yapping',
+				'yappingMouthOpen',
+				'sing',
+				'speechless',
+				'worry',
+				'dizzy',
+				'falling',
+				'wallImpact',
+				'splat'
+			].map(state => getChatPetAccessoryTrack(state as Parameters<typeof getChatPetAccessoryTrack>[0])),
+			[
+				'idle',
+				'sleep',
+				'waking',
+				'typing',
+				'rendering',
+				'painting',
+				'rendering',
+				'buttonPress',
+				'idle',
+				'love',
+				'clapping',
+				'jump',
+				'cool',
+				'idle',
+				'yapping',
+				'sing',
+				'speechless',
+				'worry',
+				'dizzy',
+				'falling',
+				'wallImpact',
+				'splat'
+			]
+		);
 	});
 
 	test('maps exceptional body geometry to canonical accessory rig poses and anchors', () => {
-		assert.deepStrictEqual({
-			poses: [
-				getChatPetAccessoryRigPose('idle'),
-				getChatPetAccessoryRigPose('sleep'),
-				getChatPetAccessoryRigPose('waking', 3),
-				getChatPetAccessoryRigPose('jump'),
-				getChatPetAccessoryRigPose('wallImpact'),
-				getChatPetAccessoryRigPose('splat', 0),
-				getChatPetAccessoryRigPose('splat', 3),
-			],
-			idleBob: [getChatPetAccessoryRigFrame('idle', 19), getChatPetAccessoryRigFrame('idle', 20)],
-			bodyTranslations: [
-				getChatPetAccessoryRigFrame('rendering', 19),
-				getChatPetAccessoryRigFrame('rendering', 20),
-				getChatPetAccessoryRigFrame('sleep', 2),
-				getChatPetAccessoryRigFrame('sleep', 3),
-				getChatPetAccessoryRigFrame('waking', 0),
-				getChatPetAccessoryRigFrame('waking', 3),
-			],
-			jump: [getChatPetAccessoryRigFrame('jump', 1), getChatPetAccessoryRigFrame('jump', 4)],
-			sing: getChatPetAccessoryRigFrame('sing', 0),
-			worry: [getChatPetAccessoryRigFrame('worry', 0), getChatPetAccessoryRigFrame('worry', 1)],
-			splat: [getChatPetAccessoryRigFrame('splat', 0), getChatPetAccessoryRigFrame('splat', 3)],
-			eyeSlotAvailability: [
-				getChatPetAccessoryRigFrame('sing', 0).rightEye !== undefined,
-				getChatPetAccessoryRigFrame('love', 0).rightEye !== undefined,
-				getChatPetAccessoryRigFrame('complete', 0).rightEye !== undefined,
-				getChatPetAccessoryRigFrame('cool', 0).rightEye !== undefined,
-				getChatPetAccessoryRigFrame('dizzy', 0).rightEye !== undefined,
-				getChatPetAccessoryRigFrame('wallImpact', 0).rightEye !== undefined,
-				getChatPetAccessoryRigFrame('splat', 0).rightEye !== undefined,
-				getChatPetAccessoryRigFrame('splat', 3).rightEye !== undefined,
-			],
-			headSlotAvailability: [
-				getChatPetAccessoryRigFrame('idle', 0).head !== undefined,
-				getChatPetAccessoryRigFrame('love', 0).head !== undefined,
-				getChatPetAccessoryRigFrame('complete', 0).head !== undefined,
-				getChatPetAccessoryRigFrame('dizzy', 0).head !== undefined,
-				getChatPetAccessoryRigFrame('wallImpact', 0).head !== undefined,
-			],
-			antennaeOcclusionBounds: [
-				getChatPetAntennaeOcclusionBounds('idle', 0),
-				getChatPetAntennaeOcclusionBounds('idle', 20),
-				getChatPetAntennaeOcclusionBounds('sleep', 4),
-				getChatPetAntennaeOcclusionBounds('jump', 1),
-				getChatPetAntennaeOcclusionBounds('splat', 0),
-				getChatPetAntennaeOcclusionBounds('wallImpact', 0),
-				getChatPetAntennaeOcclusionBounds('love', 0),
-			],
-			eyeFacingAnchors: [
-				getChatPetEyeAccessoryAnchor('idle', 0, 'right', false),
-				getChatPetEyeAccessoryAnchor('idle', 0, 'left', false),
-				getChatPetEyeAccessoryAnchor('idle', 0, 'left', true),
-				getChatPetEyeAccessoryAnchor('sleep', 0, 'left', false, 120),
-				getChatPetEyeAccessoryAnchor('typing', 0, 'left', false, 168),
-				getChatPetEyeAccessoryAnchor('buttonPress', 0, 'left', false, 160),
-				getChatPetEyeAccessoryAnchor('sing', 0, 'left', false, 164),
-			],
-			monocleMotion: {
-				breathing: [
+		assert.deepStrictEqual(
+			{
+				poses: [
+					getChatPetAccessoryRigPose('idle'),
+					getChatPetAccessoryRigPose('sleep'),
+					getChatPetAccessoryRigPose('waking', 3),
+					getChatPetAccessoryRigPose('jump'),
+					getChatPetAccessoryRigPose('wallImpact'),
+					getChatPetAccessoryRigPose('splat', 0),
+					getChatPetAccessoryRigPose('splat', 3)
+				],
+				idleBob: [getChatPetAccessoryRigFrame('idle', 19), getChatPetAccessoryRigFrame('idle', 20)],
+				bodyTranslations: [
+					getChatPetAccessoryRigFrame('rendering', 19),
+					getChatPetAccessoryRigFrame('rendering', 20),
+					getChatPetAccessoryRigFrame('sleep', 2),
+					getChatPetAccessoryRigFrame('sleep', 3),
+					getChatPetAccessoryRigFrame('waking', 0),
+					getChatPetAccessoryRigFrame('waking', 3)
+				],
+				jump: [getChatPetAccessoryRigFrame('jump', 1), getChatPetAccessoryRigFrame('jump', 4)],
+				sing: getChatPetAccessoryRigFrame('sing', 0),
+				worry: [getChatPetAccessoryRigFrame('worry', 0), getChatPetAccessoryRigFrame('worry', 1)],
+				splat: [getChatPetAccessoryRigFrame('splat', 0), getChatPetAccessoryRigFrame('splat', 3)],
+				eyeSlotAvailability: [
+					getChatPetAccessoryRigFrame('sing', 0).rightEye !== undefined,
+					getChatPetAccessoryRigFrame('love', 0).rightEye !== undefined,
+					getChatPetAccessoryRigFrame('complete', 0).rightEye !== undefined,
+					getChatPetAccessoryRigFrame('cool', 0).rightEye !== undefined,
+					getChatPetAccessoryRigFrame('dizzy', 0).rightEye !== undefined,
+					getChatPetAccessoryRigFrame('wallImpact', 0).rightEye !== undefined,
+					getChatPetAccessoryRigFrame('splat', 0).rightEye !== undefined,
+					getChatPetAccessoryRigFrame('splat', 3).rightEye !== undefined
+				],
+				headSlotAvailability: [
+					getChatPetAccessoryRigFrame('idle', 0).head !== undefined,
+					getChatPetAccessoryRigFrame('love', 0).head !== undefined,
+					getChatPetAccessoryRigFrame('complete', 0).head !== undefined,
+					getChatPetAccessoryRigFrame('dizzy', 0).head !== undefined,
+					getChatPetAccessoryRigFrame('wallImpact', 0).head !== undefined
+				],
+				antennaeOcclusionBounds: [
+					getChatPetAntennaeOcclusionBounds('idle', 0),
+					getChatPetAntennaeOcclusionBounds('idle', 20),
+					getChatPetAntennaeOcclusionBounds('sleep', 4),
+					getChatPetAntennaeOcclusionBounds('jump', 1),
+					getChatPetAntennaeOcclusionBounds('splat', 0),
+					getChatPetAntennaeOcclusionBounds('wallImpact', 0),
+					getChatPetAntennaeOcclusionBounds('love', 0)
+				],
+				eyeFacingAnchors: [
 					getChatPetEyeAccessoryAnchor('idle', 0, 'right', false),
-					getChatPetEyeAccessoryAnchor('idle', 20, 'right', false),
+					getChatPetEyeAccessoryAnchor('idle', 0, 'left', false),
+					getChatPetEyeAccessoryAnchor('idle', 0, 'left', true),
+					getChatPetEyeAccessoryAnchor('sleep', 0, 'left', false, 120),
+					getChatPetEyeAccessoryAnchor('typing', 0, 'left', false, 168),
+					getChatPetEyeAccessoryAnchor('buttonPress', 0, 'left', false, 160),
+					getChatPetEyeAccessoryAnchor('sing', 0, 'left', false, 164)
 				],
-				gaze: [
-					getChatPetEyeAccessoryGazeOffset([-1, -1]),
-					getChatPetEyeAccessoryGazeOffset([0, 0]),
-					getChatPetEyeAccessoryGazeOffset([1, 1]),
-				],
+				monocleMotion: {
+					breathing: [getChatPetEyeAccessoryAnchor('idle', 0, 'right', false), getChatPetEyeAccessoryAnchor('idle', 20, 'right', false)],
+					gaze: [getChatPetEyeAccessoryGazeOffset([-1, -1]), getChatPetEyeAccessoryGazeOffset([0, 0]), getChatPetEyeAccessoryGazeOffset([1, 1])]
+				},
+				reducedMotionFrames: [
+					getChatPetReducedMotionRigFrame('idle'),
+					getChatPetReducedMotionRigFrame('sleep'),
+					getChatPetReducedMotionRigFrame('waking'),
+					getChatPetReducedMotionRigFrame('buttonPress'),
+					getChatPetReducedMotionRigFrame('love'),
+					getChatPetReducedMotionRigFrame('splat')
+				]
 			},
-			reducedMotionFrames: [
-				getChatPetReducedMotionRigFrame('idle'),
-				getChatPetReducedMotionRigFrame('sleep'),
-				getChatPetReducedMotionRigFrame('waking'),
-				getChatPetReducedMotionRigFrame('buttonPress'),
-				getChatPetReducedMotionRigFrame('love'),
-				getChatPetReducedMotionRigFrame('splat'),
-			],
-		}, {
-			poses: ['upright', 'sleeping', 'upright', 'airborne', 'impact', 'splat', 'upright'],
-			idleBob: [
-				{ pose: 'upright', head: { x: 48, y: 40 }, rightEye: { x: 56, y: 56 } },
-				{ pose: 'upright', head: { x: 48, y: 44 }, rightEye: { x: 56, y: 60 } },
-			],
-			bodyTranslations: [
-				{ pose: 'upright', head: { x: 48, y: 40 }, rightEye: { x: 56, y: 56 } },
-				{ pose: 'upright', head: { x: 48, y: 44 }, rightEye: { x: 56, y: 60 } },
-				{ pose: 'sleeping', head: { x: 48, y: 40 }, rightEye: { x: 56, y: 64 } },
-				{ pose: 'sleeping', head: { x: 48, y: 44 }, rightEye: { x: 56, y: 64 } },
-				{ pose: 'sleeping', head: { x: 48, y: 44 }, rightEye: { x: 56, y: 64 } },
-				{ pose: 'upright', head: { x: 48, y: 40 }, rightEye: { x: 56, y: 56 } },
-			],
-			jump: [
-				{ pose: 'airborne', head: { x: 48, y: 56 }, rightEye: { x: 56, y: 64 } },
-				{ pose: 'airborne', head: { x: 48, y: 64 }, rightEye: { x: 56, y: 64 } },
-			],
-			sing: { pose: 'upright', head: { x: 48, y: 60 }, rightEye: { x: 56, y: 72 } },
-			worry: [
-				{ pose: 'upright', head: { x: 48, y: 40 }, rightEye: undefined },
-				{ pose: 'upright', head: { x: 48, y: 40 }, rightEye: undefined, mirrorsHeadAccessory: true },
-			],
-			splat: [
-				{ pose: 'splat', head: { x: 48, y: 80 }, rightEye: undefined },
-				{ pose: 'upright', head: { x: 48, y: 40 }, rightEye: { x: 56, y: 56 } },
-			],
-			eyeSlotAvailability: [true, false, false, false, false, false, false, true],
-			headSlotAvailability: [true, false, false, false, true],
-			antennaeOcclusionBounds: [
-				{ x: 16, y: -8, width: 64, height: 40 },
-				{ x: 16, y: -4, width: 64, height: 40 },
-				{ x: 16, y: -4, width: 64, height: 40 },
-				{ x: 16, y: 8, width: 64, height: 40 },
-				{ x: 16, y: 32, width: 64, height: 40 },
-				{ x: 16, y: 24, width: 64, height: 8 },
-				undefined,
-			],
-			eyeFacingAnchors: [
-				{ x: 56, y: 56 },
-				{ x: 40, y: 56 },
-				{ x: 56, y: 56 },
-				{ x: 64, y: 64 },
-				{ x: 112, y: 56 },
-				{ x: 104, y: 56 },
-				{ x: 108, y: 72 },
-			],
-			monocleMotion: {
-				breathing: [
+			{
+				poses: ['upright', 'sleeping', 'upright', 'airborne', 'impact', 'splat', 'upright'],
+				idleBob: [
+					{ pose: 'upright', head: { x: 48, y: 40 }, rightEye: { x: 56, y: 56 } },
+					{ pose: 'upright', head: { x: 48, y: 44 }, rightEye: { x: 56, y: 60 } }
+				],
+				bodyTranslations: [
+					{ pose: 'upright', head: { x: 48, y: 40 }, rightEye: { x: 56, y: 56 } },
+					{ pose: 'upright', head: { x: 48, y: 44 }, rightEye: { x: 56, y: 60 } },
+					{ pose: 'sleeping', head: { x: 48, y: 40 }, rightEye: { x: 56, y: 64 } },
+					{ pose: 'sleeping', head: { x: 48, y: 44 }, rightEye: { x: 56, y: 64 } },
+					{ pose: 'sleeping', head: { x: 48, y: 44 }, rightEye: { x: 56, y: 64 } },
+					{ pose: 'upright', head: { x: 48, y: 40 }, rightEye: { x: 56, y: 56 } }
+				],
+				jump: [
+					{ pose: 'airborne', head: { x: 48, y: 56 }, rightEye: { x: 56, y: 64 } },
+					{ pose: 'airborne', head: { x: 48, y: 64 }, rightEye: { x: 56, y: 64 } }
+				],
+				sing: { pose: 'upright', head: { x: 48, y: 60 }, rightEye: { x: 56, y: 72 } },
+				worry: [
+					{ pose: 'upright', head: { x: 48, y: 40 }, rightEye: undefined },
+					{ pose: 'upright', head: { x: 48, y: 40 }, rightEye: undefined, mirrorsHeadAccessory: true }
+				],
+				splat: [
+					{ pose: 'splat', head: { x: 48, y: 80 }, rightEye: undefined },
+					{ pose: 'upright', head: { x: 48, y: 40 }, rightEye: { x: 56, y: 56 } }
+				],
+				eyeSlotAvailability: [true, false, false, false, false, false, false, true],
+				headSlotAvailability: [true, false, false, false, true],
+				antennaeOcclusionBounds: [
+					{ x: 16, y: -8, width: 64, height: 40 },
+					{ x: 16, y: -4, width: 64, height: 40 },
+					{ x: 16, y: -4, width: 64, height: 40 },
+					{ x: 16, y: 8, width: 64, height: 40 },
+					{ x: 16, y: 32, width: 64, height: 40 },
+					{ x: 16, y: 24, width: 64, height: 8 },
+					undefined
+				],
+				eyeFacingAnchors: [
 					{ x: 56, y: 56 },
-					{ x: 56, y: 60 },
+					{ x: 40, y: 56 },
+					{ x: 56, y: 56 },
+					{ x: 64, y: 64 },
+					{ x: 112, y: 56 },
+					{ x: 104, y: 56 },
+					{ x: 108, y: 72 }
 				],
-				gaze: [
-					[-4, -4],
-					[0, 0],
-					[4, 4],
-				],
-			},
-			reducedMotionFrames: [0, 4, 7, 4, 5, 3],
-		});
+				monocleMotion: {
+					breathing: [
+						{ x: 56, y: 56 },
+						{ x: 56, y: 60 }
+					],
+					gaze: [
+						[-4, -4],
+						[0, 0],
+						[4, 4]
+					]
+				},
+				reducedMotionFrames: [0, 4, 7, 4, 5, 3]
+			}
+		);
 	});
 
 	test('validates exact body and accessory atlas dimensions', () => {
@@ -4380,124 +5132,133 @@ suite('ChatPetWidget', () => {
 			id: ChatPetAccessoryIds.CowboyHat,
 			label: 'Cowboy Hat',
 			atlasName: 'cowboy-hat',
-			atlasCellSize: 96,
+			atlasCellSize: 96
 		});
 		const compactSource = getChatPetAccessoryImageSource({
 			id: ChatPetAccessoryIds.TopHatMonocle,
 			label: 'Grand Top Hat & Monocle',
-			atlasName: 'grand-top-hat-monocle',
+			atlasName: 'grand-top-hat-monocle'
 		});
 
-		assert.deepStrictEqual({
-			isAtlas: source.url.endsWith('/cowboy-hat.png'),
-			cellSize: source.cellSize,
-			compactCellSize: compactSource.cellSize,
-			bodyValid: hasChatPetBodyImageDimensions({ naturalWidth: 336, naturalHeight: 96 }, 168, 96, 2),
-			bodyWrongWidth: hasChatPetBodyImageDimensions({ naturalWidth: 168, naturalHeight: 96 }, 168, 96, 2),
-			wideAccessoryValid: hasChatPetAccessoryImageDimensions({ naturalWidth: 384, naturalHeight: 288 }, source),
-			compactAccessoryValid: hasChatPetAccessoryImageDimensions({ naturalWidth: 256, naturalHeight: 192 }, compactSource),
-			accessoryWrongSize: hasChatPetAccessoryImageDimensions({ naturalWidth: 256, naturalHeight: 192 }, source),
-		}, {
-			isAtlas: true,
-			cellSize: 96,
-			compactCellSize: 64,
-			bodyValid: true,
-			bodyWrongWidth: false,
-			wideAccessoryValid: true,
-			compactAccessoryValid: true,
-			accessoryWrongSize: false,
-		});
+		assert.deepStrictEqual(
+			{
+				isAtlas: source.url.endsWith('/cowboy-hat.png'),
+				cellSize: source.cellSize,
+				compactCellSize: compactSource.cellSize,
+				bodyValid: hasChatPetBodyImageDimensions({ naturalWidth: 336, naturalHeight: 96 }, 168, 96, 2),
+				bodyWrongWidth: hasChatPetBodyImageDimensions({ naturalWidth: 168, naturalHeight: 96 }, 168, 96, 2),
+				wideAccessoryValid: hasChatPetAccessoryImageDimensions({ naturalWidth: 384, naturalHeight: 288 }, source),
+				compactAccessoryValid: hasChatPetAccessoryImageDimensions({ naturalWidth: 256, naturalHeight: 192 }, compactSource),
+				accessoryWrongSize: hasChatPetAccessoryImageDimensions({ naturalWidth: 256, naturalHeight: 192 }, source)
+			},
+			{
+				isAtlas: true,
+				cellSize: 96,
+				compactCellSize: 64,
+				bodyValid: true,
+				bodyWrongWidth: false,
+				wideAccessoryValid: true,
+				compactAccessoryValid: true,
+				accessoryWrongSize: false
+			}
+		);
 	});
 
 	test('preserves the source animation timing', () => {
-		assert.deepStrictEqual([
-			getChatPetFrameDurations('idle'),
-			getChatPetFrameDurations('sleep'),
-			getChatPetFrameDurations('waking'),
-			getChatPetFrameDurations('typing'),
-			getChatPetFrameDurations('rendering'),
-			getChatPetFrameDurations('painting'),
-			getChatPetFrameDurations('buttonPress'),
-			getChatPetFrameDurations('clapping'),
-			getChatPetFrameDurations('love'),
-			getChatPetFrameDurations('cool'),
-			getChatPetFrameDurations('sing'),
-			getChatPetFrameDurations('speechless'),
-			getChatPetFrameDurations('worry'),
-			getChatPetFrameDurations('dizzy'),
-			getChatPetFrameDurations('yapping'),
-			getChatPetFrameDurations('yappingMouthOpen'),
-			getChatPetFrameDurations('falling'),
-			getChatPetFrameDurations('wallImpact'),
-			getChatPetFrameDurations('jump'),
-			getChatPetFrameDurations('splat'),
-			getChatPetRespawnFrameDurations(),
-			getChatPetSpeechFrameDurations(),
-		], [
-			Array.from({ length: 50 }, () => 40),
-			Array.from({ length: 8 }, () => 300),
-			[160, 100, 80, 90, 90, 90, 100, 170],
-			[320, 480],
-			Array.from({ length: 50 }, () => 40),
-			[240, 160, 180, 220, 180, 160, 240, 320],
-			[500, 300, 350, 250, 450, 1_000],
-			[80, 40, 40, 40, 80, 40, 40, 40, 40, 80, 40, 40, 80],
-			[200, 200, 380, 100, 80, 1_980],
-			[600, 120, 120, 120, 160, 80, 80, 80, 1_640],
-			[180, 180, 180, 180],
-			[400, 120, 1_000, 120, 1_080],
-			[600, 600],
-			Array.from({ length: 8 }, () => 120),
-			[],
-			[],
-			[120, 80, 80, 120, 80, 80],
-			[],
-			[70, 80, 90, 160, 100, 100],
-			[120, 100, 100, 200],
-			[120, 100, 120, 240, 100, 120],
-			[220, 220, 220, 100, 160, 180],
-		]);
+		assert.deepStrictEqual(
+			[
+				getChatPetFrameDurations('idle'),
+				getChatPetFrameDurations('sleep'),
+				getChatPetFrameDurations('waking'),
+				getChatPetFrameDurations('typing'),
+				getChatPetFrameDurations('rendering'),
+				getChatPetFrameDurations('painting'),
+				getChatPetFrameDurations('buttonPress'),
+				getChatPetFrameDurations('clapping'),
+				getChatPetFrameDurations('love'),
+				getChatPetFrameDurations('cool'),
+				getChatPetFrameDurations('sing'),
+				getChatPetFrameDurations('speechless'),
+				getChatPetFrameDurations('worry'),
+				getChatPetFrameDurations('dizzy'),
+				getChatPetFrameDurations('yapping'),
+				getChatPetFrameDurations('yappingMouthOpen'),
+				getChatPetFrameDurations('falling'),
+				getChatPetFrameDurations('wallImpact'),
+				getChatPetFrameDurations('jump'),
+				getChatPetFrameDurations('splat'),
+				getChatPetRespawnFrameDurations(),
+				getChatPetSpeechFrameDurations()
+			],
+			[
+				Array.from({ length: 50 }, () => 40),
+				Array.from({ length: 8 }, () => 300),
+				[160, 100, 80, 90, 90, 90, 100, 170],
+				[320, 480],
+				Array.from({ length: 50 }, () => 40),
+				[240, 160, 180, 220, 180, 160, 240, 320],
+				[500, 300, 350, 250, 450, 1_000],
+				[80, 40, 40, 40, 80, 40, 40, 40, 40, 80, 40, 40, 80],
+				[200, 200, 380, 100, 80, 1_980],
+				[600, 120, 120, 120, 160, 80, 80, 80, 1_640],
+				[180, 180, 180, 180],
+				[400, 120, 1_000, 120, 1_080],
+				[600, 600],
+				Array.from({ length: 8 }, () => 120),
+				[],
+				[],
+				[120, 80, 80, 120, 80, 80],
+				[],
+				[70, 80, 90, 160, 100, 100],
+				[120, 100, 100, 200],
+				[120, 100, 120, 240, 100, 120],
+				[220, 220, 220, 100, 160, 180]
+			]
+		);
 	});
 
 	test('selects animation frames and completes on the final frame', () => {
 		const frameDurations = [100, 50, 150];
-		assert.deepStrictEqual([
-			getChatPetAnimationFrame([], 0, 1),
-			getChatPetAnimationFrame(frameDurations, -1, 1),
-			getChatPetAnimationFrame(frameDurations, 99, 1),
-			getChatPetAnimationFrame(frameDurations, 100, 1),
-			getChatPetAnimationFrame(frameDurations, 149, 1),
-			getChatPetAnimationFrame(frameDurations, 150, 1),
-			getChatPetAnimationFrame(frameDurations, 299, 1),
-			getChatPetAnimationFrame(frameDurations, 300, 1),
-			getChatPetAnimationFrame(frameDurations, 300, Infinity),
-			getChatPetAnimationFrame(frameDurations, 600, 2),
-			getChatPetAnimationFrame(frameDurations, -1, 1, true),
-			getChatPetAnimationFrame(frameDurations, 149, 1, true),
-			getChatPetAnimationFrame(frameDurations, 150, 1, true),
-			getChatPetAnimationFrame(frameDurations, 199, 1, true),
-			getChatPetAnimationFrame(frameDurations, 200, 1, true),
-			getChatPetAnimationFrame(frameDurations, 299, 1, true),
-			getChatPetAnimationFrame(frameDurations, 300, 1, true),
-		], [
-			{ frameIndex: 0, complete: true },
-			{ frameIndex: 0, complete: false, nextFrameDelay: 100 },
-			{ frameIndex: 0, complete: false, nextFrameDelay: 1 },
-			{ frameIndex: 1, complete: false, nextFrameDelay: 50 },
-			{ frameIndex: 1, complete: false, nextFrameDelay: 1 },
-			{ frameIndex: 2, complete: false, nextFrameDelay: 150 },
-			{ frameIndex: 2, complete: false, nextFrameDelay: 1 },
-			{ frameIndex: 2, complete: true },
-			{ frameIndex: 0, complete: false, nextFrameDelay: 100 },
-			{ frameIndex: 2, complete: true },
-			{ frameIndex: 2, complete: false, nextFrameDelay: 150 },
-			{ frameIndex: 2, complete: false, nextFrameDelay: 1 },
-			{ frameIndex: 1, complete: false, nextFrameDelay: 50 },
-			{ frameIndex: 1, complete: false, nextFrameDelay: 1 },
-			{ frameIndex: 0, complete: false, nextFrameDelay: 100 },
-			{ frameIndex: 0, complete: false, nextFrameDelay: 1 },
-			{ frameIndex: 0, complete: true },
-		]);
+		assert.deepStrictEqual(
+			[
+				getChatPetAnimationFrame([], 0, 1),
+				getChatPetAnimationFrame(frameDurations, -1, 1),
+				getChatPetAnimationFrame(frameDurations, 99, 1),
+				getChatPetAnimationFrame(frameDurations, 100, 1),
+				getChatPetAnimationFrame(frameDurations, 149, 1),
+				getChatPetAnimationFrame(frameDurations, 150, 1),
+				getChatPetAnimationFrame(frameDurations, 299, 1),
+				getChatPetAnimationFrame(frameDurations, 300, 1),
+				getChatPetAnimationFrame(frameDurations, 300, Infinity),
+				getChatPetAnimationFrame(frameDurations, 600, 2),
+				getChatPetAnimationFrame(frameDurations, -1, 1, true),
+				getChatPetAnimationFrame(frameDurations, 149, 1, true),
+				getChatPetAnimationFrame(frameDurations, 150, 1, true),
+				getChatPetAnimationFrame(frameDurations, 199, 1, true),
+				getChatPetAnimationFrame(frameDurations, 200, 1, true),
+				getChatPetAnimationFrame(frameDurations, 299, 1, true),
+				getChatPetAnimationFrame(frameDurations, 300, 1, true)
+			],
+			[
+				{ frameIndex: 0, complete: true },
+				{ frameIndex: 0, complete: false, nextFrameDelay: 100 },
+				{ frameIndex: 0, complete: false, nextFrameDelay: 1 },
+				{ frameIndex: 1, complete: false, nextFrameDelay: 50 },
+				{ frameIndex: 1, complete: false, nextFrameDelay: 1 },
+				{ frameIndex: 2, complete: false, nextFrameDelay: 150 },
+				{ frameIndex: 2, complete: false, nextFrameDelay: 1 },
+				{ frameIndex: 2, complete: true },
+				{ frameIndex: 0, complete: false, nextFrameDelay: 100 },
+				{ frameIndex: 2, complete: true },
+				{ frameIndex: 2, complete: false, nextFrameDelay: 150 },
+				{ frameIndex: 2, complete: false, nextFrameDelay: 1 },
+				{ frameIndex: 1, complete: false, nextFrameDelay: 50 },
+				{ frameIndex: 1, complete: false, nextFrameDelay: 1 },
+				{ frameIndex: 0, complete: false, nextFrameDelay: 100 },
+				{ frameIndex: 0, complete: false, nextFrameDelay: 1 },
+				{ frameIndex: 0, complete: true }
+			]
+		);
 	});
 
 	test('matches sprite sources without browser URL normalization', () => {
@@ -4505,191 +5266,234 @@ suite('ChatPetWidget', () => {
 		const image = document.createElement('img');
 		image.src = source;
 
-		assert.deepStrictEqual([
-			image.src === source,
-			isChatPetImageSource(image, source),
-		], [
-			false,
-			true,
-		]);
+		assert.deepStrictEqual([image.src === source, isChatPetImageSource(image, source)], [false, true]);
 	});
 
 	test('maps the cursor to pixel-snapped gaze directions', () => {
-		assert.deepStrictEqual([
-			getChatPetGazeDirection(10, 0, 0, 0),
-			getChatPetGazeDirection(10, 10, 0, 0),
-			getChatPetGazeDirection(0, 10, 0, 0),
-			getChatPetGazeDirection(-10, 10, 0, 0),
-			getChatPetGazeDirection(-10, 0, 0, 0),
-			getChatPetGazeDirection(-10, -10, 0, 0),
-			getChatPetGazeDirection(0, -10, 0, 0),
-			getChatPetGazeDirection(10, -10, 0, 0),
-			getChatPetGazeDirection(0, 0, 0, 0),
-		], [
-			[1, 0],
-			[1, 1],
-			[0, 1],
-			[-1, 1],
-			[-1, 0],
-			[-1, -1],
-			[0, -1],
-			[1, -1],
-			[0, 0],
-		]);
+		assert.deepStrictEqual(
+			[
+				getChatPetGazeDirection(10, 0, 0, 0),
+				getChatPetGazeDirection(10, 10, 0, 0),
+				getChatPetGazeDirection(0, 10, 0, 0),
+				getChatPetGazeDirection(-10, 10, 0, 0),
+				getChatPetGazeDirection(-10, 0, 0, 0),
+				getChatPetGazeDirection(-10, -10, 0, 0),
+				getChatPetGazeDirection(0, -10, 0, 0),
+				getChatPetGazeDirection(10, -10, 0, 0),
+				getChatPetGazeDirection(0, 0, 0, 0)
+			],
+			[
+				[1, 0],
+				[1, 1],
+				[0, 1],
+				[-1, 1],
+				[-1, 0],
+				[-1, -1],
+				[0, -1],
+				[1, -1],
+				[0, 0]
+			]
+		);
 	});
 
 	test('clamps horizontal movement to the input bounds', () => {
-		assert.deepStrictEqual([
-			getChatPetHorizontalPosition(-20, 10, 100),
-			getChatPetHorizontalPosition(50, 10, 100),
-			getChatPetHorizontalPosition(120, 10, 100),
-			getChatPetHorizontalPosition(20, 40, 20),
-		], [
-			10,
-			50,
-			100,
-			40,
-		]);
+		assert.deepStrictEqual(
+			[
+				getChatPetHorizontalPosition(-20, 10, 100),
+				getChatPetHorizontalPosition(50, 10, 100),
+				getChatPetHorizontalPosition(120, 10, 100),
+				getChatPetHorizontalPosition(20, 40, 20)
+			],
+			[10, 50, 100, 40]
+		);
 	});
 
 	test('places the default position thirty-two pixels from the right edge', () => {
-		assert.deepStrictEqual([
-			getChatPetDefaultHorizontalPosition(0, 100),
-			getChatPetDefaultHorizontalPosition(20, 120),
-			getChatPetDefaultHorizontalPosition(40, 20),
-		], [
-			68,
-			88,
-			40,
-		]);
+		assert.deepStrictEqual(
+			[getChatPetDefaultHorizontalPosition(0, 100), getChatPetDefaultHorizontalPosition(20, 120), getChatPetDefaultHorizontalPosition(40, 20)],
+			[68, 88, 40]
+		);
 	});
 
 	test('changes size in twenty-percent steps with only a minimum', () => {
-		assert.deepStrictEqual([
-			getChatPetScale(1, 0.2),
-			getChatPetScale(1, -0.2),
-			getChatPetScale(0.4, -0.2),
-			getChatPetScale(10, 0.2),
-		], [
-			1.2,
-			0.8,
-			0.4,
-			10.2,
-		]);
+		assert.deepStrictEqual(
+			[getChatPetScale(1, 0.2), getChatPetScale(1, -0.2), getChatPetScale(0.4, -0.2), getChatPetScale(10, 0.2)],
+			[1.2, 0.8, 0.4, 10.2]
+		);
 	});
 
 	test('clamps two-dimensional dragging to the chat bounds', () => {
-		assert.deepStrictEqual([
-			getChatPetDragPosition(-20, -40, 10, 100, -300, 200),
-			getChatPetDragPosition(50, -100, 10, 100, -300, 200),
-			getChatPetDragPosition(120, 240, 10, 100, -300, 200),
-		], [
-			[10, -40],
-			[50, -100],
-			[100, 200],
-		]);
+		assert.deepStrictEqual(
+			[
+				getChatPetDragPosition(-20, -40, 10, 100, -300, 200),
+				getChatPetDragPosition(50, -100, 10, 100, -300, 200),
+				getChatPetDragPosition(120, 240, 10, 100, -300, 200)
+			],
+			[
+				[10, -40],
+				[50, -100],
+				[100, 200]
+			]
+		);
 	});
 
 	test('turns recent directional flicks into bounded throws', () => {
-		assert.deepStrictEqual([
-			getChatPetThrowVelocity([{ x: 0, y: 0, time: 0 }, { x: 60, y: 10, time: 40 }, { x: 120, y: 20, time: 80 }], 100),
-			getChatPetThrowVelocity([{ x: 200, y: 100, time: 0 }, { x: 150, y: 60, time: 50 }, { x: 120, y: 40, time: 80 }], 90),
-			getChatPetThrowVelocity([{ x: 0, y: 0, time: 0 }, { x: 40, y: 0, time: 100 }], 100),
-			getChatPetThrowVelocity([{ x: 0, y: 0, time: 0 }, { x: 50, y: 100, time: 50 }], 50),
-			getChatPetThrowVelocity([{ x: 0, y: 0, time: 0 }, { x: 70, y: 90, time: 100 }], 100),
-			getChatPetThrowVelocity([{ x: 0, y: 100, time: 0 }, { x: 0, y: -20, time: 80 }], 80),
-			getChatPetThrowVelocity([{ x: 0, y: 0, time: 0 }, { x: 240, y: 320, time: 40 }], 40),
-			getChatPetThrowVelocity([{ x: 0, y: 0, time: 0 }, { x: 120, y: 0, time: 80 }], 161),
-		], [
-			{ x: 1_500, y: 250 },
-			{ x: -1_000, y: -750 },
-			undefined,
-			{ x: 1_000, y: 2_000 },
-			{ x: 700, y: 900 },
-			{ x: 0, y: -1_500 },
-			{ x: 1_440, y: 1_920 },
-			undefined,
-		]);
+		assert.deepStrictEqual(
+			[
+				getChatPetThrowVelocity(
+					[
+						{ x: 0, y: 0, time: 0 },
+						{ x: 60, y: 10, time: 40 },
+						{ x: 120, y: 20, time: 80 }
+					],
+					100
+				),
+				getChatPetThrowVelocity(
+					[
+						{ x: 200, y: 100, time: 0 },
+						{ x: 150, y: 60, time: 50 },
+						{ x: 120, y: 40, time: 80 }
+					],
+					90
+				),
+				getChatPetThrowVelocity(
+					[
+						{ x: 0, y: 0, time: 0 },
+						{ x: 40, y: 0, time: 100 }
+					],
+					100
+				),
+				getChatPetThrowVelocity(
+					[
+						{ x: 0, y: 0, time: 0 },
+						{ x: 50, y: 100, time: 50 }
+					],
+					50
+				),
+				getChatPetThrowVelocity(
+					[
+						{ x: 0, y: 0, time: 0 },
+						{ x: 70, y: 90, time: 100 }
+					],
+					100
+				),
+				getChatPetThrowVelocity(
+					[
+						{ x: 0, y: 100, time: 0 },
+						{ x: 0, y: -20, time: 80 }
+					],
+					80
+				),
+				getChatPetThrowVelocity(
+					[
+						{ x: 0, y: 0, time: 0 },
+						{ x: 240, y: 320, time: 40 }
+					],
+					40
+				),
+				getChatPetThrowVelocity(
+					[
+						{ x: 0, y: 0, time: 0 },
+						{ x: 120, y: 0, time: 80 }
+					],
+					161
+				)
+			],
+			[
+				{ x: 1_500, y: 250 },
+				{ x: -1_000, y: -750 },
+				undefined,
+				{ x: 1_000, y: 2_000 },
+				{ x: 700, y: 900 },
+				{ x: 0, y: -1_500 },
+				{ x: 1_440, y: 1_920 },
+				undefined
+			]
+		);
 	});
 
 	test('preserves gravity direction through a shorter wall rebound', () => {
-		assert.deepStrictEqual({
-			impactDuration: CHAT_PET_WALL_IMPACT_DURATION,
-			downward: getChatPetWallReboundVelocity({ x: 1_500, y: 900 }),
-			upward: getChatPetWallReboundVelocity({ x: -1_000, y: -750 }),
-		}, {
-			impactDuration: 48,
-			downward: { x: -300, y: 900 },
-			upward: { x: 200, y: -750 },
-		});
+		assert.deepStrictEqual(
+			{
+				impactDuration: CHAT_PET_WALL_IMPACT_DURATION,
+				downward: getChatPetWallReboundVelocity({ x: 1_500, y: 900 }),
+				upward: getChatPetWallReboundVelocity({ x: -1_000, y: -750 })
+			},
+			{
+				impactDuration: 48,
+				downward: { x: -300, y: 900 },
+				upward: { x: 200, y: -750 }
+			}
+		);
 	});
 
 	test('transfers pointer impact into an upward mouse bounce', () => {
-		assert.deepStrictEqual({
-			leftStrike: getChatPetMouseBounceVelocity({ x: 400, y: 900 }, { x: 600, y: -1_000 }, 112, 100, 48),
-			centerStrike: getChatPetMouseBounceVelocity({ x: -200, y: -500 }, { x: 0, y: 500 }, 124, 100, 48),
-			contact: [
-				isChatPetMouseContact(100, 80, { left: 100, right: 148, top: 80, bottom: 128 }),
-				isChatPetMouseContact(148, 128, { left: 100, right: 148, top: 80, bottom: 128 }),
-				isChatPetMouseContact(149, 128, { left: 100, right: 148, top: 80, bottom: 128 }),
-			],
-			sweptCollision: [
-				getChatPetMouseCollisionTime(0, 0, 100, 0, 48, 48, 50, 20),
-				getChatPetMouseCollisionTime(0, 0, 100, 0, 48, 48, 50, 60),
-				getChatPetMouseCollisionTime(0, 0, 100, 0, 48, 48, 200, 20),
-				getChatPetMouseCollisionTime(0, 0, 100, 100, 48, 48, 20, -100),
-			],
-			eligibleDirection: [
-				isChatPetMouseBounceEligible(-1),
-				isChatPetMouseBounceEligible(0),
-				isChatPetMouseBounceEligible(1),
-				isChatPetMouseBounceEligible(advanceChatPetThrow(
-					{ left: 0, top: 0, x: 0, y: -10 },
-					10,
-					{ minimumLeft: 0, maximumLeft: 100, minimumTop: -100 },
-				).y),
-			],
-			releaseGrace: {
-				duration: CHAT_PET_MOUSE_BOUNCE_RELEASE_GRACE_DURATION,
-				before: isChatPetMouseBounceGracePeriodElapsed(499, 500),
-				atBoundary: isChatPetMouseBounceGracePeriodElapsed(500, 500),
+		assert.deepStrictEqual(
+			{
+				leftStrike: getChatPetMouseBounceVelocity({ x: 400, y: 900 }, { x: 600, y: -1_000 }, 112, 100, 48),
+				centerStrike: getChatPetMouseBounceVelocity({ x: -200, y: -500 }, { x: 0, y: 500 }, 124, 100, 48),
+				contact: [
+					isChatPetMouseContact(100, 80, { left: 100, right: 148, top: 80, bottom: 128 }),
+					isChatPetMouseContact(148, 128, { left: 100, right: 148, top: 80, bottom: 128 }),
+					isChatPetMouseContact(149, 128, { left: 100, right: 148, top: 80, bottom: 128 })
+				],
+				sweptCollision: [
+					getChatPetMouseCollisionTime(0, 0, 100, 0, 48, 48, 50, 20),
+					getChatPetMouseCollisionTime(0, 0, 100, 0, 48, 48, 50, 60),
+					getChatPetMouseCollisionTime(0, 0, 100, 0, 48, 48, 200, 20),
+					getChatPetMouseCollisionTime(0, 0, 100, 100, 48, 48, 20, -100)
+				],
+				eligibleDirection: [
+					isChatPetMouseBounceEligible(-1),
+					isChatPetMouseBounceEligible(0),
+					isChatPetMouseBounceEligible(1),
+					isChatPetMouseBounceEligible(
+						advanceChatPetThrow({ left: 0, top: 0, x: 0, y: -10 }, 10, { minimumLeft: 0, maximumLeft: 100, minimumTop: -100 }).y
+					)
+				],
+				releaseGrace: {
+					duration: CHAT_PET_MOUSE_BOUNCE_RELEASE_GRACE_DURATION,
+					before: isChatPetMouseBounceGracePeriodElapsed(499, 500),
+					atBoundary: isChatPetMouseBounceGracePeriodElapsed(500, 500)
+				},
+				resultDuration: CHAT_PET_BOUNCE_RESULT_DURATION,
+				confetti: {
+					score: CHAT_PET_CONFETTI_SCORE,
+					below: shouldCelebrateChatPetBounceScore(19),
+					atThreshold: shouldCelebrateChatPetBounceScore(20)
+				},
+				resultDismissal: {
+					idle: shouldDismissChatPetBounceResult('idle'),
+					landing: shouldDismissChatPetBounceResult('splat'),
+					sleep: shouldDismissChatPetBounceResult('sleep'),
+					typing: shouldDismissChatPetBounceResult('typing')
+				}
 			},
-			resultDuration: CHAT_PET_BOUNCE_RESULT_DURATION,
-			confetti: {
-				score: CHAT_PET_CONFETTI_SCORE,
-				below: shouldCelebrateChatPetBounceScore(19),
-				atThreshold: shouldCelebrateChatPetBounceScore(20),
-			},
-			resultDismissal: {
-				idle: shouldDismissChatPetBounceResult('idle'),
-				landing: shouldDismissChatPetBounceResult('splat'),
-				sleep: shouldDismissChatPetBounceResult('sleep'),
-				typing: shouldDismissChatPetBounceResult('typing'),
-			},
-		}, {
-			leftStrike: { x: 630, y: -985 },
-			centerStrike: { x: -130, y: -760 },
-			contact: [true, true, false],
-			sweptCollision: [0.02, undefined, undefined, undefined],
-			eligibleDirection: [false, false, true, true],
-			releaseGrace: {
-				duration: 500,
-				before: false,
-				atBoundary: true,
-			},
-			resultDuration: 5_000,
-			confetti: {
-				score: 20,
-				below: false,
-				atThreshold: true,
-			},
-			resultDismissal: {
-				idle: false,
-				landing: false,
-				sleep: true,
-				typing: true,
-			},
-		});
+			{
+				leftStrike: { x: 630, y: -985 },
+				centerStrike: { x: -130, y: -760 },
+				contact: [true, true, false],
+				sweptCollision: [0.02, undefined, undefined, undefined],
+				eligibleDirection: [false, false, true, true],
+				releaseGrace: {
+					duration: 500,
+					before: false,
+					atBoundary: true
+				},
+				resultDuration: 5_000,
+				confetti: {
+					score: 20,
+					below: false,
+					atThreshold: true
+				},
+				resultDismissal: {
+					idle: false,
+					landing: false,
+					sleep: true,
+					typing: true
+				}
+			}
+		);
 	});
 
 	test('squishes once per pointer contact and keeps the result until the next interaction', async () => {
@@ -4702,33 +5506,41 @@ suite('ChatPetWidget', () => {
 		parent.append(input);
 		mainWindow.document.body.append(parent);
 		disposables.add(toDisposable(() => parent.remove()));
-		const service = disposables.add(new ChatPetService(disposables.add(new TestStorageService()), new TestTelemetryService(), new NullLogService(), editorWindowEnvironment));
+		const service = disposables.add(
+			new ChatPetService(disposables.add(new TestStorageService()), new TestTelemetryService(), new NullLogService(), editorWindowEnvironment)
+		);
 		service.toggle();
-		disposables.add(new ChatPetWidget(
-			{
-				...createPetHost(parent, input, parent),
-				getPlatformTop: () => input.getBoundingClientRect().top,
-			},
-			undefined,
-			service,
-			new class extends TestAccessibilityService {
-				override isMotionReduced(): boolean { return false; }
-			}(),
-			new class extends mock<IContextMenuService>() { }(),
-			new class extends mock<ICommandService>() { }(),
-			new NullLogService(),
-			new class extends mock<IHostService>() {
-				override readonly hasFocus = true;
-				override readonly onDidChangeFocus = Event.None;
-				override readonly onDidChangeActiveWindow = Event.None;
-			}(),
-			workbenchInstantiationService(undefined, disposables),
-		));
-		disposables.add(toDisposable(() => {
-			// Drain the shared animation-frame queue after widget disposal, before restoring the clock.
-			clock.runToFrame();
-			clock.restore();
-		}));
+		disposables.add(
+			new ChatPetWidget(
+				{
+					...createPetHost(parent, input, parent),
+					getPlatformTop: () => input.getBoundingClientRect().top
+				},
+				undefined,
+				service,
+				new (class extends TestAccessibilityService {
+					override isMotionReduced(): boolean {
+						return false;
+					}
+				})(),
+				new (class extends mock<IContextMenuService>() {})(),
+				new (class extends mock<ICommandService>() {})(),
+				new NullLogService(),
+				new (class extends mock<IHostService>() {
+					override readonly hasFocus = true;
+					override readonly onDidChangeFocus = Event.None;
+					override readonly onDidChangeActiveWindow = Event.None;
+				})(),
+				workbenchInstantiationService(undefined, disposables)
+			)
+		);
+		disposables.add(
+			toDisposable(() => {
+				// Drain the shared animation-frame queue after widget disposal, before restoring the clock.
+				clock.runToFrame();
+				clock.restore();
+			})
+		);
 		const button = parent.querySelector<HTMLElement>('.chat-pet-button');
 		const counter = parent.querySelector<HTMLElement>('.chat-pet-bounce-counter');
 		assert.ok(button);
@@ -4739,16 +5551,22 @@ suite('ChatPetWidget', () => {
 			button.dispatchEvent(event);
 		};
 		throwPet();
-		const strike = () => mainWindow.document.dispatchEvent(new mainWindow.MouseEvent('pointermove', {
-			clientX: button.getBoundingClientRect().left + button.getBoundingClientRect().width / 2,
-			clientY: button.getBoundingClientRect().top + button.getBoundingClientRect().height / 2,
-			bubbles: true,
-		}));
-		const moveAway = () => mainWindow.document.dispatchEvent(new mainWindow.MouseEvent('pointermove', {
-			clientX: button.getBoundingClientRect().right + 100,
-			clientY: button.getBoundingClientRect().bottom + 100,
-			bubbles: true,
-		}));
+		const strike = () =>
+			mainWindow.document.dispatchEvent(
+				new mainWindow.MouseEvent('pointermove', {
+					clientX: button.getBoundingClientRect().left + button.getBoundingClientRect().width / 2,
+					clientY: button.getBoundingClientRect().top + button.getBoundingClientRect().height / 2,
+					bubbles: true
+				})
+			);
+		const moveAway = () =>
+			mainWindow.document.dispatchEvent(
+				new mainWindow.MouseEvent('pointermove', {
+					clientX: button.getBoundingClientRect().right + 100,
+					clientY: button.getBoundingClientRect().bottom + 100,
+					bubbles: true
+				})
+			);
 		strike();
 		assert.strictEqual(counter.textContent, '');
 		for (let attempt = 0; attempt < 30 && counter.textContent === ''; attempt++) {
@@ -4761,9 +5579,10 @@ suite('ChatPetWidget', () => {
 		const pointerImpact = {
 			count: counter.textContent,
 			impactClass: button.classList.contains('bounce-impact'),
-			impactSpriteRequested: Array.from(button.querySelectorAll('img.chat-pet-spritesheet'))
-				.some(image => image.getAttribute('src')?.includes('buddy-wall-impact-')),
-			transform: button.style.transform,
+			impactSpriteRequested: Array.from(button.querySelectorAll('img.chat-pet-spritesheet')).some(image =>
+				image.getAttribute('src')?.includes('buddy-wall-impact-')
+			),
+			transform: button.style.transform
 		};
 		for (let attempt = 0; attempt < 100 && (button.classList.contains('throwing') || button.classList.contains('falling')); attempt++) {
 			clock.tick(20);
@@ -4771,17 +5590,17 @@ suite('ChatPetWidget', () => {
 		assert.ok(!button.classList.contains('throwing') && !button.classList.contains('falling'), 'the pet must land before checking the result timeout');
 		const landed = {
 			count: counter.textContent,
-			hidden: counter.classList.contains('hidden'),
+			hidden: counter.classList.contains('hidden')
 		};
 		clock.tick(CHAT_PET_BOUNCE_RESULT_DURATION - 200);
 		const beforeTimeout = {
 			count: counter.textContent,
-			hidden: counter.classList.contains('hidden'),
+			hidden: counter.classList.contains('hidden')
 		};
 		clock.tick(250);
 		const timedOut = {
 			count: counter.textContent,
-			hidden: counter.classList.contains('hidden'),
+			hidden: counter.classList.contains('hidden')
 		};
 		throwPet();
 		const bounceEvent = new mainWindow.KeyboardEvent('keydown', { code: 'Enter', key: 'Enter', bubbles: true, cancelable: true });
@@ -4793,40 +5612,43 @@ suite('ChatPetWidget', () => {
 		button.click();
 		const dismissed = {
 			count: counter.textContent,
-			hidden: counter.classList.contains('hidden'),
+			hidden: counter.classList.contains('hidden')
 		};
 		service.toggle();
 
-		assert.deepStrictEqual({
-			pointerImpact,
-			landed,
-			beforeTimeout,
-			timedOut,
-			dismissed,
-		}, {
-			pointerImpact: {
-				count: '1',
-				impactClass: true,
-				impactSpriteRequested: true,
-				transform: '',
+		assert.deepStrictEqual(
+			{
+				pointerImpact,
+				landed,
+				beforeTimeout,
+				timedOut,
+				dismissed
 			},
-			landed: {
-				count: '1',
-				hidden: false,
-			},
-			beforeTimeout: {
-				count: '1',
-				hidden: false,
-			},
-			timedOut: {
-				count: '',
-				hidden: true,
-			},
-			dismissed: {
-				count: '',
-				hidden: true,
-			},
-		});
+			{
+				pointerImpact: {
+					count: '1',
+					impactClass: true,
+					impactSpriteRequested: true,
+					transform: ''
+				},
+				landed: {
+					count: '1',
+					hidden: false
+				},
+				beforeTimeout: {
+					count: '1',
+					hidden: false
+				},
+				timedOut: {
+					count: '',
+					hidden: true
+				},
+				dismissed: {
+					count: '',
+					hidden: true
+				}
+			}
+		);
 	});
 
 	test('squishes once for an airborne keyboard bounce', () => {
@@ -4837,28 +5659,34 @@ suite('ChatPetWidget', () => {
 		parent.append(input);
 		mainWindow.document.body.append(parent);
 		disposables.add(toDisposable(() => parent.remove()));
-		const service = disposables.add(new ChatPetService(disposables.add(new TestStorageService()), new TestTelemetryService(), new NullLogService(), editorWindowEnvironment));
+		const service = disposables.add(
+			new ChatPetService(disposables.add(new TestStorageService()), new TestTelemetryService(), new NullLogService(), editorWindowEnvironment)
+		);
 		service.toggle();
-		disposables.add(new ChatPetWidget(
-			{
-				...createPetHost(parent, input, parent),
-				getPlatformTop: () => input.getBoundingClientRect().top,
-			},
-			undefined,
-			service,
-			new class extends TestAccessibilityService {
-				override isMotionReduced(): boolean { return false; }
-			}(),
-			new class extends mock<IContextMenuService>() { }(),
-			new class extends mock<ICommandService>() { }(),
-			new NullLogService(),
-			new class extends mock<IHostService>() {
-				override readonly hasFocus = true;
-				override readonly onDidChangeFocus = Event.None;
-				override readonly onDidChangeActiveWindow = Event.None;
-			}(),
-			workbenchInstantiationService(undefined, disposables),
-		));
+		disposables.add(
+			new ChatPetWidget(
+				{
+					...createPetHost(parent, input, parent),
+					getPlatformTop: () => input.getBoundingClientRect().top
+				},
+				undefined,
+				service,
+				new (class extends TestAccessibilityService {
+					override isMotionReduced(): boolean {
+						return false;
+					}
+				})(),
+				new (class extends mock<IContextMenuService>() {})(),
+				new (class extends mock<ICommandService>() {})(),
+				new NullLogService(),
+				new (class extends mock<IHostService>() {
+					override readonly hasFocus = true;
+					override readonly onDidChangeFocus = Event.None;
+					override readonly onDidChangeActiveWindow = Event.None;
+				})(),
+				workbenchInstantiationService(undefined, disposables)
+			)
+		);
 		const button = parent.querySelector<HTMLElement>('.chat-pet-button');
 		const counter = parent.querySelector<HTMLElement>('.chat-pet-bounce-counter');
 		assert.ok(button);
@@ -4871,38 +5699,38 @@ suite('ChatPetWidget', () => {
 		button.dispatchEvent(bounceEvent);
 		button.dispatchEvent(bounceEvent);
 
-		assert.deepStrictEqual({
-			count: counter.textContent,
-			hidden: counter.classList.contains('hidden'),
-			ariaHidden: counter.getAttribute('aria-hidden'),
-			impactClass: button.classList.contains('bounce-impact'),
-			impactSpriteRequested: Array.from(button.querySelectorAll('img.chat-pet-spritesheet'))
-				.some(image => image.getAttribute('src')?.includes('buddy-wall-impact-')),
-		}, {
-			count: '1',
-			hidden: false,
-			ariaHidden: 'true',
-			impactClass: true,
-			impactSpriteRequested: true,
-		});
+		assert.deepStrictEqual(
+			{
+				count: counter.textContent,
+				hidden: counter.classList.contains('hidden'),
+				ariaHidden: counter.getAttribute('aria-hidden'),
+				impactClass: button.classList.contains('bounce-impact'),
+				impactSpriteRequested: Array.from(button.querySelectorAll('img.chat-pet-spritesheet')).some(image =>
+					image.getAttribute('src')?.includes('buddy-wall-impact-')
+				)
+			},
+			{
+				count: '1',
+				hidden: false,
+				ariaHidden: 'true',
+				impactClass: true,
+				impactSpriteRequested: true
+			}
+		);
 	});
 
 	test('smoothly rights throws through the apex', () => {
-		assert.deepStrictEqual([
-			getChatPetThrowRotation(45, 20, -500, 16),
-			getChatPetThrowRotation(45, 20, -225, 16),
-			getChatPetThrowRotation(330, 20, 100, 16),
-			getChatPetThrowRotation(-330, -20, 100, 16),
-			getChatPetThrowRotation(358, 20, 100, 16),
-			getChatPetThrowRotation(90, -20, 100, 16),
-		].map(rotation => Math.round(rotation * 100) / 100), [
-			58,
-			57.26,
-			341.52,
-			-341.52,
-			360,
-			78.48,
-		]);
+		assert.deepStrictEqual(
+			[
+				getChatPetThrowRotation(45, 20, -500, 16),
+				getChatPetThrowRotation(45, 20, -225, 16),
+				getChatPetThrowRotation(330, 20, 100, 16),
+				getChatPetThrowRotation(-330, -20, 100, 16),
+				getChatPetThrowRotation(358, 20, 100, 16),
+				getChatPetThrowRotation(90, -20, 100, 16)
+			].map(rotation => Math.round(rotation * 100) / 100),
+			[58, 57.26, 341.52, -341.52, 360, 78.48]
+		);
 	});
 
 	for (const direction of [-1, 1]) {
@@ -4923,20 +5751,37 @@ suite('ChatPetWidget', () => {
 				const bounds = button.getBoundingClientRect();
 				const startX = bounds.left + bounds.width / 2;
 				const startY = bounds.top + bounds.height / 2;
-				button.dispatchEvent(new mainWindow.PointerEvent('pointerdown', {
-					clientX: startX, clientY: startY,
-					button: 0, buttons: 1, pointerId: 1, bubbles: true,
-				}));
+				button.dispatchEvent(
+					new mainWindow.PointerEvent('pointerdown', {
+						clientX: startX,
+						clientY: startY,
+						button: 0,
+						buttons: 1,
+						pointerId: 1,
+						bubbles: true
+					})
+				);
 				// A timed flick gives every renderer the same complete spin before the landing.
 				clock.tick(20);
-				button.dispatchEvent(new mainWindow.PointerEvent('pointermove', {
-					clientX: startX + direction * 20, clientY: startY - 15,
-					buttons: 1, pointerId: 1, bubbles: true,
-				}));
-				button.dispatchEvent(new mainWindow.PointerEvent('pointerup', {
-					clientX: startX + direction * 20, clientY: startY - 15,
-					button: 0, buttons: 0, pointerId: 1, bubbles: true,
-				}));
+				button.dispatchEvent(
+					new mainWindow.PointerEvent('pointermove', {
+						clientX: startX + direction * 20,
+						clientY: startY - 15,
+						buttons: 1,
+						pointerId: 1,
+						bubbles: true
+					})
+				);
+				button.dispatchEvent(
+					new mainWindow.PointerEvent('pointerup', {
+						clientX: startX + direction * 20,
+						clientY: startY - 15,
+						button: 0,
+						buttons: 0,
+						pointerId: 1,
+						bubbles: true
+					})
+				);
 				let maximumSpin = 0;
 				let lastAirborneRotation = 0;
 				let visiblySpinning = false;
@@ -4950,22 +5795,35 @@ suite('ChatPetWidget', () => {
 					}
 				}
 				const landed = !button.classList.contains('throwing');
-				const landingRotation = button.getAnimations().some(animation => animation.effect instanceof mainWindow.KeyframeEffect
-					&& animation.effect.getKeyframes().some(frame => frame.transform !== undefined));
+				const landingRotation = button
+					.getAnimations()
+					.some(
+						animation =>
+							animation.effect instanceof mainWindow.KeyframeEffect &&
+							animation.effect.getKeyframes().some(frame => frame.transform !== undefined)
+					);
 				const landingTransform = mainWindow.getComputedStyle(button).transform;
 				await waitForPetAnimation(() => button.dataset.state === 'splat');
-				assert.deepStrictEqual({
-					maximumSpin,
-					visiblySpinning,
-					direction: Math.sign(lastAirborneRotation),
-					landed,
-					landingRotation,
-					landingTransform,
-					landingBottom: button.getBoundingClientRect().bottom,
-				}, {
-					maximumSpin: 360, visiblySpinning: true, direction, landed: true, landingRotation: false, landingTransform: 'none',
-					landingBottom: firstParent.getBoundingClientRect().top,
-				});
+				assert.deepStrictEqual(
+					{
+						maximumSpin,
+						visiblySpinning,
+						direction: Math.sign(lastAirborneRotation),
+						landed,
+						landingRotation,
+						landingTransform,
+						landingBottom: button.getBoundingClientRect().bottom
+					},
+					{
+						maximumSpin: 360,
+						visiblySpinning: true,
+						direction,
+						landed: true,
+						landingRotation: false,
+						landingTransform: 'none',
+						landingBottom: firstParent.getBoundingClientRect().top
+					}
+				);
 			} finally {
 				widget.dispose();
 				clock.runToFrame();
@@ -4982,12 +5840,20 @@ suite('ChatPetWidget', () => {
 		button.style.transform = `rotate(${getChatPetThrowRotation(358, 20, 100, 16)}deg)`;
 		const uprightTransform = mainWindow.getComputedStyle(button).transform;
 		setReducedMotion(true);
-		assert.deepStrictEqual({
-			uprightTransform,
-			airborne: button.classList.contains('throwing'),
-			landingRotation: button.getAnimations().some(animation => animation.effect instanceof mainWindow.KeyframeEffect
-				&& animation.effect.getKeyframes().some(frame => frame.transform !== undefined)),
-		}, { uprightTransform: 'matrix(1, 0, 0, 1, 0, 0)', airborne: false, landingRotation: false });
+		assert.deepStrictEqual(
+			{
+				uprightTransform,
+				airborne: button.classList.contains('throwing'),
+				landingRotation: button
+					.getAnimations()
+					.some(
+						animation =>
+							animation.effect instanceof mainWindow.KeyframeEffect &&
+							animation.effect.getKeyframes().some(frame => frame.transform !== undefined)
+					)
+			},
+			{ uprightTransform: 'matrix(1, 0, 0, 1, 0, 0)', airborne: false, landingRotation: false }
+		);
 	});
 
 	test('advances wall throws through gravity and bounded collisions', () => {
@@ -4996,90 +5862,92 @@ suite('ChatPetWidget', () => {
 			advanceChatPetThrow({ left: 10, top: 100, x: 500, y: -100 }, 20, bounds),
 			advanceChatPetThrow({ left: 70, top: 100, x: 1_000, y: 0 }, 20, bounds),
 			advanceChatPetThrow({ left: 10, top: 1, x: 0, y: -200 }, 10, bounds),
-			advanceChatPetThrow({ left: 0, top: 100, x: 1_000, y: 0 }, 20, { minimumLeft: 0, maximumLeft: 0, minimumTop: 0 }),
+			advanceChatPetThrow({ left: 0, top: 100, x: 1_000, y: 0 }, 20, { minimumLeft: 0, maximumLeft: 0, minimumTop: 0 })
 		].map(frame => ({
 			...frame,
 			left: Math.round(frame.left * 100) / 100,
 			top: Math.round(frame.top * 100) / 100,
-			y: Math.round(frame.y * 100) / 100,
+			y: Math.round(frame.y * 100) / 100
 		}));
 
 		assert.deepStrictEqual(frames, [
 			{ left: 20, top: 98.36, x: 500, y: -64, wall: undefined },
 			{ left: 80, top: 100.09, x: 1_000, y: 18, wall: 'right' },
 			{ left: 10, top: 0, x: 0, y: 36.4, wall: undefined },
-			{ left: 0, top: 100.36, x: 0, y: 36, wall: undefined },
+			{ left: 0, top: 100.36, x: 0, y: 36, wall: undefined }
 		]);
 	});
 
 	test('keeps gravity finite when a throw starts just outside a wall', () => {
 		const bounds = { minimumLeft: 0, maximumLeft: 80, minimumTop: 0 };
-		assert.deepStrictEqual([
-			advanceChatPetThrow({ left: -0.001, top: 100, x: 0, y: 0 }, 16, bounds),
-			advanceChatPetThrow({ left: 80.001, top: 100, x: 0, y: 0 }, 16, bounds),
-			advanceChatPetThrow({ left: -0.001, top: 100, x: -500, y: 0 }, 0, bounds),
-			advanceChatPetThrow({ left: 80.001, top: 100, x: 500, y: 0 }, 0, bounds),
-		], [
-			{ left: 0, top: 100.2304, x: 0, y: 28.8, wall: undefined },
-			{ left: 80, top: 100.2304, x: 0, y: 28.8, wall: undefined },
-			{ left: 0, top: 100, x: -500, y: 0, wall: undefined },
-			{ left: 80, top: 100, x: 500, y: 0, wall: undefined },
-		]);
+		assert.deepStrictEqual(
+			[
+				advanceChatPetThrow({ left: -0.001, top: 100, x: 0, y: 0 }, 16, bounds),
+				advanceChatPetThrow({ left: 80.001, top: 100, x: 0, y: 0 }, 16, bounds),
+				advanceChatPetThrow({ left: -0.001, top: 100, x: -500, y: 0 }, 0, bounds),
+				advanceChatPetThrow({ left: 80.001, top: 100, x: 500, y: 0 }, 0, bounds)
+			],
+			[
+				{ left: 0, top: 100.2304, x: 0, y: 28.8, wall: undefined },
+				{ left: 80, top: 100.2304, x: 0, y: 28.8, wall: undefined },
+				{ left: 0, top: 100, x: -500, y: 0, wall: undefined },
+				{ left: 80, top: 100, x: 500, y: 0, wall: undefined }
+			]
+		);
 	});
 
 	test('settles throws that exceed their bounds or maximum duration', () => {
-		assert.deepStrictEqual([
-			shouldSettleChatPetThrow(0, 3_999, 100, 200, 400),
-			shouldSettleChatPetThrow(0, 4_000, 100, -200, 400),
-			shouldSettleChatPetThrow(0, 100, 401, -1, 400),
-			shouldSettleChatPetThrow(0, 100, 401, 0, 400),
-		], [
-			false,
-			true,
-			false,
-			true,
-		]);
+		assert.deepStrictEqual(
+			[
+				shouldSettleChatPetThrow(0, 3_999, 100, 200, 400),
+				shouldSettleChatPetThrow(0, 4_000, 100, -200, 400),
+				shouldSettleChatPetThrow(0, 100, 401, -1, 400),
+				shouldSettleChatPetThrow(0, 100, 401, 0, 400)
+			],
+			[false, true, false, true]
+		);
 	});
 
 	test('lands a throw at the first platform or floor crossing', () => {
 		const platform = { left: 0, right: 100, top: 148 };
-		assert.deepStrictEqual([
-			getChatPetThrowLanding(10, 80, 30, 120, 48, 48, [platform], 400),
-			getChatPetThrowLanding(80, 80, 120, 120, 48, 48, [platform], 400),
-			getChatPetThrowLanding(120, 360, 140, 420, 48, 48, [platform], 400),
-			getChatPetThrowLanding(10, 120, 30, 80, 48, 48, [platform], 400),
-		], [
-			{ left: 20, top: 100, platform },
-			undefined,
-			{ left: 133.33333333333334, top: 400, platform: undefined },
-			undefined,
-		]);
+		assert.deepStrictEqual(
+			[
+				getChatPetThrowLanding(10, 80, 30, 120, 48, 48, [platform], 400),
+				getChatPetThrowLanding(80, 80, 120, 120, 48, 48, [platform], 400),
+				getChatPetThrowLanding(120, 360, 140, 420, 48, 48, [platform], 400),
+				getChatPetThrowLanding(10, 120, 30, 80, 48, 48, [platform], 400)
+			],
+			[{ left: 20, top: 100, platform }, undefined, { left: 133.33333333333334, top: 400, platform: undefined }, undefined]
+		);
 	});
 
 	test('lands on the input only when dropped above its horizontal span', () => {
 		const input = { left: 40, right: 200, top: 200 };
 		const raised = { left: 40, right: 200, top: 120 };
-		assert.deepStrictEqual([
-			getChatPetFallTarget(50, 20, 48, 48, [input], 400),
-			getChatPetFallTarget(0, 20, 48, 48, [input], 400),
-			getChatPetFallTarget(50, 152, 48, 48, [input], 400),
-			getChatPetFallTarget(50, 190, 48, 48, [input], 400),
-			getChatPetFallTarget(50, 151.5, 48, 48, [input], 400),
-			getChatPetFallTarget(50, 152.5, 48, 48, [input], 400),
-			getChatPetFallTarget(50, 220, 48, 48, [input], 400),
-			getChatPetFallTarget(50, 100, 48, 48, [raised, input], 400),
-			getChatPetFallTarget(50, 160, 48, 48, [raised, input], 400),
-		], [
-			{ left: 50, top: 152, platform: input },
-			{ left: 0, top: 352, platform: undefined },
-			{ left: 50, top: 152, platform: input },
-			{ left: 50, top: 352, platform: undefined },
-			{ left: 50, top: 152, platform: input },
-			{ left: 50, top: 352, platform: undefined },
-			{ left: 50, top: 352, platform: undefined },
-			{ left: 50, top: 152, platform: input },
-			{ left: 50, top: 352, platform: undefined },
-		]);
+		assert.deepStrictEqual(
+			[
+				getChatPetFallTarget(50, 20, 48, 48, [input], 400),
+				getChatPetFallTarget(0, 20, 48, 48, [input], 400),
+				getChatPetFallTarget(50, 152, 48, 48, [input], 400),
+				getChatPetFallTarget(50, 190, 48, 48, [input], 400),
+				getChatPetFallTarget(50, 151.5, 48, 48, [input], 400),
+				getChatPetFallTarget(50, 152.5, 48, 48, [input], 400),
+				getChatPetFallTarget(50, 220, 48, 48, [input], 400),
+				getChatPetFallTarget(50, 100, 48, 48, [raised, input], 400),
+				getChatPetFallTarget(50, 160, 48, 48, [raised, input], 400)
+			],
+			[
+				{ left: 50, top: 152, platform: input },
+				{ left: 0, top: 352, platform: undefined },
+				{ left: 50, top: 152, platform: input },
+				{ left: 50, top: 352, platform: undefined },
+				{ left: 50, top: 152, platform: input },
+				{ left: 50, top: 352, platform: undefined },
+				{ left: 50, top: 352, platform: undefined },
+				{ left: 50, top: 152, platform: input },
+				{ left: 50, top: 352, platform: undefined }
+			]
+		);
 	});
 
 	test('tests every crossed surface and preserves the first actual collision', () => {
@@ -5088,19 +5956,22 @@ suite('ChatPetWidget', () => {
 		const input = { left: 0, right: 400, top: 220 };
 		const narrow = { left: 120, right: 128, top: 98 };
 		const platforms = [input, heading, row];
-		assert.deepStrictEqual({
-			aboveHeading: getChatPetThrowLanding(136, 10, 136, 200, 48, 48, platforms, 400),
-			belowHeading: getChatPetThrowLanding(136, 60, 136, 200, 48, 48, platforms, 400),
-			belowRow: getChatPetThrowLanding(136, 140, 136, 200, 48, 48, platforms, 400),
-			upward: getChatPetThrowLanding(136, 200, 136, 10, 48, 48, platforms, 400),
-			betweenEndpoints: getChatPetThrowLanding(0, 0, 200, 100, 48, 48, [narrow], 400),
-		}, {
-			aboveHeading: { left: 136, top: 52, platform: heading },
-			belowHeading: { left: 136, top: 132, platform: row },
-			belowRow: { left: 136, top: 172, platform: input },
-			upward: undefined,
-			betweenEndpoints: { left: 100, top: 50, platform: narrow },
-		});
+		assert.deepStrictEqual(
+			{
+				aboveHeading: getChatPetThrowLanding(136, 10, 136, 200, 48, 48, platforms, 400),
+				belowHeading: getChatPetThrowLanding(136, 60, 136, 200, 48, 48, platforms, 400),
+				belowRow: getChatPetThrowLanding(136, 140, 136, 200, 48, 48, platforms, 400),
+				upward: getChatPetThrowLanding(136, 200, 136, 10, 48, 48, platforms, 400),
+				betweenEndpoints: getChatPetThrowLanding(0, 0, 200, 100, 48, 48, [narrow], 400)
+			},
+			{
+				aboveHeading: { left: 136, top: 52, platform: heading },
+				belowHeading: { left: 136, top: 132, platform: row },
+				belowRow: { left: 136, top: 172, platform: input },
+				upward: undefined,
+				betweenEndpoints: { left: 100, top: 50, platform: narrow }
+			}
+		);
 	});
 
 	test('caps propeller-assisted descent at a steady speed', () => {
@@ -5109,74 +5980,52 @@ suite('ChatPetWidget', () => {
 		const propellerSpeed = getChatPetThrowMaximumFallSpeed(true)!;
 		const firstStep = advanceChatPetThrow(motion, 100, bounds, propellerSpeed);
 		const secondStep = advanceChatPetThrow({ ...motion, top: firstStep.top, y: firstStep.y }, 100, bounds, propellerSpeed);
-		assert.deepStrictEqual({
-			maximumFallSpeed: [getChatPetThrowMaximumFallSpeed(false), propellerSpeed],
-			fall: [
-				Math.round(advanceChatPetThrow(motion, 100, bounds).top * 100) / 100,
-				Math.round(firstStep.top * 100) / 100,
-				Math.round(secondStep.top * 100) / 100,
-				Math.round((secondStep.top - firstStep.top) * 100) / 100,
-			],
-			duration: [getChatPetFallDuration(100), getChatPetFallDuration(100, true), getChatPetFallDuration(400, true)],
-			propellerBounds: [
-				getChatPetPropellerBounds('idle', 0),
-				getChatPetPropellerBounds('sleep', 3),
-				getChatPetPropellerBounds('love', 0),
-			],
-		}, {
-			maximumFallSpeed: [undefined, 160],
-			fall: [9, 8.89, 24.89, 16],
-			duration: [200, 625, 2_500],
-			propellerBounds: [
-				{ x: 0, y: 8, width: 96, height: 8 },
-				{ x: 0, y: 12, width: 96, height: 8 },
-				undefined,
-			],
-		});
+		assert.deepStrictEqual(
+			{
+				maximumFallSpeed: [getChatPetThrowMaximumFallSpeed(false), propellerSpeed],
+				fall: [
+					Math.round(advanceChatPetThrow(motion, 100, bounds).top * 100) / 100,
+					Math.round(firstStep.top * 100) / 100,
+					Math.round(secondStep.top * 100) / 100,
+					Math.round((secondStep.top - firstStep.top) * 100) / 100
+				],
+				duration: [getChatPetFallDuration(100), getChatPetFallDuration(100, true), getChatPetFallDuration(400, true)],
+				propellerBounds: [getChatPetPropellerBounds('idle', 0), getChatPetPropellerBounds('sleep', 3), getChatPetPropellerBounds('love', 0)]
+			},
+			{
+				maximumFallSpeed: [undefined, 160],
+				fall: [9, 8.89, 24.89, 16],
+				duration: [200, 625, 2_500],
+				propellerBounds: [{ x: 0, y: 8, width: 96, height: 8 }, { x: 0, y: 12, width: 96, height: 8 }, undefined]
+			}
+		);
 	});
 
 	test('scales fall duration with distance within motion bounds', () => {
-		assert.deepStrictEqual([
-			getChatPetFallDuration(0),
-			getChatPetFallDuration(100),
-			getChatPetFallDuration(400),
-			getChatPetFallDuration(1_225),
-		], [
-			180,
-			200,
-			400,
-			700,
-		]);
+		assert.deepStrictEqual(
+			[getChatPetFallDuration(0), getChatPetFallDuration(100), getChatPetFallDuration(400), getChatPetFallDuration(1_225)],
+			[180, 200, 400, 700]
+		);
 	});
 
 	test('adapts vertical alignment to the input stack', () => {
-		assert.deepStrictEqual([
-			getChatPetVerticalOffset(100, 98),
-			getChatPetVerticalOffset(100, 108),
-			getChatPetVerticalOffset(100, 112),
-			getChatPetVerticalOffset(100, 160),
-		], [
-			0,
-			8,
-			10,
-			10,
-		]);
+		assert.deepStrictEqual(
+			[getChatPetVerticalOffset(100, 98), getChatPetVerticalOffset(100, 108), getChatPetVerticalOffset(100, 112), getChatPetVerticalOffset(100, 160)],
+			[0, 8, 10, 10]
+		);
 	});
 
 	test('uses substantive input surfaces as the platform', () => {
-		assert.deepStrictEqual([
-			getChatPetPlatformTop(100, 160),
-			getChatPetPlatformTop(100, 160, 80),
-			getChatPetPlatformTop(100, 160, 120),
-			getChatPetPlatformTop(100, 160, 158),
-			getChatPetPlatformTop(100, 160, 170),
-		], [
-			110,
-			80,
-			120,
-			158,
-			110,
-		]);
+		assert.deepStrictEqual(
+			[
+				getChatPetPlatformTop(100, 160),
+				getChatPetPlatformTop(100, 160, 80),
+				getChatPetPlatformTop(100, 160, 120),
+				getChatPetPlatformTop(100, 160, 158),
+				getChatPetPlatformTop(100, 160, 170)
+			],
+			[110, 80, 120, 158, 110]
+		);
 	});
 
 	test('resolves pill edges at the swept landing position in both directions', () => {
@@ -5185,17 +6034,10 @@ suite('ChatPetWidget', () => {
 			return getChatPetThrowLanding(previousLeft, -70, left, -46, 48, 48, [platform], 300);
 		};
 
-		assert.deepStrictEqual([
-			getLanding(20, 28),
-			getLanding(40, 20),
-			getLanding(132, 124),
-			getLanding(110, 132),
-		], [
-			undefined,
-			{ left: 30, top: -58, platform },
-			undefined,
-			{ left: 121, top: -58, platform },
-		]);
+		assert.deepStrictEqual(
+			[getLanding(20, 28), getLanding(40, 20), getLanding(132, 124), getLanding(110, 132)],
+			[undefined, { left: 30, top: -58, platform }, undefined, { left: 121, top: -58, platform }]
+		);
 	});
 
 	test('stands on the topmost surface showing above the input', () => {
@@ -5224,11 +6066,14 @@ suite('ChatPetWidget', () => {
 		notice.style.display = 'none';
 		const noticeStoodDown = getChatPetStackPlatformTop(container, input) - containerTop;
 
-		assert.deepStrictEqual({ dockedNotice, skippingLeadingContent, noticeStoodDown }, {
-			dockedNotice: 0,
-			skippingLeadingContent: 36,
-			noticeStoodDown: 6,
-		});
+		assert.deepStrictEqual(
+			{ dockedNotice, skippingLeadingContent, noticeStoodDown },
+			{
+				dockedNotice: 0,
+				skippingLeadingContent: 36,
+				noticeStoodDown: 6
+			}
+		);
 	});
 
 	test('climbs the nearest default surface above the pet only when nothing lies below', () => {
@@ -5237,61 +6082,65 @@ suite('ChatPetWidget', () => {
 		const pill = { left: 100, right: 160, top: 170 };
 		const aside = { left: 300, right: 400, top: 150, isDefault: true };
 
-		assert.deepStrictEqual({
-			buriedUnderStack: getChatPetRaisedPlatform([perch, stack, pill], 130, 260),
-			surfaceAtFeet: getChatPetRaisedPlatform([perch, stack], 130, 200),
-			surfaceBelow: getChatPetRaisedPlatform([perch, stack], 130, 170),
-			onlyPillAbove: getChatPetRaisedPlatform([pill], 130, 260),
-			surfaceAside: getChatPetRaisedPlatform([aside], 130, 260),
-		}, {
-			buriedUnderStack: stack,
-			surfaceAtFeet: stack,
-			surfaceBelow: undefined,
-			onlyPillAbove: undefined,
-			surfaceAside: undefined,
-		});
+		assert.deepStrictEqual(
+			{
+				buriedUnderStack: getChatPetRaisedPlatform([perch, stack, pill], 130, 260),
+				surfaceAtFeet: getChatPetRaisedPlatform([perch, stack], 130, 200),
+				surfaceBelow: getChatPetRaisedPlatform([perch, stack], 130, 170),
+				onlyPillAbove: getChatPetRaisedPlatform([pill], 130, 260),
+				surfaceAside: getChatPetRaisedPlatform([aside], 130, 260)
+			},
+			{
+				buriedUnderStack: stack,
+				surfaceAtFeet: stack,
+				surfaceBelow: undefined,
+				onlyPillAbove: undefined,
+				surfaceAside: undefined
+			}
+		);
 	});
 
 	test('uses only the bounded horizontal platform under the pet', () => {
 		const pillBounds = [
 			{ left: 10, right: 50, top: 120, width: 40, height: 22 },
 			{ left: 56, right: 96, top: 118, width: 40, height: 24 },
-			{ left: 104, right: 144, top: 116, width: 0, height: 24 },
+			{ left: 104, right: 144, top: 116, width: 0, height: 24 }
 		];
-		assert.deepStrictEqual([
-			getChatPetHorizontalPlatformTop(9, pillBounds),
-			getChatPetHorizontalPlatformTop(10, pillBounds),
-			getChatPetHorizontalPlatformTop(50, pillBounds),
-			getChatPetHorizontalPlatformTop(53, pillBounds),
-			getChatPetHorizontalPlatformTop(75, pillBounds),
-			getChatPetHorizontalPlatformTop(120, pillBounds),
-		], [
-			undefined,
-			120,
-			120,
-			undefined,
-			118,
-			undefined,
-		]);
+		assert.deepStrictEqual(
+			[
+				getChatPetHorizontalPlatformTop(9, pillBounds),
+				getChatPetHorizontalPlatformTop(10, pillBounds),
+				getChatPetHorizontalPlatformTop(50, pillBounds),
+				getChatPetHorizontalPlatformTop(53, pillBounds),
+				getChatPetHorizontalPlatformTop(75, pillBounds),
+				getChatPetHorizontalPlatformTop(120, pillBounds)
+			],
+			[undefined, 120, 120, undefined, 118, undefined]
+		);
 	});
 
 	test('moves only the rendering speech bubble before it crosses the input edge', () => {
-		assert.deepStrictEqual([
-			shouldPlaceChatPetSpeechBubbleLeft('rendering', 980, 1000),
-			shouldPlaceChatPetSpeechBubbleLeft('rendering', 981, 1000),
-			shouldPlaceChatPetSpeechBubbleLeft('yapping', 981, 1000),
-			shouldPlaceChatPetSpeechBubbleLeft('yappingMouthOpen', 981, 1000),
-		], [
-			false,
-			true,
-			false,
-			false,
-		]);
+		assert.deepStrictEqual(
+			[
+				shouldPlaceChatPetSpeechBubbleLeft('rendering', 980, 1000),
+				shouldPlaceChatPetSpeechBubbleLeft('rendering', 981, 1000),
+				shouldPlaceChatPetSpeechBubbleLeft('yapping', 981, 1000),
+				shouldPlaceChatPetSpeechBubbleLeft('yappingMouthOpen', 981, 1000)
+			],
+			[false, true, false, false]
+		);
 	});
 
 	test('keeps the rendering dots appearing from left to right when the speech bubble is placed on the left', async () => {
-		const { widget, firstHost, firstParent, button, layout } = createHostTransitionHarness(true, 'teleport', undefined, undefined, undefined, false,
-			service => service.setHorizontalPosition({ edge: 'left', inset: 352 }));
+		const { widget, firstHost, firstParent, button, layout } = createHostTransitionHarness(
+			true,
+			'teleport',
+			undefined,
+			undefined,
+			undefined,
+			false,
+			service => service.setHorizontalPosition({ edge: 'left', inset: 352 })
+		);
 		const bubble = button.querySelector<HTMLElement>('.chat-pet-speech-bubble')!;
 		const canvas = bubble.querySelector<HTMLCanvasElement>('canvas')!;
 		const readback = mainWindow.document.createElement('canvas').getContext('2d', { willReadFrequently: true })!;
@@ -5300,15 +6149,17 @@ suite('ChatPetWidget', () => {
 			const { data } = readback.getImageData(56, 40, 24, 1);
 			return {
 				left: button.classList.contains('speech-bubble-left'),
-				dots: Array.from({ length: 12 }, (_, index) => data[index * 8 + 2] < 128 ? '#' : '-').join(''),
+				dots: Array.from({ length: 12 }, (_, index) => (data[index * 8 + 2] < 128 ? '#' : '-')).join('')
 			};
 		};
 		widget.setHost({
 			...firstHost,
-			model: constObservable(new class extends mock<IChatModel>() {
-				override readonly hasActiveRequest = constObservable(true);
-				override readonly lastRequestObs = constObservable(undefined);
-			}()),
+			model: constObservable(
+				new (class extends mock<IChatModel>() {
+					override readonly hasActiveRequest = constObservable(true);
+					override readonly lastRequestObs = constObservable(undefined);
+				})()
+			)
 		});
 		await waitForPetAnimation(() => !bubble.classList.contains('hidden'));
 		await whenSpriteLoaded(bubble.querySelector<HTMLImageElement>('img')!);
@@ -5316,56 +6167,49 @@ suite('ChatPetWidget', () => {
 		firstParent.style.width = '600px';
 		layout();
 
-		assert.deepStrictEqual({ besideInputEdge, awayFromInputEdge: readPlacement() }, {
-			// The left bubble is mirrored on screen, so its first dot is drawn at the opposite end of the canvas.
-			besideInputEdge: { left: true, dots: '--------##--' },
-			awayFromInputEdge: { left: false, dots: '--##--------' },
-		});
+		assert.deepStrictEqual(
+			{ besideInputEdge, awayFromInputEdge: readPlacement() },
+			{
+				// The left bubble is mirrored on screen, so its first dot is drawn at the opposite end of the canvas.
+				besideInputEdge: { left: true, dots: '--------##--' },
+				awayFromInputEdge: { left: false, dots: '--##--------' }
+			}
+		);
 	});
 
 	test('keeps wide sprites within the input without changing direction', () => {
-		assert.deepStrictEqual([
-			getChatPetWideSpriteHorizontalOffset('sleep', 'right', 932, 980, 0, 1000),
-			getChatPetWideSpriteHorizontalOffset('waking', 'left', 20, 68, 0, 1000),
-			getChatPetWideSpriteHorizontalOffset('typing', 'right', 915, 963, 0, 1000),
-			getChatPetWideSpriteHorizontalOffset('typing', 'right', 917, 965, 0, 1000),
-			getChatPetWideSpriteHorizontalOffset('buttonPress', 'right', 921, 969, 0, 1000),
-			getChatPetWideSpriteHorizontalOffset('sing', 'right', 919, 967, 0, 1000),
-			getChatPetWideSpriteHorizontalOffset('typing', 'left', 37, 85, 0, 1000),
-			getChatPetWideSpriteHorizontalOffset('typing', 'left', 35, 83, 0, 1000),
-			getChatPetWideSpriteHorizontalOffset('typing', 'right', 882, 978, 0, 1048, 2),
-			getChatPetWideSpriteHorizontalOffset('idle', 'right', 952, 1000, 0, 1000),
-		], [
-			0,
-			0,
-			0,
-			-1,
-			-1,
-			-1,
-			0,
-			1,
-			-1,
-			0,
-		]);
+		assert.deepStrictEqual(
+			[
+				getChatPetWideSpriteHorizontalOffset('sleep', 'right', 932, 980, 0, 1000),
+				getChatPetWideSpriteHorizontalOffset('waking', 'left', 20, 68, 0, 1000),
+				getChatPetWideSpriteHorizontalOffset('typing', 'right', 915, 963, 0, 1000),
+				getChatPetWideSpriteHorizontalOffset('typing', 'right', 917, 965, 0, 1000),
+				getChatPetWideSpriteHorizontalOffset('buttonPress', 'right', 921, 969, 0, 1000),
+				getChatPetWideSpriteHorizontalOffset('sing', 'right', 919, 967, 0, 1000),
+				getChatPetWideSpriteHorizontalOffset('typing', 'left', 37, 85, 0, 1000),
+				getChatPetWideSpriteHorizontalOffset('typing', 'left', 35, 83, 0, 1000),
+				getChatPetWideSpriteHorizontalOffset('typing', 'right', 882, 978, 0, 1048, 2),
+				getChatPetWideSpriteHorizontalOffset('idle', 'right', 952, 1000, 0, 1000)
+			],
+			[0, 0, 0, -1, -1, -1, 0, 1, -1, 0]
+		);
 	});
 
 	test('applies wide sprite correction to body, eyes, and eye accessory together', () => {
-		const layers = [
-			mainWindow.document.createElement('div'),
-			mainWindow.document.createElement('div'),
-			mainWindow.document.createElement('div'),
-		];
+		const layers = [mainWindow.document.createElement('div'), mainWindow.document.createElement('div'), mainWindow.document.createElement('div')];
 		setChatPetWideLayerOffset(-36, layers);
 		const shifted = layers.map(layer => layer.style.translate);
 		setChatPetWideLayerOffset(0, layers);
 
-		assert.deepStrictEqual({
-			shifted,
-			reset: layers.map(layer => layer.style.translate),
-		}, {
-			shifted: ['-36px', '-36px', '-36px'],
-			reset: ['', '', ''],
-		});
+		assert.deepStrictEqual(
+			{
+				shifted,
+				reset: layers.map(layer => layer.style.translate)
+			},
+			{
+				shifted: ['-36px', '-36px', '-36px'],
+				reset: ['', '', '']
+			}
+		);
 	});
-
 });

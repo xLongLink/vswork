@@ -25,14 +25,11 @@ interface IEditorQuickPickItem extends IQuickPickItemWithResource, IPickerQuickA
 }
 
 export abstract class BaseEditorQuickAccessProvider extends PickerQuickAccessProvider<IEditorQuickPickItem> {
-
-	private readonly pickState = new class {
-
+	private readonly pickState = new (class {
 		scorerCache: FuzzyScorerCache = Object.create(null);
 		isQuickNavigating: boolean | undefined = undefined;
 
 		reset(isQuickNavigating: boolean): void {
-
 			// Caches
 			if (!isQuickNavigating) {
 				this.scorerCache = Object.create(null);
@@ -41,7 +38,7 @@ export abstract class BaseEditorQuickAccessProvider extends PickerQuickAccessPro
 			// Other
 			this.isQuickNavigating = isQuickNavigating;
 		}
-	};
+	})();
 
 	constructor(
 		prefix: string,
@@ -50,19 +47,16 @@ export abstract class BaseEditorQuickAccessProvider extends PickerQuickAccessPro
 		@IModelService private readonly modelService: IModelService,
 		@ILanguageService private readonly languageService: ILanguageService
 	) {
-		super(prefix,
-			{
-				canAcceptInBackground: true,
-				noResultsPick: {
-					label: localize('noViewResults', "No matching editors"),
-					groupId: -1
-				}
+		super(prefix, {
+			canAcceptInBackground: true,
+			noResultsPick: {
+				label: localize('noViewResults', 'No matching editors'),
+				groupId: -1
 			}
-		);
+		});
 	}
 
 	override provide(picker: IQuickPick<IEditorQuickPickItem, { useSeparators: true }>, token: CancellationToken): IDisposable {
-
 		// Reset the pick state for this run
 		this.pickState.reset(!!picker.quickNavigate);
 
@@ -151,12 +145,12 @@ export abstract class BaseEditorQuickAccessProvider extends PickerQuickAccessPro
 				label: editor.getName(),
 				ariaLabel: (() => {
 					if (mapGroupIdToGroupAriaLabel.size > 1) {
-						return isDirty ?
-							localize('entryAriaLabelWithGroupDirty', "{0}, unsaved changes, {1}", nameAndDescription, mapGroupIdToGroupAriaLabel.get(groupId)) :
-							localize('entryAriaLabelWithGroup', "{0}, {1}", nameAndDescription, mapGroupIdToGroupAriaLabel.get(groupId));
+						return isDirty
+							? localize('entryAriaLabelWithGroupDirty', '{0}, unsaved changes, {1}', nameAndDescription, mapGroupIdToGroupAriaLabel.get(groupId))
+							: localize('entryAriaLabelWithGroup', '{0}, {1}', nameAndDescription, mapGroupIdToGroupAriaLabel.get(groupId));
 					}
 
-					return isDirty ? localize('entryAriaLabelDirty', "{0}, unsaved changes", nameAndDescription) : nameAndDescription;
+					return isDirty ? localize('entryAriaLabelDirty', '{0}, unsaved changes', nameAndDescription) : nameAndDescription;
 				})(),
 				description,
 				iconPath: URI.isUri(icon) ? { dark: icon } : undefined,
@@ -165,8 +159,8 @@ export abstract class BaseEditorQuickAccessProvider extends PickerQuickAccessPro
 				buttons: (() => {
 					return [
 						{
-							iconClass: isDirty ? ('dirty-editor ' + ThemeIcon.asClassName(Codicon.closeDirty)) : ThemeIcon.asClassName(Codicon.close),
-							tooltip: localize('closeEditor', "Close Editor"),
+							iconClass: isDirty ? 'dirty-editor ' + ThemeIcon.asClassName(Codicon.closeDirty) : ThemeIcon.asClassName(Codicon.close),
+							tooltip: localize('closeEditor', 'Close Editor'),
 							alwaysVisible: isDirty
 						}
 					];
@@ -183,7 +177,7 @@ export abstract class BaseEditorQuickAccessProvider extends PickerQuickAccessPro
 
 					return TriggerAction.NO_ACTION;
 				},
-				accept: (keyMods, event) => this.editorGroupService.getGroup(groupId)?.openEditor(editor, { preserveFocus: event.inBackground }),
+				accept: (keyMods, event) => this.editorGroupService.getGroup(groupId)?.openEditor(editor, { preserveFocus: event.inBackground })
 			};
 		});
 	}
@@ -194,7 +188,6 @@ export abstract class BaseEditorQuickAccessProvider extends PickerQuickAccessPro
 //#region Active Editor Group Editors by Most Recently Used
 
 export class ActiveGroupEditorsByMostRecentlyUsedQuickAccess extends BaseEditorQuickAccessProvider {
-
 	static PREFIX = 'edt active ';
 
 	constructor(
@@ -215,11 +208,9 @@ export class ActiveGroupEditorsByMostRecentlyUsedQuickAccess extends BaseEditorQ
 
 //#endregion
 
-
 //#region All Editors by Appearance
 
 export class AllEditorsByAppearanceQuickAccess extends BaseEditorQuickAccessProvider {
-
 	static PREFIX = 'edt ';
 
 	constructor(
@@ -246,11 +237,9 @@ export class AllEditorsByAppearanceQuickAccess extends BaseEditorQuickAccessProv
 
 //#endregion
 
-
 //#region All Editors by Most Recently Used
 
 export class AllEditorsByMostRecentlyUsedQuickAccess extends BaseEditorQuickAccessProvider {
-
 	static PREFIX = 'edt mru ';
 
 	constructor(

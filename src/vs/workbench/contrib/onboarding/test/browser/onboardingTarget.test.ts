@@ -10,7 +10,12 @@ import { Emitter } from '../../../../../base/common/event.js';
 import { toDisposable } from '../../../../../base/common/lifecycle.js';
 import { upcastPartial } from '../../../../../base/test/common/mock.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { markOnboardingTarget, ONBOARDING_TARGET_ATTR, registerOnboardingTargetProvider, resolveOnboardingTarget } from '../../browser/spotlight/onboardingTarget.js';
+import {
+	markOnboardingTarget,
+	ONBOARDING_TARGET_ATTR,
+	registerOnboardingTargetProvider,
+	resolveOnboardingTarget
+} from '../../browser/spotlight/onboardingTarget.js';
 
 suite('Onboarding target providers', () => {
 	const disposables = ensureNoDisposablesAreLeakedInTestSuite();
@@ -27,21 +32,31 @@ suite('Onboarding target providers', () => {
 		const element = createTarget();
 		let opened = 0;
 		const scopes: (string | undefined)[] = [];
-		disposables.add(registerOnboardingTargetProvider('test.control', scope => {
-			scopes.push(scope);
-			return { element, open: () => { opened++; } };
-		}));
+		disposables.add(
+			registerOnboardingTargetProvider('test.control', scope => {
+				scopes.push(scope);
+				return {
+					element,
+					open: () => {
+						opened++;
+					}
+				};
+			})
+		);
 		const target = resolveOnboardingTarget(mainWindow, 'test.control', 'prepared');
 		const openedBefore = opened;
 		await target?.open?.();
 
-		assert.deepStrictEqual({ correctElement: target?.element === element, marked: element.hasAttribute(ONBOARDING_TARGET_ATTR), scopes, openedBefore, opened }, {
-			correctElement: true,
-			marked: false,
-			scopes: ['prepared', 'prepared'],
-			openedBefore: 0,
-			opened: 1,
-		});
+		assert.deepStrictEqual(
+			{ correctElement: target?.element === element, marked: element.hasAttribute(ONBOARDING_TARGET_ATTR), scopes, openedBefore, opened },
+			{
+				correctElement: true,
+				marked: false,
+				scopes: ['prepared', 'prepared'],
+				openedBefore: 0,
+				opened: 1
+			}
+		);
 	});
 
 	test('a provider that cannot resolve the requested scope does not fall back to a marked control', () => {
@@ -64,11 +79,14 @@ suite('Onboarding target providers', () => {
 			}
 			const target = resolveOnboardingTarget(mainWindow, 'test.focus');
 			target?.focusTarget?.focus();
-			assert.deepStrictEqual({
-				visualTarget: target?.element === element,
-				focusTarget: target?.focusTarget === focusTarget,
-				focused: mainWindow.document.activeElement === focusElement,
-			}, { visualTarget: true, focusTarget: true, focused: true });
+			assert.deepStrictEqual(
+				{
+					visualTarget: target?.element === element,
+					focusTarget: target?.focusTarget === focusTarget,
+					focused: mainWindow.document.activeElement === focusElement
+				},
+				{ visualTarget: true, focusTarget: true, focused: true }
+			);
 		});
 
 		test(`exposes the activation event from the ${owner}`, () => {
@@ -92,17 +110,22 @@ suite('Onboarding target providers', () => {
 		const element = createTarget();
 		const selected = disposables.add(new Emitter<Promise<boolean>>());
 		const activated = disposables.add(new Emitter<void>());
-		disposables.add(registerOnboardingTargetProvider('test.control', () => ({
-			element,
-			onDidSelect: selected.event,
-			onDidActivate: activated.event,
-		})));
+		disposables.add(
+			registerOnboardingTargetProvider('test.control', () => ({
+				element,
+				onDidSelect: selected.event,
+				onDidActivate: activated.event
+			}))
+		);
 		const target = resolveOnboardingTarget(mainWindow, 'test.control');
 
-		assert.deepStrictEqual({ onDidSelect: target?.onDidSelect, onDidActivate: target?.onDidActivate }, {
-			onDidSelect: selected.event,
-			onDidActivate: activated.event,
-		});
+		assert.deepStrictEqual(
+			{ onDidSelect: target?.onDidSelect, onDidActivate: target?.onDidActivate },
+			{
+				onDidSelect: selected.event,
+				onDidActivate: activated.event
+			}
+		);
 	});
 
 	test('ignores hidden, detached and other-window controls', () => {
@@ -122,7 +145,13 @@ suite('Onboarding target providers', () => {
 	test('restores marked-target behavior when the provider is disposed', async () => {
 		const element = createTarget();
 		let opened = 0;
-		disposables.add(markOnboardingTarget(element, 'test.control', { open: () => { opened++; } }));
+		disposables.add(
+			markOnboardingTarget(element, 'test.control', {
+				open: () => {
+					opened++;
+				}
+			})
+		);
 		const provider = disposables.add(registerOnboardingTargetProvider('test.control', () => undefined));
 		provider.dispose();
 		const target = resolveOnboardingTarget(mainWindow, 'test.control');
@@ -136,7 +165,9 @@ suite('Onboarding target providers', () => {
 		let opened = 0;
 		const resolve = () => ({
 			element,
-			open: () => { opened++; },
+			open: () => {
+				opened++;
+			}
 		});
 		const provider = disposables.add(registerOnboardingTargetProvider('test.control', resolve));
 		const target = resolveOnboardingTarget(mainWindow, 'test.control');
@@ -150,10 +181,14 @@ suite('Onboarding target providers', () => {
 	test('does not open a control that its owner has replaced', async () => {
 		let element = createTarget();
 		let opened = 0;
-		disposables.add(registerOnboardingTargetProvider('test.control', () => ({
-			element,
-			open: () => { opened++; },
-		})));
+		disposables.add(
+			registerOnboardingTargetProvider('test.control', () => ({
+				element,
+				open: () => {
+					opened++;
+				}
+			}))
+		);
 		const oldTarget = resolveOnboardingTarget(mainWindow, 'test.control');
 		element = createTarget();
 		await oldTarget?.open?.();

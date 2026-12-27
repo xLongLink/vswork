@@ -20,7 +20,7 @@ import { localize } from '../../../../nls.js';
 
 export class TaskWorkspaceTrustError extends Error {
 	constructor() {
-		super(localize('task.workspaceTrustRevoked', "Task execution was cancelled because the workspace is no longer trusted."));
+		super(localize('task.workspaceTrustRevoked', 'Task execution was cancelled because the workspace is no longer trusted.'));
 	}
 }
 
@@ -58,15 +58,31 @@ export class VerifiedTask {
 
 	public verify(): boolean {
 		let verified = false;
-		if (this.trigger && this.resolvedVariables && this.workspaceFolder && (this.shellLaunchConfig !== undefined)) {
+		if (this.trigger && this.resolvedVariables && this.workspaceFolder && this.shellLaunchConfig !== undefined) {
 			verified = true;
 		}
 		return verified;
 	}
 
-	public getVerifiedTask(): { task: Task; resolver: ITaskResolver; trigger: string; resolvedVariables: IResolvedVariables; systemInfo: ITaskSystemInfo; workspaceFolder: IWorkspaceFolder; shellLaunchConfig: IShellLaunchConfig } {
+	public getVerifiedTask(): {
+		task: Task;
+		resolver: ITaskResolver;
+		trigger: string;
+		resolvedVariables: IResolvedVariables;
+		systemInfo: ITaskSystemInfo;
+		workspaceFolder: IWorkspaceFolder;
+		shellLaunchConfig: IShellLaunchConfig;
+	} {
 		if (this.verify()) {
-			return { task: this.task, resolver: this.resolver, trigger: this.trigger, resolvedVariables: this.resolvedVariables!, systemInfo: this.systemInfo!, workspaceFolder: this.workspaceFolder!, shellLaunchConfig: this.shellLaunchConfig! };
+			return {
+				task: this.task,
+				resolver: this.resolver,
+				trigger: this.trigger,
+				resolvedVariables: this.resolvedVariables!,
+				systemInfo: this.systemInfo!,
+				workspaceFolder: this.workspaceFolder!,
+				shellLaunchConfig: this.shellLaunchConfig!
+			};
 		} else {
 			throw new Error('VerifiedTask was not checked. verify must be checked before getVerifiedTask.');
 		}

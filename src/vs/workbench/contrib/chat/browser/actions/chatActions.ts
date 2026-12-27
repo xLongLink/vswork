@@ -63,7 +63,14 @@ import { ISCMHistoryItemChangeRangeVariableEntry, ISCMHistoryItemChangeVariableE
 import { IChatRequestViewModel, IChatResponseViewModel, isRequestVM } from '../../common/model/chatViewModel.js';
 import { IChatViewHostService } from '../chatViewHost.js';
 import { IChatWidgetHistoryService } from '../../common/widget/chatWidgetHistoryService.js';
-import { ChatAgentLocation, ChatConfiguration, ChatModeKind, ChatProgressAnimation, ChatProgressVerbosity, getDefaultNewChatSessionTypeAndReason } from '../../common/constants.js';
+import {
+	ChatAgentLocation,
+	ChatConfiguration,
+	ChatModeKind,
+	ChatProgressAnimation,
+	ChatProgressVerbosity,
+	getDefaultNewChatSessionTypeAndReason
+} from '../../common/constants.js';
 import { ILanguageModelChatSelector, ILanguageModelsService } from '../../common/languageModels.js';
 import { CopilotUsageExtensionFeatureId } from '../../common/languageModelStats.js';
 import { ILanguageModelToolsConfirmationService } from '../../common/tools/languageModelToolsConfirmationService.js';
@@ -103,7 +110,12 @@ export const INSERT_FORK_CONVERSATION_COMMAND_ID = 'workbench.action.chat.insert
 export const INSERT_TROUBLESHOOT_COMMAND_ID = 'workbench.action.chat.insertTroubleshootCommand';
 
 /** Opens a customization request using skills only when the destination chat is Local. */
-export async function openCustomizationChat(accessor: ServicesAccessor, type: PromptsType | 'init', workspaceFolder?: URI, preferences?: string): Promise<void> {
+export async function openCustomizationChat(
+	accessor: ServicesAccessor,
+	type: PromptsType | 'init',
+	workspaceFolder?: URI,
+	preferences?: string
+): Promise<void> {
 	const commandService = accessor.get(ICommandService);
 	const widgetService = accessor.get(IChatWidgetService);
 	const widget = await widgetService.revealWidget();
@@ -114,38 +126,62 @@ export async function openCustomizationChat(accessor: ServicesAccessor, type: Pr
 	const sessionResource = widget.viewModel?.sessionResource;
 	let query: string;
 	if (sessionResource && getChatSessionType(sessionResource) === localChatSessionType) {
-		query = type === 'init' ? preferences ? `/init ${preferences}` : '/init' : `/create-${type} `;
+		query = type === 'init' ? (preferences ? `/init ${preferences}` : '/init') : `/create-${type} `;
 	} else {
-		const documentationUrl = type === PromptsType.hook ? COPILOT_HOOKS_REFERENCE_URL : getDocumentationUrl(type === 'init' ? PromptsType.instructions : type);
+		const documentationUrl =
+			type === PromptsType.hook ? COPILOT_HOOKS_REFERENCE_URL : getDocumentationUrl(type === 'init' ? PromptsType.instructions : type);
 		const documentationResource = URI.parse(documentationUrl);
 		widget.attachmentModel.addContext({
 			kind: 'generic',
 			id: documentationUrl,
-			name: localize('generateCustomization.documentation', "Documentation"),
+			name: localize('generateCustomization.documentation', 'Documentation'),
 			icon: Codicon.book,
 			value: documentationResource,
-			references: [{ reference: documentationResource, kind: 'reference' }],
+			references: [{ reference: documentationResource, kind: 'reference' }]
 		});
 		switch (type) {
 			case 'init':
 				query = preferences
-					? localize('generateCustomizations.request', "Generate agent customizations. {0}", preferences)
-					: localize('generateInstructions.request', "Analyze this codebase and create agent instructions for it. Follow the attached documentation.");
+					? localize('generateCustomizations.request', 'Generate agent customizations. {0}', preferences)
+					: localize(
+							'generateInstructions.request',
+							'Analyze this codebase and create agent instructions for it. Follow the attached documentation.'
+						);
 				break;
 			case PromptsType.instructions:
-				query = localize('generateOnDemandInstructions.request', "Create a new on-demand instructions file. Ask me for the instructions name and purpose and user or workspace location. Do not ask further but come up with a first draft. Check {0}. Finish with a file link to the generated instructions.\n", documentationUrl);
+				query = localize(
+					'generateOnDemandInstructions.request',
+					'Create a new on-demand instructions file. Ask me for the instructions name and purpose and user or workspace location. Do not ask further but come up with a first draft. Check {0}. Finish with a file link to the generated instructions.\n',
+					documentationUrl
+				);
 				break;
 			case PromptsType.prompt:
-				query = localize('generatePrompt.request', "Create a new reusable prompt file. Ask me for the prompt name and purpose and user or workspace location. Do not ask further but come up with a first draft. Check {0}. Finish with a file link to the generated prompt.\n", documentationUrl);
+				query = localize(
+					'generatePrompt.request',
+					'Create a new reusable prompt file. Ask me for the prompt name and purpose and user or workspace location. Do not ask further but come up with a first draft. Check {0}. Finish with a file link to the generated prompt.\n',
+					documentationUrl
+				);
 				break;
 			case PromptsType.skill:
-				query = localize('generateSkill.request', "Create a new skill with a SKILL.md file. Ask me for the skill name and purpose and user or workspace location. Do not ask further but come up with a first draft. Check {0}. Finish with a file link to the generated skill.\n", documentationUrl);
+				query = localize(
+					'generateSkill.request',
+					'Create a new skill with a SKILL.md file. Ask me for the skill name and purpose and user or workspace location. Do not ask further but come up with a first draft. Check {0}. Finish with a file link to the generated skill.\n',
+					documentationUrl
+				);
 				break;
 			case PromptsType.agent:
-				query = localize('generateAgent.request', "Create a new custom agent file. Ask me for the agent name and purpose and user or workspace location. Do not ask further but come up with a first draft. Check {0}. Finish with a file link to the generated agent.\n", documentationUrl);
+				query = localize(
+					'generateAgent.request',
+					'Create a new custom agent file. Ask me for the agent name and purpose and user or workspace location. Do not ask further but come up with a first draft. Check {0}. Finish with a file link to the generated agent.\n',
+					documentationUrl
+				);
 				break;
 			case PromptsType.hook:
-				query = localize('generateHook.request', "Create a new hook in the GitHub Copilot hooks format. Ask me for the hook name and purpose and user or workspace location. Do not ask further but come up with a first draft. Put a workspace hook in a .json file in .github/hooks at the root of the git repository, and a user hook in the hooks folder of the Copilot home: ~/.copilot/hooks by default, or $COPILOT_HOME/hooks when COPILOT_HOME is set. Follow {0}: use \"version\": 1 and camelCase event names such as preToolUse, not PascalCase names such as PreToolUse. Finish with a file link to the generated hook.\n", documentationUrl);
+				query = localize(
+					'generateHook.request',
+					'Create a new hook in the GitHub Copilot hooks format. Ask me for the hook name and purpose and user or workspace location. Do not ask further but come up with a first draft. Put a workspace hook in a .json file in .github/hooks at the root of the git repository, and a user hook in the hooks folder of the Copilot home: ~/.copilot/hooks by default, or $COPILOT_HOME/hooks when COPILOT_HOME is set. Follow {0}: use "version": 1 and camelCase event names such as preToolUse, not PascalCase names such as PreToolUse. Finish with a file link to the generated hook.\n',
+					documentationUrl
+				);
 				break;
 		}
 	}
@@ -154,14 +190,14 @@ export async function openCustomizationChat(accessor: ServicesAccessor, type: Pr
 		mode: 'agent',
 		query,
 		isPartialQuery: type !== 'init',
-		attachFiles: workspaceFolder ? [workspaceFolder] : undefined,
+		attachFiles: workspaceFolder ? [workspaceFolder] : undefined
 	} satisfies IChatViewOpenOptions);
 }
 
 const defaultChat = {
 	provider: product.defaultChatAgent?.provider ?? { enterprise: { id: '' } },
 	completionsAdvancedSetting: product.defaultChatAgent?.completionsAdvancedSetting ?? '',
-	completionsMenuCommand: product.defaultChatAgent?.completionsMenuCommand ?? '',
+	completionsMenuCommand: product.defaultChatAgent?.completionsMenuCommand ?? ''
 };
 
 /** Options of `workbench.action.newChatWindow`. */
@@ -190,24 +226,28 @@ function waitForChatMode(widget: IChatWidget, widgetService: IChatWidgetService,
 			resolve(mode);
 		};
 		const modesListener = store.add(new MutableDisposable());
-		store.add(autorun(reader => {
-			const modes = widget.input.currentChatModesObs.read(reader);
-			modesListener.value = modes.onDidChange(() => {
+		store.add(
+			autorun(reader => {
+				const modes = widget.input.currentChatModesObs.read(reader);
+				modesListener.value = modes.onDidChange(() => {
+					const mode = modes.findModeByName(name);
+					if (mode) {
+						settle(mode);
+					}
+				});
 				const mode = modes.findModeByName(name);
 				if (mode) {
 					settle(mode);
 				}
-			});
-			const mode = modes.findModeByName(name);
-			if (mode) {
-				settle(mode);
-			}
-		}));
-		store.add(widgetService.onDidRemoveWidget(removed => {
-			if (removed === widget) {
-				settle(undefined);
-			}
-		}));
+			})
+		);
+		store.add(
+			widgetService.onDidRemoveWidget(removed => {
+				if (removed === widget) {
+					settle(undefined);
+				}
+			})
+		);
 		disposableTimeout(() => settle(undefined), timeoutMs, store);
 	});
 }
@@ -334,29 +374,34 @@ function requiresLocalChat(opts: IChatViewOpenOptions | undefined, mode: IChatMo
 }
 
 abstract class OpenChatGlobalAction extends Action2 {
-	constructor(overrides: Pick<ICommandPaletteOptions, 'keybinding' | 'title' | 'id' | 'menu'>, private readonly mode?: IChatMode, precondition?: ContextKeyExpression) {
+	constructor(
+		overrides: Pick<ICommandPaletteOptions, 'keybinding' | 'title' | 'id' | 'menu'>,
+		private readonly mode?: IChatMode,
+		precondition?: ContextKeyExpression
+	) {
 		super({
 			...overrides,
 			icon: Codicon.chatSparkle,
 			f1: true,
 			category: CHAT_CATEGORY,
-			precondition: ContextKeyExpr.and(
-				ChatContextKeys.Setup.hidden.negate(),
-				ChatContextKeys.Setup.disabledInWorkspace.negate(),
-				precondition,
-			)
+			precondition: ContextKeyExpr.and(ChatContextKeys.Setup.hidden.negate(), ChatContextKeys.Setup.disabledInWorkspace.negate(), precondition)
 		});
 	}
 
-	override async run(accessor: ServicesAccessor, opts?: string | IChatViewOpenOptions): Promise<IChatAgentResult & { type?: 'confirmation' } | undefined> {
+	override async run(accessor: ServicesAccessor, opts?: string | IChatViewOpenOptions): Promise<(IChatAgentResult & { type?: 'confirmation' }) | undefined> {
 		opts = typeof opts === 'string' ? { query: opts } : opts;
 
 		const widgetService = accessor.get(IChatWidgetService);
 		// The Agents view shows sessions, not local chat: what only local chat serves is not available there. The Ask and Edit
 		// mode actions are disabled by their precondition; this covers what a precondition cannot see, the arguments, such as
 		// a mode or a chat participant that the caller asks for.
-		if (accessor.get(IContextKeyService).getContextKeyValue<boolean>(ChatContextKeys.agentsViewActive.key) && requiresLocalChat(opts, this.mode, accessor.get(IChatAgentService))) {
-			accessor.get(INotificationService).info(localize('chat.localChatUnavailable', "Ask and Edit modes and chat participants are not available while the Agents view is enabled."));
+		if (
+			accessor.get(IContextKeyService).getContextKeyValue<boolean>(ChatContextKeys.agentsViewActive.key) &&
+			requiresLocalChat(opts, this.mode, accessor.get(IChatAgentService))
+		) {
+			accessor
+				.get(INotificationService)
+				.info(localize('chat.localChatUnavailable', 'Ask and Edit modes and chat participants are not available while the Agents view is enabled.'));
 			return;
 		}
 
@@ -412,7 +457,7 @@ abstract class OpenChatGlobalAction extends Action2 {
 				allTools,
 				allToolSets,
 				toolsInclude: opts.toolsInclude,
-				toolsExclude: opts.toolsExclude,
+				toolsExclude: opts.toolsExclude
 			});
 
 			for (const identifier of result.unknownIdentifiers) {
@@ -475,7 +520,7 @@ abstract class OpenChatGlobalAction extends Action2 {
 
 				const [historyItemStart, historyItemEnd] = await Promise.all([
 					historyProvider.resolveHistoryItem(historyItemChangeRange.start.historyItemId),
-					historyProvider.resolveHistoryItem(historyItemChangeRange.end.historyItemId),
+					historyProvider.resolveHistoryItem(historyItemChangeRange.end.historyItemId)
 				]);
 				if (!historyItemStart || !historyItemEnd) {
 					continue;
@@ -513,7 +558,6 @@ abstract class OpenChatGlobalAction extends Action2 {
 		let resp: Promise<IChatResponseModel | undefined> | undefined;
 
 		if (opts?.query) {
-
 			if (opts.isPartialQuery) {
 				// Wait until the model is restored before setting the input, or it will be cleared when the model is restored.
 				// The view model may never change, such as when the chat cannot load, so don't wait for it forever.
@@ -573,9 +617,7 @@ abstract class OpenChatGlobalAction extends Action2 {
 							// Check if the pending confirmation is a question carousel that will be auto-replied.
 							// Only question carousels are auto-replied; other confirmation types (tool approvals,
 							// elicitations, etc.) should cause us to resolve immediately.
-							const hasPendingQuestionCarousel = response.response.value.some(
-								part => part.kind === 'questionCarousel' && !part.isUsed
-							);
+							const hasPendingQuestionCarousel = response.response.value.some(part => part.kind === 'questionCarousel' && !part.isUsed);
 							if (autoReplyEnabled && hasPendingQuestionCarousel) {
 								// Auto-reply will handle this question carousel, keep waiting
 								return;
@@ -597,12 +639,19 @@ abstract class OpenChatGlobalAction extends Action2 {
 		return undefined;
 	}
 
-	private async handleSwitchToMode(switchToMode: IChatMode, chatWidget: IChatWidget, instaService: IInstantiationService, commandService: ICommandService): Promise<void> {
+	private async handleSwitchToMode(
+		switchToMode: IChatMode,
+		chatWidget: IChatWidget,
+		instaService: IInstantiationService,
+		commandService: ICommandService
+	): Promise<void> {
 		const currentMode = chatWidget.input.currentModeKind;
 
 		if (switchToMode) {
 			const model = chatWidget.viewModel?.model;
-			const chatModeCheck = model ? await instaService.invokeFunction(handleModeSwitch, currentMode, switchToMode.kind, model.getRequests().length, model) : { needToClearSession: false };
+			const chatModeCheck = model
+				? await instaService.invokeFunction(handleModeSwitch, currentMode, switchToMode.kind, model.getRequests().length, model)
+				: { needToClearSession: false };
 			if (!chatModeCheck) {
 				return;
 			}
@@ -622,11 +671,15 @@ async function waitForDefaultAgent(chatAgentService: IChatAgentService, mode: Ch
 	}
 
 	await Promise.race([
-		Event.toPromise(Event.filter(chatAgentService.onDidChangeAgents, () => {
-			const defaultAgent = chatAgentService.getDefaultAgent(ChatAgentLocation.Chat, mode);
-			return Boolean(defaultAgent);
-		})),
-		timeout(60_000).then(() => { throw new Error('Timed out waiting for default agent'); })
+		Event.toPromise(
+			Event.filter(chatAgentService.onDidChangeAgents, () => {
+				const defaultAgent = chatAgentService.getDefaultAgent(ChatAgentLocation.Chat, mode);
+				return Boolean(defaultAgent);
+			})
+		),
+		timeout(60_000).then(() => {
+			throw new Error('Timed out waiting for default agent');
+		})
 	]);
 }
 
@@ -652,14 +705,14 @@ function getPendingConfirmationInfo(response: IChatResponseModel): IChatPendingC
 				return {
 					type: 'confirmation',
 					kind: 'toolInvocation',
-					toolId: part.toolId,
+					toolId: part.toolId
 				};
 			}
 			if (state.type === IChatToolInvocation.StateKind.WaitingForPostApproval) {
 				return {
 					type: 'confirmation',
 					kind: 'toolPostApproval',
-					toolId: part.toolId,
+					toolId: part.toolId
 				};
 			}
 		}
@@ -668,14 +721,14 @@ function getPendingConfirmationInfo(response: IChatResponseModel): IChatPendingC
 				type: 'confirmation',
 				kind: 'confirmation',
 				title: part.title,
-				data: part.data,
+				data: part.data
 			};
 		}
 		if (part.kind === 'questionCarousel' && !part.isUsed) {
 			return {
 				type: 'confirmation',
 				kind: 'questionCarousel',
-				questions: part.questions,
+				questions: part.questions
 			};
 		}
 		if (part.kind === 'elicitation2' && part.state.get() === ElicitationState.Pending) {
@@ -683,7 +736,7 @@ function getPendingConfirmationInfo(response: IChatResponseModel): IChatPendingC
 			return {
 				type: 'confirmation',
 				kind: 'elicitation',
-				title: typeof title === 'string' ? title : title.value,
+				title: typeof title === 'string' ? title : title.value
 			};
 		}
 	}
@@ -694,7 +747,7 @@ class PrimaryOpenChatGlobalAction extends OpenChatGlobalAction {
 	constructor() {
 		super({
 			id: CHAT_OPEN_ACTION_ID,
-			title: localize2('openChat', "Open Chat"),
+			title: localize2('openChat', 'Open Chat'),
 			keybinding: {
 				weight: KeybindingWeight.WorkbenchContrib,
 				primary: KeyMod.CtrlCmd | KeyMod.Alt | KeyCode.KeyI,
@@ -702,11 +755,13 @@ class PrimaryOpenChatGlobalAction extends OpenChatGlobalAction {
 					primary: KeyMod.CtrlCmd | KeyMod.WinCtrl | KeyCode.KeyI
 				}
 			},
-			menu: [{
-				id: MenuId.ChatTitleBarMenu,
-				group: 'a_open',
-				order: 1
-			}]
+			menu: [
+				{
+					id: MenuId.ChatTitleBarMenu,
+					group: 'a_open',
+					order: 1
+				}
+			]
 		});
 	}
 }
@@ -717,11 +772,15 @@ export function getOpenChatActionIdForMode(mode: IChatMode): string {
 
 export abstract class ModeOpenChatGlobalAction extends OpenChatGlobalAction {
 	constructor(mode: IChatMode, keybinding?: ICommandPaletteOptions['keybinding']) {
-		super({
-			id: getOpenChatActionIdForMode(mode),
-			title: localize2('openChatMode', "Open Chat ({0})", mode.label.get()),
-			keybinding
-		}, mode, mode.kind === ChatModeKind.Ask || mode.kind === ChatModeKind.Edit ? ChatContextKeys.agentsViewActive.negate() : undefined);
+		super(
+			{
+				id: getOpenChatActionIdForMode(mode),
+				title: localize2('openChatMode', 'Open Chat ({0})', mode.label.get()),
+				keybinding
+			},
+			mode,
+			mode.kind === ChatModeKind.Ask || mode.kind === ChatModeKind.Edit ? ChatContextKeys.agentsViewActive.negate() : undefined
+		);
 	}
 }
 
@@ -732,49 +791,59 @@ export function registerChatViewModeActions(): IDisposable {
 	const store = new DisposableStore();
 
 	for (const [order, { mode, title }] of [
-		{ mode: ChatProgressVerbosity.Compact, title: localize2('chat.viewMode.compact', "Compact") },
-		{ mode: ChatProgressVerbosity.Verbose, title: localize2('chat.viewMode.verbose', "Verbose") },
-		{ mode: ChatProgressVerbosity.Conversation, title: localize2('chat.viewMode.conversation', "Conversation") },
+		{ mode: ChatProgressVerbosity.Compact, title: localize2('chat.viewMode.compact', 'Compact') },
+		{ mode: ChatProgressVerbosity.Verbose, title: localize2('chat.viewMode.verbose', 'Verbose') },
+		{ mode: ChatProgressVerbosity.Conversation, title: localize2('chat.viewMode.conversation', 'Conversation') }
 	].entries()) {
-		store.add(registerAction2(class extends Action2 {
-			constructor() {
-				super({
-					id: `workbench.action.chat.viewMode.${mode}`,
-					title,
-					category: CHAT_CATEGORY,
-					precondition: ChatContextKeys.enabled,
-					toggled: ContextKeyExpr.and(
-						ContextKeyExpr.notEquals(`config.${ChatConfiguration.PersistentProgress}`, ChatProgressAnimation.Off),
-						ContextKeyExpr.equals(`config.${ChatConfiguration.PersistentProgressVerbosity}`, mode),
-					),
-					menu: {
-						id: MenuId.ChatViewMode,
-						group: '1_state',
-						order,
-						when: ChatContextKeys.enabled,
-					},
-				});
-			}
+		store.add(
+			registerAction2(
+				class extends Action2 {
+					constructor() {
+						super({
+							id: `workbench.action.chat.viewMode.${mode}`,
+							title,
+							category: CHAT_CATEGORY,
+							precondition: ChatContextKeys.enabled,
+							toggled: ContextKeyExpr.and(
+								ContextKeyExpr.notEquals(`config.${ChatConfiguration.PersistentProgress}`, ChatProgressAnimation.Off),
+								ContextKeyExpr.equals(`config.${ChatConfiguration.PersistentProgressVerbosity}`, mode)
+							),
+							menu: {
+								id: MenuId.ChatViewMode,
+								group: '1_state',
+								order,
+								when: ChatContextKeys.enabled
+							}
+						});
+					}
 
-			override async run(accessor: ServicesAccessor): Promise<void> {
-				const configurationService = accessor.get(IConfigurationService);
-				const updatePreference = (key: ChatConfiguration, value: string) => configurationService.updateValue(key, value,
-					configurationService.inspect(key).workspaceValue === undefined ? ConfigurationTarget.USER : ConfigurationTarget.WORKSPACE);
-				await updatePreference(ChatConfiguration.PersistentProgressVerbosity, mode);
-				if (configurationService.getValue<string>(ChatConfiguration.PersistentProgress) === ChatProgressAnimation.Off) {
-					await updatePreference(ChatConfiguration.PersistentProgress, ChatProgressAnimation.Draw);
+					override async run(accessor: ServicesAccessor): Promise<void> {
+						const configurationService = accessor.get(IConfigurationService);
+						const updatePreference = (key: ChatConfiguration, value: string) =>
+							configurationService.updateValue(
+								key,
+								value,
+								configurationService.inspect(key).workspaceValue === undefined ? ConfigurationTarget.USER : ConfigurationTarget.WORKSPACE
+							);
+						await updatePreference(ChatConfiguration.PersistentProgressVerbosity, mode);
+						if (configurationService.getValue<string>(ChatConfiguration.PersistentProgress) === ChatProgressAnimation.Off) {
+							await updatePreference(ChatConfiguration.PersistentProgress, ChatProgressAnimation.Draw);
+						}
+					}
 				}
-			}
-		}));
+			)
+		);
 	}
 
-	store.add(MenuRegistry.appendMenuItem(MenuId.ViewTitle, {
-		submenu: MenuId.ChatViewMode,
-		title: localize2('chat.viewMode', "View Mode"),
-		group: '3_configure',
-		order: 14,
-		when: ContextKeyExpr.and(ChatContextKeys.enabled, ContextKeyExpr.equals('view', ChatViewId)),
-	}));
+	store.add(
+		MenuRegistry.appendMenuItem(MenuId.ViewTitle, {
+			submenu: MenuId.ChatViewMode,
+			title: localize2('chat.viewMode', 'View Mode'),
+			group: '3_configure',
+			order: 14,
+			when: ContextKeyExpr.and(ChatContextKeys.enabled, ContextKeyExpr.equals('view', ChatViewId))
+		})
+	);
 
 	return store;
 }
@@ -788,921 +857,1071 @@ export function registerChatActions() {
 		const resolved = getDefaultNewChatSessionTypeAndReason(accessor);
 		return {
 			resource: getNewChatSessionResource(resolved.sessionType),
-			options: { pinned: true, sessionTypeSelectionReason: resolved.selectionReason },
+			options: { pinned: true, sessionTypeSelectionReason: resolved.selectionReason }
 		};
 	}
 
 	registerAction2(PrimaryOpenChatGlobalAction);
-	registerAction2(class extends ModeOpenChatGlobalAction {
-		constructor() { super(ChatMode.Ask); }
-	});
-	registerAction2(class extends ModeOpenChatGlobalAction {
-		constructor() {
-			super(ChatMode.Agent, {
-				when: ContextKeyExpr.has(`config.${ChatConfiguration.AgentEnabled}`),
-				weight: KeybindingWeight.WorkbenchContrib,
-				primary: KeyMod.CtrlCmd | KeyMod.Shift | KeyCode.KeyI,
-				linux: {
-					primary: KeyMod.CtrlCmd | KeyMod.Alt | KeyMod.Shift | KeyCode.KeyI
-				}
-			},);
-		}
-	});
-	registerAction2(class extends ModeOpenChatGlobalAction {
-		constructor() { super(ChatMode.Edit); }
-	});
-
-	registerAction2(class ToggleChatAction extends Action2 {
-		constructor() {
-			super({
-				id: TOGGLE_CHAT_ACTION_ID,
-				title: localize2('toggleChat', "Toggle Chat"),
-				category: CHAT_CATEGORY
-			});
-		}
-
-		async run(accessor: ServicesAccessor) {
-			const widgetService = accessor.get(IChatWidgetService);
-			if (await accessor.get(IChatViewHostService).toggle()) {
-				(await widgetService.revealWidget())?.focusInput();
+	registerAction2(
+		class extends ModeOpenChatGlobalAction {
+			constructor() {
+				super(ChatMode.Ask);
 			}
 		}
-	});
-
-
-	registerAction2(class NewChatEditorAction extends Action2 {
-		constructor() {
-			super({
-				id: ACTION_ID_OPEN_CHAT,
-				title: localize2('interactiveSession.open', "New Chat Editor"),
-				icon: Codicon.plus,
-				f1: true,
-				category: CHAT_CATEGORY,
-				precondition: ChatContextKeys.enabled,
-				keybinding: {
+	);
+	registerAction2(
+		class extends ModeOpenChatGlobalAction {
+			constructor() {
+				super(ChatMode.Agent, {
+					when: ContextKeyExpr.has(`config.${ChatConfiguration.AgentEnabled}`),
 					weight: KeybindingWeight.WorkbenchContrib,
-					primary: KeyMod.CtrlCmd | KeyCode.KeyN,
-					when: ContextKeyExpr.and(ChatContextKeys.inChatSession, ChatContextKeys.inChatEditor)
-				},
-				menu: [{
-					id: MenuId.ChatTitleBarMenu,
-					group: 'b_new',
-					order: 0
-				}, {
-					id: MenuId.ChatNewMenu,
-					group: '2_new',
-					order: 2
-				}, {
-					id: MenuId.EditorTitle,
-					group: 'navigation',
-					when: ContextKeyExpr.and(ActiveEditorContext.isEqualTo(ChatEditorInput.EditorID), NewTabButtonHidden, ChatContextKeys.newChatButtonExperimentIcon.notEqualsTo('copilot'), ChatContextKeys.newChatButtonExperimentIcon.notEqualsTo('new-session'), ChatContextKeys.newChatButtonExperimentIcon.notEqualsTo('comment')),
-					order: 1
-				}],
-			});
-		}
-
-		async run(accessor: ServicesAccessor) {
-			const widgetService = accessor.get(IChatWidgetService);
-			const input = getNewChatEditorInput(accessor);
-			await widgetService.openSession(input.resource, ACTIVE_GROUP, input.options);
-		}
-	});
-
-	registerAction2(class NewChatEditorFromNewTabButtonAction extends NewTabButtonEntryAction {
-		constructor() {
-			super({
-				id: ACTION_ID_OPEN_CHAT + '.fromNewTabButton',
-				title: localize2('interactiveSession.open', "New Chat Editor"),
-				icon: Codicon.commentDiscussion,
-				order: 3,
-				when: ChatContextKeys.enabled
-			});
-		}
-
-		protected override openTab(accessor: ServicesAccessor, group: IEditorGroup, options: IEditorOptions): Promise<unknown> {
-			const widgetService = accessor.get(IChatWidgetService);
-			const input = getNewChatEditorInput(accessor);
-			return widgetService.openSession(input.resource, group, { ...input.options, ...options });
-		}
-	});
-
-	registerAction2(class NewChatEditorCopilotIconAction extends Action2 {
-		constructor() {
-			super({
-				id: ACTION_ID_OPEN_CHAT + '.copilotIcon',
-				title: localize2('interactiveSession.open', "New Chat Editor"),
-				icon: Codicon.copilot,
-				f1: false,
-				category: CHAT_CATEGORY,
-				precondition: ChatContextKeys.enabled,
-				menu: [{
-					id: MenuId.EditorTitle,
-					group: 'navigation',
-					when: ContextKeyExpr.and(ActiveEditorContext.isEqualTo(ChatEditorInput.EditorID), NewTabButtonHidden, ChatContextKeys.newChatButtonExperimentIcon.isEqualTo('copilot')),
-					order: 1
-				}],
-			});
-		}
-
-		async run(accessor: ServicesAccessor) {
-			const widgetService = accessor.get(IChatWidgetService);
-			const input = getNewChatEditorInput(accessor);
-			await widgetService.openSession(input.resource, ACTIVE_GROUP, input.options);
-		}
-	});
-
-	registerAction2(class NewChatEditorNewSessionIconAction extends Action2 {
-		constructor() {
-			super({
-				id: ACTION_ID_OPEN_CHAT + '.newSessionIcon',
-				title: localize2('interactiveSession.open', "New Chat Editor"),
-				icon: Codicon.newSession,
-				f1: false,
-				category: CHAT_CATEGORY,
-				precondition: ChatContextKeys.enabled,
-				menu: [{
-					id: MenuId.EditorTitle,
-					group: 'navigation',
-					when: ContextKeyExpr.and(ActiveEditorContext.isEqualTo(ChatEditorInput.EditorID), NewTabButtonHidden, ChatContextKeys.newChatButtonExperimentIcon.isEqualTo('new-session')),
-					order: 1
-				}],
-			});
-		}
-
-		async run(accessor: ServicesAccessor) {
-			const widgetService = accessor.get(IChatWidgetService);
-			const input = getNewChatEditorInput(accessor);
-			await widgetService.openSession(input.resource, ACTIVE_GROUP, input.options);
-		}
-	});
-
-	registerAction2(class NewChatEditorCommentIconAction extends Action2 {
-		constructor() {
-			super({
-				id: ACTION_ID_OPEN_CHAT + '.commentIcon',
-				title: localize2('interactiveSession.open', "New Chat Editor"),
-				icon: Codicon.comment,
-				f1: false,
-				category: CHAT_CATEGORY,
-				precondition: ChatContextKeys.enabled,
-				menu: [{
-					id: MenuId.EditorTitle,
-					group: 'navigation',
-					when: ContextKeyExpr.and(ActiveEditorContext.isEqualTo(ChatEditorInput.EditorID), NewTabButtonHidden, ChatContextKeys.newChatButtonExperimentIcon.isEqualTo('comment')),
-					order: 1
-				}],
-			});
-		}
-
-		async run(accessor: ServicesAccessor) {
-			const widgetService = accessor.get(IChatWidgetService);
-			const input = getNewChatEditorInput(accessor);
-			await widgetService.openSession(input.resource, ACTIVE_GROUP, input.options);
-		}
-	});
-
-	registerAction2(class NewChatEditorToSideAction extends Action2 {
-		constructor() {
-			super({
-				id: 'workbench.action.openChatToSide',
-				title: localize2('interactiveSession.openToSide', "New Chat Editor to the Side"),
-				f1: true,
-				category: CHAT_CATEGORY,
-				precondition: ChatContextKeys.enabled,
-			});
-		}
-
-		async run(accessor: ServicesAccessor) {
-			const widgetService = accessor.get(IChatWidgetService);
-			const input = getNewChatEditorInput(accessor);
-			await widgetService.openSession(input.resource, SIDE_GROUP, input.options);
-		}
-	});
-
-	registerAction2(class NewChatWindowAction extends Action2 {
-		constructor() {
-			super({
-				id: `workbench.action.newChatWindow`,
-				title: localize2('interactiveSession.newChatWindow', "New Chat Window"),
-				f1: true,
-				category: CHAT_CATEGORY,
-				precondition: ChatContextKeys.enabled,
-				menu: [{
-					id: MenuId.ChatTitleBarMenu,
-					group: 'b_new',
-					order: 1
-				}, {
-					id: MenuId.ChatNewMenu,
-					group: '2_new',
-					order: 3
-				}]
-			});
-		}
-
-		async run(accessor: ServicesAccessor, options?: INewChatWindowOptions) {
-			const widgetService = accessor.get(IChatWidgetService);
-			const input = getNewChatEditorInput(accessor);
-			const widget = await widgetService.openSession(input.resource, AUX_WINDOW_GROUP, { ...input.options, auxiliary: { compact: true, bounds: { width: 640, height: 640 }, ...options?.auxiliary } });
-			if (!widget) {
-				return;
+					primary: KeyMod.CtrlCmd | KeyMod.Shift | KeyCode.KeyI,
+					linux: {
+						primary: KeyMod.CtrlCmd | KeyMod.Alt | KeyMod.Shift | KeyCode.KeyI
+					}
+				});
 			}
-			if (options?.query !== undefined) {
-				// Before waiting for the agent, so that what the user types meanwhile is kept.
-				widget.setInput(options.query);
+		}
+	);
+	registerAction2(
+		class extends ModeOpenChatGlobalAction {
+			constructor() {
+				super(ChatMode.Edit);
 			}
-			if (options?.mode) {
-				const mode = await waitForChatMode(widget, widgetService, options.mode, 5000);
-				if (mode) {
-					widget.input.setChatMode(mode.id, false);
+		}
+	);
+
+	registerAction2(
+		class ToggleChatAction extends Action2 {
+			constructor() {
+				super({
+					id: TOGGLE_CHAT_ACTION_ID,
+					title: localize2('toggleChat', 'Toggle Chat'),
+					category: CHAT_CATEGORY
+				});
+			}
+
+			async run(accessor: ServicesAccessor) {
+				const widgetService = accessor.get(IChatWidgetService);
+				if (await accessor.get(IChatViewHostService).toggle()) {
+					(await widgetService.revealWidget())?.focusInput();
 				}
 			}
 		}
-	});
+	);
 
-	registerAction2(class ClearChatInputHistoryAction extends Action2 {
-		constructor() {
-			super({
-				id: 'workbench.action.chat.clearInputHistory',
-				title: localize2('interactiveSession.clearHistory.label', "Clear Input History"),
-				precondition: ChatContextKeys.enabled,
-				category: CHAT_CATEGORY,
-				f1: true,
-			});
-		}
-		async run(accessor: ServicesAccessor, ...args: unknown[]) {
-			const historyService = accessor.get(IChatWidgetHistoryService);
-			historyService.clearHistory();
-		}
-	});
-
-	registerAction2(class FocusChatAction extends EditorAction2 {
-		constructor() {
-			super({
-				id: 'chat.action.focus',
-				title: localize2('actions.interactiveSession.focus', 'Focus Chat List'),
-				precondition: ContextKeyExpr.and(ChatContextKeys.inChatInput),
-				category: CHAT_CATEGORY,
-				keybinding: [
-					// On mac, require that the cursor is at the top of the input, to avoid stealing cmd+up to move the cursor to the top
-					{
-						when: ContextKeyExpr.and(ChatContextKeys.inputCursorAtTop, ChatContextKeys.inQuickChat.negate()),
-						primary: KeyMod.CtrlCmd | KeyCode.UpArrow,
-						weight: KeybindingWeight.EditorContrib,
-					},
-					// On win/linux, ctrl+up can always focus the chat list
-					{
-						when: ContextKeyExpr.and(ContextKeyExpr.or(IsWindowsContext, IsLinuxContext), ChatContextKeys.inQuickChat.negate()),
-						primary: KeyMod.CtrlCmd | KeyCode.UpArrow,
-						weight: KeybindingWeight.EditorContrib,
-					},
-					{
-						when: ContextKeyExpr.and(ChatContextKeys.inChatSession, ChatContextKeys.inQuickChat),
-						primary: KeyMod.CtrlCmd | KeyCode.DownArrow,
+	registerAction2(
+		class NewChatEditorAction extends Action2 {
+			constructor() {
+				super({
+					id: ACTION_ID_OPEN_CHAT,
+					title: localize2('interactiveSession.open', 'New Chat Editor'),
+					icon: Codicon.plus,
+					f1: true,
+					category: CHAT_CATEGORY,
+					precondition: ChatContextKeys.enabled,
+					keybinding: {
 						weight: KeybindingWeight.WorkbenchContrib,
-					}
-				]
-			});
-		}
+						primary: KeyMod.CtrlCmd | KeyCode.KeyN,
+						when: ContextKeyExpr.and(ChatContextKeys.inChatSession, ChatContextKeys.inChatEditor)
+					},
+					menu: [
+						{
+							id: MenuId.ChatTitleBarMenu,
+							group: 'b_new',
+							order: 0
+						},
+						{
+							id: MenuId.ChatNewMenu,
+							group: '2_new',
+							order: 2
+						},
+						{
+							id: MenuId.EditorTitle,
+							group: 'navigation',
+							when: ContextKeyExpr.and(
+								ActiveEditorContext.isEqualTo(ChatEditorInput.EditorID),
+								NewTabButtonHidden,
+								ChatContextKeys.newChatButtonExperimentIcon.notEqualsTo('copilot'),
+								ChatContextKeys.newChatButtonExperimentIcon.notEqualsTo('new-session'),
+								ChatContextKeys.newChatButtonExperimentIcon.notEqualsTo('comment')
+							),
+							order: 1
+						}
+					]
+				});
+			}
 
-		runEditorCommand(accessor: ServicesAccessor, editor: ICodeEditor): void | Promise<void> {
-			const editorUri = editor.getModel()?.uri;
-			if (editorUri) {
+			async run(accessor: ServicesAccessor) {
 				const widgetService = accessor.get(IChatWidgetService);
-				widgetService.getWidgetByInputUri(editorUri)?.focusResponseItem();
+				const input = getNewChatEditorInput(accessor);
+				await widgetService.openSession(input.resource, ACTIVE_GROUP, input.options);
 			}
 		}
-	});
+	);
 
-	registerAction2(class FocusMostRecentlyFocusedChatAction extends EditorAction2 {
-		constructor() {
-			super({
-				id: 'workbench.chat.action.focusLastFocused',
-				title: localize2('actions.interactiveSession.focusLastFocused', 'Focus Last Focused Chat List Item'),
-				precondition: ContextKeyExpr.and(ChatContextKeys.inChatInput),
-				category: CHAT_CATEGORY,
-				keybinding: [
-					// On mac, require that the cursor is at the top of the input, to avoid stealing cmd+up to move the cursor to the top
-					{
-						when: ContextKeyExpr.and(ChatContextKeys.inputCursorAtTop, ChatContextKeys.inQuickChat.negate()),
-						primary: KeyMod.CtrlCmd | KeyCode.UpArrow | KeyMod.Shift,
-						weight: KeybindingWeight.EditorContrib + 1,
-					},
-					// On win/linux, ctrl+up can always focus the chat list
-					{
-						when: ContextKeyExpr.and(ContextKeyExpr.or(IsWindowsContext, IsLinuxContext), ChatContextKeys.inQuickChat.negate()),
-						primary: KeyMod.CtrlCmd | KeyCode.UpArrow | KeyMod.Shift,
-						weight: KeybindingWeight.EditorContrib + 1,
-					},
-					{
-						when: ContextKeyExpr.and(ChatContextKeys.inChatSession, ChatContextKeys.inQuickChat),
-						primary: KeyMod.CtrlCmd | KeyCode.DownArrow | KeyMod.Shift,
-						weight: KeybindingWeight.WorkbenchContrib + 1,
-					}
-				]
-			});
-		}
+	registerAction2(
+		class NewChatEditorFromNewTabButtonAction extends NewTabButtonEntryAction {
+			constructor() {
+				super({
+					id: ACTION_ID_OPEN_CHAT + '.fromNewTabButton',
+					title: localize2('interactiveSession.open', 'New Chat Editor'),
+					icon: Codicon.commentDiscussion,
+					order: 3,
+					when: ChatContextKeys.enabled
+				});
+			}
 
-		runEditorCommand(accessor: ServicesAccessor, editor: ICodeEditor): void | Promise<void> {
-			const editorUri = editor.getModel()?.uri;
-			if (editorUri) {
+			protected override openTab(accessor: ServicesAccessor, group: IEditorGroup, options: IEditorOptions): Promise<unknown> {
 				const widgetService = accessor.get(IChatWidgetService);
-				widgetService.getWidgetByInputUri(editorUri)?.focusResponseItem(true);
+				const input = getNewChatEditorInput(accessor);
+				return widgetService.openSession(input.resource, group, { ...input.options, ...options });
 			}
 		}
-	});
+	);
 
-	registerAction2(class FocusChatInputAction extends Action2 {
-		constructor() {
-			super({
-				id: 'workbench.action.chat.focusInput',
-				title: localize2('interactiveSession.focusInput.label', "Focus Chat Input"),
-				f1: false,
-				keybinding: [
-					{
-						primary: KeyMod.CtrlCmd | KeyCode.DownArrow,
-						weight: KeybindingWeight.WorkbenchContrib,
-						when: ContextKeyExpr.and(ChatContextKeys.inChatSession, ChatContextKeys.inChatInput.negate(), ChatContextKeys.inQuickChat.negate()),
-					},
-					{
-						when: ContextKeyExpr.and(ChatContextKeys.inChatSession, ChatContextKeys.inChatInput.negate(), ChatContextKeys.inQuickChat),
-						primary: KeyMod.CtrlCmd | KeyCode.UpArrow,
-						weight: KeybindingWeight.WorkbenchContrib,
+	registerAction2(
+		class NewChatEditorCopilotIconAction extends Action2 {
+			constructor() {
+				super({
+					id: ACTION_ID_OPEN_CHAT + '.copilotIcon',
+					title: localize2('interactiveSession.open', 'New Chat Editor'),
+					icon: Codicon.copilot,
+					f1: false,
+					category: CHAT_CATEGORY,
+					precondition: ChatContextKeys.enabled,
+					menu: [
+						{
+							id: MenuId.EditorTitle,
+							group: 'navigation',
+							when: ContextKeyExpr.and(
+								ActiveEditorContext.isEqualTo(ChatEditorInput.EditorID),
+								NewTabButtonHidden,
+								ChatContextKeys.newChatButtonExperimentIcon.isEqualTo('copilot')
+							),
+							order: 1
+						}
+					]
+				});
+			}
+
+			async run(accessor: ServicesAccessor) {
+				const widgetService = accessor.get(IChatWidgetService);
+				const input = getNewChatEditorInput(accessor);
+				await widgetService.openSession(input.resource, ACTIVE_GROUP, input.options);
+			}
+		}
+	);
+
+	registerAction2(
+		class NewChatEditorNewSessionIconAction extends Action2 {
+			constructor() {
+				super({
+					id: ACTION_ID_OPEN_CHAT + '.newSessionIcon',
+					title: localize2('interactiveSession.open', 'New Chat Editor'),
+					icon: Codicon.newSession,
+					f1: false,
+					category: CHAT_CATEGORY,
+					precondition: ChatContextKeys.enabled,
+					menu: [
+						{
+							id: MenuId.EditorTitle,
+							group: 'navigation',
+							when: ContextKeyExpr.and(
+								ActiveEditorContext.isEqualTo(ChatEditorInput.EditorID),
+								NewTabButtonHidden,
+								ChatContextKeys.newChatButtonExperimentIcon.isEqualTo('new-session')
+							),
+							order: 1
+						}
+					]
+				});
+			}
+
+			async run(accessor: ServicesAccessor) {
+				const widgetService = accessor.get(IChatWidgetService);
+				const input = getNewChatEditorInput(accessor);
+				await widgetService.openSession(input.resource, ACTIVE_GROUP, input.options);
+			}
+		}
+	);
+
+	registerAction2(
+		class NewChatEditorCommentIconAction extends Action2 {
+			constructor() {
+				super({
+					id: ACTION_ID_OPEN_CHAT + '.commentIcon',
+					title: localize2('interactiveSession.open', 'New Chat Editor'),
+					icon: Codicon.comment,
+					f1: false,
+					category: CHAT_CATEGORY,
+					precondition: ChatContextKeys.enabled,
+					menu: [
+						{
+							id: MenuId.EditorTitle,
+							group: 'navigation',
+							when: ContextKeyExpr.and(
+								ActiveEditorContext.isEqualTo(ChatEditorInput.EditorID),
+								NewTabButtonHidden,
+								ChatContextKeys.newChatButtonExperimentIcon.isEqualTo('comment')
+							),
+							order: 1
+						}
+					]
+				});
+			}
+
+			async run(accessor: ServicesAccessor) {
+				const widgetService = accessor.get(IChatWidgetService);
+				const input = getNewChatEditorInput(accessor);
+				await widgetService.openSession(input.resource, ACTIVE_GROUP, input.options);
+			}
+		}
+	);
+
+	registerAction2(
+		class NewChatEditorToSideAction extends Action2 {
+			constructor() {
+				super({
+					id: 'workbench.action.openChatToSide',
+					title: localize2('interactiveSession.openToSide', 'New Chat Editor to the Side'),
+					f1: true,
+					category: CHAT_CATEGORY,
+					precondition: ChatContextKeys.enabled
+				});
+			}
+
+			async run(accessor: ServicesAccessor) {
+				const widgetService = accessor.get(IChatWidgetService);
+				const input = getNewChatEditorInput(accessor);
+				await widgetService.openSession(input.resource, SIDE_GROUP, input.options);
+			}
+		}
+	);
+
+	registerAction2(
+		class NewChatWindowAction extends Action2 {
+			constructor() {
+				super({
+					id: `workbench.action.newChatWindow`,
+					title: localize2('interactiveSession.newChatWindow', 'New Chat Window'),
+					f1: true,
+					category: CHAT_CATEGORY,
+					precondition: ChatContextKeys.enabled,
+					menu: [
+						{
+							id: MenuId.ChatTitleBarMenu,
+							group: 'b_new',
+							order: 1
+						},
+						{
+							id: MenuId.ChatNewMenu,
+							group: '2_new',
+							order: 3
+						}
+					]
+				});
+			}
+
+			async run(accessor: ServicesAccessor, options?: INewChatWindowOptions) {
+				const widgetService = accessor.get(IChatWidgetService);
+				const input = getNewChatEditorInput(accessor);
+				const widget = await widgetService.openSession(input.resource, AUX_WINDOW_GROUP, {
+					...input.options,
+					auxiliary: { compact: true, bounds: { width: 640, height: 640 }, ...options?.auxiliary }
+				});
+				if (!widget) {
+					return;
+				}
+				if (options?.query !== undefined) {
+					// Before waiting for the agent, so that what the user types meanwhile is kept.
+					widget.setInput(options.query);
+				}
+				if (options?.mode) {
+					const mode = await waitForChatMode(widget, widgetService, options.mode, 5000);
+					if (mode) {
+						widget.input.setChatMode(mode.id, false);
 					}
-				]
-			});
-		}
-		run(accessor: ServicesAccessor, ...args: unknown[]) {
-			const widgetService = accessor.get(IChatWidgetService);
-			widgetService.lastFocusedWidget?.focusInput();
-		}
-	});
-
-	registerAction2(class FocusTodosViewAction extends Action2 {
-		static readonly ID = 'workbench.action.chat.focusTodosView';
-
-		constructor() {
-			super({
-				id: FocusTodosViewAction.ID,
-				title: localize2('interactiveSession.focusTodosView.label', "Toggle Focus Between TODOs and Input"),
-				category: CHAT_CATEGORY,
-				f1: true,
-				precondition: ChatContextKeys.chatModeKind.isEqualTo(ChatModeKind.Agent),
-				keybinding: [{
-					weight: KeybindingWeight.WorkbenchContrib + 1,
-					primary: KeyMod.CtrlCmd | KeyMod.Shift | KeyCode.KeyT,
-					when: ContextKeyExpr.or(
-						ContextKeyExpr.and(ChatContextKeys.inChatInput, ChatContextKeys.chatModeKind.isEqualTo(ChatModeKind.Agent)),
-						ContextKeyExpr.and(ChatContextKeys.inChatTodoList, ChatContextKeys.chatModeKind.isEqualTo(ChatModeKind.Agent))
-					),
-				}]
-			});
-		}
-
-		run(accessor: ServicesAccessor): void {
-			const widgetService = accessor.get(IChatWidgetService);
-			const widget = widgetService.lastFocusedWidget;
-
-			if (!widget || !widget.toggleTodosViewFocus()) {
-				alert(localize('chat.todoList.focusUnavailable', "No agent todos to focus right now."));
+				}
 			}
 		}
-	});
+	);
 
-	registerAction2(class FocusQuestionCarouselAction extends Action2 {
-		static readonly ID = 'workbench.action.chat.focusQuestionCarousel';
-
-		constructor() {
-			super({
-				id: FocusQuestionCarouselAction.ID,
-				title: localize2('interactiveSession.focusQuestionCarousel.label', "Chat: Toggle Focus Between Question and Input"),
-				category: CHAT_CATEGORY,
-				f1: true,
-				precondition: ChatContextKeys.inChatSession,
-				keybinding: [{
-					weight: KeybindingWeight.WorkbenchContrib,
-					primary: KeyMod.CtrlCmd | KeyMod.Shift | KeyCode.KeyA,
-					when: ContextKeyExpr.and(ChatContextKeys.inChatSession, ChatContextKeys.Editing.hasQuestionCarousel),
-				}]
-			});
-		}
-
-		run(accessor: ServicesAccessor): void {
-			const widgetService = accessor.get(IChatWidgetService);
-			const widget = widgetService.lastFocusedWidget;
-
-			if (!widget || !widget.toggleQuestionCarouselFocus()) {
-				alert(localize('chat.questionCarousel.focusUnavailable', "No chat question to focus right now."));
+	registerAction2(
+		class ClearChatInputHistoryAction extends Action2 {
+			constructor() {
+				super({
+					id: 'workbench.action.chat.clearInputHistory',
+					title: localize2('interactiveSession.clearHistory.label', 'Clear Input History'),
+					precondition: ChatContextKeys.enabled,
+					category: CHAT_CATEGORY,
+					f1: true
+				});
+			}
+			async run(accessor: ServicesAccessor, ...args: unknown[]) {
+				const historyService = accessor.get(IChatWidgetHistoryService);
+				historyService.clearHistory();
 			}
 		}
-	});
+	);
 
-	registerAction2(class PreviousQuestionCarouselQuestionAction extends Action2 {
-		static readonly ID = 'workbench.action.chat.previousQuestion';
+	registerAction2(
+		class FocusChatAction extends EditorAction2 {
+			constructor() {
+				super({
+					id: 'chat.action.focus',
+					title: localize2('actions.interactiveSession.focus', 'Focus Chat List'),
+					precondition: ContextKeyExpr.and(ChatContextKeys.inChatInput),
+					category: CHAT_CATEGORY,
+					keybinding: [
+						// On mac, require that the cursor is at the top of the input, to avoid stealing cmd+up to move the cursor to the top
+						{
+							when: ContextKeyExpr.and(ChatContextKeys.inputCursorAtTop, ChatContextKeys.inQuickChat.negate()),
+							primary: KeyMod.CtrlCmd | KeyCode.UpArrow,
+							weight: KeybindingWeight.EditorContrib
+						},
+						// On win/linux, ctrl+up can always focus the chat list
+						{
+							when: ContextKeyExpr.and(ContextKeyExpr.or(IsWindowsContext, IsLinuxContext), ChatContextKeys.inQuickChat.negate()),
+							primary: KeyMod.CtrlCmd | KeyCode.UpArrow,
+							weight: KeybindingWeight.EditorContrib
+						},
+						{
+							when: ContextKeyExpr.and(ChatContextKeys.inChatSession, ChatContextKeys.inQuickChat),
+							primary: KeyMod.CtrlCmd | KeyCode.DownArrow,
+							weight: KeybindingWeight.WorkbenchContrib
+						}
+					]
+				});
+			}
 
-		constructor() {
-			super({
-				id: PreviousQuestionCarouselQuestionAction.ID,
-				title: localize2('interactiveSession.previousQuestion.label', "Chat: Previous Question"),
-				category: CHAT_CATEGORY,
-				f1: true,
-				precondition: ContextKeyExpr.and(ChatContextKeys.inChatSession, ChatContextKeys.Editing.hasQuestionCarousel),
-				keybinding: [{
-					weight: KeybindingWeight.WorkbenchContrib,
-					primary: KeyMod.Alt | KeyCode.KeyP,
-					when: ContextKeyExpr.and(ChatContextKeys.inChatQuestionCarousel, ChatContextKeys.Editing.hasQuestionCarousel),
-				}]
-			});
+			runEditorCommand(accessor: ServicesAccessor, editor: ICodeEditor): void | Promise<void> {
+				const editorUri = editor.getModel()?.uri;
+				if (editorUri) {
+					const widgetService = accessor.get(IChatWidgetService);
+					widgetService.getWidgetByInputUri(editorUri)?.focusResponseItem();
+				}
+			}
 		}
+	);
 
-		run(accessor: ServicesAccessor): void {
-			const widgetService = accessor.get(IChatWidgetService);
-			widgetService.lastFocusedWidget?.navigateToPreviousQuestion();
+	registerAction2(
+		class FocusMostRecentlyFocusedChatAction extends EditorAction2 {
+			constructor() {
+				super({
+					id: 'workbench.chat.action.focusLastFocused',
+					title: localize2('actions.interactiveSession.focusLastFocused', 'Focus Last Focused Chat List Item'),
+					precondition: ContextKeyExpr.and(ChatContextKeys.inChatInput),
+					category: CHAT_CATEGORY,
+					keybinding: [
+						// On mac, require that the cursor is at the top of the input, to avoid stealing cmd+up to move the cursor to the top
+						{
+							when: ContextKeyExpr.and(ChatContextKeys.inputCursorAtTop, ChatContextKeys.inQuickChat.negate()),
+							primary: KeyMod.CtrlCmd | KeyCode.UpArrow | KeyMod.Shift,
+							weight: KeybindingWeight.EditorContrib + 1
+						},
+						// On win/linux, ctrl+up can always focus the chat list
+						{
+							when: ContextKeyExpr.and(ContextKeyExpr.or(IsWindowsContext, IsLinuxContext), ChatContextKeys.inQuickChat.negate()),
+							primary: KeyMod.CtrlCmd | KeyCode.UpArrow | KeyMod.Shift,
+							weight: KeybindingWeight.EditorContrib + 1
+						},
+						{
+							when: ContextKeyExpr.and(ChatContextKeys.inChatSession, ChatContextKeys.inQuickChat),
+							primary: KeyMod.CtrlCmd | KeyCode.DownArrow | KeyMod.Shift,
+							weight: KeybindingWeight.WorkbenchContrib + 1
+						}
+					]
+				});
+			}
+
+			runEditorCommand(accessor: ServicesAccessor, editor: ICodeEditor): void | Promise<void> {
+				const editorUri = editor.getModel()?.uri;
+				if (editorUri) {
+					const widgetService = accessor.get(IChatWidgetService);
+					widgetService.getWidgetByInputUri(editorUri)?.focusResponseItem(true);
+				}
+			}
 		}
-	});
+	);
 
-	registerAction2(class NextQuestionCarouselQuestionAction extends Action2 {
-		static readonly ID = 'workbench.action.chat.nextQuestion';
-
-		constructor() {
-			super({
-				id: NextQuestionCarouselQuestionAction.ID,
-				title: localize2('interactiveSession.nextQuestion.label', "Chat: Next Question"),
-				category: CHAT_CATEGORY,
-				f1: true,
-				precondition: ContextKeyExpr.and(ChatContextKeys.inChatSession, ChatContextKeys.Editing.hasQuestionCarousel),
-				keybinding: [{
-					weight: KeybindingWeight.WorkbenchContrib,
-					primary: KeyMod.Alt | KeyCode.KeyN,
-					when: ContextKeyExpr.and(ChatContextKeys.inChatQuestionCarousel, ChatContextKeys.Editing.hasQuestionCarousel),
-				}]
-			});
+	registerAction2(
+		class FocusChatInputAction extends Action2 {
+			constructor() {
+				super({
+					id: 'workbench.action.chat.focusInput',
+					title: localize2('interactiveSession.focusInput.label', 'Focus Chat Input'),
+					f1: false,
+					keybinding: [
+						{
+							primary: KeyMod.CtrlCmd | KeyCode.DownArrow,
+							weight: KeybindingWeight.WorkbenchContrib,
+							when: ContextKeyExpr.and(ChatContextKeys.inChatSession, ChatContextKeys.inChatInput.negate(), ChatContextKeys.inQuickChat.negate())
+						},
+						{
+							when: ContextKeyExpr.and(ChatContextKeys.inChatSession, ChatContextKeys.inChatInput.negate(), ChatContextKeys.inQuickChat),
+							primary: KeyMod.CtrlCmd | KeyCode.UpArrow,
+							weight: KeybindingWeight.WorkbenchContrib
+						}
+					]
+				});
+			}
+			run(accessor: ServicesAccessor, ...args: unknown[]) {
+				const widgetService = accessor.get(IChatWidgetService);
+				widgetService.lastFocusedWidget?.focusInput();
+			}
 		}
+	);
 
-		run(accessor: ServicesAccessor): void {
-			const widgetService = accessor.get(IChatWidgetService);
-			widgetService.lastFocusedWidget?.navigateToNextQuestion();
+	registerAction2(
+		class FocusTodosViewAction extends Action2 {
+			static readonly ID = 'workbench.action.chat.focusTodosView';
+
+			constructor() {
+				super({
+					id: FocusTodosViewAction.ID,
+					title: localize2('interactiveSession.focusTodosView.label', 'Toggle Focus Between TODOs and Input'),
+					category: CHAT_CATEGORY,
+					f1: true,
+					precondition: ChatContextKeys.chatModeKind.isEqualTo(ChatModeKind.Agent),
+					keybinding: [
+						{
+							weight: KeybindingWeight.WorkbenchContrib + 1,
+							primary: KeyMod.CtrlCmd | KeyMod.Shift | KeyCode.KeyT,
+							when: ContextKeyExpr.or(
+								ContextKeyExpr.and(ChatContextKeys.inChatInput, ChatContextKeys.chatModeKind.isEqualTo(ChatModeKind.Agent)),
+								ContextKeyExpr.and(ChatContextKeys.inChatTodoList, ChatContextKeys.chatModeKind.isEqualTo(ChatModeKind.Agent))
+							)
+						}
+					]
+				});
+			}
+
+			run(accessor: ServicesAccessor): void {
+				const widgetService = accessor.get(IChatWidgetService);
+				const widget = widgetService.lastFocusedWidget;
+
+				if (!widget || !widget.toggleTodosViewFocus()) {
+					alert(localize('chat.todoList.focusUnavailable', 'No agent todos to focus right now.'));
+				}
+			}
 		}
-	});
+	);
 
-	registerAction2(class FocusQuestionCarouselTerminalAction extends Action2 {
-		static readonly ID = 'workbench.action.chat.focusQuestionCarouselTerminal';
+	registerAction2(
+		class FocusQuestionCarouselAction extends Action2 {
+			static readonly ID = 'workbench.action.chat.focusQuestionCarousel';
 
-		constructor() {
-			super({
-				id: FocusQuestionCarouselTerminalAction.ID,
-				title: localize2('interactiveSession.focusQuestionCarouselTerminal.label', "Chat: Focus Terminal from Question Carousel"),
-				category: CHAT_CATEGORY,
-				f1: true,
-				precondition: ContextKeyExpr.and(ChatContextKeys.inChatSession, ChatContextKeys.Editing.hasQuestionCarousel, ChatContextKeys.chatQuestionCarouselHasTerminal),
-				keybinding: [{
-					weight: KeybindingWeight.WorkbenchContrib,
-					primary: KeyMod.Alt | KeyCode.KeyT,
-					when: ContextKeyExpr.and(ChatContextKeys.inChatQuestionCarousel, ChatContextKeys.Editing.hasQuestionCarousel, ChatContextKeys.chatQuestionCarouselHasTerminal),
-				}]
-			});
+			constructor() {
+				super({
+					id: FocusQuestionCarouselAction.ID,
+					title: localize2('interactiveSession.focusQuestionCarousel.label', 'Chat: Toggle Focus Between Question and Input'),
+					category: CHAT_CATEGORY,
+					f1: true,
+					precondition: ChatContextKeys.inChatSession,
+					keybinding: [
+						{
+							weight: KeybindingWeight.WorkbenchContrib,
+							primary: KeyMod.CtrlCmd | KeyMod.Shift | KeyCode.KeyA,
+							when: ContextKeyExpr.and(ChatContextKeys.inChatSession, ChatContextKeys.Editing.hasQuestionCarousel)
+						}
+					]
+				});
+			}
+
+			run(accessor: ServicesAccessor): void {
+				const widgetService = accessor.get(IChatWidgetService);
+				const widget = widgetService.lastFocusedWidget;
+
+				if (!widget || !widget.toggleQuestionCarouselFocus()) {
+					alert(localize('chat.questionCarousel.focusUnavailable', 'No chat question to focus right now.'));
+				}
+			}
 		}
+	);
 
-		run(accessor: ServicesAccessor): void {
-			const widgetService = accessor.get(IChatWidgetService);
-			widgetService.lastFocusedWidget?.focusQuestionCarouselTerminal();
+	registerAction2(
+		class PreviousQuestionCarouselQuestionAction extends Action2 {
+			static readonly ID = 'workbench.action.chat.previousQuestion';
+
+			constructor() {
+				super({
+					id: PreviousQuestionCarouselQuestionAction.ID,
+					title: localize2('interactiveSession.previousQuestion.label', 'Chat: Previous Question'),
+					category: CHAT_CATEGORY,
+					f1: true,
+					precondition: ContextKeyExpr.and(ChatContextKeys.inChatSession, ChatContextKeys.Editing.hasQuestionCarousel),
+					keybinding: [
+						{
+							weight: KeybindingWeight.WorkbenchContrib,
+							primary: KeyMod.Alt | KeyCode.KeyP,
+							when: ContextKeyExpr.and(ChatContextKeys.inChatQuestionCarousel, ChatContextKeys.Editing.hasQuestionCarousel)
+						}
+					]
+				});
+			}
+
+			run(accessor: ServicesAccessor): void {
+				const widgetService = accessor.get(IChatWidgetService);
+				widgetService.lastFocusedWidget?.navigateToPreviousQuestion();
+			}
 		}
-	});
+	);
 
-	registerAction2(class FocusNoticeAction extends Action2 {
-		// Kept as `focusTip` so existing keybindings and user settings continue to work.
-		static readonly ID = 'workbench.action.chat.focusTip';
+	registerAction2(
+		class NextQuestionCarouselQuestionAction extends Action2 {
+			static readonly ID = 'workbench.action.chat.nextQuestion';
 
-		constructor() {
-			super({
-				id: FocusNoticeAction.ID,
-				title: localize2('interactiveSession.focusNotice.label', "Chat: Toggle Focus Between Notice and Input"),
-				category: CHAT_CATEGORY,
-				f1: true,
-				precondition: ChatContextKeys.inChatSession,
-				keybinding: [{
-					weight: KeybindingWeight.WorkbenchContrib,
-					primary: KeyMod.CtrlCmd | KeyMod.Shift | KeyCode.Slash,
-					when: ContextKeyExpr.or(
+			constructor() {
+				super({
+					id: NextQuestionCarouselQuestionAction.ID,
+					title: localize2('interactiveSession.nextQuestion.label', 'Chat: Next Question'),
+					category: CHAT_CATEGORY,
+					f1: true,
+					precondition: ContextKeyExpr.and(ChatContextKeys.inChatSession, ChatContextKeys.Editing.hasQuestionCarousel),
+					keybinding: [
+						{
+							weight: KeybindingWeight.WorkbenchContrib,
+							primary: KeyMod.Alt | KeyCode.KeyN,
+							when: ContextKeyExpr.and(ChatContextKeys.inChatQuestionCarousel, ChatContextKeys.Editing.hasQuestionCarousel)
+						}
+					]
+				});
+			}
+
+			run(accessor: ServicesAccessor): void {
+				const widgetService = accessor.get(IChatWidgetService);
+				widgetService.lastFocusedWidget?.navigateToNextQuestion();
+			}
+		}
+	);
+
+	registerAction2(
+		class FocusQuestionCarouselTerminalAction extends Action2 {
+			static readonly ID = 'workbench.action.chat.focusQuestionCarouselTerminal';
+
+			constructor() {
+				super({
+					id: FocusQuestionCarouselTerminalAction.ID,
+					title: localize2('interactiveSession.focusQuestionCarouselTerminal.label', 'Chat: Focus Terminal from Question Carousel'),
+					category: CHAT_CATEGORY,
+					f1: true,
+					precondition: ContextKeyExpr.and(
 						ChatContextKeys.inChatSession,
-						ChatContextKeys.inChatTip,
+						ChatContextKeys.Editing.hasQuestionCarousel,
+						ChatContextKeys.chatQuestionCarouselHasTerminal
 					),
-				}]
-			});
-		}
+					keybinding: [
+						{
+							weight: KeybindingWeight.WorkbenchContrib,
+							primary: KeyMod.Alt | KeyCode.KeyT,
+							when: ContextKeyExpr.and(
+								ChatContextKeys.inChatQuestionCarousel,
+								ChatContextKeys.Editing.hasQuestionCarousel,
+								ChatContextKeys.chatQuestionCarouselHasTerminal
+							)
+						}
+					]
+				});
+			}
 
-		run(accessor: ServicesAccessor): void {
-			// Resolved through the notice hub rather than the chat widget service, as
-			// chat inputs in different surfaces do not share a widget registry.
-			if (!accessor.get(IChatInputNoticeHubService).toggleNoticeFocus()) {
-				alert(localize('chat.notice.focusUnavailable', "No chat notice."));
+			run(accessor: ServicesAccessor): void {
+				const widgetService = accessor.get(IChatWidgetService);
+				widgetService.lastFocusedWidget?.focusQuestionCarouselTerminal();
 			}
 		}
-	});
+	);
 
-	registerAction2(class ShowContextUsageAction extends Action2 {
-		constructor() {
-			super({
-				id: 'workbench.action.chat.showContextUsage',
-				title: localize2('interactiveSession.showContextUsage.label', "Show Context Window Usage"),
-				category: CHAT_CATEGORY,
-				f1: true,
-				precondition: ChatContextKeys.enabled,
-			});
+	registerAction2(
+		class FocusNoticeAction extends Action2 {
+			// Kept as `focusTip` so existing keybindings and user settings continue to work.
+			static readonly ID = 'workbench.action.chat.focusTip';
+
+			constructor() {
+				super({
+					id: FocusNoticeAction.ID,
+					title: localize2('interactiveSession.focusNotice.label', 'Chat: Toggle Focus Between Notice and Input'),
+					category: CHAT_CATEGORY,
+					f1: true,
+					precondition: ChatContextKeys.inChatSession,
+					keybinding: [
+						{
+							weight: KeybindingWeight.WorkbenchContrib,
+							primary: KeyMod.CtrlCmd | KeyMod.Shift | KeyCode.Slash,
+							when: ContextKeyExpr.or(ChatContextKeys.inChatSession, ChatContextKeys.inChatTip)
+						}
+					]
+				});
+			}
+
+			run(accessor: ServicesAccessor): void {
+				// Resolved through the notice hub rather than the chat widget service, as
+				// chat inputs in different surfaces do not share a widget registry.
+				if (!accessor.get(IChatInputNoticeHubService).toggleNoticeFocus()) {
+					alert(localize('chat.notice.focusUnavailable', 'No chat notice.'));
+				}
+			}
 		}
+	);
 
-		async run(accessor: ServicesAccessor): Promise<void> {
-			const widgetService = accessor.get(IChatWidgetService);
-			const widget = widgetService.lastFocusedWidget ?? (await widgetService.revealWidget());
-			widget?.input.showContextUsageDetails();
+	registerAction2(
+		class ShowContextUsageAction extends Action2 {
+			constructor() {
+				super({
+					id: 'workbench.action.chat.showContextUsage',
+					title: localize2('interactiveSession.showContextUsage.label', 'Show Context Window Usage'),
+					category: CHAT_CATEGORY,
+					f1: true,
+					precondition: ChatContextKeys.enabled
+				});
+			}
+
+			async run(accessor: ServicesAccessor): Promise<void> {
+				const widgetService = accessor.get(IChatWidgetService);
+				const widget = widgetService.lastFocusedWidget ?? (await widgetService.revealWidget());
+				widget?.input.showContextUsageDetails();
+			}
 		}
-	});
+	);
 
-	registerAction2(class CompactAgentHostConversationAction extends Action2 {
-		constructor() {
-			super({
-				id: 'workbench.action.chat.compactAgentHostConversation',
-				title: localize2('interactiveSession.compactAgentHostConversation.label', "Compact Conversation"),
-				category: CHAT_CATEGORY,
-				precondition: ChatContextKeys.enabled,
-				menu: {
-					id: MenuId.ChatContextUsageActions,
-					group: 'navigation',
-					when: ContextKeyExpr.and(
-						ChatContextKeys.chatIsAgentHostSession,
-						ChatContextKeys.chatAgentHostProviderId.isEqualTo(COPILOT_CLI_AGENT_HOST_PROVIDER_ID)
+	registerAction2(
+		class CompactAgentHostConversationAction extends Action2 {
+			constructor() {
+				super({
+					id: 'workbench.action.chat.compactAgentHostConversation',
+					title: localize2('interactiveSession.compactAgentHostConversation.label', 'Compact Conversation'),
+					category: CHAT_CATEGORY,
+					precondition: ChatContextKeys.enabled,
+					menu: {
+						id: MenuId.ChatContextUsageActions,
+						group: 'navigation',
+						when: ContextKeyExpr.and(
+							ChatContextKeys.chatIsAgentHostSession,
+							ChatContextKeys.chatAgentHostProviderId.isEqualTo(COPILOT_CLI_AGENT_HOST_PROVIDER_ID)
+						)
+					}
+				});
+			}
+
+			async run(_accessor: ServicesAccessor, widget?: IChatWidget): Promise<void> {
+				// Compaction is a maintenance command, so keep any draft the user typed (#314664).
+				await widget?.acceptInput('/compact', { preserveInput: true });
+			}
+		}
+	);
+
+	registerAction2(
+		class ToggleShowContextUsageAction extends Action2 {
+			constructor() {
+				super({
+					id: 'workbench.action.chat.toggleShowContextUsage',
+					title: localize2('chat.showContextUsage', 'Show Context Usage'),
+					category: CHAT_CATEGORY,
+					toggled: ContextKeyExpr.equals(`config.${ChatConfiguration.ChatContextUsageEnabled}`, true),
+					menu: {
+						id: MenuId.ChatWelcomeContext,
+						group: '1_display',
+						order: 1,
+						when: ChatContextKeys.inChatEditor.negate()
+					}
+				});
+			}
+
+			async run(accessor: ServicesAccessor): Promise<void> {
+				const configurationService = accessor.get(IConfigurationService);
+				const currentValue = configurationService.getValue<boolean>(ChatConfiguration.ChatContextUsageEnabled);
+				await configurationService.updateValue(ChatConfiguration.ChatContextUsageEnabled, !currentValue);
+			}
+		}
+	);
+
+	const nonEnterpriseCopilotUsers = ContextKeyExpr.and(
+		ChatContextKeys.enabled,
+		ContextKeyExpr.notEquals(`config.${defaultChat.completionsAdvancedSetting}.authProvider`, defaultChat.provider.enterprise.id)
+	);
+	registerAction2(
+		class extends Action2 {
+			constructor() {
+				super({
+					id: 'workbench.action.chat.manageSettings',
+					title: localize2('manageChat', 'Manage Copilot Settings'),
+					category: CHAT_CATEGORY,
+					f1: true,
+					precondition: ContextKeyExpr.and(
+						ContextKeyExpr.or(
+							ChatContextKeys.Entitlement.planFree,
+							ChatContextKeys.Entitlement.planEdu,
+							ChatContextKeys.Entitlement.planPro,
+							ChatContextKeys.Entitlement.planProPlus,
+							ChatContextKeys.Entitlement.planMax
+						),
+						nonEnterpriseCopilotUsers
 					),
-				},
-			});
-		}
+					menu: {
+						id: MenuId.ChatTitleBarMenu,
+						group: 'y_manage',
+						order: 1,
+						when: nonEnterpriseCopilotUsers
+					}
+				});
+			}
 
-		async run(_accessor: ServicesAccessor, widget?: IChatWidget): Promise<void> {
-			// Compaction is a maintenance command, so keep any draft the user typed (#314664).
-			await widget?.acceptInput('/compact', { preserveInput: true });
-		}
-	});
-
-	registerAction2(class ToggleShowContextUsageAction extends Action2 {
-		constructor() {
-			super({
-				id: 'workbench.action.chat.toggleShowContextUsage',
-				title: localize2('chat.showContextUsage', "Show Context Usage"),
-				category: CHAT_CATEGORY,
-				toggled: ContextKeyExpr.equals(`config.${ChatConfiguration.ChatContextUsageEnabled}`, true),
-				menu: {
-					id: MenuId.ChatWelcomeContext,
-					group: '1_display',
-					order: 1,
-					when: ChatContextKeys.inChatEditor.negate()
+			override async run(accessor: ServicesAccessor): Promise<void> {
+				const openerService = accessor.get(IOpenerService);
+				const defaultAccountService = accessor.get(IDefaultAccountService);
+				const settingsUrl = defaultAccountService.resolveGitHubUrl(GitHubPaths.copilotSettings);
+				if (!settingsUrl) {
+					throw new Error(localize('githubUrlUnavailable', 'The GitHub Enterprise URL is unavailable. Sign in and try again.'));
 				}
-			});
+				openerService.open(URI.parse(settingsUrl));
+			}
 		}
+	);
 
-		async run(accessor: ServicesAccessor): Promise<void> {
-			const configurationService = accessor.get(IConfigurationService);
-			const currentValue = configurationService.getValue<boolean>(ChatConfiguration.ChatContextUsageEnabled);
-			await configurationService.updateValue(ChatConfiguration.ChatContextUsageEnabled, !currentValue);
+	registerAction2(
+		class ShowExtensionsUsingCopilot extends Action2 {
+			constructor() {
+				super({
+					id: 'workbench.action.chat.showExtensionsUsingCopilot',
+					title: localize2('showCopilotUsageExtensions', 'Show Extensions using Copilot'),
+					f1: true,
+					category: EXTENSIONS_CATEGORY,
+					precondition: ChatContextKeys.enabled
+				});
+			}
+
+			override async run(accessor: ServicesAccessor): Promise<void> {
+				const extensionsWorkbenchService = accessor.get(IExtensionsWorkbenchService);
+				extensionsWorkbenchService.openSearch(`@contribute:${CopilotUsageExtensionFeatureId}`);
+			}
 		}
-	});
+	);
 
-	const nonEnterpriseCopilotUsers = ContextKeyExpr.and(ChatContextKeys.enabled, ContextKeyExpr.notEquals(`config.${defaultChat.completionsAdvancedSetting}.authProvider`, defaultChat.provider.enterprise.id));
-	registerAction2(class extends Action2 {
-		constructor() {
-			super({
-				id: 'workbench.action.chat.manageSettings',
-				title: localize2('manageChat', "Manage Copilot Settings"),
-				category: CHAT_CATEGORY,
-				f1: true,
-				precondition: ContextKeyExpr.and(
-					ContextKeyExpr.or(
-						ChatContextKeys.Entitlement.planFree,
-						ChatContextKeys.Entitlement.planEdu,
-						ChatContextKeys.Entitlement.planPro,
-						ChatContextKeys.Entitlement.planProPlus,
-						ChatContextKeys.Entitlement.planMax
+	registerAction2(
+		class ConfigureCopilotCompletions extends Action2 {
+			constructor() {
+				super({
+					id: 'workbench.action.chat.configureCodeCompletions',
+					title: localize2('configureCompletions', 'Configure Inline Suggestions...'),
+					precondition: ContextKeyExpr.and(
+						ChatContextKeys.Setup.installed,
+						ChatContextKeys.Setup.disabled.negate(),
+						ChatContextKeys.Setup.untrusted.negate()
 					),
-					nonEnterpriseCopilotUsers
-				),
-				menu: {
-					id: MenuId.ChatTitleBarMenu,
-					group: 'y_manage',
-					order: 1,
-					when: nonEnterpriseCopilotUsers
+					menu: {
+						id: MenuId.ChatTitleBarMenu,
+						group: 'f_completions',
+						order: 10
+					}
+				});
+			}
+
+			override async run(accessor: ServicesAccessor): Promise<void> {
+				const commandService = accessor.get(ICommandService);
+				commandService.executeCommand(defaultChat.completionsMenuCommand);
+			}
+		}
+	);
+
+	registerAction2(
+		class ShowQuotaExceededDialogAction extends Action2 {
+			constructor() {
+				super({
+					id: OPEN_CHAT_QUOTA_EXCEEDED_DIALOG,
+					title: localize('upgradeChat', 'Upgrade GitHub Copilot Plan')
+				});
+			}
+
+			override async run(accessor: ServicesAccessor) {
+				const chatEntitlementService = accessor.get(IChatEntitlementService);
+				const commandService = accessor.get(ICommandService);
+				const dialogService = accessor.get(IDialogService);
+				const telemetryService = accessor.get(ITelemetryService);
+
+				let message: string;
+				const chatQuotaExceeded = chatEntitlementService.quotas.chat?.percentRemaining === 0;
+				const completionsQuotaExceeded = chatEntitlementService.quotas.completions?.percentRemaining === 0;
+				if (chatQuotaExceeded && !completionsQuotaExceeded) {
+					message = localize(
+						'chatQuotaExceeded',
+						"You've reached your monthly chat messages quota. You still have free inline suggestions available."
+					);
+				} else if (completionsQuotaExceeded && !chatQuotaExceeded) {
+					message = localize(
+						'completionsQuotaExceeded',
+						"You've reached your monthly inline suggestions quota. You still have free chat messages available."
+					);
+				} else {
+					message = localize('chatAndCompletionsQuotaExceeded', "You've reached your monthly chat messages and inline suggestions quota.");
 				}
-			});
-		}
 
-		override async run(accessor: ServicesAccessor): Promise<void> {
-			const openerService = accessor.get(IOpenerService);
-			const defaultAccountService = accessor.get(IDefaultAccountService);
-			const settingsUrl = defaultAccountService.resolveGitHubUrl(GitHubPaths.copilotSettings);
-			if (!settingsUrl) {
-				throw new Error(localize('githubUrlUnavailable', "The GitHub Enterprise URL is unavailable. Sign in and try again."));
-			}
-			openerService.open(URI.parse(settingsUrl));
-		}
-	});
-
-	registerAction2(class ShowExtensionsUsingCopilot extends Action2 {
-
-		constructor() {
-			super({
-				id: 'workbench.action.chat.showExtensionsUsingCopilot',
-				title: localize2('showCopilotUsageExtensions', "Show Extensions using Copilot"),
-				f1: true,
-				category: EXTENSIONS_CATEGORY,
-				precondition: ChatContextKeys.enabled
-			});
-		}
-
-		override async run(accessor: ServicesAccessor): Promise<void> {
-			const extensionsWorkbenchService = accessor.get(IExtensionsWorkbenchService);
-			extensionsWorkbenchService.openSearch(`@contribute:${CopilotUsageExtensionFeatureId}`);
-		}
-	});
-
-	registerAction2(class ConfigureCopilotCompletions extends Action2 {
-
-		constructor() {
-			super({
-				id: 'workbench.action.chat.configureCodeCompletions',
-				title: localize2('configureCompletions', "Configure Inline Suggestions..."),
-				precondition: ContextKeyExpr.and(
-					ChatContextKeys.Setup.installed,
-					ChatContextKeys.Setup.disabled.negate(),
-					ChatContextKeys.Setup.untrusted.negate()
-				),
-				menu: {
-					id: MenuId.ChatTitleBarMenu,
-					group: 'f_completions',
-					order: 10,
+				if (chatEntitlementService.quotas.resetDate) {
+					const dateFormatter = chatEntitlementService.quotas.resetDateHasTime
+						? safeIntl.DateTimeFormat(language, { year: 'numeric', month: 'long', day: 'numeric', hour: 'numeric', minute: 'numeric' })
+						: safeIntl.DateTimeFormat(language, { year: 'numeric', month: 'long', day: 'numeric' });
+					const quotaResetDate = new Date(chatEntitlementService.quotas.resetDate);
+					message = [message, localize('quotaResetDate', 'The allowance will reset on {0}.', dateFormatter.value.format(quotaResetDate))].join(' ');
 				}
-			});
-		}
 
-		override async run(accessor: ServicesAccessor): Promise<void> {
-			const commandService = accessor.get(ICommandService);
-			commandService.executeCommand(defaultChat.completionsMenuCommand);
-		}
-	});
+				const free = chatEntitlementService.entitlement === ChatEntitlement.Free;
+				const upgradeToPro = free
+					? localize(
+							'upgradeToPro',
+							'Upgrade to GitHub Copilot Pro for:\n- Unlimited inline suggestions\n- Unlimited chat messages\n- Access to premium models'
+						)
+					: undefined;
 
-	registerAction2(class ShowQuotaExceededDialogAction extends Action2 {
-
-		constructor() {
-			super({
-				id: OPEN_CHAT_QUOTA_EXCEEDED_DIALOG,
-				title: localize('upgradeChat', "Upgrade GitHub Copilot Plan")
-			});
-		}
-
-		override async run(accessor: ServicesAccessor) {
-			const chatEntitlementService = accessor.get(IChatEntitlementService);
-			const commandService = accessor.get(ICommandService);
-			const dialogService = accessor.get(IDialogService);
-			const telemetryService = accessor.get(ITelemetryService);
-
-			let message: string;
-			const chatQuotaExceeded = chatEntitlementService.quotas.chat?.percentRemaining === 0;
-			const completionsQuotaExceeded = chatEntitlementService.quotas.completions?.percentRemaining === 0;
-			if (chatQuotaExceeded && !completionsQuotaExceeded) {
-				message = localize('chatQuotaExceeded', "You've reached your monthly chat messages quota. You still have free inline suggestions available.");
-			} else if (completionsQuotaExceeded && !chatQuotaExceeded) {
-				message = localize('completionsQuotaExceeded', "You've reached your monthly inline suggestions quota. You still have free chat messages available.");
-			} else {
-				message = localize('chatAndCompletionsQuotaExceeded', "You've reached your monthly chat messages and inline suggestions quota.");
-			}
-
-			if (chatEntitlementService.quotas.resetDate) {
-				const dateFormatter = chatEntitlementService.quotas.resetDateHasTime ? safeIntl.DateTimeFormat(language, { year: 'numeric', month: 'long', day: 'numeric', hour: 'numeric', minute: 'numeric' }) : safeIntl.DateTimeFormat(language, { year: 'numeric', month: 'long', day: 'numeric' });
-				const quotaResetDate = new Date(chatEntitlementService.quotas.resetDate);
-				message = [message, localize('quotaResetDate', "The allowance will reset on {0}.", dateFormatter.value.format(quotaResetDate))].join(' ');
-			}
-
-			const free = chatEntitlementService.entitlement === ChatEntitlement.Free;
-			const upgradeToPro = free ? localize('upgradeToPro', "Upgrade to GitHub Copilot Pro for:\n- Unlimited inline suggestions\n- Unlimited chat messages\n- Access to premium models") : undefined;
-
-			await dialogService.prompt({
-				type: 'none',
-				message: localize('copilotQuotaReached', "GitHub Copilot Quota Reached"),
-				cancelButton: {
-					label: localize('dismiss', "Dismiss"),
-					run: () => { /* noop */ }
-				},
-				buttons: [
-					{
-						label: free ? localize('upgradePro', "Upgrade to GitHub Copilot Pro") : localize('upgradePlan', "Upgrade GitHub Copilot Plan"),
+				await dialogService.prompt({
+					type: 'none',
+					message: localize('copilotQuotaReached', 'GitHub Copilot Quota Reached'),
+					cancelButton: {
+						label: localize('dismiss', 'Dismiss'),
 						run: () => {
-							const commandId = 'workbench.action.chat.upgradePlan';
-							telemetryService.publicLog2<WorkbenchActionExecutedEvent, WorkbenchActionExecutedClassification>('workbenchActionExecuted', { id: commandId, from: 'chat-dialog' });
-							commandService.executeCommand(commandId);
+							/* noop */
 						}
 					},
-				],
-				custom: {
-					icon: Codicon.copilotWarningLarge,
-					markdownDetails: coalesce([
-						{ markdown: new MarkdownString(message, true) },
-						upgradeToPro ? { markdown: new MarkdownString(upgradeToPro, true) } : undefined
-					])
-				}
-			});
+					buttons: [
+						{
+							label: free ? localize('upgradePro', 'Upgrade to GitHub Copilot Pro') : localize('upgradePlan', 'Upgrade GitHub Copilot Plan'),
+							run: () => {
+								const commandId = 'workbench.action.chat.upgradePlan';
+								telemetryService.publicLog2<WorkbenchActionExecutedEvent, WorkbenchActionExecutedClassification>('workbenchActionExecuted', {
+									id: commandId,
+									from: 'chat-dialog'
+								});
+								commandService.executeCommand(commandId);
+							}
+						}
+					],
+					custom: {
+						icon: Codicon.copilotWarningLarge,
+						markdownDetails: coalesce([
+							{ markdown: new MarkdownString(message, true) },
+							upgradeToPro ? { markdown: new MarkdownString(upgradeToPro, true) } : undefined
+						])
+					}
+				});
+			}
 		}
-	});
+	);
 
-	registerAction2(class ResetTrustedToolsAction extends Action2 {
-		constructor() {
-			super({
-				id: 'workbench.action.chat.resetTrustedTools',
-				title: localize2('resetTrustedTools', "Reset Tool Confirmations"),
-				category: CHAT_CATEGORY,
-				f1: true,
-				precondition: ChatContextKeys.enabled
-			});
+	registerAction2(
+		class ResetTrustedToolsAction extends Action2 {
+			constructor() {
+				super({
+					id: 'workbench.action.chat.resetTrustedTools',
+					title: localize2('resetTrustedTools', 'Reset Tool Confirmations'),
+					category: CHAT_CATEGORY,
+					f1: true,
+					precondition: ChatContextKeys.enabled
+				});
+			}
+			override run(accessor: ServicesAccessor): void {
+				accessor.get(ILanguageModelToolsConfirmationService).resetToolAutoConfirmation();
+				accessor.get(INotificationService).info(localize('resetTrustedToolsSuccess', 'Tool confirmation preferences have been reset.'));
+			}
 		}
-		override run(accessor: ServicesAccessor): void {
-			accessor.get(ILanguageModelToolsConfirmationService).resetToolAutoConfirmation();
-			accessor.get(INotificationService).info(localize('resetTrustedToolsSuccess', "Tool confirmation preferences have been reset."));
-		}
-	});
+	);
 
-	registerAction2(class GenerateInstructionsAction extends Action2 {
-		constructor() {
-			super({
-				id: GENERATE_AGENT_INSTRUCTIONS_COMMAND_ID,
-				title: localize2('generateInstructions', "Generate Agent Instructions"),
-				category: CHAT_CATEGORY,
-				icon: Codicon.sparkle,
-				f1: true,
-				precondition: ChatContextKeys.enabled
-			});
-		}
+	registerAction2(
+		class GenerateInstructionsAction extends Action2 {
+			constructor() {
+				super({
+					id: GENERATE_AGENT_INSTRUCTIONS_COMMAND_ID,
+					title: localize2('generateInstructions', 'Generate Agent Instructions'),
+					category: CHAT_CATEGORY,
+					icon: Codicon.sparkle,
+					f1: true,
+					precondition: ChatContextKeys.enabled
+				});
+			}
 
-		async run(accessor: ServicesAccessor): Promise<void> {
-			await openCustomizationChat(accessor, 'init');
+			async run(accessor: ServicesAccessor): Promise<void> {
+				await openCustomizationChat(accessor, 'init');
+			}
 		}
-	});
+	);
 
-	registerAction2(class GenerateInstructionAction extends Action2 {
-		constructor() {
-			super({
-				id: GENERATE_ON_DEMAND_INSTRUCTIONS_COMMAND_ID,
-				title: localize2('generateOnDemandInstructions', "Generate On-Demand Instructions"),
-				category: CHAT_CATEGORY,
-				icon: Codicon.sparkle,
-				f1: true,
-				precondition: ChatContextKeys.enabled
-			});
-		}
+	registerAction2(
+		class GenerateInstructionAction extends Action2 {
+			constructor() {
+				super({
+					id: GENERATE_ON_DEMAND_INSTRUCTIONS_COMMAND_ID,
+					title: localize2('generateOnDemandInstructions', 'Generate On-Demand Instructions'),
+					category: CHAT_CATEGORY,
+					icon: Codicon.sparkle,
+					f1: true,
+					precondition: ChatContextKeys.enabled
+				});
+			}
 
-		async run(accessor: ServicesAccessor, workspaceFolder?: URI): Promise<void> {
-			await openCustomizationChat(accessor, PromptsType.instructions, workspaceFolder);
+			async run(accessor: ServicesAccessor, workspaceFolder?: URI): Promise<void> {
+				await openCustomizationChat(accessor, PromptsType.instructions, workspaceFolder);
+			}
 		}
-	});
+	);
 
-	registerAction2(class GeneratePromptAction extends Action2 {
-		constructor() {
-			super({
-				id: GENERATE_PROMPT_COMMAND_ID,
-				title: localize2('generatePrompt', "Generate Prompt File"),
-				shortTitle: localize2('generatePrompt.short', "Generate Prompt"),
-				category: CHAT_CATEGORY,
-				icon: Codicon.sparkle,
-				f1: true,
-				precondition: ChatContextKeys.enabled
-			});
-		}
+	registerAction2(
+		class GeneratePromptAction extends Action2 {
+			constructor() {
+				super({
+					id: GENERATE_PROMPT_COMMAND_ID,
+					title: localize2('generatePrompt', 'Generate Prompt File'),
+					shortTitle: localize2('generatePrompt.short', 'Generate Prompt'),
+					category: CHAT_CATEGORY,
+					icon: Codicon.sparkle,
+					f1: true,
+					precondition: ChatContextKeys.enabled
+				});
+			}
 
-		async run(accessor: ServicesAccessor, workspaceFolder?: URI): Promise<void> {
-			await openCustomizationChat(accessor, PromptsType.prompt, workspaceFolder);
+			async run(accessor: ServicesAccessor, workspaceFolder?: URI): Promise<void> {
+				await openCustomizationChat(accessor, PromptsType.prompt, workspaceFolder);
+			}
 		}
-	});
+	);
 
-	registerAction2(class GenerateSkillAction extends Action2 {
-		constructor() {
-			super({
-				id: GENERATE_SKILL_COMMAND_ID,
-				title: localize2('generateSkill', "Generate Skill"),
-				shortTitle: localize2('generateSkill.short', "Generate Skill"),
-				category: CHAT_CATEGORY,
-				icon: Codicon.sparkle,
-				f1: true,
-				precondition: ChatContextKeys.enabled
-			});
-		}
+	registerAction2(
+		class GenerateSkillAction extends Action2 {
+			constructor() {
+				super({
+					id: GENERATE_SKILL_COMMAND_ID,
+					title: localize2('generateSkill', 'Generate Skill'),
+					shortTitle: localize2('generateSkill.short', 'Generate Skill'),
+					category: CHAT_CATEGORY,
+					icon: Codicon.sparkle,
+					f1: true,
+					precondition: ChatContextKeys.enabled
+				});
+			}
 
-		async run(accessor: ServicesAccessor, workspaceFolder?: URI): Promise<void> {
-			await openCustomizationChat(accessor, PromptsType.skill, workspaceFolder);
+			async run(accessor: ServicesAccessor, workspaceFolder?: URI): Promise<void> {
+				await openCustomizationChat(accessor, PromptsType.skill, workspaceFolder);
+			}
 		}
-	});
+	);
 
-	registerAction2(class GenerateAgentAction extends Action2 {
-		constructor() {
-			super({
-				id: GENERATE_AGENT_COMMAND_ID,
-				title: localize2('generateAgent', "Generate Custom Agent"),
-				shortTitle: localize2('generateAgent.short', "Generate Agent"),
-				category: CHAT_CATEGORY,
-				icon: Codicon.sparkle,
-				f1: true,
-				precondition: ChatContextKeys.enabled
-			});
-		}
+	registerAction2(
+		class GenerateAgentAction extends Action2 {
+			constructor() {
+				super({
+					id: GENERATE_AGENT_COMMAND_ID,
+					title: localize2('generateAgent', 'Generate Custom Agent'),
+					shortTitle: localize2('generateAgent.short', 'Generate Agent'),
+					category: CHAT_CATEGORY,
+					icon: Codicon.sparkle,
+					f1: true,
+					precondition: ChatContextKeys.enabled
+				});
+			}
 
-		async run(accessor: ServicesAccessor, workspaceFolder?: URI): Promise<void> {
-			await openCustomizationChat(accessor, PromptsType.agent, workspaceFolder);
+			async run(accessor: ServicesAccessor, workspaceFolder?: URI): Promise<void> {
+				await openCustomizationChat(accessor, PromptsType.agent, workspaceFolder);
+			}
 		}
-	});
+	);
 
-	registerAction2(class GenerateHookAction extends Action2 {
-		constructor() {
-			super({
-				id: GENERATE_HOOK_COMMAND_ID,
-				title: localize2('generateHook', "Generate Hook"),
-				shortTitle: localize2('generateHook.short', "Generate Hook"),
-				category: CHAT_CATEGORY,
-				icon: Codicon.sparkle,
-				f1: true,
-				precondition: ChatContextKeys.enabled
-			});
-		}
+	registerAction2(
+		class GenerateHookAction extends Action2 {
+			constructor() {
+				super({
+					id: GENERATE_HOOK_COMMAND_ID,
+					title: localize2('generateHook', 'Generate Hook'),
+					shortTitle: localize2('generateHook.short', 'Generate Hook'),
+					category: CHAT_CATEGORY,
+					icon: Codicon.sparkle,
+					f1: true,
+					precondition: ChatContextKeys.enabled
+				});
+			}
 
-		async run(accessor: ServicesAccessor, workspaceFolder?: URI): Promise<void> {
-			await openCustomizationChat(accessor, PromptsType.hook, workspaceFolder);
+			async run(accessor: ServicesAccessor, workspaceFolder?: URI): Promise<void> {
+				await openCustomizationChat(accessor, PromptsType.hook, workspaceFolder);
+			}
 		}
-	});
+	);
 
-	registerAction2(class InsertForkConversationSlashCommandAction extends Action2 {
-		constructor() {
-			super({
-				id: INSERT_FORK_CONVERSATION_COMMAND_ID,
-				title: localize2('insertForkConversationSlashCommand', "Insert Fork Command"),
-				shortTitle: localize2('insertForkConversationSlashCommand.short', "Insert /fork"),
-				category: CHAT_CATEGORY,
-				icon: Codicon.repoForked,
-				f1: true,
-				precondition: ChatContextKeys.enabled
-			});
-		}
+	registerAction2(
+		class InsertForkConversationSlashCommandAction extends Action2 {
+			constructor() {
+				super({
+					id: INSERT_FORK_CONVERSATION_COMMAND_ID,
+					title: localize2('insertForkConversationSlashCommand', 'Insert Fork Command'),
+					shortTitle: localize2('insertForkConversationSlashCommand.short', 'Insert /fork'),
+					category: CHAT_CATEGORY,
+					icon: Codicon.repoForked,
+					f1: true,
+					precondition: ChatContextKeys.enabled
+				});
+			}
 
-		async run(accessor: ServicesAccessor): Promise<void> {
-			const commandService = accessor.get(ICommandService);
-			await commandService.executeCommand('workbench.action.chat.open', {
-				query: '/fork ',
-				isPartialQuery: true,
-			});
+			async run(accessor: ServicesAccessor): Promise<void> {
+				const commandService = accessor.get(ICommandService);
+				await commandService.executeCommand('workbench.action.chat.open', {
+					query: '/fork ',
+					isPartialQuery: true
+				});
+			}
 		}
-	});
+	);
 
-	registerAction2(class InsertTroubleshootSlashCommandAction extends Action2 {
-		constructor() {
-			super({
-				id: INSERT_TROUBLESHOOT_COMMAND_ID,
-				title: localize2('insertTroubleshootSlashCommand', "Insert Troubleshoot Command"),
-				shortTitle: localize2('insertTroubleshootSlashCommand.short', "Insert /troubleshoot"),
-				category: CHAT_CATEGORY,
-				f1: true,
-				precondition: ChatContextKeys.enabled
-			});
-		}
+	registerAction2(
+		class InsertTroubleshootSlashCommandAction extends Action2 {
+			constructor() {
+				super({
+					id: INSERT_TROUBLESHOOT_COMMAND_ID,
+					title: localize2('insertTroubleshootSlashCommand', 'Insert Troubleshoot Command'),
+					shortTitle: localize2('insertTroubleshootSlashCommand.short', 'Insert /troubleshoot'),
+					category: CHAT_CATEGORY,
+					f1: true,
+					precondition: ChatContextKeys.enabled
+				});
+			}
 
-		async run(accessor: ServicesAccessor): Promise<void> {
-			const commandService = accessor.get(ICommandService);
-			await commandService.executeCommand('workbench.action.chat.open', {
-				query: '/troubleshoot ',
-				isPartialQuery: true,
-			});
+			async run(accessor: ServicesAccessor): Promise<void> {
+				const commandService = accessor.get(ICommandService);
+				await commandService.executeCommand('workbench.action.chat.open', {
+					query: '/troubleshoot ',
+					isPartialQuery: true
+				});
+			}
 		}
-	});
+	);
 
 	registerChatViewModeActions();
 
-	registerAction2(class OpenChatFeatureSettingsAction extends Action2 {
-		constructor() {
-			super({
-				id: 'workbench.action.chat.openFeatureSettings',
-				title: localize2('openChatFeatureSettings', "Chat Settings"),
-				shortTitle: localize('openChatFeatureSettings.short', "Chat Settings"),
-				category: CHAT_CATEGORY,
-				f1: true,
-				precondition: ChatContextKeys.enabled,
-				menu: [{
-					id: MenuId.ChatWelcomeContext,
-					group: '2_settings',
-					order: 1
-				},
-				{
-					id: MenuId.ViewTitle,
-					when: ContextKeyExpr.and(ChatContextKeys.enabled, ContextKeyExpr.equals('view', ChatViewId)),
-					order: 15,
-					group: '3_configure'
-				}]
-			});
-		}
+	registerAction2(
+		class OpenChatFeatureSettingsAction extends Action2 {
+			constructor() {
+				super({
+					id: 'workbench.action.chat.openFeatureSettings',
+					title: localize2('openChatFeatureSettings', 'Chat Settings'),
+					shortTitle: localize('openChatFeatureSettings.short', 'Chat Settings'),
+					category: CHAT_CATEGORY,
+					f1: true,
+					precondition: ChatContextKeys.enabled,
+					menu: [
+						{
+							id: MenuId.ChatWelcomeContext,
+							group: '2_settings',
+							order: 1
+						},
+						{
+							id: MenuId.ViewTitle,
+							when: ContextKeyExpr.and(ChatContextKeys.enabled, ContextKeyExpr.equals('view', ChatViewId)),
+							order: 15,
+							group: '3_configure'
+						}
+					]
+				});
+			}
 
-		override async run(accessor: ServicesAccessor): Promise<void> {
-			const preferencesService = accessor.get(IPreferencesService);
-			preferencesService.openSettings({ query: '@feature:chat ' });
+			override async run(accessor: ServicesAccessor): Promise<void> {
+				const preferencesService = accessor.get(IPreferencesService);
+				preferencesService.openSettings({ query: '@feature:chat ' });
+			}
 		}
-	});
+	);
 }
 
 export function stringifyItem(item: IChatRequestViewModel | IChatResponseViewModel, includeName = true): string {
@@ -1874,7 +2093,6 @@ export function computeToolEnablementMap(options: IToolFilteringOptions): IToolF
 	return { enablementMap: ToolAndToolSetEnablementMap.fromMap(enablementMap), unknownIdentifiers };
 }
 
-
 /**
  * Returns whether we can continue clearing/switching chat sessions, false to cancel.
  */
@@ -1890,7 +2108,7 @@ export async function handleModeSwitch(
 	fromMode: ChatModeKind,
 	toMode: ChatModeKind,
 	requestCount: number,
-	model: IChatModel | undefined,
+	model: IChatModel | undefined
 ): Promise<false | { needToClearSession: boolean }> {
 	if (!model?.editingSession || fromMode === toMode) {
 		return { needToClearSession: false };
@@ -1900,21 +2118,21 @@ export async function handleModeSwitch(
 	const needToClearEdits = (fromMode === ChatModeKind.Edit || toMode === ChatModeKind.Edit) && requestCount > 0;
 	if (needToClearEdits) {
 		// Switching into or out of edit mode, ask to discard the session
-		const phrase = localize('switchMode.confirmPhrase', "Switching agents will end your current edit session.");
+		const phrase = localize('switchMode.confirmPhrase', 'Switching agents will end your current edit session.');
 
 		const currentEdits = model.editingSession.entries.get();
-		const undecidedEdits = currentEdits.filter((edit) => edit.state.get() === ModifiedFileEntryState.Modified);
+		const undecidedEdits = currentEdits.filter(edit => edit.state.get() === ModifiedFileEntryState.Modified);
 		if (undecidedEdits.length > 0) {
-			if (!await handleCurrentEditingSession(model, phrase, dialogService)) {
+			if (!(await handleCurrentEditingSession(model, phrase, dialogService))) {
 				return false;
 			}
 
 			return { needToClearSession: true };
 		} else {
 			const confirmation = await dialogService.confirm({
-				title: localize('agent.newSession', "Start new session?"),
-				message: localize('agent.newSessionMessage', "Changing the agent will end your current edit session. Would you like to change the agent?"),
-				primaryButton: localize('agent.newSession.confirm', "Yes"),
+				title: localize('agent.newSession', 'Start new session?'),
+				message: localize('agent.newSessionMessage', 'Changing the agent will end your current edit session. Would you like to change the agent?'),
+				primaryButton: localize('agent.newSession.confirm', 'Yes'),
 				type: 'info'
 			});
 			if (!confirmation.confirmed) {
@@ -1945,7 +2163,7 @@ export async function clearChatSessionPreservingType(accessor: ServicesAccessor,
 	const resolvedSessionType = getDefaultNewChatSessionTypeAndReason(accessor, { explicitOverride: sessionType, currentSessionType });
 	const newSessionType = resolvedSessionType.sessionType;
 	if (isIChatViewViewContext(widget.viewContext)) {
-		const view = await viewsService.openView(ChatViewId) as ChatViewPane;
+		const view = (await viewsService.openView(ChatViewId)) as ChatViewPane;
 		if (newSessionType !== localChatSessionType) {
 			// Load a session of the resolved type in the sidebar.
 			await view.loadSession(URI.from({ scheme: newSessionType, path: `/untitled-${generateUuid()}` }), resolvedSessionType.selectionReason);
@@ -1963,78 +2181,88 @@ export async function clearChatSessionPreservingType(accessor: ServicesAccessor,
 	}
 }
 
-
 // --- Chat Submenus in various Components
 
 MenuRegistry.appendMenuItem(MenuId.EditorContext, {
 	submenu: MenuId.ChatTextEditorMenu,
 	group: '1_chat',
 	order: 5,
-	title: localize('generateCode', "Generate Code"),
-	when: ContextKeyExpr.and(
-		ChatContextKeys.Setup.hidden.negate(),
-		ChatContextKeys.Setup.disabledInWorkspace.negate(),
-	)
+	title: localize('generateCode', 'Generate Code'),
+	when: ContextKeyExpr.and(ChatContextKeys.Setup.hidden.negate(), ChatContextKeys.Setup.disabledInWorkspace.negate())
 });
 
 // --- Chat Default Visibility
 
-registerAction2(class ToggleDefaultVisibilityAction extends Action2 {
-	constructor() {
-		super({
-			id: 'workbench.action.chat.toggleDefaultVisibility',
-			title: localize2('chat.toggleDefaultVisibility.label', "Show View by Default"),
-			toggled: ContextKeyExpr.equals('config.workbench.secondarySideBar.defaultVisibility', 'hidden').negate(),
-			f1: false,
-			menu: {
-				id: MenuId.ViewTitle,
-				when: ContextKeyExpr.and(
-					ContextKeyExpr.equals('view', ChatViewId),
-					ChatContextKeys.panelLocation.isEqualTo(ViewContainerLocation.AuxiliaryBar),
-				),
-				order: 0,
-				group: '5_configure'
-			},
-		});
-	}
-
-	async run(accessor: ServicesAccessor) {
-		const configurationService = accessor.get(IConfigurationService);
-
-		const currentValue = configurationService.getValue<'hidden' | unknown>('workbench.secondarySideBar.defaultVisibility');
-		configurationService.updateValue('workbench.secondarySideBar.defaultVisibility', currentValue !== 'hidden' ? 'hidden' : 'visible');
-	}
-});
-
-registerAction2(class EditToolApproval extends Action2 {
-	constructor() {
-		super({
-			id: 'workbench.action.chat.editToolApproval',
-			title: localize2('chat.editToolApproval.label', "Manage Tool Approval"),
-			metadata: {
-				description: localize2('chat.editToolApproval.description', "Edit/manage the tool approval and confirmation preferences for AI chat agents."),
-			},
-			precondition: ChatContextKeys.enabled,
-			f1: true,
-			category: CHAT_CATEGORY,
-		});
-	}
-
-	async run(accessor: ServicesAccessor, scope?: 'workspace' | 'profile' | 'session'): Promise<void> {
-		const confirmationService = accessor.get(ILanguageModelToolsConfirmationService);
-		const toolsService = accessor.get(ILanguageModelToolsService);
-		const commandService = accessor.get(ICommandService);
-		const notificationService = accessor.get(INotificationService);
-		if (scope === undefined) {
-			const sessionResource = accessor.get(IChatWidgetService).lastFocusedWidget?.viewModel?.sessionResource;
-			if (sessionResource && isAgentHostSessionResource(sessionResource)) {
-				if (!CommandsRegistry.getCommand(MANAGE_AGENT_HOST_TOOL_APPROVALS_COMMAND_ID)
-					|| !await commandService.executeCommand<boolean>(MANAGE_AGENT_HOST_TOOL_APPROVALS_COMMAND_ID, sessionResource)) {
-					notificationService.info(localize('chat.agentHostToolApprovalsUnavailable', "Tool approvals for this agent host are not available yet. Try again once it has connected."));
+registerAction2(
+	class ToggleDefaultVisibilityAction extends Action2 {
+		constructor() {
+			super({
+				id: 'workbench.action.chat.toggleDefaultVisibility',
+				title: localize2('chat.toggleDefaultVisibility.label', 'Show View by Default'),
+				toggled: ContextKeyExpr.equals('config.workbench.secondarySideBar.defaultVisibility', 'hidden').negate(),
+				f1: false,
+				menu: {
+					id: MenuId.ViewTitle,
+					when: ContextKeyExpr.and(
+						ContextKeyExpr.equals('view', ChatViewId),
+						ChatContextKeys.panelLocation.isEqualTo(ViewContainerLocation.AuxiliaryBar)
+					),
+					order: 0,
+					group: '5_configure'
 				}
-				return;
-			}
+			});
 		}
-		confirmationService.manageConfirmationPreferences([...toolsService.getAllToolsIncludingDisabled()], scope ? { defaultScope: scope } : undefined);
+
+		async run(accessor: ServicesAccessor) {
+			const configurationService = accessor.get(IConfigurationService);
+
+			const currentValue = configurationService.getValue<'hidden' | unknown>('workbench.secondarySideBar.defaultVisibility');
+			configurationService.updateValue('workbench.secondarySideBar.defaultVisibility', currentValue !== 'hidden' ? 'hidden' : 'visible');
+		}
 	}
-});
+);
+
+registerAction2(
+	class EditToolApproval extends Action2 {
+		constructor() {
+			super({
+				id: 'workbench.action.chat.editToolApproval',
+				title: localize2('chat.editToolApproval.label', 'Manage Tool Approval'),
+				metadata: {
+					description: localize2(
+						'chat.editToolApproval.description',
+						'Edit/manage the tool approval and confirmation preferences for AI chat agents.'
+					)
+				},
+				precondition: ChatContextKeys.enabled,
+				f1: true,
+				category: CHAT_CATEGORY
+			});
+		}
+
+		async run(accessor: ServicesAccessor, scope?: 'workspace' | 'profile' | 'session'): Promise<void> {
+			const confirmationService = accessor.get(ILanguageModelToolsConfirmationService);
+			const toolsService = accessor.get(ILanguageModelToolsService);
+			const commandService = accessor.get(ICommandService);
+			const notificationService = accessor.get(INotificationService);
+			if (scope === undefined) {
+				const sessionResource = accessor.get(IChatWidgetService).lastFocusedWidget?.viewModel?.sessionResource;
+				if (sessionResource && isAgentHostSessionResource(sessionResource)) {
+					if (
+						!CommandsRegistry.getCommand(MANAGE_AGENT_HOST_TOOL_APPROVALS_COMMAND_ID) ||
+						!(await commandService.executeCommand<boolean>(MANAGE_AGENT_HOST_TOOL_APPROVALS_COMMAND_ID, sessionResource))
+					) {
+						notificationService.info(
+							localize(
+								'chat.agentHostToolApprovalsUnavailable',
+								'Tool approvals for this agent host are not available yet. Try again once it has connected.'
+							)
+						);
+					}
+					return;
+				}
+			}
+			confirmationService.manageConfirmationPreferences([...toolsService.getAllToolsIncludingDisabled()], scope ? { defaultScope: scope } : undefined);
+		}
+	}
+);

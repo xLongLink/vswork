@@ -43,7 +43,6 @@ const toFileResource = (replaceResource: URI): URI => {
 };
 
 export class ReplacePreviewContentProvider implements ITextModelContentProvider, IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.replacePreviewContentProvider';
 
 	constructor(
@@ -74,11 +73,17 @@ class ReplacePreviewModel extends Disposable {
 
 	async resolve(replacePreviewUri: URI): Promise<ITextModel> {
 		const fileResource = toFileResource(replacePreviewUri);
-		const fileMatch = <ISearchTreeFileMatch>this.searchWorkbenchService.searchModel.searchResult.matches(false).filter(match => match.resource.toString() === fileResource.toString())[0];
+		const fileMatch = <ISearchTreeFileMatch>(
+			this.searchWorkbenchService.searchModel.searchResult.matches(false).filter(match => match.resource.toString() === fileResource.toString())[0]
+		);
 		const ref = this._register(await this.textModelResolverService.createModelReference(fileResource));
 		const sourceModel = ref.object.textEditorModel;
 		const sourceModelLanguageId = sourceModel.getLanguageId();
-		const replacePreviewModel = this.modelService.createModel(createTextBufferFactoryFromSnapshot(sourceModel.createSnapshot()), this.languageService.createById(sourceModelLanguageId), replacePreviewUri);
+		const replacePreviewModel = this.modelService.createModel(
+			createTextBufferFactoryFromSnapshot(sourceModel.createSnapshot()),
+			this.languageService.createById(sourceModelLanguageId),
+			replacePreviewUri
+		);
 		this._register(fileMatch.onChange(({ forceUpdateModel }) => this.update(sourceModel, replacePreviewModel, fileMatch, forceUpdateModel)));
 		this._register(this.searchWorkbenchService.searchModel.onReplaceTermChanged(() => this.update(sourceModel, replacePreviewModel, fileMatch)));
 		this._register(fileMatch.onDispose(() => replacePreviewModel.dispose())); // TODO@Sandeep we should not dispose a model directly but rather the reference (depends on https://github.com/microsoft/vscode/issues/17073)
@@ -95,10 +100,12 @@ class ReplacePreviewModel extends Disposable {
 }
 
 export class ReplaceService implements IReplaceService {
-
 	declare readonly _serviceBrand: undefined;
 
-	private static readonly REPLACE_SAVE_SOURCE = SaveSourceRegistry.registerSource('searchReplace.source', nls.localize('searchReplace.source', "Search and Replace"));
+	private static readonly REPLACE_SAVE_SOURCE = SaveSourceRegistry.registerSource(
+		'searchReplace.source',
+		nls.localize('searchReplace.source', 'Search and Replace')
+	);
 
 	constructor(
 		@ITextFileService private readonly textFileService: ITextFileService,
@@ -107,7 +114,7 @@ export class ReplaceService implements IReplaceService {
 		@IBulkEditService private readonly bulkEditorService: IBulkEditService,
 		@ILabelService private readonly labelService: ILabelService,
 		@INotebookEditorModelResolverService private readonly notebookEditorModelResolverService: INotebookEditorModelResolverService
-	) { }
+	) {}
 
 	replace(match: ISearchTreeMatch): Promise<any>;
 	replace(files: ISearchTreeFileMatch[], progress?: IProgress<IProgressStep>): Promise<any>;
@@ -143,7 +150,7 @@ export class ReplaceService implements IReplaceService {
 		const editor = await this.editorService.openEditor({
 			original: { resource: fileMatch.resource },
 			modified: { resource: toReplaceResource(fileMatch.resource) },
-			label: nls.localize('fileReplaceChanges', "{0} ↔ {1} (Replace Preview)", fileMatch.name(), fileMatch.name()),
+			label: nls.localize('fileReplaceChanges', '{0} ↔ {1} (Replace Preview)', fileMatch.name(), fileMatch.name()),
 			description: this.labelService.getUriLabel(dirname(fileMatch.resource), { relative: true }),
 			options: {
 				preserveFocus,
@@ -167,7 +174,10 @@ export class ReplaceService implements IReplaceService {
 
 	async updateReplacePreview(fileMatch: ISearchTreeFileMatch, override: boolean = false): Promise<void> {
 		const replacePreviewUri = toReplaceResource(fileMatch.resource);
-		const [sourceModelRef, replaceModelRef] = await Promise.all([this.textModelResolverService.createModelReference(fileMatch.resource), this.textModelResolverService.createModelReference(replacePreviewUri)]);
+		const [sourceModelRef, replaceModelRef] = await Promise.all([
+			this.textModelResolverService.createModelReference(fileMatch.resource),
+			this.textModelResolverService.createModelReference(replacePreviewUri)
+		]);
 		const sourceModel = sourceModelRef.object.textEditorModel;
 		const replaceModel = replaceModelRef.object.textEditorModel;
 		// If model is disposed do not update
@@ -190,12 +200,13 @@ export class ReplaceService implements IReplaceService {
 		const resourceEdits = this.createEdits(fileMatch, replaceModel.uri);
 		const modelEdits: ISingleEditOperation[] = [];
 		for (const resourceEdit of resourceEdits) {
-			modelEdits.push(EditOperation.replaceMove(
-				Range.lift(resourceEdit.textEdit.range),
-				resourceEdit.textEdit.text)
-			);
+			modelEdits.push(EditOperation.replaceMove(Range.lift(resourceEdit.textEdit.range), resourceEdit.textEdit.text));
 		}
-		replaceModel.pushEditOperations([], modelEdits.sort((a, b) => Range.compareRangesUsingStarts(a.range, b.range)), () => []);
+		replaceModel.pushEditOperations(
+			[],
+			modelEdits.sort((a, b) => Range.compareRangesUsingStarts(a.range, b.range)),
+			() => []
+		);
 	}
 
 	private createEdits(arg: FileMatchOrMatch | ISearchTreeFileMatch[], resource: URI | null = null): ResourceTextEdit[] {
@@ -222,9 +233,7 @@ export class ReplaceService implements IReplaceService {
 			arg.forEach(element => {
 				const fileMatch = <ISearchTreeFileMatch>element;
 				if (fileMatch.count() > 0) {
-					edits.push(...fileMatch.matches().flatMap(
-						match => this.createEdits(match, resource)
-					));
+					edits.push(...fileMatch.matches().flatMap(match => this.createEdits(match, resource)));
 				}
 			});
 		}
@@ -233,9 +242,6 @@ export class ReplaceService implements IReplaceService {
 
 	private createEdit(match: ISearchTreeMatch, text: string, resource: URI | null = null): ResourceTextEdit {
 		const fileMatch: ISearchTreeFileMatch = match.parent();
-		return new ResourceTextEdit(
-			resource ?? fileMatch.resource,
-			{ range: match.range(), text }, undefined, undefined
-		);
+		return new ResourceTextEdit(resource ?? fileMatch.resource, { range: match.range(), text }, undefined, undefined);
 	}
 }

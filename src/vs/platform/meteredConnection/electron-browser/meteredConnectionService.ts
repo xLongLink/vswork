@@ -9,7 +9,12 @@ import { IConfigurationService } from '../../configuration/common/configuration.
 import { SyncDescriptor } from '../../instantiation/common/descriptors.js';
 import { registerSingleton } from '../../instantiation/common/extensions.js';
 import { IMainProcessService } from '../../ipc/common/mainProcessService.js';
-import { AbstractMeteredConnectionService, getIsBrowserConnectionMetered, IMeteredConnectionService, NavigatorWithConnection } from '../common/meteredConnection.js';
+import {
+	AbstractMeteredConnectionService,
+	getIsBrowserConnectionMetered,
+	IMeteredConnectionService,
+	NavigatorWithConnection
+} from '../common/meteredConnection.js';
 import { METERED_CONNECTION_CHANNEL, MeteredConnectionCommand } from '../common/meteredConnectionIpc.js';
 
 /**

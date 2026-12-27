@@ -7,7 +7,14 @@ import { CancellationToken } from '../../../base/common/cancellation.js';
 import { Disposable } from '../../../base/common/lifecycle.js';
 import { IChatContextItem } from '../../contrib/chat/common/contextContrib/chatContext.js';
 import { extHostNamedCustomer, IExtHostContext } from '../../services/extensions/common/extHostCustomers.js';
-import { ExtHostChatContextShape, ExtHostContext, IChatContextItemDto, ITabSelectorDto, MainContext, MainThreadChatContextShape } from '../common/extHost.protocol.js';
+import {
+	ExtHostChatContextShape,
+	ExtHostContext,
+	IChatContextItemDto,
+	ITabSelectorDto,
+	MainContext,
+	MainThreadChatContextShape
+} from '../common/extHost.protocol.js';
 import { IChatContextService } from '../../contrib/chat/browser/contextContrib/chatContextService.js';
 import { URI } from '../../../base/common/uri.js';
 import { IconPath } from '../common/extHostTypeConverters.js';
@@ -36,7 +43,7 @@ export class MainThreadChatContext extends Disposable implements MainThreadChatC
 	) {
 		super();
 		this._proxy = extHostContext.getProxy(ExtHostContext.ExtHostChatContext);
-		this._chatContextService.setExecuteCommandCallback((itemHandle) => this._proxy.$executeChatContextItemCommand(itemHandle));
+		this._chatContextService.setExecuteCommandCallback(itemHandle => this._proxy.$executeChatContextItemCommand(itemHandle));
 	}
 
 	$registerChatWorkspaceContextProvider(handle: number, id: string): void {

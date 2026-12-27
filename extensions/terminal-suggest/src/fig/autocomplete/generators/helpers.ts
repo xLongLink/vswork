@@ -23,8 +23,7 @@ export type GeneratorState = {
 	request?: Promise<Fig.Suggestion[] | undefined>;
 };
 
-export const haveContextForGenerator = (context: GeneratorContext): boolean =>
-	Boolean(context.currentWorkingDirectory);
+export const haveContextForGenerator = (context: GeneratorContext): boolean => Boolean(context.currentWorkingDirectory);
 
 export const generatorCache = new Cache();
 
@@ -32,7 +31,7 @@ export async function runCachedGenerator<T>(
 	generator: Fig.Generator,
 	context: GeneratorContext,
 	initialRun: () => Promise<T>,
-	cacheKey?: string /* This is generator.script or generator.script(...) */,
+	cacheKey?: string /* This is generator.script or generator.script(...) */
 ): Promise<T> {
 	const cacheDefault = false; // getSetting<boolean>(SETTINGS.CACHE_ALL_GENERATORS) ?? false;
 	let { cache } = generator;
@@ -44,15 +43,10 @@ export async function runCachedGenerator<T>(
 	}
 	const { tokenArray, currentWorkingDirectory, searchTerm } = context;
 
-	const directory = generator.template
-		? getCWDForFilesAndFolders(currentWorkingDirectory, searchTerm)
-		: currentWorkingDirectory;
+	const directory = generator.template ? getCWDForFilesAndFolders(currentWorkingDirectory, searchTerm) : currentWorkingDirectory;
 
 	// we cache generator results by script, if no script was provided we use the tokens instead
-	const key = [
-		cache.cacheByDirectory ? directory : undefined,
-		cacheKey || tokenArray.join(' '),
-	].toString();
+	const key = [cache.cacheByDirectory ? directory : undefined, cacheKey || tokenArray.join(' ')].toString();
 
 	return generatorCache.entry(key, initialRun, cache);
 }

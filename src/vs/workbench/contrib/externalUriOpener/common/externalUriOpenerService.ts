@@ -24,18 +24,18 @@ import { defaultExternalUriOpenerId, ExternalUriOpenersConfiguration, externalUr
 import { testUrlMatchesGlob } from '../../../../platform/url/common/urlGlob.js';
 import { IPreferencesService } from '../../../services/preferences/common/preferences.js';
 
-
 export const IExternalUriOpenerService = createDecorator<IExternalUriOpenerService>('externalUriOpenerService');
-
 
 export interface IExternalOpenerProvider {
 	getOpeners(targetUri: URI): AsyncIterable<IExternalUriOpener>;
 }
 
-export type ExternalUriOpenerCanOpenResult = languages.ExternalUriOpenerPriority | {
-	readonly priority: languages.ExternalUriOpenerPriority;
-	readonly targetUri?: URI;
-};
+export type ExternalUriOpenerCanOpenResult =
+	| languages.ExternalUriOpenerPriority
+	| {
+			readonly priority: languages.ExternalUriOpenerPriority;
+			readonly targetUri?: URI;
+	  };
 
 export interface IExternalUriOpener {
 	readonly id: string;
@@ -120,12 +120,11 @@ function chooseOpener(validOpeners: readonly IValidOpener[]): IValidOpener | typ
 
 function getDefaultOpenerLabel(): string {
 	return isWeb
-		? nls.localize('selectOpenerDefaultLabel.web', "Open in New Browser Window")
-		: nls.localize('selectOpenerDefaultLabel', "Open in Default Browser");
+		? nls.localize('selectOpenerDefaultLabel.web', 'Open in New Browser Window')
+		: nls.localize('selectOpenerDefaultLabel', 'Open in Default Browser');
 }
 
 export class ExternalUriOpenerService extends Disposable implements IExternalUriOpenerService, IExternalOpener {
-
 	public readonly _serviceBrand: undefined;
 
 	private readonly _providers = new LinkedList<IExternalOpenerProvider>();
@@ -135,7 +134,7 @@ export class ExternalUriOpenerService extends Disposable implements IExternalUri
 		@IConfigurationService private readonly configurationService: IConfigurationService,
 		@ILogService private readonly logService: ILogService,
 		@IPreferencesService private readonly preferencesService: IPreferencesService,
-		@IQuickInputService private readonly quickInputService: IQuickInputService,
+		@IQuickInputService private readonly quickInputService: IQuickInputService
 	) {
 		super();
 		this._register(openerService.registerExternalOpener(this));
@@ -178,7 +177,13 @@ export class ExternalUriOpenerService extends Disposable implements IExternalUri
 		return choice !== defaultExternalUriOpenerId && this.openWithOpener(choice.opener, href, ctx, token, choice.targetUri);
 	}
 
-	private async openWithOpener(opener: IExternalUriOpener, href: string, ctx: IExternalUriOpenContext, token: CancellationToken, targetUri?: URI): Promise<boolean> {
+	private async openWithOpener(
+		opener: IExternalUriOpener,
+		href: string,
+		ctx: IExternalUriOpenContext,
+		token: CancellationToken,
+		targetUri?: URI
+	): Promise<boolean> {
 		if (targetUri) {
 			if (matchesSomeScheme(targetUri, Schemas.http, Schemas.https, Schemas.command)) {
 				this.logService.warn(`ExternalUriOpener '${opener.id}' returned unsupported targetUri scheme '${targetUri.scheme}'.`);
@@ -189,7 +194,7 @@ export class ExternalUriOpenerService extends Disposable implements IExternalUri
 				allowContributedOpeners: false,
 				...(ctx.viewColumn === ViewColumn.Beside ? { openToSide: true } : undefined),
 				...(ctx.openInModal ? { openInModal: true } : undefined),
-				...(ctx.sourceWindowId !== undefined ? { sourceWindowId: ctx.sourceWindowId } : undefined),
+				...(ctx.sourceWindowId !== undefined ? { sourceWindowId: ctx.sourceWindowId } : undefined)
 			});
 		}
 		return opener.openExternalUri(href, ctx, token);
@@ -213,7 +218,7 @@ export class ExternalUriOpenerService extends Disposable implements IExternalUri
 					}
 				}
 				return this.openWithOpener(opener, href, ctx, token, targetUri);
-			},
+			}
 		};
 	}
 
@@ -237,7 +242,8 @@ export class ExternalUriOpenerService extends Disposable implements IExternalUri
 		const validOpeners = await this.getValidOpeners(allOpeners, targetUri, token);
 		const requestedOpener = this.getRequestedOpener(allOpeners, targetUri, undefined);
 		const choice = requestedOpener ?? chooseOpener(validOpeners);
-		const defaultHandlerId = choice === 'prompt' ? undefined : choice === defaultExternalUriOpenerId ? choice : hasKey(choice, { opener: true }) ? choice.opener.id : choice.id;
+		const defaultHandlerId =
+			choice === 'prompt' ? undefined : choice === defaultExternalUriOpenerId ? choice : hasKey(choice, { opener: true }) ? choice.opener.id : choice.id;
 		const openers = validOpeners.map(value => value.opener);
 		if (requestedOpener && requestedOpener !== defaultExternalUriOpenerId && !openers.includes(requestedOpener)) {
 			openers.unshift(requestedOpener);
@@ -245,12 +251,12 @@ export class ExternalUriOpenerService extends Disposable implements IExternalUri
 
 		const handlers = [
 			...openers.map(opener => ({ id: opener.id, label: opener.label })),
-			{ id: defaultExternalUriOpenerId, label: getDefaultOpenerLabel() },
+			{ id: defaultExternalUriOpenerId, label: getDefaultOpenerLabel() }
 		].map(({ id, label }): ILinkHandler => ({
 			id,
 			label,
 			isDefault: id === defaultHandlerId,
-			open: options => this.openerService.open(href, { ...options, allowContributedOpeners: id }),
+			open: options => this.openerService.open(href, { ...options, allowContributedOpeners: id })
 		}));
 		return [...handlers.filter(handler => handler.isDefault), ...handlers.filter(handler => !handler.isDefault)];
 	}
@@ -258,7 +264,11 @@ export class ExternalUriOpenerService extends Disposable implements IExternalUri
 	/**
 	 * The opener that the caller or the user's settings ask for. It is used without checking `canOpen`.
 	 */
-	private getRequestedOpener(allOpeners: ReadonlyMap<string, IExternalUriOpener>, targetUri: URI, preferredOpenerId: string | undefined): IExternalUriOpener | typeof defaultExternalUriOpenerId | undefined {
+	private getRequestedOpener(
+		allOpeners: ReadonlyMap<string, IExternalUriOpener>,
+		targetUri: URI,
+		preferredOpenerId: string | undefined
+	): IExternalUriOpener | typeof defaultExternalUriOpenerId | undefined {
 		if (preferredOpenerId === defaultExternalUriOpenerId) {
 			return defaultExternalUriOpenerId;
 		}
@@ -269,17 +279,19 @@ export class ExternalUriOpenerService extends Disposable implements IExternalUri
 	 * The openers that can open the uri, best first; openers of equal priority keep their order.
 	 */
 	private async getValidOpeners(allOpeners: ReadonlyMap<string, IExternalUriOpener>, sourceUri: URI, token: CancellationToken): Promise<IValidOpener[]> {
-		const openers = await Promise.all(Array.from(allOpeners.values(), async (opener): Promise<IValidOpener | undefined> => {
-			try {
-				const { priority, targetUri } = normalizeCanOpenResult(await opener.canOpen(sourceUri, token));
-				return { opener, priority, targetUri };
-			} catch (e) {
-				if (!isCancellationError(e)) {
-					this.logService.error(e);
+		const openers = await Promise.all(
+			Array.from(allOpeners.values(), async (opener): Promise<IValidOpener | undefined> => {
+				try {
+					const { priority, targetUri } = normalizeCanOpenResult(await opener.canOpen(sourceUri, token));
+					return { opener, priority, targetUri };
+				} catch (e) {
+					if (!isCancellationError(e)) {
+						this.logService.error(e);
+					}
+					return undefined;
 				}
-				return undefined;
-			}
-		}));
+			})
+		);
 		return openers
 			.filter((value): value is IValidOpener => !!value && value.priority !== languages.ExternalUriOpenerPriority.None)
 			.sort((a, b) => b.priority - a.priority);
@@ -293,7 +305,10 @@ export class ExternalUriOpenerService extends Disposable implements IExternalUri
 		return new Map(openersByProvider.flat().map(opener => [opener.id, opener]));
 	}
 
-	private getConfiguredOpenerForUri(openers: ReadonlyMap<string, IExternalUriOpener>, targetUri: URI): IExternalUriOpener | typeof defaultExternalUriOpenerId | undefined {
+	private getConfiguredOpenerForUri(
+		openers: ReadonlyMap<string, IExternalUriOpener>,
+		targetUri: URI
+	): IExternalUriOpener | typeof defaultExternalUriOpenerId | undefined {
 		const config = this.configurationService.getValue<ExternalUriOpenersConfiguration>(externalUriOpenersSettingId) || {};
 		for (const [uriGlob, id] of Object.entries(config)) {
 			if (testUrlMatchesGlob(targetUri, uriGlob)) {
@@ -331,12 +346,13 @@ export class ExternalUriOpenerService extends Disposable implements IExternalUri
 			},
 			{ type: 'separator' },
 			{
-				label: nls.localize('selectOpenerConfigureTitle', "Configure default opener..."),
+				label: nls.localize('selectOpenerConfigureTitle', 'Configure default opener...'),
 				entry: 'configureDefault'
-			});
+			}
+		);
 
 		const picked = await this.quickInputService.pick(items, {
-			placeHolder: nls.localize('selectOpenerPlaceHolder', "How would you like to open: {0}", URI.parse(href).toString())
+			placeHolder: nls.localize('selectOpenerPlaceHolder', 'How would you like to open: {0}', URI.parse(href).toString())
 		});
 
 		if (!picked) {

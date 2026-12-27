@@ -14,14 +14,11 @@ import { ChatEditor } from './widgetHosts/editor/chatEditor.js';
  * Outline pane, and Breadcrumbs work for chat sessions opened as an editor.
  */
 export class ChatOutlineCreator implements IOutlineCreator<ChatEditor, ChatOutlineEntry> {
-
 	static readonly ID = 'chat.chatOutlineCreator';
 
 	readonly dispose: () => void;
 
-	constructor(
-		@IOutlineService outlineService: IOutlineService,
-	) {
+	constructor(@IOutlineService outlineService: IOutlineService) {
 		const reg = outlineService.registerOutlineCreator(this);
 		this.dispose = () => reg.dispose();
 	}

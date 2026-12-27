@@ -16,7 +16,6 @@ import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../base/test/comm
 import { ViewDescriptorService } from '../../services/views/browser/viewDescriptorService.js';
 
 suite('TreeView', function () {
-
 	let instantiationService: TestInstantiationService;
 	let treeView: TreeView;
 	let dataProvider: ITreeViewDataProvider;
@@ -103,7 +102,7 @@ suite('TreeView', function () {
 				dropMimeTypes: ['text/uri-list'],
 				dragMimeTypes: [],
 				handleDrag: async () => undefined,
-				handleDrop: async () => { }
+				handleDrop: async () => {}
 			};
 			dropTreeView.dataProvider = { getChildren: async () => [] };
 			await dropTreeView.refresh();
@@ -116,13 +115,17 @@ suite('TreeView', function () {
 		const childrenByHandle = new Map<string, ITreeItem[]>();
 		const item = (handle: string, children: ITreeItem[] = []): ITreeItem => {
 			childrenByHandle.set(handle, children);
-			return { handle, accessibilityInformation: { label: handle }, collapsibleState: children.length ? TreeItemCollapsibleState.Expanded : TreeItemCollapsibleState.None };
+			return {
+				handle,
+				accessibilityInformation: { label: handle },
+				collapsibleState: children.length ? TreeItemCollapsibleState.Expanded : TreeItemCollapsibleState.None
+			};
 		};
 		// The first expanded node has an expanded child, so its children are refreshed while its siblings are still waiting for theirs
 		const roots = [item('P1', [item('folder', [item('file1')])]), item('P2', [item('file2')]), item('P3', [item('file3')])];
 		const cachedTreeView = disposables.add(instantiationService.createInstance(TreeView, 'cachedRefreshTree', 'Test Title'));
 		cachedTreeView.dataProvider = {
-			getChildren: async (element?: ITreeItem) => element ? childrenByHandle.get(element.handle) : roots
+			getChildren: async (element?: ITreeItem) => (element ? childrenByHandle.get(element.handle) : roots)
 		};
 		const container = mainWindow.document.body.appendChild($('.monaco-workbench'));
 		disposables.add(toDisposable(() => container.remove()));
@@ -137,12 +140,9 @@ suite('TreeView', function () {
 			['P1', 'folder', 'file1', 'P2', 'file2', 'P3', 'file3']
 		);
 	});
-
-
 });
 
 suite('TreeView checkboxes', function () {
-
 	const disposables = ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('the whole checkbox of a collapsible item is clickable and does not toggle collapse', async () => {
@@ -150,10 +150,21 @@ suite('TreeView checkboxes', function () {
 		const viewDescriptorService = disposables.add(instantiationService.createInstance(ViewDescriptorService));
 		instantiationService.stub(IViewDescriptorService, viewDescriptorService);
 		const treeView = disposables.add(instantiationService.createInstance(TreeView, 'testCheckboxTree', 'Test Title'));
-		const folder: ITreeItem = { handle: 'folder', label: { label: 'folder' }, collapsibleState: TreeItemCollapsibleState.Expanded, checkbox: { isChecked: false } };
-		const file: ITreeItem = { handle: 'file', parentHandle: 'folder', label: { label: 'file' }, collapsibleState: TreeItemCollapsibleState.None, checkbox: { isChecked: false } };
+		const folder: ITreeItem = {
+			handle: 'folder',
+			label: { label: 'folder' },
+			collapsibleState: TreeItemCollapsibleState.Expanded,
+			checkbox: { isChecked: false }
+		};
+		const file: ITreeItem = {
+			handle: 'file',
+			parentHandle: 'folder',
+			label: { label: 'file' },
+			collapsibleState: TreeItemCollapsibleState.None,
+			checkbox: { isChecked: false }
+		};
 		treeView.dataProvider = {
-			getChildren: async (element?: ITreeItem) => !element ? [folder] : element.handle === folder.handle ? [file] : []
+			getChildren: async (element?: ITreeItem) => (!element ? [folder] : element.handle === folder.handle ? [file] : [])
 		};
 
 		const container = mainWindow.document.body.appendChild($('.monaco-workbench'));
@@ -178,21 +189,26 @@ suite('TreeView checkboxes', function () {
 			left: { x: bounds.left + 1, y: centerY },
 			right: { x: bounds.right - 1, y: centerY },
 			top: { x: centerX, y: bounds.top + 1 },
-			bottom: { x: centerX, y: bounds.bottom - 1 },
+			bottom: { x: centerX, y: bounds.bottom - 1 }
 		};
-		const hitsCheckbox = Object.fromEntries(Object.entries(points).map(([edge, { x, y }]) => [edge, checkbox.contains(mainWindow.document.elementFromPoint(x, y))]));
+		const hitsCheckbox = Object.fromEntries(
+			Object.entries(points).map(([edge, { x, y }]) => [edge, checkbox.contains(mainWindow.document.elementFromPoint(x, y))])
+		);
 
 		const leftEdge = mainWindow.document.elementFromPoint(points.left.x, points.left.y)!;
 		leftEdge.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, detail: 1, clientX: points.left.x, clientY: points.left.y }));
 
-		assert.deepStrictEqual({
-			hitsCheckbox,
-			checked: folder.checkbox?.isChecked,
-			collapsed: treeView.isCollapsed(folder),
-		}, {
-			hitsCheckbox: { left: true, right: true, top: true, bottom: true },
-			checked: true,
-			collapsed: false,
-		});
+		assert.deepStrictEqual(
+			{
+				hitsCheckbox,
+				checked: folder.checkbox?.isChecked,
+				collapsed: treeView.isCollapsed(folder)
+			},
+			{
+				hitsCheckbox: { left: true, right: true, top: true, bottom: true },
+				checked: true,
+				collapsed: false
+			}
+		);
 	});
 });

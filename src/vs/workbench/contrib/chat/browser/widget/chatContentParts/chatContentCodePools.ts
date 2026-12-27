@@ -13,7 +13,6 @@ import { ResourcePool, KeyedResourcePool, IDisposableReference } from './chatCol
 import { createSingleCallFunction } from '../../../../../../base/common/functional.js';
 
 export class EditorPool extends Disposable {
-
 	private readonly _pool: KeyedResourcePool<CodeBlockPart>;
 
 	inUse(): Iterable<CodeBlockPart> {
@@ -25,12 +24,24 @@ export class EditorPool extends Disposable {
 		delegate: IChatRendererDelegate,
 		overflowWidgetsDomNode: HTMLElement | undefined,
 		private readonly isSimpleWidget: boolean = false,
-		@IInstantiationService instantiationService: IInstantiationService,
+		@IInstantiationService instantiationService: IInstantiationService
 	) {
 		super();
-		this._pool = this._register(new KeyedResourcePool(() => {
-			return instantiationService.createInstance(CodeBlockPart, options, MenuId.ChatCodeBlock, delegate, overflowWidgetsDomNode, this.isSimpleWidget);
-		}, { maxIdleSize: 2 }));
+		this._pool = this._register(
+			new KeyedResourcePool(
+				() => {
+					return instantiationService.createInstance(
+						CodeBlockPart,
+						options,
+						MenuId.ChatCodeBlock,
+						delegate,
+						overflowWidgetsDomNode,
+						this.isSimpleWidget
+					);
+				},
+				{ maxIdleSize: 2 }
+			)
+		);
 	}
 
 	get(key: string): IDisposableReference<CodeBlockPart> {
@@ -53,7 +64,6 @@ export class EditorPool extends Disposable {
 }
 
 export class DiffEditorPool extends Disposable {
-
 	private readonly _pool: ResourcePool<CodeCompareBlockPart>;
 
 	public inUse(): Iterable<CodeCompareBlockPart> {
@@ -65,12 +75,21 @@ export class DiffEditorPool extends Disposable {
 		delegate: IChatRendererDelegate,
 		overflowWidgetsDomNode: HTMLElement | undefined,
 		private readonly isSimpleWidget: boolean = false,
-		@IInstantiationService instantiationService: IInstantiationService,
+		@IInstantiationService instantiationService: IInstantiationService
 	) {
 		super();
-		this._pool = this._register(new ResourcePool(() => {
-			return instantiationService.createInstance(CodeCompareBlockPart, options, MenuId.ChatCompareBlock, delegate, overflowWidgetsDomNode, this.isSimpleWidget);
-		}));
+		this._pool = this._register(
+			new ResourcePool(() => {
+				return instantiationService.createInstance(
+					CodeCompareBlockPart,
+					options,
+					MenuId.ChatCompareBlock,
+					delegate,
+					overflowWidgetsDomNode,
+					this.isSimpleWidget
+				);
+			})
+		);
 	}
 
 	get(): IDisposableReference<CodeCompareBlockPart> {

@@ -29,7 +29,18 @@ import { IViewDescriptorService } from '../../../../workbench/common/views.js';
 import { IPromptsService, PromptsStorage, IAgentSkill, IPromptPath } from '../../../../workbench/contrib/chat/common/promptSyntax/service/promptsService.js';
 import { ResourceSet } from '../../../../base/common/map.js';
 import { PromptsType } from '../../../../workbench/contrib/chat/common/promptSyntax/promptTypes.js';
-import { agentIcon, extensionIcon, instructionsIcon, mcpServerIcon, pluginIcon, promptIcon, skillIcon, userIcon, workspaceIcon, builtinIcon } from '../../../../workbench/contrib/chat/browser/aiCustomization/aiCustomizationIcons.js';
+import {
+	agentIcon,
+	extensionIcon,
+	instructionsIcon,
+	mcpServerIcon,
+	pluginIcon,
+	promptIcon,
+	skillIcon,
+	userIcon,
+	workspaceIcon,
+	builtinIcon
+} from '../../../../workbench/contrib/chat/browser/aiCustomization/aiCustomizationIcons.js';
 import { AICustomizationItemMenuId } from './aiCustomizationTreeView.js';
 import { AICustomizationManagementSection } from '../../../../workbench/contrib/chat/browser/aiCustomization/aiCustomizationManagement.js';
 import { AICustomizationManagementEditorInput } from '../../../../workbench/contrib/chat/browser/aiCustomization/aiCustomizationManagementEditorInput.js';
@@ -40,7 +51,11 @@ import { IListVirtualDelegate } from '../../../../base/browser/ui/list/list.js';
 import { IEditorService } from '../../../../workbench/services/editor/common/editorService.js';
 import { ILogService } from '../../../../platform/log/common/log.js';
 import { IWorkspaceContextService } from '../../../../platform/workspace/common/workspace.js';
-import { AICustomizationSource, AICustomizationSources, IAICustomizationWorkspaceService } from '../../../../workbench/contrib/chat/common/aiCustomizationWorkspaceService.js';
+import {
+	AICustomizationSource,
+	AICustomizationSources,
+	IAICustomizationWorkspaceService
+} from '../../../../workbench/contrib/chat/common/aiCustomizationWorkspaceService.js';
 
 //#region Context Keys
 
@@ -182,7 +197,7 @@ class AICustomizationCategoryRenderer implements ITreeRenderer<IAICustomizationT
 		templateData.label.textContent = node.element.label;
 	}
 
-	disposeTemplate(_templateData: ICategoryTemplateData): void { }
+	disposeTemplate(_templateData: ICategoryTemplateData): void {}
 }
 
 class AICustomizationGroupRenderer implements ITreeRenderer<IAICustomizationGroupItem, FuzzyScore, IGroupTemplateData> {
@@ -198,7 +213,7 @@ class AICustomizationGroupRenderer implements ITreeRenderer<IAICustomizationGrou
 		templateData.label.textContent = node.element.label;
 	}
 
-	disposeTemplate(_templateData: IGroupTemplateData): void { }
+	disposeTemplate(_templateData: IGroupTemplateData): void {}
 }
 
 class AICustomizationFileRenderer implements ITreeRenderer<IAICustomizationFileItem, FuzzyScore, IFileTemplateData> {
@@ -208,8 +223,8 @@ class AICustomizationFileRenderer implements ITreeRenderer<IAICustomizationFileI
 		private readonly menuService: IMenuService,
 		private readonly contextKeyService: IContextKeyService,
 		private readonly instantiationService: IInstantiationService,
-		private readonly hoverService: IHoverService,
-	) { }
+		private readonly hoverService: IHoverService
+	) {}
 
 	renderTemplate(container: HTMLElement): IFileTemplateData {
 		const element = dom.append(container, dom.$('.ai-customization-tree-item'));
@@ -218,9 +233,11 @@ class AICustomizationFileRenderer implements ITreeRenderer<IAICustomizationFileI
 		const actionsContainer = dom.append(element, dom.$('.actions'));
 
 		const templateDisposables = new DisposableStore();
-		const actionBar = templateDisposables.add(new ActionBar(actionsContainer, {
-			actionViewItemProvider: createActionViewItem.bind(undefined, this.instantiationService),
-		}));
+		const actionBar = templateDisposables.add(
+			new ActionBar(actionsContainer, {
+				actionViewItemProvider: createActionViewItem.bind(undefined, this.instantiationService)
+			})
+		);
 
 		return { container: element, icon, name, actionBar, elementDisposables: new DisposableStore(), templateDisposables };
 	}
@@ -264,20 +281,18 @@ class AICustomizationFileRenderer implements ITreeRenderer<IAICustomizationFileI
 			uri: item.uri.toString(),
 			name: item.name,
 			promptType: item.promptType,
-			storage: item.storage,
+			storage: item.storage
 		};
 
 		// Create scoped context key service with item type for when-clause filtering
 		const overlay = this.contextKeyService.createOverlay([
 			[AICustomizationItemTypeContextKey.key, item.promptType],
 			[AICustomizationItemDisabledContextKey.key, item.disabled],
-			[AICustomizationItemStorageContextKey.key, item.storage],
+			[AICustomizationItemStorageContextKey.key, item.storage]
 		]);
 
 		// Create menu and extract inline actions
-		const menu = templateData.elementDisposables.add(
-			this.menuService.createMenu(AICustomizationItemMenuId, overlay)
-		);
+		const menu = templateData.elementDisposables.add(this.menuService.createMenu(AICustomizationItemMenuId, overlay));
 
 		const updateActions = () => {
 			const actions = menu.getActions({ arg: context, shouldForwardArgs: true });
@@ -320,8 +335,8 @@ class UnifiedAICustomizationDataSource implements IAsyncDataSource<RootElement, 
 	constructor(
 		private readonly promptsService: IPromptsService,
 		private readonly logService: ILogService,
-		private readonly onItemCountChanged: (count: number) => void,
-	) { }
+		private readonly onItemCountChanged: (count: number) => void
+	) {}
 
 	/**
 	 * Clears the cache. Should be called when the view refreshes.
@@ -367,34 +382,32 @@ class UnifiedAICustomizationDataSource implements IAsyncDataSource<RootElement, 
 			{
 				type: 'category',
 				id: 'category-agents',
-				label: localize('customAgents', "Custom Agents"),
+				label: localize('customAgents', 'Custom Agents'),
 				promptType: PromptsType.agent,
-				icon: agentIcon,
+				icon: agentIcon
 			},
 			{
 				type: 'category',
 				id: 'category-skills',
-				label: localize('skills', "Skills"),
+				label: localize('skills', 'Skills'),
 				promptType: PromptsType.skill,
-				icon: skillIcon,
+				icon: skillIcon
 			},
 			{
 				type: 'category',
 				id: 'category-instructions',
-				label: localize('instructions', "Instructions"),
+				label: localize('instructions', 'Instructions'),
 				promptType: PromptsType.instructions,
-				icon: instructionsIcon,
-			},
+				icon: instructionsIcon
+			}
 		];
-		items.push(
-			{
-				type: 'link',
-				id: 'link-mcp-servers',
-				label: localize('mcpServers', "MCP Servers"),
-				icon: mcpServerIcon,
-				section: AICustomizationManagementSection.McpServers,
-			},
-		);
+		items.push({
+			type: 'link',
+			id: 'link-mcp-servers',
+			label: localize('mcpServers', 'MCP Servers'),
+			icon: mcpServerIcon,
+			section: AICustomizationManagementSection.McpServers
+		});
 		return items;
 	}
 
@@ -443,7 +456,7 @@ class UnifiedAICustomizationDataSource implements IAsyncDataSource<RootElement, 
 
 		// For other types, fetch once and cache grouped by storage
 		if (!cached.files) {
-			const allItems: IPromptPath[] = [...await this.promptsService.listPromptFiles(promptType, CancellationToken.None)];
+			const allItems: IPromptPath[] = [...(await this.promptsService.listPromptFiles(promptType, CancellationToken.None))];
 
 			// For instructions, also include agent instructions (AGENTS.md, copilot-instructions.md, CLAUDE.md, etc.)
 			if (promptType === PromptsType.instructions) {
@@ -465,7 +478,7 @@ class UnifiedAICustomizationDataSource implements IAsyncDataSource<RootElement, 
 				[PromptsStorage.local, workspaceItems],
 				[PromptsStorage.user, userItems],
 				[PromptsStorage.extension, extensionItems],
-				[PromptsStorage.builtIn, builtinItems],
+				[PromptsStorage.builtIn, builtinItems]
 			]);
 
 			const itemCount = allItems.length;
@@ -499,11 +512,11 @@ class UnifiedAICustomizationDataSource implements IAsyncDataSource<RootElement, 
 	 */
 	private createGroupItem(promptType: PromptsType, storage: AICustomizationSource, count: number): IAICustomizationGroupItem {
 		const storageLabels: Record<string, string> = {
-			[AICustomizationSources.local]: localize('workspaceWithCount', "Workspace ({0})", count),
-			[AICustomizationSources.user]: localize('userWithCount', "User ({0})", count),
-			[AICustomizationSources.extension]: localize('extensionsWithCount', "Extensions ({0})", count),
-			[AICustomizationSources.plugin]: localize('pluginsWithCount', "Plugins ({0})", count),
-			[AICustomizationSources.builtin]: localize('builtinWithCount', "Built-in ({0})", count),
+			[AICustomizationSources.local]: localize('workspaceWithCount', 'Workspace ({0})', count),
+			[AICustomizationSources.user]: localize('userWithCount', 'User ({0})', count),
+			[AICustomizationSources.extension]: localize('extensionsWithCount', 'Extensions ({0})', count),
+			[AICustomizationSources.plugin]: localize('pluginsWithCount', 'Plugins ({0})', count),
+			[AICustomizationSources.builtin]: localize('builtinWithCount', 'Built-in ({0})', count)
 		};
 
 		const storageIcons: Record<string, ThemeIcon> = {
@@ -511,7 +524,7 @@ class UnifiedAICustomizationDataSource implements IAsyncDataSource<RootElement, 
 			[AICustomizationSources.user]: userIcon,
 			[AICustomizationSources.extension]: extensionIcon,
 			[AICustomizationSources.plugin]: pluginIcon,
-			[AICustomizationSources.builtin]: builtinIcon,
+			[AICustomizationSources.builtin]: builtinIcon
 		};
 
 		const storageSuffixes: Record<string, string> = {
@@ -519,7 +532,7 @@ class UnifiedAICustomizationDataSource implements IAsyncDataSource<RootElement, 
 			[AICustomizationSources.user]: 'user',
 			[AICustomizationSources.extension]: 'extensions',
 			[AICustomizationSources.plugin]: 'plugins',
-			[AICustomizationSources.builtin]: 'builtin',
+			[AICustomizationSources.builtin]: 'builtin'
 		};
 
 		return {
@@ -528,7 +541,7 @@ class UnifiedAICustomizationDataSource implements IAsyncDataSource<RootElement, 
 			label: storageLabels[storage],
 			storage,
 			promptType,
-			icon: storageIcons[storage],
+			icon: storageIcons[storage]
 		};
 	}
 
@@ -545,22 +558,21 @@ class UnifiedAICustomizationDataSource implements IAsyncDataSource<RootElement, 
 			const skills = cached?.skills || [];
 			const filtered = skills.filter(skill => skill.storage === storage);
 			const seenUris = new Set<string>();
-			const result: IAICustomizationFileItem[] = filtered
-				.map(skill => {
-					seenUris.add(skill.uri.toString());
-					// Use skill name from frontmatter, or fallback to parent folder name
-					const skillName = skill.name || basename(dirname(skill.uri)) || basename(skill.uri);
-					return {
-						type: 'file' as const,
-						id: skill.uri.toString(),
-						uri: skill.uri,
-						name: skillName,
-						description: skill.description,
-						storage: skill.storage,
-						promptType,
-						disabled: disabledUris.has(skill.uri),
-					};
-				});
+			const result: IAICustomizationFileItem[] = filtered.map(skill => {
+				seenUris.add(skill.uri.toString());
+				// Use skill name from frontmatter, or fallback to parent folder name
+				const skillName = skill.name || basename(dirname(skill.uri)) || basename(skill.uri);
+				return {
+					type: 'file' as const,
+					id: skill.uri.toString(),
+					uri: skill.uri,
+					name: skillName,
+					description: skill.description,
+					storage: skill.storage,
+					promptType,
+					disabled: disabledUris.has(skill.uri)
+				};
+			});
 
 			// Include disabled skills not already in the enabled list
 			if (disabledUris.size > 0) {
@@ -575,7 +587,7 @@ class UnifiedAICustomizationDataSource implements IAsyncDataSource<RootElement, 
 							description: file.description,
 							storage: file.storage,
 							promptType,
-							disabled: true,
+							disabled: true
 						});
 					}
 				}
@@ -594,7 +606,7 @@ class UnifiedAICustomizationDataSource implements IAsyncDataSource<RootElement, 
 			description: item.description,
 			storage: item.storage,
 			promptType,
-			disabled: disabledUris.has(item.uri),
+			disabled: disabledUris.has(item.uri)
 		}));
 	}
 }
@@ -636,9 +648,20 @@ export class AICustomizationViewPane extends ViewPane {
 		@IMenuService private readonly menuService: IMenuService,
 		@ILogService private readonly logService: ILogService,
 		@IWorkspaceContextService private readonly workspaceContextService: IWorkspaceContextService,
-		@IAICustomizationWorkspaceService private readonly workspaceService: IAICustomizationWorkspaceService,
+		@IAICustomizationWorkspaceService private readonly workspaceService: IAICustomizationWorkspaceService
 	) {
-		super(options, keybindingService, contextMenuService, configurationService, contextKeyService, viewDescriptorService, instantiationService, openerService, themeService, hoverService);
+		super(
+			options,
+			keybindingService,
+			contextMenuService,
+			configurationService,
+			contextKeyService,
+			viewDescriptorService,
+			instantiationService,
+			openerService,
+			themeService,
+			hoverService
+		);
 
 		// Initialize context keys
 		this.isEmptyContextKey = AICustomizationIsEmptyContextKey.bindTo(contextKeyService);
@@ -652,11 +675,12 @@ export class AICustomizationViewPane extends ViewPane {
 
 		// Listen to workspace folder changes to refresh tree
 		this._register(this.workspaceContextService.onDidChangeWorkspaceFolders(() => this.refresh()));
-		this._register(autorun(reader => {
-			this.workspaceService.activeProjectRoot.read(reader);
-			this.refresh();
-		}));
-
+		this._register(
+			autorun(reader => {
+				this.workspaceService.activeProjectRoot.read(reader);
+				this.refresh();
+			})
+		);
 	}
 
 	protected override renderBody(container: HTMLElement): void {
@@ -674,70 +698,66 @@ export class AICustomizationViewPane extends ViewPane {
 		}
 
 		// Create data source with callback for tracking item count
-		this.dataSource = new UnifiedAICustomizationDataSource(
-			this.promptsService,
-			this.logService,
-			(count) => this.isEmptyContextKey.set(count === 0),
+		this.dataSource = new UnifiedAICustomizationDataSource(this.promptsService, this.logService, count => this.isEmptyContextKey.set(count === 0));
+
+		this.tree = this.treeDisposables.add(
+			this.instantiationService.createInstance(
+				WorkbenchAsyncDataTree<RootElement, AICustomizationTreeItem, FuzzyScore>,
+				'AICustomization',
+				this.treeContainer,
+				new AICustomizationTreeDelegate(),
+				[
+					new AICustomizationCategoryRenderer(),
+					new AICustomizationGroupRenderer(),
+					new AICustomizationFileRenderer(this.menuService, this.contextKeyService, this.instantiationService, this.hoverService)
+				],
+				this.dataSource,
+				{
+					identityProvider: {
+						getId: (element: AICustomizationTreeItem) => element.id
+					},
+					accessibilityProvider: {
+						getAriaLabel: (element: AICustomizationTreeItem) => {
+							if (element.type === 'category' || element.type === 'link') {
+								return element.label;
+							}
+							if (element.type === 'group') {
+								return element.label;
+							}
+							// For files, include description and disabled state
+							const nameAndDesc = element.description ? localize('fileAriaLabel', '{0}, {1}', element.name, element.description) : element.name;
+							return element.disabled ? localize('fileAriaLabelDisabled', '{0}, disabled', nameAndDesc) : nameAndDesc;
+						},
+						getWidgetAriaLabel: () => localize('aiCustomizationTree', 'Chat Customization Items')
+					},
+					keyboardNavigationLabelProvider: {
+						getKeyboardNavigationLabel: (element: AICustomizationTreeItem) => {
+							if (element.type === 'file') {
+								return element.name;
+							}
+							return element.label;
+						}
+					}
+				}
+			)
 		);
 
-		this.tree = this.treeDisposables.add(this.instantiationService.createInstance(
-			WorkbenchAsyncDataTree<RootElement, AICustomizationTreeItem, FuzzyScore>,
-			'AICustomization',
-			this.treeContainer,
-			new AICustomizationTreeDelegate(),
-			[
-				new AICustomizationCategoryRenderer(),
-				new AICustomizationGroupRenderer(),
-				new AICustomizationFileRenderer(this.menuService, this.contextKeyService, this.instantiationService, this.hoverService),
-			],
-			this.dataSource,
-			{
-				identityProvider: {
-					getId: (element: AICustomizationTreeItem) => element.id,
-				},
-				accessibilityProvider: {
-					getAriaLabel: (element: AICustomizationTreeItem) => {
-						if (element.type === 'category' || element.type === 'link') {
-							return element.label;
-						}
-						if (element.type === 'group') {
-							return element.label;
-						}
-						// For files, include description and disabled state
-						const nameAndDesc = element.description
-							? localize('fileAriaLabel', "{0}, {1}", element.name, element.description)
-							: element.name;
-						return element.disabled
-							? localize('fileAriaLabelDisabled', "{0}, disabled", nameAndDesc)
-							: nameAndDesc;
-					},
-					getWidgetAriaLabel: () => localize('aiCustomizationTree', "Chat Customization Items"),
-				},
-				keyboardNavigationLabelProvider: {
-					getKeyboardNavigationLabel: (element: AICustomizationTreeItem) => {
-						if (element.type === 'file') {
-							return element.name;
-						}
-						return element.label;
-					},
-				},
-			}
-		));
-
 		// Handle double-click to open file or navigate to section
-		this.treeDisposables.add(this.tree.onDidOpen(async e => {
-			if (e.element && e.element.type === 'file') {
-				this.editorService.openEditor({
-					resource: e.element.uri,
-				});
-			} else if (e.element && e.element.type === 'link') {
-				const input = AICustomizationManagementEditorInput.getOrCreate();
-				const editor = await this.editorService.openEditor(input, { pinned: true });
-				if (editor instanceof AICustomizationManagementEditor) {
-					editor.selectSectionById(e.element.section);
+		this.treeDisposables.add(
+			this.tree.onDidOpen(async e => {
+				if (e.element && e.element.type === 'file') {
+					this.editorService.openEditor({
+						resource: e.element.uri
+					});
+				} else if (e.element && e.element.type === 'link') {
+					const input = AICustomizationManagementEditorInput.getOrCreate();
+					const editor = await this.editorService.openEditor(input, { pinned: true });
+					if (editor instanceof AICustomizationManagementEditor) {
+						editor.selectSectionById(e.element.section);
+					}
 				}
-			}
-		}));
+			})
+		);
 
 		// Handle context menu
 		this.treeDisposables.add(this.tree.onContextMenu(e => this.onContextMenu(e)));
@@ -797,7 +817,7 @@ export class AICustomizationViewPane extends ViewPane {
 			uri: element.uri.toString(),
 			name: element.name,
 			promptType: element.promptType,
-			disabled: element.disabled,
+			disabled: element.disabled
 		};
 		const menu = this.menuService.getMenuActions(AICustomizationItemMenuId, this.contextKeyService, { arg: context, shouldForwardArgs: true });
 		const { secondary } = getContextMenuActions(menu, 'inline');
@@ -813,7 +833,7 @@ export class AICustomizationViewPane extends ViewPane {
 					this.itemTypeContextKey.reset();
 					this.itemDisabledContextKey.reset();
 					this.itemStorageContextKey.reset();
-				},
+				}
 			});
 		}
 	}

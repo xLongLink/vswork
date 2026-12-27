@@ -17,7 +17,11 @@ import { NotificationAccessibleView } from '../../browser/parts/notifications/no
 import { INotificationViewItem, NotificationsModel } from '../../common/notifications.js';
 import { workbenchInstantiationService } from './workbenchTestServices.js';
 import { ITelemetryService } from '../../../platform/telemetry/common/telemetry.js';
-import { NotificationActionTelemetryId, NotificationTelemetryId, withNotificationActionTelemetry } from '../../../platform/notification/common/notificationTelemetry.js';
+import {
+	NotificationActionTelemetryId,
+	NotificationTelemetryId,
+	withNotificationActionTelemetry
+} from '../../../platform/notification/common/notificationTelemetry.js';
 import { TestNotificationTelemetryService } from '../common/testNotificationTelemetry.js';
 
 suite('NotificationAccessibleView', () => {
@@ -31,24 +35,31 @@ suite('NotificationAccessibleView', () => {
 		const telemetry = new TestNotificationTelemetryService();
 		instantiationService.stub(ITelemetryService, telemetry);
 		const model = store.add(new NotificationsModel());
-		const handles = [...notifications].reverse().map(notification => {
-			const handle = model.addNotification(notification);
-			store.add(toDisposable(() => handle.close()));
-			return handle;
-		}).reverse();
-		const list = store.add(instantiationService.createInstance(
-			WorkbenchList<INotificationViewItem>,
-			'NotificationAccessibleView',
-			container,
-			{ getHeight: () => 22, getTemplateId: () => 'notification' },
-			[{
-				templateId: 'notification',
-				renderTemplate: () => container,
-				renderElement: () => { },
-				disposeTemplate: () => { }
-			}],
-			{ accessibilityProvider: { getAriaLabel: item => item.message.raw, getWidgetAriaLabel: () => 'Notifications' } }
-		));
+		const handles = [...notifications]
+			.reverse()
+			.map(notification => {
+				const handle = model.addNotification(notification);
+				store.add(toDisposable(() => handle.close()));
+				return handle;
+			})
+			.reverse();
+		const list = store.add(
+			instantiationService.createInstance(
+				WorkbenchList<INotificationViewItem>,
+				'NotificationAccessibleView',
+				container,
+				{ getHeight: () => 22, getTemplateId: () => 'notification' },
+				[
+					{
+						templateId: 'notification',
+						renderTemplate: () => container,
+						renderElement: () => {},
+						disposeTemplate: () => {}
+					}
+				],
+				{ accessibilityProvider: { getAriaLabel: item => item.message.raw, getWidgetAriaLabel: () => 'Notifications' } }
+			)
+		);
 		list.splice(0, 0, model.notifications);
 		list.setFocus([0]);
 		instantiationService.stub(IListService, { lastFocusedList: list });
@@ -59,7 +70,7 @@ suite('NotificationAccessibleView', () => {
 			open: async (uri, options) => {
 				opened.push({ uri: uri.toString(), options });
 				return true;
-			},
+			}
 		});
 		instantiationService.stub(ICommandService, {
 			executeCommand: async () => {
@@ -88,20 +99,30 @@ suite('NotificationAccessibleView', () => {
 	for (const role of ['primary', 'secondary'] as const) {
 		test(`records accessible-view exposure and ${role} action once without collecting content`, async () => {
 			let invoked = 0;
-			const action = withNotificationActionTelemetry(toAction({ id: 'private ID', label: 'Private label', run: () => invoked++ }), NotificationActionTelemetryId.Continue);
-			const notification = setupNotification([{
-				severity: Severity.Info, message: 'private message', telemetry: NotificationTelemetryId.AuthenticationContinue,
-				actions: { [role]: [action] }
-			}]);
+			const action = withNotificationActionTelemetry(
+				toAction({ id: 'private ID', label: 'Private label', run: () => invoked++ }),
+				NotificationActionTelemetryId.Continue
+			);
+			const notification = setupNotification([
+				{
+					severity: Severity.Info,
+					message: 'private message',
+					telemetry: NotificationTelemetryId.AuthenticationContinue,
+					actions: { [role]: [action] }
+				}
+			]);
 			notification.createProvider().showing.dispose();
 			const { provider } = notification.createProvider();
 			await provider.actions!.find(candidate => candidate.id === action.id)!.run();
-			assert.deepStrictEqual({
-				invoked,
-				shown: notification.telemetry.shown.map(event => event.surface),
-				actions: notification.telemetry.interactions.map(event => [event.interaction, event.actionRole, event.actionId, event.surface]),
-				privatePayload: JSON.stringify(notification.telemetry.events).includes('private')
-			}, { invoked: 1, shown: ['accessibleView'], actions: [[`${role}Action`, role, 'continue', 'accessibleView']], privatePayload: false });
+			assert.deepStrictEqual(
+				{
+					invoked,
+					shown: notification.telemetry.shown.map(event => event.surface),
+					actions: notification.telemetry.interactions.map(event => [event.interaction, event.actionRole, event.actionId, event.surface]),
+					privatePayload: JSON.stringify(notification.telemetry.events).includes('private')
+				},
+				{ invoked: 1, shown: ['accessibleView'], actions: [[`${role}Action`, role, 'continue', 'accessibleView']], privatePayload: false }
+			);
 		});
 	}
 
@@ -110,7 +131,10 @@ suite('NotificationAccessibleView', () => {
 		const { provider } = notification.createProvider();
 		await provider.actions!.find(action => action.id === 'clearNotification')!.run();
 		notification.handle.close();
-		assert.deepStrictEqual(notification.telemetry.interactions.map(event => [event.interaction, event.surface]), [['dismiss', 'accessibleView']]);
+		assert.deepStrictEqual(
+			notification.telemetry.interactions.map(event => [event.interaction, event.surface]),
+			[['dismiss', 'accessibleView']]
+		);
 	});
 
 	test('releases close listeners when show resources are disposed while the notification survives', () => {
@@ -134,35 +158,44 @@ suite('NotificationAccessibleView', () => {
 	test('exposes explicit command and documentation links without parsing literal fragments or labels', async () => {
 		const literal = 'README.md [Open](command:unexpected)';
 		const linkLabel = '[Documentation](command:unexpected)';
-		const notification = setupNotification([{
-			severity: Severity.Info,
-			message: NotificationText.concat(
-				literal, 'x'.repeat(1001),
-				NotificationText.link(linkLabel, 'https://example.com/docs'),
-				' ',
-				NotificationText.link('Show Logs', 'command:showLogs?%5B%22file%22%5D', 'Open Log'),
-			),
-		}]);
+		const notification = setupNotification([
+			{
+				severity: Severity.Info,
+				message: NotificationText.concat(
+					literal,
+					'x'.repeat(1001),
+					NotificationText.link(linkLabel, 'https://example.com/docs'),
+					' ',
+					NotificationText.link('Show Logs', 'command:showLogs?%5B%22file%22%5D', 'Open Log')
+				)
+			}
+		]);
 		const { provider } = notification.createProvider();
 		const links = provider.actions!.filter(action => action.id.startsWith('notification.link.'));
 		for (const link of links) {
 			await link.run();
 		}
 
-		assert.deepStrictEqual({
-			literalPresent: provider.provideContent().includes(literal),
-			links: links.map(action => ({ label: action.label, tooltip: action.tooltip })),
-			opened: notification.opened,
-			nextCalls: notification.getNextCalls(),
-		}, {
-			literalPresent: true,
-			links: [{ label: linkLabel, tooltip: 'https://example.com/docs' }, { label: 'Show Logs', tooltip: 'Open Log' }],
-			opened: [
-				{ uri: 'https://example.com/docs', options: { allowCommands: true } },
-				{ uri: 'command:showLogs?%5B%22file%22%5D', options: { allowCommands: true } },
-			],
-			nextCalls: 0,
-		});
+		assert.deepStrictEqual(
+			{
+				literalPresent: provider.provideContent().includes(literal),
+				links: links.map(action => ({ label: action.label, tooltip: action.tooltip })),
+				opened: notification.opened,
+				nextCalls: notification.getNextCalls()
+			},
+			{
+				literalPresent: true,
+				links: [
+					{ label: linkLabel, tooltip: 'https://example.com/docs' },
+					{ label: 'Show Logs', tooltip: 'Open Log' }
+				],
+				opened: [
+					{ uri: 'https://example.com/docs', options: { allowCommands: true } },
+					{ uri: 'command:showLogs?%5B%22file%22%5D', options: { allowCommands: true } }
+				],
+				nextCalls: 0
+			}
+		);
 	});
 
 	for (const error of [false, true]) {
@@ -170,13 +203,16 @@ suite('NotificationAccessibleView', () => {
 			const message = 'README.md [Open](command:unexpected) [Help](https://example.com)';
 			const notification = setupNotification([{ severity: Severity.Error, message: error ? new Error(message) : message }]);
 			const { provider } = notification.createProvider();
-			assert.deepStrictEqual({
-				literalPresent: provider.provideContent().includes(message),
-				links: provider.actions!.filter(action => action.id.startsWith('notification.link.')),
-			}, {
-				literalPresent: true,
-				links: [],
-			});
+			assert.deepStrictEqual(
+				{
+					literalPresent: provider.provideContent().includes(message),
+					links: provider.actions!.filter(action => action.id.startsWith('notification.link.'))
+				},
+				{
+					literalPresent: true,
+					links: []
+				}
+			);
 		});
 	}
 
@@ -193,17 +229,20 @@ suite('NotificationAccessibleView', () => {
 		showing.dispose();
 		notification.handle.updateMessage('Update after closing the view');
 
-		assert.deepStrictEqual({ opened: notification.opened, plainLinks, changes }, {
-			opened: [{ uri: 'command:second', options: { allowCommands: true } }],
-			plainLinks: [],
-			changes: 2,
-		});
+		assert.deepStrictEqual(
+			{ opened: notification.opened, plainLinks, changes },
+			{
+				opened: [{ uri: 'command:second', options: { allowCommands: true } }],
+				plainLinks: [],
+				changes: 2
+			}
+		);
 	});
 
 	test('keeps navigation actions and close listeners with the currently displayed notification', async () => {
 		const notification = setupNotification([
 			{ severity: Severity.Info, message: NotificationText.link('First', 'command:first') },
-			{ severity: Severity.Info, message: NotificationText.link('Second', 'command:second') },
+			{ severity: Severity.Info, message: NotificationText.link('Second', 'command:second') }
 		]);
 		const { provider } = notification.createProvider();
 		const secondContent = provider.provideNextContent!();
@@ -216,21 +255,27 @@ suite('NotificationAccessibleView', () => {
 		const nextCallsAfterOtherCloses = notification.getNextCalls();
 		notification.handles[0].close();
 
-		assert.deepStrictEqual({
-			secondContent: secondContent?.includes('Second'),
-			firstContent: firstContent?.includes('First'),
-			labels: [secondLink.label, firstLink.label],
-			opened: notification.opened,
-			nextCallsAfterOtherCloses,
-			nextCalls: notification.getNextCalls(),
-		}, {
-			secondContent: true,
-			firstContent: true,
-			labels: ['Second', 'First'],
-			opened: [{ uri: 'command:second', options: { allowCommands: true } }, { uri: 'command:first', options: { allowCommands: true } }],
-			nextCallsAfterOtherCloses: 0,
-			nextCalls: 1,
-		});
+		assert.deepStrictEqual(
+			{
+				secondContent: secondContent?.includes('Second'),
+				firstContent: firstContent?.includes('First'),
+				labels: [secondLink.label, firstLink.label],
+				opened: notification.opened,
+				nextCallsAfterOtherCloses,
+				nextCalls: notification.getNextCalls()
+			},
+			{
+				secondContent: true,
+				firstContent: true,
+				labels: ['Second', 'First'],
+				opened: [
+					{ uri: 'command:second', options: { allowCommands: true } },
+					{ uri: 'command:first', options: { allowCommands: true } }
+				],
+				nextCallsAfterOtherCloses: 0,
+				nextCalls: 1
+			}
+		);
 	});
 
 	test('does not mutate existing actions when reopening or updating the accessible view', async () => {
@@ -243,16 +288,19 @@ suite('NotificationAccessibleView', () => {
 		notification.handle.updateMessage(NotificationText.link('Help', 'https://example.com'));
 		await provider.actions!.find(candidate => candidate.id === action.id)!.run();
 
-		assert.deepStrictEqual({
-			calls,
-			originalRunPreserved: action.run === originalRun,
-			originalClass: action.class,
-			nextCalls: notification.getNextCalls(),
-		}, {
-			calls: 1,
-			originalRunPreserved: true,
-			originalClass: undefined,
-			nextCalls: 1,
-		});
+		assert.deepStrictEqual(
+			{
+				calls,
+				originalRunPreserved: action.run === originalRun,
+				originalClass: action.class,
+				nextCalls: notification.getNextCalls()
+			},
+			{
+				calls: 1,
+				originalRunPreserved: true,
+				originalClass: undefined,
+				nextCalls: 1
+			}
+		);
 	});
 });

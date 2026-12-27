@@ -25,7 +25,6 @@ import { IBoundarySashes } from '../../base/browser/ui/sash/sash.js';
 import { IBaseActionViewItemOptions } from '../../base/browser/ui/actionbar/actionViewItems.js';
 
 export abstract class PaneComposite<MementoType extends object = object> extends Composite<MementoType> implements IPaneComposite {
-
 	private viewPaneContainer?: ViewPaneContainer;
 
 	constructor(
@@ -131,11 +130,7 @@ export abstract class PaneComposite<MementoType extends object = object> extends
 		}
 
 		if (menuActions.length && viewPaneActions.length) {
-			return [
-				...menuActions,
-				new Separator(),
-				...viewPaneActions
-			];
+			return [...menuActions, new Separator(), ...viewPaneActions];
 		}
 
 		return menuActions.length ? menuActions : viewPaneActions;
@@ -157,14 +152,12 @@ export abstract class PaneComposite<MementoType extends object = object> extends
 	protected abstract createViewPaneContainer(parent: HTMLElement): ViewPaneContainer;
 }
 
-
 /**
  * A Pane Composite descriptor is a lightweight descriptor of a Pane Composite in the workbench.
  */
 export class PaneCompositeDescriptor extends CompositeDescriptor<PaneComposite> {
-
 	static create<Services extends BrandedService[]>(
-		ctor: { new(...services: Services): PaneComposite },
+		ctor: { new (...services: Services): PaneComposite },
 		id: string,
 		name: string,
 		cssClass?: string,
@@ -172,7 +165,6 @@ export class PaneCompositeDescriptor extends CompositeDescriptor<PaneComposite> 
 		requestedIndex?: number,
 		iconUrl?: URI
 	): PaneCompositeDescriptor {
-
 		return new PaneCompositeDescriptor(ctor as IConstructorSignature<PaneComposite>, id, name, cssClass, order, requestedIndex, iconUrl);
 	}
 
@@ -192,11 +184,10 @@ export class PaneCompositeDescriptor extends CompositeDescriptor<PaneComposite> 
 export const Extensions = {
 	Viewlets: 'workbench.contributions.viewlets',
 	Panels: 'workbench.contributions.panels',
-	Auxiliary: 'workbench.contributions.auxiliary',
+	Auxiliary: 'workbench.contributions.auxiliary'
 };
 
 export class PaneCompositeRegistry extends CompositeRegistry<PaneComposite> {
-
 	/**
 	 * Registers a viewlet to the platform.
 	 */

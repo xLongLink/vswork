@@ -15,10 +15,10 @@ export async function spawnHelper(command: string, args: string[], options: Spaw
 	return new Promise<string>((resolve, reject) => {
 		const child = spawn(command, args, options);
 		let stdout = '';
-		child.stdout.on('data', (data) => {
+		child.stdout.on('data', data => {
 			stdout += data;
 		});
-		child.on('close', (code) => {
+		child.on('close', code => {
 			if (code !== 0) {
 				reject(new Error(`process exited with code ${code}`));
 			} else {
@@ -42,10 +42,10 @@ export async function spawnHelper2(command: string, args: string[], options: Spa
 		const stdout: string[] = [];
 		const stderr: string[] = [];
 		const child = spawn(command, args, options);
-		child.stdout.on('data', (data) => stdout.push(data));
-		child.stderr.on('data', (data) => stderr.push(data));
-		child.on('error', (error) => reject(error));
-		child.on('close', (code) => {
+		child.stdout.on('data', data => stdout.push(data));
+		child.stderr.on('data', data => stderr.push(data));
+		child.on('error', error => reject(error));
+		child.on('close', code => {
 			resolve({
 				stdout: stdout.join(''),
 				stderr: stderr.join(''),
@@ -89,9 +89,8 @@ export async function getAliasesHelper(command: string, args: string[], regex: R
 			label: { label: match.groups.alias, description: match.groups.resolved },
 			detail: match.groups.resolved,
 			kind: vscode.TerminalCompletionItemKind.Alias,
-			definitionCommand,
+			definitionCommand
 		});
 	}
 	return result;
 }
-

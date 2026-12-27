@@ -50,13 +50,15 @@ suite('ViewController - Bracket content selection', () => {
 	function createViewControllerWithText(text: string): ViewController {
 		const languageId = 'testMode';
 		disposables.add(languageService.registerLanguage({ id: languageId }));
-		disposables.add(languageConfigurationService.register(languageId, {
-			brackets: [
-				['{', '}'],
-				['[', ']'],
-				['(', ')'],
-			]
-		}));
+		disposables.add(
+			languageConfigurationService.register(languageId, {
+				brackets: [
+					['{', '}'],
+					['[', ']'],
+					['(', ')']
+				]
+			})
+		);
 
 		const configuration = disposables.add(new TestConfiguration({}));
 		const monospaceLineBreaksComputerFactory = MonospaceLineBreaksComputerFactory.create(configuration.options);
@@ -70,23 +72,18 @@ suite('ViewController - Bracket content selection', () => {
 			null!,
 			disposables.add(new TestLanguageConfigurationService()),
 			new TestThemeService(),
-			{ setVisibleLines() { } },
+			{ setVisibleLines() {} },
 			{ batchChanges: (cb: any) => cb() }
 		);
 
-		return new ViewController(
-			configuration,
-			viewModel,
-			new ViewUserInputEvents(viewModel.coordinatesConverter),
-			{
-				paste: () => { },
-				type: () => { },
-				compositionType: () => { },
-				startComposition: () => { },
-				endComposition: () => { },
-				cut: () => { }
-			}
-		);
+		return new ViewController(configuration, viewModel, new ViewUserInputEvents(viewModel.coordinatesConverter), {
+			paste: () => {},
+			type: () => {},
+			compositionType: () => {},
+			startComposition: () => {},
+			endComposition: () => {},
+			cut: () => {}
+		});
 	}
 
 	function testBracketSelection(text: string, position: Position, expectedText: string | undefined) {
@@ -180,19 +177,19 @@ suite('ViewController - String content selection', () => {
 	function createViewControllerWithTokens(text: string, lineTokens: TokenSpan[]): ViewController {
 		const languageId = 'stringTestMode';
 		disposables.add(languageService.registerLanguage({ id: languageId }));
-		disposables.add(languageConfigurationService.register(languageId, {
-			brackets: [
-				['{', '}'],
-				['[', ']'],
-				['(', ')'],
-			]
-		}));
+		disposables.add(
+			languageConfigurationService.register(languageId, {
+				brackets: [
+					['{', '}'],
+					['[', ']'],
+					['(', ')']
+				]
+			})
+		);
 
 		const encodedLanguageId = languageService.languageIdCodec.encodeLanguageId(languageId);
-		const makeMetadata = (type: StandardTokenType) => (
-			(encodedLanguageId << MetadataConsts.LANGUAGEID_OFFSET)
-			| (type << MetadataConsts.TOKEN_TYPE_OFFSET)
-		) >>> 0;
+		const makeMetadata = (type: StandardTokenType) =>
+			((encodedLanguageId << MetadataConsts.LANGUAGEID_OFFSET) | (type << MetadataConsts.TOKEN_TYPE_OFFSET)) >>> 0;
 
 		const tokenizationSupport: ITokenizationSupport = {
 			getInitialState: () => NullState,
@@ -224,23 +221,18 @@ suite('ViewController - String content selection', () => {
 			null!,
 			disposables.add(new TestLanguageConfigurationService()),
 			new TestThemeService(),
-			{ setVisibleLines() { } },
+			{ setVisibleLines() {} },
 			{ batchChanges: (cb: any) => cb() }
 		);
 
-		return new ViewController(
-			configuration,
-			viewModel,
-			new ViewUserInputEvents(viewModel.coordinatesConverter),
-			{
-				paste: () => { },
-				type: () => { },
-				compositionType: () => { },
-				startComposition: () => { },
-				endComposition: () => { },
-				cut: () => { }
-			}
-		);
+		return new ViewController(configuration, viewModel, new ViewUserInputEvents(viewModel.coordinatesConverter), {
+			paste: () => {},
+			type: () => {},
+			compositionType: () => {},
+			startComposition: () => {},
+			endComposition: () => {},
+			cut: () => {}
+		});
 	}
 
 	function doubleClickAt(controller: ViewController, position: Position): string {
@@ -272,7 +264,7 @@ suite('ViewController - String content selection', () => {
 		const controller = createViewControllerWithTokens(text, [
 			{ startIndex: 0, type: StandardTokenType.Other },
 			{ startIndex: 8, type: StandardTokenType.String },
-			{ startIndex: 15, type: StandardTokenType.Other },
+			{ startIndex: 15, type: StandardTokenType.Other }
 		]);
 		// Column right after opening quote: offset 9 → column 10
 		assert.strictEqual(doubleClickAt(controller, new Position(1, 10)), 'hello');
@@ -283,7 +275,7 @@ suite('ViewController - String content selection', () => {
 		const controller = createViewControllerWithTokens(text, [
 			{ startIndex: 0, type: StandardTokenType.Other },
 			{ startIndex: 8, type: StandardTokenType.String },
-			{ startIndex: 15, type: StandardTokenType.Other },
+			{ startIndex: 15, type: StandardTokenType.Other }
 		]);
 		// Column at closing quote: offset 14 → column 15
 		assert.strictEqual(doubleClickAt(controller, new Position(1, 15)), 'hello');
@@ -294,7 +286,7 @@ suite('ViewController - String content selection', () => {
 		const controller = createViewControllerWithTokens(text, [
 			{ startIndex: 0, type: StandardTokenType.Other },
 			{ startIndex: 8, type: StandardTokenType.String },
-			{ startIndex: 15, type: StandardTokenType.Other },
+			{ startIndex: 15, type: StandardTokenType.Other }
 		]);
 		assert.strictEqual(doubleClickAt(controller, new Position(1, 10)), 'hello');
 	});
@@ -304,7 +296,7 @@ suite('ViewController - String content selection', () => {
 		const controller = createViewControllerWithTokens(text, [
 			{ startIndex: 0, type: StandardTokenType.Other },
 			{ startIndex: 8, type: StandardTokenType.String },
-			{ startIndex: 15, type: StandardTokenType.Other },
+			{ startIndex: 15, type: StandardTokenType.Other }
 		]);
 		assert.strictEqual(doubleClickAt(controller, new Position(1, 10)), 'hello');
 	});
@@ -320,7 +312,7 @@ suite('ViewController - String content selection', () => {
 			{ startIndex: 14, type: StandardTokenType.String },
 			{ startIndex: 16, type: StandardTokenType.String },
 			{ startIndex: 21, type: StandardTokenType.String },
-			{ startIndex: 22, type: StandardTokenType.Other },
+			{ startIndex: 22, type: StandardTokenType.Other }
 		]);
 		// Column right after opening quote: offset 9 → column 10
 		assert.strictEqual(doubleClickAt(controller, new Position(1, 10)), 'hello\\"world');
@@ -335,7 +327,7 @@ suite('ViewController - String content selection', () => {
 		const controller = createViewControllerWithTokens(text, [
 			{ startIndex: 0, type: StandardTokenType.Other },
 			{ startIndex: 8, type: StandardTokenType.String },
-			{ startIndex: 21, type: StandardTokenType.Other },
+			{ startIndex: 21, type: StandardTokenType.Other }
 		]);
 		// Click on 'w' in "world" — word select should pick 'world', not 'hello world'
 		assert.strictEqual(doubleClickAt(controller, new Position(1, 16)), 'world');
@@ -351,10 +343,10 @@ suite('ViewController - String content selection', () => {
 		// [0..8) Other  [8..9) Other(")  [9..20) String(hello world)  [20..21) Other(")  [21..22) Other
 		const controller = createViewControllerWithTokens(text, [
 			{ startIndex: 0, type: StandardTokenType.Other },
-			{ startIndex: 8, type: StandardTokenType.Other },   // opening "
-			{ startIndex: 9, type: StandardTokenType.String },  // hello world
-			{ startIndex: 20, type: StandardTokenType.Other },  // closing "
-			{ startIndex: 21, type: StandardTokenType.Other },
+			{ startIndex: 8, type: StandardTokenType.Other }, // opening "
+			{ startIndex: 9, type: StandardTokenType.String }, // hello world
+			{ startIndex: 20, type: StandardTokenType.Other }, // closing "
+			{ startIndex: 21, type: StandardTokenType.Other }
 		]);
 		// The String token "hello world" doesn't start with a quote char → should bail out.
 		// Click right after opening quote (column 10) → word select picks just 'hello'.
@@ -369,7 +361,7 @@ suite('ViewController - String content selection', () => {
 		const controller = createViewControllerWithTokens(text, [
 			{ startIndex: 0, type: StandardTokenType.Other },
 			{ startIndex: 8, type: StandardTokenType.String },
-			{ startIndex: 19, type: StandardTokenType.Other },
+			{ startIndex: 19, type: StandardTokenType.Other }
 		]);
 		// Should bail out due to RTL content → word select picks first word
 		assert.strictEqual(doubleClickAt(controller, new Position(1, 10)), 'שלום');
@@ -383,10 +375,10 @@ suite('ViewController - String content selection', () => {
 		// Hypothetical tokenizer splits: [0..8) Other  [8..11) String("a )  [11..13) Other({})  [13..17) String( b")  [17..18) Other
 		const controller = createViewControllerWithTokens(text, [
 			{ startIndex: 0, type: StandardTokenType.Other },
-			{ startIndex: 8, type: StandardTokenType.String },  // `"a ` — starts with " but doesn't end with "
-			{ startIndex: 11, type: StandardTokenType.Other },  // `{}`
+			{ startIndex: 8, type: StandardTokenType.String }, // `"a ` — starts with " but doesn't end with "
+			{ startIndex: 11, type: StandardTokenType.Other }, // `{}`
 			{ startIndex: 13, type: StandardTokenType.String }, // ` b"` — ends with " but doesn't start with "
-			{ startIndex: 16, type: StandardTokenType.Other },
+			{ startIndex: 16, type: StandardTokenType.Other }
 		]);
 		// First String token starts with " but ends with space → bail out → word select picks 'a'
 		assert.strictEqual(doubleClickAt(controller, new Position(1, 10)), 'a');

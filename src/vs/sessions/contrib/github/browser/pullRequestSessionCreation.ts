@@ -9,7 +9,7 @@ import { ISession } from '../../../../workbench/services/sessions/common/session
 export async function createAndOpenPullRequestSession(
 	createSession: (onSessionCreated: (session: ISession) => void) => Promise<ISession | undefined>,
 	showSession: (resource: URI) => void,
-	onDidShowSession: () => void,
+	onDidShowSession: () => void
 ): Promise<ISession | undefined> {
 	return createSession(session => {
 		showSession(session.resource);

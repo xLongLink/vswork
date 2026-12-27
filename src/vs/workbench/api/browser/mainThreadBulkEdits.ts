@@ -9,31 +9,45 @@ import { IBulkEditService, ResourceFileEdit, ResourceTextEdit } from '../../../e
 import { WorkspaceEdit } from '../../../editor/common/languages.js';
 import { ILogService } from '../../../platform/log/common/log.js';
 import { IUriIdentityService } from '../../../platform/uriIdentity/common/uriIdentity.js';
-import { IWorkspaceCellEditDto, IWorkspaceEditDto, IWorkspaceEditStepDto, IWorkspaceFileEditDto, MainContext, MainThreadBulkEditsShape } from '../common/extHost.protocol.js';
+import {
+	IWorkspaceCellEditDto,
+	IWorkspaceEditDto,
+	IWorkspaceEditStepDto,
+	IWorkspaceFileEditDto,
+	MainContext,
+	MainThreadBulkEditsShape
+} from '../common/extHost.protocol.js';
 import { ResourceNotebookCellEdit } from '../../contrib/bulkEdit/browser/bulkCellEdits.js';
 import { CellEditType } from '../../contrib/notebook/common/notebookCommon.js';
 import { IExtHostContext, extHostNamedCustomer } from '../../services/extensions/common/extHostCustomers.js';
 import { SerializableObjectWithBuffers } from '../../services/extensions/common/proxyIdentifier.js';
 
-
 @extHostNamedCustomer(MainContext.MainThreadBulkEdits)
 export class MainThreadBulkEdits implements MainThreadBulkEditsShape {
-
 	constructor(
 		_extHostContext: IExtHostContext,
 		@IBulkEditService private readonly _bulkEditService: IBulkEditService,
 		@ILogService private readonly _logService: ILogService,
 		@IUriIdentityService private readonly _uriIdentService: IUriIdentityService
-	) { }
+	) {}
 
-	dispose(): void { }
+	dispose(): void {}
 
-	$tryApplyWorkspaceEdit(dto: SerializableObjectWithBuffers<IWorkspaceEditDto>, undoRedoGroupId?: number, isRefactoring?: boolean, undoStopBefore?: boolean, undoStopAfter?: boolean): Promise<boolean> {
+	$tryApplyWorkspaceEdit(
+		dto: SerializableObjectWithBuffers<IWorkspaceEditDto>,
+		undoRedoGroupId?: number,
+		isRefactoring?: boolean,
+		undoStopBefore?: boolean,
+		undoStopAfter?: boolean
+	): Promise<boolean> {
 		const edits = reviveWorkspaceEditDto(dto.value, this._uriIdentService);
-		return this._bulkEditService.apply(edits, { undoRedoGroupId, respectAutoSaveConfig: isRefactoring, undoStopBefore, undoStopAfter }).then((res) => res.isApplied, err => {
-			this._logService.warn(`IGNORING workspace edit: ${err}`);
-			return false;
-		});
+		return this._bulkEditService.apply(edits, { undoRedoGroupId, respectAutoSaveConfig: isRefactoring, undoStopBefore, undoStopAfter }).then(
+			res => res.isApplied,
+			err => {
+				this._logService.warn(`IGNORING workspace edit: ${err}`);
+				return false;
+			}
+		);
 	}
 
 	$tryApplyWorkspaceEditSequence(dto: SerializableObjectWithBuffers<IWorkspaceEditStepDto[]>): Promise<boolean> {
@@ -43,18 +57,33 @@ export class MainThreadBulkEdits implements MainThreadBulkEditsShape {
 		const steps = dto.value.map(step => ({
 			edits: reviveWorkspaceEditDto(step.edit, this._uriIdentService),
 			undoStopBefore: step.undoStopBefore,
-			undoStopAfter: step.undoStopAfter,
+			undoStopAfter: step.undoStopAfter
 		}));
-		return this._bulkEditService.applySequence(steps).then((res) => res.isApplied, err => {
-			this._logService.warn(`IGNORING workspace edit sequence: ${err}`);
-			return false;
-		});
+		return this._bulkEditService.applySequence(steps).then(
+			res => res.isApplied,
+			err => {
+				this._logService.warn(`IGNORING workspace edit sequence: ${err}`);
+				return false;
+			}
+		);
 	}
 }
 
-export function reviveWorkspaceEditDto(data: IWorkspaceEditDto, uriIdentityService: IUriIdentityService, resolveDataTransferFile?: (id: string) => Promise<VSBuffer>): WorkspaceEdit;
-export function reviveWorkspaceEditDto(data: IWorkspaceEditDto | undefined, uriIdentityService: IUriIdentityService, resolveDataTransferFile?: (id: string) => Promise<VSBuffer>): WorkspaceEdit | undefined;
-export function reviveWorkspaceEditDto(data: IWorkspaceEditDto | undefined, uriIdentityService: IUriIdentityService, resolveDataTransferFile?: (id: string) => Promise<VSBuffer>): WorkspaceEdit | undefined {
+export function reviveWorkspaceEditDto(
+	data: IWorkspaceEditDto,
+	uriIdentityService: IUriIdentityService,
+	resolveDataTransferFile?: (id: string) => Promise<VSBuffer>
+): WorkspaceEdit;
+export function reviveWorkspaceEditDto(
+	data: IWorkspaceEditDto | undefined,
+	uriIdentityService: IUriIdentityService,
+	resolveDataTransferFile?: (id: string) => Promise<VSBuffer>
+): WorkspaceEdit | undefined;
+export function reviveWorkspaceEditDto(
+	data: IWorkspaceEditDto | undefined,
+	uriIdentityService: IUriIdentityService,
+	resolveDataTransferFile?: (id: string) => Promise<VSBuffer>
+): WorkspaceEdit | undefined {
 	if (!data || !data.edits) {
 		return <WorkspaceEdit>data;
 	}

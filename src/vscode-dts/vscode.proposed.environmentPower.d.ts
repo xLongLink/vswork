@@ -4,9 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 declare module 'vscode' {
-
 	export namespace env {
-
 		/**
 		 * Namespace for power-related APIs including monitoring system power state
 		 * and preventing the system from entering low-power modes.
@@ -15,7 +13,6 @@ declare module 'vscode' {
 		 * In web or remote scenarios, events will not fire and queries return default values.
 		 */
 		export namespace power {
-
 			// === Events ===
 
 			/**

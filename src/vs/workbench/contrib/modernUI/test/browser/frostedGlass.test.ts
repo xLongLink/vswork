@@ -5,7 +5,14 @@
 
 import assert from 'assert';
 import { EventType, getWindow } from '../../../../../base/browser/dom.js';
-import { CONTEXT_VIEW_CLOSE_ANIMATION_DURATION_VARIABLE, CONTEXT_VIEW_MENU_MOTION_CLASS, CONTEXT_VIEW_MENU_MOTION_CLOSING_CLASS, ContextView, ContextViewDOMPosition, contextViewMenuCloseAnimation } from '../../../../../base/browser/ui/contextview/contextview.js';
+import {
+	CONTEXT_VIEW_CLOSE_ANIMATION_DURATION_VARIABLE,
+	CONTEXT_VIEW_MENU_MOTION_CLASS,
+	CONTEXT_VIEW_MENU_MOTION_CLOSING_CLASS,
+	ContextView,
+	ContextViewDOMPosition,
+	contextViewMenuCloseAnimation
+} from '../../../../../base/browser/ui/contextview/contextview.js';
 import { Menu } from '../../../../../base/browser/ui/menu/menu.js';
 import { Action, SubmenuAction } from '../../../../../base/common/actions.js';
 import { Color, RGBA } from '../../../../../base/common/color.js';
@@ -33,12 +40,13 @@ suite('Frosted glass styles', () => {
 			closeAnimation: contextViewMenuCloseAnimation,
 			render: container => {
 				container.classList.add(CONTEXT_VIEW_MENU_MOTION_CLASS);
-				return new Menu(container, [
-					new SubmenuAction('test.submenu', 'Submenu', [
-						new SubmenuAction('test.nestedSubmenu', 'Nested submenu', [action]),
-					]),
-				], {}, defaultMenuStyles);
-			},
+				return new Menu(
+					container,
+					[new SubmenuAction('test.submenu', 'Submenu', [new SubmenuAction('test.nestedSubmenu', 'Nested submenu', [action])])],
+					{},
+					defaultMenuStyles
+				);
+			}
 		});
 		const container = contextView.getViewElement();
 		const surface = container.querySelector<HTMLElement>('.monaco-scrollable-element')!;
@@ -84,17 +92,20 @@ suite('Frosted glass styles', () => {
 						scale: style.transform === 'none' ? 1 : new DOMMatrixReadOnly(style.transform).a,
 						opacity: style.opacity,
 						tint: Math.round(readColor(picker, '::before').rgba.a * 100),
-						blur: getWindow(picker).getComputedStyle(picker, '::before').backdropFilter,
+						blur: getWindow(picker).getComputedStyle(picker, '::before').backdropFilter
 					};
 				};
 				animation.pause();
 				animation.currentTime = 0;
 				const opening = read();
 				animation.finish();
-				assert.deepStrictEqual({ opening, settled: read() }, {
-					opening: { scale: 0.97, opacity: '1', tint: 50, blur: 'blur(12px)' },
-					settled: { scale: 1, opacity: '1', tint: 50, blur: 'blur(12px)' },
-				});
+				assert.deepStrictEqual(
+					{ opening, settled: read() },
+					{
+						opening: { scale: 0.97, opacity: '1', tint: 50, blur: 'blur(12px)' },
+						settled: { scale: 1, opacity: '1', tint: 50, blur: 'blur(12px)' }
+					}
+				);
 			});
 		}
 	}
@@ -102,7 +113,8 @@ suite('Frosted glass styles', () => {
 	for (const domPosition of [ContextViewDOMPosition.ABSOLUTE, ContextViewDOMPosition.FIXED_SHADOW]) {
 		const name = domPosition === ContextViewDOMPosition.FIXED_SHADOW ? 'shadow-root' : 'ordinary';
 		const supportsShadowSelectors = CSS.supports('selector(:host-context(.modern-ui))');
-		const glassMotionTest = supportsGlass(document.body) && (domPosition !== ContextViewDOMPosition.FIXED_SHADOW || supportsShadowSelectors) ? test : test.skip;
+		const glassMotionTest =
+			supportsGlass(document.body) && (domPosition !== ContextViewDOMPosition.FIXED_SHADOW || supportsShadowSelectors) ? test : test.skip;
 
 		for (const windowClass of ['modern-ui', 'agent-sessions-workbench']) {
 			glassMotionTest(`closing motion scales and fades ${name} menu contents and glass together in ${windowClass}`, () => {
@@ -111,7 +123,7 @@ suite('Frosted glass styles', () => {
 				contextView.hide();
 				const closingAnimations = container.getAnimations({ subtree: true });
 				const targetWindow = getWindow(container);
-				const scale = (transform: string) => transform === 'none' ? 1 : new DOMMatrixReadOnly(transform).a;
+				const scale = (transform: string) => (transform === 'none' ? 1 : new DOMMatrixReadOnly(transform).a);
 				const read = (currentTime: number) => {
 					closingAnimations.forEach(animation => {
 						animation.pause();
@@ -125,7 +137,7 @@ suite('Frosted glass styles', () => {
 						paintScale: scale(paint.transform),
 						contentScale: scale(contents.transform),
 						paintOpacity: Number(paint.opacity),
-						contentOpacity: Number(contents.opacity),
+						contentOpacity: Number(contents.opacity)
 					};
 				};
 				const midway = read(75);
@@ -139,7 +151,7 @@ suite('Frosted glass styles', () => {
 					shrinking: midway.contentScale < 1 && midway.contentScale > 0.99,
 					// The glass must not outlive the contents (#343443).
 					fadesTogether: midway.paintOpacity === midway.contentOpacity && midway.paintOpacity < 1,
-					glassGoneNearEnd: read(145).paintOpacity < 0.01,
+					glassGoneNearEnd: read(145).paintOpacity < 0.01
 				};
 				contextView.hide(undefined, true);
 				assert.deepStrictEqual(state, {
@@ -151,7 +163,7 @@ suite('Frosted glass styles', () => {
 					scalesTogether: true,
 					shrinking: true,
 					fadesTogether: true,
-					glassGoneNearEnd: true,
+					glassGoneNearEnd: true
 				});
 			});
 		}
@@ -165,14 +177,14 @@ suite('Frosted glass styles', () => {
 					const targetWindow = getWindow(container);
 					const paint = targetWindow.getComputedStyle(container, '::before');
 					const contents = targetWindow.getComputedStyle(surface);
-					const scale = (transform: string) => transform === 'none' ? 1 : new DOMMatrixReadOnly(transform).a;
+					const scale = (transform: string) => (transform === 'none' ? 1 : new DOMMatrixReadOnly(transform).a);
 					return {
 						paintScale: scale(paint.transform),
 						contentScale: scale(contents.transform),
-						contentWidthRatio: Math.round(surface.getBoundingClientRect().width / container.getBoundingClientRect().width * 1000) / 1000,
+						contentWidthRatio: Math.round((surface.getBoundingClientRect().width / container.getBoundingClientRect().width) * 1000) / 1000,
 						containerTransform: targetWindow.getComputedStyle(container).transform,
 						opacity: [targetWindow.getComputedStyle(container).opacity, paint.opacity, contents.opacity],
-						tint: Math.round(readColor(container, '::before').rgba.a * 100),
+						tint: Math.round(readColor(container, '::before').rgba.a * 100)
 					};
 				};
 				animations.forEach(animation => {
@@ -180,21 +192,31 @@ suite('Frosted glass styles', () => {
 					animation.currentTime = 0;
 				});
 				const initial = read();
-				animations.forEach(animation => animation.currentTime = 125);
+				animations.forEach(animation => (animation.currentTime = 125));
 				const middle = read();
 				animations.forEach(animation => animation.finish());
 
-				assert.deepStrictEqual({
-					initial,
-					grows: middle.paintScale > 0.97 && middle.paintScale < 1,
-					synchronized: middle.paintScale === middle.contentScale,
-					finished: read(),
-				}, {
-					initial: { paintScale: 0.97, contentScale: 0.97, contentWidthRatio: 0.97, containerTransform: 'none', opacity: ['1', '1', '1'], tint: 50 },
-					grows: true,
-					synchronized: true,
-					finished: { paintScale: 1, contentScale: 1, contentWidthRatio: 1, containerTransform: 'none', opacity: ['1', '1', '1'], tint: 50 },
-				});
+				assert.deepStrictEqual(
+					{
+						initial,
+						grows: middle.paintScale > 0.97 && middle.paintScale < 1,
+						synchronized: middle.paintScale === middle.contentScale,
+						finished: read()
+					},
+					{
+						initial: {
+							paintScale: 0.97,
+							contentScale: 0.97,
+							contentWidthRatio: 0.97,
+							containerTransform: 'none',
+							opacity: ['1', '1', '1'],
+							tint: 50
+						},
+						grows: true,
+						synchronized: true,
+						finished: { paintScale: 1, contentScale: 1, contentWidthRatio: 1, containerTransform: 'none', opacity: ['1', '1', '1'], tint: 50 }
+					}
+				);
 			});
 		}
 
@@ -210,13 +232,16 @@ suite('Frosted glass styles', () => {
 				const bounds = container.getBoundingClientRect();
 				return {
 					corner,
-					correctAnchor: Math.abs(x - (corner.includes('right') ? bounds.width : 0)) < 0.01
-						&& Math.abs(y - (corner.includes('top') ? bounds.height : 0)) < 0.01,
+					correctAnchor:
+						Math.abs(x - (corner.includes('right') ? bounds.width : 0)) < 0.01 && Math.abs(y - (corner.includes('top') ? bounds.height : 0)) < 0.01,
 					paintOrigin: targetWindow.getComputedStyle(container, '::before').transformOrigin === origin,
-					contentOrigin: targetWindow.getComputedStyle(surface).transformOrigin === origin,
+					contentOrigin: targetWindow.getComputedStyle(surface).transformOrigin === origin
 				};
 			});
-			assert.deepStrictEqual(actual, corners.map(corner => ({ corner, correctAnchor: true, paintOrigin: true, contentOrigin: true })));
+			assert.deepStrictEqual(
+				actual,
+				corners.map(corner => ({ corner, correctAnchor: true, paintOrigin: true, contentOrigin: true }))
+			);
 		});
 
 		glassMotionTest(`closes the ${name} glass and content from the same in-flight scale`, () => {
@@ -228,32 +253,38 @@ suite('Frosted glass styles', () => {
 				animation.pause();
 				animation.currentTime = 0;
 			});
-			assert.deepStrictEqual({
-				paintTransform: targetWindow.getComputedStyle(container, '::before').transform,
-				contentTransform: targetWindow.getComputedStyle(surface).transform,
-				tint: Math.round(readColor(container, '::before').rgba.a * 100),
-			}, {
-				paintTransform: openingTransform,
-				contentTransform: openingTransform,
-				tint: 50,
-			});
+			assert.deepStrictEqual(
+				{
+					paintTransform: targetWindow.getComputedStyle(container, '::before').transform,
+					contentTransform: targetWindow.getComputedStyle(surface).transform,
+					tint: Math.round(readColor(container, '::before').rgba.a * 100)
+				},
+				{
+					paintTransform: openingTransform,
+					contentTransform: openingTransform,
+					tint: 50
+				}
+			);
 		});
 
 		glassMotionTest(`stops both ${name} scale animations when motion is reduced`, () => {
 			const { root, container, surface } = createNestedMenu(domPosition);
 			root.classList.replace('monaco-enable-motion', 'monaco-reduce-motion');
 			const targetWindow = getWindow(container);
-			assert.deepStrictEqual({
-				animations: container.getAnimations({ subtree: true }).length,
-				paintTransform: targetWindow.getComputedStyle(container, '::before').transform,
-				contentTransform: targetWindow.getComputedStyle(surface).transform,
-				tint: Math.round(readColor(container, '::before').rgba.a * 100),
-			}, {
-				animations: 0,
-				paintTransform: 'none',
-				contentTransform: 'none',
-				tint: 50,
-			});
+			assert.deepStrictEqual(
+				{
+					animations: container.getAnimations({ subtree: true }).length,
+					paintTransform: targetWindow.getComputedStyle(container, '::before').transform,
+					contentTransform: targetWindow.getComputedStyle(surface).transform,
+					tint: Math.round(readColor(container, '::before').rgba.a * 100)
+				},
+				{
+					animations: 0,
+					paintTransform: 'none',
+					contentTransform: 'none',
+					tint: 50
+				}
+			);
 		});
 
 		glassMotionTest(`keeps ${name} nested menu glass stable during the parent opening animation`, () => {
@@ -261,7 +292,7 @@ suite('Frosted glass styles', () => {
 			const openingStyle = getWindow(surface).getComputedStyle(surface);
 			const entrance = {
 				opaqueContents: openingStyle.opacity === '1',
-				transforming: openingStyle.transform !== 'none',
+				transforming: openingStyle.transform !== 'none'
 			};
 			const submenu = openSubmenu(container);
 			const nestedSubmenu = openSubmenu(submenu);
@@ -272,27 +303,30 @@ suite('Frosted glass styles', () => {
 			const tint = () => submenus.map(menu => Math.round(readColor(menu, '::before').rgba.a * 100));
 			const opening = {
 				tint: tint(),
-				...entrance,
+				...entrance
 			};
 			finishOpening();
 			const settled = {
 				tint: tint(),
 				willChange: getWindow(surface).getComputedStyle(surface).willChange,
-				transform: getWindow(surface).getComputedStyle(surface).transform,
+				transform: getWindow(surface).getComputedStyle(surface).transform
 			};
 			root.classList.remove('modern-ui-frosted-glass');
 			const supported = supportsGlass(root);
-			assert.deepStrictEqual({
-				opening,
-				settled,
-				fallback: submenus.map(menu => readColor(menu.querySelector<HTMLElement>('.monaco-scrollable-element')!).rgba),
-				fallbackWillChange: getWindow(surface).getComputedStyle(surface).willChange,
-			}, {
-				opening: { tint: submenus.map(() => supported ? 50 : 0), opaqueContents: supported, transforming: true },
-				settled: { tint: submenus.map(() => supported ? 50 : 0), willChange: supported ? 'auto' : 'opacity', transform: 'none' },
-				fallback: submenus.map(() => new RGBA(36, 36, 36, 1)),
-				fallbackWillChange: 'opacity',
-			});
+			assert.deepStrictEqual(
+				{
+					opening,
+					settled,
+					fallback: submenus.map(menu => readColor(menu.querySelector<HTMLElement>('.monaco-scrollable-element')!).rgba),
+					fallbackWillChange: getWindow(surface).getComputedStyle(surface).willChange
+				},
+				{
+					opening: { tint: submenus.map(() => (supported ? 50 : 0)), opaqueContents: supported, transforming: true },
+					settled: { tint: submenus.map(() => (supported ? 50 : 0)), willChange: supported ? 'auto' : 'opacity', transform: 'none' },
+					fallback: submenus.map(() => new RGBA(36, 36, 36, 1)),
+					fallbackWillChange: 'opacity'
+				}
+			);
 		});
 
 		glassMotionTest(`finishes the ${name} glass entrance before positioning a submenu`, () => {
@@ -304,15 +338,18 @@ suite('Frosted glass styles', () => {
 			finishOpening();
 			const finalBounds = submenu.getBoundingClientRect();
 			const supported = supportsGlass(root);
-			assert.deepStrictEqual({
-				interrupted,
-				paintTransform,
-				position: supported ? [initialBounds.x, initialBounds.y] : undefined,
-			}, {
-				interrupted: supported,
-				paintTransform: 'none',
-				position: supported ? [finalBounds.x, finalBounds.y] : undefined,
-			});
+			assert.deepStrictEqual(
+				{
+					interrupted,
+					paintTransform,
+					position: supported ? [initialBounds.x, initialBounds.y] : undefined
+				},
+				{
+					interrupted: supported,
+					paintTransform: 'none',
+					position: supported ? [finalBounds.x, finalBounds.y] : undefined
+				}
+			);
 		});
 
 		glassMotionTest(`keeps ${name} submenus tinted during closing and releases the tint when motion is disabled`, () => {
@@ -329,15 +366,18 @@ suite('Frosted glass styles', () => {
 			const closing = Math.round(readColor(submenu, '::before').rgba.a * 100);
 			root.classList.replace('monaco-enable-motion', 'monaco-reduce-motion');
 			const supported = supportsGlass(root);
-			assert.deepStrictEqual({
-				closing,
-				reducedMotion: Math.round(readColor(submenu, '::before').rgba.a * 100),
-				animation: getWindow(surface).getComputedStyle(surface).animationName,
-			}, {
-				closing: supported ? 100 : 0,
-				reducedMotion: supported ? 50 : 0,
-				animation: 'none',
-			});
+			assert.deepStrictEqual(
+				{
+					closing,
+					reducedMotion: Math.round(readColor(submenu, '::before').rgba.a * 100),
+					animation: getWindow(surface).getComputedStyle(surface).animationName
+				},
+				{
+					closing: supported ? 100 : 0,
+					reducedMotion: supported ? 50 : 0,
+					animation: 'none'
+				}
+			);
 		});
 
 		glassMotionTest(`opens ${name} submenus without animation or changing their glass tint`, () => {
@@ -347,13 +387,16 @@ suite('Frosted glass styles', () => {
 			const nestedSubmenu = openSubmenu(submenu);
 			const submenus = [submenu, nestedSubmenu];
 			const supported = supportsGlass(root);
-			assert.deepStrictEqual({
-				tint: submenus.map(menu => Math.round(readColor(menu, '::before').rgba.a * 100)),
-				animationCount: submenu.getAnimations({ subtree: true }).length,
-			}, {
-				tint: submenus.map(() => supported ? 50 : 0),
-				animationCount: 0,
-			});
+			assert.deepStrictEqual(
+				{
+					tint: submenus.map(menu => Math.round(readColor(menu, '::before').rgba.a * 100)),
+					animationCount: submenu.getAnimations({ subtree: true }).length
+				},
+				{
+					tint: submenus.map(() => (supported ? 50 : 0)),
+					animationCount: 0
+				}
+			);
 		});
 	}
 
@@ -375,28 +418,34 @@ suite('Frosted glass styles', () => {
 		const opening = menus.map(menu => Math.round(readColor(menu, '::before').rgba.a * 100));
 		animations.forEach(animation => animation.finish());
 		const supported = [supportsGlass(root), supportsGlass(root) && CSS.supports('selector(:host-context(.modern-ui))')];
-		assert.deepStrictEqual({
-			opening,
-			settled: menus.map(menu => Math.round(readColor(menu, '::before').rgba.a * 100)),
-			animationCount: animations.length,
-		}, {
-			opening: supported.map(supported => supported ? 50 : 0),
-			settled: supported.map(supported => supported ? 50 : 0),
-			animationCount: supported.reduce((count, supported, index) => count + (supported ? 2 : originalAnimations[index].length), 0),
-		});
+		assert.deepStrictEqual(
+			{
+				opening,
+				settled: menus.map(menu => Math.round(readColor(menu, '::before').rgba.a * 100)),
+				animationCount: animations.length
+			},
+			{
+				opening: supported.map(supported => (supported ? 50 : 0)),
+				settled: supported.map(supported => (supported ? 50 : 0)),
+				animationCount: supported.reduce((count, supported, index) => count + (supported ? 2 : originalAnimations[index].length), 0)
+			}
+		);
 	});
 
 	(supportsGlass(document.body) ? test : test.skip)('rounds the menubar menu holder and frosted glass to the outer radius', () => {
 		const { root, menubarMenuContainer } = createOverlays();
 		root.classList.add('modern-ui-frosted-glass');
 		const targetWindow = getWindow(menubarMenuContainer);
-		assert.deepStrictEqual({
-			holderRadius: targetWindow.getComputedStyle(menubarMenuContainer).borderRadius,
-			glassRadius: targetWindow.getComputedStyle(menubarMenuContainer, '::before').borderRadius,
-		}, {
-			holderRadius: '8px',
-			glassRadius: '8px',
-		});
+		assert.deepStrictEqual(
+			{
+				holderRadius: targetWindow.getComputedStyle(menubarMenuContainer).borderRadius,
+				glassRadius: targetWindow.getComputedStyle(menubarMenuContainer, '::before').borderRadius
+			},
+			{
+				holderRadius: '8px',
+				glassRadius: '8px'
+			}
+		);
 	});
 
 	(supportsGlass(document.body) ? test : test.skip)('aligns bordered and borderless frosted surfaces to their host curves', () => {
@@ -426,42 +475,47 @@ suite('Frosted glass styles', () => {
 				paintClip: paint.clipPath,
 				paintBackgroundClip: paint.backgroundClip,
 				paintFilter: paint.backdropFilter,
-				sharesBorderBox: Math.abs(paintWidth - bounds.width) < 0.01 && Math.abs(paintHeight - bounds.height) < 0.01,
+				sharesBorderBox: Math.abs(paintWidth - bounds.width) < 0.01 && Math.abs(paintHeight - bounds.height) < 0.01
 			};
 		};
 		const radii = ['8px', '8px', '5px', '8px', '8px', '8px', '4px', '4px'];
 		// The comment card's material paints its frame, so the blur never samples the host border.
-		const expected = (bordered: boolean) => overlays.geometrySurfaces.map(({ name }, index) => ({
-			name,
-			hostRadius: radii[index],
-			hostBorder: bordered || name === 'spotlight callout' ? 'solid 1px' : 'none 0px',
-			hostBorderColor: name === 'spotlight callout' || bordered && name === 'comment card' ? 'rgba(0, 0, 0, 0)' : bordered ? 'rgb(90, 123, 157)' : undefined,
-			paintRadius: radii[index],
-			paintBorder: bordered || name === 'spotlight callout' ? 'solid 1px' : 'none 0px',
-			paintBorderColor: bordered && name === 'comment card' ? 'rgb(90, 123, 157)' : 'rgba(0, 0, 0, 0)',
-			paintBoxSizing: 'content-box',
-			paintClip: name === 'spotlight callout' || name === 'comment card' ? 'border-box' : 'padding-box',
-			paintBackgroundClip: name === 'spotlight callout' ? 'border-box' : 'padding-box',
-			paintFilter: 'blur(12px)',
-			sharesBorderBox: true,
-		}));
+		const expected = (bordered: boolean) =>
+			overlays.geometrySurfaces.map(({ name }, index) => ({
+				name,
+				hostRadius: radii[index],
+				hostBorder: bordered || name === 'spotlight callout' ? 'solid 1px' : 'none 0px',
+				hostBorderColor:
+					name === 'spotlight callout' || (bordered && name === 'comment card') ? 'rgba(0, 0, 0, 0)' : bordered ? 'rgb(90, 123, 157)' : undefined,
+				paintRadius: radii[index],
+				paintBorder: bordered || name === 'spotlight callout' ? 'solid 1px' : 'none 0px',
+				paintBorderColor: bordered && name === 'comment card' ? 'rgb(90, 123, 157)' : 'rgba(0, 0, 0, 0)',
+				paintBoxSizing: 'content-box',
+				paintClip: name === 'spotlight callout' || name === 'comment card' ? 'border-box' : 'padding-box',
+				paintBackgroundClip: name === 'spotlight callout' ? 'border-box' : 'padding-box',
+				paintFilter: 'blur(12px)',
+				sharesBorderBox: true
+			}));
 		const bordered = overlays.geometrySurfaces.map(readGeometry);
 		for (const token of ['widget-border', 'editorWidget-border', 'editorHoverWidget-border']) {
 			overlays.root.style.setProperty(`--vscode-${token}`, 'initial');
 		}
 
-		assert.deepStrictEqual({
-			bordered,
-			borderless: overlays.geometrySurfaces.map(readGeometry),
-			resizableInnerPaint: {
-				content: getWindow(overlays.resizableHoverContent).getComputedStyle(overlays.resizableHoverContent, '::before').content,
-				filter: getWindow(overlays.resizableHoverContent).getComputedStyle(overlays.resizableHoverContent, '::before').backdropFilter,
+		assert.deepStrictEqual(
+			{
+				bordered,
+				borderless: overlays.geometrySurfaces.map(readGeometry),
+				resizableInnerPaint: {
+					content: getWindow(overlays.resizableHoverContent).getComputedStyle(overlays.resizableHoverContent, '::before').content,
+					filter: getWindow(overlays.resizableHoverContent).getComputedStyle(overlays.resizableHoverContent, '::before').backdropFilter
+				}
 			},
-		}, {
-			bordered: expected(true),
-			borderless: expected(false),
-			resizableInnerPaint: { content: 'none', filter: 'none' },
-		});
+			{
+				bordered: expected(true),
+				borderless: expected(false),
+				resizableInnerPaint: { content: 'none', filter: 'none' }
+			}
+		);
 	});
 
 	test('keeps picker and nested picker tint steady while opening and uses a solid closing fallback', () => {
@@ -482,7 +536,7 @@ suite('Frosted glass styles', () => {
 		const settled = {
 			tint: tint(),
 			willChange: getWindow(picker).getComputedStyle(picker).willChange,
-			submenuPosition: getWindow(submenu).getComputedStyle(submenu).position,
+			submenuPosition: getWindow(submenu).getComputedStyle(submenu).position
 		};
 		picker.classList.add('action-widget-dropdown-closing');
 		const closeAnimation = picker.getAnimations()[0];
@@ -492,12 +546,19 @@ suite('Frosted glass styles', () => {
 		const closing = tint();
 		closeAnimation.finish();
 		const supported = supportsGlass(root);
-		assert.deepStrictEqual({ opening, settled, closing, closed: tint() }, {
-			opening: surfaces.map(() => supported ? 50 : 0),
-			settled: { tint: surfaces.map(() => supported ? 50 : 0), willChange: supported ? 'transform' : 'transform, opacity', submenuPosition: 'absolute' },
-			closing: surfaces.map(() => supported ? 100 : 0),
-			closed: surfaces.map(() => supported ? 100 : 0),
-		});
+		assert.deepStrictEqual(
+			{ opening, settled, closing, closed: tint() },
+			{
+				opening: surfaces.map(() => (supported ? 50 : 0)),
+				settled: {
+					tint: surfaces.map(() => (supported ? 50 : 0)),
+					willChange: supported ? 'transform' : 'transform, opacity',
+					submenuPosition: 'absolute'
+				},
+				closing: surfaces.map(() => (supported ? 100 : 0)),
+				closed: surfaces.map(() => (supported ? 100 : 0))
+			}
+		);
 	});
 
 	test('cancelling picker motion restores tint without adding a transform containing block', () => {
@@ -510,15 +571,18 @@ suite('Frosted glass styles', () => {
 		animation.pause();
 		animation.currentTime = 125;
 		root.classList.replace('monaco-enable-motion', 'monaco-reduce-motion');
-		assert.deepStrictEqual({
-			tint: Math.round(readColor(picker, '::before').rgba.a * 100),
-			willChange: getWindow(picker).getComputedStyle(picker).willChange,
-			transform: getWindow(picker).getComputedStyle(picker).transform,
-		}, {
-			tint: supportsGlass(root) ? 50 : 0,
-			willChange: 'auto',
-			transform: 'none',
-		});
+		assert.deepStrictEqual(
+			{
+				tint: Math.round(readColor(picker, '::before').rgba.a * 100),
+				willChange: getWindow(picker).getComputedStyle(picker).willChange,
+				transform: getWindow(picker).getComputedStyle(picker).transform
+			},
+			{
+				tint: supportsGlass(root) ? 50 : 0,
+				willChange: 'auto',
+				transform: 'none'
+			}
+		);
 	});
 
 	test('suppresses quick input motion without retaining backdrop isolation', () => {
@@ -531,7 +595,7 @@ suite('Frosted glass styles', () => {
 				animation: style.animationName,
 				willChange: style.willChange,
 				filter: style.backdropFilter,
-				paintFilter: getWindow(quickInput).getComputedStyle(quickInput, '::before').backdropFilter,
+				paintFilter: getWindow(quickInput).getComputedStyle(quickInput, '::before').backdropFilter
 			};
 		};
 		const opening = state();
@@ -539,52 +603,58 @@ suite('Frosted glass styles', () => {
 		const closing = state();
 		root.classList.replace('monaco-enable-motion', 'monaco-reduce-motion');
 
-		assert.deepStrictEqual({ opening, closing, reducedMotion: state() }, {
-			opening: {
-				animation: supported ? 'none' : 'quick-input-widget-open',
-				willChange: supported ? 'auto' : 'transform, opacity',
-				filter: 'none',
-				paintFilter: supported ? 'blur(12px)' : 'none',
-			},
-			closing: {
-				animation: supported ? 'none' : 'quick-input-widget-close',
-				willChange: supported ? 'auto' : 'transform, opacity',
-				filter: 'none',
-				paintFilter: supported ? 'blur(12px)' : 'none',
-			},
-			reducedMotion: {
-				animation: 'none',
-				willChange: 'auto',
-				filter: 'none',
-				paintFilter: supported ? 'blur(12px)' : 'none',
-			},
-		});
+		assert.deepStrictEqual(
+			{ opening, closing, reducedMotion: state() },
+			{
+				opening: {
+					animation: supported ? 'none' : 'quick-input-widget-open',
+					willChange: supported ? 'auto' : 'transform, opacity',
+					filter: 'none',
+					paintFilter: supported ? 'blur(12px)' : 'none'
+				},
+				closing: {
+					animation: supported ? 'none' : 'quick-input-widget-close',
+					willChange: supported ? 'auto' : 'transform, opacity',
+					filter: 'none',
+					paintFilter: supported ? 'blur(12px)' : 'none'
+				},
+				reducedMotion: {
+					animation: 'none',
+					willChange: 'auto',
+					filter: 'none',
+					paintFilter: supported ? 'blur(12px)' : 'none'
+				}
+			}
+		);
 	});
 
 	for (const { background, foreground, backdrop } of [
 		{ background: '#242424', foreground: '#cccccc', backdrop: Color.white },
-		{ background: '#f8f8f8', foreground: '#333333', backdrop: Color.black },
+		{ background: '#f8f8f8', foreground: '#333333', backdrop: Color.black }
 	]) {
 		test(`paints one non-interactive material layer per overlay over ${background}`, () => {
 			const overlays = createOverlays(background);
 			overlays.root.classList.add('modern-ui-frosted-glass');
 			const supported = supportsGlass(overlays.root);
-			assert.deepStrictEqual(overlays.surfaces.map(surface => {
-				const targetWindow = getWindow(surface);
-				const paint = targetWindow.getComputedStyle(surface, '::before');
-				const color = readColor(surface, '::before');
-				return {
-					filter: targetWindow.getComputedStyle(surface).backdropFilter,
-					paintFilter: paint.backdropFilter,
-					pointerEvents: paint.pointerEvents,
-					tintIsReadable: !supported || color.rgba.a >= 0.9 && Color.fromHex(foreground).getContrastRatio(color.makeOpaque(backdrop)) >= 4.5,
-				};
-			}), overlays.surfaces.map(() => ({
-				filter: 'none',
-				paintFilter: supported ? 'blur(12px)' : 'none',
-				pointerEvents: supported ? 'none' : 'auto',
-				tintIsReadable: true,
-			})));
+			assert.deepStrictEqual(
+				overlays.surfaces.map(surface => {
+					const targetWindow = getWindow(surface);
+					const paint = targetWindow.getComputedStyle(surface, '::before');
+					const color = readColor(surface, '::before');
+					return {
+						filter: targetWindow.getComputedStyle(surface).backdropFilter,
+						paintFilter: paint.backdropFilter,
+						pointerEvents: paint.pointerEvents,
+						tintIsReadable: !supported || (color.rgba.a >= 0.9 && Color.fromHex(foreground).getContrastRatio(color.makeOpaque(backdrop)) >= 4.5)
+					};
+				}),
+				overlays.surfaces.map(() => ({
+					filter: 'none',
+					paintFilter: supported ? 'blur(12px)' : 'none',
+					pointerEvents: supported ? 'none' : 'auto',
+					tintIsReadable: true
+				}))
+			);
 		});
 	}
 
@@ -599,13 +669,16 @@ suite('Frosted glass styles', () => {
 			overlays.root.style.setProperty('--modern-ui-glass-opacity', `${percentage}%`);
 			return {
 				tint: overlays.surfaces.map(surface => Math.round(readColor(surface, '::before').rgba.a * 100)),
-				opacity: [...overlays.surfaces, ...contents].map(element => getWindow(element).getComputedStyle(element).opacity),
+				opacity: [...overlays.surfaces, ...contents].map(element => getWindow(element).getComputedStyle(element).opacity)
 			};
 		});
-		assert.deepStrictEqual(actual, percentages.map(percentage => ({
-			tint: overlays.surfaces.map(() => supported ? percentage : 0),
-			opacity: [...overlays.surfaces, ...contents].map(() => '1'),
-		})));
+		assert.deepStrictEqual(
+			actual,
+			percentages.map(percentage => ({
+				tint: overlays.surfaces.map(() => (supported ? percentage : 0)),
+				opacity: [...overlays.surfaces, ...contents].map(() => '1')
+			}))
+		);
 	});
 
 	test('replaces all background layers together and restores the exact theme backgrounds', () => {
@@ -616,34 +689,37 @@ suite('Frosted glass styles', () => {
 		overlays.root.classList.add('modern-ui-frosted-glass');
 		const glass = backgrounds();
 		overlays.root.classList.remove('modern-ui-frosted-glass');
-		assert.deepStrictEqual({ glass, restored: backgrounds() }, {
-			glass: supportsGlass(overlays.root) ? overlays.backgrounds.map(() => new RGBA(0, 0, 0, 0)) : original,
-			restored: original,
-		});
+		assert.deepStrictEqual(
+			{ glass, restored: backgrounds() },
+			{
+				glass: supportsGlass(overlays.root) ? overlays.backgrounds.map(() => new RGBA(0, 0, 0, 0)) : original,
+				restored: original
+			}
+		);
 	});
 
 	test('does not move fixed-position children when glass is enabled', () => {
 		const overlays = createOverlays();
-		const containers = [
-			overlays.menuContainer,
-			overlays.shadowMenuContainer,
-			...overlays.geometrySurfaces.map(({ surface }) => surface),
-		];
+		const containers = [overlays.menuContainer, overlays.shadowMenuContainer, ...overlays.geometrySurfaces.map(({ surface }) => surface)];
 		const children = containers.map(container => {
 			const fixed = append(container, 'fixed-child');
 			fixed.style.cssText = 'position: fixed; top: 17px; left: 19px; width: 10px; height: 10px;';
 			return fixed;
 		});
-		const positions = () => children.map(child => {
-			const { top, left } = child.getBoundingClientRect();
-			return [top, left];
-		});
+		const positions = () =>
+			children.map(child => {
+				const { top, left } = child.getBoundingClientRect();
+				return [top, left];
+			});
 		const before = positions();
 		overlays.root.classList.add('modern-ui-frosted-glass');
-		assert.deepStrictEqual({ viewportAnchored: before.slice(0, 4), after: positions() }, {
-			viewportAnchored: before.slice(0, 4).map(() => [17, 19]),
-			after: before,
-		});
+		assert.deepStrictEqual(
+			{ viewportAnchored: before.slice(0, 4), after: positions() },
+			{
+				viewportAnchored: before.slice(0, 4).map(() => [17, 19]),
+				after: before
+			}
+		);
 	});
 
 	test('preserves solid sticky headings, embedded editor backgrounds, and menu selection', () => {
@@ -657,7 +733,10 @@ suite('Frosted glass styles', () => {
 		const selection = overlays.menuContainer.querySelector<HTMLElement>('.action-item.focused > .action-menu-item')!;
 		const before = [sticky, editor, selection].map(element => readColor(element).rgba);
 		overlays.root.classList.add('modern-ui-frosted-glass');
-		assert.deepStrictEqual([sticky, editor, selection].map(element => readColor(element).rgba), before);
+		assert.deepStrictEqual(
+			[sticky, editor, selection].map(element => readColor(element).rgba),
+			before
+		);
 	});
 
 	test('keeps inline comments and comment reply inputs solid', () => {
@@ -672,13 +751,16 @@ suite('Frosted glass styles', () => {
 		const before = colors();
 		overlays.root.classList.add('modern-ui-frosted-glass');
 
-		assert.deepStrictEqual({
-			colors: colors(),
-			filters: surfaces.map(element => getWindow(element).getComputedStyle(element, '::before').backdropFilter),
-		}, {
-			colors: before,
-			filters: surfaces.map(() => 'none'),
-		});
+		assert.deepStrictEqual(
+			{
+				colors: colors(),
+				filters: surfaces.map(element => getWindow(element).getComputedStyle(element, '::before').backdropFilter)
+			},
+			{
+				colors: before,
+				filters: surfaces.map(() => 'none')
+			}
+		);
 	});
 
 	test('paints the comment card frame above its blur so the blur cannot smear the frame', () => {
@@ -700,11 +782,14 @@ suite('Frosted glass styles', () => {
 		overlays.root.classList.remove('modern-ui-frosted-glass');
 
 		const supported = supportsGlass(overlays.root);
-		assert.deepStrictEqual({ rest, focused, restored: frame() }, {
-			rest: supported ? { host: 'rgba(0, 0, 0, 0)', material: solid.host } : solid,
-			focused: supported ? { host: 'rgba(0, 0, 0, 0)', material: 'rgb(1, 2, 3)' } : { ...solid, host: 'rgb(1, 2, 3)' },
-			restored: solid,
-		});
+		assert.deepStrictEqual(
+			{ rest, focused, restored: frame() },
+			{
+				rest: supported ? { host: 'rgba(0, 0, 0, 0)', material: solid.host } : solid,
+				focused: supported ? { host: 'rgba(0, 0, 0, 0)', material: 'rgb(1, 2, 3)' } : { ...solid, host: 'rgb(1, 2, 3)' },
+				restored: solid
+			}
+		);
 	});
 
 	test('keeps rich quick widgets and animating toasts on their original backgrounds', () => {
@@ -712,13 +797,16 @@ suite('Frosted glass styles', () => {
 		overlays.quickInput.classList.add('quick-input-widget-overlay');
 		overlays.toast.classList.replace('notification-fade-in-done', 'notification-fade-in');
 		overlays.root.classList.add('modern-ui-frosted-glass');
-		assert.deepStrictEqual([overlays.quickInput, overlays.toast].map(surface => ({
-			color: readColor(surface).rgba,
-			filter: getWindow(surface).getComputedStyle(surface, '::before').backdropFilter,
-		})), [
-			{ color: new RGBA(36, 36, 36, 1), filter: 'none' },
-			{ color: new RGBA(36, 36, 36, 1), filter: 'none' },
-		]);
+		assert.deepStrictEqual(
+			[overlays.quickInput, overlays.toast].map(surface => ({
+				color: readColor(surface).rgba,
+				filter: getWindow(surface).getComputedStyle(surface, '::before').backdropFilter
+			})),
+			[
+				{ color: new RGBA(36, 36, 36, 1), filter: 'none' },
+				{ color: new RGBA(36, 36, 36, 1), filter: 'none' }
+			]
+		);
 	});
 
 	test('paints motion-free toasts without waiting for a transition event', () => {
@@ -726,15 +814,18 @@ suite('Frosted glass styles', () => {
 		overlays.toast.classList.replace('notification-fade-in-done', 'notification-fade-in');
 		overlays.root.classList.add('modern-ui-frosted-glass', 'monaco-reduce-motion');
 		const supported = supportsGlass(overlays.root);
-		assert.deepStrictEqual({
-			filter: getWindow(overlays.toast).getComputedStyle(overlays.toast).backdropFilter,
-			paintFilter: getWindow(overlays.toast).getComputedStyle(overlays.toast, '::before').backdropFilter,
-			backgroundAlpha: readColor(overlays.toast).rgba.a,
-		}, {
-			filter: 'none',
-			paintFilter: supported ? 'blur(12px)' : 'none',
-			backgroundAlpha: supported ? 0 : 1,
-		});
+		assert.deepStrictEqual(
+			{
+				filter: getWindow(overlays.toast).getComputedStyle(overlays.toast).backdropFilter,
+				paintFilter: getWindow(overlays.toast).getComputedStyle(overlays.toast, '::before').backdropFilter,
+				backgroundAlpha: readColor(overlays.toast).rgba.a
+			},
+			{
+				filter: 'none',
+				paintFilter: supported ? 'blur(12px)' : 'none',
+				backgroundAlpha: supported ? 0 : 1
+			}
+		);
 	});
 
 	for (const themeClass of ['hc-black', 'hc-light']) {
@@ -743,13 +834,16 @@ suite('Frosted glass styles', () => {
 			overlays.root.style.setProperty('--modern-ui-glass-opacity', '50%');
 			const before = overlays.backgrounds.map(element => readColor(element).rgba);
 			overlays.root.classList.add('modern-ui-frosted-glass', themeClass);
-			assert.deepStrictEqual({
-				backgrounds: overlays.backgrounds.map(element => readColor(element).rgba),
-				filters: overlays.surfaces.map(surface => getWindow(surface).getComputedStyle(surface, '::before').backdropFilter),
-			}, {
-				backgrounds: before,
-				filters: overlays.surfaces.map(() => 'none'),
-			});
+			assert.deepStrictEqual(
+				{
+					backgrounds: overlays.backgrounds.map(element => readColor(element).rgba),
+					filters: overlays.surfaces.map(surface => getWindow(surface).getComputedStyle(surface, '::before').backdropFilter)
+				},
+				{
+					backgrounds: before,
+					filters: overlays.surfaces.map(() => 'none')
+				}
+			);
 		});
 	}
 
@@ -758,15 +852,22 @@ suite('Frosted glass styles', () => {
 		overlays.root.style.setProperty('--modern-ui-glass-opacity', '50%');
 		const read = () => {
 			const paint = getWindow(overlays.spotlightPointer).getComputedStyle(overlays.spotlightPointer, '::after');
-			return { tint: Math.round(readColor(overlays.spotlightPointer, '::after').rgba.a * 100), filter: paint.backdropFilter, clipped: paint.clipPath !== 'none' };
+			return {
+				tint: Math.round(readColor(overlays.spotlightPointer, '::after').rgba.a * 100),
+				filter: paint.backdropFilter,
+				clipped: paint.clipPath !== 'none'
+			};
 		};
 		const solid = read();
 		overlays.root.classList.add('modern-ui-frosted-glass');
 		const supported = supportsGlass(overlays.root);
-		assert.deepStrictEqual({ solid, glass: read() }, {
-			solid: { tint: 100, filter: 'none', clipped: false },
-			glass: supported ? { tint: 50, filter: 'blur(12px)', clipped: true } : solid,
-		});
+		assert.deepStrictEqual(
+			{ solid, glass: read() },
+			{
+				solid: { tint: 100, filter: 'none', clipped: false },
+				glass: supported ? { tint: 50, filter: 'blur(12px)', clipped: true } : solid
+			}
+		);
 	});
 
 	(supportsGlass(document.body) ? test : test.skip)('interrupts the spotlight border at the pointer on every side', () => {
@@ -778,18 +879,21 @@ suite('Frosted glass styles', () => {
 			spotlightPointer.className = `spotlight-callout-pointer ${side}`;
 			return targetWindow.getComputedStyle(spotlightCallout, '::after').clipPath;
 		});
-		assert.deepStrictEqual({
-			border: targetWindow.getComputedStyle(spotlightCallout, '::after').borderTopColor,
-			clips,
-		}, {
-			border: 'rgb(90, 123, 157)',
-			clips: [
-				'polygon(0px 0px, 39px 0px, 39px 1px, 51px 1px, 51px 0px, 100% 0px, 100% 100%, 0px 100%)',
-				'polygon(0px 0px, 100% 0px, 100% 39px, calc(100% - 1px) 39px, calc(100% - 1px) 51px, 100% 51px, 100% 100%, 0px 100%)',
-				'polygon(0px 0px, 100% 0px, 100% 100%, 51px 100%, 51px calc(100% - 1px), 39px calc(100% - 1px), 39px 100%, 0px 100%)',
-				'polygon(0px 0px, 100% 0px, 100% 100%, 0px 100%, 0px 51px, 1px 51px, 1px 39px, 0px 39px)',
-			],
-		});
+		assert.deepStrictEqual(
+			{
+				border: targetWindow.getComputedStyle(spotlightCallout, '::after').borderTopColor,
+				clips
+			},
+			{
+				border: 'rgb(90, 123, 157)',
+				clips: [
+					'polygon(0px 0px, 39px 0px, 39px 1px, 51px 1px, 51px 0px, 100% 0px, 100% 100%, 0px 100%)',
+					'polygon(0px 0px, 100% 0px, 100% 39px, calc(100% - 1px) 39px, calc(100% - 1px) 51px, 100% 51px, 100% 100%, 0px 100%)',
+					'polygon(0px 0px, 100% 0px, 100% 100%, 51px 100%, 51px calc(100% - 1px), 39px calc(100% - 1px), 39px 100%, 0px 100%)',
+					'polygon(0px 0px, 100% 0px, 100% 100%, 0px 100%, 0px 51px, 1px 51px, 1px 39px, 0px 39px)'
+				]
+			}
+		);
 	});
 
 	test('updates the material when theme tokens change without changing text opacity', () => {
@@ -798,12 +902,15 @@ suite('Frosted glass styles', () => {
 		overlays.root.classList.add('modern-ui-frosted-glass');
 		overlays.root.style.setProperty('--vscode-quickInput-background', '#ffffff');
 		const paint = readColor(overlays.quickInput, '::before');
-		assert.deepStrictEqual({
-			paint: supportsGlass(overlays.root) ? [paint.rgba.r, paint.rgba.g, paint.rgba.b, Math.round(paint.rgba.a * 100)] : undefined,
-			opacity: getWindow(overlays.quickInput).getComputedStyle(overlays.quickInput).opacity,
-		}, {
-			paint: supportsGlass(overlays.root) ? [255, 255, 255, 75] : undefined,
-			opacity: '1',
-		});
+		assert.deepStrictEqual(
+			{
+				paint: supportsGlass(overlays.root) ? [paint.rgba.r, paint.rgba.g, paint.rgba.b, Math.round(paint.rgba.a * 100)] : undefined,
+				opacity: getWindow(overlays.quickInput).getComputedStyle(overlays.quickInput).opacity
+			},
+			{
+				paint: supportsGlass(overlays.root) ? [255, 255, 255, 75] : undefined,
+				opacity: '1'
+			}
+		);
 	});
 });

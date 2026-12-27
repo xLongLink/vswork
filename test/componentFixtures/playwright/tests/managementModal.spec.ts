@@ -44,7 +44,14 @@ test('segment radios respond to vertical arrow keys', async ({ page }) => {
 test('arrow keys and the tab stop skip the segments the details cover', async ({ page }) => {
 	await openFixture(page, 'managementModal/DetailsOpen/Dark', '.management-modal-detail');
 	const segment = (id: string) => page.locator(`.management-modal-segment[data-segment="${id}"]`);
-	const widen = (width: string) => page.locator('.management-modal-segment').evaluateAll((elements, width) => elements.forEach(element => { (element as HTMLElement).style.width = width; }), width);
+	const widen = (width: string) =>
+		page.locator('.management-modal-segment').evaluateAll(
+			(elements, width) =>
+				elements.forEach(element => {
+					(element as HTMLElement).style.width = width;
+				}),
+			width
+		);
 	await segment('all').focus();
 	expect(await page.evaluate(() => document.hasFocus())).toBe(true);
 	// Wider segments reach under the details: Disabled entirely and Enabled in part. The facet after them goes under too.
@@ -74,7 +81,11 @@ test('a covered control keeps focus until focus leaves the widget', async ({ pag
 	const disabled = page.locator('.management-modal-segment[data-segment="disabled"]');
 	await disabled.focus();
 	expect(await page.evaluate(() => document.hasFocus())).toBe(true);
-	await page.locator('.management-modal-segment').evaluateAll(elements => elements.forEach(element => { (element as HTMLElement).style.width = '250px'; }));
+	await page.locator('.management-modal-segment').evaluateAll(elements =>
+		elements.forEach(element => {
+			(element as HTMLElement).style.width = '250px';
+		})
+	);
 	await expect(page.locator('.management-modal-facet')).toHaveAttribute('inert');
 	await expect(disabled).toBeFocused();
 	await expect(disabled).not.toHaveAttribute('inert');
@@ -98,7 +109,12 @@ test('arrow keys and the tab stop skip the page actions the details cover', asyn
 	await expect(create).not.toBeFocused();
 	expect(await tabStops()).toEqual([-1, 0]);
 	// The first action grows out from under the details, and Create Skill stays under them as they open again.
-	await page.locator('.management-modal-actions .action-item').first().evaluate((element: HTMLElement) => { element.style.minWidth = '420px'; });
+	await page
+		.locator('.management-modal-actions .action-item')
+		.first()
+		.evaluate((element: HTMLElement) => {
+			element.style.minWidth = '420px';
+		});
 	await page.locator('.management-modal-collection .monaco-list-row').first().click();
 	await expect(page.locator('.management-modal-actions .action-item').nth(1)).toHaveAttribute('inert');
 	await expect(page.locator('.management-modal-actions')).not.toHaveAttribute('inert');
@@ -121,7 +137,9 @@ test('arrow keys and the tab stop skip the page actions the details cover', asyn
 test('keyboard users can enter and scroll text-only management details', async ({ page }) => {
 	await openFixture(page, 'managementModal/DetailsOpen/Dark', '.management-modal-detail');
 	const content = page.locator('.management-modal-detail-content');
-	await content.evaluate(element => { element.textContent = 'Long details '.repeat(2000); });
+	await content.evaluate(element => {
+		element.textContent = 'Long details '.repeat(2000);
+	});
 	await expect(content).toHaveAttribute('tabindex', '0');
 	const close = page.getByRole('button', { name: 'Close Details' });
 	await close.focus();
@@ -130,7 +148,9 @@ test('keyboard users can enter and scroll text-only management details', async (
 	await expect(content).toBeFocused();
 	await page.keyboard.press('PageDown');
 	await expect.poll(() => content.evaluate(element => element.scrollTop)).toBeGreaterThan(0);
-	await content.evaluate(element => { element.textContent = 'Short details'; });
+	await content.evaluate(element => {
+		element.textContent = 'Short details';
+	});
 	await expect(content).toHaveAttribute('tabindex', '-1');
 	await expect(content).toBeFocused();
 	await content.evaluate(element => element.dispatchEvent(new FocusEvent('blur')));
@@ -139,7 +159,9 @@ test('keyboard users can enter and scroll text-only management details', async (
 	await page.keyboard.press('Shift+Tab');
 	await expect(close).toBeFocused();
 	await expect(content).not.toHaveAttribute('tabindex');
-	await content.evaluate(element => { element.textContent = 'Long details '.repeat(2000); });
+	await content.evaluate(element => {
+		element.textContent = 'Long details '.repeat(2000);
+	});
 	await expect(content).toHaveAttribute('tabindex', '0');
 	await content.click();
 	expect(await content.evaluate(element => getComputedStyle(element).outlineStyle)).toBe('none');

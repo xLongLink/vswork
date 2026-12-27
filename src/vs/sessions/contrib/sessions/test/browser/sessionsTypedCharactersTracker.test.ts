@@ -35,7 +35,6 @@ function createSession(sessionId: string): ITestSessionWithChat {
 }
 
 suite('SessionsTypedCharactersTracker', () => {
-
 	const disposables = ensureNoDisposablesAreLeakedInTestSuite();
 
 	let onModelAdded: Emitter<ITextModel>;
@@ -56,19 +55,23 @@ suite('SessionsTypedCharactersTracker', () => {
 	});
 
 	function createTracker(): SessionsTypedCharactersTracker {
-		const modelService = new class extends mock<IModelService>() {
+		const modelService = new (class extends mock<IModelService>() {
 			override readonly onModelAdded = onModelAdded.event;
 			override readonly onModelRemoved = onModelRemoved.event;
-			override getModels() { return initialModels; }
-		}();
-		return disposables.add(new SessionsTypedCharactersTracker(
-			() => activeSession,
-			entries => {
-				reported.push(toReported(entries));
-				return entries.filter(entry => deferPaths.has(entry.resource.path));
-			},
-			modelService,
-		));
+			override getModels() {
+				return initialModels;
+			}
+		})();
+		return disposables.add(
+			new SessionsTypedCharactersTracker(
+				() => activeSession,
+				entries => {
+					reported.push(toReported(entries));
+					return entries.filter(entry => deferPaths.has(entry.resource.path));
+				},
+				modelService
+			)
+		);
 	}
 
 	function createModel(uri = FILE): TextModel {
@@ -109,10 +112,12 @@ suite('SessionsTypedCharactersTracker', () => {
 		tracker.flush();
 		tracker.flush();
 
-		assert.deepStrictEqual(reported, [[
-			{ sessionId: 'session', resource: FILE, characters: 3 },
-			{ sessionId: 'session', resource: other, characters: 3 },
-		]]);
+		assert.deepStrictEqual(reported, [
+			[
+				{ sessionId: 'session', resource: FILE, characters: 3 },
+				{ sessionId: 'session', resource: other, characters: 3 }
+			]
+		]);
 	});
 
 	test('attributes typing to the session that was active while it happened', () => {
@@ -126,10 +131,12 @@ suite('SessionsTypedCharactersTracker', () => {
 		edit(model, 'de', typed());
 		tracker.flush();
 
-		assert.deepStrictEqual(reported, [[
-			{ sessionId: 'session', resource: FILE, characters: 3 },
-			{ sessionId: 'second', resource: FILE, characters: 2 },
-		]]);
+		assert.deepStrictEqual(reported, [
+			[
+				{ sessionId: 'session', resource: FILE, characters: 3 },
+				{ sessionId: 'second', resource: FILE, characters: 2 }
+			]
+		]);
 	});
 
 	test('ignores typing while no session is active', () => {
@@ -159,7 +166,7 @@ suite('SessionsTypedCharactersTracker', () => {
 
 		assert.deepStrictEqual(reported, [
 			[{ sessionId: 'session', resource: FILE, characters: 3 }],
-			[{ sessionId: 'session', resource: FILE, characters: 3 }],
+			[{ sessionId: 'session', resource: FILE, characters: 3 }]
 		]);
 	});
 

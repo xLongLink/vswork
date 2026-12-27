@@ -15,7 +15,12 @@ import { ICodeEditor, PastePayload } from '../../../../../../editor/browser/edit
 import { RedoCommand, UndoCommand } from '../../../../../../editor/browser/editorExtensions.js';
 import { CodeEditorWidget } from '../../../../../../editor/browser/widget/codeEditor/codeEditorWidget.js';
 import { IEditorConfiguration } from '../../../../../../editor/common/config/editorConfiguration.js';
-import { cursorBlinkingStyleFromString, cursorStyleFromString, TextEditorCursorBlinkingStyle, TextEditorCursorStyle } from '../../../../../../editor/common/config/editorOptions.js';
+import {
+	cursorBlinkingStyleFromString,
+	cursorStyleFromString,
+	TextEditorCursorBlinkingStyle,
+	TextEditorCursorStyle
+} from '../../../../../../editor/common/config/editorOptions.js';
 import { Position } from '../../../../../../editor/common/core/position.js';
 import { Range } from '../../../../../../editor/common/core/range.js';
 import { Selection, SelectionDirection } from '../../../../../../editor/common/core/selection.js';
@@ -39,9 +44,19 @@ import { KeybindingWeight } from '../../../../../../platform/keybinding/common/k
 import { IPastFutureElements, IUndoRedoElement, IUndoRedoService, UndoRedoElementType } from '../../../../../../platform/undoRedo/common/undoRedo.js';
 import { registerWorkbenchContribution2, WorkbenchPhase } from '../../../../../common/contributions.js';
 import { IEditorService } from '../../../../../services/editor/common/editorService.js';
-import { KEYBINDING_CONTEXT_NOTEBOOK_FIND_WIDGET_FOCUSED, NOTEBOOK_CELL_EDITOR_FOCUSED, NOTEBOOK_IS_ACTIVE_EDITOR } from '../../../common/notebookContextKeys.js';
+import {
+	KEYBINDING_CONTEXT_NOTEBOOK_FIND_WIDGET_FOCUSED,
+	NOTEBOOK_CELL_EDITOR_FOCUSED,
+	NOTEBOOK_IS_ACTIVE_EDITOR
+} from '../../../common/notebookContextKeys.js';
 import { INotebookActionContext, NotebookAction } from '../../controller/coreActions.js';
-import { CellFindMatchWithIndex, getNotebookEditorFromEditorPane, ICellViewModel, INotebookEditor, INotebookEditorContribution } from '../../notebookBrowser.js';
+import {
+	CellFindMatchWithIndex,
+	getNotebookEditorFromEditorPane,
+	ICellViewModel,
+	INotebookEditor,
+	INotebookEditorContribution
+} from '../../notebookBrowser.js';
 import { registerNotebookContribution } from '../../notebookEditorExtensions.js';
 import { CellEditorOptions } from '../../view/cellParts/cellEditorOptions.js';
 import { NotebookFindContrib } from '../find/notebookFindWidget.js';
@@ -55,7 +70,7 @@ const NOTEBOOK_SELECT_ALL_FIND_MATCHES_ID = 'notebook.selectAllFindMatches';
 export enum NotebookMultiCursorState {
 	Idle,
 	Selecting,
-	Editing,
+	Editing
 }
 
 interface NotebookCursorConfig {
@@ -83,18 +98,19 @@ interface TrackedCell {
 
 export const NOTEBOOK_MULTI_CURSOR_CONTEXT = {
 	IsNotebookMultiCursor: new RawContextKey<boolean>('isNotebookMultiSelect', false),
-	NotebookMultiSelectCursorState: new RawContextKey<NotebookMultiCursorState>('notebookMultiSelectCursorState', NotebookMultiCursorState.Idle),
+	NotebookMultiSelectCursorState: new RawContextKey<NotebookMultiCursorState>('notebookMultiSelectCursorState', NotebookMultiCursorState.Idle)
 };
 
 export class NotebookMultiCursorController extends Disposable implements INotebookEditorContribution {
-
 	static readonly id: string = 'notebook.multiCursorController';
 
 	private word: string;
-	private startPosition: {
-		cellIndex: number;
-		position: Position;
-	} | undefined;
+	private startPosition:
+		| {
+				cellIndex: number;
+				position: Position;
+		  }
+		| undefined;
 	private trackedCells: TrackedCell[];
 	private totalMatchesCount: number;
 
@@ -121,7 +137,7 @@ export class NotebookMultiCursorController extends Disposable implements INotebo
 		@ILanguageConfigurationService private readonly languageConfigurationService: ILanguageConfigurationService,
 		@IAccessibilityService private readonly accessibilityService: IAccessibilityService,
 		@IConfigurationService private readonly configurationService: IConfigurationService,
-		@IUndoRedoService private readonly undoRedoService: IUndoRedoService,
+		@IUndoRedoService private readonly undoRedoService: IUndoRedoService
 	) {
 		super();
 		this.word = '';
@@ -141,10 +157,12 @@ export class NotebookMultiCursorController extends Disposable implements INotebo
 		// anchor cell will catch and relay all type, cut, paste events to the cursors controllers
 		// need to create new controllers when the anchor cell changes, then update their listeners
 		// ** cursor controllers need to happen first, because anchor listeners relay to them
-		this._register(this.onDidChangeAnchorCell(async () => {
-			await this.syncCursorsControllers();
-			this.syncAnchorListeners();
-		}));
+		this._register(
+			this.onDidChangeAnchorCell(async () => {
+				await this.syncCursorsControllers();
+				this.syncAnchorListeners();
+			})
+		);
 	}
 
 	private syncAnchorListeners() {
@@ -155,116 +173,129 @@ export class NotebookMultiCursorController extends Disposable implements INotebo
 		}
 
 		// typing
-		this.anchorDisposables.add(this.anchorCell[1].onWillType((input) => {
-			const collector = new ViewModelEventsCollector();
-			this.trackedCells.forEach(cell => {
-				const controller = this.cursorsControllers.get(cell.cellViewModel.uri);
-				if (!controller) {
-					// should not happen
+		this.anchorDisposables.add(
+			this.anchorCell[1].onWillType(input => {
+				const collector = new ViewModelEventsCollector();
+				this.trackedCells.forEach(cell => {
+					const controller = this.cursorsControllers.get(cell.cellViewModel.uri);
+					if (!controller) {
+						// should not happen
+						return;
+					}
+					if (cell.cellViewModel.handle !== this.anchorCell?.[0].handle) {
+						// don't relay to active cell, already has a controller for typing
+						controller.type(collector, input, 'keyboard');
+					}
+				});
+			})
+		);
+
+		this.anchorDisposables.add(
+			this.anchorCell[1].onDidType(() => {
+				this.state = NotebookMultiCursorState.Editing; // typing will continue to work as normal across ranges, just preps for another cmd+d
+				this._nbMultiSelectState.set(NotebookMultiCursorState.Editing);
+
+				const anchorController = this.cursorsControllers.get(this.anchorCell![0].uri);
+				if (!anchorController) {
 					return;
 				}
-				if (cell.cellViewModel.handle !== this.anchorCell?.[0].handle) { // don't relay to active cell, already has a controller for typing
-					controller.type(collector, input, 'keyboard');
-				}
-			});
-		}));
-
-		this.anchorDisposables.add(this.anchorCell[1].onDidType(() => {
-			this.state = NotebookMultiCursorState.Editing; // typing will continue to work as normal across ranges, just preps for another cmd+d
-			this._nbMultiSelectState.set(NotebookMultiCursorState.Editing);
-
-			const anchorController = this.cursorsControllers.get(this.anchorCell![0].uri);
-			if (!anchorController) {
-				return;
-			}
-			const activeSelections = this.notebookEditor.activeCodeEditor?.getSelections();
-			if (!activeSelections) {
-				return;
-			}
-
-			// need to keep anchor cursor controller in sync manually (for delete usage), since we don't relay type event to it
-			anchorController.setSelections(new ViewModelEventsCollector(), 'keyboard', activeSelections, CursorChangeReason.Explicit);
-
-			this.trackedCells.forEach(cell => {
-				const controller = this.cursorsControllers.get(cell.cellViewModel.uri);
-				if (!controller) {
+				const activeSelections = this.notebookEditor.activeCodeEditor?.getSelections();
+				if (!activeSelections) {
 					return;
 				}
 
-				// this is used upon exiting the multicursor session to set the selections back to the correct cursor state
-				cell.initialSelection = controller.getSelection();
-				// clear tracked selection data as it is invalid once typing begins
-				cell.matchSelections = [];
-			});
+				// need to keep anchor cursor controller in sync manually (for delete usage), since we don't relay type event to it
+				anchorController.setSelections(new ViewModelEventsCollector(), 'keyboard', activeSelections, CursorChangeReason.Explicit);
 
-			this.updateLazyDecorations();
-		}));
+				this.trackedCells.forEach(cell => {
+					const controller = this.cursorsControllers.get(cell.cellViewModel.uri);
+					if (!controller) {
+						return;
+					}
 
-		// arrow key navigation
-		this.anchorDisposables.add(this.anchorCell[1].onDidChangeCursorSelection((e) => {
-			if (e.source === 'mouse') {
-				this.resetToIdleState();
-				return;
-			}
-
-			// ignore this event if it was caused by a typing event or a delete (NotSet and RecoverFromMarkers respectively)
-			if (!e.oldSelections || e.reason === CursorChangeReason.NotSet || e.reason === CursorChangeReason.RecoverFromMarkers) {
-				return;
-			}
-
-			const translation: SelectionTranslation = {
-				deltaStartCol: e.selection.startColumn - e.oldSelections[0].startColumn,
-				deltaStartLine: e.selection.startLineNumber - e.oldSelections[0].startLineNumber,
-				deltaEndCol: e.selection.endColumn - e.oldSelections[0].endColumn,
-				deltaEndLine: e.selection.endLineNumber - e.oldSelections[0].endLineNumber,
-			};
-			const translationDir = e.selection.getDirection();
-
-			this.trackedCells.forEach(cell => {
-				const controller = this.cursorsControllers.get(cell.cellViewModel.uri);
-				if (!controller) {
-					return;
-				}
-
-				const newSelections = controller.getSelections().map(selection => {
-					const newStartCol = selection.startColumn + translation.deltaStartCol;
-					const newStartLine = selection.startLineNumber + translation.deltaStartLine;
-					const newEndCol = selection.endColumn + translation.deltaEndCol;
-					const newEndLine = selection.endLineNumber + translation.deltaEndLine;
-					return Selection.createWithDirection(newStartLine, newStartCol, newEndLine, newEndCol, translationDir);
+					// this is used upon exiting the multicursor session to set the selections back to the correct cursor state
+					cell.initialSelection = controller.getSelection();
+					// clear tracked selection data as it is invalid once typing begins
+					cell.matchSelections = [];
 				});
 
-				controller.setSelections(new ViewModelEventsCollector(), e.source, newSelections, CursorChangeReason.Explicit);
-			});
+				this.updateLazyDecorations();
+			})
+		);
 
-			this.updateLazyDecorations();
-		}));
+		// arrow key navigation
+		this.anchorDisposables.add(
+			this.anchorCell[1].onDidChangeCursorSelection(e => {
+				if (e.source === 'mouse') {
+					this.resetToIdleState();
+					return;
+				}
+
+				// ignore this event if it was caused by a typing event or a delete (NotSet and RecoverFromMarkers respectively)
+				if (!e.oldSelections || e.reason === CursorChangeReason.NotSet || e.reason === CursorChangeReason.RecoverFromMarkers) {
+					return;
+				}
+
+				const translation: SelectionTranslation = {
+					deltaStartCol: e.selection.startColumn - e.oldSelections[0].startColumn,
+					deltaStartLine: e.selection.startLineNumber - e.oldSelections[0].startLineNumber,
+					deltaEndCol: e.selection.endColumn - e.oldSelections[0].endColumn,
+					deltaEndLine: e.selection.endLineNumber - e.oldSelections[0].endLineNumber
+				};
+				const translationDir = e.selection.getDirection();
+
+				this.trackedCells.forEach(cell => {
+					const controller = this.cursorsControllers.get(cell.cellViewModel.uri);
+					if (!controller) {
+						return;
+					}
+
+					const newSelections = controller.getSelections().map(selection => {
+						const newStartCol = selection.startColumn + translation.deltaStartCol;
+						const newStartLine = selection.startLineNumber + translation.deltaStartLine;
+						const newEndCol = selection.endColumn + translation.deltaEndCol;
+						const newEndLine = selection.endLineNumber + translation.deltaEndLine;
+						return Selection.createWithDirection(newStartLine, newStartCol, newEndLine, newEndCol, translationDir);
+					});
+
+					controller.setSelections(new ViewModelEventsCollector(), e.source, newSelections, CursorChangeReason.Explicit);
+				});
+
+				this.updateLazyDecorations();
+			})
+		);
 
 		// core actions
-		this.anchorDisposables.add(this.anchorCell[1].onWillTriggerEditorOperationEvent((e) => {
-			this.handleEditorOperationEvent(e);
-		}));
+		this.anchorDisposables.add(
+			this.anchorCell[1].onWillTriggerEditorOperationEvent(e => {
+				this.handleEditorOperationEvent(e);
+			})
+		);
 
 		// exit mode
-		this.anchorDisposables.add(this.anchorCell[1].onDidBlurEditorWidget(() => {
-			if (this.state === NotebookMultiCursorState.Selecting || this.state === NotebookMultiCursorState.Editing) {
-				this.resetToIdleState();
-			}
-		}));
+		this.anchorDisposables.add(
+			this.anchorCell[1].onDidBlurEditorWidget(() => {
+				if (this.state === NotebookMultiCursorState.Selecting || this.state === NotebookMultiCursorState.Editing) {
+					this.resetToIdleState();
+				}
+			})
+		);
 	}
 
 	private async syncCursorsControllers() {
 		this.cursorsDisposables.clear(); // TODO: dial this back for perf and just update the relevant controllers
-		await Promise.all(this.trackedCells.map(async cell => {
-			const controller = await this.createCursorController(cell);
-			if (!controller) {
-				return;
-			}
-			this.cursorsControllers.set(cell.cellViewModel.uri, controller);
+		await Promise.all(
+			this.trackedCells.map(async cell => {
+				const controller = await this.createCursorController(cell);
+				if (!controller) {
+					return;
+				}
+				this.cursorsControllers.set(cell.cellViewModel.uri, controller);
 
-			const selections = cell.matchSelections;
-			controller.setSelections(new ViewModelEventsCollector(), undefined, selections, CursorChangeReason.Explicit);
-		}));
+				const selections = cell.matchSelections;
+				controller.setSelections(new ViewModelEventsCollector(), undefined, selections, CursorChangeReason.Explicit);
+			})
+		);
 
 		this.updateLazyDecorations();
 	}
@@ -282,12 +313,14 @@ export class NotebookMultiCursorController extends Disposable implements INotebo
 		const converter = this.constructCoordinatesConverter();
 		const editorConfig = cell.editorConfig;
 
-		const controller = this.cursorsDisposables.add(new CursorsController(
-			textModel,
-			cursorSimpleModel,
-			converter,
-			new CursorConfiguration(textModel.getLanguageId(), textModel.getOptions(), editorConfig, this.languageConfigurationService)
-		));
+		const controller = this.cursorsDisposables.add(
+			new CursorsController(
+				textModel,
+				cursorSimpleModel,
+				converter,
+				new CursorConfiguration(textModel.getLanguageId(), textModel.getOptions(), editorConfig, this.languageConfigurationService)
+			)
+		);
 
 		controller.setSelections(new ViewModelEventsCollector(), undefined, cell.matchSelections, CursorChangeReason.Explicit);
 		return controller;
@@ -307,7 +340,12 @@ export class NotebookMultiCursorController extends Disposable implements INotebo
 			validateViewRange(viewRange: Range, expectedModelRange: Range): Range {
 				return viewRange;
 			},
-			convertModelPositionToViewPosition(modelPosition: Position, affinity?: PositionAffinity, allowZeroLineNumber?: boolean, belowHiddenRanges?: boolean): Position {
+			convertModelPositionToViewPosition(
+				modelPosition: Position,
+				affinity?: PositionAffinity,
+				allowZeroLineNumber?: boolean,
+				belowHiddenRanges?: boolean
+			): Position {
 				return modelPosition;
 			},
 			convertModelRangeToViewRange(modelRange: Range, affinity?: PositionAffinity): Range {
@@ -384,7 +422,14 @@ export class NotebookMultiCursorController extends Disposable implements INotebo
 			}
 			case Handler.CompositionType: {
 				const args = <Partial<CompositionTypePayload>>e.payload;
-				controller.compositionType(eventsCollector, args.text || '', args.replacePrevCharCnt || 0, args.replaceNextCharCnt || 0, args.positionDelta || 0, e.source);
+				controller.compositionType(
+					eventsCollector,
+					args.text || '',
+					args.replacePrevCharCnt || 0,
+					args.replaceNextCharCnt || 0,
+					args.positionDelta || 0,
+					e.source
+				);
 				break;
 			}
 			case Handler.Paste: {
@@ -488,7 +533,8 @@ export class NotebookMultiCursorController extends Disposable implements INotebo
 	}
 
 	public async findAndTrackNextSelection(focusedCell: ICellViewModel): Promise<void> {
-		if (this.state === NotebookMultiCursorState.Idle) { // move cursor to end of the symbol + track it, transition to selecting state
+		if (this.state === NotebookMultiCursorState.Idle) {
+			// move cursor to end of the symbol + track it, transition to selecting state
 			const textModel = focusedCell.textModel;
 			if (!textModel) {
 				return;
@@ -515,15 +561,10 @@ export class NotebookMultiCursorController extends Disposable implements INotebo
 
 			this.startPosition = {
 				cellIndex: index,
-				position: new Position(inputSelection.startLineNumber, word.startColumn),
+				position: new Position(inputSelection.startLineNumber, word.startColumn)
 			};
 
-			const newSelection = new Selection(
-				inputSelection.startLineNumber,
-				word.startColumn,
-				inputSelection.startLineNumber,
-				word.endColumn
-			);
+			const newSelection = new Selection(inputSelection.startLineNumber, word.startColumn, inputSelection.startLineNumber, word.endColumn);
 			focusedCell.setSelections([newSelection]);
 
 			this.anchorCell = this.notebookEditor.activeCellAndCodeEditor;
@@ -541,8 +582,8 @@ export class NotebookMultiCursorController extends Disposable implements INotebo
 			this._nbMultiSelectState.set(NotebookMultiCursorState.Selecting);
 
 			this._onDidChangeAnchorCell.fire();
-
-		} else if (this.state === NotebookMultiCursorState.Selecting) { // use the word we stored from idle state transition to find next match, track it
+		} else if (this.state === NotebookMultiCursorState.Selecting) {
+			// use the word we stored from idle state transition to find next match, track it
 			const notebookTextModel = this.notebookEditor.textModel;
 			if (!notebookTextModel) {
 				return; // should not happen
@@ -571,7 +612,7 @@ export class NotebookMultiCursorController extends Disposable implements INotebo
 				false,
 				true,
 				USUAL_WORD_SEPARATORS,
-				this.startPosition,
+				this.startPosition
 			);
 			if (!findResult) {
 				return;
@@ -582,17 +623,19 @@ export class NotebookMultiCursorController extends Disposable implements INotebo
 				return;
 			}
 
-			if (findResult.cell.handle === focusedCell.handle) { // match is in the same cell, find tracked entry, update and set selections in viewmodel and cursorController
+			if (findResult.cell.handle === focusedCell.handle) {
+				// match is in the same cell, find tracked entry, update and set selections in viewmodel and cursorController
 				const selections = [...focusedCell.getSelections(), Selection.fromRange(findResult.match.range, SelectionDirection.LTR)];
 				const trackedCell = await this.updateTrackedCell(focusedCell, selections);
 				findResultCellViewModel.setSelections(trackedCell.matchSelections);
-
-
-			} else if (findResult.cell.handle !== focusedCell.handle) {	// result is in a different cell, move focus there and apply selection, then update anchor
+			} else if (findResult.cell.handle !== focusedCell.handle) {
+				// result is in a different cell, move focus there and apply selection, then update anchor
 				await this.notebookEditor.revealRangeInViewAsync(findResultCellViewModel, findResult.match.range);
 				await this.notebookEditor.focusNotebookCell(findResultCellViewModel, 'editor');
 
-				const trackedCell = await this.updateTrackedCell(findResultCellViewModel, [Selection.fromRange(findResult.match.range, SelectionDirection.LTR)]);
+				const trackedCell = await this.updateTrackedCell(findResultCellViewModel, [
+					Selection.fromRange(findResult.match.range, SelectionDirection.LTR)
+				]);
 				findResultCellViewModel.setSelections(trackedCell.matchSelections);
 
 				this.anchorCell = this.notebookEditor.activeCellAndCodeEditor;
@@ -641,7 +684,10 @@ export class NotebookMultiCursorController extends Disposable implements INotebo
 
 		this.trackedCells = [];
 		for (const match of matches) {
-			this.updateTrackedCell(match.cell, match.contentMatches.map(match => Selection.fromRange(match.range, SelectionDirection.LTR)));
+			this.updateTrackedCell(
+				match.cell,
+				match.contentMatches.map(match => Selection.fromRange(match.range, SelectionDirection.LTR))
+			);
 
 			if (this.anchorCell && match.cell.handle === this.anchorCell[0].handle) {
 				// only explicitly set the focused cell's selections, the rest are handled by cursor controllers + decorations
@@ -674,7 +720,7 @@ export class NotebookMultiCursorController extends Disposable implements INotebo
 			}
 			this.startPosition = {
 				cellIndex: index,
-				position: new Position(inputSelection.startLineNumber, word.startColumn),
+				position: new Position(inputSelection.startLineNumber, word.startColumn)
 			};
 
 			this.anchorCell = this.notebookEditor.activeCellAndCodeEditor;
@@ -691,7 +737,10 @@ export class NotebookMultiCursorController extends Disposable implements INotebo
 			// create the tracked matches for every result, needed for cursor controllers
 			this.trackedCells = [];
 			for (const res of findResults) {
-				await this.updateTrackedCell(res.cell, res.matches.map(match => Selection.fromRange(match.range, SelectionDirection.LTR)));
+				await this.updateTrackedCell(
+					res.cell,
+					res.matches.map(match => Selection.fromRange(match.range, SelectionDirection.LTR))
+				);
 
 				if (res.cell.handle === focusedCell.handle) {
 					const cellViewModel = this.notebookEditor.getCellByHandle(res.cell.handle);
@@ -704,14 +753,16 @@ export class NotebookMultiCursorController extends Disposable implements INotebo
 			this._nbIsMultiSelectSession.set(true);
 			this.state = NotebookMultiCursorState.Selecting;
 			this._nbMultiSelectState.set(NotebookMultiCursorState.Selecting);
-
 		} else if (this.state === NotebookMultiCursorState.Selecting) {
 			// we will already have a word + some number of tracked matches, need to update them with the rest given findAllMatches result
 			const findResults = notebookTextModel.findMatches(this.word, false, true, USUAL_WORD_SEPARATORS);
 
 			// update existing tracked matches with new selections and create new tracked matches for cells that aren't tracked yet
 			for (const res of findResults) {
-				await this.updateTrackedCell(res.cell, res.matches.map(match => Selection.fromRange(match.range, SelectionDirection.LTR)));
+				await this.updateTrackedCell(
+					res.cell,
+					res.matches.map(match => Selection.fromRange(match.range, SelectionDirection.LTR))
+				);
 			}
 		}
 	}
@@ -767,7 +818,7 @@ export class NotebookMultiCursorController extends Disposable implements INotebo
 				controller.context.cursorConfig,
 				controller.context.model,
 				controller.getSelections(),
-				controller.getAutoClosedCharacters(),
+				controller.getAutoClosedCharacters()
 			);
 
 			const delSelections = CommandExecutor.executeCommands(controller.context.model, controller.getSelections(), commands);
@@ -791,7 +842,7 @@ export class NotebookMultiCursorController extends Disposable implements INotebo
 				controller.getPrevEditOperationType(),
 				controller.context.cursorConfig,
 				controller.context.model,
-				controller.getSelections(),
+				controller.getSelections()
 			);
 
 			if (cell.cellViewModel.handle !== this.anchorCell?.[0].handle) {
@@ -804,7 +855,6 @@ export class NotebookMultiCursorController extends Disposable implements INotebo
 				// get the selections from the viewmodel since we run the command manually (for cursor decoration reasons)
 				controller.setSelections(new ViewModelEventsCollector(), undefined, cell.cellViewModel.getSelections(), CursorChangeReason.Explicit);
 			}
-
 		});
 		this.updateLazyDecorations();
 	}
@@ -838,7 +888,11 @@ export class NotebookMultiCursorController extends Disposable implements INotebo
 	}
 
 	private constructCellEditorOptions(cell: ICellViewModel): EditorConfiguration {
-		const cellEditorOptions = new CellEditorOptions(this.notebookEditor.getBaseCellEditorOptions(cell.language), this.notebookEditor.notebookOptions, this.configurationService);
+		const cellEditorOptions = new CellEditorOptions(
+			this.notebookEditor.getBaseCellEditorOptions(cell.language),
+			this.notebookEditor.notebookOptions,
+			this.configurationService
+		);
 		const options = cellEditorOptions.getUpdatedValue(cell.internalMetadata, cell.uri);
 		cellEditorOptions.dispose();
 		return new EditorConfiguration(false, MenuId.EditorContent, options, null, undefined, this.accessibilityService);
@@ -861,15 +915,12 @@ export class NotebookMultiCursorController extends Disposable implements INotebo
 				range: Selection.fromPositions(selection.getEndPosition()),
 				options: {
 					description: '',
-					className: this.getClassName(cell.cursorConfig, true),
+					className: this.getClassName(cell.cursorConfig, true)
 				}
 			});
 		});
 
-		cell.decorationIds = cell.cellViewModel.deltaModelDecorations(
-			cell.decorationIds,
-			decorations
-		);
+		cell.decorationIds = cell.cellViewModel.deltaModelDecorations(cell.decorationIds, decorations);
 	}
 
 	private updateLazyDecorations() {
@@ -895,7 +946,7 @@ export class NotebookMultiCursorController extends Disposable implements INotebo
 						range: selection,
 						options: {
 							description: '',
-							className: this.getClassName(cell.cursorConfig, false),
+							className: this.getClassName(cell.cursorConfig, false)
 						}
 					});
 				}
@@ -906,23 +957,17 @@ export class NotebookMultiCursorController extends Disposable implements INotebo
 					options: {
 						description: '',
 						zIndex: 10000,
-						className: this.getClassName(cell.cursorConfig, true),
+						className: this.getClassName(cell.cursorConfig, true)
 					}
 				});
 			});
 
-			cell.decorationIds = cell.cellViewModel.deltaModelDecorations(
-				cell.decorationIds,
-				newDecorations
-			);
+			cell.decorationIds = cell.cellViewModel.deltaModelDecorations(cell.decorationIds, newDecorations);
 		});
 	}
 
 	private clearDecorations(cell: TrackedCell) {
-		cell.decorationIds = cell.cellViewModel.deltaModelDecorations(
-			cell.decorationIds,
-			[]
-		);
+		cell.decorationIds = cell.cellViewModel.deltaModelDecorations(cell.decorationIds, []);
 	}
 
 	private getWord(selection: Selection, model: ITextModel): IWordAtPosition | null {
@@ -992,7 +1037,6 @@ export class NotebookMultiCursorController extends Disposable implements INotebo
 			if (cursorConfig.cursorSmoothCaretAnimation === 'on' || cursorConfig.cursorSmoothCaretAnimation === 'explicit') {
 				result += '.nb-smooth-caret-animation';
 			}
-
 		}
 		return result;
 	}
@@ -1007,28 +1051,22 @@ export class NotebookMultiCursorController extends Disposable implements INotebo
 		});
 		this.trackedCells = [];
 	}
-
 }
 
 class NotebookSelectAllFindMatches extends NotebookAction {
 	constructor() {
 		super({
 			id: NOTEBOOK_SELECT_ALL_FIND_MATCHES_ID,
-			title: localize('selectAllFindMatches', "Select All Occurrences of Find Match"),
-			precondition: ContextKeyExpr.and(
-				ContextKeyExpr.equals('config.notebook.multiCursor.enabled', true),
-			),
+			title: localize('selectAllFindMatches', 'Select All Occurrences of Find Match'),
+			precondition: ContextKeyExpr.and(ContextKeyExpr.equals('config.notebook.multiCursor.enabled', true)),
 			keybinding: {
 				when: ContextKeyExpr.or(
 					ContextKeyExpr.and(
 						ContextKeyExpr.equals('config.notebook.multiCursor.enabled', true),
 						NOTEBOOK_IS_ACTIVE_EDITOR,
-						NOTEBOOK_CELL_EDITOR_FOCUSED,
+						NOTEBOOK_CELL_EDITOR_FOCUSED
 					),
-					ContextKeyExpr.and(
-						ContextKeyExpr.equals('config.notebook.multiCursor.enabled', true),
-						KEYBINDING_CONTEXT_NOTEBOOK_FIND_WIDGET_FOCUSED
-					),
+					ContextKeyExpr.and(ContextKeyExpr.equals('config.notebook.multiCursor.enabled', true), KEYBINDING_CONTEXT_NOTEBOOK_FIND_WIDGET_FOCUSED)
 				),
 				primary: KeyMod.CtrlCmd | KeyMod.Shift | KeyCode.KeyL,
 				weight: KeybindingWeight.WorkbenchContrib
@@ -1057,7 +1095,6 @@ class NotebookSelectAllFindMatches extends NotebookAction {
 		} else {
 			cursorController.selectAllMatches(context.cell);
 		}
-
 	}
 }
 
@@ -1065,17 +1102,17 @@ class NotebookAddMatchToMultiSelectionAction extends NotebookAction {
 	constructor() {
 		super({
 			id: NOTEBOOK_ADD_FIND_MATCH_TO_SELECTION_ID,
-			title: localize('addFindMatchToSelection', "Add Selection to Next Find Match"),
+			title: localize('addFindMatchToSelection', 'Add Selection to Next Find Match'),
 			precondition: ContextKeyExpr.and(
 				ContextKeyExpr.equals('config.notebook.multiCursor.enabled', true),
 				NOTEBOOK_IS_ACTIVE_EDITOR,
-				NOTEBOOK_CELL_EDITOR_FOCUSED,
+				NOTEBOOK_CELL_EDITOR_FOCUSED
 			),
 			keybinding: {
 				when: ContextKeyExpr.and(
 					ContextKeyExpr.equals('config.notebook.multiCursor.enabled', true),
 					NOTEBOOK_IS_ACTIVE_EDITOR,
-					NOTEBOOK_CELL_EDITOR_FOCUSED,
+					NOTEBOOK_CELL_EDITOR_FOCUSED
 				),
 				primary: KeyMod.CtrlCmd | KeyCode.KeyD,
 				weight: KeybindingWeight.WorkbenchContrib
@@ -1104,17 +1141,17 @@ class NotebookExitMultiSelectionAction extends NotebookAction {
 	constructor() {
 		super({
 			id: 'noteMultiCursor.exit',
-			title: localize('exitMultiSelection', "Exit Multi Cursor Mode"),
+			title: localize('exitMultiSelection', 'Exit Multi Cursor Mode'),
 			precondition: ContextKeyExpr.and(
 				ContextKeyExpr.equals('config.notebook.multiCursor.enabled', true),
 				NOTEBOOK_IS_ACTIVE_EDITOR,
-				NOTEBOOK_MULTI_CURSOR_CONTEXT.IsNotebookMultiCursor,
+				NOTEBOOK_MULTI_CURSOR_CONTEXT.IsNotebookMultiCursor
 			),
 			keybinding: {
 				when: ContextKeyExpr.and(
 					ContextKeyExpr.equals('config.notebook.multiCursor.enabled', true),
 					NOTEBOOK_IS_ACTIVE_EDITOR,
-					NOTEBOOK_MULTI_CURSOR_CONTEXT.IsNotebookMultiCursor,
+					NOTEBOOK_MULTI_CURSOR_CONTEXT.IsNotebookMultiCursor
 				),
 				primary: KeyCode.Escape,
 				weight: KeybindingWeight.WorkbenchContrib
@@ -1139,7 +1176,7 @@ class NotebookDeleteLeftMultiSelectionAction extends NotebookAction {
 	constructor() {
 		super({
 			id: 'noteMultiCursor.deleteLeft',
-			title: localize('deleteLeftMultiSelection', "Delete Left"),
+			title: localize('deleteLeftMultiSelection', 'Delete Left'),
 			precondition: ContextKeyExpr.and(
 				ContextKeyExpr.equals('config.notebook.multiCursor.enabled', true),
 				NOTEBOOK_IS_ACTIVE_EDITOR,
@@ -1182,7 +1219,7 @@ class NotebookDeleteRightMultiSelectionAction extends NotebookAction {
 	constructor() {
 		super({
 			id: 'noteMultiCursor.deleteRight',
-			title: localize('deleteRightMultiSelection', "Delete Right"),
+			title: localize('deleteRightMultiSelection', 'Delete Right'),
 			precondition: ContextKeyExpr.and(
 				ContextKeyExpr.equals('config.notebook.multiCursor.enabled', true),
 				NOTEBOOK_IS_ACTIVE_EDITOR,
@@ -1228,10 +1265,12 @@ class NotebookDeleteRightMultiSelectionAction extends NotebookAction {
 }
 
 class NotebookMultiCursorUndoRedoContribution extends Disposable {
-
 	static readonly ID = 'workbench.contrib.notebook.multiCursorUndoRedo';
 
-	constructor(@IEditorService private readonly _editorService: IEditorService, @IConfigurationService private readonly configurationService: IConfigurationService) {
+	constructor(
+		@IEditorService private readonly _editorService: IEditorService,
+		@IConfigurationService private readonly configurationService: IConfigurationService
+	) {
 		super();
 
 		if (!this.configurationService.getValue<boolean>('notebook.multiCursor.enabled')) {
@@ -1239,42 +1278,56 @@ class NotebookMultiCursorUndoRedoContribution extends Disposable {
 		}
 
 		const PRIORITY = 10005;
-		this._register(UndoCommand.addImplementation(PRIORITY, 'notebook-multicursor-undo-redo', () => {
-			const editor = getNotebookEditorFromEditorPane(this._editorService.activeEditorPane);
-			if (!editor) {
-				return false;
-			}
+		this._register(
+			UndoCommand.addImplementation(
+				PRIORITY,
+				'notebook-multicursor-undo-redo',
+				() => {
+					const editor = getNotebookEditorFromEditorPane(this._editorService.activeEditorPane);
+					if (!editor) {
+						return false;
+					}
 
-			if (!editor.hasModel()) {
-				return false;
-			}
+					if (!editor.hasModel()) {
+						return false;
+					}
 
-			const controller = editor.getContribution<NotebookMultiCursorController>(NotebookMultiCursorController.id);
+					const controller = editor.getContribution<NotebookMultiCursorController>(NotebookMultiCursorController.id);
 
-			return controller.undo();
-		}, ContextKeyExpr.and(
-			ContextKeyExpr.equals('config.notebook.multiCursor.enabled', true),
-			NOTEBOOK_IS_ACTIVE_EDITOR,
-			NOTEBOOK_MULTI_CURSOR_CONTEXT.IsNotebookMultiCursor,
-		)));
+					return controller.undo();
+				},
+				ContextKeyExpr.and(
+					ContextKeyExpr.equals('config.notebook.multiCursor.enabled', true),
+					NOTEBOOK_IS_ACTIVE_EDITOR,
+					NOTEBOOK_MULTI_CURSOR_CONTEXT.IsNotebookMultiCursor
+				)
+			)
+		);
 
-		this._register(RedoCommand.addImplementation(PRIORITY, 'notebook-multicursor-undo-redo', () => {
-			const editor = getNotebookEditorFromEditorPane(this._editorService.activeEditorPane);
-			if (!editor) {
-				return false;
-			}
+		this._register(
+			RedoCommand.addImplementation(
+				PRIORITY,
+				'notebook-multicursor-undo-redo',
+				() => {
+					const editor = getNotebookEditorFromEditorPane(this._editorService.activeEditorPane);
+					if (!editor) {
+						return false;
+					}
 
-			if (!editor.hasModel()) {
-				return false;
-			}
+					if (!editor.hasModel()) {
+						return false;
+					}
 
-			const controller = editor.getContribution<NotebookMultiCursorController>(NotebookMultiCursorController.id);
-			return controller.redo();
-		}, ContextKeyExpr.and(
-			ContextKeyExpr.equals('config.notebook.multiCursor.enabled', true),
-			NOTEBOOK_IS_ACTIVE_EDITOR,
-			NOTEBOOK_MULTI_CURSOR_CONTEXT.IsNotebookMultiCursor,
-		)));
+					const controller = editor.getContribution<NotebookMultiCursorController>(NotebookMultiCursorController.id);
+					return controller.redo();
+				},
+				ContextKeyExpr.and(
+					ContextKeyExpr.equals('config.notebook.multiCursor.enabled', true),
+					NOTEBOOK_IS_ACTIVE_EDITOR,
+					NOTEBOOK_MULTI_CURSOR_CONTEXT.IsNotebookMultiCursor
+				)
+			)
+		);
 	}
 }
 

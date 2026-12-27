@@ -38,9 +38,8 @@ suite('ChatPetJumpGame', () => {
 		for (let id = 1; id <= platformId; id++) {
 			const wall = model.walls.find(wall => wall.id === id);
 			const center = centers[id - 1];
-			const direction = wall ? wall.left > model.player.x ? 1 : -1
-				: center < model.width / 4 ? 1 : center > model.width * 3 / 4 ? -1 : 1;
-			chargeJump(model, wall ? 900 : Math.round((0.845 + Math.min(4, Math.floor(id / 8)) * 0.015) * 108) * 1000 / 120, direction);
+			const direction = wall ? (wall.left > model.player.x ? 1 : -1) : center < model.width / 4 ? 1 : center > (model.width * 3) / 4 ? -1 : 1;
+			chargeJump(model, wall ? 900 : (Math.round((0.845 + Math.min(4, Math.floor(id / 8)) * 0.015) * 108) * 1000) / 120, direction);
 			for (let step = 0; step < 240 && model.player.platform === undefined && !model.hasFallen; step++) {
 				model.advance(1000 / 120);
 			}
@@ -59,13 +58,16 @@ suite('ChatPetJumpGame', () => {
 		advance(model, 2000);
 		const capped = model.charge;
 		model.setChargeHeld(false);
-		assert.deepStrictEqual({ half, full, capped, player: model.player, charge: model.charge }, {
-			half: { charge: 0.5, height: 0, platform: 0 },
-			full: 1,
-			capped: 1,
-			player: { x: 300, height: 0, velocityX: 0, velocityY: 820, platform: undefined },
-			charge: 0,
-		});
+		assert.deepStrictEqual(
+			{ half, full, capped, player: model.player, charge: model.charge },
+			{
+				half: { charge: 0.5, height: 0, platform: 0 },
+				full: 1,
+				capped: 1,
+				player: { x: 300, height: 0, velocityX: 0, velocityY: 820, platform: undefined },
+				charge: 0
+			}
+		);
 	});
 
 	test('longer charges jump measurably higher and farther in either direction', () => {
@@ -79,14 +81,17 @@ suite('ChatPetJumpGame', () => {
 			return {
 				peak: right.bestHeight,
 				distance: Math.round(right.player.x - 1000),
-				symmetric: Math.abs(left.player.x + right.player.x - 2000) < 1e-6 && left.player.height === right.player.height,
+				symmetric: Math.abs(left.player.x + right.player.x - 2000) < 1e-6 && left.player.height === right.player.height
 			};
 		});
-		assert.deepStrictEqual({
-			distances: trajectories.map(trajectory => trajectory.distance),
-			increasingHeight: trajectories[0].peak < trajectories[1].peak && trajectories[1].peak < trajectories[2].peak,
-			symmetric: trajectories.every(trajectory => trajectory.symmetric),
-		}, { distances: [30, 50, 70], increasingHeight: true, symmetric: true });
+		assert.deepStrictEqual(
+			{
+				distances: trajectories.map(trajectory => trajectory.distance),
+				increasingHeight: trajectories[0].peak < trajectories[1].peak && trajectories[1].peak < trajectories[2].peak,
+				symmetric: trajectories.every(trajectory => trajectory.symmetric)
+			},
+			{ distances: [30, 50, 70], increasingHeight: true, symmetric: true }
+		);
 	});
 
 	test('arrows make short hops but do not steer or double jump in flight', () => {
@@ -97,13 +102,16 @@ suite('ChatPetJumpGame', () => {
 		model.hop(1);
 		model.setChargeHeld(true);
 		model.setChargeHeld(false);
-		assert.deepStrictEqual({
-			x: Math.round(model.player.x),
-			velocityX: model.player.velocityX,
-			sameVerticalVelocity: model.player.velocityY === velocity,
-			grounded: model.player.platform,
-			charge: model.charge,
-		}, { x: 294, velocityX: -120, sameVerticalVelocity: true, grounded: undefined, charge: 0 });
+		assert.deepStrictEqual(
+			{
+				x: Math.round(model.player.x),
+				velocityX: model.player.velocityX,
+				sameVerticalVelocity: model.player.velocityY === velocity,
+				grounded: model.player.platform,
+				charge: model.charge
+			},
+			{ x: 294, velocityX: -120, sameVerticalVelocity: true, grounded: undefined, charge: 0 }
+		);
 	});
 
 	test('repeated keydown does not reset a charge and cancellation never launches', () => {
@@ -115,10 +123,14 @@ suite('ChatPetJumpGame', () => {
 		const charge = model.charge;
 		model.cancelCharge();
 		model.setChargeHeld(false);
-		assert.deepStrictEqual({ charge, after: model.charge, player: model.player }, {
-			charge: 1, after: 0,
-			player: { x: 300, height: 0, velocityX: 0, velocityY: 0, platform: 0 },
-		});
+		assert.deepStrictEqual(
+			{ charge, after: model.charge, player: model.player },
+			{
+				charge: 1,
+				after: 0,
+				player: { x: 300, height: 0, velocityX: 0, velocityY: 0, platform: 0 }
+			}
+		);
 	});
 
 	test('fixed steps give the same flight at different display refresh rates', () => {
@@ -145,11 +157,14 @@ suite('ChatPetJumpGame', () => {
 		const model = new ChatPetJumpGameModel(240, 48, 208);
 		chargeJump(model, 900, 1);
 		advance(model, 100);
-		assert.deepStrictEqual({
-			inside: model.player.x >= 24 && model.player.x <= 216,
-			velocityX: model.player.velocityX,
-			rising: model.player.velocityY > 0,
-		}, { inside: true, velocityX: -280, rising: true });
+		assert.deepStrictEqual(
+			{
+				inside: model.player.x >= 24 && model.player.x <= 216,
+				velocityX: model.player.velocityX,
+				rising: model.player.velocityY > 0
+			},
+			{ inside: true, velocityX: -280, rising: true }
+		);
 	});
 
 	test('landings stop on the top of a platform, but ascending jumps pass through', () => {
@@ -159,12 +174,15 @@ suite('ChatPetJumpGame', () => {
 		advance(model, 200);
 		const ascending = { airborne: model.player.platform === undefined, above: model.player.height > model.platforms[1].height };
 		advance(model, 1000);
-		assert.deepStrictEqual({
-			ascending,
-			platform: model.player.platform,
-			height: model.player.height,
-			velocity: [model.player.velocityX, model.player.velocityY],
-		}, { ascending: { airborne: true, above: true }, platform: 2, height: 168, velocity: [0, 0] });
+		assert.deepStrictEqual(
+			{
+				ascending,
+				platform: model.player.platform,
+				height: model.player.height,
+				velocity: [model.player.velocityX, model.player.velocityY]
+			},
+			{ ascending: { airborne: true, above: true }, platform: 2, height: 168, velocity: [0, 0] }
+		);
 	});
 
 	test('missing the starting ledge preserves the fall position for the normal pet physics', () => {
@@ -173,20 +191,28 @@ suite('ChatPetJumpGame', () => {
 		advance(model, 2000);
 		const fallenPlayer = { ...model.player };
 		advance(model, 2000);
-		assert.deepStrictEqual({
-			hasFallen: model.hasFallen,
-			leftStartingPlatform: model.player.x > 572,
-			belowStart: model.player.height < 0,
-			descending: model.player.velocityY < 0,
-			platform: model.player.platform,
-			fallPreserved: model.player.x === fallenPlayer.x && model.player.height === fallenPlayer.height,
-			bestHeight: Math.round(model.bestHeight),
-			platforms: model.platforms.map(({ id, left, width, height }) => ({ id, left, width, height })),
-		}, {
-			hasFallen: true, leftStartingPlatform: true, belowStart: true, descending: true, platform: undefined, fallPreserved: true,
-			bestHeight: 187,
-			platforms: [{ id: 0, left: 428, width: 144, height: 0 }],
-		});
+		assert.deepStrictEqual(
+			{
+				hasFallen: model.hasFallen,
+				leftStartingPlatform: model.player.x > 572,
+				belowStart: model.player.height < 0,
+				descending: model.player.velocityY < 0,
+				platform: model.player.platform,
+				fallPreserved: model.player.x === fallenPlayer.x && model.player.height === fallenPlayer.height,
+				bestHeight: Math.round(model.bestHeight),
+				platforms: model.platforms.map(({ id, left, width, height }) => ({ id, left, width, height }))
+			},
+			{
+				hasFallen: true,
+				leftStartingPlatform: true,
+				belowStart: true,
+				descending: true,
+				platform: undefined,
+				fallPreserved: true,
+				bestHeight: 187,
+				platforms: [{ id: 0, left: 428, width: 144, height: 0 }]
+			}
+		);
 	});
 
 	for (const height of [600, 1800]) {
@@ -226,9 +252,17 @@ suite('ChatPetJumpGame', () => {
 		model.setChargeHeld(true);
 		model.resetToCheckpoint();
 		model.setChargeHeld(false);
-		assert.deepStrictEqual({
-			fell, player: model.player, direction: model.direction, charge: model.charge, charging: model.charging, fallen: model.hasFallen,
-		}, { fell: true, player: before, direction: 1, charge: 0, charging: false, fallen: false });
+		assert.deepStrictEqual(
+			{
+				fell,
+				player: model.player,
+				direction: model.direction,
+				charge: model.charge,
+				charging: model.charging,
+				fallen: model.hasFallen
+			},
+			{ fell: true, player: before, direction: 1, charge: 0, charging: false, fallen: false }
+		);
 	});
 
 	test('generated platforms stay in bounds with a reachable charged-jump path across sizes', () => {
@@ -259,22 +293,28 @@ suite('ChatPetJumpGame', () => {
 							if (wall && direction !== 0) {
 								const contact = direction > 0 ? wall.left - size / 2 : wall.left + wall.width + size / 2;
 								const collisionTime = (contact - center) / velocityX;
-								const collisionHeight = previous.height + speed * collisionTime - 1800 * scale * collisionTime * collisionTime / 2;
+								const collisionHeight = previous.height + speed * collisionTime - (1800 * scale * collisionTime * collisionTime) / 2;
 								if (collisionTime >= 0 && collisionTime <= time && collisionHeight < wall.top && collisionHeight + size > wall.bottom) {
 									projected = 2 * contact - projected;
 								}
 							}
 							const range = width - size;
-							const offset = ((projected - size / 2) % (2 * range) + 2 * range) % (2 * range);
+							const offset = (((projected - size / 2) % (2 * range)) + 2 * range) % (2 * range);
 							const x = size / 2 + (offset <= range ? offset : 2 * range - offset);
 							reachable ||= x >= next.left && x <= next.left + next.width;
 						}
 					}
-					assert.deepStrictEqual({
-						inside: next.left >= 0 && next.left + next.width <= width,
-						riseInRange: wall ? Math.abs(rise - size * 3.1) < 1e-6 : rise >= size * 1.25 - 1e-6 && rise <= size * (2.25 + Math.min(4, Math.floor(i / 8)) * 0.1) + 1e-6,
-						reachable,
-					}, { inside: true, riseInRange: true, reachable: true }, `size=${size}, width=${width}, platform=${i}`);
+					assert.deepStrictEqual(
+						{
+							inside: next.left >= 0 && next.left + next.width <= width,
+							riseInRange: wall
+								? Math.abs(rise - size * 3.1) < 1e-6
+								: rise >= size * 1.25 - 1e-6 && rise <= size * (2.25 + Math.min(4, Math.floor(i / 8)) * 0.1) + 1e-6,
+							reachable
+						},
+						{ inside: true, riseInRange: true, reachable: true },
+						`size=${size}, width=${width}, platform=${i}`
+					);
 				}
 			}
 		}
@@ -289,13 +329,20 @@ suite('ChatPetJumpGame', () => {
 				moving: model.platforms[5].kind,
 				crumbling: model.platforms[9].kind,
 				firstWall: model.walls[0].id,
-				narrower: model.platforms[16].width < model.platforms[1].width,
+				narrower: model.platforms[16].width < model.platforms[1].width
 			};
 		});
-		assert.deepStrictEqual(results, Array(3).fill({
-			hops: 16, firstLedges: ['static', 'static', 'static', 'static'],
-			moving: 'moving', crumbling: 'crumbling', firstWall: 12, narrower: true,
-		}));
+		assert.deepStrictEqual(
+			results,
+			Array(3).fill({
+				hops: 16,
+				firstLedges: ['static', 'static', 'static', 'static'],
+				moving: 'moving',
+				crumbling: 'crumbling',
+				firstWall: 12,
+				narrower: true
+			})
+		);
 	});
 
 	test('a moving ledge carries a landed pet while charging without awarding extra hops', () => {
@@ -305,13 +352,16 @@ suite('ChatPetJumpGame', () => {
 		const left = platform.left;
 		model.setChargeHeld(true);
 		advance(model, 450);
-		assert.deepStrictEqual({
-			moving: Math.abs(platform.left - left) > 1,
-			carried: Math.abs(model.player.x - platform.left - offset) < 1e-6,
-			grounded: model.player.platform,
-			charge: model.charge,
-			hops: model.hops,
-		}, { moving: true, carried: true, grounded: 5, charge: 0.5, hops: 5 });
+		assert.deepStrictEqual(
+			{
+				moving: Math.abs(platform.left - left) > 1,
+				carried: Math.abs(model.player.x - platform.left - offset) < 1e-6,
+				grounded: model.player.platform,
+				charge: model.charge,
+				hops: model.hops
+			},
+			{ moving: true, carried: true, grounded: 5, charge: 0.5, hops: 5 }
+		);
 	});
 
 	test('retry rewinds moving platforms and progress and supports repeated restores', () => {
@@ -323,7 +373,7 @@ suite('ChatPetJumpGame', () => {
 			player: { ...model.player },
 			left: model.platforms[5].left,
 			hops: model.hops,
-			bestHeight: model.bestHeight,
+			bestHeight: model.bestHeight
 		});
 		const before = snapshot();
 		model.setChargeHeld(false);
@@ -335,12 +385,16 @@ suite('ChatPetJumpGame', () => {
 		model.resetToCheckpoint();
 		const restoredAgain = snapshot();
 		advance(model, 100);
-		assert.deepStrictEqual({
-			restored, restoredAgain,
-			sameMovement: snapshot(),
-			offsetPreserved: Math.abs(carried.player.x - carried.left - (before.player.x - before.left)) < 1e-6,
-			charge: model.charge,
-		}, { restored: before, restoredAgain: before, sameMovement: carried, offsetPreserved: true, charge: 0 });
+		assert.deepStrictEqual(
+			{
+				restored,
+				restoredAgain,
+				sameMovement: snapshot(),
+				offsetPreserved: Math.abs(carried.player.x - carried.left - (before.player.x - before.left)) < 1e-6,
+				charge: model.charge
+			},
+			{ restored: before, restoredAgain: before, sameMovement: carried, offsetPreserved: true, charge: 0 }
+		);
 	});
 
 	test('crumbling ledges allow a full charge, then fall and release the pet without a phantom jump', () => {
@@ -350,16 +404,26 @@ suite('ChatPetJumpGame', () => {
 		const before = { platform: model.player.platform, charge: model.charge, crumbling: model.platforms[9].collapseProgress > 0 };
 		advance(model, 700);
 		model.setChargeHeld(false);
-		assert.deepStrictEqual({
-			before,
-			collapsed: model.platforms[9].collapseProgress,
-			ledgeFalling: model.platforms[9].fallDistance > 0,
-			petFalling: model.player.height < model.platforms[9].height && model.player.velocityY < 0,
-			platform: model.player.platform, charge: model.charge, hops: model.hops,
-		}, {
-			before: { platform: 9, charge: 1, crumbling: true },
-			collapsed: 1, ledgeFalling: true, petFalling: true, platform: undefined, charge: 0, hops: 9,
-		});
+		assert.deepStrictEqual(
+			{
+				before,
+				collapsed: model.platforms[9].collapseProgress,
+				ledgeFalling: model.platforms[9].fallDistance > 0,
+				petFalling: model.player.height < model.platforms[9].height && model.player.velocityY < 0,
+				platform: model.player.platform,
+				charge: model.charge,
+				hops: model.hops
+			},
+			{
+				before: { platform: 9, charge: 1, crumbling: true },
+				collapsed: 1,
+				ledgeFalling: true,
+				petFalling: true,
+				platform: undefined,
+				charge: 0,
+				hops: 9
+			}
+		);
 	});
 
 	test('retry restores a collapsed platform and gives enough time to charge again', () => {
@@ -376,34 +440,56 @@ suite('ChatPetJumpGame', () => {
 		model.resetToCheckpoint();
 		model.setChargeHeld(true);
 		advance(model, 900);
-		assert.deepStrictEqual({
-			collapsed, restored,
-			platform: model.player.platform,
-			canChargeAgain: model.charge === 1 && model.platforms[9].collapseProgress < 1,
-			hops: model.hops,
-		}, {
-			collapsed: 1, restored: { player: before, progress: 0, fall: 0 },
-			platform: 9, canChargeAgain: true, hops: 9,
-		});
+		assert.deepStrictEqual(
+			{
+				collapsed,
+				restored,
+				platform: model.player.platform,
+				canChargeAgain: model.charge === 1 && model.platforms[9].collapseProgress < 1,
+				hops: model.hops
+			},
+			{
+				collapsed: 1,
+				restored: { player: before, progress: 0, fall: 0 },
+				platform: 9,
+				canChargeAgain: true,
+				hops: 9
+			}
+		);
 	});
 
 	test('retry restores all crumbling platforms in the same course across repeated attempts', () => {
 		const model = climbTo(18);
 		const snapshot = () => ({
 			player: { ...model.player },
-			platforms: model.platforms.map(({ id, left, width, height, kind, collapseProgress, fallDistance }) => ({ id, left, width, height, kind, collapseProgress, fallDistance })),
+			platforms: model.platforms.map(({ id, left, width, height, kind, collapseProgress, fallDistance }) => ({
+				id,
+				left,
+				width,
+				height,
+				kind,
+				collapseProgress,
+				fallDistance
+			})),
 			walls: [...model.walls],
 			hops: model.hops,
-			bestHeight: model.bestHeight,
+			bestHeight: model.bestHeight
 		});
-		const crumblingState = () => model.platforms.filter(platform => platform.kind === 'crumbling')
-			.map(({ id, collapseProgress, fallDistance }) => ({ id, collapseProgress, fallDistance }));
+		const crumblingState = () =>
+			model.platforms
+				.filter(platform => platform.kind === 'crumbling')
+				.map(({ id, collapseProgress, fallDistance }) => ({ id, collapseProgress, fallDistance }));
 		advance(model, 2000);
-		assert.deepStrictEqual(crumblingState().filter(platform => platform.fallDistance >= model.petSize * 4).map(platform => platform.id), [9, 17]);
+		assert.deepStrictEqual(
+			crumblingState()
+				.filter(platform => platform.fallDistance >= model.petSize * 4)
+				.map(platform => platform.id),
+			[9, 17]
+		);
 		const before = snapshot();
 		const restored = {
 			...before,
-			platforms: before.platforms.map(platform => ({ ...platform, collapseProgress: 0, fallDistance: 0 })),
+			platforms: before.platforms.map(platform => ({ ...platform, collapseProgress: 0, fallDistance: 0 }))
 		};
 		const intact = crumblingState().map(platform => ({ ...platform, collapseProgress: 0, fallDistance: 0 }));
 		model.hop(0);
@@ -417,15 +503,23 @@ suite('ChatPetJumpGame', () => {
 
 		const platform = model.platforms[9];
 		Object.assign(model.player, {
-			x: platform.left + platform.width / 2, height: platform.height + model.petSize,
-			velocityX: 0, velocityY: 0, platform: undefined,
+			x: platform.left + platform.width / 2,
+			height: platform.height + model.petSize,
+			velocityX: 0,
+			velocityY: 0,
+			platform: undefined
 		});
 		advance(model, 250);
 		const landed = { platform: model.player.platform, crumbling: platform.collapseProgress > 0, hops: model.hops };
 		advance(model, 1600);
-		assert.deepStrictEqual({ landed, collapsed: platform.collapseProgress, falling: platform.fallDistance > 0 }, {
-			landed: { platform: 9, crumbling: true, hops: 18 }, collapsed: 1, falling: true,
-		});
+		assert.deepStrictEqual(
+			{ landed, collapsed: platform.collapseProgress, falling: platform.fallDistance > 0 },
+			{
+				landed: { platform: 9, crumbling: true, hops: 18 },
+				collapsed: 1,
+				falling: true
+			}
+		);
 	});
 
 	test('bank shots reflect horizontal speed without an extra vertical kick and land on the narrow ledge', () => {
@@ -442,15 +536,23 @@ suite('ChatPetJumpGame', () => {
 			horizontalSpeed: model.player.velocityX,
 			verticalSpeed: Math.round(model.player.velocityY),
 			expectedVerticalSpeed: 820 - 15 * steps,
-			airborne: model.player.platform === undefined,
+			airborne: model.player.platform === undefined
 		};
 		advance(model, 500);
-		assert.deepStrictEqual({
-			bounce, platform: model.player.platform, hops: model.hops, width: model.platforms[12].width,
-		}, {
-			bounce: { horizontalSpeed: -direction * 280, verticalSpeed: 820 - 15 * steps, expectedVerticalSpeed: 820 - 15 * steps, airborne: true },
-			platform: 12, hops: 12, width: 48 * 0.8,
-		});
+		assert.deepStrictEqual(
+			{
+				bounce,
+				platform: model.player.platform,
+				hops: model.hops,
+				width: model.platforms[12].width
+			},
+			{
+				bounce: { horizontalSpeed: -direction * 280, verticalSpeed: 820 - 15 * steps, expectedVerticalSpeed: 820 - 15 * steps, airborne: true },
+				platform: 12,
+				hops: 12,
+				width: 48 * 0.8
+			}
+		);
 	});
 
 	test('moving and crumbling physics are independent of display refresh rate', () => {
@@ -473,9 +575,13 @@ suite('ChatPetJumpGame', () => {
 		const landed = { platform: model.player.platform, height: model.player.height, hops: model.hops };
 		model.hop(-1);
 		advance(model, 100);
-		assert.deepStrictEqual({ landed, canJump: model.player.height > wall.top && model.player.platform === undefined }, {
-			landed: { platform: -wall.id, height: wall.top, hops: 0 }, canJump: true,
-		});
+		assert.deepStrictEqual(
+			{ landed, canJump: model.player.height > wall.top && model.player.platform === undefined },
+			{
+				landed: { platform: -wall.id, height: wall.top, hops: 0 },
+				canJump: true
+			}
+		);
 	});
 
 	test('retry returns to a wall checkpoint and keeps the same generated surfaces', () => {
@@ -499,9 +605,14 @@ suite('ChatPetJumpGame', () => {
 		const repeat = { hops: model.hops, platform: model.player.platform };
 		chargeJump(model, 0, -1);
 		advance(model, 2000);
-		assert.deepStrictEqual({ repeat, hops: model.hops, noProgress: (model.player.platform ?? 0) <= 3 }, {
-			repeat: { hops: 3, platform: 3 }, hops: 3, noProgress: true,
-		});
+		assert.deepStrictEqual(
+			{ repeat, hops: model.hops, noProgress: (model.player.platform ?? 0) <= 3 },
+			{
+				repeat: { hops: 3, platform: 3 },
+				hops: 3,
+				noProgress: true
+			}
+		);
 	});
 
 	test('generates only on demand and keeps existing platforms when extending the route', () => {
@@ -511,9 +622,14 @@ suite('ChatPetJumpGame', () => {
 		model.ensurePlatforms(100);
 		const sameCount = model.platforms.length === existing.length;
 		model.ensurePlatforms(1000);
-		assert.deepStrictEqual({ sameCount, existing: model.platforms.slice(0, existing.length), extended: model.platforms.at(-1)!.height >= 1000 }, {
-			sameCount: true, existing, extended: true,
-		});
+		assert.deepStrictEqual(
+			{ sameCount, existing: model.platforms.slice(0, existing.length), extended: model.platforms.at(-1)!.height >= 1000 },
+			{
+				sameCount: true,
+				existing,
+				extended: true
+			}
+		);
 	});
 
 	test('resizing retains heights and keeps every surface and the pet in bounds', () => {
@@ -521,11 +637,14 @@ suite('ChatPetJumpGame', () => {
 		model.ensurePlatforms(1000);
 		const heights = model.platforms.map(platform => platform.height);
 		model.resize(120);
-		assert.deepStrictEqual({
-			heights: model.platforms.map(platform => platform.height),
-			platformsInside: model.platforms.every(platform => platform.left >= 0 && platform.left + platform.width <= 120),
-			petInside: model.player.x >= 24 && model.player.x <= 96,
-		}, { heights, platformsInside: true, petInside: true });
+		assert.deepStrictEqual(
+			{
+				heights: model.platforms.map(platform => platform.height),
+				platformsInside: model.platforms.every(platform => platform.left >= 0 && platform.left + platform.width <= 120),
+				petInside: model.player.x >= 24 && model.player.x <= 96
+			},
+			{ heights, platformsInside: true, petInside: true }
+		);
 	});
 
 	test('retry keeps a moving-platform checkpoint grounded after resizing', () => {
@@ -536,13 +655,16 @@ suite('ChatPetJumpGame', () => {
 		model.resize(120);
 		model.resetToCheckpoint();
 		const platform = model.platforms[5];
-		assert.deepStrictEqual({
-			width: model.width,
-			height: model.player.height,
-			platform: model.player.platform,
-			onPlatform: model.player.x >= platform.left && model.player.x <= platform.left + platform.width,
-			inside: model.player.x >= model.petSize / 2 && model.player.x <= model.width - model.petSize / 2,
-			hops: model.hops,
-		}, { width: 120, height, platform: 5, onPlatform: true, inside: true, hops: 5 });
+		assert.deepStrictEqual(
+			{
+				width: model.width,
+				height: model.player.height,
+				platform: model.player.platform,
+				onPlatform: model.player.x >= platform.left && model.player.x <= platform.left + platform.width,
+				inside: model.player.x >= model.petSize / 2 && model.player.x <= model.width - model.petSize / 2,
+				hops: model.hops
+			},
+			{ width: 120, height, platform: 5, onPlatform: true, inside: true, hops: 5 }
+		);
 	});
 });

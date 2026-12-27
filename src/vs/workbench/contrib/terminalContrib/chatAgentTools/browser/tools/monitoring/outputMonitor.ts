@@ -15,7 +15,7 @@ import { IExecution, IPollingResult, OutputMonitorState, PollingConsts } from '.
 import { ITerminalLogService } from '../../../../../../../platform/terminal/common/terminal.js';
 
 export interface IOutputMonitor extends Disposable {
-	readonly pollingResult: IPollingResult & { pollDurationMs: number } | undefined;
+	readonly pollingResult: (IPollingResult & { pollDurationMs: number }) | undefined;
 	readonly outputMonitorTelemetryCounters: IOutputMonitorTelemetryCounters;
 
 	readonly onDidFinishCommand: Event<void>;
@@ -60,7 +60,9 @@ export function getLastLine(output: string | undefined): string {
 
 export class OutputMonitor extends Disposable implements IOutputMonitor {
 	private _state: OutputMonitorState = OutputMonitorState.PollingForIdle;
-	get state(): OutputMonitorState { return this._state; }
+	get state(): OutputMonitorState {
+		return this._state;
+	}
 
 	private _formatLastLineForLog(output: string | undefined): string {
 		if (!output) {
@@ -78,8 +80,10 @@ export class OutputMonitor extends Disposable implements IOutputMonitor {
 		return lastLine.length > 200 ? lastLine.slice(0, 200) + '…' : lastLine;
 	}
 
-	private _pollingResult: IPollingResult & { pollDurationMs: number } | undefined;
-	get pollingResult(): IPollingResult & { pollDurationMs: number } | undefined { return this._pollingResult; }
+	private _pollingResult: (IPollingResult & { pollDurationMs: number }) | undefined;
+	get pollingResult(): (IPollingResult & { pollDurationMs: number }) | undefined {
+		return this._pollingResult;
+	}
 
 	/**
 	 * Flag to track if user has inputted since idle was detected.
@@ -96,9 +100,11 @@ export class OutputMonitor extends Disposable implements IOutputMonitor {
 		inputToolAutoChars: 0,
 		inputToolManualShownCount: 0,
 		inputToolFreeFormInputShownCount: 0,
-		inputToolFreeFormInputCount: 0,
+		inputToolFreeFormInputCount: 0
 	};
-	get outputMonitorTelemetryCounters(): Readonly<IOutputMonitorTelemetryCounters> { return this._outputMonitorTelemetryCounters; }
+	get outputMonitorTelemetryCounters(): Readonly<IOutputMonitorTelemetryCounters> {
+		return this._outputMonitorTelemetryCounters;
+	}
 
 	private readonly _onDidFinishCommand = this._register(new Emitter<void>());
 	readonly onDidFinishCommand: Event<void> = this._onDidFinishCommand.event;
@@ -146,7 +152,7 @@ export class OutputMonitor extends Disposable implements IOutputMonitor {
 				state: OutputMonitorState.Cancelled,
 				output: this._execution.getOutput(),
 				pollDurationMs: 0,
-				resources: undefined,
+				resources: undefined
 			};
 		}
 		this._fireFinishedOnce();
@@ -155,12 +161,13 @@ export class OutputMonitor extends Disposable implements IOutputMonitor {
 
 	constructor(
 		private readonly _execution: IExecution,
-		private readonly _pollFn: ((execution: IExecution, token: CancellationToken, taskService: ITaskService) => Promise<IPollingResult | undefined>) | undefined,
+		private readonly _pollFn:
+			((execution: IExecution, token: CancellationToken, taskService: ITaskService) => Promise<IPollingResult | undefined>) | undefined,
 		invocationContext: IToolInvocationContext | undefined,
 		token: CancellationToken,
 		command: string,
 		@ITaskService private readonly _taskService: ITaskService,
-		@ITerminalLogService private readonly _logService: ITerminalLogService,
+		@ITerminalLogService private readonly _logService: ITerminalLogService
 	) {
 		super();
 
@@ -175,10 +182,12 @@ export class OutputMonitor extends Disposable implements IOutputMonitor {
 		// not set isCancellationRequested.
 		const cts = new CancellationTokenSource(token);
 		this._currentMonitoringCts = cts;
-		this._register(toDisposable(() => {
-			this._currentMonitoringCts?.cancel();
-			this._currentMonitoringCts?.dispose();
-		}));
+		this._register(
+			toDisposable(() => {
+				this._currentMonitoringCts?.cancel();
+				this._currentMonitoringCts?.dispose();
+			})
+		);
 
 		// Start async to ensure listeners are set up.
 		// Capture `cts` locally so that if continueMonitoringAsync replaces
@@ -195,11 +204,7 @@ export class OutputMonitor extends Disposable implements IOutputMonitor {
 		});
 	}
 
-	private async _startMonitoring(
-		command: string,
-		invocationContext: IToolInvocationContext | undefined,
-		token: CancellationToken
-	): Promise<void> {
+	private async _startMonitoring(command: string, invocationContext: IToolInvocationContext | undefined, token: CancellationToken): Promise<void> {
 		const pollStartTime = Date.now();
 
 		let resources;
@@ -256,7 +261,9 @@ export class OutputMonitor extends Disposable implements IOutputMonitor {
 							this._state = OutputMonitorState.PollingForIdle;
 							continue;
 						} else {
-							this._logService.trace(`OutputMonitor: Idle handler -> stop polling (hasResources=${!!idleResult.resources}, outputLen=${idleResult.output?.length ?? 0})`);
+							this._logService.trace(
+								`OutputMonitor: Idle handler -> stop polling (hasResources=${!!idleResult.resources}, outputLen=${idleResult.output?.length ?? 0})`
+							);
 							resources = idleResult.resources;
 							output = idleResult.output;
 						}
@@ -339,7 +346,6 @@ export class OutputMonitor extends Disposable implements IOutputMonitor {
 			});
 		});
 	}
-
 
 	private async _handleIdleState(token: CancellationToken): Promise<{ resources?: ILinkLocation[]; shouldContinuePolling: boolean; output?: string }> {
 		const output = this._execution.getOutput();
@@ -454,7 +460,12 @@ export class OutputMonitor extends Disposable implements IOutputMonitor {
 		return { resources, shouldContinuePolling: false, output: custom?.output ?? output };
 	}
 
-	private async _handleTimeoutState(_command: string, _invocationContext: IToolInvocationContext | undefined, _extended: boolean, _token: CancellationToken): Promise<boolean> {
+	private async _handleTimeoutState(
+		_command: string,
+		_invocationContext: IToolInvocationContext | undefined,
+		_extended: boolean,
+		_token: CancellationToken
+	): Promise<boolean> {
 		if (_extended) {
 			// Extended polling (2 minutes) expired while the process was still
 			// running. Rather than silently cancelling, signal that input may be
@@ -474,19 +485,14 @@ export class OutputMonitor extends Disposable implements IOutputMonitor {
 	 *  - terminal becomes inactive/idle, or
 	 *  - timeout window elapses.
 	 */
-	private async _waitForIdle(
-		execution: IExecution,
-		extendedPolling: boolean,
-		token: CancellationToken,
-	): Promise<OutputMonitorState> {
-
+	private async _waitForIdle(execution: IExecution, extendedPolling: boolean, token: CancellationToken): Promise<OutputMonitorState> {
 		const maxWaitMs = extendedPolling ? PollingConsts.ExtendedPollingMaxDuration : PollingConsts.FirstPollingMaxDuration;
 		const maxInterval = PollingConsts.MaxPollingIntervalDuration;
 		let currentInterval = PollingConsts.MinPollingDuration;
 		let waited = 0;
 		let consecutiveIdleEvents = 0;
 		let hasReceivedData = false;
-		const onDataDisposable = execution.instance.onData((_data) => {
+		const onDataDisposable = execution.instance.onData(_data => {
 			hasReceivedData = true;
 		});
 
@@ -520,7 +526,9 @@ export class OutputMonitor extends Disposable implements IOutputMonitor {
 				// normal command output that happens to end with those characters.
 				const promptResult = detectsHighConfidenceInputPattern(currentLastLine);
 				if (promptResult) {
-					this._logService.trace(`OutputMonitor: waitForIdle -> high-confidence input pattern detected (waited=${waited}ms, lastLine=${this._formatLastLineForLog(currentTail)})`);
+					this._logService.trace(
+						`OutputMonitor: waitForIdle -> high-confidence input pattern detected (waited=${waited}ms, lastLine=${this._formatLastLineForLog(currentTail)})`
+					);
 					this._state = OutputMonitorState.Idle;
 					this._setupIdleInputListener();
 					return this._state;
@@ -537,7 +545,9 @@ export class OutputMonitor extends Disposable implements IOutputMonitor {
 				const isActive = execution.isActive ? await execution.isActive() : undefined;
 				this._logService.trace(`OutputMonitor: waitForIdle check: waited=${waited}ms, recentlyIdle=${recentlyIdle}, isActive=${isActive}`);
 				if (recentlyIdle && isActive !== true) {
-					this._logService.trace(`OutputMonitor: waitForIdle -> recentlyIdle && !active (waited=${waited}ms, lastLine=${this._formatLastLineForLog(currentTail)})`);
+					this._logService.trace(
+						`OutputMonitor: waitForIdle -> recentlyIdle && !active (waited=${waited}ms, lastLine=${this._formatLastLineForLog(currentTail)})`
+					);
 					this._state = OutputMonitorState.Idle;
 					this._setupIdleInputListener();
 					return this._state;
@@ -552,7 +562,9 @@ export class OutputMonitor extends Disposable implements IOutputMonitor {
 				// on a single cursor line. Without that guard the broad patterns
 				// produce false positives on finished commands (issue #315476).
 				if (recentlyIdle && isActive === true && detectsLikelyInputRequiredPattern(currentLastLine)) {
-					this._logService.trace(`OutputMonitor: waitForIdle -> broad input pattern detected while active+idle (waited=${waited}ms, lastLine=${this._formatLastLineForLog(currentTail)})`);
+					this._logService.trace(
+						`OutputMonitor: waitForIdle -> broad input pattern detected while active+idle (waited=${waited}ms, lastLine=${this._formatLastLineForLog(currentTail)})`
+					);
 					this._state = OutputMonitorState.Idle;
 					this._setupIdleInputListener();
 					return this._state;
@@ -616,11 +628,17 @@ function isCanonicalSudoSPrompt(command: string, prompt: string): boolean {
  * via UI to focus the terminal and type the secret directly.
  */
 export function detectsSensitiveInputPrompt(cursorLine: string): boolean {
-	return /(password|passphrase|token|api\s*key|secret|verification code|otp\b|one[\s-]?time (?:code|password)|2fa|mfa|pin\s*(?:code|number)?[: ]?\s*$|authentication code)/i.test(cursorLine);
+	return /(password|passphrase|token|api\s*key|secret|verification code|otp\b|one[\s-]?time (?:code|password)|2fa|mfa|pin\s*(?:code|number)?[: ]?\s*$|authentication code)/i.test(
+		cursorLine
+	);
 }
 
 export function matchTerminalPromptOption(options: readonly string[], suggestedOption: string): { option: string | undefined; index: number } {
-	const normalize = (value: string) => value.replace(/['"`]/g, '').trim().replace(/[.,:;]+$/, '');
+	const normalize = (value: string) =>
+		value
+			.replace(/['"`]/g, '')
+			.trim()
+			.replace(/[.,:;]+$/, '');
 
 	const normalizedSuggestion = normalize(suggestedOption);
 	if (!normalizedSuggestion) {
@@ -703,7 +721,7 @@ export function detectsHighConfidenceInputPattern(cursorLine: string): boolean {
 		//   "? Do you want to install jsdom? <chevron>"  (prompts)
 		//   "? Pick a color <chevron> "                  (enquirer)
 		// Keep regex literals ASCII to avoid widening the emitted startup bundle.
-		/^(?:\s|\x1b\[[0-9;]*m)*\?.*[\u203a\u276f\u25b8\u25b6]\s*$/,
+		/^(?:\s|\x1b\[[0-9;]*m)*\?.*[\u203a\u276f\u25b8\u25b6]\s*$/
 	].some(e => e.test(cursorLine));
 }
 
@@ -757,7 +775,7 @@ export function detectsLikelyInputRequiredPattern(cursorLine: string): boolean {
 		// parenthesized hint like "Continue? (yes/no) "). Requiring trailing space avoids
 		// matching arbitrary command output where a line happens to end with '?'.
 		// NOTE: This is a broad pattern — same caller-side guard required as above.
-		/\? *(?:\([a-z\s]+\))? +$/i,
+		/\? *(?:\([a-z\s]+\))? +$/i
 	].some(e => e.test(cursorLine));
 }
 
@@ -781,18 +799,16 @@ export function detectsNonInteractiveHelpPattern(cursorLine: string): boolean {
  */
 const taskFinishMessages = [
 	// "Terminal will be reused by tasks, press any key to close it."
-	localize('closeTerminal', "Terminal will be reused by tasks, press any key to close it."),
-	localize('reuseTerminal', "Terminal will be reused by tasks, press any key to close it."),
+	localize('closeTerminal', 'Terminal will be reused by tasks, press any key to close it.'),
+	localize('reuseTerminal', 'Terminal will be reused by tasks, press any key to close it.'),
 	// "Press any key to close the terminal." (with exit code placeholder removed for matching)
-	localize('exitCode.closeTerminal', "Press any key to close the terminal."),
-	localize('exitCode.reuseTerminal', "Press any key to close the terminal."),
+	localize('exitCode.closeTerminal', 'Press any key to close the terminal.'),
+	localize('exitCode.reuseTerminal', 'Press any key to close the terminal.'),
 	// Punctuation variant: "The terminal will be reused by tasks. Press any key to close."
-	localize('reuseTerminal.pressClose', "The terminal will be reused by tasks. Press any key to close."),
+	localize('reuseTerminal.pressClose', 'The terminal will be reused by tasks. Press any key to close.')
 ];
 
-const normalizedTaskFinishMessages = taskFinishMessages.map(msg =>
-	msg.replace(/[\s.,:;!?"'`()[\]{}<>\-_/\\]+/g, '').toLowerCase()
-);
+const normalizedTaskFinishMessages = taskFinishMessages.map(msg => msg.replace(/[\s.,:;!?"'`()[\]{}<>\-_/\\]+/g, '').toLowerCase());
 
 /**
  * Detects VS Code's specific task completion messages like:

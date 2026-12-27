@@ -23,7 +23,25 @@ import { KeybindingsEditorModel, KEYBINDING_ENTRY_TEMPLATE_ID } from '../../../s
 import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
 import { IKeybindingService, IUserFriendlyKeybinding } from '../../../../platform/keybinding/common/keybinding.js';
 import { DefineKeybindingWidget, KeybindingsSearchWidget } from './keybindingWidgets.js';
-import { CONTEXT_KEYBINDING_FOCUS, CONTEXT_KEYBINDINGS_EDITOR, CONTEXT_KEYBINDINGS_SEARCH_FOCUS, CONTEXT_KEYBINDINGS_SEARCH_HAS_VALUE, KEYBINDINGS_EDITOR_COMMAND_RECORD_SEARCH_KEYS, KEYBINDINGS_EDITOR_COMMAND_SORTBY_PRECEDENCE, KEYBINDINGS_EDITOR_COMMAND_DEFINE, KEYBINDINGS_EDITOR_COMMAND_REMOVE, KEYBINDINGS_EDITOR_COMMAND_RESET, KEYBINDINGS_EDITOR_COMMAND_COPY, KEYBINDINGS_EDITOR_COMMAND_COPY_COMMAND, KEYBINDINGS_EDITOR_COMMAND_CLEAR_SEARCH_RESULTS, KEYBINDINGS_EDITOR_COMMAND_DEFINE_WHEN, KEYBINDINGS_EDITOR_COMMAND_SHOW_SIMILAR, KEYBINDINGS_EDITOR_COMMAND_ADD, KEYBINDINGS_EDITOR_COMMAND_COPY_COMMAND_TITLE, CONTEXT_WHEN_FOCUS } from '../common/preferences.js';
+import {
+	CONTEXT_KEYBINDING_FOCUS,
+	CONTEXT_KEYBINDINGS_EDITOR,
+	CONTEXT_KEYBINDINGS_SEARCH_FOCUS,
+	CONTEXT_KEYBINDINGS_SEARCH_HAS_VALUE,
+	KEYBINDINGS_EDITOR_COMMAND_RECORD_SEARCH_KEYS,
+	KEYBINDINGS_EDITOR_COMMAND_SORTBY_PRECEDENCE,
+	KEYBINDINGS_EDITOR_COMMAND_DEFINE,
+	KEYBINDINGS_EDITOR_COMMAND_REMOVE,
+	KEYBINDINGS_EDITOR_COMMAND_RESET,
+	KEYBINDINGS_EDITOR_COMMAND_COPY,
+	KEYBINDINGS_EDITOR_COMMAND_COPY_COMMAND,
+	KEYBINDINGS_EDITOR_COMMAND_CLEAR_SEARCH_RESULTS,
+	KEYBINDINGS_EDITOR_COMMAND_DEFINE_WHEN,
+	KEYBINDINGS_EDITOR_COMMAND_SHOW_SIMILAR,
+	KEYBINDINGS_EDITOR_COMMAND_ADD,
+	KEYBINDINGS_EDITOR_COMMAND_COPY_COMMAND_TITLE,
+	CONTEXT_WHEN_FOCUS
+} from '../common/preferences.js';
 import { IContextMenuService } from '../../../../platform/contextview/browser/contextView.js';
 import { IKeybindingEditingService } from '../../../services/keybinding/common/keybindingEditing.js';
 import { IListContextMenuEvent } from '../../../../base/browser/ui/list/list.js';
@@ -31,7 +49,24 @@ import { IThemeService, registerThemingParticipant, IColorTheme, ICssStyleCollec
 import { ThemeIcon } from '../../../../base/common/themables.js';
 import { IContextKeyService, IContextKey, RawContextKey } from '../../../../platform/contextkey/common/contextkey.js';
 import { KeyCode } from '../../../../base/common/keyCodes.js';
-import { badgeBackground, contrastBorder, badgeForeground, listActiveSelectionForeground, listInactiveSelectionForeground, listHoverForeground, listFocusForeground, editorBackground, foreground, listActiveSelectionBackground, listInactiveSelectionBackground, listFocusBackground, listHoverBackground, registerColor, tableOddRowsBackgroundColor, asCssVariable } from '../../../../platform/theme/common/colorRegistry.js';
+import {
+	badgeBackground,
+	contrastBorder,
+	badgeForeground,
+	listActiveSelectionForeground,
+	listInactiveSelectionForeground,
+	listHoverForeground,
+	listFocusForeground,
+	editorBackground,
+	foreground,
+	listActiveSelectionBackground,
+	listInactiveSelectionBackground,
+	listFocusBackground,
+	listHoverBackground,
+	registerColor,
+	tableOddRowsBackgroundColor,
+	asCssVariable
+} from '../../../../platform/theme/common/colorRegistry.js';
 import { IEditorService } from '../../../services/editor/common/editorService.js';
 import { EditorExtensionsRegistry } from '../../../../editor/browser/editorExtensions.js';
 import { WorkbenchTable } from '../../../../platform/list/browser/listService.js';
@@ -72,7 +107,6 @@ interface IKeybindingsEditorMemento {
 }
 
 export class KeybindingsEditor extends EditorPane<IKeybindingsEditorMemento> implements IKeybindingsEditorPane {
-
 	static readonly ID: string = 'workbench.editor.keybindings';
 
 	private _onDefineWhenExpression: Emitter<IKeybindingItemEntry> = this._register(new Emitter<IKeybindingItemEntry>());
@@ -141,30 +175,44 @@ export class KeybindingsEditor extends EditorPane<IKeybindingsEditorMemento> imp
 		this.searchHasValueContextKey = CONTEXT_KEYBINDINGS_SEARCH_HAS_VALUE.bindTo(this.contextKeyService);
 		this.searchHistoryDelayer = this._register(new Delayer<void>(500));
 
-		this.recordKeysAction = this._register(new Action(KEYBINDINGS_EDITOR_COMMAND_RECORD_SEARCH_KEYS, localize('recordKeysLabel', "Record Keys"), ThemeIcon.asClassName(keybindingsRecordKeysIcon)));
+		this.recordKeysAction = this._register(
+			new Action(
+				KEYBINDINGS_EDITOR_COMMAND_RECORD_SEARCH_KEYS,
+				localize('recordKeysLabel', 'Record Keys'),
+				ThemeIcon.asClassName(keybindingsRecordKeysIcon)
+			)
+		);
 		this.recordKeysAction.checked = false;
 
-		this.sortByPrecedenceAction = this._register(new Action(KEYBINDINGS_EDITOR_COMMAND_SORTBY_PRECEDENCE, localize('sortByPrecedeneLabel', "Sort by Precedence (Highest first)"), ThemeIcon.asClassName(keybindingsSortIcon)));
+		this.sortByPrecedenceAction = this._register(
+			new Action(
+				KEYBINDINGS_EDITOR_COMMAND_SORTBY_PRECEDENCE,
+				localize('sortByPrecedeneLabel', 'Sort by Precedence (Highest first)'),
+				ThemeIcon.asClassName(keybindingsSortIcon)
+			)
+		);
 		this.sortByPrecedenceAction.checked = false;
 		this.overflowWidgetsDomNode = $('.keybindings-overflow-widgets-container.monaco-editor');
 	}
 
 	override create(parent: HTMLElement): void {
 		super.create(parent);
-		this._register(registerNavigableContainer({
-			name: 'keybindingsEditor',
-			focusNotifiers: [this],
-			focusNextWidget: () => {
-				if (this.searchWidget.hasFocus()) {
-					this.focusKeybindings();
+		this._register(
+			registerNavigableContainer({
+				name: 'keybindingsEditor',
+				focusNotifiers: [this],
+				focusNextWidget: () => {
+					if (this.searchWidget.hasFocus()) {
+						this.focusKeybindings();
+					}
+				},
+				focusPreviousWidget: () => {
+					if (!this.searchWidget.hasFocus()) {
+						this.focusSearch();
+					}
 				}
-			},
-			focusPreviousWidget: () => {
-				if (!this.searchWidget.hasFocus()) {
-					this.focusSearch();
-				}
-			}
-		}));
+			})
+		);
 	}
 
 	protected createEditor(parent: HTMLElement): void {
@@ -176,10 +224,14 @@ export class KeybindingsEditor extends EditorPane<IKeybindingsEditorMemento> imp
 		this.createBody(keybindingsEditorElement);
 	}
 
-	override setInput(input: KeybindingsEditorInput, options: IEditorOptions | undefined, context: IEditorOpenContext, token: CancellationToken): Promise<void> {
+	override setInput(
+		input: KeybindingsEditorInput,
+		options: IEditorOptions | undefined,
+		context: IEditorOpenContext,
+		token: CancellationToken
+	): Promise<void> {
 		this.keybindingsEditorContextKey.set(true);
-		return super.setInput(input, options, context, token)
-			.then(() => this.render(!!(options && options.preserveFocus)));
+		return super.setInput(input, options, context, token).then(() => this.render(!!(options && options.preserveFocus)));
 	}
 
 	override clearInput(): void {
@@ -255,7 +307,8 @@ export class KeybindingsEditor extends EditorPane<IKeybindingsEditorMemento> imp
 			} else {
 				await this.keybindingEditingService.editKeybinding(keybindingEntry.keybindingItem.keybindingItem, key, when || undefined);
 			}
-			if (!keybindingEntry.keybindingItem.keybinding) { // reveal only if keybinding was added to unassinged. Because the entry will be placed in different position after rendering
+			if (!keybindingEntry.keybindingItem.keybinding) {
+				// reveal only if keybinding was added to unassinged. Because the entry will be placed in different position after rendering
 				this.unAssignedKeybindingItemToRevealAndFocus = keybindingEntry;
 			}
 		}
@@ -263,7 +316,8 @@ export class KeybindingsEditor extends EditorPane<IKeybindingsEditorMemento> imp
 
 	async removeKeybinding(keybindingEntry: IKeybindingItemEntry): Promise<void> {
 		this.selectEntry(keybindingEntry);
-		if (keybindingEntry.keybindingItem.keybinding) { // This should be a pre-condition
+		if (keybindingEntry.keybindingItem.keybinding) {
+			// This should be a pre-condition
 			try {
 				await this.keybindingEditingService.removeKeybinding(keybindingEntry.keybindingItem.keybindingItem);
 				this.focus();
@@ -278,7 +332,8 @@ export class KeybindingsEditor extends EditorPane<IKeybindingsEditorMemento> imp
 		this.selectEntry(keybindingEntry);
 		try {
 			await this.keybindingEditingService.resetKeybinding(keybindingEntry.keybindingItem.keybindingItem);
-			if (!keybindingEntry.keybindingItem.keybinding) { // reveal only if keybinding was added to unassinged. Because the entry will be placed in different position after rendering
+			if (!keybindingEntry.keybindingItem.keybinding) {
+				// reveal only if keybinding was added to unassinged. Because the entry will be placed in different position after rendering
 				this.unAssignedKeybindingItemToRevealAndFocus = keybindingEntry;
 			}
 			this.selectEntry(keybindingEntry);
@@ -350,7 +405,11 @@ export class KeybindingsEditor extends EditorPane<IKeybindingsEditorMemento> imp
 		this.overlayContainer.style.position = 'absolute';
 		this.overlayContainer.style.zIndex = '40'; // has to greater than sash z-index which is 35
 		this.defineKeybindingWidget = this._register(this.instantiationService.createInstance(DefineKeybindingWidget, this.overlayContainer));
-		this._register(this.defineKeybindingWidget.onDidChange(keybindingStr => this.defineKeybindingWidget.printExisting(this.keybindingsEditorModel!.fetch(`"${keybindingStr}"`).length)));
+		this._register(
+			this.defineKeybindingWidget.onDidChange(keybindingStr =>
+				this.defineKeybindingWidget.printExisting(this.keybindingsEditorModel!.fetch(`"${keybindingStr}"`).length)
+			)
+		);
 		this._register(this.defineKeybindingWidget.onShowExistingKeybidings(keybindingStr => this.searchWidget.setValue(`"${keybindingStr}"`)));
 		this.hideOverlayContainer();
 	}
@@ -365,71 +424,93 @@ export class KeybindingsEditor extends EditorPane<IKeybindingsEditorMemento> imp
 
 	private createHeader(parent: HTMLElement): void {
 		this.headerContainer = DOM.append(parent, $('.keybindings-header'));
-		const fullTextSearchPlaceholder = localize('SearchKeybindings.FullTextSearchPlaceholder', "Type to search in keybindings");
-		const keybindingsSearchPlaceholder = localize('SearchKeybindings.KeybindingsSearchPlaceholder', "Recording Keys. Press Escape to exit");
+		const fullTextSearchPlaceholder = localize('SearchKeybindings.FullTextSearchPlaceholder', 'Type to search in keybindings');
+		const keybindingsSearchPlaceholder = localize('SearchKeybindings.KeybindingsSearchPlaceholder', 'Recording Keys. Press Escape to exit');
 
-		const clearInputAction = this._register(new Action(KEYBINDINGS_EDITOR_COMMAND_CLEAR_SEARCH_RESULTS, localize('clearInput', "Clear Keybindings Search Input"), ThemeIcon.asClassName(preferencesClearInputIcon), false, async () => this.clearSearchResults()));
+		const clearInputAction = this._register(
+			new Action(
+				KEYBINDINGS_EDITOR_COMMAND_CLEAR_SEARCH_RESULTS,
+				localize('clearInput', 'Clear Keybindings Search Input'),
+				ThemeIcon.asClassName(preferencesClearInputIcon),
+				false,
+				async () => this.clearSearchResults()
+			)
+		);
 
 		const searchContainer = DOM.append(this.headerContainer, $('.search-container'));
-		this.searchWidget = this._register(this.instantiationService.createInstance(KeybindingsSearchWidget, searchContainer, {
-			ariaLabel: fullTextSearchPlaceholder,
-			placeholder: fullTextSearchPlaceholder,
-			focusKey: this.searchFocusContextKey,
-			ariaLabelledBy: 'keybindings-editor-aria-label-element',
-			recordEnter: true,
-			quoteRecordedKeys: true,
-			history: new Set<string>((this.getMemento(StorageScope.PROFILE, StorageTarget.USER)).searchHistory ?? []),
-			inputBoxStyles: getInputBoxStyle({
-				inputBorder: settingsTextInputBorder
+		this.searchWidget = this._register(
+			this.instantiationService.createInstance(KeybindingsSearchWidget, searchContainer, {
+				ariaLabel: fullTextSearchPlaceholder,
+				placeholder: fullTextSearchPlaceholder,
+				focusKey: this.searchFocusContextKey,
+				ariaLabelledBy: 'keybindings-editor-aria-label-element',
+				recordEnter: true,
+				quoteRecordedKeys: true,
+				history: new Set<string>(this.getMemento(StorageScope.PROFILE, StorageTarget.USER).searchHistory ?? []),
+				inputBoxStyles: getInputBoxStyle({
+					inputBorder: settingsTextInputBorder
+				})
 			})
-		}));
-		this._register(this.searchWidget.onDidChange(searchValue => {
-			const hasValue = !!searchValue;
-			clearInputAction.enabled = hasValue;
-			this.searchHasValueContextKey.set(hasValue);
-			this.delayedFiltering.trigger(() => this.filterKeybindings());
-			this.updateSearchOptions();
-		}));
-		this._register(this.searchWidget.onEscape(() => this.recordKeysAction.checked = false));
+		);
+		this._register(
+			this.searchWidget.onDidChange(searchValue => {
+				const hasValue = !!searchValue;
+				clearInputAction.enabled = hasValue;
+				this.searchHasValueContextKey.set(hasValue);
+				this.delayedFiltering.trigger(() => this.filterKeybindings());
+				this.updateSearchOptions();
+			})
+		);
+		this._register(this.searchWidget.onEscape(() => (this.recordKeysAction.checked = false)));
 
 		this.actionsContainer = DOM.append(searchContainer, DOM.$('.keybindings-search-actions-container'));
 		const recordingBadge = this.createRecordingBadge(this.actionsContainer);
 
-		this._register(this.sortByPrecedenceAction.onDidChange(e => {
-			if (e.checked !== undefined) {
-				this.renderKeybindingsEntries(false);
-			}
-			this.updateSearchOptions();
-		}));
-
-		this._register(this.recordKeysAction.onDidChange(e => {
-			if (e.checked !== undefined) {
-				recordingBadge.classList.toggle('disabled', !e.checked);
-				if (e.checked) {
-					this.searchWidget.inputBox.setPlaceHolder(keybindingsSearchPlaceholder);
-					this.searchWidget.inputBox.setAriaLabel(keybindingsSearchPlaceholder);
-					this.searchWidget.startRecordingKeys();
-					this.searchWidget.focus();
-				} else {
-					this.searchWidget.inputBox.setPlaceHolder(fullTextSearchPlaceholder);
-					this.searchWidget.inputBox.setAriaLabel(fullTextSearchPlaceholder);
-					this.searchWidget.stopRecordingKeys();
-					this.searchWidget.focus();
+		this._register(
+			this.sortByPrecedenceAction.onDidChange(e => {
+				if (e.checked !== undefined) {
+					this.renderKeybindingsEntries(false);
 				}
 				this.updateSearchOptions();
-			}
-		}));
+			})
+		);
+
+		this._register(
+			this.recordKeysAction.onDidChange(e => {
+				if (e.checked !== undefined) {
+					recordingBadge.classList.toggle('disabled', !e.checked);
+					if (e.checked) {
+						this.searchWidget.inputBox.setPlaceHolder(keybindingsSearchPlaceholder);
+						this.searchWidget.inputBox.setAriaLabel(keybindingsSearchPlaceholder);
+						this.searchWidget.startRecordingKeys();
+						this.searchWidget.focus();
+					} else {
+						this.searchWidget.inputBox.setPlaceHolder(fullTextSearchPlaceholder);
+						this.searchWidget.inputBox.setAriaLabel(fullTextSearchPlaceholder);
+						this.searchWidget.stopRecordingKeys();
+						this.searchWidget.focus();
+					}
+					this.updateSearchOptions();
+				}
+			})
+		);
 
 		const actions = [this.recordKeysAction, this.sortByPrecedenceAction, clearInputAction];
-		const toolBar = this._register(new ToolBar(this.actionsContainer, this.contextMenuService, {
-			actionViewItemProvider: (action: IAction, options: IActionViewItemOptions) => {
-				if (action.id === this.sortByPrecedenceAction.id || action.id === this.recordKeysAction.id) {
-					return new ToggleActionViewItem(null, action, { ...options, keybinding: this.keybindingsService.lookupKeybinding(action.id)?.getLabel(), toggleStyles: defaultToggleStyles });
-				}
-				return undefined;
-			},
-			getKeyBinding: action => this.keybindingsService.lookupKeybinding(action.id)
-		}));
+		const toolBar = this._register(
+			new ToolBar(this.actionsContainer, this.contextMenuService, {
+				actionViewItemProvider: (action: IAction, options: IActionViewItemOptions) => {
+					if (action.id === this.sortByPrecedenceAction.id || action.id === this.recordKeysAction.id) {
+						return new ToggleActionViewItem(null, action, {
+							...options,
+							keybinding: this.keybindingsService.lookupKeybinding(action.id)?.getLabel(),
+							toggleStyles: defaultToggleStyles
+						});
+					}
+					return undefined;
+				},
+				getKeyBinding: action => this.keybindingsService.lookupKeybinding(action.id)
+			})
+		);
 		toolBar.setActions(actions);
 		this._register(this.keybindingsService.onDidUpdateKeybindings(() => toolBar.setActions(actions)));
 	}
@@ -447,7 +528,7 @@ export class KeybindingsEditor extends EditorPane<IKeybindingsEditorMemento> imp
 
 	private createRecordingBadge(container: HTMLElement): HTMLElement {
 		const recordingBadge = DOM.append(container, DOM.$('.recording-badge.monaco-count-badge.long.disabled'));
-		recordingBadge.textContent = localize('recording', "Recording Keys");
+		recordingBadge.textContent = localize('recording', 'Recording Keys');
 
 		recordingBadge.style.backgroundColor = asCssVariable(badgeBackground);
 		recordingBadge.style.color = asCssVariable(badgeForeground);
@@ -469,91 +550,112 @@ export class KeybindingsEditor extends EditorPane<IKeybindingsEditorMemento> imp
 
 	private createTable(parent: HTMLElement): void {
 		this.keybindingsTableContainer = DOM.append(parent, $('.keybindings-table-container'));
-		this.keybindingsTable = this._register(this.instantiationService.createInstance(WorkbenchTable,
-			'KeybindingsEditor',
-			this.keybindingsTableContainer,
-			new Delegate(),
-			[
+		this.keybindingsTable = this._register(
+			this.instantiationService.createInstance(
+				WorkbenchTable,
+				'KeybindingsEditor',
+				this.keybindingsTableContainer,
+				new Delegate(),
+				[
+					{
+						label: '',
+						tooltip: '',
+						weight: 0,
+						minimumWidth: 40,
+						maximumWidth: 40,
+						templateId: ActionsColumnRenderer.TEMPLATE_ID,
+						project(row: IKeybindingItemEntry): IKeybindingItemEntry {
+							return row;
+						}
+					},
+					{
+						label: localize('command', 'Command'),
+						tooltip: '',
+						weight: 0.3,
+						templateId: CommandColumnRenderer.TEMPLATE_ID,
+						project(row: IKeybindingItemEntry): IKeybindingItemEntry {
+							return row;
+						}
+					},
+					{
+						label: localize('keybinding', 'Keybinding'),
+						tooltip: '',
+						weight: 0.2,
+						templateId: KeybindingColumnRenderer.TEMPLATE_ID,
+						project(row: IKeybindingItemEntry): IKeybindingItemEntry {
+							return row;
+						}
+					},
+					{
+						label: localize('when', 'When'),
+						tooltip: '',
+						weight: 0.35,
+						templateId: WhenColumnRenderer.TEMPLATE_ID,
+						project(row: IKeybindingItemEntry): IKeybindingItemEntry {
+							return row;
+						}
+					},
+					{
+						label: localize('source', 'Source'),
+						tooltip: '',
+						weight: 0.15,
+						templateId: SourceColumnRenderer.TEMPLATE_ID,
+						project(row: IKeybindingItemEntry): IKeybindingItemEntry {
+							return row;
+						}
+					}
+				],
+				[
+					this.instantiationService.createInstance(ActionsColumnRenderer, this),
+					this.instantiationService.createInstance(CommandColumnRenderer),
+					this.instantiationService.createInstance(KeybindingColumnRenderer),
+					this.instantiationService.createInstance(WhenColumnRenderer, this),
+					this.instantiationService.createInstance(SourceColumnRenderer)
+				],
 				{
-					label: '',
-					tooltip: '',
-					weight: 0,
-					minimumWidth: 40,
-					maximumWidth: 40,
-					templateId: ActionsColumnRenderer.TEMPLATE_ID,
-					project(row: IKeybindingItemEntry): IKeybindingItemEntry { return row; }
-				},
-				{
-					label: localize('command', "Command"),
-					tooltip: '',
-					weight: 0.3,
-					templateId: CommandColumnRenderer.TEMPLATE_ID,
-					project(row: IKeybindingItemEntry): IKeybindingItemEntry { return row; }
-				},
-				{
-					label: localize('keybinding', "Keybinding"),
-					tooltip: '',
-					weight: 0.2,
-					templateId: KeybindingColumnRenderer.TEMPLATE_ID,
-					project(row: IKeybindingItemEntry): IKeybindingItemEntry { return row; }
-				},
-				{
-					label: localize('when', "When"),
-					tooltip: '',
-					weight: 0.35,
-					templateId: WhenColumnRenderer.TEMPLATE_ID,
-					project(row: IKeybindingItemEntry): IKeybindingItemEntry { return row; }
-				},
-				{
-					label: localize('source', "Source"),
-					tooltip: '',
-					weight: 0.15,
-					templateId: SourceColumnRenderer.TEMPLATE_ID,
-					project(row: IKeybindingItemEntry): IKeybindingItemEntry { return row; }
-				},
-			],
-			[
-				this.instantiationService.createInstance(ActionsColumnRenderer, this),
-				this.instantiationService.createInstance(CommandColumnRenderer),
-				this.instantiationService.createInstance(KeybindingColumnRenderer),
-				this.instantiationService.createInstance(WhenColumnRenderer, this),
-				this.instantiationService.createInstance(SourceColumnRenderer),
-			],
-			{
-				identityProvider: { getId: (e: IKeybindingItemEntry) => e.id },
-				horizontalScrolling: false,
-				accessibilityProvider: new AccessibilityProvider(this.configurationService),
-				keyboardNavigationLabelProvider: { getKeyboardNavigationLabel: (e: IKeybindingItemEntry) => e.keybindingItem.commandLabel || e.keybindingItem.command },
-				overrideStyles: {
-					listBackground: editorBackground
-				},
-				multipleSelectionSupport: false,
-				setRowLineHeight: false,
-				openOnSingleClick: false,
-				transformOptimization: false // disable transform optimization as it causes the editor overflow widgets to be mispositioned
-			}
-		)) as WorkbenchTable<IKeybindingItemEntry>;
+					identityProvider: { getId: (e: IKeybindingItemEntry) => e.id },
+					horizontalScrolling: false,
+					accessibilityProvider: new AccessibilityProvider(this.configurationService),
+					keyboardNavigationLabelProvider: {
+						getKeyboardNavigationLabel: (e: IKeybindingItemEntry) => e.keybindingItem.commandLabel || e.keybindingItem.command
+					},
+					overrideStyles: {
+						listBackground: editorBackground
+					},
+					multipleSelectionSupport: false,
+					setRowLineHeight: false,
+					openOnSingleClick: false,
+					transformOptimization: false // disable transform optimization as it causes the editor overflow widgets to be mispositioned
+				}
+			)
+		) as WorkbenchTable<IKeybindingItemEntry>;
 
 		this._register(this.keybindingsTable.onContextMenu(e => this.onContextMenu(e)));
 		this._register(this.keybindingsTable.onDidChangeFocus(e => this.onFocusChange()));
-		this._register(this.keybindingsTable.onDidFocus(() => {
-			this.keybindingsTable.getHTMLElement().classList.add('focused');
-			this.onFocusChange();
-		}));
-		this._register(this.keybindingsTable.onDidBlur(() => {
-			this.keybindingsTable.getHTMLElement().classList.remove('focused');
-			this.keybindingFocusContextKey.reset();
-		}));
-		this._register(this.keybindingsTable.onDidOpen((e) => {
-			// stop double click action on the input #148493
-			if (e.browserEvent?.defaultPrevented) {
-				return;
-			}
-			const activeKeybindingEntry = this.activeKeybindingEntry;
-			if (activeKeybindingEntry) {
-				this.defineKeybinding(activeKeybindingEntry, false);
-			}
-		}));
+		this._register(
+			this.keybindingsTable.onDidFocus(() => {
+				this.keybindingsTable.getHTMLElement().classList.add('focused');
+				this.onFocusChange();
+			})
+		);
+		this._register(
+			this.keybindingsTable.onDidBlur(() => {
+				this.keybindingsTable.getHTMLElement().classList.remove('focused');
+				this.keybindingFocusContextKey.reset();
+			})
+		);
+		this._register(
+			this.keybindingsTable.onDidOpen(e => {
+				// stop double click action on the input #148493
+				if (e.browserEvent?.defaultPrevented) {
+					return;
+				}
+				const activeKeybindingEntry = this.activeKeybindingEntry;
+				if (activeKeybindingEntry) {
+					this.defineKeybinding(activeKeybindingEntry, false);
+				}
+			})
+		);
 
 		DOM.append(this.keybindingsTableContainer, this.overflowWidgetsDomNode);
 	}
@@ -582,7 +684,11 @@ export class KeybindingsEditor extends EditorPane<IKeybindingsEditorMemento> imp
 		for (const menuItem of MenuRegistry.getMenuItems(MenuId.CommandPalette)) {
 			if (isIMenuItem(menuItem)) {
 				const title = typeof menuItem.command.title === 'string' ? menuItem.command.title : menuItem.command.title.value;
-				const category = menuItem.command.category ? typeof menuItem.command.category === 'string' ? menuItem.command.category : menuItem.command.category.value : undefined;
+				const category = menuItem.command.category
+					? typeof menuItem.command.category === 'string'
+						? menuItem.command.category
+						: menuItem.command.category.value
+					: undefined;
 				actionsLabels.set(menuItem.command.id, category ? `${category}: ${title}` : title);
 			}
 		}
@@ -593,14 +699,14 @@ export class KeybindingsEditor extends EditorPane<IKeybindingsEditorMemento> imp
 		this.renderKeybindingsEntries(this.searchWidget.hasFocus());
 		this.searchHistoryDelayer.trigger(() => {
 			this.searchWidget.inputBox.addToHistory();
-			(this.getMemento(StorageScope.PROFILE, StorageTarget.USER)).searchHistory = this.searchWidget.inputBox.getHistory();
+			this.getMemento(StorageScope.PROFILE, StorageTarget.USER).searchHistory = this.searchWidget.inputBox.getHistory();
 			this.saveState();
 		});
 	}
 
 	public clearKeyboardShortcutSearchHistory(): void {
 		this.searchWidget.inputBox.clearHistory();
-		(this.getMemento(StorageScope.PROFILE, StorageTarget.USER)).searchHistory = this.searchWidget.inputBox.getHistory();
+		this.getMemento(StorageScope.PROFILE, StorageTarget.USER).searchHistory = this.searchWidget.inputBox.getHistory();
 		this.saveState();
 	}
 
@@ -640,14 +746,14 @@ export class KeybindingsEditor extends EditorPane<IKeybindingsEditorMemento> imp
 	private getAriaLabel(keybindingsEntries: IKeybindingItemEntry[]): string {
 		let label: string;
 		if (this.sortByPrecedenceAction.checked) {
-			label = localize('show sorted keybindings', "Showing {0} Keybindings in precedence order", keybindingsEntries.length);
+			label = localize('show sorted keybindings', 'Showing {0} Keybindings in precedence order', keybindingsEntries.length);
 		} else {
-			label = localize('show keybindings', "Showing {0} Keybindings in alphabetical order", keybindingsEntries.length);
+			label = localize('show keybindings', 'Showing {0} Keybindings in alphabetical order', keybindingsEntries.length);
 		}
 		if (this.configurationService.getValue(AccessibilityVerbositySettingId.KeybindingsEditor)) {
 			const kb = this.keybindingsService.lookupKeybinding('widgetNavigation.focusNext')?.getAriaLabel();
 			if (kb) {
-				label += '. ' + localize('navigateToResults', "Use {0} to navigate to the results table.", kb);
+				label += '. ' + localize('navigateToResults', 'Use {0} to navigate to the results table.', kb);
 			}
 		}
 		return label;
@@ -658,7 +764,7 @@ export class KeybindingsEditor extends EditorPane<IKeybindingsEditorMemento> imp
 			return;
 		}
 
-		const tableHeight = this.dimension.height - (DOM.getDomNodePagePosition(this.headerContainer).height + 12 /*padding*/);
+		const tableHeight = this.dimension.height - (DOM.getDomNodePagePosition(this.headerContainer).height + 12); /*padding*/
 		this.keybindingsTableContainer.style.height = `${tableHeight}px`;
 		this.keybindingsTable.layout(tableHeight);
 	}
@@ -679,7 +785,7 @@ export class KeybindingsEditor extends EditorPane<IKeybindingsEditorMemento> imp
 		for (let index = 0; index < this.tableEntries.length; index++) {
 			const entry = this.tableEntries[index];
 			if (entry.templateId === KEYBINDING_ENTRY_TEMPLATE_ID) {
-				const keybindingItemEntry = (<IKeybindingItemEntry>entry);
+				const keybindingItemEntry = <IKeybindingItemEntry>entry;
 				if (keybindingItemEntry.keybindingItem.command === unassignedKeybinding.keybindingItem.command) {
 					return index;
 				}
@@ -741,7 +847,8 @@ export class KeybindingsEditor extends EditorPane<IKeybindingsEditorMemento> imp
 					new Separator(),
 					this.createDefineWhenExpressionAction(keybindingItemEntry),
 					new Separator(),
-					this.createShowConflictsAction(keybindingItemEntry)]
+					this.createShowConflictsAction(keybindingItemEntry)
+				]
 			});
 		}
 	}
@@ -759,7 +866,7 @@ export class KeybindingsEditor extends EditorPane<IKeybindingsEditorMemento> imp
 
 	private createDefineKeybindingAction(keybindingItemEntry: IKeybindingItemEntry): IAction {
 		return <IAction>{
-			label: keybindingItemEntry.keybindingItem.keybinding ? localize('changeLabel', "Change Keybinding...") : localize('addLabel', "Add Keybinding..."),
+			label: keybindingItemEntry.keybindingItem.keybinding ? localize('changeLabel', 'Change Keybinding...') : localize('addLabel', 'Add Keybinding...'),
 			enabled: true,
 			id: KEYBINDINGS_EDITOR_COMMAND_DEFINE,
 			run: () => this.defineKeybinding(keybindingItemEntry, false)
@@ -768,7 +875,7 @@ export class KeybindingsEditor extends EditorPane<IKeybindingsEditorMemento> imp
 
 	private createAddKeybindingAction(keybindingItemEntry: IKeybindingItemEntry): IAction {
 		return <IAction>{
-			label: localize('addLabel', "Add Keybinding..."),
+			label: localize('addLabel', 'Add Keybinding...'),
 			enabled: true,
 			id: KEYBINDINGS_EDITOR_COMMAND_ADD,
 			run: () => this.defineKeybinding(keybindingItemEntry, true)
@@ -777,7 +884,7 @@ export class KeybindingsEditor extends EditorPane<IKeybindingsEditorMemento> imp
 
 	private createDefineWhenExpressionAction(keybindingItemEntry: IKeybindingItemEntry): IAction {
 		return <IAction>{
-			label: localize('editWhen', "Change When Expression"),
+			label: localize('editWhen', 'Change When Expression'),
 			enabled: !!keybindingItemEntry.keybindingItem.keybinding,
 			id: KEYBINDINGS_EDITOR_COMMAND_DEFINE_WHEN,
 			run: () => this.defineWhenExpression(keybindingItemEntry)
@@ -786,7 +893,7 @@ export class KeybindingsEditor extends EditorPane<IKeybindingsEditorMemento> imp
 
 	private createRemoveAction(keybindingItem: IKeybindingItemEntry): IAction {
 		return <IAction>{
-			label: localize('removeLabel', "Remove Keybinding"),
+			label: localize('removeLabel', 'Remove Keybinding'),
 			enabled: !!keybindingItem.keybindingItem.keybinding,
 			id: KEYBINDINGS_EDITOR_COMMAND_REMOVE,
 			run: () => this.removeKeybinding(keybindingItem)
@@ -795,7 +902,7 @@ export class KeybindingsEditor extends EditorPane<IKeybindingsEditorMemento> imp
 
 	private createResetAction(keybindingItem: IKeybindingItemEntry): IAction {
 		return <IAction>{
-			label: localize('resetLabel', "Reset Keybinding"),
+			label: localize('resetLabel', 'Reset Keybinding'),
 			enabled: !keybindingItem.keybindingItem.keybindingItem.isDefault,
 			id: KEYBINDINGS_EDITOR_COMMAND_RESET,
 			run: () => this.resetKeybinding(keybindingItem)
@@ -804,7 +911,7 @@ export class KeybindingsEditor extends EditorPane<IKeybindingsEditorMemento> imp
 
 	private createShowConflictsAction(keybindingItem: IKeybindingItemEntry): IAction {
 		return <IAction>{
-			label: localize('showSameKeybindings', "Show Same Keybindings"),
+			label: localize('showSameKeybindings', 'Show Same Keybindings'),
 			enabled: !!keybindingItem.keybindingItem.keybinding,
 			id: KEYBINDINGS_EDITOR_COMMAND_SHOW_SIMILAR,
 			run: () => this.showSimilarKeybindings(keybindingItem)
@@ -813,7 +920,7 @@ export class KeybindingsEditor extends EditorPane<IKeybindingsEditorMemento> imp
 
 	private createCopyAction(keybindingItem: IKeybindingItemEntry): IAction {
 		return <IAction>{
-			label: localize('copyLabel', "Copy"),
+			label: localize('copyLabel', 'Copy'),
 			enabled: true,
 			id: KEYBINDINGS_EDITOR_COMMAND_COPY,
 			run: () => this.copyKeybinding(keybindingItem)
@@ -822,7 +929,7 @@ export class KeybindingsEditor extends EditorPane<IKeybindingsEditorMemento> imp
 
 	private createCopyCommandAction(keybinding: IKeybindingItemEntry): IAction {
 		return <IAction>{
-			label: localize('copyCommandLabel', "Copy Command ID"),
+			label: localize('copyCommandLabel', 'Copy Command ID'),
 			enabled: true,
 			id: KEYBINDINGS_EDITOR_COMMAND_COPY_COMMAND,
 			run: () => this.copyKeybindingCommand(keybinding)
@@ -831,7 +938,7 @@ export class KeybindingsEditor extends EditorPane<IKeybindingsEditorMemento> imp
 
 	private createCopyCommandTitleAction(keybinding: IKeybindingItemEntry): IAction {
 		return <IAction>{
-			label: localize('copyCommandTitleLabel', "Copy Command Title"),
+			label: localize('copyCommandTitleLabel', 'Copy Command Title'),
 			enabled: !!keybinding.keybindingItem.commandLabel,
 			id: KEYBINDINGS_EDITOR_COMMAND_COPY_COMMAND_TITLE,
 			run: () => this.copyKeybindingCommandTitle(keybinding)
@@ -839,12 +946,15 @@ export class KeybindingsEditor extends EditorPane<IKeybindingsEditorMemento> imp
 	}
 
 	private onKeybindingEditingError(error: unknown): void {
-		this.notificationService.error(typeof error === 'string' ? error : localize('error', "Error '{0}' while editing the keybinding. Please open 'keybindings.json' file and check for errors.", `${error}`));
+		this.notificationService.error(
+			typeof error === 'string'
+				? error
+				: localize('error', "Error '{0}' while editing the keybinding. Please open 'keybindings.json' file and check for errors.", `${error}`)
+		);
 	}
 }
 
 class Delegate implements ITableVirtualDelegate<IKeybindingItemEntry> {
-
 	readonly headerRowHeight = 30;
 
 	getHeight(element: IKeybindingItemEntry) {
@@ -861,7 +971,6 @@ class Delegate implements ITableVirtualDelegate<IKeybindingItemEntry> {
 		}
 		return 24;
 	}
-
 }
 
 interface IActionsColumnTemplateData {
@@ -869,7 +978,6 @@ interface IActionsColumnTemplateData {
 }
 
 class ActionsColumnRenderer implements ITableRenderer<IKeybindingItemEntry, IActionsColumnTemplateData> {
-
 	static readonly TEMPLATE_ID = 'actions';
 
 	readonly templateId: string = ActionsColumnRenderer.TEMPLATE_ID;
@@ -877,8 +985,7 @@ class ActionsColumnRenderer implements ITableRenderer<IKeybindingItemEntry, IAct
 	constructor(
 		private readonly keybindingsEditor: KeybindingsEditor,
 		@IKeybindingService private readonly keybindingsService: IKeybindingService
-	) {
-	}
+	) {}
 
 	renderTemplate(container: HTMLElement): IActionsColumnTemplateData {
 		const element = DOM.append(container, $('.actions'));
@@ -902,7 +1009,7 @@ class ActionsColumnRenderer implements ITableRenderer<IKeybindingItemEntry, IAct
 			class: ThemeIcon.asClassName(keybindingsEditIcon),
 			enabled: true,
 			id: 'editKeybinding',
-			tooltip: this.keybindingsService.appendKeybinding(localize('editKeybindingLabel', "Change Keybinding"), KEYBINDINGS_EDITOR_COMMAND_DEFINE),
+			tooltip: this.keybindingsService.appendKeybinding(localize('editKeybindingLabel', 'Change Keybinding'), KEYBINDINGS_EDITOR_COMMAND_DEFINE),
 			run: () => this.keybindingsEditor.defineKeybinding(keybindingItemEntry, false)
 		};
 	}
@@ -912,7 +1019,7 @@ class ActionsColumnRenderer implements ITableRenderer<IKeybindingItemEntry, IAct
 			class: ThemeIcon.asClassName(keybindingsAddIcon),
 			enabled: true,
 			id: 'addKeybinding',
-			tooltip: this.keybindingsService.appendKeybinding(localize('addKeybindingLabel', "Add Keybinding"), KEYBINDINGS_EDITOR_COMMAND_DEFINE),
+			tooltip: this.keybindingsService.appendKeybinding(localize('addKeybindingLabel', 'Add Keybinding'), KEYBINDINGS_EDITOR_COMMAND_DEFINE),
 			run: () => this.keybindingsEditor.defineKeybinding(keybindingItemEntry, false)
 		};
 	}
@@ -920,7 +1027,6 @@ class ActionsColumnRenderer implements ITableRenderer<IKeybindingItemEntry, IAct
 	disposeTemplate(templateData: IActionsColumnTemplateData): void {
 		templateData.actionBar.dispose();
 	}
-
 }
 
 interface ICommandColumnTemplateData {
@@ -935,15 +1041,11 @@ interface ICommandColumnTemplateData {
 }
 
 class CommandColumnRenderer implements ITableRenderer<IKeybindingItemEntry, ICommandColumnTemplateData> {
-
 	static readonly TEMPLATE_ID = 'commands';
 
 	readonly templateId: string = CommandColumnRenderer.TEMPLATE_ID;
 
-	constructor(
-		@IHoverService private readonly _hoverService: IHoverService
-	) {
-	}
+	constructor(@IHoverService private readonly _hoverService: IHoverService) {}
 
 	renderTemplate(container: HTMLElement): ICommandColumnTemplateData {
 		const commandColumn = DOM.append(container, $('.command'));
@@ -954,7 +1056,16 @@ class CommandColumnRenderer implements ITableRenderer<IKeybindingItemEntry, ICom
 		const commandDefaultLabel = new HighlightedLabel(commandDefaultLabelContainer);
 		const commandIdLabelContainer = DOM.append(commandColumn, $('.command-id.code'));
 		const commandIdLabel = new HighlightedLabel(commandIdLabelContainer);
-		return { commandColumn, commandColumnHover, commandLabelContainer, commandLabel, commandDefaultLabelContainer, commandDefaultLabel, commandIdLabelContainer, commandIdLabel };
+		return {
+			commandColumn,
+			commandColumnHover,
+			commandLabelContainer,
+			commandLabel,
+			commandDefaultLabelContainer,
+			commandDefaultLabel,
+			commandIdLabelContainer,
+			commandIdLabel
+		};
 	}
 
 	renderElement(keybindingItemEntry: IKeybindingItemEntry, index: number, templateData: ICommandColumnTemplateData): void {
@@ -963,7 +1074,9 @@ class CommandColumnRenderer implements ITableRenderer<IKeybindingItemEntry, ICom
 		const commandDefaultLabelMatched = !!keybindingItemEntry.commandDefaultLabelMatches;
 
 		templateData.commandColumn.classList.toggle('vertical-align-column', commandIdMatched || commandDefaultLabelMatched);
-		const title = keybindingItem.commandLabel ? localize('title', "{0} ({1})", keybindingItem.commandLabel, keybindingItem.command) : keybindingItem.command;
+		const title = keybindingItem.commandLabel
+			? localize('title', '{0} ({1})', keybindingItem.commandLabel, keybindingItem.command)
+			: keybindingItem.command;
 		templateData.commandColumn.setAttribute('aria-label', title);
 		templateData.commandColumnHover.update(title);
 
@@ -1005,12 +1118,11 @@ interface IKeybindingColumnTemplateData {
 }
 
 class KeybindingColumnRenderer implements ITableRenderer<IKeybindingItemEntry, IKeybindingColumnTemplateData> {
-
 	static readonly TEMPLATE_ID = 'keybindings';
 
 	readonly templateId: string = KeybindingColumnRenderer.TEMPLATE_ID;
 
-	constructor() { }
+	constructor() {}
 
 	renderTemplate(container: HTMLElement): IKeybindingColumnTemplateData {
 		const element = DOM.append(container, $('.keybinding'));
@@ -1044,27 +1156,28 @@ interface ISourceColumnTemplateData {
 function onClick(element: HTMLElement, callback: () => void): IDisposable {
 	const disposables = new DisposableStore();
 	disposables.add(DOM.addDisposableListener(element, DOM.EventType.CLICK, DOM.finalHandler(callback)));
-	disposables.add(DOM.addDisposableListener(element, DOM.EventType.KEY_UP, e => {
-		const keyboardEvent = new StandardKeyboardEvent(e);
-		if (keyboardEvent.equals(KeyCode.Space) || keyboardEvent.equals(KeyCode.Enter)) {
-			e.preventDefault();
-			e.stopPropagation();
-			callback();
-		}
-	}));
+	disposables.add(
+		DOM.addDisposableListener(element, DOM.EventType.KEY_UP, e => {
+			const keyboardEvent = new StandardKeyboardEvent(e);
+			if (keyboardEvent.equals(KeyCode.Space) || keyboardEvent.equals(KeyCode.Enter)) {
+				e.preventDefault();
+				e.stopPropagation();
+				callback();
+			}
+		})
+	);
 	return disposables;
 }
 
 class SourceColumnRenderer implements ITableRenderer<IKeybindingItemEntry, ISourceColumnTemplateData> {
-
 	static readonly TEMPLATE_ID = 'source';
 
 	readonly templateId: string = SourceColumnRenderer.TEMPLATE_ID;
 
 	constructor(
 		@IExtensionsWorkbenchService private readonly extensionsWorkbenchService: IExtensionsWorkbenchService,
-		@IHoverService private readonly hoverService: IHoverService,
-	) { }
+		@IHoverService private readonly hoverService: IHoverService
+	) {}
 
 	renderTemplate(container: HTMLElement): ISourceColumnTemplateData {
 		const sourceColumn = DOM.append(container, $('.source'));
@@ -1088,11 +1201,13 @@ class SourceColumnRenderer implements ITableRenderer<IKeybindingItemEntry, ISour
 			templateData.sourceLabel.element.classList.add('hide');
 			const extension = keybindingItemEntry.keybindingItem.source;
 			const extensionLabel = extension.displayName ?? extension.identifier.value;
-			templateData.sourceColumnHover.update(localize('extension label', "Extension ({0})", extensionLabel));
+			templateData.sourceColumnHover.update(localize('extension label', 'Extension ({0})', extensionLabel));
 			templateData.extensionLabel.textContent = extensionLabel;
-			templateData.disposables.add(onClick(templateData.extensionLabel, () => {
-				this.extensionsWorkbenchService.open(extension.identifier.value);
-			}));
+			templateData.disposables.add(
+				onClick(templateData.extensionLabel, () => {
+					this.extensionsWorkbenchService.open(extension.identifier.value);
+				})
+			);
 			if (keybindingItemEntry.extensionIdMatches) {
 				templateData.extensionId.element.classList.remove('hide');
 				templateData.extensionId.set(extension.identifier.value, keybindingItemEntry.extensionIdMatches);
@@ -1112,7 +1227,6 @@ class SourceColumnRenderer implements ITableRenderer<IKeybindingItemEntry, ISour
 }
 
 class WhenInputWidget extends Disposable {
-
 	private readonly input: SuggestEnabledInput;
 
 	private readonly _onDidAccept = this._register(new Emitter<string>());
@@ -1125,24 +1239,39 @@ class WhenInputWidget extends Disposable {
 		parent: HTMLElement,
 		keybindingsEditor: KeybindingsEditor,
 		@IInstantiationService instantiationService: IInstantiationService,
-		@IContextKeyService contextKeyService: IContextKeyService,
+		@IContextKeyService contextKeyService: IContextKeyService
 	) {
 		super();
 		const focusContextKey = CONTEXT_WHEN_FOCUS.bindTo(contextKeyService);
-		this.input = this._register(instantiationService.createInstance(SuggestEnabledInput, 'keyboardshortcutseditor#wheninput', parent, {
-			provideResults: () => {
-				const result = [];
-				for (const contextKey of RawContextKey.all()) {
-					result.push({ label: contextKey.key, documentation: contextKey.description, detail: contextKey.type, kind: CompletionItemKind.Constant });
-				}
-				return result;
-			},
-			triggerCharacters: ['!', ' '],
-			wordDefinition: /[a-zA-Z.]+/,
-			alwaysShowSuggestions: true,
-		}, '', `keyboardshortcutseditor#wheninput`, { focusContextKey, overflowWidgetsDomNode: keybindingsEditor.overflowWidgetsDomNode }));
+		this.input = this._register(
+			instantiationService.createInstance(
+				SuggestEnabledInput,
+				'keyboardshortcutseditor#wheninput',
+				parent,
+				{
+					provideResults: () => {
+						const result = [];
+						for (const contextKey of RawContextKey.all()) {
+							result.push({
+								label: contextKey.key,
+								documentation: contextKey.description,
+								detail: contextKey.type,
+								kind: CompletionItemKind.Constant
+							});
+						}
+						return result;
+					},
+					triggerCharacters: ['!', ' '],
+					wordDefinition: /[a-zA-Z.]+/,
+					alwaysShowSuggestions: true
+				},
+				'',
+				`keyboardshortcutseditor#wheninput`,
+				{ focusContextKey, overflowWidgetsDomNode: keybindingsEditor.overflowWidgetsDomNode }
+			)
+		);
 
-		this._register((DOM.addDisposableListener(this.input.element, DOM.EventType.DBLCLICK, e => DOM.EventHelper.stop(e))));
+		this._register(DOM.addDisposableListener(this.input.element, DOM.EventType.DBLCLICK, e => DOM.EventHelper.stop(e)));
 		this._register(toDisposable(() => focusContextKey.reset()));
 
 		this._register(keybindingsEditor.onAcceptWhenExpression(() => this._onDidAccept.fire(this.input.getValue())));
@@ -1157,7 +1286,6 @@ class WhenInputWidget extends Disposable {
 		this.input.setValue(value);
 		this.input.focus(true);
 	}
-
 }
 
 interface IWhenColumnTemplateData {
@@ -1169,7 +1297,6 @@ interface IWhenColumnTemplateData {
 }
 
 class WhenColumnRenderer implements ITableRenderer<IKeybindingItemEntry, IWhenColumnTemplateData> {
-
 	static readonly TEMPLATE_ID = 'when';
 
 	readonly templateId: string = WhenColumnRenderer.TEMPLATE_ID;
@@ -1177,8 +1304,8 @@ class WhenColumnRenderer implements ITableRenderer<IKeybindingItemEntry, IWhenCo
 	constructor(
 		private readonly keybindingsEditor: KeybindingsEditor,
 		@IHoverService private readonly hoverService: IHoverService,
-		@IInstantiationService private readonly instantiationService: IInstantiationService,
-	) { }
+		@IInstantiationService private readonly instantiationService: IInstantiationService
+	) {}
 
 	renderTemplate(container: HTMLElement): IWhenColumnTemplateData {
 		const element = DOM.append(container, $('.when'));
@@ -1193,49 +1320,63 @@ class WhenColumnRenderer implements ITableRenderer<IKeybindingItemEntry, IWhenCo
 			whenLabelContainer,
 			whenLabel,
 			whenInputContainer,
-			disposables: new DisposableStore(),
+			disposables: new DisposableStore()
 		};
 	}
 
 	renderElement(keybindingItemEntry: IKeybindingItemEntry, index: number, templateData: IWhenColumnTemplateData): void {
 		templateData.disposables.clear();
 		const whenInputDisposables = templateData.disposables.add(new DisposableStore());
-		templateData.disposables.add(this.keybindingsEditor.onDefineWhenExpression(e => {
-			if (keybindingItemEntry === e) {
-				templateData.element.classList.add('input-mode');
+		templateData.disposables.add(
+			this.keybindingsEditor.onDefineWhenExpression(e => {
+				if (keybindingItemEntry === e) {
+					templateData.element.classList.add('input-mode');
 
-				const inputWidget = whenInputDisposables.add(this.instantiationService.createInstance(WhenInputWidget, templateData.whenInputContainer, this.keybindingsEditor));
-				inputWidget.layout(new DOM.Dimension(templateData.element.parentElement!.clientWidth, 18));
-				inputWidget.show(keybindingItemEntry.keybindingItem.when || '');
+					const inputWidget = whenInputDisposables.add(
+						this.instantiationService.createInstance(WhenInputWidget, templateData.whenInputContainer, this.keybindingsEditor)
+					);
+					inputWidget.layout(new DOM.Dimension(templateData.element.parentElement!.clientWidth, 18));
+					inputWidget.show(keybindingItemEntry.keybindingItem.when || '');
 
-				const hideInputWidget = () => {
-					whenInputDisposables.clear();
-					templateData.element.classList.remove('input-mode');
-					templateData.element.parentElement!.style.paddingLeft = '10px';
-					DOM.clearNode(templateData.whenInputContainer);
-				};
+					const hideInputWidget = () => {
+						whenInputDisposables.clear();
+						templateData.element.classList.remove('input-mode');
+						templateData.element.parentElement!.style.paddingLeft = '10px';
+						DOM.clearNode(templateData.whenInputContainer);
+					};
 
-				whenInputDisposables.add(inputWidget.onDidAccept(value => {
-					hideInputWidget();
-					this.keybindingsEditor.updateKeybinding(keybindingItemEntry, keybindingItemEntry.keybindingItem.keybinding ? keybindingItemEntry.keybindingItem.keybinding.getUserSettingsLabel() || '' : '', value);
-					this.keybindingsEditor.selectKeybinding(keybindingItemEntry);
-				}));
+					whenInputDisposables.add(
+						inputWidget.onDidAccept(value => {
+							hideInputWidget();
+							this.keybindingsEditor.updateKeybinding(
+								keybindingItemEntry,
+								keybindingItemEntry.keybindingItem.keybinding ? keybindingItemEntry.keybindingItem.keybinding.getUserSettingsLabel() || '' : '',
+								value
+							);
+							this.keybindingsEditor.selectKeybinding(keybindingItemEntry);
+						})
+					);
 
-				whenInputDisposables.add(inputWidget.onDidReject(() => {
-					hideInputWidget();
-					this.keybindingsEditor.selectKeybinding(keybindingItemEntry);
-				}));
+					whenInputDisposables.add(
+						inputWidget.onDidReject(() => {
+							hideInputWidget();
+							this.keybindingsEditor.selectKeybinding(keybindingItemEntry);
+						})
+					);
 
-				templateData.element.parentElement!.style.paddingLeft = '0px';
-			}
-		}));
+					templateData.element.parentElement!.style.paddingLeft = '0px';
+				}
+			})
+		);
 
 		templateData.whenLabelContainer.classList.toggle('code', !!keybindingItemEntry.keybindingItem.when);
 		templateData.whenLabelContainer.classList.toggle('empty', !keybindingItemEntry.keybindingItem.when);
 
 		if (keybindingItemEntry.keybindingItem.when) {
 			templateData.whenLabel.set(keybindingItemEntry.keybindingItem.when, keybindingItemEntry.whenMatches, keybindingItemEntry.keybindingItem.when);
-			templateData.disposables.add(this.hoverService.setupManagedHover(getDefaultHoverDelegate('mouse'), templateData.element, keybindingItemEntry.keybindingItem.when));
+			templateData.disposables.add(
+				this.hoverService.setupManagedHover(getDefaultHoverDelegate('mouse'), templateData.element, keybindingItemEntry.keybindingItem.when)
+			);
 		} else {
 			templateData.whenLabel.set('-');
 		}
@@ -1248,22 +1389,21 @@ class WhenColumnRenderer implements ITableRenderer<IKeybindingItemEntry, IWhenCo
 }
 
 class AccessibilityProvider implements IListAccessibilityProvider<IKeybindingItemEntry> {
-
-	constructor(private readonly configurationService: IConfigurationService) { }
+	constructor(private readonly configurationService: IConfigurationService) {}
 
 	getWidgetAriaLabel(): string {
-		return localize('keybindingsLabel', "Keybindings");
+		return localize('keybindingsLabel', 'Keybindings');
 	}
 
 	getAriaLabel({ keybindingItem }: IKeybindingItemEntry): string {
 		const ariaLabel = [
 			keybindingItem.commandLabel ? keybindingItem.commandLabel : keybindingItem.command,
-			keybindingItem.keybinding?.getAriaLabel() || localize('noKeybinding', "No keybinding assigned"),
-			keybindingItem.when ? keybindingItem.when : localize('noWhen', "No when context"),
-			isString(keybindingItem.source) ? keybindingItem.source : keybindingItem.source.description ?? keybindingItem.source.identifier.value,
+			keybindingItem.keybinding?.getAriaLabel() || localize('noKeybinding', 'No keybinding assigned'),
+			keybindingItem.when ? keybindingItem.when : localize('noWhen', 'No when context'),
+			isString(keybindingItem.source) ? keybindingItem.source : (keybindingItem.source.description ?? keybindingItem.source.identifier.value)
 		];
 		if (this.configurationService.getValue(AccessibilityVerbositySettingId.KeybindingsEditor)) {
-			const kbEditorAriaLabel = localize('keyboard shortcuts aria label', "use space or enter to change the keybinding.");
+			const kbEditorAriaLabel = localize('keyboard shortcuts aria label', 'use space or enter to change the keybinding.');
 			ariaLabel.push(kbEditorAriaLabel);
 		}
 		return ariaLabel.join(', ');
@@ -1276,35 +1416,45 @@ registerColor('keybindingTable.rowsBackground', tableOddRowsBackgroundColor, 'Ba
 registerThemingParticipant((theme: IColorTheme, collector: ICssStyleCollector) => {
 	const foregroundColor = theme.getColor(foreground);
 	if (foregroundColor) {
-		const whenForegroundColor = foregroundColor.transparent(.8).makeOpaque(WORKBENCH_BACKGROUND(theme));
-		collector.addRule(`.keybindings-editor > .keybindings-body > .keybindings-table-container .monaco-table .monaco-table-tr .monaco-table-td .code { color: ${whenForegroundColor}; }`);
+		const whenForegroundColor = foregroundColor.transparent(0.8).makeOpaque(WORKBENCH_BACKGROUND(theme));
+		collector.addRule(
+			`.keybindings-editor > .keybindings-body > .keybindings-table-container .monaco-table .monaco-table-tr .monaco-table-td .code { color: ${whenForegroundColor}; }`
+		);
 	}
 
 	const listActiveSelectionForegroundColor = theme.getColor(listActiveSelectionForeground);
 	const listActiveSelectionBackgroundColor = theme.getColor(listActiveSelectionBackground);
 	if (listActiveSelectionForegroundColor && listActiveSelectionBackgroundColor) {
-		const whenForegroundColor = listActiveSelectionForegroundColor.transparent(.8).makeOpaque(listActiveSelectionBackgroundColor);
-		collector.addRule(`.keybindings-editor > .keybindings-body > .keybindings-table-container .monaco-table.focused .monaco-list-row.selected .monaco-table-tr .monaco-table-td .code { color: ${whenForegroundColor}; }`);
+		const whenForegroundColor = listActiveSelectionForegroundColor.transparent(0.8).makeOpaque(listActiveSelectionBackgroundColor);
+		collector.addRule(
+			`.keybindings-editor > .keybindings-body > .keybindings-table-container .monaco-table.focused .monaco-list-row.selected .monaco-table-tr .monaco-table-td .code { color: ${whenForegroundColor}; }`
+		);
 	}
 
 	const listInactiveSelectionForegroundColor = theme.getColor(listInactiveSelectionForeground);
 	const listInactiveSelectionBackgroundColor = theme.getColor(listInactiveSelectionBackground);
 	if (listInactiveSelectionForegroundColor && listInactiveSelectionBackgroundColor) {
-		const whenForegroundColor = listInactiveSelectionForegroundColor.transparent(.8).makeOpaque(listInactiveSelectionBackgroundColor);
-		collector.addRule(`.keybindings-editor > .keybindings-body > .keybindings-table-container .monaco-table .monaco-list-row.selected .monaco-table-tr .monaco-table-td .code { color: ${whenForegroundColor}; }`);
+		const whenForegroundColor = listInactiveSelectionForegroundColor.transparent(0.8).makeOpaque(listInactiveSelectionBackgroundColor);
+		collector.addRule(
+			`.keybindings-editor > .keybindings-body > .keybindings-table-container .monaco-table .monaco-list-row.selected .monaco-table-tr .monaco-table-td .code { color: ${whenForegroundColor}; }`
+		);
 	}
 
 	const listFocusForegroundColor = theme.getColor(listFocusForeground);
 	const listFocusBackgroundColor = theme.getColor(listFocusBackground);
 	if (listFocusForegroundColor && listFocusBackgroundColor) {
-		const whenForegroundColor = listFocusForegroundColor.transparent(.8).makeOpaque(listFocusBackgroundColor);
-		collector.addRule(`.keybindings-editor > .keybindings-body > .keybindings-table-container .monaco-table.focused .monaco-list-row.focused .monaco-table-tr .monaco-table-td .code { color: ${whenForegroundColor}; }`);
+		const whenForegroundColor = listFocusForegroundColor.transparent(0.8).makeOpaque(listFocusBackgroundColor);
+		collector.addRule(
+			`.keybindings-editor > .keybindings-body > .keybindings-table-container .monaco-table.focused .monaco-list-row.focused .monaco-table-tr .monaco-table-td .code { color: ${whenForegroundColor}; }`
+		);
 	}
 
 	const listHoverForegroundColor = theme.getColor(listHoverForeground);
 	const listHoverBackgroundColor = theme.getColor(listHoverBackground);
 	if (listHoverForegroundColor && listHoverBackgroundColor) {
-		const whenForegroundColor = listHoverForegroundColor.transparent(.8).makeOpaque(listHoverBackgroundColor);
-		collector.addRule(`.keybindings-editor > .keybindings-body > .keybindings-table-container .monaco-table.focused .monaco-list-row:hover:not(.focused):not(.selected) .monaco-table-tr .monaco-table-td .code { color: ${whenForegroundColor}; }`);
+		const whenForegroundColor = listHoverForegroundColor.transparent(0.8).makeOpaque(listHoverBackgroundColor);
+		collector.addRule(
+			`.keybindings-editor > .keybindings-body > .keybindings-table-container .monaco-table.focused .monaco-list-row:hover:not(.focused):not(.selected) .monaco-table-tr .monaco-table-td .code { color: ${whenForegroundColor}; }`
+		);
 	}
 });

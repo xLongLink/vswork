@@ -21,7 +21,13 @@ import { ContextKeyExpr } from '../../../../platform/contextkey/common/contextke
 import { canMoveModalEditorToEditorArea, IEditorOptions, IResourceEditorInput, ITextEditorOptions } from '../../../../platform/editor/common/editor.js';
 import { IInstantiationService, ServicesAccessor } from '../../../../platform/instantiation/common/instantiation.js';
 import { KeybindingWeight, KeybindingsRegistry } from '../../../../platform/keybinding/common/keybindingsRegistry.js';
-import { IListService, IOpenEvent, RawWorkbenchListFocusContextKey, WorkbenchTreeFindOpen, WorkbenchTreeStickyScrollFocused } from '../../../../platform/list/browser/listService.js';
+import {
+	IListService,
+	IOpenEvent,
+	RawWorkbenchListFocusContextKey,
+	WorkbenchTreeFindOpen,
+	WorkbenchTreeStickyScrollFocused
+} from '../../../../platform/list/browser/listService.js';
 import { IOpenerService } from '../../../../platform/opener/common/opener.js';
 import { IQuickInputService } from '../../../../platform/quickinput/common/quickInput.js';
 import { inQuickInputContext } from '../../../../platform/quickinput/browser/quickInput.js';
@@ -29,13 +35,46 @@ import { ITelemetryService } from '../../../../platform/telemetry/common/telemet
 import { ActiveGroupEditorsByMostRecentlyUsedQuickAccess } from './editorQuickAccess.js';
 import { SideBySideEditor } from './sideBySideEditor.js';
 import { TextDiffEditor } from './textDiffEditor.js';
-import { ActiveEditorCanSplitInGroupContext, ActiveEditorGroupEmptyContext, ActiveEditorGroupLockedContext, ActiveEditorStickyContext, EditorPartModalCanMaximizeContext, EditorPartModalCanMoveToEditorAreaContext, EditorPartModalContext, EditorPartModalMaximizedContext, EditorPartModalNavigationContext, EditorPartModalSidebarContext, IsSessionsWindowContext, MultipleEditorGroupsContext, SideBySideEditorActiveContext, TextCompareEditorActiveContext } from '../../../common/contextkeys.js';
-import { CloseDirection, EditorInputCapabilities, EditorsOrder, IResourceDiffEditorInput, IUntitledTextResourceEditorInput, isDiffEditorInput, isEditorInputWithOptionsAndGroup } from '../../../common/editor.js';
+import {
+	ActiveEditorCanSplitInGroupContext,
+	ActiveEditorGroupEmptyContext,
+	ActiveEditorGroupLockedContext,
+	ActiveEditorStickyContext,
+	EditorPartModalCanMaximizeContext,
+	EditorPartModalCanMoveToEditorAreaContext,
+	EditorPartModalContext,
+	EditorPartModalMaximizedContext,
+	EditorPartModalNavigationContext,
+	EditorPartModalSidebarContext,
+	IsSessionsWindowContext,
+	MultipleEditorGroupsContext,
+	SideBySideEditorActiveContext,
+	TextCompareEditorActiveContext
+} from '../../../common/contextkeys.js';
+import {
+	CloseDirection,
+	EditorInputCapabilities,
+	EditorsOrder,
+	IResourceDiffEditorInput,
+	IUntitledTextResourceEditorInput,
+	isDiffEditorInput,
+	isEditorInputWithOptionsAndGroup
+} from '../../../common/editor.js';
 import { IMultiDiffEditorOptions } from '../../../../editor/common/multiDiffEditor.js';
 import { EditorInput } from '../../../common/editor/editorInput.js';
 import { SideBySideEditorInput } from '../../../common/editor/sideBySideEditorInput.js';
 import { EditorGroupColumn, columnToEditorGroup } from '../../../services/editor/common/editorGroupColumn.js';
-import { EditorGroupLayout, GroupDirection, GroupLocation, GroupsOrder, IEditorGroup, IEditorGroupsService, IEditorReplacement, IModalEditorPart, preferredSideBySideGroupDirection } from '../../../services/editor/common/editorGroupsService.js';
+import {
+	EditorGroupLayout,
+	GroupDirection,
+	GroupLocation,
+	GroupsOrder,
+	IEditorGroup,
+	IEditorGroupsService,
+	IEditorReplacement,
+	IModalEditorPart,
+	preferredSideBySideGroupDirection
+} from '../../../services/editor/common/editorGroupsService.js';
 import { mainWindow } from '../../../../base/browser/window.js';
 import { IEditorResolverService } from '../../../services/editor/common/editorResolverService.js';
 import { OpenWithEditorPicker } from '../../../services/editor/browser/openWithEditorPicker.js';
@@ -161,7 +200,6 @@ const isSelectedEditorsMoveCopyArg = function (arg: SelectedEditorsMoveCopyArgum
 };
 
 function registerEditorMoveCopyCommand(): void {
-
 	const moveCopyJSONSchema: IJSONSchema = {
 		'type': 'object',
 		'required': ['to'],
@@ -187,11 +225,14 @@ function registerEditorMoveCopyCommand(): void {
 		primary: 0,
 		handler: (accessor, args) => moveCopySelectedEditors(true, args as SelectedEditorsMoveCopyArguments | undefined, accessor),
 		metadata: {
-			description: localize('editorCommand.activeEditorMove.description', "Move the active editor by tabs or groups"),
+			description: localize('editorCommand.activeEditorMove.description', 'Move the active editor by tabs or groups'),
 			args: [
 				{
-					name: localize('editorCommand.activeEditorMove.arg.name', "Active editor move argument"),
-					description: localize('editorCommand.activeEditorMove.arg.description', "Argument Properties:\n\t* 'to': String value providing where to move.\n\t* 'by': String value providing the unit for move (by tab or by group).\n\t* 'value': Number value providing how many positions or an absolute position to move."),
+					name: localize('editorCommand.activeEditorMove.arg.name', 'Active editor move argument'),
+					description: localize(
+						'editorCommand.activeEditorMove.arg.description',
+						"Argument Properties:\n\t* 'to': String value providing where to move.\n\t* 'by': String value providing the unit for move (by tab or by group).\n\t* 'value': Number value providing how many positions or an absolute position to move."
+					),
 					constraint: isSelectedEditorsMoveCopyArg,
 					schema: moveCopyJSONSchema
 				}
@@ -206,11 +247,14 @@ function registerEditorMoveCopyCommand(): void {
 		primary: 0,
 		handler: (accessor, args) => moveCopySelectedEditors(false, args as SelectedEditorsMoveCopyArguments | undefined, accessor),
 		metadata: {
-			description: localize('editorCommand.activeEditorCopy.description', "Copy the active editor by groups"),
+			description: localize('editorCommand.activeEditorCopy.description', 'Copy the active editor by groups'),
 			args: [
 				{
-					name: localize('editorCommand.activeEditorCopy.arg.name', "Active editor copy argument"),
-					description: localize('editorCommand.activeEditorCopy.arg.description', "Argument Properties:\n\t* 'to': String value providing where to copy.\n\t* 'value': Number value providing how many positions or an absolute position to copy."),
+					name: localize('editorCommand.activeEditorCopy.arg.name', 'Active editor copy argument'),
+					description: localize(
+						'editorCommand.activeEditorCopy.arg.description',
+						"Argument Properties:\n\t* 'to': String value providing where to copy.\n\t* 'value': Number value providing how many positions or an absolute position to copy."
+					),
 					constraint: isSelectedEditorsMoveCopyArg,
 					schema: moveCopyJSONSchema
 				}
@@ -292,7 +336,13 @@ function registerEditorMoveCopyCommand(): void {
 		group.moveEditor(editor, group, { index });
 	}
 
-	function moveCopyEditorsToGroup(isMove: boolean, args: SelectedEditorsMoveCopyArguments, sourceGroup: IEditorGroup, editors: EditorInput[], accessor: ServicesAccessor): void {
+	function moveCopyEditorsToGroup(
+		isMove: boolean,
+		args: SelectedEditorsMoveCopyArguments,
+		sourceGroup: IEditorGroup,
+		editors: EditorInput[],
+		accessor: ServicesAccessor
+	): void {
 		const editorGroupsService = accessor.get(IEditorGroupsService);
 		const configurationService = accessor.get(IConfigurationService);
 
@@ -332,7 +382,8 @@ function registerEditorMoveCopyCommand(): void {
 			case 'previous':
 				targetGroup = editorGroupsService.findGroup({ location: GroupLocation.PREVIOUS }, sourceGroup);
 				if (!targetGroup) {
-					const oppositeDirection = preferredSideBySideGroupDirection(configurationService) === GroupDirection.RIGHT ? GroupDirection.LEFT : GroupDirection.UP;
+					const oppositeDirection =
+						preferredSideBySideGroupDirection(configurationService) === GroupDirection.RIGHT ? GroupDirection.LEFT : GroupDirection.UP;
 					targetGroup = editorGroupsService.addGroup(sourceGroup, oppositeDirection);
 				}
 				break;
@@ -343,7 +394,7 @@ function registerEditorMoveCopyCommand(): void {
 				}
 				break;
 			case 'center':
-				targetGroup = editorGroupsService.getGroups(GroupsOrder.GRID_APPEARANCE)[(editorGroupsService.count / 2) - 1];
+				targetGroup = editorGroupsService.getGroups(GroupsOrder.GRID_APPEARANCE)[editorGroupsService.count / 2 - 1];
 				break;
 			case 'position':
 				targetGroup = editorGroupsService.getGroups(GroupsOrder.GRID_APPEARANCE)[(args.value ?? 1) - 1];
@@ -364,7 +415,6 @@ function registerEditorMoveCopyCommand(): void {
 }
 
 function registerEditorGroupsLayoutCommands(): void {
-
 	function applyEditorLayout(accessor: ServicesAccessor, layout: EditorGroupLayout): void {
 		if (!layout || typeof layout !== 'object') {
 			return;
@@ -390,29 +440,28 @@ function registerEditorGroupsLayoutCommands(): void {
 					A layout representing 3 rows and 1 column: { orientation: 1, groups: [{}, {}, {}] }.
 					A layout representing 3 rows and 1 column in which the second row has 2 columns: { orientation: 1, groups: [{}, { groups: [{}, {}] }, {}] }
 					`,
-			args: [{
-				name: 'args',
-				schema: {
-					'type': 'object',
-					'required': ['groups'],
-					'properties': {
-						'orientation': {
-							'type': 'number',
-							'default': 0,
-							'description': `The orientation of the root group in the layout. 0 for horizontal, 1 for vertical.`,
-							'enum': [0, 1],
-							'enumDescriptions': [
-								localize('editorGroupLayout.horizontal', "Horizontal"),
-								localize('editorGroupLayout.vertical', "Vertical")
-							],
-						},
-						'groups': {
-							'$ref': '#/definitions/editorGroupsSchema',
-							'default': [{}, {}]
+			args: [
+				{
+					name: 'args',
+					schema: {
+						'type': 'object',
+						'required': ['groups'],
+						'properties': {
+							'orientation': {
+								'type': 'number',
+								'default': 0,
+								'description': `The orientation of the root group in the layout. 0 for horizontal, 1 for vertical.`,
+								'enum': [0, 1],
+								'enumDescriptions': [localize('editorGroupLayout.horizontal', 'Horizontal'), localize('editorGroupLayout.vertical', 'Vertical')]
+							},
+							'groups': {
+								'$ref': '#/definitions/editorGroupsSchema',
+								'default': [{}, {}]
+							}
 						}
 					}
 				}
-			}]
+			]
 		}
 	});
 
@@ -432,16 +481,16 @@ function registerEditorGroupsLayoutCommands(): void {
 }
 
 function registerOpenEditorAPICommands(): void {
-
-	function mixinContext(context: IOpenEvent<unknown> | undefined, options: ITextEditorOptions | undefined, column: EditorGroupColumn | undefined): [ITextEditorOptions | undefined, EditorGroupColumn | undefined] {
+	function mixinContext(
+		context: IOpenEvent<unknown> | undefined,
+		options: ITextEditorOptions | undefined,
+		column: EditorGroupColumn | undefined
+	): [ITextEditorOptions | undefined, EditorGroupColumn | undefined] {
 		if (!context) {
 			return [options, column];
 		}
 
-		return [
-			{ ...context.editorOptions, ...(options ?? Object.create(null)) },
-			context.sideBySide ? SIDE_GROUP : column
-		];
+		return [{ ...context.editorOptions, ...(options ?? Object.create(null)) }, context.sideBySide ? SIDE_GROUP : column];
 	}
 
 	// partial, renderer-side API command to open editor only supporting
@@ -458,50 +507,59 @@ function registerOpenEditorAPICommands(): void {
 		}
 	});
 
-	CommandsRegistry.registerCommand(API_OPEN_EDITOR_COMMAND_ID, async function (accessor: ServicesAccessor, resourceArg: UriComponents | string, columnAndOptions?: [EditorGroupColumn?, ITextEditorOptions?], label?: string, context?: IOpenEvent<unknown>) {
-		const editorService = accessor.get(IEditorService);
-		const editorGroupsService = accessor.get(IEditorGroupsService);
-		const openerService = accessor.get(IOpenerService);
-		const pathService = accessor.get(IPathService);
-		const configurationService = accessor.get(IConfigurationService);
-		const untitledTextEditorService = accessor.get(IUntitledTextEditorService);
+	CommandsRegistry.registerCommand(
+		API_OPEN_EDITOR_COMMAND_ID,
+		async function (
+			accessor: ServicesAccessor,
+			resourceArg: UriComponents | string,
+			columnAndOptions?: [EditorGroupColumn?, ITextEditorOptions?],
+			label?: string,
+			context?: IOpenEvent<unknown>
+		) {
+			const editorService = accessor.get(IEditorService);
+			const editorGroupsService = accessor.get(IEditorGroupsService);
+			const openerService = accessor.get(IOpenerService);
+			const pathService = accessor.get(IPathService);
+			const configurationService = accessor.get(IConfigurationService);
+			const untitledTextEditorService = accessor.get(IUntitledTextEditorService);
 
-		const resourceOrString = typeof resourceArg === 'string' ? resourceArg : URI.from(resourceArg, true);
-		const [columnArg, optionsArg] = columnAndOptions ?? [];
+			const resourceOrString = typeof resourceArg === 'string' ? resourceArg : URI.from(resourceArg, true);
+			const [columnArg, optionsArg] = columnAndOptions ?? [];
 
-		// use editor options or editor view column or resource scheme
-		// as a hint to use the editor service for opening directly
-		if (optionsArg || typeof columnArg === 'number' || matchesScheme(resourceOrString, Schemas.untitled)) {
-			const [options, column] = mixinContext(context, optionsArg, columnArg);
-			const resource = URI.isUri(resourceOrString) ? resourceOrString : URI.parse(resourceOrString);
+			// use editor options or editor view column or resource scheme
+			// as a hint to use the editor service for opening directly
+			if (optionsArg || typeof columnArg === 'number' || matchesScheme(resourceOrString, Schemas.untitled)) {
+				const [options, column] = mixinContext(context, optionsArg, columnArg);
+				const resource = URI.isUri(resourceOrString) ? resourceOrString : URI.parse(resourceOrString);
 
-			let input: IResourceEditorInput | IUntitledTextResourceEditorInput;
-			if (untitledTextEditorService.isUntitledWithAssociatedResource(resource)) {
-				// special case for untitled: we are getting a resource with meaningful
-				// path from an extension to use for the untitled editor. as such, we
-				// have to assume it as an associated resource to use when saving. we
-				// do so by setting the `forceUntitled: true` and changing the scheme
-				// to a file based one. the untitled editor service takes care to
-				// associate the path properly then.
-				input = { resource: resource.with({ scheme: pathService.defaultUriScheme }), forceUntitled: true, options, label };
-			} else {
-				// use any other resource as is
-				input = { resource, options, label };
+				let input: IResourceEditorInput | IUntitledTextResourceEditorInput;
+				if (untitledTextEditorService.isUntitledWithAssociatedResource(resource)) {
+					// special case for untitled: we are getting a resource with meaningful
+					// path from an extension to use for the untitled editor. as such, we
+					// have to assume it as an associated resource to use when saving. we
+					// do so by setting the `forceUntitled: true` and changing the scheme
+					// to a file based one. the untitled editor service takes care to
+					// associate the path properly then.
+					input = { resource: resource.with({ scheme: pathService.defaultUriScheme }), forceUntitled: true, options, label };
+				} else {
+					// use any other resource as is
+					input = { resource, options, label };
+				}
+
+				await editorService.openEditor(input, columnToEditorGroup(editorGroupsService, configurationService, column));
 			}
 
-			await editorService.openEditor(input, columnToEditorGroup(editorGroupsService, configurationService, column));
-		}
+			// do not allow to execute commands from here
+			else if (matchesScheme(resourceOrString, Schemas.command)) {
+				return;
+			}
 
-		// do not allow to execute commands from here
-		else if (matchesScheme(resourceOrString, Schemas.command)) {
-			return;
+			// finally, delegate to opener service
+			else {
+				await openerService.open(resourceOrString, { openToSide: context?.sideBySide, editorOptions: context?.editorOptions });
+			}
 		}
-
-		// finally, delegate to opener service
-		else {
-			await openerService.open(resourceOrString, { openToSide: context?.sideBySide, editorOptions: context?.editorOptions });
-		}
-	});
+	);
 
 	// partial, renderer-side API command to open diff editor only supporting
 	// arguments that do not need to be converted from the extension host
@@ -516,46 +574,65 @@ function registerOpenEditorAPICommands(): void {
 			args: [
 				{ name: 'left', description: 'Left-hand side resource of the diff editor' },
 				{ name: 'right', description: 'Right-hand side resource of the diff editor' },
-				{ name: 'title', description: 'Human readable title for the diff editor' },
+				{ name: 'title', description: 'Human readable title for the diff editor' }
 			]
 		}
 	});
 
-	CommandsRegistry.registerCommand(API_OPEN_DIFF_EDITOR_COMMAND_ID, async function (accessor: ServicesAccessor, originalResource: UriComponents, modifiedResource: UriComponents, labelAndOrDescription?: string | { label: string; description: string }, columnAndOptions?: [EditorGroupColumn?, ITextEditorOptions?], context?: IOpenEvent<unknown>) {
-		const editorService = accessor.get(IEditorService);
-		const editorGroupsService = accessor.get(IEditorGroupsService);
-		const configurationService = accessor.get(IConfigurationService);
+	CommandsRegistry.registerCommand(
+		API_OPEN_DIFF_EDITOR_COMMAND_ID,
+		async function (
+			accessor: ServicesAccessor,
+			originalResource: UriComponents,
+			modifiedResource: UriComponents,
+			labelAndOrDescription?: string | { label: string; description: string },
+			columnAndOptions?: [EditorGroupColumn?, ITextEditorOptions?],
+			context?: IOpenEvent<unknown>
+		) {
+			const editorService = accessor.get(IEditorService);
+			const editorGroupsService = accessor.get(IEditorGroupsService);
+			const configurationService = accessor.get(IConfigurationService);
 
-		const [columnArg, optionsArg] = columnAndOptions ?? [];
-		const [options, column] = mixinContext(context, optionsArg, columnArg);
+			const [columnArg, optionsArg] = columnAndOptions ?? [];
+			const [options, column] = mixinContext(context, optionsArg, columnArg);
 
-		let label: string | undefined = undefined;
-		let description: string | undefined = undefined;
-		if (typeof labelAndOrDescription === 'string') {
-			label = labelAndOrDescription;
-		} else if (labelAndOrDescription) {
-			label = labelAndOrDescription.label;
-			description = labelAndOrDescription.description;
+			let label: string | undefined = undefined;
+			let description: string | undefined = undefined;
+			if (typeof labelAndOrDescription === 'string') {
+				label = labelAndOrDescription;
+			} else if (labelAndOrDescription) {
+				label = labelAndOrDescription.label;
+				description = labelAndOrDescription.description;
+			}
+
+			await editorService.openEditor(
+				{
+					original: { resource: URI.from(originalResource, true) },
+					modified: { resource: URI.from(modifiedResource, true) },
+					label,
+					description,
+					options
+				},
+				columnToEditorGroup(editorGroupsService, configurationService, column)
+			);
 		}
+	);
 
-		await editorService.openEditor({
-			original: { resource: URI.from(originalResource, true) },
-			modified: { resource: URI.from(modifiedResource, true) },
-			label,
-			description,
-			options
-		}, columnToEditorGroup(editorGroupsService, configurationService, column));
-	});
+	CommandsRegistry.registerCommand(
+		API_OPEN_WITH_EDITOR_COMMAND_ID,
+		async (accessor: ServicesAccessor, resource: UriComponents, id: string, columnAndOptions?: [EditorGroupColumn?, ITextEditorOptions?]) => {
+			const editorService = accessor.get(IEditorService);
+			const editorGroupsService = accessor.get(IEditorGroupsService);
+			const configurationService = accessor.get(IConfigurationService);
 
-	CommandsRegistry.registerCommand(API_OPEN_WITH_EDITOR_COMMAND_ID, async (accessor: ServicesAccessor, resource: UriComponents, id: string, columnAndOptions?: [EditorGroupColumn?, ITextEditorOptions?]) => {
-		const editorService = accessor.get(IEditorService);
-		const editorGroupsService = accessor.get(IEditorGroupsService);
-		const configurationService = accessor.get(IConfigurationService);
+			const [columnArg, optionsArg] = columnAndOptions ?? [];
 
-		const [columnArg, optionsArg] = columnAndOptions ?? [];
-
-		await editorService.openEditor({ resource: URI.from(resource, true), options: { pinned: true, ...optionsArg, override: id } }, columnToEditorGroup(editorGroupsService, configurationService, columnArg));
-	});
+			await editorService.openEditor(
+				{ resource: URI.from(resource, true), options: { pinned: true, ...optionsArg, override: id } },
+				columnToEditorGroup(editorGroupsService, configurationService, columnArg)
+			);
+		}
+	);
 
 	// partial, renderer-side API command to open diff editor only supporting
 	// arguments that do not need to be converted from the extension host
@@ -574,25 +651,31 @@ function registerOpenEditorAPICommands(): void {
 		}
 	});
 
-	CommandsRegistry.registerCommand('_workbench.changes', async (accessor: ServicesAccessor, title: string, resources: [UriComponents, UriComponents?, UriComponents?][]) => {
-		const editorService = accessor.get(IEditorService);
+	CommandsRegistry.registerCommand(
+		'_workbench.changes',
+		async (accessor: ServicesAccessor, title: string, resources: [UriComponents, UriComponents?, UriComponents?][]) => {
+			const editorService = accessor.get(IEditorService);
 
-		const editor: (IResourceDiffEditorInput & { resource: URI })[] = [];
-		for (const [label, original, modified] of resources) {
-			editor.push({
-				resource: URI.revive(label),
-				original: { resource: URI.revive(original) },
-				modified: { resource: URI.revive(modified) },
-			});
+			const editor: (IResourceDiffEditorInput & { resource: URI })[] = [];
+			for (const [label, original, modified] of resources) {
+				editor.push({
+					resource: URI.revive(label),
+					original: { resource: URI.revive(original) },
+					modified: { resource: URI.revive(modified) }
+				});
+			}
+
+			await editorService.openEditor({ resources: editor, label: title });
 		}
-
-		await editorService.openEditor({ resources: editor, label: title });
-	});
+	);
 
 	CommandsRegistry.registerCommand('_workbench.openMultiDiffEditor', async (accessor: ServicesAccessor, options: OpenMultiFileDiffEditorOptions) => {
 		const editorService = accessor.get(IEditorService);
 
-		const resources = options.resources?.map(r => ({ original: { resource: URI.revive(r.originalUri) }, modified: { resource: URI.revive(r.modifiedUri) } }));
+		const resources = options.resources?.map(r => ({
+			original: { resource: URI.revive(r.originalUri) },
+			modified: { resource: URI.revive(r.modifiedUri) }
+		}));
 
 		const revealUri = options.reveal?.modifiedUri ? URI.revive(options.reveal.modifiedUri) : undefined;
 		const revealResource = revealUri && resources ? resources.find(r => isEqual(r.modified.resource, revealUri)) : undefined;
@@ -601,22 +684,24 @@ function registerOpenEditorAPICommands(): void {
 		}
 
 		const multiDiffEditorOptions: IMultiDiffEditorOptions = {
-			viewState: revealResource ? {
-				revealData: {
-					resource: {
-						original: revealResource.original.resource,
-						modified: revealResource.modified.resource,
-					},
-					range: options.reveal?.range,
-				}
-			} : undefined
+			viewState: revealResource
+				? {
+						revealData: {
+							resource: {
+								original: revealResource.original.resource,
+								modified: revealResource.modified.resource
+							},
+							range: options.reveal?.range
+						}
+					}
+				: undefined
 		};
 
 		await editorService.openEditor({
 			multiDiffSource: options.multiDiffSourceUri ? URI.revive(options.multiDiffSourceUri) : undefined,
 			resources,
 			label: options.title,
-			options: multiDiffEditorOptions,
+			options: multiDiffEditorOptions
 		});
 	});
 }
@@ -666,16 +751,26 @@ function registerOpenEditorAtIndexCommands(): void {
 
 	function toKeyCode(index: number): KeyCode {
 		switch (index) {
-			case 0: return KeyCode.Digit0;
-			case 1: return KeyCode.Digit1;
-			case 2: return KeyCode.Digit2;
-			case 3: return KeyCode.Digit3;
-			case 4: return KeyCode.Digit4;
-			case 5: return KeyCode.Digit5;
-			case 6: return KeyCode.Digit6;
-			case 7: return KeyCode.Digit7;
-			case 8: return KeyCode.Digit8;
-			case 9: return KeyCode.Digit9;
+			case 0:
+				return KeyCode.Digit0;
+			case 1:
+				return KeyCode.Digit1;
+			case 2:
+				return KeyCode.Digit2;
+			case 3:
+				return KeyCode.Digit3;
+			case 4:
+				return KeyCode.Digit4;
+			case 5:
+				return KeyCode.Digit5;
+			case 6:
+				return KeyCode.Digit6;
+			case 7:
+				return KeyCode.Digit7;
+			case 8:
+				return KeyCode.Digit8;
+			case 9:
+				return KeyCode.Digit9;
 		}
 
 		throw new Error('invalid index');
@@ -683,7 +778,6 @@ function registerOpenEditorAtIndexCommands(): void {
 }
 
 function registerFocusEditorGroupAtIndexCommands(): void {
-
 	// Keybindings to focus a specific group (2-8) in the editor area
 	for (let groupIndex = 1; groupIndex < 8; groupIndex++) {
 		KeybindingsRegistry.registerCommandAndKeybindingRule({
@@ -725,13 +819,20 @@ function registerFocusEditorGroupAtIndexCommands(): void {
 
 	function toCommandId(index: number): string {
 		switch (index) {
-			case 1: return 'workbench.action.focusSecondEditorGroup';
-			case 2: return 'workbench.action.focusThirdEditorGroup';
-			case 3: return 'workbench.action.focusFourthEditorGroup';
-			case 4: return 'workbench.action.focusFifthEditorGroup';
-			case 5: return 'workbench.action.focusSixthEditorGroup';
-			case 6: return 'workbench.action.focusSeventhEditorGroup';
-			case 7: return 'workbench.action.focusEighthEditorGroup';
+			case 1:
+				return 'workbench.action.focusSecondEditorGroup';
+			case 2:
+				return 'workbench.action.focusThirdEditorGroup';
+			case 3:
+				return 'workbench.action.focusFourthEditorGroup';
+			case 4:
+				return 'workbench.action.focusFifthEditorGroup';
+			case 5:
+				return 'workbench.action.focusSixthEditorGroup';
+			case 6:
+				return 'workbench.action.focusSeventhEditorGroup';
+			case 7:
+				return 'workbench.action.focusEighthEditorGroup';
 		}
 
 		throw new Error('Invalid index');
@@ -739,13 +840,20 @@ function registerFocusEditorGroupAtIndexCommands(): void {
 
 	function toKeyCode(index: number): KeyCode {
 		switch (index) {
-			case 1: return KeyCode.Digit2;
-			case 2: return KeyCode.Digit3;
-			case 3: return KeyCode.Digit4;
-			case 4: return KeyCode.Digit5;
-			case 5: return KeyCode.Digit6;
-			case 6: return KeyCode.Digit7;
-			case 7: return KeyCode.Digit8;
+			case 1:
+				return KeyCode.Digit2;
+			case 2:
+				return KeyCode.Digit3;
+			case 3:
+				return KeyCode.Digit4;
+			case 4:
+				return KeyCode.Digit5;
+			case 5:
+				return KeyCode.Digit6;
+			case 6:
+				return KeyCode.Digit7;
+			case 7:
+				return KeyCode.Digit8;
 		}
 
 		throw new Error('Invalid index');
@@ -763,7 +871,6 @@ export function splitEditor(editorGroupsService: IEditorGroupsService, direction
 	const newGroup = editorGroupsService.addGroup(group, direction);
 
 	for (const editorToCopy of editors) {
-
 		// Split editor (if it can be split)
 		if (editorToCopy && !editorToCopy.hasCapability(EditorInputCapabilities.Singleton)) {
 			group.copyEditor(editorToCopy, newGroup, { preserveFocus });
@@ -789,7 +896,6 @@ function registerSplitEditorCommands() {
 }
 
 function registerCloseEditorCommands() {
-
 	// A special handler for "Close Editor" depending on context
 	// - keybindining: do not close sticky editors, rather open the next non-sticky editor
 	// - menu: always close editor, even sticky ones
@@ -803,7 +909,9 @@ function registerCloseEditorCommands() {
 		} else if (args.length) {
 			keepStickyEditors = false; // we have a context, as such this command was used e.g. from the tab context menu
 		} else {
-			keepStickyEditors = editorGroupsService.partOptions.preventPinnedEditorClose === 'keyboard' || editorGroupsService.partOptions.preventPinnedEditorClose === 'keyboardAndMouse'; // respect setting otherwise
+			keepStickyEditors =
+				editorGroupsService.partOptions.preventPinnedEditorClose === 'keyboard' ||
+				editorGroupsService.partOptions.preventPinnedEditorClose === 'keyboardAndMouse'; // respect setting otherwise
 		}
 
 		// Skip over sticky editor and select next if we are configured to do so
@@ -812,7 +920,6 @@ function registerCloseEditorCommands() {
 			const activeEditor = activeGroup.activeEditor;
 
 			if (activeEditor && activeGroup.isSticky(activeEditor)) {
-
 				// Open next recently active in same group
 				const nextNonStickyEditorInGroup = activeGroup.getEditors(EditorsOrder.MOST_RECENTLY_ACTIVE, { excludeSticky: true })[0];
 				if (nextNonStickyEditorInGroup) {
@@ -822,7 +929,9 @@ function registerCloseEditorCommands() {
 				// Open next recently active across all groups
 				const nextNonStickyEditorInAllGroups = editorService.getEditors(EditorsOrder.MOST_RECENTLY_ACTIVE, { excludeSticky: true })[0];
 				if (nextNonStickyEditorInAllGroups) {
-					return Promise.resolve(editorGroupsService.getGroup(nextNonStickyEditorInAllGroups.groupId)?.openEditor(nextNonStickyEditorInAllGroups.editor));
+					return Promise.resolve(
+						editorGroupsService.getGroup(nextNonStickyEditorInAllGroups.groupId)?.openEditor(nextNonStickyEditorInAllGroups.editor)
+					);
 				}
 			}
 		}
@@ -831,10 +940,12 @@ function registerCloseEditorCommands() {
 		const resolvedContext = resolveCommandsContext(args, accessor.get(IEditorService), accessor.get(IEditorGroupsService), accessor.get(IListService));
 		const preserveFocus = resolvedContext.preserveFocus;
 
-		return Promise.all(resolvedContext.groupedEditors.map(async ({ group, editors }) => {
-			const editorsToClose = editors.filter(editor => !keepStickyEditors || !group.isSticky(editor));
-			await group.closeEditors(editorsToClose, { preserveFocus });
-		}));
+		return Promise.all(
+			resolvedContext.groupedEditors.map(async ({ group, editors }) => {
+				const editorsToClose = editors.filter(editor => !keepStickyEditors || !group.isSticky(editor));
+				await group.closeEditors(editorsToClose, { preserveFocus });
+			})
+		);
 	}
 
 	KeybindingsRegistry.registerCommandAndKeybindingRule({
@@ -859,9 +970,11 @@ function registerCloseEditorCommands() {
 		primary: KeyChord(KeyMod.CtrlCmd | KeyCode.KeyK, KeyCode.KeyW),
 		handler: (accessor, ...args: unknown[]) => {
 			const resolvedContext = resolveCommandsContext(args, accessor.get(IEditorService), accessor.get(IEditorGroupsService), accessor.get(IListService));
-			return Promise.all(resolvedContext.groupedEditors.map(async ({ group }) => {
-				await group.closeAllEditors({ excludeSticky: true });
-			}));
+			return Promise.all(
+				resolvedContext.groupedEditors.map(async ({ group }) => {
+					await group.closeAllEditors({ excludeSticky: true });
+				})
+			);
 		}
 	});
 
@@ -888,9 +1001,11 @@ function registerCloseEditorCommands() {
 		primary: KeyChord(KeyMod.CtrlCmd | KeyCode.KeyK, KeyCode.KeyU),
 		handler: (accessor, ...args: unknown[]) => {
 			const resolvedContext = resolveCommandsContext(args, accessor.get(IEditorService), accessor.get(IEditorGroupsService), accessor.get(IListService));
-			return Promise.all(resolvedContext.groupedEditors.map(async ({ group }) => {
-				await group.closeEditors({ savedOnly: true, excludeSticky: true }, { preserveFocus: resolvedContext.preserveFocus });
-			}));
+			return Promise.all(
+				resolvedContext.groupedEditors.map(async ({ group }) => {
+					await group.closeEditors({ savedOnly: true, excludeSticky: true }, { preserveFocus: resolvedContext.preserveFocus });
+				})
+			);
 		}
 	});
 
@@ -903,17 +1018,19 @@ function registerCloseEditorCommands() {
 		handler: (accessor, ...args: unknown[]) => {
 			const resolvedContext = resolveCommandsContext(args, accessor.get(IEditorService), accessor.get(IEditorGroupsService), accessor.get(IListService));
 
-			return Promise.all(resolvedContext.groupedEditors.map(async ({ group, editors }) => {
-				const editorsToClose = group.getEditors(EditorsOrder.SEQUENTIAL, { excludeSticky: true }).filter(editor => !editors.includes(editor));
+			return Promise.all(
+				resolvedContext.groupedEditors.map(async ({ group, editors }) => {
+					const editorsToClose = group.getEditors(EditorsOrder.SEQUENTIAL, { excludeSticky: true }).filter(editor => !editors.includes(editor));
 
-				for (const editorToKeep of editors) {
-					if (editorToKeep) {
-						group.pinEditor(editorToKeep);
+					for (const editorToKeep of editors) {
+						if (editorToKeep) {
+							group.pinEditor(editorToKeep);
+						}
 					}
-				}
 
-				await group.closeEditors(editorsToClose, { preserveFocus: resolvedContext.preserveFocus });
-			}));
+					await group.closeEditors(editorsToClose, { preserveFocus: resolvedContext.preserveFocus });
+				})
+			);
 		}
 	});
 
@@ -930,7 +1047,10 @@ function registerCloseEditorCommands() {
 					group.pinEditor(group.activeEditor);
 				}
 
-				await group.closeEditors({ direction: CloseDirection.RIGHT, except: editors[0], excludeSticky: true }, { preserveFocus: resolvedContext.preserveFocus });
+				await group.closeEditors(
+					{ direction: CloseDirection.RIGHT, except: editors[0], excludeSticky: true },
+					{ preserveFocus: resolvedContext.preserveFocus }
+				);
 			}
 		}
 	});
@@ -1044,9 +1164,21 @@ function registerCloseEditorCommands() {
 					comment: 'Identify how a document is reopened';
 					scheme: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'File system provider scheme for the resource' };
 					ext: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'File extension for the resource' };
-					from: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The ID of the editor the resource is switched from if it is a known editor, \'other\' for any other editor, \'none\' if the editor has no ID' };
-					to: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The ID of the editor the resource is switched to if it is a known editor, \'other\' for any other editor, \'none\' if the editor has no ID' };
-					untitledDocumentId: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The untitledDocumentId of the untitledDocument events, if the resource is untitled' };
+					from: {
+						classification: 'SystemMetaData';
+						purpose: 'FeatureInsight';
+						comment: `The ID of the editor the resource is switched from if it is a known editor, 'other' for any other editor, 'none' if the editor has no ID`;
+					};
+					to: {
+						classification: 'SystemMetaData';
+						purpose: 'FeatureInsight';
+						comment: `The ID of the editor the resource is switched to if it is a known editor, 'other' for any other editor, 'none' if the editor has no ID`;
+					};
+					untitledDocumentId: {
+						classification: 'SystemMetaData';
+						purpose: 'FeatureInsight';
+						comment: 'The untitledDocumentId of the untitledDocument events, if the resource is untitled';
+					};
 				};
 
 				type WorkbenchEditorReopenEvent = {
@@ -1062,7 +1194,7 @@ function registerCloseEditorCommands() {
 					ext: editorToResolve.resource ? extname(editorToResolve.resource) : '',
 					from: getEditorTelemetryId(editor.editorId),
 					to: getEditorTelemetryId(resolvedEditor.editor.editorId),
-					untitledDocumentId: untitledDocumentTelemetryService.getUntitledDocumentId(editorToResolve.resource),
+					untitledDocumentId: untitledDocumentTelemetryService.getUntitledDocumentId(editorToResolve.resource)
 				});
 			}
 		}
@@ -1090,7 +1222,6 @@ function registerCloseEditorCommands() {
 }
 
 function registerFocusEditorGroupWihoutWrapCommands(): void {
-
 	const commands = [
 		{
 			id: FOCUS_LEFT_GROUP_WITHOUT_WRAP_COMMAND_ID,
@@ -1102,7 +1233,7 @@ function registerFocusEditorGroupWihoutWrapCommands(): void {
 		},
 		{
 			id: FOCUS_ABOVE_GROUP_WITHOUT_WRAP_COMMAND_ID,
-			direction: GroupDirection.UP,
+			direction: GroupDirection.UP
 		},
 		{
 			id: FOCUS_BELOW_GROUP_WITHOUT_WRAP_COMMAND_ID,
@@ -1114,14 +1245,14 @@ function registerFocusEditorGroupWihoutWrapCommands(): void {
 		CommandsRegistry.registerCommand(command.id, async (accessor: ServicesAccessor) => {
 			const editorGroupsService = accessor.get(IEditorGroupsService);
 
-			const group = editorGroupsService.findGroup({ direction: command.direction }, editorGroupsService.activeGroup, false) ?? editorGroupsService.activeGroup;
+			const group =
+				editorGroupsService.findGroup({ direction: command.direction }, editorGroupsService.activeGroup, false) ?? editorGroupsService.activeGroup;
 			group.focus();
 		});
 	}
 }
 
 function registerSplitEditorInGroupCommands(): void {
-
 	async function splitEditorInGroup(accessor: ServicesAccessor, resolvedContext: IResolvedEditorCommandsContext): Promise<void> {
 		const instantiationService = accessor.get(IInstantiationService);
 
@@ -1135,32 +1266,39 @@ function registerSplitEditorInGroupCommands(): void {
 			return;
 		}
 
-		await group.replaceEditors([{
-			editor,
-			replacement: instantiationService.createInstance(SideBySideEditorInput, undefined, undefined, editor, editor),
-			forceReplaceDirty: true
-		}]);
+		await group.replaceEditors([
+			{
+				editor,
+				replacement: instantiationService.createInstance(SideBySideEditorInput, undefined, undefined, editor, editor),
+				forceReplaceDirty: true
+			}
+		]);
 	}
 
-	registerAction2(class extends Action2 {
-		constructor() {
-			super({
-				id: SPLIT_EDITOR_IN_GROUP,
-				title: localize2('splitEditorInGroup', 'Split Editor in Group'),
-				category: Categories.View,
-				precondition: ActiveEditorCanSplitInGroupContext,
-				f1: true,
-				keybinding: {
-					weight: KeybindingWeight.WorkbenchContrib,
-					when: ActiveEditorCanSplitInGroupContext,
-					primary: KeyChord(KeyMod.CtrlCmd | KeyCode.KeyK, KeyMod.CtrlCmd | KeyMod.Shift | KeyCode.Backslash)
-				}
-			});
+	registerAction2(
+		class extends Action2 {
+			constructor() {
+				super({
+					id: SPLIT_EDITOR_IN_GROUP,
+					title: localize2('splitEditorInGroup', 'Split Editor in Group'),
+					category: Categories.View,
+					precondition: ActiveEditorCanSplitInGroupContext,
+					f1: true,
+					keybinding: {
+						weight: KeybindingWeight.WorkbenchContrib,
+						when: ActiveEditorCanSplitInGroupContext,
+						primary: KeyChord(KeyMod.CtrlCmd | KeyCode.KeyK, KeyMod.CtrlCmd | KeyMod.Shift | KeyCode.Backslash)
+					}
+				});
+			}
+			run(accessor: ServicesAccessor, ...args: unknown[]): Promise<void> {
+				return splitEditorInGroup(
+					accessor,
+					resolveCommandsContext(args, accessor.get(IEditorService), accessor.get(IEditorGroupsService), accessor.get(IListService))
+				);
+			}
 		}
-		run(accessor: ServicesAccessor, ...args: unknown[]): Promise<void> {
-			return splitEditorInGroup(accessor, resolveCommandsContext(args, accessor.get(IEditorService), accessor.get(IEditorGroupsService), accessor.get(IListService)));
-		}
-	});
+	);
 
 	async function joinEditorInGroup(resolvedContext: IResolvedEditorCommandsContext): Promise<void> {
 		if (!resolvedContext.groupedEditors.length) {
@@ -1188,163 +1326,182 @@ function registerSplitEditorInGroupCommands(): void {
 			}
 		}
 
-		await group.replaceEditors([{
-			editor,
-			replacement: editor.primary,
-			options
-		}]);
+		await group.replaceEditors([
+			{
+				editor,
+				replacement: editor.primary,
+				options
+			}
+		]);
 	}
 
-	registerAction2(class extends Action2 {
-		constructor() {
-			super({
-				id: JOIN_EDITOR_IN_GROUP,
-				title: localize2('joinEditorInGroup', 'Join Editor in Group'),
-				category: Categories.View,
-				precondition: SideBySideEditorActiveContext,
-				f1: true,
-				keybinding: {
-					weight: KeybindingWeight.WorkbenchContrib,
-					when: SideBySideEditorActiveContext,
-					primary: KeyChord(KeyMod.CtrlCmd | KeyCode.KeyK, KeyMod.CtrlCmd | KeyMod.Shift | KeyCode.Backslash)
+	registerAction2(
+		class extends Action2 {
+			constructor() {
+				super({
+					id: JOIN_EDITOR_IN_GROUP,
+					title: localize2('joinEditorInGroup', 'Join Editor in Group'),
+					category: Categories.View,
+					precondition: SideBySideEditorActiveContext,
+					f1: true,
+					keybinding: {
+						weight: KeybindingWeight.WorkbenchContrib,
+						when: SideBySideEditorActiveContext,
+						primary: KeyChord(KeyMod.CtrlCmd | KeyCode.KeyK, KeyMod.CtrlCmd | KeyMod.Shift | KeyCode.Backslash)
+					}
+				});
+			}
+			run(accessor: ServicesAccessor, ...args: unknown[]): Promise<void> {
+				return joinEditorInGroup(
+					resolveCommandsContext(args, accessor.get(IEditorService), accessor.get(IEditorGroupsService), accessor.get(IListService))
+				);
+			}
+		}
+	);
+
+	registerAction2(
+		class extends Action2 {
+			constructor() {
+				super({
+					id: TOGGLE_SPLIT_EDITOR_IN_GROUP,
+					title: localize2('toggleJoinEditorInGroup', 'Toggle Split Editor in Group'),
+					category: Categories.View,
+					precondition: ContextKeyExpr.or(ActiveEditorCanSplitInGroupContext, SideBySideEditorActiveContext),
+					f1: true
+				});
+			}
+			async run(accessor: ServicesAccessor, ...args: unknown[]): Promise<void> {
+				const resolvedContext = resolveCommandsContext(
+					args,
+					accessor.get(IEditorService),
+					accessor.get(IEditorGroupsService),
+					accessor.get(IListService)
+				);
+				if (!resolvedContext.groupedEditors.length) {
+					return;
 				}
-			});
-		}
-		run(accessor: ServicesAccessor, ...args: unknown[]): Promise<void> {
-			return joinEditorInGroup(resolveCommandsContext(args, accessor.get(IEditorService), accessor.get(IEditorGroupsService), accessor.get(IListService)));
-		}
-	});
 
-	registerAction2(class extends Action2 {
-		constructor() {
-			super({
-				id: TOGGLE_SPLIT_EDITOR_IN_GROUP,
-				title: localize2('toggleJoinEditorInGroup', 'Toggle Split Editor in Group'),
-				category: Categories.View,
-				precondition: ContextKeyExpr.or(ActiveEditorCanSplitInGroupContext, SideBySideEditorActiveContext),
-				f1: true
-			});
-		}
-		async run(accessor: ServicesAccessor, ...args: unknown[]): Promise<void> {
-			const resolvedContext = resolveCommandsContext(args, accessor.get(IEditorService), accessor.get(IEditorGroupsService), accessor.get(IListService));
-			if (!resolvedContext.groupedEditors.length) {
-				return;
-			}
+				const { editors } = resolvedContext.groupedEditors[0];
 
-			const { editors } = resolvedContext.groupedEditors[0];
-
-			if (editors[0] instanceof SideBySideEditorInput) {
-				await joinEditorInGroup(resolvedContext);
-			} else if (editors[0]) {
-				await splitEditorInGroup(accessor, resolvedContext);
+				if (editors[0] instanceof SideBySideEditorInput) {
+					await joinEditorInGroup(resolvedContext);
+				} else if (editors[0]) {
+					await splitEditorInGroup(accessor, resolvedContext);
+				}
 			}
 		}
-	});
+	);
 
-	registerAction2(class extends Action2 {
-		constructor() {
-			super({
-				id: TOGGLE_SPLIT_EDITOR_IN_GROUP_LAYOUT,
-				title: localize2('toggleSplitEditorInGroupLayout', 'Toggle Layout of Split Editor in Group'),
-				category: Categories.View,
-				precondition: SideBySideEditorActiveContext,
-				f1: true
-			});
-		}
-		async run(accessor: ServicesAccessor): Promise<void> {
-			const configurationService = accessor.get(IConfigurationService);
-			const currentSetting = configurationService.getValue<unknown>(SideBySideEditor.SIDE_BY_SIDE_LAYOUT_SETTING);
-
-			let newSetting: 'vertical' | 'horizontal';
-			if (currentSetting !== 'horizontal') {
-				newSetting = 'horizontal';
-			} else {
-				newSetting = 'vertical';
+	registerAction2(
+		class extends Action2 {
+			constructor() {
+				super({
+					id: TOGGLE_SPLIT_EDITOR_IN_GROUP_LAYOUT,
+					title: localize2('toggleSplitEditorInGroupLayout', 'Toggle Layout of Split Editor in Group'),
+					category: Categories.View,
+					precondition: SideBySideEditorActiveContext,
+					f1: true
+				});
 			}
+			async run(accessor: ServicesAccessor): Promise<void> {
+				const configurationService = accessor.get(IConfigurationService);
+				const currentSetting = configurationService.getValue<unknown>(SideBySideEditor.SIDE_BY_SIDE_LAYOUT_SETTING);
 
-			return configurationService.updateValue(SideBySideEditor.SIDE_BY_SIDE_LAYOUT_SETTING, newSetting);
+				let newSetting: 'vertical' | 'horizontal';
+				if (currentSetting !== 'horizontal') {
+					newSetting = 'horizontal';
+				} else {
+					newSetting = 'vertical';
+				}
+
+				return configurationService.updateValue(SideBySideEditor.SIDE_BY_SIDE_LAYOUT_SETTING, newSetting);
+			}
 		}
-	});
+	);
 }
 
 function registerFocusSideEditorsCommands(): void {
-
-	registerAction2(class extends Action2 {
-		constructor() {
-			super({
-				id: FOCUS_FIRST_SIDE_EDITOR,
-				title: localize2('focusLeftSideEditor', 'Focus First Side in Active Editor'),
-				category: Categories.View,
-				precondition: ContextKeyExpr.or(SideBySideEditorActiveContext, TextCompareEditorActiveContext),
-				f1: true
-			});
-		}
-		async run(accessor: ServicesAccessor): Promise<void> {
-			const editorService = accessor.get(IEditorService);
-			const commandService = accessor.get(ICommandService);
-
-			const activeEditorPane = editorService.activeEditorPane;
-			if (activeEditorPane instanceof SideBySideEditor) {
-				activeEditorPane.getSecondaryEditorPane()?.focus();
-			} else if (activeEditorPane instanceof TextDiffEditor) {
-				await commandService.executeCommand(DIFF_FOCUS_SECONDARY_SIDE);
+	registerAction2(
+		class extends Action2 {
+			constructor() {
+				super({
+					id: FOCUS_FIRST_SIDE_EDITOR,
+					title: localize2('focusLeftSideEditor', 'Focus First Side in Active Editor'),
+					category: Categories.View,
+					precondition: ContextKeyExpr.or(SideBySideEditorActiveContext, TextCompareEditorActiveContext),
+					f1: true
+				});
 			}
-		}
-	});
+			async run(accessor: ServicesAccessor): Promise<void> {
+				const editorService = accessor.get(IEditorService);
+				const commandService = accessor.get(ICommandService);
 
-	registerAction2(class extends Action2 {
-		constructor() {
-			super({
-				id: FOCUS_SECOND_SIDE_EDITOR,
-				title: localize2('focusRightSideEditor', 'Focus Second Side in Active Editor'),
-				category: Categories.View,
-				precondition: ContextKeyExpr.or(SideBySideEditorActiveContext, TextCompareEditorActiveContext),
-				f1: true
-			});
-		}
-		async run(accessor: ServicesAccessor): Promise<void> {
-			const editorService = accessor.get(IEditorService);
-			const commandService = accessor.get(ICommandService);
-
-			const activeEditorPane = editorService.activeEditorPane;
-			if (activeEditorPane instanceof SideBySideEditor) {
-				activeEditorPane.getPrimaryEditorPane()?.focus();
-			} else if (activeEditorPane instanceof TextDiffEditor) {
-				await commandService.executeCommand(DIFF_FOCUS_PRIMARY_SIDE);
-			}
-		}
-	});
-
-	registerAction2(class extends Action2 {
-		constructor() {
-			super({
-				id: FOCUS_OTHER_SIDE_EDITOR,
-				title: localize2('focusOtherSideEditor', 'Focus Other Side in Active Editor'),
-				category: Categories.View,
-				precondition: ContextKeyExpr.or(SideBySideEditorActiveContext, TextCompareEditorActiveContext),
-				f1: true
-			});
-		}
-		async run(accessor: ServicesAccessor): Promise<void> {
-			const editorService = accessor.get(IEditorService);
-			const commandService = accessor.get(ICommandService);
-
-			const activeEditorPane = editorService.activeEditorPane;
-			if (activeEditorPane instanceof SideBySideEditor) {
-				if (activeEditorPane.getPrimaryEditorPane()?.hasFocus()) {
+				const activeEditorPane = editorService.activeEditorPane;
+				if (activeEditorPane instanceof SideBySideEditor) {
 					activeEditorPane.getSecondaryEditorPane()?.focus();
-				} else {
-					activeEditorPane.getPrimaryEditorPane()?.focus();
+				} else if (activeEditorPane instanceof TextDiffEditor) {
+					await commandService.executeCommand(DIFF_FOCUS_SECONDARY_SIDE);
 				}
-			} else if (activeEditorPane instanceof TextDiffEditor) {
-				await commandService.executeCommand(DIFF_FOCUS_OTHER_SIDE);
 			}
 		}
-	});
+	);
+
+	registerAction2(
+		class extends Action2 {
+			constructor() {
+				super({
+					id: FOCUS_SECOND_SIDE_EDITOR,
+					title: localize2('focusRightSideEditor', 'Focus Second Side in Active Editor'),
+					category: Categories.View,
+					precondition: ContextKeyExpr.or(SideBySideEditorActiveContext, TextCompareEditorActiveContext),
+					f1: true
+				});
+			}
+			async run(accessor: ServicesAccessor): Promise<void> {
+				const editorService = accessor.get(IEditorService);
+				const commandService = accessor.get(ICommandService);
+
+				const activeEditorPane = editorService.activeEditorPane;
+				if (activeEditorPane instanceof SideBySideEditor) {
+					activeEditorPane.getPrimaryEditorPane()?.focus();
+				} else if (activeEditorPane instanceof TextDiffEditor) {
+					await commandService.executeCommand(DIFF_FOCUS_PRIMARY_SIDE);
+				}
+			}
+		}
+	);
+
+	registerAction2(
+		class extends Action2 {
+			constructor() {
+				super({
+					id: FOCUS_OTHER_SIDE_EDITOR,
+					title: localize2('focusOtherSideEditor', 'Focus Other Side in Active Editor'),
+					category: Categories.View,
+					precondition: ContextKeyExpr.or(SideBySideEditorActiveContext, TextCompareEditorActiveContext),
+					f1: true
+				});
+			}
+			async run(accessor: ServicesAccessor): Promise<void> {
+				const editorService = accessor.get(IEditorService);
+				const commandService = accessor.get(ICommandService);
+
+				const activeEditorPane = editorService.activeEditorPane;
+				if (activeEditorPane instanceof SideBySideEditor) {
+					if (activeEditorPane.getPrimaryEditorPane()?.hasFocus()) {
+						activeEditorPane.getSecondaryEditorPane()?.focus();
+					} else {
+						activeEditorPane.getPrimaryEditorPane()?.focus();
+					}
+				} else if (activeEditorPane instanceof TextDiffEditor) {
+					await commandService.executeCommand(DIFF_FOCUS_OTHER_SIDE);
+				}
+			}
+		}
+	);
 }
 
 function registerOtherEditorCommands(): void {
-
 	KeybindingsRegistry.registerCommandAndKeybindingRule({
 		id: KEEP_EDITOR_COMMAND_ID,
 		weight: KeybindingWeight.WorkbenchContrib,
@@ -1377,49 +1534,55 @@ function registerOtherEditorCommands(): void {
 		group?.lock(locked ?? !group.isLocked);
 	}
 
-	registerAction2(class extends Action2 {
-		constructor() {
-			super({
-				id: TOGGLE_LOCK_GROUP_COMMAND_ID,
-				title: localize2('toggleEditorGroupLock', 'Toggle Editor Group Lock'),
-				category: Categories.View,
-				f1: true
-			});
+	registerAction2(
+		class extends Action2 {
+			constructor() {
+				super({
+					id: TOGGLE_LOCK_GROUP_COMMAND_ID,
+					title: localize2('toggleEditorGroupLock', 'Toggle Editor Group Lock'),
+					category: Categories.View,
+					f1: true
+				});
+			}
+			async run(accessor: ServicesAccessor, ...args: unknown[]): Promise<void> {
+				setEditorGroupLock(accessor, undefined, ...args);
+			}
 		}
-		async run(accessor: ServicesAccessor, ...args: unknown[]): Promise<void> {
-			setEditorGroupLock(accessor, undefined, ...args);
-		}
-	});
+	);
 
-	registerAction2(class extends Action2 {
-		constructor() {
-			super({
-				id: LOCK_GROUP_COMMAND_ID,
-				title: localize2('lockEditorGroup', 'Lock Editor Group'),
-				category: Categories.View,
-				precondition: ActiveEditorGroupLockedContext.toNegated(),
-				f1: true
-			});
+	registerAction2(
+		class extends Action2 {
+			constructor() {
+				super({
+					id: LOCK_GROUP_COMMAND_ID,
+					title: localize2('lockEditorGroup', 'Lock Editor Group'),
+					category: Categories.View,
+					precondition: ActiveEditorGroupLockedContext.toNegated(),
+					f1: true
+				});
+			}
+			async run(accessor: ServicesAccessor, ...args: unknown[]): Promise<void> {
+				setEditorGroupLock(accessor, true, ...args);
+			}
 		}
-		async run(accessor: ServicesAccessor, ...args: unknown[]): Promise<void> {
-			setEditorGroupLock(accessor, true, ...args);
-		}
-	});
+	);
 
-	registerAction2(class extends Action2 {
-		constructor() {
-			super({
-				id: UNLOCK_GROUP_COMMAND_ID,
-				title: localize2('unlockEditorGroup', 'Unlock Editor Group'),
-				precondition: ActiveEditorGroupLockedContext,
-				category: Categories.View,
-				f1: true
-			});
+	registerAction2(
+		class extends Action2 {
+			constructor() {
+				super({
+					id: UNLOCK_GROUP_COMMAND_ID,
+					title: localize2('unlockEditorGroup', 'Unlock Editor Group'),
+					precondition: ActiveEditorGroupLockedContext,
+					category: Categories.View,
+					f1: true
+				});
+			}
+			async run(accessor: ServicesAccessor, ...args: unknown[]): Promise<void> {
+				setEditorGroupLock(accessor, false, ...args);
+			}
 		}
-		async run(accessor: ServicesAccessor, ...args: unknown[]): Promise<void> {
-			setEditorGroupLock(accessor, false, ...args);
-		}
-	});
+	);
 
 	KeybindingsRegistry.registerCommandAndKeybindingRule({
 		id: PIN_EDITOR_COMMAND_ID,
@@ -1519,238 +1682,264 @@ export class MoveModalEditorToMainWindowAction extends Action2 {
 }
 
 function registerModalEditorCommands(): void {
-
 	registerAction2(MoveModalEditorToMainWindowAction);
 
-	registerAction2(class extends Action2 {
-		constructor() {
-			super({
-				id: MOVE_MODAL_EDITOR_TO_WINDOW_COMMAND_ID,
-				title: localize2('moveModalEditorToWindow', 'Open Modal Editor in New Window'),
-				category: Categories.View,
-				f1: true,
-				icon: Codicon.emptyWindow,
-				precondition: ContextKeyExpr.and(EditorPartModalContext, EditorPartModalCanMoveToEditorAreaContext),
-				menu: [{
-					id: MenuId.ModalEditorTitleContext,
-					group: '1_window',
-					order: 0,
-					when: ContextKeyExpr.and(IsSessionsWindowContext, EditorPartModalCanMoveToEditorAreaContext)
-				}]
-			});
-		}
-		async run(accessor: ServicesAccessor): Promise<void> {
-			const editorGroupsService = accessor.get(IEditorGroupsService);
-			const dialogService = accessor.get(IDialogService);
+	registerAction2(
+		class extends Action2 {
+			constructor() {
+				super({
+					id: MOVE_MODAL_EDITOR_TO_WINDOW_COMMAND_ID,
+					title: localize2('moveModalEditorToWindow', 'Open Modal Editor in New Window'),
+					category: Categories.View,
+					f1: true,
+					icon: Codicon.emptyWindow,
+					precondition: ContextKeyExpr.and(EditorPartModalContext, EditorPartModalCanMoveToEditorAreaContext),
+					menu: [
+						{
+							id: MenuId.ModalEditorTitleContext,
+							group: '1_window',
+							order: 0,
+							when: ContextKeyExpr.and(IsSessionsWindowContext, EditorPartModalCanMoveToEditorAreaContext)
+						}
+					]
+				});
+			}
+			async run(accessor: ServicesAccessor): Promise<void> {
+				const editorGroupsService = accessor.get(IEditorGroupsService);
+				const dialogService = accessor.get(IDialogService);
 
-			for (const part of editorGroupsService.parts) {
-				if (isModalEditorPart(part)) {
-					if (!canMoveModalEditorToEditorArea(part.activeGroup.activeEditor)) {
-						return;
-					}
-					const groups = part.getGroups(GroupsOrder.MOST_RECENTLY_ACTIVE);
-					const moved = await transferToNewWindow({
-						// All editors of all its groups go, or none
-						getVeto: target => {
-							for (const group of groups) {
-								const veto = getGroupTransferVeto(group, target);
-								if (veto) {
-									return veto;
+				for (const part of editorGroupsService.parts) {
+					if (isModalEditorPart(part)) {
+						if (!canMoveModalEditorToEditorArea(part.activeGroup.activeEditor)) {
+							return;
+						}
+						const groups = part.getGroups(GroupsOrder.MOST_RECENTLY_ACTIVE);
+						const moved = await transferToNewWindow({
+							// All editors of all its groups go, or none
+							getVeto: target => {
+								for (const group of groups) {
+									const veto = getGroupTransferVeto(group, target);
+									if (veto) {
+										return veto;
+									}
 								}
-							}
-							return undefined;
-						},
-						showVeto: veto => showEditorTransferVeto(dialogService, veto),
-						createPart: () => editorGroupsService.createAuxiliaryEditorPart(),
-						isSourceAlive: () => editorGroupsService.parts.includes(part),
-						transfer: auxiliaryEditorPart => {
-							for (const group of groups) {
-								group.moveEditors(group.editors.map(editor => ({ editor, options: { preserveFocus: true } })), auxiliaryEditorPart.activeGroup);
-							}
+								return undefined;
+							},
+							showVeto: veto => showEditorTransferVeto(dialogService, veto),
+							createPart: () => editorGroupsService.createAuxiliaryEditorPart(),
+							isSourceAlive: () => editorGroupsService.parts.includes(part),
+							transfer: auxiliaryEditorPart => {
+								for (const group of groups) {
+									group.moveEditors(
+										group.editors.map(editor => ({ editor, options: { preserveFocus: true } })),
+										auxiliaryEditorPart.activeGroup
+									);
+								}
 
-							auxiliaryEditorPart.activeGroup.focus();
+								auxiliaryEditorPart.activeGroup.focus();
+							}
+						});
+						if (moved) {
+							await part.close();
+						}
+						break;
+					}
+				}
+			}
+		}
+	);
+
+	registerAction2(
+		class extends Action2 {
+			constructor() {
+				super({
+					id: TOGGLE_MODAL_EDITOR_SIDEBAR_COMMAND_ID,
+					title: localize2('toggleModalEditorSidebar', 'Toggle Modal Editor Sidebar'),
+					category: Categories.View,
+					f1: true,
+					precondition: ContextKeyExpr.and(EditorPartModalContext, EditorPartModalSidebarContext)
+				});
+			}
+			run(accessor: ServicesAccessor): void {
+				const editorGroupsService = accessor.get(IEditorGroupsService);
+
+				for (const part of editorGroupsService.parts) {
+					if (isModalEditorPart(part)) {
+						part.toggleSidebar();
+						break;
+					}
+				}
+			}
+		}
+	);
+
+	registerAction2(
+		class extends Action2 {
+			constructor() {
+				super({
+					id: TOGGLE_MODAL_EDITOR_MAXIMIZED_COMMAND_ID,
+					title: localize2('toggleModalEditorMaximized', 'Maximize Modal Editor'),
+					category: Categories.View,
+					f1: true,
+					precondition: ContextKeyExpr.and(EditorPartModalContext, EditorPartModalCanMaximizeContext),
+					icon: Codicon.screenFull,
+					toggled: {
+						condition: EditorPartModalMaximizedContext,
+						title: localize('restoreModalEditorSize', 'Restore Modal Editor')
+					},
+					menu: {
+						id: MenuId.ModalEditorTitle,
+						group: 'navigation',
+						order: 99,
+						when: EditorPartModalCanMaximizeContext
+					}
+				});
+			}
+			run(accessor: ServicesAccessor): void {
+				const editorGroupsService = accessor.get(IEditorGroupsService);
+
+				for (const part of editorGroupsService.parts) {
+					if (isModalEditorPart(part)) {
+						part.toggleMaximized();
+						break;
+					}
+				}
+			}
+		}
+	);
+
+	registerAction2(
+		class extends Action2 {
+			constructor() {
+				super({
+					id: CLOSE_MODAL_EDITOR_COMMAND_ID,
+					title: localize2('closeModalEditor', 'Close Modal Editor'),
+					category: Categories.View,
+					f1: true,
+					icon: Codicon.close,
+					precondition: EditorPartModalContext,
+					keybinding: [
+						{
+							primary: KeyCode.Escape,
+							weight: KeybindingWeight.WorkbenchContrib + 10, // higher when no text editor or list/tree is focused...
+							// ...nor a quick input, such as a picker the modal opened, which `Escape` dismisses first
+							when: ContextKeyExpr.and(
+								EditorContextKeys.focus.toNegated(),
+								RawWorkbenchListFocusContextKey.negate(),
+								inQuickInputContext.negate()
+							)
 						},
-					});
-					if (moved) {
+						{
+							primary: KeyCode.Escape,
+							weight: KeybindingWeight.EditorContrib - 1, // ...lower to prevent accidental close when text editor is focused
+							when: EditorContextKeys.focus
+						},
+						{
+							primary: KeyCode.Escape,
+							// When a list/tree is focused, still close the modal, but yield to the
+							// list/tree's own `Escape` features that should close first (the find
+							// widget and sticky scroll). The selection is intentionally not cleared
+							// first so a single `Escape` closes the modal.
+							weight: KeybindingWeight.WorkbenchContrib + 1,
+							when: ContextKeyExpr.and(RawWorkbenchListFocusContextKey, WorkbenchTreeFindOpen.negate(), WorkbenchTreeStickyScrollFocused.negate())
+						}
+					],
+					menu: {
+						id: MenuId.ModalEditorTitle,
+						group: 'navigation',
+						order: 100
+					}
+				});
+			}
+			async run(accessor: ServicesAccessor): Promise<void> {
+				const editorGroupsService = accessor.get(IEditorGroupsService);
+
+				for (const part of editorGroupsService.parts) {
+					if (isModalEditorPart(part)) {
 						await part.close();
+						break;
 					}
-					break;
 				}
 			}
 		}
-	});
+	);
 
-	registerAction2(class extends Action2 {
-		constructor() {
-			super({
-				id: TOGGLE_MODAL_EDITOR_SIDEBAR_COMMAND_ID,
-				title: localize2('toggleModalEditorSidebar', 'Toggle Modal Editor Sidebar'),
-				category: Categories.View,
-				f1: true,
-				precondition: ContextKeyExpr.and(EditorPartModalContext, EditorPartModalSidebarContext),
-			});
-		}
-		run(accessor: ServicesAccessor): void {
-			const editorGroupsService = accessor.get(IEditorGroupsService);
-
-			for (const part of editorGroupsService.parts) {
-				if (isModalEditorPart(part)) {
-					part.toggleSidebar();
-					break;
-				}
-			}
-		}
-	});
-
-	registerAction2(class extends Action2 {
-		constructor() {
-			super({
-				id: TOGGLE_MODAL_EDITOR_MAXIMIZED_COMMAND_ID,
-				title: localize2('toggleModalEditorMaximized', 'Maximize Modal Editor'),
-				category: Categories.View,
-				f1: true,
-				precondition: ContextKeyExpr.and(EditorPartModalContext, EditorPartModalCanMaximizeContext),
-				icon: Codicon.screenFull,
-				toggled: {
-					condition: EditorPartModalMaximizedContext,
-					title: localize('restoreModalEditorSize', "Restore Modal Editor")
-				},
-				menu: {
-					id: MenuId.ModalEditorTitle,
-					group: 'navigation',
-					order: 99,
-					when: EditorPartModalCanMaximizeContext
-				}
-			});
-		}
-		run(accessor: ServicesAccessor): void {
-			const editorGroupsService = accessor.get(IEditorGroupsService);
-
-			for (const part of editorGroupsService.parts) {
-				if (isModalEditorPart(part)) {
-					part.toggleMaximized();
-					break;
-				}
-			}
-		}
-	});
-
-	registerAction2(class extends Action2 {
-		constructor() {
-			super({
-				id: CLOSE_MODAL_EDITOR_COMMAND_ID,
-				title: localize2('closeModalEditor', 'Close Modal Editor'),
-				category: Categories.View,
-				f1: true,
-				icon: Codicon.close,
-				precondition: EditorPartModalContext,
-				keybinding: [{
-					primary: KeyCode.Escape,
-					weight: KeybindingWeight.WorkbenchContrib + 10, // higher when no text editor or list/tree is focused...
-					// ...nor a quick input, such as a picker the modal opened, which `Escape` dismisses first
-					when: ContextKeyExpr.and(EditorContextKeys.focus.toNegated(), RawWorkbenchListFocusContextKey.negate(), inQuickInputContext.negate())
-				}, {
-					primary: KeyCode.Escape,
-					weight: KeybindingWeight.EditorContrib - 1, // ...lower to prevent accidental close when text editor is focused
-					when: EditorContextKeys.focus
-				}, {
-					primary: KeyCode.Escape,
-					// When a list/tree is focused, still close the modal, but yield to the
-					// list/tree's own `Escape` features that should close first (the find
-					// widget and sticky scroll). The selection is intentionally not cleared
-					// first so a single `Escape` closes the modal.
-					weight: KeybindingWeight.WorkbenchContrib + 1,
-					when: ContextKeyExpr.and(RawWorkbenchListFocusContextKey, WorkbenchTreeFindOpen.negate(), WorkbenchTreeStickyScrollFocused.negate())
-				}],
-				menu: {
-					id: MenuId.ModalEditorTitle,
-					group: 'navigation',
-					order: 100
-				}
-			});
-		}
-		async run(accessor: ServicesAccessor): Promise<void> {
-			const editorGroupsService = accessor.get(IEditorGroupsService);
-
-			for (const part of editorGroupsService.parts) {
-				if (isModalEditorPart(part)) {
-					await part.close();
-					break;
-				}
-			}
-		}
-	});
-
-	registerAction2(class extends Action2 {
-		constructor() {
-			super({
-				id: NAVIGATE_MODAL_EDITOR_PREVIOUS_COMMAND_ID,
-				title: localize2('navigateModalEditorPrevious', 'Navigate to Previous Item in Modal Editor'),
-				category: Categories.View,
-				precondition: ContextKeyExpr.and(EditorPartModalContext, EditorPartModalNavigationContext),
-				keybinding: {
-					primary: KeyMod.Alt | KeyCode.UpArrow,
-					weight: KeybindingWeight.WorkbenchContrib + 10,
-					when: ContextKeyExpr.and(EditorPartModalContext, EditorPartModalNavigationContext)
-				}
-			});
-		}
-		run(accessor: ServicesAccessor): void {
-			const editorGroupsService = accessor.get(IEditorGroupsService);
-
-			for (const part of editorGroupsService.parts) {
-				if (isModalEditorPart(part)) {
-					const nav = part.navigation;
-					if (nav && nav.current > 0) {
-						nav.navigate(nav.current - 1);
+	registerAction2(
+		class extends Action2 {
+			constructor() {
+				super({
+					id: NAVIGATE_MODAL_EDITOR_PREVIOUS_COMMAND_ID,
+					title: localize2('navigateModalEditorPrevious', 'Navigate to Previous Item in Modal Editor'),
+					category: Categories.View,
+					precondition: ContextKeyExpr.and(EditorPartModalContext, EditorPartModalNavigationContext),
+					keybinding: {
+						primary: KeyMod.Alt | KeyCode.UpArrow,
+						weight: KeybindingWeight.WorkbenchContrib + 10,
+						when: ContextKeyExpr.and(EditorPartModalContext, EditorPartModalNavigationContext)
 					}
-					break;
-				}
+				});
 			}
-		}
-	});
+			run(accessor: ServicesAccessor): void {
+				const editorGroupsService = accessor.get(IEditorGroupsService);
 
-	registerAction2(class extends Action2 {
-		constructor() {
-			super({
-				id: NAVIGATE_MODAL_EDITOR_NEXT_COMMAND_ID,
-				title: localize2('navigateModalEditorNext', 'Navigate to Next Item in Modal Editor'),
-				category: Categories.View,
-				precondition: ContextKeyExpr.and(EditorPartModalContext, EditorPartModalNavigationContext),
-				keybinding: {
-					primary: KeyMod.Alt | KeyCode.DownArrow,
-					weight: KeybindingWeight.WorkbenchContrib + 10,
-					when: ContextKeyExpr.and(EditorPartModalContext, EditorPartModalNavigationContext)
-				}
-			});
-		}
-		run(accessor: ServicesAccessor): void {
-			const editorGroupsService = accessor.get(IEditorGroupsService);
-
-			for (const part of editorGroupsService.parts) {
-				if (isModalEditorPart(part)) {
-					const nav = part.navigation;
-					if (nav && nav.current < nav.total - 1) {
-						nav.navigate(nav.current + 1);
+				for (const part of editorGroupsService.parts) {
+					if (isModalEditorPart(part)) {
+						const nav = part.navigation;
+						if (nav && nav.current > 0) {
+							nav.navigate(nav.current - 1);
+						}
+						break;
 					}
-					break;
 				}
 			}
 		}
-	});
+	);
+
+	registerAction2(
+		class extends Action2 {
+			constructor() {
+				super({
+					id: NAVIGATE_MODAL_EDITOR_NEXT_COMMAND_ID,
+					title: localize2('navigateModalEditorNext', 'Navigate to Next Item in Modal Editor'),
+					category: Categories.View,
+					precondition: ContextKeyExpr.and(EditorPartModalContext, EditorPartModalNavigationContext),
+					keybinding: {
+						primary: KeyMod.Alt | KeyCode.DownArrow,
+						weight: KeybindingWeight.WorkbenchContrib + 10,
+						when: ContextKeyExpr.and(EditorPartModalContext, EditorPartModalNavigationContext)
+					}
+				});
+			}
+			run(accessor: ServicesAccessor): void {
+				const editorGroupsService = accessor.get(IEditorGroupsService);
+
+				for (const part of editorGroupsService.parts) {
+					if (isModalEditorPart(part)) {
+						const nav = part.navigation;
+						if (nav && nav.current < nav.total - 1) {
+							nav.navigate(nav.current + 1);
+						}
+						break;
+					}
+				}
+			}
+		}
+	);
 }
 
 function isModalEditorPart(obj: unknown): obj is IModalEditorPart {
 	const part = obj as IModalEditorPart | undefined;
 
-	return !!part
-		&& typeof part.close === 'function'
-		&& typeof part.onWillClose === 'function'
-		&& typeof part.toggleMaximized === 'function'
-		&& typeof part.maximized === 'boolean'
-		&& typeof part.updateOptions === 'function'
-		&& !!part.modalElement
-		&& part.windowId === mainWindow.vscodeWindowId;
+	return (
+		!!part &&
+		typeof part.close === 'function' &&
+		typeof part.onWillClose === 'function' &&
+		typeof part.toggleMaximized === 'function' &&
+		typeof part.maximized === 'boolean' &&
+		typeof part.updateOptions === 'function' &&
+		!!part.modalElement &&
+		part.windowId === mainWindow.vscodeWindowId
+	);
 }
 
 export function setup(): void {

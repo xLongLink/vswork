@@ -39,7 +39,7 @@ export function testCommand(
 
 	viewModel.setSelections('tests', [selection]);
 
-	const command = instantiationService.invokeFunction((accessor) => commandFactory(accessor, viewModel.getSelection()));
+	const command = instantiationService.invokeFunction(accessor => commandFactory(accessor, viewModel.getSelection()));
 	viewModel.executeCommand(command, 'tests');
 
 	assert.deepStrictEqual(model.getLinesContent(), expectedLines);
@@ -71,7 +71,6 @@ export function getEditOperation(model: ITextModel, command: ICommand): ISingleE
 				forceMoveMarkers: forceMoveMarkers
 			});
 		},
-
 
 		trackSelection: (selection: ISelection) => {
 			return '';

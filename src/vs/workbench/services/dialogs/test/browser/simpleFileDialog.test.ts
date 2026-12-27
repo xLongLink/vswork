@@ -27,7 +27,6 @@ import { workbenchInstantiationService } from '../../../../test/browser/workbenc
 import { SimpleFileDialog } from '../../browser/simpleFileDialog.js';
 
 suite('SimpleFileDialog', () => {
-
 	const disposables = ensureNoDisposablesAreLeakedInTestSuite();
 
 	let fileService: FileService;
@@ -67,7 +66,7 @@ suite('SimpleFileDialog', () => {
 				canSelectFiles: true,
 				canSelectFolders: false,
 				canSelectMany: true,
-				...options,
+				...options
 			});
 			await timeout(0);
 			const picker = quickInputService.currentQuickInput as IQuickPick<ResourceItem>;
@@ -79,14 +78,20 @@ suite('SimpleFileDialog', () => {
 			async function openWith(setting: string, screenReader: boolean, mode: 'open' | 'save', defaultUri: URI) {
 				const instantiationService = workbenchInstantiationService({ fileService: () => fileService }, disposables);
 				instantiationService.get(IConfigurationService).getValue = (() => setting) as IConfigurationService['getValue'];
-				instantiationService.stub(IAccessibilityService, new class extends TestAccessibilityService {
-					override isScreenReaderOptimized() { return screenReader; }
-				}());
+				instantiationService.stub(
+					IAccessibilityService,
+					new (class extends TestAccessibilityService {
+						override isScreenReaderOptimized() {
+							return screenReader;
+						}
+					})()
+				);
 				const quickInputService = instantiationService.get(IQuickInputService);
 				const dialog = disposables.add(instantiationService.createInstance(SimpleFileDialog));
-				const result = mode === 'open'
-					? dialog.showOpenDialog({ defaultUri, canSelectFiles: true, canSelectFolders: false, canSelectMany: false })
-					: dialog.showSaveDialog({ defaultUri });
+				const result =
+					mode === 'open'
+						? dialog.showOpenDialog({ defaultUri, canSelectFiles: true, canSelectFolders: false, canSelectMany: false })
+						: dialog.showSaveDialog({ defaultUri });
 				await timeout(0);
 				const picker = quickInputService.currentQuickInput as IQuickPick<ResourceItem>;
 				const state = { value: picker.value, selection: picker.valueSelection };
@@ -105,7 +110,7 @@ suite('SimpleFileDialog', () => {
 					off: await openWith('off', true, 'open', root),
 					on: await openWith('on', false, 'open', root),
 					autoScreenReader: await openWith('auto', true, 'open', root),
-					autoNoScreenReader: await openWith('auto', false, 'open', root),
+					autoNoScreenReader: await openWith('auto', false, 'open', root)
 				};
 				assert.deepStrictEqual(
 					Object.values(results).map(r => r.selection),
@@ -113,8 +118,9 @@ suite('SimpleFileDialog', () => {
 						[results.off.value.length, results.off.value.length],
 						[0, results.on.value.length],
 						[0, results.autoScreenReader.value.length],
-						[results.autoNoScreenReader.value.length, results.autoNoScreenReader.value.length],
-					]);
+						[results.autoNoScreenReader.value.length, results.autoNoScreenReader.value.length]
+					]
+				);
 			});
 
 			test('open dialog with file default', async () => {
@@ -126,8 +132,9 @@ suite('SimpleFileDialog', () => {
 					[
 						[0, on.value.length],
 						[0, autoScreenReader.value.length],
-						[off.value.length - 'notes.txt'.length, off.value.length - '.txt'.length],
-					]);
+						[off.value.length - 'notes.txt'.length, off.value.length - '.txt'.length]
+					]
+				);
 			});
 
 			test('save dialog selects the file name stem', async () => {
@@ -141,10 +148,13 @@ suite('SimpleFileDialog', () => {
 			picker.selectedItems = picker.items.filter(item => !item.isFolder);
 			picker.accept();
 
-			assert.deepStrictEqual({ canSelectMany: picker.canSelectMany, paths: (await result)?.map(uri => uri.path) }, {
-				canSelectMany: true,
-				paths: [textFile.path, imageFile.path],
-			});
+			assert.deepStrictEqual(
+				{ canSelectMany: picker.canSelectMany, paths: (await result)?.map(uri => uri.path) },
+				{
+					canSelectMany: true,
+					paths: [textFile.path, imageFile.path]
+				}
+			);
 		});
 
 		test('returns the active file when no files are checked', async () => {
@@ -152,7 +162,10 @@ suite('SimpleFileDialog', () => {
 			picker.activeItems = picker.items.filter(item => item.uri.path === textFile.path);
 			picker.accept();
 
-			assert.deepStrictEqual((await result)?.map(uri => uri.path), [textFile.path]);
+			assert.deepStrictEqual(
+				(await result)?.map(uri => uri.path),
+				[textFile.path]
+			);
 		});
 
 		test('preserves single selection when multiple selection is disabled', async () => {
@@ -160,10 +173,13 @@ suite('SimpleFileDialog', () => {
 			picker.activeItems = picker.items.filter(item => item.uri.path === textFile.path);
 			picker.accept();
 
-			assert.deepStrictEqual({ canSelectMany: picker.canSelectMany, paths: (await result)?.map(uri => uri.path) }, {
-				canSelectMany: false,
-				paths: [textFile.path],
-			});
+			assert.deepStrictEqual(
+				{ canSelectMany: picker.canSelectMany, paths: (await result)?.map(uri => uri.path) },
+				{
+					canSelectMany: false,
+					paths: [textFile.path]
+				}
+			);
 		});
 
 		test('cancelling does not return checked files', async () => {
@@ -184,10 +200,13 @@ suite('SimpleFileDialog', () => {
 			picker.selectedItems = picker.items.filter(item => item.uri.path === textFile.path);
 			picker.accept();
 
-			assert.deepStrictEqual({ validationMessage, paths: (await result)?.map(uri => uri.path) }, {
-				validationMessage: 'Please enter a path that exists.',
-				paths: [textFile.path],
-			});
+			assert.deepStrictEqual(
+				{ validationMessage, paths: (await result)?.map(uri => uri.path) },
+				{
+					validationMessage: 'Please enter a path that exists.',
+					paths: [textFile.path]
+				}
+			);
 		});
 
 		test('folder rows navigate rather than becoming file attachments', async () => {
@@ -201,12 +220,15 @@ suite('SimpleFileDialog', () => {
 			const labels = picker.items.map(item => item.label);
 			picker.hide();
 
-			assert.deepStrictEqual({ pickable: folder.pickable, navigated, labels, result: await result }, {
-				pickable: false,
-				navigated: '/root/child/',
-				labels: ['..'],
-				result: undefined,
-			});
+			assert.deepStrictEqual(
+				{ pickable: folder.pickable, navigated, labels, result: await result },
+				{
+					pickable: false,
+					navigated: '/root/child/',
+					labels: ['..'],
+					result: undefined
+				}
+			);
 		});
 
 		test('folder pickers stay single-select so folder rows navigate', async () => {
@@ -219,11 +241,14 @@ suite('SimpleFileDialog', () => {
 			const navigated = picker.value;
 			picker.hide();
 
-			assert.deepStrictEqual({ canSelectMany: picker.canSelectMany, navigated, result: await result }, {
-				canSelectMany: false,
-				navigated: '/root/child/',
-				result: undefined,
-			});
+			assert.deepStrictEqual(
+				{ canSelectMany: picker.canSelectMany, navigated, result: await result },
+				{
+					canSelectMany: false,
+					navigated: '/root/child/',
+					result: undefined
+				}
+			);
 		});
 
 		test('save dialogs remain single-select', async () => {
@@ -234,10 +259,13 @@ suite('SimpleFileDialog', () => {
 			const canSelectMany = picker.canSelectMany;
 			picker.hide();
 
-			assert.deepStrictEqual({ canSelectMany, result: await result }, {
-				canSelectMany: false,
-				result: undefined,
-			});
+			assert.deepStrictEqual(
+				{ canSelectMany, result: await result },
+				{
+					canSelectMany: false,
+					result: undefined
+				}
+			);
 		});
 
 		test('editing the path in the create folder prompt continues the edit in the file picker', async () => {
@@ -258,11 +286,19 @@ suite('SimpleFileDialog', () => {
 			const pickerState = { isPicker: quickInputService.currentQuickInput === picker, value: picker.value, selection: picker.valueSelection };
 			picker.hide();
 
-			assert.deepStrictEqual({ promptState, pickerState, result: await result }, {
-				promptState: { isPrompt: true, title: 'The folder missing does not exist. Would you like to create it?', value: '/root/missing', selection: ['/root/missing'.length, '/root/missing'.length] },
-				pickerState: { isPicker: true, value: '/root/Xmissing', selection: ['/root/X'.length, '/root/X'.length] },
-				result: undefined,
-			});
+			assert.deepStrictEqual(
+				{ promptState, pickerState, result: await result },
+				{
+					promptState: {
+						isPrompt: true,
+						title: 'The folder missing does not exist. Would you like to create it?',
+						value: '/root/missing',
+						selection: ['/root/missing'.length, '/root/missing'.length]
+					},
+					pickerState: { isPicker: true, value: '/root/Xmissing', selection: ['/root/X'.length, '/root/X'.length] },
+					result: undefined
+				}
+			);
 		});
 	});
 
@@ -281,7 +317,12 @@ suite('SimpleFileDialog', () => {
 			}
 		});
 
-		return { dialog, get promptedUri() { return promptedUri; } };
+		return {
+			dialog,
+			get promptedUri() {
+				return promptedUri;
+			}
+		};
 	}
 
 	for (const value of ['Q:\\', 'Q:/', 'Q:']) {
@@ -302,15 +343,18 @@ suite('SimpleFileDialog', () => {
 				tryUpdateItems: async (value: string, folder: URI) => {
 					navigatedFolders.push({ value, path: folder.path });
 					return 0;
-				},
+				}
 			});
 
 			await dialog.handleValueChange(value);
 
-			assert.deepStrictEqual({ navigatedFolders, filteredValues }, {
-				navigatedFolders: value === 'Q:' ? [] : [{ value, path: '/Q:/' }],
-				filteredValues: value === 'Q:' ? [value] : [],
-			});
+			assert.deepStrictEqual(
+				{ navigatedFolders, filteredValues },
+				{
+					navigatedFolders: value === 'Q:' ? [] : [{ value, path: '/Q:/' }],
+					filteredValues: value === 'Q:' ? [value] : []
+				}
+			);
 		});
 	}
 
@@ -403,7 +447,7 @@ suite('SimpleFileDialog', () => {
 			const folder = resources.joinPath(root, 'granted');
 			await fileService.createFolder(folder);
 			const requests: string[] = [];
-			const guardedFileService = new class extends mock<IFileService>() {
+			const guardedFileService = new (class extends mock<IFileService>() {
 				override async stat(resource: URI) {
 					requests.push(resource.path);
 					if (resources.isEqual(resource, root) || !permitted) {
@@ -411,12 +455,17 @@ suite('SimpleFileDialog', () => {
 					}
 					return fileService.stat(resource);
 				}
-			}();
+			})();
 			const result = createFolderOnlyDialog(guardedFileService);
 			const accepted = await result.dialog.validate(folder);
-			assert.deepStrictEqual({ accepted, prompted: result.promptedUri, requests }, {
-				accepted: permitted, prompted: undefined, requests: permitted ? ['/root', '/root/granted'] : ['/root', '/root/granted', '/root'],
-			});
+			assert.deepStrictEqual(
+				{ accepted, prompted: result.promptedUri, requests },
+				{
+					accepted: permitted,
+					prompted: undefined,
+					requests: permitted ? ['/root', '/root/granted'] : ['/root', '/root/granted', '/root']
+				}
+			);
 		});
 	}
 
@@ -445,8 +494,8 @@ suite('SimpleFileDialog', () => {
 			separator: '/',
 			isWindows: false,
 			scheme: Schemas.file,
-			onBusyChangeEmitter: { fire: () => { } },
-			insertText: (wholeValue: string) => insertedValue = wholeValue,
+			onBusyChangeEmitter: { fire: () => {} },
+			insertText: (wholeValue: string) => (insertedValue = wholeValue),
 			tryUpdateItems: async () => {
 				triedToUpdateItems = true;
 				return 3;
@@ -462,10 +511,13 @@ suite('SimpleFileDialog', () => {
 		await dialog.onDidAccept();
 		await valueChange;
 
-		assert.deepStrictEqual({ insertedValue, triedToUpdateItems }, {
-			insertedValue: '/root/folder',
-			triedToUpdateItems: false
-		});
+		assert.deepStrictEqual(
+			{ insertedValue, triedToUpdateItems },
+			{
+				insertedValue: '/root/folder',
+				triedToUpdateItems: false
+			}
+		);
 	});
 
 	test('updates items when navigating from root into a child folder', async () => {
@@ -489,7 +541,7 @@ suite('SimpleFileDialog', () => {
 				update = { value, folder };
 				return 0;
 			},
-			setActiveItems: () => { }
+			setActiveItems: () => {}
 		}) as {
 			handleValueChange(value: string): Promise<void>;
 		};
@@ -512,14 +564,14 @@ suite('SimpleFileDialog', () => {
 			labelService: {
 				getSeparator: () => {
 					throw new Error('Scoped paths must not use display separators');
-				},
+				}
 			},
 			pathService: {
 				getPath: async (uri: URI) => {
 					semanticRequests.push(`path:${uri.toString()}`);
 					return win32;
-				},
-			},
+				}
+			}
 		}) as unknown as {
 			resolvePathFormatting(): Promise<void>;
 			pathFromUri(uri: URI, endWithSeparator?: boolean): string;
@@ -532,39 +584,40 @@ suite('SimpleFileDialog', () => {
 		const roundTripped = dialog.remoteUriFrom(path, resource);
 		const anotherDrive = dialog.remoteUriFrom('D:\\code\\project\\', resource);
 
-		assert.deepStrictEqual({
-			path,
-			roundTripped: {
-				scheme: roundTripped.scheme,
-				authority: roundTripped.authority,
-				path: roundTripped.path,
+		assert.deepStrictEqual(
+			{
+				path,
+				roundTripped: {
+					scheme: roundTripped.scheme,
+					authority: roundTripped.authority,
+					path: roundTripped.path
+				},
+				typedDrive: {
+					scheme: anotherDrive.scheme,
+					authority: anotherDrive.authority,
+					path: anotherDrive.path
+				},
+				separator: dialog.separator,
+				isWindows: dialog.isWindows,
+				semanticRequests
 			},
-			typedDrive: {
-				scheme: anotherDrive.scheme,
-				authority: anotherDrive.authority,
-				path: anotherDrive.path,
-			},
-			separator: dialog.separator,
-			isWindows: dialog.isWindows,
-			semanticRequests,
-		}, {
-			path: 'C:\\Users\\test\\project\\',
-			roundTripped: {
-				scheme: 'vscode-agent-host',
-				authority: 'windows-host',
-				path: '/C:/Users/test/project/',
-			},
-			typedDrive: {
-				scheme: 'vscode-agent-host',
-				authority: 'windows-host',
-				path: '/D:/code/project/',
-			},
-			separator: '\\',
-			isWindows: true,
-			semanticRequests: [
-				'path:vscode-agent-host://windows-host/',
-			],
-		});
+			{
+				path: 'C:\\Users\\test\\project\\',
+				roundTripped: {
+					scheme: 'vscode-agent-host',
+					authority: 'windows-host',
+					path: '/C:/Users/test/project/'
+				},
+				typedDrive: {
+					scheme: 'vscode-agent-host',
+					authority: 'windows-host',
+					path: '/D:/code/project/'
+				},
+				separator: '\\',
+				isWindows: true,
+				semanticRequests: ['path:vscode-agent-host://windows-host/']
+			}
+		);
 	});
 
 	test('uses POSIX semantics for scoped file systems', async () => {
@@ -576,11 +629,11 @@ suite('SimpleFileDialog', () => {
 			labelService: {
 				getSeparator: () => {
 					throw new Error('Scoped paths must not use display separators');
-				},
+				}
 			},
 			pathService: {
-				getPath: async () => posix,
-			},
+				getPath: async () => posix
+			}
 		}) as unknown as {
 			resolvePathFormatting(): Promise<void>;
 			pathFromUri(uri: URI, endWithSeparator?: boolean): string;
@@ -589,15 +642,18 @@ suite('SimpleFileDialog', () => {
 		};
 		await dialog.resolvePathFormatting();
 
-		assert.deepStrictEqual({
-			path: dialog.pathFromUri(resource, true),
-			separator: dialog.separator,
-			isWindows: dialog.isWindows,
-		}, {
-			path: '/Users/test/project/',
-			separator: '/',
-			isWindows: false,
-		});
+		assert.deepStrictEqual(
+			{
+				path: dialog.pathFromUri(resource, true),
+				separator: dialog.separator,
+				isWindows: dialog.isWindows
+			},
+			{
+				path: '/Users/test/project/',
+				separator: '/',
+				isWindows: false
+			}
+		);
 	});
 
 	test('falls back to POSIX formatting when scoped semantics are unknown', async () => {
@@ -608,11 +664,11 @@ suite('SimpleFileDialog', () => {
 			labelService: {
 				getSeparator: () => {
 					throw new Error('Scoped paths must not use display separators');
-				},
+				}
 			},
 			pathService: {
-				getPath: async () => undefined,
-			},
+				getPath: async () => undefined
+			}
 		}) as unknown as {
 			resolvePathFormatting(): Promise<void>;
 			separator: string;
@@ -620,13 +676,16 @@ suite('SimpleFileDialog', () => {
 		};
 		await dialog.resolvePathFormatting();
 
-		assert.deepStrictEqual({
-			separator: dialog.separator,
-			isWindows: dialog.isWindows,
-		}, {
-			separator: '/',
-			isWindows: false,
-		});
+		assert.deepStrictEqual(
+			{
+				separator: dialog.separator,
+				isWindows: dialog.isWindows
+			},
+			{
+				separator: '/',
+				isWindows: false
+			}
+		);
 	});
 
 	test('does not let a canceled slow folder update overwrite a newer folder', async () => {
@@ -634,7 +693,7 @@ suite('SimpleFileDialog', () => {
 		const fastFolder = URI.file('/fast');
 
 		let resolveSlow!: (stat: IFileStat) => void;
-		const slowResolve = new Promise<IFileStat>(resolve => resolveSlow = resolve);
+		const slowResolve = new Promise<IFileStat>(resolve => (resolveSlow = resolve));
 
 		function folderStat(resource: URI): IFileStat {
 			return {
@@ -654,7 +713,9 @@ suite('SimpleFileDialog', () => {
 		}
 
 		const instantiationService = workbenchInstantiationService(undefined, disposables);
-		instantiationService.stub(IFileService, 'resolve', (resource: URI) => resources.isEqual(resource, slowFolder) ? slowResolve : Promise.resolve(folderStat(resource)));
+		instantiationService.stub(IFileService, 'resolve', (resource: URI) =>
+			resources.isEqual(resource, slowFolder) ? slowResolve : Promise.resolve(folderStat(resource))
+		);
 
 		const dialog = disposables.add(instantiationService.createInstance(SimpleFileDialog)) as unknown as {
 			updateItems(newFolder: URI, force?: boolean, trailing?: string): Promise<boolean>;

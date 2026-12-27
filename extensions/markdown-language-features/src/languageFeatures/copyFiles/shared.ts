@@ -23,7 +23,12 @@ export const imageEditKind = baseLinkEditKind.append('image');
 export const audioEditKind = baseLinkEditKind.append('audio');
 export const videoEditKind = baseLinkEditKind.append('video');
 
-export function getSnippetLabelAndKind(counter: { readonly insertedAudioCount: number; readonly insertedVideoCount: number; readonly insertedImageCount: number; readonly insertedLinkCount: number }): {
+export function getSnippetLabelAndKind(counter: {
+	readonly insertedAudioCount: number;
+	readonly insertedVideoCount: number;
+	readonly insertedImageCount: number;
+	readonly insertedLinkCount: number;
+}): {
 	label: string;
 	kind: vscode.DocumentDropOrPasteEditKind;
 } {
@@ -32,7 +37,7 @@ export function getSnippetLabelAndKind(counter: { readonly insertedAudioCount: n
 		if (counter.insertedLinkCount > 0) {
 			return {
 				label: vscode.l10n.t('Insert Markdown Media and Links'),
-				kind: baseLinkEditKind,
+				kind: baseLinkEditKind
 			};
 		}
 
@@ -40,7 +45,7 @@ export function getSnippetLabelAndKind(counter: { readonly insertedAudioCount: n
 		if (counter.insertedImageCount > 0) {
 			return {
 				label: vscode.l10n.t('Insert Markdown Media and Images'),
-				kind: baseLinkEditKind,
+				kind: baseLinkEditKind
 			};
 		}
 
@@ -48,7 +53,7 @@ export function getSnippetLabelAndKind(counter: { readonly insertedAudioCount: n
 		if (counter.insertedAudioCount > 0 && !counter.insertedVideoCount) {
 			return {
 				label: vscode.l10n.t('Insert Markdown Audio'),
-				kind: audioEditKind,
+				kind: audioEditKind
 			};
 		}
 
@@ -56,37 +61,33 @@ export function getSnippetLabelAndKind(counter: { readonly insertedAudioCount: n
 		if (counter.insertedVideoCount > 0 && !counter.insertedAudioCount) {
 			return {
 				label: vscode.l10n.t('Insert Markdown Video'),
-				kind: videoEditKind,
+				kind: videoEditKind
 			};
 		}
 
 		// Mix of audio and video
 		return {
 			label: vscode.l10n.t('Insert Markdown Media'),
-			kind: baseLinkEditKind,
+			kind: baseLinkEditKind
 		};
 	} else if (counter.insertedImageCount > 0) {
 		// Mix of images and links
 		if (counter.insertedLinkCount > 0) {
 			return {
 				label: vscode.l10n.t('Insert Markdown Images and Links'),
-				kind: baseLinkEditKind,
+				kind: baseLinkEditKind
 			};
 		}
 
 		// Just images
 		return {
-			label: counter.insertedImageCount > 1
-				? vscode.l10n.t('Insert Markdown Images')
-				: vscode.l10n.t('Insert Markdown Image'),
-			kind: imageEditKind,
+			label: counter.insertedImageCount > 1 ? vscode.l10n.t('Insert Markdown Images') : vscode.l10n.t('Insert Markdown Image'),
+			kind: imageEditKind
 		};
 	} else {
 		return {
-			label: counter.insertedLinkCount > 1
-				? vscode.l10n.t('Insert Markdown Links')
-				: vscode.l10n.t('Insert Markdown Link'),
-			kind: linkEditKind,
+			label: counter.insertedLinkCount > 1 ? vscode.l10n.t('Insert Markdown Links') : vscode.l10n.t('Insert Markdown Link'),
+			kind: linkEditKind
 		};
 	}
 }
@@ -95,7 +96,7 @@ export function createInsertUriListEdit(
 	document: ITextDocument,
 	ranges: readonly vscode.Range[],
 	urlList: UriList,
-	options?: UriListSnippetOptions,
+	options?: UriListSnippetOptions
 ): { edits: vscode.SnippetTextEdit[]; label: string; kind: vscode.DocumentDropOrPasteEditKind } | undefined {
 	if (!ranges.length || !urlList.entries.length) {
 		return;
@@ -119,7 +120,7 @@ export function createInsertUriListEdit(
 		const snippet = createUriListSnippet(document.uri, urlList.entries, {
 			placeholderText: range.isEmpty ? undefined : document.getText(range),
 			placeholderStartIndex: allRangesAreEmpty ? 1 : placeHolderStartIndex,
-			...options,
+			...options
 		});
 		if (!snippet) {
 			continue;
@@ -161,7 +162,6 @@ interface UriListSnippetOptions {
 	readonly preserveAbsoluteUris?: boolean;
 }
 
-
 export interface UriSnippet {
 	readonly snippet: vscode.SnippetString;
 	readonly insertedLinkCount: number;
@@ -177,7 +177,7 @@ export function createUriListSnippet(
 		readonly str?: string;
 		readonly kind?: MediaKind;
 	}>,
-	options?: UriListSnippetOptions,
+	options?: UriListSnippetOptions
 ): UriSnippet | undefined {
 	if (!uris.length) {
 		return;
@@ -217,10 +217,13 @@ export function createUriListSnippet(
 				const mediaSnippet = insertAsVideo
 					? config.get<string>('editor.filePaste.videoSnippet', '<video controls src="${src}" title="${title}"></video>')
 					: config.get<string>('editor.filePaste.audioSnippet', '<audio controls src="${src}" title="${title}"></audio>');
-				snippet.value += resolveSnippet(mediaSnippet, new Map<string, string>([
-					['src', mdPath],
-					['title', `\${${placeholderIndex++}:${title}}`],
-				]));
+				snippet.value += resolveSnippet(
+					mediaSnippet,
+					new Map<string, string>([
+						['src', mdPath],
+						['title', `\${${placeholderIndex++}:${title}}`]
+					])
+				);
 			} else {
 				insertedImageCount++;
 				snippet.appendText('![');
@@ -242,7 +245,7 @@ enum DesiredLinkKind {
 	Link,
 	Image,
 	Video,
-	Audio,
+	Audio
 }
 
 function getDesiredLinkKind(uri: vscode.Uri, uriFileKind: MediaKind | undefined, options: UriListSnippetOptions | undefined): DesiredLinkKind {
@@ -260,18 +263,24 @@ function getDesiredLinkKind(uri: vscode.Uri, uriFileKind: MediaKind | undefined,
 
 	if (typeof uriFileKind !== 'undefined') {
 		switch (uriFileKind) {
-			case MediaKind.Video: return DesiredLinkKind.Video;
-			case MediaKind.Audio: return DesiredLinkKind.Audio;
-			case MediaKind.Image: return DesiredLinkKind.Image;
+			case MediaKind.Video:
+				return DesiredLinkKind.Video;
+			case MediaKind.Audio:
+				return DesiredLinkKind.Audio;
+			case MediaKind.Image:
+				return DesiredLinkKind.Image;
 		}
 	}
 
 	const normalizedExt = URI.Utils.extname(uri).toLowerCase().replace('.', '');
 	if (options?.linkKindHint === 'media' || mediaFileExtensions.has(normalizedExt)) {
 		switch (mediaFileExtensions.get(normalizedExt)) {
-			case MediaKind.Video: return DesiredLinkKind.Video;
-			case MediaKind.Audio: return DesiredLinkKind.Audio;
-			default: return DesiredLinkKind.Image;
+			case MediaKind.Video:
+				return DesiredLinkKind.Video;
+			case MediaKind.Audio:
+				return DesiredLinkKind.Audio;
+			default:
+				return DesiredLinkKind.Image;
 		}
 	}
 

@@ -21,10 +21,11 @@ import './media/toolRiskBadge.css';
 const RISK_BADGE_CLASS = 'tool-risk-badge';
 
 export class ToolRiskBadgeWidget extends Disposable {
-
 	public readonly domNode: HTMLElement;
 
-	public get isDisposed(): boolean { return this._store.isDisposed; }
+	public get isDisposed(): boolean {
+		return this._store.isDisposed;
+	}
 
 	private readonly _iconEl: HTMLElement;
 	private readonly _textEl: HTMLElement;
@@ -36,9 +37,7 @@ export class ToolRiskBadgeWidget extends Disposable {
 	private readonly _onDidHide = this._register(new Emitter<void>());
 	public readonly onDidHide: Event<void> = this._onDidHide.event;
 
-	constructor(
-		@IHoverService private readonly _hoverService: IHoverService,
-	) {
+	constructor(@IHoverService private readonly _hoverService: IHoverService) {
 		super();
 
 		this.domNode = dom.$(`span.${RISK_BADGE_CLASS}`);
@@ -49,32 +48,36 @@ export class ToolRiskBadgeWidget extends Disposable {
 		this._detailsIconEl.classList.add(...ThemeIcon.asClassNameArray(Codicon.info));
 		this._detailsIconEl.tabIndex = 0;
 		this._detailsIconEl.setAttribute('role', 'button');
-		this._detailsIconEl.setAttribute('aria-label', localize('toolRisk.detailsIconLabel', "Risk assessment details"));
+		this._detailsIconEl.setAttribute('aria-label', localize('toolRisk.detailsIconLabel', 'Risk assessment details'));
 		this.domNode.append(this._iconEl, this._textEl, this._detailsIconEl);
 		this._refreshDetailsHover();
 		this.setLoading();
 
-		this._register(dom.addDisposableListener(this._detailsIconEl, dom.EventType.CLICK, e => {
-			e.preventDefault();
-			e.stopPropagation();
-			this._hoverService.showManagedHover(this._detailsIconEl);
-		}));
-		this._register(dom.addDisposableListener(this._detailsIconEl, dom.EventType.KEY_DOWN, e => {
-			const ev = new StandardKeyboardEvent(e);
-			if (ev.keyCode === KeyCode.Enter || ev.keyCode === KeyCode.Space) {
-				ev.preventDefault();
-				ev.stopPropagation();
+		this._register(
+			dom.addDisposableListener(this._detailsIconEl, dom.EventType.CLICK, e => {
+				e.preventDefault();
+				e.stopPropagation();
 				this._hoverService.showManagedHover(this._detailsIconEl);
-			}
-		}));
+			})
+		);
+		this._register(
+			dom.addDisposableListener(this._detailsIconEl, dom.EventType.KEY_DOWN, e => {
+				const ev = new StandardKeyboardEvent(e);
+				if (ev.keyCode === KeyCode.Enter || ev.keyCode === KeyCode.Space) {
+					ev.preventDefault();
+					ev.stopPropagation();
+					this._hoverService.showManagedHover(this._detailsIconEl);
+				}
+			})
+		);
 	}
 
 	setLoading(): void {
 		this._setVariant('loading');
 		this._setIcon(ThemeIcon.modify(Codicon.loadingCompact, 'spin'));
-		const text = localize('toolRisk.assessing', "Assessing risk\u2026");
+		const text = localize('toolRisk.assessing', 'Assessing risk\u2026');
 		this._textEl.textContent = text;
-		this._setHover(localize('toolRisk.assessingHover', "Generating a risk assessment for this tool call."));
+		this._setHover(localize('toolRisk.assessingHover', 'Generating a risk assessment for this tool call.'));
 	}
 
 	setHidden(): void {
@@ -139,19 +142,20 @@ export class ToolRiskBadgeWidget extends Disposable {
 		this._detailsHoverStore.clear();
 		const md = this._buildDetailsMarkdown();
 		const fallback = md.value.replace(/\$\([^)]+\)\s?/g, '');
-		this._detailsHoverStore.add(this._hoverService.setupManagedHover(
-			getDefaultHoverDelegate('element'),
-			this._detailsIconEl,
-			{ markdown: md, markdownNotSupportedFallback: fallback },
-		));
+		this._detailsHoverStore.add(
+			this._hoverService.setupManagedHover(getDefaultHoverDelegate('element'), this._detailsIconEl, {
+				markdown: md,
+				markdownNotSupportedFallback: fallback
+			})
+		);
 	}
 
 	private _buildDetailsMarkdown(): IMarkdownString {
-		const aiNote = localize('toolRisk.aiGenerated', "Risk assessments are AI-generated and may be inaccurate.");
+		const aiNote = localize('toolRisk.aiGenerated', 'Risk assessments are AI-generated and may be inaccurate.');
 		const details = this._details;
 		const md = new MarkdownString(undefined, {
 			supportThemeIcons: true,
-			isTrusted: typeof details === 'object' && details ? details.isTrusted : undefined,
+			isTrusted: typeof details === 'object' && details ? details.isTrusted : undefined
 		});
 		md.appendText(aiNote);
 		if (details) {

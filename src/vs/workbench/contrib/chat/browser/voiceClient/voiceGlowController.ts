@@ -35,7 +35,7 @@ const ACTIVE_RIM_STRENGTH = 1.02;
 /** Per-theme opacity of the three rim layers (ring / inner wash / bloom). */
 const RIM_LAYER_OPACITY = {
 	dark: { ring: 1, inner: 0.44, bloom: 0.66 },
-	light: { ring: 1, inner: 0.3, bloom: 0.8 },
+	light: { ring: 1, inner: 0.3, bloom: 0.8 }
 } as const;
 
 /** Seconds for one full breath cycle. */
@@ -99,7 +99,7 @@ function rimMotionParams(theme: GlowThemeKind, duration: number) {
 		/** Base period for the size swell. */
 		sizePeriod: (dark ? 2.6 : 4.6) * scale,
 		/** Period of the global height swell. */
-		breathPeriod: (dark ? 2.4 : 5.5) * scale,
+		breathPeriod: (dark ? 2.4 : 5.5) * scale
 	};
 }
 
@@ -122,7 +122,7 @@ function rimOscillators(theme: GlowThemeKind, duration: number): IOscillator[] {
 		{ prop: '--vg-op-tl', from: 1 - opacityDepth, to: 1, period: opacityPeriod, delay: 0, unit: '' },
 		{ prop: '--vg-op-tr', from: 1 - opacityDepth, to: 1, period: opacityPeriod * 1.32, delay: opacityPeriod * 0.28, unit: '' },
 		{ prop: '--vg-op-bl', from: 1 - opacityDepth, to: 1, period: opacityPeriod * 0.84, delay: opacityPeriod * 0.55, unit: '' },
-		{ prop: '--vg-op-br', from: 1 - opacityDepth, to: 1, period: opacityPeriod * 1.58, delay: opacityPeriod * 0.83, unit: '' },
+		{ prop: '--vg-op-br', from: 1 - opacityDepth, to: 1, period: opacityPeriod * 1.58, delay: opacityPeriod * 0.83, unit: '' }
 	];
 }
 
@@ -148,23 +148,26 @@ function nowSeconds(el: HTMLElement): number {
  * Mount the rim layers (ring, inner wash, bloom and corner catches) on `host` and
  * return a driver for them. `host` already carries the `voice-glow-rim` class.
  */
-function mountRimLayers(host: HTMLElement, options: {
-	readonly theme: GlowThemeKind;
-	readonly mood: RimMood;
-	readonly hue: number;
-	readonly saturation: number;
-	readonly lightness: number;
-	readonly strength: number;
-	readonly duration: number;
-	/** How strongly the audio level modulates the rim. */
-	readonly audioGain: number;
-	/** Extra, super-linear response so loud peaks bloom rather than just brighten. */
-	readonly peakGain: number;
-	/** How strongly the audio level speeds the breath up. */
-	readonly speedGain: number;
-	/** Scales the rim's absolute blob sizes to the host (1 = a chat input box). */
-	readonly size?: number;
-}): IMountedLayer {
+function mountRimLayers(
+	host: HTMLElement,
+	options: {
+		readonly theme: GlowThemeKind;
+		readonly mood: RimMood;
+		readonly hue: number;
+		readonly saturation: number;
+		readonly lightness: number;
+		readonly strength: number;
+		readonly duration: number;
+		/** How strongly the audio level modulates the rim. */
+		readonly audioGain: number;
+		/** Extra, super-linear response so loud peaks bloom rather than just brighten. */
+		readonly peakGain: number;
+		/** How strongly the audio level speeds the breath up. */
+		readonly speedGain: number;
+		/** Scales the rim's absolute blob sizes to the host (1 = a chat input box). */
+		readonly size?: number;
+	}
+): IMountedLayer {
 	const store = new DisposableStore();
 
 	const moodClass = `voice-glow-rim-${options.mood}`;
@@ -224,7 +227,7 @@ function mountRimLayers(host: HTMLElement, options: {
 		host,
 		drive: (input: number) => apply(input, true),
 		driveStatic: (input: number) => apply(input, false),
-		dispose: () => store.dispose(),
+		dispose: () => store.dispose()
 	};
 }
 
@@ -303,7 +306,7 @@ export function createVoiceRimLight(target: HTMLElement, accent: Color, theme: G
 			audioGain: 0.8,
 			peakGain: 0.95,
 			speedGain: 0.9,
-			size: RIM_SIZE_FLOOR + (1 - RIM_SIZE_FLOOR) * proportion,
+			size: RIM_SIZE_FLOOR + (1 - RIM_SIZE_FLOOR) * proportion
 		});
 		mount.value.driveStatic(level);
 	};
@@ -319,12 +322,11 @@ export function createVoiceRimLight(target: HTMLElement, accent: Color, theme: G
 			mount.value?.driveStatic(input);
 		},
 		refresh: remount,
-		dispose: () => store.dispose(),
+		dispose: () => store.dispose()
 	};
 }
 
 class VoiceGlowController extends Disposable implements IVoiceGlowController {
-
 	/** Two buffered overlay slots, so state changes cross-fade instead of snapping. */
 	private readonly _slots: readonly HTMLElement[];
 	/** One mount per slot, so mounting a new layer tears the old one down. */
@@ -340,7 +342,7 @@ class VoiceGlowController extends Disposable implements IVoiceGlowController {
 	constructor(
 		private readonly _target: HTMLElement,
 		private readonly _themeKind: () => GlowThemeKind = () => 'dark',
-		private readonly _colorsProvider: () => IVoiceGlowColors = () => DEFAULT_VOICE_GLOW_COLORS,
+		private readonly _colorsProvider: () => IVoiceGlowColors = () => DEFAULT_VOICE_GLOW_COLORS
 	) {
 		super();
 		try {
@@ -361,13 +363,15 @@ class VoiceGlowController extends Disposable implements IVoiceGlowController {
 			};
 			this._slots = [createSlot(), createSlot()];
 
-			this._register(toDisposable(() => {
-				this._disposed = true;
-				if (this._clearTimer !== undefined) {
-					clearTimeout(this._clearTimer);
-					this._clearTimer = undefined;
-				}
-			}));
+			this._register(
+				toDisposable(() => {
+					this._disposed = true;
+					if (this._clearTimer !== undefined) {
+						clearTimeout(this._clearTimer);
+						this._clearTimer = undefined;
+					}
+				})
+			);
 		} catch (error) {
 			this.dispose();
 			throw error;
@@ -502,7 +506,7 @@ class VoiceGlowController extends Disposable implements IVoiceGlowController {
 			// Lets the loudest moments read visibly denser rather than leaving the
 			// whole range in a narrow band.
 			peakGain: 0.95,
-			speedGain: 0.9,
+			speedGain: 0.9
 		});
 	}
 }

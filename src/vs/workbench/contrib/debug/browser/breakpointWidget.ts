@@ -44,7 +44,17 @@ import { editorForeground } from '../../../../platform/theme/common/colorRegistr
 import { IColorTheme, IThemeService } from '../../../../platform/theme/common/themeService.js';
 import { hasNativeContextMenu } from '../../../../platform/window/common/window.js';
 import { getSimpleCodeEditorWidgetOptions, getSimpleEditorOptions } from '../../codeEditor/browser/simpleEditorOptions.js';
-import { BREAKPOINT_EDITOR_CONTRIBUTION_ID, CONTEXT_BREAKPOINT_WIDGET_VISIBLE, CONTEXT_IN_BREAKPOINT_WIDGET, BreakpointWidgetContext as Context, DEBUG_SCHEME, IBreakpoint, IBreakpointEditorContribution, IBreakpointUpdateData, IDebugService } from '../common/debug.js';
+import {
+	BREAKPOINT_EDITOR_CONTRIBUTION_ID,
+	CONTEXT_BREAKPOINT_WIDGET_VISIBLE,
+	CONTEXT_IN_BREAKPOINT_WIDGET,
+	BreakpointWidgetContext as Context,
+	DEBUG_SCHEME,
+	IBreakpoint,
+	IBreakpointEditorContribution,
+	IBreakpointUpdateData,
+	IDebugService
+} from '../common/debug.js';
 import './media/breakpointWidget.css';
 
 const $ = dom.$;
@@ -63,20 +73,22 @@ function isPositionInCurlyBracketBlock(input: IActiveCodeEditor): boolean {
 
 function createDecorations(theme: IColorTheme, placeHolder: string): IDecorationOptions[] {
 	const transparentForeground = theme.getColor(editorForeground)?.transparent(0.4);
-	return [{
-		range: {
-			startLineNumber: 0,
-			endLineNumber: 0,
-			startColumn: 0,
-			endColumn: 1
-		},
-		renderOptions: {
-			after: {
-				contentText: placeHolder,
-				color: transparentForeground ? transparentForeground.toString() : undefined
+	return [
+		{
+			range: {
+				startLineNumber: 0,
+				endLineNumber: 0,
+				startColumn: 0,
+				endColumn: 1
+			},
+			renderOptions: {
+				after: {
+					contentText: placeHolder,
+					color: transparentForeground ? transparentForeground.toString() : undefined
+				}
 			}
 		}
-	}];
+	];
 }
 
 export class BreakpointWidget extends ZoneWidget implements IPrivateBreakpointWidgetService {
@@ -99,7 +111,11 @@ export class BreakpointWidget extends ZoneWidget implements IPrivateBreakpointWi
 	private triggeredByBreakpointInput: IBreakpoint | undefined;
 	private availableBreakpoints: IBreakpoint[] = [];
 
-	constructor(editor: ICodeEditor, private lineNumber: number, private column: number | undefined, context: Context | undefined,
+	constructor(
+		editor: ICodeEditor,
+		private lineNumber: number,
+		private column: number | undefined,
+		context: Context | undefined,
 		@IContextViewService private readonly contextViewService: IContextViewService,
 		@IDebugService private readonly debugService: IDebugService,
 		@IThemeService private readonly themeService: IThemeService,
@@ -137,15 +153,17 @@ export class BreakpointWidget extends ZoneWidget implements IPrivateBreakpointWi
 			this.context = context;
 		}
 
-		this.store.add(this.debugService.getModel().onDidChangeBreakpoints(e => {
-			if (this.breakpoint && e && e.removed && e.removed.indexOf(this.breakpoint) >= 0) {
-				this.dispose();
-			}
-			// Update the breakpoint list when in trigger point context
-			if (this.context === Context.TRIGGER_POINT && this.selectBreakpointBox) {
-				this.updateTriggerBreakpointList();
-			}
-		}));
+		this.store.add(
+			this.debugService.getModel().onDidChangeBreakpoints(e => {
+				if (this.breakpoint && e && e.removed && e.removed.indexOf(this.breakpoint) >= 0) {
+					this.dispose();
+				}
+				// Update the breakpoint list when in trigger point context
+				if (this.context === Context.TRIGGER_POINT && this.selectBreakpointBox) {
+					this.updateTriggerBreakpointList();
+				}
+			})
+		);
 		this.store.add(this.codeEditorService.registerDecorationType('breakpoint-widget', DECORATION_KEY, {}));
 
 		this.create();
@@ -156,11 +174,26 @@ export class BreakpointWidget extends ZoneWidget implements IPrivateBreakpointWi
 		const closeString = this.keybindingService.lookupKeybinding(CloseBreakpointWidgetCommand.ID)?.getLabel() || 'Escape';
 		switch (this.context) {
 			case Context.LOG_MESSAGE:
-				return nls.localize('breakpointWidgetLogMessagePlaceholder', "Message to log when breakpoint is hit. Expressions within {} are interpolated. '{0}' to accept, '{1}' to cancel.", acceptString, closeString);
+				return nls.localize(
+					'breakpointWidgetLogMessagePlaceholder',
+					"Message to log when breakpoint is hit. Expressions within {} are interpolated. '{0}' to accept, '{1}' to cancel.",
+					acceptString,
+					closeString
+				);
 			case Context.HIT_COUNT:
-				return nls.localize('breakpointWidgetHitCountPlaceholder', "Break when hit count condition is met. '{0}' to accept, '{1}' to cancel.", acceptString, closeString);
+				return nls.localize(
+					'breakpointWidgetHitCountPlaceholder',
+					"Break when hit count condition is met. '{0}' to accept, '{1}' to cancel.",
+					acceptString,
+					closeString
+				);
 			default:
-				return nls.localize('breakpointWidgetExpressionPlaceholder', "Break when expression evaluates to true. '{0}' to accept, '{1}' to cancel.", acceptString, closeString);
+				return nls.localize(
+					'breakpointWidgetExpressionPlaceholder',
+					"Break when expression evaluates to true. '{0}' to accept, '{1}' to cancel.",
+					acceptString,
+					closeString
+				);
 		}
 	}
 
@@ -211,19 +244,29 @@ export class BreakpointWidget extends ZoneWidget implements IPrivateBreakpointWi
 
 	protected _fillContainer(container: HTMLElement): void {
 		this.setCssClass('breakpoint-widget');
-		const selectBox = this.store.add(new SelectBox([
-			{ text: nls.localize('expression', "Expression") },
-			{ text: nls.localize('hitCount', "Hit Count") },
-			{ text: nls.localize('logMessage', "Log Message") },
-			{ text: nls.localize('triggeredBy', "Wait for Breakpoint") },
-		] satisfies ISelectOptionItem[], this.context, this.contextViewService, defaultSelectBoxStyles, { ariaLabel: nls.localize('breakpointType', 'Breakpoint Type'), useCustomDrawn: !hasNativeContextMenu(this._configurationService) }));
+		const selectBox = this.store.add(
+			new SelectBox(
+				[
+					{ text: nls.localize('expression', 'Expression') },
+					{ text: nls.localize('hitCount', 'Hit Count') },
+					{ text: nls.localize('logMessage', 'Log Message') },
+					{ text: nls.localize('triggeredBy', 'Wait for Breakpoint') }
+				] satisfies ISelectOptionItem[],
+				this.context,
+				this.contextViewService,
+				defaultSelectBoxStyles,
+				{ ariaLabel: nls.localize('breakpointType', 'Breakpoint Type'), useCustomDrawn: !hasNativeContextMenu(this._configurationService) }
+			)
+		);
 		this.selectContainer = $('.breakpoint-select-container');
 		selectBox.render(dom.append(container, this.selectContainer));
-		this.store.add(selectBox.onDidSelect(e => {
-			this.rememberInput();
-			this.context = e.index;
-			this.updateContextInput();
-		}));
+		this.store.add(
+			selectBox.onDidSelect(e => {
+				this.rememberInput();
+				this.context = e.index;
+				this.updateContextInput();
+			})
+		);
 
 		this.createModesInput(container);
 
@@ -232,9 +275,11 @@ export class BreakpointWidget extends ZoneWidget implements IPrivateBreakpointWi
 		this.createBreakpointInput(dom.append(container, this.inputContainer));
 
 		this.input.getModel().setValue(this.getInputValue(this.breakpoint));
-		this.store.add(this.input.getModel().onDidChangeContent(() => {
-			this.fitHeightToContent();
-		}));
+		this.store.add(
+			this.input.getModel().onDidChangeContent(() => {
+				this.fitHeightToContent();
+			})
+		);
 		this.input.setPosition({ lineNumber: 1, column: this.input.getModel().getLineMaxColumn(1) });
 
 		this.createTriggerBreakpointInput(container);
@@ -250,20 +295,19 @@ export class BreakpointWidget extends ZoneWidget implements IPrivateBreakpointWi
 			return;
 		}
 
-		const sb = this.selectModeBox = new SelectBox(
-			[
-				{ text: nls.localize('bpMode', 'Mode'), isDisabled: true },
-				...modes.map(mode => ({ text: mode.label, description: mode.description })),
-			],
+		const sb = (this.selectModeBox = new SelectBox(
+			[{ text: nls.localize('bpMode', 'Mode'), isDisabled: true }, ...modes.map(mode => ({ text: mode.label, description: mode.description }))],
 			modes.findIndex(m => m.mode === this.breakpoint?.mode) + 1,
 			this.contextViewService,
 			defaultSelectBoxStyles,
 			{ useCustomDrawn: !hasNativeContextMenu(this._configurationService) }
-		);
+		));
 		this.store.add(sb);
-		this.store.add(sb.onDidSelect(e => {
-			this.modeInput = modes[e.index - 1];
-		}));
+		this.store.add(
+			sb.onDidSelect(e => {
+				this.modeInput = modes[e.index - 1];
+			})
+		);
 
 		const modeWrapper = $('.select-mode-container');
 		const selectionWrapper = $('.select-box-container');
@@ -273,7 +317,10 @@ export class BreakpointWidget extends ZoneWidget implements IPrivateBreakpointWi
 	}
 
 	private createTriggerBreakpointInput(container: HTMLElement) {
-		this.availableBreakpoints = this.debugService.getModel().getBreakpoints().filter(bp => bp !== this.breakpoint && !bp.logMessage);
+		this.availableBreakpoints = this.debugService
+			.getModel()
+			.getBreakpoints()
+			.filter(bp => bp !== this.breakpoint && !bp.logMessage);
 		const breakpointOptions = this.buildBreakpointOptions();
 
 		const index = this.availableBreakpoints.findIndex(bp => this.breakpoint?.triggeredBy === bp.getId());
@@ -290,21 +337,30 @@ export class BreakpointWidget extends ZoneWidget implements IPrivateBreakpointWi
 			this.triggeredByBreakpointInput = undefined;
 		}
 
-		const selectBreakpointBox = this.selectBreakpointBox = this.store.add(new SelectBox(breakpointOptions, selectedIndex, this.contextViewService, defaultSelectBoxStyles, { ariaLabel: nls.localize('selectBreakpoint', 'Select breakpoint'), useCustomDrawn: !hasNativeContextMenu(this._configurationService) }));
-		this.store.add(selectBreakpointBox.onDidSelect(e => {
-			if (e.index === 0) {
-				this.triggeredByBreakpointInput = undefined;
-			} else {
-				this.triggeredByBreakpointInput = this.availableBreakpoints[e.index - 1];
-			}
-		}));
+		const selectBreakpointBox = (this.selectBreakpointBox = this.store.add(
+			new SelectBox(breakpointOptions, selectedIndex, this.contextViewService, defaultSelectBoxStyles, {
+				ariaLabel: nls.localize('selectBreakpoint', 'Select breakpoint'),
+				useCustomDrawn: !hasNativeContextMenu(this._configurationService)
+			})
+		));
+		this.store.add(
+			selectBreakpointBox.onDidSelect(e => {
+				if (e.index === 0) {
+					this.triggeredByBreakpointInput = undefined;
+				} else {
+					this.triggeredByBreakpointInput = this.availableBreakpoints[e.index - 1];
+				}
+			})
+		);
 		this.selectBreakpointContainer = $('.select-breakpoint-container');
-		this.store.add(dom.addDisposableListener(this.selectBreakpointContainer, dom.EventType.KEY_DOWN, e => {
-			const event = new StandardKeyboardEvent(e);
-			if (event.equals(KeyCode.Escape)) {
-				this.close(false);
-			}
-		}));
+		this.store.add(
+			dom.addDisposableListener(this.selectBreakpointContainer, dom.EventType.KEY_DOWN, e => {
+				const event = new StandardKeyboardEvent(e);
+				if (event.equals(KeyCode.Escape)) {
+					this.close(false);
+				}
+			})
+		);
 
 		const selectionWrapper = $('.select-box-container');
 		dom.append(this.selectBreakpointContainer, selectionWrapper);
@@ -313,7 +369,7 @@ export class BreakpointWidget extends ZoneWidget implements IPrivateBreakpointWi
 		dom.append(container, this.selectBreakpointContainer);
 
 		const closeButton = new Button(this.selectBreakpointContainer, defaultButtonStyles);
-		closeButton.label = nls.localize('ok', "OK");
+		closeButton.label = nls.localize('ok', 'OK');
 		this.store.add(closeButton.onDidClick(() => this.close(true)));
 		this.store.add(closeButton);
 	}
@@ -324,27 +380,33 @@ export class BreakpointWidget extends ZoneWidget implements IPrivateBreakpointWi
 			...this.availableBreakpoints.map(bp => ({
 				text: `${this.labelService.getUriLabel(bp.uri, { relative: true })}: ${bp.lineNumber}`,
 				description: nls.localize('triggerByLoading', 'Loading...')
-			})),
+			}))
 		];
 
 		// Load the source code for each breakpoint asynchronously
 		for (const [i, bp] of this.availableBreakpoints.entries()) {
-			this.textModelService.createModelReference(bp.uri).then(ref => {
-				try {
-					breakpointOptions[i + 1].description = ref.object.textEditorModel.getLineContent(bp.lineNumber).trim();
-				} finally {
-					ref.dispose();
-				}
-			}).catch(() => {
-				breakpointOptions[i + 1].description = nls.localize('noBpSource', 'Could not load source.');
-			});
+			this.textModelService
+				.createModelReference(bp.uri)
+				.then(ref => {
+					try {
+						breakpointOptions[i + 1].description = ref.object.textEditorModel.getLineContent(bp.lineNumber).trim();
+					} finally {
+						ref.dispose();
+					}
+				})
+				.catch(() => {
+					breakpointOptions[i + 1].description = nls.localize('noBpSource', 'Could not load source.');
+				});
 		}
 
 		return breakpointOptions;
 	}
 
 	private updateTriggerBreakpointList(): void {
-		this.availableBreakpoints = this.debugService.getModel().getBreakpoints().filter(bp => bp !== this.breakpoint && !bp.logMessage);
+		this.availableBreakpoints = this.debugService
+			.getModel()
+			.getBreakpoints()
+			.filter(bp => bp !== this.breakpoint && !bp.logMessage);
 
 		let selectedIndex = 0;
 
@@ -392,9 +454,7 @@ export class BreakpointWidget extends ZoneWidget implements IPrivateBreakpointWi
 	}
 
 	private createBreakpointInput(container: HTMLElement): void {
-		const scopedInstatiationService = this.instantiationService.createChild(new ServiceCollection(
-			[IPrivateBreakpointWidgetService, this]
-		));
+		const scopedInstatiationService = this.instantiationService.createChild(new ServiceCollection([IPrivateBreakpointWidgetService, this]));
 		this.store.add(scopedInstatiationService);
 
 		const options = this.createEditorOptions();
@@ -417,46 +477,71 @@ export class BreakpointWidget extends ZoneWidget implements IPrivateBreakpointWi
 		this.store.add(this.input.getModel().onDidChangeContent(() => setDecorations()));
 		this.store.add(this.themeService.onDidColorThemeChange(() => setDecorations()));
 
-		this.store.add(this.languageFeaturesService.completionProvider.register({ scheme: DEBUG_SCHEME, hasAccessToAllModels: true }, {
-			_debugDisplayName: 'breakpointWidget',
-			provideCompletionItems: (model: ITextModel, position: Position, _context: CompletionContext, token: CancellationToken): Promise<CompletionList> => {
-				let suggestionsPromise: Promise<CompletionList>;
-				const underlyingModel = this.editor.getModel();
-				if (underlyingModel && (this.context === Context.CONDITION || (this.context === Context.LOG_MESSAGE && isPositionInCurlyBracketBlock(this.input)))) {
-					suggestionsPromise = provideSuggestionItems(this.languageFeaturesService.completionProvider, underlyingModel, new Position(this.lineNumber, 1), new CompletionOptions(undefined, new Set<CompletionItemKind>().add(CompletionItemKind.Snippet)), _context, token).then(suggestions => {
+		this.store.add(
+			this.languageFeaturesService.completionProvider.register(
+				{ scheme: DEBUG_SCHEME, hasAccessToAllModels: true },
+				{
+					_debugDisplayName: 'breakpointWidget',
+					provideCompletionItems: (
+						model: ITextModel,
+						position: Position,
+						_context: CompletionContext,
+						token: CancellationToken
+					): Promise<CompletionList> => {
+						let suggestionsPromise: Promise<CompletionList>;
+						const underlyingModel = this.editor.getModel();
+						if (
+							underlyingModel &&
+							(this.context === Context.CONDITION || (this.context === Context.LOG_MESSAGE && isPositionInCurlyBracketBlock(this.input)))
+						) {
+							suggestionsPromise = provideSuggestionItems(
+								this.languageFeaturesService.completionProvider,
+								underlyingModel,
+								new Position(this.lineNumber, 1),
+								new CompletionOptions(undefined, new Set<CompletionItemKind>().add(CompletionItemKind.Snippet)),
+								_context,
+								token
+							).then(suggestions => {
+								let overwriteBefore = 0;
+								if (this.context === Context.CONDITION) {
+									overwriteBefore = position.column - 1;
+								} else {
+									// Inside the currly brackets, need to count how many useful characters are behind the position so they would all be taken into account
+									const value = this.input.getModel().getValue();
+									while (
+										position.column - 2 - overwriteBefore >= 0 &&
+										value[position.column - 2 - overwriteBefore] !== '{' &&
+										value[position.column - 2 - overwriteBefore] !== ' '
+									) {
+										overwriteBefore++;
+									}
+								}
 
-						let overwriteBefore = 0;
-						if (this.context === Context.CONDITION) {
-							overwriteBefore = position.column - 1;
+								return {
+									suggestions: suggestions.items.map(s => {
+										s.completion.range = Range.fromPositions(position.delta(0, -overwriteBefore), position);
+										return s.completion;
+									})
+								};
+							});
 						} else {
-							// Inside the currly brackets, need to count how many useful characters are behind the position so they would all be taken into account
-							const value = this.input.getModel().getValue();
-							while ((position.column - 2 - overwriteBefore >= 0) && value[position.column - 2 - overwriteBefore] !== '{' && value[position.column - 2 - overwriteBefore] !== ' ') {
-								overwriteBefore++;
-							}
+							suggestionsPromise = Promise.resolve({ suggestions: [] });
 						}
 
-						return {
-							suggestions: suggestions.items.map(s => {
-								s.completion.range = Range.fromPositions(position.delta(0, -overwriteBefore), position);
-								return s.completion;
-							})
-						};
-					});
-				} else {
-					suggestionsPromise = Promise.resolve({ suggestions: [] });
+						return suggestionsPromise;
+					}
 				}
+			)
+		);
 
-				return suggestionsPromise;
-			}
-		}));
-
-		this.store.add(this._configurationService.onDidChangeConfiguration((e) => {
-			if (e.affectsConfiguration('editor.fontSize') || e.affectsConfiguration('editor.lineHeight')) {
-				this.input.updateOptions(this.createEditorOptions());
-				this.centerInputVertically();
-			}
-		}));
+		this.store.add(
+			this._configurationService.onDidChangeConfiguration(e => {
+				if (e.affectsConfiguration('editor.fontSize') || e.affectsConfiguration('editor.lineHeight')) {
+					this.input.updateOptions(this.createEditorOptions());
+					this.centerInputVertically();
+				}
+			})
+		);
 	}
 
 	private createEditorOptions(): IEditorOptions {
@@ -521,23 +606,25 @@ export class BreakpointWidget extends ZoneWidget implements IPrivateBreakpointWi
 					logMessage,
 					triggeredBy,
 					mode,
-					modeLabel,
+					modeLabel
 				});
 				this.debugService.updateBreakpoints(this.breakpoint.originalUri, data, false).then(undefined, onUnexpectedError);
 			} else {
 				const model = this.editor.getModel();
 				if (model) {
-					this.debugService.addBreakpoints(model.uri, [{
-						lineNumber: this.lineNumber,
-						column: this.column,
-						enabled: true,
-						condition,
-						hitCondition,
-						logMessage,
-						triggeredBy,
-						mode,
-						modeLabel,
-					}]);
+					this.debugService.addBreakpoints(model.uri, [
+						{
+							lineNumber: this.lineNumber,
+							column: this.column,
+							enabled: true,
+							condition,
+							hitCondition,
+							logMessage,
+							triggeredBy,
+							mode,
+							modeLabel
+						}
+					]);
 				}
 			}
 		}

@@ -19,7 +19,14 @@ import { TestConfigurationService } from '../../../../../../platform/configurati
 import { NullLogService } from '../../../../../../platform/log/common/log.js';
 import { IColorTheme, IThemeService } from '../../../../../../platform/theme/common/themeService.js';
 import { TestColorTheme } from '../../../../../../platform/theme/test/common/testThemeService.js';
-import { ChatWorkingLogoAtlasCache, IChatWorkingLogoAtlas, createChatWorkingLogoAtlas, getChatWorkingLogoAtlasKeyframes, hasChatWorkingLogoAtlas, loadChatWorkingLogoAtlasImage } from '../../../browser/widget/chatWorkingLogoAtlas.js';
+import {
+	ChatWorkingLogoAtlasCache,
+	IChatWorkingLogoAtlas,
+	createChatWorkingLogoAtlas,
+	getChatWorkingLogoAtlasKeyframes,
+	hasChatWorkingLogoAtlas,
+	loadChatWorkingLogoAtlasImage
+} from '../../../browser/widget/chatWorkingLogoAtlas.js';
 import { CHAT_WORKING_LOGO_DRAW_PAINT_ORDER, chatWorkingLogoFacePaths, getChatWorkingLogoDrawFrame } from '../../../browser/widget/chatWorkingLogoDraw.js';
 import { ChatWorkingLogo, ChatWorkingProgressLogo } from '../../../browser/widget/chatWorkingLogo.js';
 import { ChatConfiguration, ChatProgressAnimation } from '../../../common/constants.js';
@@ -64,17 +71,19 @@ suite('ChatWorkingLogoAtlas', () => {
 		});
 	}
 
-	function atlas(dispose: () => void = () => { }): IChatWorkingLogoAtlas {
+	function atlas(dispose: () => void = () => {}): IChatWorkingLogoAtlas {
 		return Object.assign(toDisposable(dispose), { url: 'test', width: 560, height: 448, frameWidth: 24, frameHeight: 24 });
 	}
 
 	test('shares generation and reuses a released atlas until the cache is disposed', async () => {
 		let created = 0;
 		let disposed = 0;
-		const cache = store.add(new ChatWorkingLogoAtlasCache(mainWindow, async () => {
-			created++;
-			return atlas(() => disposed++);
-		}));
+		const cache = store.add(
+			new ChatWorkingLogoAtlasCache(mainWindow, async () => {
+				created++;
+				return atlas(() => disposed++);
+			})
+		);
 		const options = { width: 24, height: 24, color: '#007acc' };
 		const first = store.add(cache.acquire(options));
 		const second = store.add(cache.acquire(options));
@@ -83,12 +92,18 @@ suite('ChatWorkingLogoAtlas', () => {
 		first.dispose();
 		second.dispose();
 		const again = store.add(cache.acquire(options));
-		const reused = result === await again.object;
+		const reused = result === (await again.object);
 		again.dispose();
 		cache.dispose();
-		assert.deepStrictEqual({ created, disposed, reused, sharedPromise: first.object === second.object }, {
-			created: 1, disposed: 1, reused: true, sharedPromise: true,
-		});
+		assert.deepStrictEqual(
+			{ created, disposed, reused, sharedPromise: first.object === second.object },
+			{
+				created: 1,
+				disposed: 1,
+				reused: true,
+				sharedPromise: true
+			}
+		);
 	});
 
 	test('evicts unused atlases without revoking active ones or exceeding the pixel budget', async () => {
@@ -108,10 +123,12 @@ suite('ChatWorkingLogoAtlas', () => {
 		const pending = new DeferredPromise<IChatWorkingLogoAtlas>();
 		let token = CancellationToken.None;
 		let disposed = 0;
-		const cache = store.add(new ChatWorkingLogoAtlasCache(mainWindow, (_window, _options, requestToken) => {
-			token = requestToken;
-			return pending.p;
-		}));
+		const cache = store.add(
+			new ChatWorkingLogoAtlasCache(mainWindow, (_window, _options, requestToken) => {
+				token = requestToken;
+				return pending.p;
+			})
+		);
 		const first = store.add(cache.acquire({ width: 12, height: 12, color: '#007acc' }));
 		const second = store.add(cache.acquire({ width: 12, height: 12, color: '#007acc' }));
 		first.dispose();
@@ -120,20 +137,27 @@ suite('ChatWorkingLogoAtlas', () => {
 		const rejected = assert.rejects(first.object, isCancellationError);
 		await pending.complete(atlas(() => disposed++));
 		await rejected;
-		assert.deepStrictEqual({ canceledWithOneOwner, canceled: token.isCancellationRequested, disposed }, {
-			canceledWithOneOwner: false, canceled: true, disposed: 1,
-		});
+		assert.deepStrictEqual(
+			{ canceledWithOneOwner, canceled: token.isCancellationRequested, disposed },
+			{
+				canceledWithOneOwner: false,
+				canceled: true,
+				disposed: 1
+			}
+		);
 	});
 
 	test('releases failed entries so a later request can retry', async () => {
 		let attempts = 0;
 		const failure = new Error('atlas failed');
-		const cache = store.add(new ChatWorkingLogoAtlasCache(mainWindow, async () => {
-			if (++attempts === 1) {
-				throw failure;
-			}
-			return atlas();
-		}));
+		const cache = store.add(
+			new ChatWorkingLogoAtlasCache(mainWindow, async () => {
+				if (++attempts === 1) {
+					throw failure;
+				}
+				return atlas();
+			})
+		);
 		const options = { width: 12, height: 12, color: '#007acc' };
 		const failed = store.add(cache.acquire(options));
 		await assert.rejects(failed.object, error => error === failure);
@@ -144,11 +168,13 @@ suite('ChatWorkingLogoAtlas', () => {
 
 	test('reports ready and in-flight atlases, keeps released ready ones, and forgets released pending ones', async () => {
 		const generations: DeferredPromise<IChatWorkingLogoAtlas>[] = [];
-		const cache = store.add(new ChatWorkingLogoAtlasCache(mainWindow, () => {
-			const generation = new DeferredPromise<IChatWorkingLogoAtlas>();
-			generations.push(generation);
-			return generation.p;
-		}));
+		const cache = store.add(
+			new ChatWorkingLogoAtlasCache(mainWindow, () => {
+				const generation = new DeferredPromise<IChatWorkingLogoAtlas>();
+				generations.push(generation);
+				return generation.p;
+			})
+		);
 		const options = { width: 12, height: 12, color: '#007acc' };
 		const empty = cache.has(options);
 		const pending = store.add(cache.acquire(options));
@@ -162,9 +188,16 @@ suite('ChatWorkingLogoAtlas', () => {
 		await generations[1].complete(atlas());
 		await ready.object;
 		ready.dispose();
-		assert.deepStrictEqual({ empty, inFlight, releasedPending, releasedReady: cache.has(options), generations: generations.length }, {
-			empty: false, inFlight: true, releasedPending: false, releasedReady: true, generations: 2,
-		});
+		assert.deepStrictEqual(
+			{ empty, inFlight, releasedPending, releasedReady: cache.has(options), generations: generations.length },
+			{
+				empty: false,
+				inFlight: true,
+				releasedPending: false,
+				releasedReady: true,
+				generations: 2
+			}
+		);
 	});
 
 	test('rejects unsupported dimensions and canceled generation explicitly', async () => {
@@ -172,7 +205,10 @@ suite('ChatWorkingLogoAtlas', () => {
 		for (const width of [0, -1, 1.5, 129, NaN, Infinity]) {
 			assert.throws(() => cache.acquire({ width, height: 24, color: '#007acc' }), /dimensions/);
 		}
-		await assert.rejects(createChatWorkingLogoAtlas(mainWindow, { width: 24, height: 24, color: '#007acc' }, CancellationToken.Cancelled), isCancellationError);
+		await assert.rejects(
+			createChatWorkingLogoAtlas(mainWindow, { width: 24, height: 24, color: '#007acc' }, CancellationToken.Cancelled),
+			isCancellationError
+		);
 	});
 
 	// WebKit on Linux (Playwright's port) reads the atlas canvas back as blank pixels, unlike Chromium and WebKit on macOS.
@@ -198,30 +234,36 @@ suite('ChatWorkingLogoAtlas', () => {
 			}
 		}
 		const keyframes = getChatWorkingLogoAtlasKeyframes(resource, 12, 12);
-		assert.deepStrictEqual({
-			imageSize: [image.naturalWidth, image.naturalHeight],
-			frameSize: [resource.frameWidth, resource.frameHeight],
-			paddingHasContent,
-			keyframes: [0, 19, 20, 319, 320].map(index => keyframes[index]),
-		}, {
-			imageSize: [560, 448],
-			frameSize: [24, 24],
-			paddingHasContent: false,
-			keyframes: [
-				{ offset: 0, transform: 'translate3d(-1px, -1px, 0)', easing: 'steps(1, end)' },
-				{ offset: 19 / 320, transform: 'translate3d(-267px, -1px, 0)', easing: 'steps(1, end)' },
-				{ offset: 20 / 320, transform: 'translate3d(-1px, -15px, 0)', easing: 'steps(1, end)' },
-				{ offset: 319 / 320, transform: 'translate3d(-267px, -211px, 0)', easing: 'steps(1, end)' },
-				{ offset: 1, transform: 'translate3d(-1px, -1px, 0)' },
-			],
-		});
+		assert.deepStrictEqual(
+			{
+				imageSize: [image.naturalWidth, image.naturalHeight],
+				frameSize: [resource.frameWidth, resource.frameHeight],
+				paddingHasContent,
+				keyframes: [0, 19, 20, 319, 320].map(index => keyframes[index])
+			},
+			{
+				imageSize: [560, 448],
+				frameSize: [24, 24],
+				paddingHasContent: false,
+				keyframes: [
+					{ offset: 0, transform: 'translate3d(-1px, -1px, 0)', easing: 'steps(1, end)' },
+					{ offset: 19 / 320, transform: 'translate3d(-267px, -1px, 0)', easing: 'steps(1, end)' },
+					{ offset: 20 / 320, transform: 'translate3d(-1px, -15px, 0)', easing: 'steps(1, end)' },
+					{ offset: 319 / 320, transform: 'translate3d(-267px, -211px, 0)', easing: 'steps(1, end)' },
+					{ offset: 1, transform: 'translate3d(-1px, -1px, 0)' }
+				]
+			}
+		);
 		const held = context.getImageData(0 * 28 + 2, 8 * 28 + 2, 24, 24).data;
 		const expected = $<HTMLCanvasElement>('canvas');
 		expected.width = expected.height = 24;
 		const expectedContext = expected.getContext('2d', { willReadFrequently: true });
 		assert.ok(expectedContext);
-		const svg = $.SVG<SVGSVGElement>('svg', { xmlns: 'http://www.w3.org/2000/svg', viewBox: '6 6 84 84', width: 24, height: 24 },
-			...chatWorkingLogoFacePaths.map(d => $.SVG<SVGPathElement>('path', { d, fill: '#007acc' })));
+		const svg = $.SVG<SVGSVGElement>(
+			'svg',
+			{ xmlns: 'http://www.w3.org/2000/svg', viewBox: '6 6 84 84', width: 24, height: 24 },
+			...chatWorkingLogoFacePaths.map(d => $.SVG<SVGPathElement>('path', { d, fill: '#007acc' }))
+		);
 		const source = URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(svg)], { type: 'image/svg+xml' }));
 		store.add(toDisposable(() => URL.revokeObjectURL(source)));
 		await loadChatWorkingLogoAtlasImage(image, source, token);
@@ -244,7 +286,11 @@ suite('ChatWorkingLogoAtlas', () => {
 				await loadChatWorkingLogoAtlasImage(image, source, token);
 				expectedContext.clearRect(0, 0, 24, 24);
 				expectedContext.drawImage(image, 0, 0);
-				assert.deepStrictEqual(context.getImageData(index % 20 * 28 + 2, Math.floor(index / 20) * 28 + 2, 24, 24).data, expectedContext.getImageData(0, 0, 24, 24).data, `Frame ${index}`);
+				assert.deepStrictEqual(
+					context.getImageData((index % 20) * 28 + 2, Math.floor(index / 20) * 28 + 2, 24, 24).data,
+					expectedContext.getImageData(0, 0, 24, 24).data,
+					`Frame ${index}`
+				);
 			} finally {
 				URL.revokeObjectURL(source);
 			}
@@ -258,11 +304,13 @@ suite('ChatWorkingLogoAtlas', () => {
 		const errors: Error[] = [];
 		// Remounts reacquire the cached atlas instead of rasterizing all frames again after each release.
 		const cache = store.add(new ChatWorkingLogoAtlasCache(mainWindow));
-		const logo = store.add(new ChatWorkingLogo(ChatProgressAnimation.Draw, 'stable', {
-			acquireAtlas: (_window, options) => cache.acquire(options),
-			atlasPreparationDelay: 0,
-			onAtlasError: error => errors.push(error),
-		}));
+		const logo = store.add(
+			new ChatWorkingLogo(ChatProgressAnimation.Draw, 'stable', {
+				acquireAtlas: (_window, options) => cache.acquire(options),
+				atlasPreparationDelay: 0,
+				onAtlasError: error => errors.push(error)
+			})
+		);
 		host.appendChild(logo.domNode);
 		const waitForAtlas = () => waitForMutation(logo.domNode, () => logo.domNode.classList.contains('chat-working-logo-atlas'));
 		const nextFrame = () => new Promise<void>(resolve => mainWindow.requestAnimationFrame(() => resolve()));
@@ -285,13 +333,16 @@ suite('ChatWorkingLogoAtlas', () => {
 		mainWindow.document.body.appendChild(host);
 		await waitForAtlas();
 		logo.setActive(false);
-		assert.deepStrictEqual({
-			advanced,
-			errors,
-			animations: logo.domNode.getAnimations({ subtree: true }).length,
-			assembled: logo.domNode.classList.contains('chat-working-logo-draw-assembled'),
-			atlas: !!logo.domNode.querySelector('.chat-working-logo-atlas-sheet'),
-		}, { advanced: true, errors: [], animations: 0, assembled: true, atlas: false });
+		assert.deepStrictEqual(
+			{
+				advanced,
+				errors,
+				animations: logo.domNode.getAnimations({ subtree: true }).length,
+				assembled: logo.domNode.classList.contains('chat-working-logo-draw-assembled'),
+				atlas: !!logo.domNode.querySelector('.chat-working-logo-atlas-sheet')
+			},
+			{ advanced: true, errors: [], animations: 0, assembled: true, atlas: false }
+		);
 	}).timeout(atlasGenerationTimeout);
 
 	test('DPR changes replace the atlas without changing its CSS footprint', async () => {
@@ -310,11 +361,14 @@ suite('ChatWorkingLogoAtlas', () => {
 		changed.fire(ratio.value);
 		await waitForMutation(logo.domNode, () => !!image() && image() !== first);
 		const bounds = logo.domNode.getBoundingClientRect();
-		assert.deepStrictEqual({
-			firstWidth,
-			replacementWidth: image()!.naturalWidth,
-			bounds: [bounds.width, bounds.height],
-		}, { firstWidth: 320, replacementWidth: 680, bounds: [12, 12] });
+		assert.deepStrictEqual(
+			{
+				firstWidth,
+				replacementWidth: image()!.naturalWidth,
+				bounds: [bounds.width, bounds.height]
+			},
+			{ firstWidth: 320, replacementWidth: 680, bounds: [12, 12] }
+		);
 	}).timeout(atlasGenerationTimeout);
 
 	test('atlas failure logs once and leaves the SVG fallback active', async () => {
@@ -323,30 +377,39 @@ suite('ChatWorkingLogoAtlas', () => {
 		const host = mainWindow.document.body.appendChild($('.monaco-enable-motion'));
 		host.style.cssText = '--vscode-codiconFontSize: 12px; --vscode-chat-workingProgressStableIconForeground: #007acc;';
 		store.add(toDisposable(() => host.remove()));
-		const logo = store.add(new ChatWorkingLogo(ChatProgressAnimation.Draw, 'stable', {
-			acquireAtlas: () => Object.assign(toDisposable(() => { }), { object: Promise.reject(new Error('encode failed')) }),
-			atlasPreparationDelay: 0,
-			onAtlasError: error => {
-				errors.push(error);
-				errorReported.complete();
-			},
-		}));
+		const logo = store.add(
+			new ChatWorkingLogo(ChatProgressAnimation.Draw, 'stable', {
+				acquireAtlas: () =>
+					Object.assign(
+						toDisposable(() => {}),
+						{ object: Promise.reject(new Error('encode failed')) }
+					),
+				atlasPreparationDelay: 0,
+				onAtlasError: error => {
+					errors.push(error);
+					errorReported.complete();
+				}
+			})
+		);
 		host.appendChild(logo.domNode);
 		await errorReported.p;
 		const paths = () => [...logo.domNode.querySelectorAll('.chat-working-logo-draw-band')].map(path => path.getAttribute('d'));
 		const initial = paths();
 		await waitForMutation(logo.domNode, () => paths().some((path, index) => path !== initial[index]));
-		assert.deepStrictEqual({
-			errors: errors.map(error => error.message),
-			atlas: logo.domNode.classList.contains('chat-working-logo-atlas'),
-		}, { errors: ['Unable to prepare Draw atlas; using SVG animation'], atlas: false });
+		assert.deepStrictEqual(
+			{
+				errors: errors.map(error => error.message),
+				atlas: logo.domNode.classList.contains('chat-working-logo-atlas')
+			},
+			{ errors: ['Unable to prepare Draw atlas; using SVG animation'], atlas: false }
+		);
 	});
 
 	test('theme updates replace the colored atlas and inactive styles do not allocate it', async () => {
 		const changed = store.add(new Emitter<IColorTheme>());
-		const theme = new class extends mock<IThemeService>() {
+		const theme = new (class extends mock<IThemeService>() {
 			override readonly onDidColorThemeChange = changed.event;
-		}();
+		})();
 		const configuration = new TestConfigurationService();
 		store.add(toDisposable(() => configuration.onDidChangeConfigurationEmitter.dispose()));
 		await configuration.setUserConfiguration(ChatConfiguration.PersistentProgress, ChatProgressAnimation.Draw);
@@ -375,12 +438,15 @@ suite('ChatWorkingLogoAtlas', () => {
 		logo.setAnimation(ChatProgressAnimation.DrawMonochromeNoIcon);
 		changed.fire(new TestColorTheme());
 		await timeout(0);
-		assert.deepStrictEqual({
-			rgba,
-			atlas: !!image(),
-			animations: logo.domNode.getAnimations({ subtree: true }).length,
-			hidden: mainWindow.getComputedStyle(logo.domNode).visibility,
-		}, { rgba: [36, 191, 165, 255], atlas: false, animations: 0, hidden: 'hidden' });
+		assert.deepStrictEqual(
+			{
+				rgba,
+				atlas: !!image(),
+				animations: logo.domNode.getAnimations({ subtree: true }).length,
+				hidden: mainWindow.getComputedStyle(logo.domNode).visibility
+			},
+			{ rgba: [36, 191, 165, 255], atlas: false, animations: 0, hidden: 'hidden' }
+		);
 	}).timeout(atlasGenerationTimeout);
 
 	test('disposal during generation prevents late image and animation attachment', async () => {
@@ -390,25 +456,33 @@ suite('ChatWorkingLogoAtlas', () => {
 		const host = mainWindow.document.body.appendChild($('.monaco-enable-motion'));
 		host.style.cssText = '--vscode-codiconFontSize: 12px;';
 		store.add(toDisposable(() => host.remove()));
-		const logo = store.add(new ChatWorkingLogo(ChatProgressAnimation.Draw, 'stable', {
-			acquireAtlas: () => {
-				acquired.complete();
-				return Object.assign(toDisposable(() => released++), { object: pending.p });
-			},
-			atlasPreparationDelay: 0,
-			pixelRatio: { value: 1, onDidChange: Event.None },
-		}));
+		const logo = store.add(
+			new ChatWorkingLogo(ChatProgressAnimation.Draw, 'stable', {
+				acquireAtlas: () => {
+					acquired.complete();
+					return Object.assign(
+						toDisposable(() => released++),
+						{ object: pending.p }
+					);
+				},
+				atlasPreparationDelay: 0,
+				pixelRatio: { value: 1, onDidChange: Event.None }
+			})
+		);
 		host.appendChild(logo.domNode);
 		await acquired.p;
 		logo.dispose();
 		await pending.error(new CancellationError());
 		await timeout(0);
-		assert.deepStrictEqual({
-			released,
-			connected: logo.domNode.isConnected,
-			atlas: logo.domNode.querySelector('.chat-working-logo-atlas-sheet'),
-			animations: logo.domNode.getAnimations({ subtree: true }).length,
-		}, { released: 1, connected: false, atlas: null, animations: 0 });
+		assert.deepStrictEqual(
+			{
+				released,
+				connected: logo.domNode.isConnected,
+				atlas: logo.domNode.querySelector('.chat-working-logo-atlas-sheet'),
+				animations: logo.domNode.getAnimations({ subtree: true }).length
+			},
+			{ released: 1, connected: false, atlas: null, animations: 0 }
+		);
 	});
 
 	test('new atlases wait for the preparation delay while existing ones are used immediately', async () => {
@@ -419,27 +493,35 @@ suite('ChatWorkingLogoAtlas', () => {
 		const bothAcquired = new DeferredPromise<void>();
 		const createLogo = (name: string, existing: boolean, atlasPreparationDelay: number) => {
 			const createdAt = mainWindow.performance.now();
-			const logo = store.add(new ChatWorkingLogo(ChatProgressAnimation.Draw, 'stable', {
-				atlasPreparationDelay,
-				hasAtlas: () => existing,
-				acquireAtlas: () => {
-					acquiredAfter.set(name, mainWindow.performance.now() - createdAt);
-					if (acquiredAfter.has('existing') && acquiredAfter.has('new')) {
-						bothAcquired.complete();
-					}
-					return Object.assign(toDisposable(() => { }), { object: new Promise<IChatWorkingLogoAtlas>(() => { }) });
-				},
-				pixelRatio: { value: 1, onDidChange: Event.None },
-			}));
+			const logo = store.add(
+				new ChatWorkingLogo(ChatProgressAnimation.Draw, 'stable', {
+					atlasPreparationDelay,
+					hasAtlas: () => existing,
+					acquireAtlas: () => {
+						acquiredAfter.set(name, mainWindow.performance.now() - createdAt);
+						if (acquiredAfter.has('existing') && acquiredAfter.has('new')) {
+							bothAcquired.complete();
+						}
+						return Object.assign(
+							toDisposable(() => {}),
+							{ object: new Promise<IChatWorkingLogoAtlas>(() => {}) }
+						);
+					},
+					pixelRatio: { value: 1, onDidChange: Event.None }
+				})
+			);
 			host.appendChild(logo.domNode);
 		};
 		createLogo('existing', true, 60_000);
 		createLogo('new', false, 1000);
 		await bothAcquired.p;
-		assert.deepStrictEqual({
-			existingSkippedDelay: acquiredAfter.get('existing')! < 60_000,
-			newWaitedForDelay: acquiredAfter.get('new')! >= 1000,
-		}, { existingSkippedDelay: true, newWaitedForDelay: true });
+		assert.deepStrictEqual(
+			{
+				existingSkippedDelay: acquiredAfter.get('existing')! < 60_000,
+				newWaitedForDelay: acquiredAfter.get('new')! >= 1000
+			},
+			{ existingSkippedDelay: true, newWaitedForDelay: true }
+		);
 	}).timeout(10_000);
 
 	test('later indicators reuse the window atlas after earlier ones are disposed, without waiting for the delay', async () => {
@@ -457,8 +539,12 @@ suite('ChatWorkingLogoAtlas', () => {
 		const second = store.add(new ChatWorkingLogo(ChatProgressAnimation.Draw, 'stable', { pixelRatio, atlasPreparationDelay: 60_000 }));
 		host.appendChild(second.domNode);
 		await waitForMutation(second.domNode, () => second.domNode.classList.contains('chat-working-logo-atlas'));
-		assert.deepStrictEqual({ retained, sheetLoaded: !!second.domNode.querySelector<HTMLImageElement>('.chat-working-logo-atlas-sheet')?.complete }, {
-			retained: true, sheetLoaded: true,
-		});
+		assert.deepStrictEqual(
+			{ retained, sheetLoaded: !!second.domNode.querySelector<HTMLImageElement>('.chat-working-logo-atlas-sheet')?.complete },
+			{
+				retained: true,
+				sheetLoaded: true
+			}
+		);
 	}).timeout(atlasGenerationTimeout);
 });

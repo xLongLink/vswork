@@ -13,18 +13,31 @@ import { Menus, SessionActivityBarGroup } from '../../../../workbench/contrib/se
 import { ISessionsHostLayoutService } from '../../../../workbench/services/sessions/browser/sessionsHostLayoutService.js';
 import { sessionActivityBarChatActionContext, SessionHasPullRequestContext } from '../../../../workbench/contrib/sessions/common/contextkeys.js';
 import { resolveSessionCommandTarget } from '../../../../workbench/contrib/sessions/browser/sessionCommandTarget.js';
-import { getSessionPullRequest, IPullRequestActionContext, isPullRequestActionContext, openPullRequestCommand } from '../../../../workbench/contrib/sessions/browser/github/gitHubReferenceActions.js';
+import {
+	getSessionPullRequest,
+	IPullRequestActionContext,
+	isPullRequestActionContext,
+	openPullRequestCommand
+} from '../../../../workbench/contrib/sessions/browser/github/gitHubReferenceActions.js';
 import { ISession } from '../../../../workbench/services/sessions/common/session.js';
 import { OPEN_PULL_REQUEST_ACTION_ID, OPEN_PULL_REQUEST_CHANGES_ACTION_ID } from '../../../../workbench/contrib/sessions/common/github/types.js';
 import { createPullRequestChangesEditorInput } from './pullRequestChangesMultiDiffSourceResolver.js';
 
-MenuRegistry.appendMenuItems([{
-	id: Menus.SessionItemContextMenu,
-	item: { command: openPullRequestCommand, group: 'navigation', order: 4, when: SessionHasPullRequestContext },
-}, {
-	id: Menus.SessionActivityBar,
-	item: { command: openPullRequestCommand, group: SessionActivityBarGroup.SidePanel, order: 100, when: sessionActivityBarChatActionContext(OPEN_PULL_REQUEST_ACTION_ID) },
-}]);
+MenuRegistry.appendMenuItems([
+	{
+		id: Menus.SessionItemContextMenu,
+		item: { command: openPullRequestCommand, group: 'navigation', order: 4, when: SessionHasPullRequestContext }
+	},
+	{
+		id: Menus.SessionActivityBar,
+		item: {
+			command: openPullRequestCommand,
+			group: SessionActivityBarGroup.SidePanel,
+			order: 100,
+			when: sessionActivityBarChatActionContext(OPEN_PULL_REQUEST_ACTION_ID)
+		}
+	}
+]);
 
 class OpenPullRequestChangesAction extends Action2 {
 	static readonly ID = OPEN_PULL_REQUEST_CHANGES_ACTION_ID;
@@ -32,9 +45,9 @@ class OpenPullRequestChangesAction extends Action2 {
 	constructor() {
 		super({
 			id: OpenPullRequestChangesAction.ID,
-			title: localize2('agentSessions.openPullRequestChanges', "Open Pull Request Changes"),
+			title: localize2('agentSessions.openPullRequestChanges', 'Open Pull Request Changes'),
 			icon: Codicon.diffMultiple,
-			f1: false,
+			f1: false
 		});
 	}
 
@@ -60,14 +73,16 @@ class CopyPullRequestUrlAction extends Action2 {
 	constructor() {
 		super({
 			id: CopyPullRequestUrlAction.ID,
-			title: localize2('agentSessions.copyPullRequestUrl', "Copy Pull Request URL"),
+			title: localize2('agentSessions.copyPullRequestUrl', 'Copy Pull Request URL'),
 			f1: false,
-			menu: [{
-				id: Menus.SessionItemContextMenu,
-				group: '3_copy',
-				order: 2,
-				when: SessionHasPullRequestContext
-			}],
+			menu: [
+				{
+					id: Menus.SessionItemContextMenu,
+					group: '3_copy',
+					order: 2,
+					when: SessionHasPullRequestContext
+				}
+			]
 		});
 	}
 

@@ -16,9 +16,10 @@ import { AutomationCronInput } from '../../browser/automationCronInput.js';
 import '../../browser/media/automationDialog.css';
 
 async function setWebContentsFocus(focused: boolean): Promise<void> {
-	const changed = mainWindow.document.hasFocus() === focused
-		? undefined
-		: new Promise<void>(resolve => mainWindow.addEventListener(focused ? DOM.EventType.FOCUS : DOM.EventType.BLUR, () => resolve(), { once: true }));
+	const changed =
+		mainWindow.document.hasFocus() === focused
+			? undefined
+			: new Promise<void>(resolve => mainWindow.addEventListener(focused ? DOM.EventType.FOCUS : DOM.EventType.BLUR, () => resolve(), { once: true }));
 	await ipcRenderer.invoke('vscode:test-set-web-contents-focus', focused);
 	await changed;
 }
@@ -33,7 +34,15 @@ suite('Automation cron caption visibility', () => {
 		container.style.left = '20px';
 		container.style.width = '500px';
 		store.add(toDisposable(() => container.remove()));
-		store.add(new AutomationCronInput(container, '0 9 * * *', Intl.DateTimeFormat().resolvedOptions().timeZone, new class extends mock<IContextViewService>() { }, NullHoverService));
+		store.add(
+			new AutomationCronInput(
+				container,
+				'0 9 * * *',
+				Intl.DateTimeFormat().resolvedOptions().timeZone,
+				new (class extends mock<IContextViewService>() {})(),
+				NullHoverService
+			)
+		);
 		const elements = Array.from(container.querySelectorAll<HTMLInputElement>('input'));
 		const captions = Array.from(container.querySelectorAll<HTMLElement>('.automation-cron-caption'));
 		const visibleCaptions = () => captions.map(caption => mainWindow.getComputedStyle(caption).visibility);
@@ -60,10 +69,13 @@ suite('Automation cron caption visibility', () => {
 		});
 		const outside = DOM.append(container, DOM.$('input'));
 		outside.focus();
-		assert.deepStrictEqual({ initial, focused, outside: visibleCaptions() }, {
-			initial: elements.map(() => 'hidden'),
-			focused: elements.map((_, focusedIndex) => elements.map((_, index) => index === focusedIndex ? 'visible' : 'hidden')),
-			outside: elements.map(() => 'hidden'),
-		});
+		assert.deepStrictEqual(
+			{ initial, focused, outside: visibleCaptions() },
+			{
+				initial: elements.map(() => 'hidden'),
+				focused: elements.map((_, focusedIndex) => elements.map((_, index) => (index === focusedIndex ? 'visible' : 'hidden'))),
+				outside: elements.map(() => 'hidden')
+			}
+		);
 	});
 });

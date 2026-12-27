@@ -17,8 +17,12 @@ export const AgentsViewAvailable: ContextKeyExpression = ContextKeyExpr.and(
 	ChatEntitlementContextKeys.Setup.hidden.negate(),
 	ChatEntitlementContextKeys.Setup.disabledInWorkspace.negate(),
 	ContextKeyExpr.has(`config.${ChatConfiguration.AgentEnabled}`),
-	RemoteNameContext.isEqualTo(''),
+	RemoteNameContext.isEqualTo('')
 )!;
 
 /** Whether a menu shows for the chat part beside the editor area, such as the More Actions of its editor groups. */
-export const InAgentsChatPartContext = new RawContextKey<boolean>('inAgentsChatPart', false, localize('inAgentsChatPart', "Whether the context is the chat area beside the editor area."));
+export const InAgentsChatPartContext = new RawContextKey<boolean>(
+	'inAgentsChatPart',
+	false,
+	localize('inAgentsChatPart', 'Whether the context is the chat area beside the editor area.')
+);

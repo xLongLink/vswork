@@ -10,10 +10,9 @@ import { ChatStatusItemDto, MainContext, MainThreadChatStatusShape } from '../co
 
 @extHostNamedCustomer(MainContext.MainThreadChatStatus)
 export class MainThreadChatStatus extends Disposable implements MainThreadChatStatusShape {
-
 	constructor(
 		_extHostContext: IExtHostContext,
-		@IChatStatusItemService private readonly _chatStatusItemService: IChatStatusItemService,
+		@IChatStatusItemService private readonly _chatStatusItemService: IChatStatusItemService
 	) {
 		super();
 	}
@@ -24,7 +23,7 @@ export class MainThreadChatStatus extends Disposable implements MainThreadChatSt
 			label: entry.title,
 			description: entry.description,
 			detail: entry.detail,
-			tooltip: entry.tooltip,
+			tooltip: entry.tooltip
 		});
 	}
 

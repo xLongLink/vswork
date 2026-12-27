@@ -18,7 +18,13 @@ import { INotificationService } from '../../../../platform/notification/common/n
 import { Registry } from '../../../../platform/registry/common/platform.js';
 import { registerIcon } from '../../../../platform/theme/common/iconRegistry.js';
 import { IWorkbenchContribution, registerWorkbenchContribution2, WorkbenchPhase } from '../../../../workbench/common/contributions.js';
-import { IViewContainersRegistry, IViewsRegistry, ViewContainerLocation, Extensions as ViewContainerExtensions, WindowEnablement } from '../../../../workbench/common/views.js';
+import {
+	IViewContainersRegistry,
+	IViewsRegistry,
+	ViewContainerLocation,
+	Extensions as ViewContainerExtensions,
+	WindowEnablement
+} from '../../../../workbench/common/views.js';
 import { ExplorerView } from '../../../../workbench/contrib/files/browser/views/explorerView.js';
 import { SESSIONS_FILES_CONTAINER_ID, SESSIONS_FILES_VIEW_ID } from '../../../../workbench/contrib/files/common/files.js';
 import { ViewPaneContainer } from '../../../../workbench/browser/parts/views/viewPaneContainer.js';
@@ -33,67 +39,89 @@ import { Menus } from '../../../../workbench/contrib/sessions/browser/menus.js';
 import { EmptyFileEditorInput } from '../../../../workbench/contrib/sessions/browser/emptyFileEditorInput.js';
 import { SESSIONS_FILES_EMPTY_VIEW_ID, SessionsExplorerEmptyView, SessionsExplorerView } from './filesView.js';
 import { KeyCode, KeyMod } from '../../../../base/common/keyCodes.js';
-import { IsPhoneLayoutContext, IsQuickChatSessionContext, SessionHasWorkspaceContext, DesktopLayoutContext } from '../../../../workbench/contrib/sessions/common/contextkeys.js';
+import {
+	IsPhoneLayoutContext,
+	IsQuickChatSessionContext,
+	SessionHasWorkspaceContext,
+	DesktopLayoutContext
+} from '../../../../workbench/contrib/sessions/common/contextkeys.js';
 
-const filesViewIcon = registerIcon('sessions-files-view-icon', Codicon.files, localize2('sessionsFilesViewIcon', 'View icon of the files view in the sessions window.').value);
+const filesViewIcon = registerIcon(
+	'sessions-files-view-icon',
+	Codicon.files,
+	localize2('sessionsFilesViewIcon', 'View icon of the files view in the sessions window.').value
+);
 
 const viewContainerRegistry = Registry.as<IViewContainersRegistry>(ViewContainerExtensions.ViewContainersRegistry);
 
 // Files view container
-const filesViewContainer = viewContainerRegistry.registerViewContainer({
-	id: SESSIONS_FILES_CONTAINER_ID,
-	title: localize2('files', "Files"),
-	icon: filesViewIcon,
-	order: 11,
-	ctorDescriptor: new SyncDescriptor(ViewPaneContainer, [SESSIONS_FILES_CONTAINER_ID, { mergeViewWithContainerWhenSingleView: true }]),
-	storageId: SESSIONS_FILES_CONTAINER_ID,
-	hideIfEmpty: true,
-	openCommandActionDescriptor: {
+const filesViewContainer = viewContainerRegistry.registerViewContainer(
+	{
 		id: SESSIONS_FILES_CONTAINER_ID,
-		title: localize2('explore', "Explorer"),
-		mnemonicTitle: localize({ key: 'miFiles', comment: ['&& denotes a mnemonic'] }, "Fil&&es"),
-		keybindings: { primary: KeyMod.CtrlCmd | KeyMod.Shift | KeyCode.KeyE },
-		order: 0
+		title: localize2('files', 'Files'),
+		icon: filesViewIcon,
+		order: 11,
+		ctorDescriptor: new SyncDescriptor(ViewPaneContainer, [SESSIONS_FILES_CONTAINER_ID, { mergeViewWithContainerWhenSingleView: true }]),
+		storageId: SESSIONS_FILES_CONTAINER_ID,
+		hideIfEmpty: true,
+		openCommandActionDescriptor: {
+			id: SESSIONS_FILES_CONTAINER_ID,
+			title: localize2('explore', 'Explorer'),
+			mnemonicTitle: localize({ key: 'miFiles', comment: ['&& denotes a mnemonic'] }, 'Fil&&es'),
+			keybindings: { primary: KeyMod.CtrlCmd | KeyMod.Shift | KeyCode.KeyE },
+			order: 0
+		},
+		windowEnablement: WindowEnablement.Sessions
 	},
-	windowEnablement: WindowEnablement.Sessions,
-}, ViewContainerLocation.AuxiliaryBar, { isDefault: true });
+	ViewContainerLocation.AuxiliaryBar,
+	{ isDefault: true }
+);
 
 export class RegisterFilesViewContribution implements IWorkbenchContribution {
-
 	static readonly ID = 'sessions.registerFilesView';
 
 	constructor() {
 		const viewsRegistry = Registry.as<IViewsRegistry>(ViewContainerExtensions.ViewsRegistry);
 
 		// Re-register the explorer view inside the new Files container
-		viewsRegistry.registerViews([{
-			id: SESSIONS_FILES_VIEW_ID,
-			name: localize2('files', "Files"),
-			containerIcon: filesViewIcon,
-			ctorDescriptor: new SyncDescriptor(SessionsExplorerView),
-			canToggleVisibility: false,
-			canMoveView: false,
-			when: ContextKeyExpr.and(WorkspaceFolderCountContext.notEqualsTo('0'), IsPhoneLayoutContext.negate(), SessionHasWorkspaceContext),
-			windowEnablement: WindowEnablement.Sessions,
-		}], filesViewContainer);
+		viewsRegistry.registerViews(
+			[
+				{
+					id: SESSIONS_FILES_VIEW_ID,
+					name: localize2('files', 'Files'),
+					containerIcon: filesViewIcon,
+					ctorDescriptor: new SyncDescriptor(SessionsExplorerView),
+					canToggleVisibility: false,
+					canMoveView: false,
+					when: ContextKeyExpr.and(WorkspaceFolderCountContext.notEqualsTo('0'), IsPhoneLayoutContext.negate(), SessionHasWorkspaceContext),
+					windowEnablement: WindowEnablement.Sessions
+				}
+			],
+			filesViewContainer
+		);
 
 		// Register an empty view to show when there are no workspace folders
-		viewsRegistry.registerViews([{
-			id: SESSIONS_FILES_EMPTY_VIEW_ID,
-			name: localize2('files', "Files"),
-			containerIcon: filesViewIcon,
-			ctorDescriptor: new SyncDescriptor(SessionsExplorerEmptyView),
-			canToggleVisibility: false,
-			canMoveView: false,
-			when: ContextKeyExpr.and(
-				IsPhoneLayoutContext.negate(),
-				ContextKeyExpr.or(
-					ContextKeyExpr.and(WorkspaceFolderCountContext.isEqualTo('0'), SessionHasWorkspaceContext),
-					ContextKeyExpr.and(DesktopLayoutContext, IsQuickChatSessionContext),
-				),
-			),
-			windowEnablement: WindowEnablement.Sessions,
-		}], filesViewContainer);
+		viewsRegistry.registerViews(
+			[
+				{
+					id: SESSIONS_FILES_EMPTY_VIEW_ID,
+					name: localize2('files', 'Files'),
+					containerIcon: filesViewIcon,
+					ctorDescriptor: new SyncDescriptor(SessionsExplorerEmptyView),
+					canToggleVisibility: false,
+					canMoveView: false,
+					when: ContextKeyExpr.and(
+						IsPhoneLayoutContext.negate(),
+						ContextKeyExpr.or(
+							ContextKeyExpr.and(WorkspaceFolderCountContext.isEqualTo('0'), SessionHasWorkspaceContext),
+							ContextKeyExpr.and(DesktopLayoutContext, IsQuickChatSessionContext)
+						)
+					),
+					windowEnablement: WindowEnablement.Sessions
+				}
+			],
+			filesViewContainer
+		);
 	}
 }
 
@@ -107,25 +135,25 @@ export class DownloadRemoteFileAction extends Action2 {
 			IsSessionsWindowContext,
 			ActiveEditorContext.notEqualsTo(EmptyFileEditorInput.EDITOR_ID),
 			ResourceContextKey.IsFileSystemResource,
-			ContextKeyExpr.or(
-				ResourceContextKey.Scheme.isEqualTo(AGENT_HOST_SCHEME),
-				ResourceContextKey.Scheme.isEqualTo(Schemas.vscodeRemote),
-			),
+			ContextKeyExpr.or(ResourceContextKey.Scheme.isEqualTo(AGENT_HOST_SCHEME), ResourceContextKey.Scheme.isEqualTo(Schemas.vscodeRemote))
 		);
 		super({
 			id: DownloadRemoteFileAction.ID,
-			title: localize2('downloadRemoteFile', "Download..."),
+			title: localize2('downloadRemoteFile', 'Download...'),
 			icon: Codicon.cloudDownload,
 			precondition,
-			menu: [{
-				id: Menus.SessionsEditorTitle,
-				group: '2_download',
-				when: ContextKeyExpr.and(precondition, DesktopLayoutContext),
-			}, {
-				id: MenuId.EditorTitle,
-				group: 'navigation',
-				when: ContextKeyExpr.and(precondition, DesktopLayoutContext.negate()),
-			}],
+			menu: [
+				{
+					id: Menus.SessionsEditorTitle,
+					group: '2_download',
+					when: ContextKeyExpr.and(precondition, DesktopLayoutContext)
+				},
+				{
+					id: MenuId.EditorTitle,
+					group: 'navigation',
+					when: ContextKeyExpr.and(precondition, DesktopLayoutContext.negate())
+				}
+			]
 		});
 	}
 
@@ -138,7 +166,9 @@ export class DownloadRemoteFileAction extends Action2 {
 		const resources = context.groupedEditors
 			.flatMap(group => group.editors)
 			.map(editor => EditorResourceAccessor.getCanonicalUri(editor, { supportSideBySide: SideBySideEditor.PRIMARY }))
-			.filter((resource): resource is URI => resource !== undefined && (resource.scheme === AGENT_HOST_SCHEME || resource.scheme === Schemas.vscodeRemote));
+			.filter(
+				(resource): resource is URI => resource !== undefined && (resource.scheme === AGENT_HOST_SCHEME || resource.scheme === Schemas.vscodeRemote)
+			);
 
 		try {
 			const sources = await Promise.all(resources.map(resource => fileService.resolve(resource)));
@@ -154,26 +184,28 @@ export class DownloadRemoteFileAction extends Action2 {
 
 registerAction2(DownloadRemoteFileAction);
 
-registerAction2(class extends Action2 {
-	constructor() {
-		super({
-			id: 'sessions.files.action.collapseExplorerFolders',
-			title: localize2('collapseExplorerFolders', "Collapse Folders in Explorer"),
-			icon: Codicon.collapseAll,
-			menu: {
-				id: MenuId.ViewTitle,
-				group: '1_files',
-				order: 10,
-				when: ContextKeyExpr.equals('view', SESSIONS_FILES_VIEW_ID),
-			},
-		});
-	}
+registerAction2(
+	class extends Action2 {
+		constructor() {
+			super({
+				id: 'sessions.files.action.collapseExplorerFolders',
+				title: localize2('collapseExplorerFolders', 'Collapse Folders in Explorer'),
+				icon: Codicon.collapseAll,
+				menu: {
+					id: MenuId.ViewTitle,
+					group: '1_files',
+					order: 10,
+					when: ContextKeyExpr.equals('view', SESSIONS_FILES_VIEW_ID)
+				}
+			});
+		}
 
-	run(accessor: ServicesAccessor) {
-		const viewsService = accessor.get(IViewsService);
-		const view = viewsService.getViewWithId(SESSIONS_FILES_VIEW_ID);
-		if (view !== null) {
-			(view as ExplorerView).collapseAll();
+		run(accessor: ServicesAccessor) {
+			const viewsService = accessor.get(IViewsService);
+			const view = viewsService.getViewWithId(SESSIONS_FILES_VIEW_ID);
+			if (view !== null) {
+				(view as ExplorerView).collapseAll();
+			}
 		}
 	}
-});
+);

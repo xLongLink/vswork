@@ -11,7 +11,10 @@ import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../../ba
 import { McpAuthRequiredReason, McpServerStatus } from '../../../../../../../platform/agentHost/common/state/protocol/state.js';
 import { IAgentHostMcpServer } from '../../../../../sessions/common/agentHostSessionsProvider.js';
 import { workbenchInstantiationService } from '../../../../../../test/browser/workbenchTestServices.js';
-import { IAgentHostCustomizationService, NullAgentHostCustomizationService } from '../../../../browser/agentSessions/agentHost/agentHostCustomizationService.js';
+import {
+	IAgentHostCustomizationService,
+	NullAgentHostCustomizationService
+} from '../../../../browser/agentSessions/agentHost/agentHostCustomizationService.js';
 import { IChatWidget, IChatWidgetService } from '../../../../browser/chat.js';
 import { IChatContentPartRenderContext } from '../../../../browser/widget/chatContentParts/chatContentParts.js';
 import { ChatToolAuthenticationSubPart } from '../../../../browser/widget/chatContentParts/toolInvocationParts/chatToolAuthenticationSubPart.js';
@@ -37,10 +40,12 @@ suite('ChatToolAuthenticationSubPart', () => {
 				reason: McpAuthRequiredReason.Required,
 				resource: {
 					resource: 'https://docs.example.com',
-					authorization_servers: ['https://login.example.com'],
-				},
+					authorization_servers: ['https://login.example.com']
+				}
 			},
-			setEnabled: async enabled => { enabledChanges.push(enabled); },
+			setEnabled: async enabled => {
+				enabledChanges.push(enabled);
+			}
 		});
 		class TestAgentHostCustomizationService extends NullAgentHostCustomizationService {
 			override getMcpServers(resource: URI): readonly IAgentHostMcpServer[] {
@@ -56,57 +61,70 @@ suite('ChatToolAuthenticationSubPart', () => {
 		let focused = false;
 		const instantiationService = workbenchInstantiationService(undefined, store);
 		instantiationService.stub(IAgentHostCustomizationService, new TestAgentHostCustomizationService());
-		instantiationService.stub(IChatWidgetService, upcastPartial<IChatWidgetService>({
-			getWidgetBySessionResource: resource => {
-				assert.strictEqual(resource, sessionResource);
-				return upcastPartial<IChatWidget>({ focusInput: () => { focused = true; } });
-			},
-		}));
+		instantiationService.stub(
+			IChatWidgetService,
+			upcastPartial<IChatWidgetService>({
+				getWidgetBySessionResource: resource => {
+					assert.strictEqual(resource, sessionResource);
+					return upcastPartial<IChatWidget>({
+						focusInput: () => {
+							focused = true;
+						}
+					});
+				}
+			})
+		);
 		const invocation = new ChatToolInvocation(
 			{ invocationMessage: 'Query documentation' },
 			{ id: 'mcp_docs', displayName: 'Documentation', modelDescription: 'Documentation', source: ToolDataSource.Internal },
 			'auth',
 			undefined,
-			{},
+			{}
 		);
 		let cancelled = false;
-		invocation.setAuthenticationRequired({ id: server.id, name: server.name, resource: 'https://docs.example.com' }, () => cancelled = true);
+		invocation.setAuthenticationRequired({ id: server.id, name: server.name, resource: 'https://docs.example.com' }, () => (cancelled = true));
 		const context = upcastPartial<IChatContentPartRenderContext>({
 			content: [],
 			contentIndex: -1,
-			element: upcastPartial<IChatResponseViewModel>({ sessionResource }),
+			element: upcastPartial<IChatResponseViewModel>({ sessionResource })
 		});
 		const part = store.add(instantiationService.createInstance(ChatToolAuthenticationSubPart, invocation, context));
 
 		const buttons = [...part.domNode.querySelectorAll<HTMLElement>('.monaco-button')];
 		const presentation = {
-			title: part.domNode.querySelector('.chat-query-title-part')?.textContent?.trim().replace(/\u00a0/g, ' '),
+			title: part.domNode
+				.querySelector('.chat-query-title-part')
+				?.textContent?.trim()
+				.replace(/\u00a0/g, ' '),
 			message: part.domNode.querySelector('.chat-confirmation-widget-message')?.textContent?.replace(/\u00a0/g, ' '),
 			messageLinks: part.domNode.querySelectorAll('.chat-confirmation-widget-message a').length,
-			buttons: buttons.map(button => button.textContent),
+			buttons: buttons.map(button => button.textContent)
 		};
 		buttons[0].click();
 		await timeout(0);
 		buttons[2].click();
 		await timeout(0);
 
-		assert.deepStrictEqual({
-			presentation,
-			authenticationTargets,
-			enabledChanges,
-			focused,
-			cancelled,
-		}, {
-			presentation: {
-				title: 'MCP authentication requiredGitHub [Enterprise] (Connector)',
-				message: 'The MCP server GitHub [Enterprise] (Connector) requires authentication to continue this tool call.',
-				messageLinks: 0,
-				buttons: ['Authenticate', 'Cancel', 'Disable for This Session'],
+		assert.deepStrictEqual(
+			{
+				presentation,
+				authenticationTargets,
+				enabledChanges,
+				focused,
+				cancelled
 			},
-			authenticationTargets: [server.id],
-			enabledChanges: [false],
-			focused: true,
-			cancelled: true,
-		});
+			{
+				presentation: {
+					title: 'MCP authentication requiredGitHub [Enterprise] (Connector)',
+					message: 'The MCP server GitHub [Enterprise] (Connector) requires authentication to continue this tool call.',
+					messageLinks: 0,
+					buttons: ['Authenticate', 'Cancel', 'Disable for This Session']
+				},
+				authenticationTargets: [server.id],
+				enabledChanges: [false],
+				focused: true,
+				cancelled: true
+			}
+		);
 	});
 });

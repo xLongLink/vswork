@@ -8,7 +8,6 @@
 import { bootstrapWindow, preloadGlobals } from '../../platform/window/electron-browser/bootstrapWindow.js';
 
 (async function () {
-
 	// Add a perf entry right from the top
 	performance.mark('code/didStartRenderer');
 
@@ -38,9 +37,10 @@ import { bootstrapWindow, preloadGlobals } from '../../platform/window/electron-
 		let shellForeground = '#CCCCCC';
 		if (data) {
 			baseTheme = data.baseTheme;
-			shellBackground = data.baseTheme === 'vs'
-				? (data.colorInfo.background ?? data.colorInfo.editorBackground)
-				: (data.colorInfo.editorBackground ?? data.colorInfo.background);
+			shellBackground =
+				data.baseTheme === 'vs'
+					? (data.colorInfo.background ?? data.colorInfo.editorBackground)
+					: (data.colorInfo.editorBackground ?? data.colorInfo.background);
 			shellForeground = data.colorInfo.foreground ?? shellForeground;
 		} else if (configuration.autoDetectHighContrast && configuration.colorScheme.highContrast) {
 			if (configuration.colorScheme.dark) {
@@ -90,4 +90,4 @@ import { bootstrapWindow, preloadGlobals } from '../../platform/window/electron-
 		const workbenchUrl = baseUrl ? new URL('vs/sessions/sessions.desktop.main.js', baseUrl).href : './sessions.desktop.main.js';
 		return import(workbenchUrl);
 	});
-}());
+})();

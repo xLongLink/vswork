@@ -24,7 +24,21 @@ import type { IChatAgentAttachmentCapabilities } from '../../chat/common/partici
 import { IAgentModelPreferences } from '../../chat/common/promptSyntax/languageProviders/promptModelResolver.js';
 import { IAutomationSessionTemplate } from '../../chat/common/automations/automation.js';
 import { AutomationUnavailableReasonCode, IAutomationProviderConfiguration, IAutomationStore } from '../../chat/common/automations/automationService.js';
-import { ChatModelSource, IChat, ISession, ISessionCanvas, ISessionCanvasDefinition, ISessionCreationReference, ISessionEnvironment, ISessionWorkspaceConfig, ISessionType, ISessionWorkspace, ISessionWorkspaceBrowseAction, ISideChatSelection, type SessionCanvasDefinitionSnapshot } from '../../../services/sessions/common/session.js';
+import {
+	ChatModelSource,
+	IChat,
+	ISession,
+	ISessionCanvas,
+	ISessionCanvasDefinition,
+	ISessionCreationReference,
+	ISessionEnvironment,
+	ISessionWorkspaceConfig,
+	ISessionType,
+	ISessionWorkspace,
+	ISessionWorkspaceBrowseAction,
+	ISideChatSelection,
+	type SessionCanvasDefinitionSnapshot
+} from '../../../services/sessions/common/session.js';
 import type { ICanvasOpenOptions } from '../../../common/canvasReference.js';
 
 /**
@@ -152,22 +166,37 @@ export interface INestedChatFolderInfo {
  * request, or the chat already started.
  */
 export class NestedChatWorkspaceError extends Error {
-
 	static notSupported(): NestedChatWorkspaceError {
-		return new NestedChatWorkspaceError('notSupported', localize('nestedChatWorkspace.notSupported', "This agent can't give a nested session its own folder."));
+		return new NestedChatWorkspaceError(
+			'notSupported',
+			localize('nestedChatWorkspace.notSupported', "This agent can't give a nested session its own folder.")
+		);
 	}
 
 	/** `reason` is the host's message; only its first line is shown, without an `Error:` prefix or stack. */
 	static refused(workspaceLabel: string, reason: string): NestedChatWorkspaceError {
-		const shown = reason.split(/\r?\n/, 1)[0].replace(/^(?:Error:\s*)+/, '').replace(/\s+at\s+\S+\s+\(.*$/, '').trim();
-		return new NestedChatWorkspaceError('refused', localize('nestedChatWorkspace.refused', "The nested session could not be created in {0}: {1}", workspaceLabel, shown));
+		const shown = reason
+			.split(/\r?\n/, 1)[0]
+			.replace(/^(?:Error:\s*)+/, '')
+			.replace(/\s+at\s+\S+\s+\(.*$/, '')
+			.trim();
+		return new NestedChatWorkspaceError(
+			'refused',
+			localize('nestedChatWorkspace.refused', 'The nested session could not be created in {0}: {1}', workspaceLabel, shown)
+		);
 	}
 
 	static alreadyStarted(): NestedChatWorkspaceError {
-		return new NestedChatWorkspaceError('refused', localize('nestedChatWorkspace.alreadyStarted', "The nested session already started, so its workspace can't change."));
+		return new NestedChatWorkspaceError(
+			'refused',
+			localize('nestedChatWorkspace.alreadyStarted', "The nested session already started, so its workspace can't change.")
+		);
 	}
 
-	constructor(readonly kind: 'notSupported' | 'refused', message: string) {
+	constructor(
+		readonly kind: 'notSupported' | 'refused',
+		message: string
+	) {
 		super(message);
 	}
 }
@@ -177,8 +206,7 @@ export class NestedChatWorkspaceError extends Error {
  * when `undefined`) in that session, which may be the chat's own session to reorder it, or into a new session.
  */
 export type ISessionChatMoveDestination =
-	| { readonly kind: 'session'; readonly sessionId: string; readonly after: URI | undefined }
-	| { readonly kind: 'newSession' };
+	{ readonly kind: 'session'; readonly sessionId: string; readonly after: URI | undefined } | { readonly kind: 'newSession' };
 
 /** Why a session resource is being resolved, so a provider can pick a latency budget. */
 export type SessionResourceResolveReason = 'open' | 'restore';
@@ -383,8 +411,12 @@ export interface IHarnessPresentation {
  * Presents `harness` through `provider`, falling back to a generic presentation
  * while the provider does not know it yet; a raw harness id is never shown.
  */
-export function getHarnessPresentationOrDefault(provider: Pick<ISessionsProvider, 'getHarnessPresentation'> | undefined, harness: string, reader: IReader | undefined): IHarnessPresentation {
-	return provider?.getHarnessPresentation?.(harness, reader) ?? { label: localize('otherHarness', "Other Harness"), icon: Codicon.agent };
+export function getHarnessPresentationOrDefault(
+	provider: Pick<ISessionsProvider, 'getHarnessPresentation'> | undefined,
+	harness: string,
+	reader: IReader | undefined
+): IHarnessPresentation {
+	return provider?.getHarnessPresentation?.(harness, reader) ?? { label: localize('otherHarness', 'Other Harness'), icon: Codicon.agent };
 }
 
 /**
@@ -776,7 +808,13 @@ export interface ISessionsProvider {
 	listCanvases?(sessionId: string, chatResource: URI): Promise<SessionCanvasDefinitionSnapshot>;
 
 	/** Open or focus one stable instance of a registered canvas type. */
-	openCanvas?(sessionId: string, chatResource: URI, canvas: Pick<ISessionCanvasDefinition, 'canvasId' | 'extensionId'>, instanceId: string, options?: ICanvasOpenOptions): Promise<void>;
+	openCanvas?(
+		sessionId: string,
+		chatResource: URI,
+		canvas: Pick<ISessionCanvasDefinition, 'canvasId' | 'extensionId'>,
+		instanceId: string,
+		options?: ICanvasOpenOptions
+	): Promise<void>;
 
 	/**
 	 * Create an unlisted quick chat, of a session type that runs canvases, that can start a session with a canvas

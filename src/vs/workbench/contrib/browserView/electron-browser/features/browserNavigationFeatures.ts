@@ -30,7 +30,7 @@ import {
 	BrowserSearchEngineSettingId,
 	buildSearchUrl,
 	getBrowserSearchEngineLabel,
-	resolveAddressBarInputType,
+	resolveAddressBarInputType
 } from '../../common/browserSearch.js';
 import {
 	BROWSER_EDITOR_ACTIVE,
@@ -42,12 +42,16 @@ import {
 	CONTEXT_BROWSER_FOCUSED,
 	CONTEXT_BROWSER_HAS_URL,
 	IBrowserEditorWidget,
-	IBrowserUrlSuggestionAction,
+	IBrowserUrlSuggestionAction
 } from '../browserEditor.js';
 import { BrowserUrlBarWidget, IBrowserUrlBarHost, IUrlPickerItem } from '../widgets/browserUrlBarWidget.js';
 
-const CONTEXT_BROWSER_CAN_GO_BACK = new RawContextKey<boolean>('browserCanGoBack', false, localize('browser.canGoBack', "Whether the browser can go back"));
-const CONTEXT_BROWSER_CAN_GO_FORWARD = new RawContextKey<boolean>('browserCanGoForward', false, localize('browser.canGoForward', "Whether the browser can go forward"));
+const CONTEXT_BROWSER_CAN_GO_BACK = new RawContextKey<boolean>('browserCanGoBack', false, localize('browser.canGoBack', 'Whether the browser can go back'));
+const CONTEXT_BROWSER_CAN_GO_FORWARD = new RawContextKey<boolean>(
+	'browserCanGoForward',
+	false,
+	localize('browser.canGoForward', 'Whether the browser can go forward')
+);
 
 /**
  * Browser navigation bar widget: nav toolbar (back/forward/etc), URL bar
@@ -66,31 +70,21 @@ class BrowserNavigationBar extends Disposable {
 		instantiationService: IInstantiationService,
 		scopedContextKeyService: IContextKeyService,
 		private readonly _configurationService: IConfigurationService,
-		private readonly _preferencesService: IPreferencesService,
+		private readonly _preferencesService: IPreferencesService
 	) {
 		super();
 
 		this.element = $('.browser-navbar');
 
 		const hoverDelegate = this._register(
-			instantiationService.createInstance(
-				WorkbenchHoverDelegate,
-				'element',
-				undefined,
-				{ position: { hoverPosition: HoverPosition.ABOVE } }
-			)
+			instantiationService.createInstance(WorkbenchHoverDelegate, 'element', undefined, { position: { hoverPosition: HoverPosition.ABOVE } })
 		);
 
-		const scopedInstantiationService = instantiationService.createChild(new ServiceCollection(
-			[IContextKeyService, scopedContextKeyService]
-		));
+		const scopedInstantiationService = instantiationService.createChild(new ServiceCollection([IContextKeyService, scopedContextKeyService]));
 
 		const navContainer = $('.browser-nav-toolbar');
-		this._navToolbar = this._register(scopedInstantiationService.createInstance(
-			MenuWorkbenchToolBar,
-			navContainer,
-			MenuId.BrowserNavigationToolbar,
-			{
+		this._navToolbar = this._register(
+			scopedInstantiationService.createInstance(MenuWorkbenchToolBar, navContainer, MenuId.BrowserNavigationToolbar, {
 				hoverDelegate,
 				highlightToggledItems: true,
 				actionViewItemProvider: (action, options) => {
@@ -105,27 +99,37 @@ class BrowserNavigationBar extends Disposable {
 				// Render all actions inline regardless of group.
 				toolbarOptions: { primaryGroup: () => true, useSeparatorsInPrimaryActions: true },
 				menuOptions: { shouldForwardArgs: true }
-			}
-		));
+			})
+		);
 		this._navToolbar.context = editor;
 
 		const urlBarHost: IBrowserUrlBarHost = {
-			get input() { return editor.input instanceof BrowserEditorInput ? editor.input : undefined; },
-			get isReadonly() { return editor.input instanceof BrowserEditorInput && editor.input.associatedResource !== undefined; },
+			get input() {
+				return editor.input instanceof BrowserEditorInput ? editor.input : undefined;
+			},
+			get isReadonly() {
+				return editor.input instanceof BrowserEditorInput && editor.input.associatedResource !== undefined;
+			},
 			ensureBrowserFocus: () => editor.ensureBrowserFocus(),
-			getPrimaryActions: (text) => this._resolvePrimaryActions(text),
-			getPlaceholder: () => this._searchEngine
-				? localize({ key: 'browser.urlOrSearchPlaceholder', comment: ['Placeholder text shown in the integrated browser\'s address (URL) bar when it is empty. The user can either type a search query to search the web, or type a URL to navigate to it.'] }, "Search or enter URL")
-				: localize('browser.urlPlaceholder', "Enter a URL"),
+			getPrimaryActions: text => this._resolvePrimaryActions(text),
+			getPlaceholder: () =>
+				this._searchEngine
+					? localize(
+							{
+								key: 'browser.urlOrSearchPlaceholder',
+								comment: [
+									`Placeholder text shown in the integrated browser's address (URL) bar when it is empty. The user can either type a search query to search the web, or type a URL to navigate to it.`
+								]
+							},
+							'Search or enter URL'
+						)
+					: localize('browser.urlPlaceholder', 'Enter a URL')
 		};
 		this._urlBar = this._register(instantiationService.createInstance(BrowserUrlBarWidget, urlBarHost));
 
 		const actionsContainer = $('.browser-actions-toolbar');
-		const actionsToolbar = this._register(scopedInstantiationService.createInstance(
-			MenuWorkbenchToolBar,
-			actionsContainer,
-			MenuId.BrowserActionsToolbar,
-			{
+		const actionsToolbar = this._register(
+			scopedInstantiationService.createInstance(MenuWorkbenchToolBar, actionsContainer, MenuId.BrowserActionsToolbar, {
 				hoverDelegate,
 				highlightToggledItems: true,
 				toolbarOptions: { primaryGroup: () => true, useSeparatorsInPrimaryActions: true },
@@ -144,9 +148,9 @@ class BrowserNavigationBar extends Disposable {
 						const urlBarBounds = this._urlBar.element.getBoundingClientRect();
 						return Math.max(0, toolbarBounds.right - urlBarBounds.left - 240 /* approximate: preferred width of the URL input plus padding */);
 					}
-				},
-			}
-		));
+				}
+			})
+		);
 		actionsToolbar.context = editor;
 
 		this.element.appendChild(navContainer);
@@ -154,11 +158,21 @@ class BrowserNavigationBar extends Disposable {
 		this.element.appendChild(actionsContainer);
 	}
 
-	refreshUrl(): void { this._urlBar.refreshUrl(); }
-	previewUrl(url: string): void { this._urlBar.previewUrl(url); }
-	focusUrlInput(): void { this._urlBar.focusUrlInput(); }
-	openUrlPicker(): void { this._urlBar.openUrlPicker(); }
-	clear(): void { this._urlBar.clear(); }
+	refreshUrl(): void {
+		this._urlBar.refreshUrl();
+	}
+	previewUrl(url: string): void {
+		this._urlBar.previewUrl(url);
+	}
+	focusUrlInput(): void {
+		this._urlBar.focusUrlInput();
+	}
+	openUrlPicker(): void {
+		this._urlBar.openUrlPicker();
+	}
+	clear(): void {
+		this._urlBar.clear();
+	}
 
 	mountContributions(contributions: readonly BrowserEditorContribution[]): void {
 		this._contributions = contributions;
@@ -176,7 +190,7 @@ class BrowserNavigationBar extends Disposable {
 	 */
 	private get _searchEngine(): BrowserSearchEngineId | undefined {
 		const value = this._configurationService.getValue<string>(BrowserSearchEngineSettingId);
-		return value && value !== BROWSER_SEARCH_NONE ? value as BrowserSearchEngineId : undefined;
+		return value && value !== BROWSER_SEARCH_NONE ? (value as BrowserSearchEngineId) : undefined;
 	}
 
 	/**
@@ -194,7 +208,7 @@ class BrowserNavigationBar extends Disposable {
 			id: text,
 			label: text,
 			iconClass: ThemeIcon.asClassName(Codicon.globe),
-			apply: input => input.navigate(text),
+			apply: input => input.navigate(text)
 		};
 		const engineId = this._searchEngine;
 		if (!engineId) {
@@ -203,15 +217,15 @@ class BrowserNavigationBar extends Disposable {
 		const configureEngineButton: IBrowserUrlSuggestionAction = {
 			id: 'browser.configureSearchEngine',
 			iconClass: ThemeIcon.asClassName(Codicon.settingsGear),
-			tooltip: localize('browser.configureSearchEngine', "Configure Search Engine"),
-			run: () => void this._preferencesService.openSettings({ query: `@id:${BrowserSearchEngineSettingId}` }),
+			tooltip: localize('browser.configureSearchEngine', 'Configure Search Engine'),
+			run: () => void this._preferencesService.openSettings({ query: `@id:${BrowserSearchEngineSettingId}` })
 		};
 		const search: IUrlPickerItem = {
 			id: text,
-			label: localize('browser.searchFor', "{0} - {1} Search", text, getBrowserSearchEngineLabel(engineId)),
+			label: localize('browser.searchFor', '{0} - {1} Search', text, getBrowserSearchEngineLabel(engineId)),
 			iconClass: ThemeIcon.asClassName(Codicon.search),
 			buttons: [configureEngineButton],
-			apply: input => input.navigate(buildSearchUrl(text, engineId), { source: 'searchInput' }),
+			apply: input => input.navigate(buildSearchUrl(text, engineId), { source: 'searchInput' })
 		};
 		switch (resolveAddressBarInputType(text)) {
 			case 'url':
@@ -226,13 +240,11 @@ class BrowserNavigationBar extends Disposable {
 	}
 }
 
-
 /**
  * Owns the navbar widget and the navigation-related context keys. Mounts
  * sibling PreUrl/PostUrl widgets and URL renderers into the navbar.
  */
 export class BrowserNavigationFeatures extends BrowserEditorContribution {
-
 	private readonly _navbar: BrowserNavigationBar;
 	private readonly _canGoBackContext: IContextKey<boolean>;
 	private readonly _canGoForwardContext: IContextKey<boolean>;
@@ -242,7 +254,7 @@ export class BrowserNavigationFeatures extends BrowserEditorContribution {
 		@IInstantiationService instantiationService: IInstantiationService,
 		@IContextKeyService contextKeyService: IContextKeyService,
 		@IConfigurationService configurationService: IConfigurationService,
-		@IPreferencesService preferencesService: IPreferencesService,
+		@IPreferencesService preferencesService: IPreferencesService
 	) {
 		super(editor);
 		this._navbar = this._register(new BrowserNavigationBar(editor, instantiationService, contextKeyService, configurationService, preferencesService));
@@ -251,11 +263,13 @@ export class BrowserNavigationFeatures extends BrowserEditorContribution {
 
 		// Keep the URL bar presentation (placeholder, primary action) in sync
 		// when the user toggles search settings while the bar is visible.
-		this._register(configurationService.onDidChangeConfiguration(e => {
-			if (e.affectsConfiguration(BrowserSearchEngineSettingId)) {
-				this._navbar.refreshUrl();
-			}
-		}));
+		this._register(
+			configurationService.onDidChangeConfiguration(e => {
+				if (e.affectsConfiguration(BrowserSearchEngineSettingId)) {
+					this._navbar.refreshUrl();
+				}
+			})
+		);
 	}
 
 	override get widgets(): readonly IBrowserEditorWidget[] {
@@ -281,9 +295,11 @@ export class BrowserNavigationFeatures extends BrowserEditorContribution {
 	protected override onModelAttached(model: IBrowserViewModel, store: DisposableStore): void {
 		this._updateFromModel(model);
 		store.add(model.onDidNavigate(() => this._updateFromModel(model)));
-		store.add(model.onWillNavigate(url => {
-			this._navbar.previewUrl(url);
-		}));
+		store.add(
+			model.onWillNavigate(url => {
+				this._navbar.previewUrl(url);
+			})
+		);
 	}
 
 	override onModelDetached(): void {
@@ -323,7 +339,7 @@ class GoBackAction extends Action2 {
 			menu: {
 				id: MenuId.BrowserNavigationToolbar,
 				group: 'navigation',
-				order: 1,
+				order: 1
 			},
 			keybinding: {
 				weight: KeybindingWeight.WorkbenchContrib + 50,
@@ -355,7 +371,7 @@ class GoForwardAction extends Action2 {
 			menu: {
 				id: MenuId.BrowserNavigationToolbar,
 				group: 'navigation',
-				order: 2,
+				order: 2
 			},
 			keybinding: {
 				weight: KeybindingWeight.WorkbenchContrib + 50,
@@ -391,7 +407,7 @@ class ReloadAction extends Action2 {
 				alt: {
 					id: HardReloadAction.ID,
 					title: localize2('browser.hardReloadAction', 'Hard Reload'),
-					icon: Codicon.refresh,
+					icon: Codicon.refresh
 				}
 			},
 			keybinding: {
@@ -451,7 +467,7 @@ class FocusUrlInputAction extends Action2 {
 			precondition: BROWSER_EDITOR_ACTIVE,
 			keybinding: {
 				weight: KeybindingWeight.WorkbenchContrib,
-				primary: KeyMod.CtrlCmd | KeyCode.KeyL,
+				primary: KeyMod.CtrlCmd | KeyCode.KeyL
 			}
 		});
 	}
@@ -479,7 +495,7 @@ class OpenInExternalBrowserAction extends Action2 {
 				id: MenuId.BrowserActionsToolbar,
 				group: BrowserActionGroup.Tools,
 				order: 10,
-				isHiddenByDefault: true,
+				isHiddenByDefault: true
 			}
 		});
 	}
@@ -514,7 +530,7 @@ class OpenBrowserSettingsAction extends Action2 {
 				id: MenuId.BrowserActionsToolbar,
 				group: BrowserActionGroup.Settings,
 				order: 2,
-				isHiddenByDefault: true,
+				isHiddenByDefault: true
 			}
 		});
 	}

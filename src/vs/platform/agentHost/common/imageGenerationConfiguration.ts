@@ -5,7 +5,13 @@
 
 import * as nls from '../../../nls.js';
 import { ConfigurationScope, IConfigurationPropertySchema } from '../../configuration/common/configurationRegistry.js';
-import { CopilotCliConfigKey, CopilotImageGenerationEnabledSettingId, CopilotImageGenerationModelSettingId, CopilotImageGenerationWatermarkSettingId, copilotCliConfigSchema } from './copilotCliConfig.js';
+import {
+	CopilotCliConfigKey,
+	CopilotImageGenerationEnabledSettingId,
+	CopilotImageGenerationModelSettingId,
+	CopilotImageGenerationWatermarkSettingId,
+	copilotCliConfigSchema
+} from './copilotCliConfig.js';
 
 /** The {@link CopilotImageGenerationModelSettingId} value that turns image generation off. */
 export const CopilotImageGenerationOff = 'off';
@@ -16,7 +22,7 @@ export const CopilotImageGenerationOff = 'off';
  */
 export const CopilotImageGenerationModels = ['gpt-image-2.5-flare'] as const;
 
-export type CopilotImageGenerationModel = typeof CopilotImageGenerationModels[number];
+export type CopilotImageGenerationModel = (typeof CopilotImageGenerationModels)[number];
 export type CopilotImageGenerationModelSetting = typeof CopilotImageGenerationOff | CopilotImageGenerationModel;
 
 /** Whether a setting value selects a listed image model. `off`, retired models, and other values leave generation off. */
@@ -37,13 +43,16 @@ interface IImageGenerationModelChoice {
 
 const imageGenerationModelChoices: Record<CopilotImageGenerationModelSetting, IImageGenerationModelChoice> = {
 	[CopilotImageGenerationOff]: {
-		label: nls.localize('chat.copilot.imageGeneration.model.off.label', "Off"),
-		description: nls.localize('chat.copilot.imageGeneration.model.off', "Agents cannot generate or edit images."),
+		label: nls.localize('chat.copilot.imageGeneration.model.off.label', 'Off'),
+		description: nls.localize('chat.copilot.imageGeneration.model.off', 'Agents cannot generate or edit images.')
 	},
 	'gpt-image-2.5-flare': {
 		label: 'GPT Image 2.5 Flare',
-		description: nls.localize('chat.copilot.imageGeneration.model.gptImage25Flare', "Generate and edit images with **GPT Image 2.5 Flare** when it is available to your account. Prompts and selected images are sent to Flare.\n\n**Rates (AI credits per 1 million tokens):**\n- **Text tokens:** 500 input / 0 output\n- **Image tokens:** 800 input / 3,000 output\n\nThese charges are in addition to the conversation model. Rates may change; these are token rates, not per-image prices."),
-	},
+		description: nls.localize(
+			'chat.copilot.imageGeneration.model.gptImage25Flare',
+			'Generate and edit images with **GPT Image 2.5 Flare** when it is available to your account. Prompts and selected images are sent to Flare.\n\n**Rates (AI credits per 1 million tokens):**\n- **Text tokens:** 500 input / 0 output\n- **Image tokens:** 800 input / 3,000 output\n\nThese charges are in addition to the conversation model. Rates may change; these are token rates, not per-image prices.'
+		)
+	}
 };
 
 const imageGenerationModelSettingValues: readonly CopilotImageGenerationModelSetting[] = [CopilotImageGenerationOff, ...CopilotImageGenerationModels];
@@ -54,22 +63,29 @@ export const imageGenerationConfigurationProperties = {
 		enum: [...imageGenerationModelSettingValues],
 		enumItemLabels: imageGenerationModelSettingValues.map(value => imageGenerationModelChoices[value].label),
 		markdownEnumDescriptions: imageGenerationModelSettingValues.map(value => imageGenerationModelChoices[value].description),
-		markdownDescription: nls.localize('chat.copilot.imageGeneration.model', "Selects the model Copilot uses to generate and edit images, or turns image generation off. Each model lists its rates. Account access and tool permissions still apply, and choosing **Off** prevents future image tool calls."),
+		markdownDescription: nls.localize(
+			'chat.copilot.imageGeneration.model',
+			'Selects the model Copilot uses to generate and edit images, or turns image generation off. Each model lists its rates. Account access and tool permissions still apply, and choosing **Off** prevents future image tool calls.'
+		),
 		default: CopilotImageGenerationModels[0],
 		scope: ConfigurationScope.APPLICATION,
-		experiment: { mode: 'auto' },
+		experiment: { mode: 'auto' }
 	},
 	[CopilotImageGenerationWatermarkSettingId]: {
 		type: 'boolean',
 		markdownDescription: copilotCliConfigSchema.definition[CopilotCliConfigKey.ImageGenerationWatermark].protocol.description,
 		default: false,
-		scope: ConfigurationScope.APPLICATION,
+		scope: ConfigurationScope.APPLICATION
 	},
 	// Stays registered as an application setting so its migration can read and remove it from the default profile while another profile is active.
 	[CopilotImageGenerationEnabledSettingId]: {
 		type: 'boolean',
 		default: false,
 		scope: ConfigurationScope.APPLICATION,
-		markdownDeprecationMessage: nls.localize('chat.copilot.imageGeneration.enabled.deprecated', "Use {0} instead.", `\`#${CopilotImageGenerationModelSettingId}#\``),
-	},
+		markdownDeprecationMessage: nls.localize(
+			'chat.copilot.imageGeneration.enabled.deprecated',
+			'Use {0} instead.',
+			`\`#${CopilotImageGenerationModelSettingId}#\``
+		)
+	}
 } satisfies Record<string, IConfigurationPropertySchema>;

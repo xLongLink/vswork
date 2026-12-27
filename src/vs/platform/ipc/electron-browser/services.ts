@@ -11,7 +11,7 @@ import { IMainProcessService } from '../common/mainProcessService.js';
 import { IRemoteService } from '../common/services.js';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-type ChannelClientCtor<T> = { new(channel: IChannel, ...args: any[]): T };
+type ChannelClientCtor<T> = { new (channel: IChannel, ...args: any[]): T };
 type Remote = { getChannel(channelName: string): IChannel };
 
 abstract class RemoteServiceStub<T extends object> {
@@ -48,12 +48,21 @@ function isRemoteServiceWithChannelClientOptions<T>(obj: unknown): obj is IRemot
 //#region Main Process
 
 class MainProcessRemoteServiceStub<T extends object> extends RemoteServiceStub<T> {
-	constructor(channelName: string, options: IRemoteServiceWithChannelClientOptions<T> | IRemoteServiceWithProxyOptions | undefined, @IMainProcessService ipcService: IMainProcessService, @IInstantiationService instantiationService: IInstantiationService) {
+	constructor(
+		channelName: string,
+		options: IRemoteServiceWithChannelClientOptions<T> | IRemoteServiceWithProxyOptions | undefined,
+		@IMainProcessService ipcService: IMainProcessService,
+		@IInstantiationService instantiationService: IInstantiationService
+	) {
 		super(channelName, options, ipcService, instantiationService);
 	}
 }
 
-export function registerMainProcessRemoteService<T>(id: ServiceIdentifier<T>, channelName: string, options?: IRemoteServiceWithChannelClientOptions<T> | IRemoteServiceWithProxyOptions): void {
+export function registerMainProcessRemoteService<T>(
+	id: ServiceIdentifier<T>,
+	channelName: string,
+	options?: IRemoteServiceWithChannelClientOptions<T> | IRemoteServiceWithProxyOptions
+): void {
 	registerSingleton(id, new SyncDescriptor(MainProcessRemoteServiceStub, [channelName, options], true));
 }
 
@@ -64,7 +73,6 @@ export function registerMainProcessRemoteService<T>(id: ServiceIdentifier<T>, ch
 export const ISharedProcessService = createDecorator<ISharedProcessService>('sharedProcessService');
 
 export interface ISharedProcessService extends IRemoteService {
-
 	/**
 	 * Allows to create a `MessagePort` connection between the
 	 * shared process and the renderer process.
@@ -82,12 +90,21 @@ export interface ISharedProcessService extends IRemoteService {
 }
 
 class SharedProcessRemoteServiceStub<T extends object> extends RemoteServiceStub<T> {
-	constructor(channelName: string, options: IRemoteServiceWithChannelClientOptions<T> | IRemoteServiceWithProxyOptions | undefined, @ISharedProcessService ipcService: ISharedProcessService, @IInstantiationService instantiationService: IInstantiationService) {
+	constructor(
+		channelName: string,
+		options: IRemoteServiceWithChannelClientOptions<T> | IRemoteServiceWithProxyOptions | undefined,
+		@ISharedProcessService ipcService: ISharedProcessService,
+		@IInstantiationService instantiationService: IInstantiationService
+	) {
 		super(channelName, options, ipcService, instantiationService);
 	}
 }
 
-export function registerSharedProcessRemoteService<T>(id: ServiceIdentifier<T>, channelName: string, options?: IRemoteServiceWithChannelClientOptions<T> | IRemoteServiceWithProxyOptions): void {
+export function registerSharedProcessRemoteService<T>(
+	id: ServiceIdentifier<T>,
+	channelName: string,
+	options?: IRemoteServiceWithChannelClientOptions<T> | IRemoteServiceWithProxyOptions
+): void {
 	registerSingleton(id, new SyncDescriptor(SharedProcessRemoteServiceStub, [channelName, options], true));
 }
 

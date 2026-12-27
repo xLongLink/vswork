@@ -13,7 +13,6 @@ import { isSessionChatItem, isSessionItem, SessionListItem } from '../../../brow
  * reaches these states through user input and the owning services.
  */
 export class TestSessionsList extends SessionsList {
-
 	override get scrollTop(): number {
 		return this.tree.scrollTop;
 	}

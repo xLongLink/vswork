@@ -24,18 +24,52 @@ import { IChatRequestVariableEntry } from '../../chat/common/attachments/chatVar
 import { IChatModelReference, IChatService } from '../../chat/common/chatService/chatService.js';
 import { aggregateChatUsage } from '../../chat/common/chatUsage.js';
 import { setChatNotificationResource } from '../../chat/common/chatNotification.js';
-import { ChatInteractivity, ChatOriginKind, isActiveSessionStatus, ISession, isSessionArchiveConfirmed, SessionStatus } from '../../../services/sessions/common/session.js';
+import {
+	ChatInteractivity,
+	ChatOriginKind,
+	isActiveSessionStatus,
+	ISession,
+	isSessionArchiveConfirmed,
+	SessionStatus
+} from '../../../services/sessions/common/session.js';
 import { ISessionGroupsService } from './sessionGroupsService.js';
 import { ICreateNewSessionOptions, ISendRequestOptions, ISessionsChangeEvent, ISessionsManagementService } from '../common/sessionsManagement.js';
-import { getBoundedSessionComparisonManifestText, getSessionComparisonAttemptLabel, getSessionComparisonChat, getSessionComparisonHarnessLabel, ISessionComparison, ISessionComparisonHarness, ISessionComparisonParticipant, ISessionComparisonService, ISessionComparisonSynthesisPlan, ISessionComparisonVerdict, IStartSessionComparisonOptions, SESSION_COMPARISON_MANIFEST_LIST_MAX_ITEMS, SESSION_COMPARISON_MAX_ATTEMPTS, SESSION_COMPARISON_SYNTHESIS_INSTRUCTIONS_MAX_LENGTH, SessionComparisonLaunchError, SessionComparisonParticipantRole } from '../common/sessionComparison.js';
-import { getSessionsTelemetryAgentId, getSessionsTelemetryModelId, getSessionsTelemetryProviderId, hashSessionIdForTelemetry, logSessionComparisonAttemptCompleted, logSessionComparisonModelOutcome } from '../common/sessionsTelemetry.js';
+import {
+	getBoundedSessionComparisonManifestText,
+	getSessionComparisonAttemptLabel,
+	getSessionComparisonChat,
+	getSessionComparisonHarnessLabel,
+	ISessionComparison,
+	ISessionComparisonHarness,
+	ISessionComparisonParticipant,
+	ISessionComparisonService,
+	ISessionComparisonSynthesisPlan,
+	ISessionComparisonVerdict,
+	IStartSessionComparisonOptions,
+	SESSION_COMPARISON_MANIFEST_LIST_MAX_ITEMS,
+	SESSION_COMPARISON_MAX_ATTEMPTS,
+	SESSION_COMPARISON_SYNTHESIS_INSTRUCTIONS_MAX_LENGTH,
+	SessionComparisonLaunchError,
+	SessionComparisonParticipantRole
+} from '../common/sessionComparison.js';
+import {
+	getSessionsTelemetryAgentId,
+	getSessionsTelemetryModelId,
+	getSessionsTelemetryProviderId,
+	hashSessionIdForTelemetry,
+	logSessionComparisonAttemptCompleted,
+	logSessionComparisonModelOutcome
+} from '../common/sessionsTelemetry.js';
 
 interface IStoredSessionComparisonParticipant extends Omit<ISessionComparisonParticipant, 'sessionResource' | 'chatResource'> {
 	readonly sessionResource?: string;
 	readonly chatResource?: string;
 }
 
-interface IStoredSessionComparison extends Omit<ISessionComparison, 'workspace' | 'sessionResource' | 'originatingChatResource' | 'attachedContext' | 'participants'> {
+interface IStoredSessionComparison extends Omit<
+	ISessionComparison,
+	'workspace' | 'sessionResource' | 'originatingChatResource' | 'attachedContext' | 'participants'
+> {
 	readonly version?: number;
 	readonly workspace?: string;
 	readonly sessionResource?: string;
@@ -45,7 +79,7 @@ interface IStoredSessionComparison extends Omit<ISessionComparison, 'workspace' 
 }
 
 function getAttemptUnavailableMessage(): string {
-	return localize('sessionComparison.attemptMissing', "The attempt session is no longer available.");
+	return localize('sessionComparison.attemptMissing', 'The attempt session is no longer available.');
 }
 
 export class SessionComparisonService extends Disposable implements ISessionComparisonService {
@@ -70,7 +104,7 @@ export class SessionComparisonService extends Disposable implements ISessionComp
 		@ILogService private readonly logService: ILogService,
 		@IChatService private readonly chatService: IChatService,
 		@ITelemetryService private readonly telemetryService: ITelemetryService,
-		@IWorkbenchEnvironmentService private readonly environmentService: IWorkbenchEnvironmentService,
+		@IWorkbenchEnvironmentService private readonly environmentService: IWorkbenchEnvironmentService
 	) {
 		super();
 		this._loadAttemptTelemetryState();
@@ -81,62 +115,94 @@ export class SessionComparisonService extends Disposable implements ISessionComp
 			this._indexComparisonSessions(comparison);
 		}
 		this._archiveComparisonsWithMissingGroups();
-		this._pruneAttemptTelemetryState(new Set(this._comparisons.get()
-			.filter(comparison => comparison.archivedAt === undefined)
-			.map(comparison => comparison.id)));
+		this._pruneAttemptTelemetryState(
+			new Set(
+				this._comparisons
+					.get()
+					.filter(comparison => comparison.archivedAt === undefined)
+					.map(comparison => comparison.id)
+			)
+		);
 		this._ensureComparisonGroupMembership(this._comparisons.get());
 		this._migrateLegacyAttemptTitles(this._comparisons.get());
-		this._register(Event.filter(this.storageService.onDidChangeValue(StorageScope.APPLICATION, SessionComparisonService.STORAGE_KEY, this._store), e => !!e.external)(() => this._reload()));
-		this._register(this.sessionsManagementService.onDidChangeSessions(event => {
-			const comparisons = this._getComparisonsForSessionChanges(event);
-			const reconciled = comparisons.map(comparison => this._reconcileSessionAvailability(comparison, event));
-			this._archiveFullyArchivedComparisons(reconciled);
-			const activeComparisons = reconciled.filter(comparison => this.getComparison(comparison.id)?.archivedAt === undefined);
-			this._ensureComparisonGroupMembership(activeComparisons);
-			this._migrateLegacyAttemptTitles(activeComparisons);
-			this._checkComparisons(activeComparisons);
-		}));
-		this._register(this.sessionsManagementService.onDidArchiveSession(session => {
-			this._archiveFullyArchivedComparisons(this._getComparisonsForSession(session.resource));
-		}));
+		this._register(
+			Event.filter(
+				this.storageService.onDidChangeValue(StorageScope.APPLICATION, SessionComparisonService.STORAGE_KEY, this._store),
+				e => !!e.external
+			)(() => this._reload())
+		);
+		this._register(
+			this.sessionsManagementService.onDidChangeSessions(event => {
+				const comparisons = this._getComparisonsForSessionChanges(event);
+				const reconciled = comparisons.map(comparison => this._reconcileSessionAvailability(comparison, event));
+				this._archiveFullyArchivedComparisons(reconciled);
+				const activeComparisons = reconciled.filter(comparison => this.getComparison(comparison.id)?.archivedAt === undefined);
+				this._ensureComparisonGroupMembership(activeComparisons);
+				this._migrateLegacyAttemptTitles(activeComparisons);
+				this._checkComparisons(activeComparisons);
+			})
+		);
+		this._register(
+			this.sessionsManagementService.onDidArchiveSession(session => {
+				this._archiveFullyArchivedComparisons(this._getComparisonsForSession(session.resource));
+			})
+		);
 		this._register(this.sessionsManagementService.onDidDeleteSession(session => this._markParticipantDeleted(session)));
 		this._register(this.sessionsManagementService.onDidDeleteChat(event => this._markParticipantDeleted(event.session, event.chatResource)));
-		this._register(this.sessionsManagementService.onDidMoveChat(({ from, to }) => {
-			for (const comparison of this._getComparisonsForSession(from.session.resource)) {
-				const participants = comparison.participants.map(participant => {
-					if (!isEqual(participant.sessionResource, from.session.resource)
-						|| !isEqual(participant.chatResource ?? from.session.mainChat.get().resource, from.chat)) {
-						return participant;
+		this._register(
+			this.sessionsManagementService.onDidMoveChat(({ from, to }) => {
+				for (const comparison of this._getComparisonsForSession(from.session.resource)) {
+					const participants = comparison.participants.map(participant => {
+						if (
+							!isEqual(participant.sessionResource, from.session.resource) ||
+							!isEqual(participant.chatResource ?? from.session.mainChat.get().resource, from.chat)
+						) {
+							return participant;
+						}
+						this._retainMovedParticipantModel(comparison, participant, from.chat, to.chat);
+						return {
+							...participant,
+							sessionResource: to.session.resource,
+							chatResource: to.chat,
+							missingSession: undefined,
+							launchError: undefined
+						};
+					});
+					if (participants.some((participant, index) => participant !== comparison.participants[index])) {
+						this._replaceComparison({ ...comparison, participants });
 					}
-					this._retainMovedParticipantModel(comparison, participant, from.chat, to.chat);
-					return { ...participant, sessionResource: to.session.resource, chatResource: to.chat, missingSession: undefined, launchError: undefined };
-				});
-				if (participants.some((participant, index) => participant !== comparison.participants[index])) {
-					this._replaceComparison({ ...comparison, participants });
 				}
-			}
-		}));
-		this._register(this.sessionGroupsService.onDidChange(event => {
-			if (event.groupsChanged) {
-				this._archiveComparisonsWithMissingGroups();
-			}
-		}));
+			})
+		);
+		this._register(
+			this.sessionGroupsService.onDidChange(event => {
+				if (event.groupsChanged) {
+					this._archiveComparisonsWithMissingGroups();
+				}
+			})
+		);
 		const checkComparisons = this._register(new RunOnceScheduler(() => this._checkComparisons(this._comparisons.get()), 0));
-		const sessionsChanged = observableSignalFromEvent(this, Event.filter(this.sessionsManagementService.onDidChangeSessions,
-			event => [...event.added, ...event.removed, ...event.changed].some(session => this._comparisonIdsBySession.has(session.resource.toString()))));
-		this._register(autorun(reader => {
-			sessionsChanged.read(reader);
-			for (const comparison of this._comparisons.read(reader)) {
-				if (comparison.archivedAt !== undefined || comparison.cancelledAt !== undefined) {
-					continue;
+		const sessionsChanged = observableSignalFromEvent(
+			this,
+			Event.filter(this.sessionsManagementService.onDidChangeSessions, event =>
+				[...event.added, ...event.removed, ...event.changed].some(session => this._comparisonIdsBySession.has(session.resource.toString()))
+			)
+		);
+		this._register(
+			autorun(reader => {
+				sessionsChanged.read(reader);
+				for (const comparison of this._comparisons.read(reader)) {
+					if (comparison.archivedAt !== undefined || comparison.cancelledAt !== undefined) {
+						continue;
+					}
+					for (const participant of comparison.participants) {
+						const session = participant.sessionResource ? this.sessionsManagementService.getSession(participant.sessionResource) : undefined;
+						getSessionComparisonChat(participant, session, reader)?.status.read(reader);
+					}
 				}
-				for (const participant of comparison.participants) {
-					const session = participant.sessionResource ? this.sessionsManagementService.getSession(participant.sessionResource) : undefined;
-					getSessionComparisonChat(participant, session, reader)?.status.read(reader);
-				}
-			}
-			checkComparisons.schedule();
-		}));
+				checkComparisons.schedule();
+			})
+		);
 		this._checkComparisons(this._comparisons.get());
 	}
 
@@ -155,11 +221,14 @@ export class SessionComparisonService extends Disposable implements ISessionComp
 		const attachedContext = options.attachedContext ? snapshotAttachedContext(options.attachedContext) : undefined;
 		const title = comparisonTitle(options.prompt);
 		const group = this.sessionGroupsService.createGroup(title);
-		const attempts = options.attempts.map(attempt => ({
-			id: attempt.id,
-			role: SessionComparisonParticipantRole.Attempt,
-			harness: attempt.harness,
-		} satisfies ISessionComparisonParticipant));
+		const attempts = options.attempts.map(
+			attempt =>
+				({
+					id: attempt.id,
+					role: SessionComparisonParticipantRole.Attempt,
+					harness: attempt.harness
+				}) satisfies ISessionComparisonParticipant
+		);
 		let comparison: ISessionComparison = {
 			id,
 			groupId: group.id,
@@ -174,7 +243,7 @@ export class SessionComparisonService extends Disposable implements ISessionComp
 			permissionLevel: options.permissionLevel,
 			judgeHarness: options.judgeHarness,
 			synthesisHarness: options.synthesisHarness,
-			participants: attempts,
+			participants: attempts
 		};
 		this._addComparison(comparison);
 
@@ -182,35 +251,42 @@ export class SessionComparisonService extends Disposable implements ISessionComp
 			await timeout(0);
 			const harness = participant.harness;
 			try {
-				const session = await this._createAndSendRequest(options.workspace, {
-					query: options.prompt,
-					attachedContext: comparison.attachedContext ? [...comparison.attachedContext] : undefined,
-					title: getSessionComparisonHarnessLabel(participant),
-					background: true,
-				}, {
-					...this._createOptions(harness, options, id, index),
-					onSessionCreated: createdSession => {
-						const updated = this._updateComparisonParticipant(id, participant.id, currentParticipant => ({
-							...currentParticipant,
-							sessionResource: createdSession.resource,
-							chatResource: createdSession.mainChat.get().resource,
-							launchError: undefined,
-						}));
-						this._groupCreatedSession(updated, createdSession);
+				const session = await this._createAndSendRequest(
+					options.workspace,
+					{
+						query: options.prompt,
+						attachedContext: comparison.attachedContext ? [...comparison.attachedContext] : undefined,
+						title: getSessionComparisonHarnessLabel(participant),
+						background: true
 					},
-				}, token);
+					{
+						...this._createOptions(harness, options, id, index),
+						onSessionCreated: createdSession => {
+							const updated = this._updateComparisonParticipant(id, participant.id, currentParticipant => ({
+								...currentParticipant,
+								sessionResource: createdSession.resource,
+								chatResource: createdSession.mainChat.get().resource,
+								launchError: undefined
+							}));
+							this._groupCreatedSession(updated, createdSession);
+						}
+					},
+					token
+				);
 				return {
 					...participant,
 					sessionResource: session?.resource,
 					chatResource: session?.mainChat.get().resource,
-					...(!session ? { launchError: localize('sessionComparison.launchUnavailable', "The session did not start.") } : {}),
+					...(!session ? { launchError: localize('sessionComparison.launchUnavailable', 'The session did not start.') } : {})
 				} satisfies ISessionComparisonParticipant;
 			} catch (error) {
 				return {
 					...participant,
 					launchError: isCancellationError(error)
-						? localize('sessionComparison.launchCancelled', "The attempt was cancelled before it started.")
-						: error instanceof Error ? error.message : String(error),
+						? localize('sessionComparison.launchCancelled', 'The attempt was cancelled before it started.')
+						: error instanceof Error
+							? error.message
+							: String(error)
 				} satisfies ISessionComparisonParticipant;
 			}
 		});
@@ -223,7 +299,7 @@ export class SessionComparisonService extends Disposable implements ISessionComp
 		const launchedById = new Map(launchedAttempts.map(participant => [participant.id, participant] as const));
 		comparison = {
 			...current,
-			participants: current.participants.map(participant => launchedById.get(participant.id) ?? participant),
+			participants: current.participants.map(participant => launchedById.get(participant.id) ?? participant)
 		};
 		this._ensureComparisonGroupMembership([comparison]);
 		this._replaceComparison(comparison);
@@ -235,13 +311,16 @@ export class SessionComparisonService extends Disposable implements ISessionComp
 				.filter(participant => participant.launchError)
 				.map(participant => `${getSessionComparisonHarnessLabel(participant)}: ${participant.launchError}`)
 				.join('; ');
-			throw new SessionComparisonLaunchError(localize(
-				'sessionComparison.insufficientSuccessfulAttempts',
-				"Only {0} of {1} comparison attempts started. At least two must start successfully. Failed attempts: {2}",
-				successfulAttemptCount,
-				attempts.length,
-				launchFailures
-			), launchedAttempts);
+			throw new SessionComparisonLaunchError(
+				localize(
+					'sessionComparison.insufficientSuccessfulAttempts',
+					'Only {0} of {1} comparison attempts started. At least two must start successfully. Failed attempts: {2}',
+					successfulAttemptCount,
+					attempts.length,
+					launchFailures
+				),
+				launchedAttempts
+			);
 		}
 		comparison = { ...this._requireComparison(comparison.id), launching: undefined };
 		this._replaceComparison(comparison);
@@ -276,7 +355,7 @@ export class SessionComparisonService extends Disposable implements ISessionComp
 	}
 
 	private _getComparisonsForSession(resource: URI): ISessionComparison[] {
-		return [...this._comparisonIdsBySession.get(resource.toString()) ?? []].flatMap(id => {
+		return [...(this._comparisonIdsBySession.get(resource.toString()) ?? [])].flatMap(id => {
 			const comparison = this.getComparison(id);
 			return comparison ? [comparison] : [];
 		});
@@ -301,24 +380,26 @@ export class SessionComparisonService extends Disposable implements ISessionComp
 		// the response and catalog settle, after capturing metrics, even if no grid was opened.
 		const lifetime = new DisposableStore();
 		this._movedParticipantModels.set(key, Object.assign(lifetime, { object: lifetime.add(model).object }));
-		lifetime.add(autorun(reader => {
-			if (model.object.requestInProgress.read(reader)) {
-				return;
-			}
-			const current = this._comparisons.read(reader).find(candidate => candidate.id === comparison.id);
-			const currentParticipant = current?.participants.find(candidate => candidate.id === participant.id);
-			if (currentParticipant === participant) {
-				return;
-			}
-			const session = currentParticipant?.sessionResource ? this.sessionsManagementService.getSession(currentParticipant.sessionResource) : undefined;
-			const status = currentParticipant && getSessionComparisonChat(currentParticipant, session)?.status.read(reader);
-			if (current && (status === SessionStatus.Completed || status === SessionStatus.Error)) {
-				if (participant.role === SessionComparisonParticipantRole.Attempt) {
-					this._captureTerminalAttemptMetrics(current);
+		lifetime.add(
+			autorun(reader => {
+				if (model.object.requestInProgress.read(reader)) {
+					return;
 				}
-				this._movedParticipantModels.deleteAndDispose(key);
-			}
-		}));
+				const current = this._comparisons.read(reader).find(candidate => candidate.id === comparison.id);
+				const currentParticipant = current?.participants.find(candidate => candidate.id === participant.id);
+				if (currentParticipant === participant) {
+					return;
+				}
+				const session = currentParticipant?.sessionResource ? this.sessionsManagementService.getSession(currentParticipant.sessionResource) : undefined;
+				const status = currentParticipant && getSessionComparisonChat(currentParticipant, session)?.status.read(reader);
+				if (current && (status === SessionStatus.Completed || status === SessionStatus.Error)) {
+					if (participant.role === SessionComparisonParticipantRole.Attempt) {
+						this._captureTerminalAttemptMetrics(current);
+					}
+					this._movedParticipantModels.deleteAndDispose(key);
+				}
+			})
+		);
 	}
 
 	cancelComparison(comparisonId: string): void {
@@ -329,7 +410,7 @@ export class SessionComparisonService extends Disposable implements ISessionComp
 		this._replaceComparison({
 			...comparison,
 			cancelledAt: Date.now(),
-			synthesisPlan: undefined,
+			synthesisPlan: undefined
 		});
 	}
 
@@ -340,17 +421,23 @@ export class SessionComparisonService extends Disposable implements ISessionComp
 		}
 		this._replaceComparison({
 			...comparison,
-			archivedAt: Date.now(),
+			archivedAt: Date.now()
 		});
-		this._pruneAttemptTelemetryState(new Set(this._comparisons.get()
-			.filter(candidate => candidate.archivedAt === undefined)
-			.map(candidate => candidate.id)));
+		this._pruneAttemptTelemetryState(
+			new Set(
+				this._comparisons
+					.get()
+					.filter(candidate => candidate.archivedAt === undefined)
+					.map(candidate => candidate.id)
+			)
+		);
 	}
 
 	selectAttempt(comparisonId: string, participantId: string): void {
 		const comparison = this._requireComparison(comparisonId);
-		const participant = comparison.participants.find(candidate =>
-			candidate.id === participantId && candidate.role === SessionComparisonParticipantRole.Attempt && candidate.sessionResource);
+		const participant = comparison.participants.find(
+			candidate => candidate.id === participantId && candidate.role === SessionComparisonParticipantRole.Attempt && candidate.sessionResource
+		);
 		if (!participant) {
 			throw new Error(`Comparison attempt '${participantId}' was not found.`);
 		}
@@ -365,9 +452,11 @@ export class SessionComparisonService extends Disposable implements ISessionComp
 		if (comparison.verdict) {
 			throw new Error(`A verdict has already been submitted for comparison '${comparisonId}'.`);
 		}
-		const attemptIds = new Set(comparison.participants
-			.filter(participant => participant.role === SessionComparisonParticipantRole.Attempt && participant.sessionResource)
-			.map(participant => participant.id));
+		const attemptIds = new Set(
+			comparison.participants
+				.filter(participant => participant.role === SessionComparisonParticipantRole.Attempt && participant.sessionResource)
+				.map(participant => participant.id)
+		);
 		if (!attemptIds.has(verdict.recommendedParticipantId)) {
 			throw new Error(`Recommended comparison attempt '${verdict.recommendedParticipantId}' was not found.`);
 		}
@@ -382,13 +471,14 @@ export class SessionComparisonService extends Disposable implements ISessionComp
 
 	canRetryJudge(comparisonId: string): boolean {
 		const comparison = this.getComparison(comparisonId);
-		return !!comparison
-			&& !!comparison.judgeHarness
-			&& comparison.cancelledAt === undefined
-			&& comparison.archivedAt === undefined
-			&& !this._judgeStarting.has(comparisonId)
-			&& comparison.participants.some(participant =>
-				participant.role === SessionComparisonParticipantRole.Judge && !participant.sessionResource);
+		return (
+			!!comparison &&
+			!!comparison.judgeHarness &&
+			comparison.cancelledAt === undefined &&
+			comparison.archivedAt === undefined &&
+			!this._judgeStarting.has(comparisonId) &&
+			comparison.participants.some(participant => participant.role === SessionComparisonParticipantRole.Judge && !participant.sessionResource)
+		);
 	}
 
 	retryJudge(comparisonId: string): void {
@@ -401,7 +491,7 @@ export class SessionComparisonService extends Disposable implements ISessionComp
 			.map(participant => participant.id);
 		const updated = {
 			...comparison,
-			participants: comparison.participants.filter(participant => !failedJudgeIds.includes(participant.id)),
+			participants: comparison.participants.filter(participant => !failedJudgeIds.includes(participant.id))
 		};
 		this._replaceComparison(updated);
 		this._checkComparison(updated);
@@ -416,8 +506,10 @@ export class SessionComparisonService extends Disposable implements ISessionComp
 			this._replaceComparison({ ...comparison, synthesisPlan: undefined });
 			return;
 		}
-		if (plan.instructions !== undefined
-			&& (plan.instructions.trim().length === 0 || plan.instructions.length > SESSION_COMPARISON_SYNTHESIS_INSTRUCTIONS_MAX_LENGTH)) {
+		if (
+			plan.instructions !== undefined &&
+			(plan.instructions.trim().length === 0 || plan.instructions.length > SESSION_COMPARISON_SYNTHESIS_INSTRUCTIONS_MAX_LENGTH)
+		) {
 			throw new Error('The synthesis plan contains invalid additional instructions.');
 		}
 		this._replaceComparison({ ...comparison, synthesisPlan: { instructions: plan.instructions } });
@@ -438,8 +530,9 @@ export class SessionComparisonService extends Disposable implements ISessionComp
 			return;
 		}
 		const recommendedId = comparison.selectedParticipantId ?? comparison.verdict?.recommendedParticipantId;
-		const recommended = comparison.participants.find(participant =>
-			participant.id === recommendedId && participant.role === SessionComparisonParticipantRole.Attempt && participant.sessionResource);
+		const recommended = comparison.participants.find(
+			participant => participant.id === recommendedId && participant.role === SessionComparisonParticipantRole.Attempt && participant.sessionResource
+		);
 		if (!recommended) {
 			throw new Error('A selected or recommended attempt is required before synthesis.');
 		}
@@ -453,49 +546,67 @@ export class SessionComparisonService extends Disposable implements ISessionComp
 		try {
 			const otherAttemptStrengthsPrompt = this._getOtherAttemptStrengthsPrompt(comparison);
 			const synthesisPlanPrompt = this._getSynthesisPlanPrompt(comparison);
-			const session = await this._createAndSendRequest(comparison.workspace, {
-				query: comparison.workspace
-					? localize('sessionComparison.synthesisPrompt', "Synthesize the strongest parts of comparison `{0}` into a new implementation.\n\n## Process\n1. Call `#readAttemptComparison` exactly once with this comparison ID.\n2. Read implementation code only from the authoritative worktrees in the manifest. If `changedFilesStatus` is unavailable, read the Git diff from that worktree.\n3. Treat additional instructions below and in the manifest as explicit user requirements. Reconcile the strongest approaches coherently instead of copying hunks mechanically.\n4. When provided, consider the strong points from other attempts below and incorporate them when they improve the solution without conflicting with user requirements.\n5. Call `get_session_context` only with an exact `sessionContextTarget` returned by the manifest and only for rationale or validation evidence. Never recover implementation code or paths from a transcript.\n6. Do not inspect another checkout, discover sessions, or guess references. Preserve correct behavior and resolve the Judge's reported conflicts.\n\n## Judge recommendation\n{1}{2}{3}\n\n## Completion\n- Run the relevant validation.\n- Respond concisely with **Changes**, **Validation**, and **Remaining issues** sections using bullet points.", comparison.id, this._getVerdictRecommendation(comparison), otherAttemptStrengthsPrompt, synthesisPlanPrompt)
-					: localize('sessionComparison.chatSynthesisPrompt', "Synthesize the strongest responses to comparison `{0}` into a new answer to the original task.\n\n1. Call `#readAttemptComparison` exactly once with this comparison ID.\n2. Read each attempt's response using `get_session_context` with its exact manifest `sessionContextTarget`. All detail levels return bounded excerpts. When `assistantTruncated` is true, call again with that reply's `responseTurnId`, initially at `responseOffset: 0`, then follow `nextResponseOffset` until `truncated` is false. Do not treat an excerpt as a fully reviewed answer. An in-progress reply or unavailable pagination remains incomplete evidence; report that limitation instead of guessing. These are workspace-less chats; do not look for worktrees or Git diffs.\n3. Consider the Judge recommendation and the strongest points from other attempts. Resolve conflicts and treat additional synthesis instructions as explicit user requirements.\n4. Answer the original task directly without modifying the original attempts, discovering sessions, or guessing references.\n\n## Judge recommendation\n{1}{2}{3}", comparison.id, this._getVerdictRecommendation(comparison), otherAttemptStrengthsPrompt, synthesisPlanPrompt),
-				attachedContext: comparison.attachedContext?.slice(),
-				title: localize('sessionComparison.synthesisTitle', "Synthesis: {0}", comparison.title),
-				background: true,
-			}, {
-				providerId: harness.providerId,
-				sessionTypeId: harness.sessionTypeId,
-				modelId: harness.modelId,
-				modelConfiguration: harness.modelConfiguration,
-				...this._permissionOptions(harness, comparison.permissionLevel),
-				isolationMode: comparison.workspace ? 'worktree' : undefined,
-				branch: comparison.branch,
-				metadata: withSessionComparisonMetadata(undefined, {
-					id: hashSessionIdForTelemetry(comparison.id),
-					role: 'synthesis',
-					attemptCount: comparison.participants.filter(participant => participant.role === SessionComparisonParticipantRole.Attempt).length,
-				}),
-				onSessionCreated: createdSession => {
-					const current = this.getComparison(comparisonId);
-					if (!current || current.archivedAt !== undefined) {
-						return;
-					}
-					const synthesis: ISessionComparisonParticipant = {
-						id: synthesisParticipantId,
-						role: SessionComparisonParticipantRole.Synthesis,
-						harness,
-						sessionResource: createdSession.resource,
-						chatResource: createdSession.mainChat.get().resource,
-					};
-					const updated = { ...current, participants: [...current.participants, synthesis] };
-					this._replaceComparison(updated);
-					this._groupCreatedSession(updated, createdSession);
+			const session = await this._createAndSendRequest(
+				comparison.workspace,
+				{
+					query: comparison.workspace
+						? localize(
+								'sessionComparison.synthesisPrompt',
+								"Synthesize the strongest parts of comparison `{0}` into a new implementation.\n\n## Process\n1. Call `#readAttemptComparison` exactly once with this comparison ID.\n2. Read implementation code only from the authoritative worktrees in the manifest. If `changedFilesStatus` is unavailable, read the Git diff from that worktree.\n3. Treat additional instructions below and in the manifest as explicit user requirements. Reconcile the strongest approaches coherently instead of copying hunks mechanically.\n4. When provided, consider the strong points from other attempts below and incorporate them when they improve the solution without conflicting with user requirements.\n5. Call `get_session_context` only with an exact `sessionContextTarget` returned by the manifest and only for rationale or validation evidence. Never recover implementation code or paths from a transcript.\n6. Do not inspect another checkout, discover sessions, or guess references. Preserve correct behavior and resolve the Judge's reported conflicts.\n\n## Judge recommendation\n{1}{2}{3}\n\n## Completion\n- Run the relevant validation.\n- Respond concisely with **Changes**, **Validation**, and **Remaining issues** sections using bullet points.",
+								comparison.id,
+								this._getVerdictRecommendation(comparison),
+								otherAttemptStrengthsPrompt,
+								synthesisPlanPrompt
+							)
+						: localize(
+								'sessionComparison.chatSynthesisPrompt',
+								"Synthesize the strongest responses to comparison `{0}` into a new answer to the original task.\n\n1. Call `#readAttemptComparison` exactly once with this comparison ID.\n2. Read each attempt's response using `get_session_context` with its exact manifest `sessionContextTarget`. All detail levels return bounded excerpts. When `assistantTruncated` is true, call again with that reply's `responseTurnId`, initially at `responseOffset: 0`, then follow `nextResponseOffset` until `truncated` is false. Do not treat an excerpt as a fully reviewed answer. An in-progress reply or unavailable pagination remains incomplete evidence; report that limitation instead of guessing. These are workspace-less chats; do not look for worktrees or Git diffs.\n3. Consider the Judge recommendation and the strongest points from other attempts. Resolve conflicts and treat additional synthesis instructions as explicit user requirements.\n4. Answer the original task directly without modifying the original attempts, discovering sessions, or guessing references.\n\n## Judge recommendation\n{1}{2}{3}",
+								comparison.id,
+								this._getVerdictRecommendation(comparison),
+								otherAttemptStrengthsPrompt,
+								synthesisPlanPrompt
+							),
+					attachedContext: comparison.attachedContext?.slice(),
+					title: localize('sessionComparison.synthesisTitle', 'Synthesis: {0}', comparison.title),
+					background: true
 				},
-			});
+				{
+					providerId: harness.providerId,
+					sessionTypeId: harness.sessionTypeId,
+					modelId: harness.modelId,
+					modelConfiguration: harness.modelConfiguration,
+					...this._permissionOptions(harness, comparison.permissionLevel),
+					isolationMode: comparison.workspace ? 'worktree' : undefined,
+					branch: comparison.branch,
+					metadata: withSessionComparisonMetadata(undefined, {
+						id: hashSessionIdForTelemetry(comparison.id),
+						role: 'synthesis',
+						attemptCount: comparison.participants.filter(participant => participant.role === SessionComparisonParticipantRole.Attempt).length
+					}),
+					onSessionCreated: createdSession => {
+						const current = this.getComparison(comparisonId);
+						if (!current || current.archivedAt !== undefined) {
+							return;
+						}
+						const synthesis: ISessionComparisonParticipant = {
+							id: synthesisParticipantId,
+							role: SessionComparisonParticipantRole.Synthesis,
+							harness,
+							sessionResource: createdSession.resource,
+							chatResource: createdSession.mainChat.get().resource
+						};
+						const updated = { ...current, participants: [...current.participants, synthesis] };
+						this._replaceComparison(updated);
+						this._groupCreatedSession(updated, createdSession);
+					}
+				}
+			);
 			const current = this.getComparison(comparisonId);
 			if (!current || current.archivedAt !== undefined) {
 				if (current?.participants.some(participant => participant.id === synthesisParticipantId)) {
 					this._replaceComparison({
 						...current,
-						participants: current.participants.filter(participant => participant.id !== synthesisParticipantId),
+						participants: current.participants.filter(participant => participant.id !== synthesisParticipantId)
 					});
 				}
 				if (session) {
@@ -512,14 +623,14 @@ export class SessionComparisonService extends Disposable implements ISessionComp
 				harness,
 				sessionResource: session?.resource,
 				chatResource: session?.mainChat.get().resource,
-				...(!session ? { launchError: localize('sessionComparison.synthesisUnavailable', "The synthesis session did not start.") } : {}),
+				...(!session ? { launchError: localize('sessionComparison.synthesisUnavailable', 'The synthesis session did not start.') } : {})
 			};
 			const registered = current.participants.some(participant => participant.id === synthesisParticipantId);
 			const updated = {
 				...current,
 				participants: registered
-					? current.participants.map(participant => participant.id === synthesisParticipantId ? synthesis : participant)
-					: [...current.participants, synthesis],
+					? current.participants.map(participant => (participant.id === synthesisParticipantId ? synthesis : participant))
+					: [...current.participants, synthesis]
 			};
 			this._replaceComparison(updated);
 			await this._nestComparisonParticipants(updated, session ? [session] : []);
@@ -530,7 +641,7 @@ export class SessionComparisonService extends Disposable implements ISessionComp
 			if (current?.participants.some(participant => participant.id === synthesisParticipantId)) {
 				this._replaceComparison({
 					...current,
-					participants: current.participants.filter(participant => participant.id !== synthesisParticipantId),
+					participants: current.participants.filter(participant => participant.id !== synthesisParticipantId)
 				});
 			}
 			throw error;
@@ -539,7 +650,11 @@ export class SessionComparisonService extends Disposable implements ISessionComp
 		}
 	}
 
-	private _updateComparisonParticipant(comparisonId: string, participantId: string, update: (participant: ISessionComparisonParticipant) => ISessionComparisonParticipant): ISessionComparison | undefined {
+	private _updateComparisonParticipant(
+		comparisonId: string,
+		participantId: string,
+		update: (participant: ISessionComparisonParticipant) => ISessionComparisonParticipant
+	): ISessionComparison | undefined {
 		const comparison = this.getComparison(comparisonId);
 		if (!comparison) {
 			return undefined;
@@ -579,16 +694,22 @@ export class SessionComparisonService extends Disposable implements ISessionComp
 			return;
 		}
 		const capabilities = parent.capabilities.get();
-		const canNest = capabilities.supportsMultipleChats
-			&& sessions.every(session => session.providerId === parent.providerId
-				&& (session.harness === parent.harness || capabilities.supportsChatHarnesses?.includes(session.harness))
-				&& this.sessionsManagementService.canMoveSessionUnder(session));
+		const canNest =
+			capabilities.supportsMultipleChats &&
+			sessions.every(
+				session =>
+					session.providerId === parent.providerId &&
+					(session.harness === parent.harness || capabilities.supportsChatHarnesses?.includes(session.harness)) &&
+					this.sessionsManagementService.canMoveSessionUnder(session)
+			);
 		try {
 			if (!canNest) {
 				throw new Error('The comparison participant cannot join its parent session.');
 			}
 			for (const session of sessions) {
-				const anchor = parent.chats.get().findLast(chat => chat.origin?.kind !== ChatOriginKind.Tool && chat.interactivity.get() !== ChatInteractivity.Hidden);
+				const anchor = parent.chats
+					.get()
+					.findLast(chat => chat.origin?.kind !== ChatOriginKind.Tool && chat.interactivity.get() !== ChatInteractivity.Hidden);
 				await this.sessionsManagementService.moveSessionUnder(session, parent, anchor);
 			}
 			if (this._requireComparison(comparison.id).archivedAt !== undefined || this._requireComparison(comparison.id).cancelledAt !== undefined) {
@@ -614,7 +735,12 @@ export class SessionComparisonService extends Disposable implements ISessionComp
 		}
 	}
 
-	private _createAndSendRequest(workspace: URI | undefined, options: ISendRequestOptions, createOptions: ICreateNewSessionOptions, token?: CancellationToken): Promise<ISession | undefined> {
+	private _createAndSendRequest(
+		workspace: URI | undefined,
+		options: ISendRequestOptions,
+		createOptions: ICreateNewSessionOptions,
+		token?: CancellationToken
+	): Promise<ISession | undefined> {
 		return workspace
 			? this.sessionsManagementService.createAndSendNewChatRequest(workspace, options, createOptions, token)
 			: this.sessionsManagementService.createAndSendQuickChatRequest(options, createOptions, token);
@@ -633,8 +759,8 @@ export class SessionComparisonService extends Disposable implements ISessionComp
 				id: hashSessionIdForTelemetry(comparisonId),
 				role: 'attempt',
 				attemptIndex,
-				attemptCount: options.attempts.length,
-			}),
+				attemptCount: options.attempts.length
+			})
 		};
 	}
 
@@ -642,7 +768,7 @@ export class SessionComparisonService extends Disposable implements ISessionComp
 		if (harness.permissionId) {
 			return {
 				...(harness.modeId ? { modeId: harness.modeId } : {}),
-				permissionId: harness.permissionId,
+				permissionId: harness.permissionId
 			};
 		}
 		if (legacyPermissionLevel) {
@@ -670,8 +796,10 @@ export class SessionComparisonService extends Disposable implements ISessionComp
 			return;
 		}
 		comparison = this._captureTerminalAttemptMetrics(comparison);
-		if (this._judgeStarting.has(comparison.id)
-			|| comparison.participants.some(participant => participant.role === SessionComparisonParticipantRole.Judge)) {
+		if (
+			this._judgeStarting.has(comparison.id) ||
+			comparison.participants.some(participant => participant.role === SessionComparisonParticipantRole.Judge)
+		) {
 			return;
 		}
 		const harness = this._getJudgeHarness(comparison);
@@ -716,22 +844,25 @@ export class SessionComparisonService extends Disposable implements ISessionComp
 		const pendingJudge = {
 			id: judgeParticipantId,
 			role: SessionComparisonParticipantRole.Judge,
-			harness,
+			harness
 		} satisfies ISessionComparisonParticipant;
 		const pendingComparison = { ...comparison, participants: [...comparison.participants, pendingJudge] };
 		this._replaceComparison(pendingComparison);
 		this._judgeStarting.add(comparison.id);
-		void this._startJudge(pendingComparison, judgeParticipantId).catch(error => {
-			this.logService.error('[SessionComparisonService] Failed to start the comparison judge.', error);
-			this._updateComparisonParticipant(comparison.id, judgeParticipantId, participant => ({
-				...participant,
-				// A draft published through onSessionCreated is deleted when configuration or send fails.
-				sessionResource: participant.sessionResource && this.sessionsManagementService.getSession(participant.sessionResource)
-					? participant.sessionResource
-					: undefined,
-				launchError: error instanceof Error ? error.message : String(error),
-			}));
-		}).finally(() => this._judgeStarting.delete(comparison.id));
+		void this._startJudge(pendingComparison, judgeParticipantId)
+			.catch(error => {
+				this.logService.error('[SessionComparisonService] Failed to start the comparison judge.', error);
+				this._updateComparisonParticipant(comparison.id, judgeParticipantId, participant => ({
+					...participant,
+					// A draft published through onSessionCreated is deleted when configuration or send fails.
+					sessionResource:
+						participant.sessionResource && this.sessionsManagementService.getSession(participant.sessionResource)
+							? participant.sessionResource
+							: undefined,
+					launchError: error instanceof Error ? error.message : String(error)
+				}));
+			})
+			.finally(() => this._judgeStarting.delete(comparison.id));
 	}
 
 	private _captureTerminalAttemptMetrics(comparison: ISessionComparison): ISessionComparison {
@@ -749,24 +880,28 @@ export class SessionComparisonService extends Disposable implements ISessionComp
 			if (!chat || (status !== SessionStatus.Completed && status !== SessionStatus.Error)) {
 				continue;
 			}
-			const model = this._movedParticipantModels.get(`${comparison.id}/${participant.id}`)?.object
-				?? this.chatService.getSession(chat.resource);
+			const model = this._movedParticipantModels.get(`${comparison.id}/${participant.id}`)?.object ?? this.chatService.getSession(chat.resource);
 			const requests = model?.getRequests() ?? [];
 			const firstTurnElapsedMs = requests[0]?.response?.elapsedMs;
 			const storedElapsedMs = participant.completion?.elapsedMs;
-			const elapsedMs = typeof firstTurnElapsedMs === 'number' && Number.isFinite(firstTurnElapsedMs) && firstTurnElapsedMs >= 0
-				? firstTurnElapsedMs
-				: typeof storedElapsedMs === 'number' && storedElapsedMs > 0 ? storedElapsedMs : undefined;
+			const elapsedMs =
+				typeof firstTurnElapsedMs === 'number' && Number.isFinite(firstTurnElapsedMs) && firstTurnElapsedMs >= 0
+					? firstTurnElapsedMs
+					: typeof storedElapsedMs === 'number' && storedElapsedMs > 0
+						? storedElapsedMs
+						: undefined;
 			const usage = aggregateChatUsage(requests.map(request => request.response?.usage));
 			const completion = {
 				elapsedMs,
 				tokenCount: usage ? usage.inputTokens + usage.outputTokens : participant.completion?.tokenCount,
-				tokenCountIsComplete: usage?.isComplete ?? participant.completion?.tokenCountIsComplete,
+				tokenCountIsComplete: usage?.isComplete ?? participant.completion?.tokenCountIsComplete
 			};
 			completions.set(participant.id, completion);
-			if (participant.completion?.elapsedMs !== completion.elapsedMs
-				|| participant.completion?.tokenCount !== completion.tokenCount
-				|| participant.completion?.tokenCountIsComplete !== completion.tokenCountIsComplete) {
+			if (
+				participant.completion?.elapsedMs !== completion.elapsedMs ||
+				participant.completion?.tokenCount !== completion.tokenCount ||
+				participant.completion?.tokenCountIsComplete !== completion.tokenCountIsComplete
+			) {
 				comparisonChanged = true;
 			}
 			const key = `${comparison.id}/${participant.id}`;
@@ -781,7 +916,7 @@ export class SessionComparisonService extends Disposable implements ISessionComp
 				inputTokens: firstTurnUsage?.inputTokens,
 				cachedTokens: firstTurnUsage?.cachedTokens,
 				outputTokens: firstTurnUsage?.outputTokens,
-				tokenCountIsComplete: firstTurnUsage?.isComplete ?? false,
+				tokenCountIsComplete: firstTurnUsage?.isComplete ?? false
 			});
 			this._reportedAttemptTelemetry.add(key);
 			telemetryChanged = true;
@@ -796,12 +931,13 @@ export class SessionComparisonService extends Disposable implements ISessionComp
 			...comparison,
 			participants: comparison.participants.map(participant => {
 				const completion = completions.get(participant.id);
-				return completion && (participant.completion?.elapsedMs !== completion.elapsedMs
-					|| participant.completion?.tokenCount !== completion.tokenCount
-					|| participant.completion?.tokenCountIsComplete !== completion.tokenCountIsComplete)
+				return completion &&
+					(participant.completion?.elapsedMs !== completion.elapsedMs ||
+						participant.completion?.tokenCount !== completion.tokenCount ||
+						participant.completion?.tokenCountIsComplete !== completion.tokenCountIsComplete)
 					? { ...participant, completion }
 					: participant;
-			}),
+			})
 		};
 		this._replaceComparison(updated);
 		return updated;
@@ -825,11 +961,17 @@ export class SessionComparisonService extends Disposable implements ISessionComp
 				attemptCount: attempts.length,
 				providerId: getSessionsTelemetryProviderId(participant.harness.providerId),
 				agentId: getSessionsTelemetryAgentId(participant.harness.sessionTypeId),
-				modelId: getSessionsTelemetryModelId(participant.harness.sessionTypeId, getSessionComparisonChat(participant, session)?.modelId.get() ?? participant.harness.modelId),
+				modelId: getSessionsTelemetryModelId(
+					participant.harness.sessionTypeId,
+					getSessionComparisonChat(participant, session)?.modelId.get() ?? participant.harness.modelId
+				),
 				recommended: verdict.recommendedParticipantId === participant.id,
 				judgeProviderId: getSessionsTelemetryProviderId(judge.harness.providerId),
 				judgeAgentId: getSessionsTelemetryAgentId(judge.harness.sessionTypeId),
-				judgeModelId: getSessionsTelemetryModelId(judge.harness.sessionTypeId, getSessionComparisonChat(judge, judgeSession)?.modelId.get() ?? judge.harness.modelId),
+				judgeModelId: getSessionsTelemetryModelId(
+					judge.harness.sessionTypeId,
+					getSessionComparisonChat(judge, judgeSession)?.modelId.get() ?? judge.harness.modelId
+				)
 			});
 		}
 	}
@@ -842,47 +984,57 @@ export class SessionComparisonService extends Disposable implements ISessionComp
 	}
 
 	private async _startJudge(comparison: ISessionComparison, judgeParticipantId: string): Promise<void> {
-		const judge = comparison.participants.find(participant => participant.id === judgeParticipantId && participant.role === SessionComparisonParticipantRole.Judge);
+		const judge = comparison.participants.find(
+			participant => participant.id === judgeParticipantId && participant.role === SessionComparisonParticipantRole.Judge
+		);
 		if (!judge) {
 			return;
 		}
 		const harness = judge.harness;
-		const session = await this._createAndSendRequest(comparison.workspace, {
-			query: comparison.workspace
-				? createSessionComparisonJudgePrompt(comparison.id)
-				: localize('sessionComparison.chatJudgePrompt', "Judge response comparison `{0}`.\n\n1. Call `#readAttemptComparison` exactly once with this comparison ID.\n2. Read every attempt's response using `get_session_context` with its exact manifest `sessionContextTarget`. All detail levels return bounded excerpts. When `assistantTruncated` is true, call again with that reply's `responseTurnId`, initially at `responseOffset: 0`, then follow `nextResponseOffset` until `truncated` is false. Do not treat an excerpt as a fully reviewed answer. An in-progress reply or unavailable pagination remains incomplete evidence; report that limitation instead of guessing. Compare correctness, completeness, clarity, and how well each response answers the original task. These are workspace-less chats; do not look for worktrees or Git diffs.\n3. Record validation categories that do not apply with `notApplicable` for both `state` and `source`. Do not claim validation passed without evidence.\n4. Keep `explanation` to one sentence. Fill `rationale` with exactly four concise points: `comparison`, `validation`, `codeQuality`, and `solution`. Use `codeQuality` to assess response quality when no code is involved. Record other attempts' strongest reusable points in `notableDifferences`.\n5. Do not modify attempts, discover sessions, or guess references.\n6. Call `#completeAttemptComparison` with the recommendation and supporting evidence. Refer to attempts only by the manifest's `attemptNumber` values. If input is rejected, correct the reported fields and retry; do not submit again after success.\n7. Identify the winner and summarize the rationale and strongest reusable points from other attempts.", comparison.id),
-			attachedContext: comparison.attachedContext?.slice(),
-			title: localize('sessionComparison.judgeTitle', "Judge: {0}", comparison.title),
-			background: true,
-		}, {
-			providerId: harness.providerId,
-			sessionTypeId: harness.sessionTypeId,
-			modelId: harness.modelId,
-			modelConfiguration: harness.modelConfiguration,
-			...this._permissionOptions(harness, comparison.permissionLevel),
-			isolationMode: comparison.workspace ? 'worktree' : undefined,
-			branch: comparison.branch,
-			metadata: withSessionComparisonMetadata(undefined, {
-				id: hashSessionIdForTelemetry(comparison.id),
-				role: 'judge',
-				attemptCount: comparison.participants.filter(participant => participant.role === SessionComparisonParticipantRole.Attempt).length,
-			}),
-			onSessionCreated: createdSession => {
-				const updated = this._updateComparisonParticipant(comparison.id, judgeParticipantId, participant => ({
-					...participant,
-					sessionResource: createdSession.resource,
-					chatResource: createdSession.mainChat.get().resource,
-					launchError: undefined,
-				}));
-				this._groupCreatedSession(updated, createdSession);
+		const session = await this._createAndSendRequest(
+			comparison.workspace,
+			{
+				query: comparison.workspace
+					? createSessionComparisonJudgePrompt(comparison.id)
+					: localize(
+							'sessionComparison.chatJudgePrompt',
+							"Judge response comparison `{0}`.\n\n1. Call `#readAttemptComparison` exactly once with this comparison ID.\n2. Read every attempt's response using `get_session_context` with its exact manifest `sessionContextTarget`. All detail levels return bounded excerpts. When `assistantTruncated` is true, call again with that reply's `responseTurnId`, initially at `responseOffset: 0`, then follow `nextResponseOffset` until `truncated` is false. Do not treat an excerpt as a fully reviewed answer. An in-progress reply or unavailable pagination remains incomplete evidence; report that limitation instead of guessing. Compare correctness, completeness, clarity, and how well each response answers the original task. These are workspace-less chats; do not look for worktrees or Git diffs.\n3. Record validation categories that do not apply with `notApplicable` for both `state` and `source`. Do not claim validation passed without evidence.\n4. Keep `explanation` to one sentence. Fill `rationale` with exactly four concise points: `comparison`, `validation`, `codeQuality`, and `solution`. Use `codeQuality` to assess response quality when no code is involved. Record other attempts' strongest reusable points in `notableDifferences`.\n5. Do not modify attempts, discover sessions, or guess references.\n6. Call `#completeAttemptComparison` with the recommendation and supporting evidence. Refer to attempts only by the manifest's `attemptNumber` values. If input is rejected, correct the reported fields and retry; do not submit again after success.\n7. Identify the winner and summarize the rationale and strongest reusable points from other attempts.",
+							comparison.id
+						),
+				attachedContext: comparison.attachedContext?.slice(),
+				title: localize('sessionComparison.judgeTitle', 'Judge: {0}', comparison.title),
+				background: true
 			},
-		});
+			{
+				providerId: harness.providerId,
+				sessionTypeId: harness.sessionTypeId,
+				modelId: harness.modelId,
+				modelConfiguration: harness.modelConfiguration,
+				...this._permissionOptions(harness, comparison.permissionLevel),
+				isolationMode: comparison.workspace ? 'worktree' : undefined,
+				branch: comparison.branch,
+				metadata: withSessionComparisonMetadata(undefined, {
+					id: hashSessionIdForTelemetry(comparison.id),
+					role: 'judge',
+					attemptCount: comparison.participants.filter(participant => participant.role === SessionComparisonParticipantRole.Attempt).length
+				}),
+				onSessionCreated: createdSession => {
+					const updated = this._updateComparisonParticipant(comparison.id, judgeParticipantId, participant => ({
+						...participant,
+						sessionResource: createdSession.resource,
+						chatResource: createdSession.mainChat.get().resource,
+						launchError: undefined
+					}));
+					this._groupCreatedSession(updated, createdSession);
+				}
+			}
+		);
 		const current = this.getComparison(comparison.id);
 		if (!current || current.archivedAt !== undefined) {
 			if (current) {
 				this._replaceComparison({
 					...current,
-					participants: current.participants.filter(participant => participant.id !== judgeParticipantId),
+					participants: current.participants.filter(participant => participant.id !== judgeParticipantId)
 				});
 			}
 			if (session) {
@@ -895,14 +1047,16 @@ export class SessionComparisonService extends Disposable implements ISessionComp
 		}
 		const updated = {
 			...current,
-			participants: current.participants.map(participant => participant.id === judgeParticipantId
-				? {
-					...participant,
-					sessionResource: session?.resource,
-					chatResource: session?.mainChat.get().resource,
-					...(!session ? { launchError: localize('sessionComparison.judgeUnavailable', "The judge session did not start.") } : {}),
-				}
-				: participant),
+			participants: current.participants.map(participant =>
+				participant.id === judgeParticipantId
+					? {
+							...participant,
+							sessionResource: session?.resource,
+							chatResource: session?.mainChat.get().resource,
+							...(!session ? { launchError: localize('sessionComparison.judgeUnavailable', 'The judge session did not start.') } : {})
+						}
+					: participant
+			)
 		};
 		this._replaceComparison(updated);
 		await this._nestComparisonParticipants(updated, session ? [session] : []);
@@ -945,7 +1099,7 @@ export class SessionComparisonService extends Disposable implements ISessionComp
 			return '';
 		}
 		return plan.instructions
-			? localize('sessionComparison.additionalSynthesisInstructionsPrompt', "\n\n## Additional synthesis instructions\n{0}", plan.instructions)
+			? localize('sessionComparison.additionalSynthesisInstructionsPrompt', '\n\n## Additional synthesis instructions\n{0}', plan.instructions)
 			: '';
 	}
 
@@ -956,46 +1110,50 @@ export class SessionComparisonService extends Disposable implements ISessionComp
 		}
 		const findings = new Map(verdict.attempts.map(attempt => [attempt.participantId, attempt]));
 		const attempts = comparison.participants.filter(participant => participant.role === SessionComparisonParticipantRole.Attempt);
-		const strengths = attempts.flatMap((attempt, index) => {
-			if (attempt.id === verdict.recommendedParticipantId) {
-				return [];
-			}
-			const finding = findings.get(attempt.id);
-			if (!finding) {
-				return [];
-			}
-			const attemptLabel = getSessionComparisonAttemptLabel(attempt, index + 1);
-			return finding.notableDifferences
-				.map(strength => strength.trim())
-				.filter(strength => strength.length > 0)
-				.map(strength => ({ attemptLabel, strength }));
-		}).slice(0, SESSION_COMPARISON_MANIFEST_LIST_MAX_ITEMS).map(({ attemptLabel, strength }) =>
-			localize('sessionComparison.otherAttemptStrengthPrompt', "- **{0}**: {1}", attemptLabel, getBoundedSessionComparisonManifestText(strength)));
+		const strengths = attempts
+			.flatMap((attempt, index) => {
+				if (attempt.id === verdict.recommendedParticipantId) {
+					return [];
+				}
+				const finding = findings.get(attempt.id);
+				if (!finding) {
+					return [];
+				}
+				const attemptLabel = getSessionComparisonAttemptLabel(attempt, index + 1);
+				return finding.notableDifferences
+					.map(strength => strength.trim())
+					.filter(strength => strength.length > 0)
+					.map(strength => ({ attemptLabel, strength }));
+			})
+			.slice(0, SESSION_COMPARISON_MANIFEST_LIST_MAX_ITEMS)
+			.map(({ attemptLabel, strength }) =>
+				localize('sessionComparison.otherAttemptStrengthPrompt', '- **{0}**: {1}', attemptLabel, getBoundedSessionComparisonManifestText(strength))
+			);
 		return strengths.length
-			? localize('sessionComparison.otherAttemptStrengthsPrompt', "\n\n## Strong points from other attempts\n{0}", strengths.join('\n'))
+			? localize('sessionComparison.otherAttemptStrengthsPrompt', '\n\n## Strong points from other attempts\n{0}', strengths.join('\n'))
 			: '';
 	}
 
 	private _getVerdictRecommendation(comparison: ISessionComparison): string {
 		const verdict = comparison.verdict;
 		if (!verdict) {
-			return localize('sessionComparison.noJudgeExplanation', "No Judge explanation is available; use the selected attempt as the base.");
+			return localize('sessionComparison.noJudgeExplanation', 'No Judge explanation is available; use the selected attempt as the base.');
 		}
 		const attempts = comparison.participants.filter(participant => participant.role === SessionComparisonParticipantRole.Attempt);
 		const winnerIndex = attempts.findIndex(attempt => attempt.id === verdict.recommendedParticipantId);
 		const winner = attempts[winnerIndex];
 		const winnerLabel = winner
 			? getSessionComparisonAttemptLabel(winner, winnerIndex + 1)
-			: localize('sessionComparison.unknownWinningAttempt', "Winning attempt");
+			: localize('sessionComparison.unknownWinningAttempt', 'Winning attempt');
 		if (!verdict.rationale) {
 			return `${winnerLabel}\n${verdict.explanation}`;
 		}
 		return [
 			winnerLabel,
-			localize('sessionComparison.rationale.comparison', "Comparison: {0}", verdict.rationale.comparison),
-			localize('sessionComparison.rationale.validation', "Validation: {0}", verdict.rationale.validation),
-			localize('sessionComparison.rationale.codeQuality', "Code quality: {0}", verdict.rationale.codeQuality),
-			localize('sessionComparison.rationale.solution', "Solution: {0}", verdict.rationale.solution),
+			localize('sessionComparison.rationale.comparison', 'Comparison: {0}', verdict.rationale.comparison),
+			localize('sessionComparison.rationale.validation', 'Validation: {0}', verdict.rationale.validation),
+			localize('sessionComparison.rationale.codeQuality', 'Code quality: {0}', verdict.rationale.codeQuality),
+			localize('sessionComparison.rationale.solution', 'Solution: {0}', verdict.rationale.solution)
 		].join('\n');
 	}
 
@@ -1009,10 +1167,15 @@ export class SessionComparisonService extends Disposable implements ISessionComp
 				continue;
 			}
 			const sessionIds = comparison.participants
-				.map(participant => participant.sessionResource ? this.sessionsManagementService.getSession(participant.sessionResource)?.sessionId : undefined)
-				.filter((sessionId): sessionId is string => sessionId !== undefined
-					&& !this.sessionGroupsService.getGroupOfSession(sessionId)
-					&& !this.sessionGroupsService.isExplicitlyUngrouped(sessionId));
+				.map(participant =>
+					participant.sessionResource ? this.sessionsManagementService.getSession(participant.sessionResource)?.sessionId : undefined
+				)
+				.filter(
+					(sessionId): sessionId is string =>
+						sessionId !== undefined &&
+						!this.sessionGroupsService.getGroupOfSession(sessionId) &&
+						!this.sessionGroupsService.isExplicitlyUngrouped(sessionId)
+				);
 			this.sessionGroupsService.addToGroup(sessionIds, comparison.groupId);
 		}
 	}
@@ -1036,9 +1199,7 @@ export class SessionComparisonService extends Disposable implements ISessionComp
 		}
 		this._comparisons.set(updated, undefined);
 		this._save();
-		this._pruneAttemptTelemetryState(new Set(updated
-			.filter(comparison => comparison.archivedAt === undefined)
-			.map(comparison => comparison.id)));
+		this._pruneAttemptTelemetryState(new Set(updated.filter(comparison => comparison.archivedAt === undefined).map(comparison => comparison.id)));
 	}
 
 	private _archiveFullyArchivedComparisons(comparisons: readonly ISessionComparison[]): void {
@@ -1053,17 +1214,18 @@ export class SessionComparisonService extends Disposable implements ISessionComp
 					continue;
 				}
 			}
-			const participantResources = comparison.participants
-				.flatMap(participant => participant.sessionResource ? [{ participant, resource: participant.sessionResource }] : []);
+			const participantResources = comparison.participants.flatMap(participant =>
+				participant.sessionResource ? [{ participant, resource: participant.sessionResource }] : []
+			);
 			const participantSessions = participantResources.map(({ participant, resource }) => ({
 				participant,
-				session: this.sessionsManagementService.getSession(resource),
+				session: this.sessionsManagementService.getSession(resource)
 			}));
-			const sessions = participantSessions.flatMap(({ session }) => session ? [session] : []);
+			const sessions = participantSessions.flatMap(({ session }) => (session ? [session] : []));
 			if (
-				sessions.length === 0
-				|| participantSessions.some(({ participant, session }) => !session && !participant.launchError)
-				|| sessions.some(session => !isSessionArchiveConfirmed(session))
+				sessions.length === 0 ||
+				participantSessions.some(({ participant, session }) => !session && !participant.launchError) ||
+				sessions.some(session => !isSessionArchiveConfirmed(session))
 			) {
 				continue;
 			}
@@ -1084,24 +1246,34 @@ export class SessionComparisonService extends Disposable implements ISessionComp
 					continue;
 				}
 				const title = getSessionComparisonHarnessLabel(participant);
-				const legacyTitle = localize('sessionComparison.legacyAttemptTitle', "Attempt {0}: {1}", index + 1, title);
-				const permissionTitle = participant.harness.permissionId && participant.harness.permissionId !== 'default' && participant.harness.permissionLabel
-					? localize('sessionComparison.harnessAndPermissions', "{0} · {1}", title, participant.harness.permissionLabel)
-					: undefined;
+				const legacyTitle = localize('sessionComparison.legacyAttemptTitle', 'Attempt {0}: {1}', index + 1, title);
+				const permissionTitle =
+					participant.harness.permissionId && participant.harness.permissionId !== 'default' && participant.harness.permissionLabel
+						? localize('sessionComparison.harnessAndPermissions', '{0} · {1}', title, participant.harness.permissionLabel)
+						: undefined;
 				const currentTitle = session.title.get();
-				if (currentTitle !== legacyTitle
-					&& currentTitle !== permissionTitle
-					&& currentTitle !== (permissionTitle ? localize('sessionComparison.legacyAttemptTitle', "Attempt {0}: {1}", index + 1, permissionTitle) : undefined)) {
+				if (
+					currentTitle !== legacyTitle &&
+					currentTitle !== permissionTitle &&
+					currentTitle !==
+						(permissionTitle ? localize('sessionComparison.legacyAttemptTitle', 'Attempt {0}: {1}', index + 1, permissionTitle) : undefined)
+				) {
 					continue;
 				}
 				this._migratingAttemptTitles.add(session.sessionId);
-				void this.sessionsManagementService.renameSession(session, title).then(() => {
-					this._migratedAttemptTitles.add(session.sessionId);
-				}, error => {
-					this.logService.warn('[SessionComparisonService] Failed to migrate an attempt title.', error);
-				}).finally(() => {
-					this._migratingAttemptTitles.delete(session.sessionId);
-				});
+				void this.sessionsManagementService
+					.renameSession(session, title)
+					.then(
+						() => {
+							this._migratedAttemptTitles.add(session.sessionId);
+						},
+						error => {
+							this.logService.warn('[SessionComparisonService] Failed to migrate an attempt title.', error);
+						}
+					)
+					.finally(() => {
+						this._migratingAttemptTitles.delete(session.sessionId);
+					});
 			}
 		}
 	}
@@ -1117,13 +1289,19 @@ export class SessionComparisonService extends Disposable implements ISessionComp
 		if (previous) {
 			this._unindexComparisonSessions(previous);
 			for (const participant of previous.participants) {
-				if (comparison.archivedAt !== undefined || !comparison.participants.some(candidate => candidate.id === participant.id && (!candidate.launchError || candidate.missingSession))) {
+				if (
+					comparison.archivedAt !== undefined ||
+					!comparison.participants.some(candidate => candidate.id === participant.id && (!candidate.launchError || candidate.missingSession))
+				) {
 					this._movedParticipantModels.deleteAndDispose(`${comparison.id}/${participant.id}`);
 				}
 			}
 		}
 		this._indexComparisonSessions(comparison);
-		this._comparisons.set(this._comparisons.get().map(candidate => candidate.id === comparison.id ? comparison : candidate), undefined);
+		this._comparisons.set(
+			this._comparisons.get().map(candidate => (candidate.id === comparison.id ? comparison : candidate)),
+			undefined
+		);
 		this._save();
 	}
 
@@ -1135,11 +1313,19 @@ export class SessionComparisonService extends Disposable implements ISessionComp
 				this._movedParticipantModels.deleteAndDispose(`${comparison.id}/${participant.id}`);
 			}
 		}
-		this._comparisons.set(this._comparisons.get().filter(comparison => comparison.id !== comparisonId), undefined);
+		this._comparisons.set(
+			this._comparisons.get().filter(comparison => comparison.id !== comparisonId),
+			undefined
+		);
 		this._save();
-		this._pruneAttemptTelemetryState(new Set(this._comparisons.get()
-			.filter(comparison => comparison.archivedAt === undefined)
-			.map(comparison => comparison.id)));
+		this._pruneAttemptTelemetryState(
+			new Set(
+				this._comparisons
+					.get()
+					.filter(comparison => comparison.archivedAt === undefined)
+					.map(comparison => comparison.id)
+			)
+		);
 	}
 
 	private _indexComparisonSessions(comparison: ISessionComparison): void {
@@ -1186,9 +1372,11 @@ export class SessionComparisonService extends Disposable implements ISessionComp
 				continue;
 			}
 			const participants = comparison.participants.map(participant =>
-				isEqual(participant.sessionResource, session.resource) && (!chatResource || isEqual(participant.chatResource ?? session.mainChat.get().resource, chatResource))
+				isEqual(participant.sessionResource, session.resource) &&
+				(!chatResource || isEqual(participant.chatResource ?? session.mainChat.get().resource, chatResource))
 					? { ...participant, missingSession: undefined, launchError: participant.launchError ?? getAttemptUnavailableMessage() }
-					: participant);
+					: participant
+			);
 			const updated = { ...comparison, participants };
 			this._replaceComparison(updated);
 			if (!chatResource && isEqual(comparison.sessionResource, session.resource)) {
@@ -1200,15 +1388,20 @@ export class SessionComparisonService extends Disposable implements ISessionComp
 	}
 
 	private _reconcileSessionAvailability(comparison: ISessionComparison, event: ISessionsChangeEvent): ISessionComparison {
-		if (comparison.sessionResource && comparison.archivedAt !== undefined
-			&& [...event.added, ...event.changed].some(session => isEqual(session.resource, comparison.sessionResource) && !session.isArchived.get())) {
+		if (
+			comparison.sessionResource &&
+			comparison.archivedAt !== undefined &&
+			[...event.added, ...event.changed].some(session => isEqual(session.resource, comparison.sessionResource) && !session.isArchived.get())
+		) {
 			comparison = { ...comparison, archivedAt: undefined };
 			this._replaceComparison(comparison);
 		}
 		const availableResources = new Set([...event.added, ...event.changed].map(session => session.resource.toString()));
-		const missingResources = new Set(event.removed
-			.filter(session => !session.isArchived.get() && !this.sessionsManagementService.getSession(session.resource))
-			.map(session => session.resource.toString()));
+		const missingResources = new Set(
+			event.removed
+				.filter(session => !session.isArchived.get() && !this.sessionsManagementService.getSession(session.resource))
+				.map(session => session.resource.toString())
+		);
 		let changed = false;
 		const participants = comparison.participants.map(participant => {
 			const resource = participant.sessionResource?.toString();
@@ -1224,7 +1417,7 @@ export class SessionComparisonService extends Disposable implements ISessionComp
 				return {
 					...participant,
 					missingSession: true,
-					launchError: getAttemptUnavailableMessage(),
+					launchError: getAttemptUnavailableMessage()
 				};
 			}
 			return participant;
@@ -1243,14 +1436,17 @@ export class SessionComparisonService extends Disposable implements ISessionComp
 	 * other windows read the shared comparisons alone. Comparisons stay next to their groups, which every window shares.
 	 */
 	private _mergeProfileComparisons(): void {
-		if (!this.environmentService.isSessionsWindow || this.storageService.getBoolean(SessionComparisonService.MERGED_INTO_APPLICATION_KEY, StorageScope.PROFILE, false)) {
+		if (
+			!this.environmentService.isSessionsWindow ||
+			this.storageService.getBoolean(SessionComparisonService.MERGED_INTO_APPLICATION_KEY, StorageScope.PROFILE, false)
+		) {
 			return;
 		}
 		const profileRaw = this.storageService.get(SessionComparisonService.STORAGE_KEY, StorageScope.PROFILE);
 		const raw = this.storageService.get(SessionComparisonService.STORAGE_KEY, StorageScope.APPLICATION);
 		if (profileRaw && profileRaw !== raw) {
 			try {
-				const shared = raw ? parse(raw) as readonly IStoredSessionComparison[] : [];
+				const shared = raw ? (parse(raw) as readonly IStoredSessionComparison[]) : [];
 				const sharedIds = new Set(shared.map(comparison => comparison.id));
 				const merged = [...shared, ...(parse(profileRaw) as readonly IStoredSessionComparison[]).filter(comparison => !sharedIds.has(comparison.id))];
 				this.storageService.store(SessionComparisonService.STORAGE_KEY, stringify(merged), StorageScope.APPLICATION, StorageTarget.MACHINE);
@@ -1290,18 +1486,24 @@ export class SessionComparisonService extends Disposable implements ISessionComp
 			const stored = parse(raw) as readonly IStoredSessionComparison[];
 			return stored.map(comparison => ({
 				...comparison,
-				judgeHarness: comparison.judgeHarness ?? (comparison.version === undefined
-					? comparison.participants.find(participant => participant.role === SessionComparisonParticipantRole.Coordinator)?.harness
-					?? comparison.participants.find(participant => participant.role === SessionComparisonParticipantRole.Attempt && participant.sessionResource)?.harness
-					: undefined),
+				judgeHarness:
+					comparison.judgeHarness ??
+					(comparison.version === undefined
+						? (comparison.participants.find(participant => participant.role === SessionComparisonParticipantRole.Coordinator)?.harness ??
+							comparison.participants.find(
+								participant => participant.role === SessionComparisonParticipantRole.Attempt && participant.sessionResource
+							)?.harness)
+						: undefined),
 				synthesisPlan: comparison.synthesisPlan?.instructions ? { instructions: comparison.synthesisPlan.instructions } : undefined,
-				verdict: comparison.verdict ? {
-					recommendedParticipantId: comparison.verdict.recommendedParticipantId,
-					explanation: comparison.verdict.explanation,
-					rationale: comparison.verdict.rationale,
-					conflicts: comparison.verdict.conflicts,
-					attempts: comparison.verdict.attempts,
-				} : undefined,
+				verdict: comparison.verdict
+					? {
+							recommendedParticipantId: comparison.verdict.recommendedParticipantId,
+							explanation: comparison.verdict.explanation,
+							rationale: comparison.verdict.rationale,
+							conflicts: comparison.verdict.conflicts,
+							attempts: comparison.verdict.attempts
+						}
+					: undefined,
 				launching: restore ? undefined : comparison.launching,
 				workspace: comparison.workspace ? URI.parse(comparison.workspace) : undefined,
 				sessionResource: comparison.sessionResource ? URI.parse(comparison.sessionResource) : undefined,
@@ -1312,10 +1514,14 @@ export class SessionComparisonService extends Disposable implements ISessionComp
 					sessionResource: participant.sessionResource ? URI.parse(participant.sessionResource) : undefined,
 					chatResource: participant.chatResource ? URI.parse(participant.chatResource) : undefined,
 					// Launches do not resume after a reload, so an attempt that never received a session will not start.
-					...(restore && comparison.launching && participant.role === SessionComparisonParticipantRole.Attempt && !participant.sessionResource && !participant.launchError
-						? { launchError: localize('sessionComparison.attemptInterrupted', "The attempt was interrupted before it started.") }
-						: {}),
-				})),
+					...(restore &&
+					comparison.launching &&
+					participant.role === SessionComparisonParticipantRole.Attempt &&
+					!participant.sessionResource &&
+					!participant.launchError
+						? { launchError: localize('sessionComparison.attemptInterrupted', 'The attempt was interrupted before it started.') }
+						: {})
+				}))
 			}));
 		} catch (error) {
 			this.logService.error('[SessionComparisonService] Failed to restore comparisons.', error);
@@ -1334,8 +1540,8 @@ export class SessionComparisonService extends Disposable implements ISessionComp
 			participants: comparison.participants.map(participant => ({
 				...participant,
 				sessionResource: participant.sessionResource?.toString(),
-				chatResource: participant.chatResource?.toString(),
-			})),
+				chatResource: participant.chatResource?.toString()
+			}))
 		}));
 		this.storageService.store(SessionComparisonService.STORAGE_KEY, stringify(stored), StorageScope.APPLICATION, StorageTarget.MACHINE);
 	}
@@ -1360,7 +1566,7 @@ export class SessionComparisonService extends Disposable implements ISessionComp
 			SessionComparisonService.ATTEMPT_TELEMETRY_STORAGE_KEY,
 			JSON.stringify([...this._reportedAttemptTelemetry]),
 			StorageScope.PROFILE,
-			StorageTarget.MACHINE,
+			StorageTarget.MACHINE
 		);
 	}
 
@@ -1377,7 +1583,6 @@ export class SessionComparisonService extends Disposable implements ISessionComp
 			this._saveAttemptTelemetryState();
 		}
 	}
-
 }
 
 function snapshotAttachedContext(attachedContext: readonly IChatRequestVariableEntry[]): readonly IChatRequestVariableEntry[] {

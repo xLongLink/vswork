@@ -26,7 +26,7 @@ export async function getOSReleaseInfo(errorLogger: (error: string | Error) => v
 		try {
 			handle = await FSPromises.open(filePath, FSConstants.R_OK);
 			break;
-		} catch (err) { }
+		} catch (err) {}
 	}
 
 	if (!handle) {
@@ -35,13 +35,7 @@ export async function getOSReleaseInfo(errorLogger: (error: string | Error) => v
 	}
 
 	try {
-		const osReleaseKeys = new Set([
-			'ID',
-			'DISTRIB_ID',
-			'ID_LIKE',
-			'VERSION_ID',
-			'DISTRIB_RELEASE',
-		]);
+		const osReleaseKeys = new Set(['ID', 'DISTRIB_ID', 'ID_LIKE', 'VERSION_ID', 'DISTRIB_RELEASE']);
 		const releaseInfo: ReleaseInfo = {
 			id: 'unknown'
 		};

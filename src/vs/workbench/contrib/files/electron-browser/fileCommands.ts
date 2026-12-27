@@ -14,12 +14,14 @@ import { getRemoteName, getRemoteServerRootPath } from '../../../../platform/rem
 
 export function revealResourcesInOS(resources: URI[], nativeHostService: INativeHostService, workspaceContextService: IWorkspaceContextService): void {
 	if (resources.length) {
-		sequence(resources.map(r => async () => {
-			const localUri = toLocalFileUri(r);
-			if (localUri) {
-				nativeHostService.showItemInFolder(localUri.fsPath);
-			}
-		}));
+		sequence(
+			resources.map(r => async () => {
+				const localUri = toLocalFileUri(r);
+				if (localUri) {
+					nativeHostService.showItemInFolder(localUri.fsPath);
+				}
+			})
+		);
 	} else if (workspaceContextService.getWorkspace().folders.length) {
 		const localUri = toLocalFileUri(workspaceContextService.getWorkspace().folders[0].uri);
 		if (localUri) {

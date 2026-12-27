@@ -55,7 +55,7 @@ export interface AutomationRow {
 
 /** The On column's hover and the state part of accessible summaries. */
 export function getAutomationEnablementText(row: AutomationRow): string {
-	return row.enablementReason ? localize('automations.modal.enablementText', "{0}. {1}", row.enabled, row.enablementReason) : row.enabled;
+	return row.enablementReason ? localize('automations.modal.enablementText', '{0}. {1}', row.enabled, row.enablementReason) : row.enabled;
 }
 
 /** What the latest run of an automation did. */
@@ -63,13 +63,20 @@ export type AutomationRunState = 'none' | 'unknown' | 'starting' | 'running' | '
 
 export function getAutomationRunStatePresentation(state: AutomationRunState): { readonly icon: ThemeIcon | undefined; readonly label: string } {
 	switch (state) {
-		case 'none': return { icon: undefined, label: localize('automations.modal.state.none', "Never") };
-		case 'unknown': return { icon: undefined, label: localize('automations.modal.state.unknown', "Unknown") };
-		case 'starting': return { icon: ThemeIcon.modify(Codicon.loading, 'spin'), label: localize('automations.modal.state.starting', "Starting") };
-		case 'running': return { icon: Codicon.sessionInProgress, label: localize('automations.modal.state.running', "Running") };
-		case 'needsInput': return { icon: Codicon.reportQuestion, label: localize('automations.modal.state.needsInput', "Needs input") };
-		case 'succeeded': return { icon: Codicon.passFilled, label: localize('automations.modal.state.succeeded', "Succeeded") };
-		case 'failed': return { icon: Codicon.error, label: localize('automations.modal.state.failed', "Failed") };
+		case 'none':
+			return { icon: undefined, label: localize('automations.modal.state.none', 'Never') };
+		case 'unknown':
+			return { icon: undefined, label: localize('automations.modal.state.unknown', 'Unknown') };
+		case 'starting':
+			return { icon: ThemeIcon.modify(Codicon.loading, 'spin'), label: localize('automations.modal.state.starting', 'Starting') };
+		case 'running':
+			return { icon: Codicon.sessionInProgress, label: localize('automations.modal.state.running', 'Running') };
+		case 'needsInput':
+			return { icon: Codicon.reportQuestion, label: localize('automations.modal.state.needsInput', 'Needs input') };
+		case 'succeeded':
+			return { icon: Codicon.passFilled, label: localize('automations.modal.state.succeeded', 'Succeeded') };
+		case 'failed':
+			return { icon: Codicon.error, label: localize('automations.modal.state.failed', 'Failed') };
 	}
 }
 
@@ -103,7 +110,7 @@ export class AutomationCellRenderer implements ITableRenderer<AutomationRow, Cel
 		private readonly toggle: (automation: IAutomationDescriptor) => void,
 		private readonly hoverService: IHoverService,
 		private readonly rowControls: ManagementModalRowControls,
-		private readonly openLatest?: (row: AutomationRow) => void,
+		private readonly openLatest?: (row: AutomationRow) => void
 	) {
 		this.templateId = `automation-${column}`;
 	}
@@ -130,15 +137,17 @@ export class AutomationCellRenderer implements ITableRenderer<AutomationRow, Cel
 				return;
 			}
 			const label = row.locked
-				? localize('automations.modal.locked', "Automation {0}. {1}", row.name, getAutomationEnablementText(row))
-				: localize('automations.modal.toggle', "Turn on automation {0}", row.name);
+				? localize('automations.modal.locked', 'Automation {0}. {1}', row.name, getAutomationEnablementText(row))
+				: localize('automations.modal.toggle', 'Turn on automation {0}', row.name);
 			const toggle = template.disposables.add(new Switch({ ariaLabel: label, checked: row.automation.enabled, disabled: row.locked, title: false }));
 			template.label.appendChild(toggle.domNode);
 			template.disposables.add(this.rowControls.register(row.automation.id, toggle.domNode));
-			template.disposables.add(toggle.onChange(() => {
-				toggle.checked = row.automation.enabled;
-				this.toggle(row.automation);
-			}));
+			template.disposables.add(
+				toggle.onChange(() => {
+					toggle.checked = row.automation.enabled;
+					this.toggle(row.automation);
+				})
+			);
 		} else if (this.column === 'lastRun' && row.runState !== undefined) {
 			const state = row.runState;
 			const presentation = getAutomationRunStatePresentation(state);
@@ -146,18 +155,26 @@ export class AutomationCellRenderer implements ITableRenderer<AutomationRow, Cel
 			renderAutomationRunStateIcon(template.label, state);
 			const text = dom.append(template.label, dom.$('span.automations-modal-cell-text'));
 			text.textContent = state === 'starting' ? row.lastRun : state === 'none' ? presentation.label : time || presentation.label;
-			template.label.classList.toggle('muted', state === 'none' || state === 'unknown' && !time);
+			template.label.classList.toggle('muted', state === 'none' || (state === 'unknown' && !time));
 			const openLatest = this.openLatest;
 			const canOpen = !!openLatest && (!!row.latestSession || !!row.latestExternal);
 			template.label.classList.toggle('can-open', canOpen);
-			const openHint = row.latestSession ? localize('automations.modal.lastRunOpenSession', "Select to open its session.") : localize('automations.modal.lastRunOpenGitHub', "Select to open it on GitHub.");
-			template.disposables.add(this.hoverService.setupDelayedHover(template.label, { content: canOpen ? localize('automations.modal.lastRunHoverWithOpenHint', "{0}\n{1}", row.lastRun, openHint) : row.lastRun }));
+			const openHint = row.latestSession
+				? localize('automations.modal.lastRunOpenSession', 'Select to open its session.')
+				: localize('automations.modal.lastRunOpenGitHub', 'Select to open it on GitHub.');
+			template.disposables.add(
+				this.hoverService.setupDelayedHover(template.label, {
+					content: canOpen ? localize('automations.modal.lastRunHoverWithOpenHint', '{0}\n{1}', row.lastRun, openHint) : row.lastRun
+				})
+			);
 			if (canOpen) {
-				template.disposables.add(dom.addDisposableListener(template.label, dom.EventType.CLICK, event => {
-					// One click opens the latest session instead of the details.
-					dom.EventHelper.stop(event, true);
-					openLatest(row);
-				}));
+				template.disposables.add(
+					dom.addDisposableListener(template.label, dom.EventType.CLICK, event => {
+						// One click opens the latest session instead of the details.
+						dom.EventHelper.stop(event, true);
+						openLatest(row);
+					})
+				);
 			}
 		} else if (this.column === 'schedule') {
 			template.label.textContent = row.schedule;
@@ -183,31 +200,43 @@ type AutomationColumnDefinition = {
 	readonly weight: number;
 	readonly minimumWidth: number;
 } & (
-		| { readonly id: AutomationSortColumn; readonly ascendingLabel: string; readonly descendingLabel: string }
-		| { readonly id: 'enabled'; readonly ascendingLabel?: undefined; readonly descendingLabel?: undefined }
-	);
+	| { readonly id: AutomationSortColumn; readonly ascendingLabel: string; readonly descendingLabel: string }
+	| { readonly id: 'enabled'; readonly ascendingLabel?: undefined; readonly descendingLabel?: undefined }
+);
 
 export const automationTableColumns: readonly AutomationColumnDefinition[] = [
 	{
-		id: 'name', label: localize('automations.modal.name', "Name"), weight: 0.3, minimumWidth: 180,
-		ascendingLabel: localize('automations.modal.sort.nameAscending', "A to Z"),
-		descendingLabel: localize('automations.modal.sort.nameDescending', "Z to A"),
+		id: 'name',
+		label: localize('automations.modal.name', 'Name'),
+		weight: 0.3,
+		minimumWidth: 180,
+		ascendingLabel: localize('automations.modal.sort.nameAscending', 'A to Z'),
+		descendingLabel: localize('automations.modal.sort.nameDescending', 'Z to A')
 	},
 	{
-		id: 'schedule', label: localize('automations.modal.schedule', "Schedule"), weight: 0.25, minimumWidth: 160,
-		ascendingLabel: localize('automations.modal.sort.scheduleAscending', "next run soonest first"),
-		descendingLabel: localize('automations.modal.sort.scheduleDescending', "next run latest first"),
+		id: 'schedule',
+		label: localize('automations.modal.schedule', 'Schedule'),
+		weight: 0.25,
+		minimumWidth: 160,
+		ascendingLabel: localize('automations.modal.sort.scheduleAscending', 'next run soonest first'),
+		descendingLabel: localize('automations.modal.sort.scheduleDescending', 'next run latest first')
 	},
 	{
-		id: 'target', label: localize('automations.modal.target', "Runs on"), weight: 0.2, minimumWidth: 140,
-		ascendingLabel: localize('automations.modal.sort.targetAscending', "A to Z"),
-		descendingLabel: localize('automations.modal.sort.targetDescending', "Z to A"),
+		id: 'target',
+		label: localize('automations.modal.target', 'Runs on'),
+		weight: 0.2,
+		minimumWidth: 140,
+		ascendingLabel: localize('automations.modal.sort.targetAscending', 'A to Z'),
+		descendingLabel: localize('automations.modal.sort.targetDescending', 'Z to A')
 	},
 	{
-		id: 'lastRun', label: localize('automations.modal.lastRun', "Last run"), weight: 0.2, minimumWidth: 160,
-		ascendingLabel: localize('automations.modal.sort.oldest', "oldest first"),
-		descendingLabel: localize('automations.modal.sort.newest', "newest first"),
+		id: 'lastRun',
+		label: localize('automations.modal.lastRun', 'Last run'),
+		weight: 0.2,
+		minimumWidth: 160,
+		ascendingLabel: localize('automations.modal.sort.oldest', 'oldest first'),
+		descendingLabel: localize('automations.modal.sort.newest', 'newest first')
 	},
 	// The Enabled, Disabled and All filters already sort out the switches, so that column doesn't sort.
-	{ id: 'enabled', label: localize('automations.modal.enabledColumn', "Enabled"), weight: 0.05, minimumWidth: 72 },
+	{ id: 'enabled', label: localize('automations.modal.enabledColumn', 'Enabled'), weight: 0.05, minimumWidth: 72 }
 ];

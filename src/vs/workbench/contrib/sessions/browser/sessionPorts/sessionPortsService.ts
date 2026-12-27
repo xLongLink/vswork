@@ -20,7 +20,6 @@ import { ISessionPorts, ISessionPortsProvider, ISessionPortsService } from '../.
  * read them.
  */
 export class SessionPortsService extends Disposable implements ISessionPortsService {
-
 	declare readonly _serviceBrand: undefined;
 
 	readonly current: IObservable<ISessionPorts | undefined>;
@@ -36,16 +35,18 @@ export class SessionPortsService extends Disposable implements ISessionPortsServ
 		});
 
 		let opened: { readonly resource: string; readonly ports: ISessionPorts } | undefined;
-		this._register(autorun(reader => {
-			const resource = currentSessionResource.read(reader)?.toString();
-			const ports = this.current.read(reader);
-			if (!resource || !ports) {
-				opened = undefined;
-			} else if (opened?.resource !== resource || opened.ports !== ports) {
-				opened = { resource, ports };
-				ports.refresh();
-			}
-		}));
+		this._register(
+			autorun(reader => {
+				const resource = currentSessionResource.read(reader)?.toString();
+				const ports = this.current.read(reader);
+				if (!resource || !ports) {
+					opened = undefined;
+				} else if (opened?.resource !== resource || opened.ports !== ports) {
+					opened = { resource, ports };
+					ports.refresh();
+				}
+			})
+		);
 	}
 
 	getPorts(sessionResource: URI, reader: IReader | undefined): ISessionPorts | undefined {
@@ -60,7 +61,12 @@ export class SessionPortsService extends Disposable implements ISessionPortsServ
 
 	registerProvider(provider: ISessionPortsProvider): IDisposable {
 		this._providers.set([...this._providers.get(), provider], undefined);
-		return toDisposable(() => this._providers.set(this._providers.get().filter(candidate => candidate !== provider), undefined));
+		return toDisposable(() =>
+			this._providers.set(
+				this._providers.get().filter(candidate => candidate !== provider),
+				undefined
+			)
+		);
 	}
 }
 
@@ -79,9 +85,11 @@ export class MainWindowSessionPortsService extends SessionPortsService {
 export class FocusedChatSessionPortsService extends SessionPortsService {
 	constructor(@IChatWidgetService chatWidgetService: IChatWidgetService) {
 		// A subagent editor of a session has its own URI, but shares the ports of the session that owns it.
-		super(observableFromEventOpts({ equalsFn: isEqual }, chatWidgetService.onDidChangeFocusedSession, () => {
-			const resource = chatWidgetService.lastFocusedWidget?.viewModel?.sessionResource;
-			return resource && getAgentHostSessionResource(resource);
-		}));
+		super(
+			observableFromEventOpts({ equalsFn: isEqual }, chatWidgetService.onDidChangeFocusedSession, () => {
+				const resource = chatWidgetService.lastFocusedWidget?.viewModel?.sessionResource;
+				return resource && getAgentHostSessionResource(resource);
+			})
+		);
 	}
 }

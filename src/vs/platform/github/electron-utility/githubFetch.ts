@@ -20,20 +20,21 @@ export function createFetch(
 	nativeHostService: INativeHostService,
 	configurationService: IConfigurationService,
 	environmentService: INativeEnvironmentService,
-	logService: ILogService,
+	logService: ILogService
 ): CancellableFetch {
 	let fetchPromise: Promise<typeof globalThis.fetch> | undefined;
-	return (input, init, token, lifetime) => createCancellableFetch(async (input, init) => {
-		const fetch = await (fetchPromise ??= createProxyFetch());
-		CancellationToken.throwIfCanceled(token);
-		return fetch(input, init);
-	})(input, init, token, lifetime);
+	return (input, init, token, lifetime) =>
+		createCancellableFetch(async (input, init) => {
+			const fetch = await (fetchPromise ??= createProxyFetch());
+			CancellationToken.throwIfCanceled(token);
+			return fetch(input, init);
+		})(input, init, token, lifetime);
 
 	async function createProxyFetch(): Promise<typeof globalThis.fetch> {
 		const [{ createFetchPatch, createProxyResolver, LogLevel }, { getCACertificates }, proxyAuth] = await Promise.all([
 			import('@vscode/proxy-agent'),
 			import('tls'),
-			createNativeProxyAuth(nativeHostService, configurationService, logService),
+			createNativeProxyAuth(nativeHostService, configurationService, logService)
 		]);
 
 		let shellEnv: NodeJS.ProcessEnv | undefined;
@@ -59,12 +60,12 @@ export function createFetch(
 			addCertificatesV1: () => getConfigurationValue('http.systemCertificates', true),
 			addCertificatesV2: () => false,
 			loadSystemCertificatesFromNode: () => getConfigurationValue('http.systemCertificatesNode', systemCertificatesNodeDefault),
-			loadAdditionalCertificates: async () => [...getCACertificates('default'), ...await nativeHostService.loadCertificates()],
+			loadAdditionalCertificates: async () => [...getCACertificates('default'), ...(await nativeHostService.loadCertificates())],
 			getLogLevel: () => LogLevel.Error,
-			proxyResolveTelemetry: () => { },
+			proxyResolveTelemetry: () => {},
 			isUseHostProxyEnabled: () => true,
 			getNetworkInterfaceCheckInterval: () => getConfigurationValue('http.experimental.networkInterfaceCheckInterval', 300) * 1000,
-			env: { ...process.env, ...shellEnv },
+			env: { ...process.env, ...shellEnv }
 		};
 
 		return createFetchPatch(params, globalThis.fetch, createProxyResolver(params).resolveProxyURL);

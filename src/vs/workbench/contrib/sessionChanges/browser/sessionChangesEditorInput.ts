@@ -31,7 +31,6 @@ import { ISessionsManagementService } from '../../sessions/common/sessionsManage
  * {@link SessionChangesEditor} can render the diffs beneath its own header.
  */
 export class SessionChangesEditorInput extends DockedEditorInput {
-
 	static readonly ID = 'workbench.input.agentSessions.sessionChanges';
 	static readonly EDITOR_ID = 'workbench.editor.agentSessions.sessionChanges';
 
@@ -48,7 +47,7 @@ export class SessionChangesEditorInput extends DockedEditorInput {
 		@ISessionChangesService sessionChangesService: ISessionChangesService,
 		@IWorkbenchLayoutService layoutService: IWorkbenchLayoutService,
 		@IEditorGroupsService editorGroupsService: IEditorGroupsService,
-		@ISessionsManagementService sessionsManagementService: ISessionsManagementService,
+		@ISessionsManagementService sessionsManagementService: ISessionsManagementService
 	) {
 		super(editorGroupsService, layoutService);
 
@@ -59,8 +58,18 @@ export class SessionChangesEditorInput extends DockedEditorInput {
 		const sessionResource = sessionChangesService.getSessionResource(multiDiffSource);
 		const chatResource = sessionChangesService.getChatResource(multiDiffSource);
 		if (sessionResource && chatResource) {
-			const session = observableFromEvent(this, sessionsManagementService.onDidChangeSessions, () => sessionsManagementService.getSession(sessionResource));
-			this._chatTitle = derived(this, reader => session.read(reader)?.chats.read(reader).find(chat => isEqual(chat.resource, chatResource))?.title.read(reader) || undefined);
+			const session = observableFromEvent(this, sessionsManagementService.onDidChangeSessions, () =>
+				sessionsManagementService.getSession(sessionResource)
+			);
+			this._chatTitle = derived(
+				this,
+				reader =>
+					session
+						.read(reader)
+						?.chats.read(reader)
+						.find(chat => isEqual(chat.resource, chatResource))
+						?.title.read(reader) || undefined
+			);
 			// The label follows the chat as it is renamed.
 			this._register(runOnChange(this._chatTitle, () => this._onDidChangeLabel.fire()));
 		} else {
@@ -85,7 +94,7 @@ export class SessionChangesEditorInput extends DockedEditorInput {
 	}
 
 	override getName(): string {
-		return localize('sessionChangesEditor.name', "Changes");
+		return localize('sessionChangesEditor.name', 'Changes');
 	}
 
 	/**
@@ -93,14 +102,14 @@ export class SessionChangesEditorInput extends DockedEditorInput {
 	 * session. Tabs show descriptions only of editors whose names collide, so a Changes tab on its own reads "Changes".
 	 */
 	override getDescription(_verbosity?: Verbosity): string | undefined {
-		return this._chatTitle.get() ?? localize('sessionChangesEditor.sessionDescription', "Session");
+		return this._chatTitle.get() ?? localize('sessionChangesEditor.sessionDescription', 'Session');
 	}
 
 	override getAriaLabel(): string {
 		const changeCount = this._fileCount.get();
 		return !changeCount
 			? this.getTitle()
-			: localize('sessionChangesEditor.ariaLabel', "{0}, {1}", this.getTitle(), getSessionChangesFileCountLabel(changeCount));
+			: localize('sessionChangesEditor.ariaLabel', '{0}, {1}', this.getTitle(), getSessionChangesFileCountLabel(changeCount));
 	}
 
 	override getLabelExtraClasses(): string[] {
@@ -113,17 +122,18 @@ export class SessionChangesEditorInput extends DockedEditorInput {
 
 	override getTitle(_verbosity?: Verbosity): string {
 		const chatTitle = this._chatTitle.get();
-		return chatTitle
-			? localize('sessionChangesEditor.chatTitle', "Changes · {0}", chatTitle)
-			: this.getName();
+		return chatTitle ? localize('sessionChangesEditor.chatTitle', 'Changes · {0}', chatTitle) : this.getName();
 	}
 
 	private get innerInput(): MultiDiffEditorInput {
 		if (!this._innerInput.value) {
-			this._innerInput.value = MultiDiffEditorInput.fromResourceMultiDiffEditorInput({
-				multiDiffSource: this.multiDiffSource,
-				label: this.getName(),
-			}, this.instantiationService);
+			this._innerInput.value = MultiDiffEditorInput.fromResourceMultiDiffEditorInput(
+				{
+					multiDiffSource: this.multiDiffSource,
+					label: this.getName()
+				},
+				this.instantiationService
+			);
 		}
 		return this._innerInput.value;
 	}
@@ -182,8 +192,7 @@ export class SessionChangesEditorInput extends DockedEditorInput {
 		if (this === otherInput) {
 			return true;
 		}
-		return otherInput instanceof SessionChangesEditorInput
-			&& otherInput.multiDiffSource.toString() === this.multiDiffSource.toString();
+		return otherInput instanceof SessionChangesEditorInput && otherInput.multiDiffSource.toString() === this.multiDiffSource.toString();
 	}
 }
 
@@ -192,7 +201,6 @@ interface ISerializedSessionChangesEditorInput {
 }
 
 export class SessionChangesEditorSerializer implements IEditorSerializer {
-
 	canSerialize(editorInput: EditorInput): editorInput is SessionChangesEditorInput {
 		return editorInput instanceof SessionChangesEditorInput;
 	}

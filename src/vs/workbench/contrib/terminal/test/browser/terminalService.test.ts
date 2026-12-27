@@ -11,7 +11,13 @@ import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/tes
 import { TestConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
 import { IDialogService } from '../../../../../platform/dialogs/common/dialogs.js';
 import { TestDialogService } from '../../../../../platform/dialogs/test/common/testDialogService.js';
-import { TerminalLocation, TitleEventSource, type IShellLaunchConfig, type ITerminalBackend, type TerminalIcon } from '../../../../../platform/terminal/common/terminal.js';
+import {
+	TerminalLocation,
+	TitleEventSource,
+	type IShellLaunchConfig,
+	type ITerminalBackend,
+	type TerminalIcon
+} from '../../../../../platform/terminal/common/terminal.js';
 import { URI } from '../../../../../base/common/uri.js';
 import { ITerminalInstance, ITerminalInstanceService, ITerminalService } from '../../browser/terminal.js';
 import { TerminalService } from '../../browser/terminalService.js';
@@ -41,9 +47,12 @@ suite('Workbench - TerminalService', () => {
 			}
 		});
 
-		instantiationService = workbenchInstantiationService({
-			configurationService: () => configurationService,
-		}, store);
+		instantiationService = workbenchInstantiationService(
+			{
+				configurationService: () => configurationService
+			},
+			store
+		);
 		instantiationService.stub(IDialogService, dialogService);
 		instantiationService.stub(ITerminalInstanceService, 'getBackend', undefined);
 		instantiationService.stub(ITerminalInstanceService, 'getRegisteredBackends', []);
@@ -56,10 +65,13 @@ suite('Workbench - TerminalService', () => {
 	suite('background terminals', () => {
 		test('should remove disposed hidden terminals and their listeners', async () => {
 			const disposalEmitters = Array.from({ length: 3 }, () => store.add(new Emitter<ITerminalInstance>()));
-			const instances = disposalEmitters.map((emitter, index) => ({
-				instanceId: index + 1,
-				onDisposed: emitter.event,
-			} satisfies Partial<ITerminalInstance> as unknown as ITerminalInstance));
+			const instances = disposalEmitters.map(
+				(emitter, index) =>
+					({
+						instanceId: index + 1,
+						onDisposed: emitter.event
+					}) satisfies Partial<ITerminalInstance> as unknown as ITerminalInstance
+			);
 			let instanceIndex = 0;
 			instantiationService.stub(ITerminalInstanceService, 'convertProfileToShellLaunchConfig', () => ({ hideFromUser: true }));
 			instantiationService.stub(ITerminalInstanceService, 'createInstance', () => instances[instanceIndex++]);
@@ -69,7 +81,7 @@ suite('Workbench - TerminalService', () => {
 			for (let i = 0; i < instances.length; i++) {
 				const instance = await terminalService.createTerminal({
 					config: { hideFromUser: true },
-					skipContributedProfileCheck: true,
+					skipContributedProfileCheck: true
 				});
 
 				strictEqual(terminalService.instances.includes(instance), true);
@@ -88,7 +100,12 @@ suite('Workbench - TerminalService', () => {
 	test('applies the default cwd only to visible local terminals', async () => {
 		const home = URI.file('/home/user');
 		terminalService.setPanelDefaultCwd(Promise.resolve(home));
-		const resolveCwd = Reflect.get(terminalService, '_resolveCwd') as (shellLaunchConfig: IShellLaunchConfig, split: boolean, options: { location?: TerminalLocation; cwd?: URI } | undefined, useDefaultCwd: boolean) => Promise<void>;
+		const resolveCwd = Reflect.get(terminalService, '_resolveCwd') as (
+			shellLaunchConfig: IShellLaunchConfig,
+			split: boolean,
+			options: { location?: TerminalLocation; cwd?: URI } | undefined,
+			useDefaultCwd: boolean
+		) => Promise<void>;
 		const panel = { location: TerminalLocation.Panel };
 		const local: IShellLaunchConfig = {};
 		const implicitPanel: IShellLaunchConfig = {};
@@ -107,29 +124,37 @@ suite('Workbench - TerminalService', () => {
 		await resolveCwd.call(terminalService, contributed, false, panel, false);
 		await resolveCwd.call(terminalService, extension, false, panel, true);
 
-		deepStrictEqual({
-			local: local.cwd,
-			implicitPanel: implicitPanel.cwd,
-			editor: editor.cwd,
-			explicit: explicit.cwd,
-			hidden: hidden.cwd,
-			contributed: contributed.cwd,
-			extension: extension.cwd,
-		}, {
-			local: home,
-			implicitPanel: home,
-			editor: undefined,
-			explicit: explicitCwd,
-			hidden: undefined,
-			contributed: undefined,
-			extension: undefined,
-		});
+		deepStrictEqual(
+			{
+				local: local.cwd,
+				implicitPanel: implicitPanel.cwd,
+				editor: editor.cwd,
+				explicit: explicit.cwd,
+				hidden: hidden.cwd,
+				contributed: contributed.cwd,
+				extension: extension.cwd
+			},
+			{
+				local: home,
+				implicitPanel: home,
+				editor: undefined,
+				explicit: explicitCwd,
+				hidden: undefined,
+				contributed: undefined,
+				extension: undefined
+			}
+		);
 	});
 
 	test('does not apply the panel default cwd without local process support', async () => {
 		terminalService.setPanelDefaultCwd(Promise.resolve(URI.file('/home/user')));
 		(Reflect.get(terminalService, '_processSupportContextKey') as IContextKey<boolean>).set(false);
-		const resolveCwd = Reflect.get(terminalService, '_resolveCwd') as (shellLaunchConfig: IShellLaunchConfig, split: boolean, options: { location: TerminalLocation }, useDefaultCwd: boolean) => Promise<void>;
+		const resolveCwd = Reflect.get(terminalService, '_resolveCwd') as (
+			shellLaunchConfig: IShellLaunchConfig,
+			split: boolean,
+			options: { location: TerminalLocation },
+			useDefaultCwd: boolean
+		) => Promise<void>;
 		const local: IShellLaunchConfig = {};
 
 		await resolveCwd.call(terminalService, local, false, { location: TerminalLocation.Panel }, true);
@@ -258,44 +283,47 @@ suite('Workbench - TerminalService', () => {
 			(terminalService as unknown as { _primaryBackend: Partial<ITerminalBackend> })._primaryBackend = backend;
 		});
 
-		test('should not update pty host metadata for custom pty terminals', () => runWithFakedTimers({}, async () => {
-			const instance = createTerminalInstance({ customPtyImplementation: true });
+		test('should not update pty host metadata for custom pty terminals', () =>
+			runWithFakedTimers({}, async () => {
+				const instance = createTerminalInstance({ customPtyImplementation: true });
 
-			updateTitle(terminalService, instance);
-			updateIcon(terminalService, instance, false);
-			await timeout(500);
+				updateTitle(terminalService, instance);
+				updateIcon(terminalService, instance, false);
+				await timeout(500);
 
-			strictEqual(backend.titleUpdateCount, 0);
-			strictEqual(backend.iconUpdateCount, 0);
-		}));
+				strictEqual(backend.titleUpdateCount, 0);
+				strictEqual(backend.iconUpdateCount, 0);
+			}));
 
-		test('should update pty host metadata for regular pty terminals', () => runWithFakedTimers({}, async () => {
-			const instance = createTerminalInstance();
+		test('should update pty host metadata for regular pty terminals', () =>
+			runWithFakedTimers({}, async () => {
+				const instance = createTerminalInstance();
 
-			updateTitle(terminalService, instance);
-			updateIcon(terminalService, instance, true);
-			await timeout(500);
+				updateTitle(terminalService, instance);
+				updateIcon(terminalService, instance, true);
+				await timeout(500);
 
-			strictEqual(backend.titleUpdateCount, 1);
-			strictEqual(backend.iconUpdateCount, 1);
-			strictEqual(backend.lastTitle, 'terminal title');
-			strictEqual(backend.lastIconUserInitiated, true);
-		}));
+				strictEqual(backend.titleUpdateCount, 1);
+				strictEqual(backend.iconUpdateCount, 1);
+				strictEqual(backend.lastTitle, 'terminal title');
+				strictEqual(backend.lastIconUserInitiated, true);
+			}));
 
-		test('should update pty host icon metadata for every terminal in the debounce window', () => runWithFakedTimers({}, async () => {
-			const first = createTerminalInstance({ persistentProcessId: 13, icon: { id: 'book' }, color: 'ansiBlue' });
-			const second = createTerminalInstance({ persistentProcessId: 14, icon: { id: 'terminal' }, color: 'ansiRed' });
+		test('should update pty host icon metadata for every terminal in the debounce window', () =>
+			runWithFakedTimers({}, async () => {
+				const first = createTerminalInstance({ persistentProcessId: 13, icon: { id: 'book' }, color: 'ansiBlue' });
+				const second = createTerminalInstance({ persistentProcessId: 14, icon: { id: 'terminal' }, color: 'ansiRed' });
 
-			updateIcon(terminalService, first, true);
-			updateIcon(terminalService, second, false);
-			updateIcon(terminalService, first, false);
-			await timeout(500);
+				updateIcon(terminalService, first, true);
+				updateIcon(terminalService, second, false);
+				updateIcon(terminalService, first, false);
+				await timeout(500);
 
-			deepStrictEqual(backend.iconUpdates, [
-				{ id: 13, userInitiated: true, icon: { id: 'book' }, color: 'ansiBlue' },
-				{ id: 14, userInitiated: false, icon: { id: 'terminal' }, color: 'ansiRed' },
-			]);
-		}));
+				deepStrictEqual(backend.iconUpdates, [
+					{ id: 13, userInitiated: true, icon: { id: 'book' }, color: 'ansiBlue' },
+					{ id: 14, userInitiated: false, icon: { id: 'terminal' }, color: 'ansiRed' }
+				]);
+			}));
 	});
 });
 
@@ -326,7 +354,12 @@ class TestPersistentTerminalBackend implements Partial<ITerminalBackend> {
 	}
 }
 
-function createTerminalInstance(options?: { customPtyImplementation?: boolean; persistentProcessId?: number; icon?: TerminalIcon; color?: string }): ITerminalInstance {
+function createTerminalInstance(options?: {
+	customPtyImplementation?: boolean;
+	persistentProcessId?: number;
+	icon?: TerminalIcon;
+	color?: string;
+}): ITerminalInstance {
 	return {
 		persistentProcessId: options?.persistentProcessId ?? 13,
 		title: 'terminal title',
@@ -336,8 +369,12 @@ function createTerminalInstance(options?: { customPtyImplementation?: boolean; p
 		color: options?.color,
 		isDisposed: false,
 		shellLaunchConfig: options?.customPtyImplementation
-			? { customPtyImplementation: () => { throw new Error('should not be called'); } }
-			: {},
+			? {
+					customPtyImplementation: () => {
+						throw new Error('should not be called');
+					}
+				}
+			: {}
 	} satisfies Partial<ITerminalInstance> as unknown as ITerminalInstance;
 }
 

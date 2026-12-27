@@ -42,8 +42,11 @@ const TRY_MODEL_COMMAND_ID = '_chat.tryPromoModel';
 const TREATMENT = `config.${ChatConfiguration.ChatClosedPromoNotification}`;
 
 function isCopilotPromoVendor(metadata: ILanguageModelChatMetadata): boolean {
-	return !metadata.vendor || metadata.vendor === COPILOT_VENDOR_ID
-		|| (metadata.vendor === metadata.targetChatSessionType && isCopilotAgentHostSessionType(metadata.vendor));
+	return (
+		!metadata.vendor ||
+		metadata.vendor === COPILOT_VENDOR_ID ||
+		(metadata.vendor === metadata.targetChatSessionType && isCopilotAgentHostSessionType(metadata.vendor))
+	);
 }
 
 type PromoTelemetry = { promoId: string };
@@ -95,82 +98,102 @@ export class ChatStatusPromo extends Disposable {
 		@ILocalChatAvailabilityService private readonly localChatAvailabilityService: ILocalChatAvailabilityService,
 		@IManagedSettingsService private readonly managedSettingsService: IManagedSettingsService,
 		@IAccountPolicyGateService private readonly accountPolicyGateService: IAccountPolicyGateService,
-		@IContextKeyService private readonly contextKeyService: IContextKeyService,
+		@IContextKeyService private readonly contextKeyService: IContextKeyService
 	) {
 		super();
 		this._register(this.languageModelsService.onDidChangeLanguageModels(() => this._onDidChange.fire()));
 		// Offered only while the Chat view can show, as the views are
 		const agentsViewActiveKeys = new Set([ChatContextKeys.agentsViewActive.key]);
-		this._register(this.contextKeyService.onDidChangeContext(e => {
-			if (e.affectsSome(agentsViewActiveKeys)) {
-				this._onDidChange.fire();
-			}
-		}));
+		this._register(
+			this.contextKeyService.onDidChangeContext(e => {
+				if (e.affectsSome(agentsViewActiveKeys)) {
+					this._onDidChange.fire();
+				}
+			})
+		);
 		for (const key of [DISMISSED_PROMOS_STORAGE_KEY, SEEN_PROMOS_STORAGE_KEY]) {
 			this._register(this.storageService.onDidChangeValue(StorageScope.APPLICATION, key, this._store)(() => this._onDidChange.fire()));
 		}
-		this._register(this.storageService.onDidChangeValue(StorageScope.PROFILE, CHAT_USER_SELECTED_SESSION_TYPE_STORAGE_KEY, this._store)(() => this._onDidChange.fire()));
-		this._register(autorun(reader => {
-			this.agentHostEnablementService.enabled.read(reader);
-			this.agentHostEnablementService.managedSandboxEnforced.read(reader);
-			this._onDidChange.fire();
-		}));
-		this._register(this.viewsService.onDidChangeViewVisibility(e => {
-			if (e.id === ChatViewId) {
+		this._register(
+			this.storageService.onDidChangeValue(StorageScope.PROFILE, CHAT_USER_SELECTED_SESSION_TYPE_STORAGE_KEY, this._store)(() => this._onDidChange.fire())
+		);
+		this._register(
+			autorun(reader => {
+				this.agentHostEnablementService.enabled.read(reader);
+				this.agentHostEnablementService.managedSandboxEnforced.read(reader);
 				this._onDidChange.fire();
-			}
-		}));
+			})
+		);
+		this._register(
+			this.viewsService.onDidChangeViewVisibility(e => {
+				if (e.id === ChatViewId) {
+					this._onDidChange.fire();
+				}
+			})
+		);
 		this._register(Event.any(this.chatWidgetService.onDidAddWidget, this.chatWidgetService.onDidRemoveWidget)(() => this.trackChatView()));
 		this.trackChatView();
-		this._register(this.configurationService.onDidChangeConfiguration(e => {
-			if (e.affectsConfiguration(ChatConfiguration.ChatClosedPromoNotification) || e.affectsConfiguration('chat')) {
-				this._onDidChange.fire();
-			}
-		}));
-		this._register(this.managedSettingsService.onDidChangeManagedSettings(() => this._onDidChange.fire()));
-		this._register(this.assignmentService.onDidRefetchAssignments(() => {
-			this.generation++;
-			this.pending = false;
-			this.treatment = undefined;
-			this._onDidChange.fire();
-		}));
-		this._register(CommandsRegistry.registerCommand(TRY_MODEL_COMMAND_ID, async (_accessor, modelId: string, promoId: string) => {
-			this.telemetryService.publicLog2<PromoActionTelemetry, PromoActionClassification>('chatPromoWidgetAction', { promoId, action: 'tryModel' });
-			// Close the offer first; otherwise the pinned hover re-renders with the dashboard once the offer is withdrawn.
-			this.hoverService.hideHover(true);
-			const view = await this.viewsService.openView<ChatViewPane>(ChatViewId, true);
-			if (!view) {
-				throw new Error(localize('chat.promo.openFailed', "Unable to open Chat to try this model."));
-			}
-			await view.whenSessionRestored();
-			await whenAccountPolicySettled(this.accountPolicyGateService);
-			if (this._store.isDisposed) {
-				return;
-			}
-			const resource = view.widget.viewModel?.sessionResource;
-			const currentType = resource && getChatSessionType(resource);
-			const managedRequiresAgentHost = requiresCopilotAgentHost(this.managedSettingsService, this.configurationService);
-			let modelIdentifier = currentType && !(managedRequiresAgentHost && currentType === localChatSessionType)
-				? this.findPromoModel(currentType, modelId, promoId) : undefined;
-			if (!modelIdentifier) {
-				const { sessionType, selectionReason } = this.resolveDefaultSessionType();
-				if (!this.findPromoModel(sessionType, modelId, promoId)) {
-					throw new Error(localize('chat.promo.modelUnavailable', "The promoted model is no longer available."));
+		this._register(
+			this.configurationService.onDidChangeConfiguration(e => {
+				if (e.affectsConfiguration(ChatConfiguration.ChatClosedPromoNotification) || e.affectsConfiguration('chat')) {
+					this._onDidChange.fire();
 				}
-				await view.loadSession(getNewChatSessionResource(sessionType), selectionReason);
+			})
+		);
+		this._register(this.managedSettingsService.onDidChangeManagedSettings(() => this._onDidChange.fire()));
+		this._register(
+			this.assignmentService.onDidRefetchAssignments(() => {
+				this.generation++;
+				this.pending = false;
+				this.treatment = undefined;
+				this._onDidChange.fire();
+			})
+		);
+		this._register(
+			CommandsRegistry.registerCommand(TRY_MODEL_COMMAND_ID, async (_accessor, modelId: string, promoId: string) => {
+				this.telemetryService.publicLog2<PromoActionTelemetry, PromoActionClassification>('chatPromoWidgetAction', { promoId, action: 'tryModel' });
+				// Close the offer first; otherwise the pinned hover re-renders with the dashboard once the offer is withdrawn.
+				this.hoverService.hideHover(true);
+				const view = await this.viewsService.openView<ChatViewPane>(ChatViewId, true);
+				if (!view) {
+					throw new Error(localize('chat.promo.openFailed', 'Unable to open Chat to try this model.'));
+				}
+				await view.whenSessionRestored();
+				await whenAccountPolicySettled(this.accountPolicyGateService);
 				if (this._store.isDisposed) {
 					return;
 				}
-				const shownResource = view.widget.viewModel?.sessionResource;
-				modelIdentifier = shownResource && getChatSessionType(shownResource) === sessionType
-					? this.findPromoModel(sessionType, modelId, promoId) : undefined;
-			}
-			if (!modelIdentifier || (!view.widget.input.switchModelByIdentifier(modelIdentifier, true, true) && !await view.widget.input.requestModelByIdentifier(modelIdentifier))) {
-				throw new Error(localize('chat.promo.modelUnavailable', "The promoted model is no longer available."));
-			}
-			addDismissedNotificationId(this.storageService, DISMISSED_PROMOS_STORAGE_KEY, promoId);
-			view.focusInput();
-		}));
+				const resource = view.widget.viewModel?.sessionResource;
+				const currentType = resource && getChatSessionType(resource);
+				const managedRequiresAgentHost = requiresCopilotAgentHost(this.managedSettingsService, this.configurationService);
+				let modelIdentifier =
+					currentType && !(managedRequiresAgentHost && currentType === localChatSessionType)
+						? this.findPromoModel(currentType, modelId, promoId)
+						: undefined;
+				if (!modelIdentifier) {
+					const { sessionType, selectionReason } = this.resolveDefaultSessionType();
+					if (!this.findPromoModel(sessionType, modelId, promoId)) {
+						throw new Error(localize('chat.promo.modelUnavailable', 'The promoted model is no longer available.'));
+					}
+					await view.loadSession(getNewChatSessionResource(sessionType), selectionReason);
+					if (this._store.isDisposed) {
+						return;
+					}
+					const shownResource = view.widget.viewModel?.sessionResource;
+					modelIdentifier =
+						shownResource && getChatSessionType(shownResource) === sessionType ? this.findPromoModel(sessionType, modelId, promoId) : undefined;
+				}
+				if (
+					!modelIdentifier ||
+					(!view.widget.input.switchModelByIdentifier(modelIdentifier, true, true) &&
+						!(await view.widget.input.requestModelByIdentifier(modelIdentifier)))
+				) {
+					throw new Error(localize('chat.promo.modelUnavailable', 'The promoted model is no longer available.'));
+				}
+				addDismissedNotificationId(this.storageService, DISMISSED_PROMOS_STORAGE_KEY, promoId);
+				view.focusInput();
+			})
+		);
 	}
 
 	getEntryProps(visible: boolean): { showPip: boolean; ariaLabel: string; tooltip: ITooltipWithCommands } | undefined {
@@ -196,16 +219,18 @@ export class ChatStatusPromo extends Disposable {
 							dom.append(content, dom.$('p', undefined, promo.description));
 						}
 						return content;
-					},
+					}
 				},
-				commands: [{ id: TRY_MODEL_COMMAND_ID, title: localize('chat.promo.tryModel', "Try {0}", promo.modelName), arguments: [promo.modelId, promo.id] }],
+				commands: [
+					{ id: TRY_MODEL_COMMAND_ID, title: localize('chat.promo.tryModel', 'Try {0}', promo.modelName), arguments: [promo.modelId, promo.id] }
+				],
 				onDidShow: () => {
 					if (!this.shownPromos.has(promo.id)) {
 						this.shownPromos.add(promo.id);
 						addDismissedNotificationId(this.storageService, SEEN_PROMOS_STORAGE_KEY, promo.id);
 						this.telemetryService.publicLog2<PromoTelemetry, PromoClassification>('chatPromoWidgetShown', { promoId: promo.id });
 					}
-				},
+				}
 			};
 		}
 		const showPip = !this.shownPromos.has(promo.id);
@@ -215,13 +240,15 @@ export class ChatStatusPromo extends Disposable {
 		}
 		return {
 			showPip,
-			ariaLabel: localize('chat.promo.pipAria', "{0}. Open the sale offer.", promo.message),
-			tooltip: this.tooltip,
+			ariaLabel: localize('chat.promo.pipAria', '{0}. Open the sale offer.', promo.message),
+			tooltip: this.tooltip
 		};
 	}
 
 	private trackChatView(): void {
-		const widget = this.chatWidgetService.getAllWidgets().find(widget => isIChatViewViewContext(widget.viewContext) && widget.viewContext.viewId === ChatViewId);
+		const widget = this.chatWidgetService
+			.getAllWidgets()
+			.find(widget => isIChatViewViewContext(widget.viewContext) && widget.viewContext.viewId === ChatViewId);
 		this.viewListener.value = widget?.onDidChangeViewModel(() => this._onDidChange.fire());
 		this._onDidChange.fire();
 	}
@@ -242,10 +269,15 @@ export class ChatStatusPromo extends Disposable {
 		const seen = readDismissedNotificationIds(this.storageService, SEEN_PROMOS_STORAGE_KEY);
 		for (const identifier of this.languageModelsService.getLanguageModelIds()) {
 			const metadata = this.languageModelsService.lookupLanguageModel(identifier);
-			if (!metadata || !ILanguageModelChatMetadata.hasPromoBanner(metadata) || !ILanguageModelChatMetadata.hasPromoDiscount(metadata)
-				|| (metadata.targetChatSessionType ?? localChatSessionType) !== sessionType
-				|| !isCopilotPromoVendor(metadata) || dismissed.has(metadata.promo.id)
-				|| (seen.has(metadata.promo.id) && !this.shownPromos.has(metadata.promo.id))) {
+			if (
+				!metadata ||
+				!ILanguageModelChatMetadata.hasPromoBanner(metadata) ||
+				!ILanguageModelChatMetadata.hasPromoDiscount(metadata) ||
+				(metadata.targetChatSessionType ?? localChatSessionType) !== sessionType ||
+				!isCopilotPromoVendor(metadata) ||
+				dismissed.has(metadata.promo.id) ||
+				(seen.has(metadata.promo.id) && !this.shownPromos.has(metadata.promo.id))
+			) {
 				continue;
 			}
 			return {
@@ -254,7 +286,7 @@ export class ChatStatusPromo extends Disposable {
 				modelName: metadata.name,
 				message: metadata.promo.message,
 				description: ILanguageModelChatMetadata.getPromoEndsAtLabel(metadata.promo.endsAt),
-				icon: getModelProviderIcon({ identifier, metadata }).id,
+				icon: getModelProviderIcon({ identifier, metadata }).id
 			};
 		}
 		return undefined;
@@ -262,18 +294,28 @@ export class ChatStatusPromo extends Disposable {
 
 	private resolveDefaultSessionType() {
 		return getDefaultNewChatSessionTypeAndReasonFromServices(
-			this.configurationService, this.chatSessionsService, this.storageService, this.workspaceContextService.getWorkspace(),
-			this.agentHostEnablementService.enabled.get(), { localChatHidden: this.localChatAvailabilityService.hidden.get() }, this.agentHostEnablementService.managedSandboxEnforced.get(),
-			requiresCopilotAgentHost(this.managedSettingsService, this.configurationService));
+			this.configurationService,
+			this.chatSessionsService,
+			this.storageService,
+			this.workspaceContextService.getWorkspace(),
+			this.agentHostEnablementService.enabled.get(),
+			{ localChatHidden: this.localChatAvailabilityService.hidden.get() },
+			this.agentHostEnablementService.managedSandboxEnforced.get(),
+			requiresCopilotAgentHost(this.managedSettingsService, this.configurationService)
+		);
 	}
 
 	private findPromoModel(sessionType: string, modelId: string, promoId: string): string | undefined {
 		return this.languageModelsService.getLanguageModelIds().find(identifier => {
 			const metadata = this.languageModelsService.lookupLanguageModel(identifier);
-			return metadata?.id === modelId && (metadata.targetChatSessionType ?? localChatSessionType) === sessionType
-				&& isCopilotPromoVendor(metadata)
-				&& ILanguageModelChatMetadata.hasPromoBanner(metadata) && ILanguageModelChatMetadata.hasPromoDiscount(metadata)
-				&& metadata.promo.id === promoId;
+			return (
+				metadata?.id === modelId &&
+				(metadata.targetChatSessionType ?? localChatSessionType) === sessionType &&
+				isCopilotPromoVendor(metadata) &&
+				ILanguageModelChatMetadata.hasPromoBanner(metadata) &&
+				ILanguageModelChatMetadata.hasPromoDiscount(metadata) &&
+				metadata.promo.id === promoId
+			);
 		});
 	}
 
@@ -293,7 +335,7 @@ export class ChatStatusPromo extends Disposable {
 		this.pending = true;
 		let enabled = false;
 		try {
-			enabled = await this.assignmentService.getTreatment<ChatClosedPromoNotification>(TREATMENT) === ChatClosedPromoNotification.CopilotIconPopup;
+			enabled = (await this.assignmentService.getTreatment<ChatClosedPromoNotification>(TREATMENT)) === ChatClosedPromoNotification.CopilotIconPopup;
 		} catch (error) {
 			this.logService.warn('[ChatStatusPromo] Failed to resolve promo treatment', error);
 		}

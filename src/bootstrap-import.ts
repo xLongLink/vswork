@@ -91,9 +91,8 @@ export async function initialize(injectPath: string): Promise<void> {
 				? true
 				: main.endsWith('.cjs')
 					? false
-					: await getNearestPackageType(dirname(mainPath), packageRoot, pkgJson.type) === 'module';
+					: (await getNearestPackageType(dirname(mainPath), packageRoot, pkgJson.type)) === 'module';
 			_specifierToFormat[name] = isModule ? 'module' : 'commonjs';
-
 		} catch (err) {
 			console.error(name);
 			console.error(err);
@@ -104,7 +103,6 @@ export async function initialize(injectPath: string): Promise<void> {
 }
 
 export async function resolve(specifier: string | number, context: unknown, nextResolve: (arg0: unknown, arg1: unknown) => unknown) {
-
 	const newSpecifier = _specifierToUrl[specifier];
 	if (newSpecifier !== undefined) {
 		return {

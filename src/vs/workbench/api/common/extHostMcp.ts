@@ -9,7 +9,16 @@ import { CancellationToken, CancellationTokenSource } from '../../../base/common
 import { CancellationError } from '../../../base/common/errors.js';
 import { Emitter, Event } from '../../../base/common/event.js';
 import { Disposable, DisposableMap, DisposableStore, IDisposable, toDisposable } from '../../../base/common/lifecycle.js';
-import { AUTH_SCOPE_SEPARATOR, fetchAuthorizationServerMetadata, fetchResourceMetadata, getDefaultMetadataForUrl, IAuthorizationProtectedResourceMetadata, IAuthorizationServerMetadata, parseWWWAuthenticateHeader, scopesMatch } from '../../../base/common/oauth.js';
+import {
+	AUTH_SCOPE_SEPARATOR,
+	fetchAuthorizationServerMetadata,
+	fetchResourceMetadata,
+	getDefaultMetadataForUrl,
+	IAuthorizationProtectedResourceMetadata,
+	IAuthorizationServerMetadata,
+	parseWWWAuthenticateHeader,
+	scopesMatch
+} from '../../../base/common/oauth.js';
 import { SSEParser } from '../../../base/common/sseParser.js';
 import { URI, UriComponents } from '../../../base/common/uri.js';
 import { vArray, vNumber, vObj, vObjAny, vOptionalProp, vString } from '../../../base/common/validation.js';
@@ -21,10 +30,31 @@ import { canLog, ILogService, LogLevel } from '../../../platform/log/common/log.
 import { McpServerPolicyValues } from '../../../platform/mcp/common/allowedMcpServers.js';
 import product from '../../../platform/product/common/product.js';
 import { StorageScope } from '../../../platform/storage/common/storage.js';
-import { extensionPrefixedIdentifier, McpCollectionDefinition, McpConnectionState, McpServerDefinition, McpServerEnvironmentVariableExpansion, McpServerLaunch, McpServerStaticMetadata, McpServerStaticToolAvailability, McpServerTransportHTTP, McpServerTransportType, UserInteractionRequiredError } from '../../contrib/mcp/common/mcpTypes.js';
+import {
+	extensionPrefixedIdentifier,
+	McpCollectionDefinition,
+	McpConnectionState,
+	McpServerDefinition,
+	McpServerEnvironmentVariableExpansion,
+	McpServerLaunch,
+	McpServerStaticMetadata,
+	McpServerStaticToolAvailability,
+	McpServerTransportHTTP,
+	McpServerTransportType,
+	UserInteractionRequiredError
+} from '../../contrib/mcp/common/mcpTypes.js';
 import { MCP } from '../../contrib/mcp/common/modelContextProtocol.js';
 import { checkProposedApiEnabled, isProposedApiEnabled } from '../../services/extensions/common/extensions.js';
-import { ExtHostMcpShape, IMcpAuthenticationDetails, IAuthMetadataSource, IStartMcpOptions, MainContext, MainThreadMcpShape, IAuthResourceMetadataSource, IAuthServerMetadataSource } from './extHost.protocol.js';
+import {
+	ExtHostMcpShape,
+	IMcpAuthenticationDetails,
+	IAuthMetadataSource,
+	IStartMcpOptions,
+	MainContext,
+	MainThreadMcpShape,
+	IAuthResourceMetadataSource,
+	IAuthServerMetadataSource
+} from './extHost.protocol.js';
 import { IExtHostInitDataService } from './extHostInitDataService.js';
 import { IExtHostRpcService } from './extHostRpcService.js';
 import * as Convert from './extHostTypeConverters.js';
@@ -47,18 +77,26 @@ export interface IExtHostMpcService extends ExtHostMcpShape {
 const serverDataValidation = vObj({
 	label: vString(),
 	version: vOptionalProp(vString()),
-	metadata: vOptionalProp(vObj({
-		capabilities: vOptionalProp(vObjAny()),
-		serverInfo: vOptionalProp(vObjAny()),
-		tools: vOptionalProp(vArray(vObj({
-			availability: vNumber(),
-			definition: vObjAny(),
-		}))),
-	})),
-	authentication: vOptionalProp(vObj({
-		providerId: vString(),
-		scopes: vArray(vString()),
-	}))
+	metadata: vOptionalProp(
+		vObj({
+			capabilities: vOptionalProp(vObjAny()),
+			serverInfo: vOptionalProp(vObjAny()),
+			tools: vOptionalProp(
+				vArray(
+					vObj({
+						availability: vNumber(),
+						definition: vObjAny()
+					})
+				)
+			)
+		})
+	),
+	authentication: vOptionalProp(
+		vObj({
+			providerId: vString(),
+			scopes: vArray(vString())
+		})
+	)
 });
 
 // Can be validated with:
@@ -69,10 +107,13 @@ export class ExtHostMcpService extends Disposable implements IExtHostMpcService 
 	protected _proxy: MainThreadMcpShape;
 	private readonly _initialProviderPromises = new Set<Promise<void>>();
 	protected readonly _sseEventSources = this._register(new DisposableMap<number, McpHTTPHandle>());
-	private readonly _unresolvedMcpServers = new Map</* collectionId */ string, {
-		provider: vscode.McpServerDefinitionProvider;
-		servers: vscode.McpServerDefinition[];
-	}>();
+	private readonly _unresolvedMcpServers = new Map<
+		/* collectionId */ string,
+		{
+			provider: vscode.McpServerDefinitionProvider;
+			servers: vscode.McpServerDefinition[];
+		}
+	>();
 
 	// MCP server definitions synced from main thread
 	private readonly _onDidChangeMcpServerDefinitions = this._register(new Emitter<void>());
@@ -84,7 +125,7 @@ export class ExtHostMcpService extends Disposable implements IExtHostMpcService 
 		@ILogService protected readonly _logService: ILogService,
 		@IExtHostInitDataService private readonly _extHostInitData: IExtHostInitDataService,
 		@IExtHostWorkspace protected readonly _workspaceService: IExtHostWorkspace,
-		@IExtHostVariableResolverProvider private readonly _variableResolver: IExtHostVariableResolverProvider,
+		@IExtHostVariableResolverProvider private readonly _variableResolver: IExtHostVariableResolverProvider
 	) {
 		super();
 		this._proxy = extHostRpc.getProxy(MainContext.MainThreadMcp);
@@ -116,20 +157,26 @@ export class ExtHostMcpService extends Disposable implements IExtHostMpcService 
 
 	async $substituteVariables<T>(_workspaceFolder: UriComponents | undefined, value: T): Promise<T> {
 		const folderURI = URI.revive(_workspaceFolder);
-		const folder = folderURI && await this._workspaceService.resolveWorkspaceFolder(folderURI);
+		const folder = folderURI && (await this._workspaceService.resolveWorkspaceFolder(folderURI));
 		const variableResolver = await this._variableResolver.getResolver();
-		return variableResolver.resolveAsync(folder && {
-			uri: folder.uri,
-			name: folder.name,
-			index: folder.index,
-		}, value) as T;
+		return variableResolver.resolveAsync(
+			folder && {
+				uri: folder.uri,
+				name: folder.name,
+				index: folder.index
+			},
+			value
+		) as T;
 	}
 
 	/**
 	 * Hosts without a process environment, such as the web worker extension host,
 	 * leave references verbatim, as the Copilot runtime does without an environment.
 	 */
-	async $expandEnvironmentVariables(launch: McpServerLaunch.Serialized, _expansion: McpServerEnvironmentVariableExpansion): Promise<McpServerLaunch.Serialized> {
+	async $expandEnvironmentVariables(
+		launch: McpServerLaunch.Serialized,
+		_expansion: McpServerEnvironmentVariableExpansion
+	): Promise<McpServerLaunch.Serialized> {
 		return launch;
 	}
 
@@ -138,7 +185,8 @@ export class ExtHostMcpService extends Disposable implements IExtHostMpcService 
 	}
 
 	$stopMcp(id: number): void {
-		this._sseEventSources.get(id)
+		this._sseEventSources
+			.get(id)
 			?.close()
 			.then(() => this._didClose(id));
 	}
@@ -179,7 +227,9 @@ export class ExtHostMcpService extends Disposable implements IExtHostMpcService 
 
 		const metadata = extension.contributes?.mcpServerDefinitionProviders?.find(m => m.id === id);
 		if (!metadata) {
-			throw new Error(`MCP configuration providers must be registered in the contributes.mcpServerDefinitionProviders array within your package.json, but "${id}" was not`);
+			throw new Error(
+				`MCP configuration providers must be registered in the contributes.mcpServerDefinitionProviders array within your package.json, but "${id}" was not`
+			);
 		}
 
 		const mcp: McpCollectionDefinition.FromExtHost = {
@@ -189,7 +239,7 @@ export class ExtHostMcpService extends Disposable implements IExtHostMpcService 
 			scope: StorageScope.WORKSPACE,
 			canResolveLaunch: typeof provider.resolveMcpServerDefinition === 'function',
 			extensionId: extension.identifier.value,
-			configTarget: this._extHostInitData.remote.isRemote ? ConfigurationTarget.USER_REMOTE : ConfigurationTarget.USER,
+			configTarget: this._extHostInitData.remote.isRemote ? ConfigurationTarget.USER_REMOTE : ConfigurationTarget.USER
 		};
 
 		const update = async () => {
@@ -201,7 +251,9 @@ export class ExtHostMcpService extends Disposable implements IExtHostMpcService 
 				let id = ExtensionIdentifier.toKey(extension.identifier) + '/' + item.label;
 				if (servers.some(s => s.id === id)) {
 					let i = 2;
-					while (servers.some(s => s.id === id + i)) { i++; }
+					while (servers.some(s => s.id === id + i)) {
+						i++;
+					}
 					id = id + i;
 				}
 
@@ -218,9 +270,12 @@ export class ExtHostMcpService extends Disposable implements IExtHostMpcService 
 						instructions: castAs2.metadata.instructions,
 						serverInfo: castAs2.metadata.serverInfo as MCP.Implementation,
 						tools: castAs2.metadata.tools?.map(t => ({
-							availability: t.availability === McpToolAvailability.Dynamic ? McpServerStaticToolAvailability.Dynamic : McpServerStaticToolAvailability.Initial,
-							definition: t.definition as MCP.Tool,
-						})),
+							availability:
+								t.availability === McpToolAvailability.Dynamic
+									? McpServerStaticToolAvailability.Dynamic
+									: McpServerStaticToolAvailability.Initial,
+							definition: t.definition as MCP.Tool
+						}))
 					};
 				}
 
@@ -229,17 +284,19 @@ export class ExtHostMcpService extends Disposable implements IExtHostMpcService 
 					label: item.label,
 					cacheNonce: item.version || '$$NONE',
 					staticMetadata,
-					launch: Convert.McpServerDefinition.from(item),
+					launch: Convert.McpServerDefinition.from(item)
 				});
 			}
 
 			this._proxy.$upsertMcpCollection(mcp, servers);
 		};
 
-		store.add(toDisposable(() => {
-			this._unresolvedMcpServers.delete(mcp.id);
-			this._proxy.$deleteMcpCollection(mcp.id);
-		}));
+		store.add(
+			toDisposable(() => {
+				this._unresolvedMcpServers.delete(mcp.id);
+				this._proxy.$deleteMcpCollection(mcp.id);
+			})
+		);
 
 		if (provider.onDidChangeMcpServerDefinitions) {
 			store.add(provider.onDidChangeMcpServerDefinitions(update));
@@ -257,10 +314,14 @@ export class ExtHostMcpService extends Disposable implements IExtHostMpcService 
 		}
 
 		const promise = new Promise<void>(resolve => {
-			setTimeout(() => update().finally(() => {
-				this._initialProviderPromises.delete(promise);
-				resolve();
-			}), 0);
+			setTimeout(
+				() =>
+					update().finally(() => {
+						this._initialProviderPromises.delete(promise);
+						resolve();
+					}),
+				0
+			);
 		});
 
 		this._initialProviderPromises.add(promise);
@@ -276,7 +337,7 @@ function stringifyError(err: unknown): string {
 	let msg = String(err);
 	let cause: unknown = err.cause;
 	for (let depth = 0; cause !== undefined && depth < 5; depth++) {
-		msg += `: ${cause instanceof Error ? (cause.message || String(cause)) : String(cause)}`;
+		msg += `: ${cause instanceof Error ? cause.message || String(cause) : String(cause)}`;
 		cause = cause instanceof Error ? cause.cause : undefined;
 	}
 	return msg;
@@ -285,13 +346,10 @@ function stringifyError(err: unknown): string {
 const enum HttpMode {
 	Unknown,
 	Http,
-	SSE,
+	SSE
 }
 
-type HttpModeT =
-	| { value: HttpMode.Unknown }
-	| { value: HttpMode.Http; sessionId: string | undefined }
-	| { value: HttpMode.SSE; endpoint: string };
+type HttpModeT = { value: HttpMode.Unknown } | { value: HttpMode.Http; sessionId: string | undefined } | { value: HttpMode.SSE; endpoint: string };
 
 const MAX_FOLLOW_REDIRECTS = 5;
 const REDIRECT_STATUS_CODES = [301, 302, 303, 307, 308];
@@ -313,9 +371,7 @@ function isSameSocketEndpoint(url: string, configuredUrl: string): boolean {
 	const destination = URI.parse(url);
 	const configured = URI.parse(configuredUrl);
 	// The Node dispatcher uses the decoded path as the socket, and the fragment as the HTTP route.
-	return (configured.scheme === 'unix' || configured.scheme === 'pipe')
-		&& destination.scheme === configured.scheme
-		&& destination.path === configured.path;
+	return (configured.scheme === 'unix' || configured.scheme === 'pipe') && destination.scheme === configured.scheme && destination.path === configured.path;
 }
 
 /**
@@ -339,14 +395,16 @@ export class McpHTTPHandle extends Disposable {
 		private readonly _launch: McpServerTransportHTTP,
 		private readonly _proxy: MainThreadMcpShape,
 		private readonly _logService: ILogService,
-		private readonly _errorOnUserInteraction?: boolean,
+		private readonly _errorOnUserInteraction?: boolean
 	) {
 		super();
 
-		this._register(toDisposable(() => {
-			this._abortCtrl.abort();
-			this._cts.dispose(true);
-		}));
+		this._register(
+			toDisposable(() => {
+				this._abortCtrl.abort();
+				this._cts.dispose(true);
+			})
+		);
 		this._proxy.$onDidChangeState(this._id, { state: McpConnectionState.Kind.Running });
 	}
 
@@ -387,7 +445,7 @@ export class McpHTTPHandle extends Disposable {
 	private async _closeSession(sessionId: string) {
 		const headers: Record<string, string> = {
 			...Object.fromEntries(this._launch.headers),
-			'Mcp-Session-Id': sessionId,
+			'Mcp-Session-Id': sessionId
 		};
 
 		try {
@@ -399,13 +457,10 @@ export class McpHTTPHandle extends Disposable {
 		}
 
 		// no fetch with retry here -- don't try to auth if we get an auth failure
-		await this._fetch(
-			this._launch.uri.toString(true),
-			{
-				method: 'DELETE',
-				headers,
-			},
-		);
+		await this._fetch(this._launch.uri.toString(true), {
+			method: 'DELETE',
+			headers
+		});
 	}
 
 	private _send(message: string) {
@@ -426,11 +481,11 @@ export class McpHTTPHandle extends Disposable {
 		const asBytes = new TextEncoder().encode(message) as Uint8Array<ArrayBuffer>;
 		const transportHeaders = {
 			'Content-Type': 'application/json',
-			Accept: 'text/event-stream, application/json',
+			Accept: 'text/event-stream, application/json'
 		};
 		const headers: Record<string, string> = {
 			...Object.fromEntries(this._launch.headers),
-			...transportHeaders,
+			...transportHeaders
 		};
 		if (sessionId) {
 			headers['Mcp-Session-Id'] = sessionId;
@@ -442,10 +497,10 @@ export class McpHTTPHandle extends Disposable {
 			{
 				method: 'POST',
 				headers,
-				body: asBytes,
+				body: asBytes
 			},
 			headers,
-			transportHeaders,
+			transportHeaders
 		);
 
 		const wasUnknown = this._mode.value === HttpMode.Unknown;
@@ -456,11 +511,13 @@ export class McpHTTPHandle extends Disposable {
 			this._mode = { value: HttpMode.Http, sessionId: nextSessionId };
 		}
 
-		if (this._mode.value === HttpMode.Unknown &&
+		if (
+			this._mode.value === HttpMode.Unknown &&
 			// We care about 4xx errors...
-			res.status >= 400 && res.status < 500
+			res.status >= 400 &&
+			res.status < 500 &&
 			// ...except for auth errors
-			&& !isAuthStatusCode(res.status)
+			!isAuthStatusCode(res.status)
 		) {
 			this._log(LogLevel.Info, `${res.status} status sending message to ${this._launch.uri}, will attempt to fall back to legacy SSE`);
 			this._sseFallbackWithMessage(message);
@@ -475,8 +532,10 @@ export class McpHTTPHandle extends Disposable {
 
 			this._proxy.$onDidChangeState(this._id, {
 				state: McpConnectionState.Kind.Error,
-				message: `${res.status} status sending message to ${this._launch.uri}: ${await this._getErrText(res)}` + (retryWithSessionId ? `; will retry with new session ID` : ''),
-				shouldRetry: retryWithSessionId,
+				message:
+					`${res.status} status sending message to ${this._launch.uri}: ${await this._getErrText(res)}` +
+					(retryWithSessionId ? `; will retry with new session ID` : ''),
+				shouldRetry: retryWithSessionId
 			});
 			return;
 		}
@@ -530,7 +589,8 @@ export class McpHTTPHandle extends Disposable {
 			this._proxy.$onDidReceiveMessage(this._id, await res.text());
 		} else {
 			const responseBody = await res.text();
-			if (isJSON(responseBody)) { // try to read as JSON even if the server didn't set the content type
+			if (isJSON(responseBody)) {
+				// try to read as JSON even if the server didn't set the content type
 				this._proxy.$onDidReceiveMessage(this._id, responseBody);
 			} else {
 				this._log(LogLevel.Warning, `Unexpected ${res.status} response for request: ${responseBody}`);
@@ -562,7 +622,7 @@ export class McpHTTPHandle extends Disposable {
 				}
 				const headers: Record<string, string> = {
 					...Object.fromEntries(this._launch.headers),
-					...transportHeaders,
+					...transportHeaders
 				};
 				await this._addAuthHeader(headers);
 
@@ -574,10 +634,10 @@ export class McpHTTPHandle extends Disposable {
 					this._launch.uri.toString(true),
 					{
 						method: 'GET',
-						headers,
+						headers
 					},
 					headers,
-					transportHeaders,
+					transportHeaders
 				);
 			} catch (e) {
 				this._log(LogLevel.Info, `Error connecting to ${this._launch.uri} for async notifications, will retry`);
@@ -585,7 +645,10 @@ export class McpHTTPHandle extends Disposable {
 			}
 
 			if (res.status >= 400) {
-				this._log(LogLevel.Debug, `${res.status} status connecting to ${this._launch.uri} for async notifications; they will be disabled: ${await this._getErrText(res)}`);
+				this._log(
+					LogLevel.Debug,
+					`${res.status} status connecting to ${this._launch.uri} for async notifications; they will be disabled: ${await this._getErrText(res)}`
+				);
 				return;
 			}
 
@@ -624,7 +687,7 @@ export class McpHTTPHandle extends Disposable {
 		const transportHeaders = { 'Accept': 'text/event-stream' };
 		const headers: Record<string, string> = {
 			...Object.fromEntries(this._launch.headers),
-			...transportHeaders,
+			...transportHeaders
 		};
 		await this._addAuthHeader(headers);
 
@@ -634,13 +697,16 @@ export class McpHTTPHandle extends Disposable {
 				this._launch.uri.toString(true),
 				{
 					method: 'GET',
-					headers,
+					headers
 				},
 				headers,
-				transportHeaders,
+				transportHeaders
 			);
 			if (res.status >= 300) {
-				this._proxy.$onDidChangeState(this._id, { state: McpConnectionState.Kind.Error, message: `${res.status} status connecting to ${this._launch.uri} as SSE: ${await this._getErrText(res)}` });
+				this._proxy.$onDidChangeState(this._id, {
+					state: McpConnectionState.Kind.Error,
+					message: `${res.status} status connecting to ${this._launch.uri} as SSE: ${await this._getErrText(res)}`
+				});
 				return;
 			}
 		} catch (e) {
@@ -679,14 +745,18 @@ export class McpHTTPHandle extends Disposable {
 		const transportHeaders = { 'Content-Type': 'application/json' };
 		const headers: Record<string, string> = {
 			...Object.fromEntries(this._launch.headers),
-			...transportHeaders,
+			...transportHeaders
 		};
 		await this._addAuthHeader(headers);
-		const res = await this._fetch(url, {
-			method: 'POST',
-			headers,
-			body: asBytes,
-		}, { transportHeaders });
+		const res = await this._fetch(
+			url,
+			{
+				method: 'POST',
+				headers,
+				body: asBytes
+			},
+			{ transportHeaders }
+		);
 
 		if (res.status >= 300) {
 			this._log(LogLevel.Warning, `${res.status} status sending message to ${this._postEndpoint}: ${await this._getErrText(res)}`);
@@ -728,15 +798,12 @@ export class McpHTTPHandle extends Disposable {
 					resourceMetadata: this._authMetadata.resourceMetadata,
 					scopes: this._authMetadata.scopes,
 					clientId: this._launch.oauth?.clientId,
-					enterpriseManaged: this._launch.oauth?.enterpriseManaged,
+					enterpriseManaged: this._launch.oauth?.enterpriseManaged
 				};
-				const token = await this._proxy.$getTokenFromServerMetadata(
-					this._id,
-					authDetails,
-					{
-						errorOnUserInteraction,
-						forceNewRegistration: options?.forceNewRegistration
-					});
+				const token = await this._proxy.$getTokenFromServerMetadata(this._id, authDetails, {
+					errorOnUserInteraction,
+					forceNewRegistration: options?.forceNewRegistration
+				});
 				if (token) {
 					setHostHeader(headers, 'Authorization', `Bearer ${token}`);
 				}
@@ -750,17 +817,15 @@ export class McpHTTPHandle extends Disposable {
 		}
 		if (this._launch.authentication) {
 			try {
-				this._log(LogLevel.Debug, `Using provided authentication config: providerId=${this._launch.authentication.providerId}, scopes=${this._launch.authentication.scopes.join(', ')}`);
-				const token = await this._proxy.$getTokenForProviderId(
-					this._id,
-					this._launch.authentication.providerId,
-					this._launch.authentication.scopes,
-					{
-						errorOnUserInteraction,
-						forceNewRegistration: options?.forceNewRegistration,
-						clientId: this._launch.oauth?.clientId,
-					}
+				this._log(
+					LogLevel.Debug,
+					`Using provided authentication config: providerId=${this._launch.authentication.providerId}, scopes=${this._launch.authentication.scopes.join(', ')}`
 				);
+				const token = await this._proxy.$getTokenForProviderId(this._id, this._launch.authentication.providerId, this._launch.authentication.scopes, {
+					errorOnUserInteraction,
+					forceNewRegistration: options?.forceNewRegistration,
+					clientId: this._launch.oauth?.clientId
+				});
 				if (token) {
 					setHostHeader(headers, 'Authorization', `Bearer ${token}`);
 					this._log(LogLevel.Info, 'Successfully obtained token from provided authentication config');
@@ -796,7 +861,12 @@ export class McpHTTPHandle extends Disposable {
 	 * it will populate the auth metadata and retry once.
 	 * If we already have auth metadata, check if the scopes changed and update them.
 	 */
-	private async _fetchWithAuthRetry(mcpUrl: string, init: MinimalRequestInit, headers: Record<string, string>, transportHeaders?: Readonly<Record<string, string>>): Promise<CommonResponse> {
+	private async _fetchWithAuthRetry(
+		mcpUrl: string,
+		init: MinimalRequestInit,
+		headers: Record<string, string>,
+		transportHeaders?: Readonly<Record<string, string>>
+	): Promise<CommonResponse> {
 		const doFetch = () => this._fetch(mcpUrl, init, { transportHeaders });
 
 		let res = await doFetch();
@@ -806,12 +876,13 @@ export class McpHTTPHandle extends Disposable {
 				this._authMetadata = await createAuthMetadata(mcpUrl, res.headers, {
 					sameOriginHeaders: {
 						...Object.fromEntries(this._launch.headers),
-						...protocolHeaders,
+						...protocolHeaders
 					},
-					fetch: (url, init) => this._fetch(url, init, {
-						isAuthMetadata: true,
-						transportHeaders: init.headers['MCP-Protocol-Version'] === MCP.LATEST_PROTOCOL_VERSION ? protocolHeaders : undefined,
-					}),
+					fetch: (url, init) =>
+						this._fetch(url, init, {
+							isAuthMetadata: true,
+							transportHeaders: init.headers['MCP-Protocol-Version'] === MCP.LATEST_PROTOCOL_VERSION ? protocolHeaders : undefined
+						}),
 					log: (level, message) => this._log(level, message)
 				});
 				this._proxy.$logMcpAuthSetup(this._authMetadata.telemetry);
@@ -836,14 +907,21 @@ export class McpHTTPHandle extends Disposable {
 		// If we have an Authorization header and still get an auth error, we should retry with a new auth registration
 		if (headers.Authorization && isAuthStatusCode(res.status)) {
 			const errorText = await this._getErrText(res);
-			this._log(LogLevel.Info, `Received ${res.status} status with Authorization header, retrying with new auth registration. Error details: ${errorText || 'no additional details'}`);
+			this._log(
+				LogLevel.Info,
+				`Received ${res.status} status with Authorization header, retrying with new auth registration. Error details: ${errorText || 'no additional details'}`
+			);
 			await this._addAuthHeader(headers, { forceNewRegistration: true });
 			res = await doFetch();
 		}
 		return res;
 	}
 
-	private async _fetch(url: string, init: MinimalRequestInit, options: { isAuthMetadata?: boolean; transportHeaders?: Readonly<Record<string, string>> } = {}): Promise<CommonResponse> {
+	private async _fetch(
+		url: string,
+		init: MinimalRequestInit,
+		options: { isAuthMetadata?: boolean; transportHeaders?: Readonly<Record<string, string>> } = {}
+	): Promise<CommonResponse> {
 		const isSameOrigin = this._validateDestinationAndGetIsSameOrigin(url);
 		const transportHeaders = { ...options.transportHeaders, 'user-agent': `${product.nameLong}/${product.version}` };
 		init = { ...init, headers: { ...init.headers } };
@@ -925,11 +1003,16 @@ export class McpHTTPHandle extends Disposable {
 
 		if (canLog(this._logService.getLevel(), LogLevel.Trace)) {
 			const headers: Record<string, string> = {};
-			response.headers.forEach((value, key) => { headers[key] = value; });
-			this._log(LogLevel.Trace, `Fetched ${currentUrl}: ${JSON.stringify({
-				status: response.status,
-				headers: headers,
-			})}`);
+			response.headers.forEach((value, key) => {
+				headers[key] = value;
+			});
+			this._log(
+				LogLevel.Trace,
+				`Fetched ${currentUrl}: ${JSON.stringify({
+					status: response.status,
+					headers: headers
+				})}`
+			);
 		}
 
 		return response;
@@ -939,11 +1022,11 @@ export class McpHTTPHandle extends Disposable {
 		const destination = new URL(url);
 		const configuredUrl = this._launch.uri.toString(true);
 		const isHttp = HTTP_PROTOCOLS.has(destination.protocol);
-		const isSameOrigin = isHttp
-			? destination.origin === new URL(configuredUrl).origin
-			: isSameSocketEndpoint(url, configuredUrl);
+		const isSameOrigin = isHttp ? destination.origin === new URL(configuredUrl).origin : isSameSocketEndpoint(url, configuredUrl);
 		if (!isHttp && !isSameOrigin) {
-			throw new Error(localize('mcpUnsupportedDestination', "MCP server selected a non-http(s) destination ({0}), which is not allowed", destination.protocol));
+			throw new Error(
+				localize('mcpUnsupportedDestination', 'MCP server selected a non-http(s) destination ({0}), which is not allowed', destination.protocol)
+			);
 		}
 
 		return isSameOrigin;
@@ -951,8 +1034,9 @@ export class McpHTTPHandle extends Disposable {
 
 	private _stripCrossOriginHeaders(headers: Record<string, string>, transportHeaders: Readonly<Record<string, string>>): Record<string, string> {
 		const configuredNames = new Set(this._launch.headers.map(([name]) => name.toLowerCase()));
-		const filtered = Object.fromEntries(Object.entries(headers).filter(([name]) =>
-			!CROSS_ORIGIN_STRIPPED_HEADERS.has(name.toLowerCase()) && !configuredNames.has(name.toLowerCase())));
+		const filtered = Object.fromEntries(
+			Object.entries(headers).filter(([name]) => !CROSS_ORIGIN_STRIPPED_HEADERS.has(name.toLowerCase()) && !configuredNames.has(name.toLowerCase()))
+		);
 		for (const [name, value] of Object.entries(transportHeaders)) {
 			setHostHeader(filtered, name, value);
 		}
@@ -998,7 +1082,6 @@ function isAuthStatusCode(status: number): boolean {
 	return status === 401 || status === 403;
 }
 
-
 //#region AuthMetadata
 
 /**
@@ -1038,7 +1121,7 @@ class AuthMetadata implements IAuthMetadata {
 		public readonly resourceMetadata: IAuthorizationProtectedResourceMetadata | undefined,
 		scopes: string[] | undefined,
 		public readonly telemetry: IAuthMetadataSource,
-		private readonly _log: AuthMetadataLogger,
+		private readonly _log: AuthMetadataLogger
 	) {
 		this._scopes = scopes;
 	}
@@ -1102,11 +1185,7 @@ export interface ICreateAuthMetadataOptions {
  * @param options Configuration options including headers, fetch function, and logger
  * @returns A new AuthMetadata instance
  */
-export async function createAuthMetadata(
-	resourceUrl: string,
-	initialResponseHeaders: Headers,
-	options: ICreateAuthMetadataOptions
-): Promise<AuthMetadata> {
+export async function createAuthMetadata(resourceUrl: string, initialResponseHeaders: Headers, options: ICreateAuthMetadataOptions): Promise<AuthMetadata> {
 	const { sameOriginHeaders, fetch, log } = options;
 
 	// Track discovery sources for telemetry
@@ -1114,7 +1193,10 @@ export async function createAuthMetadata(
 	let serverMetadataSource: IAuthServerMetadataSource | undefined;
 
 	// Parse the WWW-Authenticate header for resource_metadata and scope challenges
-	const { resourceMetadataChallenge, scopesChallenge: scopesChallengeFromHeader } = parseWWWAuthenticateHeaderForChallenges(initialResponseHeaders.get('WWW-Authenticate') ?? undefined, log);
+	const { resourceMetadataChallenge, scopesChallenge: scopesChallengeFromHeader } = parseWWWAuthenticateHeaderForChallenges(
+		initialResponseHeaders.get('WWW-Authenticate') ?? undefined,
+		log
+	);
 
 	// Fetch the resource metadata either from the challenge URL or from well-known URIs
 	let serverMetadataUrl: string | undefined;
@@ -1177,14 +1259,7 @@ export async function createAuthMetadata(
 		// and successfully fetched from well-known
 		serverMetadataSource ??= IAuthServerMetadataSource.WellKnown;
 
-		return new AuthMetadata(
-			URI.parse(serverMetadataUrl),
-			metadata,
-			resource,
-			scopesChallenge,
-			{ resourceMetadataSource, serverMetadataSource },
-			log
-		);
+		return new AuthMetadata(URI.parse(serverMetadataUrl), metadata, resource, scopesChallenge, { resourceMetadataSource, serverMetadataSource }, log);
 	} catch (e) {
 		log(LogLevel.Warning, `Error populating auth server metadata for ${serverMetadataUrl}: ${String(e)}`);
 	}

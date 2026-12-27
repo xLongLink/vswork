@@ -23,7 +23,6 @@ import { COPILOT_VENDOR_ID } from '../../common/languageModels.js';
 import { ILanguageModelsConfigurationService, ILanguageModelsProviderGroup } from '../../common/languageModelsConfiguration.js';
 
 suite('HasByokModelsContribution', () => {
-
 	const disposables = ensureNoDisposablesAreLeakedInTestSuite();
 
 	type FakeProviderGroup = Pick<ILanguageModelsProviderGroup, 'vendor' | 'name'>;
@@ -53,7 +52,9 @@ suite('HasByokModelsContribution', () => {
 		readonly whenReady: Promise<void>;
 
 		constructor(defer: boolean) {
-			this.whenReady = new Promise<void>(resolve => { this._resolveReady = resolve; });
+			this.whenReady = new Promise<void>(resolve => {
+				this._resolveReady = resolve;
+			});
 			if (!defer) {
 				this._resolveReady();
 			}
@@ -72,10 +73,18 @@ suite('HasByokModelsContribution', () => {
 			return this._groups as readonly ILanguageModelsProviderGroup[];
 		}
 
-		addLanguageModelsProviderGroup(): never { throw new Error('not implemented'); }
-		updateLanguageModelsProviderGroup(): never { throw new Error('not implemented'); }
-		removeLanguageModelsProviderGroup(): never { throw new Error('not implemented'); }
-		configureLanguageModels(): never { throw new Error('not implemented'); }
+		addLanguageModelsProviderGroup(): never {
+			throw new Error('not implemented');
+		}
+		updateLanguageModelsProviderGroup(): never {
+			throw new Error('not implemented');
+		}
+		removeLanguageModelsProviderGroup(): never {
+			throw new Error('not implemented');
+		}
+		configureLanguageModels(): never {
+			throw new Error('not implemented');
+		}
 
 		dispose(): void {
 			this._onDidChangeLanguageModelGroups.dispose();
@@ -135,7 +144,7 @@ suite('HasByokModelsContribution', () => {
 	function snapshot(scenario: IScenario, persistedDefault = false) {
 		return {
 			hasByokModels: scenario.hasByokModels.get(),
-			persistedLastKnown: scenario.storage.getBoolean('chat.hasByokModels.lastKnown', StorageScope.APPLICATION, persistedDefault),
+			persistedLastKnown: scenario.storage.getBoolean('chat.hasByokModels.lastKnown', StorageScope.APPLICATION, persistedDefault)
 		};
 	}
 
@@ -144,7 +153,7 @@ suite('HasByokModelsContribution', () => {
 		const scenario = createScenario(store, {
 			groups: [{ vendor: 'ollama', name: 'Ollama' }],
 			contextKeys: { clientByokEnabled: false },
-			storage: { lastKnown: true },
+			storage: { lastKnown: true }
 		});
 		await flush();
 
@@ -156,7 +165,7 @@ suite('HasByokModelsContribution', () => {
 		const scenario = createScenario(store, {
 			groups: [{ vendor: 'ollama', name: 'Ollama' }],
 			configuration: { aiDisabled: true },
-			storage: { lastKnown: true },
+			storage: { lastKnown: true }
 		});
 		await flush();
 
@@ -167,7 +176,7 @@ suite('HasByokModelsContribution', () => {
 		const store = disposables.add(new DisposableStore());
 		const scenario = createScenario(store, {
 			groups: [{ vendor: 'ollama', name: 'Ollama' }],
-			contextKeys: { nonCopilotUserSelectable: true },
+			contextKeys: { nonCopilotUserSelectable: true }
 		});
 		await flush();
 
@@ -178,7 +187,7 @@ suite('HasByokModelsContribution', () => {
 		const store = disposables.add(new DisposableStore());
 		const scenario = createScenario(store, {
 			groups: [{ vendor: 'ollama', name: 'Ollama' }],
-			storage: { lastKnown: true },
+			storage: { lastKnown: true }
 		});
 
 		// Synchronously after construction, no signal has flipped yet but the optimistic value
@@ -190,7 +199,7 @@ suite('HasByokModelsContribution', () => {
 		const store = disposables.add(new DisposableStore());
 		const scenario = createScenario(store, {
 			groups: [{ vendor: 'ollama', name: 'Ollama' }],
-			storage: { lastKnown: true },
+			storage: { lastKnown: true }
 		});
 		await flush();
 
@@ -201,7 +210,7 @@ suite('HasByokModelsContribution', () => {
 		const store = disposables.add(new DisposableStore());
 		const scenario = createScenario(store, {
 			groups: [{ vendor: COPILOT_VENDOR_ID, name: 'Copilot' }],
-			storage: { lastKnown: true },
+			storage: { lastKnown: true }
 		});
 		await flush();
 
@@ -211,7 +220,7 @@ suite('HasByokModelsContribution', () => {
 	test('configured BYOK group is sufficient — extensions registered, no signal → result true', async () => {
 		const store = disposables.add(new DisposableStore());
 		const scenario = createScenario(store, {
-			groups: [{ vendor: 'ollama', name: 'Ollama' }],
+			groups: [{ vendor: 'ollama', name: 'Ollama' }]
 		});
 		await flush();
 
@@ -235,7 +244,7 @@ suite('HasByokModelsContribution', () => {
 			// The signal is on (e.g. the language-model cache still has a model whose underlying
 			// BYOK group was just removed) but no non-Copilot vendor group is configured anymore.
 			contextKeys: { nonCopilotUserSelectable: true },
-			storage: { lastKnown: true },
+			storage: { lastKnown: true }
 		});
 		await flush();
 
@@ -246,7 +255,7 @@ suite('HasByokModelsContribution', () => {
 		const store = disposables.add(new DisposableStore());
 		const scenario = createScenario(store, {
 			groups: [{ vendor: 'ollama', name: 'Ollama' }],
-			storage: { lastKnown: true },
+			storage: { lastKnown: true }
 		});
 		await flush();
 		assert.strictEqual(scenario.hasByokModels.get(), true);
@@ -261,7 +270,7 @@ suite('HasByokModelsContribution', () => {
 		const store = disposables.add(new DisposableStore());
 		const scenario = createScenario(store, {
 			groups: [{ vendor: 'ollama', name: 'Ollama' }],
-			contextKeys: { nonCopilotUserSelectable: true },
+			contextKeys: { nonCopilotUserSelectable: true }
 		});
 		await flush();
 		assert.strictEqual(scenario.hasByokModels.get(), true);
@@ -282,7 +291,7 @@ suite('HasByokModelsContribution', () => {
 		const store = disposables.add(new DisposableStore());
 		const scenario = createScenario(store, {
 			storage: { lastKnown: true },
-			deferConfigReady: true,
+			deferConfigReady: true
 		});
 		await flush();
 
@@ -301,7 +310,7 @@ suite('HasByokModelsContribution', () => {
 		const store = disposables.add(new DisposableStore());
 		const scenario = createScenario(store, {
 			storage: { lastKnown: true },
-			deferConfigReady: true,
+			deferConfigReady: true
 		});
 		await flush();
 		assert.strictEqual(scenario.hasByokModels.get(), true);

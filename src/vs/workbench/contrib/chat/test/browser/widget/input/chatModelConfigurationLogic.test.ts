@@ -13,13 +13,13 @@ import {
 	computeStoredConfiguration,
 	extractSchemaDefaults,
 	filterConfigurationToSchema,
-	resolveModelConfiguration,
+	resolveModelConfiguration
 } from '../../../../browser/widget/input/chatModelConfigurationLogic.js';
 
 const effortSchema: ILanguageModelConfigurationSchema = {
 	properties: {
 		thinkingEffort: { enum: ['low', 'medium', 'high'], default: 'medium' },
-		contextSize: { type: 'number' }, // no default
+		contextSize: { type: 'number' } // no default
 	}
 };
 
@@ -106,24 +106,32 @@ suite('chatModelConfigurationLogic', () => {
 		test('a started chat falls back to the default when its tier becomes unavailable', () => {
 			const tierSchema: ILanguageModelConfigurationSchema = {
 				type: 'object',
-				properties: { tier: { type: 'string', enum: ['balance', 'hydrafusion-max'], enumItemDisabled: [false, true], default: 'balance' } },
+				properties: { tier: { type: 'string', enum: ['balance', 'hydrafusion-max'], enumItemDisabled: [false, true], default: 'balance' } }
 			};
-			const applied = applyModelConfigurationDefaults({ tier: 'hydrafusion-max', [modelConfigurationSourceKey('tier')]: 'explicit' }, { tier: 'hydrafusion-max' }, tierSchema, ['tier']);
+			const applied = applyModelConfigurationDefaults(
+				{ tier: 'hydrafusion-max', [modelConfigurationSourceKey('tier')]: 'explicit' },
+				{ tier: 'hydrafusion-max' },
+				tierSchema,
+				['tier']
+			);
 			assert.strictEqual(applied.tier, 'balance');
 		});
 
 		test('drops an enum value the schema lists as unavailable', () => {
 			const tierSchema: ILanguageModelConfigurationSchema = {
 				type: 'object',
-				properties: { tier: { type: 'string', enum: ['balance', 'hydrafusion-max'], enumItemDisabled: [false, true], default: 'balance' } },
+				properties: { tier: { type: 'string', enum: ['balance', 'hydrafusion-max'], enumItemDisabled: [false, true], default: 'balance' } }
 			};
-			assert.deepStrictEqual({
-				available: filterConfigurationToSchema({ tier: 'balance' }, tierSchema),
-				unavailable: filterConfigurationToSchema({ tier: 'hydrafusion-max' }, tierSchema),
-			}, {
-				available: { tier: 'balance' },
-				unavailable: {},
-			});
+			assert.deepStrictEqual(
+				{
+					available: filterConfigurationToSchema({ tier: 'balance' }, tierSchema),
+					unavailable: filterConfigurationToSchema({ tier: 'hydrafusion-max' }, tierSchema)
+				},
+				{
+					available: { tier: 'balance' },
+					unavailable: {}
+				}
+			);
 		});
 
 		test('keeps values for non-enum properties (no constraint to validate)', () => {
@@ -143,11 +151,14 @@ suite('chatModelConfigurationLogic', () => {
 
 		test('drops values that do not match a declared primitive type', () => {
 			const schema: ILanguageModelConfigurationSchema = { properties: { contextSize: { type: 'number' }, label: { type: 'string' } } };
-			assert.deepStrictEqual([
-				filterConfigurationToSchema({ contextSize: 2000 }, schema),
-				filterConfigurationToSchema({ contextSize: 'banana' }, schema),
-				filterConfigurationToSchema({ label: 42 }, schema),
-			], [{ contextSize: 2000 }, {}, {}]);
+			assert.deepStrictEqual(
+				[
+					filterConfigurationToSchema({ contextSize: 2000 }, schema),
+					filterConfigurationToSchema({ contextSize: 'banana' }, schema),
+					filterConfigurationToSchema({ label: 42 }, schema)
+				],
+				[{ contextSize: 2000 }, {}, {}]
+			);
 		});
 
 		test('returns empty when the schema (or its properties) is missing', () => {

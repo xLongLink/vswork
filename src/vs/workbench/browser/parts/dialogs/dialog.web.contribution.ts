@@ -16,7 +16,6 @@ import { createBrowserAboutDialogDetails } from './dialog.js';
 import { IRemoteAgentService } from '../../../services/remote/common/remoteAgentService.js';
 
 export class DialogHandlerContribution extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.dialogHandler';
 
 	private readonly model: IDialogsModel;
@@ -28,18 +27,20 @@ export class DialogHandlerContribution extends Disposable implements IWorkbenchC
 		@IDialogService private dialogService: IDialogService,
 		@IInstantiationService instantiationService: IInstantiationService,
 		@IProductService private productService: IProductService,
-		@IRemoteAgentService private readonly remoteAgentService: IRemoteAgentService,
+		@IRemoteAgentService private readonly remoteAgentService: IRemoteAgentService
 	) {
 		super();
 
 		this.impl = new Lazy(() => instantiationService.createInstance(BrowserDialogHandler));
 		this.model = (this.dialogService as DialogService).model;
 
-		this._register(this.model.onWillShowDialog(() => {
-			if (!this.currentDialog) {
-				this.processDialogs();
-			}
-		}));
+		this._register(
+			this.model.onWillShowDialog(() => {
+				if (!this.currentDialog) {
+					this.processDialogs();
+				}
+			})
+		);
 
 		this.processDialogs();
 	}

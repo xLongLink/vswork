@@ -30,7 +30,6 @@ import { DesktopMainEditorPart } from './parts/desktopEditorPart.js';
 import { createMainWindowInstantiationService } from '../../workbench/services/sessions/browser/sessionHost.js';
 
 export class AgenticPaneCompositePartService extends Disposable implements IPaneCompositePartService {
-
 	declare readonly _serviceBrand: undefined;
 
 	private readonly _onDidPaneCompositeOpen = this._register(new Emitter<{ composite: IPaneComposite; viewContainerLocation: ViewContainerLocation }>());
@@ -47,7 +46,7 @@ export class AgenticPaneCompositePartService extends Disposable implements IPane
 	constructor(
 		@IInstantiationService instantiationService: IInstantiationService,
 		@IAgentWorkbenchLayoutService layoutService: IAgentWorkbenchLayoutService,
-		@IEditorGroupsService editorGroupsService: IEditorGroupsService,
+		@IEditorGroupsService editorGroupsService: IEditorGroupsService
 	) {
 		super();
 
@@ -65,9 +64,10 @@ export class AgenticPaneCompositePartService extends Disposable implements IPane
 
 		// In the desktop layout the auxiliary bar is owned by (docked inside)
 		// the editor part; share that instance instead of creating a separate one.
-		const auxiliaryBarPart = layoutService.agentWorkbenchLayout === AgentWorkbenchLayout.Desktop
-			? (editorGroupsService.mainPart as DesktopMainEditorPart).auxiliaryBar
-			: createMainPart(isPhoneLayout ? MobileAuxiliaryBarPart : AuxiliaryBarPart);
+		const auxiliaryBarPart =
+			layoutService.agentWorkbenchLayout === AgentWorkbenchLayout.Desktop
+				? (editorGroupsService.mainPart as DesktopMainEditorPart).auxiliaryBar
+				: createMainPart(isPhoneLayout ? MobileAuxiliaryBarPart : AuxiliaryBarPart);
 		this.registerPart(ViewContainerLocation.AuxiliaryBar, auxiliaryBarPart);
 	}
 
@@ -137,7 +137,6 @@ export class AgenticPaneCompositePartService extends Disposable implements IPane
 	private getPartByLocation(viewContainerLocation: ViewContainerLocation): IPaneCompositePart {
 		return assertReturnsDefined(this.paneCompositeParts.get(viewContainerLocation));
 	}
-
 }
 
 registerSingleton(IPaneCompositePartService, AgenticPaneCompositePartService, InstantiationType.Delayed);

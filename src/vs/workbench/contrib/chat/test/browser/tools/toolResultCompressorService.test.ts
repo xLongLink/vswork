@@ -19,7 +19,9 @@ const TOOL = 'run_in_terminal';
 
 class CapturingLogService extends NullLogService {
 	public readonly warnings: string[] = [];
-	override warn(msg: string): void { this.warnings.push(msg); }
+	override warn(msg: string): void {
+		this.warnings.push(msg);
+	}
 }
 
 function makeService(opts: { enabled: boolean; log?: ILogService }): ToolResultCompressorService {
@@ -38,7 +40,7 @@ const replaceWithFooFilter: IToolResultFilter = {
 	id: 'test.replaceWithFoo',
 	toolIds: [TOOL],
 	matches: () => true,
-	apply: () => ({ text: 'foo', compressed: true }),
+	apply: () => ({ text: 'foo', compressed: true })
 };
 
 function textResult(...values: string[]): IToolResult {
@@ -67,7 +69,7 @@ suite('ToolResultCompressorService', () => {
 			id: 'no-match',
 			toolIds: [TOOL],
 			matches: () => false,
-			apply: () => ({ text: 'foo', compressed: true }),
+			apply: () => ({ text: 'foo', compressed: true })
 		});
 		strictEqual(svc.maybeCompress(TOOL, {}, textResult(longText('hello'))), undefined);
 	});
@@ -80,7 +82,10 @@ suite('ToolResultCompressorService', () => {
 			id: 'thrower',
 			toolIds: [TOOL],
 			matches: () => true,
-			apply: () => { calls++; throw new Error('boom'); },
+			apply: () => {
+				calls++;
+				throw new Error('boom');
+			}
 		});
 		svc.registerFilter(replaceWithFooFilter);
 		const out = svc.maybeCompress(TOOL, {}, textResult(longText('a'), longText('b'), longText('c')));

@@ -20,7 +20,14 @@ import { IThemeService } from '../../../../../platform/theme/common/themeService
 import { TestColorTheme } from '../../../../../platform/theme/test/common/testThemeService.js';
 import { InlineEditsOnboardingExperience } from '../../browser/view/inlineEdits/inlineEditsNewUsers.js';
 import { InlineSuggestionsView } from '../../browser/view/inlineSuggestionsView.js';
-import { AnnotatedText, InlineEditContext, IWithAsyncTestCodeEditorAndInlineCompletionsModel, MockInlineCompletionsProvider, MockSearchReplaceCompletionsProvider, withAsyncTestCodeEditorAndInlineCompletionsModel } from './utils.js';
+import {
+	AnnotatedText,
+	InlineEditContext,
+	IWithAsyncTestCodeEditorAndInlineCompletionsModel,
+	MockInlineCompletionsProvider,
+	MockSearchReplaceCompletionsProvider,
+	withAsyncTestCodeEditorAndInlineCompletionsModel
+} from './utils.js';
 
 suite('Inline Edits', () => {
 	ensureNoDisposablesAreLeakedInTestSuite();
@@ -30,9 +37,12 @@ suite('Inline Edits', () => {
 		test(`inline edit gutter menu: ${showInlineEditMenu}`, async () => {
 			const provider = new MockInlineCompletionsProvider();
 			const didShow = new DeferredPromise<void>();
-			sinon.stub(provider, 'handleItemDidShow').callsFake(() => { void didShow.complete(); });
+			sinon.stub(provider, 'handleItemDidShow').callsFake(() => {
+				void didShow.complete();
+			});
 			provider.setReturnValue({ insertText: 'replacement', isInlineEdit: true, showInlineEditMenu });
-			await withAsyncTestCodeEditorAndInlineCompletionsModel('original',
+			await withAsyncTestCodeEditorAndInlineCompletionsModel(
+				'original',
 				{ fakeClock: true, provider, inlineSuggest: { enabled: true } },
 				async ({ model, editor, instantiationService, store }) => {
 					await model.trigger();
@@ -41,14 +51,15 @@ suite('Inline Edits', () => {
 					const theme = new TestColorTheme();
 					sinon.stub(theme, 'getColor').callsFake(color => getColorRegistry().resolveDefaultColor(color, theme));
 					sinon.stub(instantiationService.get(IThemeService), 'getColorTheme').returns(theme);
-					instantiationService.stubInstance(InlineEditsOnboardingExperience, { dispose() { } });
+					instantiationService.stubInstance(InlineEditsOnboardingExperience, { dispose() {} });
 					const isHovered = observableValue('hover', false);
 					sinon.stub(instantiationService.get(IUserInteractionService), 'createHoverTracker').returns(isHovered);
 					sinon.stub(instantiationService.get(IAccessibilityService), 'isMotionReduced').returns(false);
 					const addOverlayWidget = sinon.spy(editor, 'addOverlayWidget');
 					store.add(new InlineSuggestionsView(editor, constObservable(model), observableValue('focus', false), instantiationService));
 					assert.strictEqual(model.state.get()?.kind, 'inlineEdit');
-					const indicator = addOverlayWidget.args.map(([widget]) => widget.getDomNode())
+					const indicator = addOverlayWidget.args
+						.map(([widget]) => widget.getDomNode())
 						.find(node => node.classList.contains('inline-edits-view-gutter-indicator'));
 					assert.ok(indicator);
 					assert.strictEqual(indicator.querySelector('.icon') !== null, showInlineEditMenu !== false);
@@ -68,7 +79,8 @@ suite('Inline Edits', () => {
 		test(`long-distance preview gutter menu: ${showInlineEditMenu}`, async () => {
 			const provider = new MockInlineCompletionsProvider();
 			provider.setReturnValue({ insertText: 'replacement', isInlineEdit: true, showInlineEditMenu });
-			await withAsyncTestCodeEditorAndInlineCompletionsModel('original\n'.repeat(60),
+			await withAsyncTestCodeEditorAndInlineCompletionsModel(
+				'original\n'.repeat(60),
 				{ fakeClock: true, provider, inlineSuggest: { enabled: true } },
 				async ({ model, editor, instantiationService, store }) => {
 					await model.trigger();
@@ -80,19 +92,22 @@ suite('Inline Edits', () => {
 					const state = model.state.get();
 					assert.strictEqual(state?.kind, 'inlineEdit');
 					const textModel = editor.getModel()!;
-					const preview = store.add(instantiationService.createInstance(LongDistancePreviewEditor,
-						textModel,
-						constObservable({
-							nextCursorPosition: new Position(50, 1),
-							diff: [],
-							model: SimpleInlineSuggestModel.fromInlineCompletionModel(model),
-							inlineSuggestInfo: InlineSuggestionGutterMenuData.fromInlineSuggestion(state.inlineSuggestion),
-							showInlineEditMenu,
-							target: TextModelValueReference.snapshot(textModel),
-						}),
-						editor,
-						constObservable(InlineEditTabAction.Jump),
-					));
+					const preview = store.add(
+						instantiationService.createInstance(
+							LongDistancePreviewEditor,
+							textModel,
+							constObservable({
+								nextCursorPosition: new Position(50, 1),
+								diff: [],
+								model: SimpleInlineSuggestModel.fromInlineCompletionModel(model),
+								inlineSuggestInfo: InlineSuggestionGutterMenuData.fromInlineSuggestion(state.inlineSuggestion),
+								showInlineEditMenu,
+								target: TextModelValueReference.snapshot(textModel)
+							}),
+							editor,
+							constObservable(InlineEditTabAction.Jump)
+						)
+					);
 					try {
 						assert.strictEqual(preview.previewEditor.getModel(), textModel);
 						const indicator = preview.previewEditor.getDomNode()!.querySelector('.inline-edits-view-gutter-indicator');
@@ -120,36 +135,37 @@ class Point {
 }
 `);
 
-	async function runTest(cb: (ctx: IWithAsyncTestCodeEditorAndInlineCompletionsModel, provider: MockSearchReplaceCompletionsProvider, view: InlineEditContext) => Promise<void>): Promise<void> {
+	async function runTest(
+		cb: (ctx: IWithAsyncTestCodeEditorAndInlineCompletionsModel, provider: MockSearchReplaceCompletionsProvider, view: InlineEditContext) => Promise<void>
+	): Promise<void> {
 		const provider = new MockSearchReplaceCompletionsProvider();
-		await withAsyncTestCodeEditorAndInlineCompletionsModel(val.value,
-			{ fakeClock: true, provider, inlineSuggest: { enabled: true } },
-			async (ctx) => {
-				const view = new InlineEditContext(ctx.model, ctx.editor);
-				ctx.store.add(view);
-				await cb(ctx, provider, view);
-			}
-		);
+		await withAsyncTestCodeEditorAndInlineCompletionsModel(val.value, { fakeClock: true, provider, inlineSuggest: { enabled: true } }, async ctx => {
+			const view = new InlineEditContext(ctx.model, ctx.editor);
+			ctx.store.add(view);
+			await cb(ctx, provider, view);
+		});
 	}
 
 	test('Can Accept Inline Edit', async function () {
 		await runTest(async ({ context, model, editor, editorViewModel }, provider, view) => {
-			provider.add(`getLength2D(): number {
+			provider.add(
+				`getLength2D(): number {
 		return Math.sqrt(this.x * this.x + this.y * this.y);
-	}`, `getLength3D(): number {
+	}`,
+				`getLength3D(): number {
 		return Math.sqrt(this.x * this.x + this.y * this.y + this.z * this.z);
-	}`);
+	}`
+			);
 
 			await model.trigger();
 			await timeout(10000);
-			assert.deepStrictEqual(view.getAndClearViewStates(), ([
-				undefined,
-				'\n\tget❰Length2↦Length3❱D(): numbe...\n...y * this.y❰ + th...his.z❱);\n'
-			]));
+			assert.deepStrictEqual(view.getAndClearViewStates(), [undefined, '\n\tget❰Length2↦Length3❱D(): numbe...\n...y * this.y❰ + th...his.z❱);\n']);
 
 			model.accept();
 
-			assert.deepStrictEqual(editor.getValue(), `
+			assert.deepStrictEqual(
+				editor.getValue(),
+				`
 class Point {
 	constructor(public x: number, public y: number) {}
 
@@ -161,35 +177,32 @@ class Point {
 		return Ü;
 	}
 }
-`);
+`
+			);
 		});
 	});
 
 	test('Can Type Inline Edit', async function () {
 		await runTest(async ({ context, model, editor, editorViewModel }, provider, view) => {
-			provider.add(`getLength2D(): number {
+			provider.add(
+				`getLength2D(): number {
 		return Math.sqrt(this.x * this.x + this.y * this.y);
-	}`, `getLength3D(): number {
+	}`,
+				`getLength3D(): number {
 		return Math.sqrt(this.x * this.x + this.y * this.y + this.z * this.z);
-	}`);
+	}`
+			);
 			await model.trigger();
 			await timeout(10000);
-			assert.deepStrictEqual(view.getAndClearViewStates(), ([
-				undefined,
-				'\n\tget❰Length2↦Length3❱D(): numbe...\n...y * this.y❰ + th...his.z❱);\n'
-			]));
+			assert.deepStrictEqual(view.getAndClearViewStates(), [undefined, '\n\tget❰Length2↦Length3❱D(): numbe...\n...y * this.y❰ + th...his.z❱);\n']);
 
 			editor.setPosition(val.getMarkerPosition(1));
 			editorViewModel.type(' + t');
 
-			assert.deepStrictEqual(view.getAndClearViewStates(), ([
-				'\n\tget❰Length2↦Length3❱D(): numbe...\n...this.y + t❰his.z...his.z❱);\n'
-			]));
+			assert.deepStrictEqual(view.getAndClearViewStates(), ['\n\tget❰Length2↦Length3❱D(): numbe...\n...this.y + t❰his.z...his.z❱);\n']);
 
 			editorViewModel.type('his.z * this.z');
-			assert.deepStrictEqual(view.getAndClearViewStates(), ([
-				'\n\tget❰Length2↦Length3❱D(): numbe...'
-			]));
+			assert.deepStrictEqual(view.getAndClearViewStates(), ['\n\tget❰Length2↦Length3❱D(): numbe...']);
 		});
 	});
 
@@ -198,44 +211,35 @@ class Point {
 			provider.add('Ü', '{x: this.x, y: this.y}');
 			await model.trigger();
 			await timeout(10000);
-			assert.deepStrictEqual(view.getAndClearViewStates(), ([
-				undefined,
-				'...\n\t\treturn ❰Ü↦{x: t...is.y}❱;\n'
-			]));
+			assert.deepStrictEqual(view.getAndClearViewStates(), [undefined, '...\n\t\treturn ❰Ü↦{x: t...is.y}❱;\n']);
 			editor.setPosition(val.getMarkerPosition(2));
 			editorViewModel.type('{');
 
-			assert.deepStrictEqual(view.getAndClearViewStates(), ([
-				'...\t\treturn {❰Ü↦x: th...is.y}❱;\n'
-			]));
+			assert.deepStrictEqual(view.getAndClearViewStates(), ['...\t\treturn {❰Ü↦x: th...is.y}❱;\n']);
 		});
 	});
 
 	test('Inline Edit Stays On Unrelated Edit', async function () {
 		await runTest(async ({ context, model, editor, editorViewModel }, provider, view) => {
-			provider.add(`getLength2D(): number {
+			provider.add(
+				`getLength2D(): number {
 		return Math.sqrt(this.x * this.x + this.y * this.y);
-	}`, `getLength3D(): number {
+	}`,
+				`getLength3D(): number {
 		return Math.sqrt(this.x * this.x + this.y * this.y + this.z * this.z);
-	}`);
+	}`
+			);
 			await model.trigger();
 			await timeout(10000);
-			assert.deepStrictEqual(view.getAndClearViewStates(), ([
-				undefined,
-				'\n\tget❰Length2↦Length3❱D(): numbe...\n...y * this.y❰ + th...his.z❱);\n'
-			]));
+			assert.deepStrictEqual(view.getAndClearViewStates(), [undefined, '\n\tget❰Length2↦Length3❱D(): numbe...\n...y * this.y❰ + th...his.z❱);\n']);
 
 			editor.setPosition(val.getMarkerPosition(0));
 			editorViewModel.type('/* */');
 
-			assert.deepStrictEqual(view.getAndClearViewStates(), ([
-				'\n\tget❰Length2↦Length3❱D(): numbe...\n...y * this.y❰ + th...his.z❱);\n'
-			]));
+			assert.deepStrictEqual(view.getAndClearViewStates(), ['\n\tget❰Length2↦Length3❱D(): numbe...\n...y * this.y❰ + th...his.z❱);\n']);
 
 			await timeout(10000);
-			assert.deepStrictEqual(view.getAndClearViewStates(), ([
-				undefined
-			]));
+			assert.deepStrictEqual(view.getAndClearViewStates(), [undefined]);
 		});
 	});
 });

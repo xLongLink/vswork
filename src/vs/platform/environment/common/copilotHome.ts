@@ -26,8 +26,5 @@ export function getCopilotMcpConfigurationPath(userHomePath: string, environment
 }
 
 export function getCopilotRootPaths(userHomePath: string, copilotHomePath: string): string[] {
-	return [...new Set([
-		copilotHomePath,
-		join(userHomePath, '.copilot'),
-	])];
+	return [...new Set([copilotHomePath, join(userHomePath, '.copilot')])];
 }

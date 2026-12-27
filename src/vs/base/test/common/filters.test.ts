@@ -3,7 +3,26 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 import assert from 'assert';
-import { anyScore, createMatches, emptyMatches, fuzzyScore, fuzzyScoreGraceful, fuzzyScoreGracefulAggressive, FuzzyScorer, IFilter, IMatch, matchesBaseContiguousSubString, matchesCamelCase, matchesContiguousSubString, matchesFuzzy, matchesPrefix, matchesStrictPrefix, matchesSubString, matchesWords, or } from '../../common/filters.js';
+import {
+	anyScore,
+	createMatches,
+	emptyMatches,
+	fuzzyScore,
+	fuzzyScoreGraceful,
+	fuzzyScoreGracefulAggressive,
+	FuzzyScorer,
+	IFilter,
+	IMatch,
+	matchesBaseContiguousSubString,
+	matchesCamelCase,
+	matchesContiguousSubString,
+	matchesFuzzy,
+	matchesPrefix,
+	matchesStrictPrefix,
+	matchesSubString,
+	matchesWords,
+	or
+} from '../../common/filters.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from './utils.js';
 
 function filterOk(filter: IFilter, word: string, wordToMatchAgainst: string, highlights?: { start: number; end: number }[]) {
@@ -27,9 +46,15 @@ suite('Filters', () => {
 			const second = filter('', '')!;
 			assert.strictEqual(first, emptyMatches);
 			assert.strictEqual(second, emptyMatches);
-			assert.throws(() => { first[0].start = 1; }, TypeError);
-			assert.throws(() => { first[0] = { start: 1, end: 2 }; }, TypeError);
-			assert.throws(() => { first.push({ start: 1, end: 2 }); }, TypeError);
+			assert.throws(() => {
+				first[0].start = 1;
+			}, TypeError);
+			assert.throws(() => {
+				first[0] = { start: 1, end: 2 };
+			}, TypeError);
+			assert.throws(() => {
+				first.push({ start: 1, end: 2 });
+			}, TypeError);
 			assert.deepStrictEqual(second, [{ start: 0, end: 0 }]);
 		}
 	});
@@ -38,8 +63,11 @@ suite('Filters', () => {
 		let filter: IFilter;
 		let counters: number[];
 		const newFilter = function (i: number, r: boolean): IFilter {
-			// eslint-disable-next-line local/code-no-any-casts
-			return function (): IMatch[] { counters[i]++; return r as any; };
+			return function (): IMatch[] {
+				counters[i]++;
+				// eslint-disable-next-line local/code-no-any-casts
+				return r as any;
+			};
 		};
 
 		counters = [0, 0];
@@ -95,9 +123,7 @@ suite('Filters', () => {
 		filterOk(matchesCamelCase, 'alpha', 'alphasomething', [{ start: 0, end: 5 }]);
 		filterNotOk(matchesCamelCase, 'alpha', 'alp');
 
-		filterOk(matchesCamelCase, 'c', 'CamelCaseRocks', [
-			{ start: 0, end: 1 }
-		]);
+		filterOk(matchesCamelCase, 'c', 'CamelCaseRocks', [{ start: 0, end: 1 }]);
 		filterOk(matchesCamelCase, 'cc', 'CamelCaseRocks', [
 			{ start: 0, end: 1 },
 			{ start: 5, end: 6 }
@@ -166,33 +192,17 @@ suite('Filters', () => {
 	});
 
 	test('matchesContiguousSubString', () => {
-		filterOk(matchesContiguousSubString, 'cela', 'cancelAnimationFrame()', [
-			{ start: 3, end: 7 }
-		]);
+		filterOk(matchesContiguousSubString, 'cela', 'cancelAnimationFrame()', [{ start: 3, end: 7 }]);
 	});
 
 	test('matchesBaseContiguousSubString', () => {
-		filterOk(matchesBaseContiguousSubString, 'cela', 'cancelAnimationFrame()', [
-			{ start: 3, end: 7 }
-		]);
-		filterOk(matchesBaseContiguousSubString, 'cafe', 'café', [
-			{ start: 0, end: 4 }
-		]);
-		filterOk(matchesBaseContiguousSubString, 'cafe', 'caféBar', [
-			{ start: 0, end: 4 }
-		]);
-		filterOk(matchesBaseContiguousSubString, 'resume', 'résumé', [
-			{ start: 0, end: 6 }
-		]);
-		filterOk(matchesBaseContiguousSubString, 'naïve', 'naïve', [
-			{ start: 0, end: 5 }
-		]);
-		filterOk(matchesBaseContiguousSubString, 'naive', 'naïve', [
-			{ start: 0, end: 5 }
-		]);
-		filterOk(matchesBaseContiguousSubString, 'aeou', 'àéöü', [
-			{ start: 0, end: 4 }
-		]);
+		filterOk(matchesBaseContiguousSubString, 'cela', 'cancelAnimationFrame()', [{ start: 3, end: 7 }]);
+		filterOk(matchesBaseContiguousSubString, 'cafe', 'café', [{ start: 0, end: 4 }]);
+		filterOk(matchesBaseContiguousSubString, 'cafe', 'caféBar', [{ start: 0, end: 4 }]);
+		filterOk(matchesBaseContiguousSubString, 'resume', 'résumé', [{ start: 0, end: 6 }]);
+		filterOk(matchesBaseContiguousSubString, 'naïve', 'naïve', [{ start: 0, end: 5 }]);
+		filterOk(matchesBaseContiguousSubString, 'naive', 'naïve', [{ start: 0, end: 5 }]);
+		filterOk(matchesBaseContiguousSubString, 'aeou', 'àéöü', [{ start: 0, end: 4 }]);
 	});
 
 	test('matchesSubString', () => {
@@ -201,13 +211,11 @@ suite('Filters', () => {
 			{ start: 9, end: 10 },
 			{ start: 18, end: 19 }
 		]);
-		filterOk(matchesSubString, 'abc', 'abcabc', [
-			{ start: 0, end: 3 },
-		]);
+		filterOk(matchesSubString, 'abc', 'abcabc', [{ start: 0, end: 3 }]);
 		filterOk(matchesSubString, 'abc', 'aaabbbccc', [
 			{ start: 0, end: 1 },
 			{ start: 3, end: 4 },
-			{ start: 6, end: 7 },
+			{ start: 6, end: 7 }
 		]);
 	});
 
@@ -225,21 +233,46 @@ suite('Filters', () => {
 		filterOk(matchesWords, 'AlPh', 'alPHA', [{ start: 0, end: 4 }]);
 		assert(matchesWords('Debug Console', 'Open: Debug Console'));
 
-		filterOk(matchesWords, 'gp', 'Git: Pull', [{ start: 0, end: 1 }, { start: 5, end: 6 }]);
-		filterOk(matchesWords, 'g p', 'Git: Pull', [{ start: 0, end: 1 }, { start: 5, end: 6 }]);
-		filterOk(matchesWords, 'gipu', 'Git: Pull', [{ start: 0, end: 2 }, { start: 5, end: 7 }]);
+		filterOk(matchesWords, 'gp', 'Git: Pull', [
+			{ start: 0, end: 1 },
+			{ start: 5, end: 6 }
+		]);
+		filterOk(matchesWords, 'g p', 'Git: Pull', [
+			{ start: 0, end: 1 },
+			{ start: 5, end: 6 }
+		]);
+		filterOk(matchesWords, 'gipu', 'Git: Pull', [
+			{ start: 0, end: 2 },
+			{ start: 5, end: 7 }
+		]);
 
-		filterOk(matchesWords, 'gp', 'Category: Git: Pull', [{ start: 10, end: 11 }, { start: 15, end: 16 }]);
-		filterOk(matchesWords, 'g p', 'Category: Git: Pull', [{ start: 10, end: 11 }, { start: 15, end: 16 }]);
-		filterOk(matchesWords, 'gipu', 'Category: Git: Pull', [{ start: 10, end: 12 }, { start: 15, end: 17 }]);
+		filterOk(matchesWords, 'gp', 'Category: Git: Pull', [
+			{ start: 10, end: 11 },
+			{ start: 15, end: 16 }
+		]);
+		filterOk(matchesWords, 'g p', 'Category: Git: Pull', [
+			{ start: 10, end: 11 },
+			{ start: 15, end: 16 }
+		]);
+		filterOk(matchesWords, 'gipu', 'Category: Git: Pull', [
+			{ start: 10, end: 12 },
+			{ start: 15, end: 17 }
+		]);
 
 		filterNotOk(matchesWords, 'it', 'Git: Pull');
 		filterNotOk(matchesWords, 'll', 'Git: Pull');
 
 		filterOk(matchesWords, 'git: プル', 'git: プル', [{ start: 0, end: 7 }]);
-		filterOk(matchesWords, 'git プル', 'git: プル', [{ start: 0, end: 3 }, { start: 5, end: 7 }]);
+		filterOk(matchesWords, 'git プル', 'git: プル', [
+			{ start: 0, end: 3 },
+			{ start: 5, end: 7 }
+		]);
 
-		filterOk(matchesWords, 'öäk', 'Öhm: Älles Klar', [{ start: 0, end: 1 }, { start: 5, end: 6 }, { start: 11, end: 12 }]);
+		filterOk(matchesWords, 'öäk', 'Öhm: Älles Klar', [
+			{ start: 0, end: 1 },
+			{ start: 5, end: 6 },
+			{ start: 11, end: 12 }
+		]);
 
 		// Handles issue #123915
 		filterOk(matchesWords, 'C++', 'C/C++: command', [{ start: 2, end: 5 }]);
@@ -264,7 +297,10 @@ suite('Filters', () => {
 		filterOk(matchesWords, 'foo:bar', 'foo:bar');
 
 		// Word separators, accented text, Korean alternate characters and contiguous mode
-		filterOk(matchesWords, 'git:pull', 'Git-Pull', [{ start: 0, end: 3 }, { start: 4, end: 8 }]);
+		filterOk(matchesWords, 'git:pull', 'Git-Pull', [
+			{ start: 0, end: 3 },
+			{ start: 4, end: 8 }
+		]);
 		filterOk(matchesWords, 'cafe', 'Café: Menu', [{ start: 0, end: 4 }]);
 		filterOk(matchesWords, 'café', 'Cafe: Menu', [{ start: 0, end: 4 }]);
 		filterOk(matchesWords, '한국', 'gksrnr', [{ start: 0, end: 6 }]);
@@ -282,7 +318,7 @@ suite('Filters', () => {
 			'editor.action.clipboardCopyAction',
 			'workbench.action.editor.changeLanguageMode',
 			'editor.action.smartSelect.expand',
-			'workbench.action.files.saveAll',
+			'workbench.action.files.saveAll'
 		];
 		for (let i = 0; i < 1000; i++) {
 			for (const t of targets) {
@@ -291,8 +327,17 @@ suite('Filters', () => {
 		}
 	});
 
-	function assertMatches(pattern: string, word: string, decoratedWord: string | undefined, filter: FuzzyScorer, opts: { patternPos?: number; wordPos?: number; firstMatchCanBeWeak?: boolean } = {}) {
-		const r = filter(pattern, pattern.toLowerCase(), opts.patternPos || 0, word, word.toLowerCase(), opts.wordPos || 0, { firstMatchCanBeWeak: opts.firstMatchCanBeWeak ?? false, boostFullMatch: true });
+	function assertMatches(
+		pattern: string,
+		word: string,
+		decoratedWord: string | undefined,
+		filter: FuzzyScorer,
+		opts: { patternPos?: number; wordPos?: number; firstMatchCanBeWeak?: boolean } = {}
+	) {
+		const r = filter(pattern, pattern.toLowerCase(), opts.patternPos || 0, word, word.toLowerCase(), opts.wordPos || 0, {
+			firstMatchCanBeWeak: opts.firstMatchCanBeWeak ?? false,
+			boostFullMatch: true
+		});
 		assert.ok(!decoratedWord === !r);
 		if (r) {
 			const matches = createMatches(r);
@@ -320,8 +365,8 @@ suite('Filters', () => {
 	});
 
 	test('fuzzyScore, #23190', function () {
-		assertMatches('c:\\do', '& \'C:\\Documents and Settings\'', '& \'^C^:^\\^D^ocuments and Settings\'', fuzzyScore);
-		assertMatches('c:\\do', '& \'c:\\Documents and Settings\'', '& \'^c^:^\\^D^ocuments and Settings\'', fuzzyScore);
+		assertMatches('c:\\do', `& 'C:\\Documents and Settings'`, `& '^C^:^\\^D^ocuments and Settings'`, fuzzyScore);
+		assertMatches('c:\\do', `& 'c:\\Documents and Settings'`, `& '^c^:^\\^D^ocuments and Settings'`, fuzzyScore);
 	});
 
 	test('fuzzyScore, #23581', function () {
@@ -397,7 +442,6 @@ suite('Filters', () => {
 	});
 
 	test('fuzzyScore (first match can be weak)', function () {
-
 		assertMatches('Three', 'HTMLHRElement', 'H^TML^H^R^El^ement', fuzzyScore, { firstMatchCanBeWeak: true });
 		assertMatches('tor', 'constructor', 'construc^t^o^r', fuzzyScore, { firstMatchCanBeWeak: true });
 		assertMatches('ur', 'constructor', 'constr^ucto^r', fuzzyScore, { firstMatchCanBeWeak: true });
@@ -405,7 +449,6 @@ suite('Filters', () => {
 	});
 
 	test('fuzzyScore, many matches', function () {
-
 		assertMatches(
 			'aaaaaa',
 			'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
@@ -415,20 +458,13 @@ suite('Filters', () => {
 	});
 
 	test('Freeze when fjfj -> jfjf, https://github.com/microsoft/vscode/issues/91807', function () {
-		assertMatches(
-			'jfjfj',
-			'fjfjfjfjfjfjfjfjfjfjfj',
-			undefined, fuzzyScore
-		);
-		assertMatches(
-			'jfjfjfjfjfjfjfjfjfj',
-			'fjfjfjfjfjfjfjfjfjfjfjfjfjfjfjfjfjfjfjfjfjfjfjfjfjfjfjfjfjfj',
-			undefined, fuzzyScore
-		);
+		assertMatches('jfjfj', 'fjfjfjfjfjfjfjfjfjfjfj', undefined, fuzzyScore);
+		assertMatches('jfjfjfjfjfjfjfjfjfj', 'fjfjfjfjfjfjfjfjfjfjfjfjfjfjfjfjfjfjfjfjfjfjfjfjfjfjfjfjfjfj', undefined, fuzzyScore);
 		assertMatches(
 			'jfjfjfjfjfjfjfjfjfjjfjfjfjfjfjfjfjfjfjjfjfjfjfjfjfjfjfjfjjfjfjfjfjfjfjfjfjfjjfjfjfjfjfjfjfjfjfjjfjfjfjfjfjfjfjfjfj',
 			'fjfjfjfjfjfjfjfjfjfjfjfjfjfjfjfjfjfjfjfjfjfjfjfjfjfjfjfjfjfjfjfjfjfjfjfjfjfjfjfjfjfjfjfjfjfjfjfjfjfjfjfjfjfjfjfjfjfjfjfj',
-			undefined, fuzzyScore
+			undefined,
+			fuzzyScore
 		);
 		assertMatches(
 			'jfjfjfjfjfjfjfjfjfj',
@@ -440,26 +476,16 @@ suite('Filters', () => {
 			'jfjfjfjfjfjfjfjfjfj',
 			'fjfjfjfjfjfjfjfjfjfjfjfjfjfjfjfjfjfjfjfjfjfjfjfjfjfjfjfjfjfj',
 			'f^j^f^j^f^j^f^j^f^j^f^j^f^j^f^j^f^j^f^jfjfjfjfjfjfjfjfjfjfjfjfjfjfjfjfjfjfjfjfj', // any match
-			fuzzyScore, { firstMatchCanBeWeak: true }
+			fuzzyScore,
+			{ firstMatchCanBeWeak: true }
 		);
 	});
 
 	test('fuzzyScore, issue #26423', function () {
-
 		assertMatches('baba', 'abababab', undefined, fuzzyScore);
 
-		assertMatches(
-			'fsfsfs',
-			'dsafdsafdsafdsafdsafdsafdsafasdfdsa',
-			undefined,
-			fuzzyScore
-		);
-		assertMatches(
-			'fsfsfsfsfsfsfsf',
-			'dsafdsafdsafdsafdsafdsafdsafasdfdsafdsafdsafdsafdsfdsafdsfdfdfasdnfdsajfndsjnafjndsajlknfdsa',
-			undefined,
-			fuzzyScore
-		);
+		assertMatches('fsfsfs', 'dsafdsafdsafdsafdsafdsafdsafasdfdsa', undefined, fuzzyScore);
+		assertMatches('fsfsfsfsfsfsfsf', 'dsafdsafdsafdsafdsafdsafdsafasdfdsafdsafdsafdsafdsfdsafdsfdfdfasdnfdsajfndsjnafjndsajlknfdsa', undefined, fuzzyScore);
 	});
 
 	test('Fuzzy IntelliSense matching vs Haxe metadata completion, #26995', function () {
@@ -471,14 +497,14 @@ suite('Filters', () => {
 		assertMatches('.', 'foo.bar', 'foo^.bar', fuzzyScore);
 	});
 
-	test('Cannot set property \'1\' of undefined, #26511', function () {
+	test(`Cannot set property '1' of undefined, #26511`, function () {
 		const word = new Array<void>(123).join('a');
 		const pattern = new Array<void>(120).join('a');
 		fuzzyScore(pattern, pattern.toLowerCase(), 0, word, word.toLowerCase(), 0);
 		assert.ok(true); // must not explode
 	});
 
-	test('Vscode 1.12 no longer obeys \'sortText\' in completion items (from language server), #26096', function () {
+	test(`Vscode 1.12 no longer obeys 'sortText' in completion items (from language server), #26096`, function () {
 		assertMatches('  ', '  group', undefined, fuzzyScore, { patternPos: 2 });
 		assertMatches('  g', '  group', '  ^group', fuzzyScore, { patternPos: 2 });
 		assertMatches('g', '  group', '  ^group', fuzzyScore);
@@ -490,7 +516,7 @@ suite('Filters', () => {
 		assertMatches('g', 'zzGroup', 'zz^Group', fuzzyScore);
 	});
 
-	test('patternPos isn\'t working correctly #79815', function () {
+	test(`patternPos isn't working correctly #79815`, function () {
 		assertMatches(':p'.substr(1), 'prop', '^prop', fuzzyScore, { patternPos: 0 });
 		assertMatches(':p', 'prop', '^prop', fuzzyScore, { patternPos: 1 });
 		assertMatches(':p', 'prop', undefined, fuzzyScore, { patternPos: 2 });
@@ -517,7 +543,6 @@ suite('Filters', () => {
 	}
 
 	test('topScore - fuzzyScore', function () {
-
 		assertTopScore(fuzzyScore, 'cons', 2, 'ArrayBufferConstructor', 'Console', 'console');
 		assertTopScore(fuzzyScore, 'Foo', 1, 'foo', 'Foo', 'foo');
 
@@ -542,7 +567,15 @@ suite('Filters', () => {
 		assertTopScore(fuzzyScore, 'workbench.sideb', 1, 'workbench.editor.defaultSideBySideLayout', 'workbench.sideBar.location');
 
 		// issue #11423
-		assertTopScore(fuzzyScore, 'editor.r', 2, 'diffEditor.renderSideBySide', 'editor.overviewRulerlanes', 'editor.renderControlCharacter', 'editor.renderWhitespace');
+		assertTopScore(
+			fuzzyScore,
+			'editor.r',
+			2,
+			'diffEditor.renderSideBySide',
+			'editor.overviewRulerlanes',
+			'editor.renderControlCharacter',
+			'editor.renderWhitespace'
+		);
 		// assertTopScore(fuzzyScore, 'editor.R', 1, 'diffEditor.renderSideBySide', 'editor.overviewRulerlanes', 'editor.renderControlCharacter', 'editor.renderWhitespace');
 		// assertTopScore(fuzzyScore, 'Editor.r', 0, 'diffEditor.renderSideBySide', 'editor.overviewRulerlanes', 'editor.renderControlCharacter', 'editor.renderWhitespace');
 
@@ -576,7 +609,6 @@ suite('Filters', () => {
 	});
 
 	test('fuzzyScoreGraceful', () => {
-
 		assertMatches('rlut', 'result', undefined, fuzzyScore);
 		assertMatches('rlut', 'result', '^res^u^l^t', fuzzyScoreGraceful);
 
@@ -651,8 +683,14 @@ suite('Filters', () => {
 
 		// also works with wordStart > 0 (https://github.com/microsoft/vscode/issues/187921)
 		const wordPrefix = '$(symbol-function) ';
-		aBoost = fuzzyScore(prefix, prefix, 0, `${wordPrefix}${a}`, `${wordPrefix}${a}`.toLowerCase(), wordPrefix.length, { boostFullMatch: true, firstMatchCanBeWeak: true });
-		bBoost = fuzzyScore(prefix, prefix, 0, `${wordPrefix}${b}`, `${wordPrefix}${b}`.toLowerCase(), wordPrefix.length, { boostFullMatch: true, firstMatchCanBeWeak: true });
+		aBoost = fuzzyScore(prefix, prefix, 0, `${wordPrefix}${a}`, `${wordPrefix}${a}`.toLowerCase(), wordPrefix.length, {
+			boostFullMatch: true,
+			firstMatchCanBeWeak: true
+		});
+		bBoost = fuzzyScore(prefix, prefix, 0, `${wordPrefix}${b}`, `${wordPrefix}${b}`.toLowerCase(), wordPrefix.length, {
+			boostFullMatch: true,
+			firstMatchCanBeWeak: true
+		});
 		assert.ok(aBoost);
 		assert.ok(bBoost);
 		assert.ok(aBoost[0] < bBoost[0]);
@@ -665,7 +703,6 @@ suite('Filters', () => {
 	});
 
 	test('Unexpected suggest highlighting ignores whole word match in favor of matching first letter#147423', function () {
-
 		assertMatches('i', 'machine/{id}', 'machine/{^id}', fuzzyScore);
 		assertMatches('ok', 'obobobf{ok}/user', '^obobobf{o^k}/user', fuzzyScore);
 	});

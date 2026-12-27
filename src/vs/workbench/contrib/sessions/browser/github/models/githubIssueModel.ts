@@ -85,7 +85,6 @@ export class GitHubIssueModelReferenceCollection extends ReferenceCollection<Git
 
 /** Issue metadata with polling and on-demand refresh throttled by {@link MIN_REFRESH_INTERVAL_MS}. */
 export class GitHubIssueModel extends Disposable {
-
 	private readonly _token = cancelOnDispose(this._store);
 	private readonly _issue = observableValue<IGitHubIssue | undefined>(this, undefined);
 	readonly issue: IObservable<IGitHubIssue | undefined> = this._issue;
@@ -104,20 +103,22 @@ export class GitHubIssueModel extends Disposable {
 		readonly repo: string,
 		readonly issueNumber: number,
 		private readonly _fetcher: GitHubIssueFetcher,
-		private readonly _logService: ILogService,
+		private readonly _logService: ILogService
 	) {
 		super();
 
 		this._pollScheduler = this._register(new RunOnceScheduler(() => this._poll(), DEFAULT_POLL_INTERVAL_MS));
-		this._register(_fetcher.client.onDidChange(() => {
-			const shouldRefresh = this._refreshPromise !== undefined || this._issue.get() !== undefined;
-			this._refreshPromise = undefined;
-			this._refreshedAt = undefined;
-			this._issue.set(undefined, undefined);
-			if (shouldRefresh) {
-				void this.refresh({ priority: 'background' });
-			}
-		}));
+		this._register(
+			_fetcher.client.onDidChange(() => {
+				const shouldRefresh = this._refreshPromise !== undefined || this._issue.get() !== undefined;
+				this._refreshPromise = undefined;
+				this._refreshedAt = undefined;
+				this._issue.set(undefined, undefined);
+				if (shouldRefresh) {
+					void this.refresh({ priority: 'background' });
+				}
+			})
+		);
 	}
 
 	/** Adopts the revalidation state of an earlier model for the same issue. */
@@ -130,9 +131,7 @@ export class GitHubIssueModel extends Disposable {
 
 	/** The revalidation state to hand to the next model for this issue, if any. */
 	snapshot(): IGitHubIssueSnapshot | undefined {
-		return this._refreshedAt !== undefined
-			? { issue: this._issue.get(), refreshedAt: this._refreshedAt }
-			: undefined;
+		return this._refreshedAt !== undefined ? { issue: this._issue.get(), refreshedAt: this._refreshedAt } : undefined;
 	}
 
 	/**

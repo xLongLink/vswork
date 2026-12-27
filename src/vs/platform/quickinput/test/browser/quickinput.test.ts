@@ -50,12 +50,15 @@ import { quickInputListFocusBackground, quickInputListFocusForeground, quickInpu
 // Sets up an `onShow` listener to allow us to wait until the quick pick is shown (useful when triggering an `accept()` right after launching a quick pick)
 // kick this off before you launch the picker and then await the promise returned after you launch the picker.
 async function setupWaitTilShownListener(controller: QuickInputController): Promise<void> {
-	const result = await raceTimeout(new Promise<boolean>(resolve => {
-		const event = controller.onShow(_ => {
-			event.dispose();
-			resolve(true);
-		});
-	}), 2000);
+	const result = await raceTimeout(
+		new Promise<boolean>(resolve => {
+			const event = controller.onShow(_ => {
+				event.dispose();
+				resolve(true);
+			});
+		}),
+		2000
+	);
 
 	if (!result) {
 		throw new Error('Cancelled');
@@ -75,15 +78,16 @@ const testQuickInputStyles: IQuickInputStyles = {
 		quickInputForeground: undefined,
 		quickInputTitleBackground: undefined,
 		widgetBorder: undefined,
-		widgetShadow: undefined,
+		widgetShadow: undefined
 	},
 	pickerGroup: {
 		pickerGroupBorder: undefined,
-		pickerGroupForeground: undefined,
+		pickerGroupForeground: undefined
 	}
 };
 
-suite('QuickInput', () => { // https://github.com/microsoft/vscode/issues/147543
+suite('QuickInput', () => {
+	// https://github.com/microsoft/vscode/issues/147543
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 	let controller: QuickInputController;
 	let fixture: HTMLElement;
@@ -109,25 +113,34 @@ suite('QuickInput', () => { // https://github.com/microsoft/vscode/issues/147543
 			_serviceBrand: undefined,
 			activeContainer: fixture,
 			onDidLayoutContainer: Event.None,
-			getContainer: () => fixture,
+			getContainer: () => fixture
 		});
 		instantiationService.stub(IContextViewService, store.add(instantiationService.createInstance(ContextViewService)));
 		instantiationService.stub(IContextKeyService, store.add(instantiationService.createInstance(ContextKeyService)));
 		instantiationService.stub(IKeybindingService, {
-			mightProducePrintableCharacter() { return false; },
-			softDispatch() { return NoMatchingKb; },
+			mightProducePrintableCharacter() {
+				return false;
+			},
+			softDispatch() {
+				return NoMatchingKb;
+			}
 		});
 
-		controller = store.add(instantiationService.createInstance(
-			QuickInputController,
-			{
+		controller = store.add(
+			instantiationService.createInstance(QuickInputController, {
 				container: fixture,
 				idPrefix: 'testQuickInput',
-				ignoreFocusOut() { return true; },
-				returnFocus() { },
-				backKeybindingLabel() { return undefined; },
-				setContextKey() { return undefined; },
-				linkOpenerDelegate(content) { },
+				ignoreFocusOut() {
+					return true;
+				},
+				returnFocus() {},
+				backKeybindingLabel() {
+					return undefined;
+				},
+				setContextKey() {
+					return undefined;
+				},
+				linkOpenerDelegate(content) {},
 				hoverDelegate: {
 					showHover(options, focus) {
 						return undefined;
@@ -147,15 +160,15 @@ suite('QuickInput', () => { // https://github.com/microsoft/vscode/issues/147543
 						quickInputForeground: undefined,
 						quickInputTitleBackground: undefined,
 						widgetBorder: undefined,
-						widgetShadow: undefined,
+						widgetShadow: undefined
 					},
 					pickerGroup: {
 						pickerGroupBorder: undefined,
-						pickerGroupForeground: undefined,
+						pickerGroupForeground: undefined
 					}
 				}
-			}
-		));
+			})
+		);
 
 		// initial layout
 		controller.layout({ height: 20, width: 40 }, 0);
@@ -174,7 +187,7 @@ suite('QuickInput', () => { // https://github.com/microsoft/vscode/issues/147543
 			onDidLayoutActiveContainer: Event.None,
 			onDidChangeActiveContainer: Event.None,
 			getContainer: () => fixture,
-			focus() { },
+			focus() {}
 		});
 		instantiationService.stub(IHoverService, NullHoverService);
 		instantiationService.stub(IOpenerService, { open: async () => true });
@@ -188,7 +201,7 @@ suite('QuickInput', () => { // https://github.com/microsoft/vscode/issues/147543
 			'list-activeSelectionBackground': '#e8e8e8',
 			'list-activeSelectionForeground': '#000000',
 			'list-activeSelectionIconForeground': '#000000',
-			'charts-yellow': '#b69500',
+			'charts-yellow': '#b69500'
 		})) {
 			fixture.style.setProperty(`--vscode-${id}`, value);
 		}
@@ -196,7 +209,7 @@ suite('QuickInput', () => { // https://github.com/microsoft/vscode/issues/147543
 		const picker = store.add(service.createQuickTree());
 		picker.setItemTree([
 			{ label: '$(check) First match', iconClass: 'codicon codicon-check', iconColor: { id: 'charts.yellow' } },
-			{ label: '$(check) Second match', iconClass: 'codicon codicon-check', iconColor: { id: 'charts.yellow' } },
+			{ label: '$(check) Second match', iconClass: 'codicon codicon-check', iconColor: { id: 'charts.yellow' } }
 		]);
 		picker.show();
 		picker.value = 'match';
@@ -209,7 +222,7 @@ suite('QuickInput', () => { // https://github.com/microsoft/vscode/issues/147543
 				background: mainWindow.getComputedStyle(row).backgroundColor,
 				label: mainWindow.getComputedStyle(row.querySelector<HTMLElement>('.label-name')!).color,
 				icons: Array.from(row.querySelectorAll<HTMLElement>('.codicon'), icon => mainWindow.getComputedStyle(icon).color),
-				match: mainWindow.getComputedStyle(row.querySelector<HTMLElement>('.highlight')!).color,
+				match: mainWindow.getComputedStyle(row.querySelector<HTMLElement>('.highlight')!).color
 			};
 		};
 		picker.focus(QuickPickFocus.First);
@@ -226,15 +239,18 @@ suite('QuickInput', () => { // https://github.com/microsoft/vscode/issues/147543
 			background: 'rgb(0, 95, 184)',
 			label: 'rgb(255, 255, 255)',
 			icons: ['rgb(255, 255, 255)', 'rgb(255, 255, 255)'],
-			match: 'rgb(255, 255, 255)',
+			match: 'rgb(255, 255, 255)'
 		};
 
-		assert.deepStrictEqual({ first, last, hovered, inactive }, {
-			first: selectedColors,
-			last: selectedColors,
-			hovered: selectedColors,
-			inactive: { ...selectedColors, keyboardFocus: false },
-		});
+		assert.deepStrictEqual(
+			{ first, last, hovered, inactive },
+			{
+				first: selectedColors,
+				last: selectedColors,
+				hovered: selectedColors,
+				inactive: { ...selectedColors, keyboardFocus: false }
+			}
+		);
 	});
 
 	for (const kind of ['list', 'tree'] as const) {
@@ -250,12 +266,12 @@ suite('QuickInput', () => { // https://github.com/microsoft/vscode/issues/147543
 					listFocusBackground: quickInputListFocusBackground,
 					listInactiveFocusBackground: quickInputListFocusBackground,
 					listInactiveSelectionForeground: quickInputListFocusForeground,
-					listInactiveSelectionBackground: quickInputListFocusBackground,
-				}),
+					listInactiveSelectionBackground: quickInputListFocusBackground
+				})
 			});
 			const items = [
 				{ id: 'first', label: 'First', iconClass: 'codicon codicon-check', iconColor: { id: 'charts.yellow' } },
-				{ id: 'second', label: 'Second', iconClass: 'codicon codicon-check', iconColor: { id: 'charts.yellow' } },
+				{ id: 'second', label: 'Second', iconClass: 'codicon codicon-check', iconColor: { id: 'charts.yellow' } }
 			];
 			const picker = store.add(kind === 'list' ? controller.createQuickPick() : controller.createQuickTree());
 			if (picker.type === QuickInputType.QuickTree) {
@@ -265,17 +281,18 @@ suite('QuickInput', () => { // https://github.com/microsoft/vscode/issues/147543
 			}
 			picker.show();
 			fixture.style.setProperty('--vscode-charts-yellow', '#b69500');
-			const colors = () => Array.from(fixture.querySelectorAll<HTMLElement>(`.quick-input-${kind} .monaco-list-row`), row => ({
-				focused: row.classList.contains('focused'),
-				label: mainWindow.getComputedStyle(row.querySelector<HTMLElement>('.label-name')!).color,
-				icon: mainWindow.getComputedStyle(row.querySelector<HTMLElement>(`.quick-input-${kind}-icon`)!).color,
-			}));
+			const colors = () =>
+				Array.from(fixture.querySelectorAll<HTMLElement>(`.quick-input-${kind} .monaco-list-row`), row => ({
+					focused: row.classList.contains('focused'),
+					label: mainWindow.getComputedStyle(row.querySelector<HTMLElement>('.label-name')!).color,
+					icon: mainWindow.getComputedStyle(row.querySelector<HTMLElement>(`.quick-input-${kind}-icon`)!).color
+				}));
 			const states = [];
 			for (const [foreground, background, rest] of [
 				['#ffffff', '#0069cc', '#202020'],
 				['#ffffff', '#297aa0', '#bfbfbf'],
 				['#ffffff', '#000000', '#ffffff'],
-				['#000000', '#ffffff', '#000000'],
+				['#000000', '#ffffff', '#000000']
 			]) {
 				fixture.style.setProperty('--vscode-quickInput-foreground', rest);
 				fixture.style.setProperty('--vscode-quickInputList-focusForeground', foreground);
@@ -289,15 +306,24 @@ suite('QuickInput', () => { // https://github.com/microsoft/vscode/issues/147543
 				const second = colors();
 				states.push({ first, second });
 			}
-			assert.deepStrictEqual(states, [
-				['rgb(255, 255, 255)', 'rgb(32, 32, 32)'],
-				['rgb(255, 255, 255)', 'rgb(191, 191, 191)'],
-				['rgb(255, 255, 255)', 'rgb(255, 255, 255)'],
-				['rgb(0, 0, 0)', 'rgb(0, 0, 0)'],
-			].map(([focused, rest]) => ({
-				first: [{ focused: true, label: focused, icon: focused }, { focused: false, label: rest, icon: 'rgb(182, 149, 0)' }],
-				second: [{ focused: false, label: rest, icon: 'rgb(182, 149, 0)' }, { focused: true, label: focused, icon: focused }],
-			})));
+			assert.deepStrictEqual(
+				states,
+				[
+					['rgb(255, 255, 255)', 'rgb(32, 32, 32)'],
+					['rgb(255, 255, 255)', 'rgb(191, 191, 191)'],
+					['rgb(255, 255, 255)', 'rgb(255, 255, 255)'],
+					['rgb(0, 0, 0)', 'rgb(0, 0, 0)']
+				].map(([focused, rest]) => ({
+					first: [
+						{ focused: true, label: focused, icon: focused },
+						{ focused: false, label: rest, icon: 'rgb(182, 149, 0)' }
+					],
+					second: [
+						{ focused: false, label: rest, icon: 'rgb(182, 149, 0)' },
+						{ focused: true, label: focused, icon: focused }
+					]
+				}))
+			);
 
 			fixture.style.setProperty('--vscode-quickInputList-focusIconForeground', '#00ff00');
 			const overridden = colors()[1].icon;
@@ -315,12 +341,12 @@ suite('QuickInput', () => { // https://github.com/microsoft/vscode/issues/147543
 				list: {
 					...unthemedListStyles,
 					listFocusBackground: '#005fb8',
-					listInactiveFocusBackground: '#005fb8',
-				},
+					listInactiveFocusBackground: '#005fb8'
+				}
 			});
 			const items = [
 				{ label: 'First match', description: 'Match description' },
-				{ label: 'Second match', description: 'Match description' },
+				{ label: 'Second match', description: 'Match description' }
 			];
 			const picker = store.add(kind === 'list' ? controller.createQuickPick() : controller.createQuickTree());
 			if (picker.type === QuickInputType.QuickTree) {
@@ -331,19 +357,33 @@ suite('QuickInput', () => { // https://github.com/microsoft/vscode/issues/147543
 			picker.matchOnDescription = true;
 			picker.show();
 			picker.value = 'match';
-			const colors = () => Array.from(fixture.querySelectorAll<HTMLElement>(`.quick-input-${kind} .monaco-list-row`), row =>
-				Array.from(row.querySelectorAll<HTMLElement>('.highlight'), highlight => mainWindow.getComputedStyle(highlight).color));
+			const colors = () =>
+				Array.from(fixture.querySelectorAll<HTMLElement>(`.quick-input-${kind} .monaco-list-row`), row =>
+					Array.from(row.querySelectorAll<HTMLElement>('.highlight'), highlight => mainWindow.getComputedStyle(highlight).color)
+				);
 			picker.focus(QuickPickFocus.First);
 			const first = colors();
 			picker.focus(QuickPickFocus.Last);
 			const last = colors();
 			fixture.style.setProperty('--vscode-quickInputList-focusHighlightForeground', '#00ff00');
 
-			assert.deepStrictEqual({ first, last, customized: colors() }, {
-				first: [['rgb(255, 255, 255)', 'rgb(255, 255, 255)'], ['rgb(0, 102, 191)', 'rgb(0, 102, 191)']],
-				last: [['rgb(0, 102, 191)', 'rgb(0, 102, 191)'], ['rgb(255, 255, 255)', 'rgb(255, 255, 255)']],
-				customized: [['rgb(0, 102, 191)', 'rgb(0, 102, 191)'], ['rgb(0, 255, 0)', 'rgb(0, 255, 0)']],
-			});
+			assert.deepStrictEqual(
+				{ first, last, customized: colors() },
+				{
+					first: [
+						['rgb(255, 255, 255)', 'rgb(255, 255, 255)'],
+						['rgb(0, 102, 191)', 'rgb(0, 102, 191)']
+					],
+					last: [
+						['rgb(0, 102, 191)', 'rgb(0, 102, 191)'],
+						['rgb(255, 255, 255)', 'rgb(255, 255, 255)']
+					],
+					customized: [
+						['rgb(0, 102, 191)', 'rgb(0, 102, 191)'],
+						['rgb(0, 255, 0)', 'rgb(0, 255, 0)']
+					]
+				}
+			);
 		});
 	}
 
@@ -391,11 +431,14 @@ suite('QuickInput', () => { // https://github.com/microsoft/vscode/issues/147543
 		picker.show();
 
 		// A temporary select-all replaces X11 PRIMARY even if the final selection is collapsed.
-		assert.deepStrictEqual({
-			selectedAll: selectAll.called,
-			focused: mainWindow.document.activeElement === input,
-			selection: picker.valueSelection,
-		}, { selectedAll: false, focused: true, selection: [1, 1] });
+		assert.deepStrictEqual(
+			{
+				selectedAll: selectAll.called,
+				focused: mainWindow.document.activeElement === input,
+				selection: picker.valueSelection
+			},
+			{ selectedAll: false, focused: true, selection: [1, 1] }
+		);
 	});
 
 	test('removes its widget from the container when disposed', () => {
@@ -404,7 +447,10 @@ suite('QuickInput', () => { // https://github.com/microsoft/vscode/issues/147543
 		pick.hide();
 		const attachedBefore = fixture.querySelectorAll('.quick-input-widget').length;
 		controller.dispose();
-		assert.deepStrictEqual({ attachedBefore, attachedAfter: fixture.querySelectorAll('.quick-input-widget').length }, { attachedBefore: 1, attachedAfter: 0 });
+		assert.deepStrictEqual(
+			{ attachedBefore, attachedAfter: fixture.querySelectorAll('.quick-input-widget').length },
+			{ attachedBefore: 1, attachedAfter: 0 }
+		);
 	});
 
 	test('custom content is exclusive to QuickWidget and cleared when switching controls', () => {
@@ -412,17 +458,16 @@ suite('QuickInput', () => { // https://github.com/microsoft/vscode/issues/147543
 		const content = mainWindow.document.createElement('div');
 		widget.widget = content;
 		widget.show();
-		const controls = [
-			store.add(controller.createQuickPick()),
-			store.add(controller.createInputBox()),
-			store.add(controller.createQuickTree()),
-		];
+		const controls = [store.add(controller.createQuickPick()), store.add(controller.createInputBox()), store.add(controller.createQuickTree())];
 		const states = controls.map(control => {
 			widget.show();
 			control.show();
 			return { supportsWidget: Reflect.has(control, 'widget'), contentAttached: content.isConnected };
 		});
-		assert.deepStrictEqual(states, controls.map(() => ({ supportsWidget: false, contentAttached: false })));
+		assert.deepStrictEqual(
+			states,
+			controls.map(() => ({ supportsWidget: false, contentAttached: false }))
+		);
 	});
 
 	test('quick tree checkbox clicks retain focus and selection when listeners replace items', () => {
@@ -431,11 +476,13 @@ suite('QuickInput', () => { // https://github.com/microsoft/vscode/issues/147543
 		picker.sortByLabel = false;
 		picker.setItemTree([
 			{ id: 'first', label: 'First', checked: false },
-			{ id: 'second', label: 'Second', checked: false },
+			{ id: 'second', label: 'Second', checked: false }
 		]);
-		store.add(picker.onDidChangeCheckboxState(() => {
-			picker.setItemTree(picker.itemTree.map(item => ({ ...item })));
-		}));
+		store.add(
+			picker.onDidChangeCheckboxState(() => {
+				picker.setItemTree(picker.itemTree.map(item => ({ ...item })));
+			})
+		);
 		picker.show();
 		const list = fixture.querySelector<HTMLElement>('.quick-input-tree > .monaco-list')!;
 		const tree = getRegisteredLists().find(widget => widget.getHTMLElement() === list);
@@ -444,25 +491,33 @@ suite('QuickInput', () => { // https://github.com/microsoft/vscode/issues/147543
 		}
 		fixture.querySelectorAll<HTMLElement>('.quick-input-tree-entry .monaco-checkbox')[1].click();
 		const replacement = picker.itemTree[1];
-		assert.deepStrictEqual({
-			checked: picker.checkedLeafItems.map(item => item.id),
-			focused: tree.getFocus()[0] === replacement,
-			selected: tree.getSelection()[0] === replacement,
-		}, { checked: ['second'], focused: true, selected: true });
+		assert.deepStrictEqual(
+			{
+				checked: picker.checkedLeafItems.map(item => item.id),
+				focused: tree.getFocus()[0] === replacement,
+				selected: tree.getSelection()[0] === replacement
+			},
+			{ checked: ['second'], focused: true, selected: true }
+		);
 	});
 
 	test('quick tree active items follow the tree focus when the focused item is removed', () => {
 		controller.layout({ height: 500, width: 600 }, 0);
 		const picker = store.add(controller.createQuickTree());
 		picker.sortByLabel = false;
-		picker.setItemTree([
-			{ id: 'server', label: 'Server', children: [{ id: 'update', label: 'Update' }] },
-		]);
+		picker.setItemTree([{ id: 'server', label: 'Server', children: [{ id: 'update', label: 'Update' }] }]);
 		picker.show();
 		picker.focus(QuickPickFocus.Last);
 		const before = picker.activeItems.map(item => item.id);
 		picker.setItemTree([
-			{ id: 'server', label: 'Server', children: [{ id: 'first', label: 'First' }, { id: 'second', label: 'Second' }] },
+			{
+				id: 'server',
+				label: 'Server',
+				children: [
+					{ id: 'first', label: 'First' },
+					{ id: 'second', label: 'Second' }
+				]
+			}
 		]);
 		assert.deepStrictEqual({ before, after: picker.activeItems.map(item => item.id) }, { before: ['update'], after: [] });
 	});
@@ -477,10 +532,13 @@ suite('QuickInput', () => { // https://github.com/microsoft/vscode/issues/147543
 		const focusedDuringUpdate = mainWindow.document.activeElement === content;
 		picker.hide();
 		picker.show();
-		assert.deepStrictEqual({
-			focusedDuringUpdate,
-			reattached: fixture.querySelector('.quick-input-html-widget')?.firstElementChild === content,
-		}, { focusedDuringUpdate: true, reattached: true });
+		assert.deepStrictEqual(
+			{
+				focusedDuringUpdate,
+				reattached: fixture.querySelector('.quick-input-html-widget')?.firstElementChild === content
+			},
+			{ focusedDuringUpdate: true, reattached: true }
+		);
 	});
 
 	for (const action of ['click', 'next', 'previous']) {
@@ -492,9 +550,10 @@ suite('QuickInput', () => { // https://github.com/microsoft/vscode/issues/147543
 			const other = { label: 'hit two' };
 			picker.items = [
 				{ type: 'separator', label: 'Commands', buttons: [{ iconClass: 'codicon-add', tooltip: 'Add' }] },
-				{ label: 'hidden command' }, visible,
+				{ label: 'hidden command' },
+				visible,
 				{ type: 'separator', label: 'Other commands', buttons: [{ iconClass: 'codicon-add', tooltip: 'Add' }] },
-				other,
+				other
 			];
 			picker.value = 'hit';
 			picker.show();
@@ -505,12 +564,15 @@ suite('QuickInput', () => { // https://github.com/microsoft/vscode/issues/147543
 				picker.focus(action === 'next' ? QuickPickFocus.NextSeparator : QuickPickFocus.PreviousSeparator);
 			}
 			let accepted: string[] = [];
-			store.add(picker.onDidAccept(() => accepted = picker.activeItems.map(item => item.label)));
+			store.add(picker.onDidAccept(() => (accepted = picker.activeItems.map(item => item.label))));
 			await controller.accept();
-			assert.deepStrictEqual({
-				active: picker.activeItems.map(item => item.label),
-				accepted,
-			}, { active: ['hit one'], accepted: ['hit one'] });
+			assert.deepStrictEqual(
+				{
+					active: picker.activeItems.map(item => item.label),
+					accepted
+				},
+				{ active: ['hit one'], accepted: ['hit one'] }
+			);
 		});
 	}
 
@@ -518,18 +580,23 @@ suite('QuickInput', () => { // https://github.com/microsoft/vscode/issues/147543
 		controller.layout({ height: 500, width: 600 }, 0);
 		const picker = store.add(controller.createQuickPick({ useSeparators: true }));
 		picker.items = [
-			{ type: 'separator', label: 'Inline section' }, { label: 'First item' },
-			{ type: 'separator', label: 'Section with actions', buttons: [{ iconClass: 'codicon-add', tooltip: 'Add' }] }, { label: 'Second item' },
+			{ type: 'separator', label: 'Inline section' },
+			{ label: 'First item' },
+			{ type: 'separator', label: 'Section with actions', buttons: [{ iconClass: 'codicon-add', tooltip: 'Add' }] },
+			{ label: 'Second item' }
 		];
 		picker.show();
 		const header = fixture.querySelector<HTMLElement>('.quick-input-list-separator-as-item')!;
 		picker.focus(QuickPickFocus.Next);
-		assert.deepStrictEqual({
-			inline: fixture.querySelector('.quick-input-list-entry .quick-input-list-separator')?.textContent,
-			headerHeight: header.getBoundingClientRect().height,
-			dividers: fixture.querySelectorAll('.quick-input-list-separator-empty').length,
-			active: picker.activeItems.map(item => item.label),
-		}, { inline: 'Inline section', headerHeight: 30, dividers: 0, active: ['Second item'] });
+		assert.deepStrictEqual(
+			{
+				inline: fixture.querySelector('.quick-input-list-entry .quick-input-list-separator')?.textContent,
+				headerHeight: header.getBoundingClientRect().height,
+				dividers: fixture.querySelectorAll('.quick-input-list-separator-empty').length,
+				active: picker.activeItems.map(item => item.label)
+			},
+			{ inline: 'Inline section', headerHeight: 30, dividers: 0, active: ['Second item'] }
+		);
 	});
 
 	test('previous section targets visible matches instead of hidden first children', async () => {
@@ -541,21 +608,22 @@ suite('QuickInput', () => { // https://github.com/microsoft/vscode/issues/147543
 		picker.show();
 		picker.focus(QuickPickFocus.PreviousSeparator);
 		let accepted: string[] = [];
-		store.add(picker.onDidAccept(() => accepted = picker.activeItems.map(item => item.label)));
+		store.add(picker.onDidAccept(() => (accepted = picker.activeItems.map(item => item.label))));
 		await controller.accept();
-		assert.deepStrictEqual({
-			active: picker.activeItems.map(item => item.label),
-			accepted,
-			focused: fixture.querySelector('.monaco-list-row.focused .label-name')?.textContent,
-		}, { active: ['apricot'], accepted: ['apricot'], focused: 'apricot' });
+		assert.deepStrictEqual(
+			{
+				active: picker.activeItems.map(item => item.label),
+				accepted,
+				focused: fixture.querySelector('.monaco-list-row.focused .label-name')?.textContent
+			},
+			{ active: ['apricot'], accepted: ['apricot'], focused: 'apricot' }
+		);
 	});
 
 	test('previous section moves to the current section start before the preceding section', () => {
 		controller.layout({ height: 500, width: 600 }, 0);
 		const picker = store.add(controller.createQuickPick({ useSeparators: true }));
-		picker.items = [
-			{ label: 'A1' }, { label: 'A2' }, { type: 'separator' }, { label: 'B1' }, { label: 'B2' },
-		];
+		picker.items = [{ label: 'A1' }, { label: 'A2' }, { type: 'separator' }, { label: 'B1' }, { label: 'B2' }];
 		picker.show();
 		picker.focus(QuickPickFocus.Last);
 		const active: string[][] = [];
@@ -592,8 +660,12 @@ suite('QuickInput', () => { // https://github.com/microsoft/vscode/issues/147543
 		const third = { label: 'B1' };
 		const fourth = { label: 'B2' };
 		picker.items = [
-			{ type: 'separator', label: 'A', buttons: [{ iconClass: 'codicon-add', tooltip: 'Add' }] }, first, second,
-			{ type: 'separator', label: 'B', buttons: [{ iconClass: 'codicon-add', tooltip: 'Add' }] }, third, fourth,
+			{ type: 'separator', label: 'A', buttons: [{ iconClass: 'codicon-add', tooltip: 'Add' }] },
+			first,
+			second,
+			{ type: 'separator', label: 'B', buttons: [{ iconClass: 'codicon-add', tooltip: 'Add' }] },
+			third,
+			fourth
 		];
 		picker.show();
 		const list = fixture.querySelector<HTMLElement>('.quick-input-list > .monaco-list')!;
@@ -613,11 +685,14 @@ suite('QuickInput', () => { // https://github.com/microsoft/vscode/issues/147543
 		}
 		tree.setFocus([header]);
 		picker.focus(QuickPickFocus.PreviousSeparator);
-		assert.deepStrictEqual({
-			fromInterior,
-			fromFirstItem,
-			fromHeader: picker.activeItems.map(item => item.label),
-		}, { fromInterior: ['B1'], fromFirstItem: ['A1'], fromHeader: ['A1'] });
+		assert.deepStrictEqual(
+			{
+				fromInterior,
+				fromFirstItem,
+				fromHeader: picker.activeItems.map(item => item.label)
+			},
+			{ fromInterior: ['B1'], fromFirstItem: ['A1'], fromHeader: ['A1'] }
+		);
 	});
 
 	test('section navigation starts at the correct boundary with no active item', () => {
@@ -627,8 +702,12 @@ suite('QuickInput', () => { // https://github.com/microsoft/vscode/issues/147543
 			const picker = store.add(controller.createQuickPick({ useSeparators: true }));
 			picker.itemActivation = ItemActivation.NONE;
 			picker.items = ['A', 'B', 'C'].flatMap(label => [
-				{ type: 'separator' as const, label: kind === 'unlabelled' ? undefined : label, buttons: kind === 'action' ? [{ iconClass: 'codicon-add', tooltip: 'Add' }] : undefined },
-				{ label: `${label}1` },
+				{
+					type: 'separator' as const,
+					label: kind === 'unlabelled' ? undefined : label,
+					buttons: kind === 'action' ? [{ iconClass: 'codicon-add', tooltip: 'Add' }] : undefined
+				},
+				{ label: `${label}1` }
 			]);
 			picker.show();
 			const initial = picker.activeItems.map(item => item.label);
@@ -642,7 +721,7 @@ suite('QuickInput', () => { // https://github.com/microsoft/vscode/issues/147543
 		assert.deepStrictEqual(states, [
 			{ kind: 'labelled', initial: [], backward: ['C1'], forward: ['A1'] },
 			{ kind: 'action', initial: [], backward: ['C1'], forward: ['A1'] },
-			{ kind: 'unlabelled', initial: [], backward: ['C1'], forward: ['A1'] },
+			{ kind: 'unlabelled', initial: [], backward: ['C1'], forward: ['A1'] }
 		]);
 	});
 
@@ -660,13 +739,13 @@ suite('QuickInput', () => { // https://github.com/microsoft/vscode/issues/147543
 				active: picker.activeItems.map(item => item.label),
 				sections: Array.from(fixture.querySelectorAll<HTMLElement>('.quick-input-list-separator'))
 					.filter(element => element.style.display !== 'none')
-					.map(element => element.textContent),
+					.map(element => element.textContent)
 			});
 		}
 		assert.deepStrictEqual(states, [
 			{ query: 'berry', active: ['berry'], sections: [] },
 			{ query: 'apple', active: ['apple'], sections: ['A'] },
-			{ query: '', active: ['apple'], sections: ['A'] },
+			{ query: '', active: ['apple'], sections: ['A'] }
 		]);
 	});
 
@@ -684,7 +763,7 @@ suite('QuickInput', () => { // https://github.com/microsoft/vscode/issues/147543
 				left: titleStyle.borderTopLeftRadius === frameStyle.borderTopLeftRadius,
 				right: titleStyle.borderTopRightRadius === frameStyle.borderTopRightRadius,
 				bottomLeft: titleStyle.borderBottomLeftRadius,
-				bottomRight: titleStyle.borderBottomRightRadius,
+				bottomRight: titleStyle.borderBottomRightRadius
 			};
 		};
 		const states = [];
@@ -694,7 +773,7 @@ suite('QuickInput', () => { // https://github.com/microsoft/vscode/issues/147543
 		}
 		assert.deepStrictEqual(states, [
 			{ left: true, right: true, bottomLeft: '0px', bottomRight: '0px' },
-			{ left: true, right: true, bottomLeft: '0px', bottomRight: '0px' },
+			{ left: true, right: true, bottomLeft: '0px', bottomRight: '0px' }
 		]);
 	});
 
@@ -703,12 +782,13 @@ suite('QuickInput', () => { // https://github.com/microsoft/vscode/issues/147543
 		const quickpick = store.add(controller.createQuickPick());
 		const widget = fixture.querySelector<HTMLElement>('.quick-input-widget')!;
 		const states: { display: string; closing: boolean; inert: boolean; visible: boolean }[] = [];
-		const recordState = () => states.push({
-			display: widget.style.display,
-			closing: widget.classList.contains('quick-input-widget-closing'),
-			inert: widget.inert,
-			visible: controller.isVisible(),
-		});
+		const recordState = () =>
+			states.push({
+				display: widget.style.display,
+				closing: widget.classList.contains('quick-input-widget-closing'),
+				inert: widget.inert,
+				visible: controller.isVisible()
+			});
 
 		fixture.classList.add('modern-ui', 'monaco-reduce-motion');
 		quickpick.show();
@@ -731,7 +811,7 @@ suite('QuickInput', () => { // https://github.com/microsoft/vscode/issues/147543
 			{ display: 'none', closing: false, inert: false, visible: false },
 			{ display: '', closing: true, inert: true, visible: false },
 			{ display: '', closing: false, inert: false, visible: true },
-			{ display: 'none', closing: false, inert: false, visible: false },
+			{ display: 'none', closing: false, inert: false, visible: false }
 		]);
 	});
 
@@ -747,17 +827,20 @@ suite('QuickInput', () => { // https://github.com/microsoft/vscode/issues/147543
 			quickpick.show();
 			await controller[action]();
 
-			assert.deepStrictEqual({
-				display: widget.style.display,
-				closing: widget.classList.contains('quick-input-widget-closing'),
-				inert: widget.inert,
-				visible: controller.isVisible(),
-			}, {
-				display: 'none',
-				closing: false,
-				inert: false,
-				visible: false,
-			});
+			assert.deepStrictEqual(
+				{
+					display: widget.style.display,
+					closing: widget.classList.contains('quick-input-widget-closing'),
+					inert: widget.inert,
+					visible: controller.isVisible()
+				},
+				{
+					display: 'none',
+					closing: false,
+					inert: false,
+					visible: false
+				}
+			);
 		});
 	}
 
@@ -774,15 +857,18 @@ suite('QuickInput', () => { // https://github.com/microsoft/vscode/issues/147543
 		animation.finish();
 		await finished;
 
-		assert.deepStrictEqual({
-			display: widget.style.display,
-			closing: widget.classList.contains('quick-input-widget-closing'),
-			inert: widget.inert,
-		}, {
-			display: 'none',
-			closing: false,
-			inert: false,
-		});
+		assert.deepStrictEqual(
+			{
+				display: widget.style.display,
+				closing: widget.classList.contains('quick-input-widget-closing'),
+				inert: widget.inert
+			},
+			{
+				display: 'none',
+				closing: false,
+				inert: false
+			}
+		);
 	});
 
 	test('finishes closing when reduced motion cancels the animation', async () => {
@@ -799,17 +885,20 @@ suite('QuickInput', () => { // https://github.com/microsoft/vscode/issues/147543
 		const animationCount = widget.getAnimations().length;
 		await cancelled;
 
-		assert.deepStrictEqual({
-			animationCount,
-			display: widget.style.display,
-			closing: widget.classList.contains('quick-input-widget-closing'),
-			inert: widget.inert,
-		}, {
-			animationCount: 0,
-			display: 'none',
-			closing: false,
-			inert: false,
-		});
+		assert.deepStrictEqual(
+			{
+				animationCount,
+				display: widget.style.display,
+				closing: widget.classList.contains('quick-input-widget-closing'),
+				inert: widget.inert
+			},
+			{
+				animationCount: 0,
+				display: 'none',
+				closing: false,
+				inert: false
+			}
+		);
 	});
 
 	test('reopening discards the previous close animation callbacks and timeout', () => {
@@ -828,24 +917,27 @@ suite('QuickInput', () => { // https://github.com/microsoft/vscode/issues/147543
 			display: widget.style.display,
 			closing: widget.classList.contains('quick-input-widget-closing'),
 			inert: widget.inert,
-			visible: controller.isVisible(),
+			visible: controller.isVisible()
 		};
 		quickpick.hide();
 		animation.dispatchEvent(new mainWindow.Event('finish'));
 		animation.dispatchEvent(new mainWindow.Event('cancel'));
 
-		assert.deepStrictEqual({
-			reopened,
-			closingAgain: {
-				display: widget.style.display,
-				closing: widget.classList.contains('quick-input-widget-closing'),
-				inert: widget.inert,
-				visible: controller.isVisible(),
+		assert.deepStrictEqual(
+			{
+				reopened,
+				closingAgain: {
+					display: widget.style.display,
+					closing: widget.classList.contains('quick-input-widget-closing'),
+					inert: widget.inert,
+					visible: controller.isVisible()
+				}
 			},
-		}, {
-			reopened: { display: '', closing: false, inert: false, visible: true },
-			closingAgain: { display: '', closing: true, inert: true, visible: false },
-		});
+			{
+				reopened: { display: '', closing: false, inert: false, visible: true },
+				closingAgain: { display: '', closing: true, inert: true, visible: false }
+			}
+		);
 		clock.tick(150);
 	});
 
@@ -899,33 +991,36 @@ suite('QuickInput', () => { // https://github.com/microsoft/vscode/issues/147543
 				left: inputRect.left - anchorRect.left,
 				top: inputRect.top - anchorRect.top,
 				width: inputRect.width - anchorRect.width,
-				height: inputRect.height - anchorRect.height,
+				height: inputRect.height - anchorRect.height
 			},
 			animationName: mainWindow.getComputedStyle(widget).animationName,
-			overlay: widget.classList.contains('quick-input-widget-overlay'),
+			overlay: widget.classList.contains('quick-input-widget-overlay')
 		};
 
 		quickpick.hide();
 
-		assert.deepStrictEqual({
-			openState,
-			closeState: {
-				display: widget.style.display,
-				closing: widget.classList.contains('quick-input-widget-closing'),
-				inert: widget.inert,
+		assert.deepStrictEqual(
+			{
+				openState,
+				closeState: {
+					display: widget.style.display,
+					closing: widget.classList.contains('quick-input-widget-closing'),
+					inert: widget.inert
+				}
 			},
-		}, {
-			openState: {
-				alignmentDelta: { left: 0, top: 0, width: 0, height: 0 },
-				animationName: 'none',
-				overlay: true,
-			},
-			closeState: {
-				display: 'none',
-				closing: false,
-				inert: false,
-			},
-		});
+			{
+				openState: {
+					alignmentDelta: { left: 0, top: 0, width: 0, height: 0 },
+					animationName: 'none',
+					overlay: true
+				},
+				closeState: {
+					display: 'none',
+					closing: false,
+					inert: false
+				}
+			}
+		);
 	});
 
 	test('overlay picker follows its anchor when the anchor is resized while open', async () => {
@@ -952,10 +1047,13 @@ suite('QuickInput', () => { // https://github.com/microsoft/vscode/issues/147543
 		anchor.style.width = '200px';
 		let frame = 0;
 		try {
-			await raceTimeout(new Promise<void>(resolve => {
-				const check = () => input.getBoundingClientRect().width === 200 ? resolve() : frame = mainWindow.requestAnimationFrame(check);
-				check();
-			}), 2000);
+			await raceTimeout(
+				new Promise<void>(resolve => {
+					const check = () => (input.getBoundingClientRect().width === 200 ? resolve() : (frame = mainWindow.requestAnimationFrame(check)));
+					check();
+				}),
+				2000
+			);
 		} finally {
 			mainWindow.cancelAnimationFrame(frame);
 		}
@@ -983,13 +1081,16 @@ suite('QuickInput', () => { // https://github.com/microsoft/vscode/issues/147543
 		quickpick.show();
 
 		const widget = fixture.querySelector<HTMLElement>('.quick-input-widget')!;
-		assert.deepStrictEqual({
-			top: widget.getBoundingClientRect().top,
-			anchorBottomWithGap: anchor.getBoundingClientRect().bottom + 4,
-		}, {
-			top: anchor.getBoundingClientRect().bottom + 4,
-			anchorBottomWithGap: anchor.getBoundingClientRect().bottom + 4,
-		});
+		assert.deepStrictEqual(
+			{
+				top: widget.getBoundingClientRect().top,
+				anchorBottomWithGap: anchor.getBoundingClientRect().bottom + 4
+			},
+			{
+				top: anchor.getBoundingClientRect().bottom + 4,
+				anchorBottomWithGap: anchor.getBoundingClientRect().bottom + 4
+			}
+		);
 	});
 
 	test('an anchored picker keeps its position when a rerender removes its anchor, including between pickers', () => {
@@ -1017,7 +1118,7 @@ suite('QuickInput', () => { // https://github.com/microsoft/vscode/issues/147543
 		const rerenderedRect = container.getBoundingClientRect();
 		assert.deepStrictEqual(
 			[detachedRect, rerenderedRect].map(rect => ({ top: rect.top, left: rect.left })),
-			[attachedRect, attachedRect].map(rect => ({ top: rect.top, left: rect.left })),
+			[attachedRect, attachedRect].map(rect => ({ top: rect.top, left: rect.left }))
 		);
 	});
 
@@ -1046,17 +1147,20 @@ suite('QuickInput', () => { // https://github.com/microsoft/vscode/issues/147543
 		const subsequent = store.add(controller.createQuickPick());
 		subsequent.show();
 
-		assert.deepStrictEqual({
-			explicitState,
-			inheritedState,
-			subsequentAnchor: subsequent.anchor,
-			subsequentPosition: subsequent.anchorPosition,
-		}, {
-			explicitState: { anchor: true, position: 'above' },
-			inheritedState: { anchor: true, position: 'below' },
-			subsequentAnchor: undefined,
-			subsequentPosition: undefined,
-		});
+		assert.deepStrictEqual(
+			{
+				explicitState,
+				inheritedState,
+				subsequentAnchor: subsequent.anchor,
+				subsequentPosition: subsequent.anchorPosition
+			},
+			{
+				explicitState: { anchor: true, position: 'above' },
+				inheritedState: { anchor: true, position: 'below' },
+				subsequentAnchor: undefined,
+				subsequentPosition: undefined
+			}
+		);
 	});
 
 	test('serializes scoped anchor operations', async () => {
@@ -1094,17 +1198,20 @@ suite('QuickInput', () => { // https://github.com/microsoft/vscode/issues/147543
 		releaseFirst.complete();
 		await Promise.all([first, second]);
 
-		assert.deepStrictEqual({
-			orderWhileFirstIsPending,
-			order,
-			firstPickerAnchored,
-			secondPickerAnchored,
-		}, {
-			orderWhileFirstIsPending: ['first:start'],
-			order: ['first:start', 'first:end', 'second:start', 'second:end'],
-			firstPickerAnchored: true,
-			secondPickerAnchored: true,
-		});
+		assert.deepStrictEqual(
+			{
+				orderWhileFirstIsPending,
+				order,
+				firstPickerAnchored,
+				secondPickerAnchored
+			},
+			{
+				orderWhileFirstIsPending: ['first:start'],
+				order: ['first:start', 'first:end', 'second:start', 'second:end'],
+				firstPickerAnchored: true,
+				secondPickerAnchored: true
+			}
+		);
 	});
 
 	test('pick - basecase', async () => {
@@ -1148,7 +1255,7 @@ suite('QuickInput', () => { // https://github.com/microsoft/vscode/issues/147543
 		const quickpick = store.add(controller.createQuickPick());
 
 		let value: string | undefined = undefined;
-		store.add(quickpick.onDidChangeValue((e) => value = e));
+		store.add(quickpick.onDidChangeValue(e => (value = e)));
 
 		// Trigger a change
 		quickpick.value = 'changed';
@@ -1211,11 +1318,13 @@ suite('QuickInput', () => { // https://github.com/microsoft/vscode/issues/147543
 		quickpick.show();
 
 		void (await new Promise<void>(resolve => {
-			store.add(quickpick.onDidAccept(() => {
-				quickpick.canSelectMany = true;
-				quickpick.items = [{ label: 'a' }, { label: 'b' }, { label: 'c' }];
-				resolve();
-			}));
+			store.add(
+				quickpick.onDidAccept(() => {
+					quickpick.canSelectMany = true;
+					quickpick.items = [{ label: 'a' }, { label: 'b' }, { label: 'c' }];
+					resolve();
+				})
+			);
 
 			// accept 'step 1'
 			controller.accept();
@@ -1277,10 +1386,13 @@ suite('QuickInput', () => { // https://github.com/microsoft/vscode/issues/147543
 		const recycledEntry = fixture.querySelector<HTMLElement>('.quick-input-list-entry')!;
 		const recycledId = recycledEntry.getAttribute('data-quick-input-id');
 
-		assert.deepStrictEqual({ id, recycledId }, {
-			id: 'item-id',
-			recycledId: null
-		});
+		assert.deepStrictEqual(
+			{ id, recycledId },
+			{
+				id: 'item-id',
+				recycledId: null
+			}
+		);
 	});
 
 	test('isKeyModified - returns false when no modifiers are pressed', () => {
@@ -1327,29 +1439,55 @@ suite('QuickInput item hover layout', () => {
 			_serviceBrand: undefined,
 			activeContainer: fixture,
 			onDidLayoutContainer: Event.None,
-			getContainer: () => fixture,
+			getContainer: () => fixture
 		});
 		instantiationService.stub(IContextViewService, store.add(instantiationService.createInstance(ContextViewService)));
 		instantiationService.stub(IContextKeyService, store.add(instantiationService.createInstance(ContextKeyService)));
 		instantiationService.stub(IContextMenuService, { onDidShowContextMenu: Event.None });
 		instantiationService.stub(IKeybindingService, {
-			mightProducePrintableCharacter() { return false; },
-			softDispatch() { return NoMatchingKb; },
-			lookupKeybinding() { return undefined; },
+			mightProducePrintableCharacter() {
+				return false;
+			},
+			softDispatch() {
+				return NoMatchingKb;
+			},
+			lookupKeybinding() {
+				return undefined;
+			},
 			resolveKeyboardEvent() {
 				return {
-					getLabel() { return ''; },
-					getAriaLabel() { return ''; },
-					getElectronGlobalShortcutAccelerator() { return null; },
-					getElectronMenuAccelerator() { return null; },
-					getUserSettingsLabel() { return null; },
-					isWYSIWYG() { return false; },
-					hasMultipleChords() { return false; },
-					getDispatchChords() { return [null]; },
-					getSingleModifierDispatchChords() { return []; },
-					getChords() { return []; }
+					getLabel() {
+						return '';
+					},
+					getAriaLabel() {
+						return '';
+					},
+					getElectronGlobalShortcutAccelerator() {
+						return null;
+					},
+					getElectronMenuAccelerator() {
+						return null;
+					},
+					getUserSettingsLabel() {
+						return null;
+					},
+					isWYSIWYG() {
+						return false;
+					},
+					hasMultipleChords() {
+						return false;
+					},
+					getDispatchChords() {
+						return [null];
+					},
+					getSingleModifierDispatchChords() {
+						return [];
+					},
+					getChords() {
+						return [];
+					}
 				};
-			},
+			}
 		});
 		// Link-producing stub of the markdown renderer, so that markdown tooltips contain a focusable link
 		instantiationService.stub(IMarkdownRendererService, {
@@ -1359,9 +1497,9 @@ suite('QuickInput item hover layout', () => {
 				link.href = '#';
 				link.textContent = markdown.value;
 				element.appendChild(link);
-				return { element, dispose() { } };
+				return { element, dispose() {} };
 			},
-			setDefaultCodeBlockRenderer() { }
+			setDefaultCodeBlockRenderer() {}
 		});
 		hoverService = store.add(instantiationService.createInstance(HoverService));
 
@@ -1369,22 +1507,32 @@ suite('QuickInput item hover layout', () => {
 		showHoverResult = 'hover';
 		ignoreFocusOut = true;
 		returnFocusTarget = undefined;
-		controller = store.add(instantiationService.createInstance(QuickInputController, {
-			container: fixture,
-			idPrefix: 'testQuickInputHover',
-			ignoreFocusOut() { return ignoreFocusOut; },
-			returnFocus() { returnFocusTarget?.focus(); },
-			backKeybindingLabel() { return undefined; },
-			setContextKey() { return undefined; },
-			linkOpenerDelegate() { },
-			hoverDelegate: {
-				showHover(options, focus) {
-					return showHoverResult === 'hover' ? hoverService.showInstantHover(options, focus) : undefined;
+		controller = store.add(
+			instantiationService.createInstance(QuickInputController, {
+				container: fixture,
+				idPrefix: 'testQuickInputHover',
+				ignoreFocusOut() {
+					return ignoreFocusOut;
 				},
-				delay: 0
-			},
-			styles: testQuickInputStyles
-		}));
+				returnFocus() {
+					returnFocusTarget?.focus();
+				},
+				backKeybindingLabel() {
+					return undefined;
+				},
+				setContextKey() {
+					return undefined;
+				},
+				linkOpenerDelegate() {},
+				hoverDelegate: {
+					showHover(options, focus) {
+						return showHoverResult === 'hover' ? hoverService.showInstantHover(options, focus) : undefined;
+					},
+					delay: 0
+				},
+				styles: testQuickInputStyles
+			})
+		);
 		controller.layout({ height: 600, width: 800 }, 0);
 	});
 
@@ -1398,7 +1546,10 @@ suite('QuickInput item hover layout', () => {
 		return element;
 	}
 
-	async function showPicker(labels: string[], tooltip: (label: string) => string | IMarkdownString = label => `Tooltip of ${label}`): Promise<IQuickPick<IQuickPickItem>> {
+	async function showPicker(
+		labels: string[],
+		tooltip: (label: string) => string | IMarkdownString = label => `Tooltip of ${label}`
+	): Promise<IQuickPick<IQuickPickItem>> {
 		const picker = inputs.add(controller.createQuickPick<IQuickPickItem>());
 		picker.items = labels.map(label => ({ label, tooltip: tooltip(label) }));
 		picker.show();
@@ -1407,23 +1558,31 @@ suite('QuickInput item hover layout', () => {
 		// which lives in the workbench layer
 		container.style.overflow = 'hidden';
 		// Stylesheets of the test runner load asynchronously
-		const loaded = await raceTimeout(new Promise<boolean>(resolve => {
-			const check = () => mainWindow.getComputedStyle(container).position === 'absolute' ? resolve(true) : setTimeout(check, 10);
-			check();
-		}), 2000);
+		const loaded = await raceTimeout(
+			new Promise<boolean>(resolve => {
+				const check = () => (mainWindow.getComputedStyle(container).position === 'absolute' ? resolve(true) : setTimeout(check, 10));
+				check();
+			}),
+			2000
+		);
 		assert.ok(loaded, 'quickInput.css should be loaded');
 		return picker;
 	}
 
 	function runningOpenAnimations(): number {
-		return widget().getAnimations().filter(a => a instanceof CSSAnimation && a.animationName === 'quick-input-widget-open' && a.playState === 'running').length;
+		return widget()
+			.getAnimations()
+			.filter(a => a instanceof CSSAnimation && a.animationName === 'quick-input-widget-open' && a.playState === 'running').length;
 	}
 
 	async function settle(): Promise<void> {
-		await raceTimeout(new Promise<void>(resolve => {
-			const check = () => runningOpenAnimations() === 0 ? resolve() : setTimeout(check, 10);
-			check();
-		}), 1000);
+		await raceTimeout(
+			new Promise<void>(resolve => {
+				const check = () => (runningOpenAnimations() === 0 ? resolve() : setTimeout(check, 10));
+				check();
+			}),
+			1000
+		);
 	}
 
 	/**
@@ -1444,9 +1603,9 @@ suite('QuickInput item hover layout', () => {
 			shown: true,
 			besideRow: Math.abs(hoverRect.left - (rowRect.right + 3)) <= 1,
 			// The pointer element anchors a 6px caret drawn by its `:after`, centred 3px below its top
-			pointerOnRow: Math.abs((pointerRect.top + 3) - (rowRect.top + rowRect.height / 2)) <= 1,
+			pointerOnRow: Math.abs(pointerRect.top + 3 - (rowRect.top + rowRect.height / 2)) <= 1,
 			visible: !!hit && hover.contains(hit),
-			notCollapsed: hover.scrollWidth <= hover.clientWidth + 1,
+			notCollapsed: hover.scrollWidth <= hover.clientWidth + 1
 		};
 	}
 
@@ -1468,7 +1627,8 @@ suite('QuickInput item hover layout', () => {
 	test('does not replay the entrance animation when item hovers are hidden, replaced, fail to show or lose their items', async () => {
 		const picker = await showPicker(['first', 'second']);
 		const states: { step: string; replaying: boolean; geometry?: ReturnType<typeof hoverGeometry>; hoverShown?: boolean }[] = [];
-		const record = (step: string, geometry = true) => states.push({ step, replaying: runningOpenAnimations() > 0, ...(geometry ? { geometry: hoverGeometry() } : {}) });
+		const record = (step: string, geometry = true) =>
+			states.push({ step, replaying: runningOpenAnimations() > 0, ...(geometry ? { geometry: hoverGeometry() } : {}) });
 
 		controller.toggleHover();
 		controller.toggleHover();
@@ -1504,7 +1664,7 @@ suite('QuickInput item hover layout', () => {
 			{ step: 'failed to show', replaying: false },
 			{ step: 'shown before removal', replaying: false, geometry: expectedGeometry },
 			{ step: 'items removed while shown', replaying: false, hoverShown: false },
-			{ step: 'reopened for new items', replaying: false, geometry: expectedGeometry },
+			{ step: 'reopened for new items', replaying: false, geometry: expectedGeometry }
 		]);
 	});
 
@@ -1521,23 +1681,27 @@ suite('QuickInput item hover layout', () => {
 		const contextViewStyle = mainWindow.getComputedStyle(contextView);
 		const hostStyle = mainWindow.getComputedStyle(host);
 
-		assert.deepStrictEqual({
-			hostClass: host.classList.contains('quick-input-list-hover-host'),
-			hostInList: !!host.parentElement?.classList.contains('quick-input-list'),
-			hostCoversViewport: hostRect.left === 0 && hostRect.top === 0 && hostRect.width === mainWindow.innerWidth && hostRect.height === mainWindow.innerHeight,
-			hostPointerEvents: hostStyle.pointerEvents,
-			contextViewPosition: contextViewStyle.position,
-			contextViewFixedClass: contextView.classList.contains('fixed'),
-			contextViewPointerEvents: contextViewStyle.pointerEvents,
-		}, {
-			hostClass: true,
-			hostInList: true,
-			hostCoversViewport: true,
-			hostPointerEvents: 'none',
-			contextViewPosition: 'absolute',
-			contextViewFixedClass: false,
-			contextViewPointerEvents: 'auto',
-		});
+		assert.deepStrictEqual(
+			{
+				hostClass: host.classList.contains('quick-input-list-hover-host'),
+				hostInList: !!host.parentElement?.classList.contains('quick-input-list'),
+				hostCoversViewport:
+					hostRect.left === 0 && hostRect.top === 0 && hostRect.width === mainWindow.innerWidth && hostRect.height === mainWindow.innerHeight,
+				hostPointerEvents: hostStyle.pointerEvents,
+				contextViewPosition: contextViewStyle.position,
+				contextViewFixedClass: contextView.classList.contains('fixed'),
+				contextViewPointerEvents: contextViewStyle.pointerEvents
+			},
+			{
+				hostClass: true,
+				hostInList: true,
+				hostCoversViewport: true,
+				hostPointerEvents: 'none',
+				contextViewPosition: 'absolute',
+				contextViewFixedClass: false,
+				contextViewPointerEvents: 'auto'
+			}
+		);
 	});
 
 	test('keeps the item hover above positioned list contents such as sticky headers and the scrollbar', async () => {
@@ -1551,7 +1715,14 @@ suite('QuickInput item hover layout', () => {
 		// Stands in for the list's sticky headers (z-index: 13) and scrollbar (z-index: 14) overlapping the hover
 		const rect = hover.getBoundingClientRect();
 		const overlay = append(list, $('div'));
-		Object.assign(overlay.style, { position: 'fixed', zIndex: '14', left: `${rect.left}px`, top: `${rect.top}px`, width: `${rect.width}px`, height: `${rect.height}px` });
+		Object.assign(overlay.style, {
+			position: 'fixed',
+			zIndex: '14',
+			left: `${rect.left}px`,
+			top: `${rect.top}px`,
+			width: `${rect.width}px`,
+			height: `${rect.height}px`
+		});
 		const hit = mainWindow.document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2);
 		overlay.remove();
 
@@ -1574,12 +1745,15 @@ suite('QuickInput item hover layout', () => {
 		controller.toggleHover();
 		const reopened = hoverGeometry();
 
-		assert.deepStrictEqual({ shown, relaidOutInPlace, afterMove, reopened }, {
-			shown: expectedGeometry,
-			relaidOutInPlace: expectedGeometry,
-			afterMove: { shown: false },
-			reopened: expectedGeometry,
-		});
+		assert.deepStrictEqual(
+			{ shown, relaidOutInPlace, afterMove, reopened },
+			{
+				shown: expectedGeometry,
+				relaidOutInPlace: expectedGeometry,
+				afterMove: { shown: false },
+				reopened: expectedGeometry
+			}
+		);
 	});
 
 	test('returns focus to where it was when the picker moves while the item hover has focus', async () => {
@@ -1594,12 +1768,15 @@ suite('QuickInput item hover layout', () => {
 
 		controller.layout({ height: 600, width: 700 }, 0);
 
-		assert.deepStrictEqual({
-			focusedBeforeHoverInPicker: !!focusedBeforeHover && widget().contains(focusedBeforeHover),
-			hoverFocused,
-			hoverShown: !!fixture.querySelector('.workbench-hover'),
-			focusReturned: mainWindow.document.activeElement === focusedBeforeHover,
-		}, { focusedBeforeHoverInPicker: true, hoverFocused: true, hoverShown: false, focusReturned: true });
+		assert.deepStrictEqual(
+			{
+				focusedBeforeHoverInPicker: !!focusedBeforeHover && widget().contains(focusedBeforeHover),
+				hoverFocused,
+				hoverShown: !!fixture.querySelector('.workbench-hover'),
+				focusReturned: mainWindow.document.activeElement === focusedBeforeHover
+			},
+			{ focusedBeforeHoverInPicker: true, hoverFocused: true, hoverShown: false, focusReturned: true }
+		);
 	});
 
 	function pressEscape(target: HTMLElement, shiftKey = false): void {
@@ -1621,13 +1798,15 @@ suite('QuickInput item hover layout', () => {
 		const picker = await showPicker(['first'], label => new MarkdownString(`[Link of ${label}](https://example.com)`));
 		await settle();
 		let hidden = false;
-		inputs.add(picker.onDidHide(() => hidden = true));
+		inputs.add(picker.onDidHide(() => (hidden = true)));
 		// Stands in for the keybinding dispatcher, which the stubbed keybinding service does not provide
-		inputs.add(addDisposableListener(mainWindow, EventType.KEY_DOWN, e => {
-			if (e.key === 'Escape') {
-				controller.currentQuickInput?.hide();
-			}
-		}));
+		inputs.add(
+			addDisposableListener(mainWindow, EventType.KEY_DOWN, e => {
+				if (e.key === 'Escape') {
+					controller.currentQuickInput?.hide();
+				}
+			})
+		);
 		controller.toggleHover();
 		return { outside, hidden: () => hidden };
 	}
@@ -1642,7 +1821,7 @@ suite('QuickInput item hover layout', () => {
 			targetFocused,
 			hoverShown: !!fixture.querySelector('.workbench-hover'),
 			pickerHidden: hidden(),
-			focusRestored: mainWindow.document.activeElement === outside,
+			focusRestored: mainWindow.document.activeElement === outside
 		};
 	}
 
@@ -1683,10 +1862,13 @@ suite('QuickInput item hover layout', () => {
 		pressEscape(link, true);
 		await timeout(50);
 
-		assert.deepStrictEqual({
-			hoverShown: !!fixture.querySelector('.workbench-hover'),
-			linkFocused: mainWindow.document.activeElement === link,
-		}, { hoverShown: true, linkFocused: true });
+		assert.deepStrictEqual(
+			{
+				hoverShown: !!fixture.querySelector('.workbench-hover'),
+				linkFocused: mainWindow.document.activeElement === link
+			},
+			{ hoverShown: true, linkFocused: true }
+		);
 	});
 
 	test('focuses the list when Escape is pressed in the item hover after the previously focused element was removed', async () => {
@@ -1694,7 +1876,7 @@ suite('QuickInput item hover layout', () => {
 		const picker = await showPicker(['first'], label => new MarkdownString(`[Link of ${label}](https://example.com)`));
 		await settle();
 		let hidden = false;
-		inputs.add(picker.onDidHide(() => hidden = true));
+		inputs.add(picker.onDidHide(() => (hidden = true)));
 		// Focused when the hover is shown, so focus would return to it
 		const transient = append(widget(), $('button'));
 		transient.focus();
@@ -1710,17 +1892,20 @@ suite('QuickInput item hover layout', () => {
 
 		const list = fixture.querySelector<HTMLElement>('.quick-input-list');
 		assert.ok(list);
-		assert.deepStrictEqual({
-			beforeEscape,
-			hoverShown: !!fixture.querySelector('.workbench-hover'),
-			focusInList: list.contains(mainWindow.document.activeElement),
-			pickerHidden: hidden,
-		}, {
-			beforeEscape: { linkFocused: true, transientConnected: false },
-			hoverShown: false,
-			focusInList: true,
-			pickerHidden: false,
-		});
+		assert.deepStrictEqual(
+			{
+				beforeEscape,
+				hoverShown: !!fixture.querySelector('.workbench-hover'),
+				focusInList: list.contains(mainWindow.document.activeElement),
+				pickerHidden: hidden
+			},
+			{
+				beforeEscape: { linkFocused: true, transientConnected: false },
+				hoverShown: false,
+				focusInList: true,
+				pickerHidden: false
+			}
+		);
 	});
 
 	test('keeps the widget settled when a visible picker is replaced and animates a new show', async () => {
@@ -1741,22 +1926,30 @@ suite('QuickInput item hover layout', () => {
 
 		inputBox.hide();
 		// The settled marker must not suppress the close animation
-		const animatesClose = widget().getAnimations().some(a => a instanceof CSSAnimation && a.animationName === 'quick-input-widget-close');
-		await raceTimeout(new Promise<void>(resolve => {
-			const check = () => widget().style.display === 'none' ? resolve() : setTimeout(check, 10);
-			check();
-		}), 1000);
+		const animatesClose = widget()
+			.getAnimations()
+			.some(a => a instanceof CSSAnimation && a.animationName === 'quick-input-widget-close');
+		await raceTimeout(
+			new Promise<void>(resolve => {
+				const check = () => (widget().style.display === 'none' ? resolve() : setTimeout(check, 10));
+				check();
+			}),
+			1000
+		);
 		const pickerC = inputs.add(controller.createQuickPick<IQuickPickItem>());
 		pickerC.items = [{ label: 'third' }];
 		pickerC.show();
 		const animatesNewShow = runningOpenAnimations() > 0;
 
-		assert.deepStrictEqual({ replacedByPicker, geometryAfterReplacement, replacedByInputBox, animatesClose, animatesNewShow }, {
-			replacedByPicker: false,
-			geometryAfterReplacement: expectedGeometry,
-			replacedByInputBox: false,
-			animatesClose: true,
-			animatesNewShow: true,
-		});
+		assert.deepStrictEqual(
+			{ replacedByPicker, geometryAfterReplacement, replacedByInputBox, animatesClose, animatesNewShow },
+			{
+				replacedByPicker: false,
+				geometryAfterReplacement: expectedGeometry,
+				replacedByInputBox: false,
+				animatesClose: true,
+				animatesNewShow: true
+			}
+		);
 	});
 });

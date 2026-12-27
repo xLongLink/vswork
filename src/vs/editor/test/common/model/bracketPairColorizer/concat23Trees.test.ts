@@ -10,14 +10,10 @@ import { concat23Trees } from '../../../../common/model/bracketPairsTextModelPar
 import { toLength } from '../../../../common/model/bracketPairsTextModelPart/bracketPairsTree/length.js';
 
 suite('Bracket Pair Colorizer - mergeItems', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('Clone', () => {
-		const tree = ListAstNode.create([
-			new TextAstNode(toLength(1, 1)),
-			new TextAstNode(toLength(1, 1)),
-		]);
+		const tree = ListAstNode.create([new TextAstNode(toLength(1, 1)), new TextAstNode(toLength(1, 1))]);
 
 		assert.ok(equals(tree, tree.deepClone()));
 	});

@@ -17,7 +17,17 @@ import { IProductService } from '../../product/common/productService.js';
 import { Registry } from '../../registry/common/platform.js';
 import { ClassifiedEvent, IGDPRProperty, OmitMetadata, StrictPropertyCheck } from './gdprTypings.js';
 import { ASSIGNMENT_CONTEXT_TELEMETRY_PROPERTY, readAssignmentContextTelemetry } from './assignmentContext.js';
-import { ITelemetryData, ITelemetryService, TelemetryConfiguration, TelemetryLevel, TELEMETRY_CRASH_REPORTER_SETTING_ID, TELEMETRY_OLD_SETTING_ID, TELEMETRY_SECTION_ID, TELEMETRY_SETTING_ID, ICommonProperties } from './telemetry.js';
+import {
+	ITelemetryData,
+	ITelemetryService,
+	TelemetryConfiguration,
+	TelemetryLevel,
+	TELEMETRY_CRASH_REPORTER_SETTING_ID,
+	TELEMETRY_OLD_SETTING_ID,
+	TELEMETRY_SECTION_ID,
+	TELEMETRY_SETTING_ID,
+	ICommonProperties
+} from './telemetry.js';
 import { cleanData, getTelemetryLevel, ITelemetryAppender, TelemetryTrustedValue } from './telemetryUtils.js';
 
 export interface ITelemetryServiceConfig {
@@ -53,7 +63,6 @@ interface IPendingEvent {
 }
 
 export class TelemetryService implements ITelemetryService {
-
 	static readonly IDLE_START_EVENT_NAME = 'UserIdleStart';
 	static readonly IDLE_STOP_EVENT_NAME = 'UserIdleStop';
 
@@ -138,16 +147,18 @@ export class TelemetryService implements ITelemetryService {
 				throw new Error('TelemetryService requires a configuration service or a fixed telemetry level.');
 			}
 			this._updateTelemetryLevel(getTelemetryLevel(configurationService));
-			this._disposables.add(configurationService.onDidChangeConfiguration(e => {
-				// Check on the telemetry settings and update the state if changed
-				const affectsTelemetryConfig =
-					e.affectsConfiguration(TELEMETRY_SETTING_ID)
-					|| e.affectsConfiguration(TELEMETRY_OLD_SETTING_ID)
-					|| e.affectsConfiguration(TELEMETRY_CRASH_REPORTER_SETTING_ID);
-				if (affectsTelemetryConfig) {
-					this._updateTelemetryLevel(getTelemetryLevel(configurationService));
-				}
-			}));
+			this._disposables.add(
+				configurationService.onDidChangeConfiguration(e => {
+					// Check on the telemetry settings and update the state if changed
+					const affectsTelemetryConfig =
+						e.affectsConfiguration(TELEMETRY_SETTING_ID) ||
+						e.affectsConfiguration(TELEMETRY_OLD_SETTING_ID) ||
+						e.affectsConfiguration(TELEMETRY_CRASH_REPORTER_SETTING_ID);
+					if (affectsTelemetryConfig) {
+						this._updateTelemetryLevel(getTelemetryLevel(configurationService));
+					}
+				})
+			);
 		}
 
 		// Buffer events until experiment properties are set (or timeout expires).
@@ -201,7 +212,11 @@ export class TelemetryService implements ITelemetryService {
 		if (collectableTelemetry) {
 			this._sendErrorTelemetry = this.sendErrorTelemetry ? collectableTelemetry.error : false;
 			// Make sure the telemetry level from the service is the minimum of the config and product
-			const maxCollectableTelemetryLevel = collectableTelemetry.usage ? TelemetryLevel.USAGE : collectableTelemetry.error ? TelemetryLevel.ERROR : TelemetryLevel.NONE;
+			const maxCollectableTelemetryLevel = collectableTelemetry.usage
+				? TelemetryLevel.USAGE
+				: collectableTelemetry.error
+					? TelemetryLevel.ERROR
+					: TelemetryLevel.NONE;
 			level = Math.min(level, maxCollectableTelemetryLevel);
 		}
 
@@ -297,17 +312,28 @@ export class TelemetryService implements ITelemetryService {
 }
 
 function getTelemetryLevelSettingDescription(): string {
-	const telemetryText = localize('telemetry.telemetryLevelMd', "Controls {0} telemetry, Microsoft extension telemetry, and participating third-party extension telemetry. Some third party extensions might not respect this setting. Consult the specific extension's documentation to be sure. Telemetry helps us better understand how {0} is performing, where improvements need to be made, and how features are being used.", product.nameLong);
-	const externalLinksStatement = !product.privacyStatementUrl ?
-		localize("telemetry.docsStatement", "Read more about the [data we collect]({0}).", 'https://aka.ms/vscode-telemetry') :
-		localize("telemetry.docsAndPrivacyStatement", "Read more about the [data we collect]({0}) and our [privacy statement]({1}).", 'https://aka.ms/vscode-telemetry', product.privacyStatementUrl);
-	const restartString = !isWeb ? localize('telemetry.restart', 'A full restart of the application is necessary for crash reporting changes to take effect.') : '';
+	const telemetryText = localize(
+		'telemetry.telemetryLevelMd',
+		"Controls {0} telemetry, Microsoft extension telemetry, and participating third-party extension telemetry. Some third party extensions might not respect this setting. Consult the specific extension's documentation to be sure. Telemetry helps us better understand how {0} is performing, where improvements need to be made, and how features are being used.",
+		product.nameLong
+	);
+	const externalLinksStatement = !product.privacyStatementUrl
+		? localize('telemetry.docsStatement', 'Read more about the [data we collect]({0}).', 'https://aka.ms/vscode-telemetry')
+		: localize(
+				'telemetry.docsAndPrivacyStatement',
+				'Read more about the [data we collect]({0}) and our [privacy statement]({1}).',
+				'https://aka.ms/vscode-telemetry',
+				product.privacyStatementUrl
+			);
+	const restartString = !isWeb
+		? localize('telemetry.restart', 'A full restart of the application is necessary for crash reporting changes to take effect.')
+		: '';
 
-	const crashReportsHeader = localize('telemetry.crashReports', "Crash Reports");
-	const errorsHeader = localize('telemetry.errors', "Error Telemetry");
-	const usageHeader = localize('telemetry.usage', "Usage Data");
+	const crashReportsHeader = localize('telemetry.crashReports', 'Crash Reports');
+	const errorsHeader = localize('telemetry.errors', 'Error Telemetry');
+	const usageHeader = localize('telemetry.usage', 'Usage Data');
 
-	const telemetryTableDescription = localize('telemetry.telemetryLevel.tableDescription', "The following table outlines the data sent with each setting:");
+	const telemetryTableDescription = localize('telemetry.telemetryLevel.tableDescription', 'The following table outlines the data sent with each setting:');
 	const telemetryTable = `
 |       | ${crashReportsHeader} | ${errorsHeader} | ${usageHeader} |
 |:------|:-------------:|:---------------:|:----------:|
@@ -317,7 +343,10 @@ function getTelemetryLevelSettingDescription(): string {
 | off   |       -       |        -        |     -      |
 `;
 
-	const deprecatedSettingNote = localize('telemetry.telemetryLevel.deprecated', "****Note:*** If this setting is 'off', no telemetry will be sent regardless of other telemetry settings. If this setting is set to anything except 'off' and telemetry is disabled with deprecated settings, no telemetry will be sent.*");
+	const deprecatedSettingNote = localize(
+		'telemetry.telemetryLevel.deprecated',
+		"****Note:*** If this setting is 'off', no telemetry will be sent regardless of other telemetry settings. If this setting is set to anything except 'off' and telemetry is disabled with deprecated settings, no telemetry will be sent.*"
+	);
 	const telemetryDescription = `
 ${telemetryText} ${externalLinksStatement} ${restartString}
 
@@ -339,16 +368,16 @@ configurationRegistry.registerConfiguration({
 	'id': TELEMETRY_SECTION_ID,
 	'order': 1,
 	'type': 'object',
-	'title': localize('telemetryConfigurationTitle', "Telemetry"),
+	'title': localize('telemetryConfigurationTitle', 'Telemetry'),
 	'properties': {
 		[TELEMETRY_SETTING_ID]: {
 			'type': 'string',
 			'enum': [TelemetryConfiguration.ON, TelemetryConfiguration.ERROR, TelemetryConfiguration.CRASH, TelemetryConfiguration.OFF],
 			'enumDescriptions': [
-				localize('telemetry.telemetryLevel.default', "Sends usage data, errors, and crash reports."),
-				localize('telemetry.telemetryLevel.error', "Sends general error telemetry and crash reports."),
-				localize('telemetry.telemetryLevel.crash', "Sends OS level crash reports."),
-				localize('telemetry.telemetryLevel.off', "Disables all product telemetry.")
+				localize('telemetry.telemetryLevel.default', 'Sends usage data, errors, and crash reports.'),
+				localize('telemetry.telemetryLevel.error', 'Sends general error telemetry and crash reports.'),
+				localize('telemetry.telemetryLevel.crash', 'Sends OS level crash reports.'),
+				localize('telemetry.telemetryLevel.off', 'Disables all product telemetry.')
 			],
 			'markdownDescription': getTelemetryLevelSettingDescription(),
 			'default': TelemetryConfiguration.ON,
@@ -362,24 +391,24 @@ configurationRegistry.registerConfiguration({
 				localization: {
 					description: {
 						key: 'telemetry.telemetryLevel.policyDescription',
-						value: localize('telemetry.telemetryLevel.policyDescription', "Controls the level of telemetry."),
+						value: localize('telemetry.telemetryLevel.policyDescription', 'Controls the level of telemetry.')
 					},
 					enumDescriptions: [
 						{
 							key: 'telemetry.telemetryLevel.default',
-							value: localize('telemetry.telemetryLevel.default', "Sends usage data, errors, and crash reports."),
+							value: localize('telemetry.telemetryLevel.default', 'Sends usage data, errors, and crash reports.')
 						},
 						{
 							key: 'telemetry.telemetryLevel.error',
-							value: localize('telemetry.telemetryLevel.error', "Sends general error telemetry and crash reports."),
+							value: localize('telemetry.telemetryLevel.error', 'Sends general error telemetry and crash reports.')
 						},
 						{
 							key: 'telemetry.telemetryLevel.crash',
-							value: localize('telemetry.telemetryLevel.crash', "Sends OS level crash reports."),
+							value: localize('telemetry.telemetryLevel.crash', 'Sends OS level crash reports.')
 						},
 						{
 							key: 'telemetry.telemetryLevel.off',
-							value: localize('telemetry.telemetryLevel.off', "Disables all product telemetry."),
+							value: localize('telemetry.telemetryLevel.off', 'Disables all product telemetry.')
 						}
 					]
 				}
@@ -388,26 +417,46 @@ configurationRegistry.registerConfiguration({
 		'telemetry.feedback.enabled': {
 			type: 'boolean',
 			default: true,
-			description: localize('telemetry.feedback.enabled', "Enable feedback mechanisms such as the issue reporter, surveys, and other feedback options."),
+			description: localize('telemetry.feedback.enabled', 'Enable feedback mechanisms such as the issue reporter, surveys, and other feedback options.'),
 			policy: {
 				name: 'EnableFeedback',
 				category: PolicyCategory.Telemetry,
 				minimumVersion: '1.99',
-				localization: { description: { key: 'telemetry.feedback.enabled', value: localize('telemetry.feedback.enabled', "Enable feedback mechanisms such as the issue reporter, surveys, and other feedback options.") } },
+				localization: {
+					description: {
+						key: 'telemetry.feedback.enabled',
+						value: localize(
+							'telemetry.feedback.enabled',
+							'Enable feedback mechanisms such as the issue reporter, surveys, and other feedback options.'
+						)
+					}
+				}
 			}
 		},
 		// Deprecated telemetry setting
 		[TELEMETRY_OLD_SETTING_ID]: {
 			'type': 'boolean',
-			'markdownDescription':
-				!product.privacyStatementUrl ?
-					localize('telemetry.enableTelemetry', "Enable diagnostic data to be collected. This helps us to better understand how {0} is performing and where improvements need to be made.", product.nameLong) :
-					localize('telemetry.enableTelemetryMd', "Enable diagnostic data to be collected. This helps us to better understand how {0} is performing and where improvements need to be made. [Read more]({1}) about what we collect and our privacy statement.", product.nameLong, product.privacyStatementUrl),
+			'markdownDescription': !product.privacyStatementUrl
+				? localize(
+						'telemetry.enableTelemetry',
+						'Enable diagnostic data to be collected. This helps us to better understand how {0} is performing and where improvements need to be made.',
+						product.nameLong
+					)
+				: localize(
+						'telemetry.enableTelemetryMd',
+						'Enable diagnostic data to be collected. This helps us to better understand how {0} is performing and where improvements need to be made. [Read more]({1}) about what we collect and our privacy statement.',
+						product.nameLong,
+						product.privacyStatementUrl
+					),
 			'default': true,
 			'restricted': true,
-			'markdownDeprecationMessage': localize('enableTelemetryDeprecated', "If this setting is false, no telemetry will be sent regardless of the new setting's value. Deprecated in favor of the {0} setting.", `\`#${TELEMETRY_SETTING_ID}#\``),
+			'markdownDeprecationMessage': localize(
+				'enableTelemetryDeprecated',
+				"If this setting is false, no telemetry will be sent regardless of the new setting's value. Deprecated in favor of the {0} setting.",
+				`\`#${TELEMETRY_SETTING_ID}#\``
+			),
 			'scope': ConfigurationScope.APPLICATION,
 			'tags': ['usesOnlineServices', 'telemetry']
 		}
-	},
+	}
 });

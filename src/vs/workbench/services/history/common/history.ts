@@ -17,7 +17,6 @@ export const MOUSE_BACK_FORWARD_NAVIGATION_SETTING = 'workbench.editor.mouseBack
  * Limit editor navigation to certain kinds.
  */
 export const enum GoFilter {
-
 	/**
 	 * Navigate between editor navigation history
 	 * entries from any kind of navigation source.
@@ -42,7 +41,6 @@ export const enum GoFilter {
  * Limit editor navigation to certain scopes.
  */
 export const enum GoScope {
-
 	/**
 	 * Navigate across all editors and editor groups.
 	 */
@@ -60,7 +58,6 @@ export const enum GoScope {
 }
 
 export interface IHistoryService {
-
 	readonly _serviceBrand: undefined;
 
 	/**

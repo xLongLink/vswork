@@ -25,14 +25,11 @@ const VisibleDictation = ContextKeyExpr.and(DictationConfigured, DictationButton
  */
 export const SegmentedVoiceInputModePillActive: ContextKeyExpression = ContextKeyExpr.and(
 	VisibleVoiceMode,
-	ContextKeyExpr.or(
-		VisibleDictation,
-		AGENTS_VOICE_CONNECTED,
-	),
+	ContextKeyExpr.or(VisibleDictation, AGENTS_VOICE_CONNECTED)
 )!;
 
 /** Standalone controls use the negated factors to avoid expanding the already normalized active expression. */
 export const SegmentedVoiceInputModePillInactive: ContextKeyExpression = ContextKeyExpr.or(
 	VisibleVoiceMode.negate(),
-	ContextKeyExpr.and(VisibleDictation.negate(), AGENTS_VOICE_CONNECTED.negate()),
+	ContextKeyExpr.and(VisibleDictation.negate(), AGENTS_VOICE_CONNECTED.negate())
 )!;

@@ -20,7 +20,6 @@ import { IChatContentPartRenderContext } from './chatContentParts.js';
  * The title is shown in the collapsed state, and the full content is shown when expanded.
  */
 export class ChatCollapsibleMarkdownContentPart extends ChatCollapsibleContentPart {
-
 	private contentElement: HTMLElement | undefined;
 
 	constructor(
@@ -30,7 +29,7 @@ export class ChatCollapsibleMarkdownContentPart extends ChatCollapsibleContentPa
 		private readonly chatContentMarkdownRenderer: IMarkdownRenderer,
 		@IHoverService hoverService: IHoverService,
 		@IConfigurationService configurationService: IConfigurationService,
-		@ITelemetryService telemetryService: ITelemetryService,
+		@ITelemetryService telemetryService: ITelemetryService
 	) {
 		super(title, context, undefined, hoverService, configurationService, telemetryService);
 		this.icon = Codicon.check;

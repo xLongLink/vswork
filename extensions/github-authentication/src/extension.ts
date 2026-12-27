@@ -17,10 +17,12 @@ export async function activate(context: vscode.ExtensionContext) {
 
 	const github = new GitHubSessionEngine(context, uriHandler);
 	context.subscriptions.push(github);
-	context.subscriptions.push(vscode.authentication.registerAuthenticationProvider('github', 'GitHub', github, {
-		supportsMultipleAccounts: true,
-		supportedAuthorizationServers: [vscode.Uri.parse('https://github.com/login/oauth')]
-	}));
+	context.subscriptions.push(
+		vscode.authentication.registerAuthenticationProvider('github', 'GitHub', github, {
+			supportsMultipleAccounts: true,
+			supportedAuthorizationServers: [vscode.Uri.parse('https://github.com/login/oauth')]
+		})
+	);
 
 	const githubEnterpriseAuthProvider = new GitHubEnterpriseAuthenticationProvider(context, uriHandler);
 	context.subscriptions.push(githubEnterpriseAuthProvider);
@@ -30,10 +32,7 @@ export async function activate(context: vscode.ExtensionContext) {
 		try {
 			uris = getEnterpriseUris(configuration, vscode.workspace.isTrusted);
 		} catch (error) {
-			const safeMessage = getSafeNotificationMessage(
-				error.message,
-				vscode.l10n.t('Invalid GitHub Enterprise instance URI.'),
-			);
+			const safeMessage = getSafeNotificationMessage(error.message, vscode.l10n.t('Invalid GitHub Enterprise instance URI.'));
 			await githubEnterpriseAuthProvider.update([], { error: safeMessage });
 			void vscode.window.showErrorMessage(safeMessage, { notificationId: 'githubAuthentication.enterprise.invalidUri' });
 			return;
@@ -46,45 +45,55 @@ export async function activate(context: vscode.ExtensionContext) {
 		try {
 			await updateEnterpriseConfiguration();
 		} catch (error) {
-			void vscode.window.showErrorMessage(getSafeNotificationMessage(
-				vscode.l10n.t('Could not update GitHub Enterprise authentication: {0}', error instanceof Error ? error.message : String(error)),
-				vscode.l10n.t('Could not update GitHub Enterprise authentication.'),
-			), { notificationId: 'githubAuthentication.enterprise.updateFailed' });
+			void vscode.window.showErrorMessage(
+				getSafeNotificationMessage(
+					vscode.l10n.t('Could not update GitHub Enterprise authentication: {0}', error instanceof Error ? error.message : String(error)),
+					vscode.l10n.t('Could not update GitHub Enterprise authentication.')
+				),
+				{ notificationId: 'githubAuthentication.enterprise.updateFailed' }
+			);
 		}
 	};
-	context.subscriptions.push(vscode.workspace.onDidChangeConfiguration(e => {
-		if (e.affectsConfiguration(enterpriseUrisSetting) || e.affectsConfiguration(enterpriseUriSetting)) {
-			void refreshEnterpriseConfiguration();
-		}
-	}));
+	context.subscriptions.push(
+		vscode.workspace.onDidChangeConfiguration(e => {
+			if (e.affectsConfiguration(enterpriseUrisSetting) || e.affectsConfiguration(enterpriseUriSetting)) {
+				void refreshEnterpriseConfiguration();
+			}
+		})
+	);
 	context.subscriptions.push(vscode.workspace.onDidGrantWorkspaceTrust(refreshEnterpriseConfiguration));
 	try {
 		await updateEnterpriseConfiguration();
 	} catch (error) {
-		void vscode.window.showErrorMessage(getSafeNotificationMessage(
-			vscode.l10n.t('Could not initialize GitHub Enterprise authentication: {0}', error instanceof Error ? error.message : String(error)),
-			vscode.l10n.t('Could not initialize GitHub Enterprise authentication.'),
-		), { notificationId: 'githubAuthentication.enterprise.initializationFailed' });
+		void vscode.window.showErrorMessage(
+			getSafeNotificationMessage(
+				vscode.l10n.t('Could not initialize GitHub Enterprise authentication: {0}', error instanceof Error ? error.message : String(error)),
+				vscode.l10n.t('Could not initialize GitHub Enterprise authentication.')
+			),
+			{ notificationId: 'githubAuthentication.enterprise.initializationFailed' }
+		);
 	}
 
 	// Listener to prompt for reload when the fetch implementation setting changes
 	const beforeFetchSetting = vscode.workspace.getConfiguration().get<boolean>('github-authentication.useElectronFetch', true);
-	context.subscriptions.push(vscode.workspace.onDidChangeConfiguration(async e => {
-		if (e.affectsConfiguration('github-authentication.useElectronFetch')) {
-			const afterFetchSetting = vscode.workspace.getConfiguration().get<boolean>('github-authentication.useElectronFetch', true);
-			if (beforeFetchSetting !== afterFetchSetting) {
-				const selection = await vscode.window.showInformationMessage(
-					vscode.l10n.t('GitHub Authentication - Reload required'),
-					{
-						modal: true,
-						detail: vscode.l10n.t('A reload is required for the fetch setting change to take effect.')
-					},
-					vscode.l10n.t('Reload Window')
-				);
-				if (selection) {
-					await vscode.commands.executeCommand('workbench.action.reloadWindow');
+	context.subscriptions.push(
+		vscode.workspace.onDidChangeConfiguration(async e => {
+			if (e.affectsConfiguration('github-authentication.useElectronFetch')) {
+				const afterFetchSetting = vscode.workspace.getConfiguration().get<boolean>('github-authentication.useElectronFetch', true);
+				if (beforeFetchSetting !== afterFetchSetting) {
+					const selection = await vscode.window.showInformationMessage(
+						vscode.l10n.t('GitHub Authentication - Reload required'),
+						{
+							modal: true,
+							detail: vscode.l10n.t('A reload is required for the fetch setting change to take effect.')
+						},
+						vscode.l10n.t('Reload Window')
+					);
+					if (selection) {
+						await vscode.commands.executeCommand('workbench.action.reloadWindow');
+					}
 				}
 			}
-		}
-	}));
+		})
+	);
 }

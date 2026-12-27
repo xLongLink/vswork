@@ -30,7 +30,7 @@ export const AgentHostPullRequestOperationId = {
 	MarkReadyWithAgentMerge: 'pr-mark-ready-with-agent-merge',
 	Merge: 'pr-merge',
 	EnableAutoMerge: 'pr-enable-auto-merge',
-	DisableAutoMerge: 'pr-disable-auto-merge',
+	DisableAutoMerge: 'pr-disable-auto-merge'
 } as const;
 
 export const AGENT_HOST_PULL_REQUEST_OPERATION_IDS: ReadonlySet<string> = new Set(Object.values(AgentHostPullRequestOperationId));
@@ -48,7 +48,7 @@ export const AgentHostCreatePullRequestOperationId = {
 	CreateAutoSquash: 'create-pr-auto-squash',
 	CreateAutoRebase: 'create-pr-auto-rebase',
 	CreateAgentMerge: 'create-pr-agent-merge',
-	CreateDraftAgentMerge: 'create-draft-pr-agent-merge',
+	CreateDraftAgentMerge: 'create-draft-pr-agent-merge'
 } as const;
 
 /**
@@ -61,7 +61,7 @@ export const AgentHostCreatePullRequestOperationId = {
  */
 export const AGENT_HOST_AUTO_MERGE_OPERATION_IDS: ReadonlySet<string> = new Set([
 	AgentHostPullRequestOperationId.EnableAutoMerge,
-	AgentHostPullRequestOperationId.DisableAutoMerge,
+	AgentHostPullRequestOperationId.DisableAutoMerge
 ]);
 
 /**
@@ -189,7 +189,12 @@ export interface IAgentHostChangesetOperationService extends IDisposable {
 	 * Returns the operations that should be advertised for the given changeset, or
 	 * `undefined` when no operations are available.
 	 */
-	getOperations(sessionKey: string, changeset?: string, gitState?: ISessionGitState, gitHubState?: ISessionGitHubState): readonly ChangesetOperation[] | undefined;
+	getOperations(
+		sessionKey: string,
+		changeset?: string,
+		gitState?: ISessionGitState,
+		gitHubState?: ISessionGitHubState
+	): readonly ChangesetOperation[] | undefined;
 
 	/**
 	 * Invokes an advertised operation after validating the changeset, operation id,

@@ -18,8 +18,7 @@ import { IMultiDiffEditorLayoutDebugState } from '../../../../editor/browser/wid
 type JsonValue = null | boolean | number | string | readonly JsonValue[] | object;
 
 export type JsonPatchOperation =
-	| { readonly op: 'add' | 'replace'; readonly path: string; readonly value: JsonValue }
-	| { readonly op: 'remove'; readonly path: string };
+	{ readonly op: 'add' | 'replace'; readonly path: string; readonly value: JsonValue } | { readonly op: 'remove'; readonly path: string };
 
 export type JsonPatch = readonly (JsonPatchOperation | JsonPatch)[];
 
@@ -34,25 +33,27 @@ export function isMultiDiffEditorLayoutDebugStateProvider(candidate: object | un
 export function createMultiDiffEditorLayoutDebugModel(
 	state: IObservable<IMultiDiffEditorLayoutDebugState>,
 	modelService: IModelService,
-	languageService: ILanguageService,
+	languageService: ILanguageService
 ): ITextModel {
 	let previousState = state.get();
 	const id = generateUuid();
 	const logModel = modelService.createModel(
 		`${JSON.stringify({ timestamp: Date.now(), set: previousState })}\n`,
 		languageService.createById('jsonl'),
-		URI.from({ scheme: Schemas.inMemory, path: `/multi-diff-editor-layout-${id}.jsonl` }),
+		URI.from({ scheme: Schemas.inMemory, path: `/multi-diff-editor-layout-${id}.jsonl` })
 	);
 	const store = new DisposableStore();
 	store.add(logModel.onWillDispose(() => store.dispose()));
-	store.add(autorun(reader => {
-		const nextState = state.read(reader);
-		const operations = createJsonPatch(previousState, nextState);
-		if (!logModel.isDisposed() && operations.length > 0) {
-			appendJsonLines(logModel, [{ timestamp: Date.now(), patch: operations }]);
-		}
-		previousState = nextState;
-	}));
+	store.add(
+		autorun(reader => {
+			const nextState = state.read(reader);
+			const operations = createJsonPatch(previousState, nextState);
+			if (!logModel.isDisposed() && operations.length > 0) {
+				appendJsonLines(logModel, [{ timestamp: Date.now(), patch: operations }]);
+			}
+			previousState = nextState;
+		})
+	);
 	return logModel;
 }
 
@@ -95,11 +96,14 @@ export function createJsonPatch(previous: JsonValue, next: JsonValue, path: JSON
 
 export function applyJsonPatchToText(text: string, patch: JsonPatch): string {
 	forEachJsonPatchOperation(patch, operation => {
-		text = applyEdits(text, setProperty(text, fromJsonPointer(operation.path, text), operation.op === 'remove' ? undefined : operation.value, {
-			insertSpaces: false,
-			tabSize: 4,
-			eol: '\n',
-		}));
+		text = applyEdits(
+			text,
+			setProperty(text, fromJsonPointer(operation.path, text), operation.op === 'remove' ? undefined : operation.value, {
+				insertSpaces: false,
+				tabSize: 4,
+				eol: '\n'
+			})
+		);
 	});
 	return text;
 }
@@ -124,10 +128,12 @@ function isJsonPatch(value: JsonPatchOperation | JsonPatch): value is JsonPatch 
 
 function appendJsonLines(model: ITextModel, values: readonly JsonValue[]): void {
 	const end = model.getPositionAt(model.getValueLength());
-	model.applyEdits([{
-		range: { startLineNumber: end.lineNumber, startColumn: end.column, endLineNumber: end.lineNumber, endColumn: end.column },
-		text: values.map(value => `${JSON.stringify(value)}\n`).join(''),
-	}]);
+	model.applyEdits([
+		{
+			range: { startLineNumber: end.lineNumber, startColumn: end.column, endLineNumber: end.lineNumber, endColumn: end.column },
+			text: values.map(value => `${JSON.stringify(value)}\n`).join('')
+		}
+	]);
 }
 
 function isJsonObject(value: JsonValue): value is { readonly [key: string]: JsonValue | undefined } {
@@ -152,7 +158,7 @@ function fromJsonPointer(pointer: string, text: string): JSONPath {
 			value = value[index];
 		} else {
 			result.push(segment);
-			value = isJsonObject(value) ? value[segment] ?? null : null;
+			value = isJsonObject(value) ? (value[segment] ?? null) : null;
 		}
 	}
 	return result;

@@ -27,7 +27,6 @@ import { toDisposable } from '../../../../../../base/common/lifecycle.js';
 import { MockChatSessionsService } from '../../common/mockChatSessionsService.js';
 
 suite('AgentSessionsControl', () => {
-
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 
 	function createSession(resource: URI, label: string, children?: readonly IAgentSession[]): IAgentSession {
@@ -41,12 +40,12 @@ suite('AgentSessionsControl', () => {
 			timing: { created: 1, lastRequestStarted: undefined, lastRequestEnded: undefined },
 			children,
 			isArchived: () => false,
-			setArchived: () => { },
+			setArchived: () => {},
 			isPinned: () => false,
-			setPinned: () => { },
+			setPinned: () => {},
 			isRead: () => true,
 			isMarkedUnread: () => false,
-			setRead: () => { },
+			setRead: () => {}
 		};
 	}
 
@@ -56,51 +55,74 @@ suite('AgentSessionsControl', () => {
 			exclude: () => false,
 			getExcludes: () => ({ providers: [], states: [], archived: false, read: false, automation: true, repositoryGroupCapped: true }),
 			isDefault: () => true,
-			reset: () => { },
+			reset: () => {}
 		};
 	}
 
 	for (const { filtered, initiallyVisible } of [
 		{ filtered: false, initiallyVisible: true },
 		{ filtered: true, initiallyVisible: true },
-		{ filtered: false, initiallyVisible: false },
+		{ filtered: false, initiallyVisible: false }
 	]) {
 		test(`lazy archive discovery keeps its header reachable (filtered=${filtered}, initiallyVisible=${initiallyVisible})`, async () => {
 			const model: IAgentSessionsModel = {
-				sessions: filtered ? [createSession(URI.parse('test:/filtered'), 'Filtered')] : [], resolved: true, getSession: () => undefined,
-				observeSession: () => { throw new Error('Not implemented'); },
-				onWillResolve: Event.None, onDidResolve: Event.None,
-				onDidChangeSessions: Event.None, onDidChangeSessionArchivedState: Event.None,
-				resolve: async () => { },
+				sessions: filtered ? [createSession(URI.parse('test:/filtered'), 'Filtered')] : [],
+				resolved: true,
+				getSession: () => undefined,
+				observeSession: () => {
+					throw new Error('Not implemented');
+				},
+				onWillResolve: Event.None,
+				onDidResolve: Event.None,
+				onDidChangeSessions: Event.None,
+				onDidChangeSessionArchivedState: Event.None,
+				resolve: async () => {}
 			};
 			let requests = 0;
-			const service = new class extends MockChatSessionsService {
+			const service = new (class extends MockChatSessionsService {
 				override readonly archivedSessionItems = observableValue<IChatSessionItemArchiveState>(this, { available: true, state: 'idle' });
 				override acquireArchivedSessionItems() {
 					requests++;
 					return toDisposable(() => requests--);
 				}
-			}();
+			})();
 			const instantiation = workbenchInstantiationService(undefined, store);
 			instantiation.stub(IChatSessionsService, service);
-			instantiation.stub(IVoicePlaybackService, new class extends mock<IVoicePlaybackService>() { });
-			instantiation.stub(IAgentSessionsService, new class extends mock<IAgentSessionsService>() {
-				override readonly model = model;
-				override readonly onDidChangeSessionArchivedState = Event.None;
-			});
+			instantiation.stub(IVoicePlaybackService, new (class extends mock<IVoicePlaybackService>() {})());
+			instantiation.stub(
+				IAgentSessionsService,
+				new (class extends mock<IAgentSessionsService>() {
+					override readonly model = model;
+					override readonly onDidChangeSessionArchivedState = Event.None;
+				})()
+			);
 			const container = document.createElement('div');
 			document.body.appendChild(container);
 			store.add(toDisposable(() => container.remove()));
-			const control = store.add(instantiation.createInstance(AgentSessionsControl, container, {
-				overrideStyles: {}, source: 'test', initiallyVisible,
-				filter: {
-					...createFilter(), groupResults: () => AgentSessionsGrouping.Date,
-					exclude: () => filtered,
-					isDefault: () => !filtered,
-					getExcludes: () => ({ providers: [], states: [], archived: initiallyVisible, read: false, automation: true, repositoryGroupCapped: true }),
-				},
-				createNewChat: () => { }, getHoverPosition: () => HoverPosition.BELOW, trackActiveEditorSession: () => false,
-			}));
+			const control = store.add(
+				instantiation.createInstance(AgentSessionsControl, container, {
+					overrideStyles: {},
+					source: 'test',
+					initiallyVisible,
+					filter: {
+						...createFilter(),
+						groupResults: () => AgentSessionsGrouping.Date,
+						exclude: () => filtered,
+						isDefault: () => !filtered,
+						getExcludes: () => ({
+							providers: [],
+							states: [],
+							archived: initiallyVisible,
+							read: false,
+							automation: true,
+							repositoryGroupCapped: true
+						})
+					},
+					createNewChat: () => {},
+					getHoverPosition: () => HoverPosition.BELOW,
+					trackActiveEditorSession: () => false
+				})
+			);
 			control.layout(300, 400);
 			await control.update();
 			const before = requests;
@@ -120,9 +142,17 @@ suite('AgentSessionsControl', () => {
 			await control.update();
 			const reopened = requests;
 			control.dispose();
-			assert.deepStrictEqual({ before, treeAvailable, expanded, hidden, reopened, disposed: requests }, {
-				before: 0, treeAvailable: true, expanded: 1, hidden: 0, reopened: 1, disposed: 0,
-			});
+			assert.deepStrictEqual(
+				{ before, treeAvailable, expanded, hidden, reopened, disposed: requests },
+				{
+					before: 0,
+					treeAvailable: true,
+					expanded: 1,
+					hidden: 0,
+					reopened: 1,
+					disposed: 0
+				}
+			);
 		});
 	}
 
@@ -132,38 +162,55 @@ suite('AgentSessionsControl', () => {
 		const sessions: IAgentSession[] = [local];
 		const changes = store.add(new Emitter<void>());
 		const model: IAgentSessionsModel = {
-			sessions, resolved: true, getSession: resource => sessions.find(session => session.resource.toString() === resource.toString()),
-			observeSession: () => { throw new Error('Not implemented'); },
-			onWillResolve: Event.None, onDidResolve: Event.None,
-			onDidChangeSessions: changes.event, onDidChangeSessionArchivedState: Event.None,
-			resolve: async () => { },
+			sessions,
+			resolved: true,
+			getSession: resource => sessions.find(session => session.resource.toString() === resource.toString()),
+			observeSession: () => {
+				throw new Error('Not implemented');
+			},
+			onWillResolve: Event.None,
+			onDidResolve: Event.None,
+			onDidChangeSessions: changes.event,
+			onDidChangeSessionArchivedState: Event.None,
+			resolve: async () => {}
 		};
-		const service = new class extends MockChatSessionsService {
+		const service = new (class extends MockChatSessionsService {
 			override readonly archivedSessionItems = observableValue<IChatSessionItemArchiveState>(this, { available: true, state: 'loading' });
-		}();
+		})();
 		const instantiation = workbenchInstantiationService(undefined, store);
 		instantiation.stub(IChatSessionsService, service);
-		instantiation.stub(IVoicePlaybackService, new class extends mock<IVoicePlaybackService>() {
-			override readonly pendingResponseVersion = observableValue(this, 0);
-			override hasPendingResponse = () => false;
-		});
-		instantiation.stub(IAgentSessionsService, new class extends mock<IAgentSessionsService>() {
-			override readonly model = model;
-			override readonly onDidChangeSessionArchivedState = Event.None;
-		});
+		instantiation.stub(
+			IVoicePlaybackService,
+			new (class extends mock<IVoicePlaybackService>() {
+				override readonly pendingResponseVersion = observableValue(this, 0);
+				override hasPendingResponse = () => false;
+			})()
+		);
+		instantiation.stub(
+			IAgentSessionsService,
+			new (class extends mock<IAgentSessionsService>() {
+				override readonly model = model;
+				override readonly onDidChangeSessionArchivedState = Event.None;
+			})()
+		);
 		const container = document.createElement('div');
-		const control = store.add(instantiation.createInstance(AgentSessionsControl, container, {
-			overrideStyles: {}, source: 'test',
-			filter: { ...createFilter(), groupResults: () => AgentSessionsGrouping.Date },
-			createNewChat: () => { }, getHoverPosition: () => HoverPosition.BELOW, trackActiveEditorSession: () => false,
-		}));
+		const control = store.add(
+			instantiation.createInstance(AgentSessionsControl, container, {
+				overrideStyles: {},
+				source: 'test',
+				filter: { ...createFilter(), groupResults: () => AgentSessionsGrouping.Date },
+				createNewChat: () => {},
+				getHoverPosition: () => HoverPosition.BELOW,
+				trackActiveEditorSession: () => false
+			})
+		);
 		control.layout(300, 400);
 		const snapshot = () => ({
 			local: !!control.getSessionElement(local.resource),
 			cloud: !!control.getSessionElement(cloud.resource),
 			header: container.querySelector('.agent-session-section-label')?.textContent,
 			count: container.querySelector('.agent-session-section-count')?.textContent,
-			busy: !!container.querySelector('[aria-busy="true"]'),
+			busy: !!container.querySelector('[aria-busy="true"]')
 		});
 		await control.update();
 		const loading = snapshot();
@@ -174,36 +221,53 @@ suite('AgentSessionsControl', () => {
 		service.archivedSessionItems.set({ available: true, state: 'loaded' }, undefined);
 		changes.fire();
 		await control.update();
-		assert.deepStrictEqual([loading, failed, snapshot()], [
-			{ local: true, cloud: false, header: 'Archived', count: '1', busy: false },
-			{ local: true, cloud: false, header: 'Archived', count: '1', busy: false },
-			{ local: true, cloud: true, header: 'Archived', count: '2', busy: false },
-		]);
+		assert.deepStrictEqual(
+			[loading, failed, snapshot()],
+			[
+				{ local: true, cloud: false, header: 'Archived', count: '1', busy: false },
+				{ local: true, cloud: false, header: 'Archived', count: '1', busy: false },
+				{ local: true, cloud: true, header: 'Archived', count: '2', busy: false }
+			]
+		);
 	});
 
 	test('forwards automatic refresh intent without changing explicit Refresh', async () => {
 		const calls: { provider: string | string[] | undefined; reason: ChatSessionRefreshReason | undefined }[] = [];
 		const model: IAgentSessionsModel = {
-			sessions: [], resolved: true,
+			sessions: [],
+			resolved: true,
 			getSession: () => undefined,
-			observeSession: () => { throw new Error('Not implemented'); },
-			onWillResolve: Event.None, onDidResolve: Event.None,
-			onDidChangeSessions: Event.None, onDidChangeSessionArchivedState: Event.None,
-			resolve: async (provider, _onError, reason) => { calls.push({ provider, reason }); },
+			observeSession: () => {
+				throw new Error('Not implemented');
+			},
+			onWillResolve: Event.None,
+			onDidResolve: Event.None,
+			onDidChangeSessions: Event.None,
+			onDidChangeSessionArchivedState: Event.None,
+			resolve: async (provider, _onError, reason) => {
+				calls.push({ provider, reason });
+			}
 		};
 		const instantiationService = workbenchInstantiationService(undefined, store);
 		instantiationService.stub(IChatSessionsService, new MockChatSessionsService());
-		instantiationService.stub(IVoicePlaybackService, new class extends mock<IVoicePlaybackService>() { });
-		instantiationService.stub(IAgentSessionsService, new class extends mock<IAgentSessionsService>() {
-			override readonly model = model;
-			override readonly onDidChangeSessionArchivedState = Event.None;
-		});
-		const control = store.add(instantiationService.createInstance(AgentSessionsControl, document.createElement('div'), {
-			overrideStyles: {}, filter: createFilter(), source: 'test',
-			createNewChat: () => { },
-			getHoverPosition: () => HoverPosition.BELOW,
-			trackActiveEditorSession: () => false,
-		}));
+		instantiationService.stub(IVoicePlaybackService, new (class extends mock<IVoicePlaybackService>() {})());
+		instantiationService.stub(
+			IAgentSessionsService,
+			new (class extends mock<IAgentSessionsService>() {
+				override readonly model = model;
+				override readonly onDidChangeSessionArchivedState = Event.None;
+			})()
+		);
+		const control = store.add(
+			instantiationService.createInstance(AgentSessionsControl, document.createElement('div'), {
+				overrideStyles: {},
+				filter: createFilter(),
+				source: 'test',
+				createNewChat: () => {},
+				getHoverPosition: () => HoverPosition.BELOW,
+				trackActiveEditorSession: () => false
+			})
+		);
 
 		await control.refresh('automatic');
 		await control.refresh();
@@ -212,7 +276,7 @@ suite('AgentSessionsControl', () => {
 		assert.deepStrictEqual(calls, [
 			{ provider: undefined, reason: 'automatic' },
 			{ provider: undefined, reason: 'manual' },
-			{ provider: undefined, reason: 'manual' },
+			{ provider: undefined, reason: 'manual' }
 		]);
 	});
 
@@ -221,39 +285,48 @@ suite('AgentSessionsControl', () => {
 			sessions: [],
 			resolved: true,
 			getSession: () => undefined,
-			observeSession: () => { throw new Error('Not implemented'); },
+			observeSession: () => {
+				throw new Error('Not implemented');
+			},
 			onWillResolve: Event.None,
 			onDidResolve: Event.None,
 			onDidChangeSessions: Event.None,
 			onDidChangeSessionArchivedState: Event.None,
-			resolve: async () => { },
+			resolve: async () => {}
 		};
 		const filter = createFilter();
 		const instantiationService = workbenchInstantiationService(undefined, store);
 		instantiationService.stub(IChatSessionsService, new MockChatSessionsService());
-		instantiationService.stub(IVoicePlaybackService, new class extends mock<IVoicePlaybackService>() { });
-		instantiationService.stub(IAgentSessionsService, new class extends mock<IAgentSessionsService>() {
-			override readonly model = model;
-			override readonly onDidChangeSessionArchivedState = Event.None;
-			override getSession = () => undefined;
-		});
+		instantiationService.stub(IVoicePlaybackService, new (class extends mock<IVoicePlaybackService>() {})());
+		instantiationService.stub(
+			IAgentSessionsService,
+			new (class extends mock<IAgentSessionsService>() {
+				override readonly model = model;
+				override readonly onDidChangeSessionArchivedState = Event.None;
+				override getSession = () => undefined;
+			})()
+		);
 
 		const container = document.createElement('div');
 		let newChatCount = 0;
-		const control = store.add(instantiationService.createInstance(AgentSessionsControl, container, {
-			overrideStyles: {},
-			filter,
-			source: 'test',
-			createNewChat: () => newChatCount++,
-			getHoverPosition: () => HoverPosition.BELOW,
-			trackActiveEditorSession: () => false,
-		}));
+		const control = store.add(
+			instantiationService.createInstance(AgentSessionsControl, container, {
+				overrideStyles: {},
+				filter,
+				source: 'test',
+				createNewChat: () => newChatCount++,
+				getHoverPosition: () => HoverPosition.BELOW,
+				trackActiveEditorSession: () => false
+			})
+		);
 
-		control.element?.querySelector('.monaco-list')?.dispatchEvent(new MouseEvent(EventType.DBLCLICK, {
-			bubbles: true,
-			button: 0,
-			detail: 2,
-		}));
+		control.element?.querySelector('.monaco-list')?.dispatchEvent(
+			new MouseEvent(EventType.DBLCLICK, {
+				bubbles: true,
+				button: 0,
+				detail: 2
+			})
+		);
 
 		assert.strictEqual(newChatCount, 1);
 	});
@@ -264,34 +337,49 @@ suite('AgentSessionsControl', () => {
 			sessions,
 			resolved: true,
 			getSession: resource => sessions.find(session => session.resource.toString() === resource.toString()),
-			observeSession: () => { throw new Error('Not implemented'); },
+			observeSession: () => {
+				throw new Error('Not implemented');
+			},
 			onWillResolve: Event.None,
 			onDidResolve: Event.None,
 			onDidChangeSessions: Event.None,
 			onDidChangeSessionArchivedState: Event.None,
-			resolve: async () => { },
+			resolve: async () => {}
 		};
 		const instantiationService = workbenchInstantiationService(undefined, store);
-		instantiationService.stub(IChatSessionsService, new class extends MockChatSessionsService {
-			override getChatSessionContribution() { return undefined; }
-			override resolveChatSessionItem = async () => undefined;
-		});
-		instantiationService.stub(IVoicePlaybackService, new class extends mock<IVoicePlaybackService>() {
-			override readonly pendingResponseVersion = observableValue(this, 0);
-			override hasPendingResponse = () => false;
-		});
-		instantiationService.stub(IAgentSessionsService, new class extends mock<IAgentSessionsService>() {
-			override readonly model = model;
-			override readonly onDidChangeSessionArchivedState = Event.None;
-		});
-		const control = store.add(instantiationService.createInstance(AgentSessionsControl, document.createElement('div'), {
-			overrideStyles: {},
-			filter: createFilter(),
-			source: 'test',
-			createNewChat: () => { },
-			getHoverPosition: () => HoverPosition.BELOW,
-			trackActiveEditorSession: () => false,
-		}));
+		instantiationService.stub(
+			IChatSessionsService,
+			new (class extends MockChatSessionsService {
+				override getChatSessionContribution() {
+					return undefined;
+				}
+				override resolveChatSessionItem = async () => undefined;
+			})()
+		);
+		instantiationService.stub(
+			IVoicePlaybackService,
+			new (class extends mock<IVoicePlaybackService>() {
+				override readonly pendingResponseVersion = observableValue(this, 0);
+				override hasPendingResponse = () => false;
+			})()
+		);
+		instantiationService.stub(
+			IAgentSessionsService,
+			new (class extends mock<IAgentSessionsService>() {
+				override readonly model = model;
+				override readonly onDidChangeSessionArchivedState = Event.None;
+			})()
+		);
+		const control = store.add(
+			instantiationService.createInstance(AgentSessionsControl, document.createElement('div'), {
+				overrideStyles: {},
+				filter: createFilter(),
+				source: 'test',
+				createNewChat: () => {},
+				getHoverPosition: () => HoverPosition.BELOW,
+				trackActiveEditorSession: () => false
+			})
+		);
 		const canScrollDown = () => control.element!.classList.contains('can-scroll-down');
 		control.layout(100, 500);
 		await control.update();
@@ -309,55 +397,83 @@ suite('AgentSessionsControl', () => {
 		await control.update();
 		await new Promise<void>(resolve => store.add(scheduleAtNextAnimationFrame(mainWindow, () => resolve())));
 
-		assert.deepStrictEqual({ overflowing, atBottom, backAtTop, allVisible, shrunk, empty: canScrollDown() }, {
-			overflowing: true, atBottom: false, backAtTop: true, allVisible: false, shrunk: true, empty: false,
-		});
+		assert.deepStrictEqual(
+			{ overflowing, atBottom, backAtTop, allVisible, shrunk, empty: canScrollDown() },
+			{
+				overflowing: true,
+				atBottom: false,
+				backAtTop: true,
+				allVisible: false,
+				shrunk: true,
+				empty: false
+			}
+		);
 	});
 
 	test('activating a session parent opens its main chat', async () => {
 		const resource = URI.parse('test:/session');
-		const children = [{
-			...createSession(resource.with({ fragment: 'peer' }), 'Peer chat'),
-			parentSession: { resource, label: 'Session' },
-		}];
+		const children = [
+			{
+				...createSession(resource.with({ fragment: 'peer' }), 'Peer chat'),
+				parentSession: { resource, label: 'Session' }
+			}
+		];
 		const parent = createSession(resource, 'Session', children);
 		const model: IAgentSessionsModel = {
 			sessions: [parent],
 			resolved: true,
-			getSession: candidate => candidate.toString() === resource.toString() ? parent : children.find(child => child.resource.toString() === candidate.toString()),
-			observeSession: () => { throw new Error('Not implemented'); },
+			getSession: candidate =>
+				candidate.toString() === resource.toString() ? parent : children.find(child => child.resource.toString() === candidate.toString()),
+			observeSession: () => {
+				throw new Error('Not implemented');
+			},
 			onWillResolve: Event.None,
 			onDidResolve: Event.None,
 			onDidChangeSessions: Event.None,
 			onDidChangeSessionArchivedState: Event.None,
-			resolve: async () => { },
+			resolve: async () => {}
 		};
 		const instantiationService = workbenchInstantiationService(undefined, store);
-		instantiationService.stub(IChatSessionsService, new class extends MockChatSessionsService {
-			override getChatSessionContribution() { return undefined; }
-			override resolveChatSessionItem = async () => undefined;
-		});
-		instantiationService.stub(IVoicePlaybackService, new class extends mock<IVoicePlaybackService>() {
-			override readonly pendingResponseVersion = observableValue(this, 0);
-			override hasPendingResponse = () => false;
-		});
-		instantiationService.stub(IAgentSessionsService, new class extends mock<IAgentSessionsService>() {
-			override readonly model = model;
-			override readonly onDidChangeSessionArchivedState = Event.None;
-			override getSession = () => parent;
-		});
+		instantiationService.stub(
+			IChatSessionsService,
+			new (class extends MockChatSessionsService {
+				override getChatSessionContribution() {
+					return undefined;
+				}
+				override resolveChatSessionItem = async () => undefined;
+			})()
+		);
+		instantiationService.stub(
+			IVoicePlaybackService,
+			new (class extends mock<IVoicePlaybackService>() {
+				override readonly pendingResponseVersion = observableValue(this, 0);
+				override hasPendingResponse = () => false;
+			})()
+		);
+		instantiationService.stub(
+			IAgentSessionsService,
+			new (class extends mock<IAgentSessionsService>() {
+				override readonly model = model;
+				override readonly onDidChangeSessionArchivedState = Event.None;
+				override getSession = () => parent;
+			})()
+		);
 
 		const container = document.createElement('div');
 		let openedResource: URI | undefined;
-		const control = store.add(instantiationService.createInstance(AgentSessionsControl, container, {
-			overrideStyles: {},
-			filter: createFilter(),
-			source: 'test',
-			createNewChat: () => { },
-			getHoverPosition: () => HoverPosition.BELOW,
-			trackActiveEditorSession: () => false,
-			overrideSessionOpen: async resource => { openedResource = resource; },
-		}));
+		const control = store.add(
+			instantiationService.createInstance(AgentSessionsControl, container, {
+				overrideStyles: {},
+				filter: createFilter(),
+				source: 'test',
+				createNewChat: () => {},
+				getHoverPosition: () => HoverPosition.BELOW,
+				trackActiveEditorSession: () => false,
+				overrideSessionOpen: async resource => {
+					openedResource = resource;
+				}
+			})
+		);
 		control.layout(500, 500);
 		await control.update();
 		await timeout(0);
@@ -368,55 +484,86 @@ suite('AgentSessionsControl', () => {
 		rowsBefore?.[0].dispatchEvent(new MouseEvent(EventType.CLICK, { bubbles: true, button: 0 }));
 		await timeout(0);
 
-		assert.deepStrictEqual({
-			openedResource: openedResource?.toString(),
-			visibleRows: control.element?.querySelectorAll('.monaco-list-row').length,
-		}, {
-			openedResource: resource.toString(),
-			visibleRows: 2,
-		});
+		assert.deepStrictEqual(
+			{
+				openedResource: openedResource?.toString(),
+				visibleRows: control.element?.querySelectorAll('.monaco-list-row').length
+			},
+			{
+				openedResource: resource.toString(),
+				visibleRows: 2
+			}
+		);
 	});
 
 	test('temporarily reveals a filtered row in More and observes its real open action', async () => {
 		const sessions = Array.from({ length: 6 }, (_, index) => ({
 			...createSession(URI.parse(`test:/session-${index}`), `Session ${index}`),
-			timing: { created: 10 - index, lastRequestStarted: undefined, lastRequestEnded: undefined },
+			timing: { created: 10 - index, lastRequestStarted: undefined, lastRequestEnded: undefined }
 		}));
 		const target = sessions[5];
 		const model: IAgentSessionsModel = {
-			sessions, resolved: true,
+			sessions,
+			resolved: true,
 			getSession: resource => sessions.find(session => session.resource.toString() === resource.toString()),
-			observeSession: () => { throw new Error('Not implemented'); },
-			onWillResolve: Event.None, onDidResolve: Event.None,
-			onDidChangeSessions: Event.None, onDidChangeSessionArchivedState: Event.None,
-			resolve: async () => { },
+			observeSession: () => {
+				throw new Error('Not implemented');
+			},
+			onWillResolve: Event.None,
+			onDidResolve: Event.None,
+			onDidChangeSessions: Event.None,
+			onDidChangeSessionArchivedState: Event.None,
+			resolve: async () => {}
 		};
 		const instantiation = workbenchInstantiationService(undefined, store);
-		instantiation.stub(IChatSessionsService, new class extends MockChatSessionsService {
-			override getChatSessionContribution() { return undefined; }
-			override resolveChatSessionItem = async () => undefined;
-		});
-		instantiation.stub(IVoicePlaybackService, new class extends mock<IVoicePlaybackService>() {
-			override readonly pendingResponseVersion = observableValue(this, 0);
-			override hasPendingResponse = () => false;
-		});
-		instantiation.stub(IAgentSessionsService, new class extends mock<IAgentSessionsService>() {
-			override readonly model = model;
-			override readonly onDidChangeSessionArchivedState = Event.None;
-			override getSession = (resource: URI) => model.getSession(resource);
-		});
+		instantiation.stub(
+			IChatSessionsService,
+			new (class extends MockChatSessionsService {
+				override getChatSessionContribution() {
+					return undefined;
+				}
+				override resolveChatSessionItem = async () => undefined;
+			})()
+		);
+		instantiation.stub(
+			IVoicePlaybackService,
+			new (class extends mock<IVoicePlaybackService>() {
+				override readonly pendingResponseVersion = observableValue(this, 0);
+				override hasPendingResponse = () => false;
+			})()
+		);
+		instantiation.stub(
+			IAgentSessionsService,
+			new (class extends mock<IAgentSessionsService>() {
+				override readonly model = model;
+				override readonly onDidChangeSessionArchivedState = Event.None;
+				override getSession = (resource: URI) => model.getSession(resource);
+			})()
+		);
 		const opened: string[] = [];
 		const observed: string[] = [];
-		const filter = { ...createFilter(), exclude: (session: IAgentSession) => session === target, groupResults: () => AgentSessionsGrouping.Capped, reset: () => assert.fail('Must not reset saved filters') };
+		const filter = {
+			...createFilter(),
+			exclude: (session: IAgentSession) => session === target,
+			groupResults: () => AgentSessionsGrouping.Capped,
+			reset: () => assert.fail('Must not reset saved filters')
+		};
 		const container = document.body.appendChild(document.createElement('div'));
 		container.style.cssText = 'width: 500px; height: 500px;';
 		store.add(toDisposable(() => container.remove()));
-		const control = store.add(instantiation.createInstance(AgentSessionsControl, container, {
-			overrideStyles: {}, filter, source: 'test',
-			createNewChat: () => { }, getHoverPosition: () => HoverPosition.BELOW,
-			trackActiveEditorSession: () => false,
-			overrideSessionOpen: async resource => { opened.push(resource.toString()); },
-		}));
+		const control = store.add(
+			instantiation.createInstance(AgentSessionsControl, container, {
+				overrideStyles: {},
+				filter,
+				source: 'test',
+				createNewChat: () => {},
+				getHoverPosition: () => HoverPosition.BELOW,
+				trackActiveEditorSession: () => false,
+				overrideSessionOpen: async resource => {
+					opened.push(resource.toString());
+				}
+			})
+		);
 		store.add(control.onDidOpenSession(resource => observed.push(resource.toString())));
 		await timeout(0); // Let the initial asynchronous tree input finish before expanding sections.
 		control.layout(500, 500);
@@ -434,108 +581,153 @@ suite('AgentSessionsControl', () => {
 		reveal.dispose();
 		await control.update();
 		await timeout(0);
-		assert.deepStrictEqual({ opened, observed, filteredAgain: !control.getSessionElement(target.resource), stillExcluded: filter.exclude(target) }, {
-			opened: [target.resource.toString()], observed: [target.resource.toString()], filteredAgain: true, stillExcluded: true,
-		});
+		assert.deepStrictEqual(
+			{ opened, observed, filteredAgain: !control.getSessionElement(target.resource), stillExcluded: filter.exclude(target) },
+			{
+				opened: [target.resource.toString()],
+				observed: [target.resource.toString()],
+				filteredAgain: true,
+				stillExcluded: true
+			}
+		);
 	});
 
 	test('single click on a section header toggles it', async () => {
 		const sessions = Array.from({ length: 5 }, (_, index) => ({
 			...createSession(URI.parse(`test:/section-session-${index}`), `Session ${index}`),
-			timing: { created: 10 - index, lastRequestStarted: undefined, lastRequestEnded: undefined },
+			timing: { created: 10 - index, lastRequestStarted: undefined, lastRequestEnded: undefined }
 		}));
 		const model: IAgentSessionsModel = {
-			sessions, resolved: true,
+			sessions,
+			resolved: true,
 			getSession: resource => sessions.find(session => session.resource.toString() === resource.toString()),
-			observeSession: () => { throw new Error('Not implemented'); },
-			onWillResolve: Event.None, onDidResolve: Event.None,
-			onDidChangeSessions: Event.None, onDidChangeSessionArchivedState: Event.None,
-			resolve: async () => { },
+			observeSession: () => {
+				throw new Error('Not implemented');
+			},
+			onWillResolve: Event.None,
+			onDidResolve: Event.None,
+			onDidChangeSessions: Event.None,
+			onDidChangeSessionArchivedState: Event.None,
+			resolve: async () => {}
 		};
 		const instantiation = workbenchInstantiationService(undefined, store);
-		instantiation.stub(IChatSessionsService, new class extends MockChatSessionsService {
-			override getChatSessionContribution() { return undefined; }
-			override resolveChatSessionItem = async () => undefined;
-		});
-		instantiation.stub(IVoicePlaybackService, new class extends mock<IVoicePlaybackService>() {
-			override readonly pendingResponseVersion = observableValue(this, 0);
-			override hasPendingResponse = () => false;
-		});
-		instantiation.stub(IAgentSessionsService, new class extends mock<IAgentSessionsService>() {
-			override readonly model = model;
-			override readonly onDidChangeSessionArchivedState = Event.None;
-			override getSession = (resource: URI) => model.getSession(resource);
-		});
+		instantiation.stub(
+			IChatSessionsService,
+			new (class extends MockChatSessionsService {
+				override getChatSessionContribution() {
+					return undefined;
+				}
+				override resolveChatSessionItem = async () => undefined;
+			})()
+		);
+		instantiation.stub(
+			IVoicePlaybackService,
+			new (class extends mock<IVoicePlaybackService>() {
+				override readonly pendingResponseVersion = observableValue(this, 0);
+				override hasPendingResponse = () => false;
+			})()
+		);
+		instantiation.stub(
+			IAgentSessionsService,
+			new (class extends mock<IAgentSessionsService>() {
+				override readonly model = model;
+				override readonly onDidChangeSessionArchivedState = Event.None;
+				override getSession = (resource: URI) => model.getSession(resource);
+			})()
+		);
 		const container = document.body.appendChild(document.createElement('div'));
 		container.style.cssText = 'width: 500px; height: 500px;';
 		store.add(toDisposable(() => container.remove()));
-		const control = store.add(instantiation.createInstance(AgentSessionsControl, container, {
-			overrideStyles: {}, filter: { ...createFilter(), groupResults: () => AgentSessionsGrouping.Capped }, source: 'test',
-			createNewChat: () => { }, getHoverPosition: () => HoverPosition.BELOW,
-			trackActiveEditorSession: () => false,
-		}));
+		const control = store.add(
+			instantiation.createInstance(AgentSessionsControl, container, {
+				overrideStyles: {},
+				filter: { ...createFilter(), groupResults: () => AgentSessionsGrouping.Capped },
+				source: 'test',
+				createNewChat: () => {},
+				getHoverPosition: () => HoverPosition.BELOW,
+				trackActiveEditorSession: () => false
+			})
+		);
 		await timeout(0);
 		control.layout(500, 500);
 		await control.update();
 
 		const clickSectionHeader = async () => {
-			control.element?.querySelector('.agent-session-section-row .agent-session-section-label')?.dispatchEvent(new MouseEvent(EventType.CLICK, { bubbles: true, button: 0, detail: 1 }));
+			control.element
+				?.querySelector('.agent-session-section-row .agent-session-section-label')
+				?.dispatchEvent(new MouseEvent(EventType.CLICK, { bubbles: true, button: 0, detail: 1 }));
 			await timeout(0);
 			return control.element?.querySelector('.agent-session-section-row')?.getAttribute('aria-expanded');
 		};
 
-		assert.deepStrictEqual({
-			initial: control.element?.querySelector('.agent-session-section-row')?.getAttribute('aria-expanded'),
-			afterFirstClick: await clickSectionHeader(),
-			afterSecondClick: await clickSectionHeader(),
-		}, {
-			initial: 'false',
-			afterFirstClick: 'true',
-			afterSecondClick: 'false',
-		});
+		assert.deepStrictEqual(
+			{
+				initial: control.element?.querySelector('.agent-session-section-row')?.getAttribute('aria-expanded'),
+				afterFirstClick: await clickSectionHeader(),
+				afterSecondClick: await clickSectionHeader()
+			},
+			{
+				initial: 'false',
+				afterFirstClick: 'true',
+				afterSecondClick: 'false'
+			}
+		);
 	});
 
 	test('persists session hierarchy expansion state', async () => {
 		const resource = URI.parse('test:/persisted-session');
 		const child = {
 			...createSession(resource.with({ fragment: 'peer' }), 'Peer chat'),
-			parentSession: { resource, label: 'Session' },
+			parentSession: { resource, label: 'Session' }
 		};
 		const parent = createSession(resource, 'Session', [child]);
 		const model: IAgentSessionsModel = {
 			sessions: [parent],
 			resolved: true,
-			getSession: candidate => candidate.toString() === resource.toString() ? parent : child,
-			observeSession: () => { throw new Error('Not implemented'); },
+			getSession: candidate => (candidate.toString() === resource.toString() ? parent : child),
+			observeSession: () => {
+				throw new Error('Not implemented');
+			},
 			onWillResolve: Event.None,
 			onDidResolve: Event.None,
 			onDidChangeSessions: Event.None,
 			onDidChangeSessionArchivedState: Event.None,
-			resolve: async () => { },
+			resolve: async () => {}
 		};
 		const instantiationService = workbenchInstantiationService(undefined, store);
-		instantiationService.stub(IChatSessionsService, new class extends MockChatSessionsService {
-			override getChatSessionContribution() { return undefined; }
-			override resolveChatSessionItem = async () => undefined;
-		});
-		instantiationService.stub(IVoicePlaybackService, new class extends mock<IVoicePlaybackService>() {
-			override readonly pendingResponseVersion = observableValue(this, 0);
-			override hasPendingResponse = () => false;
-		});
-		instantiationService.stub(IAgentSessionsService, new class extends mock<IAgentSessionsService>() {
-			override readonly model = model;
-			override readonly onDidChangeSessionArchivedState = Event.None;
-			override getSession = (candidate: URI) => model.getSession(candidate);
-		});
+		instantiationService.stub(
+			IChatSessionsService,
+			new (class extends MockChatSessionsService {
+				override getChatSessionContribution() {
+					return undefined;
+				}
+				override resolveChatSessionItem = async () => undefined;
+			})()
+		);
+		instantiationService.stub(
+			IVoicePlaybackService,
+			new (class extends mock<IVoicePlaybackService>() {
+				override readonly pendingResponseVersion = observableValue(this, 0);
+				override hasPendingResponse = () => false;
+			})()
+		);
+		instantiationService.stub(
+			IAgentSessionsService,
+			new (class extends mock<IAgentSessionsService>() {
+				override readonly model = model;
+				override readonly onDidChangeSessionArchivedState = Event.None;
+				override getSession = (candidate: URI) => model.getSession(candidate);
+			})()
+		);
 		const createControl = async () => {
 			const container = document.createElement('div');
 			const control = instantiationService.createInstance(AgentSessionsControl, container, {
 				overrideStyles: {},
 				filter: createFilter(),
 				source: 'test',
-				createNewChat: () => { },
+				createNewChat: () => {},
 				getHoverPosition: () => HoverPosition.BELOW,
-				trackActiveEditorSession: () => false,
+				trackActiveEditorSession: () => false
 			});
 			control.layout(500, 500);
 			await control.update();
@@ -565,43 +757,59 @@ suite('AgentSessionsControl', () => {
 		const resource = URI.parse('test:/filtered-session');
 		const children = ['First peer', 'Second peer'].map((label, index) => ({
 			...createSession(resource.with({ fragment: `peer-${index}` }), label),
-			parentSession: { resource, label: 'Parent session' },
+			parentSession: { resource, label: 'Parent session' }
 		}));
 		const parent = createSession(resource, 'Parent session', children);
 		const model: IAgentSessionsModel = {
 			sessions: [parent],
 			resolved: true,
-			getSession: candidate => candidate.toString() === resource.toString() ? parent : children.find(child => child.resource.toString() === candidate.toString()),
-			observeSession: () => { throw new Error('Not implemented'); },
+			getSession: candidate =>
+				candidate.toString() === resource.toString() ? parent : children.find(child => child.resource.toString() === candidate.toString()),
+			observeSession: () => {
+				throw new Error('Not implemented');
+			},
 			onWillResolve: Event.None,
 			onDidResolve: Event.None,
 			onDidChangeSessions: Event.None,
 			onDidChangeSessionArchivedState: Event.None,
-			resolve: async () => { },
+			resolve: async () => {}
 		};
 		const instantiationService = workbenchInstantiationService(undefined, store);
-		instantiationService.stub(IChatSessionsService, new class extends MockChatSessionsService {
-			override getChatSessionContribution() { return undefined; }
-			override resolveChatSessionItem = async () => undefined;
-		});
-		instantiationService.stub(IVoicePlaybackService, new class extends mock<IVoicePlaybackService>() {
-			override readonly pendingResponseVersion = observableValue(this, 0);
-			override hasPendingResponse = () => false;
-		});
-		instantiationService.stub(IAgentSessionsService, new class extends mock<IAgentSessionsService>() {
-			override readonly model = model;
-			override readonly onDidChangeSessionArchivedState = Event.None;
-			override getSession = (candidate: URI) => model.getSession(candidate);
-		});
+		instantiationService.stub(
+			IChatSessionsService,
+			new (class extends MockChatSessionsService {
+				override getChatSessionContribution() {
+					return undefined;
+				}
+				override resolveChatSessionItem = async () => undefined;
+			})()
+		);
+		instantiationService.stub(
+			IVoicePlaybackService,
+			new (class extends mock<IVoicePlaybackService>() {
+				override readonly pendingResponseVersion = observableValue(this, 0);
+				override hasPendingResponse = () => false;
+			})()
+		);
+		instantiationService.stub(
+			IAgentSessionsService,
+			new (class extends mock<IAgentSessionsService>() {
+				override readonly model = model;
+				override readonly onDidChangeSessionArchivedState = Event.None;
+				override getSession = (candidate: URI) => model.getSession(candidate);
+			})()
+		);
 		const container = document.createElement('div');
-		const control = store.add(instantiationService.createInstance(AgentSessionsControl, container, {
-			overrideStyles: {},
-			filter: createFilter(),
-			source: 'test',
-			createNewChat: () => { },
-			getHoverPosition: () => HoverPosition.BELOW,
-			trackActiveEditorSession: () => false,
-		}));
+		const control = store.add(
+			instantiationService.createInstance(AgentSessionsControl, container, {
+				overrideStyles: {},
+				filter: createFilter(),
+				source: 'test',
+				createNewChat: () => {},
+				getHoverPosition: () => HoverPosition.BELOW,
+				trackActiveEditorSession: () => false
+			})
+		);
 		control.layout(500, 500);
 		await control.update();
 		await timeout(0);
@@ -614,28 +822,34 @@ suite('AgentSessionsControl', () => {
 		await timeout(0);
 
 		let rows = control.element?.querySelectorAll('.monaco-list-row');
-		assert.deepStrictEqual({
-			rowCount: rows?.length,
-			parentHasGuide: rows?.[0].classList.contains('has-chat-children'),
-			chatIsLast: rows?.[1].querySelector('.agent-session-chat-item')?.classList.contains('last-chat'),
-		}, {
-			rowCount: 2,
-			parentHasGuide: true,
-			chatIsLast: true,
-		});
+		assert.deepStrictEqual(
+			{
+				rowCount: rows?.length,
+				parentHasGuide: rows?.[0].classList.contains('has-chat-children'),
+				chatIsLast: rows?.[1].querySelector('.agent-session-chat-item')?.classList.contains('last-chat')
+			},
+			{
+				rowCount: 2,
+				parentHasGuide: true,
+				chatIsLast: true
+			}
+		);
 
 		input.value = 'Parent session';
 		input.dispatchEvent(new InputEvent(EventType.INPUT, { bubbles: true }));
 		await timeout(0);
 		rows = control.element?.querySelectorAll('.monaco-list-row');
 
-		assert.deepStrictEqual({
-			rowCount: rows?.length,
-			parentHasGuide: rows?.[0].classList.contains('has-chat-children'),
-		}, {
-			rowCount: 1,
-			parentHasGuide: false,
-		});
+		assert.deepStrictEqual(
+			{
+				rowCount: rows?.length,
+				parentHasGuide: rows?.[0].classList.contains('has-chat-children')
+			},
+			{
+				rowCount: 1,
+				parentHasGuide: false
+			}
+		);
 
 		input.dispatchEvent(new KeyboardEvent(EventType.KEY_DOWN, { key: 'Escape', bubbles: true }));
 		control.dispose();

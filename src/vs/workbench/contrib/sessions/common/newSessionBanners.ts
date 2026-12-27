@@ -21,7 +21,7 @@ export const enum NewSessionBannerPriority {
 	/** The notice that agent customizations need to be migrated. */
 	Migration = 200,
 	/** The suggestion to start the session in a new worktree, because its folder has uncommitted changes. */
-	WorktreeSuggestion = 300,
+	WorktreeSuggestion = 300
 }
 
 export interface INewSessionBannerOptions {
@@ -50,7 +50,6 @@ interface IBannerRegistration extends INewSessionBannerOptions {
  * those that want to show. Of banners with the same priority, the one registered first shows.
  */
 export class NewSessionBanners extends Disposable {
-
 	private readonly _registrations = observableValue<readonly IBannerRegistration[]>(this, []);
 	private readonly _hasEnoughSessions: IObservable<boolean>;
 
@@ -65,7 +64,11 @@ export class NewSessionBanners extends Disposable {
 	constructor(@IStorageService storageService: IStorageService) {
 		super();
 		const usage = new AgentsWindowUsage(storageService);
-		this._hasEnoughSessions = observableFromEvent(this, usage.onDidChangeCreatedSessionCount(this._store), () => usage.createdSessionCount >= NEW_SESSION_BANNERS_MIN_CREATED_SESSIONS);
+		this._hasEnoughSessions = observableFromEvent(
+			this,
+			usage.onDidChangeCreatedSessionCount(this._store),
+			() => usage.createdSessionCount >= NEW_SESSION_BANNERS_MIN_CREATED_SESSIONS
+		);
 	}
 
 	/**
@@ -75,10 +78,15 @@ export class NewSessionBanners extends Disposable {
 	register(priority: number, wantsToShow: IObservable<boolean>, options?: INewSessionBannerOptions): INewSessionBanner {
 		const registration: IBannerRegistration = { priority, wantsToShow, isDeveloperPreview: options?.isDeveloperPreview };
 		this._registrations.set([...this._registrations.get(), registration], undefined);
-		const unregister = toDisposable(() => this._registrations.set(this._registrations.get().filter(candidate => candidate !== registration), undefined));
+		const unregister = toDisposable(() =>
+			this._registrations.set(
+				this._registrations.get().filter(candidate => candidate !== registration),
+				undefined
+			)
+		);
 		return {
 			isShowing: derived(this, reader => this._showing.read(reader) === registration),
-			dispose: () => unregister.dispose(),
+			dispose: () => unregister.dispose()
 		};
 	}
 }

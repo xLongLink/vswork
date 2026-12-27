@@ -10,13 +10,20 @@ import { ManagedSettingsData } from '../../../../base/common/policy.js';
 import { IChannel } from '../../../../base/parts/ipc/common/ipc.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
 import { NullLogService } from '../../../log/common/log.js';
-import { COPILOT_DISABLE_BYPASS_PERMISSIONS_MODE_KEY, COPILOT_FORCE_REMOTE_SETTINGS_REFRESH_KEY, COPILOT_OTEL_CAPTURE_IDENTITY_KEY, COPILOT_STRICT_MARKETPLACES_KEY, MANAGED_SETTINGS_CONTROL_DEFINITIONS, normalizeManagedSettings, pickManagedSettings } from '../../common/copilotManagedSettings.js';
+import {
+	COPILOT_DISABLE_BYPASS_PERMISSIONS_MODE_KEY,
+	COPILOT_FORCE_REMOTE_SETTINGS_REFRESH_KEY,
+	COPILOT_OTEL_CAPTURE_IDENTITY_KEY,
+	COPILOT_STRICT_MARKETPLACES_KEY,
+	MANAGED_SETTINGS_CONTROL_DEFINITIONS,
+	normalizeManagedSettings,
+	pickManagedSettings
+} from '../../common/copilotManagedSettings.js';
 import { NativeManagedSettingsChannelClient } from '../../common/nativeManagedSettingsIpc.js';
 import { PolicyValue } from '../../common/policy.js';
 import { NativeManagedSettingsService, NativePolicyWatcherFactory } from '../../node/nativeManagedSettingsService.js';
 
 suite('NativeManagedSettingsService', () => {
-
 	const disposables = ensureNoDisposablesAreLeakedInTestSuite();
 	const policyName = 'ChatToolsAutoApprove';
 
@@ -25,7 +32,7 @@ suite('NativeManagedSettingsService', () => {
 		const watcherFactory: NativePolicyWatcherFactory = (_productName, policies, callback) => {
 			assert.deepStrictEqual(policies, {
 				[COPILOT_DISABLE_BYPASS_PERMISSIONS_MODE_KEY]: { type: 'string' },
-				...MANAGED_SETTINGS_CONTROL_DEFINITIONS,
+				...MANAGED_SETTINGS_CONTROL_DEFINITIONS
 			});
 			onDidChange = callback;
 			callback({});
@@ -37,7 +44,7 @@ suite('NativeManagedSettingsService', () => {
 			[policyName]: {
 				type: 'boolean',
 				managedSettings: {
-					[COPILOT_DISABLE_BYPASS_PERMISSIONS_MODE_KEY]: { type: 'string' },
+					[COPILOT_DISABLE_BYPASS_PERMISSIONS_MODE_KEY]: { type: 'string' }
 				}
 			}
 		});
@@ -60,13 +67,16 @@ suite('NativeManagedSettingsService', () => {
 		const service = disposables.add(new NativeManagedSettingsService(new NullLogService(), 'com.github.copilot', undefined, watcherFactory));
 		await service.updatePolicyDefinitions({ OtherPolicy: { type: 'boolean' } });
 
-		assert.deepStrictEqual({
-			watchedSettings,
-			managedSettings: service.managedSettings,
-		}, {
-			watchedSettings: MANAGED_SETTINGS_CONTROL_DEFINITIONS,
-			managedSettings: { [COPILOT_FORCE_REMOTE_SETTINGS_REFRESH_KEY]: true },
-		});
+		assert.deepStrictEqual(
+			{
+				watchedSettings,
+				managedSettings: service.managedSettings
+			},
+			{
+				watchedSettings: MANAGED_SETTINGS_CONTROL_DEFINITIONS,
+				managedSettings: { [COPILOT_FORCE_REMOTE_SETTINGS_REFRESH_KEY]: true }
+			}
+		);
 	});
 
 	test('applies native telemetry file path updates and removals without watcher metadata', async () => {
@@ -82,17 +92,20 @@ suite('NativeManagedSettingsService', () => {
 		await service.updatePolicyDefinitions({
 			TelemetryFilePath: {
 				type: 'string',
-				managedSettings: { [filePath]: { type: 'string' } },
-			},
+				managedSettings: { [filePath]: { type: 'string' } }
+			}
 		});
 		onDidChange?.({ [filePath]: '/managed/copilot.jsonl' });
 		const updated = service.managedSettings;
 		onDidChange?.({ [filePath]: undefined });
 
-		assert.deepStrictEqual({ updated, removed: service.managedSettings }, {
-			updated: { [filePath]: '/managed/copilot.jsonl' },
-			removed: {},
-		});
+		assert.deepStrictEqual(
+			{ updated, removed: service.managedSettings },
+			{
+				updated: { [filePath]: '/managed/copilot.jsonl' },
+				removed: {}
+			}
+		);
 	});
 
 	test('observes strict marketplace policy without a configuration registration and preserves channel precedence', async () => {
@@ -110,12 +123,15 @@ suite('NativeManagedSettingsService', () => {
 		const file = normalizeManagedSettings({ strictKnownMarketplaces: [{ source: 'github', repo: 'file/catalog' }] });
 		const native = pickManagedSettings(service.managedSettings, server, file).values;
 		update?.({ [key]: undefined });
-		assert.deepStrictEqual({
-			native,
-			server: pickManagedSettings(service.managedSettings, server, file).values,
-			file: pickManagedSettings(service.managedSettings, {}, file).values,
-			removed: pickManagedSettings(service.managedSettings, {}, {}).values,
-		}, { native: { [key]: '[]' }, server, file, removed: {} });
+		assert.deepStrictEqual(
+			{
+				native,
+				server: pickManagedSettings(service.managedSettings, server, file).values,
+				file: pickManagedSettings(service.managedSettings, {}, file).values,
+				removed: pickManagedSettings(service.managedSettings, {}, {}).values
+			},
+			{ native: { [key]: '[]' }, server, file, removed: {} }
+		);
 	});
 
 	for (const leaf of ['prompts', 'responses', 'toolArguments', 'toolOutput', 'policyDetail']) {
@@ -128,8 +144,9 @@ suite('NativeManagedSettingsService', () => {
 			};
 			const service = disposables.add(new NativeManagedSettingsService(new NullLogService(), 'com.github.copilot', undefined, watcherFactory));
 			await service.initialize();
-			const values = [false, true].map(identity =>
-				pickManagedSettings(service.managedSettings, { [COPILOT_OTEL_CAPTURE_IDENTITY_KEY]: identity }, undefined).values);
+			const values = [false, true].map(
+				identity => pickManagedSettings(service.managedSettings, { [COPILOT_OTEL_CAPTURE_IDENTITY_KEY]: identity }, undefined).values
+			);
 			assert.deepStrictEqual(values, [{ [key]: false }, { [key]: false }]);
 		});
 	}
@@ -138,11 +155,14 @@ suite('NativeManagedSettingsService', () => {
 		let onDidChange: ((update: Record<string, PolicyValue | undefined>) => void) | undefined;
 		const key = 'telemetry.capture.prompts';
 		const watcherFactory: NativePolicyWatcherFactory = (_productName, policies, callback) => {
-			assert.deepStrictEqual({
-				block: policies.telemetry,
-				unknown: policies['telemetry.futureControl'],
-				declared: policies[key],
-			}, { block: undefined, unknown: undefined, declared: { type: 'boolean' } });
+			assert.deepStrictEqual(
+				{
+					block: policies.telemetry,
+					unknown: policies['telemetry.futureControl'],
+					declared: policies[key]
+				},
+				{ block: undefined, unknown: undefined, declared: { type: 'boolean' } }
+			);
 			onDidChange = callback;
 			callback({});
 			return Disposable.None;
@@ -167,19 +187,25 @@ suite('NativeManagedSettingsService', () => {
 			'permissions.ask': { type: 'string' },
 			'permissions.allow': { type: 'string' },
 			'permissions.deny': { type: 'string' },
-			'permissions.limitTo': { type: 'string' },
+			'permissions.limitTo': { type: 'string' }
 		};
 		let watched = {};
-		const service = disposables.add(new NativeManagedSettingsService(new NullLogService(), 'com.github.copilot', undefined, (_name, policies, callback) => {
-			watched = Object.fromEntries(Object.entries(policies).filter(([key]) => key.startsWith('permissions.')));
-			callback({ 'permissions.disableAssistedPermissionsMode': false, 'permissions.defaultMode': 'manual' });
-			return Disposable.None;
-		}));
+		const service = disposables.add(
+			new NativeManagedSettingsService(new NullLogService(), 'com.github.copilot', undefined, (_name, policies, callback) => {
+				watched = Object.fromEntries(Object.entries(policies).filter(([key]) => key.startsWith('permissions.')));
+				callback({ 'permissions.disableAssistedPermissionsMode': false, 'permissions.defaultMode': 'manual' });
+				return Disposable.None;
+			})
+		);
 		await service.initialize();
 		await service.updatePolicyDefinitions({});
-		assert.deepStrictEqual({ watched, values: service.managedSettings }, {
-			watched: expected, values: { 'permissions.disableAssistedPermissionsMode': false, 'permissions.defaultMode': 'manual' },
-		});
+		assert.deepStrictEqual(
+			{ watched, values: service.managedSettings },
+			{
+				watched: expected,
+				values: { 'permissions.disableAssistedPermissionsMode': false, 'permissions.defaultMode': 'manual' }
+			}
+		);
 	});
 
 	test('clears stale watcher values when managed-settings definitions are removed', async () => {
@@ -197,7 +223,7 @@ suite('NativeManagedSettingsService', () => {
 			[policyName]: {
 				type: 'boolean',
 				managedSettings: {
-					[removableKey]: { type: 'string' },
+					[removableKey]: { type: 'string' }
 				}
 			}
 		});
@@ -223,13 +249,13 @@ suite('NativeManagedSettingsService', () => {
 			[policyName]: {
 				type: 'boolean',
 				managedSettings: {
-					[COPILOT_DISABLE_BYPASS_PERMISSIONS_MODE_KEY]: { type: 'string' },
+					[COPILOT_DISABLE_BYPASS_PERMISSIONS_MODE_KEY]: { type: 'string' }
 				}
 			},
 			OtherPolicy: {
 				type: 'boolean',
 				managedSettings: {
-					[COPILOT_DISABLE_BYPASS_PERMISSIONS_MODE_KEY]: { type: 'string' },
+					[COPILOT_DISABLE_BYPASS_PERMISSIONS_MODE_KEY]: { type: 'string' }
 				}
 			}
 		});
@@ -239,12 +265,15 @@ suite('NativeManagedSettingsService', () => {
 			[policyName]: {
 				type: 'boolean',
 				managedSettings: {
-					[COPILOT_DISABLE_BYPASS_PERMISSIONS_MODE_KEY]: { type: 'string' },
+					[COPILOT_DISABLE_BYPASS_PERMISSIONS_MODE_KEY]: { type: 'string' }
 				}
 			}
 		});
 
-		assert.deepStrictEqual({ managedSettings: service.managedSettings, watcherCreateCount }, { managedSettings: { [COPILOT_DISABLE_BYPASS_PERMISSIONS_MODE_KEY]: 'disable' }, watcherCreateCount: 1 });
+		assert.deepStrictEqual(
+			{ managedSettings: service.managedSettings, watcherCreateCount },
+			{ managedSettings: { [COPILOT_DISABLE_BYPASS_PERMISSIONS_MODE_KEY]: 'disable' }, watcherCreateCount: 1 }
+		);
 	});
 
 	test('retries watcher creation after initialization fails', async () => {
@@ -261,13 +290,16 @@ suite('NativeManagedSettingsService', () => {
 		const service = disposables.add(new NativeManagedSettingsService(new NullLogService(), 'com.github.copilot', undefined, watcherFactory));
 		await assert.rejects(service.initialize());
 
-		assert.deepStrictEqual({
-			managedSettings: await service.initialize(),
-			watcherCreateCount,
-		}, {
-			managedSettings: { [COPILOT_FORCE_REMOTE_SETTINGS_REFRESH_KEY]: true },
-			watcherCreateCount: 2,
-		});
+		assert.deepStrictEqual(
+			{
+				managedSettings: await service.initialize(),
+				watcherCreateCount
+			},
+			{
+				managedSettings: { [COPILOT_FORCE_REMOTE_SETTINGS_REFRESH_KEY]: true },
+				watcherCreateCount: 2
+			}
+		);
 	});
 
 	test('removes raw managed settings whose definitions are no longer watched', async () => {
@@ -285,7 +317,7 @@ suite('NativeManagedSettingsService', () => {
 				type: 'boolean',
 				managedSettings: {
 					[COPILOT_DISABLE_BYPASS_PERMISSIONS_MODE_KEY]: { type: 'string' },
-					[otherManagedSettingKey]: { type: 'boolean' },
+					[otherManagedSettingKey]: { type: 'boolean' }
 				}
 			}
 		});
@@ -295,7 +327,7 @@ suite('NativeManagedSettingsService', () => {
 			[policyName]: {
 				type: 'boolean',
 				managedSettings: {
-					[COPILOT_DISABLE_BYPASS_PERMISSIONS_MODE_KEY]: { type: 'string' },
+					[COPILOT_DISABLE_BYPASS_PERMISSIONS_MODE_KEY]: { type: 'string' }
 				}
 			}
 		});
@@ -326,11 +358,14 @@ suite('NativeManagedSettingsService', () => {
 		channel.updatePolicyDefinitionsResult = { [COPILOT_DISABLE_BYPASS_PERMISSIONS_MODE_KEY]: 'disable' };
 		const result = await client.updatePolicyDefinitions({});
 
-		assert.deepStrictEqual({ result, managedSettings: client.managedSettings, eventCount }, {
-			result: { [COPILOT_DISABLE_BYPASS_PERMISSIONS_MODE_KEY]: 'disable' },
-			managedSettings: { [COPILOT_DISABLE_BYPASS_PERMISSIONS_MODE_KEY]: 'disable' },
-			eventCount: 0,
-		});
+		assert.deepStrictEqual(
+			{ result, managedSettings: client.managedSettings, eventCount },
+			{
+				result: { [COPILOT_DISABLE_BYPASS_PERMISSIONS_MODE_KEY]: 'disable' },
+				managedSettings: { [COPILOT_DISABLE_BYPASS_PERMISSIONS_MODE_KEY]: 'disable' },
+				eventCount: 0
+			}
+		);
 	});
 
 	test('channel client retries a failed initial snapshot', async () => {
@@ -349,13 +384,15 @@ suite('NativeManagedSettingsService', () => {
 class DeferredManagedSettingsChannel extends Disposable implements IChannel {
 	private readonly _onDidChangeManagedSettings = this._register(new Emitter<ManagedSettingsData>());
 	private resolveInitialSnapshotPromise!: (managedSettings: ManagedSettingsData) => void;
-	readonly initialSnapshot = new Promise<ManagedSettingsData>(resolve => this.resolveInitialSnapshotPromise = resolve);
+	readonly initialSnapshot = new Promise<ManagedSettingsData>(resolve => (this.resolveInitialSnapshotPromise = resolve));
 	updatePolicyDefinitionsResult: ManagedSettingsData = {};
 
 	call<T>(command: string): Promise<T> {
 		switch (command) {
-			case 'getManagedSettings': return this.initialSnapshot as Promise<T>;
-			case 'updatePolicyDefinitions': return Promise.resolve(this.updatePolicyDefinitionsResult as T);
+			case 'getManagedSettings':
+				return this.initialSnapshot as Promise<T>;
+			case 'updatePolicyDefinitions':
+				return Promise.resolve(this.updatePolicyDefinitionsResult as T);
 		}
 
 		throw new Error(`Call not found: ${command}`);
@@ -377,7 +414,7 @@ class DeferredManagedSettingsChannel extends Disposable implements IChannel {
 
 class RetryManagedSettingsChannel implements IChannel {
 	private rejectInitialSnapshotPromise!: (error: Error) => void;
-	private readonly initialSnapshot = new Promise<ManagedSettingsData>((_resolve, reject) => this.rejectInitialSnapshotPromise = reject);
+	private readonly initialSnapshot = new Promise<ManagedSettingsData>((_resolve, reject) => (this.rejectInitialSnapshotPromise = reject));
 	getManagedSettingsCallCount = 0;
 
 	call<T>(command: string): Promise<T> {

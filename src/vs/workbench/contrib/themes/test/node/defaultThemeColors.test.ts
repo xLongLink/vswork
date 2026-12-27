@@ -12,8 +12,41 @@ import { mock } from '../../../../../base/test/common/mock.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
 import { editorRuler, ghostTextForeground } from '../../../../../editor/common/core/editorColorRegistry.js';
 import { IExtensionResourceLoaderService } from '../../../../../platform/extensionResourceLoader/common/extensionResourceLoader.js';
-import { editorBackground, editorFindMatch, editorFindMatchForeground, editorFindMatchHighlight, editorFindMatchHighlightBorder, editorFindMatchHighlightForeground, listHoverBackground, minimapFindMatch, overviewRulerFindMatchForeground, quickInputBackground, quickInputListFocusBackground, quickInputListFocusForeground, quickInputListFocusHighlightForeground, quickInputListFocusIconForeground } from '../../../../../platform/theme/common/colorRegistry.js';
-import { ACTIVITY_BAR_BADGE_BACKGROUND, BANNER_BACKGROUND, BANNER_FOREGROUND, BANNER_ICON_FOREGROUND, EDITOR_GROUP_HEADER_CONNECTED_TABS_BACKGROUND, STATUS_BAR_ERROR_ITEM_BACKGROUND, STATUS_BAR_ERROR_ITEM_FOREGROUND, STATUS_BAR_ERROR_ITEM_HOVER_BACKGROUND, STATUS_BAR_ERROR_ITEM_HOVER_FOREGROUND, STATUS_BAR_ITEM_COMPACT_HOVER_BACKGROUND, STATUS_BAR_REMOTE_ITEM_BACKGROUND, STATUS_BAR_REMOTE_ITEM_FOREGROUND, STATUS_BAR_REMOTE_ITEM_HOVER_BACKGROUND, STATUS_BAR_REMOTE_ITEM_HOVER_FOREGROUND, TAB_BORDER, TAB_DIVIDER, TAB_INACTIVE_FOREGROUND } from '../../../../common/theme.js';
+import {
+	editorBackground,
+	editorFindMatch,
+	editorFindMatchForeground,
+	editorFindMatchHighlight,
+	editorFindMatchHighlightBorder,
+	editorFindMatchHighlightForeground,
+	listHoverBackground,
+	minimapFindMatch,
+	overviewRulerFindMatchForeground,
+	quickInputBackground,
+	quickInputListFocusBackground,
+	quickInputListFocusForeground,
+	quickInputListFocusHighlightForeground,
+	quickInputListFocusIconForeground
+} from '../../../../../platform/theme/common/colorRegistry.js';
+import {
+	ACTIVITY_BAR_BADGE_BACKGROUND,
+	BANNER_BACKGROUND,
+	BANNER_FOREGROUND,
+	BANNER_ICON_FOREGROUND,
+	EDITOR_GROUP_HEADER_CONNECTED_TABS_BACKGROUND,
+	STATUS_BAR_ERROR_ITEM_BACKGROUND,
+	STATUS_BAR_ERROR_ITEM_FOREGROUND,
+	STATUS_BAR_ERROR_ITEM_HOVER_BACKGROUND,
+	STATUS_BAR_ERROR_ITEM_HOVER_FOREGROUND,
+	STATUS_BAR_ITEM_COMPACT_HOVER_BACKGROUND,
+	STATUS_BAR_REMOTE_ITEM_BACKGROUND,
+	STATUS_BAR_REMOTE_ITEM_FOREGROUND,
+	STATUS_BAR_REMOTE_ITEM_HOVER_BACKGROUND,
+	STATUS_BAR_REMOTE_ITEM_HOVER_FOREGROUND,
+	TAB_BORDER,
+	TAB_DIVIDER,
+	TAB_INACTIVE_FOREGROUND
+} from '../../../../common/theme.js';
 import { ColorThemeData } from '../../../../services/themes/common/colorThemeData.js';
 import { resolveTabDividerBorderCustomization } from '../../../../services/themes/common/tabDividerColor.js';
 
@@ -23,18 +56,22 @@ suite('Default theme colors', () => {
 	async function loadDefaultTheme(name: string, selector: 'vs' | 'vs-dark' | 'hc-black' | 'hc-light', extension = 'theme-defaults'): Promise<ColorThemeData> {
 		const theme = ColorThemeData.createUnloadedTheme(selector);
 		theme.location = FileAccess.asFileUri(`vs/../../extensions/${extension}/themes/${name}`);
-		await theme.ensureLoaded(new class extends mock<IExtensionResourceLoaderService>() {
-			override async readExtensionResource(resource: URI): Promise<string> {
-				return fs.promises.readFile(resource.fsPath, 'utf8');
-			}
-		}());
+		await theme.ensureLoaded(
+			new (class extends mock<IExtensionResourceLoaderService>() {
+				override async readExtensionResource(resource: URI): Promise<string> {
+					return fs.promises.readFile(resource.fsPath, 'utf8');
+				}
+			})()
+		);
 		return theme;
 	}
 
 	function getTokenForeground(theme: ColorThemeData, scope: string): string | undefined {
-		return theme.tokenColors.findLast(rule => {
-			return Array.isArray(rule.scope) ? rule.scope.includes(scope) : rule.scope === scope;
-		})?.settings.foreground?.toLowerCase();
+		return theme.tokenColors
+			.findLast(rule => {
+				return Array.isArray(rule.scope) ? rule.scope.includes(scope) : rule.scope === scope;
+			})
+			?.settings.foreground?.toLowerCase();
 	}
 
 	test('Light Modern Quick Pick focus is distinct from idle and hovered rows with readable content', async () => {
@@ -43,23 +80,29 @@ suite('Default theme colors', () => {
 		const focusedBackground = theme.getColor(quickInputListFocusBackground)!.makeOpaque(background);
 		const hoveredBackground = theme.getColor(listHoverBackground)!.makeOpaque(background);
 
-		assert.deepStrictEqual({
-			distinctFromIdle: focusedBackground.getContrastRatio(background) >= 3,
-			distinctFromHover: focusedBackground.getContrastRatio(hoveredBackground) >= 3,
-			content: [quickInputListFocusForeground, quickInputListFocusIconForeground, quickInputListFocusHighlightForeground].map(id => ({
-				id,
-				readable: theme.getColor(id)!.makeOpaque(focusedBackground).getContrastRatio(focusedBackground) >= 4.5,
-			})),
-		}, {
-			distinctFromIdle: true,
-			distinctFromHover: true,
-			content: [quickInputListFocusForeground, quickInputListFocusIconForeground, quickInputListFocusHighlightForeground].map(id => ({ id, readable: true })),
-		});
+		assert.deepStrictEqual(
+			{
+				distinctFromIdle: focusedBackground.getContrastRatio(background) >= 3,
+				distinctFromHover: focusedBackground.getContrastRatio(hoveredBackground) >= 3,
+				content: [quickInputListFocusForeground, quickInputListFocusIconForeground, quickInputListFocusHighlightForeground].map(id => ({
+					id,
+					readable: theme.getColor(id)!.makeOpaque(focusedBackground).getContrastRatio(focusedBackground) >= 4.5
+				}))
+			},
+			{
+				distinctFromIdle: true,
+				distinctFromHover: true,
+				content: [quickInputListFocusForeground, quickInputListFocusIconForeground, quickInputListFocusHighlightForeground].map(id => ({
+					id,
+					readable: true
+				}))
+			}
+		);
 	});
 
 	for (const { name, file, selector } of [
 		{ name: 'Dark 2026', file: '2026-dark.json', selector: 'vs-dark' },
-		{ name: 'Light 2026', file: '2026-light.json', selector: 'vs' },
+		{ name: 'Light 2026', file: '2026-light.json', selector: 'vs' }
 	] as const) {
 		test(`${name} remote indicator matches the theme accent with a darker hover and remains readable`, async () => {
 			const theme = await loadDefaultTheme(file, selector);
@@ -68,19 +111,23 @@ suite('Default theme colors', () => {
 			const hoverBackground = theme.getColor(STATUS_BAR_REMOTE_ITEM_HOVER_BACKGROUND)!.makeOpaque(background);
 			const hoverForeground = theme.getColor(STATUS_BAR_REMOTE_ITEM_HOVER_FOREGROUND)!;
 
-			assert.deepStrictEqual({
-				matchesBadge: background.toString() === theme.getColor(ACTIVITY_BAR_BADGE_BACKGROUND)!.toString(),
-				hoverPreservesAccent: Math.abs(hoverBackground.hsla.h - background.hsla.h) <= 1 && Math.abs(hoverBackground.hsla.s - background.hsla.s) <= 0.02,
-				darkerHover: hoverBackground.getRelativeLuminance() < background.getRelativeLuminance(),
-				readable: foreground.makeOpaque(background).getContrastRatio(background) >= 4.5,
-				readableHover: hoverForeground.makeOpaque(hoverBackground).getContrastRatio(hoverBackground) >= 4.5,
-			}, {
-				matchesBadge: true,
-				hoverPreservesAccent: true,
-				darkerHover: true,
-				readable: true,
-				readableHover: true,
-			});
+			assert.deepStrictEqual(
+				{
+					matchesBadge: background.toString() === theme.getColor(ACTIVITY_BAR_BADGE_BACKGROUND)!.toString(),
+					hoverPreservesAccent:
+						Math.abs(hoverBackground.hsla.h - background.hsla.h) <= 1 && Math.abs(hoverBackground.hsla.s - background.hsla.s) <= 0.02,
+					darkerHover: hoverBackground.getRelativeLuminance() < background.getRelativeLuminance(),
+					readable: foreground.makeOpaque(background).getContrastRatio(background) >= 4.5,
+					readableHover: hoverForeground.makeOpaque(hoverBackground).getContrastRatio(hoverBackground) >= 4.5
+				},
+				{
+					matchesBadge: true,
+					hoverPreservesAccent: true,
+					darkerHover: true,
+					readable: true,
+					readableHover: true
+				}
+			);
 		});
 
 		test(`${name} editor placeholders are readable and quieter than entered text`, async () => {
@@ -90,15 +137,18 @@ suite('Default theme colors', () => {
 			const foreground = theme.getColor('editor.foreground')!;
 			const surfaces = ['input.background', 'sideBar.background', 'editor.background', 'editorWidget.background', 'agentsChatInput.background'];
 
-			assert.deepStrictEqual(surfaces.map(surface => {
-				const background = theme.getColor(surface)!;
-				const contrast = placeholder.makeOpaque(background).getContrastRatio(background);
-				return {
-					surface,
-					readable: contrast > 4.5,
-					quieterThanEnteredText: contrast < foreground.getContrastRatio(background),
-				};
-			}), surfaces.map(surface => ({ surface, readable: true, quieterThanEnteredText: true })));
+			assert.deepStrictEqual(
+				surfaces.map(surface => {
+					const background = theme.getColor(surface)!;
+					const contrast = placeholder.makeOpaque(background).getContrastRatio(background);
+					return {
+						surface,
+						readable: contrast > 4.5,
+						quieterThanEnteredText: contrast < foreground.getContrastRatio(background)
+					};
+				}),
+				surfaces.map(surface => ({ surface, readable: true, quieterThanEnteredText: true }))
+			);
 		});
 
 		test(`${name} defines a distinct confetti palette visible on workbench surfaces`, async () => {
@@ -108,20 +158,23 @@ suite('Default theme colors', () => {
 				const id = `confetti.color${index + 1}`;
 				return { id, color: theme.getColor(id, false) };
 			});
-			assert.deepStrictEqual({
-				distinctColors: new Set(palette.map(({ color }) => color?.toString())).size,
-				palette: palette.map(({ id, color }) => ({
-					id,
-					opaque: color?.isOpaque(),
-					visible: surfaces.every(surface => {
-						const background = theme.getColor(surface);
-						return color !== undefined && background !== undefined && color.getContrastRatio(background) >= 3;
-					}),
-				})),
-			}, {
-				distinctColors: 6,
-				palette: palette.map(({ id }) => ({ id, opaque: true, visible: true })),
-			});
+			assert.deepStrictEqual(
+				{
+					distinctColors: new Set(palette.map(({ color }) => color?.toString())).size,
+					palette: palette.map(({ id, color }) => ({
+						id,
+						opaque: color?.isOpaque(),
+						visible: surfaces.every(surface => {
+							const background = theme.getColor(surface);
+							return color !== undefined && background !== undefined && color.getContrastRatio(background) >= 3;
+						})
+					}))
+				},
+				{
+					distinctColors: 6,
+					palette: palette.map(({ id }) => ({ id, opaque: true, visible: true }))
+				}
+			);
 		});
 	}
 
@@ -137,35 +190,35 @@ suite('Default theme colors', () => {
 			const renderedBackground = codeBackground.makeOpaque(background);
 			return {
 				surface,
-				readable: codeForeground.makeOpaque(renderedBackground).getContrastRatio(renderedBackground) >= 4.5,
+				readable: codeForeground.makeOpaque(renderedBackground).getContrastRatio(renderedBackground) >= 4.5
 			};
 		});
 		const linkDistinction = ['textLink.foreground', 'textLink.activeForeground'].map(foreground => ({
 			foreground,
-			distinctFromText: theme.getColor(foreground)!.getContrastRatio(theme.getColor('foreground')!) >= 3,
+			distinctFromText: theme.getColor(foreground)!.getContrastRatio(theme.getColor('foreground')!) >= 3
 		}));
 		const keywordForeground = getTokenForeground(theme, 'keyword');
 		assert.ok(keywordForeground);
 		const codeBlockBackground = theme.getColor('textCodeBlock.background')!.makeOpaque(editorBackground);
 
-		assert.deepStrictEqual({
-			distinctFromQuote: quoteCodeBackground.getContrastRatio(quoteBackground) >= 1.3,
-			textContrast,
-			linkDistinction,
-			readableCodeBlockKeyword: Color.fromHex(keywordForeground).getContrastRatio(codeBlockBackground) >= 4.5,
-		}, {
-			distinctFromQuote: true,
-			textContrast: textContrast.map(result => ({ ...result, readable: true })),
-			linkDistinction: linkDistinction.map(result => ({ ...result, distinctFromText: true })),
-			readableCodeBlockKeyword: true,
-		});
+		assert.deepStrictEqual(
+			{
+				distinctFromQuote: quoteCodeBackground.getContrastRatio(quoteBackground) >= 1.3,
+				textContrast,
+				linkDistinction,
+				readableCodeBlockKeyword: Color.fromHex(keywordForeground).getContrastRatio(codeBlockBackground) >= 4.5
+			},
+			{
+				distinctFromQuote: true,
+				textContrast: textContrast.map(result => ({ ...result, readable: true })),
+				linkDistinction: linkDistinction.map(result => ({ ...result, distinctFromText: true })),
+				readableCodeBlockKeyword: true
+			}
+		);
 	});
 
 	test('Light 2026 rulers have at least the contrast of Light Modern', async () => {
-		const themes = await Promise.all([
-			loadDefaultTheme('2026-light.json', 'vs'),
-			loadDefaultTheme('light_modern.json', 'vs'),
-		]);
+		const themes = await Promise.all([loadDefaultTheme('2026-light.json', 'vs'), loadDefaultTheme('light_modern.json', 'vs')]);
 		const [contrast, referenceContrast] = themes.map(theme => {
 			const background = theme.getColor('editor.background')!;
 			return theme.getColor(editorRuler)!.makeOpaque(background).getContrastRatio(background);
@@ -181,28 +234,31 @@ suite('Default theme colors', () => {
 		const activeSurfaces = ['editor.background', 'sideBar.background', 'panel.background'];
 		const inactiveForegrounds = [TAB_INACTIVE_FOREGROUND, 'activityBarTop.inactiveForeground', 'panelTitle.inactiveForeground'];
 
-		assert.deepStrictEqual({
-			lightStrip: strip.getRelativeLuminance() >= 0.85,
-			darkerDivider: divider.getRelativeLuminance() < strip.getRelativeLuminance(),
-			distinctDivider: divider.getContrastRatio(strip) >= 1.3,
-			distinctActiveSurfaces: activeSurfaces.map(id => theme.getColor(id)!.getContrastRatio(strip) >= 1.08),
-			readableInactiveForegrounds: inactiveForegrounds.map(id => theme.getColor(id)!.makeOpaque(strip).getContrastRatio(strip) >= 4.5),
-		}, {
-			lightStrip: true,
-			darkerDivider: true,
-			distinctDivider: true,
-			distinctActiveSurfaces: activeSurfaces.map(() => true),
-			readableInactiveForegrounds: inactiveForegrounds.map(() => true),
-		});
+		assert.deepStrictEqual(
+			{
+				lightStrip: strip.getRelativeLuminance() >= 0.85,
+				darkerDivider: divider.getRelativeLuminance() < strip.getRelativeLuminance(),
+				distinctDivider: divider.getContrastRatio(strip) >= 1.3,
+				distinctActiveSurfaces: activeSurfaces.map(id => theme.getColor(id)!.getContrastRatio(strip) >= 1.08),
+				readableInactiveForegrounds: inactiveForegrounds.map(id => theme.getColor(id)!.makeOpaque(strip).getContrastRatio(strip) >= 4.5)
+			},
+			{
+				lightStrip: true,
+				darkerDivider: true,
+				distinctDivider: true,
+				distinctActiveSurfaces: activeSurfaces.map(() => true),
+				readableInactiveForegrounds: inactiveForegrounds.map(() => true)
+			}
+		);
 
 		theme.setCustomColors({
 			[EDITOR_GROUP_HEADER_CONNECTED_TABS_BACKGROUND]: '#123456',
-			[TAB_DIVIDER]: '#abcdef',
+			[TAB_DIVIDER]: '#abcdef'
 		});
-		assert.deepStrictEqual([
-			theme.getColor(EDITOR_GROUP_HEADER_CONNECTED_TABS_BACKGROUND)?.toString(),
-			theme.getColor(TAB_DIVIDER)?.toString(),
-		], ['#123456', '#abcdef']);
+		assert.deepStrictEqual(
+			[theme.getColor(EDITOR_GROUP_HEADER_CONNECTED_TABS_BACKGROUND)?.toString(), theme.getColor(TAB_DIVIDER)?.toString()],
+			['#123456', '#abcdef']
+		);
 	});
 
 	test('Light 2026 dividers follow a customized tab.border unless tab.divider is customized', async () => {
@@ -212,15 +268,14 @@ suite('Default theme colors', () => {
 			return [resolveTabDividerBorderCustomization(theme)?.toString(), theme.getColor(TAB_DIVIDER)?.toString()];
 		};
 
-		assert.deepStrictEqual([
-			resolve({}),
-			resolve({ [TAB_BORDER]: '#ff0000' }),
-			resolve({ [TAB_BORDER]: '#ff0000', [TAB_DIVIDER]: '#00ff00' }),
-		], [
-			[undefined, '#cecece'],
-			['#ff0000', '#cecece'],
-			[undefined, '#00ff00'],
-		]);
+		assert.deepStrictEqual(
+			[resolve({}), resolve({ [TAB_BORDER]: '#ff0000' }), resolve({ [TAB_BORDER]: '#ff0000', [TAB_DIVIDER]: '#00ff00' })],
+			[
+				[undefined, '#cecece'],
+				['#ff0000', '#cecece'],
+				[undefined, '#00ff00']
+			]
+		);
 	});
 
 	test('minimap find markers stay visible and match the overview ruler in default themes', async () => {
@@ -228,24 +283,27 @@ suite('Default theme colors', () => {
 			loadDefaultTheme('dark_modern.json', 'vs-dark'),
 			loadDefaultTheme('light_modern.json', 'vs'),
 			loadDefaultTheme('2026-dark.json', 'vs-dark'),
-			loadDefaultTheme('2026-light.json', 'vs'),
+			loadDefaultTheme('2026-light.json', 'vs')
 		]);
 
-		assert.deepStrictEqual(themes.map(theme => {
-			const background = theme.getColor('editor.background')!;
-			const marker = theme.getColor(minimapFindMatch)!;
-			const ruler = theme.getColor(overviewRulerFindMatchForeground)!;
-			return {
-				matchesRuler: marker.rgba.r === ruler.rgba.r && marker.rgba.g === ruler.rgba.g && marker.rgba.b === ruler.rgba.b,
-				opacity: marker.rgba.a,
-				visibleFullLine: marker.transparent(0.5).makeOpaque(background).getContrastRatio(background) >= 1.5,
-			};
-		}), themes.map(() => ({ matchesRuler: true, opacity: 0.8, visibleFullLine: true })));
+		assert.deepStrictEqual(
+			themes.map(theme => {
+				const background = theme.getColor('editor.background')!;
+				const marker = theme.getColor(minimapFindMatch)!;
+				const ruler = theme.getColor(overviewRulerFindMatchForeground)!;
+				return {
+					matchesRuler: marker.rgba.r === ruler.rgba.r && marker.rgba.g === ruler.rgba.g && marker.rgba.b === ruler.rgba.b,
+					opacity: marker.rgba.a,
+					visibleFullLine: marker.transparent(0.5).makeOpaque(background).getContrastRatio(background) >= 1.5
+				};
+			}),
+			themes.map(() => ({ matchesRuler: true, opacity: 0.8, visibleFullLine: true }))
+		);
 	});
 
 	for (const { file, selector } of [
 		{ file: 'hc_black.json', selector: 'hc-black' },
-		{ file: 'hc_light.json', selector: 'hc-light' },
+		{ file: 'hc_light.json', selector: 'hc-light' }
 	] as const) {
 		test(`${selector} find match fills distinguish the current match and keep text readable`, async () => {
 			const theme = await loadDefaultTheme(file, selector);
@@ -258,27 +316,48 @@ suite('Default theme colors', () => {
 			const syntaxForegrounds = ['constant.regexp', 'string'].map(scope => getTokenForeground(theme, scope));
 			const border = theme.getColor(editorFindMatchHighlightBorder)!;
 
-			assert.deepStrictEqual({
-				currentVisible: current !== undefined && current.getContrastRatio(background) >= 3,
-				otherVisible: other !== undefined && other.getContrastRatio(background) >= 1.5 && border.getContrastRatio(other) >= 3,
-				currentStandsOut: current !== undefined && other !== undefined && current.getContrastRatio(background) > other.getContrastRatio(background),
-				syntaxTextReadable: syntaxForegrounds.every(tokenForeground => tokenForeground !== undefined && current !== undefined && other !== undefined
-					&& (currentForeground ?? Color.fromHex(tokenForeground)).getContrastRatio(current) >= 4.5
-					&& (otherForeground ?? Color.fromHex(tokenForeground)).getContrastRatio(other) >= 4.5),
-				matchTextReadable: current !== undefined && other !== undefined && currentForeground !== undefined && otherForeground !== undefined
-					&& currentForeground.getContrastRatio(current) >= 4.5 && otherForeground.getContrastRatio(other) >= 4.5,
-				overlappingMatchTextReadable: stackedCurrent !== undefined && currentForeground !== undefined && currentForeground.getContrastRatio(stackedCurrent) >= 4.5,
-			}, { currentVisible: true, otherVisible: true, currentStandsOut: true, syntaxTextReadable: true, matchTextReadable: true, overlappingMatchTextReadable: true });
+			assert.deepStrictEqual(
+				{
+					currentVisible: current !== undefined && current.getContrastRatio(background) >= 3,
+					otherVisible: other !== undefined && other.getContrastRatio(background) >= 1.5 && border.getContrastRatio(other) >= 3,
+					currentStandsOut: current !== undefined && other !== undefined && current.getContrastRatio(background) > other.getContrastRatio(background),
+					syntaxTextReadable: syntaxForegrounds.every(
+						tokenForeground =>
+							tokenForeground !== undefined &&
+							current !== undefined &&
+							other !== undefined &&
+							(currentForeground ?? Color.fromHex(tokenForeground)).getContrastRatio(current) >= 4.5 &&
+							(otherForeground ?? Color.fromHex(tokenForeground)).getContrastRatio(other) >= 4.5
+					),
+					matchTextReadable:
+						current !== undefined &&
+						other !== undefined &&
+						currentForeground !== undefined &&
+						otherForeground !== undefined &&
+						currentForeground.getContrastRatio(current) >= 4.5 &&
+						otherForeground.getContrastRatio(other) >= 4.5,
+					overlappingMatchTextReadable:
+						stackedCurrent !== undefined && currentForeground !== undefined && currentForeground.getContrastRatio(stackedCurrent) >= 4.5
+				},
+				{
+					currentVisible: true,
+					otherVisible: true,
+					currentStandsOut: true,
+					syntaxTextReadable: true,
+					matchTextReadable: true,
+					overlappingMatchTextReadable: true
+				}
+			);
 		});
 	}
 
 	test('high-contrast minimap find markers use the editor match border', async () => {
-		const themes = await Promise.all([
-			loadDefaultTheme('hc_black.json', 'hc-black'),
-			loadDefaultTheme('hc_light.json', 'hc-light'),
-		]);
+		const themes = await Promise.all([loadDefaultTheme('hc_black.json', 'hc-black'), loadDefaultTheme('hc_light.json', 'hc-light')]);
 
-		assert.deepStrictEqual(themes.map(theme => theme.getColor(minimapFindMatch)?.rgba), themes.map(theme => theme.getColor(editorFindMatchHighlightBorder)!.rgba));
+		assert.deepStrictEqual(
+			themes.map(theme => theme.getColor(minimapFindMatch)?.rgba),
+			themes.map(theme => theme.getColor(editorFindMatchHighlightBorder)!.rgba)
+		);
 	});
 
 	test('minimap find markers follow customized overview colours and preserve explicit minimap colours', async () => {
@@ -289,15 +368,18 @@ suite('Default theme colors', () => {
 		const customized = customColors.map(color => {
 			theme.setCustomColors({
 				[overviewRulerFindMatchForeground]: '#52a37019',
-				[minimapFindMatch]: color,
+				[minimapFindMatch]: color
 			});
 			return theme.getColor(minimapFindMatch)!.rgba;
 		});
 
-		assert.deepStrictEqual({ inherited, customized }, {
-			inherited: new RGBA(82, 163, 112, 0.8),
-			customized: customColors.map(color => Color.fromHex(color).rgba),
-		});
+		assert.deepStrictEqual(
+			{ inherited, customized },
+			{
+				inherited: new RGBA(82, 163, 112, 0.8),
+				customized: customColors.map(color => Color.fromHex(color).rgba)
+			}
+		);
 	});
 
 	test('Quiet Light banner text, links and icon remain readable', async () => {
@@ -306,13 +388,16 @@ suite('Default theme colors', () => {
 		const foreground = theme.getColor(BANNER_FOREGROUND)!;
 		const icon = theme.getColor(BANNER_ICON_FOREGROUND)!;
 
-		assert.deepStrictEqual({
-			readableTextAndLinks: foreground.makeOpaque(background).getContrastRatio(background) >= 4.5,
-			distinctIcon: icon.makeOpaque(background).getContrastRatio(background) >= 3,
-		}, {
-			readableTextAndLinks: true,
-			distinctIcon: true,
-		});
+		assert.deepStrictEqual(
+			{
+				readableTextAndLinks: foreground.makeOpaque(background).getContrastRatio(background) >= 4.5,
+				distinctIcon: icon.makeOpaque(background).getContrastRatio(background) >= 3
+			},
+			{
+				readableTextAndLinks: true,
+				distinctIcon: true
+			}
+		);
 	});
 
 	test('Dark 2026 error status hover stays red, distinguishable and readable', async () => {
@@ -323,18 +408,21 @@ suite('Default theme colors', () => {
 		const hoverForeground = theme.getColor(STATUS_BAR_ERROR_ITEM_HOVER_FOREGROUND)!;
 		const compactBackground = theme.getColor(STATUS_BAR_ITEM_COMPACT_HOVER_BACKGROUND)!.makeOpaque(hoverBackground);
 
-		assert.deepStrictEqual({
-			hoverHue: hoverBackground.hsla.h,
-			distinctHover: background.getContrastRatio(hoverBackground) >= 1.2,
-			hoverForeground: hoverForeground.toString(),
-			readableHover: hoverForeground.getContrastRatio(hoverBackground) >= 4.5,
-			readableCompactHover: hoverForeground.getContrastRatio(compactBackground) >= 4.5,
-		}, {
-			hoverHue: background.hsla.h,
-			distinctHover: true,
-			hoverForeground: foreground.toString(),
-			readableHover: true,
-			readableCompactHover: true,
-		});
+		assert.deepStrictEqual(
+			{
+				hoverHue: hoverBackground.hsla.h,
+				distinctHover: background.getContrastRatio(hoverBackground) >= 1.2,
+				hoverForeground: hoverForeground.toString(),
+				readableHover: hoverForeground.getContrastRatio(hoverBackground) >= 4.5,
+				readableCompactHover: hoverForeground.getContrastRatio(compactBackground) >= 4.5
+			},
+			{
+				hoverHue: background.hsla.h,
+				distinctHover: true,
+				hoverForeground: foreground.toString(),
+				readableHover: true,
+				readableCompactHover: true
+			}
+		);
 	});
 });

@@ -16,16 +16,13 @@ import { InsertMarkdownLink, findValidUriInText, shouldInsertMarkdownLinkByDefau
  * This only applies to `text/plain`. Other mimes like `text/uri-list` are handled by ResourcePasteOrDropProvider.
  */
 class PasteUrlEditProvider implements vscode.DocumentPasteEditProvider {
-
 	public static readonly kind = linkEditKind;
 
 	public static readonly pasteMimeTypes = [Mime.textPlain];
 
 	readonly #parser: IMdParser;
 
-	constructor(
-		parser: IMdParser,
-	) {
+	constructor(parser: IMdParser) {
 		this.#parser = parser;
 	}
 
@@ -34,9 +31,10 @@ class PasteUrlEditProvider implements vscode.DocumentPasteEditProvider {
 		ranges: readonly vscode.Range[],
 		dataTransfer: vscode.DataTransfer,
 		context: vscode.DocumentPasteEditContext,
-		token: vscode.CancellationToken,
+		token: vscode.CancellationToken
 	): Promise<vscode.DocumentPasteEdit[] | undefined> {
-		const pasteUrlSetting = vscode.workspace.getConfiguration('markdown', document)
+		const pasteUrlSetting = vscode.workspace
+			.getConfiguration('markdown', document)
 			.get<InsertMarkdownLink>('editor.pasteUrlAsFormattedLink.enabled', InsertMarkdownLink.SmartWithSelection);
 		if (pasteUrlSetting === InsertMarkdownLink.Never) {
 			return;
@@ -69,10 +67,7 @@ class PasteUrlEditProvider implements vscode.DocumentPasteEditProvider {
 		pasteEdit.additionalEdit = workspaceEdit;
 
 		if (!(await shouldInsertMarkdownLinkByDefault(this.#parser, document, pasteUrlSetting, ranges, token))) {
-			pasteEdit.yieldTo = [
-				vscode.DocumentDropOrPasteEditKind.Text,
-				vscode.DocumentDropOrPasteEditKind.Empty.append('uri')
-			];
+			pasteEdit.yieldTo = [vscode.DocumentDropOrPasteEditKind.Text, vscode.DocumentDropOrPasteEditKind.Empty.append('uri')];
 		}
 
 		return [pasteEdit];
@@ -82,6 +77,6 @@ class PasteUrlEditProvider implements vscode.DocumentPasteEditProvider {
 export function registerPasteUrlSupport(selector: vscode.DocumentSelector, parser: IMdParser) {
 	return vscode.languages.registerDocumentPasteEditProvider(selector, new PasteUrlEditProvider(parser), {
 		providedPasteEditKinds: [PasteUrlEditProvider.kind],
-		pasteMimeTypes: PasteUrlEditProvider.pasteMimeTypes,
+		pasteMimeTypes: PasteUrlEditProvider.pasteMimeTypes
 	});
 }

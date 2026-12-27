@@ -23,20 +23,27 @@ export function areChatCommandsEnabled(context: IChatContentPartRenderContext): 
 }
 
 /** A button that runs a command of a response, or that only says it is not available when `enabled` is not set. It is disposed with `store`. */
-export function renderChatCommandButton(container: HTMLElement, command: Command, enabled: boolean, secondary: boolean | undefined, commandService: ICommandService, store: DisposableStore): Button {
-	const tooltip = enabled ?
-		command.tooltip :
-		localize('commandButtonDisabled', "Button not available in restored chat");
+export function renderChatCommandButton(
+	container: HTMLElement,
+	command: Command,
+	enabled: boolean,
+	secondary: boolean | undefined,
+	commandService: ICommandService,
+	store: DisposableStore
+): Button {
+	const tooltip = enabled ? command.tooltip : localize('commandButtonDisabled', 'Button not available in restored chat');
 	const button = store.add(new Button(container, { ...defaultButtonStyles, supportIcons: true, title: tooltip, secondary }));
 	button.label = command.title;
 	button.enabled = enabled;
 
 	// TODO still need telemetry for command buttons
-	store.add(button.onDidClick(() => {
-		if (enabled) {
-			commandService.executeCommand(command.id, ...(command.arguments ?? []));
-		}
-	}));
+	store.add(
+		button.onDidClick(() => {
+			if (enabled) {
+				commandService.executeCommand(command.id, ...(command.arguments ?? []));
+			}
+		})
+	);
 	return button;
 }
 

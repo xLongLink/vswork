@@ -23,12 +23,11 @@ export interface ICustomizationMarketplaceWelcomeOptions {
 }
 
 export class CustomizationMarketplaceWelcome extends Disposable {
-
 	constructor(
 		container: HTMLElement,
 		options: ICustomizationMarketplaceWelcomeOptions,
 		@IMarkdownRendererService markdownRendererService: IMarkdownRendererService,
-		@ICommandService commandService: ICommandService,
+		@ICommandService commandService: ICommandService
 	) {
 		super();
 
@@ -47,14 +46,13 @@ export class CustomizationMarketplaceWelcome extends Disposable {
 		description.appendChild(markdown.element);
 
 		const buttonContainer = dom.append(content, dom.$('.customizations-marketplace-welcome-button-container'));
-		const button = this._register(new Button(buttonContainer, {
-			title: options.buttonLabel,
-			...defaultButtonStyles
-		}));
+		const button = this._register(
+			new Button(buttonContainer, {
+				title: options.buttonLabel,
+				...defaultButtonStyles
+			})
+		);
 		button.label = options.buttonLabel;
-		this._register(button.onDidClick(() => commandService.executeCommand(
-			AICustomizationManagementCommands.OpenMarketplace,
-			options.section,
-		)));
+		this._register(button.onDidClick(() => commandService.executeCommand(AICustomizationManagementCommands.OpenMarketplace, options.section)));
 	}
 }

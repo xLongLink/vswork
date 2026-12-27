@@ -7,12 +7,9 @@ import { IPartialEditorMouseEvent, MouseTargetType } from '../../../../browser/e
 import { IRange } from '../../../../common/core/range.js';
 import { ColorDecorationInjectedTextMarker } from '../colorDetector.js';
 
-
 export function isOnColorDecorator(mouseEvent: IPartialEditorMouseEvent): boolean {
 	const target = mouseEvent.target;
-	return !!target
-		&& target.type === MouseTargetType.CONTENT_TEXT
-		&& target.detail.injectedText?.options.attachedData === ColorDecorationInjectedTextMarker;
+	return !!target && target.type === MouseTargetType.CONTENT_TEXT && target.detail.injectedText?.options.attachedData === ColorDecorationInjectedTextMarker;
 }
 
 /**
@@ -21,8 +18,10 @@ export function isOnColorDecorator(mouseEvent: IPartialEditorMouseEvent): boolea
 export function isOnColorDecoratorOf(mouseEvent: IPartialEditorMouseEvent, colorRange: IRange): boolean {
 	// The decorator is injected text before the color, so its mouse target is the empty range at the color's start
 	const targetRange = mouseEvent.target?.range;
-	return isOnColorDecorator(mouseEvent)
-		&& !!targetRange
-		&& targetRange.startLineNumber === colorRange.startLineNumber
-		&& targetRange.startColumn === colorRange.startColumn;
+	return (
+		isOnColorDecorator(mouseEvent) &&
+		!!targetRange &&
+		targetRange.startLineNumber === colorRange.startLineNumber &&
+		targetRange.startColumn === colorRange.startColumn
+	);
 }

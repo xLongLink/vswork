@@ -25,7 +25,7 @@ export const enum LevelUpOpenSource {
 	/** A request to open the Copilot walkthrough, such as the link in the help of chat, which opens Level Up instead. */
 	CopilotWalkthrough = 'copilotWalkthrough',
 	/** A caller that doesn't say, such as a keybinding. */
-	Other = 'other',
+	Other = 'other'
 }
 
 /** The argument of the command that opens Level Up. */

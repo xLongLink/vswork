@@ -10,7 +10,6 @@ import { ITaskEntry } from '../../browser/sessionsTasksService.js';
 import { osToTaskTargetOS, resolveTaskCommand } from '../../browser/taskCommand.js';
 
 suite('resolveTaskCommand', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('shell command with args', async () => {
@@ -49,7 +48,7 @@ suite('resolveTaskCommand', () => {
 			type: 'shell',
 			command: 'ls',
 			args: ['-la'],
-			windows: { command: 'dir', args: ['/B'] },
+			windows: { command: 'dir', args: ['/B'] }
 		};
 		assert.strictEqual(await resolveTaskCommand(task, { targetOS: 'windows' }), 'dir /B');
 		assert.strictEqual(await resolveTaskCommand(task, { targetOS: 'linux' }), 'ls -la');
@@ -61,7 +60,7 @@ suite('resolveTaskCommand', () => {
 			label: 'echo',
 			type: 'shell',
 			command: 'echo',
-			args: [{ value: 'hello world', quoting: 'strong' }],
+			args: [{ value: 'hello world', quoting: 'strong' }]
 		};
 		assert.strictEqual(await resolveTaskCommand(task), `echo 'hello world'`);
 	});
@@ -71,7 +70,7 @@ suite('resolveTaskCommand', () => {
 			label: 'echo',
 			type: 'shell',
 			command: 'echo',
-			args: [{ value: `it's fine`, quoting: 'strong' }],
+			args: [{ value: `it's fine`, quoting: 'strong' }]
 		};
 		assert.strictEqual(await resolveTaskCommand(task), `echo 'it'\\''s fine'`);
 	});
@@ -81,7 +80,7 @@ suite('resolveTaskCommand', () => {
 			label: 'echo',
 			type: 'shell',
 			command: 'echo',
-			args: [{ value: `$HOME "x"`, quoting: 'weak' }],
+			args: [{ value: `$HOME "x"`, quoting: 'weak' }]
 		};
 		assert.strictEqual(await resolveTaskCommand(task), `echo "\\$HOME \\"x\\""`);
 	});
@@ -91,7 +90,7 @@ suite('resolveTaskCommand', () => {
 			label: 'echo',
 			type: 'shell',
 			command: 'echo',
-			args: [{ value: 'a b;c', quoting: 'escape' }],
+			args: [{ value: 'a b;c', quoting: 'escape' }]
 		};
 		assert.strictEqual(await resolveTaskCommand(task), 'echo a\\ b\\;c');
 	});
@@ -111,59 +110,41 @@ suite('resolveTaskCommand', () => {
 	test('dependsOn with a single string label chains the dependency before the own command', async () => {
 		const dep: ITaskEntry = { label: 'prep', type: 'shell', command: 'npm', args: ['install'] };
 		const task: ITaskEntry = { label: 'build', type: 'shell', command: 'make', dependsOn: 'prep' };
-		assert.strictEqual(
-			await resolveTaskCommand(task, { lookup: lookupFrom(dep) }),
-			'npm install && make'
-		);
+		assert.strictEqual(await resolveTaskCommand(task, { lookup: lookupFrom(dep) }), 'npm install && make');
 	});
 
 	test('dependsOn array with default sequence order joins with &&', async () => {
 		const a: ITaskEntry = { label: 'a', type: 'shell', command: 'echo', args: ['a'] };
 		const b: ITaskEntry = { label: 'b', type: 'shell', command: 'echo', args: ['b'] };
 		const task: ITaskEntry = { label: 'top', dependsOn: ['a', 'b'] };
-		assert.strictEqual(
-			await resolveTaskCommand(task, { lookup: lookupFrom(a, b) }),
-			'echo a && echo b'
-		);
+		assert.strictEqual(await resolveTaskCommand(task, { lookup: lookupFrom(a, b) }), 'echo a && echo b');
 	});
 
 	test('dependsOrder=sequence is explicit and equivalent to default', async () => {
 		const a: ITaskEntry = { label: 'a', type: 'shell', command: 'echo', args: ['a'] };
 		const b: ITaskEntry = { label: 'b', type: 'shell', command: 'echo', args: ['b'] };
 		const task: ITaskEntry = { label: 'top', dependsOn: ['a', 'b'], dependsOrder: 'sequence' };
-		assert.strictEqual(
-			await resolveTaskCommand(task, { lookup: lookupFrom(a, b) }),
-			'echo a && echo b'
-		);
+		assert.strictEqual(await resolveTaskCommand(task, { lookup: lookupFrom(a, b) }), 'echo a && echo b');
 	});
 
 	test('dependsOrder=parallel renders as backgrounded subshells with trailing wait', async () => {
 		const a: ITaskEntry = { label: 'a', type: 'shell', command: 'echo', args: ['a'] };
 		const b: ITaskEntry = { label: 'b', type: 'shell', command: 'echo', args: ['b'] };
 		const task: ITaskEntry = { label: 'top', dependsOn: ['a', 'b'], dependsOrder: 'parallel' };
-		assert.strictEqual(
-			await resolveTaskCommand(task, { lookup: lookupFrom(a, b) }),
-			'( echo a ) & ( echo b ) & wait'
-		);
+		assert.strictEqual(await resolveTaskCommand(task, { lookup: lookupFrom(a, b) }), '( echo a ) & ( echo b ) & wait');
 	});
 
 	test('dependsOn-only task (no own command) resolves to the dependency chain', async () => {
 		const a: ITaskEntry = { label: 'a', type: 'shell', command: 'echo', args: ['a'] };
 		const b: ITaskEntry = { label: 'b', type: 'shell', command: 'echo', args: ['b'] };
 		const task: ITaskEntry = { label: 'group', dependsOn: ['a', 'b'], dependsOrder: 'sequence' };
-		assert.strictEqual(
-			await resolveTaskCommand(task, { lookup: lookupFrom(a, b) }),
-			'echo a && echo b'
-		);
+		assert.strictEqual(await resolveTaskCommand(task, { lookup: lookupFrom(a, b) }), 'echo a && echo b');
 	});
 
 	test('dependsOn missing in lookup is skipped, others still resolve', async () => {
 		const a: ITaskEntry = { label: 'a', type: 'shell', command: 'echo', args: ['a'] };
 		const task: ITaskEntry = { label: 'top', dependsOn: ['a', 'does-not-exist'] };
-		assert.strictEqual(
-			await resolveTaskCommand(task, { lookup: lookupFrom(a) }),
-			'echo a'
-		);
+		assert.strictEqual(await resolveTaskCommand(task, { lookup: lookupFrom(a) }), 'echo a');
 	});
 
 	test('dependsOn cycles are broken by cycle-tracking', async () => {
@@ -172,20 +153,14 @@ suite('resolveTaskCommand', () => {
 		// Starting from `a`: a depends on b; b depends on a; a is already on the
 		// stack so the inner reference contributes nothing — b resolves to its
 		// own command, which then runs before a's own command.
-		assert.strictEqual(
-			await resolveTaskCommand(a, { lookup: lookupFrom(a, b) }),
-			'echo b && echo a'
-		);
+		assert.strictEqual(await resolveTaskCommand(a, { lookup: lookupFrom(a, b) }), 'echo b && echo a');
 	});
 
 	test('nested dependencies resolve recursively', async () => {
 		const leaf: ITaskEntry = { label: 'leaf', type: 'shell', command: 'echo', args: ['leaf'] };
 		const mid: ITaskEntry = { label: 'mid', type: 'shell', command: 'echo', args: ['mid'], dependsOn: 'leaf' };
 		const top: ITaskEntry = { label: 'top', type: 'shell', command: 'echo', args: ['top'], dependsOn: 'mid' };
-		assert.strictEqual(
-			await resolveTaskCommand(top, { lookup: lookupFrom(leaf, mid) }),
-			'echo leaf && echo mid && echo top'
-		);
+		assert.strictEqual(await resolveTaskCommand(top, { lookup: lookupFrom(leaf, mid) }), 'echo leaf && echo mid && echo top');
 	});
 
 	test('dependsOn without lookup falls back to own command (or undefined)', async () => {
@@ -201,12 +176,9 @@ suite('resolveTaskCommand', () => {
 			label: 'run',
 			type: 'shell',
 			command: './scripts/code.sh',
-			args: ['--user-data-dir=${workspaceFolder}/.profile-oss'],
+			args: ['--user-data-dir=${workspaceFolder}/.profile-oss']
 		};
-		assert.strictEqual(
-			await resolveTaskCommand(task, { resolveVariables }),
-			'./scripts/code.sh --user-data-dir=/home/user/worktree/.profile-oss'
-		);
+		assert.strictEqual(await resolveTaskCommand(task, { resolveVariables }), './scripts/code.sh --user-data-dir=/home/user/worktree/.profile-oss');
 	});
 
 	test('resolveVariables result containing spaces is strong-quoted', async () => {
@@ -215,31 +187,24 @@ suite('resolveTaskCommand', () => {
 			label: 'run',
 			type: 'shell',
 			command: 'cat',
-			args: ['${workspaceFolder}/file.txt'],
+			args: ['${workspaceFolder}/file.txt']
 		};
-		assert.strictEqual(
-			await resolveTaskCommand(task, { resolveVariables }),
-			`cat '/Users/me/my worktree/file.txt'`
-		);
+		assert.strictEqual(await resolveTaskCommand(task, { resolveVariables }), `cat '/Users/me/my worktree/file.txt'`);
 	});
 
 	test('resolveVariables is applied to the command string', async () => {
 		const resolveVariables = async (value: string) => value.replace('${workspaceRoot}', '/repo');
 		const task: ITaskEntry = { label: 'run', type: 'shell', command: '${workspaceRoot}/scripts/code.sh' };
-		assert.strictEqual(
-			await resolveTaskCommand(task, { resolveVariables }),
-			'/repo/scripts/code.sh'
-		);
+		assert.strictEqual(await resolveTaskCommand(task, { resolveVariables }), '/repo/scripts/code.sh');
 	});
 
 	test('variables left untouched (and strong-quoted) when no resolveVariables hook provided', async () => {
 		const task: ITaskEntry = { label: 'run', type: 'shell', command: 'echo', args: ['${workspaceFolder}'] };
-		assert.strictEqual(await resolveTaskCommand(task), 'echo \'${workspaceFolder}\'');
+		assert.strictEqual(await resolveTaskCommand(task), `echo '\${workspaceFolder}'`);
 	});
 });
 
 suite('osToTaskTargetOS', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('maps each OperatingSystem to its tasks.json key', async () => {

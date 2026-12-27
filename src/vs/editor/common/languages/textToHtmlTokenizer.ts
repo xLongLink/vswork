@@ -30,7 +30,15 @@ export async function tokenizeToString(languageService: ILanguageService, text: 
 	return _tokenizeToString(text, languageService.languageIdCodec, tokenizationSupport || fallback);
 }
 
-export function tokenizeLineToHTML(text: string, viewLineTokens: IViewLineTokens, colorMap: string[], startOffset: number, endOffset: number, tabSize: number, useNbsp: boolean): string {
+export function tokenizeLineToHTML(
+	text: string,
+	viewLineTokens: IViewLineTokens,
+	colorMap: string[],
+	startOffset: number,
+	endOffset: number,
+	tabSize: number,
+	useNbsp: boolean
+): string {
 	let result = `<div>`;
 	let charIndex = 0;
 	let width = 0;
@@ -45,7 +53,7 @@ export function tokenizeLineToHTML(text: string, viewLineTokens: IViewLineTokens
 			const charCode = text.charCodeAt(charIndex);
 			const isTab = charCode === CharCode.Tab;
 
-			width += strings.isFullWidthCharacter(charCode) ? 2 : (isTab ? 0 : 1);
+			width += strings.isFullWidthCharacter(charCode) ? 2 : isTab ? 0 : 1;
 
 			if (charIndex < startOffset) {
 				if (isTab) {

@@ -31,7 +31,6 @@ export const ITerminalCompletionService = createDecorator<ITerminalCompletionSer
  * in the terminal.
  */
 export class TerminalCompletionList<ITerminalCompletion> {
-
 	/**
 	 * Resources should be shown in the completions list
 	 */
@@ -62,11 +61,14 @@ export interface TerminalCompletionResourceOptions {
 	pathSeparator: string;
 }
 
-
 export interface ITerminalCompletionProvider {
 	id: string;
 	shellTypes?: TerminalShellType[];
-	provideCompletions(value: string, cursorPosition: number, token: CancellationToken): Promise<ITerminalCompletion[] | TerminalCompletionList<ITerminalCompletion> | undefined>;
+	provideCompletions(
+		value: string,
+		cursorPosition: number,
+		token: CancellationToken
+	): Promise<ITerminalCompletion[] | TerminalCompletionList<ITerminalCompletion> | undefined>;
 	triggerCharacters?: string[];
 	isBuiltin?: boolean;
 }
@@ -75,13 +77,28 @@ export interface ITerminalCompletionService {
 	_serviceBrand: undefined;
 	readonly providers: IterableIterator<ITerminalCompletionProvider>;
 	readonly onDidChangeProviders: Event<void>;
-	registerTerminalCompletionProvider(extensionIdentifier: string, id: string, provider: ITerminalCompletionProvider, ...triggerCharacters: string[]): IDisposable;
-	provideCompletions(promptValue: string, cursorPosition: number, allowFallbackCompletions: boolean, shellType: TerminalShellType | undefined, capabilities: ITerminalCapabilityStore, token: CancellationToken, triggerCharacter?: boolean, skipExtensionCompletions?: boolean, explicitlyInvoked?: boolean): Promise<ITerminalCompletion[] | undefined>;
+	registerTerminalCompletionProvider(
+		extensionIdentifier: string,
+		id: string,
+		provider: ITerminalCompletionProvider,
+		...triggerCharacters: string[]
+	): IDisposable;
+	provideCompletions(
+		promptValue: string,
+		cursorPosition: number,
+		allowFallbackCompletions: boolean,
+		shellType: TerminalShellType | undefined,
+		capabilities: ITerminalCapabilityStore,
+		token: CancellationToken,
+		triggerCharacter?: boolean,
+		skipExtensionCompletions?: boolean,
+		explicitlyInvoked?: boolean
+	): Promise<ITerminalCompletion[] | undefined>;
 }
 
 export class TerminalCompletionService extends Disposable implements ITerminalCompletionService {
 	declare _serviceBrand: undefined;
-	private readonly _providers: Map</*ext id*/string, Map</*provider id*/string, ITerminalCompletionProvider>> = new Map();
+	private readonly _providers: Map</*ext id*/ string, Map</*provider id*/ string, ITerminalCompletionProvider>> = new Map();
 
 	private readonly _onDidChangeProviders = this._register(new Emitter<void>());
 	readonly onDidChangeProviders = this._onDidChangeProviders.event;
@@ -99,7 +116,9 @@ export class TerminalCompletionService extends Disposable implements ITerminalCo
 	}
 
 	/** Overrides the environment for testing purposes. */
-	set processEnv(env: IProcessEnvironment) { this._processEnv = env; }
+	set processEnv(env: IProcessEnvironment) {
+		this._processEnv = env;
+	}
 	private _processEnv = processEnv;
 
 	constructor(
@@ -111,7 +130,12 @@ export class TerminalCompletionService extends Disposable implements ITerminalCo
 		super();
 	}
 
-	registerTerminalCompletionProvider(extensionIdentifier: string, id: string, provider: ITerminalCompletionProvider, ...triggerCharacters: string[]): IDisposable {
+	registerTerminalCompletionProvider(
+		extensionIdentifier: string,
+		id: string,
+		provider: ITerminalCompletionProvider,
+		...triggerCharacters: string[]
+	): IDisposable {
 		let extMap = this._providers.get(extensionIdentifier);
 		if (!extMap) {
 			extMap = new Map();
@@ -133,7 +157,17 @@ export class TerminalCompletionService extends Disposable implements ITerminalCo
 		});
 	}
 
-	async provideCompletions(promptValue: string, cursorPosition: number, allowFallbackCompletions: boolean, shellType: TerminalShellType | undefined, capabilities: ITerminalCapabilityStore, token: CancellationToken, triggerCharacter?: boolean, skipExtensionCompletions?: boolean, explicitlyInvoked?: boolean): Promise<ITerminalCompletion[] | undefined> {
+	async provideCompletions(
+		promptValue: string,
+		cursorPosition: number,
+		allowFallbackCompletions: boolean,
+		shellType: TerminalShellType | undefined,
+		capabilities: ITerminalCapabilityStore,
+		token: CancellationToken,
+		triggerCharacter?: boolean,
+		skipExtensionCompletions?: boolean,
+		explicitlyInvoked?: boolean
+	): Promise<ITerminalCompletion[] | undefined> {
 		this._logService.trace('TerminalCompletionService#provideCompletions');
 		if (!this._providers || !this._providers.values || cursorPosition < 0) {
 			return undefined;
@@ -160,7 +194,16 @@ export class TerminalCompletionService extends Disposable implements ITerminalCo
 
 		if (skipExtensionCompletions) {
 			providers = providers.filter(p => p.isBuiltin);
-			return this._collectCompletions(providers, shellType, promptValue, cursorPosition, allowFallbackCompletions, capabilities, token, explicitlyInvoked);
+			return this._collectCompletions(
+				providers,
+				shellType,
+				promptValue,
+				cursorPosition,
+				allowFallbackCompletions,
+				capabilities,
+				token,
+				explicitlyInvoked
+			);
 		}
 
 		providers = this._getEnabledProviders(providers);
@@ -180,7 +223,16 @@ export class TerminalCompletionService extends Disposable implements ITerminalCo
 		});
 	}
 
-	private async _collectCompletions(providers: ITerminalCompletionProvider[], shellType: TerminalShellType | undefined, promptValue: string, cursorPosition: number, allowFallbackCompletions: boolean, capabilities: ITerminalCapabilityStore, token: CancellationToken, explicitlyInvoked?: boolean): Promise<ITerminalCompletion[] | undefined> {
+	private async _collectCompletions(
+		providers: ITerminalCompletionProvider[],
+		shellType: TerminalShellType | undefined,
+		promptValue: string,
+		cursorPosition: number,
+		allowFallbackCompletions: boolean,
+		capabilities: ITerminalCapabilityStore,
+		token: CancellationToken,
+		explicitlyInvoked?: boolean
+	): Promise<ITerminalCompletion[] | undefined> {
 		this._logService.trace('TerminalCompletionService#_collectCompletions');
 		const completionPromises = providers.map(async provider => {
 			if (provider.shellTypes && shellType && !provider.shellTypes.includes(shellType)) {
@@ -195,20 +247,26 @@ export class TerminalCompletionService extends Disposable implements ITerminalCo
 						this._logService.trace(`TerminalCompletionService#_collectCompletions provider ${provider.id} finished`);
 						return result;
 					}),
-					(async () => { await timeout(timeoutMs); timedOut = true; return undefined; })()
+					(async () => {
+						await timeout(timeoutMs);
+						timedOut = true;
+						return undefined;
+					})()
 				]);
 			} catch (e) {
 				this._logService.trace(`[TerminalCompletionService] Exception from provider '${provider.id}':`, e);
 				return undefined;
 			}
 			if (timedOut) {
-				this._logService.trace(`[TerminalCompletionService] Provider '${provider.id}' timed out after ${timeoutMs}ms. promptValue='${promptValue}', cursorPosition=${cursorPosition}, explicitlyInvoked=${explicitlyInvoked}`);
+				this._logService.trace(
+					`[TerminalCompletionService] Provider '${provider.id}' timed out after ${timeoutMs}ms. promptValue='${promptValue}', cursorPosition=${cursorPosition}, explicitlyInvoked=${explicitlyInvoked}`
+				);
 				return undefined;
 			}
 			if (!completions) {
 				return undefined;
 			}
-			const completionItems = Array.isArray(completions) ? completions : completions.items ?? [];
+			const completionItems = Array.isArray(completions) ? completions : (completions.items ?? []);
 			this._logService.trace(`TerminalCompletionService#_collectCompletions amend ${completionItems.length} completion items`);
 			if (shellType === GeneralShellType.PowerShell) {
 				for (const completion of completionItems) {
@@ -223,7 +281,14 @@ export class TerminalCompletionService extends Disposable implements ITerminalCo
 				}
 			}
 			if (!Array.isArray(completions) && completions.resourceOptions) {
-				const resourceCompletions = await this.resolveResources(completions.resourceOptions, promptValue, cursorPosition, `core:path:ext:${provider.id}`, capabilities, shellType);
+				const resourceCompletions = await this.resolveResources(
+					completions.resourceOptions,
+					promptValue,
+					cursorPosition,
+					`core:path:ext:${provider.id}`,
+					capabilities,
+					shellType
+				);
 				this._logService.trace(`TerminalCompletionService#_collectCompletions dedupe`);
 				if (resourceCompletions) {
 					const labels = new Set(completionItems.map(c => c.label));
@@ -251,7 +316,14 @@ export class TerminalCompletionService extends Disposable implements ITerminalCo
 		return results.filter(result => !!result).flat();
 	}
 
-	async resolveResources(resourceOptions: TerminalCompletionResourceOptions, promptValue: string, cursorPosition: number, provider: string, capabilities: ITerminalCapabilityStore, shellType?: TerminalShellType): Promise<ITerminalCompletion[] | undefined> {
+	async resolveResources(
+		resourceOptions: TerminalCompletionResourceOptions,
+		promptValue: string,
+		cursorPosition: number,
+		provider: string,
+		capabilities: ITerminalCapabilityStore,
+		shellType?: TerminalShellType
+	): Promise<ITerminalCompletion[] | undefined> {
 		this._logService.trace(`TerminalCompletionService#resolveResources`);
 
 		const useWindowsStylePath = resourceOptions.pathSeparator === '\\';
@@ -281,7 +353,7 @@ export class TerminalCompletionService extends Disposable implements ITerminalCo
 		// TODO: Leverage Fig's tokens array here?
 		// The last word (or argument). When the cursor is following a space it will be the empty
 		// string
-		let lastWord = cursorPrefix.endsWith(' ') ? '' : cursorPrefix.split(/(?<!\\) /).at(-1) ?? '';
+		let lastWord = cursorPrefix.endsWith(' ') ? '' : (cursorPrefix.split(/(?<!\\) /).at(-1) ?? '');
 
 		// Ignore prefixes in the word that look like setting an environment variable
 		const matchEnvVarPrefix = lastWord.match(/^[a-zA-Z_]+=(?<rhs>.+)$/);
@@ -316,7 +388,6 @@ export class TerminalCompletionService extends Disposable implements ITerminalCo
 			lastWordFolder = lastWordFolder.replaceAll('/', '\\');
 		}
 
-
 		// Determine the current folder being shown
 		const lastWordFolderHasDotPrefix = !!lastWordFolder.match(/^\.\.?[\\\/]/);
 		const lastWordFolderHasTildePrefix = !!lastWordFolder.match(/^~[\\\/]?/);
@@ -334,7 +405,9 @@ export class TerminalCompletionService extends Disposable implements ITerminalCo
 				if (stripped) {
 					const cwdParts = cwd.path.replace(/\/+$/, '').split('/');
 					const strippedParts = stripped.split('/');
-					const tailMatches = strippedParts.length <= cwdParts.length && strippedParts.every((part, idx) => cwdParts[cwdParts.length - strippedParts.length + idx] === part);
+					const tailMatches =
+						strippedParts.length <= cwdParts.length &&
+						strippedParts.every((part, idx) => cwdParts[cwdParts.length - strippedParts.length + idx] === part);
 					if (tailMatches) {
 						try {
 							await this._fileService.stat(cwd);
@@ -472,7 +545,13 @@ export class TerminalCompletionService extends Disposable implements ITerminalCo
 				label,
 				provider,
 				kind: TerminalCompletionItemKind.Folder,
-				detail: getFriendlyPath(this._labelService, lastWordFolderResource, resourceOptions.pathSeparator, TerminalCompletionItemKind.Folder, shellType),
+				detail: getFriendlyPath(
+					this._labelService,
+					lastWordFolderResource,
+					resourceOptions.pathSeparator,
+					TerminalCompletionItemKind.Folder,
+					shellType
+				),
 				replacementRange: [cursorPosition - lastWord.length, cursorPosition]
 			});
 		}
@@ -483,79 +562,83 @@ export class TerminalCompletionService extends Disposable implements ITerminalCo
 		// - (absolute) `cd c:/src/` -> `cd c:/src/folder1/`, ...
 		// - (tilde)    `cd ~/src/`  -> `cd ~/src/folder1/`, ...
 		this._logService.trace(`TerminalCompletionService#resolveResources direct children`);
-		await Promise.all(stat.children.map(child => (async () => {
-			let kind: TerminalCompletionItemKind | undefined;
-			let detail: string | undefined = undefined;
-			if (showDirectories && child.isDirectory) {
-				if (child.isSymbolicLink) {
-					kind = TerminalCompletionItemKind.SymbolicLinkFolder;
-				} else {
-					kind = TerminalCompletionItemKind.Folder;
-				}
-			} else if (showFiles && child.isFile) {
-				// When completing the command (first word) on Unix, only show executable files
-				if (isCommandPosition && !useWindowsStylePath) {
-					if (!child.executable) {
+		await Promise.all(
+			stat.children.map(child =>
+				(async () => {
+					let kind: TerminalCompletionItemKind | undefined;
+					let detail: string | undefined = undefined;
+					if (showDirectories && child.isDirectory) {
+						if (child.isSymbolicLink) {
+							kind = TerminalCompletionItemKind.SymbolicLinkFolder;
+						} else {
+							kind = TerminalCompletionItemKind.Folder;
+						}
+					} else if (showFiles && child.isFile) {
+						// When completing the command (first word) on Unix, only show executable files
+						if (isCommandPosition && !useWindowsStylePath) {
+							if (!child.executable) {
+								return;
+							}
+						}
+						if (child.isSymbolicLink) {
+							kind = TerminalCompletionItemKind.SymbolicLinkFile;
+						} else {
+							kind = TerminalCompletionItemKind.File;
+						}
+					}
+					if (kind === undefined) {
 						return;
 					}
-				}
-				if (child.isSymbolicLink) {
-					kind = TerminalCompletionItemKind.SymbolicLinkFile;
-				} else {
-					kind = TerminalCompletionItemKind.File;
-				}
-			}
-			if (kind === undefined) {
-				return;
-			}
 
-			let label = lastWordFolder;
-			if (label.length > 0 && !label.endsWith(resourceOptions.pathSeparator)) {
-				label += resourceOptions.pathSeparator;
-			}
-			label += child.name;
-			if (type === 'relative') {
-				label = addPathRelativePrefix(label, resourceOptions, lastWordFolderHasDotPrefix);
-			}
-			if (child.isDirectory && !label.endsWith(resourceOptions.pathSeparator)) {
-				label += resourceOptions.pathSeparator;
-			}
-
-			if (hasUnsafeTerminalResourceLabel(label, shellType)) {
-				this._logService.trace('TerminalCompletionService#resolveResources rejected an unsafe resource completion');
-				return;
-			}
-			label = escapeTerminalCompletionLabel(label, shellType, resourceOptions.pathSeparator);
-
-			if (child.isFile && globPattern) {
-				const filePath = child.resource.fsPath;
-				const ignoreCase = !this._fileService.hasCapability(child.resource, FileSystemProviderCapabilities.PathCaseSensitive);
-				const matches = match(globPattern, filePath, { ignoreCase });
-				if (!matches) {
-					return;
-				}
-			}
-
-			// Try to resolve symlink target for symbolic links
-			if (child.isSymbolicLink) {
-				try {
-					const realpath = await this._fileService.realpath(child.resource);
-					if (realpath && !isEqual(child.resource, realpath)) {
-						detail = `${getFriendlyPath(this._labelService, child.resource, resourceOptions.pathSeparator, kind, shellType)} -> ${getFriendlyPath(this._labelService, realpath, resourceOptions.pathSeparator, kind, shellType)}`;
+					let label = lastWordFolder;
+					if (label.length > 0 && !label.endsWith(resourceOptions.pathSeparator)) {
+						label += resourceOptions.pathSeparator;
 					}
-				} catch (error) {
-					// Ignore errors resolving symlink targets - they may be dangling links
-				}
-			}
+					label += child.name;
+					if (type === 'relative') {
+						label = addPathRelativePrefix(label, resourceOptions, lastWordFolderHasDotPrefix);
+					}
+					if (child.isDirectory && !label.endsWith(resourceOptions.pathSeparator)) {
+						label += resourceOptions.pathSeparator;
+					}
 
-			resourceCompletions.push({
-				label,
-				provider,
-				kind,
-				detail: detail ?? getFriendlyPath(this._labelService, child.resource, resourceOptions.pathSeparator, kind, shellType),
-				replacementRange: [cursorPosition - lastWord.length, cursorPosition]
-			});
-		})()));
+					if (hasUnsafeTerminalResourceLabel(label, shellType)) {
+						this._logService.trace('TerminalCompletionService#resolveResources rejected an unsafe resource completion');
+						return;
+					}
+					label = escapeTerminalCompletionLabel(label, shellType, resourceOptions.pathSeparator);
+
+					if (child.isFile && globPattern) {
+						const filePath = child.resource.fsPath;
+						const ignoreCase = !this._fileService.hasCapability(child.resource, FileSystemProviderCapabilities.PathCaseSensitive);
+						const matches = match(globPattern, filePath, { ignoreCase });
+						if (!matches) {
+							return;
+						}
+					}
+
+					// Try to resolve symlink target for symbolic links
+					if (child.isSymbolicLink) {
+						try {
+							const realpath = await this._fileService.realpath(child.resource);
+							if (realpath && !isEqual(child.resource, realpath)) {
+								detail = `${getFriendlyPath(this._labelService, child.resource, resourceOptions.pathSeparator, kind, shellType)} -> ${getFriendlyPath(this._labelService, realpath, resourceOptions.pathSeparator, kind, shellType)}`;
+							}
+						} catch (error) {
+							// Ignore errors resolving symlink targets - they may be dangling links
+						}
+					}
+
+					resourceCompletions.push({
+						label,
+						provider,
+						kind,
+						detail: detail ?? getFriendlyPath(this._labelService, child.resource, resourceOptions.pathSeparator, kind, shellType),
+						replacementRange: [cursorPosition - lastWord.length, cursorPosition]
+					});
+				})()
+			)
+		);
 
 		// Support $CDPATH specially for the `cd` command only
 		//
@@ -570,7 +653,9 @@ export class TerminalCompletionService extends Disposable implements ITerminalCo
 						const cdPathEntries = cdPath.split(useWindowsStylePath ? ';' : ':');
 						for (const cdPathEntry of cdPathEntries) {
 							try {
-								const fileStat = await this._fileService.resolve(createUriFromLocalPath(cwd, cdPathEntry), { resolveSingleChildDescendants: true });
+								const fileStat = await this._fileService.resolve(createUriFromLocalPath(cwd, cdPathEntry), {
+									resolveSingleChildDescendants: true
+								});
 								if (fileStat?.children) {
 									for (const child of fileStat.children) {
 										if (!child.isDirectory) {
@@ -599,7 +684,9 @@ export class TerminalCompletionService extends Disposable implements ITerminalCo
 										});
 									}
 								}
-							} catch { /* ignore */ }
+							} catch {
+								/* ignore */
+							}
 						}
 					}
 				}
@@ -646,7 +733,9 @@ export class TerminalCompletionService extends Disposable implements ITerminalCo
 				label: '~',
 				provider,
 				kind: TerminalCompletionItemKind.Folder,
-				detail: isString(homeResource) ? homeResource : getFriendlyPath(this._labelService, homeResource, resourceOptions.pathSeparator, TerminalCompletionItemKind.Folder, shellType),
+				detail: isString(homeResource)
+					? homeResource
+					: getFriendlyPath(this._labelService, homeResource, resourceOptions.pathSeparator, TerminalCompletionItemKind.Folder, shellType),
 				replacementRange: [cursorPosition - lastWord.length, cursorPosition]
 			});
 		}
@@ -675,7 +764,13 @@ export class TerminalCompletionService extends Disposable implements ITerminalCo
 	}
 }
 
-function getFriendlyPath(labelService: ILabelService, uri: URI, pathSeparator: string, kind: TerminalCompletionItemKind, shellType?: TerminalShellType): string {
+function getFriendlyPath(
+	labelService: ILabelService,
+	uri: URI,
+	pathSeparator: string,
+	kind: TerminalCompletionItemKind,
+	shellType?: TerminalShellType
+): string {
 	let path = labelService.getUriLabel(uri, { noPrefix: true });
 	// Normalize line endings for folders
 	const sep = shellType === WindowsShellType.GitBash ? '\\' : pathSeparator;
@@ -689,7 +784,11 @@ function getFriendlyPath(labelService: ILabelService, uri: URI, pathSeparator: s
  * Normalize suggestion to add a ./ prefix to the start of the path if there isn't one already. We
  * may want to change this behavior in the future to go with whatever format the user has.
  */
-function addPathRelativePrefix(text: string, resourceOptions: Pick<TerminalCompletionResourceOptions, 'pathSeparator'>, lastWordFolderHasDotPrefix: boolean): string {
+function addPathRelativePrefix(
+	text: string,
+	resourceOptions: Pick<TerminalCompletionResourceOptions, 'pathSeparator'>,
+	lastWordFolderHasDotPrefix: boolean
+): string {
 	if (!lastWordFolderHasDotPrefix) {
 		if (text.startsWith(resourceOptions.pathSeparator)) {
 			return `.${text}`;
@@ -704,9 +803,10 @@ function hasTerminalControlCharacters(value: string): boolean {
 }
 
 function hasUnsafeTerminalResourceLabel(label: string, shellType: TerminalShellType | undefined): boolean {
-	return hasTerminalControlCharacters(label) || (
-		(shellType === undefined || shellType === GeneralShellType.PowerShell || shellType === WindowsShellType.CommandPrompt) &&
-		/[`$'";&|<>(){}[\]*?!%^#@]/.test(label)
+	return (
+		hasTerminalControlCharacters(label) ||
+		((shellType === undefined || shellType === GeneralShellType.PowerShell || shellType === WindowsShellType.CommandPrompt) &&
+			/[`$'";&|<>(){}[\]*?!%^#@]/.test(label))
 	);
 }
 

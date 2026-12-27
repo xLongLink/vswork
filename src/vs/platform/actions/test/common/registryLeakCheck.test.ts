@@ -28,24 +28,38 @@ suite('Registry leak check', () => {
 	test('reports a keybinding rule that only binds on another platform', () => {
 		const registrations = store.add(new DisposableStore());
 		const before = takeRegistrySnapshot();
-		const otherPlatform: IKeybindingRule = OS === OperatingSystem.Macintosh
-			? { id: 'registryLeakCheck.test.keybinding', weight: KeybindingWeight.WorkbenchContrib, primary: 0, win: { primary: KeyMod.CtrlCmd | KeyCode.KeyJ } }
-			: { id: 'registryLeakCheck.test.keybinding', weight: KeybindingWeight.WorkbenchContrib, primary: 0, mac: { primary: KeyMod.CtrlCmd | KeyCode.KeyJ } };
+		const otherPlatform: IKeybindingRule =
+			OS === OperatingSystem.Macintosh
+				? {
+						id: 'registryLeakCheck.test.keybinding',
+						weight: KeybindingWeight.WorkbenchContrib,
+						primary: 0,
+						win: { primary: KeyMod.CtrlCmd | KeyCode.KeyJ }
+					}
+				: {
+						id: 'registryLeakCheck.test.keybinding',
+						weight: KeybindingWeight.WorkbenchContrib,
+						primary: 0,
+						mac: { primary: KeyMod.CtrlCmd | KeyCode.KeyJ }
+					};
 		registrations.add(KeybindingsRegistry.registerKeybindingRule(otherPlatform));
 		const changes = diffRegistrySnapshots(before, takeRegistrySnapshot());
 		registrations.dispose();
-		assert.deepStrictEqual({
-			changes,
-			restored: diffRegistrySnapshots(before, takeRegistrySnapshot()),
-		}, {
-			changes: [`registered keybinding rule for 'registryLeakCheck.test.keybinding'`],
-			restored: [],
-		});
+		assert.deepStrictEqual(
+			{
+				changes,
+				restored: diffRegistrySnapshots(before, takeRegistrySnapshot())
+			},
+			{
+				changes: [`registered keybinding rule for 'registryLeakCheck.test.keybinding'`],
+				restored: []
+			}
+		);
 	});
 
 	test('reports a command object that is registered again', () => {
 		const registrations = store.add(new DisposableStore());
-		const command = { id: 'registryLeakCheck.test.duplicateCommand', handler: () => { } };
+		const command = { id: 'registryLeakCheck.test.duplicateCommand', handler: () => {} };
 		registrations.add(CommandsRegistry.registerCommand(command));
 		const before = takeRegistrySnapshot();
 		registrations.add(CommandsRegistry.registerCommand(command));
@@ -56,8 +70,8 @@ suite('Registry leak check', () => {
 
 	test('reports a command whose registrations change order', () => {
 		const registrations = store.add(new DisposableStore());
-		const a = { id: 'registryLeakCheck.test.order', handler: () => { } };
-		const b = { id: 'registryLeakCheck.test.order', handler: () => { } };
+		const a = { id: 'registryLeakCheck.test.order', handler: () => {} };
+		const b = { id: 'registryLeakCheck.test.order', handler: () => {} };
 		const first = registrations.add(CommandsRegistry.registerCommand(a));
 		registrations.add(CommandsRegistry.registerCommand(b));
 		const before = takeRegistrySnapshot();
@@ -82,25 +96,28 @@ suite('Registry leak check', () => {
 	test('reports what was registered and unregistered between snapshots', () => {
 		const registrations = store.add(new DisposableStore());
 		const before = takeRegistrySnapshot();
-		registrations.add(CommandsRegistry.registerCommand('registryLeakCheck.test.command', () => { }));
+		registrations.add(CommandsRegistry.registerCommand('registryLeakCheck.test.command', () => {}));
 		registrations.add(MenuRegistry.appendMenuItem(MenuId.CommandPalette, { command: { id: 'registryLeakCheck.test.command', title: 'Command' } }));
 		const registered = diffRegistrySnapshots(before, takeRegistrySnapshot());
 		const after = takeRegistrySnapshot();
 		registrations.dispose();
-		assert.deepStrictEqual({
-			registered,
-			unregistered: diffRegistrySnapshots(after, takeRegistrySnapshot()),
-			restored: diffRegistrySnapshots(before, takeRegistrySnapshot()),
-		}, {
-			registered: [
-				`registered command 'registryLeakCheck.test.command'`,
-				`registered menu item 'registryLeakCheck.test.command' in 'CommandPalette'`,
-			],
-			unregistered: [
-				`unregistered command 'registryLeakCheck.test.command'`,
-				`unregistered menu item 'registryLeakCheck.test.command' in 'CommandPalette'`,
-			],
-			restored: [],
-		});
+		assert.deepStrictEqual(
+			{
+				registered,
+				unregistered: diffRegistrySnapshots(after, takeRegistrySnapshot()),
+				restored: diffRegistrySnapshots(before, takeRegistrySnapshot())
+			},
+			{
+				registered: [
+					`registered command 'registryLeakCheck.test.command'`,
+					`registered menu item 'registryLeakCheck.test.command' in 'CommandPalette'`
+				],
+				unregistered: [
+					`unregistered command 'registryLeakCheck.test.command'`,
+					`unregistered menu item 'registryLeakCheck.test.command' in 'CommandPalette'`
+				],
+				restored: []
+			}
+		);
 	});
 });

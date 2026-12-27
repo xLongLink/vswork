@@ -21,7 +21,17 @@ import { appendUpdateMenuItems as registerUpdateMenuItems } from '../../../../wo
 import { AgentsWindowMenus } from '../../../browser/agentsWindowMenus.js';
 import { IActionViewItemService } from '../../../../platform/actions/browser/actionViewItemService.js';
 import { fillInActionBarActions } from '../../../../platform/actions/browser/menuEntryActionViewItem.js';
-import { $, addDisposableListener, append, clearNode, disposableWindowInterval, EventType, findParentWithClass, getDomNodePagePosition, isHTMLElement } from '../../../../base/browser/dom.js';
+import {
+	$,
+	addDisposableListener,
+	append,
+	clearNode,
+	disposableWindowInterval,
+	EventType,
+	findParentWithClass,
+	getDomNodePagePosition,
+	isHTMLElement
+} from '../../../../base/browser/dom.js';
 import { mainWindow } from '../../../../base/browser/window.js';
 import { ActionBar, ActionsOrientation } from '../../../../base/browser/ui/actionbar/actionbar.js';
 import { BaseActionViewItem, IBaseActionViewItemOptions } from '../../../../base/browser/ui/actionbar/actionViewItems.js';
@@ -32,11 +42,27 @@ import { IHoverService } from '../../../../platform/hover/browser/hover.js';
 import { HoverStyle, IHoverWidget } from '../../../../base/browser/ui/hover/hover.js';
 import { IDialogService } from '../../../../platform/dialogs/common/dialogs.js';
 import { registerUpdateTitleBarMenuPlacement } from '../../../../workbench/contrib/update/browser/updateTitleBarEntry.js';
-import { ChatEntitlement, ChatEntitlementService, getChatPlanName, getQuotaReset, getQuotaUsage, IChatEntitlementService, IQuotaSnapshot, QuotaUsageKind } from '../../../../workbench/services/chat/common/chatEntitlementService.js';
+import {
+	ChatEntitlement,
+	ChatEntitlementService,
+	getChatPlanName,
+	getQuotaReset,
+	getQuotaUsage,
+	IChatEntitlementService,
+	IQuotaSnapshot,
+	QuotaUsageKind
+} from '../../../../workbench/services/chat/common/chatEntitlementService.js';
 import { ChatStatusDashboard, IChatStatusDashboardOptions } from '../../../../workbench/contrib/chat/browser/chatStatus/chatStatusDashboard.js';
 import { HoverPosition } from '../../../../base/browser/ui/hover/hoverWidget.js';
 import { ThemeIcon } from '../../../../base/common/themables.js';
-import { getAccountProfileImageUrl, getAccountTitleBarBadgeKey, getAccountTitleBarState, IAccountTitleBarState, resolveAccountInfo, showsGitHubCopilotDetails } from '../../../browser/accountTitleBarState.js';
+import {
+	getAccountProfileImageUrl,
+	getAccountTitleBarBadgeKey,
+	getAccountTitleBarState,
+	IAccountTitleBarState,
+	resolveAccountInfo,
+	showsGitHubCopilotDetails
+} from '../../../browser/accountTitleBarState.js';
 import { IsPhoneLayoutContext, SessionsWelcomeVisibleContext } from '../../../../workbench/contrib/sessions/common/contextkeys.js';
 import { IsAuxiliaryWindowContext } from '../../../../workbench/common/contextkeys.js';
 import { ACCOUNTS_AVATAR_SETTING, IAuthenticationService } from '../../../../workbench/services/authentication/common/authentication.js';
@@ -59,14 +85,16 @@ const AccountMenu = AgentsWindowMenus.AccountMenu;
 const SessionsTitleBarAccountWidgetAction = 'sessions.action.titleBarAccountWidget';
 const SESSIONS_ACCOUNT_TITLEBAR_PANEL_WIDTH = 400;
 
-const PERSONALIZE_ACTION_IDS: readonly string[] = [
-	'workbench.action.openSettings',
-];
+const PERSONALIZE_ACTION_IDS: readonly string[] = ['workbench.action.openSettings'];
 const SIGN_OUT_ACTION_ID = 'workbench.action.agenticSignOut';
 const accountDateFormatter = safeIntl.DateTimeFormat(language, { month: 'short', day: 'numeric' });
 const accountTimeFormatter = safeIntl.DateTimeFormat(language, { hour: 'numeric', minute: 'numeric' });
 
-export function shouldShowAccountPanelSummary(state: Pick<IAccountTitleBarState, 'source' | 'kind'>, hasCopilotDashboard: boolean, isAccountLoading: boolean): boolean {
+export function shouldShowAccountPanelSummary(
+	state: Pick<IAccountTitleBarState, 'source' | 'kind'>,
+	hasCopilotDashboard: boolean,
+	isAccountLoading: boolean
+): boolean {
 	return !hasCopilotDashboard && !isAccountLoading && !(state.source === 'copilot' && state.kind === 'prominent');
 }
 
@@ -74,101 +102,109 @@ export function shouldShowAccountPanelSummary(state: Pick<IAccountTitleBarState,
 registerUpdateTitleBarMenuPlacement(AgentsWindowMenus.TitleBarLeftLayout, {
 	group: 'navigation',
 	order: 2,
-	when: ContextKeyExpr.and(
-		IsAuxiliaryWindowContext.toNegated(),
-		SessionsWelcomeVisibleContext.toNegated()
-	),
+	when: ContextKeyExpr.and(IsAuxiliaryWindowContext.toNegated(), SessionsWelcomeVisibleContext.toNegated())
 });
 
 // Sign In (shown when signed out)
-registerAction2(class extends Action2 {
-	constructor() {
-		super({
-			id: AGENTIC_SIGN_IN_COMMAND_ID,
-			title: localize2('signIn', "Sign in with GitHub"),
-			icon: Codicon.signIn,
-			menu: {
-				id: AccountMenu,
-				when: ContextKeyExpr.notEquals('defaultAccountStatus', 'available'),
-				group: '1_account',
-				order: 1,
-			}
-		});
+registerAction2(
+	class extends Action2 {
+		constructor() {
+			super({
+				id: AGENTIC_SIGN_IN_COMMAND_ID,
+				title: localize2('signIn', 'Sign in with GitHub'),
+				icon: Codicon.signIn,
+				menu: {
+					id: AccountMenu,
+					when: ContextKeyExpr.notEquals('defaultAccountStatus', 'available'),
+					group: '1_account',
+					order: 1
+				}
+			});
+		}
+		async run(accessor: ServicesAccessor): Promise<void> {
+			await accessor.get(ICommandService).executeCommand(CHAT_SETUP_ACTION_ID);
+		}
 	}
-	async run(accessor: ServicesAccessor): Promise<void> {
-		await accessor.get(ICommandService).executeCommand(CHAT_SETUP_ACTION_ID);
-	}
-});
+);
 
 /** The detail of the Sign Out confirmation, which also names the linked GitHub account that is signed out with a Microsoft account. */
 function signOutDetail(account: IDefaultAccount): string {
 	const linkedGitHubAccount = asGitHubAccount(account);
 	return linkedGitHubAccount && linkedGitHubAccount !== account
-		? localize('agenticSignOutDetailLinked', "This will sign out '{0}' and the linked GitHub account '{1}' from the Agents window.", account.accountName, linkedGitHubAccount.accountName)
+		? localize(
+				'agenticSignOutDetailLinked',
+				"This will sign out '{0}' and the linked GitHub account '{1}' from the Agents window.",
+				account.accountName,
+				linkedGitHubAccount.accountName
+			)
 		: localize('agenticSignOutDetail', "This will sign out '{0}' from the Agents window.", account.accountName);
 }
 
 // Sign Out (shown when signed in)
-registerAction2(class extends Action2 {
-	constructor() {
-		super({
-			id: 'workbench.action.agenticSignOut',
-			title: localize2('signOut', 'Sign Out'),
-			icon: Codicon.signOut,
-			menu: {
-				id: AccountMenu,
-				when: ContextKeyExpr.equals('defaultAccountStatus', 'available'),
-				group: '1_account',
-				order: 1,
+registerAction2(
+	class extends Action2 {
+		constructor() {
+			super({
+				id: 'workbench.action.agenticSignOut',
+				title: localize2('signOut', 'Sign Out'),
+				icon: Codicon.signOut,
+				menu: {
+					id: AccountMenu,
+					when: ContextKeyExpr.equals('defaultAccountStatus', 'available'),
+					group: '1_account',
+					order: 1
+				}
+			});
+		}
+		async run(accessor: ServicesAccessor): Promise<void> {
+			const defaultAccountService = accessor.get(IDefaultAccountService);
+			const dialogService = accessor.get(IDialogService);
+			const defaultAccount = await defaultAccountService.getDefaultAccount();
+			if (!defaultAccount) {
+				return;
 			}
-		});
+
+			const accountLabel = defaultAccount.accountName;
+			const { confirmed } = await dialogService.confirm({
+				type: Severity.Info,
+				message: localize('agenticSignOutMessage', 'Sign out of the Agents window?'),
+				detail: signOutDetail(defaultAccount),
+				primaryButton: localize({ key: 'agenticSignOutButton', comment: ['&& denotes a mnemonic'] }, '&&Sign Out')
+			});
+
+			if (!confirmed) {
+				return;
+			}
+
+			const currentDefaultAccount = defaultAccountService.currentDefaultAccount;
+			if (
+				currentDefaultAccount?.authenticationProvider.id !== defaultAccount.authenticationProvider.id ||
+				currentDefaultAccount.accountName !== accountLabel
+			) {
+				return;
+			}
+
+			await defaultAccountService.signOut();
+		}
 	}
-	async run(accessor: ServicesAccessor): Promise<void> {
-		const defaultAccountService = accessor.get(IDefaultAccountService);
-		const dialogService = accessor.get(IDialogService);
-		const defaultAccount = await defaultAccountService.getDefaultAccount();
-		if (!defaultAccount) {
-			return;
-		}
-
-		const accountLabel = defaultAccount.accountName;
-		const { confirmed } = await dialogService.confirm({
-			type: Severity.Info,
-			message: localize('agenticSignOutMessage', "Sign out of the Agents window?"),
-			detail: signOutDetail(defaultAccount),
-			primaryButton: localize({ key: 'agenticSignOutButton', comment: ['&& denotes a mnemonic'] }, "&&Sign Out")
-		});
-
-		if (!confirmed) {
-			return;
-		}
-
-		const currentDefaultAccount = defaultAccountService.currentDefaultAccount;
-		if (currentDefaultAccount?.authenticationProvider.id !== defaultAccount.authenticationProvider.id || currentDefaultAccount.accountName !== accountLabel) {
-			return;
-		}
-
-		await defaultAccountService.signOut();
-	}
-});
+);
 
 // Settings (hidden on phone — no settings UI on mobile)
 MenuRegistry.appendMenuItem(AccountMenu, {
 	command: {
 		id: 'workbench.action.openSettings',
-		title: localize('settings', "Settings"),
-		icon: Codicon.settingsGear,
+		title: localize('settings', 'Settings'),
+		icon: Codicon.settingsGear
 	},
 	when: IsPhoneLayoutContext.negate(),
 	group: '2_settings',
-	order: 1,
+	order: 1
 });
 
 // Update actions
 registerUpdateMenuItems(AccountMenu, '3_updates');
 
 export class TitleBarAccountWidget extends BaseActionViewItem {
-
 	private container: HTMLElement | undefined;
 	private avatarElement: HTMLImageElement | undefined;
 	private iconElement: HTMLElement | undefined;
@@ -202,14 +238,14 @@ export class TitleBarAccountWidget extends BaseActionViewItem {
 		@IInstantiationService private readonly instantiationService: IInstantiationService,
 		@IChatEntitlementService private readonly chatEntitlementService: ChatEntitlementService,
 		@IConfigurationService private readonly configurationService: IConfigurationService,
-		@ICommandService private readonly commandService: ICommandService,
+		@ICommandService private readonly commandService: ICommandService
 	) {
 		super(undefined, action, options);
 		this.lastState = getAccountTitleBarState({
 			isAccountLoading: true,
 			entitlement: this.chatEntitlementService.entitlement,
 			sentiment: this.chatEntitlementService.sentiment,
-			quotas: this.chatEntitlementService.quotas,
+			quotas: this.chatEntitlementService.quotas
 		});
 
 		this._register(this.defaultAccountService.onDidChangeDefaultAccount(() => this.refreshAccount()));
@@ -218,15 +254,17 @@ export class TitleBarAccountWidget extends BaseActionViewItem {
 		this._register(this.chatEntitlementService.onDidChangeSentiment(() => this.renderState()));
 		this._register(this.chatEntitlementService.onDidChangeQuotaExceeded(() => this.renderState()));
 		this._register(this.chatEntitlementService.onDidChangeQuotaRemaining(() => this.renderState()));
-		this._register(this.configurationService.onDidChangeConfiguration(event => {
-			if (event.affectsConfiguration(ChatAIDisabledSettingId)) {
-				this.clickPanelDisposable.clear();
-				this.renderState();
-			}
-			if (event.affectsConfiguration(ACCOUNTS_AVATAR_SETTING)) {
-				this.refreshAvatar();
-			}
-		}));
+		this._register(
+			this.configurationService.onDidChangeConfiguration(event => {
+				if (event.affectsConfiguration(ChatAIDisabledSettingId)) {
+					this.clickPanelDisposable.clear();
+					this.renderState();
+				}
+				if (event.affectsConfiguration(ACCOUNTS_AVATAR_SETTING)) {
+					this.refreshAvatar();
+				}
+			})
+		);
 		this.refreshAccount();
 	}
 
@@ -243,7 +281,10 @@ export class TitleBarAccountWidget extends BaseActionViewItem {
 		container.setAttribute('role', 'button');
 		container.tabIndex = 0;
 
-		this.avatarElement = append(container, $('img.sessions-account-titlebar-widget-avatar', { alt: localize('accountAvatarAltFallback', "Account profile image"), draggable: 'false' })) as HTMLImageElement;
+		this.avatarElement = append(
+			container,
+			$('img.sessions-account-titlebar-widget-avatar', { alt: localize('accountAvatarAltFallback', 'Account profile image'), draggable: 'false' })
+		) as HTMLImageElement;
 		this.avatarElement.decoding = 'async';
 		this.avatarElement.referrerPolicy = 'no-referrer';
 		this.iconElement = append(container, $('.sessions-account-titlebar-widget-icon'));
@@ -266,7 +307,7 @@ export class TitleBarAccountWidget extends BaseActionViewItem {
 			id: this.action.id,
 			label: this.action.label,
 			enabled: this.action.enabled,
-			run: () => this.showCombinedPanel(true),
+			run: () => this.showCombinedPanel(true)
 		});
 	}
 
@@ -296,16 +337,17 @@ export class TitleBarAccountWidget extends BaseActionViewItem {
 
 		// When we have a session but entitlement hasn't resolved yet,
 		// treat as Unresolved to avoid showing "Agents Signed Out".
-		const entitlement = this.accountName && this.chatEntitlementService.entitlement === ChatEntitlement.Unknown
-			? ChatEntitlement.Unresolved
-			: this.chatEntitlementService.entitlement;
+		const entitlement =
+			this.accountName && this.chatEntitlementService.entitlement === ChatEntitlement.Unknown
+				? ChatEntitlement.Unresolved
+				: this.chatEntitlementService.entitlement;
 		const state = getAccountTitleBarState({
 			isAccountLoading: this.isAccountLoading,
 			accountName: this.accountName,
 			accountProviderLabel: this.accountProviderLabel,
 			entitlement,
 			sentiment: this.chatEntitlementService.sentiment,
-			quotas: this.chatEntitlementService.quotas,
+			quotas: this.chatEntitlementService.quotas
 		});
 		this.lastState = state;
 
@@ -347,10 +389,10 @@ export class TitleBarAccountWidget extends BaseActionViewItem {
 
 	private getAvatarAltText(hasLoadedAvatar: boolean): string {
 		if (hasLoadedAvatar && this.accountProviderId === 'github' && this.accountName) {
-			return localize('accountAvatarAlt', "GitHub profile image for {0}", this.accountName);
+			return localize('accountAvatarAlt', 'GitHub profile image for {0}', this.accountName);
 		}
 
-		return localize('accountAvatarAltFallback', "Account profile image");
+		return localize('accountAvatarAltFallback', 'Account profile image');
 	}
 
 	private refreshAvatar(): void {
@@ -407,7 +449,7 @@ export class TitleBarAccountWidget extends BaseActionViewItem {
 		const { left, width } = getDomNodePagePosition(this.container!);
 		return {
 			targetElements: [this.container!],
-			x: left + width - SESSIONS_ACCOUNT_TITLEBAR_PANEL_WIDTH,
+			x: left + width - SESSIONS_ACCOUNT_TITLEBAR_PANEL_WIDTH
 		};
 	}
 
@@ -453,26 +495,29 @@ export class TitleBarAccountWidget extends BaseActionViewItem {
 
 		const focus = this.createCombinedPanelContent(panelStore, panelContent);
 		let hoverHidden = false;
-		const hoverWidget = this.hoverService.showInstantHover({
-			content: panelContent,
-			target: this.getHoverTarget(),
-			additionalClasses: ['sessions-account-titlebar-panel-hover'],
-			position: { hoverPosition: HoverPosition.BELOW },
-			trapFocus: focusFirstAction,
-			persistence: { sticky: true, hideOnHover: false },
-			appearance: { showPointer: false, skipFadeInAnimation: true, maxHeightRatio: 0.8 },
-			onDidShow: () => {
-				if (focusFirstAction) {
-					focus();
+		const hoverWidget = this.hoverService.showInstantHover(
+			{
+				content: panelContent,
+				target: this.getHoverTarget(),
+				additionalClasses: ['sessions-account-titlebar-panel-hover'],
+				position: { hoverPosition: HoverPosition.BELOW },
+				trapFocus: focusFirstAction,
+				persistence: { sticky: true, hideOnHover: false },
+				appearance: { showPointer: false, skipFadeInAnimation: true, maxHeightRatio: 0.8 },
+				onDidShow: () => {
+					if (focusFirstAction) {
+						focus();
+					}
+				},
+				onDidHide: () => {
+					hoverHidden = true;
+					if (this.clickPanelDisposable.value === panelStore) {
+						this.clickPanelDisposable.clear();
+					}
 				}
 			},
-			onDidHide: () => {
-				hoverHidden = true;
-				if (this.clickPanelDisposable.value === panelStore) {
-					this.clickPanelDisposable.clear();
-				}
-			},
-		}, true);
+			true
+		);
 
 		if (!hoverWidget || hoverHidden) {
 			if (this.clickPanelDisposable.value === panelStore) {
@@ -481,16 +526,24 @@ export class TitleBarAccountWidget extends BaseActionViewItem {
 			return;
 		}
 
-		panelStore.add(toDisposable(() => {
-			if (!hoverHidden) {
-				hoverWidget.dispose();
-			}
-		}));
-		panelStore.add(disposableWindowInterval(mainWindow, () => {
-			if (!panelContent.isConnected) {
-				this.clickPanelDisposable.clear();
-			}
-		}, 500));
+		panelStore.add(
+			toDisposable(() => {
+				if (!hoverHidden) {
+					hoverWidget.dispose();
+				}
+			})
+		);
+		panelStore.add(
+			disposableWindowInterval(
+				mainWindow,
+				() => {
+					if (!panelContent.isConnected) {
+						this.clickPanelDisposable.clear();
+					}
+				},
+				500
+			)
+		);
 	}
 
 	private createCombinedPanelContent(panelStore: DisposableStore, panel: HTMLElement): () => void {
@@ -499,27 +552,34 @@ export class TitleBarAccountWidget extends BaseActionViewItem {
 		const actionHover = panelStore.add(new MutableDisposable<IHoverWidget>());
 		const hoverGroupId = generateUuid();
 		const setupKeyboardActionHover = (container: HTMLElement, actionBar: ActionBar) => {
-			panelStore.add(addDisposableListener(container, EventType.FOCUS_IN, event => {
-				const target = event.target;
-				if (!isHTMLElement(target) || !target.matches(':focus-visible, .focus-visible')) {
-					actionHover.clear();
-					return;
-				}
-				const action = actionBar.getAction(target);
-				if (action) {
-					actionHover.value = this.hoverService.showDelayedHover({
-						target,
-						content: action.tooltip || action.label,
-						style: HoverStyle.Pointer,
-						persistence: { hideOnKeyDown: true },
-					}, { groupId: hoverGroupId });
-				}
-			}));
-			panelStore.add(addDisposableListener(container, EventType.FOCUS_OUT, event => {
-				if (!isHTMLElement(event.relatedTarget) || !container.contains(event.relatedTarget)) {
-					actionHover.clear();
-				}
-			}));
+			panelStore.add(
+				addDisposableListener(container, EventType.FOCUS_IN, event => {
+					const target = event.target;
+					if (!isHTMLElement(target) || !target.matches(':focus-visible, .focus-visible')) {
+						actionHover.clear();
+						return;
+					}
+					const action = actionBar.getAction(target);
+					if (action) {
+						actionHover.value = this.hoverService.showDelayedHover(
+							{
+								target,
+								content: action.tooltip || action.label,
+								style: HoverStyle.Pointer,
+								persistence: { hideOnKeyDown: true }
+							},
+							{ groupId: hoverGroupId }
+						);
+					}
+				})
+			);
+			panelStore.add(
+				addDisposableListener(container, EventType.FOCUS_OUT, event => {
+					if (!isHTMLElement(event.relatedTarget) || !container.contains(event.relatedTarget)) {
+						actionHover.clear();
+					}
+				})
+			);
 		};
 
 		// Build the menu actions once and partition them.
@@ -531,17 +591,23 @@ export class TitleBarAccountWidget extends BaseActionViewItem {
 
 		const identities = append(panel, $('.sessions-account-titlebar-panel-identities'));
 		if (this.accountName || this.isAccountLoading) {
-			const copilotAccount = append(identities, $('section.sessions-account-titlebar-panel-provider-account', {
-				'aria-label': localize('copilotAccountSectionLabel', "Copilot account")
-			}));
+			const copilotAccount = append(
+				identities,
+				$('section.sessions-account-titlebar-panel-provider-account', {
+					'aria-label': localize('copilotAccountSectionLabel', 'Copilot account')
+				})
+			);
 			const copilotIdentity = append(copilotAccount, $('.sessions-account-titlebar-panel-provider-identity'));
 			const loadedAvatarUrl = !this.isAccountLoading ? this.loadedAvatarUrl : undefined;
 			if (loadedAvatarUrl) {
-				const avatar = append(copilotIdentity, $('img.sessions-account-titlebar-panel-provider-avatar', {
-					alt: this.getAvatarAltText(true),
-					draggable: 'false',
-					src: loadedAvatarUrl,
-				})) as HTMLImageElement;
+				const avatar = append(
+					copilotIdentity,
+					$('img.sessions-account-titlebar-panel-provider-avatar', {
+						alt: this.getAvatarAltText(true),
+						draggable: 'false',
+						src: loadedAvatarUrl
+					})
+				) as HTMLImageElement;
 				avatar.decoding = 'async';
 				avatar.referrerPolicy = 'no-referrer';
 			} else {
@@ -554,17 +620,24 @@ export class TitleBarAccountWidget extends BaseActionViewItem {
 			const copilotActionBar = panelStore.add(new ActionBar(copilotActions));
 			actionBars.push(copilotActionBar);
 			setupKeyboardActionHover(copilotActions, copilotActionBar);
-			panelStore.add(copilotActionBar.onWillRun(() => {
-				this.hoverService.hideHover(true);
-				this.clickPanelDisposable.clear();
-			}));
-			copilotActionBar.push(panelStore.add(new Action(
-				'copilot.manageModels',
-				localize('manageCopilotModels', "Manage Copilot Models"),
-				ThemeIcon.asClassName(Codicon.copilot),
-				true,
-				() => this.commandService.executeCommand(MANAGE_CHAT_COMMAND_ID, '@provider:"Copilot"'),
-			)), { icon: true, label: false });
+			panelStore.add(
+				copilotActionBar.onWillRun(() => {
+					this.hoverService.hideHover(true);
+					this.clickPanelDisposable.clear();
+				})
+			);
+			copilotActionBar.push(
+				panelStore.add(
+					new Action(
+						'copilot.manageModels',
+						localize('manageCopilotModels', 'Manage Copilot Models'),
+						ThemeIcon.asClassName(Codicon.copilot),
+						true,
+						() => this.commandService.executeCommand(MANAGE_CHAT_COMMAND_ID, '@provider:"Copilot"')
+					)
+				),
+				{ icon: true, label: false }
+			);
 			for (const action of partitioned.personalize) {
 				copilotActionBar.push(action, { icon: true, label: false });
 			}
@@ -575,48 +648,62 @@ export class TitleBarAccountWidget extends BaseActionViewItem {
 				this.appendCopilotUsage(copilotAccount, panelStore);
 			}
 		} else if (partitioned.signIn) {
-			const copilotAccount = append(identities, $('section.sessions-account-titlebar-panel-provider-account.signed-out', {
-				'aria-label': localize('copilotAccountSectionLabel', "Copilot account")
-			}));
+			const copilotAccount = append(
+				identities,
+				$('section.sessions-account-titlebar-panel-provider-account.signed-out', {
+					'aria-label': localize('copilotAccountSectionLabel', 'Copilot account')
+				})
+			);
 			const copilotIdentity = append(copilotAccount, $('.sessions-account-titlebar-panel-provider-identity'));
 			const accountIcon = append(copilotIdentity, $('span.sessions-account-titlebar-panel-provider-icon', { 'aria-hidden': 'true' }));
 			accountIcon.classList.add(...ThemeIcon.asClassNameArray(Codicon.github));
 			const signInActions = append(copilotIdentity, $('.sessions-account-titlebar-panel-provider-sign-in-actions'));
 			const signInActionBar = panelStore.add(new ActionBar(signInActions));
 			actionBars.push(signInActionBar);
-			panelStore.add(signInActionBar.onWillRun(() => {
-				this.hoverService.hideHover(true);
-				this.clickPanelDisposable.clear();
-			}));
+			panelStore.add(
+				signInActionBar.onWillRun(() => {
+					this.hoverService.hideHover(true);
+					this.clickPanelDisposable.clear();
+				})
+			);
 			signInActionBar.push(partitioned.signIn, { icon: false, label: true });
 		}
 
 		if (!this.chatEntitlementService.sentiment.hidden) {
-			panelStore.add(this.instantiationService.createInstance(SessionsChatPetAchievementBadges, panel, tab => {
-				this.hoverService.hideHover(true);
-				this.clickPanelDisposable.clear();
-				void this.commandService.executeCommand(tab === 'color' ? CHAT_PET_CHANGE_COLOR_COMMAND_ID : CHAT_PET_OPEN_ACHIEVEMENTS_COMMAND_ID);
-			}));
+			panelStore.add(
+				this.instantiationService.createInstance(SessionsChatPetAchievementBadges, panel, tab => {
+					this.hoverService.hideHover(true);
+					this.clickPanelDisposable.clear();
+					void this.commandService.executeCommand(tab === 'color' ? CHAT_PET_CHANGE_COLOR_COMMAND_ID : CHAT_PET_OPEN_ACHIEVEMENTS_COMMAND_ID);
+				})
+			);
 		}
 
 		if (this.shouldShowCopilotDashboardHover()) {
-			const footer = append(panel, $('section.sessions-account-titlebar-panel-footer', {
-				'aria-label': localize('sessionsAccountStatusSectionLabel', "Account status")
-			}));
+			const footer = append(
+				panel,
+				$('section.sessions-account-titlebar-panel-footer', {
+					'aria-label': localize('sessionsAccountStatusSectionLabel', 'Account status')
+				})
+			);
 			append(footer, this.createCopilotHoverContent({ compactQuotaLayout: true }));
 		}
 
 		// Other panel actions (sign-in, etc.) — only render if there's at least one non-separator action.
 		if (partitioned.other.some(a => !(a instanceof Separator))) {
 			const actionsSection = append(panel, $('.sessions-account-titlebar-panel-actions'));
-			const actionsActionBar = panelStore.add(new ActionBar(actionsSection, {
-				orientation: ActionsOrientation.VERTICAL,
-			}));
+			const actionsActionBar = panelStore.add(
+				new ActionBar(actionsSection, {
+					orientation: ActionsOrientation.VERTICAL
+				})
+			);
 			actionBars.push(actionsActionBar);
-			panelStore.add(actionsActionBar.onWillRun(() => {
-				this.hoverService.hideHover(true);
-				this.clickPanelDisposable.clear();
-			}));
+			panelStore.add(
+				actionsActionBar.onWillRun(() => {
+					this.hoverService.hideHover(true);
+					this.clickPanelDisposable.clear();
+				})
+			);
 			let lastWasSeparator = true;
 			for (const action of partitioned.other) {
 				if (action instanceof Separator) {
@@ -682,23 +769,38 @@ export class TitleBarAccountWidget extends BaseActionViewItem {
 
 		if (quotaUsage.kind === QuotaUsageKind.CreditsUsed) {
 			const creditsFormatted = formatter.value.format(quotaUsage.creditsUsed);
-			append(planRow, $('span.sessions-account-titlebar-panel-provider-usage-value', {
-				'aria-label': localize('copilotCreditsUsedTotal', "{0} credits used", creditsFormatted)
-			}, creditsFormatted));
+			append(
+				planRow,
+				$(
+					'span.sessions-account-titlebar-panel-provider-usage-value',
+					{
+						'aria-label': localize('copilotCreditsUsedTotal', '{0} credits used', creditsFormatted)
+					},
+					creditsFormatted
+				)
+			);
 		} else {
 			const usedPercentage = Math.floor(quotaUsage.usedPercentage);
-			const percentageLabel = localize('copilotCreditsUsedPercentageValue', "{0}%", usedPercentage);
-			const percentageAriaLabel = localize('copilotCreditsUsedPercentage', "{0}% credits used", usedPercentage);
+			const percentageLabel = localize('copilotCreditsUsedPercentageValue', '{0}%', usedPercentage);
+			const percentageAriaLabel = localize('copilotCreditsUsedPercentage', '{0}% credits used', usedPercentage);
 			const { used, total } = quotaUsage;
 
 			// Revealing the ratio is the only interaction, so this is a tab stop only when there is a ratio to reveal.
-			const usageValue = append(planRow, $('span.sessions-account-titlebar-panel-provider-usage-value', used !== undefined && total !== undefined ? { tabIndex: 0 } : undefined));
+			const usageValue = append(
+				planRow,
+				$('span.sessions-account-titlebar-panel-provider-usage-value', used !== undefined && total !== undefined ? { tabIndex: 0 } : undefined)
+			);
 			usageValue.textContent = percentageLabel;
 			usageValue.setAttribute('aria-label', percentageAriaLabel);
 
 			if (used !== undefined && total !== undefined) {
-				const creditsValue = localize('copilotCreditsUsedRatioValue', "{0} / {1}", formatter.value.format(used), formatter.value.format(total));
-				const creditsAriaLabel = localize('copilotCreditsUsedRatio', "{0} / {1} credits used", formatter.value.format(used), formatter.value.format(total));
+				const creditsValue = localize('copilotCreditsUsedRatioValue', '{0} / {1}', formatter.value.format(used), formatter.value.format(total));
+				const creditsAriaLabel = localize(
+					'copilotCreditsUsedRatio',
+					'{0} / {1} credits used',
+					formatter.value.format(used),
+					formatter.value.format(total)
+				);
 				const showCredits = () => {
 					usageValue.textContent = creditsValue;
 					usageValue.setAttribute('aria-label', creditsAriaLabel);
@@ -721,7 +823,7 @@ export class TitleBarAccountWidget extends BaseActionViewItem {
 		} else {
 			detailRow.classList.add('without-reset');
 		}
-		append(detailRow, $('span.sessions-account-titlebar-panel-provider-usage-label', undefined, localize('copilotCreditsUsedLabel', "Credits used")));
+		append(detailRow, $('span.sessions-account-titlebar-panel-provider-usage-label', undefined, localize('copilotCreditsUsedLabel', 'Credits used')));
 	}
 
 	private getCopilotResetLabel(quota: IQuotaSnapshot | undefined): string | undefined {
@@ -731,11 +833,21 @@ export class TitleBarAccountWidget extends BaseActionViewItem {
 		}
 
 		return reset.hasTime
-			? localize('copilotCreditsResetAt', "Resets {0} at {1}", accountDateFormatter.value.format(reset.date), accountTimeFormatter.value.format(reset.date))
-			: localize('copilotCreditsReset', "Resets {0}", accountDateFormatter.value.format(reset.date));
+			? localize(
+					'copilotCreditsResetAt',
+					'Resets {0} at {1}',
+					accountDateFormatter.value.format(reset.date),
+					accountTimeFormatter.value.format(reset.date)
+				)
+			: localize('copilotCreditsReset', 'Resets {0}', accountDateFormatter.value.format(reset.date));
 	}
 
-	private partitionMenuActions(rawActions: IAction[]): { signIn: IAction | undefined; signOut: IAction | undefined; personalize: IAction[]; other: IAction[] } {
+	private partitionMenuActions(rawActions: IAction[]): {
+		signIn: IAction | undefined;
+		signOut: IAction | undefined;
+		personalize: IAction[];
+		other: IAction[];
+	} {
 		let signIn: IAction | undefined;
 		let signOut: IAction | undefined;
 		const personalizeMap = new Map<string, IAction>();
@@ -781,9 +893,7 @@ export class TitleBarAccountWidget extends BaseActionViewItem {
 		}
 
 		// Preserve canonical personalize order.
-		const personalize = PERSONALIZE_ACTION_IDS
-			.map(id => personalizeMap.get(id))
-			.filter((a): a is IAction => !!a);
+		const personalize = PERSONALIZE_ACTION_IDS.map(id => personalizeMap.get(id)).filter((a): a is IAction => !!a);
 
 		return { signIn, signOut, personalize, other };
 	}
@@ -794,10 +904,10 @@ export class TitleBarAccountWidget extends BaseActionViewItem {
 		}
 
 		if (this.isAccountLoading) {
-			return localize('loadingAccountHeader', "Loading Account...");
+			return localize('loadingAccountHeader', 'Loading Account...');
 		}
 
-		return localize('accountMenuHeaderFallback', "Account");
+		return localize('accountMenuHeaderFallback', 'Account');
 	}
 
 	private getCopilotPlanLabel(): string {
@@ -817,7 +927,9 @@ export class TitleBarAccountWidget extends BaseActionViewItem {
 	}
 
 	private shouldShowCopilotDashboardHover(): boolean {
-		return !this.chatEntitlementService.sentiment.hidden && !!this.accountName && showsGitHubCopilotDetails(this.defaultAccountService.currentDefaultAccount);
+		return (
+			!this.chatEntitlementService.sentiment.hidden && !!this.accountName && showsGitHubCopilotDetails(this.defaultAccountService.currentDefaultAccount)
+		);
 	}
 
 	private createCopilotHoverContent(extraOptions?: Partial<IChatStatusDashboardOptions>): HTMLElement {
@@ -829,14 +941,20 @@ export class TitleBarAccountWidget extends BaseActionViewItem {
 			disableProviderOptions: true,
 			disableCompletionsSnooze: true,
 			disableQuickSettingsCollapsible: true,
-			...extraOptions,
+			...extraOptions
 		});
 
-		store.add(disposableWindowInterval(mainWindow, () => {
-			if (!dashboardElement.isConnected) {
-				store.dispose();
-			}
-		}, 2000));
+		store.add(
+			disposableWindowInterval(
+				mainWindow,
+				() => {
+					if (!dashboardElement.isConnected) {
+						store.dispose();
+					}
+				},
+				2000
+			)
+		);
 
 		return dashboardElement;
 	}
@@ -847,36 +965,41 @@ export class TitleBarAccountWidget extends BaseActionViewItem {
 // Actions registered at module level so AgentsWindowMenus.TitleBarRightLayout is non-empty when the
 // toolbar is first constructed. The run() is a no-op — rendering is handled by the custom
 // view items registered in AccountWidgetContribution.
-registerAction2(class extends Action2 {
-	constructor() {
-		super({
-			id: SessionsTitleBarAccountWidgetAction,
-			title: localize2('agentsAccountStatusTitleBar', "Agents Account and Status"),
-			menu: {
-				id: AgentsWindowMenus.TitleBarRightLayout,
-				group: 'navigation',
-				order: 100,
-				when: IsAuxiliaryWindowContext.toNegated(),
-			}
-		});
-	}
+registerAction2(
+	class extends Action2 {
+		constructor() {
+			super({
+				id: SessionsTitleBarAccountWidgetAction,
+				title: localize2('agentsAccountStatusTitleBar', 'Agents Account and Status'),
+				menu: {
+					id: AgentsWindowMenus.TitleBarRightLayout,
+					group: 'navigation',
+					order: 100,
+					when: IsAuxiliaryWindowContext.toNegated()
+				}
+			});
+		}
 
-	run(): void { }
-});
+		run(): void {}
+	}
+);
 
 export class AccountWidgetContribution extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.sessionsWidget';
 
-	constructor(
-		@IActionViewItemService actionViewItemService: IActionViewItemService,
-		@IInstantiationService instantiationService: IInstantiationService,
-	) {
+	constructor(@IActionViewItemService actionViewItemService: IActionViewItemService, @IInstantiationService instantiationService: IInstantiationService) {
 		super();
 
-		this._register(actionViewItemService.register(AgentsWindowMenus.TitleBarRightLayout, SessionsTitleBarAccountWidgetAction, (action, options) => {
-			return instantiationService.createInstance(TitleBarAccountWidget, action, options);
-		}, undefined));
+		this._register(
+			actionViewItemService.register(
+				AgentsWindowMenus.TitleBarRightLayout,
+				SessionsTitleBarAccountWidgetAction,
+				(action, options) => {
+					return instantiationService.createInstance(TitleBarAccountWidget, action, options);
+				},
+				undefined
+			)
+		);
 	}
 }
 
@@ -887,23 +1010,27 @@ registerWorkbenchContribution2(AccountWidgetContribution.ID, AccountWidgetContri
 class ChatDashboardServiceImpl implements IChatDashboardService {
 	readonly _serviceBrand: undefined;
 
-	constructor(
-		@IInstantiationService private readonly instantiationService: IInstantiationService,
-	) { }
+	constructor(@IInstantiationService private readonly instantiationService: IInstantiationService) {}
 
 	createDashboardElement(store: DisposableStore): HTMLElement | undefined {
 		const dashboardElement = ChatStatusDashboard.instantiateInContents(this.instantiationService, store, {
 			disableInlineSuggestionsSettings: true,
 			disableModelSelection: true,
 			disableProviderOptions: true,
-			disableCompletionsSnooze: true,
+			disableCompletionsSnooze: true
 		});
 
-		store.add(disposableWindowInterval(mainWindow, () => {
-			if (!dashboardElement.isConnected) {
-				store.dispose();
-			}
-		}, 2000));
+		store.add(
+			disposableWindowInterval(
+				mainWindow,
+				() => {
+					if (!dashboardElement.isConnected) {
+						store.dispose();
+					}
+				},
+				2000
+			)
+		);
 
 		return dashboardElement;
 	}

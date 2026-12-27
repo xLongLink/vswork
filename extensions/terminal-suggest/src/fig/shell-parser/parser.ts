@@ -56,7 +56,7 @@ export enum NodeType {
 	AnsiCString = 'ansi_c_string',
 	SimpleExpansion = 'simple_expansion',
 	SpecialExpansion = 'special_expansion',
-	ArithmeticExpansion = 'arithmetic_expansion',
+	ArithmeticExpansion = 'arithmetic_expansion'
 }
 
 export type LiteralNode =
@@ -87,9 +87,7 @@ export interface BaseNode<Type extends NodeType = NodeType> {
 
 export interface AssignmentListNode extends BaseNode {
 	type: NodeType.AssignmentList;
-	children:
-	| [...AssignmentNode[], BaseNode<NodeType.Command>]
-	| AssignmentNode[];
+	children: [...AssignmentNode[], BaseNode<NodeType.Command>] | AssignmentNode[];
 	hasCommand: boolean;
 }
 
@@ -114,9 +112,7 @@ const parseOperator = (str: string, index: number): Operator | null => {
 	const c = str.charAt(index);
 	if (['&', ';', '|'].includes(c)) {
 		const op = str.slice(index, index + 2);
-		return operators.includes(op as unknown as Operator)
-			? (op as Operator)
-			: (c as Operator);
+		return operators.includes(op as unknown as Operator) ? (op as Operator) : (c as Operator);
 	}
 	return null;
 };
@@ -129,8 +125,8 @@ const getInnerText = (node: BaseNode): string => {
 
 	const terminalCharsMapping: { [key: string]: [string, string] | undefined } = {
 		[NodeType.String]: ['"', '"'],
-		[NodeType.RawString]: ['\'', '\''],
-		[NodeType.AnsiCString]: ['$\'', '\''],
+		[NodeType.RawString]: [`'`, `'`],
+		[NodeType.AnsiCString]: [`$'`, `'`]
 	};
 	const terminalChars = terminalCharsMapping[type] ?? ['', ''];
 
@@ -141,10 +137,7 @@ const getInnerText = (node: BaseNode): string => {
 	for (let i = startChars.length; i < text.length - endChars.length; i += 1) {
 		const c = text.charAt(i);
 		const isWordEscape = c === '\\' && type === NodeType.Word;
-		const isStringEscape =
-			c === '\\' &&
-			type === NodeType.String &&
-			'$`"\\\n'.includes(text.charAt(i + 1));
+		const isStringEscape = c === '\\' && type === NodeType.String && '$`"\\\n'.includes(text.charAt(i + 1));
 
 		if (isWordEscape || isStringEscape) {
 			i += 1;
@@ -155,10 +148,7 @@ const getInnerText = (node: BaseNode): string => {
 	return innerText;
 };
 
-const createNode = <T extends BaseNode = BaseNode>(
-	str: string,
-	partial: Partial<T>,
-): T => {
+const createNode = <T extends BaseNode = BaseNode>(str: string, partial: Partial<T>): T => {
 	// eslint-disable-next-line local/code-no-dangerous-type-assertions
 	const node = {
 		startIndex: 0,
@@ -168,18 +158,14 @@ const createNode = <T extends BaseNode = BaseNode>(
 		innerText: '',
 		complete: true,
 		children: [],
-		...partial,
+		...partial
 	} as BaseNode as T;
 	const text = str.slice(node.startIndex, node.endIndex);
 	const innerText = getInnerText({ ...node, text });
 	return { ...node, text, innerText };
 };
 
-export const createTextNode = (
-	str: string,
-	startIndex: number,
-	text: string,
-): BaseNode =>
+export const createTextNode = (str: string, startIndex: number, text: string): BaseNode =>
 	createNode(str, { startIndex, text, endIndex: startIndex + text.length });
 
 const nextWordIndex = (str: string, index: number) => {
@@ -194,20 +180,17 @@ const nextWordIndex = (str: string, index: number) => {
 const parseSimpleExpansion = (
 	str: string,
 	index: number,
-	terminalChars: string[],
-):
-	| BaseNode<NodeType.SimpleExpansion>
-	| BaseNode<NodeType.SpecialExpansion>
-	| null => {
+	terminalChars: string[]
+): BaseNode<NodeType.SimpleExpansion> | BaseNode<NodeType.SpecialExpansion> | null => {
 	const node: Partial<BaseNode<NodeType.SimpleExpansion>> = {
 		startIndex: index,
-		type: NodeType.SimpleExpansion,
+		type: NodeType.SimpleExpansion
 	};
 	if (str.length > index + 1 && '*@?-$0_'.includes(str.charAt(index + 1))) {
 		return createNode<BaseNode<NodeType.SpecialExpansion>>(str, {
 			...node,
 			type: NodeType.SpecialExpansion,
-			endIndex: index + 2,
+			endIndex: index + 2
 		});
 	}
 	const terminalSymbols = ['\t', ' ', '\n', '$', '\\', ...terminalChars];
@@ -218,90 +201,54 @@ const parseSimpleExpansion = (
 			return i === index + 1
 				? null
 				: createNode<BaseNode<NodeType.SimpleExpansion>>(str, {
-					...node,
-					endIndex: i,
-				});
+						...node,
+						endIndex: i
+					});
 		}
 	}
 	return createNode<BaseNode<NodeType.SimpleExpansion>>(str, {
 		...node,
-		endIndex: i,
+		endIndex: i
 	});
 };
 
 // Parse command substitution $(foo) or `foo`
-function parseCommandSubstitution(
-	str: string,
-	startIndex: number,
-	terminalChar: string,
-): BaseNode<NodeType.CommandSubstitution> {
-	const index =
-		str.charAt(startIndex) === '`' ? startIndex + 1 : startIndex + 2;
-	const { statements: children, terminatorIndex } = parseStatements(
-		str,
-		index,
-		terminalChar,
-	);
+function parseCommandSubstitution(str: string, startIndex: number, terminalChar: string): BaseNode<NodeType.CommandSubstitution> {
+	const index = str.charAt(startIndex) === '`' ? startIndex + 1 : startIndex + 2;
+	const { statements: children, terminatorIndex } = parseStatements(str, index, terminalChar);
 	const terminated = terminatorIndex !== -1;
 	return createNode<BaseNode<NodeType.CommandSubstitution>>(str, {
 		startIndex,
 		type: NodeType.CommandSubstitution,
 		complete: terminated && children.length !== 0,
 		endIndex: terminated ? terminatorIndex + 1 : str.length,
-		children,
+		children
 	});
 }
 
 const parseString = parseLiteral<NodeType.String>(NodeType.String, '"', '"');
-const parseRawString = parseLiteral<NodeType.RawString>(
-	NodeType.RawString,
-	'\'',
-	'\'',
-);
-const parseExpansion = parseLiteral<NodeType.Expansion>(
-	NodeType.Expansion,
-	'${',
-	'}',
-);
-const parseAnsiCString = parseLiteral<NodeType.AnsiCString>(
-	NodeType.AnsiCString,
-	'$\'',
-	'\'',
-);
-const parseArithmeticExpansion = parseLiteral<NodeType.ArithmeticExpansion>(
-	NodeType.ArithmeticExpansion,
-	'$((',
-	'))',
-);
+const parseRawString = parseLiteral<NodeType.RawString>(NodeType.RawString, `'`, `'`);
+const parseExpansion = parseLiteral<NodeType.Expansion>(NodeType.Expansion, '${', '}');
+const parseAnsiCString = parseLiteral<NodeType.AnsiCString>(NodeType.AnsiCString, `$'`, `'`);
+const parseArithmeticExpansion = parseLiteral<NodeType.ArithmeticExpansion>(NodeType.ArithmeticExpansion, '$((', '))');
 
-function childAtIndex(
-	str: string,
-	index: number,
-	inString: boolean,
-	terminators: string[],
-): LiteralNode | null {
-	const lookahead = [
-		str.charAt(index),
-		str.charAt(index + 1),
-		str.charAt(index + 2),
-	];
+function childAtIndex(str: string, index: number, inString: boolean, terminators: string[]): LiteralNode | null {
+	const lookahead = [str.charAt(index), str.charAt(index + 1), str.charAt(index + 2)];
 	switch (lookahead[0]) {
 		case '$':
 			if (lookahead[1] === '(') {
-				return lookahead[2] === '('
-					? parseArithmeticExpansion(str, index)
-					: parseCommandSubstitution(str, index, ')');
+				return lookahead[2] === '(' ? parseArithmeticExpansion(str, index) : parseCommandSubstitution(str, index, ')');
 			}
 			if (lookahead[1] === '{') {
 				return parseExpansion(str, index);
 			}
-			if (!inString && lookahead[1] === '\'') {
+			if (!inString && lookahead[1] === `'`) {
 				return parseAnsiCString(str, index);
 			}
 			return parseSimpleExpansion(str, index, terminators);
 		case '`':
 			return parseCommandSubstitution(str, index, '`');
-		case '\'':
+		case `'`:
 			return inString ? null : parseRawString(str, index);
 		case '"':
 			return inString ? null : parseString(str, index);
@@ -310,20 +257,13 @@ function childAtIndex(
 	}
 }
 
-function parseLiteral<T extends NodeType>(
-	type: T,
-	startChars: string,
-	endChars: string,
-) {
-	const canHaveChildren =
-		type === NodeType.Expansion || type === NodeType.String;
+function parseLiteral<T extends NodeType>(type: T, startChars: string, endChars: string) {
+	const canHaveChildren = type === NodeType.Expansion || type === NodeType.String;
 	const isString = type === NodeType.String;
 	return (str: string, startIndex: number): BaseNode<T> => {
 		const children = [];
 		for (let i = startIndex + startChars.length; i < str.length; i += 1) {
-			const child = canHaveChildren
-				? childAtIndex(str, i, isString, [endChars])
-				: null;
+			const child = canHaveChildren ? childAtIndex(str, i, isString, [endChars]) : null;
 			if (child !== null) {
 				children.push(child);
 				i = child.endIndex - 1;
@@ -334,7 +274,7 @@ function parseLiteral<T extends NodeType>(
 					startIndex,
 					type,
 					children,
-					endIndex: i + endChars.length,
+					endIndex: i + endChars.length
 				});
 			}
 		}
@@ -342,7 +282,7 @@ function parseLiteral<T extends NodeType>(
 			startIndex,
 			type,
 			children,
-			complete: false,
+			complete: false
 		});
 	};
 }
@@ -351,7 +291,7 @@ function parseStatements(
 	str: string,
 	index: number,
 	terminalChar: string,
-	mustTerminate = false,
+	mustTerminate = false
 ): {
 	statements: BaseNode[];
 	terminatorIndex: number;
@@ -389,10 +329,7 @@ function parseStatements(
 			// assignments do not require terminators
 			statement = createNode(str, {
 				...statement,
-				complete:
-					statement.type === NodeType.AssignmentList
-						? statement.complete
-						: false,
+				complete: statement.type === NodeType.AssignmentList ? statement.complete : false
 			});
 			statements.push(statement);
 			i = opIndex;
@@ -401,11 +338,7 @@ function parseStatements(
 	return { statements, terminatorIndex: -1 };
 }
 
-const parseConcatenationOrLiteralNode = (
-	str: string,
-	startIndex: number,
-	terminalChar: string,
-): { children: LiteralNode[]; endIndex: number } => {
+const parseConcatenationOrLiteralNode = (str: string, startIndex: number, terminalChar: string): { children: LiteralNode[]; endIndex: number } => {
 	const children: LiteralNode[] = [];
 
 	let argumentChildren: LiteralNode[] = [];
@@ -415,7 +348,7 @@ const parseConcatenationOrLiteralNode = (
 		if (wordStart !== -1) {
 			const word = createNode<BaseNode<NodeType.Word>>(str, {
 				startIndex: wordStart,
-				endIndex,
+				endIndex
 			});
 			argumentChildren.push(word);
 		}
@@ -432,7 +365,7 @@ const parseConcatenationOrLiteralNode = (
 				type: NodeType.Concatenation,
 				endIndex: finalPart.endIndex,
 				complete: finalPart.complete,
-				children: argumentChildren,
+				children: argumentChildren
 			});
 		}
 		if (argument) {
@@ -441,7 +374,7 @@ const parseConcatenationOrLiteralNode = (
 		argumentChildren = [];
 	};
 
-	const terminators = ['&', '|', ';', '\n', '\'', '"', '`'];
+	const terminators = ['&', '|', ';', '\n', `'`, '"', '`'];
 	if (terminalChar) {
 		terminators.push(terminalChar);
 	}
@@ -476,17 +409,9 @@ const parseConcatenationOrLiteralNode = (
 	return { children, endIndex: i };
 };
 
-function parseCommand(
-	str: string,
-	idx: number,
-	terminalChar: string,
-): BaseNode<NodeType.Command> {
+function parseCommand(str: string, idx: number, terminalChar: string): BaseNode<NodeType.Command> {
 	const startIndex = Math.max(nextWordIndex(str, idx), idx);
-	const { children, endIndex } = parseConcatenationOrLiteralNode(
-		str,
-		startIndex,
-		terminalChar,
-	);
+	const { children, endIndex } = parseConcatenationOrLiteralNode(str, startIndex, terminalChar);
 
 	return createNode<BaseNode<NodeType.Command>>(str, {
 		startIndex,
@@ -494,54 +419,41 @@ function parseCommand(
 		complete: children.length > 0,
 		// Extend command up to separator.
 		endIndex: children.length > 0 ? endIndex : str.length,
-		children,
+		children
 	});
 }
 
-const parseAssignmentNode = (
-	str: string,
-	startIndex: number,
-): AssignmentNode => {
+const parseAssignmentNode = (str: string, startIndex: number): AssignmentNode => {
 	const equalsIndex = str.indexOf('=', startIndex);
 	const operator = str.charAt(equalsIndex - 1) === '+' ? '+=' : '=';
-	const firstOperatorCharIndex =
-		operator === '=' ? equalsIndex : equalsIndex - 1;
-	const firstSquareBracketIndex = str
-		.slice(startIndex, firstOperatorCharIndex)
-		.indexOf('[');
+	const firstOperatorCharIndex = operator === '=' ? equalsIndex : equalsIndex - 1;
+	const firstSquareBracketIndex = str.slice(startIndex, firstOperatorCharIndex).indexOf('[');
 	let nameNode: SubscriptNode | BaseNode<NodeType.VariableName>;
 
 	const variableName = createNode<BaseNode<NodeType.VariableName>>(str, {
 		type: NodeType.VariableName,
 		startIndex,
-		endIndex:
-			firstSquareBracketIndex !== -1
-				? firstSquareBracketIndex
-				: firstOperatorCharIndex,
+		endIndex: firstSquareBracketIndex !== -1 ? firstSquareBracketIndex : firstOperatorCharIndex
 	});
 
 	if (firstSquareBracketIndex !== -1) {
 		const index = createNode<BaseNode<NodeType.Word>>(str, {
 			type: NodeType.Word,
 			startIndex: firstSquareBracketIndex + 1,
-			endIndex: firstOperatorCharIndex - 1,
+			endIndex: firstOperatorCharIndex - 1
 		});
 		nameNode = createNode<SubscriptNode>(str, {
 			type: NodeType.Subscript,
 			name: variableName,
 			startIndex,
 			endIndex: index.endIndex + 1,
-			children: [index],
+			children: [index]
 		});
 	} else {
 		nameNode = variableName;
 	}
 
-	const { children, endIndex } = parseConcatenationOrLiteralNode(
-		str,
-		equalsIndex + 1,
-		' ',
-	);
+	const { children, endIndex } = parseConcatenationOrLiteralNode(str, equalsIndex + 1, ' ');
 	return createNode<AssignmentNode>(str, {
 		name: nameNode,
 		startIndex,
@@ -549,7 +461,7 @@ const parseAssignmentNode = (
 		type: NodeType.Assignment,
 		operator,
 		children,
-		complete: children[children.length - 1].complete,
+		complete: children[children.length - 1].complete
 	});
 };
 
@@ -569,24 +481,13 @@ const parseAssignments = (str: string, index: number): AssignmentNode[] => {
 	return variables;
 };
 
-const parseAssignmentListNodeOrCommandNode = (
-	str: string,
-	startIndex: number,
-	terminalChar: string,
-): AssignmentListNode | BaseNode<NodeType.Command> => {
+const parseAssignmentListNodeOrCommandNode = (str: string, startIndex: number, terminalChar: string): AssignmentListNode | BaseNode<NodeType.Command> => {
 	const assignments = parseAssignments(str, startIndex);
 	if (assignments.length > 0) {
 		const lastAssignment = assignments[assignments.length - 1];
-		const operator = parseOperator(
-			str,
-			nextWordIndex(str, lastAssignment.endIndex),
-		);
+		const operator = parseOperator(str, nextWordIndex(str, lastAssignment.endIndex));
 		let command: BaseNode<NodeType.Command> | undefined;
-		if (
-			!operator &&
-			lastAssignment.complete &&
-			lastAssignment.endIndex !== str.length
-		) {
+		if (!operator && lastAssignment.complete && lastAssignment.endIndex !== str.length) {
 			command = parseCommand(str, lastAssignment.endIndex, terminalChar);
 		}
 		// if it makes sense to parse a command here do it else return the list
@@ -595,31 +496,22 @@ const parseAssignmentListNodeOrCommandNode = (
 			startIndex,
 			endIndex: command ? command.endIndex : lastAssignment.endIndex,
 			hasCommand: !!command,
-			children: command ? [...assignments, command] : assignments,
+			children: command ? [...assignments, command] : assignments
 		});
 	}
 	return parseCommand(str, startIndex, terminalChar);
 };
 
-const reduceStatements = (
-	str: string,
-	lhs: BaseNode,
-	rhs: BaseNode,
-	type: NodeType,
-): BaseNode =>
+const reduceStatements = (str: string, lhs: BaseNode, rhs: BaseNode, type: NodeType): BaseNode =>
 	createNode(str, {
 		type,
 		startIndex: lhs.startIndex,
 		children: rhs.type === type ? [lhs, ...rhs.children] : [lhs, rhs],
 		endIndex: rhs.endIndex,
-		complete: lhs.complete && rhs.complete,
+		complete: lhs.complete && rhs.complete
 	});
 
-function parseStatement(
-	str: string,
-	index: number,
-	terminalChar: string,
-): BaseNode {
+function parseStatement(str: string, index: number, terminalChar: string): BaseNode {
 	let i = nextWordIndex(str, index);
 	i = i === -1 ? index : i;
 	let statement = null;
@@ -628,26 +520,19 @@ function parseStatement(
 		const isCompound = str.charAt(i) === '{';
 		const endChar = isCompound ? '}' : ')';
 
-		const { statements: children, terminatorIndex } = parseStatements(
-			str,
-			i + 1,
-			endChar,
-			isCompound,
-		);
+		const { statements: children, terminatorIndex } = parseStatements(str, i + 1, endChar, isCompound);
 		const hasChildren = children.length > 0;
 		const terminated = terminatorIndex !== -1;
 		let endIndex = terminatorIndex + 1;
 		if (!terminated) {
-			endIndex = hasChildren
-				? children[children.length - 1].endIndex
-				: str.length;
+			endIndex = hasChildren ? children[children.length - 1].endIndex : str.length;
 		}
 		statement = createNode(str, {
 			startIndex: i,
 			type: isCompound ? NodeType.CompoundStatement : NodeType.Subshell,
 			endIndex,
 			complete: terminated && hasChildren,
-			children,
+			children
 		});
 	} else {
 		// statement = parseAssignmentListNodeOrCommandNode(str, i, terminalChar)
@@ -657,22 +542,12 @@ function parseStatement(
 	i = statement.endIndex;
 	const opIndex = nextWordIndex(str, i);
 	const op = opIndex !== -1 && parseOperator(str, opIndex);
-	if (
-		!op ||
-		op === ';' ||
-		op === '&' ||
-		op === '&;' ||
-		(opIndex !== -1 && terminalChar && str.charAt(opIndex) === terminalChar)
-	) {
+	if (!op || op === ';' || op === '&' || op === '&;' || (opIndex !== -1 && terminalChar && str.charAt(opIndex) === terminalChar)) {
 		return statement;
 	}
 
 	// Recursively parse rightHandStatement if theres an operator.
-	const rightHandStatement = parseStatement(
-		str,
-		opIndex + op.length,
-		terminalChar,
-	);
+	const rightHandStatement = parseStatement(str, opIndex + op.length, terminalChar);
 	if (op === '&&' || op === '||') {
 		return reduceStatements(str, statement, rightHandStatement, NodeType.List);
 	}
@@ -680,26 +555,16 @@ function parseStatement(
 	if (op === '|' || op === '|&') {
 		if (rightHandStatement.type === NodeType.List) {
 			const [oldFirstChild, ...otherChildren] = rightHandStatement.children;
-			const newFirstChild = reduceStatements(
-				str,
-				statement,
-				oldFirstChild,
-				NodeType.Pipeline,
-			);
+			const newFirstChild = reduceStatements(str, statement, oldFirstChild, NodeType.Pipeline);
 			return createNode(str, {
 				type: NodeType.List,
 				startIndex: newFirstChild.startIndex,
 				children: [newFirstChild, ...otherChildren],
 				endIndex: rightHandStatement.endIndex,
-				complete: newFirstChild.complete && rightHandStatement.complete,
+				complete: newFirstChild.complete && rightHandStatement.complete
 			});
 		}
-		return reduceStatements(
-			str,
-			statement,
-			rightHandStatement,
-			NodeType.Pipeline,
-		);
+		return reduceStatements(str, statement, rightHandStatement, NodeType.Pipeline);
 	}
 	return statement;
 }
@@ -708,5 +573,5 @@ export const parse = (str: string): BaseNode =>
 	createNode<BaseNode<NodeType.Program>>(str, {
 		startIndex: 0,
 		type: NodeType.Program,
-		children: parseStatements(str, 0, '').statements,
+		children: parseStatements(str, 0, '').statements
 	});

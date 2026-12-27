@@ -17,7 +17,6 @@ const checkNot = (one: any, other: any, msg: string) => {
 };
 
 suite('Objects', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('equals', () => {
@@ -28,7 +27,17 @@ suite('Objects', () => {
 		check('1234', '1234', 'strings');
 		check([], [], 'empty arrays');
 		// check(['', 123], ['', 123], 'arrays');
-		check([[1, 2, 3], [4, 5, 6]], [[1, 2, 3], [4, 5, 6]], 'nested arrays');
+		check(
+			[
+				[1, 2, 3],
+				[4, 5, 6]
+			],
+			[
+				[1, 2, 3],
+				[4, 5, 6]
+			],
+			'nested arrays'
+		);
 		check({}, {}, 'empty objects');
 		check({ a: 1, b: '123' }, { a: 1, b: '123' }, 'objects');
 		check({ a: 1, b: '123' }, { b: '123', a: 1 }, 'objects (key order)');
@@ -52,12 +61,21 @@ suite('Objects', () => {
 
 		checkNot('1234', 1234, 'string !== number');
 
-		checkNot([[1, 2, 3], [4, 5, 6]], [[1, 2, 3], [4, 5, 6000]], 'arrays');
+		checkNot(
+			[
+				[1, 2, 3],
+				[4, 5, 6]
+			],
+			[
+				[1, 2, 3],
+				[4, 5, 6000]
+			],
+			'arrays'
+		);
 		checkNot({ a: { b: 1, c: 2 }, b: 3 }, { b: 3, a: { b: 9, c: 2 } }, 'objects');
 	});
 
 	test('mixin - array', function () {
-
 		const foo: any = {};
 		objects.mixin(foo, { bar: [1, 2, 3] });
 
@@ -89,7 +107,10 @@ suite('Objects', () => {
 			o1: o1,
 			o2: o1
 		};
-		assert.deepStrictEqual(objects.cloneAndChange(o, () => { }), o);
+		assert.deepStrictEqual(
+			objects.cloneAndChange(o, () => {}),
+			o
+		);
 	});
 
 	test('safeStringify', () => {
@@ -110,15 +131,12 @@ suite('Objects', () => {
 		const circular: any = {
 			a: 42,
 			b: null,
-			c: [
-				obj1, obj2
-			],
+			c: [obj1, obj2],
 			d: null,
 			e: BigInt(42)
 		};
 
 		arr.push(circular);
-
 
 		circular.b = circular;
 		circular.d = arr;
@@ -159,16 +177,10 @@ suite('Objects', () => {
 
 		// Nested keys must be preserved (regression: would be dropped if a
 		// global replacer-array was used).
-		assert.strictEqual(
-			objects.stableStringify({ outer: { inner: 1 } }),
-			'{"outer":{"inner":1}}'
-		);
+		assert.strictEqual(objects.stableStringify({ outer: { inner: 1 } }), '{"outer":{"inner":1}}');
 
 		// Arrays preserve order; their object elements get sorted keys.
-		assert.strictEqual(
-			objects.stableStringify([{ b: 1, a: 2 }, 'x', null, 3]),
-			'[{"a":2,"b":1},"x",null,3]'
-		);
+		assert.strictEqual(objects.stableStringify([{ b: 1, a: 2 }, 'x', null, 3]), '[{"a":2,"b":1},"x",null,3]');
 
 		// Primitives
 		assert.strictEqual(objects.stableStringify(undefined), 'undefined');
@@ -178,28 +190,16 @@ suite('Objects', () => {
 		assert.strictEqual(objects.stableStringify(true), 'true');
 
 		// Properties whose value is undefined are omitted (matches JSON.stringify)
-		assert.strictEqual(
-			objects.stableStringify({ a: 1, b: undefined, c: 3 }),
-			'{"a":1,"c":3}'
-		);
+		assert.strictEqual(objects.stableStringify({ a: 1, b: undefined, c: 3 }), '{"a":1,"c":3}');
 
 		// Circular references do not throw and produce stable output
 		const circular: any = { a: 1 };
 		circular.self = circular;
-		assert.strictEqual(
-			objects.stableStringify(circular),
-			'{"a":1,"self":"[Circular]"}'
-		);
+		assert.strictEqual(objects.stableStringify(circular), '{"a":1,"self":"[Circular]"}');
 
 		const shared = { a: 1 };
-		assert.strictEqual(
-			objects.stableStringify({ x: shared, y: shared }),
-			'{"x":{"a":1},"y":{"a":1}}'
-		);
-		assert.strictEqual(
-			objects.stableStringify([shared, shared]),
-			'[{"a":1},{"a":1}]'
-		);
+		assert.strictEqual(objects.stableStringify({ x: shared, y: shared }), '{"x":{"a":1},"y":{"a":1}}');
+		assert.strictEqual(objects.stableStringify([shared, shared]), '[{"a":1},{"a":1}]');
 	});
 
 	test('distinct', () => {
@@ -307,6 +307,6 @@ test('mapValues', () => {
 	assert.deepStrictEqual(result, {
 		a: 'a: 2',
 		b: 'b: 4',
-		c: 'c: 6',
+		c: 'c: 6'
 	});
 });

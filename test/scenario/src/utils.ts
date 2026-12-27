@@ -15,15 +15,14 @@ export function parseVersion(version: string): { major: number; minor: number; p
 }
 
 export function suiteLogsPath(options: ApplicationOptions, suiteName: string): string {
-	return join(dirname(options.logsPath), `${logsCounter++}_suite_${suiteName.replace(/[^a-z0-9\-]/ig, '_')}`);
+	return join(dirname(options.logsPath), `${logsCounter++}_suite_${suiteName.replace(/[^a-z0-9\-]/gi, '_')}`);
 }
 
 export function suiteCrashPath(options: ApplicationOptions, suiteName: string): string {
-	return join(dirname(options.crashesPath), `${crashCounter++}_suite_${suiteName.replace(/[^a-z0-9\-]/ig, '_')}`);
+	return join(dirname(options.crashesPath), `${crashCounter++}_suite_${suiteName.replace(/[^a-z0-9\-]/gi, '_')}`);
 }
 
 export function getRandomUserDataDir(baseUserDataDir: string): string {
-
 	// Pick a random user data dir suffix that is not
 	// too long to not run into max path length issues
 	// https://github.com/microsoft/vscode/issues/34988
@@ -37,9 +36,7 @@ export function createApp(options: ApplicationOptions, optionsTransform?: (opts:
 		options = optionsTransform({ ...options });
 	}
 
-	const config = options.userDataDir
-		? { ...options, userDataDir: getRandomUserDataDir(options.userDataDir) }
-		: options;
+	const config = options.userDataDir ? { ...options, userDataDir: getRandomUserDataDir(options.userDataDir) } : options;
 	const app = new Application(config);
 	return app;
 }

@@ -17,7 +17,7 @@ suite('escapeTerminalCompletionLabel', () => {
 		{ char: ']', label: 'abc]', expected: 'abc\\]' },
 		{ char: '(', label: '(abc', expected: '\\(abc' },
 		{ char: ')', label: 'abc)', expected: 'abc\\)' },
-		{ char: '\'', label: `'abc`, expected: `\\'abc` },
+		{ char: `'`, label: `'abc`, expected: `\\'abc` },
 		{ char: '"', label: '"abc', expected: '\\"abc' },
 		{ char: '\\', label: 'abc\\', expected: 'abc\\\\' },
 		{ char: '`', label: '`abc', expected: '\\`abc' },
@@ -30,7 +30,7 @@ suite('escapeTerminalCompletionLabel', () => {
 		{ char: '>', label: '>abc', expected: '\\>abc' },
 		{ char: '$', label: '$abc', expected: '\\$abc' },
 		{ char: '!', label: '!abc', expected: '\\!abc' },
-		{ char: '#', label: '#abc', expected: '\\#abc' },
+		{ char: '#', label: '#abc', expected: '\\#abc' }
 	];
 
 	for (const { char, label, expected } of cases) {

@@ -116,7 +116,12 @@ export interface IChatContentPartRenderContext {
 	readonly currentWidth: IObservable<number>;
 	readonly onDidChangeVisibility: Event<boolean>;
 	/** Only a newly completed, visible header may generate a title; historical headers may reuse cached titles. */
-	readonly registerThinkingTitle?: (header: HTMLElement, getRequest: () => IChatThinkingTitleRequest, acceptTitle: (title: string) => void, newlyCompleted: boolean) => IDisposable;
+	readonly registerThinkingTitle?: (
+		header: HTMLElement,
+		getRequest: () => IChatThinkingTitleRequest,
+		acceptTitle: (title: string) => void,
+		newlyCompleted: boolean
+	) => IDisposable;
 	readonly inlineTextModels: InlineTextModelCollection;
 }
 
@@ -143,7 +148,13 @@ class InlineTextModelReferenceCollection extends ReferenceCollection<ITextModel>
 		super();
 	}
 
-	protected override createReferencedObject(key: string, uri: URI, value: string, languageSelection: ILanguageSelection | null, isForSimpleWidget: boolean): ITextModel {
+	protected override createReferencedObject(
+		key: string,
+		uri: URI,
+		value: string,
+		languageSelection: ILanguageSelection | null,
+		isForSimpleWidget: boolean
+	): ITextModel {
 		return this.modelService.createModel(value, languageSelection, uri, isForSimpleWidget);
 	}
 

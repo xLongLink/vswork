@@ -26,9 +26,15 @@ export class ClipboardMediaStore {
 	async read(request: ChunkRequest, signal: AbortSignal): Promise<ChunkResult> {
 		signal.throwIfAborted();
 		const file = this.#files.get(request.id);
-		if (!file || !Number.isSafeInteger(request.offset) || !Number.isSafeInteger(request.length)
-			|| request.offset < 0 || request.length <= 0 || request.length > clipboardMediaChunkSize
-			|| request.offset > file.size - request.length) {
+		if (
+			!file ||
+			!Number.isSafeInteger(request.offset) ||
+			!Number.isSafeInteger(request.length) ||
+			request.offset < 0 ||
+			request.length <= 0 ||
+			request.length > clipboardMediaChunkSize ||
+			request.offset > file.size - request.length
+		) {
 			throw new Error('Invalid or expired clipboard media chunk request.');
 		}
 		const bytes = new Uint8Array(await file.slice(request.offset, request.offset + request.length).arrayBuffer());
@@ -51,7 +57,7 @@ export class ClipboardMediaStore {
 export async function readClipboardMediaContents(
 	file: ClipboardMedia,
 	read: (request: ChunkRequest) => Promise<ChunkResult>,
-	checkCurrent: () => void,
+	checkCurrent: () => void
 ): Promise<Uint8Array> {
 	checkCurrent();
 	const contents = new Uint8Array(file.size);
@@ -60,8 +66,7 @@ export async function readClipboardMediaContents(
 		const length = Math.min(clipboardMediaChunkSize, contents.length - offset);
 		const { base64 } = await read({ id: file.id, offset, length });
 		checkCurrent();
-		if (base64.length !== 4 * Math.ceil(length / 3)
-			|| !/^[A-Za-z0-9+/]*={0,2}$/.test(base64)) {
+		if (base64.length !== 4 * Math.ceil(length / 3) || !/^[A-Za-z0-9+/]*={0,2}$/.test(base64)) {
 			throw new Error('Invalid clipboard media chunk.');
 		}
 		const binary = atob(base64);

@@ -20,29 +20,33 @@ export async function runOnboardingTryout(
 	commandService: ICommandService,
 	notificationService: INotificationService,
 	logService: ILogService,
-	options?: IOnboardingTryoutRunOptions,
+	options?: IOnboardingTryoutRunOptions
 ): Promise<OnboardingTryoutResult> {
 	try {
 		const result = await tryoutService.run(id, token, options);
 		if (result.kind === 'unavailable') {
 			const action = result.action;
 			if (action) {
-				notificationService.prompt(Severity.Info, result.message, [{
-					label: action.label,
-					run: async () => {
-						const current = tryoutService.getAvailability(id);
-						if (current.kind !== 'unavailable' || !current.action || !equals(current.action, action)) {
-							notificationService.info(localize('onboarding.tryout.setupChanged', "The example's availability changed. Try opening it again."));
-							return;
+				notificationService.prompt(Severity.Info, result.message, [
+					{
+						label: action.label,
+						run: async () => {
+							const current = tryoutService.getAvailability(id);
+							if (current.kind !== 'unavailable' || !current.action || !equals(current.action, action)) {
+								notificationService.info(
+									localize('onboarding.tryout.setupChanged', "The example's availability changed. Try opening it again.")
+								);
+								return;
+							}
+							try {
+								await commandService.executeCommand(current.action.command.id, ...(current.action.command.arguments ?? []));
+							} catch (error) {
+								logService.error('[OnboardingTryout] Setup failed', error);
+								notificationService.error(getErrorMessage(error));
+							}
 						}
-						try {
-							await commandService.executeCommand(current.action.command.id, ...(current.action.command.arguments ?? []));
-						} catch (error) {
-							logService.error('[OnboardingTryout] Setup failed', error);
-							notificationService.error(getErrorMessage(error));
-						}
-					},
-				}]);
+					}
+				]);
 			} else {
 				notificationService.info(result.message);
 			}

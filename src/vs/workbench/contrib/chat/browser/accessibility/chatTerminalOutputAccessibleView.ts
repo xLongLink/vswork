@@ -40,24 +40,24 @@ export class ChatTerminalOutputAccessibleView implements IAccessibleViewImplemen
 		const partFullOutputAction = part.fullOutputAction;
 		const fullOutputAction = partFullOutputAction
 			? toAction({
-				id: partFullOutputAction.id,
-				label: partFullOutputAction.label,
-				tooltip: partFullOutputAction.tooltip,
-				class: partFullOutputAction.class,
-				enabled: partFullOutputAction.enabled,
-				run: async () => {
-					openingFullOutput = true;
-					fullOutputOpened = false;
-					try {
-						const editor = await partFullOutputAction.run();
-						fullOutputOpened = !!editor;
-						return editor;
-					} finally {
-						openingFullOutput = false;
-						restoreOutputFocus();
+					id: partFullOutputAction.id,
+					label: partFullOutputAction.label,
+					tooltip: partFullOutputAction.tooltip,
+					class: partFullOutputAction.class,
+					enabled: partFullOutputAction.enabled,
+					run: async () => {
+						openingFullOutput = true;
+						fullOutputOpened = false;
+						try {
+							const editor = await partFullOutputAction.run();
+							fullOutputOpened = !!editor;
+							return editor;
+						} finally {
+							openingFullOutput = false;
+							restoreOutputFocus();
+						}
 					}
-				},
-			})
+				})
 			: undefined;
 		return new AccessibleContentProvider(
 			AccessibleViewProviderId.ChatTerminalOutput,
@@ -69,7 +69,7 @@ export class ChatTerminalOutputAccessibleView implements IAccessibleViewImplemen
 			},
 			AccessibilityVerbositySettingId.TerminalChatOutput,
 			undefined,
-			fullOutputAction ? [fullOutputAction] : undefined,
+			fullOutputAction ? [fullOutputAction] : undefined
 		);
 	}
 }

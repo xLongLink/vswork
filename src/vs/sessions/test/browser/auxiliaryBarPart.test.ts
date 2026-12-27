@@ -14,10 +14,9 @@ import { TestLayoutService, workbenchInstantiationService } from '../../../workb
 import { AuxiliaryBarPart } from '../../browser/parts/auxiliaryBarPart.js';
 
 class MutableTestLayoutService extends TestLayoutService {
-
 	private readonly _visibleParts = new Map<Parts, boolean>([
 		[Parts.AUXILIARYBAR_PART, true],
-		[Parts.EDITOR_PART, false],
+		[Parts.EDITOR_PART, false]
 	]);
 
 	private readonly _onDidChangePartVisibility = new Emitter<IPartVisibilityChangeEvent>();

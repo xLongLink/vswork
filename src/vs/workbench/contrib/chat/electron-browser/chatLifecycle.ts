@@ -21,20 +21,24 @@ export async function confirmSessionShutdown(dialogService: IDialogService, reas
 	let detail: string;
 	switch (reason) {
 		case ShutdownReason.CLOSE:
-			message = localize('closeTheWindow.message', "A session is in progress. Are you sure you want to close the window?");
-			detail = localize('closeTheWindow.detail', "The session will stop if you close the window.");
+			message = localize('closeTheWindow.message', 'A session is in progress. Are you sure you want to close the window?');
+			detail = localize('closeTheWindow.detail', 'The session will stop if you close the window.');
 			break;
 		case ShutdownReason.LOAD:
-			message = localize('changeWorkspace.message', "A session is in progress. Are you sure you want to change the workspace?");
-			detail = localize('changeWorkspace.detail', "The session will stop if you change the workspace.");
+			message = localize('changeWorkspace.message', 'A session is in progress. Are you sure you want to change the workspace?');
+			detail = localize('changeWorkspace.detail', 'The session will stop if you change the workspace.');
 			break;
 		case ShutdownReason.RELOAD:
-			message = localize('reloadTheWindow.message', "A session is in progress. Are you sure you want to reload the window?");
-			detail = localize('reloadTheWindow.detail', "The session will stop if you reload the window.");
+			message = localize('reloadTheWindow.message', 'A session is in progress. Are you sure you want to reload the window?');
+			detail = localize('reloadTheWindow.detail', 'The session will stop if you reload the window.');
 			break;
 		default:
-			message = isMacintosh ? localize('quit.message', "A session is in progress. Are you sure you want to quit?") : localize('exit.message', "A session is in progress. Are you sure you want to exit?");
-			detail = isMacintosh ? localize('quit.detail', "The session will stop if you quit.") : localize('exit.detail', "The session will stop if you exit.");
+			message = isMacintosh
+				? localize('quit.message', 'A session is in progress. Are you sure you want to quit?')
+				: localize('exit.message', 'A session is in progress. Are you sure you want to exit?');
+			detail = isMacintosh
+				? localize('quit.detail', 'The session will stop if you quit.')
+				: localize('exit.detail', 'The session will stop if you exit.');
 			break;
 	}
 
@@ -46,7 +50,11 @@ export function shouldWarnForSessionShutdown(session: ShutdownWarningSession): b
 }
 
 /** Archived sessions also block unattended restarts. */
-export function getChatUnattendedRestartBlocker(requestInProgress: boolean, pendingRequestSessionTypes: readonly string[], sessions: readonly Pick<IAgentSession, 'providerType' | 'status'>[]): string | undefined {
+export function getChatUnattendedRestartBlocker(
+	requestInProgress: boolean,
+	pendingRequestSessionTypes: readonly string[],
+	sessions: readonly Pick<IAgentSession, 'providerType' | 'status'>[]
+): string | undefined {
 	if (requestInProgress || pendingRequestSessionTypes.length > 0) {
 		return 'chat.requestInProgress';
 	}

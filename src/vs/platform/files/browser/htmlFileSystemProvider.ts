@@ -14,13 +14,31 @@ import { basename, extname, normalize } from '../../../base/common/path.js';
 import { isLinux } from '../../../base/common/platform.js';
 import { extUri, extUriIgnorePathCase, joinPath } from '../../../base/common/resources.js';
 import { newWriteableStream, ReadableStreamEvents } from '../../../base/common/stream.js';
-import { createFileSystemProviderError, IFileDeleteOptions, IFileOverwriteOptions, IFileReadStreamOptions, FileSystemProviderCapabilities, FileSystemProviderError, FileSystemProviderErrorCode, FileType, IFileWriteOptions, IFileSystemProviderWithFileReadStreamCapability, IFileSystemProviderWithFileReadWriteCapability, IStat, IWatchOptions, IFileChange, FileChangeType } from '../common/files.js';
+import {
+	createFileSystemProviderError,
+	IFileDeleteOptions,
+	IFileOverwriteOptions,
+	IFileReadStreamOptions,
+	FileSystemProviderCapabilities,
+	FileSystemProviderError,
+	FileSystemProviderErrorCode,
+	FileType,
+	IFileWriteOptions,
+	IFileSystemProviderWithFileReadStreamCapability,
+	IFileSystemProviderWithFileReadWriteCapability,
+	IStat,
+	IWatchOptions,
+	IFileChange,
+	FileChangeType
+} from '../common/files.js';
 import { FileSystemObserverRecord, WebFileSystemAccess, WebFileSystemObserver } from './webFileSystemAccess.js';
 import { IndexedDB } from '../../../base/browser/indexedDB.js';
 import { ILogService, LogLevel } from '../../log/common/log.js';
 
-export class HTMLFileSystemProvider extends Disposable implements IFileSystemProviderWithFileReadWriteCapability, IFileSystemProviderWithFileReadStreamCapability {
-
+export class HTMLFileSystemProvider
+	extends Disposable
+	implements IFileSystemProviderWithFileReadWriteCapability, IFileSystemProviderWithFileReadStreamCapability
+{
 	//#region Events (unsupported)
 
 	readonly onDidChangeCapabilities = Event.None;
@@ -34,9 +52,7 @@ export class HTMLFileSystemProvider extends Disposable implements IFileSystemPro
 	private _capabilities: FileSystemProviderCapabilities | undefined;
 	get capabilities(): FileSystemProviderCapabilities {
 		if (!this._capabilities) {
-			this._capabilities =
-				FileSystemProviderCapabilities.FileReadWrite |
-				FileSystemProviderCapabilities.FileReadStream;
+			this._capabilities = FileSystemProviderCapabilities.FileReadWrite | FileSystemProviderCapabilities.FileReadStream;
 
 			if (isLinux) {
 				this._capabilities |= FileSystemProviderCapabilities.PathCaseSensitive;
@@ -47,7 +63,6 @@ export class HTMLFileSystemProvider extends Disposable implements IFileSystemPro
 	}
 
 	//#endregion
-
 
 	constructor(
 		private indexedDB: IndexedDB | undefined,
@@ -276,7 +291,11 @@ export class HTMLFileSystemProvider extends Disposable implements IFileSystemPro
 
 			// File API does not support any real rename otherwise
 			else {
-				throw this.createFileSystemProviderError(from, localize('fileSystemRenameError', "Rename is only supported for files."), FileSystemProviderErrorCode.Unavailable);
+				throw this.createFileSystemProviderError(
+					from,
+					localize('fileSystemRenameError', 'Rename is only supported for files.'),
+					FileSystemProviderErrorCode.Unavailable
+				);
 			}
 		} catch (error) {
 			throw this.toFileSystemProviderError(error);
@@ -375,14 +394,14 @@ export class HTMLFileSystemProvider extends Disposable implements IFileSystemPro
 		let handleId = `/${handle.name}`;
 
 		// Compute a valid handle ID in case this exists already
-		if (map.has(handleId) && !await map.get(handleId)?.isSameEntry(handle)) {
+		if (map.has(handleId) && !(await map.get(handleId)?.isSameEntry(handle))) {
 			const fileExt = extname(handle.name);
 			const fileName = basename(handle.name, fileExt);
 
 			let handleIdCounter = 1;
 			do {
 				handleId = `/${fileName}-${handleIdCounter++}${fileExt}`;
-			} while (map.has(handleId) && !await map.get(handleId)?.isSameEntry(handle));
+			} while (map.has(handleId) && !(await map.get(handleId)?.isSameEntry(handle)));
 		}
 
 		map.set(handleId, handle);
@@ -398,7 +417,6 @@ export class HTMLFileSystemProvider extends Disposable implements IFileSystemPro
 	}
 
 	async getHandle(resource: URI): Promise<FileSystemHandle | undefined> {
-
 		// First: try to find a well known handle first
 		let handle = await this.doGetHandle(resource);
 
@@ -458,7 +476,6 @@ export class HTMLFileSystemProvider extends Disposable implements IFileSystemPro
 	}
 
 	private async doGetHandle(resource: URI): Promise<FileSystemHandle | undefined> {
-
 		// We store file system handles with the `handle.name`
 		// and as such require the resource to be on the root
 		if (this.extUri.dirname(resource).path !== '/') {
@@ -476,10 +493,10 @@ export class HTMLFileSystemProvider extends Disposable implements IFileSystemPro
 		// Second: check if we have a persisted handle in IndexedDB
 		const persistedHandle = await this.indexedDB?.runInTransaction(this.store, 'readonly', store => store.get(handleId));
 		if (WebFileSystemAccess.isFileSystemHandle(persistedHandle)) {
-			let hasPermissions = await persistedHandle.queryPermission() === 'granted';
+			let hasPermissions = (await persistedHandle.queryPermission()) === 'granted';
 			try {
 				if (!hasPermissions) {
-					hasPermissions = await persistedHandle.requestPermission() === 'granted';
+					hasPermissions = (await persistedHandle.requestPermission()) === 'granted';
 				}
 			} catch (error) {
 				this.logService.error(error); // this can fail with a DOMException
@@ -509,7 +526,7 @@ export class HTMLFileSystemProvider extends Disposable implements IFileSystemPro
 
 		let code = FileSystemProviderErrorCode.Unknown;
 		if (error.name === 'NotAllowedError') {
-			error = new Error(localize('fileSystemNotAllowedError', "Insufficient permissions. Please retry and allow the operation."));
+			error = new Error(localize('fileSystemNotAllowedError', 'Insufficient permissions. Please retry and allow the operation.'));
 			code = FileSystemProviderErrorCode.Unavailable;
 		}
 

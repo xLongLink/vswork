@@ -9,7 +9,17 @@ import { FocusMode, INativeHostService } from '../../../../platform/native/commo
 import { InstantiationType, registerSingleton } from '../../../../platform/instantiation/common/extensions.js';
 import { ILabelService, Verbosity } from '../../../../platform/label/common/label.js';
 import { IWorkbenchEnvironmentService } from '../../environment/common/environmentService.js';
-import { IWindowOpenable, IOpenWindowOptions, isFolderToOpen, isWorkspaceToOpen, IOpenEmptyWindowOptions, IPoint, IRectangle, IOpenedAuxiliaryWindow, IOpenedMainWindow } from '../../../../platform/window/common/window.js';
+import {
+	IWindowOpenable,
+	IOpenWindowOptions,
+	isFolderToOpen,
+	isWorkspaceToOpen,
+	IOpenEmptyWindowOptions,
+	IPoint,
+	IRectangle,
+	IOpenedAuxiliaryWindow,
+	IOpenedMainWindow
+} from '../../../../platform/window/common/window.js';
 import { Disposable, DisposableSet, IDisposable } from '../../../../base/common/lifecycle.js';
 import { NativeHostService } from '../../../../platform/native/common/nativeHostService.js';
 import { INativeWorkbenchEnvironmentService } from '../../environment/electron-browser/environmentService.js';
@@ -23,7 +33,6 @@ import { showBrowserToast } from '../browser/toasts.js';
 import { generateUuid } from '../../../../base/common/uuid.js';
 
 class WorkbenchNativeHostService extends NativeHostService {
-
 	constructor(
 		@INativeWorkbenchEnvironmentService environmentService: INativeWorkbenchEnvironmentService,
 		@IMainProcessService mainProcessService: IMainProcessService
@@ -33,7 +42,6 @@ class WorkbenchNativeHostService extends NativeHostService {
 }
 
 class WorkbenchHostService extends Disposable implements IHostService {
-
 	declare readonly _serviceBrand: undefined;
 
 	constructor(
@@ -45,10 +53,20 @@ class WorkbenchHostService extends Disposable implements IHostService {
 
 		this.onDidChangeFocus = Event.latch(
 			Event.any(
-				Event.map(Event.filter(this.nativeHostService.onDidFocusMainOrAuxiliaryWindow, id => hasWindow(id), this._store), () => this.hasFocus, this._store),
-				Event.map(Event.filter(this.nativeHostService.onDidBlurMainOrAuxiliaryWindow, id => hasWindow(id), this._store), () => this.hasFocus, this._store),
+				Event.map(
+					Event.filter(this.nativeHostService.onDidFocusMainOrAuxiliaryWindow, id => hasWindow(id), this._store),
+					() => this.hasFocus,
+					this._store
+				),
+				Event.map(
+					Event.filter(this.nativeHostService.onDidBlurMainOrAuxiliaryWindow, id => hasWindow(id), this._store),
+					() => this.hasFocus,
+					this._store
+				),
 				Event.map(this.onDidChangeActiveWindow, () => this.hasFocus, this._store)
-			), undefined, this._store
+			),
+			undefined,
+			this._store
 		);
 
 		this.onDidChangeFullScreen = Event.filter(this.nativeHostService.onDidChangeWindowFullScreen, e => hasWindow(e.windowId), this._store);
@@ -57,13 +75,14 @@ class WorkbenchHostService extends Disposable implements IHostService {
 	}
 
 	private registerListeners(): void {
-
 		// Make sure to hide all OS toasts when the window gains focus
-		this._register(this.onDidChangeFocus(focus => {
-			if (focus) {
-				this.clearToasts();
-			}
-		}));
+		this._register(
+			this.onDidChangeFocus(focus => {
+				if (focus) {
+					this.clearToasts();
+				}
+			})
+		);
 	}
 
 	//#region Focus
@@ -95,20 +114,28 @@ class WorkbenchHostService extends Disposable implements IHostService {
 		// Emit via native focus tracking
 		this._register(Event.filter(this.nativeHostService.onDidFocusMainOrAuxiliaryWindow, id => hasWindow(id), this._store)(id => emitter.fire(id)));
 
-		this._register(onDidRegisterWindow(({ window, disposables }) => {
+		this._register(
+			onDidRegisterWindow(({ window, disposables }) => {
+				// Emit via interval: immediately when opening an auxiliary window,
+				// it is possible that document focus has not yet changed, so we
+				// poll for a while to ensure we catch the event.
+				disposables.add(
+					disposableWindowInterval(
+						window,
+						() => {
+							const hasFocus = window.document.hasFocus();
+							if (hasFocus) {
+								emitter.fire(window.vscodeWindowId);
+							}
 
-			// Emit via interval: immediately when opening an auxiliary window,
-			// it is possible that document focus has not yet changed, so we
-			// poll for a while to ensure we catch the event.
-			disposables.add(disposableWindowInterval(window, () => {
-				const hasFocus = window.document.hasFocus();
-				if (hasFocus) {
-					emitter.fire(window.vscodeWindowId);
-				}
-
-				return hasFocus;
-			}, 100, 20));
-		}));
+							return hasFocus;
+						},
+						100,
+						20
+					)
+				);
+			})
+		);
 
 		return Event.latch(emitter.event, undefined, this._store);
 	}
@@ -128,7 +155,7 @@ class WorkbenchHostService extends Disposable implements IHostService {
 	private doOpenWindow(toOpen: IWindowOpenable[], options?: IOpenWindowOptions): Promise<void> {
 		const remoteAuthority = this.environmentService.remoteAuthority;
 		if (remoteAuthority) {
-			toOpen.forEach(openable => openable.label = openable.label || this.getRecentLabel(openable));
+			toOpen.forEach(openable => (openable.label = openable.label || this.getRecentLabel(openable)));
 
 			if (options?.remoteAuthority === undefined) {
 				// set the remoteAuthority of the window the request came from.
@@ -260,10 +287,14 @@ class WorkbenchHostService extends Disposable implements IHostService {
 			}
 
 			// Then fallback to browser notifications
-			return await showBrowserToast({
-				onDidCreateToast: (toast: IDisposable) => this.activeBrowserToasts.add(toast),
-				onDidDisposeToast: (toast: IDisposable) => this.activeBrowserToasts.deleteAndDispose(toast)
-			}, options, token);
+			return await showBrowserToast(
+				{
+					onDidCreateToast: (toast: IDisposable) => this.activeBrowserToasts.add(toast),
+					onDidDisposeToast: (toast: IDisposable) => this.activeBrowserToasts.deleteAndDispose(toast)
+				},
+				options,
+				token
+			);
 		} finally {
 			listener.dispose();
 		}

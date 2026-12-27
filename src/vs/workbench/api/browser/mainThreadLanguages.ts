@@ -6,7 +6,15 @@
 import { URI, UriComponents } from '../../../base/common/uri.js';
 import { ILanguageService } from '../../../editor/common/languages/language.js';
 import { IModelService } from '../../../editor/common/services/model.js';
-import { MainThreadLanguagesShape, MainContext, ExtHostContext, ExtHostLanguagesShape, ILanguageStatusDto, ISyntaxHighlightingResultDto, ISyntaxHighlightingTokenDto } from '../common/extHost.protocol.js';
+import {
+	MainThreadLanguagesShape,
+	MainContext,
+	ExtHostContext,
+	ExtHostLanguagesShape,
+	ILanguageStatusDto,
+	ISyntaxHighlightingResultDto,
+	ISyntaxHighlightingTokenDto
+} from '../common/extHost.protocol.js';
 import { extHostNamedCustomer, IExtHostContext } from '../../services/extensions/common/extHostCustomers.js';
 import { IPosition } from '../../../editor/common/core/position.js';
 import { IRange, Range } from '../../../editor/common/core/range.js';
@@ -22,7 +30,6 @@ import { IThemeService } from '../../../platform/theme/common/themeService.js';
 
 @extHostNamedCustomer(MainContext.MainThreadLanguages)
 export class MainThreadLanguages extends Disposable implements MainThreadLanguagesShape {
-
 	private readonly _proxy: ExtHostLanguagesShape;
 
 	private readonly _status = this._register(new DisposableMap<number>());
@@ -34,22 +41,25 @@ export class MainThreadLanguages extends Disposable implements MainThreadLanguag
 		@ITextModelService private _resolverService: ITextModelService,
 		@ILanguageStatusService private readonly _languageStatusService: ILanguageStatusService,
 		@ITextMateTokenizationService private readonly _textMateService: ITextMateTokenizationService,
-		@IThemeService themeService: IThemeService,
+		@IThemeService themeService: IThemeService
 	) {
 		super();
 		this._proxy = _extHostContext.getProxy(ExtHostContext.ExtHostLanguages);
 
 		this._proxy.$acceptLanguageIds(_languageService.getRegisteredLanguageIds());
-		this._register(_languageService.onDidChange(_ => {
-			this._proxy.$acceptLanguageIds(_languageService.getRegisteredLanguageIds());
-		}));
-		this._register(themeService.onDidColorThemeChange(() => {
-			this._proxy.$acceptSyntaxHighlightingThemeChanged();
-		}));
+		this._register(
+			_languageService.onDidChange(_ => {
+				this._proxy.$acceptLanguageIds(_languageService.getRegisteredLanguageIds());
+			})
+		);
+		this._register(
+			themeService.onDidColorThemeChange(() => {
+				this._proxy.$acceptSyntaxHighlightingThemeChanged();
+			})
+		);
 	}
 
 	async $changeLanguage(resource: UriComponents, languageId: string): Promise<void> {
-
 		if (!this._languageService.isRegisteredLanguageId(languageId)) {
 			return Promise.reject(new Error(`Unknown language id: ${languageId}`));
 		}
@@ -79,13 +89,11 @@ export class MainThreadLanguages extends Disposable implements MainThreadLanguag
 	}
 
 	async $computeFullSyntaxHighlighting(source: string, languageId: string): Promise<ISyntaxHighlightingResultDto> {
-		const colorMap = (TokenizationRegistry.getColorMap() ?? []).map((c: Color | null) => c ? Color.Format.CSS.formatHexA(c) : '');
+		const colorMap = (TokenizationRegistry.getColorMap() ?? []).map((c: Color | null) => (c ? Color.Format.CSS.formatHexA(c) : ''));
 		const resolvedLanguageId = this._languageService.isRegisteredLanguageId(languageId)
 			? languageId
 			: this._languageService.getLanguageIdByLanguageName(languageId);
-		const grammar = resolvedLanguageId
-			? await this._textMateService.createTokenizer(resolvedLanguageId)
-			: null;
+		const grammar = resolvedLanguageId ? await this._textMateService.createTokenizer(resolvedLanguageId) : null;
 
 		if (!grammar) {
 			const tokens: ISyntaxHighlightingTokenDto[] = source.length === 0 ? [] : [{ length: source.length, foreground: 0, fontStyle: FontStyle.None }];
@@ -108,7 +116,7 @@ export class MainThreadLanguages extends Disposable implements MainThreadLanguag
 					tokens.push({
 						length: endOffset - startOffset,
 						foreground: TokenMetadata.getForeground(metadata),
-						fontStyle: TokenMetadata.getFontStyle(metadata),
+						fontStyle: TokenMetadata.getFontStyle(metadata)
 					});
 				}
 			}

@@ -22,19 +22,23 @@ suite('Webview shell messaging', () => {
 		const portSend = html.match(/postMessage\(channel, data, transfer\) \{\r?\n\t+(.+)/)?.[1];
 		const readySend = html.match(/invoke\(sendToParent, window\.parent, (\{.+\}), parentOrigin/)?.[1];
 
-		assert.deepStrictEqual({
-			capturesInvokeBeforePort: html.indexOf('const invoke = Function.prototype.bind.call(nativeCall, nativeCall);') < html.indexOf('class HostMessaging'),
-			portSend,
-			readySend,
-			portPropertyCall: html.includes('.postMessage.call('),
-			readyPropertyPostMessage: html.includes('window.parent.postMessage('),
-		}, {
-			capturesInvokeBeforePort: true,
-			portSend: 'invoke(nativePortPostMessage, this.channel.port1, { channel, data }, transfer);',
-			readySend: '{ target: ID, channel: \'webview-ready\', data: { keyEventToken, mountId: searchParams.get(\'mountId\') } }',
-			portPropertyCall: false,
-			readyPropertyPostMessage: false,
-		});
+		assert.deepStrictEqual(
+			{
+				capturesInvokeBeforePort:
+					html.indexOf('const invoke = Function.prototype.bind.call(nativeCall, nativeCall);') < html.indexOf('class HostMessaging'),
+				portSend,
+				readySend,
+				portPropertyCall: html.includes('.postMessage.call('),
+				readyPropertyPostMessage: html.includes('window.parent.postMessage(')
+			},
+			{
+				capturesInvokeBeforePort: true,
+				portSend: 'invoke(nativePortPostMessage, this.channel.port1, { channel, data }, transfer);',
+				readySend: `{ target: ID, channel: 'webview-ready', data: { keyEventToken, mountId: searchParams.get('mountId') } }`,
+				portPropertyCall: false,
+				readyPropertyPostMessage: false
+			}
+		);
 	});
 
 	test('restores the last editable before native commands, independent of context-menu dismissal', () => {
@@ -51,27 +55,36 @@ suite('Webview shell messaging', () => {
 		const calls: string[] = [];
 		const contentDocument = upcastPartial<Document>({
 			body,
-			get activeElement() { return activeElement; },
+			get activeElement() {
+				return activeElement;
+			},
 			hasFocus: () => true,
 			getSelection: () => selection,
 			execCommand: command => {
 				targetAtCommand = activeElement;
 				calls.push(command);
 				return true;
-			},
+			}
 		});
 		const textarea = upcastPartial<HTMLElement>({
 			isConnected: true,
 			ownerDocument: contentDocument,
-			focus: () => { activeElement = textarea; calls.push('focus'); },
+			focus: () => {
+				activeElement = textarea;
+				calls.push('focus');
+			}
 		});
 		lastFocusedElements.set(contentDocument, textarea);
 		let execute: ((_event: undefined, command: string) => void) | undefined;
 		new Function('hostMessaging', 'getActiveFrame', 'assertIsDefined', 'lastFocusedElements', commandHandler)(
-			{ onMessage: (_channel: string, handler: typeof execute) => { execute = handler; } },
+			{
+				onMessage: (_channel: string, handler: typeof execute) => {
+					execute = handler;
+				}
+			},
 			() => ({ contentDocument }),
 			<T>(value: T): T => value,
-			lastFocusedElements,
+			lastFocusedElements
 		);
 		assert.ok(execute);
 		execute(undefined, 'paste');
@@ -108,12 +121,22 @@ suite('Webview shell messaging', () => {
 		const messages: { channel: string; data: WebviewMouseActivity }[] = [];
 		const handleMouseMove: (event: MouseEvent) => void = new Function('window', 'hostMessaging', `${handler}\nreturn handleMouseMove;`)(
 			{ requestAnimationFrame: (callback: FrameRequestCallback) => frames.push(callback) },
-			{ postMessage: (channel: string, data: WebviewMouseActivity) => messages.push({ channel, data }) },
+			{ postMessage: (channel: string, data: WebviewMouseActivity) => messages.push({ channel, data }) }
 		);
-		const event = (screenX: number, isTrusted = true) => upcastPartial<MouseEvent>({
-			isTrusted, screenX, screenY: 50, clientX: screenX - 10, clientY: 40,
-			button: 0, buttons: 1, altKey: false, ctrlKey: true, metaKey: false, shiftKey: true
-		});
+		const event = (screenX: number, isTrusted = true) =>
+			upcastPartial<MouseEvent>({
+				isTrusted,
+				screenX,
+				screenY: 50,
+				clientX: screenX - 10,
+				clientY: 40,
+				button: 0,
+				buttons: 1,
+				altKey: false,
+				ctrlKey: true,
+				metaKey: false,
+				shiftKey: true
+			});
 		handleMouseMove(event(100));
 		handleMouseMove(event(101));
 		assert.strictEqual(frames.length, 1);
@@ -124,20 +147,23 @@ suite('Webview shell messaging', () => {
 		handleMouseMove(event(102));
 		assert.strictEqual(frames.length, 1);
 		frames.shift()!(0);
-		assert.deepStrictEqual({
-			ignoredFrames,
-			messages,
-			shellCapture: html.includes('window.addEventListener(\'mousemove\', handleMouseMove, true);'),
-			contentCapture: html.includes('contentWindow.addEventListener(\'mousemove\', handleMouseMove, true);'),
-		}, {
-			ignoredFrames: 0,
-			messages: [101, 102].map(screenX => ({
-				channel: 'did-mouse-move',
-				data: { screenX, screenY: 50 }
-			})),
-			shellCapture: true,
-			contentCapture: true,
-		});
+		assert.deepStrictEqual(
+			{
+				ignoredFrames,
+				messages,
+				shellCapture: html.includes(`window.addEventListener('mousemove', handleMouseMove, true);`),
+				contentCapture: html.includes(`contentWindow.addEventListener('mousemove', handleMouseMove, true);`)
+			},
+			{
+				ignoredFrames: 0,
+				messages: [101, 102].map(screenX => ({
+					channel: 'did-mouse-move',
+					data: { screenX, screenY: 50 }
+				})),
+				shellCapture: true,
+				contentCapture: true
+			}
+		);
 	});
 
 	test('opted-in intrinsic height fits fractional content and native scrollbars without changing other webviews', () => {
@@ -147,15 +173,23 @@ suite('Webview shell messaging', () => {
 		const reporter = html.match(/const postSize = \(\) => \{[\s\S]*?\r?\n\t+\};/)?.[0];
 		assert.ok(reporter);
 		const sizes: { width: number; height: number }[] = [];
-		for (const [includeHorizontalScrollbarInContentHeight, clientHeight] of [[false, 184], [true, 184], [false, 200], [true, 200]] as const) {
+		for (const [includeHorizontalScrollbarInContentHeight, clientHeight] of [
+			[false, 184],
+			[true, 184],
+			[false, 200],
+			[true, 200]
+		] as const) {
 			new Function('docEl', 'contentWindow', 'options', 'hostMessaging', `${reporter}\npostSize();`)(
 				{ offsetWidth: 440, offsetHeight: 200, clientHeight, getBoundingClientRect: () => ({ height: 200.45 }) },
 				{ innerHeight: 200 },
 				{ includeHorizontalScrollbarInContentHeight },
-				{ postMessage: (_channel: string, data: typeof sizes[number]) => sizes.push(data) },
+				{ postMessage: (_channel: string, data: (typeof sizes)[number]) => sizes.push(data) }
 			);
 		}
-		assert.deepStrictEqual(sizes, [200, 217, 200, 201].map(height => ({ width: 440, height })));
+		assert.deepStrictEqual(
+			sizes,
+			[200, 217, 200, 201].map(height => ({ width: 440, height }))
+		);
 	});
 
 	test('only delegates recognized network permissions while preserving script and browser restrictions', () => {
@@ -168,17 +202,19 @@ suite('Webview shell messaging', () => {
 			{ features: [], allowScripts: false, isFirefox: false },
 			{ features: ['local-network-access'], allowScripts: false, isFirefox: false },
 			{ features: [], allowScripts: true, isFirefox: false },
-			{ features: undefined, allowScripts: true, isFirefox: true },
+			{ features: undefined, allowScripts: true, isFirefox: true }
 		];
 		const policies = cases.map(testCase => {
 			let policy: string | undefined;
 			new Function('newFrame', 'isFirefox', 'options', allow)(
 				{
 					featurePolicy: testCase.features ? { features: () => testCase.features } : undefined,
-					setAttribute: (_name: string, value: string) => { policy = value; },
+					setAttribute: (_name: string, value: string) => {
+						policy = value;
+					}
 				},
 				testCase.isFirefox,
-				{ allowScripts: testCase.allowScripts },
+				{ allowScripts: testCase.allowScripts }
 			);
 			return policy;
 		});
@@ -186,7 +222,7 @@ suite('Webview shell messaging', () => {
 			'cross-origin-isolated; autoplay;',
 			'cross-origin-isolated; autoplay; local-network-access;',
 			'cross-origin-isolated; autoplay; clipboard-read; clipboard-write;',
-			'cross-origin-isolated; autoplay;',
+			'cross-origin-isolated; autoplay;'
 		]);
 	});
 
@@ -207,16 +243,19 @@ suite('Webview shell messaging', () => {
 				const contentDocument = upcastPartial<Document>({
 					body,
 					documentElement,
-					get activeElement() { return activeElement; },
+					get activeElement() {
+						return activeElement;
+					},
 					hasFocus: () => true,
-					getSelection: () => upcastPartial<Selection>({
-						rangeCount: 1,
-						isCollapsed: !selectedText,
-					}),
+					getSelection: () =>
+						upcastPartial<Selection>({
+							rangeCount: 1,
+							isCollapsed: !selectedText
+						}),
 					execCommand: command => {
 						calls.push({ command, selectedText });
 						return true;
-					},
+					}
 				});
 				const textarea = upcastPartial<HTMLElement>({
 					isConnected: true,
@@ -224,15 +263,19 @@ suite('Webview shell messaging', () => {
 					focus: () => {
 						activeElement = textarea;
 						selectedText = '';
-					},
+					}
 				});
 				lastFocusedElements.set(contentDocument, textarea);
 				let execute: ((_event: undefined, command: string) => void) | undefined;
 				new Function('hostMessaging', 'getActiveFrame', 'assertIsDefined', 'lastFocusedElements', commandHandler)(
-					{ onMessage: (_channel: string, handler: typeof execute) => { execute = handler; } },
+					{
+						onMessage: (_channel: string, handler: typeof execute) => {
+							execute = handler;
+						}
+					},
 					() => ({ contentDocument }),
 					<T>(value: T): T => value,
-					lastFocusedElements,
+					lastFocusedElements
 				);
 				assert.ok(execute);
 				execute(undefined, command);
@@ -256,30 +299,42 @@ suite('Webview shell messaging', () => {
 			const calls: string[] = [];
 			const contentDocument = upcastPartial<Document>({
 				body,
-				get activeElement() { return activeElement; },
+				get activeElement() {
+					return activeElement;
+				},
 				hasFocus: () => hasFocus,
 				// Rendered text is selected for copy; nothing is selected for paste.
 				getSelection: () => upcastPartial<Selection>({ rangeCount: 1, isCollapsed: !isCopy }),
 				execCommand: command => {
 					calls.push(`${command} in ${activeElement === body ? 'body' : 'textarea'} (focused: ${hasFocus})`);
 					return hasFocus;
-				},
+				}
 			});
 			const textarea = upcastPartial<HTMLElement>({
 				isConnected: true,
 				ownerDocument: contentDocument,
-				focus: () => { activeElement = textarea; calls.push('focus textarea'); },
+				focus: () => {
+					activeElement = textarea;
+					calls.push('focus textarea');
+				}
 			});
 			const contentWindow = upcastPartial<Window>({
-				focus: () => { hasFocus = true; calls.push('focus window'); },
+				focus: () => {
+					hasFocus = true;
+					calls.push('focus window');
+				}
 			});
 			const lastFocusedElements = new WeakMap<Document, HTMLElement>([[contentDocument, textarea]]);
 			let execute: ((_event: undefined, command: string) => void) | undefined;
 			new Function('hostMessaging', 'getActiveFrame', 'assertIsDefined', 'lastFocusedElements', commandHandler)(
-				{ onMessage: (_channel: string, handler: typeof execute) => { execute = handler; } },
+				{
+					onMessage: (_channel: string, handler: typeof execute) => {
+						execute = handler;
+					}
+				},
 				() => ({ contentDocument, contentWindow }),
 				<T>(value: T): T => value,
-				lastFocusedElements,
+				lastFocusedElements
 			);
 			assert.ok(execute);
 			execute(undefined, command);
@@ -289,7 +344,7 @@ suite('Webview shell messaging', () => {
 
 		assert.deepStrictEqual(results, [
 			['focus window', 'copy in body (focused: true)', 'copy in body (focused: true)'],
-			['focus window', 'focus textarea', 'paste in textarea (focused: true)', 'paste in textarea (focused: true)'],
+			['focus window', 'focus textarea', 'paste in textarea (focused: true)', 'paste in textarea (focused: true)']
 		]);
 	});
 
@@ -311,15 +366,23 @@ suite('Webview shell messaging', () => {
 				execCommand: command => {
 					calls.push(command);
 					return true;
-				},
+				}
 			});
-			const contentWindow = upcastPartial<Window>({ focus: () => { calls.push('focus window'); } });
+			const contentWindow = upcastPartial<Window>({
+				focus: () => {
+					calls.push('focus window');
+				}
+			});
 			let execute: ((_event: undefined, command: string) => void) | undefined;
 			new Function('hostMessaging', 'getActiveFrame', 'assertIsDefined', 'lastFocusedElements', commandHandler)(
-				{ onMessage: (_channel: string, handler: typeof execute) => { execute = handler; } },
+				{
+					onMessage: (_channel: string, handler: typeof execute) => {
+						execute = handler;
+					}
+				},
 				() => ({ contentDocument, contentWindow }),
 				<T>(value: T): T => value,
-				new WeakMap<Document, HTMLElement>(),
+				new WeakMap<Document, HTMLElement>()
 			);
 			assert.ok(execute);
 			execute(undefined, 'selectAll');

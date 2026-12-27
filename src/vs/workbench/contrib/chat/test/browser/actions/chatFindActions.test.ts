@@ -23,7 +23,7 @@ import { ChatContextKeys } from '../../../common/actions/chatContextKeys.js';
 function fakeWidget(hasFindController: boolean): IChatWidget {
 	return upcastPartial<IChatWidget>({
 		domNode: getActiveDocument().createElement('div'),
-		getFindController: () => hasFindController ? upcastPartial<IChatFindController>({}) : undefined,
+		getFindController: () => (hasFindController ? upcastPartial<IChatFindController>({}) : undefined)
 	});
 }
 
@@ -36,7 +36,7 @@ suite('resolveFocusedChatWidget', () => {
 
 		const result = resolveFocusedChatWidget([stale, focused], stale, el => el === focused.domNode);
 
-		assert.strictEqual(result, focused, 'must not fall back to the stale lastFocusedWidget when another pane\'s Find owns focus');
+		assert.strictEqual(result, focused, `must not fall back to the stale lastFocusedWidget when another pane's Find owns focus`);
 	});
 
 	test('ignores widgets without a Find controller even if their DOM has focus', () => {
@@ -73,7 +73,7 @@ suite('Chat Find keybinding resolution', () => {
 			const resolved = USLayoutResolvedKeybinding.resolveKeybinding(item.keybinding, OS)[0];
 			items.push(new ResolvedKeybindingItem(resolved, item.command, item.commandArgs, item.when ?? undefined, true, null, false));
 		}
-		return new KeybindingResolver(items, [], () => { });
+		return new KeybindingResolver(items, [], () => {});
 	}
 
 	test('Enter finds next and Shift+Enter finds previous while the find input is focused', () => {
@@ -95,20 +95,23 @@ suite('Chat Find keybinding resolution', () => {
 		const ctxService = new ContextKeyService(config);
 		const overlay = ctxService.createOverlay([
 			[ChatContextKeys.findSupported.key, true],
-			[ChatContextKeys.inChatSession.key, true],
+			[ChatContextKeys.inChatSession.key, true]
 		]);
 		const resolver = buildResolverForCommands([ChatFindCommandId.FindNext, ChatFindCommandId.FindPrevious]);
 		const context = overlay.getContext(null);
 		const next = resolver.resolve(context, [], 'F3');
 		const previous = resolver.resolve(context, [], 'shift+F3');
 
-		assert.deepStrictEqual({
-			next: next.kind === ResultKind.KbFound ? next.commandId : undefined,
-			previous: previous.kind === ResultKind.KbFound ? previous.commandId : undefined,
-		}, {
-			next: ChatFindCommandId.FindNext,
-			previous: ChatFindCommandId.FindPrevious,
-		});
+		assert.deepStrictEqual(
+			{
+				next: next.kind === ResultKind.KbFound ? next.commandId : undefined,
+				previous: previous.kind === ResultKind.KbFound ? previous.commandId : undefined
+			},
+			{
+				next: ChatFindCommandId.FindNext,
+				previous: ChatFindCommandId.FindPrevious
+			}
+		);
 
 		ctxService.dispose();
 	});
@@ -119,7 +122,7 @@ suite('Chat Find keybinding resolution', () => {
 		const overlay = ctxService.createOverlay([
 			[ChatContextKeys.findSupported.key, true],
 			[ChatContextKeys.inChatSession.key, true],
-			[EditorContextKeys.focus.key, true],
+			[EditorContextKeys.focus.key, true]
 		]);
 		const resolver = buildResolverForCommands([ChatFindCommandId.FindNext]);
 		const result = resolver.resolve(overlay.getContext(null), [], 'F3');

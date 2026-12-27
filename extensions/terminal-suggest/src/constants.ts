@@ -6,7 +6,7 @@
 export const enum SettingsIds {
 	SuggestPrefix = 'terminal.integrated.suggest',
 	CachedWindowsExecutableExtensions = 'terminal.integrated.suggest.windowsExecutableExtensions',
-	CachedWindowsExecutableExtensionsSuffixOnly = 'windowsExecutableExtensions',
+	CachedWindowsExecutableExtensionsSuffixOnly = 'windowsExecutableExtensions'
 }
 
 export const enum TerminalShellType {
@@ -15,5 +15,5 @@ export const enum TerminalShellType {
 	Zsh = 'zsh',
 	PowerShell = 'pwsh',
 	WindowsPowerShell = 'powershell',
-	GitBash = 'gitbash',
+	GitBash = 'gitbash'
 }

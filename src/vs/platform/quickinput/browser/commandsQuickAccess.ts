@@ -22,7 +22,14 @@ import { IDialogService } from '../../dialogs/common/dialogs.js';
 import { IInstantiationService } from '../../instantiation/common/instantiation.js';
 import { IKeybindingService } from '../../keybinding/common/keybinding.js';
 import { ILogService } from '../../log/common/log.js';
-import { FastAndSlowPicks, IPickerQuickAccessItem, IPickerQuickAccessProviderOptions, PickerQuickAccessProvider, Picks, TriggerAction } from './pickerQuickAccess.js';
+import {
+	FastAndSlowPicks,
+	IPickerQuickAccessItem,
+	IPickerQuickAccessProviderOptions,
+	PickerQuickAccessProvider,
+	Picks,
+	TriggerAction
+} from './pickerQuickAccess.js';
 import { IQuickAccessProviderRunOptions } from '../common/quickAccess.js';
 import { IKeyMods, IQuickPickSeparator } from '../common/quickInput.js';
 import { IStorageService, StorageScope, StorageTarget, WillSaveStateReason } from '../../storage/common/storage.js';
@@ -47,7 +54,6 @@ export interface ICommandsQuickAccessOptions extends IPickerQuickAccessProviderO
 }
 
 export abstract class AbstractCommandsQuickAccessProvider extends PickerQuickAccessProvider<ICommandQuickPick> implements IDisposable {
-
 	static PREFIX = '>';
 
 	private static readonly TFIDF_THRESHOLD = 0.5;
@@ -77,8 +83,12 @@ export abstract class AbstractCommandsQuickAccessProvider extends PickerQuickAcc
 		this.options = options;
 	}
 
-	protected async _getPicks(filter: string, _disposables: DisposableStore, token: CancellationToken, runOptions?: IQuickAccessProviderRunOptions): Promise<Picks<ICommandQuickPick> | FastAndSlowPicks<ICommandQuickPick>> {
-
+	protected async _getPicks(
+		filter: string,
+		_disposables: DisposableStore,
+		token: CancellationToken,
+		runOptions?: IQuickAccessProviderRunOptions
+	): Promise<Picks<ICommandQuickPick> | FastAndSlowPicks<ICommandQuickPick>> {
 		// Ask subclass for all command picks
 		const allCommandPicks = await this.getCommandPicks(token);
 
@@ -95,9 +105,10 @@ export abstract class AbstractCommandsQuickAccessProvider extends PickerQuickAcc
 
 			let aliasHighlights: IMatch[] | undefined;
 			if (commandPick.commandAlias) {
-				aliasHighlights = commandPick.commandAlias === commandPick.label
-					? labelHighlights
-					: AbstractCommandsQuickAccessProvider.WORD_FILTER(filter, commandPick.commandAlias) ?? undefined;
+				aliasHighlights =
+					commandPick.commandAlias === commandPick.label
+						? labelHighlights
+						: (AbstractCommandsQuickAccessProvider.WORD_FILTER(filter, commandPick.commandAlias) ?? undefined);
 			}
 
 			// Add if matching in label or alias
@@ -145,7 +156,6 @@ export abstract class AbstractCommandsQuickAccessProvider extends PickerQuickAcc
 
 		// Sort by MRU order and fallback to name otherwise
 		filteredCommandPicks.sort((commandPickA, commandPickB) => {
-
 			// If a result came from tf-idf, we want to put that towards the bottom
 			if (commandPickA.tfIdfScore && commandPickB.tfIdfScore) {
 				if (commandPickA.tfIdfScore === commandPickB.tfIdfScore) {
@@ -215,25 +225,30 @@ export abstract class AbstractCommandsQuickAccessProvider extends PickerQuickAcc
 
 			// Separator: recently used
 			if (i === 0 && isInHistory) {
-				commandPicks.push({ type: 'separator', label: localize('recentlyUsed', "recently used") });
+				commandPicks.push({ type: 'separator', label: localize('recentlyUsed', 'recently used') });
 				addOtherSeparator = true;
 			}
 
 			if (addSuggestedSeparator && commandPick.tfIdfScore !== undefined) {
-				commandPicks.push({ type: 'separator', label: localize('suggested', "similar commands") });
+				commandPicks.push({ type: 'separator', label: localize('suggested', 'similar commands') });
 				addSuggestedSeparator = false;
 			}
 
 			// Separator: commonly used
-			if (addCommonlyUsedSeparator && commandPick.tfIdfScore === undefined && !isInHistory && this.options.suggestedCommandIds?.has(commandPick.commandId)) {
-				commandPicks.push({ type: 'separator', label: localize('commonlyUsed', "commonly used") });
+			if (
+				addCommonlyUsedSeparator &&
+				commandPick.tfIdfScore === undefined &&
+				!isInHistory &&
+				this.options.suggestedCommandIds?.has(commandPick.commandId)
+			) {
+				commandPicks.push({ type: 'separator', label: localize('commonlyUsed', 'commonly used') });
 				addOtherSeparator = true;
 				addCommonlyUsedSeparator = false;
 			}
 
 			// Separator: other commands
 			if (addOtherSeparator && commandPick.tfIdfScore === undefined && !isInHistory && !this.options.suggestedCommandIds?.has(commandPick.commandId)) {
-				commandPicks.push({ type: 'separator', label: localize('morecCommands', "other commands") });
+				commandPicks.push({ type: 'separator', label: localize('morecCommands', 'other commands') });
 				addOtherSeparator = false;
 			}
 
@@ -253,38 +268,45 @@ export abstract class AbstractCommandsQuickAccessProvider extends PickerQuickAcc
 					return [];
 				}
 
-				const commandPicks: Array<ICommandQuickPick | IQuickPickSeparator> = additionalCommandPicks.map(commandPick => this.toCommandPick(commandPick, runOptions));
+				const commandPicks: Array<ICommandQuickPick | IQuickPickSeparator> = additionalCommandPicks.map(commandPick =>
+					this.toCommandPick(commandPick, runOptions)
+				);
 				// Basically, if we haven't already added a separator, we add one before the additional picks so long
 				// as one hasn't been added to the start of the array.
 				if (addSuggestedSeparator && commandPicks[0]?.type !== 'separator') {
-					commandPicks.unshift({ type: 'separator', label: localize('suggested', "similar commands") });
+					commandPicks.unshift({ type: 'separator', label: localize('suggested', 'similar commands') });
 				}
 				return commandPicks;
 			})()
 		};
 	}
 
-	private toCommandPick(commandPick: ICommandQuickPick | IQuickPickSeparator, runOptions?: IQuickAccessProviderRunOptions, isRecentlyUsed: boolean = false): ICommandQuickPick | IQuickPickSeparator {
+	private toCommandPick(
+		commandPick: ICommandQuickPick | IQuickPickSeparator,
+		runOptions?: IQuickAccessProviderRunOptions,
+		isRecentlyUsed: boolean = false
+	): ICommandQuickPick | IQuickPickSeparator {
 		if (commandPick.type === 'separator') {
 			return commandPick;
 		}
-		const tooltip = commandPick.tooltip
-			?? commandPick.commandDescription?.value;
+		const tooltip = commandPick.tooltip ?? commandPick.commandDescription?.value;
 
 		const keybinding = this.keybindingService.lookupKeybinding(commandPick.commandId);
-		const ariaLabel = keybinding ?
-			localize('commandPickAriaLabelWithKeybinding', "{0}, {1}", commandPick.label, keybinding.getAriaLabel()) :
-			commandPick.label;
+		const ariaLabel = keybinding
+			? localize('commandPickAriaLabelWithKeybinding', '{0}, {1}', commandPick.label, keybinding.getAriaLabel())
+			: commandPick.label;
 
 		// Add remove button for recently used items (as the last button, to the right)
 		const existingButtons = commandPick.buttons || [];
-		const buttons = isRecentlyUsed ? [
-			...existingButtons,
-			{
-				iconClass: ThemeIcon.asClassName(Codicon.close),
-				tooltip: localize('removeFromRecentlyUsed', "Remove from Recently Used")
-			}
-		] : commandPick.buttons;
+		const buttons = isRecentlyUsed
+			? [
+					...existingButtons,
+					{
+						iconClass: ThemeIcon.asClassName(Codicon.close),
+						tooltip: localize('removeFromRecentlyUsed', 'Remove from Recently Used')
+					}
+				]
+			: commandPick.buttons;
 
 		return {
 			...commandPick,
@@ -295,7 +317,6 @@ export abstract class AbstractCommandsQuickAccessProvider extends PickerQuickAcc
 			keybinding,
 			buttons,
 			accept: async () => {
-
 				// Add to history
 				this.commandsHistory.push(commandPick.commandId);
 
@@ -316,24 +337,25 @@ export abstract class AbstractCommandsQuickAccessProvider extends PickerQuickAcc
 					}
 				}
 			},
-			trigger: isRecentlyUsed ? (buttonIndex: number, keyMods: IKeyMods): TriggerAction | Promise<TriggerAction> => {
-				// The remove button is now the last button
-				const removeButtonIndex = existingButtons.length;
-				if (buttonIndex === removeButtonIndex) {
-					this.commandsHistory.remove(commandPick.commandId);
-					return TriggerAction.REMOVE_ITEM;
-				}
-				// Handle other buttons (e.g., configure keybinding button)
-				if (commandPick.trigger) {
-					return commandPick.trigger(buttonIndex, keyMods);
-				}
-				return TriggerAction.NO_ACTION;
-			} : commandPick.trigger
+			trigger: isRecentlyUsed
+				? (buttonIndex: number, keyMods: IKeyMods): TriggerAction | Promise<TriggerAction> => {
+						// The remove button is now the last button
+						const removeButtonIndex = existingButtons.length;
+						if (buttonIndex === removeButtonIndex) {
+							this.commandsHistory.remove(commandPick.commandId);
+							return TriggerAction.REMOVE_ITEM;
+						}
+						// Handle other buttons (e.g., configure keybinding button)
+						if (commandPick.trigger) {
+							return commandPick.trigger(buttonIndex, keyMods);
+						}
+						return TriggerAction.NO_ACTION;
+					}
+				: commandPick.trigger
 		};
 	}
 
 	private computeTfIdfScores(commandPicks: readonly ICommandQuickPick[], filter: string, token: CancellationToken): NormalizedTfIdfScore[] {
-
 		// Only (re-)index commands that are new or changed since the last run, the last pick wins for duplicate command IDs
 		const chunks = new Map<string, string>();
 		for (const commandPick of commandPicks) {
@@ -381,7 +403,12 @@ export abstract class AbstractCommandsQuickAccessProvider extends PickerQuickAcc
 	protected abstract getCommandPicks(token: CancellationToken): Promise<Array<ICommandQuickPick>>;
 
 	protected abstract hasAdditionalCommandPicks(filter: string, token: CancellationToken): boolean;
-	protected abstract getAdditionalCommandPicks(allPicks: ICommandQuickPick[], picksSoFar: ICommandQuickPick[], filter: string, token: CancellationToken): Promise<Array<ICommandQuickPick | IQuickPickSeparator>>;
+	protected abstract getAdditionalCommandPicks(
+		allPicks: ICommandQuickPick[],
+		picksSoFar: ICommandQuickPick[],
+		filter: string,
+		token: CancellationToken
+	): Promise<Array<ICommandQuickPick | IQuickPickSeparator>>;
 }
 
 interface ISerializedCommandHistory {
@@ -399,7 +426,6 @@ interface ICommandsQuickAccessConfiguration {
 }
 
 export class CommandsHistory extends Disposable {
-
 	static readonly DEFAULT_COMMANDS_HISTORY_LENGTH = 50;
 
 	private static readonly PREF_KEY_CACHE = 'commandPalette.mru.cache';
@@ -426,14 +452,16 @@ export class CommandsHistory extends Disposable {
 
 	private registerListeners(): void {
 		this._register(this.configurationService.onDidChangeConfiguration(e => this.updateConfiguration(e)));
-		this._register(this.storageService.onWillSaveState(e => {
-			if (e.reason === WillSaveStateReason.SHUTDOWN) {
-				// Commands history is very dynamic and so we limit impact
-				// on storage to only save on shutdown. This helps reduce
-				// the overhead of syncing this data across machines.
-				this.saveState();
-			}
-		}));
+		this._register(
+			this.storageService.onWillSaveState(e => {
+				if (e.reason === WillSaveStateReason.SHUTDOWN) {
+					// Commands history is very dynamic and so we limit impact
+					// on storage to only save on shutdown. This helps reduce
+					// the overhead of syncing this data across machines.
+					this.saveState();
+				}
+			})
+		);
 	}
 
 	private updateConfiguration(e?: IConfigurationChangeEvent): void {
@@ -460,7 +488,7 @@ export class CommandsHistory extends Disposable {
 			}
 		}
 
-		const cache = CommandsHistory.cache = new LRUCache<string, number>(this.configuredCommandsHistoryLength, 1);
+		const cache = (CommandsHistory.cache = new LRUCache<string, number>(this.configuredCommandsHistoryLength, 1));
 		if (serializedCache) {
 			let entries: { key: string; value: number }[];
 			if (serializedCache.usesLRU) {

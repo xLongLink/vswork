@@ -4,7 +4,12 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { EditorOption, IEditorOptions } from '../../../../editor/common/config/editorOptions.js';
-import { EditorAction, EditorContributionInstantiation, EditorExtensionsRegistry, IEditorContributionDescription } from '../../../../editor/browser/editorExtensions.js';
+import {
+	EditorAction,
+	EditorContributionInstantiation,
+	EditorExtensionsRegistry,
+	IEditorContributionDescription
+} from '../../../../editor/browser/editorExtensions.js';
 import { ICodeEditorService } from '../../../../editor/browser/services/codeEditorService.js';
 import { CodeEditorWidget, ICodeEditorWidgetOptions } from '../../../../editor/browser/widget/codeEditor/codeEditorWidget.js';
 import { IContextKeyService, RawContextKey, IContextKey } from '../../../../platform/contextkey/common/contextkey.js';
@@ -67,7 +72,7 @@ export class SimpleCommentEditor extends CodeEditorWidget {
 		@IAccessibilityService accessibilityService: IAccessibilityService,
 		@ILanguageConfigurationService languageConfigurationService: ILanguageConfigurationService,
 		@ILanguageFeaturesService languageFeaturesService: ILanguageFeaturesService,
-		@IUserInteractionService userInteractionService: IUserInteractionService,
+		@IUserInteractionService userInteractionService: IUserInteractionService
 	) {
 		const codeEditorWidgetOptions: ICodeEditorWidgetOptions = {
 			contributions: <IEditorContributionDescription[]>[
@@ -93,7 +98,21 @@ export class SimpleCommentEditor extends CodeEditorWidget {
 			contextMenuId: MenuId.SimpleEditorContext
 		};
 
-		super(domElement, options, codeEditorWidgetOptions, instantiationService, codeEditorService, commandService, scopedContextKeyService, themeService, notificationService, accessibilityService, languageConfigurationService, languageFeaturesService, userInteractionService);
+		super(
+			domElement,
+			options,
+			codeEditorWidgetOptions,
+			instantiationService,
+			codeEditorService,
+			commandService,
+			scopedContextKeyService,
+			themeService,
+			notificationService,
+			accessibilityService,
+			languageConfigurationService,
+			languageFeaturesService,
+			userInteractionService
+		);
 
 		this._commentEditorFocused = ctxCommentEditorFocused.bindTo(scopedContextKeyService);
 		this._commentEditorEmpty = CommentContextKeys.commentIsEmpty.bindTo(scopedContextKeyService);
@@ -160,7 +179,12 @@ export class SimpleCommentEditor extends CodeEditorWidget {
  * @param heightLimit The tallest that the editor may grow, when its thread has less room for it than suits the parent
  * editor, such as a floating thread that is as tall as it can be. The editor stays at least its minimum height.
  */
-export function calculateEditorHeight(parentEditor: LayoutableEditor, editor: ICodeEditor, currentHeight: number, heightLimit = Number.POSITIVE_INFINITY): number {
+export function calculateEditorHeight(
+	parentEditor: LayoutableEditor,
+	editor: ICodeEditor,
+	currentHeight: number,
+	heightLimit = Number.POSITIVE_INFINITY
+): number {
 	const viewModel = editor._getViewModel();
 	if (!viewModel) {
 		return currentHeight;
@@ -173,10 +197,9 @@ export function calculateEditorHeight(parentEditor: LayoutableEditor, editor: IC
 	if (padding.top || padding.bottom) {
 		return clamp(contentHeight + padding.top + padding.bottom, MIN_EDITOR_HEIGHT, maxHeight);
 	}
-	if ((contentHeight > layoutInfo.height) ||
-		(contentHeight < layoutInfo.height && currentHeight > MIN_EDITOR_HEIGHT)) {
+	if (contentHeight > layoutInfo.height || (contentHeight < layoutInfo.height && currentHeight > MIN_EDITOR_HEIGHT)) {
 		const linesToAdd = Math.ceil((contentHeight - layoutInfo.height) / lineHeight);
-		const proposedHeight = layoutInfo.height + (lineHeight * linesToAdd);
+		const proposedHeight = layoutInfo.height + lineHeight * linesToAdd;
 		return clamp(proposedHeight, MIN_EDITOR_HEIGHT, maxHeight);
 	}
 	return currentHeight;

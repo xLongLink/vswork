@@ -22,7 +22,18 @@ import { DesktopLayoutController } from '../../browser/desktopLayoutController.j
 import { EmptyFileEditorInput } from '../../../../../workbench/contrib/sessions/browser/emptyFileEditorInput.js';
 import { SessionChangesEditorInput } from '../../../../../workbench/contrib/sessionChanges/browser/sessionChangesEditorInput.js';
 import { ChatLayoutOwnerKeyRegistry } from '../../browser/chatLayoutOwnerKeys.js';
-import { addPeerChat, createTestHarness, ICreateOptions, ITestLayoutHarness, makePaneComposite, makeQuickChatWithWorkspaceChild, makeSession, makeTestWorkspace, setActiveChat, TestStubEditorInput } from './layoutControllerTestUtils.js';
+import {
+	addPeerChat,
+	createTestHarness,
+	ICreateOptions,
+	ITestLayoutHarness,
+	makePaneComposite,
+	makeQuickChatWithWorkspaceChild,
+	makeSession,
+	makeTestWorkspace,
+	setActiveChat,
+	TestStubEditorInput
+} from './layoutControllerTestUtils.js';
 import { ITestSessionWithChat, withCreatedStatus } from '../../../../../workbench/contrib/sessions/test/browser/sessionHostTestUtils.js';
 
 const SIDE_PANE_COMPOSITION_STORAGE_KEY = 'sessions.chatLayout.sidePaneComposition';
@@ -30,7 +41,6 @@ const SIDE_PANE_PRE_HIDE_COMPOSITION_STORAGE_KEY = 'sessions.chatLayout.sidePane
 const CHAT_LAYOUT_STATE_STORAGE_KEY = 'sessions.singlePane.chatLayoutState';
 
 suite('Chat-owned layout (R1/R5/R8/R13)', () => {
-
 	const store = new DisposableStore();
 	let harness: ITestLayoutHarness;
 
@@ -81,7 +91,7 @@ suite('Chat-owned layout (R1/R5/R8/R13)', () => {
 	function visible(): { readonly editor: boolean; readonly auxiliaryBar: boolean } {
 		return {
 			editor: harness.layoutService.isVisible(Parts.EDITOR_PART, mainWindow),
-			auxiliaryBar: harness.layoutService.isVisible(Parts.AUXILIARYBAR_PART),
+			auxiliaryBar: harness.layoutService.isVisible(Parts.AUXILIARYBAR_PART)
 		};
 	}
 
@@ -98,7 +108,7 @@ suite('Chat-owned layout (R1/R5/R8/R13)', () => {
 			resources: harness.activeGroupEditors.map(editor => editor.resource?.path),
 			active: harness.activeEditorInput?.resource?.path,
 			composition: visible(),
-			panel: harness.layoutService.isVisible(Parts.PANEL_PART),
+			panel: harness.layoutService.isVisible(Parts.PANEL_PART)
 		};
 	}
 
@@ -140,10 +150,14 @@ suite('Chat-owned layout (R1/R5/R8/R13)', () => {
 			setVisible(true, true);
 			await settle();
 			const restored = harness.activeGroupEditors.filter(editor => editor.resource?.scheme === Schemas.file).map(editor => editor.resource?.path);
-			assert.deepStrictEqual({ collapsed, otherFiles, restored }, {
-				collapsed: [], otherFiles: [],
-				restored: mode === 'session-shared' ? [] : ['/collapsed-main-one.txt', '/collapsed-main-two.txt'],
-			});
+			assert.deepStrictEqual(
+				{ collapsed, otherFiles, restored },
+				{
+					collapsed: [],
+					otherFiles: [],
+					restored: mode === 'session-shared' ? [] : ['/collapsed-main-one.txt', '/collapsed-main-two.txt']
+				}
+			);
 		});
 	}
 
@@ -176,14 +190,17 @@ suite('Chat-owned layout (R1/R5/R8/R13)', () => {
 				harness.layoutService.toggleSidePane();
 				await settle();
 				const reopened = visible();
-				assert.deepStrictEqual({ before, transferred, source, reopened }, {
-					before: { composition: { editor: false, auxiliaryBar: false }, preHide: { editor: false, auxiliaryBar: true } },
-					transferred: { composition: { editor: false, auxiliaryBar: false }, preHide: { editor: false, auxiliaryBar: true } },
-					source: sameResource
-						? { composition: { editor: false, auxiliaryBar: false }, preHide: { editor: false, auxiliaryBar: true } }
-						: { composition: undefined, preHide: undefined },
-					reopened: mode === 'chat-shared' ? { editor: true, auxiliaryBar: false } : { editor: true, auxiliaryBar: true },
-				});
+				assert.deepStrictEqual(
+					{ before, transferred, source, reopened },
+					{
+						before: { composition: { editor: false, auxiliaryBar: false }, preHide: { editor: false, auxiliaryBar: true } },
+						transferred: { composition: { editor: false, auxiliaryBar: false }, preHide: { editor: false, auxiliaryBar: true } },
+						source: sameResource
+							? { composition: { editor: false, auxiliaryBar: false }, preHide: { editor: false, auxiliaryBar: true } }
+							: { composition: undefined, preHide: undefined },
+						reopened: mode === 'chat-shared' ? { editor: true, auxiliaryBar: false } : { editor: true, auxiliaryBar: true }
+					}
+				);
 			});
 		}
 
@@ -198,23 +215,49 @@ suite('Chat-owned layout (R1/R5/R8/R13)', () => {
 					const committed = makeSession(URI.parse('session:reload-destination'));
 					const newKey = keys.resolveKey({ sessionResource: committed.resource, chatResource: peerResource }, committed.mainChat.get().resource);
 					const compositionKey = mode === 'chat-shared' ? 'sessions.sharedChatLayout.sidePaneComposition' : SIDE_PANE_COMPOSITION_STORAGE_KEY;
-					const preHideKey = mode === 'chat-shared' ? 'sessions.sharedChatLayout.sidePanePreHideComposition' : SIDE_PANE_PRE_HIDE_COMPOSITION_STORAGE_KEY;
+					const preHideKey =
+						mode === 'chat-shared' ? 'sessions.sharedChatLayout.sidePanePreHideComposition' : SIDE_PANE_PRE_HIDE_COMPOSITION_STORAGE_KEY;
 					const layoutKey = mode === 'chat-shared' ? 'sessions.singlePane.sharedChatLayoutState' : CHAT_LAYOUT_STATE_STORAGE_KEY;
 					const composition = { editor: false, auxiliaryBar: false };
 					const preHide = { editor: true, auxiliaryBar: true };
 					const workingSet = { id: 'persisted-peer', name: 'persisted-peer' };
-					harness.storageService.store(compositionKey, JSON.stringify({ version: 1, entries: [[oldKey.toString(), composition]] }), StorageScope.WORKSPACE, StorageTarget.MACHINE);
-					harness.storageService.store(preHideKey, JSON.stringify({ version: 1, entries: [[oldKey.toString(), preHide]] }), StorageScope.WORKSPACE, StorageTarget.MACHINE);
+					harness.storageService.store(
+						compositionKey,
+						JSON.stringify({ version: 1, entries: [[oldKey.toString(), composition]] }),
+						StorageScope.WORKSPACE,
+						StorageTarget.MACHINE
+					);
+					harness.storageService.store(
+						preHideKey,
+						JSON.stringify({ version: 1, entries: [[oldKey.toString(), preHide]] }),
+						StorageScope.WORKSPACE,
+						StorageTarget.MACHINE
+					);
 					if (!compositionOnly) {
-						harness.storageService.store(layoutKey, JSON.stringify({
-							version: 1, entries: [{
-								sessionResource: oldKey.toString(), editorWorkingSet: workingSet, panelVisible: true, panelViewContainerId: 'view.persisted-peer',
-							}]
-						}), StorageScope.WORKSPACE, StorageTarget.MACHINE);
+						harness.storageService.store(
+							layoutKey,
+							JSON.stringify({
+								version: 1,
+								entries: [
+									{
+										sessionResource: oldKey.toString(),
+										editorWorkingSet: workingSet,
+										panelVisible: true,
+										panelViewContainerId: 'view.persisted-peer'
+									}
+								]
+							}),
+							StorageScope.WORKSPACE,
+							StorageTarget.MACHINE
+						);
 					}
 					const controller = store.add(harness.instaService.createInstance(TestDesktopController));
 					await settle();
-					const retainedBeforeLifecycle = { composition: controller.composition(oldKey), preHide: controller.preHideComposition(oldKey), workingSet: controller.capturedWorkingSet(oldKey) };
+					const retainedBeforeLifecycle = {
+						composition: controller.composition(oldKey),
+						preHide: controller.preHideComposition(oldKey),
+						workingSet: controller.capturedWorkingSet(oldKey)
+					};
 					if (action === 'delete') {
 						harness.onDidDeleteChat.fire({ session, sessionResource: session.resource, chatResource: peerResource });
 					} else if (action === 'archive') {
@@ -225,23 +268,38 @@ suite('Chat-owned layout (R1/R5/R8/R13)', () => {
 					}
 					await settle();
 					const source = {
-						composition: controller.composition(oldKey), preHide: controller.preHideComposition(oldKey),
-						workingSet: controller.capturedWorkingSet(oldKey), panel: controller.capturedPanelVisibility(oldKey), view: controller.capturedPanelView(oldKey),
+						composition: controller.composition(oldKey),
+						preHide: controller.preHideComposition(oldKey),
+						workingSet: controller.capturedWorkingSet(oldKey),
+						panel: controller.capturedPanelVisibility(oldKey),
+						view: controller.capturedPanelView(oldKey)
 					};
 					const destination = {
-						composition: controller.composition(newKey), preHide: controller.preHideComposition(newKey),
-						workingSet: controller.capturedWorkingSet(newKey), panel: controller.capturedPanelVisibility(newKey), view: controller.capturedPanelView(newKey),
+						composition: controller.composition(newKey),
+						preHide: controller.preHideComposition(newKey),
+						workingSet: controller.capturedWorkingSet(newKey),
+						panel: controller.capturedPanelVisibility(newKey),
+						view: controller.capturedPanelView(newKey)
 					};
 					const empty = { composition: undefined, preHide: undefined, workingSet: undefined, panel: undefined, view: undefined };
-					assert.deepStrictEqual({ retainedBeforeLifecycle, source, destination, deletedHandles: harness.deleteWorkingSetCalls }, {
-						retainedBeforeLifecycle: { composition, preHide, workingSet: compositionOnly ? undefined : workingSet },
-						source: empty,
-						destination: action === 'remap' ? {
-							composition, preHide, workingSet: compositionOnly ? undefined : workingSet,
-							panel: compositionOnly ? undefined : true, view: compositionOnly ? undefined : 'view.persisted-peer',
-						} : empty,
-						deletedHandles: action === 'remap' || compositionOnly ? [] : [workingSet.id],
-					});
+					assert.deepStrictEqual(
+						{ retainedBeforeLifecycle, source, destination, deletedHandles: harness.deleteWorkingSetCalls },
+						{
+							retainedBeforeLifecycle: { composition, preHide, workingSet: compositionOnly ? undefined : workingSet },
+							source: empty,
+							destination:
+								action === 'remap'
+									? {
+											composition,
+											preHide,
+											workingSet: compositionOnly ? undefined : workingSet,
+											panel: compositionOnly ? undefined : true,
+											view: compositionOnly ? undefined : 'view.persisted-peer'
+										}
+									: empty,
+							deletedHandles: action === 'remap' || compositionOnly ? [] : [workingSet.id]
+						}
+					);
 				});
 			}
 		}
@@ -251,18 +309,21 @@ suite('Chat-owned layout (R1/R5/R8/R13)', () => {
 		{ editor: false, auxiliaryBar: false },
 		{ editor: true, auxiliaryBar: false },
 		{ editor: false, auxiliaryBar: true },
-		{ editor: true, auxiliaryBar: true },
+		{ editor: true, auxiliaryBar: true }
 	]) {
 		for (const panel of [false, true]) {
 			test(`chat keeps empty Existing defaults hidden: Editor=${composition.editor} Details=${composition.auxiliaryBar} bottom=${panel}`, async () => {
 				const snapshots = [];
 				for (const mode of ['session-shared', 'chat'] as const) {
 					const session = makeSession(URI.parse(`session:defaults-${mode}`));
-					const controller = createDesktopController({
-						chatLayoutMode: mode,
-						sidePaneVisibilityState: { editorVisible: composition.editor, auxiliaryBarVisible: composition.auxiliaryBar },
-						initialPartVisibility: new Map([[Parts.PANEL_PART, panel]]),
-					}, session);
+					const controller = createDesktopController(
+						{
+							chatLayoutMode: mode,
+							sidePaneVisibilityState: { editorVisible: composition.editor, auxiliaryBarVisible: composition.auxiliaryBar },
+							initialPartVisibility: new Map([[Parts.PANEL_PART, panel]])
+						},
+						session
+					);
 					await settle();
 					snapshots.push({ composition: visible(), panel: harness.layoutService.isVisible(Parts.PANEL_PART) });
 					if (mode === 'chat') {
@@ -273,18 +334,22 @@ suite('Chat-owned layout (R1/R5/R8/R13)', () => {
 						await settle();
 						const peerComposition = { editor: false, auxiliaryBar: false };
 						snapshots.push({
-							composition: visible(), panel: harness.layoutService.isVisible(Parts.PANEL_PART),
+							composition: visible(),
+							panel: harness.layoutService.isVisible(Parts.PANEL_PART)
 						});
-						assert.deepStrictEqual({
-							editors: harness.activeGroupEditors.map(editor => editor.resource?.path),
-							savedComposition: controller.composition(controller.ownerKeyFor(session)),
-							savedPanel: controller.capturedPanelVisibility(controller.ownerKeyFor(session)),
-						}, {
-							editors: [],
-							// A peer shown with the side pane closed records no composition.
-							savedComposition: composition.editor && composition.auxiliaryBar ? undefined : composition,
-							savedPanel: panel,
-						});
+						assert.deepStrictEqual(
+							{
+								editors: harness.activeGroupEditors.map(editor => editor.resource?.path),
+								savedComposition: controller.composition(controller.ownerKeyFor(session)),
+								savedPanel: controller.capturedPanelVisibility(controller.ownerKeyFor(session))
+							},
+							{
+								editors: [],
+								// A peer shown with the side pane closed records no composition.
+								savedComposition: composition.editor && composition.auxiliaryBar ? undefined : composition,
+								savedPanel: panel
+							}
+						);
 						assert.deepStrictEqual(visible(), peerComposition);
 					}
 					controller.dispose();
@@ -292,7 +357,7 @@ suite('Chat-owned layout (R1/R5/R8/R13)', () => {
 				assert.deepStrictEqual(snapshots, [
 					{ composition, panel },
 					{ composition: { editor: false, auxiliaryBar: false }, panel },
-					{ composition: { editor: false, auxiliaryBar: false }, panel },
+					{ composition: { editor: false, auxiliaryBar: false }, panel }
 				]);
 			});
 		}
@@ -327,7 +392,7 @@ suite('Chat-owned layout (R1/R5/R8/R13)', () => {
 			{ editor: true, auxiliaryBar: true },
 			{ editor: false, auxiliaryBar: false },
 			{ editor: true, auxiliaryBar: true },
-			{ editor: true, auxiliaryBar: false },
+			{ editor: true, auxiliaryBar: false }
 		];
 		assert.deepStrictEqual(snapshots, [expected, expected]);
 	});
@@ -345,9 +410,14 @@ suite('Chat-owned layout (R1/R5/R8/R13)', () => {
 			const withoutOwner = harness.layoutService.isVisible(Parts.PANEL_PART);
 			harness.activeSessionObs.set(session, undefined);
 			await settle();
-			assert.deepStrictEqual({
-				before, withoutOwner, restored: harness.layoutService.isVisible(Parts.PANEL_PART),
-			}, { before: true, withoutOwner: false, restored: true });
+			assert.deepStrictEqual(
+				{
+					before,
+					withoutOwner,
+					restored: harness.layoutService.isVisible(Parts.PANEL_PART)
+				},
+				{ before: true, withoutOwner: false, restored: true }
+			);
 		});
 	}
 
@@ -368,10 +438,15 @@ suite('Chat-owned layout (R1/R5/R8/R13)', () => {
 		const mainVisibility = harness.layoutService.isVisible(Parts.PANEL_PART);
 		setActiveChat(session, peer);
 		await settle();
-		assert.deepStrictEqual({
-			firstVisit, mainVisibility, peerVisibility: harness.layoutService.isVisible(Parts.PANEL_PART),
-			saved: [controller.capturedPanelVisibility(mainKey), controller.capturedPanelVisibility(peerKey)],
-		}, { firstVisit: true, mainVisibility: true, peerVisibility: false, saved: [true, false] });
+		assert.deepStrictEqual(
+			{
+				firstVisit,
+				mainVisibility,
+				peerVisibility: harness.layoutService.isVisible(Parts.PANEL_PART),
+				saved: [controller.capturedPanelVisibility(mainKey), controller.capturedPanelVisibility(peerKey)]
+			},
+			{ firstVisit: true, mainVisibility: true, peerVisibility: false, saved: [true, false] }
+		);
 	});
 
 	test('draft entry and restore use the same lifecycle for each focused chat', async () => {
@@ -394,16 +469,25 @@ suite('Chat-owned layout (R1/R5/R8/R13)', () => {
 		const restoredMain = visible();
 		setActiveChat(session, peer);
 		await settle();
-		assert.deepStrictEqual({
-			initial, peerInitial, restoredMain, restoredPeer: visible(),
-			saved: [controller.composition(mainKey), controller.composition(peerKey)],
-		}, {
-			initial: { editor: false, auxiliaryBar: true },
-			peerInitial: { editor: false, auxiliaryBar: true },
-			restoredMain: { editor: true, auxiliaryBar: true },
-			restoredPeer: { editor: true, auxiliaryBar: false },
-			saved: [{ editor: true, auxiliaryBar: true }, { editor: true, auxiliaryBar: false }],
-		});
+		assert.deepStrictEqual(
+			{
+				initial,
+				peerInitial,
+				restoredMain,
+				restoredPeer: visible(),
+				saved: [controller.composition(mainKey), controller.composition(peerKey)]
+			},
+			{
+				initial: { editor: false, auxiliaryBar: true },
+				peerInitial: { editor: false, auxiliaryBar: true },
+				restoredMain: { editor: true, auxiliaryBar: true },
+				restoredPeer: { editor: true, auxiliaryBar: false },
+				saved: [
+					{ editor: true, auxiliaryBar: true },
+					{ editor: true, auxiliaryBar: false }
+				]
+			}
+		);
 	});
 
 	for (const crossSession of [false, true]) {
@@ -413,7 +497,7 @@ suite('Chat-owned layout (R1/R5/R8/R13)', () => {
 			const otherWorkspace = {
 				...first.workspace.get()!,
 				uri: URI.file('/other'),
-				folders: [{ ...first.workspace.get()!.folders[0], root: URI.file('/other'), workingDirectory: URI.file('/other') }],
+				folders: [{ ...first.workspace.get()!.folders[0], root: URI.file('/other'), workingDirectory: URI.file('/other') }]
 			};
 			const second = crossSession ? makeSession(URI.parse('session:shared-b'), { workspace: otherWorkspace }) : first;
 			const peer = crossSession ? second.mainChat.get() : addPeerChat(first, URI.parse('chat:shared-peer'));
@@ -436,7 +520,10 @@ suite('Chat-owned layout (R1/R5/R8/R13)', () => {
 			}
 			await settle();
 			assert.deepStrictEqual(editorState(), {
-				resources: [], active: undefined, composition: { editor: true, auxiliaryBar: true }, panel: true,
+				resources: [],
+				active: undefined,
+				composition: { editor: true, auxiliaryBar: true },
+				panel: true
 			});
 			openOrdinaryEditors('b');
 			controller.toggleDetails();
@@ -453,14 +540,19 @@ suite('Chat-owned layout (R1/R5/R8/R13)', () => {
 				setActiveChat(first, first.mainChat.get());
 			}
 			await settle();
-			assert.deepStrictEqual({
-				...editorState(),
-				views: [controller.capturedPanelView(firstKey), controller.capturedPanelView(secondKey)],
-			}, {
-				resources: ['/a-one.txt', '/a-two.txt'], active: '/a-two.txt',
-				composition: { editor: true, auxiliaryBar: false }, panel: false,
-				views: ['view.a', 'view.b'],
-			});
+			assert.deepStrictEqual(
+				{
+					...editorState(),
+					views: [controller.capturedPanelView(firstKey), controller.capturedPanelView(secondKey)]
+				},
+				{
+					resources: ['/a-one.txt', '/a-two.txt'],
+					active: '/a-two.txt',
+					composition: { editor: true, auxiliaryBar: false },
+					panel: false,
+					views: ['view.a', 'view.b']
+				}
+			);
 			harness.layoutService.setPartHidden(false, Parts.PANEL_PART);
 			await settle();
 			assert.strictEqual(harness.openPaneCompositeCalls.at(-1)?.id, 'view.a');
@@ -471,7 +563,7 @@ suite('Chat-owned layout (R1/R5/R8/R13)', () => {
 		{ editor: false, auxiliaryBar: false },
 		{ editor: true, auxiliaryBar: false },
 		{ editor: false, auxiliaryBar: true },
-		{ editor: true, auxiliaryBar: true },
+		{ editor: true, auxiliaryBar: true }
 	]) {
 		test(`shared first peer preserves Editor=${composition.editor} Details=${composition.auxiliaryBar} and close/reopen uses global last-open`, async () => {
 			createDesktopController({ chatLayoutMode: 'chat-shared' });
@@ -485,7 +577,10 @@ suite('Chat-owned layout (R1/R5/R8/R13)', () => {
 			setActiveChat(session, peer);
 			await settle();
 			assert.deepStrictEqual(editorState(), {
-				resources: [], active: undefined, composition, panel: !composition.editor,
+				resources: [],
+				active: undefined,
+				composition,
+				panel: !composition.editor
 			});
 			if (composition.editor || composition.auxiliaryBar) {
 				harness.layoutService.toggleSidePane();
@@ -511,16 +606,20 @@ suite('Chat-owned layout (R1/R5/R8/R13)', () => {
 			await settle();
 			setActiveChat(session, peer);
 			await settle();
-			assert.deepStrictEqual({
-				composition: visible(),
-				ordinaryEditors: harness.activeGroupEditors.filter(editor => editor.resource?.scheme === Schemas.file).map(editor => editor.resource?.path),
-			}, { composition, ordinaryEditors: [] });
+			assert.deepStrictEqual(
+				{
+					composition: visible(),
+					ordinaryEditors: harness.activeGroupEditors.filter(editor => editor.resource?.scheme === Schemas.file).map(editor => editor.resource?.path)
+				},
+				{ composition, ordinaryEditors: [] }
+			);
 		});
 
 		test(`chat settled managed tabs keep empty first-peer defaults hidden for Editor=${composition.editor} Details=${composition.auxiliaryBar}`, async () => {
 			createDesktopController({
-				chatLayoutMode: 'chat', activateAux: true,
-				sidePaneVisibilityState: { editorVisible: composition.editor, auxiliaryBarVisible: composition.auxiliaryBar },
+				chatLayoutMode: 'chat',
+				activateAux: true,
+				sidePaneVisibilityState: { editorVisible: composition.editor, auxiliaryBarVisible: composition.auxiliaryBar }
 			});
 			const session = makeSession(URI.parse('session:managed-chat'));
 			const peer = addPeerChat(session, URI.parse('chat:managed-chat'));
@@ -531,10 +630,13 @@ suite('Chat-owned layout (R1/R5/R8/R13)', () => {
 			await settle();
 			setActiveChat(session, peer);
 			await settle();
-			assert.deepStrictEqual({
-				composition: visible(),
-				ordinaryEditors: harness.activeGroupEditors.filter(editor => editor.resource?.scheme === Schemas.file).map(editor => editor.resource?.path),
-			}, { composition: { editor: false, auxiliaryBar: false }, ordinaryEditors: [] });
+			assert.deepStrictEqual(
+				{
+					composition: visible(),
+					ordinaryEditors: harness.activeGroupEditors.filter(editor => editor.resource?.scheme === Schemas.file).map(editor => editor.resource?.path)
+				},
+				{ composition: { editor: false, auxiliaryBar: false }, ordinaryEditors: [] }
+			);
 		});
 	}
 
@@ -549,7 +651,7 @@ suite('Chat-owned layout (R1/R5/R8/R13)', () => {
 		await settle();
 		for (const transient of [
 			makeSession(URI.parse('session:draft'), { status: SessionStatus.Untitled, isCreated: false }),
-			makeSession(URI.parse('session:quick'), { isQuickChat: true }),
+			makeSession(URI.parse('session:quick'), { isQuickChat: true })
 		]) {
 			harness.activeSessionObs.set(transient, undefined);
 			await settle();
@@ -558,9 +660,13 @@ suite('Chat-owned layout (R1/R5/R8/R13)', () => {
 			await settle();
 			harness.activeSessionObs.set(existing, undefined);
 			await settle();
-			assert.deepStrictEqual({ composition: visible(), panel: harness.layoutService.isVisible(Parts.PANEL_PART) }, {
-				composition: { editor: true, auxiliaryBar: false }, panel: true,
-			});
+			assert.deepStrictEqual(
+				{ composition: visible(), panel: harness.layoutService.isVisible(Parts.PANEL_PART) },
+				{
+					composition: { editor: true, auxiliaryBar: false },
+					panel: true
+				}
+			);
 		}
 		const draft = makeSession(URI.parse('session:promotion'), { isCreated: false });
 		harness.activeSessionObs.set(draft, undefined);
@@ -578,9 +684,13 @@ suite('Chat-owned layout (R1/R5/R8/R13)', () => {
 		await settle();
 		harness.onDidDeleteChat.fire({ session: existing, sessionResource: existing.resource, chatResource: existing.mainChat.get().resource });
 		await settle();
-		assert.deepStrictEqual({ composition: visible(), panel: harness.layoutService.isVisible(Parts.PANEL_PART) }, {
-			composition: { editor: true, auxiliaryBar: false }, panel: true,
-		});
+		assert.deepStrictEqual(
+			{ composition: visible(), panel: harness.layoutService.isVisible(Parts.PANEL_PART) },
+			{
+				composition: { editor: true, auxiliaryBar: false },
+				panel: true
+			}
+		);
 	});
 
 	test('shared phone suspension preserves global preferences and resumes the focused owner', async () => {
@@ -602,7 +712,10 @@ suite('Chat-owned layout (R1/R5/R8/R13)', () => {
 		harness.chatLayoutIsPhoneObs.set(false, undefined);
 		await settle();
 		assert.deepStrictEqual(editorState(), {
-			resources: [], active: undefined, composition: { editor: true, auxiliaryBar: false }, panel: true,
+			resources: [],
+			active: undefined,
+			composition: { editor: true, auxiliaryBar: false },
+			panel: true
 		});
 	});
 
@@ -618,7 +731,11 @@ suite('Chat-owned layout (R1/R5/R8/R13)', () => {
 				await settle();
 				const isCreated = observableValue('created', quick);
 				const isQuickChat = observableValue('quick', quick);
-				const transient = { ...makeSession(URI.parse('session:conversion-transient'), { isQuickChat: quick }), ...withCreatedStatus(isCreated), isQuickChat };
+				const transient = {
+					...makeSession(URI.parse('session:conversion-transient'), { isQuickChat: quick }),
+					...withCreatedStatus(isCreated),
+					isQuickChat
+				};
 				harness.visibleSessionsObs.set(multiple ? [existing, transient] : [transient], undefined);
 				harness.activeSessionObs.set(transient, undefined);
 				await settle();
@@ -634,9 +751,13 @@ suite('Chat-owned layout (R1/R5/R8/R13)', () => {
 					isCreated.set(true, undefined);
 				}
 				await settle();
-				assert.deepStrictEqual({ composition: visible(), panel: harness.layoutService.isVisible(Parts.PANEL_PART) }, {
-					composition: { editor: true, auxiliaryBar: false }, panel: true,
-				});
+				assert.deepStrictEqual(
+					{ composition: visible(), panel: harness.layoutService.isVisible(Parts.PANEL_PART) },
+					{
+						composition: { editor: true, auxiliaryBar: false },
+						panel: true
+					}
+				);
 			});
 		}
 	}
@@ -644,7 +765,7 @@ suite('Chat-owned layout (R1/R5/R8/R13)', () => {
 	for (const mode of ['chat', 'chat-shared'] as const) {
 		test(`${mode}: switching between a workspace child of a quick chat and the quick chat swaps their own compositions`, async () => {
 			createDesktopController({ chatLayoutMode: mode });
-			harness.onApplyWorkingSet = () => harness.editorGroupsHaveContent = harness.activeGroupEditors.length > 0;
+			harness.onApplyWorkingSet = () => (harness.editorGroupsHaveContent = harness.activeGroupEditors.length > 0);
 			const { session, parent, child } = makeQuickChatWithWorkspaceChild();
 			setActiveChat(session, child);
 			harness.activeSessionObs.set(session, undefined);
@@ -659,10 +780,18 @@ suite('Chat-owned layout (R1/R5/R8/R13)', () => {
 			setActiveChat(session, child);
 			await settle();
 
-			assert.deepStrictEqual({ parentShown, childShownAgain: editorState() }, {
-				parentShown: { resources: [], active: undefined, composition: { editor: false, auxiliaryBar: false }, panel: false },
-				childShownAgain: { resources: ['/child-one.txt', '/child-two.txt'], active: '/child-two.txt', composition: { editor: mode === 'chat', auxiliaryBar: false }, panel: false },
-			});
+			assert.deepStrictEqual(
+				{ parentShown, childShownAgain: editorState() },
+				{
+					parentShown: { resources: [], active: undefined, composition: { editor: false, auxiliaryBar: false }, panel: false },
+					childShownAgain: {
+						resources: ['/child-one.txt', '/child-two.txt'],
+						active: '/child-two.txt',
+						composition: { editor: mode === 'chat', auxiliaryBar: false },
+						panel: false
+					}
+				}
+			);
 		});
 	}
 
@@ -679,7 +808,10 @@ suite('Chat-owned layout (R1/R5/R8/R13)', () => {
 		setActiveChat(session, peer);
 		await settle();
 		assert.deepStrictEqual(editorState(), {
-			resources: [], active: undefined, composition: { editor: false, auxiliaryBar: false }, panel: true,
+			resources: [],
+			active: undefined,
+			composition: { editor: false, auxiliaryBar: false },
+			panel: true
 		});
 		openOrdinaryEditors('peer');
 		setVisible(true, false);
@@ -687,7 +819,10 @@ suite('Chat-owned layout (R1/R5/R8/R13)', () => {
 		setActiveChat(session, session.mainChat.get());
 		await settle();
 		assert.deepStrictEqual(editorState(), {
-			resources: ['/main-one.txt', '/main-two.txt'], active: '/main-two.txt', composition: { editor: true, auxiliaryBar: true }, panel: true,
+			resources: ['/main-one.txt', '/main-two.txt'],
+			active: '/main-two.txt',
+			composition: { editor: true, auxiliaryBar: true },
+			panel: true
 		});
 	});
 
@@ -715,9 +850,9 @@ suite('Chat-owned layout (R1/R5/R8/R13)', () => {
 		harness.layoutService.setPartHidden(false, Parts.PANEL_PART);
 		await settle();
 		storage.testEmitWillSaveState(WillSaveStateReason.SHUTDOWN);
-		const perChatBefore = [
-			SIDE_PANE_COMPOSITION_STORAGE_KEY, SIDE_PANE_PRE_HIDE_COMPOSITION_STORAGE_KEY, CHAT_LAYOUT_STATE_STORAGE_KEY,
-		].map(key => storage.get(key, StorageScope.WORKSPACE));
+		const perChatBefore = [SIDE_PANE_COMPOSITION_STORAGE_KEY, SIDE_PANE_PRE_HIDE_COMPOSITION_STORAGE_KEY, CHAT_LAYOUT_STATE_STORAGE_KEY].map(key =>
+			storage.get(key, StorageScope.WORKSPACE)
+		);
 
 		await reload('chat-shared');
 		setVisible(true, false);
@@ -727,35 +862,57 @@ suite('Chat-owned layout (R1/R5/R8/R13)', () => {
 		await settle();
 		storage.testEmitWillSaveState(WillSaveStateReason.SHUTDOWN);
 		const sharedBefore = [
-			'sessions.sharedChatLayout.sidePaneComposition', 'sessions.sharedChatLayout.sidePanePreHideComposition', 'sessions.singlePane.sharedChatLayoutState',
+			'sessions.sharedChatLayout.sidePaneComposition',
+			'sessions.sharedChatLayout.sidePanePreHideComposition',
+			'sessions.singlePane.sharedChatLayoutState'
 		].map(key => storage.get(key, StorageScope.WORKSPACE));
 		await reload('chat-shared');
-		assert.deepStrictEqual({ composition: visible(), panel: harness.layoutService.isVisible(Parts.PANEL_PART) }, {
-			composition: { editor: false, auxiliaryBar: false }, panel: false,
-		});
+		assert.deepStrictEqual(
+			{ composition: visible(), panel: harness.layoutService.isVisible(Parts.PANEL_PART) },
+			{
+				composition: { editor: false, auxiliaryBar: false },
+				panel: false
+			}
+		);
 		setActiveChat(session, session.mainChat.get());
 		await settle();
 		harness.sidePaneStateBeforeHide = { editor: false, auxiliaryBar: true };
 		harness.layoutService.toggleSidePane();
 		await settle();
 		assert.deepStrictEqual(visible(), { editor: true, auxiliaryBar: false });
-		assert.deepStrictEqual([
-			SIDE_PANE_COMPOSITION_STORAGE_KEY, SIDE_PANE_PRE_HIDE_COMPOSITION_STORAGE_KEY, CHAT_LAYOUT_STATE_STORAGE_KEY,
-		].map(key => storage.get(key, StorageScope.WORKSPACE)), perChatBefore);
+		assert.deepStrictEqual(
+			[SIDE_PANE_COMPOSITION_STORAGE_KEY, SIDE_PANE_PRE_HIDE_COMPOSITION_STORAGE_KEY, CHAT_LAYOUT_STATE_STORAGE_KEY].map(key =>
+				storage.get(key, StorageScope.WORKSPACE)
+			),
+			perChatBefore
+		);
 		const sharedAfterReopen = storage.get('sessions.sharedChatLayout.sidePaneComposition', StorageScope.WORKSPACE);
 
 		await reload('chat');
-		assert.deepStrictEqual({ composition: visible(), panel: harness.layoutService.isVisible(Parts.PANEL_PART) }, {
-			composition: { editor: false, auxiliaryBar: false }, panel: false,
-		});
+		assert.deepStrictEqual(
+			{ composition: visible(), panel: harness.layoutService.isVisible(Parts.PANEL_PART) },
+			{
+				composition: { editor: false, auxiliaryBar: false },
+				panel: false
+			}
+		);
 		setActiveChat(session, peer);
 		await settle();
-		assert.deepStrictEqual({ composition: visible(), panel: harness.layoutService.isVisible(Parts.PANEL_PART) }, {
-			composition: { editor: false, auxiliaryBar: false }, panel: true,
-		});
-		assert.deepStrictEqual([
-			'sessions.sharedChatLayout.sidePaneComposition', 'sessions.sharedChatLayout.sidePanePreHideComposition', 'sessions.singlePane.sharedChatLayoutState',
-		].map(key => storage.get(key, StorageScope.WORKSPACE)), [sharedAfterReopen, ...sharedBefore.slice(1)]);
+		assert.deepStrictEqual(
+			{ composition: visible(), panel: harness.layoutService.isVisible(Parts.PANEL_PART) },
+			{
+				composition: { editor: false, auxiliaryBar: false },
+				panel: true
+			}
+		);
+		assert.deepStrictEqual(
+			[
+				'sessions.sharedChatLayout.sidePaneComposition',
+				'sessions.sharedChatLayout.sidePanePreHideComposition',
+				'sessions.singlePane.sharedChatLayoutState'
+			].map(key => storage.get(key, StorageScope.WORKSPACE)),
+			[sharedAfterReopen, ...sharedBefore.slice(1)]
+		);
 	});
 
 	test('[R1] disabled: a same-session chat switch never affects the shared composition', async () => {
@@ -781,10 +938,12 @@ suite('Chat-owned layout (R1/R5/R8/R13)', () => {
 	});
 
 	test('[R-seed] enabling chat layout for the first time inherits the existing per-session state from the disabled key, and leaves it intact', async () => {
-		const layoutState = [{
-			sessionResource: 'session:a',
-			editorWorkingSet: { id: 'ws-1', name: 'ws-1' },
-		}];
+		const layoutState = [
+			{
+				sessionResource: 'session:a',
+				editorWorkingSet: { id: 'ws-1', name: 'ws-1' }
+			}
+		];
 		createDesktopController({ chatLayoutMode: 'chat', layoutState });
 		await settle();
 
@@ -800,14 +959,16 @@ suite('Chat-owned layout (R1/R5/R8/R13)', () => {
 
 		const legacyRaw = harness.storageService.get('sessions.singlePane.layoutState', StorageScope.WORKSPACE);
 		assert.notStrictEqual(legacyRaw, undefined, 'the legacy disabled-mode key must survive the one-time copy-forward read');
-		assert.deepStrictEqual(JSON.parse(legacyRaw!), layoutState, 'the legacy key\'s content must be unchanged by the read');
+		assert.deepStrictEqual(JSON.parse(legacyRaw!), layoutState, `the legacy key's content must be unchanged by the read`);
 	});
 
 	test('[R-seed] a peer chat does not inherit the legacy session-keyed working set on its first visit', async () => {
-		const layoutState = [{
-			sessionResource: 'session:a',
-			editorWorkingSet: { id: 'ws-1', name: 'ws-1' },
-		}];
+		const layoutState = [
+			{
+				sessionResource: 'session:a',
+				editorWorkingSet: { id: 'ws-1', name: 'ws-1' }
+			}
+		];
 		createDesktopController({ useModal: 'some', chatLayoutMode: 'chat', layoutState });
 		await settle();
 
@@ -820,18 +981,16 @@ suite('Chat-owned layout (R1/R5/R8/R13)', () => {
 		setActiveChat(session, peer);
 		await settle();
 
-		assert.deepStrictEqual(
-			harness.applyWorkingSetCalls,
-			['empty'],
-			'a peer chat\'s first visit must not inherit the legacy session-keyed working set'
-		);
+		assert.deepStrictEqual(harness.applyWorkingSetCalls, ['empty'], `a peer chat's first visit must not inherit the legacy session-keyed working set`);
 	});
 
-	test('[R-seed] a fresh controller restores a saved peer chat\'s own composition, working set and panel view, without pruning its entry or touching the main chat\'s legacy state', async () => {
-		const layoutState = [{
-			sessionResource: 'session:a',
-			editorWorkingSet: { id: 'ws-legacy', name: 'ws-legacy' },
-		}];
+	test(`[R-seed] a fresh controller restores a saved peer chat's own composition, working set and panel view, without pruning its entry or touching the main chat's legacy state`, async () => {
+		const layoutState = [
+			{
+				sessionResource: 'session:a',
+				editorWorkingSet: { id: 'ws-legacy', name: 'ws-legacy' }
+			}
+		];
 		harness = createTestHarness(store, { desktopLayout: true, workspaceFolders: [{ uri: URI.file('/repo') }], chatLayoutMode: 'chat', layoutState });
 		const firstRunStore = new DisposableStore();
 		const controllerA = firstRunStore.add(harness.instaService.createInstance(TestDesktopController));
@@ -840,7 +999,11 @@ suite('Chat-owned layout (R1/R5/R8/R13)', () => {
 		const peer = addPeerChat(session, URI.parse('chat:peer'));
 		harness.activeSessionObs.set(session, undefined);
 		await settle();
-		assert.deepStrictEqual(harness.applyWorkingSetCalls, [{ id: 'ws-legacy', name: 'ws-legacy' }], 'the main chat must still inherit the legacy session-keyed working set exactly once');
+		assert.deepStrictEqual(
+			harness.applyWorkingSetCalls,
+			[{ id: 'ws-legacy', name: 'ws-legacy' }],
+			'the main chat must still inherit the legacy session-keyed working set exactly once'
+		);
 
 		setActiveChat(session, peer);
 		await settle();
@@ -855,7 +1018,7 @@ suite('Chat-owned layout (R1/R5/R8/R13)', () => {
 		const peerKey = controllerA.ownerKeyFor(session);
 		harness.storageService.testEmitWillSaveState(WillSaveStateReason.SHUTDOWN);
 		const peerWorkingSetName = harness.saveWorkingSetCalls.at(-1);
-		assert.notStrictEqual(peerWorkingSetName, undefined, 'the peer chat\'s own editor working set must be captured while it is the active chat');
+		assert.notStrictEqual(peerWorkingSetName, undefined, `the peer chat's own editor working set must be captured while it is the active chat`);
 
 		setActiveChat(session, session.mainChat.get());
 		await settle();
@@ -863,7 +1026,11 @@ suite('Chat-owned layout (R1/R5/R8/R13)', () => {
 		const legacyRawBefore = harness.storageService.get('sessions.singlePane.layoutState', StorageScope.WORKSPACE);
 		assert.notStrictEqual(legacyRawBefore, undefined, 'the legacy session-keyed key must still exist after a peer chat is visited and switched away from');
 		const chatLayoutStateRaw = harness.storageService.get(CHAT_LAYOUT_STATE_STORAGE_KEY, StorageScope.WORKSPACE);
-		assert.notStrictEqual(chatLayoutStateRaw, undefined, 'the peer chat\'s own working set and panel view must be serialized under the per-chat key before reconstructing storage');
+		assert.notStrictEqual(
+			chatLayoutStateRaw,
+			undefined,
+			`the peer chat's own working set and panel view must be serialized under the per-chat key before reconstructing storage`
+		);
 		const compositionRaw = harness.storageService.get(SIDE_PANE_COMPOSITION_STORAGE_KEY, StorageScope.WORKSPACE);
 		firstRunStore.dispose();
 
@@ -892,36 +1059,44 @@ suite('Chat-owned layout (R1/R5/R8/R13)', () => {
 		assert.deepStrictEqual(
 			{ editor: harness.layoutService.isVisible(Parts.EDITOR_PART, mainWindow), auxiliaryBar: harness.layoutService.isVisible(Parts.AUXILIARYBAR_PART) },
 			{ editor: true, auxiliaryBar: true },
-			'a fresh controller must restore the saved peer chat\'s own composition, independent of the main chat'
+			`a fresh controller must restore the saved peer chat's own composition, independent of the main chat`
 		);
 		assert.deepStrictEqual(
 			harness.applyWorkingSetCalls,
 			[{ id: peerWorkingSetName, name: peerWorkingSetName }],
-			'a fresh controller must restore the saved peer chat\'s own distinct editor working set'
+			`a fresh controller must restore the saved peer chat's own distinct editor working set`
 		);
 		assert.deepStrictEqual(
 			harness.activeGroupEditors.map(editor => editor.resource?.toString()),
 			[URI.file('/peer-a.txt').toString(), URI.file('/peer-b.txt').toString()],
-			'a fresh controller restoring the peer\'s working set must reopen its exact saved editor resources, not just replay an opaque working-set id'
+			`a fresh controller restoring the peer's working set must reopen its exact saved editor resources, not just replay an opaque working-set id`
 		);
+		assert.strictEqual(editorState().active, '/peer-b.txt', `a fresh controller restoring the peer's working set must also restore its own active tab`);
 		assert.strictEqual(
-			editorState().active,
-			'/peer-b.txt',
-			'a fresh controller restoring the peer\'s working set must also restore its own active tab'
+			harness.layoutService.isVisible(Parts.PANEL_PART),
+			true,
+			`the peer's own persisted bottomVisible must be restored once it becomes the active chat`
 		);
-		assert.strictEqual(harness.layoutService.isVisible(Parts.PANEL_PART), true, 'the peer\'s own persisted bottomVisible must be restored once it becomes the active chat');
 		assert.deepStrictEqual(
 			harness.openPaneCompositeCalls,
 			[{ id: 'view.peer', location: ViewContainerLocation.Panel }],
-			'restoring the peer\'s persisted bottomVisible must also restore its own panel view, not force it open merely to restore it'
+			`restoring the peer's persisted bottomVisible must also restore its own panel view, not force it open merely to restore it`
 		);
-		assert.notStrictEqual(controllerB.composition(peerKey), undefined, 'the peer\'s composition catalog entry must not be pruned by a fresh controller restoring the main chat first');
+		assert.notStrictEqual(
+			controllerB.composition(peerKey),
+			undefined,
+			`the peer's composition catalog entry must not be pruned by a fresh controller restoring the main chat first`
+		);
 
 		const legacyRawAfter = harness.storageService.get('sessions.singlePane.layoutState', StorageScope.WORKSPACE);
-		assert.deepStrictEqual(legacyRawAfter, legacyRawBefore, 'restoring a saved peer chat on a fresh controller must not touch the legacy session-keyed key');
+		assert.deepStrictEqual(
+			legacyRawAfter,
+			legacyRawBefore,
+			'restoring a saved peer chat on a fresh controller must not touch the legacy session-keyed key'
+		);
 	});
 
-	test('[R7] a fresh controller restores a saved peer chat\'s own bottomVisible independently of the main chat and of its panel view', async () => {
+	test(`[R7] a fresh controller restores a saved peer chat's own bottomVisible independently of the main chat and of its panel view`, async () => {
 		harness = createTestHarness(store, { desktopLayout: true, workspaceFolders: [{ uri: URI.file('/repo') }], chatLayoutMode: 'chat' });
 		const firstRunStore = new DisposableStore();
 		const controllerA = firstRunStore.add(harness.instaService.createInstance(TestDesktopController));
@@ -944,8 +1119,15 @@ suite('Chat-owned layout (R1/R5/R8/R13)', () => {
 
 		harness.storageService.testEmitWillSaveState(WillSaveStateReason.SHUTDOWN);
 		const chatLayoutStateRaw = harness.storageService.get(CHAT_LAYOUT_STATE_STORAGE_KEY, StorageScope.WORKSPACE);
-		assert.notStrictEqual(chatLayoutStateRaw, undefined, 'the peer chat\'s own bottomVisible must be serialized under the per-chat key before reconstructing storage');
-		assert.ok((JSON.parse(chatLayoutStateRaw!) as { entries: { panelVisible?: boolean }[] }).entries.some(entry => entry.panelVisible === true), 'the serialized per-chat entries must include the peer\'s captured panelVisible');
+		assert.notStrictEqual(
+			chatLayoutStateRaw,
+			undefined,
+			`the peer chat's own bottomVisible must be serialized under the per-chat key before reconstructing storage`
+		);
+		assert.ok(
+			(JSON.parse(chatLayoutStateRaw!) as { entries: { panelVisible?: boolean }[] }).entries.some(entry => entry.panelVisible === true),
+			`the serialized per-chat entries must include the peer's captured panelVisible`
+		);
 		firstRunStore.dispose();
 
 		const reconstructedStorageService = store.add(new TestStorageService());
@@ -960,21 +1142,33 @@ suite('Chat-owned layout (R1/R5/R8/R13)', () => {
 
 		harness.activeSessionObs.set(session, undefined);
 		await settle();
-		assert.strictEqual(harness.partVisibility.get(Parts.PANEL_PART), false, 'the main chat has no saved bottomVisible and must stay hidden on a fresh restart');
-		assert.strictEqual(controllerB.capturedPanelVisibility(peerKey), true, 'the peer\'s own persisted bottomVisible must be loaded from storage even before it becomes the active chat, like its other per-chat state');
+		assert.strictEqual(
+			harness.partVisibility.get(Parts.PANEL_PART),
+			false,
+			'the main chat has no saved bottomVisible and must stay hidden on a fresh restart'
+		);
+		assert.strictEqual(
+			controllerB.capturedPanelVisibility(peerKey),
+			true,
+			`the peer's own persisted bottomVisible must be loaded from storage even before it becomes the active chat, like its other per-chat state`
+		);
 
 		setActiveChat(session, peer);
 		await settle();
 
-		assert.strictEqual(harness.partVisibility.get(Parts.PANEL_PART), true, 'switching to the saved peer chat on a fresh controller must restore its own persisted bottomVisible, independent of the main chat');
+		assert.strictEqual(
+			harness.partVisibility.get(Parts.PANEL_PART),
+			true,
+			'switching to the saved peer chat on a fresh controller must restore its own persisted bottomVisible, independent of the main chat'
+		);
 		assert.deepStrictEqual(
 			harness.openPaneCompositeCalls,
 			[{ id: 'view.peer', location: ViewContainerLocation.Panel }],
-			'restoring bottomVisible must independently also restore the peer\'s own panel view, not just reveal the panel'
+			`restoring bottomVisible must independently also restore the peer's own panel view, not just reveal the panel`
 		);
 	});
 
-	test('[R7] a fresh controller keeps a saved peer\'s hidden bottom hidden without opening its remembered view, then restores that exact view once the bottom is shown', async () => {
+	test(`[R7] a fresh controller keeps a saved peer's hidden bottom hidden without opening its remembered view, then restores that exact view once the bottom is shown`, async () => {
 		harness = createTestHarness(store, { desktopLayout: true, workspaceFolders: [{ uri: URI.file('/repo') }], chatLayoutMode: 'chat' });
 		const firstRunStore = new DisposableStore();
 		const controllerA = firstRunStore.add(harness.instaService.createInstance(TestDesktopController));
@@ -994,13 +1188,18 @@ suite('Chat-owned layout (R1/R5/R8/R13)', () => {
 		harness.onDidChangePartVisibility.fire({ partId: Parts.PANEL_PART, visible: false });
 		await settle();
 		const peerKey = controllerA.ownerKeyFor(session);
-		assert.strictEqual(controllerA.capturedPanelView(peerKey), 'view.custom', 'the peer\'s own remembered view must survive re-hiding the panel');
+		assert.strictEqual(controllerA.capturedPanelView(peerKey), 'view.custom', `the peer's own remembered view must survive re-hiding the panel`);
 
 		setActiveChat(session, session.mainChat.get());
 		await settle();
 		harness.storageService.testEmitWillSaveState(WillSaveStateReason.SHUTDOWN);
 		const chatLayoutStateRaw = harness.storageService.get(CHAT_LAYOUT_STATE_STORAGE_KEY, StorageScope.WORKSPACE);
-		assert.ok((JSON.parse(chatLayoutStateRaw!) as { entries: { panelVisible?: boolean; panelViewContainerId?: string }[] }).entries.some(entry => entry.panelVisible === false && entry.panelViewContainerId === 'view.custom'), 'the serialized per-chat entry must keep bottomVisible false alongside its remembered view, not discard either');
+		assert.ok(
+			(JSON.parse(chatLayoutStateRaw!) as { entries: { panelVisible?: boolean; panelViewContainerId?: string }[] }).entries.some(
+				entry => entry.panelVisible === false && entry.panelViewContainerId === 'view.custom'
+			),
+			'the serialized per-chat entry must keep bottomVisible false alongside its remembered view, not discard either'
+		);
 		firstRunStore.dispose();
 
 		const reconstructedStorageService = store.add(new TestStorageService());
@@ -1018,9 +1217,17 @@ suite('Chat-owned layout (R1/R5/R8/R13)', () => {
 		setActiveChat(session, peer);
 		await settle();
 
-		assert.strictEqual(harness.partVisibility.get(Parts.PANEL_PART), false, 'a fresh controller restoring a peer whose bottom was saved hidden must keep it hidden, not open it to restore the view');
+		assert.strictEqual(
+			harness.partVisibility.get(Parts.PANEL_PART),
+			false,
+			'a fresh controller restoring a peer whose bottom was saved hidden must keep it hidden, not open it to restore the view'
+		);
 		assert.deepStrictEqual(harness.openPaneCompositeCalls, [], 'the remembered view must not be opened while the bottom stays hidden');
-		assert.strictEqual(controllerB.capturedPanelView(peerKey), 'view.custom', 'the peer\'s remembered view must still be loaded from storage even while the bottom is hidden');
+		assert.strictEqual(
+			controllerB.capturedPanelView(peerKey),
+			'view.custom',
+			`the peer's remembered view must still be loaded from storage even while the bottom is hidden`
+		);
 
 		harness.layoutService.setPartHidden(false, Parts.PANEL_PART);
 		harness.onDidChangePartVisibility.fire({ partId: Parts.PANEL_PART, visible: true });
@@ -1029,63 +1236,94 @@ suite('Chat-owned layout (R1/R5/R8/R13)', () => {
 		assert.deepStrictEqual(
 			harness.openPaneCompositeCalls,
 			[{ id: 'view.custom', location: ViewContainerLocation.Panel }],
-			'showing the bottom after a fresh restart must restore the peer\'s exact remembered view that survived reconstruction'
+			`showing the bottom after a fresh restart must restore the peer's exact remembered view that survived reconstruction`
 		);
 	});
 
 	test('[R7] a well-formed entry followed by a malformed entry discards the whole saved layout record rather than half-applying it', async () => {
 		harness = createTestHarness(store, { desktopLayout: true, workspaceFolders: [{ uri: URI.file('/repo') }], chatLayoutMode: 'chat' });
-		harness.storageService.store(CHAT_LAYOUT_STATE_STORAGE_KEY, JSON.stringify({
-			version: 1,
-			entries: [
-				{ sessionResource: 'session:a', panelVisible: true },
-				{ sessionResource: 'session:b', panelVisible: 'not-a-boolean' },
-			],
-		}), StorageScope.WORKSPACE, StorageTarget.MACHINE);
+		harness.storageService.store(
+			CHAT_LAYOUT_STATE_STORAGE_KEY,
+			JSON.stringify({
+				version: 1,
+				entries: [
+					{ sessionResource: 'session:a', panelVisible: true },
+					{ sessionResource: 'session:b', panelVisible: 'not-a-boolean' }
+				]
+			}),
+			StorageScope.WORKSPACE,
+			StorageTarget.MACHINE
+		);
 		const logService = new RecordingLogService();
 		harness.instaService.set(ILogService, logService);
 
 		const controller = store.add(harness.instaService.createInstance(TestDesktopController));
 		await settle();
 
-		assert.strictEqual(controller.capturedPanelVisibility(URI.parse('session:a')), undefined, 'a record with any malformed entry must not leave an earlier valid entry partially applied');
+		assert.strictEqual(
+			controller.capturedPanelVisibility(URI.parse('session:a')),
+			undefined,
+			'a record with any malformed entry must not leave an earlier valid entry partially applied'
+		);
 		assert.strictEqual(logService.errors.length, 1, 'the malformed entry must be reported, not silently discarded while its valid sibling is kept');
-		assert.strictEqual(harness.storageService.get(CHAT_LAYOUT_STATE_STORAGE_KEY, StorageScope.WORKSPACE), undefined, 'the unreadable record must be cleared so it does not keep failing to load');
+		assert.strictEqual(
+			harness.storageService.get(CHAT_LAYOUT_STATE_STORAGE_KEY, StorageScope.WORKSPACE),
+			undefined,
+			'the unreadable record must be cleared so it does not keep failing to load'
+		);
 	});
 
 	test('[R7] a malformed panelVisible value discards the saved layout record instead of silently misreading it', async () => {
 		harness = createTestHarness(store, { desktopLayout: true, workspaceFolders: [{ uri: URI.file('/repo') }], chatLayoutMode: 'chat' });
-		harness.storageService.store(CHAT_LAYOUT_STATE_STORAGE_KEY, JSON.stringify({
-			version: 1,
-			entries: [{ sessionResource: 'session:a', panelVisible: 'yes' }],
-		}), StorageScope.WORKSPACE, StorageTarget.MACHINE);
+		harness.storageService.store(
+			CHAT_LAYOUT_STATE_STORAGE_KEY,
+			JSON.stringify({
+				version: 1,
+				entries: [{ sessionResource: 'session:a', panelVisible: 'yes' }]
+			}),
+			StorageScope.WORKSPACE,
+			StorageTarget.MACHINE
+		);
 		const logService = new RecordingLogService();
 		harness.instaService.set(ILogService, logService);
 
 		const controller = store.add(harness.instaService.createInstance(TestDesktopController));
 		await settle();
 
-		assert.strictEqual(controller.capturedPanelVisibility(URI.parse('session:a')), undefined, 'a non-boolean panelVisible must not be interpreted as valid data');
+		assert.strictEqual(
+			controller.capturedPanelVisibility(URI.parse('session:a')),
+			undefined,
+			'a non-boolean panelVisible must not be interpreted as valid data'
+		);
 		assert.strictEqual(logService.errors.length, 1, 'a non-boolean panelVisible must be reported, not coerced or silently accepted');
 	});
 
 	test('[R7] a malformed editorWorkingSet shape discards the saved layout record instead of silently misreading it', async () => {
 		harness = createTestHarness(store, { desktopLayout: true, workspaceFolders: [{ uri: URI.file('/repo') }], chatLayoutMode: 'chat' });
-		harness.storageService.store(CHAT_LAYOUT_STATE_STORAGE_KEY, JSON.stringify({
-			version: 1,
-			entries: [{ sessionResource: 'session:a', editorWorkingSet: { id: 'missing-name-field' } }],
-		}), StorageScope.WORKSPACE, StorageTarget.MACHINE);
+		harness.storageService.store(
+			CHAT_LAYOUT_STATE_STORAGE_KEY,
+			JSON.stringify({
+				version: 1,
+				entries: [{ sessionResource: 'session:a', editorWorkingSet: { id: 'missing-name-field' } }]
+			}),
+			StorageScope.WORKSPACE,
+			StorageTarget.MACHINE
+		);
 		const logService = new RecordingLogService();
 		harness.instaService.set(ILogService, logService);
 
 		const controller = store.add(harness.instaService.createInstance(TestDesktopController));
 		await settle();
 
-		assert.strictEqual(controller.capturedWorkingSet(URI.parse('session:a')), undefined, 'an editorWorkingSet missing its required name field must not be accepted as valid');
+		assert.strictEqual(
+			controller.capturedWorkingSet(URI.parse('session:a')),
+			undefined,
+			'an editorWorkingSet missing its required name field must not be accepted as valid'
+		);
 		assert.strictEqual(logService.errors.length, 1, 'a malformed editorWorkingSet shape must be reported, not silently discarded');
 	});
 
-	test('[R5] enabled: same-group chat tab switching keeps each chat\'s own composition distinct', async () => {
+	test(`[R5] enabled: same-group chat tab switching keeps each chat's own composition distinct`, async () => {
 		const controller = createDesktopController({ chatLayoutMode: 'chat' });
 		await settle();
 
@@ -1119,10 +1357,9 @@ suite('Chat-owned layout (R1/R5/R8/R13)', () => {
 		setActiveChat(session, peer);
 		await settle();
 		assert.deepStrictEqual(visible(), { editor: false, auxiliaryBar: false });
-
 	});
 
-	test('[R5] enabled: toggling the side pane closed on A, visiting B, then reopening the side pane on A restores A\'s own composition', async () => {
+	test(`[R5] enabled: toggling the side pane closed on A, visiting B, then reopening the side pane on A restores A's own composition`, async () => {
 		const controller = createDesktopController({ chatLayoutMode: 'chat' });
 		await settle();
 
@@ -1152,7 +1389,11 @@ suite('Chat-owned layout (R1/R5/R8/R13)', () => {
 		await settle();
 		harness.layoutService.toggleSidePane();
 		await settle();
-		assert.deepStrictEqual(visible(), { editor: true, auxiliaryBar: true }, 'reopening via the real toggle must restore A\'s own composition, not B\'s legacy pre-hide state');
+		assert.deepStrictEqual(
+			visible(),
+			{ editor: true, auxiliaryBar: true },
+			`reopening via the real toggle must restore A's own composition, not B's legacy pre-hide state`
+		);
 	});
 
 	test('chat: revisiting an owner first shown with the side pane closed keeps it closed', async () => {
@@ -1173,7 +1414,10 @@ suite('Chat-owned layout (R1/R5/R8/R13)', () => {
 		harness.activeSessionObs.set(sessionB, undefined);
 		await settle();
 
-		assert.deepStrictEqual({ composition: visible(), savedB: controller.composition(controller.ownerKeyFor(sessionB)) }, { composition: { editor: false, auxiliaryBar: false }, savedB: undefined });
+		assert.deepStrictEqual(
+			{ composition: visible(), savedB: controller.composition(controller.ownerKeyFor(sessionB)) },
+			{ composition: { editor: false, auxiliaryBar: false }, savedB: undefined }
+		);
 	});
 
 	for (const dockedOnly of [false, true]) {
@@ -1214,10 +1458,13 @@ suite('Chat-owned layout (R1/R5/R8/R13)', () => {
 				const afterOpen = visible();
 				harness.layoutService.toggleSidePane();
 				await settle();
-				assert.deepStrictEqual({ afterOpen, explicitlyOpened: harness.layoutService.isSidePaneVisible() }, {
-					afterOpen: { editor: false, auxiliaryBar: false },
-					explicitlyOpened: true,
-				});
+				assert.deepStrictEqual(
+					{ afterOpen, explicitlyOpened: harness.layoutService.isSidePaneVisible() },
+					{
+						afterOpen: { editor: false, auxiliaryBar: false },
+						explicitlyOpened: true
+					}
+				);
 			});
 		}
 	}
@@ -1254,12 +1501,15 @@ suite('Chat-owned layout (R1/R5/R8/R13)', () => {
 				await settle();
 				harness.activeSessionObs.set(committed, undefined);
 				await settle();
-				assert.deepStrictEqual({ draftVisible, beforeSubmit, afterSubmit, reopened: visible() }, {
-					draftVisible: { editor: false, auxiliaryBar: true },
-					beforeSubmit: activeAtSubmit ? draftVisible : { editor: false, auxiliaryBar: false },
-					afterSubmit: activeAtSubmit ? draftVisible : { editor: false, auxiliaryBar: false },
-					reopened: { editor: false, auxiliaryBar: false },
-				});
+				assert.deepStrictEqual(
+					{ draftVisible, beforeSubmit, afterSubmit, reopened: visible() },
+					{
+						draftVisible: { editor: false, auxiliaryBar: true },
+						beforeSubmit: activeAtSubmit ? draftVisible : { editor: false, auxiliaryBar: false },
+						afterSubmit: activeAtSubmit ? draftVisible : { editor: false, auxiliaryBar: false },
+						reopened: { editor: false, auxiliaryBar: false }
+					}
+				);
 			});
 		}
 	}
@@ -1289,11 +1539,14 @@ suite('Chat-owned layout (R1/R5/R8/R13)', () => {
 			const afterSubmit = visible();
 			harness.layoutService.toggleSidePane();
 			await settle();
-			assert.deepStrictEqual({ draftReopened, afterSubmit, explicitlyOpened: visible() }, {
-				draftReopened: { editor: false, auxiliaryBar: true },
-				afterSubmit: { editor: false, auxiliaryBar: false },
-				explicitlyOpened: { editor: true, auxiliaryBar: true },
-			});
+			assert.deepStrictEqual(
+				{ draftReopened, afterSubmit, explicitlyOpened: visible() },
+				{
+					draftReopened: { editor: false, auxiliaryBar: true },
+					afterSubmit: { editor: false, auxiliaryBar: false },
+					explicitlyOpened: { editor: true, auxiliaryBar: true }
+				}
+			);
 		});
 	}
 
@@ -1317,11 +1570,14 @@ suite('Chat-owned layout (R1/R5/R8/R13)', () => {
 		const afterSubmit = visible();
 		harness.layoutService.toggleSidePane();
 		await settle();
-		assert.deepStrictEqual({ draftReopened, afterSubmit, explicitlyOpened: visible() }, {
-			draftReopened: { editor: false, auxiliaryBar: true },
-			afterSubmit: { editor: false, auxiliaryBar: false },
-			explicitlyOpened: { editor: true, auxiliaryBar: true },
-		});
+		assert.deepStrictEqual(
+			{ draftReopened, afterSubmit, explicitlyOpened: visible() },
+			{
+				draftReopened: { editor: false, auxiliaryBar: true },
+				afterSubmit: { editor: false, auxiliaryBar: false },
+				explicitlyOpened: { editor: true, auxiliaryBar: true }
+			}
+		);
 	});
 
 	test('chat: a new nested session keeps its docked-only pane through submission but not a later visit', async () => {
@@ -1350,19 +1606,23 @@ suite('Chat-owned layout (R1/R5/R8/R13)', () => {
 		await settle();
 		setActiveChat(session, nested);
 		await settle();
-		assert.deepStrictEqual({ draftReopened, beforeSubmit, afterSubmit, reopened: visible() }, {
-			draftReopened: { editor: false, auxiliaryBar: true },
-			beforeSubmit: { editor: false, auxiliaryBar: true },
-			afterSubmit: { editor: false, auxiliaryBar: true },
-			reopened: { editor: false, auxiliaryBar: false },
-		});
+		assert.deepStrictEqual(
+			{ draftReopened, beforeSubmit, afterSubmit, reopened: visible() },
+			{
+				draftReopened: { editor: false, auxiliaryBar: true },
+				beforeSubmit: { editor: false, auxiliaryBar: true },
+				afterSubmit: { editor: false, auxiliaryBar: true },
+				reopened: { editor: false, auxiliaryBar: false }
+			}
+		);
 	});
 
 	for (const auxiliaryBarVisible of [false, true]) {
 		test(`chat: a nested draft does not reveal an empty Editor from Existing defaults (Details=${auxiliaryBarVisible})`, async () => {
 			createDesktopController({
-				chatLayoutMode: 'chat', activateAux: true,
-				sidePaneVisibilityState: { editorVisible: true, auxiliaryBarVisible },
+				chatLayoutMode: 'chat',
+				activateAux: true,
+				sidePaneVisibilityState: { editorVisible: true, auxiliaryBarVisible }
 			});
 			const session = makeSession(URI.parse('session:nested-empty-defaults'));
 			const nested = addPeerChat(session, URI.parse('chat:nested-empty-defaults'), { status: observableValue('nestedStatus', SessionStatus.Untitled) });
@@ -1396,10 +1656,13 @@ suite('Chat-owned layout (R1/R5/R8/R13)', () => {
 		harness.workspaceFolders = [{ uri: URI.file('/repo') }];
 		harness.onDidChangeWorkspaceFolders.fire();
 		await settle();
-		assert.deepStrictEqual({ whilePending, restored: visible() }, {
-			whilePending: { editor: false, auxiliaryBar: true },
-			restored: { editor: false, auxiliaryBar: true },
-		});
+		assert.deepStrictEqual(
+			{ whilePending, restored: visible() },
+			{
+				whilePending: { editor: false, auxiliaryBar: true },
+				restored: { editor: false, auxiliaryBar: true }
+			}
+		);
 	});
 
 	test('chat: explicitly opening the pane while workspace restoration is pending keeps it open', async () => {
@@ -1422,10 +1685,13 @@ suite('Chat-owned layout (R1/R5/R8/R13)', () => {
 		harness.workspaceFolders = [{ uri: URI.file('/repo') }];
 		harness.onDidChangeWorkspaceFolders.fire();
 		await settle();
-		assert.deepStrictEqual({ whilePending, explicitlyOpened: harness.layoutService.isSidePaneVisible() }, {
-			whilePending: { editor: false, auxiliaryBar: false },
-			explicitlyOpened: true,
-		});
+		assert.deepStrictEqual(
+			{ whilePending, explicitlyOpened: harness.layoutService.isSidePaneVisible() },
+			{
+				whilePending: { editor: false, auxiliaryBar: false },
+				explicitlyOpened: true
+			}
+		);
 	});
 
 	for (const editor of [false, true]) {
@@ -1451,7 +1717,7 @@ suite('Chat-owned layout (R1/R5/R8/R13)', () => {
 		});
 	}
 
-	test('[R5] a fresh controller backed by an independently reconstructed storage service restores A\'s own normal-toggle last-open composition, not B\'s, with no geometry involved', async () => {
+	test(`[R5] a fresh controller backed by an independently reconstructed storage service restores A's own normal-toggle last-open composition, not B's, with no geometry involved`, async () => {
 		harness = createTestHarness(store, { desktopLayout: true, workspaceFolders: [{ uri: URI.file('/repo') }], chatLayoutMode: 'chat' });
 		const firstRunStore = new DisposableStore();
 		const controllerA = firstRunStore.add(harness.instaService.createInstance(TestDesktopController));
@@ -1470,7 +1736,11 @@ suite('Chat-owned layout (R1/R5/R8/R13)', () => {
 		harness.layoutService.toggleSidePane();
 		await settle();
 		assert.deepStrictEqual(visible(), { editor: false, auxiliaryBar: false }, 'closing A via the real toggle hides both parts');
-		assert.deepStrictEqual(controllerA.preHideComposition(ownerKeyA), { editor: true, auxiliaryBar: true }, 'A\'s own normal-toggle last-open composition must be captured before the controller is recreated');
+		assert.deepStrictEqual(
+			controllerA.preHideComposition(ownerKeyA),
+			{ editor: true, auxiliaryBar: true },
+			`A's own normal-toggle last-open composition must be captured before the controller is recreated`
+		);
 
 		harness.activeSessionObs.set(sessionB, undefined);
 		await settle();
@@ -1478,7 +1748,11 @@ suite('Chat-owned layout (R1/R5/R8/R13)', () => {
 		await settle();
 		harness.layoutService.toggleSidePane();
 		await settle();
-		assert.deepStrictEqual(visible(), { editor: false, auxiliaryBar: false }, 'closing B via the real toggle hides both parts and overwrites the shared legacy before-hide cache with B\'s own state, not A\'s');
+		assert.deepStrictEqual(
+			visible(),
+			{ editor: false, auxiliaryBar: false },
+			`closing B via the real toggle hides both parts and overwrites the shared legacy before-hide cache with B's own state, not A's`
+		);
 
 		const rawCurrent = harness.storageService.get(SIDE_PANE_COMPOSITION_STORAGE_KEY, StorageScope.WORKSPACE);
 		const rawPreHide = harness.storageService.get(SIDE_PANE_PRE_HIDE_COMPOSITION_STORAGE_KEY, StorageScope.WORKSPACE);
@@ -1500,12 +1774,24 @@ suite('Chat-owned layout (R1/R5/R8/R13)', () => {
 
 		harness.activeSessionObs.set(sessionA, undefined);
 		await settle();
-		assert.deepStrictEqual(visible(), { editor: false, auxiliaryBar: false }, 'A\'s own composition at the time it was hidden must be reapplied unchanged by a fresh controller reading the reconstructed storage');
+		assert.deepStrictEqual(
+			visible(),
+			{ editor: false, auxiliaryBar: false },
+			`A's own composition at the time it was hidden must be reapplied unchanged by a fresh controller reading the reconstructed storage`
+		);
 
 		harness.layoutService.toggleSidePane();
 		await settle();
-		assert.deepStrictEqual(visible(), { editor: true, auxiliaryBar: true }, 'a fresh controller reading an independently reconstructed storage service must restore A\'s own persisted normal-toggle last-open composition, not B\'s and not a default');
-		assert.deepStrictEqual(controllerB.preHideComposition(ownerKeyB), { editor: false, auxiliaryBar: true }, 'B\'s own persisted normal-toggle last-open composition must also survive the reconstruction, unaffected by A\'s restore');
+		assert.deepStrictEqual(
+			visible(),
+			{ editor: true, auxiliaryBar: true },
+			`a fresh controller reading an independently reconstructed storage service must restore A's own persisted normal-toggle last-open composition, not B's and not a default`
+		);
+		assert.deepStrictEqual(
+			controllerB.preHideComposition(ownerKeyB),
+			{ editor: false, auxiliaryBar: true },
+			`B's own persisted normal-toggle last-open composition must also survive the reconstruction, unaffected by A's restore`
+		);
 	});
 
 	test('[R5] enabled: focusing owners restores each saved composition after initial activation', async () => {
@@ -1525,7 +1811,7 @@ suite('Chat-owned layout (R1/R5/R8/R13)', () => {
 			{ chat: both, editor: true, auxiliaryBar: true },
 			{ chat: editorOnly, editor: true, auxiliaryBar: false },
 			{ chat: auxOnly, editor: false, auxiliaryBar: true },
-			{ chat: neither, editor: false, auxiliaryBar: false },
+			{ chat: neither, editor: false, auxiliaryBar: false }
 		];
 
 		for (const c of cases) {
@@ -1542,13 +1828,17 @@ suite('Chat-owned layout (R1/R5/R8/R13)', () => {
 		for (const c of cases) {
 			setActiveChat(session, c.chat);
 			await settle();
-			assert.deepStrictEqual({
-				visible: visible(),
-				stored: controller.composition(controller.ownerKeyFor(session)),
-			}, {
-				visible: { editor: c.editor, auxiliaryBar: c.editor && c.auxiliaryBar },
-				stored: { editor: c.editor, auxiliaryBar: c.auxiliaryBar },
-			}, `focusing ${c.chat.resource.toString()} must restore its saved composition`);
+			assert.deepStrictEqual(
+				{
+					visible: visible(),
+					stored: controller.composition(controller.ownerKeyFor(session))
+				},
+				{
+					visible: { editor: c.editor, auxiliaryBar: c.editor && c.auxiliaryBar },
+					stored: { editor: c.editor, auxiliaryBar: c.auxiliaryBar }
+				},
+				`focusing ${c.chat.resource.toString()} must restore its saved composition`
+			);
 		}
 	});
 
@@ -1576,7 +1866,11 @@ suite('Chat-owned layout (R1/R5/R8/R13)', () => {
 
 		harness.visibleSessionsObs.set([sessionA, sessionB], undefined);
 		await settle();
-		assert.deepStrictEqual(visible(), { editor: false, auxiliaryBar: false }, 'becoming multi-visible while B is focused must keep B\'s own composition on screen');
+		assert.deepStrictEqual(
+			visible(),
+			{ editor: false, auxiliaryBar: false },
+			`becoming multi-visible while B is focused must keep B's own composition on screen`
+		);
 
 		harness.activeSessionObs.set(sessionA, undefined);
 		await settle();
@@ -1586,15 +1880,19 @@ suite('Chat-owned layout (R1/R5/R8/R13)', () => {
 		await settle();
 		harness.activeSessionObs.set(sessionB, undefined);
 		await settle();
-		assert.deepStrictEqual({
-			visible: visible(),
-			compositionA: controller.composition(keyA),
-			compositionB: controller.composition(keyB),
-		}, {
-			visible: { editor: true, auxiliaryBar: false },
-			compositionA: { editor: true, auxiliaryBar: true },
-			compositionB: { editor: false, auxiliaryBar: false },
-		}, 'multi-visible side-pane changes must stay global without overwriting either owner');
+		assert.deepStrictEqual(
+			{
+				visible: visible(),
+				compositionA: controller.composition(keyA),
+				compositionB: controller.composition(keyB)
+			},
+			{
+				visible: { editor: true, auxiliaryBar: false },
+				compositionA: { editor: true, auxiliaryBar: true },
+				compositionB: { editor: false, auxiliaryBar: false }
+			},
+			'multi-visible side-pane changes must stay global without overwriting either owner'
+		);
 	});
 
 	test('[R5] enabled: pane visibility stays global while multiple chats in one session are visible', async () => {
@@ -1631,7 +1929,7 @@ suite('Chat-owned layout (R1/R5/R8/R13)', () => {
 		const afterPeerFocus = {
 			composition: visible(),
 			panelVisible: harness.layoutService.isVisible(Parts.PANEL_PART),
-			openedViews: [...harness.openPaneCompositeCalls],
+			openedViews: [...harness.openPaneCompositeCalls]
 		};
 
 		harness.layoutService.setPartHidden(false, Parts.PANEL_PART);
@@ -1642,29 +1940,32 @@ suite('Chat-owned layout (R1/R5/R8/R13)', () => {
 		setActiveChat(session, main);
 		await settle();
 
-		assert.deepStrictEqual({
-			afterPeerFocus,
-			afterMainFocus: {
-				composition: visible(),
-				panelVisible: harness.layoutService.isVisible(Parts.PANEL_PART),
-				openedViews: [...harness.openPaneCompositeCalls],
+		assert.deepStrictEqual(
+			{
+				afterPeerFocus,
+				afterMainFocus: {
+					composition: visible(),
+					panelVisible: harness.layoutService.isVisible(Parts.PANEL_PART),
+					openedViews: [...harness.openPaneCompositeCalls]
+				},
+				mainComposition: controller.composition(mainKey),
+				peerComposition: controller.composition(peerKey)
 			},
-			mainComposition: controller.composition(mainKey),
-			peerComposition: controller.composition(peerKey),
-		}, {
-			afterPeerFocus: {
-				composition: { editor: false, auxiliaryBar: true },
-				panelVisible: false,
-				openedViews: [],
-			},
-			afterMainFocus: {
-				composition: { editor: true, auxiliaryBar: true },
-				panelVisible: true,
-				openedViews: [{ id: 'view.main', location: ViewContainerLocation.Panel }],
-			},
-			mainComposition: { editor: false, auxiliaryBar: true },
-			peerComposition: { editor: true, auxiliaryBar: false },
-		});
+			{
+				afterPeerFocus: {
+					composition: { editor: false, auxiliaryBar: true },
+					panelVisible: false,
+					openedViews: []
+				},
+				afterMainFocus: {
+					composition: { editor: true, auxiliaryBar: true },
+					panelVisible: true,
+					openedViews: [{ id: 'view.main', location: ViewContainerLocation.Panel }]
+				},
+				mainComposition: { editor: false, auxiliaryBar: true },
+				peerComposition: { editor: true, auxiliaryBar: false }
+			}
+		);
 	});
 
 	/** Maximizes the focused pane as the grid does: it is maximized before the pane it hides stops showing its chat. */
@@ -1690,7 +1991,11 @@ suite('Chat-owned layout (R1/R5/R8/R13)', () => {
 		await settle();
 	}
 
-	for (const [tab, besideDetachedChat] of [['Changes', false], ['Browser', false], ['Changes', true]] as const) {
+	for (const [tab, besideDetachedChat] of [
+		['Changes', false],
+		['Browser', false],
+		['Changes', true]
+	] as const) {
 		test(`[R5] enabled: maximizing a session pane, returning to it from the phone layout and restoring it keep a side pane with ${tab} and the bottom panel as they were${besideDetachedChat ? ', beside a detached chat shown since the window opened' : ''}`, async () => {
 			createDesktopController({ chatLayoutMode: 'chat' });
 			await settle();
@@ -1706,9 +2011,11 @@ suite('Chat-owned layout (R1/R5/R8/R13)', () => {
 				await showBesideOtherSession(sessionA);
 			}
 			// Its side pane shows only `tab`, with the bottom panel open.
-			const editor = store.add(tab === 'Changes'
-				? harness.instaService.createInstance(SessionChangesEditorInput, harness.sessionChangesService.getChangesEditorResource(sessionA.resource))
-				: new TestStubEditorInput(URI.parse('browser://a')));
+			const editor = store.add(
+				tab === 'Changes'
+					? harness.instaService.createInstance(SessionChangesEditorInput, harness.sessionChangesService.getChangesEditorResource(sessionA.resource))
+					: new TestStubEditorInput(URI.parse('browser://a'))
+			);
 			harness.activeGroupEditors = [editor];
 			harness.activeEditorInput = editor;
 			harness.onDidEditorsChange.fire();
@@ -1769,8 +2076,8 @@ suite('Chat-owned layout (R1/R5/R8/R13)', () => {
 
 		harness.activeSessionObs.set(sessionB, undefined);
 		await settle();
-		assert.deepStrictEqual(harness.applyWorkingSetCalls, ['empty'], 'B\'s first visit starts with an empty working set');
-		assert.deepStrictEqual(harness.saveWorkingSetCalls, ['session-working-set:session:a'], 'switching away from A must save A\'s working set');
+		assert.deepStrictEqual(harness.applyWorkingSetCalls, ['empty'], `B's first visit starts with an empty working set`);
+		assert.deepStrictEqual(harness.saveWorkingSetCalls, ['session-working-set:session:a'], `switching away from A must save A's working set`);
 		harness.visibleEditorsList = [{} as never];
 
 		harness.visibleSessionsObs.set([sessionA, sessionB], undefined);
@@ -1780,16 +2087,32 @@ suite('Chat-owned layout (R1/R5/R8/R13)', () => {
 
 		harness.activeSessionObs.set(sessionA, undefined);
 		await settle();
-		assert.deepStrictEqual(harness.saveWorkingSetCalls, ['session-working-set:session:b'], 'switching focus to A while both remain visible must still save B\'s outgoing working set');
-		assert.deepStrictEqual(harness.applyWorkingSetCalls, [{ id: 'session-working-set:session:a', name: 'session-working-set:session:a' }], 'switching focus to A while both remain visible must apply A\'s own saved working set');
+		assert.deepStrictEqual(
+			harness.saveWorkingSetCalls,
+			['session-working-set:session:b'],
+			`switching focus to A while both remain visible must still save B's outgoing working set`
+		);
+		assert.deepStrictEqual(
+			harness.applyWorkingSetCalls,
+			[{ id: 'session-working-set:session:a', name: 'session-working-set:session:a' }],
+			`switching focus to A while both remain visible must apply A's own saved working set`
+		);
 		harness.visibleEditorsList = [{} as never];
 		harness.applyWorkingSetCalls = [];
 		harness.saveWorkingSetCalls = [];
 
 		harness.activeSessionObs.set(sessionB, undefined);
 		await settle();
-		assert.deepStrictEqual(harness.saveWorkingSetCalls, ['session-working-set:session:a'], 'switching focus back to B while both remain visible must still save A\'s outgoing working set');
-		assert.deepStrictEqual(harness.applyWorkingSetCalls, [{ id: 'session-working-set:session:b', name: 'session-working-set:session:b' }], 'switching focus back to B while both remain visible must apply B\'s own saved working set, not A\'s');
+		assert.deepStrictEqual(
+			harness.saveWorkingSetCalls,
+			['session-working-set:session:a'],
+			`switching focus back to B while both remain visible must still save A's outgoing working set`
+		);
+		assert.deepStrictEqual(
+			harness.applyWorkingSetCalls,
+			[{ id: 'session-working-set:session:b', name: 'session-working-set:session:b' }],
+			`switching focus back to B while both remain visible must apply B's own saved working set, not A's`
+		);
 	});
 
 	test('[R5] enabled: panel visibility stays global while panel views remain owner-scoped with two visible sessions', async () => {
@@ -1813,32 +2136,48 @@ suite('Chat-owned layout (R1/R5/R8/R13)', () => {
 
 		harness.visibleSessionsObs.set([sessionA, sessionB], undefined);
 		await settle();
-		assert.strictEqual(harness.layoutService.isVisible(Parts.PANEL_PART), false, 'becoming multi-visible while B is focused must keep B\'s own (hidden) panel state');
+		assert.strictEqual(
+			harness.layoutService.isVisible(Parts.PANEL_PART),
+			false,
+			`becoming multi-visible while B is focused must keep B's own (hidden) panel state`
+		);
 
 		harness.openPaneCompositeCalls = [];
 		harness.activeSessionObs.set(sessionA, undefined);
 		await settle();
-		assert.deepStrictEqual({
-			panelVisible: harness.layoutService.isVisible(Parts.PANEL_PART),
-			openedViews: harness.openPaneCompositeCalls,
-		}, {
-			panelVisible: false,
-			openedViews: [],
-		}, 'focusing A while both remain visible must preserve the global hidden state without opening content');
+		assert.deepStrictEqual(
+			{
+				panelVisible: harness.layoutService.isVisible(Parts.PANEL_PART),
+				openedViews: harness.openPaneCompositeCalls
+			},
+			{
+				panelVisible: false,
+				openedViews: []
+			},
+			'focusing A while both remain visible must preserve the global hidden state without opening content'
+		);
 
 		harness.layoutService.setPartHidden(false, Parts.PANEL_PART);
 		await settle();
-		assert.deepStrictEqual(harness.openPaneCompositeCalls, [{ id: 'view.a', location: ViewContainerLocation.Panel }], 'showing the global panel while A is focused must restore A\'s own panel view');
+		assert.deepStrictEqual(
+			harness.openPaneCompositeCalls,
+			[{ id: 'view.a', location: ViewContainerLocation.Panel }],
+			`showing the global panel while A is focused must restore A's own panel view`
+		);
 		harness.openPaneCompositeCalls = [];
 		harness.activeSessionObs.set(sessionB, undefined);
 		await settle();
-		assert.deepStrictEqual({
-			panelVisible: harness.layoutService.isVisible(Parts.PANEL_PART),
-			openedViews: harness.openPaneCompositeCalls,
-		}, {
-			panelVisible: true,
-			openedViews: [{ id: 'view.b', location: ViewContainerLocation.Panel }],
-		}, 'focusing B must keep the global panel visible while restoring B\'s own panel view');
+		assert.deepStrictEqual(
+			{
+				panelVisible: harness.layoutService.isVisible(Parts.PANEL_PART),
+				openedViews: harness.openPaneCompositeCalls
+			},
+			{
+				panelVisible: true,
+				openedViews: [{ id: 'view.b', location: ViewContainerLocation.Panel }]
+			},
+			`focusing B must keep the global panel visible while restoring B's own panel view`
+		);
 	});
 
 	test('[R5] enabled: global panel visibility changes do not overwrite owner state while panel view changes remain owner-scoped', async () => {
@@ -1870,20 +2209,24 @@ suite('Chat-owned layout (R1/R5/R8/R13)', () => {
 		await settle();
 		harness.onDidPaneCompositeOpen.fire({ composite: makePaneComposite('view.b'), viewContainerLocation: ViewContainerLocation.Panel });
 		await settle();
-		assert.deepStrictEqual({
-			panelVisible: harness.layoutService.isVisible(Parts.PANEL_PART),
-			aVisibility: controller.capturedPanelVisibility(aKey),
-			bVisibility: controller.capturedPanelVisibility(bKey),
-			aView: controller.capturedPanelView(aKey),
-		}, {
-			panelVisible: true,
-			aVisibility: false,
-			bVisibility: true,
-			aView: 'view.b',
-		}, 'multi-visible visibility changes must stay global while the focused owner still captures panel content');
+		assert.deepStrictEqual(
+			{
+				panelVisible: harness.layoutService.isVisible(Parts.PANEL_PART),
+				aVisibility: controller.capturedPanelVisibility(aKey),
+				bVisibility: controller.capturedPanelVisibility(bKey),
+				aView: controller.capturedPanelView(aKey)
+			},
+			{
+				panelVisible: true,
+				aVisibility: false,
+				bVisibility: true,
+				aView: 'view.b'
+			},
+			'multi-visible visibility changes must stay global while the focused owner still captures panel content'
+		);
 	});
 
-	test('[R8] a confirmed peer-chat deletion clears only that owner\'s composition', async () => {
+	test(`[R8] a confirmed peer-chat deletion clears only that owner's composition`, async () => {
 		const controller = createDesktopController({ chatLayoutMode: 'chat' });
 		await settle();
 
@@ -1895,21 +2238,21 @@ suite('Chat-owned layout (R1/R5/R8/R13)', () => {
 		setVisible(true, true);
 		await settle();
 		const mainKey = controller.ownerKeyFor(session);
-		assert.notStrictEqual(controller.composition(mainKey), undefined, 'the main chat\'s composition must be captured before the peer deletion');
+		assert.notStrictEqual(controller.composition(mainKey), undefined, `the main chat's composition must be captured before the peer deletion`);
 
 		setActiveChat(session, peer);
 		await settle();
 		setVisible(false, true);
 		await settle();
 		const peerKey = controller.ownerKeyFor(session);
-		assert.notStrictEqual(controller.composition(peerKey), undefined, 'the peer chat\'s composition must be captured before deletion');
+		assert.notStrictEqual(controller.composition(peerKey), undefined, `the peer chat's composition must be captured before deletion`);
 
 		const event: IChatDeletedEvent = { session, sessionResource: session.resource, chatResource: peer.resource };
 		harness.onDidDeleteChat.fire(event);
 		await settle();
 
 		assert.strictEqual(controller.composition(peerKey), undefined, 'a confirmed chat deletion clears its owner composition');
-		assert.notStrictEqual(controller.composition(mainKey), undefined, 'the main chat\'s composition is unaffected by a peer deletion');
+		assert.notStrictEqual(controller.composition(mainKey), undefined, `the main chat's composition is unaffected by a peer deletion`);
 	});
 
 	test('[R8] a confirmed peer-chat deletion also forgets its captured editor working set and panel visibility/view', async () => {
@@ -1931,9 +2274,9 @@ suite('Chat-owned layout (R1/R5/R8/R13)', () => {
 		await settle();
 		const peerKey = controller.ownerKeyFor(session);
 		harness.storageService.testEmitWillSaveState(WillSaveStateReason.SHUTDOWN);
-		assert.notStrictEqual(controller.capturedWorkingSet(peerKey), undefined, 'the peer chat\'s editor working set must be captured before deletion');
-		assert.strictEqual(controller.capturedPanelVisibility(peerKey), true, 'the peer chat\'s panel visibility must be captured before deletion');
-		assert.strictEqual(controller.capturedPanelView(peerKey), 'view.peer', 'the peer chat\'s panel view must be captured before deletion');
+		assert.notStrictEqual(controller.capturedWorkingSet(peerKey), undefined, `the peer chat's editor working set must be captured before deletion`);
+		assert.strictEqual(controller.capturedPanelVisibility(peerKey), true, `the peer chat's panel visibility must be captured before deletion`);
+		assert.strictEqual(controller.capturedPanelView(peerKey), 'view.peer', `the peer chat's panel view must be captured before deletion`);
 
 		setActiveChat(session, session.mainChat.get());
 		await settle();
@@ -1942,12 +2285,20 @@ suite('Chat-owned layout (R1/R5/R8/R13)', () => {
 		harness.onDidDeleteChat.fire(event);
 		await settle();
 
-		assert.strictEqual(controller.capturedWorkingSet(peerKey), undefined, 'a confirmed chat deletion must forget the deleted chat\'s own editor working set, not only its composition');
-		assert.strictEqual(controller.capturedPanelVisibility(peerKey), undefined, 'a confirmed chat deletion must forget the deleted chat\'s own panel visibility');
-		assert.strictEqual(controller.capturedPanelView(peerKey), undefined, 'a confirmed chat deletion must forget the deleted chat\'s own panel view');
+		assert.strictEqual(
+			controller.capturedWorkingSet(peerKey),
+			undefined,
+			`a confirmed chat deletion must forget the deleted chat's own editor working set, not only its composition`
+		);
+		assert.strictEqual(
+			controller.capturedPanelVisibility(peerKey),
+			undefined,
+			`a confirmed chat deletion must forget the deleted chat's own panel visibility`
+		);
+		assert.strictEqual(controller.capturedPanelView(peerKey), undefined, `a confirmed chat deletion must forget the deleted chat's own panel view`);
 	});
 
-	test('[R8] a confirmed peer-chat deletion deletes only that peer\'s real working-set handle, leaving the main chat\'s handle untouched and still applicable', async () => {
+	test(`[R8] a confirmed peer-chat deletion deletes only that peer's real working-set handle, leaving the main chat's handle untouched and still applicable`, async () => {
 		const controller = createDesktopController({ chatLayoutMode: 'chat' });
 		await settle();
 
@@ -1961,7 +2312,7 @@ suite('Chat-owned layout (R1/R5/R8/R13)', () => {
 		const mainKey = controller.ownerKeyFor(session);
 		harness.storageService.testEmitWillSaveState(WillSaveStateReason.SHUTDOWN);
 		const mainWorkingSet = controller.capturedWorkingSet(mainKey);
-		assert.notStrictEqual(mainWorkingSet, undefined, 'the main chat\'s editor working set must be captured before the peer deletion');
+		assert.notStrictEqual(mainWorkingSet, undefined, `the main chat's editor working set must be captured before the peer deletion`);
 
 		setActiveChat(session, peer);
 		await settle();
@@ -1970,24 +2321,36 @@ suite('Chat-owned layout (R1/R5/R8/R13)', () => {
 		const peerKey = controller.ownerKeyFor(session);
 		harness.storageService.testEmitWillSaveState(WillSaveStateReason.SHUTDOWN);
 		const peerWorkingSet = controller.capturedWorkingSet(peerKey);
-		assert.notStrictEqual(peerWorkingSet, undefined, 'the peer chat\'s editor working set must be captured before its own deletion');
+		assert.notStrictEqual(peerWorkingSet, undefined, `the peer chat's editor working set must be captured before its own deletion`);
 
 		harness.deleteWorkingSetCalls = [];
 		const event: IChatDeletedEvent = { session, sessionResource: session.resource, chatResource: peer.resource };
 		harness.onDidDeleteChat.fire(event);
 		await settle();
 
-		assert.deepStrictEqual(harness.deleteWorkingSetCalls, [peerWorkingSet!.id], 'only the deleted peer\'s own working-set handle must reach the real editor-groups deleteWorkingSet call');
-		assert.deepStrictEqual(controller.capturedWorkingSet(mainKey), mainWorkingSet, 'the main chat\'s working-set handle must remain untouched by the sibling peer\'s deletion');
+		assert.deepStrictEqual(
+			harness.deleteWorkingSetCalls,
+			[peerWorkingSet!.id],
+			`only the deleted peer's own working-set handle must reach the real editor-groups deleteWorkingSet call`
+		);
+		assert.deepStrictEqual(
+			controller.capturedWorkingSet(mainKey),
+			mainWorkingSet,
+			`the main chat's working-set handle must remain untouched by the sibling peer's deletion`
+		);
 
 		setActiveChat(session, session.mainChat.get());
 		harness.applyWorkingSetCalls = [];
 		await settle();
 
-		assert.deepStrictEqual(harness.applyWorkingSetCalls, [mainWorkingSet], 'returning to the main chat after the peer\'s deletion must still apply the main chat\'s original, still-live working-set handle');
+		assert.deepStrictEqual(
+			harness.applyWorkingSetCalls,
+			[mainWorkingSet],
+			`returning to the main chat after the peer's deletion must still apply the main chat's original, still-live working-set handle`
+		);
 	});
 
-	test('[R8] a draft promotion carries a peer chat\'s editor working set and panel visibility/view to its new owner key', async () => {
+	test(`[R8] a draft promotion carries a peer chat's editor working set and panel visibility/view to its new owner key`, async () => {
 		const controller = createDesktopController({ chatLayoutMode: 'chat' });
 		await settle();
 
@@ -2007,7 +2370,7 @@ suite('Chat-owned layout (R1/R5/R8/R13)', () => {
 		const oldKey = controller.ownerKeyFor(draft);
 		harness.storageService.testEmitWillSaveState(WillSaveStateReason.SHUTDOWN);
 		const oldWorkingSet = controller.capturedWorkingSet(oldKey);
-		assert.notStrictEqual(oldWorkingSet, undefined, 'the draft peer chat\'s editor working set must be captured before promotion');
+		assert.notStrictEqual(oldWorkingSet, undefined, `the draft peer chat's editor working set must be captured before promotion`);
 
 		const committed = makeSession(URI.parse('session:committed'));
 		const committedPeer = addPeerChat(committed, draftPeer.resource);
@@ -2018,12 +2381,24 @@ suite('Chat-owned layout (R1/R5/R8/R13)', () => {
 		await settle();
 
 		const newKey = controller.ownerKeyFor(committed);
-		assert.deepStrictEqual(controller.capturedWorkingSet(newKey), oldWorkingSet, 'the promoted peer chat keeps its pre-commit editor working set under its new owner key');
-		assert.strictEqual(controller.capturedPanelVisibility(newKey), true, 'the promoted peer chat keeps its pre-commit panel visibility under its new owner key');
-		assert.strictEqual(controller.capturedPanelView(newKey), 'view.draftPeer', 'the promoted peer chat keeps its pre-commit panel view under its new owner key');
-		assert.strictEqual(controller.capturedWorkingSet(oldKey), undefined, 'the stale draft owner key\'s editor working set is forgotten');
-		assert.strictEqual(controller.capturedPanelVisibility(oldKey), undefined, 'the stale draft owner key\'s panel visibility is forgotten');
-		assert.strictEqual(controller.capturedPanelView(oldKey), undefined, 'the stale draft owner key\'s panel view is forgotten');
+		assert.deepStrictEqual(
+			controller.capturedWorkingSet(newKey),
+			oldWorkingSet,
+			'the promoted peer chat keeps its pre-commit editor working set under its new owner key'
+		);
+		assert.strictEqual(
+			controller.capturedPanelVisibility(newKey),
+			true,
+			'the promoted peer chat keeps its pre-commit panel visibility under its new owner key'
+		);
+		assert.strictEqual(
+			controller.capturedPanelView(newKey),
+			'view.draftPeer',
+			'the promoted peer chat keeps its pre-commit panel view under its new owner key'
+		);
+		assert.strictEqual(controller.capturedWorkingSet(oldKey), undefined, `the stale draft owner key's editor working set is forgotten`);
+		assert.strictEqual(controller.capturedPanelVisibility(oldKey), undefined, `the stale draft owner key's panel visibility is forgotten`);
+		assert.strictEqual(controller.capturedPanelView(oldKey), undefined, `the stale draft owner key's panel view is forgotten`);
 	});
 
 	test('[R8] a confirmed peer-chat deletion also forgets its normal-toggle last-open composition cache', async () => {
@@ -2044,16 +2419,24 @@ suite('Chat-owned layout (R1/R5/R8/R13)', () => {
 		harness.layoutService.toggleSidePane();
 		await settle();
 		const peerKey = controller.ownerKeyFor(session);
-		assert.deepStrictEqual(controller.preHideComposition(peerKey), { editor: true, auxiliaryBar: false }, 'closing the side pane on the peer chat must capture its last-open composition');
+		assert.deepStrictEqual(
+			controller.preHideComposition(peerKey),
+			{ editor: true, auxiliaryBar: false },
+			'closing the side pane on the peer chat must capture its last-open composition'
+		);
 
 		const event: IChatDeletedEvent = { session, sessionResource: session.resource, chatResource: peer.resource };
 		harness.onDidDeleteChat.fire(event);
 		await settle();
 
-		assert.strictEqual(controller.preHideComposition(peerKey), undefined, 'a confirmed chat deletion must also forget its last-open toggle cache, not only its composition catalog entry');
+		assert.strictEqual(
+			controller.preHideComposition(peerKey),
+			undefined,
+			'a confirmed chat deletion must also forget its last-open toggle cache, not only its composition catalog entry'
+		);
 	});
 
-	test('[R8] a draft promotion carries a peer chat\'s normal-toggle last-open composition to its new owner key', async () => {
+	test(`[R8] a draft promotion carries a peer chat's normal-toggle last-open composition to its new owner key`, async () => {
 		const controller = createDesktopController({ chatLayoutMode: 'chat' });
 		await settle();
 
@@ -2068,7 +2451,11 @@ suite('Chat-owned layout (R1/R5/R8/R13)', () => {
 		harness.layoutService.toggleSidePane();
 		await settle();
 		const oldKey = controller.ownerKeyFor(draft);
-		assert.deepStrictEqual(controller.preHideComposition(oldKey), { editor: false, auxiliaryBar: true }, 'closing the side pane on the draft peer chat must capture its last-open composition');
+		assert.deepStrictEqual(
+			controller.preHideComposition(oldKey),
+			{ editor: false, auxiliaryBar: true },
+			'closing the side pane on the draft peer chat must capture its last-open composition'
+		);
 
 		const committed = makeSession(URI.parse('session:committed'));
 		const committedPeer = addPeerChat(committed, draftPeer.resource);
@@ -2079,11 +2466,15 @@ suite('Chat-owned layout (R1/R5/R8/R13)', () => {
 		await settle();
 
 		const newKey = controller.ownerKeyFor(committed);
-		assert.deepStrictEqual(controller.preHideComposition(newKey), { editor: false, auxiliaryBar: true }, 'the promoted peer chat keeps its last-open toggle cache under its new owner key');
-		assert.strictEqual(controller.preHideComposition(oldKey), undefined, 'the stale draft owner key\'s toggle cache is forgotten');
+		assert.deepStrictEqual(
+			controller.preHideComposition(newKey),
+			{ editor: false, auxiliaryBar: true },
+			'the promoted peer chat keeps its last-open toggle cache under its new owner key'
+		);
+		assert.strictEqual(controller.preHideComposition(oldKey), undefined, `the stale draft owner key's toggle cache is forgotten`);
 	});
 
-	test('[R8] a draft promotion carries a peer chat\'s composition to its new owner key', async () => {
+	test(`[R8] a draft promotion carries a peer chat's composition to its new owner key`, async () => {
 		const controller = createDesktopController({ chatLayoutMode: 'chat' });
 		await settle();
 
@@ -2109,7 +2500,11 @@ suite('Chat-owned layout (R1/R5/R8/R13)', () => {
 
 		const newKey = controller.ownerKeyFor(committed);
 		assert.notStrictEqual(newKey.toString(), oldKey.toString());
-		assert.deepStrictEqual(controller.composition(newKey), { editor: true, auxiliaryBar: true }, 'the promoted peer chat keeps its pre-commit composition under its new owner key');
+		assert.deepStrictEqual(
+			controller.composition(newKey),
+			{ editor: true, auxiliaryBar: true },
+			'the promoted peer chat keeps its pre-commit composition under its new owner key'
+		);
 		assert.strictEqual(controller.composition(oldKey), undefined, 'the stale draft owner key is forgotten');
 	});
 
@@ -2131,11 +2526,19 @@ suite('Chat-owned layout (R1/R5/R8/R13)', () => {
 		await settle();
 
 		const quickChatKey = controller.ownerKeyFor(quickChat);
-		assert.strictEqual(controller.preHideComposition(quickChatKey), undefined, 'a Quick Chat side-pane toggle must not populate the durable owner last-open cache');
-		assert.strictEqual(controller.composition(quickChatKey), undefined, 'a Quick Chat side-pane toggle must not populate the durable owner composition catalog');
+		assert.strictEqual(
+			controller.preHideComposition(quickChatKey),
+			undefined,
+			'a Quick Chat side-pane toggle must not populate the durable owner last-open cache'
+		);
+		assert.strictEqual(
+			controller.composition(quickChatKey),
+			undefined,
+			'a Quick Chat side-pane toggle must not populate the durable owner composition catalog'
+		);
 	});
 
-	test('[R13] entering a phone layout freezes the on-screen composition; exiting resumes the focused chat\'s own composition', async () => {
+	test(`[R13] entering a phone layout freezes the on-screen composition; exiting resumes the focused chat's own composition`, async () => {
 		const controller = createDesktopController({ chatLayoutMode: 'chat' });
 		await settle();
 
@@ -2168,12 +2571,24 @@ suite('Chat-owned layout (R1/R5/R8/R13)', () => {
 
 		setVisible(true, true);
 		await settle();
-		assert.deepStrictEqual(controller.composition(mainKey), { editor: true, auxiliaryBar: false }, 'a toggle while suspended must not overwrite the focused owner\'s stored composition');
-		assert.deepStrictEqual(controller.composition(peerKey), { editor: false, auxiliaryBar: true }, 'a toggle while suspended must not overwrite the other owner\'s stored composition either');
+		assert.deepStrictEqual(
+			controller.composition(mainKey),
+			{ editor: true, auxiliaryBar: false },
+			`a toggle while suspended must not overwrite the focused owner's stored composition`
+		);
+		assert.deepStrictEqual(
+			controller.composition(peerKey),
+			{ editor: false, auxiliaryBar: true },
+			`a toggle while suspended must not overwrite the other owner's stored composition either`
+		);
 
 		harness.chatLayoutIsPhoneObs.set(false, undefined);
 		await settle();
-		assert.deepStrictEqual(visible(), { editor: true, auxiliaryBar: false }, 'resuming applies the focused owner\'s own composition, not the transient suspended state');
+		assert.deepStrictEqual(
+			visible(),
+			{ editor: true, auxiliaryBar: false },
+			`resuming applies the focused owner's own composition, not the transient suspended state`
+		);
 	});
 
 	test('[R13] a normal toggle while suspended neither writes a stale last-open cache entry nor loses the one captured before suspension', async () => {
@@ -2189,7 +2604,11 @@ suite('Chat-owned layout (R1/R5/R8/R13)', () => {
 		harness.layoutService.toggleSidePane();
 		await settle();
 		const mainKey = controller.ownerKeyFor(session);
-		assert.deepStrictEqual(controller.preHideComposition(mainKey), { editor: true, auxiliaryBar: false }, 'closing the side pane before suspension must capture the focused owner\'s last-open composition');
+		assert.deepStrictEqual(
+			controller.preHideComposition(mainKey),
+			{ editor: true, auxiliaryBar: false },
+			`closing the side pane before suspension must capture the focused owner's last-open composition`
+		);
 
 		harness.chatLayoutIsPhoneObs.set(true, undefined);
 		await settle();
@@ -2199,7 +2618,11 @@ suite('Chat-owned layout (R1/R5/R8/R13)', () => {
 		await settle();
 		harness.layoutService.toggleSidePane();
 		await settle();
-		assert.deepStrictEqual(controller.preHideComposition(mainKey), { editor: true, auxiliaryBar: false }, 'toggles made while suspended must not overwrite the pre-suspension last-open cache, even when the on-screen composition differs while suspended');
+		assert.deepStrictEqual(
+			controller.preHideComposition(mainKey),
+			{ editor: true, auxiliaryBar: false },
+			'toggles made while suspended must not overwrite the pre-suspension last-open cache, even when the on-screen composition differs while suspended'
+		);
 
 		harness.chatLayoutIsPhoneObs.set(false, undefined);
 		await settle();
@@ -2207,10 +2630,14 @@ suite('Chat-owned layout (R1/R5/R8/R13)', () => {
 		await settle();
 		harness.layoutService.toggleSidePane();
 		await settle();
-		assert.deepStrictEqual(visible(), { editor: true, auxiliaryBar: false }, 'resuming and reopening must still restore the pre-suspension last-open composition, not a stale state leaked from the suspension');
+		assert.deepStrictEqual(
+			visible(),
+			{ editor: true, auxiliaryBar: false },
+			'resuming and reopening must still restore the pre-suspension last-open composition, not a stale state leaked from the suspension'
+		);
 	});
 
-	test('[R13] a phone transition while B is focused never reads or writes under A\'s (the main chat\'s) owner key', async () => {
+	test(`[R13] a phone transition while B is focused never reads or writes under A's (the main chat's) owner key`, async () => {
 		const controller = createDesktopController({ chatLayoutMode: 'chat' });
 		await settle();
 
@@ -2238,10 +2665,14 @@ suite('Chat-owned layout (R1/R5/R8/R13)', () => {
 		harness.chatLayoutIsPhoneObs.set(false, undefined);
 		await settle();
 
-		assert.deepStrictEqual(controller.composition(mainKey), mainComposition, 'the main chat\'s own composition must be unaffected by a suspension that occurred while a peer chat was focused');
+		assert.deepStrictEqual(
+			controller.composition(mainKey),
+			mainComposition,
+			`the main chat's own composition must be unaffected by a suspension that occurred while a peer chat was focused`
+		);
 	});
 
-	test('[R13] a session switch while suspended does not apply any composition, and resumes with the newly focused session\'s own composition', async () => {
+	test(`[R13] a session switch while suspended does not apply any composition, and resumes with the newly focused session's own composition`, async () => {
 		const controller = createDesktopController({ chatLayoutMode: 'chat' });
 		await settle();
 
@@ -2268,16 +2699,32 @@ suite('Chat-owned layout (R1/R5/R8/R13)', () => {
 
 		harness.activeSessionObs.set(sessionA, undefined);
 		await settle();
-		assert.deepStrictEqual(visible(), { editor: false, auxiliaryBar: true }, 'a session switch while suspended must not apply the newly focused session\'s composition');
-		assert.deepStrictEqual(controller.composition(keyA), compositionA, 'a session switch while suspended must not overwrite the switched-to session\'s stored composition');
-		assert.deepStrictEqual(controller.composition(keyB), compositionB, 'a session switch while suspended must not overwrite the switched-from session\'s stored composition');
+		assert.deepStrictEqual(
+			visible(),
+			{ editor: false, auxiliaryBar: true },
+			`a session switch while suspended must not apply the newly focused session's composition`
+		);
+		assert.deepStrictEqual(
+			controller.composition(keyA),
+			compositionA,
+			`a session switch while suspended must not overwrite the switched-to session's stored composition`
+		);
+		assert.deepStrictEqual(
+			controller.composition(keyB),
+			compositionB,
+			`a session switch while suspended must not overwrite the switched-from session's stored composition`
+		);
 
 		harness.chatLayoutIsPhoneObs.set(false, undefined);
 		await settle();
-		assert.deepStrictEqual(visible(), { editor: true, auxiliaryBar: false }, 'resuming applies the now-focused session A\'s own composition, not the transient suspended on-screen state');
+		assert.deepStrictEqual(
+			visible(),
+			{ editor: true, auxiliaryBar: false },
+			`resuming applies the now-focused session A's own composition, not the transient suspended on-screen state`
+		);
 	});
 
-	test('[R13] resuming re-applies the focused owner\'s own composition even when the owner key is unchanged across the suspension', async () => {
+	test(`[R13] resuming re-applies the focused owner's own composition even when the owner key is unchanged across the suspension`, async () => {
 		const controller = createDesktopController({ chatLayoutMode: 'chat' });
 		await settle();
 
@@ -2302,14 +2749,18 @@ suite('Chat-owned layout (R1/R5/R8/R13)', () => {
 		harness.chatLayoutIsPhoneObs.set(false, undefined);
 		await settle();
 
-		assert.deepStrictEqual(visible(), { editor: true, auxiliaryBar: false }, 'resuming with the same owner still focused must re-apply its own composition, not leave the stale phone-era on-screen state');
+		assert.deepStrictEqual(
+			visible(),
+			{ editor: true, auxiliaryBar: false },
+			'resuming with the same owner still focused must re-apply its own composition, not leave the stale phone-era on-screen state'
+		);
 	});
 
-	test('[R8] a working-set handle still referenced by the frozen legacy (disabled-mode) storage key survives an ordinary outgoing save that overwrites the enabled-mode owner\'s copy, and the fresh replacement handle is still correctly freed once unreferenced', async () => {
+	test(`[R8] a working-set handle still referenced by the frozen legacy (disabled-mode) storage key survives an ordinary outgoing save that overwrites the enabled-mode owner's copy, and the fresh replacement handle is still correctly freed once unreferenced`, async () => {
 		const legacyWorkingSet = { id: 'legacy-handle', name: 'legacy-handle' };
 		const controller = createDesktopController({
 			chatLayoutMode: 'chat',
-			layoutState: [{ sessionResource: 'session:a', editorWorkingSet: legacyWorkingSet }],
+			layoutState: [{ sessionResource: 'session:a', editorWorkingSet: legacyWorkingSet }]
 		});
 		await settle();
 
@@ -2318,7 +2769,11 @@ suite('Chat-owned layout (R1/R5/R8/R13)', () => {
 		await settle();
 
 		const key = controller.ownerKeyFor(session);
-		assert.deepStrictEqual(controller.capturedWorkingSet(key), legacyWorkingSet, 'the frozen legacy working set must be copied forward into the enabled-mode owner on first load');
+		assert.deepStrictEqual(
+			controller.capturedWorkingSet(key),
+			legacyWorkingSet,
+			'the frozen legacy working set must be copied forward into the enabled-mode owner on first load'
+		);
 
 		harness.visibleEditorsList = [{} as never];
 		harness.activeGroupEditors = [store.add(new TestStubEditorInput(URI.file('/new-main-content.txt')))];
@@ -2327,14 +2782,26 @@ suite('Chat-owned layout (R1/R5/R8/R13)', () => {
 		harness.activeSessionObs.set(other, undefined);
 		await settle();
 
-		assert.deepStrictEqual(harness.deleteWorkingSetCalls, [], 'overwriting a working set still referenced by the frozen legacy storage key must not call the destructive deleteWorkingSet API');
+		assert.deepStrictEqual(
+			harness.deleteWorkingSetCalls,
+			[],
+			'overwriting a working set still referenced by the frozen legacy storage key must not call the destructive deleteWorkingSet API'
+		);
 		const refreshedWorkingSet = controller.capturedWorkingSet(key);
-		assert.notStrictEqual(refreshedWorkingSet?.id, legacyWorkingSet.id, 'the outgoing save must have captured a fresh working set distinct from the legacy-referenced one');
+		assert.notStrictEqual(
+			refreshedWorkingSet?.id,
+			legacyWorkingSet.id,
+			'the outgoing save must have captured a fresh working set distinct from the legacy-referenced one'
+		);
 
 		harness.onDidChangeSessions.fire({ added: [], removed: [session], changed: [] });
 		await settle();
 
-		assert.deepStrictEqual(harness.deleteWorkingSetCalls, [refreshedWorkingSet!.id], 'a unique, unreferenced working-set handle must still be destroyed exactly once when its owner is actually removed');
+		assert.deepStrictEqual(
+			harness.deleteWorkingSetCalls,
+			[refreshedWorkingSet!.id],
+			'a unique, unreferenced working-set handle must still be destroyed exactly once when its owner is actually removed'
+		);
 	});
 
 	test('[R8] a working-set handle shared with the frozen legacy storage key survives an outgoing overwrite even when the versioned chat-layout key already has its own current entries on reload', async () => {
@@ -2360,7 +2827,11 @@ suite('Chat-owned layout (R1/R5/R8/R13)', () => {
 		await settle();
 
 		const key = controller.ownerKeyFor(session);
-		assert.deepStrictEqual(controller.capturedWorkingSet(key), sharedWorkingSet, 'the working set must load from the versioned chat-layout key, which already has its own current entry on this reload');
+		assert.deepStrictEqual(
+			controller.capturedWorkingSet(key),
+			sharedWorkingSet,
+			'the working set must load from the versioned chat-layout key, which already has its own current entry on this reload'
+		);
 
 		harness.visibleEditorsList = [{} as never];
 		harness.activeGroupEditors = [store.add(new TestStubEditorInput(URI.file('/new-main-content.txt')))];
@@ -2369,21 +2840,33 @@ suite('Chat-owned layout (R1/R5/R8/R13)', () => {
 		harness.activeSessionObs.set(other, undefined);
 		await settle();
 
-		assert.deepStrictEqual(harness.deleteWorkingSetCalls, [], 'the handle must still be recognised as legacy-referenced and preserved even though it was reached via the versioned-key branch, not the legacy-fallback branch, on this reload');
+		assert.deepStrictEqual(
+			harness.deleteWorkingSetCalls,
+			[],
+			'the handle must still be recognised as legacy-referenced and preserved even though it was reached via the versioned-key branch, not the legacy-fallback branch, on this reload'
+		);
 		const refreshedWorkingSet = controller.capturedWorkingSet(key);
-		assert.notStrictEqual(refreshedWorkingSet?.id, sharedWorkingSet.id, 'the outgoing save must have captured a fresh working set distinct from the legacy-referenced one');
+		assert.notStrictEqual(
+			refreshedWorkingSet?.id,
+			sharedWorkingSet.id,
+			'the outgoing save must have captured a fresh working set distinct from the legacy-referenced one'
+		);
 
 		harness.onDidChangeSessions.fire({ added: [], removed: [session], changed: [] });
 		await settle();
 
-		assert.deepStrictEqual(harness.deleteWorkingSetCalls, [refreshedWorkingSet!.id], 'the unique, unreferenced replacement handle must still be destroyed exactly once when its owner is actually removed');
+		assert.deepStrictEqual(
+			harness.deleteWorkingSetCalls,
+			[refreshedWorkingSet!.id],
+			'the unique, unreferenced replacement handle must still be destroyed exactly once when its owner is actually removed'
+		);
 	});
 
-	test('[R8] deleting a session\'s main chat entity clears its own tracked working set like any other owner, but never destroys a handle still referenced by the frozen legacy storage key', async () => {
+	test(`[R8] deleting a session's main chat entity clears its own tracked working set like any other owner, but never destroys a handle still referenced by the frozen legacy storage key`, async () => {
 		const legacyWorkingSet = { id: 'legacy-handle', name: 'legacy-handle' };
 		const controller = createDesktopController({
 			chatLayoutMode: 'chat',
-			layoutState: [{ sessionResource: 'session:a', editorWorkingSet: legacyWorkingSet }],
+			layoutState: [{ sessionResource: 'session:a', editorWorkingSet: legacyWorkingSet }]
 		});
 		await settle();
 
@@ -2392,19 +2875,35 @@ suite('Chat-owned layout (R1/R5/R8/R13)', () => {
 		await settle();
 
 		const key = controller.ownerKeyFor(session);
-		assert.deepStrictEqual(controller.capturedWorkingSet(key), legacyWorkingSet, 'the frozen legacy working set must be copied forward into the enabled-mode owner on first load');
+		assert.deepStrictEqual(
+			controller.capturedWorkingSet(key),
+			legacyWorkingSet,
+			'the frozen legacy working set must be copied forward into the enabled-mode owner on first load'
+		);
 
 		const mainChatDeleted: IChatDeletedEvent = { session, sessionResource: session.resource, chatResource: session.mainChat.get().resource };
 		harness.onDidDeleteChat.fire(mainChatDeleted);
 		await settle();
 
-		assert.strictEqual(controller.capturedWorkingSet(key), undefined, 'deleting the main chat entity must clear its own tracked working set like any other owner, per R8');
-		assert.deepStrictEqual(harness.deleteWorkingSetCalls, [], 'the destructive deleteWorkingSet API must not be called while the frozen legacy storage key still references the handle');
+		assert.strictEqual(
+			controller.capturedWorkingSet(key),
+			undefined,
+			'deleting the main chat entity must clear its own tracked working set like any other owner, per R8'
+		);
+		assert.deepStrictEqual(
+			harness.deleteWorkingSetCalls,
+			[],
+			'the destructive deleteWorkingSet API must not be called while the frozen legacy storage key still references the handle'
+		);
 
 		harness.onDidChangeSessions.fire({ added: [], removed: [session], changed: [] });
 		await settle();
 
-		assert.deepStrictEqual(harness.deleteWorkingSetCalls, [], 'the session itself is removed after its main chat entity was already forgotten, so there is no live owner reference left to delete and the legacy-referenced handle must remain untouched');
+		assert.deepStrictEqual(
+			harness.deleteWorkingSetCalls,
+			[],
+			'the session itself is removed after its main chat entity was already forgotten, so there is no live owner reference left to delete and the legacy-referenced handle must remain untouched'
+		);
 	});
 
 	test('[R8] a promotion that collapses a peer chat onto an already-used owner key never calls the destructive deleteWorkingSet API on the incoming handle, correctly frees the orphaned pre-existing destination handle it overwrites, and still cleans up the surviving handle exactly once on later removal', async () => {
@@ -2420,7 +2919,11 @@ suite('Chat-owned layout (R1/R5/R8/R13)', () => {
 		harness.storageService.testEmitWillSaveState(WillSaveStateReason.SHUTDOWN);
 		const legacyKey = controller.ownerKeyFor(shared);
 		const preExistingDestinationWorkingSet = controller.capturedWorkingSet(legacyKey);
-		assert.notStrictEqual(preExistingDestinationWorkingSet, undefined, 'the pre-promotion session\'s editor working set must be captured at the shared owner key');
+		assert.notStrictEqual(
+			preExistingDestinationWorkingSet,
+			undefined,
+			`the pre-promotion session's editor working set must be captured at the shared owner key`
+		);
 
 		const draft = makeSession(URI.parse('session:draft'));
 		const draftPeer = addPeerChat(draft, URI.parse('chat:shared'));
@@ -2436,28 +2939,44 @@ suite('Chat-owned layout (R1/R5/R8/R13)', () => {
 		harness.storageService.testEmitWillSaveState(WillSaveStateReason.SHUTDOWN);
 		const draftKey = controller.ownerKeyFor(draft);
 		const peerWorkingSet = controller.capturedWorkingSet(draftKey);
-		assert.notStrictEqual(peerWorkingSet, undefined, 'the draft peer chat\'s editor working set must be captured before promotion');
-		assert.notStrictEqual(peerWorkingSet!.id, preExistingDestinationWorkingSet!.id, 'the promoted peer handle and the pre-existing destination handle must be genuinely distinct for this to be a meaningful collision test');
+		assert.notStrictEqual(peerWorkingSet, undefined, `the draft peer chat's editor working set must be captured before promotion`);
+		assert.notStrictEqual(
+			peerWorkingSet!.id,
+			preExistingDestinationWorkingSet!.id,
+			'the promoted peer handle and the pre-existing destination handle must be genuinely distinct for this to be a meaningful collision test'
+		);
 
 		harness.deleteWorkingSetCalls.length = 0;
 		harness.onDidReplaceSession.fire({ from: draft, to: shared });
 		await settle();
 
-		assert.deepStrictEqual(harness.deleteWorkingSetCalls, [preExistingDestinationWorkingSet!.id, draftMainWorkingSet.id], 'both displaced destination and main-owner handles are released, never the incoming peer handle');
-		assert.deepStrictEqual(controller.capturedWorkingSet(legacyKey), peerWorkingSet, 'the promoted peer chat\'s working set becomes the tracked working set at the collapsed shared owner key');
+		assert.deepStrictEqual(
+			harness.deleteWorkingSetCalls,
+			[preExistingDestinationWorkingSet!.id, draftMainWorkingSet.id],
+			'both displaced destination and main-owner handles are released, never the incoming peer handle'
+		);
+		assert.deepStrictEqual(
+			controller.capturedWorkingSet(legacyKey),
+			peerWorkingSet,
+			`the promoted peer chat's working set becomes the tracked working set at the collapsed shared owner key`
+		);
 
 		harness.onDidChangeSessions.fire({ added: [], removed: [shared], changed: [] });
 		await settle();
 
-		assert.deepStrictEqual(harness.deleteWorkingSetCalls, [preExistingDestinationWorkingSet!.id, draftMainWorkingSet.id, peerWorkingSet!.id], 'removing the session deletes its surviving peer handle exactly once, without re-deleting either displaced handle');
+		assert.deepStrictEqual(
+			harness.deleteWorkingSetCalls,
+			[preExistingDestinationWorkingSet!.id, draftMainWorkingSet.id, peerWorkingSet!.id],
+			'removing the session deletes its surviving peer handle exactly once, without re-deleting either displaced handle'
+		);
 	});
 
-	test('[R7] a persisted peer-chat owner record survives before the peer is known to the session\'s chat catalog, and restores once the peer is observed and focused', async () => {
+	test(`[R7] a persisted peer-chat owner record survives before the peer is known to the session's chat catalog, and restores once the peer is observed and focused`, async () => {
 		const sessionResource = URI.parse('session:a');
 		const peerResource = URI.parse('chat:peer');
 		const peerKey = URI.from({
 			scheme: 'vscode-chat-layout-owner',
-			path: `/${encodeURIComponent(sessionResource.toString())}/${encodeURIComponent(peerResource.toString())}`,
+			path: `/${encodeURIComponent(sessionResource.toString())}/${encodeURIComponent(peerResource.toString())}`
 		});
 
 		harness = createTestHarness(store, { desktopLayout: true, chatLayoutMode: 'chat', workspaceFolders: [{ uri: URI.file('/repo') }] });
@@ -2465,7 +2984,14 @@ suite('Chat-owned layout (R1/R5/R8/R13)', () => {
 			CHAT_LAYOUT_STATE_STORAGE_KEY,
 			JSON.stringify({
 				version: 1,
-				entries: [{ sessionResource: peerKey.toString(), editorWorkingSet: { id: 'ws-peer', name: 'ws-peer' }, panelViewContainerId: 'view.peer', panelVisible: false }],
+				entries: [
+					{
+						sessionResource: peerKey.toString(),
+						editorWorkingSet: { id: 'ws-peer', name: 'ws-peer' },
+						panelViewContainerId: 'view.peer',
+						panelVisible: false
+					}
+				]
 			}),
 			StorageScope.WORKSPACE,
 			0
@@ -2483,18 +3009,46 @@ suite('Chat-owned layout (R1/R5/R8/R13)', () => {
 		harness.activeSessionObs.set(session, undefined);
 		await settle();
 
-		assert.strictEqual(controller.capturedWorkingSet(peerKey)?.id, 'ws-peer', 'the persisted peer owner record must survive controller startup even though the peer chat is not yet present in the session\'s chat catalog');
-		assert.strictEqual(controller.capturedPanelView(peerKey), 'view.peer', 'the persisted peer panel view must survive controller startup before the peer is known to the catalog');
-		assert.strictEqual(controller.capturedPanelVisibility(peerKey), false, 'the persisted peer panel visibility must survive controller startup before the peer is known to the catalog');
-		assert.deepStrictEqual(controller.composition(peerKey), { editor: false, auxiliaryBar: true }, 'the persisted peer composition must survive controller startup before the peer is known to the catalog');
+		assert.strictEqual(
+			controller.capturedWorkingSet(peerKey)?.id,
+			'ws-peer',
+			`the persisted peer owner record must survive controller startup even though the peer chat is not yet present in the session's chat catalog`
+		);
+		assert.strictEqual(
+			controller.capturedPanelView(peerKey),
+			'view.peer',
+			'the persisted peer panel view must survive controller startup before the peer is known to the catalog'
+		);
+		assert.strictEqual(
+			controller.capturedPanelVisibility(peerKey),
+			false,
+			'the persisted peer panel visibility must survive controller startup before the peer is known to the catalog'
+		);
+		assert.deepStrictEqual(
+			controller.composition(peerKey),
+			{ editor: false, auxiliaryBar: true },
+			'the persisted peer composition must survive controller startup before the peer is known to the catalog'
+		);
 
 		harness.applyWorkingSetCalls = [];
 		const peer = addPeerChat(session, peerResource);
 		setActiveChat(session, peer);
 		await settle();
 
-		assert.deepStrictEqual(harness.applyWorkingSetCalls, [{ id: 'ws-peer', name: 'ws-peer' }], 'once the peer actually appears in the session\'s chat catalog and is focused, its persisted editor working set is restored');
-		assert.strictEqual(harness.partVisibility.get(Parts.PANEL_PART), false, 'the peer\'s persisted hidden panel visibility is applied on focus, not left at a default');
-		assert.deepStrictEqual(controller.composition(controller.ownerKeyFor(session)), { editor: false, auxiliaryBar: true }, 'focusing the peer chat restores its own persisted composition, not a default');
+		assert.deepStrictEqual(
+			harness.applyWorkingSetCalls,
+			[{ id: 'ws-peer', name: 'ws-peer' }],
+			`once the peer actually appears in the session's chat catalog and is focused, its persisted editor working set is restored`
+		);
+		assert.strictEqual(
+			harness.partVisibility.get(Parts.PANEL_PART),
+			false,
+			`the peer's persisted hidden panel visibility is applied on focus, not left at a default`
+		);
+		assert.deepStrictEqual(
+			controller.composition(controller.ownerKeyFor(session)),
+			{ editor: false, auxiliaryBar: true },
+			'focusing the peer chat restores its own persisted composition, not a default'
+		);
 	});
 });

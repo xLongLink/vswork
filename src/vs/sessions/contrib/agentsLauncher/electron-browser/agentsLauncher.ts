@@ -9,7 +9,12 @@ import { Event } from '../../../../base/common/event.js';
 import { Disposable, DisposableMap, DisposableStore, IDisposable, MutableDisposable, toDisposable } from '../../../../base/common/lifecycle.js';
 import { IObservable, observableValue } from '../../../../base/common/observable.js';
 import { IRectangle } from '../../../../platform/window/common/window.js';
-import { INewSessionDraftSlot, ISessionsManagementService, trackNewSessionRequestEnd, trackNewSessionRequestSent } from '../../../../workbench/contrib/sessions/common/sessionsManagement.js';
+import {
+	INewSessionDraftSlot,
+	ISessionsManagementService,
+	trackNewSessionRequestEnd,
+	trackNewSessionRequestSent
+} from '../../../../workbench/contrib/sessions/common/sessionsManagement.js';
 import { ISession } from '../../../../workbench/services/sessions/common/session.js';
 
 const AGENTS_LAUNCHER_WIDTH = 640;
@@ -32,7 +37,13 @@ export interface IAgentsLauncherLayout {
  * A `transparent` one spans the height of the work area, so that the composer's popups, such as its pickers, which cannot show beyond the
  * window, have the room above and below the card that the display has, and leaves room beside the card for its shadow.
  */
-export function computeAgentsLauncherLayout(display: IRectangle, workArea: IRectangle, contentHeight: number, zoomFactor: number, transparent: boolean): IAgentsLauncherLayout {
+export function computeAgentsLauncherLayout(
+	display: IRectangle,
+	workArea: IRectangle,
+	contentHeight: number,
+	zoomFactor: number,
+	transparent: boolean
+): IAgentsLauncherLayout {
 	const width = Math.min(Math.round(AGENTS_LAUNCHER_WIDTH * zoomFactor), Math.max(1, display.width - AGENTS_LAUNCHER_HORIZONTAL_MARGIN));
 	const maximumHeight = Math.max(1, Math.floor(display.height * AGENTS_LAUNCHER_MAX_HEIGHT_RATIO));
 	const height = Math.min(Math.max(Math.round(AGENTS_LAUNCHER_MIN_HEIGHT * zoomFactor), Math.ceil(contentHeight * zoomFactor)), maximumHeight);
@@ -40,7 +51,7 @@ export function computeAgentsLauncherLayout(display: IRectangle, workArea: IRect
 		x: Math.round(display.x + (display.width - width) / 2),
 		y: Math.round(display.y + display.height * AGENTS_LAUNCHER_TOP_RATIO),
 		width,
-		height,
+		height
 	};
 	if (!transparent) {
 		return { window: card, card };
@@ -62,7 +73,6 @@ export function computeAgentsLauncherLayout(display: IRectangle, workArea: IRect
  * changes or moves beneath it, such as a popup opened or closed with the keyboard, or growing as it opens, while the pointer rests.
  */
 export class AgentsLauncherClickThrough extends Disposable {
-
 	private _ignoring: boolean | undefined;
 	/** Where the pointer is in the window's CSS pixels, as of its latest mouse event or show, should it be known. */
 	private _pointer: { readonly x: number; readonly y: number } | undefined;
@@ -86,27 +96,48 @@ export class AgentsLauncherClickThrough extends Disposable {
 		private readonly _card: HTMLElement,
 		private readonly _setIgnoreMouseEvents: (ignore: boolean) => void,
 		onBackgroundMouseDown: () => void,
-		private readonly _schedule: (check: () => void) => IDisposable = check => dom.scheduleAtNextAnimationFrame(dom.getWindow(_container), check),
+		private readonly _schedule: (check: () => void) => IDisposable = check => dom.scheduleAtNextAnimationFrame(dom.getWindow(_container), check)
 	) {
 		super();
 		const targetDocument = _container.ownerDocument;
-		this._register(dom.addDisposableListener(targetDocument, dom.EventType.MOUSE_MOVE, (event: MouseEvent) => {
-			this._track(event);
-			if (!this._pressed) {
-				this._update(this._isContent(innermostTarget(event), event.clientX, event.clientY));
-			}
-		}, true));
-		this._register(dom.addDisposableListener(targetDocument, dom.EventType.MOUSE_UP, (event: MouseEvent) => {
-			this._track(event);
-			this._check();
-		}, true));
-		this._register(dom.addDisposableListener(targetDocument, dom.EventType.MOUSE_DOWN, (event: MouseEvent) => {
-			this._track(event);
-			if (!this._isContent(innermostTarget(event), event.clientX, event.clientY)) {
-				this._update(false);
-				onBackgroundMouseDown();
-			}
-		}, true));
+		this._register(
+			dom.addDisposableListener(
+				targetDocument,
+				dom.EventType.MOUSE_MOVE,
+				(event: MouseEvent) => {
+					this._track(event);
+					if (!this._pressed) {
+						this._update(this._isContent(innermostTarget(event), event.clientX, event.clientY));
+					}
+				},
+				true
+			)
+		);
+		this._register(
+			dom.addDisposableListener(
+				targetDocument,
+				dom.EventType.MOUSE_UP,
+				(event: MouseEvent) => {
+					this._track(event);
+					this._check();
+				},
+				true
+			)
+		);
+		this._register(
+			dom.addDisposableListener(
+				targetDocument,
+				dom.EventType.MOUSE_DOWN,
+				(event: MouseEvent) => {
+					this._track(event);
+					if (!this._isContent(innermostTarget(event), event.clientX, event.clientY)) {
+						this._update(false);
+						onBackgroundMouseDown();
+					}
+				},
+				true
+			)
+		);
 		this._register(this._watch(_container));
 	}
 
@@ -151,10 +182,14 @@ export class AgentsLauncherClickThrough extends Disposable {
 				});
 			}
 		};
-		store.add(dom.sharedMutationObserver.observe(root, store, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'style'] })(mutations => {
-			this._watchShadowRoots(mutations);
-			scheduleCheck();
-		}));
+		store.add(
+			dom.sharedMutationObserver.observe(root, store, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'style'] })(
+				mutations => {
+					this._watchShadowRoots(mutations);
+					scheduleCheck();
+				}
+			)
+		);
 		// Animations and transitions, such as of a popup growing as it opens, move content without changing the DOM.
 		for (const type of ['animationend', 'animationcancel', 'transitionend', 'transitioncancel']) {
 			store.add(dom.addDisposableListener(root, type, scheduleCheck, true));
@@ -262,7 +297,6 @@ export interface IAgentsLauncherWindowPresentation {
  * later request interrupts, so that a hide while showing never leaves the window shown, focused, or transparent.
  */
 export class AgentsLauncherPresenter {
-
 	private readonly _visible = observableValue<boolean>(this, false);
 	/** Whether the Agents Launcher is requested to be visible, as of the latest show or hide. */
 	readonly visible: IObservable<boolean> = this._visible;
@@ -270,7 +304,7 @@ export class AgentsLauncherPresenter {
 	/** Counts requests, so that each show continues only while it is the latest one. */
 	private _generation = 0;
 
-	constructor(private readonly _presentation: IAgentsLauncherWindowPresentation) { }
+	constructor(private readonly _presentation: IAgentsLauncherWindowPresentation) {}
 
 	async show(): Promise<void> {
 		const generation = ++this._generation;
@@ -279,7 +313,7 @@ export class AgentsLauncherPresenter {
 
 		let windowId: number | undefined;
 		try {
-			const id = windowId = await this._presentation.prepare();
+			const id = (windowId = await this._presentation.prepare());
 			if (id === undefined) {
 				if (isCurrent()) {
 					this._visible.set(false, undefined);
@@ -296,7 +330,7 @@ export class AgentsLauncherPresenter {
 					this._presentation.focus(id);
 					return this._presentation.whenRendered(id);
 				},
-				() => this._presentation.setOpacity(id, 1),
+				() => this._presentation.setOpacity(id, 1)
 			]) {
 				if (!isCurrent()) {
 					return this._abandon(id);
@@ -337,7 +371,9 @@ export class AgentsLauncherPresenter {
 	private async _abandon(windowId: number): Promise<void> {
 		// A hide before the window was created had no window to hide yet.
 		if (!this._visible.get()) {
-			await this._presentation.hide(windowId).catch(() => { /* the window may have closed meanwhile */ });
+			await this._presentation.hide(windowId).catch(() => {
+				/* the window may have closed meanwhile */
+			});
 		}
 	}
 }
@@ -352,7 +388,12 @@ export class AgentsLauncherPresenter {
  * result stops following it, including an open that waits for `leave`, such as for a send that the composer does not dispatch
  * or that a newer send supersedes.
  */
-export function followOrdinarySend(sessionsManagementService: ISessionsManagementService, slot: INewSessionDraftSlot, draft: ISession, handlers: { leave(): Promise<void>; open(session: ISession): void }): IDisposable {
+export function followOrdinarySend(
+	sessionsManagementService: ISessionsManagementService,
+	slot: INewSessionDraftSlot,
+	draft: ISession,
+	handlers: { leave(): Promise<void>; open(session: ISession): void }
+): IDisposable {
 	const store = new DisposableStore();
 	let left = Promise.resolve();
 	let target: ISession | undefined;
@@ -368,26 +409,37 @@ export function followOrdinarySend(sessionsManagementService: ISessionsManagemen
 			}
 		});
 	};
-	store.add(sessionsManagementService.onDidReplaceSession(({ from, to }) => {
-		if (target && from.sessionId === target.sessionId) {
-			target = to;
-		}
-	}));
+	store.add(
+		sessionsManagementService.onDidReplaceSession(({ from, to }) => {
+			if (target && from.sessionId === target.sessionId) {
+				target = to;
+			}
+		})
+	);
 	// A background send is accepted as it goes out, with the draft it sends.
-	store.add(Event.once(Event.filter(sessionsManagementService.onDidAcceptNewSessionRequest, ({ owner, session }) => owner === slot && session.sessionId === draft.sessionId))(() => {
-		left = handlers.leave();
-	}));
+	store.add(
+		Event.once(
+			Event.filter(
+				sessionsManagementService.onDidAcceptNewSessionRequest,
+				({ owner, session }) => owner === slot && session.sessionId === draft.sessionId
+			)
+		)(() => {
+			left = handlers.leave();
+		})
+	);
 	store.add(trackNewSessionRequestSent(sessionsManagementService, slot, draft, open));
-	store.add(trackNewSessionRequestEnd(sessionsManagementService, slot, draft, ({ session, started }) => {
-		store.dispose();
-		if (!started) {
-			cancelled = true;
-		} else if (target) {
-			target = session;
-		} else {
-			open(session);
-		}
-	}));
+	store.add(
+		trackNewSessionRequestEnd(sessionsManagementService, slot, draft, ({ session, started }) => {
+			store.dispose();
+			if (!started) {
+				cancelled = true;
+			} else if (target) {
+				target = session;
+			} else {
+				open(session);
+			}
+		})
+	);
 	return toDisposable(() => {
 		cancelled = true;
 		store.dispose();
@@ -398,7 +450,7 @@ export function followOrdinarySend(sessionsManagementService: ISessionsManagemen
 export const enum DismissalCheck {
 	Dismiss,
 	Defer,
-	Keep,
+	Keep
 }
 
 /**

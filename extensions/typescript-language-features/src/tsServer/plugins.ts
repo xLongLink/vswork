@@ -18,10 +18,12 @@ export interface TypeScriptServerPlugin {
 
 namespace TypeScriptServerPlugin {
 	export function equals(a: TypeScriptServerPlugin, b: TypeScriptServerPlugin): boolean {
-		return a.uri.toString() === b.uri.toString()
-			&& a.name === b.name
-			&& a.enableForWorkspaceTypeScriptVersions === b.enableForWorkspaceTypeScriptVersions
-			&& arrays.equals(a.languages, b.languages);
+		return (
+			a.uri.toString() === b.uri.toString() &&
+			a.name === b.name &&
+			a.enableForWorkspaceTypeScriptVersions === b.enableForWorkspaceTypeScriptVersions &&
+			arrays.equals(a.languages, b.languages)
+		);
 	}
 }
 
@@ -33,17 +35,21 @@ export class PluginManager extends Disposable {
 	constructor() {
 		super();
 
-		vscode.extensions.onDidChange(() => {
-			if (!this._plugins) {
-				return;
-			}
+		vscode.extensions.onDidChange(
+			() => {
+				if (!this._plugins) {
+					return;
+				}
 
-			const newPlugins = this.readPlugins();
-			if (!arrays.equals(Array.from(this._plugins.values()).flat(), Array.from(newPlugins.values()).flat(), TypeScriptServerPlugin.equals)) {
-				this._plugins = newPlugins;
-				this._onDidUpdatePlugins.fire(this);
-			}
-		}, undefined, this._disposables);
+				const newPlugins = this.readPlugins();
+				if (!arrays.equals(Array.from(this._plugins.values()).flat(), Array.from(newPlugins.values()).flat(), TypeScriptServerPlugin.equals)) {
+					this._plugins = newPlugins;
+					this._onDidUpdatePlugins.fire(this);
+				}
+			},
+			undefined,
+			this._disposables
+		);
 	}
 
 	public get plugins(): ReadonlyArray<TypeScriptServerPlugin> {
@@ -79,7 +85,7 @@ export class PluginManager extends Disposable {
 						enableForWorkspaceTypeScriptVersions: !!plugin.enableForWorkspaceTypeScriptVersions,
 						uri: extension.extensionUri,
 						languages: Array.isArray(plugin.languages) ? plugin.languages : [],
-						configNamespace: plugin.configNamespace,
+						configNamespace: plugin.configNamespace
 					});
 				}
 				if (plugins.length) {

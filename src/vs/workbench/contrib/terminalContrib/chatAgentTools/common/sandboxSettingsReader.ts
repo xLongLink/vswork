@@ -26,7 +26,7 @@ export const SANDBOX_SETTING_KEYS: readonly string[] = [
 	AgentSandboxSettingId.AgentSandboxMacFileSystem,
 	AgentSandboxSettingId.AgentSandboxAdvancedRuntime,
 	AgentNetworkDomainSettingId.AllowedNetworkDomains,
-	AgentNetworkDomainSettingId.DeniedNetworkDomains,
+	AgentNetworkDomainSettingId.DeniedNetworkDomains
 ];
 
 /**
@@ -53,7 +53,11 @@ export function readAgentHostSandboxValues(configurationService: IConfigurationS
 			values[sandboxKey] = value;
 		}
 	}
-	const envVars = readSandboxSetting<IAgentSandboxMaskedCredentials['envVars'] | null>(configurationService, logService, AgentSandboxSettingId.AgentSandboxCredentialEnvVars);
+	const envVars = readSandboxSetting<IAgentSandboxMaskedCredentials['envVars'] | null>(
+		configurationService,
+		logService,
+		AgentSandboxSettingId.AgentSandboxCredentialEnvVars
+	);
 	if (envVars !== undefined && envVars !== null) {
 		values[AgentHostSandboxKey.MaskedCredentials] = { envVars };
 	}

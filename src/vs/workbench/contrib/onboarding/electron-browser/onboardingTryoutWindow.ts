@@ -11,7 +11,12 @@ import { generateUuid, isUUID } from '../../../../base/common/uuid.js';
 import { localize } from '../../../../nls.js';
 import { ICommandService } from '../../../../platform/commands/common/commands.js';
 import { ILogService } from '../../../../platform/log/common/log.js';
-import { IOnboardingTryoutHandoffService, IOnboardingTryoutRunOptions, IOnboardingTryoutWindowRequest, isOnboardingTryoutSource } from '../../../../platform/onboarding/common/onboardingTryoutHandoff.js';
+import {
+	IOnboardingTryoutHandoffService,
+	IOnboardingTryoutRunOptions,
+	IOnboardingTryoutWindowRequest,
+	isOnboardingTryoutSource
+} from '../../../../platform/onboarding/common/onboardingTryoutHandoff.js';
 import { INotificationService } from '../../../../platform/notification/common/notification.js';
 import { IWorkbenchEnvironmentService } from '../../../services/environment/common/environmentService.js';
 import { IOnboardingTryoutService, parseOnboardingTryoutArguments } from '../common/onboardingTryout.js';
@@ -40,7 +45,7 @@ export class NativeOnboardingTryoutWindow extends Disposable {
 		@ICommandService private readonly commandService: ICommandService,
 		@IWorkbenchEnvironmentService private readonly environmentService: IWorkbenchEnvironmentService,
 		@INotificationService private readonly notificationService: INotificationService,
-		@ILogService private readonly logService: ILogService,
+		@ILogService private readonly logService: ILogService
 	) {
 		super();
 	}
@@ -57,13 +62,13 @@ export class NativeOnboardingTryoutWindow extends Disposable {
 			const result = await this.handoffService.open({
 				requestId,
 				tryoutId: this.getAgentsTryoutId(id),
-				source: options?.source ?? 'direct',
+				source: options?.source ?? 'direct'
 			});
 			if (token.isCancellationRequested || result === 'cancelled' || result === 'superseded') {
 				throw new CancellationError();
 			}
 			if (result !== 'accepted') {
-				throw new Error(localize('onboarding.tryout.agentsRejected', "The Agents window could not start the feature example."));
+				throw new Error(localize('onboarding.tryout.agentsRejected', 'The Agents window could not start the feature example.'));
 			}
 		} finally {
 			cancellation.dispose();
@@ -95,7 +100,9 @@ export class NativeOnboardingTryoutWindow extends Disposable {
 		} catch (error) {
 			const requestId = this.getRequestId(args);
 			if (requestId) {
-				void this.handoffService.complete(requestId, 'rejected').catch(error => this.logService.error('[OnboardingTryout] Native rejection failed', error));
+				void this.handoffService
+					.complete(requestId, 'rejected')
+					.catch(error => this.logService.error('[OnboardingTryout] Native rejection failed', error));
 			}
 			this.notificationService.error(getErrorMessage(error));
 			this.logService.error('[OnboardingTryout] Native handoff failed', error);
@@ -104,7 +111,9 @@ export class NativeOnboardingTryoutWindow extends Disposable {
 
 		const previous = this.activeRequest.value;
 		if (previous) {
-			void this.handoffService.complete(previous.request.requestId, 'superseded').catch(error => this.logService.error('[OnboardingTryout] Native supersession failed', error));
+			void this.handoffService
+				.complete(previous.request.requestId, 'superseded')
+				.catch(error => this.logService.error('[OnboardingTryout] Native supersession failed', error));
 		}
 		const active = new ActiveNativeTryoutRequest(request);
 		this.activeRequest.value = active;
@@ -113,14 +122,17 @@ export class NativeOnboardingTryoutWindow extends Disposable {
 
 	private parseRequest(args: readonly unknown[]): IOnboardingTryoutWindowRequest {
 		if (args.length !== 1 || !isObject(args[0])) {
-			throw new Error(localize('onboarding.tryout.invalidNativeRequest', "The feature example request is invalid."));
+			throw new Error(localize('onboarding.tryout.invalidNativeRequest', 'The feature example request is invalid.'));
 		}
 		const candidate = args[0] as Partial<IOnboardingTryoutWindowRequest>;
-		if (Object.keys(candidate).length !== 3
-			|| typeof candidate.requestId !== 'string' || !isUUID(candidate.requestId)
-			|| typeof candidate.tryoutId !== 'string'
-			|| !isOnboardingTryoutSource(candidate.source)) {
-			throw new Error(localize('onboarding.tryout.invalidNativeRequest', "The feature example request is invalid."));
+		if (
+			Object.keys(candidate).length !== 3 ||
+			typeof candidate.requestId !== 'string' ||
+			!isUUID(candidate.requestId) ||
+			typeof candidate.tryoutId !== 'string' ||
+			!isOnboardingTryoutSource(candidate.source)
+		) {
+			throw new Error(localize('onboarding.tryout.invalidNativeRequest', 'The feature example request is invalid.'));
 		}
 		return { requestId: candidate.requestId, tryoutId: candidate.tryoutId, source: candidate.source };
 	}
@@ -153,15 +165,10 @@ export class NativeOnboardingTryoutWindow extends Disposable {
 			return;
 		}
 		try {
-			await runOnboardingTryout(
-				id,
-				active.cancellation.token,
-				this.tryoutService,
-				this.commandService,
-				this.notificationService,
-				this.logService,
-				{ source: active.request.source, runId: active.request.requestId },
-			);
+			await runOnboardingTryout(id, active.cancellation.token, this.tryoutService, this.commandService, this.notificationService, this.logService, {
+				source: active.request.source,
+				runId: active.request.requestId
+			});
 		} finally {
 			if (this.activeRequest.value === active) {
 				this.activeRequest.clear();
@@ -172,7 +179,9 @@ export class NativeOnboardingTryoutWindow extends Disposable {
 	override dispose(): void {
 		const active = this.activeRequest.value;
 		if (active) {
-			void this.handoffService.complete(active.request.requestId, 'cancelled').catch(error => this.logService.error('[OnboardingTryout] Native cancellation failed', error));
+			void this.handoffService
+				.complete(active.request.requestId, 'cancelled')
+				.catch(error => this.logService.error('[OnboardingTryout] Native cancellation failed', error));
 		}
 		super.dispose();
 	}

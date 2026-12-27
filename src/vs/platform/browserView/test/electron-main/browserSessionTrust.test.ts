@@ -39,8 +39,8 @@ class TestBrowserSession {
 	constructor(
 		readonly id: string,
 		readonly electronSession: Electron.Session,
-		readonly storageScope: BrowserViewStorageScope,
-	) { }
+		readonly storageScope: BrowserViewStorageScope
+	) {}
 
 	asBrowserSession(): BrowserSession {
 		return this as unknown as BrowserSession;
@@ -49,9 +49,11 @@ class TestBrowserSession {
 
 class TestApplicationStorageMainService {
 	private readonly data = new Map<string, string>();
-	readonly store = sinon.stub<[string, string | number | boolean | object | null | undefined, StorageScope, StorageTarget], void>().callsFake((key, value) => {
-		this.data.set(key, String(value));
-	});
+	readonly store = sinon
+		.stub<[string, string | number | boolean | object | null | undefined, StorageScope, StorageTarget], void>()
+		.callsFake((key, value) => {
+			this.data.set(key, String(value));
+		});
 	readonly remove = sinon.stub<[string, StorageScope], void>().callsFake(key => {
 		this.data.delete(key);
 	});
@@ -79,7 +81,10 @@ class TestWebContents extends EventEmitter {
 	}
 }
 
-function createTrust(sessionId = 'test-session', storageScope = BrowserViewStorageScope.Global): {
+function createTrust(
+	sessionId = 'test-session',
+	storageScope = BrowserViewStorageScope.Global
+): {
 	trust: BrowserSessionTrust;
 	electronSession: TestElectronSession;
 	storage: TestApplicationStorageMainService;
@@ -103,13 +108,16 @@ function invokeVerifyProc(
 	assert.ok(electronSession.certificateVerifyProc);
 
 	let result: number | undefined;
-	electronSession.certificateVerifyProc!({
-		errorCode: 0,
-		verificationResult: 'OK',
-		...request
-	} as CertificateVerifyRequest, value => {
-		result = value;
-	});
+	electronSession.certificateVerifyProc!(
+		{
+			errorCode: 0,
+			verificationResult: 'OK',
+			...request
+		} as CertificateVerifyRequest,
+		value => {
+			result = value;
+		}
+	);
 
 	assert.notStrictEqual(result, undefined);
 	return result!;
@@ -140,7 +148,7 @@ suite('BrowserSessionTrust', () => {
 			issuerName: 'Test CA',
 			subjectName: 'test.example.com',
 			validStart: 0,
-			validExpiry: 0,
+			validExpiry: 0
 		});
 
 		invokeVerifyProc(electronSession, {
@@ -158,10 +166,21 @@ suite('BrowserSessionTrust', () => {
 		await trust.trustCertificate('example.com', 'abc123');
 
 		assert.strictEqual(storage.store.calledOnce, true);
-		assert.deepStrictEqual(storage.store.firstCall.args.slice(0, 4), [STORAGE_KEY, storage.read(STORAGE_KEY), StorageScope.APPLICATION, StorageTarget.MACHINE]);
+		assert.deepStrictEqual(storage.store.firstCall.args.slice(0, 4), [
+			STORAGE_KEY,
+			storage.read(STORAGE_KEY),
+			StorageScope.APPLICATION,
+			StorageTarget.MACHINE
+		]);
 
 		const persisted = JSON.parse(storage.read(STORAGE_KEY)!);
-		assert.deepStrictEqual(persisted['test-session'].trustedCerts.map((entry: { host: string; fingerprint: string }) => ({ host: entry.host, fingerprint: entry.fingerprint })), [{ host: 'example.com', fingerprint: 'abc123' }]);
+		assert.deepStrictEqual(
+			persisted['test-session'].trustedCerts.map((entry: { host: string; fingerprint: string }) => ({
+				host: entry.host,
+				fingerprint: entry.fingerprint
+			})),
+			[{ host: 'example.com', fingerprint: 'abc123' }]
+		);
 	});
 
 	test('trustCertificate stores expiresAt relative to current time', async () => {
@@ -209,37 +228,47 @@ suite('BrowserSessionTrust', () => {
 		clock.restore();
 	});
 
-	test('connectStorage restores valid trust entries and prunes expired ones', () => runWithFakedTimers({ useFakeTimers: true }, async () => {
-		const { trust, storage } = createTrust();
-		const webContents = new TestWebContents();
-		trust.installCertErrorHandler(webContents.asWebContents());
-		storage.seed(STORAGE_KEY, JSON.stringify({
-			'test-session': {
-				trustedCerts: [
-					{ host: 'valid.example.com', fingerprint: 'valid', expiresAt: Date.now() + 1000 },
-					{ host: 'expired.example.com', fingerprint: 'expired', expiresAt: Date.now() - 1000 }
-				]
-			}
+	test('connectStorage restores valid trust entries and prunes expired ones', () =>
+		runWithFakedTimers({ useFakeTimers: true }, async () => {
+			const { trust, storage } = createTrust();
+			const webContents = new TestWebContents();
+			trust.installCertErrorHandler(webContents.asWebContents());
+			storage.seed(
+				STORAGE_KEY,
+				JSON.stringify({
+					'test-session': {
+						trustedCerts: [
+							{ host: 'valid.example.com', fingerprint: 'valid', expiresAt: Date.now() + 1000 },
+							{ host: 'expired.example.com', fingerprint: 'expired', expiresAt: Date.now() - 1000 }
+						]
+					}
+				})
+			);
+
+			trust.connectStorage(storage.asService());
+
+			let callbackResult: boolean | undefined;
+			const validEvent = { preventDefault: sinon.spy() };
+			webContents.emit('certificate-error', validEvent, 'https://valid.example.com', 'ERR_CERT', createCertificate('valid'), (value: boolean) => {
+				callbackResult = value;
+			});
+			assert.strictEqual(callbackResult, true);
+
+			const expiredEvent = { preventDefault: sinon.spy() };
+			webContents.emit('certificate-error', expiredEvent, 'https://expired.example.com', 'ERR_CERT', createCertificate('expired'), (value: boolean) => {
+				callbackResult = value;
+			});
+			assert.strictEqual(callbackResult, false);
+
+			const persisted = JSON.parse(storage.read(STORAGE_KEY)!);
+			assert.deepStrictEqual(
+				persisted['test-session'].trustedCerts.map((entry: { host: string; fingerprint: string }) => ({
+					host: entry.host,
+					fingerprint: entry.fingerprint
+				})),
+				[{ host: 'valid.example.com', fingerprint: 'valid' }]
+			);
 		}));
-
-		trust.connectStorage(storage.asService());
-
-		let callbackResult: boolean | undefined;
-		const validEvent = { preventDefault: sinon.spy() };
-		webContents.emit('certificate-error', validEvent, 'https://valid.example.com', 'ERR_CERT', createCertificate('valid'), (value: boolean) => {
-			callbackResult = value;
-		});
-		assert.strictEqual(callbackResult, true);
-
-		const expiredEvent = { preventDefault: sinon.spy() };
-		webContents.emit('certificate-error', expiredEvent, 'https://expired.example.com', 'ERR_CERT', createCertificate('expired'), (value: boolean) => {
-			callbackResult = value;
-		});
-		assert.strictEqual(callbackResult, false);
-
-		const persisted = JSON.parse(storage.read(STORAGE_KEY)!);
-		assert.deepStrictEqual(persisted['test-session'].trustedCerts.map((entry: { host: string; fingerprint: string }) => ({ host: entry.host, fingerprint: entry.fingerprint })), [{ host: 'valid.example.com', fingerprint: 'valid' }]);
-	}));
 
 	test('connectStorage ignores in-memory sessions', async () => {
 		const results = [];
@@ -260,7 +289,7 @@ suite('BrowserSessionTrust', () => {
 				persistedTrustRestored: trust.isCertificateTrusted('persisted.example.com', 'persisted'),
 				inMemoryTrustAdded: trust.isCertificateTrusted('memory.example.com', 'memory'),
 				storageWrites: storage.store.callCount,
-				storageUnchanged: storage.read(STORAGE_KEY) === persisted,
+				storageUnchanged: storage.read(STORAGE_KEY) === persisted
 			});
 		}
 
@@ -270,15 +299,15 @@ suite('BrowserSessionTrust', () => {
 				persistedTrustRestored: false,
 				inMemoryTrustAdded: true,
 				storageWrites: 0,
-				storageUnchanged: true,
+				storageUnchanged: true
 			},
 			{
 				storageScope: BrowserViewStorageScope.Agent,
 				persistedTrustRestored: false,
 				inMemoryTrustAdded: true,
 				storageWrites: 0,
-				storageUnchanged: true,
-			},
+				storageUnchanged: true
+			}
 		]);
 	});
 

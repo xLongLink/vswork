@@ -4,7 +4,6 @@
  *--------------------------------------------------------------------------------------------*/
 
 declare module 'vscode' {
-
 	/**
 	 * An agent host that serves the [Agent Host Protocol](https://microsoft.github.io/agent-host-protocol/)
 	 * over a WebSocket.
@@ -34,7 +33,6 @@ declare module 'vscode' {
 	}
 
 	export namespace chat {
-
 		/**
 		 * Adds a remote agent host, as if the user had added it with the "Add Remote Agent Host..." command.
 		 * The Agents window connects to the host, lists its sessions and shows it among its remotes, where the

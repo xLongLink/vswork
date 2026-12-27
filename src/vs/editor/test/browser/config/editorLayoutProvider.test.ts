@@ -6,7 +6,18 @@
 import assert from 'assert';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
 import { ComputedEditorOptions } from '../../../browser/config/editorConfiguration.js';
-import { EditorLayoutInfo, EditorLayoutInfoComputer, EditorMinimapLayoutInfo, EditorMinimapOptions, EditorOption, EditorOptions, InternalEditorRenderLineNumbersOptions, InternalEditorScrollbarOptions, RenderLineNumbersType, RenderMinimap } from '../../../common/config/editorOptions.js';
+import {
+	EditorLayoutInfo,
+	EditorLayoutInfoComputer,
+	EditorMinimapLayoutInfo,
+	EditorMinimapOptions,
+	EditorOption,
+	EditorOptions,
+	InternalEditorRenderLineNumbersOptions,
+	InternalEditorScrollbarOptions,
+	RenderLineNumbersType,
+	RenderMinimap
+} from '../../../common/config/editorOptions.js';
 
 interface IEditorLayoutProviderOpts {
 	readonly outerWidth: number;
@@ -47,7 +58,6 @@ interface IEditorLayoutProviderOpts {
 }
 
 suite('Editor ViewLayout - EditorLayoutProvider', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	function computeLayoutInfo(input: IEditorLayoutProviderOpts): EditorLayoutInfo {
@@ -70,7 +80,7 @@ suite('Editor ViewLayout - EditorLayoutProvider', () => {
 			showMarkSectionHeaders: true,
 			sectionHeaderFontSize: 9,
 			sectionHeaderLetterSpacing: 1,
-			markSectionHeaderRegex: '\\bMARK:\\s*(?<separator>\-?)\\s*(?<label>.*)$',
+			markSectionHeaderRegex: '\\bMARK:\\s*(?<separator>\-?)\\s*(?<label>.*)$'
 		};
 		options._write(EditorOption.minimap, minimapOptions);
 		const scrollbarOptions: InternalEditorScrollbarOptions = {
@@ -87,7 +97,7 @@ suite('Editor ViewLayout - EditorLayoutProvider', () => {
 			verticalScrollbarSize: input.verticalScrollbarWidth,
 			verticalSliderSize: EditorOptions.scrollbar.defaultValue.verticalSliderSize,
 			scrollByPage: EditorOptions.scrollbar.defaultValue.scrollByPage,
-			ignoreHorizontalScrollbarInContentHeight: false,
+			ignoreHorizontalScrollbarInContentHeight: false
 		};
 		options._write(EditorOption.scrollbar, scrollbarOptions);
 		const lineNumbersOptions: InternalEditorRenderLineNumbersOptions = {
@@ -114,7 +124,7 @@ suite('Editor ViewLayout - EditorLayoutProvider', () => {
 			typicalHalfwidthCharacterWidth: input.typicalHalfwidthCharacterWidth,
 			maxDigitWidth: input.maxDigitWidth,
 			pixelRatio: input.pixelRatio,
-			glyphMarginDecorationLaneCount: 1,
+			glyphMarginDecorationLaneCount: 1
 		});
 		return actual;
 	}
@@ -131,7 +141,7 @@ suite('Editor ViewLayout - EditorLayoutProvider', () => {
 		minimapSide: 'right',
 		minimapRenderCharacters: true,
 		minimapMaxColumn: 150,
-		pixelRatio: 1,
+		pixelRatio: 1
 	} satisfies Partial<IEditorLayoutProviderOpts>;
 
 	const noMinimapExpected = {
@@ -142,7 +152,7 @@ suite('Editor ViewLayout - EditorLayoutProvider', () => {
 		decorationsWidth: 10,
 		isWordWrapMinified: false,
 		isViewportWrapping: false,
-		wrappingColumn: -1,
+		wrappingColumn: -1
 	} satisfies Partial<EditorLayoutInfo>;
 
 	const noMinimapLayout = {
@@ -154,23 +164,30 @@ suite('Editor ViewLayout - EditorLayoutProvider', () => {
 		minimapScale: 1,
 		minimapLineHeight: 1,
 		minimapCanvasInnerWidth: 0,
-		minimapCanvasOuterWidth: 0,
+		minimapCanvasOuterWidth: 0
 	} satisfies Partial<EditorMinimapLayoutInfo>;
 
-	const noMinimapCases: [name: string, input: Omit<IEditorLayoutProviderOpts, keyof typeof noMinimapInput>, expected: Omit<EditorLayoutInfo, keyof typeof noMinimapExpected>][] = [
-		['EditorLayoutProvider 1', {
-			outerWidth: 1000,
-			outerHeight: 800,
-			showLineNumbers: false,
-			lineNumbersMinChars: 0,
-			lineNumbersDigitCount: 1,
-			typicalHalfwidthCharacterWidth: 10,
-			maxDigitWidth: 10,
-			verticalScrollbarWidth: 0,
-			horizontalScrollbarHeight: 0,
-			scrollbarArrowSize: 0,
-			verticalScrollbarHasArrows: false,
-		}, {
+	const noMinimapCases: [
+		name: string,
+		input: Omit<IEditorLayoutProviderOpts, keyof typeof noMinimapInput>,
+		expected: Omit<EditorLayoutInfo, keyof typeof noMinimapExpected>
+	][] = [
+		[
+			'EditorLayoutProvider 1',
+			{
+				outerWidth: 1000,
+				outerHeight: 800,
+				showLineNumbers: false,
+				lineNumbersMinChars: 0,
+				lineNumbersDigitCount: 1,
+				typicalHalfwidthCharacterWidth: 10,
+				maxDigitWidth: 10,
+				verticalScrollbarWidth: 0,
+				horizontalScrollbarHeight: 0,
+				scrollbarArrowSize: 0,
+				verticalScrollbarHasArrows: false
+			},
+			{
 				width: 1000,
 				height: 800,
 				lineNumbersWidth: 0,
@@ -181,21 +198,25 @@ suite('Editor ViewLayout - EditorLayoutProvider', () => {
 				viewportColumn: 98,
 				verticalScrollbarWidth: 0,
 				horizontalScrollbarHeight: 0,
-				overviewRuler: { top: 0, width: 0, height: 800, right: 0 },
-			}],
-		['EditorLayoutProvider 1.1', {
-			outerWidth: 1000,
-			outerHeight: 800,
-			showLineNumbers: false,
-			lineNumbersMinChars: 0,
-			lineNumbersDigitCount: 1,
-			typicalHalfwidthCharacterWidth: 10,
-			maxDigitWidth: 10,
-			verticalScrollbarWidth: 11,
-			horizontalScrollbarHeight: 12,
-			scrollbarArrowSize: 13,
-			verticalScrollbarHasArrows: true,
-		}, {
+				overviewRuler: { top: 0, width: 0, height: 800, right: 0 }
+			}
+		],
+		[
+			'EditorLayoutProvider 1.1',
+			{
+				outerWidth: 1000,
+				outerHeight: 800,
+				showLineNumbers: false,
+				lineNumbersMinChars: 0,
+				lineNumbersDigitCount: 1,
+				typicalHalfwidthCharacterWidth: 10,
+				maxDigitWidth: 10,
+				verticalScrollbarWidth: 11,
+				horizontalScrollbarHeight: 12,
+				scrollbarArrowSize: 13,
+				verticalScrollbarHasArrows: true
+			},
+			{
 				width: 1000,
 				height: 800,
 				lineNumbersWidth: 0,
@@ -206,21 +227,25 @@ suite('Editor ViewLayout - EditorLayoutProvider', () => {
 				viewportColumn: 97,
 				verticalScrollbarWidth: 11,
 				horizontalScrollbarHeight: 12,
-				overviewRuler: { top: 13, width: 11, height: (800 - 2 * 13), right: 0 },
-			}],
-		['EditorLayoutProvider 2', {
-			outerWidth: 900,
-			outerHeight: 800,
-			showLineNumbers: false,
-			lineNumbersMinChars: 0,
-			lineNumbersDigitCount: 1,
-			typicalHalfwidthCharacterWidth: 10,
-			maxDigitWidth: 10,
-			verticalScrollbarWidth: 0,
-			horizontalScrollbarHeight: 0,
-			scrollbarArrowSize: 0,
-			verticalScrollbarHasArrows: false,
-		}, {
+				overviewRuler: { top: 13, width: 11, height: 800 - 2 * 13, right: 0 }
+			}
+		],
+		[
+			'EditorLayoutProvider 2',
+			{
+				outerWidth: 900,
+				outerHeight: 800,
+				showLineNumbers: false,
+				lineNumbersMinChars: 0,
+				lineNumbersDigitCount: 1,
+				typicalHalfwidthCharacterWidth: 10,
+				maxDigitWidth: 10,
+				verticalScrollbarWidth: 0,
+				horizontalScrollbarHeight: 0,
+				scrollbarArrowSize: 0,
+				verticalScrollbarHasArrows: false
+			},
+			{
 				width: 900,
 				height: 800,
 				lineNumbersWidth: 0,
@@ -231,21 +256,25 @@ suite('Editor ViewLayout - EditorLayoutProvider', () => {
 				viewportColumn: 88,
 				verticalScrollbarWidth: 0,
 				horizontalScrollbarHeight: 0,
-				overviewRuler: { top: 0, width: 0, height: 800, right: 0 },
-			}],
-		['EditorLayoutProvider 3', {
-			outerWidth: 900,
-			outerHeight: 900,
-			showLineNumbers: false,
-			lineNumbersMinChars: 0,
-			lineNumbersDigitCount: 1,
-			typicalHalfwidthCharacterWidth: 10,
-			maxDigitWidth: 10,
-			verticalScrollbarWidth: 0,
-			horizontalScrollbarHeight: 0,
-			scrollbarArrowSize: 0,
-			verticalScrollbarHasArrows: false,
-		}, {
+				overviewRuler: { top: 0, width: 0, height: 800, right: 0 }
+			}
+		],
+		[
+			'EditorLayoutProvider 3',
+			{
+				outerWidth: 900,
+				outerHeight: 900,
+				showLineNumbers: false,
+				lineNumbersMinChars: 0,
+				lineNumbersDigitCount: 1,
+				typicalHalfwidthCharacterWidth: 10,
+				maxDigitWidth: 10,
+				verticalScrollbarWidth: 0,
+				horizontalScrollbarHeight: 0,
+				scrollbarArrowSize: 0,
+				verticalScrollbarHasArrows: false
+			},
+			{
 				width: 900,
 				height: 900,
 				lineNumbersWidth: 0,
@@ -256,21 +285,25 @@ suite('Editor ViewLayout - EditorLayoutProvider', () => {
 				viewportColumn: 88,
 				verticalScrollbarWidth: 0,
 				horizontalScrollbarHeight: 0,
-				overviewRuler: { top: 0, width: 0, height: 900, right: 0 },
-			}],
-		['EditorLayoutProvider 4', {
-			outerWidth: 900,
-			outerHeight: 900,
-			showLineNumbers: false,
-			lineNumbersMinChars: 5,
-			lineNumbersDigitCount: 1,
-			typicalHalfwidthCharacterWidth: 10,
-			maxDigitWidth: 10,
-			verticalScrollbarWidth: 0,
-			horizontalScrollbarHeight: 0,
-			scrollbarArrowSize: 0,
-			verticalScrollbarHasArrows: false,
-		}, {
+				overviewRuler: { top: 0, width: 0, height: 900, right: 0 }
+			}
+		],
+		[
+			'EditorLayoutProvider 4',
+			{
+				outerWidth: 900,
+				outerHeight: 900,
+				showLineNumbers: false,
+				lineNumbersMinChars: 5,
+				lineNumbersDigitCount: 1,
+				typicalHalfwidthCharacterWidth: 10,
+				maxDigitWidth: 10,
+				verticalScrollbarWidth: 0,
+				horizontalScrollbarHeight: 0,
+				scrollbarArrowSize: 0,
+				verticalScrollbarHasArrows: false
+			},
+			{
 				width: 900,
 				height: 900,
 				lineNumbersWidth: 0,
@@ -281,21 +314,25 @@ suite('Editor ViewLayout - EditorLayoutProvider', () => {
 				viewportColumn: 88,
 				verticalScrollbarWidth: 0,
 				horizontalScrollbarHeight: 0,
-				overviewRuler: { top: 0, width: 0, height: 900, right: 0 },
-			}],
-		['EditorLayoutProvider 5', {
-			outerWidth: 900,
-			outerHeight: 900,
-			showLineNumbers: true,
-			lineNumbersMinChars: 5,
-			lineNumbersDigitCount: 1,
-			typicalHalfwidthCharacterWidth: 10,
-			maxDigitWidth: 10,
-			verticalScrollbarWidth: 0,
-			horizontalScrollbarHeight: 0,
-			scrollbarArrowSize: 0,
-			verticalScrollbarHasArrows: false,
-		}, {
+				overviewRuler: { top: 0, width: 0, height: 900, right: 0 }
+			}
+		],
+		[
+			'EditorLayoutProvider 5',
+			{
+				outerWidth: 900,
+				outerHeight: 900,
+				showLineNumbers: true,
+				lineNumbersMinChars: 5,
+				lineNumbersDigitCount: 1,
+				typicalHalfwidthCharacterWidth: 10,
+				maxDigitWidth: 10,
+				verticalScrollbarWidth: 0,
+				horizontalScrollbarHeight: 0,
+				scrollbarArrowSize: 0,
+				verticalScrollbarHasArrows: false
+			},
+			{
 				width: 900,
 				height: 900,
 				lineNumbersWidth: 50,
@@ -306,21 +343,25 @@ suite('Editor ViewLayout - EditorLayoutProvider', () => {
 				viewportColumn: 83,
 				verticalScrollbarWidth: 0,
 				horizontalScrollbarHeight: 0,
-				overviewRuler: { top: 0, width: 0, height: 900, right: 0 },
-			}],
-		['EditorLayoutProvider 6', {
-			outerWidth: 900,
-			outerHeight: 900,
-			showLineNumbers: true,
-			lineNumbersMinChars: 5,
-			lineNumbersDigitCount: 5,
-			typicalHalfwidthCharacterWidth: 10,
-			maxDigitWidth: 10,
-			verticalScrollbarWidth: 0,
-			horizontalScrollbarHeight: 0,
-			scrollbarArrowSize: 0,
-			verticalScrollbarHasArrows: false,
-		}, {
+				overviewRuler: { top: 0, width: 0, height: 900, right: 0 }
+			}
+		],
+		[
+			'EditorLayoutProvider 6',
+			{
+				outerWidth: 900,
+				outerHeight: 900,
+				showLineNumbers: true,
+				lineNumbersMinChars: 5,
+				lineNumbersDigitCount: 5,
+				typicalHalfwidthCharacterWidth: 10,
+				maxDigitWidth: 10,
+				verticalScrollbarWidth: 0,
+				horizontalScrollbarHeight: 0,
+				scrollbarArrowSize: 0,
+				verticalScrollbarHasArrows: false
+			},
+			{
 				width: 900,
 				height: 900,
 				lineNumbersWidth: 50,
@@ -331,21 +372,25 @@ suite('Editor ViewLayout - EditorLayoutProvider', () => {
 				viewportColumn: 83,
 				verticalScrollbarWidth: 0,
 				horizontalScrollbarHeight: 0,
-				overviewRuler: { top: 0, width: 0, height: 900, right: 0 },
-			}],
-		['EditorLayoutProvider 7', {
-			outerWidth: 900,
-			outerHeight: 900,
-			showLineNumbers: true,
-			lineNumbersMinChars: 5,
-			lineNumbersDigitCount: 6,
-			typicalHalfwidthCharacterWidth: 10,
-			maxDigitWidth: 10,
-			verticalScrollbarWidth: 0,
-			horizontalScrollbarHeight: 0,
-			scrollbarArrowSize: 0,
-			verticalScrollbarHasArrows: false,
-		}, {
+				overviewRuler: { top: 0, width: 0, height: 900, right: 0 }
+			}
+		],
+		[
+			'EditorLayoutProvider 7',
+			{
+				outerWidth: 900,
+				outerHeight: 900,
+				showLineNumbers: true,
+				lineNumbersMinChars: 5,
+				lineNumbersDigitCount: 6,
+				typicalHalfwidthCharacterWidth: 10,
+				maxDigitWidth: 10,
+				verticalScrollbarWidth: 0,
+				horizontalScrollbarHeight: 0,
+				scrollbarArrowSize: 0,
+				verticalScrollbarHasArrows: false
+			},
+			{
 				width: 900,
 				height: 900,
 				lineNumbersWidth: 60,
@@ -356,21 +401,25 @@ suite('Editor ViewLayout - EditorLayoutProvider', () => {
 				viewportColumn: 82,
 				verticalScrollbarWidth: 0,
 				horizontalScrollbarHeight: 0,
-				overviewRuler: { top: 0, width: 0, height: 900, right: 0 },
-			}],
-		['EditorLayoutProvider 8', {
-			outerWidth: 900,
-			outerHeight: 900,
-			showLineNumbers: true,
-			lineNumbersMinChars: 5,
-			lineNumbersDigitCount: 6,
-			typicalHalfwidthCharacterWidth: 5,
-			maxDigitWidth: 5,
-			verticalScrollbarWidth: 0,
-			horizontalScrollbarHeight: 0,
-			scrollbarArrowSize: 0,
-			verticalScrollbarHasArrows: false,
-		}, {
+				overviewRuler: { top: 0, width: 0, height: 900, right: 0 }
+			}
+		],
+		[
+			'EditorLayoutProvider 8',
+			{
+				outerWidth: 900,
+				outerHeight: 900,
+				showLineNumbers: true,
+				lineNumbersMinChars: 5,
+				lineNumbersDigitCount: 6,
+				typicalHalfwidthCharacterWidth: 5,
+				maxDigitWidth: 5,
+				verticalScrollbarWidth: 0,
+				horizontalScrollbarHeight: 0,
+				scrollbarArrowSize: 0,
+				verticalScrollbarHasArrows: false
+			},
+			{
 				width: 900,
 				height: 900,
 				lineNumbersWidth: 30,
@@ -381,21 +430,25 @@ suite('Editor ViewLayout - EditorLayoutProvider', () => {
 				viewportColumn: 171,
 				verticalScrollbarWidth: 0,
 				horizontalScrollbarHeight: 0,
-				overviewRuler: { top: 0, width: 0, height: 900, right: 0 },
-			}],
-		['EditorLayoutProvider 8 - rounds floats', {
-			outerWidth: 900,
-			outerHeight: 900,
-			showLineNumbers: true,
-			lineNumbersMinChars: 5,
-			lineNumbersDigitCount: 6,
-			typicalHalfwidthCharacterWidth: 5.05,
-			maxDigitWidth: 5.05,
-			verticalScrollbarWidth: 0,
-			horizontalScrollbarHeight: 0,
-			scrollbarArrowSize: 0,
-			verticalScrollbarHasArrows: false,
-		}, {
+				overviewRuler: { top: 0, width: 0, height: 900, right: 0 }
+			}
+		],
+		[
+			'EditorLayoutProvider 8 - rounds floats',
+			{
+				outerWidth: 900,
+				outerHeight: 900,
+				showLineNumbers: true,
+				lineNumbersMinChars: 5,
+				lineNumbersDigitCount: 6,
+				typicalHalfwidthCharacterWidth: 5.05,
+				maxDigitWidth: 5.05,
+				verticalScrollbarWidth: 0,
+				horizontalScrollbarHeight: 0,
+				scrollbarArrowSize: 0,
+				verticalScrollbarHasArrows: false
+			},
+			{
 				width: 900,
 				height: 900,
 				lineNumbersWidth: 30,
@@ -406,8 +459,9 @@ suite('Editor ViewLayout - EditorLayoutProvider', () => {
 				viewportColumn: 169,
 				verticalScrollbarWidth: 0,
 				horizontalScrollbarHeight: 0,
-				overviewRuler: { top: 0, width: 0, height: 900, right: 0 },
-			}],
+				overviewRuler: { top: 0, width: 0, height: 900, right: 0 }
+			}
+		]
 	];
 
 	for (const [name, input, expected] of noMinimapCases) {
@@ -432,7 +486,7 @@ suite('Editor ViewLayout - EditorLayoutProvider', () => {
 		verticalScrollbarHasArrows: false,
 		minimap: true,
 		minimapRenderCharacters: true,
-		minimapMaxColumn: 150,
+		minimapMaxColumn: 150
 	} satisfies Partial<IEditorLayoutProviderOpts>;
 
 	const minimapExpected = {
@@ -447,20 +501,27 @@ suite('Editor ViewLayout - EditorLayoutProvider', () => {
 		wrappingColumn: -1,
 		verticalScrollbarWidth: 0,
 		horizontalScrollbarHeight: 0,
-		overviewRuler: { top: 0, width: 0, height: 800, right: 0 },
+		overviewRuler: { top: 0, width: 0, height: 800, right: 0 }
 	} satisfies Partial<EditorLayoutInfo>;
 
 	const minimapLayout = {
 		renderMinimap: RenderMinimap.Text,
-		minimapCanvasOuterHeight: 800,
+		minimapCanvasOuterHeight: 800
 	} satisfies Partial<EditorMinimapLayoutInfo>;
 
-	const minimapCases: [name: string, input: Omit<IEditorLayoutProviderOpts, keyof typeof minimapInput>, expected: Omit<EditorLayoutInfo, keyof typeof minimapExpected>][] = [
-		['EditorLayoutProvider 9 - render minimap', {
-			lineNumbersDigitCount: 1,
-			minimapSide: 'right',
-			pixelRatio: 1,
-		}, {
+	const minimapCases: [
+		name: string,
+		input: Omit<IEditorLayoutProviderOpts, keyof typeof minimapInput>,
+		expected: Omit<EditorLayoutInfo, keyof typeof minimapExpected>
+	][] = [
+		[
+			'EditorLayoutProvider 9 - render minimap',
+			{
+				lineNumbersDigitCount: 1,
+				minimapSide: 'right',
+				pixelRatio: 1
+			},
+			{
 				glyphMarginLeft: 0,
 				lineNumbersLeft: 0,
 				decorationsLeft: 0,
@@ -476,15 +537,19 @@ suite('Editor ViewLayout - EditorLayoutProvider', () => {
 					minimapLineHeight: 2,
 					minimapCanvasInnerWidth: 97,
 					minimapCanvasInnerHeight: 800,
-					minimapCanvasOuterWidth: 97,
+					minimapCanvasOuterWidth: 97
 				},
-				viewportColumn: 89,
-			}],
-		['EditorLayoutProvider 9 - render minimap with pixelRatio = 2', {
-			lineNumbersDigitCount: 1,
-			minimapSide: 'right',
-			pixelRatio: 2,
-		}, {
+				viewportColumn: 89
+			}
+		],
+		[
+			'EditorLayoutProvider 9 - render minimap with pixelRatio = 2',
+			{
+				lineNumbersDigitCount: 1,
+				minimapSide: 'right',
+				pixelRatio: 2
+			},
+			{
 				glyphMarginLeft: 0,
 				lineNumbersLeft: 0,
 				decorationsLeft: 0,
@@ -500,15 +565,19 @@ suite('Editor ViewLayout - EditorLayoutProvider', () => {
 					minimapLineHeight: 4,
 					minimapCanvasInnerWidth: 194,
 					minimapCanvasInnerHeight: 1600,
-					minimapCanvasOuterWidth: 97,
+					minimapCanvasOuterWidth: 97
 				},
-				viewportColumn: 89,
-			}],
-		['EditorLayoutProvider 9 - render minimap with pixelRatio = 4', {
-			lineNumbersDigitCount: 1,
-			minimapSide: 'right',
-			pixelRatio: 4,
-		}, {
+				viewportColumn: 89
+			}
+		],
+		[
+			'EditorLayoutProvider 9 - render minimap with pixelRatio = 4',
+			{
+				lineNumbersDigitCount: 1,
+				minimapSide: 'right',
+				pixelRatio: 4
+			},
+			{
 				glyphMarginLeft: 0,
 				lineNumbersLeft: 0,
 				decorationsLeft: 0,
@@ -524,15 +593,19 @@ suite('Editor ViewLayout - EditorLayoutProvider', () => {
 					minimapLineHeight: 4,
 					minimapCanvasInnerWidth: 220,
 					minimapCanvasInnerHeight: 3200,
-					minimapCanvasOuterWidth: 55,
+					minimapCanvasOuterWidth: 55
 				},
-				viewportColumn: 93,
-			}],
-		['EditorLayoutProvider 10 - render minimap to left', {
-			lineNumbersDigitCount: 1,
-			minimapSide: 'left',
-			pixelRatio: 4,
-		}, {
+				viewportColumn: 93
+			}
+		],
+		[
+			'EditorLayoutProvider 10 - render minimap to left',
+			{
+				lineNumbersDigitCount: 1,
+				minimapSide: 'left',
+				pixelRatio: 4
+			},
+			{
 				glyphMarginLeft: 55,
 				lineNumbersLeft: 55,
 				decorationsLeft: 55,
@@ -548,17 +621,21 @@ suite('Editor ViewLayout - EditorLayoutProvider', () => {
 					minimapLineHeight: 4,
 					minimapCanvasInnerWidth: 220,
 					minimapCanvasInnerHeight: 3200,
-					minimapCanvasOuterWidth: 55,
+					minimapCanvasOuterWidth: 55
 				},
-				viewportColumn: 93,
-			}],
-		['EditorLayoutProvider 11 - minimap mode cover without sampling', {
-			lineNumbersDigitCount: 3,
-			maxLineNumber: 120,
-			minimapSide: 'right',
-			minimapSize: 'fill',
-			pixelRatio: 2,
-		}, {
+				viewportColumn: 93
+			}
+		],
+		[
+			'EditorLayoutProvider 11 - minimap mode cover without sampling',
+			{
+				lineNumbersDigitCount: 3,
+				maxLineNumber: 120,
+				minimapSide: 'right',
+				minimapSize: 'fill',
+				pixelRatio: 2
+			},
+			{
 				glyphMarginLeft: 0,
 				lineNumbersLeft: 0,
 				decorationsLeft: 0,
@@ -574,17 +651,21 @@ suite('Editor ViewLayout - EditorLayoutProvider', () => {
 					minimapLineHeight: 13,
 					minimapCanvasInnerWidth: 291,
 					minimapCanvasInnerHeight: 1560,
-					minimapCanvasOuterWidth: 97,
+					minimapCanvasOuterWidth: 97
 				},
-				viewportColumn: 89,
-			}],
-		['EditorLayoutProvider 12 - minimap mode cover with sampling', {
-			lineNumbersDigitCount: 4,
-			maxLineNumber: 2500,
-			minimapSide: 'right',
-			minimapSize: 'fill',
-			pixelRatio: 2,
-		}, {
+				viewportColumn: 89
+			}
+		],
+		[
+			'EditorLayoutProvider 12 - minimap mode cover with sampling',
+			{
+				lineNumbersDigitCount: 4,
+				maxLineNumber: 2500,
+				minimapSide: 'right',
+				minimapSize: 'fill',
+				pixelRatio: 2
+			},
+			{
 				glyphMarginLeft: 0,
 				lineNumbersLeft: 0,
 				decorationsLeft: 0,
@@ -600,17 +681,21 @@ suite('Editor ViewLayout - EditorLayoutProvider', () => {
 					minimapLineHeight: 1,
 					minimapCanvasInnerWidth: 110,
 					minimapCanvasInnerHeight: 1600,
-					minimapCanvasOuterWidth: 55,
+					minimapCanvasOuterWidth: 55
 				},
-				viewportColumn: 93,
-			}],
-		['EditorLayoutProvider 13 - minimap mode contain without sampling', {
-			lineNumbersDigitCount: 3,
-			maxLineNumber: 120,
-			minimapSide: 'right',
-			minimapSize: 'fit',
-			pixelRatio: 2,
-		}, {
+				viewportColumn: 93
+			}
+		],
+		[
+			'EditorLayoutProvider 13 - minimap mode contain without sampling',
+			{
+				lineNumbersDigitCount: 3,
+				maxLineNumber: 120,
+				minimapSide: 'right',
+				minimapSize: 'fit',
+				pixelRatio: 2
+			},
+			{
 				glyphMarginLeft: 0,
 				lineNumbersLeft: 0,
 				decorationsLeft: 0,
@@ -626,17 +711,21 @@ suite('Editor ViewLayout - EditorLayoutProvider', () => {
 					minimapLineHeight: 4,
 					minimapCanvasInnerWidth: 194,
 					minimapCanvasInnerHeight: 1600,
-					minimapCanvasOuterWidth: 97,
+					minimapCanvasOuterWidth: 97
 				},
-				viewportColumn: 89,
-			}],
-		['EditorLayoutProvider 14 - minimap mode contain with sampling', {
-			lineNumbersDigitCount: 4,
-			maxLineNumber: 2500,
-			minimapSide: 'right',
-			minimapSize: 'fit',
-			pixelRatio: 2,
-		}, {
+				viewportColumn: 89
+			}
+		],
+		[
+			'EditorLayoutProvider 14 - minimap mode contain with sampling',
+			{
+				lineNumbersDigitCount: 4,
+				maxLineNumber: 2500,
+				minimapSide: 'right',
+				minimapSize: 'fit',
+				pixelRatio: 2
+			},
+			{
 				glyphMarginLeft: 0,
 				lineNumbersLeft: 0,
 				decorationsLeft: 0,
@@ -652,10 +741,11 @@ suite('Editor ViewLayout - EditorLayoutProvider', () => {
 					minimapLineHeight: 1,
 					minimapCanvasInnerWidth: 110,
 					minimapCanvasInnerHeight: 1600,
-					minimapCanvasOuterWidth: 55,
+					minimapCanvasOuterWidth: 55
 				},
-				viewportColumn: 93,
-			}],
+				viewportColumn: 93
+			}
+		]
 	];
 
 	for (const [name, input, expected] of minimapCases) {
@@ -666,88 +756,95 @@ suite('Editor ViewLayout - EditorLayoutProvider', () => {
 
 	test('issue #236999: the minimap scale does not jump when the pixel ratio crosses 2', () => {
 		const pixelRatios = [1, 1.25, 1.5, 1.75, 1.96, 1.9999998, 2, 2.5];
-		const actual = [1, 2, 3].map(minimapScale => pixelRatios.map(pixelRatio => computeLayoutInfo({
-			...minimapInput,
-			lineNumbersDigitCount: 1,
-			minimapSide: 'right',
-			minimapScale,
-			pixelRatio,
-		}).minimap.minimapScale));
+		const actual = [1, 2, 3].map(minimapScale =>
+			pixelRatios.map(
+				pixelRatio =>
+					computeLayoutInfo({
+						...minimapInput,
+						lineNumbersDigitCount: 1,
+						minimapSide: 'right',
+						minimapScale,
+						pixelRatio
+					}).minimap.minimapScale
+			)
+		);
 		assert.deepStrictEqual(actual, [
 			[1, 1, 1, 1, 2, 2, 2, 2],
 			[2, 2, 3, 3, 4, 4, 4, 4],
-			[3, 3, 4, 5, 6, 6, 6, 6],
+			[3, 3, 4, 5, 6, 6, 6, 6]
 		]);
 	});
 
 	test('issue #31312: When wrapping, leave 2px for the cursor', () => {
-		doTest({
-			outerWidth: 1201,
-			outerHeight: 422,
-			showGlyphMargin: true,
-			lineHeight: 30,
-			showLineNumbers: true,
-			lineNumbersMinChars: 3,
-			lineNumbersDigitCount: 1,
-			lineDecorationsWidth: 26,
-			typicalHalfwidthCharacterWidth: 12.04296875,
-			maxDigitWidth: 12.04296875,
-			verticalScrollbarWidth: 14,
-			horizontalScrollbarHeight: 10,
-			scrollbarArrowSize: 11,
-			verticalScrollbarHasArrows: false,
-			minimap: true,
-			minimapSide: 'right',
-			minimapRenderCharacters: true,
-			minimapMaxColumn: 120,
-			pixelRatio: 2
-		}, {
-			width: 1201,
-			height: 422,
-
-			glyphMarginLeft: 0,
-			glyphMarginWidth: 30,
-			glyphMarginDecorationLaneCount: 1,
-
-			lineNumbersLeft: 30,
-			lineNumbersWidth: 36,
-
-			decorationsLeft: 66,
-			decorationsWidth: 26,
-
-			contentLeft: 92,
-			contentWidth: 1018,
-
-			minimap: {
-				renderMinimap: RenderMinimap.Text,
-				minimapLeft: 1096,
-				minimapWidth: 91,
-				minimapHeightIsEditorHeight: false,
-				minimapIsSampling: false,
-				minimapScale: 2,
-				minimapLineHeight: 4,
-				minimapCanvasInnerWidth: 182,
-				minimapCanvasInnerHeight: 844,
-				minimapCanvasOuterWidth: 91,
-				minimapCanvasOuterHeight: 422,
+		doTest(
+			{
+				outerWidth: 1201,
+				outerHeight: 422,
+				showGlyphMargin: true,
+				lineHeight: 30,
+				showLineNumbers: true,
+				lineNumbersMinChars: 3,
+				lineNumbersDigitCount: 1,
+				lineDecorationsWidth: 26,
+				typicalHalfwidthCharacterWidth: 12.04296875,
+				maxDigitWidth: 12.04296875,
+				verticalScrollbarWidth: 14,
+				horizontalScrollbarHeight: 10,
+				scrollbarArrowSize: 11,
+				verticalScrollbarHasArrows: false,
+				minimap: true,
+				minimapSide: 'right',
+				minimapRenderCharacters: true,
+				minimapMaxColumn: 120,
+				pixelRatio: 2
 			},
-
-			viewportColumn: 83,
-			isWordWrapMinified: false,
-			isViewportWrapping: false,
-			wrappingColumn: -1,
-
-			verticalScrollbarWidth: 14,
-			horizontalScrollbarHeight: 10,
-
-			overviewRuler: {
-				top: 0,
-				width: 14,
+			{
+				width: 1201,
 				height: 422,
-				right: 0
-			}
-		});
 
+				glyphMarginLeft: 0,
+				glyphMarginWidth: 30,
+				glyphMarginDecorationLaneCount: 1,
+
+				lineNumbersLeft: 30,
+				lineNumbersWidth: 36,
+
+				decorationsLeft: 66,
+				decorationsWidth: 26,
+
+				contentLeft: 92,
+				contentWidth: 1018,
+
+				minimap: {
+					renderMinimap: RenderMinimap.Text,
+					minimapLeft: 1096,
+					minimapWidth: 91,
+					minimapHeightIsEditorHeight: false,
+					minimapIsSampling: false,
+					minimapScale: 2,
+					minimapLineHeight: 4,
+					minimapCanvasInnerWidth: 182,
+					minimapCanvasInnerHeight: 844,
+					minimapCanvasOuterWidth: 91,
+					minimapCanvasOuterHeight: 422
+				},
+
+				viewportColumn: 83,
+				isWordWrapMinified: false,
+				isViewportWrapping: false,
+				wrappingColumn: -1,
+
+				verticalScrollbarWidth: 14,
+				horizontalScrollbarHeight: 10,
+
+				overviewRuler: {
+					top: 0,
+					width: 14,
+					height: 422,
+					right: 0
+				}
+			}
+		);
 	});
 
 	test('leaves the rightmost column for the word wrap indicator when wrapping to the viewport', () => {

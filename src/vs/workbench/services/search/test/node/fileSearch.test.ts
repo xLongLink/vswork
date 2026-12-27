@@ -38,7 +38,14 @@ suite('FileWalker', () => {
 					cwd: TEST_FIXTURES
 				};
 			});
-			walker.walk([TEST_FOLDER_QUERY], [], undefined, () => { }, () => { }, () => completed.complete());
+			walker.walk(
+				[TEST_FOLDER_QUERY],
+				[],
+				undefined,
+				() => {},
+				() => {},
+				() => completed.complete()
+			);
 			return { walker, spawned: spawned.p, completed: completed.p };
 		};
 
@@ -50,13 +57,16 @@ suite('FileWalker', () => {
 			first.walker.cancel();
 			await first.completed;
 
-			assert.deepStrictEqual({
-				firstProcessKilled: firstProcess.killed,
-				secondProcessKilled: secondProcess.killed
-			}, {
-				firstProcessKilled: true,
-				secondProcessKilled: false
-			});
+			assert.deepStrictEqual(
+				{
+					firstProcessKilled: firstProcess.killed,
+					secondProcessKilled: secondProcess.killed
+				},
+				{
+					firstProcessKilled: true,
+					secondProcessKilled: false
+				}
+			);
 		} finally {
 			if (!firstProcess.killed) {
 				firstProcess.kill();
@@ -82,7 +92,14 @@ suite('FileWalker', () => {
 				cwd: TEST_FIXTURES
 			};
 		});
-		walker.walk([TEST_FOLDER_QUERY], [], undefined, () => { }, () => { }, () => completed.complete());
+		walker.walk(
+			[TEST_FOLDER_QUERY],
+			[],
+			undefined,
+			() => {},
+			() => {},
+			() => completed.complete()
+		);
 
 		walker.cancel();
 		allowSpawn.complete();
@@ -112,7 +129,14 @@ suite('FileWalker', () => {
 				cwd: TEST_FIXTURES
 			};
 		});
-		walker.walk([TEST_FOLDER_QUERY], [], undefined, () => { }, () => { }, () => completed.complete());
+		walker.walk(
+			[TEST_FOLDER_QUERY],
+			[],
+			undefined,
+			() => {},
+			() => {},
+			() => completed.complete()
+		);
 
 		walker.cancel();
 		allowSpawn.complete();

@@ -34,13 +34,16 @@ suite('NativeAuxiliaryWindowService', () => {
 			isWindowAlwaysOnTop.resolves(!initialAlwaysOnTop);
 			await service.open();
 
-			assert.deepStrictEqual({
-				options: open.args,
-				reads: isWindowAlwaysOnTop.args
-			}, {
-				options: [[{ compact: true, alwaysOnTop: initialAlwaysOnTop }], [{ alwaysOnTop: !initialAlwaysOnTop }]],
-				reads: [[], []]
-			});
+			assert.deepStrictEqual(
+				{
+					options: open.args,
+					reads: isWindowAlwaysOnTop.args
+				},
+				{
+					options: [[{ compact: true, alwaysOnTop: initialAlwaysOnTop }], [{ alwaysOnTop: !initialAlwaysOnTop }]],
+					reads: [[], []]
+				}
+			);
 		});
 	}
 
@@ -50,13 +53,16 @@ suite('NativeAuxiliaryWindowService', () => {
 
 			await service.open({ alwaysOnTop });
 
-			assert.deepStrictEqual({
-				options: open.args,
-				reads: isWindowAlwaysOnTop.args
-			}, {
-				options: [[{ alwaysOnTop }]],
-				reads: []
-			});
+			assert.deepStrictEqual(
+				{
+					options: open.args,
+					reads: isWindowAlwaysOnTop.args
+				},
+				{
+					options: [[{ alwaysOnTop }]],
+					reads: []
+				}
+			);
 		});
 	}
 

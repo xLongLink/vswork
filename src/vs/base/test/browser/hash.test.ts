@@ -54,14 +54,38 @@ suite('Hash', () => {
 
 	test('array - unexpected collision', function () {
 		const a = hash([undefined, undefined, undefined, undefined, undefined]);
-		const b = hash([undefined, undefined, 'HHHHHH', [{ line: 0, character: 0 }, { line: 0, character: 0 }], undefined]);
+		const b = hash([
+			undefined,
+			undefined,
+			'HHHHHH',
+			[
+				{ line: 0, character: 0 },
+				{ line: 0, character: 0 }
+			],
+			undefined
+		]);
 		assert.notStrictEqual(a, b);
 	});
 
 	test('all different', () => {
 		const candidates: any[] = [
-			null, undefined, {}, [], 0, false, true, '', ' ', [null], [undefined], [undefined, undefined], { '': undefined }, { [' ']: undefined },
-			'ab', 'ba', ['ab']
+			null,
+			undefined,
+			{},
+			[],
+			0,
+			false,
+			true,
+			'',
+			' ',
+			[null],
+			[undefined],
+			[undefined, undefined],
+			{ '': undefined },
+			{ [' ']: undefined },
+			'ab',
+			'ba',
+			['ab']
 		];
 		const hashes: number[] = candidates.map(hash);
 		for (let i = 0; i < hashes.length; i++) {
@@ -72,9 +96,7 @@ suite('Hash', () => {
 		}
 	});
 
-
 	async function checkSHA1(str: string, expected: string) {
-
 		// Test with StringSHA1
 		const hash = new StringSHA1();
 		hash.update(str);

@@ -19,12 +19,7 @@ export class MarkdownEditorRichLinkController extends Disposable {
 	readonly #publish: MarkdownEditorRenderer['richLinkPresentations'];
 	readonly #subscriptions = new Map<string, DisposableStore>();
 
-	constructor(
-		document: vscode.TextDocument,
-		linkOpener: MdLinkOpener,
-		logger: ILogger,
-		publish: MarkdownEditorRenderer['richLinkPresentations'],
-	) {
+	constructor(document: vscode.TextDocument, linkOpener: MdLinkOpener, logger: ILogger, publish: MarkdownEditorRenderer['richLinkPresentations']) {
 		super();
 		this.#documentUri = document.uri;
 		this.#linkOpener = linkOpener;
@@ -66,11 +61,7 @@ export class MarkdownEditorRichLinkController extends Disposable {
 		super.dispose();
 	}
 
-	async #watch(
-		href: string,
-		store: DisposableStore,
-		publishPresentation: (presentation: LinkPresentation | undefined) => void,
-	): Promise<void> {
+	async #watch(href: string, store: DisposableStore, publishPresentation: (presentation: LinkPresentation | undefined) => void): Promise<void> {
 		try {
 			const resource = await resolveLinkResource(href, this.#documentUri, this.#linkOpener);
 			if (store.isDisposed) {
@@ -103,7 +94,7 @@ function toMarkdownEditorPresentation(presentation: vscode.LinkPresentationData 
 	}
 	return {
 		...presentation,
-		kind: presentation.kind === 'chat' ? 'session' : presentation.kind,
+		kind: presentation.kind === 'chat' ? 'session' : presentation.kind
 	};
 }
 

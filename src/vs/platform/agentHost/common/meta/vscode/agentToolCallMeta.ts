@@ -99,7 +99,7 @@ export interface IToolCallMeta {
 }
 
 const fusionPhaseStatuses = ['running', 'succeeded', 'failed', 'cancelled'] as const;
-export type AgentFusionPhaseStatus = typeof fusionPhaseStatuses[number];
+export type AgentFusionPhaseStatus = (typeof fusionPhaseStatuses)[number];
 const knownFusionPhaseStatuses: ReadonlySet<string> = new Set(fusionPhaseStatuses);
 
 const maxMcpServerDisplayNameLength = 256;
@@ -117,8 +117,19 @@ const toolCallMetaKeys = [
 	'vscode.terminalWorkingDirectory',
 	'vscode.terminalEnvironment',
 	'vscode.mcpServerDisplayName',
-	'agentHost.sandboxBypass', 'toolKind', 'language', 'subagentDescription', 'subagentAgentName', 'subagentChatUri', 'vscode.subagentChatTurnId',
-	'mcpServerName', 'mcpToolName', 'autoApproveBySetting', 'toolSearchCandidates', 'progressMessage', 'fusionPhase',
+	'agentHost.sandboxBypass',
+	'toolKind',
+	'language',
+	'subagentDescription',
+	'subagentAgentName',
+	'subagentChatUri',
+	'vscode.subagentChatTurnId',
+	'mcpServerName',
+	'mcpToolName',
+	'autoApproveBySetting',
+	'toolSearchCandidates',
+	'progressMessage',
+	'fusionPhase'
 ] as const;
 
 export function hasVSCodeToolCallMeta(source: IHasToolCallMeta): boolean {
@@ -150,7 +161,7 @@ function readHookDenial(value: unknown): IToolCallHookDenialMeta | undefined {
 	}
 	const raw = value as Record<string, unknown>;
 	const isField = (field: unknown): field is string => typeof field === 'string' && field.trim().length > 0 && field.length <= maxHookDenialFieldLength;
-	if (!isField(raw.hookType) || raw.source !== undefined && !isField(raw.source)) {
+	if (!isField(raw.hookType) || (raw.source !== undefined && !isField(raw.source))) {
 		return undefined;
 	}
 	return raw.source === undefined ? { hookType: raw.hookType } : { hookType: raw.hookType, source: raw.source };
@@ -189,10 +200,16 @@ function readFusionPhase(value: unknown): IFusionPhaseMeta | undefined {
 		return undefined;
 	}
 	const data = value as Partial<IFusionPhaseMeta>;
-	if (typeof data.fusionId !== 'string' || typeof data.phaseId !== 'string' || typeof data.model !== 'string'
-		|| typeof data.status !== 'string' || !knownFusionPhaseStatuses.has(data.status)
-		|| typeof data.startedAt !== 'number' || !Number.isFinite(data.startedAt)
-		|| (data.duration !== undefined && (typeof data.duration !== 'number' || !Number.isFinite(data.duration) || data.duration < 0))) {
+	if (
+		typeof data.fusionId !== 'string' ||
+		typeof data.phaseId !== 'string' ||
+		typeof data.model !== 'string' ||
+		typeof data.status !== 'string' ||
+		!knownFusionPhaseStatuses.has(data.status) ||
+		typeof data.startedAt !== 'number' ||
+		!Number.isFinite(data.startedAt) ||
+		(data.duration !== undefined && (typeof data.duration !== 'number' || !Number.isFinite(data.duration) || data.duration < 0))
+	) {
 		return undefined;
 	}
 	return data as IFusionPhaseMeta;
@@ -228,7 +245,7 @@ function readToolSearchCandidates(value: unknown): readonly IToolSearchCandidate
 		}
 		result.push({
 			name: raw.name,
-			description: raw.description,
+			description: raw.description
 		});
 	}
 	return result;
@@ -259,38 +276,82 @@ export function readToolCallMeta(source: IHasToolCallMeta): IToolCallMeta {
 	if (isSandboxNetworkRestrictions(networkRestrictions)) {
 		result['vscode.copilotSandboxNetworkRestrictions'] = networkRestrictions;
 	}
-	if (typeof meta['agentHost.sandboxBypass'] === 'boolean') { result['agentHost.sandboxBypass'] = meta['agentHost.sandboxBypass']; }
-	if (isSandboxPathGrant(meta['vscode.sandboxPathGrant'])) { result['vscode.sandboxPathGrant'] = meta['vscode.sandboxPathGrant']; }
+	if (typeof meta['agentHost.sandboxBypass'] === 'boolean') {
+		result['agentHost.sandboxBypass'] = meta['agentHost.sandboxBypass'];
+	}
+	if (isSandboxPathGrant(meta['vscode.sandboxPathGrant'])) {
+		result['vscode.sandboxPathGrant'] = meta['vscode.sandboxPathGrant'];
+	}
 	const assistedApprovalNotice = meta['vscode.assistedApprovalNotice'];
-	if (typeof assistedApprovalNotice === 'string' && assistedApprovalNotice.trim()) { result['vscode.assistedApprovalNotice'] = assistedApprovalNotice; }
-	if (meta['vscode.assistedApprovalFeedbackAccepted'] === true) { result['vscode.assistedApprovalFeedbackAccepted'] = true; }
+	if (typeof assistedApprovalNotice === 'string' && assistedApprovalNotice.trim()) {
+		result['vscode.assistedApprovalNotice'] = assistedApprovalNotice;
+	}
+	if (meta['vscode.assistedApprovalFeedbackAccepted'] === true) {
+		result['vscode.assistedApprovalFeedbackAccepted'] = true;
+	}
 	const deniedByHook = readHookDenial(meta['vscode.deniedByHook']);
-	if (deniedByHook) { result['vscode.deniedByHook'] = deniedByHook; }
-	if (isToolKind(meta.toolKind)) { result.toolKind = meta.toolKind; }
-	if (typeof meta.language === 'string') { result.language = meta.language; }
+	if (deniedByHook) {
+		result['vscode.deniedByHook'] = deniedByHook;
+	}
+	if (isToolKind(meta.toolKind)) {
+		result.toolKind = meta.toolKind;
+	}
+	if (typeof meta.language === 'string') {
+		result.language = meta.language;
+	}
 	const terminalWorkingDirectory = meta['vscode.terminalWorkingDirectory'];
-	if (typeof terminalWorkingDirectory === 'string' && terminalWorkingDirectory) { result['vscode.terminalWorkingDirectory'] = terminalWorkingDirectory; }
+	if (typeof terminalWorkingDirectory === 'string' && terminalWorkingDirectory) {
+		result['vscode.terminalWorkingDirectory'] = terminalWorkingDirectory;
+	}
 	const terminalEnvironment = meta['vscode.terminalEnvironment'];
-	if (typeof terminalEnvironment === 'string' && terminalEnvironment) { result['vscode.terminalEnvironment'] = terminalEnvironment; }
-	if (typeof meta.subagentDescription === 'string') { result.subagentDescription = meta.subagentDescription; }
-	if (typeof meta.subagentAgentName === 'string') { result.subagentAgentName = meta.subagentAgentName; }
-	if (typeof meta.subagentChatUri === 'string') { result.subagentChatUri = meta.subagentChatUri; }
-	if (typeof meta['vscode.subagentChatTurnId'] === 'string') { result['vscode.subagentChatTurnId'] = meta['vscode.subagentChatTurnId']; }
-	if (typeof meta.mcpServerName === 'string') { result.mcpServerName = meta.mcpServerName; }
+	if (typeof terminalEnvironment === 'string' && terminalEnvironment) {
+		result['vscode.terminalEnvironment'] = terminalEnvironment;
+	}
+	if (typeof meta.subagentDescription === 'string') {
+		result.subagentDescription = meta.subagentDescription;
+	}
+	if (typeof meta.subagentAgentName === 'string') {
+		result.subagentAgentName = meta.subagentAgentName;
+	}
+	if (typeof meta.subagentChatUri === 'string') {
+		result.subagentChatUri = meta.subagentChatUri;
+	}
+	if (typeof meta['vscode.subagentChatTurnId'] === 'string') {
+		result['vscode.subagentChatTurnId'] = meta['vscode.subagentChatTurnId'];
+	}
+	if (typeof meta.mcpServerName === 'string') {
+		result.mcpServerName = meta.mcpServerName;
+	}
 	const rawMcpServerDisplayName = meta['vscode.mcpServerDisplayName'];
 	const mcpServerDisplayName = typeof rawMcpServerDisplayName === 'string' ? rawMcpServerDisplayName.trim() : undefined;
-	if (mcpServerDisplayName && mcpServerDisplayName.length <= maxMcpServerDisplayNameLength) { result['vscode.mcpServerDisplayName'] = mcpServerDisplayName; }
-	if (typeof meta.mcpToolName === 'string') { result.mcpToolName = meta.mcpToolName; }
-	if (typeof meta.progressMessage === 'string') { result.progressMessage = meta.progressMessage; }
+	if (mcpServerDisplayName && mcpServerDisplayName.length <= maxMcpServerDisplayNameLength) {
+		result['vscode.mcpServerDisplayName'] = mcpServerDisplayName;
+	}
+	if (typeof meta.mcpToolName === 'string') {
+		result.mcpToolName = meta.mcpToolName;
+	}
+	if (typeof meta.progressMessage === 'string') {
+		result.progressMessage = meta.progressMessage;
+	}
 	const imageGeneration = readImageGenerationToolMetadata(source);
-	if (imageGeneration) { result[imageGenerationToolMetaKey] = imageGeneration; }
+	if (imageGeneration) {
+		result[imageGenerationToolMetaKey] = imageGeneration;
+	}
 	const fusionPhase = readFusionPhase(meta.fusionPhase);
-	if (fusionPhase) { result.fusionPhase = fusionPhase; }
-	if (typeof meta.autoApproveBySetting === 'boolean') { result.autoApproveBySetting = meta.autoApproveBySetting; }
+	if (fusionPhase) {
+		result.fusionPhase = fusionPhase;
+	}
+	if (typeof meta.autoApproveBySetting === 'boolean') {
+		result.autoApproveBySetting = meta.autoApproveBySetting;
+	}
 	const toolSearchCandidates = readToolSearchCandidates(meta.toolSearchCandidates);
-	if (toolSearchCandidates) { result.toolSearchCandidates = toolSearchCandidates; }
+	if (toolSearchCandidates) {
+		result.toolSearchCandidates = toolSearchCandidates;
+	}
 	const ui = readToolCallUiMeta(meta.ui);
-	if (ui) { result.ui = ui; }
+	if (ui) {
+		result.ui = ui;
+	}
 	return result;
 }
 

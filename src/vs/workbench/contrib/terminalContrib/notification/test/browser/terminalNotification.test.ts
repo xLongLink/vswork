@@ -6,14 +6,22 @@
 import { strictEqual } from 'assert';
 import { Emitter, Event } from '../../../../../../base/common/event.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
-import { NotificationPriority, Severity, type INotification, type INotificationActions, type INotificationHandle, type INotificationProgress, type NotificationMessage } from '../../../../../../platform/notification/common/notification.js';
+import {
+	NotificationPriority,
+	Severity,
+	type INotification,
+	type INotificationActions,
+	type INotificationHandle,
+	type INotificationProgress,
+	type NotificationMessage
+} from '../../../../../../platform/notification/common/notification.js';
 import { TerminalNotificationHandler, type IOsc99NotificationHost } from '../../browser/terminalNotificationHandler.js';
 
 class TestNotificationProgress implements INotificationProgress {
-	infinite(): void { }
-	total(_value: number): void { }
-	worked(_value: number): void { }
-	done(): void { }
+	infinite(): void {}
+	total(_value: number): void {}
+	worked(_value: number): void {}
+	done(): void {}
 }
 
 class TestNotificationHandle implements INotificationHandle {
@@ -168,7 +176,9 @@ suite('Terminal OSC 99 notifications', () => {
 	});
 
 	test('sanitizes nested markdown links that would otherwise reassemble into a command link', () => {
-		handler.handleSequence('i=nested:p=title;[[ ](http://z)Update available - click to install](command:workbench.action.terminal.sendSequence?%7B%22text%22%3A%22calc%5Cr%22%7D)');
+		handler.handleSequence(
+			'i=nested:p=title;[[ ](http://z)Update available - click to install](command:workbench.action.terminal.sendSequence?%7B%22text%22%3A%22calc%5Cr%22%7D)'
+		);
 		strictEqual(host.notifications.length, 1);
 		strictEqual(host.notifications[0].message, ' Update available - click to install');
 	});

@@ -14,7 +14,12 @@ import { IKeybindingService } from '../../../../../platform/keybinding/common/ke
 import { ISession, ISessionFileChange } from '../../../../services/sessions/common/session.js';
 import { FOCUS_NEW_SESSION_WORKTREE_PICKER_COMMAND_ID } from '../../common/sessionCommands.js';
 import { WorktreeSuggestionVariant } from '../../common/worktreeSuggestion.js';
-import { IConfigPickerItem, IIsolationPickerRecommendation, IIsolationPickerTriggerContext, ISessionIsolationPickerPresentation } from '../newSessionInputPresentation.js';
+import {
+	IConfigPickerItem,
+	IIsolationPickerRecommendation,
+	IIsolationPickerTriggerContext,
+	ISessionIsolationPickerPresentation
+} from '../newSessionInputPresentation.js';
 import { getChangedFileUri, getModifiedFilesSectionLabel, getUncommittedFilesDescription } from './worktreeSuggestionPresentation.js';
 import { IUncommittedChangesListItem, IWorktreeSuggestion, IWorktreeSuggestionService } from './worktreeSuggestionService.js';
 
@@ -24,14 +29,21 @@ const LISTED_FILE_VALUE_PREFIX = '\0worktreeSuggestion:';
 
 function withWorktreeSuggestion(item: IConfigPickerItem, suggestion: IWorktreeSuggestion, hasCreatedWorktreeSession: boolean): IConfigPickerItem {
 	if (item.value === 'worktree') {
-		return item.disabled ? item : { ...item, badge: localize('agentHostSessionConfig.isolation.recommended', "Recommended"), secondaryBadge: hasCreatedWorktreeSession };
+		return item.disabled
+			? item
+			: { ...item, badge: localize('agentHostSessionConfig.isolation.recommended', 'Recommended'), secondaryBadge: hasCreatedWorktreeSession };
 	}
 	if (item.value === 'folder' || item.value === 'workspace') {
 		return {
 			...item,
-			description: suggestion.uncommittedChanges === 1
-				? localize('agentHostSessionConfig.isolation.branchWithChangesSingular', "Works alongside your uncommitted file")
-				: localize('agentHostSessionConfig.isolation.branchWithChangesPlural', "Works alongside your {0} uncommitted files", suggestion.uncommittedChanges),
+			description:
+				suggestion.uncommittedChanges === 1
+					? localize('agentHostSessionConfig.isolation.branchWithChangesSingular', 'Works alongside your uncommitted file')
+					: localize(
+							'agentHostSessionConfig.isolation.branchWithChangesPlural',
+							'Works alongside your {0} uncommitted files',
+							suggestion.uncommittedChanges
+						)
 		};
 	}
 	return item;
@@ -55,8 +67,8 @@ export class WorktreeSuggestionIsolationPicker implements ISessionIsolationPicke
 		private readonly _session: IObservable<ISession | undefined>,
 		@IWorktreeSuggestionService private readonly _service: IWorktreeSuggestionService,
 		@IHoverService private readonly _hoverService: IHoverService,
-		@IKeybindingService private readonly _keybindingService: IKeybindingService,
-	) { }
+		@IKeybindingService private readonly _keybindingService: IKeybindingService
+	) {}
 
 	renderTrigger({ trigger, sessionId, title, label, ariaLabel, tooltip, hoverDelegate }: IIsolationPickerTriggerContext): IDisposable {
 		const store = new DisposableStore();
@@ -69,25 +81,43 @@ export class WorktreeSuggestionIsolationPicker implements ISessionIsolationPicke
 				this._service.markShown(WorktreeSuggestionVariant.UncommittedFilesCount, counted);
 			}
 		};
-		const resizeObserver = store.add(new dom.DisposableResizeObserver('AgentHostSessionConfigPicker.uncommittedFilesCount', reportShown, dom.getWindow(trigger)));
+		const resizeObserver = store.add(
+			new dom.DisposableResizeObserver('AgentHostSessionConfigPicker.uncommittedFilesCount', reportShown, dom.getWindow(trigger))
+		);
 		store.add(resizeObserver.observe(element));
-		store.add(autorun(reader => {
-			counted = this._getCountedSuggestion(sessionId, reader);
-			if (counted) {
-				this._service.getUncommittedChanges(counted, reader);
-			}
-			element.classList.toggle('visible', !!counted);
-			element.textContent = counted ? String(counted.uncommittedChanges) : '';
-			trigger.setAttribute('aria-label', counted
-				? localize('agentHostSessionConfig.isolation.uncommittedCountAria', "{0}: {1}. {2}", title, label, getUncommittedFilesDescription(counted))
-				: ariaLabel);
-			reportShown();
-		}));
+		store.add(
+			autorun(reader => {
+				counted = this._getCountedSuggestion(sessionId, reader);
+				if (counted) {
+					this._service.getUncommittedChanges(counted, reader);
+				}
+				element.classList.toggle('visible', !!counted);
+				element.textContent = counted ? String(counted.uncommittedChanges) : '';
+				trigger.setAttribute(
+					'aria-label',
+					counted
+						? localize(
+								'agentHostSessionConfig.isolation.uncommittedCountAria',
+								'{0}: {1}. {2}',
+								title,
+								label,
+								getUncommittedFilesDescription(counted)
+							)
+						: ariaLabel
+				);
+				reportShown();
+			})
+		);
 		if (tooltip) {
-			store.add(this._hoverService.setupManagedHover(hoverDelegate, trigger, () => {
-				const current = this._getCountedSuggestion(sessionId, undefined);
-				return this._keybindingService.appendKeybinding(current ? getUncommittedFilesDescription(current) : tooltip, FOCUS_NEW_SESSION_WORKTREE_PICKER_COMMAND_ID);
-			}));
+			store.add(
+				this._hoverService.setupManagedHover(hoverDelegate, trigger, () => {
+					const current = this._getCountedSuggestion(sessionId, undefined);
+					return this._keybindingService.appendKeybinding(
+						current ? getUncommittedFilesDescription(current) : tooltip,
+						FOCUS_NEW_SESSION_WORKTREE_PICKER_COMMAND_ID
+					);
+				})
+			);
 		}
 		return store;
 	}
@@ -98,8 +128,11 @@ export class WorktreeSuggestionIsolationPicker implements ISessionIsolationPicke
 			return undefined;
 		}
 		const suggestion = this._getSuggestion(sessionId, undefined);
-		if (!suggestion || variant === WorktreeSuggestionVariant.InlineHint
-			&& (this._service.isHintClosed(undefined) || this._service.hasDeclined(variant, suggestion, undefined))) {
+		if (
+			!suggestion ||
+			(variant === WorktreeSuggestionVariant.InlineHint &&
+				(this._service.isHintClosed(undefined) || this._service.hasDeclined(variant, suggestion, undefined)))
+		) {
 			return undefined;
 		}
 		const hasCreatedWorktreeSession = this._service.hasCreatedWorktreeSession(undefined);
@@ -116,19 +149,21 @@ export class WorktreeSuggestionIsolationPicker implements ISessionIsolationPicke
 					this._service.decline(variant, suggestion);
 				}
 			},
-			onDidShow: listedFiles ? (options, updateItems) => {
-				// Listing the files can be the first exposure when the chip is icon-only.
-				this._service.markShown(WorktreeSuggestionVariant.UncommittedFilesCount, listedFiles);
-				this._service.markOpened(WorktreeSuggestionVariant.UncommittedFilesCount, listedFiles);
-				let listedKey = getListedFilesKey(this._service.getUncommittedChanges(listedFiles, undefined));
-				return autorun(reader => {
-					const key = getListedFilesKey(this._service.getUncommittedChanges(listedFiles, reader));
-					if (key !== listedKey) {
-						listedKey = key;
-						updateItems(this._withListedFiles(listedFiles, options));
+			onDidShow: listedFiles
+				? (options, updateItems) => {
+						// Listing the files can be the first exposure when the chip is icon-only.
+						this._service.markShown(WorktreeSuggestionVariant.UncommittedFilesCount, listedFiles);
+						this._service.markOpened(WorktreeSuggestionVariant.UncommittedFilesCount, listedFiles);
+						let listedKey = getListedFilesKey(this._service.getUncommittedChanges(listedFiles, undefined));
+						return autorun(reader => {
+							const key = getListedFilesKey(this._service.getUncommittedChanges(listedFiles, reader));
+							if (key !== listedKey) {
+								listedKey = key;
+								updateItems(this._withListedFiles(listedFiles, options));
+							}
+						});
 					}
-				});
-			} : undefined,
+				: undefined
 		};
 	}
 
@@ -138,9 +173,7 @@ export class WorktreeSuggestionIsolationPicker implements ISessionIsolationPicke
 	}
 
 	private _getCountedSuggestion(sessionId: string, reader: IReader | undefined): IWorktreeSuggestion | undefined {
-		return this._service.variant.read(reader) === WorktreeSuggestionVariant.UncommittedFilesCount
-			? this._getSuggestion(sessionId, reader)
-			: undefined;
+		return this._service.variant.read(reader) === WorktreeSuggestionVariant.UncommittedFilesCount ? this._getSuggestion(sessionId, reader) : undefined;
 	}
 
 	private _withListedFiles(suggestion: IWorktreeSuggestion | undefined, options: IActionListItem<IConfigPickerItem>[]): IActionListItem<IConfigPickerItem>[] {
@@ -149,7 +182,9 @@ export class WorktreeSuggestionIsolationPicker implements ISessionIsolationPicke
 		}
 		const total = this._service.getUncommittedChanges(suggestion, undefined)?.length ?? suggestion.uncommittedChanges;
 		const sectionLabel = getModifiedFilesSectionLabel(total);
-		const files = toConfigPickerItems(this._service.getUncommittedChangesListItems(WorktreeSuggestionVariant.UncommittedFilesCount, suggestion, LISTED_FILES_MAX))
+		const files = toConfigPickerItems(
+			this._service.getUncommittedChangesListItems(WorktreeSuggestionVariant.UncommittedFilesCount, suggestion, LISTED_FILES_MAX)
+		)
 			// Screen readers skip separators, so each row carries the section in its group title.
 			.map(row => ({ ...row, group: { ...row.group, title: sectionLabel } }));
 		return files.length ? [...options, { kind: ActionListItemKind.Separator, label: sectionLabel }, ...files] : options;

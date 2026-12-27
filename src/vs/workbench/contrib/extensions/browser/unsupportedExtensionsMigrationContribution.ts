@@ -11,7 +11,6 @@ import { IWorkbenchContribution } from '../../../common/contributions.js';
 import { IExtensionManagementServerService } from '../../../services/extensionManagement/common/extensionManagement.js';
 
 export class UnsupportedExtensionsMigrationContrib implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.unsupportedExtensionsMigrationContrib';
 
 	constructor(
@@ -19,15 +18,28 @@ export class UnsupportedExtensionsMigrationContrib implements IWorkbenchContribu
 		@IExtensionGalleryService extensionGalleryService: IExtensionGalleryService,
 		@IExtensionStorageService extensionStorageService: IExtensionStorageService,
 		@IGlobalExtensionEnablementService extensionEnablementService: IGlobalExtensionEnablementService,
-		@ILogService logService: ILogService,
+		@ILogService logService: ILogService
 	) {
 		// Unsupported extensions are not migrated for local extension management server, because it is done in shared process
 		if (extensionManagementServerService.remoteExtensionManagementServer) {
-			migrateUnsupportedExtensions(undefined, extensionManagementServerService.remoteExtensionManagementServer.extensionManagementService, extensionGalleryService, extensionStorageService, extensionEnablementService, logService);
+			migrateUnsupportedExtensions(
+				undefined,
+				extensionManagementServerService.remoteExtensionManagementServer.extensionManagementService,
+				extensionGalleryService,
+				extensionStorageService,
+				extensionEnablementService,
+				logService
+			);
 		}
 		if (extensionManagementServerService.webExtensionManagementServer) {
-			migrateUnsupportedExtensions(undefined, extensionManagementServerService.webExtensionManagementServer.extensionManagementService, extensionGalleryService, extensionStorageService, extensionEnablementService, logService);
+			migrateUnsupportedExtensions(
+				undefined,
+				extensionManagementServerService.webExtensionManagementServer.extensionManagementService,
+				extensionGalleryService,
+				extensionStorageService,
+				extensionEnablementService,
+				logService
+			);
 		}
 	}
-
 }

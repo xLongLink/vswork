@@ -10,10 +10,9 @@ import { IQuotaSnapshotsDto, MainContext, MainThreadChatQuotaShape } from '../co
 
 @extHostNamedCustomer(MainContext.MainThreadChatQuota)
 export class MainThreadChatQuota extends Disposable implements MainThreadChatQuotaShape {
-
 	constructor(
 		extHostContext: IExtHostContext,
-		@IChatEntitlementService private readonly _chatEntitlementService: IChatEntitlementService,
+		@IChatEntitlementService private readonly _chatEntitlementService: IChatEntitlementService
 	) {
 		super();
 	}

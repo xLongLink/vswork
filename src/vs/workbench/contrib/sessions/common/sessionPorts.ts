@@ -17,17 +17,25 @@ export const enum SessionPortsCommandId {
 	Refresh = 'sessions.ports.refresh',
 	OpenInBrowser = 'sessions.ports.openInBrowser',
 	CopyAddress = 'sessions.ports.copyAddress',
-	StopForwarding = 'sessions.ports.stopForwarding',
+	StopForwarding = 'sessions.ports.stopForwarding'
 }
 
 /** Whether the current session has ports that can be forwarded. */
-export const SessionHasPortsContext = new RawContextKey<boolean>('sessionHasPorts', false, localize('sessionHasPorts', "Whether the current session has ports that can be forwarded."));
+export const SessionHasPortsContext = new RawContextKey<boolean>(
+	'sessionHasPorts',
+	false,
+	localize('sessionHasPorts', 'Whether the current session has ports that can be forwarded.')
+);
 
 /** Whether the Ports view and its commands apply to the current session. */
 export const SessionPortsAvailable = ContextKeyExpr.and(ChatContextKeys.enabled, SessionHasPortsContext);
 
 /** The {@link SessionPortsViewState} of the current session, or empty without ports. */
-export const SessionPortsStateContext = new RawContextKey<string>('sessionPortsState', '', localize('sessionPortsState', "The state of the forwarded ports of the current session."));
+export const SessionPortsStateContext = new RawContextKey<string>(
+	'sessionPortsState',
+	'',
+	localize('sessionPortsState', 'The state of the forwarded ports of the current session.')
+);
 
 /** The values of {@link SessionPortsStateContext}. */
 export const enum SessionPortsViewState {
@@ -35,7 +43,7 @@ export const enum SessionPortsViewState {
 	Empty = 'empty',
 	Loaded = 'loaded',
 	Unavailable = 'unavailable',
-	Error = 'error',
+	Error = 'error'
 }
 
 const MIN_PORT = 1;

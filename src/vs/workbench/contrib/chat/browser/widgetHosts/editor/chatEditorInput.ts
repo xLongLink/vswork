@@ -29,7 +29,19 @@ import { EditorInput, IEditorCloseHandler } from '../../../../../common/editor/e
 import { IEditorGroup } from '../../../../../services/editor/common/editorGroupsService.js';
 import { IChatModelReference, IChatService } from '../../../common/chatService/chatService.js';
 import { IChatSessionsService, isAgentHostTarget, localChatSessionType } from '../../../common/chatSessionsService.js';
-import { CHAT_SUBAGENT_RESOURCE_QUERY_PARAM, ChatAgentLocation, ChatEditorTitleMaxLength, SessionTypeSelectionReason, getDefaultNewChatSessionType, getDefaultNewChatSessionTypeAndReasonFromServices, getLocalFallbackSessionTypeSelectionReason, isLocalAgentHostSessionTypeDisabledByPolicy, isNewChatSessionTypeUsable, getLocalChatFallbackRefusal, getAgentHostSessionResource } from '../../../common/constants.js';
+import {
+	CHAT_SUBAGENT_RESOURCE_QUERY_PARAM,
+	ChatAgentLocation,
+	ChatEditorTitleMaxLength,
+	SessionTypeSelectionReason,
+	getDefaultNewChatSessionType,
+	getDefaultNewChatSessionTypeAndReasonFromServices,
+	getLocalFallbackSessionTypeSelectionReason,
+	isLocalAgentHostSessionTypeDisabledByPolicy,
+	isNewChatSessionTypeUsable,
+	getLocalChatFallbackRefusal,
+	getAgentHostSessionResource
+} from '../../../common/constants.js';
 import { IChatEditingSession, ModifiedFileEntryState } from '../../../common/editing/chatEditingService.js';
 import { IChatModel } from '../../../common/model/chatModel.js';
 import { LocalChatSessionUri, getChatSessionType, getNewChatSessionResource, isUntitledChatSession } from '../../../common/model/chatUri.js';
@@ -50,7 +62,9 @@ export class ChatEditorInput extends EditorInput implements IEditorCloseHandler 
 	 *
 	 * This should be preferred over using `resource` directly, as it handles cases where a chat editor becomes a session
 	 */
-	public get sessionResource(): URI | undefined { return this._sessionResource; }
+	public get sessionResource(): URI | undefined {
+		return this._sessionResource;
+	}
 
 	private didTransferOutEditingSession = false;
 	private movesInProgress = 0;
@@ -86,7 +100,7 @@ export class ChatEditorInput extends EditorInput implements IEditorCloseHandler 
 		@IAgentHostEnablementService private readonly agentHostEnablementService: IAgentHostEnablementService,
 		@IManagedSettingsService private readonly managedSettingsService: IManagedSettingsService,
 		@IAccountPolicyGateService private readonly accountPolicyGateService: IAccountPolicyGateService,
-		@ILocalChatAvailabilityService private readonly localChatAvailabilityService: ILocalChatAvailabilityService,
+		@ILocalChatAvailabilityService private readonly localChatAvailabilityService: ILocalChatAvailabilityService
 	) {
 		super();
 
@@ -132,8 +146,11 @@ export class ChatEditorInput extends EditorInput implements IEditorCloseHandler 
 			return ConfirmResult.SAVE;
 		}
 
-		const titleOverride = nls.localize('chatEditorConfirmTitle', "Close Chat Editor");
-		const messageOverride = nls.localize('chat.startEditing.confirmation.pending.message.default', "Closing the chat editor will end your current edit session.");
+		const titleOverride = nls.localize('chatEditorConfirmTitle', 'Close Chat Editor');
+		const messageOverride = nls.localize(
+			'chat.startEditing.confirmation.pending.message.default',
+			'Closing the chat editor will end your current edit session.'
+		);
 		const result = await showClearEditingSessionConfirmation(this.model, this.dialogService, { titleOverride, messageOverride });
 		return result ? ConfirmResult.SAVE : ConfirmResult.CANCEL;
 	}
@@ -157,9 +174,20 @@ export class ChatEditorInput extends EditorInput implements IEditorCloseHandler 
 	 */
 	private getNewResourceForCopy(): URI {
 		const sourceType = this._sessionResource ? getChatSessionType(this._sessionResource) : undefined;
-		if (sourceType !== undefined
-			&& (sourceType === localChatSessionType || isAgentHostTarget(sourceType))
-			&& isNewChatSessionTypeUsable(sourceType, this.configurationService, this.chatSessionsService, this.workspaceContextService.getWorkspace(), this.agentHostEnablementService.enabled.get(), false, false, this.localChatAvailabilityService.hidden.get())) {
+		if (
+			sourceType !== undefined &&
+			(sourceType === localChatSessionType || isAgentHostTarget(sourceType)) &&
+			isNewChatSessionTypeUsable(
+				sourceType,
+				this.configurationService,
+				this.chatSessionsService,
+				this.workspaceContextService.getWorkspace(),
+				this.agentHostEnablementService.enabled.get(),
+				false,
+				false,
+				this.localChatAvailabilityService.hidden.get()
+			)
+		) {
 			return getNewChatSessionResource(sourceType);
 		}
 		return ChatEditorInput.getNewEditorUri();
@@ -178,7 +206,7 @@ export class ChatEditorInput extends EditorInput implements IEditorCloseHandler 
 		}
 		const previous = this.chatSessionsService.getPreviousChatSessionResource?.(this.sessionResource);
 		const otherPrevious = this.chatSessionsService.getPreviousChatSessionResource?.(otherInput.sessionResource);
-		return !!previous && isEqual(previous, otherInput.sessionResource) || !!otherPrevious && isEqual(this.sessionResource, otherPrevious);
+		return (!!previous && isEqual(previous, otherInput.sessionResource)) || (!!otherPrevious && isEqual(this.sessionResource, otherPrevious));
 	}
 
 	override get typeId(): string {
@@ -186,7 +214,7 @@ export class ChatEditorInput extends EditorInput implements IEditorCloseHandler 
 	}
 
 	override getName(): string {
-		return this.getKnownTitle() ?? this.options.title?.fallback ?? nls.localize('chatEditorName', "Chat");
+		return this.getKnownTitle() ?? this.options.title?.fallback ?? nls.localize('chatEditorName', 'Chat');
 	}
 
 	/**
@@ -209,7 +237,8 @@ export class ChatEditorInput extends EditorInput implements IEditorCloseHandler 
 
 			// If not in active registry, try persisted session data
 			const persistedTitle = this.chatService.getSessionTitle(this._sessionResource);
-			if (persistedTitle && persistedTitle.trim()) { // Only use non-empty persisted titles
+			if (persistedTitle && persistedTitle.trim()) {
+				// Only use non-empty persisted titles
 				return persistedTitle;
 			}
 		}
@@ -238,7 +267,8 @@ export class ChatEditorInput extends EditorInput implements IEditorCloseHandler 
 
 	override getTitle(verbosity?: Verbosity): string {
 		const name = this.getName();
-		if (verbosity === Verbosity.LONG) { // Verbosity LONG is used for tooltips
+		if (verbosity === Verbosity.LONG) {
+			// Verbosity LONG is used for tooltips
 			const sessionTypeDisplayName = this.getSessionTypeDisplayName();
 			if (sessionTypeDisplayName) {
 				return `${name} | ${sessionTypeDisplayName}`;
@@ -289,7 +319,11 @@ export class ChatEditorInput extends EditorInput implements IEditorCloseHandler 
 		if (token.isCancellationRequested || this.isDisposed()) {
 			return null;
 		}
-		const acquireSession = async (resource: URI, debugOwner: string, selectionReason?: SessionTypeSelectionReason): Promise<IChatModelReference | undefined> => {
+		const acquireSession = async (
+			resource: URI,
+			debugOwner: string,
+			selectionReason?: SessionTypeSelectionReason
+		): Promise<IChatModelReference | undefined> => {
 			if (token.isCancellationRequested || this.isDisposed()) {
 				throw new CancellationError();
 			}
@@ -310,7 +344,12 @@ export class ChatEditorInput extends EditorInput implements IEditorCloseHandler 
 		const chatSessionType = searchParams.get('chatSessionType');
 		const inputType = chatSessionType ?? this.resource.authority;
 
-		if (this._sessionResource && !this.options.target && isUntitledChatSession(this._sessionResource) && isLocalAgentHostSessionTypeDisabledByPolicy(getChatSessionType(this._sessionResource), this.configurationService)) {
+		if (
+			this._sessionResource &&
+			!this.options.target &&
+			isUntitledChatSession(this._sessionResource) &&
+			isLocalAgentHostSessionTypeDisabledByPolicy(getChatSessionType(this._sessionResource), this.configurationService)
+		) {
 			// An empty draft of a harness that policy disables can only show the read-only banner, so open the default new chat instead.
 			this._sessionResource = undefined;
 		}
@@ -327,8 +366,14 @@ export class ChatEditorInput extends EditorInput implements IEditorCloseHandler 
 
 			if (!this.model && isUntitledChatSession(this._sessionResource) && getChatSessionType(this._sessionResource) !== localChatSessionType) {
 				this.assertLocalFallbackAllowed();
-				this.logService.warn(`[ChatEditorInput] Falling back to a local chat session because ${this._sessionResource.toString()} could not be acquired`);
-				this.modelRef.value = this.chatService.startNewLocalSession(ChatAgentLocation.Chat, { canUseTools: !inputType, debugOwner: 'ChatEditorInput#resolveUntitledFallback', sessionTypeSelectionReason: getLocalFallbackSessionTypeSelectionReason(getChatSessionType(this._sessionResource), false) });
+				this.logService.warn(
+					`[ChatEditorInput] Falling back to a local chat session because ${this._sessionResource.toString()} could not be acquired`
+				);
+				this.modelRef.value = this.chatService.startNewLocalSession(ChatAgentLocation.Chat, {
+					canUseTools: !inputType,
+					debugOwner: 'ChatEditorInput#resolveUntitledFallback',
+					sessionTypeSelectionReason: getLocalFallbackSessionTypeSelectionReason(getChatSessionType(this._sessionResource), false)
+				});
 			}
 
 			if (LocalChatSessionUri.isLocalSession(this._sessionResource) && !this.model?.hasRequests) {
@@ -338,7 +383,16 @@ export class ChatEditorInput extends EditorInput implements IEditorCloseHandler 
 				}
 			}
 			if (this.shouldReplaceEmptyLocalSession(this._sessionResource)) {
-				const defaultTypeAndReason = getDefaultNewChatSessionTypeAndReasonFromServices(this.configurationService, this.chatSessionsService, this.storageService, this.workspaceContextService.getWorkspace(), this.agentHostEnablementService.enabled.get(), { localChatHidden: this.localChatAvailabilityService.hidden.get() }, this.agentHostEnablementService.managedSandboxEnforced.get(), requiresCopilotAgentHost(this.managedSettingsService, this.configurationService));
+				const defaultTypeAndReason = getDefaultNewChatSessionTypeAndReasonFromServices(
+					this.configurationService,
+					this.chatSessionsService,
+					this.storageService,
+					this.workspaceContextService.getWorkspace(),
+					this.agentHostEnablementService.enabled.get(),
+					{ localChatHidden: this.localChatAvailabilityService.hidden.get() },
+					this.agentHostEnablementService.managedSandboxEnforced.get(),
+					requiresCopilotAgentHost(this.managedSettingsService, this.configurationService)
+				);
 				const defaultResource = getNewChatSessionResource(defaultTypeAndReason.sessionType);
 				if (getChatSessionType(defaultResource) !== localChatSessionType) {
 					let modelRef: IChatModelReference | undefined;
@@ -355,26 +409,56 @@ export class ChatEditorInput extends EditorInput implements IEditorCloseHandler 
 						this.modelRef.value = modelRef;
 					} else {
 						this.assertLocalFallbackAllowed();
-						this.logService.warn(`[ChatEditorInput] Keeping local chat session because default session ${defaultResource.toString()} could not be acquired`);
+						this.logService.warn(
+							`[ChatEditorInput] Keeping local chat session because default session ${defaultResource.toString()} could not be acquired`
+						);
 					}
 				}
 			}
 
 			// For local session only, if we find no existing session, create a new one
 			if (!this.model && LocalChatSessionUri.parseLocalSessionId(this._sessionResource)) {
-				this.modelRef.value = this.chatService.startNewLocalSession(ChatAgentLocation.Chat, { canUseTools: true, debugOwner: 'ChatEditorInput#resolveNewLocalSession', sessionTypeSelectionReason: this.options.sessionTypeSelectionReason });
+				this.modelRef.value = this.chatService.startNewLocalSession(ChatAgentLocation.Chat, {
+					canUseTools: true,
+					debugOwner: 'ChatEditorInput#resolveNewLocalSession',
+					sessionTypeSelectionReason: this.options.sessionTypeSelectionReason
+				});
 			}
 		} else if (!this.options.target) {
-			if (this.options.explicitSessionType === localChatSessionType && !requiresCopilotAgentHost(this.managedSettingsService, this.configurationService)) {
-				this.modelRef.value = this.chatService.startNewLocalSession(ChatAgentLocation.Chat, { canUseTools: !inputType, debugOwner: 'ChatEditorInput#resolveExplicitLocal', sessionTypeSelectionReason: this.options.sessionTypeSelectionReason ?? 'explicitOverride' });
+			if (
+				this.options.explicitSessionType === localChatSessionType &&
+				!requiresCopilotAgentHost(this.managedSettingsService, this.configurationService)
+			) {
+				this.modelRef.value = this.chatService.startNewLocalSession(ChatAgentLocation.Chat, {
+					canUseTools: !inputType,
+					debugOwner: 'ChatEditorInput#resolveExplicitLocal',
+					sessionTypeSelectionReason: this.options.sessionTypeSelectionReason ?? 'explicitOverride'
+				});
 			} else {
-				const defaultTypeAndReason = getDefaultNewChatSessionTypeAndReasonFromServices(this.configurationService, this.chatSessionsService, this.storageService, this.workspaceContextService.getWorkspace(), this.agentHostEnablementService.enabled.get(), { localChatHidden: this.localChatAvailabilityService.hidden.get() }, this.agentHostEnablementService.managedSandboxEnforced.get(), requiresCopilotAgentHost(this.managedSettingsService, this.configurationService));
+				const defaultTypeAndReason = getDefaultNewChatSessionTypeAndReasonFromServices(
+					this.configurationService,
+					this.chatSessionsService,
+					this.storageService,
+					this.workspaceContextService.getWorkspace(),
+					this.agentHostEnablementService.enabled.get(),
+					{ localChatHidden: this.localChatAvailabilityService.hidden.get() },
+					this.agentHostEnablementService.managedSandboxEnforced.get(),
+					requiresCopilotAgentHost(this.managedSettingsService, this.configurationService)
+				);
 				const defaultResource = getNewChatSessionResource(defaultTypeAndReason.sessionType);
 				if (getChatSessionType(defaultResource) === localChatSessionType) {
-					this.modelRef.value = this.chatService.startNewLocalSession(ChatAgentLocation.Chat, { canUseTools: !inputType, debugOwner: 'ChatEditorInput#resolveUntitled', sessionTypeSelectionReason: defaultTypeAndReason.selectionReason });
+					this.modelRef.value = this.chatService.startNewLocalSession(ChatAgentLocation.Chat, {
+						canUseTools: !inputType,
+						debugOwner: 'ChatEditorInput#resolveUntitled',
+						sessionTypeSelectionReason: defaultTypeAndReason.selectionReason
+					});
 				} else {
 					try {
-						this.modelRef.value = await acquireSession(defaultResource, 'ChatEditorInput#resolveDefaultUntitled', defaultTypeAndReason.selectionReason);
+						this.modelRef.value = await acquireSession(
+							defaultResource,
+							'ChatEditorInput#resolveDefaultUntitled',
+							defaultTypeAndReason.selectionReason
+						);
 					} catch (error) {
 						if (isCancellationError(error) || token.isCancellationRequested) {
 							return null;
@@ -385,8 +469,14 @@ export class ChatEditorInput extends EditorInput implements IEditorCloseHandler 
 						this._sessionResource = defaultResource;
 					} else {
 						this.assertLocalFallbackAllowed();
-						this.logService.warn(`[ChatEditorInput] Falling back to a local chat session because ${defaultResource.toString()} could not be acquired`);
-						this.modelRef.value = this.chatService.startNewLocalSession(ChatAgentLocation.Chat, { canUseTools: !inputType, debugOwner: 'ChatEditorInput#resolveUntitledFallback', sessionTypeSelectionReason: getLocalFallbackSessionTypeSelectionReason(getChatSessionType(defaultResource), false) });
+						this.logService.warn(
+							`[ChatEditorInput] Falling back to a local chat session because ${defaultResource.toString()} could not be acquired`
+						);
+						this.modelRef.value = this.chatService.startNewLocalSession(ChatAgentLocation.Chat, {
+							canUseTools: !inputType,
+							debugOwner: 'ChatEditorInput#resolveUntitledFallback',
+							sessionTypeSelectionReason: getLocalFallbackSessionTypeSelectionReason(getChatSessionType(defaultResource), false)
+						});
 					}
 				}
 			}
@@ -414,15 +504,31 @@ export class ChatEditorInput extends EditorInput implements IEditorCloseHandler 
 	}
 
 	private shouldReplaceEmptyLocalSession(sessionResource: URI): boolean {
-		return LocalChatSessionUri.isLocalSession(sessionResource)
-			&& (this.options.explicitSessionType !== localChatSessionType || requiresCopilotAgentHost(this.managedSettingsService, this.configurationService))
-			&& !!this.model
-			&& !this.model.hasRequests
-			&& getDefaultNewChatSessionType(this.configurationService, this.chatSessionsService, this.storageService, this.workspaceContextService.getWorkspace(), this.agentHostEnablementService.enabled.get(), { localChatHidden: this.localChatAvailabilityService.hidden.get() }, this.agentHostEnablementService.managedSandboxEnforced.get(), requiresCopilotAgentHost(this.managedSettingsService, this.configurationService)) !== localChatSessionType;
+		return (
+			LocalChatSessionUri.isLocalSession(sessionResource) &&
+			(this.options.explicitSessionType !== localChatSessionType || requiresCopilotAgentHost(this.managedSettingsService, this.configurationService)) &&
+			!!this.model &&
+			!this.model.hasRequests &&
+			getDefaultNewChatSessionType(
+				this.configurationService,
+				this.chatSessionsService,
+				this.storageService,
+				this.workspaceContextService.getWorkspace(),
+				this.agentHostEnablementService.enabled.get(),
+				{ localChatHidden: this.localChatAvailabilityService.hidden.get() },
+				this.agentHostEnablementService.managedSandboxEnforced.get(),
+				requiresCopilotAgentHost(this.managedSettingsService, this.configurationService)
+			) !== localChatSessionType
+		);
 	}
 
 	private assertLocalFallbackAllowed(): void {
-		const refusal = getLocalChatFallbackRefusal(this.configurationService, this.workspaceContextService.getWorkspace(), requiresCopilotAgentHost(this.managedSettingsService, this.configurationService), this.localChatAvailabilityService.hidden.get());
+		const refusal = getLocalChatFallbackRefusal(
+			this.configurationService,
+			this.workspaceContextService.getWorkspace(),
+			requiresCopilotAgentHost(this.managedSettingsService, this.configurationService),
+			this.localChatAvailabilityService.hidden.get()
+		);
 		if (refusal) {
 			throw new Error(refusal);
 		}
@@ -465,15 +571,14 @@ export class ChatEditorInput extends EditorInput implements IEditorCloseHandler 
 		}
 		return false;
 	}
-
 }
 
 export class ChatEditorModel extends Disposable {
 	private _isResolved = false;
 
-	constructor(
-		readonly model: IChatModel
-	) { super(); }
+	constructor(readonly model: IChatModel) {
+		super();
+	}
 
 	async resolve(): Promise<void> {
 		this._isResolved = true;
@@ -489,7 +594,6 @@ export class ChatEditorModel extends Disposable {
 }
 
 namespace ChatEditorUri {
-
 	const scheme = Schemas.vscodeChatEditor;
 
 	export function getNewEditorUri(): URI {
@@ -536,8 +640,7 @@ export class ChatEditorInputSerializer implements IEditorSerializer {
 		const obj: ISerializedChatEditorInput = {
 			options: { ...input.options, restoredTitle: input.getKnownTitle(), sessionTypeSelectionReason: undefined },
 			sessionResource: input.sessionResource,
-			resource: input.resource,
-
+			resource: input.resource
 		};
 		return JSON.stringify(obj);
 	}
@@ -567,38 +670,43 @@ export class ChatEditorInputSerializer implements IEditorSerializer {
 	}
 }
 
-export async function showClearEditingSessionConfirmation(model: IChatModel, dialogService: IDialogService, options?: IClearEditingSessionConfirmationOptions): Promise<boolean> {
+export async function showClearEditingSessionConfirmation(
+	model: IChatModel,
+	dialogService: IDialogService,
+	options?: IClearEditingSessionConfirmationOptions
+): Promise<boolean> {
 	const undecidedEdits = shouldShowClearEditingSessionConfirmation(model, options);
 	if (!undecidedEdits) {
 		return true; // safe to dispose without confirmation
 	}
 
-	const defaultPhrase = nls.localize('chat.startEditing.confirmation.pending.message.default1', "Starting a new chat will end your current edit session.");
-	const defaultTitle = nls.localize('chat.startEditing.confirmation.title', "Start new chat?");
+	const defaultPhrase = nls.localize('chat.startEditing.confirmation.pending.message.default1', 'Starting a new chat will end your current edit session.');
+	const defaultTitle = nls.localize('chat.startEditing.confirmation.title', 'Start new chat?');
 	const phrase = options?.messageOverride ?? defaultPhrase;
 	const title = options?.titleOverride ?? defaultTitle;
 
 	const { result } = await dialogService.prompt({
 		title,
-		message: phrase + ' ' + nls.localize('chat.startEditing.confirmation.pending.message.2', "Do you want to keep pending edits to {0} files?", undecidedEdits),
+		message:
+			phrase + ' ' + nls.localize('chat.startEditing.confirmation.pending.message.2', 'Do you want to keep pending edits to {0} files?', undecidedEdits),
 		type: 'info',
 		cancelButton: true,
 		buttons: [
 			{
-				label: nls.localize('chat.startEditing.confirmation.acceptEdits', "Keep & Continue"),
+				label: nls.localize('chat.startEditing.confirmation.acceptEdits', 'Keep & Continue'),
 				run: async () => {
 					await model.editingSession!.accept();
 					return true;
 				}
 			},
 			{
-				label: nls.localize('chat.startEditing.confirmation.discardEdits', "Undo & Continue"),
+				label: nls.localize('chat.startEditing.confirmation.discardEdits', 'Undo & Continue'),
 				run: async () => {
 					await model.editingSession!.reject();
 					return true;
 				}
 			}
-		],
+		]
 	});
 
 	return Boolean(result);
@@ -611,6 +719,6 @@ export function shouldShowClearEditingSessionConfirmation(model: IChatModel, opt
 	}
 
 	const currentEdits = model.editingSession.entries.get();
-	const undecidedEdits = currentEdits.filter((edit) => edit.state.get() === ModifiedFileEntryState.Modified);
+	const undecidedEdits = currentEdits.filter(edit => edit.state.get() === ModifiedFileEntryState.Modified);
 	return undecidedEdits.length;
 }

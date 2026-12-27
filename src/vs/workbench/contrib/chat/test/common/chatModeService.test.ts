@@ -64,7 +64,9 @@ suite('ChatModeService', () => {
 		chatAgentService = new TestChatAgentService();
 		storageService = testDisposables.add(new TestStorageService());
 		configurationService = new TestConfigurationService();
-		customizationHarnessService = testDisposables.add(new CustomizationHarnessServiceBase([createVSCodeHarnessDescriptor()], SessionType.Local, promptsService));
+		customizationHarnessService = testDisposables.add(
+			new CustomizationHarnessServiceBase([createVSCodeHarnessDescriptor()], SessionType.Local, promptsService)
+		);
 		instantiationService.stub(IPromptsService, promptsService);
 		instantiationService.stub(IChatAgentService, chatAgentService);
 		instantiationService.stub(IStorageService, storageService);
@@ -85,10 +87,12 @@ suite('ChatModeService', () => {
 
 	test('carries parsed greetings through mode updates and cached restoration', async () => {
 		const uri = URI.parse('test:/review.agent.md');
-		const parseAgent = (message: string) => CustomAgent.fromParsedPromptFile(
-			new PromptFileParser().parse(uri, `---\nname: Review\nvscode:\n  welcome-message: ${message}\n---\n`),
-			{ source: workspaceSource, sessionTypes: undefined, enabled: true },
-		);
+		const parseAgent = (message: string) =>
+			CustomAgent.fromParsedPromptFile(new PromptFileParser().parse(uri, `---\nname: Review\nvscode:\n  welcome-message: ${message}\n---\n`), {
+				source: workspaceSource,
+				sessionTypes: undefined,
+				enabled: true
+			});
 		promptsService.setCustomModes([parseAgent('Hello')]);
 		await waitForRefresh();
 		const modes = await chatModeService.getLocalModes();
@@ -98,19 +102,33 @@ suite('ChatModeService', () => {
 		const restored = cached.findModeById(uri.toString())?.welcomeMessage?.get();
 		promptsService.setCustomModes([parseAgent('Updated')]);
 		await waitForRefresh();
-		assert.deepStrictEqual({ restored, sameMode: mode === modes.findModeById(uri.toString()), updated: mode.welcomeMessage?.get() }, {
-			restored: 'Hello', sameMode: true, updated: 'Updated',
-		});
+		assert.deepStrictEqual(
+			{ restored, sameMode: mode === modes.findModeById(uri.toString()), updated: mode.welcomeMessage?.get() },
+			{
+				restored: 'Hello',
+				sameMode: true,
+				updated: 'Updated'
+			}
+		);
 	});
 
 	test('preserves source labels through caching and updates without changing agent names or IDs', async () => {
 		const first: ICustomAgent = {
-			id: 'client-agent:/first', uri: URI.parse('client-agent:/first'), name: 'Reviewer',
+			id: 'client-agent:/first',
+			uri: URI.parse('client-agent:/first'),
+			name: 'Reviewer',
 			source: { storage: PromptsStorage.local, label: 'VS Code' },
 			agentInstructions: { content: '', toolReferences: [] },
-			target: Target.Undefined, visibility: { userInvocable: true, agentInvocable: true }, enabled: true,
+			target: Target.Undefined,
+			visibility: { userInvocable: true, agentInvocable: true },
+			enabled: true
 		};
-		const second: ICustomAgent = { ...first, id: 'client-agent:/second', uri: URI.parse('client-agent:/second'), source: { storage: PromptsStorage.local, label: 'Plugin: review-tools' } };
+		const second: ICustomAgent = {
+			...first,
+			id: 'client-agent:/second',
+			uri: URI.parse('client-agent:/second'),
+			source: { storage: PromptsStorage.local, label: 'Plugin: review-tools' }
+		};
 		promptsService.setCustomModes([first, second]);
 		await waitForRefresh();
 		const modes = await chatModeService.getLocalModes();
@@ -121,19 +139,22 @@ suite('ChatModeService', () => {
 		promptsService.setCustomModes([{ ...first, source: { ...first.source, label: 'Workspace' } }, second]);
 		await waitForRefresh();
 		const after = modes.findModeById(first.id);
-		assert.deepStrictEqual({
-			cachedLabels,
-			sameMode: before === after,
-			identity: { id: after?.id, name: after?.name.get(), source: after?.source?.label },
-			duplicateSources: modes.custom.map(mode => getChatModeSourceLabel(mode, modes.custom)),
-			uniqueSource: after && getChatModeSourceLabel(after, [after]),
-		}, {
-			cachedLabels: ['VS Code', 'Plugin: review-tools'],
-			sameMode: true,
-			identity: { id: first.id, name: 'Reviewer', source: 'Workspace' },
-			duplicateSources: ['Workspace', 'Plugin: review-tools'],
-			uniqueSource: undefined,
-		});
+		assert.deepStrictEqual(
+			{
+				cachedLabels,
+				sameMode: before === after,
+				identity: { id: after?.id, name: after?.name.get(), source: after?.source?.label },
+				duplicateSources: modes.custom.map(mode => getChatModeSourceLabel(mode, modes.custom)),
+				uniqueSource: after && getChatModeSourceLabel(after, [after])
+			},
+			{
+				cachedLabels: ['VS Code', 'Plugin: review-tools'],
+				sameMode: true,
+				identity: { id: first.id, name: 'Reviewer', source: 'Workspace' },
+				duplicateSources: ['Workspace', 'Plugin: review-tools'],
+				uniqueSource: undefined
+			}
+		);
 	});
 
 	test('should return builtin modes', async () => {
@@ -159,7 +180,10 @@ suite('ChatModeService', () => {
 		// Without tools agent - Agent mode should not be present
 		chatAgentService.setHasToolsAgent(false);
 		agents = await chatModeService.getLocalModes();
-		assert.strictEqual(agents.builtin.find(agent => agent.id === ChatModeKind.Agent), undefined);
+		assert.strictEqual(
+			agents.builtin.find(agent => agent.id === ChatModeKind.Agent),
+			undefined
+		);
 
 		// Ask and Edit modes should always be present
 		assert.ok(agents.builtin.find(agent => agent.id === ChatModeKind.Ask));
@@ -183,7 +207,7 @@ suite('ChatModeService', () => {
 			source: { storage: PromptsStorage.builtIn },
 			target: Target.Undefined,
 			visibility: { userInvocable: true, agentInvocable: false },
-			enabled: true,
+			enabled: true
 		};
 		promptsService.setCustomModes([ask, { ...ask, id: 'user-ask', kind: undefined, name: 'Ask', source: workspaceSource }]);
 		await waitForRefresh();
@@ -192,13 +216,16 @@ suite('ChatModeService', () => {
 		storageService.store('chat.customModes.local', [new CustomChatMode(ask)], StorageScope.WORKSPACE, StorageTarget.MACHINE);
 		const cached = testDisposables.add(chatModeService.createModes(LocalChatSessionUri.getNewSessionUri()));
 
-		assert.deepStrictEqual({
-			available: modes.custom.map(mode => ({ id: mode.id, kind: mode.kind })),
-			cached: cached.findModeById(ask.id)?.kind,
-		}, {
-			available: [{ id: ask.id, kind: ChatModeKind.Ask }],
-			cached: ChatModeKind.Ask,
-		});
+		assert.deepStrictEqual(
+			{
+				available: modes.custom.map(mode => ({ id: mode.id, kind: mode.kind })),
+				cached: cached.findModeById(ask.id)?.kind
+			},
+			{
+				available: [{ id: ask.id, kind: ChatModeKind.Ask }],
+				cached: ChatModeKind.Ask
+			}
+		);
 	});
 
 	test('should return undefined for non-existent mode', async () => {
@@ -258,22 +285,27 @@ suite('ChatModeService', () => {
 
 		const modes = await chatModeService.getLocalModes();
 		const mode = modes.custom[0];
-		assert.deepStrictEqual({
-			id: mode.id,
-			foundById: modes.findModeById(customAgent.id) === mode,
-			uri: mode.uri?.get(),
-		}, {
-			id: customAgent.id,
-			foundById: true,
-			uri: customAgent.uri,
-		});
+		assert.deepStrictEqual(
+			{
+				id: mode.id,
+				foundById: modes.findModeById(customAgent.id) === mode,
+				uri: mode.uri?.get()
+			},
+			{
+				id: customAgent.id,
+				foundById: true,
+				uri: customAgent.uri
+			}
+		);
 	});
 
 	test('should fire change event when custom modes are updated', async () => {
 		let eventFired = false;
-		testDisposables.add((await chatModeService.getLocalModes()).onDidChange(() => {
-			eventFired = true;
-		}));
+		testDisposables.add(
+			(await chatModeService.getLocalModes()).onDidChange(() => {
+				eventFired = true;
+			})
+		);
 
 		const customMode: ICustomAgent = {
 			id: 'custom-mode',
@@ -379,7 +411,7 @@ suite('ChatModeService', () => {
 			source: { storage: PromptsStorage.builtIn },
 			target: Target.Undefined,
 			visibility: { userInvocable: true, agentInvocable: false },
-			enabled: true,
+			enabled: true
 		};
 		promptsService.setCustomModes([ask]);
 		storageService.store('chat.customModes.local', [new CustomChatMode({ ...ask, kind: undefined })], StorageScope.WORKSPACE, StorageTarget.MACHINE);
@@ -388,19 +420,22 @@ suite('ChatModeService', () => {
 		await modes.waitForPendingUpdates();
 		const refreshed = modes.findModeById(ask.id);
 
-		assert.deepStrictEqual({
-			replaced: cached !== refreshed,
-			previousKind: cached?.kind,
-			currentKind: refreshed?.kind,
-			currentLabel: refreshed?.label.get(),
-			currentIcon: refreshed?.icon.get(),
-		}, {
-			replaced: true,
-			previousKind: ChatModeKind.Agent,
-			currentKind: ChatModeKind.Ask,
-			currentLabel: 'Ask',
-			currentIcon: ChatMode.Ask.icon.get(),
-		});
+		assert.deepStrictEqual(
+			{
+				replaced: cached !== refreshed,
+				previousKind: cached?.kind,
+				currentKind: refreshed?.kind,
+				currentLabel: refreshed?.label.get(),
+				currentIcon: refreshed?.icon.get()
+			},
+			{
+				replaced: true,
+				previousKind: ChatModeKind.Agent,
+				currentKind: ChatModeKind.Ask,
+				currentLabel: 'Ask',
+				currentIcon: ChatMode.Ask.icon.get()
+			}
+		);
 	});
 
 	test('should not fire change event when custom mode payload is unchanged', async () => {
@@ -421,18 +456,20 @@ suite('ChatModeService', () => {
 		await waitForRefresh();
 
 		let eventCount = 0;
-		testDisposables.add((await chatModeService.getLocalModes()).onDidChange(() => {
-			eventCount++;
-		}));
+		testDisposables.add(
+			(await chatModeService.getLocalModes()).onDidChange(() => {
+				eventCount++;
+			})
+		);
 
 		const equivalentMode: ICustomAgent = {
 			...baseMode,
 			tools: [...(baseMode.tools ?? [])],
 			agentInstructions: {
 				content: baseMode.agentInstructions.content,
-				toolReferences: [...baseMode.agentInstructions.toolReferences],
+				toolReferences: [...baseMode.agentInstructions.toolReferences]
 			},
-			visibility: { ...baseMode.visibility },
+			visibility: { ...baseMode.visibility }
 		};
 
 		promptsService.setCustomModes([equivalentMode]);
@@ -536,5 +573,4 @@ suite('ChatModeService', () => {
 		assert.strictEqual(modes.custom[1].label.get(), 'Mango Agent');
 		assert.strictEqual(modes.custom[2].label.get(), 'Zebra Agent');
 	});
-
 });

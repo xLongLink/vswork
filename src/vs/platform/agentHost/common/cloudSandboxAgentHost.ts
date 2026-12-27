@@ -55,9 +55,7 @@ export function isCloudSandboxPlaceholderTitle(title: string | undefined, sessio
 
 /** The Mission Control environment id encoded in a cloud sandbox connection address, if any. */
 export function cloudSandboxEnvironmentId(address: string): string | undefined {
-	return address.startsWith(CLOUD_SANDBOX_ADDRESS_PREFIX)
-		? address.slice(CLOUD_SANDBOX_ADDRESS_PREFIX.length)
-		: undefined;
+	return address.startsWith(CLOUD_SANDBOX_ADDRESS_PREFIX) ? address.slice(CLOUD_SANDBOX_ADDRESS_PREFIX.length) : undefined;
 }
 
 /**
@@ -100,8 +98,15 @@ export interface ICloudSandboxCreatedSession {
 }
 
 /** Client task-creation provenance, not a claim about environment readiness. */
-export const cloudSandboxTaskCreationPaths = ['newEnvironment', 'existingEnvironment', 'reservationClaimed', 'reservationFallback', 'reservationUnconfirmed', 'unknown'] as const;
-export type CloudSandboxTaskCreationPath = typeof cloudSandboxTaskCreationPaths[number];
+export const cloudSandboxTaskCreationPaths = [
+	'newEnvironment',
+	'existingEnvironment',
+	'reservationClaimed',
+	'reservationFallback',
+	'reservationUnconfirmed',
+	'unknown'
+] as const;
+export type CloudSandboxTaskCreationPath = (typeof cloudSandboxTaskCreationPaths)[number];
 
 /** The draft configuration to reserve without submitting a user turn. */
 export interface ICloudSandboxReserveSessionRequest {
@@ -232,8 +237,7 @@ export function environmentSessionTaskWebUrl(task: ICloudSandboxEnvironmentSessi
 
 /** Whether a default-titled task has remained queued and unmodified for at least 24 hours. */
 export function isStaleQueuedCloudSandboxTask(task: ICloudSandboxTask, now = Date.now()): boolean {
-	return task.isQueued === true && task.name === 'New remote session'
-		&& task.updatedAt !== undefined && now - Date.parse(task.updatedAt) >= 24 * 60 * 60_000;
+	return task.isQueued === true && task.name === 'New remote session' && task.updatedAt !== undefined && now - Date.parse(task.updatedAt) >= 24 * 60 * 60_000;
 }
 
 /** Build the synthesized remote-agent-host address for a sandbox environment. */
@@ -243,7 +247,10 @@ export function cloudSandboxAddress(environmentId: string): string {
 
 /** Build the Web PubSub URL for a client token. The scheme is forced to `wss://`. */
 export function buildWpsUrl(token: ICloudSandboxClientToken): string {
-	const base = token.wps_endpoint.replace(/^ws:\/\//i, 'wss://').replace(/^http:\/\//i, 'wss://').replace(/^https:\/\//i, 'wss://');
+	const base = token.wps_endpoint
+		.replace(/^ws:\/\//i, 'wss://')
+		.replace(/^http:\/\//i, 'wss://')
+		.replace(/^https:\/\//i, 'wss://');
 	const withScheme = /^wss:\/\//i.test(base) ? base : `wss://${base}`;
 	const separator = withScheme.includes('?') ? '&' : '?';
 	return `${withScheme}${separator}access_token=${encodeURIComponent(token.access_token)}&clientId=${encodeURIComponent(token.client_id)}`;
@@ -324,8 +331,7 @@ export interface ICloudSandboxWaking {
 
 /** Result of a credentials mint: either a usable token or a "waking" retry signal. */
 export type CloudSandboxConnectResult =
-	| { readonly kind: 'token'; readonly token: ICloudSandboxClientToken }
-	| { readonly kind: 'waking'; readonly waking: ICloudSandboxWaking };
+	{ readonly kind: 'token'; readonly token: ICloudSandboxClientToken } | { readonly kind: 'waking'; readonly waking: ICloudSandboxWaking };
 
 /**
  * Operational state of a sandbox environment. Only `online` has a daemon listening on the relay;
@@ -444,7 +450,12 @@ export interface ICloudSandboxApiService {
 	sealToken(request: ICloudSandboxSealTokenRequest, token: CancellationToken): Promise<ICloudSandboxSealedToken>;
 
 	/** Start minting immediately and seal when the target is ready; errors remain observable even when awaited later. */
-	prepareSandboxAuthentication(accountKey: string, target: Promise<ICloudSandboxAuthenticationTarget>, token: CancellationToken, forceRefresh?: boolean): Promise<ICloudSandboxPreparedAuthentication>;
+	prepareSandboxAuthentication(
+		accountKey: string,
+		target: Promise<ICloudSandboxAuthenticationTarget>,
+		token: CancellationToken,
+		forceRefresh?: boolean
+	): Promise<ICloudSandboxPreparedAuthentication>;
 
 	/** Negotiate the account's task feed; undefined means the server has not enabled it. */
 	connectSessionFeed(token: CancellationToken): Promise<ICloudSandboxSessionFeedConnection | undefined>;
@@ -500,7 +511,11 @@ export interface ICloudSandboxApiService {
 	 * Find the task of a session that an environment, such as this computer shared as a GitHub environment, mirrors to
 	 * Mission Control, by the session's resource on its agent host. `undefined` until Mission Control lists the session.
 	 */
-	findEnvironmentSessionTask(environmentId: string, backendSession: string, token: CancellationToken): Promise<ICloudSandboxEnvironmentSessionTask | undefined>;
+	findEnvironmentSessionTask(
+		environmentId: string,
+		backendSession: string,
+		token: CancellationToken
+	): Promise<ICloudSandboxEnvironmentSessionTask | undefined>;
 
 	/** Reserve or renew an unsubmitted task for the draft's repository or default compute scope. */
 	reserveSession(request: ICloudSandboxReserveSessionRequest, token: CancellationToken): Promise<ICloudSandboxReservedSession>;
@@ -524,7 +539,13 @@ export interface ICloudSandboxApiService {
 	 * Reads fresh recorded history without a live sandbox (`undefined` when absent); `diagnosticId` remains local.
 	 * Optional callbacks preview authenticated cached history and validate snapshots before cache replacement.
 	 */
-	getSessionHistory(taskId: string, token: CancellationToken, diagnosticId?: string, onCachedHistory?: (history: IReplayedTaskHistory) => void, canCacheHistory?: (history: IReplayedTaskHistory | undefined) => boolean): Promise<IReplayedTaskHistory | undefined>;
+	getSessionHistory(
+		taskId: string,
+		token: CancellationToken,
+		diagnosticId?: string,
+		onCachedHistory?: (history: IReplayedTaskHistory) => void,
+		canCacheHistory?: (history: IReplayedTaskHistory | undefined) => boolean
+	): Promise<IReplayedTaskHistory | undefined>;
 
 	/** Prevent in-flight reads from refilling the cache; preserve stored data only when live history matches. */
 	invalidateSessionHistory(taskId: string, preserveCached?: boolean): void;
@@ -533,11 +554,33 @@ export interface ICloudSandboxApiService {
 	clearSessionHistory(taskId?: string): void;
 }
 
-export const cloudSandboxDiscoveryTriggers = ['startup', 'automatic', 'poll', 'focus', 'selection', 'accountChange', 'configurationChange', 'manual', 'feedChange', 'feedRenewal', 'feedReconnect'] as const;
-export type CloudSandboxDiscoveryTrigger = typeof cloudSandboxDiscoveryTriggers[number];
+export const cloudSandboxDiscoveryTriggers = [
+	'startup',
+	'automatic',
+	'poll',
+	'focus',
+	'selection',
+	'accountChange',
+	'configurationChange',
+	'manual',
+	'feedChange',
+	'feedRenewal',
+	'feedReconnect'
+] as const;
+export type CloudSandboxDiscoveryTrigger = (typeof cloudSandboxDiscoveryTriggers)[number];
 
-export const cloudSandboxFullScanReasons = ['notFull', 'initial', 'reconciliationDue', 'requestedFull', 'reconnectPolicy', 'accountChange', 'configurationChange', 'noCheckpoint', 'scopeInitialization'] as const;
-export type CloudSandboxFullScanReason = typeof cloudSandboxFullScanReasons[number];
+export const cloudSandboxFullScanReasons = [
+	'notFull',
+	'initial',
+	'reconciliationDue',
+	'requestedFull',
+	'reconnectPolicy',
+	'accountChange',
+	'configurationChange',
+	'noCheckpoint',
+	'scopeInitialization'
+] as const;
+export type CloudSandboxFullScanReason = (typeof cloudSandboxFullScanReasons)[number];
 
 /** Coordinator decisions carried to the existing per-read telemetry event. */
 export interface ICloudSandboxDiscoveryDiagnostics {
@@ -569,13 +612,13 @@ export type ICloudSandboxDiscoveryResult =
 	| { readonly kind: 'incremental'; readonly sessions: readonly ICloudSandboxTask[]; readonly removedTaskIds: readonly string[] }
 	/** Some tasks could not be resolved; only explicitly removed tasks may be dropped. */
 	| {
-		readonly kind: 'partial';
-		readonly sessions: readonly ICloudSandboxTask[];
-		readonly removedTaskIds?: readonly string[];
-		readonly failedTaskIds?: readonly string[];
-		/** The recent inventory window was enumerated; unresolved details are retained for per-task retries. Does not authorize absence pruning. */
-		readonly inventoryComplete?: boolean;
-	}
+			readonly kind: 'partial';
+			readonly sessions: readonly ICloudSandboxTask[];
+			readonly removedTaskIds?: readonly string[];
+			readonly failedTaskIds?: readonly string[];
+			/** The recent inventory window was enumerated; unresolved details are retained for per-task retries. Does not authorize absence pruning. */
+			readonly inventoryComplete?: boolean;
+	  }
 	/** Discovery could not run (auth not ready, request failed). Existing state must be left alone. */
 	| { readonly kind: 'failed'; readonly reason: string };
 
@@ -606,7 +649,13 @@ export class CloudSandboxRequestError extends Error {
 	/** The service may have applied the mutation before returning the failure. */
 	readonly outcome: 'indeterminate' | undefined;
 
-	constructor(readonly statusCode: number | undefined, message: string, readonly retryAfterSeconds?: number, metadata?: MissionControlErrorMetadata, outcome?: 'indeterminate') {
+	constructor(
+		readonly statusCode: number | undefined,
+		message: string,
+		readonly retryAfterSeconds?: number,
+		metadata?: MissionControlErrorMetadata,
+		outcome?: 'indeterminate'
+	) {
 		super(message);
 		this.name = 'CloudSandboxRequestError';
 		this.code = metadata?.code;

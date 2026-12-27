@@ -14,7 +14,7 @@ class AnimationWindow extends mock<Window>() {
 	private nextId = 0;
 	readonly timeouts = new Map<number, { run: () => void; delay: number }>();
 	readonly pendingFrames = new Map<number, FrameRequestCallback>();
-	override readonly performance = Object.assign(new class extends mock<Performance>() { }(), { now: () => this.time });
+	override readonly performance = Object.assign(new (class extends mock<Performance>() {})(), { now: () => this.time });
 
 	override setTimeout(handler: TimerHandler, delay = 0): number {
 		if (typeof handler !== 'function') {
@@ -84,15 +84,24 @@ suite('Chat progress animation clock', () => {
 		const nextDelay = [...targetWindow.timeouts.values()][0]?.delay;
 		targetWindow.runTimeouts();
 		targetWindow.runFrames(34);
-		assert.deepStrictEqual({
-			timers, frames, calls,
-			nextDelay,
-			remainingTimers: targetWindow.timeouts.size,
-			remainingFrames: targetWindow.pendingFrames.size,
-		}, {
-			timers: 1, frames: 1, calls: ['first', 'second', 'first'], nextDelay: 34,
-			remainingTimers: 0, remainingFrames: 0,
-		});
+		assert.deepStrictEqual(
+			{
+				timers,
+				frames,
+				calls,
+				nextDelay,
+				remainingTimers: targetWindow.timeouts.size,
+				remainingFrames: targetWindow.pendingFrames.size
+			},
+			{
+				timers: 1,
+				frames: 1,
+				calls: ['first', 'second', 'first'],
+				nextDelay: 34,
+				remainingTimers: 0,
+				remainingFrames: 0
+			}
+		);
 	});
 
 	test('keeps the shared cadence after a late frame', () => {
@@ -119,9 +128,15 @@ suite('Chat progress animation clock', () => {
 		second.dispose();
 		firstWindow.runTimeouts();
 		secondWindow.runFrames(34);
-		assert.deepStrictEqual({
-			calls, pendingFrame, timers: firstWindow.timeouts.size, frames: secondWindow.pendingFrames.size,
-		}, { calls: 0, pendingFrame: 1, timers: 0, frames: 0 });
+		assert.deepStrictEqual(
+			{
+				calls,
+				pendingFrame,
+				timers: firstWindow.timeouts.size,
+				frames: secondWindow.pendingFrames.size
+			},
+			{ calls: 0, pendingFrame: 1, timers: 0, frames: 0 }
+		);
 	});
 
 	test('does not invoke a callback cancelled during the current tick', () => {
@@ -132,8 +147,13 @@ suite('Chat progress animation clock', () => {
 		second.value = scheduleChatAnimationFrame(targetWindow, () => calls++);
 		targetWindow.runTimeouts();
 		targetWindow.runFrames(0);
-		assert.deepStrictEqual({
-			calls, timers: targetWindow.timeouts.size, frames: targetWindow.pendingFrames.size,
-		}, { calls: 0, timers: 0, frames: 0 });
+		assert.deepStrictEqual(
+			{
+				calls,
+				timers: targetWindow.timeouts.size,
+				frames: targetWindow.pendingFrames.size
+			},
+			{ calls: 0, timers: 0, frames: 0 }
+		);
 	});
 });

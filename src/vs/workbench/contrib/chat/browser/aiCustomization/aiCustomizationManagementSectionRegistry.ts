@@ -93,7 +93,11 @@ class AICustomizationManagementSectionRegistry {
 	 * Registers the badge of a built-in or contributed section, for the harnesses that `supportsHarness` accepts, or
 	 * all harnesses if it is omitted.
 	 */
-	registerBadge(section: AICustomizationManagementSection, getBadge: AICustomizationManagementSectionBadgeProvider, supportsHarness: (harnessId: string) => boolean = () => true): IDisposable {
+	registerBadge(
+		section: AICustomizationManagementSection,
+		getBadge: AICustomizationManagementSectionBadgeProvider,
+		supportsHarness: (harnessId: string) => boolean = () => true
+	): IDisposable {
 		const registration: IAICustomizationManagementSectionBadgeRegistration = { getBadge, supportsHarness };
 		const registrations = this.badges.get(section) ?? [];
 		registrations.push(registration);
@@ -117,7 +121,12 @@ class AICustomizationManagementSectionRegistry {
 	 * Whether the editor shows `section` for the harness: the harness doesn't hide it and, if the section is
 	 * contributed, a contribution supports the harness and one of its enablement settings, if any, is enabled.
 	 */
-	isVisible(section: AICustomizationManagementSection, harnessId: string, harnessService: ICustomizationHarnessService, configurationService: IConfigurationService): boolean {
+	isVisible(
+		section: AICustomizationManagementSection,
+		harnessId: string,
+		harnessService: ICustomizationHarnessService,
+		configurationService: IConfigurationService
+	): boolean {
 		if (harnessService.findHarnessById(harnessId)?.hiddenSections?.includes(section)) {
 			return false;
 		}

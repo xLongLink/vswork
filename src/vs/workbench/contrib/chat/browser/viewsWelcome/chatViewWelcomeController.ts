@@ -49,14 +49,12 @@ export class ChatViewWelcomeController extends Disposable {
 		private readonly delegate: IViewWelcomeDelegate,
 		private readonly location: ChatAgentLocation,
 		@IContextKeyService private contextKeyService: IContextKeyService,
-		@IInstantiationService private instantiationService: IInstantiationService,
+		@IInstantiationService private instantiationService: IInstantiationService
 	) {
 		super();
 
 		this.element = dom.append(this.container, dom.$('.chat-view-welcome'));
-		this._register(Event.runAndSubscribe(
-			delegate.onDidChangeViewWelcomeState,
-			() => this.update()));
+		this._register(Event.runAndSubscribe(delegate.onDidChangeViewWelcomeState, () => this.update()));
 		this._register(chatViewsWelcomeRegistry.onDidChange(() => this.update(true)));
 	}
 
@@ -87,11 +85,13 @@ export class ChatViewWelcomeController extends Disposable {
 			this.render(descriptors);
 
 			const descriptorKeys: Set<string> = new Set(descriptors.flatMap(d => d.when.keys()));
-			this.enabledDisposables.add(this.contextKeyService.onDidChangeContext(e => {
-				if (e.affectsSome(descriptorKeys)) {
-					this.render(descriptors);
-				}
-			}));
+			this.enabledDisposables.add(
+				this.contextKeyService.onDidChangeContext(e => {
+					if (e.affectsSome(descriptorKeys)) {
+						this.render(descriptors);
+					}
+				})
+			);
 		}
 	}
 
@@ -107,7 +107,9 @@ export class ChatViewWelcomeController extends Disposable {
 				title: enabledDescriptor.title,
 				message: enabledDescriptor.content
 			};
-			const welcomeView = this.renderDisposables.add(this.instantiationService.createInstance(ChatViewWelcomePart, content, { firstLinkToButton: true, location: this.location }));
+			const welcomeView = this.renderDisposables.add(
+				this.instantiationService.createInstance(ChatViewWelcomePart, content, { firstLinkToButton: true, location: this.location })
+			);
 			this.element!.appendChild(welcomeView.element);
 			this.container.classList.toggle('chat-view-welcome-visible', true);
 			this._isShowingWelcome.set(true, undefined);
@@ -143,14 +145,13 @@ export class ChatViewWelcomePart extends Disposable {
 		options: IChatViewWelcomeRenderOptions | undefined,
 		@IOpenerService private openerService: IOpenerService,
 		@ILogService private logService: ILogService,
-		@IMarkdownRendererService private readonly markdownRendererService: IMarkdownRendererService,
+		@IMarkdownRendererService private readonly markdownRendererService: IMarkdownRendererService
 	) {
 		super();
 
 		this.element = dom.$('.chat-welcome-view');
 
 		try {
-
 			// Icon
 			const icon = dom.append(this.element, $('.chat-welcome-view-icon'));
 			if (content.useLargeIcon) {
@@ -167,11 +168,14 @@ export class ChatViewWelcomePart extends Disposable {
 					const iconId = `chat-welcome-icon-${hash.digest()}`;
 					const iconClass = `.chat-welcome-view-icon.${iconId}`;
 
-					createCSSRule(iconClass, `
+					createCSSRule(
+						iconClass,
+						`
 					mask: ${cssUrl} no-repeat 50% 50%;
 					-webkit-mask: ${cssUrl} no-repeat 50% 50%;
 					background-color: var(--vscode-icon-foreground);
-				`);
+				`
+					);
 					icon.classList.add(iconId, 'custom-icon');
 				}
 			}
@@ -220,11 +224,13 @@ export class ChatViewWelcomePart extends Disposable {
 		// Heuristic based on content that changes between states
 		return !!(
 			this.content.title !== content.title ||
-			(typeof this.content.message === 'string' ? this.content.message : this.content.message.value) !== (typeof content.message === 'string' ? content.message : content.message.value) ||
+			(typeof this.content.message === 'string' ? this.content.message : this.content.message.value) !==
+				(typeof content.message === 'string' ? content.message : content.message.value) ||
 			this.content.primaryAction?.label !== content.primaryAction?.label ||
 			this.content.primaryAction?.href !== content.primaryAction?.href ||
 			this.content.additionalMessage !== content.additionalMessage ||
-			this.content.tips?.value !== content.tips?.value);
+			this.content.tips?.value !== content.tips?.value
+		);
 	}
 
 	private renderMarkdownMessageContent(content: IMarkdownString, options: IChatViewWelcomeRenderOptions | undefined): IRenderedMarkdown {
@@ -236,9 +242,11 @@ export class ChatViewWelcomePart extends Disposable {
 			const button = this._register(new Button(firstLink.parentElement!, defaultButtonStyles));
 			button.label = firstLink.textContent ?? '';
 			if (target) {
-				this._register(button.onDidClick(() => {
-					this.openerService.open(target, { allowCommands: true });
-				}));
+				this._register(
+					button.onDidClick(() => {
+						this.openerService.open(target, { allowCommands: true });
+					})
+				);
 			}
 			firstLink.replaceWith(button.element);
 		}

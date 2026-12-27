@@ -28,7 +28,7 @@ export class AnonymousClient extends Disposable implements IGitHubAnonymousClien
 		const core = new CoreClient(provider, {
 			request: async () => {
 				throw new GitHubRequestError('GitHub GraphQL requests require an authenticated client', 'authentication');
-			},
+			}
 		});
 		const search = new SearchClient(core);
 		this.search = { issues: (query, cancellationToken, options) => search.issues(query, cancellationToken, options) };

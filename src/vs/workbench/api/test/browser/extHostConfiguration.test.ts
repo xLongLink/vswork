@@ -22,7 +22,6 @@ import { IURITransformerService } from '../../common/extHostUriTransformerServic
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
 
 suite('ExtHostConfiguration', function () {
-
 	class RecordingShape extends mock<MainThreadConfigurationShape>() {
 		lastArgs!: [ConfigurationTarget, string, any];
 		override $updateConfigurationOption(target: ConfigurationTarget, key: string, value: any): Promise<void> {
@@ -32,12 +31,22 @@ suite('ExtHostConfiguration', function () {
 	}
 
 	function createExtHostWorkspace(): ExtHostWorkspace {
-		return new ExtHostWorkspace(new TestRPCProtocol(), new class extends mock<IExtHostInitDataService>() { }, new class extends mock<IExtHostFileSystemInfo>() { override getCapabilities() { return isLinux ? FileSystemProviderCapabilities.PathCaseSensitive : undefined; } }, new NullLogService(), new class extends mock<IURITransformerService>() { });
+		return new ExtHostWorkspace(
+			new TestRPCProtocol(),
+			new (class extends mock<IExtHostInitDataService>() {})(),
+			new (class extends mock<IExtHostFileSystemInfo>() {
+				override getCapabilities() {
+					return isLinux ? FileSystemProviderCapabilities.PathCaseSensitive : undefined;
+				}
+			})(),
+			new NullLogService(),
+			new (class extends mock<IURITransformerService>() {})()
+		);
 	}
 
 	function createExtHostConfiguration(contents: any = Object.create(null), shape?: MainThreadConfigurationShape) {
 		if (!shape) {
-			shape = new class extends mock<MainThreadConfigurationShape>() { };
+			shape = new (class extends mock<MainThreadConfigurationShape>() {})();
 		}
 		return new ExtHostConfigProvider(shape, createExtHostWorkspace(), createConfigurationData(contents), new NullLogService());
 	}
@@ -75,7 +84,6 @@ suite('ExtHostConfiguration', function () {
 	});
 
 	test('has/get', () => {
-
 		const all = createExtHostConfiguration({
 			'farboo': {
 				'config0': true,
@@ -105,7 +113,6 @@ suite('ExtHostConfiguration', function () {
 	});
 
 	test('get nested config', () => {
-
 		const all = createExtHostConfiguration({
 			'farboo': {
 				'config0': true,
@@ -128,7 +135,6 @@ suite('ExtHostConfiguration', function () {
 	});
 
 	test('can modify the returned configuration', function () {
-
 		const all = createExtHostConfiguration({
 			'farboo': {
 				'config0': true,
@@ -182,7 +188,6 @@ suite('ExtHostConfiguration', function () {
 	});
 
 	test('Stringify returned configuration', function () {
-
 		const all = createExtHostConfiguration({
 			'farboo': {
 				'config0': true,
@@ -196,77 +201,93 @@ suite('ExtHostConfiguration', function () {
 				'colorCustomizations': {
 					'statusBar.foreground': 'somevalue'
 				},
-				'emptyobjectkey': {
-				}
+				'emptyobjectkey': {}
 			}
 		});
 
 		const testObject = all.getConfiguration();
 		let actual: any = testObject.get('farboo');
-		assert.deepStrictEqual(JSON.stringify({
-			'config0': true,
-			'nested': {
-				'config1': 42,
-				'config2': 'Das Pferd frisst kein Reis.'
-			},
-			'config4': ''
-		}), JSON.stringify(actual));
+		assert.deepStrictEqual(
+			JSON.stringify({
+				'config0': true,
+				'nested': {
+					'config1': 42,
+					'config2': 'Das Pferd frisst kein Reis.'
+				},
+				'config4': ''
+			}),
+			JSON.stringify(actual)
+		);
 
 		assert.deepStrictEqual(undefined, JSON.stringify(testObject.get('unknownkey')));
 
 		actual = testObject.get('farboo')!;
 		actual.config0 = false;
-		assert.deepStrictEqual(JSON.stringify({
-			'config0': false,
-			'nested': {
-				'config1': 42,
-				'config2': 'Das Pferd frisst kein Reis.'
-			},
-			'config4': ''
-		}), JSON.stringify(actual));
+		assert.deepStrictEqual(
+			JSON.stringify({
+				'config0': false,
+				'nested': {
+					'config1': 42,
+					'config2': 'Das Pferd frisst kein Reis.'
+				},
+				'config4': ''
+			}),
+			JSON.stringify(actual)
+		);
 
 		actual = testObject.get<any>('workbench')!.colorCustomizations!;
 		actual['statusBar.background'] = 'anothervalue';
-		assert.deepStrictEqual(JSON.stringify({
-			'statusBar.foreground': 'somevalue',
-			'statusBar.background': 'anothervalue'
-		}), JSON.stringify(actual));
+		assert.deepStrictEqual(
+			JSON.stringify({
+				'statusBar.foreground': 'somevalue',
+				'statusBar.background': 'anothervalue'
+			}),
+			JSON.stringify(actual)
+		);
 
 		actual = testObject.get('workbench');
 		actual.unknownkey = 'somevalue';
-		assert.deepStrictEqual(JSON.stringify({
-			'colorCustomizations': {
-				'statusBar.foreground': 'somevalue'
-			},
-			'emptyobjectkey': {},
-			'unknownkey': 'somevalue'
-		}), JSON.stringify(actual));
+		assert.deepStrictEqual(
+			JSON.stringify({
+				'colorCustomizations': {
+					'statusBar.foreground': 'somevalue'
+				},
+				'emptyobjectkey': {},
+				'unknownkey': 'somevalue'
+			}),
+			JSON.stringify(actual)
+		);
 
 		actual = all.getConfiguration('workbench').get('emptyobjectkey');
 		actual = {
 			...(actual || {}),
 			'statusBar.background': `#0ff`,
-			'statusBar.foreground': `#ff0`,
+			'statusBar.foreground': `#ff0`
 		};
-		assert.deepStrictEqual(JSON.stringify({
-			'statusBar.background': `#0ff`,
-			'statusBar.foreground': `#ff0`,
-		}), JSON.stringify(actual));
+		assert.deepStrictEqual(
+			JSON.stringify({
+				'statusBar.background': `#0ff`,
+				'statusBar.foreground': `#ff0`
+			}),
+			JSON.stringify(actual)
+		);
 
 		actual = all.getConfiguration('workbench').get('unknownkey');
 		actual = {
 			...(actual || {}),
 			'statusBar.background': `#0ff`,
-			'statusBar.foreground': `#ff0`,
+			'statusBar.foreground': `#ff0`
 		};
-		assert.deepStrictEqual(JSON.stringify({
-			'statusBar.background': `#0ff`,
-			'statusBar.foreground': `#ff0`,
-		}), JSON.stringify(actual));
+		assert.deepStrictEqual(
+			JSON.stringify({
+				'statusBar.background': `#0ff`,
+				'statusBar.foreground': `#ff0`
+			}),
+			JSON.stringify(actual)
+		);
 	});
 
 	test('cannot modify returned configuration', function () {
-
 		const all = createExtHostConfiguration({
 			'farboo': {
 				'config0': true,
@@ -283,52 +304,67 @@ suite('ExtHostConfiguration', function () {
 		try {
 			testObject.get = null;
 			assert.fail('This should be readonly');
-		} catch (e) {
-		}
+		} catch (e) {}
 
 		try {
 			testObject.farboo.config0 = false;
 			assert.fail('This should be readonly');
-		} catch (e) {
-		}
+		} catch (e) {}
 
 		try {
 			testObject.farboo.farboo1 = 'hello';
 			assert.fail('This should be readonly');
-		} catch (e) {
-		}
+		} catch (e) {}
 	});
 
 	test('inspect in no workspace context', function () {
 		const testObject = new ExtHostConfigProvider(
-			new class extends mock<MainThreadConfigurationShape>() { },
+			new (class extends mock<MainThreadConfigurationShape>() {})(),
 			createExtHostWorkspace(),
 			{
-				defaults: new ConfigurationModel({
-					'editor': {
-						'wordWrap': 'off',
-						'lineNumbers': 'on',
-						'fontSize': '12px'
-					}
-				}, ['editor.wordWrap'], [], undefined, new NullLogService()),
+				defaults: new ConfigurationModel(
+					{
+						'editor': {
+							'wordWrap': 'off',
+							'lineNumbers': 'on',
+							'fontSize': '12px'
+						}
+					},
+					['editor.wordWrap'],
+					[],
+					undefined,
+					new NullLogService()
+				),
 				policy: ConfigurationModel.createEmptyModel(new NullLogService()),
 				application: ConfigurationModel.createEmptyModel(new NullLogService()),
-				userLocal: new ConfigurationModel({
-					'editor': {
-						'wordWrap': 'on',
-						'lineNumbers': 'off'
-					}
-				}, ['editor.wordWrap', 'editor.lineNumbers'], [], undefined, new NullLogService()),
-				userRemote: new ConfigurationModel({
-					'editor': {
-						'lineNumbers': 'relative'
-					}
-				}, ['editor.lineNumbers'], [], {
-					'editor': {
-						'lineNumbers': 'relative',
-						'fontSize': '14px'
-					}
-				}, new NullLogService()),
+				userLocal: new ConfigurationModel(
+					{
+						'editor': {
+							'wordWrap': 'on',
+							'lineNumbers': 'off'
+						}
+					},
+					['editor.wordWrap', 'editor.lineNumbers'],
+					[],
+					undefined,
+					new NullLogService()
+				),
+				userRemote: new ConfigurationModel(
+					{
+						'editor': {
+							'lineNumbers': 'relative'
+						}
+					},
+					['editor.lineNumbers'],
+					[],
+					{
+						'editor': {
+							'lineNumbers': 'relative',
+							'fontSize': '14px'
+						}
+					},
+					new NullLogService()
+				),
 				workspace: new ConfigurationModel({}, [], [], undefined, new NullLogService()),
 				folders: [],
 				configurationScopes: []
@@ -374,34 +410,56 @@ suite('ExtHostConfiguration', function () {
 	test('inspect in single root context', function () {
 		const workspaceUri = URI.file('foo');
 		const folders: [UriComponents, IConfigurationModel][] = [];
-		const workspace = new ConfigurationModel({
-			'editor': {
-				'wordWrap': 'bounded'
-			}
-		}, ['editor.wordWrap'], [], undefined, new NullLogService());
+		const workspace = new ConfigurationModel(
+			{
+				'editor': {
+					'wordWrap': 'bounded'
+				}
+			},
+			['editor.wordWrap'],
+			[],
+			undefined,
+			new NullLogService()
+		);
 		folders.push([workspaceUri, workspace]);
 		const extHostWorkspace = createExtHostWorkspace();
-		extHostWorkspace.$initializeWorkspace({
-			'id': 'foo',
-			'folders': [aWorkspaceFolder(URI.file('foo'), 0)],
-			'name': 'foo'
-		}, WorkbenchMode.Editor, true);
+		extHostWorkspace.$initializeWorkspace(
+			{
+				'id': 'foo',
+				'folders': [aWorkspaceFolder(URI.file('foo'), 0)],
+				'name': 'foo'
+			},
+			WorkbenchMode.Editor,
+			true
+		);
 		const testObject = new ExtHostConfigProvider(
-			new class extends mock<MainThreadConfigurationShape>() { },
+			new (class extends mock<MainThreadConfigurationShape>() {})(),
 			extHostWorkspace,
 			{
-				defaults: new ConfigurationModel({
-					'editor': {
-						'wordWrap': 'off'
-					}
-				}, ['editor.wordWrap'], [], undefined, new NullLogService()),
+				defaults: new ConfigurationModel(
+					{
+						'editor': {
+							'wordWrap': 'off'
+						}
+					},
+					['editor.wordWrap'],
+					[],
+					undefined,
+					new NullLogService()
+				),
 				policy: ConfigurationModel.createEmptyModel(new NullLogService()),
 				application: ConfigurationModel.createEmptyModel(new NullLogService()),
-				userLocal: new ConfigurationModel({
-					'editor': {
-						'wordWrap': 'on'
-					}
-				}, ['editor.wordWrap'], [], undefined, new NullLogService()),
+				userLocal: new ConfigurationModel(
+					{
+						'editor': {
+							'wordWrap': 'on'
+						}
+					},
+					['editor.wordWrap'],
+					[],
+					undefined,
+					new NullLogService()
+				),
 				userRemote: ConfigurationModel.createEmptyModel(new NullLogService()),
 				workspace,
 				folders,
@@ -444,52 +502,92 @@ suite('ExtHostConfiguration', function () {
 	});
 
 	test('inspect in multi root context', function () {
-		const workspace = new ConfigurationModel({
-			'editor': {
-				'wordWrap': 'bounded'
-			}
-		}, ['editor.wordWrap'], [], undefined, new NullLogService());
+		const workspace = new ConfigurationModel(
+			{
+				'editor': {
+					'wordWrap': 'bounded'
+				}
+			},
+			['editor.wordWrap'],
+			[],
+			undefined,
+			new NullLogService()
+		);
 
 		const firstRoot = URI.file('foo1');
 		const secondRoot = URI.file('foo2');
 		const thirdRoot = URI.file('foo3');
 		const folders: [UriComponents, IConfigurationModel][] = [];
-		folders.push([firstRoot, new ConfigurationModel({
-			'editor': {
-				'wordWrap': 'off',
-				'lineNumbers': 'relative'
-			}
-		}, ['editor.wordWrap'], [], undefined, new NullLogService())]);
-		folders.push([secondRoot, new ConfigurationModel({
-			'editor': {
-				'wordWrap': 'on'
-			}
-		}, ['editor.wordWrap'], [], undefined, new NullLogService())]);
-		folders.push([thirdRoot, new ConfigurationModel({}, [], [], undefined, new NullLogService())]);
-
-		const extHostWorkspace = createExtHostWorkspace();
-		extHostWorkspace.$initializeWorkspace({
-			'id': 'foo',
-			'folders': [aWorkspaceFolder(firstRoot, 0), aWorkspaceFolder(secondRoot, 1)],
-			'name': 'foo'
-		}, WorkbenchMode.Editor, true);
-		const testObject = new ExtHostConfigProvider(
-			new class extends mock<MainThreadConfigurationShape>() { },
-			extHostWorkspace,
-			{
-				defaults: new ConfigurationModel({
+		folders.push([
+			firstRoot,
+			new ConfigurationModel(
+				{
 					'editor': {
 						'wordWrap': 'off',
-						'lineNumbers': 'on'
+						'lineNumbers': 'relative'
 					}
-				}, ['editor.wordWrap'], [], undefined, new NullLogService()),
-				policy: ConfigurationModel.createEmptyModel(new NullLogService()),
-				application: ConfigurationModel.createEmptyModel(new NullLogService()),
-				userLocal: new ConfigurationModel({
+				},
+				['editor.wordWrap'],
+				[],
+				undefined,
+				new NullLogService()
+			)
+		]);
+		folders.push([
+			secondRoot,
+			new ConfigurationModel(
+				{
 					'editor': {
 						'wordWrap': 'on'
 					}
-				}, ['editor.wordWrap'], [], undefined, new NullLogService()),
+				},
+				['editor.wordWrap'],
+				[],
+				undefined,
+				new NullLogService()
+			)
+		]);
+		folders.push([thirdRoot, new ConfigurationModel({}, [], [], undefined, new NullLogService())]);
+
+		const extHostWorkspace = createExtHostWorkspace();
+		extHostWorkspace.$initializeWorkspace(
+			{
+				'id': 'foo',
+				'folders': [aWorkspaceFolder(firstRoot, 0), aWorkspaceFolder(secondRoot, 1)],
+				'name': 'foo'
+			},
+			WorkbenchMode.Editor,
+			true
+		);
+		const testObject = new ExtHostConfigProvider(
+			new (class extends mock<MainThreadConfigurationShape>() {})(),
+			extHostWorkspace,
+			{
+				defaults: new ConfigurationModel(
+					{
+						'editor': {
+							'wordWrap': 'off',
+							'lineNumbers': 'on'
+						}
+					},
+					['editor.wordWrap'],
+					[],
+					undefined,
+					new NullLogService()
+				),
+				policy: ConfigurationModel.createEmptyModel(new NullLogService()),
+				application: ConfigurationModel.createEmptyModel(new NullLogService()),
+				userLocal: new ConfigurationModel(
+					{
+						'editor': {
+							'wordWrap': 'on'
+						}
+					},
+					['editor.wordWrap'],
+					[],
+					undefined,
+					new NullLogService()
+				),
 				userRemote: ConfigurationModel.createEmptyModel(new NullLogService()),
 				workspace,
 				folders,
@@ -585,28 +683,35 @@ suite('ExtHostConfiguration', function () {
 		const firstRoot = URI.file('foo1');
 		const secondRoot = URI.file('foo2');
 		const folders: [UriComponents, IConfigurationModel][] = [];
-		folders.push([firstRoot, toConfigurationModel({
-			'editor.wordWrap': 'bounded',
-			'[typescript]': {
-				'editor.wordWrap': 'unbounded',
-			}
-		})]);
+		folders.push([
+			firstRoot,
+			toConfigurationModel({
+				'editor.wordWrap': 'bounded',
+				'[typescript]': {
+					'editor.wordWrap': 'unbounded'
+				}
+			})
+		]);
 		folders.push([secondRoot, toConfigurationModel({})]);
 
 		const extHostWorkspace = createExtHostWorkspace();
-		extHostWorkspace.$initializeWorkspace({
-			'id': 'foo',
-			'folders': [aWorkspaceFolder(firstRoot, 0), aWorkspaceFolder(secondRoot, 1)],
-			'name': 'foo'
-		}, WorkbenchMode.Editor, true);
+		extHostWorkspace.$initializeWorkspace(
+			{
+				'id': 'foo',
+				'folders': [aWorkspaceFolder(firstRoot, 0), aWorkspaceFolder(secondRoot, 1)],
+				'name': 'foo'
+			},
+			WorkbenchMode.Editor,
+			true
+		);
 		const testObject = new ExtHostConfigProvider(
-			new class extends mock<MainThreadConfigurationShape>() { },
+			new (class extends mock<MainThreadConfigurationShape>() {})(),
 			extHostWorkspace,
 			{
 				defaults: toConfigurationModel({
 					'editor.wordWrap': 'off',
 					'[markdown]': {
-						'editor.wordWrap': 'bounded',
+						'editor.wordWrap': 'bounded'
 					}
 				}),
 				policy: ConfigurationModel.createEmptyModel(new NullLogService()),
@@ -614,14 +719,14 @@ suite('ExtHostConfiguration', function () {
 				userLocal: toConfigurationModel({
 					'editor.wordWrap': 'bounded',
 					'[typescript]': {
-						'editor.lineNumbers': 'off',
+						'editor.lineNumbers': 'off'
 					}
 				}),
 				userRemote: ConfigurationModel.createEmptyModel(new NullLogService()),
 				workspace: toConfigurationModel({
 					'[typescript]': {
 						'editor.wordWrap': 'unbounded',
-						'editor.lineNumbers': 'off',
+						'editor.lineNumbers': 'off'
 					}
 				}),
 				folders,
@@ -630,7 +735,9 @@ suite('ExtHostConfiguration', function () {
 			new NullLogService()
 		);
 
-		let actual: ConfigurationInspect<string> = testObject.getConfiguration(undefined, { uri: firstRoot, languageId: 'typescript' }).inspect('editor.wordWrap')!;
+		let actual: ConfigurationInspect<string> = testObject
+			.getConfiguration(undefined, { uri: firstRoot, languageId: 'typescript' })
+			.inspect('editor.wordWrap')!;
 		assert.strictEqual(actual.defaultValue, 'off');
 		assert.strictEqual(actual.globalValue, 'bounded');
 		assert.strictEqual(actual.globalLocalValue, 'bounded');
@@ -658,30 +765,47 @@ suite('ExtHostConfiguration', function () {
 	});
 
 	test('application is not set in inspect', () => {
-
 		const testObject = new ExtHostConfigProvider(
-			new class extends mock<MainThreadConfigurationShape>() { },
+			new (class extends mock<MainThreadConfigurationShape>() {})(),
 			createExtHostWorkspace(),
 			{
-				defaults: new ConfigurationModel({
-					'editor': {
-						'wordWrap': 'off',
-						'lineNumbers': 'on',
-						'fontSize': '12px'
-					}
-				}, ['editor.wordWrap'], [], undefined, new NullLogService()),
+				defaults: new ConfigurationModel(
+					{
+						'editor': {
+							'wordWrap': 'off',
+							'lineNumbers': 'on',
+							'fontSize': '12px'
+						}
+					},
+					['editor.wordWrap'],
+					[],
+					undefined,
+					new NullLogService()
+				),
 				policy: ConfigurationModel.createEmptyModel(new NullLogService()),
-				application: new ConfigurationModel({
-					'editor': {
-						'wordWrap': 'on'
-					}
-				}, ['editor.wordWrap'], [], undefined, new NullLogService()),
-				userLocal: new ConfigurationModel({
-					'editor': {
-						'wordWrap': 'auto',
-						'lineNumbers': 'off'
-					}
-				}, ['editor.wordWrap'], [], undefined, new NullLogService()),
+				application: new ConfigurationModel(
+					{
+						'editor': {
+							'wordWrap': 'on'
+						}
+					},
+					['editor.wordWrap'],
+					[],
+					undefined,
+					new NullLogService()
+				),
+				userLocal: new ConfigurationModel(
+					{
+						'editor': {
+							'wordWrap': 'auto',
+							'lineNumbers': 'off'
+						}
+					},
+					['editor.wordWrap'],
+					[],
+					undefined,
+					new NullLogService()
+				),
 				userRemote: ConfigurationModel.createEmptyModel(new NullLogService()),
 				workspace: new ConfigurationModel({}, [], [], undefined, new NullLogService()),
 				folders: [],
@@ -719,7 +843,6 @@ suite('ExtHostConfiguration', function () {
 	});
 
 	test('getConfiguration vs get', function () {
-
 		const all = createExtHostConfiguration({
 			'farboo': {
 				'config0': true,
@@ -748,17 +871,20 @@ suite('ExtHostConfiguration', function () {
 		assert.strictEqual(config.get('get'), 'get-prop');
 		assert.deepStrictEqual(config.get, config.get);
 		// eslint-disable-next-line local/code-no-any-casts
-		assert.throws(() => config.get = <any>'get-prop');
+		assert.throws(() => (config.get = <any>'get-prop'));
 	});
 
 	test('update: no target passes null', function () {
 		const shape = new RecordingShape();
-		const allConfig = createExtHostConfiguration({
-			'foo': {
-				'bar': 1,
-				'far': 1
-			}
-		}, shape);
+		const allConfig = createExtHostConfiguration(
+			{
+				'foo': {
+					'bar': 1,
+					'far': 1
+				}
+			},
+			shape
+		);
 
 		const config = allConfig.getConfiguration('foo');
 		config.update('bar', 42);
@@ -767,14 +893,16 @@ suite('ExtHostConfiguration', function () {
 	});
 
 	test('update/section to key', function () {
-
 		const shape = new RecordingShape();
-		const allConfig = createExtHostConfiguration({
-			'foo': {
-				'bar': 1,
-				'far': 1
-			}
-		}, shape);
+		const allConfig = createExtHostConfiguration(
+			{
+				'foo': {
+					'bar': 1,
+					'far': 1
+				}
+			},
+			shape
+		);
 
 		let config = allConfig.getConfiguration('foo');
 		config.update('bar', 42, true);
@@ -793,11 +921,14 @@ suite('ExtHostConfiguration', function () {
 
 	test('update, what is #15834', function () {
 		const shape = new RecordingShape();
-		const allConfig = createExtHostConfiguration({
-			'editor': {
-				'formatOnSave': true
-			}
-		}, shape);
+		const allConfig = createExtHostConfiguration(
+			{
+				'editor': {
+					'formatOnSave': true
+				}
+			},
+			shape
+		);
 
 		allConfig.getConfiguration('editor').update('formatOnSave', { extensions: ['ts'] });
 		assert.strictEqual(shape.lastArgs[1], 'editor.formatOnSave');
@@ -805,30 +936,37 @@ suite('ExtHostConfiguration', function () {
 	});
 
 	test('update/error-state not OK', function () {
-
-		const shape = new class extends mock<MainThreadConfigurationShape>() {
+		const shape = new (class extends mock<MainThreadConfigurationShape>() {
 			override $updateConfigurationOption(target: ConfigurationTarget, key: string, value: any): Promise<any> {
 				return Promise.reject(new Error('Unknown Key')); // something !== OK
 			}
-		};
+		})();
 
 		return createExtHostConfiguration({}, shape)
 			.getConfiguration('')
 			.update('', true, false)
-			.then(() => assert.ok(false), err => { /* expecting rejection */ });
+			.then(
+				() => assert.ok(false),
+				err => {
+					/* expecting rejection */
+				}
+			);
 	});
 
-	test('configuration change event', (done) => {
-
+	test('configuration change event', done => {
 		const workspaceFolder = aWorkspaceFolder(URI.file('folder1'), 0);
 		const extHostWorkspace = createExtHostWorkspace();
-		extHostWorkspace.$initializeWorkspace({
-			'id': 'foo',
-			'folders': [workspaceFolder],
-			'name': 'foo'
-		}, WorkbenchMode.Editor, true);
+		extHostWorkspace.$initializeWorkspace(
+			{
+				'id': 'foo',
+				'folders': [workspaceFolder],
+				'name': 'foo'
+			},
+			WorkbenchMode.Editor,
+			true
+		);
 		const testObject = new ExtHostConfigProvider(
-			new class extends mock<MainThreadConfigurationShape>() { },
+			new (class extends mock<MainThreadConfigurationShape>() {})(),
 			extHostWorkspace,
 			createConfigurationData({
 				'farboo': {
@@ -843,35 +981,36 @@ suite('ExtHostConfiguration', function () {
 			'farboo': {
 				'config': false,
 				'updatedConfig': true,
-				'newConfig': true,
+				'newConfig': true
 			}
 		});
 		const configEventData: IConfigurationChange = { keys: ['farboo.updatedConfig', 'farboo.newConfig'], overrides: [] };
-		store.add(testObject.onDidChangeConfiguration(e => {
+		store.add(
+			testObject.onDidChangeConfiguration(e => {
+				assert.deepStrictEqual(testObject.getConfiguration().get('farboo'), {
+					'config': false,
+					'updatedConfig': true,
+					'newConfig': true
+				});
 
-			assert.deepStrictEqual(testObject.getConfiguration().get('farboo'), {
-				'config': false,
-				'updatedConfig': true,
-				'newConfig': true,
-			});
+				assert.ok(e.affectsConfiguration('farboo'));
+				assert.ok(e.affectsConfiguration('farboo', workspaceFolder.uri));
+				assert.ok(e.affectsConfiguration('farboo', URI.file('any')));
 
-			assert.ok(e.affectsConfiguration('farboo'));
-			assert.ok(e.affectsConfiguration('farboo', workspaceFolder.uri));
-			assert.ok(e.affectsConfiguration('farboo', URI.file('any')));
+				assert.ok(e.affectsConfiguration('farboo.updatedConfig'));
+				assert.ok(e.affectsConfiguration('farboo.updatedConfig', workspaceFolder.uri));
+				assert.ok(e.affectsConfiguration('farboo.updatedConfig', URI.file('any')));
 
-			assert.ok(e.affectsConfiguration('farboo.updatedConfig'));
-			assert.ok(e.affectsConfiguration('farboo.updatedConfig', workspaceFolder.uri));
-			assert.ok(e.affectsConfiguration('farboo.updatedConfig', URI.file('any')));
+				assert.ok(e.affectsConfiguration('farboo.newConfig'));
+				assert.ok(e.affectsConfiguration('farboo.newConfig', workspaceFolder.uri));
+				assert.ok(e.affectsConfiguration('farboo.newConfig', URI.file('any')));
 
-			assert.ok(e.affectsConfiguration('farboo.newConfig'));
-			assert.ok(e.affectsConfiguration('farboo.newConfig', workspaceFolder.uri));
-			assert.ok(e.affectsConfiguration('farboo.newConfig', URI.file('any')));
-
-			assert.ok(!e.affectsConfiguration('farboo.config'));
-			assert.ok(!e.affectsConfiguration('farboo.config', workspaceFolder.uri));
-			assert.ok(!e.affectsConfiguration('farboo.config', URI.file('any')));
-			done();
-		}));
+				assert.ok(!e.affectsConfiguration('farboo.config'));
+				assert.ok(!e.affectsConfiguration('farboo.config', workspaceFolder.uri));
+				assert.ok(!e.affectsConfiguration('farboo.config', URI.file('any')));
+				done();
+			})
+		);
 
 		testObject.$acceptConfigurationChanged(newConfigData, configEventData);
 	});
@@ -895,5 +1034,4 @@ suite('ExtHostConfiguration', function () {
 		parser.parse(JSON.stringify(obj));
 		return parser.configurationModel;
 	}
-
 });

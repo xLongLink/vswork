@@ -10,11 +10,14 @@ import { GitHubIssueState, GitHubIssueStateReason, IGitHubIssue } from '../../..
 import { GitHubApiClient } from '../../../../../services/github/browser/githubApiClient.js';
 
 export class GitHubIssueFetcher {
-	constructor(readonly client: GitHubApiClient) { }
+	constructor(readonly client: GitHubApiClient) {}
 
 	getIssue(owner: string, repo: string, issueNumber: number, token?: CancellationToken, options?: ApiRequestOptions): Promise<IGitHubIssue> {
 		return this.client.withClient(async (client, cancellationToken) => {
-			const issue = await client.issues.get({ owner, repo }, issueNumber, cancellationToken, { ...options, caller: options?.caller ?? 'githubIssueFetcher' });
+			const issue = await client.issues.get({ owner, repo }, issueNumber, cancellationToken, {
+				...options,
+				caller: options?.caller ?? 'githubIssueFetcher'
+			});
 			return {
 				number: issue.number,
 				title: issue.title,
@@ -27,7 +30,7 @@ export class GitHubIssueFetcher {
 				},
 				createdAt: issue.created_at,
 				updatedAt: issue.updated_at,
-				closedAt: issue.closed_at ?? undefined,
+				closedAt: issue.closed_at ?? undefined
 			};
 		}, token);
 	}
@@ -35,10 +38,15 @@ export class GitHubIssueFetcher {
 
 function mapStateReason(value: Issue['state_reason']): GitHubIssueStateReason | undefined {
 	switch (value) {
-		case 'completed': return GitHubIssueStateReason.Completed;
-		case 'not_planned': return GitHubIssueStateReason.NotPlanned;
-		case 'duplicate': return GitHubIssueStateReason.Duplicate;
-		case 'reopened': return GitHubIssueStateReason.Reopened;
-		default: return undefined;
+		case 'completed':
+			return GitHubIssueStateReason.Completed;
+		case 'not_planned':
+			return GitHubIssueStateReason.NotPlanned;
+		case 'duplicate':
+			return GitHubIssueStateReason.Duplicate;
+		case 'reopened':
+			return GitHubIssueStateReason.Reopened;
+		default:
+			return undefined;
 	}
 }

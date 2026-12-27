@@ -17,11 +17,10 @@ function getRawRequest(options: IRequestOptions): IRawRequestFunction {
 }
 
 export class RequestService extends NodeRequestService {
-
 	constructor(
 		@IConfigurationService configurationService: IConfigurationService,
 		@INativeEnvironmentService environmentService: INativeEnvironmentService,
-		@ILogService logService: ILogService,
+		@ILogService logService: ILogService
 	) {
 		super('local', configurationService, environmentService, logService);
 	}

@@ -21,9 +21,20 @@ import { IExtensionHostStatusService } from './extensionHostStatusService.js';
 import { getNLSConfiguration } from './remoteLanguagePacks.js';
 import { IServerEnvironmentService } from './serverEnvironmentService.js';
 import { IPCExtHostConnection, SocketExtHostConnection, writeExtHostConnection } from '../../workbench/services/extensions/common/extensionHostEnv.js';
-import { IExtHostReadyMessage, IExtHostReduceGraceTimeMessage, IExtHostSocketMessage } from '../../workbench/services/extensions/common/extensionHostProtocol.js';
+import {
+	IExtHostReadyMessage,
+	IExtHostReduceGraceTimeMessage,
+	IExtHostSocketMessage
+} from '../../workbench/services/extensions/common/extensionHostProtocol.js';
 
-export async function buildUserEnvironment(startParamsEnv: { [key: string]: string | null } = {}, withUserShellEnvironment: boolean, language: string, environmentService: IServerEnvironmentService, logService: ILogService, configurationService: IConfigurationService): Promise<IProcessEnvironment> {
+export async function buildUserEnvironment(
+	startParamsEnv: { [key: string]: string | null } = {},
+	withUserShellEnvironment: boolean,
+	language: string,
+	environmentService: IServerEnvironmentService,
+	logService: ILogService,
+	configurationService: IConfigurationService
+): Promise<IProcessEnvironment> {
 	const nlsConfig = await getNLSConfiguration(language, environmentService.userDataPath);
 
 	let userShellEnv: typeof process.env = {};
@@ -62,7 +73,9 @@ export async function buildUserEnvironment(startParamsEnv: { [key: string]: stri
 	}
 
 	env.VSCODE_RECONNECTION_GRACE_TIME = String(environmentService.reconnectionGraceTime);
-	logService.trace(`[reconnection-grace-time] Setting VSCODE_RECONNECTION_GRACE_TIME env var for extension host: ${environmentService.reconnectionGraceTime}ms (${Math.floor(environmentService.reconnectionGraceTime / 1000)}s)`);
+	logService.trace(
+		`[reconnection-grace-time] Setting VSCODE_RECONNECTION_GRACE_TIME env var for extension host: ${environmentService.reconnectionGraceTime}ms (${Math.floor(environmentService.reconnectionGraceTime / 1000)}s)`
+	);
 
 	removeNulls(env);
 	return env;
@@ -72,14 +85,13 @@ class ConnectionData {
 	constructor(
 		public readonly socket: NodeSocket | WebSocketNodeSocket,
 		public readonly initialDataChunk: VSBuffer
-	) { }
+	) {}
 
 	public socketDrain(): Promise<void> {
 		return this.socket.drain();
 	}
 
 	public toIExtHostSocketMessage(): IExtHostSocketMessage {
-
 		let skipWebSocketFrames: boolean;
 		let permessageDeflate: boolean;
 		let inflateBytes: VSBuffer;
@@ -100,13 +112,12 @@ class ConnectionData {
 			initialDataChunk: (<Buffer>this.initialDataChunk.buffer).toString('base64'),
 			skipWebSocketFrames: skipWebSocketFrames,
 			permessageDeflate: permessageDeflate,
-			inflateBytes: (<Buffer>inflateBytes.buffer).toString('base64'),
+			inflateBytes: (<Buffer>inflateBytes.buffer).toString('base64')
 		};
 	}
 }
 
 export class ExtensionHostConnection extends Disposable {
-
 	private _onClose = this._register(new Emitter<void>());
 	readonly onClose: Event<void> = this._onClose.event;
 
@@ -127,7 +138,7 @@ export class ExtensionHostConnection extends Disposable {
 		@IConfigurationService private readonly _configurationService: IConfigurationService
 	) {
 		super();
-		this._canSendSocket = (!isWindows || !this._environmentService.args['socket-path']);
+		this._canSendSocket = !isWindows || !this._environmentService.args['socket-path'];
 		this._disposed = false;
 		this._remoteAddress = remoteAddress;
 		this._extensionHostProcess = null;
@@ -157,14 +168,15 @@ export class ExtensionHostConnection extends Disposable {
 	}
 
 	private async _pipeSockets(extHostSocket: net.Socket, connectionData: ConnectionData): Promise<void> {
-
 		const disposables = new DisposableStore();
 		disposables.add(connectionData.socket);
-		disposables.add(toDisposable(() => {
-			if (!extHostSocket.destroyed && !extHostSocket.writableEnded) {
-				extHostSocket.end();
-			}
-		}));
+		disposables.add(
+			toDisposable(() => {
+				if (!extHostSocket.destroyed && !extHostSocket.writableEnded) {
+					extHostSocket.end();
+				}
+			})
+		);
 
 		const stopAndCleanup = () => {
 			disposables.dispose();
@@ -177,10 +189,15 @@ export class ExtensionHostConnection extends Disposable {
 		disposables.add(Event.fromNodeEventEmitter<void>(extHostSocket, 'close')(stopAndCleanup));
 		disposables.add(Event.fromNodeEventEmitter<void>(extHostSocket, 'error')(stopAndCleanup));
 
-		disposables.add(connectionData.socket.onData((e) => extHostSocket.write(e.buffer)));
-		disposables.add(Event.fromNodeEventEmitter<Buffer>(extHostSocket, 'data')((e) => {
-			connectionData.socket.write(VSBuffer.wrap(e));
-		}));
+		disposables.add(connectionData.socket.onData(e => extHostSocket.write(e.buffer)));
+		disposables.add(
+			Event.fromNodeEventEmitter<Buffer>(
+				extHostSocket,
+				'data'
+			)(e => {
+				connectionData.socket.write(VSBuffer.wrap(e));
+			})
+		);
 
 		if (connectionData.initialDataChunk.byteLength > 0) {
 			extHostSocket.write(connectionData.initialDataChunk.buffer);
@@ -249,15 +266,19 @@ export class ExtensionHostConnection extends Disposable {
 			let execArgv: string[] = process.execArgv ? process.execArgv.filter(a => !/^--inspect(-brk)?=/.test(a)) : [];
 			// eslint-disable-next-line local/code-no-any-casts, @typescript-eslint/no-explicit-any
 			if (startParams.port && !(<any>process).pkg) {
-				execArgv = [
-					`--inspect${startParams.break ? '-brk' : ''}=${startParams.port}`,
-					'--experimental-network-inspection'
-				];
+				execArgv = [`--inspect${startParams.break ? '-brk' : ''}=${startParams.port}`, '--experimental-network-inspection'];
 			}
 
 			this._log(`Starting extension host process...`);
 
-			const env = await buildUserEnvironment(startParams.env, true, startParams.language, this._environmentService, this._logService, this._configurationService);
+			const env = await buildUserEnvironment(
+				startParams.env,
+				true,
+				startParams.language,
+				this._environmentService,
+				this._logService,
+				this._configurationService
+			);
 			removeDangerousEnvVariables(env);
 
 			let extHostNamedPipeServer: net.Server | null;
@@ -296,11 +317,11 @@ export class ExtensionHostConnection extends Disposable {
 			this._extensionHostProcess.stderr!.setEncoding('utf8');
 			const onStdout = Event.fromNodeEventEmitter<string>(this._extensionHostProcess.stdout!, 'data');
 			const onStderr = Event.fromNodeEventEmitter<string>(this._extensionHostProcess.stderr!, 'data');
-			this._register(onStdout((e) => this._log(`<${pid}> ${e}`)));
-			this._register(onStderr((e) => this._log(`<${pid}><stderr> ${e}`)));
+			this._register(onStdout(e => this._log(`<${pid}> ${e}`)));
+			this._register(onStderr(e => this._log(`<${pid}><stderr> ${e}`)));
 
 			// Lifecycle
-			this._extensionHostProcess.on('error', (err) => {
+			this._extensionHostProcess.on('error', err => {
 				this._logError(`<${pid}> Extension Host Process had an error`);
 				this._logService.error(err);
 				this._cleanResources();
@@ -313,7 +334,7 @@ export class ExtensionHostConnection extends Disposable {
 			});
 
 			if (extHostNamedPipeServer) {
-				extHostNamedPipeServer.on('connection', (socket) => {
+				extHostNamedPipeServer.on('connection', socket => {
 					extHostNamedPipeServer.close();
 					this._pipeSockets(socket, this._connectionData!);
 				});
@@ -327,7 +348,6 @@ export class ExtensionHostConnection extends Disposable {
 				};
 				this._extensionHostProcess.on('message', messageListener);
 			}
-
 		} catch (error) {
 			this._logError(`Failed to start extension host process`);
 			this._logService.error(error);

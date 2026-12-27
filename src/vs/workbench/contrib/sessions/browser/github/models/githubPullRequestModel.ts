@@ -12,7 +12,13 @@ import { IObservable, observableValue, transaction } from '../../../../../../bas
 import { ILogService } from '../../../../../../platform/log/common/log.js';
 import { ApiRequestOptions } from '../../../../../../platform/github/common/client/request.js';
 import { compareRequestPriority, RequestPriority } from '../../../../../../platform/github/common/types.js';
-import { GitHubPullRequestState, IGitHubPRComment, IGitHubPullRequest, IGitHubPullRequestMergeability, IGitHubPullRequestReview } from '../../../common/github/types.js';
+import {
+	GitHubPullRequestState,
+	IGitHubPRComment,
+	IGitHubPullRequest,
+	IGitHubPullRequestMergeability,
+	IGitHubPullRequestReview
+} from '../../../common/github/types.js';
 import { computeMergeability, GitHubPRFetcher } from '../fetchers/githubPRFetcher.js';
 import { GitHubApiClient } from '../../../../../services/github/browser/githubApiClient.js';
 import { IPullRequestIconCache } from '../pullRequestIconCache.js';
@@ -28,7 +34,7 @@ export class GitHubPullRequestModelReferenceCollection extends ReferenceCollecti
 	constructor(
 		apiClient: GitHubApiClient,
 		@ILogService private readonly _logService: ILogService,
-		@IPullRequestIconCache private readonly _iconCache: IPullRequestIconCache,
+		@IPullRequestIconCache private readonly _iconCache: IPullRequestIconCache
 	) {
 		super();
 		this._fetcher = new GitHubPRFetcher(apiClient);
@@ -47,7 +53,6 @@ export class GitHubPullRequestModelReferenceCollection extends ReferenceCollecti
 
 /** Pull request metadata and mergeability with coalesced refresh and periodic polling. */
 export class GitHubPullRequestModel extends Disposable {
-
 	private readonly _token = cancelOnDispose(this._store);
 	private readonly _pullRequest = observableValue<IGitHubPullRequest | undefined>(this, undefined);
 	readonly pullRequest: IObservable<IGitHubPullRequest | undefined> = this._pullRequest;
@@ -71,23 +76,25 @@ export class GitHubPullRequestModel extends Disposable {
 		readonly prNumber: number,
 		private readonly _fetcher: GitHubPRFetcher,
 		private readonly _logService: ILogService,
-		private readonly _iconCache: IPullRequestIconCache,
+		private readonly _iconCache: IPullRequestIconCache
 	) {
 		super();
 
 		this._pollScheduler = this._register(new RunOnceScheduler(() => this._poll(), DEFAULT_POLL_INTERVAL_MS));
-		this._register(_fetcher.client.onDidChange(() => {
-			const shouldRefresh = this._refreshPromise !== undefined || this._pullRequest.get() !== undefined;
-			this._refreshPromise = undefined;
-			transaction(tx => {
-				this._pullRequest.set(undefined, tx);
-				this._reviews.set(undefined, tx);
-				this._mergeability.set(undefined, tx);
-			});
-			if (shouldRefresh) {
-				void this.refresh({ priority: 'background' });
-			}
-		}));
+		this._register(
+			_fetcher.client.onDidChange(() => {
+				const shouldRefresh = this._refreshPromise !== undefined || this._pullRequest.get() !== undefined;
+				this._refreshPromise = undefined;
+				transaction(tx => {
+					this._pullRequest.set(undefined, tx);
+					this._reviews.set(undefined, tx);
+					this._mergeability.set(undefined, tx);
+				});
+				if (shouldRefresh) {
+					void this.refresh({ priority: 'background' });
+				}
+			})
+		);
 	}
 
 	/** Refreshes pull request metadata, reviews, and mergeability. */
@@ -157,7 +164,7 @@ export class GitHubPullRequestModel extends Disposable {
 		try {
 			const [pr, reviews] = await Promise.all([
 				this._fetcher.getPullRequest(this.owner, this.repo, this.prNumber, this._token, options),
-				this._fetcher.getReviews(this.owner, this.repo, this.prNumber, this._token, options),
+				this._fetcher.getReviews(this.owner, this.repo, this.prNumber, this._token, options)
 			]);
 			if (this._store.isDisposed || generation !== this._fetcher.client.generation || version !== this._refreshVersion) {
 				return;
@@ -185,12 +192,13 @@ export class GitHubPullRequestModel extends Disposable {
 			});
 
 			const current = this._pullRequest.get();
-			this._logService.trace(`${TRACE_PREFIX} [PRModel] Refreshed ${this.owner}/${this.repo}#${this.prNumber}: state ${current?.state ?? 'unknown'}, isDraft ${current?.isDraft ?? 'unknown'}, headSha ${current?.headSha ?? 'unknown'}`);
+			this._logService.trace(
+				`${TRACE_PREFIX} [PRModel] Refreshed ${this.owner}/${this.repo}#${this.prNumber}: state ${current?.state ?? 'unknown'}, isDraft ${current?.isDraft ?? 'unknown'}, headSha ${current?.headSha ?? 'unknown'}`
+			);
 		} catch (err) {
 			if (!isCancellationError(err)) {
 				this._logService.error(`${TRACE_PREFIX} ${LOG_PREFIX} Failed to refresh PR #${this.prNumber}:`, err);
 			}
 		}
 	}
-
 }

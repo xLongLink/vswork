@@ -6,7 +6,6 @@
 import { observableValue } from '../common/observable.js';
 
 export namespace inputLatency {
-
 	// Measurements are recorded as totals, the average is calculated when the final measurements
 	// are created.
 	interface ICumulativeMeasurement {
@@ -19,8 +18,6 @@ export namespace inputLatency {
 	const totalRenderTime: ICumulativeMeasurement = { ...totalKeydownTime };
 	const totalInputLatencyTime: ICumulativeMeasurement = { ...totalKeydownTime };
 	let measurementsCount = 0;
-
-
 
 	/**
 	 * Observable that increments each time a new input latency sample is recorded.
@@ -38,7 +35,7 @@ export namespace inputLatency {
 	const state = {
 		keydown: EventPhase.Before,
 		input: EventPhase.Before,
-		render: EventPhase.Before,
+		render: EventPhase.Before
 	};
 
 	/**
@@ -268,7 +265,7 @@ export namespace inputLatency {
 		return {
 			average: cumulative.total / measurementsCount,
 			max: cumulative.max,
-			min: cumulative.min,
+			min: cumulative.min
 		};
 	}
 
@@ -277,5 +274,4 @@ export namespace inputLatency {
 		cumulative.min = Number.MAX_VALUE;
 		cumulative.max = 0;
 	}
-
 }

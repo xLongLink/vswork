@@ -25,18 +25,20 @@ suite('Notebook Symbols', function () {
 		symbolsPerTextModel[textmodelId] = symbols;
 	}
 
-	const executionService = new class extends mock<INotebookExecutionStateService>() {
-		override getCellExecution() { return undefined; }
-	};
+	const executionService = new (class extends mock<INotebookExecutionStateService>() {
+		override getCellExecution() {
+			return undefined;
+		}
+	})();
 
 	class OutlineModelStub {
-		constructor(private textId: string) { }
+		constructor(private textId: string) {}
 
 		getTopLevelSymbols() {
 			return symbolsPerTextModel[this.textId];
 		}
 	}
-	const outlineModelService = new class extends mock<IOutlineModelService>() {
+	const outlineModelService = new (class extends mock<IOutlineModelService>() {
 		override getOrCreate(model: ITextModel, arg1: any) {
 			const outline = new OutlineModelStub(model.id) as unknown as OutlineModel;
 			return Promise.resolve(outline);
@@ -44,27 +46,35 @@ suite('Notebook Symbols', function () {
 		override getDebounceValue(arg0: any) {
 			return 0;
 		}
-	};
-	const textModelService = new class extends mock<ITextModelService>() {
+	})();
+	const textModelService = new (class extends mock<ITextModelService>() {
 		override createModelReference(uri: URI) {
 			return Promise.resolve({
 				object: {
 					textEditorModel: {
 						id: uri.toString(),
-						getVersionId() { return 1; }
+						getVersionId() {
+							return 1;
+						}
 					}
 				},
-				dispose() { }
+				dispose() {}
 			} as IReference<IResolvedTextEditorModel>);
 		}
-	};
+	})();
 
 	function createCellViewModel(version: number = 1, textmodelId = 'textId') {
 		return {
 			id: textmodelId,
-			uri: { toString() { return textmodelId; } },
+			uri: {
+				toString() {
+					return textmodelId;
+				}
+			},
 			textBuffer: {
-				getLineCount() { return 0; }
+				getLineCount() {
+					return 0;
+				}
 			},
 			getText() {
 				return '# code';
@@ -72,12 +82,14 @@ suite('Notebook Symbols', function () {
 			model: {
 				textModel: {
 					id: textmodelId,
-					getVersionId() { return version; }
+					getVersionId() {
+						return version;
+					}
 				}
 			},
 			resolveTextModel() {
 				return this.model.textModel as unknown;
-			},
+			}
 		} as ICellViewModel;
 	}
 
@@ -91,7 +103,10 @@ suite('Notebook Symbols', function () {
 	});
 
 	test('Cell with simple symbols', async function () {
-		setSymbolsForTextModel([{ name: 'var1', range: {} }, { name: 'var2', range: {} }]);
+		setSymbolsForTextModel([
+			{ name: 'var1', range: {} },
+			{ name: 'var2', range: {} }
+		]);
 		const entryFactory = new NotebookOutlineEntryFactory(executionService, outlineModelService, textModelService);
 		const cell = createCellViewModel();
 
@@ -111,7 +126,14 @@ suite('Notebook Symbols', function () {
 
 	test('Cell with nested symbols', async function () {
 		setSymbolsForTextModel([
-			{ name: 'root1', range: {}, children: [{ name: 'nested1', range: {} }, { name: 'nested2', range: {} }] },
+			{
+				name: 'root1',
+				range: {},
+				children: [
+					{ name: 'nested1', range: {} },
+					{ name: 'nested2', range: {} }
+				]
+			},
 			{ name: 'root2', range: {}, children: [{ name: 'nested1', range: {} }] }
 		]);
 		const entryFactory = new NotebookOutlineEntryFactory(executionService, outlineModelService, textModelService);
@@ -147,7 +169,6 @@ suite('Notebook Symbols', function () {
 		const entries1 = entryFactory.getOutlineEntries(createCellViewModel(1, '$1'), 0);
 		const entries2 = entryFactory.getOutlineEntries(createCellViewModel(1, '$2'), 0);
 
-
 		assert.equal(entries1.length, 2, 'wrong number of outline entries');
 		assert.equal(entries1[0].label, '# code');
 		assert.equal(entries1[1].label, 'var1');
@@ -155,5 +176,4 @@ suite('Notebook Symbols', function () {
 		assert.equal(entries2[0].label, '# code');
 		assert.equal(entries2[1].label, 'var2');
 	});
-
 });

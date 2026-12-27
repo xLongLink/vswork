@@ -13,7 +13,7 @@ interface IMetadataSource {
 }
 
 function object(value: unknown): Record<string, unknown> | undefined {
-	return isObject(value) ? value as Record<string, unknown> : undefined;
+	return isObject(value) ? (value as Record<string, unknown>) : undefined;
 }
 
 function payload(source: IMetadataSource, key: string): Record<string, unknown> | undefined {
@@ -59,7 +59,7 @@ export function readCopilotErrorDetail(source: IMetadataSource): CopilotErrorDet
 		...(typeof value.url === 'string' ? { url: value.url } : {}),
 		...(typeof value.providerCallId === 'string' ? { providerCallId: value.providerCallId } : {}),
 		...(typeof value.serviceRequestId === 'string' ? { serviceRequestId: value.serviceRequestId } : {}),
-		...(isBoolean(value.eligibleForAutoSwitch) ? { eligibleForAutoSwitch: value.eligibleForAutoSwitch } : {}),
+		...(isBoolean(value.eligibleForAutoSwitch) ? { eligibleForAutoSwitch: value.eligibleForAutoSwitch } : {})
 	};
 }
 
@@ -75,7 +75,16 @@ export function readCopilotUsageDetail(source: Pick<UsageInfo, '_meta'>): Copilo
 			result[key] = field;
 		}
 	}
-	for (const key of ['cacheExpiresAt', 'reasoningEffort', 'finishReason', 'initiator', 'apiEndpoint', 'apiCallId', 'providerCallId', 'serviceRequestId'] as const) {
+	for (const key of [
+		'cacheExpiresAt',
+		'reasoningEffort',
+		'finishReason',
+		'initiator',
+		'apiEndpoint',
+		'apiCallId',
+		'providerCallId',
+		'serviceRequestId'
+	] as const) {
 		const field = string(value[key]);
 		if (field !== undefined) {
 			result[key] = field;
@@ -89,7 +98,7 @@ export function readCopilotUsageDetail(source: Pick<UsageInfo, '_meta'>): Copilo
 		const totalNanoAiu = number(usage.totalNanoAiu);
 		result.copilotUsage = {
 			...usage,
-			...(totalNanoAiu !== undefined && totalNanoAiu >= 0 ? { totalNanoAiu } : {}),
+			...(totalNanoAiu !== undefined && totalNanoAiu >= 0 ? { totalNanoAiu } : {})
 		};
 		if (totalNanoAiu === undefined || totalNanoAiu < 0) {
 			delete result.copilotUsage.totalNanoAiu;
@@ -133,8 +142,17 @@ export function readCopilotContextUsage(source: IMetadataSource): IAgentContextU
 	const currentTokens = number(value.currentTokens);
 	const tokenLimit = number(value.tokenLimit);
 	const messagesLength = number(value.messagesLength);
-	if (currentTokens === undefined || tokenLimit === undefined || messagesLength === undefined
-		|| !Number.isInteger(currentTokens) || currentTokens < 0 || !Number.isInteger(tokenLimit) || tokenLimit <= 0 || !Number.isInteger(messagesLength) || messagesLength < 0) {
+	if (
+		currentTokens === undefined ||
+		tokenLimit === undefined ||
+		messagesLength === undefined ||
+		!Number.isInteger(currentTokens) ||
+		currentTokens < 0 ||
+		!Number.isInteger(tokenLimit) ||
+		tokenLimit <= 0 ||
+		!Number.isInteger(messagesLength) ||
+		messagesLength < 0
+	) {
 		return undefined;
 	}
 	const optional: { conversationTokens?: number; systemTokens?: number; toolDefinitionsTokens?: number } = {};
@@ -165,7 +183,7 @@ export function readCopilotToolOrigin(tool: Pick<ToolDefinition, '_meta'>): IAge
 		...(typeof value.namespacedName === 'string' ? { namespacedName: value.namespacedName } : {}),
 		...(typeof value.mcpServerName === 'string' ? { mcpServerName: value.mcpServerName } : {}),
 		...(typeof value.mcpToolName === 'string' ? { mcpToolName: value.mcpToolName } : {}),
-		...(isBoolean(value.deferLoading) ? { deferLoading: value.deferLoading } : {}),
+		...(isBoolean(value.deferLoading) ? { deferLoading: value.deferLoading } : {})
 	};
 }
 
@@ -217,8 +235,10 @@ export function withCopilotToolPreferences<T extends ToolDefinition>(tool: T, pr
 		_meta: {
 			...meta,
 			...(preferences.defer !== undefined ? { 'copilot.toolDefer': preferences.defer } : {}),
-			...(preferences.availability !== undefined && preferences.availability !== 'session' ? { 'copilot.toolAvailability': preferences.availability } : {}),
-		},
+			...(preferences.availability !== undefined && preferences.availability !== 'session'
+				? { 'copilot.toolAvailability': preferences.availability }
+				: {})
+		}
 	};
 }
 

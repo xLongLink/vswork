@@ -18,7 +18,6 @@ import { IChatResponseErrorDetails } from '../../common/chatService/chatService.
 import { IChatErrorDetailsPart, IChatResponseViewModel } from '../../common/model/chatViewModel.js';
 import { ChatQuotaExceededPart } from '../../browser/widget/chatContentParts/chatQuotaExceededPart.js';
 
-
 function createMockEntitlementService(entitlement: ChatEntitlement): IChatEntitlementService {
 	return {
 		_serviceBrand: undefined,
@@ -41,12 +40,14 @@ function createMockEntitlementService(entitlement: ChatEntitlement): IChatEntitl
 		onDidChangeAnonymous: Event.None,
 		anonymous: false,
 		anonymousObs: observableValue({}, false),
-		acceptQuotas() { },
-		clearQuotas() { },
-		markAnonymousRateLimited() { },
-		markSetupCompleted() { },
-		setForceHidden() { },
-		update() { return Promise.resolve(); },
+		acceptQuotas() {},
+		clearQuotas() {},
+		markAnonymousRateLimited() {},
+		markSetupCompleted() {},
+		setForceHidden() {},
+		update() {
+			return Promise.resolve();
+		}
 	} as IChatEntitlementService;
 }
 
@@ -55,16 +56,16 @@ function createMockRenderer(): IMarkdownRenderer {
 		render(markdown: MarkdownString) {
 			const el = mainWindow.document.createElement('div');
 			el.textContent = markdown.value;
-			return { element: el, dispose() { } };
+			return { element: el, dispose() {} };
 		},
-		dispose() { },
+		dispose() {}
 	} as unknown as IMarkdownRenderer;
 }
 
 function createMockElement(errorDetails: IChatResponseErrorDetails): IChatResponseViewModel {
 	return {
 		errorDetails,
-		sessionResource: URI.parse('test://session'),
+		sessionResource: URI.parse('test://session')
 	} as unknown as IChatResponseViewModel;
 }
 
@@ -72,7 +73,7 @@ function createMockContent(): IChatErrorDetailsPart {
 	return {
 		kind: 'errorDetails',
 		errorDetails: { message: 'test', isQuotaExceeded: true },
-		isLast: true,
+		isLast: true
 	};
 }
 
@@ -88,10 +89,10 @@ suite('ChatQuotaExceededPart', () => {
 			executeCommand(id: string) {
 				executedCommands.push(id);
 				return Promise.resolve();
-			},
+			}
 		} as unknown as ICommandService;
 		const telemetryService = {
-			publicLog2() { },
+			publicLog2() {}
 		} as unknown as ITelemetryService;
 		const entitlementService = createMockEntitlementService(entitlement);
 		const renderer = createMockRenderer();
@@ -99,14 +100,7 @@ suite('ChatQuotaExceededPart', () => {
 		const element = createMockElement(errorDetails);
 		const content = createMockContent();
 
-		const widget = new ChatQuotaExceededPart(
-			element,
-			content,
-			renderer,
-			commandService,
-			telemetryService,
-			entitlementService,
-		);
+		const widget = new ChatQuotaExceededPart(element, content, renderer, commandService, telemetryService, entitlementService);
 		store.add(widget);
 		mainWindow.document.body.appendChild(widget.domNode);
 		return widget;
@@ -126,7 +120,7 @@ suite('ChatQuotaExceededPart', () => {
 		test('shows "Manage Budget" for Pro user without additional_spend_limit_reached', () => {
 			const widget = createWidget(ChatEntitlement.Pro, {
 				message: 'Quota exceeded',
-				isQuotaExceeded: true,
+				isQuotaExceeded: true
 			});
 
 			const button = getPrimaryButton(widget);
@@ -137,7 +131,7 @@ suite('ChatQuotaExceededPart', () => {
 		test('shows "Upgrade to GitHub Copilot Pro" for Free user', () => {
 			const widget = createWidget(ChatEntitlement.Free, {
 				message: 'Quota exceeded',
-				isQuotaExceeded: true,
+				isQuotaExceeded: true
 			});
 
 			const button = getPrimaryButton(widget);
@@ -149,7 +143,7 @@ suite('ChatQuotaExceededPart', () => {
 			const widget = createWidget(ChatEntitlement.Pro, {
 				message: 'Spend limit reached',
 				isQuotaExceeded: true,
-				code: 'additional_spend_limit_reached',
+				code: 'additional_spend_limit_reached'
 			});
 
 			const button = getPrimaryButton(widget);
@@ -161,7 +155,7 @@ suite('ChatQuotaExceededPart', () => {
 			const widget = createWidget(ChatEntitlement.ProPlus, {
 				message: 'Spend limit reached',
 				isQuotaExceeded: true,
-				code: 'additional_spend_limit_reached',
+				code: 'additional_spend_limit_reached'
 			});
 
 			const button = getPrimaryButton(widget);
@@ -172,7 +166,7 @@ suite('ChatQuotaExceededPart', () => {
 		test('shows "Manage Budget" for EDU user without additional_spend_limit_reached', () => {
 			const widget = createWidget(ChatEntitlement.EDU, {
 				message: 'Quota exceeded',
-				isQuotaExceeded: true,
+				isQuotaExceeded: true
 			});
 
 			const button = getPrimaryButton(widget);
@@ -185,7 +179,7 @@ suite('ChatQuotaExceededPart', () => {
 		test('Pro user clicks "Manage Budget" -> manageAdditionalSpend', async () => {
 			const widget = createWidget(ChatEntitlement.Pro, {
 				message: 'Quota exceeded',
-				isQuotaExceeded: true,
+				isQuotaExceeded: true
 			});
 
 			const button = getPrimaryButton(widget);
@@ -199,7 +193,7 @@ suite('ChatQuotaExceededPart', () => {
 		test('Free user clicks "Upgrade" -> upgradePlan', async () => {
 			const widget = createWidget(ChatEntitlement.Free, {
 				message: 'Quota exceeded',
-				isQuotaExceeded: true,
+				isQuotaExceeded: true
 			});
 
 			const button = getPrimaryButton(widget);
@@ -214,7 +208,7 @@ suite('ChatQuotaExceededPart', () => {
 			const widget = createWidget(ChatEntitlement.Pro, {
 				message: 'Spend limit reached',
 				isQuotaExceeded: true,
-				code: 'additional_spend_limit_reached',
+				code: 'additional_spend_limit_reached'
 			});
 
 			const button = getPrimaryButton(widget);

@@ -24,22 +24,25 @@ suite('DictationDownloadRing', () => {
 		const auxiliaryDocument = iframe.contentDocument!;
 		const container = document.createElement('div');
 		auxiliaryDocument.body.appendChild(container);
-		const service = new class extends mock<IChatSpeechToTextService>() {
+		const service = new (class extends mock<IChatSpeechToTextService>() {
 			override readonly onDidChangeModelDownloadProgress = Event.None;
 			override readonly modelDownloadProgress = 0.5;
-		};
+		})();
 
 		store.add(new DictationDownloadRing(container, service));
 		const ring = container.querySelector('svg');
 
-		assert.deepStrictEqual({
-			ownerDocument: ring?.ownerDocument === auxiliaryDocument,
-			mainRealmSvg: ring instanceof SVGSVGElement,
-			circles: ring?.querySelectorAll('circle').length,
-		}, {
-			ownerDocument: true,
-			mainRealmSvg: true,
-			circles: 2,
-		});
+		assert.deepStrictEqual(
+			{
+				ownerDocument: ring?.ownerDocument === auxiliaryDocument,
+				mainRealmSvg: ring instanceof SVGSVGElement,
+				circles: ring?.querySelectorAll('circle').length
+			},
+			{
+				ownerDocument: true,
+				mainRealmSvg: true,
+				circles: 2
+			}
+		);
 	});
 });

@@ -28,18 +28,19 @@ interface ExtHostComments {
 	createCommentController(extension: IExtensionDescription, id: string, label: string): vscode.CommentController;
 }
 
-export function createExtHostComments(mainContext: IMainContext, commands: ExtHostCommands, documents: ExtHostDocuments): ExtHostCommentsShape & ExtHostComments {
+export function createExtHostComments(
+	mainContext: IMainContext,
+	commands: ExtHostCommands,
+	documents: ExtHostDocuments
+): ExtHostCommentsShape & ExtHostComments {
 	const proxy = mainContext.getProxy(MainContext.MainThreadComments);
 
 	class ExtHostCommentsImpl implements ExtHostCommentsShape, ExtHostComments {
-
 		private static handlePool = 0;
-
 
 		private _commentControllers: Map<ProviderHandle, ExtHostCommentController> = new Map<ProviderHandle, ExtHostCommentController>();
 
-		constructor(
-		) {
+		constructor() {
 			commands.registerArgumentProcessor({
 				processArgument: arg => {
 					if (arg && arg.$mid === MarshalledId.CommentController) {
@@ -108,7 +109,6 @@ export function createExtHostComments(mainContext: IMainContext, commands: ExtHo
 						}
 
 						return comment;
-
 					} else if (arg && arg.$mid === MarshalledId.CommentThreadNode) {
 						const commentController = this._commentControllers.get(arg.thread.commentControlHandle);
 
@@ -155,7 +155,12 @@ export function createExtHostComments(mainContext: IMainContext, commands: ExtHo
 			return commentController.value;
 		}
 
-		async $createCommentThreadTemplate(commentControllerHandle: number, uriComponents: UriComponents, range: IRange | undefined, editorId?: string): Promise<void> {
+		async $createCommentThreadTemplate(
+			commentControllerHandle: number,
+			uriComponents: UriComponents,
+			range: IRange | undefined,
+			editorId?: string
+		): Promise<void> {
 			const commentController = this._commentControllers.get(commentControllerHandle);
 
 			if (!commentController) {
@@ -197,7 +202,11 @@ export function createExtHostComments(mainContext: IMainContext, commands: ExtHo
 			commentController?.$updateCommentThread(commentThreadHandle, changes);
 		}
 
-		async $provideCommentingRanges(commentControllerHandle: number, uriComponents: UriComponents, token: CancellationToken): Promise<{ ranges: IRange[]; fileComments: boolean } | undefined> {
+		async $provideCommentingRanges(
+			commentControllerHandle: number,
+			uriComponents: UriComponents,
+			token: CancellationToken
+		): Promise<{ ranges: IRange[]; fileComments: boolean } | undefined> {
 			const commentController = this._commentControllers.get(commentControllerHandle);
 
 			if (!commentController || !commentController.commentingRangeProvider) {
@@ -234,7 +243,13 @@ export function createExtHostComments(mainContext: IMainContext, commands: ExtHo
 			});
 		}
 
-		$toggleReaction(commentControllerHandle: number, threadHandle: number, uri: UriComponents, comment: languages.Comment, reaction: languages.CommentReaction): Promise<void> {
+		$toggleReaction(
+			commentControllerHandle: number,
+			threadHandle: number,
+			uri: UriComponents,
+			comment: languages.Comment,
+			reaction: languages.CommentReaction
+		): Promise<void> {
 			const commentController = this._commentControllers.get(commentControllerHandle);
 
 			if (!commentController || !commentController.reactionHandler) {
@@ -300,7 +315,7 @@ export function createExtHostComments(mainContext: IMainContext, commands: ExtHo
 		readonly onDidUpdateCommentThread = this._onDidUpdateCommentThread.event;
 
 		set range(range: vscode.Range | undefined) {
-			if (((range === undefined) !== (this._range === undefined)) || (!range || !this._range || !range.isEqual(this._range))) {
+			if ((range === undefined) !== (this._range === undefined) || !range || !this._range || !range.isEqual(this._range)) {
 				this._range = range;
 				this.modifications.range = range;
 				this._onDidUpdateCommentThread.fire();
@@ -438,37 +453,68 @@ export function createExtHostComments(mainContext: IMainContext, commands: ExtHo
 			this._localDisposables = [new types.Disposable(onDidDispose)];
 			this._isDiposed = false;
 
-			this._localDisposables.push(this.onDidUpdateCommentThread(() => {
-				this.eventuallyUpdateCommentThread();
-			}));
+			this._localDisposables.push(
+				this.onDidUpdateCommentThread(() => {
+					this.eventuallyUpdateCommentThread();
+				})
+			);
 
 			this._localDisposables.push({
 				dispose: () => {
-					proxy.$deleteCommentThread(
-						_commentControllerHandle,
-						this.handle
-					);
+					proxy.$deleteCommentThread(_commentControllerHandle, this.handle);
 				}
 			});
 
 			const that = this;
 			this.value = {
-				get uri() { return that.uri; },
-				get range() { return that.range; },
-				set range(value: vscode.Range | undefined) { that.range = value; },
-				get comments() { return that.comments; },
-				set comments(value: vscode.Comment[]) { that.comments = value; },
-				get collapsibleState() { return that.collapsibleState; },
-				set collapsibleState(value: vscode.CommentThreadCollapsibleState) { that.collapsibleState = value; },
-				get canReply() { return that.canReply; },
-				set canReply(state: boolean | vscode.CommentAuthorInformation) { that.canReply = state; },
-				get contextValue() { return that.contextValue; },
-				set contextValue(value: string | undefined) { that.contextValue = value; },
-				get label() { return that.label; },
-				set label(value: string | undefined) { that.label = value; },
-				get state(): vscode.CommentThreadState | { resolved?: vscode.CommentThreadState; applicability?: vscode.CommentThreadApplicability } | undefined { return that.state; },
-				set state(value: vscode.CommentThreadState | { resolved?: vscode.CommentThreadState; applicability?: vscode.CommentThreadApplicability }) { that.state = value; },
-				reveal: (comment?: vscode.Comment | vscode.CommentThreadRevealOptions, options?: vscode.CommentThreadRevealOptions) => that.reveal(comment, options),
+				get uri() {
+					return that.uri;
+				},
+				get range() {
+					return that.range;
+				},
+				set range(value: vscode.Range | undefined) {
+					that.range = value;
+				},
+				get comments() {
+					return that.comments;
+				},
+				set comments(value: vscode.Comment[]) {
+					that.comments = value;
+				},
+				get collapsibleState() {
+					return that.collapsibleState;
+				},
+				set collapsibleState(value: vscode.CommentThreadCollapsibleState) {
+					that.collapsibleState = value;
+				},
+				get canReply() {
+					return that.canReply;
+				},
+				set canReply(state: boolean | vscode.CommentAuthorInformation) {
+					that.canReply = state;
+				},
+				get contextValue() {
+					return that.contextValue;
+				},
+				set contextValue(value: string | undefined) {
+					that.contextValue = value;
+				},
+				get label() {
+					return that.label;
+				},
+				set label(value: string | undefined) {
+					that.label = value;
+				},
+				get state():
+					vscode.CommentThreadState | { resolved?: vscode.CommentThreadState; applicability?: vscode.CommentThreadApplicability } | undefined {
+					return that.state;
+				},
+				set state(value: vscode.CommentThreadState | { resolved?: vscode.CommentThreadState; applicability?: vscode.CommentThreadApplicability }) {
+					that.state = value;
+				},
+				reveal: (comment?: vscode.Comment | vscode.CommentThreadRevealOptions, options?: vscode.CommentThreadRevealOptions) =>
+					that.reveal(comment, options),
 				hide: () => that.hide(),
 				dispose: () => {
 					that.dispose();
@@ -494,8 +540,7 @@ export function createExtHostComments(mainContext: IMainContext, commands: ExtHo
 				this._acceptInputDisposables.value = new DisposableStore();
 			}
 
-			const modified = (value: keyof CommentThreadModification): boolean =>
-				Object.prototype.hasOwnProperty.call(this.modifications, value);
+			const modified = (value: keyof CommentThreadModification): boolean => Object.prototype.hasOwnProperty.call(this.modifications, value);
 
 			const formattedModifications: CommentThreadChanges = {};
 			if (modified('range')) {
@@ -512,8 +557,7 @@ export function createExtHostComments(mainContext: IMainContext, commands: ExtHo
 				formattedModifications.contextValue = this.contextValue ?? null;
 			}
 			if (modified('comments')) {
-				formattedModifications.comments =
-					this._comments.map(cmt => convertToDTOComment(this, cmt, this._commentsMap, this.extensionDescription));
+				formattedModifications.comments = this._comments.map(cmt => convertToDTOComment(this, cmt, this._commentsMap, this.extensionDescription));
 			}
 			if (modified('collapsibleState')) {
 				formattedModifications.collapseState = convertToCollapsibleState(this._collapseState);
@@ -532,13 +576,7 @@ export function createExtHostComments(mainContext: IMainContext, commands: ExtHo
 			}
 			this.modifications = {};
 
-			proxy.$updateCommentThread(
-				this._commentControllerHandle,
-				this.handle,
-				this._id!,
-				this._uri,
-				formattedModifications
-			);
+			proxy.$updateCommentThread(this._commentControllerHandle, this.handle, this._id!, this._uri, formattedModifications);
 		}
 
 		getCommentByUniqueId(uniqueId: number): vscode.Comment | undefined {
@@ -559,7 +597,7 @@ export function createExtHostComments(mainContext: IMainContext, commands: ExtHo
 			if (commentOrOptions && (commentOrOptions as vscode.Comment).body !== undefined) {
 				comment = commentOrOptions as vscode.Comment;
 			} else {
-				options = options ?? commentOrOptions as vscode.CommentThreadRevealOptions;
+				options = options ?? (commentOrOptions as vscode.CommentThreadRevealOptions);
 			}
 			let commentToReveal = comment ? this._commentsMap.get(comment) : undefined;
 			commentToReveal ??= this._commentsMap.get(this._comments[0])!;
@@ -673,18 +711,34 @@ export function createExtHostComments(mainContext: IMainContext, commands: ExtHo
 			this.value = Object.freeze({
 				id: that.id,
 				label: that.label,
-				get options() { return that.options; },
-				set options(options: vscode.CommentOptions | undefined) { that.options = options; },
-				get commentingRangeProvider(): vscode.CommentingRangeProvider | undefined { return that.commentingRangeProvider; },
-				set commentingRangeProvider(commentingRangeProvider: vscode.CommentingRangeProvider | undefined) { that.commentingRangeProvider = commentingRangeProvider; },
-				get reactionHandler(): ReactionHandler | undefined { return that.reactionHandler; },
-				set reactionHandler(handler: ReactionHandler | undefined) { that.reactionHandler = handler; },
+				get options() {
+					return that.options;
+				},
+				set options(options: vscode.CommentOptions | undefined) {
+					that.options = options;
+				},
+				get commentingRangeProvider(): vscode.CommentingRangeProvider | undefined {
+					return that.commentingRangeProvider;
+				},
+				set commentingRangeProvider(commentingRangeProvider: vscode.CommentingRangeProvider | undefined) {
+					that.commentingRangeProvider = commentingRangeProvider;
+				},
+				get reactionHandler(): ReactionHandler | undefined {
+					return that.reactionHandler;
+				},
+				set reactionHandler(handler: ReactionHandler | undefined) {
+					that.reactionHandler = handler;
+				},
 				// get activeComment(): vscode.Comment | undefined { return that.activeComment; },
-				get activeCommentThread(): vscode.CommentThread | undefined { return that.activeCommentThread as vscode.CommentThread | undefined; },
+				get activeCommentThread(): vscode.CommentThread | undefined {
+					return that.activeCommentThread as vscode.CommentThread | undefined;
+				},
 				createCommentThread(uri: vscode.Uri, range: vscode.Range | undefined, comments: vscode.Comment[]): vscode.CommentThread {
 					return that.createCommentThread(uri, range, comments).value as vscode.CommentThread;
 				},
-				dispose: () => { that.dispose(); },
+				dispose: () => {
+					that.dispose();
+				}
 			});
 
 			this._localDisposables = [];
@@ -718,9 +772,20 @@ export function createExtHostComments(mainContext: IMainContext, commands: ExtHo
 		}
 
 		$createCommentThreadTemplate(uriComponents: UriComponents, range: IRange | undefined, editorId?: string): ExtHostCommentThread {
-			const commentThread = new ExtHostCommentThread(this.id, this.handle, undefined, URI.revive(uriComponents), extHostTypeConverter.Range.to(range), [], this._extension, true, () => {
-				this._threads.delete(commentThread.handle);
-			}, editorId);
+			const commentThread = new ExtHostCommentThread(
+				this.id,
+				this.handle,
+				undefined,
+				URI.revive(uriComponents),
+				extHostTypeConverter.Range.to(range),
+				[],
+				this._extension,
+				true,
+				() => {
+					this._threads.delete(commentThread.handle);
+				},
+				editorId
+			);
 			commentThread.collapsibleState = languages.CommentThreadCollapsibleState.Expanded;
 			this._threads.set(commentThread.handle, commentThread);
 			return commentThread;
@@ -739,8 +804,7 @@ export function createExtHostComments(mainContext: IMainContext, commands: ExtHo
 				return;
 			}
 
-			const modified = (value: keyof CommentThreadChanges): boolean =>
-				Object.prototype.hasOwnProperty.call(changes, value);
+			const modified = (value: keyof CommentThreadChanges): boolean => Object.prototype.hasOwnProperty.call(changes, value);
 
 			if (modified('collapseState')) {
 				thread.collapsibleState = convertToCollapsibleState(changes.collapseState);
@@ -768,7 +832,12 @@ export function createExtHostComments(mainContext: IMainContext, commands: ExtHo
 		}
 	}
 
-	function convertToDTOComment(thread: ExtHostCommentThread, vscodeComment: vscode.Comment, commentsMap: Map<vscode.Comment, number>, extension: IExtensionDescription): CommentChanges {
+	function convertToDTOComment(
+		thread: ExtHostCommentThread,
+		vscodeComment: vscode.Comment,
+		commentsMap: Map<vscode.Comment, number>,
+		extension: IExtensionDescription
+	): CommentChanges {
 		let commentUniqueId = commentsMap.get(vscodeComment)!;
 		if (!commentUniqueId) {
 			commentUniqueId = ++thread.commentHandle;
@@ -787,7 +856,7 @@ export function createExtHostComments(mainContext: IMainContext, commands: ExtHo
 			mode: vscodeComment.mode,
 			contextValue: vscodeComment.contextValue,
 			uniqueIdInThread: commentUniqueId,
-			body: (typeof vscodeComment.body === 'string') ? vscodeComment.body : extHostTypeConverter.MarkdownString.from(vscodeComment.body),
+			body: typeof vscodeComment.body === 'string' ? vscodeComment.body : extHostTypeConverter.MarkdownString.from(vscodeComment.body),
 			userName: vscodeComment.author.name,
 			userIconPath: vscodeComment.author.iconPath,
 			label: vscodeComment.label,
@@ -803,7 +872,9 @@ export function createExtHostComments(mainContext: IMainContext, commands: ExtHo
 			iconPath: reaction.iconPath ? extHostTypeConverter.pathOrURIToURI(reaction.iconPath) : undefined,
 			count: reaction.count,
 			hasReacted: reaction.authorHasReacted,
-			reactors: ((reaction.reactors && (reaction.reactors.length > 0) && (typeof reaction.reactors[0] !== 'string')) ? (reaction.reactors as languages.CommentAuthorInformation[]).map(reactor => reactor.name) : reaction.reactors) as string[]
+			reactors: (reaction.reactors && reaction.reactors.length > 0 && typeof reaction.reactors[0] !== 'string'
+				? (reaction.reactors as languages.CommentAuthorInformation[]).map(reactor => reactor.name)
+				: reaction.reactors) as string[]
 		};
 	}
 
@@ -829,7 +900,9 @@ export function createExtHostComments(mainContext: IMainContext, commands: ExtHo
 		return languages.CommentThreadCollapsibleState.Collapsed;
 	}
 
-	function convertToState(kind: vscode.CommentThreadState | { resolved?: vscode.CommentThreadState; applicability?: vscode.CommentThreadApplicability } | undefined): languages.CommentThreadState {
+	function convertToState(
+		kind: vscode.CommentThreadState | { resolved?: vscode.CommentThreadState; applicability?: vscode.CommentThreadApplicability } | undefined
+	): languages.CommentThreadState {
 		let resolvedKind: vscode.CommentThreadState | undefined;
 		if (typeof kind === 'object') {
 			resolvedKind = kind.resolved;
@@ -848,7 +921,9 @@ export function createExtHostComments(mainContext: IMainContext, commands: ExtHo
 		return languages.CommentThreadState.Unresolved;
 	}
 
-	function convertToRelevance(kind: vscode.CommentThreadState | { resolved?: vscode.CommentThreadState; applicability?: vscode.CommentThreadApplicability } | undefined): languages.CommentThreadApplicability {
+	function convertToRelevance(
+		kind: vscode.CommentThreadState | { resolved?: vscode.CommentThreadState; applicability?: vscode.CommentThreadApplicability } | undefined
+	): languages.CommentThreadApplicability {
 		let applicabilityKind: vscode.CommentThreadApplicability | undefined = undefined;
 		if (typeof kind === 'object') {
 			applicabilityKind = kind.applicability;

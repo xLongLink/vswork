@@ -18,7 +18,6 @@ import { URI } from '../../../../base/common/uri.js';
 import { IStringDictionary } from '../../../../base/common/collections.js';
 
 suite('AllowedExtensionsService', () => {
-
 	const disposables = ensureNoDisposablesAreLeakedInTestSuite();
 
 	const configurationService = new TestConfigurationService();
@@ -95,13 +94,21 @@ suite('AllowedExtensionsService', () => {
 	test('should allow platform specific version of an extension when configured to platform specific version', () => {
 		configurationService.setUserConfiguration(AllowedExtensionsConfigKey, { 'test.extension': ['1.2.3@darwin-x64'] });
 		const testObject = disposables.add(new AllowedExtensionsService(aProductService(), configurationService));
-		assert.strictEqual(testObject.isAllowed({ id: 'test.extension', publisherDisplayName: undefined, version: '1.2.3', targetPlatform: TargetPlatform.DARWIN_X64 }) === true, true);
+		assert.strictEqual(
+			testObject.isAllowed({ id: 'test.extension', publisherDisplayName: undefined, version: '1.2.3', targetPlatform: TargetPlatform.DARWIN_X64 }) ===
+				true,
+			true
+		);
 	});
 
 	test('should allow universal platform specific version of an extension when configured to platform specific version', () => {
 		configurationService.setUserConfiguration(AllowedExtensionsConfigKey, { 'test.extension': ['1.2.3@darwin-x64'] });
 		const testObject = disposables.add(new AllowedExtensionsService(aProductService(), configurationService));
-		assert.strictEqual(testObject.isAllowed({ id: 'test.extension', publisherDisplayName: undefined, version: '1.2.3', targetPlatform: TargetPlatform.UNIVERSAL }) === true, true);
+		assert.strictEqual(
+			testObject.isAllowed({ id: 'test.extension', publisherDisplayName: undefined, version: '1.2.3', targetPlatform: TargetPlatform.UNIVERSAL }) ===
+				true,
+			true
+		);
 	});
 
 	test('should allow specific version of an extension when configured to platform specific version', () => {
@@ -113,13 +120,21 @@ suite('AllowedExtensionsService', () => {
 	test('should allow platform specific version of an extension when configured to multiple versions', () => {
 		configurationService.setUserConfiguration(AllowedExtensionsConfigKey, { 'test.extension': ['1.0.0', '1.2.3@darwin-x64', '1.2.3@darwin-arm64'] });
 		const testObject = disposables.add(new AllowedExtensionsService(aProductService(), configurationService));
-		assert.strictEqual(testObject.isAllowed({ id: 'test.extension', publisherDisplayName: undefined, version: '1.2.3', targetPlatform: TargetPlatform.DARWIN_X64 }) === true, true);
+		assert.strictEqual(
+			testObject.isAllowed({ id: 'test.extension', publisherDisplayName: undefined, version: '1.2.3', targetPlatform: TargetPlatform.DARWIN_X64 }) ===
+				true,
+			true
+		);
 	});
 
 	test('should not allow platform specific version of an extension when configured to different platform specific version', () => {
 		configurationService.setUserConfiguration(AllowedExtensionsConfigKey, { 'test.extension': ['1.2.3@darwin-x64'] });
 		const testObject = disposables.add(new AllowedExtensionsService(aProductService(), configurationService));
-		assert.strictEqual(testObject.isAllowed({ id: 'test.extension', publisherDisplayName: undefined, version: '1.2.3', targetPlatform: TargetPlatform.DARWIN_ARM64 }) === true, false);
+		assert.strictEqual(
+			testObject.isAllowed({ id: 'test.extension', publisherDisplayName: undefined, version: '1.2.3', targetPlatform: TargetPlatform.DARWIN_ARM64 }) ===
+				true,
+			false
+		);
 	});
 
 	test('should specific version of an extension when configured to different versions', () => {
@@ -201,7 +216,10 @@ suite('AllowedExtensionsService', () => {
 			assert.strictEqual(testObject.isAllowed({ id: `${inheritedName}.poc`, publisherDisplayName: undefined }) === true, false);
 			assert.strictEqual(testObject.isAllowed({ id: `${inheritedName}.poc`, publisherDisplayName: inheritedName }) === true, false);
 			assert.strictEqual(testObject.isAllowed(aLocalExtension(`${inheritedName}.poc`)) === true, false);
-			assert.strictEqual(testObject.isAllowed(aGalleryExtension('poc', { publisher: inheritedName, publisherDisplayName: inheritedName })) === true, false);
+			assert.strictEqual(
+				testObject.isAllowed(aGalleryExtension('poc', { publisher: inheritedName, publisherDisplayName: inheritedName })) === true,
+				false
+			);
 		});
 
 		test(`should not allow an extension named '${inheritedName}' that is not in the allowed list`, () => {
@@ -229,7 +247,12 @@ suite('AllowedExtensionsService', () => {
 		configurationService.setUserConfiguration(AllowedExtensionsConfigKey, { '*': false });
 		const testObject = disposables.add(new AllowedExtensionsService(aProductService(), configurationService));
 		const promise = Event.toPromise(testObject.onDidChangeAllowedExtensionsConfigValue);
-		configurationService.onDidChangeConfigurationEmitter.fire({ affectsConfiguration: () => true, affectedKeys: new Set([AllowedExtensionsConfigKey]), change: { keys: [], overrides: [] }, source: ConfigurationTarget.USER });
+		configurationService.onDidChangeConfigurationEmitter.fire({
+			affectsConfiguration: () => true,
+			affectedKeys: new Set([AllowedExtensionsConfigKey]),
+			change: { keys: [], overrides: [] },
+			source: ConfigurationTarget.USER
+		});
 		await promise;
 	});
 
@@ -240,8 +263,23 @@ suite('AllowedExtensionsService', () => {
 		} as IProductService;
 	}
 
-	function aGalleryExtension(name: string, properties: Partial<IGalleryExtension> = {}, galleryExtensionProperties: IStringDictionary<unknown> = {}): IGalleryExtension {
-		const galleryExtension = <IGalleryExtension>Object.create({ type: 'gallery', name, publisher: 'pub', publisherDisplayName: 'Pub', version: '1.0.0', allTargetPlatforms: [TargetPlatform.UNIVERSAL], properties: {}, assets: {}, isSigned: true, ...properties });
+	function aGalleryExtension(
+		name: string,
+		properties: Partial<IGalleryExtension> = {},
+		galleryExtensionProperties: IStringDictionary<unknown> = {}
+	): IGalleryExtension {
+		const galleryExtension = <IGalleryExtension>Object.create({
+			type: 'gallery',
+			name,
+			publisher: 'pub',
+			publisherDisplayName: 'Pub',
+			version: '1.0.0',
+			allTargetPlatforms: [TargetPlatform.UNIVERSAL],
+			properties: {},
+			assets: {},
+			isSigned: true,
+			...properties
+		});
 		galleryExtension.properties = { ...galleryExtension.properties, dependencies: [], ...galleryExtensionProperties };
 		galleryExtension.identifier = { id: getGalleryExtensionId(galleryExtension.publisher, galleryExtension.name), uuid: generateUuid() };
 		return <IGalleryExtension>galleryExtension;
@@ -256,7 +294,7 @@ suite('AllowedExtensionsService', () => {
 			galleryIdentifier: { id, uuid: undefined },
 			type: ExtensionType.User,
 			...properties,
-			isValid: properties.isValid ?? true,
+			isValid: properties.isValid ?? true
 		};
 		properties.isBuiltin = properties.type === ExtensionType.System;
 		return <ILocalExtension>Object.create({ manifest, ...properties });

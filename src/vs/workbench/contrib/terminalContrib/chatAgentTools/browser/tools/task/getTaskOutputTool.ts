@@ -11,7 +11,17 @@ import { localize } from '../../../../../../../nls.js';
 import { IConfigurationService } from '../../../../../../../platform/configuration/common/configuration.js';
 import { IInstantiationService } from '../../../../../../../platform/instantiation/common/instantiation.js';
 import { ITelemetryService } from '../../../../../../../platform/telemetry/common/telemetry.js';
-import { ToolDataSource, type CountTokensCallback, type IPreparedToolInvocation, type IToolData, type IToolImpl, type IToolInvocation, type IToolInvocationPreparationContext, type IToolResult, type ToolProgress } from '../../../../../chat/common/tools/languageModelToolsService.js';
+import {
+	ToolDataSource,
+	type CountTokensCallback,
+	type IPreparedToolInvocation,
+	type IToolData,
+	type IToolImpl,
+	type IToolInvocation,
+	type IToolInvocationPreparationContext,
+	type IToolResult,
+	type ToolProgress
+} from '../../../../../chat/common/tools/languageModelToolsService.js';
 import { ITaskService, Task } from '../../../../../tasks/common/taskService.js';
 import { ITerminalService } from '../../../../../terminal/browser/terminal.js';
 import { collectTerminalResults, getTaskDefinition, getTaskForTool, resolveDependencyTasks, tasksMatch } from '../../taskHelpers.js';
@@ -36,12 +46,9 @@ export const GetTaskOutputToolData: IToolData = {
 			workspaceFolder: {
 				type: 'string',
 				description: 'The workspace folder path containing the task'
-			},
+			}
 		},
-		required: [
-			'id',
-			'workspaceFolder'
-		]
+		required: ['id', 'workspaceFolder']
 	}
 };
 
@@ -76,7 +83,7 @@ export class GetTaskOutputTool extends Disposable implements IToolImpl {
 
 		return {
 			invocationMessage: new MarkdownString(localize('copilotChat.checkingTerminalOutput', 'Checking output for task \`{0}\`', taskLabel)),
-			pastTenseMessage: new MarkdownString(localize('copilotChat.checkedTerminalOutput', 'Checked output for task \`{0}\`', taskLabel)),
+			pastTenseMessage: new MarkdownString(localize('copilotChat.checkedTerminalOutput', 'Checked output for task \`{0}\`', taskLabel))
 		};
 	}
 
@@ -85,19 +92,25 @@ export class GetTaskOutputTool extends Disposable implements IToolImpl {
 		const taskDefinition = getTaskDefinition(args.id);
 		const task = await getTaskForTool(args.id, taskDefinition, args.workspaceFolder, this._configurationService, this._tasksService, true);
 		if (!task) {
-			return { content: [{ kind: 'text', value: `Task not found: ${args.id}` }], toolResultMessage: new MarkdownString(localize('copilotChat.taskNotFound', 'Task not found: \`{0}\`', args.id)) };
+			return {
+				content: [{ kind: 'text', value: `Task not found: ${args.id}` }],
+				toolResultMessage: new MarkdownString(localize('copilotChat.taskNotFound', 'Task not found: \`{0}\`', args.id))
+			};
 		}
 
 		const dependencyTasks = await resolveDependencyTasks(task, args.workspaceFolder, this._configurationService, this._tasksService);
 		const resources = this._tasksService.getTerminalsForTasks(dependencyTasks ?? task);
 		const taskLabel = task._label;
-		const terminals = resources?.map(resource => this._terminalService.instances.find(t => t.resource.path === resource?.path && t.resource.scheme === resource.scheme)).filter(t => !!t);
+		const terminals = resources
+			?.map(resource => this._terminalService.instances.find(t => t.resource.path === resource?.path && t.resource.scheme === resource.scheme))
+			.filter(t => !!t);
 		if (!terminals || terminals.length === 0) {
-			return { content: [{ kind: 'text', value: `Terminal not found for task ${taskLabel}` }], toolResultMessage: new MarkdownString(localize('copilotChat.terminalNotFound', 'Terminal not found for task \`{0}\`', taskLabel)) };
+			return {
+				content: [{ kind: 'text', value: `Terminal not found for task ${taskLabel}` }],
+				toolResultMessage: new MarkdownString(localize('copilotChat.terminalNotFound', 'Terminal not found for task \`{0}\`', taskLabel))
+			};
 		}
-		const startMarkersByTerminalInstanceId = task.configurationProperties.isBackground
-			? new Map<number, IXtermMarker | undefined>()
-			: undefined;
+		const startMarkersByTerminalInstanceId = task.configurationProperties.isBackground ? new Map<number, IXtermMarker | undefined>() : undefined;
 		if (startMarkersByTerminalInstanceId) {
 			// Background/watch tasks should read their current buffer when queried after start.
 			for (const terminal of terminals) {
@@ -114,7 +127,7 @@ export class GetTaskOutputTool extends Disposable implements IToolImpl {
 				_progress,
 				token,
 				store,
-				(terminalTask) => this._isTaskActive(terminalTask),
+				terminalTask => this._isTaskActive(terminalTask),
 				dependencyTasks,
 				this._tasksService,
 				startMarkersByTerminalInstanceId
@@ -135,7 +148,14 @@ export class GetTaskOutputTool extends Disposable implements IToolImpl {
 			const details = terminalResults.map(r => `Terminal: ${r.name}\nOutput:\n${r.output}`);
 			const uniqueDetails = Array.from(new Set(details)).join('\n\n');
 			const toolResultDetails = toolResultDetailsFromResponse(terminalResults);
-			const toolResultMessage = toolResultMessageFromResponse(undefined, taskLabel, toolResultDetails, terminalResults, true, task.configurationProperties.isBackground);
+			const toolResultMessage = toolResultMessageFromResponse(
+				undefined,
+				taskLabel,
+				toolResultDetails,
+				terminalResults,
+				true,
+				task.configurationProperties.isBackground
+			);
 
 			return {
 				content: [{ kind: 'text', value: uniqueDetails }],

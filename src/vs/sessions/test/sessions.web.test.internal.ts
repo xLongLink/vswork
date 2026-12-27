@@ -18,15 +18,12 @@ import { Disposable } from '../../base/common/lifecycle.js';
 import { LogLevel } from '../../platform/log/common/log.js';
 
 function create(domElement: HTMLElement, options: IWorkbenchConstructionOptions) {
-	return createTestWorkbench(domElement, options, (parent, workbenchOptions, serviceCollection, logService) =>
-		new DesktopWorkbench(parent, { ...workbenchOptions, connectNotificationsActivityBar }, serviceCollection, logService));
+	return createTestWorkbench(
+		domElement,
+		options,
+		(parent, workbenchOptions, serviceCollection, logService) =>
+			new DesktopWorkbench(parent, { ...workbenchOptions, connectNotificationsActivityBar }, serviceCollection, logService)
+	);
 }
 
-export {
-	create,
-	URI,
-	Event,
-	Emitter,
-	Disposable,
-	LogLevel,
-};
+export { create, URI, Event, Emitter, Disposable, LogLevel };

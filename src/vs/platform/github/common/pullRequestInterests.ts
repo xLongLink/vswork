@@ -15,10 +15,12 @@ export interface EffectivePullRequestFragmentInterest {
 const priorityRank: Record<PullRequestPriority, number> = {
 	background: 0,
 	visible: 1,
-	interactive: 2,
+	interactive: 2
 };
 
-export function unionPullRequestInterests(options: Iterable<PullRequestSubscriptionOptions>): ReadonlyMap<PullRequestFragment, EffectivePullRequestFragmentInterest> {
+export function unionPullRequestInterests(
+	options: Iterable<PullRequestSubscriptionOptions>
+): ReadonlyMap<PullRequestFragment, EffectivePullRequestFragmentInterest> {
 	const result = new Map<PullRequestFragment, EffectivePullRequestFragmentInterest>();
 	for (const value of options) {
 		merge(result, 'core', { priority: value.priority });
@@ -35,7 +37,7 @@ export function unionPullRequestInterests(options: Iterable<PullRequestSubscript
 			merge(result, 'checks', {
 				priority: value.priority,
 				requiredChecks: value.checks.required === true,
-				includeOptionalChecks: value.checks.includeOptional === true,
+				includeOptionalChecks: value.checks.includeOptional === true
 			});
 		}
 		if (value.mergeability) {
@@ -45,10 +47,7 @@ export function unionPullRequestInterests(options: Iterable<PullRequestSubscript
 	return result;
 }
 
-export function pullRequestOptionsForFragment(
-	fragment: PullRequestFragment,
-	interest: EffectivePullRequestFragmentInterest,
-): PullRequestSubscriptionOptions {
+export function pullRequestOptionsForFragment(fragment: PullRequestFragment, interest: EffectivePullRequestFragmentInterest): PullRequestSubscriptionOptions {
 	switch (fragment) {
 		case 'topLevelComments':
 			return { priority: interest.priority, conversation: { topLevelComments: true, includeBodies: interest.includeBodies } };
@@ -59,7 +58,7 @@ export function pullRequestOptionsForFragment(
 		case 'checks':
 			return {
 				priority: interest.priority,
-				checks: { required: interest.requiredChecks, includeOptional: interest.includeOptionalChecks },
+				checks: { required: interest.requiredChecks, includeOptional: interest.includeOptionalChecks }
 			};
 		case 'mergeability':
 			return { priority: interest.priority, mergeability: true };
@@ -71,7 +70,7 @@ export function pullRequestOptionsForFragment(
 function merge(
 	result: Map<PullRequestFragment, EffectivePullRequestFragmentInterest>,
 	fragment: PullRequestFragment,
-	incoming: EffectivePullRequestFragmentInterest,
+	incoming: EffectivePullRequestFragmentInterest
 ): void {
 	const current = result.get(fragment);
 	if (!current) {
@@ -82,6 +81,6 @@ function merge(
 		priority: priorityRank[incoming.priority] > priorityRank[current.priority] ? incoming.priority : current.priority,
 		includeBodies: current.includeBodies === true || incoming.includeBodies === true,
 		requiredChecks: current.requiredChecks === true || incoming.requiredChecks === true,
-		includeOptionalChecks: current.includeOptionalChecks === true || incoming.includeOptionalChecks === true,
+		includeOptionalChecks: current.includeOptionalChecks === true || incoming.includeOptionalChecks === true
 	});
 }

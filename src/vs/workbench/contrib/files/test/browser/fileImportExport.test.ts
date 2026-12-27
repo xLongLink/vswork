@@ -67,7 +67,7 @@ suite('Files - Merge folders', () => {
 
 		const entries = stat.children?.length ? [] : [`${resource.path}/`];
 		for (const child of stat.children ?? []) {
-			entries.push(...await readTree(fileService, child.resource));
+			entries.push(...(await readTree(fileService, child.resource)));
 		}
 
 		return entries.sort();
@@ -76,12 +76,15 @@ suite('Files - Merge folders', () => {
 	test('only offers to merge folders into folders that are not symbolic links', async () => {
 		const fileService = await createFileService();
 
-		assert.deepStrictEqual([
-			await canMergeFolders(fileService, uri('/source/folder'), uri('/target/folder')),
-			await canMergeFolders(fileService, uri('/source/folder/fileInTarget'), uri('/target/folder/fileInTarget')),
-			await canMergeFolders(fileService, uri('/source/folder/link'), uri(symbolicLink)),
-			await canMergeFolders(fileService, uri('/source/file.txt'), uri('/target/file.txt'))
-		], [true, false, false, false]);
+		assert.deepStrictEqual(
+			[
+				await canMergeFolders(fileService, uri('/source/folder'), uri('/target/folder')),
+				await canMergeFolders(fileService, uri('/source/folder/fileInTarget'), uri('/target/folder/fileInTarget')),
+				await canMergeFolders(fileService, uri('/source/folder/link'), uri(symbolicLink)),
+				await canMergeFolders(fileService, uri('/source/file.txt'), uri('/target/file.txt'))
+			],
+			[true, false, false, false]
+		);
 	});
 
 	for (const copy of [false, true]) {
@@ -90,16 +93,20 @@ suite('Files - Merge folders', () => {
 			const instantiationService = workbenchInstantiationService({ fileService: () => fileService }, store);
 			const edits = await getMergeFileEdits(fileService, [uri('/source/folder'), uri('/source/file.txt')], uri('/target'), copy);
 
-			await instantiationService.createInstance(BulkFileEdits, 'Merge', 'merge', new UndoRedoGroup(), undefined, false, Progress.None, CancellationToken.None, edits).apply();
+			await instantiationService
+				.createInstance(BulkFileEdits, 'Merge', 'merge', new UndoRedoGroup(), undefined, false, Progress.None, CancellationToken.None, edits)
+				.apply();
 
-			const source = copy ? [
-				'/source/file.txt = /source/file.txt',
-				'/source/folder/a.txt = /source/folder/a.txt',
-				'/source/folder/fileInTarget/d.txt = /source/folder/fileInTarget/d.txt',
-				'/source/folder/link/e.txt = /source/folder/link/e.txt',
-				'/source/folder/new/b.txt = /source/folder/new/b.txt',
-				'/source/folder/sub/c.txt = /source/folder/sub/c.txt'
-			] : ['/source/'];
+			const source = copy
+				? [
+						'/source/file.txt = /source/file.txt',
+						'/source/folder/a.txt = /source/folder/a.txt',
+						'/source/folder/fileInTarget/d.txt = /source/folder/fileInTarget/d.txt',
+						'/source/folder/link/e.txt = /source/folder/link/e.txt',
+						'/source/folder/new/b.txt = /source/folder/new/b.txt',
+						'/source/folder/sub/c.txt = /source/folder/sub/c.txt'
+					]
+				: ['/source/'];
 			assert.deepStrictEqual(await readTree(fileService, uri('/')), [
 				...source,
 				'/target/file.txt = /source/file.txt',

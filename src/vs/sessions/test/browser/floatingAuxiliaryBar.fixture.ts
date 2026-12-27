@@ -6,7 +6,12 @@
 import { $, append } from '../../../base/browser/dom.js';
 import { Codicon } from '../../../base/common/codicons.js';
 import { Event } from '../../../base/common/event.js';
-import { ComponentFixtureContext, createEditorServices, defineComponentFixture, defineThemedFixtureGroup } from '../../../workbench/test/browser/componentFixtures/fixtureUtils.js';
+import {
+	ComponentFixtureContext,
+	createEditorServices,
+	defineComponentFixture,
+	defineThemedFixtureGroup
+} from '../../../workbench/test/browser/componentFixtures/fixtureUtils.js';
 import { FloatingAuxiliaryBarController } from '../../browser/floatingAuxiliaryBarController.js';
 
 function renderFocusedPanel({ container, disposableStore, theme, focus, overrideFocus }: ComponentFixtureContext): void {
@@ -29,19 +34,26 @@ function renderFocusedPanel({ container, disposableStore, theme, focus, override
 		isChangesViewActive: () => false,
 		onDidChangeTitle: Event.None,
 		getWidth: () => 300,
-		setWidth: () => { },
+		setWidth: () => {},
 		getHeight: () => 240,
-		setHeight: () => { },
+		setHeight: () => {},
 		getContentHeight: () => undefined,
 		onDidChangeContentHeight: Event.None,
-		setSizeToContent: () => { },
-		focusEditor: () => editor.focus(),
+		setSizeToContent: () => {},
+		focusEditor: () => editor.focus()
 	};
 	const services = createEditorServices(disposableStore, { colorTheme: theme });
-	const controller = disposableStore.add(services.createInstance(FloatingAuxiliaryBarController, editor, {
-		getContainer: () => part,
-		layout: () => { },
-	}, host));
+	const controller = disposableStore.add(
+		services.createInstance(
+			FloatingAuxiliaryBarController,
+			editor,
+			{
+				getContainer: () => part,
+				layout: () => {}
+			},
+			host
+		)
+	);
 	controller.setPinned(true);
 	controller.layout(0);
 
@@ -55,11 +67,14 @@ function renderFocusedPanel({ container, disposableStore, theme, focus, override
 	}
 }
 
-export default defineThemedFixtureGroup({ path: 'sessions/floatingDetails/' }, {
-	Focused: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		expectedVisualDescriptions: ['Keyboard focus is shown by one border that follows the rounded floating panel surface.'],
-		additionalThemes: ['darkHighContrast', 'lightHighContrast'],
-		render: renderFocusedPanel,
-	}),
-});
+export default defineThemedFixtureGroup(
+	{ path: 'sessions/floatingDetails/' },
+	{
+		Focused: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			expectedVisualDescriptions: ['Keyboard focus is shown by one border that follows the rounded floating panel surface.'],
+			additionalThemes: ['darkHighContrast', 'lightHighContrast'],
+			render: renderFocusedPanel
+		})
+	}
+);

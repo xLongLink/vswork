@@ -32,19 +32,32 @@ suite('Entry-selected chat edit presentation', () => {
 	const before = URI.parse('test:/before.ts');
 	const after = URI.parse('test:/after.ts');
 	const edit = upcastPartial<IChatTextEditGroup>({ kind: 'textEditGroup', uri });
-	const response = upcastPartial<IChatResponseViewModel>({ setVote: () => { } });
+	const response = upcastPartial<IChatResponseViewModel>({ setVote: () => {} });
 	teardown(() => sinon.restore());
 
 	test('the shared part uses the selected row and forwards layout and disposal without a fallback', () => {
 		const widths: number[] = [];
 		let disposed = false;
-		const row = Object.assign(toDisposable(() => disposed = true), { domNode: dom.$('div'), layout: (width: number) => widths.push(width) });
-		const presenter = new class extends mock<IChatEditPresentationService>() {
-			override renderTextEdit() { return row; }
-		}();
-		const part = store.add(new ChatTextEditContentPart(edit, upcastPartial<IChatContentPartRenderContext>({ element: response }), {},
-			upcastPartial<DiffEditorPool>({ get: () => assert.fail('Shared code must not choose the default renderer') }), 320,
-			{ _serviceBrand: undefined, createModel: async () => assert.fail('Only the selected renderer may request models') }, presenter));
+		const row = Object.assign(
+			toDisposable(() => (disposed = true)),
+			{ domNode: dom.$('div'), layout: (width: number) => widths.push(width) }
+		);
+		const presenter = new (class extends mock<IChatEditPresentationService>() {
+			override renderTextEdit() {
+				return row;
+			}
+		})();
+		const part = store.add(
+			new ChatTextEditContentPart(
+				edit,
+				upcastPartial<IChatContentPartRenderContext>({ element: response }),
+				{},
+				upcastPartial<DiffEditorPool>({ get: () => assert.fail('Shared code must not choose the default renderer') }),
+				320,
+				{ _serviceBrand: undefined, createModel: async () => assert.fail('Only the selected renderer may request models') },
+				presenter
+			)
+		);
 		part.layout(390);
 		const nodeMatches = part.domNode === row.domNode;
 		part.dispose();
@@ -61,15 +74,26 @@ suite('Entry-selected chat edit presentation', () => {
 			const widths: number[] = [];
 			const codeBlock = upcastPartial<CodeCompareBlockPart>({
 				element: dom.$('div'),
-				render: async (value, width, token) => { data = value; widths.push(width); renderToken = token; },
-				layout: width => { assert.ok(width !== undefined); widths.push(width); },
+				render: async (value, width, token) => {
+					data = value;
+					widths.push(width);
+					renderToken = token;
+				},
+				layout: width => {
+					assert.ok(width !== undefined);
+					widths.push(width);
+				}
 			});
 			const pool = upcastPartial<DiffEditorPool>({
 				get: () => ({
-					object: codeBlock, isStale: () => poolDisposals > 0, dispose: () => { poolDisposals++; },
+					object: codeBlock,
+					isStale: () => poolDisposals > 0,
+					dispose: () => {
+						poolDisposals++;
+					}
 				})
 			});
-			const presenter = new DefaultChatEditPresentationService(store.add(new TestEditorService()), new class extends mock<ITextModelService>() { }());
+			const presenter = new DefaultChatEditPresentationService(store.add(new TestEditorService()), new (class extends mock<ITextModelService>() {})());
 			const row = store.add(presenter.renderTextEdit(edit, response, () => model.p, pool, 320));
 			row.layout(390);
 			if (disposeBeforeResolution) {
@@ -77,50 +101,90 @@ suite('Entry-selected chat edit presentation', () => {
 			}
 			await model.complete({
 				object: { originalSha1: 'sha', original: upcastPartial<IResolvedTextEditorModel>({}), modified: upcastPartial<IResolvedTextEditorModel>({}) },
-				dispose: () => { modelDisposals++; },
+				dispose: () => {
+					modelDisposals++;
+				}
 			});
 			const resolved = await data!.diffData;
 			row.dispose();
-			assert.deepStrictEqual({ widths, resolved: !!resolved, modelDisposals, poolDisposals, cancelled: renderToken.isCancellationRequested }, {
-				widths: [320, 390], resolved: !disposeBeforeResolution, modelDisposals: 1, poolDisposals: 1, cancelled: true,
-			});
+			assert.deepStrictEqual(
+				{ widths, resolved: !!resolved, modelDisposals, poolDisposals, cancelled: renderToken.isCancellationRequested },
+				{
+					widths: [320, 390],
+					resolved: !disposeBeforeResolution,
+					modelDisposals: 1,
+					poolDisposals: 1,
+					cancelled: true
+				}
+			);
 		});
 	}
 
 	for (const scenario of [
-		{ kind: 'edit', original: before, modified: after, removed: 1, originalLength: 10, expected: { original: { resource: before }, modified: { resource: after } } },
+		{
+			kind: 'edit',
+			original: before,
+			modified: after,
+			removed: 1,
+			originalLength: 10,
+			expected: { original: { resource: before }, modified: { resource: after } }
+		},
 		{ kind: 'edit', original: before, modified: after, removed: 0, originalLength: 0, expected: { resource: uri } },
 		{ kind: 'create', original: undefined, modified: after, removed: 0, originalLength: 0, expected: { resource: uri } },
-		{ kind: 'delete', original: before, modified: undefined, removed: 1, originalLength: 10, expected: { resource: before } },
-	] satisfies { kind: IChatExternalEdit['editKind']; original: URI | undefined; modified: URI | undefined; removed: number; originalLength: number; expected: object }[]) {
+		{ kind: 'delete', original: before, modified: undefined, removed: 1, originalLength: 10, expected: { resource: before } }
+	] satisfies {
+		kind: IChatExternalEdit['editKind'];
+		original: URI | undefined;
+		modified: URI | undefined;
+		removed: number;
+		originalLength: number;
+		expected: object;
+	}[]) {
 		test(`default external ${scenario.kind} preserves editor targets (${scenario.removed} removed)`, async () => {
 			const editor = store.add(new TestEditorService());
 			const opened = sinon.stub(editor, 'openEditor').resolves(undefined);
 			let referencesDisposed = 0;
-			const textModels = new class extends mock<ITextModelService>() {
+			const textModels = new (class extends mock<ITextModelService>() {
 				override async createModelReference() {
 					return {
-						object: upcastPartial<IResolvedTextEditorModel>({ textEditorModel: upcastPartial<ITextModel>({ getValueLength: () => scenario.originalLength }) }),
-						dispose: () => { referencesDisposed++; },
+						object: upcastPartial<IResolvedTextEditorModel>({
+							textEditorModel: upcastPartial<ITextModel>({ getValueLength: () => scenario.originalLength })
+						}),
+						dispose: () => {
+							referencesDisposed++;
+						}
 					};
 				}
-			}();
+			})();
 			const presenter = new DefaultChatEditPresentationService(editor, textModels);
 			const options = { preserveFocus: true, pinned: false };
-			await presenter.openExternalEdit(upcastPartial<IChatExternalEdit>({
-				uri, editKind: scenario.kind, beforeContentUri: scenario.original, afterContentUri: scenario.modified, diff: { added: 1, removed: scenario.removed },
-			}), { editorOptions: options, openToSide: true });
-			assert.deepStrictEqual({ calls: opened.getCalls().map(call => call.args), referencesDisposed }, {
-				calls: [[{ ...scenario.expected, options }, SIDE_GROUP]],
-				referencesDisposed: scenario.kind === 'edit' && scenario.removed === 0 ? 1 : 0,
-			});
+			await presenter.openExternalEdit(
+				upcastPartial<IChatExternalEdit>({
+					uri,
+					editKind: scenario.kind,
+					beforeContentUri: scenario.original,
+					afterContentUri: scenario.modified,
+					diff: { added: 1, removed: scenario.removed }
+				}),
+				{ editorOptions: options, openToSide: true }
+			);
+			assert.deepStrictEqual(
+				{ calls: opened.getCalls().map(call => call.args), referencesDisposed },
+				{
+					calls: [[{ ...scenario.expected, options }, SIDE_GROUP]],
+					referencesDisposed: scenario.kind === 'edit' && scenario.removed === 0 ? 1 : 0
+				}
+			);
 		});
 	}
 
 	test('an external editor failure rejects instead of appearing to succeed', async () => {
 		const editor = store.add(new TestEditorService());
 		sinon.stub(editor, 'openEditor').rejects(new Error('Editor unavailable'));
-		const presenter = new DefaultChatEditPresentationService(editor, new class extends mock<ITextModelService>() { }());
-		await assert.rejects(presenter.openExternalEdit(upcastPartial<IChatExternalEdit>({ uri }), { editorOptions: {}, openToSide: false }), /Editor unavailable/);
+		const presenter = new DefaultChatEditPresentationService(editor, new (class extends mock<ITextModelService>() {})());
+		await assert.rejects(
+			presenter.openExternalEdit(upcastPartial<IChatExternalEdit>({ uri }), { editorOptions: {}, openToSide: false }),
+			/Editor unavailable/
+		);
 	});
 });

@@ -24,7 +24,7 @@ export function getPartName(part: IEditorPart): string {
 	const element = (part as { element?: unknown }).element;
 	const label = isHTMLElement(element) ? element.getAttribute('aria-label') : null;
 
-	return label || getPartEditorNames(part) || localize('part', "Part");
+	return label || getPartEditorNames(part) || localize('part', 'Part');
 }
 
 function getPartEditorNames(part: IEditorPart): string {
@@ -35,7 +35,9 @@ function getPartEditorNames(part: IEditorPart): string {
  * The other parts of the window of a part, not counting a modal part.
  */
 export function getOtherPartsOfWindow(editorGroupsService: IEditorGroupsService, part: IEditorPart): IEditorPart[] {
-	return editorGroupsService.parts.filter(candidate => candidate !== part && candidate.windowId === part.windowId && candidate !== editorGroupsService.activeModalEditorPart);
+	return editorGroupsService.parts.filter(
+		candidate => candidate !== part && candidate.windowId === part.windowId && candidate !== editorGroupsService.activeModalEditorPart
+	);
 }
 
 /**
@@ -48,7 +50,7 @@ export function moveEditorToPart(editor: EditorInput, sourceGroup: IEditorGroup,
 	}
 
 	targetGroup.focus();
-	status(localize('movedEditorToPart', "Moved {0} to {1}", editor.getName(), getPartName(part)));
+	status(localize('movedEditorToPart', 'Moved {0} to {1}', editor.getName(), getPartName(part)));
 
 	return true;
 }
@@ -58,13 +60,12 @@ interface IPartPickItem extends IQuickPickItem {
 }
 
 export class MoveEditorToPartAction extends Action2 {
-
 	static readonly ID = 'workbench.action.moveEditorToPart';
 
 	constructor() {
 		super({
 			id: MoveEditorToPartAction.ID,
-			title: localize2('moveEditorToPart', "Move Editor to Part..."),
+			title: localize2('moveEditorToPart', 'Move Editor to Part...'),
 			category: Categories.View,
 			precondition: ContextKeyExpr.and(IsSessionsWindowContext, ActiveEditorGroupEmptyContext.negate()),
 			f1: true
@@ -83,17 +84,20 @@ export class MoveEditorToPartAction extends Action2 {
 
 		const parts = getOtherPartsOfWindow(editorGroupsService, editorGroupsService.getPart(sourceGroup));
 		if (parts.length === 0) {
-			status(localize('noOtherPart', "There is no other part in this window"));
+			status(localize('noOtherPart', 'There is no other part in this window'));
 			return;
 		}
 
-		const picked = await quickInputService.pick<IPartPickItem>(parts.map(part => {
-			const label = getPartName(part);
-			const editorNames = getPartEditorNames(part);
-			return { part, label, description: editorNames !== label ? editorNames : undefined };
-		}), {
-			placeHolder: localize('pickPart', "Select a part to move '{0}' to", editor.getName())
-		});
+		const picked = await quickInputService.pick<IPartPickItem>(
+			parts.map(part => {
+				const label = getPartName(part);
+				const editorNames = getPartEditorNames(part);
+				return { part, label, description: editorNames !== label ? editorNames : undefined };
+			}),
+			{
+				placeHolder: localize('pickPart', "Select a part to move '{0}' to", editor.getName())
+			}
+		);
 		if (picked) {
 			moveEditorToPart(editor, sourceGroup, picked.part);
 		}

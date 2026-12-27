@@ -13,7 +13,22 @@ import { Disposable, DisposableStore, IDisposable, IReference, MutableDisposable
 import { LRUCache } from '../../../../base/common/map.js';
 import { Schemas } from '../../../../base/common/network.js';
 import { mapValues } from '../../../../base/common/objects.js';
-import { autorun, autorunSelfDisposable, derived, derivedDisposable, disposableObservableValue, IDerivedReader, IObservable, IReader, ITransaction, observableFromEvent, ObservablePromise, observableSignalFromEvent, observableValue, transaction } from '../../../../base/common/observable.js';
+import {
+	autorun,
+	autorunSelfDisposable,
+	derived,
+	derivedDisposable,
+	disposableObservableValue,
+	IDerivedReader,
+	IObservable,
+	IReader,
+	ITransaction,
+	observableFromEvent,
+	ObservablePromise,
+	observableSignalFromEvent,
+	observableValue,
+	transaction
+} from '../../../../base/common/observable.js';
 import { basename } from '../../../../base/common/resources.js';
 import { URI } from '../../../../base/common/uri.js';
 import { createURITransformer } from '../../../../base/common/uriTransformer.js';
@@ -44,12 +59,51 @@ import { IMcpRegistry } from './mcpRegistryTypes.js';
 import { IMcpSandboxService } from './mcpSandboxService.js';
 import { McpServerRequestHandler } from './mcpServerRequestHandler.js';
 import { McpTaskManager } from './mcpTaskManager.js';
-import { ElicitationKind, extensionMcpCollectionPrefix, IMcpElicitationService, IMcpIcons, IMcpPotentialSandboxBlock, IMcpPrompt, IMcpPromptMessage, IMcpResource, IMcpResourceTemplate, IMcpSamplingService, IMcpServer, IMcpServerConnection, IMcpServerStartOpts, IMcpTool, IMcpToolCallContext, McpCapability, McpCollectionDefinition, McpCollectionReference, McpConnectionFailedError, McpConnectionState, McpDefinitionReference, mcpPromptReplaceSpecialChars, McpResourceURI, McpServerCacheState, McpServerDefinition, McpServerLaunch, McpServerStaticToolAvailability, McpServerTransportType, McpToolName, McpToolVisibility, MpcResponseError, UserInteractionRequiredError } from './mcpTypes.js';
+import {
+	ElicitationKind,
+	extensionMcpCollectionPrefix,
+	IMcpElicitationService,
+	IMcpIcons,
+	IMcpPotentialSandboxBlock,
+	IMcpPrompt,
+	IMcpPromptMessage,
+	IMcpResource,
+	IMcpResourceTemplate,
+	IMcpSamplingService,
+	IMcpServer,
+	IMcpServerConnection,
+	IMcpServerStartOpts,
+	IMcpTool,
+	IMcpToolCallContext,
+	McpCapability,
+	McpCollectionDefinition,
+	McpCollectionReference,
+	McpConnectionFailedError,
+	McpConnectionState,
+	McpDefinitionReference,
+	mcpPromptReplaceSpecialChars,
+	McpResourceURI,
+	McpServerCacheState,
+	McpServerDefinition,
+	McpServerLaunch,
+	McpServerStaticToolAvailability,
+	McpServerTransportType,
+	McpToolName,
+	McpToolVisibility,
+	MpcResponseError,
+	UserInteractionRequiredError
+} from './mcpTypes.js';
 import { ContributionEnablementState, IEnablementModel } from '../../chat/common/enablement.js';
 import { MCP } from './modelContextProtocol.js';
 import { McpApps } from './modelContextProtocolApps.js';
 import { UriTemplate } from '../../../../base/common/uriTemplate.js';
-import { ElicitationTelemetryClassification, ElicitationTelemetryData, hashMcpTelemetryValue, ServerBootClassification, ServerBootData } from './mcpTelemetry.js';
+import {
+	ElicitationTelemetryClassification,
+	ElicitationTelemetryData,
+	hashMcpTelemetryValue,
+	ServerBootClassification,
+	ServerBootData
+} from './mcpTelemetry.js';
 
 type ServerBootState = {
 	state: string;
@@ -88,7 +142,7 @@ const emptyToolEntry: IToolCacheEntry = {
 	nonce: undefined,
 	tools: [],
 	prompts: undefined,
-	capabilities: undefined,
+	capabilities: undefined
 };
 
 interface IServerCacheEntry {
@@ -100,12 +154,9 @@ const toolInvalidCharRe = /[^a-z0-9_-]/gi;
 export class McpServerMetadataCache extends Disposable {
 	private didChange = false;
 	private readonly cache = new LRUCache<string, IToolCacheEntry>(128);
-	private readonly extensionServers = new Map</* collection ID */string, IServerCacheEntry>();
+	private readonly extensionServers = new Map</* collection ID */ string, IServerCacheEntry>();
 
-	constructor(
-		scope: StorageScope,
-		@IStorageService storageService: IStorageService,
-	) {
+	constructor(scope: StorageScope, @IStorageService storageService: IStorageService) {
 		super();
 
 		type StoredType = {
@@ -114,15 +165,22 @@ export class McpServerMetadataCache extends Disposable {
 		};
 
 		const storageKey = 'mcpToolCache';
-		this._register(storageService.onWillSaveState(() => {
-			if (this.didChange) {
-				storageService.store(storageKey, {
-					extensionServers: [...this.extensionServers],
-					serverTools: this.cache.toJSON(),
-				} satisfies StoredType, scope, StorageTarget.MACHINE);
-				this.didChange = false;
-			}
-		}));
+		this._register(
+			storageService.onWillSaveState(() => {
+				if (this.didChange) {
+					storageService.store(
+						storageKey,
+						{
+							extensionServers: [...this.extensionServers],
+							serverTools: this.cache.toJSON()
+						} satisfies StoredType,
+						scope,
+						StorageTarget.MACHINE
+					);
+					this.didChange = false;
+				}
+			})
+		);
 
 		try {
 			const cached: StoredType | undefined = storageService.getObject(storageKey, scope);
@@ -181,7 +239,10 @@ export class McpPrefixGenerator {
 	private readonly _buckets = new Map<string, { usedIndexes: Set<number>; size: number }>();
 
 	take(name: string): IReference<string> {
-		const safeName = name.toLowerCase().replace(/[^a-z0-9_.-]+/g, '_').slice(0, McpToolName.MaxPrefixLen - McpToolName.Prefix.length - 1);
+		const safeName = name
+			.toLowerCase()
+			.replace(/[^a-z0-9_.-]+/g, '_')
+			.slice(0, McpToolName.MaxPrefixLen - McpToolName.Prefix.length - 1);
 		let bucket = this._buckets.get(safeName);
 		if (!bucket) {
 			bucket = { usedIndexes: new Set(), size: 0 };
@@ -210,7 +271,7 @@ export class McpPrefixGenerator {
 				if (bucket!.size === 0) {
 					this._buckets.delete(safeName);
 				}
-			},
+			}
 		};
 	}
 }
@@ -267,8 +328,8 @@ class CachedPrimitive<T, C> {
 		private readonly _fromStaticDefinition: IObservable<C | undefined> | undefined,
 		private readonly _fromCache: (entry: IToolCacheEntry) => C,
 		private readonly _toT: (values: C, reader: IDerivedReader<void>) => T,
-		private readonly defaultValue: C,
-	) { }
+		private readonly defaultValue: C
+	) {}
 
 	public get fromCache(): { nonce: string | undefined; data: C } | undefined {
 		const c = this._cache.get(this._definitionId);
@@ -279,10 +340,13 @@ class CachedPrimitive<T, C> {
 		return !!this._fromStaticDefinition?.read(reader);
 	}
 
-	public readonly fromServerPromise = observableValue<ObservablePromise<{
-		readonly data: C;
-		readonly nonce: string | undefined;
-	}> | undefined>(this, undefined);
+	public readonly fromServerPromise = observableValue<
+		| ObservablePromise<{
+				readonly data: C;
+				readonly nonce: string | undefined;
+		  }>
+		| undefined
+	>(this, undefined);
 
 	private readonly fromServer = derived(reader => this.fromServerPromise.read(reader)?.promiseResult.read(reader)?.data);
 
@@ -301,14 +365,17 @@ export class McpServer extends Disposable implements IMcpServer {
 	 * Helper function to call the function on the handler once it's online. The
 	 * connection started if it is not already.
 	 */
-	public static async callOn<R>(server: IMcpServer, fn: (handler: McpServerRequestHandler, connection: IMcpServerConnection) => Promise<R>, token: CancellationToken = CancellationToken.None): Promise<R> {
+	public static async callOn<R>(
+		server: IMcpServer,
+		fn: (handler: McpServerRequestHandler, connection: IMcpServerConnection) => Promise<R>,
+		token: CancellationToken = CancellationToken.None
+	): Promise<R> {
 		await server.start({ promptType: 'all-untrusted' }); // idempotent
 
 		let ranOnce = false;
 		let d: IDisposable;
 
 		const callPromise = new Promise<R>((resolve, reject) => {
-
 			d = autorun(reader => {
 				if (ranOnce) {
 					return;
@@ -360,8 +427,9 @@ export class McpServer extends Disposable implements IMcpServer {
 	private readonly _policyEpoch: IObservable<void>;
 	/** Retains policy enforcement for the last resolved launch while its definition is unchanged. */
 	private readonly _policyBlock: IObservable<McpConnectionState.Error | undefined>;
-	public readonly connectionState: IObservable<McpConnectionState> = derived(reader => this._policyBlock.read(reader) ?? this._connection.read(reader)?.state.read(reader) ?? { state: McpConnectionState.Kind.Stopped });
-
+	public readonly connectionState: IObservable<McpConnectionState> = derived(
+		reader => this._policyBlock.read(reader) ?? this._connection.read(reader)?.state.read(reader) ?? { state: McpConnectionState.Kind.Stopped }
+	);
 
 	private readonly _capabilities: CachedPrimitive<number | undefined, number | undefined>;
 	public get capabilities() {
@@ -370,14 +438,16 @@ export class McpServer extends Disposable implements IMcpServer {
 
 	private readonly _tools: CachedPrimitive<readonly IMcpTool[], readonly ValidatedMcpTool[]>;
 	/** Cached tools are suppressed while the server is blocked by policy so they cannot be listed, referenced, or executed. */
-	private readonly _gatedTools: IObservable<readonly IMcpTool[]> = derived(reader => this._policyBlock.read(reader) ? [] : this._tools.value.read(reader));
+	private readonly _gatedTools: IObservable<readonly IMcpTool[]> = derived(reader => (this._policyBlock.read(reader) ? [] : this._tools.value.read(reader)));
 	public get tools() {
 		return this._gatedTools;
 	}
 
 	private readonly _prompts: CachedPrimitive<readonly IMcpPrompt[], readonly StoredMcpPrompt[]>;
 	/** Cached prompts are suppressed while the server is blocked by policy. */
-	private readonly _gatedPrompts: IObservable<readonly IMcpPrompt[]> = derived(reader => this._policyBlock.read(reader) ? [] : this._prompts.value.read(reader));
+	private readonly _gatedPrompts: IObservable<readonly IMcpPrompt[]> = derived(reader =>
+		this._policyBlock.read(reader) ? [] : this._prompts.value.read(reader)
+	);
 	public get prompts() {
 		return this._gatedPrompts;
 	}
@@ -472,7 +542,7 @@ export class McpServer extends Disposable implements IMcpServer {
 		@IMcpSamplingService private readonly _samplingService: IMcpSamplingService,
 		@IMcpElicitationService private readonly _elicitationService: IMcpElicitationService,
 		@IMcpSandboxService private readonly _mcpSandboxService: IMcpSandboxService,
-		@IWorkbenchEnvironmentService environmentService: IWorkbenchEnvironmentService,
+		@IWorkbenchEnvironmentService environmentService: IWorkbenchEnvironmentService
 	) {
 		super();
 
@@ -499,24 +569,32 @@ export class McpServer extends Disposable implements IMcpServer {
 			return this._evaluatePolicy(this._identityFromLaunch(launch), 'definition');
 		});
 
-		this._register(autorun(reader => {
-			const resolved = this._resolvedPolicyIdentity.read(reader);
-			const definition = this._fullDefinitions.read(reader).server;
-			// A reverted definition must not revive an identity from before its last change.
-			if (resolved && (!definition || !McpServerDefinition.equals(resolved.definition, definition))) {
-				this._resolvedPolicyIdentity.set(undefined, undefined);
-			}
+		this._register(
+			autorun(reader => {
+				const resolved = this._resolvedPolicyIdentity.read(reader);
+				const definition = this._fullDefinitions.read(reader).server;
+				// A reverted definition must not revive an identity from before its last change.
+				if (resolved && (!definition || !McpServerDefinition.equals(resolved.definition, definition))) {
+					this._resolvedPolicyIdentity.set(undefined, undefined);
+				}
 
-			if (this._policyBlock.read(reader) && this._connection.read(undefined)) {
-				this._connection.set(undefined, undefined); // disposes and stops the connection
-			}
-		}));
+				if (this._policyBlock.read(reader) && this._connection.read(undefined)) {
+					this._connection.set(undefined, undefined); // disposes and stops the connection
+				}
+			})
+		);
 
 		this._loggerId = `mcpServer.${definition.id}`;
 		this._logger = this._register(_loggerService.createLogger(this._loggerId, { hidden: true, name: `MCP: ${definition.label}` }));
 
 		const that = this;
-		this._register(this._instantiationService.createInstance(McpDevModeServerAttache, this, { get lastModeDebugged() { return that._lastModeDebugged; } }));
+		this._register(
+			this._instantiationService.createInstance(McpDevModeServerAttache, this, {
+				get lastModeDebugged() {
+					return that._lastModeDebugged;
+				}
+			})
+		);
 
 		// If the logger is disposed but not deregistered, then the disposed instance
 		// is reused and no-ops. todo@sandy081 this seems like a bug.
@@ -524,48 +602,55 @@ export class McpServer extends Disposable implements IMcpServer {
 
 		// 1. Reflect workspaces into the MCP roots
 		const workspaces = explicitRoots
-			? observableValue(this, explicitRoots.map(uri => ({ uri, name: basename(uri) })))
-			: observableFromEvent(
-				this,
-				workspacesService.onDidChangeWorkspaceFolders,
-				() => workspacesService.getWorkspace().folders,
-			);
+			? observableValue(
+					this,
+					explicitRoots.map(uri => ({ uri, name: basename(uri) }))
+				)
+			: observableFromEvent(this, workspacesService.onDidChangeWorkspaceFolders, () => workspacesService.getWorkspace().folders);
 
 		const uriTransformer = environmentService.remoteAuthority ? createURITransformer(environmentService.remoteAuthority) : undefined;
 
-		this._register(autorun(reader => {
-			const cnx = this._connection.read(reader)?.handler.read(reader);
-			if (!cnx) {
-				return;
-			}
+		this._register(
+			autorun(reader => {
+				const cnx = this._connection.read(reader)?.handler.read(reader);
+				if (!cnx) {
+					return;
+				}
 
-			cnx.roots = workspaces.read(reader)
-				.filter(w => w.uri.authority === (initialCollection.remoteAuthority || ''))
-				.map(w => {
-					let uri = URI.from(uriTransformer?.transformIncoming(w.uri) ?? w.uri);
-					if (uri.scheme === Schemas.file) { // #271812
-						uri = URI.file(normalizeDriveLetter(uri.fsPath, true));
-					}
+				cnx.roots = workspaces
+					.read(reader)
+					.filter(w => w.uri.authority === (initialCollection.remoteAuthority || ''))
+					.map(w => {
+						let uri = URI.from(uriTransformer?.transformIncoming(w.uri) ?? w.uri);
+						if (uri.scheme === Schemas.file) {
+							// #271812
+							uri = URI.file(normalizeDriveLetter(uri.fsPath, true));
+						}
 
-					return { name: w.name, uri: uri.toString() };
-				});
-		}));
+						return { name: w.name, uri: uri.toString() };
+					});
+			})
+		);
 
 		// 2. Populate this.tools when we connect to a server.
-		this._register(autorun(reader => {
-			const cnx = this._connection.read(reader);
-			const handler = cnx?.handler.read(reader);
-			if (handler) {
-				this._populateLiveData(handler, cnx?.definition.cacheNonce, reader.store);
-			} else if (this._tools) {
-				this.resetLiveData();
-			}
-		}));
+		this._register(
+			autorun(reader => {
+				const cnx = this._connection.read(reader);
+				const handler = cnx?.handler.read(reader);
+				if (handler) {
+					this._populateLiveData(handler, cnx?.definition.cacheNonce, reader.store);
+				} else if (this._tools) {
+					this.resetLiveData();
+				}
+			})
+		);
 
-		this._register(autorun(reader => {
-			const cnx = this._connection.read(reader);
-			this._potentialSandboxBlockListener.value = cnx?.onPotentialSandboxBlock(block => this.recordPotentialSandboxBlock(block));
-		}));
+		this._register(
+			autorun(reader => {
+				const cnx = this._connection.read(reader);
+				this._potentialSandboxBlockListener.value = cnx?.onPotentialSandboxBlock(block => this.recordPotentialSandboxBlock(block));
+			})
+		);
 
 		const staticMetadata = derived(reader => {
 			const def = this._fullDefinitions.read(reader).server;
@@ -575,10 +660,10 @@ export class McpServer extends Disposable implements IMcpServer {
 		this._serverMetadata = new CachedPrimitive<ServerMetadata, StoredServerMetadata | undefined>(
 			this.definition.id,
 			this._primitiveCache,
-			staticMetadata.map(m => m ? this._toStoredMetadata(m?.serverInfo, m?.instructions) : undefined),
-			(entry) => ({ serverName: entry.serverName, serverInstructions: entry.serverInstructions, serverIcons: entry.serverIcons }),
-			(entry) => ({ serverName: entry?.serverName, serverInstructions: entry?.serverInstructions, icons: McpIcons.fromStored(entry?.serverIcons) }),
-			undefined,
+			staticMetadata.map(m => (m ? this._toStoredMetadata(m?.serverInfo, m?.instructions) : undefined)),
+			entry => ({ serverName: entry.serverName, serverInstructions: entry.serverInstructions, serverIcons: entry.serverIcons }),
+			entry => ({ serverName: entry?.serverName, serverInstructions: entry?.serverInstructions, icons: McpIcons.fromStored(entry?.serverIcons) }),
+			undefined
 		);
 
 		// Form the tool prefix from the server-announced name when known so that
@@ -598,9 +683,10 @@ export class McpServer extends Disposable implements IMcpServer {
 					return tools?.length ? new ObservablePromise(this._getValidatedTools(tools)) : undefined;
 				})
 				.map((o, reader) => o?.promiseResult.read(reader)?.data),
-			(entry) => entry.tools,
-			(entry, reader) => entry.map(def => this._instantiationService.createInstance(McpTool, this, toolPrefix.read(reader), def)).sort((a, b) => a.compare(b)),
-			[],
+			entry => entry.tools,
+			(entry, reader) =>
+				entry.map(def => this._instantiationService.createInstance(McpTool, this, toolPrefix.read(reader), def)).sort((a, b) => a.compare(b)),
+			[]
 		);
 
 		// 4. Publish prompts
@@ -608,18 +694,18 @@ export class McpServer extends Disposable implements IMcpServer {
 			this.definition.id,
 			this._primitiveCache,
 			undefined,
-			(entry) => entry.prompts || [],
-			(entry) => entry.map(e => new McpPrompt(this, e)),
-			[],
+			entry => entry.prompts || [],
+			entry => entry.map(e => new McpPrompt(this, e)),
+			[]
 		);
 
 		this._capabilities = new CachedPrimitive<number | undefined, number | undefined>(
 			this.definition.id,
 			this._primitiveCache,
-			staticMetadata.map(m => m?.capabilities !== undefined ? encodeCapabilities(m.capabilities) : undefined),
-			(entry) => entry.capabilities,
-			(entry) => entry,
-			undefined,
+			staticMetadata.map(m => (m?.capabilities !== undefined ? encodeCapabilities(m.capabilities) : undefined)),
+			entry => entry.capabilities,
+			entry => entry,
+			undefined
 		);
 
 		// Hold the prefix for the lifetime of the server so its tool name stays
@@ -638,23 +724,30 @@ export class McpServer extends Disposable implements IMcpServer {
 
 	public resources(token?: CancellationToken): AsyncIterable<IMcpResource[]> {
 		const cts = new CancellationTokenSource(token);
-		return new AsyncIterableProducer<IMcpResource[]>(async emitter => {
-			await McpServer.callOn(this, async (handler) => {
-				for await (const resource of handler.listResourcesIterable({}, cts.token)) {
-					emitter.emitOne(resource.map(r => new McpResource(this, r, McpIcons.fromParsed(this._parseIcons(r)))));
-					if (cts.token.isCancellationRequested) {
-						return;
+		return new AsyncIterableProducer<IMcpResource[]>(
+			async emitter => {
+				await McpServer.callOn(this, async handler => {
+					for await (const resource of handler.listResourcesIterable({}, cts.token)) {
+						emitter.emitOne(resource.map(r => new McpResource(this, r, McpIcons.fromParsed(this._parseIcons(r)))));
+						if (cts.token.isCancellationRequested) {
+							return;
+						}
 					}
-				}
-			});
-		}, () => cts.dispose(true));
+				});
+			},
+			() => cts.dispose(true)
+		);
 	}
 
 	public resourceTemplates(token?: CancellationToken): Promise<IMcpResourceTemplate[]> {
-		return McpServer.callOn(this, async (handler) => {
-			const templates = await handler.listResourceTemplates({}, token);
-			return templates.map(t => new McpResourceTemplate(this, t, McpIcons.fromParsed(this._parseIcons(t))));
-		}, token);
+		return McpServer.callOn(
+			this,
+			async handler => {
+				const templates = await handler.listResourceTemplates({}, token);
+				return templates.map(t => new McpResourceTemplate(this, t, McpIcons.fromParsed(this._parseIcons(t))));
+			},
+			token
+		);
 	}
 
 	private _identityFromLaunch(launch: McpServerLaunch | undefined): IMcpServerIdentity {
@@ -679,192 +772,212 @@ export class McpServer extends Disposable implements IMcpServer {
 	}
 
 	private _evaluatePolicy(identity: IMcpServerIdentity, phase: 'definition' | 'resolved' = 'resolved'): McpConnectionState.Error | undefined {
-		const allowed = phase === 'definition'
-			? this._allowedMcpServersService.isServerAllowedBeforeResolution(identity)
-			: this._allowedMcpServersService.isServerAllowed(identity);
+		const allowed =
+			phase === 'definition'
+				? this._allowedMcpServersService.isServerAllowedBeforeResolution(identity)
+				: this._allowedMcpServersService.isServerAllowed(identity);
 		return allowed === true ? undefined : { state: McpConnectionState.Kind.Error, message: allowed.value };
 	}
 
 	/** Whether policy URL/command fields contain unresolved configuration variables; the server name is literal. */
 	private static _hasUnresolvedVariables(identity: IMcpServerIdentity): boolean {
-		return (identity.url !== undefined && hasConfigurationVariable(identity.url))
-			|| (identity.command?.some(hasConfigurationVariable) ?? false);
+		return (identity.url !== undefined && hasConfigurationVariable(identity.url)) || (identity.command?.some(hasConfigurationVariable) ?? false);
 	}
 
 	public start({ interaction, autoTrustChanges, promptType, debug, errorOnUserInteraction }: IMcpServerStartOpts = {}): Promise<McpConnectionState> {
 		interaction?.participants.set(this.definition.id, { s: 'unknown' });
 
-		return this._connectionSequencer.queue<McpConnectionState>(async () => {
-			const preStartBlock = this._policyBlock.get();
-			if (preStartBlock) {
-				const definition = this._fullDefinitions.get().server;
-				const identity = definition && this._identityFromLaunch(definition.launch);
-				const canResolveAgain = !errorOnUserInteraction && this._resolvedPolicyIdentity.get()
-					&& identity && (McpServer._hasUnresolvedVariables(identity) || this._allowedMcpServersService.getServerPolicyVariableValues().length > 0)
-					&& !this._evaluatePolicy(identity, 'definition');
-				// Keep cached metadata blocked while an interactive retry resolves the current inputs.
-				if (!canResolveAgain) {
-					return preStartBlock;
+		return this._connectionSequencer
+			.queue<McpConnectionState>(async () => {
+				const preStartBlock = this._policyBlock.get();
+				if (preStartBlock) {
+					const definition = this._fullDefinitions.get().server;
+					const identity = definition && this._identityFromLaunch(definition.launch);
+					const canResolveAgain =
+						!errorOnUserInteraction &&
+						this._resolvedPolicyIdentity.get() &&
+						identity &&
+						(McpServer._hasUnresolvedVariables(identity) || this._allowedMcpServersService.getServerPolicyVariableValues().length > 0) &&
+						!this._evaluatePolicy(identity, 'definition');
+					// Keep cached metadata blocked while an interactive retry resolves the current inputs.
+					if (!canResolveAgain) {
+						return preStartBlock;
+					}
 				}
-			}
 
-			const activationEvent = mcpActivationEvent(this.collection.id.slice(extensionMcpCollectionPrefix.length));
-			if (this._requiresExtensionActivation && !this._extensionService.activationEventIsDone(activationEvent)) {
-				await this._extensionService.activateByEvent(activationEvent);
-				await Promise.all(this._mcpRegistry.delegates.get()
-					.map(r => r.waitForInitialProviderPromises()));
-				// This can happen if the server was created from a cached MCP server seen
-				// from an extension, but then it wasn't registered when the extension activated.
-				if (this._store.isDisposed) {
-					return { state: McpConnectionState.Kind.Stopped };
+				const activationEvent = mcpActivationEvent(this.collection.id.slice(extensionMcpCollectionPrefix.length));
+				if (this._requiresExtensionActivation && !this._extensionService.activationEventIsDone(activationEvent)) {
+					await this._extensionService.activateByEvent(activationEvent);
+					await Promise.all(this._mcpRegistry.delegates.get().map(r => r.waitForInitialProviderPromises()));
+					// This can happen if the server was created from a cached MCP server seen
+					// from an extension, but then it wasn't registered when the extension activated.
+					if (this._store.isDisposed) {
+						return { state: McpConnectionState.Kind.Stopped };
+					}
 				}
-			}
 
-			let connection = this._connection.get();
-			this._isQuietStart = !!errorOnUserInteraction;
-			if (connection && McpConnectionState.canBeStarted(connection.state.get().state)) {
-				connection.dispose();
-				connection = undefined;
-				this._connection.set(connection, undefined);
-			}
+				let connection = this._connection.get();
+				this._isQuietStart = !!errorOnUserInteraction;
+				if (connection && McpConnectionState.canBeStarted(connection.state.get().state)) {
+					connection.dispose();
+					connection = undefined;
+					this._connection.set(connection, undefined);
+				}
 
-			if (!connection) {
-				this._lastModeDebugged = !!debug;
-				const that = this;
-				connection = await this._mcpRegistry.resolveConnection({
-					interaction,
-					autoTrustChanges,
-					promptType,
-					trustNonceBearer: {
-						get trustedAtNonce() { return that.trustedAtNonce; },
-						set trustedAtNonce(nonce: string | undefined) { that.trustedAtNonce = nonce; }
-					},
-					logger: this._logger,
-					collectionRef: this.collection,
-					definitionRef: this.definition,
-					debug,
-					errorOnUserInteraction,
-					taskManager: this._taskManager,
-				});
 				if (!connection) {
-					return { state: McpConnectionState.Kind.Stopped };
-				}
-
-				if (this._store.isDisposed) {
-					connection.dispose();
-					return { state: McpConnectionState.Kind.Stopped };
-				}
-
-				const values = this._allowedMcpServersService.getServerPolicyVariableValues();
-				let policyValues: McpServerPolicyValues;
-				try {
-					policyValues = values.length ? await connection.resolvePolicyVariables(values) : {};
-				} catch (error) {
-					connection.dispose();
-					throw error;
-				}
-				if (this._store.isDisposed) {
-					connection.dispose();
-					return { state: McpConnectionState.Kind.Stopped };
-				}
-				const resolvedPolicyIdentity = { definition: connection.definition, identity: { ...this._identityFromLaunch(connection.launchDefinition), policyValues } };
-				transaction(tx => {
-					this._resolvedPolicyIdentity.set(resolvedPolicyIdentity, tx);
-					this._connection.set(connection, tx);
-				});
-
-				if (connection.definition.devMode) {
-					this.showOutput();
-				}
-			}
-
-			// Check the local resolved connection: reactive policy enforcement may already have cleared `_connection`.
-			const policyValues = this._resolvedPolicyIdentity.get()?.identity.policyValues ?? {};
-			const resolvedBlock = this._evaluatePolicy({ ...this._identityFromLaunch(connection.launchDefinition), policyValues });
-			if (resolvedBlock) {
-				this._connection.set(undefined, undefined); // dispose the just-resolved connection
-				return resolvedBlock;
-			}
-
-			this._potentialSandboxBlocks.length = 0;
-
-			const start = Date.now();
-			let state = await connection.start({
-				createMessageRequestHandler: (params, token) => this._samplingService.sample({
-					isDuringToolCall: this.runningToolCalls.size > 0,
-					server: this,
-					params,
-				}, token).then(r => r.sample),
-				elicitationRequestHandler: async (req, token) => {
-					const serverInfo = connection.handler.get()?.serverInfo;
-					if (serverInfo) {
-						this._telemetryService.publicLog2<ElicitationTelemetryData, ElicitationTelemetryClassification>('mcp.elicitationRequested', {
-							serverName: await hashMcpTelemetryValue(serverInfo.name),
-							serverVersion: serverInfo.version,
-						});
+					this._lastModeDebugged = !!debug;
+					const that = this;
+					connection = await this._mcpRegistry.resolveConnection({
+						interaction,
+						autoTrustChanges,
+						promptType,
+						trustNonceBearer: {
+							get trustedAtNonce() {
+								return that.trustedAtNonce;
+							},
+							set trustedAtNonce(nonce: string | undefined) {
+								that.trustedAtNonce = nonce;
+							}
+						},
+						logger: this._logger,
+						collectionRef: this.collection,
+						definitionRef: this.definition,
+						debug,
+						errorOnUserInteraction,
+						taskManager: this._taskManager
+					});
+					if (!connection) {
+						return { state: McpConnectionState.Kind.Stopped };
 					}
 
-					const r = await this._elicitationService.elicit(this, Iterable.first(this.runningToolCalls), req, token || CancellationToken.None);
-					r.dispose();
-					return r.value;
+					if (this._store.isDisposed) {
+						connection.dispose();
+						return { state: McpConnectionState.Kind.Stopped };
+					}
+
+					const values = this._allowedMcpServersService.getServerPolicyVariableValues();
+					let policyValues: McpServerPolicyValues;
+					try {
+						policyValues = values.length ? await connection.resolvePolicyVariables(values) : {};
+					} catch (error) {
+						connection.dispose();
+						throw error;
+					}
+					if (this._store.isDisposed) {
+						connection.dispose();
+						return { state: McpConnectionState.Kind.Stopped };
+					}
+					const resolvedPolicyIdentity = {
+						definition: connection.definition,
+						identity: { ...this._identityFromLaunch(connection.launchDefinition), policyValues }
+					};
+					transaction(tx => {
+						this._resolvedPolicyIdentity.set(resolvedPolicyIdentity, tx);
+						this._connection.set(connection, tx);
+					});
+
+					if (connection.definition.devMode) {
+						this.showOutput();
+					}
 				}
-			}, policyValues);
 
-			const policyBlock = this._policyBlock.get();
-			if (policyBlock) {
-				return policyBlock;
-			}
+				// Check the local resolved connection: reactive policy enforcement may already have cleared `_connection`.
+				const policyValues = this._resolvedPolicyIdentity.get()?.identity.policyValues ?? {};
+				const resolvedBlock = this._evaluatePolicy({ ...this._identityFromLaunch(connection.launchDefinition), policyValues });
+				if (resolvedBlock) {
+					this._connection.set(undefined, undefined); // dispose the just-resolved connection
+					return resolvedBlock;
+				}
 
-			this._telemetryService.publicLog2<ServerBootState, ServerBootStateClassification>('mcp/serverBootState', {
-				state: McpConnectionState.toKindString(state.state),
-				time: Date.now() - start,
-			});
+				this._potentialSandboxBlocks.length = 0;
 
-			// MCP servers that need auth can 'start' but will stop with an interaction-needed
-			// error they first make a request. In this case, wait until the handler fully
-			// initializes before resolving (throwing if it ends up needing auth)
-			if (errorOnUserInteraction && state.state === McpConnectionState.Kind.Running) {
-				let disposable: IDisposable;
-				state = await new Promise<McpConnectionState>((resolve, reject) => {
-					disposable = autorun(reader => {
-						const handler = connection.handler.read(reader);
-						if (handler) {
-							resolve(state);
-						}
-
-						const s = connection.state.read(reader);
-						if (s.state === McpConnectionState.Kind.Stopped && s.reason === 'needs-user-interaction') {
-							reject(new UserInteractionRequiredError('auth'));
-						}
-
-						if (!McpConnectionState.isRunning(s)) {
-							resolve(s);
-						}
-					});
-				}).finally(() => disposable.dispose());
-			}
-
-			if (state.state === McpConnectionState.Kind.Error) {
-				let disposable: IDisposable;
-				state = await new Promise<McpConnectionState>((resolve, reject) => {
-					disposable = autorun(reader => {
-						const cnx = this._connection.read(reader);
-						const state = cnx?.state.read(reader);
-						if (cnx && state?.state === McpConnectionState.Kind.Error) {
-							if (!this._isQuietStart) {
-								this.showInteractiveError(cnx, state, this._lastModeDebugged);
-							} else {
-								reject(new UserInteractionRequiredError('start'));
+				const start = Date.now();
+				let state = await connection.start(
+					{
+						createMessageRequestHandler: (params, token) =>
+							this._samplingService
+								.sample(
+									{
+										isDuringToolCall: this.runningToolCalls.size > 0,
+										server: this,
+										params
+									},
+									token
+								)
+								.then(r => r.sample),
+						elicitationRequestHandler: async (req, token) => {
+							const serverInfo = connection.handler.get()?.serverInfo;
+							if (serverInfo) {
+								this._telemetryService.publicLog2<ElicitationTelemetryData, ElicitationTelemetryClassification>('mcp.elicitationRequested', {
+									serverName: await hashMcpTelemetryValue(serverInfo.name),
+									serverVersion: serverInfo.version
+								});
 							}
-						}
-					});
-				}).finally(() => disposable.dispose());
-			}
 
-			return state;
-		}).finally(() => {
-			interaction?.participants.set(this.definition.id, { s: 'resolved' });
-		});
+							const r = await this._elicitationService.elicit(this, Iterable.first(this.runningToolCalls), req, token || CancellationToken.None);
+							r.dispose();
+							return r.value;
+						}
+					},
+					policyValues
+				);
+
+				const policyBlock = this._policyBlock.get();
+				if (policyBlock) {
+					return policyBlock;
+				}
+
+				this._telemetryService.publicLog2<ServerBootState, ServerBootStateClassification>('mcp/serverBootState', {
+					state: McpConnectionState.toKindString(state.state),
+					time: Date.now() - start
+				});
+
+				// MCP servers that need auth can 'start' but will stop with an interaction-needed
+				// error they first make a request. In this case, wait until the handler fully
+				// initializes before resolving (throwing if it ends up needing auth)
+				if (errorOnUserInteraction && state.state === McpConnectionState.Kind.Running) {
+					let disposable: IDisposable;
+					state = await new Promise<McpConnectionState>((resolve, reject) => {
+						disposable = autorun(reader => {
+							const handler = connection.handler.read(reader);
+							if (handler) {
+								resolve(state);
+							}
+
+							const s = connection.state.read(reader);
+							if (s.state === McpConnectionState.Kind.Stopped && s.reason === 'needs-user-interaction') {
+								reject(new UserInteractionRequiredError('auth'));
+							}
+
+							if (!McpConnectionState.isRunning(s)) {
+								resolve(s);
+							}
+						});
+					}).finally(() => disposable.dispose());
+				}
+
+				if (state.state === McpConnectionState.Kind.Error) {
+					let disposable: IDisposable;
+					state = await new Promise<McpConnectionState>((resolve, reject) => {
+						disposable = autorun(reader => {
+							const cnx = this._connection.read(reader);
+							const state = cnx?.state.read(reader);
+							if (cnx && state?.state === McpConnectionState.Kind.Error) {
+								if (!this._isQuietStart) {
+									this.showInteractiveError(cnx, state, this._lastModeDebugged);
+								} else {
+									reject(new UserInteractionRequiredError('start'));
+								}
+							}
+						});
+					}).finally(() => disposable.dispose());
+				}
+
+				return state;
+			})
+			.finally(() => {
+				interaction?.participants.set(this.definition.id, { s: 'resolved' });
+			});
 	}
 
 	private showInteractiveError(cnx: IMcpServerConnection, error: McpConnectionState.Error, debug?: boolean) {
@@ -891,27 +1004,45 @@ export class McpServer extends Disposable implements IMcpServer {
 					break;
 			}
 
-			const options: IPromptChoice[] = [{
-				label: localize('mcp.command.showOutput', "Show Output"),
-				run: () => this.showOutput(),
-			}];
+			const options: IPromptChoice[] = [
+				{
+					label: localize('mcp.command.showOutput', 'Show Output'),
+					run: () => this.showOutput()
+				}
+			];
 
 			if (cnx.definition.devMode?.debug?.type === 'debugpy' && debug) {
-				this._notificationService.prompt(Severity.Error, localize('mcpDebugPyHelp', 'The command "{0}" was not found. You can specify the path to debugpy in the `dev.debug.debugpyPath` option.', cnx.launchDefinition.command, cnx.definition.label), [...options, {
-					label: localize('mcpViewDocs', 'View Docs'),
-					run: () => this._openerService.open(URI.parse('https://aka.ms/vscode-mcp-install/debugpy')),
-				}]);
+				this._notificationService.prompt(
+					Severity.Error,
+					localize(
+						'mcpDebugPyHelp',
+						'The command "{0}" was not found. You can specify the path to debugpy in the `dev.debug.debugpyPath` option.',
+						cnx.launchDefinition.command,
+						cnx.definition.label
+					),
+					[
+						...options,
+						{
+							label: localize('mcpViewDocs', 'View Docs'),
+							run: () => this._openerService.open(URI.parse('https://aka.ms/vscode-mcp-install/debugpy'))
+						}
+					]
+				);
 				return;
 			}
 
 			if (docsLink) {
 				options.push({
 					label: localize('mcpServerInstall', 'Install {0}', cnx.launchDefinition.command),
-					run: () => this._openerService.open(URI.parse(docsLink)),
+					run: () => this._openerService.open(URI.parse(docsLink))
 				});
 			}
 
-			this._notificationService.prompt(Severity.Error, localize('mcpServerNotFound', 'The command "{0}" needed to run {1} was not found.', cnx.launchDefinition.command, cnx.definition.label), options);
+			this._notificationService.prompt(
+				Severity.Error,
+				localize('mcpServerNotFound', 'The command "{0}" needed to run {1} was not found.', cnx.launchDefinition.command, cnx.definition.label),
+				options
+			);
 		} else {
 			this._notificationService.warn(localize('mcpServerError', 'The MCP server {0} could not be started: {1}', cnx.definition.label, error.message));
 		}
@@ -938,39 +1069,71 @@ export class McpServer extends Disposable implements IMcpServer {
 		return true;
 	}
 
-	private _confirmAndApplySandboxConfigSuggestion(cnx: IMcpServerConnection, potentialBlocks: readonly IMcpPotentialSandboxBlock[], suggestion: NonNullable<ReturnType<IMcpSandboxService['getSandboxConfigSuggestionMessage']>>): void {
+	private _confirmAndApplySandboxConfigSuggestion(
+		cnx: IMcpServerConnection,
+		potentialBlocks: readonly IMcpPotentialSandboxBlock[],
+		suggestion: NonNullable<ReturnType<IMcpSandboxService['getSandboxConfigSuggestionMessage']>>
+	): void {
 		const mcpResource = cnx.definition.presentation?.origin?.uri ?? this.collection.presentation?.origin;
 		const configTarget = this._fullDefinitions.get().collection?.configTarget;
 		this._isSandboxSuggestionDialogVisible = true;
 
-		void this._dialogService.confirm({
-			type: 'warning',
-			message: localize('mcpSandboxSuggestion.confirm.message', "Update sandbox configuration in mcp.json for {0}?", cnx.definition.label),
-			detail: suggestion.message,
-			primaryButton: localize('mcpSandboxSuggestion.confirm.yes', "Yes"),
-			cancelButton: localize('mcpSandboxSuggestion.confirm.no', "No"),
-		}).then(async result => {
-			if (!result.confirmed) {
-				return;
-			}
-
-			if (!mcpResource || configTarget === undefined) {
-				this._notificationService.warn(localize('mcpSandboxSuggestion.apply.unavailable', "Couldn't determine where to update sandbox configuration for {0}.", cnx.definition.label));
-				return;
-			}
-
-			try {
-				const updated = await this._mcpSandboxService.applySandboxConfigSuggestion(cnx.definition, mcpResource, configTarget, potentialBlocks, suggestion.sandboxConfig);
-				if (updated) {
-					this._removePotentialSandboxBlocks(potentialBlocks);
-					this._notificationService.info(localize('mcpSandboxSuggestion.apply.success', "Updated sandbox configuration for {0} in mcp.json. Restart server.", cnx.definition.label));
+		void this._dialogService
+			.confirm({
+				type: 'warning',
+				message: localize('mcpSandboxSuggestion.confirm.message', 'Update sandbox configuration in mcp.json for {0}?', cnx.definition.label),
+				detail: suggestion.message,
+				primaryButton: localize('mcpSandboxSuggestion.confirm.yes', 'Yes'),
+				cancelButton: localize('mcpSandboxSuggestion.confirm.no', 'No')
+			})
+			.then(async result => {
+				if (!result.confirmed) {
+					return;
 				}
-			} catch (e) {
-				this._notificationService.error(localize('mcpSandboxSuggestion.apply.error', "Failed to update sandbox configuration for {0}: {1}", cnx.definition.label, e instanceof Error ? e.message : String(e)));
-			}
-		}).finally(() => {
-			this._isSandboxSuggestionDialogVisible = false;
-		});
+
+				if (!mcpResource || configTarget === undefined) {
+					this._notificationService.warn(
+						localize(
+							'mcpSandboxSuggestion.apply.unavailable',
+							"Couldn't determine where to update sandbox configuration for {0}.",
+							cnx.definition.label
+						)
+					);
+					return;
+				}
+
+				try {
+					const updated = await this._mcpSandboxService.applySandboxConfigSuggestion(
+						cnx.definition,
+						mcpResource,
+						configTarget,
+						potentialBlocks,
+						suggestion.sandboxConfig
+					);
+					if (updated) {
+						this._removePotentialSandboxBlocks(potentialBlocks);
+						this._notificationService.info(
+							localize(
+								'mcpSandboxSuggestion.apply.success',
+								'Updated sandbox configuration for {0} in mcp.json. Restart server.',
+								cnx.definition.label
+							)
+						);
+					}
+				} catch (e) {
+					this._notificationService.error(
+						localize(
+							'mcpSandboxSuggestion.apply.error',
+							'Failed to update sandbox configuration for {0}: {1}',
+							cnx.definition.label,
+							e instanceof Error ? e.message : String(e)
+						)
+					);
+				}
+			})
+			.finally(() => {
+				this._isSandboxSuggestionDialogVisible = false;
+			});
 	}
 
 	public recordPotentialSandboxBlock(block: IMcpPotentialSandboxBlock): void {
@@ -1040,7 +1203,7 @@ export class McpServer extends Disposable implements IMcpServer {
 			serverToolName: originalTool.name,
 			_icons: this._parseIcons(originalTool),
 			visibility,
-			uiResourceUri: uiMeta?.resourceUri,
+			uiResourceUri: uiMeta?.resourceUri
 		};
 		if (!tool.description) {
 			// Ensure a description is provided for each tool, #243919
@@ -1066,7 +1229,7 @@ export class McpServer extends Disposable implements IMcpServer {
 		const toolJson = JSON.stringify(tool.inputSchema);
 		try {
 			const schemaUri = URI.parse('https://json-schema.org/draft-07/schema');
-			diagnostics = await this._commandService.executeCommand<JsonDiagnostic[]>('json.validate', schemaUri, toolJson) || [];
+			diagnostics = (await this._commandService.executeCommand<JsonDiagnostic[]>('json.validate', schemaUri, toolJson)) || [];
 		} catch (e) {
 			// ignored (error in json extension?);
 		}
@@ -1155,14 +1318,14 @@ export class McpServer extends Disposable implements IMcpServer {
 		return {
 			serverName: serverInfo ? serverInfo.title || serverInfo.name : undefined,
 			serverInstructions: instructions,
-			serverIcons: serverInfo ? this._parseIcons(serverInfo) : undefined,
+			serverIcons: serverInfo ? this._parseIcons(serverInfo) : undefined
 		};
 	}
 
 	private _setServerMetadata(
 		nonce: string | undefined,
 		{ serverInfo, instructions, capabilities }: { serverInfo: MCP.Implementation; instructions: string | undefined; capabilities: MCP.ServerCapabilities },
-		tx: ITransaction | undefined,
+		tx: ITransaction | undefined
 	) {
 		const serverMetadata: StoredServerMetadata = this._toStoredMetadata(serverInfo, instructions);
 		this._serverMetadata.fromServerPromise.set(ObservablePromise.resolved({ nonce, data: serverMetadata }), tx);
@@ -1186,18 +1349,26 @@ export class McpServer extends Disposable implements IMcpServer {
 			return this._setServerPrompts(cacheNonce, promptsPromise, tx);
 		};
 
-		store.add(handler.onDidChangeToolList(() => {
-			this._logger.info('Tool list changed, refreshing tools...');
-			updateTools(undefined);
-		}));
+		store.add(
+			handler.onDidChangeToolList(() => {
+				this._logger.info('Tool list changed, refreshing tools...');
+				updateTools(undefined);
+			})
+		);
 
-		store.add(handler.onDidChangePromptList(() => {
-			this._logger.info('Prompts list changed, refreshing prompts...');
-			updatePrompts(undefined);
-		}));
+		store.add(
+			handler.onDidChangePromptList(() => {
+				this._logger.info('Prompts list changed, refreshing prompts...');
+				updatePrompts(undefined);
+			})
+		);
 
 		transaction(tx => {
-			this._setServerMetadata(cacheNonce, { serverInfo: handler.serverInfo, instructions: handler.serverInstructions, capabilities: handler.capabilities }, tx);
+			this._setServerMetadata(
+				cacheNonce,
+				{ serverInfo: handler.serverInfo, instructions: handler.serverInstructions, capabilities: handler.capabilities },
+				tx
+			);
 			updatePrompts(tx);
 			const toolUpdate = updateTools(tx);
 
@@ -1208,7 +1379,7 @@ export class McpServer extends Disposable implements IMcpServer {
 					supportsResources: !!handler.capabilities.resources,
 					toolCount: tools.data.length,
 					serverName: await hashMcpTelemetryValue(handler.serverInfo.name),
-					serverVersion: handler.serverInfo.version,
+					serverVersion: handler.serverInfo.version
 				});
 			});
 		});
@@ -1225,7 +1396,7 @@ class McpPrompt implements IMcpPrompt {
 
 	constructor(
 		private readonly _server: McpServer,
-		private readonly _definition: StoredMcpPrompt,
+		private readonly _definition: StoredMcpPrompt
 	) {
 		this.id = mcpPromptReplaceSpecialChars(this._server.definition.label + '.' + _definition.name);
 		this.name = _definition.name;
@@ -1241,19 +1412,31 @@ class McpPrompt implements IMcpPrompt {
 	}
 
 	async complete(argument: string, prefix: string, alreadyResolved: Record<string, string>, token?: CancellationToken): Promise<string[]> {
-		const result = await McpServer.callOn(this._server, h => h.complete({
-			ref: { type: 'ref/prompt', name: this._definition.name },
-			argument: { name: argument, value: prefix },
-			context: { arguments: alreadyResolved },
-		}, token), token);
+		const result = await McpServer.callOn(
+			this._server,
+			h =>
+				h.complete(
+					{
+						ref: { type: 'ref/prompt', name: this._definition.name },
+						argument: { name: argument, value: prefix },
+						context: { arguments: alreadyResolved }
+					},
+					token
+				),
+			token
+		);
 		return result.completion.values;
 	}
 }
 
 function encodeCapabilities(cap: MCP.ServerCapabilities): McpCapability {
 	let out = 0;
-	if (cap.logging) { out |= McpCapability.Logging; }
-	if (cap.completions) { out |= McpCapability.Completions; }
+	if (cap.logging) {
+		out |= McpCapability.Logging;
+	}
+	if (cap.completions) {
+		out |= McpCapability.Completions;
+	}
 	if (cap.prompts) {
 		out |= McpCapability.Prompts;
 		if (cap.prompts.listChanged) {
@@ -1279,115 +1462,154 @@ function encodeCapabilities(cap: MCP.ServerCapabilities): McpCapability {
 }
 
 export class McpTool implements IMcpTool {
-
 	readonly id: string;
 	readonly referenceName: string;
 	readonly icons: IMcpIcons;
 	readonly visibility: McpToolVisibility;
 
-	public get definition(): MCP.Tool { return this._definition; }
-	public get uiResourceUri(): string | undefined { return this._definition.uiResourceUri; }
+	public get definition(): MCP.Tool {
+		return this._definition;
+	}
+	public get uiResourceUri(): string | undefined {
+		return this._definition.uiResourceUri;
+	}
 
 	constructor(
 		private readonly _server: McpServer,
 		idPrefix: string,
 		private readonly _definition: ValidatedMcpTool,
-		@IMcpElicitationService private readonly _elicitationService: IMcpElicitationService,
+		@IMcpElicitationService private readonly _elicitationService: IMcpElicitationService
 	) {
 		this.referenceName = _definition.name.replaceAll('.', '_');
 		this.id = (idPrefix + _definition.name).replaceAll('.', '_').slice(0, McpToolName.MaxLength);
 		this.icons = McpIcons.fromStored(this._definition._icons);
-		this.visibility = _definition.visibility ?? (McpToolVisibility.Model | McpToolVisibility.App);
+		this.visibility = _definition.visibility ?? McpToolVisibility.Model | McpToolVisibility.App;
 	}
 
-	async call(params: Record<string, unknown>, context?: IMcpToolCallContext, token?: CancellationToken, requestMeta?: MCP.RequestMetaObject): Promise<MCP.CallToolResult> {
-		if (context) { this._server.runningToolCalls.add(context); }
+	async call(
+		params: Record<string, unknown>,
+		context?: IMcpToolCallContext,
+		token?: CancellationToken,
+		requestMeta?: MCP.RequestMetaObject
+	): Promise<MCP.CallToolResult> {
+		if (context) {
+			this._server.runningToolCalls.add(context);
+		}
 		try {
 			return await this._callWithProgress(params, undefined, context, requestMeta, token);
 		} finally {
-			if (context) { this._server.runningToolCalls.delete(context); }
+			if (context) {
+				this._server.runningToolCalls.delete(context);
+			}
 		}
 	}
 
-	async callWithProgress(params: Record<string, unknown>, progress: ToolProgress, context?: IMcpToolCallContext, token?: CancellationToken, requestMeta?: MCP.RequestMetaObject): Promise<MCP.CallToolResult> {
-		if (context) { this._server.runningToolCalls.add(context); }
+	async callWithProgress(
+		params: Record<string, unknown>,
+		progress: ToolProgress,
+		context?: IMcpToolCallContext,
+		token?: CancellationToken,
+		requestMeta?: MCP.RequestMetaObject
+	): Promise<MCP.CallToolResult> {
+		if (context) {
+			this._server.runningToolCalls.add(context);
+		}
 		try {
 			return await this._callWithProgress(params, progress, context, requestMeta, token);
 		} finally {
-			if (context) { this._server.runningToolCalls.delete(context); }
+			if (context) {
+				this._server.runningToolCalls.delete(context);
+			}
 		}
 	}
 
-	_callWithProgress(params: Record<string, unknown>, progress: ToolProgress | undefined, context: IMcpToolCallContext | undefined, requestMeta: MCP.RequestMetaObject | undefined, token = CancellationToken.None, allowRetry = true): Promise<MCP.CallToolResult> {
+	_callWithProgress(
+		params: Record<string, unknown>,
+		progress: ToolProgress | undefined,
+		context: IMcpToolCallContext | undefined,
+		requestMeta: MCP.RequestMetaObject | undefined,
+		token = CancellationToken.None,
+		allowRetry = true
+	): Promise<MCP.CallToolResult> {
 		// serverToolName is always set now, but older cache entries (from 1.99-Insiders) may not have it.
 		const name = this._definition.serverToolName ?? this._definition.name;
 		const progressToken = progress ? generateUuid() : undefined;
 		const store = new DisposableStore();
 
-		return McpServer.callOn(this._server, async h => {
-			if (progress) {
-				store.add(h.onDidReceiveProgressNotification((e) => {
-					if (e.params.progressToken === progressToken) {
-						progress.report({
-							message: e.params.message,
-							progress: e.params.total !== undefined && e.params.progress !== undefined ? e.params.progress / e.params.total : undefined,
-						});
+		return McpServer.callOn(
+			this._server,
+			async h => {
+				if (progress) {
+					store.add(
+						h.onDidReceiveProgressNotification(e => {
+							if (e.params.progressToken === progressToken) {
+								progress.report({
+									message: e.params.message,
+									progress: e.params.total !== undefined && e.params.progress !== undefined ? e.params.progress / e.params.total : undefined
+								});
+							}
+						})
+					);
+				}
+
+				const meta: MCP.RequestMetaObject = { ...requestMeta };
+				if (progressToken) {
+					meta.progressToken = progressToken;
+				}
+				if (context?.chatSessionResource) {
+					meta['vscode.conversationId'] = chatSessionResourceToId(context.chatSessionResource);
+				}
+				if (context?.chatRequestId) {
+					meta['vscode.requestId'] = context.chatRequestId;
+				}
+				// Propagate W3C trace context to the MCP server (MCP SEP-414) so server-side
+				// spans can be correlated with the client trace.
+				if (context?.traceparent) {
+					meta.traceparent = context.traceparent;
+					if (context.tracestate) {
+						meta.tracestate = context.tracestate;
 					}
-				}));
-			}
-
-			const meta: MCP.RequestMetaObject = { ...requestMeta };
-			if (progressToken) {
-				meta.progressToken = progressToken;
-			}
-			if (context?.chatSessionResource) {
-				meta['vscode.conversationId'] = chatSessionResourceToId(context.chatSessionResource);
-			}
-			if (context?.chatRequestId) {
-				meta['vscode.requestId'] = context.chatRequestId;
-			}
-			// Propagate W3C trace context to the MCP server (MCP SEP-414) so server-side
-			// spans can be correlated with the client trace.
-			if (context?.traceparent) {
-				meta.traceparent = context.traceparent;
-				if (context.tracestate) {
-					meta.tracestate = context.tracestate;
-				}
-			}
-
-			const taskHint = this._definition.execution?.taskSupport;
-			const serverSupportsTasksForTools = h.capabilities.tasks?.requests?.tools?.call !== undefined;
-			const shouldUseTask = serverSupportsTasksForTools && (taskHint === 'required' || taskHint === 'optional');
-
-			try {
-				const result = await h.callTool({
-					name,
-					arguments: params,
-					task: shouldUseTask ? {} : undefined,
-					_meta: meta,
-				}, token, progress ? (message) => progress.report({ message }) : undefined);
-
-				// Wait for tools to refresh for dynamic servers (#261611)
-				await this._server.awaitToolRefresh();
-
-				return result;
-			} catch (err) {
-				// Handle URL elicitation required error
-				if (err instanceof MpcResponseError && err.code === MCP.URL_ELICITATION_REQUIRED && allowRetry) {
-					await this._handleElicitationErr(err, context, token);
-					return this._callWithProgress(params, progress, context, requestMeta, token, false);
 				}
 
-				const state = this._server.connectionState.get();
-				if (allowRetry && state.state === McpConnectionState.Kind.Error && state.shouldRetry) {
-					return this._callWithProgress(params, progress, context, requestMeta, token, false);
-				} else {
-					throw err;
+				const taskHint = this._definition.execution?.taskSupport;
+				const serverSupportsTasksForTools = h.capabilities.tasks?.requests?.tools?.call !== undefined;
+				const shouldUseTask = serverSupportsTasksForTools && (taskHint === 'required' || taskHint === 'optional');
+
+				try {
+					const result = await h.callTool(
+						{
+							name,
+							arguments: params,
+							task: shouldUseTask ? {} : undefined,
+							_meta: meta
+						},
+						token,
+						progress ? message => progress.report({ message }) : undefined
+					);
+
+					// Wait for tools to refresh for dynamic servers (#261611)
+					await this._server.awaitToolRefresh();
+
+					return result;
+				} catch (err) {
+					// Handle URL elicitation required error
+					if (err instanceof MpcResponseError && err.code === MCP.URL_ELICITATION_REQUIRED && allowRetry) {
+						await this._handleElicitationErr(err, context, token);
+						return this._callWithProgress(params, progress, context, requestMeta, token, false);
+					}
+
+					const state = this._server.connectionState.get();
+					if (allowRetry && state.state === McpConnectionState.Kind.Error && state.shouldRetry) {
+						return this._callWithProgress(params, progress, context, requestMeta, token, false);
+					} else {
+						throw err;
+					}
+				} finally {
+					store.dispose();
 				}
-			} finally {
-				store.dispose();
-			}
-		}, token);
+			},
+			token
+		);
 	}
 
 	private async _handleElicitationErr(err: MpcResponseError, context: IMcpToolCallContext | undefined, token: CancellationToken) {
@@ -1417,26 +1639,28 @@ export class McpTool implements IMcpTool {
 }
 
 function warnInvalidTools(instaService: IInstantiationService, serverName: string, errorText: string) {
-	instaService.invokeFunction((accessor) => {
+	instaService.invokeFunction(accessor => {
 		const notificationService = accessor.get(INotificationService);
 		const editorService = accessor.get(IEditorService);
 		notificationService.notify({
 			severity: Severity.Warning,
 			message: localize('mcpBadSchema', 'MCP server `{0}` has tools with invalid parameters which will be omitted.', serverName),
 			actions: {
-				primary: [{
-					class: undefined,
-					enabled: true,
-					id: 'mcpBadSchema.show',
-					tooltip: '',
-					label: localize('mcpBadSchema.show', 'Show'),
-					run: () => {
-						editorService.openEditor({
-							resource: undefined,
-							contents: errorText,
-						});
+				primary: [
+					{
+						class: undefined,
+						enabled: true,
+						id: 'mcpBadSchema.show',
+						tooltip: '',
+						label: localize('mcpBadSchema.show', 'Show'),
+						run: () => {
+							editorService.openEditor({
+								resource: undefined,
+								contents: errorText
+							});
+						}
 					}
-				}]
+				]
 			}
 		});
 	});
@@ -1454,7 +1678,7 @@ class McpResource implements IMcpResource {
 	constructor(
 		server: McpServer,
 		original: MCP.Resource,
-		public readonly icons: IMcpIcons,
+		public readonly icons: IMcpIcons
 	) {
 		this.mcpUri = original.uri;
 		this.title = original.title;
@@ -1476,7 +1700,7 @@ class McpResourceTemplate implements IMcpResourceTemplate {
 	constructor(
 		private readonly _server: McpServer,
 		private readonly _definition: MCP.ResourceTemplate,
-		public readonly icons: IMcpIcons,
+		public readonly icons: IMcpIcons
 	) {
 		this.name = _definition.name;
 		this.description = _definition.description;
@@ -1491,13 +1715,21 @@ class McpResourceTemplate implements IMcpResourceTemplate {
 	}
 
 	async complete(templatePart: string, prefix: string, alreadyResolved: Record<string, string | string[]>, token?: CancellationToken): Promise<string[]> {
-		const result = await McpServer.callOn(this._server, h => h.complete({
-			ref: { type: 'ref/resource', uri: this._definition.uriTemplate },
-			argument: { name: templatePart, value: prefix },
-			context: {
-				arguments: mapValues(alreadyResolved, v => Array.isArray(v) ? v.join('/') : v),
-			},
-		}, token), token);
+		const result = await McpServer.callOn(
+			this._server,
+			h =>
+				h.complete(
+					{
+						ref: { type: 'ref/resource', uri: this._definition.uriTemplate },
+						argument: { name: templatePart, value: prefix },
+						context: {
+							arguments: mapValues(alreadyResolved, v => (Array.isArray(v) ? v.join('/') : v))
+						}
+					},
+					token
+				),
+			token
+		);
 		return result.completion.values;
 	}
 }

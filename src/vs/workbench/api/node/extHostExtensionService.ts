@@ -28,7 +28,6 @@ import { markNodeCompileCacheReady } from '../../../base/node/nodeCompileCache.j
 const require = nodeModule.createRequire(import.meta.url);
 
 class NodeModuleRequireInterceptor extends RequireInterceptor {
-
 	private static _createDataUri(scriptContent: string): string {
 		return `data:text/javascript;base64,${Buffer.from(scriptContent).toString('base64')}`;
 	}
@@ -50,11 +49,9 @@ class NodeModuleRequireInterceptor extends RequireInterceptor {
 			if (!that._factories.has(request)) {
 				return originalLoad.apply(this, arguments);
 			}
-			return that._factories.get(request)!.load(
-				request,
-				URI.file(realpathSync(parent.filename)),
-				request => originalLoad.apply(this, [request, parent, isMain])
-			);
+			return that._factories
+				.get(request)!
+				.load(request, URI.file(realpathSync(parent.filename)), request => originalLoad.apply(this, [request, parent, isMain]));
 		};
 
 		const originalLookup = node_module._resolveLookupPaths;
@@ -112,7 +109,9 @@ class NodeModuleRequireInterceptor extends RequireInterceptor {
 
 			// Get or create the API instance. The interface is per extension and extensions are
 			// looked up by the uri (e.data.url) and path containment.
-			const apiInstance = apiModuleFactory.load('_not_used', uri, () => { throw new Error('CANNOT LOAD MODULE from here.'); });
+			const apiInstance = apiModuleFactory.load('_not_used', uri, () => {
+				throw new Error('CANNOT LOAD MODULE from here.');
+			});
 			let key = apiInstances.get(apiInstance);
 			if (!key) {
 				key = generateUuid();
@@ -122,7 +121,9 @@ class NodeModuleRequireInterceptor extends RequireInterceptor {
 			// Create and cache a data-url which is the import script for the API instance
 			let scriptDataUrlSrc = apiImportDataUrl.get(key);
 			if (!scriptDataUrlSrc) {
-				const jsCode = `const _vscodeInstance = globalThis.${NodeModuleRequireInterceptor._vscodeImportFnName}('${key}');\n\n${Object.keys(apiInstance).map((name => `export const ${name} = _vscodeInstance['${name}'];`)).join('\n')}`;
+				const jsCode = `const _vscodeInstance = globalThis.${NodeModuleRequireInterceptor._vscodeImportFnName}('${key}');\n\n${Object.keys(apiInstance)
+					.map(name => `export const ${name} = _vscodeInstance['${name}'];`)
+					.join('\n')}`;
 				scriptDataUrlSrc = NodeModuleRequireInterceptor._createDataUri(jsCode);
 				apiImportDataUrl.set(key, scriptDataUrlSrc);
 			}
@@ -136,16 +137,15 @@ class NodeModuleRequireInterceptor extends RequireInterceptor {
 				const otherUrl = lookup(context.parentURL);
 				return {
 					url: otherUrl,
-					shortCircuit: true,
+					shortCircuit: true
 				};
-			},
+			}
 		});
 		this._store.add(toDisposable(() => hooks.deregister()));
 	}
 }
 
 export class ExtHostExtensionService extends AbstractExtHostExtensionService {
-
 	readonly extensionRuntime = ExtensionRuntime.Node;
 
 	protected async _beforeAlmostReadyToRunExtensions(): Promise<void> {
@@ -171,7 +171,8 @@ export class ExtHostExtensionService extends AbstractExtHostExtensionService {
 		// `module._load` intercepts `require(...)`.
 		// Module loading tricks based on `module.registerHooks`.
 		// `module.registerHooks` is a generic interceptor that intercepts `require(...)`, `import ...`, and `import(...)`.
-		await this._store.add(this._instaService.createInstance(NodeModuleRequireInterceptor, extensionApiFactory, { mine: this._myRegistry, all: this._globalRegistry }))
+		await this._store
+			.add(this._instaService.createInstance(NodeModuleRequireInterceptor, extensionApiFactory, { mine: this._myRegistry, all: this._globalRegistry }))
 			.install();
 
 		performance.mark('code/extHost/didInitAPI');
@@ -186,7 +187,12 @@ export class ExtHostExtensionService extends AbstractExtHostExtensionService {
 		return extensionDescription.main;
 	}
 
-	private async _doLoadModule<T>(extension: IExtensionDescription | null, module: URI, activationTimesBuilder: ExtensionActivationTimesBuilder, mode: 'esm' | 'cjs'): Promise<T> {
+	private async _doLoadModule<T>(
+		extension: IExtensionDescription | null,
+		module: URI,
+		activationTimesBuilder: ExtensionActivationTimesBuilder,
+		mode: 'esm' | 'cjs'
+	): Promise<T> {
 		if (module.scheme !== Schemas.file) {
 			throw new Error(`Cannot load URI: '${module}', must be of file-scheme`);
 		}
@@ -216,11 +222,19 @@ export class ExtHostExtensionService extends AbstractExtHostExtensionService {
 		return r;
 	}
 
-	protected async _loadCommonJSModule<T>(extension: IExtensionDescription | null, module: URI, activationTimesBuilder: ExtensionActivationTimesBuilder): Promise<T> {
+	protected async _loadCommonJSModule<T>(
+		extension: IExtensionDescription | null,
+		module: URI,
+		activationTimesBuilder: ExtensionActivationTimesBuilder
+	): Promise<T> {
 		return this._doLoadModule<T>(extension, module, activationTimesBuilder, 'cjs');
 	}
 
-	protected async _loadESMModule<T>(extension: IExtensionDescription | null, module: URI, activationTimesBuilder: ExtensionActivationTimesBuilder): Promise<T> {
+	protected async _loadESMModule<T>(
+		extension: IExtensionDescription | null,
+		module: URI,
+		activationTimesBuilder: ExtensionActivationTimesBuilder
+	): Promise<T> {
 		return this._doLoadModule<T>(extension, module, activationTimesBuilder, 'esm');
 	}
 

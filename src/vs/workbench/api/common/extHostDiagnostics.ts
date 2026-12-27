@@ -20,7 +20,6 @@ import { IExtUri } from '../../../base/common/resources.js';
 import { ExtHostDocumentsAndEditors } from './extHostDocumentsAndEditors.js';
 
 export class DiagnosticCollection implements vscode.DiagnosticCollection {
-
 	readonly #proxy: MainThreadDiagnosticsShape | undefined;
 	readonly #onDidChangeDiagnostics: Emitter<readonly vscode.Uri[]>;
 	readonly #data: ResourceMap<vscode.Diagnostic[]>;
@@ -60,7 +59,6 @@ export class DiagnosticCollection implements vscode.DiagnosticCollection {
 	set(uri: vscode.Uri, diagnostics: ReadonlyArray<vscode.Diagnostic>): void;
 	set(entries: ReadonlyArray<[vscode.Uri, ReadonlyArray<vscode.Diagnostic>]>): void;
 	set(first: vscode.Uri | ReadonlyArray<[vscode.Uri, ReadonlyArray<vscode.Diagnostic>]>, diagnostics?: ReadonlyArray<vscode.Diagnostic>) {
-
 		if (!first) {
 			// this set-call is a clear-call
 			this.clear();
@@ -73,7 +71,6 @@ export class DiagnosticCollection implements vscode.DiagnosticCollection {
 		let toSync: vscode.Uri[] = [];
 
 		if (URI.isUri(first)) {
-
 			if (!diagnostics) {
 				// remove this entry
 				this.delete(first);
@@ -83,7 +80,6 @@ export class DiagnosticCollection implements vscode.DiagnosticCollection {
 			// update single row
 			this.#data.set(first, coalesce(diagnostics));
 			toSync = [first];
-
 		} else if (Array.isArray(first)) {
 			// update many rows
 			toSync = [];
@@ -130,7 +126,6 @@ export class DiagnosticCollection implements vscode.DiagnosticCollection {
 			let isTruncated = false;
 			const diagnostics = this.#data.get(uri);
 			if (diagnostics) {
-
 				// no more than N diagnostics per file
 				if (diagnostics.length > this._maxDiagnosticsPerFile) {
 					isTruncated = true;
@@ -150,7 +145,11 @@ export class DiagnosticCollection implements vscode.DiagnosticCollection {
 					// add 'signal' marker for showing omitted errors/warnings
 					marker.push({
 						severity: MarkerSeverity.Info,
-						message: localize({ key: 'limitHit', comment: ['amount of errors/warning skipped due to limits'] }, "Not showing {0} further errors and warnings.", diagnostics.length - this._maxDiagnosticsPerFile),
+						message: localize(
+							{ key: 'limitHit', comment: ['amount of errors/warning skipped due to limits'] },
+							'Not showing {0} further errors and warnings.',
+							diagnostics.length - this._maxDiagnosticsPerFile
+						),
 						startLineNumber: marker[marker.length - 1].startLineNumber,
 						startColumn: marker[marker.length - 1].startColumn,
 						endLineNumber: marker[marker.length - 1].endLineNumber,
@@ -232,7 +231,6 @@ export class DiagnosticCollection implements vscode.DiagnosticCollection {
 }
 
 export class ExtHostDiagnostics implements ExtHostDiagnosticsShape {
-
 	private static _idPool: number = 0;
 	private static readonly _maxDiagnosticsPerFile: number = 1000;
 	private static readonly _maxDiagnosticsTotal: number = 1.1 * this._maxDiagnosticsPerFile;
@@ -255,19 +253,23 @@ export class ExtHostDiagnostics implements ExtHostDiagnosticsShape {
 		mainContext: IMainContext,
 		@ILogService private readonly _logService: ILogService,
 		@IExtHostFileSystemInfo private readonly _fileSystemInfoService: IExtHostFileSystemInfo,
-		private readonly _extHostDocumentsAndEditors: ExtHostDocumentsAndEditors,
+		private readonly _extHostDocumentsAndEditors: ExtHostDocumentsAndEditors
 	) {
 		this._proxy = mainContext.getProxy(MainContext.MainThreadDiagnostics);
 	}
 
 	createDiagnosticCollection(extensionId: ExtensionIdentifier, name?: string): vscode.DiagnosticCollection {
-
 		const { _collections, _proxy, _onDidChangeDiagnostics, _logService, _fileSystemInfoService, _extHostDocumentsAndEditors } = this;
 
-		const loggingProxy = new class implements MainThreadDiagnosticsShape {
+		const loggingProxy = new (class implements MainThreadDiagnosticsShape {
 			$changeMany(owner: string, entries: IMarkerChange[]): void {
 				_proxy.$changeMany(owner, entries);
-				_logService.trace('[DiagnosticCollection] change many (extension, owner, uris)', extensionId.value, owner, entries.length === 0 ? 'CLEARING' : entries);
+				_logService.trace(
+					'[DiagnosticCollection] change many (extension, owner, uris)',
+					extensionId.value,
+					owner,
+					entries.length === 0 ? 'CLEARING' : entries
+				);
 			}
 			$clear(owner: string): void {
 				_proxy.$clear(owner);
@@ -276,8 +278,7 @@ export class ExtHostDiagnostics implements ExtHostDiagnosticsShape {
 			dispose(): void {
 				_proxy.dispose();
 			}
-		};
-
+		})();
 
 		let owner: string;
 		if (!name) {
@@ -292,14 +293,17 @@ export class ExtHostDiagnostics implements ExtHostDiagnosticsShape {
 			} while (_collections.has(owner));
 		}
 
-		const result = new class extends DiagnosticCollection {
+		const result = new (class extends DiagnosticCollection {
 			constructor() {
 				super(
-					name!, owner,
+					name!,
+					owner,
 					ExtHostDiagnostics._maxDiagnosticsTotal,
 					ExtHostDiagnostics._maxDiagnosticsPerFile,
 					uri => _extHostDocumentsAndEditors.getDocument(uri)?.version,
-					_fileSystemInfoService.extUri, loggingProxy, _onDidChangeDiagnostics
+					_fileSystemInfoService.extUri,
+					loggingProxy,
+					_onDidChangeDiagnostics
 				);
 				_collections.set(owner, this);
 			}
@@ -307,7 +311,7 @@ export class ExtHostDiagnostics implements ExtHostDiagnosticsShape {
 				super.dispose();
 				_collections.delete(owner);
 			}
-		};
+		})();
 
 		return result;
 	}
@@ -349,14 +353,17 @@ export class ExtHostDiagnostics implements ExtHostDiagnosticsShape {
 	private _mirrorCollection: vscode.DiagnosticCollection | undefined;
 
 	$acceptMarkersChange(data: [UriComponents, IMarkerData[]][]): void {
-
 		if (!this._mirrorCollection) {
 			const name = '_generated_mirror';
 			const collection = new DiagnosticCollection(
-				name, name,
-				Number.MAX_SAFE_INTEGER, Number.MAX_SAFE_INTEGER, // no limits because this collection is just a mirror of "sanitized" data
+				name,
+				name,
+				Number.MAX_SAFE_INTEGER,
+				Number.MAX_SAFE_INTEGER, // no limits because this collection is just a mirror of "sanitized" data
 				_uri => undefined,
-				this._fileSystemInfoService.extUri, undefined, this._onDidChangeDiagnostics
+				this._fileSystemInfoService.extUri,
+				undefined,
+				this._onDidChangeDiagnostics
 			);
 			this._collections.set(name, collection);
 			this._mirrorCollection = collection;

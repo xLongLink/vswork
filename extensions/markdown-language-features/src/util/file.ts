@@ -7,17 +7,7 @@ import * as vscode from 'vscode';
 import * as URI from 'vscode-uri';
 import { Schemes } from './schemes';
 
-export const markdownFileExtensions = Object.freeze<string[]>([
-	'md',
-	'mkd',
-	'mdwn',
-	'mdown',
-	'markdown',
-	'markdn',
-	'mdtxt',
-	'mdtext',
-	'workbook',
-]);
+export const markdownFileExtensions = Object.freeze<string[]>(['md', 'mkd', 'mdwn', 'mdown', 'markdown', 'markdn', 'mdtxt', 'mdtext', 'workbook']);
 
 export const markdownLanguageIds = ['markdown', 'prompt', 'instructions', 'chatagent', 'skill'];
 

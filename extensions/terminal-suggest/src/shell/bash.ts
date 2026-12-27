@@ -9,10 +9,7 @@ import { type ExecOptionsWithStringEncoding } from 'node:child_process';
 import { execHelper, getAliasesHelper } from './common';
 
 export async function getBashGlobals(options: ExecOptionsWithStringEncoding, existingCommands?: Set<string>): Promise<(string | ICompletionResource)[]> {
-	return [
-		...await getAliases(options),
-		...await getBuiltins(options, 'compgen -b', existingCommands)
-	];
+	return [...(await getAliases(options)), ...(await getBuiltins(options, 'compgen -b', existingCommands))];
 }
 
 async function getAliases(options: ExecOptionsWithStringEncoding): Promise<ICompletionResource[]> {
@@ -23,7 +20,7 @@ async function getAliases(options: ExecOptionsWithStringEncoding): Promise<IComp
 export async function getBuiltins(
 	options: ExecOptionsWithStringEncoding,
 	scriptToRun: string,
-	existingCommands?: Set<string>,
+	existingCommands?: Set<string>
 ): Promise<(string | ICompletionResource)[]> {
 	const compgenOutput = await execHelper(scriptToRun, options);
 	const filter = (cmd: string) => cmd && !existingCommands?.has(cmd);
@@ -43,7 +40,10 @@ export async function getBuiltins(
 				const helpOutput = (await execHelper(`help ${cmd}`, options))?.trim();
 				const helpLines = helpOutput?.split('\n');
 				//TODO: This still has some extra spaces in it
-				const outputDescription = helpLines.splice(1).map(line => line.trim()).join('');
+				const outputDescription = helpLines
+					.splice(1)
+					.map(line => line.trim())
+					.join('');
 				const args = helpLines?.[0]?.split(' ').slice(1).join(' ').trim();
 				const { detail, documentation, description } = generateDetailAndDocs(outputDescription, args);
 				completions.push({
@@ -52,7 +52,6 @@ export async function getBuiltins(
 					documentation: new vscode.MarkdownString(documentation),
 					kind: vscode.TerminalCompletionItemKind.Method
 				});
-
 			} catch (e) {
 				// Ignore errors
 				console.log(`Error getting info for ${e}`);
@@ -68,7 +67,8 @@ export async function getBuiltins(
 }
 
 export function generateDetailAndDocs(description?: string, args?: string): { detail?: string; documentation?: string; description?: string } {
-	let detail, documentation = '';
+	let detail,
+		documentation = '';
 	const firstSentence = (text: string): string => text.split('. ')[0] + '.';
 	if (description) {
 		description = firstSentence(description);

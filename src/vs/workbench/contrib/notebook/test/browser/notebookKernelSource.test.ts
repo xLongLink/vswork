@@ -32,24 +32,46 @@ suite('Notebook kernel source menu lifetime', () => {
 	setup(() => {
 		instantiationService = setupInstantiationService(disposables);
 		onWillRemoveNotebook = disposables.add(new Emitter<NotebookTextModel>());
-		instantiationService.stub(INotebookService, new class extends mock<INotebookService>() {
-			override readonly onDidAddNotebookDocument = Event.None;
-			override readonly onWillRemoveNotebookDocument = onWillRemoveNotebook.event;
-		});
+		instantiationService.stub(
+			INotebookService,
+			new (class extends mock<INotebookService>() {
+				override readonly onDidAddNotebookDocument = Event.None;
+				override readonly onWillRemoveNotebookDocument = onWillRemoveNotebook.event;
+			})()
+		);
 		commandResult = Promise.resolve();
-		const commandService = new class extends mock<ICommandService>() {
-			override executeCommand<T>(): Promise<T> { return commandResult as Promise<T>; }
-		};
-		instantiationService.stub(IMenuService, disposables.add(new MenuService(commandService, new MockKeybindingService(), disposables.add(new InMemoryStorageService()))));
+		const commandService = new (class extends mock<ICommandService>() {
+			override executeCommand<T>(): Promise<T> {
+				return commandResult as Promise<T>;
+			}
+		})();
+		instantiationService.stub(
+			IMenuService,
+			disposables.add(new MenuService(commandService, new MockKeybindingService(), disposables.add(new InMemoryStorageService())))
+		);
 		contextKeyService = instantiationService.get(IContextKeyService);
 		service = disposables.add(instantiationService.createInstance(NotebookKernelService));
-		disposables.add(MenuRegistry.appendMenuItem(MenuId.NotebookKernelSource, { command: { id: 'test.notebookSource', title: 'Test Kernel', precondition: ContextKeyExpr.equals('testNotebookKernelEnabled', true) } }));
+		disposables.add(
+			MenuRegistry.appendMenuItem(MenuId.NotebookKernelSource, {
+				command: { id: 'test.notebookSource', title: 'Test Kernel', precondition: ContextKeyExpr.equals('testNotebookKernelEnabled', true) }
+			})
+		);
 	});
 
 	function createNotebook(path = 'closed'): NotebookTextModel {
-		return instantiationService.createInstance(NotebookTextModel, 'test-notebook', URI.parse(`test:///${path}`), [], {}, {
-			transientOutputs: false, transientCellMetadata: {}, transientDocumentMetadata: {}, cellContentMetadata: {}
-		});
+		return instantiationService.createInstance(
+			NotebookTextModel,
+			'test-notebook',
+			URI.parse(`test:///${path}`),
+			[],
+			{},
+			{
+				transientOutputs: false,
+				transientCellMetadata: {},
+				transientDocumentMetadata: {},
+				cellContentMetadata: {}
+			}
+		);
 	}
 
 	function closeNotebook(notebook: NotebookTextModel): void {
@@ -77,7 +99,10 @@ suite('Notebook kernel source menu lifetime', () => {
 		try {
 			const actions = service.getSourceActions(notebook, contextKeyService);
 			actions.length = 0;
-			assert.deepStrictEqual(service.getSourceActions(notebook, contextKeyService).map(source => source.action.id), ['test.notebookSource']);
+			assert.deepStrictEqual(
+				service.getSourceActions(notebook, contextKeyService).map(source => source.action.id),
+				['test.notebookSource']
+			);
 		} finally {
 			closeNotebook(notebook);
 		}
@@ -108,13 +133,18 @@ suite('Notebook kernel source menu lifetime', () => {
 		disposables.add(oldAction.onDidChangeState(() => updates++));
 		try {
 			const refreshed = Event.toPromise(service.onDidChangeSourceActions);
-			disposables.add(MenuRegistry.appendMenuItem(MenuId.NotebookKernelSource, { command: { id: 'test.anotherNotebookSource', title: 'Another Kernel' } }));
+			disposables.add(
+				MenuRegistry.appendMenuItem(MenuId.NotebookKernelSource, { command: { id: 'test.anotherNotebookSource', title: 'Another Kernel' } })
+			);
 			await refreshed;
 			await oldAction.runAction();
-			assert.deepStrictEqual({
-				updates,
-				hasNewAction: service.getSourceActions(notebook, contextKeyService).some(source => source.action.id === 'test.anotherNotebookSource')
-			}, { updates: 0, hasNewAction: true });
+			assert.deepStrictEqual(
+				{
+					updates,
+					hasNewAction: service.getSourceActions(notebook, contextKeyService).some(source => source.action.id === 'test.anotherNotebookSource')
+				},
+				{ updates: 0, hasNewAction: true }
+			);
 		} finally {
 			closeNotebook(notebook);
 		}

@@ -69,7 +69,7 @@ export function resolveRemoteAgentHostEntryAuthority(entry: IRemoteAgentHostEntr
  */
 export function resolveRemoteAgentHostTrustAuthorities(
 	entry: IRemoteAgentHostEntry,
-	allEntries?: readonly IRemoteAgentHostEntry[],
+	allEntries?: readonly IRemoteAgentHostEntry[]
 ): IRemoteAgentHostTrustAuthorities | undefined {
 	if (entry.connection.type === RemoteAgentHostEntryType.Tunnel) {
 		const { tunnelId, clusterId, label } = entry.connection;
@@ -99,7 +99,7 @@ export function resolveRemoteAgentHostTrustAuthorities(
 
 function isTunnelLabelUnambiguous(
 	connection: { readonly tunnelId: string; readonly clusterId: string; readonly label?: string },
-	allEntries: readonly IRemoteAgentHostEntry[],
+	allEntries: readonly IRemoteAgentHostEntry[]
 ): boolean {
 	if (!connection.label) {
 		return false;
@@ -198,7 +198,7 @@ function parseSSHRemoteAuthority(remoteAuthority: string): ISSHRemoteAuthority |
 		return undefined;
 	}
 	const host = remoteAuthority.slice('ssh-remote+'.length);
-	return host ? readSSHAuthorityObject(host) ?? parseSSHHostString(host) : undefined;
+	return host ? (readSSHAuthorityObject(host) ?? parseSSHHostString(host)) : undefined;
 }
 
 function readSSHAuthorityObject(host: string): ISSHRemoteAuthority | undefined {
@@ -210,7 +210,7 @@ function readSSHAuthorityObject(host: string): ISSHRemoteAuthority | undefined {
 		return {
 			hostName: value.hostName,
 			user: typeof value.user === 'string' && value.user ? value.user : undefined,
-			port: typeof value.port === 'number' ? value.port : undefined,
+			port: typeof value.port === 'number' ? value.port : undefined
 		};
 	} catch {
 		// Plain host names are not hex-encoded JSON.
@@ -221,7 +221,7 @@ function readSSHAuthorityObject(host: string): ISSHRemoteAuthority | undefined {
 /** Mirrors `HostInfo.fromString` of Remote - SSH. An address with more than one colon is an IPv6 address. */
 function parseSSHHostString(host: string): ISSHRemoteAuthority {
 	const { user, address = host } = /^(?:(?<user>.*)@)?(?<address>.+?)$/.exec(host)?.groups ?? {};
-	const toPort = (port: string | undefined) => port ? parseInt(port, 10) : undefined;
+	const toPort = (port: string | undefined) => (port ? parseInt(port, 10) : undefined);
 	const bracketed = /^\[(?<hostName>.+?)\](?::(?<port>\d+))?$/.exec(address)?.groups;
 	if (bracketed) {
 		return { hostName: bracketed.hostName, user: user || undefined, port: toPort(bracketed.port) };

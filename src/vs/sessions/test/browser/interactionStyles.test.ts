@@ -25,7 +25,7 @@ suite('Sessions Interaction Styles', () => {
 			'--vscode-list-activeSelectionForeground: #ffffff',
 			'--vscode-contrastActiveBorder: #556677',
 			'--vscode-focusBorder: #778899',
-			'--vscode-list-focusOutline: #99aabb',
+			'--vscode-list-focusOutline: #99aabb'
 		].join(';');
 		store.add(toDisposable(() => root.remove()));
 		return root;
@@ -45,7 +45,7 @@ suite('Sessions Interaction Styles', () => {
 			outlineColor: hasOutline ? style.outlineColor : 'none',
 			outlineOffset: style.outlineOffset,
 			outlineStyle: style.outlineStyle,
-			outlineWidth: hasOutline ? style.outlineWidth : '0px',
+			outlineWidth: hasOutline ? style.outlineWidth : '0px'
 		};
 	}
 
@@ -58,7 +58,10 @@ suite('Sessions Interaction Styles', () => {
 		const toolbarFocusHover = append(root, $('.agent-sessions-interactive.focus-visible.hovered'));
 		const listFocusHover = append(root, $('.agent-sessions-interactive.agent-sessions-interactive-list.focus-visible.hovered'));
 		const borderedFocus = append(root, $('.agent-sessions-interactive.agent-sessions-interactive-list.agent-sessions-interactive-bordered.focus-visible'));
-		const borderedFocusHover = append(root, $('.agent-sessions-interactive.agent-sessions-interactive-list.agent-sessions-interactive-bordered.focus-visible.hovered'));
+		const borderedFocusHover = append(
+			root,
+			$('.agent-sessions-interactive.agent-sessions-interactive-list.agent-sessions-interactive-bordered.focus-visible.hovered')
+		);
 		const disabledHover = append(root, $('.agent-sessions-interactive.hovered.disabled'));
 		const pressedHover = append(root, $('.agent-sessions-interactive.hovered', { 'aria-pressed': 'true' }));
 		const expandedListHover = append(root, $('.agent-sessions-interactive.agent-sessions-interactive-list.hovered', { 'aria-expanded': 'true' }));
@@ -71,137 +74,140 @@ suite('Sessions Interaction Styles', () => {
 		openDetails.open = true;
 		const openSummary = append(openDetails, $('summary.agent-sessions-interactive.agent-sessions-interactive-bordered.hovered'));
 
-		assert.deepStrictEqual({
-			toolbarHover: getInteractionStyles(toolbarHover),
-			listHover: getInteractionStyles(listHover),
-			toolbarFocus: getInteractionStyles(toolbarFocus),
-			listFocus: getInteractionStyles(listFocus),
-			toolbarFocusHover: getInteractionStyles(toolbarFocusHover),
-			listFocusHover: getInteractionStyles(listFocusHover),
-			borderedFocus: getInteractionStyles(borderedFocus),
-			borderedFocusHover: getInteractionStyles(borderedFocusHover),
-			disabledHover: getInteractionStyles(disabledHover),
-			pressedHover: getInteractionStyles(pressedHover),
-			expandedListHover: getInteractionStyles(expandedListHover),
-			buttonHover: getInteractionStyles(buttonHover),
-			buttonExpandedHover: getInteractionStyles(buttonExpandedHover),
-			buttonFocusHover: getInteractionStyles(buttonFocusHover),
-			closedSummary: getInteractionStyles(closedSummary),
-			openSummary: getInteractionStyles(openSummary),
-		}, {
-			toolbarHover: {
-				background: 'rgb(17, 34, 51)',
-				outlineColor: 'rgb(68, 85, 102)',
-				outlineOffset: '-1px',
-				outlineStyle: 'dashed',
-				outlineWidth: '1px',
+		assert.deepStrictEqual(
+			{
+				toolbarHover: getInteractionStyles(toolbarHover),
+				listHover: getInteractionStyles(listHover),
+				toolbarFocus: getInteractionStyles(toolbarFocus),
+				listFocus: getInteractionStyles(listFocus),
+				toolbarFocusHover: getInteractionStyles(toolbarFocusHover),
+				listFocusHover: getInteractionStyles(listFocusHover),
+				borderedFocus: getInteractionStyles(borderedFocus),
+				borderedFocusHover: getInteractionStyles(borderedFocusHover),
+				disabledHover: getInteractionStyles(disabledHover),
+				pressedHover: getInteractionStyles(pressedHover),
+				expandedListHover: getInteractionStyles(expandedListHover),
+				buttonHover: getInteractionStyles(buttonHover),
+				buttonExpandedHover: getInteractionStyles(buttonExpandedHover),
+				buttonFocusHover: getInteractionStyles(buttonFocusHover),
+				closedSummary: getInteractionStyles(closedSummary),
+				openSummary: getInteractionStyles(openSummary)
 			},
-			listHover: {
-				background: 'rgb(34, 51, 68)',
-				outlineColor: 'rgb(85, 102, 119)',
-				outlineOffset: '-1px',
-				outlineStyle: 'dashed',
-				outlineWidth: '1px',
-			},
-			toolbarFocus: {
-				background: 'rgba(0, 0, 0, 0)',
-				outlineColor: 'rgb(119, 136, 153)',
-				outlineOffset: '-1px',
-				outlineStyle: 'solid',
-				outlineWidth: '1px',
-			},
-			listFocus: {
-				background: 'rgba(0, 0, 0, 0)',
-				outlineColor: 'rgb(153, 170, 187)',
-				outlineOffset: '-1px',
-				outlineStyle: 'solid',
-				outlineWidth: '1px',
-			},
-			toolbarFocusHover: {
-				background: 'rgba(0, 0, 0, 0)',
-				outlineColor: 'rgb(119, 136, 153)',
-				outlineOffset: '-1px',
-				outlineStyle: 'solid',
-				outlineWidth: '1px',
-			},
-			listFocusHover: {
-				background: 'rgba(0, 0, 0, 0)',
-				outlineColor: 'rgb(153, 170, 187)',
-				outlineOffset: '-1px',
-				outlineStyle: 'solid',
-				outlineWidth: '1px',
-			},
-			borderedFocus: {
-				background: 'rgba(0, 0, 0, 0)',
-				outlineColor: 'rgb(153, 170, 187)',
-				outlineOffset: '-2px',
-				outlineStyle: 'solid',
-				outlineWidth: '2px',
-			},
-			borderedFocusHover: {
-				background: 'rgba(0, 0, 0, 0)',
-				outlineColor: 'rgb(153, 170, 187)',
-				outlineOffset: '-2px',
-				outlineStyle: 'solid',
-				outlineWidth: '2px',
-			},
-			disabledHover: {
-				background: 'rgba(0, 0, 0, 0)',
-				outlineColor: 'none',
-				outlineOffset: '0px',
-				outlineStyle: 'none',
-				outlineWidth: '0px',
-			},
-			pressedHover: {
-				background: 'rgba(0, 0, 0, 0)',
-				outlineColor: 'rgb(85, 102, 119)',
-				outlineOffset: '-1px',
-				outlineStyle: 'solid',
-				outlineWidth: '1px',
-			},
-			expandedListHover: {
-				background: 'rgb(34, 51, 68)',
-				outlineColor: 'rgb(85, 102, 119)',
-				outlineOffset: '-1px',
-				outlineStyle: 'solid',
-				outlineWidth: '1px',
-			},
-			buttonHover: {
-				background: 'rgba(0, 0, 0, 0)',
-				outlineColor: 'rgb(85, 102, 119)',
-				outlineOffset: '-1px',
-				outlineStyle: 'dashed',
-				outlineWidth: '1px',
-			},
-			buttonExpandedHover: {
-				background: 'rgba(0, 0, 0, 0)',
-				outlineColor: 'rgb(85, 102, 119)',
-				outlineOffset: '-1px',
-				outlineStyle: 'solid',
-				outlineWidth: '1px',
-			},
-			buttonFocusHover: {
-				background: 'rgba(0, 0, 0, 0)',
-				outlineColor: 'rgb(119, 136, 153)',
-				outlineOffset: '-1px',
-				outlineStyle: 'solid',
-				outlineWidth: '1px',
-			},
-			closedSummary: {
-				background: 'rgb(17, 34, 51)',
-				outlineColor: 'rgb(68, 85, 102)',
-				outlineOffset: '-1px',
-				outlineStyle: 'dashed',
-				outlineWidth: '1px',
-			},
-			openSummary: {
-				background: 'rgb(17, 34, 51)',
-				outlineColor: 'rgb(85, 102, 119)',
-				outlineOffset: '-1px',
-				outlineStyle: 'solid',
-				outlineWidth: '1px',
-			},
-		});
+			{
+				toolbarHover: {
+					background: 'rgb(17, 34, 51)',
+					outlineColor: 'rgb(68, 85, 102)',
+					outlineOffset: '-1px',
+					outlineStyle: 'dashed',
+					outlineWidth: '1px'
+				},
+				listHover: {
+					background: 'rgb(34, 51, 68)',
+					outlineColor: 'rgb(85, 102, 119)',
+					outlineOffset: '-1px',
+					outlineStyle: 'dashed',
+					outlineWidth: '1px'
+				},
+				toolbarFocus: {
+					background: 'rgba(0, 0, 0, 0)',
+					outlineColor: 'rgb(119, 136, 153)',
+					outlineOffset: '-1px',
+					outlineStyle: 'solid',
+					outlineWidth: '1px'
+				},
+				listFocus: {
+					background: 'rgba(0, 0, 0, 0)',
+					outlineColor: 'rgb(153, 170, 187)',
+					outlineOffset: '-1px',
+					outlineStyle: 'solid',
+					outlineWidth: '1px'
+				},
+				toolbarFocusHover: {
+					background: 'rgba(0, 0, 0, 0)',
+					outlineColor: 'rgb(119, 136, 153)',
+					outlineOffset: '-1px',
+					outlineStyle: 'solid',
+					outlineWidth: '1px'
+				},
+				listFocusHover: {
+					background: 'rgba(0, 0, 0, 0)',
+					outlineColor: 'rgb(153, 170, 187)',
+					outlineOffset: '-1px',
+					outlineStyle: 'solid',
+					outlineWidth: '1px'
+				},
+				borderedFocus: {
+					background: 'rgba(0, 0, 0, 0)',
+					outlineColor: 'rgb(153, 170, 187)',
+					outlineOffset: '-2px',
+					outlineStyle: 'solid',
+					outlineWidth: '2px'
+				},
+				borderedFocusHover: {
+					background: 'rgba(0, 0, 0, 0)',
+					outlineColor: 'rgb(153, 170, 187)',
+					outlineOffset: '-2px',
+					outlineStyle: 'solid',
+					outlineWidth: '2px'
+				},
+				disabledHover: {
+					background: 'rgba(0, 0, 0, 0)',
+					outlineColor: 'none',
+					outlineOffset: '0px',
+					outlineStyle: 'none',
+					outlineWidth: '0px'
+				},
+				pressedHover: {
+					background: 'rgba(0, 0, 0, 0)',
+					outlineColor: 'rgb(85, 102, 119)',
+					outlineOffset: '-1px',
+					outlineStyle: 'solid',
+					outlineWidth: '1px'
+				},
+				expandedListHover: {
+					background: 'rgb(34, 51, 68)',
+					outlineColor: 'rgb(85, 102, 119)',
+					outlineOffset: '-1px',
+					outlineStyle: 'solid',
+					outlineWidth: '1px'
+				},
+				buttonHover: {
+					background: 'rgba(0, 0, 0, 0)',
+					outlineColor: 'rgb(85, 102, 119)',
+					outlineOffset: '-1px',
+					outlineStyle: 'dashed',
+					outlineWidth: '1px'
+				},
+				buttonExpandedHover: {
+					background: 'rgba(0, 0, 0, 0)',
+					outlineColor: 'rgb(85, 102, 119)',
+					outlineOffset: '-1px',
+					outlineStyle: 'solid',
+					outlineWidth: '1px'
+				},
+				buttonFocusHover: {
+					background: 'rgba(0, 0, 0, 0)',
+					outlineColor: 'rgb(119, 136, 153)',
+					outlineOffset: '-1px',
+					outlineStyle: 'solid',
+					outlineWidth: '1px'
+				},
+				closedSummary: {
+					background: 'rgb(17, 34, 51)',
+					outlineColor: 'rgb(68, 85, 102)',
+					outlineOffset: '-1px',
+					outlineStyle: 'dashed',
+					outlineWidth: '1px'
+				},
+				openSummary: {
+					background: 'rgb(17, 34, 51)',
+					outlineColor: 'rgb(85, 102, 119)',
+					outlineOffset: '-1px',
+					outlineStyle: 'solid',
+					outlineWidth: '1px'
+				}
+			}
+		);
 	});
 
 	test('expanded list controls retain normal-theme hover feedback', () => {

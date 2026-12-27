@@ -13,11 +13,7 @@ import { IPromptsService } from '../../../../workbench/contrib/chat/common/promp
  * Harnesses are provided by chat session providers and AHP remote servers.
  */
 export class SessionsCustomizationHarnessService extends CustomizationHarnessServiceBase {
-
-	constructor(
-		@IPromptsService promptsService: IPromptsService,
-		@IActiveChatSessionService activeChatSessionService: IActiveChatSessionService,
-	) {
+	constructor(@IPromptsService promptsService: IPromptsService, @IActiveChatSessionService activeChatSessionService: IActiveChatSessionService) {
 		super([], '', promptsService, activeChatSessionService.activeContext);
 	}
 }

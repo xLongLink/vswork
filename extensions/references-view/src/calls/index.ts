@@ -9,12 +9,14 @@ import { ContextKey } from '../utils';
 import { CallItem, CallsDirection, CallsTreeInput } from './model';
 
 export function register(tree: SymbolsTree, context: vscode.ExtensionContext): void {
-
 	const direction = new RichCallsDirection(context.workspaceState, CallsDirection.Incoming);
 
 	function showCallHierarchy() {
 		if (vscode.window.activeTextEditor) {
-			const input = new CallsTreeInput(new vscode.Location(vscode.window.activeTextEditor.document.uri, vscode.window.activeTextEditor.selection.active), direction.value);
+			const input = new CallsTreeInput(
+				new vscode.Location(vscode.window.activeTextEditor.document.uri, vscode.window.activeTextEditor.selection.active),
+				direction.value
+			);
 			tree.setInput(input);
 		}
 	}
@@ -49,14 +51,13 @@ function removeCallItem(item: CallItem | unknown): void {
 }
 
 class RichCallsDirection {
-
 	private static _key = 'references-view.callHierarchyMode';
 
 	private _ctxMode = new ContextKey<'showIncoming' | 'showOutgoing'>('references-view.callHierarchyMode');
 
 	constructor(
 		private _mem: vscode.Memento,
-		private _value: CallsDirection = CallsDirection.Outgoing,
+		private _value: CallsDirection = CallsDirection.Outgoing
 	) {
 		const raw = _mem.get<number>(RichCallsDirection._key);
 		if (typeof raw === 'number' && raw >= 0 && raw <= 1) {

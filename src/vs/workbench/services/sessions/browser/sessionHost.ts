@@ -29,7 +29,7 @@ export const enum SessionHostKind {
 	/** A chat input composer outside a session view. */
 	Composer = 'composer',
 	/** The automation dialog. */
-	AutomationDialog = 'automationDialog',
+	AutomationDialog = 'automationDialog'
 }
 
 /** What a host shows. */
@@ -132,7 +132,7 @@ export const IFocusedSessionHostService = createDecorator<IFocusedSessionHostSer
 export function getFocusedSessionChatSource(focusedSessionHostService: IFocusedSessionHostService): ISessionChatSource {
 	return {
 		session: derived(reader => focusedSessionHostService.focusedHost.read(reader).session.read(reader)),
-		chat: derived(reader => focusedSessionHostService.focusedHost.read(reader).chat.read(reader)),
+		chat: derived(reader => focusedSessionHostService.focusedHost.read(reader).chat.read(reader))
 	};
 }
 
@@ -162,7 +162,12 @@ export interface ISessionGridPanes {
  * and a detached pane of another chat of the session, the window's active pane (the grid's, or the one that shows the
  * window's chat), else the one that is not a detached pane. `undefined` when none does, or none of these settles it.
  */
-export function getHostOfSession(sessionHostService: ISessionHostService, gridPanes: ISessionGridPanes, sessionResource: URI, preferredWindowHost: ISessionHost | undefined): ISessionHost | undefined {
+export function getHostOfSession(
+	sessionHostService: ISessionHostService,
+	gridPanes: ISessionGridPanes,
+	sessionResource: URI,
+	preferredWindowHost: ISessionHost | undefined
+): ISessionHost | undefined {
 	const hosts = sessionHostService.getHostsOfSession(sessionResource);
 	if (hosts.length <= 1) {
 		return hosts[0];
@@ -171,9 +176,10 @@ export function getHostOfSession(sessionHostService: ISessionHostService, gridPa
 	if (inWindow.length <= 1) {
 		return inWindow[0];
 	}
-	const isActive = (host: ISessionHost) => preferredWindowHost?.kind === SessionHostKind.MainWindow
-		? gridPanes.isActivePane(host)
-		: isEqual(host.chatResource.get(), preferredWindowHost?.chatResource.get());
+	const isActive = (host: ISessionHost) =>
+		preferredWindowHost?.kind === SessionHostKind.MainWindow
+			? gridPanes.isActivePane(host)
+			: isEqual(host.chatResource.get(), preferredWindowHost?.chatResource.get());
 	const active = inWindow.filter(isActive);
 	if (active.length === 1) {
 		return active[0];
@@ -208,7 +214,7 @@ export function getMainWindowHost(sessionHostService: ISessionHostService): ISes
  * grid's host, the instance the sessions service owns, not another one. Its constructor returns that instance; it has no
  * state of its own. The grid host is not disposable, so disposing the services disposes nothing twice.
  */
-export interface MainWindowSessionHost extends ISessionHost { }
+export interface MainWindowSessionHost extends ISessionHost {}
 export class MainWindowSessionHost {
 	constructor(@ISessionHostService sessionHostService: ISessionHostService) {
 		return getMainWindowHost(sessionHostService);
@@ -250,7 +256,11 @@ export function createHostMenuOptions(host: ISessionHost): { readonly arg: ISess
  * menus, such as the chat input's, that act on the host show only there, and not in chat inputs outside session hosts,
  * such as Quick Chat's.
  */
-export const InSessionHostScopeContext = new RawContextKey<boolean>('inSessionHostScope', false, localize('inSessionHostScope', "Whether the context is that of a session host's scope."));
+export const InSessionHostScopeContext = new RawContextKey<boolean>(
+	'inSessionHostScope',
+	false,
+	localize('inSessionHostScope', "Whether the context is that of a session host's scope.")
+);
 
 /**
  * The services of the scope of `host`, with `contextKeyService` as its context: binds {@link InSessionHostScopeContext}
@@ -333,9 +343,12 @@ export class SessionHost implements ISessionHost {
 		this.chat = derived(this, reader => {
 			const content = this.content.read(reader);
 			switch (content.kind) {
-				case 'chat': return content.chat;
-				case 'newSession': return content.draft?.mainChat.read(reader);
-				default: return undefined;
+				case 'chat':
+					return content.chat;
+				case 'newSession':
+					return content.draft?.mainChat.read(reader);
+				default:
+					return undefined;
 			}
 		});
 		this.chatResource = derived(this, reader => {
@@ -345,9 +358,12 @@ export class SessionHost implements ISessionHost {
 		this.session = derived(this, reader => {
 			const content = this.content.read(reader);
 			switch (content.kind) {
-				case 'chat': return content.session;
-				case 'newSession': return content.draft;
-				default: return undefined;
+				case 'chat':
+					return content.session;
+				case 'newSession':
+					return content.draft;
+				default:
+					return undefined;
 			}
 		});
 	}

@@ -41,9 +41,9 @@ let findQuery = '';
 /** The zoom levels of the Select Zoom Level command and of the toolbar of the preview. */
 function getZoomLevels() {
 	return [
-		{ label: vscode.l10n.t("Fit Width"), value: 'page-width' },
-		{ label: vscode.l10n.t("Fit Page"), value: 'page-fit' },
-		...[0.5, 0.75, 1, 1.25, 1.5, 2, 3, 4].map(scale => ({ label: `${scale * 100}%`, value: String(scale) })),
+		{ label: vscode.l10n.t('Fit Width'), value: 'page-width' },
+		{ label: vscode.l10n.t('Fit Page'), value: 'page-fit' },
+		...[0.5, 0.75, 1, 1.25, 1.5, 2, 3, 4].map(scale => ({ label: `${scale * 100}%`, value: String(scale) }))
 	];
 }
 
@@ -56,19 +56,21 @@ export function activate(context: vscode.ExtensionContext): void {
  * preview that is active.
  */
 class PdfPreviewManager implements vscode.CustomReadonlyEditorProvider {
-
 	private readonly _pageEntry = vscode.window.createStatusBarItem('status.pdfPreview.page', vscode.StatusBarAlignment.Right, 102);
 	private readonly _zoomEntry = vscode.window.createStatusBarItem('status.pdfPreview.zoom', vscode.StatusBarAlignment.Right, 101);
 	private _active: PdfPreview | undefined;
 	private readonly _previews = new WeakMap<vscode.WebviewPanel, PdfPreview>();
 	private _hasOutline = false;
 
-	constructor(private readonly _extensionRoot: vscode.Uri, subscriptions: vscode.Disposable[]) {
-		this._pageEntry.name = vscode.l10n.t("PDF Page");
-		this._pageEntry.tooltip = vscode.l10n.t("Go to Page");
+	constructor(
+		private readonly _extensionRoot: vscode.Uri,
+		subscriptions: vscode.Disposable[]
+	) {
+		this._pageEntry.name = vscode.l10n.t('PDF Page');
+		this._pageEntry.tooltip = vscode.l10n.t('Go to Page');
 		this._pageEntry.command = 'pdfPreview.goToPage';
-		this._zoomEntry.name = vscode.l10n.t("PDF Zoom");
-		this._zoomEntry.tooltip = vscode.l10n.t("Select Zoom Level");
+		this._zoomEntry.name = vscode.l10n.t('PDF Zoom');
+		this._zoomEntry.tooltip = vscode.l10n.t('Select Zoom Level');
 		this._zoomEntry.command = 'pdfPreview.selectZoom';
 
 		const commands: Record<string, (preview: PdfPreview) => unknown> = {
@@ -87,18 +89,18 @@ class PdfPreviewManager implements vscode.CustomReadonlyEditorProvider {
 			},
 			'pdfPreview.find': preview => preview.post({ type: 'find', query: findQuery }),
 			'pdfPreview.findNext': preview => preview.post({ type: 'find', query: findQuery, previous: false }),
-			'pdfPreview.findPrevious': preview => preview.post({ type: 'find', query: findQuery, previous: true }),
+			'pdfPreview.findPrevious': preview => preview.post({ type: 'find', query: findQuery, previous: true })
 		};
 		subscriptions.push(
 			this._pageEntry,
 			this._zoomEntry,
 			vscode.window.registerCustomEditorProvider('vscode.pdfPreview', this, { supportsMultipleEditorsPerDocument: true }),
-			...Object.entries(commands).map(([id, run]) => vscode.commands.registerCommand(id, () => this._active && run(this._active))),
+			...Object.entries(commands).map(([id, run]) => vscode.commands.registerCommand(id, () => this._active && run(this._active)))
 		);
 	}
 
 	public openCustomDocument(uri: vscode.Uri): vscode.CustomDocument {
-		return { uri, dispose: () => { } };
+		return { uri, dispose: () => {} };
 	}
 
 	public resolveCustomEditor(document: vscode.CustomDocument, panel: vscode.WebviewPanel): void {
@@ -119,7 +121,7 @@ class PdfPreviewManager implements vscode.CustomReadonlyEditorProvider {
 			void vscode.commands.executeCommand('setContext', 'pdfPreview.hasOutline', this._hasOutline);
 		}
 		if (active?.pageCount) {
-			this._pageEntry.text = vscode.l10n.t("Page {0} of {1}", active.page, active.pageCount);
+			this._pageEntry.text = vscode.l10n.t('Page {0} of {1}', active.page, active.pageCount);
 			this._zoomEntry.text = `${Math.round(active.scale * 100)}%`;
 			this._pageEntry.show();
 			this._zoomEntry.show();
@@ -130,7 +132,7 @@ class PdfPreviewManager implements vscode.CustomReadonlyEditorProvider {
 	}
 
 	private async _selectZoom(preview: PdfPreview): Promise<void> {
-		const pick = await vscode.window.showQuickPick(getZoomLevels(), { placeHolder: vscode.l10n.t("Select zoom level") });
+		const pick = await vscode.window.showQuickPick(getZoomLevels(), { placeHolder: vscode.l10n.t('Select zoom level') });
 		if (pick) {
 			preview.post({ type: 'zoom', value: pick.value });
 		}
@@ -142,7 +144,6 @@ class PdfPreviewManager implements vscode.CustomReadonlyEditorProvider {
  * outline are its symbols, with the section at the top of the view as the active one.
  */
 class PdfPreview implements vscode.CustomEditorOutline {
-
 	public pageCount = 0;
 	public symbols: readonly vscode.CustomEditorOutlineSymbol[] = [];
 	public activeSymbol: vscode.CustomEditorOutlineSymbol | undefined;
@@ -164,7 +165,7 @@ class PdfPreview implements vscode.CustomEditorOutline {
 		extensionRoot: vscode.Uri,
 		private readonly _resource: vscode.Uri,
 		private readonly _panel: vscode.WebviewPanel,
-		private readonly _onDidChange: () => void,
+		private readonly _onDidChange: () => void
 	) {
 		const root = vscode.Uri.joinPath(extensionRoot, 'preview-out');
 		_panel.webview.options = { enableScripts: true, localResourceRoots: [root] };
@@ -177,7 +178,7 @@ class PdfPreview implements vscode.CustomEditorOutline {
 			watcher.onDidCreate(() => this._scheduleReload()),
 			_panel.webview.onDidReceiveMessage((message: WebviewMessage) => this._onMessage(message)),
 			_panel.onDidChangeViewState(() => _onDidChange()),
-			_panel.onDidDispose(() => this._dispose()),
+			_panel.onDidDispose(() => this._dispose())
 		);
 	}
 
@@ -208,7 +209,12 @@ class PdfPreview implements vscode.CustomEditorOutline {
 				const symbols: SectionSymbol[] = [];
 				const parents: SectionSymbol[] = [];
 				this._sections = message.outline.map(({ title, level, page }) => {
-					const symbol: SectionSymbol = { name: title, detail: page ? vscode.l10n.t("Page {0}", page) : undefined, kind: vscode.SymbolKind.String, children: [] };
+					const symbol: SectionSymbol = {
+						name: title,
+						detail: page ? vscode.l10n.t('Page {0}', page) : undefined,
+						kind: vscode.SymbolKind.String,
+						children: []
+					};
 					parents.length = Math.min(parents.length, level);
 					(parents.at(-1)?.children ?? symbols).push(symbol);
 					parents.push(symbol);
@@ -226,25 +232,34 @@ class PdfPreview implements vscode.CustomEditorOutline {
 				return;
 			case 'password': {
 				this._passwordPrompt?.cancel();
-				const prompt = this._passwordPrompt = new vscode.CancellationTokenSource();
-				const answer = passwordPrompts.then(() => prompt.token.isCancellationRequested ? undefined : vscode.window.showInputBox({
-					password: true,
-					ignoreFocusOut: true,
-					prompt: message.incorrect
-						? vscode.l10n.t("The password is incorrect. Enter the password of {0}.", basename(this._resource))
-						: vscode.l10n.t("Enter the password of {0}.", basename(this._resource)),
-				}, prompt.token));
+				const prompt = (this._passwordPrompt = new vscode.CancellationTokenSource());
+				const answer = passwordPrompts.then(() =>
+					prompt.token.isCancellationRequested
+						? undefined
+						: vscode.window.showInputBox(
+								{
+									password: true,
+									ignoreFocusOut: true,
+									prompt: message.incorrect
+										? vscode.l10n.t('The password is incorrect. Enter the password of {0}.', basename(this._resource))
+										: vscode.l10n.t('Enter the password of {0}.', basename(this._resource))
+								},
+								prompt.token
+							)
+				);
 				passwordPrompts = answer.catch(() => undefined);
 				const password = await answer;
 				prompt.dispose();
 				// The load tells the webview whether the answer is for the document it shows
-				return this.post(password === undefined
-					? { type: 'message', text: vscode.l10n.t("The PDF is protected with a password."), load: message.load }
-					: { type: 'password', password, load: message.load });
+				return this.post(
+					password === undefined
+						? { type: 'message', text: vscode.l10n.t('The PDF is protected with a password.'), load: message.load }
+						: { type: 'password', password, load: message.load }
+				);
 			}
 			case 'error':
 				this._clear();
-				this.post({ type: 'message', text: vscode.l10n.t("The file is not a valid PDF document.") });
+				this.post({ type: 'message', text: vscode.l10n.t('The file is not a valid PDF document.') });
 				break;
 		}
 		this._onDidChange();
@@ -305,9 +320,12 @@ function basename(resource: vscode.Uri): string {
 function getHtml(webview: vscode.Webview, root: vscode.Uri): string {
 	const nonce = Array.from(crypto.getRandomValues(new Uint8Array(16)), byte => byte.toString(16).padStart(2, '0')).join('');
 	const rootUri = webview.asWebviewUri(root).toString();
-	const zoomOptions = getZoomLevels().map(({ label, value }) => `<option value="${value}">${escapeHtml(label)}</option>`).join('');
-	const find = escapeHtml(vscode.l10n.t("Find"));
-	const button = (id: string, label: string, path: string) => `<button id="${id}" type="button" title="${escapeHtml(label)}" aria-label="${escapeHtml(label)}"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${path}"/></svg></button>`;
+	const zoomOptions = getZoomLevels()
+		.map(({ label, value }) => `<option value="${value}">${escapeHtml(label)}</option>`)
+		.join('');
+	const find = escapeHtml(vscode.l10n.t('Find'));
+	const button = (id: string, label: string, path: string) =>
+		`<button id="${id}" type="button" title="${escapeHtml(label)}" aria-label="${escapeHtml(label)}"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${path}"/></svg></button>`;
 	// In the page count templates, the webview fills in {0} with the page number and {1} with the number of pages,
 	// and in the match count, the number of the current match and the number of matches
 	return `<!DOCTYPE html>
@@ -319,21 +337,21 @@ function getHtml(webview: vscode.Webview, root: vscode.Uri): string {
 </head>
 <body>
 	<div id="viewerContainer" tabindex="0"><div class="pdfViewer"></div></div>
-	<div id="toolbar" role="group" inert aria-label="${escapeHtml(vscode.l10n.t("Page and Zoom"))}" data-page-count="${escapeHtml(vscode.l10n.t("of {0}", '{1}'))}" data-page-of-pages="${escapeHtml(vscode.l10n.t("({0} of {1})", '{0}', '{1}'))}" data-no-page="${escapeHtml(vscode.l10n.t("This document has no page {0}.", '{0}'))}">
+	<div id="toolbar" role="group" inert aria-label="${escapeHtml(vscode.l10n.t('Page and Zoom'))}" data-page-count="${escapeHtml(vscode.l10n.t('of {0}', '{1}'))}" data-page-of-pages="${escapeHtml(vscode.l10n.t('({0} of {1})', '{0}', '{1}'))}" data-no-page="${escapeHtml(vscode.l10n.t('This document has no page {0}.', '{0}'))}">
 		<div id="pageError" role="alert"></div>
-		<input id="pageInput" spellcheck="false" aria-describedby="pageCount" aria-label="${escapeHtml(vscode.l10n.t("Page"))}">
+		<input id="pageInput" spellcheck="false" aria-describedby="pageCount" aria-label="${escapeHtml(vscode.l10n.t('Page'))}">
 		<span id="pageCount"></span>
-		<button id="zoomOut" title="${escapeHtml(vscode.l10n.t("Zoom Out"))}" aria-label="${escapeHtml(vscode.l10n.t("Zoom Out"))}">&minus;</button>
-		<select id="zoomSelect" title="${escapeHtml(vscode.l10n.t("Zoom"))}" aria-label="${escapeHtml(vscode.l10n.t("Zoom"))}"><option value="" hidden disabled></option>${zoomOptions}</select>
-		<button id="zoomIn" title="${escapeHtml(vscode.l10n.t("Zoom In"))}" aria-label="${escapeHtml(vscode.l10n.t("Zoom In"))}">+</button>
+		<button id="zoomOut" title="${escapeHtml(vscode.l10n.t('Zoom Out'))}" aria-label="${escapeHtml(vscode.l10n.t('Zoom Out'))}">&minus;</button>
+		<select id="zoomSelect" title="${escapeHtml(vscode.l10n.t('Zoom'))}" aria-label="${escapeHtml(vscode.l10n.t('Zoom'))}"><option value="" hidden disabled></option>${zoomOptions}</select>
+		<button id="zoomIn" title="${escapeHtml(vscode.l10n.t('Zoom In'))}" aria-label="${escapeHtml(vscode.l10n.t('Zoom In'))}">+</button>
 	</div>
 	<div id="message" role="alert"></div>
-	<div id="findWidget" role="dialog" aria-label="${find}" hidden data-matches="${escapeHtml(vscode.l10n.t("{0} of {1}", '{0}', '{1}'))}" data-no-results="${escapeHtml(vscode.l10n.t("No results"))}">
+	<div id="findWidget" role="dialog" aria-label="${find}" hidden data-matches="${escapeHtml(vscode.l10n.t('{0} of {1}', '{0}', '{1}'))}" data-no-results="${escapeHtml(vscode.l10n.t('No results'))}">
 		<input id="findInput" type="text" autocomplete="off" spellcheck="false" placeholder="${find}" aria-label="${find}" aria-describedby="findCount">
 		<span id="findCount"></span>
-		${button('findPrevious', vscode.l10n.t("Previous Match"), 'M8 13V3.5M3.5 8 8 3.5 12.5 8')}
-		${button('findNext', vscode.l10n.t("Next Match"), 'M8 3v9.5M3.5 8 8 12.5 12.5 8')}
-		${button('findClose', vscode.l10n.t("Close"), 'M4 4l8 8M12 4l-8 8')}
+		${button('findPrevious', vscode.l10n.t('Previous Match'), 'M8 13V3.5M3.5 8 8 3.5 12.5 8')}
+		${button('findNext', vscode.l10n.t('Next Match'), 'M8 3v9.5M3.5 8 8 12.5 12.5 8')}
+		${button('findClose', vscode.l10n.t('Close'), 'M4 4l8 8M12 4l-8 8')}
 	</div>
 	<div id="findStatus" role="status"></div>
 	<script type="module" src="${rootUri}/index.js" nonce="${nonce}"></script>

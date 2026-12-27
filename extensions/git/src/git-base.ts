@@ -7,7 +7,6 @@ import { extensions } from 'vscode';
 import { API as GitBaseAPI, GitBaseExtension } from './typings/git-base';
 
 export class GitBaseApi {
-
 	private static _gitBaseApi: GitBaseAPI | undefined;
 
 	static getAPI(): GitBaseAPI {

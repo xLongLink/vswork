@@ -38,15 +38,23 @@ suite('AgentFeedbackEditorInputContribution', () => {
 	}
 
 	/** Runs `run` with the feedback input of a code editor that is rendered in `container`. */
-	async function withFeedbackInput(agentFeedbackService: IAgentFeedbackService, run: (input: AgentFeedbackEditorInputContribution, container: HTMLElement) => Promise<void>): Promise<void> {
+	async function withFeedbackInput(
+		agentFeedbackService: IAgentFeedbackService,
+		run: (input: AgentFeedbackEditorInputContribution, container: HTMLElement) => Promise<void>
+	): Promise<void> {
 		const services = new ServiceCollection();
 		services.set(IAgentFeedbackService, agentFeedbackService);
-		services.set(ICodeReviewService, new class extends mock<ICodeReviewService>() { }());
-		services.set(IContextMenuService, new class extends mock<IContextMenuService>() { }());
+		services.set(ICodeReviewService, new (class extends mock<ICodeReviewService>() {})());
+		services.set(IContextMenuService, new (class extends mock<IContextMenuService>() {})());
 		// Feedback is only offered when chat is enabled; report that gate as satisfied.
-		services.set(IContextKeyService, new class extends MockContextKeyService {
-			override contextMatchesRules(): boolean { return true; }
-		}());
+		services.set(
+			IContextKeyService,
+			new (class extends MockContextKeyService {
+				override contextMatchesRules(): boolean {
+					return true;
+				}
+			})()
+		);
 
 		await withAsyncTestCodeEditor(['const value = 1;'], { serviceCollection: services }, async (testEditor, _viewModel, instantiationService) => {
 			const disposables = new DisposableStore();
@@ -55,7 +63,9 @@ suite('AgentFeedbackEditorInputContribution', () => {
 			container.style.height = '200px';
 			let contribution: AgentFeedbackEditorInputContribution | undefined;
 			try {
-				const editor = disposables.add(instantiationService.createInstance(CodeEditorWidget, container, { dimension: { width: 600, height: 200 } }, { contributions: [] }));
+				const editor = disposables.add(
+					instantiationService.createInstance(CodeEditorWidget, container, { dimension: { width: 600, height: 200 } }, { contributions: [] })
+				);
 				editor.setModel(testEditor.getModel());
 				contribution = instantiationService.createInstance(AgentFeedbackEditorInputContribution, editor);
 				editor.setPosition(new Position(1, 1));
@@ -71,15 +81,19 @@ suite('AgentFeedbackEditorInputContribution', () => {
 	test('Enter and Ctrl/Cmd+Enter add the feedback; Shift+Enter inserts a newline', async () => {
 		const session = URI.parse('test://session/feedback-input');
 		const added: string[] = [];
-		const agentFeedbackService = new class extends mock<IAgentFeedbackService>() {
+		const agentFeedbackService = new (class extends mock<IAgentFeedbackService>() {
 			override readonly onDidChangeFeedbackScope = Event.None;
-			override getFeedbackSessionResource(): URI { return session; }
-			override getSessionForFile(): ISession | undefined { return undefined; }
+			override getFeedbackSessionResource(): URI {
+				return session;
+			}
+			override getSessionForFile(): ISession | undefined {
+				return undefined;
+			}
 			override addFeedback(_sessionResource: URI, _resourceUri: URI, _range: IRange, text: string): IAgentFeedback {
 				added.push(text);
 				return upcastPartial<IAgentFeedback>({ text });
 			}
-		};
+		})();
 
 		const results: { key: string; defaultPrevented: boolean; propagated: number; added: string[]; visible: boolean }[] = [];
 		await withFeedbackInput(agentFeedbackService, async (input, container) => {
@@ -112,7 +126,7 @@ suite('AgentFeedbackEditorInputContribution', () => {
 		assert.deepStrictEqual(results, [
 			{ key: 'Shift+Enter', defaultPrevented: false, propagated: 0, added: [], visible: true },
 			{ key: 'Ctrl/Cmd+Enter', defaultPrevented: true, propagated: 0, added: ['first line\nsecond line'], visible: false },
-			{ key: 'Enter', defaultPrevented: true, propagated: 0, added: ['first line\nsecond line', 'third line'], visible: false },
+			{ key: 'Enter', defaultPrevented: true, propagated: 0, added: ['first line\nsecond line', 'third line'], visible: false }
 		]);
 	});
 
@@ -120,15 +134,19 @@ suite('AgentFeedbackEditorInputContribution', () => {
 		let fileSession: URI | undefined = URI.parse('test://session/a');
 		const onDidChangeFeedbackScope = new Emitter<void>();
 		const added: string[] = [];
-		const agentFeedbackService = new class extends mock<IAgentFeedbackService>() {
+		const agentFeedbackService = new (class extends mock<IAgentFeedbackService>() {
 			override readonly onDidChangeFeedbackScope = onDidChangeFeedbackScope.event;
-			override getFeedbackSessionResource(): URI | undefined { return fileSession; }
-			override getSessionForFile(): ISession | undefined { return undefined; }
+			override getFeedbackSessionResource(): URI | undefined {
+				return fileSession;
+			}
+			override getSessionForFile(): ISession | undefined {
+				return undefined;
+			}
 			override addFeedback(sessionResource: URI, _resourceUri: URI, _range: IRange, text: string): IAgentFeedback {
 				added.push(`${text}: ${sessionResource.toString()}`);
 				return upcastPartial<IAgentFeedback>({ text });
 			}
-		};
+		})();
 
 		try {
 			await withFeedbackInput(agentFeedbackService, async (input, container) => {

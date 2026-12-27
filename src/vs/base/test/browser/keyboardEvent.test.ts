@@ -16,15 +16,11 @@ function keydown(init: KeyboardEventInit & { keyCode: number }): StandardKeyboar
 }
 
 suite('StandardKeyboardEvent', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('reports the pressed key when no composition is in progress', () => {
 		const event = keydown({ keyCode: 13, isComposing: false });
-		assert.deepStrictEqual(
-			[event.keyCode === KeyCode.Enter, event.equals(KeyCode.Enter)],
-			[true, true]
-		);
+		assert.deepStrictEqual([event.keyCode === KeyCode.Enter, event.equals(KeyCode.Enter)], [true, true]);
 	});
 
 	test('normalizes the key code to KEY_IN_COMPOSITION while composing', () => {
@@ -32,10 +28,7 @@ suite('StandardKeyboardEvent', () => {
 		// that commits a composition. Normalizing means both `equals()` callers and the many
 		// handlers that compare `keyCode` directly stop seeing a key the user never aimed at them.
 		const event = keydown({ keyCode: 13, isComposing: true });
-		assert.deepStrictEqual(
-			[event.keyCode === KeyCode.KEY_IN_COMPOSITION, event.equals(KeyCode.Enter)],
-			[true, false]
-		);
+		assert.deepStrictEqual([event.keyCode === KeyCode.KEY_IN_COMPOSITION, event.equals(KeyCode.Enter)], [true, false]);
 	});
 
 	test('normalizes modified keybindings while composing too', () => {
@@ -48,10 +41,7 @@ suite('StandardKeyboardEvent', () => {
 		// this to detect IME input, so it has to keep working for both key code shapes.
 		for (const keyCode of [229, 13]) {
 			const event = keydown({ keyCode, isComposing: true });
-			assert.deepStrictEqual(
-				[keyCode, event.equals(KeyCode.KEY_IN_COMPOSITION)],
-				[keyCode, true]
-			);
+			assert.deepStrictEqual([keyCode, event.equals(KeyCode.KEY_IN_COMPOSITION)], [keyCode, true]);
 		}
 	});
 

@@ -7,7 +7,6 @@ import { test, expect } from '@playwright/test';
 import { openFixture } from './utils.js';
 
 test.describe('Image Carousel', () => {
-
 	test('the mobile viewer keeps forward and backward Tab on the current slide and closes on browser Back', async ({ page }) => {
 		await openFixture(page, 'sessions/mobile/mobileImageViewer/Media/Dark', 'button:has-text("Open media")');
 		const opener = page.getByRole('button', { name: 'Open media' });
@@ -32,7 +31,7 @@ test.describe('Image Carousel', () => {
 			await expect(video).toBeFocused();
 			await expect(viewer.getByRole('group', { name: 'Video' })).toBeInViewport({ ratio: 0.99 });
 			// Native playback controls are separate Tab stops but report their video as the document's focused element.
-			for (let i = 0; i < 20 && await video.evaluate(element => element === element.ownerDocument.activeElement); i++) {
+			for (let i = 0; i < 20 && (await video.evaluate(element => element === element.ownerDocument.activeElement)); i++) {
 				await page.keyboard.press(key);
 			}
 			await expect(back).toBeFocused();

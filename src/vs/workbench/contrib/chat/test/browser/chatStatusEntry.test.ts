@@ -46,7 +46,6 @@ class TestContextKeyService extends MockContextKeyService {
 }
 
 suite('ChatStatusBarEntry - computeQuotaResumeState', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	interface IScenario {
@@ -60,40 +59,136 @@ suite('ChatStatusBarEntry - computeQuotaResumeState', () => {
 	const scenarios: IScenario[] = [
 		// Free: enter blocked when premium chat is exhausted
 		{ name: 'free not blocked stays none', previous: 'none', entitlement: ChatEntitlement.Free, quotas: { premiumChat: available }, expected: 'none' },
-		{ name: 'free premium exhausted becomes blocked', previous: 'none', entitlement: ChatEntitlement.Free, quotas: { premiumChat: exhausted }, expected: 'blocked' },
+		{
+			name: 'free premium exhausted becomes blocked',
+			previous: 'none',
+			entitlement: ChatEntitlement.Free,
+			quotas: { premiumChat: exhausted },
+			expected: 'blocked'
+		},
 
 		// Free: reset after blocked surfaces "resumed"
-		{ name: 'free reset after blocked becomes resumed', previous: 'blocked', entitlement: ChatEntitlement.Free, quotas: { premiumChat: available }, expected: 'resumed' },
-		{ name: 'free still exhausted stays blocked', previous: 'blocked', entitlement: ChatEntitlement.Free, quotas: { premiumChat: exhausted }, expected: 'blocked' },
+		{
+			name: 'free reset after blocked becomes resumed',
+			previous: 'blocked',
+			entitlement: ChatEntitlement.Free,
+			quotas: { premiumChat: available },
+			expected: 'resumed'
+		},
+		{
+			name: 'free still exhausted stays blocked',
+			previous: 'blocked',
+			entitlement: ChatEntitlement.Free,
+			quotas: { premiumChat: exhausted },
+			expected: 'blocked'
+		},
 
 		// Offline / unresolved quota: do not falsely resume, keep blocked until fresh data
 		{ name: 'free no quota data keeps blocked', previous: 'blocked', entitlement: ChatEntitlement.Free, quotas: {}, expected: 'blocked' },
 
 		// Additional spend: never blocked, and never surfaces resumed
-		{ name: 'free exhausted with additional spend not blocked', previous: 'none', entitlement: ChatEntitlement.Free, quotas: { premiumChat: exhausted, additionalUsageEnabled: true }, expected: 'none' },
-		{ name: 'blocked then additional spend clears to none', previous: 'blocked', entitlement: ChatEntitlement.Free, quotas: { premiumChat: exhausted, additionalUsageEnabled: true }, expected: 'none' },
+		{
+			name: 'free exhausted with additional spend not blocked',
+			previous: 'none',
+			entitlement: ChatEntitlement.Free,
+			quotas: { premiumChat: exhausted, additionalUsageEnabled: true },
+			expected: 'none'
+		},
+		{
+			name: 'blocked then additional spend clears to none',
+			previous: 'blocked',
+			entitlement: ChatEntitlement.Free,
+			quotas: { premiumChat: exhausted, additionalUsageEnabled: true },
+			expected: 'none'
+		},
 
 		// Resumed persists until dismissed
-		{ name: 'resumed persists while not blocked', previous: 'resumed', entitlement: ChatEntitlement.Free, quotas: { premiumChat: available }, expected: 'resumed' },
-		{ name: 'resumed overridden when blocked again', previous: 'resumed', entitlement: ChatEntitlement.Free, quotas: { premiumChat: exhausted }, expected: 'blocked' },
+		{
+			name: 'resumed persists while not blocked',
+			previous: 'resumed',
+			entitlement: ChatEntitlement.Free,
+			quotas: { premiumChat: available },
+			expected: 'resumed'
+		},
+		{
+			name: 'resumed overridden when blocked again',
+			previous: 'resumed',
+			entitlement: ChatEntitlement.Free,
+			quotas: { premiumChat: exhausted },
+			expected: 'blocked'
+		},
 
 		// Pooled Business/Enterprise
-		{ name: 'business pooled depleted becomes blocked', previous: 'none', entitlement: ChatEntitlement.Business, quotas: { premiumChat: pooledDepleted }, expected: 'blocked' },
-		{ name: 'enterprise pooled depleted becomes blocked', previous: 'none', entitlement: ChatEntitlement.Enterprise, quotas: { premiumChat: pooledDepleted }, expected: 'blocked' },
-		{ name: 'business pooled depleted with additional spend not blocked', previous: 'none', entitlement: ChatEntitlement.Business, quotas: { premiumChat: pooledDepleted, additionalUsageEnabled: true }, expected: 'none' },
-		{ name: 'business reset after blocked becomes resumed', previous: 'blocked', entitlement: ChatEntitlement.Business, quotas: { premiumChat: pooledAvailable }, expected: 'resumed' },
+		{
+			name: 'business pooled depleted becomes blocked',
+			previous: 'none',
+			entitlement: ChatEntitlement.Business,
+			quotas: { premiumChat: pooledDepleted },
+			expected: 'blocked'
+		},
+		{
+			name: 'enterprise pooled depleted becomes blocked',
+			previous: 'none',
+			entitlement: ChatEntitlement.Enterprise,
+			quotas: { premiumChat: pooledDepleted },
+			expected: 'blocked'
+		},
+		{
+			name: 'business pooled depleted with additional spend not blocked',
+			previous: 'none',
+			entitlement: ChatEntitlement.Business,
+			quotas: { premiumChat: pooledDepleted, additionalUsageEnabled: true },
+			expected: 'none'
+		},
+		{
+			name: 'business reset after blocked becomes resumed',
+			previous: 'blocked',
+			entitlement: ChatEntitlement.Business,
+			quotas: { premiumChat: pooledAvailable },
+			expected: 'resumed'
+		},
 
 		// Paid individual plans (Pro/Pro+/EDU): tracked via premium chat quota
-		{ name: 'pro premium exhausted becomes blocked', previous: 'none', entitlement: ChatEntitlement.Pro, quotas: { premiumChat: exhausted }, expected: 'blocked' },
-		{ name: 'pro plus premium exhausted becomes blocked', previous: 'none', entitlement: ChatEntitlement.ProPlus, quotas: { premiumChat: exhausted }, expected: 'blocked' },
-		{ name: 'edu premium exhausted becomes blocked', previous: 'none', entitlement: ChatEntitlement.EDU, quotas: { premiumChat: exhausted }, expected: 'blocked' },
-		{ name: 'pro reset after blocked becomes resumed', previous: 'blocked', entitlement: ChatEntitlement.Pro, quotas: { premiumChat: available }, expected: 'resumed' },
-		{ name: 'pro premium with additional spend not blocked', previous: 'none', entitlement: ChatEntitlement.Pro, quotas: { premiumChat: exhausted, additionalUsageEnabled: true }, expected: 'none' },
+		{
+			name: 'pro premium exhausted becomes blocked',
+			previous: 'none',
+			entitlement: ChatEntitlement.Pro,
+			quotas: { premiumChat: exhausted },
+			expected: 'blocked'
+		},
+		{
+			name: 'pro plus premium exhausted becomes blocked',
+			previous: 'none',
+			entitlement: ChatEntitlement.ProPlus,
+			quotas: { premiumChat: exhausted },
+			expected: 'blocked'
+		},
+		{
+			name: 'edu premium exhausted becomes blocked',
+			previous: 'none',
+			entitlement: ChatEntitlement.EDU,
+			quotas: { premiumChat: exhausted },
+			expected: 'blocked'
+		},
+		{
+			name: 'pro reset after blocked becomes resumed',
+			previous: 'blocked',
+			entitlement: ChatEntitlement.Pro,
+			quotas: { premiumChat: available },
+			expected: 'resumed'
+		},
+		{
+			name: 'pro premium with additional spend not blocked',
+			previous: 'none',
+			entitlement: ChatEntitlement.Pro,
+			quotas: { premiumChat: exhausted, additionalUsageEnabled: true },
+			expected: 'none'
+		},
 		{ name: 'pro no quota data keeps blocked', previous: 'blocked', entitlement: ChatEntitlement.Pro, quotas: {}, expected: 'blocked' },
 
 		// Untracked audience (signed out / unresolved / not entitled): never tracked
 		{ name: 'unresolved while blocked clears to none', previous: 'blocked', entitlement: ChatEntitlement.Unresolved, quotas: {}, expected: 'none' },
-		{ name: 'unavailable resumed clears to none', previous: 'resumed', entitlement: ChatEntitlement.Unavailable, quotas: {}, expected: 'none' },
+		{ name: 'unavailable resumed clears to none', previous: 'resumed', entitlement: ChatEntitlement.Unavailable, quotas: {}, expected: 'none' }
 	];
 
 	test('state transitions', () => {
@@ -104,14 +199,13 @@ suite('ChatStatusBarEntry - computeQuotaResumeState', () => {
 });
 
 suite('ChatStatusBarEntry', () => {
-
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 
 	setup(() => {
 		assert.ok(product.defaultChatAgent);
 		stub(product, 'defaultChatAgent').value({
 			...product.defaultChatAgent,
-			completionsEnablementSetting: 'github.copilot.enable',
+			completionsEnablementSetting: 'github.copilot.enable'
 		});
 	});
 
@@ -136,14 +230,30 @@ suite('ChatStatusBarEntry', () => {
 			fireQuotaExceeded: () => quotaExceeded.fire(),
 			fireQuotaRemaining: () => quotaRemaining.fire(),
 			fireSentiment: () => sentimentChanged.fire(),
-			fireEntitlement: () => entitlementChanged.fire(),
+			fireEntitlement: () => entitlementChanged.fire()
 		};
 	}
 
-	function createEntry(opts: { quotas?: Quotas; entitlement?: ChatEntitlement; persisted?: ChatQuotaResumeState; updateTitleBar?: boolean; updateTitleBarChatInProgress?: boolean; inDebugMode?: boolean; inZenMode?: boolean; sentiment?: IChatSentiment; snoozed?: boolean; promo?: boolean; completionsEnablement?: Record<string, boolean>; languageId?: string }) {
-		const instantiationService = workbenchInstantiationService({
-			contextKeyService: () => new TestContextKeyService(),
-		}, store);
+	function createEntry(opts: {
+		quotas?: Quotas;
+		entitlement?: ChatEntitlement;
+		persisted?: ChatQuotaResumeState;
+		updateTitleBar?: boolean;
+		updateTitleBarChatInProgress?: boolean;
+		inDebugMode?: boolean;
+		inZenMode?: boolean;
+		sentiment?: IChatSentiment;
+		snoozed?: boolean;
+		promo?: boolean;
+		completionsEnablement?: Record<string, boolean>;
+		languageId?: string;
+	}) {
+		const instantiationService = workbenchInstantiationService(
+			{
+				contextKeyService: () => new TestContextKeyService()
+			},
+			store
+		);
 		if (opts.completionsEnablement) {
 			const setting = product.defaultChatAgent?.completionsEnablementSetting;
 			assert.ok(setting);
@@ -152,7 +262,7 @@ suite('ChatStatusBarEntry', () => {
 		if (opts.languageId) {
 			instantiationService.stub(IEditorService, {
 				activeTextEditorLanguageId: opts.languageId,
-				onDidActiveEditorChange: Event.None,
+				onDidActiveEditorChange: Event.None
 			});
 		}
 		const svc = createEntitlement(opts);
@@ -168,7 +278,7 @@ suite('ChatStatusBarEntry', () => {
 				promoQueries.push(visible);
 				return opts.promo && visible ? promo : undefined;
 			},
-			dispose() { },
+			dispose() {}
 		});
 
 		const visibility = store.add(new Emitter<{ id: string; visible: boolean }>());
@@ -179,7 +289,14 @@ suite('ChatStatusBarEntry', () => {
 			onDidChangeEntryVisibility: visibility.event,
 			addEntry(entry: IStatusbarEntry): IStatusbarEntryAccessor {
 				statusbar.current = entry;
-				return { update: (e: IStatusbarEntry) => { statusbar.current = e; }, dispose: () => { statusbar.current = undefined; } };
+				return {
+					update: (e: IStatusbarEntry) => {
+						statusbar.current = e;
+					},
+					dispose: () => {
+						statusbar.current = undefined;
+					}
+				};
 			}
 		};
 
@@ -190,15 +307,15 @@ suite('ChatStatusBarEntry', () => {
 			onDidChangeIsSnoozing: Event.None,
 			isSnoozing: () => opts.snoozed ?? false,
 			snoozeTimeLeft: 0,
-			snooze: () => { },
-			cancelSnooze: () => { },
+			snooze: () => {},
+			cancelSnooze: () => {}
 		});
 		instantiationService.stub(IChatStatusItemService, {
 			_serviceBrand: undefined,
 			onDidChange: Event.None,
 			getEntries: () => [],
-			setOrUpdateEntry: () => { },
-			deleteEntry: () => { },
+			setOrUpdateEntry: () => {},
+			deleteEntry: () => {}
 		});
 		instantiationService.stub(IMarkdownRendererService, { _serviceBrand: undefined });
 		const contextKeyService = instantiationService.get(IContextKeyService);
@@ -218,8 +335,12 @@ suite('ChatStatusBarEntry', () => {
 			svc,
 			statusbar,
 			storageService,
-			lifecycle, promo, promoQueries, promoChanged, visibility,
-			updateTitleBarVisible: contextKeyService.contextMatchesRules(UpdateTitleBarEditorVisibleContext),
+			lifecycle,
+			promo,
+			promoQueries,
+			promoChanged,
+			visibility,
+			updateTitleBarVisible: contextKeyService.contextMatchesRules(UpdateTitleBarEditorVisibleContext)
 		};
 	}
 
@@ -232,36 +353,39 @@ suite('ChatStatusBarEntry', () => {
 	}
 
 	test('keeps the Copilot icon when inline suggestions are disabled globally or for the active language', () => {
-		const configurations: Record<string, boolean>[] = [
-			{ '*': false },
-			{ '*': true, markdown: false },
-		];
+		const configurations: Record<string, boolean>[] = [{ '*': false }, { '*': true, markdown: false }];
 		const actual = configurations.map(completionsEnablement => {
 			const { statusbar } = createEntry({ completionsEnablement, languageId: 'markdown' });
 			return { text: statusbar.current?.text, ariaLabel: statusbar.current?.ariaLabel, command: statusbar.current?.command };
 		});
 
-		assert.deepStrictEqual(actual, configurations.map(() => ({
-			text: '$(copilot)',
-			ariaLabel: 'Inline suggestions disabled',
-			command: ToggleTooltipCommand,
-		})));
+		assert.deepStrictEqual(
+			actual,
+			configurations.map(() => ({
+				text: '$(copilot)',
+				ariaLabel: 'Inline suggestions disabled',
+				command: ToggleTooltipCommand
+			}))
+		);
 	});
 
 	test('keeps the unavailable icon when Copilot is disabled or untrusted', () => {
 		const sentiments: IChatSentiment[] = [
 			{ completed: true, disabled: true },
-			{ completed: true, untrusted: true },
+			{ completed: true, untrusted: true }
 		];
 		const actual = sentiments.map(sentiment => {
 			const { statusbar } = createEntry({ sentiment, completionsEnablement: { '*': false }, languageId: 'markdown' });
 			return { text: statusbar.current?.text, ariaLabel: statusbar.current?.ariaLabel };
 		});
 
-		assert.deepStrictEqual(actual, sentiments.map(() => ({
-			text: '$(copilot-unavailable)',
-			ariaLabel: 'Copilot disabled',
-		})));
+		assert.deepStrictEqual(
+			actual,
+			sentiments.map(() => ({
+				text: '$(copilot-unavailable)',
+				ariaLabel: 'Copilot disabled'
+			}))
+		);
 	});
 
 	test('defers promo initialization until the workbench is restored', async () => {
@@ -271,9 +395,15 @@ suite('ChatStatusBarEntry', () => {
 		disposed.entry.dispose();
 		active.lifecycle.phase = disposed.lifecycle.phase = LifecyclePhase.Restored;
 		await flushTimers();
-		assert.deepStrictEqual({
-			before, after: active.promoQueries, disposed: disposed.promoQueries, text: active.statusbar.current?.text,
-		}, { before: 0, after: [true], disposed: [], text: '$(copilot-dot)' });
+		assert.deepStrictEqual(
+			{
+				before,
+				after: active.promoQueries,
+				disposed: disposed.promoQueries,
+				text: active.statusbar.current?.text
+			},
+			{ before: 0, after: [true], disposed: [], text: '$(copilot-dot)' }
+		);
 	});
 
 	test('normal operational states take precedence over promos without enrolling', async () => {
@@ -284,7 +414,7 @@ suite('ChatStatusBarEntry', () => {
 			{ sentiment: { completed: true, disabled: true } },
 			{ sentiment: { completed: true, untrusted: true } },
 			{ sentiment: { completed: true, hidden: true } },
-			{ snoozed: true },
+			{ snoozed: true }
 		];
 		const fixtures = cases.map(options => createEntry({ ...options, promo: true }));
 		const before = fixtures.map(f => f.statusbar.current);
@@ -292,10 +422,13 @@ suite('ChatStatusBarEntry', () => {
 			fixture.lifecycle.phase = LifecyclePhase.Restored;
 		}
 		await flushTimers();
-		assert.deepStrictEqual({
-			entries: fixtures.map(f => f.statusbar.current),
-			queries: fixtures.map(f => f.promoQueries.length),
-		}, { entries: before, queries: cases.map(() => 0) });
+		assert.deepStrictEqual(
+			{
+				entries: fixtures.map(f => f.statusbar.current),
+				queries: fixtures.map(f => f.promoQueries.length)
+			},
+			{ entries: before, queries: cases.map(() => 0) }
+		);
 	});
 
 	test('updates pip properties without replacing its tooltip and restores current quota status', async () => {
@@ -308,13 +441,16 @@ suite('ChatStatusBarEntry', () => {
 		const seen = fixture.statusbar.current;
 		fixture.svc.quotas = { premiumChat: exhausted };
 		fixture.svc.fireQuotaExceeded();
-		assert.deepStrictEqual({
-			seen: { text: seen?.text, sameTooltip: seen?.tooltip === tooltip },
-			blocked: { text: fixture.statusbar.current?.text, label: fixture.statusbar.current?.ariaLabel },
-		}, {
-			seen: { text: '$(copilot)', sameTooltip: true },
-			blocked: { text: '$(copilot-warning) Quota reached', label: 'Quota reached' },
-		});
+		assert.deepStrictEqual(
+			{
+				seen: { text: seen?.text, sameTooltip: seen?.tooltip === tooltip },
+				blocked: { text: fixture.statusbar.current?.text, label: fixture.statusbar.current?.ariaLabel }
+			},
+			{
+				seen: { text: '$(copilot)', sameTooltip: true },
+				blocked: { text: '$(copilot-warning) Quota reached', label: 'Quota reached' }
+			}
+		);
 	});
 
 	test('uses status-entry visibility rather than DOM presence', async () => {
@@ -331,13 +467,16 @@ suite('ChatStatusBarEntry', () => {
 		const signedIn = createEntry({ entitlement: ChatEntitlement.Free, quotas: { premiumChat: available } });
 		const signedOut = createEntry({ entitlement: ChatEntitlement.Unknown });
 
-		assert.deepStrictEqual({
-			signedIn: signedIn.statusbar.current?.command,
-			signedOut: signedOut.statusbar.current?.command,
-		}, {
-			signedIn: ToggleTooltipCommand,
-			signedOut: CHAT_SETUP_ACTION_ID,
-		});
+		assert.deepStrictEqual(
+			{
+				signedIn: signedIn.statusbar.current?.command,
+				signedOut: signedOut.statusbar.current?.command
+			},
+			{
+				signedIn: ToggleTooltipCommand,
+				signedOut: CHAT_SETUP_ACTION_ID
+			}
+		);
 	});
 
 	test('renders the blocked quota state and persists it', () => {
@@ -355,37 +494,40 @@ suite('ChatStatusBarEntry', () => {
 		const inZenMode = createEntry({ entitlement: ChatEntitlement.Unknown, updateTitleBar: true, inZenMode: true });
 		const defaultStatusText = isWeb ? '$(copilot) Sign In' : '$(copilot)';
 
-		assert.deepStrictEqual({
-			text: {
-				withoutUpdate: withoutUpdate.statusbar.current?.text,
-				withUpdate: withUpdate.statusbar.current?.text,
-				whileDebugging: whileDebugging.statusbar.current?.text,
-				whileChatInProgress: whileChatInProgress.statusbar.current?.text,
-				inZenMode: inZenMode.statusbar.current?.text,
+		assert.deepStrictEqual(
+			{
+				text: {
+					withoutUpdate: withoutUpdate.statusbar.current?.text,
+					withUpdate: withUpdate.statusbar.current?.text,
+					whileDebugging: whileDebugging.statusbar.current?.text,
+					whileChatInProgress: whileChatInProgress.statusbar.current?.text,
+					inZenMode: inZenMode.statusbar.current?.text
+				},
+				visibility: {
+					withoutUpdate: withoutUpdate.updateTitleBarVisible,
+					withUpdate: withUpdate.updateTitleBarVisible,
+					whileDebugging: whileDebugging.updateTitleBarVisible,
+					whileChatInProgress: whileChatInProgress.updateTitleBarVisible,
+					inZenMode: inZenMode.updateTitleBarVisible
+				}
 			},
-			visibility: {
-				withoutUpdate: withoutUpdate.updateTitleBarVisible,
-				withUpdate: withUpdate.updateTitleBarVisible,
-				whileDebugging: whileDebugging.updateTitleBarVisible,
-				whileChatInProgress: whileChatInProgress.updateTitleBarVisible,
-				inZenMode: inZenMode.updateTitleBarVisible,
-			},
-		}, {
-			text: {
-				withoutUpdate: defaultStatusText,
-				withUpdate: '$(copilot) Sign In',
-				whileDebugging: defaultStatusText,
-				whileChatInProgress: defaultStatusText,
-				inZenMode: '$(copilot) Sign In',
-			},
-			visibility: {
-				withoutUpdate: false,
-				withUpdate: true,
-				whileDebugging: false,
-				whileChatInProgress: false,
-				inZenMode: false,
-			},
-		});
+			{
+				text: {
+					withoutUpdate: defaultStatusText,
+					withUpdate: '$(copilot) Sign In',
+					whileDebugging: defaultStatusText,
+					whileChatInProgress: defaultStatusText,
+					inZenMode: '$(copilot) Sign In'
+				},
+				visibility: {
+					withoutUpdate: false,
+					withUpdate: true,
+					whileDebugging: false,
+					whileChatInProgress: false,
+					inZenMode: false
+				}
+			}
+		);
 	});
 
 	test('transitions to resumed when the limit resets while running', () => {
@@ -409,7 +551,11 @@ suite('ChatStatusBarEntry', () => {
 	});
 
 	test('does not surface resumed when unblocked via additional spend', async () => {
-		const { statusbar, storageService } = createEntry({ entitlement: ChatEntitlement.Business, quotas: { premiumChat: pooledAvailable, additionalUsageEnabled: true }, persisted: 'blocked' });
+		const { statusbar, storageService } = createEntry({
+			entitlement: ChatEntitlement.Business,
+			quotas: { premiumChat: pooledAvailable, additionalUsageEnabled: true },
+			persisted: 'blocked'
+		});
 
 		await flushTimers();
 

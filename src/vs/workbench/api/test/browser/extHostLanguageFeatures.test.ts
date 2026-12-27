@@ -26,7 +26,13 @@ import { ExtHostDocuments } from '../../common/extHostDocuments.js';
 import { ExtHostDocumentsAndEditors } from '../../common/extHostDocumentsAndEditors.js';
 import * as languages from '../../../../editor/common/languages.js';
 import { getCodeLensModel } from '../../../../editor/contrib/codelens/browser/codelens.js';
-import { getDefinitionsAtPosition, getImplementationsAtPosition, getTypeDefinitionsAtPosition, getDeclarationsAtPosition, getReferencesAtPosition } from '../../../../editor/contrib/gotoSymbol/browser/goToSymbol.js';
+import {
+	getDefinitionsAtPosition,
+	getImplementationsAtPosition,
+	getTypeDefinitionsAtPosition,
+	getDeclarationsAtPosition,
+	getReferencesAtPosition
+} from '../../../../editor/contrib/gotoSymbol/browser/goToSymbol.js';
 import { getHoversPromise } from '../../../../editor/contrib/hover/browser/getHover.js';
 import { getOccurrencesAtPosition } from '../../../../editor/contrib/wordHighlighter/browser/wordHighlighter.js';
 import { getCodeActions } from '../../../../editor/contrib/codeAction/browser/codeAction.js';
@@ -34,7 +40,11 @@ import { getWorkspaceSymbols } from '../../../contrib/search/common/search.js';
 import { rename } from '../../../../editor/contrib/rename/browser/rename.js';
 import { provideSignatureHelp } from '../../../../editor/contrib/parameterHints/browser/provideSignatureHelp.js';
 import { provideSuggestionItems, CompletionOptions } from '../../../../editor/contrib/suggest/browser/suggest.js';
-import { getDocumentFormattingEditsUntilResult, getDocumentRangeFormattingEditsUntilResult, getOnTypeFormattingEdits } from '../../../../editor/contrib/format/browser/format.js';
+import {
+	getDocumentFormattingEditsUntilResult,
+	getDocumentRangeFormattingEditsUntilResult,
+	getOnTypeFormattingEdits
+} from '../../../../editor/contrib/format/browser/format.js';
 import { getLinks } from '../../../../editor/contrib/links/browser/getLinks.js';
 import { MainContext, ExtHostContext } from '../../common/extHost.protocol.js';
 import { ExtHostDiagnostics } from '../../common/extHostDiagnostics.js';
@@ -63,7 +73,6 @@ import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/c
 import { runWithFakedTimers } from '../../../../base/test/common/timeTravelScheduler.js';
 
 suite('ExtHostLanguageFeatures', function () {
-
 	const defaultSelector = { scheme: 'far' };
 	let model: ITextModel;
 	let extHost: ExtHostLanguageFeatures;
@@ -76,16 +85,12 @@ suite('ExtHostLanguageFeatures', function () {
 	let extHostDocumentsAndEditors: ExtHostDocumentsAndEditors;
 
 	setup(() => {
-
 		model = createTextModel(
-			[
-				'This is the first line',
-				'This is the second line',
-				'This is the third line',
-			].join('\n'),
+			['This is the first line', 'This is the second line', 'This is the third line'].join('\n'),
 			undefined,
 			undefined,
-			URI.parse('far://testing/file.a'));
+			URI.parse('far://testing/file.a')
+		);
 
 		rpcProtocol = new TestRPCProtocol();
 
@@ -97,48 +102,71 @@ suite('ExtHostLanguageFeatures', function () {
 			instantiationService = new TestInstantiationService();
 			instantiationService.stub(IMarkerService, MarkerService);
 			instantiationService.set(ILanguageFeaturesService, languageFeaturesService);
-			instantiationService.set(IUriIdentityService, new class extends mock<IUriIdentityService>() {
-				override asCanonicalUri(uri: URI): URI {
-					return uri;
-				}
-			});
+			instantiationService.set(
+				IUriIdentityService,
+				new (class extends mock<IUriIdentityService>() {
+					override asCanonicalUri(uri: URI): URI {
+						return uri;
+					}
+				})()
+			);
 			inst = instantiationService;
 		}
 
 		originalErrorHandler = errorHandler.getUnexpectedErrorHandler();
-		setUnexpectedErrorHandler(() => { });
+		setUnexpectedErrorHandler(() => {});
 
 		extHostDocumentsAndEditors = new ExtHostDocumentsAndEditors(rpcProtocol, new NullLogService());
 		extHostDocumentsAndEditors.$acceptDocumentsAndEditorsDelta({
-			addedDocuments: [{
-				isDirty: false,
-				versionId: model.getVersionId(),
-				languageId: model.getLanguageId(),
-				uri: model.uri,
-				lines: model.getValue().split(model.getEOL()),
-				EOL: model.getEOL(),
-				encoding: 'utf8'
-			}]
+			addedDocuments: [
+				{
+					isDirty: false,
+					versionId: model.getVersionId(),
+					languageId: model.getLanguageId(),
+					uri: model.uri,
+					lines: model.getValue().split(model.getEOL()),
+					EOL: model.getEOL(),
+					encoding: 'utf8'
+				}
+			]
 		});
 		const extHostDocuments = new ExtHostDocuments(rpcProtocol, extHostDocumentsAndEditors);
 		rpcProtocol.set(ExtHostContext.ExtHostDocuments, extHostDocuments);
 
-		const commands = new ExtHostCommands(rpcProtocol, new NullLogService(), new class extends mock<IExtHostTelemetry>() {
-			override onExtensionError(): boolean {
-				return true;
-			}
-		});
+		const commands = new ExtHostCommands(
+			rpcProtocol,
+			new NullLogService(),
+			new (class extends mock<IExtHostTelemetry>() {
+				override onExtensionError(): boolean {
+					return true;
+				}
+			})()
+		);
 		rpcProtocol.set(ExtHostContext.ExtHostCommands, commands);
 		rpcProtocol.set(MainContext.MainThreadCommands, disposables.add(inst.createInstance(MainThreadCommands, rpcProtocol)));
 
-		const diagnostics = new ExtHostDiagnostics(rpcProtocol, new NullLogService(), new class extends mock<IExtHostFileSystemInfo>() { }, extHostDocumentsAndEditors);
+		const diagnostics = new ExtHostDiagnostics(
+			rpcProtocol,
+			new NullLogService(),
+			new (class extends mock<IExtHostFileSystemInfo>() {})(),
+			extHostDocumentsAndEditors
+		);
 		rpcProtocol.set(ExtHostContext.ExtHostDiagnostics, diagnostics);
 
-		extHost = new ExtHostLanguageFeatures(rpcProtocol, new URITransformerService(null), extHostDocuments, commands, diagnostics, new NullLogService(), NullApiDeprecationService, new class extends mock<IExtHostTelemetry>() {
-			override onExtensionError(): boolean {
-				return true;
-			}
-		});
+		extHost = new ExtHostLanguageFeatures(
+			rpcProtocol,
+			new URITransformerService(null),
+			extHostDocuments,
+			commands,
+			diagnostics,
+			new NullLogService(),
+			NullApiDeprecationService,
+			new (class extends mock<IExtHostTelemetry>() {
+				override onExtensionError(): boolean {
+					return true;
+				}
+			})()
+		);
 		rpcProtocol.set(ExtHostContext.ExtHostLanguageFeatures, extHost);
 
 		mainThread = rpcProtocol.set(MainContext.MainThreadLanguageFeatures, disposables.add(inst.createInstance(MainThreadLanguageFeatures, rpcProtocol)));
@@ -160,9 +188,11 @@ suite('ExtHostLanguageFeatures', function () {
 	test('AutoClosingPair.beforeText requires proposed API', async () => {
 		const setLanguageConfiguration = sinon.stub(mainThread, '$setLanguageConfiguration');
 		store.add(toDisposable(() => setLanguageConfiguration.restore()));
-		disposables.add(extHost.setLanguageConfiguration(defaultExtension, 'testLanguage', {
-			autoClosingPairs: [{ open: '{', close: '}' }]
-		}));
+		disposables.add(
+			extHost.setLanguageConfiguration(defaultExtension, 'testLanguage', {
+				autoClosingPairs: [{ open: '{', close: '}' }]
+			})
+		);
 
 		const configuration: vscode.LanguageConfiguration = {
 			autoClosingPairs: [{ open: '{', close: '}', beforeText: /\{$/ }]
@@ -172,19 +202,19 @@ suite('ExtHostLanguageFeatures', function () {
 			/CANNOT use API proposal: autoClosingPairBeforeText/
 		);
 
-		disposables.add(extHost.setLanguageConfiguration(
-			{ ...defaultExtension, enabledApiProposals: ['autoClosingPairBeforeText'] },
-			'testLanguage',
-			configuration
-		));
+		disposables.add(
+			extHost.setLanguageConfiguration({ ...defaultExtension, enabledApiProposals: ['autoClosingPairBeforeText'] }, 'testLanguage', configuration)
+		);
 		await rpcProtocol.sync();
 		assert.strictEqual(setLanguageConfiguration.callCount, 2);
 	});
 
 	test('DocumentDropEdits does not cache an empty edit array without release IDs', async () => {
-		disposables.add(extHost.registerDocumentOnDropEditProvider(defaultExtension, defaultSelector, {
-			provideDocumentDropEdits: () => []
-		}));
+		disposables.add(
+			extHost.registerDocumentOnDropEditProvider(defaultExtension, defaultSelector, {
+				provideDocumentDropEdits: () => []
+			})
+		);
 		await rpcProtocol.sync();
 		const provider = languageFeaturesService.documentDropEditProvider.all(model)[0];
 		assert.strictEqual(await provider.provideDocumentDropEdits(model, new Position(1, 1), new VSDataTransfer(), CancellationToken.None), undefined);
@@ -193,9 +223,11 @@ suite('ExtHostLanguageFeatures', function () {
 	for (const declinedRequests of [0, 2]) {
 		test(`DocumentDropEdits releases cache IDs after ${declinedRequests} declined requests`, async () => {
 			let requests = 0;
-			disposables.add(extHost.registerDocumentOnDropEditProvider(defaultExtension, defaultSelector, {
-				provideDocumentDropEdits: () => ++requests <= declinedRequests ? undefined : new types.DocumentDropEdit('inserted text')
-			}));
+			disposables.add(
+				extHost.registerDocumentOnDropEditProvider(defaultExtension, defaultSelector, {
+					provideDocumentDropEdits: () => (++requests <= declinedRequests ? undefined : new types.DocumentDropEdit('inserted text'))
+				})
+			);
 			await rpcProtocol.sync();
 			const provider = languageFeaturesService.documentDropEditProvider.all(model)[0];
 			const release = sinon.spy(extHost, '$releaseDocumentOnDropEdits');
@@ -212,7 +244,10 @@ suite('ExtHostLanguageFeatures', function () {
 			second.dispose();
 			first.dispose();
 			await rpcProtocol.sync();
-			assert.deepStrictEqual(release.args.map(([, cacheId]) => cacheId), [2, 1]);
+			assert.deepStrictEqual(
+				release.args.map(([, cacheId]) => cacheId),
+				[2, 1]
+			);
 		});
 	}
 
@@ -221,13 +256,30 @@ suite('ExtHostLanguageFeatures', function () {
 	for (const declinedRequests of [0, 2]) {
 		test(`DocumentPasteEdits releases cache IDs after ${declinedRequests} declined requests`, async () => {
 			let requests = 0;
-			disposables.add(extHost.registerDocumentPasteEditProvider(defaultExtension, defaultSelector, {
-				provideDocumentPasteEdits: () => ++requests <= declinedRequests ? undefined : [new types.DocumentPasteEdit('pasted text', 'Test paste', types.DocumentDropOrPasteEditKind.Text)]
-			}, { pasteMimeTypes: ['text/plain'], providedPasteEditKinds: [types.DocumentDropOrPasteEditKind.Text] }));
+			disposables.add(
+				extHost.registerDocumentPasteEditProvider(
+					defaultExtension,
+					defaultSelector,
+					{
+						provideDocumentPasteEdits: () =>
+							++requests <= declinedRequests
+								? undefined
+								: [new types.DocumentPasteEdit('pasted text', 'Test paste', types.DocumentDropOrPasteEditKind.Text)]
+					},
+					{ pasteMimeTypes: ['text/plain'], providedPasteEditKinds: [types.DocumentDropOrPasteEditKind.Text] }
+				)
+			);
 			await rpcProtocol.sync();
 			const provider = languageFeaturesService.documentPasteEditProvider.all(model)[0];
 			const release = sinon.spy(extHost, '$releasePasteEdits');
-			const provide = () => provider.provideDocumentPasteEdits!(model, [new Selection(1, 1, 1, 1)], new VSDataTransfer(), { triggerKind: languages.DocumentPasteTriggerKind.Automatic }, CancellationToken.None);
+			const provide = () =>
+				provider.provideDocumentPasteEdits!(
+					model,
+					[new Selection(1, 1, 1, 1)],
+					new VSDataTransfer(),
+					{ triggerKind: languages.DocumentPasteTriggerKind.Automatic },
+					CancellationToken.None
+				);
 			store.add(toDisposable(() => release.restore()));
 			for (let i = 0; i < declinedRequests; i++) {
 				const declined = await provide();
@@ -244,19 +296,35 @@ suite('ExtHostLanguageFeatures', function () {
 			second.dispose();
 			first.dispose();
 			await rpcProtocol.sync();
-			assert.deepStrictEqual(release.args.map(([, cacheId]) => cacheId), [2, 1]);
+			assert.deepStrictEqual(
+				release.args.map(([, cacheId]) => cacheId),
+				[2, 1]
+			);
 		});
 	}
 
 	test('DocumentPasteEdits does not cache empty results without release IDs', async () => {
-		disposables.add(extHost.registerDocumentPasteEditProvider(defaultExtension, defaultSelector, {
-			provideDocumentPasteEdits: () => []
-		}, { pasteMimeTypes: ['text/plain'], providedPasteEditKinds: [types.DocumentDropOrPasteEditKind.Text] }));
+		disposables.add(
+			extHost.registerDocumentPasteEditProvider(
+				defaultExtension,
+				defaultSelector,
+				{
+					provideDocumentPasteEdits: () => []
+				},
+				{ pasteMimeTypes: ['text/plain'], providedPasteEditKinds: [types.DocumentDropOrPasteEditKind.Text] }
+			)
+		);
 		await rpcProtocol.sync();
 		const provider = languageFeaturesService.documentPasteEditProvider.all(model)[0];
 		const cache = sinon.spy(Cache.prototype, 'add');
 		store.add(toDisposable(() => cache.restore()));
-		const result = await provider.provideDocumentPasteEdits!(model, [new Selection(1, 1, 1, 1)], new VSDataTransfer(), { triggerKind: languages.DocumentPasteTriggerKind.Automatic }, CancellationToken.None);
+		const result = await provider.provideDocumentPasteEdits!(
+			model,
+			[new Selection(1, 1, 1, 1)],
+			new VSDataTransfer(),
+			{ triggerKind: languages.DocumentPasteTriggerKind.Automatic },
+			CancellationToken.None
+		);
 		result?.dispose();
 		await rpcProtocol.sync();
 		assert.strictEqual(cache.callCount, 0);
@@ -266,30 +334,45 @@ suite('ExtHostLanguageFeatures', function () {
 
 	test('DocumentSymbols, register/deregister', async () => {
 		assert.strictEqual(languageFeaturesService.documentSymbolProvider.all(model).length, 0);
-		const d1 = extHost.registerDocumentSymbolProvider(defaultExtension, defaultSelector, new class implements vscode.DocumentSymbolProvider {
-			provideDocumentSymbols() {
-				return <vscode.SymbolInformation[]>[];
-			}
-		});
+		const d1 = extHost.registerDocumentSymbolProvider(
+			defaultExtension,
+			defaultSelector,
+			new (class implements vscode.DocumentSymbolProvider {
+				provideDocumentSymbols() {
+					return <vscode.SymbolInformation[]>[];
+				}
+			})()
+		);
 
 		await rpcProtocol.sync();
 		assert.strictEqual(languageFeaturesService.documentSymbolProvider.all(model).length, 1);
 		d1.dispose();
 		return rpcProtocol.sync();
-
 	});
 
 	test('DocumentSymbols, evil provider', async () => {
-		disposables.add(extHost.registerDocumentSymbolProvider(defaultExtension, defaultSelector, new class implements vscode.DocumentSymbolProvider {
-			provideDocumentSymbols(): any {
-				throw new Error('evil document symbol provider');
-			}
-		}));
-		disposables.add(extHost.registerDocumentSymbolProvider(defaultExtension, defaultSelector, new class implements vscode.DocumentSymbolProvider {
-			provideDocumentSymbols(): any {
-				return [new types.SymbolInformation('test', types.SymbolKind.Field, new types.Range(0, 0, 0, 0))];
-			}
-		}));
+		disposables.add(
+			extHost.registerDocumentSymbolProvider(
+				defaultExtension,
+				defaultSelector,
+				new (class implements vscode.DocumentSymbolProvider {
+					provideDocumentSymbols(): any {
+						throw new Error('evil document symbol provider');
+					}
+				})()
+			)
+		);
+		disposables.add(
+			extHost.registerDocumentSymbolProvider(
+				defaultExtension,
+				defaultSelector,
+				new (class implements vscode.DocumentSymbolProvider {
+					provideDocumentSymbols(): any {
+						return [new types.SymbolInformation('test', types.SymbolKind.Field, new types.Range(0, 0, 0, 0))];
+					}
+				})()
+			)
+		);
 
 		await rpcProtocol.sync();
 		const value = (await OutlineModel.create(languageFeaturesService.documentSymbolProvider, model, CancellationToken.None)).asListOfDocumentSymbols();
@@ -297,11 +380,17 @@ suite('ExtHostLanguageFeatures', function () {
 	});
 
 	test('DocumentSymbols, data conversion', async () => {
-		disposables.add(extHost.registerDocumentSymbolProvider(defaultExtension, defaultSelector, new class implements vscode.DocumentSymbolProvider {
-			provideDocumentSymbols(): any {
-				return [new types.SymbolInformation('test', types.SymbolKind.Field, new types.Range(0, 0, 0, 0))];
-			}
-		}));
+		disposables.add(
+			extHost.registerDocumentSymbolProvider(
+				defaultExtension,
+				defaultSelector,
+				new (class implements vscode.DocumentSymbolProvider {
+					provideDocumentSymbols(): any {
+						return [new types.SymbolInformation('test', types.SymbolKind.Field, new types.Range(0, 0, 0, 0))];
+					}
+				})()
+			)
+		);
 
 		await rpcProtocol.sync();
 		const value = (await OutlineModel.create(languageFeaturesService.documentSymbolProvider, model, CancellationToken.None)).asListOfDocumentSymbols();
@@ -321,48 +410,57 @@ suite('ExtHostLanguageFeatures', function () {
 			{ name: 'containerPort', range: { startLineNumber: 4, startColumn: 9, endLineNumber: 4, endColumn: 26 } }
 		];
 
-		disposables.add(extHost.registerDocumentSymbolProvider(defaultExtension, defaultSelector, {
-			provideDocumentSymbols: (doc, token): any => {
-				return symbols.map(s => {
-					return new types.SymbolInformation(
-						s.name,
-						types.SymbolKind.Object,
-						new types.Range(s.range.startLineNumber - 1, s.range.startColumn - 1, s.range.endLineNumber - 1, s.range.endColumn - 1)
-					);
-				});
-			}
-		}));
+		disposables.add(
+			extHost.registerDocumentSymbolProvider(defaultExtension, defaultSelector, {
+				provideDocumentSymbols: (doc, token): any => {
+					return symbols.map(s => {
+						return new types.SymbolInformation(
+							s.name,
+							types.SymbolKind.Object,
+							new types.Range(s.range.startLineNumber - 1, s.range.startColumn - 1, s.range.endLineNumber - 1, s.range.endColumn - 1)
+						);
+					});
+				}
+			})
+		);
 
 		await rpcProtocol.sync();
 
 		const value = (await OutlineModel.create(languageFeaturesService.documentSymbolProvider, model, CancellationToken.None)).asListOfDocumentSymbols();
 
 		assert.strictEqual(value.length, 6);
-		assert.deepStrictEqual(value.map(s => s.name), ['containers', 'container 0', 'name', 'ports', 'ports 0', 'containerPort']);
+		assert.deepStrictEqual(
+			value.map(s => s.name),
+			['containers', 'container 0', 'name', 'ports', 'ports 0', 'containerPort']
+		);
 	});
 
 	suite('Structural diff', () => {
 		const extension = { ...defaultExtension, enabledApiProposals: ['structuralDiff'] };
 		let originalModel: ITextModel;
 		const context: languages.StructuralDiffContext = {
-			changes: [{
-				originalRange: new EditorRange(1, 1, 1, 5),
-				modifiedRange: new EditorRange(1, 1, 1, 5),
-			}],
+			changes: [
+				{
+					originalRange: new EditorRange(1, 1, 1, 5),
+					modifiedRange: new EditorRange(1, 1, 1, 5)
+				}
+			]
 		};
 
 		setup(() => {
 			originalModel = disposables.add(createTextModel(model.getValue(), undefined, undefined, URI.parse('far://testing/original.a')));
 			extHostDocumentsAndEditors.$acceptDocumentsAndEditorsDelta({
-				addedDocuments: [{
-					isDirty: false,
-					versionId: originalModel.getVersionId(),
-					languageId: originalModel.getLanguageId(),
-					uri: originalModel.uri,
-					lines: originalModel.getLinesContent(),
-					EOL: originalModel.getEOL(),
-					encoding: 'utf8',
-				}],
+				addedDocuments: [
+					{
+						isDirty: false,
+						versionId: originalModel.getVersionId(),
+						languageId: originalModel.getLanguageId(),
+						uri: originalModel.uri,
+						lines: originalModel.getLinesContent(),
+						EOL: originalModel.getEOL(),
+						encoding: 'utf8'
+					}
+				]
 			});
 		});
 
@@ -375,9 +473,9 @@ suite('ExtHostLanguageFeatures', function () {
 					modifiedItem: { name: 'file.a', kind: types.SymbolKind.File, range: fullRange },
 					originalChanges: [],
 					modifiedChanges: [],
-					children: [],
+					children: []
 				},
-				isIncomplete: true,
+				isIncomplete: true
 			};
 		}
 
@@ -387,9 +485,11 @@ suite('ExtHostLanguageFeatures', function () {
 		}
 
 		test('registers and unregisters providers', async () => {
-			const registration = disposables.add(extHost.registerStructuralDiffProvider(extension, defaultSelector, {
-				provideStructuralDiff: () => undefined,
-			}));
+			const registration = disposables.add(
+				extHost.registerStructuralDiffProvider(extension, defaultSelector, {
+					provideStructuralDiff: () => undefined
+				})
+			);
 			await rpcProtocol.sync();
 			const before = languageFeaturesService.structuralDiffProvider.all(model).length;
 			registration.dispose();
@@ -400,38 +500,43 @@ suite('ExtHostLanguageFeatures', function () {
 		test('forwards both documents and the text changes and returns the converted result', async () => {
 			let received: { uris: string[]; contents: string[]; versions: number[]; context: vscode.StructuralDiffContext } | undefined;
 			const fullRange = { ...model.getFullModelRange() };
-			disposables.add(extHost.registerStructuralDiffProvider(extension, defaultSelector, {
-				provideStructuralDiff: (originalDocument, modifiedDocument, value) => {
-					received = {
-						uris: [originalDocument.uri.toString(), modifiedDocument.uri.toString()],
-						contents: [originalDocument.getText(), modifiedDocument.getText()],
-						versions: [originalDocument.version, modifiedDocument.version],
-						context: value,
-					};
-					return createResult();
-				},
-			}));
+			disposables.add(
+				extHost.registerStructuralDiffProvider(extension, defaultSelector, {
+					provideStructuralDiff: (originalDocument, modifiedDocument, value) => {
+						received = {
+							uris: [originalDocument.uri.toString(), modifiedDocument.uri.toString()],
+							contents: [originalDocument.getText(), modifiedDocument.getText()],
+							versions: [originalDocument.version, modifiedDocument.version],
+							context: value
+						};
+						return createResult();
+					}
+				})
+			);
 			await rpcProtocol.sync();
 			const result = await provide();
-			assert.deepStrictEqual({ received, result }, {
-				received: {
-					uris: [originalModel.uri.toString(), model.uri.toString()],
-					contents: [originalModel.getValue(), model.getValue()],
-					versions: [originalModel.getVersionId(), model.getVersionId()],
-					context: { changes: [{ originalRange: new types.Range(0, 0, 0, 4), modifiedRange: new types.Range(0, 0, 0, 4) }] },
-				},
-				result: {
-					root: {
-						id: 'file',
-						originalItem: { name: 'original.a', kind: languages.SymbolKind.File, range: fullRange },
-						modifiedItem: { name: 'file.a', kind: languages.SymbolKind.File, range: fullRange },
-						originalChanges: [],
-						modifiedChanges: [],
-						children: [],
+			assert.deepStrictEqual(
+				{ received, result },
+				{
+					received: {
+						uris: [originalModel.uri.toString(), model.uri.toString()],
+						contents: [originalModel.getValue(), model.getValue()],
+						versions: [originalModel.getVersionId(), model.getVersionId()],
+						context: { changes: [{ originalRange: new types.Range(0, 0, 0, 4), modifiedRange: new types.Range(0, 0, 0, 4) }] }
 					},
-					isIncomplete: true,
-				},
-			});
+					result: {
+						root: {
+							id: 'file',
+							originalItem: { name: 'original.a', kind: languages.SymbolKind.File, range: fullRange },
+							modifiedItem: { name: 'file.a', kind: languages.SymbolKind.File, range: fullRange },
+							originalChanges: [],
+							modifiedChanges: [],
+							children: []
+						},
+						isIncomplete: true
+					}
+				}
+			);
 		});
 	});
 
@@ -439,16 +544,28 @@ suite('ExtHostLanguageFeatures', function () {
 
 	test('CodeLens, evil provider', async () => {
 		return runWithFakedTimers({ useFakeTimers: true }, async () => {
-			disposables.add(extHost.registerCodeLensProvider(defaultExtension, defaultSelector, new class implements vscode.CodeLensProvider {
-				provideCodeLenses(): any {
-					throw new Error('evil');
-				}
-			}));
-			disposables.add(extHost.registerCodeLensProvider(defaultExtension, defaultSelector, new class implements vscode.CodeLensProvider {
-				provideCodeLenses() {
-					return [new types.CodeLens(new types.Range(0, 0, 0, 0))];
-				}
-			}));
+			disposables.add(
+				extHost.registerCodeLensProvider(
+					defaultExtension,
+					defaultSelector,
+					new (class implements vscode.CodeLensProvider {
+						provideCodeLenses(): any {
+							throw new Error('evil');
+						}
+					})()
+				)
+			);
+			disposables.add(
+				extHost.registerCodeLensProvider(
+					defaultExtension,
+					defaultSelector,
+					new (class implements vscode.CodeLensProvider {
+						provideCodeLenses() {
+							return [new types.CodeLens(new types.Range(0, 0, 0, 0))];
+						}
+					})()
+				)
+			);
 
 			await rpcProtocol.sync();
 			const value = await getCodeLensModel(languageFeaturesService.codeLensProvider, model, CancellationToken.None);
@@ -459,16 +576,20 @@ suite('ExtHostLanguageFeatures', function () {
 
 	test('CodeLens, do not resolve a resolved lens', async () => {
 		return runWithFakedTimers({ useFakeTimers: true }, async () => {
-			disposables.add(extHost.registerCodeLensProvider(defaultExtension, defaultSelector, new class implements vscode.CodeLensProvider {
-				provideCodeLenses(): any {
-					return [new types.CodeLens(
-						new types.Range(0, 0, 0, 0),
-						{ command: 'id', title: 'Title' })];
-				}
-				resolveCodeLens(): any {
-					assert.ok(false, 'do not resolve');
-				}
-			}));
+			disposables.add(
+				extHost.registerCodeLensProvider(
+					defaultExtension,
+					defaultSelector,
+					new (class implements vscode.CodeLensProvider {
+						provideCodeLenses(): any {
+							return [new types.CodeLens(new types.Range(0, 0, 0, 0), { command: 'id', title: 'Title' })];
+						}
+						resolveCodeLens(): any {
+							assert.ok(false, 'do not resolve');
+						}
+					})()
+				)
+			);
 
 			await rpcProtocol.sync();
 			const value = await getCodeLensModel(languageFeaturesService.codeLensProvider, model, CancellationToken.None);
@@ -483,11 +604,17 @@ suite('ExtHostLanguageFeatures', function () {
 
 	test('CodeLens, missing command', async () => {
 		return runWithFakedTimers({ useFakeTimers: true }, async () => {
-			disposables.add(extHost.registerCodeLensProvider(defaultExtension, defaultSelector, new class implements vscode.CodeLensProvider {
-				provideCodeLenses() {
-					return [new types.CodeLens(new types.Range(0, 0, 0, 0))];
-				}
-			}));
+			disposables.add(
+				extHost.registerCodeLensProvider(
+					defaultExtension,
+					defaultSelector,
+					new (class implements vscode.CodeLensProvider {
+						provideCodeLenses() {
+							return [new types.CodeLens(new types.Range(0, 0, 0, 0))];
+						}
+					})()
+				)
+			);
 
 			await rpcProtocol.sync();
 			const value = await getCodeLensModel(languageFeaturesService.codeLensProvider, model, CancellationToken.None);
@@ -502,15 +629,26 @@ suite('ExtHostLanguageFeatures', function () {
 	// --- definition
 
 	test('Definition, data conversion', async () => {
-
-		disposables.add(extHost.registerDefinitionProvider(defaultExtension, defaultSelector, new class implements vscode.DefinitionProvider {
-			provideDefinition(): any {
-				return [new types.Location(model.uri, new types.Range(1, 2, 3, 4))];
-			}
-		}));
+		disposables.add(
+			extHost.registerDefinitionProvider(
+				defaultExtension,
+				defaultSelector,
+				new (class implements vscode.DefinitionProvider {
+					provideDefinition(): any {
+						return [new types.Location(model.uri, new types.Range(1, 2, 3, 4))];
+					}
+				})()
+			)
+		);
 
 		await rpcProtocol.sync();
-		const value = await getDefinitionsAtPosition(languageFeaturesService.definitionProvider, model, new EditorPosition(1, 1), false, CancellationToken.None);
+		const value = await getDefinitionsAtPosition(
+			languageFeaturesService.definitionProvider,
+			model,
+			new EditorPosition(1, 1),
+			false,
+			CancellationToken.None
+		);
 		assert.strictEqual(value.length, 1);
 		const [entry] = value;
 		assert.deepStrictEqual(entry.range, { startLineNumber: 2, startColumn: 3, endLineNumber: 4, endColumn: 5 });
@@ -518,39 +656,73 @@ suite('ExtHostLanguageFeatures', function () {
 	});
 
 	test('Definition, one or many', async () => {
-
-		disposables.add(extHost.registerDefinitionProvider(defaultExtension, defaultSelector, new class implements vscode.DefinitionProvider {
-			provideDefinition(): any {
-				return [new types.Location(model.uri, new types.Range(1, 1, 1, 1))];
-			}
-		}));
-		disposables.add(extHost.registerDefinitionProvider(defaultExtension, defaultSelector, new class implements vscode.DefinitionProvider {
-			provideDefinition(): any {
-				return new types.Location(model.uri, new types.Range(2, 1, 1, 1));
-			}
-		}));
+		disposables.add(
+			extHost.registerDefinitionProvider(
+				defaultExtension,
+				defaultSelector,
+				new (class implements vscode.DefinitionProvider {
+					provideDefinition(): any {
+						return [new types.Location(model.uri, new types.Range(1, 1, 1, 1))];
+					}
+				})()
+			)
+		);
+		disposables.add(
+			extHost.registerDefinitionProvider(
+				defaultExtension,
+				defaultSelector,
+				new (class implements vscode.DefinitionProvider {
+					provideDefinition(): any {
+						return new types.Location(model.uri, new types.Range(2, 1, 1, 1));
+					}
+				})()
+			)
+		);
 
 		await rpcProtocol.sync();
-		const value = await getDefinitionsAtPosition(languageFeaturesService.definitionProvider, model, new EditorPosition(1, 1), false, CancellationToken.None);
+		const value = await getDefinitionsAtPosition(
+			languageFeaturesService.definitionProvider,
+			model,
+			new EditorPosition(1, 1),
+			false,
+			CancellationToken.None
+		);
 		assert.strictEqual(value.length, 2);
 	});
 
 	test('Definition, registration order', async () => {
+		disposables.add(
+			extHost.registerDefinitionProvider(
+				defaultExtension,
+				defaultSelector,
+				new (class implements vscode.DefinitionProvider {
+					provideDefinition(): any {
+						return [new types.Location(URI.parse('far://first'), new types.Range(2, 3, 4, 5))];
+					}
+				})()
+			)
+		);
 
-		disposables.add(extHost.registerDefinitionProvider(defaultExtension, defaultSelector, new class implements vscode.DefinitionProvider {
-			provideDefinition(): any {
-				return [new types.Location(URI.parse('far://first'), new types.Range(2, 3, 4, 5))];
-			}
-		}));
-
-		disposables.add(extHost.registerDefinitionProvider(defaultExtension, defaultSelector, new class implements vscode.DefinitionProvider {
-			provideDefinition(): any {
-				return new types.Location(URI.parse('far://second'), new types.Range(1, 2, 3, 4));
-			}
-		}));
+		disposables.add(
+			extHost.registerDefinitionProvider(
+				defaultExtension,
+				defaultSelector,
+				new (class implements vscode.DefinitionProvider {
+					provideDefinition(): any {
+						return new types.Location(URI.parse('far://second'), new types.Range(1, 2, 3, 4));
+					}
+				})()
+			)
+		);
 
 		await rpcProtocol.sync();
-		const value = await getDefinitionsAtPosition(languageFeaturesService.definitionProvider, model, new EditorPosition(1, 1), false, CancellationToken.None);
+		const value = await getDefinitionsAtPosition(
+			languageFeaturesService.definitionProvider,
+			model,
+			new EditorPosition(1, 1),
+			false,
+			CancellationToken.None
+		);
 		assert.strictEqual(value.length, 2);
 		// let [first, second] = value;
 		assert.strictEqual(value[0].uri.authority, 'second');
@@ -558,35 +730,63 @@ suite('ExtHostLanguageFeatures', function () {
 	});
 
 	test('Definition, evil provider', async () => {
-
-		disposables.add(extHost.registerDefinitionProvider(defaultExtension, defaultSelector, new class implements vscode.DefinitionProvider {
-			provideDefinition(): any {
-				throw new Error('evil provider');
-			}
-		}));
-		disposables.add(extHost.registerDefinitionProvider(defaultExtension, defaultSelector, new class implements vscode.DefinitionProvider {
-			provideDefinition(): any {
-				return new types.Location(model.uri, new types.Range(1, 1, 1, 1));
-			}
-		}));
+		disposables.add(
+			extHost.registerDefinitionProvider(
+				defaultExtension,
+				defaultSelector,
+				new (class implements vscode.DefinitionProvider {
+					provideDefinition(): any {
+						throw new Error('evil provider');
+					}
+				})()
+			)
+		);
+		disposables.add(
+			extHost.registerDefinitionProvider(
+				defaultExtension,
+				defaultSelector,
+				new (class implements vscode.DefinitionProvider {
+					provideDefinition(): any {
+						return new types.Location(model.uri, new types.Range(1, 1, 1, 1));
+					}
+				})()
+			)
+		);
 
 		await rpcProtocol.sync();
-		const value = await getDefinitionsAtPosition(languageFeaturesService.definitionProvider, model, new EditorPosition(1, 1), false, CancellationToken.None);
+		const value = await getDefinitionsAtPosition(
+			languageFeaturesService.definitionProvider,
+			model,
+			new EditorPosition(1, 1),
+			false,
+			CancellationToken.None
+		);
 		assert.strictEqual(value.length, 1);
 	});
 
 	// -- declaration
 
 	test('Declaration, data conversion', async () => {
-
-		disposables.add(extHost.registerDeclarationProvider(defaultExtension, defaultSelector, new class implements vscode.DeclarationProvider {
-			provideDeclaration(): any {
-				return [new types.Location(model.uri, new types.Range(1, 2, 3, 4))];
-			}
-		}));
+		disposables.add(
+			extHost.registerDeclarationProvider(
+				defaultExtension,
+				defaultSelector,
+				new (class implements vscode.DeclarationProvider {
+					provideDeclaration(): any {
+						return [new types.Location(model.uri, new types.Range(1, 2, 3, 4))];
+					}
+				})()
+			)
+		);
 
 		await rpcProtocol.sync();
-		const value = await getDeclarationsAtPosition(languageFeaturesService.declarationProvider, model, new EditorPosition(1, 1), false, CancellationToken.None);
+		const value = await getDeclarationsAtPosition(
+			languageFeaturesService.declarationProvider,
+			model,
+			new EditorPosition(1, 1),
+			false,
+			CancellationToken.None
+		);
 		assert.strictEqual(value.length, 1);
 		const [entry] = value;
 		assert.deepStrictEqual(entry.range, { startLineNumber: 2, startColumn: 3, endLineNumber: 4, endColumn: 5 });
@@ -596,15 +796,26 @@ suite('ExtHostLanguageFeatures', function () {
 	// --- implementation
 
 	test('Implementation, data conversion', async () => {
-
-		disposables.add(extHost.registerImplementationProvider(defaultExtension, defaultSelector, new class implements vscode.ImplementationProvider {
-			provideImplementation(): any {
-				return [new types.Location(model.uri, new types.Range(1, 2, 3, 4))];
-			}
-		}));
+		disposables.add(
+			extHost.registerImplementationProvider(
+				defaultExtension,
+				defaultSelector,
+				new (class implements vscode.ImplementationProvider {
+					provideImplementation(): any {
+						return [new types.Location(model.uri, new types.Range(1, 2, 3, 4))];
+					}
+				})()
+			)
+		);
 
 		await rpcProtocol.sync();
-		const value = await getImplementationsAtPosition(languageFeaturesService.implementationProvider, model, new EditorPosition(1, 1), false, CancellationToken.None);
+		const value = await getImplementationsAtPosition(
+			languageFeaturesService.implementationProvider,
+			model,
+			new EditorPosition(1, 1),
+			false,
+			CancellationToken.None
+		);
 		assert.strictEqual(value.length, 1);
 		const [entry] = value;
 		assert.deepStrictEqual(entry.range, { startLineNumber: 2, startColumn: 3, endLineNumber: 4, endColumn: 5 });
@@ -614,15 +825,26 @@ suite('ExtHostLanguageFeatures', function () {
 	// --- type definition
 
 	test('Type Definition, data conversion', async () => {
-
-		disposables.add(extHost.registerTypeDefinitionProvider(defaultExtension, defaultSelector, new class implements vscode.TypeDefinitionProvider {
-			provideTypeDefinition(): any {
-				return [new types.Location(model.uri, new types.Range(1, 2, 3, 4))];
-			}
-		}));
+		disposables.add(
+			extHost.registerTypeDefinitionProvider(
+				defaultExtension,
+				defaultSelector,
+				new (class implements vscode.TypeDefinitionProvider {
+					provideTypeDefinition(): any {
+						return [new types.Location(model.uri, new types.Range(1, 2, 3, 4))];
+					}
+				})()
+			)
+		);
 
 		await rpcProtocol.sync();
-		const value = await getTypeDefinitionsAtPosition(languageFeaturesService.typeDefinitionProvider, model, new EditorPosition(1, 1), false, CancellationToken.None);
+		const value = await getTypeDefinitionsAtPosition(
+			languageFeaturesService.typeDefinitionProvider,
+			model,
+			new EditorPosition(1, 1),
+			false,
+			CancellationToken.None
+		);
 		assert.strictEqual(value.length, 1);
 		const [entry] = value;
 		assert.deepStrictEqual(entry.range, { startLineNumber: 2, startColumn: 3, endLineNumber: 4, endColumn: 5 });
@@ -632,12 +854,17 @@ suite('ExtHostLanguageFeatures', function () {
 	// --- extra info
 
 	test('HoverProvider, word range at pos', async () => {
-
-		disposables.add(extHost.registerHoverProvider(defaultExtension, defaultSelector, new class implements vscode.HoverProvider {
-			provideHover(): any {
-				return new types.Hover('Hello');
-			}
-		}));
+		disposables.add(
+			extHost.registerHoverProvider(
+				defaultExtension,
+				defaultSelector,
+				new (class implements vscode.HoverProvider {
+					provideHover(): any {
+						return new types.Hover('Hello');
+					}
+				})()
+			)
+		);
 
 		await rpcProtocol.sync();
 		const hovers = await getHoversPromise(languageFeaturesService.hoverProvider, model, new EditorPosition(1, 1), CancellationToken.None);
@@ -646,14 +873,18 @@ suite('ExtHostLanguageFeatures', function () {
 		assert.deepStrictEqual(entry.range, { startLineNumber: 1, startColumn: 1, endLineNumber: 1, endColumn: 5 });
 	});
 
-
 	test('HoverProvider, given range', async () => {
-
-		disposables.add(extHost.registerHoverProvider(defaultExtension, defaultSelector, new class implements vscode.HoverProvider {
-			provideHover(): any {
-				return new types.Hover('Hello', new types.Range(3, 0, 8, 7));
-			}
-		}));
+		disposables.add(
+			extHost.registerHoverProvider(
+				defaultExtension,
+				defaultSelector,
+				new (class implements vscode.HoverProvider {
+					provideHover(): any {
+						return new types.Hover('Hello', new types.Range(3, 0, 8, 7));
+					}
+				})()
+			)
+		);
 
 		await rpcProtocol.sync();
 		const hovers = await getHoversPromise(languageFeaturesService.hoverProvider, model, new EditorPosition(1, 1), CancellationToken.None);
@@ -662,20 +893,30 @@ suite('ExtHostLanguageFeatures', function () {
 		assert.deepStrictEqual(entry.range, { startLineNumber: 4, startColumn: 1, endLineNumber: 9, endColumn: 8 });
 	});
 
-
 	test('HoverProvider, registration order', async () => {
-		disposables.add(extHost.registerHoverProvider(defaultExtension, defaultSelector, new class implements vscode.HoverProvider {
-			provideHover(): any {
-				return new types.Hover('registered first');
-			}
-		}));
+		disposables.add(
+			extHost.registerHoverProvider(
+				defaultExtension,
+				defaultSelector,
+				new (class implements vscode.HoverProvider {
+					provideHover(): any {
+						return new types.Hover('registered first');
+					}
+				})()
+			)
+		);
 
-
-		disposables.add(extHost.registerHoverProvider(defaultExtension, defaultSelector, new class implements vscode.HoverProvider {
-			provideHover(): any {
-				return new types.Hover('registered second');
-			}
-		}));
+		disposables.add(
+			extHost.registerHoverProvider(
+				defaultExtension,
+				defaultSelector,
+				new (class implements vscode.HoverProvider {
+					provideHover(): any {
+						return new types.Hover('registered second');
+					}
+				})()
+			)
+		);
 
 		await rpcProtocol.sync();
 		const value = await getHoversPromise(languageFeaturesService.hoverProvider, model, new EditorPosition(1, 1), CancellationToken.None);
@@ -685,19 +926,29 @@ suite('ExtHostLanguageFeatures', function () {
 		assert.strictEqual(second.contents[0].value, 'registered first');
 	});
 
-
 	test('HoverProvider, evil provider', async () => {
-
-		disposables.add(extHost.registerHoverProvider(defaultExtension, defaultSelector, new class implements vscode.HoverProvider {
-			provideHover(): any {
-				throw new Error('evil');
-			}
-		}));
-		disposables.add(extHost.registerHoverProvider(defaultExtension, defaultSelector, new class implements vscode.HoverProvider {
-			provideHover(): any {
-				return new types.Hover('Hello');
-			}
-		}));
+		disposables.add(
+			extHost.registerHoverProvider(
+				defaultExtension,
+				defaultSelector,
+				new (class implements vscode.HoverProvider {
+					provideHover(): any {
+						throw new Error('evil');
+					}
+				})()
+			)
+		);
+		disposables.add(
+			extHost.registerHoverProvider(
+				defaultExtension,
+				defaultSelector,
+				new (class implements vscode.HoverProvider {
+					provideHover(): any {
+						return new types.Hover('Hello');
+					}
+				})()
+			)
+		);
 
 		await rpcProtocol.sync();
 		const hovers = await getHoversPromise(languageFeaturesService.hoverProvider, model, new EditorPosition(1, 1), CancellationToken.None);
@@ -707,15 +958,26 @@ suite('ExtHostLanguageFeatures', function () {
 	// --- occurrences
 
 	test('Occurrences, data conversion', async () => {
-
-		disposables.add(extHost.registerDocumentHighlightProvider(defaultExtension, defaultSelector, new class implements vscode.DocumentHighlightProvider {
-			provideDocumentHighlights(): any {
-				return [new types.DocumentHighlight(new types.Range(0, 0, 0, 4))];
-			}
-		}));
+		disposables.add(
+			extHost.registerDocumentHighlightProvider(
+				defaultExtension,
+				defaultSelector,
+				new (class implements vscode.DocumentHighlightProvider {
+					provideDocumentHighlights(): any {
+						return [new types.DocumentHighlight(new types.Range(0, 0, 0, 4))];
+					}
+				})()
+			)
+		);
 
 		await rpcProtocol.sync();
-		const value = (await getOccurrencesAtPosition(languageFeaturesService.documentHighlightProvider, model, new EditorPosition(1, 2), CancellationToken.None, false))!;
+		const value = (await getOccurrencesAtPosition(
+			languageFeaturesService.documentHighlightProvider,
+			model,
+			new EditorPosition(1, 2),
+			CancellationToken.None,
+			false
+		))!;
 		assert.strictEqual(value.size, 1);
 		const [entry] = Array.from(value.values())[0];
 		assert.deepStrictEqual(entry.range, { startLineNumber: 1, startColumn: 1, endLineNumber: 1, endColumn: 5 });
@@ -723,20 +985,37 @@ suite('ExtHostLanguageFeatures', function () {
 	});
 
 	test('Occurrences, order 1/2', async () => {
-
-		disposables.add(extHost.registerDocumentHighlightProvider(defaultExtension, defaultSelector, new class implements vscode.DocumentHighlightProvider {
-			provideDocumentHighlights(): any {
-				return undefined;
-			}
-		}));
-		disposables.add(extHost.registerDocumentHighlightProvider(defaultExtension, '*', new class implements vscode.DocumentHighlightProvider {
-			provideDocumentHighlights(): any {
-				return [new types.DocumentHighlight(new types.Range(0, 0, 0, 4))];
-			}
-		}));
+		disposables.add(
+			extHost.registerDocumentHighlightProvider(
+				defaultExtension,
+				defaultSelector,
+				new (class implements vscode.DocumentHighlightProvider {
+					provideDocumentHighlights(): any {
+						return undefined;
+					}
+				})()
+			)
+		);
+		disposables.add(
+			extHost.registerDocumentHighlightProvider(
+				defaultExtension,
+				'*',
+				new (class implements vscode.DocumentHighlightProvider {
+					provideDocumentHighlights(): any {
+						return [new types.DocumentHighlight(new types.Range(0, 0, 0, 4))];
+					}
+				})()
+			)
+		);
 
 		await rpcProtocol.sync();
-		const value = (await getOccurrencesAtPosition(languageFeaturesService.documentHighlightProvider, model, new EditorPosition(1, 2), CancellationToken.None, false))!;
+		const value = (await getOccurrencesAtPosition(
+			languageFeaturesService.documentHighlightProvider,
+			model,
+			new EditorPosition(1, 2),
+			CancellationToken.None,
+			false
+		))!;
 		assert.strictEqual(value.size, 1);
 		const [entry] = Array.from(value.values())[0];
 		assert.deepStrictEqual(entry.range, { startLineNumber: 1, startColumn: 1, endLineNumber: 1, endColumn: 5 });
@@ -744,20 +1023,37 @@ suite('ExtHostLanguageFeatures', function () {
 	});
 
 	test('Occurrences, order 2/2', async () => {
-
-		disposables.add(extHost.registerDocumentHighlightProvider(defaultExtension, defaultSelector, new class implements vscode.DocumentHighlightProvider {
-			provideDocumentHighlights(): any {
-				return [new types.DocumentHighlight(new types.Range(0, 0, 0, 2))];
-			}
-		}));
-		disposables.add(extHost.registerDocumentHighlightProvider(defaultExtension, '*', new class implements vscode.DocumentHighlightProvider {
-			provideDocumentHighlights(): any {
-				return [new types.DocumentHighlight(new types.Range(0, 0, 0, 4))];
-			}
-		}));
+		disposables.add(
+			extHost.registerDocumentHighlightProvider(
+				defaultExtension,
+				defaultSelector,
+				new (class implements vscode.DocumentHighlightProvider {
+					provideDocumentHighlights(): any {
+						return [new types.DocumentHighlight(new types.Range(0, 0, 0, 2))];
+					}
+				})()
+			)
+		);
+		disposables.add(
+			extHost.registerDocumentHighlightProvider(
+				defaultExtension,
+				'*',
+				new (class implements vscode.DocumentHighlightProvider {
+					provideDocumentHighlights(): any {
+						return [new types.DocumentHighlight(new types.Range(0, 0, 0, 4))];
+					}
+				})()
+			)
+		);
 
 		await rpcProtocol.sync();
-		const value = (await getOccurrencesAtPosition(languageFeaturesService.documentHighlightProvider, model, new EditorPosition(1, 2), CancellationToken.None, false))!;
+		const value = (await getOccurrencesAtPosition(
+			languageFeaturesService.documentHighlightProvider,
+			model,
+			new EditorPosition(1, 2),
+			CancellationToken.None,
+			false
+		))!;
 		assert.strictEqual(value.size, 1);
 		const [entry] = Array.from(value.values())[0];
 		assert.deepStrictEqual(entry.range, { startLineNumber: 1, startColumn: 1, endLineNumber: 1, endColumn: 3 });
@@ -765,42 +1061,77 @@ suite('ExtHostLanguageFeatures', function () {
 	});
 
 	test('Occurrences, evil provider', async () => {
+		disposables.add(
+			extHost.registerDocumentHighlightProvider(
+				defaultExtension,
+				defaultSelector,
+				new (class implements vscode.DocumentHighlightProvider {
+					provideDocumentHighlights(): any {
+						throw new Error('evil');
+					}
+				})()
+			)
+		);
 
-		disposables.add(extHost.registerDocumentHighlightProvider(defaultExtension, defaultSelector, new class implements vscode.DocumentHighlightProvider {
-			provideDocumentHighlights(): any {
-				throw new Error('evil');
-			}
-		}));
-
-		disposables.add(extHost.registerDocumentHighlightProvider(defaultExtension, defaultSelector, new class implements vscode.DocumentHighlightProvider {
-			provideDocumentHighlights(): any {
-				return [new types.DocumentHighlight(new types.Range(0, 0, 0, 4))];
-			}
-		}));
+		disposables.add(
+			extHost.registerDocumentHighlightProvider(
+				defaultExtension,
+				defaultSelector,
+				new (class implements vscode.DocumentHighlightProvider {
+					provideDocumentHighlights(): any {
+						return [new types.DocumentHighlight(new types.Range(0, 0, 0, 4))];
+					}
+				})()
+			)
+		);
 
 		await rpcProtocol.sync();
-		const value = await getOccurrencesAtPosition(languageFeaturesService.documentHighlightProvider, model, new EditorPosition(1, 2), CancellationToken.None, false);
+		const value = await getOccurrencesAtPosition(
+			languageFeaturesService.documentHighlightProvider,
+			model,
+			new EditorPosition(1, 2),
+			CancellationToken.None,
+			false
+		);
 		assert.strictEqual(value!.size, 1);
 	});
 
 	// --- references
 
 	test('References, registration order', async () => {
+		disposables.add(
+			extHost.registerReferenceProvider(
+				defaultExtension,
+				defaultSelector,
+				new (class implements vscode.ReferenceProvider {
+					provideReferences(): any {
+						return [new types.Location(URI.parse('far://register/first'), new types.Range(0, 0, 0, 0))];
+					}
+				})()
+			)
+		);
 
-		disposables.add(extHost.registerReferenceProvider(defaultExtension, defaultSelector, new class implements vscode.ReferenceProvider {
-			provideReferences(): any {
-				return [new types.Location(URI.parse('far://register/first'), new types.Range(0, 0, 0, 0))];
-			}
-		}));
-
-		disposables.add(extHost.registerReferenceProvider(defaultExtension, defaultSelector, new class implements vscode.ReferenceProvider {
-			provideReferences(): any {
-				return [new types.Location(URI.parse('far://register/second'), new types.Range(0, 0, 0, 0))];
-			}
-		}));
+		disposables.add(
+			extHost.registerReferenceProvider(
+				defaultExtension,
+				defaultSelector,
+				new (class implements vscode.ReferenceProvider {
+					provideReferences(): any {
+						return [new types.Location(URI.parse('far://register/second'), new types.Range(0, 0, 0, 0))];
+					}
+				})()
+			)
+		);
 
 		await rpcProtocol.sync();
-		const value = await getReferencesAtPosition(languageFeaturesService.referenceProvider, model, new EditorPosition(1, 2), false, false, CancellationToken.None);
+		const value = await getReferencesAtPosition(
+			languageFeaturesService.referenceProvider,
+			model,
+			new EditorPosition(1, 2),
+			false,
+			false,
+			CancellationToken.None
+		);
 		assert.strictEqual(value.length, 2);
 		const [first, second] = value;
 		assert.strictEqual(first.uri.path, '/second');
@@ -808,15 +1139,27 @@ suite('ExtHostLanguageFeatures', function () {
 	});
 
 	test('References, data conversion', async () => {
-
-		disposables.add(extHost.registerReferenceProvider(defaultExtension, defaultSelector, new class implements vscode.ReferenceProvider {
-			provideReferences(): any {
-				return [new types.Location(model.uri, new types.Position(0, 0))];
-			}
-		}));
+		disposables.add(
+			extHost.registerReferenceProvider(
+				defaultExtension,
+				defaultSelector,
+				new (class implements vscode.ReferenceProvider {
+					provideReferences(): any {
+						return [new types.Location(model.uri, new types.Position(0, 0))];
+					}
+				})()
+			)
+		);
 
 		await rpcProtocol.sync();
-		const value = await getReferencesAtPosition(languageFeaturesService.referenceProvider, model, new EditorPosition(1, 2), false, false, CancellationToken.None);
+		const value = await getReferencesAtPosition(
+			languageFeaturesService.referenceProvider,
+			model,
+			new EditorPosition(1, 2),
+			false,
+			false,
+			CancellationToken.None
+		);
 		assert.strictEqual(value.length, 1);
 		const [item] = value;
 		assert.deepStrictEqual(item.range, { startLineNumber: 1, startColumn: 1, endLineNumber: 1, endColumn: 1 });
@@ -824,20 +1167,38 @@ suite('ExtHostLanguageFeatures', function () {
 	});
 
 	test('References, evil provider', async () => {
-
-		disposables.add(extHost.registerReferenceProvider(defaultExtension, defaultSelector, new class implements vscode.ReferenceProvider {
-			provideReferences(): any {
-				throw new Error('evil');
-			}
-		}));
-		disposables.add(extHost.registerReferenceProvider(defaultExtension, defaultSelector, new class implements vscode.ReferenceProvider {
-			provideReferences(): any {
-				return [new types.Location(model.uri, new types.Range(0, 0, 0, 0))];
-			}
-		}));
+		disposables.add(
+			extHost.registerReferenceProvider(
+				defaultExtension,
+				defaultSelector,
+				new (class implements vscode.ReferenceProvider {
+					provideReferences(): any {
+						throw new Error('evil');
+					}
+				})()
+			)
+		);
+		disposables.add(
+			extHost.registerReferenceProvider(
+				defaultExtension,
+				defaultSelector,
+				new (class implements vscode.ReferenceProvider {
+					provideReferences(): any {
+						return [new types.Location(model.uri, new types.Range(0, 0, 0, 0))];
+					}
+				})()
+			)
+		);
 
 		await rpcProtocol.sync();
-		const value = await getReferencesAtPosition(languageFeaturesService.referenceProvider, model, new EditorPosition(1, 2), false, false, CancellationToken.None);
+		const value = await getReferencesAtPosition(
+			languageFeaturesService.referenceProvider,
+			model,
+			new EditorPosition(1, 2),
+			false,
+			false,
+			CancellationToken.None
+		);
 		assert.strictEqual(value.length, 1);
 	});
 
@@ -845,17 +1206,26 @@ suite('ExtHostLanguageFeatures', function () {
 
 	test('Quick Fix, command data conversion', async () => {
 		return runWithFakedTimers({ useFakeTimers: true }, async () => {
-			disposables.add(extHost.registerCodeActionProvider(defaultExtension, defaultSelector, {
-				provideCodeActions(): vscode.Command[] {
-					return [
-						{ command: 'test1', title: 'Testing1' },
-						{ command: 'test2', title: 'Testing2' }
-					];
-				}
-			}));
+			disposables.add(
+				extHost.registerCodeActionProvider(defaultExtension, defaultSelector, {
+					provideCodeActions(): vscode.Command[] {
+						return [
+							{ command: 'test1', title: 'Testing1' },
+							{ command: 'test2', title: 'Testing2' }
+						];
+					}
+				})
+			);
 
 			await rpcProtocol.sync();
-			const value = await getCodeActions(languageFeaturesService.codeActionProvider, model, model.getFullModelRange(), { type: languages.CodeActionTriggerType.Invoke, triggerAction: CodeActionTriggerSource.QuickFix }, Progress.None, CancellationToken.None);
+			const value = await getCodeActions(
+				languageFeaturesService.codeActionProvider,
+				model,
+				model.getFullModelRange(),
+				{ type: languages.CodeActionTriggerType.Invoke, triggerAction: CodeActionTriggerSource.QuickFix },
+				Progress.None,
+				CancellationToken.None
+			);
 			const { validActions: actions } = value;
 			assert.strictEqual(actions.length, 2);
 			const [first, second] = actions;
@@ -869,20 +1239,29 @@ suite('ExtHostLanguageFeatures', function () {
 
 	test('Quick Fix, code action data conversion', async () => {
 		return runWithFakedTimers({ useFakeTimers: true }, async () => {
-			disposables.add(extHost.registerCodeActionProvider(defaultExtension, defaultSelector, {
-				provideCodeActions(): vscode.CodeAction[] {
-					return [
-						{
-							title: 'Testing1',
-							command: { title: 'Testing1Command', command: 'test1' },
-							kind: types.CodeActionKind.Empty.append('test.scope')
-						}
-					];
-				}
-			}));
+			disposables.add(
+				extHost.registerCodeActionProvider(defaultExtension, defaultSelector, {
+					provideCodeActions(): vscode.CodeAction[] {
+						return [
+							{
+								title: 'Testing1',
+								command: { title: 'Testing1Command', command: 'test1' },
+								kind: types.CodeActionKind.Empty.append('test.scope')
+							}
+						];
+					}
+				})
+			);
 
 			await rpcProtocol.sync();
-			const value = await getCodeActions(languageFeaturesService.codeActionProvider, model, model.getFullModelRange(), { type: languages.CodeActionTriggerType.Invoke, triggerAction: CodeActionTriggerSource.Default }, Progress.None, CancellationToken.None);
+			const value = await getCodeActions(
+				languageFeaturesService.codeActionProvider,
+				model,
+				model.getFullModelRange(),
+				{ type: languages.CodeActionTriggerType.Invoke, triggerAction: CodeActionTriggerSource.Default },
+				Progress.None,
+				CancellationToken.None
+			);
 			const { validActions: actions } = value;
 			assert.strictEqual(actions.length, 1);
 			const [first] = actions;
@@ -894,21 +1273,29 @@ suite('ExtHostLanguageFeatures', function () {
 		});
 	});
 
-
-	test('Cannot read property \'id\' of undefined, #29469', async () => {
+	test(`Cannot read property 'id' of undefined, #29469`, async () => {
 		return runWithFakedTimers({ useFakeTimers: true }, async () => {
-			disposables.add(extHost.registerCodeActionProvider(defaultExtension, defaultSelector, new class implements vscode.CodeActionProvider {
-				provideCodeActions(): any {
-					return [
-						undefined,
-						null,
-						{ command: 'test', title: 'Testing' }
-					];
-				}
-			}));
+			disposables.add(
+				extHost.registerCodeActionProvider(
+					defaultExtension,
+					defaultSelector,
+					new (class implements vscode.CodeActionProvider {
+						provideCodeActions(): any {
+							return [undefined, null, { command: 'test', title: 'Testing' }];
+						}
+					})()
+				)
+			);
 
 			await rpcProtocol.sync();
-			const value = await getCodeActions(languageFeaturesService.codeActionProvider, model, model.getFullModelRange(), { type: languages.CodeActionTriggerType.Invoke, triggerAction: CodeActionTriggerSource.Default }, Progress.None, CancellationToken.None);
+			const value = await getCodeActions(
+				languageFeaturesService.codeActionProvider,
+				model,
+				model.getFullModelRange(),
+				{ type: languages.CodeActionTriggerType.Invoke, triggerAction: CodeActionTriggerSource.Default },
+				Progress.None,
+				CancellationToken.None
+			);
 			const { validActions: actions } = value;
 			assert.strictEqual(actions.length, 1);
 			value.dispose();
@@ -917,19 +1304,38 @@ suite('ExtHostLanguageFeatures', function () {
 
 	test('Quick Fix, evil provider', async () => {
 		return runWithFakedTimers({ useFakeTimers: true }, async () => {
-			disposables.add(extHost.registerCodeActionProvider(defaultExtension, defaultSelector, new class implements vscode.CodeActionProvider {
-				provideCodeActions(): any {
-					throw new Error('evil');
-				}
-			}));
-			disposables.add(extHost.registerCodeActionProvider(defaultExtension, defaultSelector, new class implements vscode.CodeActionProvider {
-				provideCodeActions(): any {
-					return [{ command: 'test', title: 'Testing' }];
-				}
-			}));
+			disposables.add(
+				extHost.registerCodeActionProvider(
+					defaultExtension,
+					defaultSelector,
+					new (class implements vscode.CodeActionProvider {
+						provideCodeActions(): any {
+							throw new Error('evil');
+						}
+					})()
+				)
+			);
+			disposables.add(
+				extHost.registerCodeActionProvider(
+					defaultExtension,
+					defaultSelector,
+					new (class implements vscode.CodeActionProvider {
+						provideCodeActions(): any {
+							return [{ command: 'test', title: 'Testing' }];
+						}
+					})()
+				)
+			);
 
 			await rpcProtocol.sync();
-			const value = await getCodeActions(languageFeaturesService.codeActionProvider, model, model.getFullModelRange(), { type: languages.CodeActionTriggerType.Invoke, triggerAction: CodeActionTriggerSource.QuickFix }, Progress.None, CancellationToken.None);
+			const value = await getCodeActions(
+				languageFeaturesService.codeActionProvider,
+				model,
+				model.getFullModelRange(),
+				{ type: languages.CodeActionTriggerType.Invoke, triggerAction: CodeActionTriggerSource.QuickFix },
+				Progress.None,
+				CancellationToken.None
+			);
 			const { validActions: actions } = value;
 			assert.strictEqual(actions.length, 1);
 			value.dispose();
@@ -939,18 +1345,27 @@ suite('ExtHostLanguageFeatures', function () {
 	// --- navigate types
 
 	test('Navigate types, evil provider', async () => {
+		disposables.add(
+			extHost.registerWorkspaceSymbolProvider(
+				defaultExtension,
+				new (class implements vscode.WorkspaceSymbolProvider {
+					provideWorkspaceSymbols(): any {
+						throw new Error('evil');
+					}
+				})()
+			)
+		);
 
-		disposables.add(extHost.registerWorkspaceSymbolProvider(defaultExtension, new class implements vscode.WorkspaceSymbolProvider {
-			provideWorkspaceSymbols(): any {
-				throw new Error('evil');
-			}
-		}));
-
-		disposables.add(extHost.registerWorkspaceSymbolProvider(defaultExtension, new class implements vscode.WorkspaceSymbolProvider {
-			provideWorkspaceSymbols(): any {
-				return [new types.SymbolInformation('testing', types.SymbolKind.Array, new types.Range(0, 0, 1, 1))];
-			}
-		}));
+		disposables.add(
+			extHost.registerWorkspaceSymbolProvider(
+				defaultExtension,
+				new (class implements vscode.WorkspaceSymbolProvider {
+					provideWorkspaceSymbols(): any {
+						return [new types.SymbolInformation('testing', types.SymbolKind.Array, new types.Range(0, 0, 1, 1))];
+					}
+				})()
+			)
+		);
 
 		await rpcProtocol.sync();
 		const value = await getWorkspaceSymbols('');
@@ -961,32 +1376,52 @@ suite('ExtHostLanguageFeatures', function () {
 
 	test('Navigate types, de-duplicate results', async () => {
 		const uri = URI.from({ scheme: 'foo', path: '/some/path' });
-		disposables.add(extHost.registerWorkspaceSymbolProvider(defaultExtension, new class implements vscode.WorkspaceSymbolProvider {
-			provideWorkspaceSymbols(): any {
-				return [new types.SymbolInformation('ONE', types.SymbolKind.Array, undefined, new types.Location(uri, new types.Range(0, 0, 1, 1)))];
-			}
-		}));
+		disposables.add(
+			extHost.registerWorkspaceSymbolProvider(
+				defaultExtension,
+				new (class implements vscode.WorkspaceSymbolProvider {
+					provideWorkspaceSymbols(): any {
+						return [new types.SymbolInformation('ONE', types.SymbolKind.Array, undefined, new types.Location(uri, new types.Range(0, 0, 1, 1)))];
+					}
+				})()
+			)
+		);
 
-		disposables.add(extHost.registerWorkspaceSymbolProvider(defaultExtension, new class implements vscode.WorkspaceSymbolProvider {
-			provideWorkspaceSymbols(): any {
-				return [new types.SymbolInformation('ONE', types.SymbolKind.Array, undefined, new types.Location(uri, new types.Range(0, 0, 1, 1)))]; // get de-duped
-			}
-		}));
+		disposables.add(
+			extHost.registerWorkspaceSymbolProvider(
+				defaultExtension,
+				new (class implements vscode.WorkspaceSymbolProvider {
+					provideWorkspaceSymbols(): any {
+						return [new types.SymbolInformation('ONE', types.SymbolKind.Array, undefined, new types.Location(uri, new types.Range(0, 0, 1, 1)))]; // get de-duped
+					}
+				})()
+			)
+		);
 
-		disposables.add(extHost.registerWorkspaceSymbolProvider(defaultExtension, new class implements vscode.WorkspaceSymbolProvider {
-			provideWorkspaceSymbols(): any {
-				return [new types.SymbolInformation('ONE', types.SymbolKind.Array, undefined, new types.Location(uri, undefined!))]; // NO dedupe because of resolve
-			}
-			resolveWorkspaceSymbol(a: vscode.SymbolInformation) {
-				return a;
-			}
-		}));
+		disposables.add(
+			extHost.registerWorkspaceSymbolProvider(
+				defaultExtension,
+				new (class implements vscode.WorkspaceSymbolProvider {
+					provideWorkspaceSymbols(): any {
+						return [new types.SymbolInformation('ONE', types.SymbolKind.Array, undefined, new types.Location(uri, undefined!))]; // NO dedupe because of resolve
+					}
+					resolveWorkspaceSymbol(a: vscode.SymbolInformation) {
+						return a;
+					}
+				})()
+			)
+		);
 
-		disposables.add(extHost.registerWorkspaceSymbolProvider(defaultExtension, new class implements vscode.WorkspaceSymbolProvider {
-			provideWorkspaceSymbols(): any {
-				return [new types.SymbolInformation('ONE', types.SymbolKind.Struct, undefined, new types.Location(uri, new types.Range(0, 0, 1, 1)))]; // NO dedupe because of kind
-			}
-		}));
+		disposables.add(
+			extHost.registerWorkspaceSymbolProvider(
+				defaultExtension,
+				new (class implements vscode.WorkspaceSymbolProvider {
+					provideWorkspaceSymbols(): any {
+						return [new types.SymbolInformation('ONE', types.SymbolKind.Struct, undefined, new types.Location(uri, new types.Range(0, 0, 1, 1)))]; // NO dedupe because of kind
+					}
+				})()
+			)
+		);
 
 		await rpcProtocol.sync();
 		const value = await getWorkspaceSymbols('');
@@ -996,30 +1431,39 @@ suite('ExtHostLanguageFeatures', function () {
 	// --- rename
 
 	test('Rename, evil provider 0/2', async () => {
-
-		disposables.add(extHost.registerRenameProvider(defaultExtension, defaultSelector, new class implements vscode.RenameProvider {
-			provideRenameEdits(): any {
-				throw new class Foo { };
-			}
-		}));
+		disposables.add(
+			extHost.registerRenameProvider(
+				defaultExtension,
+				defaultSelector,
+				new (class implements vscode.RenameProvider {
+					provideRenameEdits(): any {
+						throw new (class Foo {})();
+					}
+				})()
+			)
+		);
 
 		await rpcProtocol.sync();
 		try {
 			await rename(languageFeaturesService.renameProvider, model, new EditorPosition(1, 1), 'newName');
 			throw Error();
-		}
-		catch (err) {
+		} catch (err) {
 			// expected
 		}
 	});
 
 	test('Rename, evil provider 1/2', async () => {
-
-		disposables.add(extHost.registerRenameProvider(defaultExtension, defaultSelector, new class implements vscode.RenameProvider {
-			provideRenameEdits(): any {
-				throw Error('evil');
-			}
-		}));
+		disposables.add(
+			extHost.registerRenameProvider(
+				defaultExtension,
+				defaultSelector,
+				new (class implements vscode.RenameProvider {
+					provideRenameEdits(): any {
+						throw Error('evil');
+					}
+				})()
+			)
+		);
 
 		await rpcProtocol.sync();
 		const value = await rename(languageFeaturesService.renameProvider, model, new EditorPosition(1, 1), 'newName');
@@ -1027,20 +1471,31 @@ suite('ExtHostLanguageFeatures', function () {
 	});
 
 	test('Rename, evil provider 2/2', async () => {
+		disposables.add(
+			extHost.registerRenameProvider(
+				defaultExtension,
+				'*',
+				new (class implements vscode.RenameProvider {
+					provideRenameEdits(): any {
+						throw Error('evil');
+					}
+				})()
+			)
+		);
 
-		disposables.add(extHost.registerRenameProvider(defaultExtension, '*', new class implements vscode.RenameProvider {
-			provideRenameEdits(): any {
-				throw Error('evil');
-			}
-		}));
-
-		disposables.add(extHost.registerRenameProvider(defaultExtension, defaultSelector, new class implements vscode.RenameProvider {
-			provideRenameEdits(): any {
-				const edit = new types.WorkspaceEdit();
-				edit.replace(model.uri, new types.Range(0, 0, 0, 0), 'testing');
-				return edit;
-			}
-		}));
+		disposables.add(
+			extHost.registerRenameProvider(
+				defaultExtension,
+				defaultSelector,
+				new (class implements vscode.RenameProvider {
+					provideRenameEdits(): any {
+						const edit = new types.WorkspaceEdit();
+						edit.replace(model.uri, new types.Range(0, 0, 0, 0), 'testing');
+						return edit;
+					}
+				})()
+			)
+		);
 
 		await rpcProtocol.sync();
 		const value = await rename(languageFeaturesService.renameProvider, model, new EditorPosition(1, 1), 'newName');
@@ -1048,21 +1503,32 @@ suite('ExtHostLanguageFeatures', function () {
 	});
 
 	test('Rename, ordering', async () => {
+		disposables.add(
+			extHost.registerRenameProvider(
+				defaultExtension,
+				'*',
+				new (class implements vscode.RenameProvider {
+					provideRenameEdits(): any {
+						const edit = new types.WorkspaceEdit();
+						edit.replace(model.uri, new types.Range(0, 0, 0, 0), 'testing');
+						edit.replace(model.uri, new types.Range(1, 0, 1, 0), 'testing');
+						return edit;
+					}
+				})()
+			)
+		);
 
-		disposables.add(extHost.registerRenameProvider(defaultExtension, '*', new class implements vscode.RenameProvider {
-			provideRenameEdits(): any {
-				const edit = new types.WorkspaceEdit();
-				edit.replace(model.uri, new types.Range(0, 0, 0, 0), 'testing');
-				edit.replace(model.uri, new types.Range(1, 0, 1, 0), 'testing');
-				return edit;
-			}
-		}));
-
-		disposables.add(extHost.registerRenameProvider(defaultExtension, defaultSelector, new class implements vscode.RenameProvider {
-			provideRenameEdits(): any {
-				return;
-			}
-		}));
+		disposables.add(
+			extHost.registerRenameProvider(
+				defaultExtension,
+				defaultSelector,
+				new (class implements vscode.RenameProvider {
+					provideRenameEdits(): any {
+						return;
+					}
+				})()
+			)
+		);
 
 		await rpcProtocol.sync();
 		const value = await rename(languageFeaturesService.renameProvider, model, new EditorPosition(1, 1), 'newName');
@@ -1070,33 +1536,44 @@ suite('ExtHostLanguageFeatures', function () {
 		assert.strictEqual(value.edits.length, 2);
 	});
 
-	test('Multiple RenameProviders don\'t respect all possible PrepareRename handlers 1/2, #98352', async function () {
-
+	test(`Multiple RenameProviders don't respect all possible PrepareRename handlers 1/2, #98352`, async function () {
 		const called = [false, false, false, false];
 
-		disposables.add(extHost.registerRenameProvider(defaultExtension, defaultSelector, new class implements vscode.RenameProvider {
-			prepareRename(document: vscode.TextDocument, position: vscode.Position,): vscode.ProviderResult<vscode.Range> {
-				called[0] = true;
-				const range = document.getWordRangeAtPosition(position);
-				return range;
-			}
+		disposables.add(
+			extHost.registerRenameProvider(
+				defaultExtension,
+				defaultSelector,
+				new (class implements vscode.RenameProvider {
+					prepareRename(document: vscode.TextDocument, position: vscode.Position): vscode.ProviderResult<vscode.Range> {
+						called[0] = true;
+						const range = document.getWordRangeAtPosition(position);
+						return range;
+					}
 
-			provideRenameEdits(): vscode.ProviderResult<vscode.WorkspaceEdit> {
-				called[1] = true;
-				return undefined;
-			}
-		}));
+					provideRenameEdits(): vscode.ProviderResult<vscode.WorkspaceEdit> {
+						called[1] = true;
+						return undefined;
+					}
+				})()
+			)
+		);
 
-		disposables.add(extHost.registerRenameProvider(defaultExtension, defaultSelector, new class implements vscode.RenameProvider {
-			prepareRename(document: vscode.TextDocument, position: vscode.Position,): vscode.ProviderResult<vscode.Range> {
-				called[2] = true;
-				return Promise.reject('Cannot rename this symbol2.');
-			}
-			provideRenameEdits(): vscode.ProviderResult<vscode.WorkspaceEdit> {
-				called[3] = true;
-				return undefined;
-			}
-		}));
+		disposables.add(
+			extHost.registerRenameProvider(
+				defaultExtension,
+				defaultSelector,
+				new (class implements vscode.RenameProvider {
+					prepareRename(document: vscode.TextDocument, position: vscode.Position): vscode.ProviderResult<vscode.Range> {
+						called[2] = true;
+						return Promise.reject('Cannot rename this symbol2.');
+					}
+					provideRenameEdits(): vscode.ProviderResult<vscode.WorkspaceEdit> {
+						called[3] = true;
+						return undefined;
+					}
+				})()
+			)
+		);
 
 		await rpcProtocol.sync();
 		await rename(languageFeaturesService.renameProvider, model, new EditorPosition(1, 1), 'newName');
@@ -1104,30 +1581,40 @@ suite('ExtHostLanguageFeatures', function () {
 		assert.deepStrictEqual(called, [true, true, true, false]);
 	});
 
-	test('Multiple RenameProviders don\'t respect all possible PrepareRename handlers 2/2, #98352', async function () {
-
+	test(`Multiple RenameProviders don't respect all possible PrepareRename handlers 2/2, #98352`, async function () {
 		const called = [false, false, false];
 
-		disposables.add(extHost.registerRenameProvider(defaultExtension, defaultSelector, new class implements vscode.RenameProvider {
-			prepareRename(document: vscode.TextDocument, position: vscode.Position,): vscode.ProviderResult<vscode.Range> {
-				called[0] = true;
-				const range = document.getWordRangeAtPosition(position);
-				return range;
-			}
+		disposables.add(
+			extHost.registerRenameProvider(
+				defaultExtension,
+				defaultSelector,
+				new (class implements vscode.RenameProvider {
+					prepareRename(document: vscode.TextDocument, position: vscode.Position): vscode.ProviderResult<vscode.Range> {
+						called[0] = true;
+						const range = document.getWordRangeAtPosition(position);
+						return range;
+					}
 
-			provideRenameEdits(): vscode.ProviderResult<vscode.WorkspaceEdit> {
-				called[1] = true;
-				return undefined;
-			}
-		}));
+					provideRenameEdits(): vscode.ProviderResult<vscode.WorkspaceEdit> {
+						called[1] = true;
+						return undefined;
+					}
+				})()
+			)
+		);
 
-		disposables.add(extHost.registerRenameProvider(defaultExtension, defaultSelector, new class implements vscode.RenameProvider {
-
-			provideRenameEdits(document: vscode.TextDocument, position: vscode.Position, newName: string,): vscode.ProviderResult<vscode.WorkspaceEdit> {
-				called[2] = true;
-				return new types.WorkspaceEdit();
-			}
-		}));
+		disposables.add(
+			extHost.registerRenameProvider(
+				defaultExtension,
+				defaultSelector,
+				new (class implements vscode.RenameProvider {
+					provideRenameEdits(document: vscode.TextDocument, position: vscode.Position, newName: string): vscode.ProviderResult<vscode.WorkspaceEdit> {
+						called[2] = true;
+						return new types.WorkspaceEdit();
+					}
+				})()
+			)
+		);
 
 		await rpcProtocol.sync();
 		await rename(languageFeaturesService.renameProvider, model, new EditorPosition(1, 1), 'newName');
@@ -1139,38 +1626,69 @@ suite('ExtHostLanguageFeatures', function () {
 	// --- parameter hints
 
 	test('Parameter Hints, order', async () => {
+		disposables.add(
+			extHost.registerSignatureHelpProvider(
+				defaultExtension,
+				defaultSelector,
+				new (class implements vscode.SignatureHelpProvider {
+					provideSignatureHelp(): any {
+						return undefined;
+					}
+				})(),
+				[]
+			)
+		);
 
-		disposables.add(extHost.registerSignatureHelpProvider(defaultExtension, defaultSelector, new class implements vscode.SignatureHelpProvider {
-			provideSignatureHelp(): any {
-				return undefined;
-			}
-		}, []));
-
-		disposables.add(extHost.registerSignatureHelpProvider(defaultExtension, defaultSelector, new class implements vscode.SignatureHelpProvider {
-			provideSignatureHelp(): vscode.SignatureHelp {
-				return {
-					signatures: [],
-					activeParameter: 0,
-					activeSignature: 0
-				};
-			}
-		}, []));
+		disposables.add(
+			extHost.registerSignatureHelpProvider(
+				defaultExtension,
+				defaultSelector,
+				new (class implements vscode.SignatureHelpProvider {
+					provideSignatureHelp(): vscode.SignatureHelp {
+						return {
+							signatures: [],
+							activeParameter: 0,
+							activeSignature: 0
+						};
+					}
+				})(),
+				[]
+			)
+		);
 
 		await rpcProtocol.sync();
-		const value = await provideSignatureHelp(languageFeaturesService.signatureHelpProvider, model, new EditorPosition(1, 1), { triggerKind: languages.SignatureHelpTriggerKind.Invoke, isRetrigger: false }, CancellationToken.None);
+		const value = await provideSignatureHelp(
+			languageFeaturesService.signatureHelpProvider,
+			model,
+			new EditorPosition(1, 1),
+			{ triggerKind: languages.SignatureHelpTriggerKind.Invoke, isRetrigger: false },
+			CancellationToken.None
+		);
 		assert.ok(value);
 	});
 
 	test('Parameter Hints, evil provider', async () => {
-
-		disposables.add(extHost.registerSignatureHelpProvider(defaultExtension, defaultSelector, new class implements vscode.SignatureHelpProvider {
-			provideSignatureHelp(): any {
-				throw new Error('evil');
-			}
-		}, []));
+		disposables.add(
+			extHost.registerSignatureHelpProvider(
+				defaultExtension,
+				defaultSelector,
+				new (class implements vscode.SignatureHelpProvider {
+					provideSignatureHelp(): any {
+						throw new Error('evil');
+					}
+				})(),
+				[]
+			)
+		);
 
 		await rpcProtocol.sync();
-		const value = await provideSignatureHelp(languageFeaturesService.signatureHelpProvider, model, new EditorPosition(1, 1), { triggerKind: languages.SignatureHelpTriggerKind.Invoke, isRetrigger: false }, CancellationToken.None);
+		const value = await provideSignatureHelp(
+			languageFeaturesService.signatureHelpProvider,
+			model,
+			new EditorPosition(1, 1),
+			{ triggerKind: languages.SignatureHelpTriggerKind.Invoke, isRetrigger: false },
+			CancellationToken.None
+		);
 		assert.strictEqual(value, undefined);
 	});
 
@@ -1178,20 +1696,39 @@ suite('ExtHostLanguageFeatures', function () {
 
 	test('Suggest, order 1/3', async () => {
 		return runWithFakedTimers({ useFakeTimers: true }, async () => {
-			disposables.add(extHost.registerCompletionItemProvider(defaultExtension, '*', new class implements vscode.CompletionItemProvider {
-				provideCompletionItems(): any {
-					return [new types.CompletionItem('testing1')];
-				}
-			}, []));
+			disposables.add(
+				extHost.registerCompletionItemProvider(
+					defaultExtension,
+					'*',
+					new (class implements vscode.CompletionItemProvider {
+						provideCompletionItems(): any {
+							return [new types.CompletionItem('testing1')];
+						}
+					})(),
+					[]
+				)
+			);
 
-			disposables.add(extHost.registerCompletionItemProvider(defaultExtension, defaultSelector, new class implements vscode.CompletionItemProvider {
-				provideCompletionItems(): any {
-					return [new types.CompletionItem('testing2')];
-				}
-			}, []));
+			disposables.add(
+				extHost.registerCompletionItemProvider(
+					defaultExtension,
+					defaultSelector,
+					new (class implements vscode.CompletionItemProvider {
+						provideCompletionItems(): any {
+							return [new types.CompletionItem('testing2')];
+						}
+					})(),
+					[]
+				)
+			);
 
 			await rpcProtocol.sync();
-			const value = await provideSuggestionItems(languageFeaturesService.completionProvider, model, new EditorPosition(1, 1), new CompletionOptions(undefined, new Set<languages.CompletionItemKind>().add(languages.CompletionItemKind.Snippet)));
+			const value = await provideSuggestionItems(
+				languageFeaturesService.completionProvider,
+				model,
+				new EditorPosition(1, 1),
+				new CompletionOptions(undefined, new Set<languages.CompletionItemKind>().add(languages.CompletionItemKind.Snippet))
+			);
 			assert.strictEqual(value.items.length, 1);
 			assert.strictEqual(value.items[0].completion.insertText, 'testing2');
 			value.disposable.dispose();
@@ -1200,20 +1737,39 @@ suite('ExtHostLanguageFeatures', function () {
 
 	test('Suggest, order 2/3', async () => {
 		return runWithFakedTimers({ useFakeTimers: true }, async () => {
-			disposables.add(extHost.registerCompletionItemProvider(defaultExtension, '*', new class implements vscode.CompletionItemProvider {
-				provideCompletionItems(): any {
-					return [new types.CompletionItem('weak-selector')]; // weaker selector but result
-				}
-			}, []));
+			disposables.add(
+				extHost.registerCompletionItemProvider(
+					defaultExtension,
+					'*',
+					new (class implements vscode.CompletionItemProvider {
+						provideCompletionItems(): any {
+							return [new types.CompletionItem('weak-selector')]; // weaker selector but result
+						}
+					})(),
+					[]
+				)
+			);
 
-			disposables.add(extHost.registerCompletionItemProvider(defaultExtension, defaultSelector, new class implements vscode.CompletionItemProvider {
-				provideCompletionItems(): any {
-					return []; // stronger selector but not a good result;
-				}
-			}, []));
+			disposables.add(
+				extHost.registerCompletionItemProvider(
+					defaultExtension,
+					defaultSelector,
+					new (class implements vscode.CompletionItemProvider {
+						provideCompletionItems(): any {
+							return []; // stronger selector but not a good result;
+						}
+					})(),
+					[]
+				)
+			);
 
 			await rpcProtocol.sync();
-			const value = await provideSuggestionItems(languageFeaturesService.completionProvider, model, new EditorPosition(1, 1), new CompletionOptions(undefined, new Set<languages.CompletionItemKind>().add(languages.CompletionItemKind.Snippet)));
+			const value = await provideSuggestionItems(
+				languageFeaturesService.completionProvider,
+				model,
+				new EditorPosition(1, 1),
+				new CompletionOptions(undefined, new Set<languages.CompletionItemKind>().add(languages.CompletionItemKind.Snippet))
+			);
 			assert.strictEqual(value.items.length, 1);
 			assert.strictEqual(value.items[0].completion.insertText, 'weak-selector');
 			value.disposable.dispose();
@@ -1222,20 +1778,39 @@ suite('ExtHostLanguageFeatures', function () {
 
 	test('Suggest, order 3/3', async () => {
 		return runWithFakedTimers({ useFakeTimers: true }, async () => {
-			disposables.add(extHost.registerCompletionItemProvider(defaultExtension, defaultSelector, new class implements vscode.CompletionItemProvider {
-				provideCompletionItems(): any {
-					return [new types.CompletionItem('strong-1')];
-				}
-			}, []));
+			disposables.add(
+				extHost.registerCompletionItemProvider(
+					defaultExtension,
+					defaultSelector,
+					new (class implements vscode.CompletionItemProvider {
+						provideCompletionItems(): any {
+							return [new types.CompletionItem('strong-1')];
+						}
+					})(),
+					[]
+				)
+			);
 
-			disposables.add(extHost.registerCompletionItemProvider(defaultExtension, defaultSelector, new class implements vscode.CompletionItemProvider {
-				provideCompletionItems(): any {
-					return [new types.CompletionItem('strong-2')];
-				}
-			}, []));
+			disposables.add(
+				extHost.registerCompletionItemProvider(
+					defaultExtension,
+					defaultSelector,
+					new (class implements vscode.CompletionItemProvider {
+						provideCompletionItems(): any {
+							return [new types.CompletionItem('strong-2')];
+						}
+					})(),
+					[]
+				)
+			);
 
 			await rpcProtocol.sync();
-			const value = await provideSuggestionItems(languageFeaturesService.completionProvider, model, new EditorPosition(1, 1), new CompletionOptions(undefined, new Set<languages.CompletionItemKind>().add(languages.CompletionItemKind.Snippet)));
+			const value = await provideSuggestionItems(
+				languageFeaturesService.completionProvider,
+				model,
+				new EditorPosition(1, 1),
+				new CompletionOptions(undefined, new Set<languages.CompletionItemKind>().add(languages.CompletionItemKind.Snippet))
+			);
 			assert.strictEqual(value.items.length, 2);
 			assert.strictEqual(value.items[0].completion.insertText, 'strong-1'); // sort by label
 			assert.strictEqual(value.items[1].completion.insertText, 'strong-2');
@@ -1245,21 +1820,39 @@ suite('ExtHostLanguageFeatures', function () {
 
 	test('Suggest, evil provider', async () => {
 		return runWithFakedTimers({ useFakeTimers: true }, async () => {
-			disposables.add(extHost.registerCompletionItemProvider(defaultExtension, defaultSelector, new class implements vscode.CompletionItemProvider {
-				provideCompletionItems(): any {
-					throw new Error('evil');
-				}
-			}, []));
+			disposables.add(
+				extHost.registerCompletionItemProvider(
+					defaultExtension,
+					defaultSelector,
+					new (class implements vscode.CompletionItemProvider {
+						provideCompletionItems(): any {
+							throw new Error('evil');
+						}
+					})(),
+					[]
+				)
+			);
 
-			disposables.add(extHost.registerCompletionItemProvider(defaultExtension, defaultSelector, new class implements vscode.CompletionItemProvider {
-				provideCompletionItems(): any {
-					return [new types.CompletionItem('testing')];
-				}
-			}, []));
-
+			disposables.add(
+				extHost.registerCompletionItemProvider(
+					defaultExtension,
+					defaultSelector,
+					new (class implements vscode.CompletionItemProvider {
+						provideCompletionItems(): any {
+							return [new types.CompletionItem('testing')];
+						}
+					})(),
+					[]
+				)
+			);
 
 			await rpcProtocol.sync();
-			const value = await provideSuggestionItems(languageFeaturesService.completionProvider, model, new EditorPosition(1, 1), new CompletionOptions(undefined, new Set<languages.CompletionItemKind>().add(languages.CompletionItemKind.Snippet)));
+			const value = await provideSuggestionItems(
+				languageFeaturesService.completionProvider,
+				model,
+				new EditorPosition(1, 1),
+				new CompletionOptions(undefined, new Set<languages.CompletionItemKind>().add(languages.CompletionItemKind.Snippet))
+			);
 			assert.strictEqual(value.items[0].container.incomplete, false);
 			value.disposable.dispose();
 		});
@@ -1267,15 +1860,27 @@ suite('ExtHostLanguageFeatures', function () {
 
 	test('Suggest, CompletionList', async () => {
 		return runWithFakedTimers({ useFakeTimers: true }, async () => {
-			disposables.add(extHost.registerCompletionItemProvider(defaultExtension, defaultSelector, new class implements vscode.CompletionItemProvider {
-				provideCompletionItems(): any {
-					// eslint-disable-next-line local/code-no-any-casts
-					return new types.CompletionList([<any>new types.CompletionItem('hello')], true);
-				}
-			}, []));
+			disposables.add(
+				extHost.registerCompletionItemProvider(
+					defaultExtension,
+					defaultSelector,
+					new (class implements vscode.CompletionItemProvider {
+						provideCompletionItems(): any {
+							// eslint-disable-next-line local/code-no-any-casts
+							return new types.CompletionList([<any>new types.CompletionItem('hello')], true);
+						}
+					})(),
+					[]
+				)
+			);
 
 			await rpcProtocol.sync();
-			await provideSuggestionItems(languageFeaturesService.completionProvider, model, new EditorPosition(1, 1), new CompletionOptions(undefined, new Set<languages.CompletionItemKind>().add(languages.CompletionItemKind.Snippet))).then(model => {
+			await provideSuggestionItems(
+				languageFeaturesService.completionProvider,
+				model,
+				new EditorPosition(1, 1),
+				new CompletionOptions(undefined, new Set<languages.CompletionItemKind>().add(languages.CompletionItemKind.Snippet))
+			).then(model => {
 				assert.strictEqual(model.items[0].container.incomplete, true);
 				model.disposable.dispose();
 			});
@@ -1284,21 +1889,33 @@ suite('ExtHostLanguageFeatures', function () {
 
 	// --- format
 
-	const NullWorkerService = new class extends mock<IEditorWorkerService>() {
+	const NullWorkerService = new (class extends mock<IEditorWorkerService>() {
 		override computeMoreMinimalEdits(resource: URI, edits: languages.TextEdit[] | null | undefined): Promise<languages.TextEdit[] | undefined> {
 			return Promise.resolve(edits ?? undefined);
 		}
-	};
+	})();
 
 	test('Format Doc, data conversion', async () => {
-		disposables.add(extHost.registerDocumentFormattingEditProvider(defaultExtension, defaultSelector, new class implements vscode.DocumentFormattingEditProvider {
-			provideDocumentFormattingEdits(): any {
-				return [new types.TextEdit(new types.Range(0, 0, 0, 0), 'testing'), types.TextEdit.setEndOfLine(types.EndOfLine.LF)];
-			}
-		}));
+		disposables.add(
+			extHost.registerDocumentFormattingEditProvider(
+				defaultExtension,
+				defaultSelector,
+				new (class implements vscode.DocumentFormattingEditProvider {
+					provideDocumentFormattingEdits(): any {
+						return [new types.TextEdit(new types.Range(0, 0, 0, 0), 'testing'), types.TextEdit.setEndOfLine(types.EndOfLine.LF)];
+					}
+				})()
+			)
+		);
 
 		await rpcProtocol.sync();
-		const value = (await getDocumentFormattingEditsUntilResult(NullWorkerService, languageFeaturesService, model, { insertSpaces: true, tabSize: 4 }, CancellationToken.None))!;
+		const value = (await getDocumentFormattingEditsUntilResult(
+			NullWorkerService,
+			languageFeaturesService,
+			model,
+			{ insertSpaces: true, tabSize: 4 },
+			CancellationToken.None
+		))!;
 		assert.strictEqual(value.length, 2);
 		const [first, second] = value;
 		assert.strictEqual(first.text, 'testing');
@@ -1309,38 +1926,73 @@ suite('ExtHostLanguageFeatures', function () {
 	});
 
 	test('Format Doc, evil provider', async () => {
-		disposables.add(extHost.registerDocumentFormattingEditProvider(defaultExtension, defaultSelector, new class implements vscode.DocumentFormattingEditProvider {
-			provideDocumentFormattingEdits(): any {
-				throw new Error('evil');
-			}
-		}));
+		disposables.add(
+			extHost.registerDocumentFormattingEditProvider(
+				defaultExtension,
+				defaultSelector,
+				new (class implements vscode.DocumentFormattingEditProvider {
+					provideDocumentFormattingEdits(): any {
+						throw new Error('evil');
+					}
+				})()
+			)
+		);
 
 		await rpcProtocol.sync();
-		return getDocumentFormattingEditsUntilResult(NullWorkerService, languageFeaturesService, model, { insertSpaces: true, tabSize: 4 }, CancellationToken.None);
+		return getDocumentFormattingEditsUntilResult(
+			NullWorkerService,
+			languageFeaturesService,
+			model,
+			{ insertSpaces: true, tabSize: 4 },
+			CancellationToken.None
+		);
 	});
 
 	test('Format Doc, order', async () => {
+		disposables.add(
+			extHost.registerDocumentFormattingEditProvider(
+				defaultExtension,
+				defaultSelector,
+				new (class implements vscode.DocumentFormattingEditProvider {
+					provideDocumentFormattingEdits(): any {
+						return undefined;
+					}
+				})()
+			)
+		);
 
-		disposables.add(extHost.registerDocumentFormattingEditProvider(defaultExtension, defaultSelector, new class implements vscode.DocumentFormattingEditProvider {
-			provideDocumentFormattingEdits(): any {
-				return undefined;
-			}
-		}));
+		disposables.add(
+			extHost.registerDocumentFormattingEditProvider(
+				defaultExtension,
+				defaultSelector,
+				new (class implements vscode.DocumentFormattingEditProvider {
+					provideDocumentFormattingEdits(): any {
+						return [new types.TextEdit(new types.Range(0, 0, 0, 0), 'testing')];
+					}
+				})()
+			)
+		);
 
-		disposables.add(extHost.registerDocumentFormattingEditProvider(defaultExtension, defaultSelector, new class implements vscode.DocumentFormattingEditProvider {
-			provideDocumentFormattingEdits(): any {
-				return [new types.TextEdit(new types.Range(0, 0, 0, 0), 'testing')];
-			}
-		}));
-
-		disposables.add(extHost.registerDocumentFormattingEditProvider(defaultExtension, defaultSelector, new class implements vscode.DocumentFormattingEditProvider {
-			provideDocumentFormattingEdits(): any {
-				return undefined;
-			}
-		}));
+		disposables.add(
+			extHost.registerDocumentFormattingEditProvider(
+				defaultExtension,
+				defaultSelector,
+				new (class implements vscode.DocumentFormattingEditProvider {
+					provideDocumentFormattingEdits(): any {
+						return undefined;
+					}
+				})()
+			)
+		);
 
 		await rpcProtocol.sync();
-		const value = (await getDocumentFormattingEditsUntilResult(NullWorkerService, languageFeaturesService, model, { insertSpaces: true, tabSize: 4 }, CancellationToken.None))!;
+		const value = (await getDocumentFormattingEditsUntilResult(
+			NullWorkerService,
+			languageFeaturesService,
+			model,
+			{ insertSpaces: true, tabSize: 4 },
+			CancellationToken.None
+		))!;
 		assert.strictEqual(value.length, 1);
 		const [first] = value;
 		assert.strictEqual(first.text, 'testing');
@@ -1348,14 +2000,27 @@ suite('ExtHostLanguageFeatures', function () {
 	});
 
 	test('Format Range, data conversion', async () => {
-		disposables.add(extHost.registerDocumentRangeFormattingEditProvider(defaultExtension, defaultSelector, new class implements vscode.DocumentRangeFormattingEditProvider {
-			provideDocumentRangeFormattingEdits(): any {
-				return [new types.TextEdit(new types.Range(0, 0, 0, 0), 'testing')];
-			}
-		}));
+		disposables.add(
+			extHost.registerDocumentRangeFormattingEditProvider(
+				defaultExtension,
+				defaultSelector,
+				new (class implements vscode.DocumentRangeFormattingEditProvider {
+					provideDocumentRangeFormattingEdits(): any {
+						return [new types.TextEdit(new types.Range(0, 0, 0, 0), 'testing')];
+					}
+				})()
+			)
+		);
 
 		await rpcProtocol.sync();
-		const value = (await getDocumentRangeFormattingEditsUntilResult(NullWorkerService, languageFeaturesService, model, new EditorRange(1, 1, 1, 1), { insertSpaces: true, tabSize: 4 }, CancellationToken.None))!;
+		const value = (await getDocumentRangeFormattingEditsUntilResult(
+			NullWorkerService,
+			languageFeaturesService,
+			model,
+			new EditorRange(1, 1, 1, 1),
+			{ insertSpaces: true, tabSize: 4 },
+			CancellationToken.None
+		))!;
 		assert.strictEqual(value.length, 1);
 		const [first] = value;
 		assert.strictEqual(first.text, 'testing');
@@ -1363,23 +2028,48 @@ suite('ExtHostLanguageFeatures', function () {
 	});
 
 	test('Format Range, + format_doc', async () => {
-		disposables.add(extHost.registerDocumentRangeFormattingEditProvider(defaultExtension, defaultSelector, new class implements vscode.DocumentRangeFormattingEditProvider {
-			provideDocumentRangeFormattingEdits(): any {
-				return [new types.TextEdit(new types.Range(0, 0, 0, 0), 'range')];
-			}
-		}));
-		disposables.add(extHost.registerDocumentRangeFormattingEditProvider(defaultExtension, defaultSelector, new class implements vscode.DocumentRangeFormattingEditProvider {
-			provideDocumentRangeFormattingEdits(): any {
-				return [new types.TextEdit(new types.Range(2, 3, 4, 5), 'range2')];
-			}
-		}));
-		disposables.add(extHost.registerDocumentFormattingEditProvider(defaultExtension, defaultSelector, new class implements vscode.DocumentFormattingEditProvider {
-			provideDocumentFormattingEdits(): any {
-				return [new types.TextEdit(new types.Range(0, 0, 1, 1), 'doc')];
-			}
-		}));
+		disposables.add(
+			extHost.registerDocumentRangeFormattingEditProvider(
+				defaultExtension,
+				defaultSelector,
+				new (class implements vscode.DocumentRangeFormattingEditProvider {
+					provideDocumentRangeFormattingEdits(): any {
+						return [new types.TextEdit(new types.Range(0, 0, 0, 0), 'range')];
+					}
+				})()
+			)
+		);
+		disposables.add(
+			extHost.registerDocumentRangeFormattingEditProvider(
+				defaultExtension,
+				defaultSelector,
+				new (class implements vscode.DocumentRangeFormattingEditProvider {
+					provideDocumentRangeFormattingEdits(): any {
+						return [new types.TextEdit(new types.Range(2, 3, 4, 5), 'range2')];
+					}
+				})()
+			)
+		);
+		disposables.add(
+			extHost.registerDocumentFormattingEditProvider(
+				defaultExtension,
+				defaultSelector,
+				new (class implements vscode.DocumentFormattingEditProvider {
+					provideDocumentFormattingEdits(): any {
+						return [new types.TextEdit(new types.Range(0, 0, 1, 1), 'doc')];
+					}
+				})()
+			)
+		);
 		await rpcProtocol.sync();
-		const value = (await getDocumentRangeFormattingEditsUntilResult(NullWorkerService, languageFeaturesService, model, new EditorRange(1, 1, 1, 1), { insertSpaces: true, tabSize: 4 }, CancellationToken.None))!;
+		const value = (await getDocumentRangeFormattingEditsUntilResult(
+			NullWorkerService,
+			languageFeaturesService,
+			model,
+			new EditorRange(1, 1, 1, 1),
+			{ insertSpaces: true, tabSize: 4 },
+			CancellationToken.None
+		))!;
 		assert.strictEqual(value.length, 1);
 		const [first] = value;
 		assert.strictEqual(first.text, 'range2');
@@ -1390,26 +2080,53 @@ suite('ExtHostLanguageFeatures', function () {
 	});
 
 	test('Format Range, evil provider', async () => {
-		disposables.add(extHost.registerDocumentRangeFormattingEditProvider(defaultExtension, defaultSelector, new class implements vscode.DocumentRangeFormattingEditProvider {
-			provideDocumentRangeFormattingEdits(): any {
-				throw new Error('evil');
-			}
-		}));
+		disposables.add(
+			extHost.registerDocumentRangeFormattingEditProvider(
+				defaultExtension,
+				defaultSelector,
+				new (class implements vscode.DocumentRangeFormattingEditProvider {
+					provideDocumentRangeFormattingEdits(): any {
+						throw new Error('evil');
+					}
+				})()
+			)
+		);
 
 		await rpcProtocol.sync();
-		return getDocumentRangeFormattingEditsUntilResult(NullWorkerService, languageFeaturesService, model, new EditorRange(1, 1, 1, 1), { insertSpaces: true, tabSize: 4 }, CancellationToken.None);
+		return getDocumentRangeFormattingEditsUntilResult(
+			NullWorkerService,
+			languageFeaturesService,
+			model,
+			new EditorRange(1, 1, 1, 1),
+			{ insertSpaces: true, tabSize: 4 },
+			CancellationToken.None
+		);
 	});
 
 	test('Format on Type, data conversion', async () => {
-
-		disposables.add(extHost.registerOnTypeFormattingEditProvider(defaultExtension, defaultSelector, new class implements vscode.OnTypeFormattingEditProvider {
-			provideOnTypeFormattingEdits(): any {
-				return [new types.TextEdit(new types.Range(0, 0, 0, 0), arguments[2])];
-			}
-		}, [';']));
+		disposables.add(
+			extHost.registerOnTypeFormattingEditProvider(
+				defaultExtension,
+				defaultSelector,
+				new (class implements vscode.OnTypeFormattingEditProvider {
+					provideOnTypeFormattingEdits(): any {
+						return [new types.TextEdit(new types.Range(0, 0, 0, 0), arguments[2])];
+					}
+				})(),
+				[';']
+			)
+		);
 
 		await rpcProtocol.sync();
-		const value = (await getOnTypeFormattingEdits(NullWorkerService, languageFeaturesService, model, new EditorPosition(1, 1), ';', { insertSpaces: true, tabSize: 2 }, CancellationToken.None))!;
+		const value = (await getOnTypeFormattingEdits(
+			NullWorkerService,
+			languageFeaturesService,
+			model,
+			new EditorPosition(1, 1),
+			';',
+			{ insertSpaces: true, tabSize: 2 },
+			CancellationToken.None
+		))!;
 		assert.strictEqual(value.length, 1);
 		const [first] = value;
 		assert.strictEqual(first.text, ';');
@@ -1417,14 +2134,19 @@ suite('ExtHostLanguageFeatures', function () {
 	});
 
 	test('Links, data conversion', async () => {
-
-		disposables.add(extHost.registerDocumentLinkProvider(defaultExtension, defaultSelector, new class implements vscode.DocumentLinkProvider {
-			provideDocumentLinks() {
-				const link = new types.DocumentLink(new types.Range(0, 0, 1, 1), URI.parse('foo:bar#3'));
-				link.tooltip = 'tooltip';
-				return [link];
-			}
-		}));
+		disposables.add(
+			extHost.registerDocumentLinkProvider(
+				defaultExtension,
+				defaultSelector,
+				new (class implements vscode.DocumentLinkProvider {
+					provideDocumentLinks() {
+						const link = new types.DocumentLink(new types.Range(0, 0, 1, 1), URI.parse('foo:bar#3'));
+						link.tooltip = 'tooltip';
+						return [link];
+					}
+				})()
+			)
+		);
 
 		await rpcProtocol.sync();
 		const { links } = disposables.add(await getLinks(languageFeaturesService.linkProvider, model, CancellationToken.None));
@@ -1436,18 +2158,29 @@ suite('ExtHostLanguageFeatures', function () {
 	});
 
 	test('Links, evil provider', async () => {
+		disposables.add(
+			extHost.registerDocumentLinkProvider(
+				defaultExtension,
+				defaultSelector,
+				new (class implements vscode.DocumentLinkProvider {
+					provideDocumentLinks() {
+						return [new types.DocumentLink(new types.Range(0, 0, 1, 1), URI.parse('foo:bar#3'))];
+					}
+				})()
+			)
+		);
 
-		disposables.add(extHost.registerDocumentLinkProvider(defaultExtension, defaultSelector, new class implements vscode.DocumentLinkProvider {
-			provideDocumentLinks() {
-				return [new types.DocumentLink(new types.Range(0, 0, 1, 1), URI.parse('foo:bar#3'))];
-			}
-		}));
-
-		disposables.add(extHost.registerDocumentLinkProvider(defaultExtension, defaultSelector, new class implements vscode.DocumentLinkProvider {
-			provideDocumentLinks(): any {
-				throw new Error();
-			}
-		}));
+		disposables.add(
+			extHost.registerDocumentLinkProvider(
+				defaultExtension,
+				defaultSelector,
+				new (class implements vscode.DocumentLinkProvider {
+					provideDocumentLinks(): any {
+						throw new Error();
+					}
+				})()
+			)
+		);
 
 		await rpcProtocol.sync();
 		const { links } = disposables.add(await getLinks(languageFeaturesService.linkProvider, model, CancellationToken.None));
@@ -1458,15 +2191,23 @@ suite('ExtHostLanguageFeatures', function () {
 	});
 
 	test('Document colors, data conversion', async () => {
-
-		disposables.add(extHost.registerColorProvider(defaultExtension, defaultSelector, new class implements vscode.DocumentColorProvider {
-			provideDocumentColors(): vscode.ColorInformation[] {
-				return [new types.ColorInformation(new types.Range(0, 0, 0, 20), new types.Color(0.1, 0.2, 0.3, 0.4))];
-			}
-			provideColorPresentations(color: vscode.Color, context: { range: vscode.Range; document: vscode.TextDocument }): vscode.ColorPresentation[] {
-				return [];
-			}
-		}));
+		disposables.add(
+			extHost.registerColorProvider(
+				defaultExtension,
+				defaultSelector,
+				new (class implements vscode.DocumentColorProvider {
+					provideDocumentColors(): vscode.ColorInformation[] {
+						return [new types.ColorInformation(new types.Range(0, 0, 0, 20), new types.Color(0.1, 0.2, 0.3, 0.4))];
+					}
+					provideColorPresentations(
+						color: vscode.Color,
+						context: { range: vscode.Range; document: vscode.TextDocument }
+					): vscode.ColorPresentation[] {
+						return [];
+					}
+				})()
+			)
+		);
 
 		await rpcProtocol.sync();
 		const value = await getColors(languageFeaturesService.colorProvider, model, CancellationToken.None);
@@ -1479,32 +2220,38 @@ suite('ExtHostLanguageFeatures', function () {
 	// -- selection ranges
 
 	test('Selection Ranges, data conversion', async () => {
-		disposables.add(extHost.registerSelectionRangeProvider(defaultExtension, defaultSelector, new class implements vscode.SelectionRangeProvider {
-			provideSelectionRanges() {
-				return [
-					new types.SelectionRange(new types.Range(0, 10, 0, 18), new types.SelectionRange(new types.Range(0, 2, 0, 20))),
-				];
-			}
-		}));
+		disposables.add(
+			extHost.registerSelectionRangeProvider(
+				defaultExtension,
+				defaultSelector,
+				new (class implements vscode.SelectionRangeProvider {
+					provideSelectionRanges() {
+						return [new types.SelectionRange(new types.Range(0, 10, 0, 18), new types.SelectionRange(new types.Range(0, 2, 0, 20)))];
+					}
+				})()
+			)
+		);
 
 		await rpcProtocol.sync();
 
-		provideSelectionRanges(languageFeaturesService.selectionRangeProvider, model, [new Position(1, 17)], { selectLeadingAndTrailingWhitespace: true, selectSubwords: true }, CancellationToken.None).then(ranges => {
+		provideSelectionRanges(
+			languageFeaturesService.selectionRangeProvider,
+			model,
+			[new Position(1, 17)],
+			{ selectLeadingAndTrailingWhitespace: true, selectSubwords: true },
+			CancellationToken.None
+		).then(ranges => {
 			assert.strictEqual(ranges.length, 1);
 			assert.ok(ranges[0].length >= 2);
 		});
 	});
 
 	test('Selection Ranges, bad data', async () => {
-
 		try {
-			const _a = new types.SelectionRange(new types.Range(0, 10, 0, 18),
-				new types.SelectionRange(new types.Range(0, 11, 0, 18))
-			);
+			const _a = new types.SelectionRange(new types.Range(0, 10, 0, 18), new types.SelectionRange(new types.Range(0, 11, 0, 18)));
 			assert.ok(false, String(_a));
 		} catch (err) {
 			assert.ok(true);
 		}
-
 	});
 });

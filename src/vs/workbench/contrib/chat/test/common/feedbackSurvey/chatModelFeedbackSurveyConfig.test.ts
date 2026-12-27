@@ -5,10 +5,14 @@
 
 import assert from 'assert';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
-import { CHAT_MODEL_FEEDBACK_SURVEY_CONFIG_VERSION, IChatModelFeedbackSurveyMatchContext, matchesChatModelFeedbackSurvey, parseChatModelFeedbackSurveyConfig } from '../../../common/feedbackSurvey/chatModelFeedbackSurveyConfig.js';
+import {
+	CHAT_MODEL_FEEDBACK_SURVEY_CONFIG_VERSION,
+	IChatModelFeedbackSurveyMatchContext,
+	matchesChatModelFeedbackSurvey,
+	parseChatModelFeedbackSurveyConfig
+} from '../../../common/feedbackSurvey/chatModelFeedbackSurveyConfig.js';
 
 suite('ChatModelFeedbackSurveyConfig', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	const validPayload = {
@@ -18,15 +22,17 @@ suite('ChatModelFeedbackSurveyConfig', () => {
 		prompt: { cooldownDays: 7, maxPerSession: 1, chance: { initial: 0.1, increment: 0.05, max: 0.5 } },
 		steps: [
 			{
-				kind: 'choice', id: 'routing', title: 'Did Auto choose the right model for the job?',
+				kind: 'choice',
+				id: 'routing',
+				title: 'Did Auto choose the right model for the job?',
 				options: [
 					{ id: 'yes', label: 'Yes' },
 					{ id: 'too-heavy', label: 'No - too heavy' },
-					{ id: 'too-light', label: 'No - too light' },
-				],
+					{ id: 'too-light', label: 'No - too light' }
+				]
 			},
-			{ kind: 'text', id: 'comments', title: 'Anything else?', placeholder: 'Optional feedback', maxLength: 500 },
-		],
+			{ kind: 'text', id: 'comments', title: 'Anything else?', placeholder: 'Optional feedback', maxLength: 500 }
+		]
 	};
 
 	function parse(payload: unknown): ReturnType<typeof parseChatModelFeedbackSurveyConfig> {
@@ -44,19 +50,21 @@ suite('ChatModelFeedbackSurveyConfig', () => {
 				cooldownDays: 7,
 				maxPerSession: 1,
 				chance: { initial: 0.1, increment: 0.05, max: 0.5 },
-				triggers: { modelSwitchedAway: { enabled: false, bypassCooldown: false } },
+				triggers: { modelSwitchedAway: { enabled: false, bypassCooldown: false } }
 			},
 			steps: [
 				{
-					kind: 'choice', id: 'routing', title: 'Did Auto choose the right model for the job?',
+					kind: 'choice',
+					id: 'routing',
+					title: 'Did Auto choose the right model for the job?',
 					options: [
 						{ id: 'yes', label: 'Yes' },
 						{ id: 'too-heavy', label: 'No - too heavy' },
-						{ id: 'too-light', label: 'No - too light' },
-					],
+						{ id: 'too-light', label: 'No - too light' }
+					]
 				},
-				{ kind: 'text', id: 'comments', title: 'Anything else?', placeholder: 'Optional feedback', maxLength: 500 },
-			],
+				{ kind: 'text', id: 'comments', title: 'Anything else?', placeholder: 'Optional feedback', maxLength: 500 }
+			]
 		});
 	});
 
@@ -75,7 +83,7 @@ suite('ChatModelFeedbackSurveyConfig', () => {
 			badProbability: parse({ ...validPayload, prompt: { chance: { initial: 2 } } }).error,
 			invertedChance: parse({ ...validPayload, prompt: { chance: { initial: 0.5, max: 0.1 } } }).error,
 			badCooldown: parse({ ...validPayload, prompt: { cooldownDays: -1 } }).error,
-			badTrigger: parse({ ...validPayload, prompt: { triggers: { modelSwitchedAway: 'yes' } } }).error,
+			badTrigger: parse({ ...validPayload, prompt: { triggers: { modelSwitchedAway: 'yes' } } }).error
 		};
 
 		assert.deepStrictEqual(errors, {
@@ -92,7 +100,7 @@ suite('ChatModelFeedbackSurveyConfig', () => {
 			badProbability: 'prompt.chance.initial must be a probability between 0 and 1',
 			invertedChance: 'prompt.chance.max must be greater than or equal to prompt.chance.initial',
 			badCooldown: 'prompt.cooldownDays must be a non-negative number',
-			badTrigger: 'prompt.triggers.modelSwitchedAway must be a boolean or an object',
+			badTrigger: 'prompt.triggers.modelSwitchedAway must be a boolean or an object'
 		});
 	});
 
@@ -107,15 +115,18 @@ suite('ChatModelFeedbackSurveyConfig', () => {
 		const text = validPayload.steps[1];
 		const secondText = { kind: 'text', id: 'more', title: 'More?', maxLength: 100 };
 
-		assert.deepStrictEqual({
-			twoTextSteps: parse({ ...validPayload, steps: [text, secondText] }).error,
-			textNotLast: parse({ ...validPayload, steps: [text, choice] }).error,
-			choiceOnly: parse({ ...validPayload, steps: [choice] }).error,
-		}, {
-			twoTextSteps: 'steps may contain at most one text step',
-			textNotLast: 'a text step must be the last step',
-			choiceOnly: undefined,
-		});
+		assert.deepStrictEqual(
+			{
+				twoTextSteps: parse({ ...validPayload, steps: [text, secondText] }).error,
+				textNotLast: parse({ ...validPayload, steps: [text, choice] }).error,
+				choiceOnly: parse({ ...validPayload, steps: [choice] }).error
+			},
+			{
+				twoTextSteps: 'steps may contain at most one text step',
+				textNotLast: 'a text step must be the last step',
+				choiceOnly: undefined
+			}
+		);
 	});
 
 	test('defaults an omitted prompt block to manual-only surfacing', () => {
@@ -126,12 +137,11 @@ suite('ChatModelFeedbackSurveyConfig', () => {
 			maxPerSession: 1,
 			// Zero probability means the survey never opens unasked, but the control still shows.
 			chance: { initial: 0, increment: 0, max: 1 },
-			triggers: { modelSwitchedAway: { enabled: false, bypassCooldown: false } },
+			triggers: { modelSwitchedAway: { enabled: false, bypassCooldown: false } }
 		});
 	});
 
 	suite('matching', () => {
-
 		function match(context: IChatModelFeedbackSurveyMatchContext, payload: unknown = validPayload): boolean {
 			const config = parse(payload).config;
 			assert.ok(config, 'expected a valid config');
@@ -140,45 +150,54 @@ suite('ChatModelFeedbackSurveyConfig', () => {
 
 		test('matches a short selector against identifiers from every harness', () => {
 			// Local model ids are `<vendor>/<id>` and agent host ids are `<sessionType>:<id>`.
-			assert.deepStrictEqual({
-				bare: match({ selectedModelId: 'auto', harness: undefined }),
-				vendorQualified: match({ selectedModelId: 'copilot/auto', harness: undefined }),
-				agentHostQualified: match({ selectedModelId: 'agent-host-copilotcli:auto', harness: 'copilotcli' }),
-				byAlias: match({ selectedModelId: 'copilot/gpt-5.2', selectedModelAliases: ['auto'], harness: undefined }),
-				unrelatedModel: match({ selectedModelId: 'copilot/gpt-5.2', harness: undefined }),
-			}, {
-				bare: true,
-				vendorQualified: true,
-				agentHostQualified: true,
-				byAlias: true,
-				unrelatedModel: false,
-			});
+			assert.deepStrictEqual(
+				{
+					bare: match({ selectedModelId: 'auto', harness: undefined }),
+					vendorQualified: match({ selectedModelId: 'copilot/auto', harness: undefined }),
+					agentHostQualified: match({ selectedModelId: 'agent-host-copilotcli:auto', harness: 'copilotcli' }),
+					byAlias: match({ selectedModelId: 'copilot/gpt-5.2', selectedModelAliases: ['auto'], harness: undefined }),
+					unrelatedModel: match({ selectedModelId: 'copilot/gpt-5.2', harness: undefined })
+				},
+				{
+					bare: true,
+					vendorQualified: true,
+					agentHostQualified: true,
+					byAlias: true,
+					unrelatedModel: false
+				}
+			);
 		});
 
 		test('keeps selected and resolved models as independent dimensions', () => {
 			const payload = { ...validPayload, match: { selectedModels: ['auto'], resolvedModels: ['gpt-5.2'] } };
 
-			assert.deepStrictEqual({
-				both: match({ selectedModelId: 'copilot/auto', resolvedModelId: 'gpt-5.2' }, payload),
-				selectedOnly: match({ selectedModelId: 'copilot/auto', resolvedModelId: 'claude-sonnet-4.5' }, payload),
-				resolvedOnly: match({ selectedModelId: 'copilot/gpt-5.2', resolvedModelId: 'gpt-5.2' }, payload),
-			}, {
-				both: true,
-				selectedOnly: false,
-				resolvedOnly: false,
-			});
+			assert.deepStrictEqual(
+				{
+					both: match({ selectedModelId: 'copilot/auto', resolvedModelId: 'gpt-5.2' }, payload),
+					selectedOnly: match({ selectedModelId: 'copilot/auto', resolvedModelId: 'claude-sonnet-4.5' }, payload),
+					resolvedOnly: match({ selectedModelId: 'copilot/gpt-5.2', resolvedModelId: 'gpt-5.2' }, payload)
+				},
+				{
+					both: true,
+					selectedOnly: false,
+					resolvedOnly: false
+				}
+			);
 		});
 
 		test('treats a session with no agent host as the "none" harness', () => {
-			assert.deepStrictEqual({
-				noHarnessAllowed: match({ selectedModelId: 'auto', harness: undefined }),
-				harnessAllowed: match({ selectedModelId: 'auto', harness: 'copilotcli' }),
-				harnessExcluded: match({ selectedModelId: 'auto', harness: 'claude' }),
-			}, {
-				noHarnessAllowed: true,
-				harnessAllowed: true,
-				harnessExcluded: false,
-			});
+			assert.deepStrictEqual(
+				{
+					noHarnessAllowed: match({ selectedModelId: 'auto', harness: undefined }),
+					harnessAllowed: match({ selectedModelId: 'auto', harness: 'copilotcli' }),
+					harnessExcluded: match({ selectedModelId: 'auto', harness: 'claude' })
+				},
+				{
+					noHarnessAllowed: true,
+					harnessAllowed: true,
+					harnessExcluded: false
+				}
+			);
 		});
 	});
 });

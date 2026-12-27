@@ -24,18 +24,21 @@ suite('PreferencesSearchService', () => {
 	function createModel(settings: Record<string, string>): ISettingsEditorModel {
 		// Unrelated settings give the TF-IDF terms of the real settings a realistic weight
 		const fillers = Array.from({ length: 200 }, (_, index) => [`filler.setting${index}`, 'Filler']);
-		const sectionSettings = [...Object.entries(settings), ...fillers].map(([key, description]) => new class extends mock<ISetting>() {
-			override key = key;
-			override description = [description];
-			override range = nullRange;
-		}());
-		const group = new class extends mock<ISettingsGroup>() {
+		const sectionSettings = [...Object.entries(settings), ...fillers].map(
+			([key, description]) =>
+				new (class extends mock<ISetting>() {
+					override key = key;
+					override description = [description];
+					override range = nullRange;
+				})()
+		);
+		const group = new (class extends mock<ISettingsGroup>() {
 			override id = 'test';
 			override sections = [{ settings: sectionSettings }];
-		}();
-		return new class extends mock<ISettingsEditorModel>() {
+		})();
+		return new (class extends mock<ISettingsEditorModel>() {
 			override settingsGroups = [group];
-		}();
+		})();
 	}
 
 	test('TF-IDF search builds its index once per settings model', async () => {
@@ -50,15 +53,14 @@ suite('PreferencesSearchService', () => {
 
 		const animals = createModel({ 'zebra.stripes': 'Paint the zebra stripes', 'giraffe.neck': 'Stretch the giraffe neck' });
 		const zebras = createModel({ 'zebra.mane': 'Comb the zebra mane' });
-		const results = [
-			await search(animals, 'zebra'),
-			await search(animals, 'giraffe'),
-			await search(zebras, 'zebra'),
-		];
+		const results = [await search(animals, 'zebra'), await search(animals, 'giraffe'), await search(zebras, 'zebra')];
 
-		assert.deepStrictEqual({ results, indexBuilds: indexBuilds.callCount }, {
-			results: [['zebra.stripes'], ['giraffe.neck'], ['zebra.mane']],
-			indexBuilds: 2,
-		});
+		assert.deepStrictEqual(
+			{ results, indexBuilds: indexBuilds.callCount },
+			{
+				results: [['zebra.stripes'], ['giraffe.neck'], ['zebra.mane']],
+				indexBuilds: 2
+			}
+		);
 	});
 });

@@ -32,7 +32,7 @@ export interface ICustomizationGroupHeaderEntry {
 }
 
 export function getCustomizationGroupAriaLabel(label: string, count: number, description: string): string {
-	return localize('customizationGroupAriaLabel', "{0}, {1} items. {2}", label, count, description);
+	return localize('customizationGroupAriaLabel', '{0}, {1} items. {2}', label, count, description);
 }
 
 interface ICustomizationGroupHeaderTemplateData {
@@ -53,13 +53,12 @@ interface ICustomizationGroupHeaderTemplateData {
  * list widgets (MCP servers, plugins, etc.).
  */
 export class CustomizationGroupHeaderRenderer<T extends ICustomizationGroupHeaderEntry> implements IListRenderer<T, ICustomizationGroupHeaderTemplateData> {
-
 	constructor(
 		readonly templateId: string,
 		private readonly hoverService: IHoverService,
 		private readonly renderActions?: (entry: T, container: HTMLElement, disposables: DisposableStore) => void,
-		private readonly renderDescription?: (entry: T, container: HTMLElement, disposables: DisposableStore) => void,
-	) { }
+		private readonly renderDescription?: (entry: T, container: HTMLElement, disposables: DisposableStore) => void
+	) {}
 
 	renderTemplate(container: HTMLElement): ICustomizationGroupHeaderTemplateData {
 		const disposables = new DisposableStore();
@@ -98,13 +97,15 @@ export class CustomizationGroupHeaderRenderer<T extends ICustomizationGroupHeade
 		this.renderActions?.(element, templateData.actions, templateData.elementDisposables);
 
 		templateData.infoIcon.style.display = 'none';
-		templateData.elementDisposables.add(this.hoverService.setupDelayedHover(templateData.label, () => ({
-			content: element.description,
-			appearance: {
-				compact: true,
-				skipFadeInAnimation: true,
-			}
-		})));
+		templateData.elementDisposables.add(
+			this.hoverService.setupDelayedHover(templateData.label, () => ({
+				content: element.description,
+				appearance: {
+					compact: true,
+					skipFadeInAnimation: true
+				}
+			}))
+		);
 
 		templateData.container.classList.toggle('collapsed', element.collapsed);
 		templateData.container.classList.toggle('has-previous-group', !element.isFirst);

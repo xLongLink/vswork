@@ -24,7 +24,6 @@ import { SingleProxyRPCProtocol } from '../common/testRPCProtocol.js';
  * Stands in for the state all windows share: the main process on desktop, Web Locks on the web.
  */
 class TestExtensionLockService extends Disposable implements IExtensionLockService {
-
 	declare readonly _serviceBrand: undefined;
 
 	private readonly queue = this._register(new ExtensionLockQueue());
@@ -39,7 +38,6 @@ class TestExtensionLockService extends Disposable implements IExtensionLockServi
 }
 
 suite('ExtensionLocks', () => {
-
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 
 	const extensionId = new ExtensionIdentifier('publisher.extension');
@@ -52,12 +50,18 @@ suite('ExtensionLocks', () => {
 	 */
 	function createExtensionHost(lockService: IExtensionLockService, log: string[] = [], answersDrain = true) {
 		const isConnected = observableValue('isConnected', true);
-		const mainThreadLocks = store.add(new MainThreadExtensionLocks(isConnected, new class extends mock<ExtHostExtensionServiceShape>() {
-			override $drainExtensionLocks(): Promise<void> {
-				log.push('the extension host is asked to drain its locks');
-				return answersDrain ? extHostLocks.closeAll() : new Promise<void>(() => { });
-			}
-		}, lockService));
+		const mainThreadLocks = store.add(
+			new MainThreadExtensionLocks(
+				isConnected,
+				new (class extends mock<ExtHostExtensionServiceShape>() {
+					override $drainExtensionLocks(): Promise<void> {
+						log.push('the extension host is asked to drain its locks');
+						return answersDrain ? extHostLocks.closeAll() : new Promise<void>(() => {});
+					}
+				})(),
+				lockService
+			)
+		);
 
 		// What the extension host sends and what it is answered only travels while the connection
 		// is up, and arrives in the order it was sent once the connection is back.
@@ -65,22 +69,27 @@ suite('ExtensionLocks', () => {
 		const travel = () => connectionRestored?.p;
 
 		const onDidLoseConnection = store.add(new Emitter<void>());
-		const extHostLocks = new ExtHostExtensionLocks(SingleProxyRPCProtocol(new class extends mock<MainThreadExtensionServiceShape>() {
-			override async $acquireExtensionLock(callId: string, extensionId: string): Promise<void> {
-				await travel();
-				try {
-					await mainThreadLocks.acquire(callId, extensionId);
-				} finally {
-					await travel();
-				}
-			}
-			override async $releaseExtensionLock(callId: string): Promise<void> {
-				await travel();
-				mainThreadLocks.release(callId);
-			}
-		}), new class extends mock<IHostUtils>() {
-			override readonly onDidLoseConnection = onDidLoseConnection.event;
-		});
+		const extHostLocks = new ExtHostExtensionLocks(
+			SingleProxyRPCProtocol(
+				new (class extends mock<MainThreadExtensionServiceShape>() {
+					override async $acquireExtensionLock(callId: string, extensionId: string): Promise<void> {
+						await travel();
+						try {
+							await mainThreadLocks.acquire(callId, extensionId);
+						} finally {
+							await travel();
+						}
+					}
+					override async $releaseExtensionLock(callId: string): Promise<void> {
+						await travel();
+						mainThreadLocks.release(callId);
+					}
+				})()
+			),
+			new (class extends mock<IHostUtils>() {
+				override readonly onDidLoseConnection = onDidLoseConnection.event;
+			})()
+		);
 
 		return {
 			isConnected,
@@ -101,7 +110,7 @@ suite('ExtensionLocks', () => {
 				isConnected.set(true, undefined);
 				void connectionRestored?.complete();
 				connectionRestored = undefined;
-			},
+			}
 		};
 	}
 
@@ -133,7 +142,10 @@ suite('ExtensionLocks', () => {
 
 	/** Logs how a `withLock` call ends. */
 	function logOutcome(log: string[], name: string, call: Promise<string>): void {
-		call.then(result => log.push(`${name} call resolves with '${result}'`), error => log.push(`${name} call rejects: ${error.message}`));
+		call.then(
+			result => log.push(`${name} call resolves with '${result}'`),
+			error => log.push(`${name} call rejects: ${error.message}`)
+		);
 	}
 
 	test('two extension hosts run their tasks one after the other, in the order they asked', async () => {
@@ -162,7 +174,7 @@ suite('ExtensionLocks', () => {
 			'window 2 starts',
 			'--- window 2 finishes',
 			'window 2 ends',
-			`window 2 call resolves with 'window 2'`,
+			`window 2 call resolves with 'window 2'`
 		]);
 	});
 
@@ -188,7 +200,7 @@ suite('ExtensionLocks', () => {
 			`first call resolves with 'first'`,
 			'second starts',
 			'second ends',
-			`second call resolves with 'second'`,
+			`second call resolves with 'second'`
 		]);
 	});
 
@@ -196,41 +208,56 @@ suite('ExtensionLocks', () => {
 		const { lock } = createExtensionHost(store.add(new TestExtensionLockService()));
 		const log: string[] = [];
 
-		logOutcome(log, 'rejecting', lock.withLock(async () => { throw new Error('rejected'); }));
-		logOutcome(log, 'throwing', lock.withLock(() => { throw new Error('thrown'); }));
-		logOutcome(log, 'succeeding', lock.withLock(async () => 'done'));
+		logOutcome(
+			log,
+			'rejecting',
+			lock.withLock(async () => {
+				throw new Error('rejected');
+			})
+		);
+		logOutcome(
+			log,
+			'throwing',
+			lock.withLock(() => {
+				throw new Error('thrown');
+			})
+		);
+		logOutcome(
+			log,
+			'succeeding',
+			lock.withLock(async () => 'done')
+		);
 		await settle();
 
-		assert.deepStrictEqual(log, [
-			'rejecting call rejects: rejected',
-			'throwing call rejects: thrown',
-			`succeeding call resolves with 'done'`,
-		]);
+		assert.deepStrictEqual(log, ['rejecting call rejects: rejected', 'throwing call rejects: thrown', `succeeding call resolves with 'done'`]);
 	});
 
 	test('a call that the lock service fails passes the error on, and its request is given back', async () => {
 		const log: string[] = [];
-		const { lock } = createExtensionHost(new class extends mock<IExtensionLockService>() {
-			override async acquire(): Promise<void> {
-				throw new Error('the lock service failed');
-			}
-			override async release(): Promise<void> {
-				log.push('the request is released');
-			}
-		});
+		const { lock } = createExtensionHost(
+			new (class extends mock<IExtensionLockService>() {
+				override async acquire(): Promise<void> {
+					throw new Error('the lock service failed');
+				}
+				override async release(): Promise<void> {
+					log.push('the request is released');
+				}
+			})()
+		);
 
-		logOutcome(log, 'failing', lock.withLock(async () => 'done'));
+		logOutcome(
+			log,
+			'failing',
+			lock.withLock(async () => 'done')
+		);
 		await settle();
 
-		assert.deepStrictEqual(log, [
-			'the request is released',
-			'failing call rejects: the lock service failed',
-		]);
+		assert.deepStrictEqual(log, ['the request is released', 'failing call rejects: the lock service failed']);
 	});
 
 	for (const [reason, goAway] of [
 		['exits', (host: ReturnType<typeof createExtensionHost>) => host.isConnected.set(false, undefined)],
-		['is disposed', (host: ReturnType<typeof createExtensionHost>) => host.mainThreadLocks.dispose()],
+		['is disposed', (host: ReturnType<typeof createExtensionHost>) => host.mainThreadLocks.dispose()]
 	] as const) {
 		test(`the lock is released when the extension host that holds it ${reason} while its task still runs`, async () => {
 			const lockService = store.add(new TestExtensionLockService());
@@ -260,7 +287,7 @@ suite('ExtensionLocks', () => {
 				`window 2 call resolves with 'window 2'`,
 				'--- the task of window 1 finishes after all',
 				'window 1 ends',
-				`window 1 call resolves with 'window 1'`,
+				`window 1 call resolves with 'window 1'`
 			]);
 		});
 	}
@@ -307,7 +334,7 @@ suite('ExtensionLocks', () => {
 			`local call resolves with 'local'`,
 			'remote waiting starts',
 			'remote waiting ends',
-			`remote waiting call resolves with 'remote waiting'`,
+			`remote waiting call resolves with 'remote waiting'`
 		]);
 	});
 
@@ -353,32 +380,33 @@ suite('ExtensionLocks', () => {
 			`local 2 call resolves with 'local 2'`,
 			'remote starts',
 			'remote ends',
-			`remote call resolves with 'remote'`,
+			`remote call resolves with 'remote'`
 		]);
 	});
 
-	test('draining twice does not wait twice for an extension host that does not answer', () => runWithFakedTimers({}, async () => {
-		const log: string[] = [];
-		const { lock, mainThreadLocks } = createExtensionHost(store.add(new TestExtensionLockService()), log, false);
-		const held = createTask(log, 'held');
+	test('draining twice does not wait twice for an extension host that does not answer', () =>
+		runWithFakedTimers({}, async () => {
+			const log: string[] = [];
+			const { lock, mainThreadLocks } = createExtensionHost(store.add(new TestExtensionLockService()), log, false);
+			const held = createTask(log, 'held');
 
-		logOutcome(log, 'held', lock.withLock(held.run));
-		await settle();
-		const start = Date.now();
-		await mainThreadLocks.drain();
-		await mainThreadLocks.drain();
-		log.push(`drained twice after ${Date.now() - start}ms`);
-		held.finish();
-		await settle();
+			logOutcome(log, 'held', lock.withLock(held.run));
+			await settle();
+			const start = Date.now();
+			await mainThreadLocks.drain();
+			await mainThreadLocks.drain();
+			log.push(`drained twice after ${Date.now() - start}ms`);
+			held.finish();
+			await settle();
 
-		assert.deepStrictEqual(log, [
-			'held starts',
-			'the extension host is asked to drain its locks',
-			'drained twice after 5000ms',
-			'held ends',
-			`held call resolves with 'held'`,
-		]);
-	}));
+			assert.deepStrictEqual(log, [
+				'held starts',
+				'the extension host is asked to drain its locks',
+				'drained twice after 5000ms',
+				'held ends',
+				`held call resolves with 'held'`
+			]);
+		}));
 
 	test('on shutdown the running task is told to wrap up and awaited, and all other calls are rejected', async () => {
 		const { lock, extHostLocks } = createExtensionHost(store.add(new TestExtensionLockService()));
@@ -410,7 +438,7 @@ suite('ExtensionLocks', () => {
 			'--- running finishes',
 			'running ends',
 			`running call resolves with 'running'`,
-			'locks are drained',
+			'locks are drained'
 		]);
 	});
 
@@ -452,7 +480,7 @@ suite('ExtensionLocks', () => {
 			'the extension host is drained',
 			'other window starts',
 			'other window ends',
-			`other window call resolves with 'other window'`,
+			`other window call resolves with 'other window'`
 		]);
 	});
 
@@ -482,7 +510,7 @@ suite('ExtensionLocks', () => {
 			'waiting call rejects: Canceled',
 			'late call rejects: Canceled',
 			'other window ends',
-			`other window call resolves with 'other window'`,
+			`other window call resolves with 'other window'`
 		]);
 	});
 
@@ -492,13 +520,21 @@ suite('ExtensionLocks', () => {
 		const log: string[] = [];
 
 		await extHostLocks.close(extensionId);
-		logOutcome(log, 'closed', lock.withLock(async () => 'ran'));
-		logOutcome(log, 'other', otherLock.withLock(async () => 'ran'));
+		logOutcome(
+			log,
+			'closed',
+			lock.withLock(async () => 'ran')
+		);
+		logOutcome(
+			log,
+			'other',
+			otherLock.withLock(async () => 'ran')
+		);
 		await settle();
 
 		assert.deepStrictEqual(log, [
 			`closed call rejects: The lock of extension 'publisher.extension' is no longer available because the extension is being deactivated.`,
-			`other call resolves with 'ran'`,
+			`other call resolves with 'ran'`
 		]);
 	});
 });

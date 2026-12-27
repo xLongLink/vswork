@@ -25,21 +25,23 @@ export class ChatResultListSubPart extends BaseChatToolInvocationSubPart {
 		message: string | IMarkdownString,
 		toolDetails: Array<URI | Location>,
 		listPool: CollapsibleListPool,
-		@IInstantiationService instantiationService: IInstantiationService,
+		@IInstantiationService instantiationService: IInstantiationService
 	) {
 		super(toolInvocation);
 
-		const collapsibleListPart = this._register(instantiationService.createInstance(
-			ChatCollapsibleListContentPart,
-			toolDetails.map<IChatCollapsibleListItem>(detail => ({
-				kind: 'reference',
-				reference: detail,
-			})),
-			message,
-			context,
-			listPool,
-			getToolApprovalMessage(toolInvocation),
-		));
+		const collapsibleListPart = this._register(
+			instantiationService.createInstance(
+				ChatCollapsibleListContentPart,
+				toolDetails.map<IChatCollapsibleListItem>(detail => ({
+					kind: 'reference',
+					reference: detail
+				})),
+				message,
+				context,
+				listPool,
+				getToolApprovalMessage(toolInvocation)
+			)
+		);
 		collapsibleListPart.icon = Codicon.check;
 		this.domNode = collapsibleListPart.domNode;
 	}

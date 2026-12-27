@@ -20,7 +20,10 @@ interface ActionGroup {
 	readonly icon?: ThemeIcon;
 }
 
-const uncategorizedCodeActionGroup = Object.freeze<ActionGroup>({ kind: HierarchicalKind.Empty, title: localize('codeAction.widget.id.more', 'More Actions...') });
+const uncategorizedCodeActionGroup = Object.freeze<ActionGroup>({
+	kind: HierarchicalKind.Empty,
+	title: localize('codeAction.widget.id.more', 'More Actions...')
+});
 
 const codeActionGroups = Object.freeze<ActionGroup[]>([
 	{ kind: CodeActionKind.QuickFix, title: localize('codeAction.widget.id.quickfix', 'Quick Fix') },
@@ -30,7 +33,7 @@ const codeActionGroups = Object.freeze<ActionGroup[]>([
 	{ kind: CodeActionKind.RefactorMove, title: localize('codeAction.widget.id.move', 'Move'), icon: Codicon.wrench },
 	{ kind: CodeActionKind.SurroundWith, title: localize('codeAction.widget.id.surround', 'Surround With'), icon: Codicon.surroundWith },
 	{ kind: CodeActionKind.Source, title: localize('codeAction.widget.id.source', 'Source Action'), icon: Codicon.symbolFile },
-	uncategorizedCodeActionGroup,
+	uncategorizedCodeActionGroup
 ]);
 
 export function toMenuItems(
@@ -46,7 +49,7 @@ export function toMenuItems(
 				group: uncategorizedCodeActionGroup,
 				disabled: !!action.action.disabled,
 				label: action.action.disabled || action.action.title,
-				canPreview: !!action.action.edit?.edits.length,
+				canPreview: !!action.action.edit?.edits.length
 			};
 		});
 	}
@@ -76,7 +79,7 @@ export function toMenuItems(
 					group: action.action.isAI ? { title: group.title, kind: group.kind, icon: Codicon.sparkle } : group,
 					label: action.action.title,
 					disabled: !!action.action.disabled,
-					keybinding: keybindingResolver(action.action),
+					keybinding: keybindingResolver(action.action)
 				});
 			}
 		}

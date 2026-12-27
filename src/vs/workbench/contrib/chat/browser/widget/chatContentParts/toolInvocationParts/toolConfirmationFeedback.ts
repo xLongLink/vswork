@@ -21,17 +21,24 @@ export function renderToolConfirmationFeedback(store: DisposableStore, toolInvoc
 	const container = dom.$('.chat-confirmation-feedback');
 	// The input is named by the same text, so the visible label is not announced twice.
 	dom.append(container, dom.$('.chat-confirmation-feedback-label', { 'aria-hidden': 'true' }, feedback.label));
-	const inputBox = store.add(new InputBox(container, undefined, {
-		ariaLabel: feedback.label,
-		placeholder: feedback.placeholder,
-		inputBoxStyles: defaultInputBoxStyles,
-	}));
+	const inputBox = store.add(
+		new InputBox(container, undefined, {
+			ariaLabel: feedback.label,
+			placeholder: feedback.placeholder,
+			inputBoxStyles: defaultInputBoxStyles
+		})
+	);
 	inputBox.value = toolInvocation.confirmationFeedback ?? '';
-	store.add(inputBox.onDidChange(value => {
-		toolInvocation.confirmationFeedback = value;
-	}));
+	store.add(
+		inputBox.onDidChange(value => {
+			toolInvocation.confirmationFeedback = value;
+		})
+	);
 	if (feedback.description) {
-		const description = dom.append(container, dom.$('.chat-confirmation-feedback-description', { id: `chat-confirmation-feedback-description-${descriptionIdPool++}` }, feedback.description));
+		const description = dom.append(
+			container,
+			dom.$('.chat-confirmation-feedback-description', { id: `chat-confirmation-feedback-description-${descriptionIdPool++}` }, feedback.description)
+		);
 		inputBox.inputElement.setAttribute('aria-describedby', description.id);
 	}
 	return container;

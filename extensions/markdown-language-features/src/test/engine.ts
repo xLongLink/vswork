@@ -9,7 +9,7 @@ import { MarkdownContributionProvider, MarkdownContributions } from '../markdown
 import { githubSlugifier } from '../slugify';
 import { nulLogger } from './nulLogging';
 
-export const emptyContributions = new class implements MarkdownContributionProvider {
+export const emptyContributions = new (class implements MarkdownContributionProvider {
 	readonly extensionUri = vscode.Uri.file('/');
 	readonly contributions = MarkdownContributions.Empty;
 
@@ -19,7 +19,7 @@ export const emptyContributions = new class implements MarkdownContributionProvi
 	dispose() {
 		this.#onContributionsChanged.dispose();
 	}
-};
+})();
 
 export function createNewMarkdownEngine(): MarkdownItEngine {
 	return new MarkdownItEngine(emptyContributions, githubSlugifier, nulLogger);

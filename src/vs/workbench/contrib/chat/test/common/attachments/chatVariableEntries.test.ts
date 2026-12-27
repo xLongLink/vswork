@@ -7,7 +7,15 @@ import assert from 'assert';
 import { Codicon } from '../../../../../../base/common/codicons.js';
 import { URI } from '../../../../../../base/common/uri.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
-import { ChatPasteAttachmentMetadata, getExplicitFileOrImageAttachmentSummary, IChatRequestVariableEntry, isChatContextIconPath, isExplicitFileOrImageVariableEntry, resolveChatContextIcon, toPasteVariableEntry } from '../../../common/attachments/chatVariableEntries.js';
+import {
+	ChatPasteAttachmentMetadata,
+	getExplicitFileOrImageAttachmentSummary,
+	IChatRequestVariableEntry,
+	isChatContextIconPath,
+	isExplicitFileOrImageVariableEntry,
+	resolveChatContextIcon,
+	toPasteVariableEntry
+} from '../../../common/attachments/chatVariableEntries.js';
 
 suite('Chat variable entries', () => {
 	ensureNoDisposablesAreLeakedInTestSuite();
@@ -25,16 +33,31 @@ suite('Chat variable entries', () => {
 	test('retains explicit file classification for portable snapshots without changing ordinary paste context', () => {
 		const snapshot = toPasteVariableEntry('Unsaved file', 'Draft contents', { _meta: { [ChatPasteAttachmentMetadata.FileSnapshot]: true } });
 		const paste = toPasteVariableEntry('Pasted text', 'Context');
-		assert.deepStrictEqual({
-			explicit: [snapshot, paste].map(isExplicitFileOrImageVariableEntry),
-			summary: getExplicitFileOrImageAttachmentSummary([snapshot, paste]),
-		}, { explicit: [true, false], summary: 'Attached 1 file' });
+		assert.deepStrictEqual(
+			{
+				explicit: [snapshot, paste].map(isExplicitFileOrImageVariableEntry),
+				summary: getExplicitFileOrImageAttachmentSummary([snapshot, paste])
+			},
+			{ explicit: [true, false], summary: 'Attached 1 file' }
+		);
 	});
 
 	test('summarizes explicit file and image entries', () => {
 		const fileEntry: IChatRequestVariableEntry = { kind: 'file', id: 'file', name: 'README.md', value: URI.file('/test/README.md') };
-		const imageEntry1: IChatRequestVariableEntry = { kind: 'image', id: 'image-1', name: 'screenshot-1.png', value: new Uint8Array(), mimeType: 'image/png' };
-		const imageEntry2: IChatRequestVariableEntry = { kind: 'image', id: 'image-2', name: 'screenshot-2.png', value: new Uint8Array(), mimeType: 'image/png' };
+		const imageEntry1: IChatRequestVariableEntry = {
+			kind: 'image',
+			id: 'image-1',
+			name: 'screenshot-1.png',
+			value: new Uint8Array(),
+			mimeType: 'image/png'
+		};
+		const imageEntry2: IChatRequestVariableEntry = {
+			kind: 'image',
+			id: 'image-2',
+			name: 'screenshot-2.png',
+			value: new Uint8Array(),
+			mimeType: 'image/png'
+		};
 
 		assert.strictEqual(getExplicitFileOrImageAttachmentSummary([imageEntry1]), 'Attached 1 image');
 		assert.strictEqual(getExplicitFileOrImageAttachmentSummary([imageEntry1, imageEntry2]), 'Attached 2 images');
@@ -44,8 +67,24 @@ suite('Chat variable entries', () => {
 
 	test('does not summarize hidden or automatic context entries', () => {
 		const workspaceEntry: IChatRequestVariableEntry = { kind: 'workspace', id: 'workspace', name: 'workspace', value: 'workspace' };
-		const implicitEntry: IChatRequestVariableEntry = { kind: 'implicit', id: 'implicit', name: 'implicit', value: undefined, uri: undefined, isFile: true, isSelection: false, enabled: true };
-		const promptEntry: IChatRequestVariableEntry = { kind: 'promptText', id: 'prompt', name: 'prompt', value: 'instructions', modelDescription: 'instructions', automaticallyAdded: true };
+		const implicitEntry: IChatRequestVariableEntry = {
+			kind: 'implicit',
+			id: 'implicit',
+			name: 'implicit',
+			value: undefined,
+			uri: undefined,
+			isFile: true,
+			isSelection: false,
+			enabled: true
+		};
+		const promptEntry: IChatRequestVariableEntry = {
+			kind: 'promptText',
+			id: 'prompt',
+			name: 'prompt',
+			value: 'instructions',
+			modelDescription: 'instructions',
+			automaticallyAdded: true
+		};
 
 		assert.strictEqual(getExplicitFileOrImageAttachmentSummary([workspaceEntry, implicitEntry, promptEntry]), undefined);
 	});
@@ -57,15 +96,13 @@ suite('Chat variable entries', () => {
 			name: 'button',
 			value: 'Element: button',
 			imageData: new Uint8Array([1, 2, 3]),
-			imageMimeType: 'image/jpeg',
+			imageMimeType: 'image/jpeg'
 		};
 
 		const restored = IChatRequestVariableEntry.fromExport(IChatRequestVariableEntry.toExport(entry));
 
 		assert.deepStrictEqual(
-			restored.kind === 'element' && restored.imageData instanceof Uint8Array
-				? { ...restored, imageData: Array.from(restored.imageData) }
-				: restored,
+			restored.kind === 'element' && restored.imageData instanceof Uint8Array ? { ...restored, imageData: Array.from(restored.imageData) } : restored,
 			{ ...entry, imageData: [1, 2, 3] }
 		);
 	});

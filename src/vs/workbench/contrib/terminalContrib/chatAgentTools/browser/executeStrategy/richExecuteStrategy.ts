@@ -51,7 +51,7 @@ export class RichExecuteStrategy extends Disposable implements ITerminalExecuteS
 	readonly type = 'rich';
 	private readonly _startMarker = this._register(new MutableDisposable<IXtermMarker>());
 
-	private readonly _onDidCreateStartMarker = this._register(new Emitter<IXtermMarker | undefined>);
+	private readonly _onDidCreateStartMarker = this._register(new Emitter<IXtermMarker | undefined>());
 	public onDidCreateStartMarker: Event<IXtermMarker | undefined> = this._onDidCreateStartMarker.event;
 
 	/**
@@ -67,7 +67,7 @@ export class RichExecuteStrategy extends Disposable implements ITerminalExecuteS
 		private readonly _commandDetection: ICommandDetectionCapability,
 		private readonly _isSyncMode: boolean,
 		@IConfigurationService private readonly _configurationService: IConfigurationService,
-		@ITerminalLogService private readonly _logService: ITerminalLogService,
+		@ITerminalLogService private readonly _logService: ITerminalLogService
 	) {
 		super();
 	}
@@ -97,7 +97,7 @@ export class RichExecuteStrategy extends Disposable implements ITerminalExecuteS
 				return {
 					output: undefined,
 					exitCode: this._instance.exitCode,
-					additionalInformation: `Command exited with code ${this._instance.exitCode}`,
+					additionalInformation: `Command exited with code ${this._instance.exitCode}`
 				};
 			}
 
@@ -141,7 +141,7 @@ export class RichExecuteStrategy extends Disposable implements ITerminalExecuteS
 					this._log('onDone via terminal disposal');
 					return { type: 'disposal' } as const;
 				}),
-				Event.toPromise(this._instance.onExit, store).then((exitCodeOrError) => {
+				Event.toPromise(this._instance.onExit, store).then(exitCodeOrError => {
 					this._log(`onDone via process exit (${formatExitCodeOrError(exitCodeOrError)})`);
 					return { type: 'processExit', exitCodeOrError } as const;
 				}),
@@ -149,11 +149,15 @@ export class RichExecuteStrategy extends Disposable implements ITerminalExecuteS
 				// commands complete when the terminal returns to a prompt. For async
 				// mode this is unnecessary — the OutputMonitor handles idle detection
 				// and the strategy result is not awaited.
-				...(this._isSyncMode ? [
-					trackIdleOnPrompt(this._instance, idlePollInterval, store, idlePollInterval, this._logService, { disableFallbacks: true }).then(() => {
-						this._log('onDone via idle prompt');
-					}),
-				] : []),
+				...(this._isSyncMode
+					? [
+							trackIdleOnPrompt(this._instance, idlePollInterval, store, idlePollInterval, this._logService, { disableFallbacks: true }).then(
+								() => {
+									this._log('onDone via idle prompt');
+								}
+							)
+						]
+					: [])
 			]);
 
 			// Ensure xterm is available
@@ -180,7 +184,7 @@ export class RichExecuteStrategy extends Disposable implements ITerminalExecuteS
 
 			// Wait for the terminal to idle
 			this._log('Waiting for done event');
-			const onDoneResult = await Promise.race([onDone, alternateBufferPromise.then(() => ({ type: 'alternateBuffer' } as const))]);
+			const onDoneResult = await Promise.race([onDone, alternateBufferPromise.then(() => ({ type: 'alternateBuffer' }) as const)]);
 			if (onDoneResult && onDoneResult.type === 'disposal') {
 				throw new Error('The terminal was closed');
 			}
@@ -252,7 +256,7 @@ export class RichExecuteStrategy extends Disposable implements ITerminalExecuteS
 			return {
 				output,
 				additionalInformation: additionalInformationLines.length > 0 ? additionalInformationLines.join('\n') : undefined,
-				exitCode,
+				exitCode
 			};
 		} finally {
 			this._executionStores.delete(store);

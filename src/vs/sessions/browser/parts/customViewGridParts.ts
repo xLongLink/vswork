@@ -22,15 +22,11 @@ import { createMainWindowInstantiationService } from '../../../workbench/service
  * layout service before the workbench starts laying out parts.
  */
 export class CustomViewGridParts extends Disposable implements ICustomViewGridPartService {
-
 	declare readonly _serviceBrand: undefined;
 
 	private readonly _mainPart: CustomViewGridPart;
 
-	constructor(
-		@IInstantiationService instantiationService: IInstantiationService,
-		@IAgentWorkbenchLayoutService layoutService: IAgentWorkbenchLayoutService,
-	) {
+	constructor(@IInstantiationService instantiationService: IInstantiationService, @IAgentWorkbenchLayoutService layoutService: IAgentWorkbenchLayoutService) {
 		super();
 
 		const isPhoneLayout = layoutService.initialViewportClass

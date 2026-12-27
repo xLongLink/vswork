@@ -24,7 +24,6 @@ type ChatBtwUsedClassification = {
 };
 
 export class BtwSlashCommandContribution extends Disposable {
-
 	static readonly ID = 'workbench.contrib.btwSlashCommand';
 
 	constructor(
@@ -33,48 +32,55 @@ export class BtwSlashCommandContribution extends Disposable {
 		@IChatService chatService: IChatService,
 		@IChatWidgetService chatWidgetService: IChatWidgetService,
 		@INotificationService notificationService: INotificationService,
-		@ITelemetryService telemetryService: ITelemetryService,
+		@ITelemetryService telemetryService: ITelemetryService
 	) {
 		super();
 
-		this._register(slashCommandService.registerSlashCommand({
-			command: 'btw',
-			detail: localize('btw', "Ask a side question without adding it to this conversation"),
-			sortText: 'z2_btw',
-			executeImmediately: false,
-			executeDuringRequest: true,
-			silent: true,
-			locations: [ChatAgentLocation.Chat],
-			when: ContextKeyExpr.and(
-				ChatContextKeys.enabled,
-				ChatContextKeys.inQuickChat.negate(),
-				ChatContextKeys.readOnly.negate(),
-				ChatContextKeys.chatSessionSupportsSideChat,
-			),
-		}, async (prompt, _progress, _history, _location, sessionResource, token, options, executionContext) => {
-			const query = prompt.trim();
-			if (!query) {
-				notificationService.warn(localize('btw.missingPrompt', "Enter a question after `/btw`."));
-				return;
-			}
-			if (!sideChatService.canAskInSideChat(sessionResource)) {
-				const model = chatService.getSession(sessionResource);
-				notificationService.warn(model && !model.isReadOnly.get() && !model.getRequests().length
-					? localize('btw.noTurn', "Send a message in this conversation before starting a side chat.")
-					: localize('btw.unsupported', "This conversation does not support side chats."));
-				return;
-			}
-			const selection = captureSideChatSelection(chatWidgetService.getWidgetBySessionResource(sessionResource));
-			const input = executionContext?.input ?? `/btw ${prompt}`;
-			const textOffset = input.trimEnd().length - query.length;
-			const variables = getChatSessionInitialMessageVariables({ text: query, textOffset, requestOptions: options });
+		this._register(
+			slashCommandService.registerSlashCommand(
+				{
+					command: 'btw',
+					detail: localize('btw', 'Ask a side question without adding it to this conversation'),
+					sortText: 'z2_btw',
+					executeImmediately: false,
+					executeDuringRequest: true,
+					silent: true,
+					locations: [ChatAgentLocation.Chat],
+					when: ContextKeyExpr.and(
+						ChatContextKeys.enabled,
+						ChatContextKeys.inQuickChat.negate(),
+						ChatContextKeys.readOnly.negate(),
+						ChatContextKeys.chatSessionSupportsSideChat
+					)
+				},
+				async (prompt, _progress, _history, _location, sessionResource, token, options, executionContext) => {
+					const query = prompt.trim();
+					if (!query) {
+						notificationService.warn(localize('btw.missingPrompt', 'Enter a question after `/btw`.'));
+						return;
+					}
+					if (!sideChatService.canAskInSideChat(sessionResource)) {
+						const model = chatService.getSession(sessionResource);
+						notificationService.warn(
+							model && !model.isReadOnly.get() && !model.getRequests().length
+								? localize('btw.noTurn', 'Send a message in this conversation before starting a side chat.')
+								: localize('btw.unsupported', 'This conversation does not support side chats.')
+						);
+						return;
+					}
+					const selection = captureSideChatSelection(chatWidgetService.getWidgetBySessionResource(sessionResource));
+					const input = executionContext?.input ?? `/btw ${prompt}`;
+					const textOffset = input.trimEnd().length - query.length;
+					const variables = getChatSessionInitialMessageVariables({ text: query, textOffset, requestOptions: options });
 
-			try {
-				await sideChatService.askInSideChat(sessionResource, query, selection, { attachedContext: variables, token });
-				telemetryService.publicLog2<{}, ChatBtwUsedClassification>('chatBtwUsed');
-			} catch (error) {
-				notificationService.error(localize('btw.failed', "The side chat could not be started: {0}", toErrorMessage(error)));
-			}
-		}));
+					try {
+						await sideChatService.askInSideChat(sessionResource, query, selection, { attachedContext: variables, token });
+						telemetryService.publicLog2<{}, ChatBtwUsedClassification>('chatBtwUsed');
+					} catch (error) {
+						notificationService.error(localize('btw.failed', 'The side chat could not be started: {0}', toErrorMessage(error)));
+					}
+				}
+			)
+		);
 	}
 }

@@ -69,7 +69,7 @@ export const SHOW_SESSION_APPLICATION_FILTERS_COMMAND_ID = 'sessionsViewPane.sho
 
 export {
 	AGENT_SESSION_MARK_READ_ACTION_ID as MARK_SESSION_READ_COMMAND_ID,
-	AGENT_SESSION_MARK_UNREAD_ACTION_ID as MARK_SESSION_UNREAD_COMMAND_ID,
+	AGENT_SESSION_MARK_UNREAD_ACTION_ID as MARK_SESSION_UNREAD_COMMAND_ID
 } from '../../../common/chatSessionCommands.js';
 
 /** Closes a chat tab. Registered in `sessionsActions.ts`. */
@@ -100,21 +100,21 @@ export const SESSION_GRID_FOCUS_COMMANDS = {
 	left: 'sessions.focusSessionLeft',
 	right: 'sessions.focusSessionRight',
 	up: 'sessions.focusSessionAbove',
-	down: 'sessions.focusSessionBelow',
+	down: 'sessions.focusSessionBelow'
 } as const;
 /** Swap the focused session pane with the pane next to it, keeping the grid's shape. */
 export const SESSION_GRID_MOVE_COMMANDS = {
 	left: 'sessions.moveSessionLeft',
 	right: 'sessions.moveSessionRight',
 	up: 'sessions.moveSessionUp',
-	down: 'sessions.moveSessionDown',
+	down: 'sessions.moveSessionDown'
 } as const;
 /** Dock the focused session pane beside the pane next to it, changing the grid's shape. */
 export const SESSION_GRID_DOCK_COMMANDS = {
 	left: 'sessions.dockSessionLeft',
 	right: 'sessions.dockSessionRight',
 	up: 'sessions.dockSessionUp',
-	down: 'sessions.dockSessionDown',
+	down: 'sessions.dockSessionDown'
 } as const;
 
 export const FOCUS_NEW_SESSION_WORKSPACE_PICKER_COMMAND_ID = 'sessions.focusNewSessionWorkspacePicker';

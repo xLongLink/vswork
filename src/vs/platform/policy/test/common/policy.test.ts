@@ -20,7 +20,6 @@ class TestPolicyService extends AbstractPolicyService {
 }
 
 suite('AbstractPolicyService', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('serialize() omits the non-cloneable value callback so policiesData can be sent over IPC', async () => {
@@ -29,11 +28,11 @@ suite('AbstractPolicyService', () => {
 		await service.updatePolicyDefinitions({
 			'WithCallback': {
 				type: 'boolean',
-				value: (policyData) => policyData.chat_preview_features_enabled === false ? false : undefined,
-				restrictedValue: false,
+				value: policyData => (policyData.chat_preview_features_enabled === false ? false : undefined),
+				restrictedValue: false
 			},
 			'PlainDefinition': {
-				type: 'string',
+				type: 'string'
 			}
 		});
 
@@ -61,7 +60,7 @@ suite('AbstractPolicyService', () => {
 			states.push({
 				changed,
 				value: service.getPolicyValue('Policy'),
-				source: service.getPolicyValueSource('Policy'),
+				source: service.getPolicyValueSource('Policy')
 			});
 		};
 
@@ -76,7 +75,7 @@ suite('AbstractPolicyService', () => {
 			{ changed: true, value: false, source: PolicyValueSource.Account },
 			{ changed: true, value: false, source: PolicyValueSource.AccountGate },
 			{ changed: false, value: false, source: PolicyValueSource.AccountGate },
-			{ changed: true, value: undefined, source: undefined },
+			{ changed: true, value: undefined, source: undefined }
 		]);
 
 		service.dispose();

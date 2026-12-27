@@ -21,7 +21,7 @@ suite('NewSessionComposerService', () => {
 	function composer(): INewSessionComposer {
 		return {
 			animatePrompt: async (_text, _durationMs, _placeholder, _token: CancellationToken) => true,
-			showPromptOptions: () => true,
+			showPromptOptions: () => true
 		};
 	}
 
@@ -43,11 +43,21 @@ suite('NewSessionComposerService', () => {
 		const service = disposables.add(new NewSessionComposerService());
 		const changed = disposables.add(new Emitter<void>());
 		const selection: IWorkspaceSelectionSnapshot = {
-			folderUri: URI.file('/private/workspace'), state: 'selected', origin: WorkspaceSelectionOrigin.VSCodeRecent,
-			historyState: 'loaded', sessionFallbackState: 'idle', registeredProviderCount: 1,
+			folderUri: URI.file('/private/workspace'),
+			state: 'selected',
+			origin: WorkspaceSelectionOrigin.VSCodeRecent,
+			historyState: 'loaded',
+			sessionFallbackState: 'idle',
+			registeredProviderCount: 1
 		};
 		let currentSelection: IWorkspaceSelectionSnapshot | undefined;
-		const first = { ...composer(), get workspaceSelection() { return currentSelection; }, onDidChangeWorkspaceSelection: changed.event };
+		const first = {
+			...composer(),
+			get workspaceSelection() {
+				return currentSelection;
+			},
+			onDidChangeWorkspaceSelection: changed.event
+		};
 		disposables.add(service.registerComposer(first));
 		const snapshots: (WorkspaceSelectionOrigin | undefined)[] = [];
 		disposables.add(autorun(reader => snapshots.push(service.workspaceSelection.read(reader)?.origin)));
@@ -58,10 +68,13 @@ suite('NewSessionComposerService', () => {
 		changed.fire();
 		replacement.dispose();
 		service.notifyUserWorkspaceSelection();
-		assert.deepStrictEqual({ snapshots, userVersion: service.userWorkspaceSelectionVersion.get() }, {
-			snapshots: [undefined, WorkspaceSelectionOrigin.VSCodeRecent, undefined, WorkspaceSelectionOrigin.WindowOpen],
-			userVersion: 1,
-		});
+		assert.deepStrictEqual(
+			{ snapshots, userVersion: service.userWorkspaceSelectionVersion.get() },
+			{
+				snapshots: [undefined, WorkspaceSelectionOrigin.VSCodeRecent, undefined, WorkspaceSelectionOrigin.WindowOpen],
+				userVersion: 1
+			}
+		);
 	});
 
 	test('routes model picker actions back to the normal composer after Inbox is hidden', () => {
@@ -82,9 +95,13 @@ suite('NewSessionComposerService', () => {
 		service.activeComposer.get()?.modelPicker?.open();
 		inboxVisible.set(false, undefined);
 		inboxVisible.set(true, undefined);
-		assert.deepStrictEqual({ opened, active: service.activeComposer.get() === normal }, {
-			opened: ['normal', 'inbox', 'normal', 'normal'], active: true,
-		});
+		assert.deepStrictEqual(
+			{ opened, active: service.activeComposer.get() === normal },
+			{
+				opened: ['normal', 'inbox', 'normal', 'normal'],
+				active: true
+			}
+		);
 	});
 
 	test('focus selects a visible composer and hiding it restores the last visible one', () => {
@@ -98,10 +115,12 @@ suite('NewSessionComposerService', () => {
 		disposables.add(service.registerComposer(first, firstVisible));
 		disposables.add(service.registerComposer(second, secondVisible));
 		const states: string[] = [];
-		disposables.add(autorun(reader => {
-			const active = service.activeComposer.read(reader);
-			states.push(active === first ? 'first' : active === second ? 'second' : 'none');
-		}));
+		disposables.add(
+			autorun(reader => {
+				const active = service.activeComposer.read(reader);
+				states.push(active === first ? 'first' : active === second ? 'second' : 'none');
+			})
+		);
 		firstFocus.fire();
 		firstVisible.set(false, undefined);
 		firstFocus.fire();
@@ -125,23 +144,28 @@ suite('NewSessionComposerService', () => {
 		disposables.add(service.registerComposer(firstHosted, constObservable(false), chatWindowPane));
 		disposables.add(service.registerComposer(secondHosted, constObservable(false), chatWindowPane));
 		const selected: string[] = [];
-		disposables.add(autorun(reader => {
-			const current = service.getComposer(chatWindowHost, reader);
-			selected.push(current === firstHosted ? 'first' : current === secondHosted ? 'second' : 'none');
-		}));
+		disposables.add(
+			autorun(reader => {
+				const current = service.getComposer(chatWindowHost, reader);
+				selected.push(current === firstHosted ? 'first' : current === secondHosted ? 'second' : 'none');
+			})
+		);
 
 		firstHostedFocus.fire();
 		secondHostedFocus.fire();
 
-		assert.deepStrictEqual({
-			active: service.activeComposer.get() === main,
-			main: service.getComposer(mainWindowHost) === main,
-			selected,
-		}, {
-			active: true,
-			main: true,
-			selected: ['second', 'first', 'second'],
-		});
+		assert.deepStrictEqual(
+			{
+				active: service.activeComposer.get() === main,
+				main: service.getComposer(mainWindowHost) === main,
+				selected
+			},
+			{
+				active: true,
+				main: true,
+				selected: ['second', 'first', 'second']
+			}
+		);
 	});
 
 	test('hidden composers still protect their unsent drafts', () => {
@@ -149,25 +173,34 @@ suite('NewSessionComposerService', () => {
 		const resource = URI.parse('test:/hidden-draft');
 		const changed = disposables.add(new Emitter<void>());
 		const hidden = observableValue('visible', false);
-		const registration = disposables.add(service.registerComposer({
-			...composer(),
-			sessionResource: observableValue('sessionResource', resource),
-			hasInput: true,
-			onDidChangeInput: changed.event,
-		}, hidden));
+		const registration = disposables.add(
+			service.registerComposer(
+				{
+					...composer(),
+					sessionResource: observableValue('sessionResource', resource),
+					hasInput: true,
+					onDidChangeInput: changed.event
+				},
+				hidden
+			)
+		);
 		changed.fire();
 		const before = {
 			active: service.activeComposer.get(),
 			hasDraft: service.hasDraftInputForSession(resource),
 			inputState: service.getDraftInputStateForSession(resource),
-			version: service.draftInputVersion.get(),
+			version: service.draftInputVersion.get()
 		};
 		registration.dispose();
 		changed.fire();
-		assert.deepStrictEqual({ before, hasDraft: service.hasDraftInputForSession(resource), version: service.draftInputVersion.get() }, {
-			before: { active: undefined, hasDraft: true, inputState: true, version: 1 },
-			hasDraft: false, version: 1,
-		});
+		assert.deepStrictEqual(
+			{ before, hasDraft: service.hasDraftInputForSession(resource), version: service.draftInputVersion.get() },
+			{
+				before: { active: undefined, hasDraft: true, inputState: true, version: 1 },
+				hasDraft: false,
+				version: 1
+			}
+		);
 	});
 
 	test('tracks draft input changes and excludes unready composers from live content checks', () => {
@@ -177,9 +210,13 @@ suite('NewSessionComposerService', () => {
 		let hasInput = false;
 		const registration = service.registerComposer({
 			...composer(),
-			get isInputReady() { return ready; },
-			get hasInput() { return hasInput; },
-			onDidChangeInput: changed.event,
+			get isInputReady() {
+				return ready;
+			},
+			get hasInput() {
+				return hasInput;
+			},
+			onDidChangeInput: changed.event
 		});
 		const beforeReady = service.hasDraftInput;
 		ready = true;
@@ -191,9 +228,18 @@ suite('NewSessionComposerService', () => {
 		const draftInputVersion = service.draftInputVersion.get();
 		registration.dispose();
 		changed.fire();
-		assert.deepStrictEqual({ beforeReady, empty, occupied, scopedOccupied, draftInputVersion, disposed: service.hasDraftInput, version: service.inputVersion.get() }, {
-			beforeReady: undefined, empty: false, occupied: true, scopedOccupied: true, draftInputVersion: 1, disposed: undefined, version: 3,
-		});
+		assert.deepStrictEqual(
+			{ beforeReady, empty, occupied, scopedOccupied, draftInputVersion, disposed: service.hasDraftInput, version: service.inputVersion.get() },
+			{
+				beforeReady: undefined,
+				empty: false,
+				occupied: true,
+				scopedOccupied: true,
+				draftInputVersion: 1,
+				disposed: undefined,
+				version: 3
+			}
+		);
 	});
 
 	test('scopes draft input to its session and observes composer retargeting', () => {
@@ -205,18 +251,26 @@ suite('NewSessionComposerService', () => {
 		let ready = false;
 		let input = '';
 		let attachments = 0;
-		const registration = disposables.add(service.registerComposer({
-			...composer(),
-			sessionResource: resource,
-			get isInputReady() { return ready; },
-			get hasInput() { return !!input || attachments > 0; },
-			onDidChangeInput: changed.event,
-		}));
+		const registration = disposables.add(
+			service.registerComposer({
+				...composer(),
+				sessionResource: resource,
+				get isInputReady() {
+					return ready;
+				},
+				get hasInput() {
+					return !!input || attachments > 0;
+				},
+				onDidChangeInput: changed.event
+			})
+		);
 		const values: boolean[][] = [];
-		disposables.add(autorun(reader => {
-			service.inputVersion.read(reader);
-			values.push([service.hasDraftInputForSession(first), service.hasDraftInputForSession(second)]);
-		}));
+		disposables.add(
+			autorun(reader => {
+				service.inputVersion.read(reader);
+				values.push([service.hasDraftInputForSession(first), service.hasDraftInputForSession(second)]);
+			})
+		);
 		ready = true;
 		changed.fire();
 		input = 'Unsent message';
@@ -229,7 +283,13 @@ suite('NewSessionComposerService', () => {
 		changed.fire();
 		registration.dispose();
 		assert.deepStrictEqual(values, [
-			[true, false], [false, false], [true, false], [false, true], [false, true], [false, false], [false, false],
+			[true, false],
+			[false, false],
+			[true, false],
+			[false, true],
+			[false, true],
+			[false, false],
+			[false, false]
 		]);
 	});
 });

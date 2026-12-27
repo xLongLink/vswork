@@ -16,26 +16,41 @@ export interface IAgentModelPreferences {
 }
 
 /** Resolves every authored alternative against this chat's model pool. */
-export function resolveAgentModelPreferences(preferences: readonly string[], models: readonly ILanguageModelChatMetadataAndIdentifier[]): ILanguageModelChatMetadataAndIdentifier[] {
+export function resolveAgentModelPreferences(
+	preferences: readonly string[],
+	models: readonly ILanguageModelChatMetadataAndIdentifier[]
+): ILanguageModelChatMetadataAndIdentifier[] {
 	const catalogue = models.map(model => ({ id: model.metadata.id, metadata: model.metadata }));
-	const matches = new Set(preferences.flatMap(preference => {
-		const resolved = resolveAgentFileModelIdentifiers(preference, catalogue);
-		return resolved.length ? resolved.map(model => model.metadata)
-			: models.filter(model => model.metadata.vendor !== 'copilot' && ILanguageModelChatMetadata.matchesQualifiedName(preference, model.metadata)).map(model => model.metadata);
-	}));
+	const matches = new Set(
+		preferences.flatMap(preference => {
+			const resolved = resolveAgentFileModelIdentifiers(preference, catalogue);
+			return resolved.length
+				? resolved.map(model => model.metadata)
+				: models
+						.filter(model => model.metadata.vendor !== 'copilot' && ILanguageModelChatMetadata.matchesQualifiedName(preference, model.metadata))
+						.map(model => model.metadata);
+		})
+	);
 	return models.filter(model => matches.has(model.metadata));
 }
 
-export function getAgentModelPolicyError(preferences: IAgentModelPreferences | undefined, modelId: string | undefined, models: readonly ILanguageModelChatMetadataAndIdentifier[]): string | undefined {
+export function getAgentModelPolicyError(
+	preferences: IAgentModelPreferences | undefined,
+	modelId: string | undefined,
+	models: readonly ILanguageModelChatMetadataAndIdentifier[]
+): string | undefined {
 	if (!preferences?.required || preferences.models.length === 0) {
 		return undefined;
 	}
 	const allowed = resolveAgentModelPreferences(preferences.models, models);
 	if (allowed.length === 0) {
-		return localize('agent.requiredModelsUnavailable', "No model required by the selected agent is currently available. Wait for models to load or select a different agent.");
+		return localize(
+			'agent.requiredModelsUnavailable',
+			'No model required by the selected agent is currently available. Wait for models to load or select a different agent.'
+		);
 	}
 	if (!allowed.some(model => model.identifier === modelId)) {
-		return localize('agent.requiredModelNotSelected', "Select one of the models required by the selected agent before sending.");
+		return localize('agent.requiredModelNotSelected', 'Select one of the models required by the selected agent before sending.');
 	}
 	return undefined;
 }
@@ -52,12 +67,16 @@ export interface IAgentFileModelCatalogue {
 }
 
 /** Resolves authored preferences against the current input's pool, preserving their order. */
-export function resolveAgentModelPreference(preferences: readonly string[], models: readonly ILanguageModelChatMetadataAndIdentifier[]): ILanguageModelChatMetadataAndIdentifier | undefined {
+export function resolveAgentModelPreference(
+	preferences: readonly string[],
+	models: readonly ILanguageModelChatMetadataAndIdentifier[]
+): ILanguageModelChatMetadataAndIdentifier | undefined {
 	const catalogue = models.map(model => ({ id: model.metadata.id, metadata: model.metadata }));
 	for (const preference of preferences) {
 		const resolved = resolveAgentFileModelIdentifier(preference, catalogue);
-		const model = (resolved && models.find(model => model.metadata === resolved.metadata))
-			?? models.find(model => model.metadata.vendor !== 'copilot' && ILanguageModelChatMetadata.matchesQualifiedName(preference, model.metadata));
+		const model =
+			(resolved && models.find(model => model.metadata === resolved.metadata)) ??
+			models.find(model => model.metadata.vendor !== 'copilot' && ILanguageModelChatMetadata.matchesQualifiedName(preference, model.metadata));
 		if (model) {
 			return model;
 		}
@@ -81,7 +100,7 @@ export function resolveAgentReasoningEffort(effort: string | undefined, metadata
 export function resolveAgentFileModels(
 	target: Target,
 	harnessService: ICustomizationHarnessService,
-	languageModelsService: ILanguageModelsService,
+	languageModelsService: ILanguageModelsService
 ): IAgentFileModelCatalogue {
 	const descriptors = resolveMatchingAgentFileHarnesses(target, harnessService);
 	const harnessIds = new Set(descriptors.map(descriptor => descriptor.id));
@@ -99,7 +118,7 @@ export function resolveAgentFileModels(
 
 	return {
 		models,
-		isResolved: descriptors.length > 0 && descriptors.every(descriptor => descriptor.modelCatalogueStatus?.get() === 'ready'),
+		isResolved: descriptors.length > 0 && descriptors.every(descriptor => descriptor.modelCatalogueStatus?.get() === 'ready')
 	};
 }
 
@@ -121,11 +140,17 @@ export function getAgentFileModelReasoningEfforts(model: IAgentFileModel): reado
 	return [];
 }
 
-export function resolveAgentFileModelIdentifier<T extends Pick<IAgentFileModel, 'id' | 'metadata'>>(authoredValue: string, models: readonly T[]): T | undefined {
+export function resolveAgentFileModelIdentifier<T extends Pick<IAgentFileModel, 'id' | 'metadata'>>(
+	authoredValue: string,
+	models: readonly T[]
+): T | undefined {
 	return resolveAgentFileModelIdentifiers(authoredValue, models)[0];
 }
 
-export function resolveAgentFileModelIdentifiers<T extends Pick<IAgentFileModel, 'id' | 'metadata'>>(authoredValue: string, models: readonly T[]): readonly T[] {
+export function resolveAgentFileModelIdentifiers<T extends Pick<IAgentFileModel, 'id' | 'metadata'>>(
+	authoredValue: string,
+	models: readonly T[]
+): readonly T[] {
 	const reference = parseAgentFileModelReference(authoredValue);
 	if (reference.qualifier && reference.qualifier !== 'copilot' && reference.qualifier !== 'auto') {
 		return [];
@@ -156,16 +181,14 @@ interface IAgentFileModelReference {
 
 function parseAgentFileModelReference(authoredValue: string): IAgentFileModelReference {
 	const colonIndex = authoredValue.lastIndexOf(':');
-	const model = colonIndex !== -1 && authoredValue.substring(colonIndex + 1).includes('=')
-		? authoredValue.substring(0, colonIndex)
-		: authoredValue;
+	const model = colonIndex !== -1 && authoredValue.substring(colonIndex + 1).includes('=') ? authoredValue.substring(0, colonIndex) : authoredValue;
 	const trimmed = model.trim();
 	const qualified = /^(?<identifier>.+?)\s*\((?<qualifier>[^)]+)\)\s*$/.exec(trimmed);
 	const identifier = qualified?.groups?.identifier?.trim() ?? trimmed;
 	return {
 		identifier,
 		normalizedIdentifier: identifier.toLowerCase(),
-		qualifier: qualified?.groups?.qualifier?.toLowerCase(),
+		qualifier: qualified?.groups?.qualifier?.toLowerCase()
 	};
 }
 

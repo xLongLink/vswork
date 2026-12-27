@@ -30,29 +30,9 @@ export interface IDataChannelEvent<T = unknown> {
 
 export const ILinkPresentationService = createDecorator<ILinkPresentationService>('linkPresentationService');
 
-export type LinkPresentationKind =
-	| 'resource'
-	| 'issue'
-	| 'pullRequest'
-	| 'commit'
-	| 'file'
-	| 'folder'
-	| 'session'
-	| 'chat'
-	| 'repository'
-	| 'branch';
+export type LinkPresentationKind = 'resource' | 'issue' | 'pullRequest' | 'commit' | 'file' | 'folder' | 'session' | 'chat' | 'repository' | 'branch';
 
-export type LinkPresentationStatusKind =
-	| 'neutral'
-	| 'pending'
-	| 'success'
-	| 'warning'
-	| 'error'
-	| 'open'
-	| 'closed'
-	| 'merged'
-	| 'draft'
-	| 'notPlanned';
+export type LinkPresentationStatusKind = 'neutral' | 'pending' | 'success' | 'warning' | 'error' | 'open' | 'closed' | 'merged' | 'draft' | 'notPlanned';
 
 export interface ILinkPresentationStatus {
 	readonly kind: LinkPresentationStatusKind;
@@ -92,7 +72,7 @@ export function parseLinkPresentation(value: unknown): ILinkPresentation {
 		...(changes ? { changes } : {}),
 		...(typeof value.tooltip === 'string' ? { tooltip: value.tooltip } : {}),
 		...(typeof value.ariaLabel === 'string' ? { ariaLabel: value.ariaLabel } : {}),
-		...(value.isLoading === true ? { isLoading: true } : {}),
+		...(value.isLoading === true ? { isLoading: true } : {})
 	};
 }
 
@@ -117,29 +97,33 @@ function parseLinkPresentationChanges(value: unknown): ILinkPresentation['change
 }
 
 function isLinkPresentationKind(value: unknown): value is LinkPresentationKind {
-	return value === 'resource'
-		|| value === 'issue'
-		|| value === 'pullRequest'
-		|| value === 'commit'
-		|| value === 'file'
-		|| value === 'folder'
-		|| value === 'session'
-		|| value === 'chat'
-		|| value === 'repository'
-		|| value === 'branch';
+	return (
+		value === 'resource' ||
+		value === 'issue' ||
+		value === 'pullRequest' ||
+		value === 'commit' ||
+		value === 'file' ||
+		value === 'folder' ||
+		value === 'session' ||
+		value === 'chat' ||
+		value === 'repository' ||
+		value === 'branch'
+	);
 }
 
 function isLinkPresentationStatusKind(value: unknown): value is LinkPresentationStatusKind {
-	return value === 'neutral'
-		|| value === 'pending'
-		|| value === 'success'
-		|| value === 'warning'
-		|| value === 'error'
-		|| value === 'open'
-		|| value === 'closed'
-		|| value === 'merged'
-		|| value === 'draft'
-		|| value === 'notPlanned';
+	return (
+		value === 'neutral' ||
+		value === 'pending' ||
+		value === 'success' ||
+		value === 'warning' ||
+		value === 'error' ||
+		value === 'open' ||
+		value === 'closed' ||
+		value === 'merged' ||
+		value === 'draft' ||
+		value === 'notPlanned'
+	);
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -185,7 +169,7 @@ export class NullDataChannelService implements IDataChannelService {
 	}
 	getDataChannel<T>(_channelId: string): CoreDataChannel<T> {
 		return {
-			sendData: () => { },
+			sendData: () => {}
 		};
 	}
 }

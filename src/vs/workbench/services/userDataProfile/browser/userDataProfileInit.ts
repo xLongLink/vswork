@@ -26,7 +26,6 @@ import { URI } from '../../../../base/common/uri.js';
 import { ProfileResourceType } from '../../../../platform/userDataProfile/common/userDataProfile.js';
 
 export class UserDataProfileInitializer implements IUserDataInitializer {
-
 	_serviceBrand: undefined;
 
 	private readonly initialized: ProfileResourceType[] = [];
@@ -39,9 +38,8 @@ export class UserDataProfileInitializer implements IUserDataInitializer {
 		@IStorageService private readonly storageService: IStorageService,
 		@ILogService private readonly logService: ILogService,
 		@IUriIdentityService private readonly uriIdentityService: IUriIdentityService,
-		@IRequestService private readonly requestService: IRequestService,
-	) {
-	}
+		@IRequestService private readonly requestService: IRequestService
+	) {}
 
 	async whenInitializationFinished(): Promise<void> {
 		await this.initializationFinished.wait();
@@ -62,10 +60,18 @@ export class UserDataProfileInitializer implements IUserDataInitializer {
 		const promises = [];
 		const profileTemplate = await this.getProfileTemplate();
 		if (profileTemplate?.settings) {
-			promises.push(this.initialize(new SettingsResourceInitializer(this.userDataProfileService, this.fileService, this.logService), profileTemplate.settings, ProfileResourceType.Settings));
+			promises.push(
+				this.initialize(
+					new SettingsResourceInitializer(this.userDataProfileService, this.fileService, this.logService),
+					profileTemplate.settings,
+					ProfileResourceType.Settings
+				)
+			);
 		}
 		if (profileTemplate?.globalState) {
-			promises.push(this.initialize(new GlobalStateResourceInitializer(this.storageService), profileTemplate.globalState, ProfileResourceType.GlobalState));
+			promises.push(
+				this.initialize(new GlobalStateResourceInitializer(this.storageService), profileTemplate.globalState, ProfileResourceType.GlobalState)
+			);
 		}
 		await Promise.all(promises);
 	}
@@ -76,16 +82,40 @@ export class UserDataProfileInitializer implements IUserDataInitializer {
 			const promises = [];
 			const profileTemplate = await this.getProfileTemplate();
 			if (profileTemplate?.keybindings) {
-				promises.push(this.initialize(new KeybindingsResourceInitializer(this.userDataProfileService, this.fileService, this.logService), profileTemplate.keybindings, ProfileResourceType.Keybindings));
+				promises.push(
+					this.initialize(
+						new KeybindingsResourceInitializer(this.userDataProfileService, this.fileService, this.logService),
+						profileTemplate.keybindings,
+						ProfileResourceType.Keybindings
+					)
+				);
 			}
 			if (profileTemplate?.tasks) {
-				promises.push(this.initialize(new TasksResourceInitializer(this.userDataProfileService, this.fileService, this.logService), profileTemplate.tasks, ProfileResourceType.Tasks));
+				promises.push(
+					this.initialize(
+						new TasksResourceInitializer(this.userDataProfileService, this.fileService, this.logService),
+						profileTemplate.tasks,
+						ProfileResourceType.Tasks
+					)
+				);
 			}
 			if (profileTemplate?.mcp) {
-				promises.push(this.initialize(new McpResourceInitializer(this.userDataProfileService, this.fileService, this.logService), profileTemplate.mcp, ProfileResourceType.Mcp));
+				promises.push(
+					this.initialize(
+						new McpResourceInitializer(this.userDataProfileService, this.fileService, this.logService),
+						profileTemplate.mcp,
+						ProfileResourceType.Mcp
+					)
+				);
 			}
 			if (profileTemplate?.snippets) {
-				promises.push(this.initialize(new SnippetsResourceInitializer(this.userDataProfileService, this.fileService, this.uriIdentityService, this.logService), profileTemplate.snippets, ProfileResourceType.Snippets));
+				promises.push(
+					this.initialize(
+						new SnippetsResourceInitializer(this.userDataProfileService, this.fileService, this.uriIdentityService, this.logService),
+						profileTemplate.snippets,
+						ProfileResourceType.Snippets
+					)
+				);
 			}
 			promises.push(this.initializeInstalledExtensions(instantiationService));
 			await Promises.settled(promises);
@@ -99,11 +129,14 @@ export class UserDataProfileInitializer implements IUserDataInitializer {
 		if (!this.initializeInstalledExtensionsPromise) {
 			const profileTemplate = await this.getProfileTemplate();
 			if (profileTemplate?.extensions) {
-				this.initializeInstalledExtensionsPromise = this.initialize(instantiationService.createInstance(ExtensionsResourceInitializer), profileTemplate.extensions, ProfileResourceType.Extensions);
+				this.initializeInstalledExtensionsPromise = this.initialize(
+					instantiationService.createInstance(ExtensionsResourceInitializer),
+					profileTemplate.extensions,
+					ProfileResourceType.Extensions
+				);
 			} else {
 				this.initializeInstalledExtensionsPromise = Promise.resolve();
 			}
-
 		}
 		return this.initializeInstalledExtensionsPromise;
 	}
@@ -157,5 +190,4 @@ export class UserDataProfileInitializer implements IUserDataInitializer {
 			this.logService.error(error);
 		}
 	}
-
 }

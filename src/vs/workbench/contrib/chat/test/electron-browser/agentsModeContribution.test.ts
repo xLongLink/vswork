@@ -15,7 +15,6 @@ import { AgentsModeActive } from '../../browser/agentSessions/agentsModeActions.
 import { AgentsModeContribution } from '../../electron-browser/agentSessions/agentsModeContribution.js';
 
 suite('Agents mode contribution', () => {
-
 	const disposables = ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('follows the mode in its context key and leaves the layout alone as the window enters and leaves the mode', () => {

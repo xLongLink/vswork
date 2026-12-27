@@ -16,33 +16,35 @@ export class CreateSlashCommandsUsageTracker extends Disposable {
 	constructor(
 		private readonly _chatService: IChatService,
 		private readonly _storageService: IStorageService,
-		private readonly _getActiveContextKeyService: () => IContextKeyService | undefined,
+		private readonly _getActiveContextKeyService: () => IContextKeyService | undefined
 	) {
 		super();
 
-		this._register(this._chatService.onDidSubmitRequest(e => {
-			const message = e.message ?? this._chatService.getSession(e.chatSessionResource)?.lastRequest?.message;
-			if (!message) {
-				return;
-			}
+		this._register(
+			this._chatService.onDidSubmitRequest(e => {
+				const message = e.message ?? this._chatService.getSession(e.chatSessionResource)?.lastRequest?.message;
+				if (!message) {
+					return;
+				}
 
-			for (const part of message.parts) {
-				if (part.kind === ChatRequestSlashCommandPart.Kind) {
-					const slash = part as ChatRequestSlashCommandPart;
-					if (CreateSlashCommandsUsageTracker._isCreateSlashCommand(slash.slashCommand.command)) {
-						this._markUsed();
-						return;
+				for (const part of message.parts) {
+					if (part.kind === ChatRequestSlashCommandPart.Kind) {
+						const slash = part as ChatRequestSlashCommandPart;
+						if (CreateSlashCommandsUsageTracker._isCreateSlashCommand(slash.slashCommand.command)) {
+							this._markUsed();
+							return;
+						}
 					}
 				}
-			}
 
-			// Fallback when parsing doesn't produce a slash command part.
-			const trimmed = message.text.trimStart();
-			const match = /^\/(create-(?:instructions|prompt|agent|skill))(?:\s|$)/.exec(trimmed);
-			if (match && CreateSlashCommandsUsageTracker._isCreateSlashCommand(match[1])) {
-				this._markUsed();
-			}
-		}));
+				// Fallback when parsing doesn't produce a slash command part.
+				const trimmed = message.text.trimStart();
+				const match = /^\/(create-(?:instructions|prompt|agent|skill))(?:\s|$)/.exec(trimmed);
+				if (match && CreateSlashCommandsUsageTracker._isCreateSlashCommand(match[1])) {
+					this._markUsed();
+				}
+			})
+		);
 	}
 
 	syncContextKey(contextKeyService: IContextKeyService): void {

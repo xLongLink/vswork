@@ -35,9 +35,9 @@ import '../../../../contrib/chat/browser/widget/media/chat.css';
 import '../../../../contrib/chat/browser/widget/chatContentParts/media/chatThinkingContent.css';
 
 function createRenderContext(isComplete: boolean): IChatContentPartRenderContext {
-	const element = new class extends mock<IChatResponseViewModel>() {
+	const element = new (class extends mock<IChatResponseViewModel>() {
 		override readonly isComplete = isComplete;
-	}();
+	})();
 	return {
 		element,
 		inlineTextModels: upcastPartial<InlineTextModelCollection>({}),
@@ -50,7 +50,7 @@ function createRenderContext(isComplete: boolean): IChatContentPartRenderContext
 		treeStartIndex: 0,
 		diffEditorPool: undefined!,
 		currentWidth: observableValue('currentWidth', 400),
-		onDidChangeVisibility: Event.None,
+		onDidChangeVisibility: Event.None
 	};
 }
 
@@ -58,14 +58,10 @@ function renderRoutingPart(context: ComponentFixtureContext, content: IChatAutoM
 	const { container, disposableStore } = context;
 
 	const instantiationService = createEditorServices(disposableStore, {
-		colorTheme: context.theme,
+		colorTheme: context.theme
 	});
 
-	const part = disposableStore.add(instantiationService.createInstance(
-		ChatAutoModeResolutionContentPart,
-		content,
-		createRenderContext(!!content.resolved),
-	));
+	const part = disposableStore.add(instantiationService.createInstance(ChatAutoModeResolutionContentPart, content, createRenderContext(!!content.resolved)));
 
 	appendResponseValue(container).appendChild(part.domNode);
 }
@@ -94,34 +90,59 @@ function renderModelLogos(context: ComponentFixtureContext): void {
 	const instantiationService = createEditorServices(disposableStore, {
 		colorTheme: context.theme,
 		additionalServices: reg => {
-			reg.defineInstance(ILabelService, new class extends mock<ILabelService>() {
-				override getUriLabel(uri: URI): string { return uri.path; }
-			}());
+			reg.defineInstance(
+				ILabelService,
+				new (class extends mock<ILabelService>() {
+					override getUriLabel(uri: URI): string {
+						return uri.path;
+					}
+				})()
+			);
 			reg.define(IMarkdownRendererService, MarkdownRendererService);
-			reg.defineInstance(IChatMarkdownAnchorService, new class extends mock<IChatMarkdownAnchorService>() {
-				override register() { return { dispose() { } }; }
-			}());
+			reg.defineInstance(
+				IChatMarkdownAnchorService,
+				new (class extends mock<IChatMarkdownAnchorService>() {
+					override register() {
+						return { dispose() {} };
+					}
+				})()
+			);
 			reg.define(IActionViewItemService, NullActionViewItemService);
 			reg.define(IMenuService, TestMenuService);
-		},
+		}
 	});
 	(instantiationService.get(IConfigurationService) as TestConfigurationService).setUserConfiguration(ChatConfiguration.ModelLogos, true);
 
 	const value = appendResponseValue(container);
 	for (const content of routedWithLogos) {
-		value.appendChild(disposableStore.add(instantiationService.createInstance(ChatAutoModeResolutionContentPart, content, createRenderContext(true))).domNode);
+		value.appendChild(
+			disposableStore.add(instantiationService.createInstance(ChatAutoModeResolutionContentPart, content, createRenderContext(true))).domNode
+		);
 	}
 
 	// Driven through the real mapping, so the notice reads as the Agents window shows it.
-	const notice = systemNotificationToChatPart('Copilot Fusion routing failed; continuing with claude-opus-5.5', 'fixture', toAgentSystemNotificationMeta({
-		kind: AgentSystemNotificationKind.FusionProgress,
-		fusionStatus: 'degraded',
-		fusionFallbackModel: 'claude-opus-5.5',
-	}));
+	const notice = systemNotificationToChatPart(
+		'Copilot Fusion routing failed; continuing with claude-opus-5.5',
+		'fixture',
+		toAgentSystemNotificationMeta({
+			kind: AgentSystemNotificationKind.FusionProgress,
+			fusionStatus: 'degraded',
+			fusionFallbackModel: 'claude-opus-5.5'
+		})
+	);
 	if (notice?.kind !== 'systemNotification') {
 		throw new Error(`Expected a system notification, got '${notice?.kind}'`);
 	}
-	value.appendChild(disposableStore.add(instantiationService.createInstance(ChatSystemNotificationContentPart, notice, instantiationService.createInstance(ChatContentMarkdownRenderer), undefined)).domNode);
+	value.appendChild(
+		disposableStore.add(
+			instantiationService.createInstance(
+				ChatSystemNotificationContentPart,
+				notice,
+				instantiationService.createInstance(ChatContentMarkdownRenderer),
+				undefined
+			)
+		).domNode
+	);
 }
 
 /** A host-side router's pill, at a width that cannot fit its whole sentence on one line. */
@@ -133,22 +154,27 @@ function renderModelRouterDecision(context: ComponentFixtureContext): void {
 		additionalServices: reg => {
 			registerChatFixtureServices(reg);
 			registerSubagentFixtureServices(reg);
-		},
+		}
 	});
 
-	const renderContext = { ...createRenderContext(true), element: upcastPartial<IChatResponseViewModel>({ isComplete: true, sessionResource: URI.parse('agent-host-copilotcli:/session') }) };
-	const part = disposableStore.add(instantiationService.createInstance(
-		ChatModelRouterDecisionContentPart,
-		{
-			kind: 'autoModeResolution',
-			router: 'Daily Driver',
-			routeName: 'quick',
-			resolved: { id: 'claude-haiku-5.5', name: 'Claude Haiku 5.5' },
-			effort: 'low',
-			decisionChat: 'agent-host-copilotcli:/session/chat/router',
-		},
-		renderContext,
-	));
+	const renderContext = {
+		...createRenderContext(true),
+		element: upcastPartial<IChatResponseViewModel>({ isComplete: true, sessionResource: URI.parse('agent-host-copilotcli:/session') })
+	};
+	const part = disposableStore.add(
+		instantiationService.createInstance(
+			ChatModelRouterDecisionContentPart,
+			{
+				kind: 'autoModeResolution',
+				router: 'Daily Driver',
+				routeName: 'quick',
+				resolved: { id: 'claude-haiku-5.5', name: 'Claude Haiku 5.5' },
+				effort: 'low',
+				decisionChat: 'agent-host-copilotcli:/session/chat/router'
+			},
+			renderContext
+		)
+	);
 
 	container.style.width = '300px';
 	container.style.padding = '8px';
@@ -168,45 +194,64 @@ const routedWithReason: IChatAutoModeResolutionPart = {
 	resolved: {
 		id: 'gpt-5.4-mini',
 		name: 'GPT-5.4 mini',
-		reason: 'Auto selected gpt-5.4-mini to prioritize cost efficiency, alongside model fit for this task.',
-	},
+		reason: 'Auto selected gpt-5.4-mini to prioritize cost efficiency, alongside model fit for this task.'
+	}
 };
 
 /** One row per way of naming the routed model: each provider with a logo, the routing sentences, a model router's line, which keeps the router's icon, and a provider that has none. */
 const routedWithLogos: IChatAutoModeResolutionPart[] = [
 	{ kind: 'autoModeResolution', resolved: { id: 'claude-opus-5.5', name: 'Claude Opus 5.5' }, fusion: true },
-	{ kind: 'autoModeResolution', resolved: { id: 'claude-opus-5.5', name: 'Claude Opus 5.5', reason: 'Auto selected claude-opus-5.5 for its fit to your request because of high reasoning needs.' }, fusion: true },
+	{
+		kind: 'autoModeResolution',
+		resolved: {
+			id: 'claude-opus-5.5',
+			name: 'Claude Opus 5.5',
+			reason: 'Auto selected claude-opus-5.5 for its fit to your request because of high reasoning needs.'
+		},
+		fusion: true
+	},
 	{ kind: 'autoModeResolution', resolved: { id: 'mai-code-1.1-flash-local', name: 'MAI Code 1.1 Flash \u00b7 On-device' }, fusion: true },
-	{ kind: 'autoModeResolution', resolved: { id: 'gpt-5-mini', name: 'GPT-5 mini', reason: 'Copilot Fusion routed task to GPT-5 mini. The on-device model was unavailable, so a cloud model was used.' }, fusion: true },
+	{
+		kind: 'autoModeResolution',
+		resolved: {
+			id: 'gpt-5-mini',
+			name: 'GPT-5 mini',
+			reason: 'Copilot Fusion routed task to GPT-5 mini. The on-device model was unavailable, so a cloud model was used.'
+		},
+		fusion: true
+	},
 	{ kind: 'autoModeResolution', resolved: { id: 'gemini-4-neon', name: 'Gemini 4 Neon' }, fusion: true },
 	{ kind: 'autoModeResolution', resolved: { id: 'gpt-5.6-sol', name: 'GPT-5.6 Sol' }, router: 'daily', effort: 'high' },
-	{ kind: 'autoModeResolution', resolved: { id: 'deepseek-v4-pro', name: 'DeepSeek V4 Pro' } },
+	{ kind: 'autoModeResolution', resolved: { id: 'deepseek-v4-pro', name: 'DeepSeek V4 Pro' } }
 ];
 
-export default defineThemedFixtureGroup({ path: 'chat/' }, {
-	Routing: defineComponentFixture({
-		labels: { kind: 'animated' },
-		render: (ctx) => renderRoutingPart(ctx, routing),
-	}),
+export default defineThemedFixtureGroup(
+	{ path: 'chat/' },
+	{
+		Routing: defineComponentFixture({
+			labels: { kind: 'animated' },
+			render: ctx => renderRoutingPart(ctx, routing)
+		}),
 
-	Routed: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		render: (ctx) => renderRoutingPart(ctx, routed),
-	}),
+		Routed: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			render: ctx => renderRoutingPart(ctx, routed)
+		}),
 
-	RoutedWithReason: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		render: (ctx) => renderRoutingPart(ctx, routedWithReason),
-	}),
+		RoutedWithReason: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			render: ctx => renderRoutingPart(ctx, routedWithReason)
+		}),
 
-	ModelRouterDecisionNarrow: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		render: renderModelRouterDecision,
-	}),
+		ModelRouterDecisionNarrow: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			render: renderModelRouterDecision
+		}),
 
-	ModelLogos: defineComponentFixture({
-		additionalThemes: ['darkHighContrast', 'lightHighContrast'],
-		labels: { kind: 'screenshot' },
-		render: renderModelLogos,
-	}),
-});
+		ModelLogos: defineComponentFixture({
+			additionalThemes: ['darkHighContrast', 'lightHighContrast'],
+			labels: { kind: 'screenshot' },
+			render: renderModelLogos
+		})
+	}
+);

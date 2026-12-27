@@ -49,7 +49,6 @@ export interface IEditorViewSyncPlan {
  * sending lines before the renderer reads them.
  */
 export class EditorViewModelSync {
-
 	/** Starts `true` so the first {@link takePlan} performs the initial load. */
 	private _fullReload = true;
 	/** View lines (1-based) whose sent content is out of date, in current mirror coordinates. */
@@ -95,7 +94,7 @@ export class EditorViewModelSync {
 			return;
 		}
 		const count = toLineNumber - fromLineNumber + 1;
-		this._shiftStaleLines(line => line >= fromLineNumber ? line + count : line);
+		this._shiftStaleLines(line => (line >= fromLineNumber ? line + count : line));
 		this._structural.push({ start: fromLineNumber - 1, deleteCount: 0, insertCount: count });
 	}
 
@@ -105,7 +104,7 @@ export class EditorViewModelSync {
 			return;
 		}
 		const count = toLineNumber - fromLineNumber + 1;
-		this._shiftStaleLines(line => (line >= fromLineNumber && line <= toLineNumber) ? null : (line > toLineNumber ? line - count : line));
+		this._shiftStaleLines(line => (line >= fromLineNumber && line <= toLineNumber ? null : line > toLineNumber ? line - count : line));
 		this._structural.push({ start: fromLineNumber - 1, deleteCount: count, insertCount: 0 });
 	}
 

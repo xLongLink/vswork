@@ -23,9 +23,7 @@ export interface ISessionWorkspaceTitle {
 
 /** The accessible name of {@link renderSessionWorkspaceTitle a session workspace title}. */
 export function getSessionWorkspaceTitleAriaLabel(title: ISessionWorkspaceTitle): string {
-	return title.branch
-		? localize('sessionWorkspaceTitleWithBranch', "{0}, branch {1}", title.label, title.branch)
-		: title.label;
+	return title.branch ? localize('sessionWorkspaceTitleWithBranch', '{0}, branch {1}', title.label, title.branch) : title.label;
 }
 
 /**
@@ -34,7 +32,13 @@ export function getSessionWorkspaceTitleAriaLabel(title: ISessionWorkspaceTitle)
  * the element it is in, so pass that element's hover to keep it. The icons and separator are hidden from screen readers;
  * use {@link getSessionWorkspaceTitleAriaLabel} for the accessible name.
  */
-export function renderSessionWorkspaceTitle(container: HTMLElement, title: ISessionWorkspaceTitle, hoverService: IHoverService, hoverDelegate: IHoverDelegate, fallbackHover?: () => string | undefined): IDisposable {
+export function renderSessionWorkspaceTitle(
+	container: HTMLElement,
+	title: ISessionWorkspaceTitle,
+	hoverService: IHoverService,
+	hoverDelegate: IHoverDelegate,
+	fallbackHover?: () => string | undefined
+): IDisposable {
 	const disposables = new DisposableStore();
 	container.classList.add('session-workspace-title');
 
@@ -48,7 +52,9 @@ export function renderSessionWorkspaceTitle(container: HTMLElement, title: ISess
 	workspaceEl.textContent = title.label;
 	workspaceGroup.appendChild(workspaceEl);
 	container.appendChild(workspaceGroup);
-	disposables.add(hoverService.setupManagedHover(hoverDelegate, workspaceEl, () => workspaceEl.scrollWidth > workspaceEl.clientWidth ? title.label : fallbackHover?.()));
+	disposables.add(
+		hoverService.setupManagedHover(hoverDelegate, workspaceEl, () => (workspaceEl.scrollWidth > workspaceEl.clientWidth ? title.label : fallbackHover?.()))
+	);
 
 	const branch = title.branch;
 	if (branch) {
@@ -62,7 +68,9 @@ export function renderSessionWorkspaceTitle(container: HTMLElement, title: ISess
 		branchEl.textContent = branch;
 		branchGroup.appendChild(branchEl);
 		container.appendChild(branchGroup);
-		disposables.add(hoverService.setupManagedHover(hoverDelegate, branchEl, () => branchEl.scrollWidth > branchEl.clientWidth ? branch : fallbackHover?.()));
+		disposables.add(
+			hoverService.setupManagedHover(hoverDelegate, branchEl, () => (branchEl.scrollWidth > branchEl.clientWidth ? branch : fallbackHover?.()))
+		);
 	}
 
 	return disposables;

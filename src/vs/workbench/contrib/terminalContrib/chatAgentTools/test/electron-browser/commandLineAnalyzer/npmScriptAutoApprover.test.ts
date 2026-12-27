@@ -51,10 +51,13 @@ suite('NpmScriptAutoApprover', () => {
 		configurationService = new TestConfigurationService();
 		workspaceContextService = new TestContextService();
 
-		instantiationService = workbenchInstantiationService({
-			fileService: () => fileService,
-			configurationService: () => configurationService
-		}, store);
+		instantiationService = workbenchInstantiationService(
+			{
+				fileService: () => fileService,
+				configurationService: () => configurationService
+			},
+			store
+		);
 
 		instantiationService.stub(IWorkspaceContextService, workspaceContextService);
 		instantiationService.stub(IFileService, fileService);

@@ -8,7 +8,6 @@ import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/tes
 import { ChatEntitlement, chatRequiresSetup, IChatSetupRequirement } from '../../common/chatEntitlementService.js';
 
 suite('chatRequiresSetup', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	function context(overrides: Partial<IChatSetupRequirement> = {}): IChatSetupRequirement {
@@ -19,7 +18,7 @@ suite('chatRequiresSetup', () => {
 			entitlement: ChatEntitlement.Pro,
 			anonymous: false,
 			hasByokModels: false,
-			...overrides,
+			...overrides
 		};
 	}
 

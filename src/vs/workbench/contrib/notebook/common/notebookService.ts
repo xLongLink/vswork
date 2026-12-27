@@ -7,7 +7,16 @@ import { createDecorator } from '../../../../platform/instantiation/common/insta
 import { URI } from '../../../../base/common/uri.js';
 import { NotebookProviderInfo } from './notebookProvider.js';
 import { Event } from '../../../../base/common/event.js';
-import { INotebookRendererInfo, NotebookData, TransientOptions, IOrderedMimeType, IOutputDto, INotebookContributionData, NotebookExtensionDescription, INotebookStaticPreloadInfo } from './notebookCommon.js';
+import {
+	INotebookRendererInfo,
+	NotebookData,
+	TransientOptions,
+	IOrderedMimeType,
+	IOutputDto,
+	INotebookContributionData,
+	NotebookExtensionDescription,
+	INotebookStaticPreloadInfo
+} from './notebookCommon.js';
 import { NotebookTextModel } from './model/notebookTextModel.js';
 import { CancellationToken } from '../../../../base/common/cancellation.js';
 import { NotebookCellTextModel } from './model/notebookCellTextModel.js';
@@ -20,13 +29,17 @@ import { NotebookPriorityInfo } from '../../search/common/search.js';
 import { INotebookFileMatchNoModel } from '../../search/common/searchNotebookHelpers.js';
 import { SnapshotContext } from '../../../services/workingCopy/common/fileWorkingCopy.js';
 
-
 export const INotebookService = createDecorator<INotebookService>('notebookService');
 
 export interface INotebookContentProvider {
 	options: TransientOptions;
 
-	open(uri: URI, backupId: string | VSBuffer | undefined, untitledDocumentData: VSBuffer | undefined, token: CancellationToken): Promise<{ data: NotebookData; transientOptions: TransientOptions }>;
+	open(
+		uri: URI,
+		backupId: string | VSBuffer | undefined,
+		untitledDocumentData: VSBuffer | undefined,
+		token: CancellationToken
+	): Promise<{ data: NotebookData; transientOptions: TransientOptions }>;
 	backup(uri: URI, token: CancellationToken): Promise<string | VSBuffer>;
 }
 
@@ -35,7 +48,11 @@ export interface INotebookSerializer {
 	dataToNotebook(data: VSBuffer): Promise<NotebookData>;
 	notebookToData(data: NotebookData): Promise<VSBuffer>;
 	save(uri: URI, versionId: number, options: IWriteFileOptions, token: CancellationToken): Promise<IFileStatWithMetadata>;
-	searchInNotebooks(textQuery: ITextQuery, token: CancellationToken, allPriorityInfo: Map<string, NotebookPriorityInfo[]>): Promise<{ results: INotebookFileMatchNoModel<URI>[]; limitHit: boolean }>;
+	searchInNotebooks(
+		textQuery: ITextQuery,
+		token: CancellationToken,
+		allPriorityInfo: Map<string, NotebookPriorityInfo[]>
+	): Promise<{ results: INotebookFileMatchNoModel<URI>[]; limitHit: boolean }>;
 }
 
 export interface INotebookRawData {
@@ -48,7 +65,7 @@ export class SimpleNotebookProviderInfo {
 		readonly viewType: string,
 		readonly serializer: INotebookSerializer,
 		readonly extensionData: NotebookExtensionDescription
-	) { }
+	) {}
 }
 
 export interface INotebookService {

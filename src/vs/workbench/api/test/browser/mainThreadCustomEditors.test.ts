@@ -59,7 +59,6 @@ import { TextEditorSelectionRevealType } from '../../../../platform/editor/commo
 type WebviewResolver = Parameters<IWebviewWorkbenchService['registerResolver']>[0];
 
 suite('MainThreadCustomEditors', () => {
-
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 
 	const viewType = 'test.customEditor';
@@ -82,7 +81,11 @@ suite('MainThreadCustomEditors', () => {
 	 * Registers a custom editor provider backed by a fake extension host and returns the calls that reach it.
 	 */
 	function createCustomEditors(extHost: {
-		createCustomDocument: (request: { readonly path: string; readonly attempt: number; readonly token: CancellationToken }) => Promise<{ editable: boolean }>;
+		createCustomDocument: (request: {
+			readonly path: string;
+			readonly attempt: number;
+			readonly token: CancellationToken;
+		}) => Promise<{ editable: boolean }>;
 		resolveCustomEditor?: () => Promise<void>;
 		capabilities?: CustomEditorProviderCapabilities;
 		textEditor?: boolean;
@@ -94,8 +97,14 @@ suite('MainThreadCustomEditors', () => {
 		const handleName = (handle: string) => `webview#${handles.indexOf(handle) + 1}`;
 
 		const createAttempts = new Map<string, number>();
-		const proxy = new class extends mock<ExtHostCustomEditorsShape>() {
-			override $createCustomDocument(resource: UriComponents, _viewType: string, _backupId: string | undefined, _untitledDocumentData: VSBuffer | undefined, token: CancellationToken) {
+		const proxy = new (class extends mock<ExtHostCustomEditorsShape>() {
+			override $createCustomDocument(
+				resource: UriComponents,
+				_viewType: string,
+				_backupId: string | undefined,
+				_untitledDocumentData: VSBuffer | undefined,
+				token: CancellationToken
+			) {
 				const path = URI.revive(resource).path;
 				const attempt = (createAttempts.get(path) ?? 0) + 1;
 				createAttempts.set(path, attempt);
@@ -128,10 +137,10 @@ suite('MainThreadCustomEditors', () => {
 			override $resolveCustomEditorOutline(handle: string, _viewType: string, _resource: UriComponents, token: CancellationToken) {
 				return extHost.resolveOutline?.(handle, token) ?? Promise.resolve(false);
 			}
-		};
+		})();
 
 		const webviewInputs = new Map<string, WebviewInput>();
-		const mainThreadWebviewPanels = new class extends mock<MainThreadWebviewPanels>() {
+		const mainThreadWebviewPanels = new (class extends mock<MainThreadWebviewPanels>() {
 			override get webviewInputs(): Iterable<WebviewInput> {
 				return webviewInputs.values();
 			}
@@ -141,16 +150,16 @@ suite('MainThreadCustomEditors', () => {
 				webviewInputs.set(handle, input);
 				calls.push(`addWebviewInput(${handleName(handle)})`);
 			}
-		};
+		})();
 
-		const mainThreadWebviews = new class extends mock<MainThreadWebviews>() {
+		const mainThreadWebviews = new (class extends mock<MainThreadWebviews>() {
 			override getWebviewResolvedFailedContent(viewType: string) {
 				return `failed to load ${viewType}`;
 			}
-		};
+		})();
 
 		const resolvers: WebviewResolver[] = [];
-		const webviewWorkbenchService = new class extends mock<IWebviewWorkbenchService>() {
+		const webviewWorkbenchService = new (class extends mock<IWebviewWorkbenchService>() {
 			override registerResolver(resolver: WebviewResolver) {
 				resolvers.push(resolver);
 				return Disposable.None;
@@ -159,20 +168,30 @@ suite('MainThreadCustomEditors', () => {
 			override async resolveWebview(webview: WebviewInput, token: CancellationToken) {
 				await resolvers.find(resolver => resolver.canResolve(webview))?.resolveWebview(webview, token);
 			}
-		};
+		})();
 
 		const models = new CustomEditorModelManager();
 		const instantiationService = store.add(new TestInstantiationService());
-		instantiationService.stub(ICustomEditorService, new class extends mock<ICustomEditorService>() {
-			override readonly models = models;
-			override registerCustomEditorCapabilities() { return Disposable.None; }
-			override getCustomEditorCapabilities() { return undefined; }
-		});
+		instantiationService.stub(
+			ICustomEditorService,
+			new (class extends mock<ICustomEditorService>() {
+				override readonly models = models;
+				override registerCustomEditorCapabilities() {
+					return Disposable.None;
+				}
+				override getCustomEditorCapabilities() {
+					return undefined;
+				}
+			})()
+		);
 		instantiationService.stub(IWebviewWorkbenchService, webviewWorkbenchService);
-		instantiationService.stub(IExtensionService, { activateByEvent: async () => { }, onWillStop: Event.None });
+		instantiationService.stub(IExtensionService, { activateByEvent: async () => {}, onWillStop: Event.None });
 		instantiationService.stub(IStorageService, store.add(new InMemoryStorageService()));
 		instantiationService.stub(IWorkingCopyService, { workingCopies: [] });
-		instantiationService.stub(IWorkingCopyFileService, { registerWorkingCopyProvider: () => Disposable.None, onWillRunWorkingCopyFileOperation: Event.None });
+		instantiationService.stub(IWorkingCopyFileService, {
+			registerWorkingCopyProvider: () => Disposable.None,
+			onWillRunWorkingCopyFileOperation: Event.None
+		});
 		instantiationService.stub(IEditorGroupsService, { getGroup: () => undefined, getGroups: () => [] });
 		instantiationService.stub(IEditorService, { activeEditor: undefined });
 		instantiationService.stub(IUriIdentityService, { asCanonicalUri: (uri: URI) => uri });
@@ -185,7 +204,7 @@ suite('MainThreadCustomEditors', () => {
 			copy: async (source: URI, target: URI, overwrite?: boolean) => {
 				copies.push(`copy(${source.path}, ${target.path}, overwrite: ${overwrite})`);
 				return undefined!;
-			},
+			}
 		});
 		instantiationService.stub(ILabelService, { onDidChangeFormatters: Event.None, getUriLabel: (uri: URI) => uri.path });
 		instantiationService.stub(IThemeService, new TestThemeService());
@@ -197,24 +216,34 @@ suite('MainThreadCustomEditors', () => {
 		instantiationService.stub(IPathService, {});
 		instantiationService.stub(IWorkbenchLayoutService, {});
 		let outlineChanges = 0;
-		instantiationService.stub(IOutlineService, { notifyOutlineChanged: () => { outlineChanges++; } });
+		instantiationService.stub(IOutlineService, {
+			notifyOutlineChanged: () => {
+				outlineChanges++;
+			}
+		});
 		if (extHost.textEditor) {
 			const textModel = store.add(createTextModel('text', undefined, undefined, resource));
-			const resolved = new class extends mock<IResolvedTextEditorModel>() {
+			const resolved = new (class extends mock<IResolvedTextEditorModel>() {
 				override textEditorModel = textModel;
-				override isReadonly() { return false; }
-			};
-			instantiationService.stub(ITextModelService, { createModelReference: async () => ({ object: resolved, dispose: () => { } }) });
+				override isReadonly() {
+					return false;
+				}
+			})();
+			instantiationService.stub(ITextModelService, { createModelReference: async () => ({ object: resolved, dispose: () => {} }) });
 			instantiationService.stub(ITextFileService, {
-				files: new class extends mock<ITextFileEditorModelManager>() {
-					override get() { return undefined; }
+				files: new (class extends mock<ITextFileEditorModelManager>() {
+					override get() {
+						return undefined;
+					}
 					override onDidChangeDirty = Event.None;
-				},
+				})(),
 				isDirty: () => false
 			});
 		}
 
-		const customEditors = store.add(instantiationService.createInstance(MainThreadCustomEditors, SingleProxyRPCProtocol(proxy), mainThreadWebviews, mainThreadWebviewPanels));
+		const customEditors = store.add(
+			instantiationService.createInstance(MainThreadCustomEditors, SingleProxyRPCProtocol(proxy), mainThreadWebviews, mainThreadWebviewPanels)
+		);
 		const extension = { id: new ExtensionIdentifier('test.extension'), location: URI.file('/extensions/test') };
 		if (extHost.textEditor) {
 			customEditors.$registerTextEditorProvider(extension, viewType, {}, extHost.capabilities ?? {}, false);
@@ -224,7 +253,7 @@ suite('MainThreadCustomEditors', () => {
 
 		function createWebview() {
 			const onDidDispose = new Emitter<void>();
-			return new class extends mock<IOverlayWebview>() {
+			return new (class extends mock<IOverlayWebview>() {
 				html: string | undefined;
 				override origin = '';
 				override options: WebviewOptions = {};
@@ -240,17 +269,30 @@ suite('MainThreadCustomEditors', () => {
 					onDidDispose.fire();
 					onDidDispose.dispose();
 				}
-			};
+			})();
 		}
 
 		function createInput() {
 			const webview = createWebview();
-			const input = store.add(instantiationService.createInstance(CustomEditorInput, { resource, viewType, webviewTitle: undefined, preferredName: 'file.custom', iconPath: undefined }, webview, {}));
+			const input = store.add(
+				instantiationService.createInstance(
+					CustomEditorInput,
+					{ resource, viewType, webviewTitle: undefined, preferredName: 'file.custom', iconPath: undefined },
+					webview,
+					{}
+				)
+			);
 			return { input, webview };
 		}
 
 		function createDiffInput(originalResource: URI) {
-			const input = store.add(instantiationService.createInstance(CustomEditorDiffInput, { originalResource, modifiedResource: resource, viewType, label: 'file.custom', description: undefined, iconPath: undefined }, createWebview()));
+			const input = store.add(
+				instantiationService.createInstance(
+					CustomEditorDiffInput,
+					{ originalResource, modifiedResource: resource, viewType, label: 'file.custom', description: undefined, iconPath: undefined },
+					createWebview()
+				)
+			);
 			return { input };
 		}
 
@@ -258,7 +300,11 @@ suite('MainThreadCustomEditors', () => {
 	}
 
 	test('custom text navigation resolves only after its editor and invalidates Outline capability on disposal', async () => {
-		const fixture = createCustomEditors({ createCustomDocument: async () => ({ editable: false }), textEditor: true, capabilities: { supportsNavigation: true } });
+		const fixture = createCustomEditors({
+			createCustomDocument: async () => ({ editable: false }),
+			textEditor: true,
+			capabilities: { supportsNavigation: true }
+		});
 		const { input } = fixture.createInput();
 		assert.strictEqual(input.navigation, undefined);
 		await input.resolve();
@@ -284,10 +330,13 @@ suite('MainThreadCustomEditors', () => {
 		const binary = createCustomEditors({ createCustomDocument: async () => ({ editable: false }) });
 		const binaryInput = binary.createInput().input;
 		await binaryInput.resolve();
-		assert.deepStrictEqual({
-			text: textInput.webview.options.canRestoreOnRestart,
-			binary: binaryInput.webview.options.canRestoreOnRestart,
-		}, { text: true, binary: false });
+		assert.deepStrictEqual(
+			{
+				text: textInput.webview.options.canRestoreOnRestart,
+				binary: binaryInput.webview.options.canRestoreOnRestart
+			},
+			{ text: true, binary: false }
+		);
 		textInput.dispose();
 		binaryInput.dispose();
 		await timeout(0);
@@ -295,7 +344,11 @@ suite('MainThreadCustomEditors', () => {
 	});
 
 	test('unregistering a text provider removes navigation from still-open panels', async () => {
-		const fixture = createCustomEditors({ createCustomDocument: async () => ({ editable: false }), textEditor: true, capabilities: { supportsNavigation: true } });
+		const fixture = createCustomEditors({
+			createCustomDocument: async () => ({ editable: false }),
+			textEditor: true,
+			capabilities: { supportsNavigation: true }
+		});
 		const first = fixture.createInput().input;
 		const second = fixture.createInput().input;
 		await first.resolve();
@@ -312,7 +365,9 @@ suite('MainThreadCustomEditors', () => {
 		const navigationRequested = new DeferredPromise<CancellationToken>();
 		const navigation = new DeferredPromise<{ selection: undefined }>();
 		const fixture = createCustomEditors({
-			createCustomDocument: async () => ({ editable: false }), textEditor: true, capabilities: { supportsNavigation: true },
+			createCustomDocument: async () => ({ editable: false }),
+			textEditor: true,
+			capabilities: { supportsNavigation: true },
 			resolveNavigation: (_handle, token) => {
 				navigationRequested.complete(token);
 				return navigation.p;
@@ -334,11 +389,21 @@ suite('MainThreadCustomEditors', () => {
 		const binary = createCustomEditors({ createCustomDocument: async () => ({ editable: false }), capabilities: { supportsNavigation: true } });
 		const binaryInput = binary.createInput().input;
 		await binaryInput.resolve();
-		const text = createCustomEditors({ createCustomDocument: async () => ({ editable: false }), textEditor: true, capabilities: { supportsNavigation: true, supportsInlineDiff: true } });
+		const text = createCustomEditors({
+			createCustomDocument: async () => ({ editable: false }),
+			textEditor: true,
+			capabilities: { supportsNavigation: true, supportsInlineDiff: true }
+		});
 		const diffInput = text.createDiffInput(URI.file('/workspace/original.custom')).input;
 		await diffInput.resolve();
-		assert.strictEqual(binary.calls.some(call => call.startsWith('resolveNavigation')), false);
-		assert.strictEqual(text.calls.some(call => call.startsWith('resolveNavigation')), false);
+		assert.strictEqual(
+			binary.calls.some(call => call.startsWith('resolveNavigation')),
+			false
+		);
+		assert.strictEqual(
+			text.calls.some(call => call.startsWith('resolveNavigation')),
+			false
+		);
 		binaryInput.dispose();
 		diffInput.dispose();
 		await timeout(0);
@@ -346,8 +411,12 @@ suite('MainThreadCustomEditors', () => {
 
 	test('navigation errors leave the custom panel intact without a text-editor fallback', async () => {
 		const fixture = createCustomEditors({
-			createCustomDocument: async () => ({ editable: false }), textEditor: true, capabilities: { supportsNavigation: true },
-			resolveNavigation: async () => { throw new Error('navigation failed'); }
+			createCustomDocument: async () => ({ editable: false }),
+			textEditor: true,
+			capabilities: { supportsNavigation: true },
+			resolveNavigation: async () => {
+				throw new Error('navigation failed');
+			}
 		});
 		const { input, webview } = fixture.createInput();
 		await input.resolve();
@@ -362,8 +431,10 @@ suite('MainThreadCustomEditors', () => {
 		const navigationRequested = new DeferredPromise<string>();
 		const navigation = new DeferredPromise<{ selection: undefined }>();
 		const fixture = createCustomEditors({
-			createCustomDocument: async () => ({ editable: false }), textEditor: true, capabilities: { supportsNavigation: true },
-			resolveNavigation: (handle) => {
+			createCustomDocument: async () => ({ editable: false }),
+			textEditor: true,
+			capabilities: { supportsNavigation: true },
+			resolveNavigation: handle => {
 				navigationRequested.complete(handle);
 				return navigation.p;
 			}
@@ -383,7 +454,8 @@ suite('MainThreadCustomEditors', () => {
 	test('the outline of a custom editor shows while the extension resolves it, takes the updates of its panel, and goes when it fails, closes or loses its provider', async () => {
 		const pending: { handle: string; token: CancellationToken; result: DeferredPromise<boolean> }[] = [];
 		const fixture = createCustomEditors({
-			createCustomDocument: async () => ({ editable: false }), capabilities: { supportsOutline: true },
+			createCustomDocument: async () => ({ editable: false }),
+			capabilities: { supportsOutline: true },
 			resolveOutline: (handle, token) => {
 				pending.push({ handle, token, result: new DeferredPromise<boolean>() });
 				return pending.at(-1)!.result.p;
@@ -393,7 +465,7 @@ suite('MainThreadCustomEditors', () => {
 		const record = () => ({
 			outlines: inputs.map(input => input.outline?.symbols.map(symbol => symbol.name) ?? 'none'),
 			canceled: pending.map(({ token }) => token.isCancellationRequested),
-			outlineChanges: fixture.outlineChanges(),
+			outlineChanges: fixture.outlineChanges()
 		});
 		for (const input of inputs) {
 			await input.resolve();
@@ -413,24 +485,36 @@ suite('MainThreadCustomEditors', () => {
 		fixture.customEditors.$unregisterEditorProvider(viewType);
 		pending[3].result.complete(true);
 		await timeout(0);
-		assert.deepStrictEqual({ pendingResolution, resolved, unregistered: record(), unexpectedErrors }, {
-			pendingResolution: { outlines: [['Introduction'], [], [], ['Appendix']], canceled: [false, false, false, false], outlineChanges: 4 },
-			resolved: { outlines: [['Introduction'], 'none', 'none', ['Appendix']], canceled: [false, true, true, false], outlineChanges: 6 },
-			unregistered: { outlines: ['none', 'none', 'none', 'none'], canceled: [true, true, true, true], outlineChanges: 8 },
-			unexpectedErrors: [],
-		});
+		assert.deepStrictEqual(
+			{ pendingResolution, resolved, unregistered: record(), unexpectedErrors },
+			{
+				pendingResolution: { outlines: [['Introduction'], [], [], ['Appendix']], canceled: [false, false, false, false], outlineChanges: 4 },
+				resolved: { outlines: [['Introduction'], 'none', 'none', ['Appendix']], canceled: [false, true, true, false], outlineChanges: 6 },
+				unregistered: { outlines: ['none', 'none', 'none', 'none'], canceled: [true, true, true, true], outlineChanges: 8 },
+				unexpectedErrors: []
+			}
+		);
 	});
 
 	test('custom editor pane accepts missing options when switching back to an open editor', async () => {
 		const fixture = createCustomEditors({
-			createCustomDocument: async () => ({ editable: false }), textEditor: true, capabilities: { supportsNavigation: true },
+			createCustomDocument: async () => ({ editable: false }),
+			textEditor: true,
+			capabilities: { supportsNavigation: true }
 		});
 		const { input } = fixture.createInput();
 		await input.resolve();
 		const instantiationService = workbenchInstantiationService(undefined, store);
-		const pane = store.add(instantiationService.createInstance(class extends WebviewEditor {
-			override get input() { return input; }
-		}, new class extends mock<IEditorGroup>() { }));
+		const pane = store.add(
+			instantiationService.createInstance(
+				class extends WebviewEditor {
+					override get input() {
+						return input;
+					}
+				},
+				new (class extends mock<IEditorGroup>() {})()
+			)
+		);
 
 		await pane.setInput(input, undefined, {}, CancellationToken.None);
 		pane.setOptions(undefined);
@@ -444,7 +528,9 @@ suite('MainThreadCustomEditors', () => {
 	test('custom editor pane exposes live navigation selections for editor type switches', async () => {
 		let handle: string | undefined;
 		const fixture = createCustomEditors({
-			createCustomDocument: async () => ({ editable: false }), textEditor: true, capabilities: { supportsNavigation: true },
+			createCustomDocument: async () => ({ editable: false }),
+			textEditor: true,
+			capabilities: { supportsNavigation: true },
 			resolveNavigation: async panelHandle => {
 				handle = panelHandle;
 				return { selection: undefined };
@@ -453,19 +539,34 @@ suite('MainThreadCustomEditors', () => {
 		const { input } = fixture.createInput();
 		await input.resolve();
 		const instantiationService = workbenchInstantiationService(undefined, store);
-		const pane = store.add(instantiationService.createInstance(class extends WebviewEditor {
-			override get input() { return input; }
-		}, new class extends mock<IEditorGroup>() { }));
+		const pane = store.add(
+			instantiationService.createInstance(
+				class extends WebviewEditor {
+					override get input() {
+						return input;
+					}
+				},
+				new (class extends mock<IEditorGroup>() {})()
+			)
+		);
 		const before = pane.getSelection();
 		const selection = { selectionStartLineNumber: 1, selectionStartColumn: 4, positionLineNumber: 1, positionColumn: 1 };
 		fixture.customEditors.$onDidChangeCustomTextEditorSelection(handle!, selection);
 		const restored = pane.getSelection()?.restore({ override: 'default', pinned: true });
 		fixture.customEditors.$onDidChangeCustomTextEditorSelection(handle!, undefined);
-		assert.deepStrictEqual({ before, restored, after: pane.getSelection() }, {
-			before: undefined,
-			restored: { override: 'default', pinned: true, selection: Selection.liftSelection(selection), selectionRevealType: TextEditorSelectionRevealType.CenterIfOutsideViewport },
-			after: undefined
-		});
+		assert.deepStrictEqual(
+			{ before, restored, after: pane.getSelection() },
+			{
+				before: undefined,
+				restored: {
+					override: 'default',
+					pinned: true,
+					selection: Selection.liftSelection(selection),
+					selectionRevealType: TextEditorSelectionRevealType.CenterIfOutsideViewport
+				},
+				after: undefined
+			}
+		);
 		input.dispose();
 		await timeout(0);
 	});
@@ -478,15 +579,18 @@ suite('MainThreadCustomEditors', () => {
 		input.dispose();
 		await timeout(0);
 
-		assert.deepStrictEqual({ calls: customEditors.calls, unexpectedErrors }, {
-			calls: [
-				'addWebviewInput(webview#1)',
-				'$createCustomDocument(/workspace/file.custom)',
-				'$resolveCustomEditor(/workspace/file.custom, webview#1)',
-				'$disposeCustomDocument(/workspace/file.custom)',
-			],
-			unexpectedErrors: [],
-		});
+		assert.deepStrictEqual(
+			{ calls: customEditors.calls, unexpectedErrors },
+			{
+				calls: [
+					'addWebviewInput(webview#1)',
+					'$createCustomDocument(/workspace/file.custom)',
+					'$resolveCustomEditor(/workspace/file.custom, webview#1)',
+					'$disposeCustomDocument(/workspace/file.custom)'
+				],
+				unexpectedErrors: []
+			}
+		);
 	});
 
 	test('saves a readonly document as another file by copying it, replacing an existing file', async () => {
@@ -499,18 +603,23 @@ suite('MainThreadCustomEditors', () => {
 		input.dispose();
 		await timeout(0);
 
-		assert.deepStrictEqual({ saved, copies: customEditors.copies, unexpectedErrors }, {
-			saved: true,
-			// The save dialog already asked whether to replace an existing file
-			copies: ['copy(/workspace/file.custom, /workspace/copy.custom, overwrite: true)'],
-			unexpectedErrors: [],
-		});
+		assert.deepStrictEqual(
+			{ saved, copies: customEditors.copies, unexpectedErrors },
+			{
+				saved: true,
+				// The save dialog already asked whether to replace an existing file
+				copies: ['copy(/workspace/file.custom, /workspace/copy.custom, overwrite: true)'],
+				unexpectedErrors: []
+			}
+		);
 	});
 
 	test('sets an error page instead of rejecting when the extension fails to resolve the editor', async () => {
 		const customEditors = createCustomEditors({
 			createCustomDocument: async () => ({ editable: false }),
-			resolveCustomEditor: async () => { throw new Error('Could not render the editor'); },
+			resolveCustomEditor: async () => {
+				throw new Error('Could not render the editor');
+			}
 		});
 
 		const { input, webview } = customEditors.createInput();
@@ -520,16 +629,19 @@ suite('MainThreadCustomEditors', () => {
 		input.dispose();
 		await timeout(0);
 
-		assert.deepStrictEqual({ calls: customEditors.calls, html, unexpectedErrors }, {
-			calls: [
-				'addWebviewInput(webview#1)',
-				'$createCustomDocument(/workspace/file.custom)',
-				'$resolveCustomEditor(/workspace/file.custom, webview#1)',
-				'$disposeCustomDocument(/workspace/file.custom)',
-			],
-			html: `failed to load ${viewType}`,
-			unexpectedErrors: ['Could not render the editor'],
-		});
+		assert.deepStrictEqual(
+			{ calls: customEditors.calls, html, unexpectedErrors },
+			{
+				calls: [
+					'addWebviewInput(webview#1)',
+					'$createCustomDocument(/workspace/file.custom)',
+					'$resolveCustomEditor(/workspace/file.custom, webview#1)',
+					'$disposeCustomDocument(/workspace/file.custom)'
+				],
+				html: `failed to load ${viewType}`,
+				unexpectedErrors: ['Could not render the editor']
+			}
+		);
 	});
 
 	test('asks the extension again when a new editor opens a document that failed to open (#250622)', async () => {
@@ -539,7 +651,7 @@ suite('MainThreadCustomEditors', () => {
 					throw new Error('Could not open the document');
 				}
 				return { editable: false };
-			},
+			}
 		});
 
 		const failed = customEditors.createInput();
@@ -551,17 +663,20 @@ suite('MainThreadCustomEditors', () => {
 		reopened.input.dispose();
 		await timeout(0);
 
-		assert.deepStrictEqual({ calls: customEditors.calls, unexpectedErrors }, {
-			calls: [
-				'addWebviewInput(webview#1)',
-				'$createCustomDocument(/workspace/file.custom)',
-				'addWebviewInput(webview#2)',
-				'$createCustomDocument(/workspace/file.custom)',
-				'$resolveCustomEditor(/workspace/file.custom, webview#2)',
-				'$disposeCustomDocument(/workspace/file.custom)',
-			],
-			unexpectedErrors: [],
-		});
+		assert.deepStrictEqual(
+			{ calls: customEditors.calls, unexpectedErrors },
+			{
+				calls: [
+					'addWebviewInput(webview#1)',
+					'$createCustomDocument(/workspace/file.custom)',
+					'addWebviewInput(webview#2)',
+					'$createCustomDocument(/workspace/file.custom)',
+					'$resolveCustomEditor(/workspace/file.custom, webview#2)',
+					'$disposeCustomDocument(/workspace/file.custom)'
+				],
+				unexpectedErrors: []
+			}
+		);
 	});
 
 	test('asks the extension again when retrying an editor whose document failed to open (#250622)', async () => {
@@ -571,7 +686,7 @@ suite('MainThreadCustomEditors', () => {
 					throw new Error('Could not open the document');
 				}
 				return { editable: false };
-			},
+			}
 		});
 
 		const { input } = customEditors.createInput();
@@ -580,16 +695,19 @@ suite('MainThreadCustomEditors', () => {
 		input.dispose();
 		await timeout(0);
 
-		assert.deepStrictEqual({ calls: customEditors.calls, unexpectedErrors }, {
-			calls: [
-				'addWebviewInput(webview#1)',
-				'$createCustomDocument(/workspace/file.custom)',
-				'$createCustomDocument(/workspace/file.custom)',
-				'$resolveCustomEditor(/workspace/file.custom, webview#1)',
-				'$disposeCustomDocument(/workspace/file.custom)',
-			],
-			unexpectedErrors: [],
-		});
+		assert.deepStrictEqual(
+			{ calls: customEditors.calls, unexpectedErrors },
+			{
+				calls: [
+					'addWebviewInput(webview#1)',
+					'$createCustomDocument(/workspace/file.custom)',
+					'$createCustomDocument(/workspace/file.custom)',
+					'$resolveCustomEditor(/workspace/file.custom, webview#1)',
+					'$disposeCustomDocument(/workspace/file.custom)'
+				],
+				unexpectedErrors: []
+			}
+		);
 	});
 
 	test('retries an editor whose shared document was canceled by closing another editor (#250622)', async () => {
@@ -604,7 +722,7 @@ suite('MainThreadCustomEditors', () => {
 					});
 				}
 				return Promise.resolve({ editable: false });
-			},
+			}
 		});
 
 		const closed = customEditors.createInput();
@@ -618,22 +736,25 @@ suite('MainThreadCustomEditors', () => {
 		remaining.input.dispose();
 		await timeout(0);
 
-		assert.deepStrictEqual({
-			results: results.map(result => result.status === 'rejected' ? (result.reason as Error).message : result.status),
-			calls: customEditors.calls,
-			unexpectedErrors,
-		}, {
-			results: ['fulfilled', 'Canceled'],
-			calls: [
-				'addWebviewInput(webview#1)',
-				'$createCustomDocument(/workspace/file.custom)',
-				'addWebviewInput(webview#2)',
-				'$createCustomDocument(/workspace/file.custom)',
-				'$resolveCustomEditor(/workspace/file.custom, webview#2)',
-				'$disposeCustomDocument(/workspace/file.custom)',
-			],
-			unexpectedErrors: [],
-		});
+		assert.deepStrictEqual(
+			{
+				results: results.map(result => (result.status === 'rejected' ? (result.reason as Error).message : result.status)),
+				calls: customEditors.calls,
+				unexpectedErrors
+			},
+			{
+				results: ['fulfilled', 'Canceled'],
+				calls: [
+					'addWebviewInput(webview#1)',
+					'$createCustomDocument(/workspace/file.custom)',
+					'addWebviewInput(webview#2)',
+					'$createCustomDocument(/workspace/file.custom)',
+					'$resolveCustomEditor(/workspace/file.custom, webview#2)',
+					'$disposeCustomDocument(/workspace/file.custom)'
+				],
+				unexpectedErrors: []
+			}
+		);
 	});
 
 	test('retries an inline diff whose original document failed to open (#250622)', async () => {
@@ -645,7 +766,7 @@ suite('MainThreadCustomEditors', () => {
 					throw new Error('Could not open the original document');
 				}
 				return { editable: false };
-			},
+			}
 		});
 
 		const { input } = customEditors.createDiffInput(originalResource);
@@ -654,19 +775,22 @@ suite('MainThreadCustomEditors', () => {
 		input.dispose();
 		await timeout(0);
 
-		assert.deepStrictEqual({ calls: customEditors.calls, unexpectedErrors }, {
-			calls: [
-				'addWebviewInput(webview#1)',
-				'$createCustomDocument(/workspace/file.custom)',
-				'$createCustomDocument(/workspace/original.custom)',
-				'$disposeCustomDocument(/workspace/file.custom)',
-				'$createCustomDocument(/workspace/file.custom)',
-				'$createCustomDocument(/workspace/original.custom)',
-				'$resolveCustomEditorInlineDiff(/workspace/original.custom, /workspace/file.custom, webview#1)',
-				'$disposeCustomDocument(/workspace/original.custom)',
-				'$disposeCustomDocument(/workspace/file.custom)',
-			],
-			unexpectedErrors: [],
-		});
+		assert.deepStrictEqual(
+			{ calls: customEditors.calls, unexpectedErrors },
+			{
+				calls: [
+					'addWebviewInput(webview#1)',
+					'$createCustomDocument(/workspace/file.custom)',
+					'$createCustomDocument(/workspace/original.custom)',
+					'$disposeCustomDocument(/workspace/file.custom)',
+					'$createCustomDocument(/workspace/file.custom)',
+					'$createCustomDocument(/workspace/original.custom)',
+					'$resolveCustomEditorInlineDiff(/workspace/original.custom, /workspace/file.custom, webview#1)',
+					'$disposeCustomDocument(/workspace/original.custom)',
+					'$disposeCustomDocument(/workspace/file.custom)'
+				],
+				unexpectedErrors: []
+			}
+		);
 	});
 });

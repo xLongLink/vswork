@@ -87,10 +87,12 @@ export class CommentThreadHeader<T = IRange> extends Disposable {
 		this._headingLabel = dom.append(this._titleElement, dom.$('span.filename'));
 		this.createThreadLabel();
 		if (this._showTitleIcon) {
-			this._register(this._hoverService.setupDelayedHover(this._headingLabel, () => ({
-				content: this._headingLabel.scrollWidth > this._headingLabel.clientWidth ? this._headingLabel.getAttribute('aria-label') ?? '' : '',
-				style: HoverStyle.Pointer,
-			})));
+			this._register(
+				this._hoverService.setupDelayedHover(this._headingLabel, () => ({
+					content: this._headingLabel.scrollWidth > this._headingLabel.clientWidth ? (this._headingLabel.getAttribute('aria-label') ?? '') : '',
+					style: HoverStyle.Pointer
+				}))
+			);
 		}
 
 		this._actionsContainer = dom.append(this._headElement, dom.$('.review-actions'));
@@ -100,9 +102,15 @@ export class CommentThreadHeader<T = IRange> extends Disposable {
 
 		this._register(this._actionbarWidget);
 
-		const collapseActionClass = this._delegate.collapseAction ? 'expand-review-action ' + ThemeIcon.asClassName(this._delegate.collapseAction.icon) : COLLAPSE_ACTION_CLASS;
+		const collapseActionClass = this._delegate.collapseAction
+			? 'expand-review-action ' + ThemeIcon.asClassName(this._delegate.collapseAction.icon)
+			: COLLAPSE_ACTION_CLASS;
 		const collapseClass = threadHasComments(this._commentThread.comments) ? collapseActionClass : DELETE_ACTION_CLASS;
-		this._collapseAction = this._register(new Action(CommentCommandId.Hide, this._delegate.collapseAction?.label ?? nls.localize('label.collapse', "Collapse"), collapseClass, true, () => this._delegate.collapse()));
+		this._collapseAction = this._register(
+			new Action(CommentCommandId.Hide, this._delegate.collapseAction?.label ?? nls.localize('label.collapse', 'Collapse'), collapseClass, true, () =>
+				this._delegate.collapse()
+			)
+		);
 		if (!threadHasComments(this._commentThread.comments)) {
 			const commentsChanged: MutableDisposable<IDisposable> = this._register(new MutableDisposable());
 			commentsChanged.value = this._commentThread.onDidChangeComments(() => {
@@ -118,13 +126,17 @@ export class CommentThreadHeader<T = IRange> extends Disposable {
 		this.setActionBarActions(menu);
 
 		this._register(menu);
-		this._register(menu.onDidChange(e => {
-			this.setActionBarActions(menu);
-		}));
+		this._register(
+			menu.onDidChange(e => {
+				this.setActionBarActions(menu);
+			})
+		);
 
-		this._register(dom.addDisposableListener(this._headElement, dom.EventType.CONTEXT_MENU, e => {
-			return this.onContextMenu(e);
-		}));
+		this._register(
+			dom.addDisposableListener(this._headElement, dom.EventType.CONTEXT_MENU, e => {
+				return this.onContextMenu(e);
+			})
+		);
 
 		this._actionbarWidget.context = this._commentThread;
 	}
@@ -144,9 +156,7 @@ export class CommentThreadHeader<T = IRange> extends Disposable {
 
 	createThreadLabel() {
 		const hasComments = threadHasComments(this._commentThread.comments);
-		const label = this._commentThread.label || (hasComments
-			? this._defaultTitle
-			: nls.localize('startThread', "Start discussion"));
+		const label = this._commentThread.label || (hasComments ? this._defaultTitle : nls.localize('startThread', 'Start discussion'));
 
 		this._headingLabel.textContent = label ? strings.escape(label) : '';
 		if (label) {
@@ -168,8 +178,12 @@ export class CommentThreadHeader<T = IRange> extends Disposable {
 		const targetWindow = dom.getWindow(this._headElement);
 		const titleStyle = targetWindow.getComputedStyle(this._titleElement);
 		const actionsStyle = targetWindow.getComputedStyle(this._actionsContainer);
-		const minimum = (parseFloat(titleStyle.marginLeft) || 0) + (parseFloat(titleStyle.marginRight) || 0)
-			+ (parseFloat(actionsStyle.paddingLeft) || 0) + this._actionbarWidget.domNode.offsetWidth + (parseFloat(actionsStyle.paddingRight) || 0);
+		const minimum =
+			(parseFloat(titleStyle.marginLeft) || 0) +
+			(parseFloat(titleStyle.marginRight) || 0) +
+			(parseFloat(actionsStyle.paddingLeft) || 0) +
+			this._actionbarWidget.domNode.offsetWidth +
+			(parseFloat(actionsStyle.paddingRight) || 0);
 		// The title is cut off with an ellipsis when it doesn't fit.
 		const clippedWidth = Math.max(0, this._headingLabel.scrollWidth - this._headingLabel.clientWidth);
 		return { minimum, natural: minimum + this._titleElement.scrollWidth + clippedWidth };
@@ -194,7 +208,7 @@ export class CommentThreadHeader<T = IRange> extends Disposable {
 					commentThreadHandle: this._commentThread.commentThreadHandle,
 					$mid: MarshalledId.CommentThread
 				};
-			},
+			}
 		});
 	}
 }

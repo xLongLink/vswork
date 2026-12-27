@@ -41,13 +41,12 @@ import { AgentFeedbackKind, AgentFeedbackState, IAgentFeedback } from '../agentF
  * the server, a session keeps its mirrors after it stops being active.
  */
 export class AgentFeedbackPRReviewSeederContribution extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.agentFeedbackPRReviewSeeder';
 
 	constructor(
 		@IAgentFeedbackService private readonly _agentFeedbackService: IAgentFeedbackService,
 		@ICodeReviewService private readonly _codeReviewService: ICodeReviewService,
-		@IFocusedSessionHostService private readonly _focusedSessionHostService: IFocusedSessionHostService,
+		@IFocusedSessionHostService private readonly _focusedSessionHostService: IFocusedSessionHostService
 	) {
 		super();
 
@@ -56,23 +55,30 @@ export class AgentFeedbackPRReviewSeederContribution extends Disposable implemen
 		// removed, or to a comment's mirror disappearing).
 		const feedbackChanged = observableSignalFromEvent(this, this._agentFeedbackService.onDidChangeFeedback);
 
-		this._register(autorun(reader => {
-			const activeSession = this._focusedSessionHostService.focusedHost.read(reader).session.read(reader);
-			if (!activeSession || !isAgentHostProviderId(activeSession.providerId)) {
-				return;
-			}
-			const sessionResource = activeSession.resource;
-			const prReviewState = this._codeReviewService.getPRReviewState(sessionResource).read(reader);
-			feedbackChanged.read(reader);
-			if (prReviewState.kind !== PRReviewStateKind.Loaded) {
-				return;
-			}
-			syncPRReviewFeedback(this._agentFeedbackService, sessionResource, prReviewState.comments, prReviewState.incompletePullRequests);
-		}));
+		this._register(
+			autorun(reader => {
+				const activeSession = this._focusedSessionHostService.focusedHost.read(reader).session.read(reader);
+				if (!activeSession || !isAgentHostProviderId(activeSession.providerId)) {
+					return;
+				}
+				const sessionResource = activeSession.resource;
+				const prReviewState = this._codeReviewService.getPRReviewState(sessionResource).read(reader);
+				feedbackChanged.read(reader);
+				if (prReviewState.kind !== PRReviewStateKind.Loaded) {
+					return;
+				}
+				syncPRReviewFeedback(this._agentFeedbackService, sessionResource, prReviewState.comments, prReviewState.incompletePullRequests);
+			})
+		);
 	}
 }
 
-export function syncPRReviewFeedback(agentFeedbackService: IAgentFeedbackService, sessionResource: URI, comments: readonly IPRReviewComment[], incompletePullRequests: readonly Pick<IPRReviewComment['pullRequest'], 'owner' | 'repo' | 'number'>[]): void {
+export function syncPRReviewFeedback(
+	agentFeedbackService: IAgentFeedbackService,
+	sessionResource: URI,
+	comments: readonly IPRReviewComment[],
+	incompletePullRequests: readonly Pick<IPRReviewComment['pullRequest'], 'owner' | 'repo' | 'number'>[]
+): void {
 	// Only act once the authoritative feedback set is available; seeding off
 	// a transiently-empty list would create duplicate mirrors on reload.
 	if (!agentFeedbackService.hasLoadedFeedback(sessionResource)) {
@@ -110,11 +116,16 @@ export function syncPRReviewFeedback(agentFeedbackService: IAgentFeedbackService
 	for (const comment of comments) {
 		const mirror = mirrorBySource.get(comment.id);
 		if (mirror && (!mirror.sourcePullRequest || (!mirror.sourcePRReviewCommentAuthor && comment.author))) {
-			agentFeedbackService.updateFeedbackSourcePullRequest(sessionResource, mirror.id, {
-				owner: comment.pullRequest.owner,
-				repo: comment.pullRequest.repo,
-				number: comment.pullRequest.number,
-			}, comment.author || undefined);
+			agentFeedbackService.updateFeedbackSourcePullRequest(
+				sessionResource,
+				mirror.id,
+				{
+					owner: comment.pullRequest.owner,
+					repo: comment.pullRequest.repo,
+					number: comment.pullRequest.number
+				},
+				comment.author || undefined
+			);
 		}
 		const createdMirror = createdMirrorBySource.get(comment.id);
 		if (createdMirror) {
@@ -140,9 +151,9 @@ export function syncPRReviewFeedback(agentFeedbackService: IAgentFeedbackService
 				{
 					owner: comment.pullRequest.owner,
 					repo: comment.pullRequest.repo,
-					number: comment.pullRequest.number,
+					number: comment.pullRequest.number
 				},
-				comment.author || undefined,
+				comment.author || undefined
 			);
 		}
 	}
@@ -154,15 +165,13 @@ export function syncPRReviewFeedback(agentFeedbackService: IAgentFeedbackService
 	const incompletePullRequestKeys = new Set(incompletePullRequests.map(pullRequest => pullRequestKey(pullRequest)));
 	const liveSourceIds = new Set(comments.map(comment => comment.id));
 	for (const item of feedback) {
-		if (item.kind === AgentFeedbackKind.PRReview
-			&& item.state === AgentFeedbackState.Created
-			&& item.sourcePRReviewCommentId
-			&& !liveSourceIds.has(item.sourcePRReviewCommentId)
+		if (
+			item.kind === AgentFeedbackKind.PRReview &&
+			item.state === AgentFeedbackState.Created &&
+			item.sourcePRReviewCommentId &&
+			!liveSourceIds.has(item.sourcePRReviewCommentId)
 		) {
-			if (!item.sourcePullRequest
-				? incompletePullRequestKeys.size > 0
-				: incompletePullRequestKeys.has(pullRequestKey(item.sourcePullRequest))
-			) {
+			if (!item.sourcePullRequest ? incompletePullRequestKeys.size > 0 : incompletePullRequestKeys.has(pullRequestKey(item.sourcePullRequest))) {
 				continue;
 			}
 			agentFeedbackService.removeFeedback(sessionResource, item.id);

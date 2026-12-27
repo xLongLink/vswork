@@ -62,11 +62,17 @@ export class SavedSessionDrafts extends Disposable {
 	constructor(private readonly storageService: IStorageService) {
 		super();
 		this.refresh();
-		this._register(storageService.onDidChangeValue(StorageScope.PROFILE, undefined, this._store)(event => {
-			if (event.key === storageKey || event.key.startsWith(revisionPrefix) || event.key.startsWith(removedPrefix)) {
-				this.refresh();
-			}
-		}));
+		this._register(
+			storageService.onDidChangeValue(
+				StorageScope.PROFILE,
+				undefined,
+				this._store
+			)(event => {
+				if (event.key === storageKey || event.key.startsWith(revisionPrefix) || event.key.startsWith(removedPrefix)) {
+					this.refresh();
+				}
+			})
+		);
 	}
 
 	private read(): IStoredSavedSessionDraft[] {
@@ -91,12 +97,21 @@ export class SavedSessionDrafts extends Disposable {
 			throw new Error('Unsupported saved session draft storage.');
 		}
 		return data.drafts.map(draft => {
-			if (!draft || typeof draft.id !== 'string' || typeof draft.revision !== 'string' || !Number.isFinite(draft.createdAt) || !Number.isFinite(draft.updatedAt) || !draft.target || typeof draft.target !== 'object'
-				|| (draft.target.folderUri !== undefined && !URI.isUri(draft.target.folderUri))
-				|| (draft.target.sessionWorkspaceUri !== undefined && !URI.isUri(draft.target.sessionWorkspaceUri))
-				|| (draft.target.sessionFolders !== undefined && (!Array.isArray(draft.target.sessionFolders) || !draft.target.sessionFolders.every(folder => URI.isUri(folder))))
-				|| (draft.target.providerId !== undefined && typeof draft.target.providerId !== 'string')
-				|| (draft.target.sessionTypeId !== undefined && typeof draft.target.sessionTypeId !== 'string')) {
+			if (
+				!draft ||
+				typeof draft.id !== 'string' ||
+				typeof draft.revision !== 'string' ||
+				!Number.isFinite(draft.createdAt) ||
+				!Number.isFinite(draft.updatedAt) ||
+				!draft.target ||
+				typeof draft.target !== 'object' ||
+				(draft.target.folderUri !== undefined && !URI.isUri(draft.target.folderUri)) ||
+				(draft.target.sessionWorkspaceUri !== undefined && !URI.isUri(draft.target.sessionWorkspaceUri)) ||
+				(draft.target.sessionFolders !== undefined &&
+					(!Array.isArray(draft.target.sessionFolders) || !draft.target.sessionFolders.every(folder => URI.isUri(folder)))) ||
+				(draft.target.providerId !== undefined && typeof draft.target.providerId !== 'string') ||
+				(draft.target.sessionTypeId !== undefined && typeof draft.target.sessionTypeId !== 'string')
+			) {
 				throw new Error('Invalid saved session draft.');
 			}
 			return { ...draft, legacy: key === storageKey || draft.legacy !== false, input: fromStoredChatDraft(draft.input) };
@@ -120,10 +135,15 @@ export class SavedSessionDrafts extends Disposable {
 	}
 
 	private write(draft: IStoredSavedSessionDraft): void {
-		this.storageService.store(`${revisionPrefix}${draft.revision}`, stringify({
-			version: 1,
-			drafts: [{ ...draft, legacy: draft.legacy ?? false, input: toStoredChatDraft(draft.input) }],
-		}), StorageScope.PROFILE, StorageTarget.MACHINE);
+		this.storageService.store(
+			`${revisionPrefix}${draft.revision}`,
+			stringify({
+				version: 1,
+				drafts: [{ ...draft, legacy: draft.legacy ?? false, input: toStoredChatDraft(draft.input) }]
+			}),
+			StorageScope.PROFILE,
+			StorageTarget.MACHINE
+		);
 	}
 
 	private migrate(): void {
@@ -154,9 +174,12 @@ export class SavedSessionDrafts extends Disposable {
 		}
 		const now = Date.now();
 		const draft: ISavedSessionDraft = {
-			id, revision: generateUuid(), createdAt: previous?.createdAt ?? now, updatedAt: now,
+			id,
+			revision: generateUuid(),
+			createdAt: previous?.createdAt ?? now,
+			updatedAt: now,
 			input: savedInput,
-			target: savedTarget,
+			target: savedTarget
 		};
 		this.migrate();
 		this.write(draft);

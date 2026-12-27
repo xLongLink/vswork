@@ -18,13 +18,18 @@ import { ToggleTitleBarConfigAction } from '../../../browser/parts/titlebar/titl
 import { IsCompactTitleBarContext, WorkspaceFolderCountContext } from '../../../common/contextkeys.js';
 import { IShareProvider, IShareService, IShareableItem } from '../common/share.js';
 
-export const ShareProviderCountContext = new RawContextKey<number>('shareProviderCount', 0, localize('shareProviderCount', "The number of available share providers"));
+export const ShareProviderCountContext = new RawContextKey<number>(
+	'shareProviderCount',
+	0,
+	localize('shareProviderCount', 'The number of available share providers')
+);
 
 type ShareEvent = {
 	providerId: string;
 };
 type ShareClassification = {
-	owner: 'joyceerhl'; comment: 'Reporting which share provider is invoked.';
+	owner: 'joyceerhl';
+	comment: 'Reporting which share provider is invoked.';
 	providerId: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The id of the selected share provider.' };
 };
 
@@ -39,7 +44,7 @@ export class ShareService implements IShareService {
 		@ILabelService private readonly labelService: ILabelService,
 		@IQuickInputService private quickInputService: IQuickInputService,
 		@ICodeEditorService private readonly codeEditorService: ICodeEditorService,
-		@ITelemetryService private readonly telemetryService: ITelemetryService,
+		@ITelemetryService private readonly telemetryService: ITelemetryService
 	) {
 		this.providerCount = ShareProviderCountContext.bindTo(this.contextKeyService);
 	}
@@ -63,7 +68,7 @@ export class ShareService implements IShareService {
 	async provideShare(item: IShareableItem, token: CancellationToken): Promise<URI | string | undefined> {
 		const language = this.codeEditorService.getActiveCodeEditor()?.getModel()?.getLanguageId() ?? '';
 		const providers = [...this._providers.values()]
-			.filter((p) => score(p.selector, item.resourceUri, language, true, undefined, undefined) > 0)
+			.filter(p => score(p.selector, item.resourceUri, language, true, undefined, undefined) > 0)
 			.sort((a, b) => a.priority - b.priority);
 
 		if (providers.length === 0) {
@@ -75,8 +80,12 @@ export class ShareService implements IShareService {
 			return providers[0].provideShare(item, token);
 		}
 
-		const items: (IQuickPickItem & { provider: IShareProvider })[] = providers.map((p) => ({ label: p.label, provider: p }));
-		const selected = await this.quickInputService.pick(items, { canPickMany: false, placeHolder: localize('type to filter', 'Choose how to share {0}', this.labelService.getUriLabel(item.resourceUri)) }, token);
+		const items: (IQuickPickItem & { provider: IShareProvider })[] = providers.map(p => ({ label: p.label, provider: p }));
+		const selected = await this.quickInputService.pick(
+			items,
+			{ canPickMany: false, placeHolder: localize('type to filter', 'Choose how to share {0}', this.labelService.getUriLabel(item.resourceUri)) },
+			token
+		);
 
 		if (selected !== undefined) {
 			this.telemetryService.publicLog2<ShareEvent, ShareClassification>('shareService.share', { providerId: selected.provider.id });
@@ -87,8 +96,20 @@ export class ShareService implements IShareService {
 	}
 }
 
-registerAction2(class ToggleShareControl extends ToggleTitleBarConfigAction {
-	constructor() {
-		super('workbench.experimental.share.enabled', localize('toggle.share', 'Share'), localize('toggle.shareDescription', "Toggle visibility of the Share action in title bar"), 3, ContextKeyExpr.and(IsCompactTitleBarContext.toNegated(), ContextKeyExpr.has('config.window.commandCenter'), ContextKeyExpr.and(ShareProviderCountContext.notEqualsTo(0), WorkspaceFolderCountContext.notEqualsTo(0))));
+registerAction2(
+	class ToggleShareControl extends ToggleTitleBarConfigAction {
+		constructor() {
+			super(
+				'workbench.experimental.share.enabled',
+				localize('toggle.share', 'Share'),
+				localize('toggle.shareDescription', 'Toggle visibility of the Share action in title bar'),
+				3,
+				ContextKeyExpr.and(
+					IsCompactTitleBarContext.toNegated(),
+					ContextKeyExpr.has('config.window.commandCenter'),
+					ContextKeyExpr.and(ShareProviderCountContext.notEqualsTo(0), WorkspaceFolderCountContext.notEqualsTo(0))
+				)
+			);
+		}
 	}
-});
+);

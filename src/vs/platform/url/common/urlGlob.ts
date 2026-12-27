@@ -15,12 +15,18 @@ function normalizeURLAuthorityAndPath(url: URI): URI {
 		return url;
 	}
 
-	const serialized = url.with({ query: null, fragment: null }).toString(true).replace(/[\t\r\n]/g, '');
-	const authorityAndPath = serialized.slice(url.scheme.length + 3).replace(/\\/g, '/').replace(/^\/+/, '');
+	const serialized = url
+		.with({ query: null, fragment: null })
+		.toString(true)
+		.replace(/[\t\r\n]/g, '');
+	const authorityAndPath = serialized
+		.slice(url.scheme.length + 3)
+		.replace(/\\/g, '/')
+		.replace(/^\/+/, '');
 	const separator = authorityAndPath.indexOf('/');
 	return url.with({
 		authority: separator < 0 ? authorityAndPath : authorityAndPath.slice(0, separator),
-		path: separator < 0 ? '' : authorityAndPath.slice(separator),
+		path: separator < 0 ? '' : authorityAndPath.slice(separator)
 	});
 }
 
@@ -50,7 +56,12 @@ function normalizeURL(url: string | URI, resolvePath = false): URI {
 	if (resolvePath && matchesSomeScheme(uri, Schemas.http, Schemas.https)) {
 		// Apply browser preprocessing without reparsing the authority or decoding percent escapes again.
 		const pathUrl = new URL(`${Schemas.http}://localhost`);
-		pathUrl.pathname = encodeURI(path.toWellFormed().replace(/[\t\n\r]/g, '').replace(/\\/g, '/'));
+		pathUrl.pathname = encodeURI(
+			path
+				.toWellFormed()
+				.replace(/[\t\n\r]/g, '')
+				.replace(/\\/g, '/')
+		);
 		path = URI.parse(pathUrl.href).path;
 	}
 
@@ -59,7 +70,7 @@ function normalizeURL(url: string | URI, resolvePath = false): URI {
 		path: path.replace(/\/+$/, ''),
 		// Remove query and fragment
 		query: null,
-		fragment: null,
+		fragment: null
 	});
 }
 
@@ -69,9 +80,11 @@ function encodeURLPathForMatching(url: URI): string {
 	}
 
 	// Encode decoded path characters without decoding or double-encoding existing escapes.
-	return decodeUnreservedURLPathCharacters(encodeURI(url.path.toWellFormed())
-		.replace(/%25/g, '%')
-		.replace(/[?#]/g, character => encodeURIComponent(character)));
+	return decodeUnreservedURLPathCharacters(
+		encodeURI(url.path.toWellFormed())
+			.replace(/%25/g, '%')
+			.replace(/[?#]/g, character => encodeURIComponent(character))
+	);
 }
 
 /** Decodes unreserved path characters once, preserving reserved escapes and literal percent signs. */
@@ -131,8 +144,9 @@ function doUrlAuthorityMatch(authority: string, globAuthority: string, decodePer
 
 	const normalizedAuthority = normalizeAuthorityForMatching(authority, decodePercentEncoding);
 	const normalizedGlobAuthority = normalizeAuthorityForMatching(globAuthority, decodePercentEncoding);
-	return (normalizedAuthority !== authority || normalizedGlobAuthority !== globAuthority)
-		&& doUrlPartMatch(normalizedAuthority, normalizedGlobAuthority, true);
+	return (
+		(normalizedAuthority !== authority || normalizedGlobAuthority !== globAuthority) && doUrlPartMatch(normalizedAuthority, normalizedGlobAuthority, true)
+	);
 }
 
 /** Canonicalizes literal DNS labels without reinterpreting wildcard labels, ports or user information. */
@@ -144,33 +158,33 @@ function normalizeAuthorityForMatching(authority: string, decodePercentEncoding:
 
 	const portStart = authority.indexOf(':', hostnameStart);
 	const hostnameEnd = portStart === -1 ? authority.length : portStart;
-	const hostname = authority.slice(hostnameStart, hostnameEnd).split('.').map(label => {
-		if (label.includes('*') || /[/\\?#\s]/.test(label) || (!decodePercentEncoding && label.includes('%'))) {
-			return label;
-		}
-		if (/^[\w-]*$/.test(label)) {
-			return label.toLowerCase();
-		}
-		try {
-			// A suffix prevents numeric labels from being interpreted as IPv4 addresses.
-			const suffix = '.invalid';
-			const normalizedHostname = new URL(`${Schemas.http}://${label}${suffix}`).hostname;
-			const normalizedLabel = normalizedHostname.slice(0, -suffix.length);
-			return normalizedHostname.endsWith(suffix) && !normalizedLabel.includes('*') ? normalizedLabel : label;
-		} catch {
-			return label;
-		}
-	}).join('.');
+	const hostname = authority
+		.slice(hostnameStart, hostnameEnd)
+		.split('.')
+		.map(label => {
+			if (label.includes('*') || /[/\\?#\s]/.test(label) || (!decodePercentEncoding && label.includes('%'))) {
+				return label;
+			}
+			if (/^[\w-]*$/.test(label)) {
+				return label.toLowerCase();
+			}
+			try {
+				// A suffix prevents numeric labels from being interpreted as IPv4 addresses.
+				const suffix = '.invalid';
+				const normalizedHostname = new URL(`${Schemas.http}://${label}${suffix}`).hostname;
+				const normalizedLabel = normalizedHostname.slice(0, -suffix.length);
+				return normalizedHostname.endsWith(suffix) && !normalizedLabel.includes('*') ? normalizedLabel : label;
+			} catch {
+				return label;
+			}
+		})
+		.join('.');
 
 	return authority.slice(0, hostnameStart) + hostname + authority.slice(hostnameEnd);
 }
 
 /** Matches URL parts without recursion or an eagerly allocated URL-by-pattern table. */
-function doUrlPartMatch(
-	urlPart: string,
-	globUrlPart: string,
-	includePortLogic: boolean = false,
-): boolean {
+function doUrlPartMatch(urlPart: string, globUrlPart: string, includePortLogic: boolean = false): boolean {
 	if (urlPart === globUrlPart) {
 		return true;
 	}
@@ -231,7 +245,9 @@ function doUrlPartMatch(
 				let endPortIndex = urlOffset;
 				if (urlPart[urlOffset] === ':') {
 					endPortIndex++;
-					do { endPortIndex++; } while (/[0-9]/.test(urlPart[endPortIndex]));
+					do {
+						endPortIndex++;
+					} while (/[0-9]/.test(urlPart[endPortIndex]));
 				}
 				addState(endPortIndex, globOffset + 2);
 			}

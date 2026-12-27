@@ -15,14 +15,20 @@ import { columnToEditorGroup, editorGroupToColumn } from '../../services/editor/
 import { IEditorGroupsService } from '../../services/editor/common/editorGroupsService.js';
 import { IEditorService } from '../../services/editor/common/editorService.js';
 import { IExtHostContext } from '../../services/extensions/common/extHostCustomers.js';
-import { ExtHostContext, ExtHostNotebookEditorsShape, INotebookDocumentShowOptions, INotebookEditorViewColumnInfo, MainThreadNotebookEditorsShape, NotebookEditorRevealType } from '../common/extHost.protocol.js';
+import {
+	ExtHostContext,
+	ExtHostNotebookEditorsShape,
+	INotebookDocumentShowOptions,
+	INotebookEditorViewColumnInfo,
+	MainThreadNotebookEditorsShape,
+	NotebookEditorRevealType
+} from '../common/extHost.protocol.js';
 
 class MainThreadNotebook {
-
 	constructor(
 		readonly editor: INotebookEditor,
 		readonly disposables: DisposableStore
-	) { }
+	) {}
 
 	dispose() {
 		this.disposables.dispose();
@@ -30,7 +36,6 @@ class MainThreadNotebook {
 }
 
 export class MainThreadNotebookEditors implements MainThreadNotebookEditorsShape {
-
 	private readonly _disposables = new DisposableStore();
 
 	private readonly _proxy: ExtHostNotebookEditorsShape;
@@ -58,17 +63,19 @@ export class MainThreadNotebookEditors implements MainThreadNotebookEditorsShape
 	}
 
 	handleEditorsAdded(editors: readonly INotebookEditor[]): void {
-
 		for (const editor of editors) {
-
 			const editorDisposables = new DisposableStore();
-			editorDisposables.add(editor.onDidChangeVisibleRanges(() => {
-				this._proxy.$acceptEditorPropertiesChanged(editor.getId(), { visibleRanges: { ranges: editor.visibleRanges } });
-			}));
+			editorDisposables.add(
+				editor.onDidChangeVisibleRanges(() => {
+					this._proxy.$acceptEditorPropertiesChanged(editor.getId(), { visibleRanges: { ranges: editor.visibleRanges } });
+				})
+			);
 
-			editorDisposables.add(editor.onDidChangeSelection(() => {
-				this._proxy.$acceptEditorPropertiesChanged(editor.getId(), { selections: { selections: editor.getSelections() } });
-			}));
+			editorDisposables.add(
+				editor.onDidChangeSelection(() => {
+					this._proxy.$acceptEditorPropertiesChanged(editor.getId(), { selections: { selections: editor.getSelections() } });
+				})
+			);
 
 			const wrapper = new MainThreadNotebook(editor, editorDisposables);
 			this._mainThreadEditors.set(editor.getId(), wrapper);
@@ -109,7 +116,10 @@ export class MainThreadNotebookEditors implements MainThreadNotebookEditorsShape
 			override: viewType
 		};
 
-		const editorPane = await this._editorService.openEditor({ resource: URI.revive(resource), options: editorOptions }, columnToEditorGroup(this._editorGroupService, this._configurationService, options.position));
+		const editorPane = await this._editorService.openEditor(
+			{ resource: URI.revive(resource), options: editorOptions },
+			columnToEditorGroup(this._editorGroupService, this._configurationService, options.position)
+		);
 		const notebookEditor = getNotebookEditorFromEditorPane(editorPane);
 
 		if (notebookEditor) {

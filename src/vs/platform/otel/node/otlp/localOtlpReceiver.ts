@@ -62,7 +62,7 @@ export interface ILocalOtlpHttpReceiver extends IDisposable {
 export async function startLocalOtlpHttpReceiver(
 	handlers: IOtlpReceiverHandlers,
 	logService: ILogService,
-	options: IOtlpReceiverOptions = {},
+	options: IOtlpReceiverOptions = {}
 ): Promise<ILocalOtlpHttpReceiver> {
 	const maxBodyBytes = options.maxBodyBytes ?? DEFAULT_MAX_BODY_BYTES;
 	const httpModule = await import('http');
@@ -74,7 +74,11 @@ export async function startLocalOtlpHttpReceiver(
 			if (!res.headersSent) {
 				writePlain(res, 500, 'internal error');
 			} else if (!res.writableEnded) {
-				try { res.end(); } catch { /* ignore */ }
+				try {
+					res.end();
+				} catch {
+					/* ignore */
+				}
 			}
 		});
 	});
@@ -114,7 +118,7 @@ async function handleRequest(
 	res: http.ServerResponse,
 	handlers: IOtlpReceiverHandlers,
 	logService: ILogService,
-	maxBodyBytes: number,
+	maxBodyBytes: number
 ): Promise<void> {
 	// Reject anything that isn't the trace export path.
 	const url = req.url ?? '';
@@ -191,15 +195,14 @@ async function handleRequest(
 		logService.warn(`[agentHost-otel] onSpans handler threw: ${err instanceof Error ? err.message : String(err)}`);
 	}
 
-	const responseBody: IOtlpExportTraceServiceResponse = result.rejected > 0
-		? { partialSuccess: { rejectedSpans: result.rejected, errorMessage: result.errors.join('; ').slice(0, 1024) } }
-		: {};
+	const responseBody: IOtlpExportTraceServiceResponse =
+		result.rejected > 0 ? { partialSuccess: { rejectedSpans: result.rejected, errorMessage: result.errors.join('; ').slice(0, 1024) } } : {};
 	res.statusCode = 200;
 	res.setHeader('content-type', 'application/json');
 	res.end(JSON.stringify(responseBody));
 }
 
-class PayloadTooLargeError extends Error { }
+class PayloadTooLargeError extends Error {}
 
 function readBody(req: http.IncomingMessage, maxBytes: number): Promise<Buffer> {
 	return new Promise((resolve, reject) => {

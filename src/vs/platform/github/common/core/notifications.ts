@@ -40,25 +40,30 @@ export interface NotificationThread {
 }
 
 /** Filters for listing notifications. */
-export type ListNotificationsOptions = ApiPaginationOptions<PageOptions & {
-	/** Include read notifications as well as unread ones. */
-	readonly all?: boolean;
-	/** Restrict to threads in which the user is directly participating. */
-	readonly participating?: boolean;
-	/** RFC 3339 lower bound on update time. */
-	readonly since?: string;
-	/** RFC 3339 upper bound on update time. */
-	readonly before?: string;
-}>;
+export type ListNotificationsOptions = ApiPaginationOptions<
+	PageOptions & {
+		/** Include read notifications as well as unread ones. */
+		readonly all?: boolean;
+		/** Restrict to threads in which the user is directly participating. */
+		readonly participating?: boolean;
+		/** RFC 3339 lower bound on update time. */
+		readonly since?: string;
+		/** RFC 3339 upper bound on update time. */
+		readonly before?: string;
+	}
+>;
 
 /** Operations for listing notifications and marking threads as read or done. */
 export interface INotificationsClient {
-
 	/** GET /notifications: list one page of notification threads. */
 	list(cancellationToken: CancellationToken, options?: ListNotificationsOptions): Promise<readonly NotificationThread[]>;
 
 	/** GET /repos/{owner}/{repo}/notifications: return one repository's notification page. */
-	listForRepository(repository: RepositoryRef, cancellationToken: CancellationToken, options?: ListNotificationsOptions): Promise<readonly NotificationThread[]>;
+	listForRepository(
+		repository: RepositoryRef,
+		cancellationToken: CancellationToken,
+		options?: ListNotificationsOptions
+	): Promise<readonly NotificationThread[]>;
 
 	/** GET /notifications/threads/{id}: read one notification thread. */
 	get(threadId: string, cancellationToken: CancellationToken, options?: ApiRequestOptions): Promise<NotificationThread>;

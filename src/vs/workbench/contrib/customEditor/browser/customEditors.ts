@@ -28,7 +28,17 @@ import { DiffEditorInput } from '../../../common/editor/diffEditorInput.js';
 import { EditorInput } from '../../../common/editor/editorInput.js';
 import { ActiveCustomEditorDiffCanToggleLayoutContext, ActiveCustomEditorTextDiffContext, EditorAreaFocusContext } from '../../../common/contextkeys.js';
 import { IWorkbenchContribution } from '../../../common/contributions.js';
-import { CONTEXT_ACTIVE_CUSTOM_EDITOR_ID, CONTEXT_FOCUSED_CUSTOM_EDITOR_IS_EDITABLE, CustomEditorCapabilities, CustomEditorDiffEditorLayout, CustomEditorInfo, CustomEditorInfoCollection, ICustomEditorModelManager, ICustomEditorService, isCustomEditorCompatibleInput } from '../common/customEditor.js';
+import {
+	CONTEXT_ACTIVE_CUSTOM_EDITOR_ID,
+	CONTEXT_FOCUSED_CUSTOM_EDITOR_IS_EDITABLE,
+	CustomEditorCapabilities,
+	CustomEditorDiffEditorLayout,
+	CustomEditorInfo,
+	CustomEditorInfoCollection,
+	ICustomEditorModelManager,
+	ICustomEditorService,
+	isCustomEditorCompatibleInput
+} from '../common/customEditor.js';
 import { CustomEditorModelManager } from '../common/customEditorModelManager.js';
 import { IEditorGroup, IEditorGroupContextKeyProvider, IEditorGroupsService } from '../../../services/editor/common/editorGroupsService.js';
 import { IEditorResolverService, RegisteredEditorPriority } from '../../../services/editor/common/editorResolverService.js';
@@ -53,22 +63,24 @@ function getCustomEditorDiffInputInfo(input: EditorInput | undefined): CustomEdi
 			viewType: input.viewType,
 			originalResource: input.originalResource,
 			modifiedResource: input.modifiedResource,
-			layout: CustomEditorDiffEditorLayout.Inline,
+			layout: CustomEditorDiffEditorLayout.Inline
 		};
 	}
 
-	if (input instanceof DiffEditorInput
-		&& input.original instanceof CustomEditorSideBySideDiffInput
-		&& input.modified instanceof CustomEditorSideBySideDiffInput
-		&& input.original.side === 'original'
-		&& input.modified.side === 'modified'
-		&& input.original.viewType === input.modified.viewType
-		&& input.original.diffId === input.modified.diffId) {
+	if (
+		input instanceof DiffEditorInput &&
+		input.original instanceof CustomEditorSideBySideDiffInput &&
+		input.modified instanceof CustomEditorSideBySideDiffInput &&
+		input.original.side === 'original' &&
+		input.modified.side === 'modified' &&
+		input.original.viewType === input.modified.viewType &&
+		input.original.diffId === input.modified.diffId
+	) {
 		return {
 			viewType: input.original.viewType,
 			originalResource: input.original.originalResource,
 			modifiedResource: input.original.modifiedResource,
-			layout: CustomEditorDiffEditorLayout.SideBySide,
+			layout: CustomEditorDiffEditorLayout.SideBySide
 		};
 	}
 
@@ -87,7 +99,7 @@ export class CustomEditorService extends Disposable implements ICustomEditorServ
 	constructor(
 		@IFileService fileService: IFileService,
 		@IEditorService private readonly editorService: IEditorService,
-		@IEditorGroupsService editorGroupService: IEditorGroupsService,
+		@IEditorGroupsService editorGroupService: IEditorGroupsService
 	) {
 		super();
 
@@ -124,19 +136,25 @@ export class CustomEditorService extends Disposable implements ICustomEditorServ
 		this._register(editorGroupService.registerContextKeyProvider(customEditorDiffCanToggleLayoutContextKeyProvider));
 		this._register(editorGroupService.registerContextKeyProvider(customEditorTextDiffContextKeyProvider));
 
-		this._register(fileService.onDidRunOperation(e => {
-			if (e.isOperation(FileOperation.DELETE)) {
-				this.handleDeletedFile(e.resource);
-			}
-		}));
+		this._register(
+			fileService.onDidRunOperation(e => {
+				if (e.isOperation(FileOperation.DELETE)) {
+					this.handleDeletedFile(e.resource);
+				}
+			})
+		);
 
 		const PRIORITY = 105;
-		this._register(UndoCommand.addImplementation(PRIORITY, 'custom-editor', () => {
-			return this.withActiveCustomEditor(editor => editor.undo());
-		}));
-		this._register(RedoCommand.addImplementation(PRIORITY, 'custom-editor', () => {
-			return this.withActiveCustomEditor(editor => editor.redo());
-		}));
+		this._register(
+			UndoCommand.addImplementation(PRIORITY, 'custom-editor', () => {
+				return this.withActiveCustomEditor(editor => editor.undo());
+			})
+		);
+		this._register(
+			RedoCommand.addImplementation(PRIORITY, 'custom-editor', () => {
+				return this.withActiveCustomEditor(editor => editor.redo());
+			})
+		);
 	}
 
 	private withActiveCustomEditor(f: (editor: CustomEditorUndoRedoInput) => void | Promise<void>): boolean | Promise<void> {
@@ -156,7 +174,11 @@ export class CustomEditorService extends Disposable implements ICustomEditorServ
 
 	private getActiveCustomEditorUndoRedoInput(): CustomEditorUndoRedoInput | undefined {
 		const activeEditor = this.editorService.activeEditor;
-		if (activeEditor instanceof CustomEditorInput || activeEditor instanceof CustomEditorDiffInput || activeEditor instanceof CustomEditorSideBySideDiffInput) {
+		if (
+			activeEditor instanceof CustomEditorInput ||
+			activeEditor instanceof CustomEditorDiffInput ||
+			activeEditor instanceof CustomEditorSideBySideDiffInput
+		) {
 			return activeEditor;
 		}
 		if (activeEditor instanceof DiffEditorInput && activeEditor.modified instanceof CustomEditorSideBySideDiffInput) {
@@ -165,7 +187,9 @@ export class CustomEditorService extends Disposable implements ICustomEditorServ
 		return undefined;
 	}
 
-	public get models() { return this._models; }
+	public get models() {
+		return this._models;
+	}
 
 	public registerCustomEditorCapabilities(viewType: string, options: CustomEditorCapabilities): IDisposable {
 		if (this._editorCapabilities.has(viewType)) {
@@ -234,7 +258,6 @@ export class CustomEditorService extends Disposable implements ICustomEditorServ
  * opened on startup.
  */
 export class CustomEditorResolverContribution extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.customEditorResolver';
 
 	private readonly _contributedEditors: ContributedCustomEditors;
@@ -253,7 +276,7 @@ export class CustomEditorResolverContribution extends Disposable implements IWor
 		@IEditorResolverService private readonly editorResolverService: IEditorResolverService,
 		@ITextResourceConfigurationService private readonly textResourceConfigurationService: ITextResourceConfigurationService,
 		@IExtensionService private readonly extensionService: IExtensionService,
-		@ICustomEditorService private readonly customEditorService: ICustomEditorService,
+		@ICustomEditorService private readonly customEditorService: ICustomEditorService
 	) {
 		super();
 
@@ -261,20 +284,26 @@ export class CustomEditorResolverContribution extends Disposable implements IWor
 		// Register the contribution points only emitting one change from the resolver
 		this.editorResolverService.bufferChangeEvents(() => this.registerContributionPoints());
 
-		this._register(this._contributedEditors.onChange(() => {
-			// Register the contribution points only emitting one change from the resolver
-			this.editorResolverService.bufferChangeEvents(() => this.registerContributionPoints());
-		}));
+		this._register(
+			this._contributedEditors.onChange(() => {
+				// Register the contribution points only emitting one change from the resolver
+				this.editorResolverService.bufferChangeEvents(() => this.registerContributionPoints());
+			})
+		);
 
-		this._register(this.textResourceConfigurationService.onDidChangeConfiguration(e => {
-			void this.updateCustomDiffEditorsForDiffConfigurationChange(e);
-		}));
+		this._register(
+			this.textResourceConfigurationService.onDidChangeConfiguration(e => {
+				void this.updateCustomDiffEditorsForDiffConfigurationChange(e);
+			})
+		);
 
-		this._register(fileService.onDidRunOperation(e => {
-			if (e.isOperation(FileOperation.MOVE)) {
-				this.handleMovedFileInOpenedFileEditors(e.resource, this.uriIdentityService.asCanonicalUri(e.target.resource));
-			}
-		}));
+		this._register(
+			fileService.onDidRunOperation(e => {
+				if (e.isOperation(FileOperation.MOVE)) {
+					this.handleMovedFileInOpenedFileEditors(e.resource, this.uriIdentityService.asCanonicalUri(e.target.resource));
+				}
+			})
+		);
 	}
 
 	private registerContributionPoints(): void {
@@ -284,16 +313,23 @@ export class CustomEditorResolverContribution extends Disposable implements IWor
 		for (const contributedEditor of this._contributedEditors) {
 			const accessibilityHelpContent = contributedEditor.accessibilityHelpContent;
 			if (accessibilityHelpContent) {
-				this._editorResolverDisposables.add(AccessibleViewRegistry.register({
-					type: AccessibleViewType.Help,
-					priority: 95,
-					name: contributedEditor.id,
-					when: ContextKeyExpr.and(CONTEXT_ACTIVE_CUSTOM_EDITOR_ID.isEqualTo(contributedEditor.id), EditorAreaFocusContext),
-					getProvider: accessor => {
-						const editorService = accessor.get(IEditorService);
-						return new ExtensionContentProvider(contributedEditor.id, { type: AccessibleViewType.Help }, () => accessibilityHelpContent, () => editorService.activeEditorPane?.focus());
-					},
-				}));
+				this._editorResolverDisposables.add(
+					AccessibleViewRegistry.register({
+						type: AccessibleViewType.Help,
+						priority: 95,
+						name: contributedEditor.id,
+						when: ContextKeyExpr.and(CONTEXT_ACTIVE_CUSTOM_EDITOR_ID.isEqualTo(contributedEditor.id), EditorAreaFocusContext),
+						getProvider: accessor => {
+							const editorService = accessor.get(IEditorService);
+							return new ExtensionContentProvider(
+								contributedEditor.id,
+								{ type: AccessibleViewType.Help },
+								() => accessibilityHelpContent,
+								() => editorService.activeEditorPane?.focus()
+							);
+						}
+					})
+				);
 			}
 
 			for (const globPattern of contributedEditor.selector) {
@@ -301,83 +337,122 @@ export class CustomEditorResolverContribution extends Disposable implements IWor
 					continue;
 				}
 
-				this._editorResolverDisposables.add(this.editorResolverService.registerEditor(
-					globPattern.filenamePattern,
-					{
-						id: contributedEditor.id,
-						label: contributedEditor.displayName,
-						detail: contributedEditor.providerDisplayName,
-						priority: contributedEditor.priority,
-						when: ContextKeyExpr.deserialize(contributedEditor.when),
-						maxFileSize: contributedEditor.maxFileSize,
-					},
-					{
-						singlePerResource: () => !(this.customEditorService.getCustomEditorCapabilities(contributedEditor.id)?.supportsMultipleEditorsPerDocument ?? false)
-					},
-					{
-						createEditorInput: ({ resource, label }, group) => {
-							return { editor: CustomEditorInput.create(this.instantiationService, { resource, viewType: contributedEditor.id, webviewTitle: undefined, preferredName: label, iconPath: undefined }, group.id) };
+				this._editorResolverDisposables.add(
+					this.editorResolverService.registerEditor(
+						globPattern.filenamePattern,
+						{
+							id: contributedEditor.id,
+							label: contributedEditor.displayName,
+							detail: contributedEditor.providerDisplayName,
+							priority: contributedEditor.priority,
+							when: ContextKeyExpr.deserialize(contributedEditor.when),
+							maxFileSize: contributedEditor.maxFileSize
 						},
-						createUntitledEditorInput: ({ resource }, group) => {
-							return { editor: CustomEditorInput.create(this.instantiationService, { resource: resource ?? URI.from({ scheme: Schemas.untitled, authority: `Untitled-${this._untitledCounter++}` }), viewType: contributedEditor.id, webviewTitle: undefined, preferredName: undefined, iconPath: undefined }, group.id) };
+						{
+							singlePerResource: () =>
+								!(this.customEditorService.getCustomEditorCapabilities(contributedEditor.id)?.supportsMultipleEditorsPerDocument ?? false)
 						},
-						createDiffEditorInput: async (diffEditorInput, group) => {
-							await this.extensionService.activateByEvent(`onCustomEditor:${contributedEditor.id}`);
-							return { editor: this.createDiffEditorInput(diffEditorInput, contributedEditor, group) };
-						},
-					}
-				));
+						{
+							createEditorInput: ({ resource, label }, group) => {
+								return {
+									editor: CustomEditorInput.create(
+										this.instantiationService,
+										{ resource, viewType: contributedEditor.id, webviewTitle: undefined, preferredName: label, iconPath: undefined },
+										group.id
+									)
+								};
+							},
+							createUntitledEditorInput: ({ resource }, group) => {
+								return {
+									editor: CustomEditorInput.create(
+										this.instantiationService,
+										{
+											resource: resource ?? URI.from({ scheme: Schemas.untitled, authority: `Untitled-${this._untitledCounter++}` }),
+											viewType: contributedEditor.id,
+											webviewTitle: undefined,
+											preferredName: undefined,
+											iconPath: undefined
+										},
+										group.id
+									)
+								};
+							},
+							createDiffEditorInput: async (diffEditorInput, group) => {
+								await this.extensionService.activateByEvent(`onCustomEditor:${contributedEditor.id}`);
+								return { editor: this.createDiffEditorInput(diffEditorInput, contributedEditor, group) };
+							}
+						}
+					)
+				);
 			}
 		}
 	}
 
-	private createDiffEditorInput(
-		editor: IResourceDiffEditorInput,
-		contributedEditor: CustomEditorInfo,
-		group: IEditorGroup,
-	): EditorInput {
+	private createDiffEditorInput(editor: IResourceDiffEditorInput, contributedEditor: CustomEditorInfo, group: IEditorGroup): EditorInput {
 		const originalResource = assertReturnsDefined(editor.original.resource);
 		const modifiedResource = assertReturnsDefined(editor.modified.resource);
 		const diffEditorLayout = this.getDiffEditorLayout(contributedEditor, modifiedResource);
 
 		if (diffEditorLayout === CustomEditorDiffEditorLayout.Inline) {
-			return CustomEditorDiffInput.create(this.instantiationService, {
-				originalResource,
-				modifiedResource,
-				viewType: contributedEditor.id,
-				label: editor.label,
-				description: editor.description,
-				iconPath: undefined
-			}, group);
+			return CustomEditorDiffInput.create(
+				this.instantiationService,
+				{
+					originalResource,
+					modifiedResource,
+					viewType: contributedEditor.id,
+					label: editor.label,
+					description: editor.description,
+					iconPath: undefined
+				},
+				group
+			);
 		}
 
 		if (diffEditorLayout === CustomEditorDiffEditorLayout.SideBySide) {
 			const diffId = generateUuid();
-			const originalOverride = CustomEditorSideBySideDiffInput.create(this.instantiationService, {
-				originalResource,
-				modifiedResource,
-				viewType: contributedEditor.id,
-				diffId,
-				side: 'original',
-				label: editor.label,
-				description: editor.description,
-				iconPath: undefined
-			}, group);
-			const modifiedOverride = CustomEditorSideBySideDiffInput.create(this.instantiationService, {
-				originalResource,
-				modifiedResource,
-				viewType: contributedEditor.id,
-				diffId,
-				side: 'modified',
-				label: editor.label,
-				description: editor.description,
-				iconPath: undefined
-			}, group);
+			const originalOverride = CustomEditorSideBySideDiffInput.create(
+				this.instantiationService,
+				{
+					originalResource,
+					modifiedResource,
+					viewType: contributedEditor.id,
+					diffId,
+					side: 'original',
+					label: editor.label,
+					description: editor.description,
+					iconPath: undefined
+				},
+				group
+			);
+			const modifiedOverride = CustomEditorSideBySideDiffInput.create(
+				this.instantiationService,
+				{
+					originalResource,
+					modifiedResource,
+					viewType: contributedEditor.id,
+					diffId,
+					side: 'modified',
+					label: editor.label,
+					description: editor.description,
+					iconPath: undefined
+				},
+				group
+			);
 			return this.instantiationService.createInstance(DiffEditorInput, editor.label, editor.description, originalOverride, modifiedOverride, true);
 		}
 
-		const modifiedOverride = CustomEditorInput.create(this.instantiationService, { resource: modifiedResource, viewType: contributedEditor.id, webviewTitle: undefined, preferredName: undefined, iconPath: undefined }, group.id, { customClasses: 'modified' });
-		const originalOverride = CustomEditorInput.create(this.instantiationService, { resource: originalResource, viewType: contributedEditor.id, webviewTitle: undefined, preferredName: undefined, iconPath: undefined }, group.id, { customClasses: 'original' });
+		const modifiedOverride = CustomEditorInput.create(
+			this.instantiationService,
+			{ resource: modifiedResource, viewType: contributedEditor.id, webviewTitle: undefined, preferredName: undefined, iconPath: undefined },
+			group.id,
+			{ customClasses: 'modified' }
+		);
+		const originalOverride = CustomEditorInput.create(
+			this.instantiationService,
+			{ resource: originalResource, viewType: contributedEditor.id, webviewTitle: undefined, preferredName: undefined, iconPath: undefined },
+			group.id,
+			{ customClasses: 'original' }
+		);
 		return this.instantiationService.createInstance(DiffEditorInput, editor.label, editor.description, originalOverride, modifiedOverride, true);
 	}
 
@@ -387,7 +462,9 @@ export class CustomEditorResolverContribution extends Disposable implements IWor
 		const supportsSideBySideDiff = capabilities?.supportsSideBySideDiff === true;
 
 		if (supportsInlineDiff && supportsSideBySideDiff) {
-			return this.textResourceConfigurationService.getValue<boolean>(modifiedResource, 'diffEditor.renderSideBySide') ? CustomEditorDiffEditorLayout.SideBySide : CustomEditorDiffEditorLayout.Inline;
+			return this.textResourceConfigurationService.getValue<boolean>(modifiedResource, 'diffEditor.renderSideBySide')
+				? CustomEditorDiffEditorLayout.SideBySide
+				: CustomEditorDiffEditorLayout.Inline;
 		}
 
 		return supportsInlineDiff ? CustomEditorDiffEditorLayout.Inline : supportsSideBySideDiff ? CustomEditorDiffEditorLayout.SideBySide : undefined;
@@ -399,12 +476,14 @@ export class CustomEditorResolverContribution extends Disposable implements IWor
 			for (const editor of group.editors) {
 				const diffInfo = getCustomEditorDiffInputInfo(editor);
 				const contributedEditor = diffInfo ? this._contributedEditors.get(diffInfo.viewType) : undefined;
-				if (!diffInfo
-					|| !contributedEditor
-					|| !e.affectsConfiguration(diffInfo.modifiedResource, 'diffEditor.renderSideBySide')
-					|| !this.customEditorService.getCustomEditorCapabilities(contributedEditor.id)?.supportsInlineDiff
-					|| !this.customEditorService.getCustomEditorCapabilities(contributedEditor.id)?.supportsSideBySideDiff
-					|| this.getDiffEditorLayout(contributedEditor, diffInfo.modifiedResource) === diffInfo.layout) {
+				if (
+					!diffInfo ||
+					!contributedEditor ||
+					!e.affectsConfiguration(diffInfo.modifiedResource, 'diffEditor.renderSideBySide') ||
+					!this.customEditorService.getCustomEditorCapabilities(contributedEditor.id)?.supportsInlineDiff ||
+					!this.customEditorService.getCustomEditorCapabilities(contributedEditor.id)?.supportsSideBySideDiff ||
+					this.getDiffEditorLayout(contributedEditor, diffInfo.modifiedResource) === diffInfo.layout
+				) {
 					continue;
 				}
 
@@ -419,7 +498,7 @@ export class CustomEditorResolverContribution extends Disposable implements IWor
 							override: diffInfo.viewType,
 							pinned: group.isPinned(editor),
 							sticky: group.isSticky(editor),
-							preserveFocus: group.activeEditor !== editor,
+							preserveFocus: group.activeEditor !== editor
 						}
 					}
 				});
@@ -437,15 +516,13 @@ export class CustomEditorResolverContribution extends Disposable implements IWor
 
 	private getUserConfiguredCustomEditors(resource: URI): CustomEditorInfoCollection {
 		const resourceAssocations = this.editorResolverService.getAssociationsForResource(resource);
-		return new CustomEditorInfoCollection(
-			coalesce(resourceAssocations
-				.map(association => this._contributedEditors.get(association.viewType))));
+		return new CustomEditorInfoCollection(coalesce(resourceAssocations.map(association => this._contributedEditors.get(association.viewType))));
 	}
 
 	private getAllCustomEditors(resource: URI): CustomEditorInfoCollection {
 		return new CustomEditorInfoCollection([
 			...this.getUserConfiguredCustomEditors(resource).allEditors,
-			...this.getContributedCustomEditors(resource).allEditors,
+			...this.getContributedCustomEditors(resource).allEditors
 		]);
 	}
 
@@ -465,10 +542,7 @@ export class CustomEditorResolverContribution extends Disposable implements IWor
 		const editorsToReplace = new Map<GroupIdentifier, EditorInput[]>();
 		for (const group of this.editorGroupService.groups) {
 			for (const editor of group.editors) {
-				if (this._fileEditorFactory.isFileEditor(editor)
-					&& !(editor instanceof CustomEditorInput)
-					&& isEqual(editor.resource, newResource)
-				) {
+				if (this._fileEditorFactory.isFileEditor(editor) && !(editor instanceof CustomEditorInput) && isEqual(editor.resource, newResource)) {
 					let entry = editorsToReplace.get(group.id);
 					if (!entry) {
 						entry = [];
@@ -484,23 +558,30 @@ export class CustomEditorResolverContribution extends Disposable implements IWor
 		}
 
 		for (const [group, entries] of editorsToReplace) {
-			this.editorService.replaceEditors(entries.map(editor => {
-				let replacement: EditorInput | IResourceEditorInput;
-				if (possibleEditors.defaultEditor) {
-					const viewType = possibleEditors.defaultEditor.id;
-					replacement = CustomEditorInput.create(this.instantiationService, { resource: newResource, viewType, webviewTitle: undefined, preferredName: undefined, iconPath: undefined }, group);
-				} else {
-					replacement = { resource: newResource, options: { override: DEFAULT_EDITOR_ASSOCIATION.id } };
-				}
-
-				return {
-					editor,
-					replacement,
-					options: {
-						preserveFocus: true,
+			this.editorService.replaceEditors(
+				entries.map(editor => {
+					let replacement: EditorInput | IResourceEditorInput;
+					if (possibleEditors.defaultEditor) {
+						const viewType = possibleEditors.defaultEditor.id;
+						replacement = CustomEditorInput.create(
+							this.instantiationService,
+							{ resource: newResource, viewType, webviewTitle: undefined, preferredName: undefined, iconPath: undefined },
+							group
+						);
+					} else {
+						replacement = { resource: newResource, options: { override: DEFAULT_EDITOR_ASSOCIATION.id } };
 					}
-				};
-			}), group);
+
+					return {
+						editor,
+						replacement,
+						options: {
+							preserveFocus: true
+						}
+					};
+				}),
+				group
+			);
 		}
 	}
 }

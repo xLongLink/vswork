@@ -39,14 +39,35 @@ import { ChatDropdownPillActionViewItem, ChatPillSingleEntry, createChatSectionP
 import { ChatResourcePillActionViewItem } from '../../browser/chatResourcePill.js';
 import { createChatImageHoverContent } from '../../browser/chatImagePreview.js';
 import { ChatPillHoverCache, createChatPillHover, type IChatPillHoverContent } from '../../browser/chatPillHover.js';
-import { ChatPillsRow, ChatPillsWidget, createChatPillImagePreview, createChatPillMediaPreview, getChatPillEntryHoverContents, getChatPillLocationHover, getChatReferencePillPresentation, type ChatPillsCompactMode, type IChatPill, type IChatPillEntry, type IChatPillSection, withChatPillHoverLabel } from '../../browser/chatPills.js';
+import {
+	ChatPillsRow,
+	ChatPillsWidget,
+	createChatPillImagePreview,
+	createChatPillMediaPreview,
+	getChatPillEntryHoverContents,
+	getChatPillLocationHover,
+	getChatReferencePillPresentation,
+	type ChatPillsCompactMode,
+	type IChatPill,
+	type IChatPillEntry,
+	type IChatPillSection,
+	withChatPillHoverLabel
+} from '../../browser/chatPills.js';
 import { DEFAULT_LABELS_CONTAINER, ResourceLabels } from '../../browser/labels.js';
 import { workbenchInstantiationService } from './workbenchTestServices.js';
 
-const getDropdownPillHoverContents = Reflect.get(ChatDropdownPillActionViewItem.prototype, 'getHoverContents') as (this: ChatDropdownPillActionViewItem) => IManagedHoverContent;
-const getDropdownPillHoverOptions = Reflect.get(ChatDropdownPillActionViewItem.prototype, 'getHoverOptions') as (this: ChatDropdownPillActionViewItem) => IManagedHoverOptions | undefined;
-const getDropdownPillItems = Reflect.get(ChatDropdownPillActionViewItem.prototype, '_getDropdownItems') as (this: ChatDropdownPillActionViewItem) => IActionListItem<IChatPillEntry>[];
-const getResourcePillHoverOptions = Reflect.get(ChatResourcePillActionViewItem.prototype, 'getHoverOptions') as (this: ChatResourcePillActionViewItem) => IManagedHoverOptions | undefined;
+const getDropdownPillHoverContents = Reflect.get(ChatDropdownPillActionViewItem.prototype, 'getHoverContents') as (
+	this: ChatDropdownPillActionViewItem
+) => IManagedHoverContent;
+const getDropdownPillHoverOptions = Reflect.get(ChatDropdownPillActionViewItem.prototype, 'getHoverOptions') as (
+	this: ChatDropdownPillActionViewItem
+) => IManagedHoverOptions | undefined;
+const getDropdownPillItems = Reflect.get(ChatDropdownPillActionViewItem.prototype, '_getDropdownItems') as (
+	this: ChatDropdownPillActionViewItem
+) => IActionListItem<IChatPillEntry>[];
+const getResourcePillHoverOptions = Reflect.get(ChatResourcePillActionViewItem.prototype, 'getHoverOptions') as (
+	this: ChatResourcePillActionViewItem
+) => IManagedHoverOptions | undefined;
 
 suite('ChatPills', () => {
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
@@ -67,8 +88,8 @@ suite('ChatPills', () => {
 						preserveLabelOnRefresh: title !== undefined,
 						ariaLabel: `Open ${typeLabel} #123${title ? ': Live title' : ''}`,
 						dropdownAriaLabel: `#123, Open ${typeLabel}${title ? ': Live title' : ''}`,
-						ariaDescription: undefined,
-					},
+						ariaDescription: undefined
+					}
 				});
 			});
 		}
@@ -76,15 +97,18 @@ suite('ChatPills', () => {
 		test(`${kind} enriches a recorded title without changing identity`, () => {
 			const initial = getChatReferencePillPresentation(kind, '#123', undefined, 'Recorded title').entry;
 			const resolved = getChatReferencePillPresentation(kind, '#123', 'Live title', 'Recorded title').entry;
-			assert.deepStrictEqual({
-				labels: [initial.label, resolved.label],
-				identity: [initial, resolved].map(entry => ({ badge: entry.badge, badgeBeforeLabel: entry.badgeBeforeLabel, pillLabel: entry.pillLabel })),
-				preserveLabelOnRefresh: [initial.preserveLabelOnRefresh, resolved.preserveLabelOnRefresh],
-			}, {
-				labels: ['Recorded title', 'Live title'],
-				identity: Array.from({ length: 2 }, () => ({ badge: '#123', badgeBeforeLabel: true, pillLabel: '#123' })),
-				preserveLabelOnRefresh: [false, true],
-			});
+			assert.deepStrictEqual(
+				{
+					labels: [initial.label, resolved.label],
+					identity: [initial, resolved].map(entry => ({ badge: entry.badge, badgeBeforeLabel: entry.badgeBeforeLabel, pillLabel: entry.pillLabel })),
+					preserveLabelOnRefresh: [initial.preserveLabelOnRefresh, resolved.preserveLabelOnRefresh]
+				},
+				{
+					labels: ['Recorded title', 'Live title'],
+					identity: Array.from({ length: 2 }, () => ({ badge: '#123', badgeBeforeLabel: true, pillLabel: '#123' })),
+					preserveLabelOnRefresh: [false, true]
+				}
+			);
 		});
 
 		test(`${kind} replaces a generic URL description with reference semantics`, () => {
@@ -92,13 +116,16 @@ suite('ChatPills', () => {
 			const entry: Pick<IChatPillEntry, 'ariaLabel' | 'ariaDescription'> = { ariaDescription: url };
 			Object.assign(entry, getChatReferencePillPresentation(kind, '#123', undefined, 'Recorded title').entry);
 
-			assert.deepStrictEqual({
-				ariaLabel: entry.ariaLabel,
-				ariaDescription: entry.ariaDescription,
-			}, {
-				ariaLabel: `Open ${typeLabel} #123: Recorded title`,
-				ariaDescription: undefined,
-			});
+			assert.deepStrictEqual(
+				{
+					ariaLabel: entry.ariaLabel,
+					ariaDescription: entry.ariaDescription
+				},
+				{
+					ariaLabel: `Open ${typeLabel} #123: Recorded title`,
+					ariaDescription: undefined
+				}
+			);
 		});
 	}
 
@@ -111,22 +138,26 @@ suite('ChatPills', () => {
 				show: (_user, _preview, _items, _delegate, _anchor, _container, _actions, _accessibility, options) => {
 					placement = { preferred: options?.preferredAnchorPosition, fixed: options?.anchorPosition };
 				},
-				hide: () => { },
+				hide: () => {}
 			});
 			const action = store.add(new Action('references', 'References'));
-			const sections = constObservable<readonly IChatPillSection[]>([{
-				title: 'References',
-				entries: [{ id: 'reference', label: 'Reference', open: () => { } }],
-			}]);
-			const viewItem = store.add(instantiationService.createInstance(ChatDropdownPillActionViewItem, action, {}, sections, {
-				widgetId: 'references',
-				icon: Codicon.references,
-				title: 'References',
-				summaryLabel: count => `${count} References`,
-				summaryAriaLabel: count => `Show ${count} references`,
-				singleEntry: ChatPillSingleEntry.Summary,
-				preferredAnchorPosition,
-			}));
+			const sections = constObservable<readonly IChatPillSection[]>([
+				{
+					title: 'References',
+					entries: [{ id: 'reference', label: 'Reference', open: () => {} }]
+				}
+			]);
+			const viewItem = store.add(
+				instantiationService.createInstance(ChatDropdownPillActionViewItem, action, {}, sections, {
+					widgetId: 'references',
+					icon: Codicon.references,
+					title: 'References',
+					summaryLabel: count => `${count} References`,
+					summaryAriaLabel: count => `Show ${count} references`,
+					singleEntry: ChatPillSingleEntry.Summary,
+					preferredAnchorPosition
+				})
+			);
 			const container = mainWindow.document.createElement('div');
 			mainWindow.document.body.appendChild(container);
 			store.add(toDisposable(() => container.remove()));
@@ -138,7 +169,7 @@ suite('ChatPills', () => {
 		assert.deepStrictEqual(actual, [
 			{ preferred: undefined, fixed: undefined },
 			{ preferred: AnchorPosition.ABOVE, fixed: undefined },
-			{ preferred: AnchorPosition.BELOW, fixed: undefined },
+			{ preferred: AnchorPosition.BELOW, fixed: undefined }
 		]);
 	});
 
@@ -146,27 +177,47 @@ suite('ChatPills', () => {
 		const instantiationService = workbenchInstantiationService(undefined, store);
 		const pillWindowContainer = mainWindow.document.createElement('div');
 		const focusedWindowContainer = mainWindow.document.createElement('div');
-		instantiationService.stub(ILayoutService, upcastPartial<ILayoutService>({
-			get activeContainer() { return focusedWindowContainer; },
-			getContainer: window => window === mainWindow ? pillWindowContainer : focusedWindowContainer,
-		}));
+		instantiationService.stub(
+			ILayoutService,
+			upcastPartial<ILayoutService>({
+				get activeContainer() {
+					return focusedWindowContainer;
+				},
+				getContainer: window => (window === mainWindow ? pillWindowContainer : focusedWindowContainer)
+			})
+		);
 		let shownIn: HTMLElement | undefined;
 		instantiationService.stub(IActionWidgetService, {
 			isVisible: false,
-			show: (_user, _preview, _items, _delegate, _anchor, container) => { shownIn = container; },
-			hide: () => { },
+			show: (_user, _preview, _items, _delegate, _anchor, container) => {
+				shownIn = container;
+			},
+			hide: () => {}
 		});
 		const action = store.add(new Action('references', 'References'));
-		const viewItem = store.add(instantiationService.createInstance(ChatDropdownPillActionViewItem, action, {}, constObservable<readonly IChatPillSection[]>([{
-			title: 'References',
-			entries: [{ id: 'first', label: 'First', open: () => { } }, { id: 'second', label: 'Second', open: () => { } }],
-		}]), {
-			widgetId: 'references',
-			icon: Codicon.references,
-			title: 'References',
-			summaryLabel: count => `${count} References`,
-			summaryAriaLabel: count => `Show ${count} references`,
-		}));
+		const viewItem = store.add(
+			instantiationService.createInstance(
+				ChatDropdownPillActionViewItem,
+				action,
+				{},
+				constObservable<readonly IChatPillSection[]>([
+					{
+						title: 'References',
+						entries: [
+							{ id: 'first', label: 'First', open: () => {} },
+							{ id: 'second', label: 'Second', open: () => {} }
+						]
+					}
+				]),
+				{
+					widgetId: 'references',
+					icon: Codicon.references,
+					title: 'References',
+					summaryLabel: count => `${count} References`,
+					summaryAriaLabel: count => `Show ${count} references`
+				}
+			)
+		);
 		const container = mainWindow.document.createElement('div');
 		mainWindow.document.body.appendChild(container);
 		store.add(toDisposable(() => container.remove()));
@@ -183,27 +234,39 @@ suite('ChatPills', () => {
 		let items: readonly IActionListItem<IChatPillEntry>[] = [];
 		instantiationService.stub(IActionWidgetService, {
 			isVisible: false,
-			show: (_user, _preview, shownItems) => { items = shownItems as readonly IActionListItem<IChatPillEntry>[]; },
-			hide: () => { },
+			show: (_user, _preview, shownItems) => {
+				items = shownItems as readonly IActionListItem<IChatPillEntry>[];
+			},
+			hide: () => {}
 		});
 		const action = store.add(new Action('references', 'References'));
 		const entries = Array.from({ length: 8 }, (_, index): IChatPillEntry => ({
 			id: `reference-${index}`,
 			label: `Reference ${index}`,
 			prefetch: () => prefetched.push(`reference-${index}`),
-			open: () => { },
+			open: () => {}
 		}));
-		const viewItem = store.add(instantiationService.createInstance(ChatDropdownPillActionViewItem, action, {}, constObservable([{
-			title: 'References',
-			entries,
-		}]), {
-			widgetId: 'references',
-			icon: Codicon.references,
-			title: 'References',
-			summaryLabel: count => `${count} References`,
-			summaryAriaLabel: count => `Show ${count} references`,
-			singleEntry: ChatPillSingleEntry.Summary,
-		}));
+		const viewItem = store.add(
+			instantiationService.createInstance(
+				ChatDropdownPillActionViewItem,
+				action,
+				{},
+				constObservable([
+					{
+						title: 'References',
+						entries
+					}
+				]),
+				{
+					widgetId: 'references',
+					icon: Codicon.references,
+					title: 'References',
+					summaryLabel: count => `${count} References`,
+					summaryAriaLabel: count => `Show ${count} references`,
+					singleEntry: ChatPillSingleEntry.Summary
+				}
+			)
+		);
 		const container = mainWindow.document.createElement('div');
 		mainWindow.document.body.appendChild(container);
 		store.add(toDisposable(() => container.remove()));
@@ -216,48 +279,77 @@ suite('ChatPills', () => {
 			}
 		}
 
-		assert.deepStrictEqual({ initial, prefetched }, {
-			initial: [
-				'reference-0',
-				'reference-1',
-				'reference-2',
-				'reference-3',
-				'reference-4',
-			], prefetched: entries.map(entry => entry.id)
-		});
+		assert.deepStrictEqual(
+			{ initial, prefetched },
+			{
+				initial: ['reference-0', 'reference-1', 'reference-2', 'reference-3', 'reference-4'],
+				prefetched: entries.map(entry => entry.id)
+			}
+		);
 	});
 
 	test('fills missing reference titles and refreshes status icons while keeping resolved labels stable until reopening', () => {
 		const instantiationService = workbenchInstantiationService(undefined, store);
 		let items: readonly IActionListItem<IChatPillEntry>[] = [];
 		let accessibleLabel: string | undefined;
-		let onHide = () => { };
+		let onHide = () => {};
 		let visible = false;
-		instantiationService.stub(IActionWidgetService, upcastPartial<IActionWidgetService>({
-			get isVisible() { return visible; },
-			show: (_user, _preview, shownItems, delegate, _anchor, _container, _actions, accessibility) => {
-				visible = true;
-				items = shownItems as readonly IActionListItem<IChatPillEntry>[];
-				onHide = delegate.onHide;
-				const label = accessibility?.getAriaLabel?.(shownItems[1]);
-				accessibleLabel = typeof label === 'string' ? label : undefined;
-			},
-			updateItems: shownItems => { items = shownItems as readonly IActionListItem<IChatPillEntry>[]; },
-			hide: () => { visible = false; onHide(); },
-		}));
+		instantiationService.stub(
+			IActionWidgetService,
+			upcastPartial<IActionWidgetService>({
+				get isVisible() {
+					return visible;
+				},
+				show: (_user, _preview, shownItems, delegate, _anchor, _container, _actions, accessibility) => {
+					visible = true;
+					items = shownItems as readonly IActionListItem<IChatPillEntry>[];
+					onHide = delegate.onHide;
+					const label = accessibility?.getAriaLabel?.(shownItems[1]);
+					accessibleLabel = typeof label === 'string' ? label : undefined;
+				},
+				updateItems: shownItems => {
+					items = shownItems as readonly IActionListItem<IChatPillEntry>[];
+				},
+				hide: () => {
+					visible = false;
+					onHide();
+				}
+			})
+		);
 		const sections = observableValue<readonly IChatPillSection[]>('references', []);
-		const update = (label: string, resolved: boolean, icon = Codicon.gitPullRequest) => sections.set([{
-			title: 'References', entries: [{
-				id: 'reference', label, icon, ariaLabel: `Open ${label}`, badge: '#123', badgeBeforeLabel: true, preserveLabelOnRefresh: resolved, open: () => { },
-			}],
-		}], undefined);
+		const update = (label: string, resolved: boolean, icon = Codicon.gitPullRequest) =>
+			sections.set(
+				[
+					{
+						title: 'References',
+						entries: [
+							{
+								id: 'reference',
+								label,
+								icon,
+								ariaLabel: `Open ${label}`,
+								badge: '#123',
+								badgeBeforeLabel: true,
+								preserveLabelOnRefresh: resolved,
+								open: () => {}
+							}
+						]
+					}
+				],
+				undefined
+			);
 		update('Pull Request', false);
 		const action = store.add(new Action('references', 'References'));
-		const viewItem = store.add(instantiationService.createInstance(ChatDropdownPillActionViewItem, action, {}, sections, {
-			widgetId: 'references', icon: Codicon.references, title: 'References',
-			summaryLabel: count => `${count} References`, summaryAriaLabel: count => `Show ${count} references`,
-			singleEntry: ChatPillSingleEntry.Summary,
-		}));
+		const viewItem = store.add(
+			instantiationService.createInstance(ChatDropdownPillActionViewItem, action, {}, sections, {
+				widgetId: 'references',
+				icon: Codicon.references,
+				title: 'References',
+				summaryLabel: count => `${count} References`,
+				summaryAriaLabel: count => `Show ${count} references`,
+				singleEntry: ChatPillSingleEntry.Summary
+			})
+		);
 		const container = mainWindow.document.createElement('div');
 		mainWindow.document.body.appendChild(container);
 		store.add(toDisposable(() => container.remove()));
@@ -277,52 +369,87 @@ suite('ChatPills', () => {
 		const reopenedIcon = items[1].group?.icon?.id;
 		update('Pull Request', false);
 		update('Recovered title', true);
-		assert.deepStrictEqual({ initial, resolved, refreshed, refreshedIcon, accessibleWhileOpen, reopened, reopenedIcon, accessibleLabel, recovered: items[1].label }, {
-			initial: 'Pull Request', resolved: 'Resolved title', refreshed: 'Resolved title',
-			refreshedIcon: 'git-pull-request-done',
-			accessibleWhileOpen: 'Open Resolved title',
-			reopened: 'Renamed title', reopenedIcon: 'git-pull-request-done', accessibleLabel: '#123, Open Renamed title',
-			recovered: 'Recovered title',
-		});
+		assert.deepStrictEqual(
+			{ initial, resolved, refreshed, refreshedIcon, accessibleWhileOpen, reopened, reopenedIcon, accessibleLabel, recovered: items[1].label },
+			{
+				initial: 'Pull Request',
+				resolved: 'Resolved title',
+				refreshed: 'Resolved title',
+				refreshedIcon: 'git-pull-request-done',
+				accessibleWhileOpen: 'Open Resolved title',
+				reopened: 'Renamed title',
+				reopenedIcon: 'git-pull-request-done',
+				accessibleLabel: '#123, Open Renamed title',
+				recovered: 'Recovered title'
+			}
+		);
 	});
 
 	test('shell-style dropdowns prefer opening upward and route row activation to live details', () => {
 		const instantiationService = workbenchInstantiationService(undefined, store);
 		let options: IActionListOptions | undefined;
 		let opensDetails: boolean | undefined;
-		instantiationService.stub(IActionWidgetService, new class extends mock<IActionWidgetService>() {
-			override get isVisible(): boolean { return false; }
-			override show<T>(_user: string, _preview: boolean, items: readonly IActionListItem<T>[], _delegate: IActionListDelegate<T>, _anchor: HTMLElement | StandardMouseEvent | IAnchor, _container: HTMLElement | undefined, _actions?: readonly IAction[], _accessibility?: Partial<IListAccessibilityProvider<IActionListItem<T>>>, listOptions?: IActionListOptions): void {
-				options = listOptions;
-				opensDetails = items[1].openSubmenuOnClick;
-			}
-			override hide(): void { }
-		}());
+		instantiationService.stub(
+			IActionWidgetService,
+			new (class extends mock<IActionWidgetService>() {
+				override get isVisible(): boolean {
+					return false;
+				}
+				override show<T>(
+					_user: string,
+					_preview: boolean,
+					items: readonly IActionListItem<T>[],
+					_delegate: IActionListDelegate<T>,
+					_anchor: HTMLElement | StandardMouseEvent | IAnchor,
+					_container: HTMLElement | undefined,
+					_actions?: readonly IAction[],
+					_accessibility?: Partial<IListAccessibilityProvider<IActionListItem<T>>>,
+					listOptions?: IActionListOptions
+				): void {
+					options = listOptions;
+					opensDetails = items[1].openSubmenuOnClick;
+				}
+				override hide(): void {}
+			})()
+		);
 		const action = store.add(new Action('shells', 'Background Shells'));
-		const view = store.add(instantiationService.createInstance(ChatDropdownPillActionViewItem, action, {}, constObservable([{
-			title: 'Active background shells',
-			entries: [{ id: 'shell', label: 'Run tests', hover: { content: 'details', expandable: true }, open: () => { } }],
-		}]), {
-			widgetId: 'shells',
-			icon: Codicon.terminal,
-			title: 'Background Shells',
-			summaryLabel: count => `${count} Background Shells`,
-			summaryAriaLabel: count => `Show ${count} background shells`,
-			singleEntry: ChatPillSingleEntry.Summary,
-			preferredAnchorPosition: AnchorPosition.ABOVE,
-			openHoverOnSelect: true,
-		}));
+		const view = store.add(
+			instantiationService.createInstance(
+				ChatDropdownPillActionViewItem,
+				action,
+				{},
+				constObservable([
+					{
+						title: 'Active background shells',
+						entries: [{ id: 'shell', label: 'Run tests', hover: { content: 'details', expandable: true }, open: () => {} }]
+					}
+				]),
+				{
+					widgetId: 'shells',
+					icon: Codicon.terminal,
+					title: 'Background Shells',
+					summaryLabel: count => `${count} Background Shells`,
+					summaryAriaLabel: count => `Show ${count} background shells`,
+					singleEntry: ChatPillSingleEntry.Summary,
+					preferredAnchorPosition: AnchorPosition.ABOVE,
+					openHoverOnSelect: true
+				}
+			)
+		);
 		const container = mainWindow.document.createElement('div');
 		mainWindow.document.body.appendChild(container);
 		store.add(toDisposable(() => container.remove()));
 		view.render(container);
 		container.querySelector<HTMLElement>('.chat-pill-button')!.click();
 
-		assert.deepStrictEqual({ preferred: options?.preferredAnchorPosition, fixed: options?.anchorPosition, opensDetails }, {
-			preferred: AnchorPosition.ABOVE,
-			fixed: undefined,
-			opensDetails: true,
-		});
+		assert.deepStrictEqual(
+			{ preferred: options?.preferredAnchorPosition, fixed: options?.anchorPosition, opensDetails },
+			{
+				preferred: AnchorPosition.ABOVE,
+				fixed: undefined,
+				opensDetails: true
+			}
+		);
 	});
 
 	test('keeps an empty compact pill row keyboard-accessible', async () => {
@@ -332,10 +459,12 @@ suite('ChatPills', () => {
 		disposables.add(toDisposable(() => row.element.remove()));
 		let contextMenuRequests = 0;
 		let contextMenuTarget: HTMLElement | undefined;
-		disposables.add(row.onDidRequestContextMenu(target => {
-			contextMenuRequests++;
-			contextMenuTarget = target;
-		}));
+		disposables.add(
+			row.onDidRequestContextMenu(target => {
+				contextMenuRequests++;
+				contextMenuTarget = target;
+			})
+		);
 
 		row.setEmpty(true, 'Configure Session Status Pills');
 		const event = new mainWindow.KeyboardEvent('keydown', { bubbles: true });
@@ -351,7 +480,7 @@ suite('ChatPills', () => {
 			tabIndex: row.content.tabIndex,
 			contextMenuRequests,
 			focused: mainWindow.document.activeElement === row.content,
-			contextTarget: contextMenuTarget === row.content,
+			contextTarget: contextMenuTarget === row.content
 		};
 		const pill = mainWindow.document.createElement('button');
 		row.content.appendChild(pill);
@@ -359,40 +488,52 @@ suite('ChatPills', () => {
 		row.restoreFocus(() => [pill]);
 		await timeout(0);
 
-		assert.deepStrictEqual({
-			emptyState,
-			restored: {
-				role: row.content.getAttribute('role'),
-				ariaLabel: row.content.getAttribute('aria-label'),
-				ariaHasPopup: row.content.getAttribute('aria-haspopup'),
-				tabIndex: row.content.getAttribute('tabindex'),
-				pillFocused: mainWindow.document.activeElement === pill,
+		assert.deepStrictEqual(
+			{
+				emptyState,
+				restored: {
+					role: row.content.getAttribute('role'),
+					ariaLabel: row.content.getAttribute('aria-label'),
+					ariaHasPopup: row.content.getAttribute('aria-haspopup'),
+					tabIndex: row.content.getAttribute('tabindex'),
+					pillFocused: mainWindow.document.activeElement === pill
+				}
 			},
-		}, {
-			emptyState: {
-				compact: true,
-				role: 'button',
-				ariaLabel: 'Configure Session Status Pills',
-				ariaHasPopup: 'menu',
-				tabIndex: 0,
-				contextMenuRequests: 1,
-				focused: true,
-				contextTarget: true,
-			},
-			restored: {
-				role: null,
-				ariaLabel: null,
-				ariaHasPopup: null,
-				tabIndex: null,
-				pillFocused: true,
-			},
-		});
+			{
+				emptyState: {
+					compact: true,
+					role: 'button',
+					ariaLabel: 'Configure Session Status Pills',
+					ariaHasPopup: 'menu',
+					tabIndex: 0,
+					contextMenuRequests: 1,
+					focused: true,
+					contextTarget: true
+				},
+				restored: {
+					role: null,
+					ariaLabel: null,
+					ariaHasPopup: null,
+					tabIndex: null,
+					pillFocused: true
+				}
+			}
+		);
 
 		disposables.dispose();
 	});
 
 	test('shared image previews preserve intrinsic aspect ratio without a fixed-height surface', () => {
-		const preview = createChatImageHoverContent(URI.file('/repo/design.png'), '/repo/design.png', new Uint8Array(), 'test-preview', undefined, () => { }, undefined, 'Preview');
+		const preview = createChatImageHoverContent(
+			URI.file('/repo/design.png'),
+			'/repo/design.png',
+			new Uint8Array(),
+			'test-preview',
+			undefined,
+			() => {},
+			undefined,
+			'Preview'
+		);
 		store.add(preview.disposable);
 		mainWindow.document.body.appendChild(preview.element);
 		store.add(toDisposable(() => preview.element.remove()));
@@ -404,25 +545,28 @@ suite('ChatPills', () => {
 		const captionStyle = mainWindow.getComputedStyle(caption);
 		const hoverStyle = mainWindow.getComputedStyle(preview.element);
 
-		assert.deepStrictEqual({
-			contentDrivenHeight: containerStyle.height === imageStyle.height,
-			fixedHeightRemoved: containerStyle.height !== '240px',
-			captionElement: caption.tagName,
-			captionUsesHoverForeground: captionStyle.color === hoverStyle.color,
-			captionWraps: captionStyle.whiteSpace === 'normal' && captionStyle.overflowWrap === 'anywhere',
-			imageMaxHeight: imageStyle.maxHeight,
-			imageMinHeight: imageStyle.minHeight,
-			imageObjectFit: imageStyle.objectFit,
-		}, {
-			contentDrivenHeight: true,
-			fixedHeightRemoved: true,
-			captionElement: 'DIV',
-			captionUsesHoverForeground: true,
-			captionWraps: true,
-			imageMaxHeight: '350px',
-			imageMinHeight: '0px',
-			imageObjectFit: 'contain',
-		});
+		assert.deepStrictEqual(
+			{
+				contentDrivenHeight: containerStyle.height === imageStyle.height,
+				fixedHeightRemoved: containerStyle.height !== '240px',
+				captionElement: caption.tagName,
+				captionUsesHoverForeground: captionStyle.color === hoverStyle.color,
+				captionWraps: captionStyle.whiteSpace === 'normal' && captionStyle.overflowWrap === 'anywhere',
+				imageMaxHeight: imageStyle.maxHeight,
+				imageMinHeight: imageStyle.minHeight,
+				imageObjectFit: imageStyle.objectFit
+			},
+			{
+				contentDrivenHeight: true,
+				fixedHeightRemoved: true,
+				captionElement: 'DIV',
+				captionUsesHoverForeground: true,
+				captionWraps: true,
+				imageMaxHeight: '350px',
+				imageMinHeight: '0px',
+				imageObjectFit: 'contain'
+			}
+		);
 	});
 
 	test('shared image previews show an image at once, and still report its load, when it is previewed again', async () => {
@@ -442,13 +586,16 @@ suite('ChatPills', () => {
 		const second = preview();
 		await second.loaded;
 
-		assert.deepStrictEqual({
-			firstSourceAtOnce: first.sourceAtOnce,
-			secondSharesFirstSource: second.sourceAtOnce === first.image.src,
-		}, {
-			firstSourceAtOnce: null,
-			secondSharesFirstSource: true,
-		});
+		assert.deepStrictEqual(
+			{
+				firstSourceAtOnce: first.sourceAtOnce,
+				secondSharesFirstSource: second.sourceAtOnce === first.image.src
+			},
+			{
+				firstSourceAtOnce: null,
+				secondSharesFirstSource: true
+			}
+		);
 	});
 
 	test('maps image previews to rich row and inline hover content', () => {
@@ -463,47 +610,52 @@ suite('ChatPills', () => {
 			imagePreview: { resource, mimeType: 'image/png' },
 			ariaDescription: 'design.png',
 			hoverActions: [disposables.add(new Action('copyRelativePath', 'Copy Relative Path'))],
-			open: () => { },
+			open: () => {}
 		};
 		const sections = constObservable<readonly IChatPillSection[]>([{ title: 'Images', entries: [entry] }]);
-		const viewItem = disposables.add(instantiationService.createInstance(ChatDropdownPillActionViewItem, action, {}, sections, {
-			widgetId: 'references',
-			icon: Codicon.references,
-			title: 'References',
-			summaryLabel: count => `${count} References`,
-			summaryAriaLabel: count => `Show ${count} references`,
-			singleEntry: ChatPillSingleEntry.Summary,
-		}));
+		const viewItem = disposables.add(
+			instantiationService.createInstance(ChatDropdownPillActionViewItem, action, {}, sections, {
+				widgetId: 'references',
+				icon: Codicon.references,
+				title: 'References',
+				summaryLabel: count => `${count} References`,
+				summaryAriaLabel: count => `Show ${count} references`,
+				singleEntry: ChatPillSingleEntry.Summary
+			})
+		);
 		const mappedEntry = getDropdownPillItems.call(viewItem)[1];
 		const firstContent = typeof mappedEntry.hover?.content === 'function' ? mappedEntry.hover.content() : undefined;
 		const refreshedMappedEntry = getDropdownPillItems.call(viewItem)[1];
 		const refreshedContent = typeof refreshedMappedEntry.hover?.content === 'function' ? refreshedMappedEntry.hover.content() : undefined;
 
-		assert.deepStrictEqual({
-			sameHover: mappedEntry.hover === refreshedMappedEntry.hover,
-			sameContent: firstContent === refreshedContent,
-			contentType: typeof mappedEntry.hover?.content,
-			contentOwnsPadding: mappedEntry.hover?.contentOwnsPadding,
-			hasDisposable: !!mappedEntry.hover?.disposable,
-			hasCandidateDisposer: !!mappedEntry.hover?.disposeContent,
-			expandable: mappedEntry.hover?.expandable,
-			showIndicator: mappedEntry.hover?.showIndicator,
-			tabThroughPanel: mappedEntry.hover?.tabThroughPanel,
-			alignToAnchorTop: mappedEntry.hover?.alignToAnchorTop,
-			preserveVerticalPosition: mappedEntry.hover?.preserveVerticalPosition,
-		}, {
-			sameHover: true,
-			sameContent: true,
-			contentType: 'function',
-			contentOwnsPadding: true,
-			hasDisposable: true,
-			hasCandidateDisposer: true,
-			expandable: true,
-			showIndicator: false,
-			tabThroughPanel: true,
-			alignToAnchorTop: true,
-			preserveVerticalPosition: true,
-		});
+		assert.deepStrictEqual(
+			{
+				sameHover: mappedEntry.hover === refreshedMappedEntry.hover,
+				sameContent: firstContent === refreshedContent,
+				contentType: typeof mappedEntry.hover?.content,
+				contentOwnsPadding: mappedEntry.hover?.contentOwnsPadding,
+				hasDisposable: !!mappedEntry.hover?.disposable,
+				hasCandidateDisposer: !!mappedEntry.hover?.disposeContent,
+				expandable: mappedEntry.hover?.expandable,
+				showIndicator: mappedEntry.hover?.showIndicator,
+				tabThroughPanel: mappedEntry.hover?.tabThroughPanel,
+				alignToAnchorTop: mappedEntry.hover?.alignToAnchorTop,
+				preserveVerticalPosition: mappedEntry.hover?.preserveVerticalPosition
+			},
+			{
+				sameHover: true,
+				sameContent: true,
+				contentType: 'function',
+				contentOwnsPadding: true,
+				hasDisposable: true,
+				hasCandidateDisposer: true,
+				expandable: true,
+				showIndicator: false,
+				tabThroughPanel: true,
+				alignToAnchorTop: true,
+				preserveVerticalPosition: true
+			}
+		);
 		mappedEntry.hover?.disposable?.dispose();
 
 		disposables.dispose();
@@ -513,9 +665,24 @@ suite('ChatPills', () => {
 		const instantiationService = workbenchInstantiationService(undefined, store);
 		const resourceLabels = store.add(instantiationService.createInstance(ResourceLabels, DEFAULT_LABELS_CONTAINER));
 		const runs: string[] = [];
-		const copy = store.add(new Action('copy', 'Copy Path', undefined, true, async () => { runs.push('copy'); }));
-		const relative = store.add(new Action('relative', 'Copy Relative Path', undefined, true, async () => { runs.push('relative'); }));
-		const remove = withChatPillHoverLabel(store.add(new Action('remove', 'Remove design.png from Session', undefined, true, async () => { runs.push('remove'); })), 'Remove Reference');
+		const copy = store.add(
+			new Action('copy', 'Copy Path', undefined, true, async () => {
+				runs.push('copy');
+			})
+		);
+		const relative = store.add(
+			new Action('relative', 'Copy Relative Path', undefined, true, async () => {
+				runs.push('relative');
+			})
+		);
+		const remove = withChatPillHoverLabel(
+			store.add(
+				new Action('remove', 'Remove design.png from Session', undefined, true, async () => {
+					runs.push('remove');
+				})
+			),
+			'Remove Reference'
+		);
 		const entry: IChatPillEntry = {
 			id: 'design',
 			label: 'design.png',
@@ -523,7 +690,7 @@ suite('ChatPills', () => {
 			toolbarActions: [copy],
 			hoverActions: [relative],
 			promotedAction: remove,
-			open: () => { },
+			open: () => {}
 		};
 		const action = store.add(new Action('references', 'References'));
 		const viewItem = store.add(instantiationService.createInstance(ChatResourcePillActionViewItem, action, {}, constObservable(entry), resourceLabels));
@@ -532,15 +699,18 @@ suite('ChatPills', () => {
 			action.run(mainWindow.document.body);
 		}
 
-		assert.deepStrictEqual({
-			labels: options?.actions?.map(action => action.label),
-			trapFocus: options?.trapFocus,
-			runs,
-		}, {
-			labels: ['Copy Path', 'Copy Relative Path', 'Remove Reference'],
-			trapFocus: true,
-			runs: ['copy', 'relative', 'remove'],
-		});
+		assert.deepStrictEqual(
+			{
+				labels: options?.actions?.map(action => action.label),
+				trapFocus: options?.trapFocus,
+				runs
+			},
+			{
+				labels: ['Copy Path', 'Copy Relative Path', 'Remove Reference'],
+				trapFocus: true,
+				runs: ['copy', 'relative', 'remove']
+			}
+		);
 	});
 
 	test('single resource pills leave hovering to the pill rather than their resource label', () => {
@@ -553,24 +723,33 @@ suite('ChatPills', () => {
 					labelHovers.push(args[2]);
 				}
 				return previous.setupManagedHover(...args);
-			},
+			}
 		});
 		store.add(toDisposable(() => setBaseLayerHoverDelegate(previous)));
 		const instantiationService = workbenchInstantiationService(undefined, store);
 		const resourceLabels = store.add(instantiationService.createInstance(ResourceLabels, DEFAULT_LABELS_CONTAINER));
-		const entry: IChatPillEntry = { id: 'design', label: 'design.png', resource: URI.file('/repo/design.png'), tooltip: '/repo/design.png', open: () => { } };
+		const entry: IChatPillEntry = {
+			id: 'design',
+			label: 'design.png',
+			resource: URI.file('/repo/design.png'),
+			tooltip: '/repo/design.png',
+			open: () => {}
+		};
 		const action = store.add(new Action('artifacts', 'Artifacts'));
 		const viewItem = store.add(instantiationService.createInstance(ChatResourcePillActionViewItem, action, {}, constObservable(entry), resourceLabels));
 		const container = mainWindow.document.createElement('div');
 		viewItem.render(container);
 
-		assert.deepStrictEqual({
-			label: container.querySelector('.monaco-icon-label')?.textContent,
-			labelHovers,
-		}, {
-			label: 'design.png',
-			labelHovers: [],
-		});
+		assert.deepStrictEqual(
+			{
+				label: container.querySelector('.monaco-icon-label')?.textContent,
+				labelHovers
+			},
+			{
+				label: 'design.png',
+				labelHovers: []
+			}
+		);
 	});
 
 	function createVideoFileService(resource: URI) {
@@ -584,7 +763,7 @@ suite('ChatPills', () => {
 			size: 5,
 			readonly: false,
 			locked: false,
-			executable: false,
+			executable: false
 		});
 		return { content, fileService: upcastPartial<IFileService>({ readFile: () => content }) };
 	}
@@ -592,10 +771,18 @@ suite('ChatPills', () => {
 	test('previews videos muted and looping, reading reduced motion each time the hover opens, and releases them on close', async () => {
 		const resource = URI.file('/repo/demo.mp4');
 		const { content, fileService } = createVideoFileService(resource);
-		const entry: IChatPillEntry = { id: 'demo', label: 'demo.mp4', ariaDescription: '~/repo/demo.mp4', videoPreview: { resource, mimeType: 'video/mp4' }, open: () => { } };
+		const entry: IChatPillEntry = {
+			id: 'demo',
+			label: 'demo.mp4',
+			ariaDescription: '~/repo/demo.mp4',
+			videoPreview: { resource, mimeType: 'video/mp4' },
+			open: () => {}
+		};
 		let motionReduced = false;
 		// The pill caches its hover content, so the preference must be read when the hover opens, not when it is cached.
-		const hover = getChatPillEntryHoverContents(entry, fileService, new WeakMap(), { isMotionReduced: () => motionReduced }) as { element: (token: CancellationToken) => HTMLElement };
+		const hover = getChatPillEntryHoverContents(entry, fileService, new WeakMap(), { isMotionReduced: () => motionReduced }) as {
+			element: (token: CancellationToken) => HTMLElement;
+		};
 		const playingOpen = store.add(new CancellationTokenSource());
 		const playingElement = hover.element(playingOpen.token);
 		motionReduced = true;
@@ -605,17 +792,27 @@ suite('ChatPills', () => {
 		await content;
 		const describe = (element: HTMLElement) => {
 			const video = element.querySelector('video');
-			return video && {
-				muted: video.muted,
-				loop: video.loop,
-				autoplay: video.autoplay,
-				controls: video.controls,
-				ariaLabel: video.getAttribute('aria-label'),
-				blobSource: video.src.startsWith('blob:'),
-				location: element.querySelector('.chat-image-hover-location')?.textContent,
-			};
+			return (
+				video && {
+					muted: video.muted,
+					loop: video.loop,
+					autoplay: video.autoplay,
+					controls: video.controls,
+					ariaLabel: video.getAttribute('aria-label'),
+					blobSource: video.src.startsWith('blob:'),
+					location: element.querySelector('.chat-image-hover-location')?.textContent
+				}
+			);
 		};
-		const playingVideo = { muted: true, loop: true, autoplay: true, controls: false, ariaLabel: 'Preview of demo.mp4', blobSource: true, location: '~/repo/demo.mp4' };
+		const playingVideo = {
+			muted: true,
+			loop: true,
+			autoplay: true,
+			controls: false,
+			ariaLabel: 'Preview of demo.mp4',
+			blobSource: true,
+			location: '~/repo/demo.mp4'
+		};
 		const stillVideo = { ...playingVideo, autoplay: false, controls: true };
 		const shown = [describe(playingElement), describe(stillElement)];
 		const tabbableWhileShown = still.getTabbableElements?.().map(element => element.tagName);
@@ -623,39 +820,55 @@ suite('ChatPills', () => {
 		stillOpen.cancel();
 		store.add(still.disposable).dispose();
 
-		assert.deepStrictEqual({
-			shown,
-			tabbableWhileShown,
-			tabbableAfterClose: still.getTabbableElements?.().length,
-			sourceAfterClose: still.element.querySelector('video')?.hasAttribute('src'),
-		}, {
-			shown: [playingVideo, stillVideo],
-			tabbableWhileShown: ['VIDEO'],
-			tabbableAfterClose: 0,
-			sourceAfterClose: false,
-		});
+		assert.deepStrictEqual(
+			{
+				shown,
+				tabbableWhileShown,
+				tabbableAfterClose: still.getTabbableElements?.().length,
+				sourceAfterClose: still.element.querySelector('video')?.hasAttribute('src')
+			},
+			{
+				shown: [playingVideo, stillVideo],
+				tabbableWhileShown: ['VIDEO'],
+				tabbableAfterClose: 0,
+				sourceAfterClose: false
+			}
+		);
 	});
 
-	test('lets keyboard users reach a still video\'s controls from its dropdown row, including after the row is rebuilt', async () => {
+	test(`lets keyboard users reach a still video's controls from its dropdown row, including after the row is rebuilt`, async () => {
 		const resource = URI.file('/repo/demo.mp4');
 		const { content, fileService } = createVideoFileService(resource);
 		const instantiationService = workbenchInstantiationService(undefined, store);
 		instantiationService.stub(IFileService, fileService);
 		let motionReduced = true;
-		instantiationService.stub(IAccessibilityService, new class extends TestAccessibilityService {
-			override isMotionReduced(): boolean { return motionReduced; }
-		}());
+		instantiationService.stub(
+			IAccessibilityService,
+			new (class extends TestAccessibilityService {
+				override isMotionReduced(): boolean {
+					return motionReduced;
+				}
+			})()
+		);
 		const action = store.add(new Action('artifacts', 'Artifacts'));
-		const createEntry = (): IChatPillEntry => ({ id: 'demo', label: 'demo.mp4', resource, videoPreview: { resource, mimeType: 'video/mp4' }, open: () => { } });
-		const other: IChatPillEntry = { id: 'notes', label: 'notes.md', resource: URI.file('/repo/notes.md'), open: () => { } };
+		const createEntry = (): IChatPillEntry => ({
+			id: 'demo',
+			label: 'demo.mp4',
+			resource,
+			videoPreview: { resource, mimeType: 'video/mp4' },
+			open: () => {}
+		});
+		const other: IChatPillEntry = { id: 'notes', label: 'notes.md', resource: URI.file('/repo/notes.md'), open: () => {} };
 		const sections = observableValue<readonly IChatPillSection[]>('chatPills.video', [{ title: 'Files', entries: [createEntry(), other] }]);
-		const viewItem = store.add(instantiationService.createInstance(ChatDropdownPillActionViewItem, action, {}, sections, {
-			widgetId: 'artifacts',
-			icon: Codicon.archive,
-			title: 'Artifacts',
-			summaryLabel: count => `${count} Artifacts`,
-			summaryAriaLabel: count => `Show ${count} artifacts`,
-		}));
+		const viewItem = store.add(
+			instantiationService.createInstance(ChatDropdownPillActionViewItem, action, {}, sections, {
+				widgetId: 'artifacts',
+				icon: Codicon.archive,
+				title: 'Artifacts',
+				summaryLabel: count => `${count} Artifacts`,
+				summaryAriaLabel: count => `Show ${count} artifacts`
+			})
+		);
 		const videoHover = () => getDropdownPillItems.call(viewItem).find(item => item.label === 'demo.mp4')!.hover!;
 		const firstHover = videoHover();
 		const firstContent = typeof firstHover.content === 'function' ? firstHover.content() : undefined;
@@ -666,20 +879,26 @@ suite('ChatPills', () => {
 		const rebuilt = {
 			sameContent: (typeof rebuiltHover.content === 'function' ? rebuiltHover.content() : undefined) === firstContent,
 			tabThroughPanel: rebuiltHover.tabThroughPanel,
-			tabbable: rebuiltHover.getTabbableElements?.().map(element => element.tagName),
+			tabbable: rebuiltHover.getTabbableElements?.().map(element => element.tagName)
 		};
 		firstHover.disposeContent?.(firstContent!);
 		motionReduced = false;
 		const playingContent = typeof rebuiltHover.content === 'function' ? rebuiltHover.content() : undefined;
 		await content;
-		const playing = { tabbable: rebuiltHover.getTabbableElements?.().map(element => element.tagName), autoplay: playingContent?.querySelector('video')?.autoplay };
+		const playing = {
+			tabbable: rebuiltHover.getTabbableElements?.().map(element => element.tagName),
+			autoplay: playingContent?.querySelector('video')?.autoplay
+		};
 		rebuiltHover.disposeContent?.(playingContent!);
 
-		assert.deepStrictEqual({ first, rebuilt, playing }, {
-			first: { tabThroughPanel: true, tabbable: ['VIDEO'] },
-			rebuilt: { sameContent: true, tabThroughPanel: true, tabbable: ['VIDEO'] },
-			playing: { tabbable: [], autoplay: true },
-		});
+		assert.deepStrictEqual(
+			{ first, rebuilt, playing },
+			{
+				first: { tabThroughPanel: true, tabbable: ['VIDEO'] },
+				rebuilt: { sameContent: true, tabThroughPanel: true, tabbable: ['VIDEO'] },
+				playing: { tabbable: [], autoplay: true }
+			}
+		);
 	});
 
 	test('cancels image reads when their hover closes or is cancelled', async () => {
@@ -688,14 +907,14 @@ suite('ChatPills', () => {
 		const fileService = upcastPartial<IFileService>({
 			readFile: (_resource, _options, token) => {
 				tokens.push(token);
-				return new Promise(() => { });
-			},
+				return new Promise(() => {});
+			}
 		});
 		const entry = {
 			id: 'design',
 			label: 'design.png',
 			imagePreview: { resource, mimeType: 'image/png' },
-			open: () => { },
+			open: () => {}
 		};
 		const preview = createChatPillImagePreview(entry, fileService);
 		store.add(preview.disposable).dispose();
@@ -704,36 +923,42 @@ suite('ChatPills', () => {
 		cancellation.cancel();
 		store.add(createChatPillImagePreview(entry, fileService, CancellationToken.Cancelled).disposable);
 		let completedToken: CancellationToken | undefined;
-		const completedPreview = createChatPillImagePreview(entry, upcastPartial<IFileService>({
-			readFile: async (_resource, _options, token): Promise<IFileContent> => {
-				completedToken = token;
-				return {
-					resource,
-					name: 'design.png',
-					value: VSBuffer.fromString('image'),
-					etag: 'image-etag',
-					mtime: 0,
-					ctime: 0,
-					size: 5,
-					readonly: false,
-					locked: false,
-					executable: false,
-				};
-			},
-		}));
+		const completedPreview = createChatPillImagePreview(
+			entry,
+			upcastPartial<IFileService>({
+				readFile: async (_resource, _options, token): Promise<IFileContent> => {
+					completedToken = token;
+					return {
+						resource,
+						name: 'design.png',
+						value: VSBuffer.fromString('image'),
+						etag: 'image-etag',
+						mtime: 0,
+						ctime: 0,
+						size: 5,
+						readonly: false,
+						locked: false,
+						executable: false
+					};
+				}
+			})
+		);
 		await timeout(0);
 		const completedBeforeClose = completedToken?.isCancellationRequested;
 		store.add(completedPreview.disposable).dispose();
 
-		assert.deepStrictEqual({
-			pendingReads: tokens.map(token => token?.isCancellationRequested),
-			completedBeforeClose,
-			completedAfterClose: completedToken?.isCancellationRequested,
-		}, {
-			pendingReads: [true, true],
-			completedBeforeClose: false,
-			completedAfterClose: true,
-		});
+		assert.deepStrictEqual(
+			{
+				pendingReads: tokens.map(token => token?.isCancellationRequested),
+				completedBeforeClose,
+				completedAfterClose: completedToken?.isCancellationRequested
+			},
+			{
+				pendingReads: [true, true],
+				completedBeforeClose: false,
+				completedAfterClose: true
+			}
+		);
 	});
 
 	test('preserves image content through metadata updates and disposes changed or removed resources', () => {
@@ -743,8 +968,8 @@ suite('ChatPills', () => {
 				if (token) {
 					tokens.push(token);
 				}
-				return new Promise(() => { });
-			},
+				return new Promise(() => {});
+			}
 		});
 		const instantiationService = workbenchInstantiationService(undefined, store);
 		instantiationService.stub(IFileService, fileService);
@@ -755,17 +980,19 @@ suite('ChatPills', () => {
 			label: 'design.png',
 			resource,
 			imagePreview: { resource, mimeType: 'image/png' },
-			open: () => { },
+			open: () => {}
 		});
 		const sections = observableValue<readonly IChatPillSection[]>('chatPills.rebuiltImage', [{ title: 'Images', entries: [createEntry()] }]);
-		const viewItem = store.add(instantiationService.createInstance(ChatDropdownPillActionViewItem, action, {}, sections, {
-			widgetId: 'references',
-			icon: Codicon.references,
-			title: 'References',
-			summaryLabel: count => `${count} References`,
-			summaryAriaLabel: count => `Show ${count} references`,
-			singleEntry: ChatPillSingleEntry.Summary,
-		}));
+		const viewItem = store.add(
+			instantiationService.createInstance(ChatDropdownPillActionViewItem, action, {}, sections, {
+				widgetId: 'references',
+				icon: Codicon.references,
+				title: 'References',
+				summaryLabel: count => `${count} References`,
+				summaryAriaLabel: count => `Show ${count} references`,
+				singleEntry: ChatPillSingleEntry.Summary
+			})
+		);
 		const firstHover = getDropdownPillItems.call(viewItem)[1].hover!;
 		const firstContent = typeof firstHover.content === 'function' ? firstHover.content() : undefined;
 		sections.set([{ title: 'Images', entries: [createEntry()] }], undefined);
@@ -781,11 +1008,14 @@ suite('ChatPills', () => {
 		const container = mainWindow.document.createElement('div');
 		viewItem.render(container);
 		sections.set([], undefined);
-		assert.deepStrictEqual({ preserved, changed, removed: tokens.map(token => token.isCancellationRequested) }, {
-			preserved: { sameContent: true, reads: 1, canceled: false },
-			changed: { sameContent: false, reads: 2, canceled: [true, false] },
-			removed: [true, true],
-		});
+		assert.deepStrictEqual(
+			{ preserved, changed, removed: tokens.map(token => token.isCancellationRequested) },
+			{
+				preserved: { sameContent: true, reads: 1, canceled: false },
+				changed: { sameContent: false, reads: 2, canceled: [true, false] },
+				removed: [true, true]
+			}
+		);
 	});
 
 	for (const replacement of ['controller', 'scope'] as const) {
@@ -805,21 +1035,26 @@ suite('ChatPills', () => {
 				return { element, tabbableElements: controls };
 			};
 			const entry = (value: string): IChatPillEntry => {
-				const base: IChatPillEntry = { id: 'commit', label: 'Commit title', open: () => { } };
+				const base: IChatPillEntry = { id: 'commit', label: 'Commit title', open: () => {} };
 				return {
 					...base,
 					...(replacement === 'scope'
 						? cache.get(base.id, base, () => content(value))
-						: createChatPillHover({ fallback: base.label, createContent: () => content(value) })),
+						: createChatPillHover({ fallback: base.label, createContent: () => content(value) }))
 				};
 			};
 			cache.retain(new Set(['commit']), 'session-1');
 			const sections = observableValue<readonly IChatPillSection[]>('richHoverReplacement', [{ title: 'Commits', entries: [entry('old')] }]);
-			const viewItem = store.add(instantiationService.createInstance(ChatDropdownPillActionViewItem, store.add(new Action('references', 'References')), {}, sections, {
-				widgetId: 'references', icon: Codicon.references, title: 'References',
-				summaryLabel: count => `${count} References`, summaryAriaLabel: count => `Show ${count} references`,
-				singleEntry: ChatPillSingleEntry.Summary,
-			}));
+			const viewItem = store.add(
+				instantiationService.createInstance(ChatDropdownPillActionViewItem, store.add(new Action('references', 'References')), {}, sections, {
+					widgetId: 'references',
+					icon: Codicon.references,
+					title: 'References',
+					summaryLabel: count => `${count} References`,
+					summaryAriaLabel: count => `Show ${count} references`,
+					singleEntry: ChatPillSingleEntry.Summary
+				})
+			);
 			const render = () => {
 				const hover = getDropdownPillItems.call(viewItem)[1].hover!;
 				const element = typeof hover.content === 'function' ? hover.content() : undefined;
@@ -834,13 +1069,21 @@ suite('ChatPills', () => {
 			}
 			sections.set([{ title: 'Commits', entries: [entry('new')] }], undefined);
 			const updated = render();
-			const rebuilt = { visibleControls: updated.element.querySelectorAll('button').length, keyboardControls: updated.hover.getTabbableElements?.().length };
+			const rebuilt = {
+				visibleControls: updated.element.querySelectorAll('button').length,
+				keyboardControls: updated.hover.getTabbableElements?.().length
+			};
 			initial.element.remove();
 			const reopened = render();
 			reopened.hover.getTabbableElements?.()[0].click();
-			assert.deepStrictEqual({ rebuilt, reopenedControls: reopened.hover.getTabbableElements?.().length, calls }, {
-				rebuilt: { visibleControls: 2, keyboardControls: 2 }, reopenedControls: 2, calls: ['new'],
-			});
+			assert.deepStrictEqual(
+				{ rebuilt, reopenedControls: reopened.hover.getTabbableElements?.().length, calls },
+				{
+					rebuilt: { visibleControls: 2, keyboardControls: 2 },
+					reopenedControls: 2,
+					calls: ['new']
+				}
+			);
 		});
 	}
 
@@ -848,45 +1091,73 @@ suite('ChatPills', () => {
 		const instantiationService = workbenchInstantiationService(undefined, store);
 		const copied: string[] = [];
 		const entry = (path: string, value: string): IChatPillEntry => ({
-			id: 'file', label: 'plan.md', ariaDescription: path, hover: getChatPillLocationHover(path),
-			hoverActions: [store.add(new Action('copy', 'Copy Path', undefined, true, () => { copied.push(value); }))],
-			open: () => { },
+			id: 'file',
+			label: 'plan.md',
+			ariaDescription: path,
+			hover: getChatPillLocationHover(path),
+			hoverActions: [
+				store.add(
+					new Action('copy', 'Copy Path', undefined, true, () => {
+						copied.push(value);
+					})
+				)
+			],
+			open: () => {}
 		});
 		const sections = observableValue<readonly IChatPillSection[]>('locations', [{ title: 'Files', entries: [entry('/repo/plan.md', 'old')] }]);
-		const viewItem = store.add(instantiationService.createInstance(ChatDropdownPillActionViewItem, store.add(new Action('references', 'References')), {}, sections, {
-			widgetId: 'references', icon: Codicon.references, title: 'References',
-			summaryLabel: count => `${count} References`, summaryAriaLabel: count => `Show ${count} references`,
-			singleEntry: ChatPillSingleEntry.Summary,
-		}));
+		const viewItem = store.add(
+			instantiationService.createInstance(ChatDropdownPillActionViewItem, store.add(new Action('references', 'References')), {}, sections, {
+				widgetId: 'references',
+				icon: Codicon.references,
+				title: 'References',
+				summaryLabel: count => `${count} References`,
+				summaryAriaLabel: count => `Show ${count} references`,
+				singleEntry: ChatPillSingleEntry.Summary
+			})
+		);
 		const first = getDropdownPillItems.call(viewItem)[1].hover!;
 		sections.set([{ title: 'Files', entries: [entry('/repo/plan.md', 'new')] }], undefined);
 		const replacement = getDropdownPillItems.call(viewItem)[1].hover!;
 		await replacement.actions?.[0].run(mainWindow.document.createElement('div'));
 		sections.set([{ title: 'Files', entries: [entry('/elsewhere/plan.md', 'changed')] }], undefined);
 		const changed = getDropdownPillItems.call(viewItem)[1].hover!;
-		assert.deepStrictEqual({
-			preserved: first.content === replacement.content,
-			changed: first.content !== changed.content,
-			copied,
-		}, { preserved: true, changed: true, copied: ['new'] });
+		assert.deepStrictEqual(
+			{
+				preserved: first.content === replacement.content,
+				changed: first.content !== changed.content,
+				copied
+			},
+			{ preserved: true, changed: true, copied: ['new'] }
+		);
 	});
 
 	test('keeps hover content an updated entry still owns and releases it when the entry is removed', () => {
 		const instantiationService = workbenchInstantiationService(undefined, store);
 		let released = 0;
 		// The entry's source keeps this content alive across updates, like the live output of a background shell.
-		const release = { dispose: () => { released++; } };
+		const release = {
+			dispose: () => {
+				released++;
+			}
+		};
 		const entry = (elapsed: string): IChatPillEntry => ({
-			id: 'shell', label: 'Run tests', ariaDescription: elapsed,
+			id: 'shell',
+			label: 'Run tests',
+			ariaDescription: elapsed,
 			hover: { ...getChatPillLocationHover('npm test'), disposable: release },
-			open: () => { },
+			open: () => {}
 		});
 		const sections = observableValue<readonly IChatPillSection[]>('shells', [{ title: 'Shells', entries: [entry('1s')] }]);
-		const viewItem = store.add(instantiationService.createInstance(ChatDropdownPillActionViewItem, store.add(new Action('shells', 'Background Shells')), {}, sections, {
-			widgetId: 'shells', icon: Codicon.terminal, title: 'Background Shells',
-			summaryLabel: count => `${count} Background Shells`, summaryAriaLabel: count => `Show ${count} background shells`,
-			singleEntry: ChatPillSingleEntry.Summary,
-		}));
+		const viewItem = store.add(
+			instantiationService.createInstance(ChatDropdownPillActionViewItem, store.add(new Action('shells', 'Background Shells')), {}, sections, {
+				widgetId: 'shells',
+				icon: Codicon.terminal,
+				title: 'Background Shells',
+				summaryLabel: count => `${count} Background Shells`,
+				summaryAriaLabel: count => `Show ${count} background shells`,
+				singleEntry: ChatPillSingleEntry.Summary
+			})
+		);
 		viewItem.render(mainWindow.document.createElement('div'));
 		getDropdownPillItems.call(viewItem);
 		sections.set([{ title: 'Shells', entries: [entry('2s')] }], undefined);
@@ -909,19 +1180,22 @@ suite('ChatPills', () => {
 		const row = disposables.add(new ChatPillsRow('ChatPills.auxiliaryWindowTest', { targetWindow: auxiliaryWindow }));
 		auxiliaryWindow.document.body.appendChild(row.element);
 
-		assert.deepStrictEqual({
-			contentDocument: row.content.ownerDocument === auxiliaryWindow.document,
-			elementDocument: row.element.ownerDocument === auxiliaryWindow.document,
-			contentUsesMainPrototype: Object.getPrototypeOf(row.content) === mainWindow.HTMLDivElement.prototype,
-			elementUsesMainPrototype: Object.getPrototypeOf(row.element) === mainWindow.HTMLDivElement.prototype,
-			windowId: getWindow(row.content).vscodeWindowId,
-		}, {
-			contentDocument: true,
-			elementDocument: true,
-			contentUsesMainPrototype: true,
-			elementUsesMainPrototype: true,
-			windowId: 999,
-		});
+		assert.deepStrictEqual(
+			{
+				contentDocument: row.content.ownerDocument === auxiliaryWindow.document,
+				elementDocument: row.element.ownerDocument === auxiliaryWindow.document,
+				contentUsesMainPrototype: Object.getPrototypeOf(row.content) === mainWindow.HTMLDivElement.prototype,
+				elementUsesMainPrototype: Object.getPrototypeOf(row.element) === mainWindow.HTMLDivElement.prototype,
+				windowId: getWindow(row.content).vscodeWindowId
+			},
+			{
+				contentDocument: true,
+				elementDocument: true,
+				contentUsesMainPrototype: true,
+				elementUsesMainPrototype: true,
+				windowId: 999
+			}
+		);
 
 		disposables.dispose();
 	});
@@ -960,25 +1234,28 @@ suite('ChatPills', () => {
 				counterVisible: mainWindow.getComputedStyle(counter).display !== 'none',
 				chevronVisible: mainWindow.getComputedStyle(chevron).display !== 'none',
 				resourceIconVisible: mainWindow.getComputedStyle(resourceIcon).display !== 'none',
-				resourceNameVisible: mainWindow.getComputedStyle(resourceName).display !== 'none',
+				resourceNameVisible: mainWindow.getComputedStyle(resourceName).display !== 'none'
 			};
 			row.element.classList.remove('compact');
 			button.classList.remove('compact');
 
-			assert.deepStrictEqual({
-				compactState,
-				expandedResourceIconVisible: mainWindow.getComputedStyle(resourceIcon).display !== 'none',
-			}, {
-				compactState: {
-					iconVisible: true,
-					labelVisible: false,
-					counterVisible: false,
-					chevronVisible: false,
-					resourceIconVisible: true,
-					resourceNameVisible: false,
+			assert.deepStrictEqual(
+				{
+					compactState,
+					expandedResourceIconVisible: mainWindow.getComputedStyle(resourceIcon).display !== 'none'
 				},
-				expandedResourceIconVisible: false,
-			});
+				{
+					compactState: {
+						iconVisible: true,
+						labelVisible: false,
+						counterVisible: false,
+						chevronVisible: false,
+						resourceIconVisible: true,
+						resourceNameVisible: false
+					},
+					expandedResourceIconVisible: false
+				}
+			);
 
 			disposables.dispose();
 		});
@@ -1000,15 +1277,17 @@ suite('ChatPills', () => {
 		const row = disposables.add(new ChatPillsRow('ChatPills.responsiveTest', { compact }));
 		container.appendChild(row.element);
 		const actions = ['Changes to Files', 'Pull Requests', 'Recorded Artifacts', 'Active Subagents'].map((label, index) =>
-			disposables.add(new Action(`pill-${index}`, label, 'codicon codicon-file')));
+			disposables.add(new Action(`pill-${index}`, label, 'codicon codicon-file'))
+		);
 		const initialPills: readonly IChatPill[] = actions.map(action => ({ action }));
 		const pills = observableValue('ChatPills.responsive.pills', initialPills);
 		const widget = disposables.add(instantiationService.createInstance(ChatPillsWidget, { pills }, undefined));
 		row.content.appendChild(widget.element);
 		row.observe(widget.element, () => widget.getPillElements());
 		const items = () => widget.getPillElements();
-		const collapsed = () => items().flatMap((item, index) => item.classList.contains('compact') ? [index] : []);
-		const labelsVisible = () => [...widget.element.querySelectorAll('.chat-pill-label')].map(label => mainWindow.getComputedStyle(label).display !== 'none');
+		const collapsed = () => items().flatMap((item, index) => (item.classList.contains('compact') ? [index] : []));
+		const labelsVisible = () =>
+			[...widget.element.querySelectorAll('.chat-pill-label')].map(label => mainWindow.getComputedStyle(label).display !== 'none');
 		const resize = (width: number) => {
 			container.style.width = `${width}px`;
 			row.layout();
@@ -1035,31 +1314,32 @@ suite('ChatPills', () => {
 		const buttons = harness.widget.getPillElements();
 		buttons[2].focus();
 		const ariaLabels = buttons.map(button => button.getAttribute('aria-label'));
-		const shrinking = widths.flatMap((width, count) => count < 4
-			? [harness.resize(width), harness.resize(width - 2)]
-			: [harness.resize(width)]);
+		const shrinking = widths.flatMap((width, count) => (count < 4 ? [harness.resize(width), harness.resize(width - 2)] : [harness.resize(width)]));
 		const growing = [...widths].reverse().map(width => harness.resize(width));
 		harness.row.layout();
 
-		assert.deepStrictEqual({
-			shrinking,
-			growing,
-			restored: harness.collapsed(),
-			labelsVisible: harness.labelsVisible(),
-			buttonsPreserved: buttons.every((button, index) => button === harness.widget.getPillElements()[index]),
-			focusPreserved: mainWindow.document.activeElement === buttons[2],
-			ariaLabels,
-			ariaLabelsPreserved: buttons.every((button, index) => button.getAttribute('aria-label') === ariaLabels[index]),
-		}, {
-			shrinking: [[], [3], [3], [2, 3], [2, 3], [1, 2, 3], [1, 2, 3], [0, 1, 2, 3], [0, 1, 2, 3]],
-			growing: [[0, 1, 2, 3], [1, 2, 3], [2, 3], [3], []],
-			restored: [],
-			labelsVisible: [true, true, true, true],
-			buttonsPreserved: true,
-			focusPreserved: true,
-			ariaLabels: harness.actions.map(action => action.label),
-			ariaLabelsPreserved: true,
-		});
+		assert.deepStrictEqual(
+			{
+				shrinking,
+				growing,
+				restored: harness.collapsed(),
+				labelsVisible: harness.labelsVisible(),
+				buttonsPreserved: buttons.every((button, index) => button === harness.widget.getPillElements()[index]),
+				focusPreserved: mainWindow.document.activeElement === buttons[2],
+				ariaLabels,
+				ariaLabelsPreserved: buttons.every((button, index) => button.getAttribute('aria-label') === ariaLabels[index])
+			},
+			{
+				shrinking: [[], [3], [3], [2, 3], [2, 3], [1, 2, 3], [1, 2, 3], [0, 1, 2, 3], [0, 1, 2, 3]],
+				growing: [[0, 1, 2, 3], [1, 2, 3], [2, 3], [3], []],
+				restored: [],
+				labelsVisible: [true, true, true, true],
+				buttonsPreserved: true,
+				focusPreserved: true,
+				ariaLabels: harness.actions.map(action => action.label),
+				ariaLabelsPreserved: true
+			}
+		);
 	});
 
 	testUnlessLinuxWebKit('automatic compact mode recomputes on label and membership changes', async () => {
@@ -1083,21 +1363,24 @@ suite('ChatPills', () => {
 		harness.pills.set([], undefined);
 		harness.row.layout();
 
-		assert.deepStrictEqual({
-			initial,
-			longLabel,
-			shortLabel,
-			removed,
-			added,
-			empty: harness.collapsed(),
-		}, {
-			initial: [3],
-			longLabel: [0, 1, 2, 3],
-			shortLabel: [3],
-			removed: [],
-			added: [3],
-			empty: [],
-		});
+		assert.deepStrictEqual(
+			{
+				initial,
+				longLabel,
+				shortLabel,
+				removed,
+				added,
+				empty: harness.collapsed()
+			},
+			{
+				initial: [3],
+				longLabel: [0, 1, 2, 3],
+				shortLabel: [3],
+				removed: [],
+				added: [3],
+				empty: []
+			}
+		);
 	});
 
 	test('automatic compact mode scrolls only after every pill has collapsed', () => {
@@ -1118,27 +1401,30 @@ suite('ChatPills', () => {
 		const scrollPreserved = harness.row.content.scrollLeft === scrollLeft;
 		buttons[0].focus();
 
-		assert.deepStrictEqual({
-			fits,
-			overflow,
-			collapsed: harness.collapsed(),
-			labelsVisible,
-			focusedLastPill,
-			lastPillVisible,
-			scrolledToLastPill: scrollLeft > 0,
-			scrollPreserved,
-			scrolledBackToFirstPill: harness.row.content.scrollLeft === 0 && mainWindow.document.activeElement === buttons[0],
-		}, {
-			fits: true,
-			overflow: true,
-			collapsed: [0, 1, 2, 3],
-			labelsVisible: [false, false, false, false],
-			focusedLastPill: true,
-			lastPillVisible: true,
-			scrolledToLastPill: true,
-			scrollPreserved: true,
-			scrolledBackToFirstPill: true,
-		});
+		assert.deepStrictEqual(
+			{
+				fits,
+				overflow,
+				collapsed: harness.collapsed(),
+				labelsVisible,
+				focusedLastPill,
+				lastPillVisible,
+				scrolledToLastPill: scrollLeft > 0,
+				scrollPreserved,
+				scrolledBackToFirstPill: harness.row.content.scrollLeft === 0 && mainWindow.document.activeElement === buttons[0]
+			},
+			{
+				fits: true,
+				overflow: true,
+				collapsed: [0, 1, 2, 3],
+				labelsVisible: [false, false, false, false],
+				focusedLastPill: true,
+				lastPillVisible: true,
+				scrolledToLastPill: true,
+				scrollPreserved: true,
+				scrolledBackToFirstPill: true
+			}
+		);
 	});
 
 	for (const compact of [false, true, 'auto'] as const) {
@@ -1147,7 +1433,7 @@ suite('ChatPills', () => {
 			const fades = () => ({
 				left: harness.row.element.classList.contains('can-scroll-left'),
 				right: harness.row.element.classList.contains('can-scroll-right'),
-				masked: mainWindow.getComputedStyle(harness.row.content).maskImage !== 'none',
+				masked: mainWindow.getComputedStyle(harness.row.content).maskImage !== 'none'
 			});
 			const initial = fades();
 			harness.resize(20);
@@ -1160,25 +1446,30 @@ suite('ChatPills', () => {
 			const end = fades();
 			harness.resize(1000);
 
-			assert.deepStrictEqual({ initial, start, middle, end, resized: fades() }, {
-				initial: { left: false, right: false, masked: false },
-				start: { left: false, right: true, masked: true },
-				middle: { left: true, right: true, masked: true },
-				end: { left: true, right: false, masked: true },
-				resized: { left: false, right: false, masked: false },
-			});
+			assert.deepStrictEqual(
+				{ initial, start, middle, end, resized: fades() },
+				{
+					initial: { left: false, right: false, masked: false },
+					start: { left: false, right: true, masked: true },
+					middle: { left: true, right: true, masked: true },
+					end: { left: true, right: false, masked: true },
+					resized: { left: false, right: false, masked: false }
+				}
+			);
 		});
 	}
 
 	function dispatchTouch(target: HTMLElement, type: 'touchstart' | 'touchmove' | 'touchend', pageX: number) {
 		const touch = { identifier: 1, target, pageX, pageY: 10 };
-		const list = (items: readonly typeof touch[]) => Object.assign([...items], { item: (index: number) => items[index] ?? null });
+		const list = (items: readonly (typeof touch)[]) => Object.assign([...items], { item: (index: number) => items[index] ?? null });
 		const activeTouches = list(type === 'touchend' ? [] : [touch]);
-		target.dispatchEvent(Object.assign(new mainWindow.Event(type, { bubbles: true, cancelable: true }), {
-			touches: activeTouches,
-			targetTouches: activeTouches,
-			changedTouches: list([touch]),
-		}));
+		target.dispatchEvent(
+			Object.assign(new mainWindow.Event(type, { bubbles: true, cancelable: true }), {
+				touches: activeTouches,
+				targetTouches: activeTouches,
+				changedTouches: list([touch])
+			})
+		);
 	}
 
 	for (const empty of [false, true]) {
@@ -1208,7 +1499,7 @@ suite('ChatPills', () => {
 		{ compact: false, width: 320 },
 		{ compact: false, width: 390 },
 		{ compact: true, width: 60 },
-		{ compact: 'auto', width: 60 },
+		{ compact: 'auto', width: 60 }
 	] as const) {
 		test(`touch swipes scroll pills without activating them at width ${width} in compact mode ${compact}`, () => {
 			const touchDevice = sinon.stub(Gesture, 'isTouchDevice').returns(true);
@@ -1219,7 +1510,9 @@ suite('ChatPills', () => {
 			harness.actions[0].label = 'Changes to Files in a Repository with a Long Name';
 			harness.resize(width);
 			let activations = 0;
-			harness.actions[0].run = async () => { activations++; };
+			harness.actions[0].run = async () => {
+				activations++;
+			};
 			const button = harness.widget.getPillElements()[0];
 			const maximumScrollLeft = harness.row.content.scrollWidth - harness.row.content.clientWidth;
 
@@ -1235,19 +1528,22 @@ suite('ChatPills', () => {
 			dispatchTouch(button, 'touchstart', 200);
 			dispatchTouch(button, 'touchend', 200);
 
-			assert.deepStrictEqual({
-				overflows: maximumScrollLeft > 0,
-				forward,
-				backward,
-				activatedBySwipe,
-				activatedByTap: activations,
-			}, {
-				overflows: true,
-				forward: Math.min(80, maximumScrollLeft),
-				backward: 0,
-				activatedBySwipe: 0,
-				activatedByTap: 1,
-			});
+			assert.deepStrictEqual(
+				{
+					overflows: maximumScrollLeft > 0,
+					forward,
+					backward,
+					activatedBySwipe,
+					activatedByTap: activations
+				},
+				{
+					overflows: true,
+					forward: Math.min(80, maximumScrollLeft),
+					backward: 0,
+					activatedBySwipe: 0,
+					activatedByTap: 1
+				}
+			);
 		});
 	}
 
@@ -1257,17 +1553,20 @@ suite('ChatPills', () => {
 		harness.row.content.scrollLeft = 10;
 		harness.row.scanDomNode();
 
-		assert.deepStrictEqual({
-			left: harness.row.element.classList.contains('can-scroll-left'),
-			right: harness.row.element.classList.contains('can-scroll-right'),
-			masked: mainWindow.getComputedStyle(harness.row.content).maskImage !== 'none',
-			nativeShadows: harness.row.element.querySelectorAll(':scope > .shadow').length,
-		}, {
-			left: true,
-			right: true,
-			masked: true,
-			nativeShadows: 0,
-		});
+		assert.deepStrictEqual(
+			{
+				left: harness.row.element.classList.contains('can-scroll-left'),
+				right: harness.row.element.classList.contains('can-scroll-right'),
+				masked: mainWindow.getComputedStyle(harness.row.content).maskImage !== 'none',
+				nativeShadows: harness.row.element.querySelectorAll(':scope > .shadow').length
+			},
+			{
+				left: true,
+				right: true,
+				masked: true,
+				nativeShadows: 0
+			}
+		);
 	});
 
 	test('overflow fades follow keyboard focus without changing accessible labels', async () => {
@@ -1275,34 +1574,45 @@ suite('ChatPills', () => {
 		const buttons = harness.widget.getPillElements();
 		const labels = buttons.map(button => button.getAttribute('aria-label'));
 		harness.resize(200);
-		const scrolledToEnd = Event.toPromise(Event.filter(harness.row.onDidChangeLayout, () =>
-			harness.row.element.classList.contains('can-scroll-left') && !harness.row.element.classList.contains('can-scroll-right')));
+		const scrolledToEnd = Event.toPromise(
+			Event.filter(
+				harness.row.onDidChangeLayout,
+				() => harness.row.element.classList.contains('can-scroll-left') && !harness.row.element.classList.contains('can-scroll-right')
+			)
+		);
 		buttons.at(-1)!.focus();
 		await scrolledToEnd;
 		const end = {
 			focused: mainWindow.document.activeElement === buttons.at(-1),
 			left: harness.row.element.classList.contains('can-scroll-left'),
 			right: harness.row.element.classList.contains('can-scroll-right'),
-			visible: buttons.at(-1)!.getBoundingClientRect().right <= harness.row.content.getBoundingClientRect().right + 1,
+			visible: buttons.at(-1)!.getBoundingClientRect().right <= harness.row.content.getBoundingClientRect().right + 1
 		};
-		const scrolledToStart = Event.toPromise(Event.filter(harness.row.onDidChangeLayout, () =>
-			!harness.row.element.classList.contains('can-scroll-left') && harness.row.element.classList.contains('can-scroll-right')));
+		const scrolledToStart = Event.toPromise(
+			Event.filter(
+				harness.row.onDidChangeLayout,
+				() => !harness.row.element.classList.contains('can-scroll-left') && harness.row.element.classList.contains('can-scroll-right')
+			)
+		);
 		buttons[0].focus();
 		await scrolledToStart;
 
-		assert.deepStrictEqual({
-			end,
-			start: {
-				focused: mainWindow.document.activeElement === buttons[0],
-				left: harness.row.element.classList.contains('can-scroll-left'),
-				right: harness.row.element.classList.contains('can-scroll-right'),
+		assert.deepStrictEqual(
+			{
+				end,
+				start: {
+					focused: mainWindow.document.activeElement === buttons[0],
+					left: harness.row.element.classList.contains('can-scroll-left'),
+					right: harness.row.element.classList.contains('can-scroll-right')
+				},
+				labelsPreserved: buttons.every((button, index) => button.getAttribute('aria-label') === labels[index])
 			},
-			labelsPreserved: buttons.every((button, index) => button.getAttribute('aria-label') === labels[index]),
-		}, {
-			end: { focused: true, left: true, right: false, visible: true },
-			start: { focused: true, left: false, right: true },
-			labelsPreserved: true,
-		});
+			{
+				end: { focused: true, left: true, right: false, visible: true },
+				start: { focused: true, left: false, right: true },
+				labelsPreserved: true
+			}
+		);
 	});
 
 	test('overflow fades tolerate fractional scroll positions at either edge', () => {
@@ -1312,21 +1622,24 @@ suite('ChatPills', () => {
 		harness.row.scanDomNode();
 		const start = {
 			left: harness.row.element.classList.contains('can-scroll-left'),
-			right: harness.row.element.classList.contains('can-scroll-right'),
+			right: harness.row.element.classList.contains('can-scroll-right')
 		};
 		harness.row.content.scrollLeft = harness.row.content.scrollWidth - harness.row.content.clientWidth - 0.5;
 		harness.row.scanDomNode();
 
-		assert.deepStrictEqual({
-			start,
-			end: {
-				left: harness.row.element.classList.contains('can-scroll-left'),
-				right: harness.row.element.classList.contains('can-scroll-right'),
+		assert.deepStrictEqual(
+			{
+				start,
+				end: {
+					left: harness.row.element.classList.contains('can-scroll-left'),
+					right: harness.row.element.classList.contains('can-scroll-right')
+				}
 			},
-		}, {
-			start: { left: false, right: true },
-			end: { left: true, right: false },
-		});
+			{
+				start: { left: false, right: true },
+				end: { left: true, right: false }
+			}
+		);
 	});
 
 	test('overflow fades clear when content is removed or the row has no width', () => {
@@ -1340,18 +1653,21 @@ suite('ChatPills', () => {
 		const restored = harness.row.element.classList.contains('can-scroll-right');
 		harness.resize(0);
 
-		assert.deepStrictEqual({
-			empty,
-			restored,
-			zeroWidth: {
-				left: harness.row.element.classList.contains('can-scroll-left'),
-				right: harness.row.element.classList.contains('can-scroll-right'),
+		assert.deepStrictEqual(
+			{
+				empty,
+				restored,
+				zeroWidth: {
+					left: harness.row.element.classList.contains('can-scroll-left'),
+					right: harness.row.element.classList.contains('can-scroll-right')
+				}
 			},
-		}, {
-			empty: false,
-			restored: true,
-			zeroWidth: { left: false, right: false },
-		});
+			{
+				empty: false,
+				restored: true,
+				zeroWidth: { left: false, right: false }
+			}
+		);
 	});
 
 	for (const theme of ['hc-black', 'hc-light']) {
@@ -1362,15 +1678,18 @@ suite('ChatPills', () => {
 			harness.row.scanDomNode();
 			harness.row.element.parentElement!.classList.add(theme);
 
-			assert.deepStrictEqual({
-				left: harness.row.element.classList.contains('can-scroll-left'),
-				right: harness.row.element.classList.contains('can-scroll-right'),
-				mask: mainWindow.getComputedStyle(harness.row.content).maskImage,
-			}, {
-				left: true,
-				right: true,
-				mask: 'none',
-			});
+			assert.deepStrictEqual(
+				{
+					left: harness.row.element.classList.contains('can-scroll-left'),
+					right: harness.row.element.classList.contains('can-scroll-right'),
+					mask: mainWindow.getComputedStyle(harness.row.content).maskImage
+				},
+				{
+					left: true,
+					right: true,
+					mask: 'none'
+				}
+			);
 		});
 	}
 
@@ -1381,17 +1700,20 @@ suite('ChatPills', () => {
 			const narrowLabels = harness.labelsVisible();
 			const wide = harness.resize(1000);
 
-			assert.deepStrictEqual({
-				narrow,
-				narrowLabels,
-				wide,
-				wideLabels: harness.labelsVisible(),
-			}, {
-				narrow: [],
-				narrowLabels: Array(4).fill(!compact),
-				wide: [],
-				wideLabels: Array(4).fill(!compact),
-			});
+			assert.deepStrictEqual(
+				{
+					narrow,
+					narrowLabels,
+					wide,
+					wideLabels: harness.labelsVisible()
+				},
+				{
+					narrow: [],
+					narrowLabels: Array(4).fill(!compact),
+					wide: [],
+					wideLabels: Array(4).fill(!compact)
+				}
+			);
 		});
 	}
 
@@ -1413,21 +1735,24 @@ suite('ChatPills', () => {
 		pills.set([secondPill], undefined);
 		const afterRemove = widget.getPillElements();
 
-		assert.deepStrictEqual({
-			afterAddCount: afterAdd.length,
-			firstPreservedAfterAdd: afterAdd[0] === firstButton,
-			focusPreservedAfterAdd,
-			afterRemoveCount: afterRemove.length,
-			remainingTabIndex: afterRemove[0].tabIndex,
-			focusMovedAfterRemove: mainWindow.document.activeElement === afterRemove[0],
-		}, {
-			afterAddCount: 2,
-			firstPreservedAfterAdd: true,
-			focusPreservedAfterAdd: true,
-			afterRemoveCount: 1,
-			remainingTabIndex: 0,
-			focusMovedAfterRemove: true,
-		});
+		assert.deepStrictEqual(
+			{
+				afterAddCount: afterAdd.length,
+				firstPreservedAfterAdd: afterAdd[0] === firstButton,
+				focusPreservedAfterAdd,
+				afterRemoveCount: afterRemove.length,
+				remainingTabIndex: afterRemove[0].tabIndex,
+				focusMovedAfterRemove: mainWindow.document.activeElement === afterRemove[0]
+			},
+			{
+				afterAddCount: 2,
+				firstPreservedAfterAdd: true,
+				focusPreservedAfterAdd: true,
+				afterRemoveCount: 1,
+				remainingTabIndex: 0,
+				focusMovedAfterRemove: true
+			}
+		);
 
 		disposables.dispose();
 	});
@@ -1440,20 +1765,28 @@ suite('ChatPills', () => {
 		const entry = (id: string): IChatPillEntry => ({
 			id,
 			label: `Pull Request #${id}`,
-			open: () => { },
+			open: () => {}
 		});
-		const sections = observableValue<readonly IChatPillSection[]>('chatPills.sections', [{
-			title: 'Pull Requests',
-			entries: [entry('1'), entry('2')],
-		}]);
-		const pill = createChatSectionPill(action, sections, {
-			widgetId: 'pullRequests',
-			icon: Codicon.gitPullRequest,
-			title: 'Pull Requests',
-			summaryLabel: count => `${count} Pull Requests`,
-			summaryAriaLabel: count => `Show ${count} pull requests`,
-			singleEntry: ChatPillSingleEntry.InlineResource,
-		}, resourceLabels, instantiationService);
+		const sections = observableValue<readonly IChatPillSection[]>('chatPills.sections', [
+			{
+				title: 'Pull Requests',
+				entries: [entry('1'), entry('2')]
+			}
+		]);
+		const pill = createChatSectionPill(
+			action,
+			sections,
+			{
+				widgetId: 'pullRequests',
+				icon: Codicon.gitPullRequest,
+				title: 'Pull Requests',
+				summaryLabel: count => `${count} Pull Requests`,
+				summaryAriaLabel: count => `Show ${count} pull requests`,
+				singleEntry: ChatPillSingleEntry.InlineResource
+			},
+			resourceLabels,
+			instantiationService
+		);
 		const widget = disposables.add(instantiationService.createInstance(ChatPillsWidget, { pills: pill.map(value => [value]) }, undefined));
 		mainWindow.document.body.appendChild(widget.element);
 		disposables.add(toDisposable(() => widget.element.remove()));
@@ -1461,25 +1794,30 @@ suite('ChatPills', () => {
 		const button = widget.getPillElements()[0];
 		const label = button.querySelector('.chat-pill-label');
 
-		sections.set([{
-			title: 'Pull Requests',
-			entries: [
-				{ ...entry('1'), resource: URI.parse('https://github.com/microsoft/vscode/pull/1') },
-				entry('2'),
+		sections.set(
+			[
+				{
+					title: 'Pull Requests',
+					entries: [{ ...entry('1'), resource: URI.parse('https://github.com/microsoft/vscode/pull/1') }, entry('2')]
+				}
 			],
-		}], undefined);
+			undefined
+		);
 
-		assert.deepStrictEqual({
-			descriptorPreserved: pill.get() === descriptor,
-			buttonPreserved: widget.getPillElements()[0] === button,
-			labelPreserved: button.querySelector('.chat-pill-label') === label,
-			labelText: label?.textContent,
-		}, {
-			descriptorPreserved: true,
-			buttonPreserved: true,
-			labelPreserved: true,
-			labelText: '2 Pull Requests',
-		});
+		assert.deepStrictEqual(
+			{
+				descriptorPreserved: pill.get() === descriptor,
+				buttonPreserved: widget.getPillElements()[0] === button,
+				labelPreserved: button.querySelector('.chat-pill-label') === label,
+				labelText: label?.textContent
+			},
+			{
+				descriptorPreserved: true,
+				buttonPreserved: true,
+				labelPreserved: true,
+				labelText: '2 Pull Requests'
+			}
+		);
 
 		disposables.dispose();
 	});
@@ -1494,19 +1832,23 @@ suite('ChatPills', () => {
 			label: `Pull Request #${id}`,
 			tooltip: `https://github.com/microsoft/vscode/pull/${id}`,
 			...(pillHover !== undefined ? { pillHover } : {}),
-			open: () => { },
+			open: () => {}
 		});
-		const sections = observableValue<readonly IChatPillSection[]>('chatPills.hoverSections', [{
-			title: 'Pull Requests',
-			entries: [entry('1')],
-		}]);
-		const viewItem = disposables.add(instantiationService.createInstance(ChatDropdownPillActionViewItem, action, {}, sections, {
-			widgetId: 'pullRequests',
-			icon: Codicon.gitPullRequest,
-			title: 'Pull Requests',
-			summaryLabel: count => `${count} Pull Requests`,
-			summaryAriaLabel: count => `Show ${count} pull requests`,
-		}));
+		const sections = observableValue<readonly IChatPillSection[]>('chatPills.hoverSections', [
+			{
+				title: 'Pull Requests',
+				entries: [entry('1')]
+			}
+		]);
+		const viewItem = disposables.add(
+			instantiationService.createInstance(ChatDropdownPillActionViewItem, action, {}, sections, {
+				widgetId: 'pullRequests',
+				icon: Codicon.gitPullRequest,
+				title: 'Pull Requests',
+				summaryLabel: count => `${count} Pull Requests`,
+				summaryAriaLabel: count => `Show ${count} pull requests`
+			})
+		);
 		const container = mainWindow.document.createElement('div');
 		mainWindow.document.body.appendChild(container);
 		disposables.add(toDisposable(() => container.remove()));
@@ -1516,51 +1858,62 @@ suite('ChatPills', () => {
 		const copyAction = withChatPillHoverLabel(disposables.add(new Action('copy', 'Copy Pull Request URL')), 'Copy URL');
 		const copyHashAction = withChatPillHoverLabel(disposables.add(new Action('copyHash', 'Copy Commit Hash')), 'Copy Hash');
 		const removeAction = withChatPillHoverLabel(disposables.add(new Action('remove', 'Remove Pull Request Reference from Session')), 'Remove Reference');
-		sections.set([{
-			title: 'Pull Requests', entries: [{
-				...entry('1', richHover),
-				badge: '#1',
-				badgeBeforeLabel: true,
-				className: 'chat-pill-reference',
-				hover: { content: mainWindow.document.createElement('div') },
-				toolbarActions: [copyAction],
-				hoverActions: [copyHashAction],
-				promotedAction: removeAction,
-			}]
-		}], undefined);
+		sections.set(
+			[
+				{
+					title: 'Pull Requests',
+					entries: [
+						{
+							...entry('1', richHover),
+							badge: '#1',
+							badgeBeforeLabel: true,
+							className: 'chat-pill-reference',
+							hover: { content: mainWindow.document.createElement('div') },
+							toolbarActions: [copyAction],
+							hoverActions: [copyHashAction],
+							promotedAction: removeAction
+						}
+					]
+				}
+			],
+			undefined
+		);
 		const enrichedHover = getDropdownPillHoverContents.call(viewItem);
 		const singularFooterActions = getDropdownPillHoverOptions.call(viewItem)?.actions?.map(action => action.label);
 		const mappedEntry = getDropdownPillItems.call(viewItem)[1];
 		sections.set([{ title: 'Pull Requests', entries: [entry('1', richHover), entry('2')] }], undefined);
 		const summaryHover = getDropdownPillHoverContents.call(viewItem);
 
-		assert.deepStrictEqual({
-			fallbackHover,
-			usesRichHover: enrichedHover === richHover,
-			singularFooterActions,
-			mappedEntry: {
-				label: mappedEntry.label,
-				badge: mappedEntry.badge,
-				badgeBeforeLabel: mappedEntry.badgeBeforeLabel,
-				className: mappedEntry.className,
-				rowActions: mappedEntry.toolbarActions?.map(action => action.label),
-				footerActions: mappedEntry.hover?.actions?.map(action => action.label),
+		assert.deepStrictEqual(
+			{
+				fallbackHover,
+				usesRichHover: enrichedHover === richHover,
+				singularFooterActions,
+				mappedEntry: {
+					label: mappedEntry.label,
+					badge: mappedEntry.badge,
+					badgeBeforeLabel: mappedEntry.badgeBeforeLabel,
+					className: mappedEntry.className,
+					rowActions: mappedEntry.toolbarActions?.map(action => action.label),
+					footerActions: mappedEntry.hover?.actions?.map(action => action.label)
+				},
+				summaryHover
 			},
-			summaryHover,
-		}, {
-			fallbackHover: 'https://github.com/microsoft/vscode/pull/1',
-			usesRichHover: true,
-			singularFooterActions: ['Copy URL', 'Copy Hash', 'Remove Reference'],
-			mappedEntry: {
-				label: 'Pull Request #1',
-				badge: '#1',
-				badgeBeforeLabel: true,
-				className: 'chat-pill-reference',
-				rowActions: ['Copy Pull Request URL', 'Remove Pull Request Reference from Session'],
-				footerActions: ['Copy Hash'],
-			},
-			summaryHover: 'Show 2 pull requests',
-		});
+			{
+				fallbackHover: 'https://github.com/microsoft/vscode/pull/1',
+				usesRichHover: true,
+				singularFooterActions: ['Copy URL', 'Copy Hash', 'Remove Reference'],
+				mappedEntry: {
+					label: 'Pull Request #1',
+					badge: '#1',
+					badgeBeforeLabel: true,
+					className: 'chat-pill-reference',
+					rowActions: ['Copy Pull Request URL', 'Remove Pull Request Reference from Session'],
+					footerActions: ['Copy Hash']
+				},
+				summaryHover: 'Show 2 pull requests'
+			}
+		);
 
 		disposables.dispose();
 	});
@@ -1579,9 +1932,20 @@ suite('ChatPills', () => {
 		const dropdownFocus = mainWindow.document.createElement('button');
 		mainWindow.document.body.appendChild(dropdownFocus);
 		disposables.add(toDisposable(() => dropdownFocus.remove()));
-		const actionWidgetService = new class extends mock<IActionWidgetService>() {
-			override get isVisible(): boolean { return visible; }
-			override show<T>(_user: string, _supportsPreview: boolean, items: readonly IActionListItem<T>[], delegate: IActionListDelegate<T>, _anchor: HTMLElement | StandardMouseEvent | IAnchor, _container: HTMLElement | undefined, _actionBarActions?: readonly IAction[], accessibilityProvider?: Partial<IListAccessibilityProvider<IActionListItem<T>>>): void {
+		const actionWidgetService = new (class extends mock<IActionWidgetService>() {
+			override get isVisible(): boolean {
+				return visible;
+			}
+			override show<T>(
+				_user: string,
+				_supportsPreview: boolean,
+				items: readonly IActionListItem<T>[],
+				delegate: IActionListDelegate<T>,
+				_anchor: HTMLElement | StandardMouseEvent | IAnchor,
+				_container: HTMLElement | undefined,
+				_actionBarActions?: readonly IAction[],
+				accessibilityProvider?: Partial<IListAccessibilityProvider<IActionListItem<T>>>
+			): void {
 				visible = true;
 				shownLabels = items.map(item => item.label);
 				shownAriaLabels = items.map(item => {
@@ -1591,7 +1955,11 @@ suite('ChatPills', () => {
 				onHide = delegate.onHide;
 				dropdownFocus.focus();
 			}
-			override updateItems<T>(items: readonly IActionListItem<T>[], _focusItemId?: string, options?: { readonly preserveHover?: boolean; readonly preserveScrollPosition?: boolean }): void {
+			override updateItems<T>(
+				items: readonly IActionListItem<T>[],
+				_focusItemId?: string,
+				options?: { readonly preserveHover?: boolean; readonly preserveScrollPosition?: boolean }
+			): void {
 				updatedLabels = items.map(item => item.label);
 				updatePreserveHover = options?.preserveHover;
 				updatePreserveScrollPosition = options?.preserveScrollPosition;
@@ -1601,7 +1969,7 @@ suite('ChatPills', () => {
 				visible = false;
 				onHide?.(didCancel);
 			}
-		}();
+		})();
 		instantiationService.stub(IActionWidgetService, actionWidgetService);
 		const resourceLabels = disposables.add(instantiationService.createInstance(ResourceLabels, DEFAULT_LABELS_CONTAINER));
 		const action = disposables.add(new Action('pullRequests', 'Pull Requests'));
@@ -1610,33 +1978,52 @@ suite('ChatPills', () => {
 			label: `Pull Request #${id}`,
 			ariaLabel: `Open Pull Request #${id}`,
 			ariaDescription: `open. Checks passed. https://github.com/microsoft/vscode/pull/${id}`,
-			open: () => { },
+			open: () => {}
 		});
-		const sections = observableValue<readonly IChatPillSection[]>('chatPills.openSections', [{
-			title: 'Pull Requests',
-			entries: [entry('1'), entry('2'), entry('3')],
-		}]);
-		const pill = createChatSectionPill(action, sections, {
-			widgetId: 'pullRequests',
-			icon: Codicon.gitPullRequest,
-			title: 'Pull Requests',
-			summaryLabel: count => `${count} Pull Requests`,
-			summaryAriaLabel: count => `Show ${count} pull requests`,
-		}, resourceLabels, instantiationService);
+		const sections = observableValue<readonly IChatPillSection[]>('chatPills.openSections', [
+			{
+				title: 'Pull Requests',
+				entries: [entry('1'), entry('2'), entry('3')]
+			}
+		]);
+		const pill = createChatSectionPill(
+			action,
+			sections,
+			{
+				widgetId: 'pullRequests',
+				icon: Codicon.gitPullRequest,
+				title: 'Pull Requests',
+				summaryLabel: count => `${count} Pull Requests`,
+				summaryAriaLabel: count => `Show ${count} pull requests`
+			},
+			resourceLabels,
+			instantiationService
+		);
 		const siblingPill: IChatPill = { action: disposables.add(new Action('issues', 'Issues')) };
 		const includeSibling = observableValue('chatPills.includeSibling', false);
-		const widget = disposables.add(instantiationService.createInstance(ChatPillsWidget, {
-			pills: derived(reader => [pill.read(reader), ...(includeSibling.read(reader) ? [siblingPill] : [])]),
-		}, undefined));
+		const widget = disposables.add(
+			instantiationService.createInstance(
+				ChatPillsWidget,
+				{
+					pills: derived(reader => [pill.read(reader), ...(includeSibling.read(reader) ? [siblingPill] : [])])
+				},
+				undefined
+			)
+		);
 		mainWindow.document.body.appendChild(widget.element);
 		disposables.add(toDisposable(() => widget.element.remove()));
 		const button = widget.getPillElements()[0];
 
 		button.click();
-		sections.set([{
-			title: 'Pull Requests',
-			entries: [entry('2'), entry('3')],
-		}], undefined);
+		sections.set(
+			[
+				{
+					title: 'Pull Requests',
+					entries: [entry('2'), entry('3')]
+				}
+			],
+			undefined
+		);
 		const focusPreservedOnRefresh = { updatePreserveHover, updatePreserveScrollPosition };
 		includeSibling.set(true, undefined);
 		const expandedAfterUpdate = button.getAttribute('aria-expanded');
@@ -1645,36 +2032,39 @@ suite('ChatPills', () => {
 		const single = {
 			visible,
 			focused: mainWindow.document.activeElement === button,
-			expanded: button.getAttribute('aria-expanded'),
+			expanded: button.getAttribute('aria-expanded')
 		};
 		sections.set([], undefined);
 
-		assert.deepStrictEqual({
-			shownLabels,
-			shownAriaLabels,
-			updatedLabels,
-			focusPreservedOnRefresh,
-			expandedAfterUpdate,
-			dropdownFocusPreserved,
-			single,
-			hideCount,
-			expandedAfterEmpty: button.getAttribute('aria-expanded'),
-		}, {
-			shownLabels: ['Pull Requests', 'Pull Request #1', 'Pull Request #2', 'Pull Request #3'],
-			shownAriaLabels: [
-				'Pull Requests',
-				'Open Pull Request #1, open. Checks passed. https://github.com/microsoft/vscode/pull/1',
-				'Open Pull Request #2, open. Checks passed. https://github.com/microsoft/vscode/pull/2',
-				'Open Pull Request #3, open. Checks passed. https://github.com/microsoft/vscode/pull/3',
-			],
-			focusPreservedOnRefresh: { updatePreserveHover: true, updatePreserveScrollPosition: true },
-			updatedLabels: ['Pull Requests', 'Pull Request #2', 'Pull Request #3'],
-			expandedAfterUpdate: 'true',
-			dropdownFocusPreserved: true,
-			single: { visible: false, focused: true, expanded: null },
-			hideCount: 1,
-			expandedAfterEmpty: null,
-		});
+		assert.deepStrictEqual(
+			{
+				shownLabels,
+				shownAriaLabels,
+				updatedLabels,
+				focusPreservedOnRefresh,
+				expandedAfterUpdate,
+				dropdownFocusPreserved,
+				single,
+				hideCount,
+				expandedAfterEmpty: button.getAttribute('aria-expanded')
+			},
+			{
+				shownLabels: ['Pull Requests', 'Pull Request #1', 'Pull Request #2', 'Pull Request #3'],
+				shownAriaLabels: [
+					'Pull Requests',
+					'Open Pull Request #1, open. Checks passed. https://github.com/microsoft/vscode/pull/1',
+					'Open Pull Request #2, open. Checks passed. https://github.com/microsoft/vscode/pull/2',
+					'Open Pull Request #3, open. Checks passed. https://github.com/microsoft/vscode/pull/3'
+				],
+				focusPreservedOnRefresh: { updatePreserveHover: true, updatePreserveScrollPosition: true },
+				updatedLabels: ['Pull Requests', 'Pull Request #2', 'Pull Request #3'],
+				expandedAfterUpdate: 'true',
+				dropdownFocusPreserved: true,
+				single: { visible: false, focused: true, expanded: null },
+				hideCount: 1,
+				expandedAfterEmpty: null
+			}
+		);
 
 		disposables.dispose();
 	});
@@ -1684,40 +2074,53 @@ suite('ChatPills', () => {
 		const instantiationService = workbenchInstantiationService(undefined, disposables);
 		const resourceLabels = disposables.add(instantiationService.createInstance(ResourceLabels, DEFAULT_LABELS_CONTAINER));
 		const action = disposables.add(new Action('pullRequest', 'Pull Request'));
-		const sections = constObservable<readonly IChatPillSection[]>([{
-			title: 'Pull Requests',
-			entries: [{
-				id: '1',
-				label: 'Pull Request #1',
-				ariaLabel: 'Open Pull Request #1',
-				ariaDescription: 'merged. https://github.com/microsoft/vscode/pull/1',
-				open: () => { },
-			}],
-		}]);
-		const pill = createChatSectionPill(action, sections, {
-			widgetId: 'pullRequests',
-			icon: Codicon.gitPullRequest,
-			title: 'Pull Requests',
-			summaryLabel: count => `${count} Pull Requests`,
-			summaryAriaLabel: count => `Show ${count} pull requests`,
-		}, resourceLabels, instantiationService);
+		const sections = constObservable<readonly IChatPillSection[]>([
+			{
+				title: 'Pull Requests',
+				entries: [
+					{
+						id: '1',
+						label: 'Pull Request #1',
+						ariaLabel: 'Open Pull Request #1',
+						ariaDescription: 'merged. https://github.com/microsoft/vscode/pull/1',
+						open: () => {}
+					}
+				]
+			}
+		]);
+		const pill = createChatSectionPill(
+			action,
+			sections,
+			{
+				widgetId: 'pullRequests',
+				icon: Codicon.gitPullRequest,
+				title: 'Pull Requests',
+				summaryLabel: count => `${count} Pull Requests`,
+				summaryAriaLabel: count => `Show ${count} pull requests`
+			},
+			resourceLabels,
+			instantiationService
+		);
 		const widget = disposables.add(instantiationService.createInstance(ChatPillsWidget, { pills: pill.map(value => [value]) }, undefined));
 		mainWindow.document.body.appendChild(widget.element);
 		disposables.add(toDisposable(() => widget.element.remove()));
 		const button = widget.getPillElements()[0];
 
-		assert.deepStrictEqual({
-			ariaLabel: button.getAttribute('aria-label'),
-			ariaDescription: button.getAttribute('aria-description'),
-		}, {
-			ariaLabel: 'Open Pull Request #1',
-			ariaDescription: 'merged. https://github.com/microsoft/vscode/pull/1',
-		});
+		assert.deepStrictEqual(
+			{
+				ariaLabel: button.getAttribute('aria-label'),
+				ariaDescription: button.getAttribute('aria-description')
+			},
+			{
+				ariaLabel: 'Open Pull Request #1',
+				ariaDescription: 'merged. https://github.com/microsoft/vscode/pull/1'
+			}
+		);
 
 		disposables.dispose();
 	});
 
-	test('mirrors a lone inline entry\'s promoted action onto the pill, with its own tooltip instead of a hover copy', () => {
+	test(`mirrors a lone inline entry's promoted action onto the pill, with its own tooltip instead of a hover copy`, () => {
 		const instantiationService = workbenchInstantiationService(undefined, store);
 		const managedHovers = new Map<HTMLElement, IManagedHoverContentOrFactory>();
 		instantiationService.stub(IHoverService, {
@@ -1725,21 +2128,34 @@ suite('ChatPills', () => {
 			setupManagedHover: (delegate, target, content, options) => {
 				managedHovers.set(target, content);
 				return NullHoverService.setupManagedHover(delegate, target, content, options);
-			},
+			}
 		});
 		const events: string[] = [];
-		const promotedAction = store.add(new Action('close', 'Close Canvas Preview', undefined, true, async () => { events.push('closed'); }));
-		const entry: IChatPillEntry = { id: 'preview', label: 'Preview', promotedAction, open: () => { events.push('opened'); } };
+		const promotedAction = store.add(
+			new Action('close', 'Close Canvas Preview', undefined, true, async () => {
+				events.push('closed');
+			})
+		);
+		const entry: IChatPillEntry = {
+			id: 'preview',
+			label: 'Preview',
+			promotedAction,
+			open: () => {
+				events.push('opened');
+			}
+		};
 		const sections = observableValue<readonly IChatPillSection[]>('sections', [{ title: 'Canvases', entries: [entry] }]);
 		const render = (promotedActionIcon: ThemeIcon | undefined) => {
-			const viewItem = store.add(instantiationService.createInstance(ChatDropdownPillActionViewItem, store.add(new Action('canvases', 'Canvases')), {}, sections, {
-				widgetId: 'canvases',
-				icon: Codicon.preview,
-				title: 'Canvases',
-				summaryLabel: count => `${count} Canvases`,
-				summaryAriaLabel: count => `Show ${count} canvases`,
-				promotedActionIcon,
-			}));
+			const viewItem = store.add(
+				instantiationService.createInstance(ChatDropdownPillActionViewItem, store.add(new Action('canvases', 'Canvases')), {}, sections, {
+					widgetId: 'canvases',
+					icon: Codicon.preview,
+					title: 'Canvases',
+					summaryLabel: count => `${count} Canvases`,
+					summaryAriaLabel: count => `Show ${count} canvases`,
+					promotedActionIcon
+				})
+			);
 			const pillsContainer = mainWindow.document.createElement('div');
 			pillsContainer.className = 'chat-pills';
 			const actionBar = mainWindow.document.createElement('div');
@@ -1774,45 +2190,50 @@ suite('ChatPills', () => {
 			compactGlyph: promoted.classList.contains('codicon-close-compact'),
 			reservesSpace: container.classList.contains('has-promoted-action'),
 			itemDisplay: mainWindow.getComputedStyle(container).display,
-			actionCentered: Math.abs(
-				promoted.getBoundingClientRect().top + promoted.getBoundingClientRect().height / 2
-				- (container.getBoundingClientRect().top + container.getBoundingClientRect().height / 2)
-			) <= 1,
+			actionCentered:
+				Math.abs(
+					promoted.getBoundingClientRect().top +
+						promoted.getBoundingClientRect().height / 2 -
+						(container.getBoundingClientRect().top + container.getBoundingClientRect().height / 2)
+				) <= 1,
 			keepsFocus: mouseDown.defaultPrevented,
 			clicked,
-			tapped,
+			tapped
 		};
 		const withoutIconSingle = {
 			promoted: withoutIcon.container.querySelector('.chat-pill-promoted-action'),
 			reservesSpace: withoutIcon.container.classList.contains('has-promoted-action'),
-			pillHoverActions: withoutIcon.hoverActions(),
+			pillHoverActions: withoutIcon.hoverActions()
 		};
-		sections.set([{ title: 'Canvases', entries: [entry, { id: 'other', label: 'Other', promotedAction, open: () => { } }] }], undefined);
+		sections.set([{ title: 'Canvases', entries: [entry, { id: 'other', label: 'Other', promotedAction, open: () => {} }] }], undefined);
 		const summarized = { shown: container.contains(promoted), reservesSpace: container.classList.contains('has-promoted-action') };
 		sections.set([{ title: 'Canvases', entries: [entry] }], undefined);
 		const restoredPromoted = container.querySelector('.chat-pill-promoted-action');
 
-		assert.deepStrictEqual({
-			single,
-			withoutIcon: withoutIconSingle,
-			summarized,
-			restoredPromotedRecreated: !!restoredPromoted && restoredPromoted !== promoted,
-		}, {
-			single: {
-				attributes: { role: 'button', tabIndex: '-1', ariaLabel: 'Close Canvas Preview' },
-				tooltip: 'Close Canvas Preview',
-				pillHoverActions: undefined,
-				compactGlyph: true,
-				reservesSpace: true,
-				itemDisplay: 'flex',
-				actionCentered: true,
-				keepsFocus: true,
-				clicked: ['closed'],
-				tapped: ['closed'],
+		assert.deepStrictEqual(
+			{
+				single,
+				withoutIcon: withoutIconSingle,
+				summarized,
+				restoredPromotedRecreated: !!restoredPromoted && restoredPromoted !== promoted
 			},
-			withoutIcon: { promoted: null, reservesSpace: false, pillHoverActions: ['Close Canvas Preview'] },
-			summarized: { shown: false, reservesSpace: false },
-			restoredPromotedRecreated: true,
-		});
+			{
+				single: {
+					attributes: { role: 'button', tabIndex: '-1', ariaLabel: 'Close Canvas Preview' },
+					tooltip: 'Close Canvas Preview',
+					pillHoverActions: undefined,
+					compactGlyph: true,
+					reservesSpace: true,
+					itemDisplay: 'flex',
+					actionCentered: true,
+					keepsFocus: true,
+					clicked: ['closed'],
+					tapped: ['closed']
+				},
+				withoutIcon: { promoted: null, reservesSpace: false, pillHoverActions: ['Close Canvas Preview'] },
+				summarized: { shown: false, reservesSpace: false },
+				restoredPromotedRecreated: true
+			}
+		);
 	});
 });

@@ -18,34 +18,33 @@ function diagnosticsEquals(a: vscode.Diagnostic, b: vscode.Diagnostic): boolean 
 		return true;
 	}
 
-	return a.code === b.code
-		&& a.message === b.message
-		&& a.severity === b.severity
-		&& a.source === b.source
-		&& a.range.isEqual(b.range)
-		&& arrays.equals(a.relatedInformation || arrays.empty, b.relatedInformation || arrays.empty, (a, b) => {
-			return a.message === b.message
-				&& a.location.range.isEqual(b.location.range)
-				&& a.location.uri.fsPath === b.location.uri.fsPath;
-		})
-		&& arrays.equals(a.tags || arrays.empty, b.tags || arrays.empty);
+	return (
+		a.code === b.code &&
+		a.message === b.message &&
+		a.severity === b.severity &&
+		a.source === b.source &&
+		a.range.isEqual(b.range) &&
+		arrays.equals(a.relatedInformation || arrays.empty, b.relatedInformation || arrays.empty, (a, b) => {
+			return a.message === b.message && a.location.range.isEqual(b.location.range) && a.location.uri.fsPath === b.location.uri.fsPath;
+		}) &&
+		arrays.equals(a.tags || arrays.empty, b.tags || arrays.empty)
+	);
 }
 
 export const enum DiagnosticKind {
 	Syntax,
 	Semantic,
 	Suggestion,
-	RegionSemantic,
+	RegionSemantic
 }
 
 class FileDiagnostics {
-
 	private readonly _diagnostics = new Map<DiagnosticKind, ReadonlyArray<vscode.Diagnostic>>();
 
 	constructor(
 		public readonly file: vscode.Uri,
 		public language: DiagnosticLanguage
-	) { }
+	) {}
 
 	public updateDiagnostics(
 		language: DiagnosticLanguage,
@@ -76,25 +75,22 @@ class FileDiagnostics {
 			return [];
 		}
 
-		return [
-			...this.get(DiagnosticKind.Syntax),
-			...this.get(DiagnosticKind.Semantic),
-			...this.getSuggestionDiagnostics(settings),
-		];
+		return [...this.get(DiagnosticKind.Syntax), ...this.get(DiagnosticKind.Semantic), ...this.getSuggestionDiagnostics(settings)];
 	}
 
 	public delete(toDelete: vscode.Diagnostic): void {
 		for (const [type, diags] of this._diagnostics) {
-			this._diagnostics.set(type, diags.filter(diag => !diagnosticsEquals(diag, toDelete)));
+			this._diagnostics.set(
+				type,
+				diags.filter(diag => !diagnosticsEquals(diag, toDelete))
+			);
 		}
 	}
 
 	/**
 	 * @param ranges The ranges whose diagnostics were updated.
 	 */
-	private updateRegionDiagnostics(
-		diagnostics: ReadonlyArray<vscode.Diagnostic>,
-		ranges: ReadonlyArray<vscode.Range>): boolean {
+	private updateRegionDiagnostics(diagnostics: ReadonlyArray<vscode.Diagnostic>, ranges: ReadonlyArray<vscode.Range>): boolean {
 		if (!this._diagnostics.get(DiagnosticKind.Semantic)) {
 			this._diagnostics.set(DiagnosticKind.Semantic, diagnostics);
 			return true;
@@ -128,8 +124,7 @@ interface LanguageDiagnosticSettings {
 }
 
 function areLanguageDiagnosticSettingsEqual(currentSettings: LanguageDiagnosticSettings, newSettings: LanguageDiagnosticSettings): boolean {
-	return currentSettings.validate === newSettings.validate
-		&& currentSettings.enableSuggestions === newSettings.enableSuggestions;
+	return currentSettings.validate === newSettings.validate && currentSettings.enableSuggestions === newSettings.enableSuggestions;
 }
 
 class DiagnosticSettings {
@@ -147,7 +142,7 @@ class DiagnosticSettings {
 	public setValidate(language: DiagnosticLanguage, value: boolean): boolean {
 		return this.update(language, settings => ({
 			validate: value,
-			enableSuggestions: settings.enableSuggestions,
+			enableSuggestions: settings.enableSuggestions
 		}));
 	}
 
@@ -179,7 +174,6 @@ interface DiagnosticPerformanceData extends TsDiagnosticPerformanceData {
 }
 
 class DiagnosticsTelemetryManager extends Disposable {
-
 	private readonly _diagnosticCodesMap = new Map<number, number>();
 	private readonly _diagnosticSnapshotsMap = new ResourceMap<readonly vscode.Diagnostic[]>(uri => uri.toString(), { onCaseInsensitiveFileSystem: false });
 	private _timeout: NodeJS.Timeout | undefined;
@@ -187,14 +181,16 @@ class DiagnosticsTelemetryManager extends Disposable {
 
 	constructor(
 		private readonly _telemetryReporter: TelemetryReporter,
-		private readonly _diagnosticsCollection: vscode.DiagnosticCollection,
+		private readonly _diagnosticsCollection: vscode.DiagnosticCollection
 	) {
 		super();
-		this._register(vscode.workspace.onDidChangeTextDocument(e => {
-			if (e.document.languageId === 'typescript' || e.document.languageId === 'typescriptreact') {
-				this._updateAllDiagnosticCodesAfterTimeout();
-			}
-		}));
+		this._register(
+			vscode.workspace.onDidChangeTextDocument(e => {
+				if (e.document.languageId === 'typescript' || e.document.languageId === 'typescriptreact') {
+					this._updateAllDiagnosticCodesAfterTimeout();
+				}
+			})
+		);
 		this._updateAllDiagnosticCodesAfterTimeout();
 		this._registerTelemetryEventEmitter();
 	}
@@ -214,15 +210,13 @@ class DiagnosticsTelemetryManager extends Disposable {
 					]
 				}
 			*/
-			this._telemetryReporter.logTelemetry('diagnostics.performance',
-				{
-					syntaxDiagDuration: data.syntaxDiag,
-					semanticDiagDuration: data.semanticDiag,
-					suggestionDiagDuration: data.suggestionDiag,
-					regionSemanticDiagDuration: data.regionSemanticDiag,
-					fileLineCount: data.fileLineCount,
-				},
-			);
+			this._telemetryReporter.logTelemetry('diagnostics.performance', {
+				syntaxDiagDuration: data.syntaxDiag,
+				semanticDiagDuration: data.semanticDiag,
+				suggestionDiagDuration: data.suggestionDiag,
+				regionSemanticDiagDuration: data.regionSemanticDiag,
+				fileLineCount: data.fileLineCount
+			});
 		}
 	}
 
@@ -242,8 +236,8 @@ class DiagnosticsTelemetryManager extends Disposable {
 		this._diagnosticsCollection.forEach((uri, diagnostics) => {
 			const previousDiagnostics = this._diagnosticSnapshotsMap.get(uri);
 			this._diagnosticSnapshotsMap.set(uri, diagnostics);
-			const diagnosticsDiff = diagnostics.filter((diagnostic) => !previousDiagnostics?.some((previousDiagnostic) => equals(diagnostic, previousDiagnostic)));
-			diagnosticsDiff.forEach((diagnostic) => {
+			const diagnosticsDiff = diagnostics.filter(diagnostic => !previousDiagnostics?.some(previousDiagnostic => equals(diagnostic, previousDiagnostic)));
+			diagnosticsDiff.forEach(diagnostic => {
 				const code = diagnostic.code;
 				this._increaseDiagnosticCodeCount(typeof code === 'string' || typeof code === 'number' ? code : code?.value);
 			});
@@ -251,14 +245,15 @@ class DiagnosticsTelemetryManager extends Disposable {
 	}
 
 	private _registerTelemetryEventEmitter() {
-		this._telemetryEmitter = setInterval(() => {
-			if (this._diagnosticCodesMap.size > 0) {
-				let diagnosticCodes = '';
-				this._diagnosticCodesMap.forEach((value, key) => {
-					diagnosticCodes += `${key}:${value},`;
-				});
-				this._diagnosticCodesMap.clear();
-				/* __GDPR__
+		this._telemetryEmitter = setInterval(
+			() => {
+				if (this._diagnosticCodesMap.size > 0) {
+					let diagnosticCodes = '';
+					this._diagnosticCodesMap.forEach((value, key) => {
+						diagnosticCodes += `${key}:${value},`;
+					});
+					this._diagnosticCodesMap.clear();
+					/* __GDPR__
 					"typescript.diagnostics" : {
 						"owner": "aiday-mar",
 						"diagnosticCodes" : { "classification": "PublicNonPersonalData", "purpose": "FeatureInsight" },
@@ -267,11 +262,13 @@ class DiagnosticsTelemetryManager extends Disposable {
 						]
 					}
 				*/
-				this._telemetryReporter.logTelemetry('typescript.diagnostics', {
-					diagnosticCodes: diagnosticCodes
-				});
-			}
-		}, 5 * 60 * 1000); // 5 minutes
+					this._telemetryReporter.logTelemetry('typescript.diagnostics', {
+						diagnosticCodes: diagnosticCodes
+					});
+				}
+			},
+			5 * 60 * 1000
+		); // 5 minutes
 	}
 
 	override dispose() {
@@ -291,12 +288,7 @@ export class DiagnosticsManager extends Disposable {
 
 	private readonly _diagnosticsTelemetryManager: DiagnosticsTelemetryManager | undefined;
 
-	constructor(
-		owner: string,
-		configuration: TypeScriptServiceConfiguration,
-		telemetryReporter: TelemetryReporter,
-		onCaseInsensitiveFileSystem: boolean
-	) {
+	constructor(owner: string, configuration: TypeScriptServiceConfiguration, telemetryReporter: TelemetryReporter, onCaseInsensitiveFileSystem: boolean) {
 		super();
 		this._diagnostics = new ResourceMap<FileDiagnostics>(undefined, { onCaseInsensitiveFileSystem });
 		this._pendingUpdates = new ResourceMap<any>(undefined, { onCaseInsensitiveFileSystem });
@@ -341,7 +333,7 @@ export class DiagnosticsManager extends Disposable {
 		language: DiagnosticLanguage,
 		kind: DiagnosticKind,
 		diagnostics: ReadonlyArray<vscode.Diagnostic>,
-		ranges: ReadonlyArray<vscode.Range> | undefined,
+		ranges: ReadonlyArray<vscode.Range> | undefined
 	): void {
 		let didUpdate = false;
 		const entry = this._diagnostics.get(file);
@@ -359,10 +351,7 @@ export class DiagnosticsManager extends Disposable {
 		}
 	}
 
-	public configFileDiagnosticsReceived(
-		file: vscode.Uri,
-		diagnostics: ReadonlyArray<vscode.Diagnostic>
-	): void {
+	public configFileDiagnosticsReceived(file: vscode.Uri, diagnostics: ReadonlyArray<vscode.Diagnostic>): void {
 		this._currentDiagnostics.set(file, diagnostics);
 	}
 
@@ -389,7 +378,10 @@ export class DiagnosticsManager extends Disposable {
 
 	private scheduleDiagnosticsUpdate(file: vscode.Uri) {
 		if (!this._pendingUpdates.has(file)) {
-			this._pendingUpdates.set(file, setTimeout(() => this.updateCurrentDiagnostics(file), this._updateDelay));
+			this._pendingUpdates.set(
+				file,
+				setTimeout(() => this.updateCurrentDiagnostics(file), this._updateDelay)
+			);
 		}
 	}
 

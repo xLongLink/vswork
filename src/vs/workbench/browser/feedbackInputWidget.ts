@@ -37,14 +37,18 @@ interface IFeedbackInputWidgetBaseOptions {
 	readonly primaryAction: IFeedbackInputWidgetAction;
 }
 
-export type IFeedbackInputWidgetOptions = IFeedbackInputWidgetBaseOptions & ({
-	readonly secondaryAction?: undefined;
-	readonly contextMenuProvider?: undefined;
-} | {
-	/** When provided, holding Alt swaps the visible action to this one. */
-	readonly secondaryAction: IFeedbackInputWidgetAction;
-	readonly contextMenuProvider: IContextMenuProvider;
-});
+export type IFeedbackInputWidgetOptions = IFeedbackInputWidgetBaseOptions &
+	(
+		| {
+				readonly secondaryAction?: undefined;
+				readonly contextMenuProvider?: undefined;
+		  }
+		| {
+				/** When provided, holding Alt swaps the visible action to this one. */
+				readonly secondaryAction: IFeedbackInputWidgetAction;
+				readonly contextMenuProvider: IContextMenuProvider;
+		  }
+	);
 
 /**
  * Reusable auto-sizing textarea + action bar shared by the editor "Add
@@ -53,7 +57,6 @@ export type IFeedbackInputWidgetOptions = IFeedbackInputWidgetBaseOptions & ({
  * are left to the caller; this only owns the DOM structure, sizing and input.
  */
 export class FeedbackInputWidget extends Disposable {
-
 	private static readonly _MIN_WIDTH = 150;
 	private static readonly _MAX_WIDTH = 400;
 	// The input should never be wider than its host. Cap it to this fraction of
@@ -119,46 +122,52 @@ export class FeedbackInputWidget extends Disposable {
 		this._busyIndicator.style.height = `${FeedbackInputWidget._LINE_HEIGHT}px`;
 		this.domNode.appendChild(this._busyIndicator);
 
-		this._primaryAction = this._register(new Action(
-			'feedbackInput.primary',
-			_options.primaryAction.label,
-			ThemeIcon.asClassName(_options.primaryAction.icon),
-			false,
-			() => { this._onDidTriggerPrimary.fire(); return Promise.resolve(); }
-		));
+		this._primaryAction = this._register(
+			new Action('feedbackInput.primary', _options.primaryAction.label, ThemeIcon.asClassName(_options.primaryAction.icon), false, () => {
+				this._onDidTriggerPrimary.fire();
+				return Promise.resolve();
+			})
+		);
 
-		this._secondaryAction = _options.secondaryAction ? this._register(new Action(
-			'feedbackInput.secondary',
-			_options.secondaryAction.label,
-			ThemeIcon.asClassName(_options.secondaryAction.icon),
-			false,
-			() => { this._onDidTriggerSecondary.fire(); return Promise.resolve(); }
-		)) : undefined;
+		this._secondaryAction = _options.secondaryAction
+			? this._register(
+					new Action('feedbackInput.secondary', _options.secondaryAction.label, ThemeIcon.asClassName(_options.secondaryAction.icon), false, () => {
+						this._onDidTriggerSecondary.fire();
+						return Promise.resolve();
+					})
+				)
+			: undefined;
 
 		const secondaryAction = this._secondaryAction;
 		const contextMenuProvider = _options.contextMenuProvider;
-		this._actionBar = this._register(new ActionBar(actionsContainer, {
-			actionViewItemProvider: secondaryAction && contextMenuProvider ? (action, options) => new ActionWithDropdownActionViewItem(
-				null,
-				action,
-				{
-					...options,
-					menuActionsOrProvider: {
-						getActions: () => [this._primaryAction, secondaryAction, ...this._additionalActions],
-					},
-					keybindingProvider: menuAction => {
-						if (menuAction === this._primaryAction) {
-							return _options.primaryAction.menuKeybinding;
-						}
-						if (menuAction === secondaryAction) {
-							return _options.secondaryAction?.menuKeybinding;
-						}
-						return undefined;
-					},
-				},
-				contextMenuProvider
-			) : undefined,
-		}));
+		this._actionBar = this._register(
+			new ActionBar(actionsContainer, {
+				actionViewItemProvider:
+					secondaryAction && contextMenuProvider
+						? (action, options) =>
+								new ActionWithDropdownActionViewItem(
+									null,
+									action,
+									{
+										...options,
+										menuActionsOrProvider: {
+											getActions: () => [this._primaryAction, secondaryAction, ...this._additionalActions]
+										},
+										keybindingProvider: menuAction => {
+											if (menuAction === this._primaryAction) {
+												return _options.primaryAction.menuKeybinding;
+											}
+											if (menuAction === secondaryAction) {
+												return _options.secondaryAction?.menuKeybinding;
+											}
+											return undefined;
+										}
+									},
+									contextMenuProvider
+								)
+						: undefined
+			})
+		);
 		this._actionBar.push(this._primaryAction, { icon: true, label: false, keybinding: _options.primaryAction.keybindingLabel });
 
 		if (this._secondaryAction) {
@@ -168,14 +177,16 @@ export class FeedbackInputWidget extends Disposable {
 
 		// Focus the input when clicking anywhere on the widget that isn't the
 		// textarea itself or the action bar (e.g. padding around the textarea).
-		this._register(addStandardDisposableListener(this.domNode, 'mousedown', e => {
-			const target = e.target as Node | null;
-			if (target === this.inputElement || actionsContainer.contains(target)) {
-				return;
-			}
-			e.preventDefault();
-			this.inputElement.focus();
-		}));
+		this._register(
+			addStandardDisposableListener(this.domNode, 'mousedown', e => {
+				const target = e.target as Node | null;
+				if (target === this.inputElement || actionsContainer.contains(target)) {
+					return;
+				}
+				e.preventDefault();
+				this.inputElement.focus();
+			})
+		);
 	}
 
 	private _updateActionForAlt(altKey: boolean): void {
@@ -233,13 +244,7 @@ export class FeedbackInputWidget extends Disposable {
 
 	setAdditionalActions(actions: readonly IFeedbackInputWidgetAdditionalAction[]): void {
 		this._additionalActionsStore.clear();
-		this._additionalActions = actions.map(action => this._additionalActionsStore.add(new Action(
-			action.id,
-			action.label,
-			undefined,
-			false,
-			action.run,
-		)));
+		this._additionalActions = actions.map(action => this._additionalActionsStore.add(new Action(action.id, action.label, undefined, false, action.run)));
 		this.updateActionEnabled();
 	}
 

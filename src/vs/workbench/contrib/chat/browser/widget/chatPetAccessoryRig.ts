@@ -6,7 +6,26 @@
 import type { ChatPetState } from './chatPetWidget.js';
 
 export type ChatPetAccessoryRigPose = 'upright' | 'sleeping' | 'airborne' | 'impact' | 'splat';
-export type ChatPetAccessoryTrack = 'idle' | 'sleep' | 'waking' | 'typing' | 'rendering' | 'painting' | 'buttonPress' | 'love' | 'clapping' | 'jump' | 'cool' | 'yapping' | 'sing' | 'speechless' | 'worry' | 'dizzy' | 'falling' | 'wallImpact' | 'splat';
+export type ChatPetAccessoryTrack =
+	| 'idle'
+	| 'sleep'
+	| 'waking'
+	| 'typing'
+	| 'rendering'
+	| 'painting'
+	| 'buttonPress'
+	| 'love'
+	| 'clapping'
+	| 'jump'
+	| 'cool'
+	| 'yapping'
+	| 'sing'
+	| 'speechless'
+	| 'worry'
+	| 'dizzy'
+	| 'falling'
+	| 'wallImpact'
+	| 'splat';
 
 export interface IChatPetAccessoryAnchor {
 	readonly x: number;
@@ -44,26 +63,24 @@ export const CHAT_PET_HEAD_WEAR_OFFSET = 8;
 const trackSpans: Partial<Record<ChatPetAccessoryTrack, readonly IChatPetAccessoryTrackSpan[]>> = {
 	idle: [
 		{ firstFrame: 0, lastFrame: 19, head: defaultHeadAnchor, rightEye: defaultRightEyeAnchor },
-		{ firstFrame: 20, lastFrame: 49, head: { x: 48, y: 36 }, rightEye: { x: 56, y: 60 } },
+		{ firstFrame: 20, lastFrame: 49, head: { x: 48, y: 36 }, rightEye: { x: 56, y: 60 } }
 	],
 	rendering: [
 		{ firstFrame: 0, lastFrame: 19, head: defaultHeadAnchor, rightEye: defaultRightEyeAnchor },
-		{ firstFrame: 20, lastFrame: 49, head: { x: 48, y: 36 }, rightEye: { x: 56, y: 60 } },
+		{ firstFrame: 20, lastFrame: 49, head: { x: 48, y: 36 }, rightEye: { x: 56, y: 60 } }
 	],
-	painting: [
-		{ firstFrame: 0, lastFrame: 7, head: defaultHeadAnchor, rightEye: defaultRightEyeAnchor },
-	],
+	painting: [{ firstFrame: 0, lastFrame: 7, head: defaultHeadAnchor, rightEye: defaultRightEyeAnchor }],
 	sleep: [
 		{ firstFrame: 0, lastFrame: 2, head: defaultHeadAnchor, rightEye: { x: 56, y: 64 } },
-		{ firstFrame: 3, lastFrame: 7, head: { x: 48, y: 36 }, rightEye: { x: 56, y: 64 } },
+		{ firstFrame: 3, lastFrame: 7, head: { x: 48, y: 36 }, rightEye: { x: 56, y: 64 } }
 	],
 	waking: [
 		{ firstFrame: 0, lastFrame: 2, head: { x: 48, y: 36 }, pose: 'sleeping', rightEye: { x: 56, y: 64 } },
-		{ firstFrame: 3, lastFrame: 7, head: defaultHeadAnchor, pose: 'upright', rightEye: defaultRightEyeAnchor },
+		{ firstFrame: 3, lastFrame: 7, head: defaultHeadAnchor, pose: 'upright', rightEye: defaultRightEyeAnchor }
 	],
 	love: [
 		{ firstFrame: 0, lastFrame: 3, head: { x: 48, y: 36 } },
-		{ firstFrame: 4, lastFrame: 5, head: defaultHeadAnchor },
+		{ firstFrame: 4, lastFrame: 5, head: defaultHeadAnchor }
 	],
 	jump: [
 		{ firstFrame: 0, lastFrame: 0, head: defaultHeadAnchor, rightEye: { x: 56, y: 56 } },
@@ -71,32 +88,26 @@ const trackSpans: Partial<Record<ChatPetAccessoryTrack, readonly IChatPetAccesso
 		{ firstFrame: 2, lastFrame: 2, head: defaultHeadAnchor, rightEye: { x: 56, y: 48 } },
 		{ firstFrame: 3, lastFrame: 3, head: defaultHeadAnchor, rightEye: { x: 56, y: 40 } },
 		{ firstFrame: 4, lastFrame: 4, head: { x: 48, y: 56 }, rightEye: { x: 56, y: 64 } },
-		{ firstFrame: 5, lastFrame: 5, head: defaultHeadAnchor, rightEye: { x: 56, y: 56 } },
+		{ firstFrame: 5, lastFrame: 5, head: defaultHeadAnchor, rightEye: { x: 56, y: 56 } }
 	],
 	cool: [
 		{ firstFrame: 0, lastFrame: 1, head: defaultHeadAnchor },
 		{ firstFrame: 2, lastFrame: 2, head: { x: 48, y: 36 } },
-		{ firstFrame: 3, lastFrame: 8, head: defaultHeadAnchor },
+		{ firstFrame: 3, lastFrame: 8, head: defaultHeadAnchor }
 	],
-	sing: [
-		{ firstFrame: 0, lastFrame: 3, head: { x: 48, y: 52 }, rightEye: { x: 56, y: 72 } },
-	],
+	sing: [{ firstFrame: 0, lastFrame: 3, head: { x: 48, y: 52 }, rightEye: { x: 56, y: 72 } }],
 	worry: [
 		{ firstFrame: 0, lastFrame: 0, head: defaultHeadAnchor },
-		{ firstFrame: 1, lastFrame: 1, head: defaultHeadAnchor, mirrorsHeadAccessory: true },
+		{ firstFrame: 1, lastFrame: 1, head: defaultHeadAnchor, mirrorsHeadAccessory: true }
 	],
-	dizzy: [
-		{ firstFrame: 0, lastFrame: 7, head: { x: 48, y: 48 }, hideEyeAccessory: true },
-	],
-	falling: [
-		{ firstFrame: 0, lastFrame: 5, head: defaultHeadAnchor, rightEye: { x: 48, y: 48 } },
-	],
+	dizzy: [{ firstFrame: 0, lastFrame: 7, head: { x: 48, y: 48 }, hideEyeAccessory: true }],
+	falling: [{ firstFrame: 0, lastFrame: 5, head: defaultHeadAnchor, rightEye: { x: 48, y: 48 } }],
 	splat: [
 		{ firstFrame: 0, lastFrame: 0, head: { x: 48, y: 72 }, pose: 'splat', hideEyeAccessory: true },
 		{ firstFrame: 1, lastFrame: 1, head: { x: 48, y: 64 }, pose: 'splat', hideEyeAccessory: true },
 		{ firstFrame: 2, lastFrame: 2, head: { x: 48, y: 48 }, pose: 'splat', hideEyeAccessory: true },
-		{ firstFrame: 3, lastFrame: 3, head: defaultHeadAnchor, pose: 'upright' },
-	],
+		{ firstFrame: 3, lastFrame: 3, head: defaultHeadAnchor, pose: 'upright' }
+	]
 };
 
 export function getChatPetAccessoryTrack(state: ChatPetState): ChatPetAccessoryTrack {
@@ -163,12 +174,15 @@ export function getChatPetAccessoryRigFrame(state: ChatPetState, frameIndex: num
 	const hideEyeAccessory = span?.hideEyeAccessory || doesChatPetStateHideEyeAccessory(state);
 	return {
 		pose: span?.pose ?? getDefaultChatPetAccessoryRigPose(state),
-		head: state === 'love' || state === 'complete' || state === 'dizzy' ? undefined : {
-			x: trackedHead.x,
-			y: trackedHead.y + CHAT_PET_HEAD_WEAR_OFFSET,
-		},
-		rightEye: hideEyeAccessory ? undefined : span?.rightEye ?? defaultRightEyeAnchor,
-		...(span?.mirrorsHeadAccessory ? { mirrorsHeadAccessory: true } : {}),
+		head:
+			state === 'love' || state === 'complete' || state === 'dizzy'
+				? undefined
+				: {
+						x: trackedHead.x,
+						y: trackedHead.y + CHAT_PET_HEAD_WEAR_OFFSET
+					},
+		rightEye: hideEyeAccessory ? undefined : (span?.rightEye ?? defaultRightEyeAnchor),
+		...(span?.mirrorsHeadAccessory ? { mirrorsHeadAccessory: true } : {})
 	};
 }
 
@@ -182,25 +196,31 @@ export function getChatPetAntennaeOcclusionBounds(state: ChatPetState, frameInde
 			x: 16,
 			y: 24,
 			width: 64,
-			height: 8,
+			height: 8
 		};
 	}
 	return {
 		x: rigFrame.head.x - 32,
 		y: rigFrame.head.y - 48,
 		width: 64,
-		height: 40,
+		height: 40
 	};
 }
 
-export function getChatPetEyeAccessoryAnchor(state: ChatPetState, frameIndex: number, facingDirection: 'left' | 'right', mirrorsWithFacing: boolean, frameWidth = 96): IChatPetAccessoryAnchor | undefined {
+export function getChatPetEyeAccessoryAnchor(
+	state: ChatPetState,
+	frameIndex: number,
+	facingDirection: 'left' | 'right',
+	mirrorsWithFacing: boolean,
+	frameWidth = 96
+): IChatPetAccessoryAnchor | undefined {
 	const anchor = getChatPetAccessoryRigFrame(state, frameIndex).rightEye;
 	if (!anchor || facingDirection === 'right' || mirrorsWithFacing) {
 		return anchor;
 	}
 	return {
 		x: anchor.x - 16 + frameWidth - 96,
-		y: anchor.y,
+		y: anchor.y
 	};
 }
 
@@ -224,11 +244,13 @@ export function getChatPetReducedMotionRigFrame(state: ChatPetState): number {
 }
 
 function doesChatPetStateHideEyeAccessory(state: ChatPetState): boolean {
-	return state === 'love'
-		|| state === 'complete'
-		|| state === 'cool'
-		|| state === 'speechless'
-		|| state === 'worry'
-		|| state === 'dizzy'
-		|| state === 'wallImpact';
+	return (
+		state === 'love' ||
+		state === 'complete' ||
+		state === 'cool' ||
+		state === 'speechless' ||
+		state === 'worry' ||
+		state === 'dizzy' ||
+		state === 'wallImpact'
+	);
 }

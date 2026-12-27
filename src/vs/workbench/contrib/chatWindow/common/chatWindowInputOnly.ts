@@ -14,7 +14,11 @@ export const STACKED_CHAT_DRAG_SHOW_INPUT = 4;
  * hides as soon as the group is dragged back down to it. The two points differ (hysteresis), so that a height at either
  * does not flicker between the two.
  */
-export function decideStackedChatInputOnlyWhileDragging(context: { readonly groupHeight: number; readonly collapsedHeight: number; readonly inputOnly: boolean }): boolean {
+export function decideStackedChatInputOnlyWhileDragging(context: {
+	readonly groupHeight: number;
+	readonly collapsedHeight: number;
+	readonly inputOnly: boolean;
+}): boolean {
 	const { groupHeight, collapsedHeight, inputOnly } = context;
 	if (inputOnly) {
 		return groupHeight <= collapsedHeight + STACKED_CHAT_DRAG_SHOW_CONVERSATION;

@@ -15,37 +15,44 @@ import { IThemeService } from '../../../../../platform/theme/common/themeService
 import { TestThemeService } from '../../../../../platform/theme/test/common/testThemeService.js';
 import { NEW_UNTITLED_FILE_COMMAND_ID } from '../../../../../workbench/contrib/files/browser/fileConstants.js';
 import { IEditorGroup } from '../../../../../workbench/services/editor/common/editorGroupsService.js';
-import { ComponentFixtureContext, defineComponentFixture, defineThemedFixtureGroup } from '../../../../../workbench/test/browser/componentFixtures/fixtureUtils.js';
+import {
+	ComponentFixtureContext,
+	defineComponentFixture,
+	defineThemedFixtureGroup
+} from '../../../../../workbench/test/browser/componentFixtures/fixtureUtils.js';
 import { workbenchInstantiationService } from '../../../../../workbench/test/browser/workbenchTestServices.js';
 import { FixtureKeybindingService, FixtureMenuService, IFixtureEntry } from '../../../../test/browser/addTabFixtureUtils.js';
 import { EmptyFileEditor, OPEN_FILE_IN_EMPTY_EDITOR_COMMAND_ID } from '../../browser/emptyFileEditor.js';
 
 const entries: readonly IFixtureEntry[] = [
 	{ id: OPEN_FILE_IN_EMPTY_EDITOR_COMMAND_ID, title: 'Open File...', icon: Codicon.goToFile, keybinding: KeyMod.CtrlCmd | KeyCode.KeyP },
-	{ id: NEW_UNTITLED_FILE_COMMAND_ID, title: 'New File', icon: Codicon.newFile, keybinding: KeyMod.CtrlCmd | KeyCode.KeyN },
+	{ id: NEW_UNTITLED_FILE_COMMAND_ID, title: 'New File', icon: Codicon.newFile, keybinding: KeyMod.CtrlCmd | KeyCode.KeyN }
 ];
 
-export default defineThemedFixtureGroup({ path: 'sessions/emptyFileEditor/' }, {
-	Default: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		additionalThemes: ['darkHighContrast', 'lightHighContrast'],
-		render: context => renderEditor(context),
-	}),
-	Narrow: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		render: context => renderEditor(context, 240),
-	}),
-	KeyboardFocused: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		additionalThemes: ['darkHighContrast', 'lightHighContrast'],
-		render: context => renderEditor(context, 480, 'action'),
-	}),
-	SearchFocused: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		additionalThemes: ['darkHighContrast', 'lightHighContrast'],
-		render: context => renderEditor(context, 480, 'search'),
-	}),
-});
+export default defineThemedFixtureGroup(
+	{ path: 'sessions/emptyFileEditor/' },
+	{
+		Default: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			additionalThemes: ['darkHighContrast', 'lightHighContrast'],
+			render: context => renderEditor(context)
+		}),
+		Narrow: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			render: context => renderEditor(context, 240)
+		}),
+		KeyboardFocused: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			additionalThemes: ['darkHighContrast', 'lightHighContrast'],
+			render: context => renderEditor(context, 480, 'action')
+		}),
+		SearchFocused: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			additionalThemes: ['darkHighContrast', 'lightHighContrast'],
+			render: context => renderEditor(context, 480, 'search')
+		})
+	}
+);
 
 function renderEditor({ container, disposableStore, theme, focus }: ComponentFixtureContext, width = 480, focusTarget?: 'action' | 'search'): void {
 	container.style.width = `${width}px`;
@@ -61,9 +68,14 @@ function renderEditor({ container, disposableStore, theme, focus }: ComponentFix
 	menuService.commandService = instantiationService.get(ICommandService);
 	instantiationService.stub(IMenuService, menuService);
 	instantiationService.stub(IKeybindingService, new FixtureKeybindingService(entries));
-	const editor = disposableStore.add(instantiationService.createInstance(EmptyFileEditor, new class extends mock<IEditorGroup>() {
-		override windowId = mainWindow.vscodeWindowId;
-	}()));
+	const editor = disposableStore.add(
+		instantiationService.createInstance(
+			EmptyFileEditor,
+			new (class extends mock<IEditorGroup>() {
+				override windowId = mainWindow.vscodeWindowId;
+			})()
+		)
+	);
 	editor.create(container);
 	if (focusTarget) {
 		const target = container.querySelector<HTMLElement>(focusTarget === 'action' ? '.sessions-add-tab-watermark-entry' : '.empty-file-editor-search input');

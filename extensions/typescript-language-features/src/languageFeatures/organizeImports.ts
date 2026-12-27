@@ -16,7 +16,6 @@ import { nulToken } from '../utils/cancellation';
 import FileConfigurationManager from './fileConfigurationManager';
 import { conditionalRegistration, requireMinVersion, requireSomeCapability } from './util/dependentRegistration';
 
-
 interface OrganizeImportsCommandMetadata {
 	readonly commandIds: readonly string[];
 	readonly title: string;
@@ -27,35 +26,32 @@ interface OrganizeImportsCommandMetadata {
 
 const organizeImportsCommand: OrganizeImportsCommandMetadata = {
 	commandIds: [], // We use the generic 'Organize imports' command
-	title: vscode.l10n.t("Organize Imports"),
+	title: vscode.l10n.t('Organize Imports'),
 	kind: vscode.CodeActionKind.SourceOrganizeImports,
-	mode: OrganizeImportsMode.All,
+	mode: OrganizeImportsMode.All
 };
 
 const sortImportsCommand: OrganizeImportsCommandMetadata = {
 	commandIds: ['typescript.sortImports', 'javascript.sortImports'],
 	minVersion: API.v430,
-	title: vscode.l10n.t("Sort Imports"),
+	title: vscode.l10n.t('Sort Imports'),
 	kind: vscode.CodeActionKind.Source.append('sortImports'),
-	mode: OrganizeImportsMode.SortAndCombine,
+	mode: OrganizeImportsMode.SortAndCombine
 };
 
 const removeUnusedImportsCommand: OrganizeImportsCommandMetadata = {
 	commandIds: ['typescript.removeUnusedImports', 'javascript.removeUnusedImports'],
 	minVersion: API.v490,
-	title: vscode.l10n.t("Remove Unused Imports"),
+	title: vscode.l10n.t('Remove Unused Imports'),
 	kind: vscode.CodeActionKind.Source.append('removeUnusedImports'),
-	mode: OrganizeImportsMode.RemoveUnused,
+	mode: OrganizeImportsMode.RemoveUnused
 };
 
 class DidOrganizeImportsCommand implements Command {
-
 	public static readonly ID = '_typescript.didOrganizeImports';
 	public readonly id = DidOrganizeImportsCommand.ID;
 
-	constructor(
-		private readonly telemetryReporter: TelemetryReporter,
-	) { }
+	constructor(private readonly telemetryReporter: TelemetryReporter) {}
 
 	public async execute(): Promise<void> {
 		/* __GDPR__
@@ -74,20 +70,19 @@ class ImportCodeAction extends vscode.CodeAction {
 	constructor(
 		title: string,
 		kind: vscode.CodeActionKind,
-		public readonly document: vscode.TextDocument,
+		public readonly document: vscode.TextDocument
 	) {
 		super(title, kind);
 	}
 }
 
 class ImportsCodeActionProvider implements vscode.CodeActionProvider<ImportCodeAction> {
-
 	constructor(
 		private readonly client: ITypeScriptServiceClient,
 		private readonly commandMetadata: OrganizeImportsCommandMetadata,
 		commandManager: CommandManager,
 		private readonly fileConfigManager: FileConfigurationManager,
-		telemetryReporter: TelemetryReporter,
+		telemetryReporter: TelemetryReporter
 	) {
 		commandManager.register(new DidOrganizeImportsCommand(telemetryReporter));
 	}
@@ -129,7 +124,7 @@ class ImportsCodeActionProvider implements vscode.CodeActionProvider<ImportCodeA
 				},
 				// Deprecated in 4.9; `mode` takes priority
 				skipDestructiveCodeActions: this.commandMetadata.mode === OrganizeImportsMode.SortAndCombine,
-				mode: typeConverters.OrganizeImportsMode.toProtocolOrganizeImportsMode(this.commandMetadata.mode),
+				mode: typeConverters.OrganizeImportsMode.toProtocolOrganizeImportsMode(this.commandMetadata.mode)
 			};
 
 			return this.client.execute('organizeImports', args, nulToken);
@@ -153,22 +148,23 @@ export function register(
 	client: ITypeScriptServiceClient,
 	commandManager: CommandManager,
 	fileConfigurationManager: FileConfigurationManager,
-	telemetryReporter: TelemetryReporter,
+	telemetryReporter: TelemetryReporter
 ): vscode.Disposable {
 	const disposables: vscode.Disposable[] = [];
 
 	for (const command of [organizeImportsCommand, sortImportsCommand, removeUnusedImportsCommand]) {
 		disposables.push(
-			conditionalRegistration([
-				requireMinVersion(client, command.minVersion ?? API.defaultVersion),
-				requireSomeCapability(client, ClientCapability.Semantic),
-			], () => {
-				const provider = new ImportsCodeActionProvider(client, command, commandManager, fileConfigurationManager, telemetryReporter);
-				return vscode.Disposable.from(
-					vscode.languages.registerCodeActionsProvider(selector.semantic, provider, {
-						providedCodeActionKinds: [command.kind]
-					}));
-			}),
+			conditionalRegistration(
+				[requireMinVersion(client, command.minVersion ?? API.defaultVersion), requireSomeCapability(client, ClientCapability.Semantic)],
+				() => {
+					const provider = new ImportsCodeActionProvider(client, command, commandManager, fileConfigurationManager, telemetryReporter);
+					return vscode.Disposable.from(
+						vscode.languages.registerCodeActionsProvider(selector.semantic, provider, {
+							providedCodeActionKinds: [command.kind]
+						})
+					);
+				}
+			),
 			// Always register these commands. We will show a warning if the user tries to run them on an unsupported version
 			...command.commandIds.map(id =>
 				commandManager.register({
@@ -176,10 +172,11 @@ export function register(
 					execute() {
 						return vscode.commands.executeCommand('editor.action.sourceAction', {
 							kind: command.kind.value,
-							apply: 'first',
+							apply: 'first'
 						});
 					}
-				}))
+				})
+			)
 		);
 	}
 

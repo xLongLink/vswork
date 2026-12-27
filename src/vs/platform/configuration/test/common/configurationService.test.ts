@@ -22,7 +22,6 @@ import { Registry } from '../../../registry/common/platform.js';
 import { PolicyCategory } from '../../../../base/common/policy.js';
 
 suite('ConfigurationService.test.ts', () => {
-
 	const disposables = ensureNoDisposablesAreLeakedInTestSuite();
 
 	let fileService: IFileService;
@@ -42,219 +41,237 @@ suite('ConfigurationService.test.ts', () => {
 		registry.deregisterConfigurations(registry.getConfigurations().filter(node => !registeredBefore.has(node)));
 	});
 
-	test('simple', () => runWithFakedTimers<void>({ useFakeTimers: true }, async () => {
-		await fileService.writeFile(settingsResource, VSBuffer.fromString('{ "foo": "bar" }'));
-		const testObject = disposables.add(new ConfigurationService(settingsResource, fileService, new NullPolicyService(), new NullLogService()));
-		await testObject.initialize();
-		const config = testObject.getValue<{
-			foo: string;
-		}>();
+	test('simple', () =>
+		runWithFakedTimers<void>({ useFakeTimers: true }, async () => {
+			await fileService.writeFile(settingsResource, VSBuffer.fromString('{ "foo": "bar" }'));
+			const testObject = disposables.add(new ConfigurationService(settingsResource, fileService, new NullPolicyService(), new NullLogService()));
+			await testObject.initialize();
+			const config = testObject.getValue<{
+				foo: string;
+			}>();
 
-		assert.ok(config);
-		assert.strictEqual(config.foo, 'bar');
-	}));
+			assert.ok(config);
+			assert.strictEqual(config.foo, 'bar');
+		}));
 
-	test('config gets flattened', () => runWithFakedTimers<void>({ useFakeTimers: true }, async () => {
-		await fileService.writeFile(settingsResource, VSBuffer.fromString('{ "testworkbench.editor.tabs": true }'));
+	test('config gets flattened', () =>
+		runWithFakedTimers<void>({ useFakeTimers: true }, async () => {
+			await fileService.writeFile(settingsResource, VSBuffer.fromString('{ "testworkbench.editor.tabs": true }'));
 
-		const testObject = disposables.add(new ConfigurationService(settingsResource, fileService, new NullPolicyService(), new NullLogService()));
-		await testObject.initialize();
-		const config = testObject.getValue<{
-			testworkbench: {
-				editor: {
-					tabs: boolean;
+			const testObject = disposables.add(new ConfigurationService(settingsResource, fileService, new NullPolicyService(), new NullLogService()));
+			await testObject.initialize();
+			const config = testObject.getValue<{
+				testworkbench: {
+					editor: {
+						tabs: boolean;
+					};
 				};
-			};
-		}>();
+			}>();
 
-		assert.ok(config);
-		assert.ok(config.testworkbench);
-		assert.ok(config.testworkbench.editor);
-		assert.strictEqual(config.testworkbench.editor.tabs, true);
-	}));
+			assert.ok(config);
+			assert.ok(config.testworkbench);
+			assert.ok(config.testworkbench.editor);
+			assert.strictEqual(config.testworkbench.editor.tabs, true);
+		}));
 
-	test('error case does not explode', () => runWithFakedTimers<void>({ useFakeTimers: true }, async () => {
-		await fileService.writeFile(settingsResource, VSBuffer.fromString(',,,,'));
+	test('error case does not explode', () =>
+		runWithFakedTimers<void>({ useFakeTimers: true }, async () => {
+			await fileService.writeFile(settingsResource, VSBuffer.fromString(',,,,'));
 
-		const testObject = disposables.add(new ConfigurationService(settingsResource, fileService, new NullPolicyService(), new NullLogService()));
-		await testObject.initialize();
-		const config = testObject.getValue<{
-			foo: string;
-		}>();
+			const testObject = disposables.add(new ConfigurationService(settingsResource, fileService, new NullPolicyService(), new NullLogService()));
+			await testObject.initialize();
+			const config = testObject.getValue<{
+				foo: string;
+			}>();
 
-		assert.ok(config);
-	}));
+			assert.ok(config);
+		}));
 
-	test('missing file does not explode', () => runWithFakedTimers<void>({ useFakeTimers: true }, async () => {
-		const testObject = disposables.add(new ConfigurationService(URI.file('__testFile'), fileService, new NullPolicyService(), new NullLogService()));
-		await testObject.initialize();
+	test('missing file does not explode', () =>
+		runWithFakedTimers<void>({ useFakeTimers: true }, async () => {
+			const testObject = disposables.add(new ConfigurationService(URI.file('__testFile'), fileService, new NullPolicyService(), new NullLogService()));
+			await testObject.initialize();
 
-		const config = testObject.getValue<{ foo: string }>();
+			const config = testObject.getValue<{ foo: string }>();
 
-		assert.ok(config);
-	}));
+			assert.ok(config);
+		}));
 
-	test('trigger configuration change event when file does not exist', () => runWithFakedTimers<void>({ useFakeTimers: true }, async () => {
-		const testObject = disposables.add(new ConfigurationService(settingsResource, fileService, new NullPolicyService(), new NullLogService()));
-		await testObject.initialize();
-		return new Promise<void>((c, e) => {
-			disposables.add(Event.filter(testObject.onDidChangeConfiguration, e => e.source === ConfigurationTarget.USER)(() => {
-				assert.strictEqual(testObject.getValue('foo'), 'bar');
-				c();
-			}));
-			fileService.writeFile(settingsResource, VSBuffer.fromString('{ "foo": "bar" }')).catch(e);
-		});
+	test('trigger configuration change event when file does not exist', () =>
+		runWithFakedTimers<void>({ useFakeTimers: true }, async () => {
+			const testObject = disposables.add(new ConfigurationService(settingsResource, fileService, new NullPolicyService(), new NullLogService()));
+			await testObject.initialize();
+			return new Promise<void>((c, e) => {
+				disposables.add(
+					Event.filter(
+						testObject.onDidChangeConfiguration,
+						e => e.source === ConfigurationTarget.USER
+					)(() => {
+						assert.strictEqual(testObject.getValue('foo'), 'bar');
+						c();
+					})
+				);
+				fileService.writeFile(settingsResource, VSBuffer.fromString('{ "foo": "bar" }')).catch(e);
+			});
+		}));
 
-	}));
+	test('trigger configuration change event when file exists', () =>
+		runWithFakedTimers<void>({ useFakeTimers: true }, async () => {
+			const testObject = disposables.add(new ConfigurationService(settingsResource, fileService, new NullPolicyService(), new NullLogService()));
+			await fileService.writeFile(settingsResource, VSBuffer.fromString('{ "foo": "bar" }'));
+			await testObject.initialize();
 
-	test('trigger configuration change event when file exists', () => runWithFakedTimers<void>({ useFakeTimers: true }, async () => {
-		const testObject = disposables.add(new ConfigurationService(settingsResource, fileService, new NullPolicyService(), new NullLogService()));
-		await fileService.writeFile(settingsResource, VSBuffer.fromString('{ "foo": "bar" }'));
-		await testObject.initialize();
+			return new Promise<void>(c => {
+				disposables.add(
+					Event.filter(
+						testObject.onDidChangeConfiguration,
+						e => e.source === ConfigurationTarget.USER
+					)(async e => {
+						assert.strictEqual(testObject.getValue('foo'), 'barz');
+						c();
+					})
+				);
+				fileService.writeFile(settingsResource, VSBuffer.fromString('{ "foo": "barz" }'));
+			});
+		}));
 
-		return new Promise<void>((c) => {
-			disposables.add(Event.filter(testObject.onDidChangeConfiguration, e => e.source === ConfigurationTarget.USER)(async (e) => {
-				assert.strictEqual(testObject.getValue('foo'), 'barz');
-				c();
-			}));
-			fileService.writeFile(settingsResource, VSBuffer.fromString('{ "foo": "barz" }'));
-		});
-	}));
+	test('reloadConfiguration', () =>
+		runWithFakedTimers<void>({ useFakeTimers: true }, async () => {
+			await fileService.writeFile(settingsResource, VSBuffer.fromString('{ "foo": "bar" }'));
 
-	test('reloadConfiguration', () => runWithFakedTimers<void>({ useFakeTimers: true }, async () => {
-		await fileService.writeFile(settingsResource, VSBuffer.fromString('{ "foo": "bar" }'));
+			const testObject = disposables.add(new ConfigurationService(settingsResource, fileService, new NullPolicyService(), new NullLogService()));
+			await testObject.initialize();
+			let config = testObject.getValue<{
+				foo: string;
+			}>();
+			assert.ok(config);
+			assert.strictEqual(config.foo, 'bar');
+			await fileService.writeFile(settingsResource, VSBuffer.fromString('{ "foo": "changed" }'));
 
-		const testObject = disposables.add(new ConfigurationService(settingsResource, fileService, new NullPolicyService(), new NullLogService()));
-		await testObject.initialize();
-		let config = testObject.getValue<{
-			foo: string;
-		}>();
-		assert.ok(config);
-		assert.strictEqual(config.foo, 'bar');
-		await fileService.writeFile(settingsResource, VSBuffer.fromString('{ "foo": "changed" }'));
+			// force a reload to get latest
+			await testObject.reloadConfiguration();
+			config = testObject.getValue<{
+				foo: string;
+			}>();
+			assert.ok(config);
+			assert.strictEqual(config.foo, 'changed');
+		}));
 
-		// force a reload to get latest
-		await testObject.reloadConfiguration();
-		config = testObject.getValue<{
-			foo: string;
-		}>();
-		assert.ok(config);
-		assert.strictEqual(config.foo, 'changed');
-	}));
-
-	test('model defaults', () => runWithFakedTimers<void>({ useFakeTimers: true }, async () => {
-		interface ITestSetting {
-			configuration: {
-				service: {
-					testSetting: string;
+	test('model defaults', () =>
+		runWithFakedTimers<void>({ useFakeTimers: true }, async () => {
+			interface ITestSetting {
+				configuration: {
+					service: {
+						testSetting: string;
+					};
 				};
-			};
-		}
-
-		const configurationRegistry = Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Configuration);
-		configurationRegistry.registerConfiguration({
-			'id': '_test',
-			'type': 'object',
-			'properties': {
-				'configuration.service.testSetting': {
-					'type': 'string',
-					'default': 'isSet'
-				}
 			}
-		});
 
-		let testObject = disposables.add(new ConfigurationService(URI.file('__testFile'), fileService, new NullPolicyService(), new NullLogService()));
-		await testObject.initialize();
-		let setting = testObject.getValue<ITestSetting>();
-
-		assert.ok(setting);
-		assert.strictEqual(setting.configuration.service.testSetting, 'isSet');
-
-		await fileService.writeFile(settingsResource, VSBuffer.fromString('{ "testworkbench.editor.tabs": true }'));
-		testObject = disposables.add(new ConfigurationService(settingsResource, fileService, new NullPolicyService(), new NullLogService()));
-		await testObject.initialize();
-
-		setting = testObject.getValue<ITestSetting>();
-
-		assert.ok(setting);
-		assert.strictEqual(setting.configuration.service.testSetting, 'isSet');
-
-		await fileService.writeFile(settingsResource, VSBuffer.fromString('{ "configuration.service.testSetting": "isChanged" }'));
-
-		await testObject.reloadConfiguration();
-		setting = testObject.getValue<ITestSetting>();
-		assert.ok(setting);
-		assert.strictEqual(setting.configuration.service.testSetting, 'isChanged');
-	}));
-
-	test('lookup', () => runWithFakedTimers<void>({ useFakeTimers: true }, async () => {
-		const configurationRegistry = Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Configuration);
-		configurationRegistry.registerConfiguration({
-			'id': '_test',
-			'type': 'object',
-			'properties': {
-				'lookup.service.testSetting': {
-					'type': 'string',
-					'default': 'isSet'
+			const configurationRegistry = Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Configuration);
+			configurationRegistry.registerConfiguration({
+				'id': '_test',
+				'type': 'object',
+				'properties': {
+					'configuration.service.testSetting': {
+						'type': 'string',
+						'default': 'isSet'
+					}
 				}
-			}
-		});
+			});
 
-		const testObject = disposables.add(new ConfigurationService(settingsResource, fileService, new NullPolicyService(), new NullLogService()));
-		await testObject.initialize();
+			let testObject = disposables.add(new ConfigurationService(URI.file('__testFile'), fileService, new NullPolicyService(), new NullLogService()));
+			await testObject.initialize();
+			let setting = testObject.getValue<ITestSetting>();
 
-		let res = testObject.inspect('something.missing');
-		assert.strictEqual(res.value, undefined);
-		assert.strictEqual(res.defaultValue, undefined);
-		assert.strictEqual(res.userValue, undefined);
-		assert.strictEqual(isConfigured(res), false);
+			assert.ok(setting);
+			assert.strictEqual(setting.configuration.service.testSetting, 'isSet');
 
-		res = testObject.inspect('lookup.service.testSetting');
-		assert.strictEqual(res.defaultValue, 'isSet');
-		assert.strictEqual(res.value, 'isSet');
-		assert.strictEqual(res.userValue, undefined);
-		assert.strictEqual(isConfigured(res), false);
+			await fileService.writeFile(settingsResource, VSBuffer.fromString('{ "testworkbench.editor.tabs": true }'));
+			testObject = disposables.add(new ConfigurationService(settingsResource, fileService, new NullPolicyService(), new NullLogService()));
+			await testObject.initialize();
 
-		await fileService.writeFile(settingsResource, VSBuffer.fromString('{ "lookup.service.testSetting": "bar" }'));
+			setting = testObject.getValue<ITestSetting>();
 
-		await testObject.reloadConfiguration();
-		res = testObject.inspect('lookup.service.testSetting');
-		assert.strictEqual(res.defaultValue, 'isSet');
-		assert.strictEqual(res.userValue, 'bar');
-		assert.strictEqual(res.value, 'bar');
-		assert.strictEqual(isConfigured(res), true);
+			assert.ok(setting);
+			assert.strictEqual(setting.configuration.service.testSetting, 'isSet');
 
-	}));
+			await fileService.writeFile(settingsResource, VSBuffer.fromString('{ "configuration.service.testSetting": "isChanged" }'));
 
-	test('lookup with null', () => runWithFakedTimers<void>({ useFakeTimers: true }, async () => {
-		const configurationRegistry = Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Configuration);
-		configurationRegistry.registerConfiguration({
-			'id': '_testNull',
-			'type': 'object',
-			'properties': {
-				'lookup.service.testNullSetting': {
-					'type': 'null',
+			await testObject.reloadConfiguration();
+			setting = testObject.getValue<ITestSetting>();
+			assert.ok(setting);
+			assert.strictEqual(setting.configuration.service.testSetting, 'isChanged');
+		}));
+
+	test('lookup', () =>
+		runWithFakedTimers<void>({ useFakeTimers: true }, async () => {
+			const configurationRegistry = Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Configuration);
+			configurationRegistry.registerConfiguration({
+				'id': '_test',
+				'type': 'object',
+				'properties': {
+					'lookup.service.testSetting': {
+						'type': 'string',
+						'default': 'isSet'
+					}
 				}
-			}
-		});
+			});
 
-		const testObject = disposables.add(new ConfigurationService(settingsResource, fileService, new NullPolicyService(), new NullLogService()));
-		await testObject.initialize();
+			const testObject = disposables.add(new ConfigurationService(settingsResource, fileService, new NullPolicyService(), new NullLogService()));
+			await testObject.initialize();
 
-		let res = testObject.inspect('lookup.service.testNullSetting');
-		assert.strictEqual(res.defaultValue, null);
-		assert.strictEqual(res.value, null);
-		assert.strictEqual(res.userValue, undefined);
+			let res = testObject.inspect('something.missing');
+			assert.strictEqual(res.value, undefined);
+			assert.strictEqual(res.defaultValue, undefined);
+			assert.strictEqual(res.userValue, undefined);
+			assert.strictEqual(isConfigured(res), false);
 
-		await fileService.writeFile(settingsResource, VSBuffer.fromString('{ "lookup.service.testNullSetting": null }'));
+			res = testObject.inspect('lookup.service.testSetting');
+			assert.strictEqual(res.defaultValue, 'isSet');
+			assert.strictEqual(res.value, 'isSet');
+			assert.strictEqual(res.userValue, undefined);
+			assert.strictEqual(isConfigured(res), false);
 
-		await testObject.reloadConfiguration();
+			await fileService.writeFile(settingsResource, VSBuffer.fromString('{ "lookup.service.testSetting": "bar" }'));
 
-		res = testObject.inspect('lookup.service.testNullSetting');
-		assert.strictEqual(res.defaultValue, null);
-		assert.strictEqual(res.value, null);
-		assert.strictEqual(res.userValue, null);
-	}));
+			await testObject.reloadConfiguration();
+			res = testObject.inspect('lookup.service.testSetting');
+			assert.strictEqual(res.defaultValue, 'isSet');
+			assert.strictEqual(res.userValue, 'bar');
+			assert.strictEqual(res.value, 'bar');
+			assert.strictEqual(isConfigured(res), true);
+		}));
+
+	test('lookup with null', () =>
+		runWithFakedTimers<void>({ useFakeTimers: true }, async () => {
+			const configurationRegistry = Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Configuration);
+			configurationRegistry.registerConfiguration({
+				'id': '_testNull',
+				'type': 'object',
+				'properties': {
+					'lookup.service.testNullSetting': {
+						'type': 'null'
+					}
+				}
+			});
+
+			const testObject = disposables.add(new ConfigurationService(settingsResource, fileService, new NullPolicyService(), new NullLogService()));
+			await testObject.initialize();
+
+			let res = testObject.inspect('lookup.service.testNullSetting');
+			assert.strictEqual(res.defaultValue, null);
+			assert.strictEqual(res.value, null);
+			assert.strictEqual(res.userValue, undefined);
+
+			await fileService.writeFile(settingsResource, VSBuffer.fromString('{ "lookup.service.testNullSetting": null }'));
+
+			await testObject.reloadConfiguration();
+
+			res = testObject.inspect('lookup.service.testNullSetting');
+			assert.strictEqual(res.defaultValue, null);
+			assert.strictEqual(res.value, null);
+			assert.strictEqual(res.userValue, null);
+		}));
 
 	test('update configuration', async () => {
 		const configurationRegistry = Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Configuration);
@@ -383,7 +400,7 @@ suite('ConfigurationService.test.ts', () => {
 						name: 'configurationService.policySetting',
 						category: PolicyCategory.Extensions,
 						minimumVersion: '1.0.0',
-						localization: { description: { key: '', value: '' }, }
+						localization: { description: { key: '', value: '' } }
 					}
 				}
 			}

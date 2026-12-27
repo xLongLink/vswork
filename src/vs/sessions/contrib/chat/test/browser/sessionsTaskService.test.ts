@@ -18,25 +18,36 @@ import { DidChangeUserDataProfileEvent, IUserDataProfileService } from '../../..
 import { INonSessionTaskEntry, SessionsTasksService, ITaskEntry } from '../../browser/sessionsTasksService.js';
 import { VSBuffer } from '../../../../../base/common/buffer.js';
 import { constObservable, observableValue } from '../../../../../base/common/observable.js';
-import { ChatInteractivity, IChat, ISession, ISessionFolder, ISessionWorkspace, SessionStatus } from '../../../../../workbench/services/sessions/common/session.js';
+import {
+	ChatInteractivity,
+	IChat,
+	ISession,
+	ISessionFolder,
+	ISessionWorkspace,
+	SessionStatus
+} from '../../../../../workbench/services/sessions/common/session.js';
 import { Codicon } from '../../../../../base/common/codicons.js';
 import { ISessionTaskRunner, ISessionTaskRunnerRegistry, SessionTaskRunnerRegistry } from '../../browser/sessionTaskRunner.js';
 
 function makeSession(opts: { repository?: URI; worktree?: URI } = {}): ISession {
-	const workspace = opts.repository ? {
-		uri: opts.repository,
-		label: 'test',
-		icon: Codicon.folder,
-		folders: [{
-			root: opts.repository,
-			workingDirectory: opts.worktree ?? opts.repository,
-			name: 'test',
-			description: undefined,
-			gitRepository: { uri: opts.repository, workTreeUri: opts.worktree, baseBranchName: undefined, gitHubInfo: constObservable(undefined) },
-		} satisfies ISessionFolder],
-		requiresWorkspaceTrust: false,
-		isVirtualWorkspace: false,
-	} : undefined;
+	const workspace = opts.repository
+		? {
+				uri: opts.repository,
+				label: 'test',
+				icon: Codicon.folder,
+				folders: [
+					{
+						root: opts.repository,
+						workingDirectory: opts.worktree ?? opts.repository,
+						name: 'test',
+						description: undefined,
+						gitRepository: { uri: opts.repository, workTreeUri: opts.worktree, baseBranchName: undefined, gitHubInfo: constObservable(undefined) }
+					} satisfies ISessionFolder
+				],
+				requiresWorkspaceTrust: false,
+				isVirtualWorkspace: false
+			}
+		: undefined;
 	const chat: IChat = {
 		resource: URI.parse('file:///session'),
 		createdAt: new Date(),
@@ -54,7 +65,7 @@ function makeSession(opts: { repository?: URI; worktree?: URI } = {}): ISession 
 		interactivity: observableValue('interactivity', ChatInteractivity.Full),
 		checkpoints: observableValue('checkpoints', undefined),
 		lastTurnEnd: observableValue('lastTurnEnd', undefined),
-		description: observableValue('description', undefined),
+		description: observableValue('description', undefined)
 	} satisfies IChat;
 	const session = {
 		sessionId: 'test:session',
@@ -79,7 +90,7 @@ function makeSession(opts: { repository?: URI; worktree?: URI } = {}): ISession 
 		description: chat.description,
 		chats: observableValue('chats', [chat]),
 		mainChat: constObservable(chat),
-		capabilities: constObservable({ supportsMultipleChats: false }),
+		capabilities: constObservable({ supportsMultipleChats: false })
 	} satisfies ISession;
 	return session;
 }
@@ -101,7 +112,6 @@ function tasksJsonContent(tasks: ITaskEntry[]): string {
 }
 
 suite('SessionsTasksService', () => {
-
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 	let service: SessionsTasksService;
 	let fileContents: Map<string, string>;
@@ -133,43 +143,56 @@ suite('SessionsTasksService', () => {
 
 		const instantiationService = store.add(new TestInstantiationService());
 
-		instantiationService.stub(IFileService, new class extends mock<IFileService>() {
-			override async readFile(resource: URI) {
-				readFileCalls.push(resource);
-				const content = fileContents.get(resource.toString());
-				if (content === undefined) {
-					throw new Error('file not found');
+		instantiationService.stub(
+			IFileService,
+			new (class extends mock<IFileService>() {
+				override async readFile(resource: URI) {
+					readFileCalls.push(resource);
+					const content = fileContents.get(resource.toString());
+					if (content === undefined) {
+						throw new Error('file not found');
+					}
+					return { value: VSBuffer.fromString(content) } as IFileContent;
 				}
-				return { value: VSBuffer.fromString(content) } as IFileContent;
-			}
-			override watch(resource: URI) {
-				const key = resource.toString();
-				activeWatches.add(key);
-				return { dispose() { activeWatches.delete(key); } };
-			}
-			override onDidFilesChange: Event<FileChangesEvent> = listener => {
-				activeFileChangeListeners++;
-				const disposable = onDidFilesChange.event(listener);
-				return toDisposable(() => {
-					activeFileChangeListeners--;
-					disposable.dispose();
-				});
-			};
-		});
+				override watch(resource: URI) {
+					const key = resource.toString();
+					activeWatches.add(key);
+					return {
+						dispose() {
+							activeWatches.delete(key);
+						}
+					};
+				}
+				override onDidFilesChange: Event<FileChangesEvent> = listener => {
+					activeFileChangeListeners++;
+					const disposable = onDidFilesChange.event(listener);
+					return toDisposable(() => {
+						activeFileChangeListeners--;
+						disposable.dispose();
+					});
+				};
+			})()
+		);
 
-		instantiationService.stub(IUserDataProfileService, new class extends mock<IUserDataProfileService>() {
-			override onDidChangeCurrentProfile = onDidChangeCurrentProfile.event;
-		});
+		instantiationService.stub(
+			IUserDataProfileService,
+			new (class extends mock<IUserDataProfileService>() {
+				override onDidChangeCurrentProfile = onDidChangeCurrentProfile.event;
+			})()
+		);
 
-		instantiationService.stub(IJSONEditingService, new class extends mock<IJSONEditingService>() {
-			override async write(resource: URI, values: IJSONValue[], _save: boolean) {
-				jsonEdits.push({ uri: resource, values });
-			}
-		});
+		instantiationService.stub(
+			IJSONEditingService,
+			new (class extends mock<IJSONEditingService>() {
+				override async write(resource: URI, values: IJSONValue[], _save: boolean) {
+					jsonEdits.push({ uri: resource, values });
+				}
+			})()
+		);
 
-		preferencesService = new class extends mock<IPreferencesService>() {
+		preferencesService = new (class extends mock<IPreferencesService>() {
 			override userSettingsResource = userSettingsUri;
-		};
+		})();
 		instantiationService.stub(IPreferencesService, preferencesService);
 
 		// Real registry with a recording fake runner so we exercise the
@@ -180,7 +203,9 @@ suite('SessionsTasksService', () => {
 			id: 'fake',
 			priority: 0,
 			canRun: session => runnerCanRun(session),
-			runTask: async (task, session, chat) => { ranTasks.push({ label: task.label, session, chat }); },
+			runTask: async (task, session, chat) => {
+				ranTasks.push({ label: task.label, session, chat });
+			}
 		};
 		store.add(registry.register(fakeRunner));
 		instantiationService.stub(ISessionTaskRunnerRegistry, registry);
@@ -208,21 +233,20 @@ suite('SessionsTasksService', () => {
 		}
 		await new Promise(resolve => setTimeout(resolve, 0));
 
-		assert.deepStrictEqual({
-			a: a.get().map(t => t.task.label),
-			b: b.get().map(t => t.task.label),
-			sameObservable: service.getSessionTasks(first) === a,
-			reads: readFileCalls.map(uri => uri.toString()).sort(),
-		}, {
-			a: ['a'],
-			b: ['b'],
-			sameObservable: true,
-			reads: [
-				'file:///other/.vscode/tasks.json',
-				'file:///repo/.vscode/tasks.json',
-				'file:///user/tasks.json',
-			],
-		});
+		assert.deepStrictEqual(
+			{
+				a: a.get().map(t => t.task.label),
+				b: b.get().map(t => t.task.label),
+				sameObservable: service.getSessionTasks(first) === a,
+				reads: readFileCalls.map(uri => uri.toString()).sort()
+			},
+			{
+				a: ['a'],
+				b: ['b'],
+				sameObservable: true,
+				reads: ['file:///other/.vscode/tasks.json', 'file:///repo/.vscode/tasks.json', 'file:///user/tasks.json']
+			}
+		);
 	});
 
 	test('getSessionTasks keeps at most 16 folders watched, evicting the least recently used and keeping the single user tasks.json watcher', async () => {
@@ -233,11 +257,14 @@ suite('SessionsTasksService', () => {
 		service.getSessionTasks(sessions[0]);
 		await new Promise(resolve => setTimeout(resolve, 0));
 
-		assert.deepStrictEqual([...activeWatches].sort(), [
-			'file:///repo0/.vscode/tasks.json',
-			...Array.from({ length: 15 }, (_, i) => `file:///repo${i + 2}/.vscode/tasks.json`),
-			'file:///user/tasks.json',
-		].sort());
+		assert.deepStrictEqual(
+			[...activeWatches].sort(),
+			[
+				'file:///repo0/.vscode/tasks.json',
+				...Array.from({ length: 15 }, (_, i) => `file:///repo${i + 2}/.vscode/tasks.json`),
+				'file:///user/tasks.json'
+			].sort()
+		);
 	});
 
 	test('getSessionTasks updates the retained observable when its workspace tasks.json changes, without re-reading the user tasks.json', async () => {
@@ -251,13 +278,16 @@ suite('SessionsTasksService', () => {
 		onDidFilesChange.fire(new FileChangesEvent([{ resource: URI.parse('file:///repo/.vscode/tasks.json'), type: FileChangeType.UPDATED }], false));
 		await new Promise(resolve => setTimeout(resolve, 0));
 
-		assert.deepStrictEqual({
-			tasks: tasks.get().map(t => `${t.target}:${t.task.label}`),
-			reads: readFileCalls.map(uri => uri.toString()),
-		}, {
-			tasks: ['workspace:a2', 'user:u'],
-			reads: ['file:///repo/.vscode/tasks.json'],
-		});
+		assert.deepStrictEqual(
+			{
+				tasks: tasks.get().map(t => `${t.target}:${t.task.label}`),
+				reads: readFileCalls.map(uri => uri.toString())
+			},
+			{
+				tasks: ['workspace:a2', 'user:u'],
+				reads: ['file:///repo/.vscode/tasks.json']
+			}
+		);
 	});
 
 	test('getSessionTasks updates all cached folders when the user tasks.json changes, without re-reading workspace tasks.json files', async () => {
@@ -274,15 +304,18 @@ suite('SessionsTasksService', () => {
 		onDidFilesChange.fire(new FileChangesEvent([{ resource: URI.parse('file:///user/tasks.json'), type: FileChangeType.UPDATED }], false));
 		await new Promise(resolve => setTimeout(resolve, 0));
 
-		assert.deepStrictEqual({
-			a: a.get().map(t => `${t.target}:${t.task.label}`),
-			b: b.get().map(t => `${t.target}:${t.task.label}`),
-			reads: readFileCalls.map(uri => uri.toString()),
-		}, {
-			a: ['workspace:a', 'user:u2'],
-			b: ['workspace:b', 'user:u2'],
-			reads: ['file:///user/tasks.json'],
-		});
+		assert.deepStrictEqual(
+			{
+				a: a.get().map(t => `${t.target}:${t.task.label}`),
+				b: b.get().map(t => `${t.target}:${t.task.label}`),
+				reads: readFileCalls.map(uri => uri.toString())
+			},
+			{
+				a: ['workspace:a', 'user:u2'],
+				b: ['workspace:b', 'user:u2'],
+				reads: ['file:///user/tasks.json']
+			}
+		);
 	});
 
 	test('getSessionTasks follows the user tasks.json of the current profile after a profile switch', async () => {
@@ -294,7 +327,7 @@ suite('SessionsTasksService', () => {
 		await new Promise(resolve => setTimeout(resolve, 0));
 
 		preferencesService.userSettingsResource = URI.parse('file:///profile/settings.json');
-		onDidChangeCurrentProfile.fire(new class extends mock<DidChangeUserDataProfileEvent>() { });
+		onDidChangeCurrentProfile.fire(new (class extends mock<DidChangeUserDataProfileEvent>() {})());
 		const b = service.getSessionTasks(makeSession({ repository: URI.parse('file:///other') }));
 		await new Promise(resolve => setTimeout(resolve, 0));
 		readFileCalls = [];
@@ -304,17 +337,20 @@ suite('SessionsTasksService', () => {
 		onDidFilesChange.fire(new FileChangesEvent([{ resource: URI.parse('file:///user/tasks.json'), type: FileChangeType.UPDATED }], false));
 		await new Promise(resolve => setTimeout(resolve, 0));
 
-		assert.deepStrictEqual({
-			a: a.get().map(t => `${t.target}:${t.task.label}`),
-			b: b.get().map(t => `${t.target}:${t.task.label}`),
-			watches: [...activeWatches].sort(),
-			reads: readFileCalls.map(uri => uri.toString()),
-		}, {
-			a: ['workspace:a', 'user:p'],
-			b: ['workspace:b', 'user:p'],
-			watches: ['file:///other/.vscode/tasks.json', 'file:///profile/tasks.json', 'file:///repo/.vscode/tasks.json'],
-			reads: [],
-		});
+		assert.deepStrictEqual(
+			{
+				a: a.get().map(t => `${t.target}:${t.task.label}`),
+				b: b.get().map(t => `${t.target}:${t.task.label}`),
+				watches: [...activeWatches].sort(),
+				reads: readFileCalls.map(uri => uri.toString())
+			},
+			{
+				a: ['workspace:a', 'user:p'],
+				b: ['workspace:b', 'user:p'],
+				watches: ['file:///other/.vscode/tasks.json', 'file:///profile/tasks.json', 'file:///repo/.vscode/tasks.json'],
+				reads: []
+			}
+		);
 	});
 
 	test('disposing the service releases all tasks.json watchers and file change listeners', async () => {
@@ -325,21 +361,27 @@ suite('SessionsTasksService', () => {
 
 		service.dispose();
 
-		assert.deepStrictEqual({ before, after: { watches: activeWatches.size, listeners: activeFileChangeListeners } }, {
-			before: { watches: 3, listeners: 3 },
-			after: { watches: 0, listeners: 0 },
-		});
+		assert.deepStrictEqual(
+			{ before, after: { watches: activeWatches.size, listeners: activeFileChangeListeners } },
+			{
+				before: { watches: 3, listeners: 3 },
+				after: { watches: 0, listeners: 0 }
+			}
+		);
 	});
 
 	test('getSessionTasks returns tasks with inAgents: true from worktree', async () => {
 		const worktreeTasksUri = URI.parse('file:///worktree/.vscode/tasks.json');
-		fileContents.set(worktreeTasksUri.toString(), tasksJsonContent([
-			makeTask('build', 'npm run build', true),
-			makeTask('lint', 'npm run lint', false),
-			makeTask('test', 'npm test', true),
-			makeNpmTask('watch', 'watch', true),
-			makeUnsupportedTask('gulp-task', true),
-		]));
+		fileContents.set(
+			worktreeTasksUri.toString(),
+			tasksJsonContent([
+				makeTask('build', 'npm run build', true),
+				makeTask('lint', 'npm run lint', false),
+				makeTask('test', 'npm test', true),
+				makeNpmTask('watch', 'watch', true),
+				makeUnsupportedTask('gulp-task', true)
+			])
+		);
 		// user tasks.json — empty
 		const userTasksUri = URI.from({ scheme: userSettingsUri.scheme, path: '/user/tasks.json' });
 		fileContents.set(userTasksUri.toString(), tasksJsonContent([]));
@@ -351,15 +393,16 @@ suite('SessionsTasksService', () => {
 		await new Promise(r => setTimeout(r, 10));
 		const tasks = obs.get();
 
-		assert.deepStrictEqual(tasks.map(t => t.task.label), ['build', 'test', 'watch', 'gulp-task']);
+		assert.deepStrictEqual(
+			tasks.map(t => t.task.label),
+			['build', 'test', 'watch', 'gulp-task']
+		);
 	});
 
 	test('getSessionTasks reads from a chat workspace', async () => {
 		const chatWorktree = URI.parse('file:///chat-worktree');
 		const chatTasksUri = URI.parse('file:///chat-worktree/.vscode/tasks.json');
-		fileContents.set(chatTasksUri.toString(), tasksJsonContent([
-			makeTask('chat-build', 'npm run build', true),
-		]));
+		fileContents.set(chatTasksUri.toString(), tasksJsonContent([makeTask('chat-build', 'npm run build', true)]));
 		const userTasksUri = URI.from({ scheme: userSettingsUri.scheme, path: '/user/tasks.json' });
 		fileContents.set(userTasksUri.toString(), tasksJsonContent([]));
 		const chat = makeSession({ worktree: chatWorktree, repository: URI.parse('file:///chat-repo') }).mainChat.get();
@@ -367,13 +410,16 @@ suite('SessionsTasksService', () => {
 		const tasks = service.getSessionTasks(chat);
 		await new Promise(r => setTimeout(r, 10));
 
-		assert.deepStrictEqual({
-			labels: tasks.get().map(task => task.task.label),
-			workspaceRead: readFileCalls.some(resource => resource.toString() === chatTasksUri.toString()),
-		}, {
-			labels: ['chat-build'],
-			workspaceRead: true,
-		});
+		assert.deepStrictEqual(
+			{
+				labels: tasks.get().map(task => task.task.label),
+				workspaceRead: readFileCalls.some(resource => resource.toString() === chatTasksUri.toString())
+			},
+			{
+				labels: ['chat-build'],
+				workspaceRead: true
+			}
+		);
 	});
 
 	test('getSessionTasks returns empty array when no worktree', async () => {
@@ -386,10 +432,7 @@ suite('SessionsTasksService', () => {
 
 	test('getSessionTasks reads from repository when no worktree', async () => {
 		const repoTasksUri = URI.parse('file:///repo/.vscode/tasks.json');
-		fileContents.set(repoTasksUri.toString(), tasksJsonContent([
-			makeTask('serve', 'npm run serve', true),
-			makeTask('lint', 'npm run lint', false),
-		]));
+		fileContents.set(repoTasksUri.toString(), tasksJsonContent([makeTask('serve', 'npm run serve', true), makeTask('lint', 'npm run lint', false)]));
 		const userTasksUri = URI.from({ scheme: userSettingsUri.scheme, path: '/user/tasks.json' });
 		fileContents.set(userTasksUri.toString(), tasksJsonContent([]));
 
@@ -397,15 +440,16 @@ suite('SessionsTasksService', () => {
 		const obs = service.getSessionTasks(session);
 
 		await new Promise(r => setTimeout(r, 10));
-		assert.deepStrictEqual(obs.get().map(t => t.task.label), ['serve']);
+		assert.deepStrictEqual(
+			obs.get().map(t => t.task.label),
+			['serve']
+		);
 	});
 
 	test('getSessionTasks does not re-read files on repeated calls for the same folder', async () => {
 		const worktreeTasksUri = URI.parse('file:///worktree/.vscode/tasks.json');
 		const userTasksUri = URI.from({ scheme: userSettingsUri.scheme, path: '/user/tasks.json' });
-		fileContents.set(worktreeTasksUri.toString(), tasksJsonContent([
-			makeTask('build', 'npm run build', true),
-		]));
+		fileContents.set(worktreeTasksUri.toString(), tasksJsonContent([makeTask('build', 'npm run build', true)]));
 		fileContents.set(userTasksUri.toString(), tasksJsonContent([]));
 
 		const session = makeSession({ worktree: worktreeUri, repository: repoUri });
@@ -424,9 +468,7 @@ suite('SessionsTasksService', () => {
 
 	test('getSessionTasks skips workspace tasks when repository URI has no path', async () => {
 		const userTasksUri = URI.from({ scheme: userSettingsUri.scheme, path: '/user/tasks.json' });
-		fileContents.set(userTasksUri.toString(), tasksJsonContent([
-			makeTask('userTask', 'npm run user', true),
-		]));
+		fileContents.set(userTasksUri.toString(), tasksJsonContent([makeTask('userTask', 'npm run user', true)]));
 
 		const session = makeSession({ repository: URI.parse('unknown://workspace') });
 		const obs = service.getSessionTasks(session);
@@ -439,67 +481,67 @@ suite('SessionsTasksService', () => {
 
 	test('getNonSessionTasks returns only tasks without inAgents', async () => {
 		const worktreeTasksUri = URI.parse('file:///worktree/.vscode/tasks.json');
-		fileContents.set(worktreeTasksUri.toString(), tasksJsonContent([
-			makeTask('build', 'npm run build', true),
-			makeTask('lint', 'npm run lint', false),
-			makeTask('test', 'npm test'),
-			makeNpmTask('watch', 'watch', false),
-			makeUnsupportedTask('gulp-task', false),
-		]));
+		fileContents.set(
+			worktreeTasksUri.toString(),
+			tasksJsonContent([
+				makeTask('build', 'npm run build', true),
+				makeTask('lint', 'npm run lint', false),
+				makeTask('test', 'npm test'),
+				makeNpmTask('watch', 'watch', false),
+				makeUnsupportedTask('gulp-task', false)
+			])
+		);
 		const userTasksUri = URI.from({ scheme: userSettingsUri.scheme, path: '/user/tasks.json' });
 		fileContents.set(userTasksUri.toString(), tasksJsonContent([]));
 
 		const session = makeSession({ worktree: worktreeUri, repository: repoUri });
 		const nonSessionTasks = await service.getNonSessionTasks(session);
 
-		assert.deepStrictEqual(nonSessionTasks.map(t => t.task.label), ['lint', 'test', 'watch', 'gulp-task']);
+		assert.deepStrictEqual(
+			nonSessionTasks.map(t => t.task.label),
+			['lint', 'test', 'watch', 'gulp-task']
+		);
 	});
 
 	test('getNonSessionTasks reads from repository when no worktree', async () => {
 		const repoTasksUri = URI.parse('file:///repo/.vscode/tasks.json');
-		fileContents.set(repoTasksUri.toString(), tasksJsonContent([
-			makeTask('build', 'npm run build', true),
-			makeTask('lint', 'npm run lint', false),
-		]));
+		fileContents.set(repoTasksUri.toString(), tasksJsonContent([makeTask('build', 'npm run build', true), makeTask('lint', 'npm run lint', false)]));
 		const userTasksUri = URI.from({ scheme: userSettingsUri.scheme, path: '/user/tasks.json' });
 		fileContents.set(userTasksUri.toString(), tasksJsonContent([]));
 
 		const session = makeSession({ repository: repoUri });
 		const nonSessionTasks = await service.getNonSessionTasks(session);
 
-		assert.deepStrictEqual(nonSessionTasks.map(t => t.task.label), ['lint']);
+		assert.deepStrictEqual(
+			nonSessionTasks.map(t => t.task.label),
+			['lint']
+		);
 	});
 
 	test('getNonSessionTasks preserves the source target for workspace and user tasks', async () => {
 		const worktreeTasksUri = URI.parse('file:///worktree/.vscode/tasks.json');
 		const userTasksUri = URI.from({ scheme: userSettingsUri.scheme, path: '/user/tasks.json' });
-		fileContents.set(worktreeTasksUri.toString(), tasksJsonContent([
-			makeTask('workspaceTask', 'npm run workspace'),
-		]));
-		fileContents.set(userTasksUri.toString(), tasksJsonContent([
-			makeTask('userTask', 'npm run user'),
-		]));
+		fileContents.set(worktreeTasksUri.toString(), tasksJsonContent([makeTask('workspaceTask', 'npm run workspace')]));
+		fileContents.set(userTasksUri.toString(), tasksJsonContent([makeTask('userTask', 'npm run user')]));
 
 		const session = makeSession({ worktree: worktreeUri, repository: repoUri });
 		const nonSessionTasks = await service.getNonSessionTasks(session);
 
 		assert.deepStrictEqual(nonSessionTasks, [
 			{ task: { label: 'workspaceTask', type: 'shell', command: 'npm run workspace' }, target: 'workspace' },
-			{ task: { label: 'userTask', type: 'shell', command: 'npm run user' }, target: 'user' },
+			{ task: { label: 'userTask', type: 'shell', command: 'npm run user' }, target: 'user' }
 		] satisfies INonSessionTaskEntry[]);
 	});
 
 	test('getNonSessionTasks skips workspace tasks when repository URI has no path', async () => {
 		const userTasksUri = URI.from({ scheme: userSettingsUri.scheme, path: '/user/tasks.json' });
-		fileContents.set(userTasksUri.toString(), tasksJsonContent([
-			makeTask('userTask', 'npm run user'),
-		]));
+		fileContents.set(userTasksUri.toString(), tasksJsonContent([makeTask('userTask', 'npm run user')]));
 
 		const session = makeSession({ repository: URI.parse('unknown://workspace') });
 		const nonSessionTasks = await service.getNonSessionTasks(session);
 
 		assert.deepStrictEqual(nonSessionTasks, [
-			{ task: { label: 'userTask', type: 'shell', command: 'npm run user' }, target: 'user' },
+			{ task: { label: 'userTask', type: 'shell', command: 'npm run user' }, target: 'user' }
 		] satisfies INonSessionTaskEntry[]);
 	});
 
@@ -517,10 +559,7 @@ suite('SessionsTasksService', () => {
 
 	test('addTaskToSessions writes inAgents: true to the matching task index', async () => {
 		const worktreeTasksUri = URI.parse('file:///worktree/.vscode/tasks.json');
-		fileContents.set(worktreeTasksUri.toString(), tasksJsonContent([
-			makeTask('build', 'npm run build'),
-			makeTask('test', 'npm test'),
-		]));
+		fileContents.set(worktreeTasksUri.toString(), tasksJsonContent([makeTask('build', 'npm run build'), makeTask('test', 'npm test')]));
 
 		const session = makeSession({ worktree: worktreeUri, repository: repoUri });
 		const task = makeTask('test', 'npm test');
@@ -532,9 +571,7 @@ suite('SessionsTasksService', () => {
 
 	test('addTaskToSessions does nothing when task label not found', async () => {
 		const worktreeTasksUri = URI.parse('file:///worktree/.vscode/tasks.json');
-		fileContents.set(worktreeTasksUri.toString(), tasksJsonContent([
-			makeTask('build', 'npm run build'),
-		]));
+		fileContents.set(worktreeTasksUri.toString(), tasksJsonContent([makeTask('build', 'npm run build')]));
 
 		const session = makeSession({ worktree: worktreeUri, repository: repoUri });
 		await service.addTaskToSessions(makeTask('nonexistent'), session, 'workspace');
@@ -544,10 +581,7 @@ suite('SessionsTasksService', () => {
 
 	test('addTaskToSessions writes to repository and does not commit when no worktree', async () => {
 		const repoTasksUri = URI.parse('file:///repo/.vscode/tasks.json');
-		fileContents.set(repoTasksUri.toString(), tasksJsonContent([
-			makeTask('build', 'npm run build'),
-			makeTask('test', 'npm test'),
-		]));
+		fileContents.set(repoTasksUri.toString(), tasksJsonContent([makeTask('build', 'npm run build'), makeTask('test', 'npm test')]));
 
 		const session = makeSession({ repository: repoUri });
 		await service.addTaskToSessions(makeTask('test', 'npm test'), session, 'workspace');
@@ -559,31 +593,27 @@ suite('SessionsTasksService', () => {
 
 	test('addTaskToSessions updates runOptions when provided', async () => {
 		const worktreeTasksUri = URI.parse('file:///worktree/.vscode/tasks.json');
-		fileContents.set(worktreeTasksUri.toString(), tasksJsonContent([
-			makeTask('build', 'npm run build'),
-		]));
+		fileContents.set(worktreeTasksUri.toString(), tasksJsonContent([makeTask('build', 'npm run build')]));
 
 		const session = makeSession({ worktree: worktreeUri, repository: repoUri });
 		await service.addTaskToSessions(makeTask('build', 'npm run build'), session, 'workspace', { runOn: 'worktreeCreated' });
 
 		assert.deepStrictEqual(jsonEdits[0].values, [
 			{ path: ['tasks', 0, 'inAgents'], value: true },
-			{ path: ['tasks', 0, 'runOptions'], value: { runOn: 'worktreeCreated' } },
+			{ path: ['tasks', 0, 'runOptions'], value: { runOn: 'worktreeCreated' } }
 		]);
 	});
 
 	test('addTaskToSessions clears runOptions when default is requested', async () => {
 		const worktreeTasksUri = URI.parse('file:///worktree/.vscode/tasks.json');
-		fileContents.set(worktreeTasksUri.toString(), tasksJsonContent([
-			{ ...makeTask('build', 'npm run build'), runOptions: { runOn: 'worktreeCreated' } },
-		]));
+		fileContents.set(worktreeTasksUri.toString(), tasksJsonContent([{ ...makeTask('build', 'npm run build'), runOptions: { runOn: 'worktreeCreated' } }]));
 
 		const session = makeSession({ worktree: worktreeUri, repository: repoUri });
 		await service.addTaskToSessions(makeTask('build', 'npm run build'), session, 'workspace', { runOn: 'default' });
 
 		assert.deepStrictEqual(jsonEdits[0].values, [
 			{ path: ['tasks', 0, 'inAgents'], value: true },
-			{ path: ['tasks', 0, 'runOptions'], value: undefined },
+			{ path: ['tasks', 0, 'runOptions'], value: undefined }
 		]);
 	});
 
@@ -591,9 +621,7 @@ suite('SessionsTasksService', () => {
 
 	test('createAndAddTask writes new task with inAgents: true', async () => {
 		const worktreeTasksUri = URI.parse('file:///worktree/.vscode/tasks.json');
-		fileContents.set(worktreeTasksUri.toString(), tasksJsonContent([
-			makeTask('existing', 'echo hi'),
-		]));
+		fileContents.set(worktreeTasksUri.toString(), tasksJsonContent([makeTask('existing', 'echo hi')]));
 
 		const session = makeSession({ worktree: worktreeUri, repository: repoUri });
 		await service.createAndAddTask(undefined, 'npm run dev', session, 'workspace');
@@ -611,9 +639,7 @@ suite('SessionsTasksService', () => {
 
 	test('createAndAddTask writes to repository and does not commit when no worktree', async () => {
 		const repoTasksUri = URI.parse('file:///repo/.vscode/tasks.json');
-		fileContents.set(repoTasksUri.toString(), tasksJsonContent([
-			makeTask('existing', 'echo hi'),
-		]));
+		fileContents.set(repoTasksUri.toString(), tasksJsonContent([makeTask('existing', 'echo hi')]));
 
 		const session = makeSession({ repository: repoUri });
 		await service.createAndAddTask(undefined, 'npm run dev', session, 'workspace');
@@ -661,84 +687,91 @@ suite('SessionsTasksService', () => {
 
 	test('removeTask deletes the matching task entry', async () => {
 		const worktreeTasksUri = URI.parse('file:///worktree/.vscode/tasks.json');
-		fileContents.set(worktreeTasksUri.toString(), tasksJsonContent([
-			makeTask('build', 'npm run build', true),
-			makeTask('test', 'npm test', true),
-			makeTask('lint', 'npm run lint'),
-		]));
+		fileContents.set(
+			worktreeTasksUri.toString(),
+			tasksJsonContent([makeTask('build', 'npm run build', true), makeTask('test', 'npm test', true), makeTask('lint', 'npm run lint')])
+		);
 
 		const session = makeSession({ worktree: worktreeUri, repository: repoUri });
 		await service.removeTask('test', session, 'workspace');
 
 		assert.strictEqual(jsonEdits.length, 1);
-		assert.deepStrictEqual(jsonEdits[0].values, [{
-			path: ['tasks'],
-			value: [
-				makeTask('build', 'npm run build', true),
-				{ label: 'lint', type: 'shell', command: 'npm run lint' },
-			],
-		}]);
+		assert.deepStrictEqual(jsonEdits[0].values, [
+			{
+				path: ['tasks'],
+				value: [makeTask('build', 'npm run build', true), { label: 'lint', type: 'shell', command: 'npm run lint' }]
+			}
+		]);
 	});
 
 	// --- updateTask ---
 
 	test('updateTask replaces an existing task in place', async () => {
 		const worktreeTasksUri = URI.parse('file:///worktree/.vscode/tasks.json');
-		fileContents.set(worktreeTasksUri.toString(), tasksJsonContent([
-			makeTask('build', 'npm run build', true),
-			makeTask('test', 'npm test', true),
-		]));
+		fileContents.set(worktreeTasksUri.toString(), tasksJsonContent([makeTask('build', 'npm run build', true), makeTask('test', 'npm test', true)]));
 
 		const session = makeSession({ worktree: worktreeUri, repository: repoUri });
-		await service.updateTask('test', {
-			label: 'Test Changed',
-			type: 'shell',
-			command: 'pnpm test',
-			inAgents: true,
-			runOptions: { runOn: 'worktreeCreated' }
-		}, session, 'workspace', 'workspace');
+		await service.updateTask(
+			'test',
+			{
+				label: 'Test Changed',
+				type: 'shell',
+				command: 'pnpm test',
+				inAgents: true,
+				runOptions: { runOn: 'worktreeCreated' }
+			},
+			session,
+			'workspace',
+			'workspace'
+		);
 
 		assert.strictEqual(jsonEdits.length, 1);
-		assert.deepStrictEqual(jsonEdits[0].values, [{
-			path: ['tasks'],
-			value: [
-				makeTask('build', 'npm run build', true),
-				{
-					label: 'Test Changed',
-					type: 'shell',
-					command: 'pnpm test',
-					inAgents: true,
-					runOptions: { runOn: 'worktreeCreated' }
-				}
-			]
-		}]);
+		assert.deepStrictEqual(jsonEdits[0].values, [
+			{
+				path: ['tasks'],
+				value: [
+					makeTask('build', 'npm run build', true),
+					{
+						label: 'Test Changed',
+						type: 'shell',
+						command: 'pnpm test',
+						inAgents: true,
+						runOptions: { runOn: 'worktreeCreated' }
+					}
+				]
+			}
+		]);
 	});
 
 	test('updateTask moves a task between workspace and user storage', async () => {
 		const worktreeTasksUri = URI.parse('file:///worktree/.vscode/tasks.json');
 		const userTasksUri = URI.from({ scheme: userSettingsUri.scheme, path: '/user/tasks.json' });
-		fileContents.set(worktreeTasksUri.toString(), tasksJsonContent([
-			makeTask('build', 'npm run build', true),
-		]));
-		fileContents.set(userTasksUri.toString(), tasksJsonContent([
-			makeTask('userExisting', 'npm run user', true),
-		]));
+		fileContents.set(worktreeTasksUri.toString(), tasksJsonContent([makeTask('build', 'npm run build', true)]));
+		fileContents.set(userTasksUri.toString(), tasksJsonContent([makeTask('userExisting', 'npm run user', true)]));
 
 		const session = makeSession({ worktree: worktreeUri, repository: repoUri });
-		await service.updateTask('build', {
-			label: 'Build Changed',
-			type: 'shell',
-			command: 'pnpm build',
-			inAgents: true,
-		}, session, 'workspace', 'user');
+		await service.updateTask(
+			'build',
+			{
+				label: 'Build Changed',
+				type: 'shell',
+				command: 'pnpm build',
+				inAgents: true
+			},
+			session,
+			'workspace',
+			'user'
+		);
 
 		assert.strictEqual(jsonEdits.length, 2);
 		assert.deepStrictEqual(jsonEdits[0], {
 			uri: worktreeTasksUri,
-			values: [{
-				path: ['tasks'],
-				value: []
-			}]
+			values: [
+				{
+					path: ['tasks'],
+					value: []
+				}
+			]
 		});
 		assert.deepStrictEqual(jsonEdits[1], {
 			uri: userTasksUri,
@@ -752,7 +785,7 @@ suite('SessionsTasksService', () => {
 							label: 'Build Changed',
 							type: 'shell',
 							command: 'pnpm build',
-							inAgents: true,
+							inAgents: true
 						}
 					]
 				}
@@ -779,27 +812,29 @@ suite('SessionsTasksService', () => {
 
 	test('updateTask keeps the pinned task in sync when the label changes', async () => {
 		const worktreeTasksUri = URI.parse('file:///worktree/.vscode/tasks.json');
-		fileContents.set(worktreeTasksUri.toString(), tasksJsonContent([
-			makeTask('build', 'npm run build', true),
-		]));
+		fileContents.set(worktreeTasksUri.toString(), tasksJsonContent([makeTask('build', 'npm run build', true)]));
 		service.setPinnedTaskLabel(repoUri, 'build');
 
 		const session = makeSession({ worktree: worktreeUri, repository: repoUri });
-		await service.updateTask('build', {
-			label: 'build:watch',
-			type: 'shell',
-			command: 'npm run watch',
-			inAgents: true,
-		}, session, 'workspace', 'workspace');
+		await service.updateTask(
+			'build',
+			{
+				label: 'build:watch',
+				type: 'shell',
+				command: 'npm run watch',
+				inAgents: true
+			},
+			session,
+			'workspace',
+			'workspace'
+		);
 
 		assert.strictEqual(service.getPinnedTaskLabel(repoUri).get(), 'build:watch');
 	});
 
 	test('removeTask clears the pinned task when deleting the pinned entry', async () => {
 		const worktreeTasksUri = URI.parse('file:///worktree/.vscode/tasks.json');
-		fileContents.set(worktreeTasksUri.toString(), tasksJsonContent([
-			makeTask('build', 'npm run build', true),
-		]));
+		fileContents.set(worktreeTasksUri.toString(), tasksJsonContent([makeTask('build', 'npm run build', true)]));
 		service.setPinnedTaskLabel(repoUri, 'build');
 
 		const session = makeSession({ worktree: worktreeUri, repository: repoUri });

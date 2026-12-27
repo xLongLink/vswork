@@ -39,7 +39,13 @@ import { IStorageService } from '../../../../../platform/storage/common/storage.
 import { IUserInteractionService } from '../../../../../platform/userInteraction/browser/userInteractionService.js';
 import { UserInteractionService } from '../../../../../platform/userInteraction/browser/userInteractionServiceImpl.js';
 import { TestStorageService } from '../../../../test/common/workbenchTestServices.js';
-import { CellEditState, IBaseCellEditorOptions, IActiveNotebookEditorDelegate, ICellViewModel, INotebookEditorCreationOptions } from '../../browser/notebookBrowser.js';
+import {
+	CellEditState,
+	IBaseCellEditorOptions,
+	IActiveNotebookEditorDelegate,
+	ICellViewModel,
+	INotebookEditorCreationOptions
+} from '../../browser/notebookBrowser.js';
 import { CellContentPart, CellPartsCollection } from '../../browser/view/cellPart.js';
 import { CellChatPart } from '../../browser/view/cellParts/chat/cellChatPart.js';
 import { CellComments } from '../../browser/view/cellParts/cellComments.js';
@@ -71,14 +77,19 @@ suite('Notebook cell editor overflow widgets', () => {
 	teardown(() => sinon.restore());
 
 	function ownTemplate<T extends BaseCellRenderTemplate>(template: T, store: DisposableStore): T {
-		store.add(toDisposable(() => {
-			template.elementDisposables.clear();
-			template.templateDisposables.dispose();
-		}));
+		store.add(
+			toDisposable(() => {
+				template.elementDisposables.clear();
+				template.templateDisposables.dispose();
+			})
+		);
 		return template;
 	}
 
-	async function withFixture(kind: CellKind, callback: (fixture: ReturnType<typeof createFixture>, cell: CellViewModel, store: DisposableStore) => Promise<void>) {
+	async function withFixture(
+		kind: CellKind,
+		callback: (fixture: ReturnType<typeof createFixture>, cell: CellViewModel, store: DisposableStore) => Promise<void>
+	) {
 		await withTestNotebook([['cell', 'plaintext', kind]], async (notebookEditor, viewModel, _store, notebookServices) => {
 			const fixtureStore = new DisposableStore();
 			const renderedCells = fixtureStore.add(new DisposableStore());
@@ -102,14 +113,17 @@ suite('Notebook cell editor overflow widgets', () => {
 		const contextKeyService = store.add(services.createInstance(ContextKeyService));
 		services.stub(IContextKeyService, contextKeyService);
 		services.stub(IUserInteractionService, new UserInteractionService());
-		services.stub(IContextMenuService, new class extends mock<IContextMenuService>() {
-			override onDidShowContextMenu = Event.None;
-			override onDidHideContextMenu = Event.None;
-		});
+		services.stub(
+			IContextMenuService,
+			new (class extends mock<IContextMenuService>() {
+				override onDidShowContextMenu = Event.None;
+				override onDidHideContextMenu = Event.None;
+			})()
+		);
 		services.stub(IMenuService, {});
 		services.stub(IStorageService, store.add(new TestStorageService()));
 		services.stub(IMarkdownRendererService, services.createInstance(MarkdownRendererService));
-		services.stub(ISuggestMemoryService, { memorize: () => { }, select: () => 0 });
+		services.stub(ISuggestMemoryService, { memorize: () => {}, select: () => 0 });
 		services.stub(INotebookExecutionStateService, notebookServices.get(INotebookExecutionStateService));
 		services.stub(INotebookLoggingService, notebookServices.get(INotebookLoggingService));
 		for (const cell of notebookEditor.getViewModel().viewCells) {
@@ -134,18 +148,29 @@ suite('Notebook cell editor overflow widgets', () => {
 				cellDeleteToolbar: MenuId.NotebookCellDelete,
 				cellInsertToolbar: MenuId.NotebookCellBetween,
 				cellTopInsertToolbar: MenuId.NotebookCellListTop,
-				cellExecuteToolbar: MenuId.NotebookCellExecute,
+				cellExecuteToolbar: MenuId.NotebookCellExecute
 			},
 			cellEditorContributions: [
 				{ id: ContentHoverController.ID, ctor: ContentHoverController as EditorContributionCtor, instantiation: EditorContributionInstantiation.Eager },
-				{ id: ParameterHintsController.ID, ctor: ParameterHintsController as EditorContributionCtor, instantiation: EditorContributionInstantiation.Eager },
-				{ id: SuggestController.ID, ctor: SuggestController as EditorContributionCtor, instantiation: EditorContributionInstantiation.Eager },
+				{
+					id: ParameterHintsController.ID,
+					ctor: ParameterHintsController as EditorContributionCtor,
+					instantiation: EditorContributionInstantiation.Eager
+				},
+				{ id: SuggestController.ID, ctor: SuggestController as EditorContributionCtor, instantiation: EditorContributionInstantiation.Eager }
 			]
 		};
-		const baseEditorOptions = new class extends mock<IBaseCellEditorOptions>() {
+		const baseEditorOptions = new (class extends mock<IBaseCellEditorOptions>() {
 			override onDidChange = Event.None;
-			override value = { fixedOverflowWidgets: true, hover: { delay: 0 }, minimap: { enabled: false }, editContext: false, cursorBlinking: 'solid' as const, scrollBeyondLastLine: false };
-		};
+			override value = {
+				fixedOverflowWidgets: true,
+				hover: { delay: 0 },
+				minimap: { enabled: false },
+				editContext: false,
+				cursorBlinking: 'solid' as const,
+				scrollBeyondLastLine: false
+			};
+		})();
 		const layout = notebookEditor.getLayoutInfo();
 		const overrides: Partial<IActiveNotebookEditorDelegate> = {
 			creationOptions,
@@ -156,24 +181,26 @@ suite('Notebook cell editor overflow widgets', () => {
 			getDomNode: () => root,
 			getOverflowContainerDomNode: () => overflowRoot,
 			hasEditorFocus: () => false,
-			focusContainer: () => { },
+			focusContainer: () => {},
 			getBaseCellEditorOptions: () => baseEditorOptions,
 			getLayoutInfo: () => ({ ...layout, width: 600, height: 400 }),
 			getAbsoluteTopOfElement: () => 0,
 			getAbsoluteBottomOfElement: () => 100,
 			getHeightOfElement: () => 100,
-			hideMarkupPreviews: async () => { },
-			unhideMarkupPreviews: async () => { },
-			createMarkupPreview: async () => { },
+			hideMarkupPreviews: async () => {},
+			unhideMarkupPreviews: async () => {},
+			createMarkupPreview: async () => {}
 		};
 		const cellNotebookEditor: IActiveNotebookEditorDelegate = Object.create(notebookEditor, Object.getOwnPropertyDescriptors(overrides));
 
 		// Keep the editor and cell lifecycle real without constructing unrelated notebook toolbars, chat, or outputs.
-		const emptyPart = store.add(new class extends CellContentPart {
-			render(): void { }
-			viewUpdateShowOutputs(): void { }
-			viewUpdateHideOuputs(): void { }
-		});
+		const emptyPart = store.add(
+			new (class extends CellContentPart {
+				render(): void {}
+				viewUpdateShowOutputs(): void {}
+				viewUpdateHideOuputs(): void {}
+			})()
+		);
 		services.stubInstance(CellChatPart, emptyPart);
 		services.stubInstance(CellComments, emptyPart);
 		services.stubInstance(CellContextKeyPart, emptyPart);
@@ -183,16 +210,16 @@ suite('Notebook cell editor overflow widgets', () => {
 		services.stubInstance(BetweenCellToolbar, emptyPart);
 		services.stubInstance(CollapsedCellOutput, emptyPart);
 		services.stubInstance(CellOutputContainer, emptyPart);
-		services.stubInstance(CollapsedCodeCellExecutionIcon, { setVisibility: () => { }, dispose: () => { } });
-		services.stubInstance(CellTitleToolbarPart, { onDidUpdateActions: Event.None, dispose: () => { } });
+		services.stubInstance(CollapsedCodeCellExecutionIcon, { setVisibility: () => {}, dispose: () => {} });
+		services.stubInstance(CellTitleToolbarPart, { onDidUpdateActions: Event.None, dispose: () => {} });
 
 		const editors = new Map<ICellViewModel, ICodeEditor>();
-		const pool = new class extends mock<NotebookCellEditorPool>() {
-			override preserveFocusedEditor(): void { }
-		};
-		const dnd = new class extends mock<CellDragAndDropController>() {
-			override registerDragHandle(): void { }
-		};
+		const pool = new (class extends mock<NotebookCellEditorPool>() {
+			override preserveFocusedEditor(): void {}
+		})();
+		const dnd = new (class extends mock<CellDragAndDropController>() {
+			override registerDragHandle(): void {}
+		})();
 		const contextProvider = (container: HTMLElement) => notebookContext.createScoped(container);
 		const codeRenderer = store.add(services.createInstance(CodeCellRenderer, cellNotebookEditor, editors, pool, dnd, contextProvider));
 		const markupRenderer = store.add(services.createInstance(MarkupCellRenderer, cellNotebookEditor, dnd, editors, contextProvider));
@@ -203,16 +230,20 @@ suite('Notebook cell editor overflow widgets', () => {
 		if (!editor.getLayoutInfo().width) {
 			editor.layout({ width: 500, height: editor.getContentHeight() });
 		}
-		store.add(services.get(ILanguageFeaturesService).hoverProvider.register('*', {
-			provideHover: () => ({ contents: [{ value: 'cell hover' }], range: new Range(1, 1, 1, 4) })
-		}));
+		store.add(
+			services.get(ILanguageFeaturesService).hoverProvider.register('*', {
+				provideHover: () => ({ contents: [{ value: 'cell hover' }], range: new Range(1, 1, 1, 4) })
+			})
+		);
 		const hover = ContentHoverController.get(editor)!;
 		const shown = new DeferredPromise<void>();
-		const listener = store.add(hover.onHoverContentsChanged(() => {
-			if (hover.isHoverVisible) {
-				void shown.complete();
-			}
-		}));
+		const listener = store.add(
+			hover.onHoverContentsChanged(() => {
+				if (hover.isHoverVisible) {
+					void shown.complete();
+				}
+			})
+		);
 		hover.showContentHover(new Range(1, 1, 1, 4), HoverStartMode.Immediate, source, false);
 		await shown.p;
 		editor.render();
@@ -223,17 +254,20 @@ suite('Notebook cell editor overflow widgets', () => {
 	async function pendingHover(editor: ICodeEditor, services: TestInstantiationService, store: DisposableStore) {
 		const started = new DeferredPromise<CancellationToken>();
 		const result = new DeferredPromise<Hover>();
-		const registration = store.add(services.get(ILanguageFeaturesService).hoverProvider.register('*', {
-			provideHover: (_model, _position, token) => {
-				void started.complete(token);
-				return result.p;
-			}
-		}));
+		const registration = store.add(
+			services.get(ILanguageFeaturesService).hoverProvider.register('*', {
+				provideHover: (_model, _position, token) => {
+					void started.complete(token);
+					return result.p;
+				}
+			})
+		);
 		const hover = ContentHoverController.get(editor)!;
 		hover.showContentHover(new Range(1, 1, 1, 4), HoverStartMode.Immediate, HoverStartSource.Keyboard, false);
 		const token = await started.p;
 		return {
-			hover, token,
+			hover,
+			token,
 			complete: async () => {
 				await result.complete({ contents: [{ value: 'stale hover' }], range: new Range(1, 1, 1, 4) });
 				registration.dispose();
@@ -269,31 +303,54 @@ suite('Notebook cell editor overflow widgets', () => {
 				const popupBounds = popup.getBoundingClientRect();
 				assert.ok(popupBounds.width > 0 && popupBounds.height > 0 && !editorNode.contains(popup));
 
-				editorNode.dispatchEvent(new MouseEvent('mousemove', {
-					bubbles: true, clientX: editorBounds.left + 100, clientY: editorBounds.top + 10
-				}));
+				editorNode.dispatchEvent(
+					new MouseEvent('mousemove', {
+						bubbles: true,
+						clientX: editorBounds.left + 100,
+						clientY: editorBounds.top + 10
+					})
+				);
 				const entry = { clientX: popupBounds.left + popupBounds.width / 2, clientY: popupBounds.bottom - 1 };
 				editorNode.dispatchEvent(new MouseEvent('mouseleave', { ...entry, relatedTarget: popup }));
 				const afterEditorLeave = hover.isHoverVisible;
 				// Exercise the document-level fallback when the browser misses the editor's mouseleave.
-				editorNode.dispatchEvent(new MouseEvent('mousemove', {
-					bubbles: true, clientX: editorBounds.left + 100, clientY: editorBounds.top + 10
-				}));
+				editorNode.dispatchEvent(
+					new MouseEvent('mousemove', {
+						bubbles: true,
+						clientX: editorBounds.left + 100,
+						clientY: editorBounds.top + 10
+					})
+				);
 				popup.dispatchEvent(new MouseEvent('mousemove', { ...entry, bubbles: true }));
 				const afterDocumentMove = hover.isHoverVisible;
 				popup.dispatchEvent(new MouseEvent('mousedown', { ...entry, bubbles: true }));
 				const afterMouseDown = hover.isHoverVisible;
-				popup.dispatchEvent(new MouseEvent('mouseleave', {
-					clientX: editorBounds.right + 100, clientY: editorBounds.bottom + 100, relatedTarget: mainWindow.document.body
-				}));
+				popup.dispatchEvent(
+					new MouseEvent('mouseleave', {
+						clientX: editorBounds.right + 100,
+						clientY: editorBounds.bottom + 100,
+						relatedTarget: mainWindow.document.body
+					})
+				);
 				const afterHoverLeave = hover.isHoverVisible;
 				await showHover(editor, fixture.services, store, HoverStartSource.Mouse);
-				editorNode.dispatchEvent(new MouseEvent('mouseleave', {
-					clientX: editorBounds.right + 100, clientY: editorBounds.bottom + 100, relatedTarget: mainWindow.document.body
-				}));
-				assert.deepStrictEqual({
-					afterEditorLeave, afterDocumentMove, afterMouseDown, afterHoverLeave, afterEditorExit: hover.isHoverVisible
-				}, { afterEditorLeave: true, afterDocumentMove: true, afterMouseDown: true, afterHoverLeave: false, afterEditorExit: false });
+				editorNode.dispatchEvent(
+					new MouseEvent('mouseleave', {
+						clientX: editorBounds.right + 100,
+						clientY: editorBounds.bottom + 100,
+						relatedTarget: mainWindow.document.body
+					})
+				);
+				assert.deepStrictEqual(
+					{
+						afterEditorLeave,
+						afterDocumentMove,
+						afterMouseDown,
+						afterHoverLeave,
+						afterEditorExit: hover.isHoverVisible
+					},
+					{ afterEditorLeave: true, afterDocumentMove: true, afterMouseDown: true, afterHoverLeave: false, afterEditorExit: false }
+				);
 			});
 		});
 
@@ -306,7 +363,10 @@ suite('Notebook cell editor overflow widgets', () => {
 					editor = template.editor;
 					// A template allocated for measurement must not expose its external widgets.
 					fixture.codeRenderer.renderElement(cell, 0, template);
-					assert.deepStrictEqual([template.editorOverflowWidgets.domNode.style.display, template.editorOverflowWidgets.domNode.inert], ['none', true]);
+					assert.deepStrictEqual(
+						[template.editorOverflowWidgets.domNode.style.display, template.editorOverflowWidgets.domNode.inert],
+						['none', true]
+					);
 					template.cellParts = template.templateDisposables.add(new CellPartsCollection(mainWindow, [], []));
 					fixture.codeRenderer.renderElement(cell, 0, template, { height: 100 });
 				} else {
@@ -327,15 +387,18 @@ suite('Notebook cell editor overflow widgets', () => {
 				hover.focus();
 				editor.onVisible();
 				await timeout(0);
-				assert.deepStrictEqual({
-					externalHost: host.parentElement === fixture.overflowRoot && !fixture.root.querySelector('.cell-row')!.contains(host),
-					externalPopup: !!popup,
-					editorContext: fixture.services.get(IContextKeyService).getContext(popup).getValue('notebookOverflowEditor'),
-					composite: fixture.services.get(IContextKeyService).getContext(popup).getValue(EditorContextKeys.inCompositeEditor.key),
-					notebookFocus: fixture.services.get(IContextKeyService).getContext(popup).getValue(NOTEBOOK_EDITOR_FOCUSED.key),
-					widgetFocus: editor.hasWidgetFocus(),
-					textFocus: editor.hasTextFocus()
-				}, { externalHost: true, externalPopup: true, editorContext: name, composite: true, notebookFocus: true, widgetFocus: true, textFocus: false });
+				assert.deepStrictEqual(
+					{
+						externalHost: host.parentElement === fixture.overflowRoot && !fixture.root.querySelector('.cell-row')!.contains(host),
+						externalPopup: !!popup,
+						editorContext: fixture.services.get(IContextKeyService).getContext(popup).getValue('notebookOverflowEditor'),
+						composite: fixture.services.get(IContextKeyService).getContext(popup).getValue(EditorContextKeys.inCompositeEditor.key),
+						notebookFocus: fixture.services.get(IContextKeyService).getContext(popup).getValue(NOTEBOOK_EDITOR_FOCUSED.key),
+						widgetFocus: editor.hasWidgetFocus(),
+						textFocus: editor.hasTextFocus()
+					},
+					{ externalHost: true, externalPopup: true, editorContext: name, composite: true, notebookFocus: true, widgetFocus: true, textFocus: false }
+				);
 			});
 		});
 
@@ -368,13 +431,16 @@ suite('Notebook cell editor overflow widgets', () => {
 					cell.isInputCollapsed = true;
 					await pending.complete();
 					cell.isInputCollapsed = false;
-					assert.deepStrictEqual({
-						existing,
-						cancelled: pending.token.isCancellationRequested,
-						reactivated: host.style.display !== 'none' && !host.inert,
-						staleHover: hover.isHoverVisible,
-						reusedEditor: host === editor.getOverflowWidgetsDomNode()
-					}, { existing: { hidden: 'none', inert: true, hover: false }, cancelled: true, reactivated: true, staleHover: false, reusedEditor: true });
+					assert.deepStrictEqual(
+						{
+							existing,
+							cancelled: pending.token.isCancellationRequested,
+							reactivated: host.style.display !== 'none' && !host.inert,
+							staleHover: hover.isHoverVisible,
+							reusedEditor: host === editor.getOverflowWidgetsDomNode()
+						},
+						{ existing: { hidden: 'none', inert: true, hover: false }, cancelled: true, reactivated: true, staleHover: false, reusedEditor: true }
+					);
 				});
 			});
 		});
@@ -397,16 +463,30 @@ suite('Notebook cell editor overflow widgets', () => {
 				fixture.codeRenderer.renderElement(cell, 0, template, { height: 100 });
 				const pending = await pendingHover(editor, fixture.services, store);
 				fixture.codeRenderer.disposeElement(cell, 0, template);
-				const unrendered = { hidden: host.style.display, inert: host.inert, connected: host.isConnected, cancelled: pending.token.isCancellationRequested };
+				const unrendered = {
+					hidden: host.style.display,
+					inert: host.inert,
+					connected: host.isConnected,
+					cancelled: pending.token.isCancellationRequested
+				};
 				await pending.complete();
 				fixture.codeRenderer.renderElement(cell, 0, template, { height: 100 });
-				assert.deepStrictEqual({
-					existing,
-					unrendered,
-					reused: template.editor === editor && editor.getOverflowWidgetsDomNode() === host,
-					staleHover: pending.hover.isHoverVisible,
-					active: host.style.display !== 'none' && !host.inert
-				}, { existing: { hidden: 'none', inert: true, hover: false }, unrendered: { hidden: 'none', inert: true, connected: true, cancelled: true }, reused: true, staleHover: false, active: true });
+				assert.deepStrictEqual(
+					{
+						existing,
+						unrendered,
+						reused: template.editor === editor && editor.getOverflowWidgetsDomNode() === host,
+						staleHover: pending.hover.isHoverVisible,
+						active: host.style.display !== 'none' && !host.inert
+					},
+					{
+						existing: { hidden: 'none', inert: true, hover: false },
+						unrendered: { hidden: 'none', inert: true, connected: true, cancelled: true },
+						reused: true,
+						staleHover: false,
+						active: true
+					}
+				);
 				fixture.codeRenderer.disposeTemplate(template);
 				assert.strictEqual(host.isConnected, false);
 			});
@@ -427,13 +507,15 @@ suite('Notebook cell editor overflow widgets', () => {
 				const pending = await pendingHover(editor, fixture.services, store);
 				const signatureStarted = new DeferredPromise<CancellationToken>();
 				const signatureResult = new DeferredPromise<SignatureHelpResult>();
-				store.add(fixture.services.get(ILanguageFeaturesService).signatureHelpProvider.register('*', {
-					signatureHelpTriggerCharacters: ['('],
-					provideSignatureHelp: (_model, _position, token) => {
-						void signatureStarted.complete(token);
-						return signatureResult.p;
-					}
-				}));
+				store.add(
+					fixture.services.get(ILanguageFeaturesService).signatureHelpProvider.register('*', {
+						signatureHelpTriggerCharacters: ['('],
+						provideSignatureHelp: (_model, _position, token) => {
+							void signatureStarted.complete(token);
+							return signatureResult.p;
+						}
+					})
+				);
 				ParameterHintsController.get(editor)!.trigger({ triggerKind: SignatureHelpTriggerKind.Invoke });
 				const signatureToken = await signatureStarted.p;
 				cell.updateEditState(CellEditState.Preview, 'test');
@@ -442,17 +524,20 @@ suite('Notebook cell editor overflow widgets', () => {
 				await pending.complete();
 				await signatureResult.complete({
 					value: { signatures: [{ label: 'cell()', parameters: [] }], activeSignature: 0, activeParameter: 0 },
-					dispose: () => { }
+					dispose: () => {}
 				});
 				cell.updateEditState(CellEditState.Editing, 'test');
-				assert.deepStrictEqual({
-					preview,
-					cancelled: [pending.token.isCancellationRequested, signatureToken.isCancellationRequested],
-					reused: template.currentEditor === editor && editor.getOverflowWidgetsDomNode() === host,
-					active: host.style.display !== 'none' && !host.inert,
-					staleHover: pending.hover.isHoverVisible,
-					staleSignature: !!host.querySelector('.parameter-hints-widget.visible')
-				}, { preview: { hidden: 'none', inert: true }, cancelled: [true, true], reused: true, active: true, staleHover: false, staleSignature: false });
+				assert.deepStrictEqual(
+					{
+						preview,
+						cancelled: [pending.token.isCancellationRequested, signatureToken.isCancellationRequested],
+						reused: template.currentEditor === editor && editor.getOverflowWidgetsDomNode() === host,
+						active: host.style.display !== 'none' && !host.inert,
+						staleHover: pending.hover.isHoverVisible,
+						staleSignature: !!host.querySelector('.parameter-hints-widget.visible')
+					},
+					{ preview: { hidden: 'none', inert: true }, cancelled: [true, true], reused: true, active: true, staleHover: false, staleSignature: false }
+				);
 				fixture.markupRenderer.disposeElement(cell, 0, template);
 				assert.strictEqual(host.isConnected, false);
 			});
@@ -471,22 +556,27 @@ suite('Notebook cell editor overflow widgets', () => {
 				editor.setModel(await cell.resolveTextModel());
 				const started = new DeferredPromise<CancellationToken>();
 				const result = new DeferredPromise<{ suggestions: { label: string; insertText: string; kind: CompletionItemKind; range: Range }[] }>();
-				store.add(fixture.services.get(ILanguageFeaturesService).completionProvider.register('*', {
-					_debugDisplayName: 'notebookOverflowTest',
-					provideCompletionItems: (_model, _position, _context, token) => {
-						void started.complete(token);
-						return result.p;
-					}
-				}));
+				store.add(
+					fixture.services.get(ILanguageFeaturesService).completionProvider.register('*', {
+						_debugDisplayName: 'notebookOverflowTest',
+						provideCompletionItems: (_model, _position, _context, token) => {
+							void started.complete(token);
+							return result.p;
+						}
+					})
+				);
 				SuggestController.get(editor)!.triggerSuggest();
 				const token = await started.p;
 				cell.isInputCollapsed = true;
 				await result.complete({ suggestions: [{ label: 'cell', insertText: 'cell', kind: CompletionItemKind.Text, range: new Range(1, 1, 1, 4) }] });
 				cell.isInputCollapsed = false;
-				assert.deepStrictEqual({
-					cancelled: token.isCancellationRequested,
-					staleSuggestion: !!editor.getOverflowWidgetsDomNode()!.querySelector('.suggest-widget.visible')
-				}, { cancelled: true, staleSuggestion: false });
+				assert.deepStrictEqual(
+					{
+						cancelled: token.isCancellationRequested,
+						staleSuggestion: !!editor.getOverflowWidgetsDomNode()!.querySelector('.suggest-widget.visible')
+					},
+					{ cancelled: true, staleSuggestion: false }
+				);
 			});
 		});
 	});

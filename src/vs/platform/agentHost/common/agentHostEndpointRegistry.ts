@@ -38,8 +38,7 @@ export type AgentHostServerType = 'editor' | 'standalone';
  * currently only ever publishes a TCP endpoint.
  */
 export type AgentHostEndpointAddress =
-	| { readonly type: 'socket'; readonly path: string }
-	| { readonly type: 'tcp'; readonly host: string; readonly port: number };
+	{ readonly type: 'socket'; readonly path: string } | { readonly type: 'tcp'; readonly host: string; readonly port: number };
 
 /**
  * One entry of the shared local agent-host endpoint registry. Each live
@@ -77,10 +76,7 @@ export interface IAgentHostEndpointIdentity {
 	readonly instanceId: string;
 }
 
-const endpointAddressValidator = vUnion(
-	vObj({ type: vLiteral('socket'), path: vString() }),
-	vObj({ type: vLiteral('tcp'), host: vString(), port: vNumber() }),
-);
+const endpointAddressValidator = vUnion(vObj({ type: vLiteral('socket'), path: vString() }), vObj({ type: vLiteral('tcp'), host: vString(), port: vNumber() }));
 
 const entryValidator = vObj({
 	schemaVersion: vNumber(),
@@ -92,7 +88,7 @@ const entryValidator = vObj({
 	endpoint: endpointAddressValidator,
 	quality: vOptionalProp(vString()),
 	tunnelName: vOptionalProp(vString()),
-	automationOnly: vOptionalProp(vBoolean()),
+	automationOnly: vOptionalProp(vBoolean())
 });
 
 /**
@@ -128,7 +124,7 @@ export function parseAgentHostEndpointMetadataEntry(raw: unknown): IAgentHostEnd
 		endpoint: content.endpoint,
 		quality: content.quality,
 		tunnelName: content.tunnelName,
-		...(content.automationOnly === true ? { automationOnly: true } : {}),
+		...(content.automationOnly === true ? { automationOnly: true } : {})
 	};
 }
 
@@ -165,7 +161,11 @@ export function isShareableAgentHostEndpoint(entry: IAgentHostEndpointMetadata, 
 }
 
 /** Selects the first matching endpoint in the newest-first order produced by registry readers and `code agent endpoints`. */
-export function selectAgentHostEndpoint(entries: readonly IAgentHostEndpointMetadata[], quality: string | undefined, preference: RemoteAgentHostLocationPreference | undefined): IAgentHostEndpointMetadata | undefined {
+export function selectAgentHostEndpoint(
+	entries: readonly IAgentHostEndpointMetadata[],
+	quality: string | undefined,
+	preference: RemoteAgentHostLocationPreference | undefined
+): IAgentHostEndpointMetadata | undefined {
 	if (preference === 'editor') {
 		const editor = entries.find(entry => entry.type === 'editor');
 		if (editor) {

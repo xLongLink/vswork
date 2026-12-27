@@ -36,7 +36,6 @@ export class Kind {
 	public static readonly typeParameter = 'type parameter';
 }
 
-
 export class DiagnosticCategory {
 	public static readonly error = 'error';
 	public static readonly warning = 'warning';
@@ -61,7 +60,7 @@ export class KindModifiers {
 		KindModifiers.tsxFile,
 		KindModifiers.jsFile,
 		KindModifiers.jsxFile,
-		KindModifiers.jsonFile,
+		KindModifiers.jsonFile
 	];
 }
 
@@ -92,11 +91,11 @@ export enum EventName {
 	createFileWatcher = 'createFileWatcher',
 	createDirectoryWatcher = 'createDirectoryWatcher',
 	closeFileWatcher = 'closeFileWatcher',
-	requestCompleted = 'requestCompleted',
+	requestCompleted = 'requestCompleted'
 }
 
 export enum OrganizeImportsMode {
 	All = 'All',
 	SortAndCombine = 'SortAndCombine',
-	RemoveUnused = 'RemoveUnused',
+	RemoveUnused = 'RemoveUnused'
 }

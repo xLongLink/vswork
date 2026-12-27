@@ -34,7 +34,10 @@ const navigateNextPlanReviewFeedbackActionId = 'planReviewFeedback.action.naviga
 const clearAllPlanReviewFeedbackActionId = 'planReviewFeedback.action.clearAll';
 const navigationBearingFakeActionId = 'planReviewFeedback.navigation.bearings';
 
-function getPlanReviewResource(input: Parameters<typeof EditorResourceAccessor.getOriginalUri>[0], feedbackService: IPlanReviewFeedbackService): URI | undefined {
+function getPlanReviewResource(
+	input: Parameters<typeof EditorResourceAccessor.getOriginalUri>[0],
+	feedbackService: IPlanReviewFeedbackService
+): URI | undefined {
 	const resources = EditorResourceAccessor.getOriginalUri(input, { supportSideBySide: SideBySideEditor.BOTH });
 	if (!resources) {
 		return undefined;
@@ -57,7 +60,6 @@ function getPlanReviewFromContext(accessor: ServicesAccessor, args: unknown[]): 
 }
 
 class SubmitPlanReviewFeedbackAction extends Action2 {
-
 	constructor() {
 		super({
 			id: submitPlanReviewFeedbackActionId,
@@ -70,8 +72,8 @@ class SubmitPlanReviewFeedbackAction extends Action2 {
 				id: PlanReviewFeedbackEditorMenu,
 				group: 'a_submit',
 				order: 0,
-				when: ContextKeyExpr.and(ChatContextKeys.enabled, hasPlanReviewFeedback),
-			},
+				when: ContextKeyExpr.and(ChatContextKeys.enabled, hasPlanReviewFeedback)
+			}
 		});
 	}
 
@@ -85,7 +87,6 @@ class SubmitPlanReviewFeedbackAction extends Action2 {
 }
 
 class NavigatePlanReviewFeedbackAction extends Action2 {
-
 	constructor(private readonly _next: boolean) {
 		super({
 			id: _next ? navigateNextPlanReviewFeedbackActionId : navigatePreviousPlanReviewFeedbackActionId,
@@ -100,8 +101,8 @@ class NavigatePlanReviewFeedbackAction extends Action2 {
 				id: PlanReviewFeedbackEditorMenu,
 				group: 'navigate',
 				order: _next ? 2 : 1,
-				when: ContextKeyExpr.and(ChatContextKeys.enabled, hasPlanReviewFeedback),
-			},
+				when: ContextKeyExpr.and(ChatContextKeys.enabled, hasPlanReviewFeedback)
+			}
 		});
 	}
 
@@ -112,19 +113,21 @@ class NavigatePlanReviewFeedbackAction extends Action2 {
 		}
 		const item = accessor.get(IPlanReviewFeedbackService).getNextFeedback(review.resource, this._next);
 		if (item) {
-			await accessor.get(IEditorService).openEditor({
-				resource: item.resource,
-				options: {
-					revealIfOpened: true,
-					selection: { startLineNumber: item.line, startColumn: item.column },
+			await accessor.get(IEditorService).openEditor(
+				{
+					resource: item.resource,
+					options: {
+						revealIfOpened: true,
+						selection: { startLineNumber: item.line, startColumn: item.column }
+					}
 				},
-			}, review.group);
+				review.group
+			);
 		}
 	}
 }
 
 class ClearAllPlanReviewFeedbackAction extends Action2 {
-
 	constructor() {
 		super({
 			id: clearAllPlanReviewFeedbackActionId,
@@ -138,8 +141,8 @@ class ClearAllPlanReviewFeedbackAction extends Action2 {
 				id: PlanReviewFeedbackEditorMenu,
 				group: 'a_submit',
 				order: 1,
-				when: ContextKeyExpr.and(ChatContextKeys.enabled, hasPlanReviewFeedback),
-			},
+				when: ContextKeyExpr.and(ChatContextKeys.enabled, hasPlanReviewFeedback)
+			}
 		});
 	}
 
@@ -152,13 +155,12 @@ class ClearAllPlanReviewFeedbackAction extends Action2 {
 }
 
 class PlanReviewFeedbackOverlayController extends Disposable {
-
 	constructor(
 		container: HTMLElement,
 		group: IEditorGroup,
 		@IPlanReviewFeedbackService feedbackService: IPlanReviewFeedbackService,
 		@IInstantiationService instantiationService: IInstantiationService,
-		@IContextKeyService contextKeyService: IContextKeyService,
+		@IContextKeyService contextKeyService: IContextKeyService
 	) {
 		super();
 		const domNode = document.createElement('div');
@@ -169,14 +171,16 @@ class PlanReviewFeedbackOverlayController extends Disposable {
 		domNode.style.zIndex = '100';
 		this._register(toDisposable(() => domNode.remove()));
 
-		const widget = this._register(instantiationService.createInstance(AgentEditorCommentsOverlayWidget, {
-			menuId: PlanReviewFeedbackEditorMenu,
-			submitActionId: submitPlanReviewFeedbackActionId,
-			previousActionId: navigatePreviousPlanReviewFeedbackActionId,
-			nextActionId: navigateNextPlanReviewFeedbackActionId,
-			navigationBearingActionId: navigationBearingFakeActionId,
-			telemetrySource: 'planReviewFeedback.overlayToolbar',
-		}));
+		const widget = this._register(
+			instantiationService.createInstance(AgentEditorCommentsOverlayWidget, {
+				menuId: PlanReviewFeedbackEditorMenu,
+				submitActionId: submitPlanReviewFeedbackActionId,
+				previousActionId: navigatePreviousPlanReviewFeedbackActionId,
+				nextActionId: navigateNextPlanReviewFeedbackActionId,
+				navigationBearingActionId: navigationBearingFakeActionId,
+				telemetrySource: 'planReviewFeedback.overlayToolbar'
+			})
+		);
 		domNode.appendChild(widget.getDomNode());
 		const hasFeedbackContext = hasPlanReviewFeedback.bindTo(contextKeyService);
 		const activeSignal = observableSignalFromEvent(
@@ -186,36 +190,37 @@ class PlanReviewFeedbackOverlayController extends Disposable {
 				group.onDidModelChange,
 				feedbackService.onDidChangeFeedback,
 				feedbackService.onDidChangeNavigation,
-				feedbackService.onDidChangeRegistrations,
-			),
+				feedbackService.onDidChangeRegistrations
+			)
 		);
 
-		this._register(autorun(reader => {
-			activeSignal.read(reader);
-			const resource = getPlanReviewResource(group.activeEditorPane?.input, feedbackService);
-			const count = resource ? feedbackService.getFeedback(resource).length : 0;
-			hasFeedbackContext.set(count > 0);
-			if (!resource || count === 0) {
-				widget.hide();
-				domNode.remove();
-				return;
-			}
-			widget.show(feedbackService.getNavigationBearing(resource), count, group);
-			if (!container.contains(domNode)) {
-				container.appendChild(domNode);
-			}
-		}));
+		this._register(
+			autorun(reader => {
+				activeSignal.read(reader);
+				const resource = getPlanReviewResource(group.activeEditorPane?.input, feedbackService);
+				const count = resource ? feedbackService.getFeedback(resource).length : 0;
+				hasFeedbackContext.set(count > 0);
+				if (!resource || count === 0) {
+					widget.hide();
+					domNode.remove();
+					return;
+				}
+				widget.show(feedbackService.getNavigationBearing(resource), count, group);
+				if (!container.contains(domNode)) {
+					container.appendChild(domNode);
+				}
+			})
+		);
 	}
 }
 
 export class PlanReviewFeedbackEditorOverlay extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'chat.planReviewFeedback.editorOverlay';
 
 	constructor(
 		@IEditorGroupsService editorGroupsService: IEditorGroupsService,
 		@IInstantiationService instantiationService: IInstantiationService,
-		@IWorkbenchEnvironmentService environmentService: IWorkbenchEnvironmentService,
+		@IWorkbenchEnvironmentService environmentService: IWorkbenchEnvironmentService
 	) {
 		super();
 		if (environmentService.isSessionsWindow) {
@@ -224,46 +229,60 @@ export class PlanReviewFeedbackEditorOverlay extends Disposable implements IWork
 		const editorGroups = observableFromEvent(
 			this,
 			Event.any(editorGroupsService.onDidAddGroup, editorGroupsService.onDidRemoveGroup),
-			() => editorGroupsService.groups,
+			() => editorGroupsService.groups
 		);
 		const overlays = this._register(new DisposableMap<IEditorGroup>());
-		this._register(autorun(reader => {
-			const groups = editorGroups.read(reader);
-			const toDelete = new Set(overlays.keys());
-			for (const group of groups) {
-				if (!(group instanceof EditorGroupView)) {
-					continue;
+		this._register(
+			autorun(reader => {
+				const groups = editorGroups.read(reader);
+				const toDelete = new Set(overlays.keys());
+				for (const group of groups) {
+					if (!(group instanceof EditorGroupView)) {
+						continue;
+					}
+					toDelete.delete(group);
+					if (!overlays.has(group)) {
+						const scopedInstantiationService = instantiationService.createChild(
+							new ServiceCollection([IContextKeyService, group.scopedContextKeyService])
+						);
+						const controller = scopedInstantiationService.createInstance(PlanReviewFeedbackOverlayController, group.element, group);
+						overlays.set(group, combinedDisposable(controller, scopedInstantiationService));
+					}
 				}
-				toDelete.delete(group);
-				if (!overlays.has(group)) {
-					const scopedInstantiationService = instantiationService.createChild(
-						new ServiceCollection([IContextKeyService, group.scopedContextKeyService]),
-					);
-					const controller = scopedInstantiationService.createInstance(PlanReviewFeedbackOverlayController, group.element, group);
-					overlays.set(group, combinedDisposable(controller, scopedInstantiationService));
+				for (const group of toDelete) {
+					overlays.deleteAndDispose(group);
 				}
-			}
-			for (const group of toDelete) {
-				overlays.deleteAndDispose(group);
-			}
-		}));
+			})
+		);
 	}
 }
 
 registerAction2(SubmitPlanReviewFeedbackAction);
-registerAction2(class extends NavigatePlanReviewFeedbackAction { constructor() { super(false); } });
-registerAction2(class extends NavigatePlanReviewFeedbackAction { constructor() { super(true); } });
+registerAction2(
+	class extends NavigatePlanReviewFeedbackAction {
+		constructor() {
+			super(false);
+		}
+	}
+);
+registerAction2(
+	class extends NavigatePlanReviewFeedbackAction {
+		constructor() {
+			super(true);
+		}
+	}
+);
 registerAction2(ClearAllPlanReviewFeedbackAction);
 
 MenuRegistry.appendMenuItem(PlanReviewFeedbackEditorMenu, {
 	command: {
 		id: navigationBearingFakeActionId,
 		title: localize('planReviewFeedback.navigationStatus', 'Navigation Status'),
-		precondition: ContextKeyExpr.false(),
+		precondition: ContextKeyExpr.false()
 	},
 	group: 'navigate',
 	order: -1,
-	when: ContextKeyExpr.and(ChatContextKeys.enabled, hasPlanReviewFeedback),
+	when: ContextKeyExpr.and(ChatContextKeys.enabled, hasPlanReviewFeedback)
 });
 
 registerWorkbenchContribution2(PlanReviewFeedbackEditorOverlay.ID, PlanReviewFeedbackEditorOverlay, WorkbenchPhase.AfterRestored);

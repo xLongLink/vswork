@@ -26,52 +26,54 @@ suite('MainThreadSCM', () => {
 	const disposables = ensureNoDisposablesAreLeakedInTestSuite();
 
 	const inputBox = (id: string) => URI.from({ scheme: 'vscode-scm', path: `${id}/scm/input` });
-	const resolvedInputBox = () => ({ object: { textEditorModel: {} as ITextModel } as IResolvedTextEditorModel, dispose() { } });
+	const resolvedInputBox = () => ({ object: { textEditorModel: {} as ITextModel } as IResolvedTextEditorModel, dispose() {} });
 
 	/**
 	 * A main thread whose source control `C` registers late, because its input box model resolves late.
 	 */
 	function createMainThread() {
 		const events: string[] = [];
-		const scmService = new class extends mock<ISCMService>() {
+		const scmService = new (class extends mock<ISCMService>() {
 			override registerSCMProvider(provider: ISCMProvider): ISCMRepository {
 				events.push(`add ${provider.label}`);
-				return new class extends mock<ISCMRepository>() {
+				return new (class extends mock<ISCMRepository>() {
 					override readonly provider = provider;
-					override readonly input = new class extends mock<ISCMRepository['input']>() {
+					override readonly input = new (class extends mock<ISCMRepository['input']>() {
 						override readonly value = '';
 						override readonly onDidChange = Event.None;
-					}();
+					})();
 					override dispose(): void {
 						events.push(`remove ${provider.label}`);
 						provider.dispose();
 					}
-				}();
+				})();
 			}
-		}();
-		const scmViewService = new class extends mock<ISCMViewService>() {
+		})();
+		const scmViewService = new (class extends mock<ISCMViewService>() {
 			override readonly onDidFocusRepository = Event.None;
 			override readonly focusedRepository = undefined;
-		}();
+		})();
 
 		const lateInputBox = new DeferredPromise<IReference<IResolvedTextEditorModel>>();
-		const textModelService = new class extends mock<ITextModelService>() {
-			override registerTextModelContentProvider() { return Disposable.None; }
+		const textModelService = new (class extends mock<ITextModelService>() {
+			override registerTextModelContentProvider() {
+				return Disposable.None;
+			}
 			override createModelReference(resource: URI): Promise<IReference<IResolvedTextEditorModel>> {
 				return resource.path.includes('/C/') ? lateInputBox.p : Promise.resolve(resolvedInputBox());
 			}
-		}();
+		})();
 
 		const mainThread = new MainThreadSCM(
-			SingleProxyRPCProtocol(new class extends mock<ExtHostSCMShape>() { }),
+			SingleProxyRPCProtocol(new (class extends mock<ExtHostSCMShape>() {})()),
 			scmService,
 			scmViewService,
-			new class extends mock<ILanguageService>() { }(),
-			new class extends mock<IModelService>() { }(),
+			new (class extends mock<ILanguageService>() {})(),
+			new (class extends mock<IModelService>() {})(),
 			textModelService,
-			new class extends mock<IQuickDiffService>() { }(),
-			new class extends mock<IUriIdentityService>() { }(),
-			new class extends mock<IWorkspaceContextService>() { }()
+			new (class extends mock<IQuickDiffService>() {})(),
+			new (class extends mock<IUriIdentityService>() {})(),
+			new (class extends mock<IWorkspaceContextService>() {})()
 		);
 		disposables.add({ dispose: () => mainThread.dispose() });
 

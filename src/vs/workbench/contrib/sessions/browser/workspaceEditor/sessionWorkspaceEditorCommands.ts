@@ -61,4 +61,8 @@ export const REMOVE_SESSION_WORKSPACE_COMMAND_ID = 'sessions.workspaces.remove';
 export const SessionWorkspaceEditorAvailableContext = new RawContextKey<boolean>('sessionWorkspaceEditorAvailable', false);
 
 /** When the Workspace editor's commands show: the window has the editor, and chat and workspaces are on. */
-export const SESSION_WORKSPACE_EDITOR_WHEN = ContextKeyExpr.and(SessionWorkspaceEditorAvailableContext, ChatContextKeys.enabled, SessionWorkspacesEnabledContext);
+export const SESSION_WORKSPACE_EDITOR_WHEN = ContextKeyExpr.and(
+	SessionWorkspaceEditorAvailableContext,
+	ChatContextKeys.enabled,
+	SessionWorkspacesEnabledContext
+);

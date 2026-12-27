@@ -112,14 +112,20 @@ export class ToolBar extends Disposable {
 	private readonly element: HTMLElement;
 
 	private _onDidChangeDropdownVisibility = this._register(new EventMultiplexer<boolean>());
-	get onDidChangeDropdownVisibility() { return this._onDidChangeDropdownVisibility.event; }
+	get onDidChangeDropdownVisibility() {
+		return this._onDidChangeDropdownVisibility.event;
+	}
 	private originalPrimaryActions: ReadonlyArray<IAction> = [];
 	private originalSecondaryActions: ReadonlyArray<IAction> = [];
 	private hiddenActions: IAction[] = [];
 	private minItemsWidth = 0;
 	private readonly dropdownMenuDisposables = this._register(new DisposableMap<IActionViewItem>());
 
-	constructor(private readonly container: HTMLElement, contextMenuProvider: IContextMenuProvider, options: IToolBarOptions = { orientation: ActionsOrientation.HORIZONTAL }) {
+	constructor(
+		private readonly container: HTMLElement,
+		contextMenuProvider: IContextMenuProvider,
+		options: IToolBarOptions = { orientation: ActionsOrientation.HORIZONTAL }
+	) {
 		super();
 
 		options.hoverDelegate = options.hoverDelegate ?? this._register(createInstantHoverDelegate());
@@ -131,54 +137,54 @@ export class ToolBar extends Disposable {
 		this.element.className = 'monaco-toolbar';
 		container.appendChild(this.element);
 
-		this.actionBar = this._register(new ActionBar(this.element, {
-			orientation: options.orientation,
-			ariaLabel: options.ariaLabel,
-			actionRunner: options.actionRunner,
-			allowContextMenu: options.allowContextMenu,
-			focusOnlyEnabledItems: options.focusOnlyEnabledItems,
-			highlightToggledItems: options.highlightToggledItems,
-			hoverDelegate: options.hoverDelegate,
-			actionViewItemProvider: (action, viewItemOptions) => {
-				if (action.id === ToggleMenuAction.ID) {
-					this.toggleMenuActionViewItem = new DropdownMenuActionViewItem(
-						action,
-						{ getActions: () => this.toggleMenuAction.menuActions },
-						contextMenuProvider,
-						{
-							actionViewItemProvider: this.options.actionViewItemProvider,
-							actionRunner: this.actionRunner,
-							keybindingProvider: this.options.getKeyBinding,
-							classNames: ThemeIcon.asClassNameArray(options.moreIcon ?? Codicon.toolBarMore),
-							menuClassName: this.options.dropdownMenuClassName,
-							closeAnimation: this.options.dropdownMenuCloseAnimation,
-							anchorAlignmentProvider: this.options.anchorAlignmentProvider,
-							menuAsChild: !!this.options.renderDropdownAsChildElement,
-							menuAsPopover: !!this.options.renderDropdownAsPopover,
-							skipTelemetry: this.options.skipTelemetry,
-							isMenu: true,
-							hoverDelegate: this.options.hoverDelegate
-						}
-					);
-					this.dropdownMenuDisposables.set(this.toggleMenuActionViewItem, this._onDidChangeDropdownVisibility.add(this.toggleMenuActionViewItem.onDidChangeVisibility));
+		this.actionBar = this._register(
+			new ActionBar(this.element, {
+				orientation: options.orientation,
+				ariaLabel: options.ariaLabel,
+				actionRunner: options.actionRunner,
+				allowContextMenu: options.allowContextMenu,
+				focusOnlyEnabledItems: options.focusOnlyEnabledItems,
+				highlightToggledItems: options.highlightToggledItems,
+				hoverDelegate: options.hoverDelegate,
+				actionViewItemProvider: (action, viewItemOptions) => {
+					if (action.id === ToggleMenuAction.ID) {
+						this.toggleMenuActionViewItem = new DropdownMenuActionViewItem(
+							action,
+							{ getActions: () => this.toggleMenuAction.menuActions },
+							contextMenuProvider,
+							{
+								actionViewItemProvider: this.options.actionViewItemProvider,
+								actionRunner: this.actionRunner,
+								keybindingProvider: this.options.getKeyBinding,
+								classNames: ThemeIcon.asClassNameArray(options.moreIcon ?? Codicon.toolBarMore),
+								menuClassName: this.options.dropdownMenuClassName,
+								closeAnimation: this.options.dropdownMenuCloseAnimation,
+								anchorAlignmentProvider: this.options.anchorAlignmentProvider,
+								menuAsChild: !!this.options.renderDropdownAsChildElement,
+								menuAsPopover: !!this.options.renderDropdownAsPopover,
+								skipTelemetry: this.options.skipTelemetry,
+								isMenu: true,
+								hoverDelegate: this.options.hoverDelegate
+							}
+						);
+						this.dropdownMenuDisposables.set(
+							this.toggleMenuActionViewItem,
+							this._onDidChangeDropdownVisibility.add(this.toggleMenuActionViewItem.onDidChangeVisibility)
+						);
 
-					return this.toggleMenuActionViewItem;
-				}
-
-				if (options.actionViewItemProvider) {
-					const result = options.actionViewItemProvider(action, viewItemOptions);
-
-					if (result) {
-						return result;
+						return this.toggleMenuActionViewItem;
 					}
-				}
 
-				if (action instanceof SubmenuAction) {
-					const result = new DropdownMenuActionViewItem(
-						action,
-						action.actions,
-						contextMenuProvider,
-						{
+					if (options.actionViewItemProvider) {
+						const result = options.actionViewItemProvider(action, viewItemOptions);
+
+						if (result) {
+							return result;
+						}
+					}
+
+					if (action instanceof SubmenuAction) {
+						const result = new DropdownMenuActionViewItem(action, action.actions, contextMenuProvider, {
 							actionViewItemProvider: this.options.actionViewItemProvider,
 							actionRunner: this.actionRunner,
 							keybindingProvider: this.options.getKeyBinding,
@@ -190,16 +196,16 @@ export class ToolBar extends Disposable {
 							menuAsPopover: !!this.options.renderDropdownAsPopover,
 							skipTelemetry: this.options.skipTelemetry,
 							hoverDelegate: this.options.hoverDelegate
-						}
-					);
-					this.dropdownMenuDisposables.set(result, this._onDidChangeDropdownVisibility.add(result.onDidChangeVisibility));
+						});
+						this.dropdownMenuDisposables.set(result, this._onDidChangeDropdownVisibility.add(result.onDidChangeVisibility));
 
-					return result;
+						return result;
+					}
+
+					return undefined;
 				}
-
-				return undefined;
-			}
-		}));
+			})
+		);
 
 		// Responsive support
 		if (this.options.responsiveBehavior?.enabled) {
@@ -297,7 +303,9 @@ export class ToolBar extends Disposable {
 
 	/** Like {@link hasPrimaryAction}, but also finds the actions of primary submenus, which show as dropdowns. */
 	hasPrimaryOrSubmenuAction(id: string): boolean {
-		return this.originalPrimaryActions.some(action => action.id === id || action instanceof SubmenuAction && action.actions.some(child => child.id === id));
+		return this.originalPrimaryActions.some(
+			action => action.id === id || (action instanceof SubmenuAction && action.actions.some(child => child.id === id))
+		);
 	}
 
 	hasOverflow(): boolean {
@@ -378,10 +386,7 @@ export class ToolBar extends Disposable {
 
 			// Account for overflow menu
 			let overflowWidth = 0;
-			if (
-				this.originalSecondaryActions.length > 0 ||
-				itemCount < this.originalPrimaryActions.length
-			) {
+			if (this.originalSecondaryActions.length > 0 || itemCount < this.originalPrimaryActions.length) {
 				overflowWidth = ACTION_MIN_WIDTH + ACTION_PADDING;
 			}
 
@@ -389,7 +394,8 @@ export class ToolBar extends Disposable {
 			this.minItemsWidth = primaryActionsMinWidth + overflowWidth + separatorWidth;
 			this.reserveMinWidth(this.minItemsWidth);
 		} else {
-			const minimumActionWidth = this.originalPrimaryActions.length > 0 ? this.getActionMinWidth(this.originalPrimaryActions[0]) : ACTION_MIN_WIDTH + ACTION_PADDING;
+			const minimumActionWidth =
+				this.originalPrimaryActions.length > 0 ? this.getActionMinWidth(this.originalPrimaryActions[0]) : ACTION_MIN_WIDTH + ACTION_PADDING;
 			this.minItemsWidth = 0;
 			this.reserveMinWidth(minimumActionWidth);
 		}
@@ -411,8 +417,12 @@ export class ToolBar extends Disposable {
 	private get prioritizesOverflow(): boolean {
 		const responsiveBehavior = this.options.responsiveBehavior;
 		const overflowsLast = responsiveBehavior?.overflowsLast;
-		return responsiveBehavior?.kind === 'all' && !!overflowsLast && !responsiveBehavior.minItems
-			&& this.originalPrimaryActions.some(action => !(action instanceof Separator) && overflowsLast(action));
+		return (
+			responsiveBehavior?.kind === 'all' &&
+			!!overflowsLast &&
+			!responsiveBehavior.minItems &&
+			this.originalPrimaryActions.some(action => !(action instanceof Separator) && overflowsLast(action))
+		);
 	}
 
 	private isHiddenByStyle(action: IAction): boolean {
@@ -440,7 +450,7 @@ export class ToolBar extends Disposable {
 				hasVisibleActionBefore = false;
 			}
 			if (action instanceof Separator) {
-				pendingSeparator = hasVisibleActionBefore ? pendingSeparator ?? action : undefined;
+				pendingSeparator = hasVisibleActionBefore ? (pendingSeparator ?? action) : undefined;
 			} else if (!hiddenActions.includes(action) && !this.isHiddenByStyle(action)) {
 				if (pendingSeparator) {
 					shown.add(pendingSeparator);
@@ -491,16 +501,12 @@ export class ToolBar extends Disposable {
 
 	private getSecondaryActionsPosition(primaryActions: readonly IAction[] = this.originalPrimaryActions): number {
 		const requestedPosition = this.options.getSecondaryActionsPosition?.(primaryActions) ?? primaryActions.length;
-		return Number.isFinite(requestedPosition)
-			? Math.max(0, Math.min(primaryActions.length, Math.trunc(requestedPosition)))
-			: primaryActions.length;
+		return Number.isFinite(requestedPosition) ? Math.max(0, Math.min(primaryActions.length, Math.trunc(requestedPosition))) : primaryActions.length;
 	}
 
 	private getRenderedPrimaryActionCountBefore(position: number): number {
 		const renderedActions = new Set(this.actionBar.viewItems.map(item => item.action));
-		return this.originalPrimaryActions
-			.slice(0, position)
-			.reduce((count, action) => count + (renderedActions.has(action) ? 1 : 0), 0);
+		return this.originalPrimaryActions.slice(0, position).reduce((count, action) => count + (renderedActions.has(action) ? 1 : 0), 0);
 	}
 
 	private getToggleMenuActionInsertionIndex(): number {
@@ -528,9 +534,11 @@ export class ToolBar extends Disposable {
 			return ACTION_MIN_WIDTH;
 		}
 
-		return this.options.responsiveBehavior?.getActionMinWidth?.(action ?? this.toggleMenuAction)
-			?? this.options.responsiveBehavior?.actionMinWidth
-			?? ACTION_MIN_WIDTH;
+		return (
+			this.options.responsiveBehavior?.getActionMinWidth?.(action ?? this.toggleMenuAction) ??
+			this.options.responsiveBehavior?.actionMinWidth ??
+			ACTION_MIN_WIDTH
+		);
 	}
 
 	private getActionMinWidth(action?: IAction): number {
@@ -617,9 +625,10 @@ export class ToolBar extends Disposable {
 
 		// Without a reserved minimum width the toolbar can be narrower than the
 		// width of its minimum items, in which case they overflow too.
-		const minItems = this.options.responsiveBehavior?.reserveMinWidth !== false || containerWidth >= this.minItemsWidth
-			? this.options.responsiveBehavior?.minItems
-			: undefined;
+		const minItems =
+			this.options.responsiveBehavior?.reserveMinWidth !== false || containerWidth >= this.minItemsWidth
+				? this.options.responsiveBehavior?.minItems
+				: undefined;
 
 		// Each action is assumed to have a minimum width so that actions with a label
 		// can shrink to the action's minimum width. We do this so that action visibility
@@ -638,18 +647,20 @@ export class ToolBar extends Disposable {
 			}
 			return indexes;
 		};
-		const getVisiblePrimaryActionCount = () => getVisiblePrimaryActionIndexes()
-			.reduce((count, index) => count + (this.actionBar.getAction(index) instanceof Separator ? 0 : 1), 0);
+		const getVisiblePrimaryActionCount = () =>
+			getVisiblePrimaryActionIndexes().reduce((count, index) => count + (this.actionBar.getAction(index) instanceof Separator ? 0 : 1), 0);
 		const getActionsToHide = (): IAction[] => {
 			const indexes = getVisiblePrimaryActionIndexes();
 			if (this.prioritizesOverflow) {
-				const candidates = (this.overflowFromStart ? indexes : indexes.slice().reverse())
-					.filter(index => !(this.actionBar.getAction(index) instanceof Separator));
+				const candidates = (this.overflowFromStart ? indexes : indexes.slice().reverse()).filter(
+					index => !(this.actionBar.getAction(index) instanceof Separator)
+				);
 				const priorityIndex = candidates.find(index => !this.overflowsLast(this.actionBar.getAction(index))) ?? candidates[0];
 				return priorityIndex === undefined ? [] : [this.actionBar.getAction(priorityIndex)!];
 			}
-			const actionIndex = (this.overflowFromStart ? indexes : indexes.slice().reverse())
-				.find(index => !(this.actionBar.getAction(index) instanceof Separator));
+			const actionIndex = (this.overflowFromStart ? indexes : indexes.slice().reverse()).find(
+				index => !(this.actionBar.getAction(index) instanceof Separator)
+			);
 			if (actionIndex === undefined) {
 				return [];
 			}
@@ -681,8 +692,9 @@ export class ToolBar extends Disposable {
 			}
 
 			if (this.prioritizesOverflow) {
-				const firstToRestore = this.hiddenActions.find(action => this.overflowsLast(action))
-					?? (this.overflowFromStart ? this.hiddenActions.at(-1)! : this.hiddenActions[0]);
+				const firstToRestore =
+					this.hiddenActions.find(action => this.overflowsLast(action)) ??
+					(this.overflowFromStart ? this.hiddenActions.at(-1)! : this.hiddenActions[0]);
 				return [firstToRestore];
 			}
 
@@ -751,9 +763,7 @@ export class ToolBar extends Disposable {
 			} else if (this.options.responsiveBehavior?.kind === 'last') {
 				const primaryActionIndexes = getVisiblePrimaryActionIndexes();
 				for (const [position, index] of primaryActionIndexes.entries()) {
-					const itemWidth = position === primaryActionIndexes.length - 1
-						? this.getUnshrunkItemWidth(index)
-						: this.actionBar.getWidth(index);
+					const itemWidth = position === primaryActionIndexes.length - 1 ? this.getUnshrunkItemWidth(index) : this.actionBar.getWidth(index);
 					itemsWidth += itemWidth + ACTION_PADDING;
 				}
 			} else {
@@ -798,10 +808,7 @@ export class ToolBar extends Disposable {
 
 			// Hide actions from the configured end.
 			while (minimumWidth > containerWidth && this.actionBar.length() > 0) {
-				if (
-					minItems !== undefined
-					&& getVisiblePrimaryActionCount() <= minItems
-				) {
+				if (minItems !== undefined && getVisiblePrimaryActionCount() <= minItems) {
 					break;
 				}
 
@@ -826,7 +833,7 @@ export class ToolBar extends Disposable {
 						icon: this.options.icon ?? true,
 						label: this.options.label ?? false,
 						keybinding: this.getKeybindingLabel(this.toggleMenuAction),
-						index: this.getToggleMenuActionInsertionIndex(),
+						index: this.getToggleMenuActionInsertionIndex()
 					});
 					this.updateOverflowClassName();
 				}
@@ -842,7 +849,8 @@ export class ToolBar extends Disposable {
 			while (this.hiddenActions.length > 0) {
 				const actionsToRestore = getActionsToRestore();
 				const keepToggleMenuAction = this.originalSecondaryActions.length > 0 || this.hiddenActions.length > actionsToRestore.length;
-				const isBelowMinItems = this.options.responsiveBehavior?.reserveMinWidth === false && minItems !== undefined && getVisiblePrimaryActionCount() < minItems;
+				const isBelowMinItems =
+					this.options.responsiveBehavior?.reserveMinWidth === false && minItems !== undefined && getVisiblePrimaryActionCount() < minItems;
 				if (!isBelowMinItems && projectedActionBarMinimumWidth(actionsToRestore, keepToggleMenuAction) > containerWidth) {
 					// Not enough space to show the action
 					break;
@@ -854,7 +862,7 @@ export class ToolBar extends Disposable {
 						icon: this.options.icon ?? true,
 						label: this.options.label ?? false,
 						keybinding: this.getKeybindingLabel(action),
-						index: this.getPrimaryActionInsertionIndex(action),
+						index: this.getPrimaryActionInsertionIndex(action)
 					});
 				}
 
@@ -878,10 +886,11 @@ export class ToolBar extends Disposable {
 		const overflowedActions = prioritizesOverflow
 			? this.originalPrimaryActions.filter(action => action instanceof Separator || this.hiddenActions.includes(action))
 			: this.hiddenActions;
-		const hiddenActions = overflowedActions.map(action => prioritizesOverflow && action instanceof Separator ? action : this.options.responsiveBehavior?.getOverflowAction?.(
-			action,
-			() => this.toggleMenuActionViewItem?.element,
-		) ?? action);
+		const hiddenActions = overflowedActions.map(action =>
+			prioritizesOverflow && action instanceof Separator
+				? action
+				: (this.options.responsiveBehavior?.getOverflowAction?.(action, () => this.toggleMenuActionViewItem?.element) ?? action)
+		);
 		if (this.originalSecondaryActions.length > 0 || hiddenActions.length > 0) {
 			const secondaryActions = this.originalSecondaryActions.slice(0);
 			this.toggleMenuAction.menuActions = Separator.clean(Separator.join(hiddenActions, secondaryActions));
@@ -901,12 +910,17 @@ export class ToolBar extends Disposable {
 			}
 		}
 		if (focusedAction) {
-			const index = Array.from({ length: this.actionBar.length() }, (_, index) => index)
-				.find(index => this.actionBar.getAction(index) === focusedAction);
-			const overflowIndex = Array.from({ length: this.actionBar.length() }, (_, index) => index)
-				.find(index => this.actionBar.getAction(index) === this.toggleMenuAction);
+			const index = Array.from({ length: this.actionBar.length() }, (_, index) => index).find(index => this.actionBar.getAction(index) === focusedAction);
+			const overflowIndex = Array.from({ length: this.actionBar.length() }, (_, index) => index).find(
+				index => this.actionBar.getAction(index) === this.toggleMenuAction
+			);
 			this.actionBar.focus(index ?? overflowIndex);
-			if (index !== undefined && DOM.isHTMLElement(focusedElement) && DOM.isAncestor(focusedElement, this.getItemElement(index) ?? null) && DOM.getActiveElement() !== focusedElement) {
+			if (
+				index !== undefined &&
+				DOM.isHTMLElement(focusedElement) &&
+				DOM.isAncestor(focusedElement, this.getItemElement(index) ?? null) &&
+				DOM.getActiveElement() !== focusedElement
+			) {
 				// Keep compound controls on their previously focused child.
 				const viewItem = this.getItemViewItem(index);
 				if (viewItem instanceof BaseActionViewItem) {
@@ -950,14 +964,13 @@ export class ToolBar extends Disposable {
 }
 
 export class ToggleMenuAction extends Action {
-
 	static readonly ID = 'toolbar.toggle.more';
 
 	private _menuActions: ReadonlyArray<IAction>;
 	private toggleDropdownMenu: () => void;
 
 	constructor(toggleDropdownMenu: () => void, title?: string) {
-		title = title || nls.localize('moreActions', "More Actions...");
+		title = title || nls.localize('moreActions', 'More Actions...');
 		super(ToggleMenuAction.ID, title, undefined, true);
 
 		this._menuActions = [];

@@ -6,7 +6,12 @@
 import * as dom from '../../../../base/browser/dom.js';
 import { StandardMouseEvent } from '../../../../base/browser/mouseEvent.js';
 import { PixelRatio } from '../../../../base/browser/pixelRatio.js';
-import { BreadcrumbsItem, BreadcrumbsWidget, IBreadcrumbsItemEvent, IBreadcrumbsWidgetStyles } from '../../../../base/browser/ui/breadcrumbs/breadcrumbsWidget.js';
+import {
+	BreadcrumbsItem,
+	BreadcrumbsWidget,
+	IBreadcrumbsItemEvent,
+	IBreadcrumbsWidgetStyles
+} from '../../../../base/browser/ui/breadcrumbs/breadcrumbsWidget.js';
 import { applyDragImage } from '../../../../base/browser/ui/dnd/dnd.js';
 import { IHoverDelegate } from '../../../../base/browser/ui/hover/hoverDelegate.js';
 import { IManagedHover } from '../../../../base/browser/ui/hover/hover.js';
@@ -60,19 +65,16 @@ import { ScrollbarVisibility } from '../../../../base/common/scrollable.js';
 import { CancellationToken } from '../../../../base/common/cancellation.js';
 
 class OutlineItem extends BreadcrumbsItem {
-
 	private readonly _disposables = new DisposableStore();
 
 	constructor(
 		readonly model: BreadcrumbsModel,
 		readonly element: OutlineElement2,
 		readonly options: IBreadcrumbsControlOptions,
-		@IInstantiationService private readonly _instantiationService: InstantiationService,
+		@IInstantiationService private readonly _instantiationService: InstantiationService
 	) {
 		super();
 	}
-
-
 
 	dispose(): void {
 		this._disposables.dispose();
@@ -82,9 +84,11 @@ class OutlineItem extends BreadcrumbsItem {
 		if (!(other instanceof OutlineItem)) {
 			return false;
 		}
-		return this.element.element === other.element.element &&
+		return (
+			this.element.element === other.element.element &&
 			this.options.showFileIcons === other.options.showFileIcons &&
-			this.options.showSymbolIcons === other.options.showSymbolIcons;
+			this.options.showSymbolIcons === other.options.showSymbolIcons
+		);
 	}
 
 	render(container: HTMLElement): void {
@@ -104,32 +108,51 @@ class OutlineItem extends BreadcrumbsItem {
 		}
 
 		const template = renderer.renderTemplate(container);
-		renderer.renderElement({
-			element,
-			children: [],
-			depth: 0,
-			visibleChildrenCount: 0,
-			visibleChildIndex: 0,
-			collapsible: false,
-			collapsed: false,
-			visible: true,
-			filterData: undefined
-		}, 0, template, undefined);
+		renderer.renderElement(
+			{
+				element,
+				children: [],
+				depth: 0,
+				visibleChildrenCount: 0,
+				visibleChildIndex: 0,
+				collapsible: false,
+				collapsed: false,
+				visible: true,
+				filterData: undefined
+			},
+			0,
+			template,
+			undefined
+		);
 
 		if (!this.options.showSymbolIcons) {
 			dom.hide(template.iconClass);
 		}
 
-		this._disposables.add(toDisposable(() => { renderer.disposeTemplate(template); }));
+		this._disposables.add(
+			toDisposable(() => {
+				renderer.disposeTemplate(template);
+			})
+		);
 
 		if (element instanceof OutlineElement && outline.uri) {
-			this._disposables.add(this._instantiationService.invokeFunction(accessor => createBreadcrumbDndObserver(accessor, container, element.symbol.name, { symbol: element.symbol, uri: outline.uri! }, this.model, this.options.dragEditor)));
+			this._disposables.add(
+				this._instantiationService.invokeFunction(accessor =>
+					createBreadcrumbDndObserver(
+						accessor,
+						container,
+						element.symbol.name,
+						{ symbol: element.symbol, uri: outline.uri! },
+						this.model,
+						this.options.dragEditor
+					)
+				)
+			);
 		}
 	}
 }
 
 class FileItem extends BreadcrumbsItem {
-
 	private readonly _disposables = new DisposableStore();
 
 	constructor(
@@ -138,7 +161,7 @@ class FileItem extends BreadcrumbsItem {
 		readonly options: IBreadcrumbsControlOptions,
 		private readonly _labels: ResourceLabels,
 		private readonly _hoverDelegate: IHoverDelegate,
-		@IInstantiationService private readonly _instantiationService: InstantiationService,
+		@IInstantiationService private readonly _instantiationService: InstantiationService
 	) {
 		super();
 	}
@@ -151,10 +174,11 @@ class FileItem extends BreadcrumbsItem {
 		if (!(other instanceof FileItem)) {
 			return false;
 		}
-		return (this.element.equals(other.element) &&
+		return (
+			this.element.equals(other.element) &&
 			this.options.showFileIcons === other.options.showFileIcons &&
-			this.options.showSymbolIcons === other.options.showSymbolIcons);
-
+			this.options.showSymbolIcons === other.options.showSymbolIcons
+		);
 	}
 
 	render(container: HTMLElement): void {
@@ -164,7 +188,7 @@ class FileItem extends BreadcrumbsItem {
 			hidePath: true,
 			hideIcon: this.element.kind === FileKind.FOLDER || !this.options.showFileIcons,
 			fileKind: this.element.kind,
-			fileDecorations: { colors: this.options.showDecorationColors, badges: false },
+			fileDecorations: { colors: this.options.showDecorationColors, badges: false }
 		};
 		if (this.element.label) {
 			label.setResource({ resource: this.element.uri, name: this.element.label }, { ...options, forceLabel: true });
@@ -174,12 +198,22 @@ class FileItem extends BreadcrumbsItem {
 		container.classList.add(FileKind[this.element.kind].toLowerCase());
 		this._disposables.add(label);
 
-		this._disposables.add(this._instantiationService.invokeFunction(accessor => createBreadcrumbDndObserver(accessor, container, basename(this.element.uri), this.element.uri, this.model, this.options.dragEditor)));
+		this._disposables.add(
+			this._instantiationService.invokeFunction(accessor =>
+				createBreadcrumbDndObserver(accessor, container, basename(this.element.uri), this.element.uri, this.model, this.options.dragEditor)
+			)
+		);
 	}
 }
 
-
-function createBreadcrumbDndObserver(accessor: ServicesAccessor, container: HTMLElement, label: string, item: URI | { symbol: DocumentSymbol; uri: URI }, model: BreadcrumbsModel, dragEditor: boolean): IDisposable {
+function createBreadcrumbDndObserver(
+	accessor: ServicesAccessor,
+	container: HTMLElement,
+	label: string,
+	item: URI | { symbol: DocumentSymbol; uri: URI },
+	model: BreadcrumbsModel,
+	dragEditor: boolean
+): IDisposable {
 	const instantiationService = accessor.get(IInstantiationService);
 
 	container.draggable = true;
@@ -196,20 +230,29 @@ function createBreadcrumbDndObserver(accessor: ServicesAccessor, container: HTML
 			instantiationService.invokeFunction(accessor => {
 				if (URI.isUri(item)) {
 					fillEditorsDragData(accessor, [item], event);
-				} else { // Symbol
+				} else {
+					// Symbol
 					fillEditorsDragData(accessor, [{ resource: item.uri, selection: item.symbol.range }], event);
 
-					fillInSymbolsDragData([{
-						name: item.symbol.name,
-						fsPath: item.uri.fsPath,
-						range: item.symbol.range,
-						kind: item.symbol.kind
-					}], event);
+					fillInSymbolsDragData(
+						[
+							{
+								name: item.symbol.name,
+								fsPath: item.uri.fsPath,
+								range: item.symbol.range,
+								kind: item.symbol.kind
+							}
+						],
+						event
+					);
 				}
 
 				if (dragEditor && model.editor?.input) {
 					const editorTransfer = LocalSelectionTransfer.getInstance<DraggedEditorIdentifier>();
-					editorTransfer.setData([new DraggedEditorIdentifier({ editor: model.editor.input, groupId: model.editor.group.id })], DraggedEditorIdentifier.prototype);
+					editorTransfer.setData(
+						[new DraggedEditorIdentifier({ editor: model.editor.input, groupId: model.editor.group.id })],
+						DraggedEditorIdentifier.prototype
+					);
 				}
 			});
 
@@ -236,7 +279,6 @@ export interface IBreadcrumbsControlOptions {
 const separatorIcon = registerIcon('breadcrumb-separator', Codicon.chevronRight, localize('separatorIcon', 'Icon for the separator in the breadcrumbs.'));
 
 export class BreadcrumbsControl {
-
 	static readonly HEIGHT = 22;
 
 	private static readonly SCROLLBAR_SIZES = {
@@ -254,10 +296,22 @@ export class BreadcrumbsControl {
 	static readonly Payload_RevealAside = {};
 	static readonly Payload_Pick = {};
 
-	static readonly CK_BreadcrumbsPossible = new RawContextKey('breadcrumbsPossible', false, localize('breadcrumbsPossible', "Whether the editor can show breadcrumbs"));
-	static readonly CK_BreadcrumbsVisible = new RawContextKey('breadcrumbsVisible', false, localize('breadcrumbsVisible', "Whether breadcrumbs are currently visible"));
-	static readonly CK_BreadcrumbsActive = new RawContextKey('breadcrumbsActive', false, localize('breadcrumbsActive', "Whether breadcrumbs have focus"));
-	static readonly CK_BreadcrumbsHasSymbols = new RawContextKey('breadcrumbsHasSymbols', false, localize('breadcrumbsHasSymbols', "Whether breadcrumbs contain symbol items"));
+	static readonly CK_BreadcrumbsPossible = new RawContextKey(
+		'breadcrumbsPossible',
+		false,
+		localize('breadcrumbsPossible', 'Whether the editor can show breadcrumbs')
+	);
+	static readonly CK_BreadcrumbsVisible = new RawContextKey(
+		'breadcrumbsVisible',
+		false,
+		localize('breadcrumbsVisible', 'Whether breadcrumbs are currently visible')
+	);
+	static readonly CK_BreadcrumbsActive = new RawContextKey('breadcrumbsActive', false, localize('breadcrumbsActive', 'Whether breadcrumbs have focus'));
+	static readonly CK_BreadcrumbsHasSymbols = new RawContextKey(
+		'breadcrumbsHasSymbols',
+		false,
+		localize('breadcrumbsHasSymbols', 'Whether breadcrumbs contain symbol items')
+	);
 
 	private readonly _ckBreadcrumbsPossible: IContextKey<boolean>;
 	private readonly _ckBreadcrumbsVisible: IContextKey<boolean>;
@@ -291,7 +345,9 @@ export class BreadcrumbsControl {
 	private readonly _hoverDelegate: IHoverDelegate;
 
 	private readonly _onDidVisibilityChange = this._disposables.add(new Emitter<void>());
-	get onDidVisibilityChange() { return this._onDidVisibilityChange.event; }
+	get onDidVisibilityChange() {
+		return this._onDidVisibilityChange.event;
+	}
 
 	constructor(
 		container: HTMLElement,
@@ -343,11 +399,13 @@ export class BreadcrumbsControl {
 
 		if (this._options.showEditorTypePicker) {
 			this._disposables.add(this._cfShowEditorType.onDidChange(() => this._updateEditorTypeControl()));
-			this._disposables.add(_configurationService.onDidChangeConfiguration(event => {
-				if (event.affectsConfiguration(hiddenEditorTypesSettingId)) {
-					this._updateEditorTypeControl();
-				}
-			}));
+			this._disposables.add(
+				_configurationService.onDidChangeConfiguration(event => {
+					if (event.affectsConfiguration(hiddenEditorTypesSettingId)) {
+						this._updateEditorTypeControl();
+					}
+				})
+			);
 		}
 
 		this._ckBreadcrumbsPossible = BreadcrumbsControl.CK_BreadcrumbsPossible.bindTo(this._contextKeyService);
@@ -463,10 +521,7 @@ export class BreadcrumbsControl {
 		this._ckBreadcrumbsPossible.set(true);
 		this._updateEditorTypeControl();
 
-		const model = this._instantiationService.createInstance(BreadcrumbsModel,
-			uri,
-			this._editorGroup.activeEditorPane
-		);
+		const model = this._instantiationService.createInstance(BreadcrumbsModel, uri, this._editorGroup.activeEditorPane);
 		this._model.value = model;
 
 		this.domNode.classList.toggle('backslash-path', this._labelService.getSeparator(uri.scheme, uri.authority) === '\\');
@@ -481,25 +536,27 @@ export class BreadcrumbsControl {
 			};
 			const elements = model.getElements();
 			this._ckBreadcrumbsHasSymbols.set(elements.some(element => !(element instanceof FileElement)));
-			const items = elements.map(element => element instanceof FileElement
-				? this._instantiationService.createInstance(FileItem, model, element, options, this._labels, this._hoverDelegate)
-				: this._instantiationService.createInstance(OutlineItem, model, element, options));
+			const items = elements.map(element =>
+				element instanceof FileElement
+					? this._instantiationService.createInstance(FileItem, model, element, options, this._labels, this._hoverDelegate)
+					: this._instantiationService.createInstance(OutlineItem, model, element, options)
+			);
 			if (items.length === 0 && !this._options.showPlaceholder) {
 				this._widget.setEnabled(false);
 				this._widget.setItems([]);
 			} else if (items.length === 0) {
 				this._widget.setEnabled(false);
-				this._widget.setItems([new class extends BreadcrumbsItem {
-					render(container: HTMLElement): void {
-						container.textContent = localize('empty', "no elements");
-					}
-					equals(other: BreadcrumbsItem): boolean {
-						return other === this;
-					}
-					dispose(): void {
-
-					}
-				}]);
+				this._widget.setItems([
+					new (class extends BreadcrumbsItem {
+						render(container: HTMLElement): void {
+							container.textContent = localize('empty', 'no elements');
+						}
+						equals(other: BreadcrumbsItem): boolean {
+							return other === this;
+						}
+						dispose(): void {}
+					})()
+				]);
 			} else {
 				this._widget.setEnabled(true);
 				this._widget.setItems(items);
@@ -557,7 +614,7 @@ export class BreadcrumbsControl {
 	private _updateEditorTypeControl(): void {
 		const previousWidth = this._editorTypeNode?.offsetWidth ?? 0;
 
-		const available = (this._options.showEditorTypePicker && this._cfShowEditorType.getValue()) ? this._getAvailableEditorTypes() : undefined;
+		const available = this._options.showEditorTypePicker && this._cfShowEditorType.getValue() ? this._getAvailableEditorTypes() : undefined;
 		if (!available) {
 			this._hideEditorTypeControl();
 		} else {
@@ -565,7 +622,7 @@ export class BreadcrumbsControl {
 			const current = available.editors.find(editor => editor.id === available.currentId);
 			const label = current ? editorTypeDisplayLabel(current, available.isDiffEditor) : available.currentId;
 			editorTypeLabel.textContent = label;
-			editorTypeHover.update(localize('editorType.hover', "Editor: {0}", label));
+			editorTypeHover.update(localize('editorType.hover', 'Editor: {0}', label));
 		}
 
 		// The dropdown width may have changed (different editor label or visibility toggled). Since the
@@ -601,15 +658,21 @@ export class BreadcrumbsControl {
 		editorTypeChevron.classList.add(...ThemeIcon.asClassNameArray(Codicon.chevronDown));
 		this._editorTypeNode.appendChild(editorTypeChevron);
 		dom.append(this.domNode, this._editorTypeNode);
-		this._editorTypeHover = this._editorTypeDisposables.add(this._hoverService.setupManagedHover(getDefaultHoverDelegate('mouse'), this._editorTypeNode, ''));
-		this._editorTypeDisposables.add(dom.addDisposableListener(this._editorTypeNode, dom.EventType.CLICK, e => {
-			dom.EventHelper.stop(e, true);
-			this._showEditorTypePicker();
-		}));
-		this._editorTypeDisposables.add(this._breadcrumbsService.registerEditorTypeControl(this._editorGroup.id, {
-			element: this._editorTypeNode,
-			onDidOpen: this._onDidOpenEditorTypePicker.event,
-		}));
+		this._editorTypeHover = this._editorTypeDisposables.add(
+			this._hoverService.setupManagedHover(getDefaultHoverDelegate('mouse'), this._editorTypeNode, '')
+		);
+		this._editorTypeDisposables.add(
+			dom.addDisposableListener(this._editorTypeNode, dom.EventType.CLICK, e => {
+				dom.EventHelper.stop(e, true);
+				this._showEditorTypePicker();
+			})
+		);
+		this._editorTypeDisposables.add(
+			this._breadcrumbsService.registerEditorTypeControl(this._editorGroup.id, {
+				element: this._editorTypeNode,
+				onDidOpen: this._onDidOpenEditorTypePicker.event
+			})
+		);
 		return { label: this._editorTypeLabel, hover: this._editorTypeHover };
 	}
 
@@ -682,7 +745,11 @@ export class BreadcrumbsControl {
 		let picker: BreadcrumbsFilePicker | BreadcrumbsOutlinePicker;
 		let pickerAnchor: { x: number; y: number };
 
-		interface IHideData { didPick?: boolean; sideBySide?: boolean; source?: BreadcrumbsControl }
+		interface IHideData {
+			didPick?: boolean;
+			sideBySide?: boolean;
+			source?: BreadcrumbsControl;
+		}
 
 		this._contextViewService.showContextView({
 			render: (parent: HTMLElement) => {
@@ -692,8 +759,12 @@ export class BreadcrumbsControl {
 					picker = this._instantiationService.createInstance(BreadcrumbsOutlinePicker, parent, event.item.model.resource);
 				}
 
-				const selectListener = picker.onWillPickElement(sideBySide => this._contextViewService.hideContextView({ source: this, didPick: true, sideBySide }));
-				const zoomListener = PixelRatio.getInstance(dom.getWindow(this.domNode)).onDidChange(() => this._contextViewService.hideContextView({ source: this }));
+				const selectListener = picker.onWillPickElement(sideBySide =>
+					this._contextViewService.hideContextView({ source: this, didPick: true, sideBySide })
+				);
+				const zoomListener = PixelRatio.getInstance(dom.getWindow(this.domNode)).onDidChange(() =>
+					this._contextViewService.hideContextView({ source: this })
+				);
 
 				const focusTracker = dom.trackFocus(parent);
 				const blurListener = focusTracker.onDidBlur(() => {
@@ -704,18 +775,12 @@ export class BreadcrumbsControl {
 				this._breadcrumbsPickerShowing = true;
 				this._updateCkBreadcrumbsActive();
 
-				return combinedDisposable(
-					picker,
-					selectListener,
-					zoomListener,
-					focusTracker,
-					blurListener
-				);
+				return combinedDisposable(picker, selectListener, zoomListener, focusTracker, blurListener);
 			},
 			getAnchor: () => {
 				if (!pickerAnchor) {
 					const window = dom.getWindow(this.domNode);
-					const maxInnerWidth = window.innerWidth - 8 /*a little less the full widget*/;
+					const maxInnerWidth = window.innerWidth - 8; /*a little less the full widget*/
 					let maxHeight = Math.min(window.innerHeight * 0.7, 300);
 
 					const pickerWidth = Math.min(maxInnerWidth, Math.max(240, maxInnerWidth / 4.17));
@@ -725,7 +790,7 @@ export class BreadcrumbsControl {
 					const data = dom.getDomNodePagePosition(event.node);
 					const y = data.top + data.height + pickerArrowSize;
 					if (y + maxHeight >= window.innerHeight) {
-						maxHeight = window.innerHeight - y - 30 /* room for shadow and status bar*/;
+						maxHeight = window.innerHeight - y - 30; /* room for shadow and status bar*/
 					}
 					let x = data.left;
 					if (x + pickerWidth >= maxInnerWidth) {
@@ -739,7 +804,7 @@ export class BreadcrumbsControl {
 							pickerArrowOffset = maxPickerArrowOffset;
 						}
 					} else {
-						pickerArrowOffset = (data.left + (data.width * 0.3)) - x;
+						pickerArrowOffset = data.left + data.width * 0.3 - x;
 					}
 					picker.show(element, maxHeight, pickerWidth, pickerArrowSize, Math.max(0, pickerArrowOffset));
 					pickerAnchor = { x, y };
@@ -766,8 +831,12 @@ export class BreadcrumbsControl {
 		this._ckBreadcrumbsActive.set(value);
 	}
 
-	private async _revealInEditor(event: IBreadcrumbsItemEvent, element: FileElement | OutlineElement2, group: SIDE_GROUP_TYPE | ACTIVE_GROUP_TYPE | undefined, pinned: boolean = false): Promise<void> {
-
+	private async _revealInEditor(
+		event: IBreadcrumbsItemEvent,
+		element: FileElement | OutlineElement2,
+		group: SIDE_GROUP_TYPE | ACTIVE_GROUP_TYPE | undefined,
+		pinned: boolean = false
+	): Promise<void> {
 		if (element instanceof FileElement) {
 			if (element.kind === FileKind.FILE) {
 				this._editorGroup.focus();
@@ -799,18 +868,23 @@ export class BreadcrumbsControl {
 }
 
 export class BreadcrumbsControlFactory {
-
 	private readonly _disposables = new DisposableStore();
 	private readonly _controlDisposables = new DisposableStore();
 
 	private _control: BreadcrumbsControl | undefined;
-	get control() { return this._control; }
+	get control() {
+		return this._control;
+	}
 
 	private readonly _onDidEnablementChange = this._disposables.add(new Emitter<void>());
-	get onDidEnablementChange() { return this._onDidEnablementChange.event; }
+	get onDidEnablementChange() {
+		return this._onDidEnablementChange.event;
+	}
 
 	private readonly _onDidVisibilityChange = this._disposables.add(new Emitter<void>());
-	get onDidVisibilityChange() { return this._onDidVisibilityChange.event; }
+	get onDidVisibilityChange() {
+		return this._onDidVisibilityChange.event;
+	}
 
 	constructor(
 		private readonly _container: HTMLElement,
@@ -818,7 +892,7 @@ export class BreadcrumbsControlFactory {
 		private readonly _options: IBreadcrumbsControlOptions,
 		@IConfigurationService configurationService: IConfigurationService,
 		@IInstantiationService private readonly _instantiationService: IInstantiationService,
-		@IFileService fileService: IFileService,
+		@IFileService fileService: IFileService
 	) {
 		const config = this._disposables.add(BreadcrumbsConfig.IsEnabled.bindTo(configurationService));
 		const isEnabled = () => config.getValue() && this._editorGroup.groupsView.partOptions.showBreadcrumbs !== false;
@@ -836,38 +910,46 @@ export class BreadcrumbsControlFactory {
 		};
 
 		this._disposables.add(config.onDidChange(updateControl));
-		this._disposables.add(this._editorGroup.groupsView.onDidChangeEditorPartOptions(e => {
-			if (e.oldPartOptions.showBreadcrumbs !== e.newPartOptions.showBreadcrumbs) {
-				updateControl();
-			}
-		}));
+		this._disposables.add(
+			this._editorGroup.groupsView.onDidChangeEditorPartOptions(e => {
+				if (e.oldPartOptions.showBreadcrumbs !== e.newPartOptions.showBreadcrumbs) {
+					updateControl();
+				}
+			})
+		);
 
 		if (isEnabled()) {
 			this._control = this.createControl();
 		}
 
-		this._disposables.add(fileService.onDidChangeFileSystemProviderRegistrations(e => {
-			if (this._control?.model && this._control.model.resource.scheme !== e.scheme) {
-				// ignore if the scheme of the breadcrumbs resource is not affected
-				return;
-			}
-			if (this._control?.update()) {
-				this._onDidEnablementChange.fire();
-			}
-		}));
+		this._disposables.add(
+			fileService.onDidChangeFileSystemProviderRegistrations(e => {
+				if (this._control?.model && this._control.model.resource.scheme !== e.scheme) {
+					// ignore if the scheme of the breadcrumbs resource is not affected
+					return;
+				}
+				if (this._control?.update()) {
+					this._onDidEnablementChange.fire();
+				}
+			})
+		);
 
 		// Notify the owner when visibility changes, so it can reapply its own rules (e.g. hiding
 		// breadcrumbs in inactive groups with a single tab).
 		const showInUntitledFiles = this._disposables.add(BreadcrumbsConfig.ShowInUntitledFiles.bindTo(configurationService));
-		this._disposables.add(showInUntitledFiles.onDidChange(() => {
-			if (this._control?.update()) {
-				this._onDidEnablementChange.fire();
-			}
-		}));
+		this._disposables.add(
+			showInUntitledFiles.onDidChange(() => {
+				if (this._control?.update()) {
+					this._onDidEnablementChange.fire();
+				}
+			})
+		);
 	}
 
 	private createControl(): BreadcrumbsControl {
-		const control = this._controlDisposables.add(this._instantiationService.createInstance(BreadcrumbsControl, this._container, this._options, this._editorGroup));
+		const control = this._controlDisposables.add(
+			this._instantiationService.createInstance(BreadcrumbsControl, this._container, this._options, this._editorGroup)
+		);
 		this._controlDisposables.add(control.onDidVisibilityChange(() => this._onDidVisibilityChange.fire()));
 
 		return control;
@@ -882,39 +964,39 @@ export class BreadcrumbsControlFactory {
 //#region commands
 
 // toggle command
-registerAction2(class ToggleBreadcrumb extends Action2 {
+registerAction2(
+	class ToggleBreadcrumb extends Action2 {
+		constructor() {
+			super({
+				id: 'breadcrumbs.toggle',
+				title: localize2('cmd.toggle', 'Toggle Breadcrumbs'),
+				shortTitle: localize2('cmd.toggle.short', 'Breadcrumbs'),
+				category: Categories.View,
+				toggled: {
+					condition: ContextKeyExpr.equals('config.breadcrumbs.enabled', true),
+					title: localize('cmd.toggle2', 'Breadcrumbs'),
+					mnemonicTitle: localize({ key: 'miBreadcrumbs2', comment: ['&& denotes a mnemonic'] }, '&&Breadcrumbs')
+				},
+				menu: [
+					{ id: MenuId.CommandPalette },
+					{ id: MenuId.MenubarAppearanceMenu, group: '4_editor', order: 2 },
+					{ id: MenuId.NotebookToolbar, group: 'notebookLayout', order: 2 },
+					{ id: MenuId.StickyScrollContext },
+					{ id: MenuId.NotebookStickyScrollContext, group: 'notebookView', order: 2 },
+					{ id: MenuId.NotebookToolbarContext, group: 'notebookView', order: 2 }
+				]
+			});
+		}
 
-	constructor() {
-		super({
-			id: 'breadcrumbs.toggle',
-			title: localize2('cmd.toggle', "Toggle Breadcrumbs"),
-			shortTitle: localize2('cmd.toggle.short', "Breadcrumbs"),
-			category: Categories.View,
-			toggled: {
-				condition: ContextKeyExpr.equals('config.breadcrumbs.enabled', true),
-				title: localize('cmd.toggle2', "Breadcrumbs"),
-				mnemonicTitle: localize({ key: 'miBreadcrumbs2', comment: ['&& denotes a mnemonic'] }, "&&Breadcrumbs")
-			},
-			menu: [
-				{ id: MenuId.CommandPalette },
-				{ id: MenuId.MenubarAppearanceMenu, group: '4_editor', order: 2 },
-				{ id: MenuId.NotebookToolbar, group: 'notebookLayout', order: 2 },
-				{ id: MenuId.StickyScrollContext },
-				{ id: MenuId.NotebookStickyScrollContext, group: 'notebookView', order: 2 },
-				{ id: MenuId.NotebookToolbarContext, group: 'notebookView', order: 2 }
-			]
-		});
+		run(accessor: ServicesAccessor): void {
+			const config = accessor.get(IConfigurationService);
+			const breadCrumbsConfig = BreadcrumbsConfig.IsEnabled.bindTo(config);
+			const value = breadCrumbsConfig.getValue();
+			breadCrumbsConfig.updateValue(!value);
+			breadCrumbsConfig.dispose();
+		}
 	}
-
-	run(accessor: ServicesAccessor): void {
-		const config = accessor.get(IConfigurationService);
-		const breadCrumbsConfig = BreadcrumbsConfig.IsEnabled.bindTo(config);
-		const value = breadCrumbsConfig.getValue();
-		breadCrumbsConfig.updateValue(!value);
-		breadCrumbsConfig.dispose();
-	}
-
-});
+);
 
 // focus/focus-and-select
 function focusAndSelectHandler(accessor: ServicesAccessor, select: boolean): void {
@@ -930,43 +1012,47 @@ function focusAndSelectHandler(accessor: ServicesAccessor, select: boolean): voi
 		}
 	}
 }
-registerAction2(class FocusAndSelectBreadcrumbs extends Action2 {
-	constructor() {
-		super({
-			id: 'breadcrumbs.focusAndSelect',
-			title: localize2('cmd.focusAndSelect', "Focus and Select Breadcrumbs"),
-			precondition: BreadcrumbsControl.CK_BreadcrumbsVisible,
-			keybinding: {
-				weight: KeybindingWeight.WorkbenchContrib,
-				primary: KeyMod.CtrlCmd | KeyMod.Shift | KeyCode.Period,
-				when: BreadcrumbsControl.CK_BreadcrumbsPossible,
-			},
-			f1: true
-		});
+registerAction2(
+	class FocusAndSelectBreadcrumbs extends Action2 {
+		constructor() {
+			super({
+				id: 'breadcrumbs.focusAndSelect',
+				title: localize2('cmd.focusAndSelect', 'Focus and Select Breadcrumbs'),
+				precondition: BreadcrumbsControl.CK_BreadcrumbsVisible,
+				keybinding: {
+					weight: KeybindingWeight.WorkbenchContrib,
+					primary: KeyMod.CtrlCmd | KeyMod.Shift | KeyCode.Period,
+					when: BreadcrumbsControl.CK_BreadcrumbsPossible
+				},
+				f1: true
+			});
+		}
+		run(accessor: ServicesAccessor, ...args: unknown[]): void {
+			focusAndSelectHandler(accessor, true);
+		}
 	}
-	run(accessor: ServicesAccessor, ...args: unknown[]): void {
-		focusAndSelectHandler(accessor, true);
-	}
-});
+);
 
-registerAction2(class FocusBreadcrumbs extends Action2 {
-	constructor() {
-		super({
-			id: 'breadcrumbs.focus',
-			title: localize2('cmd.focus', "Focus Breadcrumbs"),
-			precondition: BreadcrumbsControl.CK_BreadcrumbsVisible,
-			keybinding: {
-				weight: KeybindingWeight.WorkbenchContrib,
-				primary: KeyMod.CtrlCmd | KeyMod.Shift | KeyCode.Semicolon,
-				when: BreadcrumbsControl.CK_BreadcrumbsPossible,
-			},
-			f1: true
-		});
+registerAction2(
+	class FocusBreadcrumbs extends Action2 {
+		constructor() {
+			super({
+				id: 'breadcrumbs.focus',
+				title: localize2('cmd.focus', 'Focus Breadcrumbs'),
+				precondition: BreadcrumbsControl.CK_BreadcrumbsVisible,
+				keybinding: {
+					weight: KeybindingWeight.WorkbenchContrib,
+					primary: KeyMod.CtrlCmd | KeyMod.Shift | KeyCode.Semicolon,
+					when: BreadcrumbsControl.CK_BreadcrumbsPossible
+				},
+				f1: true
+			});
+		}
+		run(accessor: ServicesAccessor, ...args: unknown[]): void {
+			focusAndSelectHandler(accessor, false);
+		}
 	}
-	run(accessor: ServicesAccessor, ...args: unknown[]): void {
-		focusAndSelectHandler(accessor, false);
-	}
-});
+);
 
 // this commands is only enabled when breadcrumbs are
 // disabled which it then enables and focuses
@@ -997,7 +1083,7 @@ KeybindingsRegistry.registerCommandAndKeybindingRule({
 	secondary: [KeyMod.CtrlCmd | KeyCode.RightArrow],
 	mac: {
 		primary: KeyCode.RightArrow,
-		secondary: [KeyMod.Alt | KeyCode.RightArrow],
+		secondary: [KeyMod.Alt | KeyCode.RightArrow]
 	},
 	when: ContextKeyExpr.and(BreadcrumbsControl.CK_BreadcrumbsVisible, BreadcrumbsControl.CK_BreadcrumbsActive),
 	handler(accessor) {
@@ -1017,7 +1103,7 @@ KeybindingsRegistry.registerCommandAndKeybindingRule({
 	secondary: [KeyMod.CtrlCmd | KeyCode.LeftArrow],
 	mac: {
 		primary: KeyCode.LeftArrow,
-		secondary: [KeyMod.Alt | KeyCode.LeftArrow],
+		secondary: [KeyMod.Alt | KeyCode.LeftArrow]
 	},
 	when: ContextKeyExpr.and(BreadcrumbsControl.CK_BreadcrumbsVisible, BreadcrumbsControl.CK_BreadcrumbsActive),
 	handler(accessor) {
@@ -1035,7 +1121,7 @@ KeybindingsRegistry.registerCommandAndKeybindingRule({
 	weight: KeybindingWeight.WorkbenchContrib + 1,
 	primary: KeyMod.CtrlCmd | KeyCode.RightArrow,
 	mac: {
-		primary: KeyMod.Alt | KeyCode.RightArrow,
+		primary: KeyMod.Alt | KeyCode.RightArrow
 	},
 	when: ContextKeyExpr.and(BreadcrumbsControl.CK_BreadcrumbsVisible, BreadcrumbsControl.CK_BreadcrumbsActive, WorkbenchListFocusContextKey),
 	handler(accessor) {
@@ -1053,7 +1139,7 @@ KeybindingsRegistry.registerCommandAndKeybindingRule({
 	weight: KeybindingWeight.WorkbenchContrib + 1,
 	primary: KeyMod.CtrlCmd | KeyCode.LeftArrow,
 	mac: {
-		primary: KeyMod.Alt | KeyCode.LeftArrow,
+		primary: KeyMod.Alt | KeyCode.LeftArrow
 	},
 	when: ContextKeyExpr.and(BreadcrumbsControl.CK_BreadcrumbsVisible, BreadcrumbsControl.CK_BreadcrumbsActive, WorkbenchListFocusContextKey),
 	handler(accessor) {
@@ -1133,71 +1219,83 @@ KeybindingsRegistry.registerCommandAndKeybindingRule({
 
 		if (URI.isUri((<IFileStat>element)?.resource)) {
 			// IFileStat: open file in editor
-			return editors.openEditor({
-				resource: (<IFileStat>element).resource,
-				options: { pinned: true }
-			}, SIDE_GROUP);
+			return editors.openEditor(
+				{
+					resource: (<IFileStat>element).resource,
+					options: { pinned: true }
+				},
+				SIDE_GROUP
+			);
 		}
 
 		// IOutline: check if this the outline and iff so reveal element
 		const input = tree.getInput();
 		if (input && typeof (<IOutline<unknown>>input).outlineKind === 'string') {
-			return (<IOutline<unknown>>input).reveal(element, {
-				pinned: true,
-				preserveFocus: false
-			}, true, false);
+			return (<IOutline<unknown>>input).reveal(
+				element,
+				{
+					pinned: true,
+					preserveFocus: false
+				},
+				true,
+				false
+			);
 		}
 	}
 });
 //#endregion
 
-registerAction2(class CopyBreadcrumbPath extends Action2 {
-	constructor() {
-		super({
-			id: 'breadcrumbs.copyPath',
-			title: localize2('cmd.copyPath', "Copy Breadcrumbs Path"),
-			category: Categories.View,
-			precondition: ContextKeyExpr.and(BreadcrumbsControl.CK_BreadcrumbsVisible, BreadcrumbsControl.CK_BreadcrumbsHasSymbols),
-			f1: true,
-			menu: [{
-				id: MenuId.EditorTitleContext,
-				group: '1_cutcopypaste',
-				order: 100,
-				when: ContextKeyExpr.and(BreadcrumbsControl.CK_BreadcrumbsPossible, BreadcrumbsControl.CK_BreadcrumbsHasSymbols)
-			}]
-		});
+registerAction2(
+	class CopyBreadcrumbPath extends Action2 {
+		constructor() {
+			super({
+				id: 'breadcrumbs.copyPath',
+				title: localize2('cmd.copyPath', 'Copy Breadcrumbs Path'),
+				category: Categories.View,
+				precondition: ContextKeyExpr.and(BreadcrumbsControl.CK_BreadcrumbsVisible, BreadcrumbsControl.CK_BreadcrumbsHasSymbols),
+				f1: true,
+				menu: [
+					{
+						id: MenuId.EditorTitleContext,
+						group: '1_cutcopypaste',
+						order: 100,
+						when: ContextKeyExpr.and(BreadcrumbsControl.CK_BreadcrumbsPossible, BreadcrumbsControl.CK_BreadcrumbsHasSymbols)
+					}
+				]
+			});
+		}
+		async run(accessor: ServicesAccessor): Promise<void> {
+			const groups = accessor.get(IEditorGroupsService);
+			const clipboardService = accessor.get(IClipboardService);
+			const configurationService = accessor.get(IConfigurationService);
+			const outlineService = accessor.get(IOutlineService);
+
+			if (!groups.activeGroup.activeEditorPane) {
+				return;
+			}
+
+			const outline = await outlineService.createOutline(groups.activeGroup.activeEditorPane, OutlineTarget.Breadcrumbs, CancellationToken.None);
+			if (!outline) {
+				return;
+			}
+
+			const elements = outline.config.breadcrumbsDataSource.getBreadcrumbElements();
+			const labels = elements.map(item => item.label).filter(Boolean);
+
+			outline.dispose();
+
+			if (labels.length === 0) {
+				return;
+			}
+
+			// Get separator with language override support
+			const resource = groups.activeGroup.activeEditorPane.input.resource;
+			const config = BreadcrumbsConfig.SymbolPathSeparator.bindTo(configurationService);
+			const separator = config.getValue(resource && { resource }) ?? '.';
+			config.dispose();
+
+			const path = labels.join(separator);
+			await clipboardService.writeText(path);
+		}
 	}
-	async run(accessor: ServicesAccessor): Promise<void> {
-		const groups = accessor.get(IEditorGroupsService);
-		const clipboardService = accessor.get(IClipboardService);
-		const configurationService = accessor.get(IConfigurationService);
-		const outlineService = accessor.get(IOutlineService);
-
-		if (!groups.activeGroup.activeEditorPane) {
-			return;
-		}
-
-		const outline = await outlineService.createOutline(groups.activeGroup.activeEditorPane, OutlineTarget.Breadcrumbs, CancellationToken.None);
-		if (!outline) {
-			return;
-		}
-
-		const elements = outline.config.breadcrumbsDataSource.getBreadcrumbElements();
-		const labels = elements.map(item => item.label).filter(Boolean);
-
-		outline.dispose();
-
-		if (labels.length === 0) {
-			return;
-		}
-
-		// Get separator with language override support
-		const resource = groups.activeGroup.activeEditorPane.input.resource;
-		const config = BreadcrumbsConfig.SymbolPathSeparator.bindTo(configurationService);
-		const separator = config.getValue(resource && { resource }) ?? '.';
-		config.dispose();
-
-		const path = labels.join(separator);
-		await clipboardService.writeText(path);
-	}
-});
+);

@@ -19,13 +19,15 @@ suite('CustomizationHarness', () => {
 	test('inventory loader reloads on change and keeps the last snapshot when a reload fails', async () => {
 		const changed = disposables.add(new Emitter<void>());
 		const results: (readonly string[] | Error)[] = [['a', 'b'], new Error('offline'), ['c']];
-		const loader = disposables.add(new CustomizationInventoryLoader(async () => {
-			const result = results.shift()!;
-			if (result instanceof Error) {
-				throw result;
-			}
-			return result;
-		}, changed.event));
+		const loader = disposables.add(
+			new CustomizationInventoryLoader(async () => {
+				const result = results.shift()!;
+				if (result instanceof Error) {
+					throw result;
+				}
+				return result;
+			}, changed.event)
+		);
 
 		const loaded = await waitForState(loader.inventory, inventory => inventory.resolved);
 		await loader.refresh();
@@ -33,11 +35,14 @@ suite('CustomizationHarness', () => {
 		changed.fire();
 		const reloaded = await waitForState(loader.inventory, inventory => inventory.items[0] === 'c');
 
-		assert.deepStrictEqual([loaded, failed, reloaded], [
-			{ resolved: true, items: ['a', 'b'] },
-			{ resolved: true, items: ['a', 'b'], error: 'offline' },
-			{ resolved: true, items: ['c'] },
-		]);
+		assert.deepStrictEqual(
+			[loaded, failed, reloaded],
+			[
+				{ resolved: true, items: ['a', 'b'] },
+				{ resolved: true, items: ['a', 'b'], error: 'offline' },
+				{ resolved: true, items: ['c'] }
+			]
+		);
 	});
 
 	test('harness shares operations per session until the last reference is released', () => {
@@ -76,16 +81,19 @@ suite('CustomizationHarness', () => {
 		third.dispose();
 		other.dispose();
 
-		assert.deepStrictEqual({
-			sessions: created.map(operations => operations.sessionResource.toString()),
-			shared: first.object === second.object,
-			disposedAfterFirstRelease,
-			disposed: created.map(operations => operations.disposed),
-		}, {
-			sessions: ['test:/session', 'test:/other', 'test:/session'],
-			shared: true,
-			disposedAfterFirstRelease: false,
-			disposed: [true, true, true],
-		});
+		assert.deepStrictEqual(
+			{
+				sessions: created.map(operations => operations.sessionResource.toString()),
+				shared: first.object === second.object,
+				disposedAfterFirstRelease,
+				disposed: created.map(operations => operations.disposed)
+			},
+			{
+				sessions: ['test:/session', 'test:/other', 'test:/session'],
+				shared: true,
+				disposedAfterFirstRelease: false,
+				disposed: [true, true, true]
+			}
+		);
 	});
 });

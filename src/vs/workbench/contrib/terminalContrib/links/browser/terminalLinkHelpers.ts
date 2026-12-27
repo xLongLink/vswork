@@ -19,7 +19,7 @@ export class TerminalLinkLine {
 	constructor(
 		private readonly _lines: readonly IBufferLine[],
 		private readonly _cols: number,
-		private readonly _startLine: number,
+		private readonly _startLine: number
 	) {
 		let text = '';
 		const maxRows = Math.min(_lines.length, Math.max(2048, _cols * 2) + 1);
@@ -69,7 +69,7 @@ export class TerminalLinkLine {
 
 		// Preserve the unadjusted remainder if the buffer no longer contains the requested cells.
 		const offset = this._x + column - this._column;
-		return { x: offset % this._cols + 1, y: y + Math.trunc(offset / this._cols) };
+		return { x: (offset % this._cols) + 1, y: y + Math.trunc(offset / this._cols) };
 	}
 }
 
@@ -108,16 +108,8 @@ export function getXtermRangesByAttr(buffer: IBuffer, lineStart: number, lineEnd
 			}
 			// HACK: Re-construct the attributes from fg and bg, this is hacky as it relies
 			// upon the internal buffer bit layout
-			const thisFgAttr = (
-				cell.isBold() |
-				cell.isInverse() |
-				cell.isStrikethrough() |
-				cell.isUnderline()
-			);
-			const thisBgAttr = (
-				cell.isDim() |
-				cell.isItalic()
-			);
+			const thisFgAttr = cell.isBold() | cell.isInverse() | cell.isStrikethrough() | cell.isUnderline();
+			const thisBgAttr = cell.isDim() | cell.isItalic();
 			if (lastFgAttr === -1 || lastBgAttr === -1) {
 				bufferRangeStart = { x, y };
 			} else {
@@ -138,7 +130,6 @@ export function getXtermRangesByAttr(buffer: IBuffer, lineStart: number, lineEnd
 	return ranges;
 }
 
-
 // export function positionIsInRange(position: IBufferCellPosition, range: IBufferRange): boolean {
 // 	if (position.y < range.start.y || position.y > range.end.y) {
 // 		return false;
@@ -156,7 +147,13 @@ export function getXtermRangesByAttr(buffer: IBuffer, lineStart: number, lineEnd
  * For shells with the CommandDetection capability, the cwd for a command relative to the line of
  * the particular link can be used to narrow down the result for an exact file match.
  */
-export function updateLinkWithRelativeCwd(capabilities: ITerminalCapabilityStore, y: number, text: string, osPath: IPath, logService: ITerminalLogService): string[] | undefined {
+export function updateLinkWithRelativeCwd(
+	capabilities: ITerminalCapabilityStore,
+	y: number,
+	text: string,
+	osPath: IPath,
+	logService: ITerminalLogService
+): string[] | undefined {
 	const cwd = capabilities.get(TerminalCapability.CommandDetection)?.getCwdForLine(y);
 	logService.trace('terminalLinkHelpers#updateLinkWithRelativeCwd cwd', cwd);
 	if (!cwd) {

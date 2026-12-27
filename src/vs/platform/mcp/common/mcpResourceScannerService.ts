@@ -25,7 +25,14 @@ import { IUriIdentityService } from '../../uriIdentity/common/uriIdentity.js';
 import { toCopilotMcpServerConfiguration } from './mcpCopilotConfiguration.js';
 import { getCopilotGlobalMcpConfigurationError, parseCopilotGlobalMcpConfiguration } from './mcpCopilotGlobalConfiguration.js';
 import { IInstallableMcpServer } from './mcpManagement.js';
-import { ICommonMcpServerConfiguration, IMcpSandboxConfiguration, IMcpServerConfiguration, IMcpServerVariable, IMcpStdioServerConfiguration, McpServerType } from './mcpPlatformTypes.js';
+import {
+	ICommonMcpServerConfiguration,
+	IMcpSandboxConfiguration,
+	IMcpServerConfiguration,
+	IMcpServerVariable,
+	IMcpStdioServerConfiguration,
+	McpServerType
+} from './mcpPlatformTypes.js';
 import { getWorkspaceRootMcpConfigurationError, McpResourceFormat, parseWorkspaceRootMcpConfiguration } from './mcpWorkspaceConfiguration.js';
 
 interface IScannedMcpServers {
@@ -60,10 +67,28 @@ export interface IMcpResourceScannerService {
 	 * that differ between {@link previous} and {@link config} are edited, so properties VS Code
 	 * does not know about (such as the Copilot CLI's `tools`) are preserved.
 	 */
-	updateMcpServer(name: string, previous: IMcpServerConfiguration, config: IMcpServerConfiguration, mcpResource: URI, target?: McpResourceTarget, format?: McpResourceFormat): Promise<void>;
-	updateSandboxConfig(updateFn: (data: IScannedMcpServers) => IScannedMcpServers, mcpResource: URI, target?: McpResourceTarget, format?: McpResourceFormat): Promise<void>;
+	updateMcpServer(
+		name: string,
+		previous: IMcpServerConfiguration,
+		config: IMcpServerConfiguration,
+		mcpResource: URI,
+		target?: McpResourceTarget,
+		format?: McpResourceFormat
+	): Promise<void>;
+	updateSandboxConfig(
+		updateFn: (data: IScannedMcpServers) => IScannedMcpServers,
+		mcpResource: URI,
+		target?: McpResourceTarget,
+		format?: McpResourceFormat
+	): Promise<void>;
 	/** Removes servers and their unreferenced input definitions, preserving unrelated inputs and dependencies of retained inputs. */
-	removeMcpServers(serverNames: string[], mcpResource: URI, target?: McpResourceTarget, format?: McpResourceFormat, preserveInputIds?: readonly string[]): Promise<void>;
+	removeMcpServers(
+		serverNames: string[],
+		mcpResource: URI,
+		target?: McpResourceTarget,
+		format?: McpResourceFormat,
+		preserveInputIds?: readonly string[]
+	): Promise<void>;
 }
 
 export class McpResourceScannerService extends Disposable implements IMcpResourceScannerService {
@@ -73,7 +98,7 @@ export class McpResourceScannerService extends Disposable implements IMcpResourc
 
 	constructor(
 		@IFileService private readonly fileService: IFileService,
-		@IUriIdentityService protected readonly uriIdentityService: IUriIdentityService,
+		@IUriIdentityService protected readonly uriIdentityService: IUriIdentityService
 	) {
 		super();
 	}
@@ -99,7 +124,12 @@ export class McpResourceScannerService extends Disposable implements IMcpResourc
 			await this.withWorkspaceRootMcpServers(mcpResource, (content, wrapped) => {
 				for (const { name, config } of servers) {
 					if (!wrapped && name === 'mcpServers') {
-						throw new Error(localize('reservedWorkspaceRootMcpServerName', "To add a server named 'mcpServers', first wrap the existing servers in an 'mcpServers' object in .mcp.json."));
+						throw new Error(
+							localize(
+								'reservedWorkspaceRootMcpServerName',
+								"To add a server named 'mcpServers', first wrap the existing servers in an 'mcpServers' object in .mcp.json."
+							)
+						);
 					}
 					content = this.editWorkspaceRootMcpServer(content, wrapped, name, config);
 				}
@@ -138,15 +168,29 @@ export class McpResourceScannerService extends Disposable implements IMcpResourc
 		});
 	}
 
-	async updateMcpServer(name: string, previous: IMcpServerConfiguration, config: IMcpServerConfiguration, mcpResource: URI, target?: McpResourceTarget, format = McpResourceFormat.Vscode): Promise<void> {
-		const notFound = () => new Error(localize('mcpServerToUpdateNotFound', "The MCP server '{0}' no longer exists in {1}.", name, mcpResource.toString(true)));
+	async updateMcpServer(
+		name: string,
+		previous: IMcpServerConfiguration,
+		config: IMcpServerConfiguration,
+		mcpResource: URI,
+		target?: McpResourceTarget,
+		format = McpResourceFormat.Vscode
+	): Promise<void> {
+		const notFound = () =>
+			new Error(localize('mcpServerToUpdateNotFound', "The MCP server '{0}' no longer exists in {1}.", name, mcpResource.toString(true)));
 		if (format === McpResourceFormat.CopilotGlobal) {
 			const error = getCopilotGlobalMcpConfigurationError({ name, config: getEditedMcpServerConfiguration(previous, config) });
 			if (error) {
 				throw new Error(error);
 			}
 			const entry = toCopilotGlobalMcpServerEntry(config);
-			const edits = withServerTypeEdits(getChangedProperties(toCopilotGlobalMcpServerEntry(previous), entry), previous, config, Reflect.get(entry, 'type'), undefined);
+			const edits = withServerTypeEdits(
+				getChangedProperties(toCopilotGlobalMcpServerEntry(previous), entry),
+				previous,
+				config,
+				Reflect.get(entry, 'type'),
+				undefined
+			);
 			await this.withCopilotGlobalMcpServers(mcpResource, (content, servers) => {
 				if (!Object.hasOwn(servers, name)) {
 					throw notFound();
@@ -163,7 +207,13 @@ export class McpResourceScannerService extends Disposable implements IMcpResourc
 			if (error) {
 				throw new Error(error);
 			}
-			const edits = withServerTypeEdits(getChangedProperties(previous, config), previous, config, config.type, config.type === McpServerType.REMOTE ? config.transport : undefined);
+			const edits = withServerTypeEdits(
+				getChangedProperties(previous, config),
+				previous,
+				config,
+				config.type,
+				config.type === McpServerType.REMOTE ? config.transport : undefined
+			);
 			await this.withWorkspaceRootMcpServers(mcpResource, (content, wrapped, servers) => {
 				if (!Object.hasOwn(servers, name)) {
 					throw notFound();
@@ -184,17 +234,30 @@ export class McpResourceScannerService extends Disposable implements IMcpResourc
 		});
 	}
 
-	async updateSandboxConfig(updateFn: (data: IScannedMcpServers) => IScannedMcpServers, mcpResource: URI, target?: McpResourceTarget, format = McpResourceFormat.Vscode): Promise<void> {
+	async updateSandboxConfig(
+		updateFn: (data: IScannedMcpServers) => IScannedMcpServers,
+		mcpResource: URI,
+		target?: McpResourceTarget,
+		format = McpResourceFormat.Vscode
+	): Promise<void> {
 		if (format === McpResourceFormat.WorkspaceRoot) {
-			throw new Error(localize('unsupportedWorkspaceRootMcpSandbox', "Sandbox configuration is not supported in .mcp.json. Use .vscode/mcp.json instead."));
+			throw new Error(
+				localize('unsupportedWorkspaceRootMcpSandbox', 'Sandbox configuration is not supported in .mcp.json. Use .vscode/mcp.json instead.')
+			);
 		}
 		if (format === McpResourceFormat.CopilotGlobal) {
-			throw new Error(localize('unsupportedCopilotGlobalMcpSandbox', "Sandbox configuration is not supported in Copilot Global MCP configuration."));
+			throw new Error(localize('unsupportedCopilotGlobalMcpSandbox', 'Sandbox configuration is not supported in Copilot Global MCP configuration.'));
 		}
 		await this.withProfileMcpServers(mcpResource, target, updateFn);
 	}
 
-	async removeMcpServers(serverNames: string[], mcpResource: URI, target?: McpResourceTarget, format = McpResourceFormat.Vscode, preserveInputIds?: readonly string[]): Promise<void> {
+	async removeMcpServers(
+		serverNames: string[],
+		mcpResource: URI,
+		target?: McpResourceTarget,
+		format = McpResourceFormat.Vscode,
+		preserveInputIds?: readonly string[]
+	): Promise<void> {
 		if (format === McpResourceFormat.CopilotGlobal) {
 			await this.withCopilotGlobalMcpServers(mcpResource, content => {
 				for (const name of serverNames) {
@@ -234,7 +297,10 @@ export class McpResourceScannerService extends Disposable implements IMcpResourc
 				}
 				// Set iteration also visits newly discovered dependencies, without revisiting cycles.
 				for (const id of remainingInputs) {
-					collectMcpInputIds(scannedMcpServers.inputs.filter(input => input.id === id), remainingInputs);
+					collectMcpInputIds(
+						scannedMcpServers.inputs.filter(input => input.id === id),
+						remainingInputs
+					);
 				}
 				scannedMcpServers.inputs = scannedMcpServers.inputs.filter(input => !removedInputs.has(input.id) || remainingInputs.has(input.id));
 			}
@@ -242,21 +308,27 @@ export class McpResourceScannerService extends Disposable implements IMcpResourc
 		});
 	}
 
-	private withWorkspaceRootMcpServers(mcpResource: URI, update?: (content: string, wrapped: boolean, servers: Record<string, IMcpServerConfiguration>) => string): Promise<IScannedMcpServers> {
+	private withWorkspaceRootMcpServers(
+		mcpResource: URI,
+		update?: (content: string, wrapped: boolean, servers: Record<string, IMcpServerConfiguration>) => string
+	): Promise<IScannedMcpServers> {
 		return this.withSharedMcpServersFile(
 			mcpResource,
 			parseWorkspaceRootMcpConfiguration,
-			localize('workspaceRootMcpConfigurationChanged', "The .mcp.json file changed while updating MCP servers. Please try again."),
-			update && ((content, { wrapped, servers }) => update(content, wrapped, servers)),
+			localize('workspaceRootMcpConfigurationChanged', 'The .mcp.json file changed while updating MCP servers. Please try again.'),
+			update && ((content, { wrapped, servers }) => update(content, wrapped, servers))
 		);
 	}
 
-	private withCopilotGlobalMcpServers(mcpResource: URI, update?: (content: string, servers: Record<string, IMcpServerConfiguration>) => string): Promise<IScannedMcpServers> {
+	private withCopilotGlobalMcpServers(
+		mcpResource: URI,
+		update?: (content: string, servers: Record<string, IMcpServerConfiguration>) => string
+	): Promise<IScannedMcpServers> {
 		return this.withSharedMcpServersFile(
 			mcpResource,
 			content => ({ servers: parseCopilotGlobalMcpConfiguration(content) }),
-			localize('copilotGlobalMcpConfigurationChanged', "The Copilot Global MCP configuration changed while updating servers. Please try again."),
-			update && ((content, { servers }) => update(content, servers)),
+			localize('copilotGlobalMcpConfigurationChanged', 'The Copilot Global MCP configuration changed while updating servers. Please try again.'),
+			update && ((content, { servers }) => update(content, servers))
 		);
 	}
 
@@ -264,7 +336,7 @@ export class McpResourceScannerService extends Disposable implements IMcpResourc
 		mcpResource: URI,
 		parseServers: (content: string) => T,
 		changedMessage: string,
-		update: ((content: string, parsed: T) => string) | undefined,
+		update: ((content: string, parsed: T) => string) | undefined
 	): Promise<IScannedMcpServers> {
 		return this.getResourceAccessQueue(this.uriIdentityService.asCanonicalUri(mcpResource)).queue(async () => {
 			let file: IFileContent | undefined;
@@ -301,62 +373,72 @@ export class McpResourceScannerService extends Disposable implements IMcpResourc
 	private editJsonProperty(content: string, path: (string | number)[], value: unknown): string {
 		const indentation = /^(?<indentation>[ \t]+)"/m.exec(content)?.groups?.indentation;
 		const insertSpaces = indentation !== undefined && !indentation.includes('\t');
-		return applyEdits(content, setProperty(content, path, value, {
-			insertSpaces,
-			tabSize: insertSpaces ? indentation.length : 1,
-			eol: content.includes('\r\n') ? '\r\n' : '\n',
-		}));
+		return applyEdits(
+			content,
+			setProperty(content, path, value, {
+				insertSpaces,
+				tabSize: insertSpaces ? indentation.length : 1,
+				eol: content.includes('\r\n') ? '\r\n' : '\n'
+			})
+		);
 	}
 
-	private async withProfileMcpServers(mcpResource: URI, target?: McpResourceTarget, updateFn?: (data: IScannedMcpServers) => IScannedMcpServers): Promise<IScannedMcpServers> {
-		return this.getResourceAccessQueue(mcpResource)
-			.queue(async (): Promise<IScannedMcpServers> => {
-				target = target ?? ConfigurationTarget.USER;
-				let scannedMcpServers: IScannedMcpServers = {};
-				try {
-					const content = await this.fileService.readFile(mcpResource);
-					const errors: ParseError[] = [];
-					const result = parse(content.value.toString(), errors, { allowTrailingComma: true, allowEmptyContent: true }) || {};
-					if (errors.length > 0) {
-						throw new Error('Failed to parse scanned MCP servers: ' + errors.map(e => `[${e.offset}, ${e.length}] ${getParseErrorMessage(e.error)}`).join(', '));
-					}
+	private async withProfileMcpServers(
+		mcpResource: URI,
+		target?: McpResourceTarget,
+		updateFn?: (data: IScannedMcpServers) => IScannedMcpServers
+	): Promise<IScannedMcpServers> {
+		return this.getResourceAccessQueue(mcpResource).queue(async (): Promise<IScannedMcpServers> => {
+			target = target ?? ConfigurationTarget.USER;
+			let scannedMcpServers: IScannedMcpServers = {};
+			try {
+				const content = await this.fileService.readFile(mcpResource);
+				const errors: ParseError[] = [];
+				const result = parse(content.value.toString(), errors, { allowTrailingComma: true, allowEmptyContent: true }) || {};
+				if (errors.length > 0) {
+					throw new Error(
+						'Failed to parse scanned MCP servers: ' + errors.map(e => `[${e.offset}, ${e.length}] ${getParseErrorMessage(e.error)}`).join(', ')
+					);
+				}
 
-					if (target === ConfigurationTarget.USER) {
-						scannedMcpServers = this.fromUserMcpServers(result);
-					} else if (target === ConfigurationTarget.WORKSPACE_FOLDER) {
-						scannedMcpServers = this.fromWorkspaceFolderMcpServers(result);
-					} else if (target === ConfigurationTarget.WORKSPACE) {
-						const workspaceScannedMcpServers: IScannedWorkspaceMcpServers = result;
-						if (workspaceScannedMcpServers.settings?.mcp) {
-							scannedMcpServers = this.fromWorkspaceFolderMcpServers(workspaceScannedMcpServers.settings?.mcp);
-						}
-					}
-				} catch (error) {
-					if (toFileOperationResult(error) !== FileOperationResult.FILE_NOT_FOUND) {
-						throw error;
+				if (target === ConfigurationTarget.USER) {
+					scannedMcpServers = this.fromUserMcpServers(result);
+				} else if (target === ConfigurationTarget.WORKSPACE_FOLDER) {
+					scannedMcpServers = this.fromWorkspaceFolderMcpServers(result);
+				} else if (target === ConfigurationTarget.WORKSPACE) {
+					const workspaceScannedMcpServers: IScannedWorkspaceMcpServers = result;
+					if (workspaceScannedMcpServers.settings?.mcp) {
+						scannedMcpServers = this.fromWorkspaceFolderMcpServers(workspaceScannedMcpServers.settings?.mcp);
 					}
 				}
-				if (updateFn) {
-					scannedMcpServers = updateFn(scannedMcpServers ?? {});
-
-					if (target === ConfigurationTarget.USER) {
-						await this.writeScannedMcpServers(mcpResource, scannedMcpServers);
-					} else if (target === ConfigurationTarget.WORKSPACE_FOLDER) {
-						await this.writeScannedMcpServersToWorkspaceFolder(mcpResource, scannedMcpServers);
-					} else if (target === ConfigurationTarget.WORKSPACE) {
-						await this.writeScannedMcpServersToWorkspace(mcpResource, scannedMcpServers);
-					} else {
-						assertNever(target, `Invalid Target: ${ConfigurationTargetToString(target)}`);
-					}
+			} catch (error) {
+				if (toFileOperationResult(error) !== FileOperationResult.FILE_NOT_FOUND) {
+					throw error;
 				}
-				return scannedMcpServers;
-			});
+			}
+			if (updateFn) {
+				scannedMcpServers = updateFn(scannedMcpServers ?? {});
+
+				if (target === ConfigurationTarget.USER) {
+					await this.writeScannedMcpServers(mcpResource, scannedMcpServers);
+				} else if (target === ConfigurationTarget.WORKSPACE_FOLDER) {
+					await this.writeScannedMcpServersToWorkspaceFolder(mcpResource, scannedMcpServers);
+				} else if (target === ConfigurationTarget.WORKSPACE) {
+					await this.writeScannedMcpServersToWorkspace(mcpResource, scannedMcpServers);
+				} else {
+					assertNever(target, `Invalid Target: ${ConfigurationTargetToString(target)}`);
+				}
+			}
+			return scannedMcpServers;
+		});
 	}
 
 	private async writeScannedMcpServers(mcpResource: URI, scannedMcpServers: IScannedMcpServers): Promise<void> {
-		if ((scannedMcpServers.servers && Object.keys(scannedMcpServers.servers).length > 0)
-			|| (scannedMcpServers.inputs && scannedMcpServers.inputs.length > 0)
-			|| scannedMcpServers.sandbox !== undefined) {
+		if (
+			(scannedMcpServers.servers && Object.keys(scannedMcpServers.servers).length > 0) ||
+			(scannedMcpServers.inputs && scannedMcpServers.inputs.length > 0) ||
+			scannedMcpServers.sandbox !== undefined
+		) {
 			await this.fileService.writeFile(mcpResource, VSBuffer.fromString(JSON.stringify(scannedMcpServers, null, '\t')));
 		} else {
 			await this.fileService.del(mcpResource);
@@ -372,9 +454,14 @@ export class McpResourceScannerService extends Disposable implements IMcpResourc
 		try {
 			const content = await this.fileService.readFile(mcpResource);
 			const errors: ParseError[] = [];
-			scannedWorkspaceMcpServers = parse(content.value.toString(), errors, { allowTrailingComma: true, allowEmptyContent: true }) as IScannedWorkspaceMcpServers;
+			scannedWorkspaceMcpServers = parse(content.value.toString(), errors, {
+				allowTrailingComma: true,
+				allowEmptyContent: true
+			}) as IScannedWorkspaceMcpServers;
 			if (errors.length > 0) {
-				throw new Error('Failed to parse scanned MCP servers: ' + errors.map(e => `[${e.offset}, ${e.length}] ${getParseErrorMessage(e.error)}`).join(', '));
+				throw new Error(
+					'Failed to parse scanned MCP servers: ' + errors.map(e => `[${e.offset}, ${e.length}] ${getParseErrorMessage(e.error)}`).join(', ')
+				);
 			}
 		} catch (error) {
 			if (toFileOperationResult(error) !== FileOperationResult.FILE_NOT_FOUND) {
@@ -496,14 +583,18 @@ export function getEditedMcpServerConfiguration(previous: IMcpServerConfiguratio
 		if (Array.isArray(before) && Array.isArray(after)) {
 			// Each existing item accounts for one unchanged item, so an added duplicate is still validated.
 			const unmatched = [...before];
-			Reflect.set(edited, key, after.filter(item => {
-				const index = unmatched.findIndex(old => equals(old, item));
-				if (index === -1) {
-					return true;
-				}
-				unmatched.splice(index, 1);
-				return false;
-			}));
+			Reflect.set(
+				edited,
+				key,
+				after.filter(item => {
+					const index = unmatched.findIndex(old => equals(old, item));
+					if (index === -1) {
+						return true;
+					}
+					unmatched.splice(index, 1);
+					return false;
+				})
+			);
 		} else if (isObject(before) && isObject(after)) {
 			Reflect.set(edited, key, Object.fromEntries(Object.entries(after).filter(([name, value]) => !equals(value, Reflect.get(before, name)))));
 		}
@@ -526,7 +617,13 @@ function toCopilotGlobalMcpServerEntry(config: IMcpServerConfiguration): object 
  * may spell a transport in ways that normalize alike, such as `"type": "sse"` or `"type": "http"`
  * with `"transport": "sse"`, so changing only the normalized properties could leave it unchanged.
  */
-function withServerTypeEdits(edits: [string, unknown][], previous: IMcpServerConfiguration, config: IMcpServerConfiguration, type: unknown, transport: unknown): [string, unknown][] {
+function withServerTypeEdits(
+	edits: [string, unknown][],
+	previous: IMcpServerConfiguration,
+	config: IMcpServerConfiguration,
+	type: unknown,
+	transport: unknown
+): [string, unknown][] {
 	if (getServerKind(previous) === getServerKind(config)) {
 		return edits;
 	}

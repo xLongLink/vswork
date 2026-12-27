@@ -12,7 +12,21 @@ import { WorkbenchPhase, registerWorkbenchContribution2 } from '../../../common/
 import { EditorExtensions, IEditorFactoryRegistry } from '../../../common/editor.js';
 import { MultiDiffEditor } from './multiDiffEditor.js';
 import { MultiDiffEditorInput, MultiDiffEditorResolverContribution, MultiDiffEditorSerializer } from './multiDiffEditorInput.js';
-import { CollapseAllAction, ExpandAllAction, FocusFileListAction, GoToFileAction, GoToNextChangeAction, GoToPreviousChangeAction, OpenMultiDiffEditorLayoutDebugAction, PositionFileListLeftAction, PositionFileListRightAction, ToggleFileListAction, ToggleSyncSplitViewAction, ViewFileListAsListAction, ViewFileListAsTreeAction } from './actions.js';
+import {
+	CollapseAllAction,
+	ExpandAllAction,
+	FocusFileListAction,
+	GoToFileAction,
+	GoToNextChangeAction,
+	GoToPreviousChangeAction,
+	OpenMultiDiffEditorLayoutDebugAction,
+	PositionFileListLeftAction,
+	PositionFileListRightAction,
+	ToggleFileListAction,
+	ToggleSyncSplitViewAction,
+	ViewFileListAsListAction,
+	ViewFileListAsTreeAction
+} from './actions.js';
 import { IMultiDiffSourceResolverService, MultiDiffSourceResolverService } from './multiDiffSourceResolverService.js';
 import { InstantiationType, registerSingleton } from '../../../../platform/instantiation/common/extensions.js';
 import { OpenScmGroupAction, ScmMultiDiffSourceResolverContribution } from './scmMultiDiffSourceResolver.js';
@@ -32,21 +46,26 @@ registerAction2(ExpandAllAction);
 registerAction2(OpenMultiDiffEditorLayoutDebugAction);
 registerAction2(ToggleSyncSplitViewAction);
 
-
 registerSingleton(IMultiDiffSourceResolverService, MultiDiffSourceResolverService, InstantiationType.Delayed);
 
 // Editor Integration
-registerWorkbenchContribution2(MultiDiffEditorResolverContribution.ID, MultiDiffEditorResolverContribution, WorkbenchPhase.BlockStartup /* only registering an editor resolver */);
+registerWorkbenchContribution2(
+	MultiDiffEditorResolverContribution.ID,
+	MultiDiffEditorResolverContribution,
+	WorkbenchPhase.BlockStartup /* only registering an editor resolver */
+);
 
-Registry.as<IEditorPaneRegistry>(EditorExtensions.EditorPane)
-	.registerEditorPane(
-		EditorPaneDescriptor.create(MultiDiffEditor, MultiDiffEditor.ID, localize('name', "Multi Diff Editor")),
-		[new SyncDescriptor(MultiDiffEditorInput)]
-	);
+Registry.as<IEditorPaneRegistry>(EditorExtensions.EditorPane).registerEditorPane(
+	EditorPaneDescriptor.create(MultiDiffEditor, MultiDiffEditor.ID, localize('name', 'Multi Diff Editor')),
+	[new SyncDescriptor(MultiDiffEditorInput)]
+);
 
-Registry.as<IEditorFactoryRegistry>(EditorExtensions.EditorFactory)
-	.registerEditorSerializer(MultiDiffEditorInput.ID, MultiDiffEditorSerializer);
+Registry.as<IEditorFactoryRegistry>(EditorExtensions.EditorFactory).registerEditorSerializer(MultiDiffEditorInput.ID, MultiDiffEditorSerializer);
 
 // SCM integration
 registerAction2(OpenScmGroupAction);
-registerWorkbenchContribution2(ScmMultiDiffSourceResolverContribution.ID, ScmMultiDiffSourceResolverContribution, WorkbenchPhase.BlockStartup /* only registering an editor resolver  */);
+registerWorkbenchContribution2(
+	ScmMultiDiffSourceResolverContribution.ID,
+	ScmMultiDiffSourceResolverContribution,
+	WorkbenchPhase.BlockStartup /* only registering an editor resolver  */
+);

@@ -15,7 +15,16 @@ import { IPosition, Position } from '../../../common/core/position.js';
 import { IRange, Range } from '../../../common/core/range.js';
 import { IWordAtPosition } from '../../../common/core/wordHelper.js';
 import { registerEditorFeature } from '../../../common/editorFeatures.js';
-import { Command, CompletionItemInsertTextRule, CompletionItemProvider, CompletionTriggerKind, InlineCompletion, InlineCompletionContext, InlineCompletions, InlineCompletionsProvider } from '../../../common/languages.js';
+import {
+	Command,
+	CompletionItemInsertTextRule,
+	CompletionItemProvider,
+	CompletionTriggerKind,
+	InlineCompletion,
+	InlineCompletionContext,
+	InlineCompletions,
+	InlineCompletionsProvider
+} from '../../../common/languages.js';
 import { ITextModel } from '../../../common/model.js';
 import { ILanguageFeaturesService } from '../../../common/services/languageFeatures.js';
 import { CompletionModel, LineContext } from './completionModel.js';
@@ -35,29 +44,31 @@ class SuggestInlineCompletion implements InlineCompletion {
 		readonly additionalTextEdits: ISingleEditOperation[] | undefined,
 		readonly command: Command | undefined,
 		readonly gutterMenuLinkAction: Command | undefined,
-		readonly completion: CompletionItem,
-	) { }
+		readonly completion: CompletionItem
+	) {}
 }
 
 class InlineCompletionResults extends RefCountedDisposable implements InlineCompletions<SuggestInlineCompletion> {
-
 	constructor(
 		readonly model: ITextModel,
 		readonly line: number,
 		readonly word: IWordAtPosition,
 		readonly completionModel: CompletionModel,
 		completions: CompletionItemModel,
-		@ISuggestMemoryService private readonly _suggestMemoryService: ISuggestMemoryService,
+		@ISuggestMemoryService private readonly _suggestMemoryService: ISuggestMemoryService
 	) {
 		super(completions.disposable);
 	}
 
 	canBeReused(model: ITextModel, line: number, word: IWordAtPosition) {
-		return this.model === model // same model
-			&& this.line === line
-			&& this.word.word.length > 0
-			&& this.word.startColumn === word.startColumn && this.word.endColumn < word.endColumn // same word
-			&& this.completionModel.getIncompleteProvider().size === 0; // no incomplete results
+		return (
+			this.model === model && // same model
+			this.line === line &&
+			this.word.word.length > 0 &&
+			this.word.startColumn === word.startColumn &&
+			this.word.endColumn < word.endColumn && // same word
+			this.completionModel.getIncompleteProvider().size === 0
+		); // no incomplete results
 	}
 
 	get items(): SuggestInlineCompletion[] {
@@ -66,36 +77,44 @@ class InlineCompletionResults extends RefCountedDisposable implements InlineComp
 		// Split items by preselected index. This ensures the memory-selected item shows first and that better/worst
 		// ranked items are before/after
 		const { items } = this.completionModel;
-		const selectedIndex = this._suggestMemoryService.select(this.model, { lineNumber: this.line, column: this.word.endColumn + this.completionModel.lineContext.characterCountDelta }, items);
+		const selectedIndex = this._suggestMemoryService.select(
+			this.model,
+			{ lineNumber: this.line, column: this.word.endColumn + this.completionModel.lineContext.characterCountDelta },
+			items
+		);
 		const first = Iterable.slice(items, selectedIndex);
 		const second = Iterable.slice(items, 0, selectedIndex);
 
 		let resolveCount = 5;
 
 		for (const item of Iterable.concat(first, second)) {
-
 			if (item.score === FuzzyScore.Default) {
 				// skip items that have no overlap
 				continue;
 			}
 
 			const range = new Range(
-				item.editStart.lineNumber, item.editStart.column,
-				item.editInsertEnd.lineNumber, item.editInsertEnd.column + this.completionModel.lineContext.characterCountDelta // end PLUS character delta
+				item.editStart.lineNumber,
+				item.editStart.column,
+				item.editInsertEnd.lineNumber,
+				item.editInsertEnd.column + this.completionModel.lineContext.characterCountDelta // end PLUS character delta
 			);
-			const insertText = item.completion.insertTextRules && (item.completion.insertTextRules & CompletionItemInsertTextRule.InsertAsSnippet)
-				? { snippet: item.completion.insertText }
-				: item.completion.insertText;
+			const insertText =
+				item.completion.insertTextRules && item.completion.insertTextRules & CompletionItemInsertTextRule.InsertAsSnippet
+					? { snippet: item.completion.insertText }
+					: item.completion.insertText;
 
-			result.push(new SuggestInlineCompletion(
-				range,
-				insertText,
-				item.filterTextLow ?? item.labelLow,
-				item.completion.additionalTextEdits,
-				item.completion.command,
-				item.completion.action,
-				item
-			));
+			result.push(
+				new SuggestInlineCompletion(
+					range,
+					insertText,
+					item.filterTextLow ?? item.labelLow,
+					item.completion.additionalTextEdits,
+					item.completion.command,
+					item.completion.action,
+					item
+				)
+			);
 
 			// resolve the first N suggestions eagerly
 			if (resolveCount-- >= 0) {
@@ -106,23 +125,25 @@ class InlineCompletionResults extends RefCountedDisposable implements InlineComp
 	}
 }
 
-
 export class SuggestInlineCompletions extends Disposable implements InlineCompletionsProvider<InlineCompletionResults> {
-
 	private _lastResult?: InlineCompletionResults;
 
 	constructor(
 		@ILanguageFeaturesService private readonly _languageFeatureService: ILanguageFeaturesService,
 		@IClipboardService private readonly _clipboardService: IClipboardService,
 		@ISuggestMemoryService private readonly _suggestMemoryService: ISuggestMemoryService,
-		@ICodeEditorService private readonly _editorService: ICodeEditorService,
+		@ICodeEditorService private readonly _editorService: ICodeEditorService
 	) {
 		super();
 		this._store.add(_languageFeatureService.inlineCompletionsProvider.register('*', this));
 	}
 
-	async provideInlineCompletions(model: ITextModel, position: Position, context: InlineCompletionContext, token: CancellationToken): Promise<InlineCompletionResults | undefined> {
-
+	async provideInlineCompletions(
+		model: ITextModel,
+		position: Position,
+		context: InlineCompletionContext,
+		token: CancellationToken
+	): Promise<InlineCompletionResults | undefined> {
 		if (context.selectedSuggestionInfo) {
 			return;
 		}
@@ -186,12 +207,12 @@ export class SuggestInlineCompletions extends Disposable implements InlineComple
 			this._lastResult.completionModel.lineContext = newLineContext;
 			this._lastResult.acquire();
 			result = this._lastResult;
-
 		} else {
 			// refesh model is required
 			const completions = await provideSuggestionItems(
 				this._languageFeatureService.completionProvider,
-				model, position,
+				model,
+				position,
 				new CompletionOptions(undefined, SuggestModel.createSuggestFilter(editor).itemKind, triggerCharacterInfo?.providers),
 				triggerCharacterInfo && { triggerKind: CompletionTriggerKind.TriggerCharacter, triggerCharacter: triggerCharacterInfo.ch },
 				token
@@ -241,6 +262,5 @@ export class SuggestInlineCompletions extends Disposable implements InlineComple
 		return { providers, ch };
 	}
 }
-
 
 registerEditorFeature(SuggestInlineCompletions);

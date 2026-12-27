@@ -15,7 +15,6 @@ import { CancellationToken } from '../../../../base/common/cancellation.js';
 import { mainWindow } from '../../../../base/browser/window.js';
 
 export class BrowserLifecycleService extends AbstractLifecycleService {
-
 	private beforeUnloadListener: IDisposable | undefined = undefined;
 	private unloadListener: IDisposable | undefined = undefined;
 
@@ -23,17 +22,13 @@ export class BrowserLifecycleService extends AbstractLifecycleService {
 
 	private didUnload = false;
 
-	constructor(
-		@ILogService logService: ILogService,
-		@IStorageService storageService: IStorageService
-	) {
+	constructor(@ILogService logService: ILogService, @IStorageService storageService: IStorageService) {
 		super(logService, storageService);
 
 		this.registerListeners();
 	}
 
 	private registerListeners(): void {
-
 		// Listen to `beforeUnload` to support to veto
 		this.beforeUnloadListener = addDisposableListener(mainWindow, EventType.BEFORE_UNLOAD, (e: BeforeUnloadEvent) => this.onBeforeUnload(e));
 
@@ -46,7 +41,6 @@ export class BrowserLifecycleService extends AbstractLifecycleService {
 	}
 
 	private onBeforeUnload(event: BeforeUnloadEvent): void {
-
 		// Before unload ignored (once)
 		if (this.ignoreBeforeUnload) {
 			this.logService.info('[lifecycle] onBeforeUnload triggered but ignored once');
@@ -70,7 +64,6 @@ export class BrowserLifecycleService extends AbstractLifecycleService {
 	withExpectedShutdown(reason: ShutdownReason): Promise<void>;
 	withExpectedShutdown(reason: { disableShutdownHandling: true }, callback: Function): void;
 	withExpectedShutdown(reason: ShutdownReason | { disableShutdownHandling: true }, callback?: Function): Promise<void> | void {
-
 		// Standard shutdown
 		if (typeof reason === 'number') {
 			this.shutdownReason = reason;
@@ -170,15 +163,17 @@ export class BrowserLifecycleService extends AbstractLifecycleService {
 		const logService = this.logService;
 		this._onWillShutdown.fire({
 			reason: ShutdownReason.QUIT,
-			joiners: () => [], 				// Unsupported in web
-			token: CancellationToken.None, 	// Unsupported in web
+			joiners: () => [], // Unsupported in web
+			token: CancellationToken.None, // Unsupported in web
 			join(promise, joiner) {
 				if (typeof promise === 'function') {
 					promise();
 				}
 				logService.error(`[lifecycle] Long running operations during shutdown are unsupported in the web (id: ${joiner.id})`);
 			},
-			force: () => { /* No-Op in web */ },
+			force: () => {
+				/* No-Op in web */
+			}
 		});
 
 		// Finally end with did-shutdown
@@ -186,7 +181,6 @@ export class BrowserLifecycleService extends AbstractLifecycleService {
 	}
 
 	private onLoadAfterUnload(event: PageTransitionEvent): void {
-
 		// We only really care about page-show events
 		// where the browser indicates to us that the
 		// page was restored from cache and not freshly

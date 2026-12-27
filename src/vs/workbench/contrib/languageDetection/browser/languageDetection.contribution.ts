@@ -9,7 +9,11 @@ import { localize, localize2 } from '../../../../nls.js';
 import { IWorkbenchContribution, registerWorkbenchContribution2, WorkbenchPhase } from '../../../common/contributions.js';
 import { IEditorService } from '../../../services/editor/common/editorService.js';
 import { IStatusbarEntry, IStatusbarEntryAccessor, IStatusbarService, StatusbarAlignment } from '../../../services/statusbar/browser/statusbar.js';
-import { ILanguageDetectionService, LanguageDetectionHintConfig, LanguageDetectionLanguageEventSource } from '../../../services/languageDetection/common/languageDetectionWorkerService.js';
+import {
+	ILanguageDetectionService,
+	LanguageDetectionHintConfig,
+	LanguageDetectionLanguageEventSource
+} from '../../../services/languageDetection/common/languageDetectionWorkerService.js';
 import { ThrottledDelayer } from '../../../../base/common/async.js';
 import { ILanguageService } from '../../../../editor/common/languages/language.js';
 import { IKeybindingService } from '../../../../platform/keybinding/common/keybinding.js';
@@ -27,7 +31,6 @@ import { IConfigurationService } from '../../../../platform/configuration/common
 const detectLanguageCommandId = 'editor.detectLanguage';
 
 class LanguageDetectionStatusContribution implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.languageDetectionStatus';
 
 	private static readonly _id = 'status.languageDetectionStatus';
@@ -43,7 +46,7 @@ class LanguageDetectionStatusContribution implements IWorkbenchContribution {
 		@IConfigurationService private readonly _configurationService: IConfigurationService,
 		@IEditorService private readonly _editorService: IEditorService,
 		@ILanguageService private readonly _languageService: ILanguageService,
-		@IKeybindingService private readonly _keybindingService: IKeybindingService,
+		@IKeybindingService private readonly _keybindingService: IKeybindingService
 	) {
 		_editorService.onDidActiveEditorChange(() => this._update(true), this, this._disposables);
 		this._update(false);
@@ -89,19 +92,23 @@ class LanguageDetectionStatusContribution implements IWorkbenchContribution {
 			if (lang && lang !== existing && skip[existing] !== lang) {
 				const detectedName = this._languageService.getLanguageName(lang) || lang;
 				const tooltip = this._keybindingService.appendKeybinding(
-					localize('status.autoDetectLanguage', "Accept Detected Language: {0}", detectedName),
+					localize('status.autoDetectLanguage', 'Accept Detected Language: {0}', detectedName),
 					detectLanguageCommandId
 				);
 
 				const props: IStatusbarEntry = {
-					name: localize('langDetection.name', "Language Detection"),
-					ariaLabel: localize('langDetection.aria', "Change to Detected Language: {0}", lang),
+					name: localize('langDetection.name', 'Language Detection'),
+					ariaLabel: localize('langDetection.aria', 'Change to Detected Language: {0}', lang),
 					tooltip,
 					command: detectLanguageCommandId,
-					text: '$(lightbulb-autofix)',
+					text: '$(lightbulb-autofix)'
 				};
 				if (!this._combinedEntry) {
-					this._combinedEntry = this._statusBarService.addEntry(props, LanguageDetectionStatusContribution._id, StatusbarAlignment.RIGHT, { location: { id: 'status.editor.mode', priority: 100.1 }, alignment: StatusbarAlignment.RIGHT, compact: true });
+					this._combinedEntry = this._statusBarService.addEntry(props, LanguageDetectionStatusContribution._id, StatusbarAlignment.RIGHT, {
+						location: { id: 'status.editor.mode', priority: 100.1 },
+						alignment: StatusbarAlignment.RIGHT,
+						compact: true
+					});
 				} else {
 					this._combinedEntry.update(props);
 				}
@@ -115,32 +122,32 @@ class LanguageDetectionStatusContribution implements IWorkbenchContribution {
 
 registerWorkbenchContribution2(LanguageDetectionStatusContribution.ID, LanguageDetectionStatusContribution, WorkbenchPhase.AfterRestored);
 
+registerAction2(
+	class extends Action2 {
+		constructor() {
+			super({
+				id: detectLanguageCommandId,
+				title: localize2('detectlang', 'Detect Language from Content'),
+				f1: true,
+				precondition: ContextKeyExpr.and(NOTEBOOK_EDITOR_EDITABLE.toNegated(), EditorContextKeys.editorTextFocus),
+				keybinding: { primary: KeyCode.KeyD | KeyMod.Alt | KeyMod.Shift, weight: KeybindingWeight.WorkbenchContrib }
+			});
+		}
 
-registerAction2(class extends Action2 {
-
-	constructor() {
-		super({
-			id: detectLanguageCommandId,
-			title: localize2('detectlang', "Detect Language from Content"),
-			f1: true,
-			precondition: ContextKeyExpr.and(NOTEBOOK_EDITOR_EDITABLE.toNegated(), EditorContextKeys.editorTextFocus),
-			keybinding: { primary: KeyCode.KeyD | KeyMod.Alt | KeyMod.Shift, weight: KeybindingWeight.WorkbenchContrib }
-		});
-	}
-
-	async run(accessor: ServicesAccessor): Promise<void> {
-		const editorService = accessor.get(IEditorService);
-		const languageDetectionService = accessor.get(ILanguageDetectionService);
-		const editor = getCodeEditor(editorService.activeTextEditorControl);
-		const notificationService = accessor.get(INotificationService);
-		const editorUri = editor?.getModel()?.uri;
-		if (editorUri) {
-			const lang = await languageDetectionService.detectLanguage(editorUri);
-			if (lang) {
-				editor.getModel()?.setLanguage(lang, LanguageDetectionLanguageEventSource);
-			} else {
-				notificationService.warn(localize('noDetection', "Unable to detect editor language"));
+		async run(accessor: ServicesAccessor): Promise<void> {
+			const editorService = accessor.get(IEditorService);
+			const languageDetectionService = accessor.get(ILanguageDetectionService);
+			const editor = getCodeEditor(editorService.activeTextEditorControl);
+			const notificationService = accessor.get(INotificationService);
+			const editorUri = editor?.getModel()?.uri;
+			if (editorUri) {
+				const lang = await languageDetectionService.detectLanguage(editorUri);
+				if (lang) {
+					editor.getModel()?.setLanguage(lang, LanguageDetectionLanguageEventSource);
+				} else {
+					notificationService.warn(localize('noDetection', 'Unable to detect editor language'));
+				}
 			}
 		}
 	}
-});
+);

@@ -3,7 +3,21 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { $, addDisposableListener, append, EventHelper, EventType, getWindow, getWindows, hide, isAncestor, isHTMLElement, onDidRegisterWindow, onDidUnregisterWindow, show } from '../../../../base/browser/dom.js';
+import {
+	$,
+	addDisposableListener,
+	append,
+	EventHelper,
+	EventType,
+	getWindow,
+	getWindows,
+	hide,
+	isAncestor,
+	isHTMLElement,
+	onDidRegisterWindow,
+	onDidUnregisterWindow,
+	show
+} from '../../../../base/browser/dom.js';
 import { Direction } from '../../../../base/browser/ui/grid/grid.js';
 import { CodeWindow } from '../../../../base/browser/window.js';
 import { Disposable, DisposableMap, MutableDisposable, toDisposable } from '../../../../base/common/lifecycle.js';
@@ -31,7 +45,6 @@ export interface IPartGridDropCell {
  * the center of another part, into that part (a merge).
  */
 export type IPartGridDrop = ({ readonly location: PartGridLocation } | { readonly merge: string }) & {
-
 	/**
 	 * Where the drop indicator shows, in client coordinates.
 	 */
@@ -67,10 +80,14 @@ function contains(rect: IRect, x: number, y: number): boolean {
 
 function half(rect: IRect, direction: Direction, fraction = 0.5): IRect {
 	switch (direction) {
-		case Direction.Left: return { left: rect.left, top: rect.top, width: rect.width * fraction, height: rect.height };
-		case Direction.Right: return { left: rect.left + rect.width * (1 - fraction), top: rect.top, width: rect.width * fraction, height: rect.height };
-		case Direction.Up: return { left: rect.left, top: rect.top, width: rect.width, height: rect.height * fraction };
-		case Direction.Down: return { left: rect.left, top: rect.top + rect.height * (1 - fraction), width: rect.width, height: rect.height * fraction };
+		case Direction.Left:
+			return { left: rect.left, top: rect.top, width: rect.width * fraction, height: rect.height };
+		case Direction.Right:
+			return { left: rect.left + rect.width * (1 - fraction), top: rect.top, width: rect.width * fraction, height: rect.height };
+		case Direction.Up:
+			return { left: rect.left, top: rect.top, width: rect.width, height: rect.height * fraction };
+		case Direction.Down:
+			return { left: rect.left, top: rect.top + rect.height * (1 - fraction), width: rect.width, height: rect.height * fraction };
 	}
 }
 
@@ -83,7 +100,14 @@ function half(rect: IRect, direction: Direction, fraction = 0.5): IRect {
  * them that span the window, such as a title row, stay at the edge, and the
  * room between the parts and the edges of the window counts as the edge.
  */
-export function getPartGridDrop(x: number, y: number, container: IRect, cells: readonly IPartGridDropCell[], excludedCellId?: string, canMerge?: (targetId: string) => boolean): IPartGridDrop | undefined {
+export function getPartGridDrop(
+	x: number,
+	y: number,
+	container: IRect,
+	cells: readonly IPartGridDropCell[],
+	excludedCellId?: string,
+	canMerge?: (targetId: string) => boolean
+): IPartGridDrop | undefined {
 	const rects = cells.map(cell => {
 		const bounds = cell.element.getBoundingClientRect();
 		return { id: cell.id, rect: { left: bounds.left, top: bounds.top, width: bounds.width, height: bounds.height } };
@@ -96,7 +120,14 @@ export function getPartGridDrop(x: number, y: number, container: IRect, cells: r
  * As {@link getPartGridDrop}, for cells where they show rather than where
  * their elements are, such as cards that make way for a dragged card.
  */
-export function getPartGridDropAt(x: number, y: number, container: IRect, cells: readonly { readonly id: string; readonly rect: IRect }[], excludedCellId?: string, canMerge?: (targetId: string) => boolean): IPartGridDrop | undefined {
+export function getPartGridDropAt(
+	x: number,
+	y: number,
+	container: IRect,
+	cells: readonly { readonly id: string; readonly rect: IRect }[],
+	excludedCellId?: string,
+	canMerge?: (targetId: string) => boolean
+): IPartGridDrop | undefined {
 	if (!contains(container, x, y)) {
 		return undefined;
 	}
@@ -110,7 +141,7 @@ export function getPartGridDropAt(x: number, y: number, container: IRect, cells:
 		[Direction.Up, y - area.top],
 		[Direction.Down, area.top + area.height - y]
 	];
-	const [windowEdge, windowEdgeDistance] = windowEdges.reduce((nearest, edge) => edge[1] < nearest[1] ? edge : nearest);
+	const [windowEdge, windowEdgeDistance] = windowEdges.reduce((nearest, edge) => (edge[1] < nearest[1] ? edge : nearest));
 	if (windowEdgeDistance <= PART_GRID_WINDOW_EDGE_ZONE) {
 		return { location: { edge: windowEdge }, indicator: half(area, windowEdge, 0.25) };
 	}
@@ -131,7 +162,7 @@ export function getPartGridDropAt(x: number, y: number, container: IRect, cells:
 			[Direction.Up, (y - rect.top) / rect.height],
 			[Direction.Down, (rect.top + rect.height - y) / rect.height]
 		];
-		const [direction, distance] = sides.reduce((nearest, side) => side[1] < nearest[1] ? side : nearest);
+		const [direction, distance] = sides.reduce((nearest, side) => (side[1] < nearest[1] ? side : nearest));
 
 		// The center of a part: the dropped part merges into it, if they merge; else it goes beside it, on its nearest side
 		if (canMerge && distance > PART_GRID_SIDE_ZONE && canMerge(cell.id)) {
@@ -169,7 +200,12 @@ export const PART_GRID_NEW_PART_ID = '\u0000new-part';
  * beside the card nearest to a gap between cards. Elsewhere, inside a card,
  * they go into or beside a group of its part, which is not the grid's.
  */
-export function getPartGridNewPartZone(x: number, y: number, container: IRect, cells: readonly { readonly id: string; readonly rect: IRect }[]): PartGridLocation | undefined {
+export function getPartGridNewPartZone(
+	x: number,
+	y: number,
+	container: IRect,
+	cells: readonly { readonly id: string; readonly rect: IRect }[]
+): PartGridLocation | undefined {
 	if (!contains(container, x, y)) {
 		return undefined;
 	}
@@ -182,7 +218,7 @@ export function getPartGridNewPartZone(x: number, y: number, container: IRect, c
 		[Direction.Up, y - area.top],
 		[Direction.Down, area.top + area.height - y]
 	];
-	const [windowEdge, windowEdgeDistance] = windowEdges.reduce((nearest, edge) => edge[1] < nearest[1] ? edge : nearest);
+	const [windowEdge, windowEdgeDistance] = windowEdges.reduce((nearest, edge) => (edge[1] < nearest[1] ? edge : nearest));
 	if (windowEdgeDistance <= PART_GRID_WINDOW_EDGE_ZONE) {
 		return { edge: windowEdge };
 	}
@@ -196,7 +232,7 @@ export function getPartGridNewPartZone(x: number, y: number, container: IRect, c
 			[Direction.Up, y - rect.top],
 			[Direction.Down, rect.top + rect.height - y]
 		];
-		const [direction, distance] = sides.reduce((nearest, side) => side[1] < nearest[1] ? side : nearest);
+		const [direction, distance] = sides.reduce((nearest, side) => (side[1] < nearest[1] ? side : nearest));
 		return distance <= PART_GRID_RIM ? { reference: over.id, direction } : undefined;
 	}
 
@@ -206,7 +242,7 @@ export function getPartGridNewPartZone(x: number, y: number, container: IRect, c
 		const dx = x < rect.left ? rect.left - x : x > rect.left + rect.width ? x - rect.left - rect.width : 0;
 		const dy = y < rect.top ? rect.top - y : y > rect.top + rect.height ? y - rect.top - rect.height : 0;
 		const distance = Math.hypot(dx, dy);
-		const direction = dx >= dy ? (x < rect.left ? Direction.Left : Direction.Right) : (y < rect.top ? Direction.Up : Direction.Down);
+		const direction = dx >= dy ? (x < rect.left ? Direction.Left : Direction.Right) : y < rect.top ? Direction.Up : Direction.Down;
 		if (!nearest || distance < nearest.distance) {
 			nearest = { id, direction, distance };
 		}
@@ -281,7 +317,6 @@ function isCopyOperation(e: DragEvent, editors: readonly IEditorIdentifier[]): b
  * Parts drag by the pointer instead (see `PartGridCardDrag`).
  */
 export class PartGridDropTarget extends Disposable {
-
 	private readonly editorTransfer = LocalSelectionTransfer.getInstance<DraggedEditorIdentifier>();
 
 	private readonly indicator: HTMLElement;
@@ -312,24 +347,30 @@ export class PartGridDropTarget extends Disposable {
 		this._register(addDisposableListener(targetDocument, EventType.DRAG_OVER, e => this.isInGrid(e) && this.onDragOver(e), true));
 		this._register(addDisposableListener(targetDocument, EventType.DROP, e => this.isInGrid(e) && this.onDrop(e), true));
 		// Only once the pointer is out of the grid: Chromium tells no related target as what is under the pointer changes, as the cards make way
-		this._register(addDisposableListener(container, EventType.DRAG_LEAVE, e => {
-			// Editors no longer dragged, such as a drag from another window that ended there, show nowhere
-			if (!this.getDragged()) {
-				this.reset();
-				return;
-			}
-			if (e.relatedTarget && isAncestor(e.relatedTarget as Node, container)) {
-				return;
-			}
-			const bounds = container.getBoundingClientRect();
-			if (e.clientX <= bounds.left || e.clientX >= bounds.right || e.clientY <= bounds.top || e.clientY >= bounds.bottom) {
-				this.reset();
-			}
-		}));
+		this._register(
+			addDisposableListener(container, EventType.DRAG_LEAVE, e => {
+				// Editors no longer dragged, such as a drag from another window that ended there, show nowhere
+				if (!this.getDragged()) {
+					this.reset();
+					return;
+				}
+				if (e.relatedTarget && isAncestor(e.relatedTarget as Node, container)) {
+					return;
+				}
+				const bounds = container.getBoundingClientRect();
+				if (e.clientX <= bounds.left || e.clientX >= bounds.right || e.clientY <= bounds.top || e.clientY >= bounds.bottom) {
+					this.reset();
+				}
+			})
+		);
 		// A drag ends in the window it started in, such as another window whose editors were dragged here and
 		// cancelled there. In the capture phase: a drag that a cell takes over ends there.
 		const dragEndListeners = this._register(new DisposableMap<number>());
-		const listen = (window: CodeWindow) => dragEndListeners.set(window.vscodeWindowId, addDisposableListener(window, EventType.DRAG_END, () => this.reset(), true));
+		const listen = (window: CodeWindow) =>
+			dragEndListeners.set(
+				window.vscodeWindowId,
+				addDisposableListener(window, EventType.DRAG_END, () => this.reset(), true)
+			);
 		for (const { window } of getWindows()) {
 			listen(window);
 		}
@@ -368,20 +409,32 @@ export class PartGridDropTarget extends Disposable {
 			return Array.from(shown, ([id, rect]) => ({ id, rect }));
 		}
 
-		return this.host.getVisibleCells().filter(cell => cell.isPart).map(cell => {
-			const { left, top, width, height } = cell.card.getBoundingClientRect();
-			return { id: cell.id, rect: { left, top, width, height } };
-		});
+		return this.host
+			.getVisibleCells()
+			.filter(cell => cell.isPart)
+			.map(cell => {
+				const { left, top, width, height } = cell.card.getBoundingClientRect();
+				return { id: cell.id, rect: { left, top, width, height } };
+			});
 	}
 
-	private resolve(x: number, y: number, zones: readonly { readonly id: string; readonly rect: IRect }[]): { readonly key: string; readonly location: PartGridLocation | undefined } | 'keep' {
+	private resolve(
+		x: number,
+		y: number,
+		zones: readonly { readonly id: string; readonly rect: IRect }[]
+	): { readonly key: string; readonly location: PartGridLocation | undefined } | 'keep' {
 		// Over the new part's place, it goes there already
 		const slot = zones.find(zone => zone.id === PART_GRID_NEW_PART_ID);
 		if (slot && contains(slot.rect, x, y)) {
 			return 'keep';
 		}
 
-		const location = getPartGridNewPartZone(x, y, this.host.container.getBoundingClientRect(), zones.filter(zone => zone.id !== PART_GRID_NEW_PART_ID));
+		const location = getPartGridNewPartZone(
+			x,
+			y,
+			this.host.container.getBoundingClientRect(),
+			zones.filter(zone => zone.id !== PART_GRID_NEW_PART_ID)
+		);
 		return location ? { key: JSON.stringify(location), location } : { key: NONE_KEY, location: undefined };
 	}
 
@@ -424,7 +477,12 @@ export class PartGridDropTarget extends Disposable {
 		const bounds = this.host.container.getBoundingClientRect();
 		const h = EDITOR_DROP_HYSTERESIS;
 		const clamp = (value: number, min: number, size: number) => Math.min(Math.max(value, min), min + size);
-		const nearCurrent = [[h, 0], [-h, 0], [0, h], [0, -h]].some(([dx, dy]) => {
+		const nearCurrent = [
+			[h, 0],
+			[-h, 0],
+			[0, h],
+			[0, -h]
+		].some(([dx, dy]) => {
 			const near = this.resolve(clamp(x + dx, bounds.left, bounds.width), clamp(y + dy, bounds.top, bounds.height), zones);
 			return near !== 'keep' && near.key === this.current.key;
 		});

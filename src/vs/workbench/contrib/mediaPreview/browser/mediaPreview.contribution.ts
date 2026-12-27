@@ -13,18 +13,43 @@ import { IInstantiationService } from '../../../../platform/instantiation/common
 import { Registry } from '../../../../platform/registry/common/platform.js';
 import { EditorPaneDescriptor, IEditorPaneRegistry } from '../../../browser/editor.js';
 import { IWorkbenchContribution, registerWorkbenchContribution2, WorkbenchPhase } from '../../../common/contributions.js';
-import { DEFAULT_EDITOR_ASSOCIATION, EditorExtensions, EditorInputWithOptions, EditorsOrder, IEditorFactoryRegistry, IEditorSerializer, IResourceDiffEditorInput } from '../../../common/editor.js';
+import {
+	DEFAULT_EDITOR_ASSOCIATION,
+	EditorExtensions,
+	EditorInputWithOptions,
+	EditorsOrder,
+	IEditorFactoryRegistry,
+	IEditorSerializer,
+	IResourceDiffEditorInput
+} from '../../../common/editor.js';
 import { DiffEditorInput } from '../../../common/editor/diffEditorInput.js';
 import { EditorInput } from '../../../common/editor/editorInput.js';
 import { IEditorGroupsService } from '../../../services/editor/common/editorGroupsService.js';
 import { IEditorResolverService, RegisteredEditorPriority } from '../../../services/editor/common/editorResolverService.js';
 import { IEditorService, IUntypedEditorReplacement } from '../../../services/editor/common/editorService.js';
 import { CustomEditorInput } from '../../customEditor/browser/customEditorInput.js';
-import { AUDIO_PREVIEW_EDITOR_ID, AUDIO_PREVIEW_FILE_PATTERN, IMAGE_PREVIEW_EDITOR_ID, IMAGE_PREVIEW_FILE_PATTERN, VIDEO_PREVIEW_AUTO_PLAY_SETTING, VIDEO_PREVIEW_EDITOR_ID, VIDEO_PREVIEW_FILE_PATTERN, VIDEO_PREVIEW_LOOP_SETTING } from '../common/mediaPreview.js';
+import {
+	AUDIO_PREVIEW_EDITOR_ID,
+	AUDIO_PREVIEW_FILE_PATTERN,
+	IMAGE_PREVIEW_EDITOR_ID,
+	IMAGE_PREVIEW_FILE_PATTERN,
+	VIDEO_PREVIEW_AUTO_PLAY_SETTING,
+	VIDEO_PREVIEW_EDITOR_ID,
+	VIDEO_PREVIEW_FILE_PATTERN,
+	VIDEO_PREVIEW_LOOP_SETTING
+} from '../common/mediaPreview.js';
 import { ActiveImagePreviewContextKeyContribution } from './activeMediaPreview.js';
 import { ImagePreviewEditor } from './imagePreviewEditor.js';
 import { ImagePreviewEditorInput } from './imagePreviewEditorInput.js';
-import { CopyImageAction, registerImageViewerCopyCommand, ReopenImageAsPreviewAction, ReopenImageAsTextAction, SelectImageZoomLevelAction, ZoomInImageAction, ZoomOutImageAction } from './mediaPreviewActions.js';
+import {
+	CopyImageAction,
+	registerImageViewerCopyCommand,
+	ReopenImageAsPreviewAction,
+	ReopenImageAsTextAction,
+	SelectImageZoomLevelAction,
+	ZoomInImageAction,
+	ZoomOutImageAction
+} from './mediaPreviewActions.js';
 import { isMediaPlayerKind, MediaPlayerEditorInput, MediaPlayerKind } from './mediaPlayerEditorInput.js';
 import { MediaPreviewStatusBarContribution } from './mediaPreviewStatusBar.js';
 
@@ -32,19 +57,19 @@ import { MediaPreviewStatusBarContribution } from './mediaPreviewStatusBar.js';
 
 Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Configuration).registerConfiguration({
 	id: 'mediaPreview',
-	title: localize('mediaPreviewConfigurationTitle', "Media Preview"),
+	title: localize('mediaPreviewConfigurationTitle', 'Media Preview'),
 	type: 'object',
 	properties: {
 		[VIDEO_PREVIEW_AUTO_PLAY_SETTING]: {
 			type: 'boolean',
 			default: false,
-			markdownDescription: localize('mediaPreview.video.autoPlay', "Start playing videos on mute automatically."),
+			markdownDescription: localize('mediaPreview.video.autoPlay', 'Start playing videos on mute automatically.')
 		},
 		[VIDEO_PREVIEW_LOOP_SETTING]: {
 			type: 'boolean',
 			default: false,
-			markdownDescription: localize('mediaPreview.video.loop', "Loop videos over again automatically."),
-		},
+			markdownDescription: localize('mediaPreview.video.loop', 'Loop videos over again automatically.')
+		}
 	}
 });
 
@@ -52,14 +77,8 @@ Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Configuration).regis
 
 // Audio and video open in the webview editor, which is registered for all `WebviewInput`s
 Registry.as<IEditorPaneRegistry>(EditorExtensions.EditorPane).registerEditorPane(
-	EditorPaneDescriptor.create(
-		ImagePreviewEditor,
-		ImagePreviewEditor.ID,
-		localize('imagePreviewEditor', "Image Preview")
-	),
-	[
-		new SyncDescriptor(ImagePreviewEditorInput)
-	]
+	EditorPaneDescriptor.create(ImagePreviewEditor, ImagePreviewEditor.ID, localize('imagePreviewEditor', 'Image Preview')),
+	[new SyncDescriptor(ImagePreviewEditorInput)]
 );
 
 // --- Serializers ---
@@ -75,7 +94,6 @@ interface ISerializedMediaPlayerInput {
 }
 
 class ImagePreviewEditorInputSerializer implements IEditorSerializer {
-
 	canSerialize(): boolean {
 		return true;
 	}
@@ -83,7 +101,7 @@ class ImagePreviewEditorInputSerializer implements IEditorSerializer {
 	serialize(input: ImagePreviewEditorInput): string {
 		return JSON.stringify({
 			resource: input.resource.toJSON(),
-			preferredResource: input.preferredResource.toJSON(),
+			preferredResource: input.preferredResource.toJSON()
 		} satisfies ISerializedImagePreviewInput);
 	}
 
@@ -94,7 +112,6 @@ class ImagePreviewEditorInputSerializer implements IEditorSerializer {
 }
 
 class MediaPlayerEditorInputSerializer implements IEditorSerializer {
-
 	canSerialize(): boolean {
 		return true;
 	}
@@ -119,58 +136,71 @@ editorFactoryRegistry.registerEditorSerializer(MediaPlayerEditorInput.typeId, Me
 // --- Editor Resolver ---
 
 class MediaPreviewEditorResolverContribution extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.mediaPreviewEditorResolver';
 
-	constructor(
-		@IEditorResolverService editorResolverService: IEditorResolverService,
-		@IInstantiationService instantiationService: IInstantiationService,
-	) {
+	constructor(@IEditorResolverService editorResolverService: IEditorResolverService, @IInstantiationService instantiationService: IInstantiationService) {
 		super();
 
-		const createDiffEditorInput = ({ original, modified, label, description }: IResourceDiffEditorInput, createInput: (resource: URI) => EditorInput): EditorInputWithOptions => {
+		const createDiffEditorInput = (
+			{ original, modified, label, description }: IResourceDiffEditorInput,
+			createInput: (resource: URI) => EditorInput
+		): EditorInputWithOptions => {
 			if (!original.resource || !modified.resource) {
 				throw new Error('Media previews require a resource on both sides of a diff');
 			}
 
 			// Show both sides next to each other in the side by side editor
-			return { editor: instantiationService.createInstance(DiffEditorInput, label, description, createInput(original.resource), createInput(modified.resource), true) };
+			return {
+				editor: instantiationService.createInstance(
+					DiffEditorInput,
+					label,
+					description,
+					createInput(original.resource),
+					createInput(modified.resource),
+					true
+				)
+			};
 		};
 
 		const createImageInput = (resource: URI) => instantiationService.createInstance(ImagePreviewEditorInput, resource, undefined);
-		this._register(editorResolverService.registerEditor(
-			IMAGE_PREVIEW_FILE_PATTERN,
-			{
-				id: IMAGE_PREVIEW_EDITOR_ID,
-				label: localize('imagePreview.displayName', "Image Preview"),
-				detail: DEFAULT_EDITOR_ASSOCIATION.providerDisplayName,
-				priority: RegisteredEditorPriority.builtin,
-			},
-			{},
-			{
-				createEditorInput: ({ resource }) => ({ editor: createImageInput(resource) }),
-				createDiffEditorInput: diffEditorInput => createDiffEditorInput(diffEditorInput, createImageInput),
-			}
-		));
-
-		const registerMediaPlayer = (kind: MediaPlayerKind, filePattern: string, id: string, label: string) => {
-			this._register(editorResolverService.registerEditor(
-				filePattern,
+		this._register(
+			editorResolverService.registerEditor(
+				IMAGE_PREVIEW_FILE_PATTERN,
 				{
-					id,
-					label,
+					id: IMAGE_PREVIEW_EDITOR_ID,
+					label: localize('imagePreview.displayName', 'Image Preview'),
 					detail: DEFAULT_EDITOR_ASSOCIATION.providerDisplayName,
-					priority: RegisteredEditorPriority.builtin,
+					priority: RegisteredEditorPriority.builtin
 				},
 				{},
 				{
-					createEditorInput: ({ resource }, group) => ({ editor: MediaPlayerEditorInput.create(instantiationService, kind, resource, group.id) }),
-					createDiffEditorInput: (diffEditorInput, group) => createDiffEditorInput(diffEditorInput, resource => MediaPlayerEditorInput.create(instantiationService, kind, resource, group.id)),
+					createEditorInput: ({ resource }) => ({ editor: createImageInput(resource) }),
+					createDiffEditorInput: diffEditorInput => createDiffEditorInput(diffEditorInput, createImageInput)
 				}
-			));
+			)
+		);
+
+		const registerMediaPlayer = (kind: MediaPlayerKind, filePattern: string, id: string, label: string) => {
+			this._register(
+				editorResolverService.registerEditor(
+					filePattern,
+					{
+						id,
+						label,
+						detail: DEFAULT_EDITOR_ASSOCIATION.providerDisplayName,
+						priority: RegisteredEditorPriority.builtin
+					},
+					{},
+					{
+						createEditorInput: ({ resource }, group) => ({ editor: MediaPlayerEditorInput.create(instantiationService, kind, resource, group.id) }),
+						createDiffEditorInput: (diffEditorInput, group) =>
+							createDiffEditorInput(diffEditorInput, resource => MediaPlayerEditorInput.create(instantiationService, kind, resource, group.id))
+					}
+				)
+			);
 		};
-		registerMediaPlayer('video', VIDEO_PREVIEW_FILE_PATTERN, VIDEO_PREVIEW_EDITOR_ID, localize('videoPreview.displayName', "Video Preview"));
-		registerMediaPlayer('audio', AUDIO_PREVIEW_FILE_PATTERN, AUDIO_PREVIEW_EDITOR_ID, localize('audioPreview.displayName', "Audio Preview"));
+		registerMediaPlayer('video', VIDEO_PREVIEW_FILE_PATTERN, VIDEO_PREVIEW_EDITOR_ID, localize('videoPreview.displayName', 'Video Preview'));
+		registerMediaPlayer('audio', AUDIO_PREVIEW_FILE_PATTERN, AUDIO_PREVIEW_EDITOR_ID, localize('audioPreview.displayName', 'Audio Preview'));
 	}
 }
 
@@ -190,13 +220,9 @@ function isLegacyMediaPreview(editor: EditorInput): editor is CustomEditorInput 
  * resolved, so replace them with the built-in previews.
  */
 class MediaPreviewLegacyEditorMigration extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.mediaPreviewLegacyEditorMigration';
 
-	constructor(
-		@IEditorService editorService: IEditorService,
-		@IEditorGroupsService editorGroupsService: IEditorGroupsService,
-	) {
+	constructor(@IEditorService editorService: IEditorService, @IEditorGroupsService editorGroupsService: IEditorGroupsService) {
 		super();
 
 		const replacements = new Map<number, IUntypedEditorReplacement[]>();
@@ -216,7 +242,7 @@ class MediaPreviewLegacyEditorMigration extends Disposable implements IWorkbench
 					modified: { resource: editor.modified.resource },
 					label: editor.getName(),
 					description: editor.getDescription(),
-					options: { ...options, override: editor.modified.viewType },
+					options: { ...options, override: editor.modified.viewType }
 				};
 			}
 

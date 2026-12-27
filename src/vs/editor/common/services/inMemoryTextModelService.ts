@@ -19,9 +19,7 @@ export class InMemoryTextModelService implements ITextModelService {
 
 	private readonly _models: InMemoryModelCollection;
 
-	constructor(
-		@IModelService modelService: IModelService
-	) {
+	constructor(@IModelService modelService: IModelService) {
 		this._models = new InMemoryModelCollection(modelService);
 	}
 
@@ -29,12 +27,19 @@ export class InMemoryTextModelService implements ITextModelService {
 		return this._acquire(resource);
 	}
 
-	public createSyntheticDocument(value: string | ITextBufferFactory, languageSelection: ILanguageSelection | null): Promise<IReference<IResolvedTextEditorModel>> {
+	public createSyntheticDocument(
+		value: string | ITextBufferFactory,
+		languageSelection: ILanguageSelection | null
+	): Promise<IReference<IResolvedTextEditorModel>> {
 		const resource = URI.from({ scheme: Schemas.inMemory, path: `/synthetic/${generateUuid()}` });
 		return this._acquire(resource, value, languageSelection);
 	}
 
-	private async _acquire(resource: URI, value?: string | ITextBufferFactory, languageSelection: ILanguageSelection | null = null): Promise<IReference<IResolvedTextEditorModel>> {
+	private async _acquire(
+		resource: URI,
+		value?: string | ITextBufferFactory,
+		languageSelection: ILanguageSelection | null = null
+	): Promise<IReference<IResolvedTextEditorModel>> {
 		const reference = this._models.acquire(resource.toString(), value, languageSelection);
 		try {
 			// The entry must exist before model creation, and reentrant opens must
@@ -64,9 +69,7 @@ class InMemoryModelCollection extends ReferenceCollection<Lazy<SimpleModel>> {
 	protected createReferencedObject(key: string, value?: string | ITextBufferFactory, languageSelection: ILanguageSelection | null = null): Lazy<SimpleModel> {
 		return new Lazy(() => {
 			const resource = URI.parse(key);
-			const model = value === undefined
-				? this._modelService.getModel(resource)
-				: this._modelService.createModel(value, languageSelection, resource);
+			const model = value === undefined ? this._modelService.getModel(resource) : this._modelService.createModel(value, languageSelection, resource);
 			if (!model) {
 				throw new Error('Model not found');
 			}
@@ -85,12 +88,12 @@ class SimpleModel extends Disposable implements IResolvedTextEditorModel {
 
 	constructor(
 		public readonly textEditorModel: ITextModel,
-		private readonly _ownsModel: boolean,
+		private readonly _ownsModel: boolean
 	) {
 		super();
 	}
 
-	public async resolve(): Promise<void> { }
+	public async resolve(): Promise<void> {}
 
 	public createSnapshot(): ITextSnapshot {
 		return this.textEditorModel.createSnapshot();

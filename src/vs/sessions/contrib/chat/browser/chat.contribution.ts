@@ -8,7 +8,11 @@ import { ServicesAccessor } from '../../../../editor/browser/editorExtensions.js
 import { localize, localize2 } from '../../../../nls.js';
 import { Action2, MenuId, MenuRegistry, registerAction2 } from '../../../../platform/actions/common/actions.js';
 import { ContextKeyExpr } from '../../../../platform/contextkey/common/contextkey.js';
-import { ConfigurationScope, Extensions as ConfigurationExtensions, IConfigurationRegistry } from '../../../../platform/configuration/common/configurationRegistry.js';
+import {
+	ConfigurationScope,
+	Extensions as ConfigurationExtensions,
+	IConfigurationRegistry
+} from '../../../../platform/configuration/common/configurationRegistry.js';
 import { ConfigurationTarget, IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
 import { ICommandService } from '../../../../platform/commands/common/commands.js';
 import { IQuickInputService, IQuickPickItem } from '../../../../platform/quickinput/common/quickInput.js';
@@ -37,14 +41,33 @@ import { CHAT_CATEGORY } from '../../../../workbench/contrib/chat/browser/action
 import { ChatContextKeys } from '../../../../workbench/contrib/chat/common/actions/chatContextKeys.js';
 import { AccessibleViewRegistry } from '../../../../platform/accessibility/browser/accessibleViewRegistry.js';
 import { SessionComparisonAccessibleView } from './sessionsChatAccessibilityHelp.js';
-import { ArtifactDetailsAccessibilityHelp, ArtifactDetailsAccessibleView } from '../../../../workbench/contrib/sessions/browser/chat/artifactDetailsContextView.js';
+import {
+	ArtifactDetailsAccessibilityHelp,
+	ArtifactDetailsAccessibleView
+} from '../../../../workbench/contrib/sessions/browser/chat/artifactDetailsContextView.js';
 import { SessionsOpenerParticipantContribution } from './sessionsOpenerParticipant.js';
 import { ActiveSessionChatRevealerContribution } from './activeSessionChatRevealer.js';
 import { AGENT_SESSIONS_SCOPED_INPUT_HISTORY_SETTING } from '../../../../workbench/contrib/sessions/browser/chat/sessionsChatHistory.js';
 import '../../sessions/browser/mobile/mobileOverlayContribution.js';
 import { IsSessionsWindowContext } from '../../../../workbench/common/contextkeys.js';
 import { sessionsListConfigurationProperties } from '../../../../workbench/contrib/sessions/browser/sessionsConfiguration.js';
-import { AGENT_SESSIONS_RESPONSE_SELECTION_MENU_SETTING, COLLAPSED_SESSION_OPTIONS_SHOW_ICONS_SETTING, COMPARE_AGENTS_ENABLED_SETTING, COMPARE_AGENTS_OPEN_IN_GRID_SETTING, COMPARE_AGENTS_SHOW_PICKER_HINT_SETTING, COMPARE_AGENTS_SHOW_SPOTLIGHT_SETTING, COMPARE_AGENTS_TOOLS_ENABLED_SETTING, ENVIRONMENT_PICKER_SETTING, NEW_SESSION_COMPOSER_OPTIONS_EXPANDED_SETTING, NEW_SESSION_CONNECTOR_RECOMMENDATIONS_SETTING, NEW_SESSION_WELCOME_GRAPHIC_SETTING, NEW_SESSION_WELCOME_MESSAGES_SETTING, NEW_SESSION_WELCOME_NAME_SETTING, NEW_SESSION_WELCOME_PHRASES_SETTING, WORKSPACE_OPT_OUT_SETTING } from '../../../../workbench/contrib/sessions/common/chatConstants.js';
+import {
+	AGENT_SESSIONS_RESPONSE_SELECTION_MENU_SETTING,
+	COLLAPSED_SESSION_OPTIONS_SHOW_ICONS_SETTING,
+	COMPARE_AGENTS_ENABLED_SETTING,
+	COMPARE_AGENTS_OPEN_IN_GRID_SETTING,
+	COMPARE_AGENTS_SHOW_PICKER_HINT_SETTING,
+	COMPARE_AGENTS_SHOW_SPOTLIGHT_SETTING,
+	COMPARE_AGENTS_TOOLS_ENABLED_SETTING,
+	ENVIRONMENT_PICKER_SETTING,
+	NEW_SESSION_COMPOSER_OPTIONS_EXPANDED_SETTING,
+	NEW_SESSION_CONNECTOR_RECOMMENDATIONS_SETTING,
+	NEW_SESSION_WELCOME_GRAPHIC_SETTING,
+	NEW_SESSION_WELCOME_MESSAGES_SETTING,
+	NEW_SESSION_WELCOME_NAME_SETTING,
+	NEW_SESSION_WELCOME_PHRASES_SETTING,
+	WORKSPACE_OPT_OUT_SETTING
+} from '../../../../workbench/contrib/sessions/common/chatConstants.js';
 import { DesktopLayoutContext, IsPhoneLayoutContext } from '../../../../workbench/contrib/sessions/common/contextkeys.js';
 import { SESSION_ACTIVITY_BAR_SETTING } from '../../../../workbench/contrib/sessions/common/sessionConfig.js';
 import { TOGGLE_SESSION_ACTIVITY_BAR_COMMAND_ID } from '../../../browser/layoutActions.js';
@@ -52,18 +75,49 @@ import { Menus } from '../../../../workbench/contrib/sessions/browser/menus.js';
 import { ISessionsChatViewStateService, SessionsChatViewStateService } from '../../../../workbench/contrib/sessions/browser/chat/chatViewStateService.js';
 import { SessionsChatResponseFileChangesService } from './sessionTurnChanges.js';
 import { IChatResponseFileChangesService } from '../../../../workbench/contrib/chat/browser/chatResponseFileChangesService.js';
-import { ISessionArchiveNudgeService, SESSION_ARCHIVE_NUDGE_SETTING, SessionArchiveNudgeContribution, SessionArchiveNudgeService } from '../../../../workbench/contrib/sessions/browser/chat/sessionArchiveNudge.js';
+import {
+	ISessionArchiveNudgeService,
+	SESSION_ARCHIVE_NUDGE_SETTING,
+	SessionArchiveNudgeContribution,
+	SessionArchiveNudgeService
+} from '../../../../workbench/contrib/sessions/browser/chat/sessionArchiveNudge.js';
 import { NewChatInSessionsWindowAction } from '../../../../workbench/contrib/sessions/browser/chat/newSessionAction.js';
 import { HIDE_INACTIVE_COMPARISON_INPUTS_SETTING } from '../../../../workbench/contrib/sessions/common/sessionComparisonConstants.js';
 import { appendNewSessionTitleBarMenuItem } from './newSessionTitleBarMenu.js';
-import { FOCUS_NEW_SESSION_ENVIRONMENT_PICKER_COMMAND_ID, FOCUS_NEW_SESSION_HARNESS_PICKER_COMMAND_ID, FOCUS_NEW_SESSION_WORKSPACE_PICKER_COMMAND_ID, FOCUS_NEW_SESSION_BRANCH_PICKER_COMMAND_ID, FOCUS_NEW_SESSION_WORKTREE_PICKER_COMMAND_ID, FOCUS_SESSION_SYNC_ACTION_COMMAND_ID } from '../../../../workbench/contrib/sessions/common/sessionCommands.js';
-import { FOCUS_NEW_SESSION_ENVIRONMENT_PICKER_KEYBINDING, FOCUS_NEW_SESSION_ENVIRONMENT_PICKER_WHEN, FOCUS_NEW_SESSION_HARNESS_PICKER_KEYBINDING, FOCUS_NEW_SESSION_HARNESS_PICKER_WHEN, FOCUS_NEW_SESSION_WORKSPACE_PICKER_KEYBINDING, FOCUS_NEW_SESSION_WORKSPACE_PICKER_WHEN, FOCUS_NEW_SESSION_BRANCH_PICKER_KEYBINDING, FOCUS_NEW_SESSION_BRANCH_PICKER_WHEN, FOCUS_NEW_SESSION_WORKTREE_PICKER_KEYBINDING, FOCUS_NEW_SESSION_WORKTREE_PICKER_WHEN, FOCUS_SESSION_SYNC_ACTION_KEYBINDING, FOCUS_SESSION_SYNC_ACTION_WHEN } from '../../../../workbench/contrib/sessions/browser/chat/newChatPickerKeybinding.js';
+import {
+	FOCUS_NEW_SESSION_ENVIRONMENT_PICKER_COMMAND_ID,
+	FOCUS_NEW_SESSION_HARNESS_PICKER_COMMAND_ID,
+	FOCUS_NEW_SESSION_WORKSPACE_PICKER_COMMAND_ID,
+	FOCUS_NEW_SESSION_BRANCH_PICKER_COMMAND_ID,
+	FOCUS_NEW_SESSION_WORKTREE_PICKER_COMMAND_ID,
+	FOCUS_SESSION_SYNC_ACTION_COMMAND_ID
+} from '../../../../workbench/contrib/sessions/common/sessionCommands.js';
+import {
+	FOCUS_NEW_SESSION_ENVIRONMENT_PICKER_KEYBINDING,
+	FOCUS_NEW_SESSION_ENVIRONMENT_PICKER_WHEN,
+	FOCUS_NEW_SESSION_HARNESS_PICKER_KEYBINDING,
+	FOCUS_NEW_SESSION_HARNESS_PICKER_WHEN,
+	FOCUS_NEW_SESSION_WORKSPACE_PICKER_KEYBINDING,
+	FOCUS_NEW_SESSION_WORKSPACE_PICKER_WHEN,
+	FOCUS_NEW_SESSION_BRANCH_PICKER_KEYBINDING,
+	FOCUS_NEW_SESSION_BRANCH_PICKER_WHEN,
+	FOCUS_NEW_SESSION_WORKTREE_PICKER_KEYBINDING,
+	FOCUS_NEW_SESSION_WORKTREE_PICKER_WHEN,
+	FOCUS_SESSION_SYNC_ACTION_KEYBINDING,
+	FOCUS_SESSION_SYNC_ACTION_WHEN
+} from '../../../../workbench/contrib/sessions/browser/chat/newChatPickerKeybinding.js';
 import { ISessionsPartService } from '../../../../workbench/services/sessions/browser/sessionsPartService.js';
 import { Codicon } from '../../../../base/common/codicons.js';
-import { ISessionWorktreeCleanupService, SessionWorktreeCleanupService } from '../../../../workbench/contrib/sessions/browser/sessionInputBanners/sessionWorktreeCleanupService.js';
+import {
+	ISessionWorktreeCleanupService,
+	SessionWorktreeCleanupService
+} from '../../../../workbench/contrib/sessions/browser/sessionInputBanners/sessionWorktreeCleanupService.js';
 import '../../../../workbench/contrib/sessions/browser/sessionInputBanners/sessionWorktreeCleanup.contribution.js';
 import { INewChatVoiceTargetService, NewChatVoiceTargetService } from '../../../../workbench/contrib/sessions/browser/chat/newChatVoice.js';
-import { ISessionChatPillsDebugService, SessionChatPillsDebugService } from '../../../../workbench/contrib/sessions/browser/chat/sessionChatInputToolbarDebug.js';
+import {
+	ISessionChatPillsDebugService,
+	SessionChatPillsDebugService
+} from '../../../../workbench/contrib/sessions/browser/chat/sessionChatInputToolbarDebug.js';
 import { registerReplacePromptTemplatePlaceholderCommand } from '../../../../workbench/contrib/sessions/browser/chat/promptTemplatePlaceholder.js';
 import { registerCompareAgentsSpotlightDescriptor } from '../../../../workbench/contrib/sessions/browser/chat/compareAgentsSpotlight.js';
 import { registerWorktreeSuggestionTourDescriptor } from '../../../../workbench/contrib/sessions/browser/tours/worktreeSuggestionTour.js';
@@ -76,15 +130,15 @@ class FocusNewSessionWorkspacePickerAction extends Action2 {
 	constructor() {
 		super({
 			id: FOCUS_NEW_SESSION_WORKSPACE_PICKER_COMMAND_ID,
-			title: localize2('sessions.focusNewSessionWorkspacePicker', "Focus Workspace Picker"),
+			title: localize2('sessions.focusNewSessionWorkspacePicker', 'Focus Workspace Picker'),
 			category: CHAT_CATEGORY,
 			f1: true,
 			precondition: FOCUS_NEW_SESSION_WORKSPACE_PICKER_WHEN,
 			keybinding: {
 				weight: KeybindingWeight.SessionsContrib,
 				when: FOCUS_NEW_SESSION_WORKSPACE_PICKER_WHEN,
-				primary: FOCUS_NEW_SESSION_WORKSPACE_PICKER_KEYBINDING,
-			},
+				primary: FOCUS_NEW_SESSION_WORKSPACE_PICKER_KEYBINDING
+			}
 		});
 	}
 
@@ -100,15 +154,15 @@ class FocusNewSessionEnvironmentPickerAction extends Action2 {
 	constructor() {
 		super({
 			id: FOCUS_NEW_SESSION_ENVIRONMENT_PICKER_COMMAND_ID,
-			title: localize2('sessions.focusNewSessionEnvironmentPicker', "Focus Environment Picker"),
+			title: localize2('sessions.focusNewSessionEnvironmentPicker', 'Focus Environment Picker'),
 			category: CHAT_CATEGORY,
 			f1: true,
 			precondition: FOCUS_NEW_SESSION_ENVIRONMENT_PICKER_WHEN,
 			keybinding: {
 				weight: KeybindingWeight.SessionsContrib,
 				when: FOCUS_NEW_SESSION_ENVIRONMENT_PICKER_WHEN,
-				primary: FOCUS_NEW_SESSION_ENVIRONMENT_PICKER_KEYBINDING,
-			},
+				primary: FOCUS_NEW_SESSION_ENVIRONMENT_PICKER_KEYBINDING
+			}
 		});
 	}
 
@@ -124,15 +178,15 @@ class FocusNewSessionHarnessPickerAction extends Action2 {
 	constructor() {
 		super({
 			id: FOCUS_NEW_SESSION_HARNESS_PICKER_COMMAND_ID,
-			title: localize2('sessions.focusNewSessionHarnessPicker', "Focus Harness Picker"),
+			title: localize2('sessions.focusNewSessionHarnessPicker', 'Focus Harness Picker'),
 			category: CHAT_CATEGORY,
 			f1: true,
 			precondition: FOCUS_NEW_SESSION_HARNESS_PICKER_WHEN,
 			keybinding: {
 				weight: KeybindingWeight.SessionsContrib,
 				when: FOCUS_NEW_SESSION_HARNESS_PICKER_WHEN,
-				primary: FOCUS_NEW_SESSION_HARNESS_PICKER_KEYBINDING,
-			},
+				primary: FOCUS_NEW_SESSION_HARNESS_PICKER_KEYBINDING
+			}
 		});
 	}
 
@@ -148,15 +202,15 @@ class FocusNewSessionBranchPickerAction extends Action2 {
 	constructor() {
 		super({
 			id: FOCUS_NEW_SESSION_BRANCH_PICKER_COMMAND_ID,
-			title: localize2('sessions.focusNewSessionBranchPicker', "Focus Branch Picker"),
+			title: localize2('sessions.focusNewSessionBranchPicker', 'Focus Branch Picker'),
 			category: CHAT_CATEGORY,
 			f1: true,
 			precondition: FOCUS_NEW_SESSION_BRANCH_PICKER_WHEN,
 			keybinding: {
 				weight: KeybindingWeight.SessionsContrib,
 				when: FOCUS_NEW_SESSION_BRANCH_PICKER_WHEN,
-				primary: FOCUS_NEW_SESSION_BRANCH_PICKER_KEYBINDING,
-			},
+				primary: FOCUS_NEW_SESSION_BRANCH_PICKER_KEYBINDING
+			}
 		});
 	}
 
@@ -172,15 +226,15 @@ class FocusNewSessionWorktreePickerAction extends Action2 {
 	constructor() {
 		super({
 			id: FOCUS_NEW_SESSION_WORKTREE_PICKER_COMMAND_ID,
-			title: localize2('sessions.focusNewSessionWorktreePicker', "Focus Worktree Picker"),
+			title: localize2('sessions.focusNewSessionWorktreePicker', 'Focus Worktree Picker'),
 			category: CHAT_CATEGORY,
 			f1: true,
 			precondition: FOCUS_NEW_SESSION_WORKTREE_PICKER_WHEN,
 			keybinding: {
 				weight: KeybindingWeight.SessionsContrib,
 				when: FOCUS_NEW_SESSION_WORKTREE_PICKER_WHEN,
-				primary: FOCUS_NEW_SESSION_WORKTREE_PICKER_KEYBINDING,
-			},
+				primary: FOCUS_NEW_SESSION_WORKTREE_PICKER_KEYBINDING
+			}
 		});
 	}
 
@@ -196,15 +250,15 @@ class FocusSessionSyncActionAction extends Action2 {
 	constructor() {
 		super({
 			id: FOCUS_SESSION_SYNC_ACTION_COMMAND_ID,
-			title: localize2('sessions.focusSessionSyncAction', "Focus Sync Action"),
+			title: localize2('sessions.focusSessionSyncAction', 'Focus Sync Action'),
 			category: CHAT_CATEGORY,
 			f1: true,
 			precondition: FOCUS_SESSION_SYNC_ACTION_WHEN,
 			keybinding: {
 				weight: KeybindingWeight.SessionsContrib,
 				when: FOCUS_SESSION_SYNC_ACTION_WHEN,
-				primary: FOCUS_SESSION_SYNC_ACTION_KEYBINDING,
-			},
+				primary: FOCUS_SESSION_SYNC_ACTION_KEYBINDING
+			}
 		});
 	}
 
@@ -217,24 +271,27 @@ class FocusSessionSyncActionAction extends Action2 {
 registerAction2(FocusSessionSyncActionAction);
 
 class CustomizeNewSessionWelcomeMessageAction extends Action2 {
-
 	constructor() {
 		super({
 			id: 'workbench.action.sessions.customizeWelcomeMessage',
-			title: localize2('sessions.chat.customizeWelcomeMessage', "Customize Welcome Message..."),
+			title: localize2('sessions.chat.customizeWelcomeMessage', 'Customize Welcome Message...'),
 			category: CHAT_CATEGORY,
 			icon: Codicon.edit,
 			precondition: IsSessionsWindowContext,
-			menu: [{
-				id: MenuId.CommandPalette,
-				when: IsSessionsWindowContext,
-			}, {
-				id: Menus.NewSessionWelcome,
-				group: 'navigation',
-			}, {
-				id: Menus.NewSessionWelcomeContext,
-				group: 'navigation',
-			}],
+			menu: [
+				{
+					id: MenuId.CommandPalette,
+					when: IsSessionsWindowContext
+				},
+				{
+					id: Menus.NewSessionWelcome,
+					group: 'navigation'
+				},
+				{
+					id: Menus.NewSessionWelcomeContext,
+					group: 'navigation'
+				}
+			]
 		});
 	}
 
@@ -245,17 +302,17 @@ class CustomizeNewSessionWelcomeMessageAction extends Action2 {
 
 		const namePick: IQuickPickItem = {
 			id: 'name',
-			label: localize('sessions.chat.customizeWelcomeMessage.name', "Name"),
-			description: localize('sessions.chat.customizeWelcomeMessage.nameDescription', "Set the name used in welcome messages"),
+			label: localize('sessions.chat.customizeWelcomeMessage.name', 'Name'),
+			description: localize('sessions.chat.customizeWelcomeMessage.nameDescription', 'Set the name used in welcome messages')
 		};
 		const phrasesPick: IQuickPickItem = {
 			id: 'phrases',
-			label: localize('sessions.chat.customizeWelcomeMessage.phrases', "Phrases"),
-			description: localize('sessions.chat.customizeWelcomeMessage.phrasesDescription', "Add to or replace the welcome phrases"),
+			label: localize('sessions.chat.customizeWelcomeMessage.phrases', 'Phrases'),
+			description: localize('sessions.chat.customizeWelcomeMessage.phrasesDescription', 'Add to or replace the welcome phrases')
 		};
 		const pick = await quickInputService.pick([namePick, phrasesPick], {
-			placeHolder: localize('sessions.chat.customizeWelcomeMessage.placeholder', "Choose what to customize"),
-			anchor,
+			placeHolder: localize('sessions.chat.customizeWelcomeMessage.placeholder', 'Choose what to customize'),
+			anchor
 		});
 		if (pick === namePick) {
 			await this._setWelcomeName(quickInputService, configurationService, anchor);
@@ -268,9 +325,9 @@ class CustomizeNewSessionWelcomeMessageAction extends Action2 {
 		const configuredName = configurationService.getValue<string>(NEW_SESSION_WELCOME_NAME_SETTING).trim();
 		const name = await quickInputService.input({
 			value: configuredName,
-			prompt: localize('sessions.chat.setWelcomeName.prompt', "Enter the name to use in new-session welcome messages"),
-			placeHolder: localize('sessions.chat.setWelcomeName.placeholder', "Leave empty to use your GitHub first name when available"),
-			anchor,
+			prompt: localize('sessions.chat.setWelcomeName.prompt', 'Enter the name to use in new-session welcome messages'),
+			placeHolder: localize('sessions.chat.setWelcomeName.placeholder', 'Leave empty to use your GitHub first name when available'),
+			anchor
 		});
 		if (name === undefined) {
 			return;
@@ -278,28 +335,31 @@ class CustomizeNewSessionWelcomeMessageAction extends Action2 {
 
 		const trimmedName = name.trim();
 		await configurationService.updateValue(NEW_SESSION_WELCOME_NAME_SETTING, trimmedName || undefined, ConfigurationTarget.USER);
-		status(trimmedName
-			? localize('sessions.chat.setWelcomeName.updated', "Welcome name set to {0}.", trimmedName)
-			: localize('sessions.chat.setWelcomeName.cleared', "Welcome name reset to your GitHub first name when available."));
+		status(
+			trimmedName
+				? localize('sessions.chat.setWelcomeName.updated', 'Welcome name set to {0}.', trimmedName)
+				: localize('sessions.chat.setWelcomeName.cleared', 'Welcome name reset to your GitHub first name when available.')
+		);
 	}
 }
 
 registerAction2(CustomizeNewSessionWelcomeMessageAction);
 
 class HideNewSessionWelcomeMessageAction extends Action2 {
-
 	constructor() {
 		super({
 			id: 'workbench.action.sessions.hideWelcomeMessage',
-			title: localize2('sessions.chat.hideWelcomeMessage', "Hide Welcome Message"),
+			title: localize2('sessions.chat.hideWelcomeMessage', 'Hide Welcome Message'),
 			category: CHAT_CATEGORY,
 			icon: Codicon.eyeClosed,
 			precondition: IsSessionsWindowContext,
-			menu: [{
-				id: Menus.NewSessionWelcomeContext,
-				group: 'navigation',
-				order: 1,
-			}],
+			menu: [
+				{
+					id: Menus.NewSessionWelcomeContext,
+					group: 'navigation',
+					order: 1
+				}
+			]
 		});
 	}
 
@@ -312,8 +372,8 @@ registerAction2(HideNewSessionWelcomeMessageAction);
 
 const toggleSessionActivityBarCommand = {
 	id: TOGGLE_SESSION_ACTIVITY_BAR_COMMAND_ID,
-	title: localize('sessionActivityBar', "Session Activity Bar"),
-	toggled: ContextKeyExpr.equals(`config.${SESSION_ACTIVITY_BAR_SETTING}`, true),
+	title: localize('sessionActivityBar', 'Session Activity Bar'),
+	toggled: ContextKeyExpr.equals(`config.${SESSION_ACTIVITY_BAR_SETTING}`, true)
 };
 const toggleSessionActivityBarWhen = ContextKeyExpr.and(IsSessionsWindowContext, DesktopLayoutContext, IsPhoneLayoutContext.negate());
 // The transcript's background menu, for chats in a session.
@@ -321,14 +381,14 @@ MenuRegistry.appendMenuItem(MenuId.ChatContext, {
 	command: toggleSessionActivityBarCommand,
 	group: 'zz_view',
 	order: 1,
-	when: ContextKeyExpr.and(toggleSessionActivityBarWhen, ChatContextKeys.contextMenuIsBackground),
+	when: ContextKeyExpr.and(toggleSessionActivityBarWhen, ChatContextKeys.contextMenuIsBackground)
 });
 // The new-session view's background menu, which only opens on its background.
 MenuRegistry.appendMenuItem(Menus.SessionChatBackgroundContext, {
 	command: toggleSessionActivityBarCommand,
 	group: 'zz_view',
 	order: 1,
-	when: toggleSessionActivityBarWhen,
+	when: toggleSessionActivityBarWhen
 });
 
 // register actions
@@ -378,22 +438,31 @@ Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Configuration).regis
 			scope: ConfigurationScope.APPLICATION,
 			tags: ['experimental'],
 			experiment: { mode: 'auto' },
-			description: localize('chat.agentSessions.responseSelectionMenu.enabled', "Controls whether an action menu with Ask in a Side Chat, Quote, and Copy appears when selecting assistant response text in the Agents Window."),
+			description: localize(
+				'chat.agentSessions.responseSelectionMenu.enabled',
+				'Controls whether an action menu with Ask in a Side Chat, Quote, and Copy appears when selecting assistant response text in the Agents Window.'
+			)
 		},
 		[SESSION_ARCHIVE_NUDGE_SETTING]: {
 			type: 'boolean',
 			default: true,
 			scope: ConfigurationScope.APPLICATION,
-			description: localize('chat.agentSessions.archiveNudge.enabled', "Suggests archiving an inactive session in a chat when all GitHub pull requests associated with that chat have merged. Dismissing the suggestion hides it for that session until it is archived or deleted."),
+			description: localize(
+				'chat.agentSessions.archiveNudge.enabled',
+				'Suggests archiving an inactive session in a chat when all GitHub pull requests associated with that chat have merged. Dismissing the suggestion hides it for that session until it is archived or deleted.'
+			),
 			tags: ['experimental'],
-			experiment: { mode: 'auto' },
+			experiment: { mode: 'auto' }
 		},
 		[COMPARE_AGENTS_ENABLED_SETTING]: {
 			type: 'boolean',
 			default: true,
 			scope: ConfigurationScope.APPLICATION,
-			description: localize('sessions.chat.compareAgents.enabled', "Controls whether the Compare Models action is shown in the model picker for eligible new Agent sessions."),
-			experiment: { mode: 'auto' },
+			description: localize(
+				'sessions.chat.compareAgents.enabled',
+				'Controls whether the Compare Models action is shown in the model picker for eligible new Agent sessions.'
+			),
+			experiment: { mode: 'auto' }
 		},
 		[COMPARE_AGENTS_TOOLS_ENABLED_SETTING]: {
 			type: 'boolean',
@@ -401,43 +470,61 @@ Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Configuration).regis
 			scope: ConfigurationScope.APPLICATION,
 			tags: ['experimental'],
 			experiment: { mode: 'auto' },
-			markdownDescription: localize('sessions.chat.compareAgents.tools.enabled', "Enable experimental tools for agents to discover models, launch comparisons, and read comparison results and conversation references. Requires `#sessions.chat.compareAgents.enabled#`. Disabling these tools does not affect manual comparisons or existing Judge and Synthesizer tools."),
+			markdownDescription: localize(
+				'sessions.chat.compareAgents.tools.enabled',
+				'Enable experimental tools for agents to discover models, launch comparisons, and read comparison results and conversation references. Requires `#sessions.chat.compareAgents.enabled#`. Disabling these tools does not affect manual comparisons or existing Judge and Synthesizer tools.'
+			)
 		},
 		[HIDE_INACTIVE_COMPARISON_INPUTS_SETTING]: {
 			type: 'boolean',
 			default: false,
 			scope: ConfigurationScope.APPLICATION,
-			description: localize('sessions.chat.compareAgents.hideInactiveInputs', "When enabled, hides the chat input in inactive panes when three or more parallel comparison attempts are shown in a grid. This behavior is disabled when screen-reader optimized mode is active."),
-			tags: ['experimental'],
+			description: localize(
+				'sessions.chat.compareAgents.hideInactiveInputs',
+				'When enabled, hides the chat input in inactive panes when three or more parallel comparison attempts are shown in a grid. This behavior is disabled when screen-reader optimized mode is active.'
+			),
+			tags: ['experimental']
 		},
 		[COMPARE_AGENTS_SHOW_PICKER_HINT_SETTING]: {
 			type: 'boolean',
 			default: false,
 			scope: ConfigurationScope.APPLICATION,
-			markdownDescription: localize('sessions.chat.compareAgents.showPickerHint', "Show the experimental Send Query to Multiple Models action at the bottom of the model picker until comparison setup is first opened. Requires `#sessions.chat.compareAgents.enabled#`."),
+			markdownDescription: localize(
+				'sessions.chat.compareAgents.showPickerHint',
+				'Show the experimental Send Query to Multiple Models action at the bottom of the model picker until comparison setup is first opened. Requires `#sessions.chat.compareAgents.enabled#`.'
+			),
 			tags: ['experimental'],
-			experiment: { mode: 'auto' },
+			experiment: { mode: 'auto' }
 		},
 		[COMPARE_AGENTS_SHOW_SPOTLIGHT_SETTING]: {
 			type: 'boolean',
 			default: false,
 			scope: ConfigurationScope.APPLICATION,
-			markdownDescription: localize('sessions.chat.compareAgents.showSpotlight', "Show a one-time spotlight on Compare Models when an eligible model picker opens, introducing parallel models and agent harnesses, with an optional judge and synthesis where available. Does not appear if comparison setup has already been opened. Requires `#sessions.chat.compareAgents.enabled#` and `#onboarding.enabled#`."),
+			markdownDescription: localize(
+				'sessions.chat.compareAgents.showSpotlight',
+				'Show a one-time spotlight on Compare Models when an eligible model picker opens, introducing parallel models and agent harnesses, with an optional judge and synthesis where available. Does not appear if comparison setup has already been opened. Requires `#sessions.chat.compareAgents.enabled#` and `#onboarding.enabled#`.'
+			),
 			tags: ['experimental'],
-			experiment: { mode: 'auto' },
+			experiment: { mode: 'auto' }
 		},
 		[COMPARE_AGENTS_OPEN_IN_GRID_SETTING]: {
 			type: 'boolean',
 			default: true,
 			scope: ConfigurationScope.APPLICATION,
-			description: localize('sessions.chat.compareAgents.openInGrid', "Automatically opens comparison attempts in a grid when they start. When disabled, the attempts start in the background; select their comparison group to open the grid."),
-			tags: ['experimental'],
+			description: localize(
+				'sessions.chat.compareAgents.openInGrid',
+				'Automatically opens comparison attempts in a grid when they start. When disabled, the attempts start in the background; select their comparison group to open the grid.'
+			),
+			tags: ['experimental']
 		},
 		[AGENT_SESSIONS_SCOPED_INPUT_HISTORY_SETTING]: {
 			type: 'boolean',
 			default: true,
 			scope: ConfigurationScope.APPLICATION,
-			description: localize('chat.agentSessions.scopedInputHistory', "Controls whether chat input history in the Agents Window is scoped to the current session. Disable this to use shared input history across sessions."),
+			description: localize(
+				'chat.agentSessions.scopedInputHistory',
+				'Controls whether chat input history in the Agents Window is scoped to the current session. Disable this to use shared input history across sessions.'
+			)
 		},
 		[WORKSPACE_OPT_OUT_SETTING]: sessionsListConfigurationProperties[WORKSPACE_OPT_OUT_SETTING],
 		[ENVIRONMENT_PICKER_SETTING]: sessionsListConfigurationProperties[ENVIRONMENT_PICKER_SETTING],
@@ -447,6 +534,6 @@ Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Configuration).regis
 		[NEW_SESSION_WELCOME_PHRASES_SETTING]: sessionsListConfigurationProperties[NEW_SESSION_WELCOME_PHRASES_SETTING],
 		[NEW_SESSION_WELCOME_GRAPHIC_SETTING]: sessionsListConfigurationProperties[NEW_SESSION_WELCOME_GRAPHIC_SETTING],
 		[NEW_SESSION_WELCOME_NAME_SETTING]: sessionsListConfigurationProperties[NEW_SESSION_WELCOME_NAME_SETTING],
-		[NEW_SESSION_WELCOME_MESSAGES_SETTING]: sessionsListConfigurationProperties[NEW_SESSION_WELCOME_MESSAGES_SETTING],
-	},
+		[NEW_SESSION_WELCOME_MESSAGES_SETTING]: sessionsListConfigurationProperties[NEW_SESSION_WELCOME_MESSAGES_SETTING]
+	}
 });

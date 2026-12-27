@@ -41,7 +41,7 @@ export interface IModelPickerComparison {
 		modelId: string,
 		configuration: Readonly<Record<string, string | number | boolean | null>>,
 		label: string,
-		baseConfiguration?: Readonly<Record<string, string | number | boolean | null>>,
+		baseConfiguration?: Readonly<Record<string, string | number | boolean | null>>
 	): void;
 	removeVariant(modelId: string, index: number): void;
 	/** Reconciles draft and committed variants after a selected model's persisted base configuration changes. */

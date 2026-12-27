@@ -22,11 +22,19 @@ import { OvertypingCapturer } from '../../suggest/browser/suggestOvertypingCaptu
 import { ILabelService } from '../../../../platform/label/common/label.js';
 import { IWorkspaceContextService } from '../../../../platform/workspace/common/workspace.js';
 import { Choice, Marker, Placeholder, SnippetParser, Text, TextmateSnippet, Variable } from './snippetParser.js';
-import { ClipboardBasedVariableResolver, CommentBasedVariableResolver, CompositeSnippetVariableResolver, ModelBasedVariableResolver, RandomBasedVariableResolver, SelectionBasedVariableResolver, TimeBasedVariableResolver, WorkspaceBasedVariableResolver } from './snippetVariables.js';
+import {
+	ClipboardBasedVariableResolver,
+	CommentBasedVariableResolver,
+	CompositeSnippetVariableResolver,
+	ModelBasedVariableResolver,
+	RandomBasedVariableResolver,
+	SelectionBasedVariableResolver,
+	TimeBasedVariableResolver,
+	WorkspaceBasedVariableResolver
+} from './snippetVariables.js';
 import { EditSources, TextModelEditSource } from '../../../common/textModelEditSource.js';
 
 export class OneSnippet {
-
 	private _placeholderDecorations?: Map<Placeholder, string>;
 	private _placeholderGroups: Placeholder[][];
 	private _offset: number = -1;
@@ -34,10 +42,26 @@ export class OneSnippet {
 	_nestingLevel: number = 1;
 
 	private static readonly _decor = {
-		active: ModelDecorationOptions.register({ description: 'snippet-placeholder-1', stickiness: TrackedRangeStickiness.AlwaysGrowsWhenTypingAtEdges, className: 'snippet-placeholder' }),
-		inactive: ModelDecorationOptions.register({ description: 'snippet-placeholder-2', stickiness: TrackedRangeStickiness.NeverGrowsWhenTypingAtEdges, className: 'snippet-placeholder' }),
-		activeFinal: ModelDecorationOptions.register({ description: 'snippet-placeholder-3', stickiness: TrackedRangeStickiness.NeverGrowsWhenTypingAtEdges, className: 'finish-snippet-placeholder' }),
-		inactiveFinal: ModelDecorationOptions.register({ description: 'snippet-placeholder-4', stickiness: TrackedRangeStickiness.NeverGrowsWhenTypingAtEdges, className: 'finish-snippet-placeholder' }),
+		active: ModelDecorationOptions.register({
+			description: 'snippet-placeholder-1',
+			stickiness: TrackedRangeStickiness.AlwaysGrowsWhenTypingAtEdges,
+			className: 'snippet-placeholder'
+		}),
+		inactive: ModelDecorationOptions.register({
+			description: 'snippet-placeholder-2',
+			stickiness: TrackedRangeStickiness.NeverGrowsWhenTypingAtEdges,
+			className: 'snippet-placeholder'
+		}),
+		activeFinal: ModelDecorationOptions.register({
+			description: 'snippet-placeholder-3',
+			stickiness: TrackedRangeStickiness.NeverGrowsWhenTypingAtEdges,
+			className: 'finish-snippet-placeholder'
+		}),
+		inactiveFinal: ModelDecorationOptions.register({
+			description: 'snippet-placeholder-4',
+			stickiness: TrackedRangeStickiness.NeverGrowsWhenTypingAtEdges,
+			className: 'finish-snippet-placeholder'
+		})
 	};
 
 	constructor(
@@ -61,7 +85,6 @@ export class OneSnippet {
 	}
 
 	private _initDecorations(): void {
-
 		if (this._offset === -1) {
 			throw new Error(`Snippet not initialized!`);
 		}
@@ -122,25 +145,21 @@ export class OneSnippet {
 			if (operations.length > 0) {
 				this._editor.executeEdits('snippet.placeholderTransform', operations);
 			}
-
 		}
 
 		let couldSkipThisPlaceholder = false;
 		if (fwd === true && this._placeholderGroupsIdx < this._placeholderGroups.length - 1) {
 			this._placeholderGroupsIdx += 1;
 			couldSkipThisPlaceholder = true;
-
 		} else if (fwd === false && this._placeholderGroupsIdx > 0) {
 			this._placeholderGroupsIdx -= 1;
 			couldSkipThisPlaceholder = true;
-
 		} else {
 			// the selection of the current placeholder might
 			// not acurate any more -> simply restore it
 		}
 
 		const newSelections = model.changeDecorations(accessor => {
-
 			const activePlaceholders = new Set<Placeholder>();
 
 			// change stickiness to always grow when typing at its edges
@@ -186,7 +205,7 @@ export class OneSnippet {
 			return selections;
 		});
 
-		return !couldSkipThisPlaceholder ? newSelections ?? [] : this.move(fwd);
+		return !couldSkipThisPlaceholder ? (newSelections ?? []) : this.move(fwd);
 	}
 
 	private _hasPlaceholderBeenCollapsed(placeholder: Placeholder): boolean {
@@ -304,12 +323,10 @@ export class OneSnippet {
 	}
 
 	merge(others: OneSnippet[]): void {
-
 		const model = this._editor.getModel();
 		this._nestingLevel *= 10;
 
 		this._editor.changeDecorations(accessor => {
-
 			// For each active placeholder take one snippet and merge it
 			// in that the placeholder (can be many for `$1foo$1foo`). Because
 			// everything is sorted by editor selection we can simply remove
@@ -326,9 +343,9 @@ export class OneSnippet {
 
 				for (const nestedPlaceholder of nested._snippet.placeholderInfo.all) {
 					if (nestedPlaceholder.isFinalTabstop) {
-						nestedPlaceholder.index = placeholder.index + ((indexLastPlaceholder + 1) / this._nestingLevel);
+						nestedPlaceholder.index = placeholder.index + (indexLastPlaceholder + 1) / this._nestingLevel;
 					} else {
-						nestedPlaceholder.index = placeholder.index + (nestedPlaceholder.index / this._nestingLevel);
+						nestedPlaceholder.index = placeholder.index + nestedPlaceholder.index / this._nestingLevel;
 					}
 				}
 				this._snippet.replace(placeholder, nested._snippet.children);
@@ -423,7 +440,6 @@ export interface ISnippetEdit {
 }
 
 export class SnippetSession {
-
 	static adjustWhitespace(model: ITextModel, position: IPosition, adjustIndentation: boolean, snippet: TextmateSnippet, filter?: Set<Marker>): string {
 		const line = model.getLineContent(position.lineNumber);
 		const lineLeadingWhitespace = getLeadingWhitespace(line, 0, position.column - 1);
@@ -453,7 +469,6 @@ export class SnippetSession {
 				if (offset === 0) {
 					// snippet start
 					lines[0] = model.normalizeIndentation(lines[0]);
-
 				} else {
 					// check if text start is after a linebreak
 					snippetTextString = snippetTextString ?? snippet.toString();
@@ -493,16 +508,22 @@ export class SnippetSession {
 				endColumn: positionColumnAfter
 			});
 
-			selection = Selection.createWithDirection(
-				range.startLineNumber, range.startColumn,
-				range.endLineNumber, range.endColumn,
-				selection.getDirection()
-			);
+			selection = Selection.createWithDirection(range.startLineNumber, range.startColumn, range.endLineNumber, range.endColumn, selection.getDirection());
 		}
 		return selection;
 	}
 
-	static createEditsAndSnippetsFromSelections(editor: IActiveCodeEditor, template: string, overwriteBefore: number, overwriteAfter: number, enforceFinalTabstop: boolean, adjustWhitespace: boolean, clipboardText: string | undefined, overtypingCapturer: OvertypingCapturer | undefined, languageConfigurationService: ILanguageConfigurationService): { edits: IIdentifiedSingleEditOperation[]; snippets: OneSnippet[] } {
+	static createEditsAndSnippetsFromSelections(
+		editor: IActiveCodeEditor,
+		template: string,
+		overwriteBefore: number,
+		overwriteAfter: number,
+		enforceFinalTabstop: boolean,
+		adjustWhitespace: boolean,
+		clipboardText: string | undefined,
+		overtypingCapturer: OvertypingCapturer | undefined,
+		languageConfigurationService: ILanguageConfigurationService
+	): { edits: IIdentifiedSingleEditOperation[]; snippets: OneSnippet[] } {
 		const edits: IIdentifiedSingleEditOperation[] = [];
 		const snippets: OneSnippet[] = [];
 
@@ -529,12 +550,12 @@ export class SnippetSession {
 		// the original index. that allows you to create correct
 		// offset-based selection logic without changing the
 		// primary selection
-		const indexedSelections = editor.getSelections()
+		const indexedSelections = editor
+			.getSelections()
 			.map((selection, idx) => ({ selection, idx }))
 			.sort((a, b) => Range.compareRangesUsingStarts(a.selection, b.selection));
 
 		for (const { selection, idx } of indexedSelections) {
-
 			// extend selection with the `overwriteBefore` and `overwriteAfter` and then
 			// compare if this matches the extensions of the primary selection
 			let extensionBefore = SnippetSession.adjustSelection(model, selection, overwriteBefore, 0);
@@ -559,20 +580,28 @@ export class SnippetSession {
 			// cursor and the leading whitespace is different
 			const start = snippetSelection.getStartPosition();
 			const snippetLineLeadingWhitespace = SnippetSession.adjustWhitespace(
-				model, start,
+				model,
+				start,
 				adjustWhitespace || (idx > 0 && firstLineFirstNonWhitespace !== model.getLineFirstNonWhitespaceColumn(selection.positionLineNumber)),
-				snippet,
+				snippet
 			);
 
-			snippet.resolveVariables(new CompositeSnippetVariableResolver([
-				modelBasedVariableResolver,
-				new ClipboardBasedVariableResolver(readClipboardText, idx, indexedSelections.length, editor.getOption(EditorOption.multiCursorPaste) === 'spread'),
-				new SelectionBasedVariableResolver(model, selection, idx, overtypingCapturer),
-				new CommentBasedVariableResolver(model, selection, languageConfigurationService),
-				new TimeBasedVariableResolver,
-				new WorkspaceBasedVariableResolver(workspaceService),
-				new RandomBasedVariableResolver,
-			]));
+			snippet.resolveVariables(
+				new CompositeSnippetVariableResolver([
+					modelBasedVariableResolver,
+					new ClipboardBasedVariableResolver(
+						readClipboardText,
+						idx,
+						indexedSelections.length,
+						editor.getOption(EditorOption.multiCursorPaste) === 'spread'
+					),
+					new SelectionBasedVariableResolver(model, selection, idx, overtypingCapturer),
+					new CommentBasedVariableResolver(model, selection, languageConfigurationService),
+					new TimeBasedVariableResolver(),
+					new WorkspaceBasedVariableResolver(workspaceService),
+					new RandomBasedVariableResolver()
+				])
+			);
 
 			// store snippets with the index of their originating selection.
 			// that ensures the primary cursor stays primary despite not being
@@ -586,8 +615,15 @@ export class SnippetSession {
 		return { edits, snippets };
 	}
 
-	static createEditsAndSnippetsFromEdits(editor: IActiveCodeEditor, snippetEdits: ISnippetEdit[], enforceFinalTabstop: boolean, adjustWhitespace: boolean, clipboardText: string | undefined, overtypingCapturer: OvertypingCapturer | undefined, languageConfigurationService: ILanguageConfigurationService): { edits: IIdentifiedSingleEditOperation[]; snippets: OneSnippet[] } {
-
+	static createEditsAndSnippetsFromEdits(
+		editor: IActiveCodeEditor,
+		snippetEdits: ISnippetEdit[],
+		enforceFinalTabstop: boolean,
+		adjustWhitespace: boolean,
+		clipboardText: string | undefined,
+		overtypingCapturer: OvertypingCapturer | undefined,
+		languageConfigurationService: ILanguageConfigurationService
+	): { edits: IIdentifiedSingleEditOperation[]; snippets: OneSnippet[] } {
 		if (!editor.hasModel() || snippetEdits.length === 0) {
 			return { edits: [], snippets: [] };
 		}
@@ -599,20 +635,23 @@ export class SnippetSession {
 		const snippet = new TextmateSnippet();
 
 		const modelBasedVariableResolver = editor.invokeWithinContext(accessor => new ModelBasedVariableResolver(accessor.get(ILabelService), model));
-		const timeBasedVariableResolver = new TimeBasedVariableResolver;
-		const workspaceBasedVariableResolver = new WorkspaceBasedVariableResolver(editor.invokeWithinContext(accessor => accessor.get(IWorkspaceContextService)));
-		const randomBasedVariableResolver = new RandomBasedVariableResolver;
+		const timeBasedVariableResolver = new TimeBasedVariableResolver();
+		const workspaceBasedVariableResolver = new WorkspaceBasedVariableResolver(
+			editor.invokeWithinContext(accessor => accessor.get(IWorkspaceContextService))
+		);
+		const randomBasedVariableResolver = new RandomBasedVariableResolver();
 		const readClipboardText = () => clipboardText;
 		const clipboardSpread = editor.getOption(EditorOption.multiCursorPaste) === 'spread';
 
 		// keep caller's original index so $CURSOR_INDEX/$CURSOR_NUMBER reflect input order, not range-sorted order
-		const indexedSnippetEdits = snippetEdits
-			.map((edit, idx) => ({ edit, idx }))
-			.sort((a, b) => Range.compareRangesUsingStarts(a.edit.range, b.edit.range));
+		const indexedSnippetEdits = snippetEdits.map((edit, idx) => ({ edit, idx })).sort((a, b) => Range.compareRangesUsingStarts(a.edit.range, b.edit.range));
 
 		let offset = 0;
 		for (let i = 0; i < indexedSnippetEdits.length; i++) {
-			const { edit: { range, template, keepWhitespace }, idx } = indexedSnippetEdits[i];
+			const {
+				edit: { range, template, keepWhitespace },
+				idx
+			} = indexedSnippetEdits[i];
 
 			// gaps between snippet edits are appended as text nodes. this
 			// ensures placeholder-offsets are later correct
@@ -636,7 +675,13 @@ export class SnippetSession {
 			});
 
 			const newNodes = parser.parseFragment(template, snippet);
-			SnippetSession.adjustWhitespace(model, range.getStartPosition(), keepWhitespace !== undefined ? !keepWhitespace : adjustWhitespace, snippet, new Set(newNodes));
+			SnippetSession.adjustWhitespace(
+				model,
+				range.getStartPosition(),
+				keepWhitespace !== undefined ? !keepWhitespace : adjustWhitespace,
+				snippet,
+				new Set(newNodes)
+			);
 
 			const editSelection = Selection.fromRange(range, SelectionDirection.LTR);
 			const editResolver = new CompositeSnippetVariableResolver([
@@ -646,7 +691,7 @@ export class SnippetSession {
 				new CommentBasedVariableResolver(model, editSelection, languageConfigurationService),
 				timeBasedVariableResolver,
 				workspaceBasedVariableResolver,
-				randomBasedVariableResolver,
+				randomBasedVariableResolver
 			]);
 
 			snippet.walk(marker => {
@@ -684,7 +729,7 @@ export class SnippetSession {
 		private readonly _template: string | ISnippetEdit[],
 		private readonly _options: ISnippetSessionInsertOptions = _defaultOptions,
 		@ILanguageConfigurationService private readonly _languageConfigurationService: ILanguageConfigurationService
-	) { }
+	) {}
 
 	dispose(): void {
 		dispose(this._snippets);
@@ -700,9 +745,28 @@ export class SnippetSession {
 		}
 
 		// make insert edit and start with first selections
-		const { edits, snippets } = typeof this._template === 'string'
-			? SnippetSession.createEditsAndSnippetsFromSelections(this._editor, this._template, this._options.overwriteBefore, this._options.overwriteAfter, false, this._options.adjustWhitespace, this._options.clipboardText, this._options.overtypingCapturer, this._languageConfigurationService)
-			: SnippetSession.createEditsAndSnippetsFromEdits(this._editor, this._template, false, this._options.adjustWhitespace, this._options.clipboardText, this._options.overtypingCapturer, this._languageConfigurationService);
+		const { edits, snippets } =
+			typeof this._template === 'string'
+				? SnippetSession.createEditsAndSnippetsFromSelections(
+						this._editor,
+						this._template,
+						this._options.overwriteBefore,
+						this._options.overwriteAfter,
+						false,
+						this._options.adjustWhitespace,
+						this._options.clipboardText,
+						this._options.overtypingCapturer,
+						this._languageConfigurationService
+					)
+				: SnippetSession.createEditsAndSnippetsFromEdits(
+						this._editor,
+						this._template,
+						false,
+						this._options.adjustWhitespace,
+						this._options.clipboardText,
+						this._options.overtypingCapturer,
+						this._languageConfigurationService
+					);
 
 		this._snippets = snippets;
 
@@ -718,8 +782,7 @@ export class SnippetSession {
 			if (this._snippets[0].hasPlaceholder) {
 				return this._move(true);
 			} else {
-				return undoEdits
-					.map(edit => Selection.fromPositions(edit.range.getEndPosition()));
+				return undoEdits.map(edit => Selection.fromPositions(edit.range.getEndPosition()));
 			}
 		});
 		this._editor.revealRange(this._editor.getSelections()[0]);
@@ -730,7 +793,17 @@ export class SnippetSession {
 			return;
 		}
 		this._templateMerges.push([this._snippets[0]._nestingLevel, this._snippets[0]._placeholderGroupsIdx, template]);
-		const { edits, snippets } = SnippetSession.createEditsAndSnippetsFromSelections(this._editor, template, options.overwriteBefore, options.overwriteAfter, true, options.adjustWhitespace, options.clipboardText, options.overtypingCapturer, this._languageConfigurationService);
+		const { edits, snippets } = SnippetSession.createEditsAndSnippetsFromSelections(
+			this._editor,
+			template,
+			options.overwriteBefore,
+			options.overwriteAfter,
+			true,
+			options.adjustWhitespace,
+			options.clipboardText,
+			options.overtypingCapturer,
+			this._languageConfigurationService
+		);
 
 		this._editor.executeEdits('snippet', edits, _undoEdits => {
 			// Sometimes, the text buffer will remove automatic whitespace when doing any edits,
@@ -810,7 +883,6 @@ export class SnippetSession {
 	}
 
 	isSelectionWithinPlaceholders(): boolean {
-
 		if (!this.hasPlaceholder) {
 			return false;
 		}
@@ -825,7 +897,6 @@ export class SnippetSession {
 
 		const allPossibleSelections = new Map<number, Range[]>();
 		for (const snippet of this._snippets) {
-
 			const possibleSelections = snippet.computePossibleSelections();
 
 			// for the first snippet find the placeholder (and its ranges)

@@ -22,7 +22,7 @@ export const AgentMergeConfigKey = {
 	ResolveConflicts: 'agentMerge.resolveConflicts',
 	MergePullRequest: 'agentMerge.mergePullRequest',
 	MergeMethod: 'agentMerge.mergeMethod',
-	ReplyAttribution: 'agentMerge.replyAttribution',
+	ReplyAttribution: 'agentMerge.replyAttribution'
 } as const;
 
 export const AgentMergeSettingId = {
@@ -32,7 +32,7 @@ export const AgentMergeSettingId = {
 	ResolveConflicts: 'chat.agentMerge.resolveConflicts',
 	MergePullRequest: 'chat.agentMerge.mergePullRequest',
 	MergeMethod: 'chat.agentMerge.mergeMethod',
-	ReplyAttribution: 'chat.agentMerge.replyAttribution',
+	ReplyAttribution: 'chat.agentMerge.replyAttribution'
 } as const;
 
 /**
@@ -180,41 +180,41 @@ export type AgentMergeRequiredChecks =
 export const agentMergeRootConfigSchema = createSchema({
 	[AgentMergeConfigKey.Enabled]: schemaProperty<boolean>({
 		type: 'boolean',
-		title: localize('agentMerge.config.enabled', "Agent Merge"),
-		default: false,
+		title: localize('agentMerge.config.enabled', 'Agent Merge'),
+		default: false
 	}),
 	[AgentMergeConfigKey.AddressReviews]: schemaProperty<boolean>({
 		type: 'boolean',
-		title: localize('agentMerge.config.addressReviews', "Address Reviews"),
-		default: true,
+		title: localize('agentMerge.config.addressReviews', 'Address Reviews'),
+		default: true
 	}),
 	[AgentMergeConfigKey.FixCI]: schemaProperty<boolean>({
 		type: 'boolean',
-		title: localize('agentMerge.config.fixCI', "Fix CI Failures"),
-		default: true,
+		title: localize('agentMerge.config.fixCI', 'Fix CI Failures'),
+		default: true
 	}),
 	[AgentMergeConfigKey.ResolveConflicts]: schemaProperty<boolean>({
 		type: 'boolean',
-		title: localize('agentMerge.config.resolveConflicts', "Resolve Conflicts"),
-		default: true,
+		title: localize('agentMerge.config.resolveConflicts', 'Resolve Conflicts'),
+		default: true
 	}),
 	[AgentMergeConfigKey.MergePullRequest]: schemaProperty<AgentMergeMergePullRequest>({
 		type: 'string',
-		title: localize('agentMerge.config.mergePullRequest', "Merge Pull Request"),
+		title: localize('agentMerge.config.mergePullRequest', 'Merge Pull Request'),
 		enum: ['always', 'ifUnchanged', 'never'],
-		default: 'never',
+		default: 'never'
 	}),
 	[AgentMergeConfigKey.MergeMethod]: schemaProperty<AgentMergeMethod>({
 		type: 'string',
-		title: localize('agentMerge.config.mergeMethod', "Merge Method"),
+		title: localize('agentMerge.config.mergeMethod', 'Merge Method'),
 		enum: ['auto', 'squash', 'merge', 'rebase'],
-		default: 'auto',
+		default: 'auto'
 	}),
 	[AgentMergeConfigKey.ReplyAttribution]: schemaProperty<boolean>({
 		type: 'boolean',
-		title: localize('agentMerge.config.replyAttribution', "Reply Attribution"),
-		default: true,
-	}),
+		title: localize('agentMerge.config.replyAttribution', 'Reply Attribution'),
+		default: true
+	})
 });
 
 export const defaultAgentMergeConfiguration: AgentMergeConfiguration = {
@@ -223,7 +223,7 @@ export const defaultAgentMergeConfiguration: AgentMergeConfiguration = {
 	resolveConflicts: true,
 	mergePullRequest: 'never',
 	mergeMethod: 'auto',
-	replyAttribution: true,
+	replyAttribution: true
 };
 
 export type AgentMergeGateResult =
@@ -262,7 +262,7 @@ const mergeableStates = new Set(['CLEAN', 'HAS_HOOKS', 'UNSTABLE']);
 export function resolveAgentMergeConfiguration(defaults: AgentMergeConfiguration, overrides: AgentMergeSessionOverrides | undefined): AgentMergeConfiguration {
 	return {
 		...defaults,
-		...overrides,
+		...overrides
 	};
 }
 
@@ -271,7 +271,10 @@ export function resolveAgentMergeConfiguration(defaults: AgentMergeConfiguration
  * allows. `auto` prefers squash, then a merge commit, then rebase; an
  * explicitly configured method is only used when the repository permits it.
  */
-export function resolveMergeMethod(configured: AgentMergeMethod, allowed: readonly ('MERGE' | 'SQUASH' | 'REBASE')[]): 'MERGE' | 'SQUASH' | 'REBASE' | undefined {
+export function resolveMergeMethod(
+	configured: AgentMergeMethod,
+	allowed: readonly ('MERGE' | 'SQUASH' | 'REBASE')[]
+): 'MERGE' | 'SQUASH' | 'REBASE' | undefined {
 	if (configured !== 'auto') {
 		const method = configured.toUpperCase() as 'MERGE' | 'SQUASH' | 'REBASE';
 		return allowed.includes(method) ? method : undefined;
@@ -295,101 +298,146 @@ export interface AgentMergeDisableReason {
 export const agentMergeDisableReasons = {
 	sessionArchived: (): AgentMergeDisableReason => ({
 		log: 'the session was archived',
-		notice: localize('agentMerge.disabled.sessionArchived', "Agent Merge was disabled because this session was archived."),
+		notice: localize('agentMerge.disabled.sessionArchived', 'Agent Merge was disabled because this session was archived.')
 	}),
 	branchChanged: (from: string, to: string): AgentMergeDisableReason => ({
 		log: `branch changed from ${from} to ${to}`,
 		notice: localize(
 			'agentMerge.disabled.branchChanged',
-			"Agent Merge was disabled because the checked-out branch changed from {0} to {1}. To resume, check out the branch you want to monitor and enable Agent Merge again.",
+			'Agent Merge was disabled because the checked-out branch changed from {0} to {1}. To resume, check out the branch you want to monitor and enable Agent Merge again.',
 			appendEscapedMarkdownInlineCode(from),
 			appendEscapedMarkdownInlineCode(to)
-		),
+		)
 	}),
 	branchUnavailable: (expected: string): AgentMergeDisableReason => ({
 		log: `the checked-out branch could not be confirmed while refreshing pull request state; expected ${expected}`,
-		notice: localize('agentMerge.disabled.branchUnavailable', "Agent Merge was disabled because it could not confirm that {0} is still checked out. To resume, check out the branch you want to monitor and enable Agent Merge again.", appendEscapedMarkdownInlineCode(expected)),
+		notice: localize(
+			'agentMerge.disabled.branchUnavailable',
+			'Agent Merge was disabled because it could not confirm that {0} is still checked out. To resume, check out the branch you want to monitor and enable Agent Merge again.',
+			appendEscapedMarkdownInlineCode(expected)
+		)
 	}),
 	differentPullRequest: (): AgentMergeDisableReason => ({
 		log: 'the session became associated with a different pull request',
-		notice: localize('agentMerge.disabled.differentPullRequest', "Agent Merge was disabled because this session became associated with a different pull request."),
+		notice: localize(
+			'agentMerge.disabled.differentPullRequest',
+			'Agent Merge was disabled because this session became associated with a different pull request.'
+		)
 	}),
 	invalidPullRequestUrl: (): AgentMergeDisableReason => ({
 		log: 'the associated pull request URL is invalid',
-		notice: localize('agentMerge.disabled.invalidPullRequestUrl', "Agent Merge was disabled because the associated pull request URL is invalid."),
+		notice: localize('agentMerge.disabled.invalidPullRequestUrl', 'Agent Merge was disabled because the associated pull request URL is invalid.')
 	}),
 	differentGitHubHost: (): AgentMergeDisableReason => ({
 		log: 'the bound pull request belongs to a different GitHub host than the signed-in account',
-		notice: localize('agentMerge.disabled.differentGitHubHost', "Agent Merge was disabled because its pull request belongs to a different GitHub host than the signed-in account."),
+		notice: localize(
+			'agentMerge.disabled.differentGitHubHost',
+			'Agent Merge was disabled because its pull request belongs to a different GitHub host than the signed-in account.'
+		)
 	}),
 	indeterminate: (minutes: number, reason: string): AgentMergeDisableReason => ({
 		log: `the pull request state could not be evaluated for ${minutes} minutes: ${reason}`,
-		notice: localize('agentMerge.disabled.indeterminate', "Agent Merge was disabled because its pull request state could not be evaluated for {0} minutes.", minutes),
+		notice: localize(
+			'agentMerge.disabled.indeterminate',
+			'Agent Merge was disabled because its pull request state could not be evaluated for {0} minutes.',
+			minutes
+		)
 	}),
 	pullRequestClosed: (): AgentMergeDisableReason => ({
 		log: 'the pull request was closed without merging',
-		notice: localize('agentMerge.disabled.pullRequestClosed', "Agent Merge was disabled because its pull request was closed without merging."),
+		notice: localize('agentMerge.disabled.pullRequestClosed', 'Agent Merge was disabled because its pull request was closed without merging.')
 	}),
 	pullRequestAlreadyMerged: (pullRequestNumber: number, pullRequestUrl: string): AgentMergeDisableReason => ({
 		log: 'the pull request was already merged',
-		notice: localize('agentMerge.disabled.pullRequestAlreadyMerged', "Pull request [#{0}]({1}) was merged. Agent Merge is now disabled.", pullRequestNumber, pullRequestUrl),
+		notice: localize(
+			'agentMerge.disabled.pullRequestAlreadyMerged',
+			'Pull request [#{0}]({1}) was merged. Agent Merge is now disabled.',
+			pullRequestNumber,
+			pullRequestUrl
+		)
 	}),
 	folderWithoutChat: (): AgentMergeDisableReason => ({
 		log: 'no chat of the session works in the folder any more',
-		notice: localize('agentMerge.disabled.folderWithoutChat', "Agent Merge was disabled for a folder because no chat in this session works in it any more."),
+		notice: localize('agentMerge.disabled.folderWithoutChat', 'Agent Merge was disabled for a folder because no chat in this session works in it any more.')
 	}),
 	repairBudgetExhausted: (): AgentMergeDisableReason => ({
 		log: 'the same pull request blockers remained after repeated repair attempts',
-		notice: localize('agentMerge.disabled.repairBudgetExhausted', "Agent Merge was disabled because the same pull request blockers remained after repeated repair attempts."),
+		notice: localize(
+			'agentMerge.disabled.repairBudgetExhausted',
+			'Agent Merge was disabled because the same pull request blockers remained after repeated repair attempts.'
+		)
 	}),
 	repairWithoutProgress: (attempts: number): AgentMergeDisableReason => ({
 		log: `${attempts} repair attempts in a row made no progress`,
-		notice: localize('agentMerge.disabled.repairWithoutProgress', "Agent Merge was disabled because {0} repair attempts in a row made no progress on the pull request.", attempts),
+		notice: localize(
+			'agentMerge.disabled.repairWithoutProgress',
+			'Agent Merge was disabled because {0} repair attempts in a row made no progress on the pull request.',
+			attempts
+		)
 	}),
 	repairLimitReached: (attempts: number): AgentMergeDisableReason => ({
 		log: `the limit of ${attempts} repair attempts was reached`,
-		notice: localize('agentMerge.disabled.repairLimitReached', "Agent Merge was disabled after {0} repair attempts on this pull request. Enable it again to continue.", attempts),
+		notice: localize(
+			'agentMerge.disabled.repairLimitReached',
+			'Agent Merge was disabled after {0} repair attempts on this pull request. Enable it again to continue.',
+			attempts
+		)
 	}),
 	pendingReviewReply: (): AgentMergeDisableReason => ({
-		log: 'a review reply is unpublished in the user\'s pending review',
-		notice: localize('agentMerge.disabled.pendingReviewReply', "Agent Merge was disabled for this folder because a review reply is unpublished in your pending GitHub review. Handle the pending review on GitHub, then enable Agent Merge again to resume."),
+		log: `a review reply is unpublished in the user's pending review`,
+		notice: localize(
+			'agentMerge.disabled.pendingReviewReply',
+			'Agent Merge was disabled for this folder because a review reply is unpublished in your pending GitHub review. Handle the pending review on GitHub, then enable Agent Merge again to resume.'
+		)
 	}),
 	pullRequestMerged: (pullRequestNumber: number, pullRequestUrl: string): AgentMergeDisableReason => ({
 		log: 'the pull request was merged',
-		notice: localize('agentMerge.pullRequestMerged', "Agent Merge merged pull request [#{0}]({1}).", pullRequestNumber, pullRequestUrl),
-	}),
+		notice: localize('agentMerge.pullRequestMerged', 'Agent Merge merged pull request [#{0}]({1}).', pullRequestNumber, pullRequestUrl)
+	})
 } as const;
 
 /** The transcript notice shown once Agent Merge starts watching a branch. */
 export function agentMergeEnabledNotice(target: Pick<AgentMergeTarget, 'branchName' | 'pullRequestUrl'>, configuration: AgentMergeConfiguration): string {
 	const lines = [
-		localize('agentMerge.notice.enabled.summary', "Agent Merge is enabled for {0}. {1}", appendEscapedMarkdownInlineCode(target.branchName), agentMergeMergeBehaviorSummary(configuration.mergePullRequest)),
+		localize(
+			'agentMerge.notice.enabled.summary',
+			'Agent Merge is enabled for {0}. {1}',
+			appendEscapedMarkdownInlineCode(target.branchName),
+			agentMergeMergeBehaviorSummary(configuration.mergePullRequest)
+		),
 		target.pullRequestUrl
-			? localize('agentMerge.notice.enabled.withPullRequest', "It is monitoring the pull request for this branch.")
-			: localize('agentMerge.notice.enabled.waitingForPullRequest', "It will wait for a pull request on this branch, then monitor it."),
+			? localize('agentMerge.notice.enabled.withPullRequest', 'It is monitoring the pull request for this branch.')
+			: localize('agentMerge.notice.enabled.waitingForPullRequest', 'It will wait for a pull request on this branch, then monitor it.')
 	];
 	if (configuration.addressReviews) {
-		lines.push(localize('agentMerge.notice.enabled.addressReviews', "It will ask the agent to address new pull request review comments."));
+		lines.push(localize('agentMerge.notice.enabled.addressReviews', 'It will ask the agent to address new pull request review comments.'));
 	}
 	if (configuration.fixCI) {
-		lines.push(localize('agentMerge.notice.enabled.fixCI', "It will ask the agent to fix failing CI checks."));
+		lines.push(localize('agentMerge.notice.enabled.fixCI', 'It will ask the agent to fix failing CI checks.'));
 	}
 	if (configuration.resolveConflicts) {
-		lines.push(localize('agentMerge.notice.enabled.resolveConflicts', "It will ask the agent to resolve merge conflicts and update the branch when it falls behind."));
+		lines.push(
+			localize(
+				'agentMerge.notice.enabled.resolveConflicts',
+				'It will ask the agent to resolve merge conflicts and update the branch when it falls behind.'
+			)
+		);
 	}
 	if (!configuration.addressReviews && !configuration.fixCI && !configuration.resolveConflicts) {
-		lines.push(localize('agentMerge.notice.enabled.noRepairs', "It will monitor the pull request but will not ask the agent to repair blockers."));
+		lines.push(localize('agentMerge.notice.enabled.noRepairs', 'It will monitor the pull request but will not ask the agent to repair blockers.'));
 	}
 	if (configuration.addressReviews) {
-		lines.push(configuration.replyAttribution
-			? localize('agentMerge.notice.enabled.replyAttribution', "Replies it posts will identify Agent Merge as the source.")
-			: localize('agentMerge.notice.enabled.noReplyAttribution', "Replies it posts will not identify Agent Merge as the source."));
+		lines.push(
+			configuration.replyAttribution
+				? localize('agentMerge.notice.enabled.replyAttribution', 'Replies it posts will identify Agent Merge as the source.')
+				: localize('agentMerge.notice.enabled.noReplyAttribution', 'Replies it posts will not identify Agent Merge as the source.')
+		);
 	}
 	lines.push(
 		configuration.addressReviews
-			? localize('agentMerge.notice.enabled.waiting', "After each update, it will wait for new CI results and review comments.")
-			: localize('agentMerge.notice.enabled.waitingForCI', "After each update, it will wait for new CI results."),
-		agentMergeMergeBehaviorNotice(configuration.mergePullRequest),
+			? localize('agentMerge.notice.enabled.waiting', 'After each update, it will wait for new CI results and review comments.')
+			: localize('agentMerge.notice.enabled.waitingForCI', 'After each update, it will wait for new CI results.'),
+		agentMergeMergeBehaviorNotice(configuration.mergePullRequest)
 	);
 	if (configuration.mergePullRequest !== 'never') {
 		lines.push(agentMergeMergeMethodNotice(configuration.mergeMethod));
@@ -408,34 +456,51 @@ export type AgentMergeConfigurationChangeScope = 'session' | 'global';
  * scope is named up front because the same change reads very differently
  * depending on whether it was made for this session or for all of them.
  */
-export function agentMergeConfigurationChangedNotice(previous: AgentMergeConfiguration, current: AgentMergeConfiguration, scope: AgentMergeConfigurationChangeScope): string | undefined {
+export function agentMergeConfigurationChangedNotice(
+	previous: AgentMergeConfiguration,
+	current: AgentMergeConfiguration,
+	scope: AgentMergeConfigurationChangeScope
+): string | undefined {
 	const changes: string[] = [];
 	if (previous.addressReviews !== current.addressReviews) {
-		changes.push(current.addressReviews
-			? localize('agentMerge.notice.configuration.addressReviews.enabled', "It will now address new pull request review comments.")
-			: localize('agentMerge.notice.configuration.addressReviews.disabled', "It will no longer address new pull request review comments or wait for them before merging."));
+		changes.push(
+			current.addressReviews
+				? localize('agentMerge.notice.configuration.addressReviews.enabled', 'It will now address new pull request review comments.')
+				: localize(
+						'agentMerge.notice.configuration.addressReviews.disabled',
+						'It will no longer address new pull request review comments or wait for them before merging.'
+					)
+		);
 	}
 	if (previous.fixCI !== current.fixCI) {
-		changes.push(current.fixCI
-			? localize('agentMerge.notice.configuration.fixCI.enabled', "It will now fix failing CI checks.")
-			: localize('agentMerge.notice.configuration.fixCI.disabled', "It will no longer fix failing CI checks."));
+		changes.push(
+			current.fixCI
+				? localize('agentMerge.notice.configuration.fixCI.enabled', 'It will now fix failing CI checks.')
+				: localize('agentMerge.notice.configuration.fixCI.disabled', 'It will no longer fix failing CI checks.')
+		);
 	}
 	if (previous.resolveConflicts !== current.resolveConflicts) {
-		changes.push(current.resolveConflicts
-			? localize('agentMerge.notice.configuration.resolveConflicts.enabled', "It will now resolve merge conflicts and update the branch when it falls behind.")
-			: localize('agentMerge.notice.configuration.resolveConflicts.disabled', "It will no longer resolve merge conflicts or update a behind branch."));
+		changes.push(
+			current.resolveConflicts
+				? localize(
+						'agentMerge.notice.configuration.resolveConflicts.enabled',
+						'It will now resolve merge conflicts and update the branch when it falls behind.'
+					)
+				: localize('agentMerge.notice.configuration.resolveConflicts.disabled', 'It will no longer resolve merge conflicts or update a behind branch.')
+		);
 	}
 	if (previous.mergePullRequest !== current.mergePullRequest) {
 		changes.push(agentMergeMergeBehaviorChangedNotice(current.mergePullRequest));
 	}
-	if (current.mergePullRequest !== 'never'
-		&& (previous.mergeMethod !== current.mergeMethod || previous.mergePullRequest === 'never')) {
+	if (current.mergePullRequest !== 'never' && (previous.mergeMethod !== current.mergeMethod || previous.mergePullRequest === 'never')) {
 		changes.push(agentMergeMergeMethodChangedNotice(current.mergeMethod));
 	}
 	if (previous.replyAttribution !== current.replyAttribution && current.addressReviews) {
-		changes.push(current.replyAttribution
-			? localize('agentMerge.notice.configuration.replyAttribution.enabled', "Replies it posts will now identify Agent Merge as the source.")
-			: localize('agentMerge.notice.configuration.replyAttribution.disabled', "Replies it posts will no longer identify Agent Merge as the source."));
+		changes.push(
+			current.replyAttribution
+				? localize('agentMerge.notice.configuration.replyAttribution.enabled', 'Replies it posts will now identify Agent Merge as the source.')
+				: localize('agentMerge.notice.configuration.replyAttribution.disabled', 'Replies it posts will no longer identify Agent Merge as the source.')
+		);
 	}
 	return changes.length > 0
 		? [agentMergeConfigurationChangedHeading(scope, current.mergePullRequest), '', ...changes.map(change => `- ${change}`)].join('\n')
@@ -446,9 +511,13 @@ function agentMergeConfigurationChangedHeading(scope: AgentMergeConfigurationCha
 	const summary = agentMergeMergeBehaviorSummary(mergePullRequest);
 	switch (scope) {
 		case 'session':
-			return localize('agentMerge.notice.configuration.changed.session', "Agent Merge settings changed for this session. {0}", summary);
+			return localize('agentMerge.notice.configuration.changed.session', 'Agent Merge settings changed for this session. {0}', summary);
 		case 'global':
-			return localize('agentMerge.notice.configuration.changed.global', "Agent Merge default settings changed for all sessions. For this session: {0}", summary);
+			return localize(
+				'agentMerge.notice.configuration.changed.global',
+				'Agent Merge default settings changed for all sessions. For this session: {0}',
+				summary
+			);
 	}
 }
 
@@ -456,65 +525,71 @@ function agentMergeConfigurationChangedHeading(scope: AgentMergeConfigurationCha
 export function agentMergeMergeBehaviorSummary(mergePullRequest: AgentMergeMergePullRequest): string {
 	switch (mergePullRequest) {
 		case 'always':
-			return localize('agentMerge.summary.merge.always', "Automatic merge is on.");
+			return localize('agentMerge.summary.merge.always', 'Automatic merge is on.');
 		case 'ifUnchanged':
-			return localize('agentMerge.summary.merge.ifUnchanged', "Automatic merge is on only while unchanged.");
+			return localize('agentMerge.summary.merge.ifUnchanged', 'Automatic merge is on only while unchanged.');
 		case 'never':
-			return localize('agentMerge.summary.merge.never', "Monitoring only; automatic merge is off.");
+			return localize('agentMerge.summary.merge.never', 'Monitoring only; automatic merge is off.');
 	}
 }
 
 function agentMergeMergeBehaviorNotice(mergePullRequest: AgentMergeMergePullRequest): string {
 	switch (mergePullRequest) {
 		case 'always':
-			return localize('agentMerge.notice.merge.always', "When the pull request is ready, Agent Merge will merge it automatically.");
+			return localize('agentMerge.notice.merge.always', 'When the pull request is ready, Agent Merge will merge it automatically.');
 		case 'ifUnchanged':
-			return localize('agentMerge.notice.merge.ifUnchanged', "When the pull request is ready, Agent Merge will merge it automatically only if it has not made changes.");
+			return localize(
+				'agentMerge.notice.merge.ifUnchanged',
+				'When the pull request is ready, Agent Merge will merge it automatically only if it has not made changes.'
+			);
 		case 'never':
-			return localize('agentMerge.notice.merge.never', "It will not merge the pull request automatically and will keep monitoring it.");
+			return localize('agentMerge.notice.merge.never', 'It will not merge the pull request automatically and will keep monitoring it.');
 	}
 }
 
 function agentMergeMergeMethodChangedNotice(mergeMethod: AgentMergeMethod): string {
 	switch (mergeMethod) {
 		case 'auto':
-			return localize('agentMerge.notice.configuration.mergeMethod.auto', "It will now choose an available merge method automatically.");
+			return localize('agentMerge.notice.configuration.mergeMethod.auto', 'It will now choose an available merge method automatically.');
 		case 'squash':
-			return localize('agentMerge.notice.configuration.mergeMethod.squash', "It will now squash-merge the pull request.");
+			return localize('agentMerge.notice.configuration.mergeMethod.squash', 'It will now squash-merge the pull request.');
 		case 'merge':
-			return localize('agentMerge.notice.configuration.mergeMethod.merge', "It will now create a merge commit.");
+			return localize('agentMerge.notice.configuration.mergeMethod.merge', 'It will now create a merge commit.');
 		case 'rebase':
-			return localize('agentMerge.notice.configuration.mergeMethod.rebase', "It will now rebase and merge the pull request.");
+			return localize('agentMerge.notice.configuration.mergeMethod.rebase', 'It will now rebase and merge the pull request.');
 	}
 }
 
 function agentMergeMergeMethodNotice(mergeMethod: AgentMergeMethod): string {
 	switch (mergeMethod) {
 		case 'auto':
-			return localize('agentMerge.notice.mergeMethod.auto', "It will choose an available merge method automatically.");
+			return localize('agentMerge.notice.mergeMethod.auto', 'It will choose an available merge method automatically.');
 		case 'squash':
-			return localize('agentMerge.notice.mergeMethod.squash', "It will squash-merge the pull request.");
+			return localize('agentMerge.notice.mergeMethod.squash', 'It will squash-merge the pull request.');
 		case 'merge':
-			return localize('agentMerge.notice.mergeMethod.merge', "It will create a merge commit.");
+			return localize('agentMerge.notice.mergeMethod.merge', 'It will create a merge commit.');
 		case 'rebase':
-			return localize('agentMerge.notice.mergeMethod.rebase', "It will rebase and merge the pull request.");
+			return localize('agentMerge.notice.mergeMethod.rebase', 'It will rebase and merge the pull request.');
 	}
 }
 
 function agentMergeMergeBehaviorChangedNotice(mergePullRequest: AgentMergeMergePullRequest): string {
 	switch (mergePullRequest) {
 		case 'always':
-			return localize('agentMerge.notice.configuration.merge.always', "It will now merge the pull request automatically when it is ready.");
+			return localize('agentMerge.notice.configuration.merge.always', 'It will now merge the pull request automatically when it is ready.');
 		case 'ifUnchanged':
-			return localize('agentMerge.notice.configuration.merge.ifUnchanged', "It will now merge the pull request when it is ready, but only if Agent Merge has not made changes.");
+			return localize(
+				'agentMerge.notice.configuration.merge.ifUnchanged',
+				'It will now merge the pull request when it is ready, but only if Agent Merge has not made changes.'
+			);
 		case 'never':
-			return localize('agentMerge.notice.configuration.merge.never', "It will no longer merge the pull request automatically.");
+			return localize('agentMerge.notice.configuration.merge.never', 'It will no longer merge the pull request automatically.');
 	}
 }
 
 /** The transcript notice shown when the user, rather than the controller, disables Agent Merge. */
 export function agentMergeDisabledNotice(): string {
-	return localize('agentMerge.notice.disabled', "Agent Merge was disabled for this session.");
+	return localize('agentMerge.notice.disabled', 'Agent Merge was disabled for this session.');
 }
 
 /**
@@ -522,7 +597,10 @@ export function agentMergeDisabledNotice(): string {
  * because its own repair work changed the pull request.
  */
 export function agentMergeMergePullRequestDemotedNotice(): string {
-	return localize('agentMerge.notice.mergeDemoted', "Agent Merge changed this pull request, so automatic merging was disabled for this session. Review the changes, then enable it again if you want it merged automatically.");
+	return localize(
+		'agentMerge.notice.mergeDemoted',
+		'Agent Merge changed this pull request, so automatic merging was disabled for this session. Review the changes, then enable it again if you want it merged automatically.'
+	);
 }
 
 /**
@@ -530,7 +608,10 @@ export function agentMergeMergePullRequestDemotedNotice(): string {
  * session where another chat already runs it for the same pull request.
  */
 export function agentMergeMoveConflictNotice(): string {
-	return localize('agentMerge.notice.moveConflict', "Agent Merge was turned off for this chat: another chat in this session already runs it for this pull request.");
+	return localize(
+		'agentMerge.notice.moveConflict',
+		'Agent Merge was turned off for this chat: another chat in this session already runs it for this pull request.'
+	);
 }
 
 /**
@@ -543,12 +624,21 @@ export function agentMergeMoveConflictNotice(): string {
 export function agentMergeSingleSignOnNotice(organization: string, authorizationUrl: string | undefined): string {
 	const name = escapeMarkdownSyntaxTokens(organization);
 	if (!authorizationUrl) {
-		return localize('agentMerge.notice.singleSignOnWithoutLink', "Agent Merge can't read pull requests in {0} because your GitHub sign-in isn't authorized for the organization's single sign-on. Authorize it for {0} on GitHub, and Agent Merge continues on its own.", name);
+		return localize(
+			'agentMerge.notice.singleSignOnWithoutLink',
+			"Agent Merge can't read pull requests in {0} because your GitHub sign-in isn't authorized for the organization's single sign-on. Authorize it for {0} on GitHub, and Agent Merge continues on its own.",
+			name
+		);
 	}
 	// Parentheses would end the markdown link destination.
 	const target = authorizationUrl.replace(/\(/g, '%28').replace(/\)/g, '%29');
-	const link = `[${escapeMarkdownLinkLabel(localize('agentMerge.notice.singleSignOn.link', "Sign in to {0}", organization))}](${target})`;
-	return localize('agentMerge.notice.singleSignOn', "Agent Merge can't read pull requests in {0} because your GitHub sign-in isn't authorized for the organization's single sign-on. {1} to authorize it, and Agent Merge continues on its own.", name, link);
+	const link = `[${escapeMarkdownLinkLabel(localize('agentMerge.notice.singleSignOn.link', 'Sign in to {0}', organization))}](${target})`;
+	return localize(
+		'agentMerge.notice.singleSignOn',
+		"Agent Merge can't read pull requests in {0} because your GitHub sign-in isn't authorized for the organization's single sign-on. {1} to authorize it, and Agent Merge continues on its own.",
+		name,
+		link
+	);
 }
 
 /**
@@ -556,7 +646,11 @@ export function agentMergeSingleSignOnNotice(organization: string, authorization
  * finding a pull request for the branch it monitors.
  */
 export function agentMergeMissingPullRequestNotice(branchName: string): string {
-	return localize('agentMerge.notice.missingPullRequest', "Agent Merge hasn't found a pull request for {0}, so it isn't monitoring one yet. It starts as soon as GitHub reports a pull request for this branch. If this branch is a local copy of a pull request, make it track the pull request's branch.", appendEscapedMarkdownInlineCode(branchName));
+	return localize(
+		'agentMerge.notice.missingPullRequest',
+		"Agent Merge hasn't found a pull request for {0}, so it isn't monitoring one yet. It starts as soon as GitHub reports a pull request for this branch. If this branch is a local copy of a pull request, make it track the pull request's branch.",
+		appendEscapedMarkdownInlineCode(branchName)
+	);
 }
 
 export function readAgentMergeSessionState(values: Record<string, unknown> | undefined, sessionFolderKey?: string): AgentMergeSessionState | undefined {
@@ -589,16 +683,24 @@ export function readAgentMergeSessionState(values: Record<string, unknown> | und
 		...(injectedConfiguration ? { injectedConfiguration } : {}),
 		...(typeof controller.lastPromptFingerprint === 'string' ? { lastPromptFingerprint: controller.lastPromptFingerprint } : {}),
 		...(typeof controller.lastPromptAt === 'string' ? { lastPromptAt: controller.lastPromptAt } : {}),
-		...(typeof controller.repeatedPromptCount === 'number' && Number.isInteger(controller.repeatedPromptCount) && controller.repeatedPromptCount >= 0 ? { repeatedPromptCount: controller.repeatedPromptCount } : {}),
-		...(typeof controller.totalPromptCount === 'number' && Number.isInteger(controller.totalPromptCount) && controller.totalPromptCount >= 0 ? { totalPromptCount: controller.totalPromptCount } : {}),
-		...(typeof controller.repairBaseCommit === 'string' ? { repairBaseCommit: controller.repairBaseCommit } : {}),
+		...(typeof controller.repeatedPromptCount === 'number' && Number.isInteger(controller.repeatedPromptCount) && controller.repeatedPromptCount >= 0
+			? { repeatedPromptCount: controller.repeatedPromptCount }
+			: {}),
+		...(typeof controller.totalPromptCount === 'number' && Number.isInteger(controller.totalPromptCount) && controller.totalPromptCount >= 0
+			? { totalPromptCount: controller.totalPromptCount }
+			: {}),
+		...(typeof controller.repairBaseCommit === 'string' ? { repairBaseCommit: controller.repairBaseCommit } : {})
 	};
 }
 
 /** Reads the session-wide elevated configuration, falling back to where earlier versions stored it. */
 export function readAgentMergeInjectedConfiguration(values: Record<string, unknown> | undefined): AgentMergeInjectedConfiguration | undefined {
-	return readInjectedConfiguration(values?.[SessionConfigKey.AgentMergeInjectedConfiguration])
-		?? readInjectedConfiguration(isRecord(values?.[SessionConfigKey.AgentMergeController]) ? values[SessionConfigKey.AgentMergeController].injectedConfiguration : undefined);
+	return (
+		readInjectedConfiguration(values?.[SessionConfigKey.AgentMergeInjectedConfiguration]) ??
+		readInjectedConfiguration(
+			isRecord(values?.[SessionConfigKey.AgentMergeController]) ? values[SessionConfigKey.AgentMergeController].injectedConfiguration : undefined
+		)
+	);
 }
 
 /**
@@ -606,7 +708,10 @@ export function readAgentMergeInjectedConfiguration(values: Record<string, unkno
  * Settings written by earlier versions describe the session folder
  * (`sessionFolderKey`), and take precedence while they are present.
  */
-export function readAgentMergeFolderStates(values: Record<string, unknown> | undefined, sessionFolderKey: string | undefined): ReadonlyMap<string, AgentMergeFolderState> {
+export function readAgentMergeFolderStates(
+	values: Record<string, unknown> | undefined,
+	sessionFolderKey: string | undefined
+): ReadonlyMap<string, AgentMergeFolderState> {
 	const result = new Map<string, AgentMergeFolderState>();
 	const injectedConfiguration = readAgentMergeInjectedConfiguration(values);
 	const folderValues = readRecordMap(values?.[SessionConfigKey.AgentMergeFolders]);
@@ -619,7 +724,7 @@ export function readAgentMergeFolderStates(values: Record<string, unknown> | und
 		result.set(folderKey, {
 			...client,
 			...readFolderControllerState(controllerValues.get(folderKey)),
-			...(injectedConfiguration ? { injectedConfiguration } : {}),
+			...(injectedConfiguration ? { injectedConfiguration } : {})
 		});
 	}
 	if (sessionFolderKey !== undefined) {
@@ -627,7 +732,7 @@ export function readAgentMergeFolderStates(values: Record<string, unknown> | und
 		if (legacy) {
 			result.set(sessionFolderKey, {
 				...result.get(sessionFolderKey),
-				...legacy,
+				...legacy
 			});
 		}
 	}
@@ -635,7 +740,11 @@ export function readAgentMergeFolderStates(values: Record<string, unknown> | und
 }
 
 /** Reads the Agent Merge state of one folder; see {@link readAgentMergeFolderStates}. */
-export function readAgentMergeFolderState(values: Record<string, unknown> | undefined, folderKey: string | undefined, sessionFolderKey: string | undefined): AgentMergeFolderState | undefined {
+export function readAgentMergeFolderState(
+	values: Record<string, unknown> | undefined,
+	folderKey: string | undefined,
+	sessionFolderKey: string | undefined
+): AgentMergeFolderState | undefined {
 	if (folderKey === undefined) {
 		return readLegacyAgentMergeSessionState(values, readAgentMergeInjectedConfiguration(values));
 	}
@@ -657,7 +766,12 @@ export function isAnyAgentMergeEnabled(values: Record<string, unknown> | undefin
  * state (or removes it when `state` is `undefined`). Writing the session folder
  * also clears the settings of earlier versions.
  */
-export function withAgentMergeFolderState(values: Record<string, unknown> | undefined, folderKey: string, sessionFolderKey: string | undefined, state: AgentMergeFolderState | undefined): Record<string, unknown> {
+export function withAgentMergeFolderState(
+	values: Record<string, unknown> | undefined,
+	folderKey: string,
+	sessionFolderKey: string | undefined,
+	state: AgentMergeFolderState | undefined
+): Record<string, unknown> {
 	const folderValues = new Map(readRecordMap(values?.[SessionConfigKey.AgentMergeFolders]));
 	const controllerValues = new Map(readRecordMap(values?.[SessionConfigKey.AgentMergeControllerFolders]));
 	if (state) {
@@ -665,7 +779,7 @@ export function withAgentMergeFolderState(values: Record<string, unknown> | unde
 			enabled: state.enabled,
 			...(state.overrides ? { overrides: state.overrides } : {}),
 			...(state.chat ? { chat: state.chat } : {}),
-			...(state.readyIgnoredChecks ? { readyIgnoredChecks: state.readyIgnoredChecks } : {}),
+			...(state.readyIgnoredChecks ? { readyIgnoredChecks: state.readyIgnoredChecks } : {})
 		});
 		const controller = toAgentMergeFolderControllerState(state);
 		if (Object.keys(controller).length > 0) {
@@ -679,16 +793,21 @@ export function withAgentMergeFolderState(values: Record<string, unknown> | unde
 	}
 	// Earlier versions kept the elevated configuration in the session folder's
 	// lifecycle state, which is cleared below, so it moves to its own key.
-	const injectedConfiguration = state?.injectedConfiguration
-		?? (folderKey === sessionFolderKey && values?.[SessionConfigKey.AgentMergeInjectedConfiguration] === undefined ? readAgentMergeInjectedConfiguration(values) : undefined);
+	const injectedConfiguration =
+		state?.injectedConfiguration ??
+		(folderKey === sessionFolderKey && values?.[SessionConfigKey.AgentMergeInjectedConfiguration] === undefined
+			? readAgentMergeInjectedConfiguration(values)
+			: undefined);
 	return {
 		[SessionConfigKey.AgentMergeFolders]: Object.fromEntries(folderValues),
 		[SessionConfigKey.AgentMergeControllerFolders]: Object.fromEntries(controllerValues),
 		...(injectedConfiguration ? { [SessionConfigKey.AgentMergeInjectedConfiguration]: injectedConfiguration } : {}),
-		...(folderKey === sessionFolderKey ? {
-			[SessionConfigKey.AgentMerge]: undefined,
-			[SessionConfigKey.AgentMergeController]: undefined,
-		} : {}),
+		...(folderKey === sessionFolderKey
+			? {
+					[SessionConfigKey.AgentMerge]: undefined,
+					[SessionConfigKey.AgentMergeController]: undefined
+				}
+			: {})
 	};
 }
 
@@ -698,7 +817,12 @@ export function withAgentMergeFolderState(values: Record<string, unknown> | unde
  * folder's user-owned settings are rewritten from `values` as they are, so a
  * lifecycle update computed from an older read never reverts them.
  */
-export function withAgentMergeFolderControllerState(values: Record<string, unknown> | undefined, folderKey: string, sessionFolderKey: string | undefined, controller: AgentMergeFolderControllerState | undefined): Record<string, unknown> {
+export function withAgentMergeFolderControllerState(
+	values: Record<string, unknown> | undefined,
+	folderKey: string,
+	sessionFolderKey: string | undefined,
+	controller: AgentMergeFolderControllerState | undefined
+): Record<string, unknown> {
 	const current = readAgentMergeFolderState(values, folderKey, sessionFolderKey);
 	if (!current) {
 		const controllerValues = new Map(readRecordMap(values?.[SessionConfigKey.AgentMergeControllerFolders]));
@@ -710,7 +834,7 @@ export function withAgentMergeFolderControllerState(values: Record<string, unkno
 		...(current.overrides ? { overrides: current.overrides } : {}),
 		...(current.chat ? { chat: current.chat } : {}),
 		...(current.readyIgnoredChecks ? { readyIgnoredChecks: current.readyIgnoredChecks } : {}),
-		...(controller ? toAgentMergeFolderControllerState(controller) : {}),
+		...(controller ? toAgentMergeFolderControllerState(controller) : {})
 	});
 }
 
@@ -723,7 +847,12 @@ export function withAgentMergeFolderControllerState(values: Record<string, unkno
  * that is not one of the session's is dropped, and so is a `chat` that is not
  * one of the session's chats.
  */
-export function mergeClientAgentMergeFolders(values: Record<string, unknown> | undefined, clientFolders: unknown, isSessionFolder: (folderKey: string) => boolean, isSessionChat: (chat: ProtocolURI) => boolean): Record<string, unknown> {
+export function mergeClientAgentMergeFolders(
+	values: Record<string, unknown> | undefined,
+	clientFolders: unknown,
+	isSessionFolder: (folderKey: string) => boolean,
+	isSessionChat: (chat: ProtocolURI) => boolean
+): Record<string, unknown> {
 	const merged = new Map<string, unknown>(readRecordMap(values?.[SessionConfigKey.AgentMergeFolders]));
 	for (const [workingDirectory, entry] of readRecordMap(clientFolders)) {
 		const state = readFolderClientState(entry);
@@ -746,7 +875,7 @@ export function rekeyAgentMergeFolders(values: Record<string, unknown> | undefin
 	return {
 		...values,
 		[SessionConfigKey.AgentMergeFolders]: rekey(values[SessionConfigKey.AgentMergeFolders]),
-		[SessionConfigKey.AgentMergeControllerFolders]: rekey(values[SessionConfigKey.AgentMergeControllerFolders]),
+		[SessionConfigKey.AgentMergeControllerFolders]: rekey(values[SessionConfigKey.AgentMergeControllerFolders])
 	};
 }
 
@@ -762,7 +891,9 @@ export function hasAgentMergeFolderControllerState(state: AgentMergeFolderState)
  * chat had no value of its own) and the values it applied (`applied`).
  * Host-owned session state, like the folder lifecycle.
  */
-export function readAgentMergeChatInjectedConfigurations(values: Readonly<Record<string, unknown>> | undefined): ReadonlyMap<ProtocolURI, AgentMergeInjectedConfiguration> {
+export function readAgentMergeChatInjectedConfigurations(
+	values: Readonly<Record<string, unknown>> | undefined
+): ReadonlyMap<ProtocolURI, AgentMergeInjectedConfiguration> {
 	const result = new Map<ProtocolURI, AgentMergeInjectedConfiguration>();
 	for (const [chat, value] of readRecordMap(values?.[SessionConfigKey.AgentMergeChatInjectedConfiguration])) {
 		const injected = readInjectedConfiguration(value);
@@ -775,11 +906,18 @@ export function readAgentMergeChatInjectedConfigurations(values: Readonly<Record
 
 /** Whether Agent Merge's elevation is applied in a session: to a chat, or session-wide by an older build. */
 export function hasAgentMergeElevation(values: Readonly<Record<string, unknown>> | undefined): boolean {
-	return readAgentMergeInjectedConfiguration(values as Record<string, unknown> | undefined) !== undefined || readAgentMergeChatInjectedConfigurations(values).size > 0;
+	return (
+		readAgentMergeInjectedConfiguration(values as Record<string, unknown> | undefined) !== undefined ||
+		readAgentMergeChatInjectedConfigurations(values).size > 0
+	);
 }
 
 /** A session config patch that records (or, with `undefined`, removes) one chat's elevation. */
-export function withAgentMergeChatInjectedConfiguration(values: Readonly<Record<string, unknown>> | undefined, chat: ProtocolURI, injectedConfiguration: AgentMergeInjectedConfiguration | undefined): Record<string, unknown> {
+export function withAgentMergeChatInjectedConfiguration(
+	values: Readonly<Record<string, unknown>> | undefined,
+	chat: ProtocolURI,
+	injectedConfiguration: AgentMergeInjectedConfiguration | undefined
+): Record<string, unknown> {
 	const chats = new Map(readAgentMergeChatInjectedConfigurations(values));
 	if (injectedConfiguration) {
 		chats.set(chat, injectedConfiguration);
@@ -791,7 +929,7 @@ export function withAgentMergeChatInjectedConfiguration(values: Readonly<Record<
 
 export function withAgentMergeInjectedConfiguration(injectedConfiguration: AgentMergeInjectedConfiguration | undefined): Record<string, unknown> {
 	return {
-		[SessionConfigKey.AgentMergeInjectedConfiguration]: injectedConfiguration ?? undefined,
+		[SessionConfigKey.AgentMergeInjectedConfiguration]: injectedConfiguration ?? undefined
 	};
 }
 
@@ -807,7 +945,10 @@ export function getNonMergeSessionConfigValues(values: Readonly<Record<string, u
 }
 
 /** Values with the elevation Agent Merge applied over them undone; a missing previous value means there was none. */
-export function withoutAgentMergeElevation(values: Readonly<Record<string, unknown>>, injected: AgentMergeInjectedConfiguration | undefined): Readonly<Record<string, unknown>> {
+export function withoutAgentMergeElevation(
+	values: Readonly<Record<string, unknown>>,
+	injected: AgentMergeInjectedConfiguration | undefined
+): Readonly<Record<string, unknown>> {
 	if (!injected) {
 		return values;
 	}
@@ -840,7 +981,7 @@ function readFirstAgentMergeFolderState(values: Record<string, unknown> | undefi
 			return {
 				...client,
 				...readFolderControllerState(controllerValues.get(folderKey)),
-				...(injectedConfiguration ? { injectedConfiguration } : {}),
+				...(injectedConfiguration ? { injectedConfiguration } : {})
 			};
 		}
 	}
@@ -850,14 +991,17 @@ function readFirstAgentMergeFolderState(values: Record<string, unknown> | undefi
 			return {
 				...client,
 				...readFolderControllerState(controllerValues.get(folderKey)),
-				...(injectedConfiguration ? { injectedConfiguration } : {}),
+				...(injectedConfiguration ? { injectedConfiguration } : {})
 			};
 		}
 	}
 	return undefined;
 }
 
-function readLegacyAgentMergeSessionState(values: Record<string, unknown> | undefined, injectedConfiguration: AgentMergeInjectedConfiguration | undefined): AgentMergeFolderState | undefined {
+function readLegacyAgentMergeSessionState(
+	values: Record<string, unknown> | undefined,
+	injectedConfiguration: AgentMergeInjectedConfiguration | undefined
+): AgentMergeFolderState | undefined {
 	const value = values?.[SessionConfigKey.AgentMerge];
 	if (!isRecord(value) || typeof value.enabled !== 'boolean') {
 		return undefined;
@@ -869,14 +1013,20 @@ function readLegacyAgentMergeSessionState(values: Record<string, unknown> | unde
 		enabled: value.enabled,
 		...(overrides ? { overrides } : {}),
 		...(typeof value.chat === 'string' ? { chat: value.chat } : {}),
-		...(Array.isArray(value.readyIgnoredChecks) && value.readyIgnoredChecks.every(pattern => typeof pattern === 'string') ? { readyIgnoredChecks: value.readyIgnoredChecks } : {}),
+		...(Array.isArray(value.readyIgnoredChecks) && value.readyIgnoredChecks.every(pattern => typeof pattern === 'string')
+			? { readyIgnoredChecks: value.readyIgnoredChecks }
+			: {}),
 		...(target ? { target } : {}),
 		...(injectedConfiguration ? { injectedConfiguration } : {}),
 		...(typeof controller.lastPromptFingerprint === 'string' ? { lastPromptFingerprint: controller.lastPromptFingerprint } : {}),
 		...(typeof controller.lastPromptAt === 'string' ? { lastPromptAt: controller.lastPromptAt } : {}),
-		...(typeof controller.repeatedPromptCount === 'number' && Number.isInteger(controller.repeatedPromptCount) && controller.repeatedPromptCount >= 0 ? { repeatedPromptCount: controller.repeatedPromptCount } : {}),
-		...(typeof controller.totalPromptCount === 'number' && Number.isInteger(controller.totalPromptCount) && controller.totalPromptCount >= 0 ? { totalPromptCount: controller.totalPromptCount } : {}),
-		...(typeof controller.repairBaseCommit === 'string' ? { repairBaseCommit: controller.repairBaseCommit } : {}),
+		...(typeof controller.repeatedPromptCount === 'number' && Number.isInteger(controller.repeatedPromptCount) && controller.repeatedPromptCount >= 0
+			? { repeatedPromptCount: controller.repeatedPromptCount }
+			: {}),
+		...(typeof controller.totalPromptCount === 'number' && Number.isInteger(controller.totalPromptCount) && controller.totalPromptCount >= 0
+			? { totalPromptCount: controller.totalPromptCount }
+			: {}),
+		...(typeof controller.repairBaseCommit === 'string' ? { repairBaseCommit: controller.repairBaseCommit } : {})
 	};
 }
 
@@ -902,7 +1052,9 @@ function readFolderClientState(value: unknown): AgentMergeFolderSessionState | u
 		enabled: value.enabled,
 		...(overrides ? { overrides } : {}),
 		...(typeof value.chat === 'string' ? { chat: value.chat } : {}),
-		...(Array.isArray(value.readyIgnoredChecks) && value.readyIgnoredChecks.every(pattern => typeof pattern === 'string') ? { readyIgnoredChecks: value.readyIgnoredChecks } : {}),
+		...(Array.isArray(value.readyIgnoredChecks) && value.readyIgnoredChecks.every(pattern => typeof pattern === 'string')
+			? { readyIgnoredChecks: value.readyIgnoredChecks }
+			: {})
 	};
 }
 
@@ -915,12 +1067,20 @@ function readFolderControllerState(value: unknown): AgentMergeFolderControllerSt
 		...(target ? { target } : {}),
 		...(typeof value.lastPromptFingerprint === 'string' ? { lastPromptFingerprint: value.lastPromptFingerprint } : {}),
 		...(typeof value.lastPromptAt === 'string' ? { lastPromptAt: value.lastPromptAt } : {}),
-		...(typeof value.repeatedPromptCount === 'number' && Number.isInteger(value.repeatedPromptCount) && value.repeatedPromptCount >= 0 ? { repeatedPromptCount: value.repeatedPromptCount } : {}),
-		...(typeof value.totalPromptCount === 'number' && Number.isInteger(value.totalPromptCount) && value.totalPromptCount >= 0 ? { totalPromptCount: value.totalPromptCount } : {}),
+		...(typeof value.repeatedPromptCount === 'number' && Number.isInteger(value.repeatedPromptCount) && value.repeatedPromptCount >= 0
+			? { repeatedPromptCount: value.repeatedPromptCount }
+			: {}),
+		...(typeof value.totalPromptCount === 'number' && Number.isInteger(value.totalPromptCount) && value.totalPromptCount >= 0
+			? { totalPromptCount: value.totalPromptCount }
+			: {}),
 		...(typeof value.lastPromptHeadSha === 'string' ? { lastPromptHeadSha: value.lastPromptHeadSha } : {}),
-		...(Array.isArray(value.lastPromptBlockers) && value.lastPromptBlockers.every(blocker => typeof blocker === 'string') ? { lastPromptBlockers: value.lastPromptBlockers } : {}),
-		...(typeof value.lifetimePromptCount === 'number' && Number.isInteger(value.lifetimePromptCount) && value.lifetimePromptCount >= 0 ? { lifetimePromptCount: value.lifetimePromptCount } : {}),
-		...(typeof value.repairBaseCommit === 'string' ? { repairBaseCommit: value.repairBaseCommit } : {}),
+		...(Array.isArray(value.lastPromptBlockers) && value.lastPromptBlockers.every(blocker => typeof blocker === 'string')
+			? { lastPromptBlockers: value.lastPromptBlockers }
+			: {}),
+		...(typeof value.lifetimePromptCount === 'number' && Number.isInteger(value.lifetimePromptCount) && value.lifetimePromptCount >= 0
+			? { lifetimePromptCount: value.lifetimePromptCount }
+			: {}),
+		...(typeof value.repairBaseCommit === 'string' ? { repairBaseCommit: value.repairBaseCommit } : {})
 	};
 }
 
@@ -934,7 +1094,7 @@ function toAgentMergeFolderControllerState(state: AgentMergeFolderControllerStat
 		...(state.lastPromptHeadSha ? { lastPromptHeadSha: state.lastPromptHeadSha } : {}),
 		...(state.lastPromptBlockers ? { lastPromptBlockers: state.lastPromptBlockers } : {}),
 		...(state.lifetimePromptCount !== undefined ? { lifetimePromptCount: state.lifetimePromptCount } : {}),
-		...(state.repairBaseCommit ? { repairBaseCommit: state.repairBaseCommit } : {}),
+		...(state.repairBaseCommit ? { repairBaseCommit: state.repairBaseCommit } : {})
 	};
 }
 
@@ -960,7 +1120,7 @@ function readOverrides(value: unknown): AgentMergeSessionOverrides | undefined {
 	} else if (isAgentMergeMergePullRequest(mergePullRequest)) {
 		result.mergePullRequest = mergePullRequest;
 	}
-	return Object.keys(result).length > 0 ? result as AgentMergeSessionOverrides : undefined;
+	return Object.keys(result).length > 0 ? (result as AgentMergeSessionOverrides) : undefined;
 }
 
 /**
@@ -991,7 +1151,7 @@ export const AGENT_MERGE_UNKNOWN_COMMIT = 'unknown';
 export function shouldStopMergingAfterAgentChanges(
 	configuration: AgentMergeConfiguration,
 	agentMerge: AgentMergeSessionState,
-	currentCommit: string | undefined,
+	currentCommit: string | undefined
 ): boolean {
 	if (configuration.mergePullRequest !== 'ifUnchanged' || agentMerge.repairBaseCommit === undefined) {
 		return false;
@@ -1004,18 +1164,20 @@ export function isAgentMergeMergePullRequest(value: unknown): value is AgentMerg
 }
 
 function readTarget(value: unknown): AgentMergeTarget | undefined {
-	if (!isRecord(value)
-		|| typeof value.branchName !== 'string'
-		|| typeof value.enabledAt !== 'string'
-		|| typeof value.commentWatermark !== 'string'
-		|| (value.pullRequestUrl !== undefined && typeof value.pullRequestUrl !== 'string')) {
+	if (
+		!isRecord(value) ||
+		typeof value.branchName !== 'string' ||
+		typeof value.enabledAt !== 'string' ||
+		typeof value.commentWatermark !== 'string' ||
+		(value.pullRequestUrl !== undefined && typeof value.pullRequestUrl !== 'string')
+	) {
 		return undefined;
 	}
 	return {
 		branchName: value.branchName,
 		enabledAt: value.enabledAt,
 		commentWatermark: value.commentWatermark,
-		...(typeof value.pullRequestUrl === 'string' ? { pullRequestUrl: value.pullRequestUrl } : {}),
+		...(typeof value.pullRequestUrl === 'string' ? { pullRequestUrl: value.pullRequestUrl } : {})
 	};
 }
 
@@ -1035,7 +1197,6 @@ function isRecord(value: unknown): value is Record<string, unknown> {
  * comment-heavy pull request cannot grow the autonomous prompt without bound.
  */
 class FeedbackBudget {
-
 	private _remaining: number;
 
 	constructor(budget: number) {
@@ -1047,12 +1208,17 @@ class FeedbackBudget {
 		this._remaining -= text.length;
 		return {
 			...(author ? { author } : {}),
-			body: text,
+			body: text
 		};
 	}
 }
 
-export function evaluateAgentMerge(snapshot: PullRequestSnapshot, configuration: AgentMergeConfiguration, commentWatermark: string, deferredCheckIds?: ReadonlySet<string>): AgentMergeGateResult {
+export function evaluateAgentMerge(
+	snapshot: PullRequestSnapshot,
+	configuration: AgentMergeConfiguration,
+	commentWatermark: string,
+	deferredCheckIds?: ReadonlySet<string>
+): AgentMergeGateResult {
 	const core = snapshot.core;
 	if (core.status !== 'ready' || !core.complete || !core.value) {
 		return { kind: 'indeterminate', reason: 'Pull request core state is incomplete', cause: 'core:incomplete' };
@@ -1100,38 +1266,38 @@ export function evaluateAgentMerge(snapshot: PullRequestSnapshot, configuration:
 			comments: thread.comments
 				.filter(comment => isAgentMergeFeedbackAuthor(comment.author))
 				.slice(-maximumCommentsPerThread)
-				.map(comment => budget.take(comment.author?.login, comment.body)),
+				.map(comment => budget.take(comment.author?.login, comment.body))
 		})),
-		reviewSummaries: changesRequested
-			.slice(-maximumReviewSummaries)
-			.map(review => budget.take(review.author?.login, review.body)),
-		newComments: newComments
-			.slice(-maximumNewComments)
-			.map(comment => budget.take(comment.author?.login, comment.body)),
+		reviewSummaries: changesRequested.slice(-maximumReviewSummaries).map(review => budget.take(review.author?.login, review.body)),
+		newComments: newComments.slice(-maximumNewComments).map(comment => budget.take(comment.author?.login, comment.body)),
 		failedChecks: actionableFailedChecks.slice(0, maximumFailedChecks).map(check => check.name),
 		behind,
 		conflicting,
-		commentWatermark: newComments.reduce((latest, comment) => comment.createdAt && comment.createdAt > latest ? comment.createdAt : latest, commentWatermark),
+		commentWatermark: newComments.reduce(
+			(latest, comment) => (comment.createdAt && comment.createdAt > latest ? comment.createdAt : latest),
+			commentWatermark
+		)
 	};
 	const fingerprint = JSON.stringify({
 		actions,
 		context,
-		...(actionableFailedChecks.length > 0 ? { failedCheckIds: actionableFailedChecks.map(check => check.id) } : {}),
+		...(actionableFailedChecks.length > 0 ? { failedCheckIds: actionableFailedChecks.map(check => check.id) } : {})
 	});
 	if (actions.length > 0) {
 		return { kind: 'prompt', actions, fingerprint, context };
 	}
 
 	const reviewsReady = !configuration.addressReviews || (reviewThreads.length === 0 && changesRequested.length === 0 && newComments.length === 0);
-	const mergeReady = !core.value.draft
-		&& reviewsReady
-		&& checks.failed.length === 0
-		&& !checks.pending
-		&& !behind
-		&& !conflicting
-		&& mergeability.mergeable === 'MERGEABLE'
-		&& mergeability.viewerCanMerge
-		&& mergeableStates.has(mergeability.mergeStateStatus?.toUpperCase() ?? 'CLEAN');
+	const mergeReady =
+		!core.value.draft &&
+		reviewsReady &&
+		checks.failed.length === 0 &&
+		!checks.pending &&
+		!behind &&
+		!conflicting &&
+		mergeability.mergeable === 'MERGEABLE' &&
+		mergeability.viewerCanMerge &&
+		mergeableStates.has(mergeability.mergeStateStatus?.toUpperCase() ?? 'CLEAN');
 	if (configuration.mergePullRequest !== 'never' && mergeReady) {
 		return { kind: 'merge', fingerprint };
 	}
@@ -1151,7 +1317,7 @@ function isCompleteHeadFragment(snapshot: PullRequestSnapshot, fragment: 'checks
 const conversationFragments = ['topLevelComments', 'submittedReviews', 'reviewThreads'] as const;
 const headFragments = ['checks', 'mergeability'] as const;
 
-type EvaluatedFragment = typeof conversationFragments[number] | typeof headFragments[number];
+type EvaluatedFragment = (typeof conversationFragments)[number] | (typeof headFragments)[number];
 
 /** Fragments the gate must be able to read before it can decide anything. */
 export const agentMergeGateFragments = ['core', ...conversationFragments, ...headFragments] as const;
@@ -1176,25 +1342,24 @@ function describeIncompleteFragment(snapshot: PullRequestSnapshot, fragment: Eva
 	if (state.error) {
 		return {
 			reason: `Pull request ${fragment} could not be loaded (${state.error.kind}): ${state.error.message}`,
-			cause: `${fragment}:${state.error.kind}`,
+			cause: `${fragment}:${state.error.kind}`
 		};
 	}
 	return {
 		reason: `Pull request ${fragment} state is incomplete or stale (status=${state.status}, complete=${state.complete})`,
-		cause: `${fragment}:incomplete`,
+		cause: `${fragment}:incomplete`
 	};
 }
 
 function getAgentMergeFeedback(snapshot: PullRequestSnapshot, commentWatermark: string) {
-	const reviewThreads = snapshot.reviewThreads.value!
-		.filter(thread => !thread.isResolved && thread.comments.some(comment => isAgentMergeFeedbackAuthor(comment.author)));
+	const reviewThreads = snapshot.reviewThreads.value!.filter(
+		thread => !thread.isResolved && thread.comments.some(comment => isAgentMergeFeedbackAuthor(comment.author))
+	);
 	const latestReviews = getLatestPullRequestReviews(snapshot.submittedReviews.value!);
 	const changesRequested = latestReviews.filter(review => review.state.toUpperCase() === 'CHANGES_REQUESTED' && isAgentMergeFeedbackAuthor(review.author));
 	const watermark = Date.parse(commentWatermark);
-	const newComments = snapshot.topLevelComments.value!.filter(comment =>
-		isAgentMergeFeedbackAuthor(comment.author)
-		&& comment.createdAt !== undefined
-		&& Date.parse(comment.createdAt) > watermark
+	const newComments = snapshot.topLevelComments.value!.filter(
+		comment => isAgentMergeFeedbackAuthor(comment.author) && comment.createdAt !== undefined && Date.parse(comment.createdAt) > watermark
 	);
 	return { reviewThreads, changesRequested, newComments };
 }
@@ -1206,7 +1371,11 @@ function getAgentMergeFeedback(snapshot: PullRequestSnapshot, commentWatermark: 
  * @param ignoredChecks Check name patterns that need not pass, from
  * `chat.artifactIntegrations.githubPullRequests.autoMarkReadyIgnoredChecks`.
  */
-export function isAgentMergePullRequestReadyForReview(snapshot: PullRequestSnapshot, commentWatermark: string, ignoredChecks: readonly string[] = []): boolean | undefined {
+export function isAgentMergePullRequestReadyForReview(
+	snapshot: PullRequestSnapshot,
+	commentWatermark: string,
+	ignoredChecks: readonly string[] = []
+): boolean | undefined {
 	const core = snapshot.core;
 	if (core.status !== 'ready' || !core.complete || !core.value || core.value.state !== 'open' || !core.value.draft) {
 		return undefined;
@@ -1224,11 +1393,7 @@ export function isAgentMergePullRequestReadyForReview(snapshot: PullRequestSnaps
 		return undefined;
 	}
 	const { reviewThreads, changesRequested, newComments } = getAgentMergeFeedback(snapshot, commentWatermark);
-	return checks.failed.length === 0
-		&& !checks.pending
-		&& reviewThreads.length === 0
-		&& changesRequested.length === 0
-		&& newComments.length === 0;
+	return checks.failed.length === 0 && !checks.pending && reviewThreads.length === 0 && changesRequested.length === 0 && newComments.length === 0;
 }
 
 /**
@@ -1295,7 +1460,11 @@ export function getAgentMergeRepairBlockers(actions: readonly AgentMergeRepairAc
  *
  * Expects a snapshot that {@link evaluateAgentMerge} could evaluate.
  */
-export function hasAgentMergeRepairProgress(snapshot: PullRequestSnapshot, commentWatermark: string, previous: { readonly headSha?: string; readonly blockers?: readonly string[] }): boolean {
+export function hasAgentMergeRepairProgress(
+	snapshot: PullRequestSnapshot,
+	commentWatermark: string,
+	previous: { readonly headSha?: string; readonly blockers?: readonly string[] }
+): boolean {
 	const headSha = snapshot.core.value?.headSha;
 	if (!headSha) {
 		return false;

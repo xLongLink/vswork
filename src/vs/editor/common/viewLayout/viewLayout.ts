@@ -10,14 +10,21 @@ import { ConfigurationChangedEvent, EditorOption } from '../config/editorOptions
 import { ScrollType } from '../editorCommon.js';
 import { IEditorConfiguration } from '../config/editorConfiguration.js';
 import { LinesLayout } from './linesLayout.js';
-import { IEditorWhitespace, IPartialViewLinesViewportData, ILineHeightChangeAccessor, IViewLayout, IViewWhitespaceViewportData, IWhitespaceChangeAccessor, Viewport } from '../viewModel.js';
+import {
+	IEditorWhitespace,
+	IPartialViewLinesViewportData,
+	ILineHeightChangeAccessor,
+	IViewLayout,
+	IViewWhitespaceViewportData,
+	IWhitespaceChangeAccessor,
+	Viewport
+} from '../viewModel.js';
 import { ContentSizeChangedEvent } from '../viewModelEventDispatcher.js';
 import { CustomLineHeightData, ICustomLineHeight } from './lineHeights.js';
 
 const SMOOTH_SCROLLING_TIME = 125;
 
 class EditorScrollDimensions {
-
 	public readonly width: number;
 	public readonly contentWidth: number;
 	public readonly scrollWidth: number;
@@ -26,12 +33,7 @@ class EditorScrollDimensions {
 	public readonly contentHeight: number;
 	public readonly scrollHeight: number;
 
-	constructor(
-		width: number,
-		contentWidth: number,
-		height: number,
-		contentHeight: number,
-	) {
+	constructor(width: number, contentWidth: number, height: number, contentHeight: number) {
 		width = width | 0;
 		contentWidth = contentWidth | 0;
 		height = height | 0;
@@ -62,16 +64,12 @@ class EditorScrollDimensions {
 
 	public equals(other: EditorScrollDimensions): boolean {
 		return (
-			this.width === other.width
-			&& this.contentWidth === other.contentWidth
-			&& this.height === other.height
-			&& this.contentHeight === other.contentHeight
+			this.width === other.width && this.contentWidth === other.contentWidth && this.height === other.height && this.contentHeight === other.contentHeight
 		);
 	}
 }
 
 class EditorScrollable extends Disposable {
-
 	private readonly _scrollable: Scrollable;
 	private _dimensions: EditorScrollDimensions;
 
@@ -83,11 +81,13 @@ class EditorScrollable extends Disposable {
 	constructor(smoothScrollDuration: number, scheduleAtNextAnimationFrame: (callback: () => void) => IDisposable) {
 		super();
 		this._dimensions = new EditorScrollDimensions(0, 0, 0, 0);
-		this._scrollable = this._register(new Scrollable({
-			forceIntegerValues: true,
-			smoothScrollDuration,
-			scheduleAtNextAnimationFrame
-		}));
+		this._scrollable = this._register(
+			new Scrollable({
+				forceIntegerValues: true,
+				smoothScrollDuration,
+				scheduleAtNextAnimationFrame
+			})
+		);
 		this.onDidScroll = this._scrollable.onScroll;
 	}
 
@@ -115,20 +115,22 @@ class EditorScrollable extends Disposable {
 		const oldDimensions = this._dimensions;
 		this._dimensions = dimensions;
 
-		this._scrollable.setScrollDimensions({
-			width: dimensions.width,
-			scrollWidth: dimensions.scrollWidth,
-			height: dimensions.height,
-			scrollHeight: dimensions.scrollHeight
-		}, true);
+		this._scrollable.setScrollDimensions(
+			{
+				width: dimensions.width,
+				scrollWidth: dimensions.scrollWidth,
+				height: dimensions.height,
+				scrollHeight: dimensions.scrollHeight
+			},
+			true
+		);
 
-		const contentWidthChanged = (oldDimensions.contentWidth !== dimensions.contentWidth);
-		const contentHeightChanged = (oldDimensions.contentHeight !== dimensions.contentHeight);
+		const contentWidthChanged = oldDimensions.contentWidth !== dimensions.contentWidth;
+		const contentHeightChanged = oldDimensions.contentHeight !== dimensions.contentHeight;
 		if (contentWidthChanged || contentHeightChanged) {
-			this._onDidContentSizeChange.fire(new ContentSizeChangedEvent(
-				oldDimensions.contentWidth, oldDimensions.contentHeight,
-				dimensions.contentWidth, dimensions.contentHeight
-			));
+			this._onDidContentSizeChange.fire(
+				new ContentSizeChangedEvent(oldDimensions.contentWidth, oldDimensions.contentHeight, dimensions.contentWidth, dimensions.contentHeight)
+			);
 		}
 	}
 
@@ -154,7 +156,6 @@ class EditorScrollable extends Disposable {
 }
 
 export class ViewLayout extends Disposable implements IViewLayout {
-
 	private readonly _configuration: IEditorConfiguration;
 	private readonly _linesLayout: LinesLayout;
 	private _maxLineWidth: number;
@@ -164,7 +165,12 @@ export class ViewLayout extends Disposable implements IViewLayout {
 	public readonly onDidScroll: Event<ScrollEvent>;
 	public readonly onDidContentSizeChange: Event<ContentSizeChangedEvent>;
 
-	constructor(configuration: IEditorConfiguration, lineCount: number, customLineHeightData: CustomLineHeightData[], scheduleAtNextAnimationFrame: (callback: () => void) => IDisposable) {
+	constructor(
+		configuration: IEditorConfiguration,
+		lineCount: number,
+		customLineHeightData: CustomLineHeightData[],
+		scheduleAtNextAnimationFrame: (callback: () => void) => IDisposable
+	) {
 		super();
 
 		this._configuration = configuration;
@@ -179,18 +185,12 @@ export class ViewLayout extends Disposable implements IViewLayout {
 		this._scrollable = this._register(new EditorScrollable(0, scheduleAtNextAnimationFrame));
 		this._configureSmoothScrollDuration();
 
-		this._scrollable.setScrollDimensions(new EditorScrollDimensions(
-			layoutInfo.contentWidth,
-			0,
-			layoutInfo.height,
-			0
-		));
+		this._scrollable.setScrollDimensions(new EditorScrollDimensions(layoutInfo.contentWidth, 0, layoutInfo.height, 0));
 		this.onDidScroll = this._scrollable.onDidScroll;
 		this.onDidContentSizeChange = this._scrollable.onDidContentSizeChange;
 
 		this._updateHeight();
 	}
-
 
 	public getScrollable(): Scrollable {
 		return this._scrollable.getScrollable();
@@ -221,12 +221,9 @@ export class ViewLayout extends Disposable implements IViewLayout {
 			const height = layoutInfo.height;
 			const scrollDimensions = this._scrollable.getScrollDimensions();
 			const contentWidth = scrollDimensions.contentWidth;
-			this._scrollable.setScrollDimensions(new EditorScrollDimensions(
-				width,
-				scrollDimensions.contentWidth,
-				height,
-				this._getContentHeight(width, height, contentWidth)
-			));
+			this._scrollable.setScrollDimensions(
+				new EditorScrollDimensions(width, scrollDimensions.contentWidth, height, this._getContentHeight(width, height, contentWidth))
+			);
 		} else {
 			this._updateHeight();
 		}
@@ -278,12 +275,9 @@ export class ViewLayout extends Disposable implements IViewLayout {
 		const width = scrollDimensions.width;
 		const height = scrollDimensions.height;
 		const contentWidth = scrollDimensions.contentWidth;
-		this._scrollable.setScrollDimensions(new EditorScrollDimensions(
-			width,
-			scrollDimensions.contentWidth,
-			height,
-			this._getContentHeight(width, height, contentWidth)
-		));
+		this._scrollable.setScrollDimensions(
+			new EditorScrollDimensions(width, scrollDimensions.contentWidth, height, this._getContentHeight(width, height, contentWidth))
+		);
 	}
 
 	// ---- Layouting logic
@@ -291,23 +285,13 @@ export class ViewLayout extends Disposable implements IViewLayout {
 	public getCurrentViewport(): Viewport {
 		const scrollDimensions = this._scrollable.getScrollDimensions();
 		const currentScrollPosition = this._scrollable.getCurrentScrollPosition();
-		return new Viewport(
-			currentScrollPosition.scrollTop,
-			currentScrollPosition.scrollLeft,
-			scrollDimensions.width,
-			scrollDimensions.height
-		);
+		return new Viewport(currentScrollPosition.scrollTop, currentScrollPosition.scrollLeft, scrollDimensions.width, scrollDimensions.height);
 	}
 
 	public getFutureViewport(): Viewport {
 		const scrollDimensions = this._scrollable.getScrollDimensions();
 		const currentScrollPosition = this._scrollable.getFutureScrollPosition();
-		return new Viewport(
-			currentScrollPosition.scrollTop,
-			currentScrollPosition.scrollLeft,
-			scrollDimensions.width,
-			scrollDimensions.height
-		);
+		return new Viewport(currentScrollPosition.scrollTop, currentScrollPosition.scrollLeft, scrollDimensions.width, scrollDimensions.height);
 	}
 
 	private _computeContentWidth(): number {
@@ -345,12 +329,9 @@ export class ViewLayout extends Disposable implements IViewLayout {
 
 	private _updateContentWidth(): void {
 		const scrollDimensions = this._scrollable.getScrollDimensions();
-		this._scrollable.setScrollDimensions(new EditorScrollDimensions(
-			scrollDimensions.width,
-			this._computeContentWidth(),
-			scrollDimensions.height,
-			scrollDimensions.contentHeight
-		));
+		this._scrollable.setScrollDimensions(
+			new EditorScrollDimensions(scrollDimensions.width, this._computeContentWidth(), scrollDimensions.height, scrollDimensions.contentHeight)
+		);
 
 		// The height might depend on the fact that there is a horizontal scrollbar or not
 		this._updateHeight();

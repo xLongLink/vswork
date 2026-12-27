@@ -20,7 +20,6 @@ export const CHAT_MODEL_HOLD_TIMEOUT = 10_000;
  * afterwards does not keep a large model alive, and in any case after {@link CHAT_MODEL_HOLD_TIMEOUT}, or when disposed.
  */
 export class ChatModelHold extends Disposable {
-
 	private readonly _hold = this._register(new MutableDisposable<IDisposable>());
 	private readonly _poll = this._register(new IntervalTimer());
 	/** The time the hold ends at, the view bound or not: a deadline, not a count of polls, which a window in the background makes fewer. */
@@ -29,7 +28,7 @@ export class ChatModelHold extends Disposable {
 	constructor(
 		private readonly _acquire: (resource: URI) => IDisposable | undefined,
 		private readonly _timeout = CHAT_MODEL_HOLD_TIMEOUT,
-		private readonly _pollInterval = 100,
+		private readonly _pollInterval = 100
 	) {
 		super();
 	}
@@ -80,7 +79,11 @@ export function chatWindowTitle(session: IChatWindowChatSession, chatResource: U
  * loads has not listed its chats yet, so a chat missing from it is not gone. Shared by the window and the links
  * that open chats in it, so that a link never opens a chat the window would close.
  */
-export function isChatWindowChatGone(session: Pick<IChatWindowChatSession, 'loading' | 'chats' | 'mainChat'>, chatResource: URI, reader: IReader | undefined): boolean {
+export function isChatWindowChatGone(
+	session: Pick<IChatWindowChatSession, 'loading' | 'chats' | 'mainChat'>,
+	chatResource: URI,
+	reader: IReader | undefined
+): boolean {
 	let chat = session.chats.read(reader).find(candidate => isEqual(candidate.resource, chatResource));
 	if (!chat) {
 		const mainChat = session.mainChat.read(reader);

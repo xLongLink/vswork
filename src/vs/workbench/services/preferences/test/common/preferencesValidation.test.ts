@@ -8,7 +8,6 @@ import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/tes
 import { IConfigurationPropertySchema } from '../../../../../platform/configuration/common/configurationRegistry.js';
 import { createValidator, getInvalidTypeError } from '../../common/preferencesValidation.js';
 
-
 suite('Preferences Validation', () => {
 	ensureNoDisposablesAreLeakedInTestSuite();
 
@@ -20,19 +19,24 @@ suite('Preferences Validation', () => {
 		}
 
 		public accepts(input: any) {
-			assert.strictEqual(this.validator(input), '', `Expected ${JSON.stringify(this.settings)} to accept \`${JSON.stringify(input)}\`. Got ${this.validator(input)}.`);
+			assert.strictEqual(
+				this.validator(input),
+				'',
+				`Expected ${JSON.stringify(this.settings)} to accept \`${JSON.stringify(input)}\`. Got ${this.validator(input)}.`
+			);
 		}
 
 		public rejects(input: any) {
 			assert.notStrictEqual(this.validator(input), '', `Expected ${JSON.stringify(this.settings)} to reject \`${JSON.stringify(input)}\`.`);
 			return {
-				withMessage:
-					(message: string) => {
-						const actual = this.validator(input);
-						assert.ok(actual);
-						assert(actual.indexOf(message) > -1,
-							`Expected error of ${JSON.stringify(this.settings)} on \`${input}\` to contain ${message}. Got ${this.validator(input)}.`);
-					}
+				withMessage: (message: string) => {
+					const actual = this.validator(input);
+					assert.ok(actual);
+					assert(
+						actual.indexOf(message) > -1,
+						`Expected error of ${JSON.stringify(this.settings)} on \`${input}\` to contain ${message}. Got ${this.validator(input)}.`
+					);
+				}
 			};
 		}
 
@@ -77,7 +81,6 @@ suite('Preferences Validation', () => {
 			this.rejects(6);
 		}
 	}
-
 
 	test('exclusive max and max work together properly', () => {
 		{
@@ -262,7 +265,11 @@ suite('Preferences Validation', () => {
 			pattern.accepts({});
 		}
 		{
-			const pattern = new Tester({ type: 'object', patternProperties: { '^#': { type: 'string', minLength: 3 } }, additionalProperties: { type: 'string', maxLength: 3 } });
+			const pattern = new Tester({
+				type: 'object',
+				patternProperties: { '^#': { type: 'string', minLength: 3 } },
+				additionalProperties: { type: 'string', maxLength: 3 }
+			});
 			pattern.accepts({ '#ab': 'string' });
 			pattern.accepts({ 'ab': 'str' });
 			pattern.rejects({ '#ab': 's' });
@@ -347,19 +354,24 @@ suite('Preferences Validation', () => {
 		}
 
 		public accepts(input: unknown[]) {
-			assert.strictEqual(this.validator(input), '', `Expected ${JSON.stringify(this.settings)} to accept \`${JSON.stringify(input)}\`. Got ${this.validator(input)}.`);
+			assert.strictEqual(
+				this.validator(input),
+				'',
+				`Expected ${JSON.stringify(this.settings)} to accept \`${JSON.stringify(input)}\`. Got ${this.validator(input)}.`
+			);
 		}
 
 		public rejects(input: any) {
 			assert.notStrictEqual(this.validator(input), '', `Expected ${JSON.stringify(this.settings)} to reject \`${JSON.stringify(input)}\`.`);
 			return {
-				withMessage:
-					(message: string) => {
-						const actual = this.validator(input);
-						assert.ok(actual);
-						assert(actual.indexOf(message) > -1,
-							`Expected error of ${JSON.stringify(this.settings)} on \`${input}\` to contain ${message}. Got ${this.validator(input)}.`);
-					}
+				withMessage: (message: string) => {
+					const actual = this.validator(input);
+					assert.ok(actual);
+					assert(
+						actual.indexOf(message) > -1,
+						`Expected error of ${JSON.stringify(this.settings)} on \`${input}\` to contain ${message}. Got ${this.validator(input)}.`
+					);
+				}
 			};
 		}
 	}

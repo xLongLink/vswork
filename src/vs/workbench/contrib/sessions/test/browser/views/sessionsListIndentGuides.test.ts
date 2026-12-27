@@ -27,28 +27,34 @@ suite('Sessions list indent guide colors', () => {
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 	const appearances = new Map<string, ISessionGroupAppearance>();
 	const groupsService = upcastPartial<ISessionGroupsService>({
-		getSectionAppearance: id => appearances.get(id),
+		getSectionAppearance: id => appearances.get(id)
 	});
 	const darkTheme = new TestColorTheme({
 		'editor.background': '#181818',
 		'sideBar.background': '#181818',
 		'quickInput.background': '#181818',
-		'input.background': '#181818',
+		'input.background': '#181818'
 	});
 
 	setup(() => appearances.clear());
 
 	function section(id: string, color?: string): ISessionSection {
 		return {
-			id, label: id, sessions: [],
-			workspace: color === undefined ? undefined : { uri: URI.file('/workspace.code-workspace'), known: true, color },
+			id,
+			label: id,
+			sessions: [],
+			workspace: color === undefined ? undefined : { uri: URI.file('/workspace.code-workspace'), known: true, color }
 		};
 	}
 
 	function group(color?: string): ISessionGroupItem {
 		return {
 			group: { id: 'group', name: 'Group', createdAt: 0, color },
-			depth: 0, sessions: [], subtreeSessions: [], isEmpty: false, editing: false,
+			depth: 0,
+			sessions: [],
+			subtreeSessions: [],
+			isEmpty: false,
+			editing: false
 		};
 	}
 
@@ -60,7 +66,7 @@ suite('Sessions list indent guide colors', () => {
 		appearances.set('recent', { color: 'terminal.ansiRed' });
 		const comparison: ISessionGroupItem = {
 			...group('terminal.ansiMagenta'),
-			comparison: { id: 'comparison', title: 'Compare', launching: false, summary: () => '', configuration: '' },
+			comparison: { id: 'comparison', title: 'Compare', launching: false, summary: () => '', configuration: '' }
 		};
 		const items: SessionListItem[] = [
 			section('workspace:known', 'terminal.ansiBlue'),
@@ -73,36 +79,52 @@ suite('Sessions list indent guide colors', () => {
 			comparison,
 			section('recent'),
 			section('environment:uncolored'),
-			{ placeholder: true, sectionId: 'environment:local', label: 'Empty' },
+			{ placeholder: true, sectionId: 'environment:local', label: 'Empty' }
 		];
-		assert.deepStrictEqual(items.map(item => getSessionListHeaderGuideColor(item, groupsService, darkTheme)), [
-			'var(--vscode-terminal-ansiBlue)', undefined, 'var(--vscode-terminal-ansiCyan)',
-			'var(--vscode-terminal-ansiGreen)', undefined,
-			'var(--vscode-terminal-ansiMagenta)', undefined, undefined, undefined, undefined, undefined,
-		]);
+		assert.deepStrictEqual(
+			items.map(item => getSessionListHeaderGuideColor(item, groupsService, darkTheme)),
+			[
+				'var(--vscode-terminal-ansiBlue)',
+				undefined,
+				'var(--vscode-terminal-ansiCyan)',
+				'var(--vscode-terminal-ansiGreen)',
+				undefined,
+				'var(--vscode-terminal-ansiMagenta)',
+				undefined,
+				undefined,
+				undefined,
+				undefined,
+				undefined
+			]
+		);
 	});
 
 	test('keeps custom-color contrast and high-contrast theme fallback for every header owner', () => {
 		const results = [];
 		for (const type of [ColorScheme.DARK, ColorScheme.LIGHT, ColorScheme.HIGH_CONTRAST_DARK, ColorScheme.HIGH_CONTRAST_LIGHT]) {
 			const background = type === ColorScheme.LIGHT || type === ColorScheme.HIGH_CONTRAST_LIGHT ? '#ffffff' : '#181818';
-			const theme = new TestColorTheme({
-				'editor.background': background, 'sideBar.background': background,
-				'quickInput.background': background, 'input.background': background,
-			}, type);
+			const theme = new TestColorTheme(
+				{
+					'editor.background': background,
+					'sideBar.background': background,
+					'quickInput.background': background,
+					'input.background': background
+				},
+				type
+			);
 			for (const color of ['#808080', background, 'terminal.ansiBlue']) {
 				appearances.set('environment:local', { color });
-				results.push([section('workspace:known', color), section('environment:local'), group(color)]
-					.map(item => getSessionListHeaderGuideColor(item, groupsService, theme)));
+				results.push(
+					[section('workspace:known', color), section('environment:local'), group(color)].map(item =>
+						getSessionListHeaderGuideColor(item, groupsService, theme)
+					)
+				);
 			}
 		}
 		const preset = Array(3).fill('var(--vscode-terminal-ansiBlue)');
 		const custom = Array(3).fill('#808080');
 		const fallback = Array(3).fill(undefined);
-		assert.deepStrictEqual(results, [
-			custom, fallback, preset, custom, fallback, preset,
-			fallback, fallback, preset, fallback, fallback, preset,
-		]);
+		assert.deepStrictEqual(results, [custom, fallback, preset, custom, fallback, preset, fallback, fallback, preset, fallback, fallback, preset]);
 	});
 
 	test('keeps guide color and activation with workspace owners at flattened presentation depths', async () => {
@@ -121,25 +143,39 @@ suite('Sessions list indent guide colors', () => {
 		const guides = new SessionsListIndentGuides<SessionListItem>(
 			item => ({ depth: 0, indent: item === firstSession || item === secondSession ? SessionRowIndent.Item : SessionRowIndent.Header }),
 			() => tree,
-			item => getSessionListHeaderGuideColor(item, groupsService, darkTheme),
+			item => getSessionListHeaderGuideColor(item, groupsService, darkTheme)
 		);
 		const renderer: ITreeRenderer<SessionListItem, void, HTMLElement> = {
 			templateId: 'row',
 			renderTemplate: container => container,
-			renderElement: (node, _index, contents) => { contents.textContent = node.element === firstSession ? 'First session' : 'Header'; },
-			disposeTemplate: () => { },
+			renderElement: (node, _index, contents) => {
+				contents.textContent = node.element === firstSession ? 'First session' : 'Header';
+			},
+			disposeTemplate: () => {}
 		};
-		const tree: ObjectTree<SessionListItem> = store.add(new ObjectTree('flattened guide colors', container, {
-			getHeight: () => 24, getTemplateId: () => 'row',
-		}, [guides.wrapRenderer(renderer)], { renderIndentGuides: RenderIndentGuides.Always, indent: 16 }));
+		const tree: ObjectTree<SessionListItem> = store.add(
+			new ObjectTree(
+				'flattened guide colors',
+				container,
+				{
+					getHeight: () => 24,
+					getTemplateId: () => 'row'
+				},
+				[guides.wrapRenderer(renderer)],
+				{ renderIndentGuides: RenderIndentGuides.Always, indent: 16 }
+			)
+		);
 		tree.style({ ...defaultListStyles, treeInactiveIndentGuidesStroke: '#888888', treeIndentGuidesStroke: '#aaaaaa' });
 		tree.layout(200, 300);
-		tree.setChildren(null, [{
-			element: workspaces, children: [
-				{ element: first, children: [{ element: firstSession }] },
-				{ element: second, children: [{ element: secondSession }] },
-			]
-		}]);
+		tree.setChildren(null, [
+			{
+				element: workspaces,
+				children: [
+					{ element: first, children: [{ element: firstSession }] },
+					{ element: second, children: [{ element: secondSession }] }
+				]
+			}
+		]);
 		const readPaint = () => {
 			guides.refresh();
 			return [firstSession, secondSession].map(session => {
@@ -167,7 +203,7 @@ suite('Sessions list indent guide colors', () => {
 			[['rgb(136, 136, 136)'], ['rgb(136, 136, 136)']],
 			[['rgb(0, 0, 255)'], ['rgb(136, 136, 136)']],
 			[['rgb(136, 136, 136)'], ['rgb(0, 255, 0)']],
-			[['rgb(0, 0, 255)'], ['rgb(136, 136, 136)']],
+			[['rgb(0, 0, 255)'], ['rgb(136, 136, 136)']]
 		];
 		assert.deepStrictEqual({ results, recreated }, { results: [...expected, ...expected], recreated: expected[3] });
 	});
@@ -179,7 +215,13 @@ suite('Sessions list indent guide colors', () => {
 		const child = upcastPartial<ISession>({ sessionId: 'child' });
 		const chat: SessionListItem = { placeholder: true, sectionId: environment.id, label: 'Nested chat' };
 		appearances.set(environment.id, { color: 'terminal.ansiGreen' });
-		const depths = new Map<SessionListItem, number>([[outer, 0], [workspace, 1], [environment, 2], [child, 3], [chat, 4]]);
+		const depths = new Map<SessionListItem, number>([
+			[outer, 0],
+			[workspace, 1],
+			[environment, 2],
+			[child, 3],
+			[chat, 4]
+		]);
 		const container = dom.append(document.body, dom.$('.sessions-list-control'));
 		store.add(toDisposable(() => container.remove()));
 		container.style.setProperty('--vscode-terminal-ansiMagenta', '#ff00ff');
@@ -188,20 +230,36 @@ suite('Sessions list indent guide colors', () => {
 		const guides = new SessionsListIndentGuides<SessionListItem>(
 			item => ({ depth: depths.get(item)!, indent: SessionRowIndent.Header }),
 			() => tree,
-			item => getSessionListHeaderGuideColor(item, groupsService, darkTheme),
+			item => getSessionListHeaderGuideColor(item, groupsService, darkTheme)
 		);
 		const renderer: ITreeRenderer<SessionListItem, void, HTMLElement> = {
 			templateId: 'row',
 			renderTemplate: container => container,
-			renderElement: (node, _index, contents) => { contents.textContent = node.element === child ? 'Child' : 'Header'; },
-			disposeTemplate: () => { },
+			renderElement: (node, _index, contents) => {
+				contents.textContent = node.element === child ? 'Child' : 'Header';
+			},
+			disposeTemplate: () => {}
 		};
-		const tree: ObjectTree<SessionListItem> = store.add(new ObjectTree('guide colors', container, {
-			getHeight: () => 24, getTemplateId: () => 'row',
-		}, [guides.wrapRenderer(renderer)], { renderIndentGuides: RenderIndentGuides.Always, indent: 16 }));
+		const tree: ObjectTree<SessionListItem> = store.add(
+			new ObjectTree(
+				'guide colors',
+				container,
+				{
+					getHeight: () => 24,
+					getTemplateId: () => 'row'
+				},
+				[guides.wrapRenderer(renderer)],
+				{ renderIndentGuides: RenderIndentGuides.Always, indent: 16 }
+			)
+		);
 		tree.style({ ...defaultListStyles, treeInactiveIndentGuidesStroke: '#888888', treeIndentGuidesStroke: '#aaaaaa' });
 		tree.layout(200, 300);
-		tree.setChildren(null, [{ element: outer, children: [{ element: workspace, children: [{ element: environment, children: [{ element: child, children: [{ element: chat }] }] }] }] }]);
+		tree.setChildren(null, [
+			{
+				element: outer,
+				children: [{ element: workspace, children: [{ element: environment, children: [{ element: child, children: [{ element: chat }] }] }] }]
+			}
+		]);
 		const readPaint = () => {
 			guides.refresh();
 			const row = Array.from(container.querySelectorAll<HTMLElement>('.monaco-list-row')).find(row => guides.getElement(row) === chat)!;
@@ -220,19 +278,22 @@ suite('Sessions list indent guide colors', () => {
 		tree.setSelection([outer]);
 		await timeout(0);
 		const groupPaint = readPaint();
-		assert.deepStrictEqual({ inactivePaint, sectionPaint, nestedSessionPaint, workspacePaint, groupPaint }, {
-			inactivePaint: ['rgb(136, 136, 136)', 'rgb(136, 136, 136)', 'rgb(136, 136, 136)', 'rgb(136, 136, 136)'],
-			sectionPaint: ['rgb(136, 136, 136)', 'rgb(136, 136, 136)', 'rgb(0, 255, 0)', 'rgb(136, 136, 136)'],
-			nestedSessionPaint: ['rgb(136, 136, 136)', 'rgb(136, 136, 136)', 'rgb(136, 136, 136)', 'rgb(170, 170, 170)'],
-			workspacePaint: ['rgb(136, 136, 136)', 'rgb(0, 0, 255)', 'rgb(136, 136, 136)', 'rgb(136, 136, 136)'],
-			groupPaint: ['rgb(255, 0, 255)', 'rgb(136, 136, 136)', 'rgb(136, 136, 136)', 'rgb(136, 136, 136)'],
-		});
+		assert.deepStrictEqual(
+			{ inactivePaint, sectionPaint, nestedSessionPaint, workspacePaint, groupPaint },
+			{
+				inactivePaint: ['rgb(136, 136, 136)', 'rgb(136, 136, 136)', 'rgb(136, 136, 136)', 'rgb(136, 136, 136)'],
+				sectionPaint: ['rgb(136, 136, 136)', 'rgb(136, 136, 136)', 'rgb(0, 255, 0)', 'rgb(136, 136, 136)'],
+				nestedSessionPaint: ['rgb(136, 136, 136)', 'rgb(136, 136, 136)', 'rgb(136, 136, 136)', 'rgb(170, 170, 170)'],
+				workspacePaint: ['rgb(136, 136, 136)', 'rgb(0, 0, 255)', 'rgb(136, 136, 136)', 'rgb(136, 136, 136)'],
+				groupPaint: ['rgb(255, 0, 255)', 'rgb(136, 136, 136)', 'rgb(136, 136, 136)', 'rgb(136, 136, 136)']
+			}
+		);
 		const readColors = () => {
 			guides.refresh();
 			const row = Array.from(container.querySelectorAll<HTMLElement>('.monaco-list-row')).find(row => guides.getElement(row) === child)!;
 			return Array.from(row.querySelectorAll<HTMLElement>('.indent-guide')).map(guide => ({
 				colored: guide.classList.contains('session-indent-guide-colored'),
-				color: guide.style.getPropertyValue('--session-indent-guide-color'),
+				color: guide.style.getPropertyValue('--session-indent-guide-color')
 			}));
 		};
 		const initial = readColors();
@@ -242,27 +303,30 @@ suite('Sessions list indent guide colors', () => {
 		const reset = readColors();
 		appearances.set(environment.id, { color: '#181818' });
 		const unreadable = readColors();
-		assert.deepStrictEqual({ initial, changed, reset, unreadable }, {
-			initial: [
-				{ colored: true, color: 'var(--vscode-terminal-ansiMagenta)' },
-				{ colored: true, color: 'var(--vscode-terminal-ansiBlue)' },
-				{ colored: true, color: 'var(--vscode-terminal-ansiGreen)' },
-			],
-			changed: [
-				{ colored: true, color: 'var(--vscode-terminal-ansiMagenta)' },
-				{ colored: true, color: 'var(--vscode-terminal-ansiBlue)' },
-				{ colored: true, color: 'var(--vscode-terminal-ansiCyan)' },
-			],
-			reset: [
-				{ colored: true, color: 'var(--vscode-terminal-ansiMagenta)' },
-				{ colored: true, color: 'var(--vscode-terminal-ansiBlue)' },
-				{ colored: false, color: '' },
-			],
-			unreadable: [
-				{ colored: true, color: 'var(--vscode-terminal-ansiMagenta)' },
-				{ colored: true, color: 'var(--vscode-terminal-ansiBlue)' },
-				{ colored: false, color: '' },
-			],
-		});
+		assert.deepStrictEqual(
+			{ initial, changed, reset, unreadable },
+			{
+				initial: [
+					{ colored: true, color: 'var(--vscode-terminal-ansiMagenta)' },
+					{ colored: true, color: 'var(--vscode-terminal-ansiBlue)' },
+					{ colored: true, color: 'var(--vscode-terminal-ansiGreen)' }
+				],
+				changed: [
+					{ colored: true, color: 'var(--vscode-terminal-ansiMagenta)' },
+					{ colored: true, color: 'var(--vscode-terminal-ansiBlue)' },
+					{ colored: true, color: 'var(--vscode-terminal-ansiCyan)' }
+				],
+				reset: [
+					{ colored: true, color: 'var(--vscode-terminal-ansiMagenta)' },
+					{ colored: true, color: 'var(--vscode-terminal-ansiBlue)' },
+					{ colored: false, color: '' }
+				],
+				unreadable: [
+					{ colored: true, color: 'var(--vscode-terminal-ansiMagenta)' },
+					{ colored: true, color: 'var(--vscode-terminal-ansiBlue)' },
+					{ colored: false, color: '' }
+				]
+			}
+		);
 	});
 });

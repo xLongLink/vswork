@@ -9,12 +9,9 @@ import { registerAction2 } from '../../../../platform/actions/common/actions.js'
 import { ListResizeColumnAction } from './listResizeColumnAction.js';
 
 export class ListContext implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.listContext';
 
-	constructor(
-		@IContextKeyService contextKeyService: IContextKeyService
-	) {
+	constructor(@IContextKeyService contextKeyService: IContextKeyService) {
 		contextKeyService.createKey<boolean>('listSupportsTypeNavigation', true);
 
 		// @deprecated in favor of listSupportsTypeNavigation
@@ -24,4 +21,3 @@ export class ListContext implements IWorkbenchContribution {
 
 registerWorkbenchContribution2(ListContext.ID, ListContext, WorkbenchPhase.BlockStartup);
 registerAction2(ListResizeColumnAction);
-

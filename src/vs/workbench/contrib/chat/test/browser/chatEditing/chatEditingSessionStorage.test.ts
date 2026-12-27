@@ -38,13 +38,7 @@ suite('ChatEditingSessionStorage', () => {
 		// eslint-disable-next-line local/code-no-any-casts
 		workspaceContextService = { getWorkspace: () => ({ id: 'workspaceId' }) } as any;
 
-		storage = new TestChatEditingSessionStorage(
-			sessionResource,
-			fs,
-			TestEnvironmentService,
-			new NullLogService(),
-			workspaceContextService,
-		);
+		storage = new TestChatEditingSessionStorage(sessionResource, fs, TestEnvironmentService, new NullLogService(), workspaceContextService);
 	});
 
 	function makeStop(requestId: string | undefined, before: string, after: string): IChatEditingSessionStop {
@@ -53,19 +47,49 @@ suite('ChatEditingSessionStorage', () => {
 		return {
 			stopId,
 			entries: new ResourceMap([
-				[resource, { resource, languageId: 'javascript', snapshotUri: ChatEditingSnapshotTextModelContentProvider.getSnapshotFileURI(sessionResource, requestId, stopId, resource.path, resource.scheme, resource.authority), original: `contents${before}}`, current: `contents${after}`, state: ModifiedFileEntryState.Modified, telemetryInfo: { agentId: 'agentId', command: 'cmd', requestId: generateUuid(), result: undefined, sessionResource: sessionResource, modelId: undefined, modeId: undefined, applyCodeBlockSuggestionId: undefined, feature: undefined } } satisfies ISnapshotEntry],
-			]),
+				[
+					resource,
+					{
+						resource,
+						languageId: 'javascript',
+						snapshotUri: ChatEditingSnapshotTextModelContentProvider.getSnapshotFileURI(
+							sessionResource,
+							requestId,
+							stopId,
+							resource.path,
+							resource.scheme,
+							resource.authority
+						),
+						original: `contents${before}}`,
+						current: `contents${after}`,
+						state: ModifiedFileEntryState.Modified,
+						telemetryInfo: {
+							agentId: 'agentId',
+							command: 'cmd',
+							requestId: generateUuid(),
+							result: undefined,
+							sessionResource: sessionResource,
+							modelId: undefined,
+							modeId: undefined,
+							applyCodeBlockSuggestionId: undefined,
+							feature: undefined
+						}
+					} satisfies ISnapshotEntry
+				]
+			])
 		};
 	}
 
 	function generateState(): StoredSessionState {
 		const initialFileContents = new ResourceMap<string>();
-		for (let i = 0; i < 10; i++) { initialFileContents.set(URI.file(`/foo${i}.js`), `fileContents${Math.floor(i / 2)}`); }
+		for (let i = 0; i < 10; i++) {
+			initialFileContents.set(URI.file(`/foo${i}.js`), `fileContents${Math.floor(i / 2)}`);
+		}
 
 		return {
 			initialFileContents,
 			recentSnapshot: makeStop(undefined, 'd', 'e'),
-			timeline: undefined,
+			timeline: undefined
 		};
 	}
 
@@ -80,7 +104,7 @@ suite('ChatEditingSessionStorage', () => {
 			fs,
 			TestEnvironmentService,
 			new NullLogService(),
-			workspaceContextService,
+			workspaceContextService
 		);
 
 		assert.throws(() => maliciousStorage.storageLocation, /Invalid chat session ID/);
@@ -117,8 +141,8 @@ suite('ChatEditingSessionStorage', () => {
 				currentEpoch: 1,
 				fileBaselines: [],
 				operations: [],
-				epochCounter: 1,
-			},
+				epochCounter: 1
+			}
 		};
 
 		await storage.storeState(emptyState);

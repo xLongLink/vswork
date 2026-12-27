@@ -22,15 +22,20 @@ import { InternalTestItem } from './testTypes.js';
 
 class NullTestExclusions extends Disposable {
 	readonly onTestExclusionsChanged = Event.None;
-	get hasAny() { return false; }
-	get all(): Iterable<string> { return Iterable.empty(); }
-	toggle(): void { }
-	contains(): boolean { return false; }
-	clear(): void { }
+	get hasAny() {
+		return false;
+	}
+	get all(): Iterable<string> {
+		return Iterable.empty();
+	}
+	toggle(): void {}
+	contains(): boolean {
+		return false;
+	}
+	clear(): void {}
 }
 
 export class NullTestService extends Disposable implements ITestService {
-
 	declare readonly _serviceBrand: undefined;
 
 	readonly onDidCancelTestRun = Event.None;
@@ -47,54 +52,86 @@ export class NullTestService extends Disposable implements ITestService {
 		this.collection = new MainThreadTestCollection(uriIdentityService, () => Promise.resolve());
 	}
 
-	registerExtHost(): IDisposable { return Disposable.None; }
-	registerTestController(): IDisposable { return Disposable.None; }
-	getTestController() { return undefined; }
-	getTestControllers() { return Iterable.empty(); }
-	async refreshTests(): Promise<void> { }
-	cancelRefreshTests(): void { }
-	async startContinuousRun(): Promise<void> { }
-	async runTests(): Promise<ITestResult> { throw new Error('Tests are not supported in this window.'); }
-	async runResolvedTests(): Promise<ITestResult> { throw new Error('Tests are not supported in this window.'); }
-	async provideTestFollowups(): Promise<ITestFollowups> {
-		return { followups: [], dispose() { } };
+	registerExtHost(): IDisposable {
+		return Disposable.None;
 	}
-	async syncTests(): Promise<void> { }
-	cancelTestRun(): void { }
-	publishDiff(): void { }
-	async getTestsRelatedToCode(_uri: URI, _position: Position): Promise<InternalTestItem[]> { return []; }
-	async getCodeRelatedToTest(): Promise<Location[]> { return []; }
+	registerTestController(): IDisposable {
+		return Disposable.None;
+	}
+	getTestController() {
+		return undefined;
+	}
+	getTestControllers() {
+		return Iterable.empty();
+	}
+	async refreshTests(): Promise<void> {}
+	cancelRefreshTests(): void {}
+	async startContinuousRun(): Promise<void> {}
+	async runTests(): Promise<ITestResult> {
+		throw new Error('Tests are not supported in this window.');
+	}
+	async runResolvedTests(): Promise<ITestResult> {
+		throw new Error('Tests are not supported in this window.');
+	}
+	async provideTestFollowups(): Promise<ITestFollowups> {
+		return { followups: [], dispose() {} };
+	}
+	async syncTests(): Promise<void> {}
+	cancelTestRun(): void {}
+	publishDiff(): void {}
+	async getTestsRelatedToCode(_uri: URI, _position: Position): Promise<InternalTestItem[]> {
+		return [];
+	}
+	async getCodeRelatedToTest(): Promise<Location[]> {
+		return [];
+	}
 }
 
 export class NullTestProfileService extends Disposable implements ITestProfileService {
-
 	declare readonly _serviceBrand: undefined;
 
 	readonly onDidChange = Event.None;
 
-	addProfile(): void { }
-	updateProfile(): void { }
-	removeProfile(): void { }
-	capabilitiesForTest(): number { return 0; }
-	configure(): void { }
-	all() { return Iterable.empty(); }
-	getGroupDefaultProfiles() { return []; }
-	setGroupDefaultProfiles(): void { }
-	getControllerProfiles() { return []; }
-	getDefaultProfileForTest() { return undefined; }
+	addProfile(): void {}
+	updateProfile(): void {}
+	removeProfile(): void {}
+	capabilitiesForTest(): number {
+		return 0;
+	}
+	configure(): void {}
+	all() {
+		return Iterable.empty();
+	}
+	getGroupDefaultProfiles() {
+		return [];
+	}
+	setGroupDefaultProfiles(): void {}
+	getControllerProfiles() {
+		return [];
+	}
+	getDefaultProfileForTest() {
+		return undefined;
+	}
 }
 
 export class NullTestResultService extends Disposable implements ITestResultService {
-
 	declare readonly _serviceBrand: undefined;
 
 	readonly onResultsChanged = Event.None;
 	readonly onTestChanged = Event.None;
 	readonly results: ReadonlyArray<ITestResult> = [];
 
-	clear(): void { }
-	createLiveResult(): LiveTestResult { throw new Error('Tests are not supported in this window.'); }
-	push<T extends ITestResult>(result: T): T { return result; }
-	getResult(): ITestResult | undefined { return undefined; }
-	getStateById() { return undefined; }
+	clear(): void {}
+	createLiveResult(): LiveTestResult {
+		throw new Error('Tests are not supported in this window.');
+	}
+	push<T extends ITestResult>(result: T): T {
+		return result;
+	}
+	getResult(): ITestResult | undefined {
+		return undefined;
+	}
+	getStateById() {
+		return undefined;
+	}
 }

@@ -21,7 +21,6 @@ export const enum SaveStrategy {
 }
 
 export class FileStorage extends Disposable {
-
 	private storage: StorageDatabase = Object.create(null);
 	private lastSavedStorageContents = '';
 
@@ -34,7 +33,7 @@ export class FileStorage extends Disposable {
 		private readonly storagePath: URI,
 		saveStrategy: SaveStrategy,
 		private readonly logService: ILogService,
-		private readonly fileService: IFileService,
+		private readonly fileService: IFileService
 	) {
 		super();
 
@@ -79,7 +78,6 @@ export class FileStorage extends Disposable {
 		let save = false;
 
 		for (const { key, data } of items) {
-
 			// Shortcut for data that did not change
 			if (this.storage[key] === data) {
 				continue;
@@ -106,7 +104,6 @@ export class FileStorage extends Disposable {
 	}
 
 	removeItem(key: string): void {
-
 		// Only update if the key is actually present (not undefined)
 		if (!isUndefined(this.storage[key])) {
 			this.storage[key] = undefined;
@@ -155,7 +152,6 @@ export class FileStorage extends Disposable {
 }
 
 export class StateReadonlyService extends Disposable implements IStateReadService {
-
 	declare readonly _serviceBrand: undefined;
 
 	protected readonly fileStorage: FileStorage;
@@ -183,7 +179,6 @@ export class StateReadonlyService extends Disposable implements IStateReadServic
 }
 
 export class StateService extends StateReadonlyService implements IStateService {
-
 	declare readonly _serviceBrand: undefined;
 
 	setItem(key: string, data?: object | string | number | boolean | undefined | null): void {

@@ -11,13 +11,9 @@ import { INativeHostService } from '../../../../platform/native/common/native.js
 
 // @ts-expect-error: interface is implemented via proxy
 export class NativeWorkspacesService implements IWorkspacesService {
-
 	declare readonly _serviceBrand: undefined;
 
-	constructor(
-		@IMainProcessService mainProcessService: IMainProcessService,
-		@INativeHostService nativeHostService: INativeHostService
-	) {
+	constructor(@IMainProcessService mainProcessService: IMainProcessService, @INativeHostService nativeHostService: INativeHostService) {
 		return ProxyChannel.toService<IWorkspacesService>(mainProcessService.getChannel('workspaces'), { context: nativeHostService.windowId });
 	}
 }

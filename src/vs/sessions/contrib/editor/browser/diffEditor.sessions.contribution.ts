@@ -11,7 +11,12 @@ import { isCodeEditor, isDiffEditor } from '../../../../editor/browser/editorBro
 import { DiffEditorViewMode } from '../../../../editor/common/config/editorOptions.js';
 import { ITextResourceConfigurationService } from '../../../../editor/common/services/textResourceConfiguration.js';
 import { localize } from '../../../../nls.js';
-import { ConfigurationScope, Extensions as ConfigurationExtensions, IConfigurationNode, IConfigurationRegistry } from '../../../../platform/configuration/common/configurationRegistry.js';
+import {
+	ConfigurationScope,
+	Extensions as ConfigurationExtensions,
+	IConfigurationNode,
+	IConfigurationRegistry
+} from '../../../../platform/configuration/common/configurationRegistry.js';
 import { IContextKeyService } from '../../../../platform/contextkey/common/contextkey.js';
 import { InstantiationType, registerSingleton } from '../../../../platform/instantiation/common/extensions.js';
 import { Registry } from '../../../../platform/registry/common/platform.js';
@@ -26,19 +31,21 @@ import { DiffEditorOptionsService } from '../../../../workbench/services/editor/
 
 /** Drives the shared preferred diff layout for supported editors in the Agents window. */
 export class SessionsDiffEditorCommandsService extends DiffEditorCommandsService {
-
 	constructor(
 		@IEditorService editorService: IEditorService,
 		@ITextResourceConfigurationService textResourceConfigurationService: ITextResourceConfigurationService,
 		@IContextKeyService contextKeyService: IContextKeyService,
-		@IDiffEditorOptionsService private readonly diffEditorOptionsService: IDiffEditorOptionsService,
+		@IDiffEditorOptionsService private readonly diffEditorOptionsService: IDiffEditorOptionsService
 	) {
 		super(editorService, textResourceConfigurationService, contextKeyService);
 	}
 
 	override async toggleRenderSideBySide(args: unknown[]): Promise<void> {
 		const resource = args[0] instanceof URI ? args[0] : undefined;
-		if (resource || !(this.editorService.activeEditorPane instanceof SessionChangesEditor || this.editorService.activeEditorPane instanceof MultiDiffEditor)) {
+		if (
+			resource ||
+			!(this.editorService.activeEditorPane instanceof SessionChangesEditor || this.editorService.activeEditorPane instanceof MultiDiffEditor)
+		) {
 			for (const pane of [this.editorService.activeEditorPane, ...this.editorService.visibleEditorPanes]) {
 				if (pane instanceof MultiDiffEditor) {
 					this.diffEditorOptionsService.toggleRenderSideBySide();
@@ -96,7 +103,7 @@ export class SessionsDiffEditorCommandsService extends DiffEditorCommandsService
 				continue;
 			}
 			const modifiedResource = control.getModifiedEditor().getModel()?.uri;
-			if (!resource || modifiedResource && isEqual(resource, modifiedResource)) {
+			if (!resource || (modifiedResource && isEqual(resource, modifiedResource))) {
 				this.diffEditorOptionsService.setViewMode(mode);
 				if (mode === 'automatic') {
 					control.resetWidthBasedLayout();
@@ -110,25 +117,28 @@ export class SessionsDiffEditorCommandsService extends DiffEditorCommandsService
 }
 
 export class SessionsDiffEditorLayoutContribution extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.sessions.diffEditorLayout';
 
 	constructor(
 		@IEditorService private readonly editorService: IEditorService,
-		@IDiffEditorOptionsService private readonly diffEditorOptionsService: IDiffEditorOptionsService,
+		@IDiffEditorOptionsService private readonly diffEditorOptionsService: IDiffEditorOptionsService
 	) {
 		super();
 		this._register(this.editorService.onDidActiveEditorChange(() => this.applyLayout()));
 		this._register(this.editorService.onDidVisibleEditorsChange(() => this.applyLayout()));
-		this._register(autorun(reader => {
-			this.diffEditorOptionsService.viewMode.read(reader);
-			this.diffEditorOptionsService.diffEditorWordWrap.read(reader);
-			this.applyDiffEditorLayout();
-		}));
-		this._register(autorun(reader => {
-			this.diffEditorOptionsService.editorWordWrap.read(reader);
-			this.applyCodeEditorWordWrap();
-		}));
+		this._register(
+			autorun(reader => {
+				this.diffEditorOptionsService.viewMode.read(reader);
+				this.diffEditorOptionsService.diffEditorWordWrap.read(reader);
+				this.applyDiffEditorLayout();
+			})
+		);
+		this._register(
+			autorun(reader => {
+				this.diffEditorOptionsService.editorWordWrap.read(reader);
+				this.applyCodeEditorWordWrap();
+			})
+		);
 	}
 
 	private applyLayout(): void {
@@ -146,7 +156,7 @@ export class SessionsDiffEditorLayoutContribution extends Disposable implements 
 					control.updateOptions({
 						renderSideBySide: viewMode !== 'inline',
 						useInlineViewWhenSpaceIsLimited: viewMode === 'automatic',
-						diffWordWrap: wordWrap,
+						diffWordWrap: wordWrap
 					});
 				}
 			} else if (pane instanceof MultiDiffEditor) {
@@ -181,13 +191,13 @@ export const sessionsEditorWordWrapConfiguration = {
 			tags: ['experimental'],
 			experiment: { mode: 'auto' },
 			markdownEnumDescriptions: [
-				localize('sessions.editor.wordWrap.off', "Lines will never wrap."),
-				localize('sessions.editor.wordWrap.on', "Lines will wrap at the viewport width."),
-				localize('sessions.editor.wordWrap.inherit', "Lines will wrap according to the {0} setting.", '`#editor.wordWrap#`'),
+				localize('sessions.editor.wordWrap.off', 'Lines will never wrap.'),
+				localize('sessions.editor.wordWrap.on', 'Lines will wrap at the viewport width.'),
+				localize('sessions.editor.wordWrap.inherit', 'Lines will wrap according to the {0} setting.', '`#editor.wordWrap#`')
 			],
-			description: localize('sessions.editor.wordWrap', "Controls how code editors in the Agents window wrap lines."),
-		},
-	},
+			description: localize('sessions.editor.wordWrap', 'Controls how code editors in the Agents window wrap lines.')
+		}
+	}
 } satisfies IConfigurationNode;
 
 Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Configuration).registerConfiguration(sessionsEditorWordWrapConfiguration);

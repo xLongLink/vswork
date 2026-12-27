@@ -44,7 +44,6 @@ export interface IBrowserSessionTrust {
  * and the per-`WebContents` `certificate-error` handler.
  */
 export class BrowserSessionTrust implements IBrowserSessionTrust {
-
 	/**
 	 * Trusted certificates stored as host → (fingerprint → expiration epoch ms).
 	 * Entries are time-limited; see {@link TRUST_DURATION_MS}.
@@ -65,9 +64,7 @@ export class BrowserSessionTrust implements IBrowserSessionTrust {
 	 */
 	private _storage: IApplicationStorageMainService | undefined;
 
-	constructor(
-		private readonly _session: BrowserSession,
-	) {
+	constructor(private readonly _session: BrowserSession) {
 		this._installCertVerifyProc();
 	}
 
@@ -147,7 +144,7 @@ export class BrowserSessionTrust implements IBrowserSessionTrust {
 			issuerName: cert.issuerName,
 			subjectName: cert.subjectName,
 			validStart: cert.validStart,
-			validExpiry: cert.validExpiry,
+			validExpiry: cert.validExpiry
 		};
 	}
 

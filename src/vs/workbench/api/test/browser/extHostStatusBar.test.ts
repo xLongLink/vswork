@@ -28,18 +28,32 @@ suite('ExtHostStatusBar command lifetime', () => {
 	let displayedCommand: ICommandDto | undefined;
 
 	setup(() => {
-		commands = new ExtHostCommands(SingleProxyRPCProtocol(new class extends mock<MainThreadCommandsShape>() {
-			override $registerCommand(): void { }
-			override $unregisterCommand(): void { }
-			override async $fireCommandActivationEvent(): Promise<void> { }
-		}), new NullLogService(), new class extends mock<IExtHostTelemetry>() { });
+		commands = new ExtHostCommands(
+			SingleProxyRPCProtocol(
+				new (class extends mock<MainThreadCommandsShape>() {
+					override $registerCommand(): void {}
+					override $unregisterCommand(): void {}
+					override async $fireCommandActivationEvent(): Promise<void> {}
+				})()
+			),
+			new NullLogService(),
+			new (class extends mock<IExtHostTelemetry>() {})()
+		);
 		displayedCommand = undefined;
-		item = disposables.add(new ExtHostStatusBarEntry(new class extends mock<MainThreadStatusBarShape>() {
-			override $setEntry(...args: Parameters<MainThreadStatusBarShape['$setEntry']>): void {
-				displayedCommand = args[7];
-			}
-			override $disposeEntry(): void { }
-		}, commands.converter, new Map(), nullExtensionDescription, 'test.status'));
+		item = disposables.add(
+			new ExtHostStatusBarEntry(
+				new (class extends mock<MainThreadStatusBarShape>() {
+					override $setEntry(...args: Parameters<MainThreadStatusBarShape['$setEntry']>): void {
+						displayedCommand = args[7];
+					}
+					override $disposeEntry(): void {}
+				})(),
+				commands.converter,
+				new Map(),
+				nullExtensionDescription,
+				'test.status'
+			)
+		);
 	});
 
 	test('replacing commands that were never published releases their arguments', () => {
@@ -48,9 +62,10 @@ suite('ExtHostStatusBar command lifetime', () => {
 		for (let i = 0; i < 37; ++i) {
 			item.command = { title: 'Hidden', command: 'test.action', arguments: [i] };
 		}
-		assert.deepStrictEqual(converted.returnValues.map(command => commands.converter.fromInternal(command!)?.arguments), [
-			...Array(36).fill(undefined), [36]
-		]);
+		assert.deepStrictEqual(
+			converted.returnValues.map(command => commands.converter.fromInternal(command!)?.arguments),
+			[...Array(36).fill(undefined), [36]]
+		);
 	});
 
 	for (const replaceBeforeHide of [false, true]) {
@@ -75,10 +90,10 @@ suite('ExtHostStatusBar command lifetime', () => {
 			assert.strictEqual(await pendingClick, 'old argument');
 			item.show();
 			await timeout(0);
-			assert.deepStrictEqual([
-				commands.converter.fromInternal(previous),
-				commands.converter.fromInternal(displayedCommand!)?.arguments
-			], [undefined, ['new argument']]);
+			assert.deepStrictEqual(
+				[commands.converter.fromInternal(previous), commands.converter.fromInternal(displayedCommand!)?.arguments],
+				[undefined, ['new argument']]
+			);
 		});
 	}
 
@@ -86,19 +101,32 @@ suite('ExtHostStatusBar command lifetime', () => {
 		test(`a contributed item keeps its published command after ${replaceBeforeHide ? 'replacement before hide' : 'hide before replacement'}`, async () => {
 			let rendererCommand: Command | undefined;
 			let wasUnset = false;
-			const mainThread = disposables.add(new MainThreadStatusBar(SingleProxyRPCProtocol(new class extends mock<ExtHostStatusBarShape>() {
-				override $acceptStaticEntries(): void { }
-			}), new class extends mock<IExtensionStatusBarItemService>() {
-				override readonly onDidChange = Event.None;
-				override getEntries() { return []; }
-				override setOrUpdateEntry(...args: Parameters<IExtensionStatusBarItemService['setOrUpdateEntry']>) {
-					rendererCommand = args[6];
-					return StatusBarUpdateKind.DidUpdate;
-				}
-				override unsetEntry() { wasUnset = true; }
-			}));
+			const mainThread = disposables.add(
+				new MainThreadStatusBar(
+					SingleProxyRPCProtocol(
+						new (class extends mock<ExtHostStatusBarShape>() {
+							override $acceptStaticEntries(): void {}
+						})()
+					),
+					new (class extends mock<IExtensionStatusBarItemService>() {
+						override readonly onDidChange = Event.None;
+						override getEntries() {
+							return [];
+						}
+						override setOrUpdateEntry(...args: Parameters<IExtensionStatusBarItemService['setOrUpdateEntry']>) {
+							rendererCommand = args[6];
+							return StatusBarUpdateKind.DidUpdate;
+						}
+						override unsetEntry() {
+							wasUnset = true;
+						}
+					})()
+				)
+			);
 			const staticItems = new Map([[item.entryId, { entryId: item.entryId, name: 'Static', text: 'Static', priority: 0, alignLeft: true }]]);
-			const contributedItem = disposables.add(new ExtHostStatusBarEntry(mainThread, commands.converter, staticItems, nullExtensionDescription, 'test.status'));
+			const contributedItem = disposables.add(
+				new ExtHostStatusBarEntry(mainThread, commands.converter, staticItems, nullExtensionDescription, 'test.status')
+			);
 			disposables.add(commands.registerCommand(false, 'test.action', argument => argument));
 			contributedItem.command = { title: 'Old', command: 'test.action', arguments: ['old argument'] };
 			await timeout(0);
@@ -113,10 +141,10 @@ suite('ExtHostStatusBar command lifetime', () => {
 			}
 			// DidUpdate entries remain in the renderer even after the extension host hides them.
 			await timeout(0);
-			assert.deepStrictEqual([
-				wasUnset,
-				await commands.$executeContributedCommand(rendererCommand.id, ...rendererCommand.arguments!)
-			], [false, 'old argument']);
+			assert.deepStrictEqual(
+				[wasUnset, await commands.$executeContributedCommand(rendererCommand.id, ...rendererCommand.arguments!)],
+				[false, 'old argument']
+			);
 		});
 	}
 
@@ -130,10 +158,7 @@ suite('ExtHostStatusBar command lifetime', () => {
 		item.command = newCommand;
 		assert.strictEqual(commands.converter.fromInternal(previous), oldCommand);
 		await timeout(0);
-		assert.deepStrictEqual([
-			commands.converter.fromInternal(previous),
-			commands.converter.fromInternal(displayedCommand!)
-		], [undefined, newCommand]);
+		assert.deepStrictEqual([commands.converter.fromInternal(previous), commands.converter.fromInternal(displayedCommand!)], [undefined, newCommand]);
 	});
 
 	test('hidden replacements retain only the published and current arguments', async () => {
@@ -146,9 +171,10 @@ suite('ExtHostStatusBar command lifetime', () => {
 		for (let i = 0; i < 37; ++i) {
 			item.command = { title: 'Hidden', command: 'test.action', arguments: [i] };
 		}
-		assert.deepStrictEqual(converted.returnValues.map(command => commands.converter.fromInternal(command!)?.arguments), [
-			['published'], ...Array(36).fill(undefined), [36]
-		]);
+		assert.deepStrictEqual(
+			converted.returnValues.map(command => commands.converter.fromInternal(command!)?.arguments),
+			[['published'], ...Array(36).fill(undefined), [36]]
+		);
 		item.dispose();
 		assert.ok(converted.returnValues.every(command => !commands.converter.fromInternal(command!)));
 	});

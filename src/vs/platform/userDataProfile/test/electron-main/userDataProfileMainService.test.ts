@@ -26,19 +26,28 @@ class TestEnvironmentService extends AbstractNativeEnvironmentService {
 		const paths: INativeEnvironmentPaths = {
 			userDataDir,
 			homeDir: userDataDir,
-			tmpDir: userDataDir,
+			tmpDir: userDataDir
 		};
 		super(Object.create(null), paths, { _serviceBrand: undefined, ...product });
 	}
-	override get userHome() { return this._appSettingsHome; }
-	override get userRoamingDataHome() { return this._appSettingsHome.with({ scheme: Schemas.vscodeUserData }); }
-	override get extensionsPath() { return joinPath(this.userRoamingDataHome, 'extensions.json').path; }
-	override get stateResource() { return joinPath(this.userRoamingDataHome, 'state.json'); }
-	override get cacheHome() { return joinPath(this.userRoamingDataHome, 'cache'); }
+	override get userHome() {
+		return this._appSettingsHome;
+	}
+	override get userRoamingDataHome() {
+		return this._appSettingsHome.with({ scheme: Schemas.vscodeUserData });
+	}
+	override get extensionsPath() {
+		return joinPath(this.userRoamingDataHome, 'extensions.json').path;
+	}
+	override get stateResource() {
+		return joinPath(this.userRoamingDataHome, 'state.json');
+	}
+	override get cacheHome() {
+		return joinPath(this.userRoamingDataHome, 'cache');
+	}
 }
 
 suite('UserDataProfileMainService', () => {
-
 	const disposables = ensureNoDisposablesAreLeakedInTestSuite();
 	let testObject: UserDataProfilesMainService;
 	let environmentService: TestEnvironmentService, stateService: StateService;
@@ -53,7 +62,16 @@ suite('UserDataProfileMainService', () => {
 		stateService = disposables.add(new StateService(SaveStrategy.DELAYED, environmentService, logService, fileService));
 
 		const productService: IProductService = { _serviceBrand: undefined, ...product };
-		testObject = disposables.add(new UserDataProfilesMainService(stateService, disposables.add(new UriIdentityService(fileService)), environmentService, fileService, logService, productService));
+		testObject = disposables.add(
+			new UserDataProfilesMainService(
+				stateService,
+				disposables.add(new UriIdentityService(fileService)),
+				environmentService,
+				fileService,
+				logService,
+				productService
+			)
+		);
 		await stateService.init();
 	});
 
@@ -128,7 +146,7 @@ suite('UserDataProfileMainService', () => {
 			languageModels: true,
 			snippets: true,
 			tasks: true,
-			extensions: true,
+			extensions: true
 		});
 		assert.strictEqual(profile.settingsResource.toString(), testObject.defaultProfile.settingsResource.toString());
 		assert.strictEqual(profile.keybindingsResource.toString(), testObject.defaultProfile.keybindingsResource.toString());
@@ -139,5 +157,4 @@ suite('UserDataProfileMainService', () => {
 		assert.strictEqual(profile.mcpResource.toString(), testObject.defaultProfile.mcpResource.toString());
 		assert.strictEqual(profile.languageModelsResource.toString(), testObject.defaultProfile.languageModelsResource.toString());
 	});
-
 });

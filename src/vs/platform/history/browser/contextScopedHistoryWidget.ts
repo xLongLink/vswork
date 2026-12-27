@@ -15,7 +15,11 @@ import { localize } from '../../../nls.js';
 import { DisposableStore, IDisposable, toDisposable } from '../../../base/common/lifecycle.js';
 import { isActiveElement } from '../../../base/browser/dom.js';
 
-export const historyNavigationVisible = new RawContextKey<boolean>('suggestWidgetVisible', false, localize('suggestWidgetVisible', "Whether suggestion are visible"));
+export const historyNavigationVisible = new RawContextKey<boolean>(
+	'suggestWidgetVisible',
+	false,
+	localize('suggestWidgetVisible', 'Whether suggestion are visible')
+);
 
 const HistoryNavigationWidgetFocusContext = 'historyNavigationWidgetFocus';
 const HistoryNavigationForwardsEnablementContext = 'historyNavigationForwardsEnabled';
@@ -29,7 +33,10 @@ export interface IHistoryNavigationContext extends IDisposable {
 let lastFocusedWidget: IHistoryNavigationWidget | undefined = undefined;
 const widgets: IHistoryNavigationWidget[] = [];
 
-export function registerAndCreateHistoryNavigationContext(scopedContextKeyService: IContextKeyService, widget: IHistoryNavigationWidget): IHistoryNavigationContext {
+export function registerAndCreateHistoryNavigationContext(
+	scopedContextKeyService: IContextKeyService,
+	widget: IHistoryNavigationWidget
+): IHistoryNavigationContext {
 	if (widgets.includes(widget)) {
 		throw new Error('Cannot register the same widget multiple times');
 	}
@@ -59,10 +66,12 @@ export function registerAndCreateHistoryNavigationContext(scopedContextKeyServic
 
 	disposableStore.add(widget.onDidFocus(() => onDidFocus()));
 	disposableStore.add(widget.onDidBlur(() => onDidBlur()));
-	disposableStore.add(toDisposable(() => {
-		widgets.splice(widgets.indexOf(widget), 1);
-		onDidBlur();
-	}));
+	disposableStore.add(
+		toDisposable(() => {
+			widgets.splice(widgets.indexOf(widget), 1);
+			onDidBlur();
+		})
+	);
 
 	return {
 		historyNavigationForwardsEnablement,
@@ -74,20 +83,23 @@ export function registerAndCreateHistoryNavigationContext(scopedContextKeyServic
 }
 
 export class ContextScopedHistoryInputBox extends HistoryInputBox {
-
-	constructor(container: HTMLElement, contextViewProvider: IContextViewProvider | undefined, options: IHistoryInputOptions,
+	constructor(
+		container: HTMLElement,
+		contextViewProvider: IContextViewProvider | undefined,
+		options: IHistoryInputOptions,
 		@IContextKeyService contextKeyService: IContextKeyService
 	) {
 		super(container, contextViewProvider, options);
 		const scopedContextKeyService = this._register(contextKeyService.createScoped(this.element));
 		this._register(registerAndCreateHistoryNavigationContext(scopedContextKeyService, this));
 	}
-
 }
 
 export class ContextScopedFindInput extends FindInput {
-
-	constructor(container: HTMLElement | null, contextViewProvider: IContextViewProvider, options: IFindInputOptions,
+	constructor(
+		container: HTMLElement | null,
+		contextViewProvider: IContextViewProvider,
+		options: IFindInputOptions,
 		@IContextKeyService contextKeyService: IContextKeyService
 	) {
 		super(container, contextViewProvider, options);
@@ -97,15 +109,17 @@ export class ContextScopedFindInput extends FindInput {
 }
 
 export class ContextScopedReplaceInput extends ReplaceInput {
-
-	constructor(container: HTMLElement | null, contextViewProvider: IContextViewProvider | undefined, options: IReplaceInputOptions,
-		@IContextKeyService contextKeyService: IContextKeyService, showReplaceOptions: boolean = false
+	constructor(
+		container: HTMLElement | null,
+		contextViewProvider: IContextViewProvider | undefined,
+		options: IReplaceInputOptions,
+		@IContextKeyService contextKeyService: IContextKeyService,
+		showReplaceOptions: boolean = false
 	) {
 		super(container, contextViewProvider, showReplaceOptions, options);
 		const scopedContextKeyService = this._register(contextKeyService.createScoped(this.inputBox.element));
 		this._register(registerAndCreateHistoryNavigationContext(scopedContextKeyService, this.inputBox));
 	}
-
 }
 
 KeybindingsRegistry.registerCommandAndKeybindingRule({
@@ -114,11 +128,11 @@ KeybindingsRegistry.registerCommandAndKeybindingRule({
 	when: ContextKeyExpr.and(
 		ContextKeyExpr.has(HistoryNavigationWidgetFocusContext),
 		ContextKeyExpr.equals(HistoryNavigationBackwardsEnablementContext, true),
-		historyNavigationVisible.isEqualTo(false),
+		historyNavigationVisible.isEqualTo(false)
 	),
 	primary: KeyCode.UpArrow,
 	secondary: [KeyMod.Alt | KeyCode.UpArrow],
-	handler: (accessor) => {
+	handler: accessor => {
 		lastFocusedWidget?.showPreviousValue();
 	}
 });
@@ -129,11 +143,11 @@ KeybindingsRegistry.registerCommandAndKeybindingRule({
 	when: ContextKeyExpr.and(
 		ContextKeyExpr.has(HistoryNavigationWidgetFocusContext),
 		ContextKeyExpr.equals(HistoryNavigationForwardsEnablementContext, true),
-		historyNavigationVisible.isEqualTo(false),
+		historyNavigationVisible.isEqualTo(false)
 	),
 	primary: KeyCode.DownArrow,
 	secondary: [KeyMod.Alt | KeyCode.DownArrow],
-	handler: (accessor) => {
+	handler: accessor => {
 		lastFocusedWidget?.showNextValue();
 	}
 });

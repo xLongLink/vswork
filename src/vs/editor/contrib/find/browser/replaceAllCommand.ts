@@ -14,7 +14,6 @@ interface IEditOperation {
 }
 
 export class ReplaceAllCommand implements ICommand {
-
 	private readonly _editorSelection: Selection;
 	private _trackedEditorSelectionId: string | null;
 	private readonly _ranges: Range[];

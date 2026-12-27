@@ -3,28 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-export type LinkPresentationKind =
-	| 'resource'
-	| 'issue'
-	| 'pullRequest'
-	| 'commit'
-	| 'file'
-	| 'folder'
-	| 'session'
-	| 'repository'
-	| 'branch';
+export type LinkPresentationKind = 'resource' | 'issue' | 'pullRequest' | 'commit' | 'file' | 'folder' | 'session' | 'repository' | 'branch';
 
-export type LinkPresentationStatusKind =
-	| 'neutral'
-	| 'pending'
-	| 'success'
-	| 'warning'
-	| 'error'
-	| 'open'
-	| 'closed'
-	| 'merged'
-	| 'draft'
-	| 'notPlanned';
+export type LinkPresentationStatusKind = 'neutral' | 'pending' | 'success' | 'warning' | 'error' | 'open' | 'closed' | 'merged' | 'draft' | 'notPlanned';
 
 export interface LinkPresentationStatus {
 	readonly kind: LinkPresentationStatusKind;
@@ -63,7 +44,7 @@ export function buildGitCommitPresentation(commit: GitCommitPresentationData): L
 		title,
 		...(commit.shortStat ? { changes: commit.shortStat } : {}),
 		tooltip: `${shortHash} · ${title} · ${insertions} insertions, ${deletions} deletions`,
-		ariaLabel: `Commit ${shortHash}, ${insertions} insertions and ${deletions} deletions: ${title}`,
+		ariaLabel: `Commit ${shortHash}, ${insertions} insertions and ${deletions} deletions: ${title}`
 	};
 }
 
@@ -73,7 +54,7 @@ export function buildGitCommitLookupFailurePresentation(shortHash: string, toolt
 		title: shortHash,
 		status: { kind: 'error', label: 'Not available' },
 		tooltip,
-		ariaLabel: `Git commit ${shortHash} could not be resolved`,
+		ariaLabel: `Git commit ${shortHash} could not be resolved`
 	};
 }
 
@@ -91,7 +72,7 @@ export function buildWorkspaceRepositoryPresentation(data: WorkspaceRepositoryPr
 		...(detail ? { detail } : {}),
 		status: data.branch ? { kind: data.changeCount ? 'warning' : 'success', label: data.branch } : undefined,
 		tooltip: data.href,
-		ariaLabel: `Local repository ${data.label}${data.branch ? ` on branch ${data.branch}` : ''}, ${data.changeCount ? `${data.changeCount} changes` : 'clean'}`,
+		ariaLabel: `Local repository ${data.label}${data.branch ? ` on branch ${data.branch}` : ''}, ${data.changeCount ? `${data.changeCount} changes` : 'clean'}`
 	};
 }
 
@@ -104,37 +85,28 @@ export interface WorkspaceResourcePresentationData {
 }
 
 export function buildWorkspaceResourcePresentation(data: WorkspaceResourcePresentationData): LinkPresentation {
-	const details = [
-		compactParent(data.label),
-		data.branch,
-		data.modified ? 'modified' : undefined,
-	].filter((value): value is string => !!value);
+	const details = [compactParent(data.label), data.branch, data.modified ? 'modified' : undefined].filter((value): value is string => !!value);
 	return {
 		kind: data.kind,
 		...(details.length ? { detail: details.join(' · ') } : {}),
 		tooltip: data.href,
-		ariaLabel: `${data.kind === 'folder' ? 'Folder' : 'File'} ${data.label}`,
+		ariaLabel: `${data.kind === 'folder' ? 'Folder' : 'File'} ${data.label}`
 	};
 }
 
 export function buildLoadingLinkPresentation(kind: LinkPresentation['kind'], label = 'Loading'): LinkPresentation {
 	return {
 		kind,
-		status: { kind: 'pending', label },
+		status: { kind: 'pending', label }
 	};
 }
 
-export function buildWorkspaceLookupFailurePresentation(
-	kind: 'file' | 'folder',
-	label: string,
-	tooltip: string,
-	ariaLabel: string,
-): LinkPresentation {
+export function buildWorkspaceLookupFailurePresentation(kind: 'file' | 'folder', label: string, tooltip: string, ariaLabel: string): LinkPresentation {
 	return {
 		kind,
 		status: { kind: 'error', label },
 		tooltip,
-		ariaLabel,
+		ariaLabel
 	};
 }
 
@@ -151,5 +123,9 @@ function compactParent(value: string): string | undefined {
 	if (!/^(?:[a-z]:[\\/]|[\\/])/i.test(parent)) {
 		return parent;
 	}
-	return parent.split(/[\\/]+/).filter(Boolean).slice(-4).join('/');
+	return parent
+		.split(/[\\/]+/)
+		.filter(Boolean)
+		.slice(-4)
+		.join('/');
 }

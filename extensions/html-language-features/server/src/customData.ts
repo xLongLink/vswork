@@ -35,4 +35,3 @@ function parseHTMLData(id: string, source: string): IHTMLDataProvider {
 		valueSets: rawData.valueSets || []
 	});
 }
-

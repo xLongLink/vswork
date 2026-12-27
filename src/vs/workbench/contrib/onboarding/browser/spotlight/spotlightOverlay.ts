@@ -3,7 +3,19 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { $, addDisposableGenericMouseDownListener, addDisposableListener, animate, append, EventType, getActiveElement, getWindow, isHTMLElement, scheduleAtNextAnimationFrame, setParentFlowTo } from '../../../../../base/browser/dom.js';
+import {
+	$,
+	addDisposableGenericMouseDownListener,
+	addDisposableListener,
+	animate,
+	append,
+	EventType,
+	getActiveElement,
+	getWindow,
+	isHTMLElement,
+	scheduleAtNextAnimationFrame,
+	setParentFlowTo
+} from '../../../../../base/browser/dom.js';
 import { StandardKeyboardEvent } from '../../../../../base/browser/keyboardEvent.js';
 import { EventType as TouchEventType } from '../../../../../base/browser/touch.js';
 import { status } from '../../../../../base/browser/ui/aria/aria.js';
@@ -93,7 +105,6 @@ export interface ISpotlightShowOptions {
  * the spotlight presentation.
  */
 export class SpotlightOverlay extends Disposable {
-
 	private readonly _root: HTMLElement;
 	private readonly _blockers: readonly HTMLElement[];
 	private readonly _hole: HTMLElement;
@@ -142,7 +153,7 @@ export class SpotlightOverlay extends Disposable {
 
 	constructor(
 		private readonly _container: HTMLElement,
-		private readonly _resizeObserverCtor: typeof ResizeObserver = getWindow(_container).ResizeObserver,
+		private readonly _resizeObserverCtor: typeof ResizeObserver = getWindow(_container).ResizeObserver
 	) {
 		super();
 
@@ -153,7 +164,7 @@ export class SpotlightOverlay extends Disposable {
 			append(this._root, $('.spotlight-blocker')),
 			append(this._root, $('.spotlight-blocker')),
 			append(this._root, $('.spotlight-blocker')),
-			append(this._root, $('.spotlight-blocker')),
+			append(this._root, $('.spotlight-blocker'))
 		];
 		this._hole = append(this._root, $('.spotlight-hole'));
 		this._hole.setAttribute('aria-hidden', 'true');
@@ -182,11 +193,11 @@ export class SpotlightOverlay extends Disposable {
 		this._register(this._skipButton.onDidClick(() => this._onDidSkip.fire(OnboardingDismissReason.SkipButton)));
 
 		this._backButton = this._register(new Button(actions, { ...defaultButtonStyles, secondary: true }));
-		this._backButton.label = localize('spotlight.back', "Back");
+		this._backButton.label = localize('spotlight.back', 'Back');
 		this._register(this._backButton.onDidClick(() => this._onDidClickPrevious.fire()));
 
 		this._nextButton = this._register(new Button(actions, { ...defaultButtonStyles }));
-		this._nextButton.label = localize('spotlight.next', "Next");
+		this._nextButton.label = localize('spotlight.next', 'Next');
 		this._register(this._nextButton.onDidClick(() => this._onDidClickNext.fire('button')));
 
 		// Buttons swallow Escape internally, so route their escape events to end the tour too.
@@ -206,7 +217,7 @@ export class SpotlightOverlay extends Disposable {
 		this._calloutFocusIndex = -1;
 		if (!this._hasShown) {
 			this._hasShown = true;
-			this._previousFocus = isHTMLElement(getActiveElement()) ? getActiveElement() as HTMLElement : undefined;
+			this._previousFocus = isHTMLElement(getActiveElement()) ? (getActiveElement() as HTMLElement) : undefined;
 		}
 
 		this._target = target;
@@ -216,7 +227,8 @@ export class SpotlightOverlay extends Disposable {
 		const keepFocus = !!options.preserveFocus && this.isFocusElsewhere();
 		this.setPrimaryActionEnabled(true);
 		this._renderContent(content);
-		const externalUiParticipates = !!options.targetOverlayVisible || !!options.allowTargetInteraction || !!options.advanceOnTargetClick || !!options.hideNext;
+		const externalUiParticipates =
+			!!options.targetOverlayVisible || !!options.allowTargetInteraction || !!options.advanceOnTargetClick || !!options.hideNext;
 		this._root.classList.toggle('target-overlay-visible', externalUiParticipates);
 		this._callout.setAttribute('aria-modal', externalUiParticipates || !this._backdropVisible ? 'false' : 'true');
 
@@ -240,47 +252,70 @@ export class SpotlightOverlay extends Disposable {
 		this._stepListeners.add(addDisposableListener(targetWindow, EventType.SCROLL, () => this.scheduleLayout(), true));
 		// Without the backdrop, Escape elsewhere in the window belongs to the UI the user works in.
 		if (externalUiParticipates && this._backdropVisible) {
-			this._stepListeners.add(addDisposableListener(targetWindow, EventType.KEY_DOWN, event => {
-				const eventTarget = event.target;
-				if (!isHTMLElement(eventTarget) || this._root.contains(eventTarget) || target.contains(eventTarget) || focusElement.contains(eventTarget)) {
-					return;
-				}
-				const keyboardEvent = new StandardKeyboardEvent(event);
-				// Escape inside an additional element, such as a menu, closes that element rather than the tour.
-				if (keyboardEvent.equals(KeyCode.Escape) && !options.additionalElements?.().some(element => element.contains(eventTarget))) {
-					this._onDidSkip.fire(OnboardingDismissReason.EscapeKey);
-				}
-			}, true));
+			this._stepListeners.add(
+				addDisposableListener(
+					targetWindow,
+					EventType.KEY_DOWN,
+					event => {
+						const eventTarget = event.target;
+						if (
+							!isHTMLElement(eventTarget) ||
+							this._root.contains(eventTarget) ||
+							target.contains(eventTarget) ||
+							focusElement.contains(eventTarget)
+						) {
+							return;
+						}
+						const keyboardEvent = new StandardKeyboardEvent(event);
+						// Escape inside an additional element, such as a menu, closes that element rather than the tour.
+						if (keyboardEvent.equals(KeyCode.Escape) && !options.additionalElements?.().some(element => element.contains(eventTarget))) {
+							this._onDidSkip.fire(OnboardingDismissReason.EscapeKey);
+						}
+					},
+					true
+				)
+			);
 		}
 
 		// ResizeObserver does not report position-only shifts caused by surrounding content.
 		let previousRect = this._getHighlightRect(target);
-		this._stepListeners.add(animate(targetWindow, () => {
-			const rect = this._getHighlightRect(target);
-			if (rect.left !== previousRect.left || rect.top !== previousRect.top || rect.width !== previousRect.width || rect.height !== previousRect.height) {
-				previousRect = rect;
-				this.layout();
-			}
-		}));
+		this._stepListeners.add(
+			animate(targetWindow, () => {
+				const rect = this._getHighlightRect(target);
+				if (
+					rect.left !== previousRect.left ||
+					rect.top !== previousRect.top ||
+					rect.width !== previousRect.width ||
+					rect.height !== previousRect.height
+				) {
+					previousRect = rect;
+					this.layout();
+				}
+			})
+		);
 
 		// Cancel any pending scheduled frame when the step changes. Registered
 		// once here (not per schedule) so high-frequency scroll/resize events
 		// don't accumulate no-op disposables in `_stepListeners`.
-		this._stepListeners.add(toDisposable(() => {
-			this._scheduledLayout?.dispose();
-			this._scheduledLayout = undefined;
-		}));
+		this._stepListeners.add(
+			toDisposable(() => {
+				this._scheduledLayout?.dispose();
+				this._scheduledLayout = undefined;
+			})
+		);
 
 		const additionalElements = options.additionalElements;
 		if (additionalElements) {
 			// Focus can move into the additional elements, so screen readers might not read the callout.
-			status(localize('spotlight.stepAnnouncement', "{0}: {1}", content.title, this._description.textContent ?? ''));
-			this._stepListeners.add(addDisposableGenericMouseDownListener(this._callout, event => {
-				const activeElement = getActiveElement();
-				if (activeElement && additionalElements().some(element => element.contains(activeElement))) {
-					event.preventDefault();
-				}
-			}));
+			status(localize('spotlight.stepAnnouncement', '{0}: {1}', content.title, this._description.textContent ?? ''));
+			this._stepListeners.add(
+				addDisposableGenericMouseDownListener(this._callout, event => {
+					const activeElement = getActiveElement();
+					if (activeElement && additionalElements().some(element => element.contains(activeElement))) {
+						event.preventDefault();
+					}
+				})
+			);
 		}
 
 		const advanceOnTargetClick = !!options.advanceOnTargetClick;
@@ -297,11 +332,18 @@ export class SpotlightOverlay extends Disposable {
 			};
 			if (advanceOnly) {
 				for (const eventType of [EventType.CLICK, TouchEventType.Tap]) {
-					this._stepListeners.add(addDisposableListener(target, eventType, event => {
-						event.preventDefault();
-						event.stopImmediatePropagation();
-						this._onDidClickNext.fire('target');
-					}, true));
+					this._stepListeners.add(
+						addDisposableListener(
+							target,
+							eventType,
+							event => {
+								event.preventDefault();
+								event.stopImmediatePropagation();
+								this._onDidClickNext.fire('target');
+							},
+							true
+						)
+					);
 				}
 			} else if (options.onDidActivateTarget) {
 				this._stepListeners.add(options.onDidActivateTarget(advanceAfterActivation));
@@ -335,7 +377,10 @@ export class SpotlightOverlay extends Disposable {
 		// focusEndTour wins, as the target may not be focusable.
 		const closeButton = this._titleCloseButton && content.endTourLabel === undefined ? this._closeButton : undefined;
 		if (!keepFocus) {
-			this._focus(this._collectCalloutFocusable()[calloutFocusIndex] ?? (content.focusEndTour ? (closeButton ?? this._skipButton).element : hideNext ? focusElement : this._nextButton.element));
+			this._focus(
+				this._collectCalloutFocusable()[calloutFocusIndex] ??
+					(content.focusEndTour ? (closeButton ?? this._skipButton).element : hideNext ? focusElement : this._nextButton.element)
+			);
 		}
 	}
 
@@ -368,16 +413,20 @@ export class SpotlightOverlay extends Disposable {
 			// Hosted in the callout, the hover renders above the spotlight rather than under it.
 			const elementHoverDelegate = getDefaultHoverDelegate('element');
 			const hoverDelegate: IHoverDelegate = {
-				get delay() { return elementHoverDelegate.delay; },
+				get delay() {
+					return elementHoverDelegate.delay;
+				},
 				placement: elementHoverDelegate.placement,
 				showHover: (options, focus) => elementHoverDelegate.showHover({ ...options, container: this._callout }, focus),
-				onDidHideHover: () => elementHoverDelegate.onDidHideHover?.(),
+				onDidHideHover: () => elementHoverDelegate.onDidHideHover?.()
 			};
-			const closeButton = this._closeButton = this._register(new Button(this._header, {
-				ariaLabel: localize('spotlight.endTour', "End Tour"),
-				title: localize('spotlight.endTour.tooltip', "End Tour (Esc)"),
-				hoverDelegate,
-			}));
+			const closeButton = (this._closeButton = this._register(
+				new Button(this._header, {
+					ariaLabel: localize('spotlight.endTour', 'End Tour'),
+					title: localize('spotlight.endTour.tooltip', 'End Tour (Esc)'),
+					hoverDelegate
+				})
+			));
 			closeButton.element.classList.add('spotlight-callout-close');
 			closeButton.icon = Codicon.closeCompact;
 			this._register(closeButton.onDidClick(() => this._onDidSkip.fire(OnboardingDismissReason.SkipButton)));
@@ -505,18 +554,22 @@ export class SpotlightOverlay extends Disposable {
 	}
 
 	private _centerCallout(anchor: IRect, calloutWidth: number, viewportWidth: number): number {
-		const centered = anchor.left + (anchor.width / 2) - (calloutWidth / 2);
+		const centered = anchor.left + anchor.width / 2 - calloutWidth / 2;
 		return Math.max(0, Math.min(centered, viewportWidth - calloutWidth));
 	}
 
 	private _getPointerSide(anchor: IRect, callout: IRect, anchorAxisAlignment: AnchorAxisAlignment): PointerSide {
-		const targetCenterX = anchor.left + (anchor.width / 2);
-		const targetCenterY = anchor.top + (anchor.height / 2);
-		const calloutCenterX = callout.left + (callout.width / 2);
-		const calloutCenterY = callout.top + (callout.height / 2);
+		const targetCenterX = anchor.left + anchor.width / 2;
+		const targetCenterY = anchor.top + anchor.height / 2;
+		const calloutCenterX = callout.left + callout.width / 2;
+		const calloutCenterY = callout.top + callout.height / 2;
 		return anchorAxisAlignment === AnchorAxisAlignment.VERTICAL
-			? calloutCenterY < targetCenterY ? 'bottom' : 'top'
-			: calloutCenterX < targetCenterX ? 'right' : 'left';
+			? calloutCenterY < targetCenterY
+				? 'bottom'
+				: 'top'
+			: calloutCenterX < targetCenterX
+				? 'right'
+				: 'left';
 	}
 
 	private _offsetCalloutForPointer(callout: IRect, side: PointerSide, viewportWidth: number, viewportHeight: number): IRect {
@@ -533,8 +586,8 @@ export class SpotlightOverlay extends Disposable {
 	}
 
 	private _layoutPointer(anchor: IRect, callout: IRect, side: PointerSide): void {
-		const targetCenterX = anchor.left + (anchor.width / 2);
-		const targetCenterY = anchor.top + (anchor.height / 2);
+		const targetCenterX = anchor.left + anchor.width / 2;
+		const targetCenterY = anchor.top + anchor.height / 2;
 		const pointerOffset = POINTER_SIZE / 2;
 
 		this._pointer.classList.remove('top', 'right', 'bottom', 'left');
@@ -558,7 +611,11 @@ export class SpotlightOverlay extends Disposable {
 		return Math.max(min, Math.min(value, max));
 	}
 
-	private _resolvePlacement(placement: SpotlightPlacement): { anchorAxisAlignment: AnchorAxisAlignment; anchorPosition: AnchorPosition; anchorAlignment: AnchorAlignment } {
+	private _resolvePlacement(placement: SpotlightPlacement): {
+		anchorAxisAlignment: AnchorAxisAlignment;
+		anchorPosition: AnchorPosition;
+		anchorAlignment: AnchorAlignment;
+	} {
 		switch (placement) {
 			case 'above':
 				return { anchorAxisAlignment: AnchorAxisAlignment.VERTICAL, anchorPosition: AnchorPosition.ABOVE, anchorAlignment: AnchorAlignment.LEFT };
@@ -585,11 +642,9 @@ export class SpotlightOverlay extends Disposable {
 			this._description.textContent = content.description;
 		}
 
-		this._counter.textContent = content.stepCount > 1
-			? localize('spotlight.counter', "{0} of {1}", content.stepIndex + 1, content.stepCount)
-			: '';
+		this._counter.textContent = content.stepCount > 1 ? localize('spotlight.counter', '{0} of {1}', content.stepIndex + 1, content.stepCount) : '';
 
-		const endTourLabel = content.endTourLabel ?? (this._titleCloseButton ? undefined : localize('spotlight.endTour', "End Tour"));
+		const endTourLabel = content.endTourLabel ?? (this._titleCloseButton ? undefined : localize('spotlight.endTour', 'End Tour'));
 		this._skipButton.element.style.display = endTourLabel === undefined || (content.isLastStep && !content.showEndTour) ? 'none' : '';
 		// A custom label makes ending the tour a choice, which the close button must not take.
 		if (this._closeButton) {
@@ -597,14 +652,14 @@ export class SpotlightOverlay extends Disposable {
 		}
 		if (endTourLabel !== undefined) {
 			this._skipButton.label = endTourLabel;
-			this._skipButton.setTitle(content.endTourLabel
-				? localize('spotlight.endTour.customTooltip', "{0} (Esc)", content.endTourLabel)
-				: localize('spotlight.endTour.tooltip', "End Tour (Esc)"));
+			this._skipButton.setTitle(
+				content.endTourLabel
+					? localize('spotlight.endTour.customTooltip', '{0} (Esc)', content.endTourLabel)
+					: localize('spotlight.endTour.tooltip', 'End Tour (Esc)')
+			);
 		}
 		this._backButton.element.style.display = content.canGoBack ? '' : 'none';
-		this._nextButton.label = content.nextButtonLabel ?? (content.isLastStep
-			? localize('spotlight.done', "Done")
-			: localize('spotlight.next', "Next"));
+		this._nextButton.label = content.nextButtonLabel ?? (content.isLastStep ? localize('spotlight.done', 'Done') : localize('spotlight.next', 'Next'));
 	}
 
 	private _onKeyDown(e: KeyboardEvent): void {
@@ -672,11 +727,16 @@ export class SpotlightOverlay extends Disposable {
 	 * reachable despite `aria-modal`.
 	 */
 	private _collectFocusable(): HTMLElement[] {
-		const targetFocusables = (this._options.allowTargetInteraction || this._options.advanceOnTargetClick || this._options.hideNext) && this._target
-			? this._options.focusTarget ? [this._options.focusTarget.element]
-				// eslint-disable-next-line eslint-js/no-restricted-syntax -- querying the spotlight target subtree for focusable controls
-				: [this._target, ...this._target.querySelectorAll<HTMLElement>('a[href], button, input, select, textarea, [tabindex]:not([tabindex="-1"])')]
-			: [];
+		const targetFocusables =
+			(this._options.allowTargetInteraction || this._options.advanceOnTargetClick || this._options.hideNext) && this._target
+				? this._options.focusTarget
+					? [this._options.focusTarget.element]
+					: [
+							this._target,
+							// eslint-disable-next-line eslint-js/no-restricted-syntax -- querying the spotlight target subtree for focusable controls
+							...this._target.querySelectorAll<HTMLElement>('a[href], button, input, select, textarea, [tabindex]:not([tabindex="-1"])')
+						]
+				: [];
 		return [...targetFocusables.filter(element => this._isTabbable(element)), ...this._collectCalloutFocusable()];
 	}
 

@@ -19,7 +19,10 @@ import { IMobileNotificationHost, MobileBackgroundNotifier } from '../../browser
 class TestNotification extends EventTarget {
 	closeCount = 0;
 
-	constructor(readonly title: string, readonly options: NotificationOptions) {
+	constructor(
+		readonly title: string,
+		readonly options: NotificationOptions
+	) {
 		super();
 	}
 
@@ -37,7 +40,9 @@ class TestNotificationHost implements IMobileNotificationHost {
 	readonly notifications: TestNotification[] = [];
 	readonly vibrations: VibratePattern[] = [];
 
-	isHidden(): boolean { return this.hidden; }
+	isHidden(): boolean {
+		return this.hidden;
+	}
 	requestPermission(): Promise<NotificationPermission> {
 		this.permissionRequests++;
 		return this.permissionResult.p;
@@ -47,8 +52,12 @@ class TestNotificationHost implements IMobileNotificationHost {
 		this.notifications.push(notification);
 		return notification;
 	}
-	focus(): void { this.focusCalls++; }
-	vibrate(pattern: VibratePattern): void { this.vibrations.push(pattern); }
+	focus(): void {
+		this.focusCalls++;
+	}
+	vibrate(pattern: VibratePattern): void {
+		this.vibrations.push(pattern);
+	}
 }
 
 suite('MobileBackgroundNotifier', () => {
@@ -60,29 +69,41 @@ suite('MobileBackgroundNotifier', () => {
 		const replaced = store.add(new Emitter<{ readonly from: ISession; readonly to: ISession }>());
 		const status = observableValue<SessionStatus>('status', SessionStatus.InProgress);
 		let session = upcastPartial<ISession>({
-			sessionId: 'session-one', resource: URI.parse('test-session:/one'),
-			title: constObservable('Background session'), status,
+			sessionId: 'session-one',
+			resource: URI.parse('test-session:/one'),
+			title: constObservable('Background session'),
+			status
 		});
 		const sessions = [session];
 		const opened: string[] = [];
-		const notifier = store.add(new MobileBackgroundNotifier(host,
-			upcastPartial<ISessionsManagementService>({
-				getSessions: () => sessions,
-				onDidChangeSessions: changed.event,
-				onDidReplaceSession: replaced.event,
-			}),
-			upcastPartial<ISessionsService>({
-				openSession: async resource => { opened.push(resource.toString()); },
-			}),
-		));
+		const notifier = store.add(
+			new MobileBackgroundNotifier(
+				host,
+				upcastPartial<ISessionsManagementService>({
+					getSessions: () => sessions,
+					onDidChangeSessions: changed.event,
+					onDidReplaceSession: replaced.event
+				}),
+				upcastPartial<ISessionsService>({
+					openSession: async resource => {
+						opened.push(resource.toString());
+					}
+				})
+			)
+		);
 		return {
-			host, status, notifier, opened,
+			host,
+			status,
+			notifier,
+			opened,
 			replaceSession: (keepId: boolean) => {
 				const from = session;
 				const status = observableValue<SessionStatus>('replacementStatus', SessionStatus.InProgress);
 				session = upcastPartial<ISession>({
-					sessionId: keepId ? from.sessionId : 'session-two', resource: URI.parse('test-session:/two'),
-					title: constObservable('Replacement session'), status,
+					sessionId: keepId ? from.sessionId : 'session-two',
+					resource: URI.parse('test-session:/two'),
+					title: constObservable('Replacement session'),
+					status
 				});
 				sessions.splice(0, 1, session);
 				replaced.fire({ from, to: session });
@@ -92,7 +113,7 @@ suite('MobileBackgroundNotifier', () => {
 			removeSession: () => {
 				sessions.splice(0);
 				changed.fire({ added: [], removed: [session], changed: [] });
-			},
+			}
 		};
 	}
 
@@ -111,18 +132,23 @@ suite('MobileBackgroundNotifier', () => {
 				await timeout(1500);
 				h.host.notifications[1]?.dispatchEvent(new Event('click'));
 				await timeout(0);
-				assert.deepStrictEqual({
-					notifications: h.host.notifications.map(notification => ({
-						title: notification.title, tag: notification.options.tag, closed: notification.closeCount,
-					})),
-					opened: h.opened,
-				}, {
-					notifications: [
-						{ title: 'Background session', tag: 'test-session:/one', closed: 1 },
-						{ title: 'Replacement session', tag: 'test-session:/two', closed: 1 },
-					],
-					opened: ['test-session:/two'],
-				});
+				assert.deepStrictEqual(
+					{
+						notifications: h.host.notifications.map(notification => ({
+							title: notification.title,
+							tag: notification.options.tag,
+							closed: notification.closeCount
+						})),
+						opened: h.opened
+					},
+					{
+						notifications: [
+							{ title: 'Background session', tag: 'test-session:/one', closed: 1 },
+							{ title: 'Replacement session', tag: 'test-session:/two', closed: 1 }
+						],
+						opened: ['test-session:/two']
+					}
+				);
 			});
 		});
 
@@ -134,10 +160,13 @@ suite('MobileBackgroundNotifier', () => {
 				replacementStatus.set(SessionStatus.NeedsInput, undefined);
 				await h.host.permissionResult.complete('granted');
 				await timeout(0);
-				assert.deepStrictEqual({
-					requests: h.host.permissionRequests,
-					notifications: h.host.notifications.map(notification => notification.options.tag),
-				}, { requests: 2, notifications: ['test-session:/two'] });
+				assert.deepStrictEqual(
+					{
+						requests: h.host.permissionRequests,
+						notifications: h.host.notifications.map(notification => notification.options.tag)
+					},
+					{ requests: 2, notifications: ['test-session:/two'] }
+				);
 			});
 		});
 	}
@@ -148,17 +177,30 @@ suite('MobileBackgroundNotifier', () => {
 				const h = createHarness();
 				h.status.set(SessionStatus.NeedsInput, undefined);
 				switch (change) {
-					case 'disposed': h.notifier.dispose(); break;
-					case 'visible': h.host.hidden = false; break;
-					case 'working': h.status.set(SessionStatus.InProgress, undefined); break;
-					case 'removed': h.removeSession(); break;
+					case 'disposed':
+						h.notifier.dispose();
+						break;
+					case 'visible':
+						h.host.hidden = false;
+						break;
+					case 'working':
+						h.status.set(SessionStatus.InProgress, undefined);
+						break;
+					case 'removed':
+						h.removeSession();
+						break;
 				}
 				await h.host.permissionResult.complete('granted');
 				await timeout(0);
-				assert.deepStrictEqual({
-					requests: h.host.permissionRequests, created: h.host.notifications.length,
-					vibrations: h.host.vibrations, opened: h.opened,
-				}, { requests: 1, created: 0, vibrations: [], opened: [] });
+				assert.deepStrictEqual(
+					{
+						requests: h.host.permissionRequests,
+						created: h.host.notifications.length,
+						vibrations: h.host.vibrations,
+						opened: h.opened
+					},
+					{ requests: 1, created: 0, vibrations: [], opened: [] }
+				);
 			});
 		});
 	}
@@ -166,7 +208,7 @@ suite('MobileBackgroundNotifier', () => {
 	for (const [status, body] of [
 		[SessionStatus.NeedsInput, 'Needs your input'],
 		[SessionStatus.Error, 'Stopped with an error'],
-		[SessionStatus.Completed, 'Finished'],
+		[SessionStatus.Completed, 'Finished']
 	] as const) {
 		test(`notifies a current hidden session for status ${status}`, async () => {
 			await runWithFakedTimers({ useFakeTimers: true }, async () => {
@@ -175,17 +217,22 @@ suite('MobileBackgroundNotifier', () => {
 				h.status.set(status, undefined);
 				await timeout(status === SessionStatus.Completed ? 1500 : 0);
 				h.notifier.dispose();
-				assert.deepStrictEqual({
-					requests: h.host.permissionRequests,
-					notifications: h.host.notifications.map(notification => ({
-						title: notification.title, options: notification.options, closed: notification.closeCount,
-					})),
-					vibrations: h.host.vibrations,
-				}, {
-					requests: 0,
-					notifications: [{ title: 'Background session', options: { body, tag: 'test-session:/one', icon: 'favicon.ico' }, closed: 1 }],
-					vibrations: [status === SessionStatus.NeedsInput ? [60, 40, 60] : 40],
-				});
+				assert.deepStrictEqual(
+					{
+						requests: h.host.permissionRequests,
+						notifications: h.host.notifications.map(notification => ({
+							title: notification.title,
+							options: notification.options,
+							closed: notification.closeCount
+						})),
+						vibrations: h.host.vibrations
+					},
+					{
+						requests: 0,
+						notifications: [{ title: 'Background session', options: { body, tag: 'test-session:/one', icon: 'favicon.ico' }, closed: 1 }],
+						vibrations: [status === SessionStatus.NeedsInput ? [60, 40, 60] : 40]
+					}
+				);
 			});
 		});
 	}
@@ -226,9 +273,14 @@ suite('MobileBackgroundNotifier', () => {
 				h.notifier.dispose();
 				notification.dispatchEvent(new Event('click'));
 				await timeout(0);
-				assert.deepStrictEqual({ closed: notification.closeCount, focus: h.host.focusCalls, opened: h.opened }, {
-					closed: 1, focus: closeWithClick ? 1 : 0, opened: closeWithClick ? ['test-session:/one'] : [],
-				});
+				assert.deepStrictEqual(
+					{ closed: notification.closeCount, focus: h.host.focusCalls, opened: h.opened },
+					{
+						closed: 1,
+						focus: closeWithClick ? 1 : 0,
+						opened: closeWithClick ? ['test-session:/one'] : []
+					}
+				);
 			});
 		});
 	}

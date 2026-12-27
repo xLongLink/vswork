@@ -30,7 +30,7 @@ suite('ArcTracker', () => {
 
 	test('issue-264048', () => {
 		const stats = runTestWithData(getData('issue-264048'));
-		assert.deepStrictEqual(stats, ([
+		assert.deepStrictEqual(stats, [
 			{
 				arc: 8,
 				deletedLineCounts: 1,
@@ -46,12 +46,12 @@ suite('ArcTracker', () => {
 				deletedLineCounts: 0,
 				insertedLineCounts: 1
 			}
-		]));
+		]);
 	});
 
 	test('line-insert', () => {
 		const stats = runTestWithData(getData('line-insert'));
-		assert.deepStrictEqual(stats, ([
+		assert.deepStrictEqual(stats, [
 			{
 				arc: 7,
 				deletedLineCounts: 0,
@@ -62,12 +62,12 @@ suite('ArcTracker', () => {
 				deletedLineCounts: 0,
 				insertedLineCounts: 1
 			}
-		]));
+		]);
 	});
 
 	test('line-modification', () => {
 		const stats = runTestWithData(getData('line-modification'));
-		assert.deepStrictEqual(stats, ([
+		assert.deepStrictEqual(stats, [
 			{
 				arc: 6,
 				deletedLineCounts: 1,
@@ -83,12 +83,12 @@ suite('ArcTracker', () => {
 				deletedLineCounts: 0,
 				insertedLineCounts: 0
 			}
-		]));
+		]);
 	});
 
 	test('multiline-insert', () => {
 		const stats = runTestWithData(getData('multiline-insert'));
-		assert.deepStrictEqual(stats, ([
+		assert.deepStrictEqual(stats, [
 			{
 				arc: 24,
 				deletedLineCounts: 0,
@@ -99,7 +99,7 @@ suite('ArcTracker', () => {
 				deletedLineCounts: 0,
 				insertedLineCounts: 2
 			}
-		]));
+		]);
 	});
 });
 
@@ -115,11 +115,8 @@ interface IEdits {
 }
 
 function createStringEditFromJson(editData: IEdits['edits'][0]): StringEdit {
-	const replacements = editData.replacements.map(replacement =>
-		new StringReplacement(
-			OffsetRange.ofStartAndLength(replacement.start, replacement.endEx - replacement.start),
-			replacement.text
-		)
+	const replacements = editData.replacements.map(
+		replacement => new StringReplacement(OffsetRange.ofStartAndLength(replacement.start, replacement.endEx - replacement.start), replacement.text)
 	);
 	return new StringEdit(replacements);
 }
@@ -129,7 +126,7 @@ function createArcTextEditFromJson(editData: IEdits['edits'][0]): IArcTextEdit {
 		replacements: editData.replacements.map(replacement => ({
 			start: replacement.start,
 			endExclusive: replacement.endEx,
-			text: replacement.text,
+			text: replacement.text
 		}))
 	};
 }
@@ -138,10 +135,7 @@ function runTestWithData(data: IEdits): unknown {
 	const edits = data.edits.map(editData => createStringEditFromJson(editData));
 	const coreEdits = data.edits.map(editData => createArcTextEditFromJson(editData));
 
-	const t = new ArcTracker(
-		new StringText(data.initialText),
-		edits[0]
-	);
+	const t = new ArcTracker(new StringText(data.initialText), edits[0]);
 	const coreTracker = new EditArcTracker(data.initialText, coreEdits[0]);
 
 	const stats: unknown[] = [];

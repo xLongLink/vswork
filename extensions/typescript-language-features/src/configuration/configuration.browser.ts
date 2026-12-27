@@ -7,7 +7,6 @@ import * as vscode from 'vscode';
 import { BaseServiceConfigurationProvider } from './configuration';
 
 export class BrowserServiceConfigurationProvider extends BaseServiceConfigurationProvider {
-
 	// On browsers, we only support using the built-in TS version
 	protected readGlobalTsdk(_configuration: vscode.WorkspaceConfiguration): string | null {
 		return null;

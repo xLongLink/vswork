@@ -37,11 +37,12 @@ const copyIconClasses = ThemeIcon.asClassNameArray(Codicon.copy);
 const copiedIconClasses = ThemeIcon.asClassNameArray(Codicon.check);
 
 export class ChatCopyActionViewItem extends MenuEntryActionViewItem {
-
-	private readonly feedback = this._register(new CopyFeedback(copied => {
-		this.copied = copied;
-		this.renderCopiedState();
-	}));
+	private readonly feedback = this._register(
+		new CopyFeedback(copied => {
+			this.copied = copied;
+			this.renderCopiedState();
+		})
+	);
 	private readonly actionRunnerListener = this._register(new MutableDisposable());
 	private copied = false;
 
@@ -82,15 +83,14 @@ export class ChatCopyActionViewItem extends MenuEntryActionViewItem {
 	}
 
 	protected override getTooltip(): string {
-		return this.copied
-			? localize('interactive.copyItem.copied', "Copied")
-			: super.getTooltip();
+		return this.copied ? localize('interactive.copyItem.copied', 'Copied') : super.getTooltip();
 	}
 
 	protected override updateAriaLabel(): void {
-		this.element?.setAttribute('aria-label', this.copied
-			? localize('interactive.copyItem.copiedAriaLabel', "Copied")
-			: localize('interactive.copyItem.ariaLabel', "Copy"));
+		this.element?.setAttribute(
+			'aria-label',
+			this.copied ? localize('interactive.copyItem.copiedAriaLabel', 'Copied') : localize('interactive.copyItem.ariaLabel', 'Copy')
+		);
 	}
 
 	protected override updateClass(): void {
@@ -123,38 +123,35 @@ export class ChatCopyActionViewItem extends MenuEntryActionViewItem {
 }
 
 export class ChatCopyActionRendering extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'chat.copyActionRendering';
 
-	constructor(
-		@IActionViewItemService actionViewItemService: IActionViewItemService,
-		@IInstantiationService instantiationService: IInstantiationService,
-	) {
+	constructor(@IActionViewItemService actionViewItemService: IActionViewItemService, @IInstantiationService instantiationService: IInstantiationService) {
 		super();
 
 		// Copy shows as a button when it's the only action of the Share menu; the toolbar looks it up in its own menu.
-		const disposable = this._register(actionViewItemService.register(MenuId.ChatMessageFooter, CopyItemActionId, (action, options) => {
-			if (!(action instanceof MenuItemAction)) {
-				return undefined;
-			}
+		const disposable = this._register(
+			actionViewItemService.register(MenuId.ChatMessageFooter, CopyItemActionId, (action, options) => {
+				if (!(action instanceof MenuItemAction)) {
+					return undefined;
+				}
 
-			return instantiationService.createInstance(ChatCopyActionViewItem, action, options);
-		}));
+				return instantiationService.createInstance(ChatCopyActionViewItem, action, options);
+			})
+		);
 
 		markAsSingleton(disposable);
 	}
 }
 
 export function registerChatCopyActions() {
-
 	// Where Copy used to be. With only Copy, or another single action, the toolbar shows that action's own button.
 	MenuRegistry.appendMenuItem(MenuId.ChatMessageFooter, {
 		submenu: MenuId.ChatMessageFooterShare,
-		title: localize2('interactive.share.label', "Share"),
+		title: localize2('interactive.share.label', 'Share'),
 		icon: Codicon.share,
 		group: 'navigation',
 		order: 1,
-		when: ChatContextKeys.isResponse,
+		when: ChatContextKeys.isResponse
 	});
 
 	// A plain paste in the chat input may become Markdown or an attachment, so
@@ -163,231 +160,247 @@ export function registerChatCopyActions() {
 		id: 'editor.action.pasteAsText',
 		weight: KeybindingWeight.WorkbenchContrib,
 		primary: KeyMod.CtrlCmd | KeyMod.Shift | KeyCode.KeyV,
-		when: ChatContextKeys.inputHasFocus,
+		when: ChatContextKeys.inputHasFocus
 	});
 
-	registerAction2(class OpenLinkWithAction extends Action2 {
-		constructor() {
-			super({
-				id: 'workbench.action.chat.openLinkWith',
-				title: localize2('chat.openLinkWith', "Open With..."),
-				f1: false,
-				category: CHAT_CATEGORY,
-				menu: {
-					id: MenuId.ChatContext,
-					when: ChatContextKeys.contextMenuHasAvailableEditors,
-					group: '0_link',
-					order: 1,
-				},
-			});
-		}
-
-		async run(accessor: ServicesAccessor, context: unknown) {
-			if (!isChatContextMenuActionContext(context) || !context.linkTarget) {
-				return;
+	registerAction2(
+		class OpenLinkWithAction extends Action2 {
+			constructor() {
+				super({
+					id: 'workbench.action.chat.openLinkWith',
+					title: localize2('chat.openLinkWith', 'Open With...'),
+					f1: false,
+					category: CHAT_CATEGORY,
+					menu: {
+						id: MenuId.ChatContext,
+						when: ChatContextKeys.contextMenuHasAvailableEditors,
+						group: '0_link',
+						order: 1
+					}
+				});
 			}
 
-			const editorService = accessor.get(IEditorService);
-			const editorPicker = accessor.get(IInstantiationService).createInstance(OpenWithEditorPicker);
-			const { uri: resource, selection } = extractSelection(URI.parse(context.linkTarget));
-			const options = await editorPicker.pick({
-				resource,
-				options: {
-					source: EditorOpenSource.USER,
-					selection,
-				},
-			});
-			if (!options) {
-				return;
-			}
-
-			return editorService.openEditor({ resource, options });
-		}
-	});
-
-	registerAction2(class CopyAllAction extends Action2 {
-		constructor() {
-			super({
-				id: 'workbench.action.chat.copyAll',
-				title: localize2('interactive.copyAll.label', "Copy All"),
-				f1: false,
-				category: CHAT_CATEGORY,
-				menu: {
-					id: MenuId.ChatContext,
-					when: ChatContextKeys.responseIsFiltered.negate(),
-					group: 'copy',
+			async run(accessor: ServicesAccessor, context: unknown) {
+				if (!isChatContextMenuActionContext(context) || !context.linkTarget) {
+					return;
 				}
-			});
-		}
 
-		run(accessor: ServicesAccessor, context?: unknown) {
-			const clipboardService = accessor.get(IClipboardService);
-			const chatWidgetService = accessor.get(IChatWidgetService);
-			context = unwrapChatContextMenuActionContext(context);
-			const widget = ((isRequestVM(context) || isResponseVM(context)) && chatWidgetService.getWidgetBySessionResource(context.sessionResource)) || chatWidgetService.lastFocusedWidget;
-			if (widget) {
-				const viewModel = widget.viewModel;
-				const sessionAsText = viewModel?.getItems()
-					.filter((item): item is (IChatRequestViewModel | IChatResponseViewModel) => isRequestVM(item) || (isResponseVM(item) && !item.errorDetails?.responseIsFiltered))
-					.map(item => stringifyItem(item))
-					.join('\n\n');
-				if (sessionAsText) {
-					clipboardService.writeText(toPortableMarkdown(sessionAsText));
+				const editorService = accessor.get(IEditorService);
+				const editorPicker = accessor.get(IInstantiationService).createInstance(OpenWithEditorPicker);
+				const { uri: resource, selection } = extractSelection(URI.parse(context.linkTarget));
+				const options = await editorPicker.pick({
+					resource,
+					options: {
+						source: EditorOpenSource.USER,
+						selection
+					}
+				});
+				if (!options) {
+					return;
 				}
+
+				return editorService.openEditor({ resource, options });
 			}
 		}
-	});
+	);
 
-	registerAction2(class CopyItemAction extends Action2 {
-		constructor() {
-			super({
-				id: CopyItemActionId,
-				title: localize2('interactive.copyItem.label', "Copy"),
-				f1: false,
-				category: CHAT_CATEGORY,
-				icon: Codicon.copy,
-				menu: [
-					{
+	registerAction2(
+		class CopyAllAction extends Action2 {
+			constructor() {
+				super({
+					id: 'workbench.action.chat.copyAll',
+					title: localize2('interactive.copyAll.label', 'Copy All'),
+					f1: false,
+					category: CHAT_CATEGORY,
+					menu: {
 						id: MenuId.ChatContext,
 						when: ChatContextKeys.responseIsFiltered.negate(),
-						group: 'copy',
-					},
-					{
-						id: MenuId.ChatMessageFooterShare,
-						group: '1_copy',
-						order: 1,
-						when: ContextKeyExpr.and(ChatContextKeys.isResponse, ChatContextKeys.responseIsFiltered.negate()),
+						group: 'copy'
 					}
-				]
-			});
+				});
+			}
+
+			run(accessor: ServicesAccessor, context?: unknown) {
+				const clipboardService = accessor.get(IClipboardService);
+				const chatWidgetService = accessor.get(IChatWidgetService);
+				context = unwrapChatContextMenuActionContext(context);
+				const widget =
+					((isRequestVM(context) || isResponseVM(context)) && chatWidgetService.getWidgetBySessionResource(context.sessionResource)) ||
+					chatWidgetService.lastFocusedWidget;
+				if (widget) {
+					const viewModel = widget.viewModel;
+					const sessionAsText = viewModel
+						?.getItems()
+						.filter(
+							(item): item is IChatRequestViewModel | IChatResponseViewModel =>
+								isRequestVM(item) || (isResponseVM(item) && !item.errorDetails?.responseIsFiltered)
+						)
+						.map(item => stringifyItem(item))
+						.join('\n\n');
+					if (sessionAsText) {
+						clipboardService.writeText(toPortableMarkdown(sessionAsText));
+					}
+				}
+			}
 		}
+	);
 
-		async run(accessor: ServicesAccessor, ...args: unknown[]) {
-			const chatWidgetService = accessor.get(IChatWidgetService);
-			const clipboardService = accessor.get(IClipboardService);
+	registerAction2(
+		class CopyItemAction extends Action2 {
+			constructor() {
+				super({
+					id: CopyItemActionId,
+					title: localize2('interactive.copyItem.label', 'Copy'),
+					f1: false,
+					category: CHAT_CATEGORY,
+					icon: Codicon.copy,
+					menu: [
+						{
+							id: MenuId.ChatContext,
+							when: ChatContextKeys.responseIsFiltered.negate(),
+							group: 'copy'
+						},
+						{
+							id: MenuId.ChatMessageFooterShare,
+							group: '1_copy',
+							order: 1,
+							when: ContextKeyExpr.and(ChatContextKeys.isResponse, ChatContextKeys.responseIsFiltered.negate())
+						}
+					]
+				});
+			}
 
-			const widget = chatWidgetService.lastFocusedWidget;
-			let item = unwrapChatContextMenuActionContext(args[0]);
-			if (!isChatTreeItem(item)) {
-				item = widget?.getFocus();
-				if (!item) {
+			async run(accessor: ServicesAccessor, ...args: unknown[]) {
+				const chatWidgetService = accessor.get(IChatWidgetService);
+				const clipboardService = accessor.get(IClipboardService);
+
+				const widget = chatWidgetService.lastFocusedWidget;
+				let item = unwrapChatContextMenuActionContext(args[0]);
+				if (!isChatTreeItem(item)) {
+					item = widget?.getFocus();
+					if (!item) {
+						return;
+					}
+				}
+
+				// If there is a text selection, and focus is inside the widget, copy the selected text.
+				// Otherwise, context menu with no selection -> copy the full item
+				const nativeSelection = dom.getActiveWindow().getSelection();
+				const selectedText = nativeSelection?.toString();
+				if (widget && selectedText && selectedText.length > 0 && dom.isAncestor(dom.getActiveElement(), widget.domNode)) {
+					await clipboardService.writeText(selectedText);
 					return;
 				}
-			}
 
-			// If there is a text selection, and focus is inside the widget, copy the selected text.
-			// Otherwise, context menu with no selection -> copy the full item
-			const nativeSelection = dom.getActiveWindow().getSelection();
-			const selectedText = nativeSelection?.toString();
-			if (widget && selectedText && selectedText.length > 0 && dom.isAncestor(dom.getActiveElement(), widget.domNode)) {
-				await clipboardService.writeText(selectedText);
-				return;
-			}
-
-			if (!isRequestVM(item) && !isResponseVM(item)) {
-				return;
-			}
-
-			const text = stringifyItem(item, false);
-			await clipboardService.writeText(toPortableMarkdown(text));
-		}
-	});
-
-	registerAction2(class CopyFinalResponseAction extends Action2 {
-		constructor() {
-			super({
-				id: 'workbench.action.chat.copyFinalResponse',
-				title: localize2('interactive.copyFinalResponse.label', "Copy Final Response"),
-				f1: false,
-				category: CHAT_CATEGORY,
-				menu: {
-					id: MenuId.ChatContext,
-					when: ContextKeyExpr.and(ChatContextKeys.isResponse, ChatContextKeys.responseIsFiltered.negate()),
-					group: 'copy',
-				}
-			});
-		}
-
-		async run(accessor: ServicesAccessor, ...args: unknown[]) {
-			const chatWidgetService = accessor.get(IChatWidgetService);
-			const clipboardService = accessor.get(IClipboardService);
-
-			const widget = chatWidgetService.lastFocusedWidget;
-			let item = unwrapChatContextMenuActionContext(args[0]);
-			if (!isChatTreeItem(item)) {
-				item = widget?.getFocus();
-				if (!item) {
+				if (!isRequestVM(item) && !isResponseVM(item)) {
 					return;
 				}
-			}
 
-			if (!isResponseVM(item)) {
-				return;
-			}
-
-			const text = item.response.getFinalResponse();
-			if (text) {
+				const text = stringifyItem(item, false);
 				await clipboardService.writeText(toPortableMarkdown(text));
 			}
 		}
-	});
+	);
 
-	registerAction2(class CopyKatexMathSourceAction extends Action2 {
-		constructor() {
-			super({
-				id: 'workbench.action.chat.copyKatexMathSource',
-				title: localize2('chat.copyKatexMathSource.label', "Copy Math Source"),
-				f1: false,
-				category: CHAT_CATEGORY,
-				menu: {
-					id: MenuId.ChatContext,
-					group: 'copy',
-					when: ChatContextKeys.isKatexMathElement,
+	registerAction2(
+		class CopyFinalResponseAction extends Action2 {
+			constructor() {
+				super({
+					id: 'workbench.action.chat.copyFinalResponse',
+					title: localize2('interactive.copyFinalResponse.label', 'Copy Final Response'),
+					f1: false,
+					category: CHAT_CATEGORY,
+					menu: {
+						id: MenuId.ChatContext,
+						when: ContextKeyExpr.and(ChatContextKeys.isResponse, ChatContextKeys.responseIsFiltered.negate()),
+						group: 'copy'
+					}
+				});
+			}
+
+			async run(accessor: ServicesAccessor, ...args: unknown[]) {
+				const chatWidgetService = accessor.get(IChatWidgetService);
+				const clipboardService = accessor.get(IClipboardService);
+
+				const widget = chatWidgetService.lastFocusedWidget;
+				let item = unwrapChatContextMenuActionContext(args[0]);
+				if (!isChatTreeItem(item)) {
+					item = widget?.getFocus();
+					if (!item) {
+						return;
+					}
 				}
-			});
-		}
 
-		async run(accessor: ServicesAccessor, ...args: unknown[]) {
-			const chatWidgetService = accessor.get(IChatWidgetService);
-			const clipboardService = accessor.get(IClipboardService);
-
-			const widget = chatWidgetService.lastFocusedWidget;
-			let item = unwrapChatContextMenuActionContext(args[0]);
-			if (!isChatTreeItem(item)) {
-				item = widget?.getFocus();
-				if (!item) {
+				if (!isResponseVM(item)) {
 					return;
 				}
-			}
 
-			// Try to find a KaTeX element from the selection or active element
-			let selectedElement: Node | null = null;
-
-			// If there is a selection, and focus is inside the widget, extract the inner KaTeX element.
-			const activeElement = dom.getActiveElement();
-			const nativeSelection = dom.getActiveWindow().getSelection();
-			if (widget && nativeSelection && nativeSelection.rangeCount > 0 && dom.isAncestor(activeElement, widget.domNode)) {
-				const range = nativeSelection.getRangeAt(0);
-				selectedElement = range.commonAncestorContainer;
-
-				// If it's a text node, get its parent element
-				if (selectedElement.nodeType === Node.TEXT_NODE) {
-					selectedElement = selectedElement.parentElement;
+				const text = item.response.getFinalResponse();
+				if (text) {
+					await clipboardService.writeText(toPortableMarkdown(text));
 				}
 			}
+		}
+	);
 
-			// Otherwise, fallback to querying from the active element
-			if (!selectedElement) {
-				// eslint-disable-next-line eslint-js/no-restricted-syntax
-				selectedElement = activeElement?.querySelector(`.${katexContainerClassName}`) ?? null;
+	registerAction2(
+		class CopyKatexMathSourceAction extends Action2 {
+			constructor() {
+				super({
+					id: 'workbench.action.chat.copyKatexMathSource',
+					title: localize2('chat.copyKatexMathSource.label', 'Copy Math Source'),
+					f1: false,
+					category: CHAT_CATEGORY,
+					menu: {
+						id: MenuId.ChatContext,
+						group: 'copy',
+						when: ChatContextKeys.isKatexMathElement
+					}
+				});
 			}
 
-			// Extract the LaTeX source from the annotation element
-			const katexElement = dom.isHTMLElement(selectedElement) ? selectedElement.closest(`.${katexContainerClassName}`) : null;
-			const latexSource = katexElement?.getAttribute(katexContainerLatexAttributeName) || '';
-			if (latexSource) {
-				await clipboardService.writeText(latexSource);
+			async run(accessor: ServicesAccessor, ...args: unknown[]) {
+				const chatWidgetService = accessor.get(IChatWidgetService);
+				const clipboardService = accessor.get(IClipboardService);
+
+				const widget = chatWidgetService.lastFocusedWidget;
+				let item = unwrapChatContextMenuActionContext(args[0]);
+				if (!isChatTreeItem(item)) {
+					item = widget?.getFocus();
+					if (!item) {
+						return;
+					}
+				}
+
+				// Try to find a KaTeX element from the selection or active element
+				let selectedElement: Node | null = null;
+
+				// If there is a selection, and focus is inside the widget, extract the inner KaTeX element.
+				const activeElement = dom.getActiveElement();
+				const nativeSelection = dom.getActiveWindow().getSelection();
+				if (widget && nativeSelection && nativeSelection.rangeCount > 0 && dom.isAncestor(activeElement, widget.domNode)) {
+					const range = nativeSelection.getRangeAt(0);
+					selectedElement = range.commonAncestorContainer;
+
+					// If it's a text node, get its parent element
+					if (selectedElement.nodeType === Node.TEXT_NODE) {
+						selectedElement = selectedElement.parentElement;
+					}
+				}
+
+				// Otherwise, fallback to querying from the active element
+				if (!selectedElement) {
+					// eslint-disable-next-line eslint-js/no-restricted-syntax
+					selectedElement = activeElement?.querySelector(`.${katexContainerClassName}`) ?? null;
+				}
+
+				// Extract the LaTeX source from the annotation element
+				const katexElement = dom.isHTMLElement(selectedElement) ? selectedElement.closest(`.${katexContainerClassName}`) : null;
+				const latexSource = katexElement?.getAttribute(katexContainerLatexAttributeName) || '';
+				if (latexSource) {
+					await clipboardService.writeText(latexSource);
+				}
 			}
 		}
-	});
+	);
 }

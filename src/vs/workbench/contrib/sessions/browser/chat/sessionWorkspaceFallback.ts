@@ -38,7 +38,6 @@ interface ISessionWorkspaceCandidate {
 
 /** Finds an existing workspace from the most recently updated provider sessions. */
 export class SessionWorkspaceFallback extends Disposable {
-
 	private readonly _onDidChange = this._register(new Emitter<void>());
 	readonly onDidChange: Event<void> = this._onDidChange.event;
 
@@ -49,7 +48,7 @@ export class SessionWorkspaceFallback extends Disposable {
 		@ISessionsProvidersService private readonly sessionsProvidersService: ISessionsProvidersService,
 		@IFileService private readonly fileService: IFileService,
 		@IUriIdentityService private readonly uriIdentityService: IUriIdentityService,
-		@ISessionsRecentWorkspacesService private readonly recentWorkspacesService: ISessionsRecentWorkspacesService,
+		@ISessionsRecentWorkspacesService private readonly recentWorkspacesService: ISessionsRecentWorkspacesService
 	) {
 		super();
 		this.refreshProviders();
@@ -65,7 +64,8 @@ export class SessionWorkspaceFallback extends Disposable {
 	}
 
 	private _getSessions(): ISession[] {
-		return this.sessionsProvidersService.getProviders()
+		return this.sessionsProvidersService
+			.getProviders()
 			.filter(provider => this.options.canUseProvider(provider.id))
 			.flatMap(provider => provider.getSessions())
 			.filter(session => !session.isArchived.get() && !session.isExternal?.get() && !session.isQuickChat?.get() && !session.worktreePending?.get())
@@ -81,9 +81,10 @@ export class SessionWorkspaceFallback extends Disposable {
 				continue;
 			}
 			const folder = workspace.folders[0];
-			const catalogResolved = folder?.gitRepository && (folder.gitRepository.workTreeUri || isWorktreeWorkspaceUri(folder.root))
-				? this.options.resolveWorkspace(folder.gitRepository.uri, session.providerId)
-				: { providerId: session.providerId, workspace };
+			const catalogResolved =
+				folder?.gitRepository && (folder.gitRepository.workTreeUri || isWorktreeWorkspaceUri(folder.root))
+					? this.options.resolveWorkspace(folder.gitRepository.uri, session.providerId)
+					: { providerId: session.providerId, workspace };
 			if (!catalogResolved) {
 				continue;
 			}
@@ -97,7 +98,7 @@ export class SessionWorkspaceFallback extends Disposable {
 				workspaces.set(key, {
 					providerId: catalogResolved.providerId,
 					workspace: catalogWorkspace,
-					isSessionWorkspace: true,
+					isSessionWorkspace: true
 				});
 			}
 		}
@@ -111,10 +112,12 @@ export class SessionWorkspaceFallback extends Disposable {
 
 		for (const candidate of candidates) {
 			const resolved = this.options.resolveWorkspace(candidate.folderUri, candidate.providerId);
-			if (!resolved
-				|| !this.options.canUseProvider(resolved.providerId)
-				|| this.options.isProviderUnavailable(resolved.providerId)
-				|| !this.fileService.hasProvider(candidate.folderUri)) {
+			if (
+				!resolved ||
+				!this.options.canUseProvider(resolved.providerId) ||
+				this.options.isProviderUnavailable(resolved.providerId) ||
+				!this.fileService.hasProvider(candidate.folderUri)
+			) {
 				continue;
 			}
 			if (await this.fileService.exists(candidate.folderUri)) {
@@ -135,9 +138,10 @@ export class SessionWorkspaceFallback extends Disposable {
 			}
 			const key = this.uriIdentityService.extUri.getComparisonKey(folderUri);
 			const candidate = candidates.get(key);
-			candidates.set(key, candidate
-				? { ...candidate, count: candidate.count + 1 }
-				: { folderUri, providerId: session.providerId, workspace, count: 1, firstIndex: index });
+			candidates.set(
+				key,
+				candidate ? { ...candidate, count: candidate.count + 1 } : { folderUri, providerId: session.providerId, workspace, count: 1, firstIndex: index }
+			);
 		}
 		return [...candidates.values()].sort((a, b) => b.count - a.count || a.firstIndex - b.firstIndex);
 	}

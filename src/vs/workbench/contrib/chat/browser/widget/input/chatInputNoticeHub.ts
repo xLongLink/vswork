@@ -35,7 +35,6 @@ interface ITrackedHost extends IChatInputSurface {
  * surface's widget registry.
  */
 class ChatInputNoticeHubService extends Disposable implements IChatInputNoticeHubService {
-
 	declare readonly _serviceBrand: undefined;
 
 	private readonly _hosts = new Set<ITrackedHost>();

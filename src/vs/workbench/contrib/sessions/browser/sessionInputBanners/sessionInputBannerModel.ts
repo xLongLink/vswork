@@ -80,7 +80,6 @@ function feedbackForPullRequest(feedback: IAgentFeedback, pullRequest: IGitHubPu
 
 /** Eligibility and actions for chat-input banners. */
 export class SessionInputBannerModel extends Disposable {
-
 	private readonly _active = observableValue<boolean>(this, false);
 	private readonly _debugData = observableValue<ISessionChatPillsDebugData | undefined>(this, undefined);
 	private readonly _dismissed = observableValue<ReadonlySet<string>>(this, new Set());
@@ -104,9 +103,7 @@ export class SessionInputBannerModel extends Disposable {
 		return session;
 	});
 
-	private readonly _chat = derived(this, reader => this._session.read(reader)
-		? getWindowHost(this.sessionHost).chat.read(reader)
-		: undefined);
+	private readonly _chat = derived(this, reader => (this._session.read(reader) ? getWindowHost(this.sessionHost).chat.read(reader) : undefined));
 
 	private readonly _agentMergeConfiguration = derived(this, reader => {
 		const session = this._session.read(reader);
@@ -131,8 +128,7 @@ export class SessionInputBannerModel extends Disposable {
 			return states;
 		}
 		this._feedbackChanged.read(reader);
-		const createdFeedback = this.feedbackService.getFeedback(session.resource)
-			.filter(item => item.state === AgentFeedbackState.Created);
+		const createdFeedback = this.feedbackService.getFeedback(session.resource).filter(item => item.state === AgentFeedbackState.Created);
 		const gitHubInfo = activeChat.workspace.read(reader)?.folders[0]?.gitRepository?.gitHubInfo.read(reader);
 		// Artifact integrations own pull request checks and review comments.
 		const pullRequests = this._artifactIntegrationsEnabled.read(reader) ? [] : getGitHubPullRequestRefs(gitHubInfo);
@@ -147,19 +143,27 @@ export class SessionInputBannerModel extends Disposable {
 				continue;
 			}
 
-			const prModelRef = reader.delayedStore.add(this.gitHubService.createPullRequestModelReference(pullRequest.owner, pullRequest.repo, pullRequest.number));
+			const prModelRef = reader.delayedStore.add(
+				this.gitHubService.createPullRequestModelReference(pullRequest.owner, pullRequest.repo, pullRequest.number)
+			);
 			const livePullRequest = prModelRef.object.pullRequest.read(reader);
 			const pullRequestState = livePullRequest?.state ?? pullRequest.liveState ?? pullRequest.state;
-			const comments = pullRequestState === GitHubPullRequestState.Merged
-				|| legacyCommentsDismissed
-				|| (agentMerge?.enabled && agentMerge.actions.addressReviews)
-				? []
-				: createdFeedback.filter(item => feedbackForPullRequest(item, pullRequest, onlyPullRequest));
+			const comments =
+				pullRequestState === GitHubPullRequestState.Merged || legacyCommentsDismissed || (agentMerge?.enabled && agentMerge.actions.addressReviews)
+					? []
+					: createdFeedback.filter(item => feedbackForPullRequest(item, pullRequest, onlyPullRequest));
 			let failed = 0;
 			let completed = 0;
 			let pending = 0;
-			if (!legacyCIDismissed && !(agentMerge?.enabled && agentMerge.actions.fixCI) && livePullRequest && livePullRequest.state === GitHubPullRequestState.Open) {
-				const ciModelRef = reader.delayedStore.add(this.gitHubService.createPullRequestCIModelReference(pullRequest.owner, pullRequest.repo, pullRequest.number, livePullRequest.headSha));
+			if (
+				!legacyCIDismissed &&
+				!(agentMerge?.enabled && agentMerge.actions.fixCI) &&
+				livePullRequest &&
+				livePullRequest.state === GitHubPullRequestState.Open
+			) {
+				const ciModelRef = reader.delayedStore.add(
+					this.gitHubService.createPullRequestCIModelReference(pullRequest.owner, pullRequest.repo, pullRequest.number, livePullRequest.headSha)
+				);
 				const ciModel = ciModelRef.object;
 				const required = ciModel.fixRequested.read(reader) ? undefined : ciModel.requiredChecks.read(reader);
 				if (required) {
@@ -184,13 +188,11 @@ export class SessionInputBannerModel extends Disposable {
 				pending,
 				commentIds: comments.map(comment => comment.id),
 				firstCommentId: comments[0]?.id,
-				multiplePullRequests: pullRequests.length > 1,
+				multiplePullRequests: pullRequests.length > 1
 			});
 		}
 
-		const agentComments = legacyCommentsDismissed
-			? []
-			: createdFeedback.filter(item => item.kind === AgentFeedbackKind.AgentReview);
+		const agentComments = legacyCommentsDismissed ? [] : createdFeedback.filter(item => item.kind === AgentFeedbackKind.AgentReview);
 		const agentCommentsId = agentCommentsBannerId(session.sessionId);
 		if (agentComments.length > 0 && !dismissed.has(agentCommentsId)) {
 			states.push({
@@ -200,7 +202,7 @@ export class SessionInputBannerModel extends Disposable {
 				sessionResource: session.resource,
 				chatResource: activeChat.resource,
 				commentIds: agentComments.map(comment => comment.id),
-				firstCommentId: agentComments[0].id,
+				firstCommentId: agentComments[0].id
 			});
 		}
 
@@ -216,7 +218,7 @@ export class SessionInputBannerModel extends Disposable {
 		@ICommandService private readonly commandService: ICommandService,
 		@IStorageService private readonly storageService: IStorageService,
 		@ILogService private readonly logService: ILogService,
-		@IChatWidgetService private readonly chatWidgetService: IChatWidgetService,
+		@IChatWidgetService private readonly chatWidgetService: IChatWidgetService
 	) {
 		super();
 
@@ -228,30 +230,40 @@ export class SessionInputBannerModel extends Disposable {
 		this._registerStorageListener(LEGACY_STORAGE_KEY_CI_DISMISSED, this._legacyCIDismissed);
 		this._registerStorageListener(LEGACY_STORAGE_KEY_COMMENTS_DISMISSED, this._legacyCommentsDismissed);
 
-		this._register(autorun(reader => {
-			const session = this._session.read(reader);
-			const agentMerge = this._agentMergeConfiguration.read(reader);
-			if (!session || this._artifactIntegrationsEnabled.read(reader) || (agentMerge?.enabled && agentMerge.actions.fixCI && agentMerge.actions.addressReviews)) {
-				return;
-			}
-			const gitHubInfo = this._chat.read(reader)?.workspace.read(reader)?.folders[0]?.gitRepository?.gitHubInfo.read(reader);
-			for (const pullRequest of getGitHubPullRequestRefs(gitHubInfo)) {
-				const prModelRef = reader.delayedStore.add(this.gitHubService.createPullRequestModelReference(pullRequest.owner, pullRequest.repo, pullRequest.number));
-				const prModel = prModelRef.object;
-				void prModel.refresh({ priority: 'visible' });
-				reader.store.add(prModel.startPolling());
-				const livePullRequest = prModel.pullRequest.read(reader);
-				if (!livePullRequest || livePullRequest.state !== GitHubPullRequestState.Open) {
-					continue;
+		this._register(
+			autorun(reader => {
+				const session = this._session.read(reader);
+				const agentMerge = this._agentMergeConfiguration.read(reader);
+				if (
+					!session ||
+					this._artifactIntegrationsEnabled.read(reader) ||
+					(agentMerge?.enabled && agentMerge.actions.fixCI && agentMerge.actions.addressReviews)
+				) {
+					return;
 				}
-				if (agentMerge?.enabled && agentMerge.actions.fixCI) {
-					continue;
+				const gitHubInfo = this._chat.read(reader)?.workspace.read(reader)?.folders[0]?.gitRepository?.gitHubInfo.read(reader);
+				for (const pullRequest of getGitHubPullRequestRefs(gitHubInfo)) {
+					const prModelRef = reader.delayedStore.add(
+						this.gitHubService.createPullRequestModelReference(pullRequest.owner, pullRequest.repo, pullRequest.number)
+					);
+					const prModel = prModelRef.object;
+					void prModel.refresh({ priority: 'visible' });
+					reader.store.add(prModel.startPolling());
+					const livePullRequest = prModel.pullRequest.read(reader);
+					if (!livePullRequest || livePullRequest.state !== GitHubPullRequestState.Open) {
+						continue;
+					}
+					if (agentMerge?.enabled && agentMerge.actions.fixCI) {
+						continue;
+					}
+					const ciModelRef = reader.delayedStore.add(
+						this.gitHubService.createPullRequestCIModelReference(pullRequest.owner, pullRequest.repo, pullRequest.number, livePullRequest.headSha)
+					);
+					void ciModelRef.object.refresh(false, { priority: 'visible' });
+					reader.store.add(ciModelRef.object.startPolling());
 				}
-				const ciModelRef = reader.delayedStore.add(this.gitHubService.createPullRequestCIModelReference(pullRequest.owner, pullRequest.repo, pullRequest.number, livePullRequest.headSha));
-				void ciModelRef.object.refresh(false, { priority: 'visible' });
-				reader.store.add(ciModelRef.object.startPolling());
-			}
-		}));
+			})
+		);
 	}
 
 	setActive(active: boolean): void {
@@ -275,16 +287,16 @@ export class SessionInputBannerModel extends Disposable {
 					owner: 'microsoft',
 					repo: 'vscode',
 					number: 123,
-					uri: URI.parse('https://github.com/microsoft/vscode/pull/123'),
+					uri: URI.parse('https://github.com/microsoft/vscode/pull/123')
 				},
-				title: localize('inputBanner.examplePullRequest', "Example Pull Request"),
+				title: localize('inputBanner.examplePullRequest', 'Example Pull Request'),
 				failed: data.ciFailed,
 				completed: data.ciFailed,
 				pending: data.ciPending,
 				commentIds: Array.from({ length: data.prFeedback }, (_, index) => `debug-pr-${index}`),
 				firstCommentId: data.prFeedback > 0 ? 'debug-pr-0' : undefined,
 				multiplePullRequests: false,
-				debug: true,
+				debug: true
 			});
 		}
 		if (data.agentFeedback > 0) {
@@ -296,7 +308,7 @@ export class SessionInputBannerModel extends Disposable {
 				chatResource: URI.from({ scheme: 'session-chat-pills-debug', path: '/agent-comments' }),
 				commentIds: Array.from({ length: data.agentFeedback }, (_, index) => `debug-agent-${index}`),
 				firstCommentId: 'debug-agent-0',
-				debug: true,
+				debug: true
 			});
 		}
 		return states;
@@ -304,32 +316,32 @@ export class SessionInputBannerModel extends Disposable {
 
 	private _toBanner(state: BannerState, index: number, total: number): ISessionInputBanner {
 		const compact = total > 1;
-		const text = state.kind === 'pullRequest'
-			? this._pullRequestText(state, compact)
-			: this._commentsText('agent', state.commentIds.length);
-		const reference = state.kind === 'pullRequest'
-			? {
-				label: `#${state.pullRequest.number}`,
-				hover: state.title
-					? localize('inputBanner.pullRequestHoverWithTitle', "Pull Request #{0}: {1}", state.pullRequest.number, state.title)
-					: localize('inputBanner.pullRequestHover', "Pull Request #{0}", state.pullRequest.number),
-			}
-			: compact ? {
-				label: localize('inputBanner.agentReview', "Agent Review"),
-				hover: localize('inputBanner.agentReviewHover', "In-product agent review comments"),
-			} : undefined;
+		const text = state.kind === 'pullRequest' ? this._pullRequestText(state, compact) : this._commentsText('agent', state.commentIds.length);
+		const reference =
+			state.kind === 'pullRequest'
+				? {
+						label: `#${state.pullRequest.number}`,
+						hover: state.title
+							? localize('inputBanner.pullRequestHoverWithTitle', 'Pull Request #{0}: {1}', state.pullRequest.number, state.title)
+							: localize('inputBanner.pullRequestHover', 'Pull Request #{0}', state.pullRequest.number)
+					}
+				: compact
+					? {
+							label: localize('inputBanner.agentReview', 'Agent Review'),
+							hover: localize('inputBanner.agentReviewHover', 'In-product agent review comments')
+						}
+					: undefined;
 		const showReference = state.kind === 'pullRequest' ? state.multiplePullRequests : compact;
-		const position = compact
-			? localize('inputBanner.positionAria', "Item {0} of {1}", index + 1, total)
-			: undefined;
+		const position = compact ? localize('inputBanner.positionAria', 'Item {0} of {1}', index + 1, total) : undefined;
 		const referenceLabel = showReference ? reference?.label : undefined;
-		const ariaLabel = position && referenceLabel
-			? localize('inputBanner.ariaLabelWithPositionAndReference', "{0}, {1}, {2}", position, referenceLabel, text)
-			: position
-				? localize('inputBanner.ariaLabelWithPosition', "{0}, {1}", position, text)
-				: referenceLabel
-					? localize('inputBanner.ariaLabelWithReference', "{0}, {1}", referenceLabel, text)
-					: text;
+		const ariaLabel =
+			position && referenceLabel
+				? localize('inputBanner.ariaLabelWithPositionAndReference', '{0}, {1}, {2}', position, referenceLabel, text)
+				: position
+					? localize('inputBanner.ariaLabelWithPosition', '{0}, {1}', position, text)
+					: referenceLabel
+						? localize('inputBanner.ariaLabelWithReference', '{0}, {1}', referenceLabel, text)
+						: text;
 
 		return {
 			id: state.id,
@@ -338,44 +350,41 @@ export class SessionInputBannerModel extends Disposable {
 			text,
 			ariaLabel,
 			reference: showReference ? reference : undefined,
-			dismissTooltip: localize('inputBanner.dismiss', "Hide this item for this session"),
+			dismissTooltip: localize('inputBanner.dismiss', 'Hide this item for this session'),
 			actions: state.kind === 'pullRequest' ? this._pullRequestActions(state) : this._agentCommentActions(state),
 			focusAfterDismiss: () => this.chatWidgetService.getWidgetBySessionResource(state.chatResource)?.focusInput(),
-			dismiss: () => { if (!state.debug) { this._dismiss(state.id); } },
+			dismiss: () => {
+				if (!state.debug) {
+					this._dismiss(state.id);
+				}
+			}
 		};
 	}
 
 	private _pullRequestText(state: IPRBannerState, compact: boolean): string {
 		const checks = state.failed > 0 ? this._checksText(state, compact) : undefined;
 		const comments = state.commentIds.length > 0 ? this._commentsText('pr', state.commentIds.length) : undefined;
-		return checks && comments
-			? localize('inputBanner.combinedText', "{0} | {1}", checks, comments)
-			: checks ?? comments ?? '';
+		return checks && comments ? localize('inputBanner.combinedText', '{0} | {1}', checks, comments) : (checks ?? comments ?? '');
 	}
 
 	private _checksText(state: IPRBannerState, compact: boolean): string {
 		if (compact) {
 			return state.failed === 1
-				? localize('inputBanner.oneCheckFailing', "1 Check Failing")
-				: localize('inputBanner.checksFailing', "{0} Checks Failing", state.failed);
+				? localize('inputBanner.oneCheckFailing', '1 Check Failing')
+				: localize('inputBanner.checksFailing', '{0} Checks Failing', state.failed);
 		}
-		const failedText = state.completed === 1
-			? localize('inputBanner.oneCheckFailed', "1 check failed")
-			: localize('inputBanner.checksFailed', "{0} out of {1} checks failed", state.failed, state.completed);
-		return state.pending > 0
-			? localize('inputBanner.checksFailedPending', "{0}, {1} pending", failedText, state.pending)
-			: failedText;
+		const failedText =
+			state.completed === 1
+				? localize('inputBanner.oneCheckFailed', '1 check failed')
+				: localize('inputBanner.checksFailed', '{0} out of {1} checks failed', state.failed, state.completed);
+		return state.pending > 0 ? localize('inputBanner.checksFailedPending', '{0}, {1} pending', failedText, state.pending) : failedText;
 	}
 
 	private _commentsText(kind: 'pr' | 'agent', count: number): string {
 		if (kind === 'pr') {
-			return count === 1
-				? localize('inputBanner.onePRComment', "1 PR Comment")
-				: localize('inputBanner.prComments', "{0} PR Comments", count);
+			return count === 1 ? localize('inputBanner.onePRComment', '1 PR Comment') : localize('inputBanner.prComments', '{0} PR Comments', count);
 		}
-		return count === 1
-			? localize('inputBanner.oneAgentComment', "1 Agent Comment")
-			: localize('inputBanner.agentComments', "{0} Agent Comments", count);
+		return count === 1 ? localize('inputBanner.oneAgentComment', '1 Agent Comment') : localize('inputBanner.agentComments', '{0} Agent Comments', count);
 	}
 
 	private _pullRequestActions(state: IPRBannerState): readonly ISessionInputBannerAction[] {
@@ -383,55 +392,72 @@ export class SessionInputBannerModel extends Disposable {
 		const hasComments = state.commentIds.length > 0;
 		const fixCI: ISessionInputBannerAction = {
 			id: 'fixCI',
-			label: localize('inputBanner.fixChecks', "Fix Checks"),
+			label: localize('inputBanner.fixChecks', 'Fix Checks'),
 			primary: true,
-			waitUntilReady: () => state.debug ? Promise.resolve(true) : this._waitForChatModel(state.chatResource),
-			run: () => state.debug ? undefined : this._fixChecks(state),
+			waitUntilReady: () => (state.debug ? Promise.resolve(true) : this._waitForChatModel(state.chatResource)),
+			run: () => (state.debug ? undefined : this._fixChecks(state))
 		};
 		const addressComments: ISessionInputBannerAction = {
 			id: 'addressComments',
-			label: localize('inputBanner.addressComments', "Address Comments"),
+			label: localize('inputBanner.addressComments', 'Address Comments'),
 			primary: true,
-			waitUntilReady: () => state.debug ? Promise.resolve(true) : this._waitForChatModel(state.chatResource),
-			run: () => state.debug ? undefined : this._addressComments(state, this._queryFor(state, '/act-on-feedback')),
+			waitUntilReady: () => (state.debug ? Promise.resolve(true) : this._waitForChatModel(state.chatResource)),
+			run: () => (state.debug ? undefined : this._addressComments(state, this._queryFor(state, '/act-on-feedback')))
 		};
 		const revealCI: ISessionInputBannerAction = {
 			id: 'revealCI',
-			label: hasCI && hasComments
-				? localize('inputBanner.revealChecksDropdown', "Reveal Checks")
-				: localize('inputBanner.revealChecks', "Reveal"),
-			run: () => { if (!state.debug) { void this._revealPullRequest(state.pullRequest); } },
+			label: hasCI && hasComments ? localize('inputBanner.revealChecksDropdown', 'Reveal Checks') : localize('inputBanner.revealChecks', 'Reveal'),
+			run: () => {
+				if (!state.debug) {
+					void this._revealPullRequest(state.pullRequest);
+				}
+			}
 		};
 		const revealComments: ISessionInputBannerAction = {
 			id: 'revealComments',
-			label: hasCI && hasComments
-				? localize('inputBanner.revealPRCommentsDropdown', "Reveal Comments")
-				: localize('inputBanner.revealPRComments', "Reveal"),
-			run: () => { if (!state.debug && state.firstCommentId) { this._revealComment(state.sessionResource, state.firstCommentId); } },
+			label:
+				hasCI && hasComments ? localize('inputBanner.revealPRCommentsDropdown', 'Reveal Comments') : localize('inputBanner.revealPRComments', 'Reveal'),
+			run: () => {
+				if (!state.debug && state.firstCommentId) {
+					this._revealComment(state.sessionResource, state.firstCommentId);
+				}
+			}
 		};
-		const primary = hasCI && hasComments ? {
-			id: 'fixCIAndAddressComments',
-			label: localize('inputBanner.fixChecksAndAddressComments', "Fix Checks & Address Comments"),
-			primary: true,
-			dropdownActions: [fixCI, addressComments, revealCI, revealComments],
-			waitUntilReady: () => state.debug ? Promise.resolve(true) : this._waitForChatModel(state.chatResource),
-			run: () => state.debug ? undefined : this._fixCIAndAddressComments(state),
-		} satisfies ISessionInputBannerAction : hasCI ? fixCI : addressComments;
+		const primary =
+			hasCI && hasComments
+				? ({
+						id: 'fixCIAndAddressComments',
+						label: localize('inputBanner.fixChecksAndAddressComments', 'Fix Checks & Address Comments'),
+						primary: true,
+						dropdownActions: [fixCI, addressComments, revealCI, revealComments],
+						waitUntilReady: () => (state.debug ? Promise.resolve(true) : this._waitForChatModel(state.chatResource)),
+						run: () => (state.debug ? undefined : this._fixCIAndAddressComments(state))
+					} satisfies ISessionInputBannerAction)
+				: hasCI
+					? fixCI
+					: addressComments;
 		return hasCI && hasComments ? [primary] : [primary, hasCI ? revealCI : revealComments];
 	}
 
 	private _agentCommentActions(state: IAgentCommentsBannerState): readonly ISessionInputBannerAction[] {
-		return [{
-			id: 'addressComments',
-			label: localize('inputBanner.addressComments', "Address Comments"),
-			primary: true,
-			waitUntilReady: () => state.debug ? Promise.resolve(true) : this._waitForChatModel(state.chatResource),
-			run: () => state.debug ? undefined : this._addressComments(state, '/act-on-feedback'),
-		}, {
-			id: 'revealComments',
-			label: localize('inputBanner.revealAgentComments', "Reveal"),
-			run: () => { if (!state.debug && state.firstCommentId) { this._revealComment(state.sessionResource, state.firstCommentId); } },
-		}];
+		return [
+			{
+				id: 'addressComments',
+				label: localize('inputBanner.addressComments', 'Address Comments'),
+				primary: true,
+				waitUntilReady: () => (state.debug ? Promise.resolve(true) : this._waitForChatModel(state.chatResource)),
+				run: () => (state.debug ? undefined : this._addressComments(state, '/act-on-feedback'))
+			},
+			{
+				id: 'revealComments',
+				label: localize('inputBanner.revealAgentComments', 'Reveal'),
+				run: () => {
+					if (!state.debug && state.firstCommentId) {
+						this._revealComment(state.sessionResource, state.firstCommentId);
+					}
+				}
+			}
+		];
 	}
 
 	private _queryFor(state: IPRBannerState, query: string): string {
@@ -441,7 +467,11 @@ export class SessionInputBannerModel extends Disposable {
 	private async _fixChecks(state: IPRBannerState): Promise<void> {
 		const widget = this.chatWidgetService.getWidgetBySessionResource(state.chatResource);
 		if (!widget) {
-			this.logService.error('[SessionInputBanners] Cannot fix CI checks: chat model is unavailable', state.chatResource.toString(), state.pullRequest.number);
+			this.logService.error(
+				'[SessionInputBanners] Cannot fix CI checks: chat model is unavailable',
+				state.chatResource.toString(),
+				state.pullRequest.number
+			);
 			return;
 		}
 		await this._withCurrentCIModel(state, ciModel => submitFixCIChecks(ciModel, widget, this._queryFor(state, '/fix-ci')));
@@ -460,10 +490,14 @@ export class SessionInputBannerModel extends Disposable {
 				query: prompt,
 				feedbackIds: state.commentIds,
 				targetChat: state.chatResource,
-				onRequestAccepted: () => ciModel.markFixRequested(),
+				onRequestAccepted: () => ciModel.markFixRequested()
 			});
 			if (!submitted) {
-				this.logService.error('[SessionInputBanners] Failed to submit combined CI and comments request', state.chatResource.toString(), state.pullRequest.number);
+				this.logService.error(
+					'[SessionInputBanners] Failed to submit combined CI and comments request',
+					state.chatResource.toString(),
+					state.pullRequest.number
+				);
 			}
 		});
 	}
@@ -471,13 +505,26 @@ export class SessionInputBannerModel extends Disposable {
 	private async _withCurrentCIModel(state: IPRBannerState, task: (ciModel: GitHubPullRequestCIModel) => Promise<void>): Promise<void> {
 		const store = new DisposableStore();
 		try {
-			const pullRequestRef = store.add(this.gitHubService.createPullRequestModelReference(state.pullRequest.owner, state.pullRequest.repo, state.pullRequest.number));
+			const pullRequestRef = store.add(
+				this.gitHubService.createPullRequestModelReference(state.pullRequest.owner, state.pullRequest.repo, state.pullRequest.number)
+			);
 			const pullRequest = pullRequestRef.object.pullRequest.get();
 			if (!pullRequest) {
-				this.logService.error('[SessionInputBanners] Cannot act on CI: pull request model is unavailable', state.sessionResource.toString(), state.pullRequest.number);
+				this.logService.error(
+					'[SessionInputBanners] Cannot act on CI: pull request model is unavailable',
+					state.sessionResource.toString(),
+					state.pullRequest.number
+				);
 				return;
 			}
-			const ciModelRef = store.add(this.gitHubService.createPullRequestCIModelReference(state.pullRequest.owner, state.pullRequest.repo, state.pullRequest.number, pullRequest.headSha));
+			const ciModelRef = store.add(
+				this.gitHubService.createPullRequestCIModelReference(
+					state.pullRequest.owner,
+					state.pullRequest.repo,
+					state.pullRequest.number,
+					pullRequest.headSha
+				)
+			);
 			await task(ciModelRef.object);
 		} finally {
 			store.dispose();
@@ -499,7 +546,7 @@ export class SessionInputBannerModel extends Disposable {
 		const submitted = await this.feedbackService.submitFeedback(state.sessionResource, {
 			query,
 			feedbackIds: state.commentIds,
-			targetChat: state.chatResource,
+			targetChat: state.chatResource
 		});
 		if (!submitted) {
 			this.logService.error('[SessionInputBanners] Failed to submit comments', state.chatResource.toString());
@@ -524,7 +571,9 @@ export class SessionInputBannerModel extends Disposable {
 	}
 
 	private _revealComment(sessionResource: URI, commentId: string): void {
-		this.feedbackService.revealFeedback(sessionResource, commentId).catch(err => this.logService.error('[SessionInputBanners] Failed to reveal comment', err));
+		this.feedbackService
+			.revealFeedback(sessionResource, commentId)
+			.catch(err => this.logService.error('[SessionInputBanners] Failed to reveal comment', err));
 	}
 
 	private _dismiss(id: string): void {
@@ -541,9 +590,15 @@ export class SessionInputBannerModel extends Disposable {
 	}
 
 	private _registerStorageListener(storageKey: string, target: ISettableObservable<ReadonlySet<string>>): void {
-		this._register(this.storageService.onDidChangeValue(StorageScope.PROFILE, storageKey, this._store)(() => {
-			target.set(this._readDismissed(storageKey), undefined);
-		}));
+		this._register(
+			this.storageService.onDidChangeValue(
+				StorageScope.PROFILE,
+				storageKey,
+				this._store
+			)(() => {
+				target.set(this._readDismissed(storageKey), undefined);
+			})
+		);
 	}
 
 	private _readDismissed(storageKey: string): ReadonlySet<string> {

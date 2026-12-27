@@ -226,5 +226,4 @@ suite('Memento', () => {
 		assert.deepStrictEqual(profileMemento, {});
 		assert.deepStrictEqual(workspaceMemento, {});
 	});
-
 });

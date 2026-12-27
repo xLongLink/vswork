@@ -88,9 +88,10 @@ suite('Sessions - Grid Layout', () => {
 		const { grid, a, b, c } = harness();
 		grid.reconcile([a, b, c], 'a');
 		const leafElements = new Map([a, b, c].map(entry => [entry.id, entry.view.element.parentElement!]));
-		const grippers = () => Array.from(grid.element.querySelectorAll<HTMLElement>('.monaco-sash'))
-			.filter(sash => sash.closest('.monaco-grid-view')?.parentElement === grid.element)
-			.map(sash => sash.classList.contains(GRID_GAP_SASH_CLASS));
+		const grippers = () =>
+			Array.from(grid.element.querySelectorAll<HTMLElement>('.monaco-sash'))
+				.filter(sash => sash.closest('.monaco-grid-view')?.parentElement === grid.element)
+				.map(sash => sash.classList.contains(GRID_GAP_SASH_CLASS));
 		const snapshot = () => ({
 			hasGaps: grid.element.classList.contains('session-grid-has-gaps'),
 			grippers: grippers(),
@@ -98,9 +99,9 @@ suite('Sessions - Grid Layout', () => {
 				const style = leafElements.get(entry.id)!.style;
 				return {
 					size: entry.view.size,
-					insets: [style.borderTopWidth, style.borderRightWidth, style.borderBottomWidth, style.borderLeftWidth],
+					insets: [style.borderTopWidth, style.borderRightWidth, style.borderBottomWidth, style.borderLeftWidth]
 				};
-			}),
+			})
 		});
 
 		grid.layout(1200, 600, 0, 0, false, 4);
@@ -110,38 +111,41 @@ suite('Sessions - Grid Layout', () => {
 			hasGaps: grid.element.classList.contains('session-grid-has-gaps'),
 			grippers: grippers(),
 			size: a.view.size,
-			insets: snapshot().views[0].insets,
+			insets: snapshot().views[0].insets
 		};
 		grid.toggleMaximized('a');
 		grid.layout(1200, 600, 0, 0, false);
 		const compact = snapshot();
 
-		assert.deepStrictEqual({ gapped, maximized, compact }, {
-			gapped: {
-				hasGaps: true,
-				grippers: [true, true],
-				views: [
-					{ size: { width: 398, height: 600 }, insets: ['0px', '2px', '0px', '0px'] },
-					{ size: { width: 798, height: 298 }, insets: ['0px', '0px', '2px', '2px'] },
-					{ size: { width: 798, height: 298 }, insets: ['2px', '0px', '0px', '2px'] },
-				],
-			},
-			maximized: {
-				hasGaps: false,
-				grippers: [false, false],
-				size: { width: 1200, height: 600 },
-				insets: ['0px', '0px', '0px', '0px'],
-			},
-			compact: {
-				hasGaps: false,
-				grippers: [false, false],
-				views: [
-					{ size: { width: 400, height: 600 }, insets: ['0px', '0px', '0px', '0px'] },
-					{ size: { width: 800, height: 300 }, insets: ['0px', '0px', '0px', '0px'] },
-					{ size: { width: 800, height: 300 }, insets: ['0px', '0px', '0px', '0px'] },
-				],
-			},
-		});
+		assert.deepStrictEqual(
+			{ gapped, maximized, compact },
+			{
+				gapped: {
+					hasGaps: true,
+					grippers: [true, true],
+					views: [
+						{ size: { width: 398, height: 600 }, insets: ['0px', '2px', '0px', '0px'] },
+						{ size: { width: 798, height: 298 }, insets: ['0px', '0px', '2px', '2px'] },
+						{ size: { width: 798, height: 298 }, insets: ['2px', '0px', '0px', '2px'] }
+					]
+				},
+				maximized: {
+					hasGaps: false,
+					grippers: [false, false],
+					size: { width: 1200, height: 600 },
+					insets: ['0px', '0px', '0px', '0px']
+				},
+				compact: {
+					hasGaps: false,
+					grippers: [false, false],
+					views: [
+						{ size: { width: 400, height: 600 }, insets: ['0px', '0px', '0px', '0px'] },
+						{ size: { width: 800, height: 300 }, insets: ['0px', '0px', '0px', '0px'] },
+						{ size: { width: 800, height: 300 }, insets: ['0px', '0px', '0px', '0px'] }
+					]
+				}
+			}
+		);
 	});
 
 	for (const gap of [1, 4, 7, 8, 16]) {
@@ -166,37 +170,43 @@ suite('Sessions - Grid Layout', () => {
 					left: rect.left + Number.parseFloat(css.borderLeftWidth),
 					right: rect.right - Number.parseFloat(css.borderRightWidth),
 					top: rect.top + Number.parseFloat(css.borderTopWidth),
-					bottom: rect.bottom - Number.parseFloat(css.borderBottomWidth),
+					bottom: rect.bottom - Number.parseFloat(css.borderBottomWidth)
 				};
 			};
 			const aBounds = bounds(a.view);
 			const bBounds = bounds(b.view);
 			const cBounds = bounds(c.view);
-			const gapped = Array.from(grid.element.querySelectorAll<HTMLElement>(`.monaco-sash.${GRID_GAP_SASH_CLASS}`))
-				.map(sash => {
-					const vertical = sash.classList.contains('vertical');
-					const rect = sash.getBoundingClientRect();
-					const hover = mainWindow.getComputedStyle(sash, '::before');
-					const size = vertical ? rect.width : rect.height;
-					const center = (vertical ? rect.left : rect.top) + size / 2;
-					const expectedCenter = vertical ? (aBounds.right + bBounds.left) / 2 : (bBounds.bottom + cBounds.top) / 2;
-					return {
-						size,
-						hoverSize: Number.parseFloat(vertical ? hover.width : hover.height),
-						centerOffset: center - expectedCenter,
-						meetsCrossing: vertical || Math.abs(rect.left - (aBounds.right + bBounds.left) / 2) < 0.01,
-					};
-				});
-			grid.layout(1200, 600, 0, 0, false, 0);
-			assert.deepStrictEqual({
-				gapped,
-				cleared: Array.from(grid.element.querySelectorAll<HTMLElement>('.monaco-sash')).every(sash => !sash.classList.contains(GRID_GAP_SASH_CLASS)
-					&& sash.style.getPropertyValue('--agents-grid-gap-offset') === ''
-					&& !sash.classList.contains('workbench-sash-start-at-gap') && !sash.classList.contains('workbench-sash-end-at-gap')),
-			}, {
-				gapped: Array.from({ length: 2 }, () => ({ size: 4, hoverSize: 4, centerOffset: 0, meetsCrossing: true })),
-				cleared: true,
+			const gapped = Array.from(grid.element.querySelectorAll<HTMLElement>(`.monaco-sash.${GRID_GAP_SASH_CLASS}`)).map(sash => {
+				const vertical = sash.classList.contains('vertical');
+				const rect = sash.getBoundingClientRect();
+				const hover = mainWindow.getComputedStyle(sash, '::before');
+				const size = vertical ? rect.width : rect.height;
+				const center = (vertical ? rect.left : rect.top) + size / 2;
+				const expectedCenter = vertical ? (aBounds.right + bBounds.left) / 2 : (bBounds.bottom + cBounds.top) / 2;
+				return {
+					size,
+					hoverSize: Number.parseFloat(vertical ? hover.width : hover.height),
+					centerOffset: center - expectedCenter,
+					meetsCrossing: vertical || Math.abs(rect.left - (aBounds.right + bBounds.left) / 2) < 0.01
+				};
 			});
+			grid.layout(1200, 600, 0, 0, false, 0);
+			assert.deepStrictEqual(
+				{
+					gapped,
+					cleared: Array.from(grid.element.querySelectorAll<HTMLElement>('.monaco-sash')).every(
+						sash =>
+							!sash.classList.contains(GRID_GAP_SASH_CLASS) &&
+							sash.style.getPropertyValue('--agents-grid-gap-offset') === '' &&
+							!sash.classList.contains('workbench-sash-start-at-gap') &&
+							!sash.classList.contains('workbench-sash-end-at-gap')
+					)
+				},
+				{
+					gapped: Array.from({ length: 2 }, () => ({ size: 4, hoverSize: 4, centerOffset: 0, meetsCrossing: true })),
+					cleared: true
+				}
+			);
 		});
 	}
 
@@ -221,7 +231,7 @@ suite('Sessions - Grid Layout', () => {
 			assert.ok(sash);
 			return {
 				disabled: sash.classList.contains('disabled'),
-				gripper: mainWindow.getComputedStyle(sash, '::after').content,
+				gripper: mainWindow.getComputedStyle(sash, '::after').content
 			};
 		};
 		grid.layout(400, 600, 0, 0, false, 4);
@@ -230,20 +240,23 @@ suite('Sessions - Grid Layout', () => {
 		const constrained = {
 			...snapshot(),
 			contentWidths: [a.view.size.width, b.view.size.width],
-			wrapperWidths: [grid.getSize('a')?.width, grid.getSize('b')?.width],
+			wrapperWidths: [grid.getSize('a')?.width, grid.getSize('b')?.width]
 		};
 		grid.layout(400, 600, 0, 0, false, 4);
 
-		assert.deepStrictEqual({ resizable, constrained, restored: snapshot() }, {
-			resizable: { disabled: false, gripper: '""' },
-			constrained: {
-				disabled: true,
-				gripper: 'none',
-				contentWidths: [80, 80],
-				wrapperWidths: [82, 82],
-			},
-			restored: { disabled: false, gripper: '""' },
-		});
+		assert.deepStrictEqual(
+			{ resizable, constrained, restored: snapshot() },
+			{
+				resizable: { disabled: false, gripper: '""' },
+				constrained: {
+					disabled: true,
+					gripper: 'none',
+					contentWidths: [80, 80],
+					wrapperWidths: [82, 82]
+				},
+				restored: { disabled: false, gripper: '""' }
+			}
+		);
 	});
 
 	test('idle grippers recede across session, side-pane and panel sashes without disabling resizing', () => {
@@ -257,19 +270,21 @@ suite('Sessions - Grid Layout', () => {
 		store.add(toDisposable(() => workbench.remove()));
 		grid.layout(400, 600, 0, 0, false, 4);
 		const sashes = Array.from(workbench.querySelectorAll<HTMLElement>('.monaco-sash'));
-		const snapshot = () => sashes.map(sash => ({
-			opacity: mainWindow.getComputedStyle(sash, '::after').opacity,
-			pointerEvents: mainWindow.getComputedStyle(sash).pointerEvents
-		}));
+		const snapshot = () =>
+			sashes.map(sash => ({
+				opacity: mainWindow.getComputedStyle(sash, '::after').opacity,
+				pointerEvents: mainWindow.getComputedStyle(sash).pointerEvents
+			}));
 		const visible = snapshot();
 		workbench.setAttribute('data-sash-grippers-hidden', '');
 		const hidden = snapshot();
 		workbench.removeAttribute('data-sash-grippers-hidden');
 		const restored = snapshot();
-		const transitions = () => sashes.map(sash => {
-			const style = mainWindow.getComputedStyle(sash, '::after');
-			return { property: style.transitionProperty, duration: style.transitionDuration };
-		});
+		const transitions = () =>
+			sashes.map(sash => {
+				const style = mainWindow.getComputedStyle(sash, '::after');
+				return { property: style.transitionProperty, duration: style.transitionDuration };
+			});
 		workbench.classList.add('monaco-enable-motion');
 		const motionEnabled = transitions();
 		workbench.setAttribute('data-sash-grippers-hidden', '');
@@ -277,15 +292,18 @@ suite('Sessions - Grid Layout', () => {
 		workbench.removeAttribute('data-sash-grippers-hidden');
 		const fadeIn = transitions();
 		workbench.classList.replace('monaco-enable-motion', 'monaco-reduce-motion');
-		assert.deepStrictEqual({ visible, hidden, restored, motionEnabled, fadeOut, fadeIn, reducedMotion: transitions() }, {
-			visible: Array.from({ length: 3 }, () => ({ opacity: '1', pointerEvents: 'auto' })),
-			hidden: Array.from({ length: 3 }, () => ({ opacity: '0', pointerEvents: 'auto' })),
-			restored: Array.from({ length: 3 }, () => ({ opacity: '1', pointerEvents: 'auto' })),
-			motionEnabled: Array.from({ length: 3 }, () => ({ property: 'opacity', duration: '0.15s' })),
-			fadeOut: Array.from({ length: 3 }, () => ({ property: 'opacity', duration: '0.3s' })),
-			fadeIn: Array.from({ length: 3 }, () => ({ property: 'opacity', duration: '0.15s' })),
-			reducedMotion: Array.from({ length: 3 }, () => ({ property: 'all', duration: '0s' }))
-		});
+		assert.deepStrictEqual(
+			{ visible, hidden, restored, motionEnabled, fadeOut, fadeIn, reducedMotion: transitions() },
+			{
+				visible: Array.from({ length: 3 }, () => ({ opacity: '1', pointerEvents: 'auto' })),
+				hidden: Array.from({ length: 3 }, () => ({ opacity: '0', pointerEvents: 'auto' })),
+				restored: Array.from({ length: 3 }, () => ({ opacity: '1', pointerEvents: 'auto' })),
+				motionEnabled: Array.from({ length: 3 }, () => ({ property: 'opacity', duration: '0.15s' })),
+				fadeOut: Array.from({ length: 3 }, () => ({ property: 'opacity', duration: '0.3s' })),
+				fadeIn: Array.from({ length: 3 }, () => ({ property: 'opacity', duration: '0.15s' })),
+				reducedMotion: Array.from({ length: 3 }, () => ({ property: 'all', duration: '0s' }))
+			}
+		);
 	});
 
 	test('updates constraints when the density gap changes', () => {
@@ -296,7 +314,7 @@ suite('Sessions - Grid Layout', () => {
 		const snapshot = () => ({
 			constraints: [leaves.get('a')!.minimumWidth, leaves.get('b')!.minimumWidth],
 			contentWidths: [a.view.size.width, b.view.size.width],
-			wrapperWidths: [grid.getSize('a')?.width, grid.getSize('b')?.width],
+			wrapperWidths: [grid.getSize('a')?.width, grid.getSize('b')?.width]
 		});
 
 		grid.layout(160, 600, 0, 0, false, 4);
@@ -305,34 +323,41 @@ suite('Sessions - Grid Layout', () => {
 		const compact = snapshot();
 		grid.layout(160, 600, 0, 0, false, 4);
 
-		assert.deepStrictEqual({ gapped, compact, restored: snapshot(), events }, {
-			gapped: {
-				constraints: [82, 82],
-				contentWidths: [80, 80],
-				wrapperWidths: [82, 82],
-			},
-			compact: {
-				constraints: [80, 80],
-				contentWidths: [80, 80],
-				wrapperWidths: [80, 80],
-			},
-			restored: {
-				constraints: [82, 82],
-				contentWidths: [80, 80],
-				wrapperWidths: [82, 82],
-			},
-			events: [82, 80, 82],
-		});
+		assert.deepStrictEqual(
+			{ gapped, compact, restored: snapshot(), events },
+			{
+				gapped: {
+					constraints: [82, 82],
+					contentWidths: [80, 80],
+					wrapperWidths: [82, 82]
+				},
+				compact: {
+					constraints: [80, 80],
+					contentWidths: [80, 80],
+					wrapperWidths: [80, 80]
+				},
+				restored: {
+					constraints: [82, 82],
+					contentWidths: [80, 80],
+					wrapperWidths: [82, 82]
+				},
+				events: [82, 80, 82]
+			}
+		);
 	});
 
 	test('updates constraints when the grid topology changes', () => {
 		const { grid, a, b, c } = harness();
 		const leaves = Reflect.get(grid, 'leaves') as ReadonlyMap<string, IView>;
 		const bEvents: { width: number; height: number }[] = [];
-		store.add(leaves.get('b')!.onDidChange(() => bEvents.push({
-			width: leaves.get('b')!.minimumWidth,
-			height: leaves.get('b')!.minimumHeight,
-		})));
+		store.add(
+			leaves.get('b')!.onDidChange(() =>
+				bEvents.push({
+					width: leaves.get('b')!.minimumWidth,
+					height: leaves.get('b')!.minimumHeight
+				})
+			)
+		);
 
 		grid.reconcile([a, b, c], 'a');
 		grid.layout(160, 160, 0, 0, false, 4);
@@ -342,32 +367,47 @@ suite('Sessions - Grid Layout', () => {
 				return { width: leaf.minimumWidth, height: leaf.minimumHeight };
 			}),
 			contentSizes: [b, c].map(entry => entry.view.size),
-			wrapperSizes: [b, c].map(entry => grid.getSize(entry.id)),
+			wrapperSizes: [b, c].map(entry => grid.getSize(entry.id))
 		};
 
 		grid.reconcile([a, b], 'a');
 		grid.layout(160, 160, 0, 0, false, 4);
 
-		assert.deepStrictEqual({
-			nested,
-			flattenedConstraint: {
-				width: leaves.get('b')!.minimumWidth,
-				height: leaves.get('b')!.minimumHeight,
+		assert.deepStrictEqual(
+			{
+				nested,
+				flattenedConstraint: {
+					width: leaves.get('b')!.minimumWidth,
+					height: leaves.get('b')!.minimumHeight
+				},
+				flattenedContentSize: b.view.size,
+				flattenedWrapperSize: grid.getSize('b'),
+				bEvents
 			},
-			flattenedContentSize: b.view.size,
-			flattenedWrapperSize: grid.getSize('b'),
-			bEvents,
-		}, {
-			nested: {
-				constraints: [{ width: 82, height: 82 }, { width: 82, height: 82 }],
-				contentSizes: [{ width: 80, height: 80 }, { width: 80, height: 80 }],
-				wrapperSizes: [{ width: 82, height: 82 }, { width: 82, height: 82 }],
-			},
-			flattenedConstraint: { width: 82, height: 80 },
-			flattenedContentSize: { width: 80, height: 160 },
-			flattenedWrapperSize: { width: 82, height: 160 },
-			bEvents: [{ width: 82, height: 82 }, { width: 82, height: 80 }],
-		});
+			{
+				nested: {
+					constraints: [
+						{ width: 82, height: 82 },
+						{ width: 82, height: 82 }
+					],
+					contentSizes: [
+						{ width: 80, height: 80 },
+						{ width: 80, height: 80 }
+					],
+					wrapperSizes: [
+						{ width: 82, height: 82 },
+						{ width: 82, height: 82 }
+					]
+				},
+				flattenedConstraint: { width: 82, height: 80 },
+				flattenedContentSize: { width: 80, height: 160 },
+				flattenedWrapperSize: { width: 82, height: 160 },
+				bEvents: [
+					{ width: 82, height: 82 },
+					{ width: 82, height: 80 }
+				]
+			}
+		);
 	});
 
 	test('propagates density gap changes when a single leaf keeps the same geometry', () => {
@@ -403,11 +443,14 @@ suite('Sessions - Grid Layout', () => {
 		grid.dispose();
 		cancelled();
 		leaf.layout(700, 900, 0, 0);
-		assert.deepStrictEqual({ beforeFrame, layouts, frames: frames.size }, {
-			beforeFrame: { frames: 1, layouts: 0, size: { width: 400, height: 600 } },
-			layouts: [{ width: 500, height: 700 }],
-			frames: 0,
-		});
+		assert.deepStrictEqual(
+			{ beforeFrame, layouts, frames: frames.size },
+			{
+				beforeFrame: { frames: 1, layouts: 0, size: { width: 400, height: 600 } },
+				layouts: [{ width: 500, height: 700 }],
+				frames: 0
+			}
+		);
 	});
 
 	test('reentrant geometry changes settle before child reads and keep the latest allocation', () => {
@@ -460,15 +503,20 @@ suite('Sessions - Grid Layout', () => {
 			}
 		};
 		grid.toggleMaximized('b');
-		assert.deepStrictEqual({ layouts, remaining: sizes(grid) }, {
-			layouts: 0, remaining: [{ id: 'b', width: 1200, height: 600 }],
-		});
+		assert.deepStrictEqual(
+			{ layouts, remaining: sizes(grid) },
+			{
+				layouts: 0,
+				remaining: [{ id: 'b', width: 1200, height: 600 }]
+			}
+		);
 	});
 
 	test('connected-tab styling preserves complete panel frames and exposed grid corners', () => {
 		const root = document.createElement('div');
 		root.className = 'monaco-workbench agent-sessions-workbench mac modern-ui-tabs modern-ui-connected-editor-tabs nopanel noeditorpane nosidebar';
-		root.style.cssText = '--vscode-cornerRadius-large: 8px; --vscode-agents-layout-floatingPanelGap: 4px; --vscode-strokeThickness: 1px; --window-corner-radius: 16px; --modern-ui-connected-tab-border: #445566;';
+		root.style.cssText =
+			'--vscode-cornerRadius-large: 8px; --vscode-agents-layout-floatingPanelGap: 4px; --vscode-strokeThickness: 1px; --window-corner-radius: 16px; --modern-ui-connected-tab-border: #445566;';
 		const card = document.createElement('div');
 		card.className = 'part sessionspart sessions-chat-surface agents-part-card agents-card-surface';
 		root.appendChild(card);
@@ -483,26 +531,29 @@ suite('Sessions - Grid Layout', () => {
 				id,
 				view: {
 					element,
-					minimumWidth: 80, maximumWidth: Number.POSITIVE_INFINITY,
-					minimumHeight: 80, maximumHeight: Number.POSITIVE_INFINITY,
+					minimumWidth: 80,
+					maximumWidth: Number.POSITIVE_INFINITY,
+					minimumHeight: 80,
+					maximumHeight: Number.POSITIVE_INFINITY,
 					onDidChange: Event.None,
-					layout: () => { },
+					layout: () => {},
 					layoutContainer: (width, height) => {
 						element.style.width = `${width}px`;
 						element.style.height = `${height}px`;
 					},
-					layoutContents: () => { },
-				},
+					layoutContents: () => {}
+				}
 			};
 		};
 		const a = entry('a');
 		const b = entry('b');
 		const c = { ...entry('c'), placement: { reference: 'b', direction: Direction.Down } };
 		const d = { ...entry('d'), placement: { reference: 'a', direction: Direction.Down } };
-		const corners = () => [a, b, c, d].map(({ view }) => {
-			const style = mainWindow.getComputedStyle(view.element, '::after');
-			return [style.borderBottomLeftRadius, style.borderBottomRightRadius];
-		});
+		const corners = () =>
+			[a, b, c, d].map(({ view }) => {
+				const style = mainWindow.getComputedStyle(view.element, '::after');
+				return [style.borderBottomLeftRadius, style.borderBottomRightRadius];
+			});
 		grid.reconcile([a, b], 'a');
 		grid.layout(1200, 600, 20, 100, false, 4);
 		grid.reconcile([a, d, b, c], 'a');
@@ -511,7 +562,10 @@ suite('Sessions - Grid Layout', () => {
 			const style = mainWindow.getComputedStyle(view.element, '::after');
 			return [style.borderTopWidth, style.borderRightWidth, style.borderBottomWidth, style.borderLeftWidth];
 		});
-		grid.reconcile([d, a, c, b].map(({ id, view }) => ({ id, view })), 'a');
+		grid.reconcile(
+			[d, a, c, b].map(({ id, view }) => ({ id, view })),
+			'a'
+		);
 		const reordered = corners();
 		grid.toggleMaximized('c');
 		const maximized = corners();
@@ -522,20 +576,48 @@ suite('Sessions - Grid Layout', () => {
 		grid.reconcile([a], 'a');
 		const single = corners()[0];
 
-		assert.deepStrictEqual({ split, frames, reordered, maximized, unmaximized, resized, single }, {
-			split: [['7px', '7px'], ['7px', '7px'], ['7px', '11px'], ['11px', '7px']],
-			frames: [
-				['1px', '1px', '1px', '1px'],
-				['1px', '1px', '1px', '1px'],
-				['1px', '1px', '1px', '1px'],
-				['1px', '1px', '1px', '1px'],
-			],
-			reordered: [['11px', '7px'], ['7px', '11px'], ['7px', '7px'], ['7px', '7px']],
-			maximized: [['7px', '7px'], ['7px', '7px'], ['11px', '11px'], ['7px', '7px']],
-			unmaximized: [['11px', '7px'], ['7px', '11px'], ['7px', '7px'], ['7px', '7px']],
-			resized: [['11px', '7px'], ['7px', '11px'], ['7px', '7px'], ['7px', '7px']],
-			single: ['11px', '11px'],
-		});
+		assert.deepStrictEqual(
+			{ split, frames, reordered, maximized, unmaximized, resized, single },
+			{
+				split: [
+					['7px', '7px'],
+					['7px', '7px'],
+					['7px', '11px'],
+					['11px', '7px']
+				],
+				frames: [
+					['1px', '1px', '1px', '1px'],
+					['1px', '1px', '1px', '1px'],
+					['1px', '1px', '1px', '1px'],
+					['1px', '1px', '1px', '1px']
+				],
+				reordered: [
+					['11px', '7px'],
+					['7px', '11px'],
+					['7px', '7px'],
+					['7px', '7px']
+				],
+				maximized: [
+					['7px', '7px'],
+					['7px', '7px'],
+					['11px', '11px'],
+					['7px', '7px']
+				],
+				unmaximized: [
+					['11px', '7px'],
+					['7px', '11px'],
+					['7px', '7px'],
+					['7px', '7px']
+				],
+				resized: [
+					['11px', '7px'],
+					['7px', '11px'],
+					['7px', '7px'],
+					['7px', '7px']
+				],
+				single: ['11px', '11px']
+			}
+		);
 	});
 
 	test('nested insertion and removal preserve an unrelated user-sized column', () => {
@@ -543,10 +625,20 @@ suite('Sessions - Grid Layout', () => {
 		grid.reconcile([a, b, c], 'b');
 		const split = sizes(grid);
 		grid.reconcile([a, b], 'b');
-		assert.deepStrictEqual({ split, closed: sizes(grid) }, {
-			split: [{ id: 'a', width: 400, height: 600 }, { id: 'b', width: 800, height: 300 }, { id: 'c', width: 800, height: 300 }],
-			closed: [{ id: 'a', width: 400, height: 600 }, { id: 'b', width: 800, height: 600 }],
-		});
+		assert.deepStrictEqual(
+			{ split, closed: sizes(grid) },
+			{
+				split: [
+					{ id: 'a', width: 400, height: 600 },
+					{ id: 'b', width: 800, height: 300 },
+					{ id: 'c', width: 800, height: 300 }
+				],
+				closed: [
+					{ id: 'a', width: 400, height: 600 },
+					{ id: 'b', width: 800, height: 600 }
+				]
+			}
+		);
 	});
 
 	test('directional moves preserve live content and owned focus across parents', () => {
@@ -555,10 +647,16 @@ suite('Sessions - Grid Layout', () => {
 		c.view.element.value = 'unsent input';
 		c.view.element.focus();
 		grid.reconcile([a, { ...c, placement: { reference: 'a', direction: Direction.Down } }, b], 'c');
-		assert.deepStrictEqual({
-			order: grid.order, above: grid.neighbor('c', Direction.Up), right: grid.neighbor('c', Direction.Right),
-			focused: document.activeElement === c.view.element, input: c.view.element.value,
-		}, { order: ['a', 'c', 'b'], above: 'a', right: 'b', focused: true, input: 'unsent input' });
+		assert.deepStrictEqual(
+			{
+				order: grid.order,
+				above: grid.neighbor('c', Direction.Up),
+				right: grid.neighbor('c', Direction.Right),
+				focused: document.activeElement === c.view.element,
+				input: c.view.element.value
+			},
+			{ order: ['a', 'c', 'b'], above: 'a', right: 'b', focused: true, input: 'unsent input' }
+		);
 	});
 
 	test('explicit placement is not overwritten by the model order when a chat pane is appended', () => {
@@ -576,7 +674,7 @@ suite('Sessions - Grid Layout', () => {
 			allocations: [a, b, c, child].map(entry => {
 				const leaf = entry.view.element.parentElement!;
 				return { id: entry.id, allocated: [leaf.clientWidth, leaf.clientHeight], laidOut: [entry.view.size.width, entry.view.size.height] };
-			}),
+			})
 		});
 		const placed = snapshot();
 		grid.reconcile(entries, b.id);
@@ -586,18 +684,25 @@ suite('Sessions - Grid Layout', () => {
 				{ id: 'a', allocated: [398, 600], laidOut: [398, 600] },
 				{ id: 'b', allocated: [396, 298], laidOut: [396, 298] },
 				{ id: 'c', allocated: [398, 600], laidOut: [398, 600] },
-				{ id: 'child', allocated: [396, 298], laidOut: [396, 298] },
-			],
+				{ id: 'child', allocated: [396, 298], laidOut: [396, 298] }
+			]
 		};
 		assert.deepStrictEqual({ placed, afterFocus: snapshot() }, { placed: expected, afterFocus: expected });
 		grid.reconcile([b, c, child], child.id);
-		assert.deepStrictEqual({
-			order: grid.order,
-			geometry: [b, c, child].map(entry => ({ id: entry.id, ...entry.view.size })),
-		}, {
-			order: ['b', 'child', 'c'],
-			geometry: [{ id: 'b', width: 398, height: 298 }, { id: 'c', width: 798, height: 600 }, { id: 'child', width: 398, height: 298 }],
-		});
+		assert.deepStrictEqual(
+			{
+				order: grid.order,
+				geometry: [b, c, child].map(entry => ({ id: entry.id, ...entry.view.size }))
+			},
+			{
+				order: ['b', 'child', 'c'],
+				geometry: [
+					{ id: 'b', width: 398, height: 298 },
+					{ id: 'c', width: 798, height: 600 },
+					{ id: 'child', width: 398, height: 298 }
+				]
+			}
+		);
 	});
 
 	test('closing a restored parent preserves the topology of retained panes despite binding order', () => {
@@ -614,13 +719,16 @@ suite('Sessions - Grid Layout', () => {
 		restoredChild.view.element.focus();
 		grid.reconcile([b, child], child.id);
 		restored.grid.reconcile([restored.b, restoredChild], child.id);
-		assert.deepStrictEqual({
-			geometry: restored.grid.serialize(),
-			sizes: sizes(restored.grid),
-			connected: restoredChild.view.element.isConnected,
-			focused: document.activeElement === restoredChild.view.element,
-			input: restoredChild.view.element.value,
-		}, { geometry: grid.serialize(), sizes: sizes(grid), connected: true, focused: true, input: 'retained draft' });
+		assert.deepStrictEqual(
+			{
+				geometry: restored.grid.serialize(),
+				sizes: sizes(restored.grid),
+				connected: restoredChild.view.element.isConnected,
+				focused: document.activeElement === restoredChild.view.element,
+				input: restoredChild.view.element.value
+			},
+			{ geometry: grid.serialize(), sizes: sizes(grid), connected: true, focused: true, input: 'retained draft' }
+		);
 	});
 
 	test('reordering and balanced arrangement never steal external focus', () => {
@@ -642,13 +750,24 @@ suite('Sessions - Grid Layout', () => {
 		c.view.element.focus();
 		grid.toggleMaximized('c');
 		grid.evenSizes();
-		assert.deepStrictEqual({
-			geometry: sizes(grid), maximized: grid.maximized,
-			focused: document.activeElement === c.view.element, input: c.view.element.value,
-		}, {
-			geometry: [{ id: 'a', width: 600, height: 600 }, { id: 'b', width: 600, height: 300 }, { id: 'c', width: 600, height: 300 }],
-			maximized: undefined, focused: true, input: 'unsent input',
-		});
+		assert.deepStrictEqual(
+			{
+				geometry: sizes(grid),
+				maximized: grid.maximized,
+				focused: document.activeElement === c.view.element,
+				input: c.view.element.value
+			},
+			{
+				geometry: [
+					{ id: 'a', width: 600, height: 600 },
+					{ id: 'b', width: 600, height: 300 },
+					{ id: 'c', width: 600, height: 300 }
+				],
+				maximized: undefined,
+				focused: true,
+				input: 'unsent input'
+			}
+		);
 	});
 
 	test('distributed sizing evens the row or column a pane opens in, moves within or into, or leaves', () => {
@@ -663,12 +782,30 @@ suite('Sessions - Grid Layout', () => {
 		grid.reconcile([a, b, { ...c, placement: { reference: b.id, direction: Direction.Down } }], 'c', Sizing.Distribute);
 		const moved = sizes(grid);
 		grid.reconcile([a, b], 'b', Sizing.Distribute);
-		assert.deepStrictEqual({ opened, reordered, moved, closed: sizes(grid) }, {
-			opened: [{ id: 'a', width: 400, height: 600 }, { id: 'b', width: 400, height: 600 }, { id: 'c', width: 400, height: 600 }],
-			reordered: [{ id: 'c', width: 400, height: 600 }, { id: 'a', width: 400, height: 600 }, { id: 'b', width: 400, height: 600 }],
-			moved: [{ id: 'a', width: 600, height: 600 }, { id: 'b', width: 600, height: 300 }, { id: 'c', width: 600, height: 300 }],
-			closed: [{ id: 'a', width: 600, height: 600 }, { id: 'b', width: 600, height: 600 }],
-		});
+		assert.deepStrictEqual(
+			{ opened, reordered, moved, closed: sizes(grid) },
+			{
+				opened: [
+					{ id: 'a', width: 400, height: 600 },
+					{ id: 'b', width: 400, height: 600 },
+					{ id: 'c', width: 400, height: 600 }
+				],
+				reordered: [
+					{ id: 'c', width: 400, height: 600 },
+					{ id: 'a', width: 400, height: 600 },
+					{ id: 'b', width: 400, height: 600 }
+				],
+				moved: [
+					{ id: 'a', width: 600, height: 600 },
+					{ id: 'b', width: 600, height: 300 },
+					{ id: 'c', width: 600, height: 300 }
+				],
+				closed: [
+					{ id: 'a', width: 600, height: 600 },
+					{ id: 'b', width: 600, height: 600 }
+				]
+			}
+		);
 	});
 
 	test('swapping two panes keeps the size of each place, and moves no other pane, a detached one included', () => {
@@ -679,9 +816,13 @@ suite('Sessions - Grid Layout', () => {
 		b.view.element.value = 'unsent input';
 		b.view.element.focus();
 		const before = sizes(grid);
-		const removals = new MutationObserver(() => { });
+		const removals = new MutationObserver(() => {});
 		removals.observe(grid.element, { childList: true, subtree: true });
-		const moved = () => removals.takeRecords().flatMap(record => [...record.removedNodes]).map(node => [a, b, child].find(entry => entry.view.element === node)?.id ?? 'other');
+		const moved = () =>
+			removals
+				.takeRecords()
+				.flatMap(record => [...record.removedNodes])
+				.map(node => [a, b, child].find(entry => entry.view.element === node)?.id ?? 'other');
 		grid.swap('a', 'b', true);
 		// The panes then give the swapped slots in their new order, the detached pane still after them.
 		grid.reconcile([b, a, child], 'b');
@@ -691,15 +832,41 @@ suite('Sessions - Grid Layout', () => {
 		grid.reconcile([b, a, child], 'b');
 		const detached = { geometry: sizes(grid), moved: moved() };
 		removals.disconnect();
-		assert.deepStrictEqual({
-			before, slots, detached,
-			focused: document.activeElement === b.view.element, input: b.view.element.value,
-		}, {
-			before: [{ id: 'a', width: 300, height: 600 }, { id: 'child', width: 400, height: 600 }, { id: 'b', width: 500, height: 600 }],
-			slots: { geometry: [{ id: 'b', width: 300, height: 600 }, { id: 'child', width: 400, height: 600 }, { id: 'a', width: 500, height: 600 }], moved: ['b', 'a'], laidOut: [500, 300] },
-			detached: { geometry: [{ id: 'child', width: 300, height: 600 }, { id: 'b', width: 400, height: 600 }, { id: 'a', width: 500, height: 600 }], moved: ['b', 'child'] },
-			focused: true, input: 'unsent input',
-		});
+		assert.deepStrictEqual(
+			{
+				before,
+				slots,
+				detached,
+				focused: document.activeElement === b.view.element,
+				input: b.view.element.value
+			},
+			{
+				before: [
+					{ id: 'a', width: 300, height: 600 },
+					{ id: 'child', width: 400, height: 600 },
+					{ id: 'b', width: 500, height: 600 }
+				],
+				slots: {
+					geometry: [
+						{ id: 'b', width: 300, height: 600 },
+						{ id: 'child', width: 400, height: 600 },
+						{ id: 'a', width: 500, height: 600 }
+					],
+					moved: ['b', 'a'],
+					laidOut: [500, 300]
+				},
+				detached: {
+					geometry: [
+						{ id: 'child', width: 300, height: 600 },
+						{ id: 'b', width: 400, height: 600 },
+						{ id: 'a', width: 500, height: 600 }
+					],
+					moved: ['b', 'child']
+				},
+				focused: true,
+				input: 'unsent input'
+			}
+		);
 	});
 
 	test('swapping a pane of a row with a pane of a column gives each the width and height of its new place', () => {
@@ -708,11 +875,23 @@ suite('Sessions - Grid Layout', () => {
 		const before = sizes(grid);
 		grid.swap('a', 'c', true);
 		grid.reconcile([c, b, a], 'a');
-		assert.deepStrictEqual({ before, after: sizes(grid), below: grid.neighbor('b', Direction.Down), left: grid.neighbor('b', Direction.Left) }, {
-			before: [{ id: 'a', width: 400, height: 600 }, { id: 'b', width: 800, height: 300 }, { id: 'c', width: 800, height: 300 }],
-			after: [{ id: 'c', width: 400, height: 600 }, { id: 'b', width: 800, height: 300 }, { id: 'a', width: 800, height: 300 }],
-			below: 'a', left: 'c',
-		});
+		assert.deepStrictEqual(
+			{ before, after: sizes(grid), below: grid.neighbor('b', Direction.Down), left: grid.neighbor('b', Direction.Left) },
+			{
+				before: [
+					{ id: 'a', width: 400, height: 600 },
+					{ id: 'b', width: 800, height: 300 },
+					{ id: 'c', width: 800, height: 300 }
+				],
+				after: [
+					{ id: 'c', width: 400, height: 600 },
+					{ id: 'b', width: 800, height: 300 },
+					{ id: 'a', width: 800, height: 300 }
+				],
+				below: 'a',
+				left: 'c'
+			}
+		);
 	});
 
 	test('a new leaf can reference another leaf later in the same update', () => {
@@ -733,11 +912,18 @@ suite('Sessions - Grid Layout', () => {
 		grid.restore(state);
 		const maximized = grid.maximized;
 		grid.toggleMaximized('c');
-		assert.deepStrictEqual({ maximized, sizes: sizes(grid), view: c.view.element.isConnected }, {
-			maximized: 'c',
-			sizes: [{ id: 'a', width: 400, height: 600 }, { id: 'b', width: 800, height: 380 }, { id: 'c', width: 800, height: 220 }],
-			view: true,
-		});
+		assert.deepStrictEqual(
+			{ maximized, sizes: sizes(grid), view: c.view.element.isConnected },
+			{
+				maximized: 'c',
+				sizes: [
+					{ id: 'a', width: 400, height: 600 },
+					{ id: 'b', width: 800, height: 380 },
+					{ id: 'c', width: 800, height: 220 }
+				],
+				view: true
+			}
+		);
 	});
 
 	test('phone projection is reversible, including activation and structural edits', () => {
@@ -750,11 +936,17 @@ suite('Sessions - Grid Layout', () => {
 		const switched = { visibility: [a, b, c].map(entry => entry.view.visible), size: c.view.size };
 		grid.reconcile([a, c], 'c');
 		grid.layout(1200, 600, 0, 0, false);
-		assert.deepStrictEqual({ phone, switched, desktop: sizes(grid) }, {
-			phone: { visibility: [false, true, false], size: { width: 390, height: 780 }, geometry: desktop },
-			switched: { visibility: [false, false, true], size: { width: 390, height: 780 } },
-			desktop: [{ id: 'a', width: 400, height: 600 }, { id: 'c', width: 800, height: 600 }],
-		});
+		assert.deepStrictEqual(
+			{ phone, switched, desktop: sizes(grid) },
+			{
+				phone: { visibility: [false, true, false], size: { width: 390, height: 780 }, geometry: desktop },
+				switched: { visibility: [false, false, true], size: { width: 390, height: 780 } },
+				desktop: [
+					{ id: 'a', width: 400, height: 600 },
+					{ id: 'c', width: 800, height: 600 }
+				]
+			}
+		);
 	});
 
 	for (const exit of ['toggle', 'activate', 'insert', 'resize'] as const) {
@@ -771,13 +963,24 @@ suite('Sessions - Grid Layout', () => {
 			restored.grid.restore(state);
 			for (const { grid, a, b, c } of [live, restored]) {
 				switch (exit) {
-					case 'toggle': grid.toggleMaximized('a'); break;
-					case 'activate': grid.reconcile([a, b, c], 'b'); break;
-					case 'insert': grid.reconcile([a, b, c, { id: 'd', view: new View(), placement: { reference: 'c', direction: Direction.Down } }], 'a'); break;
-					case 'resize': grid.resize('a', 650, 900); break;
+					case 'toggle':
+						grid.toggleMaximized('a');
+						break;
+					case 'activate':
+						grid.reconcile([a, b, c], 'b');
+						break;
+					case 'insert':
+						grid.reconcile([a, b, c, { id: 'd', view: new View(), placement: { reference: 'c', direction: Direction.Down } }], 'a');
+						break;
+					case 'resize':
+						grid.resize('a', 650, 900);
+						break;
 				}
 			}
-			assert.deepStrictEqual({ geometry: live.grid.serialize(), maximized: live.grid.maximized }, { geometry: restored.grid.serialize(), maximized: undefined });
+			assert.deepStrictEqual(
+				{ geometry: live.grid.serialize(), maximized: live.grid.maximized },
+				{ geometry: restored.grid.serialize(), maximized: undefined }
+			);
 		});
 	}
 
@@ -803,16 +1006,34 @@ suite('Sessions - Grid Layout', () => {
 		const phone = { size: a.view.size, geometry: sizes(grid) };
 		grid.layout(1800, 900, 0, 0, false);
 		grid.toggleMaximized('a');
-		assert.deepStrictEqual({ desktop, phone, restored: [a, b, c].map(entry => entry.view.size), focused: document.activeElement === a.view.element, input: a.view.element.value }, {
-			desktop: {
-				size: { width: 1800, height: 900 }, visibility: [true, false, false], geometry: [
-					{ id: 'a', width: 600, height: 900 }, { id: 'b', width: 1200, height: 570 }, { id: 'c', width: 1200, height: 330 },
-				]
+		assert.deepStrictEqual(
+			{
+				desktop,
+				phone,
+				restored: [a, b, c].map(entry => entry.view.size),
+				focused: document.activeElement === a.view.element,
+				input: a.view.element.value
 			},
-			phone: { size: { width: 390, height: 780 }, geometry: desktop.geometry },
-			restored: [{ width: 600, height: 900 }, { width: 1200, height: 570 }, { width: 1200, height: 330 }],
-			focused: true, input: 'Keep this input',
-		});
+			{
+				desktop: {
+					size: { width: 1800, height: 900 },
+					visibility: [true, false, false],
+					geometry: [
+						{ id: 'a', width: 600, height: 900 },
+						{ id: 'b', width: 1200, height: 570 },
+						{ id: 'c', width: 1200, height: 330 }
+					]
+				},
+				phone: { size: { width: 390, height: 780 }, geometry: desktop.geometry },
+				restored: [
+					{ width: 600, height: 900 },
+					{ width: 1200, height: 570 },
+					{ width: 1200, height: 330 }
+				],
+				focused: true,
+				input: 'Keep this input'
+			}
+		);
 	});
 
 	test('focus restored during a phone transition does not expand a temporarily narrow pane', () => {
@@ -844,9 +1065,15 @@ suite('Sessions - Grid Layout', () => {
 
 	test('a fresh phone-born grid has usable desktop allocations before its first save', () => {
 		const grid = store.add(new SessionGridLayout());
-		grid.reconcile(['a', 'b'].map(id => ({ id, view: new View() })), 'a');
+		grid.reconcile(
+			['a', 'b'].map(id => ({ id, view: new View() })),
+			'a'
+		);
 		grid.layout(390, 780, 0, 0, true);
-		assert.deepStrictEqual(sizes(grid), [{ id: 'a', width: 500, height: 800 }, { id: 'b', width: 500, height: 800 }]);
+		assert.deepStrictEqual(sizes(grid), [
+			{ id: 'a', width: 500, height: 800 },
+			{ id: 'b', width: 500, height: 800 }
+		]);
 	});
 
 	test('maximizing outside a nested branch preserves that hidden branch on reload', () => {
@@ -866,12 +1093,20 @@ suite('Sessions - Grid Layout', () => {
 		const { grid, a, b, c } = harness();
 		grid.reconcile([a, b, c], 'a');
 		const state = grid.serialize()!;
-		const partial = projectSessionGrid(state, id => id === 'b' ? undefined : id)!;
+		const partial = projectSessionGrid(state, id => (id === 'b' ? undefined : id))!;
 		grid.reconcile([a, c], 'a');
 		grid.restore(partial);
-		assert.deepStrictEqual({ order: grid.order, right: grid.neighbor('a', Direction.Right), sizes: sizes(grid) }, {
-			order: ['a', 'c'], right: 'c', sizes: [{ id: 'a', width: 400, height: 600 }, { id: 'c', width: 800, height: 600 }],
-		});
+		assert.deepStrictEqual(
+			{ order: grid.order, right: grid.neighbor('a', Direction.Right), sizes: sizes(grid) },
+			{
+				order: ['a', 'c'],
+				right: 'c',
+				sizes: [
+					{ id: 'a', width: 400, height: 600 },
+					{ id: 'c', width: 800, height: 600 }
+				]
+			}
+		);
 	});
 
 	test('losing a maximized leaf reveals the surviving panes', () => {
@@ -881,24 +1116,37 @@ suite('Sessions - Grid Layout', () => {
 		const state = grid.serialize()!;
 		grid.reconcile([a, b], 'a');
 		grid.restore(state);
-		assert.deepStrictEqual({ maximized: grid.maximized, visible: [a, b].map(entry => entry.view.visible), sizes: sizes(grid) }, {
-			maximized: undefined, visible: [true, true],
-			sizes: [{ id: 'a', width: 400, height: 600 }, { id: 'b', width: 800, height: 600 }],
-		});
+		assert.deepStrictEqual(
+			{ maximized: grid.maximized, visible: [a, b].map(entry => entry.view.visible), sizes: sizes(grid) },
+			{
+				maximized: undefined,
+				visible: [true, true],
+				sizes: [
+					{ id: 'a', width: 400, height: 600 },
+					{ id: 'b', width: 800, height: 600 }
+				]
+			}
+		);
 	});
 
 	test('a partial restore does not leave a singleton branch that prevents closing its child', () => {
 		const { grid, a, b, c } = harness();
 		grid.reconcile([a, b, c], c.id);
-		const partial = projectSessionGrid(grid.serialize()!, id => id === b.id ? undefined : id)!;
+		const partial = projectSessionGrid(grid.serialize()!, id => (id === b.id ? undefined : id))!;
 		grid.reconcile([a, c], c.id);
 		grid.restore(partial);
 		const restored = sizes(grid);
 		grid.reconcile([a], a.id);
-		assert.deepStrictEqual({ restored, closed: sizes(grid) }, {
-			restored: [{ id: a.id, width: 400, height: 600 }, { id: c.id, width: 800, height: 600 }],
-			closed: [{ id: a.id, width: 1200, height: 600 }],
-		});
+		assert.deepStrictEqual(
+			{ restored, closed: sizes(grid) },
+			{
+				restored: [
+					{ id: a.id, width: 400, height: 600 },
+					{ id: c.id, width: 800, height: 600 }
+				],
+				closed: [{ id: a.id, width: 1200, height: 600 }]
+			}
+		);
 	});
 
 	test('pruning a singleton branch preserves the orientation and proportions of its nested split', () => {
@@ -907,23 +1155,33 @@ suite('Sessions - Grid Layout', () => {
 		grid.reconcile([a, b, c, d], c.id);
 		const original = grid.serialize()!;
 		const originalJson = JSON.stringify(original);
-		const partial = projectSessionGrid(original, id => id === b.id ? undefined : id)!;
+		const partial = projectSessionGrid(original, id => (id === b.id ? undefined : id))!;
 		grid.reconcile([a, c, d], c.id);
 		grid.restore(partial);
 		const restored = sizes(grid);
 		grid.reconcile([a, c], c.id);
-		assert.deepStrictEqual({ restored, removed: sizes(grid), originalUnchanged: JSON.stringify(original) === originalJson }, {
-			restored: [{ id: a.id, width: 400, height: 600 }, { id: c.id, width: 400, height: 600 }, { id: d.id, width: 400, height: 600 }],
-			removed: [{ id: a.id, width: 400, height: 600 }, { id: c.id, width: 800, height: 600 }],
-			originalUnchanged: true,
-		});
+		assert.deepStrictEqual(
+			{ restored, removed: sizes(grid), originalUnchanged: JSON.stringify(original) === originalJson },
+			{
+				restored: [
+					{ id: a.id, width: 400, height: 600 },
+					{ id: c.id, width: 400, height: 600 },
+					{ id: d.id, width: 400, height: 600 }
+				],
+				removed: [
+					{ id: a.id, width: 400, height: 600 },
+					{ id: c.id, width: 800, height: 600 }
+				],
+				originalUnchanged: true
+			}
+		);
 	});
 
 	test('redirected duplicate leaves retain maximization on their surviving binding', () => {
 		const { grid, a, b, c } = harness();
 		grid.reconcile([a, b, c], 'c');
 		grid.toggleMaximized('c');
-		const state = projectSessionGrid(grid.serialize()!, id => id === 'c' ? 'b' : id)!;
+		const state = projectSessionGrid(grid.serialize()!, id => (id === 'c' ? 'b' : id))!;
 		grid.reconcile([a, b], 'b');
 		grid.restore(state);
 		assert.deepStrictEqual({ maximized: grid.maximized, visible: [a, b].map(entry => entry.view.visible) }, { maximized: 'b', visible: [false, true] });
@@ -939,35 +1197,68 @@ suite('Sessions - Grid Layout', () => {
 		const alone = restored();
 		grid.reconcile([a, b], 'a');
 		grid.restore(state);
-		assert.deepStrictEqual({ alone, back: restored() }, {
-			alone: { maximized: undefined, published: undefined, visible: [true, false] },
-			back: { maximized: 'a', published: 'a', visible: [true, false] },
-		});
+		assert.deepStrictEqual(
+			{ alone, back: restored() },
+			{
+				alone: { maximized: undefined, published: undefined, visible: [true, false] },
+				back: { maximized: 'a', published: 'a', visible: [true, false] }
+			}
+		);
 	});
 
 	test('state validation rejects malformed geometry before constructing a grid', () => {
 		const { grid } = harness();
-		const state: ISessionGridState = { version: 1, grid: grid.serialize()!, sessions: [{ id: 'a', resource: 'test:a', sticky: true }, { id: 'b', sticky: false }], active: 'a' };
+		const state: ISessionGridState = {
+			version: 1,
+			grid: grid.serialize()!,
+			sessions: [
+				{ id: 'a', resource: 'test:a', sticky: true },
+				{ id: 'b', sticky: false }
+			],
+			active: 'a'
+		};
 		const invalidGrid = (overrides: Partial<ISerializedGrid>) => isSessionGridState({ ...state, grid: { ...state.grid, ...overrides } });
-		assert.deepStrictEqual([
-			isSessionGridState(state), isSessionGridState({ ...state, version: 2 }),
-			isSessionGridState({ ...state, active: 'missing' }), invalidGrid({ width: Infinity }),
-			invalidGrid({ root: { type: 'leaf', size: 1, data: { id: 'missing' } } }),
-			isSessionGridState({ ...state, sessions: [state.sessions[0], state.sessions[0]] }),
-			isSessionGridState({ ...state, sessions: [{ ...state.sessions[0], resource: '' }, state.sessions[1]] }),
-			isSessionGridState({ ...state, sessions: [state.sessions[0]], grid: { ...state.grid, root: { type: 'leaf', size: 1, data: { id: 'a' } } } }),
-		], [true, false, false, false, false, false, false, false]);
+		assert.deepStrictEqual(
+			[
+				isSessionGridState(state),
+				isSessionGridState({ ...state, version: 2 }),
+				isSessionGridState({ ...state, active: 'missing' }),
+				invalidGrid({ width: Infinity }),
+				invalidGrid({ root: { type: 'leaf', size: 1, data: { id: 'missing' } } }),
+				isSessionGridState({ ...state, sessions: [state.sessions[0], state.sessions[0]] }),
+				isSessionGridState({ ...state, sessions: [{ ...state.sessions[0], resource: '' }, state.sessions[1]] }),
+				isSessionGridState({ ...state, sessions: [state.sessions[0]], grid: { ...state.grid, root: { type: 'leaf', size: 1, data: { id: 'a' } } } })
+			],
+			[true, false, false, false, false, false, false, false]
+		);
 	});
 
 	test('drop direction uses normalized nearest edges, including corners and the center', () => {
-		assert.deepStrictEqual([
-			[10, 200], [990, 200], [500, 10], [500, 390], [100, 40], [500, 200],
-		].map(([x, y]) => getSessionDropDirection(x, y, 1000, 400)), ['left', 'right', 'up', 'down', 'left', 'left']);
+		assert.deepStrictEqual(
+			[
+				[10, 200],
+				[990, 200],
+				[500, 10],
+				[500, 390],
+				[100, 40],
+				[500, 200]
+			].map(([x, y]) => getSessionDropDirection(x, y, 1000, 400)),
+			['left', 'right', 'up', 'down', 'left', 'left']
+		);
 	});
 
 	test('drop zone opens in the view in its middle, and beside it within a quarter of an edge', () => {
-		assert.deepStrictEqual([
-			[10, 200], [990, 200], [500, 10], [500, 390], [240, 200], [260, 200], [500, 200],
-		].map(([x, y]) => getSessionDropZone(x, y, 1000, 400)), ['left', 'right', 'up', 'down', 'left', 'center', 'center']);
+		assert.deepStrictEqual(
+			[
+				[10, 200],
+				[990, 200],
+				[500, 10],
+				[500, 390],
+				[240, 200],
+				[260, 200],
+				[500, 200]
+			].map(([x, y]) => getSessionDropZone(x, y, 1000, 400)),
+			['left', 'right', 'up', 'down', 'left', 'center', 'center']
+		);
 	});
 });

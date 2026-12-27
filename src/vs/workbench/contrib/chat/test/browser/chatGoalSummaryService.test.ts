@@ -13,21 +13,21 @@ suite('ChatGoalSummaryService', () => {
 	suite('cleanGoalSummary', () => {
 		test('suppresses model refusals so they are never shown as a goal', () => {
 			const refusals = [
-				'Sorry, I can\'t assist with that.',
+				`Sorry, I can't assist with that.`,
 				'Sorry, I can\u2019t assist with that.',
 				'I cannot help with that request.',
-				'I\'m sorry, but I can\'t help with that.',
+				`I'm sorry, but I can't help with that.`,
 				'I am unable to assist with this.',
 				'I am not able to summarize that.',
-				'Unfortunately, I can\'t do that.',
+				`Unfortunately, I can't do that.`,
 				'As an AI, I cannot comply.',
-				'My apologies, I won\'t do that.',
-				'I apologize, but I cannot help.',
+				`My apologies, I won't do that.`,
+				'I apologize, but I cannot help.'
 			];
 
 			assert.deepStrictEqual(
 				refusals.map(cleanGoalSummary),
-				refusals.map(() => undefined),
+				refusals.map(() => undefined)
 			);
 		});
 
@@ -44,14 +44,14 @@ suite('ChatGoalSummaryService', () => {
 				['  Improve   error   handling  ', 'Improve error handling'],
 				['Prevent the "Sorry, I can\'t assist" goal-banner error', 'Prevent the "Sorry, I can\'t assist" goal-banner error'],
 				['Implement cannot-connect retry logic', 'Implement cannot-connect retry logic'],
-				['I\'ll add tests for the service', 'I\'ll add tests for the service'],
+				[`I'll add tests for the service`, `I'll add tests for the service`],
 				['', undefined],
-				['   ', undefined],
+				['   ', undefined]
 			];
 
 			assert.deepStrictEqual(
 				cases.map(([raw]) => cleanGoalSummary(raw)),
-				cases.map(([, expected]) => expected),
+				cases.map(([, expected]) => expected)
 			);
 		});
 

@@ -33,7 +33,7 @@ export class AiEmbeddingVectorService implements IAiEmbeddingVectorService {
 
 	private readonly _providers: IAiEmbeddingVectorProvider[] = [];
 
-	constructor(@ILogService private readonly logService: ILogService) { }
+	constructor(@ILogService private readonly logService: ILogService) {}
 
 	isEnabled(): boolean {
 		return this._providers.length > 0;
@@ -69,31 +69,32 @@ export class AiEmbeddingVectorService implements IAiEmbeddingVectorService {
 		});
 
 		for (const provider of this._providers) {
-			cancellablePromises.push(createCancelablePromise(async t => {
-				try {
-					return await provider.provideAiEmbeddingVector(
-						Array.isArray(strings) ? strings : [strings],
-						t
-					);
-				} catch (e) {
-					// logged in extension host
-				}
-				// Wait for the timer to finish to allow for another provider to resolve.
-				// Alternatively, if something resolved, or we've timed out, this will throw
-				// as expected.
-				await timer;
-				throw new Error('Embedding vector provider timed out');
-			}));
+			cancellablePromises.push(
+				createCancelablePromise(async t => {
+					try {
+						return await provider.provideAiEmbeddingVector(Array.isArray(strings) ? strings : [strings], t);
+					} catch (e) {
+						// logged in extension host
+					}
+					// Wait for the timer to finish to allow for another provider to resolve.
+					// Alternatively, if something resolved, or we've timed out, this will throw
+					// as expected.
+					await timer;
+					throw new Error('Embedding vector provider timed out');
+				})
+			);
 		}
 
-		cancellablePromises.push(createCancelablePromise(async (t) => {
-			const disposable = t.onCancellationRequested(() => {
-				timer.cancel();
-				disposable.dispose();
-			});
-			await timer;
-			throw new Error('Embedding vector provider timed out');
-		}));
+		cancellablePromises.push(
+			createCancelablePromise(async t => {
+				const disposable = t.onCancellationRequested(() => {
+					timer.cancel();
+					disposable.dispose();
+				});
+				await timer;
+				throw new Error('Embedding vector provider timed out');
+			})
+		);
 
 		try {
 			const result = await raceCancellablePromises(cancellablePromises);

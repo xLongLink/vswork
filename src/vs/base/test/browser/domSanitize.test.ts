@@ -12,7 +12,6 @@ import { ensureNoDisposablesAreLeakedInTestSuite } from '../common/utils.js';
 type SanitizeConfig = Parameters<typeof sanitizeSurvivingStalePolicy>[1];
 
 suite('DomSanitize', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('removes unsupported tags by default', () => {
@@ -141,7 +140,7 @@ suite('DomSanitize', () => {
 	test('Can allow relative paths for image', () => {
 		const html = '<img src="path/img.png">';
 		const result = sanitizeHtml(html, {
-			allowRelativeMediaPaths: true,
+			allowRelativeMediaPaths: true
 		});
 		assert.strictEqual(result.toString(), '<img src="path/img.png">');
 	});
@@ -150,20 +149,24 @@ suite('DomSanitize', () => {
 		const html = '<img src="https://example.com/collect?secret=value" alt="remote"><img src="data:image/png;base64,AA==" alt="data">';
 		const mediaSourceIsAllowed = (source: string) => source.startsWith('data:');
 
-		assert.deepStrictEqual({
-			withoutPlaintextReplacement: sanitizeHtml(html, {
-				allowedMediaProtocols: { override: [Schemas.http, Schemas.https, Schemas.data] },
-				mediaSourceIsAllowed,
-			}).toString(),
-			withPlaintextReplacement: sanitizeHtml(html, {
-				allowedMediaProtocols: { override: [Schemas.http, Schemas.https, Schemas.data] },
-				mediaSourceIsAllowed,
-				replaceWithPlaintext: true,
-			}).toString(),
-		}, {
-			withoutPlaintextReplacement: '<img alt="remote"><img src="data:image/png;base64,AA==" alt="data">',
-			withPlaintextReplacement: '&lt;img src="https://example.com/collect?secret=value" alt="remote"&gt;<img src="data:image/png;base64,AA==" alt="data">',
-		});
+		assert.deepStrictEqual(
+			{
+				withoutPlaintextReplacement: sanitizeHtml(html, {
+					allowedMediaProtocols: { override: [Schemas.http, Schemas.https, Schemas.data] },
+					mediaSourceIsAllowed
+				}).toString(),
+				withPlaintextReplacement: sanitizeHtml(html, {
+					allowedMediaProtocols: { override: [Schemas.http, Schemas.https, Schemas.data] },
+					mediaSourceIsAllowed,
+					replaceWithPlaintext: true
+				}).toString()
+			},
+			{
+				withoutPlaintextReplacement: '<img alt="remote"><img src="data:image/png;base64,AA==" alt="data">',
+				withPlaintextReplacement:
+					'&lt;img src="https://example.com/collect?secret=value" alt="remote"&gt;<img src="data:image/png;base64,AA==" alt="data">'
+			}
+		);
 	});
 
 	test('applies additional media source validation to poster attributes', () => {
@@ -173,7 +176,7 @@ suite('DomSanitize', () => {
 			allowedAttributes: { override: ['poster'] },
 			allowedMediaProtocols: { override: [Schemas.https] },
 			mediaSourceIsAllowed: () => false,
-			replaceWithPlaintext: true,
+			replaceWithPlaintext: true
 		});
 
 		assert.strictEqual(result.toString(), '&lt;video poster="https://example.invalid/poster.png"&gt;&lt;/video&gt;');
@@ -186,18 +189,21 @@ suite('DomSanitize', () => {
 				allowedAttributes: { override: ['href'] },
 				allowedMediaProtocols: { override: [Schemas.https] },
 				mediaSourceIsAllowed: () => false,
-				replaceWithPlaintext: true,
+				replaceWithPlaintext: true
 			}).toString();
 			return new DOMParser().parseFromString(html, 'text/html');
 		};
 
-		assert.deepStrictEqual({
-			external: sanitize('https://example.invalid/gradient.svg#paint').querySelector('[href]') !== null,
-			localFragment: sanitize('#paint').querySelector('[href="#paint"]') !== null,
-		}, {
-			external: false,
-			localFragment: true,
-		});
+		assert.deepStrictEqual(
+			{
+				external: sanitize('https://example.invalid/gradient.svg#paint').querySelector('[href]') !== null,
+				localFragment: sanitize('#paint').querySelector('[href="#paint"]') !== null
+			},
+			{
+				external: false,
+				localFragment: true
+			}
+		);
 	});
 
 	test('plaintext replacements remain in the source document', () => {
@@ -205,13 +211,16 @@ suite('DomSanitize', () => {
 		const node = sourceDocument.body.firstElementChild!;
 		const replacement = convertTagToPlaintext(node);
 
-		assert.deepStrictEqual({
-			ownerDocument: replacement?.ownerDocument === sourceDocument,
-			textContent: replacement?.textContent,
-		}, {
-			ownerDocument: true,
-			textContent: '<div>content</div>',
-		});
+		assert.deepStrictEqual(
+			{
+				ownerDocument: replacement?.ownerDocument === sourceDocument,
+				textContent: replacement?.textContent
+			},
+			{
+				ownerDocument: true,
+				textContent: '<div>content</div>'
+			}
+		);
 	});
 
 	test('Supports dynamic attribute sanitization', () => {
@@ -269,7 +278,6 @@ suite('DomSanitize', () => {
 	});
 
 	suite('replaceWithPlaintext', () => {
-
 		test('replaces unsupported tags with plaintext representation', () => {
 			const html = '<div>safe<script>alert(1)</script>content</div>';
 			const result = sanitizeHtml(html, {
@@ -330,7 +338,6 @@ suite('DomSanitize', () => {
 	});
 
 	suite('stale trusted types policy', () => {
-
 		const STALE_POLICY_ERROR = `Failed to execute 'createHTML' on 'TrustedTypePolicy': The provided callback is no longer runnable.`;
 
 		/**
@@ -363,9 +370,9 @@ suite('DomSanitize', () => {
 					result,
 					attempts: configs.length,
 					firstHadPolicy: configs[0]?.TRUSTED_TYPES_POLICY !== undefined,
-					retriedWithPolicy: typeof configs[1]?.TRUSTED_TYPES_POLICY?.createHTML === 'function',
+					retriedWithPolicy: typeof configs[1]?.TRUSTED_TYPES_POLICY?.createHTML === 'function'
 				},
-				{ result: 'sanitized:<div>safe</div>', attempts: 2, firstHadPolicy: false, retriedWithPolicy: true },
+				{ result: 'sanitized:<div>safe</div>', attempts: 2, firstHadPolicy: false, retriedWithPolicy: true }
 			);
 		});
 

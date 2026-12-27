@@ -23,7 +23,6 @@ import { IBaseWorkspace, IRawFileWorkspaceFolder, IRawUriWorkspaceFolder, IWorks
 export const IWorkspacesService = createDecorator<IWorkspacesService>('workspacesService');
 
 export interface IWorkspacesService {
-
 	readonly _serviceBrand: undefined;
 
 	// Workspaces Management
@@ -134,8 +133,13 @@ export interface IEnterWorkspaceResult {
  * @param folderName a workspace name
  * @param targetConfigFolderURI the folder where the workspace is living in
  */
-export function getStoredWorkspaceFolder(folderURI: URI, forceAbsolute: boolean, folderName: string | undefined, targetConfigFolderURI: URI, extUri: IExtUri): IStoredWorkspaceFolder {
-
+export function getStoredWorkspaceFolder(
+	folderURI: URI,
+	forceAbsolute: boolean,
+	folderName: string | undefined,
+	targetConfigFolderURI: URI,
+	extUri: IExtUri
+): IStoredWorkspaceFolder {
 	// Scheme mismatch: use full absolute URI as `uri`
 	if (folderURI.scheme !== targetConfigFolderURI.scheme) {
 		return { name: folderName, uri: folderURI.toString(true) };
@@ -157,7 +161,6 @@ export function getStoredWorkspaceFolder(folderURI: URI, forceAbsolute: boolean,
 
 	// We could not resolve a relative path
 	else {
-
 		// Local file: use `fsPath`
 		if (folderURI.scheme === Schemas.file) {
 			folderPath = folderURI.fsPath;
@@ -181,7 +184,6 @@ export function getStoredWorkspaceFolder(folderURI: URI, forceAbsolute: boolean,
 }
 
 function massagePathForWindows(folderPath: string) {
-
 	// Drive letter should be upper case
 	folderPath = normalizeDriveLetter(folderPath);
 
@@ -218,7 +220,6 @@ export function toWorkspaceFolders(configuredFolders: IStoredWorkspaceFolder[], 
 		}
 
 		if (uri) {
-
 			// remove duplicates
 			const comparisonKey = extUri.getComparisonKey(uri);
 			if (!seen.has(comparisonKey)) {
@@ -237,7 +238,13 @@ export function toWorkspaceFolders(configuredFolders: IStoredWorkspaceFolder[], 
  * Rewrites the content of a workspace file to be saved at a new location.
  * Throws an exception if file is not a valid workspace file
  */
-export function rewriteWorkspaceFileForNewLocation(rawWorkspaceContents: string, configPathURI: URI, isFromUntitledWorkspace: boolean, targetConfigPathURI: URI, extUri: IExtUri) {
+export function rewriteWorkspaceFileForNewLocation(
+	rawWorkspaceContents: string,
+	configPathURI: URI,
+	isFromUntitledWorkspace: boolean,
+	targetConfigPathURI: URI,
+	extUri: IExtUri
+) {
 	const storedWorkspace = doParseStoredWorkspace(configPathURI, rawWorkspaceContents);
 
 	const sourceConfigFolder = extUri.dirname(configPathURI);
@@ -258,7 +265,7 @@ export function rewriteWorkspaceFileForNewLocation(rawWorkspaceContents: string,
 
 	// Preserve as much of the existing workspace as possible by using jsonEdit
 	// and only changing the folders portion.
-	const formattingOptions: FormattingOptions = { insertSpaces: false, tabSize: 4, eol: (isLinux || isMacintosh) ? '\n' : '\r\n' };
+	const formattingOptions: FormattingOptions = { insertSpaces: false, tabSize: 4, eol: isLinux || isMacintosh ? '\n' : '\r\n' };
 	const edits = jsonEdit.setProperty(rawWorkspaceContents, ['folders'], rewrittenFolders, formattingOptions);
 	let newContent = jsonEdit.applyEdits(rawWorkspaceContents, edits);
 
@@ -271,7 +278,6 @@ export function rewriteWorkspaceFileForNewLocation(rawWorkspaceContents: string,
 }
 
 function doParseStoredWorkspace(path: URI, contents: string): IStoredWorkspace {
-
 	// Parse workspace file
 	const storedWorkspace: IStoredWorkspace = json.parse(contents); // use fault tolerant parser
 
@@ -354,7 +360,11 @@ export function restoreRecentlyOpened(data: RecentlyOpenedStorageData | undefine
 				const remoteAuthority = entry.remoteAuthority;
 
 				if (isSerializedRecentWorkspace(entry)) {
-					result.workspaces.push({ label, remoteAuthority, workspace: { id: entry.workspace.id, configPath: URI.parse(entry.workspace.configPath) } });
+					result.workspaces.push({
+						label,
+						remoteAuthority,
+						workspace: { id: entry.workspace.id, configPath: URI.parse(entry.workspace.configPath) }
+					});
 				} else if (isSerializedRecentFolder(entry)) {
 					result.workspaces.push({ label, remoteAuthority, folderUri: URI.parse(entry.folderUri) });
 				} else if (isSerializedRecentFile(entry)) {

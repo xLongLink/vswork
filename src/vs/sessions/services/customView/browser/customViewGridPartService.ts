@@ -14,7 +14,6 @@ export const ICustomViewGridPartService = createDecorator<ICustomViewGridPartSer
  * view is rendered, made visible and focused in one ordered step.
  */
 export interface ICustomViewGridPartService {
-
 	readonly _serviceBrand: undefined;
 
 	/** Renders the given custom view, replacing (and disposing) the previous one. */

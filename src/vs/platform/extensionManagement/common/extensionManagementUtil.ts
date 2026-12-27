@@ -6,7 +6,15 @@
 import { compareIgnoreCase } from '../../../base/common/strings.js';
 import * as nls from '../../../nls.js';
 import { IMarkdownString, MarkdownString } from '../../../base/common/htmlContent.js';
-import { IExtensionIdentifier, IGalleryExtension, ILocalExtension, MaliciousExtensionInfo, getTargetPlatform, IExtensionBlockingInfo, ExtensionBlockingOrigin } from './extensionManagement.js';
+import {
+	IExtensionIdentifier,
+	IGalleryExtension,
+	ILocalExtension,
+	MaliciousExtensionInfo,
+	getTargetPlatform,
+	IExtensionBlockingInfo,
+	ExtensionBlockingOrigin
+} from './extensionManagement.js';
 import { ExtensionIdentifier, IExtension, TargetPlatform, UNDEFINED_PUBLISHER } from '../../extensions/common/extensions.js';
 import { IFileService } from '../../files/common/files.js';
 import { isLinux, platform } from '../../../base/common/platform.js';
@@ -30,16 +38,17 @@ export function areSameExtensions(a: IExtensionIdentifier, b: IExtensionIdentifi
 const ExtensionKeyRegex = /^([^.]+\..+)-(\d+\.\d+\.\d+)(-(.+))?$/;
 
 export class ExtensionKey {
-
 	static create(extension: IExtension | IGalleryExtension): ExtensionKey {
 		const version = (extension as IExtension).manifest ? (extension as IExtension).manifest.version : (extension as IGalleryExtension).version;
-		const targetPlatform = (extension as IExtension).manifest ? (extension as IExtension).targetPlatform : (extension as IGalleryExtension).properties.targetPlatform;
+		const targetPlatform = (extension as IExtension).manifest
+			? (extension as IExtension).targetPlatform
+			: (extension as IGalleryExtension).properties.targetPlatform;
 		return new ExtensionKey(extension.identifier, version, targetPlatform);
 	}
 
 	static parse(key: string): ExtensionKey | null {
 		const matches = ExtensionKeyRegex.exec(key);
-		return matches && matches[1] && matches[2] ? new ExtensionKey({ id: matches[1] }, matches[2], matches[4] as TargetPlatform || undefined) : null;
+		return matches && matches[1] && matches[2] ? new ExtensionKey({ id: matches[1] }, matches[2], (matches[4] as TargetPlatform) || undefined) : null;
 	}
 
 	readonly id: string;
@@ -47,7 +56,7 @@ export class ExtensionKey {
 	constructor(
 		readonly identifier: IExtensionIdentifier,
 		readonly version: string,
-		readonly targetPlatform: TargetPlatform = TargetPlatform.UNDEFINED,
+		readonly targetPlatform: TargetPlatform = TargetPlatform.UNDEFINED
 	) {
 		this.id = identifier.id;
 	}
@@ -118,7 +127,6 @@ export function getLocalExtensionTelemetryData(extension: ILocalExtension) {
 	};
 }
 
-
 /* __GDPR__FRAGMENT__
 	"GalleryExtensionTelemetryData" : {
 		"id" : { "classification": "SystemMetaData", "purpose": "FeatureInsight" },
@@ -165,7 +173,7 @@ export function getExtensionDependencies(installedExtensions: ReadonlyArray<IExt
 			const ext = installedExtensions.filter(e => areSameExtensions(e.identifier, { id }));
 			if (ext.length === 1) {
 				dependencies.push(ext[0]);
-				extensions.push(...ext[0].manifest.extensionDependencies?.slice(0) ?? []);
+				extensions.push(...(ext[0].manifest.extensionDependencies?.slice(0) ?? []));
 			}
 		}
 	}
@@ -204,7 +212,10 @@ export function isMalicious(identifier: IExtensionIdentifier, malicious: Readonl
 	return findMatchingMaliciousEntry(identifier, malicious) !== undefined;
 }
 
-export function findMatchingMaliciousEntry(identifier: IExtensionIdentifier, malicious: ReadonlyArray<MaliciousExtensionInfo>): MaliciousExtensionInfo | undefined {
+export function findMatchingMaliciousEntry(
+	identifier: IExtensionIdentifier,
+	malicious: ReadonlyArray<MaliciousExtensionInfo>
+): MaliciousExtensionInfo | undefined {
 	return malicious.find(({ extensionOrPublisher }) => {
 		if (isString(extensionOrPublisher)) {
 			return compareIgnoreCase(identifier.id.split('.')[0], extensionOrPublisher) === 0;
@@ -219,7 +230,9 @@ export function findMatchingMaliciousEntry(identifier: IExtensionIdentifier, mal
  * alarms users about a routine policy decision or understates a genuine marketplace finding.
  */
 export function getExtensionBlockedMessage(blockingInfo: IExtensionBlockingInfo): IMarkdownString {
-	return new MarkdownString(blockingInfo.origin === ExtensionBlockingOrigin.Policy
-		? nls.localize('blocked by organization policy', "This extension is not allowed by your organization.")
-		: nls.localize('blocked by marketplace', "This extension has been blocked by the Extension Marketplace and must not be used."));
+	return new MarkdownString(
+		blockingInfo.origin === ExtensionBlockingOrigin.Policy
+			? nls.localize('blocked by organization policy', 'This extension is not allowed by your organization.')
+			: nls.localize('blocked by marketplace', 'This extension has been blocked by the Extension Marketplace and must not be used.')
+	);
 }

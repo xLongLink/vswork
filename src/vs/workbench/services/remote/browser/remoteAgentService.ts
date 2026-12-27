@@ -19,7 +19,6 @@ import { IUserDataProfileService } from '../../userDataProfile/common/userDataPr
 import { IRemoteSocketFactoryService } from '../../../../platform/remote/common/remoteSocketFactoryService.js';
 
 export class RemoteAgentService extends AbstractRemoteAgentService implements IRemoteAgentService {
-
 	constructor(
 		@IRemoteSocketFactoryService remoteSocketFactoryService: IRemoteSocketFactoryService,
 		@IUserDataProfileService userDataProfileService: IUserDataProfileService,
@@ -34,37 +33,38 @@ export class RemoteAgentService extends AbstractRemoteAgentService implements IR
 }
 
 class RemoteConnectionFailureNotificationContribution implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.browserRemoteConnectionFailureNotification';
 
 	constructor(
 		@IRemoteAgentService remoteAgentService: IRemoteAgentService,
 		@IDialogService private readonly _dialogService: IDialogService,
-		@IHostService private readonly _hostService: IHostService,
+		@IHostService private readonly _hostService: IHostService
 	) {
 		// Let's cover the case where connecting to fetch the remote extension info fails
-		remoteAgentService.getRawEnvironment()
-			.then(undefined, (err) => {
-				if (!RemoteAuthorityResolverError.isHandled(err)) {
-					this._presentConnectionError(err);
-				}
-			});
+		remoteAgentService.getRawEnvironment().then(undefined, err => {
+			if (!RemoteAuthorityResolverError.isHandled(err)) {
+				this._presentConnectionError(err);
+			}
+		});
 	}
 
 	private async _presentConnectionError(err: Error): Promise<void> {
 		await this._dialogService.prompt({
 			type: Severity.Error,
-			message: nls.localize('connectionError', "An unexpected error occurred that requires a reload of this page."),
-			detail: nls.localize('connectionErrorDetail', "The workbench failed to connect to the server (Error: {0})", err ? err.message : ''),
+			message: nls.localize('connectionError', 'An unexpected error occurred that requires a reload of this page.'),
+			detail: nls.localize('connectionErrorDetail', 'The workbench failed to connect to the server (Error: {0})', err ? err.message : ''),
 			buttons: [
 				{
-					label: nls.localize({ key: 'reload', comment: ['&& denotes a mnemonic'] }, "&&Reload"),
+					label: nls.localize({ key: 'reload', comment: ['&& denotes a mnemonic'] }, '&&Reload'),
 					run: () => this._hostService.reload()
 				}
 			]
 		});
 	}
-
 }
 
-registerWorkbenchContribution2(RemoteConnectionFailureNotificationContribution.ID, RemoteConnectionFailureNotificationContribution, WorkbenchPhase.BlockRestore);
+registerWorkbenchContribution2(
+	RemoteConnectionFailureNotificationContribution.ID,
+	RemoteConnectionFailureNotificationContribution,
+	WorkbenchPhase.BlockRestore
+);

@@ -5,7 +5,13 @@
 
 import { Emitter, Event } from '../../../../../base/common/event.js';
 import { Disposable, DisposableStore } from '../../../../../base/common/lifecycle.js';
-import { IAccessibleViewContentProvider, AccessibleViewProviderId, IAccessibleViewOptions, AccessibleViewType, IAccessibleViewSymbol } from '../../../../../platform/accessibility/browser/accessibleView.js';
+import {
+	IAccessibleViewContentProvider,
+	AccessibleViewProviderId,
+	IAccessibleViewOptions,
+	AccessibleViewType,
+	IAccessibleViewSymbol
+} from '../../../../../platform/accessibility/browser/accessibleView.js';
 import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
 import { TerminalCapability, ITerminalCommand } from '../../../../../platform/terminal/common/capabilities/capabilities.js';
 import { ICurrentPartialCommand, isFullTerminalCommand } from '../../../../../platform/terminal/common/capabilities/commandDetection/terminalCommand.js';
@@ -31,36 +37,52 @@ export class TerminalAccessibleBufferProvider extends Disposable implements IAcc
 	readonly onDidChangeContent = this._onDidChangeContent.event;
 
 	constructor(
-		private readonly _instance: Pick<ITerminalInstance, 'onDidExecuteText' | 'focus' | 'shellType' | 'capabilities' | 'onDidRequestFocus' | 'resource' | 'onDisposed'>,
+		private readonly _instance: Pick<
+			ITerminalInstance,
+			'onDidExecuteText' | 'focus' | 'shellType' | 'capabilities' | 'onDidRequestFocus' | 'resource' | 'onDisposed'
+		>,
 		private _bufferTracker: BufferContentTracker,
 		customHelp: () => string,
 		@IConfigurationService configurationService: IConfigurationService,
-		@ITerminalService terminalService: ITerminalService,
+		@ITerminalService terminalService: ITerminalService
 	) {
 		super();
 		this.options.customHelp = customHelp;
 		this._updatePosition(configurationService);
-		this._clearRequestStore.add(Event.once(this._instance.onDisposed)(() => {
-			this._onDidRequestClearProvider.fire(AccessibleViewProviderId.Terminal);
-			this._clearRequestStore.dispose();
-		}));
-		this._register(configurationService.onDidChangeConfiguration(e => {
-			if (e.affectsConfiguration(TerminalAccessibilitySettingId.AccessibleViewPreserveCursorPosition)) {
-				this._updatePosition(configurationService);
-			}
-		}));
-		this._focusedInstance = terminalService.activeInstance;
-		this._clearRequestStore.add(terminalService.onDidChangeActiveInstance(() => {
-			if (terminalService.activeInstance && this._focusedInstance?.instanceId !== terminalService.activeInstance?.instanceId) {
+		this._clearRequestStore.add(
+			Event.once(this._instance.onDisposed)(() => {
 				this._onDidRequestClearProvider.fire(AccessibleViewProviderId.Terminal);
-				this._focusedInstance = terminalService.activeInstance;
-			}
-		}));
+				this._clearRequestStore.dispose();
+			})
+		);
+		this._register(
+			configurationService.onDidChangeConfiguration(e => {
+				if (e.affectsConfiguration(TerminalAccessibilitySettingId.AccessibleViewPreserveCursorPosition)) {
+					this._updatePosition(configurationService);
+				}
+			})
+		);
+		this._focusedInstance = terminalService.activeInstance;
+		this._clearRequestStore.add(
+			terminalService.onDidChangeActiveInstance(() => {
+				if (terminalService.activeInstance && this._focusedInstance?.instanceId !== terminalService.activeInstance?.instanceId) {
+					this._onDidRequestClearProvider.fire(AccessibleViewProviderId.Terminal);
+					this._focusedInstance = terminalService.activeInstance;
+				}
+			})
+		);
 	}
 
 	private _updatePosition(configurationService: IConfigurationService): void {
-		const preserveCursorPosition = configurationService.getValue<boolean | TerminalAccessibleViewPreserveCursorPosition>(TerminalAccessibilitySettingId.AccessibleViewPreserveCursorPosition);
-		this.options.position = preserveCursorPosition === TerminalAccessibleViewPreserveCursorPosition.Always ? 'initial-bottom-preserve' : preserveCursorPosition ? 'initial-bottom' : 'bottom';
+		const preserveCursorPosition = configurationService.getValue<boolean | TerminalAccessibleViewPreserveCursorPosition>(
+			TerminalAccessibilitySettingId.AccessibleViewPreserveCursorPosition
+		);
+		this.options.position =
+			preserveCursorPosition === TerminalAccessibleViewPreserveCursorPosition.Always
+				? 'initial-bottom-preserve'
+				: preserveCursorPosition
+					? 'initial-bottom'
+					: 'bottom';
 	}
 
 	refresh(): void {
@@ -131,4 +153,8 @@ export class TerminalAccessibleBufferProvider extends Disposable implements IAcc
 		return line + 1;
 	}
 }
-export interface ICommandWithEditorLine { command: ITerminalCommand | ICurrentPartialCommand; lineNumber: number; exitCode?: number }
+export interface ICommandWithEditorLine {
+	command: ITerminalCommand | ICurrentPartialCommand;
+	lineNumber: number;
+	exitCode?: number;
+}

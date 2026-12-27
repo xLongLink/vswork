@@ -26,7 +26,7 @@ suite('Cell Output Clipboard Tests', () => {
 		}
 	}
 
-	const logService = new class extends mock<ILogService>() { };
+	const logService = new (class extends mock<ILogService>() {})();
 
 	function createOutputViewModel(outputs: IOutputItemDto[], cellViewModel?: ICellViewModel) {
 		const outputViewModel = { model: { outputs: outputs } } as ICellOutputViewModel;
@@ -63,7 +63,8 @@ suite('Cell Output Clipboard Tests', () => {
 
 		const outputDtos = [
 			{ data: VSBuffer.fromString('output content'), mime: 'bad' },
-			{ data: VSBuffer.fromString('output 2'), mime: 'unknown' }];
+			{ data: VSBuffer.fromString('output 2'), mime: 'unknown' }
+		];
 		const output = createOutputViewModel(outputDtos);
 
 		await copyCellOutput('bad', output, clipboard as unknown as IClipboardService, logService);
@@ -76,7 +77,8 @@ suite('Cell Output Clipboard Tests', () => {
 
 		const outputDtos = [
 			{ data: VSBuffer.fromString('output content'), mime: 'bad' },
-			{ data: VSBuffer.fromString('text content'), mime: 'text/plain' }];
+			{ data: VSBuffer.fromString('text content'), mime: 'text/plain' }
+		];
 		const output = createOutputViewModel(outputDtos);
 
 		await copyCellOutput('bad', output, clipboard as unknown as IClipboardService, logService);
@@ -89,7 +91,8 @@ suite('Cell Output Clipboard Tests', () => {
 
 		const outputDtos = [
 			{ data: VSBuffer.fromString('plain text'), mime: 'text/plain' },
-			{ data: VSBuffer.fromString('html content'), mime: 'text/html' }];
+			{ data: VSBuffer.fromString('html content'), mime: 'text/html' }
+		];
 		const output = createOutputViewModel(outputDtos);
 
 		await copyCellOutput('text/html', output, clipboard as unknown as IClipboardService, logService);
@@ -119,7 +122,10 @@ suite('Cell Output Clipboard Tests', () => {
 		const output = createOutputViewModel([{ data: VSBuffer.fromString('stdout'), mime: 'application/vnd.code.notebook.stdout' }]);
 		createOutputViewModel([{ data: VSBuffer.fromString('stderr'), mime: 'application/vnd.code.notebook.stderr' }], output.cellViewModel as ICellViewModel);
 		createOutputViewModel([{ data: VSBuffer.fromString('text content'), mime: 'text/plain' }], output.cellViewModel as ICellViewModel);
-		createOutputViewModel([{ data: VSBuffer.fromString('non-adjacent'), mime: 'application/vnd.code.notebook.stdout' }], output.cellViewModel as ICellViewModel);
+		createOutputViewModel(
+			[{ data: VSBuffer.fromString('non-adjacent'), mime: 'application/vnd.code.notebook.stdout' }],
+			output.cellViewModel as ICellViewModel
+		);
 
 		await copyCellOutput('application/vnd.code.notebook.stdout', output, clipboard as unknown as IClipboardService, logService);
 

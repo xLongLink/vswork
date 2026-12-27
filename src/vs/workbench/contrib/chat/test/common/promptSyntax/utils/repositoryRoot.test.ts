@@ -26,22 +26,26 @@ suite('findRepositoryRoot', () => {
 		await fileService.writeFile(URI.file('/worktree/.git'), VSBuffer.fromString('gitdir: /repo/.git/worktrees/w'));
 		await fileService.createFolder(URI.file('/home/me/.git'));
 
-		const rootOf = async (path: string, stopAt?: string) => (await findRepositoryRoot(fileService, URI.file(path), userHome, stopAt ? folder => folder.path === stopAt : undefined))?.path;
-		assert.deepStrictEqual({
-			nested: await rootOf('/repo/packages/app'),
-			gitFile: await rootOf('/worktree/src'),
-			notARepository: await rootOf('/other/folder'),
-			insideHomeRepository: await rootOf('/home/me/project'),
-			homeRepository: await rootOf('/home/me'),
-			stopAtFolder: await rootOf('/repo/packages/app', '/repo'),
-		}, {
-			nested: '/repo',
-			gitFile: '/worktree',
-			notARepository: undefined,
-			insideHomeRepository: undefined,
-			homeRepository: '/home/me',
-			stopAtFolder: undefined,
-		});
+		const rootOf = async (path: string, stopAt?: string) =>
+			(await findRepositoryRoot(fileService, URI.file(path), userHome, stopAt ? folder => folder.path === stopAt : undefined))?.path;
+		assert.deepStrictEqual(
+			{
+				nested: await rootOf('/repo/packages/app'),
+				gitFile: await rootOf('/worktree/src'),
+				notARepository: await rootOf('/other/folder'),
+				insideHomeRepository: await rootOf('/home/me/project'),
+				homeRepository: await rootOf('/home/me'),
+				stopAtFolder: await rootOf('/repo/packages/app', '/repo')
+			},
+			{
+				nested: '/repo',
+				gitFile: '/worktree',
+				notARepository: undefined,
+				insideHomeRepository: undefined,
+				homeRepository: '/home/me',
+				stopAtFolder: undefined
+			}
+		);
 	});
 
 	test('stops when a .git entry cannot be read', async () => {
@@ -50,16 +54,21 @@ suite('findRepositoryRoot', () => {
 				if (isEqual(resource, URI.file('/repo/.git'))) {
 					return { isDirectory: true, isFile: false } as Awaited<ReturnType<IFileService['stat']>>;
 				}
-				const result = isEqual(resource, URI.file('/repo/locked/.git')) ? FileOperationResult.FILE_PERMISSION_DENIED : FileOperationResult.FILE_NOT_FOUND;
+				const result = isEqual(resource, URI.file('/repo/locked/.git'))
+					? FileOperationResult.FILE_PERMISSION_DENIED
+					: FileOperationResult.FILE_NOT_FOUND;
 				throw new FileOperationError('stat failed', result);
 			}
 		};
-		assert.deepStrictEqual({
-			readable: (await findRepositoryRoot(fileService, URI.file('/repo/open/app'), userHome))?.path,
-			unreadable: (await findRepositoryRoot(fileService, URI.file('/repo/locked/app'), userHome))?.path,
-		}, {
-			readable: '/repo',
-			unreadable: undefined,
-		});
+		assert.deepStrictEqual(
+			{
+				readable: (await findRepositoryRoot(fileService, URI.file('/repo/open/app'), userHome))?.path,
+				unreadable: (await findRepositoryRoot(fileService, URI.file('/repo/locked/app'), userHome))?.path
+			},
+			{
+				readable: '/repo',
+				unreadable: undefined
+			}
+		);
 	});
 });

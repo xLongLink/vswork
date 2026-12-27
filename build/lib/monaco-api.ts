@@ -10,8 +10,6 @@ import ansiColors from 'ansi-colors';
 import { type IFileMap, TypeScriptLanguageServiceHost } from './typeScriptLanguageServiceHost.ts';
 import ts from 'typescript';
 
-import tsfmt from '../../tsfmt.json' with { type: 'json' };
-
 const dtsv = '3';
 
 const SRC = path.join(import.meta.dirname, '../../src');
@@ -207,29 +205,7 @@ function getMassagedTopLevelDeclarationText(ts: typeof import('typescript'), sou
 	return result;
 }
 
-interface Formatting<TContext> {
-	getFormatContext(options: ts.FormatCodeSettings): TContext;
-	formatDocument(file: ts.SourceFile, ruleProvider: TContext, options: ts.FormatCodeSettings): ts.TextChange[];
-}
-
-type Typescript = typeof import('typescript') & { readonly formatting: Formatting<unknown> };
-
-function format(ts: Typescript, text: string, endl: string): string {
-	const REALLY_FORMAT = false;
-
-	text = preformat(text, endl);
-	if (!REALLY_FORMAT) {
-		return text;
-	}
-
-	// Parse the source text
-	const sourceFile = ts.createSourceFile('file.ts', text, ts.ScriptTarget.Latest, /*setParentPointers*/ true);
-
-	// Get the formatting edits on the input sources
-	const edits = ts.formatting.formatDocument(sourceFile, getRuleProvider(tsfmt), tsfmt);
-
-	// Apply the edits on the input code
-	return applyEdits(text, edits);
+function format(text: string, endl: string): string {
 
 	function countParensCurly(text: string): number {
 		let cnt = 0;
@@ -329,24 +305,7 @@ function format(ts: Typescript, text: string, endl: string): string {
 		return lines.join(endl);
 	}
 
-	function getRuleProvider(options: ts.FormatCodeSettings) {
-		// Share this between multiple formatters using the same options.
-		// This represents the bulk of the space the formatter uses.
-
-		return ts.formatting.getFormatContext(options);
-	}
-
-	function applyEdits(text: string, edits: ts.TextChange[]): string {
-		// Apply edits in reverse on the existing text
-		let result = text;
-		for (let i = edits.length - 1; i >= 0; i--) {
-			const change = edits[i];
-			const head = result.slice(0, change.span.start);
-			const tail = result.slice(change.span.start + change.span.length);
-			result = head + change.newText + tail;
-		}
-		return result;
-	}
+	return preformat(text, endl);
 }
 
 function createReplacerFromDirectives(directives: [RegExp, string][]): (str: string) => string {
@@ -389,7 +348,7 @@ interface IEnumEntry {
 	text: string;
 }
 
-function generateDeclarationFile(ts: Typescript, recipe: string, sourceFileGetter: SourceFileGetter): ITempResult | null {
+function generateDeclarationFile(ts: typeof import('typescript'), recipe: string, sourceFileGetter: SourceFileGetter): ITempResult | null {
 	const endl = /\r\n/.test(recipe) ? '\r\n' : '\n';
 
 	const lines = recipe.split(endl);
@@ -523,7 +482,7 @@ function generateDeclarationFile(ts: Typescript, recipe: string, sourceFileGette
 	resultTxt = resultTxt.replace(/\bURI\b/g, 'Uri');
 	resultTxt = resultTxt.replace(/\bEvent</g, 'IEvent<');
 	resultTxt = resultTxt.split(/\r\n|\n|\r/).join(endl);
-	resultTxt = format(ts, resultTxt, endl);
+	resultTxt = format(resultTxt, endl);
 	resultTxt = resultTxt.split(/\r\n|\n|\r/).join(endl);
 
 	enums.sort((e1, e2) => {
@@ -546,7 +505,7 @@ function generateDeclarationFile(ts: Typescript, recipe: string, sourceFileGette
 		''
 	].concat(enums.map(e => e.text)).join(endl);
 	resultEnums = resultEnums.split(/\r\n|\n|\r/).join(endl);
-	resultEnums = format(ts, resultEnums, endl);
+	resultEnums = format(resultEnums, endl);
 	resultEnums = resultEnums.split(/\r\n|\n|\r/).join(endl);
 
 	return {
@@ -564,7 +523,7 @@ export interface IMonacoDeclarationResult {
 	isTheSame: boolean;
 }
 
-function _run(ts: Typescript, sourceFileGetter: SourceFileGetter): IMonacoDeclarationResult | null {
+function _run(ts: typeof import('typescript'), sourceFileGetter: SourceFileGetter): IMonacoDeclarationResult | null {
 	const recipe = fs.readFileSync(RECIPE_PATH).toString();
 	const t = generateDeclarationFile(ts, recipe, sourceFileGetter);
 	if (!t) {
@@ -684,7 +643,7 @@ export class DeclarationResolver {
 
 export function run3(resolver: DeclarationResolver): IMonacoDeclarationResult | null {
 	const sourceFileGetter = (moduleId: string) => resolver.getDeclarationSourceFile(moduleId);
-	return _run(resolver.ts as Typescript, sourceFileGetter);
+	return _run(resolver.ts, sourceFileGetter);
 }
 
 

@@ -26,16 +26,19 @@ suite('CommandLineBackgroundDetachRewriter', () => {
 			cwd: undefined,
 			shell,
 			os,
-			isBackground,
+			isBackground
 		};
 	}
 
 	setup(() => {
 		configurationService = new TestConfigurationService();
 		configurationService.setUserConfiguration(TerminalChatAgentToolsSettingId.DetachBackgroundProcesses, true);
-		instantiationService = workbenchInstantiationService({
-			configurationService: () => configurationService
-		}, store);
+		instantiationService = workbenchInstantiationService(
+			{
+				configurationService: () => configurationService
+			},
+			store
+		);
 		rewriter = store.add(instantiationService.createInstance(CommandLineBackgroundDetachRewriter));
 	});
 
@@ -57,7 +60,7 @@ suite('CommandLineBackgroundDetachRewriter', () => {
 			deepStrictEqual(rewriter.rewrite(createOptions('python3 app.py', '/bin/bash', OperatingSystem.Linux, true)), {
 				rewritten: 'nohup python3 app.py & disown',
 				reasoning: 'Wrapped background command with nohup to survive terminal shutdown',
-				forDisplay: 'python3 app.py',
+				forDisplay: 'python3 app.py'
 			});
 		});
 
@@ -65,7 +68,7 @@ suite('CommandLineBackgroundDetachRewriter', () => {
 			deepStrictEqual(rewriter.rewrite(createOptions('flask run', '/bin/bash', OperatingSystem.Macintosh, true)), {
 				rewritten: 'nohup flask run & disown',
 				reasoning: 'Wrapped background command with nohup to survive terminal shutdown',
-				forDisplay: 'flask run',
+				forDisplay: 'flask run'
 			});
 		});
 
@@ -73,7 +76,7 @@ suite('CommandLineBackgroundDetachRewriter', () => {
 			deepStrictEqual(rewriter.rewrite(createOptions('pypi-server ... &', '/bin/bash', OperatingSystem.Linux, true)), {
 				rewritten: 'nohup pypi-server ... & disown',
 				reasoning: 'Wrapped background command with nohup to survive terminal shutdown',
-				forDisplay: 'pypi-server ... &',
+				forDisplay: 'pypi-server ... &'
 			});
 		});
 
@@ -81,7 +84,7 @@ suite('CommandLineBackgroundDetachRewriter', () => {
 			deepStrictEqual(rewriter.rewrite(createOptions('cd /app && python3 service.py &', '/bin/bash', OperatingSystem.Linux, true)), {
 				rewritten: `nohup /bin/bash -c 'cd /app && python3 service.py' & disown`,
 				reasoning: 'Wrapped background command with nohup to survive terminal shutdown',
-				forDisplay: 'cd /app && python3 service.py &',
+				forDisplay: 'cd /app && python3 service.py &'
 			});
 		});
 
@@ -89,7 +92,7 @@ suite('CommandLineBackgroundDetachRewriter', () => {
 			deepStrictEqual(rewriter.rewrite(createOptions('node server.js &   ', '/bin/bash', OperatingSystem.Linux, true)), {
 				rewritten: 'nohup node server.js & disown',
 				reasoning: 'Wrapped background command with nohup to survive terminal shutdown',
-				forDisplay: 'node server.js &   ',
+				forDisplay: 'node server.js &   '
 			});
 		});
 	});
@@ -99,7 +102,7 @@ suite('CommandLineBackgroundDetachRewriter', () => {
 			deepStrictEqual(rewriter.rewrite(createOptions('for i in $(seq 1 90); do echo $i; sleep 1; done', '/bin/bash', OperatingSystem.Linux, true)), {
 				rewritten: `nohup /bin/bash -c 'for i in $(seq 1 90); do echo $i; sleep 1; done' & disown`,
 				reasoning: 'Wrapped background command with nohup to survive terminal shutdown',
-				forDisplay: 'for i in $(seq 1 90); do echo $i; sleep 1; done',
+				forDisplay: 'for i in $(seq 1 90); do echo $i; sleep 1; done'
 			});
 		});
 
@@ -107,7 +110,7 @@ suite('CommandLineBackgroundDetachRewriter', () => {
 			deepStrictEqual(rewriter.rewrite(createOptions('while true; do sleep 1; done', '/bin/bash', OperatingSystem.Linux, true)), {
 				rewritten: `nohup /bin/bash -c 'while true; do sleep 1; done' & disown`,
 				reasoning: 'Wrapped background command with nohup to survive terminal shutdown',
-				forDisplay: 'while true; do sleep 1; done',
+				forDisplay: 'while true; do sleep 1; done'
 			});
 		});
 
@@ -115,7 +118,7 @@ suite('CommandLineBackgroundDetachRewriter', () => {
 			deepStrictEqual(rewriter.rewrite(createOptions('if [ -f file ]; then cat file; fi', '/bin/bash', OperatingSystem.Linux, true)), {
 				rewritten: `nohup /bin/bash -c 'if [ -f file ]; then cat file; fi' & disown`,
 				reasoning: 'Wrapped background command with nohup to survive terminal shutdown',
-				forDisplay: 'if [ -f file ]; then cat file; fi',
+				forDisplay: 'if [ -f file ]; then cat file; fi'
 			});
 		});
 
@@ -123,7 +126,7 @@ suite('CommandLineBackgroundDetachRewriter', () => {
 			deepStrictEqual(rewriter.rewrite(createOptions('eval $SETUP_ENV && opam install coq --yes', '/bin/bash', OperatingSystem.Linux, true)), {
 				rewritten: `nohup /bin/bash -c 'eval $SETUP_ENV && opam install coq --yes' & disown`,
 				reasoning: 'Wrapped background command with nohup to survive terminal shutdown',
-				forDisplay: 'eval $SETUP_ENV && opam install coq --yes',
+				forDisplay: 'eval $SETUP_ENV && opam install coq --yes'
 			});
 		});
 
@@ -131,7 +134,7 @@ suite('CommandLineBackgroundDetachRewriter', () => {
 			deepStrictEqual(rewriter.rewrite(createOptions('set -e; cmd1; cmd2', '/bin/bash', OperatingSystem.Linux, true)), {
 				rewritten: `nohup /bin/bash -c 'set -e; cmd1; cmd2' & disown`,
 				reasoning: 'Wrapped background command with nohup to survive terminal shutdown',
-				forDisplay: 'set -e; cmd1; cmd2',
+				forDisplay: 'set -e; cmd1; cmd2'
 			});
 		});
 
@@ -139,7 +142,7 @@ suite('CommandLineBackgroundDetachRewriter', () => {
 			deepStrictEqual(rewriter.rewrite(createOptions('export PATH="/usr/local/bin:$PATH"; myapp', '/bin/bash', OperatingSystem.Linux, true)), {
 				rewritten: `nohup /bin/bash -c 'export PATH="/usr/local/bin:$PATH"; myapp' & disown`,
 				reasoning: 'Wrapped background command with nohup to survive terminal shutdown',
-				forDisplay: 'export PATH="/usr/local/bin:$PATH"; myapp',
+				forDisplay: 'export PATH="/usr/local/bin:$PATH"; myapp'
 			});
 		});
 
@@ -147,7 +150,7 @@ suite('CommandLineBackgroundDetachRewriter', () => {
 			deepStrictEqual(rewriter.rewrite(createOptions('. /etc/profile; myapp', '/bin/bash', OperatingSystem.Linux, true)), {
 				rewritten: `nohup /bin/bash -c '. /etc/profile; myapp' & disown`,
 				reasoning: 'Wrapped background command with nohup to survive terminal shutdown',
-				forDisplay: '. /etc/profile; myapp',
+				forDisplay: '. /etc/profile; myapp'
 			});
 		});
 
@@ -155,7 +158,7 @@ suite('CommandLineBackgroundDetachRewriter', () => {
 			deepStrictEqual(rewriter.rewrite(createOptions('./start.sh', '/bin/bash', OperatingSystem.Linux, true)), {
 				rewritten: 'nohup ./start.sh & disown',
 				reasoning: 'Wrapped background command with nohup to survive terminal shutdown',
-				forDisplay: './start.sh',
+				forDisplay: './start.sh'
 			});
 		});
 
@@ -163,7 +166,7 @@ suite('CommandLineBackgroundDetachRewriter', () => {
 			deepStrictEqual(rewriter.rewrite(createOptions('{ cmd1; cmd2; }', '/bin/bash', OperatingSystem.Linux, true)), {
 				rewritten: `nohup /bin/bash -c '{ cmd1; cmd2; }' & disown`,
 				reasoning: 'Wrapped background command with nohup to survive terminal shutdown',
-				forDisplay: '{ cmd1; cmd2; }',
+				forDisplay: '{ cmd1; cmd2; }'
 			});
 		});
 
@@ -171,7 +174,7 @@ suite('CommandLineBackgroundDetachRewriter', () => {
 			deepStrictEqual(rewriter.rewrite(createOptions(`for f in *.txt; do echo 'file:' $f; done`, '/bin/bash', OperatingSystem.Linux, true)), {
 				rewritten: `nohup /bin/bash -c 'for f in *.txt; do echo '\\''file:'\\'' $f; done' & disown`,
 				reasoning: 'Wrapped background command with nohup to survive terminal shutdown',
-				forDisplay: `for f in *.txt; do echo 'file:' $f; done`,
+				forDisplay: `for f in *.txt; do echo 'file:' $f; done`
 			});
 		});
 
@@ -179,7 +182,7 @@ suite('CommandLineBackgroundDetachRewriter', () => {
 			deepStrictEqual(rewriter.rewrite(createOptions('python3 app.py', '/bin/bash', OperatingSystem.Linux, true)), {
 				rewritten: 'nohup python3 app.py & disown',
 				reasoning: 'Wrapped background command with nohup to survive terminal shutdown',
-				forDisplay: 'python3 app.py',
+				forDisplay: 'python3 app.py'
 			});
 		});
 	});
@@ -189,7 +192,7 @@ suite('CommandLineBackgroundDetachRewriter', () => {
 			deepStrictEqual(rewriter.rewrite(createOptions('OPAMROOT=/root/.opam opam install menhir', '/bin/bash', OperatingSystem.Linux, true)), {
 				rewritten: `nohup /bin/bash -c 'OPAMROOT=/root/.opam opam install menhir' & disown`,
 				reasoning: 'Wrapped background command with nohup to survive terminal shutdown',
-				forDisplay: 'OPAMROOT=/root/.opam opam install menhir',
+				forDisplay: 'OPAMROOT=/root/.opam opam install menhir'
 			});
 		});
 
@@ -197,7 +200,7 @@ suite('CommandLineBackgroundDetachRewriter', () => {
 			deepStrictEqual(rewriter.rewrite(createOptions('OPAMROOT=/root/.opam OPAMYES=1 opam install menhir', '/bin/bash', OperatingSystem.Linux, true)), {
 				rewritten: `nohup /bin/bash -c 'OPAMROOT=/root/.opam OPAMYES=1 opam install menhir' & disown`,
 				reasoning: 'Wrapped background command with nohup to survive terminal shutdown',
-				forDisplay: 'OPAMROOT=/root/.opam OPAMYES=1 opam install menhir',
+				forDisplay: 'OPAMROOT=/root/.opam OPAMYES=1 opam install menhir'
 			});
 		});
 
@@ -205,7 +208,7 @@ suite('CommandLineBackgroundDetachRewriter', () => {
 			deepStrictEqual(rewriter.rewrite(createOptions('FOO="a b" cmd', '/bin/bash', OperatingSystem.Linux, true)), {
 				rewritten: `nohup /bin/bash -c 'FOO="a b" cmd' & disown`,
 				reasoning: 'Wrapped background command with nohup to survive terminal shutdown',
-				forDisplay: 'FOO="a b" cmd',
+				forDisplay: 'FOO="a b" cmd'
 			});
 		});
 
@@ -213,7 +216,7 @@ suite('CommandLineBackgroundDetachRewriter', () => {
 			deepStrictEqual(rewriter.rewrite(createOptions('env FOO=1 cmd', '/bin/bash', OperatingSystem.Linux, true)), {
 				rewritten: 'nohup env FOO=1 cmd & disown',
 				reasoning: 'Wrapped background command with nohup to survive terminal shutdown',
-				forDisplay: 'env FOO=1 cmd',
+				forDisplay: 'env FOO=1 cmd'
 			});
 		});
 	});
@@ -223,7 +226,7 @@ suite('CommandLineBackgroundDetachRewriter', () => {
 			deepStrictEqual(rewriter.rewrite(createOptions('cat log.txt | grep error', '/bin/bash', OperatingSystem.Linux, true)), {
 				rewritten: `nohup /bin/bash -c 'cat log.txt | grep error' & disown`,
 				reasoning: 'Wrapped background command with nohup to survive terminal shutdown',
-				forDisplay: 'cat log.txt | grep error',
+				forDisplay: 'cat log.txt | grep error'
 			});
 		});
 
@@ -231,7 +234,7 @@ suite('CommandLineBackgroundDetachRewriter', () => {
 			deepStrictEqual(rewriter.rewrite(createOptions('cmd1; cmd2', '/bin/bash', OperatingSystem.Linux, true)), {
 				rewritten: `nohup /bin/bash -c 'cmd1; cmd2' & disown`,
 				reasoning: 'Wrapped background command with nohup to survive terminal shutdown',
-				forDisplay: 'cmd1; cmd2',
+				forDisplay: 'cmd1; cmd2'
 			});
 		});
 
@@ -239,7 +242,7 @@ suite('CommandLineBackgroundDetachRewriter', () => {
 			deepStrictEqual(rewriter.rewrite(createOptions('mkdir -p /tmp/build && make', '/bin/bash', OperatingSystem.Linux, true)), {
 				rewritten: `nohup /bin/bash -c 'mkdir -p /tmp/build && make' & disown`,
 				reasoning: 'Wrapped background command with nohup to survive terminal shutdown',
-				forDisplay: 'mkdir -p /tmp/build && make',
+				forDisplay: 'mkdir -p /tmp/build && make'
 			});
 		});
 
@@ -247,7 +250,7 @@ suite('CommandLineBackgroundDetachRewriter', () => {
 			deepStrictEqual(rewriter.rewrite(createOptions('cmd1 || cmd2', '/bin/bash', OperatingSystem.Linux, true)), {
 				rewritten: `nohup /bin/bash -c 'cmd1 || cmd2' & disown`,
 				reasoning: 'Wrapped background command with nohup to survive terminal shutdown',
-				forDisplay: 'cmd1 || cmd2',
+				forDisplay: 'cmd1 || cmd2'
 			});
 		});
 
@@ -255,7 +258,7 @@ suite('CommandLineBackgroundDetachRewriter', () => {
 			deepStrictEqual(rewriter.rewrite(createOptions('cd /app', '/bin/bash', OperatingSystem.Linux, true)), {
 				rewritten: `nohup /bin/bash -c 'cd /app' & disown`,
 				reasoning: 'Wrapped background command with nohup to survive terminal shutdown',
-				forDisplay: 'cd /app',
+				forDisplay: 'cd /app'
 			});
 		});
 
@@ -263,7 +266,7 @@ suite('CommandLineBackgroundDetachRewriter', () => {
 			deepStrictEqual(rewriter.rewrite(createOptions('server start & client connect', '/bin/bash', OperatingSystem.Linux, true)), {
 				rewritten: `nohup /bin/bash -c 'server start & client connect' & disown`,
 				reasoning: 'Wrapped background command with nohup to survive terminal shutdown',
-				forDisplay: 'server start & client connect',
+				forDisplay: 'server start & client connect'
 			});
 		});
 	});
@@ -273,7 +276,7 @@ suite('CommandLineBackgroundDetachRewriter', () => {
 			deepStrictEqual(rewriter.rewrite(createOptions('node server.js', '/bin/zsh', OperatingSystem.Linux, true)), {
 				rewritten: 'nohup node server.js & disown',
 				reasoning: 'Wrapped background command with nohup to survive terminal shutdown',
-				forDisplay: 'node server.js',
+				forDisplay: 'node server.js'
 			});
 		});
 
@@ -281,7 +284,7 @@ suite('CommandLineBackgroundDetachRewriter', () => {
 			deepStrictEqual(rewriter.rewrite(createOptions('for i in $(seq 1 10); do echo $i; done', '/bin/zsh', OperatingSystem.Linux, true)), {
 				rewritten: `nohup /bin/zsh -c 'for i in $(seq 1 10); do echo $i; done' & disown`,
 				reasoning: 'Wrapped background command with nohup to survive terminal shutdown',
-				forDisplay: 'for i in $(seq 1 10); do echo $i; done',
+				forDisplay: 'for i in $(seq 1 10); do echo $i; done'
 			});
 		});
 	});
@@ -291,7 +294,7 @@ suite('CommandLineBackgroundDetachRewriter', () => {
 			deepStrictEqual(rewriter.rewrite(createOptions('ruby app.rb', '/usr/bin/fish', OperatingSystem.Linux, true)), {
 				rewritten: 'nohup ruby app.rb &',
 				reasoning: 'Wrapped background command with nohup to survive terminal shutdown',
-				forDisplay: 'ruby app.rb',
+				forDisplay: 'ruby app.rb'
 			});
 		});
 
@@ -299,7 +302,7 @@ suite('CommandLineBackgroundDetachRewriter', () => {
 			deepStrictEqual(rewriter.rewrite(createOptions('for i in (seq 1 10); echo $i; end', '/usr/bin/fish', OperatingSystem.Linux, true)), {
 				rewritten: `nohup /usr/bin/fish -c "for i in (seq 1 10); echo $i; end" &`,
 				reasoning: 'Wrapped background command with nohup to survive terminal shutdown',
-				forDisplay: 'for i in (seq 1 10); echo $i; end',
+				forDisplay: 'for i in (seq 1 10); echo $i; end'
 			});
 		});
 
@@ -307,7 +310,7 @@ suite('CommandLineBackgroundDetachRewriter', () => {
 			deepStrictEqual(rewriter.rewrite(createOptions('for f in *.txt; echo "file: $f"; end', '/usr/bin/fish', OperatingSystem.Linux, true)), {
 				rewritten: `nohup /usr/bin/fish -c "for f in *.txt; echo \\"file: $f\\"; end" &`,
 				reasoning: 'Wrapped background command with nohup to survive terminal shutdown',
-				forDisplay: 'for f in *.txt; echo "file: $f"; end',
+				forDisplay: 'for f in *.txt; echo "file: $f"; end'
 			});
 		});
 	});
@@ -315,26 +318,37 @@ suite('CommandLineBackgroundDetachRewriter', () => {
 	suite('Windows (PowerShell)', () => {
 		test('should wrap with Start-Process for pwsh', () => {
 			deepStrictEqual(rewriter.rewrite(createOptions('python app.py', 'C:\\Program Files\\PowerShell\\7\\pwsh.exe', OperatingSystem.Windows, true)), {
-				rewritten: 'Start-Process -WindowStyle Hidden -FilePath "C:\\Program Files\\PowerShell\\7\\pwsh.exe" -ArgumentList "-NoProfile", "-Command", "python app.py"',
+				rewritten:
+					'Start-Process -WindowStyle Hidden -FilePath "C:\\Program Files\\PowerShell\\7\\pwsh.exe" -ArgumentList "-NoProfile", "-Command", "python app.py"',
 				reasoning: 'Wrapped background command with Start-Process to survive terminal shutdown',
-				forDisplay: 'python app.py',
+				forDisplay: 'python app.py'
 			});
 		});
 
 		test('should wrap with Start-Process for Windows PowerShell', () => {
-			deepStrictEqual(rewriter.rewrite(createOptions('node server.js', 'C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe', OperatingSystem.Windows, true)), {
-				rewritten: 'Start-Process -WindowStyle Hidden -FilePath "C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -ArgumentList "-NoProfile", "-Command", "node server.js"',
-				reasoning: 'Wrapped background command with Start-Process to survive terminal shutdown',
-				forDisplay: 'node server.js',
-			});
+			deepStrictEqual(
+				rewriter.rewrite(
+					createOptions('node server.js', 'C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe', OperatingSystem.Windows, true)
+				),
+				{
+					rewritten:
+						'Start-Process -WindowStyle Hidden -FilePath "C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -ArgumentList "-NoProfile", "-Command", "node server.js"',
+					reasoning: 'Wrapped background command with Start-Process to survive terminal shutdown',
+					forDisplay: 'node server.js'
+				}
+			);
 		});
 
 		test('should escape double quotes in PowerShell commands', () => {
-			deepStrictEqual(rewriter.rewrite(createOptions('echo "hello world"', 'C:\\Program Files\\PowerShell\\7\\pwsh.exe', OperatingSystem.Windows, true)), {
-				rewritten: 'Start-Process -WindowStyle Hidden -FilePath "C:\\Program Files\\PowerShell\\7\\pwsh.exe" -ArgumentList "-NoProfile", "-Command", "echo \\"hello world\\""',
-				reasoning: 'Wrapped background command with Start-Process to survive terminal shutdown',
-				forDisplay: 'echo "hello world"',
-			});
+			deepStrictEqual(
+				rewriter.rewrite(createOptions('echo "hello world"', 'C:\\Program Files\\PowerShell\\7\\pwsh.exe', OperatingSystem.Windows, true)),
+				{
+					rewritten:
+						'Start-Process -WindowStyle Hidden -FilePath "C:\\Program Files\\PowerShell\\7\\pwsh.exe" -ArgumentList "-NoProfile", "-Command", "echo \\"hello world\\""',
+					reasoning: 'Wrapped background command with Start-Process to survive terminal shutdown',
+					forDisplay: 'echo "hello world"'
+				}
+			);
 		});
 
 		test('should return undefined for non-PowerShell Windows shell', () => {
@@ -357,7 +371,7 @@ suite('CommandLineBackgroundDetachRewriter', () => {
 			'psql mydb',
 			'mysql -u root',
 			'ssh user@host',
-			'sudo apt-get install -y foo',
+			'sudo apt-get install -y foo'
 		];
 		for (const cmd of interactives) {
 			test(`should skip detach-wrap for interactive: ${cmd}`, () => {
@@ -369,7 +383,7 @@ suite('CommandLineBackgroundDetachRewriter', () => {
 			deepStrictEqual(rewriter.rewrite(createOptions('psql -c "select 1"', '/bin/bash', OperatingSystem.Linux, true)), {
 				rewritten: 'nohup psql -c "select 1" & disown',
 				reasoning: 'Wrapped background command with nohup to survive terminal shutdown',
-				forDisplay: 'psql -c "select 1"',
+				forDisplay: 'psql -c "select 1"'
 			});
 		});
 
@@ -377,7 +391,7 @@ suite('CommandLineBackgroundDetachRewriter', () => {
 			deepStrictEqual(rewriter.rewrite(createOptions('mysql -e "show databases"', '/bin/bash', OperatingSystem.Linux, true)), {
 				rewritten: 'nohup mysql -e "show databases" & disown',
 				reasoning: 'Wrapped background command with nohup to survive terminal shutdown',
-				forDisplay: 'mysql -e "show databases"',
+				forDisplay: 'mysql -e "show databases"'
 			});
 		});
 
@@ -385,7 +399,7 @@ suite('CommandLineBackgroundDetachRewriter', () => {
 			deepStrictEqual(rewriter.rewrite(createOptions('ssh -T user@host', '/bin/bash', OperatingSystem.Linux, true)), {
 				rewritten: 'nohup ssh -T user@host & disown',
 				reasoning: 'Wrapped background command with nohup to survive terminal shutdown',
-				forDisplay: 'ssh -T user@host',
+				forDisplay: 'ssh -T user@host'
 			});
 		});
 
@@ -393,7 +407,7 @@ suite('CommandLineBackgroundDetachRewriter', () => {
 			deepStrictEqual(rewriter.rewrite(createOptions('sudo -n systemctl restart nginx', '/bin/bash', OperatingSystem.Linux, true)), {
 				rewritten: 'nohup sudo -n systemctl restart nginx & disown',
 				reasoning: 'Wrapped background command with nohup to survive terminal shutdown',
-				forDisplay: 'sudo -n systemctl restart nginx',
+				forDisplay: 'sudo -n systemctl restart nginx'
 			});
 		});
 	});

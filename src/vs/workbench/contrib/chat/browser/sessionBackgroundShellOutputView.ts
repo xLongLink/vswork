@@ -34,7 +34,7 @@ const enum BackgroundShellOutputViewConstants {
 	 * details don't move as lines arrive. Lines fill it from the top, then scroll.
 	 */
 	Rows = 10,
-	FallbackCols = 80,
+	FallbackCols = 80
 }
 
 /** Agent Host shell tool calls highlight their commands the same way. */
@@ -54,13 +54,13 @@ function getStatusLabel(output: ChatBackgroundShellOutput): string {
 	switch (output.status) {
 		case 'loading':
 		case 'running':
-			return localize('backgroundShells.running', "Running");
+			return localize('backgroundShells.running', 'Running');
 		case 'unavailable':
-			return localize('backgroundShells.statusUnknown', "Status unknown");
+			return localize('backgroundShells.statusUnknown', 'Status unknown');
 		case 'exited':
 			return output.exitCode === undefined
-				? localize('backgroundShells.exited', "Exited")
-				: localize('backgroundShells.exitedWithCode', "Exited with code {0}", output.exitCode);
+				? localize('backgroundShells.exited', 'Exited')
+				: localize('backgroundShells.exitedWithCode', 'Exited with code {0}', output.exitCode);
 	}
 }
 
@@ -84,14 +84,19 @@ interface ICommandTitle {
 }
 
 /** Renders a background shell's command, status, and actions like a chat terminal tool call's title. */
-function renderCommandTitle(command: string, actions: readonly IAction[], markdownRendererService: IMarkdownRendererService, store: DisposableStore): ICommandTitle {
+function renderCommandTitle(
+	command: string,
+	actions: readonly IAction[],
+	markdownRendererService: IMarkdownRendererService,
+	store: DisposableStore
+): ICommandTitle {
 	const elements = h('.chat-terminal-content-title@title', [
-		h('.chat-terminal-command-block@commandBlock', [
-			h('span.chat-terminal-command-decoration@decoration', { role: 'img' }),
-		]),
+		h('.chat-terminal-command-block@commandBlock', [h('span.chat-terminal-command-decoration@decoration', { role: 'img' })])
 	]);
 	store.add(createPixelSpinner(elements.decoration));
-	const renderedCommand = store.add(markdownRendererService.render(new MarkdownString().appendCodeblock(commandLanguage, command), getChatMarkdownRenderOptions()));
+	const renderedCommand = store.add(
+		markdownRendererService.render(new MarkdownString().appendCodeblock(commandLanguage, command), getChatMarkdownRenderOptions())
+	);
 	elements.commandBlock.appendChild(renderedCommand.element);
 	if (actions.length) {
 		// Beside the command, like a chat terminal tool call's actions.
@@ -122,11 +127,7 @@ function renderStatus(decoration: HTMLElement, output: ChatBackgroundShellOutput
 export class BackgroundShellCommandView extends Disposable {
 	readonly element: HTMLElement;
 
-	constructor(
-		command: string,
-		actions: readonly IAction[],
-		@IMarkdownRendererService markdownRendererService: IMarkdownRendererService,
-	) {
+	constructor(command: string, actions: readonly IAction[], @IMarkdownRendererService markdownRendererService: IMarkdownRendererService) {
 		super();
 		const title = renderCommandTitle(command, actions, markdownRendererService, this._store);
 		this.element = h('.chat-terminal-content-part.chat-background-shell-command').root;
@@ -162,7 +163,7 @@ export class BackgroundShellOutputView extends Disposable {
 		@ITerminalService terminalService: ITerminalService,
 		@IMarkdownRendererService markdownRendererService: IMarkdownRendererService,
 		@IAccessibleViewService accessibleViewService: IAccessibleViewService,
-		@IContextKeyService contextKeyService: IContextKeyService,
+		@IContextKeyService contextKeyService: IContextKeyService
 	) {
 		super();
 		const title = renderCommandTitle(_command, actions, markdownRendererService, this._store);
@@ -172,10 +173,10 @@ export class BackgroundShellOutputView extends Disposable {
 				h('.chat-terminal-output-body', [
 					h('.chat-terminal-output-content', [
 						h('.chat-terminal-output-terminal.chat-terminal-output-terminal-no-output@terminal'),
-						h('.chat-terminal-output-empty@empty'),
-					]),
-				]),
-			]),
+						h('.chat-terminal-output-empty@empty')
+					])
+				])
+			])
 		]);
 		elements.root.prepend(title.element);
 		this.element = elements.root;
@@ -189,36 +190,41 @@ export class BackgroundShellOutputView extends Disposable {
 		this._region.tabIndex = 0;
 		this._region.setAttribute('role', 'region');
 		const accessibleViewHint = accessibleViewService.getOpenAriaHint(AccessibilityVerbositySettingId.TerminalChatOutput);
-		this._region.setAttribute('aria-label', accessibleViewHint
-			? localize('backgroundShells.outputRegionWithHint', "Terminal output for {0}, {1}", _command, accessibleViewHint)
-			: localize('backgroundShells.outputRegion', "Terminal output for {0}", _command));
+		this._region.setAttribute(
+			'aria-label',
+			accessibleViewHint
+				? localize('backgroundShells.outputRegionWithHint', 'Terminal output for {0}, {1}', _command, accessibleViewHint)
+				: localize('backgroundShells.outputRegion', 'Terminal output for {0}', _command)
+		);
 		const regionContextKeyService = this._register(contextKeyService.createScoped(this._region));
 		ChatContextKeys.inChatBackgroundShellOutput.bindTo(regionContextKeyService).set(true);
 		viewsByRegion.set(this._region, this);
 
 		const processInfo = this._register(new DetachedProcessInfo({ initialCwd: '' }));
-		void terminalService.createDetachedTerminal({
-			cols: BackgroundShellOutputViewConstants.FallbackCols,
-			rows: BackgroundShellOutputViewConstants.Rows,
-			// Every row holds at least one character, so all the output the Agent Host keeps stays scrollable.
-			scrollback: AGENT_HOST_TERMINAL_MAX_CONTENT_LENGTH,
-			readonly: true,
-			processInfo,
-			disableOverviewRuler: true,
-			colorProvider: { getBackgroundColor: theme => theme.getColor(menuBackground) },
-		}).then(terminal => {
-			if (this._store.isDisposed) {
-				terminal.dispose();
-				return;
-			}
-			this._terminal = this._register(terminal);
-			enableCursorLineReflow(terminal);
-			terminal.attachToElement(this._terminalContainer, { enableGpu: false });
-			terminal.xterm.write(hideCursor);
-			// The details are laid out after they are built, so measure on the next frame.
-			this._register(scheduleAtNextAnimationFrame(getWindow(this._terminalContainer), () => this._layout()));
-			this._render(this._output.get());
-		});
+		void terminalService
+			.createDetachedTerminal({
+				cols: BackgroundShellOutputViewConstants.FallbackCols,
+				rows: BackgroundShellOutputViewConstants.Rows,
+				// Every row holds at least one character, so all the output the Agent Host keeps stays scrollable.
+				scrollback: AGENT_HOST_TERMINAL_MAX_CONTENT_LENGTH,
+				readonly: true,
+				processInfo,
+				disableOverviewRuler: true,
+				colorProvider: { getBackgroundColor: theme => theme.getColor(menuBackground) }
+			})
+			.then(terminal => {
+				if (this._store.isDisposed) {
+					terminal.dispose();
+					return;
+				}
+				this._terminal = this._register(terminal);
+				enableCursorLineReflow(terminal);
+				terminal.attachToElement(this._terminalContainer, { enableGpu: false });
+				terminal.xterm.write(hideCursor);
+				// The details are laid out after they are built, so measure on the next frame.
+				this._register(scheduleAtNextAnimationFrame(getWindow(this._terminalContainer), () => this._layout()));
+				this._render(this._output.get());
+			});
 		this._register(autorun(reader => this._render(this._output.read(reader))));
 	}
 
@@ -227,9 +233,9 @@ export class BackgroundShellOutputView extends Disposable {
 		const output = this._output.get();
 		const text = output.status === 'running' || output.status === 'exited' ? removeAnsiEscapeCodes(output.text).trimEnd() : '';
 		return [
-			localize('backgroundShells.accessibleCommand', "Command: {0}", this._command),
-			localize('backgroundShells.accessibleStatus', "Status: {0}", getStatusLabel(output)),
-			text || this._emptyText(output),
+			localize('backgroundShells.accessibleCommand', 'Command: {0}', this._command),
+			localize('backgroundShells.accessibleStatus', 'Status: {0}', getStatusLabel(output)),
+			text || this._emptyText(output)
 		].join('\n');
 	}
 
@@ -288,13 +294,13 @@ export class BackgroundShellOutputView extends Disposable {
 	private _emptyText(output: ChatBackgroundShellOutput): string {
 		switch (output.status) {
 			case 'loading':
-				return localize('backgroundShells.loadingOutput', "Waiting for output...");
+				return localize('backgroundShells.loadingOutput', 'Waiting for output...');
 			case 'unavailable':
-				return localize('backgroundShells.outputUnavailable', "Output unavailable: {0}", output.message);
+				return localize('backgroundShells.outputUnavailable', 'Output unavailable: {0}', output.message);
 			case 'exited':
-				return localize('backgroundShells.noOutput', "No output.");
+				return localize('backgroundShells.noOutput', 'No output.');
 			case 'running':
-				return localize('backgroundShells.noOutputYet', "No output yet.");
+				return localize('backgroundShells.noOutputYet', 'No output yet.');
 		}
 	}
 }

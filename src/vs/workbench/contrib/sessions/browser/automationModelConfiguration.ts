@@ -9,11 +9,18 @@ import { Emitter } from '../../../../base/common/event.js';
 import { Disposable } from '../../../../base/common/lifecycle.js';
 import { deepClone } from '../../../../base/common/objects.js';
 import { AutoTierSourceConfigKey } from '../../../../platform/agentHost/common/autoModeTiers.js';
-import { applyModelConfigurationDefaults, assertModelConfigurationWritable, extractSchemaDefaults, filterConfigurationToSchema, modelConfigurationPreferences, resolveModelConfiguration } from '../../chat/browser/widget/input/chatModelConfigurationLogic.js';
+import {
+	applyModelConfigurationDefaults,
+	assertModelConfigurationWritable,
+	extractSchemaDefaults,
+	filterConfigurationToSchema,
+	modelConfigurationPreferences,
+	resolveModelConfiguration
+} from '../../chat/browser/widget/input/chatModelConfigurationLogic.js';
 import { assertAutomationSessionTemplate, IAutomationSessionTemplate, isAutomationModelConfiguration } from '../../chat/common/automations/automation.js';
 import { createModelConfigurationActions, ILanguageModelsService, type IModelConfigurationAccess } from '../../chat/common/languageModels.js';
 
-export class InvalidStoredModelConfigurationError extends Error { }
+export class InvalidStoredModelConfigurationError extends Error {}
 
 /** Model preferences for one session, retaining unavailable values independently of effective configuration. */
 export class AutomationModelConfiguration extends Disposable implements IModelConfigurationAccess {
@@ -25,7 +32,7 @@ export class AutomationModelConfiguration extends Disposable implements IModelCo
 	constructor(
 		private readonly languageModelsService: ILanguageModelsService,
 		template?: IAutomationSessionTemplate,
-		preserveDefaults = false,
+		preserveDefaults = false
 	) {
 		assertAutomationSessionTemplate(template);
 		super();
@@ -43,9 +50,11 @@ export class AutomationModelConfiguration extends Disposable implements IModelCo
 		if (!preferences) {
 			const auto = metadata?.id === 'auto' && !!metadata.configurationSchema?.properties?.tier;
 			const globalConfiguration = this.languageModelsService.getModelConfiguration(modelId, !auto && !metadata?.configurationDefaultKeys);
-			preferences = metadata?.configurationDefaultKeys ? { ...globalConfiguration } : auto
-				? { ...globalConfiguration, [AutoTierSourceConfigKey]: globalConfiguration?.tier !== undefined ? 'preference' : 'default' }
-				: resolveModelConfiguration(undefined, defaults, globalConfiguration);
+			preferences = metadata?.configurationDefaultKeys
+				? { ...globalConfiguration }
+				: auto
+					? { ...globalConfiguration, [AutoTierSourceConfigKey]: globalConfiguration?.tier !== undefined ? 'preference' : 'default' }
+					: resolveModelConfiguration(undefined, defaults, globalConfiguration);
 			if (metadata?.configurationSchema || Object.keys(preferences).length > 0) {
 				this.preferences.set(modelId, deepClone(preferences));
 			}
@@ -56,8 +65,13 @@ export class AutomationModelConfiguration extends Disposable implements IModelCo
 		if (!metadata?.configurationDefaultKeys && metadata?.id === 'auto' && metadata.configurationSchema?.properties?.tier) {
 			effective[AutoTierSourceConfigKey] = preferences[AutoTierSourceConfigKey] ?? (preferences.tier !== undefined ? 'explicit' : 'default');
 		}
-		effective = applyModelConfigurationDefaults(effective, preferences, metadata?.configurationSchema, metadata?.configurationDefaultKeys,
-			metadata?.managedModelDefaults?.keys.filter(key => !this.ownKeys.get(modelId)?.has(key)));
+		effective = applyModelConfigurationDefaults(
+			effective,
+			preferences,
+			metadata?.configurationSchema,
+			metadata?.configurationDefaultKeys,
+			metadata?.managedModelDefaults?.keys.filter(key => !this.ownKeys.get(modelId)?.has(key))
+		);
 		return Object.keys(effective).length > 0 ? effective : undefined;
 	}
 
@@ -76,11 +90,20 @@ export class AutomationModelConfiguration extends Disposable implements IModelCo
 			}
 		}
 		this.ownKeys.set(modelId, ownKeys);
-		this.preferences.set(modelId, deepClone(Object.fromEntries(Object.entries({
-			...this.preferences.get(modelId), ...values,
-			...(Object.hasOwn(values, 'tier') && this.languageModelsService.lookupLanguageModel(modelId)?.id === 'auto'
-				? { [AutoTierSourceConfigKey]: 'explicit' } : {}),
-		}).filter(([, value]) => value !== undefined))));
+		this.preferences.set(
+			modelId,
+			deepClone(
+				Object.fromEntries(
+					Object.entries({
+						...this.preferences.get(modelId),
+						...values,
+						...(Object.hasOwn(values, 'tier') && this.languageModelsService.lookupLanguageModel(modelId)?.id === 'auto'
+							? { [AutoTierSourceConfigKey]: 'explicit' }
+							: {})
+					}).filter(([, value]) => value !== undefined)
+				)
+			)
+		);
 		this._onDidChange.fire([modelId]);
 		// Only an explicit picker change updates the defaults shared with ordinary New Session.
 		if (persist) {
@@ -92,7 +115,7 @@ export class AutomationModelConfiguration extends Disposable implements IModelCo
 		return createModelConfigurationActions(
 			this.languageModelsService.lookupLanguageModel(modelId)?.configurationSchema,
 			this.getModelConfiguration(modelId) ?? {},
-			(key, value) => this.setModelConfiguration(modelId, { [key]: value }),
+			(key, value) => this.setModelConfiguration(modelId, { [key]: value })
 		);
 	}
 
@@ -103,7 +126,8 @@ export class AutomationModelConfiguration extends Disposable implements IModelCo
 		this.getModelConfiguration(modelId);
 		const stored = this.preferences.get(modelId);
 		const managedKeys = this.languageModelsService.lookupLanguageModel(modelId)?.managedModelDefaults?.keys;
-		const preferences = stored && Object.fromEntries(Object.entries(stored).filter(([key]) => !managedKeys?.includes(key) || this.ownKeys.get(modelId)?.has(key)));
+		const preferences =
+			stored && Object.fromEntries(Object.entries(stored).filter(([key]) => !managedKeys?.includes(key) || this.ownKeys.get(modelId)?.has(key)));
 		if (preferences !== undefined && !isAutomationModelConfiguration(preferences)) {
 			throw new InvalidStoredModelConfigurationError('Automation model configuration must contain only JSON primitive values.');
 		}
@@ -112,9 +136,10 @@ export class AutomationModelConfiguration extends Disposable implements IModelCo
 
 	getModelConfigurationForRequest(modelId: string | undefined): IAutomationSessionTemplate['modelConfiguration'] {
 		const metadata = modelId ? this.languageModelsService.lookupLanguageModel(modelId) : undefined;
-		const effective = modelId && (this.preferences.has(modelId) || metadata?.id === 'auto' || metadata?.configurationDefaultKeys)
-			? this.getModelConfiguration(modelId) ?? {}
-			: undefined;
+		const effective =
+			modelId && (this.preferences.has(modelId) || metadata?.id === 'auto' || metadata?.configurationDefaultKeys)
+				? (this.getModelConfiguration(modelId) ?? {})
+				: undefined;
 		if (effective !== undefined && !isAutomationModelConfiguration(effective)) {
 			throw new Error('Automation model configuration must contain only JSON primitive values.');
 		}

@@ -13,7 +13,6 @@ import { ProxyIdentifier, SerializableObjectWithBuffers } from '../../common/pro
 import { RPCProtocol } from '../../common/rpcProtocol.js';
 
 suite('RPCProtocol', () => {
-
 	const disposables = ensureNoDisposablesAreLeakedInTestSuite();
 
 	class MessagePassingProtocol implements IMessagePassingProtocol {
@@ -43,7 +42,6 @@ suite('RPCProtocol', () => {
 	}
 
 	setup(() => {
-
 		const a_protocol = new MessagePassingProtocol();
 		const b_protocol = new MessagePassingProtocol();
 		a_protocol.setPair(b_protocol);
@@ -67,7 +65,7 @@ suite('RPCProtocol', () => {
 	});
 
 	test('simple call without result', function (done) {
-		delegate = (a1: number, a2: number) => { };
+		delegate = (a1: number, a2: number) => {};
 		bProxy.$m(4, 1).then((res: number) => {
 			assert.strictEqual(res, undefined);
 			done(null);
@@ -112,12 +110,15 @@ suite('RPCProtocol', () => {
 	test('cancelling a call via CancellationToken before', function (done) {
 		delegate = (a1: number, a2: number) => a1 + a2;
 		const p = bProxy.$m(4, CancellationToken.Cancelled);
-		p.then((res: number) => {
-			assert.fail('should not receive result');
-		}, (err) => {
-			assert.ok(true);
-			done(null);
-		});
+		p.then(
+			(res: number) => {
+				assert.fail('should not receive result');
+			},
+			err => {
+				assert.ok(true);
+				done(null);
+			}
+		);
 	});
 
 	test('passing CancellationToken.None', function (done) {
@@ -135,7 +136,7 @@ suite('RPCProtocol', () => {
 		// this is an implementation which, when cancellation is triggered, will return 7
 		delegate = (a1: number, token: CancellationToken) => {
 			return new Promise((resolve, reject) => {
-				const disposable = token.onCancellationRequested((e) => {
+				const disposable = token.onCancellationRequested(e => {
 					disposable.dispose();
 					resolve(7);
 				});
@@ -143,20 +144,23 @@ suite('RPCProtocol', () => {
 		};
 		const tokenSource = new CancellationTokenSource();
 		const p = bProxy.$m(4, tokenSource.token);
-		p.then((res: number) => {
-			assert.strictEqual(res, 7);
-		}, (err) => {
-			assert.fail('should not receive error');
-		}).finally(done);
+		p.then(
+			(res: number) => {
+				assert.strictEqual(res, 7);
+			},
+			err => {
+				assert.fail('should not receive error');
+			}
+		).finally(done);
 		tokenSource.cancel();
 	});
 
 	test('releases cancellation handler when the invoked call does not settle', async function () {
 		let resolveRemoteToken!: (token: CancellationToken) => void;
-		const remoteToken = new Promise<CancellationToken>(resolve => resolveRemoteToken = resolve);
+		const remoteToken = new Promise<CancellationToken>(resolve => (resolveRemoteToken = resolve));
 		delegate = (_a1: number, token: CancellationToken) => {
 			resolveRemoteToken(token);
-			return new Promise(() => { });
+			return new Promise(() => {});
 		};
 
 		const tokenSource = disposables.add(new CancellationTokenSource());
@@ -174,10 +178,10 @@ suite('RPCProtocol', () => {
 
 	test('does not track uncancellable calls that do not settle', async function () {
 		let resolveInvoked!: () => void;
-		const invoked = new Promise<void>(resolve => resolveInvoked = resolve);
+		const invoked = new Promise<void>(resolve => (resolveInvoked = resolve));
 		delegate = () => {
 			resolveInvoked();
-			return new Promise(() => { });
+			return new Promise(() => {});
 		};
 
 		void bProxy.$m(4, 1);
@@ -191,22 +195,34 @@ suite('RPCProtocol', () => {
 		delegate = (a1: number, a2: number) => {
 			throw new Error(`nope`);
 		};
-		bProxy.$m(4, 1).then((res) => {
-			assert.fail('unexpected');
-		}, (err) => {
-			assert.strictEqual(err.message, 'nope');
-		}).finally(done);
+		bProxy
+			.$m(4, 1)
+			.then(
+				res => {
+					assert.fail('unexpected');
+				},
+				err => {
+					assert.strictEqual(err.message, 'nope');
+				}
+			)
+			.finally(done);
 	});
 
 	test('error promise', function (done) {
 		delegate = (a1: number, a2: number) => {
 			return Promise.reject(undefined);
 		};
-		bProxy.$m(4, 1).then((res) => {
-			assert.fail('unexpected');
-		}, (err) => {
-			assert.strictEqual(err, undefined);
-		}).finally(done);
+		bProxy
+			.$m(4, 1)
+			.then(
+				res => {
+					assert.fail('unexpected');
+				},
+				err => {
+					assert.strictEqual(err, undefined);
+				}
+			)
+			.finally(done);
 	});
 
 	test('issue #60450: Converting circular structure to JSON', function (done) {
@@ -216,11 +232,17 @@ suite('RPCProtocol', () => {
 			circular.self = circular;
 			return circular;
 		};
-		bProxy.$m(4, 1).then((res) => {
-			assert.strictEqual(res, null);
-		}, (err) => {
-			assert.fail('unexpected');
-		}).finally(done);
+		bProxy
+			.$m(4, 1)
+			.then(
+				res => {
+					assert.strictEqual(res, null);
+				},
+				err => {
+					assert.fail('unexpected');
+				}
+			)
+			.finally(done);
 	});
 
 	test('issue #72798: null errors are hard to digest', function (done) {
@@ -228,11 +250,17 @@ suite('RPCProtocol', () => {
 			// eslint-disable-next-line no-throw-literal
 			throw { 'what': 'what' };
 		};
-		bProxy.$m(4, 1).then((res) => {
-			assert.fail('unexpected');
-		}, (err) => {
-			assert.strictEqual(err.what, 'what');
-		}).finally(done);
+		bProxy
+			.$m(4, 1)
+			.then(
+				res => {
+					assert.fail('unexpected');
+				},
+				err => {
+					assert.strictEqual(err.what, 'what');
+				}
+			)
+			.finally(done);
 	});
 
 	test('undefined arguments arrive as null', function () {
@@ -241,7 +269,7 @@ suite('RPCProtocol', () => {
 			assert.strictEqual(a2, null);
 			return 7;
 		};
-		return bProxy.$m(undefined, null).then((res) => {
+		return bProxy.$m(undefined, null).then(res => {
 			assert.strictEqual(res, 7);
 		});
 	});

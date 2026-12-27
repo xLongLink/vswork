@@ -6,7 +6,12 @@
 import { raceCancellation } from '../../../../../base/common/async.js';
 import { CancellationToken } from '../../../../../base/common/cancellation.js';
 import { onUnexpectedError } from '../../../../../base/common/errors.js';
-import { IOnboardingSequenceStep, IOnboardingSequenceStepContext, IOnboardingSequenceStepPresentation, IOnboardingSequenceStepResult } from '../../common/onboardingSequence.js';
+import {
+	IOnboardingSequenceStep,
+	IOnboardingSequenceStepContext,
+	IOnboardingSequenceStepPresentation,
+	IOnboardingSequenceStepResult
+} from '../../common/onboardingSequence.js';
 
 export const RUN_ONBOARDING_STEP_KIND = 'run';
 

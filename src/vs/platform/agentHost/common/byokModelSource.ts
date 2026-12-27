@@ -150,7 +150,11 @@ function canonicalJson(value: unknown): string {
 		return `[${value.map(canonicalJson).join(',')}]`;
 	}
 	if (typeof value === 'object' && value !== null) {
-		return `{${Object.entries(value).filter(([, entry]) => entry !== undefined).sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0).map(([key, entry]) => `${JSON.stringify(key)}:${canonicalJson(entry)}`).join(',')}}`;
+		return `{${Object.entries(value)
+			.filter(([, entry]) => entry !== undefined)
+			.sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
+			.map(([key, entry]) => `${JSON.stringify(key)}:${canonicalJson(entry)}`)
+			.join(',')}}`;
 	}
 	return JSON.stringify(value);
 }
@@ -161,21 +165,26 @@ function canonicalJson(value: unknown): string {
  * unknown setting could change where requests go or what they carry.
  */
 export function readByokEndpointsDefinition(definition: unknown): IByokEndpointsDefinition {
-	if (!isRecord(definition) || !hasOnlyKeys(definition, ['models', 'requiresCredential'])
-		|| !Array.isArray(definition.models) || definition.models.length === 0 || definition.models.length > MAX_BYOK_ENDPOINTS_MODELS
-		|| typeof definition.requiresCredential !== 'boolean') {
-		throw new Error(localize('byokModelSource.invalid', "The model source definition is not valid."));
+	if (
+		!isRecord(definition) ||
+		!hasOnlyKeys(definition, ['models', 'requiresCredential']) ||
+		!Array.isArray(definition.models) ||
+		definition.models.length === 0 ||
+		definition.models.length > MAX_BYOK_ENDPOINTS_MODELS ||
+		typeof definition.requiresCredential !== 'boolean'
+	) {
+		throw new Error(localize('byokModelSource.invalid', 'The model source definition is not valid.'));
 	}
 	const models: IByokEndpointModel[] = [];
 	const ids = new Set<string>();
 	for (const candidate of definition.models) {
 		const model = readModel(candidate);
 		if (!model || ids.has(model.id)) {
-			throw new Error(localize('byokModelSource.invalidModel', "The model source definition has a model that is not valid."));
+			throw new Error(localize('byokModelSource.invalidModel', 'The model source definition has a model that is not valid.'));
 		}
 		// Without a key, the runtime authenticates Azure requests with the machine's Azure identity.
 		if (model.endpoint.type === 'azure' && !definition.requiresCredential) {
-			throw new Error(localize('byokModelSource.azureWithoutKey', "The Azure model {0} requires an API key.", model.id));
+			throw new Error(localize('byokModelSource.azureWithoutKey', 'The Azure model {0} requires an API key.', model.id));
 		}
 		ids.add(model.id);
 		models.push(model);
@@ -184,16 +193,54 @@ export function readByokEndpointsDefinition(definition: unknown): IByokEndpoints
 }
 
 function readModel(value: unknown): IByokEndpointModel | undefined {
-	if (!isRecord(value) || !hasOnlyKeys(value, ['id', 'name', 'endpoint', 'toolCalling', 'vision', 'maxInputTokens', 'maxOutputTokens', 'maxContextWindowTokens', 'reasoningEfforts', 'defaultReasoningEffort', 'adaptiveThinking', 'aliases'])) {
+	if (
+		!isRecord(value) ||
+		!hasOnlyKeys(value, [
+			'id',
+			'name',
+			'endpoint',
+			'toolCalling',
+			'vision',
+			'maxInputTokens',
+			'maxOutputTokens',
+			'maxContextWindowTokens',
+			'reasoningEfforts',
+			'defaultReasoningEffort',
+			'adaptiveThinking',
+			'aliases'
+		])
+	) {
 		return undefined;
 	}
-	const { id, name, toolCalling, vision, maxInputTokens, maxOutputTokens, maxContextWindowTokens, reasoningEfforts, defaultReasoningEffort, adaptiveThinking, aliases } = value;
+	const {
+		id,
+		name,
+		toolCalling,
+		vision,
+		maxInputTokens,
+		maxOutputTokens,
+		maxContextWindowTokens,
+		reasoningEfforts,
+		defaultReasoningEffort,
+		adaptiveThinking,
+		aliases
+	} = value;
 	const endpoint = readEndpoint(value.endpoint);
-	if (!endpoint || !isString(id) || !isOptional(name, isString) || !isOptional(defaultReasoningEffort, isString)
-		|| !isOptional(toolCalling, isBoolean) || !isOptional(vision, isBoolean)
-		|| !isOptional(adaptiveThinking, isBoolean) || (adaptiveThinking !== undefined && endpoint.type !== 'anthropic')
-		|| !isOptional(maxInputTokens, isTokenCount) || !isOptional(maxOutputTokens, isTokenCount) || !isOptional(maxContextWindowTokens, isTokenCount)
-		|| !isOptional(reasoningEfforts, isReasoningEfforts) || !isOptional(aliases, isAliases)) {
+	if (
+		!endpoint ||
+		!isString(id) ||
+		!isOptional(name, isString) ||
+		!isOptional(defaultReasoningEffort, isString) ||
+		!isOptional(toolCalling, isBoolean) ||
+		!isOptional(vision, isBoolean) ||
+		!isOptional(adaptiveThinking, isBoolean) ||
+		(adaptiveThinking !== undefined && endpoint.type !== 'anthropic') ||
+		!isOptional(maxInputTokens, isTokenCount) ||
+		!isOptional(maxOutputTokens, isTokenCount) ||
+		!isOptional(maxContextWindowTokens, isTokenCount) ||
+		!isOptional(reasoningEfforts, isReasoningEfforts) ||
+		!isOptional(aliases, isAliases)
+	) {
 		return undefined;
 	}
 	return {
@@ -208,7 +255,7 @@ function readModel(value: unknown): IByokEndpointModel | undefined {
 		...(reasoningEfforts !== undefined ? { reasoningEfforts: [...reasoningEfforts] } : {}),
 		...(defaultReasoningEffort !== undefined ? { defaultReasoningEffort } : {}),
 		...(adaptiveThinking !== undefined ? { adaptiveThinking } : {}),
-		...(aliases !== undefined ? { aliases: [...aliases] } : {}),
+		...(aliases !== undefined ? { aliases: [...aliases] } : {})
 	};
 }
 
@@ -221,8 +268,12 @@ function readEndpoint(value: unknown): IByokEndpoint | undefined {
 		return undefined;
 	}
 	// The runtime picks the Messages and Interactions APIs from the type, and only Azure takes an API version.
-	if (!isOptional(wireApi, isWireApi) || ((type === 'anthropic' || type === 'google') && wireApi !== undefined)
-		|| !isOptional(azureApiVersion, isApiVersion) || (type !== 'azure' && azureApiVersion !== undefined)) {
+	if (
+		!isOptional(wireApi, isWireApi) ||
+		((type === 'anthropic' || type === 'google') && wireApi !== undefined) ||
+		!isOptional(azureApiVersion, isApiVersion) ||
+		(type !== 'azure' && azureApiVersion !== undefined)
+	) {
 		return undefined;
 	}
 	// OpenAI endpoints already take the credential as a bearer token.
@@ -238,7 +289,7 @@ function readEndpoint(value: unknown): IByokEndpoint | undefined {
 		baseUrl,
 		...(azureApiVersion !== undefined ? { azureApiVersion } : {}),
 		...(auth !== undefined ? { auth } : {}),
-		...(headers !== undefined ? { headers: { ...headers } } : {}),
+		...(headers !== undefined ? { headers: { ...headers } } : {})
 	};
 }
 
@@ -247,12 +298,45 @@ function readEndpoint(value: unknown): IByokEndpoint | undefined {
  * VS Code's providers drop them, or they carry credentials.
  */
 const RESERVED_HEADERS: ReadonlySet<string> = new Set([
-	'accept-charset', 'accept-encoding', 'access-control-request-headers', 'access-control-request-method', 'connection',
-	'content-length', 'content-type', 'cookie', 'date', 'dnt', 'expect', 'forwarded', 'host', 'keep-alive', 'origin',
-	'permissions-policy', 'referer', 'te', 'trailer', 'transfer-encoding', 'upgrade', 'user-agent', 'via',
-	'x-forwarded-for', 'x-forwarded-host', 'x-forwarded-proto', 'x-http-method', 'x-http-method-override', 'x-method-override',
-	'openai-intent', 'x-github-api-version', 'x-initiator', 'x-interaction-id', 'x-interaction-type', 'x-onbehalf-extension-id',
-	'x-request-id', 'x-vscode-user-agent-library-version', 'anthropic-version', 'anthropic-beta',
+	'accept-charset',
+	'accept-encoding',
+	'access-control-request-headers',
+	'access-control-request-method',
+	'connection',
+	'content-length',
+	'content-type',
+	'cookie',
+	'date',
+	'dnt',
+	'expect',
+	'forwarded',
+	'host',
+	'keep-alive',
+	'origin',
+	'permissions-policy',
+	'referer',
+	'te',
+	'trailer',
+	'transfer-encoding',
+	'upgrade',
+	'user-agent',
+	'via',
+	'x-forwarded-for',
+	'x-forwarded-host',
+	'x-forwarded-proto',
+	'x-http-method',
+	'x-http-method-override',
+	'x-method-override',
+	'openai-intent',
+	'x-github-api-version',
+	'x-initiator',
+	'x-interaction-id',
+	'x-interaction-type',
+	'x-onbehalf-extension-id',
+	'x-request-id',
+	'x-vscode-user-agent-library-version',
+	'anthropic-version',
+	'anthropic-beta'
 ]);
 
 /** Names that suggest a credential, which a definition must not carry. */
@@ -271,10 +355,21 @@ const MAX_HEADER_VALUE_LENGTH = 8192;
  */
 export function isByokEndpointHeader(name: string, value: unknown): value is string {
 	const lowerName = name.toLowerCase();
-	return name.length <= MAX_STRING_LENGTH && /^[!#$%&'*+\-.0-9A-Z^_`a-z|~]+$/.test(name)
-		&& !RESERVED_HEADERS.has(lowerName) && !lowerName.startsWith('proxy-') && !lowerName.startsWith('sec-') && !CREDENTIAL_HEADER_NAME.test(name)
-		&& typeof value === 'string' && value.length > 0 && value.length <= MAX_HEADER_VALUE_LENGTH && value === value.trim()
-		&& !/[\x00-\x1F\x7F]/.test(value) && !value.includes('${') && !/^(bearer|basic)\s/i.test(value);
+	return (
+		name.length <= MAX_STRING_LENGTH &&
+		/^[!#$%&'*+\-.0-9A-Z^_`a-z|~]+$/.test(name) &&
+		!RESERVED_HEADERS.has(lowerName) &&
+		!lowerName.startsWith('proxy-') &&
+		!lowerName.startsWith('sec-') &&
+		!CREDENTIAL_HEADER_NAME.test(name) &&
+		typeof value === 'string' &&
+		value.length > 0 &&
+		value.length <= MAX_HEADER_VALUE_LENGTH &&
+		value === value.trim() &&
+		!/[\x00-\x1F\x7F]/.test(value) &&
+		!value.includes('${') &&
+		!/^(bearer|basic)\s/i.test(value)
+	);
 }
 
 function isHeaders(value: unknown): value is Readonly<Record<string, string>> {
@@ -283,7 +378,12 @@ function isHeaders(value: unknown): value is Readonly<Record<string, string>> {
 	}
 	const entries = Object.entries(value);
 	const names = new Set(entries.map(([name]) => name.toLowerCase()));
-	return entries.length > 0 && entries.length <= MAX_HEADERS && names.size === entries.length && entries.every(([name, header]) => isByokEndpointHeader(name, header));
+	return (
+		entries.length > 0 &&
+		entries.length <= MAX_HEADERS &&
+		names.size === entries.length &&
+		entries.every(([name, header]) => isByokEndpointHeader(name, header))
+	);
 }
 
 /** An http(s) URL with nothing the runtime would drop or send elsewhere: no credentials, query, or fragment. */
@@ -297,7 +397,15 @@ function isBaseUrl(value: string): boolean {
 	} catch {
 		return false;
 	}
-	return (url.protocol === 'https:' || url.protocol === 'http:') && !url.username && !url.password && !url.search && !url.hash && !value.includes('?') && !value.includes('#');
+	return (
+		(url.protocol === 'https:' || url.protocol === 'http:') &&
+		!url.username &&
+		!url.password &&
+		!url.search &&
+		!url.hash &&
+		!value.includes('?') &&
+		!value.includes('#')
+	);
 }
 
 function isWireApi(value: unknown): value is 'completions' | 'responses' {

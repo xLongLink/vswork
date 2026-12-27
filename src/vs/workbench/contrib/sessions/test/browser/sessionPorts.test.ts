@@ -12,14 +12,23 @@ import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/tes
 import { CHAT_SUBAGENT_RESOURCE_QUERY_PARAM } from '../../../../../platform/agentHost/common/agentHostSessionIdentity.js';
 import { IChatWidget, IChatWidgetService } from '../../../chat/browser/chat.js';
 import { FocusedChatSessionPortsService, SessionPortsService } from '../../browser/sessionPorts/sessionPortsService.js';
-import { ISessionPortItem, ISessionPorts, ISessionPortsProvider, SessionPortOperationResult, SessionPortsState } from '../../../../services/sessions/common/sessionPorts.js';
+import {
+	ISessionPortItem,
+	ISessionPorts,
+	ISessionPortsProvider,
+	SessionPortOperationResult,
+	SessionPortsState
+} from '../../../../services/sessions/common/sessionPorts.js';
 import { parseSessionPort } from '../../common/sessionPorts.js';
 
 class TestSessionPorts implements ISessionPorts {
 	readonly state = observableValue<SessionPortsState>(this, { kind: 'loading' });
 	readonly busy = constObservable(false);
 
-	constructor(readonly id: string, private readonly _calls: string[]) { }
+	constructor(
+		readonly id: string,
+		private readonly _calls: string[]
+	) {}
 
 	refresh(): void {
 		this._calls.push(`refresh ${this.id}`);
@@ -50,8 +59,24 @@ suite('SessionPortsService', () => {
 		const [first, second, third] = ['first', 'second', 'third'].map(name => URI.from({ scheme: 'test-session', path: `/${name}` }));
 		const current = observableValue<URI | undefined>('current', undefined);
 		const service = store.add(new SessionPortsService(current));
-		const preferred = service.registerProvider(testProvider(new Map([[first, machineA], [second, machineA]])));
-		store.add(service.registerProvider(testProvider(new Map([[first, machineB], [third, machineB]]))));
+		const preferred = service.registerProvider(
+			testProvider(
+				new Map([
+					[first, machineA],
+					[second, machineA]
+				])
+			)
+		);
+		store.add(
+			service.registerProvider(
+				testProvider(
+					new Map([
+						[first, machineB],
+						[third, machineB]
+					])
+				)
+			)
+		);
 		const step = (resource: URI | undefined) => {
 			current.set(resource, undefined);
 			return { calls: calls.splice(0), current: service.current.get()?.id };
@@ -68,17 +93,20 @@ suite('SessionPortsService', () => {
 		const noPorts = step(second);
 		const closed = step(undefined);
 
-		assert.deepStrictEqual({ noSession, opened, unchanged, sameMachine, otherMachine, reopened, fallback, noPorts, closed }, {
-			noSession: { calls: [], current: undefined },
-			opened: { calls: ['refresh machine-a'], current: 'machine-a' },
-			unchanged: { calls: [], current: 'machine-a' },
-			sameMachine: { calls: ['refresh machine-a'], current: 'machine-a' },
-			otherMachine: { calls: ['refresh machine-b'], current: 'machine-b' },
-			reopened: { calls: ['refresh machine-a'], current: 'machine-a' },
-			fallback: { calls: ['refresh machine-b'], current: 'machine-b' },
-			noPorts: { calls: [], current: undefined },
-			closed: { calls: [], current: undefined },
-		});
+		assert.deepStrictEqual(
+			{ noSession, opened, unchanged, sameMachine, otherMachine, reopened, fallback, noPorts, closed },
+			{
+				noSession: { calls: [], current: undefined },
+				opened: { calls: ['refresh machine-a'], current: 'machine-a' },
+				unchanged: { calls: [], current: 'machine-a' },
+				sameMachine: { calls: ['refresh machine-a'], current: 'machine-a' },
+				otherMachine: { calls: ['refresh machine-b'], current: 'machine-b' },
+				reopened: { calls: ['refresh machine-a'], current: 'machine-a' },
+				fallback: { calls: ['refresh machine-b'], current: 'machine-b' },
+				noPorts: { calls: [], current: undefined },
+				closed: { calls: [], current: undefined }
+			}
+		);
 	});
 
 	test('in an editor window, follows the session of the chat that last had focus', () => {
@@ -92,7 +120,7 @@ suite('SessionPortsService', () => {
 				const sessionResource = focused;
 				return sessionResource && upcastPartial<IChatWidget>({ viewModel: upcastPartial<NonNullable<IChatWidget['viewModel']>>({ sessionResource }) });
 			},
-			onDidChangeFocusedSession: focusedSessionChanged.event,
+			onDidChangeFocusedSession: focusedSessionChanged.event
 		});
 		const service = store.add(new FocusedChatSessionPortsService(chatWidgetService));
 		store.add(service.registerProvider(testProvider(new Map([[sandboxChat, sandbox]]))));
@@ -110,19 +138,25 @@ suite('SessionPortsService', () => {
 		const back = focus(sandboxChat);
 		const removed = focus(undefined);
 
-		assert.deepStrictEqual({ initial, opened, sameSession, subagent, otherChat, back, removed }, {
-			initial: { calls: [], current: undefined },
-			opened: { calls: ['refresh sandbox'], current: 'sandbox' },
-			sameSession: { calls: [], current: 'sandbox' },
-			subagent: { calls: [], current: 'sandbox' },
-			otherChat: { calls: [], current: undefined },
-			back: { calls: ['refresh sandbox'], current: 'sandbox' },
-			removed: { calls: [], current: undefined },
-		});
+		assert.deepStrictEqual(
+			{ initial, opened, sameSession, subagent, otherChat, back, removed },
+			{
+				initial: { calls: [], current: undefined },
+				opened: { calls: ['refresh sandbox'], current: 'sandbox' },
+				sameSession: { calls: [], current: 'sandbox' },
+				subagent: { calls: [], current: 'sandbox' },
+				otherChat: { calls: [], current: undefined },
+				back: { calls: ['refresh sandbox'], current: 'sandbox' },
+				removed: { calls: [], current: undefined }
+			}
+		);
 	});
 
 	test('parses a port that can be forwarded', () => {
 		const values = ['3030', ' 80 ', '1', '65535', '0', '65536', '-1', '30.5', '1e3', '080x', ''];
-		assert.deepStrictEqual(values.map(value => parseSessionPort(value)), [3030, 80, 1, 65535, undefined, undefined, undefined, undefined, undefined, undefined, undefined]);
+		assert.deepStrictEqual(
+			values.map(value => parseSessionPort(value)),
+			[3030, 80, 1, 65535, undefined, undefined, undefined, undefined, undefined, undefined, undefined]
+		);
 	});
 });

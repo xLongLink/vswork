@@ -28,7 +28,7 @@ export const SESSIONS_APPLICATION_BADGE_OPTIONS_SETTING = 'sessions.applicationB
 export const SESSIONS_APPLICATION_BADGE_OPTIONS_DEFAULT = {
 	inputNeeded: true,
 	unread: false,
-	ciFailing: false,
+	ciFailing: false
 };
 
 /**
@@ -36,7 +36,6 @@ export const SESSIONS_APPLICATION_BADGE_OPTIONS_DEFAULT = {
  * on the dock (macOS), launcher (Linux), or taskbar (Windows) application icon.
  */
 export class SessionsApplicationBadge extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.sessionsApplicationBadge';
 
 	/** Windows renders the taskbar overlay small, so draw at 2x for HiDPI. */
@@ -60,12 +59,16 @@ export class SessionsApplicationBadge extends Disposable implements IWorkbenchCo
 		@IConfigurationService private readonly _configurationService: IConfigurationService,
 		@IThemeService private readonly _themeService: IThemeService,
 		@ITelemetryService private readonly _telemetryService: ITelemetryService,
-		@IInstantiationService instantiationService: IInstantiationService,
+		@IInstantiationService instantiationService: IInstantiationService
 	) {
 		super();
 
 		this._enabled = observableConfigValue(SESSIONS_APPLICATION_BADGE_SETTING, SESSIONS_APPLICATION_BADGE_DEFAULT, this._configurationService);
-		const badgeOptions = observableConfigValue(SESSIONS_APPLICATION_BADGE_OPTIONS_SETTING, SESSIONS_APPLICATION_BADGE_OPTIONS_DEFAULT, this._configurationService);
+		const badgeOptions = observableConfigValue(
+			SESSIONS_APPLICATION_BADGE_OPTIONS_SETTING,
+			SESSIONS_APPLICATION_BADGE_OPTIONS_DEFAULT,
+			this._configurationService
+		);
 		this._blockedSessions = this._register(instantiationService.createInstance(BlockedSessions));
 
 		this._sessions = observableFromEvent(this, this._sessionsManagementService.onDidChangeSessions, () => this._sessionsManagementService.getSessions());
@@ -83,9 +86,11 @@ export class SessionsApplicationBadge extends Disposable implements IWorkbenchCo
 					continue;
 				}
 
-				if ((options.inputNeeded && session.status.read(reader) === SessionStatus.NeedsInput)
-					|| (options.unread && !session.isRead.read(reader) && session.status.read(reader) !== SessionStatus.InProgress)
-					|| ciFailingSessionIds?.has(session.sessionId)) {
+				if (
+					(options.inputNeeded && session.status.read(reader) === SessionStatus.NeedsInput) ||
+					(options.unread && !session.isRead.read(reader) && session.status.read(reader) !== SessionStatus.InProgress) ||
+					ciFailingSessionIds?.has(session.sessionId)
+				) {
 					count++;
 				}
 			}
@@ -93,20 +98,24 @@ export class SessionsApplicationBadge extends Disposable implements IWorkbenchCo
 			return count;
 		});
 
-		this._count = derived(this, reader => this._enabled.read(reader) ? this._eligibleCount.read(reader) : 0);
+		this._count = derived(this, reader => (this._enabled.read(reader) ? this._eligibleCount.read(reader) : 0));
 
-		this._register(autorun(reader => {
-			if (this._eligibleCount.read(reader) > 0) {
-				logSettingExperimentTrigger(this._telemetryService, SESSIONS_APPLICATION_BADGE_SETTING);
-			}
-		}));
+		this._register(
+			autorun(reader => {
+				if (this._eligibleCount.read(reader) > 0) {
+					logSettingExperimentTrigger(this._telemetryService, SESSIONS_APPLICATION_BADGE_SETTING);
+				}
+			})
+		);
 
-		this._register(autorun(reader => {
-			const count = this._count.read(reader);
+		this._register(
+			autorun(reader => {
+				const count = this._count.read(reader);
 
-			// The Windows overlay icon is drawn here, so it has to follow the theme
-			this._setBadge(count, isWindows ? this._colorTheme.read(reader) : undefined);
-		}));
+				// The Windows overlay icon is drawn here, so it has to follow the theme
+				this._setBadge(count, isWindows ? this._colorTheme.read(reader) : undefined);
+			})
+		);
 
 		// The badge is application wide on macOS and Linux, so it must not
 		// outlive this window.
@@ -121,9 +130,10 @@ export class SessionsApplicationBadge extends Disposable implements IWorkbenchCo
 
 		let badge: IApplicationBadge | undefined;
 		if (count > 0) {
-			const description = count === 1
-				? localize('sessions.applicationBadge.single', "1 session needs your attention")
-				: localize('sessions.applicationBadge.multiple', "{0} sessions need your attention", count);
+			const description =
+				count === 1
+					? localize('sessions.applicationBadge.single', '1 session needs your attention')
+					: localize('sessions.applicationBadge.multiple', '{0} sessions need your attention', count);
 
 			// Leave `iconDataURL` out entirely rather than setting it to
 			// `undefined`: the IPC serializes the badge as JSON, which drops

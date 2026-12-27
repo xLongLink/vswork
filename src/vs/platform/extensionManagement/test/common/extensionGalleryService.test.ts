@@ -27,11 +27,31 @@ import { IProductService } from '../../../product/common/productService.js';
 import { AuthInfo, Credentials, IRequestService } from '../../../request/common/request.js';
 import { InMemoryStorageService, IStorageService } from '../../../storage/common/storage.js';
 import { TelemetryConfiguration, TELEMETRY_SETTING_ID } from '../../../telemetry/common/telemetry.js';
-import { ExtensionBlockingOrigin, ExtensionBlockingScope, IDeprecationInfo, InstallOperation, StatisticType, WEB_EXTENSION_TAG } from '../../common/extensionManagement.js';
+import {
+	ExtensionBlockingOrigin,
+	ExtensionBlockingScope,
+	IDeprecationInfo,
+	InstallOperation,
+	StatisticType,
+	WEB_EXTENSION_TAG
+} from '../../common/extensionManagement.js';
 import { NullTelemetryService } from '../../../telemetry/common/telemetryUtils.js';
 import { AllowedExtensionsService } from '../../common/allowedExtensionsService.js';
-import { ExtensionGalleryManifestStatus, ExtensionGalleryResourceType, IExtensionGalleryManifest, IExtensionGalleryManifestService } from '../../common/extensionGalleryManifest.js';
-import { ExtensionGalleryServiceWithNoStorageService, IRawGalleryExtensionBlocking, IRawGalleryExtensionVersion, filterLatestExtensionVersionsForTargetPlatform, getBlockingInfo, getGalleryLinkTemplate, sortExtensionVersions } from '../../common/extensionGalleryService.js';
+import {
+	ExtensionGalleryManifestStatus,
+	ExtensionGalleryResourceType,
+	IExtensionGalleryManifest,
+	IExtensionGalleryManifestService
+} from '../../common/extensionGalleryManifest.js';
+import {
+	ExtensionGalleryServiceWithNoStorageService,
+	IRawGalleryExtensionBlocking,
+	IRawGalleryExtensionVersion,
+	filterLatestExtensionVersionsForTargetPlatform,
+	getBlockingInfo,
+	getGalleryLinkTemplate,
+	sortExtensionVersions
+} from '../../common/extensionGalleryService.js';
 
 class EnvironmentServiceMock extends mock<IEnvironmentService>() {
 	override readonly serviceMachineIdResource: URI;
@@ -51,7 +71,7 @@ class RecordingRequestService implements IRequestService {
 	readonly requests: { readonly type: string | undefined; readonly url: string | undefined }[] = [];
 	readonly authorizationHeaders: (string | string[] | undefined)[] = [];
 
-	constructor(private readonly response: (options: IRequestOptions) => IRequestContext) { }
+	constructor(private readonly response: (options: IRequestOptions) => IRequestContext) {}
 
 	async request(options: IRequestOptions, _token: CancellationToken): Promise<IRequestContext> {
 		this.requests.push({ type: options.type, url: options.url });
@@ -59,10 +79,18 @@ class RecordingRequestService implements IRequestService {
 		return this.response(options);
 	}
 
-	async resolveProxy(_url: string): Promise<string | undefined> { return undefined; }
-	async lookupAuthorization(_authInfo: AuthInfo): Promise<Credentials | undefined> { return undefined; }
-	async lookupKerberosAuthorization(_url: string): Promise<string | undefined> { return undefined; }
-	async loadCertificates(): Promise<string[]> { return []; }
+	async resolveProxy(_url: string): Promise<string | undefined> {
+		return undefined;
+	}
+	async lookupAuthorization(_authInfo: AuthInfo): Promise<Credentials | undefined> {
+		return undefined;
+	}
+	async lookupKerberosAuthorization(_url: string): Promise<string | undefined> {
+		return undefined;
+	}
+	async loadCertificates(): Promise<string[]> {
+		return [];
+	}
 }
 
 class TestLogService extends NullLogService {
@@ -76,19 +104,23 @@ class TestLogService extends NullLogService {
 function requestContext(statusCode: number, body: object): IRequestContext {
 	return {
 		res: { statusCode, headers: {} },
-		stream: bufferToStream(VSBuffer.fromString(JSON.stringify(body))),
+		stream: bufferToStream(VSBuffer.fromString(JSON.stringify(body)))
 	};
 }
 
 function galleryQueryResponse(extensions: object[], totalCount = extensions.length): object {
 	return {
-		results: [{
-			extensions,
-			resultMetadata: [{
-				metadataType: 'ResultCount',
-				metadataItems: [{ name: 'TotalCount', count: totalCount }]
-			}]
-		}]
+		results: [
+			{
+				extensions,
+				resultMetadata: [
+					{
+						metadataType: 'ResultCount',
+						metadataItems: [{ name: 'TotalCount', count: totalCount }]
+					}
+				]
+			}
+		]
 	};
 }
 
@@ -167,7 +199,11 @@ class TestExtensionGalleryManifestService implements IExtensionGalleryManifestSe
 
 suite('Extension Gallery Service', () => {
 	const disposables = ensureNoDisposablesAreLeakedInTestSuite();
-	let fileService: IFileService, environmentService: IEnvironmentService, storageService: IStorageService, productService: IProductService, configurationService: IConfigurationService;
+	let fileService: IFileService,
+		environmentService: IEnvironmentService,
+		storageService: IStorageService,
+		productService: IProductService,
+		configurationService: IConfigurationService;
 
 	setup(() => {
 		const serviceMachineIdResource = joinPath(URI.file('tests').with({ scheme: 'vscode-tests' }), 'machineid');
@@ -179,39 +215,83 @@ suite('Extension Gallery Service', () => {
 		productService = { _serviceBrand: undefined, ...product, enableTelemetry: true };
 	});
 
-	function createExtensionGalleryService(requestService: IRequestService, logService = new NullLogService(), manifestService = new TestExtensionGalleryManifestService()): ExtensionGalleryServiceWithNoStorageService {
+	function createExtensionGalleryService(
+		requestService: IRequestService,
+		logService = new NullLogService(),
+		manifestService = new TestExtensionGalleryManifestService()
+	): ExtensionGalleryServiceWithNoStorageService {
 		const allowedExtensionsService = disposables.add(new AllowedExtensionsService(productService, configurationService));
-		return new ExtensionGalleryServiceWithNoStorageService(requestService, logService, environmentService, NullTelemetryService, fileService, productService, configurationService, allowedExtensionsService, manifestService);
+		return new ExtensionGalleryServiceWithNoStorageService(
+			requestService,
+			logService,
+			environmentService,
+			NullTelemetryService,
+			fileService,
+			productService,
+			configurationService,
+			allowedExtensionsService,
+			manifestService
+		);
 	}
 
 	for (const { name, deprecation, expected } of [
 		{ name: 'absent', deprecation: undefined, expected: undefined },
 		{ name: 'null', deprecation: null, expected: undefined },
 		{ name: 'plain', deprecation: {}, expected: { source: 'marketplace', extension: undefined, additionalInfo: undefined } },
-		{ name: 'message', deprecation: { customMessage: '**Retired**' }, expected: { source: 'marketplace', extension: undefined, additionalInfo: '**Retired**' } },
+		{
+			name: 'message',
+			deprecation: { customMessage: '**Retired**' },
+			expected: { source: 'marketplace', extension: undefined, additionalInfo: '**Retired**' }
+		},
 		{ name: 'null message', deprecation: { customMessage: null }, expected: { source: 'marketplace', extension: undefined, additionalInfo: undefined } },
 		{ name: 'numeric message', deprecation: { customMessage: 42 }, expected: { source: 'marketplace', extension: undefined, additionalInfo: undefined } },
-		{ name: 'object message with replacement', deprecation: { customMessage: { value: 'Retired' }, replacementExtension: { name: 'other.replacement', displayName: 'Replacement' } }, expected: { source: 'marketplace', extension: { id: 'other.replacement', displayName: 'Replacement' }, additionalInfo: undefined } },
-		{ name: 'replacement and message', deprecation: { replacementExtension: { name: 'other.replacement', displayName: 'Replacement' }, customMessage: 'Please switch' }, expected: { source: 'marketplace', extension: { id: 'other.replacement', displayName: 'Replacement' }, additionalInfo: 'Please switch' } },
-		{ name: 'replacement without display name', deprecation: { replacementExtension: { name: 'other.replacement' } }, expected: { source: 'marketplace', extension: { id: 'other.replacement', displayName: 'other.replacement' }, additionalInfo: undefined } },
-		{ name: 'invalid replacement', deprecation: { replacementExtension: { name: 'invalid' }, customMessage: 'Retired' }, expected: { source: 'marketplace', extension: undefined, additionalInfo: 'Retired' } },
+		{
+			name: 'object message with replacement',
+			deprecation: { customMessage: { value: 'Retired' }, replacementExtension: { name: 'other.replacement', displayName: 'Replacement' } },
+			expected: { source: 'marketplace', extension: { id: 'other.replacement', displayName: 'Replacement' }, additionalInfo: undefined }
+		},
+		{
+			name: 'replacement and message',
+			deprecation: { replacementExtension: { name: 'other.replacement', displayName: 'Replacement' }, customMessage: 'Please switch' },
+			expected: { source: 'marketplace', extension: { id: 'other.replacement', displayName: 'Replacement' }, additionalInfo: 'Please switch' }
+		},
+		{
+			name: 'replacement without display name',
+			deprecation: { replacementExtension: { name: 'other.replacement' } },
+			expected: { source: 'marketplace', extension: { id: 'other.replacement', displayName: 'other.replacement' }, additionalInfo: undefined }
+		},
+		{
+			name: 'invalid replacement',
+			deprecation: { replacementExtension: { name: 'invalid' }, customMessage: 'Retired' },
+			expected: { source: 'marketplace', extension: undefined, additionalInfo: 'Retired' }
+		}
 	] satisfies { name: string; deprecation: object | null | undefined; expected: IDeprecationInfo | undefined }[]) {
 		for (const route of ['query', 'latest', 'version'] as const) {
 			test(`Marketplace deprecation ${name} through ${route}`, async () => {
 				const raw = { ...rawLatestExtension(), tags: [WEB_EXTENSION_TAG], deprecation };
 				const requestService = new RecordingRequestService(options => requestContext(200, options.type === 'POST' ? galleryQueryResponse([raw]) : raw));
 				const galleryService = createExtensionGalleryService(requestService);
-				const extensions = route === 'query'
-					? (await galleryService.query({ text: 'extension' }, CancellationToken.None)).firstPage
-					: await galleryService.getExtensions([{ id: 'publisher.extension', uuid: 'extension-uuid', ...(route === 'version' ? { version: '1.0.0' } : {}) }], CancellationToken.None);
-				assert.deepStrictEqual({ records: extensions.map(e => e.deprecationInfo), requests: requestService.requests.length }, { records: [expected], requests: 1 });
+				const extensions =
+					route === 'query'
+						? (await galleryService.query({ text: 'extension' }, CancellationToken.None)).firstPage
+						: await galleryService.getExtensions(
+								[{ id: 'publisher.extension', uuid: 'extension-uuid', ...(route === 'version' ? { version: '1.0.0' } : {}) }],
+								CancellationToken.None
+							);
+				assert.deepStrictEqual(
+					{ records: extensions.map(e => e.deprecationInfo), requests: requestService.requests.length },
+					{ records: [expected], requests: 1 }
+				);
 			});
 		}
 	}
 
 	test('deprecated flag alone does not bypass deprecation fallback', async () => {
 		const requestService = new RecordingRequestService(() => requestContext(200, { ...rawLatestExtension(), flags: 'deprecated' }));
-		const [extension] = await createExtensionGalleryService(requestService).getExtensions([{ id: 'publisher.extension', uuid: 'extension-uuid' }], CancellationToken.None);
+		const [extension] = await createExtensionGalleryService(requestService).getExtensions(
+			[{ id: 'publisher.extension', uuid: 'extension-uuid' }],
+			CancellationToken.None
+		);
 		assert.strictEqual(extension.deprecationInfo, undefined);
 	});
 
@@ -220,15 +300,21 @@ suite('Extension Gallery Service', () => {
 		const requestService = new RecordingRequestService(options => {
 			const query: { filters: { pageNumber: number }[]; flags: number } = JSON.parse(options.data!);
 			flags.push(query.flags);
-			return requestContext(200, galleryQueryResponse([{ ...rawLatestExtension(), deprecation: { customMessage: `Page ${query.filters[0].pageNumber}` } }], 2));
+			return requestContext(
+				200,
+				galleryQueryResponse([{ ...rawLatestExtension(), deprecation: { customMessage: `Page ${query.filters[0].pageNumber}` } }], 2)
+			);
 		});
 		const pager = await createExtensionGalleryService(requestService).query({ text: 'extension', pageSize: 1 }, CancellationToken.None);
 		const secondPage = await pager.getPage(1, CancellationToken.None);
-		assert.deepStrictEqual({
-			messages: [...pager.firstPage, ...secondPage].map(extension => extension.deprecationInfo?.additionalInfo),
-			requests: requestService.requests.length,
-			sameFlags: flags[0] === flags[1]
-		}, { messages: ['Page 1', 'Page 2'], requests: 2, sameFlags: true });
+		assert.deepStrictEqual(
+			{
+				messages: [...pager.firstPage, ...secondPage].map(extension => extension.deprecationInfo?.additionalInfo),
+				requests: requestService.requests.length,
+				sameFlags: flags[0] === flags[1]
+			},
+			{ messages: ['Page 1', 'Page 2'], requests: 2, sameFlags: true }
+		);
 	});
 
 	test('Marketplace metadata does not alter legacy control normalization or operational migrations', async () => {
@@ -236,50 +322,83 @@ suite('Extension Gallery Service', () => {
 			...productService,
 			extensionsGallery: { ...productService.extensionsGallery!, controlUrl: 'https://marketplace.test/control' }
 		};
-		const requestService = new RecordingRequestService(options => requestContext(200, options.url === 'https://marketplace.test/control' ? {
-			malicious: [],
-			deprecated: { 'Publisher.Extension': true },
-			migrateToPreRelease: { 'Publisher.Old': { id: 'publisher.new', displayName: 'New', migrateStorage: true } }
-		} : { ...rawLatestExtension(), deprecation: { replacementExtension: { name: 'publisher.other', displayName: 'Other' } } }));
+		const requestService = new RecordingRequestService(options =>
+			requestContext(
+				200,
+				options.url === 'https://marketplace.test/control'
+					? {
+							malicious: [],
+							deprecated: { 'Publisher.Extension': true },
+							migrateToPreRelease: { 'Publisher.Old': { id: 'publisher.new', displayName: 'New', migrateStorage: true } }
+						}
+					: { ...rawLatestExtension(), deprecation: { replacementExtension: { name: 'publisher.other', displayName: 'Other' } } }
+			)
+		);
 		const service = createExtensionGalleryService(requestService);
 		await service.getExtensions([{ id: 'publisher.extension', uuid: 'extension-uuid' }], CancellationToken.None);
 		const report = await service.getExtensionsControlManifest();
-		assert.deepStrictEqual({
-			ordinary: report.deprecated['publisher.extension'],
-			migration: report.deprecated['publisher.old'],
-			copilotMigration: report.deprecated[productService.defaultChatAgent.extensionId.toLowerCase()]?.extension?.autoMigrate
-		}, {
-			ordinary: {},
-			migration: { disallowInstall: true, extension: { id: 'publisher.new', displayName: 'New', autoMigrate: { storage: true }, preRelease: true } },
-			copilotMigration: { storage: false, donotDisable: true }
-		});
+		assert.deepStrictEqual(
+			{
+				ordinary: report.deprecated['publisher.extension'],
+				migration: report.deprecated['publisher.old'],
+				copilotMigration: report.deprecated[productService.defaultChatAgent.extensionId.toLowerCase()]?.extension?.autoMigrate
+			},
+			{
+				ordinary: {},
+				migration: { disallowInstall: true, extension: { id: 'publisher.new', displayName: 'New', autoMigrate: { storage: true }, preRelease: true } },
+				copilotMigration: { storage: false, donotDisable: true }
+			}
+		);
 	});
 
 	test('marketplace machine id', async () => {
-		const headers = await resolveMarketplaceHeaders(product.version, productService, environmentService, configurationService, fileService, storageService, NullTelemetryService);
+		const headers = await resolveMarketplaceHeaders(
+			product.version,
+			productService,
+			environmentService,
+			configurationService,
+			fileService,
+			storageService,
+			NullTelemetryService
+		);
 		assert.ok(headers['X-Market-User-Id']);
 		assert.ok(isUUID(headers['X-Market-User-Id']));
-		const headers2 = await resolveMarketplaceHeaders(product.version, productService, environmentService, configurationService, fileService, storageService, NullTelemetryService);
+		const headers2 = await resolveMarketplaceHeaders(
+			product.version,
+			productService,
+			environmentService,
+			configurationService,
+			fileService,
+			storageService,
+			NullTelemetryService
+		);
 		assert.strictEqual(headers['X-Market-User-Id'], headers2['X-Market-User-Id']);
 	});
 
 	test('getExtensions uses query API for extension info without uuid', async () => {
-		const requestService = new RecordingRequestService(options => options.type === 'POST' ? requestContext(200, galleryQueryResponse([])) : requestContext(404, {}));
+		const requestService = new RecordingRequestService(options =>
+			options.type === 'POST' ? requestContext(200, galleryQueryResponse([])) : requestContext(404, {})
+		);
 		const galleryService = createExtensionGalleryService(requestService);
 
 		const extensions = await galleryService.getExtensions([{ id: 'ms-vscode.visualization-runner' }], CancellationToken.None);
 
-		assert.deepStrictEqual({
-			requests: requestService.requests,
-			extensions: extensions.map(extension => extension.identifier.id)
-		}, {
-			requests: [{ type: 'POST', url: queryServiceUri }],
-			extensions: []
-		});
+		assert.deepStrictEqual(
+			{
+				requests: requestService.requests,
+				extensions: extensions.map(extension => extension.identifier.id)
+			},
+			{
+				requests: [{ type: 'POST', url: queryServiceUri }],
+				extensions: []
+			}
+		);
 	});
 
 	test('getExtensions authenticates a same-origin query API', async () => {
-		const requestService = new RecordingRequestService(options => options.type === 'POST' ? requestContext(200, galleryQueryResponse([])) : requestContext(404, {}));
+		const requestService = new RecordingRequestService(options =>
+			options.type === 'POST' ? requestContext(200, galleryQueryResponse([])) : requestContext(404, {})
+		);
 		const manifestService = new TestExtensionGalleryManifestService();
 		manifestService.setAuthorization('resource-token', 'https://marketplace.test');
 		const galleryService = createExtensionGalleryService(requestService, new NullLogService(), manifestService);
@@ -291,7 +410,7 @@ suite('Extension Gallery Service', () => {
 
 	for (const [primaryOrigin, fallbackOrigin, expectedHeaders] of [
 		['https://marketplace.test', 'https://public.test', ['Bearer resource-token', undefined]],
-		['https://public.test', 'https://marketplace.test', [undefined, 'Bearer resource-token']],
+		['https://public.test', 'https://marketplace.test', [undefined, 'Bearer resource-token']]
 	] as const) {
 		test(`asset fallback scopes authorization from ${primaryOrigin} to ${fallbackOrigin}`, async () => {
 			const requestService = new RecordingRequestService(options => {
@@ -305,10 +424,13 @@ suite('Extension Gallery Service', () => {
 			const galleryService = createExtensionGalleryService(requestService, new NullLogService(), manifestService);
 			const [extension] = await galleryService.getExtensions([{ id: 'publisher.extension', uuid: 'extension-uuid' }], CancellationToken.None);
 
-			await galleryService.getReadme({
-				...extension,
-				assets: { ...extension.assets, readme: { uri: `${primaryOrigin}/readme`, fallbackUri: `${fallbackOrigin}/readme` } },
-			}, CancellationToken.None);
+			await galleryService.getReadme(
+				{
+					...extension,
+					assets: { ...extension.assets, readme: { uri: `${primaryOrigin}/readme`, fallbackUri: `${fallbackOrigin}/readme` } }
+				},
+				CancellationToken.None
+			);
 
 			assert.deepStrictEqual(requestService.authorizationHeaders, ['Bearer resource-token', ...expectedHeaders]);
 		});
@@ -328,25 +450,32 @@ suite('Extension Gallery Service', () => {
 		const galleryService = createExtensionGalleryService(requestService, new NullLogService(), manifestService);
 		const [extension] = await galleryService.getExtensions([{ id: 'publisher.extension', uuid: 'extension-uuid' }], CancellationToken.None);
 
-		await galleryService.download({
-			...extension,
-			queryContext: { 'X-Market-Search-Activity-Id': 'activity-id' },
-			assets: { ...extension.assets, download: { uri: 'https://marketplace.test/vsix', fallbackUri: 'https://public.test/vsix' } },
-		}, joinPath(environmentService.serviceMachineIdResource, '..', 'extension.vsix'), InstallOperation.Install);
+		await galleryService.download(
+			{
+				...extension,
+				queryContext: { 'X-Market-Search-Activity-Id': 'activity-id' },
+				assets: { ...extension.assets, download: { uri: 'https://marketplace.test/vsix', fallbackUri: 'https://public.test/vsix' } }
+			},
+			joinPath(environmentService.serviceMachineIdResource, '..', 'extension.vsix'),
+			InstallOperation.Install
+		);
 
-		assert.deepStrictEqual(downloadHeaders.map(headers => ({
-			authorization: headers?.Authorization,
-			activityId: headers?.['X-Market-Search-Activity-Id'],
-			clientId: headers?.['X-Market-Client-Id'],
-		})), [
-			{ authorization: 'Bearer resource-token', activityId: 'activity-id', clientId: `VSCode ${productService.version}` },
-			{ authorization: undefined, activityId: 'activity-id', clientId: `VSCode ${productService.version}` },
-		]);
+		assert.deepStrictEqual(
+			downloadHeaders.map(headers => ({
+				authorization: headers?.Authorization,
+				activityId: headers?.['X-Market-Search-Activity-Id'],
+				clientId: headers?.['X-Market-Client-Id']
+			})),
+			[
+				{ authorization: 'Bearer resource-token', activityId: 'activity-id', clientId: `VSCode ${productService.version}` },
+				{ authorization: undefined, activityId: 'activity-id', clientId: `VSCode ${productService.version}` }
+			]
+		);
 	});
 
 	for (const [origin, expectedAuthorization] of [
 		['https://marketplace.test', 'Bearer resource-token'],
-		['https://public.test', undefined],
+		['https://public.test', undefined]
 	] as const) {
 		test(`control manifest scopes authorization to ${origin}`, async () => {
 			productService = {
@@ -356,8 +485,8 @@ suite('Extension Gallery Service', () => {
 					controlUrl: `${origin}/control`,
 					extensionUrlTemplate: '',
 					resourceUrlTemplate: '',
-					nlsBaseUrl: '',
-				},
+					nlsBaseUrl: ''
+				}
 			};
 			const requestService = new RecordingRequestService(() => requestContext(200, { malicious: [] }));
 			const manifestService = new TestExtensionGalleryManifestService();
@@ -386,35 +515,45 @@ suite('Extension Gallery Service', () => {
 	}
 
 	test('getExtensions uses latest resource API for extension info with uuid', async () => {
-		const requestService = new RecordingRequestService(options => options.type === 'GET' ? requestContext(200, rawLatestExtension()) : requestContext(200, galleryQueryResponse([])));
+		const requestService = new RecordingRequestService(options =>
+			options.type === 'GET' ? requestContext(200, rawLatestExtension()) : requestContext(200, galleryQueryResponse([]))
+		);
 		const galleryService = createExtensionGalleryService(requestService);
 
 		const extensions = await galleryService.getExtensions([{ id: 'publisher.extension', uuid: 'extension-uuid' }], CancellationToken.None);
 
-		assert.deepStrictEqual({
-			requests: requestService.requests,
-			extensions: extensions.map(extension => ({ id: extension.identifier.id, uuid: extension.identifier.uuid, version: extension.version }))
-		}, {
-			requests: [{ type: 'GET', url: 'https://marketplace.test/_apis/public/gallery/publishers/publisher/extensions/extension/latest' }],
-			extensions: [{ id: 'publisher.extension', uuid: 'extension-uuid', version: '1.0.0' }]
-		});
+		assert.deepStrictEqual(
+			{
+				requests: requestService.requests,
+				extensions: extensions.map(extension => ({ id: extension.identifier.id, uuid: extension.identifier.uuid, version: extension.version }))
+			},
+			{
+				requests: [{ type: 'GET', url: 'https://marketplace.test/_apis/public/gallery/publishers/publisher/extensions/extension/latest' }],
+				extensions: [{ id: 'publisher.extension', uuid: 'extension-uuid', version: '1.0.0' }]
+			}
+		);
 	});
 
 	test('getCompatibleExtension does not query all versions for an extension-level block', async () => {
 		const rawExtension = { ...rawLatestExtension(), flags: 'blocked', blocking: { origin: 'policy' } };
-		const requestService = new RecordingRequestService(options => options.type === 'GET' ? requestContext(200, rawExtension) : requestContext(200, galleryQueryResponse([])));
+		const requestService = new RecordingRequestService(options =>
+			options.type === 'GET' ? requestContext(200, rawExtension) : requestContext(200, galleryQueryResponse([]))
+		);
 		const galleryService = createExtensionGalleryService(requestService);
 		const [extension] = await galleryService.getExtensions([{ id: 'publisher.extension', uuid: 'extension-uuid' }], CancellationToken.None);
 
 		const compatibleExtension = await galleryService.getCompatibleExtension(extension, false, TargetPlatform.UNIVERSAL);
 
-		assert.deepStrictEqual({
-			requests: requestService.requests,
-			blockingInfo: compatibleExtension?.blockingInfo,
-		}, {
-			requests: [{ type: 'GET', url: 'https://marketplace.test/_apis/public/gallery/publishers/publisher/extensions/extension/latest' }],
-			blockingInfo: { origin: ExtensionBlockingOrigin.Policy, scope: ExtensionBlockingScope.Extension },
-		});
+		assert.deepStrictEqual(
+			{
+				requests: requestService.requests,
+				blockingInfo: compatibleExtension?.blockingInfo
+			},
+			{
+				requests: [{ type: 'GET', url: 'https://marketplace.test/_apis/public/gallery/publishers/publisher/extensions/extension/latest' }],
+				blockingInfo: { origin: ExtensionBlockingOrigin.Policy, scope: ExtensionBlockingScope.Extension }
+			}
+		);
 	});
 
 	test('getExtensions falls back to query API when latest resource response omits files', async () => {
@@ -423,33 +562,43 @@ suite('Extension Gallery Service', () => {
 			...rawExtension,
 			versions: rawExtension.versions.map(version => ({ ...version, files: undefined }))
 		};
-		const requestService = new RecordingRequestService(options => options.type === 'GET' ? requestContext(200, invalidLatestExtension) : requestContext(200, galleryQueryResponse([rawExtension])));
+		const requestService = new RecordingRequestService(options =>
+			options.type === 'GET' ? requestContext(200, invalidLatestExtension) : requestContext(200, galleryQueryResponse([rawExtension]))
+		);
 		const logService = new TestLogService();
 		const galleryService = createExtensionGalleryService(requestService, logService);
 
 		const extensions = await galleryService.getExtensions([{ id: 'publisher.extension', uuid: 'extension-uuid' }], CancellationToken.None);
 
-		assert.deepStrictEqual({
-			requests: requestService.requests,
-			extensions: extensions.map(extension => ({ id: extension.identifier.id, uuid: extension.identifier.uuid, version: extension.version })),
-			errors: logService.errors
-		}, {
-			requests: [
-				{ type: 'GET', url: 'https://marketplace.test/_apis/public/gallery/publishers/publisher/extensions/extension/latest' },
-				{ type: 'POST', url: queryServiceUri }
-			],
-			extensions: [{ id: 'publisher.extension', uuid: 'extension-uuid', version: '1.0.0' }],
-			errors: []
-		});
+		assert.deepStrictEqual(
+			{
+				requests: requestService.requests,
+				extensions: extensions.map(extension => ({ id: extension.identifier.id, uuid: extension.identifier.uuid, version: extension.version })),
+				errors: logService.errors
+			},
+			{
+				requests: [
+					{ type: 'GET', url: 'https://marketplace.test/_apis/public/gallery/publishers/publisher/extensions/extension/latest' },
+					{ type: 'POST', url: queryServiceUri }
+				],
+				extensions: [{ id: 'publisher.extension', uuid: 'extension-uuid', version: '1.0.0' }],
+				errors: []
+			}
+		);
 	});
 
 	test('getExtensions skips a blocked latest version in display queries', async () => {
 		let request = 0;
-		const requestService = new RecordingRequestService(() => requestContext(200, galleryQueryResponse([
-			request++ === 0
-				? rawLatestExtension([rawVersion('2.0.0', 'blocked')])
-				: rawLatestExtension([rawVersion('2.0.0', 'blocked'), rawVersion('1.0.0')])
-		])));
+		const requestService = new RecordingRequestService(() =>
+			requestContext(
+				200,
+				galleryQueryResponse([
+					request++ === 0
+						? rawLatestExtension([rawVersion('2.0.0', 'blocked')])
+						: rawLatestExtension([rawVersion('2.0.0', 'blocked'), rawVersion('1.0.0')])
+				])
+			)
+		);
 		const galleryService = createExtensionGalleryService(requestService);
 
 		const extensions = await galleryService.getExtensions(
@@ -458,39 +607,50 @@ suite('Extension Gallery Service', () => {
 			CancellationToken.None
 		);
 
-		assert.deepStrictEqual({
-			extensions: extensions.map(extension => ({ version: extension.version, blockingInfo: extension.blockingInfo })),
-			requests: requestService.requests
-		}, {
-			extensions: [{ version: '1.0.0', blockingInfo: undefined }],
-			requests: [
-				{ type: 'POST', url: queryServiceUri },
-				{ type: 'POST', url: queryServiceUri }
-			]
-		});
+		assert.deepStrictEqual(
+			{
+				extensions: extensions.map(extension => ({ version: extension.version, blockingInfo: extension.blockingInfo })),
+				requests: requestService.requests
+			},
+			{
+				extensions: [{ version: '1.0.0', blockingInfo: undefined }],
+				requests: [
+					{ type: 'POST', url: queryServiceUri },
+					{ type: 'POST', url: queryServiceUri }
+				]
+			}
+		);
 	});
 
 	test('getExtensions fallback skips a blocked latest version', async () => {
 		let request = 0;
-		const requestService = new RecordingRequestService(() => requestContext(200, galleryQueryResponse([
-			request++ === 0
-				? rawLatestExtension([rawVersion('2.0.0', 'blocked', true)])
-				: rawLatestExtension([rawVersion('2.0.0', 'blocked', true), rawVersion('1.0.0', undefined, true)])
-		])));
+		const requestService = new RecordingRequestService(() =>
+			requestContext(
+				200,
+				galleryQueryResponse([
+					request++ === 0
+						? rawLatestExtension([rawVersion('2.0.0', 'blocked', true)])
+						: rawLatestExtension([rawVersion('2.0.0', 'blocked', true), rawVersion('1.0.0', undefined, true)])
+				])
+			)
+		);
 		const galleryService = createExtensionGalleryService(requestService);
 
 		const extensions = await galleryService.getExtensions([{ id: 'publisher.extension' }], CancellationToken.None);
 
-		assert.deepStrictEqual({
-			versions: extensions.map(extension => extension.version),
-			requests: requestService.requests
-		}, {
-			versions: ['1.0.0'],
-			requests: [
-				{ type: 'POST', url: queryServiceUri },
-				{ type: 'POST', url: queryServiceUri }
-			]
-		});
+		assert.deepStrictEqual(
+			{
+				versions: extensions.map(extension => extension.version),
+				requests: requestService.requests
+			},
+			{
+				versions: ['1.0.0'],
+				requests: [
+					{ type: 'POST', url: queryServiceUri },
+					{ type: 'POST', url: queryServiceUri }
+				]
+			}
+		);
 	});
 
 	test('getExtensions skips a blocked latest version in compatible queries', async () => {
@@ -521,16 +681,19 @@ suite('Extension Gallery Service', () => {
 			CancellationToken.None
 		);
 
-		assert.deepStrictEqual({
-			extensions,
-			requests: requestService.requests
-		}, {
-			extensions: [],
-			requests: [
-				{ type: 'POST', url: queryServiceUri },
-				{ type: 'POST', url: queryServiceUri }
-			]
-		});
+		assert.deepStrictEqual(
+			{
+				extensions,
+				requests: requestService.requests
+			},
+			{
+				extensions: [],
+				requests: [
+					{ type: 'POST', url: queryServiceUri },
+					{ type: 'POST', url: queryServiceUri }
+				]
+			}
+		);
 	});
 
 	test('getExtensions returns no result for an explicitly requested blocked version', async () => {
@@ -593,21 +756,41 @@ suite('Extension Gallery Service', () => {
 	});
 
 	test('sorting multiple extension versions with target platforms - 1', async () => {
-		const actual = [aExtensionVersion('1.2.4', TargetPlatform.DARWIN_ARM64), aExtensionVersion('1.2.4', TargetPlatform.WIN32_ARM64), aExtensionVersion('1.2.4', TargetPlatform.LINUX_ARM64), aExtensionVersion('1.1.3'), aExtensionVersion('1.1.2'), aExtensionVersion('1.1.1')];
+		const actual = [
+			aExtensionVersion('1.2.4', TargetPlatform.DARWIN_ARM64),
+			aExtensionVersion('1.2.4', TargetPlatform.WIN32_ARM64),
+			aExtensionVersion('1.2.4', TargetPlatform.LINUX_ARM64),
+			aExtensionVersion('1.1.3'),
+			aExtensionVersion('1.1.2'),
+			aExtensionVersion('1.1.1')
+		];
 		const expected = [actual[1], actual[0], actual[2], actual[3], actual[4], actual[5]];
 		sortExtensionVersions(actual, TargetPlatform.WIN32_ARM64);
 		assert.deepStrictEqual(actual, expected);
 	});
 
 	test('sorting multiple extension versions with target platforms - 2', async () => {
-		const actual = [aExtensionVersion('1.2.4'), aExtensionVersion('1.2.3', TargetPlatform.DARWIN_ARM64), aExtensionVersion('1.2.3', TargetPlatform.WIN32_ARM64), aExtensionVersion('1.2.3', TargetPlatform.LINUX_ARM64), aExtensionVersion('1.1.2'), aExtensionVersion('1.1.1')];
+		const actual = [
+			aExtensionVersion('1.2.4'),
+			aExtensionVersion('1.2.3', TargetPlatform.DARWIN_ARM64),
+			aExtensionVersion('1.2.3', TargetPlatform.WIN32_ARM64),
+			aExtensionVersion('1.2.3', TargetPlatform.LINUX_ARM64),
+			aExtensionVersion('1.1.2'),
+			aExtensionVersion('1.1.1')
+		];
 		const expected = [actual[0], actual[3], actual[1], actual[2], actual[4], actual[5]];
 		sortExtensionVersions(actual, TargetPlatform.LINUX_ARM64);
 		assert.deepStrictEqual(actual, expected);
 	});
 
 	test('sorting multiple extension versions with target platforms - 3', async () => {
-		const actual = [aExtensionVersion('1.2.4'), aExtensionVersion('1.1.2'), aExtensionVersion('1.1.1'), aExtensionVersion('1.0.0', TargetPlatform.DARWIN_ARM64), aExtensionVersion('1.0.0', TargetPlatform.WIN32_ARM64)];
+		const actual = [
+			aExtensionVersion('1.2.4'),
+			aExtensionVersion('1.1.2'),
+			aExtensionVersion('1.1.1'),
+			aExtensionVersion('1.0.0', TargetPlatform.DARWIN_ARM64),
+			aExtensionVersion('1.0.0', TargetPlatform.WIN32_ARM64)
+		];
 		const expected = [actual[0], actual[1], actual[2], actual[4], actual[3]];
 		sortExtensionVersions(actual, TargetPlatform.WIN32_ARM64);
 		assert.deepStrictEqual(actual, expected);
@@ -626,7 +809,6 @@ suite('Extension Gallery Service', () => {
 	}
 
 	suite('filterLatestExtensionVersionsForTargetPlatform', () => {
-
 		test('should return empty array for empty input', () => {
 			const result = filterLatestExtensionVersionsForTargetPlatform([], TargetPlatform.WIN32_X64, [TargetPlatform.WIN32_X64]);
 			assert.deepStrictEqual(result, []);
@@ -683,7 +865,6 @@ suite('Extension Gallery Service', () => {
 			assert.ok(result.includes(version3)); // Non-compatible, included
 		});
 
-
 		test('should handle versions without target platform (UNDEFINED)', () => {
 			const version1 = aExtensionVersion('1.0.0'); // No target platform specified
 			const version2 = aExtensionVersion('0.9.0'); // No target platform specified
@@ -723,7 +904,7 @@ suite('Extension Gallery Service', () => {
 				aPreReleaseExtensionVersion('2.1.0', TargetPlatform.WIN32_X64),
 				aPreReleaseExtensionVersion('2.1.0', TargetPlatform.LINUX_X64),
 				aExtensionVersion('2.0.0'), // No platform specified
-				aPreReleaseExtensionVersion('2.1.0'), // Pre-release, no platform specified
+				aPreReleaseExtensionVersion('2.1.0') // Pre-release, no platform specified
 			];
 			const allTargetPlatforms = [TargetPlatform.WIN32_X64, TargetPlatform.DARWIN_X64, TargetPlatform.LINUX_X64];
 
@@ -746,7 +927,7 @@ suite('Extension Gallery Service', () => {
 			// Test how UNDEFINED platform interacts with specific platforms
 			const versions = [
 				aExtensionVersion('1.0.0', TargetPlatform.WIN32_X64),
-				aExtensionVersion('1.0.0'), // UNDEFINED platform - compatible with all
+				aExtensionVersion('1.0.0') // UNDEFINED platform - compatible with all
 			];
 			const allTargetPlatforms = [TargetPlatform.WIN32_X64, TargetPlatform.DARWIN_X64];
 
@@ -793,9 +974,9 @@ suite('Extension Gallery Service', () => {
 		test('should handle multiple specific platforms vs universal platform with version differences', () => {
 			// Complex scenario with multiple platforms and universal compatibility
 			const versions = [
-				aExtensionVersion('2.0.0', TargetPlatform.WIN32_X64),    // Highest version, specific platform
-				aExtensionVersion('1.9.0', TargetPlatform.DARWIN_X64),  // Lower version, different specific platform
-				aExtensionVersion('1.8.0'),                             // Lowest version, universal platform
+				aExtensionVersion('2.0.0', TargetPlatform.WIN32_X64), // Highest version, specific platform
+				aExtensionVersion('1.9.0', TargetPlatform.DARWIN_X64), // Lower version, different specific platform
+				aExtensionVersion('1.8.0') // Lowest version, universal platform
 			];
 			const allTargetPlatforms = [TargetPlatform.WIN32_X64, TargetPlatform.DARWIN_X64, TargetPlatform.LINUX_X64];
 
@@ -945,10 +1126,10 @@ suite('Extension Gallery Service', () => {
 			// 0.6.0 - release, linux-x64
 			// 0.5.1 - pre-release, linux-x64
 			const versions = [
-				aPreReleaseExtensionVersion('0.15.0'),                              // pre-release, universal (highest version)
-				aExtensionVersion('0.14.0'),                                        // release, universal
-				aExtensionVersion('0.6.0', TargetPlatform.LINUX_X64),               // release, linux-x64
-				aPreReleaseExtensionVersion('0.5.1', TargetPlatform.LINUX_X64),     // pre-release, linux-x64 (lowest version)
+				aPreReleaseExtensionVersion('0.15.0'), // pre-release, universal (highest version)
+				aExtensionVersion('0.14.0'), // release, universal
+				aExtensionVersion('0.6.0', TargetPlatform.LINUX_X64), // release, linux-x64
+				aPreReleaseExtensionVersion('0.5.1', TargetPlatform.LINUX_X64) // pre-release, linux-x64 (lowest version)
 			];
 			const allTargetPlatforms = [TargetPlatform.LINUX_X64];
 
@@ -962,11 +1143,9 @@ suite('Extension Gallery Service', () => {
 			assert.ok(result.includes(versions[0])); // 0.15.0 universal (pre-release)
 			assert.ok(result.includes(versions[1])); // 0.14.0 universal (release)
 		});
-
 	});
 
 	suite('getBlockingInfo', () => {
-
 		const notBlocked = { flags: 'public, validated' };
 
 		test('absent flag and object is not blocked', () => {
@@ -976,44 +1155,47 @@ suite('Extension Gallery Service', () => {
 		test('extension flag without object is blocked', () => {
 			assert.deepStrictEqual(getBlockingInfo({ flags: 'public, validated, blocked' }, {}), {
 				origin: ExtensionBlockingOrigin.Service,
-				scope: ExtensionBlockingScope.Extension,
+				scope: ExtensionBlockingScope.Extension
 			});
 		});
 
 		test('extension object without flag is blocked', () => {
 			assert.deepStrictEqual(getBlockingInfo({ flags: 'public', blocking: { origin: 'policy' } }, {}), {
 				origin: ExtensionBlockingOrigin.Policy,
-				scope: ExtensionBlockingScope.Extension,
+				scope: ExtensionBlockingScope.Extension
 			});
 		});
 
 		test('a blocked version blocks the extension in hand, by flag or by object', () => {
 			assert.deepStrictEqual(
-				[{ flags: 'validated, blocked' }, { blocking: { origin: 'policy' } }]
-					.map(version => getBlockingInfo(notBlocked, version)),
+				[{ flags: 'validated, blocked' }, { blocking: { origin: 'policy' } }].map(version => getBlockingInfo(notBlocked, version)),
 				[
 					{ origin: ExtensionBlockingOrigin.Service, scope: ExtensionBlockingScope.Version },
-					{ origin: ExtensionBlockingOrigin.Policy, scope: ExtensionBlockingScope.Version },
-				]);
+					{ origin: ExtensionBlockingOrigin.Policy, scope: ExtensionBlockingScope.Version }
+				]
+			);
 		});
 
 		test('an extension block outranks a version block', () => {
 			assert.deepStrictEqual(
 				getBlockingInfo({ flags: 'blocked', blocking: { origin: 'service' } }, { flags: 'blocked', blocking: { origin: 'policy' } }),
-				{ origin: ExtensionBlockingOrigin.Service, scope: ExtensionBlockingScope.Extension });
+				{ origin: ExtensionBlockingOrigin.Service, scope: ExtensionBlockingScope.Extension }
+			);
 		});
 
 		test('unrecognized, absent, and wrong-typed origins degrade to service without failing', () => {
 			assert.deepStrictEqual(
-				[{ origin: 'tenant' }, {}, { origin: 5 }, { origin: null }, { origin: {} }]
-					.map(blocking => getBlockingInfo({ flags: 'blocked', blocking: blocking as IRawGalleryExtensionBlocking }, {})?.origin),
-				new Array(5).fill(ExtensionBlockingOrigin.Service));
+				[{ origin: 'tenant' }, {}, { origin: 5 }, { origin: null }, { origin: {} }].map(
+					blocking => getBlockingInfo({ flags: 'blocked', blocking: blocking as IRawGalleryExtensionBlocking }, {})?.origin
+				),
+				new Array(5).fill(ExtensionBlockingOrigin.Service)
+			);
 		});
 
 		test('unknown flag tokens do not fail parsing', () => {
 			assert.deepStrictEqual(getBlockingInfo({ flags: 'public, quarantined, blocked, embargoed' }, {}), {
 				origin: ExtensionBlockingOrigin.Service,
-				scope: ExtensionBlockingScope.Extension,
+				scope: ExtensionBlockingScope.Extension
 			});
 		});
 
@@ -1027,21 +1209,30 @@ suite('Extension Gallery Service', () => {
 			version: '',
 			resources: [
 				{ id: 'https://marketplace/items?itemName={publisher}.{name}', type: `${ExtensionGalleryResourceType.ExtensionDetailsViewUri}/1.0.0-preview` },
-				{ id: 'https://marketplace/public/items?itemName={publisher}.{name}', type: 'PublicExtensionDetailsViewUriTemplate/1.0.0-preview' },
+				{ id: 'https://marketplace/public/items?itemName={publisher}.{name}', type: 'PublicExtensionDetailsViewUriTemplate/1.0.0-preview' }
 			],
 			capabilities: { extensionQuery: {} }
 		};
 
 		test('uses the default link type when none is given', () => {
-			assert.strictEqual(getGalleryLinkTemplate(manifest, undefined, ExtensionGalleryResourceType.ExtensionDetailsViewUri), 'https://marketplace/items?itemName={publisher}.{name}');
+			assert.strictEqual(
+				getGalleryLinkTemplate(manifest, undefined, ExtensionGalleryResourceType.ExtensionDetailsViewUri),
+				'https://marketplace/items?itemName={publisher}.{name}'
+			);
 		});
 
 		test('uses the given link type when the manifest defines it', () => {
-			assert.strictEqual(getGalleryLinkTemplate(manifest, 'PublicExtensionDetailsViewUriTemplate/1.0.0-preview', ExtensionGalleryResourceType.ExtensionDetailsViewUri), 'https://marketplace/public/items?itemName={publisher}.{name}');
+			assert.strictEqual(
+				getGalleryLinkTemplate(manifest, 'PublicExtensionDetailsViewUriTemplate/1.0.0-preview', ExtensionGalleryResourceType.ExtensionDetailsViewUri),
+				'https://marketplace/public/items?itemName={publisher}.{name}'
+			);
 		});
 
 		test('falls back to the default link type when the manifest does not define the given one', () => {
-			assert.strictEqual(getGalleryLinkTemplate(manifest, 'UnknownExtensionDetailsViewUriTemplate/1.0.0-preview', ExtensionGalleryResourceType.ExtensionDetailsViewUri), 'https://marketplace/items?itemName={publisher}.{name}');
+			assert.strictEqual(
+				getGalleryLinkTemplate(manifest, 'UnknownExtensionDetailsViewUriTemplate/1.0.0-preview', ExtensionGalleryResourceType.ExtensionDetailsViewUri),
+				'https://marketplace/items?itemName={publisher}.{name}'
+			);
 		});
 
 		test('returns undefined when neither link type is defined', () => {

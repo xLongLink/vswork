@@ -21,13 +21,17 @@ const mime = 'text/vnd.mermaid';
 const viewType = 'vscode.mermaid-markdown-features.chatOutputItem';
 
 class MermaidChatOutputRenderer implements vscode.ChatOutputRenderer {
-
 	constructor(
 		private readonly _extensionUri: vscode.Uri,
 		private readonly _webviewManager: MermaidWebviewManager
-	) { }
+	) {}
 
-	async renderChatOutput({ value }: vscode.ChatOutputDataItem, chatOutputWebview: vscode.ChatOutputWebview, _ctx: unknown, _token: vscode.CancellationToken): Promise<void> {
+	async renderChatOutput(
+		{ value }: vscode.ChatOutputDataItem,
+		chatOutputWebview: vscode.ChatOutputWebview,
+		_ctx: unknown,
+		_token: vscode.CancellationToken
+	): Promise<void> {
 		const webview = chatOutputWebview.webview;
 		const decoded = decodeMermaidData(value);
 		const mermaidSource = decoded.source;
@@ -42,11 +46,13 @@ class MermaidChatOutputRenderer implements vscode.ChatOutputRenderer {
 		disposables.push(this._webviewManager.registerWebview(webviewId, webview, mermaidSource, title, 'chat'));
 
 		// Listen for messages from the webview
-		disposables.push(webview.onDidReceiveMessage(message => {
-			if (message.type === 'openInEditor') {
-				void vscode.commands.executeCommand('_mermaid-markdown.openInEditor', { mermaidWebviewId: webviewId });
-			}
-		}));
+		disposables.push(
+			webview.onDidReceiveMessage(message => {
+				if (message.type === 'openInEditor') {
+					void vscode.commands.executeCommand('_mermaid-markdown.openInEditor', { mermaidWebviewId: webviewId });
+				}
+			})
+		);
 
 		// Dispose resources when webview is disposed
 		chatOutputWebview.onDidDispose(() => {
@@ -57,7 +63,7 @@ class MermaidChatOutputRenderer implements vscode.ChatOutputRenderer {
 		const mediaRoot = vscode.Uri.joinPath(this._extensionUri, 'webview-out');
 		webview.options = {
 			enableScripts: true,
-			localResourceRoots: [mediaRoot],
+			localResourceRoots: [mediaRoot]
 		};
 
 		// Set the HTML content for the webview
@@ -129,7 +135,6 @@ class MermaidChatOutputRenderer implements vscode.ChatOutputRenderer {
 	}
 }
 
-
 export function registerChatSupport(
 	context: vscode.ExtensionContext,
 	webviewManager: MermaidWebviewManager,
@@ -158,7 +163,7 @@ export function registerChatSupport(
 				const sourceCode = options.input.markup;
 				const title = options.input.title;
 				return writeMermaidToolOutput(sourceCode, title);
-			},
+			}
 		})
 	);
 
@@ -174,9 +179,7 @@ export function registerChatSupport(
 function writeMermaidToolOutput(sourceCode: string, title: string | undefined): vscode.LanguageModelToolResult {
 	// Expose the source code as a markdown mermaid code block
 	const fence = getFenceForContent(sourceCode);
-	const result = new vscode.LanguageModelToolResult([
-		new vscode.LanguageModelTextPart(`${fence}mermaid\n${sourceCode}\n${fence}`)
-	]);
+	const result = new vscode.LanguageModelToolResult([new vscode.LanguageModelTextPart(`${fence}mermaid\n${sourceCode}\n${fence}`)]);
 
 	// And store custom data in the tool result details to indicate that a custom renderer should be used for it.
 	// Encode source and optional title as JSON.
@@ -184,7 +187,7 @@ function writeMermaidToolOutput(sourceCode: string, title: string | undefined): 
 	// Add cast to use proposed API
 	(result as vscode.ExtendedLanguageModelToolResult2).toolResultDetails2 = {
 		mime,
-		value: new TextEncoder().encode(data),
+		value: new TextEncoder().encode(data)
 	};
 
 	return result;

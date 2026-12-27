@@ -98,7 +98,12 @@ export interface ISessionPorts {
 	 * Opens a WebSocket to a forwarded port with the credentials the port requires, which a browser WebSocket can't
 	 * send. When supplied, `sameMachineAs` pins the connection to the machine of an already opened port.
 	 */
-	openWebSocket?(item: ISessionPortItem, protocols: readonly string[], token: CancellationToken, sameMachineAs?: ISessionPortItem): Promise<SessionPortWebSocketResult>;
+	openWebSocket?(
+		item: ISessionPortItem,
+		protocols: readonly string[],
+		token: CancellationToken,
+		sameMachineAs?: ISessionPortItem
+	): Promise<SessionPortWebSocketResult>;
 }
 
 /** Provides the forwarded ports of the sessions that run on machines it can forward ports of. */

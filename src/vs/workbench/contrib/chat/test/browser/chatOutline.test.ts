@@ -47,7 +47,7 @@ class TestWidget {
 	focusItem: ChatTreeItem | undefined;
 	readonly revealed: ChatTreeItem[] = [];
 	readonly focused: ChatTreeItem[] = [];
-	constructor(readonly viewModel: TestViewModel) { }
+	constructor(readonly viewModel: TestViewModel) {}
 	getFocus(): ChatTreeItem | undefined {
 		return this.focusItem;
 	}
@@ -70,7 +70,6 @@ function setup(store: Pick<DisposableStore, 'add'>, items: IChatRequestViewModel
 }
 
 suite('ChatOutline', () => {
-
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 
 	teardown(() => sinon.restore());
@@ -103,27 +102,29 @@ suite('ChatOutline', () => {
 		for (const width of [600, 160]) {
 			container.style.width = `${width}px`;
 			tree.layout(200, width);
-			layouts.push(Array.from(container.querySelectorAll<HTMLElement>('.monaco-list-row')).map(row => {
-				const icon = row.querySelector<HTMLElement>('.codicon-comment-discussion')!;
-				const label = row.querySelector<HTMLElement>('.label-name')!;
-				const labelContainer = row.querySelector<HTMLElement>('.monaco-icon-label-container')!;
-				const rowBounds = row.getBoundingClientRect();
-				const iconBounds = icon.getBoundingClientRect();
-				const labelBounds = label.getBoundingClientRect();
-				return {
-					text: label.textContent,
-					visible: labelContainer.clientWidth > 0 && labelBounds.top >= rowBounds.top && labelBounds.bottom <= rowBounds.bottom,
-					besideIcon: iconBounds.width > 0 && labelBounds.left >= iconBounds.right,
-					centeredIcon: Math.abs(iconBounds.top + iconBounds.height / 2 - rowBounds.top - rowBounds.height / 2) < 0.5,
-					overflowing: labelContainer.scrollWidth > labelContainer.clientWidth,
-					textOverflow: mainWindow.getComputedStyle(labelContainer).textOverflow,
-				};
-			}));
+			layouts.push(
+				Array.from(container.querySelectorAll<HTMLElement>('.monaco-list-row')).map(row => {
+					const icon = row.querySelector<HTMLElement>('.codicon-comment-discussion')!;
+					const label = row.querySelector<HTMLElement>('.label-name')!;
+					const labelContainer = row.querySelector<HTMLElement>('.monaco-icon-label-container')!;
+					const rowBounds = row.getBoundingClientRect();
+					const iconBounds = icon.getBoundingClientRect();
+					const labelBounds = label.getBoundingClientRect();
+					return {
+						text: label.textContent,
+						visible: labelContainer.clientWidth > 0 && labelBounds.top >= rowBounds.top && labelBounds.bottom <= rowBounds.bottom,
+						besideIcon: iconBounds.width > 0 && labelBounds.left >= iconBounds.right,
+						centeredIcon: Math.abs(iconBounds.top + iconBounds.height / 2 - rowBounds.top - rowBounds.height / 2) < 0.5,
+						overflowing: labelContainer.scrollWidth > labelContainer.clientWidth,
+						textOverflow: mainWindow.getComputedStyle(labelContainer).textOverflow
+					};
+				})
+			);
 		}
 
 		const expected = [
 			{ text: 'First request', visible: true, besideIcon: true, centeredIcon: true, overflowing: false, textOverflow: 'ellipsis' },
-			{ text: longPrompt.trim(), visible: true, besideIcon: true, centeredIcon: true, overflowing: true, textOverflow: 'ellipsis' },
+			{ text: longPrompt.trim(), visible: true, besideIcon: true, centeredIcon: true, overflowing: true, textOverflow: 'ellipsis' }
 		];
 		assert.deepStrictEqual(layouts, [expected, expected]);
 	});
@@ -135,28 +136,31 @@ suite('ChatOutline', () => {
 			reqVM('r2', 'Keep $(bug) literal'),
 			{ ...reqVM('r3', ''), variables: [{ kind: 'file', id: 'file', name: 'file.ts', value: URI.file('/file.ts') }] },
 			{ ...reqVM('r4', ''), variables: [{ kind: 'image', id: 'image', name: 'image.png', value: new Uint8Array() }] },
-			reqVM('r5', ''),
+			reqVM('r5', '')
 		] satisfies IChatRequestViewModel[];
 		const { container } = await renderOutline(requests);
 		const labels = ['first line second line', 'Keep $(bug) literal', 'Attached 1 file', 'Attached 1 image', 'Request 5'];
 		const rows = Array.from(container.querySelectorAll<HTMLElement>('.monaco-list-row'));
 		const hoverTitles = new Map(setLabel.getCalls().map(call => [call.args[0], call.args[2]?.title]));
 
-		assert.deepStrictEqual({
-			text: rows.map(row => row.querySelector('.label-name')?.textContent),
-			hovers: labels.map(label => hoverTitles.get(label)),
-			ariaLabels: rows.map(row => row.getAttribute('aria-label')),
-			inlineIcons: container.querySelectorAll('.label-name .codicon').length,
-			nativeTitles: container.querySelectorAll('.chat-outline-element [title]').length,
-			labelTabStops: container.querySelectorAll('.chat-outline-element [tabindex]').length,
-		}, {
-			text: labels,
-			hovers: labels,
-			ariaLabels: labels,
-			inlineIcons: 0,
-			nativeTitles: 0,
-			labelTabStops: 0,
-		});
+		assert.deepStrictEqual(
+			{
+				text: rows.map(row => row.querySelector('.label-name')?.textContent),
+				hovers: labels.map(label => hoverTitles.get(label)),
+				ariaLabels: rows.map(row => row.getAttribute('aria-label')),
+				inlineIcons: container.querySelectorAll('.label-name .codicon').length,
+				nativeTitles: container.querySelectorAll('.chat-outline-element [title]').length,
+				labelTabStops: container.querySelectorAll('.chat-outline-element [tabindex]').length
+			},
+			{
+				text: labels,
+				hovers: labels,
+				ariaLabels: labels,
+				inlineIcons: 0,
+				nativeTitles: 0,
+				labelTabStops: 0
+			}
+		);
 	});
 
 	test('supports hiding breadcrumb icons without hiding request labels', async () => {
@@ -166,34 +170,41 @@ suite('ChatOutline', () => {
 		const renderer = outline.config.renderers[0];
 		const template = renderer.renderTemplate(breadcrumb);
 		store.add(toDisposable(() => renderer.disposeTemplate(template)));
-		renderer.renderElement({
-			element: outline.entries[0],
-			children: [],
-			depth: 0,
-			visibleChildrenCount: 0,
-			visibleChildIndex: 0,
-			collapsible: false,
-			collapsed: false,
-			visible: true,
-			filterData: undefined,
-		}, 0, template);
+		renderer.renderElement(
+			{
+				element: outline.entries[0],
+				children: [],
+				depth: 0,
+				visibleChildrenCount: 0,
+				visibleChildIndex: 0,
+				collapsible: false,
+				collapsed: false,
+				visible: true,
+				filterData: undefined
+			},
+			0,
+			template
+		);
 
 		const icon = breadcrumb.querySelector<HTMLElement>('.codicon-comment-discussion')!;
 		const label = breadcrumb.querySelector<HTMLElement>('.label-name')!;
 		const state = () => ({
 			iconVisible: icon.getBoundingClientRect().width > 0,
 			labelVisible: label.getBoundingClientRect().width > 0,
-			label: label.textContent,
+			label: label.textContent
 		});
 		const before = state();
 
 		// BreadcrumbsControl hides icons through the renderer template.
 		hide(template.iconClass);
 
-		assert.deepStrictEqual([before, state()], [
-			{ iconVisible: true, labelVisible: true, label: 'First request' },
-			{ iconVisible: false, labelVisible: true, label: 'First request' },
-		]);
+		assert.deepStrictEqual(
+			[before, state()],
+			[
+				{ iconVisible: true, labelVisible: true, label: 'First request' },
+				{ iconVisible: false, labelVisible: true, label: 'First request' }
+			]
+		);
 	});
 
 	test('getChatRequestLabel derives text, parts, followup, and attachment fallbacks', () => {
@@ -204,18 +215,10 @@ suite('ChatOutline', () => {
 			getChatRequestLabel(req({ text: '', parts: [] }, [{ kind: 'file' } as unknown as IChatRequestVariableEntry]), 3),
 			getChatRequestLabel(req({ text: '', parts: [] }, [{ kind: 'image' } as unknown as IChatRequestVariableEntry]), 4),
 			getChatRequestLabel(req({ text: '', parts: [] }), 5),
-			getChatRequestLabel(req({ text: 'line1\n\nline2', parts: [{ text: 'line1\n\nline2' }] }), 6),
+			getChatRequestLabel(req({ text: 'line1\n\nline2', parts: [{ text: 'line1\n\nline2' }] }), 6)
 		];
 
-		assert.deepStrictEqual(labels, [
-			'hello world',
-			'what is this',
-			'do the thing',
-			'Attached 1 file',
-			'Attached 1 image',
-			'Request 6',
-			'line1 line2',
-		]);
+		assert.deepStrictEqual(labels, ['hello world', 'what is this', 'do the thing', 'Attached 1 file', 'Attached 1 image', 'Request 6', 'line1 line2']);
 	});
 
 	test('quick pick escapes codicon markup in request text', () => {
@@ -242,7 +245,10 @@ suite('ChatOutline', () => {
 		viewModel.onChange.fire(null);
 		assert.strictEqual(changes, 1);
 
-		assert.deepStrictEqual(outline.entries.map(entry => entry.label), ['first', 'second', 'third']);
+		assert.deepStrictEqual(
+			outline.entries.map(entry => entry.label),
+			['first', 'second', 'third']
+		);
 	});
 
 	test('reveal and preview navigate the chat widget', () => {

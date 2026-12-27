@@ -46,19 +46,11 @@ export class ManagedTestCoverageBars extends Disposable {
 	private _coverage?: CoverageBarSource;
 	private readonly el = new Lazy(() => {
 		if (this.options.compact) {
-			const el = h('.test-coverage-bars.compact', [
-				h('.tpc@overall'),
-				h('.bar@tpcBar'),
-			]);
+			const el = h('.test-coverage-bars.compact', [h('.tpc@overall'), h('.bar@tpcBar')]);
 			this.attachHover(el.tpcBar, getOverallHoverText);
 			return el;
 		} else {
-			const el = h('.test-coverage-bars', [
-				h('.tpc@overall'),
-				h('.bar@statement'),
-				h('.bar@function'),
-				h('.bar@branch'),
-			]);
+			const el = h('.test-coverage-bars', [h('.tpc@overall'), h('.bar@statement'), h('.bar@function'), h('.bar@branch')]);
 			this.attachHover(el.statement, stmtCoverageText);
 			this.attachHover(el.function, fnCoverageText);
 			this.attachHover(el.branch, branchCoverageText);
@@ -77,7 +69,7 @@ export class ManagedTestCoverageBars extends Disposable {
 	constructor(
 		protected readonly options: TestCoverageBarsOptions,
 		@IConfigurationService private readonly configurationService: IConfigurationService,
-		@IHoverService private readonly hoverService: IHoverService,
+		@IHoverService private readonly hoverService: IHoverService
 	) {
 		super();
 	}
@@ -101,15 +93,17 @@ export class ManagedTestCoverageBars extends Disposable {
 			const root = this.el.value.root;
 			ds.add(toDisposable(() => root.remove()));
 			this.options.container.appendChild(root);
-			ds.add(this.configurationService.onDidChangeConfiguration(c => {
-				if (!this._coverage) {
-					return;
-				}
+			ds.add(
+				this.configurationService.onDidChangeConfiguration(c => {
+					if (!this._coverage) {
+						return;
+					}
 
-				if (c.affectsConfiguration(TestingConfigKeys.CoveragePercent) || c.affectsConfiguration(TestingConfigKeys.CoverageBarThresholds)) {
-					this.doRender(this._coverage);
-				}
-			}));
+					if (c.affectsConfiguration(TestingConfigKeys.CoveragePercent) || c.affectsConfiguration(TestingConfigKeys.CoverageBarThresholds)) {
+						this.doRender(this._coverage);
+					}
+				})
+			);
 		}
 
 		this._coverage = coverage;
@@ -127,7 +121,8 @@ export class ManagedTestCoverageBars extends Disposable {
 		} else {
 			el.overall.style.display = 'none';
 		}
-		if (hasKey(el, { tpcBar: true })) { // compact mode
+		if (hasKey(el, { tpcBar: true })) {
+			// compact mode
 			renderBar(el.tpcBar, overallStat, false, thresholds);
 		} else {
 			renderBar(el.statement, coverUtils.percent(coverage.statement), coverage.statement.total === 0, thresholds);
@@ -161,16 +156,35 @@ const renderBar = (bar: HTMLElement, pct: number | undefined, isZero: boolean, t
 };
 
 const nf = safeIntl.NumberFormat();
-const stmtCoverageText = (coverage: CoverageBarSource) => localize('statementCoverage', '{0}/{1} statements covered ({2})', nf.value.format(coverage.statement.covered), nf.value.format(coverage.statement.total), coverUtils.displayPercent(coverUtils.percent(coverage.statement)));
-const fnCoverageText = (coverage: CoverageBarSource) => coverage.declaration && localize('functionCoverage', '{0}/{1} functions covered ({2})', nf.value.format(coverage.declaration.covered), nf.value.format(coverage.declaration.total), coverUtils.displayPercent(coverUtils.percent(coverage.declaration)));
-const branchCoverageText = (coverage: CoverageBarSource) => coverage.branch && localize('branchCoverage', '{0}/{1} branches covered ({2})', nf.value.format(coverage.branch.covered), nf.value.format(coverage.branch.total), coverUtils.displayPercent(coverUtils.percent(coverage.branch)));
+const stmtCoverageText = (coverage: CoverageBarSource) =>
+	localize(
+		'statementCoverage',
+		'{0}/{1} statements covered ({2})',
+		nf.value.format(coverage.statement.covered),
+		nf.value.format(coverage.statement.total),
+		coverUtils.displayPercent(coverUtils.percent(coverage.statement))
+	);
+const fnCoverageText = (coverage: CoverageBarSource) =>
+	coverage.declaration &&
+	localize(
+		'functionCoverage',
+		'{0}/{1} functions covered ({2})',
+		nf.value.format(coverage.declaration.covered),
+		nf.value.format(coverage.declaration.total),
+		coverUtils.displayPercent(coverUtils.percent(coverage.declaration))
+	);
+const branchCoverageText = (coverage: CoverageBarSource) =>
+	coverage.branch &&
+	localize(
+		'branchCoverage',
+		'{0}/{1} branches covered ({2})',
+		nf.value.format(coverage.branch.covered),
+		nf.value.format(coverage.branch.total),
+		coverUtils.displayPercent(coverUtils.percent(coverage.branch))
+	);
 
 const getOverallHoverText = (coverage: CoverageBarSource): IManagedHoverTooltipMarkdownString => {
-	const str = [
-		stmtCoverageText(coverage),
-		fnCoverageText(coverage),
-		branchCoverageText(coverage),
-	].filter(isDefined).join('\n\n');
+	const str = [stmtCoverageText(coverage), fnCoverageText(coverage), branchCoverageText(coverage)].filter(isDefined).join('\n\n');
 
 	return {
 		markdown: new MarkdownString().appendText(str),
@@ -193,11 +207,8 @@ export class ExplorerTestCoverageBars extends ManagedTestCoverageBars implements
 		this.hasRegistered = true;
 		Registry.as<IExplorerFileContributionRegistry>(ExplorerExtensions.FileContributionRegistry).register({
 			create(insta, container) {
-				return insta.createInstance(
-					ExplorerTestCoverageBars,
-					{ compact: true, container }
-				);
-			},
+				return insta.createInstance(ExplorerTestCoverageBars, { compact: true, container });
+			}
 		});
 	}
 
@@ -205,24 +216,26 @@ export class ExplorerTestCoverageBars extends ManagedTestCoverageBars implements
 		options: TestCoverageBarsOptions,
 		@IConfigurationService configurationService: IConfigurationService,
 		@IHoverService hoverService: IHoverService,
-		@ITestCoverageService testCoverageService: ITestCoverageService,
+		@ITestCoverageService testCoverageService: ITestCoverageService
 	) {
 		super(options, configurationService, hoverService);
 
 		const isEnabled = observeTestingConfiguration(configurationService, TestingConfigKeys.ShowCoverageInExplorer);
 
-		this._register(autorun(async reader => {
-			let info: AbstractFileCoverage | undefined;
-			const coverage = testCoverageService.selected.read(reader);
-			if (coverage && isEnabled.read(reader)) {
-				const resource = this.resource.read(reader);
-				if (resource) {
-					info = coverage.getComputedForUri(resource);
+		this._register(
+			autorun(async reader => {
+				let info: AbstractFileCoverage | undefined;
+				const coverage = testCoverageService.selected.read(reader);
+				if (coverage && isEnabled.read(reader)) {
+					const resource = this.resource.read(reader);
+					if (resource) {
+						info = coverage.getComputedForUri(resource);
+					}
 				}
-			}
 
-			this.setCoverageInfo(info);
-		}));
+				this.setCoverageInfo(info);
+			})
+		);
 	}
 
 	/** @inheritdoc */

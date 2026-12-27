@@ -81,7 +81,7 @@ export const enum AccessibleViewProviderId {
 	ChatPetAchievements = 'chatPetAchievements',
 	/** Shared by the jump game's accessibility help and current-state view. */
 	ChatPetJumpGame = 'chatPetJumpGame',
-	ChatPlanNudge = 'chatPlanNudge',
+	ChatPlanNudge = 'chatPlanNudge'
 }
 
 export const enum AccessibleViewType {
@@ -134,7 +134,6 @@ export interface IAccessibleViewOptions {
 	configuredKeybindingItems?: IQuickPickItem[];
 }
 
-
 export interface IAccessibleViewContentProvider extends IBasicContentProvider, IDisposable {
 	id: AccessibleViewProviderId;
 	verbositySettingKey: string;
@@ -152,7 +151,6 @@ export interface IAccessibleViewContentProvider extends IBasicContentProvider, I
 	 */
 	readonly onDidRequestClearLastProvider?: Event<AccessibleViewProviderId>;
 }
-
 
 export interface IAccessibleViewSymbol extends IPickerQuickAccessItem {
 	markdownToParse?: string;
@@ -190,7 +188,6 @@ export interface IAccessibleViewService {
 	openHelpLink(): void;
 }
 
-
 export interface ICodeBlockActionContext {
 	code: string;
 	languageId?: string;
@@ -201,7 +198,6 @@ export interface ICodeBlockActionContext {
 export type AccesibleViewContentProvider = AccessibleContentProvider | ExtensionContentProvider;
 
 export class AccessibleContentProvider extends Disposable implements IAccessibleViewContentProvider {
-
 	/** Releases caller-owned state on teardown, including context-view replacement without onClose. */
 	onDispose?: () => void;
 
@@ -218,7 +214,7 @@ export class AccessibleContentProvider extends Disposable implements IAccessible
 		public onDidChangeContent?: Event<void>,
 		public onKeyDown?: (e: IKeyboardEvent) => void,
 		public getSymbols?: () => IAccessibleViewSymbol[],
-		public onDidRequestClearLastProvider?: Event<AccessibleViewProviderId>,
+		public onDidRequestClearLastProvider?: Event<AccessibleViewProviderId>
 	) {
 		super();
 		this._register(toDisposable(() => this.onDispose?.()));
@@ -231,15 +227,16 @@ export function isIAccessibleViewContentProvider(obj: unknown): obj is IAccessib
 	}
 
 	const candidate = obj as Partial<IAccessibleViewContentProvider>;
-	return !!candidate.id
-		&& !!candidate.options
-		&& typeof candidate.provideContent === 'function'
-		&& typeof candidate.onClose === 'function'
-		&& typeof candidate.verbositySettingKey === 'string';
+	return (
+		!!candidate.id &&
+		!!candidate.options &&
+		typeof candidate.provideContent === 'function' &&
+		typeof candidate.onClose === 'function' &&
+		typeof candidate.verbositySettingKey === 'string'
+	);
 }
 
 export class ExtensionContentProvider extends Disposable implements IBasicContentProvider {
-
 	constructor(
 		public readonly id: string,
 		public options: IAccessibleViewOptions,
@@ -249,7 +246,7 @@ export class ExtensionContentProvider extends Disposable implements IBasicConten
 		public provideNextContent?: () => string | undefined,
 		public providePreviousContent?: () => string | undefined,
 		public actions?: IAction[],
-		public onDidChangeContent?: Event<void>,
+		public onDidChangeContent?: Event<void>
 	) {
 		super();
 	}

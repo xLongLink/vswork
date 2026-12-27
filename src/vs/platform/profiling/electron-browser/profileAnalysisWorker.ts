@@ -16,7 +16,6 @@ export function create(): IWebWorkerServerRequestHandler {
 }
 
 class ProfileAnalysisWorker implements IWebWorkerServerRequestHandler, IProfileAnalysisWorker {
-
 	_requestHandlerBrand: void = undefined;
 
 	$analyseBottomUp(profile: IV8Profile): BottomUpAnalysis {
@@ -25,8 +24,7 @@ class ProfileAnalysisWorker implements IWebWorkerServerRequestHandler, IProfileA
 		}
 
 		const model = buildModel(profile);
-		const samples = bottomUp(model, 5)
-			.filter(s => !s.isSpecial);
+		const samples = bottomUp(model, 5).filter(s => !s.isSpecial);
 
 		if (samples.length === 0 || samples[0].percentage < 10) {
 			// ignore this profile because 90% of the time is spent inside "special" frames
@@ -38,7 +36,6 @@ class ProfileAnalysisWorker implements IWebWorkerServerRequestHandler, IProfileA
 	}
 
 	$analyseByUrlCategory(profile: IV8Profile, categories: [url: URI, category: string][]): [category: string, aggregated: number][] {
-
 		// build search tree
 		const searchTree = TernarySearchTree.forUris<string>();
 		searchTree.fill(categories);
@@ -142,7 +139,6 @@ function bottomUp(model: IProfileModel, topN: number) {
 	const samples: BottomUpSample[] = [];
 
 	for (const node of result) {
-
 		const sample: BottomUpSample = {
 			selfTime: Math.round(node.selfTime / 1000),
 			totalTime: Math.round(node.aggregateTime / 1000),
@@ -169,7 +165,7 @@ function bottomUp(model: IProfileModel, topN: number) {
 				sample.caller.push({
 					percentage,
 					location: printCallFrameShort(top.callFrame),
-					absLocation: printCallFrameStackLike(top.callFrame),
+					absLocation: printCallFrameStackLike(top.callFrame)
 				});
 				stack.push(top);
 			}

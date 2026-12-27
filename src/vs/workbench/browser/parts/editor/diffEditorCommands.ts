@@ -8,7 +8,12 @@ import { localize, localize2 } from '../../../../nls.js';
 import { MenuId, MenuRegistry } from '../../../../platform/actions/common/actions.js';
 import { ContextKeyExpr } from '../../../../platform/contextkey/common/contextkey.js';
 import { KeybindingsRegistry, KeybindingWeight } from '../../../../platform/keybinding/common/keybindingsRegistry.js';
-import { ActiveCompareEditorCanSwapContext, ActiveCustomEditorDiffCanToggleLayoutContext, TextCompareEditorActiveContext, TextCompareEditorVisibleContext } from '../../../common/contextkeys.js';
+import {
+	ActiveCompareEditorCanSwapContext,
+	ActiveCustomEditorDiffCanToggleLayoutContext,
+	TextCompareEditorActiveContext,
+	TextCompareEditorVisibleContext
+} from '../../../common/contextkeys.js';
 import { EditorContextKeys } from '../../../../editor/common/editorContextKeys.js';
 import { DiffEditorViewMode } from '../../../../editor/common/config/editorOptions.js';
 import { FocusTextDiffEditorMode, IDiffEditorCommandsService } from './diffEditorCommandsService.js';
@@ -39,7 +44,7 @@ export function registerDiffEditorCommands(): void {
 	MenuRegistry.appendMenuItem(MenuId.CommandPalette, {
 		command: {
 			id: DIFF_OPEN_SIDE,
-			title: localize2('compare.openSide', 'Open Active Diff Side'),
+			title: localize2('compare.openSide', 'Open Active Diff Side')
 		}
 	});
 
@@ -54,7 +59,7 @@ export function registerDiffEditorCommands(): void {
 	MenuRegistry.appendMenuItem(MenuId.CommandPalette, {
 		command: {
 			id: GOTO_NEXT_CHANGE,
-			title: localize2('compare.nextChange', 'Go to Next Change'),
+			title: localize2('compare.nextChange', 'Go to Next Change')
 		}
 	});
 
@@ -69,7 +74,7 @@ export function registerDiffEditorCommands(): void {
 	MenuRegistry.appendMenuItem(MenuId.CommandPalette, {
 		command: {
 			id: GOTO_PREVIOUS_CHANGE,
-			title: localize2('compare.previousChange', 'Go to Previous Change'),
+			title: localize2('compare.previousChange', 'Go to Previous Change')
 		}
 	});
 
@@ -84,7 +89,7 @@ export function registerDiffEditorCommands(): void {
 	for (const [id, mode] of [
 		[SET_DIFF_VIEW_MODE_INLINE, 'inline'],
 		[SET_DIFF_VIEW_MODE_SIDE_BY_SIDE, 'sideBySide'],
-		[SET_DIFF_VIEW_MODE_AUTOMATIC, 'automatic'],
+		[SET_DIFF_VIEW_MODE_AUTOMATIC, 'automatic']
 	] as const satisfies readonly (readonly [string, DiffEditorViewMode])[]) {
 		KeybindingsRegistry.registerCommandAndKeybindingRule({
 			id,
@@ -100,7 +105,7 @@ export function registerDiffEditorCommands(): void {
 		weight: KeybindingWeight.WorkbenchContrib,
 		when: undefined,
 		primary: undefined,
-		handler: () => { }
+		handler: () => {}
 	});
 
 	KeybindingsRegistry.registerCommandAndKeybindingRule({
@@ -146,8 +151,8 @@ export function registerDiffEditorCommands(): void {
 	MenuRegistry.appendMenuItem(MenuId.CommandPalette, {
 		command: {
 			id: TOGGLE_DIFF_SIDE_BY_SIDE,
-			title: localize2('toggleInlineView', "Toggle Inline View"),
-			category: localize('compare', "Compare")
+			title: localize2('toggleInlineView', 'Toggle Inline View'),
+			category: localize('compare', 'Compare')
 		},
 		when: ContextKeyExpr.or(TextCompareEditorActiveContext, ActiveCustomEditorDiffCanToggleLayoutContext)
 	});
@@ -155,8 +160,8 @@ export function registerDiffEditorCommands(): void {
 	MenuRegistry.appendMenuItem(MenuId.CommandPalette, {
 		command: {
 			id: DIFF_SWAP_SIDES,
-			title: localize2('swapDiffSides', "Swap Left and Right Editor Side"),
-			category: localize('compare', "Compare")
+			title: localize2('swapDiffSides', 'Swap Left and Right Editor Side'),
+			category: localize('compare', 'Compare')
 		},
 		when: ContextKeyExpr.and(TextCompareEditorActiveContext, ActiveCompareEditorCanSwapContext)
 	});

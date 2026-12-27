@@ -16,7 +16,17 @@ import { IConfigurationService } from '../../configuration/common/configuration.
 import { IEnvironmentMainService } from '../../environment/electron-main/environmentMainService.js';
 import { ILifecycleMainService } from '../../lifecycle/electron-main/lifecycleMainService.js';
 import { ILogService } from '../../log/common/log.js';
-import { IMenubarData, IMenubarKeybinding, IMenubarMenu, IMenubarMenuRecentItemAction, isMenubarMenuItemAction, isMenubarMenuItemRecentAction, isMenubarMenuItemSeparator, isMenubarMenuItemSubmenu, MenubarMenuItem } from '../common/menubar.js';
+import {
+	IMenubarData,
+	IMenubarKeybinding,
+	IMenubarMenu,
+	IMenubarMenuRecentItemAction,
+	isMenubarMenuItemAction,
+	isMenubarMenuItemRecentAction,
+	isMenubarMenuItemSeparator,
+	isMenubarMenuItemSubmenu,
+	MenubarMenuItem
+} from '../common/menubar.js';
 import { INativeHostMainService } from '../../native/electron-main/nativeHostMainService.js';
 import { IProductService } from '../../product/common/productService.js';
 import { IStateService } from '../../state/node/state.js';
@@ -36,17 +46,13 @@ interface IMenuItemClickHandler {
 	inFrameNestedInWebview: (contents: WebContents) => void;
 }
 
-type IMenuItemInvocation = (
-	{ type: 'commandId'; commandId: string }
-	| { type: 'keybinding'; userSettingsLabel: string }
-);
+type IMenuItemInvocation = { type: 'commandId'; commandId: string } | { type: 'keybinding'; userSettingsLabel: string };
 
 interface IMenuItemWithKeybinding {
 	userSettingsLabel?: string;
 }
 
 export class Menubar extends Disposable {
-
 	private static readonly lastKnownMenubarStorageKey = 'lastKnownMenubarData';
 
 	private willShutdown: boolean | undefined;
@@ -66,7 +72,8 @@ export class Menubar extends Disposable {
 
 	private keybindings: { [commandId: string]: IMenubarKeybinding };
 
-	private readonly fallbackMenuHandlers: { [id: string]: (menuItem: MenuItem, browserWindow: BaseWindow | undefined, event: KeyboardEvent) => void } = Object.create(null);
+	private readonly fallbackMenuHandlers: { [id: string]: (menuItem: MenuItem, browserWindow: BaseWindow | undefined, event: KeyboardEvent) => void } =
+		Object.create(null);
 
 	constructor(
 		@IUpdateService private readonly updateService: IUpdateService,
@@ -86,7 +93,11 @@ export class Menubar extends Disposable {
 
 		this.menuUpdater = this._register(new RunOnceScheduler(() => this.doUpdateMenu(), 0));
 
-		this.menuGC = this._register(new RunOnceScheduler(() => { this.oldMenus = []; }, 10000));
+		this.menuGC = this._register(
+			new RunOnceScheduler(() => {
+				this.oldMenus = [];
+			}, 10000)
+		);
 
 		this.menubarMenus = Object.create(null);
 		this.keybindings = Object.create(null);
@@ -122,20 +133,31 @@ export class Menubar extends Disposable {
 	}
 
 	private addFallbackHandlers(): void {
-
 		// File Menu Items
 		this.fallbackMenuHandlers['workbench.action.files.newUntitledFile'] = (menuItem, win, event) => {
-			if (!this.runActionInRenderer({ type: 'commandId', commandId: 'workbench.action.files.newUntitledFile' })) { // this is one of the few supported actions when aux window has focus
+			if (!this.runActionInRenderer({ type: 'commandId', commandId: 'workbench.action.files.newUntitledFile' })) {
+				// this is one of the few supported actions when aux window has focus
 				this.windowsMainService.openEmptyWindow({ context: OpenContext.MENU, contextWindowId: win?.id });
 			}
 		};
-		this.fallbackMenuHandlers['workbench.action.newWindow'] = (menuItem, win, event) => this.windowsMainService.openEmptyWindow({ context: OpenContext.MENU, contextWindowId: win?.id });
-		this.fallbackMenuHandlers['workbench.action.files.openFileFolder'] = (menuItem, win, event) => this.nativeHostMainService.pickFileFolderAndOpen(undefined, { forceNewWindow: this.isOptionClick(event), telemetryExtraData: { from: telemetryFrom } });
-		this.fallbackMenuHandlers['workbench.action.files.openFolder'] = (menuItem, win, event) => this.nativeHostMainService.pickFolderAndOpen(undefined, { forceNewWindow: this.isOptionClick(event), telemetryExtraData: { from: telemetryFrom } });
-		this.fallbackMenuHandlers['workbench.action.openWorkspace'] = (menuItem, win, event) => this.nativeHostMainService.pickWorkspaceAndOpen(undefined, { forceNewWindow: this.isOptionClick(event), telemetryExtraData: { from: telemetryFrom } });
+		this.fallbackMenuHandlers['workbench.action.newWindow'] = (menuItem, win, event) =>
+			this.windowsMainService.openEmptyWindow({ context: OpenContext.MENU, contextWindowId: win?.id });
+		this.fallbackMenuHandlers['workbench.action.files.openFileFolder'] = (menuItem, win, event) =>
+			this.nativeHostMainService.pickFileFolderAndOpen(undefined, {
+				forceNewWindow: this.isOptionClick(event),
+				telemetryExtraData: { from: telemetryFrom }
+			});
+		this.fallbackMenuHandlers['workbench.action.files.openFolder'] = (menuItem, win, event) =>
+			this.nativeHostMainService.pickFolderAndOpen(undefined, { forceNewWindow: this.isOptionClick(event), telemetryExtraData: { from: telemetryFrom } });
+		this.fallbackMenuHandlers['workbench.action.openWorkspace'] = (menuItem, win, event) =>
+			this.nativeHostMainService.pickWorkspaceAndOpen(undefined, {
+				forceNewWindow: this.isOptionClick(event),
+				telemetryExtraData: { from: telemetryFrom }
+			});
 
 		// Recent Menu Items
-		this.fallbackMenuHandlers['workbench.action.clearRecentFiles'] = () => this.workspacesHistoryMainService.clearRecentlyOpened({ confirm: true /* ask for confirmation */ });
+		this.fallbackMenuHandlers['workbench.action.clearRecentFiles'] = () =>
+			this.workspacesHistoryMainService.clearRecentlyOpened({ confirm: true /* ask for confirmation */ });
 
 		// Help Menu Items
 		const youTubeUrl = this.productService.youTubeUrl;
@@ -174,9 +196,8 @@ export class Menubar extends Disposable {
 	}
 
 	private registerListeners(): void {
-
 		// Keep flag when app quits
-		this._register(this.lifecycleMainService.onWillShutdown(() => this.willShutdown = true));
+		this._register(this.lifecycleMainService.onWillShutdown(() => (this.willShutdown = true)));
 
 		// Listen to some events from window service to update menu
 		this._register(this.windowsMainService.onDidChangeWindowsCount(e => this.onDidChangeWindowsCount(e)));
@@ -220,13 +241,11 @@ export class Menubar extends Disposable {
 		this.scheduleUpdateMenu();
 	}
 
-
 	private scheduleUpdateMenu(): void {
 		this.menuUpdater.schedule(); // buffer multiple attempts to update the menu
 	}
 
 	private doUpdateMenu(): void {
-
 		// Due to limitations in Electron, it is not possible to update menu items dynamically. The suggested
 		// workaround from Electron is to set the application menu again.
 		// See also https://github.com/electron/electron/issues/846
@@ -295,7 +314,12 @@ export class Menubar extends Disposable {
 			this.appMenuInstalled = true;
 
 			const dockMenu = new Menu();
-			dockMenu.append(new MenuItem({ label: this.mnemonicLabel(nls.localize({ key: 'miNewWindow', comment: ['&& denotes a mnemonic'] }, "New &&Window")), click: () => this.windowsMainService.openEmptyWindow({ context: OpenContext.DOCK }) }));
+			dockMenu.append(
+				new MenuItem({
+					label: this.mnemonicLabel(nls.localize({ key: 'miNewWindow', comment: ['&& denotes a mnemonic'] }, 'New &&Window')),
+					click: () => this.windowsMainService.openEmptyWindow({ context: OpenContext.DOCK })
+				})
+			);
 
 			app.dock!.setMenu(dockMenu);
 		}
@@ -303,7 +327,10 @@ export class Menubar extends Disposable {
 		// File
 		if (this.shouldDrawMenu('File')) {
 			const fileMenu = new Menu();
-			const fileMenuItem = new MenuItem({ label: this.mnemonicLabel(nls.localize({ key: 'mFile', comment: ['&& denotes a mnemonic'] }, "&&File")), submenu: fileMenu });
+			const fileMenuItem = new MenuItem({
+				label: this.mnemonicLabel(nls.localize({ key: 'mFile', comment: ['&& denotes a mnemonic'] }, '&&File')),
+				submenu: fileMenu
+			});
 			this.setMenuById(fileMenu, 'File');
 			menubar.append(fileMenuItem);
 		}
@@ -311,7 +338,10 @@ export class Menubar extends Disposable {
 		// Edit
 		if (this.shouldDrawMenu('Edit')) {
 			const editMenu = new Menu();
-			const editMenuItem = new MenuItem({ label: this.mnemonicLabel(nls.localize({ key: 'mEdit', comment: ['&& denotes a mnemonic'] }, "&&Edit")), submenu: editMenu });
+			const editMenuItem = new MenuItem({
+				label: this.mnemonicLabel(nls.localize({ key: 'mEdit', comment: ['&& denotes a mnemonic'] }, '&&Edit')),
+				submenu: editMenu
+			});
 			this.setMenuById(editMenu, 'Edit');
 			menubar.append(editMenuItem);
 		}
@@ -319,7 +349,10 @@ export class Menubar extends Disposable {
 		// Selection
 		if (this.shouldDrawMenu('Selection')) {
 			const selectionMenu = new Menu();
-			const selectionMenuItem = new MenuItem({ label: this.mnemonicLabel(nls.localize({ key: 'mSelection', comment: ['&& denotes a mnemonic'] }, "&&Selection")), submenu: selectionMenu });
+			const selectionMenuItem = new MenuItem({
+				label: this.mnemonicLabel(nls.localize({ key: 'mSelection', comment: ['&& denotes a mnemonic'] }, '&&Selection')),
+				submenu: selectionMenu
+			});
 			this.setMenuById(selectionMenu, 'Selection');
 			menubar.append(selectionMenuItem);
 		}
@@ -327,7 +360,10 @@ export class Menubar extends Disposable {
 		// View
 		if (this.shouldDrawMenu('View')) {
 			const viewMenu = new Menu();
-			const viewMenuItem = new MenuItem({ label: this.mnemonicLabel(nls.localize({ key: 'mView', comment: ['&& denotes a mnemonic'] }, "&&View")), submenu: viewMenu });
+			const viewMenuItem = new MenuItem({
+				label: this.mnemonicLabel(nls.localize({ key: 'mView', comment: ['&& denotes a mnemonic'] }, '&&View')),
+				submenu: viewMenu
+			});
 			this.setMenuById(viewMenu, 'View');
 			menubar.append(viewMenuItem);
 		}
@@ -335,7 +371,10 @@ export class Menubar extends Disposable {
 		// Go
 		if (this.shouldDrawMenu('Go')) {
 			const gotoMenu = new Menu();
-			const gotoMenuItem = new MenuItem({ label: this.mnemonicLabel(nls.localize({ key: 'mGoto', comment: ['&& denotes a mnemonic'] }, "&&Go")), submenu: gotoMenu });
+			const gotoMenuItem = new MenuItem({
+				label: this.mnemonicLabel(nls.localize({ key: 'mGoto', comment: ['&& denotes a mnemonic'] }, '&&Go')),
+				submenu: gotoMenu
+			});
 			this.setMenuById(gotoMenu, 'Go');
 			menubar.append(gotoMenuItem);
 		}
@@ -343,7 +382,10 @@ export class Menubar extends Disposable {
 		// Debug
 		if (this.shouldDrawMenu('Run')) {
 			const debugMenu = new Menu();
-			const debugMenuItem = new MenuItem({ label: this.mnemonicLabel(nls.localize({ key: 'mRun', comment: ['&& denotes a mnemonic'] }, "&&Run")), submenu: debugMenu });
+			const debugMenuItem = new MenuItem({
+				label: this.mnemonicLabel(nls.localize({ key: 'mRun', comment: ['&& denotes a mnemonic'] }, '&&Run')),
+				submenu: debugMenu
+			});
 			this.setMenuById(debugMenu, 'Run');
 			menubar.append(debugMenuItem);
 		}
@@ -351,7 +393,10 @@ export class Menubar extends Disposable {
 		// Terminal
 		if (this.shouldDrawMenu('Terminal')) {
 			const terminalMenu = new Menu();
-			const terminalMenuItem = new MenuItem({ label: this.mnemonicLabel(nls.localize({ key: 'mTerminal', comment: ['&& denotes a mnemonic'] }, "&&Terminal")), submenu: terminalMenu });
+			const terminalMenuItem = new MenuItem({
+				label: this.mnemonicLabel(nls.localize({ key: 'mTerminal', comment: ['&& denotes a mnemonic'] }, '&&Terminal')),
+				submenu: terminalMenu
+			});
 			this.setMenuById(terminalMenu, 'Terminal');
 			menubar.append(terminalMenuItem);
 		}
@@ -360,7 +405,7 @@ export class Menubar extends Disposable {
 		let macWindowMenuItem: MenuItem | undefined;
 		if (this.shouldDrawMenu('Window')) {
 			const windowMenu = new Menu();
-			macWindowMenuItem = new MenuItem({ label: this.mnemonicLabel(nls.localize('mWindow', "Window")), submenu: windowMenu, role: 'window' });
+			macWindowMenuItem = new MenuItem({ label: this.mnemonicLabel(nls.localize('mWindow', 'Window')), submenu: windowMenu, role: 'window' });
 			this.setMacWindowMenu(windowMenu);
 		}
 
@@ -371,7 +416,11 @@ export class Menubar extends Disposable {
 		// Help
 		if (this.shouldDrawMenu('Help')) {
 			const helpMenu = new Menu();
-			const helpMenuItem = new MenuItem({ label: this.mnemonicLabel(nls.localize({ key: 'mHelp', comment: ['&& denotes a mnemonic'] }, "&&Help")), submenu: helpMenu, role: 'help' });
+			const helpMenuItem = new MenuItem({
+				label: this.mnemonicLabel(nls.localize({ key: 'mHelp', comment: ['&& denotes a mnemonic'] }, '&&Help')),
+				submenu: helpMenu,
+				role: 'help'
+			});
 			this.setMenuById(helpMenu, 'Help');
 			menubar.append(helpMenuItem);
 		}
@@ -386,8 +435,7 @@ export class Menubar extends Disposable {
 		this.menuGC.schedule();
 	}
 
-	private doSetApplicationMenu(menu: (Menu) | (null)): void {
-
+	private doSetApplicationMenu(menu: Menu | null): void {
 		// Setting the application menu sets it to all opened windows,
 		// but we currently do not support a menu in auxiliary windows,
 		// so we need to unset it there.
@@ -409,57 +457,51 @@ export class Menubar extends Disposable {
 	}
 
 	private setMacApplicationMenu(macApplicationMenu: Menu): void {
-		const about = this.createMenuItem(nls.localize('mAbout', "About {0}", this.productService.nameLong), 'workbench.action.showAboutDialog');
+		const about = this.createMenuItem(nls.localize('mAbout', 'About {0}', this.productService.nameLong), 'workbench.action.showAboutDialog');
 		const checkForUpdates = this.getUpdateMenuItems();
 
 		let preferences;
 		if (this.shouldDrawMenu('Preferences')) {
 			const preferencesMenu = new Menu();
 			this.setMenuById(preferencesMenu, 'Preferences');
-			preferences = new MenuItem({ label: this.mnemonicLabel(nls.localize({ key: 'miPreferences', comment: ['&& denotes a mnemonic'] }, "&&Preferences")), submenu: preferencesMenu });
+			preferences = new MenuItem({
+				label: this.mnemonicLabel(nls.localize({ key: 'miPreferences', comment: ['&& denotes a mnemonic'] }, '&&Preferences')),
+				submenu: preferencesMenu
+			});
 		}
 
 		const servicesMenu = new Menu();
-		const services = new MenuItem({ label: nls.localize('mServices', "Services"), role: 'services', submenu: servicesMenu });
-		const hide = new MenuItem({ label: nls.localize('mHide', "Hide {0}", this.productService.nameLong), role: 'hide', accelerator: 'Command+H' });
-		const hideOthers = new MenuItem({ label: nls.localize('mHideOthers', "Hide Others"), role: 'hideOthers', accelerator: 'Command+Alt+H' });
-		const showAll = new MenuItem({ label: nls.localize('mShowAll', "Show All"), role: 'unhide' });
-		const quit = new MenuItem(this.likeAction('workbench.action.quit', {
-			label: nls.localize('miQuit', "Quit {0}", this.productService.nameLong), click: async (item, window, event) => {
-				const lastActiveWindow = this.windowsMainService.getLastActiveWindow();
-				if (
-					this.windowsMainService.getWindowCount() === 0 || 	// allow to quit when no more windows are open
-					!!BrowserWindow.getFocusedWindow() ||				// allow to quit when window has focus (fix for https://github.com/microsoft/vscode/issues/39191)
-					lastActiveWindow?.win?.isMinimized()				// allow to quit when window has no focus but is minimized (https://github.com/microsoft/vscode/issues/63000)
-				) {
-					const confirmed = await this.confirmBeforeQuit(event);
-					if (confirmed) {
-						this.nativeHostMainService.quit(undefined);
+		const services = new MenuItem({ label: nls.localize('mServices', 'Services'), role: 'services', submenu: servicesMenu });
+		const hide = new MenuItem({ label: nls.localize('mHide', 'Hide {0}', this.productService.nameLong), role: 'hide', accelerator: 'Command+H' });
+		const hideOthers = new MenuItem({ label: nls.localize('mHideOthers', 'Hide Others'), role: 'hideOthers', accelerator: 'Command+Alt+H' });
+		const showAll = new MenuItem({ label: nls.localize('mShowAll', 'Show All'), role: 'unhide' });
+		const quit = new MenuItem(
+			this.likeAction('workbench.action.quit', {
+				label: nls.localize('miQuit', 'Quit {0}', this.productService.nameLong),
+				click: async (item, window, event) => {
+					const lastActiveWindow = this.windowsMainService.getLastActiveWindow();
+					if (
+						this.windowsMainService.getWindowCount() === 0 || // allow to quit when no more windows are open
+						!!BrowserWindow.getFocusedWindow() || // allow to quit when window has focus (fix for https://github.com/microsoft/vscode/issues/39191)
+						lastActiveWindow?.win?.isMinimized() // allow to quit when window has no focus but is minimized (https://github.com/microsoft/vscode/issues/63000)
+					) {
+						const confirmed = await this.confirmBeforeQuit(event);
+						if (confirmed) {
+							this.nativeHostMainService.quit(undefined);
+						}
 					}
 				}
-			}
-		}));
+			})
+		);
 
 		const actions = [about];
 		actions.push(...checkForUpdates);
 
 		if (preferences) {
-			actions.push(...[
-				__separator__(),
-				preferences
-			]);
+			actions.push(...[__separator__(), preferences]);
 		}
 
-		actions.push(...[
-			__separator__(),
-			services,
-			__separator__(),
-			hide,
-			hideOthers,
-			showAll,
-			__separator__(),
-			quit
-		]);
+		actions.push(...[__separator__(), services, __separator__(), hide, hideOthers, showAll, __separator__(), quit]);
 
 		actions.forEach(i => macApplicationMenu.append(i));
 	}
@@ -474,10 +516,14 @@ export class Menubar extends Disposable {
 			const { response } = await this.nativeHostMainService.showMessageBox(this.windowsMainService.getFocusedWindow()?.id, {
 				type: 'question',
 				buttons: [
-					isMacintosh ? nls.localize({ key: 'quit', comment: ['&& denotes a mnemonic'] }, "&&Quit") : nls.localize({ key: 'exit', comment: ['&& denotes a mnemonic'] }, "&&Exit"),
-					nls.localize('cancel', "Cancel")
+					isMacintosh
+						? nls.localize({ key: 'quit', comment: ['&& denotes a mnemonic'] }, '&&Quit')
+						: nls.localize({ key: 'exit', comment: ['&& denotes a mnemonic'] }, '&&Exit'),
+					nls.localize('cancel', 'Cancel')
 				],
-				message: isMacintosh ? nls.localize('quitMessageMac', "Are you sure you want to quit?") : nls.localize('quitMessage', "Are you sure you want to exit?")
+				message: isMacintosh
+					? nls.localize('quitMessageMac', 'Are you sure you want to quit?')
+					: nls.localize('quitMessage', 'Are you sure you want to exit?')
 			});
 
 			return response === 0;
@@ -495,19 +541,26 @@ export class Menubar extends Disposable {
 			case 'File':
 			case 'Help':
 				if (isMacintosh) {
-					return (this.windowsMainService.getWindowCount() === 0 && this.closedLastWindow) || (this.windowsMainService.getWindowCount() > 0 && this.noActiveMainWindow) || (!!this.menubarMenus && !!this.menubarMenus[menuId]);
+					return (
+						(this.windowsMainService.getWindowCount() === 0 && this.closedLastWindow) ||
+						(this.windowsMainService.getWindowCount() > 0 && this.noActiveMainWindow) ||
+						(!!this.menubarMenus && !!this.menubarMenus[menuId])
+					);
 				}
 
 			case 'Window':
 				if (isMacintosh) {
-					return (this.windowsMainService.getWindowCount() === 0 && this.closedLastWindow) || (this.windowsMainService.getWindowCount() > 0 && this.noActiveMainWindow) || !!this.menubarMenus;
+					return (
+						(this.windowsMainService.getWindowCount() === 0 && this.closedLastWindow) ||
+						(this.windowsMainService.getWindowCount() > 0 && this.noActiveMainWindow) ||
+						!!this.menubarMenus
+					);
 				}
 
 			default:
-				return this.windowsMainService.getWindowCount() > 0 && (!!this.menubarMenus && !!this.menubarMenus[menuId]);
+				return this.windowsMainService.getWindowCount() > 0 && !!this.menubarMenus && !!this.menubarMenus[menuId];
 		}
 	}
-
 
 	private setMenu(menu: Menu, items: Array<MenubarMenuItem>) {
 		items.forEach((item: MenubarMenuItem) => {
@@ -526,11 +579,15 @@ export class Menubar extends Disposable {
 				}
 
 				if (isMacintosh) {
-					if ((this.windowsMainService.getWindowCount() === 0 && this.closedLastWindow) ||
-						(this.windowsMainService.getWindowCount() > 0 && this.noActiveMainWindow)) {
+					if (
+						(this.windowsMainService.getWindowCount() === 0 && this.closedLastWindow) ||
+						(this.windowsMainService.getWindowCount() > 0 && this.noActiveMainWindow)
+					) {
 						// In the fallback scenario, we are either disabled or using a fallback handler
 						if (this.fallbackMenuHandlers[item.id]) {
-							menu.append(new MenuItem(this.likeAction(item.id, { label: this.mnemonicLabel(item.label), click: this.fallbackMenuHandlers[item.id] })));
+							menu.append(
+								new MenuItem(this.likeAction(item.id, { label: this.mnemonicLabel(item.label), click: this.fallbackMenuHandlers[item.id] }))
+							);
 						} else {
 							menu.append(this.createMenuItem(item.label, item.id, false, item.checked));
 						}
@@ -562,27 +619,39 @@ export class Menubar extends Disposable {
 		const revivedUri = URI.revive(item.uri);
 		const commandId = item.id;
 		const openable: IWindowOpenable =
-			(commandId === 'openRecentFile') ? { fileUri: revivedUri } :
-				(commandId === 'openRecentWorkspace') ? { workspaceUri: revivedUri } : { folderUri: revivedUri };
+			commandId === 'openRecentFile'
+				? { fileUri: revivedUri }
+				: commandId === 'openRecentWorkspace'
+					? { workspaceUri: revivedUri }
+					: { folderUri: revivedUri };
 
-		return new MenuItem(this.likeAction(commandId, {
-			label: item.label,
-			click: async (menuItem, win, event) => {
-				const openInNewWindow = this.isOptionClick(event);
-				const success = (await this.windowsMainService.open({
-					context: OpenContext.MENU,
-					cli: this.environmentMainService.args,
-					urisToOpen: [openable],
-					forceNewWindow: openInNewWindow,
-					gotoLineMode: false,
-					remoteAuthority: item.remoteAuthority
-				})).length > 0;
+		return new MenuItem(
+			this.likeAction(
+				commandId,
+				{
+					label: item.label,
+					click: async (menuItem, win, event) => {
+						const openInNewWindow = this.isOptionClick(event);
+						const success =
+							(
+								await this.windowsMainService.open({
+									context: OpenContext.MENU,
+									cli: this.environmentMainService.args,
+									urisToOpen: [openable],
+									forceNewWindow: openInNewWindow,
+									gotoLineMode: false,
+									remoteAuthority: item.remoteAuthority
+								})
+							).length > 0;
 
-				if (!success) {
-					await this.workspacesHistoryMainService.removeRecentlyOpened([revivedUri]);
-				}
-			}
-		}, false));
+						if (!success) {
+							await this.workspacesHistoryMainService.removeRecentlyOpened([revivedUri]);
+						}
+					}
+				},
+				false
+			)
+		);
 	}
 
 	private isOptionClick(event: KeyboardEvent): boolean {
@@ -593,7 +662,59 @@ export class Menubar extends Disposable {
 		return !!(event.triggeredByAccelerator || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey);
 	}
 
-	private createRoleMenuItem(label: string, commandId: string, role: 'undo' | 'redo' | 'cut' | 'copy' | 'paste' | 'pasteAndMatchStyle' | 'delete' | 'selectAll' | 'reload' | 'forceReload' | 'toggleDevTools' | 'resetZoom' | 'zoomIn' | 'zoomOut' | 'toggleSpellChecker' | 'togglefullscreen' | 'window' | 'minimize' | 'close' | 'help' | 'about' | 'services' | 'hide' | 'hideOthers' | 'unhide' | 'quit' | 'showSubstitutions' | 'toggleSmartQuotes' | 'toggleSmartDashes' | 'toggleTextReplacement' | 'startSpeaking' | 'stopSpeaking' | 'zoom' | 'front' | 'appMenu' | 'fileMenu' | 'editMenu' | 'viewMenu' | 'shareMenu' | 'recentDocuments' | 'toggleTabBar' | 'selectNextTab' | 'selectPreviousTab' | 'showAllTabs' | 'mergeAllWindows' | 'clearRecentDocuments' | 'moveTabToNewWindow' | 'windowMenu'): MenuItem {
+	private createRoleMenuItem(
+		label: string,
+		commandId: string,
+		role:
+			| 'undo'
+			| 'redo'
+			| 'cut'
+			| 'copy'
+			| 'paste'
+			| 'pasteAndMatchStyle'
+			| 'delete'
+			| 'selectAll'
+			| 'reload'
+			| 'forceReload'
+			| 'toggleDevTools'
+			| 'resetZoom'
+			| 'zoomIn'
+			| 'zoomOut'
+			| 'toggleSpellChecker'
+			| 'togglefullscreen'
+			| 'window'
+			| 'minimize'
+			| 'close'
+			| 'help'
+			| 'about'
+			| 'services'
+			| 'hide'
+			| 'hideOthers'
+			| 'unhide'
+			| 'quit'
+			| 'showSubstitutions'
+			| 'toggleSmartQuotes'
+			| 'toggleSmartDashes'
+			| 'toggleTextReplacement'
+			| 'startSpeaking'
+			| 'stopSpeaking'
+			| 'zoom'
+			| 'front'
+			| 'appMenu'
+			| 'fileMenu'
+			| 'editMenu'
+			| 'viewMenu'
+			| 'shareMenu'
+			| 'recentDocuments'
+			| 'toggleTabBar'
+			| 'selectNextTab'
+			| 'selectPreviousTab'
+			| 'showAllTabs'
+			| 'mergeAllWindows'
+			| 'clearRecentDocuments'
+			| 'moveTabToNewWindow'
+			| 'windowMenu'
+	): MenuItem {
 		const options: MenuItemConstructorOptions = {
 			label: this.mnemonicLabel(label),
 			role,
@@ -605,45 +726,66 @@ export class Menubar extends Disposable {
 
 	private setMacWindowMenu(macWindowMenu: Menu): void {
 		const focusedWindow = this.getFocusedWindow();
-		const minimize = new MenuItem({ label: nls.localize('mMinimize', "Minimize"), role: 'minimize', accelerator: 'Command+M', enabled: this.windowsMainService.getWindowCount() > 0 });
-		const zoom = new MenuItem({ label: nls.localize('mZoom', "Zoom"), role: 'zoom', enabled: this.windowsMainService.getWindowCount() > 0 });
-		const alwaysOnTop = new MenuItem(this.likeAction('workbench.action.toggleWindowAlwaysOnTop', {
-			label: nls.localize('mAlwaysOnTop', "Always on Top"),
-			type: 'checkbox',
-			checked: focusedWindow?.win?.isAlwaysOnTop() ?? false,
-			enabled: !!focusedWindow,
-			click: () => this.nativeHostMainService.toggleWindowAlwaysOnTop(undefined, { targetWindowId: this.getFocusedWindow()?.id })
-		}));
-		const bringAllToFront = new MenuItem({ label: nls.localize('mBringToFront', "Bring All to Front"), role: 'front', enabled: this.windowsMainService.getWindowCount() > 0 });
-		const switchWindow = this.createMenuItem(nls.localize({ key: 'miSwitchWindow', comment: ['&& denotes a mnemonic'] }, "Switch &&Window..."), 'workbench.action.switchWindow');
+		const minimize = new MenuItem({
+			label: nls.localize('mMinimize', 'Minimize'),
+			role: 'minimize',
+			accelerator: 'Command+M',
+			enabled: this.windowsMainService.getWindowCount() > 0
+		});
+		const zoom = new MenuItem({ label: nls.localize('mZoom', 'Zoom'), role: 'zoom', enabled: this.windowsMainService.getWindowCount() > 0 });
+		const alwaysOnTop = new MenuItem(
+			this.likeAction('workbench.action.toggleWindowAlwaysOnTop', {
+				label: nls.localize('mAlwaysOnTop', 'Always on Top'),
+				type: 'checkbox',
+				checked: focusedWindow?.win?.isAlwaysOnTop() ?? false,
+				enabled: !!focusedWindow,
+				click: () => this.nativeHostMainService.toggleWindowAlwaysOnTop(undefined, { targetWindowId: this.getFocusedWindow()?.id })
+			})
+		);
+		const bringAllToFront = new MenuItem({
+			label: nls.localize('mBringToFront', 'Bring All to Front'),
+			role: 'front',
+			enabled: this.windowsMainService.getWindowCount() > 0
+		});
+		const switchWindow = this.createMenuItem(
+			nls.localize({ key: 'miSwitchWindow', comment: ['&& denotes a mnemonic'] }, 'Switch &&Window...'),
+			'workbench.action.switchWindow'
+		);
 
 		const nativeTabMenuItems: MenuItem[] = [];
 		if (this.currentEnableNativeTabs) {
 			nativeTabMenuItems.push(__separator__());
 
-			nativeTabMenuItems.push(this.createMenuItem(nls.localize('mNewTab', "New Tab"), 'workbench.action.newWindowTab'));
+			nativeTabMenuItems.push(this.createMenuItem(nls.localize('mNewTab', 'New Tab'), 'workbench.action.newWindowTab'));
 
-			nativeTabMenuItems.push(this.createRoleMenuItem(nls.localize('mShowPreviousTab', "Show Previous Tab"), 'workbench.action.showPreviousWindowTab', 'selectPreviousTab'));
-			nativeTabMenuItems.push(this.createRoleMenuItem(nls.localize('mShowNextTab', "Show Next Tab"), 'workbench.action.showNextWindowTab', 'selectNextTab'));
-			nativeTabMenuItems.push(this.createRoleMenuItem(nls.localize('mMoveTabToNewWindow', "Move Tab to New Window"), 'workbench.action.moveWindowTabToNewWindow', 'moveTabToNewWindow'));
-			nativeTabMenuItems.push(this.createRoleMenuItem(nls.localize('mMergeAllWindows', "Merge All Windows"), 'workbench.action.mergeAllWindowTabs', 'mergeAllWindows'));
+			nativeTabMenuItems.push(
+				this.createRoleMenuItem(nls.localize('mShowPreviousTab', 'Show Previous Tab'), 'workbench.action.showPreviousWindowTab', 'selectPreviousTab')
+			);
+			nativeTabMenuItems.push(
+				this.createRoleMenuItem(nls.localize('mShowNextTab', 'Show Next Tab'), 'workbench.action.showNextWindowTab', 'selectNextTab')
+			);
+			nativeTabMenuItems.push(
+				this.createRoleMenuItem(
+					nls.localize('mMoveTabToNewWindow', 'Move Tab to New Window'),
+					'workbench.action.moveWindowTabToNewWindow',
+					'moveTabToNewWindow'
+				)
+			);
+			nativeTabMenuItems.push(
+				this.createRoleMenuItem(nls.localize('mMergeAllWindows', 'Merge All Windows'), 'workbench.action.mergeAllWindowTabs', 'mergeAllWindows')
+			);
 		}
 
-		[
-			minimize,
-			zoom,
-			alwaysOnTop,
-			__separator__(),
-			switchWindow,
-			...nativeTabMenuItems,
-			__separator__(),
-			bringAllToFront
-		].forEach(item => macWindowMenu.append(item));
+		[minimize, zoom, alwaysOnTop, __separator__(), switchWindow, ...nativeTabMenuItems, __separator__(), bringAllToFront].forEach(item =>
+			macWindowMenu.append(item)
+		);
 	}
 
 	private getFocusedWindow() {
 		const window = BrowserWindow.getFocusedWindow();
-		return window ? this.windowsMainService.getWindowById(window.id) ?? this.auxiliaryWindowsMainService.getWindowByWebContents(window.webContents) : undefined;
+		return window
+			? (this.windowsMainService.getWindowById(window.id) ?? this.auxiliaryWindowsMainService.getWindowByWebContents(window.webContents))
+			: undefined;
 	}
 
 	private getUpdateMenuItems(): MenuItem[] {
@@ -651,48 +793,63 @@ export class Menubar extends Disposable {
 
 		switch (state.type) {
 			case StateType.Idle:
-				return [new MenuItem({
-					label: this.mnemonicLabel(nls.localize('miCheckForUpdates', "Check for &&Updates...")), click: () => setTimeout(() => {
-						this.reportMenuActionTelemetry('CheckForUpdate');
-						this.updateService.checkForUpdates(true);
-					}, 0)
-				})];
+				return [
+					new MenuItem({
+						label: this.mnemonicLabel(nls.localize('miCheckForUpdates', 'Check for &&Updates...')),
+						click: () =>
+							setTimeout(() => {
+								this.reportMenuActionTelemetry('CheckForUpdate');
+								this.updateService.checkForUpdates(true);
+							}, 0)
+					})
+				];
 
 			case StateType.CheckingForUpdates:
-				return [new MenuItem({ label: nls.localize('miCheckingForUpdates', "Checking for Updates..."), enabled: false })];
+				return [new MenuItem({ label: nls.localize('miCheckingForUpdates', 'Checking for Updates...'), enabled: false })];
 
 			case StateType.AvailableForDownload:
-				return [new MenuItem({
-					label: this.mnemonicLabel(nls.localize('miDownloadUpdate', "D&&ownload Available Update")), click: () => {
-						this.updateService.downloadUpdate(true);
-					}
-				})];
+				return [
+					new MenuItem({
+						label: this.mnemonicLabel(nls.localize('miDownloadUpdate', 'D&&ownload Available Update')),
+						click: () => {
+							this.updateService.downloadUpdate(true);
+						}
+					})
+				];
 
 			case StateType.Downloading:
 			case StateType.Overwriting:
-				return [new MenuItem({ label: nls.localize('miDownloadingUpdate', "Downloading Update..."), enabled: false })];
+				return [new MenuItem({ label: nls.localize('miDownloadingUpdate', 'Downloading Update...'), enabled: false })];
 
 			case StateType.Downloaded:
-				return isMacintosh ? [] : [new MenuItem({
-					label: this.mnemonicLabel(nls.localize('miInstallUpdate', "Install &&Update...")), click: () => {
-						this.reportMenuActionTelemetry('InstallUpdate');
-						this.updateService.applyUpdate();
-					}
-				})];
+				return isMacintosh
+					? []
+					: [
+							new MenuItem({
+								label: this.mnemonicLabel(nls.localize('miInstallUpdate', 'Install &&Update...')),
+								click: () => {
+									this.reportMenuActionTelemetry('InstallUpdate');
+									this.updateService.applyUpdate();
+								}
+							})
+						];
 
 			case StateType.Updating:
-				return [new MenuItem({ label: nls.localize('miInstallingUpdate', "Installing Update..."), enabled: false })];
+				return [new MenuItem({ label: nls.localize('miInstallingUpdate', 'Installing Update...'), enabled: false })];
 
 			case StateType.Cancelling:
-				return [new MenuItem({ label: nls.localize('miCancellingUpdate', "Cancelling Update..."), enabled: false })];
+				return [new MenuItem({ label: nls.localize('miCancellingUpdate', 'Cancelling Update...'), enabled: false })];
 
 			case StateType.Ready:
-				return [new MenuItem({
-					label: this.mnemonicLabel(nls.localize('miRestartToUpdate', "Restart to &&Update")), click: () => {
-						this.reportMenuActionTelemetry('RestartToUpdate');
-						this.updateService.quitAndInstall();
-					}
-				})];
+				return [
+					new MenuItem({
+						label: this.mnemonicLabel(nls.localize('miRestartToUpdate', 'Restart to &&Update')),
+						click: () => {
+							this.reportMenuActionTelemetry('RestartToUpdate');
+							this.updateService.quitAndInstall();
+						}
+					})
+				];
 
 			default:
 				return [];
@@ -724,7 +881,6 @@ export class Menubar extends Disposable {
 		}
 
 		if (isMacintosh) {
-
 			// Add role for special case menu items
 			if (commandId === 'editor.action.clipboardCutAction') {
 				options.role = 'cut';
@@ -759,9 +915,11 @@ export class Menubar extends Disposable {
 		return new MenuItem(this.withKeybinding(commandId, options));
 	}
 
-	private makeContextAwareClickHandler(click: (menuItem: MenuItem, win: BaseWindow, event: KeyboardEvent) => void, contextSpecificHandlers: IMenuItemClickHandler): (menuItem: MenuItem, win: BaseWindow | undefined, event: KeyboardEvent) => void {
+	private makeContextAwareClickHandler(
+		click: (menuItem: MenuItem, win: BaseWindow, event: KeyboardEvent) => void,
+		contextSpecificHandlers: IMenuItemClickHandler
+	): (menuItem: MenuItem, win: BaseWindow | undefined, event: KeyboardEvent) => void {
 		return (menuItem: MenuItem, win: BaseWindow | undefined, event: KeyboardEvent) => {
-
 			// No Active Window
 			const activeWindow = BrowserWindow.getFocusedWindow();
 			if (!activeWindow) {
@@ -769,8 +927,7 @@ export class Menubar extends Disposable {
 			}
 
 			// DevTools focused
-			if (activeWindow.webContents.isDevToolsFocused() &&
-				activeWindow.webContents.devToolsWebContents) {
+			if (activeWindow.webContents.isDevToolsFocused() && activeWindow.webContents.devToolsWebContents) {
 				return contextSpecificHandlers.inDevTools(activeWindow.webContents.devToolsWebContents);
 			}
 
@@ -790,7 +947,6 @@ export class Menubar extends Disposable {
 	}
 
 	private runActionInRenderer(invocation: IMenuItemInvocation): boolean {
-
 		// We want to support auxililary windows that may have focus by
 		// returning their parent windows as target to support running
 		// actions via the main window.
@@ -819,7 +975,10 @@ export class Menubar extends Disposable {
 			this.logService.trace('menubar#runActionInRenderer', invocation);
 
 			if (isMacintosh && !this.environmentMainService.isBuilt && !activeWindow.isReady) {
-				if ((invocation.type === 'commandId' && invocation.commandId === 'workbench.action.toggleDevTools') || (invocation.type !== 'commandId' && invocation.userSettingsLabel === 'alt+cmd+i')) {
+				if (
+					(invocation.type === 'commandId' && invocation.commandId === 'workbench.action.toggleDevTools') ||
+					(invocation.type !== 'commandId' && invocation.userSettingsLabel === 'alt+cmd+i')
+				) {
 					// prevent this action from running twice on macOS (https://github.com/microsoft/vscode/issues/62719)
 					// we already register a keybinding in workbench.ts for opening developer tools in case something
 					// goes wrong and that keybinding is only removed when the application has loaded (= window ready).
@@ -848,7 +1007,6 @@ export class Menubar extends Disposable {
 
 		// Apply binding if there is one
 		if (binding?.label) {
-
 			// if the binding is native, we can just apply it
 			if (binding.isNative !== false) {
 				options.accelerator = binding.label;
@@ -895,7 +1053,10 @@ export class Menubar extends Disposable {
 	}
 
 	private reportMenuActionTelemetry(id: string): void {
-		this.telemetryService.publicLog2<WorkbenchActionExecutedEvent, WorkbenchActionExecutedClassification>('workbenchActionExecuted', { id, from: telemetryFrom });
+		this.telemetryService.publicLog2<WorkbenchActionExecutedEvent, WorkbenchActionExecutedClassification>('workbenchActionExecuted', {
+			id,
+			from: telemetryFrom
+		});
 	}
 
 	private mnemonicLabel(label: string): string {

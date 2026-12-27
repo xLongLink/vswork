@@ -12,8 +12,8 @@ function testErrorMessage(module: string): string {
 }
 
 flakySuite('Native Modules (all platforms)', () => {
-
-	(isMacintosh ? test.skip : test)('kerberos', async () => { // Somehow fails on macOS ARM?
+	(isMacintosh ? test.skip : test)('kerberos', async () => {
+		// Somehow fails on macOS ARM?
 		const { default: kerberos } = await import('kerberos');
 		assert.ok(typeof kerberos.initializeClient === 'function', testErrorMessage('kerberos'));
 	});
@@ -117,11 +117,11 @@ flakySuite('Native Modules (all platforms)', () => {
 		const windowsCerts = await proxyAgent.loadSystemCertificates({
 			loadSystemCertificatesFromNode: () => undefined,
 			log: {
-				trace: () => { },
-				debug: () => { },
-				info: () => { },
-				warn: () => { },
-				error: () => { }
+				trace: () => {},
+				debug: () => {},
+				info: () => {},
+				warn: () => {},
+				error: () => {}
 			}
 		});
 		assert.ok(windowsCerts.length > 0, testErrorMessage('@vscode/proxy-agent'));
@@ -131,18 +131,21 @@ flakySuite('Native Modules (all platforms)', () => {
 		const proxyResolver = await import('@vscode/os-proxy-resolver');
 		const proxies = await proxyResolver.resolveProxy('https://example.com/');
 		const config = await proxyResolver.readProxyConfig();
-		assert.deepStrictEqual({
-			resolveProxy: proxies.length > 0,
-			readProxyConfig: typeof config.autoDetect === 'boolean',
-		}, {
-			resolveProxy: true,
-			readProxyConfig: true,
-		}, testErrorMessage('@vscode/os-proxy-resolver'));
+		assert.deepStrictEqual(
+			{
+				resolveProxy: proxies.length > 0,
+				readProxyConfig: typeof config.autoDetect === 'boolean'
+			},
+			{
+				resolveProxy: true,
+				readProxyConfig: true
+			},
+			testErrorMessage('@vscode/os-proxy-resolver')
+		);
 	});
 });
 
 (!isWindows ? suite.skip : suite)('Native Modules (Windows)', () => {
-
 	test('@vscode/windows-mutex', async () => {
 		const mutex = await import('@vscode/windows-mutex');
 		assert.ok(mutex && typeof mutex.isActive === 'function', testErrorMessage('@vscode/windows-mutex'));

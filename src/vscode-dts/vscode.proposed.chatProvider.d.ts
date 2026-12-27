@@ -4,12 +4,10 @@
  *--------------------------------------------------------------------------------------------*/
 
 declare module 'vscode' {
-
 	/**
-	* The provider version of {@linkcode LanguageModelChatRequestOptions}
-	*/
+	 * The provider version of {@linkcode LanguageModelChatRequestOptions}
+	 */
 	export interface ProvideLanguageModelChatResponseOptions {
-
 		/**
 		 * What extension initiated the request to the language model, or
 		 * `undefined` if the request was initiated by other functionality in the editor.
@@ -35,7 +33,6 @@ declare module 'vscode' {
 	 * All the information representing a single language model contributed by a {@linkcode LanguageModelChatProvider}.
 	 */
 	export interface LanguageModelChatInformation {
-
 		/**
 		 * The maximum number of tokens in the model's context window, including input and output.
 		 * This is independent of {@link maxInputTokens} and {@link maxOutputTokens}, whose maxima need not add up to the context window.
@@ -175,7 +172,13 @@ declare module 'vscode' {
 
 	export interface LanguageModelChatProvider<T extends LanguageModelChatInformation = LanguageModelChatInformation> {
 		provideLanguageModelChatInformation(options: PrepareLanguageModelChatModelOptions, token: CancellationToken): ProviderResult<T[]>;
-		provideLanguageModelChatResponse(model: T, messages: readonly LanguageModelChatRequestMessage[], options: ProvideLanguageModelChatResponseOptions, progress: Progress<LanguageModelResponsePart2>, token: CancellationToken): Thenable<void>;
+		provideLanguageModelChatResponse(
+			model: T,
+			messages: readonly LanguageModelChatRequestMessage[],
+			options: ProvideLanguageModelChatResponseOptions,
+			progress: Progress<LanguageModelResponsePart2>,
+			token: CancellationToken
+		): Thenable<void>;
 	}
 
 	/**

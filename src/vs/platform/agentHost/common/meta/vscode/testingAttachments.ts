@@ -34,8 +34,8 @@ export function toTestResultAttachmentMeta(metadata: ITestResultAttachmentMetada
 			...(metadata.failedCount !== undefined ? { failedCount: metadata.failedCount } : {}),
 			...(metadata.skippedCount !== undefined ? { skippedCount: metadata.skippedCount } : {}),
 			...(metadata.state !== undefined ? { state: metadata.state } : {}),
-			...(metadata.hasOutput !== undefined ? { hasOutput: metadata.hasOutput } : {}),
-		},
+			...(metadata.hasOutput !== undefined ? { hasOutput: metadata.hasOutput } : {})
+		}
 	};
 }
 
@@ -86,7 +86,7 @@ export function getTestResultAttachmentMetadata(attachment: { readonly _meta?: R
 		...(metadata.failedCount !== undefined ? { failedCount: metadata.failedCount } : {}),
 		...(metadata.skippedCount !== undefined ? { skippedCount: metadata.skippedCount } : {}),
 		...(metadata.state !== undefined ? { state: metadata.state } : {}),
-		...(metadata.hasOutput !== undefined ? { hasOutput: metadata.hasOutput } : {}),
+		...(metadata.hasOutput !== undefined ? { hasOutput: metadata.hasOutput } : {})
 	};
 }
 

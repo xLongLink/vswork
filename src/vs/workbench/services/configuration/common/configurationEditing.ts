@@ -13,10 +13,27 @@ import { Registry } from '../../../../platform/registry/common/platform.js';
 import { IWorkspaceContextService, WorkbenchState } from '../../../../platform/workspace/common/workspace.js';
 import { ITextFileService } from '../../textfile/common/textfiles.js';
 import { IConfigurationUpdateOptions, IConfigurationUpdateOverrides } from '../../../../platform/configuration/common/configuration.js';
-import { FOLDER_SETTINGS_PATH, WORKSPACE_STANDALONE_CONFIGURATIONS, TASKS_CONFIGURATION_KEY, LAUNCH_CONFIGURATION_KEY, USER_STANDALONE_CONFIGURATIONS, TASKS_DEFAULT, FOLDER_SCOPES, IWorkbenchConfigurationService, APPLICATION_SCOPES, MCP_CONFIGURATION_KEY } from './configuration.js';
+import {
+	FOLDER_SETTINGS_PATH,
+	WORKSPACE_STANDALONE_CONFIGURATIONS,
+	TASKS_CONFIGURATION_KEY,
+	LAUNCH_CONFIGURATION_KEY,
+	USER_STANDALONE_CONFIGURATIONS,
+	TASKS_DEFAULT,
+	FOLDER_SCOPES,
+	IWorkbenchConfigurationService,
+	APPLICATION_SCOPES,
+	MCP_CONFIGURATION_KEY
+} from './configuration.js';
 import { FileOperationError, FileOperationResult, IFileService } from '../../../../platform/files/common/files.js';
 import { IResolvedTextEditorModel, ITextModelService } from '../../../../editor/common/services/resolverService.js';
-import { IConfigurationRegistry, Extensions as ConfigurationExtensions, ConfigurationScope, keyFromOverrideIdentifiers, OVERRIDE_PROPERTY_REGEX } from '../../../../platform/configuration/common/configurationRegistry.js';
+import {
+	IConfigurationRegistry,
+	Extensions as ConfigurationExtensions,
+	ConfigurationScope,
+	keyFromOverrideIdentifiers,
+	OVERRIDE_PROPERTY_REGEX
+} from '../../../../platform/configuration/common/configurationRegistry.js';
 import { IEditorService } from '../../editor/common/editorService.js';
 import { INotificationService, Severity } from '../../../../platform/notification/common/notification.js';
 import { IOpenSettingsOptions, IPreferencesService } from '../../preferences/common/preferences.js';
@@ -32,7 +49,6 @@ import { ErrorNoTelemetry } from '../../../../base/common/errors.js';
 import { IFilesConfigurationService } from '../../filesConfiguration/common/filesConfigurationService.js';
 
 export const enum ConfigurationEditingErrorCode {
-
 	/**
 	 * Error when trying to write a configuration key that is not registered.
 	 */
@@ -125,7 +141,10 @@ export const enum ConfigurationEditingErrorCode {
 }
 
 export class ConfigurationEditingError extends ErrorNoTelemetry {
-	constructor(message: string, public code: ConfigurationEditingErrorCode) {
+	constructor(
+		message: string,
+		public code: ConfigurationEditingErrorCode
+	) {
 		super(message);
 	}
 }
@@ -158,7 +177,6 @@ interface IConfigurationEditOperation extends IConfigurationValue {
 }
 
 export class ConfigurationEditing {
-
 	public _serviceBrand: undefined;
 
 	private queue: Queue<void>;
@@ -212,15 +230,24 @@ export class ConfigurationEditing {
 		}
 	}
 
-	private async updateConfiguration(operation: IConfigurationEditOperation, model: ITextModel, formattingOptions: FormattingOptions, options: IConfigurationEditingOptions): Promise<void> {
+	private async updateConfiguration(
+		operation: IConfigurationEditOperation,
+		model: ITextModel,
+		formattingOptions: FormattingOptions,
+		options: IConfigurationEditingOptions
+	): Promise<void> {
 		if (this.hasParseErrors(model.getValue(), operation)) {
 			throw this.toConfigurationEditingError(ConfigurationEditingErrorCode.ERROR_INVALID_CONFIGURATION, operation.target, operation);
 		}
 
 		if (this.textFileService.isDirty(model.uri) && options.handleDirtyFile) {
 			switch (options.handleDirtyFile) {
-				case 'save': await this.save(model, operation); break;
-				case 'revert': await this.textFileService.revert(model.uri); break;
+				case 'save':
+					await this.save(model, operation);
+					break;
+				case 'revert':
+					await this.textFileService.revert(model.uri);
+					break;
 			}
 		}
 
@@ -249,7 +276,10 @@ export class ConfigurationEditing {
 			if ((<FileOperationError>error).fileOperationResult === FileOperationResult.FILE_MODIFIED_SINCE) {
 				throw this.toConfigurationEditingError(ConfigurationEditingErrorCode.ERROR_CONFIGURATION_FILE_MODIFIED_SINCE, operation.target, operation);
 			}
-			throw new ConfigurationEditingError(nls.localize('fsError', "Error while writing to {0}. {1}", this.stringifyTarget(operation.target), error.message), ConfigurationEditingErrorCode.ERROR_INTERNAL);
+			throw new ConfigurationEditingError(
+				nls.localize('fsError', 'Error while writing to {0}. {1}', this.stringifyTarget(operation.target), error.message),
+				ConfigurationEditingErrorCode.ERROR_INTERNAL
+			);
 		}
 	}
 
@@ -260,7 +290,11 @@ export class ConfigurationEditing {
 		const currentText = model.getValueInRange(range);
 		if (edit.content !== currentText) {
 			const editOperation = currentText ? EditOperation.replace(range, edit.content) : EditOperation.insert(startPosition, edit.content);
-			model.pushEditOperations([new Selection(startPosition.lineNumber, startPosition.column, startPosition.lineNumber, startPosition.column)], [editOperation], () => []);
+			model.pushEditOperations(
+				[new Selection(startPosition.lineNumber, startPosition.column, startPosition.lineNumber, startPosition.column)],
+				[editOperation],
+				() => []
+			);
 			return true;
 		}
 		return false;
@@ -273,11 +307,13 @@ export class ConfigurationEditing {
 
 		// Without jsonPath, the entire configuration file is being replaced, so we just use JSON.stringify
 		const content = JSON.stringify(value, null, formattingOptions.insertSpaces && formattingOptions.tabSize ? ' '.repeat(formattingOptions.tabSize) : '\t');
-		return [{
-			content,
-			length: modelContent.length,
-			offset: 0
-		}];
+		return [
+			{
+				content,
+				length: modelContent.length,
+				offset: 0
+			}
+		];
 	}
 
 	private getFormattingOptions(model: ITextModel): FormattingOptions {
@@ -286,7 +322,11 @@ export class ConfigurationEditing {
 		return { insertSpaces, tabSize, eol };
 	}
 
-	private async onError(error: ConfigurationEditingError, operation: IConfigurationEditOperation, scopes: IConfigurationUpdateOverrides | undefined): Promise<void> {
+	private async onError(
+		error: ConfigurationEditingError,
+		operation: IConfigurationEditOperation,
+		scopes: IConfigurationUpdateOverrides | undefined
+	): Promise<void> {
 		switch (error.code) {
 			case ConfigurationEditingErrorCode.ERROR_INVALID_CONFIGURATION:
 				this.onInvalidConfigurationError(error, operation);
@@ -301,54 +341,65 @@ export class ConfigurationEditing {
 		}
 	}
 
-	private onInvalidConfigurationError(error: ConfigurationEditingError, operation: IConfigurationEditOperation,): void {
-		const openStandAloneConfigurationActionLabel = operation.workspaceStandAloneConfigurationKey === TASKS_CONFIGURATION_KEY ? nls.localize('openTasksConfiguration', "Open Tasks Configuration")
-			: operation.workspaceStandAloneConfigurationKey === LAUNCH_CONFIGURATION_KEY ? nls.localize('openLaunchConfiguration', "Open Launch Configuration")
-				: operation.workspaceStandAloneConfigurationKey === MCP_CONFIGURATION_KEY ? nls.localize('openMcpConfiguration', "Open MCP Configuration")
-					: null;
+	private onInvalidConfigurationError(error: ConfigurationEditingError, operation: IConfigurationEditOperation): void {
+		const openStandAloneConfigurationActionLabel =
+			operation.workspaceStandAloneConfigurationKey === TASKS_CONFIGURATION_KEY
+				? nls.localize('openTasksConfiguration', 'Open Tasks Configuration')
+				: operation.workspaceStandAloneConfigurationKey === LAUNCH_CONFIGURATION_KEY
+					? nls.localize('openLaunchConfiguration', 'Open Launch Configuration')
+					: operation.workspaceStandAloneConfigurationKey === MCP_CONFIGURATION_KEY
+						? nls.localize('openMcpConfiguration', 'Open MCP Configuration')
+						: null;
 		if (openStandAloneConfigurationActionLabel) {
-			this.notificationService.prompt(Severity.Error, error.message,
-				[{
+			this.notificationService.prompt(Severity.Error, error.message, [
+				{
 					label: openStandAloneConfigurationActionLabel,
 					run: () => this.openFile(operation.resource!)
-				}]
-			);
+				}
+			]);
 		} else {
-			this.notificationService.prompt(Severity.Error, error.message,
-				[{
-					label: nls.localize('open', "Open Settings"),
+			this.notificationService.prompt(Severity.Error, error.message, [
+				{
+					label: nls.localize('open', 'Open Settings'),
 					run: () => this.openSettings(operation)
-				}]
-			);
+				}
+			]);
 		}
 	}
 
-	private onConfigurationFileDirtyError(error: ConfigurationEditingError, operation: IConfigurationEditOperation, scopes: IConfigurationUpdateOverrides | undefined): void {
-		const openStandAloneConfigurationActionLabel = operation.workspaceStandAloneConfigurationKey === TASKS_CONFIGURATION_KEY ? nls.localize('openTasksConfiguration', "Open Tasks Configuration")
-			: operation.workspaceStandAloneConfigurationKey === LAUNCH_CONFIGURATION_KEY ? nls.localize('openLaunchConfiguration', "Open Launch Configuration")
-				: null;
+	private onConfigurationFileDirtyError(
+		error: ConfigurationEditingError,
+		operation: IConfigurationEditOperation,
+		scopes: IConfigurationUpdateOverrides | undefined
+	): void {
+		const openStandAloneConfigurationActionLabel =
+			operation.workspaceStandAloneConfigurationKey === TASKS_CONFIGURATION_KEY
+				? nls.localize('openTasksConfiguration', 'Open Tasks Configuration')
+				: operation.workspaceStandAloneConfigurationKey === LAUNCH_CONFIGURATION_KEY
+					? nls.localize('openLaunchConfiguration', 'Open Launch Configuration')
+					: null;
 		if (openStandAloneConfigurationActionLabel) {
-			this.notificationService.prompt(Severity.Error, error.message,
-				[{
-					label: nls.localize('saveAndRetry', "Save and Retry"),
+			this.notificationService.prompt(Severity.Error, error.message, [
+				{
+					label: nls.localize('saveAndRetry', 'Save and Retry'),
 					run: () => this.queueWriteConfiguration(operation, { handleDirtyFile: 'save', scopes })
 				},
 				{
 					label: openStandAloneConfigurationActionLabel,
 					run: () => this.openFile(operation.resource!)
-				}]
-			);
+				}
+			]);
 		} else {
-			this.notificationService.prompt(Severity.Error, error.message,
-				[{
-					label: nls.localize('saveAndRetry', "Save and Retry"),
+			this.notificationService.prompt(Severity.Error, error.message, [
+				{
+					label: nls.localize('saveAndRetry', 'Save and Retry'),
 					run: () => this.queueWriteConfiguration(operation, { handleDirtyFile: 'save', scopes })
 				},
 				{
-					label: nls.localize('open', "Open Settings"),
+					label: nls.localize('open', 'Open Settings'),
 					run: () => this.openSettings(operation)
-				}]
-			);
+				}
+			]);
 		}
 	}
 
@@ -389,48 +440,123 @@ export class ConfigurationEditing {
 		this.editorService.openEditor({ resource, options: { pinned: true } });
 	}
 
-	private toConfigurationEditingError(code: ConfigurationEditingErrorCode, target: EditableConfigurationTarget, operation: IConfigurationEditOperation): ConfigurationEditingError {
+	private toConfigurationEditingError(
+		code: ConfigurationEditingErrorCode,
+		target: EditableConfigurationTarget,
+		operation: IConfigurationEditOperation
+	): ConfigurationEditingError {
 		const message = this.toErrorMessage(code, target, operation);
 		return new ConfigurationEditingError(message, code);
 	}
 
 	private toErrorMessage(error: ConfigurationEditingErrorCode, target: EditableConfigurationTarget, operation: IConfigurationEditOperation): string {
 		switch (error) {
-
 			// API constraints
-			case ConfigurationEditingErrorCode.ERROR_POLICY_CONFIGURATION: return nls.localize('errorPolicyConfiguration', "Unable to write {0} because it is configured in system policy.", operation.key);
-			case ConfigurationEditingErrorCode.ERROR_UNKNOWN_KEY: return nls.localize('errorUnknownKey', "Unable to write to {0} because {1} is not a registered configuration.", this.stringifyTarget(target), operation.key);
-			case ConfigurationEditingErrorCode.ERROR_INVALID_WORKSPACE_CONFIGURATION_APPLICATION: return nls.localize('errorInvalidWorkspaceConfigurationApplication', "Unable to write {0} to Workspace Settings. This setting can be written only into User settings.", operation.key);
-			case ConfigurationEditingErrorCode.ERROR_INVALID_WORKSPACE_CONFIGURATION_MACHINE: return nls.localize('errorInvalidWorkspaceConfigurationMachine', "Unable to write {0} to Workspace Settings. This setting can be written only into User settings.", operation.key);
-			case ConfigurationEditingErrorCode.ERROR_INVALID_FOLDER_CONFIGURATION: return nls.localize('errorInvalidFolderConfiguration', "Unable to write to Folder Settings because {0} does not support the folder resource scope.", operation.key);
-			case ConfigurationEditingErrorCode.ERROR_INVALID_USER_TARGET: return nls.localize('errorInvalidUserTarget', "Unable to write to User Settings because {0} does not support for global scope.", operation.key);
-			case ConfigurationEditingErrorCode.ERROR_INVALID_WORKSPACE_TARGET: return nls.localize('errorInvalidWorkspaceTarget', "Unable to write to Workspace Settings because {0} does not support for workspace scope in a multi folder workspace.", operation.key);
-			case ConfigurationEditingErrorCode.ERROR_INVALID_FOLDER_TARGET: return nls.localize('errorInvalidFolderTarget', "Unable to write to Folder Settings because no resource is provided.");
-			case ConfigurationEditingErrorCode.ERROR_INVALID_RESOURCE_LANGUAGE_CONFIGURATION: return nls.localize('errorInvalidResourceLanguageConfiguration', "Unable to write to Language Settings because {0} is not a resource language setting.", operation.key);
-			case ConfigurationEditingErrorCode.ERROR_NO_WORKSPACE_OPENED: return nls.localize('errorNoWorkspaceOpened', "Unable to write to {0} because no workspace is opened. Please open a workspace first and try again.", this.stringifyTarget(target));
-			case ConfigurationEditingErrorCode.ERROR_NO_LAYOUT_ACTIVE: return nls.localize('errorNoLayoutActive', "Unable to write {0} to Layout Settings because no named layout is active.", operation.key);
-			case ConfigurationEditingErrorCode.ERROR_LAYOUT_NOT_ACTIVE: return nls.localize('errorLayoutNotActive', "Unable to write {0} to Layout Settings because the layout it was changed in is no longer active.", operation.key);
-			case ConfigurationEditingErrorCode.ERROR_INVALID_LAYOUT_CONFIGURATION: return nls.localize('errorInvalidLayoutConfiguration', "Unable to write {0} to Layout Settings because a layout cannot define it.", operation.key);
-			case ConfigurationEditingErrorCode.ERROR_INVALID_LAYOUT_LANGUAGE_CONFIGURATION: return nls.localize('errorInvalidLayoutLanguageConfiguration', "Unable to write to Layout Settings because a layout cannot define language specific values.");
+			case ConfigurationEditingErrorCode.ERROR_POLICY_CONFIGURATION:
+				return nls.localize('errorPolicyConfiguration', 'Unable to write {0} because it is configured in system policy.', operation.key);
+			case ConfigurationEditingErrorCode.ERROR_UNKNOWN_KEY:
+				return nls.localize(
+					'errorUnknownKey',
+					'Unable to write to {0} because {1} is not a registered configuration.',
+					this.stringifyTarget(target),
+					operation.key
+				);
+			case ConfigurationEditingErrorCode.ERROR_INVALID_WORKSPACE_CONFIGURATION_APPLICATION:
+				return nls.localize(
+					'errorInvalidWorkspaceConfigurationApplication',
+					'Unable to write {0} to Workspace Settings. This setting can be written only into User settings.',
+					operation.key
+				);
+			case ConfigurationEditingErrorCode.ERROR_INVALID_WORKSPACE_CONFIGURATION_MACHINE:
+				return nls.localize(
+					'errorInvalidWorkspaceConfigurationMachine',
+					'Unable to write {0} to Workspace Settings. This setting can be written only into User settings.',
+					operation.key
+				);
+			case ConfigurationEditingErrorCode.ERROR_INVALID_FOLDER_CONFIGURATION:
+				return nls.localize(
+					'errorInvalidFolderConfiguration',
+					'Unable to write to Folder Settings because {0} does not support the folder resource scope.',
+					operation.key
+				);
+			case ConfigurationEditingErrorCode.ERROR_INVALID_USER_TARGET:
+				return nls.localize('errorInvalidUserTarget', 'Unable to write to User Settings because {0} does not support for global scope.', operation.key);
+			case ConfigurationEditingErrorCode.ERROR_INVALID_WORKSPACE_TARGET:
+				return nls.localize(
+					'errorInvalidWorkspaceTarget',
+					'Unable to write to Workspace Settings because {0} does not support for workspace scope in a multi folder workspace.',
+					operation.key
+				);
+			case ConfigurationEditingErrorCode.ERROR_INVALID_FOLDER_TARGET:
+				return nls.localize('errorInvalidFolderTarget', 'Unable to write to Folder Settings because no resource is provided.');
+			case ConfigurationEditingErrorCode.ERROR_INVALID_RESOURCE_LANGUAGE_CONFIGURATION:
+				return nls.localize(
+					'errorInvalidResourceLanguageConfiguration',
+					'Unable to write to Language Settings because {0} is not a resource language setting.',
+					operation.key
+				);
+			case ConfigurationEditingErrorCode.ERROR_NO_WORKSPACE_OPENED:
+				return nls.localize(
+					'errorNoWorkspaceOpened',
+					'Unable to write to {0} because no workspace is opened. Please open a workspace first and try again.',
+					this.stringifyTarget(target)
+				);
+			case ConfigurationEditingErrorCode.ERROR_NO_LAYOUT_ACTIVE:
+				return nls.localize('errorNoLayoutActive', 'Unable to write {0} to Layout Settings because no named layout is active.', operation.key);
+			case ConfigurationEditingErrorCode.ERROR_LAYOUT_NOT_ACTIVE:
+				return nls.localize(
+					'errorLayoutNotActive',
+					'Unable to write {0} to Layout Settings because the layout it was changed in is no longer active.',
+					operation.key
+				);
+			case ConfigurationEditingErrorCode.ERROR_INVALID_LAYOUT_CONFIGURATION:
+				return nls.localize(
+					'errorInvalidLayoutConfiguration',
+					'Unable to write {0} to Layout Settings because a layout cannot define it.',
+					operation.key
+				);
+			case ConfigurationEditingErrorCode.ERROR_INVALID_LAYOUT_LANGUAGE_CONFIGURATION:
+				return nls.localize(
+					'errorInvalidLayoutLanguageConfiguration',
+					'Unable to write to Layout Settings because a layout cannot define language specific values.'
+				);
 
 			// User issues
 			case ConfigurationEditingErrorCode.ERROR_INVALID_CONFIGURATION: {
 				if (operation.workspaceStandAloneConfigurationKey === TASKS_CONFIGURATION_KEY) {
-					return nls.localize('errorInvalidTaskConfiguration', "Unable to write into the tasks configuration file. Please open it to correct errors/warnings in it and try again.");
+					return nls.localize(
+						'errorInvalidTaskConfiguration',
+						'Unable to write into the tasks configuration file. Please open it to correct errors/warnings in it and try again.'
+					);
 				}
 				if (operation.workspaceStandAloneConfigurationKey === LAUNCH_CONFIGURATION_KEY) {
-					return nls.localize('errorInvalidLaunchConfiguration', "Unable to write into the launch configuration file. Please open it to correct errors/warnings in it and try again.");
+					return nls.localize(
+						'errorInvalidLaunchConfiguration',
+						'Unable to write into the launch configuration file. Please open it to correct errors/warnings in it and try again.'
+					);
 				}
 				if (operation.workspaceStandAloneConfigurationKey === MCP_CONFIGURATION_KEY) {
-					return nls.localize('errorInvalidMCPConfiguration', "Unable to write into the MCP configuration file. Please open it to correct errors/warnings in it and try again.");
+					return nls.localize(
+						'errorInvalidMCPConfiguration',
+						'Unable to write into the MCP configuration file. Please open it to correct errors/warnings in it and try again.'
+					);
 				}
 				switch (target) {
 					case EditableConfigurationTarget.USER_LOCAL:
-						return nls.localize('errorInvalidConfiguration', "Unable to write into user settings. Please open the user settings to correct errors/warnings in it and try again.");
+						return nls.localize(
+							'errorInvalidConfiguration',
+							'Unable to write into user settings. Please open the user settings to correct errors/warnings in it and try again.'
+						);
 					case EditableConfigurationTarget.USER_REMOTE:
-						return nls.localize('errorInvalidRemoteConfiguration', "Unable to write into remote user settings. Please open the remote user settings to correct errors/warnings in it and try again.");
+						return nls.localize(
+							'errorInvalidRemoteConfiguration',
+							'Unable to write into remote user settings. Please open the remote user settings to correct errors/warnings in it and try again.'
+						);
 					case EditableConfigurationTarget.WORKSPACE:
-						return nls.localize('errorInvalidConfigurationWorkspace', "Unable to write into workspace settings. Please open the workspace settings to correct errors/warnings in the file and try again.");
+						return nls.localize(
+							'errorInvalidConfigurationWorkspace',
+							'Unable to write into workspace settings. Please open the workspace settings to correct errors/warnings in the file and try again.'
+						);
 					case EditableConfigurationTarget.WORKSPACE_FOLDER: {
 						let workspaceFolderName: string = '<<unknown>>';
 						if (operation.resource) {
@@ -439,31 +565,56 @@ export class ConfigurationEditing {
 								workspaceFolderName = folder.name;
 							}
 						}
-						return nls.localize('errorInvalidConfigurationFolder', "Unable to write into folder settings. Please open the '{0}' folder settings to correct errors/warnings in it and try again.", workspaceFolderName);
+						return nls.localize(
+							'errorInvalidConfigurationFolder',
+							"Unable to write into folder settings. Please open the '{0}' folder settings to correct errors/warnings in it and try again.",
+							workspaceFolderName
+						);
 					}
 					case EditableConfigurationTarget.LAYOUT:
-						return nls.localize('errorInvalidLayoutSettings', "Unable to write into layout settings. Please open the layout settings to correct errors/warnings in it and try again.");
+						return nls.localize(
+							'errorInvalidLayoutSettings',
+							'Unable to write into layout settings. Please open the layout settings to correct errors/warnings in it and try again.'
+						);
 					default:
 						return '';
 				}
 			}
 			case ConfigurationEditingErrorCode.ERROR_CONFIGURATION_FILE_DIRTY: {
 				if (operation.workspaceStandAloneConfigurationKey === TASKS_CONFIGURATION_KEY) {
-					return nls.localize('errorTasksConfigurationFileDirty', "Unable to write into tasks configuration file because the file has unsaved changes. Please save it first and then try again.");
+					return nls.localize(
+						'errorTasksConfigurationFileDirty',
+						'Unable to write into tasks configuration file because the file has unsaved changes. Please save it first and then try again.'
+					);
 				}
 				if (operation.workspaceStandAloneConfigurationKey === LAUNCH_CONFIGURATION_KEY) {
-					return nls.localize('errorLaunchConfigurationFileDirty', "Unable to write into launch configuration file because the file has unsaved changes. Please save it first and then try again.");
+					return nls.localize(
+						'errorLaunchConfigurationFileDirty',
+						'Unable to write into launch configuration file because the file has unsaved changes. Please save it first and then try again.'
+					);
 				}
 				if (operation.workspaceStandAloneConfigurationKey === MCP_CONFIGURATION_KEY) {
-					return nls.localize('errorMCPConfigurationFileDirty', "Unable to write into MCP configuration file because the file has unsaved changes. Please save it first and then try again.");
+					return nls.localize(
+						'errorMCPConfigurationFileDirty',
+						'Unable to write into MCP configuration file because the file has unsaved changes. Please save it first and then try again.'
+					);
 				}
 				switch (target) {
 					case EditableConfigurationTarget.USER_LOCAL:
-						return nls.localize('errorConfigurationFileDirty', "Unable to write into user settings because the file has unsaved changes. Please save the user settings file first and then try again.");
+						return nls.localize(
+							'errorConfigurationFileDirty',
+							'Unable to write into user settings because the file has unsaved changes. Please save the user settings file first and then try again.'
+						);
 					case EditableConfigurationTarget.USER_REMOTE:
-						return nls.localize('errorRemoteConfigurationFileDirty', "Unable to write into remote user settings because the file has unsaved changes. Please save the remote user settings file first and then try again.");
+						return nls.localize(
+							'errorRemoteConfigurationFileDirty',
+							'Unable to write into remote user settings because the file has unsaved changes. Please save the remote user settings file first and then try again.'
+						);
 					case EditableConfigurationTarget.WORKSPACE:
-						return nls.localize('errorConfigurationFileDirtyWorkspace', "Unable to write into workspace settings because the file has unsaved changes. Please save the workspace settings file first and then try again.");
+						return nls.localize(
+							'errorConfigurationFileDirtyWorkspace',
+							'Unable to write into workspace settings because the file has unsaved changes. Please save the workspace settings file first and then try again.'
+						);
 					case EditableConfigurationTarget.WORKSPACE_FOLDER: {
 						let workspaceFolderName: string = '<<unknown>>';
 						if (operation.resource) {
@@ -472,52 +623,84 @@ export class ConfigurationEditing {
 								workspaceFolderName = folder.name;
 							}
 						}
-						return nls.localize('errorConfigurationFileDirtyFolder', "Unable to write into folder settings because the file has unsaved changes. Please save the '{0}' folder settings file first and then try again.", workspaceFolderName);
+						return nls.localize(
+							'errorConfigurationFileDirtyFolder',
+							"Unable to write into folder settings because the file has unsaved changes. Please save the '{0}' folder settings file first and then try again.",
+							workspaceFolderName
+						);
 					}
 					case EditableConfigurationTarget.LAYOUT:
-						return nls.localize('errorLayoutSettingsFileDirty', "Unable to write into layout settings because the file has unsaved changes. Please save the layout settings file first and then try again.");
+						return nls.localize(
+							'errorLayoutSettingsFileDirty',
+							'Unable to write into layout settings because the file has unsaved changes. Please save the layout settings file first and then try again.'
+						);
 					default:
 						return '';
 				}
 			}
 			case ConfigurationEditingErrorCode.ERROR_CONFIGURATION_FILE_MODIFIED_SINCE:
 				if (operation.workspaceStandAloneConfigurationKey === TASKS_CONFIGURATION_KEY) {
-					return nls.localize('errorTasksConfigurationFileModifiedSince', "Unable to write into tasks configuration file because the content of the file is newer.");
+					return nls.localize(
+						'errorTasksConfigurationFileModifiedSince',
+						'Unable to write into tasks configuration file because the content of the file is newer.'
+					);
 				}
 				if (operation.workspaceStandAloneConfigurationKey === LAUNCH_CONFIGURATION_KEY) {
-					return nls.localize('errorLaunchConfigurationFileModifiedSince', "Unable to write into launch configuration file because the content of the file is newer.");
+					return nls.localize(
+						'errorLaunchConfigurationFileModifiedSince',
+						'Unable to write into launch configuration file because the content of the file is newer.'
+					);
 				}
 				if (operation.workspaceStandAloneConfigurationKey === MCP_CONFIGURATION_KEY) {
-					return nls.localize('errorMCPConfigurationFileModifiedSince', "Unable to write into MCP configuration file because the content of the file is newer.");
+					return nls.localize(
+						'errorMCPConfigurationFileModifiedSince',
+						'Unable to write into MCP configuration file because the content of the file is newer.'
+					);
 				}
 				switch (target) {
 					case EditableConfigurationTarget.USER_LOCAL:
-						return nls.localize('errorConfigurationFileModifiedSince', "Unable to write into user settings because the content of the file is newer.");
+						return nls.localize(
+							'errorConfigurationFileModifiedSince',
+							'Unable to write into user settings because the content of the file is newer.'
+						);
 					case EditableConfigurationTarget.USER_REMOTE:
-						return nls.localize('errorRemoteConfigurationFileModifiedSince', "Unable to write into remote user settings because the content of the file is newer.");
+						return nls.localize(
+							'errorRemoteConfigurationFileModifiedSince',
+							'Unable to write into remote user settings because the content of the file is newer.'
+						);
 					case EditableConfigurationTarget.WORKSPACE:
-						return nls.localize('errorConfigurationFileModifiedSinceWorkspace', "Unable to write into workspace settings because the content of the file is newer.");
+						return nls.localize(
+							'errorConfigurationFileModifiedSinceWorkspace',
+							'Unable to write into workspace settings because the content of the file is newer.'
+						);
 					case EditableConfigurationTarget.WORKSPACE_FOLDER:
-						return nls.localize('errorConfigurationFileModifiedSinceFolder', "Unable to write into folder settings because the content of the file is newer.");
+						return nls.localize(
+							'errorConfigurationFileModifiedSinceFolder',
+							'Unable to write into folder settings because the content of the file is newer.'
+						);
 					case EditableConfigurationTarget.LAYOUT:
-						return nls.localize('errorLayoutSettingsFileModifiedSince', "Unable to write into layout settings because the content of the file is newer.");
+						return nls.localize(
+							'errorLayoutSettingsFileModifiedSince',
+							'Unable to write into layout settings because the content of the file is newer.'
+						);
 				}
-			case ConfigurationEditingErrorCode.ERROR_INTERNAL: return nls.localize('errorUnknown', "Unable to write to {0} because of an internal error.", this.stringifyTarget(target));
+			case ConfigurationEditingErrorCode.ERROR_INTERNAL:
+				return nls.localize('errorUnknown', 'Unable to write to {0} because of an internal error.', this.stringifyTarget(target));
 		}
 	}
 
 	private stringifyTarget(target: EditableConfigurationTarget): string {
 		switch (target) {
 			case EditableConfigurationTarget.USER_LOCAL:
-				return nls.localize('userTarget', "User Settings");
+				return nls.localize('userTarget', 'User Settings');
 			case EditableConfigurationTarget.USER_REMOTE:
-				return nls.localize('remoteUserTarget', "Remote User Settings");
+				return nls.localize('remoteUserTarget', 'Remote User Settings');
 			case EditableConfigurationTarget.WORKSPACE:
-				return nls.localize('workspaceTarget', "Workspace Settings");
+				return nls.localize('workspaceTarget', 'Workspace Settings');
 			case EditableConfigurationTarget.WORKSPACE_FOLDER:
-				return nls.localize('folderTarget', "Folder Settings");
+				return nls.localize('folderTarget', 'Folder Settings');
 			case EditableConfigurationTarget.LAYOUT:
-				return nls.localize('layoutTarget', "Layout Settings");
+				return nls.localize('layoutTarget', 'Layout Settings');
 			default:
 				return '';
 		}
@@ -527,8 +710,10 @@ export class ConfigurationEditing {
 		const basename: string = this.uriIdentityService.extUri.basename(resource);
 		const configurationValue: string = basename.substr(0, basename.length - this.uriIdentityService.extUri.extname(resource).length);
 		switch (configurationValue) {
-			case TASKS_CONFIGURATION_KEY: return TASKS_DEFAULT;
-			default: return '{}';
+			case TASKS_CONFIGURATION_KEY:
+				return TASKS_DEFAULT;
+			default:
+				return '{}';
 		}
 	}
 
@@ -551,8 +736,12 @@ export class ConfigurationEditing {
 		return parseErrors.length > 0;
 	}
 
-	private async validate(target: EditableConfigurationTarget, operation: IConfigurationEditOperation, checkDirty: boolean, overrides: IConfigurationUpdateOverrides): Promise<void> {
-
+	private async validate(
+		target: EditableConfigurationTarget,
+		operation: IConfigurationEditOperation,
+		checkDirty: boolean,
+		overrides: IConfigurationUpdateOverrides
+	): Promise<void> {
 		if (this.configurationService.inspect(operation.key).policyValue !== undefined) {
 			throw this.toConfigurationEditingError(ConfigurationEditingErrorCode.ERROR_POLICY_CONFIGURATION, target, operation);
 		}
@@ -575,13 +764,20 @@ export class ConfigurationEditing {
 
 		if (operation.workspaceStandAloneConfigurationKey) {
 			// Global launches are not supported
-			if ((operation.workspaceStandAloneConfigurationKey !== TASKS_CONFIGURATION_KEY) && (operation.workspaceStandAloneConfigurationKey !== MCP_CONFIGURATION_KEY) && (target === EditableConfigurationTarget.USER_LOCAL || target === EditableConfigurationTarget.USER_REMOTE)) {
+			if (
+				operation.workspaceStandAloneConfigurationKey !== TASKS_CONFIGURATION_KEY &&
+				operation.workspaceStandAloneConfigurationKey !== MCP_CONFIGURATION_KEY &&
+				(target === EditableConfigurationTarget.USER_LOCAL || target === EditableConfigurationTarget.USER_REMOTE)
+			) {
 				throw this.toConfigurationEditingError(ConfigurationEditingErrorCode.ERROR_INVALID_USER_TARGET, target, operation);
 			}
 		}
 
 		// Target cannot be workspace or folder if no workspace opened
-		if ((target === EditableConfigurationTarget.WORKSPACE || target === EditableConfigurationTarget.WORKSPACE_FOLDER) && this.contextService.getWorkbenchState() === WorkbenchState.EMPTY) {
+		if (
+			(target === EditableConfigurationTarget.WORKSPACE || target === EditableConfigurationTarget.WORKSPACE_FOLDER) &&
+			this.contextService.getWorkbenchState() === WorkbenchState.EMPTY
+		) {
 			throw this.toConfigurationEditingError(ConfigurationEditingErrorCode.ERROR_NO_WORKSPACE_OPENED, target, operation);
 		}
 
@@ -639,14 +835,18 @@ export class ConfigurationEditing {
 		if (checkDirty && this.textFileService.isDirty(operation.resource)) {
 			throw this.toConfigurationEditingError(ConfigurationEditingErrorCode.ERROR_CONFIGURATION_FILE_DIRTY, target, operation);
 		}
-
 	}
 
-	private getConfigurationEditOperation(target: EditableConfigurationTarget, config: IConfigurationValue, overrides: IConfigurationUpdateOverrides, layoutSettingsResource?: URI): IConfigurationEditOperation {
-
+	private getConfigurationEditOperation(
+		target: EditableConfigurationTarget,
+		config: IConfigurationValue,
+		overrides: IConfigurationUpdateOverrides,
+		layoutSettingsResource?: URI
+	): IConfigurationEditOperation {
 		// Check for standalone workspace configurations
 		if (config.key && target !== EditableConfigurationTarget.LAYOUT) {
-			const standaloneConfigurationMap = target === EditableConfigurationTarget.USER_LOCAL ? USER_STANDALONE_CONFIGURATIONS : WORKSPACE_STANDALONE_CONFIGURATIONS;
+			const standaloneConfigurationMap =
+				target === EditableConfigurationTarget.USER_LOCAL ? USER_STANDALONE_CONFIGURATIONS : WORKSPACE_STANDALONE_CONFIGURATIONS;
 			const standaloneConfigurationKeys = Object.keys(standaloneConfigurationMap);
 			for (const key of standaloneConfigurationKeys) {
 				const resource = this.getConfigurationFileResource(target, key, standaloneConfigurationMap[key], overrides.resource, undefined);
@@ -654,14 +854,30 @@ export class ConfigurationEditing {
 				// Check for prefix
 				if (config.key === key) {
 					const jsonPath = this.isWorkspaceConfigurationResource(resource) ? [key] : [];
-					return { key: jsonPath[jsonPath.length - 1], jsonPath, value: config.value, resource: resource ?? undefined, workspaceStandAloneConfigurationKey: key, target };
+					return {
+						key: jsonPath[jsonPath.length - 1],
+						jsonPath,
+						value: config.value,
+						resource: resource ?? undefined,
+						workspaceStandAloneConfigurationKey: key,
+						target
+					};
 				}
 
 				// Check for prefix.<setting>
 				const keyPrefix = `${key}.`;
 				if (config.key.indexOf(keyPrefix) === 0) {
-					const jsonPath = this.isWorkspaceConfigurationResource(resource) ? [key, config.key.substring(keyPrefix.length)] : [config.key.substring(keyPrefix.length)];
-					return { key: jsonPath[jsonPath.length - 1], jsonPath, value: config.value, resource: resource ?? undefined, workspaceStandAloneConfigurationKey: key, target };
+					const jsonPath = this.isWorkspaceConfigurationResource(resource)
+						? [key, config.key.substring(keyPrefix.length)]
+						: [config.key.substring(keyPrefix.length)];
+					return {
+						key: jsonPath[jsonPath.length - 1],
+						jsonPath,
+						value: config.value,
+						resource: resource ?? undefined,
+						workspaceStandAloneConfigurationKey: key,
+						target
+					};
 				}
 			}
 		}
@@ -675,7 +891,13 @@ export class ConfigurationEditing {
 			return { key, jsonPath, value: config.value, resource: layoutSettingsResource, target };
 		}
 		if (target === EditableConfigurationTarget.USER_LOCAL || target === EditableConfigurationTarget.USER_REMOTE) {
-			return { key, jsonPath, value: config.value, resource: this.getConfigurationFileResource(target, key, '', null, configurationScope) ?? undefined, target };
+			return {
+				key,
+				jsonPath,
+				value: config.value,
+				resource: this.getConfigurationFileResource(target, key, '', null, configurationScope) ?? undefined,
+				target
+			};
 		}
 
 		const resource = this.getConfigurationFileResource(target, key, FOLDER_SETTINGS_PATH, overrides.resource, configurationScope);
@@ -690,11 +912,18 @@ export class ConfigurationEditing {
 		return !!(workspace.configuration && resource && workspace.configuration.fsPath === resource.fsPath);
 	}
 
-	private getConfigurationFileResource(target: EditableConfigurationTarget, key: string, relativePath: string, resource: URI | null | undefined, scope: ConfigurationScope | undefined): URI | null {
+	private getConfigurationFileResource(
+		target: EditableConfigurationTarget,
+		key: string,
+		relativePath: string,
+		resource: URI | null | undefined,
+		scope: ConfigurationScope | undefined
+	): URI | null {
 		if (target === EditableConfigurationTarget.USER_LOCAL) {
 			if (key === TASKS_CONFIGURATION_KEY) {
 				return this.userDataProfileService.currentProfile.tasksResource;
-			} if (key === MCP_CONFIGURATION_KEY) {
+			}
+			if (key === MCP_CONFIGURATION_KEY) {
 				return this.userDataProfileService.currentProfile.mcpResource;
 			} else {
 				if (!this.userDataProfileService.currentProfile.isDefault && this.configurationService.isSettingAppliedForAllProfiles(key)) {
@@ -708,7 +937,6 @@ export class ConfigurationEditing {
 		}
 		const workbenchState = this.contextService.getWorkbenchState();
 		if (workbenchState !== WorkbenchState.EMPTY) {
-
 			const workspace = this.contextService.getWorkspace();
 
 			if (target === EditableConfigurationTarget.WORKSPACE) {

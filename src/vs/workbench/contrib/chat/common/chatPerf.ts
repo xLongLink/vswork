@@ -54,7 +54,7 @@ export const ChatPerfMark = {
 	/** Agent invoke begins (LLM round-trip start) */
 	AgentWillInvoke: 'agent/willInvoke',
 	/** Agent invoke returns (LLM round-trip end) */
-	AgentDidInvoke: 'agent/didInvoke',
+	AgentDidInvoke: 'agent/didInvoke'
 } as const;
 
 /**
@@ -99,7 +99,7 @@ export const ChatGlobalPerfMark = {
 	/** Begin waiting for chat extension activation (SetupAgent) */
 	WillWaitForActivation: 'willWaitForActivation',
 	/** Extension activation + readiness complete (SetupAgent) */
-	DidWaitForActivation: 'didWaitForActivation',
+	DidWaitForActivation: 'didWaitForActivation'
 } as const;
 
 /**

@@ -69,7 +69,12 @@ export interface IStringDiffChange {
 	readonly modifiedLength: number;
 }
 
-export function computePackageStringDiff(computer: IExternalDiffComputer, original: string, modified: string, maxComputationTimeMs: number): { changes: IStringDiffChange[]; hitTimeout: boolean } {
+export function computePackageStringDiff(
+	computer: IExternalDiffComputer,
+	original: string,
+	modified: string,
+	maxComputationTimeMs: number
+): { changes: IStringDiffChange[]; hitTimeout: boolean } {
 	const result = computer.computeDiff(original, modified, { maxComputationTimeMs, computeMoves: false, extendToSubwords: false });
 	const changes: IStringDiffChange[] = [];
 	let delta = 0;
@@ -103,8 +108,16 @@ export class DiffTimingRecorder {
 	addLinesDiff(originalLines: readonly string[], modifiedLines: readonly string[], changes: readonly IChange[]): void {
 		let changedChars = 0;
 		for (const c of changes) {
-			changedChars += linesLength(originalLines, c.originalStartLineNumber, c.originalEndLineNumber === 0 ? c.originalStartLineNumber : c.originalEndLineNumber + 1);
-			changedChars += linesLength(modifiedLines, c.modifiedStartLineNumber, c.modifiedEndLineNumber === 0 ? c.modifiedStartLineNumber : c.modifiedEndLineNumber + 1);
+			changedChars += linesLength(
+				originalLines,
+				c.originalStartLineNumber,
+				c.originalEndLineNumber === 0 ? c.originalStartLineNumber : c.originalEndLineNumber + 1
+			);
+			changedChars += linesLength(
+				modifiedLines,
+				c.modifiedStartLineNumber,
+				c.modifiedEndLineNumber === 0 ? c.modifiedStartLineNumber : c.modifiedEndLineNumber + 1
+			);
 		}
 		this._add(totalLength(originalLines), totalLength(modifiedLines), changes.length, changedChars);
 	}
@@ -123,7 +136,7 @@ export class DiffTimingRecorder {
 			changedChars: this._changedChars,
 			timedOut,
 			packageFailed,
-			wasm: usedPackage && resolved.computer.wasm,
+			wasm: usedPackage && resolved.computer.wasm
 		};
 	}
 

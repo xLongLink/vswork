@@ -17,7 +17,6 @@ import * as nls from '../../../../nls.js';
 import { IHistory } from '../../../common/history.js';
 import { type IHoverLifecycleOptions } from '../hover/hover.js';
 
-
 export interface IReplaceInputOptions {
 	readonly placeholder?: string;
 	readonly width?: number;
@@ -35,8 +34,8 @@ export interface IReplaceInputOptions {
 	readonly toggleStyles: IToggleStyles;
 }
 
-const NLS_DEFAULT_LABEL = nls.localize('defaultLabel', "input");
-const NLS_PRESERVE_CASE_LABEL = nls.localize('label.preserveCaseToggle', "Preserve Case");
+const NLS_DEFAULT_LABEL = nls.localize('defaultLabel', 'input');
+const NLS_PRESERVE_CASE_LABEL = nls.localize('label.preserveCaseToggle', 'Preserve Case');
 
 class PreserveCaseToggle extends Toggle {
 	constructor(opts: IFindInputToggleOpts) {
@@ -48,13 +47,12 @@ class PreserveCaseToggle extends Toggle {
 			hoverLifecycleOptions: opts.hoverLifecycleOptions,
 			inputActiveOptionBorder: opts.inputActiveOptionBorder,
 			inputActiveOptionForeground: opts.inputActiveOptionForeground,
-			inputActiveOptionBackground: opts.inputActiveOptionBackground,
+			inputActiveOptionBackground: opts.inputActiveOptionBackground
 		});
 	}
 }
 
 export class ReplaceInput extends Widget {
-
 	static readonly OPTION_CHANGE: string = 'optionChange';
 
 	private contextViewProvider: IContextViewProvider | undefined;
@@ -69,24 +67,41 @@ export class ReplaceInput extends Widget {
 	public inputBox: HistoryInputBox;
 
 	private readonly _onDidOptionChange = this._register(new Emitter<boolean>());
-	public get onDidOptionChange(): Event<boolean /* via keyboard */> { return this._onDidOptionChange.event; }
+	public get onDidOptionChange(): Event<boolean /* via keyboard */> {
+		return this._onDidOptionChange.event;
+	}
 
 	private readonly _onKeyDown = this._register(new Emitter<IKeyboardEvent>());
-	public get onKeyDown(): Event<IKeyboardEvent> { return this._onKeyDown.event; }
+	public get onKeyDown(): Event<IKeyboardEvent> {
+		return this._onKeyDown.event;
+	}
 
 	private readonly _onMouseDown = this._register(new Emitter<IMouseEvent>());
-	public get onMouseDown(): Event<IMouseEvent> { return this._onMouseDown.event; }
+	public get onMouseDown(): Event<IMouseEvent> {
+		return this._onMouseDown.event;
+	}
 
 	private readonly _onInput = this._register(new Emitter<void>());
-	public get onInput(): Event<void> { return this._onInput.event; }
+	public get onInput(): Event<void> {
+		return this._onInput.event;
+	}
 
 	private readonly _onKeyUp = this._register(new Emitter<IKeyboardEvent>());
-	public get onKeyUp(): Event<IKeyboardEvent> { return this._onKeyUp.event; }
+	public get onKeyUp(): Event<IKeyboardEvent> {
+		return this._onKeyUp.event;
+	}
 
 	private _onPreserveCaseKeyDown = this._register(new Emitter<IKeyboardEvent>());
-	public get onPreserveCaseKeyDown(): Event<IKeyboardEvent> { return this._onPreserveCaseKeyDown.event; }
+	public get onPreserveCaseKeyDown(): Event<IKeyboardEvent> {
+		return this._onPreserveCaseKeyDown.event;
+	}
 
-	constructor(parent: HTMLElement | null, contextViewProvider: IContextViewProvider | undefined, private readonly _showOptionButtons: boolean, options: IReplaceInputOptions) {
+	constructor(
+		parent: HTMLElement | null,
+		contextViewProvider: IContextViewProvider | undefined,
+		private readonly _showOptionButtons: boolean,
+		options: IReplaceInputOptions
+	) {
 		super();
 		this.contextViewProvider = contextViewProvider;
 		this.placeholder = options.placeholder || '';
@@ -102,36 +117,44 @@ export class ReplaceInput extends Widget {
 		this.domNode = document.createElement('div');
 		this.domNode.classList.add('monaco-findInput');
 
-		this.inputBox = this._register(new HistoryInputBox(this.domNode, this.contextViewProvider, {
-			ariaLabel: this.label || '',
-			placeholder: this.placeholder || '',
-			validationOptions: {
-				validation: this.validation
-			},
-			history,
-			showHistoryHint: options.showHistoryHint,
-			flexibleHeight,
-			flexibleWidth,
-			flexibleMaxHeight,
-			inputBoxStyles: options.inputBoxStyles
-		}));
+		this.inputBox = this._register(
+			new HistoryInputBox(this.domNode, this.contextViewProvider, {
+				ariaLabel: this.label || '',
+				placeholder: this.placeholder || '',
+				validationOptions: {
+					validation: this.validation
+				},
+				history,
+				showHistoryHint: options.showHistoryHint,
+				flexibleHeight,
+				flexibleWidth,
+				flexibleMaxHeight,
+				inputBoxStyles: options.inputBoxStyles
+			})
+		);
 
-		this.preserveCase = this._register(new PreserveCaseToggle({
-			appendTitle: appendPreserveCaseLabel,
-			isChecked: false,
-			hoverLifecycleOptions: options.hoverLifecycleOptions,
-			...options.toggleStyles
-		}));
-		this._register(this.preserveCase.onChange(viaKeyboard => {
-			this._onDidOptionChange.fire(viaKeyboard);
-			if (!viaKeyboard && this.fixFocusOnOptionClickEnabled) {
-				this.inputBox.focus();
-			}
-			this.validate();
-		}));
-		this._register(this.preserveCase.onKeyDown(e => {
-			this._onPreserveCaseKeyDown.fire(e);
-		}));
+		this.preserveCase = this._register(
+			new PreserveCaseToggle({
+				appendTitle: appendPreserveCaseLabel,
+				isChecked: false,
+				hoverLifecycleOptions: options.hoverLifecycleOptions,
+				...options.toggleStyles
+			})
+		);
+		this._register(
+			this.preserveCase.onChange(viaKeyboard => {
+				this._onDidOptionChange.fire(viaKeyboard);
+				if (!viaKeyboard && this.fixFocusOnOptionClickEnabled) {
+					this.inputBox.focus();
+				}
+				this.validate();
+			})
+		);
+		this._register(
+			this.preserveCase.onKeyDown(e => {
+				this._onPreserveCaseKeyDown.fire(e);
+			})
+		);
 
 		if (this._showOptionButtons) {
 			this.cachedOptionsWidth = this.preserveCase.width();
@@ -142,9 +165,13 @@ export class ReplaceInput extends Widget {
 		// Arrow-Key support to navigate between options
 		const indexes = [this.preserveCase.domNode];
 		this.onkeydown(this.domNode, (event: IKeyboardEvent) => {
-			navigateToggles(event, this.domNode, () => indexes, () => this.inputBox.focus());
+			navigateToggles(
+				event,
+				this.domNode,
+				() => indexes,
+				() => this.inputBox.focus()
+			);
 		});
-
 
 		const controls = document.createElement('div');
 		controls.className = 'controls';
@@ -155,10 +182,10 @@ export class ReplaceInput extends Widget {
 
 		parent?.appendChild(this.domNode);
 
-		this.onkeydown(this.inputBox.inputElement, (e) => this._onKeyDown.fire(e));
-		this.onkeyup(this.inputBox.inputElement, (e) => this._onKeyUp.fire(e));
-		this.oninput(this.inputBox.inputElement, (e) => this._onInput.fire());
-		this.onmousedown(this.inputBox.inputElement, (e) => this._onMouseDown.fire(e));
+		this.onkeydown(this.inputBox.inputElement, e => this._onKeyDown.fire(e));
+		this.onkeyup(this.inputBox.inputElement, e => this._onKeyUp.fire(e));
+		this.oninput(this.inputBox.inputElement, e => this._onInput.fire());
+		this.onmousedown(this.inputBox.inputElement, e => this._onMouseDown.fire(e));
 	}
 
 	public enable(): void {
@@ -205,8 +232,7 @@ export class ReplaceInput extends Widget {
 		this.inputBox.addToHistory();
 	}
 
-	protected applyStyles(): void {
-	}
+	protected applyStyles(): void {}
 
 	public select(): void {
 		this.inputBox.select();
@@ -230,9 +256,9 @@ export class ReplaceInput extends Widget {
 
 	private _lastHighlightFindOptions: number = 0;
 	public highlightFindOptions(): void {
-		this.domNode.classList.remove('highlight-' + (this._lastHighlightFindOptions));
+		this.domNode.classList.remove('highlight-' + this._lastHighlightFindOptions);
 		this._lastHighlightFindOptions = 1 - this._lastHighlightFindOptions;
-		this.domNode.classList.add('highlight-' + (this._lastHighlightFindOptions));
+		this.domNode.classList.add('highlight-' + this._lastHighlightFindOptions);
 	}
 
 	public validate(): void {

@@ -15,9 +15,12 @@ import { ApiRequest, ApiResponse, BufferedApiRequestProvider, parseRequest } fro
 import { pathSegment } from './routing.js';
 
 export function connectorsAccount(host: string, account: AccountHandle): AccountHandle {
-	return account.host.toLowerCase() === host.toLowerCase() ? account : {
-		host, accountId: JSON.stringify([account.host.toLowerCase(), account.accountId]),
-	};
+	return account.host.toLowerCase() === host.toLowerCase()
+		? account
+		: {
+				host,
+				accountId: JSON.stringify([account.host.toLowerCase(), account.accountId])
+			};
 }
 
 /** Enforces Connector routes and bounds while leaving credential authorization to the service. */
@@ -27,18 +30,25 @@ export class LocalConnectorsRequestProvider extends BufferedApiRequestProvider {
 		private readonly credentials: IGitHubCredentials,
 		private readonly transport: IGitHubTransport,
 		clientToken?: CancellationToken,
-		clientError?: () => Error | undefined,
+		clientError?: () => Error | undefined
 	) {
 		super(clientToken, clientError);
 	}
 
-	protected async execute(request: Omit<ApiRequest, 'body'>, cancellationToken: CancellationToken, bodyText?: string): Promise<ApiResponse<string | undefined>> {
+	protected async execute(
+		request: Omit<ApiRequest, 'body'>,
+		cancellationToken: CancellationToken,
+		bodyText?: string
+	): Promise<ApiResponse<string | undefined>> {
 		const metadata = parseRequest(request);
 		const catalog = metadata.method === 'GET' && metadata.path === '/plugins';
 		const disconnect = metadata.method === 'DELETE';
 
-		if ((disconnect ? metadata.responseBody !== 'none' : metadata.responseBody !== undefined && metadata.responseBody !== 'json') || metadata.redirect
-			|| (metadata.method === 'PUT' ? bodyText !== '{"client_source":"VS_CODE"}' : bodyText !== undefined)) {
+		if (
+			(disconnect ? metadata.responseBody !== 'none' : metadata.responseBody !== undefined && metadata.responseBody !== 'json') ||
+			metadata.redirect ||
+			(metadata.method === 'PUT' ? bodyText !== '{"client_source":"VS_CODE"}' : bodyText !== undefined)
+		) {
 			throw new GitHubRequestError('Invalid Copilot connectors operation', 'validation');
 		}
 
@@ -59,28 +69,38 @@ export class LocalConnectorsRequestProvider extends BufferedApiRequestProvider {
 		}
 
 		const { url } = resolveReadApiUrl(normalizeReadApiBaseUri(this.apiBaseUri), metadata.path);
-		const credential = await withGitHubCredentialDeadline(cancellationToken, cancellationToken => this.credentials.getCredential(cancellationToken), undefined, metadata.options?.deadline);
+		const credential = await withGitHubCredentialDeadline(
+			cancellationToken,
+			cancellationToken => this.credentials.getCredential(cancellationToken),
+			undefined,
+			metadata.options?.deadline
+		);
 		const lifetime = new DisposableStore();
 		try {
 			const combinedToken = CancellationToken.any([cancellationToken, credential.cancellationToken], lifetime);
 			CancellationToken.throwIfCanceled(combinedToken);
-			const response = await this.transport.restText(connectorsAccount(url.host, credential.account), credential.token, {
-				domain: 'connectors',
-				method: metadata.method,
-				url: url.href,
-				bodyText,
-				accept: 'application/json',
-				apiVersion: null,
-				responseBody: metadata.responseBody,
-				maximumResponseBytes: 5 * 1024 * 1024,
-				etag: catalog && !metadata.options?.noCache,
-				coalesce: false,
-				retry: false,
-				followRedirects: false,
-				caller: metadata.options?.caller ?? 'copilotConnectors',
-				deadline: metadata.options?.deadline,
-				priority: metadata.options?.priority,
-			}, combinedToken);
+			const response = await this.transport.restText(
+				connectorsAccount(url.host, credential.account),
+				credential.token,
+				{
+					domain: 'connectors',
+					method: metadata.method,
+					url: url.href,
+					bodyText,
+					accept: 'application/json',
+					apiVersion: null,
+					responseBody: metadata.responseBody,
+					maximumResponseBytes: 5 * 1024 * 1024,
+					etag: catalog && !metadata.options?.noCache,
+					coalesce: false,
+					retry: false,
+					followRedirects: false,
+					caller: metadata.options?.caller ?? 'copilotConnectors',
+					deadline: metadata.options?.deadline,
+					priority: metadata.options?.priority
+				},
+				combinedToken
+			);
 
 			CancellationToken.throwIfCanceled(combinedToken);
 

@@ -17,7 +17,6 @@ import { workbenchInstantiationService } from '../../../../test/browser/workbenc
 import { SuggestEnabledInput } from '../../browser/suggestEnabledInput/suggestEnabledInput.js';
 
 suite('SuggestEnabledInput', function () {
-
 	const disposables = new DisposableStore();
 
 	teardown(() => disposables.clear());
@@ -30,8 +29,17 @@ suite('SuggestEnabledInput', function () {
 		const container = document.body.appendChild(document.createElement('div'));
 		disposables.add(toDisposable(() => container.remove()));
 
-		const input = disposables.add(instantiationService.createInstance(SuggestEnabledInput,
-			'suggest-enabled-input', container, { provideResults: () => ['result'] }, 'Suggestions', 'test:searchinput', {}));
+		const input = disposables.add(
+			instantiationService.createInstance(
+				SuggestEnabledInput,
+				'suggest-enabled-input',
+				container,
+				{ provideResults: () => ['result'] },
+				'Suggestions',
+				'test:searchinput',
+				{}
+			)
+		);
 		const nestedResourceModel = disposables.add(modelService.createModel('', null, URI.parse('test:nested/searchinput'), true));
 		const inputModel = input.inputWidget.getModel()!;
 		const context = { triggerKind: CompletionTriggerKind.Invoke };

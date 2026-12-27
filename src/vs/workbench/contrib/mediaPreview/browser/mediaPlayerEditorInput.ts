@@ -38,7 +38,13 @@ import { IOverlayWebview, IWebviewService } from '../../webview/browser/webview.
 import { asWebviewUri, webviewGenericCspSource } from '../../webview/common/webview.js';
 import { WebviewInput } from '../../webviewPanel/browser/webviewEditorInput.js';
 import { IMediaInfo, IMediaTrack, readMediaInfo } from '../common/mediaCodecs.js';
-import { AUDIO_PREVIEW_EDITOR_ID, isGitLfsPointer, VIDEO_PREVIEW_AUTO_PLAY_SETTING, VIDEO_PREVIEW_EDITOR_ID, VIDEO_PREVIEW_LOOP_SETTING } from '../common/mediaPreview.js';
+import {
+	AUDIO_PREVIEW_EDITOR_ID,
+	isGitLfsPointer,
+	VIDEO_PREVIEW_AUTO_PLAY_SETTING,
+	VIDEO_PREVIEW_EDITOR_ID,
+	VIDEO_PREVIEW_LOOP_SETTING
+} from '../common/mediaPreview.js';
 import { reopenInTextEditor } from './mediaPreviewErrors.js';
 import { saveMediaFileAs } from './mediaPreviewSaveAs.js';
 import './media/mediaPlayerEditor.css';
@@ -58,7 +64,7 @@ interface ICodecWarningAction {
 }
 
 function getOpenInTextEditorLabel(): string {
-	return localize('mediaPreview.openInTextEditor', "Open in Text Editor");
+	return localize('mediaPreview.openInTextEditor', 'Open in Text Editor');
 }
 
 export function isMediaPlayerKind(value: unknown): value is MediaPlayerKind {
@@ -76,26 +82,30 @@ function getMediaPlayerEditorId(kind: MediaPlayerKind): string {
  * isn't interrupted.
  */
 export class MediaPlayerEditorInput extends WebviewInput implements ICustomEditorCompatibleInput {
-
 	static override readonly typeId = 'workbench.input.mediaPlayer';
 
-	static create(instantiationService: IInstantiationService, kind: MediaPlayerKind, resource: URI, group: GroupIdentifier | undefined): MediaPlayerEditorInput {
+	static create(
+		instantiationService: IInstantiationService,
+		kind: MediaPlayerKind,
+		resource: URI,
+		group: GroupIdentifier | undefined
+	): MediaPlayerEditorInput {
 		return instantiationService.invokeFunction(accessor => {
-			const delegateFullscreen = isNative && kind === 'video'
-				&& accessor.get(IConfigurationService).getValue<UseModalEditorMode>(USE_MODAL_EDITOR_SETTING) !== 'off';
+			const delegateFullscreen =
+				isNative && kind === 'video' && accessor.get(IConfigurationService).getValue<UseModalEditorMode>(USE_MODAL_EDITOR_SETTING) !== 'off';
 			const webview = accessor.get(IWebviewService).createWebviewOverlay({
 				providedViewType: getMediaPlayerEditorId(kind),
 				title: basename(resource),
 				options: {
 					retainContextWhenHidden: true,
 					allowFullscreen: delegateFullscreen,
-					customClasses: delegateFullscreen ? 'media-player-webview' : undefined,
+					customClasses: delegateFullscreen ? 'media-player-webview' : undefined
 				},
 				contentOptions: {
 					allowScripts: true,
-					localResourceRoots: [dirname(resource).with({ query: '', fragment: '' })],
+					localResourceRoots: [dirname(resource).with({ query: '', fragment: '' })]
 				},
-				extension: undefined,
+				extension: undefined
 			});
 			const input = instantiationService.createInstance(MediaPlayerEditorInput, kind, resource, webview);
 			if (typeof group === 'number') {
@@ -128,52 +138,56 @@ export class MediaPlayerEditorInput extends WebviewInput implements ICustomEdito
 		@IInstantiationService private readonly _instantiationService: IInstantiationService,
 		@IFileDialogService private readonly _fileDialogService: IFileDialogService,
 		@IOpenerService private readonly _openerService: IOpenerService,
-		@IEditorGroupsService private readonly _editorGroupsService: IEditorGroupsService,
+		@IEditorGroupsService private readonly _editorGroupsService: IEditorGroupsService
 	) {
 		super({ viewType: getMediaPlayerEditorId(kind), providedId: undefined, name: basename(_resource), iconPath: undefined }, webview, themeService);
 
-		this._register(webview.onMessage(e => {
-			if (e.message?.type === 'reopen-as-text') {
-				void reopenInTextEditor(this, this._editorService);
-			} else if (e.message?.type === 'open-externally') {
-				this._openExternally();
-			} else if (e.message?.type === 'get-codecs') {
-				void this._postCodecs();
-			} else if (e.message?.type === 'get-webm-type') {
-				void this._postWebmType();
-			} else if (e.message?.type === 'prepare-fullscreen') {
-				webview.container.classList.remove('media-player-fullscreen-error');
-				webview.container.classList.add('media-player-transition');
-				void webview.postMessage({ type: 'exit-native-fullscreen' });
-			} else if (e.message?.type === 'toggle-fullscreen') {
-				void this._toggleFullscreen().catch(onUnexpectedError);
-			} else if (e.message?.type === 'cancel-fullscreen') {
-				if (typeof e.message.error === 'string') {
-					++this._videoLayoutRequest;
-					webview.container.classList.add('media-player-fullscreen-error');
-					webview.container.classList.remove('media-player-transition');
-					onUnexpectedError(new Error(e.message.error));
-				} else {
-					this._layoutVideo();
+		this._register(
+			webview.onMessage(e => {
+				if (e.message?.type === 'reopen-as-text') {
+					void reopenInTextEditor(this, this._editorService);
+				} else if (e.message?.type === 'open-externally') {
+					this._openExternally();
+				} else if (e.message?.type === 'get-codecs') {
+					void this._postCodecs();
+				} else if (e.message?.type === 'get-webm-type') {
+					void this._postWebmType();
+				} else if (e.message?.type === 'prepare-fullscreen') {
+					webview.container.classList.remove('media-player-fullscreen-error');
+					webview.container.classList.add('media-player-transition');
+					void webview.postMessage({ type: 'exit-native-fullscreen' });
+				} else if (e.message?.type === 'toggle-fullscreen') {
+					void this._toggleFullscreen().catch(onUnexpectedError);
+				} else if (e.message?.type === 'cancel-fullscreen') {
+					if (typeof e.message.error === 'string') {
+						++this._videoLayoutRequest;
+						webview.container.classList.add('media-player-fullscreen-error');
+						webview.container.classList.remove('media-player-transition');
+						onUnexpectedError(new Error(e.message.error));
+					} else {
+						this._layoutVideo();
+					}
+				} else if (e.message?.type === 'get-fullscreen') {
+					void webview.postMessage({
+						type: 'fullscreen',
+						expanded: !!this._fullscreenGroup || !!findOverlayAnchorOf(webview.container)?.closest('.modal-editor-part')
+					});
+					if (webview.container.classList.contains('media-player-transition')) {
+						this._layoutVideo();
+					}
+				} else if (e.message?.type === 'video-layout' && e.message.id === this._videoLayoutRequest) {
+					if (e.message.width === webview.container.clientWidth && e.message.height === webview.container.clientHeight) {
+						webview.container.classList.remove('media-player-transition');
+					} else {
+						this._layoutVideo();
+					}
 				}
-			} else if (e.message?.type === 'get-fullscreen') {
-				void webview.postMessage({ type: 'fullscreen', expanded: !!this._fullscreenGroup || !!findOverlayAnchorOf(webview.container)?.closest('.modal-editor-part') });
-				if (webview.container.classList.contains('media-player-transition')) {
-					this._layoutVideo();
-				}
-			} else if (e.message?.type === 'video-layout' && e.message.id === this._videoLayoutRequest) {
-				if (e.message.width === webview.container.clientWidth && e.message.height === webview.container.clientHeight) {
-					webview.container.classList.remove('media-player-transition');
-				} else {
-					this._layoutVideo();
-				}
-			}
-		}));
+			})
+		);
 	}
 
 	private _canOpenFullscreen(): boolean {
-		return isNative && this.kind === 'video'
-			&& this._configurationService.getValue<UseModalEditorMode>(USE_MODAL_EDITOR_SETTING) !== 'off';
+		return isNative && this.kind === 'video' && this._configurationService.getValue<UseModalEditorMode>(USE_MODAL_EDITOR_SETTING) !== 'off';
 	}
 
 	private async _toggleFullscreen(): Promise<void> {
@@ -190,8 +204,12 @@ export class MediaPlayerEditorInput extends WebviewInput implements ICustomEdito
 		}
 
 		const owner = this._editorService.visibleEditorPanes
-			.flatMap(pane => (pane instanceof SideBySideEditor ? [pane.getPrimaryEditorPane(), pane.getSecondaryEditorPane()] : [pane])
-				.map(source => ({ source, input: pane.input })))
+			.flatMap(pane =>
+				(pane instanceof SideBySideEditor ? [pane.getPrimaryEditorPane(), pane.getSecondaryEditorPane()] : [pane]).map(source => ({
+					source,
+					input: pane.input
+				}))
+			)
 			.find(entry => entry.source?.input === this);
 		const source = owner?.source;
 		const anchor = source && findOverlayAnchorOf(this.webview.container);
@@ -225,25 +243,30 @@ export class MediaPlayerEditorInput extends WebviewInput implements ICustomEdito
 			this._trapFullscreenFocus(fullscreenDisposables);
 			this._layoutVideo();
 			void this.webview.postMessage({ type: 'fullscreen', expanded: true });
-			fullscreenDisposables.add(Event.filter(modal.group.onDidCloseEditor, e => e.editor === this)(() => {
-				this._fullscreenListener.clear();
-				this._fullscreenGroup = undefined;
-				if (this.isDisposed()) {
-					return;
-				}
-				this.updateGroup(source.group.id);
-				if (source.input === this && source.isVisible() && anchor.isConnected) {
-					this.webview.container.classList.add('media-player-transition');
-					this.claim(source, getWindow(anchor), source.scopedContextKeyService);
-					this.webview.setAnchorElement(anchor, clippingContainer);
-					this._layoutVideo();
-					source.focus();
-				} else {
-					++this._videoLayoutRequest;
-					container.classList.remove('media-player-transition');
-				}
-				void this.webview.postMessage({ type: 'fullscreen', expanded: false });
-			}));
+			fullscreenDisposables.add(
+				Event.filter(
+					modal.group.onDidCloseEditor,
+					e => e.editor === this
+				)(() => {
+					this._fullscreenListener.clear();
+					this._fullscreenGroup = undefined;
+					if (this.isDisposed()) {
+						return;
+					}
+					this.updateGroup(source.group.id);
+					if (source.input === this && source.isVisible() && anchor.isConnected) {
+						this.webview.container.classList.add('media-player-transition');
+						this.claim(source, getWindow(anchor), source.scopedContextKeyService);
+						this.webview.setAnchorElement(anchor, clippingContainer);
+						this._layoutVideo();
+						source.focus();
+					} else {
+						++this._videoLayoutRequest;
+						container.classList.remove('media-player-transition');
+					}
+					void this.webview.postMessage({ type: 'fullscreen', expanded: false });
+				})
+			);
 		} finally {
 			this._openingFullscreen = false;
 			if (!this._fullscreenGroup) {
@@ -255,7 +278,7 @@ export class MediaPlayerEditorInput extends WebviewInput implements ICustomEdito
 	private _layoutVideo(): void {
 		void this.webview.postMessage({
 			type: 'layout-video',
-			id: ++this._videoLayoutRequest,
+			id: ++this._videoLayoutRequest
 		});
 	}
 
@@ -267,14 +290,22 @@ export class MediaPlayerEditorInput extends WebviewInput implements ICustomEdito
 		if (!anchor || !modal || !modalPart) {
 			throw new Error('Cannot focus a fullscreen video without its modal editor');
 		}
-		const entry = append(anchor, $('div', { role: 'group', tabIndex: 0, 'aria-label': localize('videoPreview.player', "Video Player") }));
+		const entry = append(anchor, $('div', { role: 'group', tabIndex: 0, 'aria-label': localize('videoPreview.player', 'Video Player') }));
 		const before = prepend(this.webview.container, $('span', { tabIndex: 0 }));
 		const after = append(this.webview.container, $('span', { tabIndex: 0 }));
-		disposables.add(toDisposable(() => { entry.remove(); before.remove(); after.remove(); }));
-		disposables.add(addDisposableListener(entry, EventType.FOCUS, () => {
-			this.webview.focus();
-			void this.webview.postMessage({ type: 'focus-video' });
-		}));
+		disposables.add(
+			toDisposable(() => {
+				entry.remove();
+				before.remove();
+				after.remove();
+			})
+		);
+		disposables.add(
+			addDisposableListener(entry, EventType.FOCUS, () => {
+				this.webview.focus();
+				void this.webview.postMessage({ type: 'focus-video' });
+			})
+		);
 		const focusHeader = () => modalPart.focusToolbar();
 		disposables.add(addDisposableListener(before, EventType.FOCUS, focusHeader));
 		disposables.add(addDisposableListener(after, EventType.FOCUS, focusHeader));
@@ -364,8 +395,8 @@ export class MediaPlayerEditorInput extends WebviewInput implements ICustomEdito
 		return {
 			resource: this._resource,
 			options: {
-				override: this.editorId,
-			},
+				override: this.editorId
+			}
 		};
 	}
 
@@ -420,16 +451,20 @@ export class MediaPlayerEditorInput extends WebviewInput implements ICustomEdito
 			return;
 		}
 
-		const openExternally: ICodecWarningAction[] = this._canOpenExternally() ? [{ label: localize('mediaPreview.openExternally', "Open File"), message: 'open-externally' }] : [];
+		const openExternally: ICodecWarningAction[] = this._canOpenExternally()
+			? [{ label: localize('mediaPreview.openExternally', 'Open File'), message: 'open-externally' }]
+			: [];
 		const openInTextEditor: ICodecWarningAction = { label: getOpenInTextEditorLabel(), message: 'reopen-as-text' };
 		const getCodecs = (kind: IMediaTrack['kind']) => {
 			const tracks = info.tracks.filter(track => track.kind === kind);
-			return tracks.length ? {
-				mimeTypes: tracks.map(track => `${kind}/${info.container}; codecs="${track.codec}"`),
-				warning: this._getUnsupportedCodecWarning(tracks[0]),
-				// Only a file whose own kind of track can't be played fails to load
-				actions: kind === this.kind ? [...openExternally, openInTextEditor] : openExternally,
-			} : undefined;
+			return tracks.length
+				? {
+						mimeTypes: tracks.map(track => `${kind}/${info.container}; codecs="${track.codec}"`),
+						warning: this._getUnsupportedCodecWarning(tracks[0]),
+						// Only a file whose own kind of track can't be played fails to load
+						actions: kind === this.kind ? [...openExternally, openInTextEditor] : openExternally
+					}
+				: undefined;
 		};
 		const video = this.kind === 'video' ? getCodecs('video') : undefined;
 		const audio = getCodecs('audio');
@@ -446,7 +481,7 @@ export class MediaPlayerEditorInput extends WebviewInput implements ICustomEdito
 		const mediaInfo = this._mediaInfo;
 		// Media Source Extensions need the whole file anyway, so it may also be read as a whole to
 		// find the codecs of files that are too large otherwise
-		const info = await mediaInfo ?? await readMediaInfo(this._fileService, this._resource, maxMediaSourceSize);
+		const info = (await mediaInfo) ?? (await readMediaInfo(this._fileService, this._resource, maxMediaSourceSize));
 		if (this.isDisposed() || mediaInfo !== this._mediaInfo) {
 			return;
 		}
@@ -454,7 +489,7 @@ export class MediaPlayerEditorInput extends WebviewInput implements ICustomEdito
 		const codecs = info?.container === 'webm' ? [...new Set(info.tracks.map(track => track.codec))] : [];
 		void this.webview.postMessage({
 			type: 'webm-type',
-			mimeType: codecs.length ? `video/webm; codecs="${codecs.join(',')}"` : undefined,
+			mimeType: codecs.length ? `video/webm; codecs="${codecs.join(',')}"` : undefined
 		});
 	}
 
@@ -514,16 +549,16 @@ export class MediaPlayerEditorInput extends WebviewInput implements ICustomEdito
 		if (this.kind === 'audio') {
 			media = `<audio src="${escapeDoubleQuotes(escape(src.toString()))}" controls></audio>`;
 			errorMessage = isGitLfs
-				? localize('audioPreview.gitLfs', "The audio file is stored with Git LFS and is not available for preview.")
-				: localize('audioPreview.loadError', "An error occurred while loading the audio file.");
+				? localize('audioPreview.gitLfs', 'The audio file is stored with Git LFS and is not available for preview.')
+				: localize('audioPreview.loadError', 'An error occurred while loading the audio file.');
 		} else {
 			const autoPlay = this._configurationService.getValue<boolean>(VIDEO_PREVIEW_AUTO_PLAY_SETTING) === true;
 			const loop = this._configurationService.getValue<boolean>(VIDEO_PREVIEW_LOOP_SETTING) === true;
 			const fullscreen = this._canOpenFullscreen();
 			media = `<video src="${escapeDoubleQuotes(escape(src.toString()))}" controls playsinline${fullscreen ? ` data-fullscreen-dialog aria-description="${escapeDoubleQuotes(escape(localize('videoPreview.fullscreenDescription', "Use the player's fullscreen control to view the video in a floating dialog. Press Escape to return to the inline player.")))}"` : ''}${autoPlay ? ' autoplay muted' : ''}${loop ? ' loop' : ''}></video>`;
 			errorMessage = isGitLfs
-				? localize('videoPreview.gitLfs', "The video file is stored with Git LFS and is not available for preview.")
-				: localize('videoPreview.loadError', "An error occurred while loading the video file.");
+				? localize('videoPreview.gitLfs', 'The video file is stored with Git LFS and is not available for preview.')
+				: localize('videoPreview.loadError', 'An error occurred while loading the video file.');
 		}
 		if (isGitLfs) {
 			// The file only contains a pointer to the media, so don't try to play it
@@ -531,7 +566,7 @@ export class MediaPlayerEditorInput extends WebviewInput implements ICustomEdito
 		}
 		const openInTextEditor = getOpenInTextEditorLabel();
 
-		return /* html */`<!DOCTYPE html>
+		return /* html */ `<!DOCTYPE html>
 <html lang="en">
 <head>
 	<meta charset="UTF-8">

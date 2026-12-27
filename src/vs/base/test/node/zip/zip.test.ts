@@ -19,7 +19,6 @@ import { ensureNoDisposablesAreLeakedInTestSuite } from '../../common/utils.js';
 import { getRandomTestPath } from '../testUtils.js';
 
 suite('Zip', () => {
-
 	const disposables = ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('extracts browser-created ZIP archives without changing binary contents or filenames', async () => {
@@ -29,17 +28,22 @@ suite('Zip', () => {
 			const files = [
 				{ path: 'generated-image-1.png', contents: VSBuffer.wrap(Uint8Array.from({ length: 256 }, (_, index) => index)) },
 				{ path: 'images/\u00e9.jpeg', contents: VSBuffer.fromString('original image bytes') },
-				{ path: 'empty.webp', contents: VSBuffer.alloc(0) },
+				{ path: 'empty.webp', contents: VSBuffer.alloc(0) }
 			];
 			const archive = path.join(testDir, 'images.zip');
 			const output = path.join(testDir, 'extracted');
 			await fs.promises.writeFile(archive, createZip(files).buffer);
 			await createCancelablePromise(token => extract(archive, output, {}, token));
-			const extracted = await Promise.all(files.map(async file => ({
-				path: file.path,
-				contents: [...await fs.promises.readFile(path.join(output, file.path))],
-			})));
-			assert.deepStrictEqual(extracted, files.map(file => ({ path: file.path, contents: [...file.contents.buffer] })));
+			const extracted = await Promise.all(
+				files.map(async file => ({
+					path: file.path,
+					contents: [...(await fs.promises.readFile(path.join(output, file.path)))]
+				}))
+			);
+			assert.deepStrictEqual(
+				extracted,
+				files.map(file => ({ path: file.path, contents: [...file.contents.buffer] }))
+			);
 		} finally {
 			await Promises.rm(testDir);
 		}
@@ -54,21 +58,24 @@ suite('Zip', () => {
 			await zip(hostZip, [{ path: 'events.jsonl', contents: 'event\n'.repeat(100_000) }]);
 			const source = await fs.promises.readFile(hostZip);
 			const progress: number[] = [];
-			await zip(exportZip, [
-				{ path: 'host-logs.zip', localPath: hostZip, localPathSize: source.byteLength, compress: false },
-			], { onProgress: bytes => progress.push(bytes) });
-			const exported = await fs.promises.readFile(exportZip);
-			assert.deepStrictEqual({
-				compressionMethod: exported.readUInt16LE(8),
-				lastProgress: progress.at(-1),
-				hostArchiveUnchanged: (await buffer(exportZip, 'host-logs.zip')).equals(source),
-				hostCompressed: source.byteLength < 600_000 / 10,
-			}, {
-				compressionMethod: 0,
-				lastProgress: source.byteLength,
-				hostArchiveUnchanged: true,
-				hostCompressed: true,
+			await zip(exportZip, [{ path: 'host-logs.zip', localPath: hostZip, localPathSize: source.byteLength, compress: false }], {
+				onProgress: bytes => progress.push(bytes)
 			});
+			const exported = await fs.promises.readFile(exportZip);
+			assert.deepStrictEqual(
+				{
+					compressionMethod: exported.readUInt16LE(8),
+					lastProgress: progress.at(-1),
+					hostArchiveUnchanged: (await buffer(exportZip, 'host-logs.zip')).equals(source),
+					hostCompressed: source.byteLength < 600_000 / 10
+				},
+				{
+					compressionMethod: 0,
+					lastProgress: source.byteLength,
+					hostArchiveUnchanged: true,
+					hostCompressed: true
+				}
+			);
 		} finally {
 			await Promises.rm(testDir);
 		}
@@ -81,10 +88,13 @@ suite('Zip', () => {
 		try {
 			const source = path.join(testDir, 'source.log');
 			await fs.promises.writeFile(source, Buffer.alloc(1024 * 1024));
-			await assert.rejects(zip(path.join(testDir, 'export.zip'), [{ path: 'source.log', localPath: source }], {
-				token: cancellation.token,
-				onProgress: () => cancellation.cancel(),
-			}), isCancellationError);
+			await assert.rejects(
+				zip(path.join(testDir, 'export.zip'), [{ path: 'source.log', localPath: source }], {
+					token: cancellation.token,
+					onProgress: () => cancellation.cancel()
+				}),
+				isCancellationError
+			);
 		} finally {
 			await Promises.rm(testDir);
 		}
@@ -152,18 +162,25 @@ suite('Zip', () => {
 		await fs.promises.mkdir(testDir, { recursive: true });
 		await fs.promises.writeFile(presentPath, 'present-contents');
 		const sourceErrors: { path: string; missing: boolean }[] = [];
-		await zip(zipPath, [
-			{ path: 'missing.txt', localPath: missingPath, localPathSize: 8, skipSourceErrors: true },
-			{ path: 'present.txt', localPath: presentPath, localPathSize: 7 },
-		], { onSourceError: (path, error) => sourceErrors.push({ path, missing: error.message.includes('ENOENT') }) });
+		await zip(
+			zipPath,
+			[
+				{ path: 'missing.txt', localPath: missingPath, localPathSize: 8, skipSourceErrors: true },
+				{ path: 'present.txt', localPath: presentPath, localPathSize: 7 }
+			],
+			{ onSourceError: (path, error) => sourceErrors.push({ path, missing: error.message.includes('ENOENT') }) }
+		);
 
-		assert.deepStrictEqual({
-			contents: (await buffer(zipPath, 'present.txt')).toString(),
-			sourceErrors,
-		}, {
-			contents: 'present',
-			sourceErrors: [{ path: 'missing.txt', missing: true }],
-		});
+		assert.deepStrictEqual(
+			{
+				contents: (await buffer(zipPath, 'present.txt')).toString(),
+				sourceErrors
+			},
+			{
+				contents: 'present',
+				sourceErrors: [{ path: 'missing.txt', missing: true }]
+			}
+		);
 		await assert.rejects(buffer(zipPath, 'missing.txt'));
 
 		await Promises.rm(testDir);
@@ -178,7 +195,7 @@ suite('Zip', () => {
 		await fs.promises.writeFile(presentPath, 'present-contents');
 		await zip(zipPath, [
 			{ path: 'missing.txt', localPath: missingPath, skipSourceErrors: true },
-			{ path: 'present.txt', localPath: presentPath },
+			{ path: 'present.txt', localPath: presentPath }
 		]);
 
 		assert.strictEqual((await buffer(zipPath, 'present.txt')).toString(), 'present-contents');
@@ -193,7 +210,7 @@ suite('Zip', () => {
 		await fs.promises.mkdir(testDir, { recursive: true });
 		await zip(zipPath, [
 			{ path: 'one.txt', contents: '1234' },
-			{ path: 'two.txt', contents: '5678' },
+			{ path: 'two.txt', contents: '5678' }
 		]);
 
 		await validateZip(zipPath, { maxEntries: 10 });

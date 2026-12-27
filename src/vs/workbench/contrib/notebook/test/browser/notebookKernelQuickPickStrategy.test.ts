@@ -17,7 +17,15 @@ import { ILabelService } from '../../../../../platform/label/common/label.js';
 import { NullLogService } from '../../../../../platform/log/common/log.js';
 import { IOpenerService } from '../../../../../platform/opener/common/opener.js';
 import { IProductService } from '../../../../../platform/product/common/productService.js';
-import { IQuickInputHideEvent, IQuickInputService, IQuickPick, IQuickPickDidAcceptEvent, IQuickPickItem, QuickInputHideReason, QuickPickInput } from '../../../../../platform/quickinput/common/quickInput.js';
+import {
+	IQuickInputHideEvent,
+	IQuickInputService,
+	IQuickPick,
+	IQuickPickDidAcceptEvent,
+	IQuickPickItem,
+	QuickInputHideReason,
+	QuickPickInput
+} from '../../../../../platform/quickinput/common/quickInput.js';
 import { IExtensionService } from '../../../../services/extensions/common/extensions.js';
 import { IExtensionManagementServerService } from '../../../../services/extensionManagement/common/extensionManagement.js';
 import { TestStorageService } from '../../../../test/common/workbenchTestServices.js';
@@ -43,13 +51,17 @@ class RecordingQuickPick<T extends IQuickPickItem> extends Disposable {
 	private visible = false;
 	private _items: readonly QuickPickInput<T>[] = [];
 
-	get items(): readonly QuickPickInput<T>[] { return this._items; }
+	get items(): readonly QuickPickInput<T>[] {
+		return this._items;
+	}
 	set items(items: readonly QuickPickInput<T>[]) {
 		this.updates++;
 		this._items = items;
 	}
 
-	show(): void { this.visible = true; }
+	show(): void {
+		this.visible = true;
+	}
 	hide(): void {
 		if (this.visible) {
 			this.visible = false;
@@ -71,24 +83,28 @@ suite('Notebook kernel source picker', () => {
 		const requests: DeferredPromise<INotebookKernelSourceAction[]>[] = [];
 		const requested = store.add(new Emitter<void>());
 		const contextKeyService = upcastPartial<IContextKeyService>({});
-		const kernelService = store.add(new NotebookKernelService(
-			upcastPartial<INotebookService>({ onDidAddNotebookDocument: Event.None, onWillRemoveNotebookDocument: Event.None }),
-			store.add(new TestStorageService()),
-			upcastPartial<IMenuService>({ createMenu: () => upcastPartial<IMenu>({ onDidChange: Event.None, getActions: () => [], dispose: () => { } }) }),
-			contextKeyService,
-		));
-		store.add(kernelService.registerKernelSourceActionProvider('test', {
-			viewType: 'test',
-			onDidChangeSourceActions: changes.event,
-			provideKernelSourceActions: () => {
-				const request = new DeferredPromise<INotebookKernelSourceAction[]>();
-				requests.push(request);
-				requested.fire();
-				return request.p;
-			},
-		}));
+		const kernelService = store.add(
+			new NotebookKernelService(
+				upcastPartial<INotebookService>({ onDidAddNotebookDocument: Event.None, onWillRemoveNotebookDocument: Event.None }),
+				store.add(new TestStorageService()),
+				upcastPartial<IMenuService>({ createMenu: () => upcastPartial<IMenu>({ onDidChange: Event.None, getActions: () => [], dispose: () => {} }) }),
+				contextKeyService
+			)
+		);
+		store.add(
+			kernelService.registerKernelSourceActionProvider('test', {
+				viewType: 'test',
+				onDidChangeSourceActions: changes.event,
+				provideKernelSourceActions: () => {
+					const request = new DeferredPromise<INotebookKernelSourceAction[]>();
+					requests.push(request);
+					requested.fire();
+					return request.p;
+				}
+			})
+		);
 		const picks: RecordingQuickPick<IQuickPickItem>[] = [];
-		const quickInput = new class extends mock<IQuickInputService>() {
+		const quickInput = new (class extends mock<IQuickInputService>() {
 			override readonly backButton = { iconClass: 'test-back' };
 			override createQuickPick<T extends IQuickPickItem>(options: { useSeparators: true }): IQuickPick<T, { useSeparators: true }>;
 			override createQuickPick<T extends IQuickPickItem>(options?: { useSeparators: boolean }): IQuickPick<T, { useSeparators: false }>;
@@ -97,23 +113,49 @@ suite('Notebook kernel source picker', () => {
 				picks.push(pick);
 				return upcastPartial<IQuickPick<T, { useSeparators: true }>>(pick);
 			}
-		};
+		})();
 		const executed: { id: string; args: unknown[] }[] = [];
 		const strategy = new KernelPickerMRUStrategy(
-			kernelService, upcastPartial<IProductService>({}), quickInput, upcastPartial<ILabelService>({}), new NullLogService(),
-			upcastPartial<IExtensionsWorkbenchService>({}), upcastPartial<IExtensionService>({ extensions: [] }),
+			kernelService,
+			upcastPartial<IProductService>({}),
+			quickInput,
+			upcastPartial<ILabelService>({}),
+			new NullLogService(),
+			upcastPartial<IExtensionsWorkbenchService>({}),
+			upcastPartial<IExtensionService>({ extensions: [] }),
 			upcastPartial<IExtensionManagementServerService>({}),
-			upcastPartial<ICommandService>({ executeCommand: async <T>(id: string, ...args: unknown[]) => { executed.push({ id, args }); return 'selected-kernel' as T; } }),
-			upcastPartial<INotebookKernelHistoryService>({ getKernels: () => ({ selected: undefined, all: [] }) }), upcastPartial<IOpenerService>({}),
+			upcastPartial<ICommandService>({
+				executeCommand: async <T>(id: string, ...args: unknown[]) => {
+					executed.push({ id, args });
+					return 'selected-kernel' as T;
+				}
+			}),
+			upcastPartial<INotebookKernelHistoryService>({ getKernels: () => ({ selected: undefined, all: [] }) }),
+			upcastPartial<IOpenerService>({})
 		);
 		const editor = upcastPartial<IActiveNotebookEditor>({
-			textModel: upcastPartial<NotebookTextModel>({ uri: URI.parse('test:///notebook'), notebookType: 'test', viewType: 'test', metadata: {}, cells: [] }),
-			scopedContextKeyService: contextKeyService,
+			textModel: upcastPartial<NotebookTextModel>({
+				uri: URI.parse('test:///notebook'),
+				notebookType: 'test',
+				viewType: 'test',
+				metadata: {},
+				cells: []
+			}),
+			scopedContextKeyService: contextKeyService
 		});
-		const action: INotebookKernelSourceAction = { label: 'Current source', command: { title: 'Select', id: 'test.kernel', arguments: [{ label: 'current' }] } };
+		const action: INotebookKernelSourceAction = {
+			label: 'Current source',
+			command: { title: 'Select', id: 'test.kernel', arguments: [{ label: 'current' }] }
+		};
 		const oldAction: INotebookKernelSourceAction = { label: 'Old source', command: 'test.oldKernel' };
 		return {
-			strategy, editor, picks, changes, executed, action, oldAction,
+			strategy,
+			editor,
+			picks,
+			changes,
+			executed,
+			action,
+			oldAction,
 			async request(index: number) {
 				while (requests.length <= index) {
 					await Event.toPromise(requested.event);
@@ -123,7 +165,7 @@ suite('Notebook kernel source picker', () => {
 			async complete(index: number, actions: INotebookKernelSourceAction[]) {
 				await requests[index].complete(actions);
 				await timeout(0);
-			},
+			}
 		};
 	}
 
@@ -146,11 +188,19 @@ suite('Notebook kernel source picker', () => {
 				await fixture.complete(older + 1, [fixture.action]);
 				const items = pick.items;
 				await fixture.complete(older, [fixture.oldAction]);
-				assert.deepStrictEqual({ preserved: pick.items === items, labels: pick.items.map(item => item.label), busy: pick.busy }, {
-					preserved: true, labels: [fixture.action.label], busy: false,
-				});
+				assert.deepStrictEqual(
+					{ preserved: pick.items === items, labels: pick.items.map(item => item.label), busy: pick.busy },
+					{
+						preserved: true,
+						labels: [fixture.action.label],
+						busy: false
+					}
+				);
 				pick.acceptFirst();
-				assert.deepStrictEqual({ selected: await result, executed: fixture.executed }, { selected: true, executed: [{ id: 'test.kernel', args: [{ label: 'current' }] }] });
+				assert.deepStrictEqual(
+					{ selected: await result, executed: fixture.executed },
+					{ selected: true, executed: [{ id: 'test.kernel', args: [{ label: 'current' }] }] }
+				);
 			} finally {
 				pick.hide();
 				await result;
@@ -191,9 +241,14 @@ suite('Notebook kernel source picker', () => {
 			await fixture.complete(1, []);
 			const items = pick.items;
 			await fixture.complete(0, [fixture.oldAction]);
-			assert.deepStrictEqual({ preserved: pick.items === items, ids: pick.items.map(item => item.type === 'separator' ? undefined : item.id), busy: pick.busy }, {
-				preserved: true, ids: ['install'], busy: false,
-			});
+			assert.deepStrictEqual(
+				{ preserved: pick.items === items, ids: pick.items.map(item => (item.type === 'separator' ? undefined : item.id)), busy: pick.busy },
+				{
+					preserved: true,
+					ids: ['install'],
+					busy: false
+				}
+			);
 		} finally {
 			pick.hide();
 			await result;

@@ -14,24 +14,31 @@ import { ChatConfiguration } from '../../../common/constants.js';
 export const AGENT_HOST_DISABLE_HOOK_WARNINGS_COMMAND_ID = 'workbench.action.chat.disableHookWarnings';
 
 /** Like the chat tip's Disable tips action, turns hook warnings off and shows the setting so the user can turn them back on. */
-registerAction2(class DisableHookWarningsAction extends Action2 {
-	constructor() {
-		super({
-			id: AGENT_HOST_DISABLE_HOOK_WARNINGS_COMMAND_ID,
-			title: localize2('agentHost.disableHookWarnings', "Disable Hook Warnings"),
-			f1: false,
-			precondition: ChatContextKeys.enabled,
-		});
-	}
+registerAction2(
+	class DisableHookWarningsAction extends Action2 {
+		constructor() {
+			super({
+				id: AGENT_HOST_DISABLE_HOOK_WARNINGS_COMMAND_ID,
+				title: localize2('agentHost.disableHookWarnings', 'Disable Hook Warnings'),
+				f1: false,
+				precondition: ChatContextKeys.enabled
+			});
+		}
 
-	async run(accessor: ServicesAccessor): Promise<void> {
-		const configurationService = accessor.get(IConfigurationService);
-		const commandService = accessor.get(ICommandService);
+		async run(accessor: ServicesAccessor): Promise<void> {
+			const configurationService = accessor.get(IConfigurationService);
+			const commandService = accessor.get(ICommandService);
 
-		// Write where the value comes from, so a workspace or remote value does not keep warnings on.
-		const { workspaceValue, userRemoteValue } = configurationService.inspect<boolean>(ChatConfiguration.HooksShowWarnings);
-		const target = workspaceValue !== undefined ? ConfigurationTarget.WORKSPACE : userRemoteValue !== undefined ? ConfigurationTarget.USER_REMOTE : ConfigurationTarget.USER;
-		await configurationService.updateValue(ChatConfiguration.HooksShowWarnings, false, target);
-		await commandService.executeCommand('workbench.action.openSettings', ChatConfiguration.HooksShowWarnings);
+			// Write where the value comes from, so a workspace or remote value does not keep warnings on.
+			const { workspaceValue, userRemoteValue } = configurationService.inspect<boolean>(ChatConfiguration.HooksShowWarnings);
+			const target =
+				workspaceValue !== undefined
+					? ConfigurationTarget.WORKSPACE
+					: userRemoteValue !== undefined
+						? ConfigurationTarget.USER_REMOTE
+						: ConfigurationTarget.USER;
+			await configurationService.updateValue(ChatConfiguration.HooksShowWarnings, false, target);
+			await commandService.executeCommand('workbench.action.openSettings', ChatConfiguration.HooksShowWarnings);
+		}
 	}
-});
+);

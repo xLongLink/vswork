@@ -83,11 +83,7 @@ function findHiddenElements(range: Range): Element[] {
 function cloneWithAncestors(range: Range, root: Node): DocumentFragment {
 	let content: Node = range.cloneContents();
 
-	for (
-		let ancestor = range.commonAncestorContainer;
-		ancestor && ancestor !== root;
-		ancestor = ancestor.parentNode as Node
-	) {
+	for (let ancestor = range.commonAncestorContainer; ancestor && ancestor !== root; ancestor = ancestor.parentNode as Node) {
 		if (!isHTMLElement(ancestor)) {
 			continue;
 		}
@@ -216,6 +212,6 @@ export function toPortableMarkdown(markdown: string): string {
 			// their targets out, so the definitions have nothing left to say.
 			edits.push(...definitionRanges.map(range => ({ ...range, replacement: '' })));
 			return edits;
-		},
+		}
 	});
 }

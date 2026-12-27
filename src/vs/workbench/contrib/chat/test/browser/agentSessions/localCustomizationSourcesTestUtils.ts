@@ -17,7 +17,13 @@ import { IAgentPluginService } from '../../../common/plugins/agentPluginService.
 import { PromptsType } from '../../../common/promptSyntax/promptTypes.js';
 import { type IAgenticSkillsService } from '../../../common/promptSyntax/service/agenticSkillsService.js';
 import { type IChatExtensionCustomizationsService } from '../../../common/promptSyntax/service/chatExtensionCustomizationsService.js';
-import { type IBuiltinPromptPath, type IExtensionPromptPath, type IPromptPath, type IPromptsService, PromptsStorage } from '../../../common/promptSyntax/service/promptsService.js';
+import {
+	type IBuiltinPromptPath,
+	type IExtensionPromptPath,
+	type IPromptPath,
+	type IPromptsService,
+	PromptsStorage
+} from '../../../common/promptSyntax/service/promptsService.js';
 
 /** The services that discover the client's customization files. */
 export interface ILocalCustomizationSources {
@@ -33,7 +39,7 @@ export interface ILocalCustomizationSources {
  */
 export function makeLocalCustomizationSources(
 	files: ReadonlyMap<string, readonly IPromptPath[]>,
-	disabledPromptFiles: ReadonlyMap<PromptsType, ResourceSet> = new Map(),
+	disabledPromptFiles: ReadonlyMap<PromptsType, ResourceSet> = new Map()
 ): ILocalCustomizationSources {
 	return {
 		promptsService: upcastPartial<IPromptsService>({
@@ -43,33 +49,36 @@ export function makeLocalCustomizationSources(
 			onDidChangeInstructions: Event.None,
 			async listPromptFilesForStorage(type: PromptsType, storage: PromptsStorage): Promise<readonly IPromptPath[]> {
 				return files.get(`${type}/${storage}`) ?? [];
-			},
+			}
 		}),
 		extensionCustomizations: upcastPartial<IChatExtensionCustomizationsService>({
 			onDidChange: Event.None,
 			async getExtensionPromptFiles(type: PromptsType) {
 				return (files.get(`${type}/${PromptsStorage.extension}`) ?? []) as IExtensionPromptPath[];
-			},
+			}
 		}),
 		agenticSkills: upcastPartial<IAgenticSkillsService>({
 			onDidChange: Event.None,
 			async getSkills() {
 				return (files.get(`${PromptsType.skill}/${PromptsStorage.builtIn}`) ?? []) as IBuiltinPromptPath[];
 			},
-			getDisabledSkills: () => disabledPromptFiles.get(PromptsType.skill) ?? new ResourceSet(),
-		}),
+			getDisabledSkills: () => disabledPromptFiles.get(PromptsType.skill) ?? new ResourceSet()
+		})
 	};
 }
 
 /** Creates the client customizations service over the given sources; omitted services contribute nothing. */
-export function createClientCustomizationsService(sources: ILocalCustomizationSources, services: {
-	readonly agentPluginService?: IAgentPluginService;
-	readonly mcpService?: IMcpService;
-	readonly configurationResolverService?: IConfigurationResolverService;
-	readonly remoteAuthority?: string | null;
-	readonly allowedMcpServersService?: IAllowedMcpServersService;
-	readonly extensionService?: IExtensionService;
-} = {}): AgentHostClientCustomizationsService {
+export function createClientCustomizationsService(
+	sources: ILocalCustomizationSources,
+	services: {
+		readonly agentPluginService?: IAgentPluginService;
+		readonly mcpService?: IMcpService;
+		readonly configurationResolverService?: IConfigurationResolverService;
+		readonly remoteAuthority?: string | null;
+		readonly allowedMcpServersService?: IAllowedMcpServersService;
+		readonly extensionService?: IExtensionService;
+	} = {}
+): AgentHostClientCustomizationsService {
 	return new AgentHostClientCustomizationsService(
 		sources.promptsService,
 		sources.extensionCustomizations,
@@ -85,8 +94,8 @@ export function createClientCustomizationsService(sources: ILocalCustomizationSo
 			isAllowed: () => true,
 			isServerAllowedBeforeResolution: () => true,
 			isServerAllowed: () => true,
-			getServerPolicyVariableValues: () => [],
+			getServerPolicyVariableValues: () => []
 		},
-		services.extensionService ?? upcastPartial<IExtensionService>({ extensions: [] }),
+		services.extensionService ?? upcastPartial<IExtensionService>({ extensions: [] })
 	);
 }

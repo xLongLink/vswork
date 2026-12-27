@@ -27,34 +27,33 @@ registerSingleton(ICanvasService, CanvasService, InstantiationType.Delayed);
 registerCanvasCommands();
 
 Registry.as<IEditorPaneRegistry>(EditorExtensions.EditorPane).registerEditorPane(
-	EditorPaneDescriptor.create(CanvasEditor, CanvasInput.EDITOR_ID, localize('canvas.editor', "Canvas")),
-	[new SyncDescriptor(CanvasInput)],
+	EditorPaneDescriptor.create(CanvasEditor, CanvasInput.EDITOR_ID, localize('canvas.editor', 'Canvas')),
+	[new SyncDescriptor(CanvasInput)]
 );
 
 class CanvasesContribution extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.canvases';
 
-	constructor(
-		@ICanvasService _canvasService: ICanvasService,
-	) {
+	constructor(@ICanvasService _canvasService: ICanvasService) {
 		super();
 		for (const type of [AccessibleViewType.Help, AccessibleViewType.View]) {
-			this._register(AccessibleViewRegistry.register({
-				type,
-				priority: 200,
-				name: `sessionCanvas-${type}`,
-				when: ContextKeyExpr.and(ChatContextKeys.enabled, SessionCanvasFocusedContext),
-				getProvider: accessor => {
-					// Every canvas surface, such as an editor or a pinned canvas page, describes itself.
-					const focused = getFocusedCanvasView();
-					if (focused) {
-						return focused.createAccessibleProvider(type);
+			this._register(
+				AccessibleViewRegistry.register({
+					type,
+					priority: 200,
+					name: `sessionCanvas-${type}`,
+					when: ContextKeyExpr.and(ChatContextKeys.enabled, SessionCanvasFocusedContext),
+					getProvider: accessor => {
+						// Every canvas surface, such as an editor or a pinned canvas page, describes itself.
+						const focused = getFocusedCanvasView();
+						if (focused) {
+							return focused.createAccessibleProvider(type);
+						}
+						const pane = accessor.get(IEditorService).activeEditorPane;
+						return pane instanceof CanvasEditor ? pane.createAccessibleProvider(type) : undefined;
 					}
-					const pane = accessor.get(IEditorService).activeEditorPane;
-					return pane instanceof CanvasEditor ? pane.createAccessibleProvider(type) : undefined;
-				},
-			}));
+				})
+			);
 		}
 	}
 }

@@ -14,7 +14,13 @@ export interface IConnectedTabBounds {
 }
 
 export function clearConnectedTabClipping(tab: HTMLElement | undefined, overflowEdge: HTMLElement | undefined): void {
-	tab?.classList.remove('connected-tab-left-edge', 'connected-tab-right-edge', 'connected-tab-left-clipped', 'connected-tab-right-clipped', 'connected-tab-hidden');
+	tab?.classList.remove(
+		'connected-tab-left-edge',
+		'connected-tab-right-edge',
+		'connected-tab-left-clipped',
+		'connected-tab-right-clipped',
+		'connected-tab-hidden'
+	);
 	if (overflowEdge) {
 		overflowEdge.style.removeProperty('top');
 		overflowEdge.style.removeProperty('right');

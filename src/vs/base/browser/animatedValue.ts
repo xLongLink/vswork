@@ -9,7 +9,7 @@ import { IReader, observableSignal } from '../common/observable.js';
 export interface IAnimatedValue {
 	/**
 	 * Once true, it can never become false again.
-	*/
+	 */
 	isFinished(nowMs: number): boolean;
 	getValue(nowMs: number): number;
 }
@@ -19,7 +19,12 @@ export class AnimatedValue implements IAnimatedValue {
 		return new AnimatedValue(value, value, 0, Date.now());
 	}
 
-	public static startNow(startValue: number, endValue: number, durationMs: number, interpolationFunction: InterpolationFunction = easeOutExpo): AnimatedValue {
+	public static startNow(
+		startValue: number,
+		endValue: number,
+		durationMs: number,
+		interpolationFunction: InterpolationFunction = easeOutExpo
+	): AnimatedValue {
 		return new AnimatedValue(startValue, endValue, durationMs, Date.now(), interpolationFunction);
 	}
 
@@ -28,7 +33,7 @@ export class AnimatedValue implements IAnimatedValue {
 		public readonly endValue: number,
 		public readonly durationMs: number,
 		public readonly startTimeMs: number,
-		private readonly _interpolationFunction: InterpolationFunction = easeOutExpo,
+		private readonly _interpolationFunction: InterpolationFunction = easeOutExpo
 	) {
 		if (startValue === endValue) {
 			this.durationMs = 0;
@@ -52,9 +57,7 @@ export class AnimatedValue implements IAnimatedValue {
 export type InterpolationFunction = (passedTime: number, start: number, length: number, totalDuration: number) => number;
 
 export function easeOutExpo(passedTime: number, start: number, length: number, totalDuration: number): number {
-	return passedTime === totalDuration
-		? start + length
-		: length * (-Math.pow(2, -10 * passedTime / totalDuration) + 1) + start;
+	return passedTime === totalDuration ? start + length : length * (-Math.pow(2, (-10 * passedTime) / totalDuration) + 1) + start;
 }
 
 export function easeOutCubic(passedTime: number, start: number, length: number, totalDuration: number): number {
@@ -62,7 +65,7 @@ export function easeOutCubic(passedTime: number, start: number, length: number, 
 }
 
 export function linear(passedTime: number, start: number, length: number, totalDuration: number): number {
-	return length * passedTime / totalDuration + start;
+	return (length * passedTime) / totalDuration + start;
 }
 
 export class LoopingAnimatedValue implements IAnimatedValue {
@@ -75,8 +78,8 @@ export class LoopingAnimatedValue implements IAnimatedValue {
 		private readonly _endValue: number,
 		private readonly _durationMs: number,
 		private readonly _startTimeMs: number,
-		private readonly _interpolationFunction: InterpolationFunction,
-	) { }
+		private readonly _interpolationFunction: InterpolationFunction
+	) {}
 
 	isFinished(nowMs: number): boolean {
 		return false;
@@ -93,9 +96,7 @@ export class ObservableAnimatedValue<T extends IAnimatedValue = IAnimatedValue> 
 		return new ObservableAnimatedValue(AnimatedValue.const(value));
 	}
 
-	constructor(
-		private readonly _value: T,
-	) { }
+	constructor(private readonly _value: T) {}
 
 	getValue(reader: IReader | undefined): number {
 		const nowMs = Date.now();

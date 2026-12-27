@@ -127,7 +127,9 @@ export class UriEventHandler extends vscode.EventEmitter<vscode.Uri> implements 
 			return await Promise.race([
 				codeExchangePromise.promise,
 				new Promise<string>((_, reject) => setTimeout(() => reject(TIMED_OUT_ERROR), 300_000)), // 5min timeout
-				promiseFromEvent<void, string>(token.onCancellationRequested, (_, __, reject) => { reject(USER_CANCELLATION_ERROR); }).promise
+				promiseFromEvent<void, string>(token.onCancellationRequested, (_, __, reject) => {
+					reject(USER_CANCELLATION_ERROR);
+				}).promise
 			]);
 		} finally {
 			this._pendingNonces.delete(scopeKey);
@@ -136,37 +138,36 @@ export class UriEventHandler extends vscode.EventEmitter<vscode.Uri> implements 
 		}
 	}
 
-	private handleEvent: (logger: Log, scopes: string) => PromiseAdapter<vscode.Uri, string> =
-		(logger: Log, scopes) => (uri, resolve, reject) => {
-			const query = new URLSearchParams(uri.query);
-			const code = query.get('code');
-			const nonce = query.get('nonce');
-			if (!code) {
-				reject(new Error('No code'));
-				return;
-			}
-			if (!nonce) {
-				reject(new Error('No nonce'));
-				return;
-			}
+	private handleEvent: (logger: Log, scopes: string) => PromiseAdapter<vscode.Uri, string> = (logger: Log, scopes) => (uri, resolve, reject) => {
+		const query = new URLSearchParams(uri.query);
+		const code = query.get('code');
+		const nonce = query.get('nonce');
+		if (!code) {
+			reject(new Error('No code'));
+			return;
+		}
+		if (!nonce) {
+			reject(new Error('No nonce'));
+			return;
+		}
 
-			const acceptedNonces = this._pendingNonces.get(scopes) || [];
-			if (!acceptedNonces.includes(nonce)) {
-				// A common scenario of this happening is if you:
-				// 1. Trigger a sign in with one set of scopes
-				// 2. Before finishing 1, you trigger a sign in with a different set of scopes
-				// In this scenario we should just return and wait for the next UriHandler event
-				// to run as we are probably still waiting on the user to hit 'Continue'
-				logger.info('Nonce not found in accepted nonces. Skipping this execution...');
-				return;
-			}
+		const acceptedNonces = this._pendingNonces.get(scopes) || [];
+		if (!acceptedNonces.includes(nonce)) {
+			// A common scenario of this happening is if you:
+			// 1. Trigger a sign in with one set of scopes
+			// 2. Before finishing 1, you trigger a sign in with a different set of scopes
+			// In this scenario we should just return and wait for the next UriHandler event
+			// to run as we are probably still waiting on the user to hit 'Continue'
+			logger.info('Nonce not found in accepted nonces. Skipping this execution...');
+			return;
+		}
 
-			resolve(code);
-		};
+		resolve(code);
+	};
 }
 
 function generateSessionId(): string {
-	return crypto.getRandomValues(new Uint32Array(2)).reduce((prev, curr) => prev += curr.toString(16), '');
+	return crypto.getRandomValues(new Uint32Array(2)).reduce((prev, curr) => (prev += curr.toString(16)), '');
 }
 
 /** Holds authentication sessions and token flows for one GitHub instance. */
@@ -229,9 +230,7 @@ export class GitHubSessionEngine implements vscode.AuthenticationProvider, vscod
 
 		this._logger = new Log(type, ghesUri);
 
-		const serviceId = storageKey ?? (type === AuthProviderType.github
-			? `${type}.auth`
-			: `${ghesUri?.authority}${ghesUri?.path}.ghes.auth`);
+		const serviceId = storageKey ?? (type === AuthProviderType.github ? `${type}.auth` : `${ghesUri?.authority}${ghesUri?.path}.ghes.auth`);
 
 		this._keychain = new Keychain(this.context, serviceId, this._logger);
 
@@ -247,10 +246,11 @@ export class GitHubSessionEngine implements vscode.AuthenticationProvider, vscod
 			context.extension.extensionKind,
 			this._microsoft,
 			this._accountLinks,
-			ghesUri);
+			ghesUri
+		);
 
 		// Contains the current state of the sessions we have available.
-		this._persistedSessionsPromise = this.readSessions().then((sessions) => {
+		this._persistedSessionsPromise = this.readSessions().then(sessions => {
 			// fire telemetry after a second to allow the workbench to focus on loading
 			setTimeout(() => sessions.forEach(s => this.afterSessionLoad(s)), 1000);
 			return sessions;
@@ -299,7 +299,7 @@ export class GitHubSessionEngine implements vscode.AuthenticationProvider, vscod
 
 	/** Returns locally held sessions without restoring or renewing tokens. */
 	async getCachedSessions(): Promise<readonly vscode.AuthenticationSession[]> {
-		return [...await this._persistedSessionsPromise, ...this.transientSessions];
+		return [...(await this._persistedSessionsPromise), ...this.transientSessions];
 	}
 
 	private accountName(label: string): string {
@@ -334,12 +334,15 @@ export class GitHubSessionEngine implements vscode.AuthenticationProvider, vscod
 		const persisted = await this._persistedSessionsPromise;
 		const candidates = [...persisted, ...this.transientSessions];
 		const requested = this.requestedGitHubAccounts(options?.account, candidates, links);
-		const matchesServer = (session: vscode.AuthenticationSession) => !options?.authorizationServer
-			|| !!session.authorizationServer && getEnterpriseUriKey(session.authorizationServer) === getEnterpriseUriKey(options.authorizationServer);
-		const wanted = candidates.filter(session =>
-			matchesServer(session)
-			&& (!requested || requested.has(this.accountName(session.account.label)))
-			&& (!sortedScopes.length || arrayEquals([...session.scopes].sort(), sortedScopes)));
+		const matchesServer = (session: vscode.AuthenticationSession) =>
+			!options?.authorizationServer ||
+			(!!session.authorizationServer && getEnterpriseUriKey(session.authorizationServer) === getEnterpriseUriKey(options.authorizationServer));
+		const wanted = candidates.filter(
+			session =>
+				matchesServer(session) &&
+				(!requested || requested.has(this.accountName(session.account.label))) &&
+				(!sortedScopes.length || arrayEquals([...session.scopes].sort(), sortedScopes))
+		);
 
 		const finalSessions = await this.stillGood(wanted);
 		const restored = await this.restore(links, sortedScopes, requested, finalSessions);
@@ -360,7 +363,14 @@ export class GitHubSessionEngine implements vscode.AuthenticationProvider, vscod
 		candidates: readonly vscode.AuthenticationSession[],
 		links: readonly IAccountLink[] | undefined
 	): ReadonlySet<string> | undefined {
-		return account && gitHubAccountsNamedBy(this.accountName(account.label), candidates.map(session => this.accountName(session.account.label)), links);
+		return (
+			account &&
+			gitHubAccountsNamedBy(
+				this.accountName(account.label),
+				candidates.map(session => this.accountName(session.account.label)),
+				links
+			)
+		);
 	}
 
 	/**
@@ -380,14 +390,16 @@ export class GitHubSessionEngine implements vscode.AuthenticationProvider, vscod
 		for (const subjectToken of subjectTokens) {
 			const account = await this._githubServer.probeMicrosoftLink(subjectToken);
 			if (account) {
-				return [{
-					id: account.id,
-					// Deliberately empty. This session only says which account is linked; it is not a
-					// sign-in, and the token minted to find out never leaves this extension.
-					accessToken: '',
-					account: { id: account.id, label: account.accountName },
-					scopes: []
-				}];
+				return [
+					{
+						id: account.id,
+						// Deliberately empty. This session only says which account is linked; it is not a
+						// sign-in, and the token minted to find out never leaves this extension.
+						accessToken: '',
+						account: { id: account.id, label: account.accountName },
+						scopes: []
+					}
+				];
 			}
 		}
 		return [];
@@ -416,16 +428,17 @@ export class GitHubSessionEngine implements vscode.AuthenticationProvider, vscod
 		// A row whose account already answered this request needs nothing minting for it. The check
 		// is per account rather than across all of them, so one account having a session does not
 		// keep a second linked account signed out.
-		const missing = (links ?? []).filter(link =>
-			(!requested || requested.has(link.gitHubAccountLabel))
-			&& !already.some(session => this.accountName(session.account.label) === link.gitHubAccountLabel)
-			&& !this._restoresTried.has(this.restoreKey(link, scopes)));
+		const missing = (links ?? []).filter(
+			link =>
+				(!requested || requested.has(link.gitHubAccountLabel)) &&
+				!already.some(session => this.accountName(session.account.label) === link.gitHubAccountLabel) &&
+				!this._restoresTried.has(this.restoreKey(link, scopes))
+		);
 		if (!missing.length) {
 			return [];
 		}
 
-		const restored = (await Promise.all(missing.map(link => this.restoreOne(link, scopes))))
-			.filter(<T>(session?: T): session is T => Boolean(session));
+		const restored = (await Promise.all(missing.map(link => this.restoreOne(link, scopes)))).filter(<T>(session?: T): session is T => Boolean(session));
 		if (restored.length) {
 			this._logger.info(`Restored ${restored.length} session(s) from a remembered Microsoft account.`);
 			this._sessionChangeEmitter.fire({ added: restored, removed: [], changed: [] });
@@ -455,8 +468,7 @@ export class GitHubSessionEngine implements vscode.AuthenticationProvider, vscod
 
 	private async restoreNow(link: IAccountLink, scopes: readonly string[], key: string): Promise<vscode.AuthenticationSession | undefined> {
 		const generation = this._microsoftGeneration;
-		const microsoftAccount = (await this._microsoft.getAccounts())
-			.find(candidate => candidate.label === link.microsoftAccountLabel);
+		const microsoftAccount = (await this._microsoft.getAccounts()).find(candidate => candidate.label === link.microsoftAccountLabel);
 		if (!microsoftAccount) {
 			this._logger.info(`Not restoring the session for ${link.gitHubAccountLabel}: its Microsoft account is not signed in.`);
 			this._restoresTried.add(key);
@@ -497,13 +509,16 @@ export class GitHubSessionEngine implements vscode.AuthenticationProvider, vscod
 		}
 
 		// Not marked as tried: the person confirming the account again is enough to mint it.
-		if (!await this.mayPublish(generation, link.gitHubAccountLabel, microsoftAccount.label, `the restored session for ${link.gitHubAccountLabel}`)) {
+		if (!(await this.mayPublish(generation, link.gitHubAccountLabel, microsoftAccount.label, `the restored session for ${link.gitHubAccountLabel}`))) {
 			return undefined;
 		}
 
 		// Named by the link's login even when GitHub now names that id otherwise: a link is looked up
 		// by its login, and the person's next confirmation records the new login.
-		const session = this.storeTransientSession(this.sessionFor({ ...renewed.account, accountName: link.gitHubAccountLabel }, renewed, [...renewed.scopes]), renewed.expiresAfter);
+		const session = this.storeTransientSession(
+			this.sessionFor({ ...renewed.account, accountName: link.gitHubAccountLabel }, renewed, [...renewed.scopes]),
+			renewed.expiresAfter
+		);
 		this.afterSessionLoad(session);
 		return session;
 	}
@@ -591,9 +606,12 @@ export class GitHubSessionEngine implements vscode.AuthenticationProvider, vscod
 			return;
 		}
 		this.evict(
-			this.transientSessions.filter(session => !links.some(link =>
-				link.gitHubAccountLabel === this.accountName(session.account.label) && link.gitHubAccountId === session.account.id)),
-			'their account link is gone');
+			this.transientSessions.filter(
+				session =>
+					!links.some(link => link.gitHubAccountLabel === this.accountName(session.account.label) && link.gitHubAccountId === session.account.id)
+			),
+			'their account link is gone'
+		);
 	}
 
 	/**
@@ -619,7 +637,8 @@ export class GitHubSessionEngine implements vscode.AuthenticationProvider, vscod
 				const microsoftAccountLabel = links.get(this.accountName(session.account.label))?.microsoftAccountLabel;
 				return !microsoftAccountLabel || !reachable.has(microsoftAccountLabel);
 			}),
-			'their account link or Microsoft account is gone');
+			'their account link or Microsoft account is gone'
+		);
 	}
 
 	/**
@@ -666,13 +685,16 @@ export class GitHubSessionEngine implements vscode.AuthenticationProvider, vscod
 			return undefined;
 		}
 
-		if (!await this.mayPublish(generation, this.accountName(session.account.label), microsoftAccount.label, `the renewal of session ${session.id}`)) {
+		if (!(await this.mayPublish(generation, this.accountName(session.account.label), microsoftAccount.label, `the renewal of session ${session.id}`))) {
 			return undefined;
 		}
 
 		// The same session with a new token, so it keeps its id and is reported as changed rather
 		// than as one session going away and another arriving.
-		const next = this.storeTransientSession({ ...session, accessToken: renewed.token, authorizationServer: renewed.authorizationServer }, renewed.expiresAfter);
+		const next = this.storeTransientSession(
+			{ ...session, accessToken: renewed.token, authorizationServer: renewed.authorizationServer },
+			renewed.expiresAfter
+		);
 		this._logger.info(`Renewed session ${session.id}.`);
 		this._sessionChangeEmitter.fire({ added: [], removed: [], changed: [next] });
 		return next;
@@ -683,8 +705,10 @@ export class GitHubSessionEngine implements vscode.AuthenticationProvider, vscod
 	 * and that account is still signed in.
 	 */
 	private async mayPublish(generation: number, gitHubAccountLabel: string, microsoftAccountLabel: string, what: string): Promise<boolean> {
-		return await this.linkStillHolds(gitHubAccountLabel, microsoftAccountLabel, what)
-			&& await this.microsoftAccountStillSignedIn(generation, microsoftAccountLabel, what);
+		return (
+			(await this.linkStillHolds(gitHubAccountLabel, microsoftAccountLabel, what)) &&
+			(await this.microsoftAccountStillSignedIn(generation, microsoftAccountLabel, what))
+		);
 	}
 
 	/**
@@ -715,7 +739,7 @@ export class GitHubSessionEngine implements vscode.AuthenticationProvider, vscod
 
 	/** Whether that GitHub account's link still names that Microsoft account. */
 	private async linkStillHolds(gitHubAccountLabel: string, microsoftAccountLabel: string, what: string): Promise<boolean> {
-		if (await this._accountLinks.microsoftAccountFor(gitHubAccountLabel) === microsoftAccountLabel) {
+		if ((await this._accountLinks.microsoftAccountFor(gitHubAccountLabel)) === microsoftAccountLabel) {
 			return true;
 		}
 		this._logger.info(`Discarding ${what}: its account link was removed while it was in flight.`);
@@ -829,17 +853,15 @@ export class GitHubSessionEngine implements vscode.AuthenticationProvider, vscod
 			} else {
 				accountId = userInfo?.id ?? '<unknown>';
 			}
-			const icon = session.account?.icon
-				? vscode.Uri.from(session.account.icon)
-				: userInfo?.avatarUrl ? vscode.Uri.parse(userInfo.avatarUrl) : undefined;
+			const icon = session.account?.icon ? vscode.Uri.from(session.account.icon) : userInfo?.avatarUrl ? vscode.Uri.parse(userInfo.avatarUrl) : undefined;
 			return {
 				id: session.id,
 				account: {
-					label: this.accountLabel(session.account
-						? session.account.label ?? session.account.displayName ?? '<unknown>'
-						: (userInfo?.accountName ?? '<unknown>')),
+					label: this.accountLabel(
+						session.account ? (session.account.label ?? session.account.displayName ?? '<unknown>') : (userInfo?.accountName ?? '<unknown>')
+					),
 					id: accountId,
-					icon,
+					icon
 				},
 				// we set this to session.scopes to maintain the original order of the scopes requested
 				// by the extension that called getSession()
@@ -868,10 +890,14 @@ export class GitHubSessionEngine implements vscode.AuthenticationProvider, vscod
 	private async storeSessions(sessions: vscode.AuthenticationSession[]): Promise<void> {
 		this._logger.info(`Storing ${sessions.length} sessions...`);
 		this._persistedSessionsPromise = Promise.resolve(sessions);
-		await this._keychain.setToken(JSON.stringify(sessions.map(session => ({
-			...session,
-			account: { ...session.account, label: this.accountName(session.account.label) }
-		}))));
+		await this._keychain.setToken(
+			JSON.stringify(
+				sessions.map(session => ({
+					...session,
+					account: { ...session.account, label: this.accountName(session.account.label) }
+				}))
+			)
+		);
 		this._logger.info(`Stored ${sessions.length} sessions!`);
 	}
 
@@ -889,7 +915,7 @@ export class GitHubSessionEngine implements vscode.AuthenticationProvider, vscod
 				}
 			*/
 			this._telemetryReporter?.sendTelemetryEvent('login', {
-				scopes: JSON.stringify(scopes),
+				scopes: JSON.stringify(scopes)
 			});
 
 			if (options && !isGitHubAuthenticationProviderOptions(options)) {
@@ -955,7 +981,11 @@ export class GitHubSessionEngine implements vscode.AuthenticationProvider, vscod
 	 * lives for the lifetime of this process only. The token is never written to the Keychain.
 	 * `accountLabel` names the Microsoft account to sign in with, or a GitHub account linked through it.
 	 */
-	private async createMicrosoftSession(scopes: string[], accountLabel: string | undefined, authorizationServer?: vscode.Uri): Promise<vscode.AuthenticationSession> {
+	private async createMicrosoftSession(
+		scopes: string[],
+		accountLabel: string | undefined,
+		authorizationServer?: vscode.Uri
+	): Promise<vscode.AuthenticationSession> {
 		const linked = await this.rememberedMicrosoftAccount(accountLabel);
 		const named = linked || !accountLabel ? undefined : (await this._microsoft.getAccounts()).find(account => account.label === accountLabel);
 		const exchanged = await this._githubServer.loginWithMicrosoft(scopes, { microsoftAccount: linked ?? named, keepMicrosoftAccount: !!named });
@@ -1027,7 +1057,7 @@ export class GitHubSessionEngine implements vscode.AuthenticationProvider, vscod
 	 * still knows where to look.
 	 */
 	private async forgetAccountLinkIfSignedOut(account: vscode.AuthenticationSessionAccountInformation): Promise<void> {
-		const remaining = [...await this._persistedSessionsPromise, ...this.transientSessions];
+		const remaining = [...(await this._persistedSessionsPromise), ...this.transientSessions];
 		const name = this.accountName(account.label);
 		if (!remaining.some(session => this.accountName(session.account.label) === name)) {
 			await this._accountLinks.unlinkGitHubAccount(name);

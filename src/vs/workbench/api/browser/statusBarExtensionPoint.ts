@@ -9,7 +9,15 @@ import { localize } from '../../../nls.js';
 import { createDecorator } from '../../../platform/instantiation/common/instantiation.js';
 import { isProposedApiEnabled } from '../../services/extensions/common/extensions.js';
 import { ExtensionsRegistry } from '../../services/extensions/common/extensionsRegistry.js';
-import { IStatusbarService, StatusbarAlignment as MainThreadStatusBarAlignment, IStatusbarEntryAccessor, IStatusbarEntry, StatusbarAlignment, IStatusbarEntryPriority, StatusbarEntryKind } from '../../services/statusbar/browser/statusbar.js';
+import {
+	IStatusbarService,
+	StatusbarAlignment as MainThreadStatusBarAlignment,
+	IStatusbarEntryAccessor,
+	IStatusbarEntry,
+	StatusbarAlignment,
+	IStatusbarEntryPriority,
+	StatusbarEntryKind
+} from '../../services/statusbar/browser/statusbar.js';
 import { ThemeColor } from '../../../base/common/themables.js';
 import { Command } from '../../../editor/common/languages.js';
 import { IAccessibilityInformation, isAccessibilityInformation } from '../../../platform/accessibility/common/accessibility.js';
@@ -24,7 +32,6 @@ import { asStatusBarItemIdentifier } from '../common/extHostTypes.js';
 import { STATUS_BAR_ERROR_ITEM_BACKGROUND, STATUS_BAR_WARNING_ITEM_BACKGROUND } from '../../common/theme.js';
 import { IManagedHoverTooltipMarkdownString } from '../../../base/browser/ui/hover/hover.js';
 
-
 // --- service
 
 export const IExtensionStatusBarItemService = createDecorator<IExtensionStatusBarItemService>('IExtensionStatusBarItemService');
@@ -34,11 +41,14 @@ export interface IExtensionStatusBarItemChangeEvent {
 	readonly removed?: string;
 }
 
-export type ExtensionStatusBarEntry = [string, {
-	entry: IStatusbarEntry;
-	alignment: MainThreadStatusBarAlignment;
-	priority: number;
-}];
+export type ExtensionStatusBarEntry = [
+	string,
+	{
+		entry: IStatusbarEntry;
+		alignment: MainThreadStatusBarAlignment;
+		priority: number;
+	}
+];
 
 export const enum StatusBarUpdateKind {
 	DidDefine,
@@ -50,24 +60,38 @@ export interface IExtensionStatusBarItemService {
 
 	readonly onDidChange: Event<IExtensionStatusBarItemChangeEvent>;
 
-	setOrUpdateEntry(id: string, statusId: string, extensionId: string | undefined, name: string, text: string, tooltip: IMarkdownString | string | undefined | IManagedHoverTooltipMarkdownString, command: Command | undefined, color: string | ThemeColor | undefined, backgroundColor: ThemeColor | undefined, alignLeft: boolean, priority: number | undefined, accessibilityInformation: IAccessibilityInformation | undefined): StatusBarUpdateKind;
+	setOrUpdateEntry(
+		id: string,
+		statusId: string,
+		extensionId: string | undefined,
+		name: string,
+		text: string,
+		tooltip: IMarkdownString | string | undefined | IManagedHoverTooltipMarkdownString,
+		command: Command | undefined,
+		color: string | ThemeColor | undefined,
+		backgroundColor: ThemeColor | undefined,
+		alignLeft: boolean,
+		priority: number | undefined,
+		accessibilityInformation: IAccessibilityInformation | undefined
+	): StatusBarUpdateKind;
 
 	unsetEntry(id: string): void;
 
 	getEntries(): Iterable<ExtensionStatusBarEntry>;
 }
 
-
 class ExtensionStatusBarItemService implements IExtensionStatusBarItemService {
-
 	declare readonly _serviceBrand: undefined;
 
-	private readonly _entries: Map<string, { accessor: IStatusbarEntryAccessor; entry: IStatusbarEntry; alignment: MainThreadStatusBarAlignment; priority: number; disposable: IDisposable }> = new Map();
+	private readonly _entries: Map<
+		string,
+		{ accessor: IStatusbarEntryAccessor; entry: IStatusbarEntry; alignment: MainThreadStatusBarAlignment; priority: number; disposable: IDisposable }
+	> = new Map();
 
 	private readonly _onDidChange = new Emitter<IExtensionStatusBarItemChangeEvent>();
 	readonly onDidChange: Event<IExtensionStatusBarItemChangeEvent> = this._onDidChange.event;
 
-	constructor(@IStatusbarService private readonly _statusbarService: IStatusbarService) { }
+	constructor(@IStatusbarService private readonly _statusbarService: IStatusbarService) {}
 
 	dispose(): void {
 		this._entries.forEach(entry => entry.accessor.dispose());
@@ -75,11 +99,19 @@ class ExtensionStatusBarItemService implements IExtensionStatusBarItemService {
 		this._onDidChange.dispose();
 	}
 
-	setOrUpdateEntry(entryId: string,
-		id: string, extensionId: string | undefined, name: string, text: string,
+	setOrUpdateEntry(
+		entryId: string,
+		id: string,
+		extensionId: string | undefined,
+		name: string,
+		text: string,
 		tooltip: IMarkdownString | string | undefined | IManagedHoverTooltipMarkdownString,
-		command: Command | undefined, color: string | ThemeColor | undefined, backgroundColor: ThemeColor | undefined,
-		alignLeft: boolean, priority: number | undefined, accessibilityInformation: IAccessibilityInformation | undefined
+		command: Command | undefined,
+		color: string | ThemeColor | undefined,
+		backgroundColor: ThemeColor | undefined,
+		alignLeft: boolean,
+		priority: number | undefined,
+		accessibilityInformation: IAccessibilityInformation | undefined
 	): StatusBarUpdateKind {
 		// if there are icons in the text use the tooltip for the aria label
 		let ariaLabel: string;
@@ -147,7 +179,6 @@ class ExtensionStatusBarItemService implements IExtensionStatusBarItemService {
 
 			this._onDidChange.fire({ added: [entryId, { entry, alignment, priority }] });
 			return StatusBarUpdateKind.DidDefine;
-
 		} else {
 			// Otherwise update
 			existingEntry.accessor.update(entry);
@@ -174,15 +205,17 @@ type IUserFriendlyStatusItemEntry = TypeFromJsonSchema<typeof statusBarItemSchem
 
 function isUserFriendlyStatusItemEntry(candidate: unknown): candidate is IUserFriendlyStatusItemEntry {
 	const obj = candidate as IUserFriendlyStatusItemEntry;
-	return (typeof obj.id === 'string' && obj.id.length > 0)
-		&& typeof obj.name === 'string'
-		&& typeof obj.text === 'string'
-		&& (obj.alignment === 'left' || obj.alignment === 'right')
-		&& (obj.command === undefined || typeof obj.command === 'string')
-		&& (obj.tooltip === undefined || typeof obj.tooltip === 'string')
-		&& (obj.priority === undefined || typeof obj.priority === 'number')
-		&& (obj.accessibilityInformation === undefined || isAccessibilityInformation(obj.accessibilityInformation))
-		;
+	return (
+		typeof obj.id === 'string' &&
+		obj.id.length > 0 &&
+		typeof obj.name === 'string' &&
+		typeof obj.text === 'string' &&
+		(obj.alignment === 'left' || obj.alignment === 'right') &&
+		(obj.command === undefined || typeof obj.command === 'string') &&
+		(obj.tooltip === undefined || typeof obj.tooltip === 'string') &&
+		(obj.priority === undefined || typeof obj.priority === 'number') &&
+		(obj.accessibilityInformation === undefined || isAccessibilityInformation(obj.accessibilityInformation))
+	);
 }
 
 const statusBarItemSchema = {
@@ -191,15 +224,25 @@ const statusBarItemSchema = {
 	properties: {
 		id: {
 			type: 'string',
-			markdownDescription: localize('id', 'The identifier of the status bar entry. Must be unique within the extension. The same value must be used when calling the `vscode.window.createStatusBarItem(id, ...)`-API')
+			markdownDescription: localize(
+				'id',
+				'The identifier of the status bar entry. Must be unique within the extension. The same value must be used when calling the `vscode.window.createStatusBarItem(id, ...)`-API'
+			)
 		},
 		name: {
 			type: 'string',
-			description: localize('name', 'The name of the entry, like \'Python Language Indicator\', \'Git Status\' etc. Try to keep the length of the name short, yet descriptive enough that users can understand what the status bar item is about.')
+			description: localize(
+				'name',
+				"The name of the entry, like 'Python Language Indicator', 'Git Status' etc. Try to keep the length of the name short, yet descriptive enough that users can understand what the status bar item is about."
+			)
 		},
 		text: {
 			type: 'string',
-			description: localize('text', 'The text to show for the entry. You can embed icons in the text by leveraging the `$(<name>)`-syntax, like \'Hello {0}!\'', '$(globe)')
+			description: localize(
+				'text',
+				"The text to show for the entry. You can embed icons in the text by leveraging the `$(<name>)`-syntax, like 'Hello {0}!'",
+				'$(globe)'
+			)
 		},
 		tooltip: {
 			type: 'string',
@@ -225,11 +268,14 @@ const statusBarItemSchema = {
 			properties: {
 				role: {
 					type: 'string',
-					description: localize('accessibilityInformation.role', 'The role of the status bar entry which defines how a screen reader interacts with it. More about aria roles can be found here https://w3c.github.io/aria/#widget_roles')
+					description: localize(
+						'accessibilityInformation.role',
+						'The role of the status bar entry which defines how a screen reader interacts with it. More about aria roles can be found here https://w3c.github.io/aria/#widget_roles'
+					)
 				},
 				label: {
 					type: 'string',
-					description: localize('accessibilityInformation.label', 'The aria label of the status bar entry. Defaults to the entry\'s text.')
+					description: localize('accessibilityInformation.label', "The aria label of the status bar entry. Defaults to the entry's text.")
 				}
 			}
 		}
@@ -237,7 +283,7 @@ const statusBarItemSchema = {
 } as const satisfies IJSONSchema;
 
 const statusBarItemsSchema: IJSONSchema = {
-	description: localize('vscode.extension.contributes.statusBarItems', "Contributes items to the status bar."),
+	description: localize('vscode.extension.contributes.statusBarItems', 'Contributes items to the status bar.'),
 	oneOf: [
 		statusBarItemSchema,
 		{
@@ -249,21 +295,17 @@ const statusBarItemsSchema: IJSONSchema = {
 
 const statusBarItemsExtensionPoint = ExtensionsRegistry.registerExtensionPoint<IUserFriendlyStatusItemEntry | IUserFriendlyStatusItemEntry[]>({
 	extensionPoint: 'statusBarItems',
-	jsonSchema: statusBarItemsSchema,
+	jsonSchema: statusBarItemsSchema
 });
 
 export class StatusBarItemsExtensionPoint {
-
 	constructor(@IExtensionStatusBarItemService statusBarItemsService: IExtensionStatusBarItemService) {
-
 		const contributions = new DisposableStore();
 
-		statusBarItemsExtensionPoint.setHandler((extensions) => {
-
+		statusBarItemsExtensionPoint.setHandler(extensions => {
 			contributions.clear();
 
 			for (const entry of extensions) {
-
 				if (!isProposedApiEnabled(entry.description, 'contribStatusBarItems')) {
 					entry.collector.error(`The ${statusBarItemsExtensionPoint.name} is proposed API`);
 					continue;
@@ -273,7 +315,7 @@ export class StatusBarItemsExtensionPoint {
 
 				for (const candidate of Iterable.wrap(value)) {
 					if (!isUserFriendlyStatusItemEntry(candidate)) {
-						collector.error(localize('invalid', "Invalid status bar item contribution."));
+						collector.error(localize('invalid', 'Invalid status bar item contribution.'));
 						continue;
 					}
 
@@ -287,7 +329,8 @@ export class StatusBarItemsExtensionPoint {
 						candidate.text,
 						candidate.tooltip,
 						candidate.command ? { id: candidate.command, title: candidate.name } : undefined,
-						undefined, undefined,
+						undefined,
+						undefined,
 						candidate.alignment === 'left',
 						candidate.priority,
 						candidate.accessibilityInformation

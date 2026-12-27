@@ -79,7 +79,7 @@ const targetArtifacts: Readonly<Record<string, string>> = {
 	'win32-arm64-user': 'vscode_client_win32_arm64_user-setup',
 	'win32-x64': 'vscode_client_win32_x64_setup',
 	'win32-x64-archive': 'vscode_client_win32_x64_archive',
-	'win32-x64-user': 'vscode_client_win32_x64_user-setup',
+	'win32-x64-user': 'vscode_client_win32_x64_user-setup'
 };
 
 /**
@@ -95,7 +95,7 @@ const capturedLogNames: readonly string[] = [
 	'ptyhost.log',
 	'agenthost.log',
 	'network-shared.log',
-	'network.log',
+	'network.log'
 ];
 
 const capturedLogRanks: ReadonlyMap<string, number> = new Map(capturedLogNames.map((name, rank) => [name, rank]));
@@ -119,7 +119,8 @@ export class TestContext {
 	// Electron helpers (dxil/ffmpeg) and Copilot-vendored MSAL runtime DLLs ship VersionInfo that
 	// FileVersionInfo cannot resolve to a ProductName (x64: msalruntime.dll, arm64: msalruntime_arm64.dll).
 	private static readonly versionInfoFileExclude = /^(dxil\.dll|ffmpeg\.dll|msalruntime(_arm64)?\.dll)$/i;
-	private static readonly dpkgLockError = /dpkg frontend lock was locked by another process|unable to acquire the dpkg frontend lock|could not get lock \/var\/lib\/dpkg\/lock-frontend/i;
+	private static readonly dpkgLockError =
+		/dpkg frontend lock was locked by another process|unable to acquire the dpkg frontend lock|could not get lock \/var\/lib\/dpkg\/lock-frontend/i;
 
 	private readonly tempDirs = new Set<string>();
 	private readonly wslTempDirs = new Set<string>();
@@ -129,20 +130,21 @@ export class TestContext {
 	private wslVersion: number | undefined;
 	private signToolPath: string | undefined;
 
-	public constructor(public readonly options: Readonly<{
-		quality: 'stable' | 'insider' | 'exploration';
-		commit: string;
-		verbose: boolean;
-		cleanup: boolean;
-		checkSigning: boolean;
-		headlessBrowser: boolean;
-		downloadOnly: boolean;
-		screenshotsDir: string | undefined;
-		crashDumpsDir: string | undefined;
-		artifactsDir: string | undefined;
-		setuidSandbox: boolean;
-	}>) {
-	}
+	public constructor(
+		public readonly options: Readonly<{
+			quality: 'stable' | 'insider' | 'exploration';
+			commit: string;
+			verbose: boolean;
+			cleanup: boolean;
+			checkSigning: boolean;
+			headlessBrowser: boolean;
+			downloadOnly: boolean;
+			screenshotsDir: string | undefined;
+			crashDumpsDir: string | undefined;
+			artifactsDir: string | undefined;
+			setuidSandbox: boolean;
+		}>
+	) {}
 
 	/**
 	 * Returns true if the current process is running as root.
@@ -192,11 +194,9 @@ export class TestContext {
 
 			try {
 				await fn();
-
 			} catch (error) {
 				self.log(`Test failed with error: ${error instanceof Error ? error.message : String(error)}`);
 				throw error;
-
 			} finally {
 				self.currentTestName = undefined;
 
@@ -291,9 +291,7 @@ export class TestContext {
 	 * @returns The WSL path (e.g., '/mnt/c/Users/test').
 	 */
 	public toWslPath(windowsPath: string): string {
-		return windowsPath
-			.replace(/^([A-Za-z]):/, (_, drive) => `/mnt/${drive.toLowerCase()}`)
-			.replaceAll('\\', '/');
+		return windowsPath.replace(/^([A-Za-z]):/, (_, drive) => `/mnt/${drive.toLowerCase()}`).replaceAll('\\', '/');
 	}
 
 	/**
@@ -425,7 +423,7 @@ export class TestContext {
 		this.log(`Fetching metadata for ${target} from ${url}`);
 		const response = await this.fetchNoErrors(url);
 
-		const result = await response.json() as ITargetMetadata;
+		const result = (await response.json()) as ITargetMetadata;
 		if (result.url === undefined || result.sha256hash === undefined) {
 			this.error(`Invalid metadata response for ${target}: ${JSON.stringify(result)}`);
 		}
@@ -451,7 +449,24 @@ export class TestContext {
 		// it ends. Abort transfers that stay below 1 MB/s for 60 s (healthy CDN downloads average 3+ MB/s) so that
 		// curl retries them on a new connection.
 		this.log(`Downloading ${url} to ${filePath}`);
-		this.runNoErrors('curl', '-fSL', '--connect-timeout', '30', '--speed-limit', '1048576', '--speed-time', '60', '--retry', '5', '--retry-delay', '2', '--retry-all-errors', '-o', filePath, url);
+		this.runNoErrors(
+			'curl',
+			'-fSL',
+			'--connect-timeout',
+			'30',
+			'--speed-limit',
+			'1048576',
+			'--speed-time',
+			'60',
+			'--retry',
+			'5',
+			'--retry-delay',
+			'2',
+			'--retry-all-errors',
+			'-o',
+			filePath,
+			url
+		);
 		this.log(`Downloaded ${url} to ${filePath}`);
 
 		this.validateSha256Hash(filePath, sha256hash);
@@ -734,8 +749,10 @@ export class TestContext {
 		}
 
 		const details = signature.stderr ?? '';
-		const cdhash = (/^CandidateCDHash sha256=([0-9a-f]{40})$/im.exec(details)?.[1]
-			?? (/^Hash type=sha256 /m.test(details) ? /^CDHash=([0-9a-f]{40})$/im.exec(details)?.[1] : undefined))?.toLowerCase();
+		const cdhash = (
+			/^CandidateCDHash sha256=([0-9a-f]{40})$/im.exec(details)?.[1] ??
+			(/^Hash type=sha256 /m.test(details) ? /^CDHash=([0-9a-f]{40})$/im.exec(details)?.[1] : undefined)
+		)?.toLowerCase();
 		if (!cdhash) {
 			this.log(`Could not determine the SHA-256 code directory hash of ${filePath}: ${signature.stderr}`);
 			return undefined;
@@ -745,8 +762,23 @@ export class TestContext {
 		// curl truncates an --output file before each retry, unlike stdout, so a retried response is never concatenated.
 		const responsePath = path.join(this.createTempDir(), 'ticket.json');
 		const lookup = this.run(
-			'curl', '-fsS', '--retry', '5', '--retry-delay', '2', '--retry-all-errors', '--retry-max-time', '60', '--max-time', '30',
-			'-H', 'Content-Type: application/json', '-d', body, '--output', responsePath,
+			'curl',
+			'-fsS',
+			'--retry',
+			'5',
+			'--retry-delay',
+			'2',
+			'--retry-all-errors',
+			'--retry-max-time',
+			'60',
+			'--max-time',
+			'30',
+			'-H',
+			'Content-Type: application/json',
+			'-d',
+			body,
+			'--output',
+			responsePath,
 			'https://api.apple-cloudkit.com/database/1/com.apple.gk.ticket-delivery/production/public/records/lookup'
 		);
 		if (lookup.error !== undefined || lookup.status !== 0) {
@@ -757,7 +789,7 @@ export class TestContext {
 		try {
 			const record = JSON.parse(fs.readFileSync(responsePath, 'utf-8')).records?.[0];
 			const found = typeof record?.fields?.signedTicket?.value === 'string';
-			this.log(`Notarization ticket for ${cdhash}: ${found ? 'found' : record?.serverErrorCode ?? 'missing'}`);
+			this.log(`Notarization ticket for ${cdhash}: ${found ? 'found' : (record?.serverErrorCode ?? 'missing')}`);
 			return found ? cdhash : undefined;
 		} catch (error) {
 			this.log(`Could not parse notarization ticket lookup for ${cdhash}: ${error}`);
@@ -803,8 +835,7 @@ export class TestContext {
 			fs.readSync(file, buffer, 0, 4, 0);
 			fs.closeSync(file);
 			const magic = buffer.readUInt32BE(0);
-			return magic === 0xFEEDFACE || magic === 0xCEFAEDFE || magic === 0xFEEDFACF ||
-				magic === 0xCFFAEDFE || magic === 0xCAFEBABE || magic === 0xBEBAFECA;
+			return magic === 0xfeedface || magic === 0xcefaedfe || magic === 0xfeedfacf || magic === 0xcffaedfe || magic === 0xcafebabe || magic === 0xbebafeca;
 		} catch {
 			return false;
 		}
@@ -1039,7 +1070,11 @@ export class TestContext {
 		if (fs.existsSync(appDir)) {
 			const remainingFiles: string[] = [];
 			this.collectFiles(appDir, remainingFiles);
-			const remainingFileList = remainingFiles.map(file => path.relative(appDir, file)).sort().join('\n') || '(no files)';
+			const remainingFileList =
+				remainingFiles
+					.map(file => path.relative(appDir, file))
+					.sort()
+					.join('\n') || '(no files)';
 			this.error(`Installation directory still exists after uninstall: ${appDir}\nRemaining files:\n${remainingFileList}`);
 		}
 	}
@@ -1053,7 +1088,9 @@ export class TestContext {
 		const name = this.getLinuxBinaryName();
 		const entryPoint = path.join('/usr/share', name, name);
 		if (fs.existsSync(entryPoint)) {
-			this.error(`Cannot install ${packagePath}: ${name} is already installed at ${entryPoint}. This usually means a previous test run was terminated before cleanup completed; investigate the prior failure rather than silencing this error.`);
+			this.error(
+				`Cannot install ${packagePath}: ${name} is already installed at ${entryPoint}. This usually means a previous test run was terminated before cleanup completed; investigate the prior failure rather than silencing this error.`
+			);
 		}
 
 		this.log(`Installing ${packagePath} using DEB package manager`);
@@ -1096,7 +1133,9 @@ export class TestContext {
 		const name = this.getLinuxBinaryName();
 		const installedBinary = path.join('/usr/bin', name);
 		if (fs.existsSync(installedBinary)) {
-			this.error(`Cannot install ${packagePath}: ${name} is already installed at ${installedBinary}. This usually means a previous test run was terminated before cleanup completed; investigate the prior failure rather than silencing this error.`);
+			this.error(
+				`Cannot install ${packagePath}: ${name} is already installed at ${installedBinary}. This usually means a previous test run was terminated before cleanup completed; investigate the prior failure rather than silencing this error.`
+			);
 		}
 
 		this.log(`Installing ${packagePath} using RPM package manager`);
@@ -1140,7 +1179,9 @@ export class TestContext {
 		const name = this.getLinuxBinaryName();
 		const snapWrapper = path.join('/snap/bin', name);
 		if (fs.existsSync(snapWrapper)) {
-			this.error(`Cannot install ${packagePath}: ${name} is already installed at ${snapWrapper}. This usually means a previous test run was terminated before cleanup completed; investigate the prior failure rather than silencing this error.`);
+			this.error(
+				`Cannot install ${packagePath}: ${name} is already installed at ${snapWrapper}. This usually means a previous test run was terminated before cleanup completed; investigate the prior failure rather than silencing this error.`
+			);
 		}
 
 		this.log(`Installing ${packagePath} using Snap package manager`);
@@ -1327,7 +1368,10 @@ export class TestContext {
 	 * Returns the first subdirectory within the specified directory.
 	 */
 	public getFirstSubdirectory(dir: string): string {
-		const subDir = fs.readdirSync(dir, { withFileTypes: true }).filter(o => o.isDirectory()).at(0)?.name;
+		const subDir = fs
+			.readdirSync(dir, { withFileTypes: true })
+			.filter(o => o.isDirectory())
+			.at(0)?.name;
 		if (!subDir) {
 			this.error(`No subdirectories found in directory: ${dir}`);
 		}
@@ -1372,12 +1416,7 @@ export class TestContext {
 				return await chromium.launch({
 					headless,
 					executablePath,
-					args: [
-						'--disable-gpu',
-						'--disable-gpu-compositing',
-						'--disable-software-rasterizer',
-						'--no-zygote',
-					]
+					args: ['--disable-gpu', '--disable-gpu-compositing', '--disable-software-rasterizer', '--no-zygote']
 				});
 			}
 		}
@@ -1410,11 +1449,8 @@ export class TestContext {
 			await Promise.race([
 				app.close(),
 				new Promise<never>((_, reject) => {
-					timeoutHandle = setTimeout(
-						() => reject(new Error(`app.close() did not complete within ${timeoutMs}ms`)),
-						timeoutMs,
-					);
-				}),
+					timeoutHandle = setTimeout(() => reject(new Error(`app.close() did not complete within ${timeoutMs}ms`)), timeoutMs);
+				})
 			]);
 		} catch (error) {
 			this.warn(`Failed to close application gracefully: ${error instanceof Error ? error.message : String(error)}`);
@@ -1656,12 +1692,12 @@ export class TestContext {
 		const app = spawn(command, args, {
 			shell: /\.(sh|cmd)$/.test(command),
 			detached: !this.capabilities.has('windows'),
-			stdio: ['ignore', 'pipe', 'pipe'],
+			stdio: ['ignore', 'pipe', 'pipe']
 		});
 
 		try {
 			await new Promise<void>((resolve, reject) => {
-				app.stderr.on('data', (data) => {
+				app.stderr.on('data', data => {
 					const text = `[${name}] ${data.toString().trim()}`;
 					if (this.isNonFatalCliStderr(text)) {
 						this.log(text);
@@ -1671,7 +1707,7 @@ export class TestContext {
 				});
 
 				let terminated = false;
-				app.stdout.on('data', (data) => {
+				app.stdout.on('data', data => {
 					const text = data.toString().trim();
 					if (/\berror\b/.test(text)) {
 						reject(new Error(`[${name}] ${text}`));
@@ -1679,17 +1715,19 @@ export class TestContext {
 
 					for (const line of text.split('\n')) {
 						this.log(`[${name}] ${line}`);
-						onLine(line).then((result) => {
-							if (terminated = !!result) {
-								this.log(`Terminating ${name} process`);
-								resolve();
-							}
-						}).catch(reject);
+						onLine(line)
+							.then(result => {
+								if ((terminated = !!result)) {
+									this.log(`Terminating ${name} process`);
+									resolve();
+								}
+							})
+							.catch(reject);
 					}
 				});
 
 				app.on('error', reject);
-				app.on('exit', (code) => {
+				app.on('exit', code => {
 					if (code === 0) {
 						resolve();
 					} else if (!terminated) {
@@ -1705,8 +1743,10 @@ export class TestContext {
 	private isNonFatalCliStderr(text: string): boolean {
 		// Extension download retry warnings are expected; if all retries fail, the UI test still fails.
 		text = text.replace(/^.*Failed downloading (?:vsix|sigzip)\. .*Retry again\.\.\..*$/gm, '').trim();
-		return !text
-			|| /ECONNRESET|ECONNABORTED|ECANCELED|EPIPE|SIGPIPE/.test(text)
-			|| /(^|\n)(?:\[[^\]]+\]\s*)?(?:\(node:\d+\)\s*)?(?:\[[A-Z0-9]+\]\s*)?(?:[A-Za-z]+Warning|Warning):/.test(text);
+		return (
+			!text ||
+			/ECONNRESET|ECONNABORTED|ECANCELED|EPIPE|SIGPIPE/.test(text) ||
+			/(^|\n)(?:\[[^\]]+\]\s*)?(?:\(node:\d+\)\s*)?(?:\[[A-Z0-9]+\]\s*)?(?:[A-Za-z]+Warning|Warning):/.test(text)
+		);
 	}
 }

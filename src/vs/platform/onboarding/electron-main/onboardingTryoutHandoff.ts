@@ -27,21 +27,28 @@ export class OnboardingTryoutHandoff extends Disposable {
 
 	constructor(
 		@IWindowsMainService private readonly windowsMainService: IWindowsMainService,
-		@IEnvironmentMainService private readonly environmentService: IEnvironmentMainService,
+		@IEnvironmentMainService private readonly environmentService: IEnvironmentMainService
 	) {
 		super();
 	}
 
 	async open(sourceWindowId: number, request: IOnboardingTryoutWindowRequest): Promise<OnboardingTryoutWindowRequestResult> {
-		if (this._store.isDisposed || !request || typeof request.requestId !== 'string' || !isUUID(request.requestId) || typeof request.tryoutId !== 'string' || !isOnboardingTryoutSource(request.source)) {
-			throw new Error(localize('onboardingTryout.invalidRequest', "The feature example request is invalid."));
+		if (
+			this._store.isDisposed ||
+			!request ||
+			typeof request.requestId !== 'string' ||
+			!isUUID(request.requestId) ||
+			typeof request.tryoutId !== 'string' ||
+			!isOnboardingTryoutSource(request.source)
+		) {
+			throw new Error(localize('onboardingTryout.invalidRequest', 'The feature example request is invalid.'));
 		}
 		const pending = this.createPendingRequest(sourceWindowId, request.requestId);
 		try {
 			const opening = this.windowsMainService.openAgentsWindow({
 				context: OpenContext.API,
 				contextWindowId: sourceWindowId,
-				cli: this.environmentService.args,
+				cli: this.environmentService.args
 			});
 			const windows = await Promise.race([opening, pending.completion.p]);
 			if (!Array.isArray(windows)) {
@@ -51,7 +58,7 @@ export class OnboardingTryoutHandoff extends Disposable {
 				return pending.completion.p;
 			}
 			if (windows.length !== 1) {
-				throw new Error(localize('onboardingTryout.noAgentsWindow', "The feature example could not be sent to an Agents window."));
+				throw new Error(localize('onboardingTryout.noAgentsWindow', 'The feature example could not be sent to an Agents window.'));
 			}
 			pending.destinationWindow = windows[0];
 			windows[0].focus();
@@ -59,7 +66,7 @@ export class OnboardingTryoutHandoff extends Disposable {
 			const result = await raceTimeout(pending.completion.p, TRYOUT_ACCEPT_TIMEOUT);
 			if (result === undefined) {
 				this.cancelPendingRequest(request.requestId, pending, 'cancelled');
-				throw new Error(localize('onboardingTryout.acceptTimeout', "The Agents window did not accept the feature example in time."));
+				throw new Error(localize('onboardingTryout.acceptTimeout', 'The Agents window did not accept the feature example in time.'));
 			}
 			return result;
 		} finally {
@@ -90,7 +97,7 @@ export class OnboardingTryoutHandoff extends Disposable {
 
 	private createPendingRequest(sourceWindowId: number, requestId: string): IPendingOnboardingTryout {
 		if (!Number.isInteger(sourceWindowId) || this.pendingRequests.has(requestId)) {
-			throw new Error(localize('onboardingTryout.invalidRequest', "The feature example request is invalid."));
+			throw new Error(localize('onboardingTryout.invalidRequest', 'The feature example request is invalid.'));
 		}
 		for (const [previousId, previous] of this.pendingRequests) {
 			if (!previous.completion.isSettled) {
@@ -101,7 +108,7 @@ export class OnboardingTryoutHandoff extends Disposable {
 			sourceWindowId,
 			cancellation: new CancellationTokenSource(),
 			completion: new DeferredPromise<OnboardingTryoutWindowRequestResult>(),
-			destinationWindow: undefined,
+			destinationWindow: undefined
 		};
 		this.pendingRequests.set(requestId, pending);
 		return pending;

@@ -8,7 +8,9 @@ import type { IDisposable } from '../../../base/common/lifecycle.js';
 import type { AuthenticateParams } from './agent.js';
 import type { AgentInfo } from './state/sessionState.js';
 
-export const IAgentHostAdvertisedAuthenticationResolver = createDecorator<IAgentHostAdvertisedAuthenticationResolver>('agentHostAdvertisedAuthenticationResolver');
+export const IAgentHostAdvertisedAuthenticationResolver = createDecorator<IAgentHostAdvertisedAuthenticationResolver>(
+	'agentHostAdvertisedAuthenticationResolver'
+);
 
 /** Resolves existing credentials without prompting or sending requests to the connection. */
 export interface IAgentHostAdvertisedAuthenticationResolver {

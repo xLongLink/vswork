@@ -18,12 +18,16 @@ suite('RemotePty', () => {
 	async function createStartedPty(resizes: [number, number][]): Promise<RemotePty> {
 		const channel = {
 			start: async () => undefined,
-			resize: (_id: number, cols: number, rows: number) => { resizes.push([cols, rows]); },
+			resize: (_id: number, cols: number, rows: number) => {
+				resizes.push([cols, rows]);
+			}
 		} as unknown as RemoteTerminalChannelClient;
 		const remoteAgentService = {
-			getEnvironment: async () => ({}),
+			getEnvironment: async () => ({})
 		} as unknown as IRemoteAgentService;
-		const logService: ITerminalLogService = new class extends NullLogService { readonly _logBrand = undefined; };
+		const logService: ITerminalLogService = new (class extends NullLogService {
+			readonly _logBrand = undefined;
+		})();
 		const pty = store.add(new RemotePty(1, false, channel, remoteAgentService, logService));
 		await pty.start();
 		return pty;
@@ -48,6 +52,10 @@ suite('RemotePty', () => {
 		pty.resize(80, 15);
 		pty.resize(80, 30);
 		await timeout(0);
-		assert.deepStrictEqual(resizes, [[80, 30], [80, 15], [80, 30]]);
+		assert.deepStrictEqual(resizes, [
+			[80, 30],
+			[80, 15],
+			[80, 30]
+		]);
 	});
 });

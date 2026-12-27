@@ -13,201 +13,380 @@ import { Connection, CursorOptions, NodeIdentity } from './core.js';
 import { CoreClient, cursorVariables, parseAccount, parseActor, parseConnection, parseNodeIdentity, parseTeam } from './coreClient.js';
 import { PullRequestSummary } from './pullRequests.js';
 import { parsePullRequestSummary, pullRequestPath } from './pullRequestsClient.js';
-import { CreateReviewCommentRequest, CreateReviewRequest, CreateReviewThreadRequest, FileViewedState, IReviewsClient, ListReviewThreadsOptions, RemoveReviewersRequest, ReplyToThreadOptions, RequestReviewersRequest, RequestedReviewers, Review, ReviewComment, ReviewThread, ReviewThreadSummary, SubmitReviewRequest, ThreadComment, ThreadResolution } from './reviews.js';
+import {
+	CreateReviewCommentRequest,
+	CreateReviewRequest,
+	CreateReviewThreadRequest,
+	FileViewedState,
+	IReviewsClient,
+	ListReviewThreadsOptions,
+	RemoveReviewersRequest,
+	ReplyToThreadOptions,
+	RequestReviewersRequest,
+	RequestedReviewers,
+	Review,
+	ReviewComment,
+	ReviewThread,
+	ReviewThreadSummary,
+	SubmitReviewRequest,
+	ThreadComment,
+	ThreadResolution
+} from './reviews.js';
 
 export class ReviewsClient implements IReviewsClient {
-	constructor(private readonly _client: CoreClient) { }
+	constructor(private readonly _client: CoreClient) {}
 
-	async list(repository: RepositoryRef, pullNumber: number, cancellationToken: CancellationToken, options?: ApiPaginationOptions<PageOptions>): Promise<readonly Review[]> {
+	async list(
+		repository: RepositoryRef,
+		pullNumber: number,
+		cancellationToken: CancellationToken,
+		options?: ApiPaginationOptions<PageOptions>
+	): Promise<readonly Review[]> {
 		const { query, ...requestOptions } = options ?? {};
-		return this._client.requestPages({
-			domain: 'reviews',
-			method: 'GET',
-			path: withQuery(`${pullRequestPath(repository, pullNumber)}/reviews`, { ...query }),
-			authentication: 'optional',
-			expectedStatus: 200,
-			options: requestOptions
-		}, cancellationToken, parseReviews, mergeArrayPages);
+		return this._client.requestPages(
+			{
+				domain: 'reviews',
+				method: 'GET',
+				path: withQuery(`${pullRequestPath(repository, pullNumber)}/reviews`, { ...query }),
+				authentication: 'optional',
+				expectedStatus: 200,
+				options: requestOptions
+			},
+			cancellationToken,
+			parseReviews,
+			mergeArrayPages
+		);
 	}
 
-	async get(repository: RepositoryRef, pullNumber: number, reviewId: number, cancellationToken: CancellationToken, options?: ApiRequestOptions): Promise<Review> {
-		return this._client.request({
-			domain: 'reviews',
-			method: 'GET',
-			path: reviewPath(repository, pullNumber, reviewId),
-			authentication: 'optional',
-			expectedStatus: 200,
-			options
-		}, cancellationToken, parseReview);
+	async get(
+		repository: RepositoryRef,
+		pullNumber: number,
+		reviewId: number,
+		cancellationToken: CancellationToken,
+		options?: ApiRequestOptions
+	): Promise<Review> {
+		return this._client.request(
+			{
+				domain: 'reviews',
+				method: 'GET',
+				path: reviewPath(repository, pullNumber, reviewId),
+				authentication: 'optional',
+				expectedStatus: 200,
+				options
+			},
+			cancellationToken,
+			parseReview
+		);
 	}
 
-	async create(repository: RepositoryRef, pullNumber: number, request: CreateReviewRequest, cancellationToken: CancellationToken, options?: ApiRequestOptions): Promise<Review> {
-		return this._client.request({
-			domain: 'reviews',
-			method: 'POST',
-			path: `${pullRequestPath(repository, pullNumber)}/reviews`,
-			body: request,
-			authentication: 'required',
-			expectedStatus: 200,
-			options
-		}, cancellationToken, parseReview);
+	async create(
+		repository: RepositoryRef,
+		pullNumber: number,
+		request: CreateReviewRequest,
+		cancellationToken: CancellationToken,
+		options?: ApiRequestOptions
+	): Promise<Review> {
+		return this._client.request(
+			{
+				domain: 'reviews',
+				method: 'POST',
+				path: `${pullRequestPath(repository, pullNumber)}/reviews`,
+				body: request,
+				authentication: 'required',
+				expectedStatus: 200,
+				options
+			},
+			cancellationToken,
+			parseReview
+		);
 	}
 
-	async update(repository: RepositoryRef, pullNumber: number, reviewId: number, body: string, cancellationToken: CancellationToken, options?: ApiRequestOptions): Promise<Review> {
-		return this._client.request({
-			domain: 'reviews',
-			method: 'PUT',
-			path: reviewPath(repository, pullNumber, reviewId),
-			body: { body },
-			authentication: 'required',
-			expectedStatus: 200,
-			options
-		}, cancellationToken, parseReview);
+	async update(
+		repository: RepositoryRef,
+		pullNumber: number,
+		reviewId: number,
+		body: string,
+		cancellationToken: CancellationToken,
+		options?: ApiRequestOptions
+	): Promise<Review> {
+		return this._client.request(
+			{
+				domain: 'reviews',
+				method: 'PUT',
+				path: reviewPath(repository, pullNumber, reviewId),
+				body: { body },
+				authentication: 'required',
+				expectedStatus: 200,
+				options
+			},
+			cancellationToken,
+			parseReview
+		);
 	}
 
-	async submit(repository: RepositoryRef, pullNumber: number, reviewId: number, request: SubmitReviewRequest, cancellationToken: CancellationToken, options?: ApiRequestOptions): Promise<Review> {
-		return this._client.request({
-			domain: 'reviews',
-			method: 'POST',
-			path: `${reviewPath(repository, pullNumber, reviewId)}/events`,
-			body: request,
-			authentication: 'required',
-			expectedStatus: 200,
-			options
-		}, cancellationToken, parseReview);
+	async submit(
+		repository: RepositoryRef,
+		pullNumber: number,
+		reviewId: number,
+		request: SubmitReviewRequest,
+		cancellationToken: CancellationToken,
+		options?: ApiRequestOptions
+	): Promise<Review> {
+		return this._client.request(
+			{
+				domain: 'reviews',
+				method: 'POST',
+				path: `${reviewPath(repository, pullNumber, reviewId)}/events`,
+				body: request,
+				authentication: 'required',
+				expectedStatus: 200,
+				options
+			},
+			cancellationToken,
+			parseReview
+		);
 	}
 
-	async deletePending(repository: RepositoryRef, pullNumber: number, reviewId: number, cancellationToken: CancellationToken, options?: ApiRequestOptions): Promise<Review> {
-		return this._client.request({
-			domain: 'reviews',
-			method: 'DELETE',
-			path: reviewPath(repository, pullNumber, reviewId),
-			authentication: 'required',
-			expectedStatus: 200,
-			options
-		}, cancellationToken, parseReview);
+	async deletePending(
+		repository: RepositoryRef,
+		pullNumber: number,
+		reviewId: number,
+		cancellationToken: CancellationToken,
+		options?: ApiRequestOptions
+	): Promise<Review> {
+		return this._client.request(
+			{
+				domain: 'reviews',
+				method: 'DELETE',
+				path: reviewPath(repository, pullNumber, reviewId),
+				authentication: 'required',
+				expectedStatus: 200,
+				options
+			},
+			cancellationToken,
+			parseReview
+		);
 	}
 
-	async dismiss(repository: RepositoryRef, pullNumber: number, reviewId: number, message: string, cancellationToken: CancellationToken, options?: ApiRequestOptions): Promise<Review> {
-		return this._client.request({
-			domain: 'reviews',
-			method: 'PUT',
-			path: `${reviewPath(repository, pullNumber, reviewId)}/dismissals`,
-			body: { message },
-			authentication: 'required',
-			expectedStatus: 200,
-			options
-		}, cancellationToken, parseReview);
+	async dismiss(
+		repository: RepositoryRef,
+		pullNumber: number,
+		reviewId: number,
+		message: string,
+		cancellationToken: CancellationToken,
+		options?: ApiRequestOptions
+	): Promise<Review> {
+		return this._client.request(
+			{
+				domain: 'reviews',
+				method: 'PUT',
+				path: `${reviewPath(repository, pullNumber, reviewId)}/dismissals`,
+				body: { message },
+				authentication: 'required',
+				expectedStatus: 200,
+				options
+			},
+			cancellationToken,
+			parseReview
+		);
 	}
 
-	async listComments(repository: RepositoryRef, pullNumber: number, cancellationToken: CancellationToken, options?: ApiPaginationOptions<PageOptions>): Promise<readonly ReviewComment[]> {
+	async listComments(
+		repository: RepositoryRef,
+		pullNumber: number,
+		cancellationToken: CancellationToken,
+		options?: ApiPaginationOptions<PageOptions>
+	): Promise<readonly ReviewComment[]> {
 		const { query, ...requestOptions } = options ?? {};
-		return this._client.requestPages({
-			domain: 'reviews',
-			method: 'GET',
-			path: withQuery(`${pullRequestPath(repository, pullNumber)}/comments`, { ...query }),
-			authentication: 'optional',
-			expectedStatus: 200,
-			options: requestOptions
-		}, cancellationToken, parseComments, mergeArrayPages);
+		return this._client.requestPages(
+			{
+				domain: 'reviews',
+				method: 'GET',
+				path: withQuery(`${pullRequestPath(repository, pullNumber)}/comments`, { ...query }),
+				authentication: 'optional',
+				expectedStatus: 200,
+				options: requestOptions
+			},
+			cancellationToken,
+			parseComments,
+			mergeArrayPages
+		);
 	}
 
-	async listCommentsForReview(repository: RepositoryRef, pullNumber: number, reviewId: number, cancellationToken: CancellationToken, options?: ApiPaginationOptions<PageOptions>): Promise<readonly ReviewComment[]> {
+	async listCommentsForReview(
+		repository: RepositoryRef,
+		pullNumber: number,
+		reviewId: number,
+		cancellationToken: CancellationToken,
+		options?: ApiPaginationOptions<PageOptions>
+	): Promise<readonly ReviewComment[]> {
 		const { query, ...requestOptions } = options ?? {};
-		return this._client.requestPages({
-			domain: 'reviews',
-			method: 'GET',
-			path: withQuery(`${reviewPath(repository, pullNumber, reviewId)}/comments`, { ...query }),
-			authentication: 'optional',
-			expectedStatus: 200,
-			options: requestOptions
-		}, cancellationToken, parseComments, mergeArrayPages);
+		return this._client.requestPages(
+			{
+				domain: 'reviews',
+				method: 'GET',
+				path: withQuery(`${reviewPath(repository, pullNumber, reviewId)}/comments`, { ...query }),
+				authentication: 'optional',
+				expectedStatus: 200,
+				options: requestOptions
+			},
+			cancellationToken,
+			parseComments,
+			mergeArrayPages
+		);
 	}
 
-	async createComment(repository: RepositoryRef, pullNumber: number, request: CreateReviewCommentRequest, cancellationToken: CancellationToken, options?: ApiRequestOptions): Promise<ReviewComment> {
-		return this._client.request({
-			domain: 'reviews',
-			method: 'POST',
-			path: `${pullRequestPath(repository, pullNumber)}/comments`,
-			body: request,
-			authentication: 'required',
-			expectedStatus: 201,
-			options
-		}, cancellationToken, parseComment);
+	async createComment(
+		repository: RepositoryRef,
+		pullNumber: number,
+		request: CreateReviewCommentRequest,
+		cancellationToken: CancellationToken,
+		options?: ApiRequestOptions
+	): Promise<ReviewComment> {
+		return this._client.request(
+			{
+				domain: 'reviews',
+				method: 'POST',
+				path: `${pullRequestPath(repository, pullNumber)}/comments`,
+				body: request,
+				authentication: 'required',
+				expectedStatus: 201,
+				options
+			},
+			cancellationToken,
+			parseComment
+		);
 	}
 
-	async replyToComment(repository: RepositoryRef, pullNumber: number, commentId: number, body: string, cancellationToken: CancellationToken, options?: ApiRequestOptions): Promise<ReviewComment> {
-		return this._client.request({
-			domain: 'reviews',
-			method: 'POST',
-			path: `${pullRequestPath(repository, pullNumber)}/comments/${numberSegment(commentId)}/replies`,
-			body: { body },
-			authentication: 'required',
-			expectedStatus: 201,
-			options
-		}, cancellationToken, parseComment);
+	async replyToComment(
+		repository: RepositoryRef,
+		pullNumber: number,
+		commentId: number,
+		body: string,
+		cancellationToken: CancellationToken,
+		options?: ApiRequestOptions
+	): Promise<ReviewComment> {
+		return this._client.request(
+			{
+				domain: 'reviews',
+				method: 'POST',
+				path: `${pullRequestPath(repository, pullNumber)}/comments/${numberSegment(commentId)}/replies`,
+				body: { body },
+				authentication: 'required',
+				expectedStatus: 201,
+				options
+			},
+			cancellationToken,
+			parseComment
+		);
 	}
 
-	async updateComment(repository: RepositoryRef, commentId: number, body: string, cancellationToken: CancellationToken, options?: ApiRequestOptions): Promise<ReviewComment> {
-		return this._client.request({
-			domain: 'reviews',
-			method: 'PATCH',
-			path: commentPath(repository, commentId),
-			body: { body },
-			authentication: 'required',
-			expectedStatus: 200,
-			options
-		}, cancellationToken, parseComment);
+	async updateComment(
+		repository: RepositoryRef,
+		commentId: number,
+		body: string,
+		cancellationToken: CancellationToken,
+		options?: ApiRequestOptions
+	): Promise<ReviewComment> {
+		return this._client.request(
+			{
+				domain: 'reviews',
+				method: 'PATCH',
+				path: commentPath(repository, commentId),
+				body: { body },
+				authentication: 'required',
+				expectedStatus: 200,
+				options
+			},
+			cancellationToken,
+			parseComment
+		);
 	}
 
 	async deleteComment(repository: RepositoryRef, commentId: number, cancellationToken: CancellationToken, options?: ApiRequestOptions): Promise<void> {
-		return this._client.request({
-			domain: 'reviews',
-			method: 'DELETE',
-			path: commentPath(repository, commentId),
-			authentication: 'required',
-			expectedStatus: 204,
-			responseBody: 'none',
-			options
-		}, cancellationToken);
+		return this._client.request(
+			{
+				domain: 'reviews',
+				method: 'DELETE',
+				path: commentPath(repository, commentId),
+				authentication: 'required',
+				expectedStatus: 204,
+				responseBody: 'none',
+				options
+			},
+			cancellationToken
+		);
 	}
 
-	async getRequestedReviewers(repository: RepositoryRef, pullNumber: number, cancellationToken: CancellationToken, options?: ApiRequestOptions): Promise<RequestedReviewers> {
-		return this._client.request({
-			domain: 'reviews',
-			method: 'GET',
-			path: `${pullRequestPath(repository, pullNumber)}/requested_reviewers`,
-			authentication: 'optional',
-			expectedStatus: 200,
-			options
-		}, cancellationToken, parseRequestedReviewers);
+	async getRequestedReviewers(
+		repository: RepositoryRef,
+		pullNumber: number,
+		cancellationToken: CancellationToken,
+		options?: ApiRequestOptions
+	): Promise<RequestedReviewers> {
+		return this._client.request(
+			{
+				domain: 'reviews',
+				method: 'GET',
+				path: `${pullRequestPath(repository, pullNumber)}/requested_reviewers`,
+				authentication: 'optional',
+				expectedStatus: 200,
+				options
+			},
+			cancellationToken,
+			parseRequestedReviewers
+		);
 	}
 
-	async requestReviewers(repository: RepositoryRef, pullNumber: number, request: RequestReviewersRequest, cancellationToken: CancellationToken, options?: ApiRequestOptions): Promise<PullRequestSummary> {
-		return this._client.request({
-			domain: 'reviews',
-			method: 'POST',
-			path: `${pullRequestPath(repository, pullNumber)}/requested_reviewers`,
-			body: request,
-			authentication: 'required',
-			expectedStatus: 201,
-			options
-		}, cancellationToken, parsePullRequestSummary);
+	async requestReviewers(
+		repository: RepositoryRef,
+		pullNumber: number,
+		request: RequestReviewersRequest,
+		cancellationToken: CancellationToken,
+		options?: ApiRequestOptions
+	): Promise<PullRequestSummary> {
+		return this._client.request(
+			{
+				domain: 'reviews',
+				method: 'POST',
+				path: `${pullRequestPath(repository, pullNumber)}/requested_reviewers`,
+				body: request,
+				authentication: 'required',
+				expectedStatus: 201,
+				options
+			},
+			cancellationToken,
+			parsePullRequestSummary
+		);
 	}
 
-	async removeReviewers(repository: RepositoryRef, pullNumber: number, request: RemoveReviewersRequest, cancellationToken: CancellationToken, options?: ApiRequestOptions): Promise<PullRequestSummary> {
-		return this._client.request({
-			domain: 'reviews',
-			method: 'DELETE',
-			path: `${pullRequestPath(repository, pullNumber)}/requested_reviewers`,
-			body: request,
-			authentication: 'required',
-			expectedStatus: 200,
-			options
-		}, cancellationToken, parsePullRequestSummary);
+	async removeReviewers(
+		repository: RepositoryRef,
+		pullNumber: number,
+		request: RemoveReviewersRequest,
+		cancellationToken: CancellationToken,
+		options?: ApiRequestOptions
+	): Promise<PullRequestSummary> {
+		return this._client.request(
+			{
+				domain: 'reviews',
+				method: 'DELETE',
+				path: `${pullRequestPath(repository, pullNumber)}/requested_reviewers`,
+				body: request,
+				authentication: 'required',
+				expectedStatus: 200,
+				options
+			},
+			cancellationToken,
+			parsePullRequestSummary
+		);
 	}
 
-	async listThreads(pullRequestId: string, cancellationToken: CancellationToken, options?: ListReviewThreadsOptions): Promise<Connection<ReviewThread> | null> {
+	async listThreads(
+		pullRequestId: string,
+		cancellationToken: CancellationToken,
+		options?: ListReviewThreadsOptions
+	): Promise<Connection<ReviewThread> | null> {
 		const { query = {}, ...requestOptions } = options ?? {};
 		return this._client.graphqlPages(
 			'reviews',
@@ -215,7 +394,7 @@ export class ReviewsClient implements IReviewsClient {
 			{
 				pullRequestId,
 				...cursorVariables(query),
-				commentsFirst: cursorVariables({ first: query.commentsFirst }).first,
+				commentsFirst: cursorVariables({ first: query.commentsFirst }).first
 			},
 			cancellationToken,
 			data => parseThreadsQuery(data)?.node?.reviewThreads ?? null,
@@ -223,7 +402,11 @@ export class ReviewsClient implements IReviewsClient {
 		);
 	}
 
-	async listThreadSummaries(pullRequestId: string, cancellationToken: CancellationToken, options?: ApiPaginationOptions<CursorOptions>): Promise<Connection<ReviewThreadSummary> | null> {
+	async listThreadSummaries(
+		pullRequestId: string,
+		cancellationToken: CancellationToken,
+		options?: ApiPaginationOptions<CursorOptions>
+	): Promise<Connection<ReviewThreadSummary> | null> {
 		const { query = {}, ...requestOptions } = options ?? {};
 		return this._client.graphqlPages(
 			'reviews',
@@ -235,7 +418,11 @@ export class ReviewsClient implements IReviewsClient {
 		);
 	}
 
-	async listThreadComments(threadId: string, cancellationToken: CancellationToken, options?: ApiPaginationOptions<CursorOptions>): Promise<Connection<ThreadComment> | null> {
+	async listThreadComments(
+		threadId: string,
+		cancellationToken: CancellationToken,
+		options?: ApiPaginationOptions<CursorOptions>
+	): Promise<Connection<ThreadComment> | null> {
 		const { query = {}, ...requestOptions } = options ?? {};
 		return this._client.graphqlPages(
 			'reviews',
@@ -292,7 +479,11 @@ export class ReviewsClient implements IReviewsClient {
 		);
 	}
 
-	async listFileViewedStates(pullRequestId: string, cancellationToken: CancellationToken, options?: ApiPaginationOptions<CursorOptions>): Promise<Connection<FileViewedState> | null> {
+	async listFileViewedStates(
+		pullRequestId: string,
+		cancellationToken: CancellationToken,
+		options?: ApiPaginationOptions<CursorOptions>
+	): Promise<Connection<FileViewedState> | null> {
 		const { query: queryOptions = {}, ...requestOptions } = options ?? {};
 		return this._client.graphqlPages(
 			'reviews',
@@ -345,7 +536,7 @@ const parseReview = parse.object<Review>({
 	state: parseReviewState,
 	commit_id: parse.nullable(parse.string),
 	html_url: parse.nonEmptyString,
-	submitted_at: parse.optional(parse.nullable(parse.dateTime)),
+	submitted_at: parse.optional(parse.nullable(parse.dateTime))
 });
 
 const parseReviews = parse.arrayOf(parseReview);
@@ -370,7 +561,7 @@ const parseComment = parse.object<ReviewComment>({
 	subject_type: parse.optional(parse.oneOf('line', 'file')),
 	html_url: parse.nonEmptyString,
 	created_at: parse.dateTime,
-	updated_at: parse.dateTime,
+	updated_at: parse.dateTime
 });
 
 const parseComments = parse.arrayOf(parseComment);
@@ -394,13 +585,17 @@ const parseThreadComment = parse.object<ThreadComment>({
 	author: parse.nullable(parseActor),
 	viewerCanUpdate: parse.boolean,
 	viewerCanDelete: parse.boolean,
-	replyTo: parse.nullable(parse.object({
-		databaseId: parse.nullable(parse.integer),
-	})),
-	pullRequestReview: parse.nullable(parse.object({
-		id: parse.nonEmptyString,
-		state: parseReviewState
-	})),
+	replyTo: parse.nullable(
+		parse.object({
+			databaseId: parse.nullable(parse.integer)
+		})
+	),
+	pullRequestReview: parse.nullable(
+		parse.object({
+			id: parse.nonEmptyString,
+			state: parseReviewState
+		})
+	)
 });
 
 const parseThreadComments = parseConnection(parseThreadComment);
@@ -419,33 +614,47 @@ const parseThread = parse.object<ReviewThread>({
 	viewerCanReply: parse.boolean,
 	viewerCanResolve: parse.boolean,
 	viewerCanUnresolve: parse.boolean,
-	comments: parseThreadComments,
+	comments: parseThreadComments
 });
 
 const parseThreadsQuery = parse.object({
-	node: parse.nullable(parse.object({
-		reviewThreads: parseConnection(parseThread)
-	}))
+	node: parse.nullable(
+		parse.object({
+			reviewThreads: parseConnection(parseThread)
+		})
+	)
 });
 
 const parseThreadSummariesQuery = parse.object({
-	node: parse.nullable(parse.object({
-		reviewThreads: parseConnection(parse.object<ReviewThreadSummary>({
-			id: parse.nonEmptyString,
-			isResolved: parse.boolean,
-			comments: parse.object({
-				nodes: parse.nullable(parse.arrayOf(parse.nullable(parse.object({
-					createdAt: parse.dateTime,
-				})))),
-			}),
-		})),
-	})),
+	node: parse.nullable(
+		parse.object({
+			reviewThreads: parseConnection(
+				parse.object<ReviewThreadSummary>({
+					id: parse.nonEmptyString,
+					isResolved: parse.boolean,
+					comments: parse.object({
+						nodes: parse.nullable(
+							parse.arrayOf(
+								parse.nullable(
+									parse.object({
+										createdAt: parse.dateTime
+									})
+								)
+							)
+						)
+					})
+				})
+			)
+		})
+	)
 });
 
 const parseCommentsQuery = parse.object({
-	node: parse.nullable(parse.object({
-		comments: parseThreadComments
-	}))
+	node: parse.nullable(
+		parse.object({
+			comments: parseThreadComments
+		})
+	)
 });
 
 const parseThreadMutation = parse.object({
@@ -466,16 +675,22 @@ const parseResolutionMutation = parse.object({
 			id: parse.nonEmptyString,
 			isResolved: parse.boolean
 		})
-	}),
+	})
 });
 
 const parseViewedFilesQuery = parse.object({
-	node: parse.nullable(parse.object({
-		files: parse.nullable(parseConnection(parse.object<FileViewedState>({
-			path: parse.nonEmptyString,
-			viewerViewedState: parse.oneOf('VIEWED', 'UNVIEWED', 'DISMISSED'),
-		}))),
-	})),
+	node: parse.nullable(
+		parse.object({
+			files: parse.nullable(
+				parseConnection(
+					parse.object<FileViewedState>({
+						path: parse.nonEmptyString,
+						viewerViewedState: parse.oneOf('VIEWED', 'UNVIEWED', 'DISMISSED')
+					})
+				)
+			)
+		})
+	)
 });
 
 const parseViewedFileMutation = parse.object({

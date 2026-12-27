@@ -22,7 +22,11 @@ import { QuickInputController } from '../../../../platform/quickinput/browser/qu
 import { IInputOptions, IPickOptions, IQuickPickItem, QuickPickInput } from '../../../../platform/quickinput/common/quickInput.js';
 import { IThemeService } from '../../../../platform/theme/common/themeService.js';
 import { QuickInputService } from '../../../../workbench/services/quickinput/browser/quickInputService.js';
-import { IMobilePickerSheetItem, showMobileContentSheet, showMobilePickerSheet } from '../../../../workbench/contrib/sessions/browser/mobile/mobilePickerSheet.js';
+import {
+	IMobilePickerSheetItem,
+	showMobileContentSheet,
+	showMobilePickerSheet
+} from '../../../../workbench/contrib/sessions/browser/mobile/mobilePickerSheet.js';
 
 const $ = dom.$;
 
@@ -37,7 +41,6 @@ const $ = dom.$;
  * results callers receive are unchanged.
  */
 export class MobileQuickInputService extends QuickInputService {
-
 	constructor(
 		@IConfigurationService configurationService: IConfigurationService,
 		@IInstantiationService instantiationService: IInstantiationService,
@@ -45,7 +48,7 @@ export class MobileQuickInputService extends QuickInputService {
 		@IContextKeyService contextKeyService: IContextKeyService,
 		@IThemeService themeService: IThemeService,
 		@ILayoutService layoutService: ILayoutService,
-		@IOpenerService openerService: IOpenerService,
+		@IOpenerService openerService: IOpenerService
 	) {
 		super(configurationService, instantiationService, keybindingService, contextKeyService, themeService, layoutService, openerService);
 	}
@@ -54,7 +57,11 @@ export class MobileQuickInputService extends QuickInputService {
 		return super.createController(this.layoutService, { minimumItemHeight: 44, dockToBottom: true });
 	}
 
-	override async pick<T extends IQuickPickItem, O extends IPickOptions<T>>(picks: Promise<QuickPickInput<T>[]> | QuickPickInput<T>[], options?: O, token: CancellationToken = CancellationToken.None): Promise<(O extends { canPickMany: true } ? T[] : T) | undefined> {
+	override async pick<T extends IQuickPickItem, O extends IPickOptions<T>>(
+		picks: Promise<QuickPickInput<T>[]> | QuickPickInput<T>[],
+		options?: O,
+		token: CancellationToken = CancellationToken.None
+	): Promise<(O extends { canPickMany: true } ? T[] : T) | undefined> {
 		if (options?.canPickMany || options?.quickNavigate || options?.contextKey) {
 			return super.pick(picks, options, token);
 		}
@@ -87,7 +94,7 @@ export class MobileQuickInputService extends QuickInputService {
 				// Single-select pickers mark the current value either way.
 				checked: pick.picked || pick === activeItem || undefined,
 				disabled: pick.disabled,
-				sectionTitle: pendingSection,
+				sectionTitle: pendingSection
 			});
 			pendingSection = undefined;
 		}
@@ -96,20 +103,21 @@ export class MobileQuickInputService extends QuickInputService {
 			return super.pick(picks, options, token);
 		}
 
-		const title = options?.title ?? options?.placeHolder ?? localize('mobileQuickInput.pickTitle', "Choose");
+		const title = options?.title ?? options?.placeHolder ?? localize('mobileQuickInput.pickTitle', 'Choose');
 		const pickedId = await showMobilePickerSheet(this.layoutService.mainContainer, title, items, {
 			dismissToken: token,
 			caption: options?.title ? options.placeHolder : undefined,
-			doneLabel: localize('mobileQuickInput.cancel', "Cancel"),
-			search: items.length > 8
-				? {
-					placeholder: localize('mobileQuickInput.search', "Search"),
-					loadItems: async query => {
-						const q = query.toLowerCase();
-						return items.filter(item => item.label.toLowerCase().includes(q) || item.description?.toLowerCase().includes(q));
-					},
-				}
-				: undefined,
+			doneLabel: localize('mobileQuickInput.cancel', 'Cancel'),
+			search:
+				items.length > 8
+					? {
+							placeholder: localize('mobileQuickInput.search', 'Search'),
+							loadItems: async query => {
+								const q = query.toLowerCase();
+								return items.filter(item => item.label.toLowerCase().includes(q) || item.description?.toLowerCase().includes(q));
+							}
+						}
+					: undefined
 		});
 		if (token.isCancellationRequested || !pickedId) {
 			return undefined;
@@ -123,70 +131,80 @@ export class MobileQuickInputService extends QuickInputService {
 			return undefined;
 		}
 		let result: string | undefined;
-		const title = options.title ?? options.prompt ?? localize('mobileQuickInput.inputTitle', "Enter a value");
-		await showMobileContentSheet(this.layoutService.mainContainer, title, (body, api) => {
-			const store = new DisposableStore();
-			if (options.title && options.prompt) {
-				const prompt = dom.append(body, $('p.mobile-quick-input-prompt'));
-				prompt.textContent = options.prompt;
-			}
-			const input = dom.append(body, $('input.mobile-quick-input-field', {
-				type: options.password ? 'password' : 'text',
-				autocomplete: 'off',
-				autocapitalize: 'off',
-				autocorrect: 'off',
-				spellcheck: 'false',
-			})) as HTMLInputElement;
-			input.placeholder = options.placeHolder ?? '';
-			input.value = options.value ?? '';
-			if (options.valueSelection) {
-				input.setSelectionRange(options.valueSelection[0], options.valueSelection[1]);
-			}
-			const validation = dom.append(body, $('p.mobile-quick-input-validation'));
-			const submit = dom.append(body, $('button.mobile-quick-input-submit', { type: 'button' })) as HTMLButtonElement;
-			submit.textContent = localize('mobileQuickInput.ok', "OK");
+		const title = options.title ?? options.prompt ?? localize('mobileQuickInput.inputTitle', 'Enter a value');
+		await showMobileContentSheet(
+			this.layoutService.mainContainer,
+			title,
+			(body, api) => {
+				const store = new DisposableStore();
+				if (options.title && options.prompt) {
+					const prompt = dom.append(body, $('p.mobile-quick-input-prompt'));
+					prompt.textContent = options.prompt;
+				}
+				const input = dom.append(
+					body,
+					$('input.mobile-quick-input-field', {
+						type: options.password ? 'password' : 'text',
+						autocomplete: 'off',
+						autocapitalize: 'off',
+						autocorrect: 'off',
+						spellcheck: 'false'
+					})
+				) as HTMLInputElement;
+				input.placeholder = options.placeHolder ?? '';
+				input.value = options.value ?? '';
+				if (options.valueSelection) {
+					input.setSelectionRange(options.valueSelection[0], options.valueSelection[1]);
+				}
+				const validation = dom.append(body, $('p.mobile-quick-input-validation'));
+				const submit = dom.append(body, $('button.mobile-quick-input-submit', { type: 'button' })) as HTMLButtonElement;
+				submit.textContent = localize('mobileQuickInput.ok', 'OK');
 
-			let validationGeneration = 0;
-			const validate = async (value: string): Promise<boolean> => {
-				if (!options.validateInput) {
-					return true;
-				}
-				const generation = ++validationGeneration;
-				const message = await options.validateInput(value);
-				if (store.isDisposed || token.isCancellationRequested) {
-					return false;
-				}
-				const text = typeof message === 'string' ? message : message?.content;
-				if (generation === validationGeneration && value === input.value) {
-					validation.textContent = text ?? '';
-					validation.classList.toggle('visible', !!text);
-				}
-				// Info and warning messages are shown but do not block accepting.
-				return !text || (typeof message === 'object' && message !== null && message.severity < Severity.Error);
-			};
-			store.add(dom.addDisposableListener(input, dom.EventType.INPUT, () => void validate(input.value).catch(onUnexpectedError)));
+				let validationGeneration = 0;
+				const validate = async (value: string): Promise<boolean> => {
+					if (!options.validateInput) {
+						return true;
+					}
+					const generation = ++validationGeneration;
+					const message = await options.validateInput(value);
+					if (store.isDisposed || token.isCancellationRequested) {
+						return false;
+					}
+					const text = typeof message === 'string' ? message : message?.content;
+					if (generation === validationGeneration && value === input.value) {
+						validation.textContent = text ?? '';
+						validation.classList.toggle('visible', !!text);
+					}
+					// Info and warning messages are shown but do not block accepting.
+					return !text || (typeof message === 'object' && message !== null && message.severity < Severity.Error);
+				};
+				store.add(dom.addDisposableListener(input, dom.EventType.INPUT, () => void validate(input.value).catch(onUnexpectedError)));
 
-			const accept = async () => {
-				const value = input.value;
-				if (await validate(value) && !store.isDisposed && !token.isCancellationRequested) {
-					result = value;
-					api.close();
-				}
-			};
-			store.add(dom.addDisposableListener(submit, dom.EventType.CLICK, () => void accept().catch(onUnexpectedError)));
-			store.add(dom.addStandardDisposableListener(input, dom.EventType.KEY_DOWN, e => {
-				if (e.keyCode === KeyCode.Enter) {
-					e.preventDefault();
-					void accept().catch(onUnexpectedError);
-				}
-			}));
-			api.setBodyFocusTargets([input, submit]);
-			const window = dom.getWindow(input);
-			const focusTimer = window.setTimeout(() => input.focus(), 50);
-			store.add(toDisposable(() => window.clearTimeout(focusTimer)));
-			store.add(token.onCancellationRequested(() => api.close()));
-			return store;
-		}, { doneLabel: localize('mobileQuickInput.cancel', "Cancel"), trapFocus: true });
+				const accept = async () => {
+					const value = input.value;
+					if ((await validate(value)) && !store.isDisposed && !token.isCancellationRequested) {
+						result = value;
+						api.close();
+					}
+				};
+				store.add(dom.addDisposableListener(submit, dom.EventType.CLICK, () => void accept().catch(onUnexpectedError)));
+				store.add(
+					dom.addStandardDisposableListener(input, dom.EventType.KEY_DOWN, e => {
+						if (e.keyCode === KeyCode.Enter) {
+							e.preventDefault();
+							void accept().catch(onUnexpectedError);
+						}
+					})
+				);
+				api.setBodyFocusTargets([input, submit]);
+				const window = dom.getWindow(input);
+				const focusTimer = window.setTimeout(() => input.focus(), 50);
+				store.add(toDisposable(() => window.clearTimeout(focusTimer)));
+				store.add(token.onCancellationRequested(() => api.close()));
+				return store;
+			},
+			{ doneLabel: localize('mobileQuickInput.cancel', 'Cancel'), trapFocus: true }
+		);
 		return token.isCancellationRequested ? undefined : result;
 	}
 }

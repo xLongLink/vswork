@@ -34,8 +34,7 @@ export class MoveCellEdit implements IResourceUndoRedoElement {
 		private editingDelegate: ITextCellEditingDelegate,
 		private beforedSelections: ISelectionState | undefined,
 		private endSelections: ISelectionState | undefined
-	) {
-	}
+	) {}
 
 	undo(): void {
 		if (!this.editingDelegate.moveCell) {
@@ -74,8 +73,7 @@ export class SpliceCellsEdit implements IResourceUndoRedoElement {
 		private editingDelegate: ITextCellEditingDelegate,
 		private beforeHandles: ISelectionState | undefined,
 		private endHandles: ISelectionState | undefined
-	) {
-	}
+	) {}
 
 	undo(): void {
 		if (!this.editingDelegate.replaceCell) {
@@ -107,10 +105,8 @@ export class CellMetadataEdit implements IResourceUndoRedoElement {
 		readonly index: number,
 		readonly oldMetadata: NotebookCellMetadata,
 		readonly newMetadata: NotebookCellMetadata,
-		private editingDelegate: ITextCellEditingDelegate,
-	) {
-
-	}
+		private editingDelegate: ITextCellEditingDelegate
+	) {}
 
 	undo(): void {
 		if (!this.editingDelegate.updateCellMetadata) {

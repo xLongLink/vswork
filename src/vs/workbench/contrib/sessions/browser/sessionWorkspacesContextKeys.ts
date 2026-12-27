@@ -14,13 +14,12 @@ import { SessionWorkspacesEnabledContext } from '../common/contextkeys.js';
 
 /** Binds {@link SessionWorkspacesEnabledContext} to whether workspaces are enabled, without creating the workspaces service. */
 export class SessionWorkspacesContextKeys extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.sessionWorkspacesContextKeys';
 
 	constructor(
 		@IContextKeyService contextKeyService: IContextKeyService,
 		@IConfigurationService configurationService: IConfigurationService,
-		@IProductService productService: IProductService,
+		@IProductService productService: IProductService
 	) {
 		super();
 

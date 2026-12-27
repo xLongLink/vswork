@@ -17,8 +17,8 @@ class CopyIssueUrlAction extends Action2 {
 	constructor() {
 		super({
 			id: CopyIssueUrlAction.ID,
-			title: localize2('agentSessions.copyIssueUrl', "Copy Issue URL"),
-			f1: false,
+			title: localize2('agentSessions.copyIssueUrl', 'Copy Issue URL'),
+			f1: false
 		});
 	}
 

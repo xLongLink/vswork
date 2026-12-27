@@ -4,7 +4,6 @@
  *--------------------------------------------------------------------------------------------*/
 
 declare module 'vscode' {
-
 	// https://github.com/microsoft/vscode/issues/124024 @hediet
 
 	export namespace languages {
@@ -20,7 +19,11 @@ declare module 'vscode' {
 		 * @param metadata Metadata about the provider.
 		 * @return A {@link Disposable} that unregisters this provider when being disposed.
 		 */
-		export function registerInlineCompletionItemProvider(selector: DocumentSelector, provider: InlineCompletionItemProvider, metadata: InlineCompletionItemProviderMetadata): Disposable;
+		export function registerInlineCompletionItemProvider(
+			selector: DocumentSelector,
+			provider: InlineCompletionItemProvider,
+			metadata: InlineCompletionItemProviderMetadata
+		): Disposable;
 
 		/**
 		 * temporary: to be removed
@@ -48,7 +51,7 @@ declare module 'vscode' {
 
 		/**
 		 * If set, specifies where insertText, filterText, range, jumpToPosition apply to.
-		*/
+		 */
 		uri?: Uri;
 
 		// TODO: rename to gutterMenuLinkAction
@@ -62,7 +65,7 @@ declare module 'vscode' {
 		/**
 		 * If set to `true`, unopened closing brackets are removed and unclosed opening brackets are closed.
 		 * Defaults to `false`.
-		*/
+		 */
 		completeBracketPairs?: boolean;
 
 		warning?: InlineCompletionWarning;
@@ -71,7 +74,6 @@ declare module 'vscode' {
 
 		jumpToPosition?: Position;
 	}
-
 
 	export interface InlineCompletionDisplayLocation {
 		range: Range;
@@ -97,7 +99,7 @@ declare module 'vscode' {
 		yieldTo?: string[];
 		/**
 		 * Can override the extension id for the yieldTo mechanism. Used for testing, so that yieldTo can be tested within one extension.
-		*/
+		 */
 		groupId?: string;
 
 		debounceDelayMs?: number;
@@ -125,13 +127,13 @@ declare module 'vscode' {
 		/**
 		 * Is called when an inline completion item is no longer being used.
 		 * Provides a reason of why it is not used anymore.
-		*/
+		 */
 		// eslint-disable-next-line local/vscode-dts-provider-naming
 		handleEndOfLifetime?(completionItem: InlineCompletionItem, reason: InlineCompletionEndOfLifeReason): void;
 
 		/**
 		 * Is called when an inline completion list is no longer being used (same reference as the list returned by provideInlineEditsForRange).
-		*/
+		 */
 		// eslint-disable-next-line local/vscode-dts-provider-naming
 		handleListEndOfLifetime?(list: InlineCompletionList, reason: InlineCompletionsDisposeReason): void;
 
@@ -152,7 +154,6 @@ declare module 'vscode' {
 		// eslint-disable-next-line local/vscode-dts-provider-naming
 		setProviderOptionValue?(optionId: string, valueId: string): Thenable<void>;
 
-
 		// #region Deprecated methods
 
 		/**
@@ -166,7 +167,7 @@ declare module 'vscode' {
 		/**
 		 * @param completionItem The completion item that was rejected.
 		 * @deprecated Use {@link handleEndOfLifetime} instead.
-		*/
+		 */
 		// eslint-disable-next-line local/vscode-dts-provider-naming
 		handleDidRejectCompletionItem?(completionItem: InlineCompletionItem): void;
 
@@ -198,25 +199,28 @@ declare module 'vscode' {
 	export enum InlineCompletionEndOfLifeReasonKind {
 		Accepted = 0,
 		Rejected = 1,
-		Ignored = 2,
+		Ignored = 2
 	}
 
-	export type InlineCompletionEndOfLifeReason = {
-		kind: InlineCompletionEndOfLifeReasonKind.Accepted; // User did an explicit action to accept
-	} | {
-		kind: InlineCompletionEndOfLifeReasonKind.Rejected; // User did an explicit action to reject
-	} | {
-		kind: InlineCompletionEndOfLifeReasonKind.Ignored;
-		supersededBy?: InlineCompletionItem;
-		userTypingDisagreed: boolean;
-	};
+	export type InlineCompletionEndOfLifeReason =
+		| {
+				kind: InlineCompletionEndOfLifeReasonKind.Accepted; // User did an explicit action to accept
+		  }
+		| {
+				kind: InlineCompletionEndOfLifeReasonKind.Rejected; // User did an explicit action to reject
+		  }
+		| {
+				kind: InlineCompletionEndOfLifeReasonKind.Ignored;
+				supersededBy?: InlineCompletionItem;
+				userTypingDisagreed: boolean;
+		  };
 
 	export enum InlineCompletionsDisposeReasonKind {
 		Other = 0,
 		Empty = 1,
 		TokenCancellation = 2,
 		LostRace = 3,
-		NotTaken = 4,
+		NotTaken = 4
 	}
 
 	export type InlineCompletionsDisposeReason = { kind: InlineCompletionsDisposeReasonKind };
@@ -253,7 +257,7 @@ declare module 'vscode' {
 		kind: PartialAcceptTriggerKind;
 		/**
 		 * The length of the substring of the provided inline completion text that was accepted already.
-		*/
+		 */
 		acceptedLength: number;
 	}
 
@@ -261,7 +265,7 @@ declare module 'vscode' {
 		Unknown = 0,
 		Word = 1,
 		Line = 2,
-		Suggest = 3,
+		Suggest = 3
 	}
 
 	// When finalizing `commands`, make sure to add a corresponding constructor parameter.

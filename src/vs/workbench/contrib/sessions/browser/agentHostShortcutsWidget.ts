@@ -25,11 +25,10 @@ export interface IAgentHostShortcutsWidgetOptions {
  * picker today, and phone layout uses the mobile titlebar pill instead).
  */
 export class AgentHostShortcutsWidget extends Disposable {
-
 	constructor(
 		container: HTMLElement,
 		options: IAgentHostShortcutsWidgetOptions | undefined,
-		@IInstantiationService private readonly instantiationService: IInstantiationService,
+		@IInstantiationService private readonly instantiationService: IInstantiationService
 	) {
 		super();
 
@@ -46,16 +45,20 @@ export class AgentHostShortcutsWidget extends Disposable {
 
 		const toolbarContainer = DOM.append(container, $('.agent-host-toolbar-content'));
 
-		const toolbar = this._register(this.instantiationService.createInstance(MenuWorkbenchToolBar, toolbarContainer, Menus.SidebarAgentHost, {
-			hiddenItemStrategy: HiddenItemStrategy.NoHide,
-			toolbarOptions: { primaryGroup: () => true },
-			telemetrySource: 'sidebarAgentHost',
-		}));
+		const toolbar = this._register(
+			this.instantiationService.createInstance(MenuWorkbenchToolBar, toolbarContainer, Menus.SidebarAgentHost, {
+				hiddenItemStrategy: HiddenItemStrategy.NoHide,
+				toolbarOptions: { primaryGroup: () => true },
+				telemetrySource: 'sidebarAgentHost'
+			})
+		);
 
 		// Re-layout when toolbar items change (e.g. once host discovery
 		// completes and the picker swaps from "Searching…" to a real host).
-		this._register(toolbar.onDidChangeMenuItems(() => {
-			options?.onDidChangeLayout?.();
-		}));
+		this._register(
+			toolbar.onDidChangeMenuItems(() => {
+				options?.onDidChangeLayout?.();
+			})
+		);
 	}
 }

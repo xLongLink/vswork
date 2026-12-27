@@ -14,29 +14,36 @@ import { ISessionsService } from '../../../../workbench/contrib/sessions/browser
 import { IWindowCanvasService } from '../../../../workbench/contrib/sessions/browser/windowCanvas.js';
 
 export class SessionsMouseNavigationContribution extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.sessionsMouseNavigation';
 
 	constructor(
 		@IConfigurationService private readonly configurationService: IConfigurationService,
 		@IWorkbenchLayoutService private readonly layoutService: IWorkbenchLayoutService,
 		@ISessionsService private readonly sessionsService: ISessionsService,
-		@IWindowCanvasService private readonly windowCanvasService: IWindowCanvasService,
+		@IWindowCanvasService private readonly windowCanvasService: IWindowCanvasService
 	) {
 		super();
 
 		const mouseNavigationListeners = this._register(new DisposableStore());
-		this._register(Event.runAndSubscribe(this.layoutService.onDidAddContainer, ({ container, disposables }) => {
-			const eventDisposables = disposables.add(new DisposableStore());
-			eventDisposables.add(addDisposableListener(container, EventType.MOUSE_DOWN, event => this.handleMouseNavigation(event, true), true));
-			eventDisposables.add(addDisposableListener(container, EventType.MOUSE_UP, event => this.handleMouseNavigation(event, false), true));
-			mouseNavigationListeners.add(eventDisposables);
-		}, { container: this.layoutService.mainContainer, disposables: this._store }));
+		this._register(
+			Event.runAndSubscribe(
+				this.layoutService.onDidAddContainer,
+				({ container, disposables }) => {
+					const eventDisposables = disposables.add(new DisposableStore());
+					eventDisposables.add(addDisposableListener(container, EventType.MOUSE_DOWN, event => this.handleMouseNavigation(event, true), true));
+					eventDisposables.add(addDisposableListener(container, EventType.MOUSE_UP, event => this.handleMouseNavigation(event, false), true));
+					mouseNavigationListeners.add(eventDisposables);
+				},
+				{ container: this.layoutService.mainContainer, disposables: this._store }
+			)
+		);
 	}
 
 	private handleMouseNavigation(event: MouseEvent, isMouseDown: boolean): void {
-		if (!this.configurationService.getValue(MOUSE_BACK_FORWARD_NAVIGATION_SETTING)
-			|| this.layoutService.hasFocus(Parts.EDITOR_PART) && !this.windowCanvasService.activeCanvasId.get()) {
+		if (
+			!this.configurationService.getValue(MOUSE_BACK_FORWARD_NAVIGATION_SETTING) ||
+			(this.layoutService.hasFocus(Parts.EDITOR_PART) && !this.windowCanvasService.activeCanvasId.get())
+		) {
 			return;
 		}
 

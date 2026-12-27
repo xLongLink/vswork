@@ -43,7 +43,14 @@ import { defaultCheckboxStyles } from '../../theme/browser/defaultStyles.js';
 import { isDark } from '../../theme/common/theme.js';
 import { IThemeService } from '../../theme/common/themeService.js';
 import { asCssVariable } from '../../theme/common/colorUtils.js';
-import { IQuickPickItem, IQuickPickItemButtonEvent, IQuickPickSeparator, IQuickPickSeparatorButtonEvent, QuickPickFocus, QuickPickItem } from '../common/quickInput.js';
+import {
+	IQuickPickItem,
+	IQuickPickItemButtonEvent,
+	IQuickPickSeparator,
+	IQuickPickSeparatorButtonEvent,
+	QuickPickFocus,
+	QuickPickItem
+} from '../common/quickInput.js';
 import { IQuickInputStyles } from './quickInput.js';
 import { quickInputButtonsToActionArrays } from './quickInputUtils.js';
 
@@ -97,10 +104,12 @@ class BaseQuickPickItemElement implements IQuickPickElement {
 			const saneLabel = mainItem.label ?? '';
 			const saneSortLabel = parseLabelWithIcons(saneLabel).text.trim();
 
-			const saneAriaLabel = mainItem.ariaLabel || [saneLabel, this.saneDescription, this.saneDetail]
-				.map(s => getCodiconAriaLabel(s))
-				.filter(s => !!s)
-				.join(', ');
+			const saneAriaLabel =
+				mainItem.ariaLabel ||
+				[saneLabel, this.saneDescription, this.saneDetail]
+					.map(s => getCodiconAriaLabel(s))
+					.filter(s => !!s)
+					.join(', ');
 
 			return {
 				saneLabel,
@@ -203,12 +212,15 @@ class QuickPickItemElement extends BaseQuickPickItemElement {
 		readonly fireButtonTriggered: (event: IQuickPickItemButtonEvent<IQuickPickItem>) => void,
 		private _onChecked: Emitter<{ element: IQuickPickElement; checked: boolean }>,
 		readonly item: IQuickPickItem,
-		private _separator: IQuickPickSeparator | undefined,
+		private _separator: IQuickPickSeparator | undefined
 	) {
 		super(index, hasCheckbox, item);
 
 		this.onChecked = hasCheckbox
-			? Event.map(Event.filter<{ element: IQuickPickElement; checked: boolean }>(this._onChecked.event, e => e.element === this), e => e.checked)
+			? Event.map(
+					Event.filter<{ element: IQuickPickElement; checked: boolean }>(this._onChecked.event, e => e.element === this),
+					e => e.checked
+				)
 			: Event.None;
 
 		this._saneDetail = item.detail;
@@ -267,17 +279,16 @@ class QuickPickSeparatorElement extends BaseQuickPickItemElement {
 	constructor(
 		index: number,
 		readonly fireSeparatorButtonTriggered: (event: IQuickPickSeparatorButtonEvent) => void,
-		readonly separator: IQuickPickSeparator,
+		readonly separator: IQuickPickSeparator
 	) {
 		super(index, false, separator);
 	}
 }
 
 class QuickInputItemDelegate implements IListVirtualDelegate<IQuickPickElement> {
-	constructor(private readonly minimumItemHeight: number) { }
+	constructor(private readonly minimumItemHeight: number) {}
 
 	getHeight(element: IQuickPickElement): number {
-
 		if (element instanceof QuickPickSeparatorElement) {
 			return Math.max(30, this.minimumItemHeight);
 		}
@@ -294,15 +305,12 @@ class QuickInputItemDelegate implements IListVirtualDelegate<IQuickPickElement> 
 }
 
 class QuickInputAccessibilityProvider implements IListAccessibilityProvider<IQuickPickElement> {
-
 	getWidgetAriaLabel(): string {
-		return localize('quickInput', "Quick Input");
+		return localize('quickInput', 'Quick Input');
 	}
 
 	getAriaLabel(element: IQuickPickElement): string | null {
-		return element.separator?.label
-			? `${element.saneAriaLabel}, ${element.separator.label}`
-			: element.saneAriaLabel;
+		return element.separator?.label ? `${element.saneAriaLabel}, ${element.separator.label}` : element.saneAriaLabel;
 	}
 
 	getWidgetRole(): AriaRole {
@@ -319,8 +327,10 @@ class QuickInputAccessibilityProvider implements IListAccessibilityProvider<IQui
 		}
 
 		return {
-			get value() { return element.checked; },
-			onDidChange: e => element.onChecked(() => e()),
+			get value() {
+				return element.checked;
+			},
+			onDidChange: e => element.onChecked(() => e())
 		};
 	}
 }
@@ -357,14 +367,16 @@ abstract class BaseQuickInputListRenderer<T extends IQuickPickElement> extends D
 		const label = dom.append(data.entry, $('label.quick-input-list-label'));
 		data.outerLabel = label;
 		data.checkbox = data.toDisposeTemplate.add(new MutableDisposable());
-		data.toDisposeTemplate.add(dom.addStandardDisposableListener(label, dom.EventType.CLICK, e => {
-			// `label` elements with role=checkboxes don't automatically toggle them like normal <checkbox> elements
-			if (data.checkbox.value && !e.defaultPrevented && data.checkbox.value.enabled) {
-				const checked = !data.checkbox.value.checked;
-				data.checkbox.value.checked = checked;
-				(data.element as QuickPickItemElement).checked = checked;
-			}
-		}));
+		data.toDisposeTemplate.add(
+			dom.addStandardDisposableListener(label, dom.EventType.CLICK, e => {
+				// `label` elements with role=checkboxes don't automatically toggle them like normal <checkbox> elements
+				if (data.checkbox.value && !e.defaultPrevented && data.checkbox.value.enabled) {
+					const checked = !data.checkbox.value.checked;
+					data.checkbox.value.checked = checked;
+					(data.element as QuickPickItemElement).checked = checked;
+				}
+			})
+		);
 
 		// Rows
 		const rows = dom.append(label, $('.quick-input-list-rows'));
@@ -372,7 +384,12 @@ abstract class BaseQuickInputListRenderer<T extends IQuickPickElement> extends D
 		const row2 = dom.append(rows, $('.quick-input-list-row'));
 
 		// Label
-		data.label = new IconLabel(row1, { supportHighlights: true, supportDescriptionHighlights: true, supportIcons: true, hoverDelegate: this.hoverDelegate });
+		data.label = new IconLabel(row1, {
+			supportHighlights: true,
+			supportDescriptionHighlights: true,
+			supportIcons: true,
+			hoverDelegate: this.hoverDelegate
+		});
 		data.toDisposeTemplate.add(data.label);
 		data.icon = dom.prepend(data.label.element, $('.quick-input-list-icon'));
 
@@ -430,7 +447,7 @@ class QuickPickItemElementRenderer extends BaseQuickInputListRenderer<QuickPickI
 		hoverDelegate: IHoverDelegate | undefined,
 		toggleStyles: IToggleStyles,
 		@IContextMenuService contextMenuService: IContextMenuService,
-		@IThemeService private readonly themeService: IThemeService,
+		@IThemeService private readonly themeService: IThemeService
 	) {
 		super(hoverDelegate, toggleStyles, contextMenuService);
 	}
@@ -465,8 +482,8 @@ class QuickPickItemElementRenderer extends BaseQuickInputListRenderer<QuickPickI
 		}
 
 		checkbox.checked = element.checked;
-		data.toDisposeElement.add(element.onChecked(checked => checkbox.checked = checked));
-		data.toDisposeElement.add(checkbox.onChange(() => element.checked = checkbox.checked));
+		data.toDisposeElement.add(element.onChecked(checked => (checkbox.checked = checked)));
+		data.toDisposeElement.add(checkbox.onChange(() => (element.checked = checkbox.checked)));
 	}
 
 	renderElement(node: ITreeNode<QuickPickItemElement, void>, index: number, data: IQuickInputItemTemplateData): void {
@@ -564,10 +581,8 @@ class QuickPickItemElementRenderer extends BaseQuickInputListRenderer<QuickPickI
 		// Actions
 		const buttons = mainItem.buttons;
 		if (buttons && buttons.length) {
-			const { primary, secondary } = quickInputButtonsToActionArrays(
-				buttons,
-				'quick-input-item',
-				(button) => element.fireButtonTriggered({ button, item: element.item })
+			const { primary, secondary } = quickInputButtonsToActionArrays(buttons, 'quick-input-item', button =>
+				element.fireButtonTriggered({ button, item: element.item })
 			);
 			data.toolBar.setActions(primary, secondary);
 			data.entry.classList.add('has-actions');
@@ -607,11 +622,7 @@ class QuickPickSeparatorElementRenderer extends BaseQuickInputListRenderer<Quick
 	// instance of the same separator.
 	private readonly _visibleSeparatorsFrequency = new Map<QuickPickSeparatorElement, number>();
 
-	constructor(
-		hoverDelegate: IHoverDelegate | undefined,
-		toggleStyles: IToggleStyles,
-		@IContextMenuService contextMenuService: IContextMenuService
-	) {
+	constructor(hoverDelegate: IHoverDelegate | undefined, toggleStyles: IToggleStyles, @IContextMenuService contextMenuService: IContextMenuService) {
 		super(hoverDelegate, toggleStyles, contextMenuService);
 	}
 
@@ -671,10 +682,8 @@ class QuickPickSeparatorElementRenderer extends BaseQuickInputListRenderer<Quick
 		// Actions
 		const buttons = mainItem.buttons;
 		if (buttons && buttons.length) {
-			const { primary, secondary } = quickInputButtonsToActionArrays(
-				buttons,
-				'quick-input-separator',
-				(button) => element.fireSeparatorButtonTriggered({ button, separator: element.separator })
+			const { primary, secondary } = quickInputButtonsToActionArrays(buttons, 'quick-input-separator', button =>
+				element.fireSeparatorButtonTriggered({ button, separator: element.separator })
 			);
 			data.toolBar.setActions(primary, secondary);
 			data.entry.classList.add('has-actions');
@@ -709,13 +718,12 @@ class QuickPickSeparatorElementRenderer extends BaseQuickInputListRenderer<Quick
 }
 
 export class QuickInputList extends Disposable {
-
 	//#region QuickInputList Events
 
 	private readonly _onKeyDown = this._register(new Emitter<StandardKeyboardEvent>());
 	/**
 	 * Event that is fired when the tree receives a keydown.
-	*/
+	 */
 	readonly onKeyDown: Event<StandardKeyboardEvent> = this._onKeyDown.event;
 
 	private readonly _onWillShowItemHover = this._register(new Emitter<void>());
@@ -727,7 +735,7 @@ export class QuickInputList extends Disposable {
 	private readonly _onLeave = this._register(new Emitter<void>());
 	/**
 	 * Event that is fired when the tree would no longer have focus.
-	*/
+	 */
 	readonly onLeave: Event<void> = this._onLeave.event;
 
 	private readonly _visibleCountObservable = observableValue('VisibleCount', 0);
@@ -787,43 +795,45 @@ export class QuickInputList extends Disposable {
 		this._container = dom.append(this.parent, $('.quick-input-list'));
 		this._separatorRenderer = this._register(instantiationService.createInstance(QuickPickSeparatorElementRenderer, hoverDelegate, this.styles.toggle));
 		this._itemRenderer = this._register(instantiationService.createInstance(QuickPickItemElementRenderer, hoverDelegate, this.styles.toggle));
-		this._tree = this._register(instantiationService.createInstance(
-			WorkbenchObjectTree<IQuickPickElement, void>,
-			'QuickInput',
-			this._container,
-			new QuickInputItemDelegate(minimumItemHeight),
-			[this._itemRenderer, this._separatorRenderer],
-			{
-				filter: {
-					filter(element) {
-						return element.hidden
-							? TreeVisibility.Hidden
-							: element instanceof QuickPickSeparatorElement
-								? TreeVisibility.Recurse
-								: TreeVisibility.Visible;
-					},
-				},
-				sorter: {
-					compare: (element, otherElement) => {
-						if (!this.sortByLabel || !this._lastQueryString) {
-							return 0;
+		this._tree = this._register(
+			instantiationService.createInstance(
+				WorkbenchObjectTree<IQuickPickElement, void>,
+				'QuickInput',
+				this._container,
+				new QuickInputItemDelegate(minimumItemHeight),
+				[this._itemRenderer, this._separatorRenderer],
+				{
+					filter: {
+						filter(element) {
+							return element.hidden
+								? TreeVisibility.Hidden
+								: element instanceof QuickPickSeparatorElement
+									? TreeVisibility.Recurse
+									: TreeVisibility.Visible;
 						}
-						const normalizedSearchValue = this._lastQueryString.toLowerCase();
-						return compareEntries(element, otherElement, normalizedSearchValue);
 					},
-				},
-				accessibilityProvider: new QuickInputAccessibilityProvider(),
-				setRowLineHeight: false,
-				multipleSelectionSupport: false,
-				hideTwistiesOfChildlessElements: true,
-				renderIndentGuides: RenderIndentGuides.None,
-				findWidgetEnabled: false,
-				indent: 0,
-				horizontalScrolling: false,
-				allowNonCollapsibleParents: true,
-				alwaysConsumeMouseWheel: true
-			}
-		));
+					sorter: {
+						compare: (element, otherElement) => {
+							if (!this.sortByLabel || !this._lastQueryString) {
+								return 0;
+							}
+							const normalizedSearchValue = this._lastQueryString.toLowerCase();
+							return compareEntries(element, otherElement, normalizedSearchValue);
+						}
+					},
+					accessibilityProvider: new QuickInputAccessibilityProvider(),
+					setRowLineHeight: false,
+					multipleSelectionSupport: false,
+					hideTwistiesOfChildlessElements: true,
+					renderIndentGuides: RenderIndentGuides.None,
+					findWidgetEnabled: false,
+					indent: 0,
+					horizontalScrolling: false,
+					allowNonCollapsibleParents: true,
+					alwaysConsumeMouseWheel: true
+				}
+			)
+		);
 		this._tree.getHTMLElement().id = id;
 		this._register(this._itemRenderer.onDidDisposeFocusedElement(() => this._tree.domFocus()));
 		this._register(this._separatorRenderer.onDidDisposeFocusedElement(() => this._tree.domFocus()));
@@ -953,29 +963,36 @@ export class QuickInputList extends Disposable {
 	}
 
 	private _registerOnContainerClick() {
-		this._register(dom.addDisposableListener(this._container, dom.EventType.CLICK, e => {
-			if (e.x || e.y) { // Avoid 'click' triggered by 'space' on checkbox.
-				this._onLeave.fire();
-			}
-		}));
+		this._register(
+			dom.addDisposableListener(this._container, dom.EventType.CLICK, e => {
+				if (e.x || e.y) {
+					// Avoid 'click' triggered by 'space' on checkbox.
+					this._onLeave.fire();
+				}
+			})
+		);
 	}
 
 	private _registerOnMouseMiddleClick() {
-		this._register(dom.addDisposableListener(this._container, dom.EventType.AUXCLICK, e => {
-			if (e.button === 1) {
-				this._onLeave.fire();
-			}
-		}));
+		this._register(
+			dom.addDisposableListener(this._container, dom.EventType.AUXCLICK, e => {
+				if (e.button === 1) {
+					this._onLeave.fire();
+				}
+			})
+		);
 	}
 
 	private _registerOnTreeModelChanged() {
-		this._register(this._tree.onDidChangeModel(() => {
-			const visibleCount = this._itemElements.filter(e => !e.hidden).length;
-			this._visibleCountObservable.set(visibleCount, undefined);
-			if (this._hasCheckboxes) {
-				this._updateCheckedObservables();
-			}
-		}));
+		this._register(
+			this._tree.onDidChangeModel(() => {
+				const visibleCount = this._itemElements.filter(e => !e.hidden).length;
+				this._visibleCountObservable.set(visibleCount, undefined);
+				if (this._hasCheckboxes) {
+					this._updateCheckedObservables();
+				}
+			})
+		);
 	}
 
 	private _registerOnElementChecked() {
@@ -984,59 +1001,67 @@ export class QuickInputList extends Disposable {
 	}
 
 	private _registerOnContextMenu() {
-		this._register(this._tree.onContextMenu(e => {
-			if (e.element) {
-				e.browserEvent.preventDefault();
+		this._register(
+			this._tree.onContextMenu(e => {
+				if (e.element) {
+					e.browserEvent.preventDefault();
 
-				// we want to treat a context menu event as
-				// a gesture to open the item at the index
-				// since we do not have any context menu
-				// this enables for example macOS to Ctrl-
-				// click on an item to open it.
-				this._tree.setSelection([e.element]);
-			}
-		}));
+					// we want to treat a context menu event as
+					// a gesture to open the item at the index
+					// since we do not have any context menu
+					// this enables for example macOS to Ctrl-
+					// click on an item to open it.
+					this._tree.setSelection([e.element]);
+				}
+			})
+		);
 	}
 
 	private _registerHoverListeners() {
-		const delayer = this._register(new ThrottledDelayer(typeof this.hoverDelegate.delay === 'function' ? this.hoverDelegate.delay() : this.hoverDelegate.delay));
-		this._register(this._tree.onMouseOver(async e => {
-			// If we hover over an anchor element, we don't want to show the hover because
-			// the anchor may have a tooltip that we want to show instead.
-			if (dom.isHTMLAnchorElement(e.browserEvent.target)) {
-				delayer.cancel();
-				return;
-			}
-			if (
-				// anchors are an exception as called out above so we skip them here
-				!(dom.isHTMLAnchorElement(e.browserEvent.relatedTarget)) &&
-				// check if the mouse is still over the same element
-				dom.isAncestor(e.browserEvent.relatedTarget as Node, e.element?.element as Node)
-			) {
-				return;
-			}
-			try {
-				await delayer.trigger(async () => {
-					if (e.element instanceof QuickPickItemElement) {
-						this.showHover(e.element);
-					}
-				});
-			} catch (e) {
-				// Ignore cancellation errors due to mouse out
-				if (!isCancellationError(e)) {
-					throw e;
+		const delayer = this._register(
+			new ThrottledDelayer(typeof this.hoverDelegate.delay === 'function' ? this.hoverDelegate.delay() : this.hoverDelegate.delay)
+		);
+		this._register(
+			this._tree.onMouseOver(async e => {
+				// If we hover over an anchor element, we don't want to show the hover because
+				// the anchor may have a tooltip that we want to show instead.
+				if (dom.isHTMLAnchorElement(e.browserEvent.target)) {
+					delayer.cancel();
+					return;
 				}
-			}
-		}));
-		this._register(this._tree.onMouseOut(e => {
-			// onMouseOut triggers every time a new element has been moused over
-			// even if it's on the same list item. We only want one event, so we
-			// check if the mouse is still over the same element.
-			if (dom.isAncestor(e.browserEvent.relatedTarget as Node, e.element?.element as Node)) {
-				return;
-			}
-			delayer.cancel();
-		}));
+				if (
+					// anchors are an exception as called out above so we skip them here
+					!dom.isHTMLAnchorElement(e.browserEvent.relatedTarget) &&
+					// check if the mouse is still over the same element
+					dom.isAncestor(e.browserEvent.relatedTarget as Node, e.element?.element as Node)
+				) {
+					return;
+				}
+				try {
+					await delayer.trigger(async () => {
+						if (e.element instanceof QuickPickItemElement) {
+							this.showHover(e.element);
+						}
+					});
+				} catch (e) {
+					// Ignore cancellation errors due to mouse out
+					if (!isCancellationError(e)) {
+						throw e;
+					}
+				}
+			})
+		);
+		this._register(
+			this._tree.onMouseOut(e => {
+				// onMouseOut triggers every time a new element has been moused over
+				// even if it's on the same list item. We only want one event, so we
+				// check if the mouse is still over the same element.
+				if (dom.isAncestor(e.browserEvent.relatedTarget as Node, e.element?.element as Node)) {
+					return;
+				}
+				delayer.cancel();
+			})
+		);
 	}
 
 	/**
@@ -1044,74 +1069,78 @@ export class QuickInputList extends Disposable {
 	 * separator's section are focused or hovered so that we can display the separator's actions
 	 */
 	private _registerSeparatorActionShowingListeners() {
-		this._register(this._tree.onDidChangeFocus(e => {
-			const parent = e.elements[0]
-				? this._tree.getParentElement(e.elements[0]) as QuickPickSeparatorElement
-				// treat null as focus lost and when we have no separators
-				: null;
-			for (const separator of this._separatorRenderer.visibleSeparators) {
-				const value = separator === parent;
-				// get bitness of ACTIVE_ITEM and check if it changed
-				const currentActive = !!(separator.focusInsideSeparator & QuickPickSeparatorFocusReason.ACTIVE_ITEM);
-				if (currentActive !== value) {
-					if (value) {
-						separator.focusInsideSeparator |= QuickPickSeparatorFocusReason.ACTIVE_ITEM;
-					} else {
-						separator.focusInsideSeparator &= ~QuickPickSeparatorFocusReason.ACTIVE_ITEM;
-					}
+		this._register(
+			this._tree.onDidChangeFocus(e => {
+				const parent = e.elements[0]
+					? (this._tree.getParentElement(e.elements[0]) as QuickPickSeparatorElement)
+					: // treat null as focus lost and when we have no separators
+						null;
+				for (const separator of this._separatorRenderer.visibleSeparators) {
+					const value = separator === parent;
+					// get bitness of ACTIVE_ITEM and check if it changed
+					const currentActive = !!(separator.focusInsideSeparator & QuickPickSeparatorFocusReason.ACTIVE_ITEM);
+					if (currentActive !== value) {
+						if (value) {
+							separator.focusInsideSeparator |= QuickPickSeparatorFocusReason.ACTIVE_ITEM;
+						} else {
+							separator.focusInsideSeparator &= ~QuickPickSeparatorFocusReason.ACTIVE_ITEM;
+						}
 
-					this._tree.rerender(separator);
+						this._tree.rerender(separator);
+					}
 				}
-			}
-		}));
-		this._register(this._tree.onMouseOver(e => {
-			const parent = e.element
-				? this._tree.getParentElement(e.element) as QuickPickSeparatorElement
-				: null;
-			for (const separator of this._separatorRenderer.visibleSeparators) {
-				if (separator !== parent) {
-					continue;
+			})
+		);
+		this._register(
+			this._tree.onMouseOver(e => {
+				const parent = e.element ? (this._tree.getParentElement(e.element) as QuickPickSeparatorElement) : null;
+				for (const separator of this._separatorRenderer.visibleSeparators) {
+					if (separator !== parent) {
+						continue;
+					}
+					const currentMouse = !!(separator.focusInsideSeparator & QuickPickSeparatorFocusReason.MOUSE_HOVER);
+					if (!currentMouse) {
+						separator.focusInsideSeparator |= QuickPickSeparatorFocusReason.MOUSE_HOVER;
+						this._tree.rerender(separator);
+					}
 				}
-				const currentMouse = !!(separator.focusInsideSeparator & QuickPickSeparatorFocusReason.MOUSE_HOVER);
-				if (!currentMouse) {
-					separator.focusInsideSeparator |= QuickPickSeparatorFocusReason.MOUSE_HOVER;
-					this._tree.rerender(separator);
+			})
+		);
+		this._register(
+			this._tree.onMouseOut(e => {
+				const parent = e.element ? (this._tree.getParentElement(e.element) as QuickPickSeparatorElement) : null;
+				for (const separator of this._separatorRenderer.visibleSeparators) {
+					if (separator !== parent) {
+						continue;
+					}
+					const currentMouse = !!(separator.focusInsideSeparator & QuickPickSeparatorFocusReason.MOUSE_HOVER);
+					if (currentMouse) {
+						separator.focusInsideSeparator &= ~QuickPickSeparatorFocusReason.MOUSE_HOVER;
+						this._tree.rerender(separator);
+					}
 				}
-			}
-		}));
-		this._register(this._tree.onMouseOut(e => {
-			const parent = e.element
-				? this._tree.getParentElement(e.element) as QuickPickSeparatorElement
-				: null;
-			for (const separator of this._separatorRenderer.visibleSeparators) {
-				if (separator !== parent) {
-					continue;
-				}
-				const currentMouse = !!(separator.focusInsideSeparator & QuickPickSeparatorFocusReason.MOUSE_HOVER);
-				if (currentMouse) {
-					separator.focusInsideSeparator &= ~QuickPickSeparatorFocusReason.MOUSE_HOVER;
-					this._tree.rerender(separator);
-				}
-			}
-		}));
+			})
+		);
 	}
 
 	private _registerSelectionChangeListener() {
 		// When the user selects a separator, the separator will move to the top and focus will be
 		// set to the first element after the separator.
-		this._register(this._tree.onDidChangeSelection(e => {
-			const elementsWithoutSeparators = e.elements.filter((e): e is QuickPickItemElement => e instanceof QuickPickItemElement);
-			if (elementsWithoutSeparators.length !== e.elements.length) {
-				if (e.elements.length === 1 && e.elements[0] instanceof QuickPickSeparatorElement) {
-					const firstItem = this._getFirstVisibleItem(e.elements[0]);
-					if (firstItem) {
-						this._tree.setFocus([firstItem]);
+		this._register(
+			this._tree.onDidChangeSelection(e => {
+				const elementsWithoutSeparators = e.elements.filter((e): e is QuickPickItemElement => e instanceof QuickPickItemElement);
+				if (elementsWithoutSeparators.length !== e.elements.length) {
+					if (e.elements.length === 1 && e.elements[0] instanceof QuickPickSeparatorElement) {
+						const firstItem = this._getFirstVisibleItem(e.elements[0]);
+						if (firstItem) {
+							this._tree.setFocus([firstItem]);
+						}
+						this._tree.reveal(e.elements[0], 0);
 					}
-					this._tree.reveal(e.elements[0], 0);
+					this._tree.setSelection(elementsWithoutSeparators);
 				}
-				this._tree.setSelection(elementsWithoutSeparators);
-			}
-		}));
+			})
+		);
 	}
 
 	//#endregion
@@ -1143,11 +1172,7 @@ export class QuickInputList extends Disposable {
 					// This separator will be rendered as a part of the list item
 					return result;
 				}
-				currentSeparatorElement = new QuickPickSeparatorElement(
-					index,
-					e => this._onSeparatorButtonTriggered.fire(e),
-					item
-				);
+				currentSeparatorElement = new QuickPickSeparatorElement(index, e => this._onSeparatorButtonTriggered.fire(e), item);
 				element = currentSeparatorElement;
 			} else {
 				const previous = index > 0 ? inputElements[index - 1] : undefined;
@@ -1157,14 +1182,12 @@ export class QuickInputList extends Disposable {
 				}
 				const qpi = new QuickPickItemElement(
 					index,
-					currentSeparatorElement?.children
-						? currentSeparatorElement.children.length
-						: index,
+					currentSeparatorElement?.children ? currentSeparatorElement.children.length : index,
 					this._hasCheckboxes && item.pickable !== false,
 					e => this._onButtonTriggered.fire(e),
 					this._elementChecked,
 					item,
-					separator,
+					separator
 				);
 				this._itemElements.push(qpi);
 
@@ -1184,21 +1207,26 @@ export class QuickInputList extends Disposable {
 		// Accessibility hack, unfortunately on next tick
 		// https://github.com/microsoft/vscode/issues/211976
 		if (this.accessibilityService.isScreenReaderOptimized()) {
-			disposableTimeout(() => {
-				// eslint-disable-next-line eslint-js/no-restricted-syntax
-				const focusedElement = this._tree.getHTMLElement().querySelector(`.monaco-list-row.focused`);
-				const parent = focusedElement?.parentNode;
-				if (focusedElement && parent) {
-					const nextSibling = focusedElement.nextSibling;
-					focusedElement.remove();
-					parent.insertBefore(focusedElement, nextSibling);
-				}
-			}, 0, this._elementDisposable);
+			disposableTimeout(
+				() => {
+					// eslint-disable-next-line eslint-js/no-restricted-syntax
+					const focusedElement = this._tree.getHTMLElement().querySelector(`.monaco-list-row.focused`);
+					const parent = focusedElement?.parentNode;
+					if (focusedElement && parent) {
+						const nextSibling = focusedElement.nextSibling;
+						focusedElement.remove();
+						parent.insertBefore(focusedElement, nextSibling);
+					}
+				},
+				0,
+				this._elementDisposable
+			);
 		}
 	}
 
 	setFocusedElements(items: IQuickPickItem[]) {
-		const elements = items.map(item => this._itemElements.find(e => e.item === item))
+		const elements = items
+			.map(item => this._itemElements.find(e => e.item === item))
 			.filter((e): e is QuickPickItemElement => !!e)
 			.filter(e => !e.hidden);
 		this._tree.setFocus(elements);
@@ -1215,14 +1243,12 @@ export class QuickInputList extends Disposable {
 	}
 
 	setSelectedElements(items: IQuickPickItem[]) {
-		const elements = items.map(item => this._itemElements.find(e => e.item === item))
-			.filter((e): e is QuickPickItemElement => !!e);
+		const elements = items.map(item => this._itemElements.find(e => e.item === item)).filter((e): e is QuickPickItemElement => !!e);
 		this._tree.setSelection(elements);
 	}
 
 	getCheckedElements() {
-		return this._itemElements.filter(e => e.checked)
-			.map(e => e.item);
+		return this._itemElements.filter(e => e.checked).map(e => e.item);
 	}
 
 	setCheckedElements(items: IQuickPickItem[]) {
@@ -1250,12 +1276,12 @@ export class QuickInputList extends Disposable {
 		switch (what) {
 			case QuickPickFocus.First:
 				this._tree.scrollTop = 0;
-				this._tree.focusFirst(undefined, (e) => e.element instanceof QuickPickItemElement);
+				this._tree.focusFirst(undefined, e => e.element instanceof QuickPickItemElement);
 				break;
 			case QuickPickFocus.Second: {
 				this._tree.scrollTop = 0;
 				let isSecondItem = false;
-				this._tree.focusFirst(undefined, (e) => {
+				this._tree.focusFirst(undefined, e => {
 					if (!(e.element instanceof QuickPickItemElement)) {
 						return false;
 					}
@@ -1269,11 +1295,11 @@ export class QuickInputList extends Disposable {
 			}
 			case QuickPickFocus.Last:
 				this._tree.scrollTop = this._tree.scrollHeight;
-				this._tree.focusLast(undefined, (e) => e.element instanceof QuickPickItemElement);
+				this._tree.focusLast(undefined, e => e.element instanceof QuickPickItemElement);
 				break;
 			case QuickPickFocus.Next: {
 				const prevFocus = this._tree.getFocus();
-				this._tree.focusNext(undefined, this._shouldLoop, undefined, (e) => {
+				this._tree.focusNext(undefined, this._shouldLoop, undefined, e => {
 					if (!(e.element instanceof QuickPickItemElement)) {
 						return false;
 					}
@@ -1288,7 +1314,7 @@ export class QuickInputList extends Disposable {
 			}
 			case QuickPickFocus.Previous: {
 				const prevFocus = this._tree.getFocus();
-				this._tree.focusPrevious(undefined, this._shouldLoop, undefined, (e) => {
+				this._tree.focusPrevious(undefined, this._shouldLoop, undefined, e => {
 					if (!(e.element instanceof QuickPickItemElement)) {
 						return false;
 					}
@@ -1308,7 +1334,7 @@ export class QuickInputList extends Disposable {
 				break;
 			}
 			case QuickPickFocus.NextPage:
-				this._tree.focusNextPage(undefined, (e) => {
+				this._tree.focusNextPage(undefined, e => {
 					if (!(e.element instanceof QuickPickItemElement)) {
 						return false;
 					}
@@ -1317,7 +1343,7 @@ export class QuickInputList extends Disposable {
 				});
 				break;
 			case QuickPickFocus.PreviousPage:
-				this._tree.focusPreviousPage(undefined, (e) => {
+				this._tree.focusPreviousPage(undefined, e => {
 					if (!(e.element instanceof QuickPickItemElement)) {
 						return false;
 					}
@@ -1390,12 +1416,14 @@ export class QuickInputList extends Disposable {
 	}
 
 	layout(maxHeight?: number): void {
-		this._tree.getHTMLElement().style.maxHeight = maxHeight ? `${
-			// Make sure height aligns with list item heights
-			Math.floor(maxHeight / 44) * 44
-			// Add some extra height so that it's clear there's more to scroll
-			+ 6
-			}px` : '';
+		this._tree.getHTMLElement().style.maxHeight = maxHeight
+			? `${
+					// Make sure height aligns with list item heights
+					Math.floor(maxHeight / 44) * 44 +
+					// Add some extra height so that it's clear there's more to scroll
+					6
+				}px`
+			: '';
 		this._tree.layout();
 		this.hideHoverIfMoved();
 	}
@@ -1430,16 +1458,23 @@ export class QuickInputList extends Disposable {
 
 	private getOrCreateHoverHost(): HTMLElement {
 		if (!this._hoverHost) {
-			const hoverHost = this._hoverHost = dom.append(this._container, $('.quick-input-list-hover-host'));
+			const hoverHost = (this._hoverHost = dom.append(this._container, $('.quick-input-list-hover-host')));
 			// The hover disposes itself on Escape, which would move focus to the body and hide the
 			// picker without restoring focus. Move focus back into the picker first and let the
 			// event continue so Escape still closes the hover and the picker. Match the hover's
 			// own unmodified Escape check so other combinations leave focus in the hover.
-			this._register(dom.addDisposableListener(hoverHost, dom.EventType.KEY_DOWN, e => {
-				if (new StandardKeyboardEvent(e).equals(KeyCode.Escape) && dom.isAncestorOfActiveElement(hoverHost)) {
-					this.returnFocusFromHover();
-				}
-			}, true));
+			this._register(
+				dom.addDisposableListener(
+					hoverHost,
+					dom.EventType.KEY_DOWN,
+					e => {
+						if (new StandardKeyboardEvent(e).equals(KeyCode.Escape) && dom.isAncestorOfActiveElement(hoverHost)) {
+							this.returnFocusFromHover();
+						}
+					},
+					true
+				)
+			);
 		}
 		return this._hoverHost;
 	}
@@ -1474,12 +1509,18 @@ export class QuickInputList extends Disposable {
 			this._itemElements.forEach(element => {
 				let labelHighlights: IMatch[] | undefined;
 				if (this.matchOnLabelMode === 'fuzzy') {
-					labelHighlights = this.matchOnLabel ? matchesFuzzyIconAware(query, parseLabelWithIcons(element.saneLabel)) ?? undefined : undefined;
+					labelHighlights = this.matchOnLabel ? (matchesFuzzyIconAware(query, parseLabelWithIcons(element.saneLabel)) ?? undefined) : undefined;
 				} else {
-					labelHighlights = this.matchOnLabel ? matchesContiguousIconAware(queryWithWhitespace, parseLabelWithIcons(element.saneLabel)) ?? undefined : undefined;
+					labelHighlights = this.matchOnLabel
+						? (matchesContiguousIconAware(queryWithWhitespace, parseLabelWithIcons(element.saneLabel)) ?? undefined)
+						: undefined;
 				}
-				const descriptionHighlights = this.matchOnDescription ? matchesFuzzyIconAware(query, parseLabelWithIcons(element.saneDescription || '')) ?? undefined : undefined;
-				const detailHighlights = this.matchOnDetail ? matchesFuzzyIconAware(query, parseLabelWithIcons(element.saneDetail || '')) ?? undefined : undefined;
+				const descriptionHighlights = this.matchOnDescription
+					? (matchesFuzzyIconAware(query, parseLabelWithIcons(element.saneDescription || '')) ?? undefined)
+					: undefined;
+				const detailHighlights = this.matchOnDetail
+					? (matchesFuzzyIconAware(query, parseLabelWithIcons(element.saneDetail || '')) ?? undefined)
+					: undefined;
 
 				if (labelHighlights || descriptionHighlights || detailHighlights) {
 					element.labelHighlights = labelHighlights;
@@ -1502,7 +1543,7 @@ export class QuickInputList extends Disposable {
 
 				// we can show the separator unless the list gets sorted by match
 				if (!this.sortByLabel) {
-					const previous = element.index && this._inputElements[element.index - 1] || undefined;
+					const previous = (element.index && this._inputElements[element.index - 1]) || undefined;
 					if (previous?.type === 'separator' && !previous.buttons) {
 						currentSeparator = previous;
 					}
@@ -1514,11 +1555,12 @@ export class QuickInputList extends Disposable {
 			});
 		}
 
-		this._setElementsToTree(this._sortByLabel && query
-			// We don't render any separators if we're sorting so just render the elements
-			? this._itemElements
-			// Render the full tree
-			: this._elementTree
+		this._setElementsToTree(
+			this._sortByLabel && query
+				? // We don't render any separators if we're sorting so just render the elements
+					this._itemElements
+				: // Render the full tree
+					this._elementTree
 		);
 		this._tree.layout();
 		return true;
@@ -1556,11 +1598,13 @@ export class QuickInputList extends Disposable {
 		// If there is no hover, show it (toggle on)
 		this.showHover(focused);
 		const store = new DisposableStore();
-		store.add(this._tree.onDidChangeFocus(e => {
-			if (e.elements[0] instanceof QuickPickItemElement) {
-				this.showHover(e.elements[0]);
-			}
-		}));
+		store.add(
+			this._tree.onDidChangeFocus(e => {
+				if (e.elements[0] instanceof QuickPickItemElement) {
+					this.showHover(e.elements[0]);
+				}
+			})
+		);
 		if (this._lastHover) {
 			store.add(this._lastHover);
 		}
@@ -1592,14 +1636,14 @@ export class QuickInputList extends Disposable {
 					children: element.children.map(e => ({
 						element: e,
 						collapsible: false,
-						collapsed: false,
-					})),
+						collapsed: false
+					}))
 				});
 			} else {
 				treeElements.push({
 					element,
 					collapsible: false,
-					collapsed: false,
+					collapsed: false
 				});
 			}
 		}
@@ -1621,7 +1665,7 @@ export class QuickInputList extends Disposable {
 	}
 
 	private _updateCheckedObservables() {
-		transaction((tx) => {
+		transaction(tx => {
 			this._allVisibleCheckedObservable.set(this._allVisibleChecked(this._itemElements, false), tx);
 			const checkedCount = this._itemElements.filter(element => element.checked).length;
 			this._checkedCountObservable.set(checkedCount, tx);
@@ -1644,30 +1688,33 @@ export class QuickInputList extends Disposable {
 		}
 		this._onWillShowItemHover.fire();
 		const activeElement = dom.getActiveElement();
-		this._hoverFocusReturn = dom.isHTMLElement(activeElement) && !(this._hoverHost && dom.isAncestor(activeElement, this._hoverHost)) ? activeElement : undefined;
-		this._lastHover = this.hoverDelegate.showHover({
-			content: element.saneTooltip,
-			target: element.element,
-			linkHandler: (url) => {
-				this.linkOpenerDelegate(url);
+		this._hoverFocusReturn =
+			dom.isHTMLElement(activeElement) && !(this._hoverHost && dom.isAncestor(activeElement, this._hoverHost)) ? activeElement : undefined;
+		this._lastHover = this.hoverDelegate.showHover(
+			{
+				content: element.saneTooltip,
+				target: element.element,
+				linkHandler: url => {
+					this.linkOpenerDelegate(url);
+				},
+				appearance: {
+					showPointer: true
+				},
+				// Render inside the list so that focusing the hover does not hide the picker, but in
+				// a viewport-sized host so that the quick input widget neither clips nor sizes it
+				container: this.getOrCreateHoverHost(),
+				position: {
+					hoverPosition: HoverPosition.RIGHT
+				}
 			},
-			appearance: {
-				showPointer: true,
-			},
-			// Render inside the list so that focusing the hover does not hide the picker, but in
-			// a viewport-sized host so that the quick input widget neither clips nor sizes it
-			container: this.getOrCreateHoverHost(),
-			position: {
-				hoverPosition: HoverPosition.RIGHT
-			}
-		}, false);
+			false
+		);
 		const { top, left } = this._container.getBoundingClientRect();
 		this._lastHoverListPosition = { top, left };
 	}
 }
 
 function matchesContiguousIconAware(query: string, target: IParsedLabelWithIcons): IMatch[] | null {
-
 	const { text, iconOffsets } = target;
 
 	// Return early if there are no icon markers in the word to match against
@@ -1686,7 +1733,9 @@ function matchesContiguousIconAware(query: string, target: IParsedLabelWithIcons
 	// Map matches back to offsets with icon and trimming
 	if (matches) {
 		for (const match of matches) {
-			const iconOffset = iconOffsets[match.start + leadingWhitespaceOffset] /* icon offsets at index */ + leadingWhitespaceOffset /* overall leading whitespace offset */;
+			const iconOffset =
+				iconOffsets[match.start + leadingWhitespaceOffset] /* icon offsets at index */ +
+				leadingWhitespaceOffset; /* overall leading whitespace offset */
 			match.start += iconOffset;
 			match.end += iconOffset;
 		}
@@ -1704,7 +1753,6 @@ function matchesContiguous(word: string, wordToMatchAgainst: string): IMatch[] |
 }
 
 function compareEntries(elementA: IQuickPickElement, elementB: IQuickPickElement, lookFor: string): number {
-
 	const labelHighlightsA = elementA.labelHighlights || [];
 	const labelHighlightsB = elementB.labelHighlights || [];
 	if (labelHighlightsA.length && !labelHighlightsB.length) {

@@ -13,12 +13,25 @@ import { basename } from '../../../../base/common/resources.js';
 import { URI } from '../../../../base/common/uri.js';
 import { localize } from '../../../../nls.js';
 import { workbenchConfigurationNodeBase, Extensions as WorkbenchExtensions, IConfigurationMigrationRegistry } from '../../../common/configuration.js';
-import { Extensions as ConfigurationExtensions, IConfigurationNode, IConfigurationRegistry } from '../../../../platform/configuration/common/configurationRegistry.js';
+import {
+	Extensions as ConfigurationExtensions,
+	IConfigurationNode,
+	IConfigurationRegistry
+} from '../../../../platform/configuration/common/configurationRegistry.js';
 import { ContextKeyExpression } from '../../../../platform/contextkey/common/contextkey.js';
 import { IResourceEditorInput, ITextResourceEditorInput } from '../../../../platform/editor/common/editor.js';
 import { createDecorator } from '../../../../platform/instantiation/common/instantiation.js';
 import { Registry } from '../../../../platform/registry/common/platform.js';
-import { DEFAULT_EDITOR_ASSOCIATION, EditorInputWithOptions, EditorInputWithOptionsAndGroup, IResourceDiffEditorInput, IResourceMultiDiffEditorInput, IResourceMergeEditorInput, IUntitledTextResourceEditorInput, IUntypedEditorInput } from '../../../common/editor.js';
+import {
+	DEFAULT_EDITOR_ASSOCIATION,
+	EditorInputWithOptions,
+	EditorInputWithOptionsAndGroup,
+	IResourceDiffEditorInput,
+	IResourceMultiDiffEditorInput,
+	IResourceMergeEditorInput,
+	IUntitledTextResourceEditorInput,
+	IUntypedEditorInput
+} from '../../../common/editor.js';
 import { IEditorGroup } from './editorGroupsService.js';
 import { PreferredGroup } from './editorService.js';
 import { AtLeastOne } from '../../../../base/common/types.js';
@@ -59,7 +72,11 @@ function markdownEditorAgentsWindowDefault(markdownDefaultEditor: MarkdownDefaul
  * Builds the default value for `workbench.editorAssociations` in the Agents window.
  * Shared so that dynamic re-registrations of the setting preserve the override.
  */
-export function editorsAssociationsAgentsWindowDefault(options?: { markdownDefaultEditor?: MarkdownDefaultEditorMode; screenReaderOptimized?: boolean; integratedBrowserAvailable?: boolean }): Record<string, string> {
+export function editorsAssociationsAgentsWindowDefault(options?: {
+	markdownDefaultEditor?: MarkdownDefaultEditorMode;
+	screenReaderOptimized?: boolean;
+	integratedBrowserAvailable?: boolean;
+}): Record<string, string> {
 	const associations: Record<string, string> = {};
 	if (options?.integratedBrowserAvailable ?? !isWeb) {
 		associations['*.html'] = 'workbench.editor.browser';
@@ -68,7 +85,10 @@ export function editorsAssociationsAgentsWindowDefault(options?: { markdownDefau
 	return associations;
 }
 
-export function diffEditorsAssociationsAgentsWindowDefault(options?: { markdownDefaultEditor?: MarkdownDefaultEditorMode; screenReaderOptimized?: boolean }): Record<string, string> {
+export function diffEditorsAssociationsAgentsWindowDefault(options?: {
+	markdownDefaultEditor?: MarkdownDefaultEditorMode;
+	screenReaderOptimized?: boolean;
+}): Record<string, string> {
 	return {
 		'*.md': markdownEditorAgentsWindowDefault(options?.markdownDefaultEditor, options?.screenReaderOptimized)
 	};
@@ -83,18 +103,27 @@ const editorAssociationsConfigurationNode: IConfigurationNode = {
 			type: 'string',
 			enum: ['auto', 'on', 'off'],
 			enumDescriptions: [
-				localize('editor.markdownDefaultEditorInAgentsWindow.auto', "Use the Markdown editor unless screen-reader mode is enabled, in which case use the text editor."),
-				localize('editor.markdownDefaultEditorInAgentsWindow.on', "Always use the Markdown editor."),
-				localize('editor.markdownDefaultEditorInAgentsWindow.off', "Use Markdown Preview."),
+				localize(
+					'editor.markdownDefaultEditorInAgentsWindow.auto',
+					'Use the Markdown editor unless screen-reader mode is enabled, in which case use the text editor.'
+				),
+				localize('editor.markdownDefaultEditorInAgentsWindow.on', 'Always use the Markdown editor.'),
+				localize('editor.markdownDefaultEditorInAgentsWindow.off', 'Use Markdown Preview.')
 			],
 			default: 'auto',
 			tags: ['experimental', 'accessibility'],
 			experiment: { mode: 'startup' },
-			markdownDescription: localize('editor.markdownDefaultEditorInAgentsWindow', "Controls the default editor for Markdown files and diffs in the Agents window. Explicit `#workbench.editorAssociations#` and `#workbench.diffEditorAssociations#` take precedence."),
+			markdownDescription: localize(
+				'editor.markdownDefaultEditorInAgentsWindow',
+				'Controls the default editor for Markdown files and diffs in the Agents window. Explicit `#workbench.editorAssociations#` and `#workbench.diffEditorAssociations#` take precedence.'
+			)
 		},
 		[editorsAssociationsSettingId]: {
 			type: 'object',
-			markdownDescription: localize('editor.editorAssociations', "Configure [glob patterns](https://aka.ms/vscode-glob-patterns) to editors (for example `\"*.hex\": \"hexEditor.hexedit\"`). These have precedence over the default behavior."),
+			markdownDescription: localize(
+				'editor.editorAssociations',
+				'Configure [glob patterns](https://aka.ms/vscode-glob-patterns) to editors (for example `"*.hex": "hexEditor.hexedit"`). These have precedence over the default behavior.'
+			),
 			additionalProperties: {
 				type: 'string'
 			},
@@ -104,7 +133,10 @@ const editorAssociationsConfigurationNode: IConfigurationNode = {
 		},
 		[diffEditorsAssociationsSettingId]: {
 			type: 'object',
-			markdownDescription: localize('editor.diffEditorAssociations', "Configure [glob patterns](https://aka.ms/vscode-glob-patterns) to editors for diff views (for example `\"*.md\": \"vscode.markdown.preview.editor\"`). These override `workbench.editorAssociations` for diffs."),
+			markdownDescription: localize(
+				'editor.diffEditorAssociations',
+				'Configure [glob patterns](https://aka.ms/vscode-glob-patterns) to editors for diff views (for example `"*.md": "vscode.markdown.preview.editor"`). These override `workbench.editorAssociations` for diffs.'
+			),
 			additionalProperties: {
 				type: 'string'
 			},
@@ -118,7 +150,10 @@ const editorAssociationsConfigurationNode: IConfigurationNode = {
 			items: {
 				type: 'string'
 			},
-			markdownDescription: localize('editor.hiddenEditorTypes', "Configure editor types that are hidden from the editor type picker. The active editor type remains visible."),
+			markdownDescription: localize(
+				'editor.hiddenEditorTypes',
+				'Configure editor types that are hidden from the editor type picker. The active editor type remains visible.'
+			),
 			agentsWindow: {
 				default: ['vscode.markdown.preview.editor']
 			}
@@ -126,11 +161,13 @@ const editorAssociationsConfigurationNode: IConfigurationNode = {
 	}
 };
 
-Registry.as<IConfigurationMigrationRegistry>(WorkbenchExtensions.ConfigurationMigration).registerConfigurationMigrations([{
-	key: markdownDefaultEditorAgentsWindowSettingId,
-	includeApplication: true,
-	migrateFn: (value: unknown) => typeof value === 'boolean' ? { value: value ? 'on' : 'off' } : []
-}]);
+Registry.as<IConfigurationMigrationRegistry>(WorkbenchExtensions.ConfigurationMigration).registerConfigurationMigrations([
+	{
+		key: markdownDefaultEditorAgentsWindowSettingId,
+		includeApplication: true,
+		migrateFn: (value: unknown) => (typeof value === 'boolean' ? { value: value ? 'on' : 'off' } : [])
+	}
+]);
 
 export interface IEditorType {
 	readonly id: string;
@@ -161,7 +198,7 @@ export enum RegisteredEditorPriority {
  */
 export const enum ResolvedStatus {
 	ABORT = 1,
-	NONE = 2,
+	NONE = 2
 }
 
 export type ResolvedEditor = EditorInputWithOptionsAndGroup | ResolvedStatus;
@@ -240,15 +277,13 @@ export type EditorMatchRule = {
 	readonly priority: RegisteredEditorPriority;
 	readonly associationPattern: string;
 } & (
-		| { readonly source: EditorMatchRuleSource.UserAssociation; readonly association: EditorAssociation }
-		| { readonly source: EditorMatchRuleSource.EditorRegistration; readonly globPattern: string | glob.IRelativePattern }
-		| { readonly source: EditorMatchRuleSource.Fallback }
-	);
+	| { readonly source: EditorMatchRuleSource.UserAssociation; readonly association: EditorAssociation }
+	| { readonly source: EditorMatchRuleSource.EditorRegistration; readonly globPattern: string | glob.IRelativePattern }
+	| { readonly source: EditorMatchRuleSource.Fallback }
+);
 
 export function isUnconfiguredUniversalOptionalEditorMatch(rule: EditorMatchRule): boolean {
-	return rule.source === EditorMatchRuleSource.EditorRegistration
-		&& rule.globPattern === '*'
-		&& rule.priority === RegisteredEditorPriority.option;
+	return rule.source === EditorMatchRuleSource.EditorRegistration && rule.globPattern === '*' && rule.priority === RegisteredEditorPriority.option;
 }
 
 function freezeEditorMatchRule(rule: EditorMatchRule): EditorMatchRule {
@@ -295,7 +330,9 @@ export class EditorMatches {
 		if (conflictingDefault && matches[defaultRuleIndex].source !== EditorMatchRuleSource.EditorRegistration) {
 			throw new RangeError('Only a registered editor default can conflict with another default.');
 		}
-		if (matches.some((match, index) => match.source === EditorMatchRuleSource.Fallback && index !== defaultRuleIndex && index !== naturalDefaultRuleIndex)) {
+		if (
+			matches.some((match, index) => match.source === EditorMatchRuleSource.Fallback && index !== defaultRuleIndex && index !== naturalDefaultRuleIndex)
+		) {
 			throw new RangeError('A fallback rule must select the effective or natural default editor.');
 		}
 
@@ -346,13 +383,13 @@ export function toRegisteredEditorPriorityInfo(priority: RegisteredEditorPriorit
 		return {
 			editor: priority.editor,
 			diff: priority.diff,
-			merge: priority.merge ?? priority.editor,
+			merge: priority.merge ?? priority.editor
 		};
 	}
 	return {
 		editor: priority,
 		diff: priority,
-		merge: priority,
+		merge: priority
 	};
 }
 
@@ -497,12 +534,7 @@ export function priorityToRank(priority: RegisteredEditorPriority): number {
 }
 
 export function globMatchesResource(globPattern: string | glob.IRelativePattern, resource: URI): boolean {
-	const excludedSchemes = new Set([
-		Schemas.extension,
-		Schemas.webviewPanel,
-		Schemas.vscodeWorkspaceTrust,
-		Schemas.vscodeSettings
-	]);
+	const excludedSchemes = new Set([Schemas.extension, Schemas.webviewPanel, Schemas.vscodeWorkspaceTrust, Schemas.vscodeSettings]);
 	// We want to say that the above schemes match no glob patterns
 	if (excludedSchemes.has(resource.scheme)) {
 		return false;

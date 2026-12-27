@@ -47,22 +47,28 @@ export class DebugStorage extends Disposable {
 		this.dataBreakpoints = observableValue(this, this.loadDataBreakpoints());
 		this.watchExpressions = observableValue(this, this.loadWatchExpressions());
 
-		this._register(storageService.onDidChangeValue(StorageScope.WORKSPACE, undefined, this._store)(e => {
-			if (e.external) {
-				switch (e.key) {
-					case DEBUG_BREAKPOINTS_KEY:
-						return this.breakpoints.set(this.loadBreakpoints(), undefined);
-					case DEBUG_FUNCTION_BREAKPOINTS_KEY:
-						return this.functionBreakpoints.set(this.loadFunctionBreakpoints(), undefined);
-					case DEBUG_EXCEPTION_BREAKPOINTS_KEY:
-						return this.exceptionBreakpoints.set(this.loadExceptionBreakpoints(), undefined);
-					case DEBUG_DATA_BREAKPOINTS_KEY:
-						return this.dataBreakpoints.set(this.loadDataBreakpoints(), undefined);
-					case DEBUG_WATCH_EXPRESSIONS_KEY:
-						return this.watchExpressions.set(this.loadWatchExpressions(), undefined);
+		this._register(
+			storageService.onDidChangeValue(
+				StorageScope.WORKSPACE,
+				undefined,
+				this._store
+			)(e => {
+				if (e.external) {
+					switch (e.key) {
+						case DEBUG_BREAKPOINTS_KEY:
+							return this.breakpoints.set(this.loadBreakpoints(), undefined);
+						case DEBUG_FUNCTION_BREAKPOINTS_KEY:
+							return this.functionBreakpoints.set(this.loadFunctionBreakpoints(), undefined);
+						case DEBUG_EXCEPTION_BREAKPOINTS_KEY:
+							return this.exceptionBreakpoints.set(this.loadExceptionBreakpoints(), undefined);
+						case DEBUG_DATA_BREAKPOINTS_KEY:
+							return this.dataBreakpoints.set(this.loadDataBreakpoints(), undefined);
+						case DEBUG_WATCH_EXPRESSIONS_KEY:
+							return this.watchExpressions.set(this.loadWatchExpressions(), undefined);
+					}
 				}
-			}
-		}));
+			})
+		);
 	}
 
 	loadDebugUxState(): 'simple' | 'default' {
@@ -76,10 +82,12 @@ export class DebugStorage extends Disposable {
 	private loadBreakpoints(): Breakpoint[] {
 		let result: Breakpoint[] | undefined;
 		try {
-			result = JSON.parse(this.storageService.get(DEBUG_BREAKPOINTS_KEY, StorageScope.WORKSPACE, '[]')).map((breakpoint: ReturnType<Breakpoint['toJSON']>) => {
-				breakpoint.uri = URI.revive(breakpoint.uri);
-				return new Breakpoint(breakpoint, this.textFileService, this.uriIdentityService, this.logService, breakpoint.id);
-			});
+			result = JSON.parse(this.storageService.get(DEBUG_BREAKPOINTS_KEY, StorageScope.WORKSPACE, '[]')).map(
+				(breakpoint: ReturnType<Breakpoint['toJSON']>) => {
+					breakpoint.uri = URI.revive(breakpoint.uri);
+					return new Breakpoint(breakpoint, this.textFileService, this.uriIdentityService, this.logService, breakpoint.id);
+				}
+			);
 		} catch (e) {
 			this.logService.error('Failed to load breakpoints from storage', e);
 		}
@@ -90,9 +98,11 @@ export class DebugStorage extends Disposable {
 	private loadFunctionBreakpoints(): FunctionBreakpoint[] {
 		let result: FunctionBreakpoint[] | undefined;
 		try {
-			result = JSON.parse(this.storageService.get(DEBUG_FUNCTION_BREAKPOINTS_KEY, StorageScope.WORKSPACE, '[]')).map((fb: ReturnType<FunctionBreakpoint['toJSON']>) => {
-				return new FunctionBreakpoint(fb, fb.id);
-			});
+			result = JSON.parse(this.storageService.get(DEBUG_FUNCTION_BREAKPOINTS_KEY, StorageScope.WORKSPACE, '[]')).map(
+				(fb: ReturnType<FunctionBreakpoint['toJSON']>) => {
+					return new FunctionBreakpoint(fb, fb.id);
+				}
+			);
 		} catch (e) {
 			this.logService.error('Failed to load function breakpoints from storage', e);
 		}
@@ -103,9 +113,11 @@ export class DebugStorage extends Disposable {
 	private loadExceptionBreakpoints(): ExceptionBreakpoint[] {
 		let result: ExceptionBreakpoint[] | undefined;
 		try {
-			result = JSON.parse(this.storageService.get(DEBUG_EXCEPTION_BREAKPOINTS_KEY, StorageScope.WORKSPACE, '[]')).map((exBreakpoint: ReturnType<ExceptionBreakpoint['toJSON']>) => {
-				return new ExceptionBreakpoint(exBreakpoint, exBreakpoint.id);
-			});
+			result = JSON.parse(this.storageService.get(DEBUG_EXCEPTION_BREAKPOINTS_KEY, StorageScope.WORKSPACE, '[]')).map(
+				(exBreakpoint: ReturnType<ExceptionBreakpoint['toJSON']>) => {
+					return new ExceptionBreakpoint(exBreakpoint, exBreakpoint.id);
+				}
+			);
 		} catch (e) {
 			this.logService.error('Failed to load exception breakpoints from storage', e);
 		}
@@ -116,9 +128,11 @@ export class DebugStorage extends Disposable {
 	private loadDataBreakpoints(): DataBreakpoint[] {
 		let result: DataBreakpoint[] | undefined;
 		try {
-			result = JSON.parse(this.storageService.get(DEBUG_DATA_BREAKPOINTS_KEY, StorageScope.WORKSPACE, '[]')).map((dbp: ReturnType<DataBreakpoint['toJSON']>) => {
-				return new DataBreakpoint(dbp, dbp.id);
-			});
+			result = JSON.parse(this.storageService.get(DEBUG_DATA_BREAKPOINTS_KEY, StorageScope.WORKSPACE, '[]')).map(
+				(dbp: ReturnType<DataBreakpoint['toJSON']>) => {
+					return new DataBreakpoint(dbp, dbp.id);
+				}
+			);
 		} catch (e) {
 			this.logService.error('Failed to load data breakpoints from storage', e);
 		}
@@ -129,9 +143,11 @@ export class DebugStorage extends Disposable {
 	private loadWatchExpressions(): Expression[] {
 		let result: Expression[] | undefined;
 		try {
-			result = JSON.parse(this.storageService.get(DEBUG_WATCH_EXPRESSIONS_KEY, StorageScope.WORKSPACE, '[]')).map((watchStoredData: { name: string; id: string }) => {
-				return new Expression(watchStoredData.name, watchStoredData.id);
-			});
+			result = JSON.parse(this.storageService.get(DEBUG_WATCH_EXPRESSIONS_KEY, StorageScope.WORKSPACE, '[]')).map(
+				(watchStoredData: { name: string; id: string }) => {
+					return new Expression(watchStoredData.name, watchStoredData.id);
+				}
+			);
 		} catch (e) {
 			this.logService.error('Failed to load watch expressions from storage', e);
 		}
@@ -142,7 +158,7 @@ export class DebugStorage extends Disposable {
 	loadChosenEnvironments(): Record<string, IChosenEnvironment> {
 		const obj = JSON.parse(this.storageService.get(DEBUG_CHOSEN_ENVIRONMENTS_KEY, StorageScope.WORKSPACE, '{}'));
 		// back compat from when this was a string map:
-		return mapValues(obj, (value): IChosenEnvironment => typeof value === 'string' ? { type: value } : value);
+		return mapValues(obj, (value): IChosenEnvironment => (typeof value === 'string' ? { type: value } : value));
 	}
 
 	storeChosenEnvironments(environments: Record<string, IChosenEnvironment>): void {
@@ -151,7 +167,12 @@ export class DebugStorage extends Disposable {
 
 	storeWatchExpressions(watchExpressions: (IExpression & IEvaluate)[]): void {
 		if (watchExpressions.length) {
-			this.storageService.store(DEBUG_WATCH_EXPRESSIONS_KEY, JSON.stringify(watchExpressions.map(we => ({ name: we.name, id: we.getId() }))), StorageScope.WORKSPACE, StorageTarget.MACHINE);
+			this.storageService.store(
+				DEBUG_WATCH_EXPRESSIONS_KEY,
+				JSON.stringify(watchExpressions.map(we => ({ name: we.name, id: we.getId() }))),
+				StorageScope.WORKSPACE,
+				StorageTarget.MACHINE
+			);
 		} else {
 			this.storageService.remove(DEBUG_WATCH_EXPRESSIONS_KEY, StorageScope.WORKSPACE);
 		}

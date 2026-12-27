@@ -8,9 +8,4 @@ import type * as Metadata from './specMetadata';
 import { convertSubcommand } from './convert';
 import { initializeDefault } from './specMetadata';
 
-export {
-	Internal,
-	convertSubcommand,
-	Metadata,
-	initializeDefault,
-};
+export { Internal, convertSubcommand, Metadata, initializeDefault };

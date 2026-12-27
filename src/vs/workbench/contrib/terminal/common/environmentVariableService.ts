@@ -8,10 +8,19 @@ import { debounce, throttle } from '../../../../base/common/decorators.js';
 import { IStorageService, StorageScope, StorageTarget } from '../../../../platform/storage/common/storage.js';
 import { IExtensionService } from '../../../services/extensions/common/extensions.js';
 import { MergedEnvironmentVariableCollection } from '../../../../platform/terminal/common/environmentVariableCollection.js';
-import { deserializeEnvironmentDescriptionMap, deserializeEnvironmentVariableCollection, serializeEnvironmentDescriptionMap, serializeEnvironmentVariableCollection } from '../../../../platform/terminal/common/environmentVariableShared.js';
+import {
+	deserializeEnvironmentDescriptionMap,
+	deserializeEnvironmentVariableCollection,
+	serializeEnvironmentDescriptionMap,
+	serializeEnvironmentVariableCollection
+} from '../../../../platform/terminal/common/environmentVariableShared.js';
 import { IEnvironmentVariableCollectionWithPersistence, IEnvironmentVariableService } from './environmentVariable.js';
 import { TerminalStorageKeys } from './terminalStorageKeys.js';
-import { IMergedEnvironmentVariableCollection, ISerializableEnvironmentDescriptionMap, ISerializableEnvironmentVariableCollection } from '../../../../platform/terminal/common/environmentVariable.js';
+import {
+	IMergedEnvironmentVariableCollection,
+	ISerializableEnvironmentDescriptionMap,
+	ISerializableEnvironmentVariableCollection
+} from '../../../../platform/terminal/common/environmentVariable.js';
 import { Disposable } from '../../../../base/common/lifecycle.js';
 import { ILogService } from '../../../../platform/log/common/log.js';
 import { OperatingSystem } from '../../../../base/common/platform.js';
@@ -34,7 +43,9 @@ export class EnvironmentVariableService extends Disposable implements IEnvironme
 	private readonly _mergedCollectionsByAuthority = new Map<OperatingSystem, Map<string | null, IMergedEnvironmentVariableCollection>>();
 
 	private readonly _onDidChangeCollections = this._register(new Emitter<IMergedEnvironmentVariableCollection>());
-	get onDidChangeCollections(): Event<IMergedEnvironmentVariableCollection> { return this._onDidChangeCollections.event; }
+	get onDidChangeCollections(): Event<IMergedEnvironmentVariableCollection> {
+		return this._onDidChangeCollections.event;
+	}
 
 	constructor(
 		@IExtensionService private readonly _extensionService: IExtensionService,
@@ -47,12 +58,14 @@ export class EnvironmentVariableService extends Disposable implements IEnvironme
 		const serializedPersistedCollections = this._storageService.get(TerminalStorageKeys.EnvironmentVariableCollections, StorageScope.WORKSPACE);
 		if (serializedPersistedCollections) {
 			const collectionsJson: ISerializableExtensionEnvironmentVariableCollection[] = JSON.parse(serializedPersistedCollections);
-			collectionsJson.forEach(c => this.collections.set(c.extensionIdentifier, {
-				persistent: true,
-				map: deserializeEnvironmentVariableCollection(c.collection),
-				descriptionMap: deserializeEnvironmentDescriptionMap(c.description),
-				remoteAuthority: c.remoteAuthority
-			}));
+			collectionsJson.forEach(c =>
+				this.collections.set(c.extensionIdentifier, {
+					persistent: true,
+					map: deserializeEnvironmentVariableCollection(c.collection),
+					descriptionMap: deserializeEnvironmentDescriptionMap(c.description),
+					remoteAuthority: c.remoteAuthority
+				})
+			);
 
 			// Asynchronously invalidate collections where extensions have been uninstalled, this is
 			// async to avoid making all functions on the service synchronous and because extensions
@@ -86,7 +99,8 @@ export class EnvironmentVariableService extends Disposable implements IEnvironme
 		if (!mergedCollection) {
 			const collections = new Map<string, IEnvironmentVariableCollectionWithPersistence>();
 			this.collections.forEach((collection, extensionIdentifier) => {
-				const isKnownOrigin = collection.remoteAuthority === null || (typeof collection.remoteAuthority === 'string' && collection.remoteAuthority.length > 0);
+				const isKnownOrigin =
+					collection.remoteAuthority === null || (typeof collection.remoteAuthority === 'string' && collection.remoteAuthority.length > 0);
 				if (!isKnownOrigin && collection.remoteAuthority !== undefined) {
 					this._logService.warn(`Ignoring terminal PATH contributions with an invalid origin for extension '${extensionIdentifier}'.`);
 				}

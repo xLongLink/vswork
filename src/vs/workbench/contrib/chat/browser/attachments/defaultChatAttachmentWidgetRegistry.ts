@@ -7,7 +7,15 @@ import { VSBuffer } from '../../../../../base/common/buffer.js';
 import { URI } from '../../../../../base/common/uri.js';
 import { IFileService } from '../../../../../platform/files/common/files.js';
 import { ILogService } from '../../../../../platform/log/common/log.js';
-import { createScreenshotToolImage, getScreenshotToolImageData, IScreenshotToolEdit, IScreenshotToolEditable, IScreenshotToolService, ScreenshotToolSurface, toImageCarouselMarkUp } from '../../../screenshotTool/browser/screenshotTool.js';
+import {
+	createScreenshotToolImage,
+	getScreenshotToolImageData,
+	IScreenshotToolEdit,
+	IScreenshotToolEditable,
+	IScreenshotToolService,
+	ScreenshotToolSurface,
+	toImageCarouselMarkUp
+} from '../../../screenshotTool/browser/screenshotTool.js';
 import { IChatRequestVariableEntry, isImageVariableEntry } from '../../common/attachments/chatVariableEntries.js';
 import { extractImagesFromChatVariables } from '../../common/chatImageExtraction.js';
 import { ChatAttachmentModel } from './chatAttachmentModel.js';
@@ -20,7 +28,7 @@ export class DefaultChatAttachmentWidgetRegistry extends ChatAttachmentWidgetReg
 	constructor(
 		@IScreenshotToolService screenshotToolService: IScreenshotToolService,
 		@IFileService fileService: IFileService,
-		@ILogService logService: ILogService,
+		@ILogService logService: ILogService
 	) {
 		super();
 		if (screenshotToolService.isSupported) {
@@ -42,19 +50,27 @@ export class DefaultChatAttachmentWidgetRegistry extends ChatAttachmentWidgetReg
 					const attachment = attachmentModel.attachments.find(candidate => candidate.id === attachmentId);
 					const screenshot = getEditableImageAttachment(attachment, screenshotToolService, readFile);
 					const markUp = screenshotToolService.markUp(container, screenshot, ScreenshotToolSurface.Chat);
-					void markUp.result.then(edit => {
-						if (edit && attachment) {
-							applyScreenshotToolEdit(attachmentModel, attachment, edit, screenshotToolService);
-						}
-					}, error => logService.error('[ChatImageCarouselService] Marking up an attached image failed:', error));
+					void markUp.result.then(
+						edit => {
+							if (edit && attachment) {
+								applyScreenshotToolEdit(attachmentModel, attachment, edit, screenshotToolService);
+							}
+						},
+						error => logService.error('[ChatImageCarouselService] Marking up an attached image failed:', error)
+					);
 					return toImageCarouselMarkUp(markUp);
-				},
+				}
 			};
 		}
 	}
 }
 
-function applyScreenshotToolEdit(attachmentModel: ChatAttachmentModel, attachment: IChatRequestVariableEntry, edit: IScreenshotToolEdit, screenshotToolService: IScreenshotToolService): void {
+function applyScreenshotToolEdit(
+	attachmentModel: ChatAttachmentModel,
+	attachment: IChatRequestVariableEntry,
+	edit: IScreenshotToolEdit,
+	screenshotToolService: IScreenshotToolService
+): void {
 	if (!isImageVariableEntry(attachment) || !attachmentModel.attachments.includes(attachment)) {
 		return;
 	}
@@ -66,11 +82,18 @@ function applyScreenshotToolEdit(attachmentModel: ChatAttachmentModel, attachmen
 	attachmentModel.updateContext([], [marked]);
 }
 
-function getEditableImageAttachment(attachment: IChatRequestVariableEntry | undefined, screenshotToolService: IScreenshotToolService, readFile: (uri: URI) => Promise<Uint8Array>): IScreenshotToolEditable | Promise<IScreenshotToolEditable> {
+function getEditableImageAttachment(
+	attachment: IChatRequestVariableEntry | undefined,
+	screenshotToolService: IScreenshotToolService,
+	readFile: (uri: URI) => Promise<Uint8Array>
+): IScreenshotToolEditable | Promise<IScreenshotToolEditable> {
 	return (attachment && screenshotToolService.getEditableAttachment(attachment)) ?? loadEditableImageAttachment(attachment, readFile);
 }
 
-async function loadEditableImageAttachment(attachment: IChatRequestVariableEntry | undefined, readFile: (uri: URI) => Promise<Uint8Array>): Promise<IScreenshotToolEditable> {
+async function loadEditableImageAttachment(
+	attachment: IChatRequestVariableEntry | undefined,
+	readFile: (uri: URI) => Promise<Uint8Array>
+): Promise<IScreenshotToolEditable> {
 	const [image] = attachment ? extractImagesFromChatVariables([attachment]) : [];
 	if (!image) {
 		throw new Error('The image is no longer attached.');

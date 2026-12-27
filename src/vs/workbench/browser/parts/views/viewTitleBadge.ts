@@ -17,14 +17,15 @@ import { IActivityService, IViewTitleBadge } from '../../../services/activity/co
  * Renders the {@link IViewTitleBadge} of a view, as {@link IActivityService.showViewTitleBadge} shows it, after its title.
  */
 export class ViewTitleBadgeWidget extends Disposable {
-
 	readonly element: HTMLElement;
 	private readonly icon: HTMLElement;
 	private readonly label: HTMLElement;
 	private readonly hover: IManagedHover;
 
 	private _badge: IViewTitleBadge | undefined;
-	get badge(): IViewTitleBadge | undefined { return this._badge; }
+	get badge(): IViewTitleBadge | undefined {
+		return this._badge;
+	}
 
 	private readonly _onDidChange = this._register(new Emitter<void>());
 	readonly onDidChange = this._onDidChange.event;
@@ -43,11 +44,13 @@ export class ViewTitleBadgeWidget extends Disposable {
 		this.label = append(pill, $('span.view-title-badge-label'));
 		this.hover = this._register(hoverService.setupManagedHover(getDefaultHoverDelegate('mouse'), pill, ''));
 
-		this._register(activityService.onDidChangeViewTitleBadge(id => {
-			if (id === this.viewId) {
-				this.update();
-			}
-		}));
+		this._register(
+			activityService.onDidChangeViewTitleBadge(id => {
+				if (id === this.viewId) {
+					this.update();
+				}
+			})
+		);
 		this.update();
 	}
 

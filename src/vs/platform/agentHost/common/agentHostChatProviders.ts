@@ -8,20 +8,20 @@ import { createSchema, schemaProperty } from './agentHostSchema.js';
 
 /** Host root config keys for chats of one session using different agents. */
 export const ChatProvidersConfigKey = {
-	Enabled: 'multipleChatProviders.enabled',
+	Enabled: 'multipleChatProviders.enabled'
 } as const;
 
 /** Workbench settings mirrored into {@link ChatProvidersConfigKey}. */
 export const ChatProvidersSettingId = {
-	Enabled: 'chat.agentHost.multipleChatProviders.enabled',
+	Enabled: 'chat.agentHost.multipleChatProviders.enabled'
 } as const;
 
 export const chatProvidersRootConfigSchema = createSchema({
 	[ChatProvidersConfigKey.Enabled]: schemaProperty<boolean>({
 		type: 'boolean',
-		title: localize('multipleChatProviders.config.enabled', "Multiple Chat Providers"),
-		default: false,
-	}),
+		title: localize('multipleChatProviders.config.enabled', 'Multiple Chat Providers'),
+		default: false
+	})
 });
 
 /**

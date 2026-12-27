@@ -29,12 +29,15 @@ suite('IconLabel', () => {
 		const explicitHasFileIcon = !!label.element.querySelector('.monaco-file-icon');
 		label.setLabel('file', undefined, { extraClasses: ['file-icon'] });
 		label.setLabel('plain');
-		assert.deepStrictEqual({
-			reused,
-			explicitHasFileIcon,
-			plainHasFileIcon: !!label.element.querySelector('.monaco-file-icon'),
-			explicitIcon: !!label.element.querySelector('.monaco-icon-label-iconpath'),
-		}, { reused: true, explicitHasFileIcon: false, plainHasFileIcon: false, explicitIcon: false });
+		assert.deepStrictEqual(
+			{
+				reused,
+				explicitHasFileIcon,
+				plainHasFileIcon: !!label.element.querySelector('.monaco-file-icon'),
+				explicitIcon: !!label.element.querySelector('.monaco-icon-label-iconpath')
+			},
+			{ reused: true, explicitHasFileIcon: false, plainHasFileIcon: false, explicitIcon: false }
+		);
 	});
 
 	for (const supportHighlights of [false, true]) {
@@ -46,20 +49,22 @@ suite('IconLabel', () => {
 			const states = [];
 			for (const options of [{ italic: true }, { strikethrough: true }, { bold: true }, {}]) {
 				label.setLabel('filename', 'description', { ...options, suffix: '.ts' });
-				states.push(['.label-name', '.label-suffix', '.label-description'].map(selector => {
-					const style = mainWindow.getComputedStyle(container.querySelector<HTMLElement>(selector)!);
-					return {
-						italic: style.fontStyle === 'italic',
-						strikethrough: style.textDecorationLine === 'line-through',
-						bold: Number(style.fontWeight) >= 600,
-					};
-				}));
+				states.push(
+					['.label-name', '.label-suffix', '.label-description'].map(selector => {
+						const style = mainWindow.getComputedStyle(container.querySelector<HTMLElement>(selector)!);
+						return {
+							italic: style.fontStyle === 'italic',
+							strikethrough: style.textDecorationLine === 'line-through',
+							bold: Number(style.fontWeight) >= 600
+						};
+					})
+				);
 			}
 			assert.deepStrictEqual(states, [
 				Array(3).fill({ italic: true, strikethrough: false, bold: false }),
 				Array(3).fill({ italic: false, strikethrough: true, bold: false }),
 				Array(3).fill({ italic: false, strikethrough: false, bold: true }),
-				Array(3).fill({ italic: false, strikethrough: false, bold: false }),
+				Array(3).fill({ italic: false, strikethrough: false, bold: false })
 			]);
 		});
 	}
@@ -89,11 +94,14 @@ suite('IconLabel', () => {
 		label.setLabel('name', undefined, { iconPath: ThemeIcon.modify(Codicon.loading, 'spin'), iconColor: 'rgb(255, 0, 0)' });
 		const icon = label.element.querySelector<HTMLElement>('.monaco-icon-label-iconpath')!;
 
-		assert.deepStrictEqual({
-			iconSpins: icon.classList.contains('codicon-modifier-spin') && mainWindow.getComputedStyle(icon).animationName,
-			labelSpins: mainWindow.getComputedStyle(label.element).animationName,
-			iconColor: mainWindow.getComputedStyle(icon).color,
-		}, { iconSpins: 'codicon-spin', labelSpins: 'none', iconColor: 'rgb(255, 0, 0)' });
+		assert.deepStrictEqual(
+			{
+				iconSpins: icon.classList.contains('codicon-modifier-spin') && mainWindow.getComputedStyle(icon).animationName,
+				labelSpins: mainWindow.getComputedStyle(label.element).animationName,
+				iconColor: mainWindow.getComputedStyle(icon).color
+			},
+			{ iconSpins: 'codicon-spin', labelSpins: 'none', iconColor: 'rgb(255, 0, 0)' }
+		);
 	});
 
 	test('an icon of its own that shows an image after a theme icon, such as as the label is reused for another editor, keeps nothing of the theme icon', () => {
@@ -106,7 +114,10 @@ suite('IconLabel', () => {
 		label.setLabel('page', undefined, { iconPath: URI.parse('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg"/>') });
 		const icon = label.element.querySelector<HTMLElement>('.monaco-icon-label-iconpath')!;
 
-		assert.deepStrictEqual({ classes: [...icon.classList], animation: mainWindow.getComputedStyle(icon).animationName, image: icon.style.backgroundImage.startsWith('url(') }, { classes: ['monaco-icon-label-iconpath'], animation: 'none', image: true });
+		assert.deepStrictEqual(
+			{ classes: [...icon.classList], animation: mainWindow.getComputedStyle(icon).animationName, image: icon.style.backgroundImage.startsWith('url(') },
+			{ classes: ['monaco-icon-label-iconpath'], animation: 'none', image: true }
+		);
 	});
 
 	test('a spinning icon of its own stands still while motion is reduced', () => {
@@ -128,7 +139,7 @@ suite('IconLabel', () => {
 		const spinner = () => label.element.querySelector<HTMLElement>('.monaco-icon-label-iconpath > .monaco-pixel-spinner');
 		const shown = () => ({
 			spinner: mainWindow.getComputedStyle(spinner()!).display !== 'none',
-			glyph: mainWindow.getComputedStyle(label.element.querySelector('.monaco-icon-label-iconpath')!, '::before').display !== 'none',
+			glyph: mainWindow.getComputedStyle(label.element.querySelector('.monaco-icon-label-iconpath')!, '::before').display !== 'none'
 		});
 
 		label.setLabel('chat', undefined, { iconPath: pixelSpinnerIcon, iconColor: 'rgb(255, 0, 0)' });
@@ -140,23 +151,31 @@ suite('IconLabel', () => {
 		const reducedMotion = shown();
 		label.setLabel('renamed chat', undefined, { iconPath: Codicon.check });
 
-		assert.deepStrictEqual({ spinning, keptSpinner, reducedMotion, spinnerOfAnotherIcon: spinner() }, {
-			spinning: { spinner: true, glyph: false, color: 'rgb(255, 0, 0)' },
-			keptSpinner: true,
-			reducedMotion: { spinner: false, glyph: true },
-			spinnerOfAnotherIcon: null,
-		});
+		assert.deepStrictEqual(
+			{ spinning, keptSpinner, reducedMotion, spinnerOfAnotherIcon: spinner() },
+			{
+				spinning: { spinner: true, glyph: false, color: 'rgb(255, 0, 0)' },
+				keptSpinner: true,
+				reducedMotion: { spinner: false, glyph: true },
+				spinnerOfAnotherIcon: null
+			}
+		);
 	});
 
-	test('under the system\'s reduced-motion preference, the pixel spinner of its icon keeps running where the workbench enables motion, and stands still elsewhere', () => {
+	test(`under the system's reduced-motion preference, the pixel spinner of its icon keeps running where the workbench enables motion, and stands still elsewhere`, () => {
 		// A test cannot set the system preference: the spinner's rules for it apply unconditionally instead.
 		const reducedMotionRules = [...mainWindow.document.styleSheets, ...mainWindow.document.adoptedStyleSheets]
 			.flatMap(sheet => Array.from(sheet.cssRules))
-			.flatMap(rule => rule instanceof CSSImportRule && rule.styleSheet ? Array.from(rule.styleSheet.cssRules) : [rule])
-			.filter((rule): rule is CSSMediaRule => rule instanceof CSSMediaRule && rule.media.mediaText.includes('prefers-reduced-motion') && rule.cssText.includes('.monaco-pixel-spinner-dot'));
+			.flatMap(rule => (rule instanceof CSSImportRule && rule.styleSheet ? Array.from(rule.styleSheet.cssRules) : [rule]))
+			.filter(
+				(rule): rule is CSSMediaRule =>
+					rule instanceof CSSMediaRule &&
+					rule.media.mediaText.includes('prefers-reduced-motion') &&
+					rule.cssText.includes('.monaco-pixel-spinner-dot')
+			);
 		const conditions = reducedMotionRules.map(rule => rule.media.mediaText);
-		disposables.add(toDisposable(() => reducedMotionRules.forEach((rule, index) => rule.media.mediaText = conditions[index])));
-		reducedMotionRules.forEach(rule => rule.media.mediaText = 'all');
+		disposables.add(toDisposable(() => reducedMotionRules.forEach((rule, index) => (rule.media.mediaText = conditions[index]))));
+		reducedMotionRules.forEach(rule => (rule.media.mediaText = 'all'));
 
 		const container = $('.icon-label-test');
 		mainWindow.document.body.appendChild(container);
@@ -169,10 +188,13 @@ suite('IconLabel', () => {
 		const withoutWorkbenchPreference = animation();
 		container.classList.add('monaco-enable-motion');
 
-		assert.deepStrictEqual({ rules: reducedMotionRules.length, withoutWorkbenchPreference, motionEnabled: animation() }, {
-			rules: 1,
-			withoutWorkbenchPreference: 'none',
-			motionEnabled: 'monaco-pixel-spinner-dot-cycle',
-		});
+		assert.deepStrictEqual(
+			{ rules: reducedMotionRules.length, withoutWorkbenchPreference, motionEnabled: animation() },
+			{
+				rules: 1,
+				withoutWorkbenchPreference: 'none',
+				motionEnabled: 'monaco-pixel-spinner-dot-cycle'
+			}
+		);
 	});
 });

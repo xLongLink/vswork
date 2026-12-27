@@ -92,17 +92,30 @@ export function createIssueResourceHover(data: IIssueResourceHoverData): IGitHub
 	const hoverElement = createChatPillHoverElement('sessions-issue-hover', data.density);
 
 	const header = append(hoverElement, $('.sessions-issue-hover-header'));
-	const repositoryLink = appendHoverLink(header, 'sessions-issue-hover-repository', data.repositoryHref, `${data.owner}/${data.repo}`, data.onDidClickRepository);
+	const repositoryLink = appendHoverLink(
+		header,
+		'sessions-issue-hover-repository',
+		data.repositoryHref,
+		`${data.owner}/${data.repo}`,
+		data.onDidClickRepository
+	);
 	const createdAt = getGitHubHoverDate(data.issue.createdAt);
 	if (createdAt) {
-		append(header, $('span.sessions-issue-hover-date', undefined, localize('github.issueHover.createdDate', "on {0}", createdAt)));
+		append(header, $('span.sessions-issue-hover-date', undefined, localize('github.issueHover.createdDate', 'on {0}', createdAt)));
 	}
 
-	const title = data.issue.title || localize('github.issueHover.titleFallback', "Issue #{0}", data.number);
+	const title = data.issue.title || localize('github.issueHover.titleFallback', 'Issue #{0}', data.number);
 	const titleElement = append(hoverElement, $('.sessions-issue-hover-title'));
 	const titleContent = append(titleElement, $('.sessions-issue-hover-title-content'));
 	const titleLayout = appendGitHubHoverTitle(titleContent, title, 'sessions-issue-hover-title-tail');
-	const referenceLink = appendHoverLink(titleLayout.referenceContainer, 'sessions-issue-hover-reference', data.referenceHref, `#${data.number}`, data.onDidClickReference, localize('github.issueHover.reference', "Issue #{0}", data.number));
+	const referenceLink = appendHoverLink(
+		titleLayout.referenceContainer,
+		'sessions-issue-hover-reference',
+		data.referenceHref,
+		`#${data.number}`,
+		data.onDidClickReference,
+		localize('github.issueHover.reference', 'Issue #{0}', data.number)
+	);
 	referenceLink.onfocus = titleLayout.showFullTitle;
 	referenceLink.onblur = titleLayout.showBoundedTitle;
 	titleElement.title = title;
@@ -123,8 +136,8 @@ export function createIssueResourceHover(data: IIssueResourceHoverData): IGitHub
 	const refreshStatus = append(statusRow, $('span.github-reference-refresh-status'));
 	refreshStatus.hidden = true;
 
-	appendDescription(hoverElement, 'sessions-issue-hover', data.issue.body, localize('github.issueHover.bodyFallback', "No description provided."));
-	append(hoverElement, $('.sessions-issue-hover-author', undefined, localize('github.issueHover.author', "@{0} opened this issue", data.issue.author.login)));
+	appendDescription(hoverElement, 'sessions-issue-hover', data.issue.body, localize('github.issueHover.bodyFallback', 'No description provided.'));
+	append(hoverElement, $('.sessions-issue-hover-author', undefined, localize('github.issueHover.author', '@{0} opened this issue', data.issue.author.login)));
 	return { element: hoverElement, tabbableElements: [repositoryLink, referenceLink], statusRow, refreshStatus, liveElements: [statusRow] };
 }
 
@@ -132,17 +145,30 @@ export function createPullRequestResourceHover(data: IPullRequestResourceHoverDa
 	const hoverElement = createChatPillHoverElement('sessions-pr-hover', data.density);
 
 	const header = append(hoverElement, $('.sessions-pr-hover-header'));
-	const repositoryLink = appendHoverLink(header, 'sessions-pr-hover-repository', data.repositoryHref, `${data.owner}/${data.repo}`, data.onDidClickRepository);
+	const repositoryLink = appendHoverLink(
+		header,
+		'sessions-pr-hover-repository',
+		data.repositoryHref,
+		`${data.owner}/${data.repo}`,
+		data.onDidClickRepository
+	);
 	const createdAt = getGitHubHoverDate(data.pullRequest.createdAt);
 	if (createdAt) {
-		append(header, $('span.sessions-pr-hover-date', undefined, localize('github.pullRequestHover.createdDate', "on {0}", createdAt)));
+		append(header, $('span.sessions-pr-hover-date', undefined, localize('github.pullRequestHover.createdDate', 'on {0}', createdAt)));
 	}
 
-	const title = data.pullRequest.title || localize('github.pullRequestHover.titleFallback', "Pull Request #{0}", data.number);
+	const title = data.pullRequest.title || localize('github.pullRequestHover.titleFallback', 'Pull Request #{0}', data.number);
 	const titleElement = append(hoverElement, $('.sessions-pr-hover-title'));
 	const titleContent = append(titleElement, $('.sessions-pr-hover-title-content'));
 	const titleLayout = appendGitHubHoverTitle(titleContent, title, 'sessions-pr-hover-title-tail');
-	const referenceLink = appendHoverLink(titleLayout.referenceContainer, 'sessions-pr-hover-reference', data.referenceHref, `#${data.number}`, data.onDidClickReference, localize('github.pullRequestHover.reference', "Pull Request #{0}", data.number));
+	const referenceLink = appendHoverLink(
+		titleLayout.referenceContainer,
+		'sessions-pr-hover-reference',
+		data.referenceHref,
+		`#${data.number}`,
+		data.onDidClickReference,
+		localize('github.pullRequestHover.reference', 'Pull Request #{0}', data.number)
+	);
 	referenceLink.onfocus = titleLayout.showFullTitle;
 	referenceLink.onblur = titleLayout.showBoundedTitle;
 	titleElement.title = title;
@@ -164,20 +190,33 @@ export function createPullRequestResourceHover(data: IPullRequestResourceHoverDa
 	const refreshStatus = append(statusRow, $('span.github-reference-refresh-status'));
 	refreshStatus.hidden = true;
 
-	appendDescription(hoverElement, 'sessions-pr-hover', data.pullRequest.body, localize('github.pullRequestHover.bodyFallback', "No description provided."));
+	appendDescription(hoverElement, 'sessions-pr-hover', data.pullRequest.body, localize('github.pullRequestHover.bodyFallback', 'No description provided.'));
 	const branchRow = append(hoverElement, $('.sessions-pr-hover-branches'));
-	const baseBranch = appendBranchPill(branchRow, data.pullRequest.baseRef || localize('github.pullRequestHover.baseFallback', "target"), 'base', data.onDidClickBaseBranch);
+	const baseBranch = appendBranchPill(
+		branchRow,
+		data.pullRequest.baseRef || localize('github.pullRequestHover.baseFallback', 'target'),
+		'base',
+		data.onDidClickBaseBranch
+	);
 	const branchArrow = append(branchRow, $('span.sessions-pr-hover-branch-arrow', undefined, '\u2190'));
 	branchArrow.setAttribute('aria-hidden', 'true');
-	const headBranch = appendBranchPill(branchRow, data.pullRequest.headRef || localize('github.pullRequestHover.headFallback', "source"), 'head', data.onDidClickHeadBranch);
-	append(hoverElement, $('.sessions-pr-hover-author', undefined, localize('github.pullRequestHover.author', "@{0} opened this pull request", data.pullRequest.author.login)));
+	const headBranch = appendBranchPill(
+		branchRow,
+		data.pullRequest.headRef || localize('github.pullRequestHover.headFallback', 'source'),
+		'head',
+		data.onDidClickHeadBranch
+	);
+	append(
+		hoverElement,
+		$('.sessions-pr-hover-author', undefined, localize('github.pullRequestHover.author', '@{0} opened this pull request', data.pullRequest.author.login))
+	);
 
 	return {
 		element: hoverElement,
 		tabbableElements: [repositoryLink, referenceLink, ...(baseBranch ? [baseBranch] : []), ...(headBranch ? [headBranch] : [])],
 		statusRow,
 		refreshStatus,
-		liveElements: [statusRow],
+		liveElements: [statusRow]
 	};
 }
 
@@ -185,10 +224,16 @@ export function createCommitResourceHover(data: ICommitResourceHoverData): IGitH
 	const hoverElement = createChatPillHoverElement('sessions-commit-hover', data.density);
 
 	const header = append(hoverElement, $('.sessions-commit-hover-header'));
-	const repositoryLink = appendHoverLink(header, 'sessions-commit-hover-repository', data.repositoryHref, `${data.owner}/${data.repo}`, data.onDidClickRepository);
+	const repositoryLink = appendHoverLink(
+		header,
+		'sessions-commit-hover-repository',
+		data.repositoryHref,
+		`${data.owner}/${data.repo}`,
+		data.onDidClickRepository
+	);
 	const committedAt = getGitHubHoverDate(data.commit.committedAt);
 	if (committedAt) {
-		append(header, $('span.sessions-commit-hover-date', undefined, localize('github.commitHover.committedDate', "on {0}", committedAt)));
+		append(header, $('span.sessions-commit-hover-date', undefined, localize('github.commitHover.committedDate', 'on {0}', committedAt)));
 	}
 
 	const [headline, ...descriptionLines] = data.commit.message.split(/\r?\n/);
@@ -197,40 +242,61 @@ export function createCommitResourceHover(data: ICommitResourceHoverData): IGitH
 	const titleContent = append(titleElement, $('.sessions-commit-hover-title-content'));
 	const titleLayout = appendGitHubHoverTitle(titleContent, title, 'sessions-commit-hover-title-tail');
 	const shortSha = data.commit.sha.slice(0, 12);
-	const referenceLink = appendHoverLink(titleLayout.referenceContainer, 'sessions-commit-hover-reference', data.referenceHref, `@${shortSha}`, data.onDidClickReference, localize('github.commitHover.reference', "Commit {0}", shortSha));
+	const referenceLink = appendHoverLink(
+		titleLayout.referenceContainer,
+		'sessions-commit-hover-reference',
+		data.referenceHref,
+		`@${shortSha}`,
+		data.onDidClickReference,
+		localize('github.commitHover.reference', 'Commit {0}', shortSha)
+	);
 	referenceLink.onfocus = titleLayout.showFullTitle;
 	referenceLink.onblur = titleLayout.showBoundedTitle;
 	titleElement.title = title;
 
-	appendDescription(hoverElement, 'sessions-commit-hover', descriptionLines.join('\n').trim(), localize('github.commitHover.bodyFallback', "No additional commit message."));
-	append(hoverElement, $('.sessions-commit-hover-author', undefined, localize('github.commitHover.author', "@{0} committed this change", data.commit.author.login)));
+	appendDescription(
+		hoverElement,
+		'sessions-commit-hover',
+		descriptionLines.join('\n').trim(),
+		localize('github.commitHover.bodyFallback', 'No additional commit message.')
+	);
+	append(
+		hoverElement,
+		$('.sessions-commit-hover-author', undefined, localize('github.commitHover.author', '@{0} committed this change', data.commit.author.login))
+	);
 	return { element: hoverElement, tabbableElements: [repositoryLink, referenceLink] };
 }
 
-export function getIssueResourceStatus(issue: IGitHubIssueHoverModel): { readonly kind: 'open' | 'closed' | 'notPlanned' | 'duplicate'; readonly label: string } {
+export function getIssueResourceStatus(issue: IGitHubIssueHoverModel): {
+	readonly kind: 'open' | 'closed' | 'notPlanned' | 'duplicate';
+	readonly label: string;
+} {
 	if (issue.state === 'open') {
-		return { kind: 'open', label: localize('github.issueHover.open', "Open") };
+		return { kind: 'open', label: localize('github.issueHover.open', 'Open') };
 	}
 	if (issue.stateReason === 'duplicate') {
-		return { kind: 'duplicate', label: localize('github.issueHover.duplicate', "Duplicate") };
+		return { kind: 'duplicate', label: localize('github.issueHover.duplicate', 'Duplicate') };
 	}
 	if (issue.stateReason === 'not_planned') {
-		return { kind: 'notPlanned', label: localize('github.issueHover.notPlanned', "Not planned") };
+		return { kind: 'notPlanned', label: localize('github.issueHover.notPlanned', 'Not planned') };
 	}
-	return { kind: 'closed', label: localize('github.issueHover.closed', "Closed") };
+	return { kind: 'closed', label: localize('github.issueHover.closed', 'Closed') };
 }
 
-export function getPullRequestResourceStatus(pullRequest: IGitHubPullRequestHoverModel): { readonly kind: 'open' | 'closed' | 'merged' | 'draft'; readonly label: string } {
+export function getPullRequestResourceStatus(pullRequest: IGitHubPullRequestHoverModel): {
+	readonly kind: 'open' | 'closed' | 'merged' | 'draft';
+	readonly label: string;
+} {
 	if (pullRequest.state === 'merged') {
-		return { kind: 'merged', label: localize('github.pullRequestHover.merged', "Merged") };
+		return { kind: 'merged', label: localize('github.pullRequestHover.merged', 'Merged') };
 	}
 	if (pullRequest.state === 'closed') {
-		return { kind: 'closed', label: localize('github.pullRequestHover.closed', "Closed") };
+		return { kind: 'closed', label: localize('github.pullRequestHover.closed', 'Closed') };
 	}
 	if (pullRequest.isDraft) {
-		return { kind: 'draft', label: localize('github.pullRequestHover.draft', "Draft") };
+		return { kind: 'draft', label: localize('github.pullRequestHover.draft', 'Draft') };
 	}
-	return { kind: 'open', label: localize('github.pullRequestHover.open', "Open") };
+	return { kind: 'open', label: localize('github.pullRequestHover.open', 'Open') };
 }
 
 export function getPullRequestChecksStatusLabel(pullRequest: IGitHubPullRequestHoverModel, checksStatus: GitHubChecksStatus | undefined): string | undefined {
@@ -268,11 +334,14 @@ export function appendGitHubHoverTitle(container: HTMLElement, title: string, ta
 	referenceContainer.append(trailingText);
 	return {
 		referenceContainer,
-		showFullTitle: () => { leadingText.nodeValue = title; trailingText.nodeValue = '\u00a0'; },
+		showFullTitle: () => {
+			leadingText.nodeValue = title;
+			trailingText.nodeValue = '\u00a0';
+		},
 		showBoundedTitle: () => {
 			leadingText.nodeValue = titleParts.leading;
 			trailingText.nodeValue = titleParts.trailing === undefined ? '\u00a0' : `${titleParts.trailing}\u00a0`;
-		},
+		}
 	};
 }
 
@@ -284,7 +353,14 @@ export function getGitHubHoverDate(value: string | undefined): string | undefine
 	return Number.isNaN(date.getTime()) ? undefined : githubHoverDateFormatter.value.format(date);
 }
 
-function appendHoverLink(container: HTMLElement, className: string, href: string, label: string, onDidClick: (() => void) | undefined, ariaLabel?: string): HTMLAnchorElement {
+function appendHoverLink(
+	container: HTMLElement,
+	className: string,
+	href: string,
+	label: string,
+	onDidClick: (() => void) | undefined,
+	ariaLabel?: string
+): HTMLAnchorElement {
 	const link = document.createElement('a');
 	link.className = className;
 	link.href = href;
@@ -321,14 +397,20 @@ function appendChecksStatus(container: HTMLElement, pullRequest: IGitHubPullRequ
 	append(checksElement, $('span.sessions-pr-hover-checks-label', undefined, status.label));
 }
 
-function getPullRequestChecksStatus(pullRequest: IGitHubPullRequestHoverModel, checksStatus: GitHubChecksStatus | undefined): { readonly kind: 'pending' | 'success' | 'failure'; readonly label: string; readonly icon: ThemeIcon } | undefined {
+function getPullRequestChecksStatus(
+	pullRequest: IGitHubPullRequestHoverModel,
+	checksStatus: GitHubChecksStatus | undefined
+): { readonly kind: 'pending' | 'success' | 'failure'; readonly label: string; readonly icon: ThemeIcon } | undefined {
 	if (pullRequest.state !== 'open' || !checksStatus || checksStatus === 'neutral') {
 		return undefined;
 	}
 	switch (checksStatus) {
-		case 'pending': return { kind: 'pending', label: localize('github.pullRequestHover.checksPending', "Checks pending"), icon: Codicon.circleFilledCompact };
-		case 'failure': return { kind: 'failure', label: localize('github.pullRequestHover.checksFailed', "Checks failed"), icon: Codicon.errorCompact };
-		case 'success': return { kind: 'success', label: localize('github.pullRequestHover.checksPassed', "Checks passed"), icon: Codicon.passFilledCompact };
+		case 'pending':
+			return { kind: 'pending', label: localize('github.pullRequestHover.checksPending', 'Checks pending'), icon: Codicon.circleFilledCompact };
+		case 'failure':
+			return { kind: 'failure', label: localize('github.pullRequestHover.checksFailed', 'Checks failed'), icon: Codicon.errorCompact };
+		case 'success':
+			return { kind: 'success', label: localize('github.pullRequestHover.checksPassed', 'Checks passed'), icon: Codicon.passFilledCompact };
 	}
 }
 
@@ -338,9 +420,12 @@ function appendBranchPill(container: HTMLElement, label: string, kind: 'base' | 
 	element.textContent = label;
 	element.title = label;
 	if (onDidClick) {
-		element.setAttribute('aria-label', kind === 'base'
-			? localize('github.pullRequestHover.copyBaseBranch', "Copy Base Branch {0}", label)
-			: localize('github.pullRequestHover.copyHeadBranch', "Copy Head Branch {0}", label));
+		element.setAttribute(
+			'aria-label',
+			kind === 'base'
+				? localize('github.pullRequestHover.copyBaseBranch', 'Copy Base Branch {0}', label)
+				: localize('github.pullRequestHover.copyHeadBranch', 'Copy Head Branch {0}', label)
+		);
 		element.onclick = event => {
 			event.preventDefault();
 			event.stopPropagation();
@@ -353,5 +438,10 @@ function appendBranchPill(container: HTMLElement, label: string, kind: 'base' | 
 
 function truncateGitHubHoverText(value: string, maxLength: number): string {
 	const characters = Array.from(value);
-	return characters.length <= maxLength ? value : `${characters.slice(0, maxLength - 1).join('').trimEnd()}…`;
+	return characters.length <= maxLength
+		? value
+		: `${characters
+				.slice(0, maxLength - 1)
+				.join('')
+				.trimEnd()}…`;
 }

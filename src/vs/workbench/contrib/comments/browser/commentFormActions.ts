@@ -27,8 +27,8 @@ export class CommentFormActions implements IDisposable {
 		private container: HTMLElement,
 		private actionHandler: (action: IAction) => void,
 		private readonly maxActions?: number,
-		private readonly supportDropdowns?: boolean,
-	) { }
+		private readonly supportDropdowns?: boolean
+	) {}
 
 	setActions(menu: IMenu, hasOnlySecondaryActions: boolean = false, additionalActions: readonly IAction[] = []) {
 		this._toDispose.clear();
@@ -38,9 +38,7 @@ export class CommentFormActions implements IDisposable {
 		this._actionButtons.clear();
 
 		const menuGroups = menu.getActions({ shouldForwardArgs: true });
-		const groups = additionalActions.length > 0
-			? [['', [...additionalActions]] as [string, IAction[]], ...menuGroups]
-			: menuGroups;
+		const groups = additionalActions.length > 0 ? [['', [...additionalActions]] as [string, IAction[]], ...menuGroups] : menuGroups;
 		this._actions = additionalActions.length > 0 ? [...additionalActions] : [];
 		let isPrimary: boolean = !hasOnlySecondaryActions;
 		for (const [, actions] of groups) {
@@ -56,20 +54,24 @@ export class CommentFormActions implements IDisposable {
 				}
 				const title = keybinding ? `${action.label} (${keybinding})` : action.label;
 				const actionHandler = this.actionHandler;
-				const button = dropDownActions.length ? new ButtonWithDropdown(this.container, {
-					contextMenuProvider: this.contextMenuService,
-					actions: dropDownActions,
-					actionRunner: this._toDispose.add(new class extends ActionRunner {
-						protected override async runAction(action: IAction, context?: unknown): Promise<void> {
-							return actionHandler(action);
-						}
-					}),
-					secondary: !isPrimary,
-					title,
-					addPrimaryActionToDropdown: false,
-					small: true,
-					...defaultButtonStyles
-				}) : new Button(this.container, { secondary: !isPrimary, title, small: true, ...defaultButtonStyles });
+				const button = dropDownActions.length
+					? new ButtonWithDropdown(this.container, {
+							contextMenuProvider: this.contextMenuService,
+							actions: dropDownActions,
+							actionRunner: this._toDispose.add(
+								new (class extends ActionRunner {
+									protected override async runAction(action: IAction, context?: unknown): Promise<void> {
+										return actionHandler(action);
+									}
+								})()
+							),
+							secondary: !isPrimary,
+							title,
+							addPrimaryActionToDropdown: false,
+							small: true,
+							...defaultButtonStyles
+						})
+					: new Button(this.container, { secondary: !isPrimary, title, small: true, ...defaultButtonStyles });
 
 				isPrimary = false;
 				this._buttonElements.push(button.element);
@@ -80,7 +82,7 @@ export class CommentFormActions implements IDisposable {
 
 				button.enabled = this._isEnabled && action.enabled;
 				button.label = action.label;
-				if ((this.maxActions !== undefined) && (this._buttonElements.length >= this.maxActions)) {
+				if (this.maxActions !== undefined && this._buttonElements.length >= this.maxActions) {
 					console.warn(`An extension has contributed more than the allowable number of actions to a comments menu.`);
 					return;
 				}

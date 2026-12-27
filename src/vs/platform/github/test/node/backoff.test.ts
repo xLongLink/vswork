@@ -10,7 +10,6 @@ import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/c
 import { BackoffGate, BackoffPolicy } from '../../common/backoff.js';
 import { FakeScheduler } from './fakeScheduler.js';
 
-
 const policy: BackoffPolicy = { immediateRetries: 0, base: 10, maximum: 40, jitter: 0, decay: 100 };
 
 suite('BackoffGate', () => {
@@ -36,9 +35,15 @@ suite('BackoffGate', () => {
 		const due = scheduler.nextDueTime;
 		scheduler.advanceBy(10);
 		await retry;
-		assert.deepStrictEqual({ released, ready, due, timers: scheduler.pendingCount }, {
-			released: [true, true], ready: false, due: 10, timers: 0,
-		});
+		assert.deepStrictEqual(
+			{ released, ready, due, timers: scheduler.pendingCount },
+			{
+				released: [true, true],
+				ready: false,
+				due: 10,
+				timers: 0
+			}
+		);
 	});
 
 	for (const stop of ['cancel', 'dispose'] as const) {
@@ -47,8 +52,9 @@ suite('BackoffGate', () => {
 			const controller = store.add(new CancellationTokenSource());
 			gate.fail('subject');
 			const pending = gate.wait('subject', controller.token);
-			const rejected = assert.rejects(pending, error => stop === 'cancel'
-				? isCancellationError(error) : error instanceof Error && error.message.includes('disposed'));
+			const rejected = assert.rejects(pending, error =>
+				stop === 'cancel' ? isCancellationError(error) : error instanceof Error && error.message.includes('disposed')
+			);
 			if (stop === 'cancel') {
 				controller.cancel();
 			} else {
@@ -83,15 +89,22 @@ suite('BackoffGate', () => {
 		const gate = store.add(new BackoffGate('test', { ...policy, immediateRetries: 1 }, scheduler));
 		gate.fail('subject', 120_000);
 		let released = false;
-		const pending = gate.wait('subject', CancellationToken.None).then(() => { released = true; });
+		const pending = gate.wait('subject', CancellationToken.None).then(() => {
+			released = true;
+		});
 		scheduler.advanceBy(119_999);
 		await Promise.resolve();
 		const beforeDeadline = released;
 		scheduler.advanceBy(1);
 		await pending;
-		assert.deepStrictEqual({ beforeDeadline, released, timers: scheduler.pendingCount }, {
-			beforeDeadline: false, released: true, timers: 0,
-		});
+		assert.deepStrictEqual(
+			{ beforeDeadline, released, timers: scheduler.pendingCount },
+			{
+				beforeDeadline: false,
+				released: true,
+				timers: 0
+			}
+		);
 	});
 
 	test('an additional failure extends an existing wait', async () => {

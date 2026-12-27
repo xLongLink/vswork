@@ -50,8 +50,7 @@ export async function provideSourceControlHistoryItemMessageLinks(
 	message: string
 ): Promise<string | undefined> {
 	for (const provider of registry.getSourceControlHistoryItemDetailsProviders()) {
-		const result = await provider.provideMessageLinks(
-			new ApiRepository(repository), message);
+		const result = await provider.provideMessageLinks(new ApiRepository(repository), message);
 
 		if (result) {
 			return result;

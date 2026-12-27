@@ -48,7 +48,7 @@ class AgentHostFileSystemService extends Disposable implements IAgentHostFileSys
 		@ILabelService labelService: ILabelService,
 		@ISearchService searchService: ISearchService,
 		@IInstantiationService instantiationService: IInstantiationService,
-		@IBrowserResourceService browserResourceService: IBrowserResourceService,
+		@IBrowserResourceService browserResourceService: IBrowserResourceService
 	) {
 		super();
 

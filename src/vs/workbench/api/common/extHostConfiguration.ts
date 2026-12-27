@@ -9,7 +9,12 @@ import type * as vscode from 'vscode';
 import { ExtHostWorkspace, IExtHostWorkspace } from './extHostWorkspace.js';
 import { ExtHostConfigurationShape, MainThreadConfigurationShape, IConfigurationInitData, MainContext } from './extHost.protocol.js';
 import { ConfigurationTarget as ExtHostConfigurationTarget } from './extHostTypes.js';
-import { ConfigurationTarget, IConfigurationChange, IConfigurationData, IConfigurationOverrides } from '../../../platform/configuration/common/configuration.js';
+import {
+	ConfigurationTarget,
+	IConfigurationChange,
+	IConfigurationData,
+	IConfigurationOverrides
+} from '../../../platform/configuration/common/configuration.js';
 import { Configuration, ConfigurationChangeEvent } from '../../../platform/configuration/common/configurationModels.js';
 import { ConfigurationScope, OVERRIDE_PROPERTY_REGEX } from '../../../platform/configuration/common/configurationRegistry.js';
 import { isObject } from '../../../base/common/types.js';
@@ -58,24 +63,30 @@ function isUri(thing: unknown): thing is vscode.Uri {
 }
 
 function isResourceLanguage(thing: unknown): thing is { uri: URI; languageId: string } {
-	return isObject(thing)
-		&& (thing as Record<string, unknown>).uri instanceof URI
-		&& !!(thing as Record<string, unknown>).languageId
-		&& typeof (thing as Record<string, unknown>).languageId === 'string';
+	return (
+		isObject(thing) &&
+		(thing as Record<string, unknown>).uri instanceof URI &&
+		!!(thing as Record<string, unknown>).languageId &&
+		typeof (thing as Record<string, unknown>).languageId === 'string'
+	);
 }
 
 function isLanguage(thing: unknown): thing is { languageId: string } {
-	return isObject(thing)
-		&& !(thing as Record<string, unknown>).uri
-		&& !!(thing as Record<string, unknown>).languageId
-		&& typeof (thing as Record<string, unknown>).languageId === 'string';
+	return (
+		isObject(thing) &&
+		!(thing as Record<string, unknown>).uri &&
+		!!(thing as Record<string, unknown>).languageId &&
+		typeof (thing as Record<string, unknown>).languageId === 'string'
+	);
 }
 
 function isWorkspaceFolder(thing: unknown): thing is vscode.WorkspaceFolder {
-	return isObject(thing)
-		&& (thing as Record<string, unknown>).uri instanceof URI
-		&& (!(thing as Record<string, unknown>).name || typeof (thing as Record<string, unknown>).name === 'string')
-		&& (!(thing as Record<string, unknown>).index || typeof (thing as Record<string, unknown>).index === 'number');
+	return (
+		isObject(thing) &&
+		(thing as Record<string, unknown>).uri instanceof URI &&
+		(!(thing as Record<string, unknown>).name || typeof (thing as Record<string, unknown>).name === 'string') &&
+		(!(thing as Record<string, unknown>).index || typeof (thing as Record<string, unknown>).index === 'number')
+	);
 }
 
 function scopeToOverrides(scope: vscode.ConfigurationScope | undefined | null): IConfigurationOverrides | undefined {
@@ -98,7 +109,6 @@ function scopeToOverrides(scope: vscode.ConfigurationScope | undefined | null): 
 }
 
 export class ExtHostConfiguration implements ExtHostConfigurationShape {
-
 	readonly _serviceBrand: undefined;
 
 	private readonly _proxy: MainThreadConfigurationShape;
@@ -110,7 +120,7 @@ export class ExtHostConfiguration implements ExtHostConfigurationShape {
 	constructor(
 		@IExtHostRpcService extHostRpc: IExtHostRpcService,
 		@IExtHostWorkspace extHostWorkspace: IExtHostWorkspace,
-		@ILogService logService: ILogService,
+		@ILogService logService: ILogService
 	) {
 		this._proxy = extHostRpc.getProxy(MainContext.MainThreadConfiguration);
 		this._extHostWorkspace = extHostWorkspace;
@@ -137,7 +147,6 @@ export class ExtHostConfiguration implements ExtHostConfigurationShape {
 }
 
 export class ExtHostConfigProvider {
-
 	private readonly _onDidChangeConfiguration = new Emitter<vscode.ConfigurationChangeEvent>();
 	private readonly _proxy: MainThreadConfigurationShape;
 	private readonly _extHostWorkspace: ExtHostWorkspace;
@@ -181,9 +190,12 @@ export class ExtHostConfigProvider {
 			}
 
 			switch (arg) {
-				case ExtHostConfigurationTarget.Global: return ConfigurationTarget.USER;
-				case ExtHostConfigurationTarget.Workspace: return ConfigurationTarget.WORKSPACE;
-				case ExtHostConfigurationTarget.WorkspaceFolder: return ConfigurationTarget.WORKSPACE_FOLDER;
+				case ExtHostConfigurationTarget.Global:
+					return ConfigurationTarget.USER;
+				case ExtHostConfigurationTarget.Workspace:
+					return ConfigurationTarget.WORKSPACE;
+				case ExtHostConfigurationTarget.WorkspaceFolder:
+					return ConfigurationTarget.WORKSPACE_FOLDER;
 			}
 		}
 
@@ -299,16 +311,25 @@ export class ExtHostConfigProvider {
 
 	private _toReadonlyValue(result: unknown): unknown {
 		const readonlyProxy = (target: unknown): unknown => {
-			return isObject(target) ?
-				new Proxy(target, {
-					get: (target: Record<string, unknown>, property: PropertyKey) => readonlyProxy((target as Record<PropertyKey, unknown>)[property]),
-					set: (_target: Record<string, unknown>, property: PropertyKey, _value: unknown) => { throw new Error(`TypeError: Cannot assign to read only property '${String(property)}' of object`); },
-					deleteProperty: (_target: Record<string, unknown>, property: PropertyKey) => { throw new Error(`TypeError: Cannot delete read only property '${String(property)}' of object`); },
-					defineProperty: (_target: Record<string, unknown>, property: PropertyKey) => { throw new Error(`TypeError: Cannot define property '${String(property)}' for a readonly object`); },
-					setPrototypeOf: (_target: unknown) => { throw new Error(`TypeError: Cannot set prototype for a readonly object`); },
-					isExtensible: () => false,
-					preventExtensions: () => true
-				}) : target;
+			return isObject(target)
+				? new Proxy(target, {
+						get: (target: Record<string, unknown>, property: PropertyKey) => readonlyProxy((target as Record<PropertyKey, unknown>)[property]),
+						set: (_target: Record<string, unknown>, property: PropertyKey, _value: unknown) => {
+							throw new Error(`TypeError: Cannot assign to read only property '${String(property)}' of object`);
+						},
+						deleteProperty: (_target: Record<string, unknown>, property: PropertyKey) => {
+							throw new Error(`TypeError: Cannot delete read only property '${String(property)}' of object`);
+						},
+						defineProperty: (_target: Record<string, unknown>, property: PropertyKey) => {
+							throw new Error(`TypeError: Cannot define property '${String(property)}' for a readonly object`);
+						},
+						setPrototypeOf: (_target: unknown) => {
+							throw new Error(`TypeError: Cannot set prototype for a readonly object`);
+						},
+						isExtensible: () => false,
+						preventExtensions: () => true
+					})
+				: target;
 		};
 		return readonlyProxy(result);
 	}
@@ -318,19 +339,26 @@ export class ExtHostConfigProvider {
 		const extensionIdText = extensionId ? `[${extensionId.value}] ` : '';
 		if (ConfigurationScope.RESOURCE === scope) {
 			if (typeof overrides?.resource === 'undefined') {
-				this._logService.warn(`${extensionIdText}Accessing a resource scoped configuration without providing a resource is not expected. To get the effective value for '${key}', provide the URI of a resource or 'null' for any resource.`);
+				this._logService.warn(
+					`${extensionIdText}Accessing a resource scoped configuration without providing a resource is not expected. To get the effective value for '${key}', provide the URI of a resource or 'null' for any resource.`
+				);
 			}
 			return;
 		}
 		if (ConfigurationScope.WINDOW === scope) {
 			if (overrides?.resource) {
-				this._logService.warn(`${extensionIdText}Accessing a window scoped configuration for a resource is not expected. To associate '${key}' to a resource, define its scope to 'resource' in configuration contributions in 'package.json'.`);
+				this._logService.warn(
+					`${extensionIdText}Accessing a window scoped configuration for a resource is not expected. To associate '${key}' to a resource, define its scope to 'resource' in configuration contributions in 'package.json'.`
+				);
 			}
 			return;
 		}
 	}
 
-	private _toConfigurationChangeEvent(change: IConfigurationChange, previous: { data: IConfigurationData; workspace: Workspace | undefined }): vscode.ConfigurationChangeEvent {
+	private _toConfigurationChangeEvent(
+		change: IConfigurationChange,
+		previous: { data: IConfigurationData; workspace: Workspace | undefined }
+	): vscode.ConfigurationChangeEvent {
 		const event = new ConfigurationChangeEvent(change, previous, this._configuration, this._extHostWorkspace.workspace, this._logService);
 		return Object.freeze({
 			affectsConfiguration: (section: string, scope?: vscode.ConfigurationScope) => event.affectsConfiguration(section, scopeToOverrides(scope))
@@ -338,10 +366,12 @@ export class ExtHostConfigProvider {
 	}
 
 	private _toMap(scopes: [string, ConfigurationScope | undefined][]): Map<string, ConfigurationScope | undefined> {
-		return scopes.reduce((result, scope) => { result.set(scope[0], scope[1]); return result; }, new Map<string, ConfigurationScope | undefined>());
+		return scopes.reduce((result, scope) => {
+			result.set(scope[0], scope[1]);
+			return result;
+		}, new Map<string, ConfigurationScope | undefined>());
 	}
-
 }
 
 export const IExtHostConfiguration = createDecorator<IExtHostConfiguration>('IExtHostConfiguration');
-export interface IExtHostConfiguration extends ExtHostConfiguration { }
+export interface IExtHostConfiguration extends ExtHostConfiguration {}

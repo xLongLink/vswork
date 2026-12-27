@@ -53,11 +53,17 @@ suite('ChatAccessibilityProvider', () => {
 
 	test('distinguishes unsent drafts, with their warning, and assistant steers', () => {
 		const request = upcastPartial<IChatRequestViewModel>({ message: { text: 'Run tests', parts: [] }, messageText: 'Run tests', variables: [] });
-		const draft = upcastPartial<IChatSuggestedRequestViewModel>({ kind: 'suggestedRequest', text: 'Run tests', label: 'Suggested', warning: 'Review first' });
+		const draft = upcastPartial<IChatSuggestedRequestViewModel>({
+			kind: 'suggestedRequest',
+			text: 'Run tests',
+			label: 'Suggested',
+			warning: 'Review first'
+		});
 		const steer = upcastPartial<IChatRequestViewModel>({ ...request, agentHostMetadata: withNextActionPredictionSteer(undefined) });
-		assert.deepStrictEqual([provider.getAriaLabel(request), provider.getAriaLabel(draft), provider.getAriaLabel(steer)], [
-			'Run tests', 'Suggested draft, not sent: Run tests, Review first', 'Steered by your assistant: Run tests',
-		]);
+		assert.deepStrictEqual(
+			[provider.getAriaLabel(request), provider.getAriaLabel(draft), provider.getAriaLabel(steer)],
+			['Run tests', 'Suggested draft, not sent: Run tests, Review first', 'Steered by your assistant: Run tests']
+		);
 	});
 
 	teardown(() => {
@@ -65,7 +71,7 @@ suite('ChatAccessibilityProvider', () => {
 	});
 
 	function createViewModel(response: Response): IChatResponseViewModel {
-		return upcastPartial<IChatResponseViewModel>({ response, setVote: () => { } });
+		return upcastPartial<IChatResponseViewModel>({ response, setVote: () => {} });
 	}
 
 	for (const { name, content, labels } of [
@@ -75,13 +81,33 @@ suite('ChatAccessibilityProvider', () => {
 		{ name: 'one table', content: table, labels: [`1 table  ${table}`, `1 table ${table} ${hint}`] },
 		{ name: 'multiple tables', content: `${table}\n\n${table}`, labels: [`2 tables  ${table}\n\n${table}`, `2 tables ${table}\n\n${table} ${hint}`] },
 		{ name: 'one code block', content: code, labels: [`1 code block:  ${code}`, `1 code block:  ${code}${hint}`] },
-		{ name: 'multiple code blocks', content: `${code}\n\n${code}`, labels: [`2 code blocks:  ${code}\n\n${code}`, ` code blocks: 2${code}\n\n${code} ${hint}`] },
+		{
+			name: 'multiple code blocks',
+			content: `${code}\n\n${code}`,
+			labels: [`2 code blocks:  ${code}\n\n${code}`, ` code blocks: 2${code}\n\n${code} ${hint}`]
+		},
 		{ name: 'one table and code block', content: mixed, labels: [`1 code block: 1 table  ${mixed}`, `1 code block: 1 table  ${mixed}${hint}`] },
-		{ name: 'multiple tables and code blocks', content: multiple, labels: [`2 code blocks: 2 tables  ${multiple}`, `2 tables  code blocks: 2${multiple} ${hint}`] },
+		{
+			name: 'multiple tables and code blocks',
+			content: multiple,
+			labels: [`2 code blocks: 2 tables  ${multiple}`, `2 tables  code blocks: 2${multiple} ${hint}`]
+		},
 		{ name: 'nested table and code block', content: nested, labels: [` ${nested}`, `${nested} ${hint}`] },
-		{ name: 'table inside a code block', content: `\`\`\`md\n${table}\n\`\`\``, labels: [`1 code block:  \`\`\`md\n${table}\n\`\`\``, `1 code block:  \`\`\`md\n${table}\n\`\`\`${hint}`] },
-		{ name: 'unfinished code block', content: '```ts\nconst answer', labels: ['1 code block:  ```ts\nconst answer', `1 code block:  \`\`\`ts\nconst answer${hint}`] },
-		{ name: 'indented code block', content: '    const answer = 42;', labels: ['1 code block:      const answer = 42;', `1 code block:      const answer = 42;${hint}`] },
+		{
+			name: 'table inside a code block',
+			content: `\`\`\`md\n${table}\n\`\`\``,
+			labels: [`1 code block:  \`\`\`md\n${table}\n\`\`\``, `1 code block:  \`\`\`md\n${table}\n\`\`\`${hint}`]
+		},
+		{
+			name: 'unfinished code block',
+			content: '```ts\nconst answer',
+			labels: ['1 code block:  ```ts\nconst answer', `1 code block:  \`\`\`ts\nconst answer${hint}`]
+		},
+		{
+			name: 'indented code block',
+			content: '    const answer = 42;',
+			labels: ['1 code block:      const answer = 42;', `1 code block:      const answer = 42;${hint}`]
+		}
 	]) {
 		test(`preserves labels for ${name} with and without the accessibility hint`, () => {
 			const response = store.add(new Response(new MarkdownString(content)));
@@ -96,25 +122,39 @@ suite('ChatAccessibilityProvider', () => {
 	for (const terminal of [false, true]) {
 		for (const restored of [false, true]) {
 			test(`announces failure in the response label (terminal: ${terminal}, restored: ${restored})`, async () => {
-				const invocation = new ChatToolInvocation({
-					invocationMessage: 'Read issue',
-					toolSpecificData: terminal ? {
-						kind: 'terminal',
-						commandLine: { original: 'npm test' },
-						language: 'bash',
-						terminalCommandState: { exitCode: 2 },
-					} : undefined,
-				}, {
-					id: 'read', displayName: 'Read', modelDescription: 'Read an issue', source: ToolDataSource.Internal,
-				}, 'read', undefined, {});
+				const invocation = new ChatToolInvocation(
+					{
+						invocationMessage: 'Read issue',
+						toolSpecificData: terminal
+							? {
+									kind: 'terminal',
+									commandLine: { original: 'npm test' },
+									language: 'bash',
+									terminalCommandState: { exitCode: 2 }
+								}
+							: undefined
+					},
+					{
+						id: 'read',
+						displayName: 'Read',
+						modelDescription: 'Read an issue',
+						source: ToolDataSource.Internal
+					},
+					'read',
+					undefined,
+					{}
+				);
 				await invocation.didExecuteTool(terminal ? undefined : { content: [], toolResultError: 'Connection refused' });
 				const response = store.add(new Response(restored ? [invocation.toJSON()] : []));
 				if (!restored) {
 					response.updateContent(invocation);
 				}
-				assert.strictEqual(provider.getAriaLabel(createViewModel(response)).trim(), terminal
-					? 'Ran terminal command: npm test\nTool execution failed with exit code 2'
-					: 'Read issue\nTool execution failed: Connection refused');
+				assert.strictEqual(
+					provider.getAriaLabel(createViewModel(response)).trim(),
+					terminal
+						? 'Ran terminal command: npm test\nTool execution failed with exit code 2'
+						: 'Read issue\nTool execution failed: Connection refused'
+				);
 			});
 		}
 	}
@@ -123,17 +163,32 @@ suite('ChatAccessibilityProvider', () => {
 		const instantiationService = store.add(new TestInstantiationService());
 		instantiationService.stub(IKeybindingService, { lookupKeybinding: () => undefined });
 		instantiationService.stub(IContextKeyService, {});
-		const confirmation = (workingDirectory: string) => new ChatToolInvocation({
-			confirmationMessages: { title: 'Run the tests', message: './test.sh' },
-			toolSpecificData: { kind: 'terminal', commandLine: { original: './test.sh' }, language: 'sh', executionTarget: { workingDirectory } },
-		}, {
-			id: 'shell', displayName: 'Run shell command', modelDescription: 'Run a shell command', source: ToolDataSource.Internal,
-		}, 'shell', undefined, {});
+		const confirmation = (workingDirectory: string) =>
+			new ChatToolInvocation(
+				{
+					confirmationMessages: { title: 'Run the tests', message: './test.sh' },
+					toolSpecificData: { kind: 'terminal', commandLine: { original: './test.sh' }, language: 'sh', executionTarget: { workingDirectory } }
+				},
+				{
+					id: 'shell',
+					displayName: 'Run shell command',
+					modelDescription: 'Run a shell command',
+					source: ToolDataSource.Internal
+				},
+				'shell',
+				undefined,
+				{}
+			);
 
-		assert.deepStrictEqual(['/work/web', '/work/api'].map(directory => instantiationService.invokeFunction(accessor => getToolConfirmationAlert(accessor, [confirmation(directory)]))), [
-			'Chat confirmation required: Run the tests: ./test.sh (Working directory: /work/web)',
-			'Chat confirmation required: Run the tests: ./test.sh (Working directory: /work/api)',
-		]);
+		assert.deepStrictEqual(
+			['/work/web', '/work/api'].map(directory =>
+				instantiationService.invokeFunction(accessor => getToolConfirmationAlert(accessor, [confirmation(directory)]))
+			),
+			[
+				'Chat confirmation required: Run the tests: ./test.sh (Working directory: /work/web)',
+				'Chat confirmation required: Run the tests: ./test.sh (Working directory: /work/api)'
+			]
+		);
 	});
 
 	test('updates labels when the response content and accessibility hint change', () => {
@@ -148,12 +203,7 @@ suite('ChatAccessibilityProvider', () => {
 		response.clear();
 		labels.push(provider.getAriaLabel(element));
 
-		assert.deepStrictEqual(labels, [
-			`1 table  ${table}`,
-			`1 code block: 1 table  ${mixed}`,
-			`1 code block: 1 table  ${mixed}${hint}`,
-			` ${hint}`,
-		]);
+		assert.deepStrictEqual(labels, [`1 table  ${table}`, `1 code block: 1 table  ${mixed}`, `1 code block: 1 table  ${mixed}${hint}`, ` ${hint}`]);
 	});
 
 	test('serializes and lexes the response once per label', () => {
@@ -163,12 +213,15 @@ suite('ChatAccessibilityProvider', () => {
 
 		provider.getAriaLabel(createViewModel(response));
 
-		assert.deepStrictEqual({
-			responseReads: toStringSpy.callCount,
-			lexerInputs: lexerSpy.getCalls().map(call => call.args[0]),
-		}, {
-			responseReads: 1,
-			lexerInputs: [multiple],
-		});
+		assert.deepStrictEqual(
+			{
+				responseReads: toStringSpy.callCount,
+				lexerInputs: lexerSpy.getCalls().map(call => call.args[0])
+			},
+			{
+				responseReads: 1,
+				lexerInputs: [multiple]
+			}
+		);
 	});
 });

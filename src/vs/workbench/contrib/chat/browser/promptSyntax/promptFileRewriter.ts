@@ -20,8 +20,7 @@ export class PromptFileRewriter {
 		@ICodeEditorService private readonly _codeEditorService: ICodeEditorService,
 		@IPromptsService private readonly _promptsService: IPromptsService,
 		@ILanguageModelToolsService private readonly _languageModelToolsService: ILanguageModelToolsService
-	) {
-	}
+	) {}
 
 	public async openAndRewriteTools(uri: URI, newTools: ToolAndToolSetEnablementMap | undefined, token: CancellationToken): Promise<void> {
 		const editor = await this._codeEditorService.openCodeEditor({ resource: uri }, this._codeEditorService.getFocusedCodeEditor());
@@ -97,4 +96,3 @@ export class PromptFileRewriter {
 		this.rewriteAttribute(model, newName, nameAttr.value.range);
 	}
 }
-

@@ -15,7 +15,16 @@ import { SchemaError, parse } from '../../../platform/github/common/client/schem
 import { PageOptions, RepositoryRef } from '../../../platform/github/common/client/types.js';
 import { Connection } from '../../../platform/github/common/core/core.js';
 import { CreatePullRequestRequest, ListPullRequestsOptions, PullRequestSummary } from '../../../platform/github/common/core/pullRequests.js';
-import { Branch, CreateRepositoryRequest, ListRepositoriesOptions, Repository, RepositoryAssignableUser, RepositoryCommitAuthor, RepositoryRulesetNode, RepositoryViewerInfo } from '../../../platform/github/common/core/repositories.js';
+import {
+	Branch,
+	CreateRepositoryRequest,
+	ListRepositoriesOptions,
+	Repository,
+	RepositoryAssignableUser,
+	RepositoryCommitAuthor,
+	RepositoryRulesetNode,
+	RepositoryViewerInfo
+} from '../../../platform/github/common/core/repositories.js';
 import { RepositorySearchItem } from '../../../platform/github/common/core/search.js';
 import { User } from '../../../platform/github/common/core/users.js';
 import { Gist } from '../../../platform/github/common/gists/gists.js';
@@ -26,7 +35,15 @@ import { IAuthenticationAccessService } from '../../services/authentication/brow
 import { AuthenticationSession, IAuthenticationService } from '../../services/authentication/common/authentication.js';
 import { IExtHostContext, extHostNamedCustomer } from '../../services/extensions/common/extHostCustomers.js';
 import { IWorkbenchGitHubService } from '../../services/github/common/githubService.js';
-import { GitHubErrorCodeDto, GitHubResultDto, IGitHubCreateGistDto, IGitHubErrorDto, IGitHubGistDto, MainContext, MainThreadGitHubShape } from '../common/extHost.protocol.js';
+import {
+	GitHubErrorCodeDto,
+	GitHubResultDto,
+	IGitHubCreateGistDto,
+	IGitHubErrorDto,
+	IGitHubGistDto,
+	MainContext,
+	MainThreadGitHubShape
+} from '../common/extHost.protocol.js';
 
 /** The internal module binds only GitHub.com sessions; Enterprise sessions are not selectable. */
 const gitHubProviderId = 'github';
@@ -45,7 +62,10 @@ interface IClientEntry {
 }
 
 class GitHubOperationError extends Error {
-	constructor(readonly code: GitHubErrorCodeDto, message: string) {
+	constructor(
+		readonly code: GitHubErrorCodeDto,
+		message: string
+	) {
 		super(message);
 	}
 }
@@ -57,7 +77,6 @@ class GitHubOperationError extends Error {
  */
 @extHostNamedCustomer(MainContext.MainThreadGitHub)
 export class MainThreadGitHub extends Disposable implements MainThreadGitHubShape {
-
 	private readonly _clients = new Map<number, IClientEntry>();
 
 	constructor(
@@ -65,33 +84,39 @@ export class MainThreadGitHub extends Disposable implements MainThreadGitHubShap
 		@IWorkbenchGitHubService private readonly _gitHubService: IWorkbenchGitHubService,
 		@IAuthenticationService private readonly _authenticationService: IAuthenticationService,
 		@IAuthenticationAccessService private readonly _authenticationAccessService: IAuthenticationAccessService,
-		@ILogService private readonly _logService: ILogService,
+		@ILogService private readonly _logService: ILogService
 	) {
 		super();
-		this._register(this._authenticationService.onDidUnregisterAuthenticationProvider(({ id }) => {
-			if (id === gitHubProviderId) {
+		this._register(
+			this._authenticationService.onDidUnregisterAuthenticationProvider(({ id }) => {
+				if (id === gitHubProviderId) {
+					for (const entry of this._clients.values()) {
+						if (entry.sessionId !== undefined) {
+							this._invalidate(entry);
+						}
+					}
+				}
+			})
+		);
+		this._register(
+			this._authenticationAccessService.onDidChangeExtensionSessionAccess(({ providerId, accountName }) => {
+				if (providerId !== gitHubProviderId) {
+					return;
+				}
 				for (const entry of this._clients.values()) {
-					if (entry.sessionId !== undefined) {
+					if (entry.accountLabel === accountName && !this._hasAccess(entry)) {
 						this._invalidate(entry);
 					}
 				}
-			}
-		}));
-		this._register(this._authenticationAccessService.onDidChangeExtensionSessionAccess(({ providerId, accountName }) => {
-			if (providerId !== gitHubProviderId) {
-				return;
-			}
-			for (const entry of this._clients.values()) {
-				if (entry.accountLabel === accountName && !this._hasAccess(entry)) {
-					this._invalidate(entry);
+			})
+		);
+		this._register(
+			toDisposable(() => {
+				for (const handle of [...this._clients.keys()]) {
+					this.$releaseClient(handle);
 				}
-			}
-		}));
-		this._register(toDisposable(() => {
-			for (const handle of [...this._clients.keys()]) {
-				this.$releaseClient(handle);
-			}
-		}));
+			})
+		);
 	}
 
 	async $getClient(handle: number, extensionId: string, sessionId: string, token: CancellationToken): Promise<GitHubResultDto<void>> {
@@ -104,7 +129,9 @@ export class MainThreadGitHub extends Disposable implements MainThreadGitHubShap
 	}
 
 	async $getAnonymousClient(handle: number, extensionId: string, token: CancellationToken): Promise<GitHubResultDto<void>> {
-		return this._acquire(handle, extensionId, undefined, token, (_entry, cancellationToken) => this._gitHubService.acquireAnonymousApiClient(cancellationToken));
+		return this._acquire(handle, extensionId, undefined, token, (_entry, cancellationToken) =>
+			this._gitHubService.acquireAnonymousApiClient(cancellationToken)
+		);
 	}
 
 	$releaseClient(handle: number): void {
@@ -119,7 +146,7 @@ export class MainThreadGitHub extends Disposable implements MainThreadGitHubShap
 	async $getGist(handle: number, gistId: string, token: CancellationToken): Promise<GitHubResultDto<IGitHubGistDto>> {
 		return this._run(handle, token, async (entry, client, cancellationToken) => {
 			if (typeof gistId !== 'string' || !gistId) {
-				throw new GitHubOperationError('validation', localize('github.invalidGistId', "A gist identifier is required."));
+				throw new GitHubOperationError('validation', localize('github.invalidGistId', 'A gist identifier is required.'));
 			}
 			return toGistDto(await client.gist.get(gistId, cancellationToken, this._requestOptions(entry)));
 		});
@@ -137,64 +164,143 @@ export class MainThreadGitHub extends Disposable implements MainThreadGitHubShap
 	}
 
 	async $getGitHubRepository(handle: number, repository: RepositoryRef, token: CancellationToken): Promise<GitHubResultDto<Repository>> {
-		return this._runAuthenticated(handle, token, (client, cancellationToken, options) => client.repositories.get({ owner: repository?.owner, repo: repository?.repo }, cancellationToken, options));
+		return this._runAuthenticated(handle, token, (client, cancellationToken, options) =>
+			client.repositories.get({ owner: repository?.owner, repo: repository?.repo }, cancellationToken, options)
+		);
 	}
 
-	async $listGitHubRepositories(handle: number, query: ListRepositoriesOptions['query'], token: CancellationToken): Promise<GitHubResultDto<readonly Repository[]>> {
-		return this._runAuthenticated(handle, token, (client, cancellationToken, options) => client.repositories.listForAuthenticatedUser(cancellationToken, {
-			...options, query: validateRequest(query, parseRepositoryQuery),
-		}));
+	async $listGitHubRepositories(
+		handle: number,
+		query: ListRepositoriesOptions['query'],
+		token: CancellationToken
+	): Promise<GitHubResultDto<readonly Repository[]>> {
+		return this._runAuthenticated(handle, token, (client, cancellationToken, options) =>
+			client.repositories.listForAuthenticatedUser(cancellationToken, {
+				...options,
+				query: validateRequest(query, parseRepositoryQuery)
+			})
+		);
 	}
 
 	async $searchGitHubRepositories(handle: number, query: string, token: CancellationToken): Promise<GitHubResultDto<readonly RepositorySearchItem[]>> {
 		return this._runAuthenticated(handle, token, async (client, cancellationToken, options) => {
-			const result = await client.search.repositories(validateRequest(query, parse.nonEmptyString), cancellationToken, { ...options, query: { sort: 'stars' } });
+			const result = await client.search.repositories(validateRequest(query, parse.nonEmptyString), cancellationToken, {
+				...options,
+				query: { sort: 'stars' }
+			});
 			return result.items;
 		});
 	}
 
-	async $listGitHubBranches(handle: number, repository: RepositoryRef, query: PageOptions | undefined, token: CancellationToken): Promise<GitHubResultDto<readonly Branch[]>> {
-		return this._runAuthenticated(handle, token, (client, cancellationToken, options) => client.repositories.listBranches({ owner: repository?.owner, repo: repository?.repo }, cancellationToken, {
-			...options, query: validateRequest(query, parseBranchQuery),
-		}));
+	async $listGitHubBranches(
+		handle: number,
+		repository: RepositoryRef,
+		query: PageOptions | undefined,
+		token: CancellationToken
+	): Promise<GitHubResultDto<readonly Branch[]>> {
+		return this._runAuthenticated(handle, token, (client, cancellationToken, options) =>
+			client.repositories.listBranches({ owner: repository?.owner, repo: repository?.repo }, cancellationToken, {
+				...options,
+				query: validateRequest(query, parseBranchQuery)
+			})
+		);
 	}
 
 	async $createGitHubRepository(handle: number, request: CreateRepositoryRequest, token: CancellationToken): Promise<GitHubResultDto<Repository>> {
-		return this._runAuthenticated(handle, token, (client, cancellationToken, options) => client.repositories.create(validateRequest(request, parseCreateRepository), cancellationToken, options));
+		return this._runAuthenticated(handle, token, (client, cancellationToken, options) =>
+			client.repositories.create(validateRequest(request, parseCreateRepository), cancellationToken, options)
+		);
 	}
 
 	async $forkGitHubRepository(handle: number, repository: RepositoryRef, token: CancellationToken): Promise<GitHubResultDto<Repository>> {
-		return this._runAuthenticated(handle, token, (client, cancellationToken, options) => client.repositories.fork({ owner: repository?.owner, repo: repository?.repo }, {}, cancellationToken, options));
+		return this._runAuthenticated(handle, token, (client, cancellationToken, options) =>
+			client.repositories.fork({ owner: repository?.owner, repo: repository?.repo }, {}, cancellationToken, options)
+		);
 	}
 
-	async $listGitHubPullRequests(handle: number, repository: RepositoryRef, query: ListPullRequestsOptions['query'], token: CancellationToken): Promise<GitHubResultDto<readonly PullRequestSummary[]>> {
-		return this._runAuthenticated(handle, token, (client, cancellationToken, options) => client.pullRequests.list({ owner: repository?.owner, repo: repository?.repo }, cancellationToken, {
-			...options, query: validateRequest(query, parsePullRequestQuery),
-		}));
+	async $listGitHubPullRequests(
+		handle: number,
+		repository: RepositoryRef,
+		query: ListPullRequestsOptions['query'],
+		token: CancellationToken
+	): Promise<GitHubResultDto<readonly PullRequestSummary[]>> {
+		return this._runAuthenticated(handle, token, (client, cancellationToken, options) =>
+			client.pullRequests.list({ owner: repository?.owner, repo: repository?.repo }, cancellationToken, {
+				...options,
+				query: validateRequest(query, parsePullRequestQuery)
+			})
+		);
 	}
 
-	async $createGitHubPullRequest(handle: number, repository: RepositoryRef, request: CreatePullRequestRequest, token: CancellationToken): Promise<GitHubResultDto<PullRequestSummary>> {
-		return this._runAuthenticated(handle, token, (client, cancellationToken, options) => client.pullRequests.create({ owner: repository?.owner, repo: repository?.repo }, validateRequest(request, parseCreatePullRequest), cancellationToken, options));
+	async $createGitHubPullRequest(
+		handle: number,
+		repository: RepositoryRef,
+		request: CreatePullRequestRequest,
+		token: CancellationToken
+	): Promise<GitHubResultDto<PullRequestSummary>> {
+		return this._runAuthenticated(handle, token, (client, cancellationToken, options) =>
+			client.pullRequests.create(
+				{ owner: repository?.owner, repo: repository?.repo },
+				validateRequest(request, parseCreatePullRequest),
+				cancellationToken,
+				options
+			)
+		);
 	}
 
-	async $getGitHubRepositoryViewerInfo(handle: number, repository: RepositoryRef, token: CancellationToken): Promise<GitHubResultDto<RepositoryViewerInfo | null>> {
-		return this._runAuthenticated(handle, token, (client, cancellationToken, options) => client.repositories.getViewerInfo(validateRequest(repository, parseRepositoryRef), cancellationToken, options));
+	async $getGitHubRepositoryViewerInfo(
+		handle: number,
+		repository: RepositoryRef,
+		token: CancellationToken
+	): Promise<GitHubResultDto<RepositoryViewerInfo | null>> {
+		return this._runAuthenticated(handle, token, (client, cancellationToken, options) =>
+			client.repositories.getViewerInfo(validateRequest(repository, parseRepositoryRef), cancellationToken, options)
+		);
 	}
 
-	async $listGitHubRulesetConnection(handle: number, repository: RepositoryRef, after: string | undefined, maxPages: number | undefined, token: CancellationToken): Promise<GitHubResultDto<Connection<RepositoryRulesetNode> | null>> {
-		return this._runAuthenticated(handle, token, (client, cancellationToken, options) => client.repositories.listRulesetConnection(validateRequest(repository, parseRepositoryRef), cancellationToken, {
-			...options, query: { first: 100, after: validateRequest(after, parse.optional(parse.nonEmptyString)) }, maxPages,
-		}));
+	async $listGitHubRulesetConnection(
+		handle: number,
+		repository: RepositoryRef,
+		after: string | undefined,
+		maxPages: number | undefined,
+		token: CancellationToken
+	): Promise<GitHubResultDto<Connection<RepositoryRulesetNode> | null>> {
+		return this._runAuthenticated(handle, token, (client, cancellationToken, options) =>
+			client.repositories.listRulesetConnection(validateRequest(repository, parseRepositoryRef), cancellationToken, {
+				...options,
+				query: { first: 100, after: validateRequest(after, parse.optional(parse.nonEmptyString)) },
+				maxPages
+			})
+		);
 	}
 
-	async $listGitHubAssignableUsers(handle: number, repository: RepositoryRef, token: CancellationToken): Promise<GitHubResultDto<Connection<RepositoryAssignableUser> | null>> {
-		return this._runAuthenticated(handle, token, (client, cancellationToken, options) => client.repositories.listAssignableUsers(validateRequest(repository, parseRepositoryRef), cancellationToken, {
-			...options, query: { first: 100 },
-		}));
+	async $listGitHubAssignableUsers(
+		handle: number,
+		repository: RepositoryRef,
+		token: CancellationToken
+	): Promise<GitHubResultDto<Connection<RepositoryAssignableUser> | null>> {
+		return this._runAuthenticated(handle, token, (client, cancellationToken, options) =>
+			client.repositories.listAssignableUsers(validateRequest(repository, parseRepositoryRef), cancellationToken, {
+				...options,
+				query: { first: 100 }
+			})
+		);
 	}
 
-	async $getGitHubCommitAuthor(handle: number, repository: RepositoryRef, ref: string, token: CancellationToken): Promise<GitHubResultDto<RepositoryCommitAuthor | null>> {
-		return this._runAuthenticated(handle, token, (client, cancellationToken, options) => client.repositories.getCommitAuthor(validateRequest(repository, parseRepositoryRef), validateRequest(ref, parse.nonEmptyString), cancellationToken, options));
+	async $getGitHubCommitAuthor(
+		handle: number,
+		repository: RepositoryRef,
+		ref: string,
+		token: CancellationToken
+	): Promise<GitHubResultDto<RepositoryCommitAuthor | null>> {
+		return this._runAuthenticated(handle, token, (client, cancellationToken, options) =>
+			client.repositories.getCommitAuthor(
+				validateRequest(repository, parseRepositoryRef),
+				validateRequest(ref, parse.nonEmptyString),
+				cancellationToken,
+				options
+			)
+		);
 	}
 
 	private async _acquire(
@@ -202,10 +308,10 @@ export class MainThreadGitHub extends Disposable implements MainThreadGitHubShap
 		extensionId: string,
 		sessionId: string | undefined,
 		token: CancellationToken,
-		acquire: (entry: IClientEntry, cancellationToken: CancellationToken) => Promise<IGitHubAnonymousClient | IGitHubAccountClient>,
+		acquire: (entry: IClientEntry, cancellationToken: CancellationToken) => Promise<IGitHubAnonymousClient | IGitHubAccountClient>
 	): Promise<GitHubResultDto<void>> {
 		if (this._store.isDisposed || this._clients.has(handle)) {
-			return { kind: 'error', error: { code: 'unknown', message: localize('github.invalidHandle', "The GitHub client could not be created.") } };
+			return { kind: 'error', error: { code: 'unknown', message: localize('github.invalidHandle', 'The GitHub client could not be created.') } };
 		}
 		const store = new DisposableStore();
 		const entry: IClientEntry = { extensionId, sessionId, lifetime: store.add(new CancellationTokenSource()), store };
@@ -229,7 +335,9 @@ export class MainThreadGitHub extends Disposable implements MainThreadGitHubShap
 			CancellationToken.throwIfCanceled(cancellationToken);
 			return { kind: 'ok', value: undefined };
 		} catch (error) {
-			const failure: GitHubResultDto<void> = entry.invalidated ? { kind: 'error', error: sessionUnavailableError() } : this._toFailure(error, cancellationToken);
+			const failure: GitHubResultDto<void> = entry.invalidated
+				? { kind: 'error', error: sessionUnavailableError() }
+				: this._toFailure(error, cancellationToken);
 			this._release(handle, entry);
 			return failure;
 		} finally {
@@ -243,10 +351,14 @@ export class MainThreadGitHub extends Disposable implements MainThreadGitHubShap
 		}
 	}
 
-	private async _run<T>(handle: number, token: CancellationToken, operation: (entry: IClientEntry, client: IGitHubAnonymousClient | IGitHubAccountClient, cancellationToken: CancellationToken) => Promise<T>): Promise<GitHubResultDto<T>> {
+	private async _run<T>(
+		handle: number,
+		token: CancellationToken,
+		operation: (entry: IClientEntry, client: IGitHubAnonymousClient | IGitHubAccountClient, cancellationToken: CancellationToken) => Promise<T>
+	): Promise<GitHubResultDto<T>> {
 		const entry = this._clients.get(handle);
 		if (!entry?.client) {
-			return { kind: 'error', error: { code: 'disposed', message: localize('github.clientDisposed', "The GitHub client has been disposed.") } };
+			return { kind: 'error', error: { code: 'disposed', message: localize('github.clientDisposed', 'The GitHub client has been disposed.') } };
 		}
 		if (entry.invalidated || !this._hasAccess(entry)) {
 			this._invalidate(entry);
@@ -261,7 +373,7 @@ export class MainThreadGitHub extends Disposable implements MainThreadGitHubShap
 				return { kind: 'error', error: sessionUnavailableError() };
 			}
 			if (entry.lifetime.token.isCancellationRequested && !token.isCancellationRequested) {
-				return { kind: 'error', error: { code: 'disposed', message: localize('github.clientDisposed', "The GitHub client has been disposed.") } };
+				return { kind: 'error', error: { code: 'disposed', message: localize('github.clientDisposed', 'The GitHub client has been disposed.') } };
 			}
 			return this._toFailure(error, cancellationToken);
 		} finally {
@@ -269,10 +381,17 @@ export class MainThreadGitHub extends Disposable implements MainThreadGitHubShap
 		}
 	}
 
-	private _runAuthenticated<T>(handle: number, token: CancellationToken, operation: (client: IGitHubAccountClient, cancellationToken: CancellationToken, options: ApiRequestOptions) => Promise<T>): Promise<GitHubResultDto<T>> {
+	private _runAuthenticated<T>(
+		handle: number,
+		token: CancellationToken,
+		operation: (client: IGitHubAccountClient, cancellationToken: CancellationToken, options: ApiRequestOptions) => Promise<T>
+	): Promise<GitHubResultDto<T>> {
 		return this._run(handle, token, (entry, client, cancellationToken) => {
 			if (entry.accountLabel === undefined || !isAccountClient(client)) {
-				throw new GitHubOperationError('authentication', localize('github.operationRequiresSession', "This operation requires a client bound to a GitHub session."));
+				throw new GitHubOperationError(
+					'authentication',
+					localize('github.operationRequiresSession', 'This operation requires a client bound to a GitHub session.')
+				);
 			}
 			return operation(client, cancellationToken, this._requestOptions(entry));
 		});
@@ -285,9 +404,11 @@ export class MainThreadGitHub extends Disposable implements MainThreadGitHubShap
 		}
 		let sessions: readonly AuthenticationSession[];
 		try {
-			sessions = await withGitHubCredentialDeadline(cancellationToken, () => this._authenticationService.getSessions(gitHubProviderId, undefined, { silent: true }, true));
+			sessions = await withGitHubCredentialDeadline(cancellationToken, () =>
+				this._authenticationService.getSessions(gitHubProviderId, undefined, { silent: true }, true)
+			);
 		} catch (error) {
-			if (cancellationToken.isCancellationRequested || isCancellationError(error) || error instanceof RequestError && error.kind === 'timeout') {
+			if (cancellationToken.isCancellationRequested || isCancellationError(error) || (error instanceof RequestError && error.kind === 'timeout')) {
 				throw error;
 			}
 			this._logService.trace('[MainThreadGitHub] Could not list GitHub sessions', error);
@@ -301,8 +422,11 @@ export class MainThreadGitHub extends Disposable implements MainThreadGitHubShap
 	}
 
 	private _hasAccess(entry: IClientEntry): boolean {
-		return entry.sessionId === undefined || entry.accountLabel !== undefined
-			&& this._authenticationAccessService.isAccessAllowed(gitHubProviderId, entry.accountLabel, entry.extensionId) === true;
+		return (
+			entry.sessionId === undefined ||
+			(entry.accountLabel !== undefined &&
+				this._authenticationAccessService.isAccessAllowed(gitHubProviderId, entry.accountLabel, entry.extensionId) === true)
+		);
 	}
 
 	private _invalidate(entry: IClientEntry): void {
@@ -325,16 +449,22 @@ export class MainThreadGitHub extends Disposable implements MainThreadGitHubShap
 			return { kind: 'error', error: { code: error.code, message: error.message } };
 		}
 		if (error instanceof SchemaError) {
-			return { kind: 'error', error: { code: 'invalidResponse', message: localize('github.invalidResponse', "The GitHub response was invalid.") } };
+			return { kind: 'error', error: { code: 'invalidResponse', message: localize('github.invalidResponse', 'The GitHub response was invalid.') } };
 		}
 		if (error instanceof PaginationLimitError) {
-			return { kind: 'error', error: { code: 'invalidResponse', message: localize('github.paginationLimit', "GitHub pagination exceeded the limit of {0} pages.", error.maxPages) } };
+			return {
+				kind: 'error',
+				error: {
+					code: 'invalidResponse',
+					message: localize('github.paginationLimit', 'GitHub pagination exceeded the limit of {0} pages.', error.maxPages)
+				}
+			};
 		}
 		if (error instanceof RequestError) {
 			return { kind: 'error', error: { code: toErrorCode(error.kind), message: error.message, status: error.statusCode } };
 		}
 		this._logService.error('[MainThreadGitHub] Unexpected GitHub client failure', error);
-		return { kind: 'error', error: { code: 'unknown', message: localize('github.unknownError', "The GitHub request failed.") } };
+		return { kind: 'error', error: { code: 'unknown', message: localize('github.unknownError', 'The GitHub request failed.') } };
 	}
 }
 
@@ -343,7 +473,7 @@ function isAccountClient(client: IGitHubAnonymousClient | IGitHubAccountClient):
 }
 
 function sessionUnavailableError(): IGitHubErrorDto {
-	return { code: 'authentication', message: localize('github.sessionUnavailable', "The selected GitHub session is not available to this extension.") };
+	return { code: 'authentication', message: localize('github.sessionUnavailable', 'The selected GitHub session is not available to this extension.') };
 }
 
 function toErrorCode(kind: RequestErrorKind): GitHubErrorCodeDto {
@@ -376,8 +506,8 @@ const parseCreateGist = parse.copyObject<IGitHubCreateGistDto>({
 			const names = Object.keys(files);
 			return names.length > 0 && names.every(name => name.trim().length > 0 && !/[\\/]/.test(name));
 		},
-		localize('github.invalidGistFiles', "A gist must contain at least one file with non-empty names and no path separators."),
-	),
+		localize('github.invalidGistFiles', 'A gist must contain at least one file with non-empty names and no path separators.')
+	)
 });
 
 function validateCreateGist(gist: IGitHubCreateGistDto): IGitHubCreateGistDto {
@@ -385,7 +515,7 @@ function validateCreateGist(gist: IGitHubCreateGistDto): IGitHubCreateGistDto {
 		return parseCreateGist(gist);
 	} catch (error) {
 		if (error instanceof SchemaError) {
-			throw new GitHubOperationError('validation', localize('github.invalidGist', "Invalid gist request: {0}", error.message));
+			throw new GitHubOperationError('validation', localize('github.invalidGist', 'Invalid gist request: {0}', error.message));
 		}
 		throw error;
 	}
@@ -393,35 +523,39 @@ function validateCreateGist(gist: IGitHubCreateGistDto): IGitHubCreateGistDto {
 
 const parseRepositoryRef = parse.copyObject<RepositoryRef>({
 	owner: parse.nonEmptyString,
-	repo: parse.nonEmptyString,
+	repo: parse.nonEmptyString
 });
 
 const pageSchema = {
 	page: parse.optional(parse.finiteNumber),
-	per_page: parse.optional(parse.finiteNumber),
+	per_page: parse.optional(parse.finiteNumber)
 };
 
 const parseBranchQuery = parse.optional(parse.copyObject(pageSchema));
-const parseRepositoryQuery = parse.optional(parse.copyObject({
-	...pageSchema,
-	sort: parse.optional(parse.oneOf('created', 'updated', 'pushed', 'full_name')),
-}));
+const parseRepositoryQuery = parse.optional(
+	parse.copyObject({
+		...pageSchema,
+		sort: parse.optional(parse.oneOf('created', 'updated', 'pushed', 'full_name'))
+	})
+);
 
 const parseCreateRepository = parse.copyObject({
 	name: parse.nonEmptyString,
-	private: parse.optional(parse.boolean),
+	private: parse.optional(parse.boolean)
 });
 
-const parsePullRequestQuery = parse.optional(parse.copyObject({
-	head: parse.optional(parse.nonEmptyString),
-	state: parse.optional(parse.oneOf('open', 'closed', 'all')),
-}));
+const parsePullRequestQuery = parse.optional(
+	parse.copyObject({
+		head: parse.optional(parse.nonEmptyString),
+		state: parse.optional(parse.oneOf('open', 'closed', 'all'))
+	})
+);
 
 const parseCreatePullRequest = parse.copyObject({
 	title: parse.nonEmptyString,
 	body: parse.optional(parse.string),
 	head: parse.nonEmptyString,
-	base: parse.nonEmptyString,
+	base: parse.nonEmptyString
 });
 
 function validateRequest<T>(value: unknown, parser: parse.Parser<T>): T {
@@ -429,7 +563,7 @@ function validateRequest<T>(value: unknown, parser: parse.Parser<T>): T {
 		return parser(value);
 	} catch (error) {
 		if (error instanceof SchemaError) {
-			throw new GitHubOperationError('validation', localize('github.invalidRequest', "Invalid GitHub request: {0}", error.message));
+			throw new GitHubOperationError('validation', localize('github.invalidRequest', 'Invalid GitHub request: {0}', error.message));
 		}
 		throw error;
 	}
@@ -442,7 +576,7 @@ function toGistDto(gist: Gist): IGitHubGistDto {
 		files: Object.values(gist.files).map(file => ({
 			content: file.content,
 			isBinary: file.encoding === 'base64',
-			truncated: file.truncated,
-		})),
+			truncated: file.truncated
+		}))
 	};
 }

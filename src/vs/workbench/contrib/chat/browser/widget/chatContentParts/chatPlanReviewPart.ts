@@ -108,7 +108,7 @@ export class ChatPlanReviewPart extends Disposable implements IChatContentPart {
 		@IModelService private readonly _modelService: IModelService,
 		@IFileService private readonly _fileService: IFileService,
 		@INotificationService private readonly _notificationService: INotificationService,
-		@IChatInputSuggestionService suggestions: IChatInputSuggestionService,
+		@IChatInputSuggestionService suggestions: IChatInputSuggestionService
 	) {
 		super();
 
@@ -121,22 +121,26 @@ export class ChatPlanReviewPart extends Disposable implements IChatContentPart {
 		const isResponseComplete = context.element.isComplete === true;
 		this._isSubmitted = !!review.isUsed || isResponseComplete;
 		if (!this._isSubmitted) {
-			const claim = this._answerClaim.value = suggestions.claimAnswerSurface(context.element.sessionResource, 'planDecision', review.resolveId);
-			this._register(claim.onDidChangeAnswer(() => {
-				if (!this._isSubmitted) {
-					this.updateCollapsedPresentation();
-					this.updateFeedbackPlaceholder();
-				}
-			}));
+			const claim = (this._answerClaim.value = suggestions.claimAnswerSurface(context.element.sessionResource, 'planDecision', review.resolveId));
+			this._register(
+				claim.onDidChangeAnswer(() => {
+					if (!this._isSubmitted) {
+						this.updateCollapsedPresentation();
+						this.updateFeedbackPlaceholder();
+					}
+				})
+			);
 		}
 		if (review instanceof ChatPlanReviewData) {
-			this._register(review.onDidDismiss(() => {
-				if (this.updatePlanContentFromModel()) {
-					this.renderMarkdown();
-				}
-				this._isSubmitted = true;
-				void this.markUsed();
-			}));
+			this._register(
+				review.onDidDismiss(() => {
+					if (this.updatePlanContentFromModel()) {
+						this.renderMarkdown();
+					}
+					this._isSubmitted = true;
+					void this.markUsed();
+				})
+			);
 		}
 
 		// Register with the plan review feedback service so the editor
@@ -147,20 +151,24 @@ export class ChatPlanReviewPart extends Disposable implements IChatContentPart {
 			const planUri = URI.revive(review.planUri);
 			const planUriString = planUri.toString();
 			const registrationStore = new DisposableStore();
-			registrationStore.add(this._planReviewFeedbackService.registerPlanReview(planUri, {
-				sessionResource: context.element.sessionResource,
-				actions: review.actions,
-				hasOverallFeedback: () => !!this.getOverallFeedback(),
-				submitFeedback: () => this.submitFeedback(),
-				submitAction: action => this.submitApproval(action),
-				reject: () => this.submitRejection(),
-				feedback: review instanceof ChatPlanReviewData ? review.feedback : undefined,
-			}));
-			registrationStore.add(this._planReviewFeedbackService.onDidChangeFeedback(uri => {
-				if (uri.toString() === planUriString) {
-					this.onInlineFeedbackChanged();
-				}
-			}));
+			registrationStore.add(
+				this._planReviewFeedbackService.registerPlanReview(planUri, {
+					sessionResource: context.element.sessionResource,
+					actions: review.actions,
+					hasOverallFeedback: () => !!this.getOverallFeedback(),
+					submitFeedback: () => this.submitFeedback(),
+					submitAction: action => this.submitApproval(action),
+					reject: () => this.submitRejection(),
+					feedback: review instanceof ChatPlanReviewData ? review.feedback : undefined
+				})
+			);
+			registrationStore.add(
+				this._planReviewFeedbackService.onDidChangeFeedback(uri => {
+					if (uri.toString() === planUriString) {
+						this.onInlineFeedbackChanged();
+					}
+				})
+			);
 			registrationStore.add(this._agentEditorCommentsBridge.onDidChangeComments(() => this.onInlineFeedbackChanged()));
 			this._planReviewRegistration.value = registrationStore;
 		}
@@ -172,17 +180,15 @@ export class ChatPlanReviewPart extends Disposable implements IChatContentPart {
 				dom.h('.chat-confirmation-widget-title.chat-plan-review-title@title', [
 					dom.h('.chat-plan-review-title-content', [
 						dom.h('.chat-plan-review-title-label@titleLabel'),
-						dom.h('span.chat-plan-review-outdated@outdatedBadge'),
+						dom.h('span.chat-plan-review-outdated@outdatedBadge')
 					]),
 					dom.h('.chat-plan-review-inline-actions@inlineActions'),
-					dom.h('.chat-plan-review-title-actions@titleActions'),
+					dom.h('.chat-plan-review-title-actions@titleActions')
 				]),
 				dom.h('.chat-confirmation-widget-message.chat-plan-review-body@message'),
 				dom.h('.chat-plan-review-feedback@feedback'),
-				dom.h('.chat-confirmation-widget-buttons.chat-plan-review-footer', [
-					dom.h('.chat-buttons@footerButtons'),
-				]),
-			]),
+				dom.h('.chat-confirmation-widget-buttons.chat-plan-review-footer', [dom.h('.chat-buttons@footerButtons')])
+			])
 		]);
 
 		this.domNode = elements.container;
@@ -212,28 +218,50 @@ export class ChatPlanReviewPart extends Disposable implements IChatContentPart {
 			const reviewButtonTooltip = review.canProvideFeedback
 				? localize('chat.planReview.reviewTooltip', 'Review {0}', fileName)
 				: localize('chat.planReview.openTooltip', 'Open {0}', fileName);
-			const reviewButton = this._register(new Button(this._titleActionsEl, { ...chatCardButtonStyles, secondary: true, supportIcons: true, title: reviewButtonTooltip, ariaLabel: reviewButtonTooltip }));
-			reviewButton.element.classList.add('chat-card-icon-button', 'chat-card-icon-button-padded', 'chat-plan-review-title-button', 'chat-plan-review-review-button');
+			const reviewButton = this._register(
+				new Button(this._titleActionsEl, {
+					...chatCardButtonStyles,
+					secondary: true,
+					supportIcons: true,
+					title: reviewButtonTooltip,
+					ariaLabel: reviewButtonTooltip
+				})
+			);
+			reviewButton.element.classList.add(
+				'chat-card-icon-button',
+				'chat-card-icon-button-padded',
+				'chat-plan-review-title-button',
+				'chat-plan-review-review-button'
+			);
 			this._reviewButton = reviewButton;
 			this._register(reviewButton.onDidClick(() => void this.enterReviewMode()));
 		}
 
 		// Chevron collapse toggle.
 		this._collapseButton = this._register(new Button(this._titleActionsEl, { ...chatCardButtonStyles, secondary: true, supportIcons: true }));
-		this._collapseButton.element.classList.add('chat-card-icon-button', 'chat-card-icon-button-padded', 'chat-plan-review-title-button', 'chat-plan-review-title-icon-button');
+		this._collapseButton.element.classList.add(
+			'chat-card-icon-button',
+			'chat-card-icon-button-padded',
+			'chat-plan-review-title-button',
+			'chat-plan-review-title-icon-button'
+		);
 		this._register(this._collapseButton.onDidClick(() => this.toggleCollapsed()));
 
 		// Scrollable message area (markdown).
 		const messageParent = this._messageEl.parentElement!;
 		const messageNextSibling = this._messageEl.nextSibling;
-		this._messageScrollable = this._register(new DomScrollableElement(this._messageEl, {
-			vertical: ScrollbarVisibility.Auto,
-			horizontal: ScrollbarVisibility.Hidden,
-			consumeMouseWheelIfScrollbarIsNeeded: true,
-		}));
+		this._messageScrollable = this._register(
+			new DomScrollableElement(this._messageEl, {
+				vertical: ScrollbarVisibility.Auto,
+				horizontal: ScrollbarVisibility.Hidden,
+				consumeMouseWheelIfScrollbarIsNeeded: true
+			})
+		);
 		this._messageScrollable.getDomNode().classList.add('chat-confirmation-widget-message-scrollable', 'chat-plan-review-body-scrollable');
 		messageParent.insertBefore(this._messageScrollable.getDomNode(), messageNextSibling);
-		const resizeObserver = this._register(new dom.DisposableResizeObserver('ChatPlanReviewPart.messageScrollable', () => this._messageScrollable.scanDomNode()));
+		const resizeObserver = this._register(
+			new dom.DisposableResizeObserver('ChatPlanReviewPart.messageScrollable', () => this._messageScrollable.scanDomNode())
+		);
 		// The inner `_messageEl` is `height: 100%`, so observing only the
 		// wrapper is enough; markdown content reflow is handled by the
 		// renderer's `asyncRenderCallback`.
@@ -258,10 +286,7 @@ export class ChatPlanReviewPart extends Disposable implements IChatContentPart {
 			dom.hide(elements.feedback);
 		}
 
-		this.renderActionButtons(
-			this._isCollapsed ? this._inlineActionsEl : this._footerButtonsEl,
-			{ includeReject: !this._isCollapsed },
-		);
+		this.renderActionButtons(this._isCollapsed ? this._inlineActionsEl : this._footerButtonsEl, { includeReject: !this._isCollapsed });
 
 		this.updateCollapsedPresentation();
 
@@ -303,11 +328,16 @@ export class ChatPlanReviewPart extends Disposable implements IChatContentPart {
 		}
 		this._planChangeListeners.add(this._modelService.onModelAdded(watchModel));
 		const watcher = this._planChangeListeners.add(this._fileService.createWatcher(planUri, { recursive: false, excludes: [] }));
-		this._planChangeListeners.add(watcher.onDidChange(event => {
-			if (event.contains(planUri, FileChangeType.DELETED) || (!this._modelService.getModel(planUri) && event.contains(planUri, FileChangeType.ADDED, FileChangeType.UPDATED))) {
-				this.markOutdated();
-			}
-		}));
+		this._planChangeListeners.add(
+			watcher.onDidChange(event => {
+				if (
+					event.contains(planUri, FileChangeType.DELETED) ||
+					(!this._modelService.getModel(planUri) && event.contains(planUri, FileChangeType.ADDED, FileChangeType.UPDATED))
+				) {
+					this.markOutdated();
+				}
+			})
+		);
 	}
 
 	private markOutdated(): void {
@@ -343,10 +373,12 @@ export class ChatPlanReviewPart extends Disposable implements IChatContentPart {
 		// Parent the store before populating so the leak tracker doesn't flag it.
 		const store = new DisposableStore();
 		this._messageContentDisposables.value = store;
-		const rendered = store.add(this._markdownRendererService.render(
-			new MarkdownString(this.review.content, { supportThemeIcons: true, isTrusted: false }),
-			getChatMarkdownRenderOptions({ asyncRenderCallback: () => this._messageScrollable.scanDomNode() })
-		));
+		const rendered = store.add(
+			this._markdownRendererService.render(
+				new MarkdownString(this.review.content, { supportThemeIcons: true, isTrusted: false }),
+				getChatMarkdownRenderOptions({ asyncRenderCallback: () => this._messageScrollable.scanDomNode() })
+			)
+		);
 		this._messageEl.append(rendered.element);
 		this._messageScrollable.scanDomNode();
 	}
@@ -361,9 +393,16 @@ export class ChatPlanReviewPart extends Disposable implements IChatContentPart {
 
 		// Clear All — visibility is toggled with the comments list.
 		if (this.review.planUri) {
-			const clearAllLabel = localize('chat.planReview.clearAll', "Clear All");
-			const clearAllButton = this._register(new Button(headerActions, { ...chatCardButtonStyles, secondary: true, supportIcons: true, title: clearAllLabel, ariaLabel: clearAllLabel }));
-			clearAllButton.element.classList.add('chat-card-icon-button', 'chat-card-icon-button-padded', 'chat-plan-review-title-button', 'chat-plan-review-feedback-clear-all');
+			const clearAllLabel = localize('chat.planReview.clearAll', 'Clear All');
+			const clearAllButton = this._register(
+				new Button(headerActions, { ...chatCardButtonStyles, secondary: true, supportIcons: true, title: clearAllLabel, ariaLabel: clearAllLabel })
+			);
+			clearAllButton.element.classList.add(
+				'chat-card-icon-button',
+				'chat-card-icon-button-padded',
+				'chat-plan-review-title-button',
+				'chat-plan-review-feedback-clear-all'
+			);
 			clearAllButton.label = clearAllLabel;
 			this._register(clearAllButton.onDidClick(() => this.clearAllInlineFeedback()));
 			this._clearAllButtonEl = clearAllButton.element;
@@ -372,9 +411,23 @@ export class ChatPlanReviewPart extends Disposable implements IChatContentPart {
 		// Close — non-destructive exit from feedback mode. Per-row × buttons
 		// and Clear All handle deletion explicitly.
 		if (this.review.planUri) {
-			const closeButtonLabel = localize('chat.planReview.close', "Close");
-			const closeButton = this._register(new Button(headerActions, { ...chatCardButtonStyles, secondary: true, supportIcons: true, title: closeButtonLabel, ariaLabel: closeButtonLabel }));
-			closeButton.element.classList.add('chat-card-icon-button', 'chat-card-icon-button-padded', 'chat-plan-review-title-button', 'chat-plan-review-title-icon-button', 'chat-plan-review-feedback-close');
+			const closeButtonLabel = localize('chat.planReview.close', 'Close');
+			const closeButton = this._register(
+				new Button(headerActions, {
+					...chatCardButtonStyles,
+					secondary: true,
+					supportIcons: true,
+					title: closeButtonLabel,
+					ariaLabel: closeButtonLabel
+				})
+			);
+			closeButton.element.classList.add(
+				'chat-card-icon-button',
+				'chat-card-icon-button-padded',
+				'chat-plan-review-title-button',
+				'chat-plan-review-title-icon-button',
+				'chat-plan-review-feedback-close'
+			);
 			closeButton.label = `$(${Codicon.closeSmall.id})`;
 			this._register(closeButton.onDidClick(() => this.exitFeedbackMode()));
 		}
@@ -382,11 +435,13 @@ export class ChatPlanReviewPart extends Disposable implements IChatContentPart {
 		// Inline comments list — wrapped in a Monaco scrollable for a styled
 		// scrollbar consistent with the rest of the workbench.
 		this._commentsListEl = dom.$('.chat-plan-review-comments-list');
-		this._commentsListScrollable = this._register(new DomScrollableElement(this._commentsListEl, {
-			vertical: ScrollbarVisibility.Auto,
-			horizontal: ScrollbarVisibility.Hidden,
-			consumeMouseWheelIfScrollbarIsNeeded: true,
-		}));
+		this._commentsListScrollable = this._register(
+			new DomScrollableElement(this._commentsListEl, {
+				vertical: ScrollbarVisibility.Auto,
+				horizontal: ScrollbarVisibility.Hidden,
+				consumeMouseWheelIfScrollbarIsNeeded: true
+			})
+		);
 		this._commentsListScrollable.getDomNode().classList.add('chat-plan-review-comments-list-scrollable');
 		dom.append(section, this._commentsListScrollable.getDomNode());
 		dom.hide(this._commentsListScrollable.getDomNode());
@@ -405,34 +460,38 @@ export class ChatPlanReviewPart extends Disposable implements IChatContentPart {
 			this._onDidChangeHeight.fire();
 		};
 
-		this._register(dom.addDisposableListener(textarea, dom.EventType.INPUT, () => {
-			autoResize();
-			// Auto-resize fires _onDidChangeHeight which can shift sibling
-			// layout; rescan so the body's scrollbar geometry stays accurate.
-			this._messageScrollable.scanDomNode();
-			if (this.review instanceof ChatPlanReviewData) {
-				this.review.draftFeedback = textarea.value;
-			}
-			if (this.review.planUri) {
-				this._planReviewFeedbackService.notifyFeedbackChanged(URI.revive(this.review.planUri));
-			}
-			// Update the cached Submit button rather than re-rendering the
-			// whole button row on every keystroke.
-			this.updateFeedbackActionButtonState();
-		}));
+		this._register(
+			dom.addDisposableListener(textarea, dom.EventType.INPUT, () => {
+				autoResize();
+				// Auto-resize fires _onDidChangeHeight which can shift sibling
+				// layout; rescan so the body's scrollbar geometry stays accurate.
+				this._messageScrollable.scanDomNode();
+				if (this.review instanceof ChatPlanReviewData) {
+					this.review.draftFeedback = textarea.value;
+				}
+				if (this.review.planUri) {
+					this._planReviewFeedbackService.notifyFeedbackChanged(URI.revive(this.review.planUri));
+				}
+				// Update the cached Submit button rather than re-rendering the
+				// whole button row on every keystroke.
+				this.updateFeedbackActionButtonState();
+			})
+		);
 
 		// Tab on an empty box takes in the suggested feedback; it is never sent for the user.
-		this._register(dom.addDisposableListener(textarea, dom.EventType.KEY_DOWN, (e: KeyboardEvent) => {
-			const ev = new StandardKeyboardEvent(e);
-			const suggested = this.suggestedAnswer?.freeform;
-			if (ev.keyCode === KeyCode.Tab && !ev.shiftKey && !ev.ctrlKey && !ev.altKey && !ev.metaKey && suggested && !textarea.value) {
-				e.preventDefault();
-				e.stopPropagation();
-				textarea.value = suggested;
-				textarea.dispatchEvent(new (dom.getWindow(textarea).Event)(dom.EventType.INPUT));
-				this._answerClaim.value?.reportInteraction('accepted');
-			}
-		}));
+		this._register(
+			dom.addDisposableListener(textarea, dom.EventType.KEY_DOWN, (e: KeyboardEvent) => {
+				const ev = new StandardKeyboardEvent(e);
+				const suggested = this.suggestedAnswer?.freeform;
+				if (ev.keyCode === KeyCode.Tab && !ev.shiftKey && !ev.ctrlKey && !ev.altKey && !ev.metaKey && suggested && !textarea.value) {
+					e.preventDefault();
+					e.stopPropagation();
+					textarea.value = suggested;
+					textarea.dispatchEvent(new (dom.getWindow(textarea).Event)(dom.EventType.INPUT));
+					this._answerClaim.value?.reportInteraction('accepted');
+				}
+			})
+		);
 
 		// Enter submits feedback; Shift+Enter inserts a newline. Only wired
 		// up in plan-mode (where Submit Feedback is the primary action).
@@ -440,14 +499,16 @@ export class ChatPlanReviewPart extends Disposable implements IChatContentPart {
 		// Approve or Reject, so Enter falls through to the default newline
 		// behaviour to avoid an accidental feedback-only submit.
 		if (this.review.planUri) {
-			this._register(dom.addDisposableListener(textarea, dom.EventType.KEY_DOWN, (e: KeyboardEvent) => {
-				const ev = new StandardKeyboardEvent(e);
-				if (ev.keyCode === KeyCode.Enter && !ev.shiftKey) {
-					e.preventDefault();
-					e.stopPropagation();
-					void this.submitFeedback();
-				}
-			}));
+			this._register(
+				dom.addDisposableListener(textarea, dom.EventType.KEY_DOWN, (e: KeyboardEvent) => {
+					const ev = new StandardKeyboardEvent(e);
+					if (ev.keyCode === KeyCode.Enter && !ev.shiftKey) {
+						e.preventDefault();
+						e.stopPropagation();
+						void this.submitFeedback();
+					}
+				})
+			);
 		}
 	}
 
@@ -458,7 +519,10 @@ export class ChatPlanReviewPart extends Disposable implements IChatContentPart {
 	/** Whether the suggestion picks this action: by its label, or by its decision (an approval, or a request for changes). */
 	private isSuggestedAction(label: string, decision?: 'approve' | 'reject'): boolean {
 		const answer = this.suggestedAnswer;
-		return !!answer && ((decision !== undefined && answer.decision === decision) || !!answer.selectedOptions?.some(o => o.toLowerCase() === label.toLowerCase()));
+		return (
+			!!answer &&
+			((decision !== undefined && answer.decision === decision) || !!answer.selectedOptions?.some(o => o.toLowerCase() === label.toLowerCase()))
+		);
 	}
 
 	private updateFeedbackPlaceholder(): void {
@@ -468,7 +532,7 @@ export class ChatPlanReviewPart extends Disposable implements IChatContentPart {
 		}
 		const suggested = this.suggestedAnswer?.freeform;
 		textarea.placeholder = suggested
-			? localize('chat.planReview.suggestedFeedbackPlaceholder', "{0} (Tab to insert)", suggested)
+			? localize('chat.planReview.suggestedFeedbackPlaceholder', '{0} (Tab to insert)', suggested)
 			: localize('chat.planReview.feedbackPlaceholder', 'Add an overall comment for the agent...');
 		textarea.classList.toggle('chat-plan-review-feedback-suggested', !!suggested);
 		if (suggested && this._isFeedbackMode) {
@@ -525,29 +589,31 @@ export class ChatPlanReviewPart extends Disposable implements IChatContentPart {
 			const textEl = dom.append(revealButton, dom.$('span.chat-plan-review-comment-text'));
 			textEl.textContent = item.text;
 
-			this._commentRowDisposables.add(dom.addDisposableListener(revealButton, dom.EventType.CLICK, () => {
-				this.revealInlineComment(item);
-			}));
+			this._commentRowDisposables.add(
+				dom.addDisposableListener(revealButton, dom.EventType.CLICK, () => {
+					this.revealInlineComment(item);
+				})
+			);
 
-			const removeLabel = localize('chat.planReview.removeComment', "Remove comment on line {0}", item.line);
+			const removeLabel = localize('chat.planReview.removeComment', 'Remove comment on line {0}', item.line);
 			const removeButton = dom.append(row, dom.$<HTMLButtonElement>('button.chat-plan-review-comment-remove'));
 			removeButton.type = 'button';
 			removeButton.setAttribute('aria-label', removeLabel);
 			removeButton.title = removeLabel;
 			removeButton.classList.add(...ThemeIcon.asClassNameArray(Codicon.closeSmall));
 
-			this._commentRowDisposables.add(dom.addDisposableListener(removeButton, dom.EventType.CLICK, e => {
-				e.stopPropagation();
-				this.removeInlineComment(item.id);
-			}));
+			this._commentRowDisposables.add(
+				dom.addDisposableListener(removeButton, dom.EventType.CLICK, e => {
+					e.stopPropagation();
+					this.removeInlineComment(item.id);
+				})
+			);
 		}
 		this._commentsListScrollable?.scanDomNode();
 	}
 
 	private getInlineFeedbackItems(): readonly IPlanReviewFeedbackItem[] {
-		return this.review.planUri
-			? this._planReviewFeedbackService.getFeedback(URI.revive(this.review.planUri))
-			: [];
+		return this.review.planUri ? this._planReviewFeedbackService.getFeedback(URI.revive(this.review.planUri)) : [];
 	}
 
 	private async revealInlineComment(item: IPlanReviewFeedbackItem): Promise<void> {
@@ -561,8 +627,8 @@ export class ChatPlanReviewPart extends Disposable implements IChatContentPart {
 			options: {
 				pinned: true,
 				...(isEqual(item.resource, planUri) ? { override: MARKDOWN_EDITOR_ID } : {}),
-				selection: { startLineNumber: item.line, startColumn: item.column },
-			},
+				selection: { startLineNumber: item.line, startColumn: item.column }
+			}
 		});
 	}
 
@@ -587,7 +653,7 @@ export class ChatPlanReviewPart extends Disposable implements IChatContentPart {
 			type: Severity.Warning,
 			message: localize('chat.planReview.clearAllConfirm', 'Clear {0} inline comment(s)?', items.length),
 			detail: localize('chat.planReview.clearAllDetail', 'These comments will be removed from the plan file and not sent to the agent.'),
-			primaryButton: localize('chat.planReview.clearAllConfirmPrimary', 'Clear All'),
+			primaryButton: localize('chat.planReview.clearAllConfirmPrimary', 'Clear All')
 		});
 		if (!result.confirmed) {
 			return;
@@ -667,17 +733,17 @@ export class ChatPlanReviewPart extends Disposable implements IChatContentPart {
 				actions: moreActions.map(action => {
 					const button = new Action(
 						action.label,
-						this.isSuggestedAction(action.label) ? localize('chat.planReview.suggestedAction', "{0} (suggested)", action.label) : action.label,
+						this.isSuggestedAction(action.label) ? localize('chat.planReview.suggestedAction', '{0} (suggested)', action.label) : action.label,
 						undefined,
 						true,
 						() => {
 							this.submitApproval(action);
 							return Promise.resolve();
-						},
+						}
 					);
 					button.tooltip = action.description || '';
 					return this._buttonStore.add(button);
-				}) as (Action | Separator)[],
+				}) as (Action | Separator)[]
 			});
 		} else {
 			approveButton = new Button(container, { ...defaultButtonStyles, secondary: this._isFeedbackMode, supportIcons: true });
@@ -707,7 +773,8 @@ export class ChatPlanReviewPart extends Disposable implements IChatContentPart {
 	/** The action the primary button takes: the review's default, unless the suggestion approves with another in its place. */
 	private get primaryAction(): IChatPlanApprovalAction {
 		const selected = this._selectedAction;
-		const instead = selected.id !== undefined && this.isSuggestedAction(selected.label, 'approve') ? this.suggestedAnswer?.approveInstead?.[selected.id] : undefined;
+		const instead =
+			selected.id !== undefined && this.isSuggestedAction(selected.label, 'approve') ? this.suggestedAnswer?.approveInstead?.[selected.id] : undefined;
 		return (instead !== undefined && this.review.actions.find(a => a.id === instead)) || selected;
 	}
 
@@ -717,7 +784,7 @@ export class ChatPlanReviewPart extends Disposable implements IChatContentPart {
 		}
 		button.label = `$(${Codicon.sparkle.id}) ${label}`;
 		button.element.classList.add('chat-plan-review-suggested-action');
-		button.element.setAttribute('aria-label', localize('chat.planReview.suggestedAria', "{0} (suggested)", label));
+		button.element.setAttribute('aria-label', localize('chat.planReview.suggestedAria', '{0} (suggested)', label));
 		this._answerClaim.value?.reportInteraction('shown');
 	}
 
@@ -768,12 +835,8 @@ export class ChatPlanReviewPart extends Disposable implements IChatContentPart {
 
 	private updateCollapsedPresentation(): void {
 		this.domNode.classList.toggle('chat-plan-review-collapsed', this._isCollapsed);
-		this._collapseButton.label = this._isCollapsed
-			? `$(${Codicon.chevronUp.id})`
-			: `$(${Codicon.chevronDown.id})`;
-		const collapseTooltip = this._isCollapsed
-			? localize('chat.planReview.expand', 'Expand')
-			: localize('chat.planReview.collapse', 'Collapse');
+		this._collapseButton.label = this._isCollapsed ? `$(${Codicon.chevronUp.id})` : `$(${Codicon.chevronDown.id})`;
+		const collapseTooltip = this._isCollapsed ? localize('chat.planReview.expand', 'Expand') : localize('chat.planReview.collapse', 'Collapse');
 		this._collapseButton.element.setAttribute('aria-label', collapseTooltip);
 		this._collapseButton.element.setAttribute('aria-expanded', String(!this._isCollapsed));
 		this._collapseButton.setTitle(collapseTooltip);
@@ -794,10 +857,10 @@ export class ChatPlanReviewPart extends Disposable implements IChatContentPart {
 			} else {
 				const fileName = this.review.planUri ? basename(URI.revive(this.review.planUri)) : '';
 				if (this.review.canProvideFeedback) {
-					label = localize('chat.planReview.reviewButtonLabel', "Open Full Plan");
+					label = localize('chat.planReview.reviewButtonLabel', 'Open Full Plan');
 					tooltip = localize('chat.planReview.reviewTooltip', 'Review {0}', fileName);
 				} else {
-					label = localize('chat.planReview.openButtonLabel', "Open Plan");
+					label = localize('chat.planReview.openButtonLabel', 'Open Plan');
 					tooltip = localize('chat.planReview.openTooltip', 'Open {0}', fileName);
 				}
 			}
@@ -805,7 +868,7 @@ export class ChatPlanReviewPart extends Disposable implements IChatContentPart {
 			const suggestedFeedback = this.review.canProvideFeedback && !this._isFeedbackMode ? this.suggestedAnswer?.freeform : undefined;
 			if (suggestedFeedback) {
 				label = isIconOnly ? `$(${Codicon.sparkle.id})` : `$(${Codicon.sparkle.id}) ${label}`;
-				tooltip = localize('chat.planReview.suggestedFeedbackTooltip', "{0}. Suggested feedback: {1}", tooltip, suggestedFeedback);
+				tooltip = localize('chat.planReview.suggestedFeedbackTooltip', '{0}. Suggested feedback: {1}', tooltip, suggestedFeedback);
 			}
 			this._reviewButton.element.classList.toggle('chat-plan-review-suggested-action', !!suggestedFeedback);
 			this._reviewButton.label = label;
@@ -824,7 +887,7 @@ export class ChatPlanReviewPart extends Disposable implements IChatContentPart {
 			if (this.review.planUri) {
 				await this._editorService.openEditor({
 					resource: URI.revive(this.review.planUri),
-					options: { pinned: true, override: MARKDOWN_EDITOR_ID },
+					options: { pinned: true, override: MARKDOWN_EDITOR_ID }
 				});
 			}
 			return;
@@ -851,7 +914,7 @@ export class ChatPlanReviewPart extends Disposable implements IChatContentPart {
 					return;
 				}
 			}
-			if (this.review.planUri && !await this.savePlanFile()) {
+			if (this.review.planUri && !(await this.savePlanFile())) {
 				return;
 			}
 			// Only the textarea-only flow (no planUri) attaches a draft to the action click.
@@ -862,12 +925,12 @@ export class ChatPlanReviewPart extends Disposable implements IChatContentPart {
 				action: action.label,
 				...(action.id ? { actionId: action.id } : {}),
 				rejected: false,
-				...(textareaFeedback ? { feedback: textareaFeedback, feedbackOverall: textareaFeedback } : {}),
+				...(textareaFeedback ? { feedback: textareaFeedback, feedbackOverall: textareaFeedback } : {})
 			});
 			this._isSubmitted = true;
 			void this.markUsed();
 		} catch (error) {
-			this._notificationService.error(localize('chat.planReview.approvalFailed', "Unable to approve the plan: {0}", toErrorMessage(error)));
+			this._notificationService.error(localize('chat.planReview.approvalFailed', 'Unable to approve the plan: {0}', toErrorMessage(error)));
 		} finally {
 			if (!this._isSubmitted) {
 				this._isSubmitting = false;
@@ -881,7 +944,7 @@ export class ChatPlanReviewPart extends Disposable implements IChatContentPart {
 		}
 		this._isSubmitting = true;
 		try {
-			if (this.review.planUri && !await this.savePlanFile()) {
+			if (this.review.planUri && !(await this.savePlanFile())) {
 				return;
 			}
 			const ridesAlong = !this.review.planUri;
@@ -890,12 +953,12 @@ export class ChatPlanReviewPart extends Disposable implements IChatContentPart {
 			this.reportDecision([reject], textareaFeedback, this.isSuggestedAction(reject, 'reject'));
 			this._options.onSubmit({
 				rejected: true,
-				...(textareaFeedback ? { feedback: textareaFeedback, feedbackOverall: textareaFeedback } : {}),
+				...(textareaFeedback ? { feedback: textareaFeedback, feedbackOverall: textareaFeedback } : {})
 			});
 			this._isSubmitted = true;
 			void this.markUsed();
 		} catch (error) {
-			this._notificationService.error(localize('chat.planReview.rejectionFailed', "Unable to reject the plan: {0}", toErrorMessage(error)));
+			this._notificationService.error(localize('chat.planReview.rejectionFailed', 'Unable to reject the plan: {0}', toErrorMessage(error)));
 		} finally {
 			if (!this._isSubmitted) {
 				this._isSubmitting = false;
@@ -908,8 +971,8 @@ export class ChatPlanReviewPart extends Disposable implements IChatContentPart {
 			return true;
 		}
 		const planUri = URI.revive(this.review.planUri);
-		if (this._textFileService.isDirty(planUri) && !await this._textFileService.save(planUri)) {
-			throw new Error(localize('chat.planReview.saveFailed', "The plan file could not be saved."));
+		if (this._textFileService.isDirty(planUri) && !(await this._textFileService.save(planUri))) {
+			throw new Error(localize('chat.planReview.saveFailed', 'The plan file could not be saved.'));
 		}
 		if (this.review instanceof ChatPlanReviewData) {
 			if (!this.updatePlanContentFromModel()) {
@@ -937,7 +1000,7 @@ export class ChatPlanReviewPart extends Disposable implements IChatContentPart {
 			if (this.review.planUri) {
 				await this._editorService.openEditor({
 					resource: URI.revive(this.review.planUri),
-					options: { pinned: true, override: MARKDOWN_EDITOR_ID },
+					options: { pinned: true, override: MARKDOWN_EDITOR_ID }
 				});
 			} else if (options?.focus) {
 				this.focusFeedbackInput();
@@ -957,7 +1020,7 @@ export class ChatPlanReviewPart extends Disposable implements IChatContentPart {
 		if (this.review.planUri) {
 			await this._editorService.openEditor({
 				resource: URI.revive(this.review.planUri),
-				options: { pinned: true, override: MARKDOWN_EDITOR_ID },
+				options: { pinned: true, override: MARKDOWN_EDITOR_ID }
 			});
 		}
 		if (!this.review.planUri && options?.focus !== false) {
@@ -1008,7 +1071,7 @@ export class ChatPlanReviewPart extends Disposable implements IChatContentPart {
 		}
 		this._isSubmitting = true;
 		try {
-			if (!await this.savePlanFile()) {
+			if (!(await this.savePlanFile())) {
 				return false;
 			}
 
@@ -1023,13 +1086,14 @@ export class ChatPlanReviewPart extends Disposable implements IChatContentPart {
 					itemsByResource.set(key, items);
 				}
 				const sections = [...itemsByResource.values()].flatMap(items => [
-					localize('chat.planReview.inlineCommentsHeading', "Inline comments on `{0}`:", basename(items[0].resource)),
+					localize('chat.planReview.inlineCommentsHeading', 'Inline comments on `{0}`:', basename(items[0].resource)),
 					...items.map(item => {
-						const location = item.column > 1
-							? localize('chat.planReview.inlineCommentLocation', "Line {0}, Column {1}", item.line, item.column)
-							: localize('chat.planReview.inlineCommentLocationLine', "Line {0}", item.line);
+						const location =
+							item.column > 1
+								? localize('chat.planReview.inlineCommentLocation', 'Line {0}, Column {1}', item.line, item.column)
+								: localize('chat.planReview.inlineCommentLocationLine', 'Line {0}', item.line);
 						return `- **${location}:** ${item.text}`;
-					}),
+					})
 				]);
 				feedbackInlineMarkdown = sections.join('\n');
 			}
@@ -1048,7 +1112,7 @@ export class ChatPlanReviewPart extends Disposable implements IChatContentPart {
 				rejected: false,
 				feedback,
 				feedbackOverall: textareaFeedback || undefined,
-				feedbackInlineMarkdown,
+				feedbackInlineMarkdown
 			});
 			this._isSubmitted = true;
 			const planUri = this.review.planUri ? URI.revive(this.review.planUri) : undefined;
@@ -1060,7 +1124,7 @@ export class ChatPlanReviewPart extends Disposable implements IChatContentPart {
 			await this.markUsed();
 			return true;
 		} catch (error) {
-			this._notificationService.error(localize('chat.planReview.feedbackFailed', "Unable to submit plan feedback: {0}", toErrorMessage(error)));
+			this._notificationService.error(localize('chat.planReview.feedbackFailed', 'Unable to submit plan feedback: {0}', toErrorMessage(error)));
 			return false;
 		} finally {
 			if (!this._isSubmitted) {
@@ -1081,14 +1145,21 @@ export class ChatPlanReviewPart extends Disposable implements IChatContentPart {
 				{
 					label: localize('chat.planReview.autopilot.cancel', 'Cancel'),
 					run: () => false
-				},
+				}
 			],
 			custom: {
 				icon: Codicon.rocket,
-				markdownDetails: [{
-					markdown: new MarkdownString(localize('chat.planReview.autopilot.detail', 'Autopilot will auto-approve all tool calls and continue working autonomously until the task is complete. This includes terminal commands, file edits, and external tool calls. The agent will make decisions on your behalf without asking for confirmation.\n\nYou can stop the agent at any time by clicking the stop button. This applies to the current session only.')),
-				}],
-			},
+				markdownDetails: [
+					{
+						markdown: new MarkdownString(
+							localize(
+								'chat.planReview.autopilot.detail',
+								'Autopilot will auto-approve all tool calls and continue working autonomously until the task is complete. This includes terminal commands, file edits, and external tool calls. The agent will make decisions on your behalf without asking for confirmation.\n\nYou can stop the agent at any time by clicking the stop button. This applies to the current session only.'
+							)
+						)
+					}
+				]
+			}
 		});
 		return result.result === true;
 	}

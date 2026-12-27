@@ -27,7 +27,6 @@ import { DEFAULT_NAMED_LAYOUT_ID, INamedLayout, INamedLayoutsService } from '../
 import { NamedLayoutsContribution, NamedLayoutsMenu, validateLayoutName } from '../../browser/namedLayouts.contribution.js';
 
 suite('NamedLayoutsContribution', () => {
-
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 
 	const defaultLayout: INamedLayout = { id: DEFAULT_NAMED_LAYOUT_ID, name: 'Default' };
@@ -38,7 +37,12 @@ suite('NamedLayoutsContribution', () => {
 	 * and whose primary side bar is the only visible part. The contribution starts as the window restored.
 	 */
 	function createWindow(configuration: Record<string, unknown> = {}, auxiliaryWindow = false) {
-		const configurationService = new TestConfigurationService({ [LayoutSettings.NAMED_LAYOUTS]: true, 'workbench.layoutControl.type': 'both', 'workbench.sideBar.location': 'left', ...configuration });
+		const configurationService = new TestConfigurationService({
+			[LayoutSettings.NAMED_LAYOUTS]: true,
+			'workbench.layoutControl.type': 'both',
+			'workbench.sideBar.location': 'left',
+			...configuration
+		});
 		const contextKeyService = store.add(new ContextKeyService(configurationService));
 		IsAuxiliaryWindowContext.bindTo(contextKeyService).set(auxiliaryWindow);
 		SideBarVisibleContext.bindTo(contextKeyService).set(true);
@@ -49,8 +53,12 @@ suite('NamedLayoutsContribution', () => {
 		const onDidChangeActiveLayout = store.add(new Emitter<INamedLayout>());
 		const state = { layouts: [defaultLayout, debugLayout], activeLayout: debugLayout };
 		const namedLayoutsService = upcastPartial<INamedLayoutsService>({
-			get layouts() { return state.layouts; },
-			get activeLayout() { return state.activeLayout; },
+			get layouts() {
+				return state.layouts;
+			},
+			get activeLayout() {
+				return state.activeLayout;
+			},
 			onDidChangeLayouts: onDidChangeLayouts.event,
 			onDidChangeActiveLayout: onDidChangeActiveLayout.event,
 			switchLayout: async (layout: INamedLayout) => {
@@ -82,8 +90,14 @@ suite('NamedLayoutsContribution', () => {
 		};
 		/** The visible entries of a menu by group, as labels that mark checked entries and submenus. */
 		const menu = (id: MenuId) => getActions(id).map(actions => actions.map(toLabel));
-		const findAction = (id: MenuId, label: string) => getActions(id).flat().find(action => toLabel(action) === label) ?? assert.fail(`The menu has no entry ${label}.`);
-		const findCommand = (id: MenuId, commandId: string) => getActions(id).flat().find(action => action.id === commandId) ?? assert.fail(`The menu has no entry for ${commandId}.`);
+		const findAction = (id: MenuId, label: string) =>
+			getActions(id)
+				.flat()
+				.find(action => toLabel(action) === label) ?? assert.fail(`The menu has no entry ${label}.`);
+		const findCommand = (id: MenuId, commandId: string) =>
+			getActions(id)
+				.flat()
+				.find(action => action.id === commandId) ?? assert.fail(`The menu has no entry for ${commandId}.`);
 		const restore = () => store.add(instantiationService.createInstance(NamedLayoutsContribution));
 
 		return { menu, findAction, findCommand, restore, changeLayouts };
@@ -116,23 +130,28 @@ suite('NamedLayoutsContribution', () => {
 			return { beforeRestored, restored, renamed };
 		};
 
-		assert.deepStrictEqual({
-			disabled: layoutControl({ [LayoutSettings.NAMED_LAYOUTS]: false }).restored,
-			disabledMenu: layoutControl({ [LayoutSettings.NAMED_LAYOUTS]: false, 'workbench.layoutControl.type': 'menu' }).restored,
-			enabled: layoutControl({}),
-			enabledMenu: layoutControl({ 'workbench.layoutControl.type': 'menu' }).restored,
-			auxiliaryWindow: layoutControl({}, true).restored.flat().filter(label => label.startsWith('Layout')),
-		}, {
-			disabled: [['Customize Layout...', 'Toggle Primary Side Bar (checked)', 'Toggle Panel', 'Toggle Secondary Side Bar']],
-			disabledMenu: [['Configure Layout >']],
-			enabled: {
-				beforeRestored: [['Layout >']],
-				restored: [['Layout: Debug >']],
-				renamed: [['Layout: Review >']],
+		assert.deepStrictEqual(
+			{
+				disabled: layoutControl({ [LayoutSettings.NAMED_LAYOUTS]: false }).restored,
+				disabledMenu: layoutControl({ [LayoutSettings.NAMED_LAYOUTS]: false, 'workbench.layoutControl.type': 'menu' }).restored,
+				enabled: layoutControl({}),
+				enabledMenu: layoutControl({ 'workbench.layoutControl.type': 'menu' }).restored,
+				auxiliaryWindow: layoutControl({}, true)
+					.restored.flat()
+					.filter(label => label.startsWith('Layout'))
 			},
-			enabledMenu: [['Layout: Debug >']],
-			auxiliaryWindow: [],
-		});
+			{
+				disabled: [['Customize Layout...', 'Toggle Primary Side Bar (checked)', 'Toggle Panel', 'Toggle Secondary Side Bar']],
+				disabledMenu: [['Configure Layout >']],
+				enabled: {
+					beforeRestored: [['Layout >']],
+					restored: [['Layout: Debug >']],
+					renamed: [['Layout: Review >']]
+				},
+				enabledMenu: [['Layout: Debug >']],
+				auxiliaryWindow: []
+			}
+		);
 	});
 
 	test('the layouts menu lists the layouts with the active one checked, what the window shows and the actions that apply, and switches to a layout from its entry', async () => {
@@ -150,24 +169,27 @@ suite('NamedLayoutsContribution', () => {
 		const withoutModernUI = createWindow();
 		withoutModernUI.restore();
 
-		assert.deepStrictEqual({ debugActive, defaultActive, withoutNamedLayouts, withoutModernUI: withoutModernUI.menu(NamedLayoutsMenu)[1] }, {
-			debugActive: [
-				['Default', 'Debug (checked)'],
-				['Primary Side Bar (checked)', 'Secondary Side Bar', 'Panel', 'Layout Density >'],
-				['New Layout...', 'Rename Layout...', 'Customize Layout...', 'Delete Layout...'],
-			],
-			defaultActive: [
-				['Default (checked)', 'Debug'],
-				['Primary Side Bar (checked)', 'Secondary Side Bar', 'Panel', 'Layout Density >'],
-				['New Layout...', 'Rename Layout...', 'Customize Layout...', 'Delete Layout...'],
-			],
-			withoutNamedLayouts: [
-				['Default (checked)'],
-				['Primary Side Bar (checked)', 'Secondary Side Bar', 'Panel', 'Layout Density >'],
-				['New Layout...', 'Customize Layout...'],
-			],
-			withoutModernUI: ['Primary Side Bar (checked)', 'Secondary Side Bar', 'Panel'],
-		});
+		assert.deepStrictEqual(
+			{ debugActive, defaultActive, withoutNamedLayouts, withoutModernUI: withoutModernUI.menu(NamedLayoutsMenu)[1] },
+			{
+				debugActive: [
+					['Default', 'Debug (checked)'],
+					['Primary Side Bar (checked)', 'Secondary Side Bar', 'Panel', 'Layout Density >'],
+					['New Layout...', 'Rename Layout...', 'Customize Layout...', 'Delete Layout...']
+				],
+				defaultActive: [
+					['Default (checked)', 'Debug'],
+					['Primary Side Bar (checked)', 'Secondary Side Bar', 'Panel', 'Layout Density >'],
+					['New Layout...', 'Rename Layout...', 'Customize Layout...', 'Delete Layout...']
+				],
+				withoutNamedLayouts: [
+					['Default (checked)'],
+					['Primary Side Bar (checked)', 'Secondary Side Bar', 'Panel', 'Layout Density >'],
+					['New Layout...', 'Customize Layout...']
+				],
+				withoutModernUI: ['Primary Side Bar (checked)', 'Secondary Side Bar', 'Panel']
+			}
+		);
 	});
 
 	test('the layouts menu shows the names of the layouts as they are, also with an ampersand, which a custom context menu takes for a mnemonic', () => {
@@ -177,44 +199,52 @@ suite('NamedLayoutsContribution', () => {
 			const window = createWindow(configuration);
 			const contribution = window.restore();
 			window.changeLayouts([defaultLayout, researchLayout, rdLayout]);
-			const actions = [researchLayout, rdLayout].map(layout => window.findCommand(NamedLayoutsMenu, `workbench.action.switchToLayout.${layout.id}`)).filter((action): action is MenuItemAction => action instanceof MenuItemAction);
+			const actions = [researchLayout, rdLayout]
+				.map(layout => window.findCommand(NamedLayoutsMenu, `workbench.action.switchToLayout.${layout.id}`))
+				.filter((action): action is MenuItemAction => action instanceof MenuItemAction);
 			const result = actions.map(action => ({ title: action.label, shown: customMenuLabel(action) }));
 			contribution.dispose();
 			return result;
 		};
 
-		assert.deepStrictEqual({
-			custom: entries({ window: { menuStyle: 'custom' } }).map(({ shown }) => shown),
-			native: entries({ window: { menuStyle: 'native', titleBarStyle: 'native' } }).map(({ title }) => title),
-		}, {
-			custom: ['R&D', 'RD'],
-			// A native context menu escapes the ampersands itself. On the web, context menus are always custom
-			native: isWeb ? ['R&&D', 'RD'] : ['R&D', 'RD'],
-		});
+		assert.deepStrictEqual(
+			{
+				custom: entries({ window: { menuStyle: 'custom' } }).map(({ shown }) => shown),
+				native: entries({ window: { menuStyle: 'native', titleBarStyle: 'native' } }).map(({ title }) => title)
+			},
+			{
+				custom: ['R&D', 'RD'],
+				// A native context menu escapes the ampersands itself. On the web, context menus are always custom
+				native: isWeb ? ['R&&D', 'RD'] : ['R&D', 'RD']
+			}
+		);
 	});
 
-	test('a layout name can\'t be empty, contain icon syntax, which menus strip and pickers render as an icon, or be the name of another layout', () => {
+	test(`a layout name can't be empty, contain icon syntax, which menus strip and pickers render as an icon, or be the name of another layout`, () => {
 		const layouts = [defaultLayout, debugLayout];
 		const validate = (value: string, layout?: INamedLayout) => validateLayoutName(layouts, value, layout) ?? 'valid';
 
-		assert.deepStrictEqual({
-			empty: validate('  '),
-			icon: validate('$(gear) Setup'),
-			onlyIcon: validate(' $(gear) '),
-			escapedIcon: validate('\\$(gear) Setup'),
-			dollar: validate('$ (gear) and $5'),
-			otherLayout: validate('debug'),
-			renamedLayout: validate(' Debug ', debugLayout),
-			ampersand: validate('R&D'),
-		}, {
-			empty: 'Provide a name for the layout.',
-			icon: 'A layout name can\'t contain icon syntax such as \\$(gear).',
-			onlyIcon: 'A layout name can\'t contain icon syntax such as \\$(gear).',
-			escapedIcon: 'valid',
-			dollar: 'valid',
-			otherLayout: 'A layout with the name debug already exists.',
-			renamedLayout: 'valid',
-			ampersand: 'valid',
-		});
+		assert.deepStrictEqual(
+			{
+				empty: validate('  '),
+				icon: validate('$(gear) Setup'),
+				onlyIcon: validate(' $(gear) '),
+				escapedIcon: validate('\\$(gear) Setup'),
+				dollar: validate('$ (gear) and $5'),
+				otherLayout: validate('debug'),
+				renamedLayout: validate(' Debug ', debugLayout),
+				ampersand: validate('R&D')
+			},
+			{
+				empty: 'Provide a name for the layout.',
+				icon: `A layout name can't contain icon syntax such as \\$(gear).`,
+				onlyIcon: `A layout name can't contain icon syntax such as \\$(gear).`,
+				escapedIcon: 'valid',
+				dollar: 'valid',
+				otherLayout: 'A layout with the name debug already exists.',
+				renamedLayout: 'valid',
+				ampersand: 'valid'
+			}
+		);
 	});
 });

@@ -16,13 +16,18 @@ import { ILabelService, IWorkspaceLabelDecorator } from '../../../../../platform
 import { NullLogService } from '../../../../../platform/log/common/log.js';
 import { FileService } from '../../../../../platform/files/common/fileService.js';
 import { UriIdentityService } from '../../../../../platform/uriIdentity/common/uriIdentityService.js';
-import { IWorkspaceContextService, IWorkspaceFoldersChangeEvent, WorkbenchState, Workspace, WorkspaceFolder } from '../../../../../platform/workspace/common/workspace.js';
+import {
+	IWorkspaceContextService,
+	IWorkspaceFoldersChangeEvent,
+	WorkbenchState,
+	Workspace,
+	WorkspaceFolder
+} from '../../../../../platform/workspace/common/workspace.js';
 import { IFolderLocation, IWorkspaceFolderLocationProvider } from '../../../../../platform/workspace/common/folderLocations.js';
 import { TestContextService } from '../../../../test/common/workbenchTestServices.js';
 import { WorkspaceFolderLocationService } from '../../common/workspaceFolderLocationService.js';
 
 suite('WorkspaceFolderLocationService', () => {
-
 	const disposables = ensureNoDisposablesAreLeakedInTestSuite();
 
 	const primary = URI.file('/primary');
@@ -32,16 +37,36 @@ suite('WorkspaceFolderLocationService', () => {
 	function provider(id: string, locations: IFolderLocation[], fail = false): IWorkspaceFolderLocationProvider {
 		return {
 			id,
-			provideLocations: async () => { if (fail) { throw new Error('fail'); } return locations; },
-			resolveLocation: async (_primary, location) => { if (fail) { throw new Error('fail'); } return locations.find(l => l.uri.toString() === location.toString()); }
+			provideLocations: async () => {
+				if (fail) {
+					throw new Error('fail');
+				}
+				return locations;
+			},
+			resolveLocation: async (_primary, location) => {
+				if (fail) {
+					throw new Error('fail');
+				}
+				return locations.find(l => l.uri.toString() === location.toString());
+			}
 		};
 	}
 
-	function createService(workspace = new Workspace('id', [new WorkspaceFolder({ uri: primary, name: '', index: 0 })], false, null, () => false), decorators: IWorkspaceLabelDecorator[] = []): WorkspaceFolderLocationService {
-		const labelService = new class extends mock<ILabelService>() {
-			override registerWorkspaceLabelDecorator(decorator: IWorkspaceLabelDecorator) { decorators.push(decorator); return toDisposable(() => { }); }
-		}();
-		return new WorkspaceFolderLocationService(disposables.add(new UriIdentityService(disposables.add(new FileService(new NullLogService())))), new TestContextService(workspace), labelService);
+	function createService(
+		workspace = new Workspace('id', [new WorkspaceFolder({ uri: primary, name: '', index: 0 })], false, null, () => false),
+		decorators: IWorkspaceLabelDecorator[] = []
+	): WorkspaceFolderLocationService {
+		const labelService = new (class extends mock<ILabelService>() {
+			override registerWorkspaceLabelDecorator(decorator: IWorkspaceLabelDecorator) {
+				decorators.push(decorator);
+				return toDisposable(() => {});
+			}
+		})();
+		return new WorkspaceFolderLocationService(
+			disposables.add(new UriIdentityService(disposables.add(new FileService(new NullLogService())))),
+			new TestContextService(workspace),
+			labelService
+		);
 	}
 
 	const folder = (uri: URI) => new WorkspaceFolder({ uri, name: '', index: 0 });
@@ -54,7 +79,14 @@ suite('WorkspaceFolderLocationService', () => {
 		disposables.add(toDisposable(() => setUnexpectedErrorHandler(previous)));
 		const service = disposables.add(createService());
 		disposables.add(service.registerProvider(provider('x', [{ uri: a, label: 'A', icon: Codicon.folder }], true)));
-		disposables.add(service.registerProvider(provider('y', [{ uri: a, label: 'A', icon: Codicon.folder }, { uri: b, label: 'B', icon: Codicon.folder }])));
+		disposables.add(
+			service.registerProvider(
+				provider('y', [
+					{ uri: a, label: 'A', icon: Codicon.folder },
+					{ uri: b, label: 'B', icon: Codicon.folder }
+				])
+			)
+		);
 		disposables.add(service.registerProvider(provider('z', [{ uri: a, label: 'A2', icon: Codicon.folder }])));
 
 		const actual = await service.getLocations(primary, CancellationToken.None);
@@ -65,22 +97,43 @@ suite('WorkspaceFolderLocationService', () => {
 	test('getLocationGroups groups the locations by provider, with its id, under its label, dedupes across providers and leaves out providers with none', async () => {
 		const service = disposables.add(createService());
 		disposables.add(service.registerProvider({ ...provider('x', [{ uri: a, label: 'A', icon: Codicon.folder }]), label: 'Worktrees' }));
-		disposables.add(service.registerProvider(provider('y', [{ uri: a, label: 'A', icon: Codicon.folder }, { uri: b, label: 'B', icon: Codicon.folder }])));
+		disposables.add(
+			service.registerProvider(
+				provider('y', [
+					{ uri: a, label: 'A', icon: Codicon.folder },
+					{ uri: b, label: 'B', icon: Codicon.folder }
+				])
+			)
+		);
 		disposables.add(service.registerProvider({ ...provider('z', []), label: 'Empty' }));
 
 		const groups = await service.getLocationGroups(primary, CancellationToken.None);
 		const resolved = await service.resolveLocation(primary, a, CancellationToken.None);
 
-		assert.deepStrictEqual({ groups: groups.map(group => ({ providerId: group.providerId, label: group.label, locations: group.locations.map(l => l.label) })), resolvedGroup: resolved?.group }, {
-			groups: [{ providerId: 'x', label: 'Worktrees', locations: ['A'] }, { providerId: 'y', label: undefined, locations: ['B'] }],
-			resolvedGroup: 'Worktrees',
-		});
+		assert.deepStrictEqual(
+			{
+				groups: groups.map(group => ({ providerId: group.providerId, label: group.label, locations: group.locations.map(l => l.label) })),
+				resolvedGroup: resolved?.group
+			},
+			{
+				groups: [
+					{ providerId: 'x', label: 'Worktrees', locations: ['A'] },
+					{ providerId: 'y', label: undefined, locations: ['B'] }
+				],
+				resolvedGroup: 'Worktrees'
+			}
+		);
 	});
 
 	test('relays a change of the locations that a provider knows while it is registered', () => {
 		const service = disposables.add(createService());
 		const onDidChangeLocations = disposables.add(new Emitter<void>());
-		const provider: IWorkspaceFolderLocationProvider = { id: 'changing', provideLocations: async () => [], resolveLocation: async () => undefined, onDidChangeLocations: onDidChangeLocations.event };
+		const provider: IWorkspaceFolderLocationProvider = {
+			id: 'changing',
+			provideLocations: async () => [],
+			resolveLocation: async () => undefined,
+			onDidChangeLocations: onDidChangeLocations.event
+		};
 		let changes = 0;
 		disposables.add(service.onDidChangeLocations(() => changes++));
 		const registration = service.registerProvider(provider);
@@ -104,7 +157,8 @@ suite('WorkspaceFolderLocationService', () => {
 
 		assert.deepStrictEqual(
 			{ a: [resolvedA?.providerId, resolvedA?.builtIn], b: [resolvedB?.providerId, resolvedB?.builtIn], unknown, afterDispose },
-			{ a: ['x', true], b: ['y', false], unknown: undefined, afterDispose: undefined });
+			{ a: ['x', true], b: ['y', false], unknown: undefined, afterDispose: undefined }
+		);
 	});
 
 	test('setLocation fires a per-folder event and getLocation follows it', () => {
@@ -118,17 +172,28 @@ suite('WorkspaceFolderLocationService', () => {
 		const set = service.getLocation(workspace.folders[0]);
 		service.setLocation(workspace.folders[0], undefined);
 
-		assert.deepStrictEqual({ events, set, cleared: service.getLocation(workspace.folders[0]) }, { events: ['/a:user', '/a:programmatic'], set: location, cleared: undefined });
+		assert.deepStrictEqual(
+			{ events, set, cleared: service.getLocation(workspace.folders[0]) },
+			{ events: ['/a:user', '/a:programmatic'], set: location, cleared: undefined }
+		);
 	});
 
 	test('the known locations do not depend on the location the folder is at', async () => {
 		const worktree = URI.file('/work/wt1');
 		const repo = URI.file('/work/repo');
 		const context = new TestContextService(new Workspace('id', [folder(repo)], false, null, () => false));
-		const labelService = new class extends mock<ILabelService>() {
-			override registerWorkspaceLabelDecorator() { return toDisposable(() => { }); }
-		}();
-		const service = disposables.add(new WorkspaceFolderLocationService(disposables.add(new UriIdentityService(disposables.add(new FileService(new NullLogService())))), context, labelService));
+		const labelService = new (class extends mock<ILabelService>() {
+			override registerWorkspaceLabelDecorator() {
+				return toDisposable(() => {});
+			}
+		})();
+		const service = disposables.add(
+			new WorkspaceFolderLocationService(
+				disposables.add(new UriIdentityService(disposables.add(new FileService(new NullLogService())))),
+				context,
+				labelService
+			)
+		);
 		disposables.add(service.registerProvider(provider('x', [{ uri: worktree, label: 'wt1', icon: Codicon.folder }])));
 		let changes = 0;
 		disposables.add(service.onDidChangeLocations(() => changes++));
@@ -143,7 +208,13 @@ suite('WorkspaceFolderLocationService', () => {
 		const switchedBack = await read();
 
 		assert.deepStrictEqual({ atAlternate, switchedBack, changes }, { atAlternate: atPrimary, switchedBack: atPrimary, changes: 0 });
-		assert.deepStrictEqual(atPrimary.map(l => [l.uri.path, l.label]), [['/work/repo', 'repo'], ['/work/wt1', 'wt1']]);
+		assert.deepStrictEqual(
+			atPrimary.map(l => [l.uri.path, l.label]),
+			[
+				['/work/repo', 'repo'],
+				['/work/wt1', 'wt1']
+			]
+		);
 	});
 
 	test('the primary is labelled and deduplicated for Windows drive and UNC locations', async () => {
@@ -157,14 +228,30 @@ suite('WorkspaceFolderLocationService', () => {
 		const actual = [];
 		for (const { primary, variants } of cases) {
 			const service = disposables.add(createService(new Workspace('id', [folder(primary)], false, null, () => false)));
-			disposables.add(service.registerProvider(provider('x', [...variants.map(uri => ({ uri, label: 'variant', icon: Codicon.folder })), { uri: worktree, label: 'wt1', icon: Codicon.folder }])));
+			disposables.add(
+				service.registerProvider(
+					provider('x', [
+						...variants.map(uri => ({ uri, label: 'variant', icon: Codicon.folder })),
+						{ uri: worktree, label: 'wt1', icon: Codicon.folder }
+					])
+				)
+			);
 			actual.push((await service.getFolderLocations(folder(primary), CancellationToken.None)).map(l => [l.uri.path, l.label]));
 		}
 
 		assert.deepStrictEqual(actual, [
-			[['/C:/work/repo', 'repo'], ['/C:/work/wt1', 'wt1']],
-			[['/share/', 'share'], ['/C:/work/wt1', 'wt1']],
-			[['/', 'server'], ['/C:/work/wt1', 'wt1']]
+			[
+				['/C:/work/repo', 'repo'],
+				['/C:/work/wt1', 'wt1']
+			],
+			[
+				['/share/', 'share'],
+				['/C:/work/wt1', 'wt1']
+			],
+			[
+				['/', 'server'],
+				['/C:/work/wt1', 'wt1']
+			]
 		]);
 	});
 
@@ -178,7 +265,8 @@ suite('WorkspaceFolderLocationService', () => {
 				withoutIdentity: check(new Workspace('id', [folder(a)], false, null, () => false)),
 				multiRootSingleFolder: check(new Workspace('id', [folder(a)], false, URI.file('/ws.code-workspace'), () => false))
 			},
-			{ alternate: true, atIdentity: false, withoutIdentity: false, multiRootSingleFolder: false });
+			{ alternate: true, atIdentity: false, withoutIdentity: false, multiRootSingleFolder: false }
+		);
 	});
 
 	test('label decorator describes the folder at an alternate location by its current location and identity', () => {
@@ -195,8 +283,16 @@ suite('WorkspaceFolderLocationService', () => {
 		service.setLocation(workspace.folders[0], { uri: a, label: 'A', icon: Codicon.folder, providerId: 'x', builtIn: false });
 
 		assert.deepStrictEqual(
-			{ before, withDescription, current: decorator.getFolderLocationLabel(a), byIdentity: decorator.getFolderLocationLabel(primary), other: decorator.getFolderLocationLabel(b), changed },
-			{ before: undefined, withDescription: 'A', current: 'A', byIdentity: 'A', other: undefined, changed: ['/a'] });
+			{
+				before,
+				withDescription,
+				current: decorator.getFolderLocationLabel(a),
+				byIdentity: decorator.getFolderLocationLabel(primary),
+				other: decorator.getFolderLocationLabel(b),
+				changed
+			},
+			{ before: undefined, withDescription: 'A', current: 'A', byIdentity: 'A', other: undefined, changed: ['/a'] }
+		);
 	});
 
 	test('canSetLocation is true only for the folder of a local single-folder workspace', () => {
@@ -204,27 +300,38 @@ suite('WorkspaceFolderLocationService', () => {
 		const remote = URI.from({ scheme: 'vscode-remote', authority: 'host', path: '/r' });
 		const multiRoot = new Workspace('id', [folder(a), folder(b)], false, URI.file('/w.code-workspace'), () => false);
 
-		assert.deepStrictEqual({
-			singleFolder: service(new Workspace('id', [folder(primary)], false, null, () => false)).canSetLocation(folder(primary)),
-			atAlternate: service(atAlternate()).canSetLocation(folder(a)),
-			otherFolder: service(atAlternate()).canSetLocation(folder(b)),
-			multiRoot: service(multiRoot).canSetLocation(folder(a)),
-			empty: service(new Workspace('id', [], false, null, () => false)).canSetLocation(folder(a)),
-			remote: service(new Workspace('id', [folder(remote)], false, null, () => false)).canSetLocation(folder(remote))
-		}, { singleFolder: true, atAlternate: true, otherFolder: false, multiRoot: false, empty: false, remote: false });
+		assert.deepStrictEqual(
+			{
+				singleFolder: service(new Workspace('id', [folder(primary)], false, null, () => false)).canSetLocation(folder(primary)),
+				atAlternate: service(atAlternate()).canSetLocation(folder(a)),
+				otherFolder: service(atAlternate()).canSetLocation(folder(b)),
+				multiRoot: service(multiRoot).canSetLocation(folder(a)),
+				empty: service(new Workspace('id', [], false, null, () => false)).canSetLocation(folder(a)),
+				remote: service(new Workspace('id', [folder(remote)], false, null, () => false)).canSetLocation(folder(remote))
+			},
+			{ singleFolder: true, atAlternate: true, otherFolder: false, multiRoot: false, empty: false, remote: false }
+		);
 	});
 
 	test('onDidChangeCanSetLocation fires when the workspace folders or state change', () => {
 		const folders = disposables.add(new Emitter<IWorkspaceFoldersChangeEvent>());
 		const state = disposables.add(new Emitter<WorkbenchState>());
-		const contextService = new class extends mock<IWorkspaceContextService>() {
+		const contextService = new (class extends mock<IWorkspaceContextService>() {
 			override onDidChangeWorkspaceFolders = folders.event;
 			override onDidChangeWorkbenchState = state.event;
-		}();
-		const labelService = new class extends mock<ILabelService>() {
-			override registerWorkspaceLabelDecorator() { return toDisposable(() => { }); }
-		}();
-		const service = disposables.add(new WorkspaceFolderLocationService(disposables.add(new UriIdentityService(disposables.add(new FileService(new NullLogService())))), contextService, labelService));
+		})();
+		const labelService = new (class extends mock<ILabelService>() {
+			override registerWorkspaceLabelDecorator() {
+				return toDisposable(() => {});
+			}
+		})();
+		const service = disposables.add(
+			new WorkspaceFolderLocationService(
+				disposables.add(new UriIdentityService(disposables.add(new FileService(new NullLogService())))),
+				contextService,
+				labelService
+			)
+		);
 		let fired = 0;
 		disposables.add(service.onDidChangeCanSetLocation(() => fired++));
 

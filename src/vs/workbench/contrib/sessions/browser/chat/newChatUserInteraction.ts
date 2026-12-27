@@ -45,26 +45,28 @@ export class NewChatUserInteraction extends Disposable {
 		@IInstantiationService instantiationService: IInstantiationService,
 		@IChatWidgetService private readonly _widgetService: IChatWidgetService,
 		@ISessionsService private readonly _sessionsService: ISessionsService,
-		@ISessionsManagementService private readonly _managementService: ISessionsManagementService,
+		@ISessionsManagementService private readonly _managementService: ISessionsManagementService
 	) {
 		super();
 		this.timer = instantiationService.createInstance(ChatUserInteraction, {
 			window: _source.window,
 			visible: _source.visible.get() && (_source.hostVisible?.get() ?? true),
 			context: { location: ChatAgentLocation.Chat },
-			getSessionResource: () => this._chatResource,
+			getSessionResource: () => this._chatResource
 		});
 		this.timer.addDisposable(this);
 		if (!this.timer.isActive) {
 			return;
 		}
-		this._register(autorun(reader => {
-			const visible = _source.visible.read(reader);
-			const hostVisible = _source.hostVisible?.read(reader) ?? visible;
-			if (!hostVisible || (!this._handedOff && !visible)) {
-				this.cancel('hidden');
-			}
-		}));
+		this._register(
+			autorun(reader => {
+				const visible = _source.visible.read(reader);
+				const hostVisible = _source.hostVisible?.read(reader) ?? visible;
+				if (!hostVisible || (!this._handedOff && !visible)) {
+					this.cancel('hidden');
+				}
+			})
+		);
 	}
 
 	/** Called only after the composer has accepted a foreground send, before preparation can replace it. */
@@ -87,39 +89,47 @@ export class NewChatUserInteraction extends Disposable {
 		};
 		this._register(this._managementService.onDidReplaceSession(replace));
 		this._register(this._managementService.onDidReplaceNewDraftSession(replace));
-		this._register(autorun(reader => {
-			const sessionId = this._session.read(reader)?.sessionId;
-			const pane = this._sessionsService.slotPanes.read(reader).find(candidate => candidate.session.read(reader)?.sessionId === sessionId);
-			pane?.chat.read(reader);
-			pane?.session.read(reader)?.isNewSessionRequestInProgress?.read(reader);
-			this._scheduleVisibilityCheck();
-		}));
+		this._register(
+			autorun(reader => {
+				const sessionId = this._session.read(reader)?.sessionId;
+				const pane = this._sessionsService.slotPanes.read(reader).find(candidate => candidate.session.read(reader)?.sessionId === sessionId);
+				pane?.chat.read(reader);
+				pane?.session.read(reader)?.isNewSessionRequestInProgress?.read(reader);
+				this._scheduleVisibilityCheck();
+			})
+		);
 		const observeWidget = (widget: IChatWidget) => {
 			if (!this.timer.isActive || getWindow(widget.domNode) !== this._source.window || this._widgets.has(widget)) {
 				return;
 			}
 			const store = new DisposableStore();
 			this._widgets.set(widget, store);
-			store.add(widget.onDidChangeViewModel(() => {
-				this.timer.checkResponse();
-				this._scheduleVisibilityCheck();
-			}));
-			store.add(widget.onDidHide(() => {
-				if (isEqual(widget.viewModel?.sessionResource, this._response?.session.sessionResource ?? this._chatResource)) {
-					this.cancel('hidden');
-				} else {
+			store.add(
+				widget.onDidChangeViewModel(() => {
+					this.timer.checkResponse();
 					this._scheduleVisibilityCheck();
-				}
-			}));
+				})
+			);
+			store.add(
+				widget.onDidHide(() => {
+					if (isEqual(widget.viewModel?.sessionResource, this._response?.session.sessionResource ?? this._chatResource)) {
+						this.cancel('hidden');
+					} else {
+						this._scheduleVisibilityCheck();
+					}
+				})
+			);
 			store.add(widget.onDidShow(() => this.timer.checkResponse()));
 			this.timer.checkResponse();
 		};
 		this._register(this._widgetService.onDidAddWidget(observeWidget));
-		this._register(this._widgetService.onDidRemoveWidget(widget => {
-			this._widgets.deleteAndDispose(widget);
-			this.timer.checkResponse();
-			this._scheduleVisibilityCheck();
-		}));
+		this._register(
+			this._widgetService.onDidRemoveWidget(widget => {
+				this._widgets.deleteAndDispose(widget);
+				this.timer.checkResponse();
+				this._scheduleVisibilityCheck();
+			})
+		);
 		for (const widget of this._widgetService.getAllWidgets()) {
 			observeWidget(widget);
 		}
@@ -154,9 +164,14 @@ export class NewChatUserInteraction extends Disposable {
 
 	private _getResponseWidget(): IChatWidget | undefined {
 		const response = this._response;
-		return this._widgetService.getAllWidgets().find(widget =>
-			widget.visible && getWindow(widget.domNode) === this._source.window
-			&& (response ? widget.viewModel?.model === response.session : isEqual(widget.viewModel?.sessionResource, this._chatResource)));
+		return this._widgetService
+			.getAllWidgets()
+			.find(
+				widget =>
+					widget.visible &&
+					getWindow(widget.domNode) === this._source.window &&
+					(response ? widget.viewModel?.model === response.session : isEqual(widget.viewModel?.sessionResource, this._chatResource))
+			);
 	}
 
 	private _scheduleVisibilityCheck(): void {
@@ -175,9 +190,10 @@ export class NewChatUserInteraction extends Disposable {
 			const session = pane?.session.get();
 			const expectedChat = this._response?.session.sessionResource ?? this._chatResource;
 			const preparing = this._newSession && !this._response && session?.isNewSessionRequestInProgress?.get();
-			if (!this._getResponseWidget() && (!session || (!preparing
-				&& !(this._sourceAvailable && this._source.visible.get())
-				&& !isEqual(pane?.chat.get()?.resource, expectedChat)))) {
+			if (
+				!this._getResponseWidget() &&
+				(!session || (!preparing && !(this._sourceAvailable && this._source.visible.get()) && !isEqual(pane?.chat.get()?.resource, expectedChat)))
+			) {
 				this.cancel('hidden');
 			} else {
 				this.timer.checkResponse();

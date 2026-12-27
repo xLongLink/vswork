@@ -112,12 +112,12 @@ export enum Filters {
 	/**
 	 * The kind of window VS Code is running in (`editor` or `agents`).
 	 */
-	WindowKind = 'X-VSCode-WindowKind',
+	WindowKind = 'X-VSCode-WindowKind'
 }
 
 export const enum WindowKind {
 	Editor = 'editor',
-	Agents = 'agents',
+	Agents = 'agents'
 }
 
 export class AssignmentFilterProvider implements IExperimentationFilterProvider {
@@ -129,7 +129,7 @@ export class AssignmentFilterProvider implements IExperimentationFilterProvider 
 		private targetPopulation: TargetPopulation,
 		private releaseDate: string,
 		private windowKind: WindowKind
-	) { }
+	) {}
 
 	getFilterValue(filter: string): string | null {
 		switch (filter) {
@@ -208,7 +208,7 @@ export enum AssignmentsFilters {
 	TargetPopulation = 'vscode_core_targetpopulation',
 	Platform = 'vscode_core_platform',
 	ReleaseDate = 'vscode_core_releasedate',
-	WindowKind = 'vscode_core_windowkind',
+	WindowKind = 'vscode_core_windowkind'
 }
 
 /**
@@ -222,7 +222,7 @@ export class VSCodeCoreAssignmentsFilterProvider implements IExperimentationFilt
 		private targetPopulation: TargetPopulation,
 		private releaseDate: string,
 		private windowKind: WindowKind
-	) { }
+	) {}
 
 	getFilterValue(filter: string): string | null {
 		switch (filter) {

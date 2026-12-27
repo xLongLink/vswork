@@ -6,12 +6,21 @@
 import assert from 'assert';
 import { URI } from '../../../../base/common/uri.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
-import { ISerializedSingleFolderWorkspaceIdentifier, ISerializedWorkspaceIdentifier, reviveIdentifier, hasWorkspaceFileExtension, isWorkspaceIdentifier, isSingleFolderWorkspaceIdentifier, IEmptyWorkspaceIdentifier, toWorkspaceIdentifier, isEmptyWorkspaceIdentifier } from '../../../workspace/common/workspace.js';
+import {
+	ISerializedSingleFolderWorkspaceIdentifier,
+	ISerializedWorkspaceIdentifier,
+	reviveIdentifier,
+	hasWorkspaceFileExtension,
+	isWorkspaceIdentifier,
+	isSingleFolderWorkspaceIdentifier,
+	IEmptyWorkspaceIdentifier,
+	toWorkspaceIdentifier,
+	isEmptyWorkspaceIdentifier
+} from '../../../workspace/common/workspace.js';
 import { isStoredWorkspaceFolder } from '../../common/workspaces.js';
 import { testIWorkspace } from '../../../workspace/test/common/testWorkspace.js';
 
 suite('Workspaces', () => {
-
 	test('reviveIdentifier', () => {
 		const serializedWorkspaceIdentifier: ISerializedWorkspaceIdentifier = { id: 'id', configPath: URI.file('foo').toJSON() };
 		assert.strictEqual(isWorkspaceIdentifier(reviveIdentifier(serializedWorkspaceIdentifier)), true);
@@ -39,7 +48,9 @@ suite('Workspaces', () => {
 		assert.ok(!isWorkspaceIdentifier(identifier));
 		assert.ok(!isWorkspaceIdentifier(identifier));
 
-		identifier = toWorkspaceIdentifier(testIWorkspace({ id: 'id', folders: [{ index: 0, name: 'test', toResource: () => URI.file('test'), uri: URI.file('test') }] }));
+		identifier = toWorkspaceIdentifier(
+			testIWorkspace({ id: 'id', folders: [{ index: 0, name: 'test', toResource: () => URI.file('test'), uri: URI.file('test') }] })
+		);
 		assert.ok(identifier);
 		assert.ok(isSingleFolderWorkspaceIdentifier(identifier));
 		assert.ok(!isWorkspaceIdentifier(identifier));
@@ -63,12 +74,12 @@ suite('Workspaces', () => {
 			{ uri: 'file:///a', name: 'A' },
 			{ uri: 'file:///a', name: false },
 			{ uri: 'file:///a', name: 0 },
-			{ uri: 'file:///a', name: null },
+			{ uri: 'file:///a', name: null }
 		];
 
 		assert.deepStrictEqual(
 			cases.map(entry => isStoredWorkspaceFolder(entry)),
-			[true, true, true, false, false, false, false, true, true, false, false, false],
+			[true, true, true, false, false, false, false, true, true, false, false, false]
 		);
 	});
 

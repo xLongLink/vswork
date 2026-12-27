@@ -16,7 +16,7 @@ export const enum ChatInputRequestPurpose {
 	AskUser = 'askUser',
 	Elicitation = 'elicitation',
 	PlanReview = 'planReview',
-	ShellAuthentication = 'shellAuthentication',
+	ShellAuthentication = 'shellAuthentication'
 }
 
 /**
@@ -29,10 +29,12 @@ type ChatInputRequestWithMeta = ChatInputRequest & { _meta?: Record<string, unkn
 const PURPOSE_META_KEY = 'purpose';
 
 function isChatInputRequestPurpose(value: unknown): value is ChatInputRequestPurpose {
-	return value === ChatInputRequestPurpose.AskUser
-		|| value === ChatInputRequestPurpose.Elicitation
-		|| value === ChatInputRequestPurpose.PlanReview
-		|| value === ChatInputRequestPurpose.ShellAuthentication;
+	return (
+		value === ChatInputRequestPurpose.AskUser ||
+		value === ChatInputRequestPurpose.Elicitation ||
+		value === ChatInputRequestPurpose.PlanReview ||
+		value === ChatInputRequestPurpose.ShellAuthentication
+	);
 }
 
 /** Reads the purpose an input request was created with, if it was classified. */
@@ -50,6 +52,6 @@ export function withChatInputRequestPurpose<T extends ChatInputRequest>(request:
 	const meta = (request as ChatInputRequestWithMeta)._meta;
 	return {
 		...request,
-		_meta: { ...meta, [PURPOSE_META_KEY]: purpose },
+		_meta: { ...meta, [PURPOSE_META_KEY]: purpose }
 	};
 }

@@ -22,12 +22,17 @@ export function appendNewSessionTitleBarMenuItem(): IDisposable {
 	return MenuRegistry.appendMenuItem(AgentsWindowMenus.TitleBarLeftLayout, {
 		command: {
 			id: NEW_SESSION_ACTION_ID,
-			title: localize2('sessions.newSession.label', "New Session"),
-			category: CHAT_CATEGORY,
+			title: localize2('sessions.newSession.label', 'New Session'),
+			category: CHAT_CATEGORY
 		},
 		group: 'navigation',
 		order: 1,
 		// In place of the sessions list of the main window while it is hidden; a window with layout modes, such as a chat window, has none.
-		when: ContextKeyExpr.and(LayoutModeContext.toNegated(), SideBarVisibleContext.toNegated(), SessionsWelcomeVisibleContext.toNegated(), SessionsTitleBarNewSessionEnabledContext),
+		when: ContextKeyExpr.and(
+			LayoutModeContext.toNegated(),
+			SideBarVisibleContext.toNegated(),
+			SessionsWelcomeVisibleContext.toNegated(),
+			SessionsTitleBarNewSessionEnabledContext
+		)
 	});
 }

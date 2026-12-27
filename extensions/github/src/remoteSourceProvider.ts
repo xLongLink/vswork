@@ -22,15 +22,13 @@ function asRemoteSource(raw: RemoteSourceResponse): RemoteSource {
 	const protocol = workspace.getConfiguration('github').get<'https' | 'ssh'>('gitProtocol');
 	return {
 		name: `$(github) ${raw.full_name}`,
-		description: `${raw.stargazers_count > 0 ? `$(star-full) ${raw.stargazers_count}` : ''
-			}`,
+		description: `${raw.stargazers_count > 0 ? `$(star-full) ${raw.stargazers_count}` : ''}`,
 		detail: raw.description || undefined,
 		url: protocol === 'https' ? raw.clone_url : raw.ssh_url
 	};
 }
 
 export class GithubRemoteSourceProvider implements RemoteSourceProvider {
-
 	readonly name = 'GitHub';
 	readonly icon = 'github';
 	readonly supportsQuery = true;
@@ -38,7 +36,7 @@ export class GithubRemoteSourceProvider implements RemoteSourceProvider {
 	private userReposCache: RemoteSource[] = [];
 	private userReposClient: GitHubClient | undefined;
 
-	constructor(private readonly githubService: GitHubService) { }
+	constructor(private readonly githubService: GitHubService) {}
 
 	async getRemoteSources(query?: string): Promise<RemoteSource[]> {
 		const client = await this.githubService.getClient();
@@ -52,10 +50,7 @@ export class GithubRemoteSourceProvider implements RemoteSourceProvider {
 			}
 		}
 
-		const all = await Promise.all([
-			this.getQueryRemoteSources(client, query),
-			this.getUserRemoteSources(client, query),
-		]);
+		const all = await Promise.all([this.getQueryRemoteSources(client, query), this.getUserRemoteSources(client, query)]);
 
 		const map = new Map<string, RemoteSource>();
 
@@ -128,7 +123,7 @@ export class GithubRemoteSourceProvider implements RemoteSourceProvider {
 		const repo = await client.repositories.get(repository);
 		const defaultBranch = repo.default_branch;
 
-		return branches.sort((a, b) => a === defaultBranch ? -1 : b === defaultBranch ? 1 : 0);
+		return branches.sort((a, b) => (a === defaultBranch ? -1 : b === defaultBranch ? 1 : 0));
 	}
 
 	async getRemoteSourceActions(url: string): Promise<RemoteSourceAction[]> {
@@ -137,20 +132,23 @@ export class GithubRemoteSourceProvider implements RemoteSourceProvider {
 			return [];
 		}
 
-		return [{
-			label: l10n.t('Open on GitHub'),
-			icon: 'github',
-			run(branch: string) {
-				const link = getBranchLink(url, branch);
-				env.openExternal(Uri.parse(link));
+		return [
+			{
+				label: l10n.t('Open on GitHub'),
+				icon: 'github',
+				run(branch: string) {
+					const link = getBranchLink(url, branch);
+					env.openExternal(Uri.parse(link));
+				}
+			},
+			{
+				label: l10n.t('Checkout on vscode.dev'),
+				icon: 'globe',
+				run(branch: string) {
+					const link = getBranchLink(url, branch, getVscodeDevHost());
+					env.openExternal(Uri.parse(link));
+				}
 			}
-		}, {
-			label: l10n.t('Checkout on vscode.dev'),
-			icon: 'globe',
-			run(branch: string) {
-				const link = getBranchLink(url, branch, getVscodeDevHost());
-				env.openExternal(Uri.parse(link));
-			}
-		}];
+		];
 	}
 }

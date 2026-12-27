@@ -10,12 +10,18 @@ import { EditorCommand } from '../../../../browser/editorExtensions.js';
 import { Position } from '../../../../common/core/position.js';
 import { ILanguageConfigurationService } from '../../../../common/languages/languageConfigurationRegistry.js';
 import { deserializePipePositions, serializePipePositions, testRepeatedActionAndExtractPositions } from '../../../wordOperations/test/browser/wordTestUtils.js';
-import { CursorWordPartLeft, CursorWordPartLeftSelect, CursorWordPartRight, CursorWordPartRightSelect, DeleteWordPartLeft, DeleteWordPartRight } from '../../browser/wordPartOperations.js';
+import {
+	CursorWordPartLeft,
+	CursorWordPartLeftSelect,
+	CursorWordPartRight,
+	CursorWordPartRightSelect,
+	DeleteWordPartLeft,
+	DeleteWordPartRight
+} from '../../browser/wordPartOperations.js';
 import { StaticServiceAccessor } from './utils.js';
 import { TestLanguageConfigurationService } from '../../../../test/common/modes/testLanguageConfigurationService.js';
 
 suite('WordPartOperations', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	const _deleteWordPartLeft = new DeleteWordPartLeft();
@@ -25,10 +31,7 @@ suite('WordPartOperations', () => {
 	const _cursorWordPartRight = new CursorWordPartRight();
 	const _cursorWordPartRightSelect = new CursorWordPartRightSelect();
 
-	const serviceAccessor = new StaticServiceAccessor().withService(
-		ILanguageConfigurationService,
-		new TestLanguageConfigurationService()
-	);
+	const serviceAccessor = new StaticServiceAccessor().withService(ILanguageConfigurationService, new TestLanguageConfigurationService());
 
 	function runEditorCommand(editor: ICodeEditor, command: EditorCommand): void {
 		command.runEditorCommand(serviceAccessor, editor, null);
@@ -52,7 +55,7 @@ suite('WordPartOperations', () => {
 			'|this|Is|A|Camel|Case|Var|  |this_|is_|a_|snake_|case_|var| |THIS_|IS_|CAPS_|SNAKE| |this_|IS|Mixed|Use|',
 			'|end| |line'
 		].join('\n');
-		const [text,] = deserializePipePositions(EXPECTED);
+		const [text] = deserializePipePositions(EXPECTED);
 		const actualStops = testRepeatedActionAndExtractPositions(
 			text,
 			new Position(1000, 1000),
@@ -65,8 +68,8 @@ suite('WordPartOperations', () => {
 	});
 
 	test('cursorWordPartLeft - issue #53899: whitespace', () => {
-		const EXPECTED = '|myvar| |=| |\'|demonstration|     |of| |selection| |with| |space|\'';
-		const [text,] = deserializePipePositions(EXPECTED);
+		const EXPECTED = `|myvar| |=| |'|demonstration|     |of| |selection| |with| |space|'`;
+		const [text] = deserializePipePositions(EXPECTED);
 		const actualStops = testRepeatedActionAndExtractPositions(
 			text,
 			new Position(1000, 1000),
@@ -79,8 +82,8 @@ suite('WordPartOperations', () => {
 	});
 
 	test('cursorWordPartLeft - issue #53899: underscores', () => {
-		const EXPECTED = '|myvar| |=| |\'|demonstration_____|of| |selection| |with| |space|\'';
-		const [text,] = deserializePipePositions(EXPECTED);
+		const EXPECTED = `|myvar| |=| |'|demonstration_____|of| |selection| |with| |space|'`;
+		const [text] = deserializePipePositions(EXPECTED);
 		const actualStops = testRepeatedActionAndExtractPositions(
 			text,
 			new Position(1000, 1000),
@@ -98,7 +101,7 @@ suite('WordPartOperations', () => {
 			'|this|Is|A|Camel|Case|Var|  |this|_is|_a|_snake|_case|_var| |THIS|_IS|_CAPS|_SNAKE| |this|_IS|Mixed|Use|',
 			'|end| |line|'
 		].join('\n');
-		const [text,] = deserializePipePositions(EXPECTED);
+		const [text] = deserializePipePositions(EXPECTED);
 		const actualStops = testRepeatedActionAndExtractPositions(
 			text,
 			new Position(1, 1),
@@ -111,8 +114,8 @@ suite('WordPartOperations', () => {
 	});
 
 	test('cursorWordPartRight - issue #53899: whitespace', () => {
-		const EXPECTED = 'myvar| |=| |\'|demonstration|     |of| |selection| |with| |space|\'|';
-		const [text,] = deserializePipePositions(EXPECTED);
+		const EXPECTED = `myvar| |=| |'|demonstration|     |of| |selection| |with| |space|'|`;
+		const [text] = deserializePipePositions(EXPECTED);
 		const actualStops = testRepeatedActionAndExtractPositions(
 			text,
 			new Position(1, 1),
@@ -125,8 +128,8 @@ suite('WordPartOperations', () => {
 	});
 
 	test('cursorWordPartRight - issue #53899: underscores', () => {
-		const EXPECTED = 'myvar| |=| |\'|demonstration|_____of| |selection| |with| |space|\'|';
-		const [text,] = deserializePipePositions(EXPECTED);
+		const EXPECTED = `myvar| |=| |'|demonstration|_____of| |selection| |with| |space|'|`;
+		const [text] = deserializePipePositions(EXPECTED);
 		const actualStops = testRepeatedActionAndExtractPositions(
 			text,
 			new Position(1, 1),
@@ -139,13 +142,8 @@ suite('WordPartOperations', () => {
 	});
 
 	test('cursorWordPartRight - issue #53899: second case', () => {
-		const EXPECTED = [
-			';| |--| |1|',
-			'|;|        |--| |2|',
-			'|;|    |#|3|',
-			'|;|   |#|4|'
-		].join('\n');
-		const [text,] = deserializePipePositions(EXPECTED);
+		const EXPECTED = [';| |--| |1|', '|;|        |--| |2|', '|;|    |#|3|', '|;|   |#|4|'].join('\n');
+		const [text] = deserializePipePositions(EXPECTED);
 		const actualStops = testRepeatedActionAndExtractPositions(
 			text,
 			new Position(1, 1),
@@ -158,10 +156,8 @@ suite('WordPartOperations', () => {
 	});
 
 	test('issue #93239 - cursorWordPartRight', () => {
-		const EXPECTED = [
-			'foo|_bar|',
-		].join('\n');
-		const [text,] = deserializePipePositions(EXPECTED);
+		const EXPECTED = ['foo|_bar|'].join('\n');
+		const [text] = deserializePipePositions(EXPECTED);
 		const actualStops = testRepeatedActionAndExtractPositions(
 			text,
 			new Position(1, 1),
@@ -174,10 +170,8 @@ suite('WordPartOperations', () => {
 	});
 
 	test('issue #93239 - cursorWordPartLeft', () => {
-		const EXPECTED = [
-			'|foo_|bar',
-		].join('\n');
-		const [text,] = deserializePipePositions(EXPECTED);
+		const EXPECTED = ['|foo_|bar'].join('\n');
+		const [text] = deserializePipePositions(EXPECTED);
 		const actualStops = testRepeatedActionAndExtractPositions(
 			text,
 			new Position(1, 8),
@@ -190,8 +184,9 @@ suite('WordPartOperations', () => {
 	});
 
 	test('deleteWordPartLeft - basic', () => {
-		const EXPECTED = '|   |/*| |Just| |some| |text| |a|+=| |3| |+|5|-|3| |*/|  |this|Is|A|Camel|Case|Var|  |this_|is_|a_|snake_|case_|var| |THIS_|IS_|CAPS_|SNAKE| |this_|IS|Mixed|Use';
-		const [text,] = deserializePipePositions(EXPECTED);
+		const EXPECTED =
+			'|   |/*| |Just| |some| |text| |a|+=| |3| |+|5|-|3| |*/|  |this|Is|A|Camel|Case|Var|  |this_|is_|a_|snake_|case_|var| |THIS_|IS_|CAPS_|SNAKE| |this_|IS|Mixed|Use';
+		const [text] = deserializePipePositions(EXPECTED);
 		const actualStops = testRepeatedActionAndExtractPositions(
 			text,
 			new Position(1, 1000),
@@ -204,8 +199,9 @@ suite('WordPartOperations', () => {
 	});
 
 	test('deleteWordPartRight - basic', () => {
-		const EXPECTED = '   |/*| |Just| |some| |text| |a|+=| |3| |+|5|-|3| |*/|  |this|Is|A|Camel|Case|Var|  |this|_is|_a|_snake|_case|_var| |THIS|_IS|_CAPS|_SNAKE| |this|_IS|Mixed|Use|';
-		const [text,] = deserializePipePositions(EXPECTED);
+		const EXPECTED =
+			'   |/*| |Just| |some| |text| |a|+=| |3| |+|5|-|3| |*/|  |this|Is|A|Camel|Case|Var|  |this|_is|_a|_snake|_case|_var| |THIS|_IS|_CAPS|_SNAKE| |this|_IS|Mixed|Use|';
+		const [text] = deserializePipePositions(EXPECTED);
 		const actualStops = testRepeatedActionAndExtractPositions(
 			text,
 			new Position(1, 1),
@@ -218,10 +214,8 @@ suite('WordPartOperations', () => {
 	});
 
 	test('issue #158667: cursorWordPartLeft stops at "-" even when "-" is not in word separators', () => {
-		const EXPECTED = [
-			'|this-|is-|a-|kebab-|case-|var| |THIS-|IS-|CAPS-|KEBAB| |this-|IS|Mixed|Use',
-		].join('\n');
-		const [text,] = deserializePipePositions(EXPECTED);
+		const EXPECTED = ['|this-|is-|a-|kebab-|case-|var| |THIS-|IS-|CAPS-|KEBAB| |this-|IS|Mixed|Use'].join('\n');
+		const [text] = deserializePipePositions(EXPECTED);
 		const actualStops = testRepeatedActionAndExtractPositions(
 			text,
 			new Position(1000, 1000),
@@ -235,10 +229,8 @@ suite('WordPartOperations', () => {
 	});
 
 	test('issue #158667: cursorWordPartRight stops at "-" even when "-" is not in word separators', () => {
-		const EXPECTED = [
-			'this|-is|-a|-kebab|-case|-var| |THIS|-IS|-CAPS|-KEBAB| |this|-IS|Mixed|Use|',
-		].join('\n');
-		const [text,] = deserializePipePositions(EXPECTED);
+		const EXPECTED = ['this|-is|-a|-kebab|-case|-var| |THIS|-IS|-CAPS|-KEBAB| |this|-IS|Mixed|Use|'].join('\n');
+		const [text] = deserializePipePositions(EXPECTED);
 		const actualStops = testRepeatedActionAndExtractPositions(
 			text,
 			new Position(1, 1),
@@ -252,10 +244,8 @@ suite('WordPartOperations', () => {
 	});
 
 	test('issue #158667: deleteWordPartLeft stops at "-" even when "-" is not in word separators', () => {
-		const EXPECTED = [
-			'|this-|is-|a-|kebab-|case-|var| |THIS-|IS-|CAPS-|KEBAB| |this-|IS|Mixed|Use',
-		].join(' ');
-		const [text,] = deserializePipePositions(EXPECTED);
+		const EXPECTED = ['|this-|is-|a-|kebab-|case-|var| |THIS-|IS-|CAPS-|KEBAB| |this-|IS|Mixed|Use'].join(' ');
+		const [text] = deserializePipePositions(EXPECTED);
 		const actualStops = testRepeatedActionAndExtractPositions(
 			text,
 			new Position(1000, 1000),
@@ -269,10 +259,8 @@ suite('WordPartOperations', () => {
 	});
 
 	test('issue #158667: deleteWordPartRight stops at "-" even when "-" is not in word separators', () => {
-		const EXPECTED = [
-			'this|-is|-a|-kebab|-case|-var| |THIS|-IS|-CAPS|-KEBAB| |this|-IS|Mixed|Use|',
-		].join(' ');
-		const [text,] = deserializePipePositions(EXPECTED);
+		const EXPECTED = ['this|-is|-a|-kebab|-case|-var| |THIS|-IS|-CAPS|-KEBAB| |this|-IS|Mixed|Use|'].join(' ');
+		const [text] = deserializePipePositions(EXPECTED);
 		const actualStops = testRepeatedActionAndExtractPositions(
 			text,
 			new Position(1, 1),

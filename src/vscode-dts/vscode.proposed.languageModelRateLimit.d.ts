@@ -4,11 +4,9 @@
  *--------------------------------------------------------------------------------------------*/
 
 declare module 'vscode' {
-
 	// https://github.com/microsoft/vscode/issues/340039
 
 	export namespace LanguageModelError {
-
 		/**
 		 * The provider is rate limiting requests. When set, `retryAfter` is how many
 		 * milliseconds to wait before retrying; convert HTTP `Retry-After` seconds.
@@ -17,7 +15,6 @@ declare module 'vscode' {
 	}
 
 	export interface LanguageModelError {
-
 		/** Milliseconds to wait before retrying; only set on {@link LanguageModelError.RateLimited RateLimited} errors. */
 		readonly retryAfter?: number;
 	}

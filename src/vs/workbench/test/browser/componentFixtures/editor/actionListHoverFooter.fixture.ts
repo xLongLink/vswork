@@ -26,7 +26,7 @@ function renderHoverFooterComparison({ container, disposableStore, theme }: Comp
 		additionalServices: registration => {
 			registerWorkbenchServices(registration);
 			registration.define(IMarkdownRendererService, MarkdownRendererService);
-		},
+		}
 	});
 	const columns = dom.append(container, dom.$('.action-list-hover-footer-comparison'));
 	columns.style.display = 'flex';
@@ -47,27 +47,26 @@ function renderHoverFooterComparison({ container, disposableStore, theme }: Comp
 			content: submenuContent,
 			expandable: true,
 			showIndicator: false,
-			actions: [{
-				commandId: 'copyRelativePath',
-				label: 'Copy Relative Path',
-				iconClass: ThemeIcon.asClassName(Codicon.copy),
-				run: () => { },
-			}],
-		},
+			actions: [
+				{
+					commandId: 'copyRelativePath',
+					label: 'Copy Relative Path',
+					iconClass: ThemeIcon.asClassName(Codicon.copy),
+					run: () => {}
+				}
+			]
+		}
 	};
 	const delegate: IActionListDelegate<string> = {
-		onHide: () => { },
-		onSelect: () => { },
+		onHide: () => {},
+		onSelect: () => {}
 	};
-	const actionList = disposableStore.add(instantiationService.createInstance(
-		ActionListWidget<string>,
-		'actionListHoverFooterFixture',
-		false,
-		[item],
-		delegate,
-		undefined,
-		{ showFilter: false, reserveSubmenuSpace: false },
-	));
+	const actionList = disposableStore.add(
+		instantiationService.createInstance(ActionListWidget<string>, 'actionListHoverFooterFixture', false, [item], delegate, undefined, {
+			showFilter: false,
+			reserveSubmenuSpace: false
+		})
+	);
 	actionWidget.appendChild(actionList.domNode);
 	actionList.layout(24, 260);
 	actionList.focus();
@@ -78,25 +77,32 @@ function renderHoverFooterComparison({ container, disposableStore, theme }: Comp
 	const target = dom.append(directColumn, dom.$('.action-list-hover-footer-target'));
 	const directContent = dom.$('.action-list-hover-footer-content', undefined, 'Reference details');
 	directContent.style.width = '240px';
-	const directHover = disposableStore.add(instantiationService.createInstance(HoverWidget, {
-		content: directContent,
-		target,
-		appearance: { compact: true },
-		position: { hoverPosition: HoverPosition.BELOW },
-		actions: [{
-			commandId: 'copyRelativePath',
-			label: 'Copy Relative Path',
-			iconClass: ThemeIcon.asClassName(Codicon.copy),
-			run: () => { },
-		}],
-	}));
+	const directHover = disposableStore.add(
+		instantiationService.createInstance(HoverWidget, {
+			content: directContent,
+			target,
+			appearance: { compact: true },
+			position: { hoverPosition: HoverPosition.BELOW },
+			actions: [
+				{
+					commandId: 'copyRelativePath',
+					label: 'Copy Relative Path',
+					iconClass: ThemeIcon.asClassName(Codicon.copy),
+					run: () => {}
+				}
+			]
+		})
+	);
 	directHover.domNode.style.position = 'static';
 	directColumn.appendChild(directHover.domNode);
 }
 
-export default defineThemedFixtureGroup({ path: 'editor/' }, {
-	ActionListHoverFooter: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		render: renderHoverFooterComparison,
-	}),
-});
+export default defineThemedFixtureGroup(
+	{ path: 'editor/' },
+	{
+		ActionListHoverFooter: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			render: renderHoverFooterComparison
+		})
+	}
+);

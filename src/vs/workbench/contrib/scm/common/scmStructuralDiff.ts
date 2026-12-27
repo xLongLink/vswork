@@ -15,7 +15,15 @@ import { URI } from '../../../../base/common/uri.js';
 import { IPosition } from '../../../../editor/common/core/position.js';
 import { IRange, Range } from '../../../../editor/common/core/range.js';
 import { PositionOrRange, RangeMapping, SingleRangeMapping } from '../../../../editor/common/core/ranges/rangeMapping.js';
-import { DiffTextChange, StructuralDiffClassification, StructuralDiffItem, StructuralDiffNode, StructuralDiffResult, SymbolKind, symbolKindNames } from '../../../../editor/common/languages.js';
+import {
+	DiffTextChange,
+	StructuralDiffClassification,
+	StructuralDiffItem,
+	StructuralDiffNode,
+	StructuralDiffResult,
+	SymbolKind,
+	symbolKindNames
+} from '../../../../editor/common/languages.js';
 import { ILanguageService } from '../../../../editor/common/languages/language.js';
 import { ITextModel } from '../../../../editor/common/model.js';
 import { IEditorWorkerService } from '../../../../editor/common/services/editorWorker.js';
@@ -97,46 +105,55 @@ function createElementId(identity: readonly string[], path: readonly (ItemKey | 
 }
 
 export function isSCMStructuralDiffElement(element: unknown): element is SCMStructuralDiffElement {
-	return typeof element === 'object' && element !== null && 'type' in element
-		&& (element.type === 'structuralDiff' || element.type === 'structuralDiffStatus');
+	return (
+		typeof element === 'object' && element !== null && 'type' in element && (element.type === 'structuralDiff' || element.type === 'structuralDiffStatus')
+	);
 }
 
 export function getSCMStructuralDiffLabel(element: SCMStructuralDiffElement<object>): string {
 	if (element.type === 'structuralDiffStatus') {
 		return element.status === 'incomplete'
-			? localize('structuralDiff.incomplete', "Partial structural changes")
+			? localize('structuralDiff.incomplete', 'Partial structural changes')
 			: element.status === 'timedOut'
-				? localize('structuralDiff.timedOut', "Structural changes took too long to load")
-				: localize('structuralDiff.error', "Unable to load structural changes");
+				? localize('structuralDiff.timedOut', 'Structural changes took too long to load')
+				: localize('structuralDiff.error', 'Unable to load structural changes');
 	}
 	return (element.node.modifiedItem ?? element.node.originalItem)!.name;
 }
 
-export function getSCMStructuralDiffChange(element: SCMStructuralDiffElement<object>): { readonly type: 'added' | 'deleted' | 'modified' | 'renamed'; readonly label: string } | undefined {
+export function getSCMStructuralDiffChange(
+	element: SCMStructuralDiffElement<object>
+): { readonly type: 'added' | 'deleted' | 'modified' | 'renamed'; readonly label: string } | undefined {
 	if (element.type === 'structuralDiffStatus') {
 		return undefined;
 	}
 	if (!element.node.originalItem) {
-		return { type: 'added', label: localize('structuralDiff.added', "Added") };
+		return { type: 'added', label: localize('structuralDiff.added', 'Added') };
 	}
 	if (!element.node.modifiedItem) {
-		return { type: 'deleted', label: localize('structuralDiff.deleted', "Deleted") };
+		return { type: 'deleted', label: localize('structuralDiff.deleted', 'Deleted') };
 	}
 	if (element.node.originalItem.name !== element.node.modifiedItem.name) {
 		return {
 			type: 'renamed',
-			label: localize('structuralDiff.renamed', "Renamed from {0} to {1}", element.node.originalItem.name, element.node.modifiedItem.name),
+			label: localize('structuralDiff.renamed', 'Renamed from {0} to {1}', element.node.originalItem.name, element.node.modifiedItem.name)
 		};
 	}
 	if (element.node.originalChanges.length > 0 || element.node.modifiedChanges.length > 0) {
-		return { type: 'modified', label: localize('structuralDiff.changed', "Changed") };
+		return { type: 'modified', label: localize('structuralDiff.changed', 'Changed') };
 	}
 	return undefined;
 }
 
-export function getSCMStructuralDiffChangeAnnotation(element: SCMStructuralDiffElement<object>): { readonly label: string; readonly description: string } | undefined {
-	if (element.type === 'structuralDiffStatus' || !element.node.originalItem || !element.node.modifiedItem
-		|| element.node.originalItem.name !== element.node.modifiedItem.name) {
+export function getSCMStructuralDiffChangeAnnotation(
+	element: SCMStructuralDiffElement<object>
+): { readonly label: string; readonly description: string } | undefined {
+	if (
+		element.type === 'structuralDiffStatus' ||
+		!element.node.originalItem ||
+		!element.node.modifiedItem ||
+		element.node.originalItem.name !== element.node.modifiedItem.name
+	) {
 		return undefined;
 	}
 	const changes = [...element.node.originalChanges, ...element.node.modifiedChanges];
@@ -144,20 +161,23 @@ export function getSCMStructuralDiffChangeAnnotation(element: SCMStructuralDiffE
 	const implementationChanged = changes.some(change => change.classification === StructuralDiffClassification.Implementation);
 	if (declarationChanged && implementationChanged) {
 		return {
-			label: localize({ key: 'structuralDiff.declImplAnnotation', comment: ['Short annotation: declaration and implementation both changed.'] }, "decl+impl"),
-			description: localize('structuralDiff.declImplChanged', "Declaration and implementation changed"),
+			label: localize(
+				{ key: 'structuralDiff.declImplAnnotation', comment: ['Short annotation: declaration and implementation both changed.'] },
+				'decl+impl'
+			),
+			description: localize('structuralDiff.declImplChanged', 'Declaration and implementation changed')
 		};
 	}
 	if (declarationChanged) {
 		return {
-			label: localize({ key: 'structuralDiff.declAnnotation', comment: ['Short annotation: decl abbreviates declaration.'] }, "decl"),
-			description: localize('structuralDiff.declChanged', "Declaration changed"),
+			label: localize({ key: 'structuralDiff.declAnnotation', comment: ['Short annotation: decl abbreviates declaration.'] }, 'decl'),
+			description: localize('structuralDiff.declChanged', 'Declaration changed')
 		};
 	}
 	if (implementationChanged) {
 		return {
-			label: localize({ key: 'structuralDiff.implAnnotation', comment: ['Short annotation: impl abbreviates implementation.'] }, "impl"),
-			description: localize('structuralDiff.implChanged', "Implementation changed"),
+			label: localize({ key: 'structuralDiff.implAnnotation', comment: ['Short annotation: impl abbreviates implementation.'] }, 'impl'),
+			description: localize('structuralDiff.implChanged', 'Implementation changed')
 		};
 	}
 	return undefined;
@@ -179,8 +199,8 @@ export function getSCMStructuralDiffAriaLabel(element: SCMStructuralDiffElement<
 	const item = (element.node.modifiedItem ?? element.node.originalItem)!;
 	const description = getSCMStructuralDiffDescription(element);
 	return description
-		? localize('structuralDiff.ariaLabelWithDescription', "{0}, {1}, {2}", item.name, symbolKindNames[item.kind], description)
-		: localize('structuralDiff.ariaLabel', "{0}, {1}", item.name, symbolKindNames[item.kind]);
+		? localize('structuralDiff.ariaLabelWithDescription', '{0}, {1}, {2}', item.name, symbolKindNames[item.kind], description)
+		: localize('structuralDiff.ariaLabel', '{0}, {1}', item.name, symbolKindNames[item.kind]);
 }
 
 /**
@@ -195,7 +215,7 @@ function findFirstChange(node: StructuralDiffNode, changes: readonly DiffTextCha
 		if (!item) {
 			continue;
 		}
-		const getRange = (change: DiffTextChange) => side === 'original' ? change.originalRange : change.modifiedRange;
+		const getRange = (change: DiffTextChange) => (side === 'original' ? change.originalRange : change.modifiedRange);
 		const start = Range.getStartPosition(item.range);
 		const index = findFirstIdxMonotonousOrArrLen(changes, change => start.isBefore(Range.getEndPosition(getRange(change))));
 		if (index < first && Range.areIntersecting(item.range, getRange(changes[index]))) {
@@ -211,7 +231,10 @@ function findFirstChange(node: StructuralDiffNode, changes: readonly DiffTextCha
  * document where it was deleted. A change that starts before the item, such as the line break before an added item, is
  * shown at the start of the item. Without a known change, the diff editor shows the name of the item.
  */
-export function getSCMStructuralDiffTarget(element: SCMStructuralDiffNode<object>, renderSideBySide: boolean): { readonly side: 'original' | 'modified'; readonly range: Range } {
+export function getSCMStructuralDiffTarget(
+	element: SCMStructuralDiffNode<object>,
+	renderSideBySide: boolean
+): { readonly side: 'original' | 'modified'; readonly range: Range } {
 	const { originalItem, modifiedItem } = element.node;
 	const getTarget = (item: StructuralDiffItem, changedRange: IRange | undefined) => {
 		if (!changedRange) {
@@ -246,7 +269,10 @@ class StructuralDiffEntry<T extends object> extends Disposable {
 	/** Whether a provider failed, returned an invalid result or cancelled on its own, see {@link StructuralDiffs.compute}. */
 	providerFailed = false;
 
-	constructor(readonly resource: T, readonly generation: number) {
+	constructor(
+		readonly resource: T,
+		readonly generation: number
+	) {
 		super();
 	}
 
@@ -283,11 +309,29 @@ type StructuralDiffRequestedEvent = {
 type StructuralDiffRequestedClassification = {
 	owner: 'dbaeumer';
 	comment: 'Reports the outcome of requesting the structural changes of a file that was expanded in the Source Control view, in the Source Control Graph view or in the file list of the multi-file diff editor, to understand how often they are used and how often they can be shown.';
-	outcome: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; comment: 'success if structural changes were computed, noResult if no provider supplied any, providerFailed if a provider failed, timedOut if computing them took too long, and error if, for example, a document could not be loaded.' };
+	outcome: {
+		classification: 'SystemMetaData';
+		purpose: 'PerformanceAndHealth';
+		comment: 'success if structural changes were computed, noResult if no provider supplied any, providerFailed if a provider failed, timedOut if computing them took too long, and error if, for example, a document could not be loaded.';
+	};
 	languageId: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The language of the file.' };
-	durationMs: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; isMeasurement: true; comment: 'The time in milliseconds from the request until its outcome.' };
-	incomplete: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; isMeasurement: true; comment: '1 if the provider marked its result as incomplete, otherwise 0.' };
-	location: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Where the file was expanded: scm for the Source Control view, scmGraph for the Source Control Graph view, and multiDiffEditor for the file list of the multi-file diff editor.' };
+	durationMs: {
+		classification: 'SystemMetaData';
+		purpose: 'PerformanceAndHealth';
+		isMeasurement: true;
+		comment: 'The time in milliseconds from the request until its outcome.';
+	};
+	incomplete: {
+		classification: 'SystemMetaData';
+		purpose: 'PerformanceAndHealth';
+		isMeasurement: true;
+		comment: '1 if the provider marked its result as incomplete, otherwise 0.';
+	};
+	location: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Where the file was expanded: scm for the Source Control view, scmGraph for the Source Control Graph view, and multiDiffEditor for the file list of the multi-file diff editor.';
+	};
 };
 
 /**
@@ -296,7 +340,9 @@ type StructuralDiffRequestedClassification = {
  */
 export class StructuralDiffModel<T extends object> extends Disposable {
 	private _enabled = false;
-	get enabled(): boolean { return this._enabled; }
+	get enabled(): boolean {
+		return this._enabled;
+	}
 	private visible = true;
 
 	/** Whether any structural diff provider is registered, see {@link hasSCMStructuralDiffProvider}. */
@@ -317,13 +363,15 @@ export class StructuralDiffModel<T extends object> extends Disposable {
 	 */
 	private reportedResources = new WeakSet<T>();
 	private readonly pendingChanges = new Set<T>();
-	private readonly changeScheduler = this._register(new RunOnceScheduler(() => {
-		const resources = [...this.pendingChanges];
-		this.pendingChanges.clear();
-		for (const resource of resources) {
-			this._onDidChange.fire(resource);
-		}
-	}, 150));
+	private readonly changeScheduler = this._register(
+		new RunOnceScheduler(() => {
+			const resources = [...this.pendingChanges];
+			this.pendingChanges.clear();
+			for (const resource of resources) {
+				this._onDidChange.fire(resource);
+			}
+		}, 150)
+	);
 
 	constructor(
 		private readonly adapter: IStructuralDiffResourceAdapter<T>,
@@ -335,34 +383,42 @@ export class StructuralDiffModel<T extends object> extends Disposable {
 		@ITextResourceConfigurationService private readonly configurationService: ITextResourceConfigurationService,
 		@IUriIdentityService private readonly uriIdentityService: IUriIdentityService,
 		@ILogService private readonly logService: ILogService,
-		@ITelemetryService private readonly telemetryService: ITelemetryService,
+		@ITelemetryService private readonly telemetryService: ITelemetryService
 	) {
 		super();
-		this.hasProvider = observableFromEvent(this, this.languageFeaturesService.structuralDiffProvider.onDidChange, () => hasSCMStructuralDiffProvider(this.languageFeaturesService));
-		this._register(this.languageFeaturesService.structuralDiffProvider.onDidChange(() => {
-			if (!this._enabled) {
-				return;
-			}
-			this.clear();
-			this._onDidChange.fire(undefined);
-		}));
-		this._register(this.modelService.onModelLanguageChanged(({ model }) => {
-			if (!this.isActive) {
-				return;
-			}
-			for (const [resource] of this.entries) {
-				const { original, modified } = this.adapter.getDocuments(resource);
-				if (this.uriIdentityService.extUri.isEqual(modified, model.uri) || this.uriIdentityService.extUri.isEqual(original, model.uri)) {
-					this.entries.deleteAndDispose(resource);
+		this.hasProvider = observableFromEvent(this, this.languageFeaturesService.structuralDiffProvider.onDidChange, () =>
+			hasSCMStructuralDiffProvider(this.languageFeaturesService)
+		);
+		this._register(
+			this.languageFeaturesService.structuralDiffProvider.onDidChange(() => {
+				if (!this._enabled) {
+					return;
 				}
-			}
-			this._onDidChange.fire(undefined);
-		}));
-		this._register(this.languageService.onDidChange(() => {
-			if (this.isActive) {
+				this.clear();
 				this._onDidChange.fire(undefined);
-			}
-		}));
+			})
+		);
+		this._register(
+			this.modelService.onModelLanguageChanged(({ model }) => {
+				if (!this.isActive) {
+					return;
+				}
+				for (const [resource] of this.entries) {
+					const { original, modified } = this.adapter.getDocuments(resource);
+					if (this.uriIdentityService.extUri.isEqual(modified, model.uri) || this.uriIdentityService.extUri.isEqual(original, model.uri)) {
+						this.entries.deleteAndDispose(resource);
+					}
+				}
+				this._onDidChange.fire(undefined);
+			})
+		);
+		this._register(
+			this.languageService.onDidChange(() => {
+				if (this.isActive) {
+					this._onDidChange.fire(undefined);
+				}
+			})
+		);
 	}
 
 	setEnabled(enabled: boolean): void {
@@ -470,7 +526,8 @@ export class StructuralDiffModel<T extends object> extends Disposable {
 		}
 		const model = this.modelService.getModel(modified);
 		const registry = this.languageFeaturesService.structuralDiffProvider;
-		return model ? registry.has(model)
+		return model
+			? registry.has(model)
 			: registry.hasForResource(modified, this.languageService.guessLanguageIdByFilepathOrFirstLine(modified) ?? 'plaintext');
 	}
 
@@ -521,14 +578,13 @@ export class StructuralDiffModel<T extends object> extends Disposable {
 		const documents = this.adapter.getDocuments(resource);
 		try {
 			// Both documents are loaded even when one of them cannot be, so that every document that can be loaded is watched.
-			const [original, modified] = await Promises.settled([
-				this.resolveModel(entry, documents.original!),
-				this.resolveModel(entry, documents.modified!),
-			]);
+			const [original, modified] = await Promises.settled([this.resolveModel(entry, documents.original!), this.resolveModel(entry, documents.modified!)]);
 			const result = await this.computeStructuralDiff(entry, original, modified);
 			this.checkCancellation(entry);
 			const changes = result?.context.changes ?? [];
-			const toModified = new RangeMapping(changes.map(change => new SingleRangeMapping(Range.lift(change.originalRange), Range.lift(change.modifiedRange))));
+			const toModified = new RangeMapping(
+				changes.map(change => new SingleRangeMapping(Range.lift(change.originalRange), Range.lift(change.modifiedRange)))
+			);
 			const toOriginal = toModified.reverse();
 			// A position in changed text maps to the start of the change in the other document.
 			const startOf = (mapped: PositionOrRange) => mapped.range?.getStartPosition() ?? mapped.position!;
@@ -539,7 +595,9 @@ export class StructuralDiffModel<T extends object> extends Disposable {
 					const item = (node.originalItem ?? node.modifiedItem)!;
 					// Edits of the working file do not change the original document, so a position in it identifies an item,
 					// even when siblings with the same name start or stop changing. An added item is located through the text changes.
-					const start = node.originalItem ? Range.getStartPosition(node.originalItem.range) : startOf(toOriginal.mapPosition(Range.getStartPosition(node.modifiedItem!.range)));
+					const start = node.originalItem
+						? Range.getStartPosition(node.originalItem.range)
+						: startOf(toOriginal.mapPosition(Range.getStartPosition(node.modifiedItem!.range)));
 					const itemIdentity = [item.kind, item.name, !node.originalItem, start.lineNumber, start.column] as const;
 					const key = JSON.stringify(itemIdentity);
 					const ordinal = ordinals.get(key) ?? 0;
@@ -547,10 +605,16 @@ export class StructuralDiffModel<T extends object> extends Disposable {
 					const nodePath: ItemKey[] = [...path, [...itemIdentity, ordinal]];
 					const children: SCMStructuralDiffNode<T>[] = [];
 					const element: SCMStructuralDiffNode<T> = {
-						type: 'structuralDiff', id: createElementId(identity, nodePath),
-						generation: entry.generation, resource, node, parent, order, children,
+						type: 'structuralDiff',
+						id: createElementId(identity, nodePath),
+						generation: entry.generation,
+						resource,
+						node,
+						parent,
+						order,
+						children,
 						firstChange: findFirstChange(node, changes),
-						...(node.modifiedItem ? {} : { deletedAt: startOf(toModified.mapPosition(start)) }),
+						...(node.modifiedItem ? {} : { deletedAt: startOf(toModified.mapPosition(start)) })
 					};
 					children.push(...wrap(node.children, element, nodePath));
 					return element;
@@ -588,9 +652,17 @@ export class StructuralDiffModel<T extends object> extends Disposable {
 	 */
 	private async computeStructuralDiff(entry: StructuralDiffEntry<T>, original: ITextModel, modified: ITextModel): Promise<StructuralDiffResult | undefined> {
 		try {
-			return await StructuralDiffs.compute(this.editorWorkerService, this.configurationService, this.languageFeaturesService.structuralDiffProvider, original, modified, entry.cancellation.token, () => {
-				entry.providerFailed = true;
-			});
+			return await StructuralDiffs.compute(
+				this.editorWorkerService,
+				this.configurationService,
+				this.languageFeaturesService.structuralDiffProvider,
+				original,
+				modified,
+				entry.cancellation.token,
+				() => {
+					entry.providerFailed = true;
+				}
+			);
 		} catch (error) {
 			if (isCancellationError(error) && !entry.disposed && !entry.cancellation.token.isCancellationRequested) {
 				entry.providerFailed = true;
@@ -623,17 +695,23 @@ export class StructuralDiffModel<T extends object> extends Disposable {
 		const modified = this.adapter.getDocuments(entry.resource).modified!;
 		this.telemetryService.publicLog2<StructuralDiffRequestedEvent, StructuralDiffRequestedClassification>('scmStructuralDiffRequested', {
 			outcome,
-			languageId: this.modelService.getModel(modified)?.getLanguageId() ?? this.languageService.guessLanguageIdByFilepathOrFirstLine(modified) ?? 'plaintext',
+			languageId:
+				this.modelService.getModel(modified)?.getLanguageId() ?? this.languageService.guessLanguageIdByFilepathOrFirstLine(modified) ?? 'plaintext',
 			durationMs: Math.round(entry.stopWatch.elapsed()),
 			incomplete: incomplete ? 1 : 0,
-			location: this.adapter.location,
+			location: this.adapter.location
 		});
 	}
 
 	private createStatus(entry: StructuralDiffEntry<T>, status: SCMStructuralDiffStatus['status'], order: number): SCMStructuralDiffStatus<T> {
 		return {
-			type: 'structuralDiffStatus', id: createElementId(this.adapter.getIdentity(entry.resource), ['status', status]),
-			generation: entry.generation, resource: entry.resource, parent: entry.resource, order, status,
+			type: 'structuralDiffStatus',
+			id: createElementId(this.adapter.getIdentity(entry.resource), ['status', status]),
+			generation: entry.generation,
+			resource: entry.resource,
+			parent: entry.resource,
+			order,
+			status
 		};
 	}
 }
@@ -641,14 +719,13 @@ export class StructuralDiffModel<T extends object> extends Disposable {
 const scmResourceAdapter: IStructuralDiffResourceAdapter<ISCMResource> = {
 	location: 'scm',
 	getDocuments: resource => ({ original: resource.multiDiffEditorOriginalUri, modified: resource.multiDiffEditorModifiedUri }),
-	getIdentity: resource => [resource.resourceGroup.provider.id, resource.resourceGroup.id, resource.sourceUri.toString()],
+	getIdentity: resource => [resource.resourceGroup.provider.id, resource.resourceGroup.id, resource.sourceUri.toString()]
 };
 
 /**
  * Loads the structural changes of the resources of the Source Control view.
  */
 export class SCMStructuralDiffModel extends StructuralDiffModel<ISCMResource> {
-
 	constructor(
 		@ITextModelService textModelService: ITextModelService,
 		@IModelService modelService: IModelService,
@@ -658,9 +735,20 @@ export class SCMStructuralDiffModel extends StructuralDiffModel<ISCMResource> {
 		@ITextResourceConfigurationService configurationService: ITextResourceConfigurationService,
 		@IUriIdentityService uriIdentityService: IUriIdentityService,
 		@ILogService logService: ILogService,
-		@ITelemetryService telemetryService: ITelemetryService,
+		@ITelemetryService telemetryService: ITelemetryService
 	) {
-		super(scmResourceAdapter, textModelService, modelService, languageService, languageFeaturesService, editorWorkerService, configurationService, uriIdentityService, logService, telemetryService);
+		super(
+			scmResourceAdapter,
+			textModelService,
+			modelService,
+			languageService,
+			languageFeaturesService,
+			editorWorkerService,
+			configurationService,
+			uriIdentityService,
+			logService,
+			telemetryService
+		);
 	}
 
 	/** Releases the cached results of all resources in the group, for example because the group was removed. */

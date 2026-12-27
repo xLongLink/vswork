@@ -10,5 +10,4 @@ import { AccountPolicyGateContribution } from './accountPolicyGateContribution.j
 
 registerWorkbenchContribution2(AccountPolicyGateContribution.ID, AccountPolicyGateContribution, WorkbenchPhase.AfterRestored);
 
-CommandsRegistry.registerCommand('_workbench.whenAccountPolicySettled', accessor =>
-	whenAccountPolicySettled(accessor.get(IAccountPolicyGateService)));
+CommandsRegistry.registerCommand('_workbench.whenAccountPolicySettled', accessor => whenAccountPolicySettled(accessor.get(IAccountPolicyGateService)));

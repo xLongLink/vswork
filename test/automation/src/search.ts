@@ -28,7 +28,6 @@ async function retry(setup: () => Promise<any>, attempt: () => Promise<any>) {
 }
 
 export class Search extends Viewlet {
-
 	constructor(code: Code) {
 		super(code);
 	}
@@ -36,7 +35,8 @@ export class Search extends Viewlet {
 	async clearSearchResults(): Promise<void> {
 		await retry(
 			() => this.code.waitAndClick(`.sidebar .title-actions .codicon-search-clear-results`),
-			() => this.waitForNoResultText(10));
+			() => this.waitForNoResultText(10)
+		);
 	}
 
 	async openSearchViewlet(): Promise<any> {
@@ -49,7 +49,7 @@ export class Search extends Viewlet {
 	}
 
 	async getSearchTooltip(): Promise<any> {
-		const icon = await this.code.waitForElement(`.activitybar .action-label.codicon.codicon-search-view-icon`, (el) => !!el?.attributes?.title);
+		const icon = await this.code.waitForElement(`.activitybar .action-label.codicon.codicon-search-view-icon`, el => !!el?.attributes?.title);
 		return icon.attributes.title;
 	}
 
@@ -68,16 +68,18 @@ export class Search extends Viewlet {
 	}
 
 	async waitForPageUp(): Promise<void> {
-		await this.code.dispatchKeybinding('PageUp', async () => { });
+		await this.code.dispatchKeybinding('PageUp', async () => {});
 	}
 
 	async waitForPageDown(): Promise<void> {
-		await this.code.dispatchKeybinding('PageDown', async () => { });
+		await this.code.dispatchKeybinding('PageDown', async () => {});
 	}
 
 	async submitSearch(): Promise<void> {
 		await this.waitForInputFocus(INPUT);
-		await this.code.dispatchKeybinding('enter', async () => { await this.code.waitForElement(`${VIEWLET} .messages`); });
+		await this.code.dispatchKeybinding('enter', async () => {
+			await this.code.waitForElement(`${VIEWLET} .messages`);
+		});
 	}
 
 	async setFilesToIncludeText(text: string): Promise<void> {
@@ -102,7 +104,8 @@ export class Search extends Viewlet {
 				await this.code.waitAndClick(fileMatch);
 				await this.code.waitAndClick(`${fileMatch} .action-label.codicon-search-remove`);
 			},
-			async () => this.waitForResultText(expectedText, 10));
+			async () => this.waitForResultText(expectedText, 10)
+		);
 	}
 
 	async expandReplace(): Promise<void> {
@@ -126,7 +129,8 @@ export class Search extends Viewlet {
 				await this.code.waitAndClick(fileMatch);
 				await this.code.waitAndClick(`${fileMatch} .action-label.codicon.codicon-search-replace-all`);
 			},
-			() => this.waitForResultText(expectedText, 10));
+			() => this.waitForResultText(expectedText, 10)
+		);
 	}
 
 	async waitForResultText(text: string, retryCount?: number): Promise<void> {
@@ -135,7 +139,12 @@ export class Search extends Viewlet {
 	}
 
 	async waitForNoResultText(retryCount?: number): Promise<void> {
-		await this.code.waitForTextContent(`${VIEWLET} .messages`, undefined, text => text === '' || text.startsWith('Search was canceled before any results could be found'), retryCount);
+		await this.code.waitForTextContent(
+			`${VIEWLET} .messages`,
+			undefined,
+			text => text === '' || text.startsWith('Search was canceled before any results could be found'),
+			retryCount
+		);
 	}
 
 	private async waitForInputFocus(selector: string): Promise<void> {

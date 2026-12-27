@@ -26,26 +26,40 @@ import { FilesFilter } from '../../browser/views/explorerViewer.js';
 import { ExplorerItem } from '../../common/explorerModel.js';
 
 suite('Files - FilesFilter', () => {
-
 	const ds = ensureNoDisposablesAreLeakedInTestSuite();
 
 	function createFilter(exclude: IExpression, fileService: IFileService = ds.add(new TestFileService()), excludeGitIgnore = false) {
-		const instantiationService = workbenchInstantiationService({
-			configurationService: () => new TestConfigurationService({ files: { exclude }, explorer: { excludeGitIgnore } }),
-			fileService: () => fileService,
-		}, ds);
+		const instantiationService = workbenchInstantiationService(
+			{
+				configurationService: () => new TestConfigurationService({ files: { exclude }, explorer: { excludeGitIgnore } }),
+				fileService: () => fileService
+			},
+			ds
+		);
 		// FilesFilter can be the first consumer of the delayed URI identity service.
 		const identity = new Lazy(() => ds.add(new UriIdentityService(fileService)));
-		instantiationService.stub(IUriIdentityService, { get extUri() { return identity.value.extUri; } });
+		instantiationService.stub(IUriIdentityService, {
+			get extUri() {
+				return identity.value.extUri;
+			}
+		});
 		instantiationService.stub(IExplorerService, {
 			getEditableData: () => undefined,
 			findClosest: () => null,
-			findClosestRoot: () => null,
+			findClosestRoot: () => null
 		});
 
 		const configurationService = instantiationService.get(IConfigurationService);
-		const root = new ExplorerItem(instantiationService.get(IWorkspaceContextService).getWorkspace().folders[0].uri, fileService, configurationService, NullFilesConfigurationService, undefined, true);
-		const createItem = (parent: ExplorerItem, name: string, isDirectory: boolean) => new ExplorerItem(joinPath(parent.resource, name), fileService, configurationService, NullFilesConfigurationService, parent, isDirectory);
+		const root = new ExplorerItem(
+			instantiationService.get(IWorkspaceContextService).getWorkspace().folders[0].uri,
+			fileService,
+			configurationService,
+			NullFilesConfigurationService,
+			undefined,
+			true
+		);
+		const createItem = (parent: ExplorerItem, name: string, isDirectory: boolean) =>
+			new ExplorerItem(joinPath(parent.resource, name), fileService, configurationService, NullFilesConfigurationService, parent, isDirectory);
 		const filter = ds.add(instantiationService.createInstance(FilesFilter));
 
 		return { root, createItem, filter };
@@ -75,10 +89,19 @@ suite('Files - FilesFilter', () => {
 		const beforeRegistration = visible();
 		const changes = ds.add(new Emitter<void>());
 		let caseSensitive = false;
-		const registration = ds.add(fileService.registerProvider(root.resource.scheme, ds.add(new class extends InMemoryFileSystemProvider {
-			override readonly onDidChangeCapabilities = changes.event;
-			override get capabilities() { return caseSensitive ? super.capabilities : super.capabilities & ~FileSystemProviderCapabilities.PathCaseSensitive; }
-		})));
+		const registration = ds.add(
+			fileService.registerProvider(
+				root.resource.scheme,
+				ds.add(
+					new (class extends InMemoryFileSystemProvider {
+						override readonly onDidChangeCapabilities = changes.event;
+						override get capabilities() {
+							return caseSensitive ? super.capabilities : super.capabilities & ~FileSystemProviderCapabilities.PathCaseSensitive;
+						}
+					})()
+				)
+			)
+		);
 		const caseInsensitive = visible();
 		caseSensitive = true;
 		changes.fire();
@@ -86,12 +109,15 @@ suite('Files - FilesFilter', () => {
 		caseSensitive = false;
 		changes.fire();
 		registration.dispose();
-		assert.deepStrictEqual({ beforeRegistration, caseInsensitive, afterCapabilityChange, afterRemoval: visible() }, {
-			beforeRegistration: ['foo', 'other'],
-			caseInsensitive: ['Favorite', 'other'],
-			afterCapabilityChange: ['foo', 'other'],
-			afterRemoval: ['foo', 'other'],
-		});
+		assert.deepStrictEqual(
+			{ beforeRegistration, caseInsensitive, afterCapabilityChange, afterRemoval: visible() },
+			{
+				beforeRegistration: ['foo', 'other'],
+				caseInsensitive: ['Favorite', 'other'],
+				afterCapabilityChange: ['foo', 'other'],
+				afterRemoval: ['foo', 'other']
+			}
+		);
 	});
 
 	test('shows exclude exceptions and the folders that lead to them without marking those folders as excluded', () => {
@@ -104,7 +130,7 @@ suite('Files - FilesFilter', () => {
 			createItem(types, 'index.d.ts', false),
 			createItem(nodeModules, 'react', true),
 			createItem(root, 'gulpfile.js', false),
-			createItem(root, 'index.js', false),
+			createItem(root, 'index.js', false)
 		];
 
 		const visibility = new Map<ExplorerItem, TreeVisibility>();
@@ -121,7 +147,7 @@ suite('Files - FilesFilter', () => {
 			'node_modules/@types/index.d.ts': { visible: true, isExcluded: false },
 			'node_modules/react': { visible: false, isExcluded: true },
 			'gulpfile.js': { visible: true, isExcluded: false },
-			'index.js': { visible: false, isExcluded: true },
+			'index.js': { visible: false, isExcluded: true }
 		});
 	});
 
@@ -130,15 +156,18 @@ suite('Files - FilesFilter', () => {
 		await loadIgnoreFile(root, 'build/\nout/\n');
 
 		const build = createItem(root, 'build', true);
-		assert.deepStrictEqual({
-			folderLeadingToException: filter.isIgnored(build.resource, root.resource, true),
-			exception: filter.isIgnored(createItem(build, 'keep.txt', false).resource, root.resource, false),
-			ignoredFolder: filter.isIgnored(createItem(root, 'out', true).resource, root.resource, true),
-		}, {
-			folderLeadingToException: false,
-			exception: false,
-			ignoredFolder: true,
-		});
+		assert.deepStrictEqual(
+			{
+				folderLeadingToException: filter.isIgnored(build.resource, root.resource, true),
+				exception: filter.isIgnored(createItem(build, 'keep.txt', false).resource, root.resource, false),
+				ignoredFolder: filter.isIgnored(createItem(root, 'out', true).resource, root.resource, true)
+			},
+			{
+				folderLeadingToException: false,
+				exception: false,
+				ignoredFolder: true
+			}
+		);
 	});
 
 	test('saving a repeatedly visited ignore file replaces its previous rules', async () => {
@@ -187,16 +216,21 @@ suite('Files - FilesFilter', () => {
 			createItem(kept, 'parent.txt', false),
 			createItem(kept, 'kept.txt', false),
 			createItem(nested, 'removed.txt', false),
-			createItem(nested, 'nested.txt', false),
+			createItem(nested, 'nested.txt', false)
 		];
 		const visible = () => files.filter(file => filter.filter(file, TreeVisibility.Visible)).map(file => file.name);
 		const before = visible();
 		const notifications: string[][] = [];
 		ds.add(filter.onDidChange(() => notifications.push(visible())));
-		fileService.fireFileChanges(new FileChangesEvent([
-			{ resource: removed.resource, type: FileChangeType.DELETED },
-			{ resource: parentIgnore.resource, type: FileChangeType.DELETED },
-		], false));
+		fileService.fireFileChanges(
+			new FileChangesEvent(
+				[
+					{ resource: removed.resource, type: FileChangeType.DELETED },
+					{ resource: parentIgnore.resource, type: FileChangeType.DELETED }
+				],
+				false
+			)
+		);
 
 		assert.deepStrictEqual({ before, notifications }, { before: [], notifications: [['parent.txt', 'removed.txt', 'nested.txt']] });
 	});

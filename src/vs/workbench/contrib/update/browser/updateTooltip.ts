@@ -13,9 +13,31 @@ import { ICommandService } from '../../../../platform/commands/common/commands.j
 import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
 import { IHoverService } from '../../../../platform/hover/browser/hover.js';
 import { IProductService } from '../../../../platform/product/common/productService.js';
-import { AvailableForDownload, Disabled, DisablementReason, Downloaded, Downloading, Idle, IUpdate, Overwriting, Ready, Restarting, State, StateType, Updating } from '../../../../platform/update/common/update.js';
+import {
+	AvailableForDownload,
+	Disabled,
+	DisablementReason,
+	Downloaded,
+	Downloading,
+	Idle,
+	IUpdate,
+	Overwriting,
+	Ready,
+	Restarting,
+	State,
+	StateType,
+	Updating
+} from '../../../../platform/update/common/update.js';
 import { ShowCurrentReleaseNotesActionId } from '../common/update.js';
-import { computeDownloadSpeed, computeDownloadTimeRemaining, computeProgressPercent, formatBytes, formatDate, formatTimeRemaining, tryParseDate } from '../common/updateUtils.js';
+import {
+	computeDownloadSpeed,
+	computeDownloadTimeRemaining,
+	computeProgressPercent,
+	formatBytes,
+	formatDate,
+	formatTimeRemaining,
+	tryParseDate
+} from '../common/updateUtils.js';
 import './media/updateTooltip.css';
 
 /**
@@ -64,7 +86,7 @@ export class UpdateTooltip extends Disposable {
 		@ICommandService private readonly commandService: ICommandService,
 		@IConfigurationService private readonly configurationService: IConfigurationService,
 		@IHoverService private readonly hoverService: IHoverService,
-		@IProductService private readonly productService: IProductService,
+		@IProductService private readonly productService: IProductService
 	) {
 		super();
 
@@ -119,20 +141,24 @@ export class UpdateTooltip extends Disposable {
 		this.buttonBar = dom.append(this.domNode, dom.$('.button-bar'));
 
 		this.releaseNotesButton = dom.append(this.buttonBar, dom.$('button.release-notes-button')) as HTMLButtonElement;
-		this.releaseNotesButton.textContent = localize('updateTooltip.viewReleaseNotes', "Release Notes");
-		this._register(dom.addDisposableListener(this.releaseNotesButton, 'click', () => {
-			if (this.releaseNotesVersion) {
-				this.runCommandAndClose(ShowCurrentReleaseNotesActionId, this.releaseNotesVersion);
-			}
-		}));
+		this.releaseNotesButton.textContent = localize('updateTooltip.viewReleaseNotes', 'Release Notes');
+		this._register(
+			dom.addDisposableListener(this.releaseNotesButton, 'click', () => {
+				if (this.releaseNotesVersion) {
+					this.runCommandAndClose(ShowCurrentReleaseNotesActionId, this.releaseNotesVersion);
+				}
+			})
+		);
 
 		this.actionButton = dom.append(this.buttonBar, dom.$('button.action-button')) as HTMLButtonElement;
-		this._register(dom.addDisposableListener(this.actionButton, 'click', () => {
-			const commandId = this.actionButton.dataset.commandId;
-			if (commandId) {
-				this.runCommandAndClose(commandId);
-			}
-		}));
+		this._register(
+			dom.addDisposableListener(this.actionButton, 'click', () => {
+				const commandId = this.actionButton.dataset.commandId;
+				if (commandId) {
+					this.runCommandAndClose(commandId);
+				}
+			})
+		);
 
 		// Populate static product info
 		this.updateCurrentVersion();
@@ -143,8 +169,8 @@ export class UpdateTooltip extends Disposable {
 		if (productVersion) {
 			const currentCommitId = this.productService.commit?.substring(0, 7);
 			this.currentVersionNode.textContent = currentCommitId
-				? localize('updateTooltip.currentVersionLabelWithCommit', "Current Version: {0} ({1})", productVersion, currentCommitId)
-				: localize('updateTooltip.currentVersionLabel', "Current Version: {0}", productVersion);
+				? localize('updateTooltip.currentVersionLabelWithCommit', 'Current Version: {0} ({1})', productVersion, currentCommitId)
+				: localize('updateTooltip.currentVersionLabel', 'Current Version: {0}', productVersion);
 			this.currentVersionCopyValue.value = currentCommitId ? `${productVersion} (${this.productService.commit})` : productVersion;
 			this.currentVersionNode.parentElement!.style.display = '';
 			this.currentVersionCopyButton.tabIndex = 0;
@@ -209,102 +235,96 @@ export class UpdateTooltip extends Disposable {
 	}
 
 	private renderUninitialized() {
-		this.renderTitleAndInfo(localize('updateTooltip.initializingTitle', "Initializing"));
-		this.renderMessage(localize('updateTooltip.initializingMessage', "Initializing update service..."));
+		this.renderTitleAndInfo(localize('updateTooltip.initializingTitle', 'Initializing'));
+		this.renderMessage(localize('updateTooltip.initializingMessage', 'Initializing update service...'));
 	}
 
 	private renderDisabled({ reason }: Disabled) {
-		this.renderTitleAndInfo(localize('updateTooltip.updatesDisabledTitle', "Updates Disabled"));
+		this.renderTitleAndInfo(localize('updateTooltip.updatesDisabledTitle', 'Updates Disabled'));
 		switch (reason) {
 			case DisablementReason.NotBuilt:
-				this.renderMessage(
-					localize('updateTooltip.disabledNotBuilt', "Updates are not available for this build."),
-					Codicon.info);
+				this.renderMessage(localize('updateTooltip.disabledNotBuilt', 'Updates are not available for this build.'), Codicon.info);
 				break;
 			case DisablementReason.DisabledByEnvironment:
 				this.renderMessage(
-					localize('updateTooltip.disabledByEnvironment', "Updates are disabled by the --disable-updates command line flag."),
-					Codicon.warning);
+					localize('updateTooltip.disabledByEnvironment', 'Updates are disabled by the --disable-updates command line flag.'),
+					Codicon.warning
+				);
 				break;
 			case DisablementReason.ManuallyDisabled:
 				this.renderMessage(
-					localize('updateTooltip.disabledManually', "Updates are manually disabled. Change the \"update.mode\" setting to enable."),
-					Codicon.warning);
+					localize('updateTooltip.disabledManually', 'Updates are manually disabled. Change the "update.mode" setting to enable.'),
+					Codicon.warning
+				);
 				break;
 			case DisablementReason.Policy:
-				this.renderMessage(
-					localize('updateTooltip.disabledByPolicy', "Updates are disabled by your organization."),
-					Codicon.info);
+				this.renderMessage(localize('updateTooltip.disabledByPolicy', 'Updates are disabled by your organization.'), Codicon.info);
 				break;
 			case DisablementReason.MissingConfiguration:
-				this.renderMessage(
-					localize('updateTooltip.disabledMissingConfig', "Updates are disabled because no update URL is configured."),
-					Codicon.info);
+				this.renderMessage(localize('updateTooltip.disabledMissingConfig', 'Updates are disabled because no update URL is configured.'), Codicon.info);
 				break;
 			case DisablementReason.InvalidConfiguration:
-				this.renderMessage(
-					localize('updateTooltip.disabledInvalidConfig', "Updates are disabled because the update URL is invalid."),
-					Codicon.error);
+				this.renderMessage(localize('updateTooltip.disabledInvalidConfig', 'Updates are disabled because the update URL is invalid.'), Codicon.error);
 				break;
 			case DisablementReason.RunningAsAdmin:
 				this.renderMessage(
 					localize(
 						'updateTooltip.disabledRunningAsAdmin',
-						"Updates are not available when running a user install of {0} as administrator.",
-						this.productService.nameShort),
-					Codicon.warning);
+						'Updates are not available when running a user install of {0} as administrator.',
+						this.productService.nameShort
+					),
+					Codicon.warning
+				);
 				break;
 			default:
-				this.renderMessage(localize('updateTooltip.disabledGeneric', "Updates are disabled."), Codicon.warning);
+				this.renderMessage(localize('updateTooltip.disabledGeneric', 'Updates are disabled.'), Codicon.warning);
 				break;
 		}
 	}
 
 	private renderIdle({ error, notAvailable }: Idle) {
 		if (error) {
-			this.renderTitleAndInfo(localize('updateTooltip.updateErrorTitle', "Update Error"));
+			this.renderTitleAndInfo(localize('updateTooltip.updateErrorTitle', 'Update Error'));
 			this.renderMessage(error, Codicon.error);
 			return;
 		}
 
 		if (notAvailable) {
-			this.renderTitleAndInfo(localize('updateTooltip.noUpdateAvailableTitle', "No Update Available"));
-			this.renderMessage(localize('updateTooltip.noUpdateAvailableMessage', "There are no updates currently available."), Codicon.info);
+			this.renderTitleAndInfo(localize('updateTooltip.noUpdateAvailableTitle', 'No Update Available'));
+			this.renderMessage(localize('updateTooltip.noUpdateAvailableMessage', 'There are no updates currently available.'), Codicon.info);
 			return;
 		}
 
 		const updateMode = this.configurationService.getValue<string>('update.mode');
-		this.renderTitleAndInfo(localize('updateTooltip.upToDateTitle', "Up to Date"));
+		this.renderTitleAndInfo(localize('updateTooltip.upToDateTitle', 'Up to Date'));
 		switch (updateMode) {
 			case 'none':
-				this.renderMessage(localize('updateTooltip.autoUpdateNone', "Automatic updates are disabled."), Codicon.warning);
+				this.renderMessage(localize('updateTooltip.autoUpdateNone', 'Automatic updates are disabled.'), Codicon.warning);
 				break;
 			case 'manual':
-				this.renderMessage(localize('updateTooltip.autoUpdateManual', "Automatic updates will be checked but not installed automatically."));
+				this.renderMessage(localize('updateTooltip.autoUpdateManual', 'Automatic updates will be checked but not installed automatically.'));
 				break;
 			case 'start':
-				this.renderMessage(localize('updateTooltip.autoUpdateStart', "Updates will be applied on restart."));
+				this.renderMessage(localize('updateTooltip.autoUpdateStart', 'Updates will be applied on restart.'));
 				break;
 			case 'default':
-				this.renderMessage(
-					localize('updateTooltip.autoUpdateDefault', "Automatic updates are enabled. Happy Coding!"),
-					Codicon.smiley);
+				this.renderMessage(localize('updateTooltip.autoUpdateDefault', 'Automatic updates are enabled. Happy Coding!'), Codicon.smiley);
 				break;
 		}
 	}
 
 	private renderCheckingForUpdates() {
-		this.renderTitleAndInfo(localize('updateTooltip.checkingForUpdatesTitle', "Checking for Updates"));
-		this.renderMessage(localize('updateTooltip.checkingPleaseWait', "Checking for updates, please wait..."));
+		this.renderTitleAndInfo(localize('updateTooltip.checkingForUpdatesTitle', 'Checking for Updates'));
+		this.renderMessage(localize('updateTooltip.checkingPleaseWait', 'Checking for updates, please wait...'));
 	}
 
 	private renderAvailableForDownload({ update }: AvailableForDownload) {
-		this.renderTitleAndInfo(localize('updateTooltip.updateAvailableTitle', "Update Available"), update);
-		this.renderActionButton(localize('updateTooltip.downloadButton', "Download"), 'update.downloadNow');
+		this.renderTitleAndInfo(localize('updateTooltip.updateAvailableTitle', 'Update Available'), update);
+		this.renderActionButton(localize('updateTooltip.downloadButton', 'Download'), 'update.downloadNow');
 	}
 
 	private renderDownloading(state: Downloading) {
-		this.renderTitleAndInfo(localize('updateTooltip.downloadingUpdateTitle', "Downloading Update"), state.update);
+		this.renderTitleAndInfo(localize('updateTooltip.downloadingUpdateTitle', 'Downloading Update'), state.update);
 
 		const { downloadedBytes, totalBytes } = state;
 		if (downloadedBytes !== undefined && totalBytes !== undefined && totalBytes > 0) {
@@ -321,22 +341,22 @@ export class UpdateTooltip extends Disposable {
 
 			const timeRemaining = computeDownloadTimeRemaining(state);
 			if (timeRemaining !== undefined && timeRemaining > 0) {
-				this.timeRemainingNode.textContent = `~${formatTimeRemaining(timeRemaining)} ${localize('updateTooltip.timeRemaining', "remaining")}`;
+				this.timeRemainingNode.textContent = `~${formatTimeRemaining(timeRemaining)} ${localize('updateTooltip.timeRemaining', 'remaining')}`;
 			}
 
 			this.downloadStatsContainer.style.display = '';
 		} else {
-			this.renderMessage(localize('updateTooltip.downloadingPleaseWait', "Downloading update, please wait..."));
+			this.renderMessage(localize('updateTooltip.downloadingPleaseWait', 'Downloading update, please wait...'));
 		}
 	}
 
 	private renderDownloaded({ update }: Downloaded) {
-		this.renderTitleAndInfo(localize('updateTooltip.updateReadyTitle', "Update is Ready to Install"), update);
-		this.renderActionButton(localize('updateTooltip.installButton', "Install"), 'update.install');
+		this.renderTitleAndInfo(localize('updateTooltip.updateReadyTitle', 'Update is Ready to Install'), update);
+		this.renderActionButton(localize('updateTooltip.installButton', 'Install'), 'update.install');
 	}
 
 	private renderUpdating({ update, currentProgress, maxProgress }: Updating) {
-		this.renderTitleAndInfo(localize('updateTooltip.installingUpdateTitle', "Installing Update"), update);
+		this.renderTitleAndInfo(localize('updateTooltip.installingUpdateTitle', 'Installing Update'), update);
 
 		const percentage = computeProgressPercent(currentProgress, maxProgress);
 		if (percentage !== undefined) {
@@ -345,32 +365,32 @@ export class UpdateTooltip extends Disposable {
 			this.progressSizeNode.textContent = '';
 			this.progressContainer.style.display = '';
 		} else {
-			this.renderMessage(localize('updateTooltip.installingPleaseWait', "Installing update, please wait..."));
+			this.renderMessage(localize('updateTooltip.installingPleaseWait', 'Installing update, please wait...'));
 		}
 	}
 
 	private renderReady({ update }: Ready) {
 		if (this.configurationService.getValue<string>('update.mode') === 'manual') {
-			this.renderTitleAndInfo(localize('updateTooltip.updateInstalledTitle', "Update Installed"), update);
-			this.renderActionButton(localize('updateTooltip.restartButton', "Restart"), 'update.restart');
+			this.renderTitleAndInfo(localize('updateTooltip.updateInstalledTitle', 'Update Installed'), update);
+			this.renderActionButton(localize('updateTooltip.restartButton', 'Restart'), 'update.restart');
 		} else {
-			this.renderTitleAndInfo(localize('updateTooltip.restartToUpdateTitle', "Restart to Update"), update);
+			this.renderTitleAndInfo(localize('updateTooltip.restartToUpdateTitle', 'Restart to Update'), update);
 		}
 	}
 
 	private renderOverwriting({ update }: Overwriting) {
-		this.renderTitleAndInfo(localize('updateTooltip.downloadingNewerUpdateTitle', "Downloading Newer Update"), update);
-		this.renderMessage(localize('updateTooltip.downloadingNewerPleaseWait', "A newer update was released. Downloading, please wait..."));
+		this.renderTitleAndInfo(localize('updateTooltip.downloadingNewerUpdateTitle', 'Downloading Newer Update'), update);
+		this.renderMessage(localize('updateTooltip.downloadingNewerPleaseWait', 'A newer update was released. Downloading, please wait...'));
 	}
 
 	private renderRestarting({ update }: Restarting) {
-		this.renderTitleAndInfo(localize('updateTooltip.restartingTitle', "Restarting {0}", this.productService.nameShort), update);
-		this.renderMessage(localize('updateTooltip.restartingPleaseWait', "Restarting to update, please wait..."));
+		this.renderTitleAndInfo(localize('updateTooltip.restartingTitle', 'Restarting {0}', this.productService.nameShort), update);
+		this.renderMessage(localize('updateTooltip.restartingPleaseWait', 'Restarting to update, please wait...'));
 	}
 
 	private renderCancelling() {
-		this.renderTitleAndInfo(localize('updateTooltip.cancellingTitle', "Cancelling Update"));
-		this.renderMessage(localize('updateTooltip.cancellingPleaseWait', "Cancelling update, please wait..."));
+		this.renderTitleAndInfo(localize('updateTooltip.cancellingTitle', 'Cancelling Update'));
+		this.renderMessage(localize('updateTooltip.cancellingPleaseWait', 'Cancelling update, please wait...'));
 	}
 
 	private renderTitleAndInfo(title: string, update?: IUpdate) {
@@ -381,8 +401,8 @@ export class UpdateTooltip extends Disposable {
 		if (version) {
 			const updateCommitId = update.version?.substring(0, 7);
 			this.latestVersionNode.textContent = updateCommitId
-				? localize('updateTooltip.latestVersionLabelWithCommit', "Latest Version: {0} ({1})", version, updateCommitId)
-				: localize('updateTooltip.latestVersionLabel', "Latest Version: {0}", version);
+				? localize('updateTooltip.latestVersionLabelWithCommit', 'Latest Version: {0} ({1})', version, updateCommitId)
+				: localize('updateTooltip.latestVersionLabel', 'Latest Version: {0}', version);
 			this.latestVersionCopyValue.value = updateCommitId ? `${version} (${update.version})` : version;
 			this.latestVersionNode.parentElement!.style.display = '';
 			this.latestVersionCopyButton.tabIndex = 0;
@@ -394,7 +414,7 @@ export class UpdateTooltip extends Disposable {
 		// Release date
 		const releaseDate = update?.timestamp ?? tryParseDate(this.productService.date);
 		if (typeof releaseDate === 'number' && releaseDate > 0) {
-			this.releaseDateNode.textContent = localize('updateTooltip.releasedLabel', "Released {0}", formatDate(releaseDate));
+			this.releaseDateNode.textContent = localize('updateTooltip.releasedLabel', 'Released {0}', formatDate(releaseDate));
 			this.releaseDateNode.style.display = '';
 		} else {
 			this.releaseDateNode.style.display = 'none';
@@ -433,19 +453,21 @@ export class UpdateTooltip extends Disposable {
 		const copyButton = dom.append(row, dom.$('a.copy-version-button'));
 		copyButton.setAttribute('role', 'button');
 		copyButton.setAttribute('tabindex', '0');
-		const title = localize('updateTooltip.copyVersion', "Copy");
+		const title = localize('updateTooltip.copyVersion', 'Copy');
 		copyButton.title = title;
 		copyButton.setAttribute('aria-label', title);
 
 		const copyIcon = dom.append(copyButton, dom.$('.copy-icon'));
 		copyIcon.classList.add(...ThemeIcon.asClassNameArray(Codicon.copy));
-		this._register(dom.addDisposableListener(copyButton, 'click', e => {
-			e.preventDefault();
-			e.stopPropagation();
-			if (copyValue.value) {
-				this.clipboardService.writeText(copyValue.value);
-			}
-		}));
+		this._register(
+			dom.addDisposableListener(copyButton, 'click', e => {
+				e.preventDefault();
+				e.stopPropagation();
+				if (copyValue.value) {
+					this.clipboardService.writeText(copyValue.value);
+				}
+			})
+		);
 
 		return { label, copyValue, copyButton };
 	}

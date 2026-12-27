@@ -9,7 +9,7 @@ import { CursorColumns } from '../core/cursorColumns.js';
 export const enum Direction {
 	Left,
 	Right,
-	Nearest,
+	Nearest
 }
 
 export class AtomicTabMoveOperations {
@@ -88,7 +88,7 @@ export class AtomicTabMoveOperations {
 					return position;
 				}
 				// Go to the nearest indentation.
-				left = visibleColumn % tabSize <= (tabSize / 2);
+				left = visibleColumn % tabSize <= tabSize / 2;
 				break;
 		}
 

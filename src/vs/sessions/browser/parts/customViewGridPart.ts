@@ -28,12 +28,13 @@ import { IAgentWorkbenchLayoutService } from '../workbench.js';
  * {@link CustomViewNode} leaves so more can be added later.
  */
 export class CustomViewGridPart extends Part {
-
 	override readonly minimumWidth: number = 300;
 	override readonly maximumWidth: number = Number.POSITIVE_INFINITY;
 	override readonly minimumHeight: number = 0;
 	override readonly maximumHeight: number = Number.POSITIVE_INFINITY;
-	get snap(): boolean { return false; }
+	get snap(): boolean {
+		return false;
+	}
 
 	readonly priority = LayoutPriority.High;
 
@@ -46,15 +47,9 @@ export class CustomViewGridPart extends Part {
 		@IThemeService themeService: IThemeService,
 		@IStorageService storageService: IStorageService,
 		@IAgentWorkbenchLayoutService protected readonly agentWorkbenchLayoutService: IAgentWorkbenchLayoutService,
-		@IInstantiationService private readonly instantiationService: IInstantiationService,
+		@IInstantiationService private readonly instantiationService: IInstantiationService
 	) {
-		super(
-			Parts.CUSTOM_VIEW_GRID_PART,
-			{ hasTitle: false, borderWidth: () => 0 },
-			themeService,
-			storageService,
-			agentWorkbenchLayoutService
-		);
+		super(Parts.CUSTOM_VIEW_GRID_PART, { hasTitle: false, borderWidth: () => 0 }, themeService, storageService, agentWorkbenchLayoutService);
 	}
 
 	override create(parent: HTMLElement): void {

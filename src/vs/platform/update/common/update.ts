@@ -51,7 +51,7 @@ export const enum StateType {
 	Ready = 'ready',
 	Overwriting = 'overwriting',
 	Cancelling = 'cancelling',
-	Restarting = 'restarting',
+	Restarting = 'restarting'
 }
 
 export const enum UpdateType {
@@ -67,7 +67,7 @@ export const enum DisablementReason {
 	Policy,
 	MissingConfiguration,
 	InvalidConfiguration,
-	RunningAsAdmin,
+	RunningAsAdmin
 }
 
 export type Uninitialized = { type: StateType.Uninitialized };
@@ -75,7 +75,15 @@ export type Disabled = { type: StateType.Disabled; reason: DisablementReason };
 export type Idle = { type: StateType.Idle; updateType: UpdateType; error?: string; notAvailable?: boolean };
 export type CheckingForUpdates = { type: StateType.CheckingForUpdates; explicit: boolean };
 export type AvailableForDownload = { type: StateType.AvailableForDownload; update: IUpdate; canInstall?: boolean };
-export type Downloading = { type: StateType.Downloading; update?: IUpdate; explicit: boolean; overwrite: boolean; downloadedBytes?: number; totalBytes?: number; startTime?: number };
+export type Downloading = {
+	type: StateType.Downloading;
+	update?: IUpdate;
+	explicit: boolean;
+	overwrite: boolean;
+	downloadedBytes?: number;
+	totalBytes?: number;
+	startTime?: number;
+};
 export type Downloaded = { type: StateType.Downloaded; update: IUpdate; explicit: boolean; overwrite: boolean };
 export type Updating = { type: StateType.Updating; update: IUpdate; currentProgress?: number; maxProgress?: number; explicit: boolean };
 export type Ready = { type: StateType.Ready; update: IUpdate; explicit: boolean; overwrite: boolean };
@@ -83,7 +91,19 @@ export type Overwriting = { type: StateType.Overwriting; update: IUpdate; explic
 export type Cancelling = { type: StateType.Cancelling };
 export type Restarting = { type: StateType.Restarting; update: IUpdate };
 
-export type State = Uninitialized | Disabled | Idle | CheckingForUpdates | AvailableForDownload | Downloading | Downloaded | Updating | Ready | Overwriting | Cancelling | Restarting;
+export type State =
+	| Uninitialized
+	| Disabled
+	| Idle
+	| CheckingForUpdates
+	| AvailableForDownload
+	| Downloading
+	| Downloaded
+	| Updating
+	| Ready
+	| Overwriting
+	| Cancelling
+	| Restarting;
 
 export const State = {
 	Uninitialized: upcast<Uninitialized>({ type: StateType.Uninitialized }),
@@ -91,13 +111,26 @@ export const State = {
 	Idle: (updateType: UpdateType, error?: string, notAvailable?: boolean): Idle => ({ type: StateType.Idle, updateType, error, notAvailable }),
 	CheckingForUpdates: (explicit: boolean): CheckingForUpdates => ({ type: StateType.CheckingForUpdates, explicit }),
 	AvailableForDownload: (update: IUpdate, canInstall?: boolean): AvailableForDownload => ({ type: StateType.AvailableForDownload, update, canInstall }),
-	Downloading: (update: IUpdate | undefined, explicit: boolean, overwrite: boolean, downloadedBytes?: number, totalBytes?: number, startTime?: number): Downloading => ({ type: StateType.Downloading, update, explicit, overwrite, downloadedBytes, totalBytes, startTime }),
+	Downloading: (
+		update: IUpdate | undefined,
+		explicit: boolean,
+		overwrite: boolean,
+		downloadedBytes?: number,
+		totalBytes?: number,
+		startTime?: number
+	): Downloading => ({ type: StateType.Downloading, update, explicit, overwrite, downloadedBytes, totalBytes, startTime }),
 	Downloaded: (update: IUpdate, explicit: boolean, overwrite: boolean): Downloaded => ({ type: StateType.Downloaded, update, explicit, overwrite }),
-	Updating: (update: IUpdate, explicit: boolean, currentProgress?: number, maxProgress?: number): Updating => ({ type: StateType.Updating, update, explicit, currentProgress, maxProgress }),
+	Updating: (update: IUpdate, explicit: boolean, currentProgress?: number, maxProgress?: number): Updating => ({
+		type: StateType.Updating,
+		update,
+		explicit,
+		currentProgress,
+		maxProgress
+	}),
 	Ready: (update: IUpdate, explicit: boolean, overwrite: boolean): Ready => ({ type: StateType.Ready, update, explicit, overwrite }),
 	Overwriting: (update: IUpdate, explicit: boolean): Overwriting => ({ type: StateType.Overwriting, update, explicit }),
 	Cancelling: upcast<Cancelling>({ type: StateType.Cancelling }),
-	Restarting: (update: IUpdate): Restarting => ({ type: StateType.Restarting, update }),
+	Restarting: (update: IUpdate): Restarting => ({ type: StateType.Restarting, update })
 };
 
 export interface IAutoUpdater extends Event.NodeEventEmitter {
@@ -126,7 +159,6 @@ export function isEarlyStagingSupported(os: OperatingSystem): boolean {
 }
 
 export interface IQuitAndInstallOptions {
-
 	/**
 	 * The user did not ask for the restart, so like the checks in the background, the
 	 * check for a newer update before restarting skips metered connections.
@@ -160,7 +192,7 @@ export interface IUpdateService {
 
 	/**
 	 * @deprecated This method should not be used any more. It will be removed in a future release.
-	*/
+	 */
 	isLatestVersion(): Promise<boolean | undefined>;
 	_applySpecificUpdate(packagePath: string): Promise<void>;
 	setInternalOrg(internalOrg: string | undefined): Promise<void>;

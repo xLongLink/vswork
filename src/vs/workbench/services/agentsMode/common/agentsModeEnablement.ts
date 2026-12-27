@@ -19,7 +19,7 @@ export const AGENT_FIRST_ENABLED_SETTING = 'workbench.agentFirst.enabled';
  */
 export const agentsModeEnabledConfiguration: IConfigurationNode = {
 	id: 'workbench',
-	title: localize('workbenchConfigurationTitle', "Workbench"),
+	title: localize('workbenchConfigurationTitle', 'Workbench'),
 	properties: {
 		[AGENT_FIRST_ENABLED_SETTING]: {
 			type: 'boolean',
@@ -27,8 +27,11 @@ export const agentsModeEnabledConfiguration: IConfigurationNode = {
 			scope: ConfigurationScope.APPLICATION,
 			tags: ['preview'],
 			experiment: { mode: 'startup' },
-			title: localize('agentFirst.title', "Agent First"),
-			description: localize('agentFirst.enabled', "Controls whether the workbench is organised around agent sessions: each window shows the workspace of the session open in its chat, and the Chat view lists your sessions. Not available while AI features are disabled."),
+			title: localize('agentFirst.title', 'Agent First'),
+			description: localize(
+				'agentFirst.enabled',
+				'Controls whether the workbench is organised around agent sessions: each window shows the workspace of the session open in its chat, and the Chat view lists your sessions. Not available while AI features are disabled.'
+			)
 		}
 	}
 };
@@ -40,10 +43,7 @@ export const agentsModeEnabledConfiguration: IConfigurationNode = {
  */
 export function supportsAgentsMode(
 	environmentService: Pick<IWorkbenchEnvironmentService, 'remoteAuthority' | 'isExtensionDevelopment' | 'isSessionsWindow'>,
-	hasBackupPath: boolean,
+	hasBackupPath: boolean
 ): boolean {
-	return !environmentService.remoteAuthority
-		&& !environmentService.isExtensionDevelopment
-		&& !environmentService.isSessionsWindow
-		&& hasBackupPath;
+	return !environmentService.remoteAuthority && !environmentService.isExtensionDevelopment && !environmentService.isSessionsWindow && hasBackupPath;
 }

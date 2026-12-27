@@ -18,7 +18,7 @@ interface PreviewElement extends PreviewNode {
 const elementNodeType = 1;
 
 const skippedAttributes = new Set([
-	'open', // for details
+	'open' // for details
 ]);
 
 function isElement(node: PreviewNode): node is PreviewElement {

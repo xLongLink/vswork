@@ -12,7 +12,12 @@ import { ICodeEditorService } from '../../../../../editor/browser/services/codeE
 import { ILanguageFeaturesService } from '../../../../../editor/common/services/languageFeatures.js';
 import { Progress } from '../../../../../platform/progress/common/progress.js';
 import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
-import { CodeActionOnSaveParticipant, FinalNewLineParticipant, TrimFinalNewLinesParticipant, TrimWhitespaceParticipant } from '../../browser/saveParticipants.js';
+import {
+	CodeActionOnSaveParticipant,
+	FinalNewLineParticipant,
+	TrimFinalNewLinesParticipant,
+	TrimWhitespaceParticipant
+} from '../../browser/saveParticipants.js';
 import { TestConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
 import { workbenchInstantiationService, TestServiceAccessor } from '../../../../test/browser/workbenchTestServices.js';
 import { ensureNoDisposablesAreLeakedInTestSuite, toResource } from '../../../../../base/test/common/utils.js';
@@ -33,7 +38,6 @@ import { SideBySideEditor } from '../../../../browser/parts/editor/sideBySideEdi
 import { IUriIdentityService } from '../../../../../platform/uriIdentity/common/uriIdentity.js';
 
 suite('Save Participants', function () {
-
 	const disposables = new DisposableStore();
 	let instantiationService: IInstantiationService;
 	let accessor: TestServiceAccessor;
@@ -52,25 +56,33 @@ suite('Save Participants', function () {
 		const model = disposables.add(instantiationService.createInstance(TextFileEditorModel, URI.file('/path/actions.txt'), 'utf8', undefined));
 		await model.resolve();
 		const config = accessor.testConfigurationService;
-		await config.setUserConfiguration('editor.codeActionsOnSave', { 'source.fixAll': 'always', 'source.fixAll.eslint': false, 'source.fixAll.stylelint': 'never' });
+		await config.setUserConfiguration('editor.codeActionsOnSave', {
+			'source.fixAll': 'always',
+			'source.fixAll.eslint': false,
+			'source.fixAll.stylelint': 'never'
+		});
 		await config.setUserConfiguration('editor.codeActions.triggerOnFocusChange', true);
 		await config.setUserConfiguration('files.autoSave', 'afterDelay');
 		const features = instantiationService.invokeFunction(accessor => accessor.get(ILanguageFeaturesService));
 		const editor = upcastPartial<ICodeEditor>({ getModel: () => model.textEditorModel! });
 		const codeEditorService = upcastPartial<ICodeEditorService>({ getActiveCodeEditor: () => editor });
-		const participant = disposables.add(new CodeActionOnSaveParticipant(config, instantiationService, features, accessor.hostService, accessor.editorService, codeEditorService));
+		const participant = disposables.add(
+			new CodeActionOnSaveParticipant(config, instantiationService, features, accessor.hostService, accessor.editorService, codeEditorService)
+		);
 
 		const calls: string[] = [];
 		const focusActionsDisposed = new DeferredPromise<void>();
 		let onFocusChange = false;
 		for (const name of ['eslint', 'stylelint', 'other']) {
-			disposables.add(features.codeActionProvider.register('*', {
-				providedCodeActionKinds: [`source.fixAll.${name}`],
-				provideCodeActions: () => {
-					calls.push(name);
-					return { actions: [], dispose: () => onFocusChange && focusActionsDisposed.complete() };
-				}
-			}));
+			disposables.add(
+				features.codeActionProvider.register('*', {
+					providedCodeActionKinds: [`source.fixAll.${name}`],
+					provideCodeActions: () => {
+						calls.push(name);
+						return { actions: [], dispose: () => onFocusChange && focusActionsDisposed.complete() };
+					}
+				})
+			);
 		}
 		await participant.participate(model, { reason: SaveReason.EXPLICIT }, Progress.None, CancellationToken.None);
 		const onSave = calls.splice(0).sort();
@@ -81,7 +93,14 @@ suite('Save Participants', function () {
 	});
 
 	test('insert final new line', async function () {
-		const model: IResolvedTextFileEditorModel = disposables.add(instantiationService.createInstance(TextFileEditorModel, toResource.call(this, '/path/final_new_line.txt'), 'utf8', undefined) as IResolvedTextFileEditorModel);
+		const model: IResolvedTextFileEditorModel = disposables.add(
+			instantiationService.createInstance(
+				TextFileEditorModel,
+				toResource.call(this, '/path/final_new_line.txt'),
+				'utf8',
+				undefined
+			) as IResolvedTextFileEditorModel
+		);
 
 		await model.resolve();
 		const configService = new TestConfigurationService();
@@ -114,7 +133,14 @@ suite('Save Participants', function () {
 	});
 
 	test('trim final new lines', async function () {
-		const model: IResolvedTextFileEditorModel = disposables.add(instantiationService.createInstance(TextFileEditorModel, toResource.call(this, '/path/trim_final_new_line.txt'), 'utf8', undefined) as IResolvedTextFileEditorModel);
+		const model: IResolvedTextFileEditorModel = disposables.add(
+			instantiationService.createInstance(
+				TextFileEditorModel,
+				toResource.call(this, '/path/trim_final_new_line.txt'),
+				'utf8',
+				undefined
+			) as IResolvedTextFileEditorModel
+		);
 
 		await model.resolve();
 		const configService = new TestConfigurationService();
@@ -149,7 +175,14 @@ suite('Save Participants', function () {
 	});
 
 	test('trim final new lines bug#39750', async function () {
-		const model: IResolvedTextFileEditorModel = disposables.add(instantiationService.createInstance(TextFileEditorModel, toResource.call(this, '/path/trim_final_new_line.txt'), 'utf8', undefined) as IResolvedTextFileEditorModel);
+		const model: IResolvedTextFileEditorModel = disposables.add(
+			instantiationService.createInstance(
+				TextFileEditorModel,
+				toResource.call(this, '/path/trim_final_new_line.txt'),
+				'utf8',
+				undefined
+			) as IResolvedTextFileEditorModel
+		);
 
 		await model.resolve();
 		const configService = new TestConfigurationService();
@@ -163,7 +196,9 @@ suite('Save Participants', function () {
 
 		// apply edits and push to undo stack.
 		const textEdits = [{ range: new Range(1, 14, 1, 14), text: '.', forceMoveMarkers: false }];
-		model.textEditorModel.pushEditOperations([new Selection(1, 14, 1, 14)], textEdits, () => { return [new Selection(1, 15, 1, 15)]; });
+		model.textEditorModel.pushEditOperations([new Selection(1, 14, 1, 14)], textEdits, () => {
+			return [new Selection(1, 15, 1, 15)];
+		});
 
 		// undo
 		await model.textEditorModel.undo();
@@ -176,7 +211,14 @@ suite('Save Participants', function () {
 	});
 
 	test('trim final new lines bug#46075', async function () {
-		const model: IResolvedTextFileEditorModel = disposables.add(instantiationService.createInstance(TextFileEditorModel, toResource.call(this, '/path/trim_final_new_line.txt'), 'utf8', undefined) as IResolvedTextFileEditorModel);
+		const model: IResolvedTextFileEditorModel = disposables.add(
+			instantiationService.createInstance(
+				TextFileEditorModel,
+				toResource.call(this, '/path/trim_final_new_line.txt'),
+				'utf8',
+				undefined
+			) as IResolvedTextFileEditorModel
+		);
 
 		await model.resolve();
 		const configService = new TestConfigurationService();
@@ -203,7 +245,14 @@ suite('Save Participants', function () {
 	});
 
 	test('trim whitespace', async function () {
-		const model: IResolvedTextFileEditorModel = disposables.add(instantiationService.createInstance(TextFileEditorModel, toResource.call(this, '/path/trim_final_new_line.txt'), 'utf8', undefined) as IResolvedTextFileEditorModel);
+		const model: IResolvedTextFileEditorModel = disposables.add(
+			instantiationService.createInstance(
+				TextFileEditorModel,
+				toResource.call(this, '/path/trim_final_new_line.txt'),
+				'utf8',
+				undefined
+			) as IResolvedTextFileEditorModel
+		);
 
 		await model.resolve();
 		const configService = new TestConfigurationService();
@@ -223,25 +272,46 @@ suite('Save Participants', function () {
 	});
 
 	async function createCustomEditorFixture(this: Mocha.Context, navigationSelection: ISelection | undefined, layout: 'single' | 'sideBySideDiff' = 'single') {
-		const model: IResolvedTextFileEditorModel = disposables.add(instantiationService.createInstance(TextFileEditorModel, toResource.call(this, '/path/custom_editor.md'), 'utf8', undefined) as IResolvedTextFileEditorModel);
+		const model: IResolvedTextFileEditorModel = disposables.add(
+			instantiationService.createInstance(
+				TextFileEditorModel,
+				toResource.call(this, '/path/custom_editor.md'),
+				'utf8',
+				undefined
+			) as IResolvedTextFileEditorModel
+		);
 		await model.resolve();
-		const webview = upcastPartial<IOverlayWebview>({ onMessage: Event.None, dispose: () => { } });
-		const input = disposables.add(instantiationService.createInstance(CustomEditorInput, { resource: model.resource, viewType: 'test.richMarkdown', webviewTitle: undefined, preferredName: 'custom_editor.md', iconPath: undefined }, webview, {}));
+		const webview = upcastPartial<IOverlayWebview>({ onMessage: Event.None, dispose: () => {} });
+		const input = disposables.add(
+			instantiationService.createInstance(
+				CustomEditorInput,
+				{ resource: model.resource, viewType: 'test.richMarkdown', webviewTitle: undefined, preferredName: 'custom_editor.md', iconPath: undefined },
+				webview,
+				{}
+			)
+		);
 		if (navigationSelection) {
 			input.navigation = upcastPartial<ICustomTextEditorNavigation>({ model: model.textEditorModel, selection: navigationSelection });
 		}
 		const pane = upcastPartial<IVisibleEditorPane>({ input, getControl: () => undefined });
-		const visiblePane: IVisibleEditorPane = layout === 'single' ? pane : Object.assign(Object.create(SideBySideEditor.prototype) as IVisibleEditorPane, {
-			getPrimaryEditorPane: () => pane,
-			getSecondaryEditorPane: () => upcastPartial<IVisibleEditorPane>({ input: upcastPartial<CustomEditorInput>({ resource: toResource.call(this, '/path/original.md') }), getControl: () => undefined }),
-		});
+		const visiblePane: IVisibleEditorPane =
+			layout === 'single'
+				? pane
+				: Object.assign(Object.create(SideBySideEditor.prototype) as IVisibleEditorPane, {
+						getPrimaryEditorPane: () => pane,
+						getSecondaryEditorPane: () =>
+							upcastPartial<IVisibleEditorPane>({
+								input: upcastPartial<CustomEditorInput>({ resource: toResource.call(this, '/path/original.md') }),
+								getControl: () => undefined
+							})
+					});
 		const editorService = upcastPartial<IEditorService>({ visibleEditorPanes: [visiblePane] });
 		const uriIdentityService = instantiationService.invokeFunction(accessor => accessor.get(IUriIdentityService));
 		const configService = new TestConfigurationService();
 		configService.setUserConfiguration('files', { 'trimTrailingWhitespace': true, 'trimFinalNewlines': true });
 		const participants = [
 			new TrimWhitespaceParticipant(configService, undefined!, editorService, uriIdentityService),
-			new TrimFinalNewLinesParticipant(configService, undefined!, editorService, uriIdentityService),
+			new TrimFinalNewLinesParticipant(configService, undefined!, editorService, uriIdentityService)
 		];
 		const eol = model.textEditorModel.getEOL();
 		const save = async (reason: SaveReason) => {
@@ -255,7 +325,12 @@ suite('Save Participants', function () {
 	}
 
 	test('auto save spares the cursor line of a custom text editor', async function () {
-		const save = await createCustomEditorFixture.call(this, { selectionStartLineNumber: 1, selectionStartColumn: 7, positionLineNumber: 1, positionColumn: 7 });
+		const save = await createCustomEditorFixture.call(this, {
+			selectionStartLineNumber: 1,
+			selectionStartColumn: 7,
+			positionLineNumber: 1,
+			positionColumn: 7
+		});
 		assert.deepStrictEqual(await save(SaveReason.AUTO), ['Hello ', 'World', '']);
 		assert.deepStrictEqual(await save(SaveReason.EXPLICIT), ['Hello', 'World', '']);
 	});
@@ -267,7 +342,11 @@ suite('Save Participants', function () {
 	});
 
 	test('auto save spares the cursor line of a custom text editor inside a side-by-side diff', async function () {
-		const save = await createCustomEditorFixture.call(this, { selectionStartLineNumber: 1, selectionStartColumn: 7, positionLineNumber: 1, positionColumn: 7 }, 'sideBySideDiff');
+		const save = await createCustomEditorFixture.call(
+			this,
+			{ selectionStartLineNumber: 1, selectionStartColumn: 7, positionLineNumber: 1, positionColumn: 7 },
+			'sideBySideDiff'
+		);
 		assert.deepStrictEqual(await save(SaveReason.AUTO), ['Hello ', 'World', '']);
 	});
 

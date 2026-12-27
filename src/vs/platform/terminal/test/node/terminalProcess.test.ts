@@ -42,10 +42,19 @@ suite('TerminalProcess startup disposal', () => {
 		}
 		const log = store.add(new Log());
 		const env = { ...process.env, ELECTRON_RUN_AS_NODE: '1' };
-		const terminal = store.add(new TestTerminalProcess(
-			shellLaunchConfig ?? { executable: process.execPath, args: ['-e', 'setTimeout(() => process.exit(0), 250)'] },
-			cwd, 80, 24, env, env, options, log, { applicationName: 'vscode' } as IProductService
-		));
+		const terminal = store.add(
+			new TestTerminalProcess(
+				shellLaunchConfig ?? { executable: process.execPath, args: ['-e', 'setTimeout(() => process.exit(0), 250)'] },
+				cwd,
+				80,
+				24,
+				env,
+				env,
+				options,
+				log,
+				{ applicationName: 'vscode' } as IProductService
+			)
+		);
 		return {
 			terminal,
 			observe: () => ({
@@ -141,7 +150,7 @@ suite('TerminalProcess startup disposal', () => {
 	(isWindows ? test.skip : test)('starts a live native process and cleans up on normal shutdown', async () => {
 		const fixture = createTerminal();
 		let pid: number | undefined;
-		store.add(fixture.terminal.onProcessReady(event => pid = event.pid));
+		store.add(fixture.terminal.onProcessReady(event => (pid = event.pid)));
 		try {
 			assert.strictEqual(await fixture.terminal.start(), undefined);
 			assert.ok(pid && pid > 0);

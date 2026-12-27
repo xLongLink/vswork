@@ -74,19 +74,111 @@ import { AgentFeedbackOverviewRulerContribution } from '../../../../browser/agen
  * also has what only the Agents window registers.
  */
 const CORE_SERVICES = new Set([
-	'accessibilityService', 'accessibilitySignalService', 'accountPolicyGateService', 'actionWidgetService', 'actionViewItemService',
-	'agentHostEnablementService', 'agentPluginService', 'agentSessions', 'agentsModeService', 'assignmentService', 'chatAgentNameService', 'chatAgentService', 'chatAttachmentResolveService', 'chatAttachmentWidgetRegistry', 'IContextPickService',
-	'chatEditingService', 'chatEntitlementService', 'chatModeService', 'chatSessionAttentionService', 'chatOpenDiagnosticsService', 'chatPetService', 'chatService', 'chatSessionsService', 'chatSideChatService',
-	'chatSlashCommandService', 'chatSubmitRequestHandlerService', 'chatTipService', 'chatViewHostService', 'chatViewSessionsListService', 'chatWidgetHistoryService',
-	'chatWidgetService', 'clipboardService', 'codeEditorService', 'commandService', 'commentService', 'configurationService', 'contextKeyService', 'contextMenuService', 'contextService',
-	'contextViewService', 'defaultAccountService', 'dialogService', 'editorGroupsService', 'editorService', 'environmentService', 'extensionService', 'externalUriOpenerService',
-	'fileDialogService', 'fileService', 'IFileDecorationsService', 'hostService', 'hoverService', 'IAuthenticationService', 'IChatService', 'IChatWidgetHistoryService',
-	'ILanguageModelsService', 'ILanguageModelToolsService', 'instantiationService', 'IPromptsService', 'IUriIdentityService', 'IUserDataProfileService', 'IUserDataProfilesService', 'keybindingService',
-	'labelService', 'languageModelsService', 'languageModelToolsService', 'languageService', 'layoutService', 'lifecycleService', 'listService', 'loggerService', 'logService',
-	'managedSettingsService', 'markdownRendererService', 'menuService', 'micCaptureService', 'modelService', 'notificationService', 'onboardingScenarioService', 'openerService', 'paneCompositePartService', 'pathService', 'productService', 'progressService',
-	'quickInputService', 'remoteAgentService', 'requestService', 'sessionChatPillVisibilityService', 'speechService', 'storageService', 'telemetryService', 'textModelService',
-	'themeService', 'ttsPlaybackService', 'uriIdentityService', 'viewDescriptorService', 'viewsService', 'voiceClientService', 'voicePlaybackService', 'voiceSessionController', 'workingCopyService',
-	'workspaceContextService', 'workspacesService', 'workspaceTrustManagementService', 'workspaceTrustRequestService',
+	'accessibilityService',
+	'accessibilitySignalService',
+	'accountPolicyGateService',
+	'actionWidgetService',
+	'actionViewItemService',
+	'agentHostEnablementService',
+	'agentPluginService',
+	'agentSessions',
+	'agentsModeService',
+	'assignmentService',
+	'chatAgentNameService',
+	'chatAgentService',
+	'chatAttachmentResolveService',
+	'chatAttachmentWidgetRegistry',
+	'IContextPickService',
+	'chatEditingService',
+	'chatEntitlementService',
+	'chatModeService',
+	'chatSessionAttentionService',
+	'chatOpenDiagnosticsService',
+	'chatPetService',
+	'chatService',
+	'chatSessionsService',
+	'chatSideChatService',
+	'chatSlashCommandService',
+	'chatSubmitRequestHandlerService',
+	'chatTipService',
+	'chatViewHostService',
+	'chatViewSessionsListService',
+	'chatWidgetHistoryService',
+	'chatWidgetService',
+	'clipboardService',
+	'codeEditorService',
+	'commandService',
+	'commentService',
+	'configurationService',
+	'contextKeyService',
+	'contextMenuService',
+	'contextService',
+	'contextViewService',
+	'defaultAccountService',
+	'dialogService',
+	'editorGroupsService',
+	'editorService',
+	'environmentService',
+	'extensionService',
+	'externalUriOpenerService',
+	'fileDialogService',
+	'fileService',
+	'IFileDecorationsService',
+	'hostService',
+	'hoverService',
+	'IAuthenticationService',
+	'IChatService',
+	'IChatWidgetHistoryService',
+	'ILanguageModelsService',
+	'ILanguageModelToolsService',
+	'instantiationService',
+	'IPromptsService',
+	'IUriIdentityService',
+	'IUserDataProfileService',
+	'IUserDataProfilesService',
+	'keybindingService',
+	'labelService',
+	'languageModelsService',
+	'languageModelToolsService',
+	'languageService',
+	'layoutService',
+	'lifecycleService',
+	'listService',
+	'loggerService',
+	'logService',
+	'managedSettingsService',
+	'markdownRendererService',
+	'menuService',
+	'micCaptureService',
+	'modelService',
+	'notificationService',
+	'onboardingScenarioService',
+	'openerService',
+	'paneCompositePartService',
+	'pathService',
+	'productService',
+	'progressService',
+	'quickInputService',
+	'remoteAgentService',
+	'requestService',
+	'sessionChatPillVisibilityService',
+	'speechService',
+	'storageService',
+	'telemetryService',
+	'textModelService',
+	'themeService',
+	'ttsPlaybackService',
+	'uriIdentityService',
+	'viewDescriptorService',
+	'viewsService',
+	'voiceClientService',
+	'voicePlaybackService',
+	'voiceSessionController',
+	'workingCopyService',
+	'workspaceContextService',
+	'workspacesService',
+	'workspaceTrustManagementService',
+	'workspaceTrustRequestService'
 ]);
 
 /**
@@ -94,13 +186,28 @@ const CORE_SERVICES = new Set([
  * of core features, such as chat, MCP and extensions. Each is an inert stub; the sessions services only need them to exist.
  */
 const STUBBED_CORE_SERVICES = [
-	'IChatService', 'IChatWidgetHistoryService', 'IMcpService', 'IUserDataProfileStorageService', 'actionWidgetService', 'agentHostCustomizationService', 'chatSessionsService', 'chatViewHostService',
-	'commandService', 'copilotHomeService', 'customizationHarnessService', 'extensionManifestPropertiesService', 'extensionsWorkbenchService', 'gitHubService', 'onboardingScenarioService',
-	'viewsService',
+	'IChatService',
+	'IChatWidgetHistoryService',
+	'IMcpService',
+	'IUserDataProfileStorageService',
+	'actionWidgetService',
+	'agentHostCustomizationService',
+	'chatSessionsService',
+	'chatViewHostService',
+	'commandService',
+	'copilotHomeService',
+	'customizationHarnessService',
+	'extensionManifestPropertiesService',
+	'extensionsWorkbenchService',
+	'gitHubService',
+	'onboardingScenarioService',
+	'viewsService'
 ];
 
 /** The sessions services that an editor window registers, also those that their modules register in every window. */
-function editorWindowSessionsSingletons(): readonly (IEditorWindowSessionsSingleton & { readonly staticArguments?: SyncDescriptor<unknown>['staticArguments'] })[] {
+function editorWindowSessionsSingletons(): readonly (IEditorWindowSessionsSingleton & {
+	readonly staticArguments?: SyncDescriptor<unknown>['staticArguments'];
+})[] {
 	const registered = getSingletonServiceDescriptors();
 	return [
 		...getEditorWindowSessionsSingletons(),
@@ -108,7 +215,7 @@ function editorWindowSessionsSingletons(): readonly (IEditorWindowSessionsSingle
 		...[ISessionAttentionService, ISessionsViewLocator, IAutomationService, IAutomationRunner].map(id => {
 			const { ctor, staticArguments } = registered.find(([candidate]) => candidate === id)![1];
 			return { id, ctor, staticArguments };
-		}),
+		})
 	];
 }
 
@@ -117,10 +224,36 @@ function editorWindowSessionsSingletons(): readonly (IEditorWindowSessionsSingle
  * their services are checked as they are created, not as the views that create them are.
  */
 const SESSIONS_UI = [
-	SessionsView, SessionsList, SessionItemRenderer, SessionChatItemRenderer, ChatView, ChatGroupView, ChatEditorView, ChatEditorContent, NewChatWidget, NewChatInSessionWidget, SharedChatInputComposer, AgentsChatViewHost, EditorWindowChatPartService,
-	NewChatView, SessionChatInputToolbar, SessionInputBanners, SessionArchiveNudge, SessionStatusIcon, ResponseSelectionSideChatController,
-	SessionHeader, ChatCompositeBar, ChatHeader, ChatViewSessionActivityBar, RemoteHostUnavailableEmptyState, ChatReadOnlyBanner, SessionRemoteConnection,
-	SessionsListNotification, SessionsInboxScope, SessionStorageCleanupNotice, SessionsListFilters,
+	SessionsView,
+	SessionsList,
+	SessionItemRenderer,
+	SessionChatItemRenderer,
+	ChatView,
+	ChatGroupView,
+	ChatEditorView,
+	ChatEditorContent,
+	NewChatWidget,
+	NewChatInSessionWidget,
+	SharedChatInputComposer,
+	AgentsChatViewHost,
+	EditorWindowChatPartService,
+	NewChatView,
+	SessionChatInputToolbar,
+	SessionInputBanners,
+	SessionArchiveNudge,
+	SessionStatusIcon,
+	ResponseSelectionSideChatController,
+	SessionHeader,
+	ChatCompositeBar,
+	ChatHeader,
+	ChatViewSessionActivityBar,
+	RemoteHostUnavailableEmptyState,
+	ChatReadOnlyBanner,
+	SessionRemoteConnection,
+	SessionsListNotification,
+	SessionsInboxScope,
+	SessionStorageCleanupNotice,
+	SessionsListFilters
 ];
 
 /**
@@ -128,9 +261,23 @@ const SESSIONS_UI = [
  * shows the feedback, and its editor contributions.
  */
 const AGENT_FEEDBACK = [
-	AgentFeedbackService, AnnotationsAgentFeedbackItemsBackend, ActiveSessionFeedbackContextContribution, AgentFeedbackEditorOverlay, AgentFeedbackOverlayController,
-	AgentFeedbackAttachmentContribution, AgentFeedbackAttachmentWidgetContribution, AgentFeedbackAttachmentWidget, AgentFeedbackContextView, AgentFeedbackWorkbenchCommentsContribution,
-	AgentFeedbackEditorWidgetContribution, AgentFeedbackEditorWidget, AgentFeedbackEditorInputContribution, AgentFeedbackInputWidget, AgentFeedbackEditorCommentButtonContribution, AgentFeedbackOverviewRulerContribution, EditorWindowAgentFeedbackShownChat,
+	AgentFeedbackService,
+	AnnotationsAgentFeedbackItemsBackend,
+	ActiveSessionFeedbackContextContribution,
+	AgentFeedbackEditorOverlay,
+	AgentFeedbackOverlayController,
+	AgentFeedbackAttachmentContribution,
+	AgentFeedbackAttachmentWidgetContribution,
+	AgentFeedbackAttachmentWidget,
+	AgentFeedbackContextView,
+	AgentFeedbackWorkbenchCommentsContribution,
+	AgentFeedbackEditorWidgetContribution,
+	AgentFeedbackEditorWidget,
+	AgentFeedbackEditorInputContribution,
+	AgentFeedbackInputWidget,
+	AgentFeedbackEditorCommentButtonContribution,
+	AgentFeedbackOverviewRulerContribution,
+	EditorWindowAgentFeedbackShownChat
 ];
 
 /**
@@ -166,18 +313,15 @@ function missingServices(roots: readonly unknown[], registered: readonly IEditor
 
 /** A stand-in that answers every member with itself, called or not: events and observables of it never fire or change. */
 function inertStub(): object {
-	const stub: object = new Proxy(function () { }, {
-		get: (_target, property) => property === Symbol.iterator ? function* () { }
-			: property === Symbol.toPrimitive ? () => 0
-				: property === 'then' ? undefined
-					: stub,
-		apply: () => stub,
+	const stub: object = new Proxy(function () {}, {
+		get: (_target, property) =>
+			property === Symbol.iterator ? function* () {} : property === Symbol.toPrimitive ? () => 0 : property === 'then' ? undefined : stub,
+		apply: () => stub
 	});
 	return stub;
 }
 
 suite('Editor window sessions services', () => {
-
 	const disposables = ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('creates every sessions service an editor window registers, with the services the window provides and none only the Agents window registers', () => {
@@ -223,22 +367,43 @@ suite('Editor window sessions services', () => {
 		const competing = getSingletonServiceDescriptors().some(([id]) => id === ISessionChatPillsDebugService);
 		const withoutIt = editorWindowSessionsSingletons().filter(({ id }) => id !== ISessionChatPillsDebugService);
 
-		assert.deepStrictEqual({ competing, missing: missingServices(SESSIONS_UI, withoutIt) }, { competing: true, missing: [ISessionChatPillsDebugService.toString()] });
+		assert.deepStrictEqual(
+			{ competing, missing: missingServices(SESSIONS_UI, withoutIt) },
+			{ competing: true, missing: [ISessionChatPillsDebugService.toString()] }
+		);
 	});
 
 	test('the session host of an editor window, created as the window starts, does nothing until a feature binds what it shows', () => {
 		// Records every use of its only service: it neither listens to it nor reads it until something reads the host
 		const used: string[] = [];
-		const contextKeyService = new Proxy({}, { get: (_target, property) => { used.push(String(property)); return undefined; } }) as IContextKeyService;
+		const contextKeyService = new Proxy(
+			{},
+			{
+				get: (_target, property) => {
+					used.push(String(property));
+					return undefined;
+				}
+			}
+		) as IContextKeyService;
 		const host = new EditorWindowMainSessionHost(contextKeyService, new EditorWindowShownChatService());
 
-		assert.deepStrictEqual({ used, content: host.content.get(), session: host.session.get(), chat: host.chat.get() }, { used: [], content: { kind: 'empty' }, session: undefined, chat: undefined });
+		assert.deepStrictEqual(
+			{ used, content: host.content.get(), session: host.session.get(), chat: host.chat.get() },
+			{ used: [], content: { kind: 'empty' }, session: undefined, chat: undefined }
+		);
 	});
 
 	test('the session host of an editor window shows the chat of the binding that wins: an override over the others, else the one bound last; releasing one shows the one it was bound over again', () => {
 		const shownChatService = new EditorWindowShownChatService();
 		const host = new EditorWindowMainSessionHost(upcastPartial<IContextKeyService>({}), shownChatService);
-		const chat = (id: string) => ({ session: upcastPartial<ISession>({ sessionId: id, status: constObservable(SessionStatus.Completed), mainChat: constObservable(upcastPartial<IChat>({})) }), chat: upcastPartial<IChat>({}) });
+		const chat = (id: string) => ({
+			session: upcastPartial<ISession>({
+				sessionId: id,
+				status: constObservable(SessionStatus.Completed),
+				mainChat: constObservable(upcastPartial<IChat>({}))
+			}),
+			chat: upcastPartial<IChat>({})
+		});
 		const shownId = () => host.session.get()?.sessionId;
 		const steps: Record<string, string | undefined> = {};
 
@@ -258,6 +423,12 @@ suite('Editor window sessions services', () => {
 		first.dispose();
 		steps.none = shownId();
 
-		assert.deepStrictEqual(steps, { latestOfTwo: 'second', firstAgain: 'first', overrideWins: 'override', latestAfterOverride: 'after override', none: undefined });
+		assert.deepStrictEqual(steps, {
+			latestOfTwo: 'second',
+			firstAgain: 'first',
+			overrideWins: 'override',
+			latestAfterOverride: 'after override',
+			none: undefined
+		});
 	});
 });

@@ -56,8 +56,5 @@ export interface IAutomationRunner {
 	 * Requests `automation` once without creating a session or managing its lifecycle locally.
 	 * Never throws; dispatch failures are reported in the result and to the user.
 	 */
-	runOnce(
-		automation: IAutomationDescriptor,
-		token?: CancellationToken,
-	): IAutomationRunOperation;
+	runOnce(automation: IAutomationDescriptor, token?: CancellationToken): IAutomationRunOperation;
 }

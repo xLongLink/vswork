@@ -23,7 +23,6 @@ export interface IPinnedViewContainerState {
 }
 
 export interface IPaneCompositePartService {
-
 	readonly _serviceBrand: undefined;
 
 	readonly onDidPaneCompositeOpen: Event<{ composite: IPaneComposite; viewContainerLocation: ViewContainerLocation }>;

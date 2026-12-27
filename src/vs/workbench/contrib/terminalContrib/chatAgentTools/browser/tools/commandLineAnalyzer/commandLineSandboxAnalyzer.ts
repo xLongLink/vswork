@@ -12,7 +12,7 @@ import type { ICommandLineAnalyzer, ICommandLineAnalyzerOptions, ICommandLineAna
 export class CommandLineSandboxAnalyzer extends Disposable implements ICommandLineAnalyzer {
 	constructor(
 		@ITerminalSandboxService private readonly _sandboxService: ITerminalSandboxService,
-		@IConfigurationService private readonly _configurationService: IConfigurationService,
+		@IConfigurationService private readonly _configurationService: IConfigurationService
 	) {
 		super();
 	}
@@ -25,12 +25,12 @@ export class CommandLineSandboxAnalyzer extends Disposable implements ICommandLi
 		const isAutoApproveEnabled = this._isAutoApproveEnabled();
 		if (!(await this._sandboxService.isEnabled())) {
 			return {
-				isAutoApproveAllowed: isAutoApproveEnabled,
+				isAutoApproveAllowed: isAutoApproveEnabled
 			};
 		}
 		return {
 			isAutoApproveAllowed: isAutoApproveEnabled,
-			forceAutoApproval: !_options.requiresUnsandboxConfirmation && !_options.requiresAllowNetworkConfirmation && isAutoApproveEnabled,
+			forceAutoApproval: !_options.requiresUnsandboxConfirmation && !_options.requiresAllowNetworkConfirmation && isAutoApproveEnabled
 		};
 	}
 }

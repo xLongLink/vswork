@@ -19,12 +19,14 @@ export function readAgentRuntimeModelConfiguration(usage: UsageInfo | undefined)
 		return undefined;
 	}
 	const { reasoningEffort, contextTier }: { reasoningEffort?: unknown; contextTier?: unknown } = value;
-	if ((reasoningEffort !== undefined && (typeof reasoningEffort !== 'string' || !reasoningEffort.length || reasoningEffort.length > 100))
-		|| (contextTier !== undefined && (typeof contextTier !== 'string' || !contextTier.length || contextTier.length > 100))) {
+	if (
+		(reasoningEffort !== undefined && (typeof reasoningEffort !== 'string' || !reasoningEffort.length || reasoningEffort.length > 100)) ||
+		(contextTier !== undefined && (typeof contextTier !== 'string' || !contextTier.length || contextTier.length > 100))
+	) {
 		return undefined;
 	}
 	return {
 		...(typeof reasoningEffort === 'string' ? { reasoningEffort } : {}),
-		...(typeof contextTier === 'string' ? { contextTier } : {}),
+		...(typeof contextTier === 'string' ? { contextTier } : {})
 	};
 }

@@ -13,13 +13,13 @@ export type GitErrorCodes = git.GitErrorCodes;
 export const ForcePushMode = Object.freeze({
 	Force: 0,
 	ForceWithLease: 1,
-	ForceWithLeaseIfIncludes: 2,
+	ForceWithLeaseIfIncludes: 2
 }) satisfies typeof git.ForcePushMode;
 
 export const RefType = Object.freeze({
 	Head: 0,
 	RemoteHead: 1,
-	Tag: 2,
+	Tag: 2
 }) satisfies typeof git.RefType;
 
 export const Status = Object.freeze({
@@ -43,7 +43,7 @@ export const Status = Object.freeze({
 	DELETED_BY_THEM: 15,
 	BOTH_ADDED: 16,
 	BOTH_DELETED: 17,
-	BOTH_MODIFIED: 18,
+	BOTH_MODIFIED: 18
 }) satisfies typeof git.Status;
 
 export const GitErrorCodes = Object.freeze({
@@ -94,5 +94,5 @@ export const GitErrorCodes = Object.freeze({
 	CherryPickConflict: 'CherryPickConflict',
 	WorktreeContainsChanges: 'WorktreeContainsChanges',
 	WorktreeAlreadyExists: 'WorktreeAlreadyExists',
-	WorktreeBranchAlreadyUsed: 'WorktreeBranchAlreadyUsed',
+	WorktreeBranchAlreadyUsed: 'WorktreeBranchAlreadyUsed'
 }) satisfies Record<keyof typeof git.GitErrorCodes, string>;

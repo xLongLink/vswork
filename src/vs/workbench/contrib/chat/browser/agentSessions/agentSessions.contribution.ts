@@ -14,7 +14,33 @@ import { AgentSessionsViewerOrientation, AgentSessionsViewerPosition } from './a
 import { LocalAgentsSessionsController } from './localAgentSessionsController.js';
 import { IWorkbenchContribution, registerWorkbenchContribution2, WorkbenchPhase } from '../../../../common/contributions.js';
 import { ISubmenuItem, MenuId, MenuRegistry, registerAction2 } from '../../../../../platform/actions/common/actions.js';
-import { OpenAgentSessionInEditorGroupAction, OpenAgentSessionInNewEditorGroupAction, OpenAgentSessionInNewWindowAction, OpenAgentSessionCustomizationsAction, OpenSessionsListItemCustomizationsAction, ShowAgentSessionsSidebar, HideAgentSessionsSidebar, ToggleAgentSessionsSidebar, RefreshAgentSessionsViewerAction, FindAgentSessionInViewerAction, MarkAgentSessionUnreadAction, MarkAgentSessionReadAction, FocusAgentSessionsAction, SetAgentSessionsOrientationStackedAction, SetAgentSessionsOrientationSideBySideAction, MarkAllAgentSessionsReadAction, RenameAgentSessionAction, DeleteAgentSessionAction, DeleteAllLocalSessionsAction, MarkAgentSessionSectionReadAction, ToggleShowAgentSessionsAction, PinAgentSessionAction, UnpinAgentSessionAction, CollapseAllAgentSessionSectionsAction, getAgentSessionArchiveActionConstructors } from './agentSessionsActions.js';
+import {
+	OpenAgentSessionInEditorGroupAction,
+	OpenAgentSessionInNewEditorGroupAction,
+	OpenAgentSessionInNewWindowAction,
+	OpenAgentSessionCustomizationsAction,
+	OpenSessionsListItemCustomizationsAction,
+	ShowAgentSessionsSidebar,
+	HideAgentSessionsSidebar,
+	ToggleAgentSessionsSidebar,
+	RefreshAgentSessionsViewerAction,
+	FindAgentSessionInViewerAction,
+	MarkAgentSessionUnreadAction,
+	MarkAgentSessionReadAction,
+	FocusAgentSessionsAction,
+	SetAgentSessionsOrientationStackedAction,
+	SetAgentSessionsOrientationSideBySideAction,
+	MarkAllAgentSessionsReadAction,
+	RenameAgentSessionAction,
+	DeleteAgentSessionAction,
+	DeleteAllLocalSessionsAction,
+	MarkAgentSessionSectionReadAction,
+	ToggleShowAgentSessionsAction,
+	PinAgentSessionAction,
+	UnpinAgentSessionAction,
+	CollapseAllAgentSessionSectionsAction,
+	getAgentSessionArchiveActionConstructors
+} from './agentSessionsActions.js';
 import { registerExternalSessionsFilterMenu } from './externalSessionsFilterMenu.js';
 import { ChatSessionArchiveActionWordingSettingId, getChatSessionArchiveActionWording } from '../../../../../platform/chat/common/sessionArchiveActions.js';
 import { IWorkbenchEnvironmentService } from '../../../../services/environment/common/environmentService.js';
@@ -44,9 +70,7 @@ registerAction2(HideAgentSessionsSidebar);
 class AgentSessionReadActionsContribution extends Disposable implements IWorkbenchContribution {
 	static readonly ID = 'workbench.contrib.agentSessionReadActions';
 
-	constructor(
-		@IWorkbenchEnvironmentService environmentService: IWorkbenchEnvironmentService,
-	) {
+	constructor(@IWorkbenchEnvironmentService environmentService: IWorkbenchEnvironmentService) {
 		super();
 		if (!environmentService.isSessionsWindow) {
 			this._register(registerAction2(MarkAgentSessionUnreadAction));
@@ -58,21 +82,20 @@ class AgentSessionReadActionsContribution extends Disposable implements IWorkben
 registerWorkbenchContribution2(AgentSessionReadActionsContribution.ID, AgentSessionReadActionsContribution, WorkbenchPhase.BlockStartup);
 
 class AgentSessionArchiveActionsContribution extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.agentSessionArchiveActions';
 
 	private readonly actionRegistrations = this._register(new DisposableStore());
 
-	constructor(
-		@IConfigurationService private readonly configurationService: IConfigurationService,
-	) {
+	constructor(@IConfigurationService private readonly configurationService: IConfigurationService) {
 		super();
 		this.registerActions();
-		this._register(this.configurationService.onDidChangeConfiguration(event => {
-			if (event.affectsConfiguration(ChatSessionArchiveActionWordingSettingId)) {
-				this.registerActions();
-			}
-		}));
+		this._register(
+			this.configurationService.onDidChangeConfiguration(event => {
+				if (event.affectsConfiguration(ChatSessionArchiveActionWordingSettingId)) {
+					this.registerActions();
+				}
+			})
+		);
 	}
 
 	private registerActions(): void {
@@ -94,17 +117,17 @@ registerAction2(SetAgentSessionsOrientationSideBySideAction);
 
 MenuRegistry.appendMenuItem(MenuId.AgentSessionsToolbar, {
 	submenu: MenuId.AgentSessionsViewerFilterSubMenu,
-	title: localize2('filterAgentSessions', "Filter Agent Sessions"),
+	title: localize2('filterAgentSessions', 'Filter Agent Sessions'),
 	group: 'navigation',
 	order: 3,
-	icon: Codicon.filter,
+	icon: Codicon.filter
 } satisfies ISubmenuItem);
 
 MenuRegistry.appendMenuItem(MenuId.AgentSessionsToolbar, {
 	command: {
 		id: ShowAgentSessionsSidebar.ID,
 		title: ShowAgentSessionsSidebar.TITLE,
-		icon: Codicon.layoutSidebarRightOff,
+		icon: Codicon.layoutSidebarRightOff
 	},
 	group: 'navigation',
 	order: 5,
@@ -118,7 +141,7 @@ MenuRegistry.appendMenuItem(MenuId.AgentSessionsToolbar, {
 	command: {
 		id: ShowAgentSessionsSidebar.ID,
 		title: ShowAgentSessionsSidebar.TITLE,
-		icon: Codicon.layoutSidebarLeftOff,
+		icon: Codicon.layoutSidebarLeftOff
 	},
 	group: 'navigation',
 	order: 5,
@@ -132,7 +155,7 @@ MenuRegistry.appendMenuItem(MenuId.AgentSessionsToolbar, {
 	command: {
 		id: HideAgentSessionsSidebar.ID,
 		title: HideAgentSessionsSidebar.TITLE,
-		icon: Codicon.layoutSidebarRight,
+		icon: Codicon.layoutSidebarRight
 	},
 	group: 'navigation',
 	order: 5,
@@ -146,7 +169,7 @@ MenuRegistry.appendMenuItem(MenuId.AgentSessionsToolbar, {
 	command: {
 		id: HideAgentSessionsSidebar.ID,
 		title: HideAgentSessionsSidebar.TITLE,
-		icon: Codicon.layoutSidebarLeft,
+		icon: Codicon.layoutSidebarLeft
 	},
 	group: 'navigation',
 	order: 5,
@@ -162,14 +185,14 @@ MenuRegistry.appendMenuItem(MenuId.ChatViewSessionTitleToolbar, {
 	command: {
 		id: ShowAgentSessionsSidebar.ID,
 		title: ShowAgentSessionsSidebar.TITLE,
-		icon: Codicon.layoutSidebarLeftOff,
+		icon: Codicon.layoutSidebarLeftOff
 	},
 	group: 'navigation',
 	order: 1,
 	when: ContextKeyExpr.and(
 		ContextKeyExpr.or(
 			ChatContextKeys.agentSessionsViewerVisible.negate(),
-			ChatContextKeys.agentSessionsViewerOrientation.isEqualTo(AgentSessionsViewerOrientation.Stacked),
+			ChatContextKeys.agentSessionsViewerOrientation.isEqualTo(AgentSessionsViewerOrientation.Stacked)
 		),
 		ChatContextKeys.agentSessionsViewerPosition.isEqualTo(AgentSessionsViewerPosition.Left)
 	)
@@ -179,14 +202,14 @@ MenuRegistry.appendMenuItem(MenuId.ChatViewSessionTitleToolbar, {
 	command: {
 		id: ShowAgentSessionsSidebar.ID,
 		title: ShowAgentSessionsSidebar.TITLE,
-		icon: Codicon.layoutSidebarRightOff,
+		icon: Codicon.layoutSidebarRightOff
 	},
 	group: 'navigation',
 	order: 1,
 	when: ContextKeyExpr.and(
 		ContextKeyExpr.or(
 			ChatContextKeys.agentSessionsViewerVisible.negate(),
-			ChatContextKeys.agentSessionsViewerOrientation.isEqualTo(AgentSessionsViewerOrientation.Stacked),
+			ChatContextKeys.agentSessionsViewerOrientation.isEqualTo(AgentSessionsViewerOrientation.Stacked)
 		),
 		ChatContextKeys.agentSessionsViewerPosition.isEqualTo(AgentSessionsViewerPosition.Right)
 	)
@@ -197,6 +220,5 @@ MenuRegistry.appendMenuItem(MenuId.ChatViewSessionTitleToolbar, {
 //#region Workbench Contributions
 
 registerWorkbenchContribution2(LocalAgentsSessionsController.ID, LocalAgentsSessionsController, WorkbenchPhase.AfterRestored);
-
 
 //#endregion

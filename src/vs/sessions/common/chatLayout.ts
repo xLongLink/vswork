@@ -19,7 +19,7 @@ export interface IChatLayoutOwner {
 }
 
 export function chatLayoutOwnersEqual(a: IChatLayoutOwner | undefined, b: IChatLayoutOwner | undefined): boolean {
-	return a === b || !!a && !!b && isEqual(a.sessionResource, b.sessionResource) && isEqual(a.chatResource, b.chatResource);
+	return a === b || (!!a && !!b && isEqual(a.sessionResource, b.sessionResource) && isEqual(a.chatResource, b.chatResource));
 }
 
 export function getChatLayoutOwnerAfterReplacement(owner: IChatLayoutOwner, replacement: { readonly from: ISession; readonly to: ISession }): IChatLayoutOwner {
@@ -28,9 +28,7 @@ export function getChatLayoutOwnerAfterReplacement(owner: IChatLayoutOwner, repl
 	}
 	return Object.freeze({
 		sessionResource: replacement.to.resource,
-		chatResource: isEqual(owner.chatResource, replacement.from.mainChat.get().resource)
-			? replacement.to.mainChat.get().resource
-			: owner.chatResource,
+		chatResource: isEqual(owner.chatResource, replacement.from.mainChat.get().resource) ? replacement.to.mainChat.get().resource : owner.chatResource
 	});
 }
 
@@ -53,13 +51,15 @@ export class ChatLayoutPresentation extends Disposable {
 		this.enabled = startupDesktop && this.configured !== 'session-shared';
 		this._state = observableValue<IChatLayoutPresentationSnapshot>(this, Object.freeze({ mode: this.configured, active: false, generation: 0 }));
 		this.state = this._state;
-		this._register(autorun(reader => {
-			const active = this.enabled && !isPhoneLayout.read(reader);
-			const previous = this._state.read(undefined);
-			if (active !== previous.active) {
-				this._state.set(Object.freeze({ mode: this.configured, active, generation: previous.generation + 1 }), undefined);
-			}
-		}));
+		this._register(
+			autorun(reader => {
+				const active = this.enabled && !isPhoneLayout.read(reader);
+				const previous = this._state.read(undefined);
+				if (active !== previous.active) {
+					this._state.set(Object.freeze({ mode: this.configured, active, generation: previous.generation + 1 }), undefined);
+				}
+			})
+		);
 	}
 
 	isCurrent(snapshot: IChatLayoutPresentationSnapshot): boolean {
@@ -81,16 +81,19 @@ export class ChatLayoutContext extends Disposable {
 		super();
 		this._state = observableValue<IChatLayoutSnapshot>(this, Object.freeze({ owner: undefined, presentation: presentation.state.get(), generation: 0 }));
 		this.state = this._state;
-		this._register(autorun(reader => {
-			const shownSession = session.read(reader);
-			const shownChat = chat.read(reader);
-			const owner = shownSession && shownChat ? Object.freeze({ sessionResource: shownSession.resource, chatResource: shownChat.resource }) : undefined;
-			const currentPresentation = presentation.state.read(reader);
-			const previous = this._state.read(undefined);
-			if (!chatLayoutOwnersEqual(owner, previous.owner) || currentPresentation !== previous.presentation) {
-				this._state.set(Object.freeze({ owner, presentation: currentPresentation, generation: previous.generation + 1 }), undefined);
-			}
-		}));
+		this._register(
+			autorun(reader => {
+				const shownSession = session.read(reader);
+				const shownChat = chat.read(reader);
+				const owner =
+					shownSession && shownChat ? Object.freeze({ sessionResource: shownSession.resource, chatResource: shownChat.resource }) : undefined;
+				const currentPresentation = presentation.state.read(reader);
+				const previous = this._state.read(undefined);
+				if (!chatLayoutOwnersEqual(owner, previous.owner) || currentPresentation !== previous.presentation) {
+					this._state.set(Object.freeze({ owner, presentation: currentPresentation, generation: previous.generation + 1 }), undefined);
+				}
+			})
+		);
 	}
 
 	isCurrent(snapshot: IChatLayoutSnapshot): boolean {

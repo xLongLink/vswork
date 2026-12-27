@@ -36,11 +36,46 @@ import { IWebview, IWebviewService } from '../../webview/browser/webview.js';
 import { IEditorGroup } from '../../../services/editor/common/editorGroupsService.js';
 import { IExtensionService } from '../../../services/extensions/common/extensions.js';
 import { IHoverService } from '../../../../platform/hover/browser/hover.js';
-import { IMcpServerContainer, IMcpServerEditorOptions, IMcpWorkbenchService, IWorkbenchMcpServer, McpServerContainers, McpServerInstallState } from '../common/mcpTypes.js';
-import { StarredWidget, McpServerIconWidget, McpServerStatusWidget, McpServerWidget, onClick, PublisherWidget, McpServerScopeBadgeWidget, LicenseWidget } from './mcpServerWidgets.js';
-import { ButtonWithDropDownExtensionAction, ButtonWithDropdownExtensionActionViewItem, DisableMcpDropDownAction, DropDownAction, EnableMcpDropDownAction, InstallAction, InstallingLabelAction, InstallInRemoteAction, InstallInWorkspaceAction, ManageMcpServerAction, McpServerStatusAction, UninstallAction } from './mcpServerActions.js';
+import {
+	IMcpServerContainer,
+	IMcpServerEditorOptions,
+	IMcpWorkbenchService,
+	IWorkbenchMcpServer,
+	McpServerContainers,
+	McpServerInstallState
+} from '../common/mcpTypes.js';
+import {
+	StarredWidget,
+	McpServerIconWidget,
+	McpServerStatusWidget,
+	McpServerWidget,
+	onClick,
+	PublisherWidget,
+	McpServerScopeBadgeWidget,
+	LicenseWidget
+} from './mcpServerWidgets.js';
+import {
+	ButtonWithDropDownExtensionAction,
+	ButtonWithDropdownExtensionActionViewItem,
+	DisableMcpDropDownAction,
+	DropDownAction,
+	EnableMcpDropDownAction,
+	InstallAction,
+	InstallingLabelAction,
+	InstallInRemoteAction,
+	InstallInWorkspaceAction,
+	ManageMcpServerAction,
+	McpServerStatusAction,
+	UninstallAction
+} from './mcpServerActions.js';
 import { McpServerEditorInput } from './mcpServerEditorInput.js';
-import { ILocalMcpServer, IGalleryMcpServerConfiguration, IMcpServerPackage, IMcpServerKeyValueInput, RegistryType } from '../../../../platform/mcp/common/mcpManagement.js';
+import {
+	ILocalMcpServer,
+	IGalleryMcpServerConfiguration,
+	IMcpServerPackage,
+	IMcpServerKeyValueInput,
+	RegistryType
+} from '../../../../platform/mcp/common/mcpManagement.js';
 import { IActionViewItemOptions } from '../../../../base/browser/ui/actionbar/actionViewItems.js';
 import { McpServerType } from '../../../../platform/mcp/common/mcpPlatformTypes.js';
 import { ThemeIcon } from '../../../../base/common/themables.js';
@@ -52,16 +87,19 @@ import { IContextMenuService } from '../../../../platform/contextview/browser/co
 const enum McpServerEditorTab {
 	Readme = 'readme',
 	Configuration = 'configuration',
-	Manifest = 'manifest',
+	Manifest = 'manifest'
 }
 
 class NavBar extends Disposable {
-
 	private _onChange = this._register(new Emitter<{ id: string | null; focus: boolean }>());
-	get onChange(): Event<{ id: string | null; focus: boolean }> { return this._onChange.event; }
+	get onChange(): Event<{ id: string | null; focus: boolean }> {
+		return this._onChange.event;
+	}
 
 	private _currentId: string | null = null;
-	get currentId(): string | null { return this._currentId; }
+	get currentId(): string | null {
+		return this._currentId;
+	}
 
 	private actions: Action[];
 	private actionbar: ActionBar;
@@ -122,7 +160,7 @@ class NavBar extends Disposable {
 	private update(id: string, focus?: boolean): void {
 		this._currentId = id;
 		this._onChange.fire({ id, focus: !!focus });
-		this.actions.forEach(a => a.checked = a.id === id);
+		this.actions.forEach(a => (a.checked = a.id === id));
 	}
 }
 
@@ -151,7 +189,6 @@ const enum WebviewIndex {
 }
 
 export class McpServerEditor extends EditorPane {
-
 	static readonly ID: string = 'workbench.editor.mcpServer';
 
 	private readonly _scopedContextKeyService = this._register(new MutableDisposable<IScopedContextKeyService>());
@@ -186,7 +223,7 @@ export class McpServerEditor extends EditorPane {
 		@IContextKeyService private readonly contextKeyService: IContextKeyService,
 		@IMcpWorkbenchService private readonly mcpWorkbenchService: IMcpWorkbenchService,
 		@IHoverService private readonly hoverService: IHoverService,
-		@IContextMenuService private readonly contextMenuService: IContextMenuService,
+		@IContextMenuService private readonly contextMenuService: IContextMenuService
 	) {
 		super(McpServerEditor.ID, group, telemetryService, themeService, storageService);
 		this.mcpServerReadme = null;
@@ -214,7 +251,7 @@ export class McpServerEditor extends EditorPane {
 		const details = append(header, $('.details'));
 		const title = append(details, $('.title'));
 		const name = append(title, $('span.name.clickable', { role: 'heading', tabIndex: 0 }));
-		this._register(this.hoverService.setupManagedHover(getDefaultHoverDelegate('mouse'), name, localize('name', "Extension name")));
+		this._register(this.hoverService.setupManagedHover(getDefaultHoverDelegate('mouse'), name, localize('name', 'Extension name')));
 
 		const subtitle = append(details, $('.subtitle'));
 		const subTitleEntryContainers: HTMLElement[] = [];
@@ -231,13 +268,7 @@ export class McpServerEditor extends EditorPane {
 		subTitleEntryContainers.push(licenseContainer);
 		const licenseWidget = this.instantiationService.createInstance(LicenseWidget, licenseContainer);
 
-		const widgets: McpServerWidget[] = [
-			iconWidget,
-			publisherWidget,
-			installCountWidget,
-			scopeWidget,
-			licenseWidget
-		];
+		const widgets: McpServerWidget[] = [iconWidget, publisherWidget, installCountWidget, scopeWidget, licenseWidget];
 
 		const description = append(details, $('.description'));
 
@@ -253,65 +284,78 @@ export class McpServerEditor extends EditorPane {
 			]),
 			this.instantiationService.createInstance(EnableMcpDropDownAction),
 			this.instantiationService.createInstance(DisableMcpDropDownAction),
-			this.instantiationService.createInstance(ManageMcpServerAction, true),
+			this.instantiationService.createInstance(ManageMcpServerAction, true)
 		];
 
 		const actionsAndStatusContainer = append(details, $('.actions-status-container.mcp-server-actions'));
-		const actionBar = this._register(new ActionBar(actionsAndStatusContainer, {
-			actionViewItemProvider: (action: IAction, options: IActionViewItemOptions) => {
-				if (action instanceof DropDownAction) {
-					return action.createActionViewItem(options);
-				}
-				if (action instanceof ButtonWithDropDownExtensionAction) {
-					return new ButtonWithDropdownExtensionActionViewItem(
-						action,
-						{
-							...options,
-							icon: true,
-							label: true,
-							menuActionsOrProvider: { getActions: () => action.menuActions },
-							menuActionClassNames: action.menuActionClassNames,
-							filledSplitButton: true,
-						},
-						this.contextMenuService);
-				}
-				return undefined;
-			},
-			focusOnlyEnabledItems: true
-		}));
+		const actionBar = this._register(
+			new ActionBar(actionsAndStatusContainer, {
+				actionViewItemProvider: (action: IAction, options: IActionViewItemOptions) => {
+					if (action instanceof DropDownAction) {
+						return action.createActionViewItem(options);
+					}
+					if (action instanceof ButtonWithDropDownExtensionAction) {
+						return new ButtonWithDropdownExtensionActionViewItem(
+							action,
+							{
+								...options,
+								icon: true,
+								label: true,
+								menuActionsOrProvider: { getActions: () => action.menuActions },
+								menuActionClassNames: action.menuActionClassNames,
+								filledSplitButton: true
+							},
+							this.contextMenuService
+						);
+					}
+					return undefined;
+				},
+				focusOnlyEnabledItems: true
+			})
+		);
 
 		actionBar.push(actions, { icon: true, label: true });
 		actionBar.setFocusable(true);
 		// update focusable elements when the enablement of an action changes
-		this._register(Event.any(...actions.map(a => Event.filter(a.onDidChange, e => e.enabled !== undefined)))(() => {
-			actionBar.setFocusable(false);
-			actionBar.setFocusable(true);
-		}));
+		this._register(
+			Event.any(...actions.map(a => Event.filter(a.onDidChange, e => e.enabled !== undefined)))(() => {
+				actionBar.setFocusable(false);
+				actionBar.setFocusable(true);
+			})
+		);
 
 		const otherContainers: IMcpServerContainer[] = [];
 		const mcpServerStatusAction = this.instantiationService.createInstance(McpServerStatusAction);
-		const mcpServerStatusWidget = this._register(this.instantiationService.createInstance(McpServerStatusWidget, append(actionsAndStatusContainer, $('.status')), mcpServerStatusAction));
-		this._register(Event.any(mcpServerStatusWidget.onDidRender)(() => {
-			if (this.dimension) {
-				this.layout(this.dimension);
-			}
-		}));
+		const mcpServerStatusWidget = this._register(
+			this.instantiationService.createInstance(McpServerStatusWidget, append(actionsAndStatusContainer, $('.status')), mcpServerStatusAction)
+		);
+		this._register(
+			Event.any(mcpServerStatusWidget.onDidRender)(() => {
+				if (this.dimension) {
+					this.layout(this.dimension);
+				}
+			})
+		);
 
-		otherContainers.push(mcpServerStatusAction, new class extends McpServerWidget {
-			render() {
-				actionsAndStatusContainer.classList.toggle('list-layout', this.mcpServer?.installState === McpServerInstallState.Installed);
-			}
-		}());
+		otherContainers.push(
+			mcpServerStatusAction,
+			new (class extends McpServerWidget {
+				render() {
+					actionsAndStatusContainer.classList.toggle('list-layout', this.mcpServer?.installState === McpServerInstallState.Installed);
+				}
+			})()
+		);
 
-		const mcpServerContainers: McpServerContainers = this.instantiationService.createInstance(McpServerContainers, [...actions, ...widgets, ...otherContainers]);
+		const mcpServerContainers: McpServerContainers = this.instantiationService.createInstance(McpServerContainers, [
+			...actions,
+			...widgets,
+			...otherContainers
+		]);
 		for (const disposable of [...actions, ...widgets, ...otherContainers, mcpServerContainers]) {
 			this._register(disposable);
 		}
 
-		const onError = Event.chain(actionBar.onDidRun, $ =>
-			$.map(({ error }) => error)
-				.filter(error => !!error)
-		);
+		const onError = Event.chain(actionBar.onDidRun, $ => $.map(({ error }) => error).filter(error => !!error));
 
 		this._register(onError(this.onError, this));
 
@@ -345,7 +389,12 @@ export class McpServerEditor extends EditorPane {
 		};
 	}
 
-	override async setInput(input: McpServerEditorInput, options: IMcpServerEditorOptions | undefined, context: IEditorOpenContext, token: CancellationToken): Promise<void> {
+	override async setInput(
+		input: McpServerEditorInput,
+		options: IMcpServerEditorOptions | undefined,
+		context: IEditorOpenContext,
+		token: CancellationToken
+	): Promise<void> {
 		await super.setInput(input, options, context, token);
 		if (this.template) {
 			await this.render(input.mcpServer, this.template, !!options?.preserveFocus);
@@ -389,27 +438,42 @@ export class McpServerEditor extends EditorPane {
 		}
 
 		if (extension.readmeUrl || extension.gallery?.readme) {
-			template.navbar.push(McpServerEditorTab.Readme, localize('details', "Details"), localize('detailstooltip', "Extension details, rendered from the extension's 'README.md' file"));
+			template.navbar.push(
+				McpServerEditorTab.Readme,
+				localize('details', 'Details'),
+				localize('detailstooltip', "Extension details, rendered from the extension's 'README.md' file")
+			);
 		}
 
 		if (extension.gallery || extension.local?.manifest) {
-			template.navbar.push(McpServerEditorTab.Manifest, localize('manifest', "Manifest"), localize('manifesttooltip', "Server manifest details"));
+			template.navbar.push(McpServerEditorTab.Manifest, localize('manifest', 'Manifest'), localize('manifesttooltip', 'Server manifest details'));
 		}
 
 		if (extension.config) {
-			template.navbar.push(McpServerEditorTab.Configuration, localize('configuration', "Configuration"), localize('configurationtooltip', "Server configuration details"));
+			template.navbar.push(
+				McpServerEditorTab.Configuration,
+				localize('configuration', 'Configuration'),
+				localize('configurationtooltip', 'Server configuration details')
+			);
 		}
 
-		this.transientDisposables.add(this.mcpWorkbenchService.onChange(e => {
-			if (e === extension) {
-				if (e.config && !template.navbar.has(McpServerEditorTab.Configuration)) {
-					template.navbar.push(McpServerEditorTab.Configuration, localize('configuration', "Configuration"), localize('configurationtooltip', "Server configuration details"), extension.readmeUrl ? 1 : 0);
+		this.transientDisposables.add(
+			this.mcpWorkbenchService.onChange(e => {
+				if (e === extension) {
+					if (e.config && !template.navbar.has(McpServerEditorTab.Configuration)) {
+						template.navbar.push(
+							McpServerEditorTab.Configuration,
+							localize('configuration', 'Configuration'),
+							localize('configurationtooltip', 'Server configuration details'),
+							extension.readmeUrl ? 1 : 0
+						);
+					}
+					if (!e.config && template.navbar.has(McpServerEditorTab.Configuration)) {
+						template.navbar.remove(McpServerEditorTab.Configuration);
+					}
 				}
-				if (!e.config && template.navbar.has(McpServerEditorTab.Configuration)) {
-					template.navbar.remove(McpServerEditorTab.Configuration);
-				}
-			}
-		}));
+			})
+		);
 
 		if ((<IMcpServerEditorOptions | undefined>this.options)?.tab) {
 			template.navbar.switch((<IMcpServerEditorOptions>this.options).tab!);
@@ -455,45 +519,59 @@ export class McpServerEditor extends EditorPane {
 		if (id) {
 			const cts = new CancellationTokenSource();
 			this.contentDisposables.add(toDisposable(() => cts.dispose(true)));
-			this.open(id, extension, template, cts.token)
-				.then(activeElement => {
-					if (cts.token.isCancellationRequested) {
-						return;
-					}
-					this.activeElement = activeElement;
-					if (focus) {
-						this.focus();
-					}
-				});
+			this.open(id, extension, template, cts.token).then(activeElement => {
+				if (cts.token.isCancellationRequested) {
+					return;
+				}
+				this.activeElement = activeElement;
+				if (focus) {
+					this.focus();
+				}
+			});
 		}
 	}
 
 	private open(id: string, extension: IWorkbenchMcpServer, template: IExtensionEditorTemplate, token: CancellationToken): Promise<IActiveElement | null> {
 		switch (id) {
-			case McpServerEditorTab.Configuration: return this.openConfiguration(extension, template, token);
-			case McpServerEditorTab.Readme: return this.openDetails(extension, template, token);
-			case McpServerEditorTab.Manifest: return extension.readmeUrl ? this.openManifest(extension, template.content, token) : this.openManifestWithAdditionalDetails(extension, template, token);
+			case McpServerEditorTab.Configuration:
+				return this.openConfiguration(extension, template, token);
+			case McpServerEditorTab.Readme:
+				return this.openDetails(extension, template, token);
+			case McpServerEditorTab.Manifest:
+				return extension.readmeUrl
+					? this.openManifest(extension, template.content, token)
+					: this.openManifestWithAdditionalDetails(extension, template, token);
 		}
 		return Promise.resolve(null);
 	}
 
-	private async openMarkdown(extension: IWorkbenchMcpServer, cacheResult: CacheResult<string>, noContentCopy: string, container: HTMLElement, webviewIndex: WebviewIndex, title: string, token: CancellationToken): Promise<IActiveElement | null> {
+	private async openMarkdown(
+		extension: IWorkbenchMcpServer,
+		cacheResult: CacheResult<string>,
+		noContentCopy: string,
+		container: HTMLElement,
+		webviewIndex: WebviewIndex,
+		title: string,
+		token: CancellationToken
+	): Promise<IActiveElement | null> {
 		try {
 			const body = await this.renderMarkdown(extension, cacheResult, container, token);
 			if (token.isCancellationRequested) {
 				return Promise.resolve(null);
 			}
 
-			const webview = this.contentDisposables.add(this.webviewService.createWebviewOverlay({
-				title,
-				options: {
-					enableFindWidget: true,
-					tryRestoreScrollPosition: true,
-					disableServiceWorker: true,
-				},
-				contentOptions: {},
-				extension: undefined,
-			}));
+			const webview = this.contentDisposables.add(
+				this.webviewService.createWebviewOverlay({
+					title,
+					options: {
+						enableFindWidget: true,
+						tryRestoreScrollPosition: true,
+						disableServiceWorker: true
+					},
+					contentOptions: {},
+					extension: undefined
+				})
+			);
 
 			webview.initialScrollProgress = this.initialScrollProgress.get(webviewIndex) || 0;
 
@@ -516,25 +594,34 @@ export class McpServerEditor extends EditorPane {
 			this.contentDisposables.add(toDisposable(removeLayoutParticipant));
 
 			let isDisposed = false;
-			this.contentDisposables.add(toDisposable(() => { isDisposed = true; }));
+			this.contentDisposables.add(
+				toDisposable(() => {
+					isDisposed = true;
+				})
+			);
 
-			this.contentDisposables.add(this.themeService.onDidColorThemeChange(async () => {
-				// Render again since syntax highlighting of code blocks may have changed
-				const body = await this.renderMarkdown(extension, cacheResult, container);
-				if (!isDisposed) { // Make sure we weren't disposed of in the meantime
-					webview.setHtml(body);
-				}
-			}));
+			this.contentDisposables.add(
+				this.themeService.onDidColorThemeChange(async () => {
+					// Render again since syntax highlighting of code blocks may have changed
+					const body = await this.renderMarkdown(extension, cacheResult, container);
+					if (!isDisposed) {
+						// Make sure we weren't disposed of in the meantime
+						webview.setHtml(body);
+					}
+				})
+			);
 
-			this.contentDisposables.add(webview.onDidClickLink(link => {
-				if (!link) {
-					return;
-				}
-				// Only allow links with specific schemes
-				if (matchesScheme(link, Schemas.http) || matchesScheme(link, Schemas.https) || matchesScheme(link, Schemas.mailto)) {
-					this.openerService.open(link);
-				}
-			}));
+			this.contentDisposables.add(
+				webview.onDidClickLink(link => {
+					if (!link) {
+						return;
+					}
+					// Only allow links with specific schemes
+					if (matchesScheme(link, Schemas.http) || matchesScheme(link, Schemas.https) || matchesScheme(link, Schemas.mailto)) {
+						this.openerService.open(link);
+					}
+				})
+			);
 
 			return webview;
 		} catch (e) {
@@ -544,7 +631,12 @@ export class McpServerEditor extends EditorPane {
 		}
 	}
 
-	private async renderMarkdown(extension: IWorkbenchMcpServer, cacheResult: CacheResult<string>, container: HTMLElement, token?: CancellationToken): Promise<string> {
+	private async renderMarkdown(
+		extension: IWorkbenchMcpServer,
+		cacheResult: CacheResult<string>,
+		container: HTMLElement,
+		token?: CancellationToken
+	): Promise<string> {
 		const contents = await this.loadContents(() => cacheResult, container);
 		if (token?.isCancellationRequested) {
 			return '';
@@ -632,12 +724,24 @@ export class McpServerEditor extends EditorPane {
 		layout();
 		this.contentDisposables.add(toDisposable(arrays.insert(this.layoutParticipants, { layout })));
 
-		const activeElement = await this.openMarkdown(extension, this.mcpServerReadme!.get(), localize('noReadme', "No README available."), readmeContainer, WebviewIndex.Readme, localize('Readme title', "Readme"), token);
+		const activeElement = await this.openMarkdown(
+			extension,
+			this.mcpServerReadme!.get(),
+			localize('noReadme', 'No README available.'),
+			readmeContainer,
+			WebviewIndex.Readme,
+			localize('Readme title', 'Readme'),
+			token
+		);
 		this.renderAdditionalDetails(additionalDetailsContainer, extension);
 		return activeElement;
 	}
 
-	private async openConfiguration(mcpServer: IWorkbenchMcpServer, template: IExtensionEditorTemplate, token: CancellationToken): Promise<IActiveElement | null> {
+	private async openConfiguration(
+		mcpServer: IWorkbenchMcpServer,
+		template: IExtensionEditorTemplate,
+		token: CancellationToken
+	): Promise<IActiveElement | null> {
 		const configContainer = append(template.content, $('.configuration'));
 		const content = $('div', { class: 'configuration-content' });
 
@@ -652,7 +756,11 @@ export class McpServerEditor extends EditorPane {
 		return { focus: () => content.focus() };
 	}
 
-	private async openManifestWithAdditionalDetails(mcpServer: IWorkbenchMcpServer, template: IExtensionEditorTemplate, token: CancellationToken): Promise<IActiveElement | null> {
+	private async openManifestWithAdditionalDetails(
+		mcpServer: IWorkbenchMcpServer,
+		template: IExtensionEditorTemplate,
+		token: CancellationToken
+	): Promise<IActiveElement | null> {
 		const details = append(template.content, $('.details'));
 
 		const readmeContainer = append(details, $('.content-container'));
@@ -684,7 +792,7 @@ export class McpServerEditor extends EditorPane {
 				content.removeChild(content.firstChild);
 			}
 			const noManifestMessage = append(content, $('.no-manifest'));
-			noManifestMessage.textContent = localize('noManifest', "No manifest available for this MCP server.");
+			noManifestMessage.textContent = localize('noManifest', 'No manifest available for this MCP server.');
 		}
 
 		const scrollableContent = new DomScrollableElement(content, {});
@@ -703,21 +811,21 @@ export class McpServerEditor extends EditorPane {
 
 		if (!config) {
 			const noConfigMessage = append(container, $('.no-config'));
-			noConfigMessage.textContent = localize('noConfig', "No configuration available for this MCP server.");
+			noConfigMessage.textContent = localize('noConfig', 'No configuration available for this MCP server.');
 			return;
 		}
 
 		// Server Name
 		const nameSection = append(container, $('.config-section'));
 		const nameLabel = append(nameSection, $('.config-label'));
-		nameLabel.textContent = localize('serverName', "Name:");
+		nameLabel.textContent = localize('serverName', 'Name:');
 		const nameValue = append(nameSection, $('.config-value'));
 		nameValue.textContent = mcpServer.name;
 
 		// Server Type
 		const typeSection = append(container, $('.config-section'));
 		const typeLabel = append(typeSection, $('.config-label'));
-		typeLabel.textContent = localize('serverType', "Type:");
+		typeLabel.textContent = localize('serverType', 'Type:');
 		const typeValue = append(typeSection, $('.config-value'));
 		typeValue.textContent = config.type;
 
@@ -726,7 +834,7 @@ export class McpServerEditor extends EditorPane {
 			// Command
 			const commandSection = append(container, $('.config-section'));
 			const commandLabel = append(commandSection, $('.config-label'));
-			commandLabel.textContent = localize('command', "Command:");
+			commandLabel.textContent = localize('command', 'Command:');
 			const commandValue = append(commandSection, $('code.config-value'));
 			commandValue.textContent = config.command;
 
@@ -734,7 +842,7 @@ export class McpServerEditor extends EditorPane {
 			if (config.args && config.args.length > 0) {
 				const argsSection = append(container, $('.config-section'));
 				const argsLabel = append(argsSection, $('.config-label'));
-				argsLabel.textContent = localize('arguments', "Arguments:");
+				argsLabel.textContent = localize('arguments', 'Arguments:');
 				const argsValue = append(argsSection, $('code.config-value'));
 				argsValue.textContent = config.args.join(' ');
 			}
@@ -743,7 +851,7 @@ export class McpServerEditor extends EditorPane {
 			if (config.cwd) {
 				const cwdSection = append(container, $('.config-section'));
 				const cwdLabel = append(cwdSection, $('.config-label'));
-				cwdLabel.textContent = localize('workingDirectory', "Working Directory:");
+				cwdLabel.textContent = localize('workingDirectory', 'Working Directory:');
 				const cwdValue = append(cwdSection, $('code.config-value'));
 				cwdValue.textContent = config.cwd;
 			}
@@ -752,7 +860,7 @@ export class McpServerEditor extends EditorPane {
 			if (config.env && Object.keys(config.env).length > 0) {
 				const envSection = append(container, $('.config-section'));
 				const envLabel = append(envSection, $('.config-label'));
-				envLabel.textContent = localize('environment', "Environment:");
+				envLabel.textContent = localize('environment', 'Environment:');
 				const envValue = append(envSection, $('.config-value'));
 				for (const [key, value] of Object.entries(config.env)) {
 					append(envValue, $('code.env-entry', undefined, `${key}=${value ?? ''}`));
@@ -763,7 +871,7 @@ export class McpServerEditor extends EditorPane {
 			if (config.envFile) {
 				const envFileSection = append(container, $('.config-section'));
 				const envFileLabel = append(envFileSection, $('.config-label'));
-				envFileLabel.textContent = localize('envFile', "Environment File:");
+				envFileLabel.textContent = localize('envFile', 'Environment File:');
 				const envFileValue = append(envFileSection, $('code.config-value'));
 				envFileValue.textContent = config.envFile;
 			}
@@ -771,7 +879,7 @@ export class McpServerEditor extends EditorPane {
 			// URL
 			const urlSection = append(container, $('.config-section'));
 			const urlLabel = append(urlSection, $('.config-label'));
-			urlLabel.textContent = localize('url', "URL:");
+			urlLabel.textContent = localize('url', 'URL:');
 			const urlValue = append(urlSection, $('code.config-value'));
 			urlValue.textContent = config.url;
 
@@ -779,7 +887,7 @@ export class McpServerEditor extends EditorPane {
 			if (config.headers && Object.keys(config.headers).length > 0) {
 				const headersSection = append(container, $('.config-section'));
 				const headersLabel = append(headersSection, $('.config-label'));
-				headersLabel.textContent = localize('headers', "Headers:");
+				headersLabel.textContent = localize('headers', 'Headers:');
 				const headersValue = append(headersSection, $('.config-value'));
 				for (const [key, value] of Object.entries(config.headers)) {
 					append(headersValue, $('code.env-entry', undefined, `${key}: ${value ?? ''}`));
@@ -791,7 +899,7 @@ export class McpServerEditor extends EditorPane {
 		if (inputs?.length) {
 			const inputsSection = append(container, $('.config-section'));
 			const inputsLabel = append(inputsSection, $('.config-label'));
-			inputsLabel.textContent = localize('inputs', "Inputs:");
+			inputsLabel.textContent = localize('inputs', 'Inputs:');
 			const inputsValue = append(inputsSection, $('.config-value'));
 			for (const input of inputs) {
 				append(inputsValue, $('code.env-entry', undefined, JSON.stringify(input)));
@@ -808,12 +916,12 @@ export class McpServerEditor extends EditorPane {
 				const type = pkg.registryType;
 				let packages = packagesByType.get(type);
 				if (!packages) {
-					packagesByType.set(type, packages = []);
+					packagesByType.set(type, (packages = []));
 				}
 				packages.push(pkg);
 			}
 
-			append(container, $('.manifest-section', undefined, $('.manifest-section-title', undefined, localize('packages', "Packages"))));
+			append(container, $('.manifest-section', undefined, $('.manifest-section-title', undefined, localize('packages', 'Packages'))));
 
 			for (const [packageType, packages] of packagesByType) {
 				const packageSection = append(container, $('.package-section', undefined, $('.package-section-title', undefined, packageType.toUpperCase())));
@@ -821,7 +929,15 @@ export class McpServerEditor extends EditorPane {
 
 				for (let i = 0; i < packages.length; i++) {
 					const pkg = packages[i];
-					append(packagesGrid, $('.package-detail', undefined, $('.detail-label', undefined, localize('packageName', "Package:")), $('.detail-value', undefined, pkg.identifier)));
+					append(
+						packagesGrid,
+						$(
+							'.package-detail',
+							undefined,
+							$('.detail-label', undefined, localize('packageName', 'Package:')),
+							$('.detail-value', undefined, pkg.identifier)
+						)
+					);
 					if (pkg.packageArguments && pkg.packageArguments.length > 0) {
 						const argStrings: string[] = [];
 						for (const arg of pkg.packageArguments) {
@@ -838,7 +954,15 @@ export class McpServerEditor extends EditorPane {
 								}
 							}
 						}
-						append(packagesGrid, $('.package-detail', undefined, $('.detail-label', undefined, localize('packagearguments', "Package Arguments:")), $('code.detail-value', undefined, argStrings.join(' '))));
+						append(
+							packagesGrid,
+							$(
+								'.package-detail',
+								undefined,
+								$('.detail-label', undefined, localize('packagearguments', 'Package Arguments:')),
+								$('code.detail-value', undefined, argStrings.join(' '))
+							)
+						);
 					}
 					if (pkg.runtimeArguments && pkg.runtimeArguments.length > 0) {
 						const argStrings: string[] = [];
@@ -856,11 +980,27 @@ export class McpServerEditor extends EditorPane {
 								}
 							}
 						}
-						append(packagesGrid, $('.package-detail', undefined, $('.detail-label', undefined, localize('runtimeargs', "Runtime Arguments:")), $('code.detail-value', undefined, argStrings.join(' '))));
+						append(
+							packagesGrid,
+							$(
+								'.package-detail',
+								undefined,
+								$('.detail-label', undefined, localize('runtimeargs', 'Runtime Arguments:')),
+								$('code.detail-value', undefined, argStrings.join(' '))
+							)
+						);
 					}
 					if (pkg.environmentVariables && pkg.environmentVariables.length > 0) {
 						const envStrings = pkg.environmentVariables.map((envVar: IMcpServerKeyValueInput) => `${envVar.name}=${envVar.value ?? ''}`);
-						append(packagesGrid, $('.package-detail', undefined, $('.detail-label', undefined, localize('environmentVariables', "Environment Variables:")), $('code.detail-value', undefined, envStrings.join(' '))));
+						append(
+							packagesGrid,
+							$(
+								'.package-detail',
+								undefined,
+								$('.detail-label', undefined, localize('environmentVariables', 'Environment Variables:')),
+								$('code.detail-value', undefined, envStrings.join(' '))
+							)
+						);
 					}
 					if (i < packages.length - 1) {
 						append(packagesGrid, $('.package-separator'));
@@ -870,16 +1010,38 @@ export class McpServerEditor extends EditorPane {
 		}
 
 		if (manifest.remotes && manifest.remotes.length > 0) {
-			const packageSection = append(container, $('.package-section', undefined, $('.package-section-title', undefined, localize('remotes', "Remote").toLocaleUpperCase())));
+			const packageSection = append(
+				container,
+				$('.package-section', undefined, $('.package-section-title', undefined, localize('remotes', 'Remote').toLocaleUpperCase()))
+			);
 			for (const remote of manifest.remotes) {
 				const packagesGrid = append(packageSection, $('.package-details'));
-				append(packagesGrid, $('.package-detail', undefined, $('.detail-label', undefined, localize('url', "URL:")), $('.detail-value', undefined, remote.url)));
+				append(
+					packagesGrid,
+					$('.package-detail', undefined, $('.detail-label', undefined, localize('url', 'URL:')), $('.detail-value', undefined, remote.url))
+				);
 				if (remote.type) {
-					append(packagesGrid, $('.package-detail', undefined, $('.detail-label', undefined, localize('transport', "Transport:")), $('.detail-value', undefined, remote.type)));
+					append(
+						packagesGrid,
+						$(
+							'.package-detail',
+							undefined,
+							$('.detail-label', undefined, localize('transport', 'Transport:')),
+							$('.detail-value', undefined, remote.type)
+						)
+					);
 				}
 				if (remote.headers && remote.headers.length > 0) {
 					const headerStrings = remote.headers.map((header: IMcpServerKeyValueInput) => `${header.name}: ${header.value ?? ''}`);
-					append(packagesGrid, $('.package-detail', undefined, $('.detail-label', undefined, localize('headers', "Headers:")), $('.detail-value', undefined, headerStrings.join(', '))));
+					append(
+						packagesGrid,
+						$(
+							'.package-detail',
+							undefined,
+							$('.detail-label', undefined, localize('headers', 'Headers:')),
+							$('.detail-value', undefined, headerStrings.join(', '))
+						)
+					);
 				}
 			}
 		}
@@ -924,7 +1086,6 @@ export class McpServerEditor extends EditorPane {
 }
 
 class AdditionalDetailsWidget extends Disposable {
-
 	private readonly disposables = this._register(new DisposableStore());
 
 	constructor(
@@ -932,7 +1093,7 @@ class AdditionalDetailsWidget extends Disposable {
 		extension: IWorkbenchMcpServer,
 		@IMcpGalleryManifestService private readonly mcpGalleryManifestService: IMcpGalleryManifestService,
 		@IHoverService private readonly hoverService: IHoverService,
-		@IOpenerService private readonly openerService: IOpenerService,
+		@IOpenerService private readonly openerService: IOpenerService
 	) {
 		super();
 		this.render(extension);
@@ -957,7 +1118,7 @@ class AdditionalDetailsWidget extends Disposable {
 	private renderTags(container: HTMLElement, extension: IWorkbenchMcpServer): void {
 		if (extension.gallery?.topics?.length) {
 			const categoriesContainer = append(container, $('.categories-container.additional-details-element'));
-			append(categoriesContainer, $('.additional-details-title', undefined, localize('tags', "Tags")));
+			append(categoriesContainer, $('.additional-details-title', undefined, localize('tags', 'Tags')));
 			const categoriesElement = append(categoriesContainer, $('.categories'));
 			for (const category of extension.gallery.topics) {
 				append(categoriesElement, $('span.category', { tabindex: '0' }, category));
@@ -970,20 +1131,24 @@ class AdditionalDetailsWidget extends Disposable {
 		const manifest = await this.mcpGalleryManifestService.getMcpGalleryManifest();
 		if (extension.repository) {
 			try {
-				resources.push([localize('repository', "Repository"), ThemeIcon.fromId(Codicon.repo.id), URI.parse(extension.repository)]);
-			} catch (error) {/* Ignore */ }
+				resources.push([localize('repository', 'Repository'), ThemeIcon.fromId(Codicon.repo.id), URI.parse(extension.repository)]);
+			} catch (error) {
+				/* Ignore */
+			}
 		}
 		if (manifest) {
 			const supportUri = getMcpGalleryManifestResourceUri(manifest, McpGalleryResourceType.ContactSupportUri);
 			if (supportUri) {
 				try {
-					resources.push([localize('support', "Contact Support"), ThemeIcon.fromId(Codicon.commentDiscussion.id), URI.parse(supportUri)]);
-				} catch (error) {/* Ignore */ }
+					resources.push([localize('support', 'Contact Support'), ThemeIcon.fromId(Codicon.commentDiscussion.id), URI.parse(supportUri)]);
+				} catch (error) {
+					/* Ignore */
+				}
 			}
 		}
 		if (resources.length) {
 			const extensionResourcesContainer = append(container, $('.resources-container.additional-details-element'));
-			append(extensionResourcesContainer, $('.additional-details-title', undefined, localize('resources', "Resources")));
+			append(extensionResourcesContainer, $('.additional-details-title', undefined, localize('resources', 'Resources')));
 			const resourcesElement = append(extensionResourcesContainer, $('.resources'));
 			for (const [label, icon, uri] of resources) {
 				const resourceElement = append(resourcesElement, $('.resource'));
@@ -997,17 +1162,19 @@ class AdditionalDetailsWidget extends Disposable {
 
 	private renderInstallInfo(container: HTMLElement, extension: ILocalMcpServer): void {
 		const installInfoContainer = append(container, $('.more-info-container.additional-details-element'));
-		append(installInfoContainer, $('.additional-details-title', undefined, localize('Install Info', "Installation")));
+		append(installInfoContainer, $('.additional-details-title', undefined, localize('Install Info', 'Installation')));
 		const installInfo = append(installInfoContainer, $('.more-info'));
-		append(installInfo,
-			$('.more-info-entry', undefined,
-				$('div.more-info-entry-name', undefined, localize('id', "Identifier")),
-				$('code', undefined, extension.name)
-			));
+		append(
+			installInfo,
+			$('.more-info-entry', undefined, $('div.more-info-entry-name', undefined, localize('id', 'Identifier')), $('code', undefined, extension.name))
+		);
 		if (extension.version) {
-			append(installInfo,
-				$('.more-info-entry', undefined,
-					$('div.more-info-entry-name', undefined, localize('Version', "Version")),
+			append(
+				installInfo,
+				$(
+					'.more-info-entry',
+					undefined,
+					$('div.more-info-entry-name', undefined, localize('Version', 'Version')),
 					$('code', undefined, extension.version)
 				)
 			);
@@ -1017,41 +1184,62 @@ class AdditionalDetailsWidget extends Disposable {
 	private renderMarketplaceInfo(container: HTMLElement, extension: IWorkbenchMcpServer): void {
 		const gallery = extension.gallery;
 		const moreInfoContainer = append(container, $('.more-info-container.additional-details-element'));
-		append(moreInfoContainer, $('.additional-details-title', undefined, localize('Marketplace Info', "Marketplace")));
+		append(moreInfoContainer, $('.additional-details-title', undefined, localize('Marketplace Info', 'Marketplace')));
 		const moreInfo = append(moreInfoContainer, $('.more-info'));
 		if (gallery) {
 			if (!extension.local) {
-				append(moreInfo,
-					$('.more-info-entry', undefined,
-						$('div.more-info-entry-name', undefined, localize('id', "Identifier")),
+				append(
+					moreInfo,
+					$(
+						'.more-info-entry',
+						undefined,
+						$('div.more-info-entry-name', undefined, localize('id', 'Identifier')),
 						$('code', undefined, extension.name)
-					));
+					)
+				);
 				if (gallery.version) {
-					append(moreInfo,
-						$('.more-info-entry', undefined,
-							$('div.more-info-entry-name', undefined, localize('Version', "Version")),
+					append(
+						moreInfo,
+						$(
+							'.more-info-entry',
+							undefined,
+							$('div.more-info-entry-name', undefined, localize('Version', 'Version')),
 							$('code', undefined, gallery.version)
 						)
 					);
 				}
 			}
 			if (gallery.lastUpdated) {
-				append(moreInfo,
-					$('.more-info-entry', undefined,
-						$('div.more-info-entry-name', undefined, localize('last updated', "Last Released")),
-						$('div', {
-							'title': new Date(gallery.lastUpdated).toString()
-						}, fromNow(gallery.lastUpdated, true, true, true))
+				append(
+					moreInfo,
+					$(
+						'.more-info-entry',
+						undefined,
+						$('div.more-info-entry-name', undefined, localize('last updated', 'Last Released')),
+						$(
+							'div',
+							{
+								'title': new Date(gallery.lastUpdated).toString()
+							},
+							fromNow(gallery.lastUpdated, true, true, true)
+						)
 					)
 				);
 			}
 			if (gallery.publishDate) {
-				append(moreInfo,
-					$('.more-info-entry', undefined,
-						$('div.more-info-entry-name', undefined, localize('published', "Published")),
-						$('div', {
-							'title': new Date(gallery.publishDate).toString()
-						}, fromNow(gallery.publishDate, true, true, true))
+				append(
+					moreInfo,
+					$(
+						'.more-info-entry',
+						undefined,
+						$('div.more-info-entry-name', undefined, localize('published', 'Published')),
+						$(
+							'div',
+							{
+								'title': new Date(gallery.publishDate).toString()
+							},
+							fromNow(gallery.publishDate, true, true, true)
+						)
 					)
 				);
 			}

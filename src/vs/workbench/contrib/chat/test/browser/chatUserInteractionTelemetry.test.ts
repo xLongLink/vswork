@@ -27,18 +27,21 @@ suite('ChatUserInteractionTelemetry', () => {
 		const resource = URI.parse('remote-example-copilot:/session');
 		const timer = h.createInteraction({
 			context: getChatSessionTelemetryContext(resource),
-			getSessionResource: () => resource,
+			getSessionResource: () => resource
 		});
 		timer.cancel('queued');
-		assert.deepStrictEqual({
-			routes: h.otelRoutes,
-			payloadContainsResource: JSON.stringify(h.otel).includes(resource.toString()),
-			telemetryContainsAuthority: JSON.stringify(h.events).includes('example'),
-		}, {
-			routes: [{ resource, sessionType: 'remote-agent-host' }],
-			payloadContainsResource: false,
-			telemetryContainsAuthority: false,
-		});
+		assert.deepStrictEqual(
+			{
+				routes: h.otelRoutes,
+				payloadContainsResource: JSON.stringify(h.otel).includes(resource.toString()),
+				telemetryContainsAuthority: JSON.stringify(h.events).includes('example')
+			},
+			{
+				routes: [{ resource, sessionType: 'remote-agent-host' }],
+				payloadContainsResource: false,
+				telemetryContainsAuthority: false
+			}
+		);
 		h.assertFinished('queued');
 	});
 
@@ -67,7 +70,13 @@ suite('ChatUserInteractionTelemetry', () => {
 			[upcastPartial<IChatToolInvocation>({ kind: 'toolInvocation' }), true],
 			[upcastPartial<IChatToolInvocationSerialized>({ kind: 'toolInvocationSerialized' }), true],
 			[upcastPartial<IChatToolInvocationSerialized>({ kind: 'toolInvocationSerialized', presentation: ToolInvocationPresentation.Hidden }), false],
-			[upcastPartial<IChatToolInvocationSerialized>({ kind: 'toolInvocationSerialized', presentation: ToolInvocationPresentation.HiddenAfterComplete }), false],
+			[
+				upcastPartial<IChatToolInvocationSerialized>({
+					kind: 'toolInvocationSerialized',
+					presentation: ToolInvocationPresentation.HiddenAfterComplete
+				}),
+				false
+			]
 		];
 		for (const [part, expected] of cases) {
 			assert.strictEqual(isChatFirstVisibleProgress(part), expected, JSON.stringify(part));
@@ -82,10 +91,15 @@ suite('ChatUserInteractionTelemetry', () => {
 			request: upcastPartial<IChatRequestModel>({
 				modelId: 'model-id',
 				modeInfo: {
-					kind: ChatModeKind.Agent, isBuiltin: true, telemetryModeName: 'agent', permissionLevel: ChatPermissionLevel.AutoApprove,
-					modeInstructions: undefined, telemetryModeId: undefined, applyCodeBlockSuggestionId: undefined,
-				},
-			}),
+					kind: ChatModeKind.Agent,
+					isBuiltin: true,
+					telemetryModeName: 'agent',
+					permissionLevel: ChatPermissionLevel.AutoApprove,
+					modeInstructions: undefined,
+					telemetryModeId: undefined,
+					applyCodeBlockSuggestionId: undefined
+				}
+			})
 		});
 		const view = h.createWidget(response.response);
 		const timer = h.createInteraction({ context: { location: ChatAgentLocation.Chat, model: 'preparation-model' } });
@@ -103,29 +117,55 @@ suite('ChatUserInteractionTelemetry', () => {
 		h.setTime(350);
 		h.frame();
 		timer.cancel('cancelled');
-		assert.deepStrictEqual(h.otel, [{
-			schemaVersion: 1, rendererId: 'test-renderer', interactionOrdinal: 1, requestId: 'request-id',
-			result: 'success', requestPhase: 'first', firstProgressKind: 'text', timeToFirstProgress: 250,
-			timeToTermination: undefined, windowVisible: true, windowFocused: false,
-		}]);
+		assert.deepStrictEqual(h.otel, [
+			{
+				schemaVersion: 1,
+				rendererId: 'test-renderer',
+				interactionOrdinal: 1,
+				requestId: 'request-id',
+				result: 'success',
+				requestPhase: 'first',
+				firstProgressKind: 'text',
+				timeToFirstProgress: 250,
+				timeToTermination: undefined,
+				windowVisible: true,
+				windowFocused: false
+			}
+		]);
 		timer.setContext({ requestId: 'too-late' });
 		timer.observeResponse(response.response, () => view.widget);
 		const data = {
-			timeToFirstProgress: 250, timeToTermination: undefined, result: 'success', interactionKind: 'turn',
-			requestPhase: 'first', firstProgressKind: 'text',
-			requestId: 'request-id', chatSessionId: 'agent-host-copilotcli:/session',
-			agent: 'agent-id', agentExtensionId: 'publisher.extension', location: ChatAgentLocation.Chat,
-			model: new TelemetryTrustedValue('model-id'), permissionLevel: ChatPermissionLevel.AutoApprove, chatMode: 'agent',
-			sessionType: 'agent-host-copilotcli', harness: undefined, windowVisible: true, windowFocused: false,
+			timeToFirstProgress: 250,
+			timeToTermination: undefined,
+			result: 'success',
+			interactionKind: 'turn',
+			requestPhase: 'first',
+			firstProgressKind: 'text',
+			requestId: 'request-id',
+			chatSessionId: 'agent-host-copilotcli:/session',
+			agent: 'agent-id',
+			agentExtensionId: 'publisher.extension',
+			location: ChatAgentLocation.Chat,
+			model: new TelemetryTrustedValue('model-id'),
+			permissionLevel: ChatPermissionLevel.AutoApprove,
+			chatMode: 'agent',
+			sessionType: 'agent-host-copilotcli',
+			harness: undefined,
+			windowVisible: true,
+			windowFocused: false
 		};
-		assert.deepStrictEqual({ events: h.events, logs: h.logs, finished, observing: response.hasListeners() }, {
-			events: [{ name: 'chat.userPerceivedTimeToFirstProgress', data }],
-			logs: [
-				{ message: '[ChatTTFP] start', args: [{ interactionId: timer.id, interactionKind: 'turn', epochMs: performance.timeOrigin + 100 }] },
-				{ message: '[ChatTTFP] end', args: [{ interactionId: timer.id, ...data, epochMs: performance.timeOrigin + 350 }] },
-			],
-			finished: 1, observing: false,
-		});
+		assert.deepStrictEqual(
+			{ events: h.events, logs: h.logs, finished, observing: response.hasListeners() },
+			{
+				events: [{ name: 'chat.userPerceivedTimeToFirstProgress', data }],
+				logs: [
+					{ message: '[ChatTTFP] start', args: [{ interactionId: timer.id, interactionKind: 'turn', epochMs: performance.timeOrigin + 100 }] },
+					{ message: '[ChatTTFP] end', args: [{ interactionId: timer.id, ...data, epochMs: performance.timeOrigin + 350 }] }
+				],
+				finished: 1,
+				observing: false
+			}
+		);
 		h.assertFinished('success');
 	});
 
@@ -135,13 +175,16 @@ suite('ChatUserInteractionTelemetry', () => {
 			h.createInteraction({ context: { model } }).cancel('queued');
 		}
 		h.createInteraction().cancel('queued');
-		assert.deepStrictEqual(h.events.map(event => event.data.model), [new TelemetryTrustedValue('model-id'), 'unknown', 'unknown', undefined]);
+		assert.deepStrictEqual(
+			h.events.map(event => event.data.model),
+			[new TelemetryTrustedValue('model-id'), 'unknown', 'unknown', undefined]
+		);
 	});
 
 	for (const [part, kind] of [
 		[{ kind: 'thinking', value: 'Reasoning' }, 'reasoning'],
 		[upcastPartial<IChatToolInvocation>({ kind: 'toolInvocation' }), 'tool'],
-		[upcastPartial<IChatToolInvocationSerialized>({ kind: 'toolInvocationSerialized' }), 'tool'],
+		[upcastPartial<IChatToolInvocationSerialized>({ kind: 'toolInvocationSerialized' }), 'tool']
 	] satisfies [IChatProgressResponseContent, string][]) {
 		test(`records ${kind} from ${part.kind} even when text arrives during rendering`, () => {
 			const h = createChatUserInteractionTestHarness(disposables);
@@ -157,7 +200,11 @@ suite('ChatUserInteractionTelemetry', () => {
 		});
 	}
 
-	for (const [ids, phase] of [[['current'], 'first'], [['previous', 'current'], 'followup'], [[], 'unknown']] as const) {
+	for (const [ids, phase] of [
+		[['current'], 'first'],
+		[['previous', 'current'], 'followup'],
+		[[], 'unknown']
+	] as const) {
 		test(`records the ${phase} request phase from the exact request's history position`, () => {
 			const h = createChatUserInteractionTestHarness(disposables);
 			const response = h.createResponse(undefined, { requestId: 'current' });
@@ -221,21 +268,27 @@ suite('ChatUserInteractionTelemetry', () => {
 
 	test('preserves remote peer chat identity without connection or query information', () => {
 		const session = URI.from({ scheme: 'remote-private-host-copilot', authority: 'private-authority', path: '/session-id', query: 'private-query' });
-		assert.deepStrictEqual(['', 'peer-one', 'peer-two'].map(fragment => getChatSessionTelemetryContext(session.with({ fragment }))), [
-			{ chatSessionId: 'session-id', sessionType: 'remote-agent-host', harness: 'copilot' },
-			{ chatSessionId: 'session-id#peer-one', sessionType: 'remote-agent-host', harness: 'copilot' },
-			{ chatSessionId: 'session-id#peer-two', sessionType: 'remote-agent-host', harness: 'copilot' },
-		]);
+		assert.deepStrictEqual(
+			['', 'peer-one', 'peer-two'].map(fragment => getChatSessionTelemetryContext(session.with({ fragment }))),
+			[
+				{ chatSessionId: 'session-id', sessionType: 'remote-agent-host', harness: 'copilot' },
+				{ chatSessionId: 'session-id#peer-one', sessionType: 'remote-agent-host', harness: 'copilot' },
+				{ chatSessionId: 'session-id#peer-two', sessionType: 'remote-agent-host', harness: 'copilot' }
+			]
+		);
 	});
 
 	test('reports the local session ID', () => {
 		const resource = LocalChatSessionUri.forSession('local-session');
 		assert.deepStrictEqual(getChatSessionTelemetryIds(resource), {
-			chatSessionId: 'local-session',
+			chatSessionId: 'local-session'
 		});
 	});
 
-	for (const result of ['cancelled', 'error', 'completedWithoutProgress', 'notDispatched', 'queued', 'navigated', 'hidden', 'disposed'] satisfies Exclude<ChatUserInteractionTimingResult, 'success'>[]) {
+	for (const result of ['cancelled', 'error', 'completedWithoutProgress', 'notDispatched', 'queued', 'navigated', 'hidden', 'disposed'] satisfies Exclude<
+		ChatUserInteractionTimingResult,
+		'success'
+	>[]) {
 		test(`reports ${result} with only a termination duration`, () => {
 			const h = createChatUserInteractionTestHarness(disposables);
 			const timer = h.createInteraction();
@@ -243,10 +296,20 @@ suite('ChatUserInteractionTelemetry', () => {
 			h.setTime(175);
 			timer.cancel(result);
 			timer.dispose();
-			assert.deepStrictEqual(h.events, [{
-				name: 'chat.userPerceivedTimeToFirstProgress',
-				data: { result, requestPhase: 'unknown', interactionKind: 'turn', timeToFirstProgress: undefined, timeToTermination: 75, windowVisible: true, windowFocused: false },
-			}]);
+			assert.deepStrictEqual(h.events, [
+				{
+					name: 'chat.userPerceivedTimeToFirstProgress',
+					data: {
+						result,
+						requestPhase: 'unknown',
+						interactionKind: 'turn',
+						timeToFirstProgress: undefined,
+						timeToTermination: 75,
+						windowVisible: true,
+						windowFocused: false
+					}
+				}
+			]);
 			h.assertFinished(result);
 		});
 	}
@@ -299,14 +362,22 @@ suite('ChatUserInteractionTelemetry', () => {
 			h.setDocumentVisible(true);
 			timer.observeResponse(response.response, () => h.createWidget(response.response).widget);
 			response.progress();
-			assert.deepStrictEqual([timer.isActive, response.hasListeners(), h.events[0].data.sessionType, h.events[0].data.timeToTermination], [false, false, 'local', 0]);
+			assert.deepStrictEqual(
+				[timer.isActive, response.hasListeners(), h.events[0].data.sessionType, h.events[0].data.timeToTermination],
+				[false, false, 'local', 0]
+			);
 			h.assertFinished('hidden');
 		});
 	}
 
 	for (const [source, auxiliary] of [
-		['window', false], ['window', true], ['render window', true], ['render document', true],
-		['model', false], ['owner', false], ['cancellation', false],
+		['window', false],
+		['window', true],
+		['render window', true],
+		['render document', true],
+		['model', false],
+		['owner', false],
+		['cancellation', false]
 	] as const) {
 		test(`${source} termination ${auxiliary ? 'across windows ' : ''}clears the pending second frame and listeners`, () => {
 			const h = createChatUserInteractionTestHarness(disposables);

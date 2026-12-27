@@ -32,19 +32,24 @@ suite('MarkNavigationAddon', () => {
 
 	test('should consume buffer mark iterators when navigating', async () => {
 		const TerminalCtor = (await importAMDNodeModule<typeof import('@xterm/xterm')>('@xterm/xterm', 'lib/xterm.js')).Terminal;
-		const terminal: Terminal = store.add(new TerminalCtor({
-			allowProposedApi: true,
-			cols: 80,
-			rows: 30,
-			logger: TestXtermLogger
-		}));
+		const terminal: Terminal = store.add(
+			new TerminalCtor({
+				allowProposedApi: true,
+				cols: 80,
+				rows: 30,
+				logger: TestXtermLogger
+			})
+		);
 		const capabilities = store.add(new TerminalCapabilityStore());
 		const markCapability = store.add(new TestBufferMarkCapability(terminal));
 		markCapability.addMark();
 		capabilities.add(TerminalCapability.BufferMarkDetection, markCapability);
-		const instantiationService = workbenchInstantiationService({
-			configurationService: () => new TestConfigurationService()
-		}, store);
+		const instantiationService = workbenchInstantiationService(
+			{
+				configurationService: () => new TestConfigurationService()
+			},
+			store
+		);
 		const addon = store.add(instantiationService.createInstance(MarkNavigationAddon, capabilities));
 		terminal.loadAddon(addon);
 

@@ -32,12 +32,18 @@ const $ = DOM.$;
  */
 function getSettingsKeyForDiscoveryType(discoveryType: string): string | undefined {
 	switch (discoveryType) {
-		case 'prompt': return 'chat.promptFilesLocations';
-		case 'instructions': return 'chat.instructionsFilesLocations';
-		case 'agent': return 'chat.agentFilesLocations';
-		case 'skill': return 'chat.agentSkillsLocations';
-		case 'hook': return 'chat.hookFilesLocations';
-		default: return undefined;
+		case 'prompt':
+			return 'chat.promptFilesLocations';
+		case 'instructions':
+			return 'chat.instructionsFilesLocations';
+		case 'agent':
+			return 'chat.agentFilesLocations';
+		case 'skill':
+			return 'chat.agentSkillsLocations';
+		case 'hook':
+			return 'chat.hookFilesLocations';
+		default:
+			return undefined;
 	}
 }
 
@@ -59,7 +65,18 @@ function getFileLocationLabel(file: { uri: URI; storage?: string; extensionId?: 
 /**
  * Create a file link element styled like the chat panel's InlineAnchorWidget.
  */
-function createInlineFileLink(uri: URI, displayText: string, fileKind: FileKind, openerService: IOpenerService, modelService: IModelService, languageService: ILanguageService, hoverService: IHoverService, labelService: ILabelService, disposables: DisposableStore, hoverSuffix?: string): HTMLElement {
+function createInlineFileLink(
+	uri: URI,
+	displayText: string,
+	fileKind: FileKind,
+	openerService: IOpenerService,
+	modelService: IModelService,
+	languageService: ILanguageService,
+	hoverService: IHoverService,
+	labelService: ILabelService,
+	disposables: DisposableStore,
+	hoverSuffix?: string
+): HTMLElement {
 	const link = $(`a.${InlineAnchorWidget.className}.show-file-icons`);
 	link.tabIndex = -1;
 
@@ -72,11 +89,13 @@ function createInlineFileLink(uri: URI, displayText: string, fileKind: FileKind,
 	const relativeLabel = labelService.getUriLabel(uri, { relative: true });
 	const hoverText = hoverSuffix ? `${relativeLabel} ${hoverSuffix}` : relativeLabel;
 	disposables.add(hoverService.setupManagedHover(getDefaultHoverDelegate('element'), link, hoverText));
-	disposables.add(DOM.addDisposableListener(link, DOM.EventType.CLICK, (e) => {
-		e.preventDefault();
-		e.stopPropagation();
-		openerService.open(uri, { editorOptions: { preserveFocus: true } });
-	}));
+	disposables.add(
+		DOM.addDisposableListener(link, DOM.EventType.CLICK, e => {
+			e.preventDefault();
+			e.stopPropagation();
+			openerService.open(uri, { editorOptions: { preserveFocus: true } });
+		})
+	);
 
 	return link;
 }
@@ -97,61 +116,70 @@ function setupFileListNavigation(listEl: HTMLElement, rows: { element: HTMLEleme
 		rows[i].element.setAttribute('role', 'listitem');
 	}
 
-	disposables.add(DOM.addDisposableListener(listEl, DOM.EventType.KEY_DOWN, (e: KeyboardEvent) => {
-		const target = e.target as HTMLElement;
-		const index = rows.findIndex(r => r.element === target);
-		if (index === -1) {
-			return;
-		}
-
-		let nextIndex: number | undefined;
-		switch (e.key) {
-			case 'ArrowDown':
-				nextIndex = Math.min(index + 1, rows.length - 1);
-				break;
-			case 'ArrowUp':
-				nextIndex = Math.max(index - 1, 0);
-				break;
-			case 'Home':
-				nextIndex = 0;
-				break;
-			case 'End':
-				nextIndex = rows.length - 1;
-				break;
-			case 'Enter': {
-				rows[index].activate();
-				e.preventDefault();
+	disposables.add(
+		DOM.addDisposableListener(listEl, DOM.EventType.KEY_DOWN, (e: KeyboardEvent) => {
+			const target = e.target as HTMLElement;
+			const index = rows.findIndex(r => r.element === target);
+			if (index === -1) {
 				return;
 			}
-		}
 
-		if (nextIndex !== undefined && nextIndex !== index) {
-			e.preventDefault();
-			rows[index].element.tabIndex = -1;
-			rows[nextIndex].element.tabIndex = 0;
-			rows[nextIndex].element.focus();
-		}
-	}));
+			let nextIndex: number | undefined;
+			switch (e.key) {
+				case 'ArrowDown':
+					nextIndex = Math.min(index + 1, rows.length - 1);
+					break;
+				case 'ArrowUp':
+					nextIndex = Math.max(index - 1, 0);
+					break;
+				case 'Home':
+					nextIndex = 0;
+					break;
+				case 'End':
+					nextIndex = rows.length - 1;
+					break;
+				case 'Enter': {
+					rows[index].activate();
+					e.preventDefault();
+					return;
+				}
+			}
+
+			if (nextIndex !== undefined && nextIndex !== index) {
+				e.preventDefault();
+				rows[index].element.tabIndex = -1;
+				rows[nextIndex].element.tabIndex = 0;
+				rows[nextIndex].element.focus();
+			}
+		})
+	);
 }
 
 /**
  * Render a file list resolved content as a rich HTML element.
  */
-export function renderCustomizationDiscoveryContent(content: IChatDebugEventFileListContent, openerService: IOpenerService, modelService: IModelService, languageService: ILanguageService, hoverService: IHoverService, labelService: ILabelService, scrollable?: { scanDomNode(): void }): { element: HTMLElement; disposables: DisposableStore } {
+export function renderCustomizationDiscoveryContent(
+	content: IChatDebugEventFileListContent,
+	openerService: IOpenerService,
+	modelService: IModelService,
+	languageService: ILanguageService,
+	hoverService: IHoverService,
+	labelService: ILabelService,
+	scrollable?: { scanDomNode(): void }
+): { element: HTMLElement; disposables: DisposableStore } {
 	const disposables = new DisposableStore();
 	const container = $('div.chat-debug-file-list');
 	container.tabIndex = 0;
 
 	const capitalizedType = content.discoveryType.charAt(0).toUpperCase() + content.discoveryType.slice(1);
-	DOM.append(container, $('div.chat-debug-file-list-title', undefined, localize('chatDebug.discoveryResults', "{0} Discovery Results", capitalizedType)));
-	DOM.append(container, $('div.chat-debug-file-list-summary', undefined, localize('chatDebug.totalFiles', "Total files: {0}", content.files.length)));
+	DOM.append(container, $('div.chat-debug-file-list-title', undefined, localize('chatDebug.discoveryResults', '{0} Discovery Results', capitalizedType)));
+	DOM.append(container, $('div.chat-debug-file-list-summary', undefined, localize('chatDebug.totalFiles', 'Total files: {0}', content.files.length)));
 
 	// Loaded files - grouped by source location
 	const loaded = content.files.filter(f => f.status === 'loaded');
 	if (loaded.length > 0) {
 		const section = DOM.append(container, $('div.chat-debug-file-list-section'));
-		DOM.append(section, $('div.chat-debug-file-list-section-title', undefined,
-			localize('chatDebug.loadedFiles', "Loaded ({0})", loaded.length)));
+		DOM.append(section, $('div.chat-debug-file-list-section-title', undefined, localize('chatDebug.loadedFiles', 'Loaded ({0})', loaded.length)));
 
 		// Group files by location label (extension ID or folder path)
 		const groups = new Map<string, typeof loaded>();
@@ -167,7 +195,7 @@ export function renderCustomizationDiscoveryContent(content: IChatDebugEventFile
 
 		const listEl = DOM.append(section, $('div.chat-debug-file-list-rows'));
 		listEl.setAttribute('role', 'list');
-		listEl.setAttribute('aria-label', localize('chatDebug.loadedFilesList', "Loaded files"));
+		listEl.setAttribute('aria-label', localize('chatDebug.loadedFilesList', 'Loaded files'));
 
 		const rows: { element: HTMLElement; activate: () => void }[] = [];
 		for (const [locationLabel, files] of groups) {
@@ -178,12 +206,22 @@ export function renderCustomizationDiscoveryContent(content: IChatDebugEventFile
 				const link = DOM.append(groupHeader, $('a.chat-debug-file-list-group-label.chat-debug-file-list-badge-link'));
 				link.textContent = locationLabel;
 				link.tabIndex = -1;
-				disposables.add(hoverService.setupManagedHover(getDefaultHoverDelegate('element'), link, localize('chatDebug.openExtension', "Open {0} in Extensions", firstFile.extensionId)));
-				disposables.add(DOM.addDisposableListener(link, DOM.EventType.CLICK, (e) => {
-					e.preventDefault();
-					e.stopPropagation();
-					openerService.open(URI.parse(`command:extension.open?${encodeURIComponent(JSON.stringify([firstFile.extensionId]))}`), { allowCommands: true });
-				}));
+				disposables.add(
+					hoverService.setupManagedHover(
+						getDefaultHoverDelegate('element'),
+						link,
+						localize('chatDebug.openExtension', 'Open {0} in Extensions', firstFile.extensionId)
+					)
+				);
+				disposables.add(
+					DOM.addDisposableListener(link, DOM.EventType.CLICK, e => {
+						e.preventDefault();
+						e.stopPropagation();
+						openerService.open(URI.parse(`command:extension.open?${encodeURIComponent(JSON.stringify([firstFile.extensionId]))}`), {
+							allowCommands: true
+						});
+					})
+				);
 			} else {
 				DOM.append(groupHeader, $('span.chat-debug-file-list-group-label', undefined, locationLabel));
 			}
@@ -191,7 +229,19 @@ export function renderCustomizationDiscoveryContent(content: IChatDebugEventFile
 			for (const file of files) {
 				const row = DOM.append(listEl, $('div.chat-debug-file-list-row'));
 				DOM.append(row, $(`span.chat-debug-file-list-icon${ThemeIcon.asCSSSelector(Codicon.checkCompact)}`));
-				row.appendChild(createInlineFileLink(file.uri, file.name ?? file.uri.path, FileKind.FILE, openerService, modelService, languageService, hoverService, labelService, disposables));
+				row.appendChild(
+					createInlineFileLink(
+						file.uri,
+						file.name ?? file.uri.path,
+						FileKind.FILE,
+						openerService,
+						modelService,
+						languageService,
+						hoverService,
+						labelService,
+						disposables
+					)
+				);
 				const relativeLabel = labelService.getUriLabel(file.uri, { relative: true });
 				row.setAttribute('aria-label', relativeLabel);
 				const uri = file.uri;
@@ -205,13 +255,12 @@ export function renderCustomizationDiscoveryContent(content: IChatDebugEventFile
 	const skipped = content.files.filter(f => f.status === 'skipped');
 	if (skipped.length > 0) {
 		const section = DOM.append(container, $('div.chat-debug-file-list-section'));
-		DOM.append(section, $('div.chat-debug-file-list-section-title', undefined,
-			localize('chatDebug.skippedFiles', "Skipped ({0})", skipped.length)));
+		DOM.append(section, $('div.chat-debug-file-list-section-title', undefined, localize('chatDebug.skippedFiles', 'Skipped ({0})', skipped.length)));
 
 		// Group files by skip reason
 		const groups = new Map<string, typeof skipped>();
 		for (const file of skipped) {
-			const key = file.skipReason ?? localize('chatDebug.unknown', "unknown");
+			const key = file.skipReason ?? localize('chatDebug.unknown', 'unknown');
 			let group = groups.get(key);
 			if (!group) {
 				group = [];
@@ -222,7 +271,7 @@ export function renderCustomizationDiscoveryContent(content: IChatDebugEventFile
 
 		const listEl = DOM.append(section, $('div.chat-debug-file-list-rows'));
 		listEl.setAttribute('role', 'list');
-		listEl.setAttribute('aria-label', localize('chatDebug.skippedFilesList', "Skipped files"));
+		listEl.setAttribute('aria-label', localize('chatDebug.skippedFilesList', 'Skipped files'));
 
 		const rows: { element: HTMLElement; activate: () => void }[] = [];
 		for (const [reasonLabel, files] of groups) {
@@ -243,10 +292,22 @@ export function renderCustomizationDiscoveryContent(content: IChatDebugEventFile
 					if (detail) {
 						detail += ', ';
 					}
-					detail += localize('chatDebug.duplicateOf', "duplicate of {0}", file.duplicateOf.path);
+					detail += localize('chatDebug.duplicateOf', 'duplicate of {0}', file.duplicateOf.path);
 				}
 
-				row.appendChild(createInlineFileLink(file.uri, file.name ?? file.uri.path, FileKind.FILE, openerService, modelService, languageService, hoverService, labelService, disposables));
+				row.appendChild(
+					createInlineFileLink(
+						file.uri,
+						file.name ?? file.uri.path,
+						FileKind.FILE,
+						openerService,
+						modelService,
+						languageService,
+						hoverService,
+						labelService,
+						disposables
+					)
+				);
 				if (detail) {
 					DOM.append(row, $('span.chat-debug-file-list-detail', undefined, ` (${detail})`));
 				}
@@ -266,42 +327,60 @@ export function renderCustomizationDiscoveryContent(content: IChatDebugEventFile
 		const header = DOM.append(sectionEl, $('div.chat-debug-message-section-header'));
 
 		const chevron = DOM.append(header, $('span.chat-debug-message-section-chevron'));
-		DOM.append(header, $('span.chat-debug-message-section-title', undefined,
-			localize('chatDebug.sourceFolders', "Sources ({0})", content.sourceFolders.length)));
+		DOM.append(
+			header,
+			$('span.chat-debug-message-section-title', undefined, localize('chatDebug.sourceFolders', 'Sources ({0})', content.sourceFolders.length))
+		);
 
 		// Settings gear button on the right side of the header
 		const settingsKey = getSettingsKeyForDiscoveryType(content.discoveryType);
 		if (settingsKey) {
-			const gearBtn = disposables.add(new Button(header, {
-				title: localize('chatDebug.openSettingsTooltip', "Configure locations"),
-				ariaLabel: localize('chatDebug.configureLocations', "Configure locations"),
-				hoverDelegate: getDefaultHoverDelegate('mouse'),
-			}));
+			const gearBtn = disposables.add(
+				new Button(header, {
+					title: localize('chatDebug.openSettingsTooltip', 'Configure locations'),
+					ariaLabel: localize('chatDebug.configureLocations', 'Configure locations'),
+					hoverDelegate: getDefaultHoverDelegate('mouse')
+				})
+			);
 			gearBtn.icon = Codicon.settingsGear;
 			gearBtn.element.classList.add('chat-debug-settings-gear');
-			disposables.add(DOM.addDisposableListener(gearBtn.element, DOM.EventType.MOUSE_ENTER, () => {
-				header.classList.add('chat-debug-settings-gear-header-passthrough');
-			}));
-			disposables.add(DOM.addDisposableListener(gearBtn.element, DOM.EventType.MOUSE_LEAVE, () => {
-				header.classList.remove('chat-debug-settings-gear-header-passthrough');
-			}));
-			disposables.add(gearBtn.onDidClick((e) => {
-				if (e) {
-					DOM.EventHelper.stop(e, true);
-				}
-				openerService.open(URI.parse(`command:workbench.action.openSettings?${encodeURIComponent(JSON.stringify([`@id:${settingsKey}`]))}`), { allowCommands: true });
-			}));
+			disposables.add(
+				DOM.addDisposableListener(gearBtn.element, DOM.EventType.MOUSE_ENTER, () => {
+					header.classList.add('chat-debug-settings-gear-header-passthrough');
+				})
+			);
+			disposables.add(
+				DOM.addDisposableListener(gearBtn.element, DOM.EventType.MOUSE_LEAVE, () => {
+					header.classList.remove('chat-debug-settings-gear-header-passthrough');
+				})
+			);
+			disposables.add(
+				gearBtn.onDidClick(e => {
+					if (e) {
+						DOM.EventHelper.stop(e, true);
+					}
+					openerService.open(URI.parse(`command:workbench.action.openSettings?${encodeURIComponent(JSON.stringify([`@id:${settingsKey}`]))}`), {
+						allowCommands: true
+					});
+				})
+			);
 		}
 
 		const contentEl = DOM.append(sectionEl, $('div.chat-debug-source-folder-content'));
 		contentEl.tabIndex = 0;
 		contentEl.setAttribute('role', 'region');
-		contentEl.setAttribute('aria-label', localize('chatDebug.sourceFoldersContent', "Source folders"));
+		contentEl.setAttribute('aria-label', localize('chatDebug.sourceFoldersContent', 'Source folders'));
 
 		const capitalizedType = content.discoveryType.charAt(0).toUpperCase() + content.discoveryType.slice(1);
 		const sourcesCaption = capitalizedType.endsWith('s') ? capitalizedType : capitalizedType + 's';
-		DOM.append(contentEl, $('div.chat-debug-source-folder-note', undefined,
-			localize('chatDebug.sourcesNote', "{0} were discovered by checking the following sources in order:", sourcesCaption)));
+		DOM.append(
+			contentEl,
+			$(
+				'div.chat-debug-source-folder-note',
+				undefined,
+				localize('chatDebug.sourcesNote', '{0} were discovered by checking the following sources in order:', sourcesCaption)
+			)
+		);
 		for (let i = 0; i < content.sourceFolders.length; i++) {
 			const folder = content.sourceFolders[i];
 			const row = DOM.append(contentEl, $('div.chat-debug-source-folder-row'));
@@ -321,15 +400,15 @@ export function renderCustomizationDiscoveryContent(content: IChatDebugEventFile
 export function fileListToPlainText(content: IChatDebugEventFileListContent): string {
 	const lines: string[] = [];
 	const capitalizedType = content.discoveryType.charAt(0).toUpperCase() + content.discoveryType.slice(1);
-	lines.push(localize('chatDebug.plainText.discoveryResults', "{0} Discovery Results", capitalizedType));
-	lines.push(localize('chatDebug.plainText.totalFiles', "Total files: {0}", content.files.length));
+	lines.push(localize('chatDebug.plainText.discoveryResults', '{0} Discovery Results', capitalizedType));
+	lines.push(localize('chatDebug.plainText.totalFiles', 'Total files: {0}', content.files.length));
 	lines.push('');
 
 	const loaded = content.files.filter(f => f.status === 'loaded');
 	const skipped = content.files.filter(f => f.status === 'skipped');
 
 	if (loaded.length > 0) {
-		lines.push(localize('chatDebug.plainText.loaded', "Loaded ({0})", loaded.length));
+		lines.push(localize('chatDebug.plainText.loaded', 'Loaded ({0})', loaded.length));
 		// Group by location
 		const groups = new Map<string, typeof loaded>();
 		for (const f of loaded) {
@@ -353,11 +432,11 @@ export function fileListToPlainText(content: IChatDebugEventFileListContent): st
 	}
 
 	if (skipped.length > 0) {
-		lines.push(localize('chatDebug.plainText.skipped', "Skipped ({0})", skipped.length));
+		lines.push(localize('chatDebug.plainText.skipped', 'Skipped ({0})', skipped.length));
 		// Group by skip reason
 		const skippedGroups = new Map<string, typeof skipped>();
 		for (const f of skipped) {
-			const key = f.skipReason ?? localize('chatDebug.plainText.unknown', "unknown");
+			const key = f.skipReason ?? localize('chatDebug.plainText.unknown', 'unknown');
 			let group = skippedGroups.get(key);
 			if (!group) {
 				group = [];
@@ -376,7 +455,7 @@ export function fileListToPlainText(content: IChatDebugEventFileListContent): st
 						parts.push(f.errorMessage);
 					}
 					if (f.duplicateOf) {
-						parts.push(localize('chatDebug.plainText.duplicateOf', "duplicate of {0}", f.duplicateOf.path));
+						parts.push(localize('chatDebug.plainText.duplicateOf', 'duplicate of {0}', f.duplicateOf.path));
 					}
 					detail += ` (${parts.join(', ')})`;
 				}
@@ -387,7 +466,7 @@ export function fileListToPlainText(content: IChatDebugEventFileListContent): st
 
 	if (content.sourceFolders && content.sourceFolders.length > 0) {
 		lines.push('');
-		lines.push(localize('chatDebug.plainText.sourceFolders', "Sources ({0})", content.sourceFolders.length));
+		lines.push(localize('chatDebug.plainText.sourceFolders', 'Sources ({0})', content.sourceFolders.length));
 		for (const folder of content.sourceFolders) {
 			lines.push(`  ${folder.uri.path}`);
 		}
@@ -401,12 +480,18 @@ export function fileListToPlainText(content: IChatDebugEventFileListContent): st
  */
 function getCategorySectionTitle(category: IChatDebugCustomizationLogEntry['category'], count: number): string {
 	switch (category) {
-		case 'applying': return localize('chatDebug.customization.instructions', "Instructions ({0})", count);
-		case 'referenced': return localize('chatDebug.customization.referenced', "Referenced ({0})", count);
-		case 'skill': return localize('chatDebug.customization.skill', "Skills ({0})", count);
-		case 'custom-agent': return localize('chatDebug.customization.customAgent', "Agents ({0})", count);
-		case 'hook': return localize('chatDebug.customization.hook', "Hooks ({0})", count);
-		case 'skipped': return localize('chatDebug.customization.skipped', "Skipped ({0})", count);
+		case 'applying':
+			return localize('chatDebug.customization.instructions', 'Instructions ({0})', count);
+		case 'referenced':
+			return localize('chatDebug.customization.referenced', 'Referenced ({0})', count);
+		case 'skill':
+			return localize('chatDebug.customization.skill', 'Skills ({0})', count);
+		case 'custom-agent':
+			return localize('chatDebug.customization.customAgent', 'Agents ({0})', count);
+		case 'hook':
+			return localize('chatDebug.customization.hook', 'Hooks ({0})', count);
+		case 'skipped':
+			return localize('chatDebug.customization.skipped', 'Skipped ({0})', count);
 	}
 }
 
@@ -414,18 +499,39 @@ function getCategorySectionTitle(category: IChatDebugCustomizationLogEntry['cate
  * Render a customization summary showing per-file resolution logs
  * from the instructions context computer.
  */
-export function renderCustomizationSummaryContent(content: IChatDebugEventCustomizationSummaryContent, openerService: IOpenerService, modelService: IModelService, languageService: ILanguageService, hoverService: IHoverService, labelService: ILabelService, scrollable?: { scanDomNode(): void }): { element: HTMLElement; disposables: DisposableStore } {
+export function renderCustomizationSummaryContent(
+	content: IChatDebugEventCustomizationSummaryContent,
+	openerService: IOpenerService,
+	modelService: IModelService,
+	languageService: ILanguageService,
+	hoverService: IHoverService,
+	labelService: ILabelService,
+	scrollable?: { scanDomNode(): void }
+): { element: HTMLElement; disposables: DisposableStore } {
 	const disposables = new DisposableStore();
 	const container = $('div.chat-debug-customization-summary');
 	container.tabIndex = 0;
 
 	// Title with counts and duration
 	const mainSection = DOM.append(container, $('div.chat-debug-file-list'));
-	DOM.append(mainSection, $('div.chat-debug-file-list-title', undefined,
-		localize('chatDebug.customizationTitle', "Customization Resolution Results")));
-	DOM.append(mainSection, $('div.chat-debug-file-list-summary', undefined,
-		localize('chatDebug.customizationSummary', "{0} instructions, {1} skills, {2} agents, {3} hooks, {4} skipped in {5}ms",
-			content.counts.instructions, content.counts.skills, content.counts.agents, content.counts.hooks, content.counts.skipped, content.durationInMillis.toFixed(1))));
+	DOM.append(mainSection, $('div.chat-debug-file-list-title', undefined, localize('chatDebug.customizationTitle', 'Customization Resolution Results')));
+	DOM.append(
+		mainSection,
+		$(
+			'div.chat-debug-file-list-summary',
+			undefined,
+			localize(
+				'chatDebug.customizationSummary',
+				'{0} instructions, {1} skills, {2} agents, {3} hooks, {4} skipped in {5}ms',
+				content.counts.instructions,
+				content.counts.skills,
+				content.counts.agents,
+				content.counts.hooks,
+				content.counts.skipped,
+				content.durationInMillis.toFixed(1)
+			)
+		)
+	);
 
 	// Group entries by display section: instructions (applying+referenced), skills, agents, skipped
 	// Instructions section merges applying + referenced
@@ -440,7 +546,7 @@ export function renderCustomizationSummaryContent(content: IChatDebugEventCustom
 		{ title: getCategorySectionTitle('skill', skillEntries.length), icon: Codicon.lightbulb, entries: skillEntries },
 		{ title: getCategorySectionTitle('custom-agent', agentEntries.length), icon: Codicon.agent, entries: agentEntries },
 		{ title: getCategorySectionTitle('hook', hookEntries.length), icon: Codicon.zap, entries: hookEntries },
-		{ title: getCategorySectionTitle('skipped', skippedEntries.length), icon: Codicon.close, entries: skippedEntries },
+		{ title: getCategorySectionTitle('skipped', skippedEntries.length), icon: Codicon.close, entries: skippedEntries }
 	];
 
 	for (const { title, icon, entries } of sections) {
@@ -481,10 +587,19 @@ export function renderCustomizationSummaryContent(content: IChatDebugEventCustom
 					DOM.append(row, $(`span.chat-debug-file-list-icon${ThemeIcon.asCSSSelector(getCompactCodicon(icon))}`));
 
 					if (entry.uri) {
-						row.appendChild(createInlineFileLink(
-							entry.uri, entry.name, FileKind.FILE,
-							openerService, modelService, languageService, hoverService, labelService, disposables,
-						));
+						row.appendChild(
+							createInlineFileLink(
+								entry.uri,
+								entry.name,
+								FileKind.FILE,
+								openerService,
+								modelService,
+								languageService,
+								hoverService,
+								labelService,
+								disposables
+							)
+						);
 						const uri = entry.uri;
 						rows.push({ element: row, activate: () => openerService.open(uri, { editorOptions: { preserveFocus: true } }) });
 					} else {
@@ -502,11 +617,20 @@ export function renderCustomizationSummaryContent(content: IChatDebugEventCustom
 				const showReason = entry.category !== 'skill' && entry.category !== 'custom-agent';
 
 				if (entry.uri) {
-					row.appendChild(createInlineFileLink(
-						entry.uri, entry.name, FileKind.FILE,
-						openerService, modelService, languageService, hoverService, labelService, disposables,
-						showReason ? entry.reason : undefined
-					));
+					row.appendChild(
+						createInlineFileLink(
+							entry.uri,
+							entry.name,
+							FileKind.FILE,
+							openerService,
+							modelService,
+							languageService,
+							hoverService,
+							labelService,
+							disposables,
+							showReason ? entry.reason : undefined
+						)
+					);
 					const uri = entry.uri;
 					rows.push({ element: row, activate: () => openerService.open(uri, { editorOptions: { preserveFocus: true } }) });
 				} else {
@@ -523,8 +647,7 @@ export function renderCustomizationSummaryContent(content: IChatDebugEventCustom
 	}
 
 	if (content.resolutionLogs.length === 0) {
-		DOM.append(mainSection, $('div.chat-debug-file-list-summary', undefined,
-			localize('chatDebug.noResolutionLogs', "No resolution logs")));
+		DOM.append(mainSection, $('div.chat-debug-file-list-summary', undefined, localize('chatDebug.noResolutionLogs', 'No resolution logs')));
 	}
 
 	return { element: container, disposables };
@@ -536,9 +659,19 @@ export function renderCustomizationSummaryContent(content: IChatDebugEventCustom
 export function customizationSummaryToPlainText(content: IChatDebugEventCustomizationSummaryContent): string {
 	const lines: string[] = [];
 
-	lines.push(localize('chatDebug.plainText.customizationTitle', "Customization Resolution Results"));
-	lines.push(localize('chatDebug.plainText.customizationSummary', "{0} instructions, {1} skills, {2} agents, {3} hooks, {4} skipped in {5}ms",
-		content.counts.instructions, content.counts.skills, content.counts.agents, content.counts.hooks, content.counts.skipped, content.durationInMillis.toFixed(1)));
+	lines.push(localize('chatDebug.plainText.customizationTitle', 'Customization Resolution Results'));
+	lines.push(
+		localize(
+			'chatDebug.plainText.customizationSummary',
+			'{0} instructions, {1} skills, {2} agents, {3} hooks, {4} skipped in {5}ms',
+			content.counts.instructions,
+			content.counts.skills,
+			content.counts.agents,
+			content.counts.hooks,
+			content.counts.skipped,
+			content.durationInMillis.toFixed(1)
+		)
+	);
 	lines.push('');
 	for (const entry of content.resolutionLogs) {
 		const detail = entry.reason ? `${entry.name} — ${entry.reason}` : entry.name;

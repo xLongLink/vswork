@@ -32,7 +32,7 @@ suite('Custom tree action backgrounds', () => {
 					'--vscode-list-activeSelectionBackground': translucent ? '#ffffff22' : '#404040',
 					'--vscode-list-inactiveSelectionBackground': translucent ? '#ffffff33' : '#505050',
 					'--vscode-list-focusBackground': translucent ? '#ffffff44' : '#606060',
-					'--vscode-list-inactiveFocusBackground': translucent ? '#ffffff55' : '#707070',
+					'--vscode-list-inactiveFocusBackground': translucent ? '#ffffff55' : '#707070'
 				};
 				for (const [name, value] of Object.entries(colors)) {
 					root.style.setProperty(name, value);
@@ -48,22 +48,32 @@ suite('Custom tree action backgrounds', () => {
 					renderTemplate: container => {
 						const item = container.appendChild($('.custom-view-tree-node-item'));
 						item.style.width = '600px';
-						item.appendChild($('.custom-view-tree-node-item-resourceLabel', undefined, 'A long script name and command that scrolls underneath the actions'));
+						item.appendChild(
+							$('.custom-view-tree-node-item-resourceLabel', undefined, 'A long script name and command that scrolls underneath the actions')
+						);
 						const actions = item.appendChild($('.actions'));
 						const bar = store.add(new ActionBar(actions));
 						bar.push(store.add(new Action('run', 'Run', 'codicon codicon-play')), { icon: true, label: false });
 						return actions;
 					},
-					renderElement: (_element: ITreeNode<string, void>, _index: number, _actions: HTMLElement) => { },
-					disposeTemplate: () => { },
+					renderElement: (_element: ITreeNode<string, void>, _index: number, _actions: HTMLElement) => {},
+					disposeTemplate: () => {}
 				};
-				const tree = store.add(new ObjectTree<string>('action-background-test', container, {
-					getHeight: () => 22,
-					getTemplateId: () => 'item',
-				}, [renderer], {
-					horizontalScrolling: true,
-					accessibilityProvider: { getAriaLabel: element => element, getWidgetAriaLabel: () => 'Scripts' },
-				}));
+				const tree = store.add(
+					new ObjectTree<string>(
+						'action-background-test',
+						container,
+						{
+							getHeight: () => 22,
+							getTemplateId: () => 'item'
+						},
+						[renderer],
+						{
+							horizontalScrolling: true,
+							accessibilityProvider: { getAriaLabel: element => element, getWidgetAriaLabel: () => 'Scripts' }
+						}
+					)
+				);
 				tree.style(getListStyles({ listBackground: location === 'panel' ? 'panel.background' : 'sideBar.background' }));
 				tree.layout(100, 160);
 				tree.setChildren(null, [{ element: 'script' }]);
@@ -81,7 +91,7 @@ suite('Custom tree action backgrounds', () => {
 						base: styles.backgroundColor,
 						tintMatches: styles.backgroundImage === `linear-gradient(${rowColor}, ${rowColor})`,
 						visible: styles.display !== 'none',
-						coversTrailingText: actions.getBoundingClientRect().right >= visibleRight,
+						coversTrailingText: actions.getBoundingClientRect().right >= visibleRight
 					});
 				};
 
@@ -106,13 +116,16 @@ suite('Custom tree action backgrounds', () => {
 				tree.scrollLeft = 600;
 				await record('end-scrolled inactive focus');
 
-				assert.deepStrictEqual(snapshots, snapshots.map(snapshot => ({
-					state: snapshot.state,
-					base: location === 'panel' ? 'rgb(40, 41, 48)' : 'rgb(25, 26, 27)',
-					tintMatches: true,
-					visible: true,
-					coversTrailingText: true,
-				})));
+				assert.deepStrictEqual(
+					snapshots,
+					snapshots.map(snapshot => ({
+						state: snapshot.state,
+						base: location === 'panel' ? 'rgb(40, 41, 48)' : 'rgb(25, 26, 27)',
+						tintMatches: true,
+						visible: true,
+						coversTrailingText: true
+					}))
+				);
 			});
 		}
 	}

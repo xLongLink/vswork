@@ -29,7 +29,18 @@ import { ILogService, NullLogService } from '../../../../../../platform/log/comm
 import { IsSessionsWindowContext } from '../../../../../common/contextkeys.js';
 import { AGENT_HOST_EXISTING_SESSION_HARNESS_PICKER_ENABLED_CONTEXT_KEY } from '../../../../../../platform/agentHost/common/agentHostEnablementService.js';
 import { type IChatAcceptInputOptions, IChatWidget, IChatWidgetService } from '../../../browser/chat.js';
-import { CancelAction, ChatEditingSessionSubmitAction, ChatSubmitAction, createChatInputToolbarContext, ExecuteHandoffActionId, GetHandoffsActionId, OpenDelegationPickerAction, OpenModePickerAction, OpenSessionTargetPickerAction, registerChatExecuteActions } from '../../../browser/actions/chatExecuteActions.js';
+import {
+	CancelAction,
+	ChatEditingSessionSubmitAction,
+	ChatSubmitAction,
+	createChatInputToolbarContext,
+	ExecuteHandoffActionId,
+	GetHandoffsActionId,
+	OpenDelegationPickerAction,
+	OpenModePickerAction,
+	OpenSessionTargetPickerAction,
+	registerChatExecuteActions
+} from '../../../browser/actions/chatExecuteActions.js';
 import { ChatQueueMessageAction, ChatSteerWithMessageAction } from '../../../browser/actions/chatQueueActions.js';
 import { AgentSessionProviders } from '../../../browser/agentSessions/agentSessions.js';
 import { isChatViewTitleActionContext } from '../../../common/actions/chatActions.js';
@@ -48,9 +59,8 @@ interface IExecuteHandoffResult {
 	error?: string;
 }
 
-
 async function runCommandAsync<T>(handler: Function, ...args: unknown[]): Promise<T> {
-	return await handler(...args) as unknown as T;
+	return (await handler(...args)) as unknown as T;
 }
 
 function createMockMode(overrides: Partial<IChatMode> & { id: string; kind: ChatModeKind }): IChatMode {
@@ -61,7 +71,7 @@ function createMockMode(overrides: Partial<IChatMode> & { id: string; kind: Chat
 		description: constObservable(undefined),
 		isBuiltin: overrides.isBuiltin ?? false,
 		target: constObservable(Target.Undefined),
-		...overrides,
+		...overrides
 	} as IChatMode;
 }
 
@@ -80,7 +90,7 @@ suite('OpenModePickerAction keybinding', () => {
 				items.push(new ResolvedKeybindingItem(resolved, item.command, item.commandArgs, item.when ?? undefined, true, null, false));
 			}
 		}
-		return new KeybindingResolver(items, overrides, () => { });
+		return new KeybindingResolver(items, overrides, () => {});
 	}
 
 	function resolve(resolver: KeybindingResolver, chord: string, values: Record<string, ContextKeyValue> = {}) {
@@ -88,36 +98,43 @@ suite('OpenModePickerAction keybinding', () => {
 			[ChatContextKeys.enabled.key]: true,
 			[ChatContextKeys.inChatInput.key]: true,
 			[ChatContextKeys.location.key]: ChatAgentLocation.Chat,
-			...values,
+			...values
 		};
-		const result = resolver.resolve({
-			getValue: <T extends ContextKeyValue = ContextKeyValue>(key: string) => context[key] as T,
-		}, [], chord);
+		const result = resolver.resolve(
+			{
+				getValue: <T extends ContextKeyValue = ContextKeyValue>(key: string) => context[key] as T
+			},
+			[],
+			chord
+		);
 		return result.kind === ResultKind.KbFound ? result.commandId : undefined;
 	}
 
 	for (const [os, platform, chord] of [
 		[OperatingSystem.Windows, 'Windows', 'ctrl+.'],
 		[OperatingSystem.Linux, 'Linux', 'ctrl+.'],
-		[OperatingSystem.Macintosh, 'macOS', 'meta+.'],
+		[OperatingSystem.Macintosh, 'macOS', 'meta+.']
 	] as const) {
 		test(`yields to paste and drop selectors without changing ordinary chat or editor shortcuts (${platform})`, () => {
 			const resolver = createResolver(os);
-			assert.deepStrictEqual({
-				chat: resolve(resolver, chord),
-				paste: resolve(resolver, chord, { [pasteWidgetVisibleCtx.key]: true }),
-				drop: resolve(resolver, chord, { [dropWidgetVisibleCtx.key]: true }),
-				editor: resolve(resolver, chord, { [ChatContextKeys.inChatInput.key]: false }),
-				inlineChat: resolve(resolver, chord, { [ChatContextKeys.location.key]: ChatAgentLocation.EditorInline }),
-				aiDisabled: resolve(resolver, chord, { [ChatContextKeys.enabled.key]: false }),
-			}, {
-				chat: OpenModePickerAction.ID,
-				paste: undefined,
-				drop: undefined,
-				editor: undefined,
-				inlineChat: undefined,
-				aiDisabled: undefined,
-			});
+			assert.deepStrictEqual(
+				{
+					chat: resolve(resolver, chord),
+					paste: resolve(resolver, chord, { [pasteWidgetVisibleCtx.key]: true }),
+					drop: resolve(resolver, chord, { [dropWidgetVisibleCtx.key]: true }),
+					editor: resolve(resolver, chord, { [ChatContextKeys.inChatInput.key]: false }),
+					inlineChat: resolve(resolver, chord, { [ChatContextKeys.location.key]: ChatAgentLocation.EditorInline }),
+					aiDisabled: resolve(resolver, chord, { [ChatContextKeys.enabled.key]: false })
+				},
+				{
+					chat: OpenModePickerAction.ID,
+					paste: undefined,
+					drop: undefined,
+					editor: undefined,
+					inlineChat: undefined,
+					aiDisabled: undefined
+				}
+			);
 		});
 
 		test(`preserves an explicit user binding while a paste selector is visible (${platform})`, () => {
@@ -139,7 +156,7 @@ suite('OpenDelegationPickerAction', () => {
 	function getState(values: Record<string, ContextKeyValue>) {
 		const action = new OpenDelegationPickerAction();
 		const context = {
-			getValue: <T extends ContextKeyValue = ContextKeyValue>(key: string) => values[key] as T,
+			getValue: <T extends ContextKeyValue = ContextKeyValue>(key: string) => values[key] as T
 		};
 		assert.ok(Array.isArray(action.desc.menu));
 		const menu = action.desc.menu.find(item => item.id === MenuId.ChatInputSecondary);
@@ -147,7 +164,7 @@ suite('OpenDelegationPickerAction', () => {
 		assert.ok(action.desc.precondition);
 		return {
 			visible: menu.when.evaluate(context),
-			enabled: action.desc.precondition.evaluate(context),
+			enabled: action.desc.precondition.evaluate(context)
 		};
 	}
 
@@ -156,93 +173,115 @@ suite('OpenDelegationPickerAction', () => {
 		[ChatContextKeys.location.key]: ChatAgentLocation.Chat,
 		[ChatContextKeys.chatSessionIsEmpty.key]: false,
 		[ChatContextKeys.chatSessionSupportsDelegation.key]: false,
-		[AGENT_HOST_EXISTING_SESSION_HARNESS_PICKER_ENABLED_CONTEXT_KEY.key]: false,
+		[AGENT_HOST_EXISTING_SESSION_HARNESS_PICKER_ENABLED_CONTEXT_KEY.key]: false
 	};
 
-	for (const sessionType of [AgentSessionProviders.AgentHostCopilot, AgentSessionProviders.AgentHostClaude, AgentSessionProviders.AgentHostCodex, 'agent-host-custom', 'remote-test-host-copilot']) {
+	for (const sessionType of [
+		AgentSessionProviders.AgentHostCopilot,
+		AgentSessionProviders.AgentHostClaude,
+		AgentSessionProviders.AgentHostCodex,
+		'agent-host-custom',
+		'remote-test-host-copilot'
+	]) {
 		test(`gates the disabled editor harness for ${sessionType}`, () => {
 			const values = {
 				...context,
 				[ChatContextKeys.agentSessionType.key]: sessionType,
-				[IsSessionsWindowContext.key]: false,
+				[IsSessionsWindowContext.key]: false
 			};
-			assert.deepStrictEqual({
-				disabled: getState(values),
-				disabledBeforeRegistration: getState({ ...values, [ChatContextKeys.chatSessionSupportsDelegation.key]: true }),
-				enabled: getState({ ...values, [AGENT_HOST_EXISTING_SESSION_HARNESS_PICKER_ENABLED_CONTEXT_KEY.key]: true }),
-				enabledBeforeRegistration: getState({
-					...values,
-					[AGENT_HOST_EXISTING_SESSION_HARNESS_PICKER_ENABLED_CONTEXT_KEY.key]: true,
-					[ChatContextKeys.chatSessionSupportsDelegation.key]: true,
-				}),
-			}, {
-				disabled: { visible: false, enabled: false },
-				disabledBeforeRegistration: { visible: false, enabled: false },
-				enabled: { visible: true, enabled: false },
-				enabledBeforeRegistration: { visible: true, enabled: false },
-			});
+			assert.deepStrictEqual(
+				{
+					disabled: getState(values),
+					disabledBeforeRegistration: getState({ ...values, [ChatContextKeys.chatSessionSupportsDelegation.key]: true }),
+					enabled: getState({ ...values, [AGENT_HOST_EXISTING_SESSION_HARNESS_PICKER_ENABLED_CONTEXT_KEY.key]: true }),
+					enabledBeforeRegistration: getState({
+						...values,
+						[AGENT_HOST_EXISTING_SESSION_HARNESS_PICKER_ENABLED_CONTEXT_KEY.key]: true,
+						[ChatContextKeys.chatSessionSupportsDelegation.key]: true
+					})
+				},
+				{
+					disabled: { visible: false, enabled: false },
+					disabledBeforeRegistration: { visible: false, enabled: false },
+					enabled: { visible: true, enabled: false },
+					enabledBeforeRegistration: { visible: true, enabled: false }
+				}
+			);
 		});
 
 		test(`never shows the existing-session harness for ${sessionType} in the Agents window`, () => {
 			const values = {
 				...context,
 				[ChatContextKeys.agentSessionType.key]: sessionType,
-				[IsSessionsWindowContext.key]: true,
+				[IsSessionsWindowContext.key]: true
 			};
-			assert.deepStrictEqual({
-				disabled: getState(values),
-				disabledBeforeRegistration: getState({ ...values, [ChatContextKeys.chatSessionSupportsDelegation.key]: true }),
-				enabled: getState({ ...values, [AGENT_HOST_EXISTING_SESSION_HARNESS_PICKER_ENABLED_CONTEXT_KEY.key]: true }),
-				enabledBeforeRegistration: getState({
-					...values,
-					[AGENT_HOST_EXISTING_SESSION_HARNESS_PICKER_ENABLED_CONTEXT_KEY.key]: true,
-					[ChatContextKeys.chatSessionSupportsDelegation.key]: true,
-				}),
-			}, {
-				disabled: { visible: false, enabled: false },
-				disabledBeforeRegistration: { visible: false, enabled: false },
-				enabled: { visible: false, enabled: false },
-				enabledBeforeRegistration: { visible: false, enabled: false },
-			});
+			assert.deepStrictEqual(
+				{
+					disabled: getState(values),
+					disabledBeforeRegistration: getState({ ...values, [ChatContextKeys.chatSessionSupportsDelegation.key]: true }),
+					enabled: getState({ ...values, [AGENT_HOST_EXISTING_SESSION_HARNESS_PICKER_ENABLED_CONTEXT_KEY.key]: true }),
+					enabledBeforeRegistration: getState({
+						...values,
+						[AGENT_HOST_EXISTING_SESSION_HARNESS_PICKER_ENABLED_CONTEXT_KEY.key]: true,
+						[ChatContextKeys.chatSessionSupportsDelegation.key]: true
+					})
+				},
+				{
+					disabled: { visible: false, enabled: false },
+					disabledBeforeRegistration: { visible: false, enabled: false },
+					enabled: { visible: false, enabled: false },
+					enabledBeforeRegistration: { visible: false, enabled: false }
+				}
+			);
 		});
 	}
 
 	test('preserves non-Agent-Host visibility and delegation', () => {
-		const values = { ...context, [ChatContextKeys.agentSessionType.key]: AgentSessionProviders.Local, [ChatContextKeys.chatSessionSupportsDelegation.key]: true };
-		assert.deepStrictEqual({
-			localDisabled: getState(values),
-			localEnabled: getState({ ...values, [AGENT_HOST_EXISTING_SESSION_HARNESS_PICKER_ENABLED_CONTEXT_KEY.key]: true }),
-			unsupported: getState({ ...values, [ChatContextKeys.chatSessionSupportsDelegation.key]: false }),
-			agentsWindow: getState({ ...values, [IsSessionsWindowContext.key]: true }),
-			editingInput: getState({ ...values, [ChatContextKeys.currentlyEditingInput.key]: true }),
-			editingRequest: getState({ ...values, [ChatContextKeys.currentlyEditing.key]: true }),
-		}, {
-			localDisabled: { visible: true, enabled: true },
-			localEnabled: { visible: true, enabled: true },
-			unsupported: { visible: false, enabled: false },
-			agentsWindow: { visible: false, enabled: true },
-			editingInput: { visible: true, enabled: false },
-			editingRequest: { visible: true, enabled: false },
-		});
+		const values = {
+			...context,
+			[ChatContextKeys.agentSessionType.key]: AgentSessionProviders.Local,
+			[ChatContextKeys.chatSessionSupportsDelegation.key]: true
+		};
+		assert.deepStrictEqual(
+			{
+				localDisabled: getState(values),
+				localEnabled: getState({ ...values, [AGENT_HOST_EXISTING_SESSION_HARNESS_PICKER_ENABLED_CONTEXT_KEY.key]: true }),
+				unsupported: getState({ ...values, [ChatContextKeys.chatSessionSupportsDelegation.key]: false }),
+				agentsWindow: getState({ ...values, [IsSessionsWindowContext.key]: true }),
+				editingInput: getState({ ...values, [ChatContextKeys.currentlyEditingInput.key]: true }),
+				editingRequest: getState({ ...values, [ChatContextKeys.currentlyEditing.key]: true })
+			},
+			{
+				localDisabled: { visible: true, enabled: true },
+				localEnabled: { visible: true, enabled: true },
+				unsupported: { visible: false, enabled: false },
+				agentsWindow: { visible: false, enabled: true },
+				editingInput: { visible: true, enabled: false },
+				editingRequest: { visible: true, enabled: false }
+			}
+		);
 	});
 
 	test('preserves AI, chat location, quick chat, and empty-session visibility guards', () => {
 		const values = {
 			...context,
 			[ChatContextKeys.agentSessionType.key]: AgentSessionProviders.AgentHostCopilot,
-			[AGENT_HOST_EXISTING_SESSION_HARNESS_PICKER_ENABLED_CONTEXT_KEY.key]: true,
+			[AGENT_HOST_EXISTING_SESSION_HARNESS_PICKER_ENABLED_CONTEXT_KEY.key]: true
 		};
-		assert.deepStrictEqual({
-			aiDisabled: getState({ ...values, [ChatContextKeys.enabled.key]: false }).visible,
-			quickChat: getState({ ...values, [ChatContextKeys.inQuickChat.key]: true }).visible,
-			editorInline: getState({ ...values, [ChatContextKeys.location.key]: ChatAgentLocation.EditorInline }).visible,
-			emptySession: getState({ ...values, [ChatContextKeys.chatSessionIsEmpty.key]: true }).visible,
-		}, {
-			aiDisabled: false,
-			quickChat: false,
-			editorInline: false,
-			emptySession: false,
-		});
+		assert.deepStrictEqual(
+			{
+				aiDisabled: getState({ ...values, [ChatContextKeys.enabled.key]: false }).visible,
+				quickChat: getState({ ...values, [ChatContextKeys.inQuickChat.key]: true }).visible,
+				editorInline: getState({ ...values, [ChatContextKeys.location.key]: ChatAgentLocation.EditorInline }).visible,
+				emptySession: getState({ ...values, [ChatContextKeys.chatSessionIsEmpty.key]: true }).visible
+			},
+			{
+				aiDisabled: false,
+				quickChat: false,
+				editorInline: false,
+				emptySession: false
+			}
+		);
 	});
 
 	test('leaves harness selection enabled for new Agent Host sessions', () => {
@@ -250,12 +289,15 @@ suite('OpenDelegationPickerAction', () => {
 		const values = {
 			...context,
 			[ChatContextKeys.agentSessionType.key]: AgentSessionProviders.AgentHostCopilot,
-			[ChatContextKeys.chatSessionIsEmpty.key]: true,
+			[ChatContextKeys.chatSessionIsEmpty.key]: true
 		};
 		assert.ok(action.desc.precondition);
-		assert.strictEqual(action.desc.precondition.evaluate({
-			getValue: <T extends ContextKeyValue = ContextKeyValue>(key: string) => values[key] as T,
-		}), true);
+		assert.strictEqual(
+			action.desc.precondition.evaluate({
+				getValue: <T extends ContextKeyValue = ContextKeyValue>(key: string) => values[key] as T
+			}),
+			true
+		);
 	});
 });
 
@@ -281,9 +323,7 @@ suite('GetHandoffsAction', () => {
 		const planMode = createMockMode({
 			id: 'plan',
 			kind: ChatModeKind.Agent,
-			handOffs: observableValue('handOffs', [
-				{ agent: 'implement', label: 'Start', prompt: 'go' } satisfies IHandOff,
-			]),
+			handOffs: observableValue('handOffs', [{ agent: 'implement', label: 'Start', prompt: 'go' } satisfies IHandOff])
 		});
 
 		instantiationService.set(IChatModeService, new MockChatModeService({ builtin: [askMode], custom: [planMode] }));
@@ -304,9 +344,7 @@ suite('GetHandoffsAction', () => {
 		const planMode = createMockMode({
 			id: 'plan',
 			kind: ChatModeKind.Agent,
-			handOffs: observableValue('handOffs', [
-				{ agent: 'implement', label: 'Start', prompt: 'go' } satisfies IHandOff,
-			]),
+			handOffs: observableValue('handOffs', [{ agent: 'implement', label: 'Start', prompt: 'go' } satisfies IHandOff])
 		});
 
 		instantiationService.set(IChatModeService, new MockChatModeService({ builtin: [askMode], custom: [planMode] }));
@@ -352,13 +390,13 @@ suite('ExecuteHandoffAction', () => {
 
 	const testHandoffs: IHandOff[] = [
 		{ agent: 'implement', label: 'Start Implementation', prompt: 'Implement the plan', send: true },
-		{ agent: 'agent', label: 'Open in Editor', prompt: 'Open it' },
+		{ agent: 'agent', label: 'Open in Editor', prompt: 'Open it' }
 	];
 
 	const planMode = createMockMode({
 		id: 'plan',
 		kind: ChatModeKind.Agent,
-		handOffs: observableValue('handOffs', testHandoffs),
+		handOffs: observableValue('handOffs', testHandoffs)
 	});
 
 	function createMockWidget(currentMode: IChatMode, chatModes: IChatModes): { widget: Partial<IChatWidget>; executeHandoffCalls: IHandOff[] } {
@@ -366,11 +404,11 @@ suite('ExecuteHandoffAction', () => {
 		const widget: Partial<IChatWidget> = {
 			input: {
 				currentModeObs: constObservable(currentMode),
-				currentChatModesObs: constObservable(chatModes),
+				currentChatModesObs: constObservable(chatModes)
 			} as IChatWidget['input'],
 			executeHandoff: async (handoff: IHandOff) => {
 				executeHandoffCalls.push(handoff);
-			},
+			}
 		};
 		return { widget, executeHandoffCalls };
 	}
@@ -399,9 +437,9 @@ suite('ExecuteHandoffAction', () => {
 		const chatModeService = new MockChatModeService();
 		const { widget, executeHandoffCalls } = createMockWidget(planMode, await chatModeService.getLocalModes());
 
-		const mockWidgetService = new class extends MockChatWidgetService {
+		const mockWidgetService = new (class extends MockChatWidgetService {
 			override readonly lastFocusedWidget = widget as IChatWidget;
-		};
+		})();
 
 		instantiationService.set(IChatWidgetService, mockWidgetService);
 		instantiationService.set(IChatModeService, chatModeService);
@@ -420,11 +458,11 @@ suite('ExecuteHandoffAction', () => {
 		const { widget, executeHandoffCalls } = createMockWidget(planMode, await chatModeService.getLocalModes());
 		const sessionUri = URI.parse('test://session/1');
 
-		const mockWidgetService = new class extends MockChatWidgetService {
+		const mockWidgetService = new (class extends MockChatWidgetService {
 			override getWidgetBySessionResource(resource: URI) {
-				return resource.toString() === sessionUri.toString() ? widget as IChatWidget : undefined;
+				return resource.toString() === sessionUri.toString() ? (widget as IChatWidget) : undefined;
 			}
-		};
+		})();
 
 		instantiationService.set(IChatWidgetService, mockWidgetService);
 		instantiationService.set(IChatModeService, chatModeService);
@@ -434,7 +472,7 @@ suite('ExecuteHandoffAction', () => {
 
 		const result = await runCommandAsync<IExecuteHandoffResult>(handler, instantiationService, {
 			id: 'implement:start-implementation',
-			sessionResource: sessionUri.toString(),
+			sessionResource: sessionUri.toString()
 		});
 		assert.deepStrictEqual(result, { success: true, targetMode: 'implement' });
 		assert.strictEqual(executeHandoffCalls.length, 1);
@@ -444,9 +482,9 @@ suite('ExecuteHandoffAction', () => {
 		const chatModeService = new MockChatModeService();
 		const { widget, executeHandoffCalls } = createMockWidget(planMode, await chatModeService.getLocalModes());
 
-		const mockWidgetService = new class extends MockChatWidgetService {
+		const mockWidgetService = new (class extends MockChatWidgetService {
 			override readonly lastFocusedWidget = widget as IChatWidget;
-		};
+		})();
 
 		instantiationService.set(IChatWidgetService, mockWidgetService);
 		instantiationService.set(IChatModeService, chatModeService);
@@ -463,9 +501,9 @@ suite('ExecuteHandoffAction', () => {
 		const chatModeService = new MockChatModeService();
 		const { widget, executeHandoffCalls } = createMockWidget(planMode, await chatModeService.getLocalModes());
 
-		const mockWidgetService = new class extends MockChatWidgetService {
+		const mockWidgetService = new (class extends MockChatWidgetService {
 			override readonly lastFocusedWidget = widget as IChatWidget;
-		};
+		})();
 
 		instantiationService.set(IChatWidgetService, mockWidgetService);
 		instantiationService.set(IChatModeService, chatModeService);
@@ -482,9 +520,9 @@ suite('ExecuteHandoffAction', () => {
 		const chatModeService = new MockChatModeService();
 		const { widget } = createMockWidget(planMode, await chatModeService.getLocalModes());
 
-		const mockWidgetService = new class extends MockChatWidgetService {
+		const mockWidgetService = new (class extends MockChatWidgetService {
 			override readonly lastFocusedWidget = widget as IChatWidget;
-		};
+		})();
 
 		instantiationService.set(IChatWidgetService, mockWidgetService);
 		instantiationService.set(IChatModeService, chatModeService);
@@ -502,9 +540,9 @@ suite('ExecuteHandoffAction', () => {
 		const modeService = new MockChatModeService({ builtin: [askMode], custom: [planMode] });
 		const { widget, executeHandoffCalls } = createMockWidget(askMode, await modeService.getLocalModes()); // widget is in "ask" mode (no handoffs)
 
-		const mockWidgetService = new class extends MockChatWidgetService {
+		const mockWidgetService = new (class extends MockChatWidgetService {
 			override readonly lastFocusedWidget = widget as IChatWidget;
-		};
+		})();
 
 		// The plan mode has handoffs; sourceCustomAgent overrides the widget's current mode
 		instantiationService.set(IChatWidgetService, mockWidgetService);
@@ -515,21 +553,20 @@ suite('ExecuteHandoffAction', () => {
 
 		const result = await runCommandAsync<IExecuteHandoffResult>(handler, instantiationService, {
 			id: 'implement:start-implementation',
-			sourceCustomAgent: 'plan',
+			sourceCustomAgent: 'plan'
 		});
 		assert.deepStrictEqual(result, { success: true, targetMode: 'implement' });
 		assert.strictEqual(executeHandoffCalls.length, 1);
 	});
 
 	test('should return error when source mode has no handoffs', async () => {
-
 		const askMode = createMockMode({ id: 'ask', kind: ChatModeKind.Ask, isBuiltin: true });
 		const chatModeService = new MockChatModeService({ builtin: [askMode], custom: [] });
 		const { widget } = createMockWidget(askMode, await chatModeService.getLocalModes()); // widget is in "ask" mode (no handoffs)
 
-		const mockWidgetService = new class extends MockChatWidgetService {
+		const mockWidgetService = new (class extends MockChatWidgetService {
 			override readonly lastFocusedWidget = widget as IChatWidget;
-		};
+		})();
 
 		instantiationService.set(IChatWidgetService, mockWidgetService);
 		instantiationService.set(IChatModeService, chatModeService);
@@ -570,9 +607,9 @@ suite('SwitchToNextPinnedModelAction', () => {
 			}
 		} as unknown as IChatWidget;
 
-		const mockWidgetService = new class extends MockChatWidgetService {
+		const mockWidgetService = new (class extends MockChatWidgetService {
 			override readonly lastFocusedWidget = mockWidget;
-		};
+		})();
 
 		instantiationService.set(IChatWidgetService, mockWidgetService);
 
@@ -615,10 +652,15 @@ suite('ChatSubmitAction', () => {
 			const services = createServices();
 			const calls: string[] = [];
 			services.stub(IChatService, {
-				cancelCurrentRequestForSession: async () => { calls.push('request'); },
+				cancelCurrentRequestForSession: async () => {
+					calls.push('request');
+				}
 			});
 			const widget = upcastPartial<IChatWidget>({
-				cancelTranscriptProgress: () => { calls.push('preparation'); return true; },
+				cancelTranscriptProgress: () => {
+					calls.push('preparation');
+					return true;
+				}
 			});
 			await services.invokeFunction(accessor => new CancelAction().run(accessor, { widget }));
 			assert.deepStrictEqual(calls, ['preparation']);
@@ -628,11 +670,13 @@ suite('ChatSubmitAction', () => {
 			const services = createServices();
 			const calls: string[] = [];
 			services.stub(IChatService, {
-				cancelCurrentRequestForSession: async () => { calls.push('request'); },
+				cancelCurrentRequestForSession: async () => {
+					calls.push('request');
+				}
 			});
 			const widget = upcastPartial<IChatWidget>({
 				viewModel: upcastPartial<NonNullable<IChatWidget['viewModel']>>({ sessionResource: URI.parse('test:session') }),
-				cancelTranscriptProgress: () => false,
+				cancelTranscriptProgress: () => false
 			});
 			await services.invokeFunction(accessor => new CancelAction().run(accessor, { widget }));
 			assert.deepStrictEqual(calls, ['request']);
@@ -647,7 +691,7 @@ suite('ChatSubmitAction', () => {
 				[ChatContextKeys.inputHasText.key]: true,
 				[ChatContextKeys.inputHasSendableContent.key]: true,
 				[ChatContextKeys.chatSessionOptionsValid.key]: true,
-				[ChatContextKeys.chatModeKind.key]: ChatModeKind.Agent,
+				[ChatContextKeys.chatModeKind.key]: ChatModeKind.Agent
 			};
 			const context = { getValue: <T extends ContextKeyValue = ContextKeyValue>(key: string) => values[key] as T };
 			const send = new ChatSubmitAction();
@@ -659,18 +703,21 @@ suite('ChatSubmitAction', () => {
 				send: send.desc.precondition!.evaluate(context),
 				editSend: editSend.desc.precondition!.evaluate(context),
 				queue: queue.desc.precondition!.evaluate(context),
-				steer: steer.desc.precondition!.evaluate(context),
+				steer: steer.desc.precondition!.evaluate(context)
 			});
 			const preparing = state();
 			values[ChatContextKeys.transcriptProgressActive.key] = false;
 			const idle = state();
 			values[ChatContextKeys.hasActiveRequest.key] = true;
 			values[ChatContextKeys.requestInProgress.key] = true;
-			assert.deepStrictEqual({ preparing, idle, requesting: state() }, {
-				preparing: { stop: true, send: false, editSend: false, queue: false, steer: false },
-				idle: { stop: false, send: true, editSend: true, queue: true, steer: true },
-				requesting: { stop: true, send: false, editSend: false, queue: true, steer: true },
-			});
+			assert.deepStrictEqual(
+				{ preparing, idle, requesting: state() },
+				{
+					preparing: { stop: true, send: false, editSend: false, queue: false, steer: false },
+					idle: { stop: false, send: true, editSend: true, queue: true, steer: true },
+					requesting: { stop: true, send: false, editSend: false, queue: true, steer: true }
+				}
+			);
 		});
 
 		test('direct Send and Stop and Send calls do not dispatch or alter preparation', async () => {
@@ -678,8 +725,14 @@ suite('ChatSubmitAction', () => {
 			const calls: string[] = [];
 			const widget = upcastPartial<IChatWidget>({
 				isTranscriptProgressActive: true,
-				acceptInput: async () => { calls.push('send'); return undefined; },
-				cancelTranscriptProgress: () => { calls.push('cancel'); return true; },
+				acceptInput: async () => {
+					calls.push('send');
+					return undefined;
+				},
+				cancelTranscriptProgress: () => {
+					calls.push('cancel');
+					return true;
+				}
 			});
 			await services.invokeFunction(accessor => new ChatSubmitAction().run(accessor, { widget }));
 			await services.invokeFunction(accessor => new ChatSubmitAction().run(accessor, { widget, acceptInputOptions: { cancelCurrentRequest: true } }));
@@ -699,12 +752,12 @@ suite('ChatSubmitAction', () => {
 		let acceptedOptions: unknown;
 		const widget = {
 			input: {
-				pendingDelegationTarget: undefined,
+				pendingDelegationTarget: undefined
 			} as IChatWidget['input'],
 			acceptInput: async (_query: string | undefined, options: IChatAcceptInputOptions | undefined) => {
 				acceptedOptions = options;
 				return undefined;
-			},
+			}
 		} satisfies Partial<IChatWidget>;
 
 		instantiationService.set(ITelemetryService, NullTelemetryService);
@@ -715,7 +768,7 @@ suite('ChatSubmitAction', () => {
 
 		await runCommandAsync<void>(handler, instantiationService, {
 			widget: widget as IChatWidget,
-			acceptInputOptions: { cancelCurrentRequest: true },
+			acceptInputOptions: { cancelCurrentRequest: true }
 		});
 
 		assert.deepStrictEqual(acceptedOptions, { cancelCurrentRequest: true });
@@ -734,14 +787,19 @@ suite('createChatInputToolbarContext', () => {
 		const [serialized, serializedWithoutSession] = revive<unknown[]>(JSON.parse(JSON.stringify(contexts)));
 
 		assert.throws(() => JSON.stringify({ widget }), TypeError);
-		assert.deepStrictEqual({
-			liveWidgets: contexts[0].widget === widget && contexts[1].widget === widgetWithoutSession,
-			serialized: isChatViewTitleActionContext(serialized) ? { sessionResource: serialized.sessionResource.toString(), inputUri: serialized.inputUri?.toString() } : serialized,
-			serializedWithoutSession,
-		}, {
-			liveWidgets: true,
-			serialized: { sessionResource: sessionResource.toString(), inputUri: inputUri.toString() },
-			serializedWithoutSession: null,
-		});
+		assert.deepStrictEqual(
+			{
+				liveWidgets: contexts[0].widget === widget && contexts[1].widget === widgetWithoutSession,
+				serialized: isChatViewTitleActionContext(serialized)
+					? { sessionResource: serialized.sessionResource.toString(), inputUri: serialized.inputUri?.toString() }
+					: serialized,
+				serializedWithoutSession
+			},
+			{
+				liveWidgets: true,
+				serialized: { sessionResource: sessionResource.toString(), inputUri: inputUri.toString() },
+				serializedWithoutSession: null
+			}
+		);
 	});
 });

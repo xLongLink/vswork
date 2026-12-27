@@ -12,13 +12,14 @@ import { getNewWindowBoundsAtDragEnd } from '../../browser/dnd.js';
 import { IHostService } from '../../services/host/browser/host.js';
 
 suite('Workbench DnD', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	function hostAt(cursor: { point: IPoint; display: IRectangle } | undefined): IHostService {
-		return new class extends mock<IHostService>() {
-			override async getCursorScreenPoint() { return cursor; }
-		}();
+		return new (class extends mock<IHostService>() {
+			override async getCursorScreenPoint() {
+				return cursor;
+			}
+		})();
 	}
 
 	function element(width: number, height: number): HTMLElement {
@@ -38,11 +39,14 @@ suite('Workbench DnD', () => {
 			const keptOnDisplay = await getNewWindowBoundsAtDragEnd(hostAt({ point: { x: outside + 10, y: 10 }, display }), new DragEvent('dragend'), dragged);
 			const fromEvent = await getNewWindowBoundsAtDragEnd(hostAt(undefined), new DragEvent('dragend', { screenX: outside + 500, screenY: 500 }), dragged);
 
-			assert.deepStrictEqual({ centered, keptOnDisplay, fromEvent }, {
-				centered: { x: outside + 400, y: 420 },
-				keptOnDisplay: { x: outside, y: 0 },
-				fromEvent: { x: outside + 400, y: 420 }
-			});
+			assert.deepStrictEqual(
+				{ centered, keptOnDisplay, fromEvent },
+				{
+					centered: { x: outside + 400, y: 420 },
+					keptOnDisplay: { x: outside, y: 0 },
+					fromEvent: { x: outside + 400, y: 420 }
+				}
+			);
 		} finally {
 			dragged.remove();
 		}

@@ -13,9 +13,25 @@ import { IRange } from '../../../../../editor/common/core/range.js';
 import { IAgentConnection } from '../../../../../platform/agentHost/common/agentService.js';
 import { IAgentSubscription } from '../../../../../platform/agentHost/common/state/agentSubscription.js';
 import { ActionType } from '../../../../../platform/agentHost/common/state/protocol/common/actions.js';
-import { Annotation, AnnotationEntry, AnnotationsState, StateComponents, StringOrMarkdown } from '../../../../../platform/agentHost/common/state/sessionState.js';
+import {
+	Annotation,
+	AnnotationEntry,
+	AnnotationsState,
+	StateComponents,
+	StringOrMarkdown
+} from '../../../../../platform/agentHost/common/state/sessionState.js';
 import { TextRange } from '../../../../../platform/agentHost/common/state/protocol/common/state.js';
-import { authorForFeedbackKind, feedbackAnnotationEntryMeta, FEEDBACK_ANNOTATION_META_KEY, readFeedbackAnnotationMeta, resolveFeedbackEntryAuthor, type AgentFeedbackKindValue, type AgentFeedbackStateValue, type IFeedbackAnnotationMeta, type IFeedbackPullRequest } from '../../../../../platform/agentHost/common/meta/agentFeedbackAnnotations.js';
+import {
+	authorForFeedbackKind,
+	feedbackAnnotationEntryMeta,
+	FEEDBACK_ANNOTATION_META_KEY,
+	readFeedbackAnnotationMeta,
+	resolveFeedbackEntryAuthor,
+	type AgentFeedbackKindValue,
+	type AgentFeedbackStateValue,
+	type IFeedbackAnnotationMeta,
+	type IFeedbackPullRequest
+} from '../../../../../platform/agentHost/common/meta/agentFeedbackAnnotations.js';
 import { ICodeReviewSuggestion } from '../codeReviewService.js';
 import { IAgentHostSessionsProvider, isAgentHostProviderId } from '../../common/agentHostSessionsProvider.js';
 import { ISessionsManagementService } from '../../common/sessionsManagement.js';
@@ -98,7 +114,6 @@ export function orderFeedbackItems(items: readonly IAgentFeedback[]): IAgentFeed
  * the session is deleted.
  */
 export class InMemoryAgentFeedbackItemsBackend extends Disposable implements IAgentFeedbackItemsBackend {
-
 	private readonly _onDidChangeItems = this._register(new Emitter<URI>());
 	readonly onDidChangeItems = this._onDidChangeItems.event;
 
@@ -187,14 +202,14 @@ interface IFeedbackMetaView {
 const KIND_FROM_VALUE: Record<AgentFeedbackKindValue, AgentFeedbackKind> = {
 	user: AgentFeedbackKind.UserReview,
 	codeReview: AgentFeedbackKind.AgentReview,
-	prReview: AgentFeedbackKind.PRReview,
+	prReview: AgentFeedbackKind.PRReview
 };
 
 const STATE_FROM_VALUE: Record<AgentFeedbackStateValue, AgentFeedbackState> = {
 	created: AgentFeedbackState.Created,
 	accepted: AgentFeedbackState.Accepted,
 	submitted: AgentFeedbackState.Submitted,
-	resolved: AgentFeedbackState.Resolved,
+	resolved: AgentFeedbackState.Resolved
 };
 
 function asCodeReviewSuggestion(suggestion: unknown): ICodeReviewSuggestion | undefined {
@@ -228,14 +243,14 @@ function readFeedbackMeta(annotation: Annotation): IFeedbackMetaView | undefined
 		sourcePRReviewCommentId: base.sourcePRReviewCommentId,
 		sourcePRReviewCommentAuthor: base.sourcePRReviewCommentAuthor,
 		sourcePullRequest: base.sourcePullRequest,
-		pendingAgentReveal: base.pendingAgentReveal,
+		pendingAgentReveal: base.pendingAgentReveal
 	};
 }
 
 function toTextRange(range: IRange): TextRange {
 	return {
 		start: { line: range.startLineNumber - 1, character: range.startColumn - 1 },
-		end: { line: range.endLineNumber - 1, character: range.endColumn - 1 },
+		end: { line: range.endLineNumber - 1, character: range.endColumn - 1 }
 	};
 }
 
@@ -247,7 +262,7 @@ function fromTextRange(range: TextRange | undefined): IRange {
 		startLineNumber: range.start.line + 1,
 		startColumn: range.start.character + 1,
 		endLineNumber: range.end.line + 1,
-		endColumn: range.end.character + 1,
+		endColumn: range.end.character + 1
 	};
 }
 
@@ -256,11 +271,13 @@ function entryText(text: StringOrMarkdown): string {
 }
 
 function feedbackToAnnotation(feedback: IAgentFeedback, connection: IAgentConnection): Annotation {
-	const entries: AnnotationEntry[] = [{
-		id: `${feedback.id}:0`,
-		text: feedback.text,
-		_meta: feedbackAnnotationEntryMeta(authorForFeedbackKind(feedback.kind)),
-	}];
+	const entries: AnnotationEntry[] = [
+		{
+			id: `${feedback.id}:0`,
+			text: feedback.text,
+			_meta: feedbackAnnotationEntryMeta(authorForFeedbackKind(feedback.kind))
+		}
+	];
 	for (let i = 0; i < (feedback.replies?.length ?? 0); i++) {
 		const reply = feedback.replies![i];
 		entries.push({ id: `${feedback.id}:r${i}`, text: reply.text, _meta: feedbackAnnotationEntryMeta(reply.author) });
@@ -275,7 +292,7 @@ function feedbackToAnnotation(feedback: IAgentFeedback, connection: IAgentConnec
 		sourcePRReviewCommentId: feedback.sourcePRReviewCommentId,
 		sourcePRReviewCommentAuthor: feedback.sourcePRReviewCommentAuthor,
 		sourcePullRequest: feedback.sourcePullRequest,
-		pendingAgentReveal: feedback.pendingAgentReveal,
+		pendingAgentReveal: feedback.pendingAgentReveal
 	};
 	return {
 		id: feedback.id,
@@ -284,7 +301,7 @@ function feedbackToAnnotation(feedback: IAgentFeedback, connection: IAgentConnec
 		range: toTextRange(feedback.range),
 		resolved: feedback.state === AgentFeedbackState.Resolved,
 		entries,
-		_meta: { [FEEDBACK_ANNOTATION_META_KEY]: meta },
+		_meta: { [FEEDBACK_ANNOTATION_META_KEY]: meta }
 	};
 }
 
@@ -309,7 +326,7 @@ function annotationToFeedback(annotation: Annotation, sessionResource: URI, conn
 	}
 	const replies = entries.slice(1).map((entry, index): IAgentFeedbackReply => ({
 		text: entryText(entry.text),
-		author: resolveFeedbackEntryAuthor(entry, index + 1, meta?.kind),
+		author: resolveFeedbackEntryAuthor(entry, index + 1, meta?.kind)
 	}));
 	return {
 		id: annotation.id,
@@ -326,7 +343,7 @@ function annotationToFeedback(annotation: Annotation, sessionResource: URI, conn
 		sourcePullRequest: meta?.sourcePullRequest,
 		replies: replies.length ? replies : undefined,
 		state: annotation.resolved ? AgentFeedbackState.Resolved : (meta?.state ?? AgentFeedbackState.Accepted),
-		pendingAgentReveal: meta?.pendingAgentReveal,
+		pendingAgentReveal: meta?.pendingAgentReveal
 	};
 }
 
@@ -351,7 +368,6 @@ interface ITrackedChannel {
  * next read. A local cache backs reads before the first snapshot arrives.
  */
 export class AnnotationsAgentFeedbackItemsBackend extends Disposable implements IAgentFeedbackItemsBackend {
-
 	private static readonly OWNER = 'AnnotationsAgentFeedbackItemsBackend';
 
 	private readonly _onDidChangeItems = this._register(new Emitter<URI>());
@@ -386,7 +402,7 @@ export class AnnotationsAgentFeedbackItemsBackend extends Disposable implements 
 		@ISessionsManagementService private readonly _sessionsManagementService: ISessionsManagementService,
 		@ISessionsProvidersService private readonly _sessionsProvidersService: ISessionsProvidersService,
 		@ISessionsService private readonly _sessionsService: ISessionsService,
-		@IFocusedSessionHostService private readonly _focusedSessionHostService: IFocusedSessionHostService,
+		@IFocusedSessionHostService private readonly _focusedSessionHostService: IFocusedSessionHostService
 	) {
 		super();
 
@@ -394,31 +410,35 @@ export class AnnotationsAgentFeedbackItemsBackend extends Disposable implements 
 		this._register(this._sessionsManagementService.onDidDeleteSession(session => this._releaseChannel(session.resource)));
 		// Rebind held subscriptions to the provider's current connection and resource, and
 		// resume those of visible sessions whose channel became available again.
-		this._register(this._sessionsManagementService.onDidChangeSessions(() => {
-			for (const [key, resource] of this._sessionResourceByKey) {
-				if (this._channelBySession.has(key) || this._visibleSessionKeys.has(key)) {
-					this._ensureChannel(resource);
+		this._register(
+			this._sessionsManagementService.onDidChangeSessions(() => {
+				for (const [key, resource] of this._sessionResourceByKey) {
+					if (this._channelBySession.has(key) || this._visibleSessionKeys.has(key)) {
+						this._ensureChannel(resource);
+					}
 				}
-			}
-		}));
+			})
+		);
 		// Hold subscriptions only for visible sessions. Otherwise this
 		// singleton-owned backend would keep one for every session ever opened
 		// in the window.
-		this._register(autorun(reader => {
-			const visible = new Set<string>();
-			const activeSession = this._focusedSessionHostService.focusedHost.read(reader).session.read(reader);
-			if (activeSession) {
-				visible.add(activeSession.resource.toString());
-			}
-			for (const pane of this._sessionsService.panes.read(reader)) {
-				const session = pane.session.read(reader);
-				if (session) {
-					visible.add(session.resource.toString());
+		this._register(
+			autorun(reader => {
+				const visible = new Set<string>();
+				const activeSession = this._focusedSessionHostService.focusedHost.read(reader).session.read(reader);
+				if (activeSession) {
+					visible.add(activeSession.resource.toString());
 				}
-			}
-			this._visibleSessionKeys = visible;
-			this._releaseHiddenChannels();
-		}));
+				for (const pane of this._sessionsService.panes.read(reader)) {
+					const session = pane.session.read(reader);
+					if (session) {
+						visible.add(session.resource.toString());
+					}
+				}
+				this._visibleSessionKeys = visible;
+				this._releaseHiddenChannels();
+			})
+		);
 	}
 
 	getItems(sessionResource: URI): readonly IAgentFeedback[] {
@@ -452,7 +472,7 @@ export class AnnotationsAgentFeedbackItemsBackend extends Disposable implements 
 		}
 		channel.connection.dispatch(channel.annotationsUri.toString(), {
 			type: ActionType.AnnotationsSet,
-			annotation: feedbackToAnnotation(feedback, channel.connection),
+			annotation: feedbackToAnnotation(feedback, channel.connection)
 		});
 	}
 
@@ -465,7 +485,7 @@ export class AnnotationsAgentFeedbackItemsBackend extends Disposable implements 
 		}
 		channel.connection.dispatch(channel.annotationsUri.toString(), {
 			type: ActionType.AnnotationsRemoved,
-			annotationId: feedbackId,
+			annotationId: feedbackId
 		});
 	}
 
@@ -481,7 +501,7 @@ export class AnnotationsAgentFeedbackItemsBackend extends Disposable implements 
 				for (const item of items) {
 					channel.connection.dispatch(channel.annotationsUri.toString(), {
 						type: ActionType.AnnotationsRemoved,
-						annotationId: item.id,
+						annotationId: item.id
 					});
 				}
 			} finally {
@@ -574,28 +594,33 @@ export class AnnotationsAgentFeedbackItemsBackend extends Disposable implements 
 	 * A stable signature of the visible feedback state, sorted by id.
 	 */
 	private _feedbackSignature(items: readonly IAgentFeedback[]): string {
-		return JSON.stringify(items
-			.map(item => [
-				item.id,
-				item.text,
-				getComparisonKey(item.resourceUri),
-				item.range.startLineNumber,
-				item.range.startColumn,
-				item.range.endLineNumber,
-				item.range.endColumn,
-				getComparisonKey(item.sessionResource),
-				item.suggestion ?? null,
-				item.codeSelection ?? null,
-				item.diffHunks ?? null,
-				item.kind,
-				item.sourcePRReviewCommentId ?? null,
-				item.sourcePRReviewCommentAuthor ?? null,
-				item.sourcePullRequest ?? null,
-				item.replies ?? null,
-				item.state,
-				item.pendingAgentReveal ?? null,
-			] as const)
-			.sort((a, b) => a[0].localeCompare(b[0])));
+		return JSON.stringify(
+			items
+				.map(
+					item =>
+						[
+							item.id,
+							item.text,
+							getComparisonKey(item.resourceUri),
+							item.range.startLineNumber,
+							item.range.startColumn,
+							item.range.endLineNumber,
+							item.range.endColumn,
+							getComparisonKey(item.sessionResource),
+							item.suggestion ?? null,
+							item.codeSelection ?? null,
+							item.diffHunks ?? null,
+							item.kind,
+							item.sourcePRReviewCommentId ?? null,
+							item.sourcePRReviewCommentAuthor ?? null,
+							item.sourcePullRequest ?? null,
+							item.replies ?? null,
+							item.state,
+							item.pendingAgentReveal ?? null
+						] as const
+				)
+				.sort((a, b) => a[0].localeCompare(b[0]))
+		);
 	}
 
 	private _cacheUpsert(feedback: IAgentFeedback): void {
@@ -706,13 +731,15 @@ export class AnnotationsAgentFeedbackItemsBackend extends Disposable implements 
 		}
 
 		const store = new DisposableStore();
-		const ref = store.add(resolved.connection.getSubscription(StateComponents.Annotations, resolved.annotationsUri, AnnotationsAgentFeedbackItemsBackend.OWNER));
+		const ref = store.add(
+			resolved.connection.getSubscription(StateComponents.Annotations, resolved.annotationsUri, AnnotationsAgentFeedbackItemsBackend.OWNER)
+		);
 		const channel: ITrackedChannel = {
 			provider,
 			sessionId: session.sessionId,
 			connection: resolved.connection,
 			annotationsUri: resolved.annotationsUri,
-			subscription: ref.object,
+			subscription: ref.object
 		};
 		if (this._hasSnapshot(ref.object)) {
 			this._loadedBySession.add(key);
@@ -720,12 +747,14 @@ export class AnnotationsAgentFeedbackItemsBackend extends Disposable implements 
 			this._cacheBySession.set(key, items);
 			this._signatureBySession.set(key, this._feedbackSignature(items));
 		}
-		store.add(ref.object.onDidChange(() => {
-			this._onAnnotationsChange(sessionResource);
-			if (this._releaseOnAcknowledgement.has(key) && !this._visibleSessionKeys.has(key)) {
-				this._releaseHiddenChannel(key, sessionResource);
-			}
-		}));
+		store.add(
+			ref.object.onDidChange(() => {
+				this._onAnnotationsChange(sessionResource);
+				if (this._releaseOnAcknowledgement.has(key) && !this._visibleSessionKeys.has(key)) {
+					this._releaseHiddenChannel(key, sessionResource);
+				}
+			})
+		);
 
 		this._channels.set(key, store);
 		this._channelBySession.set(key, channel);

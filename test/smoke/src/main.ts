@@ -9,7 +9,18 @@ import * as cp from 'child_process';
 import * as path from 'path';
 import * as os from 'os';
 import minimist from 'minimist';
-import { Quality, MultiLogger, Logger, ConsoleLogger, FileLogger, measureAndLog, getDevElectronPath, getBuildElectronPath, getBuildVersion, ApplicationOptions } from '../../automation';
+import {
+	Quality,
+	MultiLogger,
+	Logger,
+	ConsoleLogger,
+	FileLogger,
+	measureAndLog,
+	getDevElectronPath,
+	getBuildElectronPath,
+	getBuildVersion,
+	ApplicationOptions
+} from '../../automation';
 import { retry } from './utils';
 import { fetchFromUpdateServer } from './updateServer';
 import { downloadStableCode } from './stableCodeDownload';
@@ -37,23 +48,8 @@ const rootPath = path.join(__dirname, '..', '..', '..');
 
 const [, , ...args] = process.argv;
 const opts = minimist(args, {
-	string: [
-		'browser',
-		'build',
-		'stable-build',
-		'wait-time',
-		'test-repo',
-		'electronArgs',
-		'shard'
-	],
-	boolean: [
-		'verbose',
-		'remote',
-		'web',
-		'headless',
-		'tracing',
-		'skip-stable-build'
-	],
+	string: ['browser', 'build', 'stable-build', 'wait-time', 'test-repo', 'electronArgs', 'shard'],
+	boolean: ['verbose', 'remote', 'web', 'headless', 'tracing', 'skip-stable-build'],
 	default: {
 		verbose: false
 	}
@@ -289,18 +285,25 @@ async function setupRepository(): Promise<void> {
 			// machines for a few seconds (e.g. `Could not resolve host: github.com`).
 			// Stalled transfers are aborted after 30s so that the retries fit within
 			// the timeout of the root `before` hook.
-			await retry(async () => {
-				logger.log('Cloning test project repository...');
-				const res = cp.spawnSync('git', ['-c', 'http.lowSpeedLimit=1000', '-c', 'http.lowSpeedTime=30', 'clone', testRepoUrl, workspacePath], { stdio: 'inherit' });
-				if (res.status !== 0 || !fs.existsSync(workspacePath)) {
-					const reason = res.error?.message ?? (res.signal ? `signal ${res.signal}` : `exit code ${res.status}`);
-					logger.log(`Clone operation failed: ${reason}`);
-					throw new Error(`Clone operation failed: ${reason}`);
+			await retry(
+				async () => {
+					logger.log('Cloning test project repository...');
+					const res = cp.spawnSync('git', ['-c', 'http.lowSpeedLimit=1000', '-c', 'http.lowSpeedTime=30', 'clone', testRepoUrl, workspacePath], {
+						stdio: 'inherit'
+					});
+					if (res.status !== 0 || !fs.existsSync(workspacePath)) {
+						const reason = res.error?.message ?? (res.signal ? `signal ${res.signal}` : `exit code ${res.status}`);
+						logger.log(`Clone operation failed: ${reason}`);
+						throw new Error(`Clone operation failed: ${reason}`);
+					}
+				},
+				5000,
+				5,
+				async () => {
+					logger.log('Retrying to clone test project repository...');
+					fs.rmSync(workspacePath, { recursive: true, force: true, maxRetries: 10, retryDelay: 1000 });
 				}
-			}, 5000, 5, async () => {
-				logger.log('Retrying to clone test project repository...');
-				fs.rmSync(workspacePath, { recursive: true, force: true, maxRetries: 10, retryDelay: 1000 });
-			});
+			);
 		} else {
 			logger.log('Cleaning test project repository...');
 			cp.spawnSync('git', ['fetch'], { cwd: workspacePath, stdio: 'inherit' });
@@ -314,7 +317,11 @@ async function ensureStableCode(): Promise<void> {
 	let stableCodePath = opts['stable-build'];
 	if (!stableCodePath) {
 		const current = parseVersion(version!);
-		const versionsReq = await measureAndLog(() => fetchFromUpdateServer('https://update.code.visualstudio.com/api/releases/stable', { log: message => logger.log(message) }), 'versionReq', logger);
+		const versionsReq = await measureAndLog(
+			() => fetchFromUpdateServer('https://update.code.visualstudio.com/api/releases/stable', { log: message => logger.log(message) }),
+			'versionReq',
+			logger
+		);
 		if (!versionsReq.ok) {
 			throw new Error(`Could not fetch releases from update server: HTTP ${versionsReq.status}`);
 		}
@@ -334,27 +341,38 @@ async function ensureStableCode(): Promise<void> {
 		let lastProgressMessage: string | undefined = undefined;
 		let lastProgressReportedAt = 0;
 		const stableCodeDestination = path.join(testDataPath, 's');
-		const stableCodeExecutable = await retry(() => measureAndLog(() => downloadStableCode({
-			cachePath: stableCodeDestination,
-			version: stableVersion,
-			onProgress: report => {
-				let progressMessage = `download stable code progress: ${report.stage}`;
-				const now = Date.now();
-				if (progressMessage !== lastProgressMessage || now - lastProgressReportedAt > 10000) {
-					lastProgressMessage = progressMessage;
-					lastProgressReportedAt = now;
+		const stableCodeExecutable = await retry(
+			() =>
+				measureAndLog(
+					() =>
+						downloadStableCode({
+							cachePath: stableCodeDestination,
+							version: stableVersion,
+							onProgress: report => {
+								let progressMessage = `download stable code progress: ${report.stage}`;
+								const now = Date.now();
+								if (progressMessage !== lastProgressMessage || now - lastProgressReportedAt > 10000) {
+									lastProgressMessage = progressMessage;
+									lastProgressReportedAt = now;
 
-					if (report.stage === 'downloading') {
-						progressMessage += ` (${report.bytesSoFar}/${report.totalBytes})`;
-					}
+									if (report.stage === 'downloading') {
+										progressMessage += ` (${report.bytesSoFar}/${report.totalBytes})`;
+									}
 
-					logger.log(progressMessage);
-				}
-			},
-			onStall: message => logger.log(`download stable code ${message}`),
-		}), 'download stable code', logger), 1000, 3, async () => {
-			fs.rmSync(stableCodeDestination, { recursive: true, force: true, maxRetries: 10, retryDelay: 1000 });
-		});
+									logger.log(progressMessage);
+								}
+							},
+							onStall: message => logger.log(`download stable code ${message}`)
+						}),
+					'download stable code',
+					logger
+				),
+			1000,
+			3,
+			async () => {
+				fs.rmSync(stableCodeDestination, { recursive: true, force: true, maxRetries: 10, retryDelay: 1000 });
+			}
+		);
 
 		if (process.platform === 'darwin') {
 			// Visual Studio Code.app/Contents/MacOS/Code
@@ -421,7 +439,10 @@ before(async function () {
 		tracing: opts.tracing || !!process.env.BUILD_ARTIFACTSTAGINGDIRECTORY || !!process.env.GITHUB_WORKSPACE,
 		headless: opts.headless,
 		browser: opts.browser,
-		extraArgs: (opts.electronArgs || '').split(' ').map(arg => arg.trim()).filter(arg => !!arg)
+		extraArgs: (opts.electronArgs || '')
+			.split(' ')
+			.map(arg => arg.trim())
+			.filter(arg => !!arg)
 	};
 	this.defaultOptions = options;
 
@@ -431,37 +452,65 @@ before(async function () {
 // After main suite (after all tests)
 after(async function () {
 	try {
-		await measureAndLog(async () => {
-			fs.rmSync(testDataPath, { recursive: true, force: true, maxRetries: 10, retryDelay: 1000 });
-		}, 'rimraf(testDataPath)', logger);
+		await measureAndLog(
+			async () => {
+				fs.rmSync(testDataPath, { recursive: true, force: true, maxRetries: 10, retryDelay: 1000 });
+			},
+			'rimraf(testDataPath)',
+			logger
+		);
 	} catch (error) {
 		logger.log(`Unable to delete smoke test workspace: ${error}. This indicates some process is locking the workspace folder.`);
 	}
 });
 
 const smokeTestSuite = describe(`VSCode Smoke Tests (${opts.web ? 'Web' : 'Electron'})`, () => {
-	if (!opts.web) { setupDataLossTests(() => { return { stableCodePath: opts['stable-build'], stableCodeVersion: opts['stable-version'] } /* Do not change, deferred for a reason! */; }, logger); }
+	if (!opts.web) {
+		setupDataLossTests(() => {
+			return { stableCodePath: opts['stable-build'], stableCodeVersion: opts['stable-version'] }; /* Do not change, deferred for a reason! */
+		}, logger);
+	}
 	setupPreferencesTests(logger);
 	setupSearchTests(logger);
-	if (!opts.web) { setupNotebookTests(logger); }
+	if (!opts.web) {
+		setupNotebookTests(logger);
+	}
 	setupLanguagesTests(logger);
 	setupTerminalTests(logger);
 	setupTaskTests(logger);
 	setupStatusbarTests(logger);
-	if (quality !== Quality.Dev && quality !== Quality.OSS) { setupExtensionTests(logger); }
-	if (!opts.web && !opts.remote) { setupExtensionHostRestartTests(logger); }
-	if (!(opts.web && process.platform === 'win32' /* TODO@bpasero flaky */)) { setupMultirootTests(logger); }
-	if (!opts.web && !opts.remote && quality !== Quality.Dev && quality !== Quality.OSS) { setupLocalizationTests(logger); }
-	if (!opts.web && !opts.remote) { setupLaunchTests(logger); }
-	if (!opts.web) { setupChatTests(logger); }
-	if (!opts.web && !opts.remote) { setupBrowserViewTests(logger); }
+	if (quality !== Quality.Dev && quality !== Quality.OSS) {
+		setupExtensionTests(logger);
+	}
+	if (!opts.web && !opts.remote) {
+		setupExtensionHostRestartTests(logger);
+	}
+	if (!(opts.web && process.platform === 'win32' /* TODO@bpasero flaky */)) {
+		setupMultirootTests(logger);
+	}
+	if (!opts.web && !opts.remote && quality !== Quality.Dev && quality !== Quality.OSS) {
+		setupLocalizationTests(logger);
+	}
+	if (!opts.web && !opts.remote) {
+		setupLaunchTests(logger);
+	}
+	if (!opts.web) {
+		setupChatTests(logger);
+	}
+	if (!opts.web && !opts.remote) {
+		setupBrowserViewTests(logger);
+	}
 	// Native policy fixtures modify OS state outside the test profile; opt in only on disposable runners so you don't break your own machine.
-	if (!opts.web && !opts.remote && process.env.VSCODE_SMOKE_TEST_POLICY === '1') { setupPolicyTests(logger); }
+	if (!opts.web && !opts.remote && process.env.VSCODE_SMOKE_TEST_POLICY === '1') {
+		setupPolicyTests(logger);
+	}
 	setupAccessibilityTests(logger, opts);
 });
 
 if (shard && shard.total > 1) {
 	const allSuites = smokeTestSuite.suites;
 	smokeTestSuite.suites = selectShardSuites(allSuites, shard);
-	logger.log(`Running smoke test shard ${shard.index}/${shard.total} with ${smokeTestSuite.suites.length} of ${allSuites.length} suites: ${smokeTestSuite.suites.map(suite => suite.title).join(', ')}`);
+	logger.log(
+		`Running smoke test shard ${shard.index}/${shard.total} with ${smokeTestSuite.suites.length} of ${allSuites.length} suites: ${smokeTestSuite.suites.map(suite => suite.title).join(', ')}`
+	);
 }

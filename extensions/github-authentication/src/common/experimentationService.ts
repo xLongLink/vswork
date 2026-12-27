@@ -11,7 +11,10 @@ export class ExperimentationTelemetry implements IExperimentationTelemetry {
 	private sharedProperties: Record<string, string> = {};
 	private experimentationServicePromise: Promise<IExperimentationService> | undefined;
 
-	constructor(private readonly context: vscode.ExtensionContext, private baseReporter: TelemetryReporter) { }
+	constructor(
+		private readonly context: vscode.ExtensionContext,
+		private baseReporter: TelemetryReporter
+	) {}
 
 	private async createExperimentationService(): Promise<IExperimentationService> {
 		let targetPopulation: TargetPopulation;
@@ -53,20 +56,16 @@ export class ExperimentationTelemetry implements IExperimentationTelemetry {
 			eventName,
 			{
 				...this.sharedProperties,
-				...properties,
+				...properties
 			},
-			measurements,
+			measurements
 		);
 	}
 
 	/**
 	 * @returns A promise that you shouldn't need to await because this is just telemetry.
 	 */
-	async sendTelemetryErrorEvent(
-		eventName: string,
-		properties?: Record<string, string>,
-		_measurements?: Record<string, number>
-	) {
+	async sendTelemetryErrorEvent(eventName: string, properties?: Record<string, string>, _measurements?: Record<string, number>) {
 		if (!this.experimentationServicePromise) {
 			this.experimentationServicePromise = this.createExperimentationService();
 		}
@@ -74,7 +73,7 @@ export class ExperimentationTelemetry implements IExperimentationTelemetry {
 
 		this.baseReporter.sendTelemetryErrorEvent(eventName, {
 			...this.sharedProperties,
-			...properties,
+			...properties
 		});
 	}
 

@@ -71,10 +71,7 @@ export interface IObjectCollectionBufferEntry<T extends ObjectCollectionBufferPr
 	setRaw(data: ArrayLike<number>): void;
 }
 
-export function createObjectCollectionBuffer<T extends ObjectCollectionBufferPropertySpec[]>(
-	propertySpecs: T,
-	capacity: number
-): IObjectCollectionBuffer<T> {
+export function createObjectCollectionBuffer<T extends ObjectCollectionBufferPropertySpec[]>(propertySpecs: T, capacity: number): IObjectCollectionBuffer<T> {
 	return new ObjectCollectionBuffer<T>(propertySpecs, capacity);
 }
 
@@ -93,7 +90,9 @@ class ObjectCollectionBuffer<T extends ObjectCollectionBufferPropertySpec[]> ext
 	}
 
 	private _dirtyTracker = new BufferDirtyTracker();
-	get dirtyTracker(): IBufferDirtyTrackerReader { return this._dirtyTracker; }
+	get dirtyTracker(): IBufferDirtyTrackerReader {
+		return this._dirtyTracker;
+	}
 
 	private readonly _propertySpecsMap: Map<string, ObjectCollectionBufferPropertySpec & { offset: number }> = new Map();
 	private readonly _entrySize: number;
@@ -133,22 +132,27 @@ class ObjectCollectionBuffer<T extends ObjectCollectionBufferPropertySpec[]> ext
 		const removeFromEntries = this._entries.push(value);
 		const listeners: IDisposable[] = [];
 		listeners.push(Event.forward(value.onDidChange, this._onDidChange));
-		listeners.push(value.onWillDispose(() => {
-			const deletedEntryIndex = value.i;
-			removeFromEntries();
+		listeners.push(
+			value.onWillDispose(() => {
+				const deletedEntryIndex = value.i;
+				removeFromEntries();
 
-			// Shift all entries after the deleted entry to the left
-			this.view.set(this.view.subarray(deletedEntryIndex * this._entrySize + 2, this._entries.size * this._entrySize + 2), deletedEntryIndex * this._entrySize);
+				// Shift all entries after the deleted entry to the left
+				this.view.set(
+					this.view.subarray(deletedEntryIndex * this._entrySize + 2, this._entries.size * this._entrySize + 2),
+					deletedEntryIndex * this._entrySize
+				);
 
-			// Update entries to reflect the new i
-			for (const entry of this._entries) {
-				if (entry.i > deletedEntryIndex) {
-					entry.i--;
+				// Update entries to reflect the new i
+				for (const entry of this._entries) {
+					if (entry.i > deletedEntryIndex) {
+						entry.i--;
+					}
 				}
-			}
-			this._dirtyTracker.flag(deletedEntryIndex, (this._entries.size - deletedEntryIndex) * this._entrySize);
-			dispose(listeners);
-		}));
+				this._dirtyTracker.flag(deletedEntryIndex, (this._entries.size - deletedEntryIndex) * this._entrySize);
+				dispose(listeners);
+			})
+		);
 		return value;
 	}
 
@@ -162,7 +166,6 @@ class ObjectCollectionBuffer<T extends ObjectCollectionBufferPropertySpec[]> ext
 }
 
 class ObjectCollectionBufferEntry<T extends ObjectCollectionBufferPropertySpec[]> extends Disposable implements IObjectCollectionBufferEntry<T> {
-
 	private readonly _onDidChange = this._register(new Emitter<void>());
 	readonly onDidChange = this._onDidChange.event;
 	private readonly _onWillDispose = this._register(new Emitter<void>());
@@ -173,7 +176,7 @@ class ObjectCollectionBufferEntry<T extends ObjectCollectionBufferPropertySpec[]
 		private _propertySpecsMap: Map<string, ObjectCollectionBufferPropertySpec & { offset: number }>,
 		private _dirtyTracker: BufferDirtyTracker,
 		public i: number,
-		data: ObjectCollectionPropertyValues<T>,
+		data: ObjectCollectionPropertyValues<T>
 	) {
 		super();
 		for (const propertySpec of this._propertySpecsMap.values()) {

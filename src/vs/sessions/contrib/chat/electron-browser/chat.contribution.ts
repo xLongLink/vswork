@@ -12,7 +12,13 @@ import { isEqual } from '../../../../base/common/resources.js';
 import { localize } from '../../../../nls.js';
 import { parseOpenSessionLinkUri } from '../../../../platform/agentHost/common/openSessionLink.js';
 import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { Extensions as WorkbenchExtensions, IWorkbenchContribution, IWorkbenchContributionsRegistry, registerWorkbenchContribution2, WorkbenchPhase } from '../../../../workbench/common/contributions.js';
+import {
+	Extensions as WorkbenchExtensions,
+	IWorkbenchContribution,
+	IWorkbenchContributionsRegistry,
+	registerWorkbenchContribution2,
+	WorkbenchPhase
+} from '../../../../workbench/common/contributions.js';
 import { Registry } from '../../../../platform/registry/common/platform.js';
 import { ISessionsManagementService } from '../../../../workbench/contrib/sessions/common/sessionsManagement.js';
 import { ISessionsService } from '../../../../workbench/contrib/sessions/browser/sessionsService.js';
@@ -28,10 +34,19 @@ import { AgentsWindowOpenSource, IAgentsWindowDraft, isAgentsWindowDraft, isAgen
 import { IStorageService } from '../../../../platform/storage/common/storage.js';
 import { ITelemetryService } from '../../../../platform/telemetry/common/telemetry.js';
 import { AgentsWindowUsage } from '../../../../workbench/contrib/chat/common/agentsWindowUsage.js';
-import { ISessionsWindowOpenContext, ISessionsWindowOpenViewState, SessionsWindowOpenTelemetry, SessionsWindowSessionStartTelemetry } from '../../sessions/browser/sessionsWindowOpenTelemetry.js';
+import {
+	ISessionsWindowOpenContext,
+	ISessionsWindowOpenViewState,
+	SessionsWindowOpenTelemetry,
+	SessionsWindowSessionStartTelemetry
+} from '../../sessions/browser/sessionsWindowOpenTelemetry.js';
 import { getNonArchivedSessionListCount } from '../../../../workbench/contrib/sessions/common/sessionsTelemetry.js';
 import { INewSessionComposerService, NewSessionWorkspacePreselectionSource } from '../../../../workbench/contrib/sessions/browser/newSessionComposerService.js';
-import { getAgentsWindowWorkspaceArgumentKind, getAgentsWindowWorkspaceArgumentRemoteKind, resolveAgentsWindowFolderIntent } from '../browser/agentsWindowOpenIntent.js';
+import {
+	getAgentsWindowWorkspaceArgumentKind,
+	getAgentsWindowWorkspaceArgumentRemoteKind,
+	resolveAgentsWindowFolderIntent
+} from '../browser/agentsWindowOpenIntent.js';
 import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
 import { AgentsWindowWorkspaceHandoff, IAgentsWindowWorkspaceFolders } from '../browser/agentsWindowWorkspaceHandoff.js';
 import { SessionsWorkspaceSelectionTelemetry } from '../../sessions/browser/sessionsWorkspaceSelectionTelemetry.js';
@@ -53,28 +68,37 @@ export class AgentsWindowRequestActivity extends Disposable implements IWorkbenc
 		@IChatService chatService: IChatService,
 		@INativeHostService nativeHostService: INativeHostService,
 		@ILifecycleService lifecycleService: ILifecycleService,
-		@ILogService logService: ILogService,
+		@ILogService logService: ILogService
 	) {
 		super();
 		const updates = new Sequencer();
 		let pending = Promise.resolve();
-		this._register(chatService.onDidAcceptRequest(event => {
-			if (isAgentHostTarget(getChatSessionType(event.chatSessionResource))) {
-				pending = updates.queue(() => nativeHostService.updateAgentHostEditorState({
-					kind: 'request', resource: event.chatSessionResource.toJSON(), isNewSession: event.isNewSession,
-				}));
-				void pending.catch(error => logService.error('[AgentsWindowRequestActivity] Failed to update request origin', error));
-			}
-		}));
-		this._register(lifecycleService.onWillShutdown(event => event.join(pending, {
-			id: AgentsWindowRequestActivity.ID,
-			label: localize('savingAgentsWindowRequestActivity', "Saving Agent Host request activity"),
-		})));
+		this._register(
+			chatService.onDidAcceptRequest(event => {
+				if (isAgentHostTarget(getChatSessionType(event.chatSessionResource))) {
+					pending = updates.queue(() =>
+						nativeHostService.updateAgentHostEditorState({
+							kind: 'request',
+							resource: event.chatSessionResource.toJSON(),
+							isNewSession: event.isNewSession
+						})
+					);
+					void pending.catch(error => logService.error('[AgentsWindowRequestActivity] Failed to update request origin', error));
+				}
+			})
+		);
+		this._register(
+			lifecycleService.onWillShutdown(event =>
+				event.join(pending, {
+					id: AgentsWindowRequestActivity.ID,
+					label: localize('savingAgentsWindowRequestActivity', 'Saving Agent Host request activity')
+				})
+			)
+		);
 	}
 }
 
 export class SelectAgentsFolderContribution extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'sessions.selectAgentsFolder';
 	private readonly _windowOpenTelemetry = this._register(new MutableDisposable<SessionsWindowOpenTelemetry>());
 	private readonly _workspaceSelectionTelemetry = this._register(new MutableDisposable<SessionsWorkspaceSelectionTelemetry>());
@@ -96,11 +120,16 @@ export class SelectAgentsFolderContribution extends Disposable implements IWorkb
 		@INewSessionComposerService private readonly newSessionComposerService: INewSessionComposerService,
 		@IConfigurationService private readonly configurationService: IConfigurationService,
 		@INotificationService private readonly notificationService: INotificationService,
-		@IInstantiationService private readonly instantiationService: IInstantiationService,
+		@IInstantiationService private readonly instantiationService: IInstantiationService
 	) {
 		super();
 		// Session providers register in contributions instantiated after restore.
-		this._workspaceHandoff = this._register(instantiationService.createInstance(AgentsWindowWorkspaceHandoff, Registry.as<IWorkbenchContributionsRegistry>(WorkbenchExtensions.Workbench).whenRestored));
+		this._workspaceHandoff = this._register(
+			instantiationService.createInstance(
+				AgentsWindowWorkspaceHandoff,
+				Registry.as<IWorkbenchContributionsRegistry>(WorkbenchExtensions.Workbench).whenRestored
+			)
+		);
 		this._invitationOnboarding = this._register(instantiationService.createInstance(AgentsWindowInvitationOnboarding));
 		const handleSelectAgentsFolder = (_: unknown, ...args: unknown[]) => {
 			this._workspaceHandoff.cancel();
@@ -117,31 +146,52 @@ export class SelectAgentsFolderContribution extends Disposable implements IWorkb
 			const draftPayload = showNewSession || source === AgentsWindowOpenSource.Link ? args[4] : undefined;
 			if (draftPayload !== undefined && !isAgentsWindowDraft(draftPayload)) {
 				this.logService.error('[AgentsHandoff] Invalid draft payload');
-				this.notificationService.warn(localize('agentsHandoff.invalidDraft', "The draft could not be copied. Your prompt and attachments are still in the editor."));
+				this.notificationService.warn(
+					localize('agentsHandoff.invalidDraft', 'The draft could not be copied. Your prompt and attachments are still in the editor.')
+				);
 				return;
 			}
 			const draft = draftPayload;
 			const noWorkspace = source === AgentsWindowOpenSource.Link && draft !== undefined && workspaceUri === undefined;
-			this.logService.info(`[AgentsHandoff] IPC received: folderUri=${workspaceUri?.toString() ?? '(none)'} sessionResource=${sessionResource?.toString() ?? '(none)'}`);
+			this.logService.info(
+				`[AgentsHandoff] IPC received: folderUri=${workspaceUri?.toString() ?? '(none)'} sessionResource=${sessionResource?.toString() ?? '(none)'}`
+			);
 			const telemetry = this._startWindowOpenTelemetry(source, {
 				workspaceArgumentKind: getAgentsWindowWorkspaceArgumentKind(workspaceUri),
 				workspaceArgumentRemoteKind: getAgentsWindowWorkspaceArgumentRemoteKind(workspaceUri),
 				hasSessionArgument: sessionResource !== undefined,
-				workspaceArgumentIsDefault,
+				workspaceArgumentIsDefault
 			});
 
 			// A remote window's session has another resource once this window opens it from its remote agent host.
 			let openedRemoteSession: URI | undefined;
 			const handoff = async () => {
-				openedRemoteSession = await this._handleOpenIntentAndCaptureInitialState(workspaceUri, sessionResource, workspaceArgumentIsDefault, cancellation.token, telemetry, draft, noWorkspace, showNewSession, revealRemoteAuthority, workspace);
+				openedRemoteSession = await this._handleOpenIntentAndCaptureInitialState(
+					workspaceUri,
+					sessionResource,
+					workspaceArgumentIsDefault,
+					cancellation.token,
+					telemetry,
+					draft,
+					noWorkspace,
+					showNewSession,
+					revealRemoteAuthority,
+					workspace
+				);
 			};
-			const opening = onboardingSessionResource && (!sessionResource || isEqual(onboardingSessionResource, sessionResource))
-				? this._invitationOnboarding.runWithHandoff(handoff, async () => {
-					const target = openedRemoteSession ?? onboardingSessionResource;
-					const available = await this.waitForSessionAvailable(target, cancellation.token);
-					return available ? this.getSessionForResource(target) : undefined;
-				}, cancellation.token, sessionResource !== undefined)
-				: handoff();
+			const opening =
+				onboardingSessionResource && (!sessionResource || isEqual(onboardingSessionResource, sessionResource))
+					? this._invitationOnboarding.runWithHandoff(
+							handoff,
+							async () => {
+								const target = openedRemoteSession ?? onboardingSessionResource;
+								const available = await this.waitForSessionAvailable(target, cancellation.token);
+								return available ? this.getSessionForResource(target) : undefined;
+							},
+							cancellation.token,
+							sessionResource !== undefined
+						)
+					: handoff();
 			opening.catch(err => this.logService.error('[AgentsHandoff] handleOpenIntent failed', err));
 		};
 		ipcRenderer.on('vscode:selectAgentsFolder', handleSelectAgentsFolder);
@@ -167,7 +217,7 @@ export class SelectAgentsFolderContribution extends Disposable implements IWorkb
 			() => getNonArchivedSessionListCount(this.sessionsManagementService.getSessions()),
 			this.telemetryService,
 			this.lifecycleService,
-			this.storageService,
+			this.storageService
 		);
 		if (!context.hasSessionArgument) {
 			this._workspaceSelectionTelemetry.value = this.instantiationService.createInstance(SessionsWorkspaceSelectionTelemetry, source, context);
@@ -193,9 +243,31 @@ export class SelectAgentsFolderContribution extends Disposable implements IWorkb
 		return { ...(file ? { file: URI.revive(file) } : {}), folders: folders.map(folder => URI.revive(folder)) };
 	}
 
-	private async _handleOpenIntentAndCaptureInitialState(workspaceUri: URI | undefined, sessionResource: URI | undefined, isDefault: boolean, token: CancellationToken, telemetry: SessionsWindowOpenTelemetry | undefined, draft?: IAgentsWindowDraft, noWorkspace = false, showNewSession = false, revealRemoteAuthority?: string, workspace?: IAgentsWindowWorkspaceFolders): Promise<URI | undefined> {
+	private async _handleOpenIntentAndCaptureInitialState(
+		workspaceUri: URI | undefined,
+		sessionResource: URI | undefined,
+		isDefault: boolean,
+		token: CancellationToken,
+		telemetry: SessionsWindowOpenTelemetry | undefined,
+		draft?: IAgentsWindowDraft,
+		noWorkspace = false,
+		showNewSession = false,
+		revealRemoteAuthority?: string,
+		workspace?: IAgentsWindowWorkspaceFolders
+	): Promise<URI | undefined> {
 		try {
-			return await this.handleOpenIntent(workspaceUri, sessionResource, isDefault, token, telemetry, draft, noWorkspace, showNewSession, revealRemoteAuthority, workspace);
+			return await this.handleOpenIntent(
+				workspaceUri,
+				sessionResource,
+				isDefault,
+				token,
+				telemetry,
+				draft,
+				noWorkspace,
+				showNewSession,
+				revealRemoteAuthority,
+				workspace
+			);
 		} catch (error) {
 			telemetry?.recordWorkspaceHandoffState('error');
 			throw error;
@@ -211,24 +283,35 @@ export class SelectAgentsFolderContribution extends Disposable implements IWorkb
 			return {
 				workspacePreselected: undefined,
 				workspacePreselectionSource: undefined,
-				viewKind: 'createdSession',
+				viewKind: 'createdSession'
 			};
 		}
 		const composer = this.newSessionComposerService.activeComposer.get();
 		const composerSource = composer?.workspacePreselectionSource;
-		const workspacePreselected = activeSession?.workspace.get() !== undefined
-			|| (composerSource !== undefined && composerSource !== NewSessionWorkspacePreselectionSource.None);
+		const workspacePreselected =
+			activeSession?.workspace.get() !== undefined || (composerSource !== undefined && composerSource !== NewSessionWorkspacePreselectionSource.None);
 		return {
 			workspacePreselected,
-			workspacePreselectionSource: composerSource
-				?? (workspacePreselected ? NewSessionWorkspacePreselectionSource.Unknown : NewSessionWorkspacePreselectionSource.None),
+			workspacePreselectionSource:
+				composerSource ?? (workspacePreselected ? NewSessionWorkspacePreselectionSource.Unknown : NewSessionWorkspacePreselectionSource.None),
 			viewKind: composer ? 'newSession' : 'noComposer',
-			workspaceSelection: composer?.workspaceSelection,
+			workspaceSelection: composer?.workspaceSelection
 		};
 	}
 
 	/** Returns the resource of a remote window's session once this window opened it. */
-	private async handleOpenIntent(workspaceUri: URI | undefined, sessionResource: URI | undefined, isDefault: boolean, token: CancellationToken, telemetry: SessionsWindowOpenTelemetry | undefined, draft?: IAgentsWindowDraft, noWorkspace = false, showNewSession = false, revealRemoteAuthority?: string, workspace?: IAgentsWindowWorkspaceFolders): Promise<URI | undefined> {
+	private async handleOpenIntent(
+		workspaceUri: URI | undefined,
+		sessionResource: URI | undefined,
+		isDefault: boolean,
+		token: CancellationToken,
+		telemetry: SessionsWindowOpenTelemetry | undefined,
+		draft?: IAgentsWindowDraft,
+		noWorkspace = false,
+		showNewSession = false,
+		revealRemoteAuthority?: string,
+		workspace?: IAgentsWindowWorkspaceFolders
+	): Promise<URI | undefined> {
 		const resolved = resolveAgentsWindowFolderIntent(workspaceUri, this.configurationService);
 		// Opening an existing session establishes its own workspace context, so
 		// the folder selection is only needed for the folder-only handoff (no
@@ -240,7 +323,7 @@ export class SelectAgentsFolderContribution extends Disposable implements IWorkb
 			if (result !== 'unsupported' || token.isCancellationRequested || (!resolved.folderUri && !resolved.remote?.folder)) {
 				return result === 'unsupported' ? undefined : result;
 			}
-			this.logService.info('[AgentsHandoff] remote session unsupported; falling back to its window\'s folder');
+			this.logService.info(`[AgentsHandoff] remote session unsupported; falling back to its window's folder`);
 		}
 		const folderUri = resolved.folderUri ?? (draft ? workspaceUri : undefined);
 		if (showNewSession && !folderUri && !draft && !resolved.remote) {
@@ -255,9 +338,19 @@ export class SelectAgentsFolderContribution extends Disposable implements IWorkb
 			if (showNewSession) {
 				this.newSessionComposerService.notifyUserNavigation();
 			}
-			await this._workspaceHandoff.selectWorkspace({
-				folderUri, ...(resolved.remote ? { remote: resolved.remote } : {}), ...(workspace && folderUri ? { workspace } : {}), preferDevContainer: resolved.preferDevContainer, isDefault, draft, noWorkspace, revealNewSession: showNewSession,
-			}, state => telemetry?.recordWorkspaceHandoffState(state));
+			await this._workspaceHandoff.selectWorkspace(
+				{
+					folderUri,
+					...(resolved.remote ? { remote: resolved.remote } : {}),
+					...(workspace && folderUri ? { workspace } : {}),
+					preferDevContainer: resolved.preferDevContainer,
+					isDefault,
+					draft,
+					noWorkspace,
+					revealNewSession: showNewSession
+				},
+				state => telemetry?.recordWorkspaceHandoffState(state)
+			);
 		}
 		return undefined;
 	}
@@ -322,8 +415,7 @@ export class SelectAgentsFolderContribution extends Disposable implements IWorkb
 	}
 
 	private getSessionForResource(chatResource: URI): ISession | undefined {
-		return this.sessionsManagementService.getSessionForChatResource(chatResource)?.session
-			?? this.sessionsManagementService.getSession(chatResource);
+		return this.sessionsManagementService.getSessionForChatResource(chatResource)?.session ?? this.sessionsManagementService.getSession(chatResource);
 	}
 
 	private async waitForSessionAvailable(sessionResource: URI, token: CancellationToken, timeoutMs = 15_000): Promise<boolean> {
@@ -343,19 +435,24 @@ export class SelectAgentsFolderContribution extends Disposable implements IWorkb
 			};
 			const timer = setTimeout(() => done(!!this.getSessionForResource(sessionResource)), timeoutMs);
 			store.add({ dispose: () => clearTimeout(timer) });
-			store.add(this.sessionsManagementService.onDidChangeSessions(() => {
-				if (this.getSessionForResource(sessionResource)) {
-					done(true);
-				}
-			}));
+			store.add(
+				this.sessionsManagementService.onDidChangeSessions(() => {
+					if (this.getSessionForResource(sessionResource)) {
+						done(true);
+					}
+				})
+			);
 			store.add(token.onCancellationRequested(() => done(false)));
 		});
 	}
-
 }
 
 registerWorkbenchContribution2(SelectAgentsFolderContribution.ID, SelectAgentsFolderContribution, WorkbenchPhase.BlockStartup);
 registerWorkbenchContribution2(AgentsWindowRequestActivity.ID, AgentsWindowRequestActivity, WorkbenchPhase.BlockStartup);
-registerWorkbenchContribution2(SessionsCopilotConfigSlashSubmitHandlerContribution.ID, SessionsCopilotConfigSlashSubmitHandlerContribution, WorkbenchPhase.AfterRestored);
+registerWorkbenchContribution2(
+	SessionsCopilotConfigSlashSubmitHandlerContribution.ID,
+	SessionsCopilotConfigSlashSubmitHandlerContribution,
+	WorkbenchPhase.AfterRestored
+);
 // Desktop only: in browsers, capturing the window asks the user to pick a screen.
 registerWorkbenchContribution2(ScreenshotWindowToolContribution.ID, ScreenshotWindowToolContribution, WorkbenchPhase.Eventually);

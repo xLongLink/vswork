@@ -23,8 +23,7 @@ export function isAgentWorktreeBranch(branch: string, worktree: URI, repositoryR
 	if (isUnprefixedAgentWorktreeBranch(branch)) {
 		return true;
 	}
-	return isEqual(getRepositoryRootFromWorktree(worktree), repositoryRoot)
-		&& branch.endsWith(`${AGENT_BRANCH_PREFIX}${resourceBasename(worktree)}`);
+	return isEqual(getRepositoryRootFromWorktree(worktree), repositoryRoot) && branch.endsWith(`${AGENT_BRANCH_PREFIX}${resourceBasename(worktree)}`);
 }
 
 /**

@@ -39,7 +39,22 @@ import { AccessibilityCommandId } from '../../../accessibility/common/accessibil
 import { ISessionsService } from '../sessionsService.js';
 import { ISession } from '../../../../services/sessions/common/session.js';
 import { ISessionsManagementService } from '../../common/sessionsManagement.js';
-import { getSessionComparisonAttemptLabel, getSessionComparisonHarnessConfigurationLabel, ISessionComparison, ISessionComparisonAttemptVerdict, ISessionComparisonParticipant, ISessionComparisonRationale, ISessionComparisonService, ISessionComparisonSynthesisPlan, ISessionComparisonVerdict, SESSION_COMPARISON_SYNTHESIS_INSTRUCTIONS_MAX_LENGTH, SessionComparisonParticipantRole, SessionComparisonValidationEvidence, SessionComparisonValidationSource, SessionComparisonValidationState } from '../../common/sessionComparison.js';
+import {
+	getSessionComparisonAttemptLabel,
+	getSessionComparisonHarnessConfigurationLabel,
+	ISessionComparison,
+	ISessionComparisonAttemptVerdict,
+	ISessionComparisonParticipant,
+	ISessionComparisonRationale,
+	ISessionComparisonService,
+	ISessionComparisonSynthesisPlan,
+	ISessionComparisonVerdict,
+	SESSION_COMPARISON_SYNTHESIS_INSTRUCTIONS_MAX_LENGTH,
+	SessionComparisonParticipantRole,
+	SessionComparisonValidationEvidence,
+	SessionComparisonValidationSource,
+	SessionComparisonValidationState
+} from '../../common/sessionComparison.js';
 
 export const SessionComparisonResultFocused = new RawContextKey<boolean>('sessionComparisonResultFocused', false);
 
@@ -72,7 +87,6 @@ interface IScorecardRow {
  * time, and tokens, recommended first. A row expands to the Judge's reasoning for that attempt.
  */
 export class SessionComparisonResult extends Disposable {
-
 	readonly domNode = dom.$('.session-comparison-result');
 	private readonly renderStore = this._register(new DisposableStore());
 	private readonly hoverLifecycleOptions = { groupId: generateUuid() };
@@ -97,7 +111,7 @@ export class SessionComparisonResult extends Disposable {
 		@IConfigurationService private readonly configurationService: IConfigurationService,
 		@IKeybindingService private readonly keybindingService: IKeybindingService,
 		@IHoverService private readonly hoverService: IHoverService,
-		@IContextKeyService contextKeyService: IContextKeyService,
+		@IContextKeyService contextKeyService: IContextKeyService
 	) {
 		super();
 		this.domNode.hidden = true;
@@ -109,24 +123,30 @@ export class SessionComparisonResult extends Disposable {
 		this._register(focusTracker.onDidFocus(() => focusContext.set(true)));
 		this._register(focusTracker.onDidBlur(() => focusContext.set(false)));
 		this._register(toDisposable(() => focusContext.reset()));
-		this._register(this.configurationService.onDidChangeConfiguration(event => {
-			if (event.affectsConfiguration(AccessibilityVerbositySettingId.SessionsChat)) {
-				this.updateAriaLabel();
-			}
-		}));
+		this._register(
+			this.configurationService.onDidChangeConfiguration(event => {
+				if (event.affectsConfiguration(AccessibilityVerbositySettingId.SessionsChat)) {
+					this.updateAriaLabel();
+				}
+			})
+		);
 
-		this._register(autorun(reader => {
-			const session = currentSession.read(reader);
-			const comparison = session
-				? this.comparisonService.comparisons.read(reader).find(candidate => isJudgeSession(candidate, session, currentChat?.read(reader)))
-				: undefined;
-			if (comparison?.id === this.renderedComparisonId
-				&& comparison?.verdict === this.renderedVerdict
-				&& comparison?.participants === this.renderedParticipants) {
-				return;
-			}
-			this.render(comparison?.verdict ? comparison : undefined);
-		}));
+		this._register(
+			autorun(reader => {
+				const session = currentSession.read(reader);
+				const comparison = session
+					? this.comparisonService.comparisons.read(reader).find(candidate => isJudgeSession(candidate, session, currentChat?.read(reader)))
+					: undefined;
+				if (
+					comparison?.id === this.renderedComparisonId &&
+					comparison?.verdict === this.renderedVerdict &&
+					comparison?.participants === this.renderedParticipants
+				) {
+					return;
+				}
+				this.render(comparison?.verdict ? comparison : undefined);
+			})
+		);
 	}
 
 	layout(availableWidth: number): void {
@@ -164,24 +184,29 @@ export class SessionComparisonResult extends Disposable {
 
 		const winnerNumber = attempts.indexOf(winner) + 1;
 		const winnerLabel = getSessionComparisonAttemptLabel(winner, winnerNumber);
-		this.winnerTitle = localize('sessionComparisonResult.winner', "{0} won", winnerLabel);
+		this.winnerTitle = localize('sessionComparisonResult.winner', '{0} won', winnerLabel);
 		this.updateAriaLabel();
 		this.renderHeader(comparison, verdict, attempts, winner, winnerNumber);
-		this.renderScorecard({
-			comparison,
-			verdict,
-			attempts,
-			maxElapsedMs: Math.max(0, ...attempts.map(attempt => attempt.completion?.elapsedMs ?? 0)),
-			maxTokenCount: Math.max(0, ...attempts.map(attempt => attempt.completion?.tokenCount ?? 0)),
-			timeWinnerIds: getMetricWinnerIds(attempts, attempt => attempt.completion?.elapsedMs),
-			tokenWinnerIds: getMetricWinnerIds(attempts, attempt => attempt.completion?.tokenCountIsComplete === false ? undefined : attempt.completion?.tokenCount),
-			showAgent: new Set(attempts.map(attempt => attempt.harness.label)).size > 1,
-			uniformValidationNote: getUniformValidationNote(verdict),
-		}, winner);
+		this.renderScorecard(
+			{
+				comparison,
+				verdict,
+				attempts,
+				maxElapsedMs: Math.max(0, ...attempts.map(attempt => attempt.completion?.elapsedMs ?? 0)),
+				maxTokenCount: Math.max(0, ...attempts.map(attempt => attempt.completion?.tokenCount ?? 0)),
+				timeWinnerIds: getMetricWinnerIds(attempts, attempt => attempt.completion?.elapsedMs),
+				tokenWinnerIds: getMetricWinnerIds(attempts, attempt =>
+					attempt.completion?.tokenCountIsComplete === false ? undefined : attempt.completion?.tokenCount
+				),
+				showAgent: new Set(attempts.map(attempt => attempt.harness.label)).size > 1,
+				uniformValidationNote: getUniformValidationNote(verdict)
+			},
+			winner
+		);
 
 		if (this.announcedComparisonId !== comparison.id) {
 			this.announcedComparisonId = comparison.id;
-			status(localize('sessionComparisonResult.ready', "{0} won. Comparison result ready.", winnerLabel));
+			status(localize('sessionComparisonResult.ready', '{0} won. Comparison result ready.', winnerLabel));
 		}
 		this.onDidChangeLayout();
 	}
@@ -196,18 +221,32 @@ export class SessionComparisonResult extends Disposable {
 		const accessibleViewKeybinding = this.configurationService.getValue<boolean>(AccessibilityVerbositySettingId.SessionsChat)
 			? this.keybindingService.lookupKeybinding(AccessibilityCommandId.OpenAccessibleView)?.getAriaLabel()
 			: undefined;
-		this.domNode.setAttribute('aria-label', accessibleViewKeybinding
-			? localize('sessionComparisonResult.ariaLabelWithAccessibleViewHint', "{0}. Use {1} to open the comparison result in the Accessible View.", this.winnerTitle, accessibleViewKeybinding)
-			: this.winnerTitle);
+		this.domNode.setAttribute(
+			'aria-label',
+			accessibleViewKeybinding
+				? localize(
+						'sessionComparisonResult.ariaLabelWithAccessibleViewHint',
+						'{0}. Use {1} to open the comparison result in the Accessible View.',
+						this.winnerTitle,
+						accessibleViewKeybinding
+					)
+				: this.winnerTitle
+		);
 	}
 
-	private renderHeader(comparison: ISessionComparison, verdict: ISessionComparisonVerdict, attempts: readonly ISessionComparisonParticipant[], winner: ISessionComparisonParticipant, winnerNumber: number): void {
+	private renderHeader(
+		comparison: ISessionComparison,
+		verdict: ISessionComparisonVerdict,
+		attempts: readonly ISessionComparisonParticipant[],
+		winner: ISessionComparisonParticipant,
+		winnerNumber: number
+	): void {
 		const header = dom.append(this.domNode, dom.$('.session-comparison-result-header'));
 		const heading = dom.append(header, dom.$('.session-comparison-result-heading'));
 		const title = dom.append(heading, dom.$('h2.session-comparison-result-title'));
 		title.id = this.titleId;
 		const modelLabel = getAttemptModelLabel(winner);
-		const titleText = localize('sessionComparisonResult.winnerModel', "{0} won", modelLabel);
+		const titleText = localize('sessionComparisonResult.winnerModel', '{0} won', modelLabel);
 		const text = dom.append(title, dom.$('span.session-comparison-result-title-text'));
 		const modelOffset = titleText.indexOf(modelLabel);
 		if (modelOffset >= 0) {
@@ -221,51 +260,71 @@ export class SessionComparisonResult extends Disposable {
 
 		const actions = dom.append(header, dom.$('.session-comparison-result-actions'));
 		actions.setAttribute('role', 'group');
-		actions.setAttribute('aria-label', localize('sessionComparisonResult.actionsAriaLabel', "Comparison result actions"));
+		actions.setAttribute('aria-label', localize('sessionComparisonResult.actionsAriaLabel', 'Comparison result actions'));
 		this.renderOpenAction(actions, comparison, attempts, winner, winnerNumber);
 		this.renderSynthesizeAction(actions, comparison);
 	}
 
-	private renderOpenAction(container: HTMLElement, comparison: ISessionComparison, attempts: readonly ISessionComparisonParticipant[], winner: ISessionComparisonParticipant, winnerNumber: number): void {
+	private renderOpenAction(
+		container: HTMLElement,
+		comparison: ISessionComparison,
+		attempts: readonly ISessionComparisonParticipant[],
+		winner: ISessionComparisonParticipant,
+		winnerNumber: number
+	): void {
 		if (!winner.sessionResource) {
 			return;
 		}
-		const ariaLabel = localize('sessionComparisonResult.openWinnerAriaLabel', "Open the winning attempt, {0}", getSessionComparisonAttemptLabel(winner, winnerNumber));
+		const ariaLabel = localize(
+			'sessionComparisonResult.openWinnerAriaLabel',
+			'Open the winning attempt, {0}',
+			getSessionComparisonAttemptLabel(winner, winnerNumber)
+		);
 		const otherAttempts = attempts.filter(attempt => attempt !== winner && !!attempt.sessionResource);
 		let open: IButton;
 		if (otherAttempts.length > 0) {
-			const dropdown = this.renderStore.add(new ButtonWithDropdown(container, {
-				...defaultButtonStyles,
-				secondary: true,
-				small: true,
-				ariaLabel,
-				contextMenuProvider: this.contextMenuService,
-				actions: otherAttempts.map(attempt => toAction({
-					id: `sessionComparisonResult.openAttempt.${attempt.id}`,
-					label: localize('sessionComparisonResult.openAttempt', "Open {0}", getSessionComparisonAttemptLabel(attempt, attempts.indexOf(attempt) + 1)),
-					run: () => this.focusAttempt(comparison, attempt),
-				})),
-				addPrimaryActionToDropdown: false,
-			}));
-			const openAnotherLabel = localize('sessionComparisonResult.openAnotherAttempt', "Open another attempt");
+			const dropdown = this.renderStore.add(
+				new ButtonWithDropdown(container, {
+					...defaultButtonStyles,
+					secondary: true,
+					small: true,
+					ariaLabel,
+					contextMenuProvider: this.contextMenuService,
+					actions: otherAttempts.map(attempt =>
+						toAction({
+							id: `sessionComparisonResult.openAttempt.${attempt.id}`,
+							label: localize(
+								'sessionComparisonResult.openAttempt',
+								'Open {0}',
+								getSessionComparisonAttemptLabel(attempt, attempts.indexOf(attempt) + 1)
+							),
+							run: () => this.focusAttempt(comparison, attempt)
+						})
+					),
+					addPrimaryActionToDropdown: false
+				})
+			);
+			const openAnotherLabel = localize('sessionComparisonResult.openAnotherAttempt', 'Open another attempt');
 			dropdown.dropdownButton.setAriaLabel(openAnotherLabel);
 			dropdown.dropdownButton.setTitle(openAnotherLabel);
 			open = dropdown;
 		} else {
 			open = this.renderStore.add(new Button(container, { ...defaultButtonStyles, secondary: true, small: true, ariaLabel }));
 		}
-		open.label = localize('sessionComparisonResult.openWinner', "Open Attempt {0}", winnerNumber);
+		open.label = localize('sessionComparisonResult.openWinner', 'Open Attempt {0}', winnerNumber);
 		this.renderStore.add(open.onDidClick(() => this.focusAttempt(comparison, winner, open)));
 	}
 
 	private renderSynthesizeAction(container: HTMLElement, comparison: ISessionComparison): void {
 		if (comparison.participants.some(participant => participant.role === SessionComparisonParticipantRole.Synthesis)) {
-			const started = this.renderStore.add(new Button(container, {
-				...defaultButtonStyles,
-				small: true,
-				ariaLabel: localize('sessionComparisonResult.synthesisStartedAriaLabel', "Synthesis has started"),
-			}));
-			started.label = localize('sessionComparisonResult.synthesisStarted', "Synthesis Started");
+			const started = this.renderStore.add(
+				new Button(container, {
+					...defaultButtonStyles,
+					small: true,
+					ariaLabel: localize('sessionComparisonResult.synthesisStartedAriaLabel', 'Synthesis has started')
+				})
+			);
+			started.label = localize('sessionComparisonResult.synthesisStarted', 'Synthesis Started');
 			started.enabled = false;
 			return;
 		}
@@ -273,24 +332,28 @@ export class SessionComparisonResult extends Disposable {
 			return;
 		}
 		const instructions = this.renderSynthesisInstructions(comparison);
-		const customizeInstructions = this.renderStore.add(new Action(
-			'sessionComparison.additionalSynthesisInstructions',
-			localize('sessionComparisonResult.additionalInstructionsAction', "Additional Synthesis Instructions..."),
-			undefined,
-			true,
-			() => instructions.toggle(),
-		));
-		const synthesize = this.renderStore.add(new ButtonWithDropdown(container, {
-			...defaultButtonStyles,
-			small: true,
-			ariaLabel: localize('sessionComparisonResult.synthesizeAriaLabel', "Synthesize using the Judge recommendation"),
-			contextMenuProvider: this.contextMenuService,
-			actions: [customizeInstructions],
-			addPrimaryActionToDropdown: false,
-			dropdownLayer: 1,
-		}));
-		synthesize.label = localize('sessionComparisonResult.synthesize', "Synthesize");
-		synthesize.dropdownButton.setAriaLabel(localize('sessionComparisonResult.synthesisOptionsAriaLabel', "More synthesis options"));
+		const customizeInstructions = this.renderStore.add(
+			new Action(
+				'sessionComparison.additionalSynthesisInstructions',
+				localize('sessionComparisonResult.additionalInstructionsAction', 'Additional Synthesis Instructions...'),
+				undefined,
+				true,
+				() => instructions.toggle()
+			)
+		);
+		const synthesize = this.renderStore.add(
+			new ButtonWithDropdown(container, {
+				...defaultButtonStyles,
+				small: true,
+				ariaLabel: localize('sessionComparisonResult.synthesizeAriaLabel', 'Synthesize using the Judge recommendation'),
+				contextMenuProvider: this.contextMenuService,
+				actions: [customizeInstructions],
+				addPrimaryActionToDropdown: false,
+				dropdownLayer: 1
+			})
+		);
+		synthesize.label = localize('sessionComparisonResult.synthesize', 'Synthesize');
+		synthesize.dropdownButton.setAriaLabel(localize('sessionComparisonResult.synthesisOptionsAriaLabel', 'More synthesis options'));
 		this.renderStore.add(synthesize.onDidClick(() => this.synthesize(comparison, synthesize, createRecommendedSynthesisPlan(instructions.getValue()))));
 	}
 
@@ -298,12 +361,12 @@ export class SessionComparisonResult extends Disposable {
 		const scorecard = dom.append(this.domNode, dom.$('.session-comparison-scorecard'));
 		const columns = dom.append(scorecard, dom.$('.session-comparison-scorecard-columns'));
 		dom.append(columns, dom.$('span'));
-		dom.append(columns, dom.$('span')).textContent = localize('sessionComparisonResult.attempt', "Attempt");
-		dom.append(columns, dom.$('span')).textContent = localize('sessionComparisonResult.time', "Time");
-		dom.append(columns, dom.$('span')).textContent = localize('sessionComparisonResult.tokens', "Tokens");
+		dom.append(columns, dom.$('span')).textContent = localize('sessionComparisonResult.attempt', 'Attempt');
+		dom.append(columns, dom.$('span')).textContent = localize('sessionComparisonResult.time', 'Time');
+		dom.append(columns, dom.$('span')).textContent = localize('sessionComparisonResult.tokens', 'Tokens');
 
 		const list = dom.append(scorecard, dom.$('ul.session-comparison-scorecard-rows'));
-		list.setAttribute('aria-label', localize('sessionComparisonResult.attemptsAriaLabel', "Attempts, recommended first"));
+		list.setAttribute('aria-label', localize('sessionComparisonResult.attemptsAriaLabel', 'Attempts, recommended first'));
 		const rows = [winner, ...context.attempts.filter(attempt => attempt !== winner)].map(attempt => this.renderScorecardRow(list, context, attempt));
 		const setExpanded = (attemptId: string | undefined) => {
 			this.expandedAttemptId = attemptId;
@@ -315,33 +378,37 @@ export class SessionComparisonResult extends Disposable {
 			}
 		};
 		for (const row of rows) {
-			this.renderStore.add(dom.addDisposableListener(row.toggle, dom.EventType.CLICK, () => {
-				setExpanded(this.expandedAttemptId === row.attempt.id ? undefined : row.attempt.id);
-				this.onDidChangeLayout();
-			}));
+			this.renderStore.add(
+				dom.addDisposableListener(row.toggle, dom.EventType.CLICK, () => {
+					setExpanded(this.expandedAttemptId === row.attempt.id ? undefined : row.attempt.id);
+					this.onDidChangeLayout();
+				})
+			);
 		}
-		this.renderStore.add(dom.addDisposableListener(list, dom.EventType.KEY_DOWN, event => {
-			const toggles = rows.map(row => row.toggle);
-			const current = toggles.findIndex(toggle => toggle === dom.getActiveElement());
-			if (current < 0) {
-				return;
-			}
-			const keyboardEvent = new StandardKeyboardEvent(event);
-			let next: number | undefined;
-			if (keyboardEvent.equals(KeyCode.DownArrow)) {
-				next = Math.min(toggles.length - 1, current + 1);
-			} else if (keyboardEvent.equals(KeyCode.UpArrow)) {
-				next = Math.max(0, current - 1);
-			} else if (keyboardEvent.equals(KeyCode.Home)) {
-				next = 0;
-			} else if (keyboardEvent.equals(KeyCode.End)) {
-				next = toggles.length - 1;
-			}
-			if (next !== undefined) {
-				dom.EventHelper.stop(event, true);
-				toggles[next].focus();
-			}
-		}));
+		this.renderStore.add(
+			dom.addDisposableListener(list, dom.EventType.KEY_DOWN, event => {
+				const toggles = rows.map(row => row.toggle);
+				const current = toggles.findIndex(toggle => toggle === dom.getActiveElement());
+				if (current < 0) {
+					return;
+				}
+				const keyboardEvent = new StandardKeyboardEvent(event);
+				let next: number | undefined;
+				if (keyboardEvent.equals(KeyCode.DownArrow)) {
+					next = Math.min(toggles.length - 1, current + 1);
+				} else if (keyboardEvent.equals(KeyCode.UpArrow)) {
+					next = Math.max(0, current - 1);
+				} else if (keyboardEvent.equals(KeyCode.Home)) {
+					next = 0;
+				} else if (keyboardEvent.equals(KeyCode.End)) {
+					next = toggles.length - 1;
+				}
+				if (next !== undefined) {
+					dom.EventHelper.stop(event, true);
+					toggles[next].focus();
+				}
+			})
+		);
 		setExpanded(rows.some(row => row.attempt.id === this.expandedAttemptId) ? this.expandedAttemptId : undefined);
 	}
 
@@ -376,21 +443,51 @@ export class SessionComparisonResult extends Disposable {
 		const tokenCount = attempt.completion?.tokenCount;
 		const isTimeWinner = context.timeWinnerIds.has(attempt.id);
 		const isTokenWinner = context.tokenWinnerIds.has(attempt.id);
-		renderMetric(toggle, elapsedMs, context.maxElapsedMs, formatElapsedTime, isTimeWinner, localize('sessionComparisonResult.timeWinner', "Time winner"));
-		renderMetric(toggle, tokenCount, context.maxTokenCount, value => formatCompactTokenCount(value, attempt.completion?.tokenCountIsComplete), isTokenWinner, localize('sessionComparisonResult.tokenWinner', "Token usage winner"));
-		toggle.setAttribute('aria-label', [
-			isWinner ? localize('sessionComparisonResult.recommendedAttempt', "{0}, recommended by the Judge", attemptLabel) : attemptLabel,
-			...(availabilityLabel ? [availabilityLabel] : []),
-			isTimeWinner
-				? localize('sessionComparisonResult.timeWinnerAriaLabel', "Time {0}, winner", elapsedMs === undefined ? localize('sessionComparisonResult.unavailable', "Unavailable") : formatElapsedTime(elapsedMs))
-				: localize('sessionComparisonResult.timeAriaLabel', "Time {0}", elapsedMs === undefined ? localize('sessionComparisonResult.unavailable', "Unavailable") : formatElapsedTime(elapsedMs)),
-			isTokenWinner
-				? localize('sessionComparisonResult.tokensWinnerAriaLabel', "Tokens {0}, winner", tokenCount === undefined ? localize('sessionComparisonResult.unavailable', "Unavailable") : formatTokenCount(tokenCount, attempt.completion?.tokenCountIsComplete))
-				: localize('sessionComparisonResult.tokensAriaLabel', "Tokens {0}", tokenCount === undefined ? localize('sessionComparisonResult.unavailable', "Unavailable") : formatTokenCount(tokenCount, attempt.completion?.tokenCountIsComplete)),
-		].join(', '));
+		renderMetric(toggle, elapsedMs, context.maxElapsedMs, formatElapsedTime, isTimeWinner, localize('sessionComparisonResult.timeWinner', 'Time winner'));
+		renderMetric(
+			toggle,
+			tokenCount,
+			context.maxTokenCount,
+			value => formatCompactTokenCount(value, attempt.completion?.tokenCountIsComplete),
+			isTokenWinner,
+			localize('sessionComparisonResult.tokenWinner', 'Token usage winner')
+		);
+		toggle.setAttribute(
+			'aria-label',
+			[
+				isWinner ? localize('sessionComparisonResult.recommendedAttempt', '{0}, recommended by the Judge', attemptLabel) : attemptLabel,
+				...(availabilityLabel ? [availabilityLabel] : []),
+				isTimeWinner
+					? localize(
+							'sessionComparisonResult.timeWinnerAriaLabel',
+							'Time {0}, winner',
+							elapsedMs === undefined ? localize('sessionComparisonResult.unavailable', 'Unavailable') : formatElapsedTime(elapsedMs)
+						)
+					: localize(
+							'sessionComparisonResult.timeAriaLabel',
+							'Time {0}',
+							elapsedMs === undefined ? localize('sessionComparisonResult.unavailable', 'Unavailable') : formatElapsedTime(elapsedMs)
+						),
+				isTokenWinner
+					? localize(
+							'sessionComparisonResult.tokensWinnerAriaLabel',
+							'Tokens {0}, winner',
+							tokenCount === undefined
+								? localize('sessionComparisonResult.unavailable', 'Unavailable')
+								: formatTokenCount(tokenCount, attempt.completion?.tokenCountIsComplete)
+						)
+					: localize(
+							'sessionComparisonResult.tokensAriaLabel',
+							'Tokens {0}',
+							tokenCount === undefined
+								? localize('sessionComparisonResult.unavailable', 'Unavailable')
+								: formatTokenCount(tokenCount, attempt.completion?.tokenCountIsComplete)
+						)
+			].join(', ')
+		);
 
 		if (attempt.sessionResource) {
-			const openLabel = localize('sessionComparisonResult.openAttempt', "Open {0}", attemptLabel);
+			const openLabel = localize('sessionComparisonResult.openAttempt', 'Open {0}', attemptLabel);
 			const open = dom.append(line, dom.$<HTMLButtonElement>('button.session-comparison-scorecard-open'));
 			open.type = 'button';
 			open.setAttribute('aria-label', openLabel);
@@ -403,7 +500,7 @@ export class SessionComparisonResult extends Disposable {
 		detail.id = `session-comparison-scorecard-detail-${generateUuid()}`;
 		toggle.setAttribute('aria-controls', detail.id);
 		if (!availabilityLabel && isWinner && verdict.rationale) {
-			renderDetailTitle(detail, localize('sessionComparisonResult.whyWinner', "Why it won"));
+			renderDetailTitle(detail, localize('sessionComparisonResult.whyWinner', 'Why it won'));
 			this.renderRationale(detail, verdict.rationale);
 			this.renderChecksStrip(detail, attemptVerdict, context.uniformValidationNote);
 		} else {
@@ -413,14 +510,20 @@ export class SessionComparisonResult extends Disposable {
 			// Every expanded attempt ends with a way into its session, under what the Judge said about it.
 			const openLink = dom.append(detail, dom.$<HTMLButtonElement>('button.session-comparison-scorecard-open-link'));
 			openLink.type = 'button';
-			openLink.textContent = localize('sessionComparisonResult.openAttemptNumber', "Open Attempt {0}", attemptNumber);
-			openLink.setAttribute('aria-label', localize('sessionComparisonResult.openAttempt', "Open {0}", attemptLabel));
+			openLink.textContent = localize('sessionComparisonResult.openAttemptNumber', 'Open Attempt {0}', attemptNumber);
+			openLink.setAttribute('aria-label', localize('sessionComparisonResult.openAttempt', 'Open {0}', attemptLabel));
 			this.renderStore.add(dom.addDisposableListener(openLink, dom.EventType.CLICK, () => this.focusAttempt(comparison, attempt)));
 		}
 		return { attempt, element, toggle, detail };
 	}
 
-	private renderAttemptDetail(detail: HTMLElement, attempt: ISessionComparisonParticipant, attemptVerdict: ISessionComparisonAttemptVerdict | undefined, isWinner: boolean, uniformValidationNote: string | undefined): void {
+	private renderAttemptDetail(
+		detail: HTMLElement,
+		attempt: ISessionComparisonParticipant,
+		attemptVerdict: ISessionComparisonAttemptVerdict | undefined,
+		isWinner: boolean,
+		uniformValidationNote: string | undefined
+	): void {
 		const story = dom.append(detail, dom.$('.session-comparison-scorecard-story'));
 		const availabilityLabel = getAttemptAvailabilityLabel(attempt);
 		if (availabilityLabel) {
@@ -429,20 +532,28 @@ export class SessionComparisonResult extends Disposable {
 		if (attempt.launchError) {
 			dom.append(story, dom.$('p.session-comparison-scorecard-note')).textContent = attempt.launchError;
 		}
-		const strengths = attemptVerdict?.notableDifferences.length ? attemptVerdict.notableDifferences : attemptVerdict?.summary ? [attemptVerdict.summary] : [];
+		const strengths = attemptVerdict?.notableDifferences.length
+			? attemptVerdict.notableDifferences
+			: attemptVerdict?.summary
+				? [attemptVerdict.summary]
+				: [];
 		if (strengths.length > 0) {
-			renderDetailTitle(story, isWinner
-				? localize('sessionComparisonResult.summary', "Summary")
-				: localize('sessionComparisonResult.worthKeeping', "Worth keeping"));
+			renderDetailTitle(
+				story,
+				isWinner ? localize('sessionComparisonResult.summary', 'Summary') : localize('sessionComparisonResult.worthKeeping', 'Worth keeping')
+			);
 			this.renderBullets(story, strengths);
 		}
 		const gaps = attemptVerdict?.unresolvedIssues ?? [];
 		if (gaps.length > 0) {
-			renderDetailTitle(story, localize('sessionComparisonResult.gaps', "Gaps"));
+			renderDetailTitle(story, localize('sessionComparisonResult.gaps', 'Gaps'));
 			this.renderBullets(story, gaps);
 		}
 		if (!availabilityLabel && strengths.length === 0 && gaps.length === 0) {
-			dom.append(story, dom.$('p.session-comparison-scorecard-note')).textContent = localize('sessionComparisonResult.noStrengths', "No distinct strong points reported");
+			dom.append(story, dom.$('p.session-comparison-scorecard-note')).textContent = localize(
+				'sessionComparisonResult.noStrengths',
+				'No distinct strong points reported'
+			);
 		}
 		this.renderChecksStrip(detail, attemptVerdict, uniformValidationNote);
 	}
@@ -452,7 +563,11 @@ export class SessionComparisonResult extends Disposable {
 	 * expanded attempt (including the winner) so the detail is consistent from row to row.
 	 * Left out when nothing ran for any attempt.
 	 */
-	private renderChecksStrip(detail: HTMLElement, attemptVerdict: ISessionComparisonAttemptVerdict | undefined, uniformValidationNote: string | undefined): void {
+	private renderChecksStrip(
+		detail: HTMLElement,
+		attemptVerdict: ISessionComparisonAttemptVerdict | undefined,
+		uniformValidationNote: string | undefined
+	): void {
 		if (!attemptVerdict) {
 			return;
 		}
@@ -472,7 +587,13 @@ export class SessionComparisonResult extends Disposable {
 			item.append(renderValidationGlyph(evidence));
 			dom.append(item, dom.$('span.session-comparison-scorecard-check-item-label')).textContent = describeCheckOutcome(check.label, evidence);
 			const description = describeValidation(check.label, evidence, getValidationCheckPurpose(check.key));
-			this.renderStore.add(this.hoverService.setupDelayedHover(item, { content: description, style: HoverStyle.Pointer }, { ...this.hoverLifecycleOptions, setupKeyboardEvents: true }));
+			this.renderStore.add(
+				this.hoverService.setupDelayedHover(
+					item,
+					{ content: description, style: HoverStyle.Pointer },
+					{ ...this.hoverLifecycleOptions, setupKeyboardEvents: true }
+				)
+			);
 		}
 	}
 
@@ -502,32 +623,42 @@ export class SessionComparisonResult extends Disposable {
 		panel.id = `session-comparison-synthesis-instructions-${generateUuid()}`;
 		const title = dom.append(panel, dom.$('h3.session-comparison-result-eyebrow'));
 		title.id = `${panel.id}-title`;
-		title.textContent = localize('sessionComparisonResult.additionalInstructions', "Additional synthesis instructions");
+		title.textContent = localize('sessionComparisonResult.additionalInstructions', 'Additional synthesis instructions');
 		panel.setAttribute('aria-labelledby', title.id);
 		const description = dom.append(panel, dom.$('p.session-comparison-synthesis-instructions-description'));
 		description.id = `${panel.id}-description`;
-		description.textContent = localize('sessionComparisonResult.additionalInstructionsDescription', "Add requirements for synthesis, then use Start Synthesis with Instructions or press Ctrl+Enter (Cmd+Enter on macOS).");
+		description.textContent = localize(
+			'sessionComparisonResult.additionalInstructionsDescription',
+			'Add requirements for synthesis, then use Start Synthesis with Instructions or press Ctrl+Enter (Cmd+Enter on macOS).'
+		);
 		const inputContainer = dom.append(panel, dom.$('.session-comparison-synthesis-instructions-input'));
-		const input = this.renderStore.add(new InputBox(inputContainer, undefined, {
-			ariaLabel: localize('sessionComparisonResult.additionalInstructionsInputAriaLabel', "Additional synthesis instructions"),
-			placeholder: localize('sessionComparisonResult.additionalInstructionsPlaceholder', "For example: preserve the public API and add focused tests"),
-			flexibleHeight: true,
-			flexibleMaxHeight: 160,
-			inputBoxStyles: defaultInputBoxStyles,
-		}));
+		const input = this.renderStore.add(
+			new InputBox(inputContainer, undefined, {
+				ariaLabel: localize('sessionComparisonResult.additionalInstructionsInputAriaLabel', 'Additional synthesis instructions'),
+				placeholder: localize(
+					'sessionComparisonResult.additionalInstructionsPlaceholder',
+					'For example: preserve the public API and add focused tests'
+				),
+				flexibleHeight: true,
+				flexibleMaxHeight: 160,
+				inputBoxStyles: defaultInputBoxStyles
+			})
+		);
 		input.inputElement.maxLength = SESSION_COMPARISON_SYNTHESIS_INSTRUCTIONS_MAX_LENGTH;
 		input.inputElement.setAttribute('aria-describedby', description.id);
 		input.value = comparison.synthesisPlan?.instructions ?? '';
 
 		const getValue = (): string | undefined => normalizeSynthesisInstructions(input.value);
 		const actions = dom.append(panel, dom.$('.session-comparison-synthesis-instructions-actions'));
-		const start = this.renderStore.add(new Button(actions, {
-			...defaultButtonStyles,
-			small: true,
-			ariaLabel: localize('sessionComparisonResult.startWithInstructionsAriaLabel', "Start recommended synthesis with the additional instructions"),
-		}));
-		start.label = localize('sessionComparisonResult.startWithInstructions', "Start Synthesis with Instructions");
-		const updateStartEnabled = () => start.enabled = getValue() !== undefined;
+		const start = this.renderStore.add(
+			new Button(actions, {
+				...defaultButtonStyles,
+				small: true,
+				ariaLabel: localize('sessionComparisonResult.startWithInstructionsAriaLabel', 'Start recommended synthesis with the additional instructions')
+			})
+		);
+		start.label = localize('sessionComparisonResult.startWithInstructions', 'Start Synthesis with Instructions');
+		const updateStartEnabled = () => (start.enabled = getValue() !== undefined);
 		const startWithInstructions = () => {
 			flushInstructions();
 			const plan = createRecommendedSynthesisPlan(getValue());
@@ -545,10 +676,7 @@ export class SessionComparisonResult extends Disposable {
 			if (!current) {
 				return;
 			}
-			this.comparisonService.setSynthesisPlan(
-				comparison.id,
-				createRecommendedSynthesisPlan(getValue()),
-			);
+			this.comparisonService.setSynthesisPlan(comparison.id, createRecommendedSynthesisPlan(getValue()));
 		};
 		const saveInstructions = new RunOnceScheduler(persistInstructions, 250);
 		const flushInstructions = () => {
@@ -558,21 +686,25 @@ export class SessionComparisonResult extends Disposable {
 		this.renderStore.add(toDisposable(flushInstructions));
 		this.renderStore.add(saveInstructions);
 		updateStartEnabled();
-		this.renderStore.add(input.onDidChange(() => {
-			instructionsPending = true;
-			saveInstructions.schedule();
-			updateStartEnabled();
-		}));
+		this.renderStore.add(
+			input.onDidChange(() => {
+				instructionsPending = true;
+				saveInstructions.schedule();
+				updateStartEnabled();
+			})
+		);
 		this.renderStore.add(dom.addDisposableListener(input.inputElement, dom.EventType.BLUR, flushInstructions));
 		this.renderStore.add(input.onDidHeightChange(() => this.onDidChangeLayout()));
 		this.renderStore.add(start.onDidClick(startWithInstructions));
-		this.renderStore.add(dom.addDisposableListener(input.inputElement, dom.EventType.KEY_DOWN, event => {
-			const keyboardEvent = new StandardKeyboardEvent(event);
-			if (start.enabled && keyboardEvent.equals(KeyMod.CtrlCmd | KeyCode.Enter)) {
-				dom.EventHelper.stop(event, true);
-				startWithInstructions();
-			}
-		}));
+		this.renderStore.add(
+			dom.addDisposableListener(input.inputElement, dom.EventType.KEY_DOWN, event => {
+				const keyboardEvent = new StandardKeyboardEvent(event);
+				if (start.enabled && keyboardEvent.equals(KeyMod.CtrlCmd | KeyCode.Enter)) {
+					dom.EventHelper.stop(event, true);
+					startWithInstructions();
+				}
+			})
+		);
 
 		return {
 			getValue,
@@ -582,7 +714,7 @@ export class SessionComparisonResult extends Disposable {
 				if (!panel.hidden) {
 					input.focus();
 				}
-			},
+			}
 		};
 	}
 
@@ -598,7 +730,7 @@ export class SessionComparisonResult extends Disposable {
 			if (attempt.chatResource) {
 				const session = this.sessionsManagementService.getSession(attempt.sessionResource);
 				if (!session) {
-					throw new Error(localize('sessionComparisonResult.sessionUnavailable', "Session unavailable"));
+					throw new Error(localize('sessionComparisonResult.sessionUnavailable', 'Session unavailable'));
 				}
 				await this.sessionsService.openChat(session, attempt.chatResource, { source: 'chat' });
 			} else {
@@ -623,39 +755,45 @@ export class SessionComparisonResult extends Disposable {
 			button.enabled = true;
 		}
 	}
-
 }
 
 function renderDetailTitle(container: HTMLElement, text: string): void {
 	dom.append(container, dom.$('h3.session-comparison-result-eyebrow')).textContent = text;
 }
 
-function renderMetric(container: HTMLElement, value: number | undefined, max: number, format: (value: number) => string, isWinner: boolean, winnerAriaLabel: string): void {
+function renderMetric(
+	container: HTMLElement,
+	value: number | undefined,
+	max: number,
+	format: (value: number) => string,
+	isWinner: boolean,
+	winnerAriaLabel: string
+): void {
 	const cell = dom.append(container, dom.$('span.session-comparison-scorecard-metric'));
 	const text = dom.append(cell, dom.$('span.session-comparison-scorecard-metric-value'));
 	if (value === undefined) {
 		cell.classList.add('unavailable');
-		text.textContent = localize('sessionComparisonResult.unavailable', "Unavailable");
+		text.textContent = localize('sessionComparisonResult.unavailable', 'Unavailable');
 		return;
 	}
 	text.textContent = format(value);
 	if (isWinner) {
 		const badge = dom.append(cell, dom.$('span.session-comparison-result-metric-winner'));
-		badge.textContent = localize('sessionComparisonResult.metricWinner', "Winner");
+		badge.textContent = localize('sessionComparisonResult.metricWinner', 'Winner');
 		badge.setAttribute('aria-label', winnerAriaLabel);
 		return;
 	}
 	const meter = dom.append(cell, dom.$('span.session-comparison-meter'));
 	const fill = dom.append(meter, dom.$('span.session-comparison-meter-fill'));
-	fill.style.width = `${max <= 0 ? 0 : Math.max(4, Math.round(value / max * 100))}%`;
+	fill.style.width = `${max <= 0 ? 0 : Math.max(4, Math.round((value / max) * 100))}%`;
 }
 
 function getValidationChecks(): readonly { readonly key: ValidationKey; readonly label: string }[] {
 	return [
-		{ key: 'tests', label: localize('sessionComparisonResult.check.tests', "Tests") },
-		{ key: 'build', label: localize('sessionComparisonResult.check.build', "Build") },
-		{ key: 'lint', label: localize('sessionComparisonResult.check.lint', "Lint") },
-		{ key: 'diagnostics', label: localize('sessionComparisonResult.check.diagnostics', "Diagnostics") },
+		{ key: 'tests', label: localize('sessionComparisonResult.check.tests', 'Tests') },
+		{ key: 'build', label: localize('sessionComparisonResult.check.build', 'Build') },
+		{ key: 'lint', label: localize('sessionComparisonResult.check.lint', 'Lint') },
+		{ key: 'diagnostics', label: localize('sessionComparisonResult.check.diagnostics', 'Diagnostics') }
 	];
 }
 
@@ -669,68 +807,90 @@ function renderValidationGlyph(evidence: SessionComparisonValidationEvidence): H
 
 function getValidationIcon(evidence: SessionComparisonValidationEvidence): { readonly icon: ThemeIcon; readonly className: string } {
 	switch (evidence.state) {
-		case SessionComparisonValidationState.Passed: return { icon: Codicon.checkCompact, className: 'passed' };
-		case SessionComparisonValidationState.Failed: return { icon: Codicon.closeCompact, className: 'failed' };
-		case SessionComparisonValidationState.NotRun: return { icon: Codicon.circleSlash, className: 'not-run' };
-		case SessionComparisonValidationState.NotApplicable: return { icon: Codicon.dash, className: 'not-applicable' };
-		default: return { icon: Codicon.question, className: 'unknown' };
+		case SessionComparisonValidationState.Passed:
+			return { icon: Codicon.checkCompact, className: 'passed' };
+		case SessionComparisonValidationState.Failed:
+			return { icon: Codicon.closeCompact, className: 'failed' };
+		case SessionComparisonValidationState.NotRun:
+			return { icon: Codicon.circleSlash, className: 'not-run' };
+		case SessionComparisonValidationState.NotApplicable:
+			return { icon: Codicon.dash, className: 'not-applicable' };
+		default:
+			return { icon: Codicon.question, className: 'unknown' };
 	}
 }
 
 function describeValidationState(evidence: SessionComparisonValidationEvidence): string {
 	switch (evidence.state) {
-		case SessionComparisonValidationState.Passed: return localize('sessionComparisonResult.validation.passed', "Passed");
-		case SessionComparisonValidationState.Failed: return localize('sessionComparisonResult.validation.failed', "Failed");
-		case SessionComparisonValidationState.NotRun: return localize('sessionComparisonResult.validation.notRun', "Not run");
-		case SessionComparisonValidationState.NotApplicable: return localize('sessionComparisonResult.validation.notApplicable', "Not applicable");
-		default: return localize('sessionComparisonResult.validation.unknown', "No evidence");
+		case SessionComparisonValidationState.Passed:
+			return localize('sessionComparisonResult.validation.passed', 'Passed');
+		case SessionComparisonValidationState.Failed:
+			return localize('sessionComparisonResult.validation.failed', 'Failed');
+		case SessionComparisonValidationState.NotRun:
+			return localize('sessionComparisonResult.validation.notRun', 'Not run');
+		case SessionComparisonValidationState.NotApplicable:
+			return localize('sessionComparisonResult.validation.notApplicable', 'Not applicable');
+		default:
+			return localize('sessionComparisonResult.validation.unknown', 'No evidence');
 	}
 }
 
 function describeValidationSource(evidence: SessionComparisonValidationEvidence): string | undefined {
 	switch (evidence.source) {
-		case SessionComparisonValidationSource.JudgeRun: return localize('sessionComparisonResult.validation.judgeRun', "Judge run");
-		case SessionComparisonValidationSource.AttemptReport: return localize('sessionComparisonResult.validation.attemptReport', "Attempt report");
-		default: return undefined;
+		case SessionComparisonValidationSource.JudgeRun:
+			return localize('sessionComparisonResult.validation.judgeRun', 'Judge run');
+		case SessionComparisonValidationSource.AttemptReport:
+			return localize('sessionComparisonResult.validation.attemptReport', 'Attempt report');
+		default:
+			return undefined;
 	}
 }
 
 function describeValidation(label: string, evidence: SessionComparisonValidationEvidence, purpose: string): string {
 	const source = describeValidationSource(evidence);
 	const state = source
-		? localize('sessionComparisonResult.validation.withSource', "{0}: {1} ({2})", label, describeValidationState(evidence), source)
-		: localize('sessionComparisonResult.validation.withoutSource', "{0}: {1}", label, describeValidationState(evidence));
-	return localize('sessionComparisonResult.validation.withPurpose', "{0}. {1}", state, purpose);
+		? localize('sessionComparisonResult.validation.withSource', '{0}: {1} ({2})', label, describeValidationState(evidence), source)
+		: localize('sessionComparisonResult.validation.withoutSource', '{0}: {1}', label, describeValidationState(evidence));
+	return localize('sessionComparisonResult.validation.withPurpose', '{0}. {1}', state, purpose);
 }
 
 /** One check's result as a short phrase that names the check, e.g. "Tests passed" or "Lint not run". */
 function describeCheckOutcome(label: string, evidence: SessionComparisonValidationEvidence): string {
 	switch (evidence.state) {
-		case SessionComparisonValidationState.Passed: return localize('sessionComparisonResult.checkOutcome.passed', "{0} passed", label);
-		case SessionComparisonValidationState.Failed: return localize('sessionComparisonResult.checkOutcome.failed', "{0} failed", label);
-		case SessionComparisonValidationState.NotRun: return localize('sessionComparisonResult.checkOutcome.notRun', "{0} not run", label);
-		case SessionComparisonValidationState.NotApplicable: return localize('sessionComparisonResult.checkOutcome.notApplicable', "{0} not applicable", label);
-		default: return localize('sessionComparisonResult.checkOutcome.unknown', "{0}: no evidence", label);
+		case SessionComparisonValidationState.Passed:
+			return localize('sessionComparisonResult.checkOutcome.passed', '{0} passed', label);
+		case SessionComparisonValidationState.Failed:
+			return localize('sessionComparisonResult.checkOutcome.failed', '{0} failed', label);
+		case SessionComparisonValidationState.NotRun:
+			return localize('sessionComparisonResult.checkOutcome.notRun', '{0} not run', label);
+		case SessionComparisonValidationState.NotApplicable:
+			return localize('sessionComparisonResult.checkOutcome.notApplicable', '{0} not applicable', label);
+		default:
+			return localize('sessionComparisonResult.checkOutcome.unknown', '{0}: no evidence', label);
 	}
 }
 
 /** The Judge's four rationale points in reading order, leading with the solution itself. */
 function getRationaleEntries(rationale: ISessionComparisonRationale): readonly { readonly label: string; readonly point: string }[] {
 	return [
-		{ label: localize('sessionComparisonResult.rationale.solution', "Solution"), point: rationale.solution },
-		{ label: localize('sessionComparisonResult.rationale.comparison', "Comparison"), point: rationale.comparison },
-		{ label: localize('sessionComparisonResult.rationale.validation', "Validation"), point: rationale.validation },
-		{ label: localize('sessionComparisonResult.rationale.codeQuality', "Code quality"), point: rationale.codeQuality },
+		{ label: localize('sessionComparisonResult.rationale.solution', 'Solution'), point: rationale.solution },
+		{ label: localize('sessionComparisonResult.rationale.comparison', 'Comparison'), point: rationale.comparison },
+		{ label: localize('sessionComparisonResult.rationale.validation', 'Validation'), point: rationale.validation },
+		{ label: localize('sessionComparisonResult.rationale.codeQuality', 'Code quality'), point: rationale.codeQuality }
 	];
 }
 
 /** What each check actually verifies, shown on hover alongside its state. */
 function getValidationCheckPurpose(key: ValidationKey): string {
 	switch (key) {
-		case 'tests': return localize('sessionComparisonResult.check.tests.purpose', "Whether the attempt's automated tests were run and passed.");
-		case 'build': return localize('sessionComparisonResult.check.build.purpose', "Whether the project built or compiled successfully.");
-		case 'lint': return localize('sessionComparisonResult.check.lint.purpose', "Whether static analysis or linting ran cleanly.");
-		case 'diagnostics': return localize('sessionComparisonResult.check.diagnostics.purpose', "Whether the changed files are free of editor errors and warnings.");
+		case 'tests':
+			return localize('sessionComparisonResult.check.tests.purpose', "Whether the attempt's automated tests were run and passed.");
+		case 'build':
+			return localize('sessionComparisonResult.check.build.purpose', 'Whether the project built or compiled successfully.');
+		case 'lint':
+			return localize('sessionComparisonResult.check.lint.purpose', 'Whether static analysis or linting ran cleanly.');
+		case 'diagnostics':
+			return localize('sessionComparisonResult.check.diagnostics.purpose', 'Whether the changed files are free of editor errors and warnings.');
 	}
 }
 
@@ -739,13 +899,18 @@ function wereAllValidationChecksNotRun(verdict: ISessionComparisonVerdict): bool
 	if (verdict.attempts.length < 2) {
 		return false;
 	}
-	return getValidationChecks().every(check => verdict.attempts.every(attempt => attempt.validation[check.key].state === SessionComparisonValidationState.NotRun));
+	return getValidationChecks().every(check =>
+		verdict.attempts.every(attempt => attempt.validation[check.key].state === SessionComparisonValidationState.NotRun)
+	);
 }
 
 /** Explains, once for the whole scorecard, that no check ran for any attempt. */
 function getUniformValidationNote(verdict: ISessionComparisonVerdict): string | undefined {
 	return wereAllValidationChecksNotRun(verdict)
-		? localize('sessionComparisonResult.noChecksRan', "Tests, build, lint, and diagnostics did not run for this comparison; the Judge reviewed the code changes only.")
+		? localize(
+				'sessionComparisonResult.noChecksRan',
+				'Tests, build, lint, and diagnostics did not run for this comparison; the Judge reviewed the code changes only.'
+			)
 		: undefined;
 }
 
@@ -756,17 +921,15 @@ function getAttemptModelLabel(attempt: ISessionComparisonParticipant): string {
 function getAttemptConfigurationLabel(attempt: ISessionComparisonParticipant, showAgent: boolean): string | undefined {
 	const configuration = getSessionComparisonHarnessConfigurationLabel(attempt.harness);
 	const agent = showAgent && attempt.harness.modelLabel ? attempt.harness.label : undefined;
-	return configuration && agent
-		? localize('sessionComparisonResult.configurationAndAgent', "{0} · {1}", configuration, agent)
-		: configuration ?? agent;
+	return configuration && agent ? localize('sessionComparisonResult.configurationAndAgent', '{0} · {1}', configuration, agent) : (configuration ?? agent);
 }
 
 function getAttemptAvailabilityLabel(attempt: ISessionComparisonParticipant): string | undefined {
 	if (attempt.missingSession) {
-		return localize('sessionComparisonResult.sessionUnavailable', "Session unavailable");
+		return localize('sessionComparisonResult.sessionUnavailable', 'Session unavailable');
 	}
 	if (attempt.launchError) {
-		return localize('sessionComparisonResult.failedToStartTag', "Failed to start");
+		return localize('sessionComparisonResult.failedToStartTag', 'Failed to start');
 	}
 	return undefined;
 }
@@ -777,7 +940,7 @@ function getAttemptTag(attempt: ISessionComparisonParticipant, isWinner: boolean
 		return availabilityLabel;
 	}
 	if (isWinner) {
-		return localize('sessionComparisonResult.recommended', "Recommended");
+		return localize('sessionComparisonResult.recommended', 'Recommended');
 	}
 	return undefined;
 }
@@ -795,10 +958,10 @@ export function buildSessionComparisonAccessibleContent(comparison: ISessionComp
 	const attemptLabels = new Map(attempts.map((attempt, index) => [attempt.id, getSessionComparisonAttemptLabel(attempt, index + 1)]));
 	const winnerLabel = attemptLabels.get(winner.id) ?? winner.id;
 	const lines = [
-		localize('sessionComparisonAccessibleView.title', "Comparison result"),
-		localize('sessionComparisonResult.winner', "{0} won", winnerLabel),
+		localize('sessionComparisonAccessibleView.title', 'Comparison result'),
+		localize('sessionComparisonResult.winner', '{0} won', winnerLabel),
 		'',
-		localize('sessionComparisonResult.whyWinner', "Why it won"),
+		localize('sessionComparisonResult.whyWinner', 'Why it won')
 	];
 	if (verdict.rationale) {
 		lines.push(...getRationaleEntries(verdict.rationale).map(entry => formatAccessibleLabelValue(entry.label, toPlainText(entry.point))));
@@ -808,40 +971,50 @@ export function buildSessionComparisonAccessibleContent(comparison: ISessionComp
 
 	const otherAttempts = attempts.filter(attempt => attempt.id !== winner.id);
 	if (otherAttempts.length > 0) {
-		lines.push('', localize('sessionComparisonResult.otherStrengths', "Strong points from other attempts"));
+		lines.push('', localize('sessionComparisonResult.otherStrengths', 'Strong points from other attempts'));
 		for (const attempt of otherAttempts) {
 			const attemptVerdict = verdict.attempts.find(candidate => candidate.participantId === attempt.id);
 			const strengths = attemptVerdict?.notableDifferences.length
 				? attemptVerdict.notableDifferences
-				: attemptVerdict?.summary ? [attemptVerdict.summary] : [];
-			lines.push(formatAccessibleLabelValue(
-				attemptLabels.get(attempt.id) ?? attempt.id,
-				strengths.length > 0
-					? strengths.map(toPlainText).join('; ')
-					: localize('sessionComparisonResult.noStrengths', "No distinct strong points reported"),
-			));
+				: attemptVerdict?.summary
+					? [attemptVerdict.summary]
+					: [];
+			lines.push(
+				formatAccessibleLabelValue(
+					attemptLabels.get(attempt.id) ?? attempt.id,
+					strengths.length > 0
+						? strengths.map(toPlainText).join('; ')
+						: localize('sessionComparisonResult.noStrengths', 'No distinct strong points reported')
+				)
+			);
 		}
 	}
 
-	lines.push('', localize('sessionComparisonResult.attemptMetrics', "Attempt time and token usage"));
+	lines.push('', localize('sessionComparisonResult.attemptMetrics', 'Attempt time and token usage'));
 	const timeWinners = getMetricWinnerIds(attempts, attempt => attempt.completion?.elapsedMs);
-	const tokenWinners = getMetricWinnerIds(attempts, attempt => attempt.completion?.tokenCountIsComplete === false ? undefined : attempt.completion?.tokenCount);
+	const tokenWinners = getMetricWinnerIds(attempts, attempt =>
+		attempt.completion?.tokenCountIsComplete === false ? undefined : attempt.completion?.tokenCount
+	);
 	for (const attempt of attempts) {
-		const elapsed = attempt.completion?.elapsedMs === undefined
-			? localize('sessionComparisonResult.unavailable', "Unavailable")
-			: formatElapsedTime(attempt.completion.elapsedMs);
-		const tokens = attempt.completion?.tokenCount === undefined
-			? localize('sessionComparisonResult.unavailable', "Unavailable")
-			: formatTokenCount(attempt.completion.tokenCount, attempt.completion.tokenCountIsComplete);
-		lines.push(localize(
-			'sessionComparisonAccessibleView.attemptMetrics',
-			"{0}: Total time {1}{2}; Tokens used {3}{4}",
-			attemptLabels.get(attempt.id) ?? attempt.id,
-			elapsed,
-			timeWinners.has(attempt.id) ? localize('sessionComparisonAccessibleView.winner', " (winner)") : '',
-			tokens,
-			tokenWinners.has(attempt.id) ? localize('sessionComparisonAccessibleView.winner', " (winner)") : '',
-		));
+		const elapsed =
+			attempt.completion?.elapsedMs === undefined
+				? localize('sessionComparisonResult.unavailable', 'Unavailable')
+				: formatElapsedTime(attempt.completion.elapsedMs);
+		const tokens =
+			attempt.completion?.tokenCount === undefined
+				? localize('sessionComparisonResult.unavailable', 'Unavailable')
+				: formatTokenCount(attempt.completion.tokenCount, attempt.completion.tokenCountIsComplete);
+		lines.push(
+			localize(
+				'sessionComparisonAccessibleView.attemptMetrics',
+				'{0}: Total time {1}{2}; Tokens used {3}{4}',
+				attemptLabels.get(attempt.id) ?? attempt.id,
+				elapsed,
+				timeWinners.has(attempt.id) ? localize('sessionComparisonAccessibleView.winner', ' (winner)') : '',
+				tokens,
+				tokenWinners.has(attempt.id) ? localize('sessionComparisonAccessibleView.winner', ' (winner)') : ''
+			)
+		);
 	}
 	return lines.join('\n');
 }
@@ -851,24 +1024,24 @@ function toPlainText(markdown: string): string {
 }
 
 function formatAccessibleLabelValue(label: string, value: string): string {
-	return localize('sessionComparisonAccessibleView.labelValue', "{0}: {1}", label, value);
+	return localize('sessionComparisonAccessibleView.labelValue', '{0}: {1}', label, value);
 }
 
 function formatElapsedTime(elapsedMs: number): string {
 	const totalSeconds = Math.max(0, Math.round(elapsedMs / 1000));
 	if (totalSeconds < 60) {
-		return localize('sessionComparisonResult.seconds', "{0}s", totalSeconds);
+		return localize('sessionComparisonResult.seconds', '{0}s', totalSeconds);
 	}
 	const minutes = Math.floor(totalSeconds / 60);
 	const seconds = totalSeconds % 60;
 	return seconds === 0
-		? localize('sessionComparisonResult.minutes', "{0}m", minutes)
-		: localize('sessionComparisonResult.minutesSeconds', "{0}m {1}s", minutes, seconds);
+		? localize('sessionComparisonResult.minutes', '{0}m', minutes)
+		: localize('sessionComparisonResult.minutesSeconds', '{0}m {1}s', minutes, seconds);
 }
 
 function getMetricWinnerIds(
 	attempts: readonly ISessionComparisonParticipant[],
-	getValue: (attempt: ISessionComparisonParticipant) => number | undefined,
+	getValue: (attempt: ISessionComparisonParticipant) => number | undefined
 ): ReadonlySet<string> {
 	const available = attempts
 		.map(attempt => ({ id: attempt.id, value: getValue(attempt) }))
@@ -882,18 +1055,14 @@ function getMetricWinnerIds(
 
 function formatTokenCount(tokenCount: number, isComplete: boolean | undefined): string {
 	const formatted = tokenCount.toLocaleString();
-	return isComplete === false
-		? localize('sessionComparisonResult.partialTokenCount', "At least {0}", formatted)
-		: formatted;
+	return isComplete === false ? localize('sessionComparisonResult.partialTokenCount', 'At least {0}', formatted) : formatted;
 }
 
 const compactTokenFormat = safeIntl.NumberFormat(language, { notation: 'compact', maximumSignificantDigits: 3 });
 
 function formatCompactTokenCount(tokenCount: number, isComplete: boolean | undefined): string {
 	const formatted = compactTokenFormat.value.format(tokenCount);
-	return isComplete === false
-		? localize('sessionComparisonResult.partialCompactTokenCount', "{0}+", formatted)
-		: formatted;
+	return isComplete === false ? localize('sessionComparisonResult.partialCompactTokenCount', '{0}+', formatted) : formatted;
 }
 
 function createRecommendedSynthesisPlan(instructions: string | undefined): ISessionComparisonSynthesisPlan | undefined {
@@ -906,10 +1075,11 @@ function normalizeSynthesisInstructions(value: string): string | undefined {
 }
 
 export function isJudgeSession(comparison: ISessionComparison, session: ISession, chatResource?: URI): boolean {
-	return comparison.participants.some(participant =>
-		participant.role === SessionComparisonParticipantRole.Judge
-		&& !!participant.sessionResource
-		&& isEqual(participant.sessionResource, session.resource)
-		&& (!participant.chatResource || isEqual(participant.chatResource, chatResource)),
+	return comparison.participants.some(
+		participant =>
+			participant.role === SessionComparisonParticipantRole.Judge &&
+			!!participant.sessionResource &&
+			isEqual(participant.sessionResource, session.resource) &&
+			(!participant.chatResource || isEqual(participant.chatResource, chatResource))
 	);
 }

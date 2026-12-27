@@ -11,7 +11,17 @@ import { WeakCachedFunction } from '../../../../base/common/cache.js';
 import { Position } from '../../../../editor/common/core/position.js';
 import { IRange, Range } from '../../../../editor/common/core/range.js';
 import { ITextModel } from '../../../../editor/common/model.js';
-import { CompletionItem, CompletionItemKind, CompletionItemProvider, CompletionList, CompletionItemInsertTextRule, CompletionContext, CompletionTriggerKind, CompletionItemLabel, Command } from '../../../../editor/common/languages.js';
+import {
+	CompletionItem,
+	CompletionItemKind,
+	CompletionItemProvider,
+	CompletionList,
+	CompletionItemInsertTextRule,
+	CompletionContext,
+	CompletionTriggerKind,
+	CompletionItemLabel,
+	Command
+} from '../../../../editor/common/languages.js';
 import { ILanguageService } from '../../../../editor/common/languages/language.js';
 import { SnippetParser } from '../../../../editor/contrib/snippet/browser/snippetParser.js';
 import { localize } from '../../../../nls.js';
@@ -24,7 +34,6 @@ import { CommandsRegistry } from '../../../../platform/commands/common/commands.
 import { getWordAtTextMaxLength, IWordAtPosition } from '../../../../editor/common/core/wordHelper.js';
 import { createScopedLineTokens, getWordAtColumn, ILineWordScope } from '../../../../editor/common/languages/supports.js';
 
-
 const markSnippetAsUsed = '_snippet.markAsUsed';
 
 CommandsRegistry.registerCommand(markSnippetAsUsed, (accessor, ...args) => {
@@ -36,7 +45,6 @@ CommandsRegistry.registerCommand(markSnippetAsUsed, (accessor, ...args) => {
 });
 
 export class SnippetCompletion implements CompletionItem {
-
 	label: CompletionItemLabel;
 	detail: string;
 	insertText: string;
@@ -50,10 +58,10 @@ export class SnippetCompletion implements CompletionItem {
 
 	constructor(
 		readonly snippet: Snippet,
-		range: IRange | { insert: IRange; replace: IRange },
+		range: IRange | { insert: IRange; replace: IRange }
 	) {
 		this.label = { label: snippet.prefix, description: snippet.name };
-		this.detail = localize('detail.snippet', "{0} ({1})", snippet.description || snippet.name, snippet.source);
+		this.detail = localize('detail.snippet', '{0} ({1})', snippet.description || snippet.name, snippet.source);
 		this.insertText = snippet.codeSnippet;
 		this.extensionId = snippet.extensionId;
 		this.range = range;
@@ -109,7 +117,11 @@ class SnippetLine {
 			const scope = this._scopeAt(start - 2);
 			const offset = start - 1 - scope.offset;
 			const characters = wordCharacters.get(scope.wordDefinition);
-			if (characters && (!characters.consumable.test(scope.text[offset - 1]) || (start < wordStart && offset < scope.text.length && !characters.consumable.test(scope.text[offset])))) {
+			if (
+				characters &&
+				(!characters.consumable.test(scope.text[offset - 1]) ||
+					(start < wordStart && offset < scope.text.length && !characters.consumable.test(scope.text[offset])))
+			) {
 				return start;
 			}
 			// A word ending at the cutoff emits that anchor and advances past it.
@@ -124,7 +136,13 @@ class SnippetLine {
 	}
 
 	/** A word that skips the cutoff must start within one word-lookup window to its left. */
-	private _crossingWordStart(scope: ILineWordScope, cutoff: number, requiredEnd: number, characters: IWordCharacters | undefined, budget: { lookups: number }): number | undefined {
+	private _crossingWordStart(
+		scope: ILineWordScope,
+		cutoff: number,
+		requiredEnd: number,
+		characters: IWordCharacters | undefined,
+		budget: { lookups: number }
+	): number | undefined {
 		const { text, wordDefinition } = scope;
 		if (requiredEnd > text.length) {
 			return undefined;
@@ -232,7 +250,6 @@ function firstMatchingColumn(text: string, endColumn: number, prefix: string): n
 }
 
 export class SnippetCompletionProvider implements CompletionItemProvider {
-
 	readonly _debugDisplayName = 'snippetCompletions';
 
 	constructor(
@@ -244,7 +261,6 @@ export class SnippetCompletionProvider implements CompletionItemProvider {
 	}
 
 	async provideCompletionItems(model: ITextModel, position: Position, context: CompletionContext, token = CancellationToken.None): Promise<CompletionList> {
-
 		const sw = new StopWatch();
 
 		const line = position.lineNumber;
@@ -279,7 +295,9 @@ export class SnippetCompletionProvider implements CompletionItemProvider {
 		const suggestions: SnippetCompletion[] = [];
 
 		for (const [snippet, column] of snippets) {
-			const startColumn = anchors.find(anchor => anchor >= column && (anchor >= wordEndColumn || !/\s/.test(lineContentLow[anchor - 1]) || /^\s/.test(snippet.prefixLow)));
+			const startColumn = anchors.find(
+				anchor => anchor >= column && (anchor >= wordEndColumn || !/\s/.test(lineContentLow[anchor - 1]) || /^\s/.test(snippet.prefixLow))
+			);
 			if (startColumn === undefined) {
 				continue;
 			}
@@ -296,12 +314,15 @@ export class SnippetCompletionProvider implements CompletionItemProvider {
 				const autoClosingPairs = languageConfig.getAutoClosingPairs();
 				const standardAutoClosingPairConditionals = autoClosingPairs.autoClosingPairsCloseSingleChar.get(lineContentLow[columnOffset]);
 				// If the character to the right of the cursor is a closing character of an autoclosing pair
-				if (standardAutoClosingPairConditionals?.some(p =>
-					// and the start position is the opening character of an autoclosing pair
-					p.open === lineContentLow[pos] &&
-					// and the snippet prefix contains the opening and closing pair at its edges
-					snippet.prefix.startsWith(p.open) &&
-					snippet.prefix[snippet.prefix.length - 1] === p.close)
+				if (
+					standardAutoClosingPairConditionals?.some(
+						p =>
+							// and the start position is the opening character of an autoclosing pair
+							p.open === lineContentLow[pos] &&
+							// and the snippet prefix contains the opening and closing pair at its edges
+							snippet.prefix.startsWith(p.open) &&
+							snippet.prefix[snippet.prefix.length - 1] === p.close
+					)
 				) {
 					// Eat the character that was likely inserted because of auto-closing pairs
 					endColumn++;
@@ -320,7 +341,9 @@ export class SnippetCompletionProvider implements CompletionItemProvider {
 		if (!triggerCharacterLow && (/\s/.test(lineContentLow[columnOffset - 1]) || !lineContentLow)) {
 			for (const snippet of snippets.keys()) {
 				const insert = Range.fromPositions(position);
-				const replace = lineContentLow.startsWith(snippet.prefixLow, columnOffset) ? insert.setEndPosition(position.lineNumber, position.column + snippet.prefixLow.length) : insert;
+				const replace = lineContentLow.startsWith(snippet.prefixLow, columnOffset)
+					? insert.setEndPosition(position.lineNumber, position.column + snippet.prefixLow.length)
+					: insert;
 				suggestions.push(new SnippetCompletion(snippet, { replace, insert }));
 			}
 		}
@@ -340,17 +363,17 @@ export class SnippetCompletionProvider implements CompletionItemProvider {
 			const item = suggestions[i];
 			let to = i + 1;
 			for (; to < suggestions.length && item.label === suggestions[to].label; to++) {
-				suggestions[to].label.label = localize('snippetSuggest.longLabel', "{0}, {1}", suggestions[to].label.label, suggestions[to].snippet.name);
+				suggestions[to].label.label = localize('snippetSuggest.longLabel', '{0}, {1}', suggestions[to].label.label, suggestions[to].snippet.name);
 			}
 			if (to > i + 1) {
-				suggestions[i].label.label = localize('snippetSuggest.longLabel', "{0}, {1}", suggestions[i].label.label, suggestions[i].snippet.name);
+				suggestions[i].label.label = localize('snippetSuggest.longLabel', '{0}, {1}', suggestions[i].label.label, suggestions[i].snippet.name);
 				i = to;
 			}
 		}
 	}
 
 	resolveCompletionItem(item: CompletionItem): CompletionItem {
-		return (item instanceof SnippetCompletion) ? item.resolve() : item;
+		return item instanceof SnippetCompletion ? item.resolve() : item;
 	}
 
 	private _computeSnippetPositions(line: SnippetLine, word: IWordAtPosition, firstMatchColumn: number): number[] {

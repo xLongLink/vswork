@@ -20,13 +20,12 @@ import { IOpenerService } from '../../../../../platform/opener/common/opener.js'
  */
 export const CONFIGURE_SKILLS_ACTION_ID = 'workbench.action.chat.configure.skills';
 
-
 class ManageSkillsAction extends Action2 {
 	constructor() {
 		super({
 			id: CONFIGURE_SKILLS_ACTION_ID,
-			title: localize2('configure-skills', "Configure Skills..."),
-			shortTitle: localize2('configure-skills.short', "Skills"),
+			title: localize2('configure-skills', 'Configure Skills...'),
+			shortTitle: localize2('configure-skills.short', 'Skills'),
 			icon: Codicon.lightbulb,
 			f1: true,
 			precondition: ChatContextKeys.enabled,
@@ -34,18 +33,13 @@ class ManageSkillsAction extends Action2 {
 		});
 	}
 
-	public override async run(
-		accessor: ServicesAccessor,
-	): Promise<void> {
+	public override async run(accessor: ServicesAccessor): Promise<void> {
 		const openerService = accessor.get(IOpenerService);
 		const instaService = accessor.get(IInstantiationService);
 
 		const pickers = instaService.createInstance(PromptFilePickers);
 
-		const placeholder = localize(
-			'commands.prompt.manage-skills-dialog.placeholder',
-			'Select the skill to open'
-		);
+		const placeholder = localize('commands.prompt.manage-skills-dialog.placeholder', 'Select the skill to open');
 
 		const result = await pickers.selectPromptFile({ placeholder, type: PromptsType.skill, optionEdit: false });
 		if (result !== undefined) {

@@ -19,7 +19,17 @@ import { IStorageService, StorageScope, StorageTarget } from '../../../../platfo
 import { IActivityService, NumberBadge } from '../../activity/common/activity.js';
 import { IAuthenticationAccessService } from './authenticationAccessService.js';
 import { IAuthenticationUsageService } from './authenticationUsageService.js';
-import { AuthenticationSession, IAuthenticationProvider, IAuthenticationService, IAuthenticationExtensionsService, AuthenticationSessionAccount, IAuthenticationWwwAuthenticateRequest, isAuthenticationWwwAuthenticateRequest, IAuthenticationProviderSessionOptions, getAuthenticationSessionRequestKey } from '../common/authentication.js';
+import {
+	AuthenticationSession,
+	IAuthenticationProvider,
+	IAuthenticationService,
+	IAuthenticationExtensionsService,
+	AuthenticationSessionAccount,
+	IAuthenticationWwwAuthenticateRequest,
+	isAuthenticationWwwAuthenticateRequest,
+	IAuthenticationProviderSessionOptions,
+	getAuthenticationSessionRequestKey
+} from '../common/authentication.js';
 import { Emitter } from '../../../../base/common/event.js';
 import { IProductService } from '../../../../platform/product/common/productService.js';
 import { ExtensionIdentifier } from '../../../../platform/extensions/common/extensions.js';
@@ -55,7 +65,9 @@ export class AuthenticationExtensionsService extends Disposable implements IAuth
 	private _sessionAccessRequestItems = new Map<string, Record<string, SessionAccessRequest>>();
 	private readonly _accountBadgeDisposable = this._register(new MutableDisposable());
 
-	private _onDidAccountPreferenceChange: Emitter<{ providerId: string; extensionIds: string[] }> = this._register(new Emitter<{ providerId: string; extensionIds: string[] }>());
+	private _onDidAccountPreferenceChange: Emitter<{ providerId: string; extensionIds: string[] }> = this._register(
+		new Emitter<{ providerId: string; extensionIds: string[] }>()
+	);
 	readonly onDidChangeAccountPreference = this._onDidAccountPreferenceChange.event;
 
 	private _inheritAuthAccountPreferenceParentToChildren: Record<string, string[]>;
@@ -74,7 +86,9 @@ export class AuthenticationExtensionsService extends Disposable implements IAuth
 	) {
 		super();
 		this._inheritAuthAccountPreferenceParentToChildren = this._productService.inheritAuthAccountPreference || {};
-		this._inheritAuthAccountPreferenceChildToParent = Object.entries(this._inheritAuthAccountPreferenceParentToChildren).reduce<{ [extensionId: string]: string }>((acc, [parent, children]) => {
+		this._inheritAuthAccountPreferenceChildToParent = Object.entries(this._inheritAuthAccountPreferenceParentToChildren).reduce<{
+			[extensionId: string]: string;
+		}>((acc, [parent, children]) => {
 			children.forEach((child: string) => {
 				acc[child] = parent;
 			});
@@ -84,19 +98,23 @@ export class AuthenticationExtensionsService extends Disposable implements IAuth
 	}
 
 	private registerListeners() {
-		this._register(this._authenticationService.onDidChangeSessions(e => {
-			if (e.event.added?.length) {
-				void this.updateNewSessionRequests(e.providerId, e.event.added).catch(onUnexpectedError);
-			}
-			if (e.event.removed?.length) {
-				this.updateAccessRequests(e.providerId, e.event.removed);
-			}
-		}));
+		this._register(
+			this._authenticationService.onDidChangeSessions(e => {
+				if (e.event.added?.length) {
+					void this.updateNewSessionRequests(e.providerId, e.event.added).catch(onUnexpectedError);
+				}
+				if (e.event.removed?.length) {
+					this.updateAccessRequests(e.providerId, e.event.removed);
+				}
+			})
+		);
 
-		this._register(this._authenticationService.onDidUnregisterAuthenticationProvider(e => {
-			this.clearProviderRequests(e.id);
-			this.updateBadgeCount();
-		}));
+		this._register(
+			this._authenticationService.onDidUnregisterAuthenticationProvider(e => {
+				this.clearProviderRequests(e.id);
+				this.updateBadgeCount();
+			})
+		);
 	}
 
 	override dispose(): void {
@@ -131,12 +149,16 @@ export class AuthenticationExtensionsService extends Disposable implements IAuth
 	}
 
 	private isCurrentSignInRequest(providerId: string, providerRequests: SessionRequestInfo, requestKey: string, request: SessionRequest): boolean {
-		return !this._store.isDisposed
-			&& this._signInRequestItems.get(providerId) === providerRequests
-			&& providerRequests[requestKey] === request;
+		return !this._store.isDisposed && this._signInRequestItems.get(providerId) === providerRequests && providerRequests[requestKey] === request;
 	}
 
-	private async revalidateSignInRequest(providerId: string, providerRequests: SessionRequestInfo, requestKey: string, request: SessionRequest, addedSessions: readonly AuthenticationSession[]): Promise<void> {
+	private async revalidateSignInRequest(
+		providerId: string,
+		providerRequests: SessionRequestInfo,
+		requestKey: string,
+		request: SessionRequest,
+		addedSessions: readonly AuthenticationSession[]
+	): Promise<void> {
 		if (!this.isCurrentSignInRequest(providerId, providerRequests, requestKey, request)) {
 			return;
 		}
@@ -200,12 +222,16 @@ export class AuthenticationExtensionsService extends Disposable implements IAuth
 		});
 
 		if (numberOfRequests > 0) {
-			const badge = new NumberBadge(numberOfRequests, () => nls.localize('sign in', "Sign in requested"));
+			const badge = new NumberBadge(numberOfRequests, () => nls.localize('sign in', 'Sign in requested'));
 			this._accountBadgeDisposable.value = this.activityService.showAccountsActivity({ badge });
 		}
 	}
 
-	private accessRequestKey(extensionId: string, scopeListOrRequest: ReadonlyArray<string> | IAuthenticationWwwAuthenticateRequest, options: IAuthenticationProviderSessionOptions): string {
+	private accessRequestKey(
+		extensionId: string,
+		scopeListOrRequest: ReadonlyArray<string> | IAuthenticationWwwAuthenticateRequest,
+		options: IAuthenticationProviderSessionOptions
+	): string {
 		return JSON.stringify([extensionId, getAuthenticationSessionRequestKey(scopeListOrRequest, options)]);
 	}
 
@@ -329,7 +355,13 @@ export class AuthenticationExtensionsService extends Disposable implements IAuth
 
 	//#endregion
 
-	private async showGetSessionPrompt(provider: IAuthenticationProvider, accountName: string, extensionId: string, extensionName: string, requestKey: string): Promise<boolean> {
+	private async showGetSessionPrompt(
+		provider: IAuthenticationProvider,
+		accountName: string,
+		extensionId: string,
+		extensionName: string,
+		requestKey: string
+	): Promise<boolean> {
 		enum SessionPromptChoice {
 			Allow = 0,
 			Deny = 1,
@@ -337,14 +369,20 @@ export class AuthenticationExtensionsService extends Disposable implements IAuth
 		}
 		const { result } = await this.dialogService.prompt<SessionPromptChoice>({
 			type: Severity.Info,
-			message: nls.localize('confirmAuthenticationAccess', "The extension '{0}' wants to access the {1} account '{2}'.", extensionName, provider.label, accountName),
+			message: nls.localize(
+				'confirmAuthenticationAccess',
+				"The extension '{0}' wants to access the {1} account '{2}'.",
+				extensionName,
+				provider.label,
+				accountName
+			),
 			buttons: [
 				{
-					label: nls.localize({ key: 'allow', comment: ['&& denotes a mnemonic'] }, "&&Allow"),
+					label: nls.localize({ key: 'allow', comment: ['&& denotes a mnemonic'] }, '&&Allow'),
 					run: () => SessionPromptChoice.Allow
 				},
 				{
-					label: nls.localize({ key: 'deny', comment: ['&& denotes a mnemonic'] }, "&&Deny"),
+					label: nls.localize({ key: 'deny', comment: ['&& denotes a mnemonic'] }, '&&Deny'),
 					run: () => SessionPromptChoice.Deny
 				}
 			],
@@ -354,7 +392,9 @@ export class AuthenticationExtensionsService extends Disposable implements IAuth
 		});
 
 		if (result !== SessionPromptChoice.Cancel) {
-			this._authenticationAccessService.updateAllowedExtensions(provider.id, accountName, [{ id: extensionId, name: extensionName, allowed: result === SessionPromptChoice.Allow }]);
+			this._authenticationAccessService.updateAllowedExtensions(provider.id, accountName, [
+				{ id: extensionId, name: extensionName, allowed: result === SessionPromptChoice.Allow }
+			]);
 			this.removeAccessRequest(provider.id, requestKey);
 			if (result === SessionPromptChoice.Allow) {
 				this.removeAllowedAccessRequests(provider.id, extensionId, accountName);
@@ -367,13 +407,22 @@ export class AuthenticationExtensionsService extends Disposable implements IAuth
 	/**
 	 * This function should be used only when there are sessions to disambiguate.
 	 */
-	async selectSession(providerId: string, extensionId: string, extensionName: string, scopeListOrRequest: ReadonlyArray<string> | IAuthenticationWwwAuthenticateRequest, availableSessions: readonly AuthenticationSession[], options: IAuthenticationProviderSessionOptions = {}): Promise<AuthenticationSession> {
+	async selectSession(
+		providerId: string,
+		extensionId: string,
+		extensionName: string,
+		scopeListOrRequest: ReadonlyArray<string> | IAuthenticationWwwAuthenticateRequest,
+		availableSessions: readonly AuthenticationSession[],
+		options: IAuthenticationProviderSessionOptions = {}
+	): Promise<AuthenticationSession> {
 		const allAccounts = await this._authenticationService.getAccounts(providerId);
 		if (!allAccounts.length) {
 			throw new Error('No accounts available');
 		}
 		const disposables = new DisposableStore();
-		const quickPick = disposables.add(this.quickInputService.createQuickPick<{ label: string; session?: AuthenticationSession; account?: AuthenticationSessionAccount }>());
+		const quickPick = disposables.add(
+			this.quickInputService.createQuickPick<{ label: string; session?: AuthenticationSession; account?: AuthenticationSessionAccount }>()
+		);
 		quickPick.ignoreFocusOut = true;
 		const accountsWithSessions = new Set<string>();
 		const items: { label: string; session?: AuthenticationSession; account?: AuthenticationSessionAccount }[] = availableSessions
@@ -393,7 +442,7 @@ export class AuthenticationExtensionsService extends Disposable implements IAuth
 				items.push({ label: account.label, account });
 			}
 		});
-		items.push({ label: nls.localize('useOtherAccount', "Sign in to another account") });
+		items.push({ label: nls.localize('useOtherAccount', 'Sign in to another account') });
 		quickPick.items = items;
 		quickPick.title = nls.localize(
 			{
@@ -407,33 +456,39 @@ export class AuthenticationExtensionsService extends Disposable implements IAuth
 		quickPick.placeholder = nls.localize('getSessionPlateholder', "Select an account for '{0}' to use or Esc to cancel", extensionName);
 
 		return await new Promise((resolve, reject) => {
-			disposables.add(quickPick.onDidAccept(async _ => {
-				quickPick.dispose();
-				let session = quickPick.selectedItems[0].session;
-				if (!session) {
-					const account = quickPick.selectedItems[0].account;
-					try {
-						session = await this._authenticationService.createSession(providerId, scopeListOrRequest, { ...options, account });
-					} catch (e) {
-						reject(e);
-						return;
+			disposables.add(
+				quickPick.onDidAccept(async _ => {
+					quickPick.dispose();
+					let session = quickPick.selectedItems[0].session;
+					if (!session) {
+						const account = quickPick.selectedItems[0].account;
+						try {
+							session = await this._authenticationService.createSession(providerId, scopeListOrRequest, { ...options, account });
+						} catch (e) {
+							reject(e);
+							return;
+						}
 					}
-				}
-				const accountName = session.account.label;
+					const accountName = session.account.label;
 
-				this._authenticationAccessService.updateAllowedExtensions(providerId, accountName, [{ id: extensionId, name: extensionName, allowed: true }]);
-				this._updateAccountAndSessionPreferences(providerId, extensionId, session);
-				this.removeAccessRequest(providerId, this.accessRequestKey(extensionId, scopeListOrRequest, options));
+					this._authenticationAccessService.updateAllowedExtensions(providerId, accountName, [
+						{ id: extensionId, name: extensionName, allowed: true }
+					]);
+					this._updateAccountAndSessionPreferences(providerId, extensionId, session);
+					this.removeAccessRequest(providerId, this.accessRequestKey(extensionId, scopeListOrRequest, options));
 
-				resolve(session);
-			}));
+					resolve(session);
+				})
+			);
 
-			disposables.add(quickPick.onDidHide(_ => {
-				if (!quickPick.selectedItems[0]) {
-					reject(new CancellationError());
-				}
-				disposables.dispose();
-			}));
+			disposables.add(
+				quickPick.onDidHide(_ => {
+					if (!quickPick.selectedItems[0]) {
+						reject(new CancellationError());
+					}
+					disposables.dispose();
+				})
+			);
 
 			quickPick.show();
 		});
@@ -473,7 +528,14 @@ export class AuthenticationExtensionsService extends Disposable implements IAuth
 		}
 	}
 
-	requestSessionAccess(providerId: string, extensionId: string, extensionName: string, scopeListOrRequest: ReadonlyArray<string> | IAuthenticationWwwAuthenticateRequest, possibleSessions: readonly AuthenticationSession[], options: IAuthenticationProviderSessionOptions = {}): void {
+	requestSessionAccess(
+		providerId: string,
+		extensionId: string,
+		extensionName: string,
+		scopeListOrRequest: ReadonlyArray<string> | IAuthenticationWwwAuthenticateRequest,
+		possibleSessions: readonly AuthenticationSession[],
+		options: IAuthenticationProviderSessionOptions = {}
+	): void {
 		const providerRequests = this._sessionAccessRequestItems.get(providerId) || {};
 		const requestKey = this.accessRequestKey(extensionId, scopeListOrRequest, options);
 		const hasExistingRequest = providerRequests[requestKey];
@@ -487,13 +549,17 @@ export class AuthenticationExtensionsService extends Disposable implements IAuth
 			group: '3_accessRequests',
 			command: {
 				id: commandId,
-				title: nls.localize({
-					key: 'accessRequest',
-					comment: [`The placeholder {0} will be replaced with an authentication provider''s label. {1} will be replaced with an extension name. (1) is to indicate that this menu item contributes to a badge count`]
-				},
-					"Grant access to {0} for {1}... (1)",
+				title: nls.localize(
+					{
+						key: 'accessRequest',
+						comment: [
+							`The placeholder {0} will be replaced with an authentication provider''s label. {1} will be replaced with an extension name. (1) is to indicate that this menu item contributes to a badge count`
+						]
+					},
+					'Grant access to {0} for {1}... (1)',
 					provider.label,
-					extensionName)
+					extensionName
+				)
 			}
 		});
 
@@ -502,12 +568,24 @@ export class AuthenticationExtensionsService extends Disposable implements IAuth
 			handler: () => this.completeSessionAccessRequest(provider, requestKey, extensionName)
 		});
 
-		providerRequests[requestKey] = { extensionId, scopeListOrRequest, options, possibleSessions: [...possibleSessions], disposables: [menuItem, accessCommand] };
+		providerRequests[requestKey] = {
+			extensionId,
+			scopeListOrRequest,
+			options,
+			possibleSessions: [...possibleSessions],
+			disposables: [menuItem, accessCommand]
+		};
 		this._sessionAccessRequestItems.set(providerId, providerRequests);
 		this.updateBadgeCount();
 	}
 
-	async requestNewSession(providerId: string, scopeListOrRequest: ReadonlyArray<string> | IAuthenticationWwwAuthenticateRequest, extensionId: string, extensionName: string, options: IAuthenticationProviderSessionOptions = {}): Promise<void> {
+	async requestNewSession(
+		providerId: string,
+		scopeListOrRequest: ReadonlyArray<string> | IAuthenticationWwwAuthenticateRequest,
+		extensionId: string,
+		extensionName: string,
+		options: IAuthenticationProviderSessionOptions = {}
+	): Promise<void> {
 		if (!this._authenticationService.isAuthenticationProviderRegistered(providerId)) {
 			// Activate has already been called for the authentication provider, but it cannot block on registering itself
 			// since this is sync and returns a disposable. So, wait for registration event to fire that indicates the
@@ -547,13 +625,17 @@ export class AuthenticationExtensionsService extends Disposable implements IAuth
 			group: '2_signInRequests',
 			command: {
 				id: commandId,
-				title: nls.localize({
-					key: 'signInRequest',
-					comment: [`The placeholder {0} will be replaced with an authentication provider's label. {1} will be replaced with an extension name. (1) is to indicate that this menu item contributes to a badge count.`]
-				},
-					"Sign in with {0} to use {1} (1)",
+				title: nls.localize(
+					{
+						key: 'signInRequest',
+						comment: [
+							`The placeholder {0} will be replaced with an authentication provider's label. {1} will be replaced with an extension name. (1) is to indicate that this menu item contributes to a badge count.`
+						]
+					},
+					'Sign in with {0} to use {1} (1)',
 					provider.label,
-					extensionName)
+					extensionName
+				)
 			}
 		});
 
@@ -562,7 +644,9 @@ export class AuthenticationExtensionsService extends Disposable implements IAuth
 			handler: async () => {
 				const session = await this._authenticationService.createSession(providerId, scopeListOrRequest, options);
 
-				this._authenticationAccessService.updateAllowedExtensions(providerId, session.account.label, [{ id: extensionId, name: extensionName, allowed: true }]);
+				this._authenticationAccessService.updateAllowedExtensions(providerId, session.account.label, [
+					{ id: extensionId, name: extensionName, allowed: true }
+				]);
 				this._updateAccountAndSessionPreferences(providerId, extensionId, session);
 				this.completeSignInRequest(providerId, providerRequests, signInRequestKey, request);
 				void this.updateNewSessionRequests(providerId, [session]).catch(onUnexpectedError);

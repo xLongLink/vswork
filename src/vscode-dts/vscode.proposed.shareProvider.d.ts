@@ -6,7 +6,6 @@
 // https://github.com/microsoft/vscode/issues/176316 @joyceerhl
 
 declare module 'vscode' {
-
 	/**
 	 * Data about an item which can be shared.
 	 */
@@ -26,7 +25,6 @@ declare module 'vscode' {
 	 * A provider which generates share links for resources in the editor.
 	 */
 	export interface ShareProvider {
-
 		/**
 		 * A unique ID for the provider.
 		 * This will be used to activate specific extensions contributing share providers if necessary.
@@ -54,7 +52,6 @@ declare module 'vscode' {
 	}
 
 	export namespace window {
-
 		/**
 		 * Register a share provider. An extension may register multiple share providers.
 		 * There may be multiple share providers for the same {@link ShareableItem}.
@@ -65,7 +62,6 @@ declare module 'vscode' {
 	}
 
 	export interface TreeItem {
-
 		/**
 		 * An optional property which, when set, inlines a `Share` option in the context menu for this tree item.
 		 */

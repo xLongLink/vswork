@@ -28,8 +28,8 @@ interface ITracingData {
 		readonly usedHeapSizeAfter?: number;
 		readonly usedHeapSizeBefore?: number;
 	};
-	readonly dur: number; 	// in microseconds
-	readonly name: string;	// e.g. MinorGC or MajorGC
+	readonly dur: number; // in microseconds
+	readonly name: string; // e.g. MinorGC or MajorGC
 	readonly pid: number;
 }
 
@@ -42,7 +42,6 @@ interface IHeapStatistics {
 }
 
 export class NativeStartupTimings extends StartupTimings implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.nativeStartupTimings';
 
 	constructor(
@@ -57,7 +56,7 @@ export class NativeStartupTimings extends StartupTimings implements IWorkbenchCo
 		@INativeWorkbenchEnvironmentService private readonly _environmentService: INativeWorkbenchEnvironmentService,
 		@IProductService private readonly _productService: IProductService,
 		@IWorkspaceTrustManagementService workspaceTrustService: IWorkspaceTrustManagementService,
-		@IStorageService private readonly _storageService: IStorageService,
+		@IStorageService private readonly _storageService: IStorageService
 	) {
 		super(editorService, paneCompositeService, lifecycleService, updateService, workspaceTrustService);
 
@@ -81,7 +80,7 @@ export class NativeStartupTimings extends StartupTimings implements IWorkbenchCo
 		try {
 			await Promise.all([
 				this._timerService.whenReady(),
-				timeout(15000), // wait: cached data creation, telemetry sending
+				timeout(15000) // wait: cached data creation, telemetry sending
 			]);
 
 			const perfBaseline = await this._timerService.perfBaseline;
@@ -91,15 +90,16 @@ export class NativeStartupTimings extends StartupTimings implements IWorkbenchCo
 			}
 
 			if (appendTo) {
-				const content = coalesce([
-					this._timerService.startupMetrics.ellapsed,
-					this._productService.nameShort,
-					(this._productService.commit || '').slice(0, 10) || '0000000000',
-					this._telemetryService.sessionId,
-					standardStartupError === undefined ? 'standard_start' : `NO_standard_start : ${standardStartupError}`,
-					`${String(perfBaseline).padStart(4, '0')}ms`,
-					heapStatistics ? this._printStartupHeapStatistics(heapStatistics) : undefined
-				]).join('\t') + '\n';
+				const content =
+					coalesce([
+						this._timerService.startupMetrics.ellapsed,
+						this._productService.nameShort,
+						(this._productService.commit || '').slice(0, 10) || '0000000000',
+						this._telemetryService.sessionId,
+						standardStartupError === undefined ? 'standard_start' : `NO_standard_start : ${standardStartupError}`,
+						`${String(perfBaseline).padStart(4, '0')}ms`,
+						heapStatistics ? this._printStartupHeapStatistics(heapStatistics) : undefined
+					]).join('\t') + '\n';
 				await this._appendContent(URI.file(appendTo), content);
 			}
 
@@ -128,7 +128,6 @@ export class NativeStartupTimings extends StartupTimings implements IWorkbenchCo
 					console.log(durationsContent);
 				}
 			}
-
 		} catch (err) {
 			console.error(err);
 		} finally {
@@ -136,7 +135,9 @@ export class NativeStartupTimings extends StartupTimings implements IWorkbenchCo
 			try {
 				await Promise.race([
 					this._storageService.flush(WillSaveStateReason.SHUTDOWN),
-					timeout(5000).then(() => { throw new Error('Timed out flushing profiled startup state.'); }),
+					timeout(5000).then(() => {
+						throw new Error('Timed out flushing profiled startup state.');
+					})
 				]);
 			} catch (error) {
 				exitCode = 1;
@@ -183,14 +184,15 @@ export class NativeStartupTimings extends StartupTimings implements IWorkbenchCo
 		let duration = 0;
 
 		try {
-			const traceContents: { traceEvents: ITracingData[] } = JSON.parse((await this._fileService.readFile(URI.file(this._environmentService.args['trace-startup-file']))).value.toString());
+			const traceContents: { traceEvents: ITracingData[] } = JSON.parse(
+				(await this._fileService.readFile(URI.file(this._environmentService.args['trace-startup-file']))).value.toString()
+			);
 			for (const event of traceContents.traceEvents) {
 				if (event.pid !== windowProcessId) {
 					continue;
 				}
 
 				switch (event.name) {
-
 					// Major/Minor GC Events
 					case 'MinorGC':
 						minorGCs++;
@@ -209,7 +211,7 @@ export class NativeStartupTimings extends StartupTimings implements IWorkbenchCo
 
 				if (event.name === 'MajorGC' || event.name === 'MinorGC') {
 					if (typeof event.args?.usedHeapSizeAfter === 'number' && typeof event.args.usedHeapSizeBefore === 'number') {
-						garbage += (event.args.usedHeapSizeBefore - event.args.usedHeapSizeAfter);
+						garbage += event.args.usedHeapSizeBefore - event.args.usedHeapSizeAfter;
 					}
 				}
 			}

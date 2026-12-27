@@ -12,7 +12,6 @@ import { Categories } from '../../../../platform/action/common/actionCommonCateg
 import { Action2, registerAction2 } from '../../../../platform/actions/common/actions.js';
 
 class InspectKeyMap extends Action2 {
-
 	constructor() {
 		super({
 			id: 'workbench.action.inspectKeyMappings',
@@ -33,7 +32,6 @@ class InspectKeyMap extends Action2 {
 registerAction2(InspectKeyMap);
 
 class InspectKeyMapJSON extends Action2 {
-
 	constructor() {
 		super({
 			id: 'workbench.action.inspectKeyMappingsJSON',

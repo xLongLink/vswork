@@ -28,11 +28,20 @@ export function isTextDiffEditorForEntry(accessor: ServicesAccessor, entry: IMod
  */
 export async function confirmUndoAllEdits(dialogService: IDialogService, modifiedURIs: readonly URI[]): Promise<boolean> {
 	const { confirmed } = await dialogService.confirm({
-		title: localize('chat.editing.discardAll.confirmation.title', "Undo all edits?"),
-		message: modifiedURIs.length === 1
-			? localize('chat.editing.discardAll.confirmation.oneFile', "This will undo changes made in {0}. Do you want to proceed?", basename(modifiedURIs[0]))
-			: localize('chat.editing.discardAll.confirmation.manyFiles', "This will undo changes made in {0} files. Do you want to proceed?", modifiedURIs.length),
-		primaryButton: localize('chat.editing.discardAll.confirmation.primaryButton', "Yes"),
+		title: localize('chat.editing.discardAll.confirmation.title', 'Undo all edits?'),
+		message:
+			modifiedURIs.length === 1
+				? localize(
+						'chat.editing.discardAll.confirmation.oneFile',
+						'This will undo changes made in {0}. Do you want to proceed?',
+						basename(modifiedURIs[0])
+					)
+				: localize(
+						'chat.editing.discardAll.confirmation.manyFiles',
+						'This will undo changes made in {0} files. Do you want to proceed?',
+						modifiedURIs.length
+					),
+		primaryButton: localize('chat.editing.discardAll.confirmation.primaryButton', 'Yes'),
 		type: 'info'
 	});
 	return confirmed;

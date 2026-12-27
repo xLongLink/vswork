@@ -25,9 +25,22 @@ import { IAccessibilityService } from '../../../../../platform/accessibility/com
 import { TestAccessibilityService } from '../../../../../platform/accessibility/test/common/testAccessibilityService.js';
 import { ICommandAction } from '../../../../../platform/action/common/action.js';
 import { IActionViewItemFactory, IActionViewItemService } from '../../../../../platform/actions/browser/actionViewItemService.js';
-import { getMenuActionGroupTitle, IMenu, IMenuActionOptions, IMenuCreateOptions, IMenuService, MenuId, MenuItemAction, SubmenuItemAction } from '../../../../../platform/actions/common/actions.js';
+import {
+	getMenuActionGroupTitle,
+	IMenu,
+	IMenuActionOptions,
+	IMenuCreateOptions,
+	IMenuService,
+	MenuId,
+	MenuItemAction,
+	SubmenuItemAction
+} from '../../../../../platform/actions/common/actions.js';
 import { MenuService } from '../../../../../platform/actions/common/menuService.js';
-import { ChatSessionArchiveActionWording, ChatSessionArchiveActionWordingSettingId, getChatSessionArchiveActionWording } from '../../../../../platform/chat/common/sessionArchiveActions.js';
+import {
+	ChatSessionArchiveActionWording,
+	ChatSessionArchiveActionWordingSettingId,
+	getChatSessionArchiveActionWording
+} from '../../../../../platform/chat/common/sessionArchiveActions.js';
 import { ICommandService } from '../../../../../platform/commands/common/commands.js';
 import { ConfigurationTarget, IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
 import { TestConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
@@ -48,7 +61,11 @@ import { InMemoryStorageService, IStorageService } from '../../../../../platform
 import { defaultMenuStyles } from '../../../../../platform/theme/browser/defaultStyles.js';
 import { IUriIdentityService } from '../../../../../platform/uriIdentity/common/uriIdentity.js';
 import { EditorMarkdownCodeBlockRenderer } from '../../../../../editor/browser/widget/markdownRenderer/browser/editorMarkdownCodeBlockRenderer.js';
-import { AgentSessionApprovalKind, AgentSessionApprovalModel, IAgentSessionApprovalInfo } from '../../../../../workbench/contrib/chat/browser/agentSessions/agentSessionApprovalModel.js';
+import {
+	AgentSessionApprovalKind,
+	AgentSessionApprovalModel,
+	IAgentSessionApprovalInfo
+} from '../../../../../workbench/contrib/chat/browser/agentSessions/agentSessionApprovalModel.js';
 import { IAgentHostCustomizationService } from '../../../../../workbench/contrib/chat/browser/agentSessions/agentHost/agentHostCustomizationService.js';
 import { IAICustomizationItemsModel } from '../../../../../workbench/contrib/chat/browser/aiCustomization/aiCustomizationItemsModel.js';
 import { IChatWidgetService } from '../../../../../workbench/contrib/chat/browser/chat.js';
@@ -67,18 +84,32 @@ import { IVoicePlaybackService } from '../../../../../workbench/contrib/chat/com
 import { IChatSessionAttentionService } from '../../../../../workbench/contrib/chat/common/sessionObserver/chatSessionObserver.js';
 import { IWorkbenchAssignmentService } from '../../../../../workbench/services/assignment/common/assignmentService.js';
 import { IEditorService } from '../../../../../workbench/services/editor/common/editorService.js';
-import { ComponentFixtureContext, ComponentFixtureOptions, createEditorServices, defineComponentFixture, registerWorkbenchServices } from '../../../../../workbench/test/browser/componentFixtures/fixtureUtils.js';
+import {
+	ComponentFixtureContext,
+	ComponentFixtureOptions,
+	createEditorServices,
+	defineComponentFixture,
+	registerWorkbenchServices
+} from '../../../../../workbench/test/browser/componentFixtures/fixtureUtils.js';
 import { TestProductService } from '../../../../../workbench/test/common/workbenchTestServices.js';
 import { TestQuickInputService } from '../../../../../workbench/test/browser/workbenchTestServices.js';
 import { Menus } from '../../../../../workbench/contrib/sessions/browser/menus.js';
-import { IsPhoneLayoutContext, SessionsListRearrangeContext, SessionWorkspacesEnabledContext } from '../../../../../workbench/contrib/sessions/common/contextkeys.js';
+import {
+	IsPhoneLayoutContext,
+	SessionsListRearrangeContext,
+	SessionWorkspacesEnabledContext
+} from '../../../../../workbench/contrib/sessions/common/contextkeys.js';
 import { IAgentHostFilterService } from '../../../../../workbench/contrib/sessions/common/agentHostFilter.js';
 import { ISessionsListPresentation } from '../../../../../workbench/contrib/sessions/browser/sessionsListPresentation.js';
 import { DefaultSessionsListPresentation } from '../../../../../workbench/contrib/sessions/browser/defaultSessionsListPresentation.js';
 import { IPinnedCanvasService } from '../../../../../workbench/contrib/sessions/browser/pinnedCanvases.js';
 import { ISideChatPlacementService } from '../../../../../workbench/contrib/sessions/browser/sideChatPlacement.js';
 import { ICustomViewService } from '../../../../../workbench/contrib/sessions/browser/customView.js';
-import { getSessionGroupSectionId, ISessionGroupsService, SessionGroupsService } from '../../../../../workbench/contrib/sessions/browser/sessionGroupsService.js';
+import {
+	getSessionGroupSectionId,
+	ISessionGroupsService,
+	SessionGroupsService
+} from '../../../../../workbench/contrib/sessions/browser/sessionGroupsService.js';
 import { ISessionAgentMergeService, SessionAgentMergeService } from '../../../../../workbench/contrib/sessions/browser/sessionAgentMerge.js';
 import { IRecentSessionWorkspace, ISessionWorkspacesService } from '../../../../../workbench/services/sessions/common/sessionWorkspaces.js';
 import { TestSessionWorkspacesService } from '../../../../../workbench/contrib/sessions/test/browser/testSessionWorkspacesService.js';
@@ -88,26 +119,61 @@ import { ISessionsListUndoService, SessionsListUndoService } from '../../../../.
 import { ISessionSectionOrderService, SessionSectionOrderService } from '../../../../../workbench/services/sessions/browser/sessionSectionOrderService.js';
 import { ISessionsProvidersService } from '../../../../../workbench/contrib/sessions/browser/sessionsProvidersService.js';
 import { ISessionsService } from '../../../../../workbench/contrib/sessions/browser/sessionsService.js';
-import { IFocusedSessionHostService, ISessionHost, ISessionHostService, MainWindowSessionHost } from '../../../../../workbench/services/sessions/browser/sessionHost.js';
+import {
+	IFocusedSessionHostService,
+	ISessionHost,
+	ISessionHostService,
+	MainWindowSessionHost
+} from '../../../../../workbench/services/sessions/browser/sessionHost.js';
 import { ISessionsNavigationService } from '../../../../../workbench/contrib/sessions/browser/sessionsNavigationService.js';
-import { ITestSessionWithChat, navigationServiceOf, sessionHostServiceOf, testGridPanes } from '../../../../../workbench/contrib/sessions/test/browser/sessionHostTestUtils.js';
+import {
+	ITestSessionWithChat,
+	navigationServiceOf,
+	sessionHostServiceOf,
+	testGridPanes
+} from '../../../../../workbench/contrib/sessions/test/browser/sessionHostTestUtils.js';
 import { IChat, ISession, ISessionEnvironment } from '../../../../../workbench/services/sessions/common/session.js';
 import { ISessionsProvider } from '../../../../../workbench/contrib/sessions/common/sessionsProvider.js';
 import { ISessionComparison, ISessionComparisonService } from '../../../../../workbench/contrib/sessions/common/sessionComparison.js';
 import { ISessionsChangeEvent, ISessionsManagementService } from '../../../../../workbench/contrib/sessions/common/sessionsManagement.js';
-import { buildTestSession, ITestChat, ITestChatSpec, ITestSession, ITestSessionSpec } from '../../../../../workbench/contrib/sessions/test/common/testSessionBuilder.js';
+import {
+	buildTestSession,
+	ITestChat,
+	ITestChatSpec,
+	ITestSession,
+	ITestSessionSpec
+} from '../../../../../workbench/contrib/sessions/test/common/testSessionBuilder.js';
 import { BlockedSessionReason, BlockedSessions } from '../../../../../workbench/contrib/sessions/browser/blockedSessions.js';
 import { NEW_SESSION_ACTION_ID } from '../../../../../workbench/contrib/sessions/common/chatConstants.js';
 import { ISessionAttentionService, IInboxSessionAttention } from '../../../../../workbench/contrib/sessions/common/sessionAttentionService.js';
 import { ISessionDraftsService } from '../../../../../workbench/contrib/sessions/browser/sessionDraftsService.js';
 import { IScheduledChatsService } from '../../../../../workbench/contrib/sessions/browser/scheduledChatsService.js';
 import { SessionInboxAction } from '../../../../../workbench/contrib/sessions/common/sessionInbox.js';
-import { NEW_SESSION_BUTTON_STYLE_SETTING, NEW_SESSION_BUTTON_STYLE_TREATMENT, NewSessionActionViewItemContribution, type NewSessionButtonStyle } from '../../browser/sessionsActions.js';
+import {
+	NEW_SESSION_BUTTON_STYLE_SETTING,
+	NEW_SESSION_BUTTON_STYLE_TREATMENT,
+	NewSessionActionViewItemContribution,
+	type NewSessionButtonStyle
+} from '../../browser/sessionsActions.js';
 import { SessionsList, SessionsListItemReference } from '../../../../../workbench/contrib/sessions/browser/views/sessionsList.js';
 import { SessionChatItem, SessionsGrouping, SessionsSorting } from '../../../../../workbench/contrib/sessions/browser/views/sessionsListCommon.js';
-import { ISessionsHeaderElements, ISessionsViewLocator, ISessionsViewOptions, renderSessionsHeader, SessionsView, SessionsViewGroupingContext, SessionsViewId, SessionsViewLocator, SessionsViewSeparateGroupsAndWorkspacesContext, SessionsViewSortingContext } from '../../../../../workbench/contrib/sessions/browser/views/sessionsView.js';
+import {
+	ISessionsHeaderElements,
+	ISessionsViewLocator,
+	ISessionsViewOptions,
+	renderSessionsHeader,
+	SessionsView,
+	SessionsViewGroupingContext,
+	SessionsViewId,
+	SessionsViewLocator,
+	SessionsViewSeparateGroupsAndWorkspacesContext,
+	SessionsViewSortingContext
+} from '../../../../../workbench/contrib/sessions/browser/views/sessionsView.js';
 import { IAgentsModeService } from '../../../../../workbench/services/agentsMode/common/agentsMode.js';
-import { SessionsArchiveActionsContribution, getSessionsArchiveActionConstructors } from '../../../../../workbench/contrib/sessions/browser/views/sessionsListActions.js';
+import {
+	SessionsArchiveActionsContribution,
+	getSessionsArchiveActionConstructors
+} from '../../../../../workbench/contrib/sessions/browser/views/sessionsListActions.js';
 import '../../browser/views/sessionsViewActions.js';
 import { TestSessionsList } from '../../../../../workbench/contrib/sessions/test/browser/views/testSessionsList.js';
 
@@ -115,7 +181,14 @@ import '../../browser/views/sessionsViewActions.js';
 import '../../../../../workbench/contrib/sessions/browser/media/sessionsList.css';
 import '../../../../../workbench/contrib/sessions/browser/media/sessionsViewPane.css';
 import '../../browser/media/newSessionActionViewItem.css';
-import { IViewContainerModel, IViewDescriptor, IViewDescriptorService, IViewPaneContainer, ViewContainer, ViewContainerLocation } from '../../../../../workbench/common/views.js';
+import {
+	IViewContainerModel,
+	IViewDescriptor,
+	IViewDescriptorService,
+	IViewPaneContainer,
+	ViewContainer,
+	ViewContainerLocation
+} from '../../../../../workbench/common/views.js';
 import { IHostService } from '../../../../../workbench/services/host/browser/host.js';
 import { IWorkbenchLayoutService } from '../../../../../workbench/services/layout/browser/layoutService.js';
 import { ISessionsHostLayoutService } from '../../../../../workbench/services/sessions/browser/sessionsHostLayoutService.js';
@@ -127,7 +200,11 @@ import { ISessionWorktreeCleanupService } from '../../../../../workbench/contrib
 import { SyncDescriptor } from '../../../../../platform/instantiation/common/descriptors.js';
 import { localize2 } from '../../../../../nls.js';
 import { ILifecycleService, LifecyclePhase, StartupKind } from '../../../../../workbench/services/lifecycle/common/lifecycle.js';
-import { NEW_SESSION_GROUP_COMMAND_ID, NEW_SESSION_WORKSPACE_COMMAND_ID, SessionWorkspaceEditorAvailableContext } from '../../../../../workbench/contrib/sessions/browser/workspaceEditor/sessionWorkspaceEditorCommands.js';
+import {
+	NEW_SESSION_GROUP_COMMAND_ID,
+	NEW_SESSION_WORKSPACE_COMMAND_ID,
+	SessionWorkspaceEditorAvailableContext
+} from '../../../../../workbench/contrib/sessions/browser/workspaceEditor/sessionWorkspaceEditorCommands.js';
 
 //#region State
 
@@ -172,10 +249,7 @@ export interface ISessionsListFixtureGroup {
  * `quickchats`, `external`, `archived`, `recent`, or `older`).
  */
 export type SessionsListFixtureRow =
-	| { readonly session: string; readonly chat?: string }
-	| { readonly group: string }
-	| { readonly workspace: string }
-	| { readonly section: string };
+	{ readonly session: string; readonly chat?: string } | { readonly group: string } | { readonly workspace: string } | { readonly section: string };
 
 /** How the list presents its rows. */
 export interface ISessionsListFixtureView {
@@ -282,7 +356,9 @@ export interface ISessionsListFixture {
 /** Defines a themed fixture that renders the given state. */
 export function defineSessionsListFixture(
 	state: ISessionsListFixtureState,
-	options: Omit<ComponentFixtureOptions, 'render'> & { readonly afterRender?: (fixture: ISessionsListFixture, context: ComponentFixtureContext) => void | Promise<void> } = {},
+	options: Omit<ComponentFixtureOptions, 'render'> & {
+		readonly afterRender?: (fixture: ISessionsListFixture, context: ComponentFixtureContext) => void | Promise<void>;
+	} = {}
 ): ReturnType<typeof defineComponentFixture> {
 	const { afterRender, ...fixtureOptions } = options;
 	return defineComponentFixture({
@@ -290,7 +366,7 @@ export function defineSessionsListFixture(
 		render: async context => {
 			const fixture = await renderSessionsListFixture(context, state);
 			await afterRender?.(fixture, context);
-		},
+		}
 	});
 }
 
@@ -346,7 +422,7 @@ export class FixtureContextMenuService extends Disposable implements IContextMen
 		private readonly focus: (target: { focus(): void }) => void,
 		@IMenuService private readonly menuService: IMenuService,
 		@IContextKeyService private readonly contextKeyService: IContextKeyService,
-		@IKeybindingService private readonly keybindingService: IKeybindingService,
+		@IKeybindingService private readonly keybindingService: IKeybindingService
 	) {
 		super();
 	}
@@ -377,29 +453,40 @@ export class FixtureContextMenuService extends Disposable implements IContextMen
 		}
 
 		const actionRunner = delegate.actionRunner ?? store.add(new ActionRunner());
-		const menu = store.add(new Menu(view, actions, {
-			actionViewItemProvider: delegate.getActionViewItem,
-			context: delegate.getActionsContext?.() ?? null,
-			actionRunner,
-			getKeyBinding: delegate.getKeyBinding ?? (action => this.keybindingService.lookupKeybinding(action.id)),
-			getGroupTitle: getMenuActionGroupTitle,
-		}, defaultMenuStyles));
+		const menu = store.add(
+			new Menu(
+				view,
+				actions,
+				{
+					actionViewItemProvider: delegate.getActionViewItem,
+					context: delegate.getActionsContext?.() ?? null,
+					actionRunner,
+					getKeyBinding: delegate.getKeyBinding ?? (action => this.keybindingService.lookupKeybinding(action.id)),
+					getGroupTitle: getMenuActionGroupTitle
+				},
+				defaultMenuStyles
+			)
+		);
 		// Like the product context view, moved left as far as it needs to fit, as a menu opened near the right edge would not
 		const overflow = view.offsetLeft + view.offsetWidth - this.container.clientWidth;
 		if (overflow > 0) {
 			view.style.left = `${Math.max(0, view.offsetLeft - overflow)}px`;
 		}
 		store.add(menu.onDidCancel(() => this.shownMenu.clear()));
-		store.add(actionRunner.onDidRun(event => {
-			this.shownMenu.clear();
-			if (event.error) {
-				onUnexpectedError(event.error);
-			}
-		}));
-		store.add(toDisposable(() => {
-			delegate.onHide?.(false);
-			this.onDidHideContextMenuEmitter.fire();
-		}));
+		store.add(
+			actionRunner.onDidRun(event => {
+				this.shownMenu.clear();
+				if (event.error) {
+					onUnexpectedError(event.error);
+				}
+			})
+		);
+		store.add(
+			toDisposable(() => {
+				delegate.onHide?.(false);
+				this.onDidHideContextMenuEmitter.fire();
+			})
+		);
 		this.shownMenu.value = store;
 		this.focus({
 			focus: () => {
@@ -409,7 +496,7 @@ export class FixtureContextMenuService extends Disposable implements IContextMen
 				} else {
 					menu.focus(selection);
 				}
-			},
+			}
 		});
 		this.onDidShowContextMenuEmitter.fire();
 	}
@@ -427,20 +514,26 @@ class SessionsListFixtureMenuService extends MenuService {
 		@ICommandService private readonly commandService: ICommandService,
 		@IKeybindingService keybindingService: IKeybindingService,
 		@IStorageService storageService: IStorageService,
-		@IConfigurationService private readonly configurationService: IConfigurationService,
+		@IConfigurationService private readonly configurationService: IConfigurationService
 	) {
 		super(commandService, keybindingService, storageService);
 	}
 
 	/** The New menu's groups, as its contributions fill it: the ways to start a session, then New Workspace... and New Group... while workspaces are on. */
 	private getNewMenuGroups(contextKeyService: IContextKeyService): [string, MenuItemAction[]][] {
-		const item = (command: { id: string; title: string; icon?: ThemeIcon }) => new MenuItemAction(command, undefined, undefined, undefined, undefined, contextKeyService, this.commandService);
+		const item = (command: { id: string; title: string; icon?: ThemeIcon }) =>
+			new MenuItemAction(command, undefined, undefined, undefined, undefined, contextKeyService, this.commandService);
 		const workspacesOn = SessionWorkspacesEnabledContext.getValue(contextKeyService) && SessionWorkspaceEditorAvailableContext.getValue(contextKeyService);
-		const groups: [string, MenuItemAction[]][] = [['1_new', [
-			item({ id: NEW_SESSION_ACTION_ID, title: 'New Session', icon: Codicon.add }),
-			item({ id: 'sessionsView.newQuickChat', title: 'New Quick Chat' }),
-			item({ id: 'workbench.action.sessions.newSession.pickFolderQuickPick', title: 'New Session in Folder...' }),
-		]]];
+		const groups: [string, MenuItemAction[]][] = [
+			[
+				'1_new',
+				[
+					item({ id: NEW_SESSION_ACTION_ID, title: 'New Session', icon: Codicon.add }),
+					item({ id: 'sessionsView.newQuickChat', title: 'New Quick Chat' }),
+					item({ id: 'workbench.action.sessions.newSession.pickFolderQuickPick', title: 'New Session in Folder...' })
+				]
+			]
+		];
 		if (workspacesOn) {
 			groups.push(['2_workspace', [item({ id: NEW_SESSION_WORKSPACE_COMMAND_ID, title: 'New Workspace...' })]]);
 			if (SessionsViewGroupingContext.getValue(contextKeyService) !== SessionsGrouping.Inbox) {
@@ -452,10 +545,14 @@ class SessionsListFixtureMenuService extends MenuService {
 
 	override createMenu(id: MenuId, contextKeyService: IContextKeyService, options?: IMenuCreateOptions): IMenu {
 		if (id === Menus.SidebarSessionsNew) {
-			return { onDidChange: Event.None, getActions: () => this.getNewMenuGroups(contextKeyService), dispose: () => { } };
+			return { onDidChange: Event.None, getActions: () => this.getNewMenuGroups(contextKeyService), dispose: () => {} };
 		}
 		if (id === Menus.SidebarSessionsHeader) {
-			const newMenu = new SubmenuItemAction({ submenu: Menus.SidebarSessionsNew, title: 'New', icon: Codicon.add }, undefined, Separator.join(...this.getNewMenuGroups(contextKeyService).map(([, actions]) => actions)));
+			const newMenu = new SubmenuItemAction(
+				{ submenu: Menus.SidebarSessionsNew, title: 'New', icon: Codicon.add },
+				undefined,
+				Separator.join(...this.getNewMenuGroups(contextKeyService).map(([, actions]) => actions))
+			);
 			const menu = super.createMenu(id, contextKeyService, options);
 			return {
 				onDidChange: menu.onDidChange,
@@ -470,14 +567,14 @@ class SessionsListFixtureMenuService extends MenuService {
 					}
 					return actions.length ? [['navigation', actions]] : [];
 				},
-				dispose: () => menu.dispose(),
+				dispose: () => menu.dispose()
 			};
 		}
 		const menu = super.createMenu(id, contextKeyService, options);
 		return {
 			onDidChange: menu.onDidChange,
 			getActions: actionOptions => this.applyArchiveWording(menu.getActions(actionOptions), contextKeyService, actionOptions),
-			dispose: () => menu.dispose(),
+			dispose: () => menu.dispose()
 		};
 	}
 
@@ -499,17 +596,28 @@ class SessionsListFixtureMenuService extends MenuService {
 			return groups;
 		}
 		const commands = getArchiveWordingCommands(wording);
-		return groups.map(([group, actions]) => [group, actions.map(action => {
-			if (!(action instanceof MenuItemAction)) {
-				return action;
-			}
-			const command = commands.get(action.id);
-			if (!command) {
-				return action;
-			}
-			const { title, shortTitle, icon, tooltip, toggled } = command;
-			return new MenuItemAction({ ...action.item, title, shortTitle, icon, tooltip, toggled }, action.alt?.item, options, action.hideActions, action.menuKeybinding, contextKeyService, this.commandService);
-		})]);
+		return groups.map(([group, actions]) => [
+			group,
+			actions.map(action => {
+				if (!(action instanceof MenuItemAction)) {
+					return action;
+				}
+				const command = commands.get(action.id);
+				if (!command) {
+					return action;
+				}
+				const { title, shortTitle, icon, tooltip, toggled } = command;
+				return new MenuItemAction(
+					{ ...action.item, title, shortTitle, icon, tooltip, toggled },
+					action.alt?.item,
+					options,
+					action.hideActions,
+					action.menuKeybinding,
+					contextKeyService,
+					this.commandService
+				);
+			})
+		]);
 	}
 }
 
@@ -519,10 +627,12 @@ const archiveWordingCommands = new Map<ChatSessionArchiveActionWording, Readonly
 function getArchiveWordingCommands(wording: ChatSessionArchiveActionWording): ReadonlyMap<string, ICommandAction> {
 	let commands = archiveWordingCommands.get(wording);
 	if (!commands) {
-		commands = new Map(getSessionsArchiveActionConstructors(wording).map(ctor => {
-			const { desc } = new ctor();
-			return [desc.id, desc];
-		}));
+		commands = new Map(
+			getSessionsArchiveActionConstructors(wording).map(ctor => {
+				const { desc } = new ctor();
+				return [desc.id, desc];
+			})
+		);
 		archiveWordingCommands.set(wording, commands);
 	}
 	return commands;
@@ -617,10 +727,10 @@ class FixtureSessionsManagementService extends mock<ISessionsManagementService>(
 		this.changeEmitter.fire({ added: [], removed: [], changed: [session] });
 	}
 
-	override async cancelCurrentRequest(): Promise<void> { }
-	override async sendRequestInBackground(): Promise<void> { }
+	override async cancelCurrentRequest(): Promise<void> {}
+	override async sendRequestInBackground(): Promise<void> {}
 
-	override async importSession(): Promise<void> { }
+	override async importSession(): Promise<void> {}
 
 	dispose(): void {
 		this.store.dispose();
@@ -646,8 +756,10 @@ let archiveActions: { readonly contribution: SessionsArchiveActionsContribution;
  */
 export function acquireArchiveActions(): IDisposable {
 	archiveActions ??= {
-		contribution: new SessionsArchiveActionsContribution(new TestConfigurationService({ [ChatSessionArchiveActionWordingSettingId]: REGISTERED_ARCHIVE_WORDING })),
-		refs: 0,
+		contribution: new SessionsArchiveActionsContribution(
+			new TestConfigurationService({ [ChatSessionArchiveActionWordingSettingId]: REGISTERED_ARCHIVE_WORDING })
+		),
+		refs: 0
 	};
 	const acquired = archiveActions;
 	acquired.refs++;
@@ -661,14 +773,15 @@ export function acquireArchiveActions(): IDisposable {
 
 function collectApprovals(state: ISessionsListFixtureState, sessions: ReadonlyMap<string, ITestSession>): Map<string, IAgentSessionApprovalInfo> {
 	const approvals = new Map<string, IAgentSessionApprovalInfo>();
-	const add = (resource: URI, command: string, since: Date) => approvals.set(resource.toString(), {
-		approvalId: resource.toString(),
-		kind: AgentSessionApprovalKind.Terminal,
-		label: command,
-		languageId: 'shellscript',
-		since,
-		confirm: () => { },
-	});
+	const add = (resource: URI, command: string, since: Date) =>
+		approvals.set(resource.toString(), {
+			approvalId: resource.toString(),
+			kind: AgentSessionApprovalKind.Terminal,
+			label: command,
+			languageId: 'shellscript',
+			since,
+			confirm: () => {}
+		});
 	for (const spec of state.sessions) {
 		const session = sessions.get(spec.id)!;
 		const since = session.session.updatedAt.get();
@@ -717,17 +830,23 @@ async function createSessionsListFixtureServices(context: ComponentFixtureContex
 		return session;
 	};
 	const approvals = collectApprovals(state, sessions);
-	const approvalModel = new class extends mock<AgentSessionApprovalModel>() {
+	const approvalModel = new (class extends mock<AgentSessionApprovalModel>() {
 		override getApproval(resource: URI): IObservable<IAgentSessionApprovalInfo | undefined> {
 			return constObservable(approvals.get(resource.toString()));
 		}
-	}();
-	const visibleSessions = state.sessions.filter(spec => spec.sticky).map(spec => new class extends mock<ITestSessionWithChat>() {
-		override readonly sessionId = spec.id;
-		override readonly sticky: IObservable<boolean> = constObservable(true);
-	}());
+	})();
+	const visibleSessions = state.sessions
+		.filter(spec => spec.sticky)
+		.map(
+			spec =>
+				new (class extends mock<ITestSessionWithChat>() {
+					override readonly sessionId = spec.id;
+					override readonly sticky: IObservable<boolean> = constObservable(true);
+				})()
+		);
 	const newSessionButtonStyle = header?.newSessionButtonStyle ?? header?.newSessionButtonTreatment;
-	const newSessionKeybinding = newSessionButtonStyle || header?.navigationShortcuts ? createUSLayoutResolvedKeybinding(KeyMod.CtrlCmd | KeyCode.KeyN, OS) : undefined;
+	const newSessionKeybinding =
+		newSessionButtonStyle || header?.navigationShortcuts ? createUSLayoutResolvedKeybinding(KeyMod.CtrlCmd | KeyCode.KeyN, OS) : undefined;
 
 	const instantiationService = createEditorServices(disposableStore, {
 		colorTheme: context.theme,
@@ -735,16 +854,21 @@ async function createSessionsListFixtureServices(context: ComponentFixtureContex
 			registerWorkbenchServices(reg);
 			reg.defineInstance(IQuickInputService, new TestQuickInputService());
 			reg.defineInstance(IStorageService, disposableStore.add(new InMemoryStorageService()));
-			reg.defineInstance(IChatWidgetService, new class extends mock<IChatWidgetService>() { }());
-			reg.defineInstance(IAICustomizationItemsModel, new class extends mock<IAICustomizationItemsModel>() { }());
-			reg.defineInstance(ICustomizationHarnessService, new class extends mock<ICustomizationHarnessService>() {
-				override readonly activeSessionResource = constObservable(URI.parse('copilot:/fixture'));
-				override getActiveDescriptor() { return { id: 'copilot', label: 'Copilot', icon: Codicon.copilot }; }
-			}());
-			reg.defineInstance(IAICustomizationWorkspaceService, new class extends mock<IAICustomizationWorkspaceService>() { }());
-			reg.defineInstance(IMcpService, new class extends mock<IMcpService>() { }());
-			reg.defineInstance(IAgentHostCustomizationService, new class extends mock<IAgentHostCustomizationService>() { }());
-			reg.defineInstance(ICustomizationMigrationService, new class extends mock<ICustomizationMigrationService>() { }());
+			reg.defineInstance(IChatWidgetService, new (class extends mock<IChatWidgetService>() {})());
+			reg.defineInstance(IAICustomizationItemsModel, new (class extends mock<IAICustomizationItemsModel>() {})());
+			reg.defineInstance(
+				ICustomizationHarnessService,
+				new (class extends mock<ICustomizationHarnessService>() {
+					override readonly activeSessionResource = constObservable(URI.parse('copilot:/fixture'));
+					override getActiveDescriptor() {
+						return { id: 'copilot', label: 'Copilot', icon: Codicon.copilot };
+					}
+				})()
+			);
+			reg.defineInstance(IAICustomizationWorkspaceService, new (class extends mock<IAICustomizationWorkspaceService>() {})());
+			reg.defineInstance(IMcpService, new (class extends mock<IMcpService>() {})());
+			reg.defineInstance(IAgentHostCustomizationService, new (class extends mock<IAgentHostCustomizationService>() {})());
+			reg.defineInstance(ICustomizationMigrationService, new (class extends mock<ICustomizationMigrationService>() {})());
 			reg.define(IContextKeyService, ContextKeyService);
 			reg.define(IMenuService, SessionsListFixtureMenuService);
 			reg.defineInstance(IActionViewItemService, new FixtureActionViewItemService());
@@ -753,11 +877,14 @@ async function createSessionsListFixtureServices(context: ComponentFixtureContex
 			reg.defineInstance(IProductService, TestProductService);
 			reg.defineInstance(ISessionsManagementService, new FixtureSessionsManagementService(sessions));
 			reg.define(ISessionsListPresentation, DefaultSessionsListPresentation);
-			reg.defineInstance(IPinnedCanvasService, new class extends mock<IPinnedCanvasService>() {
-				override readonly enabled = constObservable(false);
-				override readonly entries = constObservable([]);
-				override readonly selected = constObservable(undefined);
-			}());
+			reg.defineInstance(
+				IPinnedCanvasService,
+				new (class extends mock<IPinnedCanvasService>() {
+					override readonly enabled = constObservable(false);
+					override readonly entries = constObservable([]);
+					override readonly selected = constObservable(undefined);
+				})()
+			);
 			reg.defineInstance(ISideChatPlacementService, { _serviceBrand: undefined, inSidePane: constObservable(false) });
 			reg.define(ISessionsListModelService, SessionsListModelService);
 			reg.define(ISessionsListUndoService, SessionsListUndoService);
@@ -767,110 +894,199 @@ async function createSessionsListFixtureServices(context: ComponentFixtureContex
 			reg.define(ISessionSectionOrderService, SessionSectionOrderService);
 			const reducedMotion = view.reducedMotion;
 			if (reducedMotion !== undefined) {
-				reg.defineInstance(IAccessibilityService, new class extends TestAccessibilityService {
-					override isMotionReduced(): boolean { return reducedMotion; }
-				}());
+				reg.defineInstance(
+					IAccessibilityService,
+					new (class extends TestAccessibilityService {
+						override isMotionReduced(): boolean {
+							return reducedMotion;
+						}
+					})()
+				);
 			}
 			if (newSessionKeybinding) {
-				reg.defineInstance(IKeybindingService, new class extends MockKeybindingService {
-					override lookupKeybinding(commandId: string) {
-						return commandId === NEW_SESSION_ACTION_ID ? newSessionKeybinding : undefined;
-					}
+				reg.defineInstance(
+					IKeybindingService,
+					new (class extends MockKeybindingService {
+						override lookupKeybinding(commandId: string) {
+							return commandId === NEW_SESSION_ACTION_ID ? newSessionKeybinding : undefined;
+						}
 
-					override lookupKeybindings(commandId: string) {
-						return commandId === NEW_SESSION_ACTION_ID ? [newSessionKeybinding] : [];
-					}
-				}());
+						override lookupKeybindings(commandId: string) {
+							return commandId === NEW_SESSION_ACTION_ID ? [newSessionKeybinding] : [];
+						}
+					})()
+				);
 			}
-			reg.defineInstance(IEditorService, new class extends mock<IEditorService>() {
-				override readonly onDidActiveEditorChange = Event.None;
-				override readonly activeEditor = undefined;
-			}());
-			reg.defineInstance(IChatService, new class extends mock<IChatService>() {
-				override readonly chatModels: IObservable<Iterable<IChatModel>> = constObservable([]);
-				override readonly onDidAcceptRequest = Event.None;
-				override readonly onDidPerformUserAction = Event.None;
-			}());
+			reg.defineInstance(
+				IEditorService,
+				new (class extends mock<IEditorService>() {
+					override readonly onDidActiveEditorChange = Event.None;
+					override readonly activeEditor = undefined;
+				})()
+			);
+			reg.defineInstance(
+				IChatService,
+				new (class extends mock<IChatService>() {
+					override readonly chatModels: IObservable<Iterable<IChatModel>> = constObservable([]);
+					override readonly onDidAcceptRequest = Event.None;
+					override readonly onDidPerformUserAction = Event.None;
+				})()
+			);
 			reg.defineInstance(IFixtureAgentSessionsService, {
-				model: { observeSession: () => constObservable(undefined) },
+				model: { observeSession: () => constObservable(undefined) }
 			});
-			const sessionsService = new class extends mock<ISessionsService>() {
+			const sessionsService = new (class extends mock<ISessionsService>() {
 				readonly gridShown: IObservable<readonly (ITestSessionWithChat | undefined)[]> = constObservable(visibleSessions);
 				override readonly slotPanes = testGridPanes(this.gridShown);
 				readonly activeSession: IObservable<ITestSessionWithChat | undefined> = constObservable(undefined);
-			}();
+			})();
 			reg.defineInstance(ISessionsService, sessionsService);
 			reg.defineInstance(ISessionsNavigationService, navigationServiceOf(sessionsService));
-			reg.defineInstance(ISessionHostService, sessionHostServiceOf(disposableStore, { mainWindowActiveSession: constObservable(undefined), gridShown: constObservable(visibleSessions), windowSessions: constObservable([]) }));
+			reg.defineInstance(
+				ISessionHostService,
+				sessionHostServiceOf(disposableStore, {
+					mainWindowActiveSession: constObservable(undefined),
+					gridShown: constObservable(visibleSessions),
+					windowSessions: constObservable([])
+				})
+			);
 			reg.define(ISessionHost, MainWindowSessionHost);
-			reg.defineInstance(IAgentHostFilterService, new class extends mock<IAgentHostFilterService>() {
-				override readonly onDidChange = Event.None;
-				override readonly selectedHostId = undefined;
-				override readonly selectedHost = undefined;
-			}());
-			reg.defineInstance(ISessionsProvidersService, new class extends mock<ISessionsProvidersService>() {
-				private readonly providers = (state.environments ?? []).map(environment => upcastPartial<ISessionsProvider>({ id: environment.id, environment }));
-				override readonly onDidChangeProviders = Event.None;
-				override getProviders() { return this.providers; }
-				override getProvider<T extends ISessionsProvider>(providerId: string): T | undefined { return this.providers.find(provider => provider.id === providerId) as T | undefined; }
-			}());
-			reg.defineInstance(IChatSessionAttentionService, new class extends mock<IChatSessionAttentionService>() { override readonly onDidChangeAttention = Event.None; override getAttention() { return undefined; } }());
-			reg.defineInstance(IVoicePlaybackService, new class extends mock<IVoicePlaybackService>() {
-				override readonly pendingResponseVersion: IObservable<number> = constObservable(0);
-				override hasPendingResponse() { return false; }
-			}());
-			reg.defineInstance(IAutomationService, new class extends mock<IAutomationService>() {
-				override readonly automations = constObservable([]);
-				override readonly runs = constObservable([]);
-				override readonly catalogueState = constObservable('ready' as const);
-			}());
-			reg.defineInstance(IWorkbenchAssignmentService, new class extends mock<IWorkbenchAssignmentService>() {
-				override readonly onDidRefetchAssignments = Event.None;
-				override async getTreatment<T extends string | number | boolean>(name: string): Promise<T | undefined> {
-					return name === NEW_SESSION_BUTTON_STYLE_TREATMENT ? header?.newSessionButtonTreatment as T | undefined : undefined;
-				}
-			}());
-			reg.defineInstance(IUriIdentityService, new class extends mock<IUriIdentityService>() {
-				override readonly extUri = new ExtUri(() => true);
-			}());
-			reg.defineInstance(IChatEntitlementService, new class extends mock<IChatEntitlementService>() {
-				override readonly onDidChangeSentiment = Event.None;
-				override readonly sentiment: IChatSentiment = {};
-			}());
-			reg.defineInstance(ICustomViewService, new class extends mock<ICustomViewService>() {
-				override readonly activeCustomView = constObservable(undefined);
-				override hideCustomView(): void { }
-			}());
-			reg.defineInstance(IScheduledChatsService, new class extends mock<IScheduledChatsService>() {
-				override readonly enabled = constObservable(false);
-				override readonly items = constObservable([]);
-				override readonly claimedDraftIds = constObservable(new Set<string>());
-			}());
+			reg.defineInstance(
+				IAgentHostFilterService,
+				new (class extends mock<IAgentHostFilterService>() {
+					override readonly onDidChange = Event.None;
+					override readonly selectedHostId = undefined;
+					override readonly selectedHost = undefined;
+				})()
+			);
+			reg.defineInstance(
+				ISessionsProvidersService,
+				new (class extends mock<ISessionsProvidersService>() {
+					private readonly providers = (state.environments ?? []).map(environment =>
+						upcastPartial<ISessionsProvider>({ id: environment.id, environment })
+					);
+					override readonly onDidChangeProviders = Event.None;
+					override getProviders() {
+						return this.providers;
+					}
+					override getProvider<T extends ISessionsProvider>(providerId: string): T | undefined {
+						return this.providers.find(provider => provider.id === providerId) as T | undefined;
+					}
+				})()
+			);
+			reg.defineInstance(
+				IChatSessionAttentionService,
+				new (class extends mock<IChatSessionAttentionService>() {
+					override readonly onDidChangeAttention = Event.None;
+					override getAttention() {
+						return undefined;
+					}
+				})()
+			);
+			reg.defineInstance(
+				IVoicePlaybackService,
+				new (class extends mock<IVoicePlaybackService>() {
+					override readonly pendingResponseVersion: IObservable<number> = constObservable(0);
+					override hasPendingResponse() {
+						return false;
+					}
+				})()
+			);
+			reg.defineInstance(
+				IAutomationService,
+				new (class extends mock<IAutomationService>() {
+					override readonly automations = constObservable([]);
+					override readonly runs = constObservable([]);
+					override readonly catalogueState = constObservable('ready' as const);
+				})()
+			);
+			reg.defineInstance(
+				IWorkbenchAssignmentService,
+				new (class extends mock<IWorkbenchAssignmentService>() {
+					override readonly onDidRefetchAssignments = Event.None;
+					override async getTreatment<T extends string | number | boolean>(name: string): Promise<T | undefined> {
+						return name === NEW_SESSION_BUTTON_STYLE_TREATMENT ? (header?.newSessionButtonTreatment as T | undefined) : undefined;
+					}
+				})()
+			);
+			reg.defineInstance(
+				IUriIdentityService,
+				new (class extends mock<IUriIdentityService>() {
+					override readonly extUri = new ExtUri(() => true);
+				})()
+			);
+			reg.defineInstance(
+				IChatEntitlementService,
+				new (class extends mock<IChatEntitlementService>() {
+					override readonly onDidChangeSentiment = Event.None;
+					override readonly sentiment: IChatSentiment = {};
+				})()
+			);
+			reg.defineInstance(
+				ICustomViewService,
+				new (class extends mock<ICustomViewService>() {
+					override readonly activeCustomView = constObservable(undefined);
+					override hideCustomView(): void {}
+				})()
+			);
+			reg.defineInstance(
+				IScheduledChatsService,
+				new (class extends mock<IScheduledChatsService>() {
+					override readonly enabled = constObservable(false);
+					override readonly items = constObservable([]);
+					override readonly claimedDraftIds = constObservable(new Set<string>());
+				})()
+			);
 			reg.define(ISessionsViewLocator, SessionsViewLocator);
-			reg.defineInstance(IAgentsModeService, new class extends mock<IAgentsModeService>() {
-				override readonly windowFolders = [];
-				override readonly isActive = false;
-				override readonly onWillChange = Event.None;
-				override readonly onDidChange = Event.None;
-			}());
-			reg.defineInstance(ISessionDraftsService, new class extends mock<ISessionDraftsService>() {
-				override readonly enabled = constObservable(false);
-				override readonly sections = constObservable([]);
-				override readonly onDidOpenDraft = Event.None;
-			}());
-			reg.defineInstance(ISessionAttentionService, new class extends mock<ISessionAttentionService>() {
-				override readonly sessionAttention = constObservable(new Map(state.sessions.flatMap(spec => spec.inboxAttention ? [[spec.id, { ...spec.inboxAttention, notificationIds: [], isHistoricalCompletion: false }] as const] : [])));
-				override acquireSessionAttention() { return Disposable.None; }
-			}());
-		},
+			reg.defineInstance(
+				IAgentsModeService,
+				new (class extends mock<IAgentsModeService>() {
+					override readonly windowFolders = [];
+					override readonly isActive = false;
+					override readonly onWillChange = Event.None;
+					override readonly onDidChange = Event.None;
+				})()
+			);
+			reg.defineInstance(
+				ISessionDraftsService,
+				new (class extends mock<ISessionDraftsService>() {
+					override readonly enabled = constObservable(false);
+					override readonly sections = constObservable([]);
+					override readonly onDidOpenDraft = Event.None;
+				})()
+			);
+			reg.defineInstance(
+				ISessionAttentionService,
+				new (class extends mock<ISessionAttentionService>() {
+					override readonly sessionAttention = constObservable(
+						new Map(
+							state.sessions.flatMap(spec =>
+								spec.inboxAttention ? [[spec.id, { ...spec.inboxAttention, notificationIds: [], isHistoricalCompletion: false }] as const] : []
+							)
+						)
+					);
+					override acquireSessionAttention() {
+						return Disposable.None;
+					}
+				})()
+			);
+		}
 	});
 
 	const failingCISessions = state.sessions.filter(spec => spec.hasFailingCI).map(spec => getSession(spec.id).session);
-	instantiationService.stub(IContextMenuService, disposableStore.add(instantiationService.createInstance(FixtureContextMenuService, container, target => context.focus(target))));
-	instantiationService.stubInstance(BlockedSessions, new class extends mock<BlockedSessions>() {
-		override readonly blockedSessionsWithReasons = constObservable(failingCISessions.map(session => ({ session, reason: BlockedSessionReason.FailingCI, occurrenceId: 'failingCI:fixture' })));
-		override dispose = Disposable.None.dispose;
-	}());
+	instantiationService.stub(
+		IContextMenuService,
+		disposableStore.add(instantiationService.createInstance(FixtureContextMenuService, container, target => context.focus(target)))
+	);
+	instantiationService.stubInstance(
+		BlockedSessions,
+		new (class extends mock<BlockedSessions>() {
+			override readonly blockedSessionsWithReasons = constObservable(
+				failingCISessions.map(session => ({ session, reason: BlockedSessionReason.FailingCI, occurrenceId: 'failingCI:fixture' }))
+			);
+			override dispose = Disposable.None.dispose;
+		})()
+	);
 
 	const configurationService = instantiationService.get(IConfigurationService) as TestConfigurationService;
 	// Pin the Linux screenshot font instead of depending on Chromium's generic monospace fallback.
@@ -909,13 +1125,18 @@ async function createSessionsListFixtureServices(context: ComponentFixtureContex
 		}
 		return { ...comparison, groupId };
 	});
-	instantiationService.stub(ISessionComparisonService, new class extends mock<ISessionComparisonService>() {
-		override readonly comparisons = constObservable(comparisons);
-		override getComparison(id: string) { return comparisons.find(comparison => comparison.id === id); }
-		override getComparisonForSession(resource: URI) {
-			return comparisons.find(comparison => comparison.participants.some(participant => isEqual(participant.sessionResource, resource)));
-		}
-	}());
+	instantiationService.stub(
+		ISessionComparisonService,
+		new (class extends mock<ISessionComparisonService>() {
+			override readonly comparisons = constObservable(comparisons);
+			override getComparison(id: string) {
+				return comparisons.find(comparison => comparison.id === id);
+			}
+			override getComparisonForSession(resource: URI) {
+				return comparisons.find(comparison => comparison.participants.some(participant => isEqual(participant.sessionResource, resource)));
+			}
+		})()
+	);
 	const resolve = (row: SessionsListFixtureRow): SessionsListItemReference => {
 		if (hasKey(row, { group: true })) {
 			const groupId = groupIds.get(row.group);
@@ -975,7 +1196,14 @@ export async function renderSessionsListFixture(context: ComponentFixtureContext
 		navigationContainer = DOM.append(content, DOM.$('.agent-sessions-navigation-container'));
 		const sessionsHeaderContainer = DOM.append(content, DOM.$('.agent-sessions-header-container'));
 		disposableStore.add(instantiationService.createInstance(NewSessionActionViewItemContribution));
-		renderedHeader = renderSessionsHeader(sessionsHeaderContainer, false, instantiationService, contextKeyService, disposableStore, () => view.grouping ?? SessionsGrouping.Workspace);
+		renderedHeader = renderSessionsHeader(
+			sessionsHeaderContainer,
+			false,
+			instantiationService,
+			contextKeyService,
+			disposableStore,
+			() => view.grouping ?? SessionsGrouping.Workspace
+		);
 		renderedHeader.toolbar?.refresh();
 		findWidgetContainer = DOM.append(renderedHeader.row, DOM.$('.agent-sessions-find-widget-container'));
 		findWidgetContainer.style.display = 'none';
@@ -988,23 +1216,25 @@ export async function renderSessionsListFixture(context: ComponentFixtureContext
 
 	// Disposed before the list, so a held drag ends while the list can still clear its feedback.
 	const interactionStore = disposableStore.add(new DisposableStore());
-	const list = disposableStore.add(instantiationService.createInstance(TestSessionsList, listHost, {
-		grouping: () => view.grouping ?? SessionsGrouping.Workspace,
-		sorting: () => view.sorting ?? SessionsSorting.Created,
-		compact: () => view.compact ?? false,
-		separateGroupsAndWorkspaces: () => view.separateGroupsAndWorkspaces ?? false,
-		scheduledSessionResources: constObservable(new Set(state.sessions
-			.filter(spec => spec.hasScheduledMessages)
-			.map(spec => getSession(spec.id).session.resource.toString()))),
-		showNavigationShortcuts: () => header?.navigationShortcuts ?? false,
-		customizationsCount: constObservable(header?.customizationsCount ?? 0),
-		customizationMigrationsAvailable: constObservable(header?.customizationMigrationsAvailable ?? false),
-		customizationsBadge: constObservable(header?.customizationsBadge),
-		navigationContainer,
-		findWidgetContainer,
-		onSessionOpen: () => { },
-		approvalModel,
-	}));
+	const list = disposableStore.add(
+		instantiationService.createInstance(TestSessionsList, listHost, {
+			grouping: () => view.grouping ?? SessionsGrouping.Workspace,
+			sorting: () => view.sorting ?? SessionsSorting.Created,
+			compact: () => view.compact ?? false,
+			separateGroupsAndWorkspaces: () => view.separateGroupsAndWorkspaces ?? false,
+			scheduledSessionResources: constObservable(
+				new Set(state.sessions.filter(spec => spec.hasScheduledMessages).map(spec => getSession(spec.id).session.resource.toString()))
+			),
+			showNavigationShortcuts: () => header?.navigationShortcuts ?? false,
+			customizationsCount: constObservable(header?.customizationsCount ?? 0),
+			customizationMigrationsAvailable: constObservable(header?.customizationMigrationsAvailable ?? false),
+			customizationsBadge: constObservable(header?.customizationsBadge),
+			navigationContainer,
+			findWidgetContainer,
+			onSessionOpen: () => {},
+			approvalModel
+		})
+	);
 	if (renderedHeader && findWidgetContainer) {
 		disposableStore.add(showFindWidgetInHeader(list, renderedHeader, findWidgetContainer));
 	}
@@ -1047,7 +1277,11 @@ export async function renderSessionsListFixture(context: ComponentFixtureContext
 }
 
 /** Seeds pins, groups, and group order through the list-state services, returning real group ids by fixture id. */
-function seedListState(instantiationService: TestInstantiationService, state: ISessionsListFixtureState, getSession: (id: string) => ITestSession): Map<string, string> {
+function seedListState(
+	instantiationService: TestInstantiationService,
+	state: ISessionsListFixtureState,
+	getSession: (id: string) => ITestSession
+): Map<string, string> {
 	const listModelService = instantiationService.get(ISessionsListModelService);
 	for (const sectionId of state.pinnedSections ?? []) {
 		listModelService.pinSection(sectionId);
@@ -1071,11 +1305,15 @@ function seedListState(instantiationService: TestInstantiationService, state: IS
 		if (group.parent !== undefined && parentId === undefined) {
 			throw new Error(`Fixture group '${group.id}' must be listed after its parent '${group.parent}'.`);
 		}
-		const created = groupsService.createGroup(group.name, (group.sessions ?? []).map(id => getSession(id).session.sessionId), parentId);
+		const created = groupsService.createGroup(
+			group.name,
+			(group.sessions ?? []).map(id => getSession(id).session.sessionId),
+			parentId
+		);
 		if (group.icon !== undefined || group.color !== undefined) {
 			groupsService.setGroupAppearance(created.id, {
 				...(group.icon !== undefined ? { icon: group.icon } : {}),
-				...(group.color !== undefined ? { color: group.color } : {}),
+				...(group.color !== undefined ? { color: group.color } : {})
 			});
 		}
 		groupIds.set(group.id, created.id);
@@ -1109,10 +1347,12 @@ async function renderHeaderState(container: HTMLElement, instantiationService: T
 			source: ConfigurationTarget.USER,
 			affectedKeys: new Set([NEW_SESSION_BUTTON_STYLE_SETTING]),
 			change: { keys: [NEW_SESSION_BUTTON_STYLE_SETTING], overrides: [] },
-			affectsConfiguration: configuration => configuration === NEW_SESSION_BUTTON_STYLE_SETTING,
+			affectsConfiguration: configuration => configuration === NEW_SESSION_BUTTON_STYLE_SETTING
 		});
 	}
-	const newSessionButton = container.querySelector('.agent-sessions-header-row .action-item.new-split-button, .agent-sessions-header-row.inbox-layout .action-label.codicon-add');
+	const newSessionButton = container.querySelector(
+		'.agent-sessions-header-row .action-item.new-split-button, .agent-sessions-header-row.inbox-layout .action-label.codicon-add'
+	);
 	if (header.navigationShortcuts && newSessionButton) {
 		throw new Error('Expected the experimental navigation to replace the Sessions header New Session action.');
 	}
@@ -1120,20 +1360,26 @@ async function renderHeaderState(container: HTMLElement, instantiationService: T
 		throw new Error('Expected the production New Session action in the Sessions header.');
 	}
 	const style = header.newSessionButtonStyle ?? header.newSessionButtonTreatment;
-	if (style === 'lightweight' && !container.querySelector('.agent-sessions-header-row .action-item.new-split-button.lightweight:not(.lightweight-keybinding-background)')) {
+	if (
+		style === 'lightweight' &&
+		!container.querySelector('.agent-sessions-header-row .action-item.new-split-button.lightweight:not(.lightweight-keybinding-background)')
+	) {
 		throw new Error('Expected the New Session action to render the lightweight style.');
 	}
-	if (style === 'lightweightWithKeybindingBackground' && !container.querySelector('.agent-sessions-header-row .action-item.new-split-button.lightweight.lightweight-keybinding-background')) {
+	if (
+		style === 'lightweightWithKeybindingBackground' &&
+		!container.querySelector('.agent-sessions-header-row .action-item.new-split-button.lightweight.lightweight-keybinding-background')
+	) {
 		throw new Error('Expected the New Session action to render the lightweight keybinding-background style.');
 	}
 	if (header.newMenuOpen) {
 		const chevron = container.querySelector<HTMLElement>('.agent-sessions-header-row .action-item.new-split-button .codicon-drop-down-button');
 		if (!chevron) {
-			throw new Error('Expected the New split button\'s menu chevron.');
+			throw new Error(`Expected the New split button's menu chevron.`);
 		}
 		chevron.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, button: 0 }));
 		if (!container.querySelector('.context-view')) {
-			throw new Error('Expected the New split button\'s menu to open.');
+			throw new Error(`Expected the New split button's menu to open.`);
 		}
 	}
 }
@@ -1162,14 +1408,22 @@ function typeSearch(list: SessionsList, findWidgetContainer: HTMLElement | undef
 	input.dispatchEvent(new InputEvent('input', { bubbles: true }));
 }
 
-function applyInteraction(context: ComponentFixtureContext, list: TestSessionsList, interaction: ISessionsListFixtureInteraction, resolve: (row: SessionsListFixtureRow) => SessionsListItemReference, getSession: (id: string) => ITestSession, groupIds: ReadonlyMap<string, string>, interactionStore: DisposableStore): void {
+function applyInteraction(
+	context: ComponentFixtureContext,
+	list: TestSessionsList,
+	interaction: ISessionsListFixtureInteraction,
+	resolve: (row: SessionsListFixtureRow) => SessionsListItemReference,
+	getSession: (id: string) => ITestSession,
+	groupIds: ReadonlyMap<string, string>,
+	interactionStore: DisposableStore
+): void {
 	if (interaction.selected && !list.setSelectedItems(interaction.selected.map(resolve))) {
 		throw new Error(`Expected selectable session or chat rows for ${JSON.stringify(interaction.selected)}.`);
 	}
 	if (interaction.focused && !list.setFocusedItem(resolve(interaction.focused))) {
 		throw new Error(`Expected a row to focus for ${JSON.stringify(interaction.focused)}.`);
 	}
-	if (interaction.listFocused ?? (interaction.focused !== undefined)) {
+	if (interaction.listFocused ?? interaction.focused !== undefined) {
 		context.focus(list);
 	}
 	if (interaction.hovered) {
@@ -1231,7 +1485,13 @@ function openContextMenu(container: HTMLElement, list: TestSessionsList, item: S
 }
 
 /** Starts dragging the source row and holds it over a part of the target row, ending the drag when the fixture is disposed. */
-function simulateDragOver(list: TestSessionsList, source: SessionsListItemReference, target: SessionsListItemReference, at: 'top' | 'middle' | 'bottom', store: DisposableStore): void {
+function simulateDragOver(
+	list: TestSessionsList,
+	source: SessionsListItemReference,
+	target: SessionsListItemReference,
+	at: 'top' | 'middle' | 'bottom',
+	store: DisposableStore
+): void {
 	const sourceRow = list.getItemRow(source);
 	const targetRow = list.getItemRow(target);
 	if (!sourceRow || !targetRow) {
@@ -1239,7 +1499,13 @@ function simulateDragOver(list: TestSessionsList, source: SessionsListItemRefere
 	}
 	const dataTransfer = new DataTransfer();
 	sourceRow.dispatchEvent(new DragEvent('dragstart', { bubbles: true, cancelable: true, dataTransfer }));
-	store.add(toDisposable(() => (sourceRow.isConnected ? sourceRow : list.element.querySelector('.monaco-list'))?.dispatchEvent(new DragEvent('dragend', { bubbles: true, cancelable: true, dataTransfer }))));
+	store.add(
+		toDisposable(() =>
+			(sourceRow.isConnected ? sourceRow : list.element.querySelector('.monaco-list'))?.dispatchEvent(
+				new DragEvent('dragend', { bubbles: true, cancelable: true, dataTransfer })
+			)
+		)
+	);
 	const { left, top, height } = targetRow.getBoundingClientRect();
 	const clientY = top + height * (at === 'top' ? 0.1 : at === 'bottom' ? 0.9 : 0.5);
 	const dragOver = new DragEvent('dragover', { bubbles: true, cancelable: true, dataTransfer, clientX: left + 10, clientY });
@@ -1265,9 +1531,7 @@ function startRename(list: SessionsList, row: SessionsListFixtureRow, getSession
 	}
 	const session = getSession(row.session);
 	const chat = row.chat === undefined ? undefined : session.chats.get(row.chat);
-	const started = chat
-		? list.beginRenameChat(new SessionChatItem(session.session, chat.chat))
-		: list.beginRenameSession(session.session);
+	const started = chat ? list.beginRenameChat(new SessionChatItem(session.session, chat.chat)) : list.beginRenameSession(session.session);
 	if (!started || !list.element.querySelector('.session-inline-rename-input input')) {
 		throw new Error(`Expected ${JSON.stringify(row)} to show its inline rename editor.`);
 	}
@@ -1314,7 +1578,11 @@ export interface ISessionsViewFixtureOptions {
 	readonly scopeWorkspaces?: readonly string[];
 }
 
-export async function renderSessionsViewFixture(context: ComponentFixtureContext, state: ISessionsListFixtureState, options: ISessionsViewFixtureOptions = {}): Promise<SessionsView> {
+export async function renderSessionsViewFixture(
+	context: ComponentFixtureContext,
+	state: ISessionsListFixtureState,
+	options: ISessionsViewFixtureOptions = {}
+): Promise<SessionsView> {
 	const { container, disposableStore } = context;
 	const scopeWorkspaces = options.scopeWorkspaces;
 	if (scopeWorkspaces) {
@@ -1325,74 +1593,125 @@ export async function renderSessionsViewFixture(context: ComponentFixtureContext
 	const width = state.view?.width ?? 300;
 	const height = state.view?.height ?? 360;
 
-	const viewContainer: ViewContainer = { id: 'workbench.view.agents', title: localize2('fixtureAgentsView', 'Sessions'), ctorDescriptor: new SyncDescriptor(class extends mock<IViewPaneContainer>() { }) };
-	const viewDescriptor: IViewDescriptor = { id: SessionsViewId, name: localize2('fixtureSessionsView', 'Sessions'), ctorDescriptor: new SyncDescriptor(SessionsView), containerIcon: Codicon.agent };
-	instantiationService.stub(IViewDescriptorService, new class extends mock<IViewDescriptorService>() {
-		override readonly onDidChangeContainerLocation = Event.None;
-		override readonly onDidChangeContainer = Event.None;
-		override readonly onDidChangeLocation = Event.None;
-		override getViewContainerByViewId() { return viewContainer; }
-		override getDefaultContainerById() { return viewContainer; }
-		override getViewDescriptorById() { return viewDescriptor; }
-		override getViewLocationById() { return ViewContainerLocation.Sidebar; }
-		override getViewContainerLocation() { return ViewContainerLocation.Sidebar; }
-		override getViewContainerModel() {
-			return new class extends mock<IViewContainerModel>() {
-				override readonly onDidChangeContainerInfo = Event.None;
-				override readonly onDidChangeActiveViewDescriptors = Event.None;
-				override readonly visibleViewDescriptors = [viewDescriptor];
-				override readonly activeViewDescriptors = [viewDescriptor];
-			}();
-		}
-	}());
-	instantiationService.stub(ILifecycleService, new class extends mock<ILifecycleService>() {
-		override readonly startupKind = StartupKind.NewWindow;
-		override phase = LifecyclePhase.Restored;
-		override readonly onBeforeShutdown = Event.None;
-		override readonly onWillShutdown = Event.None;
-		override readonly onDidShutdown = Event.None;
-		override async when(): Promise<void> { }
-	}());
-	instantiationService.stub(ICustomizationMigrationService, new class extends mock<ICustomizationMigrationService>() {
-		override readonly onDidChangeCustomizations = Event.None;
-	}());
-	instantiationService.stub(IHostService, new class extends mock<IHostService>() {
-		override readonly onDidChangeFocus = Event.None;
-		override readonly hasFocus = true;
-	}());
-	instantiationService.stub(IWorkbenchLayoutService, new class extends mock<IWorkbenchLayoutService>() {
-		override readonly mainContainer = container;
-		override readonly onDidChangePartVisibility = Event.None;
-		override isVisible() { return true; }
-	}());
-	instantiationService.stub(ISessionsHostLayoutService, new class extends mock<ISessionsHostLayoutService>() { }());
+	const viewContainer: ViewContainer = {
+		id: 'workbench.view.agents',
+		title: localize2('fixtureAgentsView', 'Sessions'),
+		ctorDescriptor: new SyncDescriptor(class extends mock<IViewPaneContainer>() {})
+	};
+	const viewDescriptor: IViewDescriptor = {
+		id: SessionsViewId,
+		name: localize2('fixtureSessionsView', 'Sessions'),
+		ctorDescriptor: new SyncDescriptor(SessionsView),
+		containerIcon: Codicon.agent
+	};
+	instantiationService.stub(
+		IViewDescriptorService,
+		new (class extends mock<IViewDescriptorService>() {
+			override readonly onDidChangeContainerLocation = Event.None;
+			override readonly onDidChangeContainer = Event.None;
+			override readonly onDidChangeLocation = Event.None;
+			override getViewContainerByViewId() {
+				return viewContainer;
+			}
+			override getDefaultContainerById() {
+				return viewContainer;
+			}
+			override getViewDescriptorById() {
+				return viewDescriptor;
+			}
+			override getViewLocationById() {
+				return ViewContainerLocation.Sidebar;
+			}
+			override getViewContainerLocation() {
+				return ViewContainerLocation.Sidebar;
+			}
+			override getViewContainerModel() {
+				return new (class extends mock<IViewContainerModel>() {
+					override readonly onDidChangeContainerInfo = Event.None;
+					override readonly onDidChangeActiveViewDescriptors = Event.None;
+					override readonly visibleViewDescriptors = [viewDescriptor];
+					override readonly activeViewDescriptors = [viewDescriptor];
+				})();
+			}
+		})()
+	);
+	instantiationService.stub(
+		ILifecycleService,
+		new (class extends mock<ILifecycleService>() {
+			override readonly startupKind = StartupKind.NewWindow;
+			override phase = LifecyclePhase.Restored;
+			override readonly onBeforeShutdown = Event.None;
+			override readonly onWillShutdown = Event.None;
+			override readonly onDidShutdown = Event.None;
+			override async when(): Promise<void> {}
+		})()
+	);
+	instantiationService.stub(
+		ICustomizationMigrationService,
+		new (class extends mock<ICustomizationMigrationService>() {
+			override readonly onDidChangeCustomizations = Event.None;
+		})()
+	);
+	instantiationService.stub(
+		IHostService,
+		new (class extends mock<IHostService>() {
+			override readonly onDidChangeFocus = Event.None;
+			override readonly hasFocus = true;
+		})()
+	);
+	instantiationService.stub(
+		IWorkbenchLayoutService,
+		new (class extends mock<IWorkbenchLayoutService>() {
+			override readonly mainContainer = container;
+			override readonly onDidChangePartVisibility = Event.None;
+			override isVisible() {
+				return true;
+			}
+		})()
+	);
+	instantiationService.stub(ISessionsHostLayoutService, new (class extends mock<ISessionsHostLayoutService>() {})());
 	instantiationService.stub(ISideChatPlacementService, { _serviceBrand: undefined, inSidePane: constObservable(false) });
-	instantiationService.stub(IPinnedCanvasService, new class extends mock<IPinnedCanvasService>() {
-		override readonly enabled = constObservable(false);
-		override readonly entries = constObservable([]);
-		override readonly selected = constObservable(undefined);
-	}());
-	instantiationService.stub(IChatEntitlementService, new class extends mock<IChatEntitlementService>() {
-		override readonly onDidChangeSentiment = Event.None;
-		override readonly sentiment: IChatSentiment = {};
-		override readonly sentimentObs = constObservable<IChatSentiment>({});
-	}());
-	instantiationService.stub(IFocusedSessionHostService, new class extends mock<IFocusedSessionHostService>() { }());
-	instantiationService.stub(IWorkspaceFolderRepositories, new class extends mock<IWorkspaceFolderRepositories>() {
-		override readonly folders = constObservable([]);
-		override readonly repositories = constObservable([]);
-		override readonly gitHubRepositories = constObservable([]);
-	}());
-	instantiationService.stub(IAICustomizationMcpServerCountService, new class extends mock<IAICustomizationMcpServerCountService>() { }());
-	instantiationService.stub(ILanguageModelToolsService, new class extends mock<ILanguageModelToolsService>() { }());
-	instantiationService.stub(IAgentHostToolSetEnablementService, new class extends mock<IAgentHostToolSetEnablementService>() { }());
-	instantiationService.stub(IAgentsWindowExtensionSuggestionsService, new class extends mock<IAgentsWindowExtensionSuggestionsService>() {
-		override readonly showBadge = constObservable(false);
-	}());
-	instantiationService.stub(ISessionWorktreeCleanupService, new class extends mock<ISessionWorktreeCleanupService>() {
-		override readonly suggestion = constObservable(undefined);
-		override async activate() { }
-	}());
+	instantiationService.stub(
+		IPinnedCanvasService,
+		new (class extends mock<IPinnedCanvasService>() {
+			override readonly enabled = constObservable(false);
+			override readonly entries = constObservable([]);
+			override readonly selected = constObservable(undefined);
+		})()
+	);
+	instantiationService.stub(
+		IChatEntitlementService,
+		new (class extends mock<IChatEntitlementService>() {
+			override readonly onDidChangeSentiment = Event.None;
+			override readonly sentiment: IChatSentiment = {};
+			override readonly sentimentObs = constObservable<IChatSentiment>({});
+		})()
+	);
+	instantiationService.stub(IFocusedSessionHostService, new (class extends mock<IFocusedSessionHostService>() {})());
+	instantiationService.stub(
+		IWorkspaceFolderRepositories,
+		new (class extends mock<IWorkspaceFolderRepositories>() {
+			override readonly folders = constObservable([]);
+			override readonly repositories = constObservable([]);
+			override readonly gitHubRepositories = constObservable([]);
+		})()
+	);
+	instantiationService.stub(IAICustomizationMcpServerCountService, new (class extends mock<IAICustomizationMcpServerCountService>() {})());
+	instantiationService.stub(ILanguageModelToolsService, new (class extends mock<ILanguageModelToolsService>() {})());
+	instantiationService.stub(IAgentHostToolSetEnablementService, new (class extends mock<IAgentHostToolSetEnablementService>() {})());
+	instantiationService.stub(
+		IAgentsWindowExtensionSuggestionsService,
+		new (class extends mock<IAgentsWindowExtensionSuggestionsService>() {
+			override readonly showBadge = constObservable(false);
+		})()
+	);
+	instantiationService.stub(
+		ISessionWorktreeCleanupService,
+		new (class extends mock<ISessionWorktreeCleanupService>() {
+			override readonly suggestion = constObservable(undefined);
+			override async activate() {}
+		})()
+	);
 
 	// The Primary Side Bar of an editor window, whose single view shows the actions of its header in its title
 	container.classList.add('monaco-workbench');
@@ -1405,15 +1724,17 @@ export async function renderSessionsViewFixture(context: ComponentFixtureContext
 	const paneView = DOM.append(DOM.append(sideBar, DOM.$('.content')), DOM.$('.monaco-pane-view'));
 	paneView.style.height = '100%';
 
-	const view = disposableStore.add(instantiationService.createInstance(SessionsView, {
-		id: SessionsViewId,
-		title: 'Sessions',
-		headerInTitle: true,
-		showCustomizations: false,
-		minimumBodySize: 0,
-		maximumBodySize: Number.POSITIVE_INFINITY,
-		scoped: scopeWorkspaces && constObservable(true),
-	} satisfies ISessionsViewOptions));
+	const view = disposableStore.add(
+		instantiationService.createInstance(SessionsView, {
+			id: SessionsViewId,
+			title: 'Sessions',
+			headerInTitle: true,
+			showCustomizations: false,
+			minimumBodySize: 0,
+			maximumBodySize: Number.POSITIVE_INFINITY,
+			scoped: scopeWorkspaces && constObservable(true)
+		} satisfies ISessionsViewOptions)
+	);
 	view.render();
 	paneView.appendChild(view.element);
 	view.setVisible(true);

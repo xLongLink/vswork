@@ -26,8 +26,27 @@ import { IPathService } from '../../../services/path/common/pathService.js';
 import { IAgentPluginRepositoryService } from '../common/plugins/agentPluginRepositoryService.js';
 import { IAgentPluginEnablementService } from '../common/plugins/agentPluginEnablement.js';
 import { ChatConfiguration } from '../common/constants.js';
-import { IPluginInstallService, IInstallPluginFromSourceOptions, IInstallPluginFromSourceResult, IUpdateAllPluginsOptions, IUpdateAllPluginsResult } from '../common/plugins/pluginInstallService.js';
-import { IMarketplacePlugin, IMarketplaceReference, IPluginMarketplaceService, MarketplaceReferenceKind, MarketplaceType, checkPluginSourceSupported, hasSourceChanged, isPluginSourceSupported, parseMarketplaceReference, parseMarketplaceReferences, PluginSourceKind, readConfiguredMarketplaces } from '../common/plugins/pluginMarketplaceService.js';
+import {
+	IPluginInstallService,
+	IInstallPluginFromSourceOptions,
+	IInstallPluginFromSourceResult,
+	IUpdateAllPluginsOptions,
+	IUpdateAllPluginsResult
+} from '../common/plugins/pluginInstallService.js';
+import {
+	IMarketplacePlugin,
+	IMarketplaceReference,
+	IPluginMarketplaceService,
+	MarketplaceReferenceKind,
+	MarketplaceType,
+	checkPluginSourceSupported,
+	hasSourceChanged,
+	isPluginSourceSupported,
+	parseMarketplaceReference,
+	parseMarketplaceReferences,
+	PluginSourceKind,
+	readConfiguredMarketplaces
+} from '../common/plugins/pluginMarketplaceService.js';
 
 const maxPluginSubdirectoryLength = 8192;
 
@@ -47,13 +66,13 @@ export class PluginInstallService implements IPluginInstallService {
 		@IQuickInputService private readonly _quickInputService: IQuickInputService,
 		@IConfigurationService private readonly _configurationService: IConfigurationService,
 		@IPathService private readonly _pathService: IPathService,
-		@IAgentPluginEnablementService private readonly _pluginEnablementService: IAgentPluginEnablementService,
-	) { }
+		@IAgentPluginEnablementService private readonly _pluginEnablementService: IAgentPluginEnablementService
+	) {}
 
 	async installPlugin(plugin: IMarketplacePlugin, token: CancellationToken = CancellationToken.None): Promise<void> {
 		this.throwIfCancelled(token);
 		checkPluginSourceSupported(plugin.sourceDescriptor.kind);
-		if (!await this.ensureMarketplaceTrusted(plugin.marketplaceReference, token)) {
+		if (!(await this.ensureMarketplaceTrusted(plugin.marketplaceReference, token))) {
 			throw new CancellationError();
 		}
 		this.throwIfCancelled(token);
@@ -82,7 +101,7 @@ export class PluginInstallService implements IPluginInstallService {
 			const remaining = this._pluginMarketplaceService.installedPlugins.get();
 			await this._pluginRepositoryService.cleanupPluginSource(
 				installed.plugin,
-				remaining.map(candidate => candidate.plugin.sourceDescriptor),
+				remaining.map(candidate => candidate.plugin.sourceDescriptor)
 			);
 		}
 		return true;
@@ -99,11 +118,23 @@ export class PluginInstallService implements IPluginInstallService {
 		if (reference || this._isLocalPathSource(source)) {
 			return undefined;
 		}
-		return localize('invalidSource', "'{0}' is not a valid plugin source. Enter a GitHub repository (owner/repo), a git clone URL, or a local folder path.", source);
+		return localize(
+			'invalidSource',
+			"'{0}' is not a valid plugin source. Enter a GitHub repository (owner/repo), a git clone URL, or a local folder path.",
+			source
+		);
 	}
 
 	async installPluginFromSource(source: string, options?: IInstallPluginFromSourceOptions): Promise<IInstallPluginFromSourceResult> {
-		if (options?.path !== undefined && (options.path.length > maxPluginSubdirectoryLength || options.path.startsWith('/') || /[:\\\u0000-\u001f\u007f]/.test(options.path) || options.path.split('/').some(segment => segment === '.' || segment === '..' || segment.toLowerCase() === '.git' || (!segment && options.path !== '')))) {
+		if (
+			options?.path !== undefined &&
+			(options.path.length > maxPluginSubdirectoryLength ||
+				options.path.startsWith('/') ||
+				/[:\\\u0000-\u001f\u007f]/.test(options.path) ||
+				options.path
+					.split('/')
+					.some(segment => segment === '.' || segment === '..' || segment.toLowerCase() === '.git' || (!segment && options.path !== '')))
+		) {
 			return { success: false, message: localize('invalidPluginSubdirectory', "The plugin's repository directory is invalid.") };
 		}
 		const reference = parseMarketplaceReference(source);
@@ -111,7 +142,10 @@ export class PluginInstallService implements IPluginInstallService {
 			return this._doInstallFromSource(reference, options);
 		}
 		if (options?.path !== undefined) {
-			return { success: false, message: localize('pluginSubdirectoryRequiresRepository', "Installing a plugin subdirectory requires a Git repository source.") };
+			return {
+				success: false,
+				message: localize('pluginSubdirectoryRequiresRepository', 'Installing a plugin subdirectory requires a Git repository source.')
+			};
 		}
 
 		const local = await this._resolveLocalDirectorySource(source);
@@ -121,15 +155,20 @@ export class PluginInstallService implements IPluginInstallService {
 
 		return {
 			success: false,
-			message: localize('invalidSource', "'{0}' is not a valid plugin source. Enter a GitHub repository (owner/repo), a git clone URL, or a local folder path.", source),
+			message: localize(
+				'invalidSource',
+				"'{0}' is not a valid plugin source. Enter a GitHub repository (owner/repo), a git clone URL, or a local folder path.",
+				source
+			)
 		};
 	}
 
 	private async _doInstallFromSource(reference: IMarketplaceReference, options?: IInstallPluginFromSourceOptions): Promise<IInstallPluginFromSourceResult> {
 		// Build a source descriptor for the git clone.
-		const sourceDescriptor = reference.kind === MarketplaceReferenceKind.GitHubShorthand
-			? { kind: PluginSourceKind.GitHub as const, repo: reference.githubRepo!, ...(reference.ref ? { ref: reference.ref } : {}) }
-			: { kind: PluginSourceKind.GitUrl as const, url: reference.cloneUrl, ...(reference.ref ? { ref: reference.ref } : {}) };
+		const sourceDescriptor =
+			reference.kind === MarketplaceReferenceKind.GitHubShorthand
+				? { kind: PluginSourceKind.GitHub as const, repo: reference.githubRepo!, ...(reference.ref ? { ref: reference.ref } : {}) }
+				: { kind: PluginSourceKind.GitUrl as const, url: reference.cloneUrl, ...(reference.ref ? { ref: reference.ref } : {}) };
 
 		// Build a temporary plugin object for the trust gate and clone step.
 		const tempPlugin: IMarketplacePlugin = {
@@ -140,10 +179,10 @@ export class PluginInstallService implements IPluginInstallService {
 			sourceDescriptor,
 			marketplace: reference.displayLabel,
 			marketplaceReference: reference,
-			marketplaceType: MarketplaceType.OpenPlugin,
+			marketplaceType: MarketplaceType.OpenPlugin
 		};
 
-		if (!await this.ensureMarketplaceTrusted(tempPlugin.marketplaceReference)) {
+		if (!(await this.ensureMarketplaceTrusted(tempPlugin.marketplaceReference))) {
 			return { success: false };
 		}
 
@@ -153,13 +192,13 @@ export class PluginInstallService implements IPluginInstallService {
 			repoDir = await this._pluginRepositoryService.ensurePluginSource(tempPlugin, {
 				progressTitle: localize('cloningSource', "Cloning plugin source '{0}'...", reference.displayLabel),
 				failureLabel: reference.displayLabel,
-				marketplaceType: MarketplaceType.OpenPlugin,
+				marketplaceType: MarketplaceType.OpenPlugin
 			});
 		} catch (e) {
 			const detail = e instanceof Error ? e.message : String(e);
 			return {
 				success: false,
-				message: localize('cloneFailedDetail', "Failed to clone plugin source '{0}': {1}", reference.displayLabel, detail),
+				message: localize('cloneFailedDetail', "Failed to clone plugin source '{0}': {1}", reference.displayLabel, detail)
 			};
 		}
 
@@ -167,7 +206,7 @@ export class PluginInstallService implements IPluginInstallService {
 		if (!repoExists) {
 			return {
 				success: false,
-				message: localize('cloneFailed', "Failed to clone plugin source '{0}'.", reference.displayLabel),
+				message: localize('cloneFailed', "Failed to clone plugin source '{0}'.", reference.displayLabel)
 			};
 		}
 
@@ -177,28 +216,47 @@ export class PluginInstallService implements IPluginInstallService {
 				pluginDir = joinPath(pluginDir, segment);
 				const stat = await this._fileService.resolve(pluginDir);
 				if (!stat.isDirectory || stat.isSymbolicLink || !isEqualOrParent(pluginDir, repoDir)) {
-					return { success: false, message: localize('unsafePluginSubdirectory', "The plugin directory must be a directory inside its repository, without symbolic links.") };
+					return {
+						success: false,
+						message: localize('unsafePluginSubdirectory', 'The plugin directory must be a directory inside its repository, without symbolic links.')
+					};
 				}
 			}
 			const manifest = await this._pluginMarketplaceService.readSinglePluginManifest(pluginDir, reference);
 			if (manifest) {
 				if (options.plugin && options.plugin !== manifest.name) {
-					return { success: false, message: localize('pluginManifestNotFound', "No supported plugin manifest or marketplace entry was found in '{0}'.", options.path || reference.displayLabel) };
+					return {
+						success: false,
+						message: localize(
+							'pluginManifestNotFound',
+							"No supported plugin manifest or marketplace entry was found in '{0}'.",
+							options.path || reference.displayLabel
+						)
+					};
 				}
 				const plugin: IMarketplacePlugin = {
 					...manifest,
 					source: options.path,
-					sourceDescriptor: { ...sourceDescriptor, path: options.path || undefined },
+					sourceDescriptor: { ...sourceDescriptor, path: options.path || undefined }
 				};
 				return this._installTargetedPlugin(plugin);
 			}
 
-			const marketplaceMatches = (await this._pluginMarketplaceService.readPluginsFromDirectory(repoDir, reference))
-				.filter(plugin => plugin.sourceDescriptor.kind === PluginSourceKind.RelativePath &&
+			const marketplaceMatches = (await this._pluginMarketplaceService.readPluginsFromDirectory(repoDir, reference)).filter(
+				plugin =>
+					plugin.sourceDescriptor.kind === PluginSourceKind.RelativePath &&
 					plugin.sourceDescriptor.path === options.path &&
-					(!options.plugin || plugin.name === options.plugin));
+					(!options.plugin || plugin.name === options.plugin)
+			);
 			if (marketplaceMatches.length !== 1) {
-				return { success: false, message: localize('pluginManifestNotFound', "No supported plugin manifest or marketplace entry was found in '{0}'.", options.path || reference.displayLabel) };
+				return {
+					success: false,
+					message: localize(
+						'pluginManifestNotFound',
+						"No supported plugin manifest or marketplace entry was found in '{0}'.",
+						options.path || reference.displayLabel
+					)
+				};
 			}
 			return this._installTargetedPlugin(marketplaceMatches[0]);
 		}
@@ -217,20 +275,18 @@ export class PluginInstallService implements IPluginInstallService {
 				if (options?.plugin && options.plugin !== singlePlugin.name) {
 					return {
 						success: false,
-						message: localize('pluginNotFound', "Plugin '{0}' not found in '{1}'.", options.plugin, reference.displayLabel),
+						message: localize('pluginNotFound', "Plugin '{0}' not found in '{1}'.", options.plugin, reference.displayLabel)
 					};
 				}
 				await this.installPlugin(singlePlugin);
 				const installedUri = this.getPluginInstallUri(singlePlugin);
-				return options?.plugin
-					? { success: true, matchedPlugin: singlePlugin, installedUri }
-					: { success: true, installedUri };
+				return options?.plugin ? { success: true, matchedPlugin: singlePlugin, installedUri } : { success: true, installedUri };
 			}
 
 			void this._pluginRepositoryService.cleanupPluginSource(tempPlugin);
 			return {
 				success: false,
-				message: localize('noPluginsFound', "No plugins found in '{0}'. This does not appear to be a valid plugin marketplace.", reference.displayLabel),
+				message: localize('noPluginsFound', "No plugins found in '{0}'. This does not appear to be a valid plugin marketplace.", reference.displayLabel)
 			};
 		}
 
@@ -242,7 +298,10 @@ export class PluginInstallService implements IPluginInstallService {
 		await this.installPlugin(plugin);
 		const installedUri = this.getPluginInstallUri(plugin);
 		if (!this._pluginMarketplaceService.installedPlugins.get().some(installed => isEqual(installed.pluginUri, installedUri))) {
-			return { success: false, message: localize('pluginSourceInstallIncomplete', "The plugin could not be installed. Review the installation error and try again.") };
+			return {
+				success: false,
+				message: localize('pluginSourceInstallIncomplete', 'The plugin could not be installed. Review the installation error and try again.')
+			};
 		}
 		return { success: true, matchedPlugin: plugin, installedUri };
 	}
@@ -254,12 +313,20 @@ export class PluginInstallService implements IPluginInstallService {
 	 * - a marketplace is registered under `chat.plugins.marketplaces`,
 	 * - a standalone plugin path is registered under `chat.pluginLocations`.
 	 */
-	private async _doInstallFromLocalSource(reference: IMarketplaceReference, configPath: string, options?: IInstallPluginFromSourceOptions): Promise<IInstallPluginFromSourceResult> {
+	private async _doInstallFromLocalSource(
+		reference: IMarketplaceReference,
+		configPath: string,
+		options?: IInstallPluginFromSourceOptions
+	): Promise<IInstallPluginFromSourceResult> {
 		const repoDir = reference.localRepositoryUri;
 		if (!repoDir) {
 			return {
 				success: false,
-				message: localize('invalidSource', "'{0}' is not a valid plugin source. Enter a GitHub repository (owner/repo), a git clone URL, or a local folder path.", reference.rawValue),
+				message: localize(
+					'invalidSource',
+					"'{0}' is not a valid plugin source. Enter a GitHub repository (owner/repo), a git clone URL, or a local folder path.",
+					reference.rawValue
+				)
 			};
 		}
 
@@ -272,7 +339,7 @@ export class PluginInstallService implements IPluginInstallService {
 		if (!isDirectory) {
 			return {
 				success: false,
-				message: localize('localSourceNotFound', "The folder '{0}' does not exist or is not a directory.", repoDir.fsPath),
+				message: localize('localSourceNotFound', "The folder '{0}' does not exist or is not a directory.", repoDir.fsPath)
 			};
 		}
 
@@ -290,9 +357,9 @@ export class PluginInstallService implements IPluginInstallService {
 				sourceDescriptor: { kind: PluginSourceKind.RelativePath, path: '' },
 				marketplace: reference.displayLabel,
 				marketplaceReference: reference,
-				marketplaceType: MarketplaceType.OpenPlugin,
+				marketplaceType: MarketplaceType.OpenPlugin
 			};
-			if (!await this.ensureMarketplaceTrusted(tempPlugin.marketplaceReference)) {
+			if (!(await this.ensureMarketplaceTrusted(tempPlugin.marketplaceReference))) {
 				return { success: false };
 			}
 			return this._installDiscoveredPlugins(reference, discoveredPlugins, options);
@@ -307,7 +374,11 @@ export class PluginInstallService implements IPluginInstallService {
 
 		return {
 			success: false,
-			message: localize('localNoPlugins', "No plugin or marketplace found in '{0}'. This folder does not contain a plugin or marketplace manifest.", repoDir.fsPath),
+			message: localize(
+				'localNoPlugins',
+				"No plugin or marketplace found in '{0}'. This folder does not contain a plugin or marketplace manifest.",
+				repoDir.fsPath
+			)
 		};
 	}
 
@@ -316,13 +387,17 @@ export class PluginInstallService implements IPluginInstallService {
 	 * specific plugin is targeted it installs that one, when there is exactly
 	 * one it installs it directly, and otherwise prompts the user to choose.
 	 */
-	private async _installDiscoveredPlugins(reference: IMarketplaceReference, discoveredPlugins: readonly IMarketplacePlugin[], options?: IInstallPluginFromSourceOptions): Promise<IInstallPluginFromSourceResult> {
+	private async _installDiscoveredPlugins(
+		reference: IMarketplaceReference,
+		discoveredPlugins: readonly IMarketplacePlugin[],
+		options?: IInstallPluginFromSourceOptions
+	): Promise<IInstallPluginFromSourceResult> {
 		if (options?.plugin) {
 			const matchedPlugin = discoveredPlugins.find(p => p.name === options.plugin);
 			if (!matchedPlugin) {
 				return {
 					success: false,
-					message: localize('pluginNotFound', "Plugin '{0}' not found in '{1}'.", options.plugin, reference.displayLabel),
+					message: localize('pluginNotFound', "Plugin '{0}' not found in '{1}'.", options.plugin, reference.displayLabel)
 				};
 			}
 			await this._addMarketplaceToConfig(reference);
@@ -340,12 +415,12 @@ export class PluginInstallService implements IPluginInstallService {
 		const picks: (IQuickPickItem & { plugin: IMarketplacePlugin })[] = discoveredPlugins.map(p => ({
 			label: p.name,
 			description: p.description,
-			plugin: p,
+			plugin: p
 		}));
 
 		const selected = await this._quickInputService.pick(picks, {
 			placeHolder: localize('selectPlugin', "Select a plugin to install from '{0}'", reference.displayLabel),
-			canPickMany: false,
+			canPickMany: false
 		});
 
 		if (!selected) {
@@ -442,10 +517,17 @@ export class PluginInstallService implements IPluginInstallService {
 	private async _updatePlugin(plugin: IMarketplacePlugin, silent: boolean | undefined, token: CancellationToken): Promise<boolean> {
 		this.throwIfCancelled(token);
 		checkPluginSourceSupported(plugin.sourceDescriptor.kind);
-		if (this._pluginMarketplaceService.isStrictMarketplacePolicyActive() && !this._pluginMarketplaceService.isMarketplaceTrusted(plugin.marketplaceReference)) {
+		if (
+			this._pluginMarketplaceService.isStrictMarketplacePolicyActive() &&
+			!this._pluginMarketplaceService.isMarketplaceTrusted(plugin.marketplaceReference)
+		) {
 			this._notificationService.notify({
 				severity: Severity.Warning,
-				message: localize('strictMarketplaceBlockedUpdate', "Updates from '{0}' are blocked by your organization.", plugin.marketplaceReference.displayLabel),
+				message: localize(
+					'strictMarketplaceBlockedUpdate',
+					"Updates from '{0}' are blocked by your organization.",
+					plugin.marketplaceReference.displayLabel
+				)
 			});
 			return false;
 		}
@@ -458,15 +540,16 @@ export class PluginInstallService implements IPluginInstallService {
 		}
 
 		this.throwIfCancelled(token);
-		const installed = this._pluginMarketplaceService.installedPlugins.get().find(entry =>
-			entry.plugin.name === plugin.name && entry.plugin.marketplaceReference.canonicalId === plugin.marketplaceReference.canonicalId);
+		const installed = this._pluginMarketplaceService.installedPlugins
+			.get()
+			.find(entry => entry.plugin.name === plugin.name && entry.plugin.marketplaceReference.canonicalId === plugin.marketplaceReference.canonicalId);
 		const pluginUri = this.getPluginInstallUri(plugin);
 		const moved = installed !== undefined && !isEqual(installed.pluginUri, pluginUri);
 		if (moved && kind !== PluginSourceKind.RelativePath) {
 			await this._pluginRepositoryService.ensurePluginSource(plugin, {
 				failureLabel: plugin.name,
 				marketplaceType: plugin.marketplaceType,
-				token,
+				token
 			});
 			this.throwIfCancelled(token);
 		}
@@ -475,11 +558,11 @@ export class PluginInstallService implements IPluginInstallService {
 			pluginName: plugin.name,
 			failureLabel: plugin.name,
 			marketplaceType: plugin.marketplaceType,
-			silent,
+			silent
 		});
 		this.throwIfCancelled(token);
 		if (installed && (changed || moved)) {
-			if (!await this._fileService.exists(pluginUri)) {
+			if (!(await this._fileService.exists(pluginUri))) {
 				throw new Error(localize('updatedPluginSourceNotFound', "Plugin source directory for '{0}' not found after updating.", plugin.name));
 			}
 			this.throwIfCancelled(token);
@@ -496,9 +579,10 @@ export class PluginInstallService implements IPluginInstallService {
 
 	async updateAllPlugins(options: IUpdateAllPluginsOptions, token: CancellationToken): Promise<IUpdateAllPluginsResult> {
 		const allInstalled = this._pluginMarketplaceService.installedPlugins.get();
-		const installed = allInstalled.filter(entry =>
-			(!options.marketplaceIds || options.marketplaceIds.has(entry.plugin.marketplaceReference.canonicalId))
-			&& (!options.automatic || this._pluginMarketplaceService.isMarketplaceAutoUpdateEnabled(entry.plugin.marketplaceReference))
+		const installed = allInstalled.filter(
+			entry =>
+				(!options.marketplaceIds || options.marketplaceIds.has(entry.plugin.marketplaceReference.canonicalId)) &&
+				(!options.automatic || this._pluginMarketplaceService.isMarketplaceAutoUpdateEnabled(entry.plugin.marketplaceReference))
 		);
 		if (installed.length === 0) {
 			return { updatedNames: [], failedNames: [] };
@@ -525,26 +609,28 @@ export class PluginInstallService implements IPluginInstallService {
 					failedNames.push(ref.displayLabel);
 					continue;
 				}
-				gitTasks.push((async () => {
-					if (token.isCancellationRequested) {
-						return;
-					}
-
-					try {
-						const changed = await this._pluginRepositoryService.pullRepository(ref, {
-							pluginName: ref.displayLabel,
-							failureLabel: ref.displayLabel,
-							marketplaceType: entry.plugin.marketplaceType,
-							silent: options.silent,
-						});
-						if (changed) {
-							updatedNames.push(ref.displayLabel);
+				gitTasks.push(
+					(async () => {
+						if (token.isCancellationRequested) {
+							return;
 						}
-					} catch (err) {
-						this._logService.error(`[PluginInstallService] Failed to pull marketplace '${ref.displayLabel}':`, err);
-						failedNames.push(ref.displayLabel);
-					}
-				})());
+
+						try {
+							const changed = await this._pluginRepositoryService.pullRepository(ref, {
+								pluginName: ref.displayLabel,
+								failureLabel: ref.displayLabel,
+								marketplaceType: entry.plugin.marketplaceType,
+								silent: options.silent
+							});
+							if (changed) {
+								updatedNames.push(ref.displayLabel);
+							}
+						} catch (err) {
+							this._logService.error(`[PluginInstallService] Failed to pull marketplace '${ref.displayLabel}':`, err);
+							failedNames.push(ref.displayLabel);
+						}
+					})()
+				);
 			}
 
 			await Promise.all(gitTasks);
@@ -552,7 +638,10 @@ export class PluginInstallService implements IPluginInstallService {
 			// 2. Re-fetch marketplace data *after* pulling so we see any
 			//    updated plugin descriptors (new versions, refs, etc.).
 			const marketplaceIds = new Set(installed.map(entry => entry.plugin.marketplaceReference.canonicalId));
-			const marketplacePlugins = await this._pluginMarketplaceService.fetchMarketplacePlugins(token, marketplaceIds, { refresh: true, priority: options.automatic ? 'background' : undefined });
+			const marketplacePlugins = await this._pluginMarketplaceService.fetchMarketplacePlugins(token, marketplaceIds, {
+				refresh: true,
+				priority: options.automatic ? 'background' : undefined
+			});
 			const marketplaceByKey = new Map<string, IMarketplacePlugin>();
 			for (const mp of marketplacePlugins) {
 				marketplaceByKey.set(`${mp.marketplaceReference.canonicalId}::${mp.name}`, mp);
@@ -566,7 +655,12 @@ export class PluginInstallService implements IPluginInstallService {
 				}
 
 				const livePlugin = marketplaceByKey.get(`${entry.plugin.marketplaceReference.canonicalId}::${entry.plugin.name}`);
-				if (!livePlugin || !isPluginSourceSupported(livePlugin.sourceDescriptor.kind) || (this._pluginMarketplaceService.isStrictMarketplacePolicyActive() && !this._pluginMarketplaceService.isMarketplaceTrusted(livePlugin.marketplaceReference))) {
+				if (
+					!livePlugin ||
+					!isPluginSourceSupported(livePlugin.sourceDescriptor.kind) ||
+					(this._pluginMarketplaceService.isStrictMarketplacePolicyActive() &&
+						!this._pluginMarketplaceService.isMarketplaceTrusted(livePlugin.marketplaceReference))
+				) {
 					continue;
 				}
 
@@ -582,24 +676,26 @@ export class PluginInstallService implements IPluginInstallService {
 					continue;
 				}
 
-				independentGitTasks.push((async () => {
-					if (token.isCancellationRequested) {
-						return;
-					}
-
-					try {
-						const changed = await this.updatePlugin(livePlugin, options.silent, token);
-						if (changed) {
-							updatedNames.push(livePlugin.name);
-						}
-					} catch (err) {
-						if (isCancellationError(err)) {
+				independentGitTasks.push(
+					(async () => {
+						if (token.isCancellationRequested) {
 							return;
 						}
-						this._logService.error(`[PluginInstallService] Failed to update plugin '${livePlugin.name}':`, err);
-						failedNames.push(livePlugin.name);
-					}
-				})());
+
+						try {
+							const changed = await this.updatePlugin(livePlugin, options.silent, token);
+							if (changed) {
+								updatedNames.push(livePlugin.name);
+							}
+						} catch (err) {
+							if (isCancellationError(err)) {
+								return;
+							}
+							this._logService.error(`[PluginInstallService] Failed to update plugin '${livePlugin.name}':`, err);
+							failedNames.push(livePlugin.name);
+						}
+					})()
+				);
 			}
 
 			await Promise.all(independentGitTasks);
@@ -631,21 +727,23 @@ export class PluginInstallService implements IPluginInstallService {
 				{
 					location: ProgressLocation.Notification,
 					telemetry: NotificationTelemetryId.PluginUpdate,
-					title: localize('updatingAllPlugins', "Updating plugins..."),
+					title: localize('updatingAllPlugins', 'Updating plugins...')
 				},
-				doUpdate,
+				doUpdate
 			);
 		}
 
 		if (failedNames.length > 0) {
 			this._notificationService.notify({
 				severity: Severity.Error,
-				message: localize('updateAllFailed', "Failed to update: {0}", failedNames.join(', ')),
+				message: localize('updateAllFailed', 'Failed to update: {0}', failedNames.join(', ')),
 				actions: {
-					primary: [new Action('showGitOutput', localize('showOutput', "Show Output"), undefined, true, () => {
-						this._commandService.executeCommand('git.showOutput');
-					})],
-				},
+					primary: [
+						new Action('showGitOutput', localize('showOutput', 'Show Output'), undefined, true, () => {
+							this._commandService.executeCommand('git.showOutput');
+						})
+					]
+				}
 			});
 		} else if (updatedNames.length > 0) {
 			if (!options.automatic) {
@@ -653,7 +751,7 @@ export class PluginInstallService implements IPluginInstallService {
 			}
 			this._notificationService.notify({
 				severity: Severity.Info,
-				message: localize('updateAllSuccess', "Updated plugins: {0}", updatedNames.join(', ')),
+				message: localize('updateAllSuccess', 'Updated plugins: {0}', updatedNames.join(', '))
 			});
 		} else if (!token.isCancellationRequested) {
 			if (!options.automatic) {
@@ -679,7 +777,7 @@ export class PluginInstallService implements IPluginInstallService {
 		if (this._pluginMarketplaceService.isStrictMarketplacePolicyActive()) {
 			this._notificationService.notify({
 				severity: Severity.Warning,
-				message: localize('strictMarketplaceBlockedInstall', "Plugins from '{0}' are blocked by your organization.", reference.displayLabel),
+				message: localize('strictMarketplaceBlockedInstall', "Plugins from '{0}' are blocked by your organization.", reference.displayLabel)
 			});
 			return false;
 		}
@@ -687,11 +785,15 @@ export class PluginInstallService implements IPluginInstallService {
 		const { confirmed } = await this._dialogService.confirm({
 			type: 'question',
 			message: localize('trustMarketplace', "Trust Plugins from '{0}'?", reference.displayLabel),
-			detail: localize('trustMarketplaceDetail', "Plugins can run code on your machine. Only install plugins from sources you trust.\n\nSource: {0}", reference.rawValue),
-			primaryButton: localize({ key: 'trustAndInstall', comment: ['&& denotes a mnemonic'] }, "&&Trust"),
+			detail: localize(
+				'trustMarketplaceDetail',
+				'Plugins can run code on your machine. Only install plugins from sources you trust.\n\nSource: {0}',
+				reference.rawValue
+			),
+			primaryButton: localize({ key: 'trustAndInstall', comment: ['&& denotes a mnemonic'] }, '&&Trust'),
 			custom: {
-				icon: Codicon.shield,
-			},
+				icon: Codicon.shield
+			}
 		});
 
 		this.throwIfCancelled(token);
@@ -711,7 +813,7 @@ export class PluginInstallService implements IPluginInstallService {
 				progressTitle: localize('installingPlugin', "Installing plugin '{0}'...", plugin.name),
 				failureLabel: plugin.name,
 				marketplaceType: plugin.marketplaceType,
-				token,
+				token
 			});
 		} catch {
 			this.throwIfCancelled(token);
@@ -725,7 +827,7 @@ export class PluginInstallService implements IPluginInstallService {
 		} catch {
 			this._notificationService.notify({
 				severity: Severity.Error,
-				message: localize('pluginDirInvalid', "Plugin source directory '{0}' is invalid for repository '{1}'.", plugin.source, plugin.marketplace),
+				message: localize('pluginDirInvalid', "Plugin source directory '{0}' is invalid for repository '{1}'.", plugin.source, plugin.marketplace)
 			});
 			return;
 		}
@@ -735,7 +837,7 @@ export class PluginInstallService implements IPluginInstallService {
 		if (!pluginExists) {
 			this._notificationService.notify({
 				severity: Severity.Error,
-				message: localize('pluginDirNotFound', "Plugin source directory '{0}' not found in repository '{1}'.", plugin.source, plugin.marketplace),
+				message: localize('pluginDirNotFound', "Plugin source directory '{0}' not found in repository '{1}'.", plugin.source, plugin.marketplace)
 			});
 			return;
 		}
@@ -753,7 +855,7 @@ export class PluginInstallService implements IPluginInstallService {
 				progressTitle: localize('installingPlugin', "Installing plugin '{0}'...", plugin.name),
 				failureLabel: plugin.name,
 				marketplaceType: plugin.marketplaceType,
-				token,
+				token
 			});
 		} catch {
 			this.throwIfCancelled(token);
@@ -766,7 +868,7 @@ export class PluginInstallService implements IPluginInstallService {
 		if (!pluginExists) {
 			this._notificationService.notify({
 				severity: Severity.Error,
-				message: localize('pluginSourceNotFound', "Plugin source '{0}' not found after cloning.", repo.getLabel(plugin.sourceDescriptor)),
+				message: localize('pluginSourceNotFound', "Plugin source '{0}' not found after cloning.", repo.getLabel(plugin.sourceDescriptor))
 			});
 			return;
 		}

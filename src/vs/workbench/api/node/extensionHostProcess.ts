@@ -23,7 +23,16 @@ import { ExtensionHostMain, IExitFn } from '../common/extensionHostMain.js';
 import { IHostUtils } from '../common/extHostExtensionService.js';
 import { createURITransformer } from '../../../base/common/uriTransformer.js';
 import { ExtHostConnectionType, readExtHostConnection } from '../../services/extensions/common/extensionHostEnv.js';
-import { ExtensionHostExitCode, IExtHostReadyMessage, IExtHostReduceGraceTimeMessage, IExtHostSocketMessage, IExtensionHostInitData, MessageType, createMessageOfType, isMessageOfType } from '../../services/extensions/common/extensionHostProtocol.js';
+import {
+	ExtensionHostExitCode,
+	IExtHostReadyMessage,
+	IExtHostReduceGraceTimeMessage,
+	IExtHostSocketMessage,
+	IExtensionHostInitData,
+	MessageType,
+	createMessageOfType,
+	isMessageOfType
+} from '../../services/extensions/common/extensionHostProtocol.js';
 import { IDisposable } from '../../../base/common/lifecycle.js';
 import '../common/extHost.common.services.js';
 import './extHost.node.services.js';
@@ -63,11 +72,7 @@ if (process.env.VSCODE_DEV) {
 })();
 
 const args = minimist(process.argv.slice(2), {
-	boolean: [
-		'transformURIs',
-		'skipWorkspaceStorageLock',
-		'supportGlobalNavigator',
-	],
+	boolean: ['transformURIs', 'skipWorkspaceStorageLock', 'supportGlobalNavigator'],
 	string: [
 		'useHostProxy' // 'true' | 'false' | undefined
 	]
@@ -84,7 +89,9 @@ const args = minimist(process.argv.slice(2), {
 
 	Module._load = function (request: string) {
 		if (request === 'natives') {
-			throw new Error('Either the extension or an NPM dependency is using the [unsupported "natives" node module](https://go.microsoft.com/fwlink/?linkid=871887).');
+			throw new Error(
+				'Either the extension or an NPM dependency is using the [unsupported "natives" node module](https://go.microsoft.com/fwlink/?linkid=871887).'
+			);
 		}
 
 		return originalLoad.apply(this, arguments);
@@ -106,7 +113,7 @@ function patchProcess(allowExit: boolean) {
 
 	// override Electron's process.crash() method
 	// eslint-disable-next-line local/code-no-any-casts
-	(process as any /* bypass layer checker */).crash = function () {
+	(process as any) /* bypass layer checker */.crash = function () {
 		const err = new Error('An extension called process.crash() and this was prevented.');
 		console.warn(err.stack);
 	};
@@ -134,7 +141,6 @@ function patchProcess(allowExit: boolean) {
 		}
 		nativeOn(event, listener);
 	};
-
 }
 
 // NodeJS since v21 defines navigator as a global object. This will likely surprise many extensions and potentially break them
@@ -142,12 +148,15 @@ function patchProcess(allowExit: boolean) {
 if (!args.supportGlobalNavigator) {
 	Object.defineProperty(globalThis, 'navigator', {
 		get: () => {
-			onUnexpectedExternalError(new PendingMigrationError('navigator is now a global in nodejs, please see https://aka.ms/vscode-extensions/navigator for additional info on this error.'));
+			onUnexpectedExternalError(
+				new PendingMigrationError(
+					'navigator is now a global in nodejs, please see https://aka.ms/vscode-extensions/navigator for additional info on this error.'
+				)
+			);
 			return undefined;
 		}
 	});
 }
-
 
 interface IRendererConnection {
 	protocol: IMessagePassingProtocol;
@@ -172,7 +181,9 @@ function readReconnectionValue(envKey: string, fallback: number): number {
 	}
 	const parsed = Number(raw);
 	if (!isFinite(parsed) || parsed < 0) {
-		console.log(`[reconnection-grace-time] Extension host: env var ${envKey} invalid value '${raw}', using default: ${fallback}ms (${Math.floor(fallback / 1000)}s)`);
+		console.log(
+			`[reconnection-grace-time] Extension host: env var ${envKey} invalid value '${raw}', using default: ${fallback}ms (${Math.floor(fallback / 1000)}s)`
+		);
 		return fallback;
 	}
 	const millis = Math.floor(parsed);
@@ -185,13 +196,11 @@ function _createExtHostProtocol(): Promise<IMessagePassingProtocol> {
 	const extHostConnection = readExtHostConnection(process.env);
 
 	if (extHostConnection.type === ExtHostConnectionType.MessagePort) {
-
 		return new Promise<IMessagePassingProtocol>((resolve, reject) => {
-
 			const withPorts = (ports: MessagePortMain[]) => {
 				const port = ports[0];
 				const onMessage = new BufferedEmitter<VSBuffer>();
-				port.on('message', (e) => onMessage.fire(VSBuffer.wrap(e.data as Uint8Array)));
+				port.on('message', e => onMessage.fire(VSBuffer.wrap(e.data as Uint8Array)));
 				port.on('close', () => {
 					onTerminate('renderer closed the MessagePort');
 				});
@@ -203,13 +212,13 @@ function _createExtHostProtocol(): Promise<IMessagePassingProtocol> {
 				});
 			};
 
-			(process as unknown as { parentPort: { on: (event: 'message', listener: (messageEvent: UtilityMessageEvent) => void) => void } }).parentPort.on('message', (e: UtilityMessageEvent) => withPorts(e.ports));
+			(process as unknown as { parentPort: { on: (event: 'message', listener: (messageEvent: UtilityMessageEvent) => void) => void } }).parentPort.on(
+				'message',
+				(e: UtilityMessageEvent) => withPorts(e.ports)
+			);
 		});
-
 	} else if (extHostConnection.type === ExtHostConnectionType.Socket) {
-
 		return new Promise<PersistentProtocol>((resolve, reject) => {
-
 			let protocol: PersistentProtocol | null = null;
 
 			const timer = setTimeout(() => {
@@ -275,13 +284,10 @@ function _createExtHostProtocol(): Promise<IMessagePassingProtocol> {
 			const req: IExtHostReadyMessage = { type: 'VSCODE_EXTHOST_IPC_READY' };
 			process.send?.(req);
 		});
-
 	} else {
-
 		const pipeName = extHostConnection.pipeName;
 
 		return new Promise<PersistentProtocol>((resolve, reject) => {
-
 			const socket = net.createConnection(pipeName, () => {
 				socket.removeListener('error', reject);
 				const protocol = new PersistentProtocol({ socket: new NodeSocket(socket, 'extHost-renderer') });
@@ -298,11 +304,9 @@ function _createExtHostProtocol(): Promise<IMessagePassingProtocol> {
 }
 
 async function createExtHostProtocol(): Promise<IMessagePassingProtocol> {
-
 	const protocol = await _createExtHostProtocol();
 
-	return new class implements IMessagePassingProtocol {
-
+	return new (class implements IMessagePassingProtocol {
 		private readonly _onMessage = new BufferedEmitter<VSBuffer>();
 		readonly onMessage: Event<VSBuffer> = this._onMessage.event;
 
@@ -311,7 +315,7 @@ async function createExtHostProtocol(): Promise<IMessagePassingProtocol> {
 
 		constructor() {
 			this._terminating = false;
-			this._protocolListener = protocol.onMessage((msg) => {
+			this._protocolListener = protocol.onMessage(msg => {
 				if (isMessageOfType(msg, MessageType.Terminate)) {
 					this._terminating = true;
 					this._protocolListener.dispose();
@@ -333,12 +337,11 @@ async function createExtHostProtocol(): Promise<IMessagePassingProtocol> {
 				return protocol.drain();
 			}
 		}
-	};
+	})();
 }
 
 function connectToRenderer(protocol: IMessagePassingProtocol): Promise<IRendererConnection> {
-	return new Promise<IRendererConnection>((c) => {
-
+	return new Promise<IRendererConnection>(c => {
 		// Listen init data message
 		const first = protocol.onMessage(raw => {
 			first.dispose();
@@ -369,7 +372,9 @@ function connectToRenderer(protocol: IMessagePassingProtocol): Promise<IRenderer
 							// Let's terminate only if we get 3 consecutive EPERM errors.
 							epermErrors++;
 							if (epermErrors >= 3) {
-								onTerminate(`parent process ${initData.parentPid} does not exist anymore (3 x EPERM): ${e.message} (code: ${e.code}) (errno: ${e.errno})`);
+								onTerminate(
+									`parent process ${initData.parentPid} does not exist anymore (3 x EPERM): ${e.message} (code: ${e.code}) (errno: ${e.errno})`
+								);
 							}
 						} else {
 							onTerminate(`parent process ${initData.parentPid} does not exist anymore: ${e.message} (code: ${e.code}) (errno: ${e.errno})`);
@@ -402,7 +407,6 @@ function connectToRenderer(protocol: IMessagePassingProtocol): Promise<IRenderer
 }
 
 async function startExtensionHostProcess(): Promise<void> {
-
 	// Print a console message when rejection isn't handled within N seconds. For details:
 	// see https://nodejs.org/api/process.html#process_event_unhandledrejection
 	// and https://nodejs.org/api/process.html#process_event_rejectionhandled
@@ -454,14 +458,20 @@ async function startExtensionHostProcess(): Promise<void> {
 	initData.environment.skipWorkspaceStorageLock = boolean(args.skipWorkspaceStorageLock, false);
 
 	// host abstraction
-	const hostUtils = new class NodeHost implements IHostUtils {
+	const hostUtils = new (class NodeHost implements IHostUtils {
 		declare readonly _serviceBrand: undefined;
 		public readonly pid = process.pid;
 		public readonly onDidLoseConnection = onDidLoseRendererConnection.event;
-		exit(code: number) { nativeExit(code); }
-		fsExists(path: string) { return Promises.exists(path); }
-		fsRealpath(path: string) { return Promises.realpath(path); }
-	};
+		exit(code: number) {
+			nativeExit(code);
+		}
+		fsExists(path: string) {
+			return Promises.exists(path);
+		}
+		fsRealpath(path: string) {
+			return Promises.realpath(path);
+		}
+	})();
 
 	// Attempt to load uri transformer
 	let uriTransformer: IURITransformer | null = null;
@@ -469,15 +479,10 @@ async function startExtensionHostProcess(): Promise<void> {
 		uriTransformer = createURITransformer(initData.remote.authority);
 	}
 
-	const extensionHostMain = new ExtensionHostMain(
-		renderer.protocol,
-		initData,
-		hostUtils,
-		uriTransformer
-	);
+	const extensionHostMain = new ExtensionHostMain(renderer.protocol, initData, hostUtils, uriTransformer);
 
 	// rewrite onTerminate-function to be a proper shutdown
 	onTerminate = (reason: string) => extensionHostMain.terminate(reason);
 }
 
-startExtensionHostProcess().catch((err) => console.log(err));
+startExtensionHostProcess().catch(err => console.log(err));

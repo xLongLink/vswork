@@ -10,8 +10,7 @@ import { provideInstalledExtensionProposals } from './extensionsProposals';
 const OVERRIDE_IDENTIFIER_REGEX = /\[([^\[\]]*)\]/g;
 
 export class SettingsDocument {
-
-	constructor(private document: vscode.TextDocument) { }
+	constructor(private document: vscode.TextDocument) {}
 
 	public async provideCompletionItems(position: vscode.Position, _token: vscode.CancellationToken): Promise<vscode.CompletionItem[] | vscode.CompletionList> {
 		const location = getLocation(this.document.getText(), this.document.offsetAt(position));
@@ -46,7 +45,9 @@ export class SettingsDocument {
 			let ignoredExtensions = [];
 			try {
 				ignoredExtensions = parse(this.document.getText())['settingsSync.ignoredExtensions'];
-			} catch (e) {/* ignore error */ }
+			} catch (e) {
+				/* ignore error */
+			}
 			const range = this.getReplaceRange(location, position);
 			return provideInstalledExtensionProposals(ignoredExtensions, '', range, true);
 		}
@@ -56,7 +57,9 @@ export class SettingsDocument {
 			let alreadyConfigured: string[] = [];
 			try {
 				alreadyConfigured = Object.keys(parse(this.document.getText())['remote.extensionKind']);
-			} catch (e) {/* ignore error */ }
+			} catch (e) {
+				/* ignore error */
+			}
 			const range = this.getReplaceRange(location, position);
 			return provideInstalledExtensionProposals(alreadyConfigured, location.previousNode ? '' : `: [\n\t"ui"\n]`, range, true);
 		}
@@ -72,7 +75,8 @@ export class SettingsDocument {
 	private getReplaceRange(location: Location, position: vscode.Position) {
 		const node = location.previousNode;
 		if (node) {
-			const nodeStart = this.document.positionAt(node.offset), nodeEnd = this.document.positionAt(node.offset + node.length);
+			const nodeStart = this.document.positionAt(node.offset),
+				nodeEnd = this.document.positionAt(node.offset + node.length);
 			if (nodeStart.isBeforeOrEqual(position) && nodeEnd.isAfterOrEqual(position)) {
 				return new vscode.Range(nodeStart, nodeEnd);
 			}
@@ -100,7 +104,7 @@ export class SettingsDocument {
 		}
 
 		let range = this.document.getWordRangeAtPosition(pos, /\$\{[^"\}]*\}?/);
-		if (!range || range.start.isEqual(pos) || range.end.isEqual(pos) && this.document.getText(range).endsWith('}')) {
+		if (!range || range.start.isEqual(pos) || (range.end.isEqual(pos) && this.document.getText(range).endsWith('}'))) {
 			range = new vscode.Range(pos, pos);
 		}
 
@@ -109,28 +113,107 @@ export class SettingsDocument {
 			return location.previousNode ? text : JSON.stringify(text);
 		};
 
-
-		completions.push(this.newSimpleCompletionItem(getText('activeEditorShort'), range, vscode.l10n.t("the file name (e.g. myFile.txt)")));
-		completions.push(this.newSimpleCompletionItem(getText('activeEditorMedium'), range, vscode.l10n.t("the path of the file relative to the workspace folder (e.g. myFolder/myFileFolder/myFile.txt)")));
-		completions.push(this.newSimpleCompletionItem(getText('activeEditorLong'), range, vscode.l10n.t("the full path of the file (e.g. /Users/Development/myFolder/myFileFolder/myFile.txt)")));
-		completions.push(this.newSimpleCompletionItem(getText('activeEditorLanguageId'), range, vscode.l10n.t("the language identifier of the active editor (e.g. typescript)")));
-		completions.push(this.newSimpleCompletionItem(getText('activeFolderShort'), range, vscode.l10n.t("the name of the folder the file is contained in (e.g. myFileFolder)")));
-		completions.push(this.newSimpleCompletionItem(getText('activeFolderMedium'), range, vscode.l10n.t("the path of the folder the file is contained in, relative to the workspace folder (e.g. myFolder/myFileFolder)")));
-		completions.push(this.newSimpleCompletionItem(getText('activeFolderLong'), range, vscode.l10n.t("the full path of the folder the file is contained in (e.g. /Users/Development/myFolder/myFileFolder)")));
-		completions.push(this.newSimpleCompletionItem(getText('rootName'), range, vscode.l10n.t("name of the workspace with optional remote name and workspace indicator if applicable (e.g. myFolder, myRemoteFolder [SSH] or myWorkspace (Workspace))")));
-		completions.push(this.newSimpleCompletionItem(getText('rootNameShort'), range, vscode.l10n.t("shortened name of the workspace without suffixes (e.g. myFolder or myWorkspace)")));
-		completions.push(this.newSimpleCompletionItem(getText('rootPath'), range, vscode.l10n.t("file path of the workspace (e.g. /Users/Development/myWorkspace)")));
-		completions.push(this.newSimpleCompletionItem(getText('profileName'), range, vscode.l10n.t("name of the profile in which the workspace is opened (e.g. Data Science (Profile)). Ignored if default profile is used")));
-		completions.push(this.newSimpleCompletionItem(getText('folderName'), range, vscode.l10n.t("name of the workspace folder the file is contained in (e.g. myFolder)")));
-		completions.push(this.newSimpleCompletionItem(getText('folderPath'), range, vscode.l10n.t("file path of the workspace folder the file is contained in (e.g. /Users/Development/myFolder)")));
-		completions.push(this.newSimpleCompletionItem(getText('appName'), range, vscode.l10n.t("e.g. VS Code")));
-		completions.push(this.newSimpleCompletionItem(getText('remoteName'), range, vscode.l10n.t("e.g. SSH")));
-		completions.push(this.newSimpleCompletionItem(getText('dirty'), range, vscode.l10n.t("an indicator for when the active editor has unsaved changes")));
-		completions.push(this.newSimpleCompletionItem(getText('focusedView'), range, vscode.l10n.t("the name of the view that is currently focused")));
-		completions.push(this.newSimpleCompletionItem(getText('separator'), range, vscode.l10n.t("a conditional separator (' - ') that only shows when surrounded by variables with values")));
-		completions.push(this.newSimpleCompletionItem(getText('activeRepositoryName'), range, vscode.l10n.t("the name of the active repository (e.g. vscode)")));
-		completions.push(this.newSimpleCompletionItem(getText('activeRepositoryBranchName'), range, vscode.l10n.t("the name of the active branch in the active repository (e.g. main)")));
-		completions.push(this.newSimpleCompletionItem(getText('activeEditorState'), range, vscode.l10n.t("the state of the active editor (e.g. modified).")));
+		completions.push(this.newSimpleCompletionItem(getText('activeEditorShort'), range, vscode.l10n.t('the file name (e.g. myFile.txt)')));
+		completions.push(
+			this.newSimpleCompletionItem(
+				getText('activeEditorMedium'),
+				range,
+				vscode.l10n.t('the path of the file relative to the workspace folder (e.g. myFolder/myFileFolder/myFile.txt)')
+			)
+		);
+		completions.push(
+			this.newSimpleCompletionItem(
+				getText('activeEditorLong'),
+				range,
+				vscode.l10n.t('the full path of the file (e.g. /Users/Development/myFolder/myFileFolder/myFile.txt)')
+			)
+		);
+		completions.push(
+			this.newSimpleCompletionItem(
+				getText('activeEditorLanguageId'),
+				range,
+				vscode.l10n.t('the language identifier of the active editor (e.g. typescript)')
+			)
+		);
+		completions.push(
+			this.newSimpleCompletionItem(
+				getText('activeFolderShort'),
+				range,
+				vscode.l10n.t('the name of the folder the file is contained in (e.g. myFileFolder)')
+			)
+		);
+		completions.push(
+			this.newSimpleCompletionItem(
+				getText('activeFolderMedium'),
+				range,
+				vscode.l10n.t('the path of the folder the file is contained in, relative to the workspace folder (e.g. myFolder/myFileFolder)')
+			)
+		);
+		completions.push(
+			this.newSimpleCompletionItem(
+				getText('activeFolderLong'),
+				range,
+				vscode.l10n.t('the full path of the folder the file is contained in (e.g. /Users/Development/myFolder/myFileFolder)')
+			)
+		);
+		completions.push(
+			this.newSimpleCompletionItem(
+				getText('rootName'),
+				range,
+				vscode.l10n.t(
+					'name of the workspace with optional remote name and workspace indicator if applicable (e.g. myFolder, myRemoteFolder [SSH] or myWorkspace (Workspace))'
+				)
+			)
+		);
+		completions.push(
+			this.newSimpleCompletionItem(
+				getText('rootNameShort'),
+				range,
+				vscode.l10n.t('shortened name of the workspace without suffixes (e.g. myFolder or myWorkspace)')
+			)
+		);
+		completions.push(
+			this.newSimpleCompletionItem(getText('rootPath'), range, vscode.l10n.t('file path of the workspace (e.g. /Users/Development/myWorkspace)'))
+		);
+		completions.push(
+			this.newSimpleCompletionItem(
+				getText('profileName'),
+				range,
+				vscode.l10n.t('name of the profile in which the workspace is opened (e.g. Data Science (Profile)). Ignored if default profile is used')
+			)
+		);
+		completions.push(
+			this.newSimpleCompletionItem(getText('folderName'), range, vscode.l10n.t('name of the workspace folder the file is contained in (e.g. myFolder)'))
+		);
+		completions.push(
+			this.newSimpleCompletionItem(
+				getText('folderPath'),
+				range,
+				vscode.l10n.t('file path of the workspace folder the file is contained in (e.g. /Users/Development/myFolder)')
+			)
+		);
+		completions.push(this.newSimpleCompletionItem(getText('appName'), range, vscode.l10n.t('e.g. VS Code')));
+		completions.push(this.newSimpleCompletionItem(getText('remoteName'), range, vscode.l10n.t('e.g. SSH')));
+		completions.push(this.newSimpleCompletionItem(getText('dirty'), range, vscode.l10n.t('an indicator for when the active editor has unsaved changes')));
+		completions.push(this.newSimpleCompletionItem(getText('focusedView'), range, vscode.l10n.t('the name of the view that is currently focused')));
+		completions.push(
+			this.newSimpleCompletionItem(
+				getText('separator'),
+				range,
+				vscode.l10n.t("a conditional separator (' - ') that only shows when surrounded by variables with values")
+			)
+		);
+		completions.push(
+			this.newSimpleCompletionItem(getText('activeRepositoryName'), range, vscode.l10n.t('the name of the active repository (e.g. vscode)'))
+		);
+		completions.push(
+			this.newSimpleCompletionItem(
+				getText('activeRepositoryBranchName'),
+				range,
+				vscode.l10n.t('the name of the active branch in the active repository (e.g. main)')
+			)
+		);
+		completions.push(this.newSimpleCompletionItem(getText('activeEditorState'), range, vscode.l10n.t('the state of the active editor (e.g. modified).')));
 		return completions;
 	}
 
@@ -142,7 +225,7 @@ export class SettingsDocument {
 		}
 
 		let range = this.document.getWordRangeAtPosition(pos, /\$\{[^"\}]*\}?/);
-		if (!range || range.start.isEqual(pos) || range.end.isEqual(pos) && this.document.getText(range).endsWith('}')) {
+		if (!range || range.start.isEqual(pos) || (range.end.isEqual(pos) && this.document.getText(range).endsWith('}'))) {
 			range = new vscode.Range(pos, pos);
 		}
 
@@ -151,11 +234,16 @@ export class SettingsDocument {
 			return location.previousNode ? text : JSON.stringify(text);
 		};
 
-
-		completions.push(this.newSimpleCompletionItem(getText('dirname'), range, vscode.l10n.t("The parent folder name of the editor (e.g. myFileFolder)")));
-		completions.push(this.newSimpleCompletionItem(getText('dirname(1)'), range, vscode.l10n.t("The nth parent folder name of the editor")));
-		completions.push(this.newSimpleCompletionItem(getText('filename'), range, vscode.l10n.t("The file name of the editor without its directory or extension (e.g. myFile)")));
-		completions.push(this.newSimpleCompletionItem(getText('extname'), range, vscode.l10n.t("The file extension of the editor (e.g. txt)")));
+		completions.push(this.newSimpleCompletionItem(getText('dirname'), range, vscode.l10n.t('The parent folder name of the editor (e.g. myFileFolder)')));
+		completions.push(this.newSimpleCompletionItem(getText('dirname(1)'), range, vscode.l10n.t('The nth parent folder name of the editor')));
+		completions.push(
+			this.newSimpleCompletionItem(
+				getText('filename'),
+				range,
+				vscode.l10n.t('The file name of the editor without its directory or extension (e.g. myFile)')
+			)
+		);
+		completions.push(this.newSimpleCompletionItem(getText('extname'), range, vscode.l10n.t('The file extension of the editor (e.g. txt)')));
 		return completions;
 	}
 
@@ -167,19 +255,27 @@ export class SettingsDocument {
 			if (location.path[1] === '') {
 				const range = this.getReplaceRange(location, position);
 
-				completions.push(this.newSnippetCompletionItem({
-					label: vscode.l10n.t("Files with Extension"),
-					documentation: vscode.l10n.t("Map all files matching the glob pattern in their filename to the language with the given identifier."),
-					snippet: location.isAtPropertyKey ? '"*.${1:extension}": "${2:language}"' : '{ "*.${1:extension}": "${2:language}" }',
-					range
-				}));
+				completions.push(
+					this.newSnippetCompletionItem({
+						label: vscode.l10n.t('Files with Extension'),
+						documentation: vscode.l10n.t('Map all files matching the glob pattern in their filename to the language with the given identifier.'),
+						snippet: location.isAtPropertyKey ? '"*.${1:extension}": "${2:language}"' : '{ "*.${1:extension}": "${2:language}" }',
+						range
+					})
+				);
 
-				completions.push(this.newSnippetCompletionItem({
-					label: vscode.l10n.t("Files with Path"),
-					documentation: vscode.l10n.t("Map all files matching the absolute path glob pattern in their path to the language with the given identifier."),
-					snippet: location.isAtPropertyKey ? '"/${1:path to file}/*.${2:extension}": "${3:language}"' : '{ "/${1:path to file}/*.${2:extension}": "${3:language}" }',
-					range
-				}));
+				completions.push(
+					this.newSnippetCompletionItem({
+						label: vscode.l10n.t('Files with Path'),
+						documentation: vscode.l10n.t(
+							'Map all files matching the absolute path glob pattern in their path to the language with the given identifier.'
+						),
+						snippet: location.isAtPropertyKey
+							? '"/${1:path to file}/*.${2:extension}": "${3:language}"'
+							: '{ "/${1:path to file}/*.${2:extension}": "${3:language}" }',
+						range
+					})
+				);
 			} else if (this.isCompletingPropertyValue(location, position)) {
 				// Value
 				return this.provideLanguageCompletionItemsForLanguageOverrides(this.getReplaceRange(location, position));
@@ -196,59 +292,76 @@ export class SettingsDocument {
 		if (location.path.length === 1 || (location.path.length === 2 && location.path[1] === '')) {
 			const range = this.getReplaceRange(location, position);
 
-			completions.push(this.newSnippetCompletionItem({
-				label: vscode.l10n.t("Files by Extension"),
-				documentation: vscode.l10n.t("Match all files of a specific file extension."),
-				snippet: location.path.length === 2 ? '"**/*.${1:extension}": true' : '{ "**/*.${1:extension}": true }',
-				range
-			}));
+			completions.push(
+				this.newSnippetCompletionItem({
+					label: vscode.l10n.t('Files by Extension'),
+					documentation: vscode.l10n.t('Match all files of a specific file extension.'),
+					snippet: location.path.length === 2 ? '"**/*.${1:extension}": true' : '{ "**/*.${1:extension}": true }',
+					range
+				})
+			);
 
-			completions.push(this.newSnippetCompletionItem({
-				label: vscode.l10n.t("Files with Multiple Extensions"),
-				documentation: vscode.l10n.t("Match all files with any of the file extensions."),
-				snippet: location.path.length === 2 ? '"**/*.{ext1,ext2,ext3}": true' : '{ "**/*.{ext1,ext2,ext3}": true }',
-				range
-			}));
+			completions.push(
+				this.newSnippetCompletionItem({
+					label: vscode.l10n.t('Files with Multiple Extensions'),
+					documentation: vscode.l10n.t('Match all files with any of the file extensions.'),
+					snippet: location.path.length === 2 ? '"**/*.{ext1,ext2,ext3}": true' : '{ "**/*.{ext1,ext2,ext3}": true }',
+					range
+				})
+			);
 
-			completions.push(this.newSnippetCompletionItem({
-				label: vscode.l10n.t("Files with Siblings by Name"),
-				documentation: vscode.l10n.t("Match files that have siblings with the same name but a different extension."),
-				snippet: location.path.length === 2 ? '"**/*.${1:source-extension}": { "when": "$(basename).${2:target-extension}" }' : '{ "**/*.${1:source-extension}": { "when": "$(basename).${2:target-extension}" } }',
-				range
-			}));
+			completions.push(
+				this.newSnippetCompletionItem({
+					label: vscode.l10n.t('Files with Siblings by Name'),
+					documentation: vscode.l10n.t('Match files that have siblings with the same name but a different extension.'),
+					snippet:
+						location.path.length === 2
+							? '"**/*.${1:source-extension}": { "when": "$(basename).${2:target-extension}" }'
+							: '{ "**/*.${1:source-extension}": { "when": "$(basename).${2:target-extension}" } }',
+					range
+				})
+			);
 
-			completions.push(this.newSnippetCompletionItem({
-				label: vscode.l10n.t("Folder by Name (Top Level)"),
-				documentation: vscode.l10n.t("Match a top level folder with a specific name."),
-				snippet: location.path.length === 2 ? '"${1:name}": true' : '{ "${1:name}": true }',
-				range
-			}));
+			completions.push(
+				this.newSnippetCompletionItem({
+					label: vscode.l10n.t('Folder by Name (Top Level)'),
+					documentation: vscode.l10n.t('Match a top level folder with a specific name.'),
+					snippet: location.path.length === 2 ? '"${1:name}": true' : '{ "${1:name}": true }',
+					range
+				})
+			);
 
-			completions.push(this.newSnippetCompletionItem({
-				label: vscode.l10n.t("Folders with Multiple Names (Top Level)"),
-				documentation: vscode.l10n.t("Match multiple top level folders."),
-				snippet: location.path.length === 2 ? '"{folder1,folder2,folder3}": true' : '{ "{folder1,folder2,folder3}": true }',
-				range
-			}));
+			completions.push(
+				this.newSnippetCompletionItem({
+					label: vscode.l10n.t('Folders with Multiple Names (Top Level)'),
+					documentation: vscode.l10n.t('Match multiple top level folders.'),
+					snippet: location.path.length === 2 ? '"{folder1,folder2,folder3}": true' : '{ "{folder1,folder2,folder3}": true }',
+					range
+				})
+			);
 
-			completions.push(this.newSnippetCompletionItem({
-				label: vscode.l10n.t("Folder by Name (Any Location)"),
-				documentation: vscode.l10n.t("Match a folder with a specific name in any location."),
-				snippet: location.path.length === 2 ? '"**/${1:name}": true' : '{ "**/${1:name}": true }',
-				range
-			}));
+			completions.push(
+				this.newSnippetCompletionItem({
+					label: vscode.l10n.t('Folder by Name (Any Location)'),
+					documentation: vscode.l10n.t('Match a folder with a specific name in any location.'),
+					snippet: location.path.length === 2 ? '"**/${1:name}": true' : '{ "**/${1:name}": true }',
+					range
+				})
+			);
 		}
 
 		// Value
 		else if (location.path.length === 2 && this.isCompletingPropertyValue(location, position)) {
 			const range = this.getReplaceRange(location, position);
 			completions.push(this.newSimpleCompletionItem('true', range));
-			completions.push(this.newSnippetCompletionItem({
-				label: vscode.l10n.t("Files with Siblings by Name"),
-				documentation: vscode.l10n.t("Match files that have siblings with the same name but a different extension."),
-				snippet: '{ "when": "$(basename).${1:extension}" }',
-				range
-			}));
+			completions.push(
+				this.newSnippetCompletionItem({
+					label: vscode.l10n.t('Files with Siblings by Name'),
+					documentation: vscode.l10n.t('Match files that have siblings with the same name but a different extension.'),
+					snippet: '{ "when": "$(basename).${1:extension}" }',
+					range
+				})
+			);
 		}
 
 		return completions;
@@ -259,7 +372,11 @@ export class SettingsDocument {
 			const range = this.getReplaceRange(location, position);
 			const languages = await vscode.languages.getLanguages();
 			return [
-				this.newSimpleCompletionItem(JSON.stringify('${activeEditorLanguage}'), range, vscode.l10n.t("Use the language of the currently active text editor if any")),
+				this.newSimpleCompletionItem(
+					JSON.stringify('${activeEditorLanguage}'),
+					range,
+					vscode.l10n.t('Use the language of the currently active text editor if any')
+				),
 				...languages.map(l => this.newSimpleCompletionItem(JSON.stringify(l), range))
 			];
 		}
@@ -279,7 +396,13 @@ export class SettingsDocument {
 	}
 
 	private async provideLanguageOverridesCompletionItems(location: Location, position: vscode.Position): Promise<vscode.CompletionItem[]> {
-		if (location.path.length === 1 && location.isAtPropertyKey && location.previousNode && typeof location.previousNode.value === 'string' && location.previousNode.value.startsWith('[')) {
+		if (
+			location.path.length === 1 &&
+			location.isAtPropertyKey &&
+			location.previousNode &&
+			typeof location.previousNode.value === 'string' &&
+			location.previousNode.value.startsWith('[')
+		) {
 			const startPosition = this.document.positionAt(location.previousNode.offset + 1);
 			const endPosition = startPosition.translate(undefined, location.previousNode.value.length);
 			const donotSuggestLanguages: string[] = [];
@@ -287,7 +410,10 @@ export class SettingsDocument {
 			let matches = OVERRIDE_IDENTIFIER_REGEX.exec(location.previousNode.value);
 			let lastLanguageOverrideRange: vscode.Range | undefined;
 			while (matches?.length) {
-				lastLanguageOverrideRange = new vscode.Range(this.document.positionAt(location.previousNode.offset + 1 + matches.index), this.document.positionAt(location.previousNode.offset + 1 + matches.index + matches[0].length));
+				lastLanguageOverrideRange = new vscode.Range(
+					this.document.positionAt(location.previousNode.offset + 1 + matches.index),
+					this.document.positionAt(location.previousNode.offset + 1 + matches.index + matches[0].length)
+				);
 				languageOverridesRanges.push(lastLanguageOverrideRange);
 				/* Suggest the configured language if the position is in the match range */
 				if (!lastLanguageOverrideRange.contains(position)) {
@@ -323,22 +449,20 @@ export class SettingsDocument {
 	}
 
 	private providePortsAttributesCompletionItem(range: vscode.Range): vscode.CompletionItem[] {
-		return [this.newSnippetCompletionItem(
-			{
+		return [
+			this.newSnippetCompletionItem({
 				label: '\"3000\"',
 				documentation: 'Single Port Attribute',
 				range,
 				snippet: '\n  \"${1:3000}\": {\n    \"label\": \"${2:Application}\",\n    \"onAutoForward\": \"${3:openPreview}\"\n  }\n'
 			}),
-		this.newSnippetCompletionItem(
-			{
+			this.newSnippetCompletionItem({
 				label: '\"5000-6000\"',
 				documentation: 'Ranged Port Attribute',
 				range,
 				snippet: '\n  \"${1:40000-55000}\": {\n    \"onAutoForward\": \"${2:ignore}\"\n  }\n'
 			}),
-		this.newSnippetCompletionItem(
-			{
+			this.newSnippetCompletionItem({
 				label: '\".+\\\\/server.js\"',
 				documentation: 'Command Match Port Attribute',
 				range,

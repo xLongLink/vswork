@@ -21,63 +21,69 @@ suite('PathService', () => {
 
 	function createPathService(remoteOperatingSystem: OperatingSystem | undefined): AbstractPathService {
 		const remoteAgentService = upcastPartial<IRemoteAgentService>({
-			getEnvironment: async () => remoteOperatingSystem === undefined
-				? null
-				: upcastPartial<IRemoteAgentEnvironment>({ os: remoteOperatingSystem }),
+			getEnvironment: async () => (remoteOperatingSystem === undefined ? null : upcastPartial<IRemoteAgentEnvironment>({ os: remoteOperatingSystem }))
 		});
-		return new class extends AbstractPathService {
+		return new (class extends AbstractPathService {
 			constructor() {
 				super(URI.file('/home/test'), remoteAgentService, TestEnvironmentService, new TestContextService());
 			}
-		}();
+		})();
 	}
 
 	test('resolves ambient vscode-remote semantics from the remote environment', async () => {
 		const pathService = createPathService(OperatingSystem.Windows);
 		const resource = URI.from({ scheme: Schemas.vscodeRemote, authority: 'ssh-remote+host', path: '/workspace' });
 
-		assert.deepStrictEqual({
-			operatingSystem: await pathService.getOperatingSystem(resource),
-			separator: (await pathService.getPath(resource))?.sep,
-		}, {
-			operatingSystem: OperatingSystem.Windows,
-			separator: '\\',
-		});
+		assert.deepStrictEqual(
+			{
+				operatingSystem: await pathService.getOperatingSystem(resource),
+				separator: (await pathService.getPath(resource))?.sep
+			},
+			{
+				operatingSystem: OperatingSystem.Windows,
+				separator: '\\'
+			}
+		);
 	});
 
 	test('resolves mixed registered authorities and falls back when semantics are unknown', async () => {
 		const pathService = createPathService(undefined);
-		const first = disposables.add(pathService.registerPathProvider('test-remote', {
-			getPath: async resource => resource.authority === 'windows' ? win32 : undefined,
-		}));
+		const first = disposables.add(
+			pathService.registerPathProvider('test-remote', {
+				getPath: async resource => (resource.authority === 'windows' ? win32 : undefined)
+			})
+		);
 		const second = pathService.registerPathProvider('test-remote', {
-			getPath: async resource => resource.authority === 'linux' ? posix : undefined,
+			getPath: async resource => (resource.authority === 'linux' ? posix : undefined)
 		});
 		const windows = URI.from({ scheme: 'test-remote', authority: 'windows', path: '/' });
 		const linux = URI.from({ scheme: 'test-remote', authority: 'linux', path: '/' });
 		const unknown = URI.from({ scheme: 'test-remote', authority: 'unknown', path: '/' });
 
-		assert.deepStrictEqual({
-			windows: {
-				operatingSystem: await pathService.getOperatingSystem(windows),
-				separator: (await pathService.getPath(windows))?.sep,
+		assert.deepStrictEqual(
+			{
+				windows: {
+					operatingSystem: await pathService.getOperatingSystem(windows),
+					separator: (await pathService.getPath(windows))?.sep
+				},
+				linux: {
+					operatingSystem: await pathService.getOperatingSystem(linux),
+					separator: (await pathService.getPath(linux))?.sep
+				},
+				unknown: await pathService.getPath(unknown)
 			},
-			linux: {
-				operatingSystem: await pathService.getOperatingSystem(linux),
-				separator: (await pathService.getPath(linux))?.sep,
-			},
-			unknown: await pathService.getPath(unknown),
-		}, {
-			windows: {
-				operatingSystem: undefined,
-				separator: '\\',
-			},
-			linux: {
-				operatingSystem: undefined,
-				separator: '/',
-			},
-			unknown: undefined,
-		});
+			{
+				windows: {
+					operatingSystem: undefined,
+					separator: '\\'
+				},
+				linux: {
+					operatingSystem: undefined,
+					separator: '/'
+				},
+				unknown: undefined
+			}
+		);
 
 		second.dispose();
 		first.dispose();

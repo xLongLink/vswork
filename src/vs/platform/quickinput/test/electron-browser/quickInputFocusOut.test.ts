@@ -59,55 +59,62 @@ import { IQuickInputButton, IQuickPick, IQuickPickItem, QuickInputButtonLocation
  * process resolves the request before the renderer observes it, so wait for it.
  */
 async function setWebContentsFocus(focused: boolean): Promise<void> {
-	const changed = mainWindow.document.hasFocus() === focused
-		? undefined
-		: new Promise<void>(resolve => mainWindow.addEventListener(focused ? dom.EventType.FOCUS : dom.EventType.BLUR, () => resolve(), { once: true }));
+	const changed =
+		mainWindow.document.hasFocus() === focused
+			? undefined
+			: new Promise<void>(resolve => mainWindow.addEventListener(focused ? dom.EventType.FOCUS : dom.EventType.BLUR, () => resolve(), { once: true }));
 	await ipcRenderer.invoke('vscode:test-set-web-contents-focus', focused);
 	await changed;
 }
 
-function createQuickInputController(instantiationService: TestInstantiationService, container: HTMLElement, ignoreFocusOut: () => boolean): QuickInputController {
-	return instantiationService.createInstance(
-		QuickInputController,
-		{
-			container,
-			idPrefix: 'testQuickInput',
-			ignoreFocusOut,
-			returnFocus() { },
-			backKeybindingLabel() { return undefined; },
-			setContextKey() { return undefined; },
-			linkOpenerDelegate(content) { },
-			hoverDelegate: {
-				showHover(options, focus) {
-					return undefined;
-				},
-				delay: 200
+function createQuickInputController(
+	instantiationService: TestInstantiationService,
+	container: HTMLElement,
+	ignoreFocusOut: () => boolean
+): QuickInputController {
+	return instantiationService.createInstance(QuickInputController, {
+		container,
+		idPrefix: 'testQuickInput',
+		ignoreFocusOut,
+		returnFocus() {},
+		backKeybindingLabel() {
+			return undefined;
+		},
+		setContextKey() {
+			return undefined;
+		},
+		linkOpenerDelegate(content) {},
+		hoverDelegate: {
+			showHover(options, focus) {
+				return undefined;
 			},
-			styles: {
-				button: unthemedButtonStyles,
-				countBadge: unthemedCountStyles,
-				inputBox: unthemedInboxStyles,
-				toggle: unthemedToggleStyles,
-				keybindingLabel: unthemedKeybindingLabelOptions,
-				list: unthemedListStyles,
-				progressBar: unthemedProgressBarOptions,
-				widget: {
-					quickInputBackground: undefined,
-					quickInputForeground: undefined,
-					quickInputTitleBackground: undefined,
-					widgetBorder: undefined,
-					widgetShadow: undefined,
-				},
-				pickerGroup: {
-					pickerGroupBorder: undefined,
-					pickerGroupForeground: undefined,
-				}
+			delay: 200
+		},
+		styles: {
+			button: unthemedButtonStyles,
+			countBadge: unthemedCountStyles,
+			inputBox: unthemedInboxStyles,
+			toggle: unthemedToggleStyles,
+			keybindingLabel: unthemedKeybindingLabelOptions,
+			list: unthemedListStyles,
+			progressBar: unthemedProgressBarOptions,
+			widget: {
+				quickInputBackground: undefined,
+				quickInputForeground: undefined,
+				quickInputTitleBackground: undefined,
+				widgetBorder: undefined,
+				widgetShadow: undefined
+			},
+			pickerGroup: {
+				pickerGroupBorder: undefined,
+				pickerGroupForeground: undefined
 			}
 		}
-	);
+	});
 }
 
-suite('QuickInput keeps focus while its context menus are open', () => { // https://github.com/microsoft/vscode/issues/153267
+suite('QuickInput keeps focus while its context menus are open', () => {
+	// https://github.com/microsoft/vscode/issues/153267
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 	let fixture: HTMLElement;
 	let editor: HTMLButtonElement;
@@ -122,7 +129,9 @@ suite('QuickInput keeps focus while its context menus are open', () => { // http
 	// Harmless stand-ins for the workbench text input actions; they act on the input the menu was opened for
 	const textInputActions: IAction[] = [
 		toAction({
-			id: 'harmlessPaste', label: 'Paste', run: async (target: HTMLInputElement) => {
+			id: 'harmlessPaste',
+			label: 'Paste',
+			run: async (target: HTMLInputElement) => {
 				const text = await clipboardService.readText();
 				if (!text) {
 					return;
@@ -133,7 +142,7 @@ suite('QuickInput keeps focus while its context menus are open', () => { // http
 				target.selectionStart = target.selectionEnd = start + text.length;
 			}
 		}),
-		toAction({ id: 'selectAll', label: 'Select All', run: (target: HTMLInputElement) => target.select() }),
+		toAction({ id: 'selectAll', label: 'Select All', run: (target: HTMLInputElement) => target.select() })
 	];
 
 	/**
@@ -141,21 +150,23 @@ suite('QuickInput keeps focus while its context menus are open', () => { // http
 	 * menu of any input that hosts the menu as a popover at the input's parent.
 	 */
 	function registerGenericTextInputContextMenu(): void {
-		store.add(dom.addDisposableListener(fixture, dom.EventType.CONTEXT_MENU, e => {
-			const target = e.target;
-			if (e.defaultPrevented || !(target instanceof HTMLInputElement)) {
-				return;
-			}
-			dom.EventHelper.stop(e, true);
-			const anchor = new StandardMouseEvent(mainWindow, e);
-			contextMenuService.showContextMenu({
-				getAnchor: () => anchor,
-				getActions: () => textInputActions,
-				getActionsContext: () => target,
-				domForShadowRoot: target.parentElement ?? undefined,
-				hostAsPopover: true,
-			});
-		}));
+		store.add(
+			dom.addDisposableListener(fixture, dom.EventType.CONTEXT_MENU, e => {
+				const target = e.target;
+				if (e.defaultPrevented || !(target instanceof HTMLInputElement)) {
+					return;
+				}
+				dom.EventHelper.stop(e, true);
+				const anchor = new StandardMouseEvent(mainWindow, e);
+				contextMenuService.showContextMenu({
+					getAnchor: () => anchor,
+					getActions: () => textInputActions,
+					getActionsContext: () => target,
+					domForShadowRoot: target.parentElement ?? undefined,
+					hostAsPopover: true
+				});
+			})
+		);
 	}
 
 	function setupController(): void {
@@ -186,14 +197,20 @@ suite('QuickInput keeps focus while its context menus are open', () => { // http
 			mainContainer: fixture,
 			activeContainer: fixture,
 			onDidLayoutContainer: Event.None,
-			getContainer: () => fixture,
+			getContainer: () => fixture
 		});
 		instantiationService.stub(IContextViewService, store.add(instantiationService.createInstance(ContextViewService)));
 		instantiationService.stub(IContextKeyService, store.add(instantiationService.createInstance(ContextKeyService)));
 		instantiationService.stub(IKeybindingService, {
-			mightProducePrintableCharacter() { return false; },
-			softDispatch() { return NoMatchingKb; },
-			lookupKeybinding() { return undefined; },
+			mightProducePrintableCharacter() {
+				return false;
+			},
+			softDispatch() {
+				return NoMatchingKb;
+			},
+			lookupKeybinding() {
+				return undefined;
+			}
 		});
 		instantiationService.stub(ITelemetryService, NullTelemetryService);
 		instantiationService.stub(INotificationService, new TestNotificationService());
@@ -318,10 +335,21 @@ suite('QuickInput keeps focus while its context menus are open', () => { // http
 		const menu = openMenu();
 		return {
 			visible: controller.currentQuickInput === picker,
-			focus: activeElement === input ? 'input' : activeElement === editor ? 'editor' : activeElement === outside ? 'outside' : widget().contains(activeElement) ? 'widget' : activeElement === mainWindow.document.body ? 'body' : 'other',
+			focus:
+				activeElement === input
+					? 'input'
+					: activeElement === editor
+						? 'editor'
+						: activeElement === outside
+							? 'outside'
+							: widget().contains(activeElement)
+								? 'widget'
+								: activeElement === mainWindow.document.body
+									? 'body'
+									: 'other',
 			menu: menu ? (widget().contains(menu.host) ? (popoverElement() === menu.host ? 'hosted' : 'in widget, not a popover') : 'outside widget') : 'none',
 			value: input.value,
-			selection: [input.selectionStart, input.selectionEnd],
+			selection: [input.selectionStart, input.selectionEnd]
 		};
 	}
 
@@ -330,9 +358,24 @@ suite('QuickInput keeps focus while its context menus are open', () => { // http
 		const picker = showPicker();
 		const event = rightClickInput();
 		await settle();
-		assert.deepStrictEqual({ defaultPrevented: event.defaultPrevented, focusInMenu: !!activeElementDeep()?.closest('.monaco-menu'), blocker: !!fixture.querySelector('.context-view-block'), ...state(picker) }, {
-			defaultPrevented: true, focusInMenu: true, blocker: false, visible: true, focus: 'widget', menu: 'hosted', value: 'T10 harmless', selection: [4, 7]
-		});
+		assert.deepStrictEqual(
+			{
+				defaultPrevented: event.defaultPrevented,
+				focusInMenu: !!activeElementDeep()?.closest('.monaco-menu'),
+				blocker: !!fixture.querySelector('.context-view-block'),
+				...state(picker)
+			},
+			{
+				defaultPrevented: true,
+				focusInMenu: true,
+				blocker: false,
+				visible: true,
+				focus: 'widget',
+				menu: 'hosted',
+				value: 'T10 harmless',
+				selection: [4, 7]
+			}
+		);
 	});
 
 	test('escaping the hosted menu keeps the picker, focus and selection', async () => {
@@ -356,7 +399,12 @@ suite('QuickInput keeps focus while its context menus are open', () => { // http
 		mainWindow.addEventListener('keydown', onWindowKey);
 		const widgetElement = widget();
 		widgetElement.addEventListener('keydown', onWidgetKey);
-		store.add(toDisposable(() => { mainWindow.removeEventListener('keydown', onWindowKey); widgetElement.removeEventListener('keydown', onWidgetKey); }));
+		store.add(
+			toDisposable(() => {
+				mainWindow.removeEventListener('keydown', onWindowKey);
+				widgetElement.removeEventListener('keydown', onWidgetKey);
+			})
+		);
 		const contextKeyService = instantiationService.get(IContextKeyService);
 		const inQuickInput = () => contextKeyService.getContextKeyValue<boolean>('inQuickInput');
 
@@ -366,9 +414,20 @@ suite('QuickInput keeps focus while its context menus are open', () => { // http
 		keydown(activeElementDeep()!, 'End', 35); // Select All
 		keydown(activeElementDeep()!, 'Enter', 13);
 		await settle();
-		assert.deepStrictEqual({ inMenu, after: inQuickInput(), accepted, reached, ...state(picker) }, {
-			inMenu: true, after: true, accepted: [], reached: [], visible: true, focus: 'input', menu: 'none', value: 'T10 harmless', selection: [0, 12]
-		});
+		assert.deepStrictEqual(
+			{ inMenu, after: inQuickInput(), accepted, reached, ...state(picker) },
+			{
+				inMenu: true,
+				after: true,
+				accepted: [],
+				reached: [],
+				visible: true,
+				focus: 'input',
+				menu: 'none',
+				value: 'T10 harmless',
+				selection: [0, 12]
+			}
+		);
 	});
 
 	for (const navigateFromMenu of [false, true]) {
@@ -381,7 +440,12 @@ suite('QuickInput keeps focus while its context menus are open', () => { // http
 			const onWindowKey = (e: KeyboardEvent) => windowKeys.push(`${e.type}:${e.key}`);
 			mainWindow.addEventListener('keydown', onWindowKey);
 			mainWindow.addEventListener('keyup', onWindowKey);
-			store.add(toDisposable(() => { mainWindow.removeEventListener('keydown', onWindowKey); mainWindow.removeEventListener('keyup', onWindowKey); }));
+			store.add(
+				toDisposable(() => {
+					mainWindow.removeEventListener('keydown', onWindowKey);
+					mainWindow.removeEventListener('keyup', onWindowKey);
+				})
+			);
 			const quickNavigate = { keybindings: [new USLayoutResolvedKeybinding([new KeyCodeChord(true, false, false, false, KeyCode.KeyP)], OS)] };
 
 			if (!navigateFromMenu) {
@@ -394,9 +458,14 @@ suite('QuickInput keeps focus while its context menus are open', () => { // http
 			if (navigateFromMenu) {
 				picker.quickNavigate = quickNavigate;
 			}
-			menuItem.dispatchEvent(new KeyboardEvent('keyup', { key: 'Control', code: 'ControlLeft', keyCode: 17, bubbles: true, cancelable: true, composed: true }));
+			menuItem.dispatchEvent(
+				new KeyboardEvent('keyup', { key: 'Control', code: 'ControlLeft', keyCode: 17, bubbles: true, cancelable: true, composed: true })
+			);
 			await settle();
-			assert.deepStrictEqual({ accepted, windowKeys, visible: state(picker).visible, menu: state(picker).menu }, { accepted: [], windowKeys: [], visible: true, menu: 'hosted' });
+			assert.deepStrictEqual(
+				{ accepted, windowKeys, visible: state(picker).visible, menu: state(picker).menu },
+				{ accepted: [], windowKeys: [], visible: true, menu: 'hosted' }
+			);
 		});
 	}
 
@@ -411,10 +480,10 @@ suite('QuickInput keeps focus while its context menus are open', () => { // http
 		await settle();
 		const afterPaste = state(picker);
 		picker.hide();
-		assert.deepStrictEqual([afterPaste, state(picker).focus], [
-			{ visible: true, focus: 'input', menu: 'none', value: 'T10 T10-pastedmless', selection: [14, 14] },
-			'editor',
-		]);
+		assert.deepStrictEqual(
+			[afterPaste, state(picker).focus],
+			[{ visible: true, focus: 'input', menu: 'none', value: 'T10 T10-pastedmless', selection: [14, 14] }, 'editor']
+		);
 	});
 
 	test('hiding a picker hosted in a shadow root returns focus to the editor in that shadow root', async () => {
@@ -429,10 +498,13 @@ suite('QuickInput keeps focus while its context menus are open', () => { // http
 
 		picker.hide();
 
-		assert.deepStrictEqual({ shown, hiddenFocus: shadowRoot.activeElement === editor }, {
-			shown: { documentActive: true, shadowActive: true },
-			hiddenFocus: true
-		});
+		assert.deepStrictEqual(
+			{ shown, hiddenFocus: shadowRoot.activeElement === editor },
+			{
+				shown: { documentActive: true, shadowActive: true },
+				hiddenFocus: true
+			}
+		);
 	});
 
 	test('pasting when the clipboard cannot be read keeps the value and selection', async () => {
@@ -455,7 +527,11 @@ suite('QuickInput keeps focus while its context menus are open', () => { // http
 			const button: IQuickInputButton = { iconClass: Codicon.gear.id, tooltip: 'T10 secondary', secondary: true, location };
 			const picker = showPicker([button]);
 			store.add(picker.onDidTriggerButton(b => triggered.push(b.tooltip!)));
-			const more = widget().querySelector<HTMLElement>(location === QuickInputButtonLocation.Title ? '.quick-input-right-action-bar .codicon-toolbar-more' : '.quick-input-inline-action-bar .codicon-toolbar-more')!;
+			const more = widget().querySelector<HTMLElement>(
+				location === QuickInputButtonLocation.Title
+					? '.quick-input-right-action-bar .codicon-toolbar-more'
+					: '.quick-input-inline-action-bar .codicon-toolbar-more'
+			)!;
 
 			clickElement(more);
 			await settle();
@@ -471,7 +547,10 @@ suite('QuickInput keeps focus while its context menus are open', () => { // http
 			keydown(activeElementDeep()!, 'ArrowDown', 40);
 			keydown(activeElementDeep()!, 'Enter', 13);
 			await settle();
-			assert.deepStrictEqual([opened.visible, opened.menu, ownerIsDropdown, escaped.visible, escaped.menu, escaped.focus, state(picker).visible, triggered], [true, 'hosted', true, true, 'none', 'input', true, ['T10 secondary']]);
+			assert.deepStrictEqual(
+				[opened.visible, opened.menu, ownerIsDropdown, escaped.visible, escaped.menu, escaped.focus, state(picker).visible, triggered],
+				[true, 'hosted', true, true, 'none', 'input', true, ['T10 secondary']]
+			);
 		});
 	}
 
@@ -492,13 +571,18 @@ suite('QuickInput keeps focus while its context menus are open', () => { // http
 		const picker = showPicker([
 			{ iconClass: Codicon.add.id, tooltip: 'T10 primary' },
 			{ iconClass: Codicon.gear.id, tooltip: 'T10 secondary 1', secondary: true },
-			{ iconClass: Codicon.gear.id, tooltip: 'T10 secondary 2', secondary: true },
+			{ iconClass: Codicon.gear.id, tooltip: 'T10 secondary 2', secondary: true }
 		]);
 		const more = widget().querySelector<HTMLElement>('.quick-input-right-action-bar .codicon-toolbar-more')!;
 		clickElement(more);
 		await settle();
 		const results = [];
-		for (const [key, keyCode] of [['ArrowLeft', 37], ['ArrowRight', 39], ['Home', 36], ['End', 35]] as const) {
+		for (const [key, keyCode] of [
+			['ArrowLeft', 37],
+			['ArrowRight', 39],
+			['Home', 36],
+			['End', 35]
+		] as const) {
 			keydown(activeElementDeep()!, key, keyCode);
 			await settle();
 			results.push({ key, menu: state(picker).menu, focusInMenu: !!activeElementDeep()?.closest('.monaco-menu') });
@@ -507,7 +591,7 @@ suite('QuickInput keeps focus while its context menus are open', () => { // http
 			{ key: 'ArrowLeft', menu: 'hosted', focusInMenu: true },
 			{ key: 'ArrowRight', menu: 'hosted', focusInMenu: true },
 			{ key: 'Home', menu: 'hosted', focusInMenu: true },
-			{ key: 'End', menu: 'hosted', focusInMenu: true },
+			{ key: 'End', menu: 'hosted', focusInMenu: true }
 		]);
 	});
 
@@ -522,7 +606,10 @@ suite('QuickInput keeps focus while its context menus are open', () => { // http
 			await settle();
 			pressPointer(target === 'focusable' ? outside : plain);
 			await settle();
-			assert.deepStrictEqual([state(picker).visible, state(picker).menu, state(picker).focus], [false, 'none', target === 'focusable' ? 'outside' : 'body']);
+			assert.deepStrictEqual(
+				[state(picker).visible, state(picker).menu, state(picker).focus],
+				[false, 'none', target === 'focusable' ? 'outside' : 'body']
+			);
 		});
 
 		test(`pressing the pointer on a ${target} element outside with ignoreFocusOut only closes the menu, without moving focus back`, async () => {
@@ -536,7 +623,10 @@ suite('QuickInput keeps focus while its context menus are open', () => { // http
 			await settle();
 			pressPointer(target === 'focusable' ? outside : plain);
 			await settle();
-			assert.deepStrictEqual([state(picker).visible, state(picker).menu, state(picker).focus], [true, 'none', target === 'focusable' ? 'outside' : 'body']);
+			assert.deepStrictEqual(
+				[state(picker).visible, state(picker).menu, state(picker).focus],
+				[true, 'none', target === 'focusable' ? 'outside' : 'body']
+			);
 		});
 	}
 
@@ -563,7 +653,10 @@ suite('QuickInput keeps focus while its context menus are open', () => { // http
 		title.focus();
 		await settle();
 		// A press outside the menu's owner (the input box) closes the menu like any menu, but keeps the picker
-		assert.deepStrictEqual([lastItemBeyondWidget, lastItemHittable, afterMenuPress, state(picker).visible, state(picker).menu], [true, true, { visible: true, menu: 'hosted' }, true, 'none']);
+		assert.deepStrictEqual(
+			[lastItemBeyondWidget, lastItemHittable, afterMenuPress, state(picker).visible, state(picker).menu],
+			[true, true, { visible: true, menu: 'hosted' }, true, 'none']
+		);
 	});
 
 	test('a hosted submenu item outside both the picker and the root menu is hittable and runs, keeping the picker', async () => {
@@ -574,13 +667,25 @@ suite('QuickInput keeps focus while its context menus are open', () => { // http
 			getAnchor: () => input,
 			domForShadowRoot: input.parentElement!,
 			hostAsPopover: true,
-			getActions: () => [new SubmenuAction('t10.submenu', 'T10 Submenu', [toAction({ id: 't10.subitem', label: 'T10 Subitem', run: () => { ran = true; } })])],
+			getActions: () => [
+				new SubmenuAction('t10.submenu', 'T10 Submenu', [
+					toAction({
+						id: 't10.subitem',
+						label: 'T10 Subitem',
+						run: () => {
+							ran = true;
+						}
+					})
+				])
+			]
 		});
 		await settle();
 		const { menu } = openMenu()!;
 		menu.querySelector<HTMLElement>('.monaco-submenu-item')!.focus();
 		keydown(activeElementDeep()!, 'ArrowRight', 39);
-		activeElementDeep()!.dispatchEvent(new KeyboardEvent('keyup', { key: 'ArrowRight', code: 'ArrowRight', keyCode: 39, bubbles: true, cancelable: true, composed: true }));
+		activeElementDeep()!.dispatchEvent(
+			new KeyboardEvent('keyup', { key: 'ArrowRight', code: 'ArrowRight', keyCode: 39, bubbles: true, cancelable: true, composed: true })
+		);
 		await settle();
 		const submenu = menu.querySelector<HTMLElement>('.monaco-submenu')!;
 		const widgetRect = widget().getBoundingClientRect();
@@ -600,7 +705,10 @@ suite('QuickInput keeps focus while its context menus are open', () => { // http
 		await timeout(350); // menu items only accept mouse up after a short delay
 		item.dispatchEvent(new MouseEvent('mouseup', init));
 		await settle();
-		assert.deepStrictEqual([outsideRect(widgetRect), outsideRect(menuRect), hittable, afterMouseDown, ran, state(picker).visible], [true, true, true, { visible: true, menu: 'hosted' }, true, true]);
+		assert.deepStrictEqual(
+			[outsideRect(widgetRect), outsideRect(menuRect), hittable, afterMouseDown, ran, state(picker).visible],
+			[true, true, true, { visible: true, menu: 'hosted' }, true, true]
+		);
 	});
 
 	test('the window losing focus hides the picker, with or without an open hosted menu', async () => {
@@ -650,12 +758,18 @@ suite('QuickInput keeps focus while its context menus are open', () => { // http
 		picker = showPicker();
 		rightClickInput();
 		await settle();
-		assert.deepStrictEqual([toolbarMenuOpened, results, state(picker).visible, state(picker).menu], [
-			true,
-			[{ menu: 'none', popover: false, focus: 'editor' }, { menu: 'none', popover: false, focus: 'editor' }],
-			true,
-			'hosted'
-		]);
+		assert.deepStrictEqual(
+			[toolbarMenuOpened, results, state(picker).visible, state(picker).menu],
+			[
+				true,
+				[
+					{ menu: 'none', popover: false, focus: 'editor' },
+					{ menu: 'none', popover: false, focus: 'editor' }
+				],
+				true,
+				'hosted'
+			]
+		);
 	});
 
 	test('hiding the picker does not close an unrelated context menu', async () => {
@@ -664,12 +778,15 @@ suite('QuickInput keeps focus while its context menus are open', () => { // http
 		const picker = showPicker();
 		rightClickInput();
 		await settle();
-		contextMenuService.showContextMenu({ getAnchor: () => outside, getActions: () => [toAction({ id: 'unrelated', label: 'Unrelated', run: () => { } })] });
+		contextMenuService.showContextMenu({ getAnchor: () => outside, getActions: () => [toAction({ id: 'unrelated', label: 'Unrelated', run: () => {} })] });
 		await settle();
 		picker.hide();
 		await settle();
 		const menu = openMenu();
-		assert.deepStrictEqual([menu?.menu.textContent?.includes('Unrelated'), menu ? widget().contains(menu.host) : undefined, !!popoverElement()], [true, false, false]);
+		assert.deepStrictEqual(
+			[menu?.menu.textContent?.includes('Unrelated'), menu ? widget().contains(menu.host) : undefined, !!popoverElement()],
+			[true, false, false]
+		);
 		instantiationService.get(IContextViewService).hideContextView();
 	});
 
@@ -682,14 +799,16 @@ suite('QuickInput keeps focus while its context menus are open', () => { // http
 		assert.deepStrictEqual(state(picker).visible, true);
 	});
 
-	test('the quick input does not open a menu of its own; the generic opener hosts it at the input\'s parent', async () => {
+	test(`the quick input does not open a menu of its own; the generic opener hosts it at the input's parent`, async () => {
 		setupController();
 		const picker = showPicker();
 		const show = sinon.spy(contextMenuService, 'showContextMenu');
 		store.add(toDisposable(() => show.restore()));
 		rightClickInput();
 		await settle();
-		const calls = show.getCalls().map(call => ({ hostIsInputParent: call.args[0].domForShadowRoot === input.parentElement, hostAsPopover: call.args[0].hostAsPopover }));
+		const calls = show
+			.getCalls()
+			.map(call => ({ hostIsInputParent: call.args[0].domForShadowRoot === input.parentElement, hostAsPopover: call.args[0].hostAsPopover }));
 		assert.deepStrictEqual([calls, state(picker).menu], [[{ hostIsInputParent: true, hostAsPopover: true }], 'hosted']);
 	});
 
@@ -705,10 +824,18 @@ suite('QuickInput keeps focus while its context menus are open', () => { // http
 		other.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, button: 2, clientX: 5, clientY: 5 }));
 		await settle();
 		const menu = openMenu();
-		const opened = { menu: !!menu, inWidget: !!menu && widget().contains(menu.host), ownerIsParent: menu?.host.parentElement === wrapper, popover: !!popoverElement() };
+		const opened = {
+			menu: !!menu,
+			inWidget: !!menu && widget().contains(menu.host),
+			ownerIsParent: menu?.host.parentElement === wrapper,
+			popover: !!popoverElement()
+		};
 		keydown(activeElementDeep()!, 'Escape', 27);
 		await settle();
-		assert.deepStrictEqual([opened, mainWindow.document.activeElement === other, !!openMenu()], [{ menu: true, inWidget: false, ownerIsParent: true, popover: true }, true, false]);
+		assert.deepStrictEqual(
+			[opened, mainWindow.document.activeElement === other, !!openMenu()],
+			[{ menu: true, inWidget: false, ownerIsParent: true, popover: true }, true, false]
+		);
 	});
 
 	test('item row overflow menus are hosted and every item is hittable and runs', async () => {
@@ -744,17 +871,16 @@ suite('QuickInput keeps focus while its context menus are open', () => { // http
 			}
 			results.push({ hosted, hittable, visible: controller.currentQuickInput === picker });
 		}
-		assert.deepStrictEqual([results, triggered], [
-			buttons.map(() => ({ hosted: true, hittable: true, visible: true })),
-			buttons.map(b => b.tooltip),
-		]);
+		assert.deepStrictEqual([results, triggered], [buttons.map(() => ({ hosted: true, hittable: true, visible: true })), buttons.map(b => b.tooltip)]);
 	});
 
 	test('a nested focus owner (icon picker) keeps focus while the menu of its search box is open; Escape restores the search box', async () => {
 		setupController();
 		editor.focus();
 		const picker = store.add(controller.createQuickWidget());
-		const grid = store.add(new IconSelectBox({ icons: [Codicon.add, Codicon.gear, Codicon.edit].map(icon => ThemeIcon.fromId(icon.id)), inputBoxStyles: unthemedInboxStyles }));
+		const grid = store.add(
+			new IconSelectBox({ icons: [Codicon.add, Codicon.gear, Codicon.edit].map(icon => ThemeIcon.fromId(icon.id)), inputBoxStyles: unthemedInboxStyles })
+		);
 		picker.widget = grid.domNode;
 		const gridFocus = store.add(dom.trackFocus(grid.domNode));
 		let gridBlurs = 0;
@@ -771,24 +897,44 @@ suite('QuickInput keeps focus while its context menus are open', () => { // http
 		await settle();
 		await timeout(20); // let deferred focus tracker callbacks run
 		const menu = openMenu();
-		const opened = { menu: !!menu, inGrid: !!menu && grid.domNode.contains(menu.host), popover: !!menu && popoverElement() === menu.host, focusInMenu: !!activeElementDeep()?.closest('.monaco-menu'), gridBlurs, visible: controller.currentQuickInput === picker };
+		const opened = {
+			menu: !!menu,
+			inGrid: !!menu && grid.domNode.contains(menu.host),
+			popover: !!menu && popoverElement() === menu.host,
+			focusInMenu: !!activeElementDeep()?.closest('.monaco-menu'),
+			gridBlurs,
+			visible: controller.currentQuickInput === picker
+		};
 
 		keydown(activeElementDeep()!, 'Escape', 27);
 		await settle();
-		const escaped = { menu: !!openMenu(), focusInSearch: mainWindow.document.activeElement === search, selection: [search.selectionStart, search.selectionEnd], visible: controller.currentQuickInput === picker };
+		const escaped = {
+			menu: !!openMenu(),
+			focusInSearch: mainWindow.document.activeElement === search,
+			selection: [search.selectionStart, search.selectionEnd],
+			visible: controller.currentQuickInput === picker
+		};
 
 		search.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, button: 2, clientX: rect.left + 5, clientY: rect.top + 5 }));
 		await settle();
 		keydown(activeElementDeep()!, 'End', 35);
 		keydown(activeElementDeep()!, 'Enter', 13);
 		await settle();
-		const selectedAll = { focusInSearch: mainWindow.document.activeElement === search, selection: [search.selectionStart, search.selectionEnd], gridBlurs, visible: controller.currentQuickInput === picker };
+		const selectedAll = {
+			focusInSearch: mainWindow.document.activeElement === search,
+			selection: [search.selectionStart, search.selectionEnd],
+			gridBlurs,
+			visible: controller.currentQuickInput === picker
+		};
 
-		assert.deepStrictEqual({ opened, escaped, selectedAll }, {
-			opened: { menu: true, inGrid: true, popover: true, focusInMenu: true, gridBlurs: 0, visible: true },
-			escaped: { menu: false, focusInSearch: true, selection: [1, 3], visible: true },
-			selectedAll: { focusInSearch: true, selection: [0, 4], gridBlurs: 0, visible: true },
-		});
+		assert.deepStrictEqual(
+			{ opened, escaped, selectedAll },
+			{
+				opened: { menu: true, inGrid: true, popover: true, focusInMenu: true, gridBlurs: 0, visible: true },
+				escaped: { menu: false, focusInSearch: true, selection: [1, 3], visible: true },
+				selectedAll: { focusInSearch: true, selection: [0, 4], gridBlurs: 0, visible: true }
+			}
+		);
 	});
 
 	for (const immediate of [true, false]) {
@@ -801,12 +947,21 @@ suite('QuickInput keeps focus while its context menus are open', () => { // http
 			fixture.appendChild(style);
 			setupController();
 			const picker = showPicker();
-			const animations = widget().getAnimations().map(a => (a as CSSAnimation).animationName);
+			const animations = widget()
+				.getAnimations()
+				.map(a => (a as CSSAnimation).animationName);
 			if (!immediate) {
-				await Promise.all(widget().getAnimations().map(a => a.finished));
+				await Promise.all(
+					widget()
+						.getAnimations()
+						.map(a => a.finished)
+				);
 			}
 			const computed = mainWindow.getComputedStyle(widget());
-			const transformedOrClipped = { overflow: computed.overflow, transformed: computed.transform !== 'none' || computed.willChange.includes('transform') };
+			const transformedOrClipped = {
+				overflow: computed.overflow,
+				transformed: computed.transform !== 'none' || computed.willChange.includes('transform')
+			};
 			rightClickInput();
 			await settle();
 			const { menu } = openMenu()!;
@@ -825,22 +980,35 @@ suite('QuickInput keeps focus while its context menus are open', () => { // http
 
 			// let the close animation complete before the test tears down
 			picker.hide();
-			await Promise.all(widget().getAnimations().map(a => a.finished.catch(() => undefined)));
+			await Promise.all(
+				widget()
+					.getAnimations()
+					.map(a => a.finished.catch(() => undefined))
+			);
 			await settle();
 
-			assert.deepStrictEqual({
-				animated: animations.includes('quick-input-widget-open'),
-				overflow: transformedOrClipped.overflow,
-				transformed: transformedOrClipped.transformed,
-				extendsBeyondWidget, hitIsLastItem,
-				...result,
-			}, {
-				animated: true,
-				overflow: 'hidden',
-				transformed: true,
-				extendsBeyondWidget: true, hitIsLastItem: true,
-				visible: true, focus: 'input', menu: 'none', value: 'T10 harmless', selection: [0, 12],
-			});
+			assert.deepStrictEqual(
+				{
+					animated: animations.includes('quick-input-widget-open'),
+					overflow: transformedOrClipped.overflow,
+					transformed: transformedOrClipped.transformed,
+					extendsBeyondWidget,
+					hitIsLastItem,
+					...result
+				},
+				{
+					animated: true,
+					overflow: 'hidden',
+					transformed: true,
+					extendsBeyondWidget: true,
+					hitIsLastItem: true,
+					visible: true,
+					focus: 'input',
+					menu: 'none',
+					value: 'T10 harmless',
+					selection: [0, 12]
+				}
+			);
 		});
 	}
 });

@@ -6,7 +6,10 @@
 import { IStringDictionary } from '../../../../base/common/collections.js';
 import { Event } from '../../../../base/common/event.js';
 import { URI } from '../../../../base/common/uri.js';
-import { IExtensionRecommendationReason, IExtensionRecommendationsService } from '../../../../workbench/services/extensionRecommendations/common/extensionRecommendations.js';
+import {
+	IExtensionRecommendationReason,
+	IExtensionRecommendationsService
+} from '../../../../workbench/services/extensionRecommendations/common/extensionRecommendations.js';
 
 /**
  * The Agents window doesn't recommend extensions, but shows extension pages, which show why extensions are recommended.

@@ -25,7 +25,6 @@ export interface IChatAttachmentChangeEvent {
 }
 
 export class ChatAttachmentModel extends Disposable {
-
 	private readonly _attachments = new Map<string, IChatRequestVariableEntry>();
 	private readonly _fileWatchers = this._register(new DisposableMap<IChatRequestFileEntry['id'], IDisposable>());
 
@@ -35,7 +34,7 @@ export class ChatAttachmentModel extends Disposable {
 	constructor(
 		@IFileService private readonly fileService: IFileService,
 		@ISharedWebContentExtractorService private readonly webContentExtractorService: ISharedWebContentExtractorService,
-		@IChatAttachmentResolveService private readonly chatAttachmentResolveService: IChatAttachmentResolveService,
+		@IChatAttachmentResolveService private readonly chatAttachmentResolveService: IChatAttachmentResolveService
 	) {
 		super();
 	}
@@ -75,7 +74,7 @@ export class ChatAttachmentModel extends Disposable {
 			kind: 'directory',
 			value: uri,
 			id: uri.toString(),
-			name: basename(uri),
+			name: basename(uri)
 		};
 		this.addContext(entry);
 	}
@@ -187,13 +186,13 @@ export class ChatAttachmentModel extends Disposable {
 			kind: 'file',
 			value: range ? { uri, range } : uri,
 			id: uri.toString() + (range?.toString() ?? ''),
-			name: basename(uri),
+			name: basename(uri)
 		};
 	}
 
 	// Gets an image variable for a given URI, which may be a file or a web URL
 	async asImageVariableEntry(uri: URI): Promise<IChatRequestVariableEntry | undefined> {
-		if (uri.scheme === Schemas.file && await this.fileService.canHandleResource(uri)) {
+		if (uri.scheme === Schemas.file && (await this.fileService.canHandleResource(uri))) {
 			return await this.chatAttachmentResolveService.resolveImageEditorAttachContext(uri);
 		} else if (uri.scheme === Schemas.http || uri.scheme === Schemas.https) {
 			const extractedImages = await this.webContentExtractorService.readImage(uri, CancellationToken.None);
@@ -204,5 +203,4 @@ export class ChatAttachmentModel extends Disposable {
 
 		return undefined;
 	}
-
 }

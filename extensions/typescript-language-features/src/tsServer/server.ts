@@ -34,9 +34,7 @@ export interface TypeScriptServerExitEvent {
 	readonly stderr?: string;
 }
 
-export type TsServerLog =
-	{ readonly type: 'file'; readonly uri: vscode.Uri } |
-	{ readonly type: 'output'; readonly output: vscode.OutputChannel };
+export type TsServerLog = { readonly type: 'file'; readonly uri: vscode.Uri } | { readonly type: 'output'; readonly output: vscode.OutputChannel };
 
 export interface ITypeScriptServer {
 	readonly onEvent: vscode.Event<Proto.Event>;
@@ -51,7 +49,11 @@ export interface ITypeScriptServer {
 	 * @return A list of all execute requests. If there are multiple entries, the first item is the primary
 	 * request while the rest are secondary ones.
 	 */
-	executeImpl(command: keyof TypeScriptRequests, args: unknown, executeInfo: { isAsync: boolean; token?: vscode.CancellationToken; expectsResult: boolean; lowPriority?: boolean; executionTarget?: ExecutionTarget }): Array<Promise<ServerResponse.Response<Proto.Response>> | undefined>;
+	executeImpl(
+		command: keyof TypeScriptRequests,
+		args: unknown,
+		executeInfo: { isAsync: boolean; token?: vscode.CancellationToken; expectsResult: boolean; lowPriority?: boolean; executionTarget?: ExecutionTarget }
+	): Array<Promise<ServerResponse.Response<Proto.Response>> | undefined>;
 
 	dispose(): void;
 }
@@ -75,7 +77,7 @@ export interface TsServerProcessFactory {
 		configuration: TypeScriptServiceConfiguration,
 		versionManager: TypeScriptVersionManager,
 		nodeVersionManager: NodeVersionManager,
-		tsServerLog: TsServerLog | undefined,
+		tsServerLog: TsServerLog | undefined
 	): TsServerProcess;
 }
 
@@ -102,7 +104,7 @@ export class SingleTsServer extends Disposable implements ITypeScriptServer {
 		private readonly _requestCanceller: OngoingRequestCanceller,
 		private readonly _version: TypeScriptVersion,
 		private readonly _telemetryReporter: TelemetryReporter,
-		private readonly _tracer: Tracer,
+		private readonly _tracer: Tracer
 	) {
 		super();
 
@@ -130,7 +132,9 @@ export class SingleTsServer extends Disposable implements ITypeScriptServer {
 	private readonly _onError = this._register(new vscode.EventEmitter<unknown>());
 	public readonly onError = this._onError.event;
 
-	public get tsServerLog() { return this._tsServerLog; }
+	public get tsServerLog() {
+		return this._tsServerLog;
+	}
 
 	private write(serverRequest: Proto.Request) {
 		this._process.write(serverRequest);
@@ -214,7 +218,11 @@ export class SingleTsServer extends Disposable implements ITypeScriptServer {
 			return;
 		}
 		if (callback.traceId !== undefined) {
-			this._telemetryReporter.logTraceEvent('TSServerRequest.dispatchResponse', callback.traceId, JSON.stringify({ command: response.command, success: response.success, performanceData: response.performanceData }));
+			this._telemetryReporter.logTraceEvent(
+				'TSServerRequest.dispatchResponse',
+				callback.traceId,
+				JSON.stringify({ command: response.command, success: response.success, performanceData: response.performanceData })
+			);
 		}
 		this._tracer.traceResponse(this._serverId, response, callback);
 		if (response.success) {
@@ -227,7 +235,11 @@ export class SingleTsServer extends Disposable implements ITypeScriptServer {
 		}
 	}
 
-	public executeImpl(command: keyof TypeScriptRequests, args: unknown, executeInfo: { isAsync: boolean; token?: vscode.CancellationToken; expectsResult: boolean; lowPriority?: boolean; executionTarget?: ExecutionTarget }): Array<Promise<ServerResponse.Response<Proto.Response>> | undefined> {
+	public executeImpl(
+		command: keyof TypeScriptRequests,
+		args: unknown,
+		executeInfo: { isAsync: boolean; token?: vscode.CancellationToken; expectsResult: boolean; lowPriority?: boolean; executionTarget?: ExecutionTarget }
+	): Array<Promise<ServerResponse.Response<Proto.Response>> | undefined> {
 		const request = this._requestQueue.createRequest(command, args);
 		const requestInfo: RequestItem = {
 			request,
@@ -238,27 +250,26 @@ export class SingleTsServer extends Disposable implements ITypeScriptServer {
 		let result: Promise<ServerResponse.Response<Proto.Response>> | undefined;
 		if (executeInfo.expectsResult) {
 			result = new Promise<ServerResponse.Response<Proto.Response>>((resolve, reject) => {
-				const item: CallbackItem<ServerResponse.Response<Proto.Response> | undefined> = typeof request.arguments?.$traceId === 'string'
-					? {
-						onSuccess: resolve as () => ServerResponse.Response<Proto.Response> | undefined,
-						onError: reject,
-						queuingStartTime: Date.now(),
-						isAsync: executeInfo.isAsync,
-						command: request.command,
-						traceId: request.arguments.$traceId
-					} : {
-						onSuccess: resolve as () => ServerResponse.Response<Proto.Response> | undefined,
-						onError: reject,
-						queuingStartTime: Date.now(),
-						isAsync: executeInfo.isAsync,
-						command: request.command,
-					};
+				const item: CallbackItem<ServerResponse.Response<Proto.Response> | undefined> =
+					typeof request.arguments?.$traceId === 'string'
+						? {
+								onSuccess: resolve as () => ServerResponse.Response<Proto.Response> | undefined,
+								onError: reject,
+								queuingStartTime: Date.now(),
+								isAsync: executeInfo.isAsync,
+								command: request.command,
+								traceId: request.arguments.$traceId
+							}
+						: {
+								onSuccess: resolve as () => ServerResponse.Response<Proto.Response> | undefined,
+								onError: reject,
+								queuingStartTime: Date.now(),
+								isAsync: executeInfo.isAsync,
+								command: request.command
+							};
 				this._callbacks.add(request.seq, item, executeInfo.isAsync);
 				if (executeInfo.token) {
-
-					const cancelViaSAB = isWebAndHasSharedArrayBuffers()
-						? Cancellation.addData(request)
-						: undefined;
+					const cancelViaSAB = isWebAndHasSharedArrayBuffers() ? Cancellation.addData(request) : undefined;
 
 					executeInfo.token.onCancellationRequested(() => {
 						cancelViaSAB?.();
@@ -344,7 +355,11 @@ export class SingleTsServer extends Disposable implements ITypeScriptServer {
 		try {
 			this.write(serverRequest);
 			if (typeof serverRequest.arguments?.$traceId === 'string') {
-				this._telemetryReporter.logTraceEvent('TSServer.sendRequest', serverRequest.arguments.$traceId, JSON.stringify({ command: serverRequest.command }));
+				this._telemetryReporter.logTraceEvent(
+					'TSServer.sendRequest',
+					serverRequest.arguments.$traceId,
+					JSON.stringify({ command: serverRequest.command })
+				);
 			}
 		} catch (err) {
 			const callback = this.fetchCallback(serverRequest.seq);
@@ -368,17 +383,13 @@ export class SingleTsServer extends Disposable implements ITypeScriptServer {
 
 	private static readonly fenceCommands = new Set(['change', 'close', 'open', 'updateOpen']);
 
-	private static getQueueingType(
-		command: string,
-		lowPriority?: boolean
-	): RequestQueueingType {
+	private static getQueueingType(command: string, lowPriority?: boolean): RequestQueueingType {
 		if (SingleTsServer.fenceCommands.has(command)) {
 			return RequestQueueingType.Fence;
 		}
 		return lowPriority ? RequestQueueingType.LowPriority : RequestQueueingType.Normal;
 	}
 }
-
 
 interface ExecuteInfo {
 	readonly isAsync: boolean;
@@ -389,27 +400,20 @@ interface ExecuteInfo {
 }
 
 class RequestRouter {
-
-	private static readonly sharedCommands = new Set<keyof TypeScriptRequests>([
-		'change',
-		'close',
-		'open',
-		'updateOpen',
-		'configure',
-	]);
+	private static readonly sharedCommands = new Set<keyof TypeScriptRequests>(['change', 'close', 'open', 'updateOpen', 'configure']);
 
 	constructor(
 		private readonly servers: ReadonlyArray<{
 			readonly server: ITypeScriptServer;
 			canRun?(command: keyof TypeScriptRequests, executeInfo: ExecuteInfo): boolean;
 		}>,
-		private readonly delegate: TsServerDelegate,
-	) { }
+		private readonly delegate: TsServerDelegate
+	) {}
 
 	public execute(
 		command: keyof TypeScriptRequests,
 		args: unknown,
-		executeInfo: ExecuteInfo,
+		executeInfo: ExecuteInfo
 	): Array<Promise<ServerResponse.Response<Proto.Response>> | undefined> {
 		if (RequestRouter.sharedCommands.has(command) && typeof executeInfo.executionTarget === 'undefined') {
 			// Dispatch shared commands to all servers but use first one as the primary response
@@ -440,8 +444,8 @@ class RequestRouter {
 				const request = server.executeImpl(command, args, { ...executeInfo, token })[0];
 				allRequests.push(request);
 				if (request) {
-					request
-						.then(result => {
+					request.then(
+						result => {
 							requestStates[serverIndex] = RequestState.Resolved;
 							const erroredRequest = requestStates.find(state => state.type === RequestState.Type.Errored) as RequestState.Errored | undefined;
 							if (erroredRequest) {
@@ -449,14 +453,16 @@ class RequestRouter {
 								this.delegate.onFatalError(command, erroredRequest.err);
 							}
 							return result;
-						}, err => {
+						},
+						err => {
 							requestStates[serverIndex] = new RequestState.Errored(err);
 							if (requestStates.some(state => state === RequestState.Resolved)) {
 								// We've gone out of sync
 								this.delegate.onFatalError(command, err);
 							}
 							throw err;
-						});
+						}
+					);
 				}
 			}
 
@@ -474,7 +480,6 @@ class RequestRouter {
 }
 
 export class GetErrRoutingTsServer extends Disposable implements ITypeScriptServer {
-
 	private static readonly diagnosticEvents = new Set<string>([
 		EventName.configFileDiag,
 		EventName.syntaxDiag,
@@ -486,10 +491,7 @@ export class GetErrRoutingTsServer extends Disposable implements ITypeScriptServ
 	private readonly mainServer: ITypeScriptServer;
 	private readonly router: RequestRouter;
 
-	public constructor(
-		servers: { getErr: ITypeScriptServer; primary: ITypeScriptServer },
-		delegate: TsServerDelegate,
-	) {
+	public constructor(servers: { getErr: ITypeScriptServer; primary: ITypeScriptServer }, delegate: TsServerDelegate) {
 		super();
 
 		this.getErrServer = servers.getErr;
@@ -497,31 +499,38 @@ export class GetErrRoutingTsServer extends Disposable implements ITypeScriptServ
 
 		this.router = new RequestRouter(
 			[
-				{ server: this.getErrServer, canRun: (command) => ['geterr', 'geterrForProject'].includes(command) },
+				{ server: this.getErrServer, canRun: command => ['geterr', 'geterrForProject'].includes(command) },
 				{ server: this.mainServer, canRun: undefined /* gets all other commands */ }
 			],
-			delegate);
+			delegate
+		);
 
-		this._register(this.getErrServer.onEvent(e => {
-			if (GetErrRoutingTsServer.diagnosticEvents.has(e.event)) {
-				this._onEvent.fire(e);
-			}
-			// Ignore all other events
-		}));
-		this._register(this.mainServer.onEvent(e => {
-			if (!GetErrRoutingTsServer.diagnosticEvents.has(e.event)) {
-				this._onEvent.fire(e);
-			}
-			// Ignore all other events
-		}));
+		this._register(
+			this.getErrServer.onEvent(e => {
+				if (GetErrRoutingTsServer.diagnosticEvents.has(e.event)) {
+					this._onEvent.fire(e);
+				}
+				// Ignore all other events
+			})
+		);
+		this._register(
+			this.mainServer.onEvent(e => {
+				if (!GetErrRoutingTsServer.diagnosticEvents.has(e.event)) {
+					this._onEvent.fire(e);
+				}
+				// Ignore all other events
+			})
+		);
 
 		this._register(this.getErrServer.onError(e => this._onError.fire(e)));
 		this._register(this.mainServer.onError(e => this._onError.fire(e)));
 
-		this._register(this.mainServer.onExit(e => {
-			this._onExit.fire(e);
-			this.getErrServer.kill();
-		}));
+		this._register(
+			this.mainServer.onExit(e => {
+				this._onExit.fire(e);
+				this.getErrServer.kill();
+			})
+		);
 	}
 
 	private readonly _onEvent = this._register(new vscode.EventEmitter<Proto.Event>());
@@ -533,21 +542,25 @@ export class GetErrRoutingTsServer extends Disposable implements ITypeScriptServ
 	private readonly _onError = this._register(new vscode.EventEmitter<unknown>());
 	public readonly onError = this._onError.event;
 
-	public get tsServerLog() { return this.mainServer.tsServerLog; }
+	public get tsServerLog() {
+		return this.mainServer.tsServerLog;
+	}
 
 	public kill(): void {
 		this.getErrServer.kill();
 		this.mainServer.kill();
 	}
 
-	public executeImpl(command: keyof TypeScriptRequests, args: unknown, executeInfo: { isAsync: boolean; token?: vscode.CancellationToken; expectsResult: boolean; lowPriority?: boolean; executionTarget?: ExecutionTarget }): Array<Promise<ServerResponse.Response<Proto.Response>> | undefined> {
+	public executeImpl(
+		command: keyof TypeScriptRequests,
+		args: unknown,
+		executeInfo: { isAsync: boolean; token?: vscode.CancellationToken; expectsResult: boolean; lowPriority?: boolean; executionTarget?: ExecutionTarget }
+	): Array<Promise<ServerResponse.Response<Proto.Response>> | undefined> {
 		return this.router.execute(command, args, executeInfo);
 	}
 }
 
-
 export class SyntaxRoutingTsServer extends Disposable implements ITypeScriptServer {
-
 	/**
 	 * Commands that should always be run on the syntax server.
 	 */
@@ -565,12 +578,7 @@ export class SyntaxRoutingTsServer extends Disposable implements ITypeScriptServ
 	/**
 	 * Commands that should always be run on the semantic server.
 	 */
-	private static readonly semanticCommands = new Set<keyof TypeScriptRequests>([
-		'geterr',
-		'geterrForProject',
-		'projectInfo',
-		'configurePlugin',
-	]);
+	private static readonly semanticCommands = new Set<keyof TypeScriptRequests>(['geterr', 'geterrForProject', 'projectInfo', 'configurePlugin']);
 
 	/**
 	 * Commands that can be run on the syntax server but would benefit from being upgraded to the semantic server.
@@ -587,7 +595,7 @@ export class SyntaxRoutingTsServer extends Disposable implements ITypeScriptServ
 		'quickinfo',
 		'references',
 		'rename',
-		'signatureHelp',
+		'signatureHelp'
 	]);
 
 	private readonly syntaxServer: ITypeScriptServer;
@@ -596,11 +604,7 @@ export class SyntaxRoutingTsServer extends Disposable implements ITypeScriptServ
 
 	private _projectLoading = true;
 
-	public constructor(
-		servers: { syntax: ITypeScriptServer; semantic: ITypeScriptServer },
-		delegate: TsServerDelegate,
-		enableDynamicRouting: boolean,
-	) {
+	public constructor(servers: { syntax: ITypeScriptServer; semantic: ITypeScriptServer }, delegate: TsServerDelegate, enableDynamicRouting: boolean) {
 		super();
 
 		this.syntaxServer = servers.syntax;
@@ -612,8 +616,10 @@ export class SyntaxRoutingTsServer extends Disposable implements ITypeScriptServ
 					server: this.syntaxServer,
 					canRun: (command, execInfo) => {
 						switch (execInfo.executionTarget) {
-							case ExecutionTarget.Semantic: return false;
-							case ExecutionTarget.Syntax: return true;
+							case ExecutionTarget.Semantic:
+								return false;
+							case ExecutionTarget.Syntax:
+								return true;
 						}
 
 						if (SyntaxRoutingTsServer.syntaxAlwaysCommands.has(command)) {
@@ -627,43 +633,53 @@ export class SyntaxRoutingTsServer extends Disposable implements ITypeScriptServ
 						}
 						return false;
 					}
-				}, {
+				},
+				{
 					server: this.semanticServer,
 					canRun: undefined /* gets all other commands */
 				}
 			],
-			delegate);
+			delegate
+		);
 
-		this._register(this.syntaxServer.onEvent(e => {
-			return this._onEvent.fire(e);
-		}));
+		this._register(
+			this.syntaxServer.onEvent(e => {
+				return this._onEvent.fire(e);
+			})
+		);
 
-		this._register(this.semanticServer.onEvent(e => {
-			switch (e.event) {
-				case EventName.projectLoadingStart:
-					this._projectLoading = true;
-					break;
+		this._register(
+			this.semanticServer.onEvent(e => {
+				switch (e.event) {
+					case EventName.projectLoadingStart:
+						this._projectLoading = true;
+						break;
 
-				case EventName.projectLoadingFinish:
-				case EventName.semanticDiag:
-				case EventName.syntaxDiag:
-				case EventName.suggestionDiag:
-				case EventName.configFileDiag:
-					this._projectLoading = false;
-					break;
-			}
-			return this._onEvent.fire(e);
-		}));
+					case EventName.projectLoadingFinish:
+					case EventName.semanticDiag:
+					case EventName.syntaxDiag:
+					case EventName.suggestionDiag:
+					case EventName.configFileDiag:
+						this._projectLoading = false;
+						break;
+				}
+				return this._onEvent.fire(e);
+			})
+		);
 
-		this._register(this.semanticServer.onExit(e => {
-			this._onExit.fire(e);
-			this.syntaxServer.kill();
-		}));
+		this._register(
+			this.semanticServer.onExit(e => {
+				this._onExit.fire(e);
+				this.syntaxServer.kill();
+			})
+		);
 
 		this._register(this.semanticServer.onError(e => this._onError.fire(e)));
 	}
 
-	private get projectLoading() { return this._projectLoading; }
+	private get projectLoading() {
+		return this._projectLoading;
+	}
 
 	private readonly _onEvent = this._register(new vscode.EventEmitter<Proto.Event>());
 	public readonly onEvent = this._onEvent.event;
@@ -674,20 +690,30 @@ export class SyntaxRoutingTsServer extends Disposable implements ITypeScriptServ
 	private readonly _onError = this._register(new vscode.EventEmitter<unknown>());
 	public readonly onError = this._onError.event;
 
-	public get tsServerLog() { return this.semanticServer.tsServerLog; }
+	public get tsServerLog() {
+		return this.semanticServer.tsServerLog;
+	}
 
 	public kill(): void {
 		this.syntaxServer.kill();
 		this.semanticServer.kill();
 	}
 
-	public executeImpl(command: keyof TypeScriptRequests, args: unknown, executeInfo: { isAsync: boolean; token?: vscode.CancellationToken; expectsResult: boolean; lowPriority?: boolean; executionTarget?: ExecutionTarget }): Array<Promise<ServerResponse.Response<Proto.Response>> | undefined> {
+	public executeImpl(
+		command: keyof TypeScriptRequests,
+		args: unknown,
+		executeInfo: { isAsync: boolean; token?: vscode.CancellationToken; expectsResult: boolean; lowPriority?: boolean; executionTarget?: ExecutionTarget }
+	): Array<Promise<ServerResponse.Response<Proto.Response>> | undefined> {
 		return this.router.execute(command, args, executeInfo);
 	}
 }
 
 namespace RequestState {
-	export const enum Type { Unresolved, Resolved, Errored }
+	export const enum Type {
+		Unresolved,
+		Resolved,
+		Errored
+	}
 
 	export const Unresolved = { type: Type.Unresolved } as const;
 
@@ -696,9 +722,7 @@ namespace RequestState {
 	export class Errored {
 		readonly type = Type.Errored;
 
-		constructor(
-			public readonly err: Error
-		) { }
+		constructor(public readonly err: Error) {}
 	}
 
 	export type State = typeof Unresolved | typeof Resolved | Errored;

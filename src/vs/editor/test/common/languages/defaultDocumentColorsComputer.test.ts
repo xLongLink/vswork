@@ -7,9 +7,8 @@ import { computeDefaultDocumentColors } from '../../../common/languages/defaultD
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
 
 suite('Default Document Colors Computer', () => {
-
 	class TestDocumentModel {
-		constructor(private content: string) { }
+		constructor(private content: string) {}
 
 		getValue(): string {
 			return this.content;
@@ -90,16 +89,17 @@ suite('Default Document Colors Computer', () => {
 	});
 
 	test('issue #261765: hex-like identifiers are not detected as colors', () => {
-		const contents = [
-			'class MyClass {\n\t#add() {}\n}',
-			'#add-mailbox',
-			`const color = ' #add(';`,
-			'  #ffffff-suffix',
-			'#add.call()',
-			'#add:'
-		];
-		assert.deepStrictEqual(contents.map(content => computeDefaultDocumentColors(new TestDocumentModel(content)).length), [0, 0, 0, 0, 0, 0]);
-		assert.deepStrictEqual(['#add', '#add;', '#add)', '#add,', '#add }', `'#add'`, '"#add"', '#add\nnext'].map(content => computeDefaultDocumentColors(new TestDocumentModel(content)).length), [1, 1, 1, 1, 1, 1, 1, 1]);
+		const contents = ['class MyClass {\n\t#add() {}\n}', '#add-mailbox', `const color = ' #add(';`, '  #ffffff-suffix', '#add.call()', '#add:'];
+		assert.deepStrictEqual(
+			contents.map(content => computeDefaultDocumentColors(new TestDocumentModel(content)).length),
+			[0, 0, 0, 0, 0, 0]
+		);
+		assert.deepStrictEqual(
+			['#add', '#add;', '#add)', '#add,', '#add }', `'#add'`, '"#add"', '#add\nnext'].map(
+				content => computeDefaultDocumentColors(new TestDocumentModel(content)).length
+			),
+			[1, 1, 1, 1, 1, 1, 1, 1]
+		);
 	});
 
 	test('8-digit hex colors should also work', () => {

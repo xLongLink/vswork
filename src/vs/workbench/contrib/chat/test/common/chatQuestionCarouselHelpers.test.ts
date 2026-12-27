@@ -7,11 +7,7 @@ import assert from 'assert';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
 import { IMarkdownString } from '../../../../../base/common/htmlContent.js';
 import { IChatQuestion } from '../../common/chatService/chatService.js';
-import {
-	findQuestionValidationFailure,
-	getDisplayedQuestionText,
-	getOptionsWithDefaultsFirst,
-} from '../../common/chatService/chatQuestionCarouselHelpers.js';
+import { findQuestionValidationFailure, getDisplayedQuestionText, getOptionsWithDefaultsFirst } from '../../common/chatService/chatQuestionCarouselHelpers.js';
 
 suite('ChatQuestionCarouselHelpers', () => {
 	ensureNoDisposablesAreLeakedInTestSuite();
@@ -23,8 +19,8 @@ suite('ChatQuestionCarouselHelpers', () => {
 		required: true,
 		options: [
 			{ id: 'o1', label: 'West US', value: 'westus' },
-			{ id: 'o2', label: 'East US', value: 'eastus' },
-		],
+			{ id: 'o2', label: 'East US', value: 'eastus' }
+		]
 	};
 
 	const multi: IChatQuestion = {
@@ -35,8 +31,8 @@ suite('ChatQuestionCarouselHelpers', () => {
 		options: [
 			{ id: 'o1', label: 'Auth', value: 'auth' },
 			{ id: 'o2', label: 'Search', value: 'search' },
-			{ id: 'o3', label: 'Billing', value: 'billing' },
-		],
+			{ id: 'o3', label: 'Billing', value: 'billing' }
+		]
 	};
 
 	const text: IChatQuestion = { id: 'q_text', type: 'text', title: 'Anything else?' };
@@ -45,28 +41,28 @@ suite('ChatQuestionCarouselHelpers', () => {
 		test('preserves declared order when there is no default', () => {
 			assert.deepStrictEqual(
 				getOptionsWithDefaultsFirst(single).map(o => o.option.value),
-				['westus', 'eastus'],
+				['westus', 'eastus']
 			);
 		});
 
 		test('hoists a single default to the front', () => {
 			assert.deepStrictEqual(
 				getOptionsWithDefaultsFirst({ ...single, defaultValue: 'o2' }).map(o => o.option.value),
-				['eastus', 'westus'],
+				['eastus', 'westus']
 			);
 		});
 
 		test('hoists several defaults, keeping their relative order', () => {
 			assert.deepStrictEqual(
 				getOptionsWithDefaultsFirst({ ...multi, defaultValue: ['o3', 'o1'] }).map(o => o.option.value),
-				['auth', 'billing', 'search'],
+				['auth', 'billing', 'search']
 			);
 		});
 
 		test('matches defaults by option id, not by option value', () => {
 			assert.deepStrictEqual(
 				getOptionsWithDefaultsFirst({ ...single, defaultValue: 'eastus' }).map(o => o.option.value),
-				['westus', 'eastus'],
+				['westus', 'eastus']
 			);
 		});
 
@@ -77,7 +73,7 @@ suite('ChatQuestionCarouselHelpers', () => {
 		test('keeps originalIndex pointing at the declared position', () => {
 			assert.deepStrictEqual(
 				getOptionsWithDefaultsFirst({ ...single, defaultValue: 'o2' }).map(o => o.originalIndex),
-				[1, 0],
+				[1, 0]
 			);
 		});
 
@@ -88,20 +84,20 @@ suite('ChatQuestionCarouselHelpers', () => {
 				title: 'Continue?',
 				options: [
 					{ id: 'n', label: 'false', value: 'false' },
-					{ id: 'y', label: 'true', value: 'true' },
+					{ id: 'y', label: 'true', value: 'true' }
 				],
-				defaultValue: 'n',
+				defaultValue: 'n'
 			};
-			assert.deepStrictEqual(getOptionsWithDefaultsFirst(yesNo).map(o => o.originalIndex), [1, 0]);
+			assert.deepStrictEqual(
+				getOptionsWithDefaultsFirst(yesNo).map(o => o.originalIndex),
+				[1, 0]
+			);
 		});
 	});
 
 	suite('getDisplayedQuestionText', () => {
 		test('prefers message, which is where the built-in tool puts the question', () => {
-			assert.strictEqual(
-				getDisplayedQuestionText({ ...single, message: 'Which region should this deploy to?' }),
-				'Which region should this deploy to?',
-			);
+			assert.strictEqual(getDisplayedQuestionText({ ...single, message: 'Which region should this deploy to?' }), 'Which region should this deploy to?');
 		});
 
 		test('falls back to title when there is no message', () => {
@@ -116,10 +112,7 @@ suite('ChatQuestionCarouselHelpers', () => {
 
 	suite('findQuestionValidationFailure', () => {
 		test('accepts a value inside every bound', () => {
-			assert.strictEqual(
-				findQuestionValidationFailure('42', { minLength: 1, maxLength: 3, minimum: 0, maximum: 99, isInteger: true }),
-				undefined,
-			);
+			assert.strictEqual(findQuestionValidationFailure('42', { minLength: 1, maxLength: 3, minimum: 0, maximum: 99, isInteger: true }), undefined);
 		});
 
 		test('reports the bound that was broken', () => {

@@ -24,13 +24,10 @@ suite('ChatResponseResourceFileSystemProvider', () => {
 
 	setup(() => {
 		onDidDisposeSession = testDisposables.add(new Emitter());
-		const chatService = new class extends mock<IChatService>() {
+		const chatService = new (class extends mock<IChatService>() {
 			override readonly onDidDisposeSession = onDidDisposeSession.event;
-		};
-		provider = testDisposables.add(new ChatResponseResourceFileSystemProvider(
-			chatService,
-			new class extends mock<IFileService>() { },
-		));
+		})();
+		provider = testDisposables.add(new ChatResponseResourceFileSystemProvider(chatService, new (class extends mock<IFileService>() {})()));
 	});
 
 	/** Reads the associated data, or `undefined` once it has been released. */
@@ -53,20 +50,23 @@ suite('ChatResponseResourceFileSystemProvider', () => {
 		second.dispose();
 		const afterSecondDisposed = await read(second.resource);
 
-		assert.deepStrictEqual({
-			sharesResource: first.resource.toString() === second.resource.toString(),
-			afterFirstDisposed,
-			afterSecondDisposed,
-		}, {
-			sharesResource: true,
-			afterFirstDisposed: 'artifact',
-			afterSecondDisposed: undefined,
-		});
+		assert.deepStrictEqual(
+			{
+				sharesResource: first.resource.toString() === second.resource.toString(),
+				afterFirstDisposed,
+				afterSecondDisposed
+			},
+			{
+				sharesResource: true,
+				afterFirstDisposed: 'artifact',
+				afterSecondDisposed: undefined
+			}
+		);
 	});
 
 	test('tool I/O resources only resolve from chats that are already loaded', async () => {
 		let loadRequests = 0;
-		const chatService = new class extends mock<IChatService>() {
+		const chatService = new (class extends mock<IChatService>() {
 			override readonly onDidDisposeSession = onDidDisposeSession.event;
 			override getSession() {
 				return undefined;
@@ -75,13 +75,12 @@ suite('ChatResponseResourceFileSystemProvider', () => {
 				loadRequests++;
 				return undefined;
 			}
-		};
-		const toolProvider = testDisposables.add(new ChatResponseResourceFileSystemProvider(
-			chatService,
-			new class extends mock<IFileService>() { },
-		));
+		})();
+		const toolProvider = testDisposables.add(new ChatResponseResourceFileSystemProvider(chatService, new (class extends mock<IFileService>() {})()));
 
-		await assert.rejects(() => toolProvider.readFile(ChatResponseResource.createUri(sessionResource, 'tool-1', 0)), { code: FileSystemProviderErrorCode.FileNotFound });
+		await assert.rejects(() => toolProvider.readFile(ChatResponseResource.createUri(sessionResource, 'tool-1', 0)), {
+			code: FileSystemProviderErrorCode.FileNotFound
+		});
 		assert.strictEqual(loadRequests, 0);
 	});
 

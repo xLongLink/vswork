@@ -14,21 +14,25 @@ import { IWorkbenchContribution, WorkbenchPhase, registerWorkbenchContribution2 
 import { EditorExtensions, IEditorFactoryRegistry } from '../../../common/editor.js';
 import { EditorInput } from '../../../common/editor/editorInput.js';
 import { IEditorGroup, IEditorGroupsService } from '../../../services/editor/common/editorGroupsService.js';
-import { HideWebViewEditorFindCommand, ReloadWebviewAction, ShowWebViewEditorFindWidgetAction, WebViewEditorFindNextCommand, WebViewEditorFindPreviousCommand } from './webviewCommands.js';
+import {
+	HideWebViewEditorFindCommand,
+	ReloadWebviewAction,
+	ShowWebViewEditorFindWidgetAction,
+	WebViewEditorFindNextCommand,
+	WebViewEditorFindPreviousCommand
+} from './webviewCommands.js';
 import { WebviewEditor } from './webviewEditor.js';
 import { WebviewInput } from './webviewEditorInput.js';
 import { WebviewEditorInputSerializer } from './webviewEditorInputSerializer.js';
 import { IWebviewWorkbenchService, WebviewEditorService } from './webviewWorkbenchService.js';
 import { IEditorService } from '../../../services/editor/common/editorService.js';
 
-(Registry.as<IEditorPaneRegistry>(EditorExtensions.EditorPane)).registerEditorPane(EditorPaneDescriptor.create(
-	WebviewEditor,
-	WebviewEditor.ID,
-	localize('webview.editor.label', "webview editor")),
-	[new SyncDescriptor(WebviewInput)]);
+Registry.as<IEditorPaneRegistry>(EditorExtensions.EditorPane).registerEditorPane(
+	EditorPaneDescriptor.create(WebviewEditor, WebviewEditor.ID, localize('webview.editor.label', 'webview editor')),
+	[new SyncDescriptor(WebviewInput)]
+);
 
 class WebviewPanelContribution extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.webviewPanel';
 
 	constructor(
@@ -37,18 +41,17 @@ class WebviewPanelContribution extends Disposable implements IWorkbenchContribut
 	) {
 		super();
 
-		this._register(editorService.onWillOpenEditor(e => {
-			const group = editorGroupService.getGroup(e.groupId);
-			if (group) {
-				this.onEditorOpening(e.editor, group);
-			}
-		}));
+		this._register(
+			editorService.onWillOpenEditor(e => {
+				const group = editorGroupService.getGroup(e.groupId);
+				if (group) {
+					this.onEditorOpening(e.editor, group);
+				}
+			})
+		);
 	}
 
-	private onEditorOpening(
-		editor: EditorInput,
-		group: IEditorGroup
-	): void {
+	private onEditorOpening(editor: EditorInput, group: IEditorGroup): void {
 		if (!(editor instanceof WebviewInput) || editor.typeId !== WebviewInput.typeId) {
 			return;
 		}
@@ -76,9 +79,7 @@ class WebviewPanelContribution extends Disposable implements IWorkbenchContribut
 
 registerWorkbenchContribution2(WebviewPanelContribution.ID, WebviewPanelContribution, WorkbenchPhase.BlockStartup);
 
-Registry.as<IEditorFactoryRegistry>(EditorExtensions.EditorFactory).registerEditorSerializer(
-	WebviewEditorInputSerializer.ID,
-	WebviewEditorInputSerializer);
+Registry.as<IEditorFactoryRegistry>(EditorExtensions.EditorFactory).registerEditorSerializer(WebviewEditorInputSerializer.ID, WebviewEditorInputSerializer);
 
 registerSingleton(IWebviewWorkbenchService, WebviewEditorService, InstantiationType.Delayed);
 

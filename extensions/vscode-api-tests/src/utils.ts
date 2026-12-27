@@ -92,7 +92,6 @@ export function assertNoRpc() {
 }
 
 export function assertNoRpcFromEntry(entry: [obj: any, name: string]) {
-
 	const symProxy = Symbol.for('rpcProxy');
 	const symProtocol = Symbol.for('rpcProtocol');
 
@@ -135,7 +134,6 @@ export function assertNoRpcFromEntry(entry: [obj: any, name: string]) {
 export async function asPromise<T>(event: vscode.Event<T>, timeout = vscode.env.uiKind === vscode.UIKind.Desktop ? 5000 : 15000): Promise<T> {
 	const error = new Error('asPromise TIMEOUT reached');
 	return new Promise<T>((resolve, reject) => {
-
 		const handle = setTimeout(() => {
 			sub.dispose();
 			reject(error);
@@ -187,7 +185,6 @@ export type ValueCallback<T = unknown> = (value: T | Promise<T>) => void;
  * Creates a promise whose resolution or rejection can be controlled imperatively.
  */
 export class DeferredPromise<T> {
-
 	private completeCallback!: ValueCallback<T>;
 	private errorCallback!: (err: unknown) => void;
 	private rejected = false;

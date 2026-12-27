@@ -42,13 +42,12 @@ export interface RunWithFakedTimersOptions {
  * If `fn` throws, the queue is *not* drained — the original error is
  * re-thrown immediately.
  */
-export async function runWithFakedTimers<T>(
-	options: RunWithFakedTimersOptions,
-	fn: () => Promise<T>,
-): Promise<T> {
+export async function runWithFakedTimers<T>(options: RunWithFakedTimersOptions, fn: () => Promise<T>): Promise<T> {
 	const useFakeTimers = options.useFakeTimers !== false;
 	if (!useFakeTimers) {
-		if (!options.onHistory) { return fn(); }
+		if (!options.onHistory) {
+			return fn();
+		}
 		const history: RecordedTimerEvent[] = [];
 		const restore = pushGlobalTimeApi(createRecordingRealTimeApi(history));
 		try {
@@ -63,12 +62,7 @@ export async function runWithFakedTimers<T>(
 	const virtualApi = createVirtualTimeApi(clock);
 	const restoreGlobals = pushGlobalTimeApi(virtualApi);
 
-	const processor = new VirtualTimeProcessor(
-		clock,
-		drainMicrotasksEmbedding(realTimeApi),
-		realTimeApi,
-		{ defaultMaxEvents: options.maxTaskCount ?? 100 },
-	);
+	const processor = new VirtualTimeProcessor(clock, drainMicrotasksEmbedding(realTimeApi), realTimeApi, { defaultMaxEvents: options.maxTaskCount ?? 100 });
 
 	const cts = new CancellationTokenSource();
 	const runPromise = processor.run({ until: untilToken(cts.token) });
@@ -91,7 +85,9 @@ export async function runWithFakedTimers<T>(
 			} else {
 				// Avoid an unhandled rejection in case disposal rejects the
 				// run.
-				runPromise.catch(() => { /* swallowed: fn() already failed */ });
+				runPromise.catch(() => {
+					/* swallowed: fn() already failed */
+				});
 			}
 		} finally {
 			cts.dispose();

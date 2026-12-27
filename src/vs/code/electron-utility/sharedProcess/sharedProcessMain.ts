@@ -29,8 +29,17 @@ import { DownloadService } from '../../../platform/download/common/downloadServi
 import { INativeEnvironmentService } from '../../../platform/environment/common/environment.js';
 import { GlobalExtensionEnablementService } from '../../../platform/extensionManagement/common/extensionEnablementService.js';
 import { ExtensionGalleryService } from '../../../platform/extensionManagement/common/extensionGalleryService.js';
-import { IAllowedExtensionsService, IExtensionGalleryService, IExtensionManagementService, IExtensionTipsService, IGlobalExtensionEnablementService } from '../../../platform/extensionManagement/common/extensionManagement.js';
-import { ExtensionSignatureVerificationService, IExtensionSignatureVerificationService } from '../../../platform/extensionManagement/node/extensionSignatureVerificationService.js';
+import {
+	IAllowedExtensionsService,
+	IExtensionGalleryService,
+	IExtensionManagementService,
+	IExtensionTipsService,
+	IGlobalExtensionEnablementService
+} from '../../../platform/extensionManagement/common/extensionManagement.js';
+import {
+	ExtensionSignatureVerificationService,
+	IExtensionSignatureVerificationService
+} from '../../../platform/extensionManagement/node/extensionSignatureVerificationService.js';
 import { ExtensionManagementChannel, ExtensionTipsChannel } from '../../../platform/extensionManagement/common/extensionManagementIpc.js';
 import { ExtensionManagementService, INativeServerExtensionManagementService } from '../../../platform/extensionManagement/node/extensionManagementService.js';
 import { IExtensionRecommendationNotificationService } from '../../../platform/extensionRecommendations/common/extensionRecommendations.js';
@@ -45,7 +54,14 @@ import { InstantiationService } from '../../../platform/instantiation/common/ins
 import { ServiceCollection } from '../../../platform/instantiation/common/serviceCollection.js';
 import { ILanguagePackService } from '../../../platform/languagePacks/common/languagePacks.js';
 import { NativeLanguagePackService } from '../../../platform/languagePacks/node/languagePacks.js';
-import { ConsoleLogger, ILoggerService, ILogService, isDevConsoleLogForwardingEnabled, LoggerGroup, registerDevConsoleLogForwarder } from '../../../platform/log/common/log.js';
+import {
+	ConsoleLogger,
+	ILoggerService,
+	ILogService,
+	isDevConsoleLogForwardingEnabled,
+	LoggerGroup,
+	registerDevConsoleLogForwarder
+} from '../../../platform/log/common/log.js';
 import { LoggerChannelClient } from '../../../platform/log/common/logIpc.js';
 import product from '../../../platform/product/common/product.js';
 import { IProductService } from '../../../platform/product/common/productService.js';
@@ -57,11 +73,30 @@ import { ICustomEndpointTelemetryService, ITelemetryService } from '../../../pla
 import { TelemetryAppenderChannel } from '../../../platform/telemetry/common/telemetryIpc.js';
 import { TelemetryLogAppender } from '../../../platform/telemetry/common/telemetryLogAppender.js';
 import { TelemetryService } from '../../../platform/telemetry/common/telemetryService.js';
-import { supportsTelemetry, ITelemetryAppender, NullAppender, NullTelemetryService, getPiiPathsFromEnvironment, getUserContentPathsFromEnvironment, isInternalTelemetry, isLoggingOnly } from '../../../platform/telemetry/common/telemetryUtils.js';
+import {
+	supportsTelemetry,
+	ITelemetryAppender,
+	NullAppender,
+	NullTelemetryService,
+	getPiiPathsFromEnvironment,
+	getUserContentPathsFromEnvironment,
+	isInternalTelemetry,
+	isLoggingOnly
+} from '../../../platform/telemetry/common/telemetryUtils.js';
 import { CustomEndpointTelemetryService } from '../../../platform/telemetry/node/customEndpointTelemetryService.js';
 import { ExtensionStorageService, IExtensionStorageService } from '../../../platform/extensionManagement/common/extensionStorage.js';
 import { IgnoredExtensionsManagementService, IIgnoredExtensionsManagementService } from '../../../platform/userDataSync/common/ignoredExtensions.js';
-import { IUserDataSyncLocalStoreService, IUserDataSyncLogService, IUserDataSyncEnablementService, IUserDataSyncService, IUserDataSyncStoreManagementService, IUserDataSyncStoreService, IUserDataSyncUtilService, registerConfiguration as registerUserDataSyncConfiguration, IUserDataSyncResourceProviderService } from '../../../platform/userDataSync/common/userDataSync.js';
+import {
+	IUserDataSyncLocalStoreService,
+	IUserDataSyncLogService,
+	IUserDataSyncEnablementService,
+	IUserDataSyncService,
+	IUserDataSyncStoreManagementService,
+	IUserDataSyncStoreService,
+	IUserDataSyncUtilService,
+	registerConfiguration as registerUserDataSyncConfiguration,
+	IUserDataSyncResourceProviderService
+} from '../../../platform/userDataSync/common/userDataSync.js';
 import { IUserDataSyncAccountService, UserDataSyncAccountService } from '../../../platform/userDataSync/common/userDataSyncAccount.js';
 import { UserDataSyncLocalStoreService } from '../../../platform/userDataSync/common/userDataSyncLocalStoreService.js';
 import { UserDataSyncAccountServiceChannel, UserDataSyncStoreManagementServiceChannel } from '../../../platform/userDataSync/common/userDataSyncIpc.js';
@@ -145,7 +180,6 @@ import { LocalGitService } from '../../../platform/git/node/localGitService.js';
 import { registerGitHubChannel } from '../../../platform/github/common/remote/ipcServer.js';
 
 class SharedProcessMain extends Disposable implements IClientConnectionFilter {
-
 	private readonly server = this._register(new UtilityProcessMessagePortServer(this));
 
 	private lifecycleService: SharedProcessLifecycleService | undefined = undefined;
@@ -159,7 +193,6 @@ class SharedProcessMain extends Disposable implements IClientConnectionFilter {
 	}
 
 	private registerListeners(): void {
-
 		// Shared process lifecycle
 		let didExit = false;
 		const onExit = () => {
@@ -175,7 +208,6 @@ class SharedProcessMain extends Disposable implements IClientConnectionFilter {
 	}
 
 	async init(): Promise<void> {
-
 		// Services
 		const instantiationService = await this.initServices();
 
@@ -200,16 +232,18 @@ class SharedProcessMain extends Disposable implements IClientConnectionFilter {
 		});
 
 		// Instantiate Contributions
-		this._register(combinedDisposable(
-			instantiationService.createInstance(CodeCacheCleaner, this.configuration.codeCachePath),
-			instantiationService.createInstance(LanguagePackCachedDataCleaner),
-			instantiationService.createInstance(UnusedWorkspaceStorageDataCleaner),
-			instantiationService.createInstance(LogsDataCleaner),
-			instantiationService.createInstance(LocalizationsUpdater),
-			instantiationService.createInstance(ExtensionsContributions),
-			instantiationService.createInstance(UserDataProfilesCleaner),
-			instantiationService.createInstance(DefaultExtensionsInitializer)
-		));
+		this._register(
+			combinedDisposable(
+				instantiationService.createInstance(CodeCacheCleaner, this.configuration.codeCachePath),
+				instantiationService.createInstance(LanguagePackCachedDataCleaner),
+				instantiationService.createInstance(UnusedWorkspaceStorageDataCleaner),
+				instantiationService.createInstance(LogsDataCleaner),
+				instantiationService.createInstance(LocalizationsUpdater),
+				instantiationService.createInstance(ExtensionsContributions),
+				instantiationService.createInstance(UserDataProfilesCleaner),
+				instantiationService.createInstance(DefaultExtensionsInitializer)
+			)
+		);
 	}
 
 	private async initServices(): Promise<IInstantiationService> {
@@ -225,7 +259,9 @@ class SharedProcessMain extends Disposable implements IClientConnectionFilter {
 		services.set(IMainProcessService, mainProcessService);
 
 		// Policies
-		const policyService = this.configuration.policiesData ? new PolicyChannelClient(this.configuration.policiesData, mainProcessService.getChannel('policy')) : new NullPolicyService();
+		const policyService = this.configuration.policiesData
+			? new PolicyChannelClient(this.configuration.policiesData, mainProcessService.getChannel('policy'))
+			: new NullPolicyService();
 		services.set(IPolicyService, policyService);
 
 		// Environment
@@ -233,12 +269,18 @@ class SharedProcessMain extends Disposable implements IClientConnectionFilter {
 		services.set(INativeEnvironmentService, environmentService);
 
 		// Logger
-		const loggerService = new LoggerChannelClient(undefined, this.configuration.logLevel, environmentService.logsHome, this.configuration.loggers.map(loggerResource => ({ ...loggerResource, resource: URI.revive(loggerResource.resource) })), mainProcessService.getChannel('logger'));
+		const loggerService = new LoggerChannelClient(
+			undefined,
+			this.configuration.logLevel,
+			environmentService.logsHome,
+			this.configuration.loggers.map(loggerResource => ({ ...loggerResource, resource: URI.revive(loggerResource.resource) })),
+			mainProcessService.getChannel('logger')
+		);
 		services.set(ILoggerService, loggerService);
 
 		// Log
-		const sharedLogGroup: LoggerGroup = { id: 'shared', name: localize('sharedLog', "Shared") };
-		const logger = this._register(loggerService.createLogger('sharedprocess', { name: localize('sharedLog', "Shared"), group: sharedLogGroup }));
+		const sharedLogGroup: LoggerGroup = { id: 'shared', name: localize('sharedLog', 'Shared') };
+		const logger = this._register(loggerService.createLogger('sharedprocess', { name: localize('sharedLog', 'Shared'), group: sharedLogGroup }));
 		const consoleLogger = this._register(new ConsoleLogger(logger.getLevel()));
 		const logService = this._register(new LogService(logger, [consoleLogger]));
 		if (!environmentService.isBuilt && isDevConsoleLogForwardingEnabled) {
@@ -262,40 +304,52 @@ class SharedProcessMain extends Disposable implements IClientConnectionFilter {
 		services.set(IUriIdentityService, uriIdentityService);
 
 		// User Data Profiles
-		const userDataProfilesService = this._register(new UserDataProfilesService(this.configuration.profiles.all, URI.revive(this.configuration.profiles.home).with({ scheme: environmentService.userRoamingDataHome.scheme }), mainProcessService.getChannel('userDataProfiles')));
+		const userDataProfilesService = this._register(
+			new UserDataProfilesService(
+				this.configuration.profiles.all,
+				URI.revive(this.configuration.profiles.home).with({ scheme: environmentService.userRoamingDataHome.scheme }),
+				mainProcessService.getChannel('userDataProfiles')
+			)
+		);
 		services.set(IUserDataProfilesService, userDataProfilesService);
 
-		const userDataFileSystemProvider = this._register(new FileUserDataProvider(
-			Schemas.file,
-			// Specifically for user data, use the disk file system provider
-			// from the main process to enable atomic read/write operations.
-			// Since user data can change very frequently across multiple
-			// processes, we want a single process handling these operations.
-			this._register(new DiskFileSystemProviderClient(mainProcessService.getChannel(LOCAL_FILE_SYSTEM_CHANNEL_NAME), { pathCaseSensitive: isLinux })),
-			Schemas.vscodeUserData,
-			userDataProfilesService,
-			uriIdentityService,
-			logService
-		));
+		const userDataFileSystemProvider = this._register(
+			new FileUserDataProvider(
+				Schemas.file,
+				// Specifically for user data, use the disk file system provider
+				// from the main process to enable atomic read/write operations.
+				// Since user data can change very frequently across multiple
+				// processes, we want a single process handling these operations.
+				this._register(new DiskFileSystemProviderClient(mainProcessService.getChannel(LOCAL_FILE_SYSTEM_CHANNEL_NAME), { pathCaseSensitive: isLinux })),
+				Schemas.vscodeUserData,
+				userDataProfilesService,
+				uriIdentityService,
+				logService
+			)
+		);
 		fileService.registerProvider(Schemas.vscodeUserData, userDataFileSystemProvider);
 
 		// Configuration
-		const configurationService = this._register(new ConfigurationService(userDataProfilesService.defaultProfile.settingsResource, fileService, policyService, logService));
+		const configurationService = this._register(
+			new ConfigurationService(userDataProfilesService.defaultProfile.settingsResource, fileService, policyService, logService)
+		);
 		services.set(IConfigurationService, configurationService);
 
 		// Storage (global access only)
-		const storageService = new RemoteStorageService(undefined, { defaultProfile: userDataProfilesService.defaultProfile, currentProfile: userDataProfilesService.defaultProfile }, mainProcessService, environmentService);
+		const storageService = new RemoteStorageService(
+			undefined,
+			{ defaultProfile: userDataProfilesService.defaultProfile, currentProfile: userDataProfilesService.defaultProfile },
+			mainProcessService,
+			environmentService
+		);
 		services.set(IStorageService, storageService);
 		this._register(toDisposable(() => storageService.flush()));
 
 		// Initialize config & storage in parallel
-		await Promise.all([
-			configurationService.initialize(),
-			storageService.initialize()
-		]);
+		await Promise.all([configurationService.initialize(), storageService.initialize()]);
 
 		// Request
-		const networkLogger = this._register(loggerService.createLogger(`network-shared`, { name: localize('networkk', "Network"), group: sharedLogGroup }));
+		const networkLogger = this._register(loggerService.createLogger(`network-shared`, { name: localize('networkk', 'Network'), group: sharedLogGroup }));
 		const requestService = new RequestService(configurationService, environmentService, this._register(new LogService(networkLogger)));
 		services.set(IRequestService, requestService);
 
@@ -319,7 +373,10 @@ class SharedProcessMain extends Disposable implements IClientConnectionFilter {
 		// Extension recommendations
 		const activeWindowManager = this._register(new ActiveWindowManager(nativeHostService));
 		const activeWindowRouter = new StaticRouter(ctx => activeWindowManager.getActiveClientId().then(id => ctx === id));
-		services.set(IExtensionRecommendationNotificationService, new ExtensionRecommendationNotificationServiceChannelClient(this.server.getChannel('extensionRecommendationNotification', activeWindowRouter)));
+		services.set(
+			IExtensionRecommendationNotificationService,
+			new ExtensionRecommendationNotificationServiceChannelClient(this.server.getChannel('extensionRecommendationNotification', activeWindowRouter))
+		);
 
 		// Telemetry
 		let telemetryService: ITelemetryService;
@@ -329,19 +386,40 @@ class SharedProcessMain extends Disposable implements IClientConnectionFilter {
 			const logAppender = new TelemetryLogAppender('', false, loggerService, environmentService, productService);
 			appenders.push(logAppender);
 			if (!isLoggingOnly(productService, environmentService) && productService.aiConfig?.ariaKey) {
-				const collectorAppender = new OneDataSystemAppender(requestService, internalTelemetry, 'monacoworkbench', null, productService.aiConfig.ariaKey);
+				const collectorAppender = new OneDataSystemAppender(
+					requestService,
+					internalTelemetry,
+					'monacoworkbench',
+					null,
+					productService.aiConfig.ariaKey
+				);
 				this._register(toDisposable(() => collectorAppender.flush())); // Ensure the 1DS appender is disposed so that it flushes remaining data
 				appenders.push(collectorAppender);
 			}
 
-			telemetryService = new TelemetryService({
-				appenders,
-				commonProperties: resolveCommonProperties(release(), hostname(), process.arch, productService.commit, productService.version, this.configuration.machineId, this.configuration.sqmId, this.configuration.devDeviceId, internalTelemetry, productService.date),
-				sendErrorTelemetry: true,
-				piiPaths: getPiiPathsFromEnvironment(environmentService),
-				userContentPaths: getUserContentPathsFromEnvironment(environmentService),
-				meteredConnectionService,
-			}, configurationService, productService);
+			telemetryService = new TelemetryService(
+				{
+					appenders,
+					commonProperties: resolveCommonProperties(
+						release(),
+						hostname(),
+						process.arch,
+						productService.commit,
+						productService.version,
+						this.configuration.machineId,
+						this.configuration.sqmId,
+						this.configuration.devDeviceId,
+						internalTelemetry,
+						productService.date
+					),
+					sendErrorTelemetry: true,
+					piiPaths: getPiiPathsFromEnvironment(environmentService),
+					userContentPaths: getUserContentPathsFromEnvironment(environmentService),
+					meteredConnectionService
+				},
+				configurationService,
+				productService
+			);
 		} else {
 			telemetryService = NullTelemetryService;
 			const nullAppender = NullAppender;
@@ -350,10 +428,21 @@ class SharedProcessMain extends Disposable implements IClientConnectionFilter {
 
 		this.server.registerChannel('telemetryAppender', new TelemetryAppenderChannel(appenders));
 		services.set(ITelemetryService, telemetryService);
-		services.set(IGitHubService, this._register(new SharedProcessGitHubService(nativeHostService, configurationService, environmentService, productService, logService, telemetryService)));
+		services.set(
+			IGitHubService,
+			this._register(
+				new SharedProcessGitHubService(nativeHostService, configurationService, environmentService, productService, logService, telemetryService)
+			)
+		);
 
 		// Custom Endpoint Telemetry
-		const customEndpointTelemetryService = new CustomEndpointTelemetryService(configurationService, telemetryService, loggerService, environmentService, productService);
+		const customEndpointTelemetryService = new CustomEndpointTelemetryService(
+			configurationService,
+			telemetryService,
+			loggerService,
+			environmentService,
+			productService
+		);
 		services.set(ICustomEndpointTelemetryService, customEndpointTelemetryService);
 
 		// Extension Management
@@ -375,7 +464,10 @@ class SharedProcessMain extends Disposable implements IClientConnectionFilter {
 		services.set(IExtensionGalleryService, new SyncDescriptor(ExtensionGalleryService, undefined, true));
 
 		// Extension Tips
-		services.set(IExtensionTipsService, new SyncDescriptor(ExtensionTipsService, undefined, false /* Eagerly scans and computes exe based recommendations */));
+		services.set(
+			IExtensionTipsService,
+			new SyncDescriptor(ExtensionTipsService, undefined, false /* Eagerly scans and computes exe based recommendations */)
+		);
 
 		// Localizations
 		services.set(ILanguagePackService, new SyncDescriptor(NativeLanguagePackService, undefined, false /* proxied to other processes */));
@@ -387,7 +479,10 @@ class SharedProcessMain extends Disposable implements IClientConnectionFilter {
 		services.set(IUserDataSyncAccountService, new SyncDescriptor(UserDataSyncAccountService, undefined, true));
 		services.set(IUserDataSyncLogService, new SyncDescriptor(UserDataSyncLogService, undefined, true));
 		services.set(IUserDataSyncUtilService, ProxyChannel.toService(this.server.getChannel('userDataSyncUtil', client => client.ctx !== 'main')));
-		services.set(IGlobalExtensionEnablementService, new SyncDescriptor(GlobalExtensionEnablementService, undefined, false /* Eagerly resets installed extensions */));
+		services.set(
+			IGlobalExtensionEnablementService,
+			new SyncDescriptor(GlobalExtensionEnablementService, undefined, false /* Eagerly resets installed extensions */)
+		);
 		services.set(IIgnoredExtensionsManagementService, new SyncDescriptor(IgnoredExtensionsManagementService, undefined, true));
 		services.set(IExtensionStorageService, new SyncDescriptor(ExtensionStorageService));
 		services.set(IUserDataSyncStoreManagementService, new SyncDescriptor(UserDataSyncStoreManagementService, undefined, true));
@@ -423,7 +518,6 @@ class SharedProcessMain extends Disposable implements IClientConnectionFilter {
 	}
 
 	private initChannels(accessor: ServicesAccessor): void {
-
 		this._register(registerGitHubChannel(this.server, accessor.get(IGitHubService)));
 
 		// Extensions Management
@@ -468,13 +562,20 @@ class SharedProcessMain extends Disposable implements IClientConnectionFilter {
 		const userDataSyncStoreManagementChannel = new UserDataSyncStoreManagementServiceChannel(accessor.get(IUserDataSyncStoreManagementService));
 		this.server.registerChannel('userDataSyncStoreManagement', userDataSyncStoreManagementChannel);
 
-		const userDataSyncChannel = new UserDataSyncServiceChannel(accessor.get(IUserDataSyncService), accessor.get(IUserDataProfilesService), accessor.get(ILogService));
+		const userDataSyncChannel = new UserDataSyncServiceChannel(
+			accessor.get(IUserDataSyncService),
+			accessor.get(IUserDataProfilesService),
+			accessor.get(ILogService)
+		);
 		this.server.registerChannel('userDataSync', userDataSyncChannel);
 
 		const userDataAutoSync = this._register(accessor.get(IInstantiationService).createInstance(UserDataAutoSyncService));
 		this.server.registerChannel('userDataAutoSync', ProxyChannel.fromService(userDataAutoSync, this._store));
 
-		this.server.registerChannel('IUserDataSyncResourceProviderService', ProxyChannel.fromService(accessor.get(IUserDataSyncResourceProviderService), this._store));
+		this.server.registerChannel(
+			'IUserDataSyncResourceProviderService',
+			ProxyChannel.fromService(accessor.get(IUserDataSyncResourceProviderService), this._store)
+		);
 
 		// Tunnel
 		const sharedProcessTunnelChannel = ProxyChannel.fromService(accessor.get(ISharedProcessTunnelService), this._store);
@@ -490,17 +591,23 @@ class SharedProcessMain extends Disposable implements IClientConnectionFilter {
 
 		// Playwright
 		const agentNetworkFilterService = this._register(new AgentNetworkFilterService(accessor.get(IConfigurationService)));
-		const playwrightChannel = this._register(new PlaywrightChannel(this.server, accessor.get(IMainProcessService), accessor.get(ILogService), agentNetworkFilterService, accessor.get(ITelemetryService)));
+		const playwrightChannel = this._register(
+			new PlaywrightChannel(
+				this.server,
+				accessor.get(IMainProcessService),
+				accessor.get(ILogService),
+				agentNetworkFilterService,
+				accessor.get(ITelemetryService)
+			)
+		);
 		this.server.registerChannel('playwright', playwrightChannel);
 
 		// Local Git
 		const localGitChannel = ProxyChannel.fromService(accessor.get(ILocalGitService), this._store);
 		this.server.registerChannel('localGit', localGitChannel);
-
 	}
 
 	private registerErrorHandler(logService: ILogService): void {
-
 		// Listen on global error events
 		process.on('uncaughtException', error => onUnexpectedError(error));
 		process.on('unhandledRejection', (reason: unknown) => onUnexpectedError(reason));
@@ -526,12 +633,36 @@ class SharedProcessMain extends Disposable implements IClientConnectionFilter {
 			const codeSessionType = getCodeDisplayProtocol(displayProtocol, this.configuration.args['ozone-platform']);
 			if (releaseInfo) {
 				type ClientPlatformInfoClassification = {
-					platformId: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'A string identifying the operating system without any version information.' };
-					platformVersionId: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'A string identifying the operating system version excluding any name information or release code.' };
-					platformIdLike: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'A string identifying the operating system the current OS derivate is closely related to.' };
-					desktopEnvironment: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'A string identifying the desktop environment the user is using.' };
-					displayProtocol: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'A string identifying the users display protocol type.' };
-					codeDisplayProtocol: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'A string identifying the vscode display protocol type.' };
+					platformId: {
+						classification: 'SystemMetaData';
+						purpose: 'FeatureInsight';
+						comment: 'A string identifying the operating system without any version information.';
+					};
+					platformVersionId: {
+						classification: 'SystemMetaData';
+						purpose: 'FeatureInsight';
+						comment: 'A string identifying the operating system version excluding any name information or release code.';
+					};
+					platformIdLike: {
+						classification: 'SystemMetaData';
+						purpose: 'FeatureInsight';
+						comment: 'A string identifying the operating system the current OS derivate is closely related to.';
+					};
+					desktopEnvironment: {
+						classification: 'SystemMetaData';
+						purpose: 'FeatureInsight';
+						comment: 'A string identifying the desktop environment the user is using.';
+					};
+					displayProtocol: {
+						classification: 'SystemMetaData';
+						purpose: 'FeatureInsight';
+						comment: 'A string identifying the users display protocol type.';
+					};
+					codeDisplayProtocol: {
+						classification: 'SystemMetaData';
+						purpose: 'FeatureInsight';
+						comment: 'A string identifying the vscode display protocol type.';
+					};
 					owner: 'benibenj';
 					comment: 'Provides insight into the distro and desktop environment information on Linux.';
 				};
@@ -556,7 +687,6 @@ class SharedProcessMain extends Disposable implements IClientConnectionFilter {
 	}
 
 	handledClientConnection(e: MessageEvent): boolean {
-
 		// This filter on message port messages will look for
 		// attempts of a window to connect raw to the shared
 		// process to handle these connections separate from
@@ -578,7 +708,6 @@ class SharedProcessMain extends Disposable implements IClientConnectionFilter {
 }
 
 export async function main(configuration: ISharedProcessConfiguration): Promise<void> {
-
 	// create shared process and signal back to main that we are
 	// ready to accept message ports as client connections
 

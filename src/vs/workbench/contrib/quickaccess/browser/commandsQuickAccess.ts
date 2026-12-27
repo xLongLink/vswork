@@ -38,14 +38,15 @@ import { createKeybindingCommandQuery } from '../../../services/preferences/brow
 import { IPreferencesService } from '../../../services/preferences/common/preferences.js';
 
 export class CommandsQuickAccessProvider extends AbstractEditorCommandsQuickAccessProvider {
-
 	// If extensions are not yet registered, we wait for a little moment to give them
 	// a chance to register so that the complete set of commands shows up as result
 	// We do not want to delay functionality beyond that time though to keep the commands
 	// functional.
 	private readonly extensionRegistrationRace: Promise<boolean | undefined>;
 
-	protected get activeTextEditorControl(): IEditor | undefined { return this.editorService.activeTextEditorControl; }
+	protected get activeTextEditorControl(): IEditor | undefined {
+		return this.editorService.activeTextEditorControl;
+	}
 
 	get defaultFilterValue(): DefaultQuickAccessFilterValue | undefined {
 		if (this.configuration.preserveInput) {
@@ -66,18 +67,25 @@ export class CommandsQuickAccessProvider extends AbstractEditorCommandsQuickAcce
 		@IConfigurationService private readonly configurationService: IConfigurationService,
 		@IEditorGroupsService private readonly editorGroupService: IEditorGroupsService,
 		@IPreferencesService private readonly preferencesService: IPreferencesService,
-		@IProductService private readonly productService: IProductService,
+		@IProductService private readonly productService: IProductService
 	) {
-		super({
-			showAlias: !Language.isDefaultVariant(),
-			noResultsPick: () => ({
-				label: localize('noCommandResults', "No matching commands"),
-				commandId: ''
-			}),
-		}, instantiationService, keybindingService, commandService, telemetryService, dialogService);
+		super(
+			{
+				showAlias: !Language.isDefaultVariant(),
+				noResultsPick: () => ({
+					label: localize('noCommandResults', 'No matching commands'),
+					commandId: ''
+				})
+			},
+			instantiationService,
+			keybindingService,
+			commandService,
+			telemetryService,
+			dialogService
+		);
 
 		this.extensionRegistrationRace = raceTimeout(extensionService.whenInstalledExtensionsRegistered(), 800);
-		this._register(configurationService.onDidChangeConfiguration((e) => this.updateOptions(e)));
+		this._register(configurationService.onDidChangeConfiguration(e => this.updateOptions(e)));
 		this.updateOptions();
 	}
 
@@ -96,14 +104,14 @@ export class CommandsQuickAccessProvider extends AbstractEditorCommandsQuickAcce
 		}
 
 		const config = this.configuration;
-		const suggestedCommandIds = config.experimental.suggestCommands && this.productService.commandPaletteSuggestedCommandIds?.length
-			? new Set(this.productService.commandPaletteSuggestedCommandIds)
-			: undefined;
+		const suggestedCommandIds =
+			config.experimental.suggestCommands && this.productService.commandPaletteSuggestedCommandIds?.length
+				? new Set(this.productService.commandPaletteSuggestedCommandIds)
+				: undefined;
 		this.options.suggestedCommandIds = suggestedCommandIds;
 	}
 
 	protected async getCommandPicks(token: CancellationToken): Promise<Array<ICommandQuickPick>> {
-
 		// wait for extensions registration or 800ms once
 		await this.extensionRegistrationRace;
 
@@ -111,19 +119,18 @@ export class CommandsQuickAccessProvider extends AbstractEditorCommandsQuickAcce
 			return [];
 		}
 
-		return [
-			...this.getCodeEditorCommandPicks(),
-			...this.getGlobalCommandPicks()
-		].map(picks => ({
+		return [...this.getCodeEditorCommandPicks(), ...this.getGlobalCommandPicks()].map(picks => ({
 			...picks,
-			buttons: [{
-				iconClass: ThemeIcon.asClassName(Codicon.gear),
-				tooltip: localize('configure keybinding', "Configure Keybinding"),
-			}],
+			buttons: [
+				{
+					iconClass: ThemeIcon.asClassName(Codicon.gear),
+					tooltip: localize('configure keybinding', 'Configure Keybinding')
+				}
+			],
 			trigger: (): TriggerAction => {
 				this.preferencesService.openGlobalKeybindingSettings(false, { query: createKeybindingCommandQuery(picks.commandId, picks.commandWhen) });
 				return TriggerAction.CLOSE_PICKER;
-			},
+			}
 		}));
 	}
 
@@ -137,39 +144,38 @@ export class CommandsQuickAccessProvider extends AbstractEditorCommandsQuickAcce
 
 	private getGlobalCommandPicks(): ICommandQuickPick[] {
 		const globalCommandPicks: ICommandQuickPick[] = [];
-		const scopedContextKeyService = this.editorService.activeEditorPane?.scopedContextKeyService || this.editorGroupService.activeGroup.scopedContextKeyService;
+		const scopedContextKeyService =
+			this.editorService.activeEditorPane?.scopedContextKeyService || this.editorGroupService.activeGroup.scopedContextKeyService;
 
 		// The commands only, creating menu actions for thousands of them on every query is expensive
 		for (const { command } of getEnabledMenuItems(MenuId.CommandPalette, scopedContextKeyService)) {
-
 			// Label
 			let label = (typeof command.title === 'string' ? command.title : command.title.value) || command.id;
 
 			// Category
 			const category = typeof command.category === 'string' ? command.category : command.category?.value;
 			if (category) {
-				label = localize('commandWithCategory', "{0}: {1}", category, label);
+				label = localize('commandWithCategory', '{0}: {1}', category, label);
 			}
 
 			// Alias
 			const aliasLabel = typeof command.title !== 'string' ? command.title.original : undefined;
-			const aliasCategory = (category && command.category && typeof command.category !== 'string') ? command.category.original : undefined;
-			const commandAlias = (aliasLabel && category) ?
-				aliasCategory ? `${aliasCategory}: ${aliasLabel}` : `${category}: ${aliasLabel}` :
-				aliasLabel;
+			const aliasCategory = category && command.category && typeof command.category !== 'string' ? command.category.original : undefined;
+			const commandAlias = aliasLabel && category ? (aliasCategory ? `${aliasCategory}: ${aliasLabel}` : `${category}: ${aliasLabel}`) : aliasLabel;
 
 			const metadataDescription = command.metadata?.description;
-			const commandDescription = metadataDescription === undefined || isLocalizedString(metadataDescription)
-				? metadataDescription
-				// TODO: this type will eventually not be a string and when that happens, this should simplified.
-				: { value: metadataDescription, original: metadataDescription };
+			const commandDescription =
+				metadataDescription === undefined || isLocalizedString(metadataDescription)
+					? metadataDescription
+					: // TODO: this type will eventually not be a string and when that happens, this should simplified.
+						{ value: metadataDescription, original: metadataDescription };
 			globalCommandPicks.push({
 				commandId: command.id,
 				commandWhen: command.precondition?.serialize(),
 				commandAlias,
 				label: stripIcons(label),
 				commandDescription,
-				commandCategory: category,
+				commandCategory: category
 			});
 		}
 
@@ -180,7 +186,6 @@ export class CommandsQuickAccessProvider extends AbstractEditorCommandsQuickAcce
 //#region Actions
 
 export class ShowAllCommandsAction extends Action2 {
-
 	static readonly ID = 'workbench.action.showCommands';
 
 	constructor() {
@@ -190,7 +195,7 @@ export class ShowAllCommandsAction extends Action2 {
 			keybinding: {
 				weight: KeybindingWeight.WorkbenchContrib,
 				when: undefined,
-				primary: !isFirefox ? (KeyMod.CtrlCmd | KeyMod.Shift | KeyCode.KeyP) : undefined,
+				primary: !isFirefox ? KeyMod.CtrlCmd | KeyMod.Shift | KeyCode.KeyP : undefined,
 				secondary: [KeyCode.F1]
 			},
 			f1: true
@@ -203,7 +208,6 @@ export class ShowAllCommandsAction extends Action2 {
 }
 
 export class ClearCommandHistoryAction extends Action2 {
-
 	constructor() {
 		super({
 			id: 'workbench.action.clearCommandHistory',
@@ -219,13 +223,12 @@ export class ClearCommandHistoryAction extends Action2 {
 
 		const commandHistoryLength = CommandsHistory.getConfiguredCommandHistoryLength(configurationService);
 		if (commandHistoryLength > 0) {
-
 			// Ask for confirmation
 			const { confirmed } = await dialogService.confirm({
 				type: 'warning',
-				message: localize('confirmClearMessage', "Do you want to clear the history of recently used commands?"),
-				detail: localize('confirmClearDetail', "This action is irreversible!"),
-				primaryButton: localize({ key: 'clearButtonLabel', comment: ['&& denotes a mnemonic'] }, "&&Clear")
+				message: localize('confirmClearMessage', 'Do you want to clear the history of recently used commands?'),
+				detail: localize('confirmClearDetail', 'This action is irreversible!'),
+				primaryButton: localize({ key: 'clearButtonLabel', comment: ['&& denotes a mnemonic'] }, '&&Clear')
 			});
 
 			if (!confirmed) {

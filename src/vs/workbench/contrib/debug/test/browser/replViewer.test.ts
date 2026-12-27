@@ -38,7 +38,17 @@ suite('Debug - REPL Viewer', () => {
 		const template = renderer.renderTemplate($('.container'));
 		const session = disposables.add(createTestSession(createMockDebugModel(disposables)));
 		const element = new ReplOutputElement(session, 'id', value, severity.Info);
-		const node: ITreeNode<ReplOutputElement, FuzzyScore> = { element, children: [], depth: 1, visibleChildrenCount: 0, visibleChildIndex: 0, collapsible: false, collapsed: false, visible: true, filterData: undefined };
+		const node: ITreeNode<ReplOutputElement, FuzzyScore> = {
+			element,
+			children: [],
+			depth: 1,
+			visibleChildrenCount: 0,
+			visibleChildIndex: 0,
+			collapsible: false,
+			collapsed: false,
+			visible: true,
+			filterData: undefined
+		};
 
 		renderer.renderElement(node, 0, template);
 		const result = { rendered: template.value.textContent ?? '', value: element.toString() };

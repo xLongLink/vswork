@@ -33,13 +33,21 @@ import { OnboardingScenarioService } from '../../browser/onboardingService.js';
 import { IOnboardingPresentation, IOnboardingRunContext, onboardingPresentationRegistry } from '../../common/onboardingPresentation.js';
 import { onboardingScenarioRegistry } from '../../common/onboardingRegistry.js';
 import { IOnboardingRunResult, IOnboardingScenario, OnboardingDismissReason, OnboardingOutcome } from '../../common/onboardingScenario.js';
-import { getOnboardingDeveloperModeVariation, ONBOARDING_DEVELOPER_MODE_CONFIG, ONBOARDING_DEVELOPER_MODE_VARIATIONS_CONFIG, ONBOARDING_ENABLED_CONFIG } from '../../common/onboardingScenarioService.js';
+import {
+	getOnboardingDeveloperModeVariation,
+	ONBOARDING_DEVELOPER_MODE_CONFIG,
+	ONBOARDING_DEVELOPER_MODE_VARIATIONS_CONFIG,
+	ONBOARDING_ENABLED_CONFIG
+} from '../../common/onboardingScenarioService.js';
 import { FakeQuickInputService } from './fakeQuickInputService.js';
 
 function completedResult(outcome: OnboardingOutcome = OnboardingOutcome.Completed): IOnboardingRunResult {
-	const dismissReason = outcome === OnboardingOutcome.Skipped ? OnboardingDismissReason.SkipButton
-		: outcome === OnboardingOutcome.Aborted ? OnboardingDismissReason.Aborted
-			: OnboardingDismissReason.Completed;
+	const dismissReason =
+		outcome === OnboardingOutcome.Skipped
+			? OnboardingDismissReason.SkipButton
+			: outcome === OnboardingOutcome.Aborted
+				? OnboardingDismissReason.Aborted
+				: OnboardingDismissReason.Completed;
 	return { outcome, shown: true, dismissReason, lastStepIndex: 0, stepCount: 1 };
 }
 
@@ -50,7 +58,10 @@ function notShownResult(): IOnboardingRunResult {
 
 /** A presentation that resolves with a fixed run result. */
 class FixedResultPresentation implements IOnboardingPresentation {
-	constructor(readonly kind: string, private readonly result: IOnboardingRunResult) { }
+	constructor(
+		readonly kind: string,
+		private readonly result: IOnboardingRunResult
+	) {}
 	async run(_scenario: IOnboardingScenario, _context: IOnboardingRunContext): Promise<IOnboardingRunResult> {
 		return this.result;
 	}
@@ -58,7 +69,7 @@ class FixedResultPresentation implements IOnboardingPresentation {
 
 /** A presentation that reports its first rendered element before completing. */
 class ShownPresentation implements IOnboardingPresentation {
-	constructor(readonly kind: string) { }
+	constructor(readonly kind: string) {}
 	async run(_scenario: IOnboardingScenario, context: IOnboardingRunContext): Promise<IOnboardingRunResult> {
 		context.onDidShow?.();
 		context.onDidShow?.();
@@ -72,8 +83,8 @@ class RecordingPresentation implements IOnboardingPresentation {
 	constructor(
 		readonly kind: string,
 		private readonly outcome: OnboardingOutcome = OnboardingOutcome.Completed,
-		private readonly onRun?: () => void,
-	) { }
+		private readonly onRun?: () => void
+	) {}
 	async run(scenario: IOnboardingScenario, _context: IOnboardingRunContext): Promise<IOnboardingRunResult> {
 		this.runs.push(scenario.id);
 		this.onRun?.();
@@ -84,7 +95,7 @@ class RecordingPresentation implements IOnboardingPresentation {
 /** Blocks until the engine aborts the run (used to test shutdown behaviour). */
 class BlockingUntilAbortPresentation implements IOnboardingPresentation {
 	readonly runs: string[] = [];
-	constructor(readonly kind: string) { }
+	constructor(readonly kind: string) {}
 	run(scenario: IOnboardingScenario, context: IOnboardingRunContext): Promise<IOnboardingRunResult> {
 		this.runs.push(scenario.id);
 		return new Promise<IOnboardingRunResult>(resolve => {
@@ -126,7 +137,10 @@ class RefetchingAssignmentService extends NullWorkbenchAssignmentService {
 	readonly reads: string[] = [];
 	pause: Promise<void> | undefined;
 	override readonly onDidRefetchAssignments: Event<void>;
-	constructor(private treatments: Record<string, string | number | boolean>, private readonly refetched: Emitter<void>) {
+	constructor(
+		private treatments: Record<string, string | number | boolean>,
+		private readonly refetched: Emitter<void>
+	) {
 		super();
 		this.onDidRefetchAssignments = refetched.event;
 	}
@@ -143,13 +157,12 @@ class RefetchingAssignmentService extends NullWorkbenchAssignmentService {
 }
 
 suite('OnboardingScenarioService', () => {
-
 	const disposables = ensureNoDisposablesAreLeakedInTestSuite();
 	let dialogService: DialogService;
 	let quickInputService: FakeQuickInputService;
 
 	setup(() => {
-		dialogService = disposables.add(new DialogService(new class extends mock<IWorkbenchEnvironmentService>() { }(), new NullLogService()));
+		dialogService = disposables.add(new DialogService(new (class extends mock<IWorkbenchEnvironmentService>() {})(), new NullLogService()));
 		quickInputService = disposables.add(new FakeQuickInputService());
 	});
 
@@ -162,40 +175,52 @@ suite('OnboardingScenarioService', () => {
 	test('developer variation only overrides while developer mode is enabled', () => {
 		const disabled = new TestConfigurationService({
 			[ONBOARDING_DEVELOPER_MODE_CONFIG]: { tour: false },
-			[ONBOARDING_DEVELOPER_MODE_VARIATIONS_CONFIG]: { tour: 'githubPrompt' },
+			[ONBOARDING_DEVELOPER_MODE_VARIATIONS_CONFIG]: { tour: 'githubPrompt' }
 		});
 		const enabled = new TestConfigurationService({
 			[ONBOARDING_DEVELOPER_MODE_CONFIG]: { tour: true },
-			[ONBOARDING_DEVELOPER_MODE_VARIATIONS_CONFIG]: { tour: 'githubPrompt' },
+			[ONBOARDING_DEVELOPER_MODE_VARIATIONS_CONFIG]: { tour: 'githubPrompt' }
 		});
 
-		assert.deepStrictEqual({
-			disabled: getOnboardingDeveloperModeVariation(disabled, 'tour'),
-			enabled: getOnboardingDeveloperModeVariation(enabled, 'tour'),
-		}, {
-			disabled: undefined,
-			enabled: 'githubPrompt',
-		});
+		assert.deepStrictEqual(
+			{
+				disabled: getOnboardingDeveloperModeVariation(disabled, 'tour'),
+				enabled: getOnboardingDeveloperModeVariation(enabled, 'tour')
+			},
+			{
+				disabled: undefined,
+				enabled: 'githubPrompt'
+			}
+		);
 	});
 
 	let idSeed = 0;
-	function uniqueKind(): string { return `test-presentation-${idSeed++}`; }
+	function uniqueKind(): string {
+		return `test-presentation-${idSeed++}`;
+	}
 
-	function createService(configValues: Record<string, unknown> = {}, assignment?: IWorkbenchAssignmentService, storage = disposables.add(new InMemoryStorageService()), telemetry: ITelemetryService = NullTelemetryService as unknown as ITelemetryService): { service: OnboardingScenarioService; contextKeyService: IContextKeyService; config: TestConfigurationService; lifecycle: TestLifecycleService } {
+	function createService(
+		configValues: Record<string, unknown> = {},
+		assignment?: IWorkbenchAssignmentService,
+		storage = disposables.add(new InMemoryStorageService()),
+		telemetry: ITelemetryService = NullTelemetryService as unknown as ITelemetryService
+	): { service: OnboardingScenarioService; contextKeyService: IContextKeyService; config: TestConfigurationService; lifecycle: TestLifecycleService } {
 		const store = disposables;
 		const config = new TestConfigurationService(configValues);
 		const contextKeyService = store.add(new ContextKeyService(config));
 		const lifecycle = store.add(new TestLifecycleService());
-		const service = store.add(new OnboardingScenarioService(
-			storage,
-			contextKeyService,
-			config as unknown as IConfigurationService,
-			lifecycle,
-			assignment ?? new NullWorkbenchAssignmentService(),
-			telemetry,
-			dialogService,
-			quickInputService,
-		));
+		const service = store.add(
+			new OnboardingScenarioService(
+				storage,
+				contextKeyService,
+				config as unknown as IConfigurationService,
+				lifecycle,
+				assignment ?? new NullWorkbenchAssignmentService(),
+				telemetry,
+				dialogService,
+				quickInputService
+			)
+		);
 		return { service, contextKeyService, config, lifecycle };
 	}
 
@@ -220,10 +245,7 @@ suite('OnboardingScenarioService', () => {
 		service.start();
 		await timeout(0);
 
-		assert.deepStrictEqual(
-			{ runs: presentation.runs, shown: service.hasBeenShown('auto-1') },
-			{ runs: ['auto-1'], shown: true }
-		);
+		assert.deepStrictEqual({ runs: presentation.runs, shown: service.hasBeenShown('auto-1') }, { runs: ['auto-1'], shown: true });
 	});
 
 	test('developer mode ignores previously shown state for auto scenarios', async () => {
@@ -292,7 +314,7 @@ suite('OnboardingScenarioService', () => {
 		const snapshot = () => ({
 			hasDialog: dialogService.hasDialog,
 			runs: [...presentation.runs],
-			shown: service.hasBeenShown('dialog-1'),
+			shown: service.hasBeenShown('dialog-1')
 		});
 		const beforeClosing = snapshot();
 
@@ -304,11 +326,14 @@ suite('OnboardingScenarioService', () => {
 		await second.result;
 		await timeout(0);
 
-		assert.deepStrictEqual({ beforeClosing, afterFirst, afterLast: snapshot() }, {
-			beforeClosing: { hasDialog: true, runs: [], shown: false },
-			afterFirst: { hasDialog: true, runs: [], shown: false },
-			afterLast: { hasDialog: false, runs: ['dialog-1'], shown: true },
-		});
+		assert.deepStrictEqual(
+			{ beforeClosing, afterFirst, afterLast: snapshot() },
+			{
+				beforeClosing: { hasDialog: true, runs: [], shown: false },
+				afterFirst: { hasDialog: true, runs: [], shown: false },
+				afterLast: { hasDialog: false, runs: ['dialog-1'], shown: true }
+			}
+		);
 	});
 
 	test('an observable trigger waits for a modal dialog to close', async () => {
@@ -327,10 +352,13 @@ suite('OnboardingScenarioService', () => {
 		await dialog.result;
 		await timeout(0);
 
-		assert.deepStrictEqual({ whileOpen, runs: presentation.runs }, {
-			whileOpen: { runs: [], shown: false },
-			runs: ['dialog-observable'],
-		});
+		assert.deepStrictEqual(
+			{ whileOpen, runs: presentation.runs },
+			{
+				whileOpen: { runs: [], shown: false },
+				runs: ['dialog-observable']
+			}
+		);
 	});
 
 	test('an automatic tour waits for the Quick Input to close before it counts as shown', async () => {
@@ -346,11 +374,14 @@ suite('OnboardingScenarioService', () => {
 		quickInputService.hide();
 		await timeout(0);
 
-		assert.deepStrictEqual({ whileOpen, runs: presentation.runs, shown: service.hasBeenShown('quick-input-1') }, {
-			whileOpen: { runs: [], shown: false },
-			runs: ['quick-input-1'],
-			shown: true,
-		});
+		assert.deepStrictEqual(
+			{ whileOpen, runs: presentation.runs, shown: service.hasBeenShown('quick-input-1') },
+			{
+				whileOpen: { runs: [], shown: false },
+				runs: ['quick-input-1'],
+				shown: true
+			}
+		);
 	});
 
 	test('rechecks modal dialogs after waiting for the presentation slot', async () => {
@@ -372,10 +403,13 @@ suite('OnboardingScenarioService', () => {
 		await dialog.result;
 		await timeout(0);
 
-		assert.deepStrictEqual({ whileOpen, runs: presentation.runs }, {
-			whileOpen: { runs: [], shown: false, pending: true },
-			runs: ['dialog-queued'],
-		});
+		assert.deepStrictEqual(
+			{ whileOpen, runs: presentation.runs },
+			{
+				whileOpen: { runs: [], shown: false, pending: true },
+				runs: ['dialog-queued']
+			}
+		);
 	});
 
 	test('shutdown cancels a tour waiting for a modal and releases the presentation slot', async () => {
@@ -399,13 +433,16 @@ suite('OnboardingScenarioService', () => {
 		await dialog.result;
 		await timeout(0);
 
-		assert.deepStrictEqual({ pending, later, runs: presentation.runs, shown: service.hasBeenShown('dialog-shutdown'), afterShutdown: service.isPresenting.get() }, {
-			pending: true,
-			later: 'released',
-			runs: [],
-			shown: false,
-			afterShutdown: false,
-		});
+		assert.deepStrictEqual(
+			{ pending, later, runs: presentation.runs, shown: service.hasBeenShown('dialog-shutdown'), afterShutdown: service.isPresenting.get() },
+			{
+				pending: true,
+				later: 'released',
+				runs: [],
+				shown: false,
+				afterShutdown: false
+			}
+		);
 	});
 
 	test('runs higher-priority scenarios before lower-priority ones', async () => {
@@ -427,8 +464,20 @@ suite('OnboardingScenarioService', () => {
 	test('higher priority wins when eligible scenarios share a seen key', async () => {
 		const presentation = new RecordingPresentation(uniqueKind());
 		registerPresentation(presentation);
-		registerScenario({ id: 'low-shared', seenKey: 'shared', priority: 1, trigger: { kind: 'auto' }, presentation: { kind: presentation.kind, payload: undefined } });
-		registerScenario({ id: 'high-shared', seenKey: 'shared', priority: 10, trigger: { kind: 'auto' }, presentation: { kind: presentation.kind, payload: undefined } });
+		registerScenario({
+			id: 'low-shared',
+			seenKey: 'shared',
+			priority: 1,
+			trigger: { kind: 'auto' },
+			presentation: { kind: presentation.kind, payload: undefined }
+		});
+		registerScenario({
+			id: 'high-shared',
+			seenKey: 'shared',
+			priority: 10,
+			trigger: { kind: 'auto' },
+			presentation: { kind: presentation.kind, payload: undefined }
+		});
 
 		const { service } = createService();
 		service.start();
@@ -472,10 +521,13 @@ suite('OnboardingScenarioService', () => {
 		signal.set(true, undefined);
 		await timeout(0);
 
-		assert.deepStrictEqual({ whileIneligible, runs: presentation.runs }, {
-			whileIneligible: { runs: [], shown: false },
-			runs: ['stale-1'],
-		});
+		assert.deepStrictEqual(
+			{ whileIneligible, runs: presentation.runs },
+			{
+				whileIneligible: { runs: [], shown: false },
+				runs: ['stale-1']
+			}
+		);
 	});
 
 	test('an explicit request that joins an automatic run waiting for the presentation slot keeps it running', async () => {
@@ -516,19 +568,22 @@ suite('OnboardingScenarioService', () => {
 			id: 'guarded-tryout',
 			trigger: { kind: 'auto' },
 			presentation: { kind: presentation.kind, payload: undefined },
-			tryout: { title: 'Example', description: 'An explicitly launched example.' },
+			tryout: { title: 'Example', description: 'An explicitly launched example.' }
 		});
 		const { service } = createService();
 		service.start();
 		await timeout(0);
 		const outcome = await service.runScenario('guarded-tryout');
 
-		assert.deepStrictEqual({ runs: presentation.runs, outcome, shown: service.hasBeenShown('guarded-tryout'), nudge: service.shouldShowNudge('guarded-tryout') }, {
-			runs: [],
-			outcome: OnboardingOutcome.Aborted,
-			shown: false,
-			nudge: false,
-		});
+		assert.deepStrictEqual(
+			{ runs: presentation.runs, outcome, shown: service.hasBeenShown('guarded-tryout'), nudge: service.shouldShowNudge('guarded-tryout') },
+			{
+				runs: [],
+				outcome: OnboardingOutcome.Aborted,
+				shown: false,
+				nudge: false
+			}
+		);
 	});
 
 	test('runScenario runs manually even when disabled and already shown', async () => {
@@ -548,7 +603,9 @@ suite('OnboardingScenarioService', () => {
 
 	test('runScenario joins an in-flight run instead of starting a second one', async () => {
 		let release!: () => void;
-		const gate = new Promise<void>(resolve => { release = resolve; });
+		const gate = new Promise<void>(resolve => {
+			release = resolve;
+		});
 		const kind = uniqueKind();
 		const runs: string[] = [];
 		const presentation: IOnboardingPresentation = {
@@ -579,7 +636,9 @@ suite('OnboardingScenarioService', () => {
 
 	test('isPresenting is true while a scenario is queued or running', async () => {
 		let release!: () => void;
-		const gate = new Promise<void>(resolve => { release = resolve; });
+		const gate = new Promise<void>(resolve => {
+			release = resolve;
+		});
 		const kind = uniqueKind();
 		registerPresentation({
 			kind,
@@ -611,9 +670,14 @@ suite('OnboardingScenarioService', () => {
 
 		const outcome = await service.runScenario('cancelled', CancellationToken.Cancelled);
 
-		assert.deepStrictEqual({ outcome, runs: presentation.runs, shown: service.hasBeenShown('cancelled') }, {
-			outcome: OnboardingOutcome.Aborted, runs: [], shown: false,
-		});
+		assert.deepStrictEqual(
+			{ outcome, runs: presentation.runs, shown: service.hasBeenShown('cancelled') },
+			{
+				outcome: OnboardingOutcome.Aborted,
+				runs: [],
+				shown: false
+			}
+		);
 	});
 
 	test('runScenario cancels a window-queued presentation without affecting its current occupant', async () => {
@@ -625,7 +689,9 @@ suite('OnboardingScenarioService', () => {
 		const occupant = runWithOnboardingPresentation(mainWindow, CancellationToken.None, () => finish.p);
 		const cancellation = disposables.add(new CancellationTokenSource());
 		let outcome: OnboardingOutcome | undefined;
-		const waiting = service.runScenario('waiting', cancellation.token).then(result => { outcome = result; });
+		const waiting = service.runScenario('waiting', cancellation.token).then(result => {
+			outcome = result;
+		});
 		await timeout(0);
 		cancellation.cancel();
 		await timeout(0);
@@ -634,10 +700,13 @@ suite('OnboardingScenarioService', () => {
 		await Promise.all([occupant, waiting]);
 		await service.runScenario('waiting');
 
-		assert.deepStrictEqual({ beforeRelease, runs: presentation.runs }, {
-			beforeRelease: { outcome: OnboardingOutcome.Aborted, runs: [], shown: false },
-			runs: ['waiting'],
-		});
+		assert.deepStrictEqual(
+			{ beforeRelease, runs: presentation.runs },
+			{
+				beforeRelease: { outcome: OnboardingOutcome.Aborted, runs: [], shown: false },
+				runs: ['waiting']
+			}
+		);
 	});
 
 	test('runScenario aborts an active run and waits for cleanup before resolving joined callers', async () => {
@@ -658,12 +727,15 @@ suite('OnboardingScenarioService', () => {
 				} finally {
 					store.dispose();
 				}
-			},
+			}
 		});
 		registerScenario({ id: 'active-cancellation', trigger: { kind: 'command', commandId: 'noop' }, presentation: { kind, payload: undefined } });
 		const { service } = createService();
 		const cancellation = disposables.add(new CancellationTokenSource());
-		const running = service.runScenario('active-cancellation', cancellation.token).then(outcome => { events.push('resolved'); return outcome; });
+		const running = service.runScenario('active-cancellation', cancellation.token).then(outcome => {
+			events.push('resolved');
+			return outcome;
+		});
 		await started.p;
 		const joined = service.runScenario('active-cancellation');
 		cancellation.cancel();
@@ -672,11 +744,14 @@ suite('OnboardingScenarioService', () => {
 		finish.complete();
 		const outcomes = await Promise.all([running, joined]);
 
-		assert.deepStrictEqual({ duringCleanup, events, outcomes }, {
-			duringCleanup: ['abort'],
-			events: ['abort', 'cleanup', 'resolved'],
-			outcomes: [OnboardingOutcome.Aborted, OnboardingOutcome.Aborted],
-		});
+		assert.deepStrictEqual(
+			{ duringCleanup, events, outcomes },
+			{
+				duringCleanup: ['abort'],
+				events: ['abort', 'cleanup', 'resolved'],
+				outcomes: [OnboardingOutcome.Aborted, OnboardingOutcome.Aborted]
+			}
+		);
 	});
 
 	for (const developerMode of [false, true]) {
@@ -689,11 +764,11 @@ suite('OnboardingScenarioService', () => {
 					id,
 					seenKey: id === 'reset-unrelated' ? undefined : 'reset-shared',
 					trigger: { kind: 'command', commandId: 'noop' },
-					presentation: { kind: presentation.kind, payload: undefined },
+					presentation: { kind: presentation.kind, payload: undefined }
 				});
 			}
 			const { service } = createService({
-				[ONBOARDING_DEVELOPER_MODE_CONFIG]: Object.fromEntries(ids.map(id => [id, developerMode])),
+				[ONBOARDING_DEVELOPER_MODE_CONFIG]: Object.fromEntries(ids.map(id => [id, developerMode]))
 			});
 			await service.runScenario('reset-first');
 			await service.runScenario('reset-unrelated');
@@ -733,7 +808,10 @@ suite('OnboardingScenarioService', () => {
 		await timeout(0);
 
 		// One event for the shown tour; none for the degenerate run that rendered nothing.
-		assert.deepStrictEqual(telemetry.events.map(event => event.name), ['onboarding.scenarioOutcome']);
+		assert.deepStrictEqual(
+			telemetry.events.map(event => event.name),
+			['onboarding.scenarioOutcome']
+		);
 	});
 
 	test('emits one shown event only after a presentation renders with its experiment assignment', async () => {
@@ -750,27 +828,33 @@ suite('OnboardingScenarioService', () => {
 			{},
 			new FakeAssignmentService({
 				'onb.newSessionViewV2.show': true,
-				'onb.newSessionViewV2.id': 'onb-new-btn-treat2',
+				'onb.newSessionViewV2.id': 'onb-new-btn-treat2'
 			}),
 			undefined,
-			telemetry as unknown as ITelemetryService,
+			telemetry as unknown as ITelemetryService
 		);
 
 		service.start();
 		await timeout(0);
 		await timeout(0);
 
-		assert.deepStrictEqual(telemetry.events.filter(event => event.name === 'onboarding.scenarioShown'), [
-			{
-				name: 'onboarding.scenarioShown',
-				data: {
-					scenarioId: 'sessions.onboarding.newSessionViewV2',
-					experimentActive: true,
-					experimentAssignmentContextId: 'onb-new-btn-treat2',
-				},
-			},
-		]);
-		assert.deepStrictEqual(telemetry.events.map(event => event.name), ['onboarding.scenarioShown', 'onboarding.scenarioOutcome']);
+		assert.deepStrictEqual(
+			telemetry.events.filter(event => event.name === 'onboarding.scenarioShown'),
+			[
+				{
+					name: 'onboarding.scenarioShown',
+					data: {
+						scenarioId: 'sessions.onboarding.newSessionViewV2',
+						experimentActive: true,
+						experimentAssignmentContextId: 'onb-new-btn-treat2'
+					}
+				}
+			]
+		);
+		assert.deepStrictEqual(
+			telemetry.events.map(event => event.name),
+			['onboarding.scenarioShown', 'onboarding.scenarioOutcome']
+		);
 	});
 
 	test('experiment-driven scenario does not run unless both treatment flags are set', async () => {
@@ -814,11 +898,14 @@ suite('OnboardingScenarioService', () => {
 		assignment.refetch({ 'exp.show': false, 'exp.id': 'onb-other' });
 		await timeout(0);
 
-		assert.deepStrictEqual({ runsAtStartup, runsAfterRefetch, reads: assignment.reads }, {
-			runsAtStartup: [],
-			runsAfterRefetch: ['exp-refetch'],
-			reads: ['exp.show', 'exp.id', 'exp.show', 'exp.id'],
-		});
+		assert.deepStrictEqual(
+			{ runsAtStartup, runsAfterRefetch, reads: assignment.reads },
+			{
+				runsAtStartup: [],
+				runsAfterRefetch: ['exp-refetch'],
+				reads: ['exp.show', 'exp.id', 'exp.show', 'exp.id']
+			}
+		);
 	});
 
 	test('a refetch during an unresolved read reads the experiment flags again once that read settles', async () => {
@@ -843,11 +930,14 @@ suite('OnboardingScenarioService', () => {
 		await timeout(0);
 		await timeout(0);
 
-		assert.deepStrictEqual({ readsWhileInFlight, reads: assignment.reads, runs: presentation.runs }, {
-			readsWhileInFlight: ['exp.show', 'exp.id'],
-			reads: ['exp.show', 'exp.id', 'exp.show', 'exp.id'],
-			runs: ['exp-inflight'],
-		});
+		assert.deepStrictEqual(
+			{ readsWhileInFlight, reads: assignment.reads, runs: presentation.runs },
+			{
+				readsWhileInFlight: ['exp.show', 'exp.id'],
+				reads: ['exp.show', 'exp.id', 'exp.show', 'exp.id'],
+				runs: ['exp-inflight']
+			}
+		);
 	});
 
 	for (const { name, treatments, developerMode, enabled, expected } of [
@@ -858,7 +948,7 @@ suite('OnboardingScenarioService', () => {
 		{ name: 'treatment', treatments: { 'exp.show': true, 'exp.id': 'onb-nudge' }, developerMode: false, enabled: true, expected: true },
 		{ name: 'developer preview', treatments: {}, developerMode: true, enabled: true, expected: true },
 		{ name: 'disabled treatment', treatments: { 'exp.show': true, 'exp.id': 'onb-nudge' }, developerMode: false, enabled: false, expected: false },
-		{ name: 'disabled developer preview', treatments: {}, developerMode: true, enabled: false, expected: false },
+		{ name: 'disabled developer preview', treatments: {}, developerMode: true, enabled: false, expected: false }
 	]) {
 		test(`pre-tour nudge respects ${name}`, async () => {
 			const presentation = new RecordingPresentation(uniqueKind());
@@ -875,12 +965,15 @@ suite('OnboardingScenarioService', () => {
 				id: 'nudge',
 				experiment: { behaviorFlag: 'exp.show', assignmentContextIdFlag: 'exp.id' },
 				trigger: { kind: 'observable', signal: observableValue('trigger', false) },
-				presentation: { kind: presentation.kind, payload: undefined },
+				presentation: { kind: presentation.kind, payload: undefined }
 			});
-			const { service } = createService({
-				[ONBOARDING_ENABLED_CONFIG]: enabled,
-				[ONBOARDING_DEVELOPER_MODE_CONFIG]: { nudge: developerMode },
-			}, assignment);
+			const { service } = createService(
+				{
+					[ONBOARDING_ENABLED_CONFIG]: enabled,
+					[ONBOARDING_DEVELOPER_MODE_CONFIG]: { nudge: developerMode }
+				},
+				assignment
+			);
 
 			service.start();
 			const beforeResolution = service.shouldShowNudge('nudge');
@@ -888,57 +981,65 @@ suite('OnboardingScenarioService', () => {
 			const excludedBeforeNudge = assignment.isExcluded('onb-nudge:12345');
 			const showNudge = service.shouldShowNudge('nudge');
 
-			assert.deepStrictEqual({
-				beforeResolution,
-				excludedBeforeNudge,
-				showNudge,
-				excludedAfterNudge: assignment.isExcluded('onb-nudge:12345'),
-				shown: service.hasBeenShown('nudge'),
-				runs: presentation.runs,
-			}, {
-				beforeResolution: developerMode && enabled,
-				excludedBeforeNudge: true,
-				showNudge: expected,
-				excludedAfterNudge: !(enabled && !developerMode && typeof flags['exp.show'] === 'boolean' && flags['exp.id']),
-				shown: false,
-				runs: [],
-			});
+			assert.deepStrictEqual(
+				{
+					beforeResolution,
+					excludedBeforeNudge,
+					showNudge,
+					excludedAfterNudge: assignment.isExcluded('onb-nudge:12345'),
+					shown: service.hasBeenShown('nudge'),
+					runs: presentation.runs
+				},
+				{
+					beforeResolution: developerMode && enabled,
+					excludedBeforeNudge: true,
+					showNudge: expected,
+					excludedAfterNudge: !(enabled && !developerMode && typeof flags['exp.show'] === 'boolean' && flags['exp.id']),
+					shown: false,
+					runs: []
+				}
+			);
 		});
 	}
 
 	for (const behavior of [false, true]) {
 		test(`pre-tour nudge re-evaluates when delayed assignments resolve (${behavior})`, async () => {
 			const resolved = new DeferredPromise<void>();
-			const assignment = new class extends FakeAssignmentService {
+			const assignment = new (class extends FakeAssignmentService {
 				override async getTreatment<T extends string | number | boolean>(name: string): Promise<T | undefined> {
 					await resolved.p;
 					return super.getTreatment<T>(name);
 				}
-			}({ 'exp.show': behavior, 'exp.id': 'onb-delayed' });
+			})({ 'exp.show': behavior, 'exp.id': 'onb-delayed' });
 			registerScenario({
 				id: 'delayed-nudge',
 				experiment: { behaviorFlag: 'exp.show', assignmentContextIdFlag: 'exp.id' },
 				trigger: { kind: 'observable', signal: observableValue('trigger', false) },
-				presentation: { kind: uniqueKind(), payload: undefined },
+				presentation: { kind: uniqueKind(), payload: undefined }
 			});
 			const { service } = createService({}, assignment);
 			service.start();
 			const eligibility: boolean[] = [];
-			disposables.add(autorun(reader => {
-				eligibility.push(service.shouldShowNudge('delayed-nudge', reader));
-			}));
+			disposables.add(
+				autorun(reader => {
+					eligibility.push(service.shouldShowNudge('delayed-nudge', reader));
+				})
+			);
 			await resolved.complete();
 			await timeout(0);
 
-			assert.deepStrictEqual({
-				eligibility,
-				excluded: assignment.isExcluded('onb-delayed:12345'),
-				shown: service.hasBeenShown('delayed-nudge'),
-			}, {
-				eligibility: [false, behavior],
-				excluded: false,
-				shown: false,
-			});
+			assert.deepStrictEqual(
+				{
+					eligibility,
+					excluded: assignment.isExcluded('onb-delayed:12345'),
+					shown: service.hasBeenShown('delayed-nudge')
+				},
+				{
+					eligibility: [false, behavior],
+					excluded: false,
+					shown: false
+				}
+			);
 		});
 	}
 
@@ -949,7 +1050,7 @@ suite('OnboardingScenarioService', () => {
 			id: 'nudge',
 			when: ContextKeyExpr.has('nudgeReady'),
 			trigger: { kind: 'observable', signal: observableValue('trigger', false) },
-			presentation: { kind: presentation.kind, payload: undefined },
+			presentation: { kind: presentation.kind, payload: undefined }
 		});
 		const { service, contextKeyService, config } = createService();
 		const ready = contextKeyService.createKey<boolean>('nudgeReady', false);
@@ -960,11 +1061,20 @@ suite('OnboardingScenarioService', () => {
 		const disabled = service.shouldShowNudge('nudge');
 		await config.setUserConfiguration(ONBOARDING_ENABLED_CONFIG, true);
 		await service.runScenario('nudge');
-		assert.deepStrictEqual({
-			contextBlocked, eligible, disabled, alreadyShown: service.shouldShowNudge('nudge'),
-		}, {
-			contextBlocked: false, eligible: true, disabled: false, alreadyShown: false,
-		});
+		assert.deepStrictEqual(
+			{
+				contextBlocked,
+				eligible,
+				disabled,
+				alreadyShown: service.shouldShowNudge('nudge')
+			},
+			{
+				contextBlocked: false,
+				eligible: true,
+				disabled: false,
+				alreadyShown: false
+			}
+		);
 	});
 
 	test('an assignment-context id without the reserved prefix is rejected as inactive', async () => {
@@ -989,7 +1099,12 @@ suite('OnboardingScenarioService', () => {
 			await timeout(0);
 
 			assert.deepStrictEqual(
-				{ runs: presentation.runs, shown: service.hasBeenShown('exp-badid'), nudge: service.shouldShowNudge('exp-badid'), reported: errors.length === 1 },
+				{
+					runs: presentation.runs,
+					shown: service.hasBeenShown('exp-badid'),
+					nudge: service.shouldShowNudge('exp-badid'),
+					reported: errors.length === 1
+				},
 				{ runs: [], shown: false, nudge: false, reported: true }
 			);
 		} finally {
@@ -1081,10 +1196,7 @@ suite('OnboardingScenarioService', () => {
 
 		// The tour is shown, but since the experiment is not active no telemetry gate is
 		// opened (there is no assignment-context id to flow).
-		assert.deepStrictEqual(
-			{ runs: presentation.runs, excluded: assignment.isExcluded('onb-tour-q3') },
-			{ runs: ['exp-dev-inactive'], excluded: true }
-		);
+		assert.deepStrictEqual({ runs: presentation.runs, excluded: assignment.isExcluded('onb-tour-q3') }, { runs: ['exp-dev-inactive'], excluded: true });
 	});
 
 	test('developer mode shows the tour even when the user is in the control arm', async () => {
@@ -1106,10 +1218,7 @@ suite('OnboardingScenarioService', () => {
 		// Developer mode shows the tour unconditionally and never opens the telemetry
 		// gate, so the assignment-context id stays excluded even though the user is in
 		// the (active) control arm — a local preview can't affect the scorecard.
-		assert.deepStrictEqual(
-			{ runs: presentation.runs, excluded: assignment.isExcluded('onb-tour-q3') },
-			{ runs: ['exp-dev-control'], excluded: true }
-		);
+		assert.deepStrictEqual({ runs: presentation.runs, excluded: assignment.isExcluded('onb-tour-q3') }, { runs: ['exp-dev-control'], excluded: true });
 	});
 
 	test('an opened gate persists so the id keeps flowing after a reload', async () => {
@@ -1144,12 +1253,14 @@ suite('OnboardingScenarioService', () => {
 		const kind = presentation.kind;
 
 		// Experiment 1: treatment. The user sees the tour and is marked shown.
-		disposables.add(onboardingScenarioRegistry.register({
-			id: 'tour',
-			experiment: { behaviorFlag: 'exp.show', assignmentContextIdFlag: 'exp.id' },
-			trigger: { kind: 'auto' },
-			presentation: { kind, payload: undefined }
-		}));
+		disposables.add(
+			onboardingScenarioRegistry.register({
+				id: 'tour',
+				experiment: { behaviorFlag: 'exp.show', assignmentContextIdFlag: 'exp.id' },
+				trigger: { kind: 'auto' },
+				presentation: { kind, payload: undefined }
+			})
+		);
 		const first = createService({}, new FakeAssignmentService({ 'exp.show': true, 'exp.id': 'onb-tour-2026q3' }), storage);
 		first.service.start();
 		await timeout(0);
@@ -1197,7 +1308,18 @@ suite('OnboardingScenarioService', () => {
 		const config = new TestConfigurationService();
 		const contextKeyService = store.add(new ContextKeyService(config));
 		const lifecycle = store.add(new TestLifecycleService());
-		const service = store.add(new OnboardingScenarioService(storage, contextKeyService, config as unknown as IConfigurationService, lifecycle, new NullWorkbenchAssignmentService(), NullTelemetryService as unknown as ITelemetryService, dialogService, quickInputService));
+		const service = store.add(
+			new OnboardingScenarioService(
+				storage,
+				contextKeyService,
+				config as unknown as IConfigurationService,
+				lifecycle,
+				new NullWorkbenchAssignmentService(),
+				NullTelemetryService as unknown as ITelemetryService,
+				dialogService,
+				quickInputService
+			)
+		);
 		service.start();
 		store.dispose();
 		assert.ok(true);

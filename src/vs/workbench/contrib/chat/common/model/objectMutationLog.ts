@@ -16,9 +16,7 @@ function prefixError(e: Error, prefix: string): void {
 	e.message = prefix + e.message;
 	if (e.stack) {
 		const nlIdx = e.stack.indexOf('\n');
-		e.stack = nlIdx !== -1
-			? `${e.name}: ${e.message}${e.stack.slice(nlIdx)}`
-			: `${e.name}: ${e.message}`;
+		e.stack = nlIdx !== -1 ? `${e.name}: ${e.message}${e.stack.slice(nlIdx)}` : `${e.name}: ${e.message}`;
 	}
 }
 
@@ -41,7 +39,7 @@ const enum TransformKind {
 	Key,
 	Primitive,
 	Array,
-	Object,
+	Object
 }
 
 /** Schema entries sorted with key properties first */
@@ -76,13 +74,10 @@ export interface TransformObject<TFrom, TTo> extends TransformBase<TFrom, TTo> {
 	sealed?(obj: TTo, wasSerialized: boolean): boolean;
 }
 
-export type Transform<TFrom, TTo> =
-	| TransformValue<TFrom, TTo>
-	| TransformArray<TFrom, TTo>
-	| TransformObject<TFrom, TTo>;
+export type Transform<TFrom, TTo> = TransformValue<TFrom, TTo> | TransformArray<TFrom, TTo> | TransformObject<TFrom, TTo>;
 
 export type Schema<TFrom, TTo> = {
-	[K in keyof Required<TTo>]: Transform<TFrom, TTo[K]>
+	[K in keyof Required<TTo>]: Transform<TFrom, TTo[K]>;
 };
 
 /**
@@ -93,7 +88,7 @@ export function key<T, R = T>(comparator?: (a: R, b: R) => boolean): TransformVa
 	return {
 		kind: TransformKind.Key,
 		extract: (from: T) => from as unknown as R,
-		equals: comparator ?? ((a, b) => a === b),
+		equals: comparator ?? ((a, b) => a === b)
 	};
 }
 
@@ -115,7 +110,7 @@ export function value<T, R>(comparator?: (a: R, b: R) => boolean): TransformValu
 
 			return value;
 		},
-		equals: comparator ?? ((a, b) => a === b),
+		equals: comparator ?? ((a, b) => a === b)
 	};
 }
 
@@ -124,13 +119,14 @@ export function array<T, R>(schema: TransformObject<T, R> | TransformValue<T, R>
 	return {
 		kind: TransformKind.Array,
 		itemSchema: schema,
-		extract: from => from?.map((item, i) => {
-			try {
-				return schema.extract(item);
-			} catch (e) {
-				rethrowWithPathSegment(e, i);
-			}
-		}),
+		extract: from =>
+			from?.map((item, i) => {
+				try {
+					return schema.extract(item);
+				} catch (e) {
+					rethrowWithPathSegment(e, i);
+				}
+			})
 	};
 }
 
@@ -165,7 +161,7 @@ export function object<T, R extends object>(schema: Schema<T, R>, options?: Obje
 				}
 			}
 			return result as R;
-		},
+		}
 	};
 }
 
@@ -176,7 +172,7 @@ export function object<T, R extends object>(schema: Schema<T, R>, options?: Obje
 export function t<T, O, R>(getter: (obj: T) => O, schema: Transform<O, R>): Transform<T, R> {
 	return {
 		...schema,
-		extract: (from: T) => schema.extract(getter(from)),
+		extract: (from: T) => schema.extract(getter(from))
 	};
 }
 
@@ -187,10 +183,9 @@ export function v<T, R>(getter: (obj: T) => R, comparator?: (a: R, b: R) => bool
 	const inner = value(comparator!);
 	return {
 		...inner,
-		extract: (from: T) => inner.extract(getter(from)),
+		extract: (from: T) => inner.extract(getter(from))
 	};
 }
-
 
 const enum EntryKind {
 	/** Initial complete object state, valid only as the first entry */
@@ -200,7 +195,7 @@ const enum EntryKind {
 	/** Array push/splice. */
 	Push = 2,
 	/** Delete a property */
-	Delete = 3,
+	Delete = 3
 }
 
 type ObjectPath = (string | number)[];
@@ -312,8 +307,8 @@ export class ObjectMutationLog<TFrom, TTo> {
 
 	constructor(
 		private readonly _transform: Transform<TFrom, TTo>,
-		private readonly _compactAfterEntries = 512,
-	) { }
+		private readonly _compactAfterEntries = 512
+	) {}
 
 	/**
 	 * Creates an initial log file from the given object.
@@ -321,7 +316,6 @@ export class ObjectMutationLog<TFrom, TTo> {
 	createInitial(current: TFrom): VSBuffer {
 		return this.createInitialFromSerialized(this._transform.extract(current));
 	}
-
 
 	/**
 	 * Creates an initial log file from the serialized object.
@@ -426,7 +420,7 @@ export class ObjectMutationLog<TFrom, TTo> {
 			this._diff(this._transform, path, this._previous, currentValue, entries);
 		} catch (e) {
 			if (e instanceof Error) {
-				const pathStr = path.map(s => typeof s === 'number' ? `[${s}]` : `.${s}`).join('') || '<root>';
+				const pathStr = path.map(s => (typeof s === 'number' ? `[${s}]` : `.${s}`)).join('') || '<root>';
 				prefixError(e, `error diffing at ${pathStr}: `);
 			}
 			throw e;
@@ -487,7 +481,7 @@ export class ObjectMutationLog<TFrom, TTo> {
 		}
 
 		const arrayKey = path[path.length - 1];
-		const arr = current[arrayKey] as unknown[] || [];
+		const arr = (current[arrayKey] as unknown[]) || [];
 
 		if (startIndex !== undefined) {
 			arr.length = startIndex;
@@ -500,13 +494,7 @@ export class ObjectMutationLog<TFrom, TTo> {
 		current[arrayKey] = arr;
 	}
 
-	private _diff<T, R>(
-		transform: Transform<T, R>,
-		path: ObjectPath,
-		prev: R,
-		curr: R,
-		entries: Entry[]
-	): void {
+	private _diff<T, R>(transform: Transform<T, R>, path: ObjectPath, prev: R, curr: R, entries: Entry[]): void {
 		if (transform.kind === TransformKind.Key || transform.kind === TransformKind.Primitive) {
 			// Simple value change - copy path since we're storing it
 			if (!transform.equals(prev, curr)) {
@@ -525,7 +513,14 @@ export class ObjectMutationLog<TFrom, TTo> {
 		} else if (transform.kind === TransformKind.Array) {
 			this._diffArray(transform, path, prev as unknown[], curr as unknown[], entries);
 		} else if (transform.kind === TransformKind.Object) {
-			this._diffObject(transform.children, path, prev, curr, entries, transform.sealed as ((obj: unknown, wasSerialized: boolean) => boolean) | undefined);
+			this._diffObject(
+				transform.children,
+				path,
+				prev,
+				curr,
+				entries,
+				transform.sealed as ((obj: unknown, wasSerialized: boolean) => boolean) | undefined
+			);
 		} else {
 			throw new Error(`Unknown transform kind ${JSON.stringify(transform)}`);
 		}
@@ -537,7 +532,7 @@ export class ObjectMutationLog<TFrom, TTo> {
 		prev: unknown,
 		curr: unknown,
 		entries: Entry[],
-		sealed?: (obj: unknown, wasSerialized: boolean) => boolean,
+		sealed?: (obj: unknown, wasSerialized: boolean) => boolean
 	): void {
 		const prevObj = prev as Record<string, unknown> | undefined;
 		const currObj = curr as Record<string, unknown>;

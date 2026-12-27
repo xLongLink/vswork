@@ -12,7 +12,12 @@ import { AgentNetworkDomainSettingId } from '../../../../../../platform/networkF
 import { IEditorService } from '../../../../../services/editor/common/editorService.js';
 import { IBrowserViewWorkbenchService } from '../../../common/browserView.js';
 import { BrowserEditorInput } from '../../../common/browserEditorInput.js';
-import { errorResult, getBrowserPagesContext, formatBrowserEditorList, invokeFunctionResultToToolResult } from '../../../electron-browser/tools/browserToolHelpers.js';
+import {
+	errorResult,
+	getBrowserPagesContext,
+	formatBrowserEditorList,
+	invokeFunctionResultToToolResult
+} from '../../../electron-browser/tools/browserToolHelpers.js';
 
 suite('browserToolHelpers - failure reporting', () => {
 	ensureNoDisposablesAreLeakedInTestSuite();
@@ -52,32 +57,47 @@ suite('browserToolHelpers - failure reporting', () => {
 		const result = errorResult('');
 
 		assert.ok(result.toolResultError, 'an empty error message is still a failure');
-		assert.ok(result.content.some(part => part.kind === 'text' && part.value), 'the model needs a non-empty reason');
+		assert.ok(
+			result.content.some(part => part.kind === 'text' && part.value),
+			'the model needs a non-empty reason'
+		);
 	});
 
 	test('browser context explains active network filtering', () => {
 		const editorService = upcastPartial<IEditorService>({
 			activeEditor: undefined,
-			visibleEditors: [],
+			visibleEditors: []
 		});
 		const browserViewService = upcastPartial<IBrowserViewWorkbenchService>({
-			getContextualBrowserViews: () => new Map(),
+			getContextualBrowserViews: () => new Map()
 		});
 
-		const enabled = getBrowserPagesContext(editorService, browserViewService, upcastPartial<IAgentNetworkFilterService>({
-			isEnabled: () => true,
-		}));
-		const disabled = getBrowserPagesContext(editorService, browserViewService, upcastPartial<IAgentNetworkFilterService>({
-			isEnabled: () => false,
-		}));
+		const enabled = getBrowserPagesContext(
+			editorService,
+			browserViewService,
+			upcastPartial<IAgentNetworkFilterService>({
+				isEnabled: () => true
+			})
+		);
+		const disabled = getBrowserPagesContext(
+			editorService,
+			browserViewService,
+			upcastPartial<IAgentNetworkFilterService>({
+				isEnabled: () => false
+			})
+		);
 
-		assert.deepStrictEqual({
-			enabled,
-			disabled,
-		}, {
-			enabled: 'No browser pages are currently shared with you.\n\nNetwork domain policy is active. Blocked requests may fail with `net::ERR_BLOCKED_BY_CLIENT`.',
-			disabled: undefined,
-		});
+		assert.deepStrictEqual(
+			{
+				enabled,
+				disabled
+			},
+			{
+				enabled:
+					'No browser pages are currently shared with you.\n\nNetwork domain policy is active. Blocked requests may fail with `net::ERR_BLOCKED_BY_CLIENT`.',
+				disabled: undefined
+			}
+		);
 	});
 });
 
@@ -96,16 +116,18 @@ suite('BrowserToolHelpers', () => {
 			'http://[::1]:3000/private',
 			'http://[::ffff:127.0.0.1]:3000/private',
 			'https://evil.com%2fx/',
-			'https://evil.com%5c/',
+			'https://evil.com%5c/'
 		];
-		const editors = urls.map((url, index) => upcastPartial<BrowserEditorInput>({
-			id: `page-${index}`,
-			title: 'Private page',
-			url,
-		}));
+		const editors = urls.map((url, index) =>
+			upcastPartial<BrowserEditorInput>({
+				id: `page-${index}`,
+				title: 'Private page',
+				url
+			})
+		);
 		const editorService = upcastPartial<IEditorService>({
 			activeEditor: undefined,
-			visibleEditors: [],
+			visibleEditors: []
 		});
 
 		assert.strictEqual(

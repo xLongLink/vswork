@@ -15,13 +15,16 @@ export const CHAT_SUBAGENT_RESOURCE_QUERY_PARAM = 'subagentChatResource';
 
 /** Removes workbench chat selectors without rewriting the session's authority or other query fields. */
 export function getAgentHostSessionResource(resource: URI): URI {
-	const query = resource.query.split('&').filter(part => !part.startsWith(`${CHAT_SUBAGENT_RESOURCE_QUERY_PARAM}=`)).join('&');
+	const query = resource.query
+		.split('&')
+		.filter(part => !part.startsWith(`${CHAT_SUBAGENT_RESOURCE_QUERY_PARAM}=`))
+		.join('&');
 	return resource.with({ query, fragment: '' });
 }
 
 /** Unmarked conforming hosts use AHP addressing; only a positively identified older native host needs legacy creation. */
 export function newAgentHostSessionUri(provider: string, id: string, host: InitializeResult | undefined, root?: RootState): URI {
-	const legacyNativeHost = !host || isNativeAgentHost(host, root) && !supportsAgentHostSessionUris(host);
+	const legacyNativeHost = !host || (isNativeAgentHost(host, root) && !supportsAgentHostSessionUris(host));
 	return AgentSession.uri(legacyNativeHost ? provider : 'ahp-session', id);
 }
 
@@ -32,6 +35,7 @@ export function newAgentHostSessionUri(provider: string, id: string, host: Initi
  * (which may predate opaque chats and ignore the advertised default).
  */
 export function newAgentHostChatUri(session: string, advertisedDefaultChat: string | undefined, host: InitializeResult | undefined, root?: RootState): string {
-	const format: ChatUriFormat = host && (supportsAgentHostChatUris(host) || !isNativeAgentHost(host, root)) ? chatUriFormatOf(advertisedDefaultChat) : 'shaped';
+	const format: ChatUriFormat =
+		host && (supportsAgentHostChatUris(host) || !isNativeAgentHost(host, root)) ? chatUriFormatOf(advertisedDefaultChat) : 'shaped';
 	return mintPeerChatUri(format, session);
 }

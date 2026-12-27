@@ -25,8 +25,15 @@ import { IListService } from '../../../../platform/list/browser/listService.js';
 import { IEditorGroupsService } from '../../../services/editor/common/editorGroupsService.js';
 
 const REVEAL_IN_OS_COMMAND_ID = 'revealFileInOS';
-const REVEAL_IN_OS_LABEL = isWindows ? nls.localize2('revealInWindows', "Reveal in File Explorer") : isMacintosh ? nls.localize2('revealInMac', "Reveal in Finder") : nls.localize2('openContainer', "Open Containing Folder");
-const REVEAL_IN_OS_WHEN_CONTEXT = ContextKeyExpr.or(ResourceContextKey.Scheme.isEqualTo(Schemas.file), ResourceContextKey.Scheme.isEqualTo(Schemas.vscodeUserData));
+const REVEAL_IN_OS_LABEL = isWindows
+	? nls.localize2('revealInWindows', 'Reveal in File Explorer')
+	: isMacintosh
+		? nls.localize2('revealInMac', 'Reveal in Finder')
+		: nls.localize2('openContainer', 'Open Containing Folder');
+const REVEAL_IN_OS_WHEN_CONTEXT = ContextKeyExpr.or(
+	ResourceContextKey.Scheme.isEqualTo(Schemas.file),
+	ResourceContextKey.Scheme.isEqualTo(Schemas.vscodeUserData)
+);
 
 KeybindingsRegistry.registerCommandAndKeybindingRule({
 	id: REVEAL_IN_OS_COMMAND_ID,
@@ -37,7 +44,13 @@ KeybindingsRegistry.registerCommandAndKeybindingRule({
 		primary: KeyMod.Shift | KeyMod.Alt | KeyCode.KeyR
 	},
 	handler: (accessor: ServicesAccessor, resource: URI | object) => {
-		const resources = getMultiSelectedResources(resource, accessor.get(IListService), accessor.get(IEditorService), accessor.get(IEditorGroupsService), accessor.get(IExplorerService));
+		const resources = getMultiSelectedResources(
+			resource,
+			accessor.get(IListService),
+			accessor.get(IEditorService),
+			accessor.get(IEditorGroupsService),
+			accessor.get(IExplorerService)
+		);
 		revealResourcesInOS(resources, accessor.get(INativeHostService), accessor.get(IWorkspaceContextService));
 	}
 });
@@ -73,10 +86,10 @@ MenuRegistry.appendMenuItem(MenuId.OpenEditorsContext, {
 	when: REVEAL_IN_OS_WHEN_CONTEXT
 });
 MenuRegistry.appendMenuItem(MenuId.OpenEditorsContextShare, {
-	title: nls.localize('miShare', "Share"),
+	title: nls.localize('miShare', 'Share'),
 	submenu: MenuId.MenubarShare,
 	group: 'share',
-	order: 3,
+	order: 3
 });
 
 // Menu registration - explorer
@@ -90,16 +103,24 @@ MenuRegistry.appendMenuItem(MenuId.ExplorerContext, {
 
 // Command Palette
 
-const category = nls.localize2('filesCategory', "File");
-appendToCommandPalette({
-	id: REVEAL_IN_OS_COMMAND_ID,
-	title: REVEAL_IN_OS_LABEL,
-	category: category
-}, REVEAL_IN_OS_WHEN_CONTEXT);
+const category = nls.localize2('filesCategory', 'File');
+appendToCommandPalette(
+	{
+		id: REVEAL_IN_OS_COMMAND_ID,
+		title: REVEAL_IN_OS_LABEL,
+		category: category
+	},
+	REVEAL_IN_OS_WHEN_CONTEXT
+);
 
 // Menu registration - chat resources
 
-for (const menuId of [MenuId.ChatAttachmentsContext, MenuId.ChatInlineResourceAnchorContext, MenuId.ChatInputResourceAttachmentContext, MenuId.ChatImageContext]) {
+for (const menuId of [
+	MenuId.ChatAttachmentsContext,
+	MenuId.ChatInlineResourceAnchorContext,
+	MenuId.ChatInputResourceAttachmentContext,
+	MenuId.ChatImageContext
+]) {
 	MenuRegistry.appendMenuItem(menuId, {
 		group: 'navigation',
 		order: 30,

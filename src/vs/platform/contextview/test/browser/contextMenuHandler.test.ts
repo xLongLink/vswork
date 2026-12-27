@@ -46,7 +46,7 @@ suite('ContextMenuHandler', () => {
 		[Infinity, undefined],
 		[-Infinity, undefined],
 		[0.5, undefined],
-		[3, undefined],
+		[3, undefined]
 	] as const) {
 		test(`normalizes HTML menu selection ${selection} to ${expected}`, () => {
 			const container = appendFixed($('div'));
@@ -55,14 +55,14 @@ suite('ContextMenuHandler', () => {
 					store.add(delegate.render(container));
 					delegate.focus?.();
 					return { close: () => delegate.onHide?.() };
-				},
+				}
 			});
 			const handler = new ContextMenuHandler(contextViewService, NullTelemetryService, new TestNotificationService(), new MockKeybindingService());
 			const actions = [store.add(new Action('first', 'First')), new Separator(), store.add(new Action('second', 'Second'))];
 			handler.showContextMenu({
 				getAnchor: () => container,
 				getActions: () => actions,
-				autoSelectItem: selection,
+				autoSelectItem: selection
 			});
 
 			assert.strictEqual(getActiveElement()?.closest('.action-item')?.textContent, expected);
@@ -75,7 +75,7 @@ suite('ContextMenuHandler', () => {
 			const previous = appendFixed($('input')) as HTMLInputElement;
 			previous.focus();
 			const delegates: IContextViewDelegate[] = [];
-			let close: () => void = () => { };
+			let close: () => void = () => {};
 			const contextViewService = upcastPartial<IContextViewService>({
 				showContextView: delegate => {
 					delegates.push(delegate);
@@ -84,14 +84,14 @@ suite('ContextMenuHandler', () => {
 					close = () => delegate.onHide?.();
 					return { close };
 				},
-				hideContextView: () => close(),
+				hideContextView: () => close()
 			});
 			const handler = new ContextMenuHandler(contextViewService, NullTelemetryService, new TestNotificationService(), new MockKeybindingService());
 			const actions = [store.add(new Action('first', 'First'))];
 			handler.showContextMenu({
 				getAnchor: () => container,
 				getActions: () => actions,
-				hostAsPopover,
+				hostAsPopover
 			});
 			const focusInMenu = container.contains(getActiveElement());
 			const hasBlock = !!container.querySelector('.context-view-block');
@@ -100,7 +100,7 @@ suite('ContextMenuHandler', () => {
 				hostAsPopover: delegates.map(d => d.hostAsPopover),
 				hasBlock,
 				focusInMenu,
-				focusReturned: getActiveElement() === previous,
+				focusReturned: getActiveElement() === previous
 			};
 		}
 
@@ -133,7 +133,6 @@ suite('ContextMenuHandler', () => {
 				});
 			}
 		});
-
 	});
 
 	test('shows the group titles of menu actions as headers and still selects the requested action', () => {
@@ -143,23 +142,30 @@ suite('ContextMenuHandler', () => {
 				store.add(delegate.render(container));
 				delegate.focus?.();
 				return { close: () => delegate.onHide?.() };
-			},
+			}
 		});
 		const handler = new ContextMenuHandler(contextViewService, NullTelemetryService, new TestNotificationService(), new MockKeybindingService());
-		const action = (id: string, title: string, groupTitle: string) => new MenuItemAction({ id, title }, undefined, { groupTitle }, undefined, undefined, new MockContextKeyService(), NullCommandService);
+		const action = (id: string, title: string, groupTitle: string) =>
+			new MenuItemAction({ id, title }, undefined, { groupTitle }, undefined, undefined, new MockContextKeyService(), NullCommandService);
 		const actions = [action('first', 'First', 'Recent'), new Separator(), action('second', 'Second', 'Discover More')];
 		handler.showContextMenu({
 			getAnchor: () => container,
 			getActions: () => actions,
-			autoSelectItem: 2,
+			autoSelectItem: 2
 		});
 
-		assert.deepStrictEqual({
-			rows: Array.from(container.querySelectorAll('.actions-container > .action-item'), row => row.querySelector('.menu-header-title')?.textContent ?? row.querySelector('.action-label')?.textContent),
-			focused: getActiveElement()?.closest('.action-item')?.textContent,
-		}, {
-			rows: ['Recent', 'First', 'Discover More', 'Second'],
-			focused: 'Second',
-		});
+		assert.deepStrictEqual(
+			{
+				rows: Array.from(
+					container.querySelectorAll('.actions-container > .action-item'),
+					row => row.querySelector('.menu-header-title')?.textContent ?? row.querySelector('.action-label')?.textContent
+				),
+				focused: getActiveElement()?.closest('.action-item')?.textContent
+			},
+			{
+				rows: ['Recent', 'First', 'Discover More', 'Second'],
+				focused: 'Second'
+			}
+		);
 	});
 });

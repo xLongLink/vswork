@@ -26,7 +26,6 @@ registerSingleton(IAiToolUsageService, AiToolUsageService, InstantiationType.Del
 const REPORT_URI = URI.from({ scheme: 'vscode-ai-tool-usage', path: '/AI Tool Usage Profile.md' });
 
 class AiToolUsageContribution extends Disposable implements IWorkbenchContribution, ITextModelContentProvider {
-
 	static readonly ID = 'workbench.contrib.aiToolUsage';
 
 	constructor(
@@ -34,36 +33,38 @@ class AiToolUsageContribution extends Disposable implements IWorkbenchContributi
 		@IAiToolUsageService private readonly _aiToolUsageService: IAiToolUsageService,
 		@ITextModelService textModelService: ITextModelService,
 		@IModelService private readonly _modelService: IModelService,
-		@ILanguageService private readonly _languageService: ILanguageService,
+		@ILanguageService private readonly _languageService: ILanguageService
 	) {
 		super();
 		this._register(textModelService.registerTextModelContentProvider(REPORT_URI.scheme, this));
 	}
 
 	async provideTextContent(resource: URI): Promise<ITextModel> {
-		const profile = this._aiToolUsageService.profile.get() ?? await this._aiToolUsageService.computeProfile(CancellationToken.None);
+		const profile = this._aiToolUsageService.profile.get() ?? (await this._aiToolUsageService.computeProfile(CancellationToken.None));
 		return this._modelService.createModel(renderAiToolUsageReport(profile), this._languageService.createById('markdown'), resource);
 	}
 }
 
 registerWorkbenchContribution2(AiToolUsageContribution.ID, AiToolUsageContribution, WorkbenchPhase.AfterRestored);
 
-registerAction2(class ShowAiToolUsageProfileAction extends Action2 {
-	constructor() {
-		super({
-			id: 'workbench.action.showAiToolUsageProfile',
-			title: localize2('showAiToolUsageProfile', "Show AI Tool Usage Profile"),
-			category: Categories.Developer,
-			f1: true,
-		});
-	}
+registerAction2(
+	class ShowAiToolUsageProfileAction extends Action2 {
+		constructor() {
+			super({
+				id: 'workbench.action.showAiToolUsageProfile',
+				title: localize2('showAiToolUsageProfile', 'Show AI Tool Usage Profile'),
+				category: Categories.Developer,
+				f1: true
+			});
+		}
 
-	async run(accessor: ServicesAccessor): Promise<void> {
-		const aiToolUsageService = accessor.get(IAiToolUsageService);
-		const modelService = accessor.get(IModelService);
-		const editorService = accessor.get(IEditorService);
-		const profile = await aiToolUsageService.computeProfile(CancellationToken.None);
-		modelService.getModel(REPORT_URI)?.setValue(renderAiToolUsageReport(profile));
-		await editorService.openEditor({ resource: REPORT_URI, options: { pinned: true } });
+		async run(accessor: ServicesAccessor): Promise<void> {
+			const aiToolUsageService = accessor.get(IAiToolUsageService);
+			const modelService = accessor.get(IModelService);
+			const editorService = accessor.get(IEditorService);
+			const profile = await aiToolUsageService.computeProfile(CancellationToken.None);
+			modelService.getModel(REPORT_URI)?.setValue(renderAiToolUsageReport(profile));
+			await editorService.openEditor({ resource: REPORT_URI, options: { pinned: true } });
+		}
 	}
-});
+);

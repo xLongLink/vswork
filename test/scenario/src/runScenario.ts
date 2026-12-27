@@ -22,17 +22,14 @@ function checkVideoTooling(): void {
 	if (!missing.length) {
 		return;
 	}
-	const install = process.platform === 'win32'
-		? 'winget install Gyan.FFmpeg'
-		: process.platform === 'darwin'
-			? 'brew install ffmpeg'
-			: 'sudo apt install ffmpeg';
+	const install =
+		process.platform === 'win32' ? 'winget install Gyan.FFmpeg' : process.platform === 'darwin' ? 'brew install ffmpeg' : 'sudo apt install ffmpeg';
 	console.warn(
 		`Warning: ${missing.join(' and ')} could not be found, so the recording will not be captioned with step titles.\n` +
-		`         The run still produces the raw video, screenshots, trace and report.\n` +
-		`         Install ffmpeg (${install}) and re-run. If it is already installed, a PATH change does not\n` +
-		`         reach an editor that was already running, so restart it or set FFMPEG_PATH and FFPROBE_PATH,\n` +
-		`         then annotate the finished run with: node test/scenario/out/renderEvidenceChapters.js <run-dir>`
+			`         The run still produces the raw video, screenshots, trace and report.\n` +
+			`         Install ffmpeg (${install}) and re-run. If it is already installed, a PATH change does not\n` +
+			`         reach an editor that was already running, so restart it or set FFMPEG_PATH and FFPROBE_PATH,\n` +
+			`         then annotate the finished run with: node test/scenario/out/renderEvidenceChapters.js <run-dir>`
 	);
 }
 
@@ -111,7 +108,10 @@ export interface Scenario {
 const DEFAULT_STEP_PAUSE_MS = 1000;
 
 class SkipStep extends Error {
-	constructor(reason: string, readonly needs?: StepBlocker) {
+	constructor(
+		reason: string,
+		readonly needs?: StepBlocker
+	) {
 		super(reason);
 	}
 }
@@ -187,7 +187,9 @@ export async function runScenario(scenario: Scenario): Promise<{ runPath: string
 				workbench: app.workbench,
 				code: app.code,
 				page: app.code.driver.currentPage,
-				skip: (reason: string, options?: { needs?: StepBlocker }) => { throw new SkipStep(reason, options?.needs); }
+				skip: (reason: string, options?: { needs?: StepBlocker }) => {
+					throw new SkipStep(reason, options?.needs);
+				}
 			};
 			try {
 				const details = await step.run(context);
@@ -230,9 +232,11 @@ export async function runScenario(scenario: Scenario): Promise<{ runPath: string
 	tryRenderChapters(runPath);
 	for (const blocker of blockers) {
 		const reason = blocker.reason.replace(/\s*\.\s*$/u, '');
-		console.log(blocker.needs === 'human'
-			? `Needs a person: ${blocker.id} ${blocker.title} - ${reason}.`
-			: `Needs harness support: ${blocker.id} ${blocker.title} - ${reason}. This is automatable, so report it as an enhancement to the skill.`);
+		console.log(
+			blocker.needs === 'human'
+				? `Needs a person: ${blocker.id} ${blocker.title} - ${reason}.`
+				: `Needs harness support: ${blocker.id} ${blocker.title} - ${reason}. This is automatable, so report it as an enhancement to the skill.`
+		);
 	}
 	return { runPath, outcome, blockers };
 }
@@ -254,7 +258,7 @@ if (require.main === module) {
 		// cleanup timer and Playwright's transport open.
 		process.exit(outcome === 'passed' ? 0 : 1);
 	})().catch(error => {
-		console.error(error instanceof Error ? error.stack ?? error.message : error);
+		console.error(error instanceof Error ? (error.stack ?? error.message) : error);
 		process.exit(1);
 	});
 }

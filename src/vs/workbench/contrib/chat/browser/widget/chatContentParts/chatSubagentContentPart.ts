@@ -21,7 +21,14 @@ import { ITelemetryService } from '../../../../../../platform/telemetry/common/t
 import { IInstantiationService } from '../../../../../../platform/instantiation/common/instantiation.js';
 import { IConfigurationService } from '../../../../../../platform/configuration/common/configuration.js';
 import { IMarkdownRenderer } from '../../../../../../platform/markdown/browser/markdownRenderer.js';
-import { getSubagentIsActive, IChatHookPart, IChatToolInvocation, IChatToolInvocationSerialized, isLegacyChatTerminalToolInvocationData, ToolConfirmKind } from '../../../common/chatService/chatService.js';
+import {
+	getSubagentIsActive,
+	IChatHookPart,
+	IChatToolInvocation,
+	IChatToolInvocationSerialized,
+	isLegacyChatTerminalToolInvocationData,
+	ToolConfirmKind
+} from '../../../common/chatService/chatService.js';
 import { IChatRendererContent, isResponseVM } from '../../../common/model/chatViewModel.js';
 import { IRunSubagentToolInputParams } from '../../../common/tools/builtinTools/runSubagentTool.js';
 import { ChatTreeItem } from '../../chat.js';
@@ -46,7 +53,7 @@ const subagentWorkingMessages = [
 	localize('chat.subagent.working.2', 'Preparing'),
 	localize('chat.subagent.working.3', 'Loading'),
 	localize('chat.subagent.working.4', 'Analyzing'),
-	localize('chat.subagent.working.5', 'Evaluating'),
+	localize('chat.subagent.working.5', 'Evaluating')
 ];
 
 /**
@@ -187,12 +194,28 @@ export class ChatSubagentContentPart extends ChatThinkingStyleContentPart implem
 	/**
 	 * Extracts subagent metadata from a tool invocation.
 	 */
-	private static extractSubagentInfo(toolInvocation: IChatToolInvocation | IChatToolInvocationSerialized): { description: string; isDefaultDescription: boolean; agentDisplayName: string | undefined; agentName: string | undefined; prompt: string | undefined; modelName: string | undefined; credits: number | undefined } {
-		const defaultDescription = localize('chat.subagent.defaultDescription', "Running subagent");
+	private static extractSubagentInfo(toolInvocation: IChatToolInvocation | IChatToolInvocationSerialized): {
+		description: string;
+		isDefaultDescription: boolean;
+		agentDisplayName: string | undefined;
+		agentName: string | undefined;
+		prompt: string | undefined;
+		modelName: string | undefined;
+		credits: number | undefined;
+	} {
+		const defaultDescription = localize('chat.subagent.defaultDescription', 'Running subagent');
 
 		// Only parent subagent tools contain the full subagent info
 		if (!ChatSubagentContentPart.isParentSubagentTool(toolInvocation)) {
-			return { description: defaultDescription, isDefaultDescription: true, agentDisplayName: undefined, agentName: undefined, prompt: undefined, modelName: undefined, credits: undefined };
+			return {
+				description: defaultDescription,
+				isDefaultDescription: true,
+				agentDisplayName: undefined,
+				agentName: undefined,
+				prompt: undefined,
+				modelName: undefined,
+				credits: undefined
+			};
 		}
 
 		// Check toolSpecificData first (works for both live and serialized)
@@ -205,16 +228,14 @@ export class ChatSubagentContentPart extends ChatThinkingStyleContentPart implem
 				agentName: toolInvocation.toolSpecificData.agentName,
 				prompt: toolInvocation.toolSpecificData.prompt,
 				modelName: toolInvocation.toolSpecificData.modelName,
-				credits: toolInvocation.toolSpecificData.credits,
+				credits: toolInvocation.toolSpecificData.credits
 			};
 		}
 
 		// Fallback to parameters for live invocations
 		if (toolInvocation.kind === 'toolInvocation') {
 			const state = toolInvocation.state.get();
-			const params = state.type !== IChatToolInvocation.StateKind.Streaming ?
-				state.parameters as IRunSubagentToolInputParams | undefined
-				: undefined;
+			const params = state.type !== IChatToolInvocation.StateKind.Streaming ? (state.parameters as IRunSubagentToolInputParams | undefined) : undefined;
 			const hasDescription = !!params?.description;
 			return {
 				description: params?.description ?? defaultDescription,
@@ -223,11 +244,19 @@ export class ChatSubagentContentPart extends ChatThinkingStyleContentPart implem
 				agentName: params?.agentName,
 				prompt: params?.prompt,
 				modelName: undefined,
-				credits: undefined,
+				credits: undefined
 			};
 		}
 
-		return { description: defaultDescription, isDefaultDescription: true, agentDisplayName: undefined, agentName: undefined, prompt: undefined, modelName: undefined, credits: undefined };
+		return {
+			description: defaultDescription,
+			isDefaultDescription: true,
+			agentDisplayName: undefined,
+			agentName: undefined,
+			prompt: undefined,
+			modelName: undefined,
+			credits: undefined
+		};
 	}
 
 	/** The subagent's own chat resource (URI string), when it runs as a distinct chat. */
@@ -260,9 +289,22 @@ export class ChatSubagentContentPart extends ChatThinkingStyleContentPart implem
 		const isPhase = this._isPhasePresentation();
 		const container = $('.chat-subagent-open-chat-toolbar');
 		this.headerContainer.appendChild(container);
-		this._openChatToolbar = this._register(this.instantiationService.createInstance(SubagentChatToolbar, container, isPhase
-			? (action, options) => this.instantiationService.createInstance(FusionPhasePillActionViewItem, undefined, action, { ...options, showElapsedOnly: true }, false)
-			: undefined));
+		this._openChatToolbar = this._register(
+			this.instantiationService.createInstance(
+				SubagentChatToolbar,
+				container,
+				isPhase
+					? (action, options) =>
+							this.instantiationService.createInstance(
+								FusionPhasePillActionViewItem,
+								undefined,
+								action,
+								{ ...options, showElapsedOnly: true },
+								false
+							)
+					: undefined
+			)
+		);
 		this._updateOpenChatOnlyMode();
 	}
 
@@ -285,13 +327,14 @@ export class ChatSubagentContentPart extends ChatThinkingStyleContentPart implem
 			const resolvedModel = response?.model.result?.metadata?.resolvedModel;
 			const parentResolvedModelId = typeof resolvedModel === 'string' ? resolvedModel : selectedModel?.metadata.id;
 			const activeTool = Array.from(this.activeToolPresentations.entries()).at(-1);
-			const displayedTool = this.currentRunningToolMessage && !this.currentRunningToolCallId
-				? { callId: undefined, label: this.currentRunningToolMessage, icon: this.currentRunningToolIcon, subagent: undefined }
-				: activeTool
-					? { callId: activeTool[0], ...activeTool[1] }
-					: this.subagentActivity !== 'markdown'
-						? this.mostRecentToolPresentation
-						: undefined;
+			const displayedTool =
+				this.currentRunningToolMessage && !this.currentRunningToolCallId
+					? { callId: undefined, label: this.currentRunningToolMessage, icon: this.currentRunningToolIcon, subagent: undefined }
+					: activeTool
+						? { callId: activeTool[0], ...activeTool[1] }
+						: this.subagentActivity !== 'markdown'
+							? this.mostRecentToolPresentation
+							: undefined;
 			const agentType = this.getAgentTypeLabel();
 			const commonContext = {
 				parentSessionResource: this.context.element.sessionResource.toString(),
@@ -311,7 +354,14 @@ export class ChatSubagentContentPart extends ChatThinkingStyleContentPart implem
 				...(parentModelId ? { parentModelId } : {}),
 				...(parentModelName ? { parentModelName } : {}),
 				...(parentResolvedModelId ? { parentResolvedModelId } : {}),
-				...(this.isActive && displayedTool ? { activeToolCallId: displayedTool.callId, activeToolLabel: displayedTool.label, activeToolIcon: displayedTool.icon, activeToolSubagent: displayedTool.subagent } : {}),
+				...(this.isActive && displayedTool
+					? {
+							activeToolCallId: displayedTool.callId,
+							activeToolLabel: displayedTool.label,
+							activeToolIcon: displayedTool.icon,
+							activeToolSubagent: displayedTool.subagent
+						}
+					: {})
 			};
 			if (data?.kind === 'subagent' && data.presentation === 'phase') {
 				this._openChatToolbar.setContext({
@@ -319,17 +369,21 @@ export class ChatSubagentContentPart extends ChatThinkingStyleContentPart implem
 					presentation: 'phase',
 					phaseStatus: data.phaseStatus,
 					activityLabel: data.activityDescription ? new MarkdownString().appendText(data.activityDescription).value : undefined,
-					...(chatResource ? { chatResource, isChatAvailable: data.isChatAvailable } : {}),
+					...(chatResource ? { chatResource, isChatAvailable: data.isChatAvailable } : {})
 				} satisfies ISubagentPhaseContext);
 			} else if (chatResource) {
-				this._openChatToolbar.setContext({ ...commonContext, chatResource, isChatAvailable: data?.kind === 'subagent' ? data.isChatAvailable : undefined });
+				this._openChatToolbar.setContext({
+					...commonContext,
+					chatResource,
+					isChatAvailable: data?.kind === 'subagent' ? data.isChatAvailable : undefined
+				});
 			} else {
 				this._openChatToolbar.setContext({
 					...commonContext,
 					presentation: 'inline',
 					expanded: this.isExpanded(),
 					contentId: this.detailsId,
-					toggleDetails: this.toggleDetails,
+					toggleDetails: this.toggleDetails
 				} satisfies IInlineSubagentDetailsContext);
 			}
 			this._updateOpenChatOnlyMode();
@@ -364,10 +418,11 @@ export class ChatSubagentContentPart extends ChatThinkingStyleContentPart implem
 		@IInstantiationService private readonly instantiationService: IInstantiationService,
 		@IHoverService hoverService: IHoverService,
 		@ITelemetryService telemetryService: ITelemetryService,
-		@IConfigurationService private readonly configurationService: IConfigurationService,
+		@IConfigurationService private readonly configurationService: IConfigurationService
 	) {
 		// Extract subagent metadata from the tool invocation
-		const { description, isDefaultDescription, agentDisplayName, agentName, prompt, modelName, credits } = ChatSubagentContentPart.extractSubagentInfo(toolInvocation);
+		const { description, isDefaultDescription, agentDisplayName, agentName, prompt, modelName, credits } =
+			ChatSubagentContentPart.extractSubagentInfo(toolInvocation);
 
 		super(description, context, undefined, hoverService, configurationService, telemetryService);
 
@@ -380,9 +435,10 @@ export class ChatSubagentContentPart extends ChatThinkingStyleContentPart implem
 		this.credits = credits;
 		this.isInitiallyComplete = IChatToolInvocation.isComplete(toolInvocation);
 		this.isExternallyActive = toolInvocation.toolSpecificData?.kind === 'subagent' && getSubagentIsActive(toolInvocation.toolSpecificData) === true;
-		this.isActive = toolInvocation.toolSpecificData?.kind === 'subagent'
-			? getSubagentIsActive(toolInvocation.toolSpecificData) ?? !this.isInitiallyComplete
-			: !this.isInitiallyComplete;
+		this.isActive =
+			toolInvocation.toolSpecificData?.kind === 'subagent'
+				? (getSubagentIsActive(toolInvocation.toolSpecificData) ?? !this.isInitiallyComplete)
+				: !this.isInitiallyComplete;
 		this.subagentActivity = toolInvocation.toolSpecificData?.kind === 'subagent' ? toolInvocation.toolSpecificData.activity : undefined;
 		this._subagentToolInvocation = toolInvocation;
 		if (isResponseVM(context.element)) {
@@ -417,35 +473,39 @@ export class ChatSubagentContentPart extends ChatThinkingStyleContentPart implem
 		this.setThinkingActive(this.isActive);
 
 		// Materialize lazy items when first expanded
-		this._register(autorun(r => {
-			if (this._isExpanded.read(r) && !this.hasExpandedOnce) {
-				this.hasExpandedOnce = true;
-				this.materializePendingContent();
-			}
-		}));
+		this._register(
+			autorun(r => {
+				if (this._isExpanded.read(r) && !this.hasExpandedOnce) {
+					this.hasExpandedOnce = true;
+					this.materializePendingContent();
+				}
+			})
+		);
 
 		this.setExpanded(false);
 
 		// Track user manual expansion
 		// If the user expands (not via auto-expand for confirmation), mark it as manual
 		// Only clear autoExpandedForConfirmation when user collapses, so re-expand is detected as manual
-		this._register(autorun(r => {
-			const expanded = this._isExpanded.read(r);
-			if (expanded) {
-				if (!this.autoExpandedForConfirmation) {
-					this.userManuallyExpanded = true;
+		this._register(
+			autorun(r => {
+				const expanded = this._isExpanded.read(r);
+				if (expanded) {
+					if (!this.autoExpandedForConfirmation) {
+						this.userManuallyExpanded = true;
+					}
+				} else {
+					// User collapsed - reset flags so next confirmation cycle can auto-collapse again
+					if (this.autoExpandedForConfirmation) {
+						this.autoExpandedForConfirmation = false;
+					}
+					// Reset manual expansion flag when user collapses, so future confirmation cycles can auto-collapse
+					if (this.userManuallyExpanded) {
+						this.userManuallyExpanded = false;
+					}
 				}
-			} else {
-				// User collapsed - reset flags so next confirmation cycle can auto-collapse again
-				if (this.autoExpandedForConfirmation) {
-					this.autoExpandedForConfirmation = false;
-				}
-				// Reset manual expansion flag when user collapses, so future confirmation cycles can auto-collapse
-				if (this.userManuallyExpanded) {
-					this.userManuallyExpanded = false;
-				}
-			}
-		}));
+			})
+		);
 
 		// Scheduler for coalescing layout operations
 		this.layoutScheduler = this._register(new AnimationFrameScheduler(this.domNode, () => this.performLayout()));
@@ -553,18 +613,12 @@ export class ChatSubagentContentPart extends ChatThinkingStyleContentPart implem
 		const wasTruncated = rawFirstLine.length > MAX_TITLE_LENGTH;
 		const title = wasTruncated ? titleContent + '…' : titleContent;
 		const titleRemainder = rawFirstLine.length > titleContent.length ? rawFirstLine.slice(titleContent.length).trim() : '';
-		const content = titleRemainder
-			? (titleRemainder + (restOfLines ? '\n' + restOfLines : ''))
-			: (restOfLines || this.prompt);
+		const content = titleRemainder ? titleRemainder + (restOfLines ? '\n' + restOfLines : '') : restOfLines || this.prompt;
 
 		// Create collapsible prompt part
-		const collapsiblePart = this._register(this.instantiationService.createInstance(
-			ChatCollapsibleMarkdownContentPart,
-			title,
-			content,
-			this.context,
-			this.chatContentMarkdownRenderer
-		));
+		const collapsiblePart = this._register(
+			this.instantiationService.createInstance(ChatCollapsibleMarkdownContentPart, title, content, this.context, this.chatContentMarkdownRenderer)
+		);
 
 		// Wrap in a container for chain of thought line styling
 		this.promptContainer = $('.chat-thinking-tool-wrapper.chat-subagent-section');
@@ -628,7 +682,7 @@ export class ChatSubagentContentPart extends ChatThinkingStyleContentPart implem
 		navigateToCarousel: (subAgentInvocationId: string) => void,
 		addToolToCarousel: (tool: IChatToolInvocation) => void,
 		shouldUseCarouselForTool: (tool: IChatToolInvocation, state: IChatToolInvocation.State) => boolean,
-		onDidChangeActiveSubagent?: Event<string | undefined>,
+		onDidChangeActiveSubagent?: Event<string | undefined>
 	): void {
 		this._useCarouselForConfirmations = true;
 		this._navigateToCarousel = navigateToCarousel;
@@ -747,9 +801,14 @@ export class ChatSubagentContentPart extends ChatThinkingStyleContentPart implem
 			return undefined;
 		}
 		return {
-			title: (data.description?.trim() || data.agentDisplayName?.trim() || data.agentName?.trim() || localize('chat.subagent.defaultDescription', "Running subagent")).replace(/\s+/g, ' '),
+			title: (
+				data.description?.trim() ||
+				data.agentDisplayName?.trim() ||
+				data.agentName?.trim() ||
+				localize('chat.subagent.defaultDescription', 'Running subagent')
+			).replace(/\s+/g, ' '),
 			chatResource: data.chatResource,
-			isChatAvailable: data.isChatAvailable,
+			isChatAvailable: data.isChatAvailable
 		};
 	}
 
@@ -757,13 +816,16 @@ export class ChatSubagentContentPart extends ChatThinkingStyleContentPart implem
 		return this.getNestedSubagentActivity(toolInvocation) ? Codicon.agent : getToolInvocationIcon(toolInvocation.toolId, toolInvocation, label);
 	}
 
-	private getToolLabel(toolInvocation: IChatToolInvocation | IChatToolInvocationSerialized, state: IChatToolInvocation.State | undefined): string | undefined {
+	private getToolLabel(
+		toolInvocation: IChatToolInvocation | IChatToolInvocationSerialized,
+		state: IChatToolInvocation.State | undefined
+	): string | undefined {
 		if (state?.type === IChatToolInvocation.StateKind.Streaming) {
 			return undefined;
 		}
 		const subagent = this.getNestedSubagentActivity(toolInvocation);
 		if (subagent) {
-			return localize('chat.subagent.nestedActivity', "Subagent: {0}", subagent.title);
+			return localize('chat.subagent.nestedActivity', 'Subagent: {0}', subagent.title);
 		}
 		if (toolInvocation.toolSpecificData?.kind === 'terminal' && !isLegacyChatTerminalToolInvocationData(toolInvocation.toolSpecificData)) {
 			const intention = toolInvocation.toolSpecificData.intention?.replace(/\s+/g, ' ').trim();
@@ -773,14 +835,17 @@ export class ChatSubagentContentPart extends ChatThinkingStyleContentPart implem
 		}
 		const confirmation = IChatToolInvocation.executionConfirmedOrDenied(toolInvocation);
 		const wasCancelled = confirmation?.type === ToolConfirmKind.Denied || confirmation?.type === ToolConfirmKind.Skipped;
-		const message = IChatToolInvocation.isComplete(toolInvocation) && !wasCancelled
-			? toolInvocation.pastTenseMessage ?? toolInvocation.invocationMessage
-			: toolInvocation.invocationMessage;
+		const message =
+			IChatToolInvocation.isComplete(toolInvocation) && !wasCancelled
+				? (toolInvocation.pastTenseMessage ?? toolInvocation.invocationMessage)
+				: toolInvocation.invocationMessage;
 		const messageText = typeof message === 'string' ? message : message.value;
 		const label = messageText.replace(/\s+/g, ' ').trim();
-		if (state?.type === IChatToolInvocation.StateKind.WaitingForConfirmation
-			|| state?.type === IChatToolInvocation.StateKind.WaitingForPostApproval
-			|| state?.type === IChatToolInvocation.StateKind.WaitingForAuthentication) {
+		if (
+			state?.type === IChatToolInvocation.StateKind.WaitingForConfirmation ||
+			state?.type === IChatToolInvocation.StateKind.WaitingForPostApproval ||
+			state?.type === IChatToolInvocation.StateKind.WaitingForAuthentication
+		) {
 			return label || toolInvocation.toolId;
 		}
 		if (!label) {
@@ -837,7 +902,12 @@ export class ChatSubagentContentPart extends ChatThinkingStyleContentPart implem
 			if (this.currentRunningToolCallId === toolInvocation.toolCallId) {
 				const toolLabel = this.getToolLabel(toolInvocation, state);
 				const toolIcon = toolLabel ? this.getToolIcon(toolInvocation, toolLabel) : undefined;
-				if (toolLabel && (toolLabel !== this.currentRunningToolMessage || !equals(toolIcon, this.currentRunningToolIcon) || !equals(subagent, this.mostRecentToolPresentation?.subagent))) {
+				if (
+					toolLabel &&
+					(toolLabel !== this.currentRunningToolMessage ||
+						!equals(toolIcon, this.currentRunningToolIcon) ||
+						!equals(subagent, this.mostRecentToolPresentation?.subagent))
+				) {
 					this.currentRunningToolMessage = toolLabel;
 					this.currentRunningToolIcon = toolIcon;
 					this.updateActiveToolPresentation(toolInvocation, this.currentRunningToolMessage, this.currentRunningToolIcon, state);
@@ -847,11 +917,14 @@ export class ChatSubagentContentPart extends ChatThinkingStyleContentPart implem
 				const activePresentation = this.activeToolPresentations.get(toolInvocation.toolCallId);
 				const recentPresentation = this.mostRecentToolPresentation?.callId === toolInvocation.toolCallId ? this.mostRecentToolPresentation : undefined;
 				const presentation = activePresentation ?? recentPresentation;
-				if (presentation && (!equals(subagent, presentation.subagent) || !equals(this.getToolIcon(toolInvocation, presentation.label), presentation.icon))) {
+				if (
+					presentation &&
+					(!equals(subagent, presentation.subagent) || !equals(this.getToolIcon(toolInvocation, presentation.label), presentation.icon))
+				) {
 					const updatedPresentation = {
 						label: this.getToolLabel(toolInvocation, state) ?? presentation.label,
 						icon: this.getToolIcon(toolInvocation, presentation.label),
-						subagent,
+						subagent
 					};
 					if (activePresentation) {
 						this.activeToolPresentations.set(toolInvocation.toolCallId, updatedPresentation);
@@ -863,9 +936,10 @@ export class ChatSubagentContentPart extends ChatThinkingStyleContentPart implem
 				}
 			}
 
-			const isWaitingForConfirmation = state.type === IChatToolInvocation.StateKind.WaitingForConfirmation
-				|| state.type === IChatToolInvocation.StateKind.WaitingForPostApproval
-				|| state.type === IChatToolInvocation.StateKind.WaitingForAuthentication;
+			const isWaitingForConfirmation =
+				state.type === IChatToolInvocation.StateKind.WaitingForConfirmation ||
+				state.type === IChatToolInvocation.StateKind.WaitingForPostApproval ||
+				state.type === IChatToolInvocation.StateKind.WaitingForAuthentication;
 			const isWaitingForCarouselConfirmation = !!addToolToCarousel && shouldUseCarouselForTool?.(toolInvocation, state) === true;
 
 			if (isWaitingForConfirmation && !wasWaitingForConfirmation) {
@@ -926,8 +1000,10 @@ export class ChatSubagentContentPart extends ChatThinkingStyleContentPart implem
 					this._updateToolPresentation();
 				}
 				queueMicrotask(() => {
-					if (this._toolStateTracking.get(toolInvocation.toolCallId) === toolStateAutorun
-						&& (!this.getNestedSubagentActivity(toolInvocation) || this.mostRecentToolPresentation?.callId !== toolInvocation.toolCallId)) {
+					if (
+						this._toolStateTracking.get(toolInvocation.toolCallId) === toolStateAutorun &&
+						(!this.getNestedSubagentActivity(toolInvocation) || this.mostRecentToolPresentation?.callId !== toolInvocation.toolCallId)
+					) {
 						this._toolStateTracking.deleteAndDispose(toolInvocation.toolCallId);
 					}
 				});
@@ -936,7 +1012,12 @@ export class ChatSubagentContentPart extends ChatThinkingStyleContentPart implem
 		this._toolStateTracking.set(toolInvocation.toolCallId, toolStateAutorun);
 	}
 
-	private updateActiveToolPresentation(toolInvocation: IChatToolInvocation | IChatToolInvocationSerialized, label: string | undefined, icon: ThemeIcon | undefined, state: IChatToolInvocation.State | undefined): void {
+	private updateActiveToolPresentation(
+		toolInvocation: IChatToolInvocation | IChatToolInvocationSerialized,
+		label: string | undefined,
+		icon: ThemeIcon | undefined,
+		state: IChatToolInvocation.State | undefined
+	): void {
 		const toolCallId = toolInvocation.toolCallId;
 		const subagent = this.getNestedSubagentActivity(toolInvocation);
 		this.activeToolPresentations.delete(toolCallId);
@@ -988,11 +1069,13 @@ export class ChatSubagentContentPart extends ChatThinkingStyleContentPart implem
 		this._confirmationPlaceholderLabel = label;
 
 		const placeholderDisposables = new DisposableStore();
-		placeholderDisposables.add(dom.addDisposableListener(placeholder, 'click', (e) => {
-			e.preventDefault();
-			e.stopPropagation();
-			this._navigateToCarousel?.(this.subAgentInvocationId);
-		}));
+		placeholderDisposables.add(
+			dom.addDisposableListener(placeholder, 'click', e => {
+				e.preventDefault();
+				e.stopPropagation();
+				this._navigateToCarousel?.(this.subAgentInvocationId);
+			})
+		);
 		this._confirmationPlaceholderDisposable.value = placeholderDisposables;
 
 		if (!this.hasToolItems) {
@@ -1043,90 +1126,93 @@ export class ChatSubagentContentPart extends ChatThinkingStyleContentPart implem
 		if (toolInvocation.kind === 'toolInvocation') {
 			// Watch for completion and render the result
 			let wasStreaming = toolInvocation.state.get().type === IChatToolInvocation.StateKind.Streaming;
-			this._register(autorun(r => {
-				const state = toolInvocation.state.read(r);
-				this.refreshActiveStateFromToolData(toolInvocation);
-				this.refreshActivityFromToolData(toolInvocation);
-				if (state.type === IChatToolInvocation.StateKind.Completed) {
-					wasStreaming = false;
-					// Extract text from result
-					const textParts = (state.contentForModel || [])
-						.filter((part): part is { kind: 'text'; value: string } => part.kind === 'text')
-						.map(part => part.value);
+			this._register(
+				autorun(r => {
+					const state = toolInvocation.state.read(r);
+					this.refreshActiveStateFromToolData(toolInvocation);
+					this.refreshActivityFromToolData(toolInvocation);
+					if (state.type === IChatToolInvocation.StateKind.Completed) {
+						wasStreaming = false;
+						// Extract text from result
+						const textParts = (state.contentForModel || [])
+							.filter((part): part is { kind: 'text'; value: string } => part.kind === 'text')
+							.map(part => part.value);
 
-					if (textParts.length > 0) {
-						this.renderResultText(textParts.join('\n'));
-					}
+						if (textParts.length > 0) {
+							this.renderResultText(textParts.join('\n'));
+						}
 
-					// Update description and model name from toolSpecificData (set during invoke())
-					if (toolInvocation.toolSpecificData?.kind === 'subagent') {
-						if (toolInvocation.toolSpecificData.description) {
-							this.description = toolInvocation.toolSpecificData.description;
-							this._isDefaultDescription = false;
+						// Update description and model name from toolSpecificData (set during invoke())
+						if (toolInvocation.toolSpecificData?.kind === 'subagent') {
+							if (toolInvocation.toolSpecificData.description) {
+								this.description = toolInvocation.toolSpecificData.description;
+								this._isDefaultDescription = false;
+							}
+							if (toolInvocation.toolSpecificData.agentDisplayName) {
+								this.agentDisplayName = toolInvocation.toolSpecificData.agentDisplayName;
+							}
+							if (toolInvocation.toolSpecificData.modelName) {
+								this.modelName = toolInvocation.toolSpecificData.modelName;
+								this._updateOpenChatToolbarContext();
+							}
 						}
-						if (toolInvocation.toolSpecificData.agentDisplayName) {
-							this.agentDisplayName = toolInvocation.toolSpecificData.agentDisplayName;
+						// Credits (AIC) may arrive at or after completion as the
+						// subagent's child turns report their final usage.
+						this.refreshCreditsFromToolData(toolInvocation);
+
+						// The subagent chat resource may have arrived with completion.
+						this._updateOpenChatLink();
+
+						if (!this.isExternallyActive) {
+							this.markAsInactive();
 						}
-						if (toolInvocation.toolSpecificData.modelName) {
-							this.modelName = toolInvocation.toolSpecificData.modelName;
+					} else if (wasStreaming && state.type !== IChatToolInvocation.StateKind.Streaming) {
+						wasStreaming = false;
+						// Update things that change when tool is done streaming
+						const { description, isDefaultDescription, agentDisplayName, agentName, prompt, modelName } =
+							ChatSubagentContentPart.extractSubagentInfo(toolInvocation);
+						this.description = description;
+						this._isDefaultDescription = isDefaultDescription;
+						this.agentDisplayName = agentDisplayName;
+						this.agentName = agentName;
+						this.prompt = prompt;
+						if (modelName) {
+							this.modelName = modelName;
 							this._updateOpenChatToolbarContext();
 						}
-					}
-					// Credits (AIC) may arrive at or after completion as the
-					// subagent's child turns report their final usage.
-					this.refreshCreditsFromToolData(toolInvocation);
-
-					// The subagent chat resource may have arrived with completion.
-					this._updateOpenChatLink();
-
-					if (!this.isExternallyActive) {
-						this.markAsInactive();
-					}
-				} else if (wasStreaming && state.type !== IChatToolInvocation.StateKind.Streaming) {
-					wasStreaming = false;
-					// Update things that change when tool is done streaming
-					const { description, isDefaultDescription, agentDisplayName, agentName, prompt, modelName } = ChatSubagentContentPart.extractSubagentInfo(toolInvocation);
-					this.description = description;
-					this._isDefaultDescription = isDefaultDescription;
-					this.agentDisplayName = agentDisplayName;
-					this.agentName = agentName;
-					this.prompt = prompt;
-					if (modelName) {
-						this.modelName = modelName;
+						this.refreshCreditsFromToolData(toolInvocation);
+						this.renderPromptSection();
 						this._updateOpenChatToolbarContext();
+						this._updateOpenChatLink();
+					} else if (toolInvocation.toolSpecificData?.kind === 'subagent') {
+						// toolSpecificData was updated after initial render (e.g.
+						// subagent content arrived via ChatToolCallContentChanged
+						// after the part was first constructed in PendingConfirmation).
+						// Re-read metadata and update the title if real values are
+						// now available that we didn't have before.
+						const { description, isDefaultDescription, agentDisplayName, agentName } = ChatSubagentContentPart.extractSubagentInfo(toolInvocation);
+						const descriptionChanged = this._isDefaultDescription && !isDefaultDescription;
+						const agentDisplayNameChanged = !!agentDisplayName && agentDisplayName !== this.agentDisplayName;
+						const agentNameChanged = !!agentName && agentName !== this.agentName;
+						if (descriptionChanged || agentDisplayNameChanged || agentNameChanged) {
+							if (descriptionChanged) {
+								this.description = description;
+								this._isDefaultDescription = isDefaultDescription;
+							}
+							if (agentDisplayNameChanged) {
+								this.agentDisplayName = agentDisplayName;
+							}
+							if (agentNameChanged) {
+								this.agentName = agentName;
+							}
+							this._updateOpenChatToolbarContext();
+						}
+						this.refreshCreditsFromToolData(toolInvocation);
+						this.refreshModelFromToolData(toolInvocation);
+						this._updateOpenChatLink();
 					}
-					this.refreshCreditsFromToolData(toolInvocation);
-					this.renderPromptSection();
-					this._updateOpenChatToolbarContext();
-					this._updateOpenChatLink();
-				} else if (toolInvocation.toolSpecificData?.kind === 'subagent') {
-					// toolSpecificData was updated after initial render (e.g.
-					// subagent content arrived via ChatToolCallContentChanged
-					// after the part was first constructed in PendingConfirmation).
-					// Re-read metadata and update the title if real values are
-					// now available that we didn't have before.
-					const { description, isDefaultDescription, agentDisplayName, agentName } = ChatSubagentContentPart.extractSubagentInfo(toolInvocation);
-					const descriptionChanged = this._isDefaultDescription && !isDefaultDescription;
-					const agentDisplayNameChanged = !!agentDisplayName && agentDisplayName !== this.agentDisplayName;
-					const agentNameChanged = !!agentName && agentName !== this.agentName;
-					if (descriptionChanged || agentDisplayNameChanged || agentNameChanged) {
-						if (descriptionChanged) {
-							this.description = description;
-							this._isDefaultDescription = isDefaultDescription;
-						}
-						if (agentDisplayNameChanged) {
-							this.agentDisplayName = agentDisplayName;
-						}
-						if (agentNameChanged) {
-							this.agentName = agentName;
-						}
-						this._updateOpenChatToolbarContext();
-					}
-					this.refreshCreditsFromToolData(toolInvocation);
-					this.refreshModelFromToolData(toolInvocation);
-					this._updateOpenChatLink();
-				}
-			}));
+				})
+			);
 		} else if (toolInvocation.toolSpecificData?.kind === 'subagent' && toolInvocation.toolSpecificData.result) {
 			// Render the persisted result for serialized invocations
 			this.renderResultText(toolInvocation.toolSpecificData.result);
@@ -1178,18 +1264,12 @@ export class ChatSubagentContentPart extends ChatThinkingStyleContentPart implem
 		const wasTruncated = rawFirstLine.length > MAX_TITLE_LENGTH;
 		const title = wasTruncated ? titleContent + '…' : titleContent;
 		const titleRemainder = rawFirstLine.length > titleContent.length ? rawFirstLine.slice(titleContent.length).trim() : '';
-		const content = titleRemainder
-			? (titleRemainder + (restOfLines ? '\n' + restOfLines : ''))
-			: restOfLines;
+		const content = titleRemainder ? titleRemainder + (restOfLines ? '\n' + restOfLines : '') : restOfLines;
 
 		// Create collapsible result part
-		const collapsiblePart = this._register(this.instantiationService.createInstance(
-			ChatCollapsibleMarkdownContentPart,
-			title,
-			content,
-			this.context,
-			this.chatContentMarkdownRenderer
-		));
+		const collapsiblePart = this._register(
+			this.instantiationService.createInstance(ChatCollapsibleMarkdownContentPart, title, content, this.context, this.chatContentMarkdownRenderer)
+		);
 
 		// Wrap in a container for chain of thought line styling
 		this.resultContainer = $('.chat-thinking-tool-wrapper.chat-subagent-section');
@@ -1236,7 +1316,7 @@ export class ChatSubagentContentPart extends ChatThinkingStyleContentPart implem
 				kind: 'tool',
 				lazy: new Lazy(() => this.createToolPart(toolInvocation, codeBlockStartIndex)),
 				toolInvocation,
-				codeBlockStartIndex,
+				codeBlockStartIndex
 			};
 			this.lazyItems.push(item);
 		}
@@ -1247,7 +1327,7 @@ export class ChatSubagentContentPart extends ChatThinkingStyleContentPart implem
 		factory: () => { domNode: HTMLElement; disposable?: IDisposable },
 		partId: string | undefined,
 		eagerDisposable?: IDisposable,
-		diffSource?: IChatContentPartDiffSource,
+		diffSource?: IChatContentPartDiffSource
 	): void {
 		// Register any caller-owned disposable up-front so it is always cleaned up
 		// with this subagent part, even if the lazy item is never materialized.
@@ -1258,10 +1338,13 @@ export class ChatSubagentContentPart extends ChatThinkingStyleContentPart implem
 		// Track edit-pill diffs, seeding from any value emitted before this subscription existed.
 		if (diffSource && partId) {
 			this.diffDataByPartId.set(partId, diffSource.diffData ?? { added: 0, removed: 0, resources: [] });
-			this.diffSubscriptions.set(partId, diffSource.onDidChangeDiff(data => {
-				this.diffDataByPartId.set(partId, data);
-				this.updateAggregatedDiff();
-			}));
+			this.diffSubscriptions.set(
+				partId,
+				diffSource.onDidChangeDiff(data => {
+					this.diffDataByPartId.set(partId, data);
+					this.updateAggregatedDiff();
+				})
+			);
 			if (diffSource.diffData) {
 				this.updateAggregatedDiff();
 			}
@@ -1280,7 +1363,7 @@ export class ChatSubagentContentPart extends ChatThinkingStyleContentPart implem
 				kind: 'edit',
 				lazy: new Lazy(factory),
 				partId,
-				eagerlyRegistered: !!eagerDisposable,
+				eagerlyRegistered: !!eagerDisposable
 			};
 			this.lazyItems.push(item);
 		}
@@ -1312,18 +1395,15 @@ export class ChatSubagentContentPart extends ChatThinkingStyleContentPart implem
 	/**
 	 * Appends a hook item (blocked/warning) to the subagent content part.
 	 */
-	public appendHookItem(
-		factory: () => { domNode: HTMLElement; disposable?: IDisposable },
-		hookPart: IChatHookPart
-	): void {
+	public appendHookItem(factory: () => { domNode: HTMLElement; disposable?: IDisposable }, hookPart: IChatHookPart): void {
 		// update title with hook message
 		const hookMessage = hookPart.stopReason
-			? (hookPart.toolDisplayName
+			? hookPart.toolDisplayName
 				? localize('hook.subagent.blocked', 'Blocked {0}', hookPart.toolDisplayName)
-				: localize('hook.subagent.blockedGeneric', 'Blocked by hook'))
-			: (hookPart.toolDisplayName
+				: localize('hook.subagent.blockedGeneric', 'Blocked by hook')
+			: hookPart.toolDisplayName
 				? localize('hook.subagent.warning', 'Warning for {0}', hookPart.toolDisplayName)
-				: localize('hook.subagent.warningGeneric', 'Hook warning'));
+				: localize('hook.subagent.warningGeneric', 'Hook warning');
 		this.currentRunningToolMessage = hookMessage;
 		this.currentRunningToolCallId = undefined;
 		this.currentRunningToolIcon = hookPart.stopReason ? Codicon.error : Codicon.warning;
@@ -1339,7 +1419,7 @@ export class ChatSubagentContentPart extends ChatThinkingStyleContentPart implem
 			const item: ILazyHookItem = {
 				kind: 'hook',
 				lazy: new Lazy(factory),
-				hookPart,
+				hookPart
 			};
 			this.lazyItems.push(item);
 		}
@@ -1447,8 +1527,8 @@ export class ChatSubagentContentPart extends ChatThinkingStyleContentPart implem
 				const state = toolInvocation.state.read(r);
 				setThinkingIcon(iconElement, getToolInvocationIcon(toolInvocation.toolId, toolInvocation, content.textContent ?? undefined));
 				const isVisible = part.isVisible.read(r);
-				const hasConfirmation = state.type === IChatToolInvocation.StateKind.WaitingForConfirmation ||
-					state.type === IChatToolInvocation.StateKind.WaitingForPostApproval;
+				const hasConfirmation =
+					state.type === IChatToolInvocation.StateKind.WaitingForConfirmation || state.type === IChatToolInvocation.StateKind.WaitingForPostApproval;
 				const shouldHideInline = shouldUseCarouselForTool?.(toolInvocation, state) === true;
 				if (hasConfirmation) {
 					iconElement.remove();
@@ -1552,8 +1632,10 @@ export class ChatSubagentContentPart extends ChatThinkingStyleContentPart implem
 	}
 
 	hasSameContent(other: IChatRendererContent, _followingContent: IChatRendererContent[], _element: ChatTreeItem): boolean {
-		return (other.kind === 'toolInvocation' || other.kind === 'toolInvocationSerialized')
-			&& ChatSubagentContentPart.isParentSubagentTool(other)
-			&& this.subAgentInvocationId === other.toolCallId;
+		return (
+			(other.kind === 'toolInvocation' || other.kind === 'toolInvocationSerialized') &&
+			ChatSubagentContentPart.isParentSubagentTool(other) &&
+			this.subAgentInvocationId === other.toolCallId
+		);
 	}
 }

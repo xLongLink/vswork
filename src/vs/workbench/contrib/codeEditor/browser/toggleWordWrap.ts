@@ -10,7 +10,14 @@ import { Event } from '../../../../base/common/event.js';
 import { KeyCode, KeyMod } from '../../../../base/common/keyCodes.js';
 import { Disposable, DisposableStore } from '../../../../base/common/lifecycle.js';
 import { IActiveCodeEditor, ICodeEditor, IDiffEditor } from '../../../../editor/browser/editorBrowser.js';
-import { EditorAction, EditorContributionInstantiation, ServicesAccessor, registerDiffEditorContribution, registerEditorAction, registerEditorContribution } from '../../../../editor/browser/editorExtensions.js';
+import {
+	EditorAction,
+	EditorContributionInstantiation,
+	ServicesAccessor,
+	registerDiffEditorContribution,
+	registerEditorAction,
+	registerEditorContribution
+} from '../../../../editor/browser/editorExtensions.js';
 import { ICodeEditorService } from '../../../../editor/browser/services/codeEditorService.js';
 import { findDiffEditorContainingCodeEditor } from '../../../../editor/browser/widget/diffEditor/commands.js';
 import { EditorOption } from '../../../../editor/common/config/editorOptions.js';
@@ -29,7 +36,11 @@ const transientWordWrapState = 'transientWordWrapState';
 const isWordWrapMinifiedKey = 'isWordWrapMinified';
 const isDominatedByLongLinesKey = 'isDominatedByLongLines';
 const CAN_TOGGLE_WORD_WRAP = new RawContextKey<boolean>('canToggleWordWrap', false, true);
-export const EDITOR_WORD_WRAP = new RawContextKey<boolean>('editorWordWrap', false, nls.localize('editorWordWrap', 'Whether the editor is currently using word wrapping.'));
+export const EDITOR_WORD_WRAP = new RawContextKey<boolean>(
+	'editorWordWrap',
+	false,
+	nls.localize('editorWordWrap', 'Whether the editor is currently using word wrapping.')
+);
 
 /**
  * State written/read by the toggle word wrap action and associated with a particular model.
@@ -54,11 +65,10 @@ export function readTransientState(model: ITextModel, codeEditorService: ICodeEd
 
 const TOGGLE_WORD_WRAP_ID = 'editor.action.toggleWordWrap';
 class ToggleWordWrapAction extends EditorAction {
-
 	constructor() {
 		super({
 			id: TOGGLE_WORD_WRAP_ID,
-			label: nls.localize2('toggle.wordwrap', "View: Toggle Word Wrap"),
+			label: nls.localize2('toggle.wordwrap', 'View: Toggle Word Wrap'),
 			precondition: undefined,
 			kbOpts: {
 				kbExpr: null,
@@ -87,7 +97,7 @@ class ToggleWordWrapAction extends EditorAction {
 			newState = null;
 		} else {
 			const actualWrappingInfo = editor.getOption(EditorOption.wrappingInfo);
-			const wordWrapOverride = (actualWrappingInfo.wrappingColumn === -1 ? 'on' : 'off');
+			const wordWrapOverride = actualWrappingInfo.wrappingColumn === -1 ? 'on' : 'off';
 			newState = { wordWrapOverride };
 		}
 
@@ -100,7 +110,7 @@ class ToggleWordWrapAction extends EditorAction {
 		if (diffEditor) {
 			const originalEditor = diffEditor.getOriginalEditor();
 			const modifiedEditor = diffEditor.getModifiedEditor();
-			const otherEditor = (originalEditor === editor ? modifiedEditor : originalEditor);
+			const otherEditor = originalEditor === editor ? modifiedEditor : originalEditor;
 			if (canToggleWordWrap(codeEditorService, otherEditor)) {
 				writeTransientState(otherEditor.getModel(), newState, codeEditorService);
 				diffEditor.updateOptions({});
@@ -110,7 +120,6 @@ class ToggleWordWrapAction extends EditorAction {
 }
 
 class ToggleWordWrapController extends Disposable implements IEditorContribution {
-
 	public static readonly ID = 'editor.contrib.toggleWordWrapController';
 
 	constructor(
@@ -126,27 +135,33 @@ class ToggleWordWrapController extends Disposable implements IEditorContribution
 		const isDominatedByLongLines = this._contextKeyService.createKey(isDominatedByLongLinesKey, wrappingInfo.isDominatedByLongLines);
 		let currentlyApplyingEditorConfig = false;
 
-		this._register(_editor.onDidChangeConfiguration((e) => {
-			if (!e.hasChanged(EditorOption.wrappingInfo)) {
-				return;
-			}
-			const options = this._editor.getOptions();
-			const wrappingInfo = options.get(EditorOption.wrappingInfo);
-			isWordWrapMinified.set(wrappingInfo.isWordWrapMinified);
-			isDominatedByLongLines.set(wrappingInfo.isDominatedByLongLines);
-			if (!currentlyApplyingEditorConfig) {
-				// I am not the cause of the word wrap getting changed
+		this._register(
+			_editor.onDidChangeConfiguration(e => {
+				if (!e.hasChanged(EditorOption.wrappingInfo)) {
+					return;
+				}
+				const options = this._editor.getOptions();
+				const wrappingInfo = options.get(EditorOption.wrappingInfo);
+				isWordWrapMinified.set(wrappingInfo.isWordWrapMinified);
+				isDominatedByLongLines.set(wrappingInfo.isDominatedByLongLines);
+				if (!currentlyApplyingEditorConfig) {
+					// I am not the cause of the word wrap getting changed
+					ensureWordWrapSettings();
+				}
+			})
+		);
+
+		this._register(
+			_editor.onDidChangeModel(e => {
 				ensureWordWrapSettings();
-			}
-		}));
+			})
+		);
 
-		this._register(_editor.onDidChangeModel((e) => {
-			ensureWordWrapSettings();
-		}));
-
-		this._register(_codeEditorService.onDidChangeTransientModelProperty(() => {
-			ensureWordWrapSettings();
-		}));
+		this._register(
+			_codeEditorService.onDidChangeTransientModelProperty(() => {
+				ensureWordWrapSettings();
+			})
+		);
 
 		const ensureWordWrapSettings = () => {
 			if (!canToggleWordWrap(this._codeEditorService, this._editor)) {
@@ -174,7 +189,6 @@ class ToggleWordWrapController extends Disposable implements IEditorContribution
 }
 
 class DiffToggleWordWrapController extends Disposable implements IDiffEditorContribution {
-
 	public static readonly ID = 'diffeditor.contrib.toggleWordWrapController';
 
 	constructor(
@@ -183,9 +197,11 @@ class DiffToggleWordWrapController extends Disposable implements IDiffEditorCont
 	) {
 		super();
 
-		this._register(this._diffEditor.onDidChangeModel(() => {
-			this._ensureSyncedWordWrapToggle();
-		}));
+		this._register(
+			this._diffEditor.onDidChangeModel(() => {
+				this._ensureSyncedWordWrapToggle();
+			})
+		);
 	}
 
 	private _ensureSyncedWordWrapToggle(): void {
@@ -237,7 +253,6 @@ function canToggleWordWrap(codeEditorService: ICodeEditorService, editor: ICodeE
 }
 
 class EditorWordWrapContextKeyTracker extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.editorWordWrapContextKeyTracker';
 
 	private readonly _canToggleWordWrap: IContextKey<boolean>;
@@ -249,13 +264,19 @@ class EditorWordWrapContextKeyTracker extends Disposable implements IWorkbenchCo
 	constructor(
 		@IEditorService private readonly _editorService: IEditorService,
 		@ICodeEditorService private readonly _codeEditorService: ICodeEditorService,
-		@IContextKeyService private readonly _contextService: IContextKeyService,
+		@IContextKeyService private readonly _contextService: IContextKeyService
 	) {
 		super();
-		this._register(Event.runAndSubscribe(onDidRegisterWindow, ({ window, disposables }) => {
-			disposables.add(addDisposableListener(window, 'focus', () => this._update(), true));
-			disposables.add(addDisposableListener(window, 'blur', () => this._update(), true));
-		}, { window: mainWindow, disposables: this._store }));
+		this._register(
+			Event.runAndSubscribe(
+				onDidRegisterWindow,
+				({ window, disposables }) => {
+					disposables.add(addDisposableListener(window, 'focus', () => this._update(), true));
+					disposables.add(addDisposableListener(window, 'blur', () => this._update(), true));
+				},
+				{ window: mainWindow, disposables: this._store }
+			)
+		);
 		this._canToggleWordWrap = CAN_TOGGLE_WORD_WRAP.bindTo(this._contextService);
 		this._editorWordWrap = EDITOR_WORD_WRAP.bindTo(this._contextService);
 		this._activeEditor = null;
@@ -285,11 +306,13 @@ class EditorWordWrapContextKeyTracker extends Disposable implements IWorkbenchCo
 
 		if (activeEditor) {
 			this._activeEditorListener.add(activeEditor.onDidChangeModel(() => this._updateFromCodeEditor()));
-			this._activeEditorListener.add(activeEditor.onDidChangeConfiguration((e) => {
-				if (e.hasChanged(EditorOption.wrappingInfo)) {
-					this._updateFromCodeEditor();
-				}
-			}));
+			this._activeEditorListener.add(
+				activeEditor.onDidChangeConfiguration(e => {
+					if (e.hasChanged(EditorOption.wrappingInfo)) {
+						this._updateFromCodeEditor();
+					}
+				})
+			);
 			this._updateFromCodeEditor();
 		} else {
 			this._setValues(false, false);
@@ -320,37 +343,29 @@ registerEditorAction(ToggleWordWrapAction);
 MenuRegistry.appendMenuItem(MenuId.EditorTitle, {
 	command: {
 		id: TOGGLE_WORD_WRAP_ID,
-		title: nls.localize('unwrapMinified', "Disable wrapping for this file"),
+		title: nls.localize('unwrapMinified', 'Disable wrapping for this file'),
 		icon: Codicon.wordWrap
 	},
 	group: 'navigation',
 	order: 1,
-	when: ContextKeyExpr.and(
-		ContextKeyExpr.has(isDominatedByLongLinesKey),
-		ContextKeyExpr.has(isWordWrapMinifiedKey)
-	)
+	when: ContextKeyExpr.and(ContextKeyExpr.has(isDominatedByLongLinesKey), ContextKeyExpr.has(isWordWrapMinifiedKey))
 });
 MenuRegistry.appendMenuItem(MenuId.EditorTitle, {
 	command: {
 		id: TOGGLE_WORD_WRAP_ID,
-		title: nls.localize('wrapMinified', "Enable wrapping for this file"),
+		title: nls.localize('wrapMinified', 'Enable wrapping for this file'),
 		icon: Codicon.wordWrap
 	},
 	group: 'navigation',
 	order: 1,
-	when: ContextKeyExpr.and(
-		EditorContextKeys.inDiffEditor.negate(),
-		ContextKeyExpr.has(isDominatedByLongLinesKey),
-		ContextKeyExpr.not(isWordWrapMinifiedKey)
-	)
+	when: ContextKeyExpr.and(EditorContextKeys.inDiffEditor.negate(), ContextKeyExpr.has(isDominatedByLongLinesKey), ContextKeyExpr.not(isWordWrapMinifiedKey))
 });
-
 
 // View menu
 MenuRegistry.appendMenuItem(MenuId.MenubarViewMenu, {
 	command: {
 		id: TOGGLE_WORD_WRAP_ID,
-		title: nls.localize({ key: 'miToggleWordWrap', comment: ['&& denotes a mnemonic'] }, "&&Word Wrap"),
+		title: nls.localize({ key: 'miToggleWordWrap', comment: ['&& denotes a mnemonic'] }, '&&Word Wrap'),
 		toggled: EDITOR_WORD_WRAP,
 		precondition: CAN_TOGGLE_WORD_WRAP
 	},

@@ -18,48 +18,50 @@ import { createSessionsSignInDialogOptions, SessionsSigningInDialog } from '../.
 import '../../browser/media/workbench.css';
 
 suite('Sessions - Sign-In Dialog', () => {
-
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('offers signed-out continuation only when allowed', () => {
-		const commandService = new class extends mock<ICommandService>() { }();
+		const commandService = new (class extends mock<ICommandService>() {})();
 		let continueCount = 0;
 		const required = createSessionsSignInDialogOptions(commandService, false);
 		const optional = createSessionsSignInDialogOptions(commandService, false, true, () => continueCount++);
 
 		optional.onDidDismissDialog?.();
 
-		assert.deepStrictEqual({
-			required: {
-				disableCloseButton: required.disableCloseButton,
-				autoDismissOnSignIn: required.autoDismissOnSignIn,
-				allowContinueWithoutSignIn: required.allowContinueWithoutSignIn,
-				hasFooter: required.renderDialogFooter !== undefined,
-				hasDismissHandler: required.onDidDismissDialog !== undefined,
+		assert.deepStrictEqual(
+			{
+				required: {
+					disableCloseButton: required.disableCloseButton,
+					autoDismissOnSignIn: required.autoDismissOnSignIn,
+					allowContinueWithoutSignIn: required.allowContinueWithoutSignIn,
+					hasFooter: required.renderDialogFooter !== undefined,
+					hasDismissHandler: required.onDidDismissDialog !== undefined
+				},
+				optional: {
+					disableCloseButton: optional.disableCloseButton,
+					autoDismissOnSignIn: optional.autoDismissOnSignIn,
+					allowContinueWithoutSignIn: optional.allowContinueWithoutSignIn,
+					hasFooter: optional.renderDialogFooter !== undefined,
+					continueCount
+				}
 			},
-			optional: {
-				disableCloseButton: optional.disableCloseButton,
-				autoDismissOnSignIn: optional.autoDismissOnSignIn,
-				allowContinueWithoutSignIn: optional.allowContinueWithoutSignIn,
-				hasFooter: optional.renderDialogFooter !== undefined,
-				continueCount,
-			},
-		}, {
-			required: {
-				disableCloseButton: true,
-				autoDismissOnSignIn: true,
-				allowContinueWithoutSignIn: false,
-				hasFooter: false,
-				hasDismissHandler: false,
-			},
-			optional: {
-				disableCloseButton: false,
-				autoDismissOnSignIn: true,
-				allowContinueWithoutSignIn: true,
-				hasFooter: false,
-				continueCount: 1,
-			},
-		});
+			{
+				required: {
+					disableCloseButton: true,
+					autoDismissOnSignIn: true,
+					allowContinueWithoutSignIn: false,
+					hasFooter: false,
+					hasDismissHandler: false
+				},
+				optional: {
+					disableCloseButton: false,
+					autoDismissOnSignIn: true,
+					allowContinueWithoutSignIn: true,
+					hasFooter: false,
+					continueCount: 1
+				}
+			}
+		);
 	});
 
 	for (const chosenButton of [0, 1]) {
@@ -70,13 +72,13 @@ suite('Sessions - Sign-In Dialog', () => {
 			const backgroundSheet = dom.append(container, dom.$('.mobile-picker-sheet-overlay'));
 			const background = dom.append(backgroundSheet, dom.$('button', { type: 'button' }));
 			background.textContent = 'Other sheet';
-			const layoutService = new class extends mock<IWorkbenchLayoutService>() {
+			const layoutService = new (class extends mock<IWorkbenchLayoutService>() {
 				override readonly mainContainer = container;
 				override readonly activeContainer = container;
-			}();
-			const hostService = new class extends mock<IHostService>() {
-				override async setWindowDimmed(): Promise<void> { }
-			}();
+			})();
+			const hostService = new (class extends mock<IHostService>() {
+				override async setWindowDimmed(): Promise<void> {}
+			})();
 			let progressCancelled = 0;
 			store.add(new SessionsSigningInDialog(() => progressCancelled++, new MockKeybindingService(), layoutService, hostService));
 			const progress = container.querySelector<HTMLElement>('.monaco-dialog-box')!;
@@ -86,16 +88,21 @@ suite('Sessions - Sign-In Dialog', () => {
 			const backgroundBounds = background.getBoundingClientRect();
 			const backgroundBlocked = {
 				focus: progress.contains(dom.getActiveElement()),
-				pointer: !background.contains(mainWindow.document.elementFromPoint(backgroundBounds.x + backgroundBounds.width / 2, backgroundBounds.y + backgroundBounds.height / 2)),
-				keyup: !background.dispatchEvent(new mainWindow.KeyboardEvent('keyup', { key: ' ', keyCode: 32, bubbles: true, cancelable: true })),
+				pointer: !background.contains(
+					mainWindow.document.elementFromPoint(backgroundBounds.x + backgroundBounds.width / 2, backgroundBounds.y + backgroundBounds.height / 2)
+				),
+				keyup: !background.dispatchEvent(new mainWindow.KeyboardEvent('keyup', { key: ' ', keyCode: 32, bubbles: true, cancelable: true }))
 			};
 
 			const closed = showMobileDialogSheet(layoutService, {
 				title: 'Setup error',
 				message: 'Setup could not complete.',
-				buttons: [{ label: 'Retry', isCancel: false }, { label: 'Cancel', isCancel: true }],
+				buttons: [
+					{ label: 'Retry', isCancel: false },
+					{ label: 'Cancel', isCancel: true }
+				],
 				defaultButtonIndex: 1,
-				checkbox: chosenButton === 1 ? { label: 'Remember this choice' } : undefined,
+				checkbox: chosenButton === 1 ? { label: 'Remember this choice' } : undefined
 			});
 			const buttons = container.querySelectorAll<HTMLElement>('.mobile-content-sheet-actions .monaco-button');
 			store.add(toDisposable(() => buttons[1].click()));
@@ -118,13 +125,30 @@ suite('Sessions - Sign-In Dialog', () => {
 			buttons[chosenButton].click();
 			const result = await closed;
 
-			assert.deepStrictEqual({
-				backgroundBlocked, initialFocus, tabWraps, reverseTabWraps, keyupAllowed, hitTargets,
-				result, progressCancelled, focusRestored: progress.contains(dom.getActiveElement()),
-			}, {
-				backgroundBlocked: { focus: true, pointer: true, keyup: true }, initialFocus: true, tabWraps: true, reverseTabWraps: true, keyupAllowed: true, hitTargets: [true, true],
-				result: { button: chosenButton, checkboxChecked: undefined }, progressCancelled: 0, focusRestored: true,
-			});
+			assert.deepStrictEqual(
+				{
+					backgroundBlocked,
+					initialFocus,
+					tabWraps,
+					reverseTabWraps,
+					keyupAllowed,
+					hitTargets,
+					result,
+					progressCancelled,
+					focusRestored: progress.contains(dom.getActiveElement())
+				},
+				{
+					backgroundBlocked: { focus: true, pointer: true, keyup: true },
+					initialFocus: true,
+					tabWraps: true,
+					reverseTabWraps: true,
+					keyupAllowed: true,
+					hitTargets: [true, true],
+					result: { button: chosenButton, checkboxChecked: undefined },
+					progressCancelled: 0,
+					focusRestored: true
+				}
+			);
 		});
 	}
 });

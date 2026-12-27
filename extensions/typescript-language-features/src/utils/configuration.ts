@@ -20,11 +20,7 @@ export interface ReadUnifiedConfigOptions<Scope = UnifiedConfigurationScope> {
  * Reads the most specific configured value, preferring `js/ts` on a tie.
  * If neither key is configured, keeps the language-specific setting's default.
  */
-export function readUnifiedConfig<T>(
-	subSectionName: string,
-	defaultValue: T,
-	options: ReadUnifiedConfigOptions
-): T {
+export function readUnifiedConfig<T>(subSectionName: string, defaultValue: T, options: ReadUnifiedConfigOptions): T {
 	const unifiedConfig = vscode.workspace.getConfiguration(unifiedConfigSection, options.scope);
 	const languageConfig = vscode.workspace.getConfiguration(options.fallbackSection, options.scope);
 	const languageKey = options.fallbackSubSectionNameOverride ?? subSectionName;
@@ -44,7 +40,7 @@ const configurationScopes = [
 	'defaultLanguageValue',
 	'globalLanguageValue',
 	'workspaceLanguageValue',
-	'workspaceFolderLanguageValue',
+	'workspaceFolderLanguageValue'
 ] as const;
 
 function getScopePriority(inspect: ReturnType<vscode.WorkspaceConfiguration['inspect']>): number {
@@ -83,32 +79,36 @@ export function hasModifiedUnifiedConfig(
  * A cached, observable unified configuration value.
  */
 export class UnifiedConfigValue<T> extends Disposable {
-
 	private _value: T;
 
 	private readonly _onDidChange = this._register(new vscode.EventEmitter<T>());
-	public get onDidChange() { return this._onDidChange.event; }
+	public get onDidChange() {
+		return this._onDidChange.event;
+	}
 
 	constructor(
 		private readonly subSectionName: string,
 		private readonly defaultValue: T,
-		private readonly options: ReadUnifiedConfigOptions<{ languageId: string }>,
+		private readonly options: ReadUnifiedConfigOptions<{ languageId: string }>
 	) {
 		super();
 
 		this._value = this.read();
 
-		this._register(vscode.workspace.onDidChangeConfiguration(e => {
-			if (e.affectsConfiguration(`${unifiedConfigSection}.${subSectionName}`, options.scope ?? undefined) ||
-				e.affectsConfiguration(`${options.fallbackSection}.${options.fallbackSubSectionNameOverride ?? subSectionName}`, options.scope ?? undefined)
-			) {
-				const newValue = this.read();
-				if (newValue !== this._value) {
-					this._value = newValue;
-					this._onDidChange.fire(newValue);
+		this._register(
+			vscode.workspace.onDidChangeConfiguration(e => {
+				if (
+					e.affectsConfiguration(`${unifiedConfigSection}.${subSectionName}`, options.scope ?? undefined) ||
+					e.affectsConfiguration(`${options.fallbackSection}.${options.fallbackSubSectionNameOverride ?? subSectionName}`, options.scope ?? undefined)
+				) {
+					const newValue = this.read();
+					if (newValue !== this._value) {
+						this._value = newValue;
+						this._onDidChange.fire(newValue);
+					}
 				}
-			}
-		}));
+			})
+		);
 	}
 
 	private read(): T {
@@ -132,7 +132,6 @@ export interface ResourceUnifiedConfigScope {
  * entry for resources outside any workspace folder.
  */
 export class ResourceUnifiedConfigValue<T> extends Disposable {
-
 	private readonly _cache = new Map</* workspace folder */ string, T>();
 
 	private readonly _onDidChange = this._register(new vscode.EventEmitter<void>());
@@ -143,26 +142,31 @@ export class ResourceUnifiedConfigValue<T> extends Disposable {
 		private readonly defaultValue: T,
 		private readonly options?: {
 			readonly fallbackSubSectionNameOverride?: string;
-		},
+		}
 	) {
 		super();
 
 		const fallbackName = options?.fallbackSubSectionNameOverride ?? subSectionName;
 
-		this._register(vscode.workspace.onDidChangeConfiguration(e => {
-			if (e.affectsConfiguration(`${unifiedConfigSection}.${subSectionName}`) ||
-				e.affectsConfiguration(`javascript.${fallbackName}`) ||
-				e.affectsConfiguration(`typescript.${fallbackName}`)
-			) {
+		this._register(
+			vscode.workspace.onDidChangeConfiguration(e => {
+				if (
+					e.affectsConfiguration(`${unifiedConfigSection}.${subSectionName}`) ||
+					e.affectsConfiguration(`javascript.${fallbackName}`) ||
+					e.affectsConfiguration(`typescript.${fallbackName}`)
+				) {
+					this._cache.clear();
+					this._onDidChange.fire();
+				}
+			})
+		);
+
+		this._register(
+			vscode.workspace.onDidChangeWorkspaceFolders(() => {
 				this._cache.clear();
 				this._onDidChange.fire();
-			}
-		}));
-
-		this._register(vscode.workspace.onDidChangeWorkspaceFolders(() => {
-			this._cache.clear();
-			this._onDidChange.fire();
-		}));
+			})
+		);
 	}
 
 	public getValue(scope: ResourceUnifiedConfigScope): T {
@@ -176,7 +180,7 @@ export class ResourceUnifiedConfigValue<T> extends Disposable {
 		const value = readUnifiedConfig<T>(this.subSectionName, this.defaultValue, {
 			scope: { uri: scope.uri, languageId: scope.languageId },
 			fallbackSection,
-			fallbackSubSectionNameOverride: this.options?.fallbackSubSectionNameOverride,
+			fallbackSubSectionNameOverride: this.options?.fallbackSubSectionNameOverride
 		});
 		this._cache.set(key, value);
 		return value;

@@ -28,7 +28,6 @@ import { MicrotaskDelay } from '../../../../../base/common/symbols.js';
 import { Schemas } from '../../../../../base/common/network.js';
 
 export class CheckedStates<T extends object> {
-
 	private readonly _states = new WeakMap<T, boolean>();
 	private _checkedCount: number = 0;
 
@@ -69,22 +68,20 @@ export class CheckedStates<T extends object> {
 }
 
 export class BulkTextEdit {
-
 	constructor(
 		readonly parent: BulkFileOperation,
 		readonly textEdit: ResourceTextEdit
-	) { }
+	) {}
 }
 
 export const enum BulkFileOperationType {
 	TextEdit = 1,
 	Create = 2,
 	Delete = 4,
-	Rename = 8,
+	Rename = 8
 }
 
 export class BulkFileOperation {
-
 	type = 0;
 	textEdits: BulkTextEdit[] = [];
 	originalEdits = new Map<number, ResourceTextEdit | ResourceFileEdit>();
@@ -93,14 +90,13 @@ export class BulkFileOperation {
 	constructor(
 		readonly uri: URI,
 		readonly parent: BulkFileOperations
-	) { }
+	) {}
 
 	addEdit(index: number, type: BulkFileOperationType, edit: ResourceTextEdit | ResourceFileEdit) {
 		this.type |= type;
 		this.originalEdits.set(index, edit);
 		if (edit instanceof ResourceTextEdit) {
 			this.textEdits.push(new BulkTextEdit(this, edit));
-
 		} else if (type === BulkFileOperationType.Rename) {
 			this.newUri = edit.newResource;
 		}
@@ -117,9 +113,8 @@ export class BulkFileOperation {
 }
 
 export class BulkCategory {
-
 	private static readonly _defaultMetadata = Object.freeze({
-		label: localize('default', "Other"),
+		label: localize('default', 'Other'),
 		icon: Codicon.symbolFile,
 		needsConfirmation: false
 	});
@@ -130,7 +125,7 @@ export class BulkCategory {
 
 	readonly operationByResource = new Map<string, BulkFileOperation>();
 
-	constructor(readonly metadata: WorkspaceEditMetadata = BulkCategory._defaultMetadata) { }
+	constructor(readonly metadata: WorkspaceEditMetadata = BulkCategory._defaultMetadata) {}
 
 	get fileOperations(): IterableIterator<BulkFileOperation> {
 		return this.operationByResource.values();
@@ -138,7 +133,6 @@ export class BulkCategory {
 }
 
 export class BulkFileOperations {
-
 	static async create(accessor: ServicesAccessor, bulkEdit: ResourceEdit[]): Promise<BulkFileOperations> {
 		const result = accessor.get(IInstantiationService).createInstance(BulkFileOperations, bulkEdit);
 		return await result._init();
@@ -153,7 +147,7 @@ export class BulkFileOperations {
 	constructor(
 		private readonly _bulkEdit: ResourceEdit[],
 		@IFileService private readonly _fileService: IFileService,
-		@IInstantiationService instaService: IInstantiationService,
+		@IInstantiationService instaService: IInstantiationService
 	) {
 		this.conflicts = instaService.createInstance(ConflictDetector, _bulkEdit);
 	}
@@ -181,40 +175,35 @@ export class BulkFileOperations {
 			if (edit instanceof ResourceTextEdit) {
 				type = BulkFileOperationType.TextEdit;
 				uri = edit.resource;
-
 			} else if (edit instanceof ResourceFileEdit) {
 				if (edit.newResource && edit.oldResource) {
 					type = BulkFileOperationType.Rename;
 					uri = edit.oldResource;
-					if (edit.options?.overwrite === undefined && edit.options?.ignoreIfExists && await this._fileService.exists(uri)) {
+					if (edit.options?.overwrite === undefined && edit.options?.ignoreIfExists && (await this._fileService.exists(uri))) {
 						// noop -> "soft" rename to something that already exists
 						continue;
 					}
 					// map newResource onto oldResource so that text-edit appear for
 					// the same file element
 					newToOldUri.set(edit.newResource, uri);
-
 				} else if (edit.oldResource) {
 					type = BulkFileOperationType.Delete;
 					uri = edit.oldResource;
-					if (edit.options?.ignoreIfNotExists && !await this._fileService.exists(uri)) {
+					if (edit.options?.ignoreIfNotExists && !(await this._fileService.exists(uri))) {
 						// noop -> "soft" delete something that doesn't exist
 						continue;
 					}
-
 				} else if (edit.newResource) {
 					type = BulkFileOperationType.Create;
 					uri = edit.newResource;
-					if (edit.options?.overwrite === undefined && edit.options?.ignoreIfExists && await this._fileService.exists(uri)) {
+					if (edit.options?.overwrite === undefined && edit.options?.ignoreIfExists && (await this._fileService.exists(uri))) {
 						// noop -> "soft" create something that already exists
 						continue;
 					}
-
 				} else {
 					// invalid edit -> skip
 					continue;
 				}
-
 			} else {
 				// unsupported edit
 				continue;
@@ -310,15 +299,15 @@ export class BulkFileOperations {
 
 	private async getFileEditOperation(edit: ResourceFileEdit): Promise<ISingleEditOperation | undefined> {
 		const content = await edit.options.contents;
-		if (!content) { return undefined; }
+		if (!content) {
+			return undefined;
+		}
 		return EditOperation.replaceMove(Range.lift({ startLineNumber: 0, startColumn: 0, endLineNumber: Number.MAX_VALUE, endColumn: 0 }), content.toString());
 	}
 
 	async getFileEdits(uri: URI): Promise<ISingleEditOperation[]> {
-
 		for (const file of this.fileOperations) {
 			if (file.uri.toString() === uri.toString()) {
-
 				const result: Promise<ISingleEditOperation | undefined>[] = [];
 				let ignoreAll = false;
 
@@ -327,9 +316,15 @@ export class BulkFileOperations {
 						result.push(this.getFileEditOperation(edit));
 					} else if (edit instanceof ResourceTextEdit) {
 						if (this.checked.isChecked(edit)) {
-							result.push(Promise.resolve(EditOperation.replaceMove(Range.lift(edit.textEdit.range), !edit.textEdit.insertAsSnippet ? edit.textEdit.text : SnippetParser.asInsertText(edit.textEdit.text))));
+							result.push(
+								Promise.resolve(
+									EditOperation.replaceMove(
+										Range.lift(edit.textEdit.range),
+										!edit.textEdit.insertAsSnippet ? edit.textEdit.text : SnippetParser.asInsertText(edit.textEdit.text)
+									)
+								)
+							);
 						}
-
 					} else if (!this.checked.isChecked(edit)) {
 						// UNCHECKED WorkspaceFileEdit disables all text edits
 						ignoreAll = true;
@@ -359,11 +354,9 @@ export class BulkFileOperations {
 }
 
 export class BulkEditPreviewProvider implements ITextModelContentProvider {
-
 	private static readonly Schema = 'vscode-bulkeditpreview-editor';
 
 	static emptyPreview = URI.from({ scheme: this.Schema, fragment: 'empty' });
-
 
 	static fromPreviewUri(uri: URI): URI {
 		return URI.parse(uri.query);
@@ -397,10 +390,16 @@ export class BulkEditPreviewProvider implements ITextModelContentProvider {
 		for (const operation of this._operations.fileOperations) {
 			await this._applyTextEditsToPreviewModel(operation.uri);
 		}
-		this._disposables.add(Event.debounce(this._operations.checked.onDidChange, (_last, e) => e, MicrotaskDelay)(e => {
-			const uri = this._operations.getUriOfEdit(e);
-			this._applyTextEditsToPreviewModel(uri);
-		}));
+		this._disposables.add(
+			Event.debounce(
+				this._operations.checked.onDidChange,
+				(_last, e) => e,
+				MicrotaskDelay
+			)(e => {
+				const uri = this._operations.getUriOfEdit(e);
+				this._applyTextEditsToPreviewModel(uri);
+			})
+		);
 	}
 
 	private async _applyTextEditsToPreviewModel(uri: URI) {
@@ -431,14 +430,9 @@ export class BulkEditPreviewProvider implements ITextModelContentProvider {
 					previewUri
 				);
 				ref.dispose();
-
 			} catch {
 				// create NEW model
-				model = this._modelService.createModel(
-					'',
-					this._languageService.createByFilepathOrFirstLine(previewUri),
-					previewUri
-				);
+				model = this._modelService.createModel('', this._languageService.createByFilepathOrFirstLine(previewUri), previewUri);
 			}
 			// this is a little weird but otherwise editors and other cusomers
 			// will dispose my models before they should be disposed...

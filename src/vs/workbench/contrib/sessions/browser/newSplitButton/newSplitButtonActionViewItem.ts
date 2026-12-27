@@ -36,7 +36,6 @@ export interface INewSplitButtonOptions {
  * action starts and no longer listens to its end, and the button may be gone by then too.
  */
 class NewSplitButtonMenuActionRunner extends ActionRunner {
-
 	constructor(private readonly _notificationService: INotificationService) {
 		super();
 	}
@@ -64,19 +63,20 @@ class NewSplitButtonMenuActionRunner extends ActionRunner {
  * asks it for the width it needs with {@link getMinimumWidth}.
  */
 export class NewSplitButtonActionViewItem extends ActionWithDropdownActionViewItem {
-
 	/** The class of the filled label buttons of action bars, such as the split buttons of the Extensions editor. */
 	private static readonly FILLED_LABEL_CLASS = 'filled-label';
 
 	private readonly _keybindingHint = $('span.new-split-button-keybinding');
-	private readonly _keybindingLabel = this._register(new KeybindingLabel(this._keybindingHint, OS, {
-		disableTitle: true,
-		keybindingLabelBackground: 'transparent',
-		keybindingLabelForeground: 'inherit',
-		keybindingLabelBorder: 'transparent',
-		keybindingLabelBottomBorder: undefined,
-		keybindingLabelShadow: undefined,
-	}));
+	private readonly _keybindingLabel = this._register(
+		new KeybindingLabel(this._keybindingHint, OS, {
+			disableTitle: true,
+			keybindingLabelBackground: 'transparent',
+			keybindingLabelForeground: 'inherit',
+			keybindingLabelBorder: 'transparent',
+			keybindingLabelBottomBorder: undefined,
+			keybindingLabelShadow: undefined
+		})
+	);
 
 	/**
 	 * @param menu The menu the button stands for, whose actions its dropdown opens.
@@ -92,24 +92,31 @@ export class NewSplitButtonActionViewItem extends ActionWithDropdownActionViewIt
 		private readonly _buttonOptions: INewSplitButtonOptions | undefined,
 		@IContextMenuService contextMenuService: IContextMenuService,
 		@IKeybindingService private readonly _keybindingService: IKeybindingService,
-		@INotificationService notificationService: INotificationService,
+		@INotificationService notificationService: INotificationService
 	) {
 		const menuActionRunner = new NewSplitButtonMenuActionRunner(notificationService);
-		super(null, menu, {
-			...options,
-			icon: false,
-			label: true,
-			menuActionsOrProvider: { getActions: () => menu.actions },
-			menuActionClassNames: [NewSplitButtonActionViewItem.FILLED_LABEL_CLASS],
-			menuActionRunner,
-			keybindingProvider: _buttonOptions?.showMenuKeybindings ? action => _keybindingService.lookupKeybinding(action.id) : undefined,
-			filledSplitButton: true,
-		}, contextMenuService);
+		super(
+			null,
+			menu,
+			{
+				...options,
+				icon: false,
+				label: true,
+				menuActionsOrProvider: { getActions: () => menu.actions },
+				menuActionClassNames: [NewSplitButtonActionViewItem.FILLED_LABEL_CLASS],
+				menuActionRunner,
+				keybindingProvider: _buttonOptions?.showMenuKeybindings ? action => _keybindingService.lookupKeybinding(action.id) : undefined,
+				filledSplitButton: true
+			},
+			contextMenuService
+		);
 		this._register(menuActionRunner);
-		this._register(_keybindingService.onDidUpdateKeybindings(() => {
-			this.updateLabel();
-			this.updateTooltip();
-		}));
+		this._register(
+			_keybindingService.onDidUpdateKeybindings(() => {
+				this.updateLabel();
+				this.updateTooltip();
+			})
+		);
 	}
 
 	/** The dropdown, created here after the first update, takes the toolbar's context and the primary action's enablement. */
@@ -155,7 +162,7 @@ export class NewSplitButtonActionViewItem extends ActionWithDropdownActionViewIt
 		if (this.label) {
 			const keybinding = this.getKeybinding();
 			this._keybindingLabel.set(keybinding);
-			reset(this.label, this._buttonOptions?.label ?? localize('newSplitButton.label', "New"), ...(keybinding ? [this._keybindingHint] : []));
+			reset(this.label, this._buttonOptions?.label ?? localize('newSplitButton.label', 'New'), ...(keybinding ? [this._keybindingHint] : []));
 		}
 	}
 
@@ -182,23 +189,26 @@ export class NewSplitButtonActionViewItem extends ActionWithDropdownActionViewIt
 	/** The primary action with its keybinding. */
 	protected override getTooltip(): string {
 		const keybindingLabel = this.getKeybinding()?.getLabel();
-		return keybindingLabel
-			? localize('newSplitButton.tooltip', "{0} ({1})", this._primaryAction.label, keybindingLabel)
-			: this._primaryAction.label;
+		return keybindingLabel ? localize('newSplitButton.tooltip', '{0} ({1})', this._primaryAction.label, keybindingLabel) : this._primaryAction.label;
 	}
 
 	/** The primary action with its keybinding as a screen reader speaks it, such as "Command+N" rather than the glyphs of the tooltip. */
 	protected override updateAriaLabel(): void {
 		if (this.label) {
 			const keybindingAriaLabel = this.getKeybinding()?.getAriaLabel();
-			this.label.setAttribute('aria-label', keybindingAriaLabel
-				? localize('newSplitButton.ariaLabel', "{0} ({1})", this._primaryAction.label, keybindingAriaLabel)
-				: this._primaryAction.label);
+			this.label.setAttribute(
+				'aria-label',
+				keybindingAriaLabel
+					? localize('newSplitButton.ariaLabel', '{0} ({1})', this._primaryAction.label, keybindingAriaLabel)
+					: this._primaryAction.label
+			);
 		}
 	}
 
 	private getKeybinding(): ResolvedKeybinding | undefined {
 		const fallbackId = this._buttonOptions?.keybindingActionId;
-		return this._keybindingService.lookupKeybinding(this._primaryAction.id) ?? (fallbackId ? this._keybindingService.lookupKeybinding(fallbackId) : undefined);
+		return (
+			this._keybindingService.lookupKeybinding(this._primaryAction.id) ?? (fallbackId ? this._keybindingService.lookupKeybinding(fallbackId) : undefined)
+		);
 	}
 }

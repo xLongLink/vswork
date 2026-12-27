@@ -3,7 +3,21 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { ViewContainerLocation, IViewDescriptorService, ViewContainer, IViewsRegistry, IViewContainersRegistry, IViewDescriptor, Extensions as ViewExtensions, ViewVisibilityState, defaultViewIcon, ViewContainerLocationToString, VIEWS_LOG_ID, VIEWS_LOG_NAME, WindowEnablement } from '../../../common/views.js';
+import {
+	ViewContainerLocation,
+	IViewDescriptorService,
+	ViewContainer,
+	IViewsRegistry,
+	IViewContainersRegistry,
+	IViewDescriptor,
+	Extensions as ViewExtensions,
+	ViewVisibilityState,
+	defaultViewIcon,
+	ViewContainerLocationToString,
+	VIEWS_LOG_ID,
+	VIEWS_LOG_NAME,
+	WindowEnablement
+} from '../../../common/views.js';
 import { IContextKey, RawContextKey, IContextKeyService, ContextKeyExpr } from '../../../../platform/contextkey/common/contextkey.js';
 import { IStorageService, StorageScope, StorageTarget } from '../../../../platform/storage/common/storage.js';
 import { IExtensionService } from '../../extensions/common/extensions.js';
@@ -32,25 +46,34 @@ interface IViewsCustomizations {
 	viewContainerBadgeEnablementStates: IStringDictionary<boolean>;
 }
 
-function getViewContainerStorageId(viewContainerId: string): string { return `${viewContainerId}.state`; }
+function getViewContainerStorageId(viewContainerId: string): string {
+	return `${viewContainerId}.state`;
+}
 
 export class ViewDescriptorService extends Disposable implements IViewDescriptorService {
-
 	declare readonly _serviceBrand: undefined;
 
 	private static readonly VIEWS_CUSTOMIZATIONS = 'views.customizations';
 	private static readonly COMMON_CONTAINER_ID_PREFIX = 'workbench.views.service';
 
-	private readonly _onDidChangeContainer: Emitter<{ views: IViewDescriptor[]; from: ViewContainer; to: ViewContainer }> = this._register(new Emitter<{ views: IViewDescriptor[]; from: ViewContainer; to: ViewContainer }>());
+	private readonly _onDidChangeContainer: Emitter<{ views: IViewDescriptor[]; from: ViewContainer; to: ViewContainer }> = this._register(
+		new Emitter<{ views: IViewDescriptor[]; from: ViewContainer; to: ViewContainer }>()
+	);
 	readonly onDidChangeContainer: Event<{ views: IViewDescriptor[]; from: ViewContainer; to: ViewContainer }> = this._onDidChangeContainer.event;
 
-	private readonly _onDidChangeLocation: Emitter<{ views: IViewDescriptor[]; from: ViewContainerLocation; to: ViewContainerLocation }> = this._register(new Emitter<{ views: IViewDescriptor[]; from: ViewContainerLocation; to: ViewContainerLocation }>());
+	private readonly _onDidChangeLocation: Emitter<{ views: IViewDescriptor[]; from: ViewContainerLocation; to: ViewContainerLocation }> = this._register(
+		new Emitter<{ views: IViewDescriptor[]; from: ViewContainerLocation; to: ViewContainerLocation }>()
+	);
 	readonly onDidChangeLocation: Event<{ views: IViewDescriptor[]; from: ViewContainerLocation; to: ViewContainerLocation }> = this._onDidChangeLocation.event;
 
-	private readonly _onDidChangeContainerLocation: Emitter<{ viewContainer: ViewContainer; from: ViewContainerLocation; to: ViewContainerLocation }> = this._register(new Emitter<{ viewContainer: ViewContainer; from: ViewContainerLocation; to: ViewContainerLocation }>());
-	readonly onDidChangeContainerLocation: Event<{ viewContainer: ViewContainer; from: ViewContainerLocation; to: ViewContainerLocation }> = this._onDidChangeContainerLocation.event;
+	private readonly _onDidChangeContainerLocation: Emitter<{ viewContainer: ViewContainer; from: ViewContainerLocation; to: ViewContainerLocation }> =
+		this._register(new Emitter<{ viewContainer: ViewContainer; from: ViewContainerLocation; to: ViewContainerLocation }>());
+	readonly onDidChangeContainerLocation: Event<{ viewContainer: ViewContainer; from: ViewContainerLocation; to: ViewContainerLocation }> =
+		this._onDidChangeContainerLocation.event;
 
-	private readonly viewContainerModels = this._register(new DisposableMap<ViewContainer, { viewContainerModel: ViewContainerModel; disposables: DisposableStore } & IDisposable>());
+	private readonly viewContainerModels = this._register(
+		new DisposableMap<ViewContainer, { viewContainerModel: ViewContainerModel; disposables: DisposableStore } & IDisposable>()
+	);
 	private readonly viewsVisibilityActionDisposables = this._register(new DisposableMap<ViewContainer, IDisposable>());
 	private canRegisterViewsVisibilityActions: boolean = false;
 	private readonly activeViewContextKeys: Map<string, IContextKey<boolean>>;
@@ -65,9 +88,16 @@ export class ViewDescriptorService extends Disposable implements IViewDescriptor
 	private viewDescriptorsCustomLocations: Map<string, string>;
 	private viewContainerBadgeEnablementStates: Map<string, boolean>;
 
-	private readonly _onDidChangeViewContainers = this._register(new Emitter<{ added: ReadonlyArray<{ container: ViewContainer; location: ViewContainerLocation }>; removed: ReadonlyArray<{ container: ViewContainer; location: ViewContainerLocation }> }>());
+	private readonly _onDidChangeViewContainers = this._register(
+		new Emitter<{
+			added: ReadonlyArray<{ container: ViewContainer; location: ViewContainerLocation }>;
+			removed: ReadonlyArray<{ container: ViewContainer; location: ViewContainerLocation }>;
+		}>()
+	);
 	readonly onDidChangeViewContainers = this._onDidChangeViewContainers.event;
-	get viewContainers(): ReadonlyArray<ViewContainer> { return this.viewContainersRegistry.all.filter(vc => this.isViewContainerEnabled(vc)); }
+	get viewContainers(): ReadonlyArray<ViewContainer> {
+		return this.viewContainersRegistry.all.filter(vc => this.isViewContainerEnabled(vc));
+	}
 
 	private readonly logger: Lazy<ILogger>;
 	private readonly isSessionsWindow: boolean;
@@ -79,7 +109,7 @@ export class ViewDescriptorService extends Disposable implements IViewDescriptor
 		@IExtensionService private readonly extensionService: IExtensionService,
 		@ITelemetryService private readonly telemetryService: ITelemetryService,
 		@ILoggerService loggerService: ILoggerService,
-		@IWorkbenchEnvironmentService environmentService: IWorkbenchEnvironmentService,
+		@IWorkbenchEnvironmentService environmentService: IWorkbenchEnvironmentService
 	) {
 		super();
 
@@ -107,26 +137,34 @@ export class ViewDescriptorService extends Disposable implements IViewDescriptor
 
 		this._register(this.viewsRegistry.onDidChangeContainer(({ views, from, to }) => this.onDidChangeDefaultContainer(views, from, to)));
 
-		this._register(this.viewContainersRegistry.onDidRegister(({ viewContainer }) => {
-			if (!this.isViewContainerEnabled(viewContainer)) {
-				return;
-			}
-			this.onDidRegisterViewContainer(viewContainer);
-			this._onDidChangeViewContainers.fire({ added: [{ container: viewContainer, location: this.getViewContainerLocation(viewContainer) }], removed: [] });
-		}));
+		this._register(
+			this.viewContainersRegistry.onDidRegister(({ viewContainer }) => {
+				if (!this.isViewContainerEnabled(viewContainer)) {
+					return;
+				}
+				this.onDidRegisterViewContainer(viewContainer);
+				this._onDidChangeViewContainers.fire({
+					added: [{ container: viewContainer, location: this.getViewContainerLocation(viewContainer) }],
+					removed: []
+				});
+			})
+		);
 
-		this._register(this.viewContainersRegistry.onDidDeregister(({ viewContainer, viewContainerLocation }) => {
-			if (!this.isViewContainerEnabled(viewContainer)) {
-				return;
-			}
-			this.onDidDeregisterViewContainer(viewContainer);
-			this._onDidChangeViewContainers.fire({ removed: [{ container: viewContainer, location: viewContainerLocation }], added: [] });
-		}));
+		this._register(
+			this.viewContainersRegistry.onDidDeregister(({ viewContainer, viewContainerLocation }) => {
+				if (!this.isViewContainerEnabled(viewContainer)) {
+					return;
+				}
+				this.onDidDeregisterViewContainer(viewContainer);
+				this._onDidChangeViewContainers.fire({ removed: [{ container: viewContainer, location: viewContainerLocation }], added: [] });
+			})
+		);
 
-		this._register(this.storageService.onDidChangeValue(StorageScope.PROFILE, ViewDescriptorService.VIEWS_CUSTOMIZATIONS, this._store)(() => this.onDidStorageChange()));
+		this._register(
+			this.storageService.onDidChangeValue(StorageScope.PROFILE, ViewDescriptorService.VIEWS_CUSTOMIZATIONS, this._store)(() => this.onDidStorageChange())
+		);
 
 		this.extensionService.whenInstalledExtensionsRegistered().then(() => this.whenExtensionsRegistered());
-
 	}
 
 	private migrateToViewsCustomizationsStorage(): void {
@@ -143,8 +181,14 @@ export class ViewDescriptorService extends Disposable implements IViewDescriptor
 		const viewContainerLocations: [string, ViewContainerLocation][] = viewContainerLocationsValue ? JSON.parse(viewContainerLocationsValue) : [];
 		const viewDescriptorLocations: [string, { containerId: string }][] = viewDescriptorLocationsValue ? JSON.parse(viewDescriptorLocationsValue) : [];
 		const viewsCustomizations: IViewsCustomizations = {
-			viewContainerLocations: viewContainerLocations.reduce<IStringDictionary<ViewContainerLocation>>((result, [id, location]) => { result[id] = location; return result; }, {}),
-			viewLocations: viewDescriptorLocations.reduce<IStringDictionary<string>>((result, [id, { containerId }]) => { result[id] = containerId; return result; }, {}),
+			viewContainerLocations: viewContainerLocations.reduce<IStringDictionary<ViewContainerLocation>>((result, [id, location]) => {
+				result[id] = location;
+				return result;
+			}, {}),
+			viewLocations: viewDescriptorLocations.reduce<IStringDictionary<string>>((result, [id, { containerId }]) => {
+				result[id] = containerId;
+				return result;
+			}, {}),
 			viewContainerBadgeEnablementStates: {}
 		};
 		this.storageService.store(ViewDescriptorService.VIEWS_CUSTOMIZATIONS, JSON.stringify(viewsCustomizations), StorageScope.PROFILE, StorageTarget.USER);
@@ -207,7 +251,6 @@ export class ViewDescriptorService extends Disposable implements IViewDescriptor
 	}
 
 	whenExtensionsRegistered(): void {
-
 		// Handle those views whose custom parent view container does not exist anymore
 		// May be the extension contributing this view container is no longer installed
 		// Or the parent view container is generated and no longer available.
@@ -264,7 +307,7 @@ export class ViewDescriptorService extends Disposable implements IViewDescriptor
 			const correctContainerId = this.viewDescriptorsCustomLocations.get(viewDescriptor.id) ?? containerId;
 			let containerViews = viewsByContainer.get(correctContainerId);
 			if (!containerViews) {
-				viewsByContainer.set(correctContainerId, containerViews = []);
+				viewsByContainer.set(correctContainerId, (containerViews = []));
 			}
 			containerViews.push(viewDescriptor);
 		}
@@ -298,9 +341,7 @@ export class ViewDescriptorService extends Disposable implements IViewDescriptor
 
 		const containerId = this.viewDescriptorsCustomLocations.get(viewId);
 
-		return containerId ?
-			this.getViewContainerById(containerId) :
-			this.getDefaultContainerById(viewId);
+		return containerId ? this.getViewContainerById(containerId) : this.getDefaultContainerById(viewId);
 	}
 
 	getViewContainerLocation(viewContainer: ViewContainer): ViewContainerLocation {
@@ -436,9 +477,10 @@ export class ViewDescriptorService extends Disposable implements IViewDescriptor
 	}
 
 	private onDidChangeDefaultContainer(views: IViewDescriptor[], from: ViewContainer, to: ViewContainer): void {
-		const viewsToMove = views.filter(view =>
-			!this.viewDescriptorsCustomLocations.has(view.id) // Move views which are not already moved
-			|| (!this.viewContainers.includes(from) && this.viewDescriptorsCustomLocations.get(view.id) === from.id) // Move views which are moved from a removed container
+		const viewsToMove = views.filter(
+			view =>
+				!this.viewDescriptorsCustomLocations.has(view.id) || // Move views which are not already moved
+				(!this.viewContainers.includes(from) && this.viewDescriptorsCustomLocations.get(view.id) === from.id) // Move views which are moved from a removed container
 		);
 		if (viewsToMove.length) {
 			this.moveViewsWithoutSaving(viewsToMove, from, to);
@@ -480,14 +522,29 @@ export class ViewDescriptorService extends Disposable implements IViewDescriptor
 			viewCount: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The number of views moved' };
 			fromContainer: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The starting view container of the moved views' };
 			toContainer: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The destination view container of the moved views' };
-			fromLocation: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The location of the starting view container. e.g. Primary Side Bar' };
+			fromLocation: {
+				classification: 'SystemMetaData';
+				purpose: 'FeatureInsight';
+				comment: 'The location of the starting view container. e.g. Primary Side Bar';
+			};
 			toLocation: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The location of the destination view container. e.g. Panel' };
 		};
 
-		this.telemetryService.publicLog2<ViewDescriptorServiceMoveViewsEvent, ViewDescriptorServiceMoveViewsClassification>('viewDescriptorService.moveViews', { viewCount, fromContainer, toContainer, fromLocation, toLocation });
+		this.telemetryService.publicLog2<ViewDescriptorServiceMoveViewsEvent, ViewDescriptorServiceMoveViewsClassification>('viewDescriptorService.moveViews', {
+			viewCount,
+			fromContainer,
+			toContainer,
+			fromLocation,
+			toLocation
+		});
 	}
 
-	private moveViewsWithoutSaving(views: IViewDescriptor[], from: ViewContainer, to: ViewContainer, visibilityState: ViewVisibilityState = ViewVisibilityState.Expand): void {
+	private moveViewsWithoutSaving(
+		views: IViewDescriptor[],
+		from: ViewContainer,
+		to: ViewContainer,
+		visibilityState: ViewVisibilityState = ViewVisibilityState.Expand
+	): void {
 		this.removeViews(from, views);
 		this.addViews(to, views, visibilityState);
 
@@ -554,14 +611,18 @@ export class ViewDescriptorService extends Disposable implements IViewDescriptor
 	private registerGeneratedViewContainer(location: ViewContainerLocation, existingId?: string): ViewContainer {
 		const id = existingId || this.generateContainerId(location);
 
-		const container = this.viewContainersRegistry.registerViewContainer({
-			id,
-			ctorDescriptor: new SyncDescriptor(ViewPaneContainer, [id, { mergeViewWithContainerWhenSingleView: true }]),
-			title: { value: localize('user', "User View Container"), original: 'User View Container' }, // having a placeholder title - this should not be shown anywhere
-			icon: location === ViewContainerLocation.Sidebar ? defaultViewIcon : undefined,
-			storageId: getViewContainerStorageId(id),
-			hideIfEmpty: true
-		}, location, { doNotRegisterOpenCommand: true });
+		const container = this.viewContainersRegistry.registerViewContainer(
+			{
+				id,
+				ctorDescriptor: new SyncDescriptor(ViewPaneContainer, [id, { mergeViewWithContainerWhenSingleView: true }]),
+				title: { value: localize('user', 'User View Container'), original: 'User View Container' }, // having a placeholder title - this should not be shown anywhere
+				icon: location === ViewContainerLocation.Sidebar ? defaultViewIcon : undefined,
+				storageId: getViewContainerStorageId(id),
+				hideIfEmpty: true
+			},
+			location,
+			{ doNotRegisterOpenCommand: true }
+		);
 
 		if (this.viewContainersCustomLocations.get(container.id) !== location) {
 			this.viewContainersCustomLocations.set(container.id, location);
@@ -747,7 +808,9 @@ export class ViewDescriptorService extends Disposable implements IViewDescriptor
 	}
 
 	private onDidRegisterViewContainer(viewContainer: ViewContainer): void {
-		const defaultLocation = this.isGeneratedContainerId(viewContainer.id) ? true : this.getViewContainerLocation(viewContainer) === this.getDefaultViewContainerLocation(viewContainer);
+		const defaultLocation = this.isGeneratedContainerId(viewContainer.id)
+			? true
+			: this.getViewContainerLocation(viewContainer) === this.getDefaultViewContainerLocation(viewContainer);
 		this.getOrCreateDefaultViewContainerLocationContextKey(viewContainer).set(defaultLocation);
 		this.getOrRegisterViewContainerModel(viewContainer);
 	}
@@ -763,8 +826,16 @@ export class ViewDescriptorService extends Disposable implements IViewDescriptor
 			viewContainerModel.onDidChangeActiveViewDescriptors(changed => this.onDidChangeActiveViews(changed), this, disposables);
 
 			this.onDidChangeVisibleViews({ added: [...viewContainerModel.visibleViewDescriptors], removed: [] });
-			viewContainerModel.onDidAddVisibleViewDescriptors(added => this.onDidChangeVisibleViews({ added: added.map(({ viewDescriptor }) => viewDescriptor), removed: [] }), this, disposables);
-			viewContainerModel.onDidRemoveVisibleViewDescriptors(removed => this.onDidChangeVisibleViews({ added: [], removed: removed.map(({ viewDescriptor }) => viewDescriptor) }), this, disposables);
+			viewContainerModel.onDidAddVisibleViewDescriptors(
+				added => this.onDidChangeVisibleViews({ added: added.map(({ viewDescriptor }) => viewDescriptor), removed: [] }),
+				this,
+				disposables
+			);
+			viewContainerModel.onDidRemoveVisibleViewDescriptors(
+				removed => this.onDidChangeVisibleViews({ added: [], removed: removed.map(({ viewDescriptor }) => viewDescriptor) }),
+				this,
+				disposables
+			);
 
 			disposables.add(toDisposable(() => this.viewsVisibilityActionDisposables.deleteAndDispose(viewContainer)));
 
@@ -814,83 +885,118 @@ export class ViewDescriptorService extends Disposable implements IViewDescriptor
 		});
 	}
 
-	private registerViewsVisibilityActions(viewContainer: ViewContainer, { viewContainerModel, disposables }: { viewContainerModel: ViewContainerModel; disposables: DisposableStore }): void {
+	private registerViewsVisibilityActions(
+		viewContainer: ViewContainer,
+		{ viewContainerModel, disposables }: { viewContainerModel: ViewContainerModel; disposables: DisposableStore }
+	): void {
 		this.viewsVisibilityActionDisposables.deleteAndDispose(viewContainer);
 		this.viewsVisibilityActionDisposables.set(viewContainer, this.registerViewsVisibilityActionsForContainer(viewContainerModel));
-		disposables.add(Event.any(
-			viewContainerModel.onDidChangeActiveViewDescriptors,
-			viewContainerModel.onDidAddVisibleViewDescriptors,
-			viewContainerModel.onDidRemoveVisibleViewDescriptors,
-			viewContainerModel.onDidMoveVisibleViewDescriptors
-		)(e => {
-			this.viewsVisibilityActionDisposables.deleteAndDispose(viewContainer);
-			this.viewsVisibilityActionDisposables.set(viewContainer, this.registerViewsVisibilityActionsForContainer(viewContainerModel));
-		}));
+		disposables.add(
+			Event.any(
+				viewContainerModel.onDidChangeActiveViewDescriptors,
+				viewContainerModel.onDidAddVisibleViewDescriptors,
+				viewContainerModel.onDidRemoveVisibleViewDescriptors,
+				viewContainerModel.onDidMoveVisibleViewDescriptors
+			)(e => {
+				this.viewsVisibilityActionDisposables.deleteAndDispose(viewContainer);
+				this.viewsVisibilityActionDisposables.set(viewContainer, this.registerViewsVisibilityActionsForContainer(viewContainerModel));
+			})
+		);
 	}
 
 	private registerViewsVisibilityActionsForContainer(viewContainerModel: ViewContainerModel): IDisposable {
 		const disposables = new DisposableStore();
 		viewContainerModel.activeViewDescriptors.forEach((viewDescriptor, index) => {
 			if (!viewDescriptor.remoteAuthority) {
-				disposables.add(registerAction2(class extends ViewPaneContainerAction<ViewPaneContainer> {
-					constructor() {
-						super({
-							id: `${viewDescriptor.id}.toggleVisibility`,
-							viewPaneContainerId: viewContainerModel.viewContainer.id,
-							precondition: viewDescriptor.canToggleVisibility && (!viewContainerModel.isVisible(viewDescriptor.id) || viewContainerModel.visibleViewDescriptors.length > 1) ? ContextKeyExpr.true() : ContextKeyExpr.false(),
-							toggled: ContextKeyExpr.has(`${viewDescriptor.id}.visible`),
-							title: viewDescriptor.name,
-							metadata: {
-								description: localize2('toggleVisibilityDescription', 'Toggles the visibility of the {0} view if the view container it is located in is visible', viewDescriptor.name.value)
-							},
-							menu: [{
-								id: ViewsSubMenu,
-								when: ContextKeyExpr.equals('viewContainer', viewContainerModel.viewContainer.id),
-								order: index,
-							}, {
-								id: MenuId.ViewContainerTitleContext,
-								when: ContextKeyExpr.equals('viewContainer', viewContainerModel.viewContainer.id),
-								order: index,
-								group: '1_toggleVisibility'
-							}, {
-								id: MenuId.ViewTitleContext,
-								when: ContextKeyExpr.or(...viewContainerModel.visibleViewDescriptors.map(v => ContextKeyExpr.equals('view', v.id))),
-								order: index,
-								group: '2_toggleVisibility'
-							}]
-						});
-					}
-					async runInViewPaneContainer(serviceAccessor: ServicesAccessor, viewPaneContainer: ViewPaneContainer): Promise<void> {
-						viewPaneContainer.toggleViewVisibility(viewDescriptor.id);
-					}
-				}));
-				disposables.add(registerAction2(class extends ViewPaneContainerAction<ViewPaneContainer> {
-					constructor() {
-						super({
-							id: `${viewDescriptor.id}.removeView`,
-							viewPaneContainerId: viewContainerModel.viewContainer.id,
-							title: localize('hideView', "Hide '{0}'", viewDescriptor.name.value),
-							metadata: {
-								description: localize2('hideViewDescription', 'Hides the {0} view if it is visible and the view container it is located in is visible', viewDescriptor.name.value)
-							},
-							precondition: viewDescriptor.canToggleVisibility && (!viewContainerModel.isVisible(viewDescriptor.id) || viewContainerModel.visibleViewDescriptors.length > 1) ? ContextKeyExpr.true() : ContextKeyExpr.false(),
-							menu: [{
-								id: MenuId.ViewTitleContext,
-								when: ContextKeyExpr.and(
-									ContextKeyExpr.equals('view', viewDescriptor.id),
-									ContextKeyExpr.has(`${viewDescriptor.id}.visible`),
-								),
-								group: '1_hide',
-								order: 1
-							}]
-						});
-					}
-					async runInViewPaneContainer(serviceAccessor: ServicesAccessor, viewPaneContainer: ViewPaneContainer): Promise<void> {
-						if (viewPaneContainer.getView(viewDescriptor.id)?.isVisible()) {
-							viewPaneContainer.toggleViewVisibility(viewDescriptor.id);
+				disposables.add(
+					registerAction2(
+						class extends ViewPaneContainerAction<ViewPaneContainer> {
+							constructor() {
+								super({
+									id: `${viewDescriptor.id}.toggleVisibility`,
+									viewPaneContainerId: viewContainerModel.viewContainer.id,
+									precondition:
+										viewDescriptor.canToggleVisibility &&
+										(!viewContainerModel.isVisible(viewDescriptor.id) || viewContainerModel.visibleViewDescriptors.length > 1)
+											? ContextKeyExpr.true()
+											: ContextKeyExpr.false(),
+									toggled: ContextKeyExpr.has(`${viewDescriptor.id}.visible`),
+									title: viewDescriptor.name,
+									metadata: {
+										description: localize2(
+											'toggleVisibilityDescription',
+											'Toggles the visibility of the {0} view if the view container it is located in is visible',
+											viewDescriptor.name.value
+										)
+									},
+									menu: [
+										{
+											id: ViewsSubMenu,
+											when: ContextKeyExpr.equals('viewContainer', viewContainerModel.viewContainer.id),
+											order: index
+										},
+										{
+											id: MenuId.ViewContainerTitleContext,
+											when: ContextKeyExpr.equals('viewContainer', viewContainerModel.viewContainer.id),
+											order: index,
+											group: '1_toggleVisibility'
+										},
+										{
+											id: MenuId.ViewTitleContext,
+											when: ContextKeyExpr.or(...viewContainerModel.visibleViewDescriptors.map(v => ContextKeyExpr.equals('view', v.id))),
+											order: index,
+											group: '2_toggleVisibility'
+										}
+									]
+								});
+							}
+							async runInViewPaneContainer(serviceAccessor: ServicesAccessor, viewPaneContainer: ViewPaneContainer): Promise<void> {
+								viewPaneContainer.toggleViewVisibility(viewDescriptor.id);
+							}
 						}
-					}
-				}));
+					)
+				);
+				disposables.add(
+					registerAction2(
+						class extends ViewPaneContainerAction<ViewPaneContainer> {
+							constructor() {
+								super({
+									id: `${viewDescriptor.id}.removeView`,
+									viewPaneContainerId: viewContainerModel.viewContainer.id,
+									title: localize('hideView', "Hide '{0}'", viewDescriptor.name.value),
+									metadata: {
+										description: localize2(
+											'hideViewDescription',
+											'Hides the {0} view if it is visible and the view container it is located in is visible',
+											viewDescriptor.name.value
+										)
+									},
+									precondition:
+										viewDescriptor.canToggleVisibility &&
+										(!viewContainerModel.isVisible(viewDescriptor.id) || viewContainerModel.visibleViewDescriptors.length > 1)
+											? ContextKeyExpr.true()
+											: ContextKeyExpr.false(),
+									menu: [
+										{
+											id: MenuId.ViewTitleContext,
+											when: ContextKeyExpr.and(
+												ContextKeyExpr.equals('view', viewDescriptor.id),
+												ContextKeyExpr.has(`${viewDescriptor.id}.visible`)
+											),
+											group: '1_hide',
+											order: 1
+										}
+									]
+								});
+							}
+							async runInViewPaneContainer(serviceAccessor: ServicesAccessor, viewPaneContainer: ViewPaneContainer): Promise<void> {
+								if (viewPaneContainer.getView(viewDescriptor.id)?.isVisible()) {
+									viewPaneContainer.toggleViewVisibility(viewDescriptor.id);
+								}
+							}
+						}
+					)
+				);
 			}
 		});
 		return disposables;
@@ -898,28 +1004,32 @@ export class ViewDescriptorService extends Disposable implements IViewDescriptor
 
 	private registerResetViewContainerAction(viewContainer: ViewContainer): IDisposable {
 		const that = this;
-		return registerAction2(class ResetViewLocationAction extends Action2 {
-			constructor() {
-				super({
-					id: `${viewContainer.id}.resetViewContainerLocation`,
-					title: localize2('resetViewLocation', "Reset Location"),
-					menu: [{
-						id: MenuId.ViewContainerTitleContext,
-						group: '1_viewActions',
-						when: ContextKeyExpr.or(
-							ContextKeyExpr.and(
-								ContextKeyExpr.equals('viewContainer', viewContainer.id),
-								ContextKeyExpr.equals(`${viewContainer.id}.defaultViewContainerLocation`, false)
-							)
-						)
-					}],
-				});
+		return registerAction2(
+			class ResetViewLocationAction extends Action2 {
+				constructor() {
+					super({
+						id: `${viewContainer.id}.resetViewContainerLocation`,
+						title: localize2('resetViewLocation', 'Reset Location'),
+						menu: [
+							{
+								id: MenuId.ViewContainerTitleContext,
+								group: '1_viewActions',
+								when: ContextKeyExpr.or(
+									ContextKeyExpr.and(
+										ContextKeyExpr.equals('viewContainer', viewContainer.id),
+										ContextKeyExpr.equals(`${viewContainer.id}.defaultViewContainerLocation`, false)
+									)
+								)
+							}
+						]
+					});
+				}
+				run(accessor: ServicesAccessor) {
+					that.moveViewContainerToLocation(viewContainer, that.getDefaultViewContainerLocation(viewContainer), undefined, this.desc.id);
+					accessor.get(IViewsService).openViewContainer(viewContainer.id, true);
+				}
 			}
-			run(accessor: ServicesAccessor) {
-				that.moveViewContainerToLocation(viewContainer, that.getDefaultViewContainerLocation(viewContainer), undefined, this.desc.id);
-				accessor.get(IViewsService).openViewContainer(viewContainer.id, true);
-			}
-		});
+		);
 	}
 
 	private addViews(container: ViewContainer, views: IViewDescriptor[], visibilityState: ViewVisibilityState = ViewVisibilityState.Default): void {
@@ -935,13 +1045,15 @@ export class ViewDescriptorService extends Disposable implements IViewDescriptor
 			});
 		});
 
-		this.getViewContainerModel(container).add(views.map(view => {
-			return {
-				viewDescriptor: view,
-				collapsed: visibilityState === ViewVisibilityState.Default ? undefined : false,
-				visible: visibilityState === ViewVisibilityState.Default ? undefined : true
-			};
-		}));
+		this.getViewContainerModel(container).add(
+			views.map(view => {
+				return {
+					viewDescriptor: view,
+					collapsed: visibilityState === ViewVisibilityState.Default ? undefined : false,
+					visible: visibilityState === ViewVisibilityState.Default ? undefined : true
+				};
+			})
+		);
 	}
 
 	private removeViews(container: ViewContainer, views: IViewDescriptor[]): void {

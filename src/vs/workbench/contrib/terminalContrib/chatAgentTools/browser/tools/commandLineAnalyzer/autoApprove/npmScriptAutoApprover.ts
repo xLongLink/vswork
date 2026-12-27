@@ -30,7 +30,7 @@ const npmRunPatterns = [
 	/^(?<command>yarn)\s+(?:run\s+)?(?<scriptName>[^\s&|;]+)/i,
 	// pnpm <script>
 	// pnpm run <script>
-	/^(?<command>pnpm)\s+(?:run\s+)?(?<scriptName>[^\s&|;]+)/i,
+	/^(?<command>pnpm)\s+(?:run\s+)?(?<scriptName>[^\s&|;]+)/i
 ];
 
 /**
@@ -39,14 +39,57 @@ const npmRunPatterns = [
  * is often used to run the 'test' script from package.json.
  */
 const yarnBuiltinCommands = new Set([
-	'add', 'audit', 'autoclean', 'bin', 'cache', 'check', 'config',
-	'create', 'dedupe', 'dlx', 'exec', 'explain', 'generate-lock-entry',
-	'global', 'help', 'import', 'info', 'init', 'install', 'licenses',
-	'link', 'list', 'login', 'logout', 'node', 'outdated', 'owner',
-	'pack', 'patch', 'patch-commit', 'plugin', 'policies', 'publish',
-	'rebuild', 'remove', 'run', 'search', 'set', 'stage', 'tag', 'team',
-	'unlink', 'unplug', 'up', 'upgrade', 'upgrade-interactive',
-	'version', 'versions', 'why', 'workspace', 'workspaces',
+	'add',
+	'audit',
+	'autoclean',
+	'bin',
+	'cache',
+	'check',
+	'config',
+	'create',
+	'dedupe',
+	'dlx',
+	'exec',
+	'explain',
+	'generate-lock-entry',
+	'global',
+	'help',
+	'import',
+	'info',
+	'init',
+	'install',
+	'licenses',
+	'link',
+	'list',
+	'login',
+	'logout',
+	'node',
+	'outdated',
+	'owner',
+	'pack',
+	'patch',
+	'patch-commit',
+	'plugin',
+	'policies',
+	'publish',
+	'rebuild',
+	'remove',
+	'run',
+	'search',
+	'set',
+	'stage',
+	'tag',
+	'team',
+	'unlink',
+	'unplug',
+	'up',
+	'upgrade',
+	'upgrade-interactive',
+	'version',
+	'versions',
+	'why',
+	'workspace',
+	'workspaces'
 ]);
 
 /**
@@ -55,12 +98,48 @@ const yarnBuiltinCommands = new Set([
  * is often used to run the 'test' script from package.json.
  */
 const pnpmBuiltinCommands = new Set([
-	'add', 'audit', 'bin', 'config', 'dedupe', 'deploy', 'dlx', 'doctor',
-	'env', 'exec', 'fetch', 'import', 'init', 'install', 'install-test',
-	'licenses', 'link', 'list', 'ln', 'ls', 'outdated', 'pack', 'patch',
-	'patch-commit', 'patch-remove', 'prune', 'publish', 'rb', 'rebuild',
-	'remove', 'rm', 'root', 'run', 'server', 'setup', 'store',
-	'un', 'uninstall', 'unlink', 'up', 'update', 'why',
+	'add',
+	'audit',
+	'bin',
+	'config',
+	'dedupe',
+	'deploy',
+	'dlx',
+	'doctor',
+	'env',
+	'exec',
+	'fetch',
+	'import',
+	'init',
+	'install',
+	'install-test',
+	'licenses',
+	'link',
+	'list',
+	'ln',
+	'ls',
+	'outdated',
+	'pack',
+	'patch',
+	'patch-commit',
+	'patch-remove',
+	'prune',
+	'publish',
+	'rb',
+	'rebuild',
+	'remove',
+	'rm',
+	'root',
+	'run',
+	'server',
+	'setup',
+	'store',
+	'un',
+	'uninstall',
+	'unlink',
+	'up',
+	'update',
+	'why'
 ]);
 
 interface IPackageJsonScripts {
@@ -75,12 +154,11 @@ export interface INpmScriptAutoApproveResult {
 }
 
 export class NpmScriptAutoApprover extends Disposable {
-
 	constructor(
 		@IConfigurationService private readonly _configurationService: IConfigurationService,
 		@IFileService private readonly _fileService: IFileService,
 		@IUriIdentityService private readonly _uriIdentityService: IUriIdentityService,
-		@IWorkspaceContextService private readonly _workspaceContextService: IWorkspaceContextService,
+		@IWorkspaceContextService private readonly _workspaceContextService: IWorkspaceContextService
 	) {
 		super();
 	}
@@ -117,9 +195,7 @@ export class NpmScriptAutoApprover extends Disposable {
 		return {
 			isAutoApproved: true,
 			scriptName,
-			autoApproveInfo: new MarkdownString(
-				localize('autoApprove.npmScript', 'Auto approved as {0} is defined in package.json', `\`${scriptName}\``)
-			),
+			autoApproveInfo: new MarkdownString(localize('autoApprove.npmScript', 'Auto approved as {0} is defined in package.json', `\`${scriptName}\``))
 		};
 	}
 
@@ -222,7 +298,7 @@ export class NpmScriptAutoApprover extends Disposable {
 				} else if (inScripts && level === 2) {
 					scripts.add(property);
 				}
-			},
+			}
 		};
 
 		visit(content, visitor);

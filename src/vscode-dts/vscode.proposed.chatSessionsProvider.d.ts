@@ -54,7 +54,10 @@ declare module 'vscode' {
 		 *
 		 * @returns A new controller instance that can be used to manage chat session items for the given chat session type.
 		 */
-		export function createChatSessionItemController(chatSessionType: string, refreshHandler: ChatSessionItemControllerRefreshHandler): ChatSessionItemController;
+		export function createChatSessionItemController(
+			chatSessionType: string,
+			refreshHandler: ChatSessionItemControllerRefreshHandler
+		): ChatSessionItemController;
 	}
 
 	/**
@@ -121,7 +124,10 @@ declare module 'vscode' {
 	/**
 	 * Extension callback invoked when a new chat session is started.
 	 */
-	export type ChatSessionItemControllerNewItemHandler = (context: ChatSessionItemControllerNewItemHandlerContext, token: CancellationToken) => Thenable<ChatSessionItem>;
+	export type ChatSessionItemControllerNewItemHandler = (
+		context: ChatSessionItemControllerNewItemHandlerContext,
+		token: CancellationToken
+	) => Thenable<ChatSessionItem>;
 
 	/**
 	 * Extension callback invoked to get the input state for a chat session.
@@ -133,12 +139,16 @@ declare module 'vscode' {
 	 *
 	 * @return A new chat session input state. This should be created using {@link ChatSessionItemController.createChatSessionInputState}.
 	 */
-	export type ChatSessionControllerGetInputState = (sessionResource: Uri | undefined, context: {
-		/**
-		 * The previous input state for the session.
-		 */
-		readonly previousInputState: ChatSessionInputState | undefined;
-	}, token: CancellationToken) => Thenable<ChatSessionInputState> | ChatSessionInputState;
+	export type ChatSessionControllerGetInputState = (
+		sessionResource: Uri | undefined,
+		context: {
+			/**
+			 * The previous input state for the session.
+			 */
+			readonly previousInputState: ChatSessionInputState | undefined;
+		},
+		token: CancellationToken
+	) => Thenable<ChatSessionInputState> | ChatSessionInputState;
 
 	/**
 	 * Extension callback invoked to fork an existing chat session item managed by a {@linkcode ChatSessionItemController}.
@@ -152,7 +162,11 @@ declare module 'vscode' {
 	 * @param token A cancellation token.
 	 * @returns The forked session item.
 	 */
-	export type ChatSessionItemControllerForkHandler = (sessionResource: Uri, request: ChatRequestTurn2 | undefined, token: CancellationToken) => Thenable<ChatSessionItem> | ChatSessionItem;
+	export type ChatSessionItemControllerForkHandler = (
+		sessionResource: Uri,
+		request: ChatRequestTurn2 | undefined,
+		token: CancellationToken
+	) => Thenable<ChatSessionItem> | ChatSessionItem;
 
 	/**
 	 * Manages chat sessions for a specific chat session type
@@ -553,9 +567,13 @@ declare module 'vscode' {
 		 *
 		 * @return The {@link ChatSession chat session} associated with the given URI.
 		 */
-		provideChatSessionContent(resource: Uri, token: CancellationToken, context: {
-			readonly inputState: ChatSessionInputState;
-		}): Thenable<ChatSession> | ChatSession;
+		provideChatSessionContent(
+			resource: Uri,
+			token: CancellationToken,
+			context: {
+				readonly inputState: ChatSessionInputState;
+			}
+		): Thenable<ChatSession> | ChatSession;
 
 		/**
 		 * @deprecated
@@ -596,7 +614,12 @@ declare module 'vscode' {
 		 *
 		 * @returns A disposable that unregisters the provider when disposed.
 		 */
-		export function registerChatSessionContentProvider(scheme: string, provider: ChatSessionContentProvider, defaultChatParticipant: ChatParticipant, capabilities?: ChatSessionCapabilities): Disposable;
+		export function registerChatSessionContentProvider(
+			scheme: string,
+			provider: ChatSessionContentProvider,
+			defaultChatParticipant: ChatParticipant,
+			capabilities?: ChatSessionCapabilities
+		): Disposable;
 	}
 
 	export interface ChatContext {

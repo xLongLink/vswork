@@ -19,7 +19,8 @@ function editorMatchToTextSearchResult(matches: FindMatch[], model: ITextModel, 
 	return new TextSearchMatch(
 		lineTexts.join('\n') + '\n',
 		matches.map(m => new Range(m.range.startLineNumber - 1, m.range.startColumn - 1, m.range.endLineNumber - 1, m.range.endColumn - 1)),
-		previewOptions);
+		previewOptions
+	);
 }
 
 /**
@@ -29,7 +30,7 @@ export function editorMatchesToTextSearchResults(matches: FindMatch[], model: IT
 	let previousEndLine = -1;
 	const groupedMatches: FindMatch[][] = [];
 	let currentMatches: FindMatch[] = [];
-	matches.forEach((match) => {
+	matches.forEach(match => {
 		if (match.range.startLineNumber !== previousEndLine) {
 			currentMatches = [];
 			groupedMatches.push(currentMatches);

@@ -6,8 +6,15 @@
 import * as glob from '../../../../base/common/glob.js';
 import { UriComponents, URI } from '../../../../base/common/uri.js';
 import { IWebWorkerServerRequestHandler, IWebWorkerServer } from '../../../../base/common/worker/webWorker.js';
-import { ILocalFileSearchWorker, LocalFileSearchWorkerHost, IWorkerFileSearchComplete, IWorkerFileSystemDirectoryHandle, IWorkerFileSystemHandle, IWorkerTextSearchComplete } from '../common/localFileSearchWorkerTypes.js';
-import { ICommonQueryProps, IFileMatch, IFileQueryProps, IFolderQuery, IPatternInfo, ITextQueryProps, } from '../common/search.js';
+import {
+	ILocalFileSearchWorker,
+	LocalFileSearchWorkerHost,
+	IWorkerFileSearchComplete,
+	IWorkerFileSystemDirectoryHandle,
+	IWorkerFileSystemHandle,
+	IWorkerTextSearchComplete
+} from '../common/localFileSearchWorkerTypes.js';
+import { ICommonQueryProps, IFileMatch, IFileQueryProps, IFolderQuery, IPatternInfo, ITextQueryProps } from '../common/search.js';
 import * as paths from '../../../../base/common/path.js';
 import { CancellationToken, CancellationTokenSource } from '../../../../base/common/cancellation.js';
 import { getFileResults } from '../common/getFileResults.js';
@@ -35,7 +42,9 @@ type DirNode = {
 const globalStart = +new Date();
 const itrcount: Record<string, number> = {};
 const time = async <T>(name: string, task: () => Promise<T> | T) => {
-	if (!PERF) { return task(); }
+	if (!PERF) {
+		return task();
+	}
 
 	const start = Date.now();
 	const itr = (itrcount[name] ?? 0) + 1;
@@ -72,7 +81,13 @@ export class LocalFileSearchWorker implements ILocalFileSearchWorker, IWebWorker
 		return source;
 	}
 
-	async $listDirectory(handle: IWorkerFileSystemDirectoryHandle, query: IFileQueryProps<UriComponents>, folderQuery: IFolderQuery<UriComponents>, ignorePathCasing: boolean, queryId: number): Promise<IWorkerFileSearchComplete> {
+	async $listDirectory(
+		handle: IWorkerFileSystemDirectoryHandle,
+		query: IFileQueryProps<UriComponents>,
+		folderQuery: IFolderQuery<UriComponents>,
+		ignorePathCasing: boolean,
+		queryId: number
+	): Promise<IWorkerFileSearchComplete> {
 		const revivedFolderQuery = reviveFolderQuery(folderQuery);
 		const extUri = new ExtUri(() => ignorePathCasing);
 
@@ -83,23 +98,30 @@ export class LocalFileSearchWorker implements ILocalFileSearchWorker, IWebWorker
 
 		const max = query.maxResults || 512;
 
-		const filePatternMatcher = query.filePattern
-			? (name: string) => query.filePattern!.split('').every(c => name.includes(c))
-			: (name: string) => true;
+		const filePatternMatcher = query.filePattern ? (name: string) => query.filePattern!.split('').every(c => name.includes(c)) : (name: string) => true;
 
-		await time('listDirectory', () => this.walkFolderQuery(handle, reviveQueryProps(query), revivedFolderQuery, extUri, file => {
-			if (!filePatternMatcher(file.name)) {
-				return;
-			}
+		await time('listDirectory', () =>
+			this.walkFolderQuery(
+				handle,
+				reviveQueryProps(query),
+				revivedFolderQuery,
+				extUri,
+				file => {
+					if (!filePatternMatcher(file.name)) {
+						return;
+					}
 
-			count++;
+					count++;
 
-			if (max && count > max) {
-				limitHit = true;
-				token.cancel();
-			}
-			return entries.push(file.path);
-		}, token.token));
+					if (max && count > max) {
+						limitHit = true;
+						token.cancel();
+					}
+					return entries.push(file.path);
+				},
+				token.token
+			)
+		);
 
 		return {
 			results: entries,
@@ -107,7 +129,13 @@ export class LocalFileSearchWorker implements ILocalFileSearchWorker, IWebWorker
 		};
 	}
 
-	async $searchDirectory(handle: IWorkerFileSystemDirectoryHandle, query: ITextQueryProps<UriComponents>, folderQuery: IFolderQuery<UriComponents>, ignorePathCasing: boolean, queryId: number): Promise<IWorkerTextSearchComplete> {
+	async $searchDirectory(
+		handle: IWorkerFileSystemDirectoryHandle,
+		query: ITextQueryProps<UriComponents>,
+		folderQuery: IFolderQuery<UriComponents>,
+		ignorePathCasing: boolean,
+		queryId: number
+	): Promise<IWorkerTextSearchComplete> {
 		const revivedQuery = reviveFolderQuery(folderQuery);
 		const extUri = new ExtUri(() => ignorePathCasing);
 
@@ -140,7 +168,7 @@ export class LocalFileSearchWorker implements ILocalFileSearchWorker, IWebWorker
 				const fileResults = getFileResults(bytes, pattern, {
 					surroundingContext: query.surroundingContext ?? 0,
 					previewOptions: query.previewOptions,
-					remainingResultQuota: query.maxResults ? (query.maxResults - resultCount) : 10000,
+					remainingResultQuota: query.maxResults ? query.maxResults - resultCount : 10000
 				});
 
 				if (fileResults.length) {
@@ -150,7 +178,7 @@ export class LocalFileSearchWorker implements ILocalFileSearchWorker, IWebWorker
 					}
 					const match = {
 						resource: URI.joinPath(revivedQuery.folder, file.path),
-						results: fileResults,
+						results: fileResults
 					};
 					this.host.$sendTextSearchMatch(match, queryId);
 					results.push(match);
@@ -163,18 +191,25 @@ export class LocalFileSearchWorker implements ILocalFileSearchWorker, IWebWorker
 
 			await time('resolveOngoingProcesses', () => Promise.all(onGoingProcesses));
 
-			if (PERF) { console.log('Searched in', fileCount, 'files'); }
+			if (PERF) {
+				console.log('Searched in', fileCount, 'files');
+			}
 
 			return {
 				results,
-				limitHit,
+				limitHit
 			};
 		});
-
 	}
 
-	private async walkFolderQuery(handle: IWorkerFileSystemDirectoryHandle, queryProps: ICommonQueryProps<URI>, folderQuery: IFolderQuery<URI>, extUri: ExtUri, onFile: (file: FileNode) => Promise<unknown> | unknown, token: CancellationToken): Promise<void> {
-
+	private async walkFolderQuery(
+		handle: IWorkerFileSystemDirectoryHandle,
+		queryProps: ICommonQueryProps<URI>,
+		folderQuery: IFolderQuery<URI>,
+		extUri: ExtUri,
+		onFile: (file: FileNode) => Promise<unknown> | unknown,
+		token: CancellationToken
+	): Promise<void> {
 		const ignoreGlobCase = queryProps.ignoreGlobCase || folderQuery.ignoreGlobCase;
 		const globOptions = { trimForExclusions: true, ignoreCase: ignoreGlobCase };
 		const folderExcludes = folderQuery.excludePattern?.map(excludePattern => glob.parseExcludeExpression(excludePattern.pattern ?? {}, globOptions)) ?? [];
@@ -185,11 +220,10 @@ export class LocalFileSearchWorker implements ILocalFileSearchWorker, IWebWorker
 		const excludeEvaluator: glob.IExcludeTreeEvaluator = {
 			matchesExclude: (path, basename, hasSibling) => excludes.some(exclude => exclude.matchesExclude(path, basename, hasSibling)),
 			isExcepted: (path, basename) => excludes.some(exclude => exclude.isExcepted(path, basename)),
-			couldExceptionMatchBeneath: path => excludes.some(exclude => exclude.couldExceptionMatchBeneath(path)),
+			couldExceptionMatchBeneath: path => excludes.some(exclude => exclude.couldExceptionMatchBeneath(path))
 		};
 
 		const processFile = (file: FileSystemFileHandle, prior: string): FileNode => {
-
 			const resolved: FileNode = {
 				type: 'file',
 				name: file.name,
@@ -208,20 +242,28 @@ export class LocalFileSearchWorker implements ILocalFileSearchWorker, IWebWorker
 			return handle.kind === 'file';
 		};
 
-		const processDirectory = async (directory: IWorkerFileSystemDirectoryHandle, prior: string, ignoreFile?: IgnoreFile, isParentExcluded = false): Promise<DirNode> => {
-
+		const processDirectory = async (
+			directory: IWorkerFileSystemDirectoryHandle,
+			prior: string,
+			ignoreFile?: IgnoreFile,
+			isParentExcluded = false
+		): Promise<DirNode> => {
 			if (!folderQuery.disregardIgnoreFiles) {
 				const ignoreFiles = await Promise.all([
 					directory.getFileHandle('.gitignore').catch(e => undefined),
-					directory.getFileHandle('.ignore').catch(e => undefined),
+					directory.getFileHandle('.ignore').catch(e => undefined)
 				]);
 
-				await Promise.all(ignoreFiles.map(async file => {
-					if (!file) { return; }
+				await Promise.all(
+					ignoreFiles.map(async file => {
+						if (!file) {
+							return;
+						}
 
-					const ignoreContents = new TextDecoder('utf8').decode(new Uint8Array(await (await file.getFile()).arrayBuffer()));
-					ignoreFile = new IgnoreFile(ignoreContents, prior, ignoreFile, ignoreGlobCase);
-				}));
+						const ignoreContents = new TextDecoder('utf8').decode(new Uint8Array(await (await file.getFile()).arrayBuffer()));
+						ignoreFile = new IgnoreFile(ignoreContents, prior, ignoreFile, ignoreGlobCase);
+					})
+				);
 			}
 
 			const entries = Promises.withAsyncBody<(FileNode | DirNode)[]>(async c => {
@@ -250,7 +292,7 @@ export class LocalFileSearchWorker implements ILocalFileSearchWorker, IWebWorker
 						isDirectory,
 						isParentExcluded,
 						isHidden: () => !!ignoreFile && !ignoreFile.isPathIncludedInTraversal(path, isDirectory),
-						hasSibling: query => sibilings.has(query),
+						hasSibling: query => sibilings.has(query)
 					});
 					if (!isVisited) {
 						continue;
@@ -262,7 +304,7 @@ export class LocalFileSearchWorker implements ILocalFileSearchWorker, IWebWorker
 						files.push(processFile(handle, path));
 					}
 				}
-				c([...await Promise.all(dirs), ...files]);
+				c([...(await Promise.all(dirs)), ...files]);
 			});
 
 			return {
@@ -273,7 +315,9 @@ export class LocalFileSearchWorker implements ILocalFileSearchWorker, IWebWorker
 		};
 
 		const resolveDirectory = async (directory: DirNode, onFile: (f: FileNode) => Promise<unknown> | unknown) => {
-			if (token.isCancellationRequested) { return; }
+			if (token.isCancellationRequested) {
+				return;
+			}
 
 			await Promise.all(
 				(await directory.entries)
@@ -281,11 +325,11 @@ export class LocalFileSearchWorker implements ILocalFileSearchWorker, IWebWorker
 					.map(async entry => {
 						if (entry.type === 'dir') {
 							return resolveDirectory(entry, onFile);
-						}
-						else {
+						} else {
 							return onFile(entry);
 						}
-					}));
+					})
+			);
 		};
 
 		const processed = await time('process', () => processDirectory(handle, '/'));
@@ -299,7 +343,7 @@ function createSearchRegExp(options: IPatternInfo): RegExp {
 		global: true,
 		matchCase: options.isCaseSensitive,
 		multiline: true,
-		unicode: true,
+		unicode: true
 	});
 }
 
@@ -308,7 +352,7 @@ function reviveFolderQuery(folderQuery: IFolderQuery<UriComponents>): IFolderQue
 	return revive({
 		...revive(folderQuery),
 		excludePattern: folderQuery.excludePattern?.map(ep => ({ folder: URI.revive(ep.folder), pattern: ep.pattern })),
-		folder: URI.revive(folderQuery.folder),
+		folder: URI.revive(folderQuery.folder)
 	});
 }
 
@@ -316,10 +360,9 @@ function reviveQueryProps(queryProps: ICommonQueryProps<UriComponents>): ICommon
 	return {
 		...queryProps,
 		extraFileResources: queryProps.extraFileResources?.map(r => URI.revive(r)),
-		folderQueries: queryProps.folderQueries.map(fq => reviveFolderQuery(fq)),
+		folderQueries: queryProps.folderQueries.map(fq => reviveFolderQuery(fq))
 	};
 }
-
 
 /**
  * Compiles include patterns and search paths for a query walk. Excludes are evaluated during the walk.
@@ -331,12 +374,13 @@ function createIncludeMatcher(queryProps: ICommonQueryProps<URI>, extUri: ExtUri
 
 	const globOptions = queryProps.ignoreGlobCase ? { ignoreCase: true } : undefined;
 	const includePattern = queryProps.includePattern ? glob.parse(queryProps.includePattern, globOptions) : undefined;
-	const folderIncludes = queryProps.usingSearchPaths && queryProps.folderQueries
-		? queryProps.folderQueries.map(fq => ({
-			searchPath: fq.folder,
-			includePattern: fq.includePattern ? glob.parse(fq.includePattern, globOptions) : undefined,
-		}))
-		: undefined;
+	const folderIncludes =
+		queryProps.usingSearchPaths && queryProps.folderQueries
+			? queryProps.folderQueries.map(fq => ({
+					searchPath: fq.folder,
+					includePattern: fq.includePattern ? glob.parse(fq.includePattern, globOptions) : undefined
+				}))
+			: undefined;
 
 	return (path: string) => {
 		if (includePattern && includePattern(path)) {

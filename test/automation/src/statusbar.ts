@@ -25,14 +25,13 @@ const EDITOR_AREA_ITEMS: ReadonlySet<StatusBarElement> = new Set([
 	StatusBarElement.INDENTATION_STATUS,
 	StatusBarElement.ENCODING_STATUS,
 	StatusBarElement.EOL_STATUS,
-	StatusBarElement.LANGUAGE_STATUS,
+	StatusBarElement.LANGUAGE_STATUS
 ]);
 
 export class StatusBar {
-
 	private readonly mainSelector = 'footer[id="workbench.parts.statusbar"]';
 
-	constructor(private code: Code) { }
+	constructor(private code: Code) {}
 
 	async waitForStatusbarElement(element: StatusBarElement): Promise<void> {
 		await this.code.waitForElement(this.getSelector(element));

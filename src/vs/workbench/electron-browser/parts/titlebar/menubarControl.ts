@@ -17,7 +17,14 @@ import { ILabelService } from '../../../../platform/label/common/label.js';
 import { IUpdateService } from '../../../../platform/update/common/update.js';
 import { IOpenRecentAction, MenubarControl } from '../../../browser/parts/titlebar/menubarControl.js';
 import { IStorageService } from '../../../../platform/storage/common/storage.js';
-import { IMenubarData, IMenubarMenu, IMenubarKeybinding, IMenubarMenuItemSubmenu, IMenubarMenuItemAction, MenubarMenuItem } from '../../../../platform/menubar/common/menubar.js';
+import {
+	IMenubarData,
+	IMenubarMenu,
+	IMenubarKeybinding,
+	IMenubarMenuItemSubmenu,
+	IMenubarMenuItemAction,
+	MenubarMenuItem
+} from '../../../../platform/menubar/common/menubar.js';
 import { IMenubarService } from '../../../../platform/menubar/electron-browser/menubar.js';
 import { INativeHostService } from '../../../../platform/native/common/native.js';
 import { IHostService } from '../../../services/host/browser/host.js';
@@ -28,7 +35,6 @@ import { isICommandActionToggleInfo } from '../../../../platform/action/common/a
 import { getFlatContextMenuActions } from '../../../../platform/actions/browser/menuEntryActionViewItem.js';
 
 export class NativeMenubarControl extends MenubarControl {
-
 	constructor(
 		@IMenuService menuService: IMenuService,
 		@IWorkspacesService workspacesService: IWorkspacesService,
@@ -45,9 +51,24 @@ export class NativeMenubarControl extends MenubarControl {
 		@IMenubarService private readonly menubarService: IMenubarService,
 		@IHostService hostService: IHostService,
 		@INativeHostService private readonly nativeHostService: INativeHostService,
-		@ICommandService commandService: ICommandService,
+		@ICommandService commandService: ICommandService
 	) {
-		super(menuService, workspacesService, contextKeyService, keybindingService, configurationService, labelService, updateService, storageService, notificationService, preferencesService, environmentService, accessibilityService, hostService, commandService);
+		super(
+			menuService,
+			workspacesService,
+			contextKeyService,
+			keybindingService,
+			configurationService,
+			labelService,
+			updateService,
+			storageService,
+			notificationService,
+			preferencesService,
+			environmentService,
+			accessibilityService,
+			hostService,
+			commandService
+		);
 
 		(async () => {
 			this.recentlyOpened = await this.workspacesService.getRecentlyOpened();
@@ -110,11 +131,8 @@ export class NativeMenubarControl extends MenubarControl {
 			if (menuItem instanceof Separator) {
 				menuToPopulate.items.push({ id: 'vscode.menubar.separator' });
 			} else if (menuItem instanceof MenuItemAction || menuItem instanceof SubmenuItemAction) {
-
 				// use mnemonicTitle whenever possible
-				const title = typeof menuItem.item.title === 'string'
-					? menuItem.item.title
-					: menuItem.item.title.mnemonicTitle ?? menuItem.item.title.value;
+				const title = typeof menuItem.item.title === 'string' ? menuItem.item.title : (menuItem.item.title.mnemonicTitle ?? menuItem.item.title.value);
 
 				if (menuItem instanceof SubmenuItemAction) {
 					const submenu = { items: [] };

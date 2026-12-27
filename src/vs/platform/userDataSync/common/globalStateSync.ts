@@ -22,10 +22,39 @@ import { getServiceMachineId } from '../../externalServices/common/serviceMachin
 import { IStorageEntry, IStorageService, StorageScope, StorageTarget } from '../../storage/common/storage.js';
 import { ITelemetryService } from '../../telemetry/common/telemetry.js';
 import { IUriIdentityService } from '../../uriIdentity/common/uriIdentity.js';
-import { AbstractInitializer, AbstractSynchroniser, getSyncResourceLogLabel, IAcceptResult, IMergeResult, IResourcePreview, isSyncData } from './abstractSynchronizer.js';
+import {
+	AbstractInitializer,
+	AbstractSynchroniser,
+	getSyncResourceLogLabel,
+	IAcceptResult,
+	IMergeResult,
+	IResourcePreview,
+	isSyncData
+} from './abstractSynchronizer.js';
 import { edit } from './content.js';
 import { merge } from './globalStateMerge.js';
-import { ALL_SYNC_RESOURCES, Change, createSyncHeaders, getEnablementKey, IGlobalState, IRemoteUserData, IStorageValue, ISyncData, IUserData, IUserDataSyncLocalStoreService, IUserDataSynchroniser, IUserDataSyncLogService, IUserDataSyncEnablementService, IUserDataSyncStoreService, SyncResource, SYNC_SERVICE_URL_TYPE, UserDataSyncError, UserDataSyncErrorCode, UserDataSyncStoreType, USER_DATA_SYNC_SCHEME } from './userDataSync.js';
+import {
+	ALL_SYNC_RESOURCES,
+	Change,
+	createSyncHeaders,
+	getEnablementKey,
+	IGlobalState,
+	IRemoteUserData,
+	IStorageValue,
+	ISyncData,
+	IUserData,
+	IUserDataSyncLocalStoreService,
+	IUserDataSynchroniser,
+	IUserDataSyncLogService,
+	IUserDataSyncEnablementService,
+	IUserDataSyncStoreService,
+	SyncResource,
+	SYNC_SERVICE_URL_TYPE,
+	UserDataSyncError,
+	UserDataSyncErrorCode,
+	UserDataSyncStoreType,
+	USER_DATA_SYNC_SCHEME
+} from './userDataSync.js';
 import { UserDataSyncStoreClient } from './userDataSyncStoreService.js';
 import { IUserDataProfile, IUserDataProfilesService } from '../../userDataProfile/common/userDataProfile.js';
 import { IUserDataProfileStorageService } from '../../userDataProfile/common/userDataProfileStorageService.js';
@@ -50,7 +79,7 @@ interface IGlobalStateResourcePreview extends IResourcePreview {
 export function stringify(globalState: IGlobalState, format: boolean): string {
 	const storageKeys = globalState.storage ? Object.keys(globalState.storage).sort() : [];
 	const storage: IStringDictionary<IStorageValue> = {};
-	storageKeys.forEach(key => storage[key] = globalState.storage[key]);
+	storageKeys.forEach(key => (storage[key] = globalState.storage[key]));
 	globalState.storage = storage;
 	return format ? toFormattedString(globalState, {}) : JSON.stringify(globalState);
 }
@@ -67,7 +96,6 @@ const GLOBAL_STATE_DATA_VERSION = 1;
  * 		Owner of that key should remove that key from user scope and replace that with new user scoped key.
  */
 export class GlobalStateSynchroniser extends AbstractSynchroniser implements IUserDataSynchroniser {
-
 	protected readonly version: number = GLOBAL_STATE_DATA_VERSION;
 	private readonly previewResource: URI = this.extUri.joinPath(this.syncPreviewFolder, 'globalState.json');
 	private readonly baseResource: URI = this.previewResource.with({ scheme: USER_DATA_SYNC_SCHEME, authority: 'base' });
@@ -91,9 +119,22 @@ export class GlobalStateSynchroniser extends AbstractSynchroniser implements IUs
 		@IConfigurationService configurationService: IConfigurationService,
 		@IStorageService storageService: IStorageService,
 		@IUriIdentityService uriIdentityService: IUriIdentityService,
-		@IInstantiationService instantiationService: IInstantiationService,
+		@IInstantiationService instantiationService: IInstantiationService
 	) {
-		super({ syncResource: SyncResource.GlobalState, profile }, collection, fileService, environmentService, storageService, userDataSyncStoreService, userDataSyncLocalStoreService, userDataSyncEnablementService, telemetryService, logService, configurationService, uriIdentityService);
+		super(
+			{ syncResource: SyncResource.GlobalState, profile },
+			collection,
+			fileService,
+			environmentService,
+			storageService,
+			userDataSyncStoreService,
+			userDataSyncLocalStoreService,
+			userDataSyncEnablementService,
+			telemetryService,
+			logService,
+			configurationService,
+			uriIdentityService
+		);
 		this.localGlobalStateProvider = instantiationService.createInstance(LocalGlobalStateProvider);
 		this._register(fileService.watch(this.extUri.dirname(this.environmentService.argvResource)));
 		this._register(
@@ -106,16 +147,25 @@ export class GlobalStateSynchroniser extends AbstractSynchroniser implements IUs
 						return true;
 					}
 					/* User storage data has changed in profile storage */
-					if (e.valueChanges.some(({ profile, changes }) => this.syncResource.profile.id === profile.id && changes.some(change => change.target === StorageTarget.USER))) {
+					if (
+						e.valueChanges.some(
+							({ profile, changes }) =>
+								this.syncResource.profile.id === profile.id && changes.some(change => change.target === StorageTarget.USER)
+						)
+					) {
 						return true;
 					}
 					return false;
-				}),
-			)((() => this.triggerLocalChange()))
+				})
+			)(() => this.triggerLocalChange())
 		);
 	}
 
-	protected async generateSyncPreview(remoteUserData: IRemoteUserData, lastSyncUserData: IRemoteUserData | null, isRemoteDataFromCurrentMachine: boolean): Promise<IGlobalStateResourcePreview[]> {
+	protected async generateSyncPreview(
+		remoteUserData: IRemoteUserData,
+		lastSyncUserData: IRemoteUserData | null,
+		isRemoteDataFromCurrentMachine: boolean
+	): Promise<IGlobalStateResourcePreview[]> {
 		const remoteGlobalState: IGlobalState = remoteUserData.syncData ? JSON.parse(remoteUserData.syncData.content) : null;
 
 		// Use remote data as last sync data if last sync data does not exist and remote data is from same machine
@@ -131,31 +181,40 @@ export class GlobalStateSynchroniser extends AbstractSynchroniser implements IUs
 		}
 
 		const storageKeys = await this.getStorageKeys(lastSyncGlobalState);
-		const { local, remote } = merge(localGlobalState.storage, remoteGlobalState ? remoteGlobalState.storage : null, lastSyncGlobalState ? lastSyncGlobalState.storage : null, storageKeys, this.logService);
+		const { local, remote } = merge(
+			localGlobalState.storage,
+			remoteGlobalState ? remoteGlobalState.storage : null,
+			lastSyncGlobalState ? lastSyncGlobalState.storage : null,
+			storageKeys,
+			this.logService
+		);
 		const previewResult: IGlobalStateResourceMergeResult = {
 			content: null,
 			local,
 			remote,
-			localChange: Object.keys(local.added).length > 0 || Object.keys(local.updated).length > 0 || local.removed.length > 0 ? Change.Modified : Change.None,
-			remoteChange: remote.all !== null ? Change.Modified : Change.None,
+			localChange:
+				Object.keys(local.added).length > 0 || Object.keys(local.updated).length > 0 || local.removed.length > 0 ? Change.Modified : Change.None,
+			remoteChange: remote.all !== null ? Change.Modified : Change.None
 		};
 
 		const localContent = stringify(localGlobalState, false);
-		return [{
-			baseResource: this.baseResource,
-			baseContent: lastSyncGlobalState ? stringify(lastSyncGlobalState, false) : localContent,
-			localResource: this.localResource,
-			localContent,
-			localUserData: localGlobalState,
-			remoteResource: this.remoteResource,
-			remoteContent: remoteGlobalState ? stringify(remoteGlobalState, false) : null,
-			previewResource: this.previewResource,
-			previewResult,
-			localChange: previewResult.localChange,
-			remoteChange: previewResult.remoteChange,
-			acceptedResource: this.acceptedResource,
-			storageKeys
-		}];
+		return [
+			{
+				baseResource: this.baseResource,
+				baseContent: lastSyncGlobalState ? stringify(lastSyncGlobalState, false) : localContent,
+				localResource: this.localResource,
+				localContent,
+				localUserData: localGlobalState,
+				remoteResource: this.remoteResource,
+				remoteContent: remoteGlobalState ? stringify(remoteGlobalState, false) : null,
+				previewResource: this.previewResource,
+				previewResult,
+				localChange: previewResult.localChange,
+				remoteChange: previewResult.remoteChange,
+				acceptedResource: this.acceptedResource,
+				storageKeys
+			}
+		];
 	}
 
 	protected async hasRemoteChanged(lastSyncUserData: IRemoteUserData): Promise<boolean> {
@@ -173,8 +232,12 @@ export class GlobalStateSynchroniser extends AbstractSynchroniser implements IUs
 		return { ...resourcePreview.previewResult, hasConflicts: false };
 	}
 
-	protected async getAcceptResult(resourcePreview: IGlobalStateResourcePreview, resource: URI, content: string | null | undefined, token: CancellationToken): Promise<IGlobalStateResourceMergeResult> {
-
+	protected async getAcceptResult(
+		resourcePreview: IGlobalStateResourcePreview,
+		resource: URI,
+		content: string | null | undefined,
+		token: CancellationToken
+	): Promise<IGlobalStateResourceMergeResult> {
 		/* Accept local resource */
 		if (this.extUri.isEqual(resource, this.localResource)) {
 			return this.acceptLocal(resourcePreview);
@@ -196,13 +259,19 @@ export class GlobalStateSynchroniser extends AbstractSynchroniser implements IUs
 	private async acceptLocal(resourcePreview: IGlobalStateResourcePreview): Promise<IGlobalStateResourceMergeResult> {
 		if (resourcePreview.remoteContent !== null) {
 			const remoteGlobalState: IGlobalState = JSON.parse(resourcePreview.remoteContent);
-			const { local, remote } = merge(resourcePreview.localUserData.storage, remoteGlobalState.storage, remoteGlobalState.storage, resourcePreview.storageKeys, this.logService);
+			const { local, remote } = merge(
+				resourcePreview.localUserData.storage,
+				remoteGlobalState.storage,
+				remoteGlobalState.storage,
+				resourcePreview.storageKeys,
+				this.logService
+			);
 			return {
 				content: resourcePreview.remoteContent,
 				local,
 				remote,
 				localChange: Change.None,
-				remoteChange: remote.all !== null ? Change.Modified : Change.None,
+				remoteChange: remote.all !== null ? Change.Modified : Change.None
 			};
 		} else {
 			return {
@@ -210,7 +279,7 @@ export class GlobalStateSynchroniser extends AbstractSynchroniser implements IUs
 				local: { added: {}, removed: [], updated: {} },
 				remote: { added: Object.keys(resourcePreview.localUserData.storage), removed: [], updated: [], all: resourcePreview.localUserData.storage },
 				localChange: Change.None,
-				remoteChange: Change.Modified,
+				remoteChange: Change.Modified
 			};
 		}
 	}
@@ -218,13 +287,20 @@ export class GlobalStateSynchroniser extends AbstractSynchroniser implements IUs
 	private async acceptRemote(resourcePreview: IGlobalStateResourcePreview): Promise<IGlobalStateResourceMergeResult> {
 		if (resourcePreview.remoteContent !== null) {
 			const remoteGlobalState: IGlobalState = JSON.parse(resourcePreview.remoteContent);
-			const { local, remote } = merge(resourcePreview.localUserData.storage, remoteGlobalState.storage, resourcePreview.localUserData.storage, resourcePreview.storageKeys, this.logService);
+			const { local, remote } = merge(
+				resourcePreview.localUserData.storage,
+				remoteGlobalState.storage,
+				resourcePreview.localUserData.storage,
+				resourcePreview.storageKeys,
+				this.logService
+			);
 			return {
 				content: resourcePreview.remoteContent,
 				local,
 				remote,
-				localChange: Object.keys(local.added).length > 0 || Object.keys(local.updated).length > 0 || local.removed.length > 0 ? Change.Modified : Change.None,
-				remoteChange: Change.None,
+				localChange:
+					Object.keys(local.added).length > 0 || Object.keys(local.updated).length > 0 || local.removed.length > 0 ? Change.Modified : Change.None,
+				remoteChange: Change.None
 			};
 		} else {
 			return {
@@ -232,12 +308,17 @@ export class GlobalStateSynchroniser extends AbstractSynchroniser implements IUs
 				local: { added: {}, removed: [], updated: {} },
 				remote: { added: [], removed: [], updated: [], all: null },
 				localChange: Change.None,
-				remoteChange: Change.None,
+				remoteChange: Change.None
 			};
 		}
 	}
 
-	protected async applyResult(remoteUserData: IRemoteUserData, lastSyncUserData: IRemoteUserData | null, resourcePreviews: [IGlobalStateResourcePreview, IGlobalStateResourceMergeResult][], force: boolean): Promise<void> {
+	protected async applyResult(
+		remoteUserData: IRemoteUserData,
+		lastSyncUserData: IRemoteUserData | null,
+		resourcePreviews: [IGlobalStateResourcePreview, IGlobalStateResourceMergeResult][],
+		force: boolean
+	): Promise<void> {
 		const { localUserData } = resourcePreviews[0][0];
 		const { local, remote, localChange, remoteChange } = resourcePreviews[0][1];
 
@@ -258,7 +339,9 @@ export class GlobalStateSynchroniser extends AbstractSynchroniser implements IUs
 			this.logService.trace(`${this.syncResourceLogLabel}: Updating remote ui state...`);
 			const content = JSON.stringify({ storage: remote.all });
 			remoteUserData = await this.updateRemoteUserData(content, force ? null : remoteUserData.ref);
-			this.logService.info(`${this.syncResourceLogLabel}: Updated remote ui state.${remote.added.length ? ` Added: ${remote.added}.` : ''}${remote.updated.length ? ` Updated: ${remote.updated}.` : ''}${remote.removed.length ? ` Removed: ${remote.removed}.` : ''}`);
+			this.logService.info(
+				`${this.syncResourceLogLabel}: Updated remote ui state.${remote.added.length ? ` Added: ${remote.added}.` : ''}${remote.updated.length ? ` Updated: ${remote.updated}.` : ''}${remote.removed.length ? ` Removed: ${remote.removed}.` : ''}`
+			);
 		}
 
 		if (lastSyncUserData?.ref !== remoteUserData.ref) {
@@ -270,10 +353,11 @@ export class GlobalStateSynchroniser extends AbstractSynchroniser implements IUs
 	}
 
 	async resolveContent(uri: URI): Promise<string | null> {
-		if (this.extUri.isEqual(this.remoteResource, uri)
-			|| this.extUri.isEqual(this.baseResource, uri)
-			|| this.extUri.isEqual(this.localResource, uri)
-			|| this.extUri.isEqual(this.acceptedResource, uri)
+		if (
+			this.extUri.isEqual(this.remoteResource, uri) ||
+			this.extUri.isEqual(this.baseResource, uri) ||
+			this.extUri.isEqual(this.localResource, uri) ||
+			this.extUri.isEqual(this.acceptedResource, uri)
 		) {
 			const content = await this.resolvePreviewContent(uri);
 			return content ? stringify(JSON.parse(content), true) : content;
@@ -295,7 +379,8 @@ export class GlobalStateSynchroniser extends AbstractSynchroniser implements IUs
 
 	private async getStorageKeys(lastSyncGlobalState: IGlobalState | null): Promise<StorageKeys> {
 		const storageData = await this.userDataProfileStorageService.readStorageData(this.syncResource.profile);
-		const user: string[] = [], machine: string[] = [];
+		const user: string[] = [],
+			machine: string[] = [];
 		for (const [key, value] of storageData) {
 			if (value.target === StorageTarget.USER) {
 				user.push(key);
@@ -304,7 +389,11 @@ export class GlobalStateSynchroniser extends AbstractSynchroniser implements IUs
 			}
 		}
 		const registered = [...user, ...machine];
-		const unregistered = lastSyncGlobalState?.storage ? Object.keys(lastSyncGlobalState.storage).filter(key => !key.startsWith(argvStoragePrefx) && !registered.includes(key) && storageData.get(key) !== undefined) : [];
+		const unregistered = lastSyncGlobalState?.storage
+			? Object.keys(lastSyncGlobalState.storage).filter(
+					key => !key.startsWith(argvStoragePrefx) && !registered.includes(key) && storageData.get(key) !== undefined
+				)
+			: [];
 
 		if (!isWeb) {
 			// Following keys are synced only in web. Do not sync these keys in other platforms
@@ -323,7 +412,7 @@ export class LocalGlobalStateProvider {
 		@IEnvironmentService private readonly environmentService: IEnvironmentService,
 		@IUserDataProfileStorageService private readonly userDataProfileStorageService: IUserDataProfileStorageService,
 		@IUserDataSyncLogService private readonly logService: IUserDataSyncLogService
-	) { }
+	) {}
 
 	async getLocalGlobalState(profile: IUserDataProfile): Promise<IGlobalState> {
 		const storage: IStringDictionary<IStorageValue> = {};
@@ -357,7 +446,10 @@ export class LocalGlobalStateProvider {
 		return '{}';
 	}
 
-	async writeLocalGlobalState({ added, removed, updated }: { added: IStringDictionary<IStorageValue>; updated: IStringDictionary<IStorageValue>; removed: string[] }, profile: IUserDataProfile): Promise<void> {
+	async writeLocalGlobalState(
+		{ added, removed, updated }: { added: IStringDictionary<IStorageValue>; updated: IStringDictionary<IStorageValue>; removed: string[] },
+		profile: IUserDataProfile
+	): Promise<void> {
 		const syncResourceLogLabel = getSyncResourceLogLabel(SyncResource.GlobalState, profile);
 		const argv: IStringDictionary<any> = {};
 		const updatedProfileStorage = new Map<string, string | undefined>();
@@ -372,12 +464,16 @@ export class LocalGlobalStateProvider {
 				if (storage) {
 					const storageValue = storage[key];
 					if (storageValue.value !== storageData.get(key)?.value) {
-						const targetMap = updatedSharedStorage && storageValue.scope === StorageScope.APPLICATION_SHARED ? updatedSharedStorage : updatedProfileStorage;
+						const targetMap =
+							updatedSharedStorage && storageValue.scope === StorageScope.APPLICATION_SHARED ? updatedSharedStorage : updatedProfileStorage;
 						targetMap.set(key, storageValue.value);
 					}
 				} else {
 					if (storageData.get(key) !== undefined) {
-						const targetMap = updatedSharedStorage && storageData.get(key)?.scope === StorageScope.APPLICATION_SHARED ? updatedSharedStorage : updatedProfileStorage;
+						const targetMap =
+							updatedSharedStorage && storageData.get(key)?.scope === StorageScope.APPLICATION_SHARED
+								? updatedSharedStorage
+								: updatedProfileStorage;
 						targetMap.set(key, undefined);
 					}
 				}
@@ -417,14 +513,13 @@ export class LocalGlobalStateProvider {
 }
 
 export class GlobalStateInitializer extends AbstractInitializer {
-
 	constructor(
 		@IStorageService storageService: IStorageService,
 		@IFileService fileService: IFileService,
 		@IUserDataProfilesService userDataProfilesService: IUserDataProfilesService,
 		@IEnvironmentService environmentService: IEnvironmentService,
 		@IUserDataSyncLogService logService: IUserDataSyncLogService,
-		@IUriIdentityService uriIdentityService: IUriIdentityService,
+		@IUriIdentityService uriIdentityService: IUriIdentityService
 	) {
 		super(SyncResource.GlobalState, userDataProfilesService, environmentService, logService, fileService, storageService, uriIdentityService);
 	}
@@ -459,7 +554,7 @@ export class GlobalStateInitializer extends AbstractInitializer {
 			try {
 				const fileContent = await this.fileService.readFile(this.environmentService.argvResource);
 				content = fileContent.value.toString();
-			} catch (error) { }
+			} catch (error) {}
 			for (const argvProperty of Object.keys(argv)) {
 				content = edit(content, [argvProperty], argv[argvProperty], {});
 			}
@@ -474,19 +569,16 @@ export class GlobalStateInitializer extends AbstractInitializer {
 			this.storageService.storeAll(storageEntries, true);
 		}
 	}
-
 }
 
 export class UserDataSyncStoreTypeSynchronizer {
-
 	constructor(
 		private readonly userDataSyncStoreClient: UserDataSyncStoreClient,
 		@IStorageService private readonly storageService: IStorageService,
 		@IEnvironmentService private readonly environmentService: IEnvironmentService,
 		@IFileService private readonly fileService: IFileService,
-		@ILogService private readonly logService: ILogService,
-	) {
-	}
+		@ILogService private readonly logService: ILogService
+	) {}
 
 	getSyncStoreType(userData: IUserData): UserDataSyncStoreType | undefined {
 		const remoteGlobalState = this.parseGlobalState(userData);
@@ -520,7 +612,13 @@ export class UserDataSyncStoreTypeSynchronizer {
 		// Write the global state to remote
 		const machineId = await getServiceMachineId(this.environmentService, this.fileService, this.storageService);
 		const syncDataToUpdate: ISyncData = { version: GLOBAL_STATE_DATA_VERSION, machineId, content: stringify(remoteGlobalState, false) };
-		await this.userDataSyncStoreClient.writeResource(SyncResource.GlobalState, JSON.stringify(syncDataToUpdate), globalStateUserData.ref, undefined, syncHeaders);
+		await this.userDataSyncStoreClient.writeResource(
+			SyncResource.GlobalState,
+			JSON.stringify(syncDataToUpdate),
+			globalStateUserData.ref,
+			undefined,
+			syncHeaders
+		);
 	}
 
 	private parseGlobalState({ content }: IUserData): IGlobalState | null {
@@ -533,5 +631,4 @@ export class UserDataSyncStoreTypeSynchronizer {
 		}
 		throw new Error('Invalid remote data');
 	}
-
 }

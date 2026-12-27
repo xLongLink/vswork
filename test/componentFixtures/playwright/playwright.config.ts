@@ -16,14 +16,14 @@ export default defineConfig({
 	retries: 0,
 	use: {
 		// DOM trace snapshots can exhaust the headless fixture's native-time render deadline.
-		trace: { mode: 'retain-on-failure', snapshots: false },
+		trace: { mode: 'retain-on-failure', snapshots: false }
 	},
 	webServer: {
 		command: 'npx component-explorer serve -p ../component-explorer.json --background --attach -vv',
 		cwd: __dirname,
 		wait: {
-			stdout: /current: http:\/\/localhost:(?<component_explorer_port>\d+)\/___explorer/,
+			stdout: /current: http:\/\/localhost:(?<component_explorer_port>\d+)\/___explorer/
 		},
-		timeout: 120_000,
-	},
+		timeout: 120_000
+	}
 });

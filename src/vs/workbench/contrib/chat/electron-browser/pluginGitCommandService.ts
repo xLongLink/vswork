@@ -41,30 +41,34 @@ export class NativePluginGitCommandService implements IPluginGitService {
 		@ILocalGitService private readonly _localGitService: ILocalGitService,
 		@IAuthenticationService private readonly _authenticationService: IAuthenticationService,
 		@IFileService private readonly _fileService: IFileService,
-		@ILogService private readonly _logService: ILogService,
-	) { }
+		@ILogService private readonly _logService: ILogService
+	) {}
 
 	private _withCancel<T>(token: CancellationToken | undefined, fn: (operationId: string) => Promise<T>): Promise<T> {
 		const operationId = generateUuid();
 		const listener = token?.onCancellationRequested(() => {
-			this._localGitService.cancel(operationId).catch(() => { /* ignore */ });
+			this._localGitService.cancel(operationId).catch(() => {
+				/* ignore */
+			});
 		});
 		return fn(operationId).finally(() => listener?.dispose());
 	}
 
 	async cloneRepository(cloneUrl: string, targetDir: URI, ref?: string, token?: CancellationToken): Promise<void> {
-		await this._withCancel(token, id => this._withGitHubAuthenticationFallback(
-			'clone',
-			cloneUrl,
-			token,
-			() => this._localGitService.clone(id, cloneUrl, targetDir.fsPath, ref, { logErrors: false }),
-			authentication => this._localGitService.clone(id, cloneUrl, targetDir.fsPath, ref, { authentication }),
-			async () => {
-				if (await this._fileService.exists(targetDir)) {
-					await this._fileService.del(targetDir, { recursive: true, useTrash: false });
+		await this._withCancel(token, id =>
+			this._withGitHubAuthenticationFallback(
+				'clone',
+				cloneUrl,
+				token,
+				() => this._localGitService.clone(id, cloneUrl, targetDir.fsPath, ref, { logErrors: false }),
+				authentication => this._localGitService.clone(id, cloneUrl, targetDir.fsPath, ref, { authentication }),
+				async () => {
+					if (await this._fileService.exists(targetDir)) {
+						await this._fileService.del(targetDir, { recursive: true, useTrash: false });
+					}
 				}
-			},
-		));
+			)
+		);
 	}
 
 	async pull(repoDir: URI, token?: CancellationToken): Promise<boolean> {
@@ -75,16 +79,18 @@ export class NativePluginGitCommandService implements IPluginGitService {
 				'pull',
 				remoteUrl,
 				token,
-				() => this._localGitService.pull(id, repoDir.fsPath, {
-					allowHardResetOnDivergence: true,
-					skipDetachedHead: true,
-					logErrors: false,
-				}),
-				authentication => this._localGitService.pull(id, repoDir.fsPath, {
-					allowHardResetOnDivergence: true,
-					skipDetachedHead: true,
-					authentication,
-				}),
+				() =>
+					this._localGitService.pull(id, repoDir.fsPath, {
+						allowHardResetOnDivergence: true,
+						skipDetachedHead: true,
+						logErrors: false
+					}),
+				authentication =>
+					this._localGitService.pull(id, repoDir.fsPath, {
+						allowHardResetOnDivergence: true,
+						skipDetachedHead: true,
+						authentication
+					})
 			);
 		});
 	}
@@ -110,7 +116,7 @@ export class NativePluginGitCommandService implements IPluginGitService {
 				remoteUrl,
 				token,
 				() => this._localGitService.fetch(id, repoDir.fsPath, { logErrors: false }),
-				authentication => this._localGitService.fetch(id, repoDir.fsPath, { authentication }),
+				authentication => this._localGitService.fetch(id, repoDir.fsPath, { authentication })
 			);
 		});
 	}
@@ -129,7 +135,7 @@ export class NativePluginGitCommandService implements IPluginGitService {
 		token: CancellationToken | undefined,
 		runNative: () => Promise<T>,
 		runWithAuthentication: (authentication: IGitAuthentication) => Promise<T>,
-		beforeRetry?: () => Promise<void>,
+		beforeRetry?: () => Promise<void>
 	): Promise<T> {
 		const canUseEditorAuthentication = remoteUrl !== undefined && isCanonicalGitHubCloneUrl(remoteUrl);
 		let authentication: IGitAuthentication | undefined;
@@ -152,7 +158,9 @@ export class NativePluginGitCommandService implements IPluginGitService {
 			}
 
 			this._throwIfCancelled(token);
-			this._logService.debug(`[NativePluginGitCommandService] Native Git authentication failed for '${operation}'. Retrying with VS Code authentication.`);
+			this._logService.debug(
+				`[NativePluginGitCommandService] Native Git authentication failed for '${operation}'. Retrying with VS Code authentication.`
+			);
 			await beforeRetry?.();
 			this._throwIfCancelled(token);
 			return runWithAuthentication(authentication);
@@ -164,10 +172,12 @@ export class NativePluginGitCommandService implements IPluginGitService {
 		if (cancellationToken?.isCancellationRequested) {
 			throw new CancellationError();
 		}
-		return accessToken ? {
-			url,
-			authorizationHeader: `Authorization: Basic ${encodeBase64(VSBuffer.fromString(`x-access-token:${accessToken}`))}`,
-		} : undefined;
+		return accessToken
+			? {
+					url,
+					authorizationHeader: `Authorization: Basic ${encodeBase64(VSBuffer.fromString(`x-access-token:${accessToken}`))}`
+				}
+			: undefined;
 	}
 
 	private _isAuthenticationFailure(error: unknown): boolean {
@@ -176,7 +186,9 @@ export class NativePluginGitCommandService implements IPluginGitService {
 			return false;
 		}
 		const details = `${candidate?.stderr ?? ''}\n${candidate?.message ?? ''}`;
-		return /authentication failed|invalid username or token|(?:could not read|unable to get) (?:username|password)|terminal prompts disabled|requested URL returned error:\s*(?:401|403)\b/i.test(details);
+		return /authentication failed|invalid username or token|(?:could not read|unable to get) (?:username|password)|terminal prompts disabled|requested URL returned error:\s*(?:401|403)\b/i.test(
+			details
+		);
 	}
 
 	private _logGitError(operation: string, error: unknown): void {

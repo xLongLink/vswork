@@ -12,14 +12,13 @@ import { SingleProxyRPCProtocol } from '../common/testRPCProtocol.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
 
 suite('ExtHostBrowsers', () => {
-
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 
 	const defaultDto: BrowserTabDto = {
 		id: 'browser-1',
 		url: 'https://example.com',
 		title: 'Example',
-		favicon: undefined,
+		favicon: undefined
 	};
 
 	function createDto(overrides?: Partial<BrowserTabDto>): BrowserTabDto {
@@ -27,13 +26,23 @@ suite('ExtHostBrowsers', () => {
 	}
 
 	function createExtHostBrowsers(overrides?: Partial<MainThreadBrowsersShape>): ExtHostBrowsers {
-		const proxy = new class extends mock<MainThreadBrowsersShape>() {
-			override $openBrowserTab(): Promise<BrowserTabDto> { return Promise.resolve(createDto()); }
-			override $startCDPSession(): Promise<void> { return Promise.resolve(); }
-			override $closeCDPSession(): Promise<void> { return Promise.resolve(); }
-			override $sendCDPMessage(): Promise<void> { return Promise.resolve(); }
-			override $closeBrowserTab(): Promise<void> { return Promise.resolve(); }
-		};
+		const proxy = new (class extends mock<MainThreadBrowsersShape>() {
+			override $openBrowserTab(): Promise<BrowserTabDto> {
+				return Promise.resolve(createDto());
+			}
+			override $startCDPSession(): Promise<void> {
+				return Promise.resolve();
+			}
+			override $closeCDPSession(): Promise<void> {
+				return Promise.resolve();
+			}
+			override $sendCDPMessage(): Promise<void> {
+				return Promise.resolve();
+			}
+			override $closeBrowserTab(): Promise<void> {
+				return Promise.resolve();
+			}
+		})();
 		if (overrides) {
 			Object.assign(proxy, overrides);
 		}
@@ -105,7 +114,7 @@ suite('ExtHostBrowsers', () => {
 	test('openBrowserTab returns a BrowserTab with correct properties', async () => {
 		const dto = createDto({ id: 'opened', url: 'https://opened.com', title: 'Opened' });
 		const extHost = createExtHostBrowsers({
-			$openBrowserTab: () => Promise.resolve(dto),
+			$openBrowserTab: () => Promise.resolve(dto)
 		});
 
 		const tab = await extHost.openBrowserTab('https://opened.com');
@@ -115,7 +124,7 @@ suite('ExtHostBrowsers', () => {
 
 	test('openBrowserTab fires onDidOpenBrowserTab for new tabs', async () => {
 		const extHost = createExtHostBrowsers({
-			$openBrowserTab: () => Promise.resolve(createDto({ id: 'new-tab' })),
+			$openBrowserTab: () => Promise.resolve(createDto({ id: 'new-tab' }))
 		});
 		const opened: vscode.BrowserTab[] = [];
 		store.add(extHost.onDidOpenBrowserTab(tab => opened.push(tab)));
@@ -128,7 +137,7 @@ suite('ExtHostBrowsers', () => {
 
 	test('openBrowserTab reuses existing tab when IDs match', async () => {
 		const extHost = createExtHostBrowsers({
-			$openBrowserTab: () => Promise.resolve(createDto({ id: 'same', url: 'https://updated.com' })),
+			$openBrowserTab: () => Promise.resolve(createDto({ id: 'same', url: 'https://updated.com' }))
 		});
 
 		extHost.$onDidOpenBrowserTab(createDto({ id: 'same', url: 'https://original.com' }));
@@ -146,7 +155,7 @@ suite('ExtHostBrowsers', () => {
 				capturedViewColumn = viewColumn;
 				capturedOptions = options;
 				return Promise.resolve(createDto({ id: 'opts' }));
-			},
+			}
 		});
 
 		await extHost.openBrowserTab('https://example.com', { viewColumn: 2, preserveFocus: true, background: true });
@@ -261,8 +270,12 @@ suite('ExtHostBrowsers', () => {
 		const tab = extHost.browserTabs[0];
 
 		// Attempting to assign to getter-only properties should either throw or be silently ignored
-		assert.throws(() => { (tab as unknown as Record<string, unknown>).url = 'https://hacked.com'; });
-		assert.throws(() => { (tab as unknown as Record<string, unknown>).title = 'Hacked'; });
+		assert.throws(() => {
+			(tab as unknown as Record<string, unknown>).url = 'https://hacked.com';
+		});
+		assert.throws(() => {
+			(tab as unknown as Record<string, unknown>).title = 'Hacked';
+		});
 		assert.strictEqual(tab.url, 'https://example.com');
 		assert.strictEqual(tab.title, 'Title');
 	});
@@ -273,7 +286,7 @@ suite('ExtHostBrowsers', () => {
 			$startCDPSession: (_sessionId: string, browserId: string) => {
 				capturedBrowserId = browserId;
 				return Promise.resolve();
-			},
+			}
 		});
 
 		extHost.$onDidOpenBrowserTab(createDto({ id: 'b1' }));
@@ -292,9 +305,18 @@ suite('ExtHostBrowsers', () => {
 		await session.sendMessage({ id: 1, method: 'Page.enable' });
 
 		// Invalid messages are rejected
-		await assert.rejects(Promise.resolve().then(() => session.sendMessage(null as never)), /must be an object/);
-		await assert.rejects(Promise.resolve().then(() => session.sendMessage({ method: 'Foo' } as never)), /numeric id/);
-		await assert.rejects(Promise.resolve().then(() => session.sendMessage({ id: 1 } as never)), /method string/);
+		await assert.rejects(
+			Promise.resolve().then(() => session.sendMessage(null as never)),
+			/must be an object/
+		);
+		await assert.rejects(
+			Promise.resolve().then(() => session.sendMessage({ method: 'Foo' } as never)),
+			/numeric id/
+		);
+		await assert.rejects(
+			Promise.resolve().then(() => session.sendMessage({ id: 1 } as never)),
+			/method string/
+		);
 	});
 
 	test('sendMessage forwards valid message to proxy', async () => {
@@ -303,7 +325,7 @@ suite('ExtHostBrowsers', () => {
 			$sendCDPMessage: (_sid: string, message: unknown) => {
 				sentMessages.push(message);
 				return Promise.resolve();
-			},
+			}
 		});
 
 		extHost.$onDidOpenBrowserTab(createDto({ id: 'b1' }));
@@ -320,7 +342,10 @@ suite('ExtHostBrowsers', () => {
 		const session = await extHost.browserTabs[0].startCDPSession();
 
 		await session.close();
-		await assert.rejects(Promise.resolve().then(() => session.sendMessage({ id: 1, method: 'Foo' })), /closed/);
+		await assert.rejects(
+			Promise.resolve().then(() => session.sendMessage({ id: 1, method: 'Foo' })),
+			/closed/
+		);
 	});
 
 	test('$onCDPSessionMessage delivers to correct session', async () => {
@@ -329,7 +354,7 @@ suite('ExtHostBrowsers', () => {
 			$startCDPSession: (sessionId: string) => {
 				capturedIds.push(sessionId);
 				return Promise.resolve();
-			},
+			}
 		});
 
 		extHost.$onDidOpenBrowserTab(createDto({ id: 'b1' }));
@@ -353,14 +378,18 @@ suite('ExtHostBrowsers', () => {
 			$startCDPSession: (sessionId: string) => {
 				capturedIds.push(sessionId);
 				return Promise.resolve();
-			},
+			}
 		});
 
 		extHost.$onDidOpenBrowserTab(createDto({ id: 'b1' }));
 		const session = await extHost.browserTabs[0].startCDPSession();
 
 		let closeFired = false;
-		store.add(session.onDidClose(() => { closeFired = true; }));
+		store.add(
+			session.onDidClose(() => {
+				closeFired = true;
+			})
+		);
 
 		extHost.$onCDPSessionClosed(capturedIds[0]);
 		assert.ok(closeFired);
@@ -384,7 +413,7 @@ suite('ExtHostBrowsers', () => {
 
 	test('openBrowserTab returns same reference as browserTabs entry', async () => {
 		const extHost = createExtHostBrowsers({
-			$openBrowserTab: () => Promise.resolve(createDto({ id: 'ref-test' })),
+			$openBrowserTab: () => Promise.resolve(createDto({ id: 'ref-test' }))
 		});
 
 		const returned = await extHost.openBrowserTab('https://example.com');
@@ -406,7 +435,10 @@ suite('ExtHostBrowsers', () => {
 		extHost.$onDidCloseBrowserTab('b2');
 
 		assert.strictEqual(extHost.browserTabs.length, 2);
-		assert.deepStrictEqual(extHost.browserTabs.map(t => t.url), ['https://one.com', 'https://three.com']);
+		assert.deepStrictEqual(
+			extHost.browserTabs.map(t => t.url),
+			['https://one.com', 'https://three.com']
+		);
 	});
 
 	test('closing active tab clears activeBrowserTab', () => {

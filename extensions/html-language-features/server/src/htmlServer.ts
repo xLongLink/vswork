@@ -4,18 +4,45 @@
  *--------------------------------------------------------------------------------------------*/
 
 import {
-	Connection, TextDocuments, InitializeParams, InitializeResult, RequestType,
-	DocumentRangeFormattingRequest, Disposable, ServerCapabilities,
-	ConfigurationRequest, ConfigurationParams, DidChangeWorkspaceFoldersNotification,
-	DocumentColorRequest, ColorPresentationRequest, TextDocumentSyncKind, NotificationType, RequestType0, DocumentFormattingRequest, FormattingOptions, TextEdit,
+	Connection,
+	TextDocuments,
+	InitializeParams,
+	InitializeResult,
+	RequestType,
+	DocumentRangeFormattingRequest,
+	Disposable,
+	ServerCapabilities,
+	ConfigurationRequest,
+	ConfigurationParams,
+	DidChangeWorkspaceFoldersNotification,
+	DocumentColorRequest,
+	ColorPresentationRequest,
+	TextDocumentSyncKind,
+	NotificationType,
+	RequestType0,
+	DocumentFormattingRequest,
+	FormattingOptions,
+	TextEdit,
 	TextDocumentContentRequest,
 	TextDocumentContentParams,
 	CancellationToken,
 	TextDocumentContentResult
 } from 'vscode-languageserver';
 import {
-	getLanguageModes, LanguageModes, Settings, TextDocument, Position, Diagnostic, WorkspaceFolder, ColorInformation,
-	Range, DocumentLink, SymbolInformation, TextDocumentIdentifier, isCompletionItemData, FILE_PROTOCOL
+	getLanguageModes,
+	LanguageModes,
+	Settings,
+	TextDocument,
+	Position,
+	Diagnostic,
+	WorkspaceFolder,
+	ColorInformation,
+	Range,
+	DocumentLink,
+	SymbolInformation,
+	TextDocumentIdentifier,
+	isCompletionItemData,
+	FILE_PROTOCOL
 } from './modes/languageModes.js';
 
 import { format } from './modes/formatting.js';
@@ -79,14 +106,11 @@ export interface RuntimeEnvironment {
 	};
 }
 
-
 export interface CustomDataRequestService {
 	getContent(uri: string): Promise<string>;
 }
 
-
 export function startServer(connection: Connection, runtime: RuntimeEnvironment) {
-
 	// Create a text document manager.
 	const documents = new TextDocuments(TextDocument);
 	// Make the text document manager listen on the connection
@@ -126,7 +150,9 @@ export function startServer(connection: Connection, runtime: RuntimeEnvironment)
 				const scopeUri = textDocument.uri;
 				const sections = ['css', 'html', 'javascript', 'js/ts'];
 				const configRequestParam: ConfigurationParams = { items: sections.map(section => ({ scopeUri, section })) };
-				promise = connection.sendRequest(ConfigurationRequest.type, configRequestParam).then(s => ({ css: s[0], html: s[1], javascript: s[2], 'js/ts': s[3] }));
+				promise = connection
+					.sendRequest(ConfigurationRequest.type, configRequestParam)
+					.then(s => ({ css: s[0], html: s[1], javascript: s[2], 'js/ts': s[3] }));
 				documentSettings[textDocument.uri] = promise;
 			}
 			return promise;
@@ -148,16 +174,25 @@ export function startServer(connection: Connection, runtime: RuntimeEnvironment)
 			workspaceFolders = params.workspaceFolders;
 		}
 
-		const handledSchemas = initializationOptions?.handledSchemas as string[] ?? ['file'];
+		const handledSchemas = (initializationOptions?.handledSchemas as string[]) ?? ['file'];
 
 		const fileSystemProvider = getFileSystemProvider(handledSchemas, connection, runtime);
 
 		const workspace = {
-			get settings() { return globalSettings; },
-			get folders() { return workspaceFolders; }
+			get settings() {
+				return globalSettings;
+			},
+			get folders() {
+				return workspaceFolders;
+			}
 		};
 
-		languageModes = getLanguageModes(initializationOptions?.embeddedLanguages || { css: true, javascript: true }, workspace, params.capabilities, fileSystemProvider);
+		languageModes = getLanguageModes(
+			initializationOptions?.embeddedLanguages || { css: true, javascript: true },
+			workspace,
+			params.capabilities,
+			fileSystemProvider
+		);
 
 		const dataPaths: string[] = initializationOptions?.dataPaths || [];
 		fetchHTMLDataProviders(dataPaths, customDataRequestService).then(dataProviders => {
@@ -184,7 +219,8 @@ export function startServer(connection: Connection, runtime: RuntimeEnvironment)
 		}
 
 		clientSnippetSupport = getClientCapability('textDocument.completion.completionItem.snippetSupport', false);
-		dynamicFormatterRegistration = getClientCapability('textDocument.rangeFormatting.dynamicRegistration', false) && (typeof initializationOptions?.provideFormatter !== 'boolean');
+		dynamicFormatterRegistration =
+			getClientCapability('textDocument.rangeFormatting.dynamicRegistration', false) && typeof initializationOptions?.provideFormatter !== 'boolean';
 		scopedSettingsSupport = getClientCapability('workspace.configuration', false);
 		workspaceFoldersSupport = getClientCapability('workspace.workspaceFolders', false);
 		foldingRangeLimit = getClientCapability('textDocument.foldingRange.rangeLimit', Number.MAX_VALUE);
@@ -250,7 +286,7 @@ export function startServer(connection: Connection, runtime: RuntimeEnvironment)
 	let formatterRegistrations: Thenable<Disposable>[] | null = null;
 
 	// The settings have changed. Is send on server activation as well.
-	connection.onDidChangeConfiguration((change) => {
+	connection.onDidChangeConfiguration(change => {
 		globalSettings = change.settings as Settings;
 		documentSettings = {}; // reset all document settings
 		diagnosticsSupport?.requestRefresh();
@@ -276,7 +312,7 @@ export function startServer(connection: Connection, runtime: RuntimeEnvironment)
 	function isValidationEnabled(languageId: string, settings: Settings = globalSettings) {
 		const validationSettings = settings && settings.html && settings.html.validate;
 		if (validationSettings) {
-			return languageId === 'css' && validationSettings.styles !== false || languageId === 'javascript' && validationSettings.scripts !== false;
+			return (languageId === 'css' && validationSettings.styles !== false) || (languageId === 'javascript' && validationSettings.scripts !== false);
 		}
 		return true;
 	}
@@ -289,7 +325,8 @@ export function startServer(connection: Connection, runtime: RuntimeEnvironment)
 				const modes = languageModes.getAllModesInDocument(textDocument);
 				const settings = await getDocumentSettings(textDocument, () => modes.some(m => !!m.doValidation));
 				const latestTextDocument = documents.get(textDocument.uri);
-				if (latestTextDocument && latestTextDocument.version === version) { // check no new version has come in after in after the async op
+				if (latestTextDocument && latestTextDocument.version === version) {
+					// check no new version has come in after in after the async op
 					for (const mode of modes) {
 						if (mode.doValidation && isValidationEnabled(mode.getId(), settings)) {
 							pushAll(diagnostics, await mode.doValidation(latestTextDocument, settings));
@@ -305,103 +342,144 @@ export function startServer(connection: Connection, runtime: RuntimeEnvironment)
 	}
 
 	connection.onCompletion(async (textDocumentPosition, token) => {
-		return runSafe(runtime, async () => {
-			const document = documents.get(textDocumentPosition.textDocument.uri);
-			if (!document) {
-				return null;
-			}
-			const mode = languageModes.getModeAtPosition(document, textDocumentPosition.position);
-			if (!mode || !mode.doComplete) {
-				return { isIncomplete: true, items: [] };
-			}
-			const doComplete = mode.doComplete;
+		return runSafe(
+			runtime,
+			async () => {
+				const document = documents.get(textDocumentPosition.textDocument.uri);
+				if (!document) {
+					return null;
+				}
+				const mode = languageModes.getModeAtPosition(document, textDocumentPosition.position);
+				if (!mode || !mode.doComplete) {
+					return { isIncomplete: true, items: [] };
+				}
+				const doComplete = mode.doComplete;
 
-			const settings = await getDocumentSettings(document, () => doComplete.length > 2);
-			const documentContext = getDocumentContext(document.uri, workspaceFolders);
-			return doComplete(document, textDocumentPosition.position, documentContext, settings);
-
-		}, null, `Error while computing completions for ${textDocumentPosition.textDocument.uri}`, token);
+				const settings = await getDocumentSettings(document, () => doComplete.length > 2);
+				const documentContext = getDocumentContext(document.uri, workspaceFolders);
+				return doComplete(document, textDocumentPosition.position, documentContext, settings);
+			},
+			null,
+			`Error while computing completions for ${textDocumentPosition.textDocument.uri}`,
+			token
+		);
 	});
 
 	connection.onCompletionResolve((item, token) => {
-		return runSafe(runtime, async () => {
-			const data = item.data;
-			if (isCompletionItemData(data)) {
-				const mode = languageModes.getMode(data.languageId);
-				const document = documents.get(data.uri);
-				if (mode && mode.doResolve && document) {
-					return mode.doResolve(document, item);
+		return runSafe(
+			runtime,
+			async () => {
+				const data = item.data;
+				if (isCompletionItemData(data)) {
+					const mode = languageModes.getMode(data.languageId);
+					const document = documents.get(data.uri);
+					if (mode && mode.doResolve && document) {
+						return mode.doResolve(document, item);
+					}
 				}
-			}
-			return item;
-		}, item, `Error while resolving completion proposal`, token);
+				return item;
+			},
+			item,
+			`Error while resolving completion proposal`,
+			token
+		);
 	});
 
 	connection.onHover((textDocumentPosition, token) => {
-		return runSafe(runtime, async () => {
-			const document = documents.get(textDocumentPosition.textDocument.uri);
-			if (document) {
-				const mode = languageModes.getModeAtPosition(document, textDocumentPosition.position);
-				const doHover = mode?.doHover;
-				if (doHover) {
-					const settings = await getDocumentSettings(document, () => doHover.length > 2);
-					return doHover(document, textDocumentPosition.position, settings);
+		return runSafe(
+			runtime,
+			async () => {
+				const document = documents.get(textDocumentPosition.textDocument.uri);
+				if (document) {
+					const mode = languageModes.getModeAtPosition(document, textDocumentPosition.position);
+					const doHover = mode?.doHover;
+					if (doHover) {
+						const settings = await getDocumentSettings(document, () => doHover.length > 2);
+						return doHover(document, textDocumentPosition.position, settings);
+					}
 				}
-			}
-			return null;
-		}, null, `Error while computing hover for ${textDocumentPosition.textDocument.uri}`, token);
+				return null;
+			},
+			null,
+			`Error while computing hover for ${textDocumentPosition.textDocument.uri}`,
+			token
+		);
 	});
 
 	connection.onDocumentHighlight((documentHighlightParams, token) => {
-		return runSafe(runtime, async () => {
-			const document = documents.get(documentHighlightParams.textDocument.uri);
-			if (document) {
-				const mode = languageModes.getModeAtPosition(document, documentHighlightParams.position);
-				if (mode && mode.findDocumentHighlight) {
-					return mode.findDocumentHighlight(document, documentHighlightParams.position);
+		return runSafe(
+			runtime,
+			async () => {
+				const document = documents.get(documentHighlightParams.textDocument.uri);
+				if (document) {
+					const mode = languageModes.getModeAtPosition(document, documentHighlightParams.position);
+					if (mode && mode.findDocumentHighlight) {
+						return mode.findDocumentHighlight(document, documentHighlightParams.position);
+					}
 				}
-			}
-			return [];
-		}, [], `Error while computing document highlights for ${documentHighlightParams.textDocument.uri}`, token);
+				return [];
+			},
+			[],
+			`Error while computing document highlights for ${documentHighlightParams.textDocument.uri}`,
+			token
+		);
 	});
 
 	connection.onDefinition((definitionParams, token) => {
-		return runSafe(runtime, async () => {
-			const document = documents.get(definitionParams.textDocument.uri);
-			if (document) {
-				const mode = languageModes.getModeAtPosition(document, definitionParams.position);
-				if (mode && mode.findDefinition) {
-					return mode.findDefinition(document, definitionParams.position);
+		return runSafe(
+			runtime,
+			async () => {
+				const document = documents.get(definitionParams.textDocument.uri);
+				if (document) {
+					const mode = languageModes.getModeAtPosition(document, definitionParams.position);
+					if (mode && mode.findDefinition) {
+						return mode.findDefinition(document, definitionParams.position);
+					}
 				}
-			}
-			return [];
-		}, null, `Error while computing definitions for ${definitionParams.textDocument.uri}`, token);
+				return [];
+			},
+			null,
+			`Error while computing definitions for ${definitionParams.textDocument.uri}`,
+			token
+		);
 	});
 
 	connection.onReferences((referenceParams, token) => {
-		return runSafe(runtime, async () => {
-			const document = documents.get(referenceParams.textDocument.uri);
-			if (document) {
-				const mode = languageModes.getModeAtPosition(document, referenceParams.position);
-				if (mode && mode.findReferences) {
-					return mode.findReferences(document, referenceParams.position);
+		return runSafe(
+			runtime,
+			async () => {
+				const document = documents.get(referenceParams.textDocument.uri);
+				if (document) {
+					const mode = languageModes.getModeAtPosition(document, referenceParams.position);
+					if (mode && mode.findReferences) {
+						return mode.findReferences(document, referenceParams.position);
+					}
 				}
-			}
-			return [];
-		}, [], `Error while computing references for ${referenceParams.textDocument.uri}`, token);
+				return [];
+			},
+			[],
+			`Error while computing references for ${referenceParams.textDocument.uri}`,
+			token
+		);
 	});
 
 	connection.onSignatureHelp((signatureHelpParms, token) => {
-		return runSafe(runtime, async () => {
-			const document = documents.get(signatureHelpParms.textDocument.uri);
-			if (document) {
-				const mode = languageModes.getModeAtPosition(document, signatureHelpParms.position);
-				if (mode && mode.doSignatureHelp) {
-					return mode.doSignatureHelp(document, signatureHelpParms.position);
+		return runSafe(
+			runtime,
+			async () => {
+				const document = documents.get(signatureHelpParms.textDocument.uri);
+				if (document) {
+					const mode = languageModes.getModeAtPosition(document, signatureHelpParms.position);
+					if (mode && mode.doSignatureHelp) {
+						return mode.doSignatureHelp(document, signatureHelpParms.position);
+					}
 				}
-			}
-			return null;
-		}, null, `Error while computing signature help for ${signatureHelpParms.textDocument.uri}`, token);
+				return null;
+			},
+			null,
+			`Error while computing signature help for ${signatureHelpParms.textDocument.uri}`,
+			token
+		);
 	});
 
 	async function onFormat(textDocument: TextDocumentIdentifier, range: Range | undefined, options: FormattingOptions): Promise<TextEdit[]> {
@@ -411,7 +489,7 @@ export function startServer(connection: Connection, runtime: RuntimeEnvironment)
 			if (!settings) {
 				settings = globalSettings;
 			}
-			const unformattedTags: string = settings && settings.html && settings.html.format && settings.html.format.unformatted || '';
+			const unformattedTags: string = (settings && settings.html && settings.html.format && settings.html.format.unformatted) || '';
 			const enabledModes = { css: !unformattedTags.match(/\bstyle\b/), javascript: !unformattedTags.match(/\bscript\b/) };
 
 			const edits = await format(languageModes, document, range ?? getFullRange(document), options, settings, enabledModes);
@@ -425,142 +503,208 @@ export function startServer(connection: Connection, runtime: RuntimeEnvironment)
 	}
 
 	connection.onDocumentRangeFormatting((formatParams, token) => {
-		return runSafe(runtime, () => onFormat(formatParams.textDocument, formatParams.range, formatParams.options), [], `Error while formatting range for ${formatParams.textDocument.uri}`, token);
+		return runSafe(
+			runtime,
+			() => onFormat(formatParams.textDocument, formatParams.range, formatParams.options),
+			[],
+			`Error while formatting range for ${formatParams.textDocument.uri}`,
+			token
+		);
 	});
 
 	connection.onDocumentFormatting((formatParams, token) => {
-		return runSafe(runtime, () => onFormat(formatParams.textDocument, undefined, formatParams.options), [], `Error while formatting ${formatParams.textDocument.uri}`, token);
+		return runSafe(
+			runtime,
+			() => onFormat(formatParams.textDocument, undefined, formatParams.options),
+			[],
+			`Error while formatting ${formatParams.textDocument.uri}`,
+			token
+		);
 	});
 
 	connection.onDocumentLinks((documentLinkParam, token) => {
-		return runSafe(runtime, async () => {
-			const document = documents.get(documentLinkParam.textDocument.uri);
-			const links: DocumentLink[] = [];
-			if (document) {
-				const documentContext = getDocumentContext(document.uri, workspaceFolders);
-				for (const m of languageModes.getAllModesInDocument(document)) {
-					if (m.findDocumentLinks) {
-						pushAll(links, await m.findDocumentLinks(document, documentContext));
+		return runSafe(
+			runtime,
+			async () => {
+				const document = documents.get(documentLinkParam.textDocument.uri);
+				const links: DocumentLink[] = [];
+				if (document) {
+					const documentContext = getDocumentContext(document.uri, workspaceFolders);
+					for (const m of languageModes.getAllModesInDocument(document)) {
+						if (m.findDocumentLinks) {
+							pushAll(links, await m.findDocumentLinks(document, documentContext));
+						}
 					}
 				}
-			}
-			return links;
-		}, [], `Error while document links for ${documentLinkParam.textDocument.uri}`, token);
+				return links;
+			},
+			[],
+			`Error while document links for ${documentLinkParam.textDocument.uri}`,
+			token
+		);
 	});
 
 	connection.onDocumentSymbol((documentSymbolParms, token) => {
-		return runSafe(runtime, async () => {
-			const document = documents.get(documentSymbolParms.textDocument.uri);
-			const symbols: SymbolInformation[] = [];
-			if (document) {
-				for (const m of languageModes.getAllModesInDocument(document)) {
-					if (m.findDocumentSymbols) {
-						pushAll(symbols, await m.findDocumentSymbols(document));
+		return runSafe(
+			runtime,
+			async () => {
+				const document = documents.get(documentSymbolParms.textDocument.uri);
+				const symbols: SymbolInformation[] = [];
+				if (document) {
+					for (const m of languageModes.getAllModesInDocument(document)) {
+						if (m.findDocumentSymbols) {
+							pushAll(symbols, await m.findDocumentSymbols(document));
+						}
 					}
 				}
-			}
-			return symbols;
-		}, [], `Error while computing document symbols for ${documentSymbolParms.textDocument.uri}`, token);
+				return symbols;
+			},
+			[],
+			`Error while computing document symbols for ${documentSymbolParms.textDocument.uri}`,
+			token
+		);
 	});
 
 	connection.onRequest(DocumentColorRequest.type, (params, token) => {
-		return runSafe(runtime, async () => {
-			const infos: ColorInformation[] = [];
-			const document = documents.get(params.textDocument.uri);
-			if (document) {
-				for (const m of languageModes.getAllModesInDocument(document)) {
-					if (m.findDocumentColors) {
-						pushAll(infos, await m.findDocumentColors(document));
+		return runSafe(
+			runtime,
+			async () => {
+				const infos: ColorInformation[] = [];
+				const document = documents.get(params.textDocument.uri);
+				if (document) {
+					for (const m of languageModes.getAllModesInDocument(document)) {
+						if (m.findDocumentColors) {
+							pushAll(infos, await m.findDocumentColors(document));
+						}
 					}
 				}
-			}
-			return infos;
-		}, [], `Error while computing document colors for ${params.textDocument.uri}`, token);
+				return infos;
+			},
+			[],
+			`Error while computing document colors for ${params.textDocument.uri}`,
+			token
+		);
 	});
 
 	connection.onRequest(ColorPresentationRequest.type, (params, token) => {
-		return runSafe(runtime, async () => {
-			const document = documents.get(params.textDocument.uri);
-			if (document) {
-				const mode = languageModes.getModeAtPosition(document, params.range.start);
-				if (mode && mode.getColorPresentations) {
-					return mode.getColorPresentations(document, params.color, params.range);
+		return runSafe(
+			runtime,
+			async () => {
+				const document = documents.get(params.textDocument.uri);
+				if (document) {
+					const mode = languageModes.getModeAtPosition(document, params.range.start);
+					if (mode && mode.getColorPresentations) {
+						return mode.getColorPresentations(document, params.color, params.range);
+					}
 				}
-			}
-			return [];
-		}, [], `Error while computing color presentations for ${params.textDocument.uri}`, token);
+				return [];
+			},
+			[],
+			`Error while computing color presentations for ${params.textDocument.uri}`,
+			token
+		);
 	});
 
 	connection.onRequest(AutoInsertRequest.type, (params, token) => {
-		return runSafe(runtime, async () => {
-			const document = documents.get(params.textDocument.uri);
-			if (document) {
-				const pos = params.position;
-				if (pos.character > 0) {
-					const mode = languageModes.getModeAtPosition(document, Position.create(pos.line, pos.character - 1));
-					if (mode && mode.doAutoInsert) {
-						return mode.doAutoInsert(document, pos, params.kind);
+		return runSafe(
+			runtime,
+			async () => {
+				const document = documents.get(params.textDocument.uri);
+				if (document) {
+					const pos = params.position;
+					if (pos.character > 0) {
+						const mode = languageModes.getModeAtPosition(document, Position.create(pos.line, pos.character - 1));
+						if (mode && mode.doAutoInsert) {
+							return mode.doAutoInsert(document, pos, params.kind);
+						}
 					}
 				}
-			}
-			return null;
-		}, null, `Error while computing auto insert actions for ${params.textDocument.uri}`, token);
+				return null;
+			},
+			null,
+			`Error while computing auto insert actions for ${params.textDocument.uri}`,
+			token
+		);
 	});
 
 	connection.onFoldingRanges((params, token) => {
-		return runSafe(runtime, async () => {
-			const document = documents.get(params.textDocument.uri);
-			if (document) {
-				return getFoldingRanges(languageModes, document, foldingRangeLimit, token);
-			}
-			return null;
-		}, null, `Error while computing folding regions for ${params.textDocument.uri}`, token);
+		return runSafe(
+			runtime,
+			async () => {
+				const document = documents.get(params.textDocument.uri);
+				if (document) {
+					return getFoldingRanges(languageModes, document, foldingRangeLimit, token);
+				}
+				return null;
+			},
+			null,
+			`Error while computing folding regions for ${params.textDocument.uri}`,
+			token
+		);
 	});
 
 	connection.onSelectionRanges((params, token) => {
-		return runSafe(runtime, async () => {
-			const document = documents.get(params.textDocument.uri);
-			if (document) {
-				return getSelectionRanges(languageModes, document, params.positions);
-			}
-			return [];
-		}, [], `Error while computing selection ranges for ${params.textDocument.uri}`, token);
+		return runSafe(
+			runtime,
+			async () => {
+				const document = documents.get(params.textDocument.uri);
+				if (document) {
+					return getSelectionRanges(languageModes, document, params.positions);
+				}
+				return [];
+			},
+			[],
+			`Error while computing selection ranges for ${params.textDocument.uri}`,
+			token
+		);
 	});
 
 	connection.onRenameRequest((params, token) => {
-		return runSafe(runtime, async () => {
-			const document = documents.get(params.textDocument.uri);
-			const position: Position = params.position;
+		return runSafe(
+			runtime,
+			async () => {
+				const document = documents.get(params.textDocument.uri);
+				const position: Position = params.position;
 
-			if (document) {
-				const mode = languageModes.getModeAtPosition(document, params.position);
+				if (document) {
+					const mode = languageModes.getModeAtPosition(document, params.position);
 
-				if (mode && mode.doRename) {
-					return mode.doRename(document, position, params.newName);
+					if (mode && mode.doRename) {
+						return mode.doRename(document, position, params.newName);
+					}
 				}
-			}
-			return null;
-		}, null, `Error while computing rename for ${params.textDocument.uri}`, token);
+				return null;
+			},
+			null,
+			`Error while computing rename for ${params.textDocument.uri}`,
+			token
+		);
 	});
 
 	connection.languages.onLinkedEditingRange((params, token) => {
 		// eslint-disable-next-line local/code-no-any-casts
-		return <any> /* todo remove when microsoft/vscode-languageserver-node#700 fixed */ runSafe(runtime, async () => {
-			const document = documents.get(params.textDocument.uri);
-			if (document) {
-				const pos = params.position;
-				if (pos.character > 0) {
-					const mode = languageModes.getModeAtPosition(document, Position.create(pos.line, pos.character - 1));
-					if (mode && mode.doLinkedEditing) {
-						const ranges = await mode.doLinkedEditing(document, pos);
-						if (ranges) {
-							return { ranges };
+		return <any>/* todo remove when microsoft/vscode-languageserver-node#700 fixed */ runSafe(
+			runtime,
+			async () => {
+				const document = documents.get(params.textDocument.uri);
+				if (document) {
+					const pos = params.position;
+					if (pos.character > 0) {
+						const mode = languageModes.getModeAtPosition(document, Position.create(pos.line, pos.character - 1));
+						if (mode && mode.doLinkedEditing) {
+							const ranges = await mode.doLinkedEditing(document, pos);
+							if (ranges) {
+								return { ranges };
+							}
 						}
 					}
 				}
-			}
-			return null;
-		}, null, `Error while computing synced regions for ${params.textDocument.uri}`, token);
+				return null;
+			},
+			null,
+			`Error while computing synced regions for ${params.textDocument.uri}`,
+			token
+		);
 	});
 
 	let semanticTokensProvider: SemanticTokenProvider | undefined;
@@ -572,19 +716,31 @@ export function startServer(connection: Connection, runtime: RuntimeEnvironment)
 	}
 
 	connection.onRequest(SemanticTokenRequest.type, (params, token) => {
-		return runSafe(runtime, async () => {
-			const document = documents.get(params.textDocument.uri);
-			if (document) {
-				return getSemanticTokenProvider().getSemanticTokens(document, params.ranges);
-			}
-			return null;
-		}, null, `Error while computing semantic tokens for ${params.textDocument.uri}`, token);
+		return runSafe(
+			runtime,
+			async () => {
+				const document = documents.get(params.textDocument.uri);
+				if (document) {
+					return getSemanticTokenProvider().getSemanticTokens(document, params.ranges);
+				}
+				return null;
+			},
+			null,
+			`Error while computing semantic tokens for ${params.textDocument.uri}`,
+			token
+		);
 	});
 
 	connection.onRequest(SemanticTokenLegendRequest.type, token => {
-		return runSafe(runtime, async () => {
-			return getSemanticTokenProvider().legend;
-		}, null, `Error while computing semantic tokens legend`, token);
+		return runSafe(
+			runtime,
+			async () => {
+				return getSemanticTokenProvider().legend;
+			},
+			null,
+			`Error while computing semantic tokens legend`,
+			token
+		);
 	});
 
 	connection.onNotification(CustomDataChangedNotification.type, dataPaths => {
@@ -594,15 +750,21 @@ export function startServer(connection: Connection, runtime: RuntimeEnvironment)
 	});
 
 	connection.onRequest(TextDocumentContentRequest.type, (params: TextDocumentContentParams, token: CancellationToken) => {
-		return runSafe<TextDocumentContentResult>(runtime, async () => {
-			for (const languageMode of languageModes.getAllModes()) {
-				const content = await languageMode.getTextDocumentContent?.(params.uri);
-				if (content) {
-					return { text: content };
+		return runSafe<TextDocumentContentResult>(
+			runtime,
+			async () => {
+				for (const languageMode of languageModes.getAllModes()) {
+					const content = await languageMode.getTextDocumentContent?.(params.uri);
+					if (content) {
+						return { text: content };
+					}
 				}
-			}
-			return { text: '' };
-		}, { text: '' }, `Error while computing text document content for ${params.uri}`, token);
+				return { text: '' };
+			},
+			{ text: '' },
+			`Error while computing text document content for ${params.uri}`,
+			token
+		);
 	});
 
 	// Listen on the connection

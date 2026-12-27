@@ -22,15 +22,15 @@ function renderVoiceModeOnboarding(width: string) {
 		const instantiationService = createEditorServices(disposableStore, {
 			colorTheme: theme,
 			additionalServices: services => {
-				services.defineInstance(IContextViewService, new class extends mock<IContextViewService>() { }());
+				services.defineInstance(IContextViewService, new (class extends mock<IContextViewService>() {})());
 				services.definePartialInstance(IVoiceSessionController, {
 					voiceState: constObservable<VoiceState>('idle'),
 					setAutoListenHeld: () => undefined,
 					stopListening: () => undefined,
 					pttDown: () => undefined,
-					pttUp: () => undefined,
+					pttUp: () => undefined
 				});
-			},
+			}
 		});
 		const host = document.createElement('div');
 		// Matches production: the host is a stack slot, visible because a card is
@@ -38,11 +38,13 @@ function renderVoiceModeOnboarding(width: string) {
 		host.className = `voice-mode-onboarding-container ${chatInputStackSlotClass} chat-input-stack-standalone`;
 		container.append(host);
 
-		disposableStore.add(instantiationService.createInstance(VoiceModeOnboardingBanner, {
-			container: host,
-			onDismiss: () => undefined,
-			source: 'automatic',
-		}));
+		disposableStore.add(
+			instantiationService.createInstance(VoiceModeOnboardingBanner, {
+				container: host,
+				onDismiss: () => undefined,
+				source: 'automatic'
+			})
+		);
 	};
 }
 
@@ -50,14 +52,17 @@ function renderVoiceModeOnboarding(width: string) {
  * The introduction at the width of a default chat panel (the common case), a
  * wide auxiliary bar, and the narrowest panel the card has to survive.
  */
-export default defineThemedFixtureGroup({ path: 'agentsVoice/' }, {
-	'Voice Mode onboarding (panel)': defineComponentFixture({
-		render: renderVoiceModeOnboarding('280px'),
-	}),
-	'Voice Mode onboarding (wide)': defineComponentFixture({
-		render: renderVoiceModeOnboarding('620px'),
-	}),
-	'Voice Mode onboarding (narrow)': defineComponentFixture({
-		render: renderVoiceModeOnboarding('240px'),
-	}),
-});
+export default defineThemedFixtureGroup(
+	{ path: 'agentsVoice/' },
+	{
+		'Voice Mode onboarding (panel)': defineComponentFixture({
+			render: renderVoiceModeOnboarding('280px')
+		}),
+		'Voice Mode onboarding (wide)': defineComponentFixture({
+			render: renderVoiceModeOnboarding('620px')
+		}),
+		'Voice Mode onboarding (narrow)': defineComponentFixture({
+			render: renderVoiceModeOnboarding('240px')
+		})
+	}
+);

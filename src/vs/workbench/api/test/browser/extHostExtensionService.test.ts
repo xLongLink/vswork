@@ -34,13 +34,12 @@ import { IExtHostWorkspace } from '../../common/extHostWorkspace.js';
 import { AnyCallRPCProtocol } from '../common/testRPCProtocol.js';
 
 class TestExtHostExtensionService extends AbstractExtHostExtensionService {
-
 	readonly extensionRuntime = ExtensionRuntime.Node;
 
 	/** What the entry point of every extension resolves to. */
 	extensionModule: IExtensionModule = {};
 
-	protected async _beforeAlmostReadyToRunExtensions(): Promise<void> { }
+	protected async _beforeAlmostReadyToRunExtensions(): Promise<void> {}
 
 	protected _getEntryPoint(): string {
 		return 'main';
@@ -54,7 +53,7 @@ class TestExtHostExtensionService extends AbstractExtHostExtensionService {
 		throw new Error('not supported');
 	}
 
-	async $setRemoteEnvironment(): Promise<void> { }
+	async $setRemoteEnvironment(): Promise<void> {}
 
 	override dispose(): void {
 		super.dispose();
@@ -65,7 +64,6 @@ class TestExtHostExtensionService extends AbstractExtHostExtensionService {
 }
 
 suite('ExtHostExtensionService - extension locks on termination', () => {
-
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 
 	const unexpectedErrorHandler = errorHandler.getUnexpectedErrorHandler();
@@ -74,7 +72,7 @@ suite('ExtHostExtensionService - extension locks on termination', () => {
 	const extension: IExtensionDescription = {
 		...nullExtensionDescription,
 		identifier: new ExtensionIdentifier('publisher.extension'),
-		enabledApiProposals: ['extensionLock'],
+		enabledApiProposals: ['extensionLock']
 	};
 
 	const closed = `The lock of extension 'publisher.extension' is no longer available because the extension is being deactivated.`;
@@ -83,7 +81,7 @@ suite('ExtHostExtensionService - extension locks on termination', () => {
 	 * Starts an extension host with one activated extension, and logs what the extension host
 	 * does to it and to the main thread.
 	 */
-	async function startExtensionHost(deactivate: () => Promise<void> | void = () => { }) {
+	async function startExtensionHost(deactivate: () => Promise<void> | void = () => {}) {
 		const log: string[] = [];
 		const start = Date.now();
 		const exited = new DeferredPromise<void>();
@@ -93,15 +91,19 @@ suite('ExtHostExtensionService - extension locks on termination', () => {
 		const lockQueue = store.add(new ExtensionLockQueue());
 		let areProxiesValid = true;
 		const rpcProtocol = {
-			...AnyCallRPCProtocol<Pick<MainThreadExtensionServiceShape, '$acquireExtensionLock' | '$releaseExtensionLock'> & Pick<MainThreadSecretStateShape, '$setPassword'>>({
+			...AnyCallRPCProtocol<
+				Pick<MainThreadExtensionServiceShape, '$acquireExtensionLock' | '$releaseExtensionLock'> & Pick<MainThreadSecretStateShape, '$setPassword'>
+			>({
 				$acquireExtensionLock: (callId, extensionId) => lockQueue.acquire(callId, extensionId),
 				$releaseExtensionLock: async callId => lockQueue.release(callId),
-				$setPassword: async (_extensionId, key) => { log.push(areProxiesValid ? `secret '${key}' is stored` : `secret '${key}' is lost`); },
+				$setPassword: async (_extensionId, key) => {
+					log.push(areProxiesValid ? `secret '${key}' is stored` : `secret '${key}' is lost`);
+				}
 			}),
 			dispose: () => {
 				areProxiesValid = false;
 				log.push('proxies are invalidated');
-			},
+			}
 		};
 
 		const hostUtils: IHostUtils = {
@@ -110,47 +112,60 @@ suite('ExtHostExtensionService - extension locks on termination', () => {
 			exit: code => {
 				log.push(`exit with code ${code} after ${Date.now() - start}ms`);
 				void exited.complete();
-			},
+			}
 		};
 
-		const service = store.add(new TestExtHostExtensionService(
-			store.add(new TestInstantiationService()),
-			hostUtils,
-			rpcProtocol,
-			new class extends mock<IExtHostWorkspace>() {
-				override readonly onDidChangeWorkspace = Event.None;
-				override get workspace() { return undefined; }
-				override waitForInitializeCall() { return Promise.resolve(true); }
-			},
-			new class extends mock<IExtHostConfiguration>() {
-				override getConfigProvider() { return new Promise<never>(() => { }); }
-			},
-			new NullLogService(),
-			new class extends mock<IExtHostInitDataService>() {
-				override readonly extensions = { versionId: 1, allExtensions: [extension], myExtensions: [extension.identifier], activationEvents: { [extension.identifier.value]: ['*'] } };
-				override readonly remote = { isRemote: false, authority: undefined, connectionData: null };
-				override readonly autoStart = true;
-			},
-			{
-				_serviceBrand: undefined,
-				whenReady: Promise.resolve(),
-				workspaceValue: () => undefined,
-				globalValue: () => URI.file('/globalStorage'),
-				onWillDeactivateAll: () => { },
-			},
-			new class extends mock<IExtHostTunnelService>() { },
-			new class extends mock<IExtHostTerminalService>() {
-				override dispose() { }
-			},
-			new class extends mock<IExtHostLocalizationService>() { },
-			new class extends mock<IExtHostManagedSockets>() { },
-			new class extends mock<IExtHostLanguageModels>() {
-				override createLanguageModelAccessInformation() {
-					return { onDidChange: Event.None, canSendRequest: () => undefined };
-				}
-			},
-			new ExtHostExtensionLocks(rpcProtocol, hostUtils),
-		));
+		const service = store.add(
+			new TestExtHostExtensionService(
+				store.add(new TestInstantiationService()),
+				hostUtils,
+				rpcProtocol,
+				new (class extends mock<IExtHostWorkspace>() {
+					override readonly onDidChangeWorkspace = Event.None;
+					override get workspace() {
+						return undefined;
+					}
+					override waitForInitializeCall() {
+						return Promise.resolve(true);
+					}
+				})(),
+				new (class extends mock<IExtHostConfiguration>() {
+					override getConfigProvider() {
+						return new Promise<never>(() => {});
+					}
+				})(),
+				new NullLogService(),
+				new (class extends mock<IExtHostInitDataService>() {
+					override readonly extensions = {
+						versionId: 1,
+						allExtensions: [extension],
+						myExtensions: [extension.identifier],
+						activationEvents: { [extension.identifier.value]: ['*'] }
+					};
+					override readonly remote = { isRemote: false, authority: undefined, connectionData: null };
+					override readonly autoStart = true;
+				})(),
+				{
+					_serviceBrand: undefined,
+					whenReady: Promise.resolve(),
+					workspaceValue: () => undefined,
+					globalValue: () => URI.file('/globalStorage'),
+					onWillDeactivateAll: () => {}
+				},
+				new (class extends mock<IExtHostTunnelService>() {})(),
+				new (class extends mock<IExtHostTerminalService>() {
+					override dispose() {}
+				})(),
+				new (class extends mock<IExtHostLocalizationService>() {})(),
+				new (class extends mock<IExtHostManagedSockets>() {})(),
+				new (class extends mock<IExtHostLanguageModels>() {
+					override createLanguageModelAccessInformation() {
+						return { onDidChange: Event.None, canSendRequest: () => undefined };
+					}
+				})(),
+				new ExtHostExtensionLocks(rpcProtocol, hostUtils)
+			)
+		);
 
 		const activated = new DeferredPromise<vscode.ExtensionContext>();
 		service.extensionModule = {
@@ -162,7 +177,7 @@ suite('ExtHostExtensionService - extension locks on termination', () => {
 				log.push('deactivate is called');
 				void deactivated.complete();
 				return deactivate();
-			},
+			}
 		};
 		await service.initialize();
 
@@ -193,86 +208,89 @@ suite('ExtHostExtensionService - extension locks on termination', () => {
 		};
 	}
 
-	test('the task that holds the lock finishes before the proxies are invalidated and before deactivate is called', () => runWithFakedTimers({}, async () => {
-		const { service, log, exited, context } = await startExtensionHost();
-		const task = createTask(log, context);
+	test('the task that holds the lock finishes before the proxies are invalidated and before deactivate is called', () =>
+		runWithFakedTimers({}, async () => {
+			const { service, log, exited, context } = await startExtensionHost();
+			const task = createTask(log, context);
 
-		const held = context.withLock(task.run);
-		await task.started;
-		log.push('--- terminate');
-		service.terminate('test');
-		await context.withLock(async () => log.push('late task starts')).then(undefined, error => log.push(`late call rejects: ${error.message}`));
-		log.push('--- the task proceeds');
-		task.proceed();
-		await held;
-		await exited.p;
+			const held = context.withLock(task.run);
+			await task.started;
+			log.push('--- terminate');
+			service.terminate('test');
+			await context.withLock(async () => log.push('late task starts')).then(undefined, error => log.push(`late call rejects: ${error.message}`));
+			log.push('--- the task proceeds');
+			task.proceed();
+			await held;
+			await exited.p;
 
-		assert.deepStrictEqual(log, [
-			'task starts',
-			'--- terminate',
-			'task is told to wrap up',
-			`late call rejects: ${closed}`,
-			'--- the task proceeds',
-			`secret 'token' is stored`,
-			'task ends',
-			'proxies are invalidated',
-			'deactivate is called',
-			'exit with code 0 after 0ms',
-		]);
-	}));
+			assert.deepStrictEqual(log, [
+				'task starts',
+				'--- terminate',
+				'task is told to wrap up',
+				`late call rejects: ${closed}`,
+				'--- the task proceeds',
+				`secret 'token' is stored`,
+				'task ends',
+				'proxies are invalidated',
+				'deactivate is called',
+				'exit with code 0 after 0ms'
+			]);
+		}));
 
-	test('a task that does not finish in time is not waited for any longer, and deactivate is not called while it runs', () => runWithFakedTimers({}, async () => {
-		const { service, log, exited, deactivated, context } = await startExtensionHost();
-		const task = createTask(log, context);
+	test('a task that does not finish in time is not waited for any longer, and deactivate is not called while it runs', () =>
+		runWithFakedTimers({}, async () => {
+			const { service, log, exited, deactivated, context } = await startExtensionHost();
+			const task = createTask(log, context);
 
-		const held = context.withLock(task.run);
-		await task.started;
-		log.push('--- terminate');
-		service.terminate('test');
-		await exited.p;
-		task.proceed();
-		await held;
-		await deactivated.p;
+			const held = context.withLock(task.run);
+			await task.started;
+			log.push('--- terminate');
+			service.terminate('test');
+			await exited.p;
+			task.proceed();
+			await held;
+			await deactivated.p;
 
-		assert.deepStrictEqual(log, [
-			'task starts',
-			'--- terminate',
-			'task is told to wrap up',
-			'proxies are invalidated',
-			`exit with code 0 after ${extensionHostTerminationBudgetMs}ms`,
-			`secret 'token' is lost`,
-			'task ends',
-			'deactivate is called',
-		]);
-	}));
+			assert.deepStrictEqual(log, [
+				'task starts',
+				'--- terminate',
+				'task is told to wrap up',
+				'proxies are invalidated',
+				`exit with code 0 after ${extensionHostTerminationBudgetMs}ms`,
+				`secret 'token' is lost`,
+				'task ends',
+				'deactivate is called'
+			]);
+		}));
 
-	test('draining the locks ahead of the termination does not extend the time extensions get', () => runWithFakedTimers({}, async () => {
-		const { service, log, start, exited, context } = await startExtensionHost(() => new Promise<void>(() => { }));
-		const task = createTask(log, context);
+	test('draining the locks ahead of the termination does not extend the time extensions get', () =>
+		runWithFakedTimers({}, async () => {
+			const { service, log, start, exited, context } = await startExtensionHost(() => new Promise<void>(() => {}));
+			const task = createTask(log, context);
 
-		const held = context.withLock(task.run);
-		await task.started;
-		log.push('--- the main thread asks to drain the locks');
-		const drained = service.$drainExtensionLocks().then(() => log.push(`locks are drained after ${Date.now() - start}ms`));
-		await timeout(3000);
-		task.proceed();
-		await held;
-		await drained;
-		log.push('--- terminate');
-		service.terminate('test');
-		await exited.p;
+			const held = context.withLock(task.run);
+			await task.started;
+			log.push('--- the main thread asks to drain the locks');
+			const drained = service.$drainExtensionLocks().then(() => log.push(`locks are drained after ${Date.now() - start}ms`));
+			await timeout(3000);
+			task.proceed();
+			await held;
+			await drained;
+			log.push('--- terminate');
+			service.terminate('test');
+			await exited.p;
 
-		assert.deepStrictEqual(log, [
-			'task starts',
-			'--- the main thread asks to drain the locks',
-			'task is told to wrap up',
-			`secret 'token' is stored`,
-			'task ends',
-			'locks are drained after 3000ms',
-			'--- terminate',
-			'proxies are invalidated',
-			'deactivate is called',
-			`exit with code 0 after ${extensionHostTerminationBudgetMs}ms`,
-		]);
-	}));
+			assert.deepStrictEqual(log, [
+				'task starts',
+				'--- the main thread asks to drain the locks',
+				'task is told to wrap up',
+				`secret 'token' is stored`,
+				'task ends',
+				'locks are drained after 3000ms',
+				'--- terminate',
+				'proxies are invalidated',
+				'deactivate is called',
+				`exit with code 0 after ${extensionHostTerminationBudgetMs}ms`
+			]);
+		}));
 });

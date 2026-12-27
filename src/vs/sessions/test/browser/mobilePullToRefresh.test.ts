@@ -23,27 +23,41 @@ suite('Mobile pull to refresh', () => {
 			const reported = new DeferredPromise<Error>();
 			const previousHandler = errorHandler.getUnexpectedErrorHandler();
 			store.add(toDisposable(() => setUnexpectedErrorHandler(previousHandler)));
-			setUnexpectedErrorHandler(error => { void reported.complete(error); });
+			setUnexpectedErrorHandler(error => {
+				void reported.complete(error);
+			});
 			let refreshCount = 0;
-			store.add(installPullToRefresh(container, {
-				isAtTop: () => true,
-				refresh: async () => { refreshCount++; throw error; },
-			}));
+			store.add(
+				installPullToRefresh(container, {
+					isAtTop: () => true,
+					refresh: async () => {
+						refreshCount++;
+						throw error;
+					}
+				})
+			);
 
 			// WebKit exposes Touch but does not support constructing it.
-			for (const [type, clientY] of [['touchstart', 100], ['touchmove', 200]] as const) {
+			for (const [type, clientY] of [
+				['touchstart', 100],
+				['touchmove', 200]
+			] as const) {
 				container.dispatchEvent(Object.assign(new mainWindow.Event(type), { touches: [{ clientY }] }));
 			}
 			container.dispatchEvent(new mainWindow.Event(endEvent));
 			const failure = await reported.p;
 			const indicator = container.querySelector<HTMLElement>('.mobile-pull-indicator')!;
-			assert.deepStrictEqual({
-				reported: failure === error, refreshCount,
-				refreshing: indicator.classList.contains('refreshing'),
-				armed: indicator.classList.contains('armed'),
-				transform: indicator.style.transform,
-				message: container.querySelector('.mobile-pull-live')?.textContent,
-			}, { reported: true, refreshCount: 1, refreshing: false, armed: false, transform: 'translateY(0px)', message: 'Could not refresh' });
+			assert.deepStrictEqual(
+				{
+					reported: failure === error,
+					refreshCount,
+					refreshing: indicator.classList.contains('refreshing'),
+					armed: indicator.classList.contains('armed'),
+					transform: indicator.style.transform,
+					message: container.querySelector('.mobile-pull-live')?.textContent
+				},
+				{ reported: true, refreshCount: 1, refreshing: false, armed: false, transform: 'translateY(0px)', message: 'Could not refresh' }
+			);
 		});
 	}
 });

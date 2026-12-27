@@ -6,7 +6,14 @@
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
 import { ConfigurationTarget } from '../../../../../platform/configuration/common/configuration.js';
 import { IMcpSandboxConfiguration, McpServerType } from '../../../../../platform/mcp/common/mcpPlatformTypes.js';
-import { getMcpCollectionProvenance, McpCollectionProvenance, McpResourceURI, McpServerDefinition, McpServerLaunch, McpServerTransportType } from '../../common/mcpTypes.js';
+import {
+	getMcpCollectionProvenance,
+	McpCollectionProvenance,
+	McpResourceURI,
+	McpServerDefinition,
+	McpServerLaunch,
+	McpServerTransportType
+} from '../../common/mcpTypes.js';
 import * as assert from 'assert';
 import { URI } from '../../../../../base/common/uri.js';
 
@@ -48,13 +55,14 @@ suite('MCP Types', () => {
 			...overrides
 		});
 
-		const createHttpDefinition = (uri: URI): McpServerDefinition => createBasicDefinition({
-			launch: {
-				type: McpServerTransportType.HTTP,
-				uri,
-				headers: []
-			}
-		});
+		const createHttpDefinition = (uri: URI): McpServerDefinition =>
+			createBasicDefinition({
+				launch: {
+					type: McpServerTransportType.HTTP,
+					uri,
+					headers: []
+				}
+			});
 
 		test('returns true for identical definitions', () => {
 			const def1 = createBasicDefinition();
@@ -242,18 +250,21 @@ suite('MCP Types', () => {
 				env: {},
 				envFile: undefined,
 				sandbox: undefined
-			},
+			}
 		};
 
 		const serialized = McpServerDefinition.toSerialized(definition);
 		const deserialized = McpServerDefinition.fromSerialized(serialized);
-		assert.deepStrictEqual({
-			serialized: serialized.defaultCwd,
-			deserialized: deserialized.defaultCwd?.toString(),
-		}, {
-			serialized: defaultCwd,
-			deserialized: defaultCwd.toString(),
-		});
+		assert.deepStrictEqual(
+			{
+				serialized: serialized.defaultCwd,
+				deserialized: deserialized.defaultCwd?.toString()
+			},
+			{
+				serialized: defaultCwd,
+				deserialized: defaultCwd.toString()
+			}
+		);
 	});
 
 	test('McpServerDefinition preserves source metadata when serialized', () => {
@@ -268,20 +279,23 @@ suite('MCP Types', () => {
 				env: {},
 				envFile: undefined,
 				cwd: undefined,
-				sandbox: undefined,
+				sandbox: undefined
 			},
 			gallery: true,
-			version: '1.0.0',
+			version: '1.0.0'
 		};
 
 		const deserialized = McpServerDefinition.fromSerialized(McpServerDefinition.toSerialized(definition));
-		assert.deepStrictEqual({
-			gallery: deserialized.gallery,
-			version: deserialized.version,
-		}, {
-			gallery: true,
-			version: '1.0.0',
-		});
+		assert.deepStrictEqual(
+			{
+				gallery: deserialized.gallery,
+				version: deserialized.version
+			},
+			{
+				gallery: true,
+				version: '1.0.0'
+			}
+		);
 	});
 
 	test('McpServerDefinition preserves SSE transport when serialized', () => {
@@ -293,66 +307,74 @@ suite('MCP Types', () => {
 				type: McpServerTransportType.HTTP,
 				transport: 'sse',
 				uri: URI.parse('https://example.com/sse'),
-				headers: [],
-			},
+				headers: []
+			}
 		};
 
 		const launch = McpServerDefinition.fromSerialized(McpServerDefinition.toSerialized(definition)).launch;
-		assert.deepStrictEqual(launch.type === McpServerTransportType.HTTP ? {
-			type: launch.type,
-			transport: launch.transport,
-		} : undefined, {
-			type: McpServerTransportType.HTTP,
-			transport: 'sse',
-		});
+		assert.deepStrictEqual(
+			launch.type === McpServerTransportType.HTTP
+				? {
+						type: launch.type,
+						transport: launch.transport
+					}
+				: undefined,
+			{
+				type: McpServerTransportType.HTTP,
+				transport: 'sse'
+			}
+		);
 	});
 
 	test('McpServerLaunch converts persisted configurations', () => {
-		assert.deepStrictEqual({
-			local: McpServerLaunch.fromServerConfiguration({
-				type: McpServerType.LOCAL,
-				command: 'server',
-				args: ['--port', '3000'],
-				env: { TOKEN: 'value' },
-				envFile: '.env',
-				cwd: '/workspace',
-				sandbox: { network: { allowedDomains: ['example.com'] } },
-			}),
-			remote: McpServerLaunch.fromServerConfiguration({
-				type: McpServerType.REMOTE,
-				transport: 'sse',
-				url: 'https://example.com/mcp',
-				headers: { Authorization: 'Bearer token' },
-				oauth: { clientId: 'client' },
-			}),
-		}, {
-			local: {
-				type: McpServerTransportType.Stdio,
-				command: 'server',
-				args: ['--port', '3000'],
-				env: { TOKEN: 'value' },
-				envFile: '.env',
-				cwd: '/workspace',
-				sandbox: { network: { allowedDomains: ['example.com'] } },
+		assert.deepStrictEqual(
+			{
+				local: McpServerLaunch.fromServerConfiguration({
+					type: McpServerType.LOCAL,
+					command: 'server',
+					args: ['--port', '3000'],
+					env: { TOKEN: 'value' },
+					envFile: '.env',
+					cwd: '/workspace',
+					sandbox: { network: { allowedDomains: ['example.com'] } }
+				}),
+				remote: McpServerLaunch.fromServerConfiguration({
+					type: McpServerType.REMOTE,
+					transport: 'sse',
+					url: 'https://example.com/mcp',
+					headers: { Authorization: 'Bearer token' },
+					oauth: { clientId: 'client' }
+				})
 			},
-			remote: {
-				type: McpServerTransportType.HTTP,
-				transport: 'sse',
-				uri: URI.parse('https://example.com/mcp'),
-				headers: [['Authorization', 'Bearer token']],
-				oauth: { clientId: 'client' },
-			},
-		});
+			{
+				local: {
+					type: McpServerTransportType.Stdio,
+					command: 'server',
+					args: ['--port', '3000'],
+					env: { TOKEN: 'value' },
+					envFile: '.env',
+					cwd: '/workspace',
+					sandbox: { network: { allowedDomains: ['example.com'] } }
+				},
+				remote: {
+					type: McpServerTransportType.HTTP,
+					transport: 'sse',
+					uri: URI.parse('https://example.com/mcp'),
+					headers: [['Authorization', 'Bearer token']],
+					oauth: { clientId: 'client' }
+				}
+			}
+		);
 	});
 
 	test('McpServerLaunch ignores root grants while combining deny rules without mutating configuration', () => {
 		const root: IMcpSandboxConfiguration = {
 			network: { allowedDomains: ['root-only.test'], deniedDomains: ['blocked.test'] },
-			filesystem: { allowWrite: ['/root-only'], denyRead: ['/private'], denyWrite: ['/readonly'] },
+			filesystem: { allowWrite: ['/root-only'], denyRead: ['/private'], denyWrite: ['/readonly'] }
 		};
 		const server: IMcpSandboxConfiguration = {
 			network: { allowedDomains: ['google.com'], deniedDomains: ['blocked.test', 'server-blocked.test'] },
-			filesystem: { allowWrite: ['/server'], denyRead: ['/server-private'], denyWrite: ['/server-readonly'] },
+			filesystem: { allowWrite: ['/server'], denyRead: ['/server-private'], denyWrite: ['/server-readonly'] }
 		};
 		const originalRoot = structuredClone(root);
 		const originalServer = structuredClone(server);
@@ -361,47 +383,59 @@ suite('MCP Types', () => {
 			assert.ok(launch?.type === McpServerTransportType.Stdio);
 			return launch.sandbox;
 		});
-		assert.deepStrictEqual({ policies, root, server }, {
-			policies: [originalServer, {
-				network: { allowedDomains: ['google.com'], deniedDomains: ['blocked.test', 'server-blocked.test'] },
-				filesystem: { allowWrite: ['/server'], denyRead: ['/private', '/server-private'], denyWrite: ['/readonly', '/server-readonly'] },
-			}],
-			root: originalRoot,
-			server: originalServer,
-		});
+		assert.deepStrictEqual(
+			{ policies, root, server },
+			{
+				policies: [
+					originalServer,
+					{
+						network: { allowedDomains: ['google.com'], deniedDomains: ['blocked.test', 'server-blocked.test'] },
+						filesystem: { allowWrite: ['/server'], denyRead: ['/private', '/server-private'], denyWrite: ['/readonly', '/server-readonly'] }
+					}
+				],
+				root: originalRoot,
+				server: originalServer
+			}
+		);
 	});
 
 	test('McpServerLaunch ignores legacy root grants even without server sandbox settings', () => {
 		const root: IMcpSandboxConfiguration = {
 			network: { allowedDomains: ['*'], deniedDomains: ['blocked.test'] },
-			filesystem: { allowWrite: ['/'], denyRead: ['/private'], denyWrite: ['/readonly'] },
+			filesystem: { allowWrite: ['/'], denyRead: ['/private'], denyWrite: ['/readonly'] }
 		};
 		const policies = [undefined, {}, { network: {} }, { filesystem: {} }].map(sandbox => {
 			const launch = McpServerLaunch.fromServerConfiguration({ type: McpServerType.LOCAL, command: 'node', sandbox }, root);
 			assert.ok(launch?.type === McpServerTransportType.Stdio);
 			return launch.sandbox;
 		});
-		assert.deepStrictEqual(policies, Array(4).fill({
-			network: { allowedDomains: [], deniedDomains: ['blocked.test'] },
-			filesystem: { allowWrite: [], denyRead: ['/private'], denyWrite: ['/readonly'] },
-		}));
+		assert.deepStrictEqual(
+			policies,
+			Array(4).fill({
+				network: { allowedDomains: [], deniedDomains: ['blocked.test'] },
+				filesystem: { allowWrite: [], denyRead: ['/private'], denyWrite: ['/readonly'] }
+			})
+		);
 	});
 
 	test('maps configuration targets to collection provenance', () => {
-		assert.deepStrictEqual([
-			getMcpCollectionProvenance(ConfigurationTarget.USER),
-			getMcpCollectionProvenance(ConfigurationTarget.USER_LOCAL),
-			getMcpCollectionProvenance(ConfigurationTarget.USER_REMOTE),
-			getMcpCollectionProvenance(ConfigurationTarget.WORKSPACE),
-			getMcpCollectionProvenance(ConfigurationTarget.WORKSPACE_FOLDER),
-			getMcpCollectionProvenance(undefined),
-		], [
-			McpCollectionProvenance.UserProfile,
-			McpCollectionProvenance.UserProfile,
-			McpCollectionProvenance.RemoteUser,
-			McpCollectionProvenance.WorkspaceConfiguration,
-			McpCollectionProvenance.WorkspaceFolderConfiguration,
-			undefined,
-		]);
+		assert.deepStrictEqual(
+			[
+				getMcpCollectionProvenance(ConfigurationTarget.USER),
+				getMcpCollectionProvenance(ConfigurationTarget.USER_LOCAL),
+				getMcpCollectionProvenance(ConfigurationTarget.USER_REMOTE),
+				getMcpCollectionProvenance(ConfigurationTarget.WORKSPACE),
+				getMcpCollectionProvenance(ConfigurationTarget.WORKSPACE_FOLDER),
+				getMcpCollectionProvenance(undefined)
+			],
+			[
+				McpCollectionProvenance.UserProfile,
+				McpCollectionProvenance.UserProfile,
+				McpCollectionProvenance.RemoteUser,
+				McpCollectionProvenance.WorkspaceConfiguration,
+				McpCollectionProvenance.WorkspaceFolderConfiguration,
+				undefined
+			]
+		);
 	});
 });

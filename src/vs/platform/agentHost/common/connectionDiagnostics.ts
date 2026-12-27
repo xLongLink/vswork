@@ -10,17 +10,31 @@ import { parseGitHubRequestId } from '../../github/common/client/headers.js';
 export { parseGitHubRequestId as getGitHubRequestId } from '../../github/common/client/headers.js';
 
 export const connectionCloseReasons = [
-	'unknown', 'socketClose', 'socketError', 'relayHandshakeTimeout', 'relayJoinRejected',
-	'hostHandshakeTimeout', 'publishAckTimeout', 'publishRejected', 'sendFailure', 'hostOffline',
-	'hostLaneClosed', 'generationMismatch', 'requestLimit', 'handshakeClosureLimit',
-	'watchdog', 'protocolReinitialize', 'osSuspend', 'externalClose',
+	'unknown',
+	'socketClose',
+	'socketError',
+	'relayHandshakeTimeout',
+	'relayJoinRejected',
+	'hostHandshakeTimeout',
+	'publishAckTimeout',
+	'publishRejected',
+	'sendFailure',
+	'hostOffline',
+	'hostLaneClosed',
+	'generationMismatch',
+	'requestLimit',
+	'handshakeClosureLimit',
+	'watchdog',
+	'protocolReinitialize',
+	'osSuspend',
+	'externalClose'
 ] as const;
-export type ConnectionCloseReason = typeof connectionCloseReasons[number];
+export type ConnectionCloseReason = (typeof connectionCloseReasons)[number];
 
 export const connectionHandshakeMethods = ['initialize', 'reconnect'] as const;
-export type ConnectionHandshakeMethod = typeof connectionHandshakeMethods[number];
+export type ConnectionHandshakeMethod = (typeof connectionHandshakeMethods)[number];
 export const connectionHandshakeStates = ['waiting', 'chunksReceived', 'otherMessagesReceived', 'responseReceived'] as const;
-export type ConnectionHandshakeState = typeof connectionHandshakeStates[number];
+export type ConnectionHandshakeState = (typeof connectionHandshakeStates)[number];
 
 export interface IConnectionDiagnosticState {
 	readonly connectionState?: 'connecting' | 'connected' | 'reconnecting' | 'incompatible' | 'closed';
@@ -80,7 +94,10 @@ export function sanitizeConnectionDiagnosticText(value: string, limit = 1024): s
 		.replace(/\b(?:Bearer|Basic)\s+[^\s,;]+/gi, '[redacted authorization]')
 		.replace(/((?:https?|wss?):\/\/)[^\s/@]+(?::[^\s/@]*)?@/gi, '$1[redacted]@')
 		.replace(/((?:https?|wss?):\/\/[^\s?#]+)[?#][^\s]*/gi, '$1?[redacted]')
-		.replace(/((?:access[_-]?token|refresh[_-]?token|token|tkn|password|secret|authorization|cookie)\s*["']?\s*[:=]\s*)("[^"]*"|'[^']*'|[^\s,;]+)/gi, '$1[redacted]')
+		.replace(
+			/((?:access[_-]?token|refresh[_-]?token|token|tkn|password|secret|authorization|cookie)\s*["']?\s*[:=]\s*)("[^"]*"|'[^']*'|[^\s,;]+)/gi,
+			'$1[redacted]'
+		)
 		.replace(/(--[\w-]*(?:token|secret|password)[\w-]*(?:=|\s+))(?!-)("[^"]*"|'[^']*'|[^\s,;]+)/gi, '$1[redacted]')
 		.replace(/\b(?:gh[pousr]_[A-Za-z0-9_]+|github_pat_[A-Za-z0-9_]+|eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+)\b/g, '[redacted token]')
 		.replace(/[\r\n\t]+/g, ' ')
@@ -144,9 +161,12 @@ export function getConnectionDiagnosticError(error: unknown, depth = 0): IConnec
 		message: typeof error.message === 'string' ? sanitizeConnectionDiagnosticText(error.message) : 'No error description available',
 		code: typeof error.code === 'number' || typeof error.code === 'string' ? sanitizeConnectionDiagnosticText(String(error.code), 80) : undefined,
 		status: typeof status === 'number' && Number.isInteger(status) && status >= 100 && status <= 599 ? status : undefined,
-		requestId: parseGitHubRequestId(typeof requestId === 'string' ? requestId : undefined)
-			?? (typeof requestId === 'string' && /^[a-zA-Z0-9_-]{1,128}$/.test(requestId) && sanitizeConnectionDiagnosticText(requestId) === requestId ? requestId : undefined),
-		cause: depth < 2 && error.cause !== undefined && error.cause !== error ? getConnectionDiagnosticError(error.cause, depth + 1) : undefined,
+		requestId:
+			parseGitHubRequestId(typeof requestId === 'string' ? requestId : undefined) ??
+			(typeof requestId === 'string' && /^[a-zA-Z0-9_-]{1,128}$/.test(requestId) && sanitizeConnectionDiagnosticText(requestId) === requestId
+				? requestId
+				: undefined),
+		cause: depth < 2 && error.cause !== undefined && error.cause !== error ? getConnectionDiagnosticError(error.cause, depth + 1) : undefined
 	};
 }
 
@@ -156,13 +176,15 @@ export function formatConnectionDiagnosticError(error: IConnectionDiagnosticErro
 		error.code === undefined ? undefined : `code=${error.code}`,
 		error.status === undefined ? undefined : `HTTP ${error.status}`,
 		error.requestId === undefined ? undefined : `requestId=${error.requestId}`,
-		error.cause === undefined ? undefined : `cause: ${formatConnectionDiagnosticError(error.cause)}`,
-	].filter(value => value !== undefined).join('; ');
+		error.cause === undefined ? undefined : `cause: ${formatConnectionDiagnosticError(error.cause)}`
+	]
+		.filter(value => value !== undefined)
+		.join('; ');
 }
 
 export function reviveConnectionDiagnosticError(error: IConnectionDiagnosticError): Error {
 	return Object.assign(new Error(error.message), error, {
-		cause: error.cause ? reviveConnectionDiagnosticError(error.cause) : undefined,
+		cause: error.cause ? reviveConnectionDiagnosticError(error.cause) : undefined
 	});
 }
 
@@ -174,7 +196,7 @@ export class ConnectionDiagnosticOperation {
 	constructor(
 		private readonly observer: ConnectionDiagnosticObserver,
 		private readonly phase: string,
-		detail?: string,
+		detail?: string
 	) {
 		emitConnectionDiagnostic(observer, { operationId: this.operationId, phase, timestamp: this.started, outcome: 'started', detail });
 	}
@@ -189,7 +211,14 @@ export class ConnectionDiagnosticOperation {
 
 	private complete(outcome: 'succeeded' | 'failed', details: Pick<IConnectionDiagnosticEvent, 'detail' | 'error'>): void {
 		const timestamp = Date.now();
-		emitConnectionDiagnostic(this.observer, { operationId: this.operationId, phase: this.phase, timestamp, outcome, durationMs: timestamp - this.started, ...details });
+		emitConnectionDiagnostic(this.observer, {
+			operationId: this.operationId,
+			phase: this.phase,
+			timestamp,
+			outcome,
+			durationMs: timestamp - this.started,
+			...details
+		});
 	}
 }
 

@@ -9,7 +9,13 @@ import { StopWatch } from '../../../../../base/common/stopwatch.js';
 import { generateUuid } from '../../../../../base/common/uuid.js';
 import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
 import { IHostService } from '../../../../services/host/browser/host.js';
-import { getScreenshotToolImageData, IScreenshotToolService, ScreenshotToolEntryPoint, ScreenshotToolMode, ScreenshotToolOutcome } from '../../../screenshotTool/browser/screenshotTool.js';
+import {
+	getScreenshotToolImageData,
+	IScreenshotToolService,
+	ScreenshotToolEntryPoint,
+	ScreenshotToolMode,
+	ScreenshotToolOutcome
+} from '../../../screenshotTool/browser/screenshotTool.js';
 import { IChatRequestVariableEntry } from '../../common/attachments/chatVariableEntries.js';
 import { IChatContextPickService } from '../attachments/chatContextPickService.js';
 import { convertBufferToScreenshotVariable } from '../attachments/chatScreenshotContext.js';
@@ -19,7 +25,7 @@ import { ScreenshotContextValuePick } from './chatContext.js';
 export class DesktopScreenshotContextValuePick extends ScreenshotContextValuePick {
 	constructor(
 		@IHostService hostService: IHostService,
-		@IScreenshotToolService private readonly _screenshotToolService: IScreenshotToolService,
+		@IScreenshotToolService private readonly _screenshotToolService: IScreenshotToolService
 	) {
 		super(hostService);
 	}
@@ -48,10 +54,7 @@ export class DesktopScreenshotContextValuePick extends ScreenshotContextValuePic
 }
 
 export class ScreenshotContextContribution extends Disposable {
-	constructor(
-		@IInstantiationService instantiationService: IInstantiationService,
-		@IChatContextPickService contextPickService: IChatContextPickService,
-	) {
+	constructor(@IInstantiationService instantiationService: IInstantiationService, @IChatContextPickService contextPickService: IChatContextPickService) {
 		super();
 		this._register(contextPickService.registerChatContextItem(instantiationService.createInstance(DesktopScreenshotContextValuePick)));
 	}

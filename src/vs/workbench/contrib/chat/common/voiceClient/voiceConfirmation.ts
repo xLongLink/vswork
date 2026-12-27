@@ -17,8 +17,7 @@ export function isPendingVoiceQuestionnaireInvocation(part: IChatProgressRespons
 		return false;
 	}
 	const state = part.state.get();
-	return state.type === IChatToolInvocation.StateKind.WaitingForConfirmation
-		|| state.type === IChatToolInvocation.StateKind.WaitingForPostApproval;
+	return state.type === IChatToolInvocation.StateKind.WaitingForConfirmation || state.type === IChatToolInvocation.StateKind.WaitingForPostApproval;
 }
 
 export function getVoiceConfirmationType(parts: readonly IChatProgressResponseContent[]): VoiceConfirmationType | undefined {

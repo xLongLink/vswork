@@ -20,26 +20,28 @@ suite('ExtensionsAutoProfiler', () => {
 		const extensionService: Pick<IExtensionService, 'onDidChangeResponsiveChange'> = {
 			onDidChangeResponsiveChange: () => {
 				didRegisterListener = true;
-				return { dispose() { } };
+				return { dispose() {} };
 			}
 		};
 		const environmentService = { extensionTestsLocationURI: URI.file('/test') } as INativeWorkbenchEnvironmentService;
 		const timerService = { perfBaseline: Promise.resolve(1) } as ITimerService;
 
-		disposables.add(new ExtensionsAutoProfiler(
-			extensionService as IExtensionService,
-			undefined! as IExtensionHostProfileService,
-			undefined!,
-			undefined!,
-			undefined!,
-			undefined!,
-			undefined!,
-			environmentService,
-			undefined!,
-			undefined!,
-			undefined!,
-			timerService
-		));
+		disposables.add(
+			new ExtensionsAutoProfiler(
+				extensionService as IExtensionService,
+				undefined! as IExtensionHostProfileService,
+				undefined!,
+				undefined!,
+				undefined!,
+				undefined!,
+				undefined!,
+				environmentService,
+				undefined!,
+				undefined!,
+				undefined!,
+				timerService
+			)
+		);
 
 		await Promise.resolve();
 		assert.strictEqual(didRegisterListener, false);

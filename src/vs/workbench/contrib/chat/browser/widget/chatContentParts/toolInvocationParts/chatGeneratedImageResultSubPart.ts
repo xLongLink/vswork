@@ -24,7 +24,7 @@ import { getImageGenerationBatch } from './chatToolPartUtilities.js';
 export function getGeneratedImageResultParts(
 	details: IToolResultInputOutputDetails | undefined,
 	sessionResource: URI,
-	toolCallId: string,
+	toolCallId: string
 ): IChatCollapsibleIODataPart[] {
 	return getToolResultImageResources(details, sessionResource, toolCallId, 'generated-image').map(image => ({
 		kind: 'data',
@@ -32,22 +32,27 @@ export function getGeneratedImageResultParts(
 		name: image.name,
 		mimeType: image.mimeType,
 		...(image.base64Value !== undefined ? { base64Value: image.base64Value } : {}),
-		audience: image.audience,
+		audience: image.audience
 	}));
 }
 
 function getGeneratedImageResultDetails(toolInvocation: IChatToolInvocation | IChatToolInvocationSerialized): IToolResultInputOutputDetails | undefined {
-	const resultDetails = toolInvocation.kind === 'toolInvocation'
-		? IChatToolInvocation.resultDetails(toolInvocation)
-		: toolInvocation.resultDetails;
+	const resultDetails = toolInvocation.kind === 'toolInvocation' ? IChatToolInvocation.resultDetails(toolInvocation) : toolInvocation.resultDetails;
 	return isToolResultInputOutputDetails(resultDetails) ? resultDetails : undefined;
 }
 
 /** Collects completed top-level image results, excluding subagent tools. */
-export function getGeneratedImageResultSnapshot(content: ReadonlyArray<IChatRendererContent | IChatProgressResponseContent>): { readonly toolCallId: string; readonly details: IToolResultInputOutputDetails }[] {
+export function getGeneratedImageResultSnapshot(
+	content: ReadonlyArray<IChatRendererContent | IChatProgressResponseContent>
+): { readonly toolCallId: string; readonly details: IToolResultInputOutputDetails }[] {
 	const results: { toolCallId: string; details: IToolResultInputOutputDetails }[] = [];
 	for (const part of content) {
-		if ((part.kind !== 'toolInvocation' && part.kind !== 'toolInvocationSerialized') || part.subAgentInvocationId || part.toolSpecificData?.kind !== 'generatedImage' || !IChatToolInvocation.isComplete(part)) {
+		if (
+			(part.kind !== 'toolInvocation' && part.kind !== 'toolInvocationSerialized') ||
+			part.subAgentInvocationId ||
+			part.toolSpecificData?.kind !== 'generatedImage' ||
+			!IChatToolInvocation.isComplete(part)
+		) {
 			continue;
 		}
 		const details = getGeneratedImageResultDetails(part);
@@ -59,20 +64,24 @@ export function getGeneratedImageResultSnapshot(content: ReadonlyArray<IChatRend
 }
 
 export function getLastGeneratedImageToolCallId(content: ReadonlyArray<IChatRendererContent>): string | undefined {
-	const lastImageTool = content.findLast(part =>
-		(part.kind === 'toolInvocation' || part.kind === 'toolInvocationSerialized')
-		&& !part.subAgentInvocationId
-		&& part.toolSpecificData?.kind === 'generatedImage'
-		&& IChatToolInvocation.isComplete(part));
-	return lastImageTool?.kind === 'toolInvocation' || lastImageTool?.kind === 'toolInvocationSerialized'
-		? lastImageTool.toolCallId
-		: undefined;
+	const lastImageTool = content.findLast(
+		part =>
+			(part.kind === 'toolInvocation' || part.kind === 'toolInvocationSerialized') &&
+			!part.subAgentInvocationId &&
+			part.toolSpecificData?.kind === 'generatedImage' &&
+			IChatToolInvocation.isComplete(part)
+	);
+	return lastImageTool?.kind === 'toolInvocation' || lastImageTool?.kind === 'toolInvocationSerialized' ? lastImageTool.toolCallId : undefined;
 }
 
 export function getGeneratedImageResultCount(content: ReadonlyArray<IChatRendererContent>, subAgentInvocationId?: string): number {
 	let count = 0;
 	for (const part of content) {
-		if ((part.kind !== 'toolInvocation' && part.kind !== 'toolInvocationSerialized') || part.subAgentInvocationId !== subAgentInvocationId || part.toolSpecificData?.kind !== 'generatedImage') {
+		if (
+			(part.kind !== 'toolInvocation' && part.kind !== 'toolInvocationSerialized') ||
+			part.subAgentInvocationId !== subAgentInvocationId ||
+			part.toolSpecificData?.kind !== 'generatedImage'
+		) {
 			continue;
 		}
 		const details = getGeneratedImageResultDetails(part);
@@ -81,10 +90,7 @@ export function getGeneratedImageResultCount(content: ReadonlyArray<IChatRendere
 	return count;
 }
 
-export function getGeneratedImageResultPartsFromContent(
-	content: ReadonlyArray<IChatRendererContent>,
-	sessionResource: URI,
-): IChatCollapsibleIODataPart[] {
+export function getGeneratedImageResultPartsFromContent(content: ReadonlyArray<IChatRendererContent>, sessionResource: URI): IChatCollapsibleIODataPart[] {
 	const parts: IChatCollapsibleIODataPart[] = [];
 	for (const { toolCallId, details } of getGeneratedImageResultSnapshot(content)) {
 		parts.push(...getGeneratedImageResultParts(details, sessionResource, toolCallId));
@@ -105,7 +111,7 @@ export class ChatGeneratedImageResultSubPart extends BaseChatToolInvocationSubPa
 		toolInvocation: IChatToolInvocation | IChatToolInvocationSerialized,
 		context: IChatContentPartRenderContext,
 		imageReveal: IChatImageRevealOrigin | undefined,
-		@IInstantiationService instantiationService: IInstantiationService,
+		@IInstantiationService instantiationService: IInstantiationService
 	) {
 		super(toolInvocation);
 		this.domNode = dom.$('.chat-generated-image-tool-result');
@@ -124,12 +130,14 @@ export class ChatGeneratedImageResultSubPart extends BaseChatToolInvocationSubPa
 			imageDimensions = new ResourceMap<dom.IDimension>(getChatImageResourceComparisonKey);
 			ChatGeneratedImageResultSubPart.imageDimensions.set(context.element, imageDimensions);
 		}
-		const resourceGroup = this._register(instantiationService.createInstance(ChatResourceGroupWidget, parts, {
-			showImageInHover: false,
-			imagePresentation: 'inline',
-			imageReveal: parts.length === 1 ? imageReveal : undefined,
-			imageDimensions,
-		}));
+		const resourceGroup = this._register(
+			instantiationService.createInstance(ChatResourceGroupWidget, parts, {
+				showImageInHover: false,
+				imagePresentation: 'inline',
+				imageReveal: parts.length === 1 ? imageReveal : undefined,
+				imageDimensions
+			})
+		);
 		this._register(resourceGroup.onDidChangeHeight(() => this._onDidChangeHeight.fire()));
 		const gallery = dom.append(this.domNode, dom.$('.chat-generated-image-result', undefined, resourceGroup.domNode));
 		gallery.classList.toggle('multiple', parts.length > 1);

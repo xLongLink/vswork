@@ -5,7 +5,16 @@
 
 import assert from 'assert';
 import { $, append, scheduleAtNextAnimationFrame } from '../../../base/browser/dom.js';
-import { Direction, Grid, ISerializableView, ISerializedGrid, ISerializedNode, LayoutPriority, SerializableGrid, Sizing } from '../../../base/browser/ui/grid/grid.js';
+import {
+	Direction,
+	Grid,
+	ISerializableView,
+	ISerializedGrid,
+	ISerializedNode,
+	LayoutPriority,
+	SerializableGrid,
+	Sizing
+} from '../../../base/browser/ui/grid/grid.js';
 import { toAction } from '../../../base/common/actions.js';
 import { Emitter, Event as BaseEvent } from '../../../base/common/event.js';
 import { DisposableStore, IDisposable, MutableDisposable, toDisposable } from '../../../base/common/lifecycle.js';
@@ -16,7 +25,14 @@ import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../base/test/comm
 import { TestView } from '../../../base/test/browser/ui/grid/util.js';
 import { StorageScope, StorageTarget } from '../../../platform/storage/common/storage.js';
 import { Part } from '../../../workbench/browser/part.js';
-import { IPartVisibilityChangeEvent, IWorkbenchLayoutService, LayoutSettings, ModernUIDensity, PanelAlignment, Parts } from '../../../workbench/services/layout/browser/layoutService.js';
+import {
+	IPartVisibilityChangeEvent,
+	IWorkbenchLayoutService,
+	LayoutSettings,
+	ModernUIDensity,
+	PanelAlignment,
+	Parts
+} from '../../../workbench/services/layout/browser/layoutService.js';
 import { IConfigurationChangeEvent, IConfigurationService } from '../../../platform/configuration/common/configuration.js';
 import { TestExperimentTriggerTelemetryService } from '../../../platform/telemetry/test/common/experimentTriggerTestUtils.js';
 import { SESSION_ACTIVITY_BAR_FIXED_COLUMN_SETTING } from '../../../workbench/contrib/sessions/common/sessionConfig.js';
@@ -46,7 +62,11 @@ import { SESSIONS_LIST_MINIMUM_WIDTH } from '../../browser/parts/sidebarPart.js'
 import { Menus } from '../../../workbench/contrib/sessions/browser/menus.js';
 import { NotificationsFilter, Severity } from '../../../platform/notification/common/notification.js';
 import { NotificationsList } from '../../../workbench/browser/parts/notifications/notificationsList.js';
-import { DEFAULT_NOTIFICATION_ROW_HEIGHT, onDidChangeNotificationRowHeight, setNotificationRowHeight } from '../../../workbench/browser/parts/notifications/notificationsViewer.js';
+import {
+	DEFAULT_NOTIFICATION_ROW_HEIGHT,
+	onDidChangeNotificationRowHeight,
+	setNotificationRowHeight
+} from '../../../workbench/browser/parts/notifications/notificationsViewer.js';
 import { NotificationViewItem } from '../../../workbench/common/notifications.js';
 import { workbenchInstantiationService } from '../../../workbench/test/browser/workbenchTestServices.js';
 import { DEFAULT_EDITOR_PART_OPTIONS, IEditorGroupViewOptions } from '../../../workbench/browser/parts/editor/editor.js';
@@ -55,7 +75,10 @@ import '../../../workbench/contrib/sessions/browser/parts/media/chatCompositeBar
 import '../../browser/mobile/media/mobileWorkbench.css';
 import { TestDataTelemetryService } from '../../../platform/telemetry/test/common/testTelemetryService.js';
 
-interface IViewSize { width: number; height: number }
+interface IViewSize {
+	width: number;
+	height: number;
+}
 type TestSerializedGrid = Omit<ISerializedGrid, 'root'> & { root: Extract<ISerializedNode, { type: 'branch' }> };
 
 class TestPartView extends TestView implements ISerializableView {
@@ -80,10 +103,17 @@ class TestPartView extends TestView implements ISerializableView {
 /** Minimal docked editor input for testing the desktop reveal policy. */
 class TestDockedEditorInput extends DockedEditorInput {
 	constructor() {
-		super(upcastPartial<IEditorGroupsService>({ parts: [] }), upcastPartial<IWorkbenchLayoutService>({ onDidChangePartVisibility: BaseEvent.None, isVisible: () => true }));
+		super(
+			upcastPartial<IEditorGroupsService>({ parts: [] }),
+			upcastPartial<IWorkbenchLayoutService>({ onDidChangePartVisibility: BaseEvent.None, isVisible: () => true })
+		);
 	}
-	override get typeId(): string { return 'test.dockedEditor'; }
-	override get resource(): undefined { return undefined; }
+	override get typeId(): string {
+		return 'test.dockedEditor';
+	}
+	override get resource(): undefined {
+		return undefined;
+	}
 }
 
 suite('Sessions - Workbench', () => {
@@ -96,15 +126,18 @@ suite('Sessions - Workbench', () => {
 		const workbench: { isVisible(part: Parts, targetWindow?: Window): boolean } = Object.assign(Object.create(Workbench.prototype), {
 			_effectiveVisible: () => false,
 			layoutPolicy: { viewportClass: { get: () => 'desktop' } },
-			editorGroupService: { parts: [Object.assign(Object.create(ContentPart.prototype), { windowId: 2 }), { windowId: 3 }] },
+			editorGroupService: { parts: [Object.assign(Object.create(ContentPart.prototype), { windowId: 2 }), { windowId: 3 }] }
 		});
-		assert.deepStrictEqual({
-			mainEditor: workbench.isVisible(Parts.EDITOR_PART, mainWindow),
-			mainEditorWithoutWindow: workbench.isVisible(Parts.EDITOR_PART),
-			chatWindowEditor: workbench.isVisible(Parts.EDITOR_PART, chatWindow),
-			chatWindowPanel: workbench.isVisible(Parts.PANEL_PART, chatWindow),
-			editorWindowEditor: workbench.isVisible(Parts.EDITOR_PART, editorWindow),
-		}, { mainEditor: false, mainEditorWithoutWindow: false, chatWindowEditor: true, chatWindowPanel: false, editorWindowEditor: false });
+		assert.deepStrictEqual(
+			{
+				mainEditor: workbench.isVisible(Parts.EDITOR_PART, mainWindow),
+				mainEditorWithoutWindow: workbench.isVisible(Parts.EDITOR_PART),
+				chatWindowEditor: workbench.isVisible(Parts.EDITOR_PART, chatWindow),
+				chatWindowPanel: workbench.isVisible(Parts.PANEL_PART, chatWindow),
+				editorWindowEditor: workbench.isVisible(Parts.EDITOR_PART, editorWindow)
+			},
+			{ mainEditor: false, mainEditorWithoutWindow: false, chatWindowEditor: true, chatWindowPanel: false, editorWindowEditor: false }
+		);
 	});
 
 	test('leaves native resize to the host window while retaining iOS and phone viewport listeners', () => {
@@ -118,7 +151,7 @@ suite('Sessions - Workbench', () => {
 				parent: document.createElement('div'),
 				_register: <T extends IDisposable>(disposable: T) => listeners.add(disposable),
 				layout: () => layouts++,
-				layoutPolicy: { viewportClass: { get: () => phone ? 'phone' : 'desktop' } },
+				layoutPolicy: { viewportClass: { get: () => (phone ? 'phone' : 'desktop') } }
 			});
 			workbench.registerLayoutListeners(isIOSWindow);
 			mainWindow.dispatchEvent(new Event('resize'));
@@ -135,7 +168,7 @@ suite('Sessions - Workbench', () => {
 		});
 		assert.deepStrictEqual(results, [
 			{ isIOSWindow: false, native: 0, desktopVisual: 0, phoneVisual: 1, afterDisposal: 1 },
-			{ isIOSWindow: true, native: 1, desktopVisual: 1, phoneVisual: 1, afterDisposal: 1 },
+			{ isIOSWindow: true, native: 1, desktopVisual: 1, phoneVisual: 1, afterDisposal: 1 }
 		]);
 	});
 
@@ -144,32 +177,68 @@ suite('Sessions - Workbench', () => {
 	// (docked) override, exactly as at runtime.
 	const setEditorHidden = Reflect.get(Workbench.prototype, 'setEditorHidden') as (this: ITestWorkbench, hidden: boolean, explicit?: boolean) => void;
 	const setAuxiliaryBarHidden = Reflect.get(Workbench.prototype, 'setAuxiliaryBarHidden') as (this: ITestWorkbench, hidden: boolean) => void;
-	const setAuxiliaryBarHiddenForResize = Reflect.get(Workbench.prototype, 'setAuxiliaryBarHiddenForResize') as (this: ITestWorkbench, hidden: boolean) => void;
+	const setAuxiliaryBarHiddenForResize = Reflect.get(Workbench.prototype, 'setAuxiliaryBarHiddenForResize') as (
+		this: ITestWorkbench,
+		hidden: boolean
+	) => void;
 	const setSideBarHidden = Reflect.get(Workbench.prototype, 'setSideBarHidden') as (this: ITestWorkbench, hidden: boolean) => void;
 	const handleDidCloseEditor = Reflect.get(Workbench.prototype, 'handleDidCloseEditor') as (this: ITestWorkbench) => void;
 	const setEditorMaximized = Reflect.get(Workbench.prototype, 'setEditorMaximized') as (this: IMaximizeTestHarness, maximized: boolean) => void;
 	const onEditorNodeResized = Reflect.get(DesktopWorkbench.prototype, '_onEditorNodeResized') as (this: ITestWorkbench, nodeWidth: number) => void;
 	const onGridDidChange = Reflect.get(DesktopWorkbench.prototype, '_onGridDidChange') as (this: ITestWorkbench) => void;
-	const onEditorPartGridVisibilityChange = Reflect.get(DesktopWorkbench.prototype, '_onEditorPartGridVisibilityChange') as (this: ITestWorkbench, visible: boolean) => void;
-	const persistedEditorWidth = Reflect.get(DesktopWorkbench.prototype, '_persistedEditorWidth') as (this: ITestWorkbench, editorGridWidth: number | undefined) => number | undefined;
-	const rememberAttachedEditorMaximizedState = Reflect.get(Workbench.prototype, 'rememberAttachedEditorMaximizedState') as (this: IWorkbenchTestHarness) => void;
-	const restoreAttachedEditorMaximizedState = Reflect.get(Workbench.prototype, 'restoreAttachedEditorMaximizedState') as (this: IWorkbenchTestHarness) => void;
-	const loadPartVisibility = Reflect.get(Workbench.prototype, '_loadPartVisibility') as (this: IWorkbenchTestHarness, storageService: { get(): string | undefined; remove(): void }) => { editor?: boolean; auxiliaryBar?: boolean; sidebar?: boolean };
+	const onEditorPartGridVisibilityChange = Reflect.get(DesktopWorkbench.prototype, '_onEditorPartGridVisibilityChange') as (
+		this: ITestWorkbench,
+		visible: boolean
+	) => void;
+	const persistedEditorWidth = Reflect.get(DesktopWorkbench.prototype, '_persistedEditorWidth') as (
+		this: ITestWorkbench,
+		editorGridWidth: number | undefined
+	) => number | undefined;
+	const rememberAttachedEditorMaximizedState = Reflect.get(Workbench.prototype, 'rememberAttachedEditorMaximizedState') as (
+		this: IWorkbenchTestHarness
+	) => void;
+	const restoreAttachedEditorMaximizedState = Reflect.get(Workbench.prototype, 'restoreAttachedEditorMaximizedState') as (
+		this: IWorkbenchTestHarness
+	) => void;
+	const loadPartVisibility = Reflect.get(Workbench.prototype, '_loadPartVisibility') as (
+		this: IWorkbenchTestHarness,
+		storageService: { get(): string | undefined; remove(): void }
+	) => { editor?: boolean; auxiliaryBar?: boolean; sidebar?: boolean };
 	const savePartVisibility = Reflect.get(Workbench.prototype, '_savePartVisibility') as (this: IWorkbenchTestHarness) => void;
 	const applyPersistedPartVisibility = Reflect.get(Workbench.prototype, '_applyPersistedPartVisibility') as (this: IWorkbenchTestHarness) => void;
-	const revealEditorOnOpen = Reflect.get(Workbench.prototype, 'revealEditorOnOpen') as (this: IWillOpenTestHarness, e: { groupId: number; editor: unknown }) => void;
-	const revealEditorOnOpenDesktop = Reflect.get(DesktopWorkbench.prototype, 'revealEditorOnOpen') as (this: IWillOpenTestHarness, e: { groupId: number; editor: unknown }) => void;
-	const createDesktopGridDescriptor = Reflect.get(Workbench.prototype, 'createDesktopGridDescriptor') as (this: IGridDescriptorTestHarness, width: number, height: number) => TestSerializedGrid;
-	const loadPanelAlignment = Reflect.get(Workbench.prototype, '_loadPanelAlignment') as (this: Pick<IPanelAlignmentTestHarness, 'agentWorkbenchLayout'>, storageService: { get(key: string, scope: StorageScope): string | undefined }) => PanelAlignment;
+	const revealEditorOnOpen = Reflect.get(Workbench.prototype, 'revealEditorOnOpen') as (
+		this: IWillOpenTestHarness,
+		e: { groupId: number; editor: unknown }
+	) => void;
+	const revealEditorOnOpenDesktop = Reflect.get(DesktopWorkbench.prototype, 'revealEditorOnOpen') as (
+		this: IWillOpenTestHarness,
+		e: { groupId: number; editor: unknown }
+	) => void;
+	const createDesktopGridDescriptor = Reflect.get(Workbench.prototype, 'createDesktopGridDescriptor') as (
+		this: IGridDescriptorTestHarness,
+		width: number,
+		height: number
+	) => TestSerializedGrid;
+	const loadPanelAlignment = Reflect.get(Workbench.prototype, '_loadPanelAlignment') as (
+		this: Pick<IPanelAlignmentTestHarness, 'agentWorkbenchLayout'>,
+		storageService: { get(key: string, scope: StorageScope): string | undefined }
+	) => PanelAlignment;
 	const setPanelAlignment = Workbench.prototype.setPanelAlignment as (this: IPanelAlignmentTestHarness, alignment: PanelAlignment) => void;
-	const registerEditorPaneVisibilityClass = Reflect.get(Workbench.prototype, '_registerEditorPaneVisibilityClass') as (this: object, editorPart: { readonly onDidVisibilityChange: BaseEvent<boolean> }) => void;
+	const registerEditorPaneVisibilityClass = Reflect.get(Workbench.prototype, '_registerEditorPaneVisibilityClass') as (
+		this: object,
+		editorPart: { readonly onDidVisibilityChange: BaseEvent<boolean> }
+	) => void;
 	const registerGridMaximizationListener = Reflect.get(Workbench.prototype, '_registerGridMaximizationListener') as (this: {
 		workbenchGrid: Pick<Grid, 'onDidChangeViewMaximized'>;
 		_register<T extends IDisposable>(disposable: T): T;
 		_fireDidChangePartVisibility(partId: Parts, visible: boolean): void;
 		isVisible(part: Parts): boolean;
 	}) => void;
-	const updateSessionsSidePaneDivider = Reflect.get(Workbench.prototype, '_updateSessionsSidePaneDivider') as (this: { workbenchGrid: { element: HTMLElement }; sessionsPartView: ISerializableView; editorPartView: ISerializableView }) => void;
+	const updateSessionsSidePaneDivider = Reflect.get(Workbench.prototype, '_updateSessionsSidePaneDivider') as (this: {
+		workbenchGrid: { element: HTMLElement };
+		sessionsPartView: ISerializableView;
+		editorPartView: ISerializableView;
+	}) => void;
 	const toggleMaximizedPanel = Workbench.prototype.toggleMaximizedPanel as (this: IPanelMaximizationTestHarness) => void;
 	const savePartSizes = Reflect.get(Workbench.prototype, '_savePartSizes') as (this: ISavePartSizesTestHarness) => void;
 	const isEditorPaneVisible = Workbench.prototype.isEditorPaneVisible as (this: ITestWorkbench) => boolean;
@@ -180,7 +249,11 @@ suite('Sessions - Workbench', () => {
 	const hideSidePane = Workbench.prototype.hideSidePane as (this: ITestWorkbench) => void;
 	const captureSidePaneComposition = Workbench.prototype.captureSidePaneComposition as (this: ITestWorkbench) => ISidePaneState;
 	const restoreSidePaneComposition = Workbench.prototype.restoreSidePaneComposition as (this: ITestWorkbench, composition: ISidePaneState) => void;
-	const applyCustomViewGridVisibility = Reflect.get(Workbench.prototype, '_applyCustomViewGridVisibility') as (this: ITestWorkbench, descriptor: object | undefined, isPhoneLayout?: boolean) => void;
+	const applyCustomViewGridVisibility = Reflect.get(Workbench.prototype, '_applyCustomViewGridVisibility') as (
+		this: ITestWorkbench,
+		descriptor: object | undefined,
+		isPhoneLayout?: boolean
+	) => void;
 	const setSessionsHidden = Reflect.get(Workbench.prototype, 'setSessionsHidden') as (this: ITestWorkbench, hidden: boolean) => void;
 	const setPanelHidden = Reflect.get(Workbench.prototype, 'setPanelHidden') as (this: ITestWorkbench, hidden: boolean) => void;
 	const updateMobileCustomViewNavigation = Reflect.get(Workbench.prototype, '_updateMobileCustomViewNavigation') as (this: ITestWorkbench) => void;
@@ -190,7 +263,11 @@ suite('Sessions - Workbench', () => {
 	const restoreEditorPartOnActivation = Reflect.get(Workbench.prototype, '_restoreEditorPartOnActivation') as (this: ITestWorkbench) => void;
 	const layoutGrid = Reflect.get(Workbench.prototype, '_layoutGrid') as (this: IContainerResizeTestHarness) => void;
 	const layoutDesktopGrid = Reflect.get(DesktopWorkbench.prototype, '_layoutGrid') as (this: IContainerResizeTestHarness) => void;
-	const preserveSessionsEditorRatio = Reflect.get(DesktopWorkbench.prototype, '_preserveSessionsEditorRatio') as (this: IProportionalResizeTestHarness, previousSessionsWidth: number, previousEditorWidth: number) => void;
+	const preserveSessionsEditorRatio = Reflect.get(DesktopWorkbench.prototype, '_preserveSessionsEditorRatio') as (
+		this: IProportionalResizeTestHarness,
+		previousSessionsWidth: number,
+		previousEditorWidth: number
+	) => void;
 	const registerEditorPartFocus = Reflect.get(Workbench.prototype, 'registerEditorPartFocus') as (this: {
 		editorGroupService: {
 			mainPart: {
@@ -423,10 +500,18 @@ suite('Sessions - Workbench', () => {
 			[sessionsPartView, { width: options.sessionsWidth ?? 1000, height: 800 }],
 			[sideBarPartView, { width: options.sideBarWidth ?? 280, height: 800 }],
 			[auxiliaryBarPartView, { width: 300, height: 800 }],
-			[panelPartView, { width: 1000, height: options.panelHeight ?? 300 }],
+			[panelPartView, { width: 1000, height: options.panelHeight ?? 300 }]
 		]);
 
-		const partVisibility = { sidebar: true, auxiliaryBar: true, editor: false, panel: false, sessions: true, customViewGrid: false, ...options.partVisibility };
+		const partVisibility = {
+			sidebar: true,
+			auxiliaryBar: true,
+			editor: false,
+			panel: false,
+			sessions: true,
+			customViewGrid: false,
+			...options.partVisibility
+		};
 		const host = {
 			editorPartView,
 			sessionsPartView,
@@ -435,15 +520,21 @@ suite('Sessions - Workbench', () => {
 			panelPartView,
 			customViewGridPartView,
 			_editorPartContainer: undefined,
-			mainContainer: { classList: { toggle: (name: string, force: boolean) => { classToggles.push({ name, force }); } } },
+			mainContainer: {
+				classList: {
+					toggle: (name: string, force: boolean) => {
+						classToggles.push({ name, force });
+					}
+				}
+			},
 			partVisibility,
 			workbenchGrid: {
 				width: options.windowWidth ?? 1000,
-				layout: () => { },
+				layout: () => {},
 				getViewSize: (view: object) => viewSizes.get(view) ?? { width: 0, height: 0 },
-				isViewVisible: (view: object) => view === editorPartView ? editorNodeVisible : true,
+				isViewVisible: (view: object) => (view === editorPartView ? editorNodeVisible : true),
 				hasMaximizedView: () => false,
-				exitMaximizedView: () => { },
+				exitMaximizedView: () => {},
 				setViewVisible: (view: object, visible: boolean, sizing?: { type: string }) => {
 					if (view === customViewGridPartView) {
 						customViewTransitionSteps.push(`grid:customView:${visible}`);
@@ -460,7 +551,7 @@ suite('Sessions - Workbench', () => {
 						const sessionsSize = viewSizes.get(sessionsPartView)!;
 						viewSizes.set(sessionsPartView, {
 							width: sessionsSize.width + (visible ? -sideBarWidth : sideBarWidth),
-							height: sessionsSize.height,
+							height: sessionsSize.height
 						});
 						sideBarNodeVisible = visible;
 					} else if (view === customViewGridPartView && visible) {
@@ -484,7 +575,7 @@ suite('Sessions - Workbench', () => {
 					if (view === editorPartView && partVisibility.editor && options.panelHeightOnEditorShow !== undefined) {
 						viewSizes.set(panelPartView, { width: 1000, height: options.panelHeightOnEditorShow });
 					}
-				},
+				}
 			},
 			_mainContainerDimension: { width: options.windowWidth ?? 1000, height: 800 },
 			layoutPolicy: { viewportClass: { get: () => 'desktop' } },
@@ -500,9 +591,9 @@ suite('Sessions - Workbench', () => {
 			editorGroupService: options.editorGroupService,
 			paneCompositeService: {
 				getActivePaneComposite: () => undefined,
-				hideActivePaneComposite: () => { },
+				hideActivePaneComposite: () => {},
 				getLastActivePaneCompositeId: () => undefined,
-				openPaneComposite: () => { },
+				openPaneComposite: () => {}
 			},
 			viewDescriptorService: options.viewDescriptorService ?? { getDefaultViewContainer: () => undefined },
 			// docked bookkeeping
@@ -510,39 +601,74 @@ suite('Sessions - Workbench', () => {
 			_syncingEditorVisibility: false,
 			_memento: new DockedEditorSizeMemento(),
 			// stubs for the heavy base helpers the hooks call
-			_savePartVisibility: () => { counts.save++; },
-			_fireDidChangePartVisibility: (partId: Parts, visible: boolean, source?: 'resize') => { events.push({ partId, visible, ...(source ? { source } : {}) }); },
-			_onDidRevealSidePane: { fire: () => { sidePaneReveals.push(true); } },
-			_onDidChangeEditorMaximized: { fire: () => { } },
-			_onWillToggleSidePane: { fire: () => { sidePaneToggleEvents.push('will'); } },
-			_onDidToggleSidePane: { fire: (event: ISidePaneToggleEvent) => { sidePaneToggleEvents.push({ did: event }); } },
-			_notifyContainerDidLayout: () => { },
-			_layoutDockedAuxBar: () => { counts.layout++; },
-			layoutMobileSidebar: () => { },
-			...(options.editorMaximize ? {} : { setEditorMaximized: () => { } }),
+			_savePartVisibility: () => {
+				counts.save++;
+			},
+			_fireDidChangePartVisibility: (partId: Parts, visible: boolean, source?: 'resize') => {
+				events.push({ partId, visible, ...(source ? { source } : {}) });
+			},
+			_onDidRevealSidePane: {
+				fire: () => {
+					sidePaneReveals.push(true);
+				}
+			},
+			_onDidChangeEditorMaximized: { fire: () => {} },
+			_onWillToggleSidePane: {
+				fire: () => {
+					sidePaneToggleEvents.push('will');
+				}
+			},
+			_onDidToggleSidePane: {
+				fire: (event: ISidePaneToggleEvent) => {
+					sidePaneToggleEvents.push({ did: event });
+				}
+			},
+			_notifyContainerDidLayout: () => {},
+			_layoutDockedAuxBar: () => {
+				counts.layout++;
+			},
+			layoutMobileSidebar: () => {},
+			...(options.editorMaximize ? {} : { setEditorMaximized: () => {} }),
 			hasFocus: (part: Parts) => options.focusedPart === part,
-			focusPart: (part: Parts) => { focusedParts.push(part); },
-			layout: () => { },
+			focusPart: (part: Parts) => {
+				focusedParts.push(part);
+			},
+			layout: () => {},
 			mobileNavStack: {
 				has: (layer: string) => mobileNavLayers.includes(layer),
-				push: (layer: string) => { mobileNavLayers.push(layer); },
-				popSilently: (layer: string) => { mobileNavLayers.splice(mobileNavLayers.indexOf(layer), 1); },
+				push: (layer: string) => {
+					mobileNavLayers.push(layer);
+				},
+				popSilently: (layer: string) => {
+					mobileNavLayers.splice(mobileNavLayers.indexOf(layer), 1);
+				}
 			},
-			customViewGridPartService: { setView: (descriptor: object | undefined) => { renderedCustomViews.push(descriptor); }, focusActiveView: () => { } },
-			_customViewVisibleKey: { set: () => { } },
-			_customViewAllowsPanelKey: { set: () => { } },
+			customViewGridPartService: {
+				setView: (descriptor: object | undefined) => {
+					renderedCustomViews.push(descriptor);
+				},
+				focusActiveView: () => {}
+			},
+			_customViewVisibleKey: { set: () => {} },
+			_customViewAllowsPanelKey: { set: () => {} },
 			_customViewAllowsPanel: false,
 			_customViewPanelVisible: false,
 			sessionsPartService: {
-				focusNewSessionSlot: () => { focusedSessions++; },
+				focusNewSessionSlot: () => {
+					focusedSessions++;
+				},
 				setContentVisible: (visible: boolean) => {
 					if (sessionsContentVisible !== visible) {
 						sessionsContentVisible = visible;
 						customViewTransitionSteps.push(`content:${visible}`);
 					}
-				},
+				}
 			},
-			sessionsService: { focusActiveSession: () => { focusedSessions++; } },
+			sessionsService: {
+				focusActiveSession: () => {
+					focusedSessions++;
+				}
+			},
 			// captures
 			resizes,
 			distributions,
@@ -557,7 +683,9 @@ suite('Sessions - Workbench', () => {
 			mobileNavLayers,
 			customViewTransitionSteps,
 			sidePaneToggleEvents,
-			get focusedSessions() { return focusedSessions; },
+			get focusedSessions() {
+				return focusedSessions;
+			}
 		};
 
 		Object.setPrototypeOf(host, options.single ? DesktopWorkbench.prototype : Workbench.prototype);
@@ -590,7 +718,7 @@ suite('Sessions - Workbench', () => {
 
 		assert.deepStrictEqual(telemetryService.events, [
 			{ name: 'agents/windowLayout', data: { layout: 'mobile' } },
-			{ name: 'agents/windowLayout', data: { layout: 'sidePane' } },
+			{ name: 'agents/windowLayout', data: { layout: 'sidePane' } }
 		]);
 	});
 
@@ -604,7 +732,7 @@ suite('Sessions - Workbench', () => {
 		store.add(toDisposable(() => setNotificationRowHeight(DEFAULT_NOTIFICATION_ROW_HEIGHT)));
 		registerNotificationRowHeight.call({
 			layoutPolicy: { isPhoneLayout },
-			_register: disposable => registeredDisposables.add(disposable),
+			_register: disposable => registeredDisposables.add(disposable)
 		});
 
 		isPhoneLayout.set(true, undefined);
@@ -617,13 +745,18 @@ suite('Sessions - Workbench', () => {
 	test('keeps phone notification actions visible below a two-line prompt', () => {
 		const root = append(mainWindow.document.body, $('.monaco-workbench.agent-sessions-workbench.phone-layout.mobile-workbench'));
 		store.add(toDisposable(() => root.remove()));
-		root.style.cssText = 'position: fixed; top: 0; left: 0; width: 320px; --vscode-spacing-size80: 8px; --vscode-spacing-size120: 12px; --vscode-spacing-size160: 16px;';
+		root.style.cssText =
+			'position: fixed; top: 0; left: 0; width: 320px; --vscode-spacing-size80: 8px; --vscode-spacing-size120: 12px; --vscode-spacing-size160: 16px;';
 		registerNotificationRowHeight.call({ layoutPolicy: { isPhoneLayout: constObservable(true) }, _register: disposable => store.add(disposable) });
 		const list = store.add(workbenchInstantiationService(undefined, store).createInstance(NotificationsList, root, {}));
-		const notification = NotificationViewItem.create({
-			severity: Severity.Error, message: 'Cannot connect to the selected environment.',
-			actions: { primary: [toAction({ id: 'retry', label: 'Retry', run: () => { } })] },
-		}, { global: NotificationsFilter.OFF, sources: new Map() })!;
+		const notification = NotificationViewItem.create(
+			{
+				severity: Severity.Error,
+				message: 'Cannot connect to the selected environment.',
+				actions: { primary: [toAction({ id: 'retry', label: 'Retry', run: () => {} })] }
+			},
+			{ global: NotificationsFilter.OFF, sources: new Map() }
+		)!;
 		store.add(toDisposable(() => notification.close()));
 		list.show();
 		list.layout(320);
@@ -638,20 +771,33 @@ suite('Sessions - Workbench', () => {
 		const bounds = button.getBoundingClientRect();
 		const hasFullTarget = (element: HTMLElement) => {
 			const { left, top, width, height } = element.getBoundingClientRect();
-			return width >= 44 && height >= 44 && [top + 1, top + height - 1].every(y => element.contains(mainWindow.document.elementFromPoint(left + width / 2, y)));
+			return (
+				width >= 44 &&
+				height >= 44 &&
+				[top + 1, top + height - 1].every(y => element.contains(mainWindow.document.elementFromPoint(left + width / 2, y)))
+			);
 		};
 		range.selectNodeContents(message.firstElementChild!);
 		const prompt = range.getBoundingClientRect();
 		const messageBounds = message.getBoundingClientRect();
-		assert.deepStrictEqual({
-			promptLines: range.getClientRects().length,
-			promptVisible: prompt.top >= messageBounds.top && prompt.bottom <= Math.min(messageBounds.bottom, bounds.top),
-			centeredLabel: Math.abs(label.top + label.bottom - bounds.top - bounds.bottom) <= 4 && Math.abs(label.left + label.right - bounds.left - bounds.right) <= 2,
-			retryTarget: hasFullTarget(button),
-			dismissTarget: hasFullTarget(dismiss),
-		}, {
-			promptLines: 2, promptVisible: true, centeredLabel: true, retryTarget: true, dismissTarget: true,
-		});
+		assert.deepStrictEqual(
+			{
+				promptLines: range.getClientRects().length,
+				promptVisible: prompt.top >= messageBounds.top && prompt.bottom <= Math.min(messageBounds.bottom, bounds.top),
+				centeredLabel:
+					Math.abs(label.top + label.bottom - bounds.top - bounds.bottom) <= 4 &&
+					Math.abs(label.left + label.right - bounds.left - bounds.right) <= 2,
+				retryTarget: hasFullTarget(button),
+				dismissTarget: hasFullTarget(dismiss)
+			},
+			{
+				promptLines: 2,
+				promptVisible: true,
+				centeredLabel: true,
+				retryTarget: true,
+				dismissTarget: true
+			}
+		);
 	});
 
 	test('centers notification content in touch-sized phone rows', () => {
@@ -683,27 +829,31 @@ suite('Sessions - Workbench', () => {
 			const panelBounds = panel.getBoundingClientRect();
 			return {
 				left: panelBounds.left - rootBounds.left,
-				right: rootBounds.right - panelBounds.right,
+				right: rootBounds.right - panelBounds.right
 			};
 		};
 
 		store.add(toDisposable(() => root.remove()));
-		assert.deepStrictEqual({
-			sidebarVisible: gaps('panel-alignment-justify'),
-			sidebarHidden: gaps('nosidebar panel-alignment-justify'),
-			sidebarHiddenCentered: gaps('nosidebar panel-alignment-center'),
-			phone: gaps('nosidebar phone-layout panel-alignment-justify'),
-		}, {
-			sidebarVisible: { left: 0, right: 0 },
-			sidebarHidden: { left: 4, right: 0 },
-			sidebarHiddenCentered: { left: 4, right: 4 },
-			phone: { left: 0, right: 0 },
-		});
+		assert.deepStrictEqual(
+			{
+				sidebarVisible: gaps('panel-alignment-justify'),
+				sidebarHidden: gaps('nosidebar panel-alignment-justify'),
+				sidebarHiddenCentered: gaps('nosidebar panel-alignment-center'),
+				phone: gaps('nosidebar phone-layout panel-alignment-justify')
+			},
+			{
+				sidebarVisible: { left: 0, right: 0 },
+				sidebarHidden: { left: 4, right: 0 },
+				sidebarHiddenCentered: { left: 4, right: 4 },
+				phone: { left: 0, right: 0 }
+			}
+		);
 	});
 
 	test('matches only the Agents cards next to macOS window corners', () => {
 		const root = document.createElement('div');
-		root.style.cssText = '--vscode-cornerRadius-large: 8px; --vscode-agents-layout-floatingPanelGap: 4px; --vscode-strokeThickness: 1px; --window-zoom-factor: 1;';
+		root.style.cssText =
+			'--vscode-cornerRadius-large: 8px; --vscode-agents-layout-floatingPanelGap: 4px; --vscode-strokeThickness: 1px; --window-zoom-factor: 1;';
 		const grid = document.createElement('div');
 		grid.className = 'monaco-grid-view';
 		root.appendChild(grid);
@@ -735,75 +885,78 @@ suite('Sessions - Workbench', () => {
 		document.body.appendChild(root);
 
 		store.add(toDisposable(() => root.remove()));
-		assert.deepStrictEqual({
-			sessions: corners(sessions, 'nopanel noeditorpane'),
-			sessionsWithoutSidebar: corners(sessions, 'nopanel noeditorpane nosidebar'),
-			sessionsBesideEditor: corners(sessions, 'nopanel noauxiliarybar'),
-			sessionsBesideEditorWithoutSidebar: corners(sessions, 'nopanel noauxiliarybar nosidebar'),
-			sessionView: corners(sessionView, `${connectedTabs} nopanel noeditorpane`),
-			sessionViewWithoutSidebar: corners(sessionView, `${connectedTabs} nopanel noeditorpane nosidebar`),
-			sessionViewBesideEditor: corners(sessionView, `${connectedTabs} nopanel noauxiliarybar`),
-			sessionViewBesideEditorWithoutSidebar: corners(sessionView, `${connectedTabs} nopanel noauxiliarybar nosidebar`),
-			sessionViewAbovePanel: corners(sessionView, `${connectedTabs} noeditorpane nosidebar`),
-			sessionViewBorder: corners(sessionView, `${connectedTabs} nopanel noeditorpane nosidebar`, '::after'),
-			internalSessionView: corners(internalSessionView, `${connectedTabs} nopanel noeditorpane nosidebar`),
-			sessionViewWithoutConnectedTabs: corners(sessionView, 'modern-ui-tabs nopanel noeditorpane nosidebar'),
-			sessionViewWithoutModernTabs: corners(sessionView, 'modern-ui-connected-editor-tabs nopanel noeditorpane nosidebar'),
-			customView: corners(customView, 'nopanel noeditorpane nosessionspart'),
-			editor: corners(editor, 'nopanel noauxiliarybar'),
-			dockedEditor: corners(editor, 'nopanel dock-detail-panel'),
-			editorBesideDetails: corners(editor, 'nopanel'),
-			details: corners(auxiliaryBar, 'nopanel'),
-			detailsWithoutEditor: corners(auxiliaryBar, 'nopanel nomaineditorarea'),
-			sessionsAbovePanel: corners(sessions, 'noeditorpane'),
-			editorAbovePanel: corners(editor, 'noauxiliarybar'),
-			panel: corners(panel, ''),
-			panelWithoutSidebar: corners(panel, 'nosidebar'),
-			centeredPanel: corners(panel, 'panel-alignment-center dock-detail-panel'),
-			centeredPanelWithoutSidebar: corners(panel, 'panel-alignment-center dock-detail-panel nosidebar'),
-			centeredEditor: corners(editor, 'panel-alignment-center dock-detail-panel'),
-			centeredPanelWithoutSidePane: corners(panel, 'panel-alignment-center dock-detail-panel noeditorpane'),
-			activityBar: corners(activityBar, 'nopanel noeditorpane session-activity-bar-column-visible'),
-			activityBarBesidePanel: corners(activityBar, 'session-activity-bar-column-visible'),
-			sessionsBesideActivityBar: corners(sessions, 'nopanel noeditorpane session-activity-bar-column-visible'),
-			sessionViewBesideActivityBar: corners(sessionView, `${connectedTabs} nopanel noeditorpane session-activity-bar-column-visible`),
-			editorBesideActivityBar: corners(editor, 'nopanel noauxiliarybar session-activity-bar-column-visible'),
-			panelBesideActivityBar: corners(panel, 'session-activity-bar-column-visible'),
-		}, {
-			sessions: ['8px', '8px', '12px', '8px'],
-			sessionsWithoutSidebar: ['8px', '8px', '12px', '12px'],
-			sessionsBesideEditor: ['8px', '8px', '8px', '8px'],
-			sessionsBesideEditorWithoutSidebar: ['8px', '8px', '8px', '12px'],
-			sessionView: ['7px', '7px', '11px', '7px'],
-			sessionViewWithoutSidebar: ['7px', '7px', '11px', '11px'],
-			sessionViewBesideEditor: ['7px', '7px', '7px', '7px'],
-			sessionViewBesideEditorWithoutSidebar: ['7px', '7px', '7px', '11px'],
-			sessionViewAbovePanel: ['7px', '7px', '7px', '7px'],
-			sessionViewBorder: ['7px', '7px', '11px', '11px'],
-			internalSessionView: ['7px', '7px', '7px', '7px'],
-			sessionViewWithoutConnectedTabs: ['7px', '7px', '11px', '11px'],
-			sessionViewWithoutModernTabs: ['0px', '0px', '0px', '0px'],
-			customView: ['8px', '8px', '12px', '8px'],
-			editor: ['8px', '8px', '12px', '8px'],
-			dockedEditor: ['8px', '8px', '12px', '8px'],
-			editorBesideDetails: ['8px', '0px', '0px', '8px'],
-			details: ['0px', '8px', '12px', '0px'],
-			detailsWithoutEditor: ['8px', '8px', '12px', '8px'],
-			sessionsAbovePanel: ['8px', '8px', '8px', '8px'],
-			editorAbovePanel: ['8px', '8px', '8px', '8px'],
-			panel: ['8px', '8px', '12px', '8px'],
-			panelWithoutSidebar: ['8px', '8px', '12px', '12px'],
-			centeredPanel: ['8px', '8px', '8px', '8px'],
-			centeredPanelWithoutSidebar: ['8px', '8px', '8px', '12px'],
-			centeredEditor: ['8px', '8px', '12px', '8px'],
-			centeredPanelWithoutSidePane: ['8px', '8px', '12px', '8px'],
-			activityBar: ['0px', '0px', '12px', '0px'],
-			activityBarBesidePanel: ['0px', '0px', '12px', '0px'],
-			sessionsBesideActivityBar: ['8px', '8px', '8px', '8px'],
-			sessionViewBesideActivityBar: ['7px', '7px', '7px', '7px'],
-			editorBesideActivityBar: ['8px', '8px', '8px', '8px'],
-			panelBesideActivityBar: ['8px', '8px', '8px', '8px'],
-		});
+		assert.deepStrictEqual(
+			{
+				sessions: corners(sessions, 'nopanel noeditorpane'),
+				sessionsWithoutSidebar: corners(sessions, 'nopanel noeditorpane nosidebar'),
+				sessionsBesideEditor: corners(sessions, 'nopanel noauxiliarybar'),
+				sessionsBesideEditorWithoutSidebar: corners(sessions, 'nopanel noauxiliarybar nosidebar'),
+				sessionView: corners(sessionView, `${connectedTabs} nopanel noeditorpane`),
+				sessionViewWithoutSidebar: corners(sessionView, `${connectedTabs} nopanel noeditorpane nosidebar`),
+				sessionViewBesideEditor: corners(sessionView, `${connectedTabs} nopanel noauxiliarybar`),
+				sessionViewBesideEditorWithoutSidebar: corners(sessionView, `${connectedTabs} nopanel noauxiliarybar nosidebar`),
+				sessionViewAbovePanel: corners(sessionView, `${connectedTabs} noeditorpane nosidebar`),
+				sessionViewBorder: corners(sessionView, `${connectedTabs} nopanel noeditorpane nosidebar`, '::after'),
+				internalSessionView: corners(internalSessionView, `${connectedTabs} nopanel noeditorpane nosidebar`),
+				sessionViewWithoutConnectedTabs: corners(sessionView, 'modern-ui-tabs nopanel noeditorpane nosidebar'),
+				sessionViewWithoutModernTabs: corners(sessionView, 'modern-ui-connected-editor-tabs nopanel noeditorpane nosidebar'),
+				customView: corners(customView, 'nopanel noeditorpane nosessionspart'),
+				editor: corners(editor, 'nopanel noauxiliarybar'),
+				dockedEditor: corners(editor, 'nopanel dock-detail-panel'),
+				editorBesideDetails: corners(editor, 'nopanel'),
+				details: corners(auxiliaryBar, 'nopanel'),
+				detailsWithoutEditor: corners(auxiliaryBar, 'nopanel nomaineditorarea'),
+				sessionsAbovePanel: corners(sessions, 'noeditorpane'),
+				editorAbovePanel: corners(editor, 'noauxiliarybar'),
+				panel: corners(panel, ''),
+				panelWithoutSidebar: corners(panel, 'nosidebar'),
+				centeredPanel: corners(panel, 'panel-alignment-center dock-detail-panel'),
+				centeredPanelWithoutSidebar: corners(panel, 'panel-alignment-center dock-detail-panel nosidebar'),
+				centeredEditor: corners(editor, 'panel-alignment-center dock-detail-panel'),
+				centeredPanelWithoutSidePane: corners(panel, 'panel-alignment-center dock-detail-panel noeditorpane'),
+				activityBar: corners(activityBar, 'nopanel noeditorpane session-activity-bar-column-visible'),
+				activityBarBesidePanel: corners(activityBar, 'session-activity-bar-column-visible'),
+				sessionsBesideActivityBar: corners(sessions, 'nopanel noeditorpane session-activity-bar-column-visible'),
+				sessionViewBesideActivityBar: corners(sessionView, `${connectedTabs} nopanel noeditorpane session-activity-bar-column-visible`),
+				editorBesideActivityBar: corners(editor, 'nopanel noauxiliarybar session-activity-bar-column-visible'),
+				panelBesideActivityBar: corners(panel, 'session-activity-bar-column-visible')
+			},
+			{
+				sessions: ['8px', '8px', '12px', '8px'],
+				sessionsWithoutSidebar: ['8px', '8px', '12px', '12px'],
+				sessionsBesideEditor: ['8px', '8px', '8px', '8px'],
+				sessionsBesideEditorWithoutSidebar: ['8px', '8px', '8px', '12px'],
+				sessionView: ['7px', '7px', '11px', '7px'],
+				sessionViewWithoutSidebar: ['7px', '7px', '11px', '11px'],
+				sessionViewBesideEditor: ['7px', '7px', '7px', '7px'],
+				sessionViewBesideEditorWithoutSidebar: ['7px', '7px', '7px', '11px'],
+				sessionViewAbovePanel: ['7px', '7px', '7px', '7px'],
+				sessionViewBorder: ['7px', '7px', '11px', '11px'],
+				internalSessionView: ['7px', '7px', '7px', '7px'],
+				sessionViewWithoutConnectedTabs: ['7px', '7px', '11px', '11px'],
+				sessionViewWithoutModernTabs: ['0px', '0px', '0px', '0px'],
+				customView: ['8px', '8px', '12px', '8px'],
+				editor: ['8px', '8px', '12px', '8px'],
+				dockedEditor: ['8px', '8px', '12px', '8px'],
+				editorBesideDetails: ['8px', '0px', '0px', '8px'],
+				details: ['0px', '8px', '12px', '0px'],
+				detailsWithoutEditor: ['8px', '8px', '12px', '8px'],
+				sessionsAbovePanel: ['8px', '8px', '8px', '8px'],
+				editorAbovePanel: ['8px', '8px', '8px', '8px'],
+				panel: ['8px', '8px', '12px', '8px'],
+				panelWithoutSidebar: ['8px', '8px', '12px', '12px'],
+				centeredPanel: ['8px', '8px', '8px', '8px'],
+				centeredPanelWithoutSidebar: ['8px', '8px', '8px', '12px'],
+				centeredEditor: ['8px', '8px', '12px', '8px'],
+				centeredPanelWithoutSidePane: ['8px', '8px', '12px', '8px'],
+				activityBar: ['0px', '0px', '12px', '0px'],
+				activityBarBesidePanel: ['0px', '0px', '12px', '0px'],
+				sessionsBesideActivityBar: ['8px', '8px', '8px', '8px'],
+				sessionViewBesideActivityBar: ['7px', '7px', '7px', '7px'],
+				editorBesideActivityBar: ['8px', '8px', '8px', '8px'],
+				panelBesideActivityBar: ['8px', '8px', '8px', '8px']
+			}
+		);
 	});
 
 	test('draws the compact separator between the cards and the Session Activity Bar column', () => {
@@ -817,17 +970,20 @@ suite('Sessions - Workbench', () => {
 			return mainWindow.getComputedStyle(strip).borderLeft;
 		};
 
-		assert.deepStrictEqual({
-			compact: separator('modern-ui-compact'),
-			compactHighContrastDark: separator('modern-ui-compact hc-black'),
-			compactHighContrastLight: separator('modern-ui-compact hc-light'),
-			defaultDensity: separator(''),
-		}, {
-			compact: '1px solid rgb(1, 2, 3)',
-			compactHighContrastDark: '1px solid rgba(0, 0, 0, 0)',
-			compactHighContrastLight: '1px solid rgba(0, 0, 0, 0)',
-			defaultDensity: '1px solid rgba(0, 0, 0, 0)',
-		});
+		assert.deepStrictEqual(
+			{
+				compact: separator('modern-ui-compact'),
+				compactHighContrastDark: separator('modern-ui-compact hc-black'),
+				compactHighContrastLight: separator('modern-ui-compact hc-light'),
+				defaultDensity: separator('')
+			},
+			{
+				compact: '1px solid rgb(1, 2, 3)',
+				compactHighContrastDark: '1px solid rgba(0, 0, 0, 0)',
+				compactHighContrastLight: '1px solid rgba(0, 0, 0, 0)',
+				defaultDensity: '1px solid rgba(0, 0, 0, 0)'
+			}
+		);
 	});
 
 	test('keeps Agents window corner geometry native-only and zoom-aware', () => {
@@ -843,38 +999,38 @@ suite('Sessions - Workbench', () => {
 		const radius = (classes: string, zoomFactor = 1) => {
 			root.className = `monaco-workbench agent-sessions-workbench modern-ui-tabs modern-ui-connected-editor-tabs nopanel noeditorpane ${classes}`;
 			root.style.setProperty('--window-zoom-factor', String(zoomFactor));
-			return [
-				mainWindow.getComputedStyle(card).borderBottomRightRadius,
-				mainWindow.getComputedStyle(sessionView).borderBottomRightRadius,
-			];
+			return [mainWindow.getComputedStyle(card).borderBottomRightRadius, mainWindow.getComputedStyle(sessionView).borderBottomRightRadius];
 		};
 
 		store.add(toDisposable(() => root.remove()));
-		assert.deepStrictEqual({
-			tahoe: radius('mac macos-tahoe'),
-			olderMacOS: radius('mac'),
-			zoomedIn: radius('mac macos-tahoe', 2),
-			zoomedOut: radius('mac macos-tahoe', 0.5),
-			clamped: radius('mac macos-tahoe', 4),
-			highContrast: radius('mac macos-tahoe hc-black'),
-			fullscreen: radius('mac macos-tahoe fullscreen'),
-			web: radius('mac macos-tahoe web'),
-			phone: radius('mac macos-tahoe phone-layout'),
-			windows: radius('windows'),
-			linux: radius('linux'),
-		}, {
-			tahoe: ['12px', '11px'],
-			olderMacOS: ['6px', '5px'],
-			zoomedIn: ['4px', '3px'],
-			zoomedOut: ['28px', '27px'],
-			clamped: ['0px', '0px'],
-			highContrast: ['12px', '11px'],
-			fullscreen: ['8px', '7px'],
-			web: ['8px', '7px'],
-			phone: ['0px', '0px'],
-			windows: ['8px', '7px'],
-			linux: ['8px', '7px'],
-		});
+		assert.deepStrictEqual(
+			{
+				tahoe: radius('mac macos-tahoe'),
+				olderMacOS: radius('mac'),
+				zoomedIn: radius('mac macos-tahoe', 2),
+				zoomedOut: radius('mac macos-tahoe', 0.5),
+				clamped: radius('mac macos-tahoe', 4),
+				highContrast: radius('mac macos-tahoe hc-black'),
+				fullscreen: radius('mac macos-tahoe fullscreen'),
+				web: radius('mac macos-tahoe web'),
+				phone: radius('mac macos-tahoe phone-layout'),
+				windows: radius('windows'),
+				linux: radius('linux')
+			},
+			{
+				tahoe: ['12px', '11px'],
+				olderMacOS: ['6px', '5px'],
+				zoomedIn: ['4px', '3px'],
+				zoomedOut: ['28px', '27px'],
+				clamped: ['0px', '0px'],
+				highContrast: ['12px', '11px'],
+				fullscreen: ['8px', '7px'],
+				web: ['8px', '7px'],
+				phone: ['0px', '0px'],
+				windows: ['8px', '7px'],
+				linux: ['8px', '7px']
+			}
+		);
 	});
 
 	// --- Editor split / reveal ---------------------------------------------
@@ -882,8 +1038,20 @@ suite('Sessions - Workbench', () => {
 	test('activating a minimized Sessions or Editor Part resizes its sibling to minimum width', () => {
 		const sessionsMinimized = createHost({ sessionsWidth: 300, editorWidth: 700, partVisibility: { editor: true } });
 		const editorMinimized = createHost({ sessionsWidth: 700, editorWidth: 300, partVisibility: { editor: true } });
-		const desktopSessionsMinimized = createHost({ single: true, sessionsWidth: 300, editorWidth: 800, dockedWidth: 250, partVisibility: { editor: true, auxiliaryBar: true } });
-		const desktopEditorMinimized = createHost({ single: true, sessionsWidth: 700, editorWidth: 550, dockedWidth: 250, partVisibility: { editor: true, auxiliaryBar: true } });
+		const desktopSessionsMinimized = createHost({
+			single: true,
+			sessionsWidth: 300,
+			editorWidth: 800,
+			dockedWidth: 250,
+			partVisibility: { editor: true, auxiliaryBar: true }
+		});
+		const desktopEditorMinimized = createHost({
+			single: true,
+			sessionsWidth: 700,
+			editorWidth: 550,
+			dockedWidth: 250,
+			partVisibility: { editor: true, auxiliaryBar: true }
+		});
 		const neitherMinimized = createHost({ sessionsWidth: 301, editorWidth: 301, partVisibility: { editor: true } });
 		const editorHidden = createHost({ sessionsWidth: 300, editorWidth: 700, partVisibility: { editor: false } });
 
@@ -895,21 +1063,17 @@ suite('Sessions - Workbench', () => {
 		restoreEditorPartOnActivation.call(neitherMinimized);
 		restoreSessionsPartOnActivation.call(editorHidden);
 
-		assert.deepStrictEqual([
-			sessionsMinimized.resizes,
-			editorMinimized.resizes,
-			desktopSessionsMinimized.resizes,
-			desktopEditorMinimized.resizes,
-			neitherMinimized.resizes,
-			editorHidden.resizes,
-		], [
-			[{ width: 300, height: 800 }],
-			[{ width: 300, height: 800 }],
-			[{ width: 550, height: 800 }],
-			[{ width: 300, height: 800 }],
-			[],
-			[],
-		]);
+		assert.deepStrictEqual(
+			[
+				sessionsMinimized.resizes,
+				editorMinimized.resizes,
+				desktopSessionsMinimized.resizes,
+				desktopEditorMinimized.resizes,
+				neitherMinimized.resizes,
+				editorHidden.resizes
+			],
+			[[{ width: 300, height: 800 }], [{ width: 300, height: 800 }], [{ width: 550, height: 800 }], [{ width: 300, height: 800 }], [], []]
+		);
 	});
 
 	test('restores a minimized Editor when the main editor part receives focus', () => {
@@ -920,11 +1084,11 @@ suite('Sessions - Workbench', () => {
 		const host = {
 			editorGroupService: {
 				mainPart: {
-					onDidFocus: editorPartFocused.event,
-				},
+					onDidFocus: editorPartFocused.event
+				}
 			},
 			_register: <T extends IDisposable>(disposable: T) => disposables.add(disposable),
-			_restoreEditorPartOnActivation: () => restores++,
+			_restoreEditorPartOnActivation: () => restores++
 		};
 
 		registerEditorPartFocus.call(host);
@@ -947,21 +1111,24 @@ suite('Sessions - Workbench', () => {
 		setEditorHidden.call(host, true);
 		const closed = isEditorPaneVisible.call(host);
 
-		assert.deepStrictEqual({
-			hidden,
-			editorVisible,
-			closed,
-			noEditorPaneClasses: host.classToggles.filter(toggle => toggle.name === 'noeditorpane'),
-		}, {
-			hidden: false,
-			editorVisible: true,
-			closed: false,
-			noEditorPaneClasses: [
-				{ name: 'noeditorpane', force: true },
-				{ name: 'noeditorpane', force: false },
-				{ name: 'noeditorpane', force: true },
-			],
-		});
+		assert.deepStrictEqual(
+			{
+				hidden,
+				editorVisible,
+				closed,
+				noEditorPaneClasses: host.classToggles.filter(toggle => toggle.name === 'noeditorpane')
+			},
+			{
+				hidden: false,
+				editorVisible: true,
+				closed: false,
+				noEditorPaneClasses: [
+					{ name: 'noeditorpane', force: true },
+					{ name: 'noeditorpane', force: false },
+					{ name: 'noeditorpane', force: true }
+				]
+			}
+		);
 	});
 
 	test('updates the editor pane class when the grid shows or hides the side pane node', () => {
@@ -975,7 +1142,7 @@ suite('Sessions - Workbench', () => {
 			mainContainer: { classList: { toggle: (name: string, force: boolean) => classToggles.push(`${name}:${force}`) } },
 			_register: <T extends IDisposable>(disposable: T) => disposables.add(disposable),
 			_updateEditorPaneVisibilityClass: Reflect.get(Workbench.prototype, '_updateEditorPaneVisibilityClass'),
-			isEditorPaneVisible: isDesktopEditorPaneVisible,
+			isEditorPaneVisible: isDesktopEditorPaneVisible
 		};
 
 		registerEditorPaneVisibilityClass.call(host, { onDidVisibilityChange: editorPartVisibility.event });
@@ -1002,22 +1169,22 @@ suite('Sessions - Workbench', () => {
 
 		toggleSecondarySideBarDesktop.call(host);
 
-		assert.deepStrictEqual({
-			editorVisible: host.partVisibility.editor,
-			auxiliaryBarVisible: host.partVisibility.auxiliaryBar,
-			secondarySideBarVisible: isSecondarySideBarVisibleDesktop.call(host),
-			focusedParts: host.focusedParts,
-			toggleEvents: host.sidePaneToggleEvents,
-		}, {
-			editorVisible: false,
-			auxiliaryBarVisible: false,
-			secondarySideBarVisible: false,
-			focusedParts: [Parts.SESSIONS_PART],
-			toggleEvents: [
-				'will',
-				{ did: { before: { editor: true, auxiliaryBar: true }, after: { editor: false, auxiliaryBar: false } } },
-			],
-		});
+		assert.deepStrictEqual(
+			{
+				editorVisible: host.partVisibility.editor,
+				auxiliaryBarVisible: host.partVisibility.auxiliaryBar,
+				secondarySideBarVisible: isSecondarySideBarVisibleDesktop.call(host),
+				focusedParts: host.focusedParts,
+				toggleEvents: host.sidePaneToggleEvents
+			},
+			{
+				editorVisible: false,
+				auxiliaryBarVisible: false,
+				secondarySideBarVisible: false,
+				focusedParts: [Parts.SESSIONS_PART],
+				toggleEvents: ['will', { did: { before: { editor: true, auxiliaryBar: true }, after: { editor: false, auxiliaryBar: false } } }]
+			}
+		);
 	});
 
 	test('side pane toggle restores the editor and auxiliary bar visibility from before hide', () => {
@@ -1026,15 +1193,18 @@ suite('Sessions - Workbench', () => {
 		toggleSidePane.call(host);
 		toggleSidePane.call(host);
 
-		assert.deepStrictEqual({
-			editorVisible: host.partVisibility.editor,
-			auxiliaryBarVisible: host.partVisibility.auxiliaryBar,
-			revealCount: host.sidePaneReveals.length,
-		}, {
-			editorVisible: true,
-			auxiliaryBarVisible: false,
-			revealCount: 1,
-		});
+		assert.deepStrictEqual(
+			{
+				editorVisible: host.partVisibility.editor,
+				auxiliaryBarVisible: host.partVisibility.auxiliaryBar,
+				revealCount: host.sidePaneReveals.length
+			},
+			{
+				editorVisible: true,
+				auxiliaryBarVisible: false,
+				revealCount: 1
+			}
+		);
 	});
 
 	test('desktop side pane toggle closes the whole side pane and restores maximization when reopened', () => {
@@ -1051,30 +1221,33 @@ suite('Sessions - Workbench', () => {
 			visible: visibleAfterHide,
 			editorVisible: host.partVisibility.editor,
 			auxiliaryBarVisible: host.partVisibility.auxiliaryBar,
-			editorMaximized: host._editorMaximized,
+			editorMaximized: host._editorMaximized
 		};
 		const visibleAfterShow = toggleSidePane.call(host);
 
-		assert.deepStrictEqual({
-			hiddenState,
-			visibleAfterShow,
-			restoredEditorVisible: host.partVisibility.editor,
-			restoredAuxiliaryBarVisible: host.partVisibility.auxiliaryBar,
-			editorMaximized: host._editorMaximized,
-			maximizedStates,
-		}, {
-			hiddenState: {
-				visible: false,
-				editorVisible: false,
-				auxiliaryBarVisible: false,
-				editorMaximized: false,
+		assert.deepStrictEqual(
+			{
+				hiddenState,
+				visibleAfterShow,
+				restoredEditorVisible: host.partVisibility.editor,
+				restoredAuxiliaryBarVisible: host.partVisibility.auxiliaryBar,
+				editorMaximized: host._editorMaximized,
+				maximizedStates
 			},
-			visibleAfterShow: true,
-			restoredEditorVisible: true,
-			restoredAuxiliaryBarVisible: true,
-			editorMaximized: true,
-			maximizedStates: [false, true],
-		});
+			{
+				hiddenState: {
+					visible: false,
+					editorVisible: false,
+					auxiliaryBarVisible: false,
+					editorMaximized: false
+				},
+				visibleAfterShow: true,
+				restoredEditorVisible: true,
+				restoredAuxiliaryBarVisible: true,
+				editorMaximized: true,
+				maximizedStates: [false, true]
+			}
+		);
 	});
 
 	test('captureSidePaneComposition reads the current composition without changing visibility', () => {
@@ -1082,21 +1255,24 @@ suite('Sessions - Workbench', () => {
 
 		const composition = captureSidePaneComposition.call(host);
 
-		assert.deepStrictEqual({
-			composition,
-			editorVisible: host.partVisibility.editor,
-			auxiliaryBarVisible: host.partVisibility.auxiliaryBar,
-			resizes: host.resizes,
-			visibilityChanges: host.visibilityChanges,
-			events: host.events,
-		}, {
-			composition: { editor: true, auxiliaryBar: false },
-			editorVisible: true,
-			auxiliaryBarVisible: false,
-			resizes: [],
-			visibilityChanges: [],
-			events: [],
-		});
+		assert.deepStrictEqual(
+			{
+				composition,
+				editorVisible: host.partVisibility.editor,
+				auxiliaryBarVisible: host.partVisibility.auxiliaryBar,
+				resizes: host.resizes,
+				visibilityChanges: host.visibilityChanges,
+				events: host.events
+			},
+			{
+				composition: { editor: true, auxiliaryBar: false },
+				editorVisible: true,
+				auxiliaryBarVisible: false,
+				resizes: [],
+				visibilityChanges: [],
+				events: []
+			}
+		);
 	});
 
 	test('captureSidePaneComposition reads a fully closed side pane without reopening it', () => {
@@ -1104,13 +1280,16 @@ suite('Sessions - Workbench', () => {
 
 		const composition = captureSidePaneComposition.call(host);
 
-		assert.deepStrictEqual({
-			composition,
-			visibilityChanges: host.visibilityChanges,
-		}, {
-			composition: { editor: false, auxiliaryBar: false },
-			visibilityChanges: [],
-		});
+		assert.deepStrictEqual(
+			{
+				composition,
+				visibilityChanges: host.visibilityChanges
+			},
+			{
+				composition: { editor: false, auxiliaryBar: false },
+				visibilityChanges: []
+			}
+		);
 	});
 
 	test('restoreSidePaneComposition reopens a different owner composition and reveals the side pane once', () => {
@@ -1121,24 +1300,27 @@ suite('Sessions - Workbench', () => {
 		const ownerB = captureSidePaneComposition.call(host);
 		restoreSidePaneComposition.call(host, ownerA);
 
-		assert.deepStrictEqual({
-			ownerA,
-			ownerB,
-			editorVisible: host.partVisibility.editor,
-			auxiliaryBarVisible: host.partVisibility.auxiliaryBar,
-			hideOrder: host.events.map(event => ({ partId: event.partId, visible: event.visible })),
-			revealCount: host.sidePaneReveals.length,
-		}, {
-			ownerA: { editor: false, auxiliaryBar: false },
-			ownerB: { editor: false, auxiliaryBar: true },
-			editorVisible: false,
-			auxiliaryBarVisible: false,
-			hideOrder: [
-				{ partId: Parts.AUXILIARYBAR_PART, visible: true },
-				{ partId: Parts.AUXILIARYBAR_PART, visible: false },
-			],
-			revealCount: 1,
-		});
+		assert.deepStrictEqual(
+			{
+				ownerA,
+				ownerB,
+				editorVisible: host.partVisibility.editor,
+				auxiliaryBarVisible: host.partVisibility.auxiliaryBar,
+				hideOrder: host.events.map(event => ({ partId: event.partId, visible: event.visible })),
+				revealCount: host.sidePaneReveals.length
+			},
+			{
+				ownerA: { editor: false, auxiliaryBar: false },
+				ownerB: { editor: false, auxiliaryBar: true },
+				editorVisible: false,
+				auxiliaryBarVisible: false,
+				hideOrder: [
+					{ partId: Parts.AUXILIARYBAR_PART, visible: true },
+					{ partId: Parts.AUXILIARYBAR_PART, visible: false }
+				],
+				revealCount: 1
+			}
+		);
 	});
 
 	test('restoreSidePaneComposition applies every Editor/Details composition in order and restores shared widths', () => {
@@ -1150,7 +1332,7 @@ suite('Sessions - Workbench', () => {
 			{ editor: true, auxiliaryBar: true },
 			{ editor: false, auxiliaryBar: true },
 			{ editor: true, auxiliaryBar: false },
-			{ editor: false, auxiliaryBar: false },
+			{ editor: false, auxiliaryBar: false }
 		];
 		const observed: ISidePaneState[] = [];
 		for (const composition of compositions) {
@@ -1160,15 +1342,18 @@ suite('Sessions - Workbench', () => {
 
 		const sharedEditorWidthAfter = host.workbenchGrid.getViewSize(host.editorPartView).width;
 
-		assert.deepStrictEqual({
-			observed,
-			sharedEditorWidthBefore,
-			sharedEditorWidthAfter,
-		}, {
-			observed: compositions,
-			sharedEditorWidthBefore: 900,
-			sharedEditorWidthAfter: 900,
-		});
+		assert.deepStrictEqual(
+			{
+				observed,
+				sharedEditorWidthBefore,
+				sharedEditorWidthAfter
+			},
+			{
+				observed: compositions,
+				sharedEditorWidthBefore: 900,
+				sharedEditorWidthAfter: 900
+			}
+		);
 	});
 
 	test('restoreSidePaneComposition hides Editor before Details and shows Editor before Details', () => {
@@ -1181,10 +1366,13 @@ suite('Sessions - Workbench', () => {
 		restoreSidePaneComposition.call(host, { editor: true, auxiliaryBar: true });
 		const showOrder = host.events.map(event => event.partId);
 
-		assert.deepStrictEqual({ hideOrder, showOrder }, {
-			hideOrder: [Parts.EDITOR_PART, Parts.AUXILIARYBAR_PART],
-			showOrder: [Parts.EDITOR_PART, Parts.AUXILIARYBAR_PART],
-		});
+		assert.deepStrictEqual(
+			{ hideOrder, showOrder },
+			{
+				hideOrder: [Parts.EDITOR_PART, Parts.AUXILIARYBAR_PART],
+				showOrder: [Parts.EDITOR_PART, Parts.AUXILIARYBAR_PART]
+			}
+		);
 	});
 
 	test('restoreSidePaneComposition is a no-op when the requested composition already matches', () => {
@@ -1192,15 +1380,18 @@ suite('Sessions - Workbench', () => {
 
 		restoreSidePaneComposition.call(host, { editor: true, auxiliaryBar: false });
 
-		assert.deepStrictEqual({
-			events: host.events,
-			visibilityChanges: host.visibilityChanges,
-			revealCount: host.sidePaneReveals.length,
-		}, {
-			events: [],
-			visibilityChanges: [],
-			revealCount: 0,
-		});
+		assert.deepStrictEqual(
+			{
+				events: host.events,
+				visibilityChanges: host.visibilityChanges,
+				revealCount: host.sidePaneReveals.length
+			},
+			{
+				events: [],
+				visibilityChanges: [],
+				revealCount: 0
+			}
+		);
 	});
 
 	test('updates the desktop editor pane class after the grid node visibility changes', () => {
@@ -1219,17 +1410,20 @@ suite('Sessions - Workbench', () => {
 
 		setEditorHidden.call(host, false);
 
-		assert.deepStrictEqual({
-			editorVisible: host.partVisibility.editor,
-			appliedSplit: host._hasAppliedInitialEditorSplit,
-			visibilityChanges: host.visibilityChanges,
-			resizes: host.resizes,
-		}, {
-			editorVisible: true,
-			appliedSplit: true,
-			visibilityChanges: [true],
-			resizes: [{ width: 500, height: 800 }],
-		});
+		assert.deepStrictEqual(
+			{
+				editorVisible: host.partVisibility.editor,
+				appliedSplit: host._hasAppliedInitialEditorSplit,
+				visibilityChanges: host.visibilityChanges,
+				resizes: host.resizes
+			},
+			{
+				editorVisible: true,
+				appliedSplit: true,
+				visibilityChanges: [true],
+				resizes: [{ width: 500, height: 800 }]
+			}
+		);
 	});
 
 	test('desktop sidebar visibility leaves the editor width unchanged', () => {
@@ -1238,27 +1432,30 @@ suite('Sessions - Workbench', () => {
 		setSideBarHidden.call(host, true);
 		const widthsAfterHide = {
 			sessions: host.workbenchGrid.getViewSize(host.sessionsPartView).width,
-			editor: host.workbenchGrid.getViewSize(host.editorPartView).width,
+			editor: host.workbenchGrid.getViewSize(host.editorPartView).width
 		};
 		setSideBarHidden.call(host, false);
 
-		assert.deepStrictEqual({
-			sidebarVisible: host.partVisibility.sidebar,
-			visibilityChanges: host.visibilityChanges,
-			widthsAfterHide,
-			sessionsWidth: host.workbenchGrid.getViewSize(host.sessionsPartView).width,
-			editorWidth: host.workbenchGrid.getViewSize(host.editorPartView).width,
-			resizes: host.resizes,
-			layoutCount: host.counts.layout,
-		}, {
-			sidebarVisible: true,
-			visibilityChanges: [false, true],
-			widthsAfterHide: { sessions: 1280, editor: 620 },
-			sessionsWidth: 1000,
-			editorWidth: 620,
-			resizes: [],
-			layoutCount: 0,
-		});
+		assert.deepStrictEqual(
+			{
+				sidebarVisible: host.partVisibility.sidebar,
+				visibilityChanges: host.visibilityChanges,
+				widthsAfterHide,
+				sessionsWidth: host.workbenchGrid.getViewSize(host.sessionsPartView).width,
+				editorWidth: host.workbenchGrid.getViewSize(host.editorPartView).width,
+				resizes: host.resizes,
+				layoutCount: host.counts.layout
+			},
+			{
+				sidebarVisible: true,
+				visibilityChanges: [false, true],
+				widthsAfterHide: { sessions: 1280, editor: 620 },
+				sessionsWidth: 1000,
+				editorWidth: 620,
+				resizes: [],
+				layoutCount: 0
+			}
+		);
 	});
 
 	test('standard layout sidebar hide does not grow the editor', () => {
@@ -1266,15 +1463,18 @@ suite('Sessions - Workbench', () => {
 
 		setSideBarHidden.call(host, true);
 
-		assert.deepStrictEqual({
-			sidebarVisible: host.partVisibility.sidebar,
-			visibilityChanges: host.visibilityChanges,
-			resizes: host.resizes,
-		}, {
-			sidebarVisible: false,
-			visibilityChanges: [false],
-			resizes: [],
-		});
+		assert.deepStrictEqual(
+			{
+				sidebarVisible: host.partVisibility.sidebar,
+				visibilityChanges: host.visibilityChanges,
+				resizes: host.resizes
+			},
+			{
+				sidebarVisible: false,
+				visibilityChanges: [false],
+				resizes: []
+			}
+		);
 	});
 
 	test('sidebar visibility does not change the grid width passed to layout', () => {
@@ -1288,11 +1488,13 @@ suite('Sessions - Workbench', () => {
 			editorPartView: { minimumWidth: 300 },
 			workbenchGrid: {
 				getViewSize: () => ({ width: 0, height: 0 }),
-				resizeView: () => { },
+				resizeView: () => {},
 				isViewVisible: () => true,
-				layout: (width, height) => { layoutCalls.push({ width, height }); },
+				layout: (width, height) => {
+					layoutCalls.push({ width, height });
+				}
 			},
-			_runWithEditorResizeSyncSuspended: fn => fn(),
+			_runWithEditorResizeSyncSuspended: fn => fn()
 		};
 		Object.setPrototypeOf(host, Workbench.prototype);
 
@@ -1302,12 +1504,15 @@ suite('Sessions - Workbench', () => {
 
 		assert.deepStrictEqual(layoutCalls, [
 			{ width: 1196, height: 796 },
-			{ width: 1196, height: 796 },
+			{ width: 1196, height: 796 }
 		]);
 	});
 
 	test('lays out the activity bar with equal gaps beside inset frames and the window edge without moving it when details close', () => {
-		const root = append(mainWindow.document.body, $('.monaco-workbench.agent-sessions-workbench.modern-ui-tabs.modern-ui-connected-editor-tabs.dock-detail-panel'));
+		const root = append(
+			mainWindow.document.body,
+			$('.monaco-workbench.agent-sessions-workbench.modern-ui-tabs.modern-ui-connected-editor-tabs.dock-detail-panel')
+		);
 		root.style.cssText = 'position: relative; width: 800px; height: 200px; --vscode-strokeThickness: 1px;';
 		store.add(toDisposable(() => root.remove()));
 		const frame = append(root, $('div'));
@@ -1323,14 +1528,14 @@ suite('Sessions - Workbench', () => {
 			layoutPolicy: { viewportClass: { get: () => 'desktop' } },
 			_mainContainerDimension: { width: 800, height: 200 },
 			isEditorPaneVisible: () => !root.classList.contains('noeditorpane'),
-			getPanelSpacing: () => host.layoutDensity === ModernUIDensity.Compact ? 0 : 4,
+			getPanelSpacing: () => (host.layoutDensity === ModernUIDensity.Compact ? 0 : 4),
 			workbenchGrid: {
 				layout: (width: number, height: number) => {
 					const inset = root.classList.contains('modern-ui-compact') ? 0 : 1;
 					column.element.style.cssText = `position: absolute; left: ${width - column.minimumWidth}px; width: ${column.minimumWidth}px; height: ${height}px;`;
 					frame.style.width = `${width - column.minimumWidth - inset}px`;
-				},
-			},
+				}
+			}
 		};
 		Object.setPrototypeOf(host, Workbench.prototype);
 		const layout = Reflect.get(Workbench.prototype, '_layoutGrid') as (this: typeof host) => void;
@@ -1343,23 +1548,26 @@ suite('Sessions - Workbench', () => {
 			return { gaps: [bounds.left - frame.getBoundingClientRect().right, root.getBoundingClientRect().right - bounds.right], right: bounds.right };
 		};
 
-		assert.deepStrictEqual({
-			open: gaps(AGENTS_SIDE_PANE_MULTIPLE_TABS_CLASS),
-			closed: gaps('noeditorpane'),
-			reopened: gaps(AGENTS_SIDE_PANE_MULTIPLE_TABS_CLASS),
-			compact: gaps('modern-ui-compact', true),
-		}, {
-			open: { gaps: [4, 4], right: root.getBoundingClientRect().right - 4 },
-			closed: { gaps: [4, 4], right: root.getBoundingClientRect().right - 4 },
-			reopened: { gaps: [4, 4], right: root.getBoundingClientRect().right - 4 },
-			compact: { gaps: [0, 0], right: root.getBoundingClientRect().right },
-		});
+		assert.deepStrictEqual(
+			{
+				open: gaps(AGENTS_SIDE_PANE_MULTIPLE_TABS_CLASS),
+				closed: gaps('noeditorpane'),
+				reopened: gaps(AGENTS_SIDE_PANE_MULTIPLE_TABS_CLASS),
+				compact: gaps('modern-ui-compact', true)
+			},
+			{
+				open: { gaps: [4, 4], right: root.getBoundingClientRect().right - 4 },
+				closed: { gaps: [4, 4], right: root.getBoundingClientRect().right - 4 },
+				reopened: { gaps: [4, 4], right: root.getBoundingClientRect().right - 4 },
+				compact: { gaps: [0, 0], right: root.getBoundingClientRect().right }
+			}
+		);
 	});
 
 	test('applies layout density at startup and relayouts changes without changing phone gutters', async () => {
 		const configuration = new TestConfigurationService({
 			[LayoutSettings.MODERN_UI]: false,
-			[LayoutSettings.MODERN_UI_DENSITY]: ModernUIDensity.Compact,
+			[LayoutSettings.MODERN_UI_DENSITY]: ModernUIDensity.Compact
 		});
 		store.add(configuration.onDidChangeConfigurationEmitter);
 		let viewport = 'desktop';
@@ -1370,7 +1578,7 @@ suite('Sessions - Workbench', () => {
 			_mainContainerDimension: { width: 1200, height: 800 },
 			mobileTopBarElement: undefined,
 			workbenchGrid: undefined as { layout(width: number, height: number): void } | undefined,
-			layout: () => layoutGridForDensity.call(host),
+			layout: () => layoutGridForDensity.call(host)
 		};
 		Object.setPrototypeOf(host, Workbench.prototype);
 		const layoutGridForDensity = Reflect.get(Workbench.prototype, '_layoutGrid') as (this: typeof host) => void;
@@ -1394,43 +1602,55 @@ suite('Sessions - Workbench', () => {
 		viewport = 'desktop';
 		host.layout();
 
-		assert.deepStrictEqual({ startup, layouts }, {
-			startup: { compact: true, layouts: 0 },
-			layouts: [
-				{ width: 1200, height: 800, compact: true },
-				{ width: 1196, height: 796, compact: false },
-				{ width: 1200, height: 800, compact: true },
-				{ width: 1200, height: 800, compact: false },
-				{ width: 1200, height: 800, compact: false },
-				{ width: 1196, height: 796, compact: false },
-			],
-		});
+		assert.deepStrictEqual(
+			{ startup, layouts },
+			{
+				startup: { compact: true, layouts: 0 },
+				layouts: [
+					{ width: 1200, height: 800, compact: true },
+					{ width: 1196, height: 796, compact: false },
+					{ width: 1200, height: 800, compact: true },
+					{ width: 1200, height: 800, compact: false },
+					{ width: 1200, height: 800, compact: false },
+					{ width: 1196, height: 796, compact: false }
+				]
+			}
+		);
 	});
 
 	test('desktop sidebar visibility leaves a detail-only pane width unchanged', () => {
-		const host = createHost({ single: true, sideBarWidth: 280, editorWidth: 620, dockedWidth: 300, partVisibility: { sidebar: true, editor: false, auxiliaryBar: true } });
+		const host = createHost({
+			single: true,
+			sideBarWidth: 280,
+			editorWidth: 620,
+			dockedWidth: 300,
+			partVisibility: { sidebar: true, editor: false, auxiliaryBar: true }
+		});
 
 		setSideBarHidden.call(host, true);
 		setSideBarHidden.call(host, false);
 
-		assert.deepStrictEqual({
-			editorVisible: host.partVisibility.editor,
-			detailWidth: host._dockedAuxiliaryBarWidth,
-			resizes: host.resizes,
-			layoutCount: host.counts.layout,
-		}, {
-			editorVisible: false,
-			detailWidth: 300,
-			resizes: [],
-			layoutCount: 0,
-		});
+		assert.deepStrictEqual(
+			{
+				editorVisible: host.partVisibility.editor,
+				detailWidth: host._dockedAuxiliaryBarWidth,
+				resizes: host.resizes,
+				layoutCount: host.counts.layout
+			},
+			{
+				editorVisible: false,
+				detailWidth: 300,
+				resizes: [],
+				layoutCount: 0
+			}
+		);
 	});
 
 	test('desktop descriptor uses the docked detail width for a detail-only first open', () => {
 		const host = createHost({ single: true, dockedWidth: 300, partVisibility: { editor: false, auxiliaryBar: true } }) as IGridDescriptorTestHarness;
 		host.layoutPolicy = {
 			getPartSizes: () => ({ sideBarSize: 280, auxiliaryBarSize: 340, panelSize: 300 }),
-			viewportClass: { get: () => 'desktop' },
+			viewportClass: { get: () => 'desktop' }
 		};
 		host.titleBarPartView = { minimumHeight: 30 };
 
@@ -1445,12 +1665,15 @@ suite('Sessions - Workbench', () => {
 
 	test('desktop descriptor supports spanning and chat-aligned panels, with the Session Activity Bar column, hidden, last in the content row', () => {
 		const topology = (alignment: PanelAlignment, withColumn = false) => {
-			const host = createHost({ single: true }) as IGridDescriptorTestHarness & { _panelAlignment: PanelAlignment; sessionActivityBarColumn?: { minimumWidth: number } };
+			const host = createHost({ single: true }) as IGridDescriptorTestHarness & {
+				_panelAlignment: PanelAlignment;
+				sessionActivityBarColumn?: { minimumWidth: number };
+			};
 			host._panelAlignment = alignment;
 			host.sessionActivityBarColumn = withColumn ? { minimumWidth: 34 } : undefined;
 			host.layoutPolicy = {
 				getPartSizes: () => ({ sideBarSize: 280, auxiliaryBarSize: 340, panelSize: 300 }),
-				viewportClass: { get: () => 'desktop' },
+				viewportClass: { get: () => 'desktop' }
 			};
 			host.titleBarPartView = { minimumHeight: 30 };
 			const root = createDesktopGridDescriptor.call(host, 1200, 800).root;
@@ -1459,34 +1682,20 @@ suite('Sessions - Workbench', () => {
 			return withColumn ? { last: last?.type === 'leaf' ? last.data : undefined, size: last?.size, visible: last?.visible } : getPartTopology(root);
 		};
 
-		assert.deepStrictEqual({
-			justify: topology('justify'),
-			center: topology('center'),
-			justifyColumn: topology('justify', true),
-			centerColumn: topology('center', true),
-		}, {
-			justifyColumn: { last: { type: SessionActivityBarColumn.ID }, size: 34, visible: false },
-			centerColumn: { last: { type: SessionActivityBarColumn.ID }, size: 34, visible: false },
-			justify: [
-				Parts.TITLEBAR_PART,
-				[
-					Parts.SIDEBAR_PART,
-					[
-						[Parts.SESSIONS_PART, Parts.EDITOR_PART, Parts.CUSTOM_VIEW_GRID_PART],
-						Parts.PANEL_PART,
-					],
-				],
-			],
-			center: [
-				Parts.TITLEBAR_PART,
-				[
-					Parts.SIDEBAR_PART,
-					[Parts.SESSIONS_PART, Parts.PANEL_PART],
-					Parts.EDITOR_PART,
-					Parts.CUSTOM_VIEW_GRID_PART,
-				],
-			],
-		});
+		assert.deepStrictEqual(
+			{
+				justify: topology('justify'),
+				center: topology('center'),
+				justifyColumn: topology('justify', true),
+				centerColumn: topology('center', true)
+			},
+			{
+				justifyColumn: { last: { type: SessionActivityBarColumn.ID }, size: 34, visible: false },
+				centerColumn: { last: { type: SessionActivityBarColumn.ID }, size: 34, visible: false },
+				justify: [Parts.TITLEBAR_PART, [Parts.SIDEBAR_PART, [[Parts.SESSIONS_PART, Parts.EDITOR_PART, Parts.CUSTOM_VIEW_GRID_PART], Parts.PANEL_PART]]],
+				center: [Parts.TITLEBAR_PART, [Parts.SIDEBAR_PART, [Parts.SESSIONS_PART, Parts.PANEL_PART], Parts.EDITOR_PART, Parts.CUSTOM_VIEW_GRID_PART]]
+			}
+		);
 	});
 
 	test('the Session Activity Bar column is inactive in the phone layout and while a custom view replaces the Sessions Part', () => {
@@ -1503,7 +1712,10 @@ suite('Sessions - Workbench', () => {
 		viewportClass.set('phone', undefined);
 		const phone = active.get();
 
-		assert.deepStrictEqual({ desktop, customViewOpen, customViewClosed, phone }, { desktop: true, customViewOpen: false, customViewClosed: true, phone: false });
+		assert.deepStrictEqual(
+			{ desktop, customViewOpen, customViewClosed, phone },
+			{ desktop: true, customViewOpen: false, customViewClosed: true, phone: false }
+		);
 	});
 
 	test('the Session Activity Bar column is turned on by its fixed column setting, and logs its experiment trigger once a strip would show in it whether the setting is on or off', () => {
@@ -1522,17 +1734,22 @@ suite('Sessions - Workbench', () => {
 		column.offer();
 		const triggersWhileOff = [...telemetryService.triggers];
 		configurationService.setUserConfiguration(SESSION_ACTIVITY_BAR_FIXED_COLUMN_SETTING, true);
-		configurationService.onDidChangeConfigurationEmitter.fire(upcastPartial<IConfigurationChangeEvent>({ affectsConfiguration: (key: string) => key === SESSION_ACTIVITY_BAR_FIXED_COLUMN_SETTING }));
+		configurationService.onDidChangeConfigurationEmitter.fire(
+			upcastPartial<IConfigurationChangeEvent>({ affectsConfiguration: (key: string) => key === SESSION_ACTIVITY_BAR_FIXED_COLUMN_SETTING })
+		);
 		const on = enabled.get();
 		column.offer();
 
-		assert.deepStrictEqual({ off, triggersBeforeOffer, triggersWhileOff, on, triggers: telemetryService.triggers }, {
-			off: false,
-			triggersBeforeOffer: [],
-			triggersWhileOff: [`config.${SESSION_ACTIVITY_BAR_FIXED_COLUMN_SETTING}`],
-			on: true,
-			triggers: [`config.${SESSION_ACTIVITY_BAR_FIXED_COLUMN_SETTING}`],
-		});
+		assert.deepStrictEqual(
+			{ off, triggersBeforeOffer, triggersWhileOff, on, triggers: telemetryService.triggers },
+			{
+				off: false,
+				triggersBeforeOffer: [],
+				triggersWhileOff: [`config.${SESSION_ACTIVITY_BAR_FIXED_COLUMN_SETTING}`],
+				on: true,
+				triggers: [`config.${SESSION_ACTIVITY_BAR_FIXED_COLUMN_SETTING}`]
+			}
+		);
 	});
 
 	test('shows the Session Activity Bar column on the next frame while a strip is in it, as wide as an activity bar and the gap between cards, and not while a view is maximized', async () => {
@@ -1551,11 +1768,14 @@ suite('Sessions - Workbench', () => {
 			workbenchGrid: {
 				hasMaximizedView: () => maximized,
 				isViewVisible: () => visible,
-				setViewVisible: (_view: object, value: boolean) => { visible = value; changes.push(value); },
+				setViewVisible: (_view: object, value: boolean) => {
+					visible = value;
+					changes.push(value);
+				},
 				getViewSize: () => ({ width: 34, height: 600 }),
 				resizeView: (_view: object, size: IViewSize) => widths.push(size.width),
-				onDidChangeViewMaximized: onDidChangeViewMaximized.event,
-			},
+				onDidChangeViewMaximized: onDidChangeViewMaximized.event
+			}
 		};
 		const nextFrame = () => new Promise<void>(resolve => mainWindow.requestAnimationFrame(() => resolve()));
 		(Reflect.get(Workbench.prototype, '_registerSessionActivityBarColumn') as (this: typeof host) => void).call(host);
@@ -1578,15 +1798,26 @@ suite('Sessions - Workbench', () => {
 
 		column.dispose();
 
-		assert.deepStrictEqual({ beforeFrame, shown, whileMaximized, restored: changes, widths, classWhileShown, classWhenHidden: mainContainer.classList.contains('session-activity-bar-column-visible') }, {
-			widths: [8 + 44],
-			classWhileShown: true,
-			classWhenHidden: false,
-			beforeFrame: [],
-			shown: [true],
-			whileMaximized: [true],
-			restored: [true, false],
-		});
+		assert.deepStrictEqual(
+			{
+				beforeFrame,
+				shown,
+				whileMaximized,
+				restored: changes,
+				widths,
+				classWhileShown,
+				classWhenHidden: mainContainer.classList.contains('session-activity-bar-column-visible')
+			},
+			{
+				widths: [8 + 44],
+				classWhileShown: true,
+				classWhenHidden: false,
+				beforeFrame: [],
+				shown: [true],
+				whileMaximized: [true],
+				restored: [true, false]
+			}
+		);
 	});
 
 	test('main grid uses semantic spacing beside the Activity Bar column while preserving exterior gutters', () => {
@@ -1600,11 +1831,11 @@ suite('Sessions - Workbench', () => {
 			_mainContainerDimension: { width: 1000, height: 600 },
 			sessionActivityBarColumn: column,
 			sessionActivityBarSize: chosenSize,
-			_gridGutter: () => compact ? 0 : 4,
-			getPanelSpacing: () => compact ? 0 : spacing,
+			_gridGutter: () => (compact ? 0 : 4),
+			getPanelSpacing: () => (compact ? 0 : spacing),
 			isModernUICompact: () => compact,
 			isEditorPaneVisible: () => false,
-			workbenchGrid: { layout: (width: number, height: number) => layouts.push({ width, height, column: column.minimumWidth }) },
+			workbenchGrid: { layout: (width: number, height: number) => layouts.push({ width, height, column: column.minimumWidth }) }
 		};
 		Object.setPrototypeOf(host, Workbench.prototype);
 		const layout = () => (Reflect.get(Workbench.prototype, '_layoutGrid') as (this: typeof host) => void).call(host);
@@ -1616,9 +1847,13 @@ suite('Sessions - Workbench', () => {
 		compact = true;
 		layout();
 		assert.deepStrictEqual(layouts, [
-			...[0, 1, 16].map(gap => ({ width: 996, height: 596, column: MenuActivityBar.getWidth(false, MenuActivityBarSize.Compact) + Math.max(0, gap - 1) })),
+			...[0, 1, 16].map(gap => ({
+				width: 996,
+				height: 596,
+				column: MenuActivityBar.getWidth(false, MenuActivityBarSize.Compact) + Math.max(0, gap - 1)
+			})),
 			{ width: 996, height: 596, column: MenuActivityBar.getWidth(false, MenuActivityBarSize.Normal) + 15 },
-			{ width: 1000, height: 600, column: MenuActivityBar.getWidth(true, MenuActivityBarSize.Normal) },
+			{ width: 1000, height: 600, column: MenuActivityBar.getWidth(true, MenuActivityBarSize.Normal) }
 		]);
 	});
 
@@ -1628,18 +1863,25 @@ suite('Sessions - Workbench', () => {
 				_panelAlignment: alignment,
 				layoutPolicy: {
 					getPartSizes: () => ({ sideBarSize: 280, auxiliaryBarSize: 300, panelSize: 250 }),
-					viewportClass: { get: () => 'desktop' },
+					viewportClass: { get: () => 'desktop' }
 				},
-				titleBarPartView: { minimumHeight: 30 },
+				titleBarPartView: { minimumHeight: 30 }
 			});
 			const topology = getPartTopology(createDesktopGridDescriptor.call(host, 1800, 1000).root);
-			const setPosition = Reflect.get(Workbench.prototype, 'setDetailsPosition') as (this: ITestWorkbench, position: 'left' | 'right' | 'top' | 'bottom') => void;
+			const setPosition = Reflect.get(Workbench.prototype, 'setDetailsPosition') as (
+				this: ITestWorkbench,
+				position: 'left' | 'right' | 'top' | 'bottom'
+			) => void;
 			for (const position of ['top', 'bottom', 'left', 'right'] as const) {
 				setPosition.call(host, position);
-				assert.deepStrictEqual({
-					topology: getPartTopology(createDesktopGridDescriptor.call(host, 1800, 1000).root),
-					size: host.workbenchGrid.getViewSize(host.editorPartView), resizes: host.resizes,
-				}, { topology, size: { width: 900, height: 800 }, resizes: [] });
+				assert.deepStrictEqual(
+					{
+						topology: getPartTopology(createDesktopGridDescriptor.call(host, 1800, 1000).root),
+						size: host.workbenchGrid.getViewSize(host.editorPartView),
+						resizes: host.resizes
+					},
+					{ topology, size: { width: 900, height: 800 }, resizes: [] }
+				);
 			}
 		}
 	});
@@ -1648,9 +1890,9 @@ suite('Sessions - Workbench', () => {
 		let activeId: string | undefined = 'files';
 		const host = {
 			auxiliaryBar: {
-				getActivePaneComposite: () => activeId ? { getId: () => activeId, getTitle: () => 'agent-sessions (Workspace)' } : undefined,
-				getPaneComposite: (id: string) => ({ name: id === 'files' ? 'Files' : 'Changes' }),
-			},
+				getActivePaneComposite: () => (activeId ? { getId: () => activeId, getTitle: () => 'agent-sessions (Workspace)' } : undefined),
+				getPaneComposite: (id: string) => ({ name: id === 'files' ? 'Files' : 'Changes' })
+			}
 		};
 		const getTitle = Reflect.get(DesktopMainEditorPart.prototype, '_getFloatingPanelTitle') as (this: typeof host) => string;
 		const files = getTitle.call(host);
@@ -1661,11 +1903,18 @@ suite('Sessions - Workbench', () => {
 	});
 
 	test('floating details do not reduce persisted editor width or trigger width-based editor hiding', () => {
-		const host = Object.assign(createHost({ single: true, editorWidth: 320, partVisibility: { editor: true, auxiliaryBar: true } }), { _auxiliaryBarFloating: true });
-		onEditorNodeResized.call(host, 220);
-		assert.deepStrictEqual({ width: persistedEditorWidth.call(host, 320), editor: host.partVisibility.editor, events: host.events }, {
-			width: 320, editor: true, events: [],
+		const host = Object.assign(createHost({ single: true, editorWidth: 320, partVisibility: { editor: true, auxiliaryBar: true } }), {
+			_auxiliaryBarFloating: true
 		});
+		onEditorNodeResized.call(host, 220);
+		assert.deepStrictEqual(
+			{ width: persistedEditorWidth.call(host, 320), editor: host.partVisibility.editor, events: host.events },
+			{
+				width: 320,
+				editor: true,
+				events: []
+			}
+		);
 	});
 
 	for (const position of ['left', 'right', 'top', 'bottom'] as const) {
@@ -1679,10 +1928,12 @@ suite('Sessions - Workbench', () => {
 					mainPart: {
 						floatingDetails: {
 							getSize: () => ({ ...floatingSize }),
-							setSize: (size: IViewSize) => { floatingSize = { ...size }; },
-						},
-					},
-				},
+							setSize: (size: IViewSize) => {
+								floatingSize = { ...size };
+							}
+						}
+					}
+				}
 			});
 			const getSize = Reflect.get(Workbench.prototype, 'getSize') as (this: typeof host, part: Parts) => IViewSize;
 			const setSize = Reflect.get(Workbench.prototype, 'setSize') as (this: typeof host, part: Parts, size: IViewSize) => void;
@@ -1692,14 +1943,22 @@ suite('Sessions - Workbench', () => {
 			const increased = getSize.call(host, Parts.AUXILIARYBAR_PART);
 			setSize.call(host, Parts.AUXILIARYBAR_PART, { width: 280, height: 320 });
 			const set = getSize.call(host, Parts.AUXILIARYBAR_PART);
-			assert.deepStrictEqual({
-				initial, increased, set,
-				docked: [host._dockedAuxiliaryBarWidth, host._dockedAuxiliaryBarHeight],
-				gridResizes: host.resizes,
-			}, {
-				initial: { width: 300, height: 400 }, increased: { width: 360, height: 460 },
-				set: { width: 280, height: 320 }, docked: [300, 240], gridResizes: [],
-			});
+			assert.deepStrictEqual(
+				{
+					initial,
+					increased,
+					set,
+					docked: [host._dockedAuxiliaryBarWidth, host._dockedAuxiliaryBarHeight],
+					gridResizes: host.resizes
+				},
+				{
+					initial: { width: 300, height: 400 },
+					increased: { width: 360, height: 460 },
+					set: { width: 280, height: 320 },
+					docked: [300, 240],
+					gridResizes: []
+				}
+			);
 		});
 	}
 
@@ -1710,7 +1969,9 @@ suite('Sessions - Workbench', () => {
 			_auxiliaryBarFloating: false,
 			_onDidChangeAuxiliaryBarFloating: changes,
 			workbenchGrid: undefined,
-			isAuxiliaryBarFloating(): boolean { return this._auxiliaryBarFloating; },
+			isAuxiliaryBarFloating(): boolean {
+				return this._auxiliaryBarFloating;
+			}
 		};
 		const events: { enabled: boolean; state: boolean }[] = [];
 		store.add(changes.event(enabled => events.push({ enabled, state: host.isAuxiliaryBarFloating() })));
@@ -1720,22 +1981,34 @@ suite('Sessions - Workbench', () => {
 		}
 		host.agentWorkbenchLayout = AgentWorkbenchLayout.Mobile;
 		setFloating.call(host, true);
-		assert.deepStrictEqual({ events, enabled: host.isAuxiliaryBarFloating() }, {
-			events: [{ enabled: true, state: true }, { enabled: false, state: false }], enabled: false,
-		});
+		assert.deepStrictEqual(
+			{ events, enabled: host.isAuxiliaryBarFloating() },
+			{
+				events: [
+					{ enabled: true, state: true },
+					{ enabled: false, state: false }
+				],
+				enabled: false
+			}
+		);
 	});
 
 	test('stacked detail composition changes do not resize the side-panel node', () => {
 		const host = Object.assign(createHost({ single: true, editorWidth: 900, partVisibility: { editor: true, auxiliaryBar: true } }), {
-			_detailsPosition: 'bottom',
+			_detailsPosition: 'bottom'
 		});
 		host.setEditorHidden(true);
 		host.setEditorHidden(false);
 		host.setAuxiliaryBarHidden(true);
 		host.setAuxiliaryBarHidden(false);
-		assert.deepStrictEqual({ resizes: host.resizes, editor: host.partVisibility.editor, details: host.partVisibility.auxiliaryBar }, {
-			resizes: [], editor: true, details: true,
-		});
+		assert.deepStrictEqual(
+			{ resizes: host.resizes, editor: host.partVisibility.editor, details: host.partVisibility.auxiliaryBar },
+			{
+				resizes: [],
+				editor: true,
+				details: true
+			}
+		);
 	});
 
 	for (const position of ['top', 'bottom'] as const) {
@@ -1743,28 +2016,37 @@ suite('Sessions - Workbench', () => {
 			const results = [];
 			for (const savedWidth of [740, undefined, 120]) {
 				for (const editorVisible of [true, false]) {
-					const host = Object.assign(createHost({
-						single: true,
-						windowWidth: 1800,
-						partVisibility: { sidebar: false, editor: false, auxiliaryBar: false },
-					}), {
-						_detailsPosition: position,
-						_panelAlignment: 'justify' as PanelAlignment,
-						_savedPartSizes: { editor: savedWidth },
-						layoutPolicy: {
-							getPartSizes: () => ({ sideBarSize: 280, auxiliaryBarSize: 300, panelSize: 250 }),
-							viewportClass: { get: () => 'desktop' },
-						},
-						titleBarPartView: { minimumHeight: 30 },
-					});
+					const host = Object.assign(
+						createHost({
+							single: true,
+							windowWidth: 1800,
+							partVisibility: { sidebar: false, editor: false, auxiliaryBar: false }
+						}),
+						{
+							_detailsPosition: position,
+							_panelAlignment: 'justify' as PanelAlignment,
+							_savedPartSizes: { editor: savedWidth },
+							layoutPolicy: {
+								getPartSizes: () => ({ sideBarSize: 280, auxiliaryBarSize: 300, panelSize: 250 }),
+								viewportClass: { get: () => 'desktop' }
+							},
+							titleBarPartView: { minimumHeight: 30 }
+						}
+					);
 					const views = new Map<Parts, TestPartView>();
-					const grid = store.add(SerializableGrid.deserialize<ISerializableView>(createDesktopGridDescriptor.call(host, 1800, 800), {
-						fromJSON: ({ type }: { type: Parts }) => {
-							const view = store.add(new TestPartView(type));
-							views.set(type, view);
-							return view;
-						},
-					}, { proportionalLayout: false }));
+					const grid = store.add(
+						SerializableGrid.deserialize<ISerializableView>(
+							createDesktopGridDescriptor.call(host, 1800, 800),
+							{
+								fromJSON: ({ type }: { type: Parts }) => {
+									const view = store.add(new TestPartView(type));
+									views.set(type, view);
+									return view;
+								}
+							},
+							{ proportionalLayout: false }
+						)
+					);
 					grid.layout(1800, 800);
 					const getView = (part: Parts) => {
 						const view = views.get(part);
@@ -1777,7 +2059,7 @@ suite('Sessions - Workbench', () => {
 						sessionsPartView: getView(Parts.SESSIONS_PART),
 						sideBarPartView: getView(Parts.SIDEBAR_PART),
 						panelPartView: getView(Parts.PANEL_PART),
-						customViewGridPartView: getView(Parts.CUSTOM_VIEW_GRID_PART),
+						customViewGridPartView: getView(Parts.CUSTOM_VIEW_GRID_PART)
 					});
 					restoreSidePaneComposition.call(host, { editor: editorVisible, auxiliaryBar: true });
 					const initialWidth = grid.getViewSize(getView(Parts.EDITOR_PART)).width;
@@ -1789,30 +2071,45 @@ suite('Sessions - Workbench', () => {
 						reopenedWidth = grid.getViewSize(getView(Parts.EDITOR_PART)).width;
 					}
 					results.push({
-						savedWidth, editorVisible, width: initialWidth, reopenedWidth,
-						composition: captureSidePaneComposition.call(host),
+						savedWidth,
+						editorVisible,
+						width: initialWidth,
+						reopenedWidth,
+						composition: captureSidePaneComposition.call(host)
 					});
 				}
 			}
-			assert.deepStrictEqual(results, results.map(result => ({
-				...result,
-				width: result.savedWidth === 740 ? 740 : 600,
-				reopenedWidth: result.editorVisible ? undefined : 560,
-				composition: { editor: result.editorVisible, auxiliaryBar: true },
-			})));
+			assert.deepStrictEqual(
+				results,
+				results.map(result => ({
+					...result,
+					width: result.savedWidth === 740 ? 740 : 600,
+					reopenedWidth: result.editorVisible ? undefined : 560,
+					composition: { editor: result.editorVisible, auxiliaryBar: true }
+				}))
+			);
 		});
 	}
 
 	test('persists visible stacked Details-only width without replacing horizontal editor-content preferences', () => {
 		const results = ['left', 'right', 'top', 'bottom'].map(position => {
 			let saved: { editor?: number } | undefined;
-			const host = Object.assign(createHost({
-				single: true, editorWidth: 900, partVisibility: { editor: false, auxiliaryBar: true },
-			}), {
-				_detailsPosition: position,
-				_savedPartSizes: { editor: 600 },
-				storageService: { store: (_key: string, value: string) => { saved = JSON.parse(value); } },
-			});
+			const host = Object.assign(
+				createHost({
+					single: true,
+					editorWidth: 900,
+					partVisibility: { editor: false, auxiliaryBar: true }
+				}),
+				{
+					_detailsPosition: position,
+					_savedPartSizes: { editor: 600 },
+					storageService: {
+						store: (_key: string, value: string) => {
+							saved = JSON.parse(value);
+						}
+					}
+				}
+			);
 			Object.assign(host.workbenchGrid, { getViewCachedVisibleSize: (view: object) => host.workbenchGrid.getViewSize(view).width });
 			savePartSizes.call(host as unknown as ISavePartSizesTestHarness);
 			return saved?.editor;
@@ -1825,7 +2122,7 @@ suite('Sessions - Workbench', () => {
 		const editorPartView = { minimumWidth: 300 };
 		const sizes = new Map<object, IViewSize>([
 			[sessionsPartView, { width: 900, height: 700 }],
-			[editorPartView, { width: 600, height: 700 }],
+			[editorPartView, { width: 600, height: 700 }]
 		]);
 		const resizes: IViewSize[] = [];
 		const host: IProportionalResizeTestHarness = {
@@ -1840,25 +2137,28 @@ suite('Sessions - Workbench', () => {
 					sizes.set(view, size);
 					sizes.set(sessionsPartView, {
 						width: sizes.get(sessionsPartView)!.width - (size.width - previousEditorWidth),
-						height: size.height,
+						height: size.height
 					});
-				},
+				}
 			},
-			_runWithEditorResizeSyncSuspended: fn => fn(),
+			_runWithEditorResizeSyncSuspended: fn => fn()
 		};
 		Object.setPrototypeOf(host, DesktopWorkbench.prototype);
 
 		preserveSessionsEditorRatio.call(host, 600, 600);
 
-		assert.deepStrictEqual({
-			sessions: sizes.get(sessionsPartView),
-			editor: sizes.get(editorPartView),
-			resizes,
-		}, {
-			sessions: { width: 750, height: 700 },
-			editor: { width: 750, height: 700 },
-			resizes: [{ width: 750, height: 700 }],
-		});
+		assert.deepStrictEqual(
+			{
+				sessions: sizes.get(sessionsPartView),
+				editor: sizes.get(editorPartView),
+				resizes
+			},
+			{
+				sessions: { width: 750, height: 700 },
+				editor: { width: 750, height: 700 },
+				resizes: [{ width: 750, height: 700 }]
+			}
+		);
 	});
 
 	test('desktop detail-only container resize preserves the detail width', () => {
@@ -1866,7 +2166,7 @@ suite('Sessions - Workbench', () => {
 		const editorPartView = { minimumWidth: 300 };
 		const sizes = new Map<object, IViewSize>([
 			[sessionsPartView, { width: 900, height: 700 }],
-			[editorPartView, { width: 300, height: 700 }],
+			[editorPartView, { width: 300, height: 700 }]
 		]);
 		const resizes: IViewSize[] = [];
 		const host: IContainerResizeTestHarness = {
@@ -1880,30 +2180,33 @@ suite('Sessions - Workbench', () => {
 				getViewSize: view => sizes.get(view)!,
 				isViewVisible: () => true,
 				layout: () => sizes.set(sessionsPartView, { width: 1200, height: 700 }),
-				resizeView: (_view, size) => resizes.push(size),
+				resizeView: (_view, size) => resizes.push(size)
 			},
-			_runWithEditorResizeSyncSuspended: fn => fn(),
+			_runWithEditorResizeSyncSuspended: fn => fn()
 		};
 		Object.setPrototypeOf(host, DesktopWorkbench.prototype);
 
 		layoutDesktopGrid.call(host);
 
-		assert.deepStrictEqual({
-			sessions: sizes.get(sessionsPartView),
-			detail: sizes.get(editorPartView),
-			resizes,
-		}, {
-			sessions: { width: 1200, height: 700 },
-			detail: { width: 300, height: 700 },
-			resizes: [],
-		});
+		assert.deepStrictEqual(
+			{
+				sessions: sizes.get(sessionsPartView),
+				detail: sizes.get(editorPartView),
+				resizes
+			},
+			{
+				sessions: { width: 1200, height: 700 },
+				detail: { width: 300, height: 700 },
+				resizes: []
+			}
+		);
 	});
 
 	test('desktop descriptor retains a persisted detail-only width below the default', () => {
 		const host = createHost({ single: true, dockedWidth: 220, partVisibility: { editor: false, auxiliaryBar: true } }) as IGridDescriptorTestHarness;
 		host.layoutPolicy = {
 			getPartSizes: () => ({ sideBarSize: 280, auxiliaryBarSize: 340, panelSize: 300 }),
-			viewportClass: { get: () => 'desktop' },
+			viewportClass: { get: () => 'desktop' }
 		};
 		host.titleBarPartView = { minimumHeight: 30 };
 
@@ -1920,11 +2223,16 @@ suite('Sessions - Workbench', () => {
 		// Round-trip guard for the compounding-shrink bug: an Editor-only session
 		// (detail closed) persists its pure editor-content width, and the descriptor
 		// must reconstruct the node at exactly that width (no detail added, none lost).
-		const host = createHost({ single: true, windowWidth: 1600, dockedWidth: 300, partVisibility: { editor: true, auxiliaryBar: false } }) as IGridDescriptorTestHarness;
+		const host = createHost({
+			single: true,
+			windowWidth: 1600,
+			dockedWidth: 300,
+			partVisibility: { editor: true, auxiliaryBar: false }
+		}) as IGridDescriptorTestHarness;
 		host._savedPartSizes = { editor: 900 };
 		host.layoutPolicy = {
 			getPartSizes: () => ({ sideBarSize: 280, auxiliaryBarSize: 340, panelSize: 300 }),
-			viewportClass: { get: () => 'desktop' },
+			viewportClass: { get: () => 'desktop' }
 		};
 		host.titleBarPartView = { minimumHeight: 30 };
 
@@ -1943,11 +2251,16 @@ suite('Sessions - Workbench', () => {
 		// descriptor must treat it as missing and use the default, not build a 0-width
 		// node that the grid then clamps to its 300px minimum.
 		const build = (savedEditor: number | undefined) => {
-			const host = createHost({ single: true, windowWidth: 1600, dockedWidth: 300, partVisibility: { editor: true, auxiliaryBar: false } }) as IGridDescriptorTestHarness;
+			const host = createHost({
+				single: true,
+				windowWidth: 1600,
+				dockedWidth: 300,
+				partVisibility: { editor: true, auxiliaryBar: false }
+			}) as IGridDescriptorTestHarness;
 			host._savedPartSizes = savedEditor === undefined ? {} : { editor: savedEditor };
 			host.layoutPolicy = {
 				getPartSizes: () => ({ sideBarSize: 280, auxiliaryBarSize: 340, panelSize: 300 }),
-				viewportClass: { get: () => 'desktop' },
+				viewportClass: { get: () => 'desktop' }
 			};
 			host.titleBarPartView = { minimumHeight: 30 };
 			const descriptor = createDesktopGridDescriptor.call(host, 1600, 800);
@@ -1957,17 +2270,20 @@ suite('Sessions - Workbench', () => {
 			return (topRightSection.data[1] as { size: number }).size;
 		};
 
-		assert.deepStrictEqual({
-			corruptZero: build(0),
-			subMinimum: build(120),
-			missing: build(undefined),
-			validSaved: build(750),
-		}, {
-			corruptZero: 533,
-			subMinimum: 533,
-			missing: 533,
-			validSaved: 750,
-		});
+		assert.deepStrictEqual(
+			{
+				corruptZero: build(0),
+				subMinimum: build(120),
+				missing: build(undefined),
+				validSaved: build(750)
+			},
+			{
+				corruptZero: 533,
+				subMinimum: 533,
+				missing: 533,
+				validSaved: 750
+			}
+		);
 	});
 
 	test('_savePartSizes persists the editor width without reading the docked aux bar from the grid (desktop)', () => {
@@ -1977,12 +2293,16 @@ suite('Sessions - Workbench', () => {
 		// throws "View not found" for the aux view to prove `_savePartSizes` never
 		// reads it — otherwise the save would abort and the editor width would be lost.
 		const stored: Record<string, string> = {};
-		const editorView = {}, sessionsView = {}, sideBarView = {}, auxView = {}, panelView = {};
+		const editorView = {},
+			sessionsView = {},
+			sideBarView = {},
+			auxView = {},
+			panelView = {};
 		const viewSizes = new Map<object, IViewSize>([
 			[editorView, { width: 1164, height: 700 }],
 			[sessionsView, { width: 618, height: 700 }],
 			[sideBarView, { width: 300, height: 700 }],
-			[panelView, { width: 1000, height: 200 }],
+			[panelView, { width: 1000, height: 200 }]
 		]);
 		const host = {
 			editorPartView: editorView,
@@ -1998,43 +2318,63 @@ suite('Sessions - Workbench', () => {
 			workbenchGrid: {
 				getViewSize: (view: object) => {
 					const size = viewSizes.get(view);
-					if (!size) { throw new Error('View not found'); }
+					if (!size) {
+						throw new Error('View not found');
+					}
 					return size;
 				},
 				getViewCachedVisibleSize: (view: object) => {
-					if (view === auxView) { throw new Error('View not found'); }
+					if (view === auxView) {
+						throw new Error('View not found');
+					}
 					return viewSizes.get(view)?.width;
-				},
+				}
 			},
-			storageService: { store: (key: string, value: string) => { stored[key] = value; } },
+			storageService: {
+				store: (key: string, value: string) => {
+					stored[key] = value;
+				}
+			}
 		};
 		Object.setPrototypeOf(host, DesktopWorkbench.prototype);
 
 		savePartSizes.call(host as unknown as ISavePartSizesTestHarness);
 
 		const sizes = JSON.parse(stored['workbench.sessions.partSizes']);
-		assert.deepStrictEqual({
-			editor: sizes.editor,
-			sessions: sizes.sessions,
-			auxiliaryBar: sizes.auxiliaryBar,
-		}, {
-			editor: 864,
-			sessions: 618,
-			auxiliaryBar: 300,
-		});
+		assert.deepStrictEqual(
+			{
+				editor: sizes.editor,
+				sessions: sizes.sessions,
+				auxiliaryBar: sizes.auxiliaryBar
+			},
+			{
+				editor: 864,
+				sessions: 618,
+				auxiliaryBar: 300
+			}
+		);
 	});
 
 	test('_savePartSizes keeps detail width and height independent of editor width', () => {
 		let saved: object | undefined;
-		const host = Object.assign(createHost({
-			single: true, editorWidth: 1400, sessionsWidth: 1400,
-			partVisibility: { editor: true, auxiliaryBar: true, panel: true, sidebar: true },
-		}), {
-			_detailsPosition: 'bottom',
-			_dockedAuxiliaryBarHeight: 280,
-			_savedPartSizes: { editor: 600, sessions: 620 },
-			storageService: { store: (_key: string, value: string) => { saved = JSON.parse(value); } },
-		});
+		const host = Object.assign(
+			createHost({
+				single: true,
+				editorWidth: 1400,
+				sessionsWidth: 1400,
+				partVisibility: { editor: true, auxiliaryBar: true, panel: true, sidebar: true }
+			}),
+			{
+				_detailsPosition: 'bottom',
+				_dockedAuxiliaryBarHeight: 280,
+				_savedPartSizes: { editor: 600, sessions: 620 },
+				storageService: {
+					store: (_key: string, value: string) => {
+						saved = JSON.parse(value);
+					}
+				}
+			}
+		);
 		savePartSizes.call(host as unknown as ISavePartSizesTestHarness);
 		assert.deepStrictEqual(saved, { editor: 1400, sessions: 1400, sidebar: 280, auxiliaryBar: 300, auxiliaryBarHeight: 280, panel: 300 });
 	});
@@ -2043,13 +2383,22 @@ suite('Sessions - Workbench', () => {
 		test(`${position} layout captures the latest editor-only width before closing and preserves valid widths after a squeeze`, () => {
 			const persisted = [900, 200].map(editorWidth => {
 				let saved: { editor?: number } | undefined;
-				const host = Object.assign(createHost({
-					single: true, editorWidth, partVisibility: { editor: true, auxiliaryBar: false },
-				}), {
-					_detailsPosition: position,
-					_savedPartSizes: { editor: 600 },
-					storageService: { store: (_key: string, value: string) => { saved = JSON.parse(value); } },
-				});
+				const host = Object.assign(
+					createHost({
+						single: true,
+						editorWidth,
+						partVisibility: { editor: true, auxiliaryBar: false }
+					}),
+					{
+						_detailsPosition: position,
+						_savedPartSizes: { editor: 600 },
+						storageService: {
+							store: (_key: string, value: string) => {
+								saved = JSON.parse(value);
+							}
+						}
+					}
+				);
 				Object.assign(host.workbenchGrid, { getViewCachedVisibleSize: (view: object) => host.workbenchGrid.getViewSize(view).width });
 				host.setEditorHidden(true);
 				savePartSizes.call(host as unknown as ISavePartSizesTestHarness);
@@ -2062,12 +2411,16 @@ suite('Sessions - Workbench', () => {
 	test('_savePartSizes preserves the last valid editor width after the detail-only node closes (desktop)', () => {
 		// The cached detail-only node width must not replace the last valid Editor-content width.
 		const stored: Record<string, string> = {};
-		const editorView = {}, sessionsView = {}, sideBarView = {}, auxView = {}, panelView = {};
+		const editorView = {},
+			sessionsView = {},
+			sideBarView = {},
+			auxView = {},
+			panelView = {};
 		const viewSizes = new Map<object, IViewSize>([
 			[editorView, { width: 300, height: 700 }],
 			[sessionsView, { width: 1182, height: 700 }],
 			[sideBarView, { width: 300, height: 700 }],
-			[panelView, { width: 1000, height: 200 }],
+			[panelView, { width: 1000, height: 200 }]
 		]);
 		const host = {
 			editorPartView: editorView,
@@ -2083,15 +2436,23 @@ suite('Sessions - Workbench', () => {
 			workbenchGrid: {
 				getViewSize: (view: object) => {
 					const size = viewSizes.get(view);
-					if (!size) { throw new Error('View not found'); }
+					if (!size) {
+						throw new Error('View not found');
+					}
 					return size;
 				},
 				getViewCachedVisibleSize: (view: object) => {
-					if (view === auxView) { throw new Error('View not found'); }
+					if (view === auxView) {
+						throw new Error('View not found');
+					}
 					return viewSizes.get(view)?.width;
-				},
+				}
 			},
-			storageService: { store: (key: string, value: string) => { stored[key] = value; } },
+			storageService: {
+				store: (key: string, value: string) => {
+					stored[key] = value;
+				}
+			}
 		};
 		Object.setPrototypeOf(host, DesktopWorkbench.prototype);
 
@@ -2103,13 +2464,17 @@ suite('Sessions - Workbench', () => {
 
 	test('_savePartSizes uses the cached hidden Editor width in the base layout', () => {
 		const stored: Record<string, string> = {};
-		const editorView = {}, sessionsView = {}, sideBarView = {}, auxView = {}, panelView = {};
+		const editorView = {},
+			sessionsView = {},
+			sideBarView = {},
+			auxView = {},
+			panelView = {};
 		const viewSizes = new Map<object, IViewSize>([
 			[editorView, { width: 850, height: 700 }],
 			[sessionsView, { width: 632, height: 700 }],
 			[sideBarView, { width: 300, height: 700 }],
 			[auxView, { width: 300, height: 700 }],
-			[panelView, { width: 1000, height: 200 }],
+			[panelView, { width: 1000, height: 200 }]
 		]);
 		const host = {
 			editorPartView: editorView,
@@ -2124,9 +2489,13 @@ suite('Sessions - Workbench', () => {
 			logService: undefined,
 			workbenchGrid: {
 				getViewSize: (view: object) => viewSizes.get(view) ?? { width: 0, height: 0 },
-				getViewCachedVisibleSize: (view: object) => viewSizes.get(view)?.width,
+				getViewCachedVisibleSize: (view: object) => viewSizes.get(view)?.width
 			},
-			storageService: { store: (key: string, value: string) => { stored[key] = value; } },
+			storageService: {
+				store: (key: string, value: string) => {
+					stored[key] = value;
+				}
+			}
 		};
 		Object.setPrototypeOf(host, Workbench.prototype);
 
@@ -2136,27 +2505,29 @@ suite('Sessions - Workbench', () => {
 		assert.strictEqual(sizes.editor, 850);
 	});
 
-
 	test('showing docked detail with hidden editor restores the preferred detail width instead of cached node width', () => {
 		const host = createHost({ single: true, editorWidth: 640, dockedWidth: 300, partVisibility: { editor: false, auxiliaryBar: false } });
 
 		setAuxiliaryBarHidden.call(host, false);
 
-		assert.deepStrictEqual({
-			auxiliaryBarVisible: host.partVisibility.auxiliaryBar,
-			editorVisible: host.partVisibility.editor,
-			resizes: host.resizes,
-			visibilityChanges: host.visibilityChanges,
-			events: host.events,
-			layoutCount: host.counts.layout,
-		}, {
-			auxiliaryBarVisible: true,
-			editorVisible: false,
-			resizes: [{ width: 300, height: 800 }],
-			visibilityChanges: [true],
-			events: [{ partId: Parts.AUXILIARYBAR_PART, visible: true }],
-			layoutCount: 1,
-		});
+		assert.deepStrictEqual(
+			{
+				auxiliaryBarVisible: host.partVisibility.auxiliaryBar,
+				editorVisible: host.partVisibility.editor,
+				resizes: host.resizes,
+				visibilityChanges: host.visibilityChanges,
+				events: host.events,
+				layoutCount: host.counts.layout
+			},
+			{
+				auxiliaryBarVisible: true,
+				editorVisible: false,
+				resizes: [{ width: 300, height: 800 }],
+				visibilityChanges: [true],
+				events: [{ partId: Parts.AUXILIARYBAR_PART, visible: true }],
+				layoutCount: 1
+			}
+		);
 	});
 
 	test('reapplying a docked width retains the exact user width in a detail-only node', () => {
@@ -2165,15 +2536,18 @@ suite('Sessions - Workbench', () => {
 
 		setDockedAuxiliaryBarWidth.call(host, 220);
 
-		assert.deepStrictEqual({
-			dockedWidth: host._dockedAuxiliaryBarWidth,
-			resizes: host.resizes,
-			layoutCount: host.counts.layout,
-		}, {
-			dockedWidth: 220,
-			resizes: [{ width: 220, height: 800 }],
-			layoutCount: 1,
-		});
+		assert.deepStrictEqual(
+			{
+				dockedWidth: host._dockedAuxiliaryBarWidth,
+				resizes: host.resizes,
+				layoutCount: host.counts.layout
+			},
+			{
+				dockedWidth: 220,
+				resizes: [{ width: 220, height: 800 }],
+				layoutCount: 1
+			}
+		);
 	});
 
 	test('persisted editor width excludes the detail only when the detail is visible', () => {
@@ -2182,19 +2556,22 @@ suite('Sessions - Workbench', () => {
 		const withDetail = createHost({ single: true, dockedWidth: 300, partVisibility: { editor: true, auxiliaryBar: true } });
 		const editorOnly = createHost({ single: true, dockedWidth: 300, partVisibility: { editor: true, auxiliaryBar: false } });
 
-		assert.deepStrictEqual({
-			withDetail: persistedEditorWidth.call(withDetail, 900),
-			editorOnly: persistedEditorWidth.call(editorOnly, 900),
-		}, {
-			withDetail: 600,
-			editorOnly: 900,
-		});
+		assert.deepStrictEqual(
+			{
+				withDetail: persistedEditorWidth.call(withDetail, 900),
+				editorOnly: persistedEditorWidth.call(editorOnly, 900)
+			},
+			{
+				withDetail: 600,
+				editorOnly: 900
+			}
+		);
 	});
 
 	test('left details use horizontal sizing and preserve editor width across visibility changes', () => {
 		const host = Object.assign(createHost({ single: true, editorWidth: 900, dockedWidth: 300, partVisibility: { editor: true, auxiliaryBar: true } }), {
 			_detailsPosition: 'left',
-			_editorPartContainer: { clientWidth: 900, clientHeight: 800 },
+			_editorPartContainer: { clientWidth: 900, clientHeight: 800 }
 		});
 		const getSize = Reflect.get(Workbench.prototype, 'getSize') as (this: typeof host, part: Parts) => IViewSize;
 		const resize = Reflect.get(Workbench.prototype, 'resizePart') as (this: typeof host, part: Parts, width: number, height: number) => void;
@@ -2204,9 +2581,15 @@ suite('Sessions - Workbench', () => {
 		host.setEditorHidden(true);
 		const hidden = host.workbenchGrid.getViewSize(host.editorPartView).width;
 		host.setEditorHidden(false);
-		assert.deepStrictEqual({ resized, persisted, hidden, restored: host.workbenchGrid.getViewSize(host.editorPartView).width }, {
-			resized: { width: 360, height: 800 }, persisted: 540, hidden: 360, restored: 900,
-		});
+		assert.deepStrictEqual(
+			{ resized, persisted, hidden, restored: host.workbenchGrid.getViewSize(host.editorPartView).width },
+			{
+				resized: { width: 360, height: 800 },
+				persisted: 540,
+				hidden: 360,
+				restored: 900
+			}
+		);
 	});
 
 	test('does not re-apply the even split on later editor reveals', () => {
@@ -2214,15 +2597,18 @@ suite('Sessions - Workbench', () => {
 
 		setEditorHidden.call(host, false);
 
-		assert.deepStrictEqual({
-			editorVisible: host.partVisibility.editor,
-			visibilityChanges: host.visibilityChanges,
-			resizes: host.resizes,
-		}, {
-			editorVisible: true,
-			visibilityChanges: [true],
-			resizes: [],
-		});
+		assert.deepStrictEqual(
+			{
+				editorVisible: host.partVisibility.editor,
+				visibilityChanges: host.visibilityChanges,
+				resizes: host.resizes
+			},
+			{
+				editorVisible: true,
+				visibilityChanges: [true],
+				resizes: []
+			}
+		);
 	});
 
 	test('clamps the even editor split to a minimum width', () => {
@@ -2239,24 +2625,32 @@ suite('Sessions - Workbench', () => {
 		setEditorHidden.call(host, false);
 		setEditorHidden.call(host, true);
 
-		assert.deepStrictEqual({
-			layoutCount: host.counts.layout,
-			visibilityChanges: host.visibilityChanges,
-		}, {
-			layoutCount: 2,
-			visibilityChanges: [true, true],
-		});
+		assert.deepStrictEqual(
+			{
+				layoutCount: host.counts.layout,
+				visibilityChanges: host.visibilityChanges
+			},
+			{
+				layoutCount: 2,
+				visibilityChanges: [true, true]
+			}
+		);
 	});
 
 	test('fires editor visibility changes when docked editor content is hidden or shown', () => {
-		const host = createHost({ single: true, sessionsWidth: 1000, hasAppliedInitialEditorSplit: true, partVisibility: { editor: true, auxiliaryBar: true } });
+		const host = createHost({
+			single: true,
+			sessionsWidth: 1000,
+			hasAppliedInitialEditorSplit: true,
+			partVisibility: { editor: true, auxiliaryBar: true }
+		});
 
 		setEditorHidden.call(host, true);
 		setEditorHidden.call(host, false);
 
 		assert.deepStrictEqual(host.events, [
 			{ partId: Parts.EDITOR_PART, visible: false },
-			{ partId: Parts.EDITOR_PART, visible: true },
+			{ partId: Parts.EDITOR_PART, visible: true }
 		]);
 	});
 
@@ -2265,13 +2659,16 @@ suite('Sessions - Workbench', () => {
 
 		onEditorPartGridVisibilityChange.call(host, false);
 
-		assert.deepStrictEqual({
-			auxiliaryBarVisible: host.partVisibility.auxiliaryBar,
-			events: host.events,
-		}, {
-			auxiliaryBarVisible: false,
-			events: [{ partId: Parts.AUXILIARYBAR_PART, visible: false, source: 'resize' }],
-		});
+		assert.deepStrictEqual(
+			{
+				auxiliaryBarVisible: host.partVisibility.auxiliaryBar,
+				events: host.events
+			},
+			{
+				auxiliaryBarVisible: false,
+				events: [{ partId: Parts.AUXILIARYBAR_PART, visible: false, source: 'resize' }]
+			}
+		);
 	});
 
 	test('reveals the detail-only panel again when the collapsed node is dragged back open', () => {
@@ -2280,16 +2677,19 @@ suite('Sessions - Workbench', () => {
 		onEditorPartGridVisibilityChange.call(host, false);
 		onEditorPartGridVisibilityChange.call(host, true);
 
-		assert.deepStrictEqual({
-			auxiliaryBarVisible: host.partVisibility.auxiliaryBar,
-			events: host.events,
-		}, {
-			auxiliaryBarVisible: true,
-			events: [
-				{ partId: Parts.AUXILIARYBAR_PART, visible: false, source: 'resize' },
-				{ partId: Parts.AUXILIARYBAR_PART, visible: true, source: 'resize' },
-			],
-		});
+		assert.deepStrictEqual(
+			{
+				auxiliaryBarVisible: host.partVisibility.auxiliaryBar,
+				events: host.events
+			},
+			{
+				auxiliaryBarVisible: true,
+				events: [
+					{ partId: Parts.AUXILIARYBAR_PART, visible: false, source: 'resize' },
+					{ partId: Parts.AUXILIARYBAR_PART, visible: true, source: 'resize' }
+				]
+			}
+		);
 	});
 
 	test('ignores the shared node grid visibility while editor content is visible', () => {
@@ -2332,23 +2732,40 @@ suite('Sessions - Workbench', () => {
 	});
 
 	test('shrinks the docked editor node to the detail width when hiding the editor', () => {
-		const host = createHost({ single: true, sessionsWidth: 1000, hasAppliedInitialEditorSplit: true, dockedWidth: 320, editorWidth: 900, partVisibility: { editor: true, auxiliaryBar: true } });
+		const host = createHost({
+			single: true,
+			sessionsWidth: 1000,
+			hasAppliedInitialEditorSplit: true,
+			dockedWidth: 320,
+			editorWidth: 900,
+			partVisibility: { editor: true, auxiliaryBar: true }
+		});
 
 		setEditorHidden.call(host, true);
 
-		assert.deepStrictEqual({
-			editorVisible: host.partVisibility.editor,
-			visibilityChanges: host.visibilityChanges,
-			resizes: host.resizes,
-		}, {
-			editorVisible: false,
-			visibilityChanges: [true],
-			resizes: [{ width: 320, height: 800 }],
-		});
+		assert.deepStrictEqual(
+			{
+				editorVisible: host.partVisibility.editor,
+				visibilityChanges: host.visibilityChanges,
+				resizes: host.resizes
+			},
+			{
+				editorVisible: false,
+				visibilityChanges: [true],
+				resizes: [{ width: 320, height: 800 }]
+			}
+		);
 	});
 
 	test('retains the exact dragged detail width when hiding Editor', () => {
-		const host = createHost({ single: true, sessionsWidth: 1000, hasAppliedInitialEditorSplit: true, dockedWidth: 220, editorWidth: 900, partVisibility: { editor: true, auxiliaryBar: true } });
+		const host = createHost({
+			single: true,
+			sessionsWidth: 1000,
+			hasAppliedInitialEditorSplit: true,
+			dockedWidth: 220,
+			editorWidth: 900,
+			partVisibility: { editor: true, auxiliaryBar: true }
+		});
 
 		setEditorHidden.call(host, true);
 
@@ -2368,18 +2785,23 @@ suite('Sessions - Workbench', () => {
 		restoreAttachedEditorMaximizedState(): void;
 	}
 
-	function createWillOpenHarness(overrides?: Partial<IWillOpenTestHarness>): { harness: IWillOpenTestHarness; setEditorHiddenCalls: { hidden: boolean; explicit?: boolean }[] } {
+	function createWillOpenHarness(overrides?: Partial<IWillOpenTestHarness>): {
+		harness: IWillOpenTestHarness;
+		setEditorHiddenCalls: { hidden: boolean; explicit?: boolean }[];
+	} {
 		const setEditorHiddenCalls: { hidden: boolean; explicit?: boolean }[] = [];
 		const harness: IWillOpenTestHarness = {
 			_editorPartAutoVisibilitySuppressionCount: 0,
-			get _isEditorPartAutoVisibilitySuppressed() { return this._editorPartAutoVisibilitySuppressionCount > 0; },
+			get _isEditorPartAutoVisibilitySuppressed() {
+				return this._editorPartAutoVisibilitySuppressionCount > 0;
+			},
 			partVisibility: { editor: false, auxiliaryBar: false },
 			editorGroupService: { mainPart: { groups: [{ id: 1 }] } },
 			isRestored: () => true,
 			isAuxiliaryBarFloating: () => false,
 			setEditorHidden: (hidden, explicit) => setEditorHiddenCalls.push({ hidden, explicit }),
-			restoreAttachedEditorMaximizedState: () => { },
-			...overrides,
+			restoreAttachedEditorMaximizedState: () => {},
+			...overrides
 		};
 		return { harness, setEditorHiddenCalls };
 	}
@@ -2451,7 +2873,7 @@ suite('Sessions - Workbench', () => {
 		const calls: string[] = [];
 		const host = {
 			_prepareAuxiliaryBarFocus: () => calls.push('reveal'),
-			paneCompositeService: { getActivePaneComposite: () => ({ focus: () => calls.push('focus') }) },
+			paneCompositeService: { getActivePaneComposite: () => ({ focus: () => calls.push('focus') }) }
 		};
 		const focus = Reflect.get(Workbench.prototype, 'focusPart') as (this: typeof host, part: Parts) => void;
 		focus.call(host, Parts.AUXILIARYBAR_PART);
@@ -2468,12 +2890,12 @@ suite('Sessions - Workbench', () => {
 		const part = {
 			groups: [{ id: 1 }],
 			auxiliaryBar: { getContainer: () => details },
-			handleEditorOpeningFromDetails: () => calls.push(1),
+			handleEditorOpeningFromDetails: () => calls.push(1)
 		};
 		const { harness } = createWillOpenHarness({
 			partVisibility: { editor: true, auxiliaryBar: true },
 			isAuxiliaryBarFloating: () => true,
-			editorGroupService: { mainPart: part },
+			editorGroupService: { mainPart: part }
 		});
 		const editor = { typeId: 'workbench.editors.files.fileEditorInput' };
 		tree.focus();
@@ -2491,7 +2913,7 @@ suite('Sessions - Workbench', () => {
 	test('[reload] desktop does not reveal Editor for restored tabs before workbench restore completes', () => {
 		const { harness, setEditorHiddenCalls } = createWillOpenHarness({
 			partVisibility: { editor: false, auxiliaryBar: true },
-			isRestored: () => false,
+			isRestored: () => false
 		});
 
 		revealEditorOnOpenDesktop.call(harness, { groupId: 1, editor: { typeId: 'workbench.editors.files.fileEditorInput' } });
@@ -2500,29 +2922,46 @@ suite('Sessions - Workbench', () => {
 	});
 
 	test('restores the docked editor node size when showing after hide', () => {
-		const host = createHost({ single: true, sessionsWidth: 1000, hasAppliedInitialEditorSplit: true, dockedWidth: 320, editorWidth: 900, partVisibility: { editor: true, auxiliaryBar: true } });
+		const host = createHost({
+			single: true,
+			sessionsWidth: 1000,
+			hasAppliedInitialEditorSplit: true,
+			dockedWidth: 320,
+			editorWidth: 900,
+			partVisibility: { editor: true, auxiliaryBar: true }
+		});
 
 		setEditorHidden.call(host, true);
 		setEditorHidden.call(host, false);
 
-		assert.deepStrictEqual({
-			editorVisible: host.partVisibility.editor,
-			visibilityChanges: host.visibilityChanges,
-			resizes: host.resizes,
-			snapshot: host._memento.dockedEditorSizeBeforeHide,
-		}, {
-			editorVisible: true,
-			visibilityChanges: [true, true],
-			resizes: [
-				{ width: 320, height: 800 },
-				{ width: 900, height: 800 },
-			],
-			snapshot: undefined,
-		});
+		assert.deepStrictEqual(
+			{
+				editorVisible: host.partVisibility.editor,
+				visibilityChanges: host.visibilityChanges,
+				resizes: host.resizes,
+				snapshot: host._memento.dockedEditorSizeBeforeHide
+			},
+			{
+				editorVisible: true,
+				visibilityChanges: [true, true],
+				resizes: [
+					{ width: 320, height: 800 },
+					{ width: 900, height: 800 }
+				],
+				snapshot: undefined
+			}
+		);
 	});
 
 	test('preserves side pane width when hiding editor before details and restoring both', () => {
-		const host = createHost({ single: true, sessionsWidth: 1000, hasAppliedInitialEditorSplit: true, dockedWidth: 300, editorWidth: 900, partVisibility: { editor: true, auxiliaryBar: true } });
+		const host = createHost({
+			single: true,
+			sessionsWidth: 1000,
+			hasAppliedInitialEditorSplit: true,
+			dockedWidth: 300,
+			editorWidth: 900,
+			partVisibility: { editor: true, auxiliaryBar: true }
+		});
 		host._editorPartAutoVisibilitySuppressionCount++;
 
 		setEditorHidden.call(host, true);
@@ -2530,19 +2969,22 @@ suite('Sessions - Workbench', () => {
 		setAuxiliaryBarHidden.call(host, false);
 		setEditorHidden.call(host, false);
 
-		assert.deepStrictEqual({
-			persistedEditorWidth: host._savedPartSizes.editor,
-			resizes: host.resizes,
-			snapshot: host._memento.dockedEditorSizeBeforeHide,
-		}, {
-			persistedEditorWidth: 600,
-			resizes: [
-				{ width: 300, height: 800 },
-				{ width: 300, height: 800 },
-				{ width: 900, height: 800 },
-			],
-			snapshot: undefined,
-		});
+		assert.deepStrictEqual(
+			{
+				persistedEditorWidth: host._savedPartSizes.editor,
+				resizes: host.resizes,
+				snapshot: host._memento.dockedEditorSizeBeforeHide
+			},
+			{
+				persistedEditorWidth: 600,
+				resizes: [
+					{ width: 300, height: 800 },
+					{ width: 300, height: 800 },
+					{ width: 900, height: 800 }
+				],
+				snapshot: undefined
+			}
+		);
 	});
 
 	test('hideSidePane hides Editor before Details and preserves the editor width', () => {
@@ -2550,25 +2992,35 @@ suite('Sessions - Workbench', () => {
 
 		hideSidePane.call(host);
 
-		assert.deepStrictEqual({
-			visibility: {
-				editor: host.partVisibility.editor,
-				auxiliaryBar: host.partVisibility.auxiliaryBar,
+		assert.deepStrictEqual(
+			{
+				visibility: {
+					editor: host.partVisibility.editor,
+					auxiliaryBar: host.partVisibility.auxiliaryBar
+				},
+				hideOrder: host.events.filter(event => !event.visible).map(event => event.partId),
+				persistedEditorWidth: host._savedPartSizes.editor
 			},
-			hideOrder: host.events.filter(event => !event.visible).map(event => event.partId),
-			persistedEditorWidth: host._savedPartSizes.editor,
-		}, {
-			visibility: {
-				editor: false,
-				auxiliaryBar: false,
-			},
-			hideOrder: [Parts.EDITOR_PART, Parts.AUXILIARYBAR_PART],
-			persistedEditorWidth: 600,
-		});
+			{
+				visibility: {
+					editor: false,
+					auxiliaryBar: false
+				},
+				hideOrder: [Parts.EDITOR_PART, Parts.AUXILIARYBAR_PART],
+				persistedEditorWidth: 600
+			}
+		);
 	});
 
 	test('suppresses docked editor reveal sync while hiding the editor', () => {
-		const host = createHost({ single: true, sessionsWidth: 1000, hasAppliedInitialEditorSplit: true, dockedWidth: 320, editorWidth: 900, partVisibility: { editor: true, auxiliaryBar: true } });
+		const host = createHost({
+			single: true,
+			sessionsWidth: 1000,
+			hasAppliedInitialEditorSplit: true,
+			dockedWidth: 320,
+			editorWidth: 900,
+			partVisibility: { editor: true, auxiliaryBar: true }
+		});
 		// Any grid mutation re-enters reveal-sync; it must be a no-op while suspended.
 		const grid = (host as unknown as { workbenchGrid: { setViewVisible(view: object, visible: boolean): void } }).workbenchGrid;
 		const setViewVisible = grid.setViewVisible;
@@ -2579,17 +3031,20 @@ suite('Sessions - Workbench', () => {
 
 		setEditorHidden.call(host, true);
 
-		assert.deepStrictEqual({
-			editorVisible: host.partVisibility.editor,
-			events: host.events,
-			resizes: host.resizes,
-			snapshot: host._memento.dockedEditorSizeBeforeHide,
-		}, {
-			editorVisible: false,
-			events: [{ partId: Parts.EDITOR_PART, visible: false }],
-			resizes: [{ width: 320, height: 800 }],
-			snapshot: { width: 900, height: 800 },
-		});
+		assert.deepStrictEqual(
+			{
+				editorVisible: host.partVisibility.editor,
+				events: host.events,
+				resizes: host.resizes,
+				snapshot: host._memento.dockedEditorSizeBeforeHide
+			},
+			{
+				editorVisible: false,
+				events: [{ partId: Parts.EDITOR_PART, visible: false }],
+				resizes: [{ width: 320, height: 800 }],
+				snapshot: { width: 900, height: 800 }
+			}
+		);
 	});
 
 	test('reset width survives whole-pane close, New Session Files-only, and file open', () => {
@@ -2610,21 +3065,24 @@ suite('Sessions - Workbench', () => {
 
 		setEditorHidden.call(host, false);
 
-		assert.deepStrictEqual({
-			persistedEditorWidth: host._savedPartSizes.editor,
-			filesOnlyWidth,
-			fileOpenWidth: host.workbenchGrid.getViewSize(host.editorPartView).width,
-			editorVisible: host.partVisibility.editor,
-			detailsVisible: host.partVisibility.auxiliaryBar,
-			snapshot: host._memento.dockedEditorSizeBeforeHide,
-		}, {
-			persistedEditorWidth: 608,
-			filesOnlyWidth: 300,
-			fileOpenWidth: 908,
-			editorVisible: true,
-			detailsVisible: true,
-			snapshot: undefined,
-		});
+		assert.deepStrictEqual(
+			{
+				persistedEditorWidth: host._savedPartSizes.editor,
+				filesOnlyWidth,
+				fileOpenWidth: host.workbenchGrid.getViewSize(host.editorPartView).width,
+				editorVisible: host.partVisibility.editor,
+				detailsVisible: host.partVisibility.auxiliaryBar,
+				snapshot: host._memento.dockedEditorSizeBeforeHide
+			},
+			{
+				persistedEditorWidth: 608,
+				filesOnlyWidth: 300,
+				fileOpenWidth: 908,
+				editorVisible: true,
+				detailsVisible: true,
+				snapshot: undefined
+			}
+		);
 	});
 
 	test('Existing Editor-only width survives repeated New Session Files-only transitions', () => {
@@ -2655,24 +3113,35 @@ suite('Sessions - Workbench', () => {
 			existingWidths.push(host.workbenchGrid.getViewSize(host.editorPartView).width);
 		}
 
-		assert.deepStrictEqual({
-			existingWidths,
-			editorVisible: host.partVisibility.editor,
-			detailsVisible: host.partVisibility.auxiliaryBar,
-			snapshot: host._memento.dockedEditorSizeBeforeHide,
-		}, {
-			existingWidths: [758, 758],
-			editorVisible: true,
-			detailsVisible: false,
-			snapshot: undefined,
-		});
+		assert.deepStrictEqual(
+			{
+				existingWidths,
+				editorVisible: host.partVisibility.editor,
+				detailsVisible: host.partVisibility.auxiliaryBar,
+				snapshot: host._memento.dockedEditorSizeBeforeHide
+			},
+			{
+				existingWidths: [758, 758],
+				editorVisible: true,
+				detailsVisible: false,
+				snapshot: undefined
+			}
+		);
 	});
 
 	test('restores the remembered global editor width on reveal instead of the default split (cross-session)', () => {
 		// Session A had the side pane at a user-chosen width; another session closed the
 		// whole pane. Part sizes are workbench-global, so switching back must restore that
 		// width, not reset to the equal split. The width is remembered in `_savedPartSizes`.
-		const host = createHost({ single: true, sessionsWidth: 1000, windowWidth: 1000, hasAppliedInitialEditorSplit: true, dockedWidth: 300, editorWidth: 520, partVisibility: { editor: true, auxiliaryBar: false } });
+		const host = createHost({
+			single: true,
+			sessionsWidth: 1000,
+			windowWidth: 1000,
+			hasAppliedInitialEditorSplit: true,
+			dockedWidth: 300,
+			editorWidth: 520,
+			partVisibility: { editor: true, auxiliaryBar: false }
+		});
 
 		// Close the whole side pane (aux already hidden) — this captures 520 as the
 		// remembered global width and collapses the node.
@@ -2684,15 +3153,18 @@ suite('Sessions - Workbench', () => {
 		setEditorHidden.call(host, false);
 		const revealResizes = host.resizes.slice(resizesBeforeReveal);
 
-		assert.deepStrictEqual({
-			rememberedWidth,
-			editorVisible: host.partVisibility.editor,
-			revealResizes,
-		}, {
-			rememberedWidth: 520,
-			editorVisible: true,
-			revealResizes: [{ width: 520, height: 800 }],
-		});
+		assert.deepStrictEqual(
+			{
+				rememberedWidth,
+				editorVisible: host.partVisibility.editor,
+				revealResizes
+			},
+			{
+				rememberedWidth: 520,
+				editorVisible: true,
+				revealResizes: [{ width: 520, height: 800 }]
+			}
+		);
 	});
 
 	test('desktop editor part delegates sash reset width to the layout service', () => {
@@ -2703,34 +3175,79 @@ suite('Sessions - Workbench', () => {
 	});
 
 	test('desktop sash reset balances Sessions and editor content after reserving Details', () => {
-		const medium = createHost({ single: true, sessionsWidth: 700, editorWidth: 700, dockedWidth: 300, partVisibility: { editor: true, auxiliaryBar: true } });
-		const wide = createHost({ single: true, sessionsWidth: 900, editorWidth: 700, dockedWidth: 300, partVisibility: { editor: true, auxiliaryBar: true } });
-		const wideDetails = createHost({ single: true, sessionsWidth: 750, editorWidth: 750, dockedWidth: 600, partVisibility: { editor: true, auxiliaryBar: true } });
-		const constrained = createHost({ single: true, sessionsWidth: 350, editorWidth: 350, dockedWidth: 600, partVisibility: { editor: true, auxiliaryBar: true } });
-		const tooNarrow = createHost({ single: true, sessionsWidth: 250, editorWidth: 250, dockedWidth: 300, partVisibility: { editor: true, auxiliaryBar: true } });
-		const comfortableEditor = createHost({ single: true, sessionsWidth: 500, editorWidth: 900, dockedWidth: 300, partVisibility: { editor: true, auxiliaryBar: true } });
-		const detailsHidden = createHost({ single: true, sessionsWidth: 700, editorWidth: 700, dockedWidth: 300, partVisibility: { editor: true, auxiliaryBar: false } });
-		const editorHidden = createHost({ single: true, sessionsWidth: 1100, editorWidth: 300, dockedWidth: 420, partVisibility: { editor: false, auxiliaryBar: true } });
-
-		assert.deepStrictEqual({
-			medium: DesktopWorkbench.prototype.getPreferredEditorPartWidth.call(medium),
-			wide: DesktopWorkbench.prototype.getPreferredEditorPartWidth.call(wide),
-			wideDetails: DesktopWorkbench.prototype.getPreferredEditorPartWidth.call(wideDetails),
-			constrained: DesktopWorkbench.prototype.getPreferredEditorPartWidth.call(constrained),
-			tooNarrow: DesktopWorkbench.prototype.getPreferredEditorPartWidth.call(tooNarrow),
-			comfortableEditor: DesktopWorkbench.prototype.getPreferredEditorPartWidth.call(comfortableEditor),
-			detailsHidden: DesktopWorkbench.prototype.getPreferredEditorPartWidth.call(detailsHidden),
-			editorHidden: DesktopWorkbench.prototype.getPreferredEditorPartWidth.call(editorHidden),
-		}, {
-			medium: 850,
-			wide: 950,
-			wideDetails: 1050,
-			constrained: 650,
-			tooNarrow: 400,
-			comfortableEditor: 850,
-			detailsHidden: undefined,
-			editorHidden: DockedAuxiliaryBarController.DEFAULT_WIDTH,
+		const medium = createHost({
+			single: true,
+			sessionsWidth: 700,
+			editorWidth: 700,
+			dockedWidth: 300,
+			partVisibility: { editor: true, auxiliaryBar: true }
 		});
+		const wide = createHost({ single: true, sessionsWidth: 900, editorWidth: 700, dockedWidth: 300, partVisibility: { editor: true, auxiliaryBar: true } });
+		const wideDetails = createHost({
+			single: true,
+			sessionsWidth: 750,
+			editorWidth: 750,
+			dockedWidth: 600,
+			partVisibility: { editor: true, auxiliaryBar: true }
+		});
+		const constrained = createHost({
+			single: true,
+			sessionsWidth: 350,
+			editorWidth: 350,
+			dockedWidth: 600,
+			partVisibility: { editor: true, auxiliaryBar: true }
+		});
+		const tooNarrow = createHost({
+			single: true,
+			sessionsWidth: 250,
+			editorWidth: 250,
+			dockedWidth: 300,
+			partVisibility: { editor: true, auxiliaryBar: true }
+		});
+		const comfortableEditor = createHost({
+			single: true,
+			sessionsWidth: 500,
+			editorWidth: 900,
+			dockedWidth: 300,
+			partVisibility: { editor: true, auxiliaryBar: true }
+		});
+		const detailsHidden = createHost({
+			single: true,
+			sessionsWidth: 700,
+			editorWidth: 700,
+			dockedWidth: 300,
+			partVisibility: { editor: true, auxiliaryBar: false }
+		});
+		const editorHidden = createHost({
+			single: true,
+			sessionsWidth: 1100,
+			editorWidth: 300,
+			dockedWidth: 420,
+			partVisibility: { editor: false, auxiliaryBar: true }
+		});
+
+		assert.deepStrictEqual(
+			{
+				medium: DesktopWorkbench.prototype.getPreferredEditorPartWidth.call(medium),
+				wide: DesktopWorkbench.prototype.getPreferredEditorPartWidth.call(wide),
+				wideDetails: DesktopWorkbench.prototype.getPreferredEditorPartWidth.call(wideDetails),
+				constrained: DesktopWorkbench.prototype.getPreferredEditorPartWidth.call(constrained),
+				tooNarrow: DesktopWorkbench.prototype.getPreferredEditorPartWidth.call(tooNarrow),
+				comfortableEditor: DesktopWorkbench.prototype.getPreferredEditorPartWidth.call(comfortableEditor),
+				detailsHidden: DesktopWorkbench.prototype.getPreferredEditorPartWidth.call(detailsHidden),
+				editorHidden: DesktopWorkbench.prototype.getPreferredEditorPartWidth.call(editorHidden)
+			},
+			{
+				medium: 850,
+				wide: 950,
+				wideDetails: 1050,
+				constrained: 650,
+				tooNarrow: 400,
+				comfortableEditor: 850,
+				detailsHidden: undefined,
+				editorHidden: DockedAuxiliaryBarController.DEFAULT_WIDTH
+			}
+		);
 	});
 
 	test('closing Details after a balanced sash reset leaves the side-pane boundary unchanged', () => {
@@ -2739,13 +3256,16 @@ suite('Sessions - Workbench', () => {
 		const resetWidth = DesktopWorkbench.prototype.getPreferredEditorPartWidth.call(host);
 		setAuxiliaryBarHidden.call(host, true);
 
-		assert.deepStrictEqual({
-			resetWidth,
-			resizes: host.resizes,
-		}, {
-			resetWidth: 840,
-			resizes: [],
-		});
+		assert.deepStrictEqual(
+			{
+				resetWidth,
+				resizes: host.resizes
+			},
+			{
+				resetWidth: 840,
+				resizes: []
+			}
+		);
 	});
 
 	test('hiding Details after a balanced reset leaves a later sash resize unchanged', () => {
@@ -2773,7 +3293,13 @@ suite('Sessions - Workbench', () => {
 		assert.deepStrictEqual(host.resizes, []);
 	});
 
-	for (const [previous, viewport, maximized, layoutScope] of [['desktop', 'desktop', true, 'chat'], ['desktop', 'phone', false, 'chat'], ['desktop', 'phone', true, 'session-shared'], ['desktop', 'phone', true, 'chat'], ['phone', 'phone', true, 'chat']] as const) {
+	for (const [previous, viewport, maximized, layoutScope] of [
+		['desktop', 'desktop', true, 'chat'],
+		['desktop', 'phone', false, 'chat'],
+		['desktop', 'phone', true, 'session-shared'],
+		['desktop', 'phone', true, 'chat'],
+		['phone', 'phone', true, 'chat']
+	] as const) {
 		const keepsEditorHidden = previous === 'desktop' && viewport === 'phone' && maximized && layoutScope === 'chat';
 		test(`hiding Details of a Details-only side pane ${previous === viewport ? `in the ${viewport} layout` : 'as the phone layout starts'} ${maximized ? `while a pane is maximized in ${layoutScope} ` : ''}${keepsEditorHidden ? 'keeps the Editor hidden' : 'reveals the Editor'}`, () => {
 			const host = createHost({ single: true, partVisibility: { editor: false, auxiliaryBar: true } });
@@ -2781,12 +3307,15 @@ suite('Sessions - Workbench', () => {
 				_previousViewportClass: previous,
 				layoutPolicy: { viewportClass: { get: () => viewport } },
 				sessionsPartService: { isPaneMaximized: constObservable(maximized) },
-				chatLayoutPresentation: { configured: layoutScope },
+				chatLayoutPresentation: { configured: layoutScope }
 			});
 
 			setAuxiliaryBarHidden.call(host, true);
 
-			assert.deepStrictEqual({ editor: host.partVisibility.editor, auxiliaryBar: host.partVisibility.auxiliaryBar }, { editor: !keepsEditorHidden, auxiliaryBar: false });
+			assert.deepStrictEqual(
+				{ editor: host.partVisibility.editor, auxiliaryBar: host.partVisibility.auxiliaryBar },
+				{ editor: !keepsEditorHidden, auxiliaryBar: false }
+			);
 		});
 	}
 
@@ -2799,7 +3328,7 @@ suite('Sessions - Workbench', () => {
 
 		assert.deepStrictEqual(host.resizes, [
 			{ width: 280, height: 800 },
-			{ width: 840, height: 800 },
+			{ width: 840, height: 800 }
 		]);
 	});
 
@@ -2824,19 +3353,22 @@ suite('Sessions - Workbench', () => {
 		const getOptions = Reflect.get(DesktopMainEditorPart.prototype, 'getGroupViewOptions') as () => IEditorGroupViewOptions;
 		const options = getOptions.call({});
 
-		assert.deepStrictEqual({
-			showHeader: options.showHeader,
-			useModernUITabs: options.useModernUITabs,
-			headerPrimary: options.menuIds?.headerPrimary,
-			headerSecondary: options.menuIds?.headerSecondary,
-			headerLayout: options.menuIds?.headerLayout,
-		}, {
-			showHeader: true,
-			useModernUITabs: true,
-			headerPrimary: Menus.SessionsEditorHeaderPrimary,
-			headerSecondary: Menus.SessionsEditorHeaderSecondary,
-			headerLayout: Menus.SessionsEditorHeaderLayout,
-		});
+		assert.deepStrictEqual(
+			{
+				showHeader: options.showHeader,
+				useModernUITabs: options.useModernUITabs,
+				headerPrimary: options.menuIds?.headerPrimary,
+				headerSecondary: options.menuIds?.headerSecondary,
+				headerLayout: options.menuIds?.headerLayout
+			},
+			{
+				showHeader: true,
+				useModernUITabs: true,
+				headerPrimary: Menus.SessionsEditorHeaderPrimary,
+				headerSecondary: Menus.SessionsEditorHeaderSecondary,
+				headerLayout: Menus.SessionsEditorHeaderLayout
+			}
+		);
 	});
 
 	test('desktop reserves the header for the visible docked tabs and spans it only while the group shows the Changes tab', () => {
@@ -2845,25 +3377,44 @@ suite('Sessions - Workbench', () => {
 		try {
 			let editorVisible = true;
 			// The docked editor that is not the Files tab.
-			const changes = store.add(new class extends TestDockedEditorInput {
-				override get editorId(): string { return 'test.changesEditor'; }
-			}());
-			const files = store.add(new EmptyFileEditorInput(undefined, upcastPartial<IWorkbenchLayoutService>({ onDidChangePartVisibility: BaseEvent.None, isVisible: () => true }), upcastPartial<IEditorGroupsService>({ parts: [] })));
-			const text = store.add(new class extends EditorInput {
-				override get typeId(): string { return 'test.textEditorInput'; }
-				override get editorId(): string { return 'test.textEditor'; }
-				override get resource(): undefined { return undefined; }
-			}());
+			const changes = store.add(
+				new (class extends TestDockedEditorInput {
+					override get editorId(): string {
+						return 'test.changesEditor';
+					}
+				})()
+			);
+			const files = store.add(
+				new EmptyFileEditorInput(
+					undefined,
+					upcastPartial<IWorkbenchLayoutService>({ onDidChangePartVisibility: BaseEvent.None, isVisible: () => true }),
+					upcastPartial<IEditorGroupsService>({ parts: [] })
+				)
+			);
+			const text = store.add(
+				new (class extends EditorInput {
+					override get typeId(): string {
+						return 'test.textEditorInput';
+					}
+					override get editorId(): string {
+						return 'test.textEditor';
+					}
+					override get resource(): undefined {
+						return undefined;
+					}
+				})()
+			);
 			const groupContextKeyService = store.add(new MockContextKeyService());
 			const shownEditor = ActiveEditorContext.bindTo(groupContextKeyService);
 			const transition = DesktopChangesEditorTransitionContext.bindTo(groupContextKeyService);
-			const createOptions = (activeGroup: { scopedContextKeyService: MockContextKeyService; editors: EditorInput[] } | undefined) => getOptions.call({
-				activeGroup,
-				agentWorkbenchLayoutService: {
-					isVisible: (part: Parts) => part === Parts.AUXILIARYBAR_PART || part === Parts.EDITOR_PART && editorVisible,
-				},
-				_showsChangesHeader: Reflect.get(DesktopMainEditorPart.prototype, '_showsChangesHeader'),
-			});
+			const createOptions = (activeGroup: { scopedContextKeyService: MockContextKeyService; editors: EditorInput[] } | undefined) =>
+				getOptions.call({
+					activeGroup,
+					agentWorkbenchLayoutService: {
+						isVisible: (part: Parts) => part === Parts.AUXILIARYBAR_PART || (part === Parts.EDITOR_PART && editorVisible)
+					},
+					_showsChangesHeader: Reflect.get(DesktopMainEditorPart.prototype, '_showsChangesHeader')
+				});
 			const options = createOptions({ scopedContextKeyService: groupContextKeyService, editors: [changes, files, text] });
 			// The group publishes the editor it shows only once opening it completes.
 			const header = (activeEditor: EditorInput | undefined, shown: EditorInput | undefined) => {
@@ -2880,35 +3431,38 @@ suite('Sessions - Workbench', () => {
 				openingChangesFromText: header(changes, text),
 				openingTextFromChanges: header(text, changes),
 				files: header(files, files),
-				text: header(text, text),
+				text: header(text, text)
 			};
 			editorVisible = false;
 			const editorHidden = {
 				changes: header(changes, changes),
 				openingChangesFromFiles: header(changes, files),
-				files: header(files, files),
+				files: header(files, files)
 			};
 			transition.set(true);
 			const duringChangesTransition = header(undefined, undefined);
 			const beforeActiveGroup = createOptions(undefined).reserveHeaderSpace?.(undefined);
 
 			// Other docked tabs, such as Files, reserve the header only while the editor content is visible, and don't span it.
-			assert.deepStrictEqual({ editorShown, editorHidden, duringChangesTransition, beforeActiveGroup }, {
-				editorShown: {
-					changes: { reserved: true, spans: true },
-					openingChangesFromText: { reserved: true, spans: false },
-					openingTextFromChanges: { reserved: true, spans: true },
-					files: { reserved: true, spans: false },
-					text: { reserved: false, spans: false },
-				},
-				editorHidden: {
-					changes: { reserved: true, spans: true },
-					openingChangesFromFiles: { reserved: false, spans: false },
-					files: { reserved: false, spans: false },
-				},
-				duringChangesTransition: { reserved: true, spans: true },
-				beforeActiveGroup: false,
-			});
+			assert.deepStrictEqual(
+				{ editorShown, editorHidden, duringChangesTransition, beforeActiveGroup },
+				{
+					editorShown: {
+						changes: { reserved: true, spans: true },
+						openingChangesFromText: { reserved: true, spans: false },
+						openingTextFromChanges: { reserved: true, spans: true },
+						files: { reserved: true, spans: false },
+						text: { reserved: false, spans: false }
+					},
+					editorHidden: {
+						changes: { reserved: true, spans: true },
+						openingChangesFromFiles: { reserved: false, spans: false },
+						files: { reserved: false, spans: false }
+					},
+					duringChangesTransition: { reserved: true, spans: true },
+					beforeActiveGroup: false
+				}
+			);
 		} finally {
 			store.dispose();
 		}
@@ -2921,21 +3475,24 @@ suite('Sessions - Workbench', () => {
 			auxiliaryBarVisible: boolean
 		) => 'multiple' | 'single' | undefined;
 
-		assert.deepStrictEqual({
-			auxiliaryBarOnlyMultiple: getOverride('multiple', false, true),
-			auxiliaryBarOnlySingle: getOverride('single', false, true),
-			auxiliaryBarOnlyNone: getOverride('none', false, true),
-			editorAndAuxiliaryBarSingle: getOverride('single', true, true),
-			editorOnlyNone: getOverride('none', true, false),
-			fullyHiddenMultiple: getOverride('multiple', false, false),
-		}, {
-			auxiliaryBarOnlyMultiple: 'multiple',
-			auxiliaryBarOnlySingle: 'multiple',
-			auxiliaryBarOnlyNone: 'multiple',
-			editorAndAuxiliaryBarSingle: undefined,
-			editorOnlyNone: 'single',
-			fullyHiddenMultiple: undefined,
-		});
+		assert.deepStrictEqual(
+			{
+				auxiliaryBarOnlyMultiple: getOverride('multiple', false, true),
+				auxiliaryBarOnlySingle: getOverride('single', false, true),
+				auxiliaryBarOnlyNone: getOverride('none', false, true),
+				editorAndAuxiliaryBarSingle: getOverride('single', true, true),
+				editorOnlyNone: getOverride('none', true, false),
+				fullyHiddenMultiple: getOverride('multiple', false, false)
+			},
+			{
+				auxiliaryBarOnlyMultiple: 'multiple',
+				auxiliaryBarOnlySingle: 'multiple',
+				auxiliaryBarOnlyNone: 'multiple',
+				editorAndAuxiliaryBarSingle: undefined,
+				editorOnlyNone: 'single',
+				fullyHiddenMultiple: undefined
+			}
+		);
 	});
 
 	test('desktop editor part tracks effective tab presentation through its content lifecycle', async () => {
@@ -2962,28 +3519,33 @@ suite('Sessions - Workbench', () => {
 			this.element = parent;
 			return parent;
 		});
-		store.add(toDisposable(() => {
-			Reflect.set(MainEditorPart.prototype, 'createContentArea', originalCreateContentArea);
-			disposables.dispose();
-			root.remove();
-		}));
+		store.add(
+			toDisposable(() => {
+				Reflect.set(MainEditorPart.prototype, 'createContentArea', originalCreateContentArea);
+				disposables.dispose();
+				root.remove();
+			})
+		);
 		const editorPart = Object.assign(Object.create(DesktopMainEditorPart.prototype), {
 			onDidChangeEditorPartOptions: optionsEmitter.event,
 			agentWorkbenchLayoutService: {
 				mainContainer: root,
-				layout: () => layouts++,
+				layout: () => layouts++
 			},
 			_tabsPresentationRelayout: relayout,
-			_updateTabsOverride: () => { },
+			_updateTabsOverride: () => {},
 			_register<T extends IDisposable>(disposable: T): T {
 				return disposables.add(disposable);
 			},
 			_registerGroupRelayoutListeners(): never {
 				throw stopAfterTabsLifecycle;
-			},
+			}
 		}) as ITabsPresentationLifecycleHarness;
 		Object.defineProperty(editorPart, 'partOptions', { get: () => partOptions });
-		const createContentArea = Reflect.get(DesktopMainEditorPart.prototype, 'createContentArea') as (this: ITabsPresentationLifecycleHarness, parent: HTMLElement) => HTMLElement;
+		const createContentArea = Reflect.get(DesktopMainEditorPart.prototype, 'createContentArea') as (
+			this: ITabsPresentationLifecycleHarness,
+			parent: HTMLElement
+		) => HTMLElement;
 		let thrown: unknown;
 		try {
 			createContentArea.call(editorPart, root);
@@ -2991,11 +3553,13 @@ suite('Sessions - Workbench', () => {
 			thrown = error;
 		}
 
-		const states = [{
-			showTabs: partOptions.showTabs,
-			multipleTabsClass: root.classList.contains(AGENTS_SIDE_PANE_MULTIPLE_TABS_CLASS),
-			layouts,
-		}];
+		const states = [
+			{
+				showTabs: partOptions.showTabs,
+				multipleTabsClass: root.classList.contains(AGENTS_SIDE_PANE_MULTIPLE_TABS_CLASS),
+				layouts
+			}
+		];
 		for (const showTabs of ['multiple', 'single'] as const) {
 			const oldPartOptions = partOptions;
 			partOptions = { ...partOptions, showTabs };
@@ -3004,18 +3568,21 @@ suite('Sessions - Workbench', () => {
 			states.push({
 				showTabs,
 				multipleTabsClass: root.classList.contains(AGENTS_SIDE_PANE_MULTIPLE_TABS_CLASS),
-				layouts,
+				layouts
 			});
 		}
 
-		assert.deepStrictEqual({ thrown, states }, {
-			thrown: stopAfterTabsLifecycle,
-			states: [
-				{ showTabs: 'single', multipleTabsClass: false, layouts: 0 },
-				{ showTabs: 'multiple', multipleTabsClass: true, layouts: 1 },
-				{ showTabs: 'single', multipleTabsClass: false, layouts: 2 },
-			],
-		});
+		assert.deepStrictEqual(
+			{ thrown, states },
+			{
+				thrown: stopAfterTabsLifecycle,
+				states: [
+					{ showTabs: 'single', multipleTabsClass: false, layouts: 0 },
+					{ showTabs: 'multiple', multipleTabsClass: true, layouts: 1 },
+					{ showTabs: 'single', multipleTabsClass: false, layouts: 2 }
+				]
+			}
+		);
 	});
 
 	test('desktop editor part initializes tabs from restored visibility at content creation', () => {
@@ -3029,7 +3596,10 @@ suite('Sessions - Workbench', () => {
 		}
 
 		const updateTabsOverride = Reflect.get(DesktopMainEditorPart.prototype, '_updateTabsOverride') as (this: ITabsOverrideLifecycleHarness) => void;
-		const createContentArea = Reflect.get(DesktopMainEditorPart.prototype, 'createContentArea') as (this: ITabsOverrideLifecycleHarness, parent: HTMLElement) => HTMLElement;
+		const createContentArea = Reflect.get(DesktopMainEditorPart.prototype, 'createContentArea') as (
+			this: ITabsOverrideLifecycleHarness,
+			parent: HTMLElement
+		) => HTMLElement;
 		const effectiveModeAtContentCreation = (constructorEditorVisible: boolean, restoredEditorVisible: boolean): 'multiple' | 'single' => {
 			let editorVisible = constructorEditorVisible;
 			let enforcedShowTabs: 'multiple' | 'single' | undefined;
@@ -3037,18 +3607,18 @@ suite('Sessions - Workbench', () => {
 			const editorPart = Object.assign(Object.create(DesktopMainEditorPart.prototype), {
 				configurationService: { getValue: () => 'single' as const },
 				agentWorkbenchLayoutService: {
-					isVisible: (part: Parts) => part === Parts.EDITOR_PART ? editorVisible : part === Parts.AUXILIARYBAR_PART,
+					isVisible: (part: Parts) => (part === Parts.EDITOR_PART ? editorVisible : part === Parts.AUXILIARYBAR_PART)
 				},
 				_enforcedShowTabs: undefined,
 				_tabsOverride: { value: undefined },
 				enforcePartOptions: (options: { showTabs: 'multiple' | 'single' }) => {
 					enforcedShowTabs = options.showTabs;
-					return { dispose: () => { } };
+					return { dispose: () => {} };
 				},
 				_updateTabsOverride() {
 					updateTabsOverride.call(this);
 					throw stopBeforeContentCreation;
-				},
+				}
 			}) as ITabsOverrideLifecycleHarness;
 
 			editorVisible = restoredEditorVisible;
@@ -3062,30 +3632,39 @@ suite('Sessions - Workbench', () => {
 			return enforcedShowTabs ?? 'single';
 		};
 
-		assert.deepStrictEqual({
-			restoredEditorVisible: effectiveModeAtContentCreation(false, true),
-			restoredDetailsOnly: effectiveModeAtContentCreation(true, false),
-		}, {
-			restoredEditorVisible: 'single',
-			restoredDetailsOnly: 'multiple',
-		});
+		assert.deepStrictEqual(
+			{
+				restoredEditorVisible: effectiveModeAtContentCreation(false, true),
+				restoredDetailsOnly: effectiveModeAtContentCreation(true, false)
+			},
+			{
+				restoredEditorVisible: 'single',
+				restoredDetailsOnly: 'multiple'
+			}
+		);
 	});
 
 	test('desktop editor part rejects editor group creation and multi-group layouts', () => {
 		const group = {};
 		const addGroup = Reflect.get(DesktopMainEditorPart.prototype, 'addGroup') as (location: object, direction: GroupDirection) => object;
-		const applyLayout = Reflect.get(DesktopMainEditorPart.prototype, 'applyLayout') as (layout: { orientation: GroupOrientation; groups: object[] }) => void;
+		const applyLayout = Reflect.get(DesktopMainEditorPart.prototype, 'applyLayout') as (layout: {
+			orientation: GroupOrientation;
+			groups: object[];
+		}) => void;
 
-		assert.deepStrictEqual({
-			addGroupResult: addGroup.call({ assertGroupView: () => group }, group, GroupDirection.RIGHT),
-			multiGroupLayoutRejected: (() => {
-				applyLayout.call({}, { orientation: GroupOrientation.HORIZONTAL, groups: [{}, {}] });
-				return true;
-			})(),
-		}, {
-			addGroupResult: group,
-			multiGroupLayoutRejected: true,
-		});
+		assert.deepStrictEqual(
+			{
+				addGroupResult: addGroup.call({ assertGroupView: () => group }, group, GroupDirection.RIGHT),
+				multiGroupLayoutRejected: (() => {
+					applyLayout.call({}, { orientation: GroupOrientation.HORIZONTAL, groups: [{}, {}] });
+					return true;
+				})()
+			},
+			{
+				addGroupResult: group,
+				multiGroupLayoutRejected: true
+			}
+		);
 	});
 
 	test('desktop editor parts reject cross-part group moves and copies', () => {
@@ -3096,24 +3675,27 @@ suite('Sessions - Workbench', () => {
 		const involvesDesktopMainPart = Reflect.get(EditorParts.prototype, 'involvesDesktopMainPart') as (group: object, location: object) => boolean;
 		const host = {
 			mainPart,
-			getPart: (group: object) => group === mainGroup ? mainPart : auxiliaryPart,
+			getPart: (group: object) => (group === mainGroup ? mainPart : auxiliaryPart),
 			resolveGroup: (group: object) => group,
-			involvesDesktopMainPart,
+			involvesDesktopMainPart
 		};
 		const moveGroup = Reflect.get(EditorParts.prototype, 'moveGroup') as (group: object, location: object, direction: GroupDirection) => object;
 		const copyGroup = Reflect.get(EditorParts.prototype, 'copyGroup') as (group: object, location: object, direction: GroupDirection) => object;
 
-		assert.deepStrictEqual({
-			moveFromMain: moveGroup.call(host, mainGroup, auxiliaryGroup, GroupDirection.RIGHT),
-			moveToMain: moveGroup.call(host, auxiliaryGroup, mainGroup, GroupDirection.RIGHT),
-			copyFromMain: copyGroup.call(host, mainGroup, auxiliaryGroup, GroupDirection.RIGHT),
-			copyToMain: copyGroup.call(host, auxiliaryGroup, mainGroup, GroupDirection.RIGHT),
-		}, {
-			moveFromMain: mainGroup,
-			moveToMain: auxiliaryGroup,
-			copyFromMain: mainGroup,
-			copyToMain: auxiliaryGroup,
-		});
+		assert.deepStrictEqual(
+			{
+				moveFromMain: moveGroup.call(host, mainGroup, auxiliaryGroup, GroupDirection.RIGHT),
+				moveToMain: moveGroup.call(host, auxiliaryGroup, mainGroup, GroupDirection.RIGHT),
+				copyFromMain: copyGroup.call(host, mainGroup, auxiliaryGroup, GroupDirection.RIGHT),
+				copyToMain: copyGroup.call(host, auxiliaryGroup, mainGroup, GroupDirection.RIGHT)
+			},
+			{
+				moveFromMain: mainGroup,
+				moveToMain: auxiliaryGroup,
+				copyFromMain: mainGroup,
+				copyToMain: auxiliaryGroup
+			}
+		);
 	});
 
 	test('desktop editor retains restored editors when collapsing restored groups', () => {
@@ -3129,49 +3711,67 @@ suite('Sessions - Workbench', () => {
 				target.editors.unshift(...sourceGroup.editors);
 				this.groups = [target];
 				this.count = 1;
-			},
+			}
 		};
 		const ensureSingleEditorGroup = Reflect.get(DesktopMainEditorPart.prototype, '_ensureSingleEditorGroup') as () => void;
 
 		ensureSingleEditorGroup.call(host);
 
-		assert.deepStrictEqual({
-			groupCount: host.count,
-			editors: host.activeGroup.editors.map(editor => editor.id),
-			activeEditor: host.activeGroup.activeEditor.id,
-		}, {
-			groupCount: 1,
-			editors: ['first', 'second'],
-			activeEditor: 'second',
-		});
+		assert.deepStrictEqual(
+			{
+				groupCount: host.count,
+				editors: host.activeGroup.editors.map(editor => editor.id),
+				activeEditor: host.activeGroup.activeEditor.id
+			},
+			{
+				groupCount: 1,
+				editors: ['first', 'second'],
+				activeEditor: 'second'
+			}
+		);
 	});
 
-	function createDesktopGridHost(options: IHostOptions & { detailsPosition: 'right' | 'bottom'; savedEditorWidth?: number; savedPartSizes?: { sidebar?: number; auxiliaryBar?: number; editor?: number; sessions?: number; panel?: number } }) {
+	function createDesktopGridHost(
+		options: IHostOptions & {
+			detailsPosition: 'right' | 'bottom';
+			savedEditorWidth?: number;
+			savedPartSizes?: { sidebar?: number; auxiliaryBar?: number; editor?: number; sessions?: number; panel?: number };
+		}
+	) {
 		const windowWidth = options.windowWidth ?? 900;
-		const host = Object.assign(createHost({
-			...options,
-			single: true,
-			windowWidth,
-			partVisibility: { sidebar: false, editor: false, auxiliaryBar: false, ...options.partVisibility },
-		}), {
-			_detailsPosition: options.detailsPosition,
-			_panelAlignment: 'justify' as PanelAlignment,
-			_savedPartSizes: options.savedPartSizes ?? { editor: options.savedEditorWidth },
-			isModernUICompact: () => true,
-			layoutPolicy: {
-				getPartSizes: () => ({ sideBarSize: 280, auxiliaryBarSize: 300, panelSize: 250 }),
-				viewportClass: { get: () => 'desktop' },
-			},
-			titleBarPartView: { minimumHeight: 30 },
-		});
+		const host = Object.assign(
+			createHost({
+				...options,
+				single: true,
+				windowWidth,
+				partVisibility: { sidebar: false, editor: false, auxiliaryBar: false, ...options.partVisibility }
+			}),
+			{
+				_detailsPosition: options.detailsPosition,
+				_panelAlignment: 'justify' as PanelAlignment,
+				_savedPartSizes: options.savedPartSizes ?? { editor: options.savedEditorWidth },
+				isModernUICompact: () => true,
+				layoutPolicy: {
+					getPartSizes: () => ({ sideBarSize: 280, auxiliaryBarSize: 300, panelSize: 250 }),
+					viewportClass: { get: () => 'desktop' }
+				},
+				titleBarPartView: { minimumHeight: 30 }
+			}
+		);
 		const views = new Map<Parts, TestPartView>();
-		const grid = store.add(SerializableGrid.deserialize<ISerializableView>(createDesktopGridDescriptor.call(host, windowWidth, 800), {
-			fromJSON: ({ type }: { type: Parts }) => {
-				const view = store.add(new TestPartView(type));
-				views.set(type, view);
-				return view;
-			},
-		}, { proportionalLayout: false }));
+		const grid = store.add(
+			SerializableGrid.deserialize<ISerializableView>(
+				createDesktopGridDescriptor.call(host, windowWidth, 800),
+				{
+					fromJSON: ({ type }: { type: Parts }) => {
+						const view = store.add(new TestPartView(type));
+						views.set(type, view);
+						return view;
+					}
+				},
+				{ proportionalLayout: false }
+			)
+		);
 		grid.layout(windowWidth, 800);
 		const editor = views.get(Parts.EDITOR_PART)!;
 		const sessions = views.get(Parts.SESSIONS_PART)!;
@@ -3182,15 +3782,18 @@ suite('Sessions - Workbench', () => {
 			editorPartView: editor,
 			sessionsPartView: sessions,
 			sideBarPartView: sideBar,
-			panelPartView: panel,
+			panelPartView: panel
 		});
 		store.add(editor.onDidLayout(({ width }) => onEditorNodeResized.call(host, width)));
 		return {
-			host, grid, editor, sessions,
+			host,
+			grid,
+			editor,
+			sessions,
 			resizeWindow: (width: number) => {
 				Object.assign(host, { _mainContainerDimension: { width, height: 800 } });
 				layoutDesktopGrid.call(host as unknown as IContainerResizeTestHarness);
-			},
+			}
 		};
 	}
 
@@ -3205,9 +3808,16 @@ suite('Sessions - Workbench', () => {
 		const minimized = grid.getViewSize(editor).width;
 		restoreEditorPartOnActivation.call(host);
 
-		assert.deepStrictEqual({ initial, untouched, minimized, restored: grid.getViewSize(editor).width, sessions: grid.getViewSize(sessions).width }, {
-			initial: 300, untouched: 300, minimized: 300, restored: 600, sessions: 300,
-		});
+		assert.deepStrictEqual(
+			{ initial, untouched, minimized, restored: grid.getViewSize(editor).width, sessions: grid.getViewSize(sessions).width },
+			{
+				initial: 300,
+				untouched: 300,
+				minimized: 300,
+				restored: 600,
+				sessions: 300
+			}
+		);
 	});
 
 	test('viewport-clamped untouched default stays stable on focus while a resized pane still restores', () => {
@@ -3224,13 +3834,16 @@ suite('Sessions - Workbench', () => {
 			return { opened, afterShrink, afterFocus: grid.getViewSize(editor).width };
 		};
 
-		assert.deepStrictEqual({
-			untouched: run(undefined),
-			resized: run(360),
-		}, {
-			untouched: { opened: 400, afterShrink: 300, afterFocus: 300 },
-			resized: { opened: 400, afterShrink: 300, afterFocus: 580 },
-		});
+		assert.deepStrictEqual(
+			{
+				untouched: run(undefined),
+				resized: run(360)
+			},
+			{
+				untouched: { opened: 400, afterShrink: 300, afterFocus: 300 },
+				resized: { opened: 400, afterShrink: 300, afterFocus: 580 }
+			}
+		);
 	});
 
 	test('activation distinguishes a restored minimum width from an untouched startup default', () => {
@@ -3239,7 +3852,7 @@ suite('Sessions - Workbench', () => {
 				windowWidth: 900,
 				detailsPosition: 'right',
 				partVisibility: { editor: true },
-				savedEditorWidth,
+				savedEditorWidth
 			});
 			restoreEditorPartOnActivation.call(host);
 			return grid.getViewSize(editor).width;
@@ -3257,7 +3870,11 @@ suite('Sessions - Workbench', () => {
 				restoreSessionsPartOnActivation.call(first.host);
 			}
 			Object.assign(first.host, {
-				storageService: { store: (key: string, value: string) => { stored[key] = value; } },
+				storageService: {
+					store: (key: string, value: string) => {
+						stored[key] = value;
+					}
+				}
 			});
 			savePartSizes.call(first.host as unknown as ISavePartSizesTestHarness);
 			const persisted = JSON.parse(stored['workbench.sessions.partSizes']);
@@ -3266,24 +3883,27 @@ suite('Sessions - Workbench', () => {
 				windowWidth: 900,
 				detailsPosition: 'right',
 				partVisibility: { editor: true },
-				savedPartSizes: persisted,
+				savedPartSizes: persisted
 			});
 			const restoredWidth = reloaded.grid.getViewSize(reloaded.editor).width;
 			restoreEditorPartOnActivation.call(reloaded.host);
 			return {
 				persistedEditor: persisted.editor,
 				restoredWidth,
-				afterFocus: reloaded.grid.getViewSize(reloaded.editor).width,
+				afterFocus: reloaded.grid.getViewSize(reloaded.editor).width
 			};
 		};
 
-		assert.deepStrictEqual({
-			untouched: roundTrip(false),
-			minimized: roundTrip(true),
-		}, {
-			untouched: { persistedEditor: undefined, restoredWidth: 300, afterFocus: 300 },
-			minimized: { persistedEditor: 300, restoredWidth: 300, afterFocus: 600 },
-		});
+		assert.deepStrictEqual(
+			{
+				untouched: roundTrip(false),
+				minimized: roundTrip(true)
+			},
+			{
+				untouched: { persistedEditor: undefined, restoredWidth: 300, afterFocus: 300 },
+				minimized: { persistedEditor: 300, restoredWidth: 300, afterFocus: 600 }
+			}
+		);
 	});
 
 	for (const restored of [false, true]) {
@@ -3295,7 +3915,7 @@ suite('Sessions - Workbench', () => {
 						windowWidth: 900,
 						detailsPosition: 'bottom',
 						partVisibility: { auxiliaryBar: restored },
-						savedEditorWidth: savedWidth,
+						savedEditorWidth: savedWidth
 					});
 					if (!restored) {
 						host.setAuxiliaryBarHidden(false);
@@ -3320,7 +3940,7 @@ suite('Sessions - Workbench', () => {
 				{ savedWidth: 120, manualWidth: undefined, initial: 300, beforeReveal: 300, revealed: 480, focused: 480 },
 				{ savedWidth: 120, manualWidth: 380, initial: 300, beforeReveal: 380, revealed: 380, focused: 380 },
 				{ savedWidth: 420, manualWidth: undefined, initial: 420, beforeReveal: 420, revealed: 420, focused: 420 },
-				{ savedWidth: 420, manualWidth: 380, initial: 420, beforeReveal: 380, revealed: 380, focused: 380 },
+				{ savedWidth: 420, manualWidth: 380, initial: 420, beforeReveal: 380, revealed: 380, focused: 380 }
 			]);
 		});
 	}
@@ -3332,7 +3952,7 @@ suite('Sessions - Workbench', () => {
 				const { host, grid, editor } = createDesktopGridHost({
 					windowWidth,
 					detailsPosition: position,
-					partVisibility: { sidebar: true },
+					partVisibility: { sidebar: true }
 				});
 				host.setEditorHidden(false);
 				const opened = grid.getViewSize(editor).width;
@@ -3351,7 +3971,7 @@ suite('Sessions - Workbench', () => {
 			{ position: 'right', windowWidth: 2400, opened: 600, focused: 600, resized: 720, reopened: 720 },
 			{ position: 'bottom', windowWidth: 900, opened: 300, focused: 300, resized: 320, reopened: 320 },
 			{ position: 'bottom', windowWidth: 1440, opened: 480, focused: 480, resized: 720, reopened: 720 },
-			{ position: 'bottom', windowWidth: 2400, opened: 600, focused: 600, resized: 720, reopened: 720 },
+			{ position: 'bottom', windowWidth: 2400, opened: 600, focused: 600, resized: 720, reopened: 720 }
 		]);
 	});
 
@@ -3359,16 +3979,19 @@ suite('Sessions - Workbench', () => {
 		const results = [];
 		for (const position of ['left', 'right', 'top', 'bottom'] as const) {
 			for (const floating of [false, true]) {
-				const host = Object.assign(createHost({
-					single: true,
-					windowWidth: 1440,
-					dockedWidth: 220,
-					editorWidth: position === 'left' || position === 'right' ? 220 : 600,
-					partVisibility: { editor: false, auxiliaryBar: true },
-				}), {
-					_detailsPosition: position,
-					_auxiliaryBarFloating: floating,
-				});
+				const host = Object.assign(
+					createHost({
+						single: true,
+						windowWidth: 1440,
+						dockedWidth: 220,
+						editorWidth: position === 'left' || position === 'right' ? 220 : 600,
+						partVisibility: { editor: false, auxiliaryBar: true }
+					}),
+					{
+						_detailsPosition: position,
+						_auxiliaryBarFloating: floating
+					}
+				);
 				host.setEditorHidden(false);
 				const width = host.workbenchGrid.getViewSize(host.editorPartView).width;
 				results.push({ position, floating, width, content: persistedEditorWidth.call(host, width) });
@@ -3382,70 +4005,101 @@ suite('Sessions - Workbench', () => {
 			{ position: 'top', floating: false, width: 600, content: 600 },
 			{ position: 'top', floating: true, width: 600, content: 600 },
 			{ position: 'bottom', floating: false, width: 600, content: 600 },
-			{ position: 'bottom', floating: true, width: 600, content: 600 },
+			{ position: 'bottom', floating: true, width: 600, content: 600 }
 		]);
 	});
 
 	test('applies the default width when revealing the docked editor with no captured width even after the initial split', () => {
-		const host = createHost({ single: true, sessionsWidth: 1000, windowWidth: 1300, hasAppliedInitialEditorSplit: true, dockedWidth: 300, editorWidth: 300, partVisibility: { editor: false, auxiliaryBar: true } });
+		const host = createHost({
+			single: true,
+			sessionsWidth: 1000,
+			windowWidth: 1300,
+			hasAppliedInitialEditorSplit: true,
+			dockedWidth: 300,
+			editorWidth: 300,
+			partVisibility: { editor: false, auxiliaryBar: true }
+		});
 
 		setEditorHidden.call(host, false);
 
-		assert.deepStrictEqual({
-			editorVisible: host.partVisibility.editor,
-			visibilityChanges: host.visibilityChanges,
-			resizes: host.resizes,
-		}, {
-			editorVisible: true,
-			visibilityChanges: [true],
-			resizes: [{ width: 733, height: 800 }],
-		});
+		assert.deepStrictEqual(
+			{
+				editorVisible: host.partVisibility.editor,
+				visibilityChanges: host.visibilityChanges,
+				resizes: host.resizes
+			},
+			{
+				editorVisible: true,
+				visibilityChanges: [true],
+				resizes: [{ width: 733, height: 800 }]
+			}
+		);
 	});
 
 	test('restores a captured docked editor width instead of applying the default width', () => {
-		const host = createHost({ single: true, sessionsWidth: 1000, hasAppliedInitialEditorSplit: true, dockedWidth: 300, partVisibility: { editor: false, auxiliaryBar: true } });
+		const host = createHost({
+			single: true,
+			sessionsWidth: 1000,
+			hasAppliedInitialEditorSplit: true,
+			dockedWidth: 300,
+			partVisibility: { editor: false, auxiliaryBar: true }
+		});
 		host._memento.dockedEditorSizeBeforeHide = { width: 720, height: 800 };
 
 		setEditorHidden.call(host, false);
 
-		assert.deepStrictEqual({
-			editorVisible: host.partVisibility.editor,
-			visibilityChanges: host.visibilityChanges,
-			resizes: host.resizes,
-			snapshot: host._memento.dockedEditorSizeBeforeHide,
-		}, {
-			editorVisible: true,
-			visibilityChanges: [true],
-			resizes: [{ width: 720, height: 800 }],
-			snapshot: undefined,
-		});
+		assert.deepStrictEqual(
+			{
+				editorVisible: host.partVisibility.editor,
+				visibilityChanges: host.visibilityChanges,
+				resizes: host.resizes,
+				snapshot: host._memento.dockedEditorSizeBeforeHide
+			},
+			{
+				editorVisible: true,
+				visibilityChanges: [true],
+				resizes: [{ width: 720, height: 800 }],
+				snapshot: undefined
+			}
+		);
 	});
 
 	test('reopening the whole side pane uses the default instead of restoring a cramped width', () => {
-		const host = createHost({ single: true, sessionsWidth: 1360, windowWidth: 1360, hasAppliedInitialEditorSplit: true, dockedWidth: 300, editorWidth: 40, partVisibility: { editor: true, auxiliaryBar: false } });
+		const host = createHost({
+			single: true,
+			sessionsWidth: 1360,
+			windowWidth: 1360,
+			hasAppliedInitialEditorSplit: true,
+			dockedWidth: 300,
+			editorWidth: 40,
+			partVisibility: { editor: true, auxiliaryBar: false }
+		});
 
 		setEditorHidden.call(host, true);
 		const afterClose = {
 			snapshot: host._memento.dockedEditorSizeBeforeHide,
-			resizes: [...host.resizes],
+			resizes: [...host.resizes]
 		};
 
 		setEditorHidden.call(host, false);
 
-		assert.deepStrictEqual({
-			afterClose,
-			editorVisible: host.partVisibility.editor,
-			resizes: host.resizes,
-			snapshot: host._memento.dockedEditorSizeBeforeHide,
-		}, {
-			afterClose: {
-				snapshot: undefined,
-				resizes: [],
+		assert.deepStrictEqual(
+			{
+				afterClose,
+				editorVisible: host.partVisibility.editor,
+				resizes: host.resizes,
+				snapshot: host._memento.dockedEditorSizeBeforeHide
 			},
-			editorVisible: true,
-			resizes: [{ width: 453, height: 800 }],
-			snapshot: undefined,
-		});
+			{
+				afterClose: {
+					snapshot: undefined,
+					resizes: []
+				},
+				editorVisible: true,
+				resizes: [{ width: 453, height: 800 }],
+				snapshot: undefined
+			}
+		);
 	});
 
 	// --- Docked editor hide-sync (grid sash / editor part layout) -----------
@@ -3470,23 +4124,26 @@ suite('Sessions - Workbench', () => {
 
 		onGridDidChange.call(host);
 
-		assert.deepStrictEqual({
-			editorVisible: host.partVisibility.editor,
-			events: host.events,
-			layoutCount: host.counts.layout,
-			saveCount: host.counts.save,
-			classToggles: host.classToggles,
-			resizes: host.resizes,
-			snapshot: host._memento.dockedEditorSizeBeforeHide,
-		}, {
-			editorVisible: false,
-			events: [],
-			layoutCount: 0,
-			saveCount: 0,
-			classToggles: [],
-			resizes: [],
-			snapshot: { width: 900, height: 800 },
-		});
+		assert.deepStrictEqual(
+			{
+				editorVisible: host.partVisibility.editor,
+				events: host.events,
+				layoutCount: host.counts.layout,
+				saveCount: host.counts.save,
+				classToggles: host.classToggles,
+				resizes: host.resizes,
+				snapshot: host._memento.dockedEditorSizeBeforeHide
+			},
+			{
+				editorVisible: false,
+				events: [],
+				layoutCount: 0,
+				saveCount: 0,
+				classToggles: [],
+				resizes: [],
+				snapshot: { width: 900, height: 800 }
+			}
+		);
 	});
 
 	test('does not reveal the docked editor from editor part layout width while only the detail is shown', () => {
@@ -3495,75 +4152,105 @@ suite('Sessions - Workbench', () => {
 
 		onEditorNodeResized.call(host, 305);
 
-		assert.deepStrictEqual({
-			editorVisible: host.partVisibility.editor,
-			events: host.events,
-			layoutCount: host.counts.layout,
-			saveCount: host.counts.save,
-			snapshot: host._memento.dockedEditorSizeBeforeHide,
-		}, {
-			editorVisible: false,
-			events: [],
-			layoutCount: 0,
-			saveCount: 0,
-			snapshot: { width: 900, height: 800 },
-		});
+		assert.deepStrictEqual(
+			{
+				editorVisible: host.partVisibility.editor,
+				events: host.events,
+				layoutCount: host.counts.layout,
+				saveCount: host.counts.save,
+				snapshot: host._memento.dockedEditorSizeBeforeHide
+			},
+			{
+				editorVisible: false,
+				events: [],
+				layoutCount: 0,
+				saveCount: 0,
+				snapshot: { width: 900, height: 800 }
+			}
+		);
 	});
 
 	test('does not reveal the docked editor when the sash widens the node enough to fit the editor beside the detail', () => {
-		const host = createHost({ single: true, sessionsWidth: 1000, dockedWidth: 300, editorWidth: 500, partVisibility: { editor: false, auxiliaryBar: true } });
+		const host = createHost({
+			single: true,
+			sessionsWidth: 1000,
+			dockedWidth: 300,
+			editorWidth: 500,
+			partVisibility: { editor: false, auxiliaryBar: true }
+		});
 
 		onEditorNodeResized.call(host, 500);
 
-		assert.deepStrictEqual({
-			editorVisible: host.partVisibility.editor,
-			events: host.events,
-			layoutCount: host.counts.layout,
-			saveCount: host.counts.save,
-			classToggles: host.classToggles,
-		}, {
-			editorVisible: false,
-			events: [],
-			layoutCount: 0,
-			saveCount: 0,
-			classToggles: [],
-		});
+		assert.deepStrictEqual(
+			{
+				editorVisible: host.partVisibility.editor,
+				events: host.events,
+				layoutCount: host.counts.layout,
+				saveCount: host.counts.save,
+				classToggles: host.classToggles
+			},
+			{
+				editorVisible: false,
+				events: [],
+				layoutCount: 0,
+				saveCount: 0,
+				classToggles: []
+			}
+		);
 	});
 
 	test('does not reveal the docked editor while widening the node from a grid layout change', () => {
-		const host = createHost({ single: true, sessionsWidth: 1000, dockedWidth: 300, editorWidth: 499, partVisibility: { editor: false, auxiliaryBar: true } });
+		const host = createHost({
+			single: true,
+			sessionsWidth: 1000,
+			dockedWidth: 300,
+			editorWidth: 499,
+			partVisibility: { editor: false, auxiliaryBar: true }
+		});
 
 		onGridDidChange.call(host);
 
-		assert.deepStrictEqual({
-			editorVisible: host.partVisibility.editor,
-			events: host.events,
-			layoutCount: host.counts.layout,
-			saveCount: host.counts.save,
-		}, {
-			editorVisible: false,
-			events: [],
-			layoutCount: 0,
-			saveCount: 0,
-		});
+		assert.deepStrictEqual(
+			{
+				editorVisible: host.partVisibility.editor,
+				events: host.events,
+				layoutCount: host.counts.layout,
+				saveCount: host.counts.save
+			},
+			{
+				editorVisible: false,
+				events: [],
+				layoutCount: 0,
+				saveCount: 0
+			}
+		);
 	});
 
 	test('does not reveal the docked editor from a widen while the detail is also hidden', () => {
-		const host = createHost({ single: true, sessionsWidth: 1000, dockedWidth: 300, editorWidth: 650, partVisibility: { editor: false, auxiliaryBar: false } });
+		const host = createHost({
+			single: true,
+			sessionsWidth: 1000,
+			dockedWidth: 300,
+			editorWidth: 650,
+			partVisibility: { editor: false, auxiliaryBar: false }
+		});
 
 		onEditorNodeResized.call(host, 650);
 
-		assert.deepStrictEqual({
-			editorVisible: host.partVisibility.editor,
-			events: host.events,
-			layoutCount: host.counts.layout,
-			saveCount: host.counts.save,
-		}, {
-			editorVisible: false,
-			events: [],
-			layoutCount: 0,
-			saveCount: 0,
-		});
+		assert.deepStrictEqual(
+			{
+				editorVisible: host.partVisibility.editor,
+				events: host.events,
+				layoutCount: host.counts.layout,
+				saveCount: host.counts.save
+			},
+			{
+				editorVisible: false,
+				events: [],
+				layoutCount: 0,
+				saveCount: 0
+			}
+		);
 	});
 
 	test('keeps docked editor hidden when editor part layout width leaves only detail width', () => {
@@ -3571,17 +4258,20 @@ suite('Sessions - Workbench', () => {
 
 		onEditorNodeResized.call(host, 224);
 
-		assert.deepStrictEqual({
-			editorVisible: host.partVisibility.editor,
-			events: host.events,
-			layoutCount: host.counts.layout,
-			saveCount: host.counts.save,
-		}, {
-			editorVisible: false,
-			events: [],
-			layoutCount: 0,
-			saveCount: 0,
-		});
+		assert.deepStrictEqual(
+			{
+				editorVisible: host.partVisibility.editor,
+				events: host.events,
+				layoutCount: host.counts.layout,
+				saveCount: host.counts.save
+			},
+			{
+				editorVisible: false,
+				events: [],
+				layoutCount: 0,
+				saveCount: 0
+			}
+		);
 	});
 
 	test('keeps docked editor hidden when grid sash leaves only detail width', () => {
@@ -3589,110 +4279,155 @@ suite('Sessions - Workbench', () => {
 
 		onGridDidChange.call(host);
 
-		assert.deepStrictEqual({
-			editorVisible: host.partVisibility.editor,
-			events: host.events,
-			layoutCount: host.counts.layout,
-			saveCount: host.counts.save,
-		}, {
-			editorVisible: false,
-			events: [],
-			layoutCount: 0,
-			saveCount: 0,
-		});
+		assert.deepStrictEqual(
+			{
+				editorVisible: host.partVisibility.editor,
+				events: host.events,
+				layoutCount: host.counts.layout,
+				saveCount: host.counts.save
+			},
+			{
+				editorVisible: false,
+				events: [],
+				layoutCount: 0,
+				saveCount: 0
+			}
+		);
 	});
 
 	test('keeps details visible when window or sash resize leaves too little room for both panes', () => {
-		const windowResize = createHost({ single: true, sessionsWidth: 1000, dockedWidth: 300, editorWidth: 600, partVisibility: { editor: true, auxiliaryBar: true } });
-		const sashResize = createHost({ single: true, sessionsWidth: 1000, dockedWidth: 300, editorWidth: 599, partVisibility: { editor: true, auxiliaryBar: true } });
+		const windowResize = createHost({
+			single: true,
+			sessionsWidth: 1000,
+			dockedWidth: 300,
+			editorWidth: 600,
+			partVisibility: { editor: true, auxiliaryBar: true }
+		});
+		const sashResize = createHost({
+			single: true,
+			sessionsWidth: 1000,
+			dockedWidth: 300,
+			editorWidth: 599,
+			partVisibility: { editor: true, auxiliaryBar: true }
+		});
 
 		onEditorNodeResized.call(windowResize, 599);
 		onGridDidChange.call(sashResize);
 
-		assert.deepStrictEqual({
-			windowResize: {
-				editorVisible: windowResize.partVisibility.editor,
-				detailVisible: windowResize.partVisibility.auxiliaryBar,
-				events: windowResize.events,
-				layoutCount: windowResize.counts.layout,
-				saveCount: windowResize.counts.save,
+		assert.deepStrictEqual(
+			{
+				windowResize: {
+					editorVisible: windowResize.partVisibility.editor,
+					detailVisible: windowResize.partVisibility.auxiliaryBar,
+					events: windowResize.events,
+					layoutCount: windowResize.counts.layout,
+					saveCount: windowResize.counts.save
+				},
+				sashResize: {
+					editorVisible: sashResize.partVisibility.editor,
+					detailVisible: sashResize.partVisibility.auxiliaryBar,
+					events: sashResize.events,
+					layoutCount: sashResize.counts.layout,
+					saveCount: sashResize.counts.save
+				}
 			},
-			sashResize: {
-				editorVisible: sashResize.partVisibility.editor,
-				detailVisible: sashResize.partVisibility.auxiliaryBar,
-				events: sashResize.events,
-				layoutCount: sashResize.counts.layout,
-				saveCount: sashResize.counts.save,
-			},
-		}, {
-			windowResize: {
-				editorVisible: true,
-				detailVisible: true,
-				events: [],
-				layoutCount: 0,
-				saveCount: 0,
-			},
-			sashResize: {
-				editorVisible: true,
-				detailVisible: true,
-				events: [],
-				layoutCount: 0,
-				saveCount: 0,
-			},
-		});
+			{
+				windowResize: {
+					editorVisible: true,
+					detailVisible: true,
+					events: [],
+					layoutCount: 0,
+					saveCount: 0
+				},
+				sashResize: {
+					editorVisible: true,
+					detailVisible: true,
+					events: [],
+					layoutCount: 0,
+					saveCount: 0
+				}
+			}
+		);
 	});
 
 	test('keeps editor content visible when a wide Details preference is constrained', () => {
-		const host = createHost({ single: true, sessionsWidth: 1000, dockedWidth: 600, editorWidth: 600, partVisibility: { editor: true, auxiliaryBar: true } });
+		const host = createHost({
+			single: true,
+			sessionsWidth: 1000,
+			dockedWidth: 600,
+			editorWidth: 600,
+			partVisibility: { editor: true, auxiliaryBar: true }
+		});
 
 		onEditorNodeResized.call(host, 600);
 
-		assert.deepStrictEqual({
-			editorVisible: host.partVisibility.editor,
-			detailVisible: host.partVisibility.auxiliaryBar,
-			events: host.events,
-			layoutCount: host.counts.layout,
-		}, {
-			editorVisible: true,
-			detailVisible: true,
-			events: [],
-			layoutCount: 0,
-		});
+		assert.deepStrictEqual(
+			{
+				editorVisible: host.partVisibility.editor,
+				detailVisible: host.partVisibility.auxiliaryBar,
+				events: host.events,
+				layoutCount: host.counts.layout
+			},
+			{
+				editorVisible: true,
+				detailVisible: true,
+				events: [],
+				layoutCount: 0
+			}
+		);
 	});
 
 	test('does not hide docked editor when node is squeezed but detail is also hidden', () => {
-		const host = createHost({ single: true, sessionsWidth: 1000, dockedWidth: 300, editorWidth: 600, partVisibility: { editor: true, auxiliaryBar: false } });
+		const host = createHost({
+			single: true,
+			sessionsWidth: 1000,
+			dockedWidth: 300,
+			editorWidth: 600,
+			partVisibility: { editor: true, auxiliaryBar: false }
+		});
 
 		onEditorNodeResized.call(host, 304);
 
-		assert.deepStrictEqual({
-			editorVisible: host.partVisibility.editor,
-			events: host.events,
-			layoutCount: host.counts.layout,
-			saveCount: host.counts.save,
-		}, {
-			editorVisible: true,
-			events: [],
-			layoutCount: 0,
-			saveCount: 0,
-		});
+		assert.deepStrictEqual(
+			{
+				editorVisible: host.partVisibility.editor,
+				events: host.events,
+				layoutCount: host.counts.layout,
+				saveCount: host.counts.save
+			},
+			{
+				editorVisible: true,
+				events: [],
+				layoutCount: 0,
+				saveCount: 0
+			}
+		);
 	});
 
 	test('collapses the editor without hiding details when the outer sash reaches the detail width', () => {
-		const host = createHost({ single: true, sessionsWidth: 1000, dockedWidth: 300, editorWidth: 600, partVisibility: { editor: true, auxiliaryBar: true } });
+		const host = createHost({
+			single: true,
+			sessionsWidth: 1000,
+			dockedWidth: 300,
+			editorWidth: 600,
+			partVisibility: { editor: true, auxiliaryBar: true }
+		});
 		host._editorRevealedExplicitly = true;
 
 		onEditorNodeResized.call(host, 224);
 
-		assert.deepStrictEqual({
-			editorVisible: host.partVisibility.editor,
-			detailVisible: host.partVisibility.auxiliaryBar,
-			editorRevealedExplicitly: host._editorRevealedExplicitly,
-		}, {
-			editorVisible: false,
-			detailVisible: true,
-			editorRevealedExplicitly: false,
-		});
+		assert.deepStrictEqual(
+			{
+				editorVisible: host.partVisibility.editor,
+				detailVisible: host.partVisibility.auxiliaryBar,
+				editorRevealedExplicitly: host._editorRevealedExplicitly
+			},
+			{
+				editorVisible: false,
+				detailVisible: true,
+				editorRevealedExplicitly: false
+			}
+		);
 	});
 
 	// --- DockedAuxiliaryBarController --------------------------------------
@@ -3705,7 +4440,7 @@ suite('Sessions - Workbench', () => {
 
 		Object.defineProperties(editorContainer, {
 			clientHeight: { value: 600 },
-			clientTop: { value: 1 },
+			clientTop: { value: 1 }
 		});
 		editorContainer.getBoundingClientRect = () => ({
 			width: 800,
@@ -3716,24 +4451,26 @@ suite('Sessions - Workbench', () => {
 			left: 0,
 			x: 0,
 			y: 0,
-			toJSON: () => undefined,
+			toJSON: () => undefined
 		});
 
 		const auxiliaryBarPart = {
 			getContainer: () => auxiliaryBarContainer,
-			layout: (_width: number, height: number, top: number) => layouts.push({ height, top }),
+			layout: (_width: number, height: number, top: number) => layouts.push({ height, top })
 		} as unknown as Part;
 		const host: IDockedAuxiliaryBarHost = {
 			getPosition: () => 'right',
-			getHeight: () => 240, setHeight: () => { }, getEditorContentTop: () => 65,
+			getHeight: () => 240,
+			setHeight: () => {},
+			getEditorContentTop: () => 65,
 			getWidth: () => 260,
-			setWidth: () => { },
+			setWidth: () => {},
 			isEditorAreaVisible: () => true,
 			isEditorVisible: () => true,
 			isAuxiliaryBarVisible: () => true,
-			hideAuxiliaryBar: () => { },
-			setEditorContentInsets: () => { },
-			getTabsHeight: () => tabsHeight,
+			hideAuxiliaryBar: () => {},
+			setEditorContentInsets: () => {},
+			getTabsHeight: () => tabsHeight
 		};
 		const controller = new DockedAuxiliaryBarController(editorContainer, auxiliaryBarPart, host);
 
@@ -3741,24 +4478,27 @@ suite('Sessions - Workbench', () => {
 		tabsHeight = 62;
 		controller.layout();
 
-		assert.deepStrictEqual({
-			layouts,
-			style: {
-				top: auxiliaryBarContainer.style.top,
-				height: auxiliaryBarContainer.style.height,
+		assert.deepStrictEqual(
+			{
+				layouts,
+				style: {
+					top: auxiliaryBarContainer.style.top,
+					height: auxiliaryBarContainer.style.height
+				},
+				visualTop: editorContainer.clientTop + Number.parseInt(auxiliaryBarContainer.style.top, 10)
 			},
-			visualTop: editorContainer.clientTop + Number.parseInt(auxiliaryBarContainer.style.top, 10),
-		}, {
-			layouts: [
-				{ height: 567, top: 33 },
-				{ height: 538, top: 62 },
-			],
-			style: {
-				top: '62px',
-				height: '538px',
-			},
-			visualTop: 63,
-		});
+			{
+				layouts: [
+					{ height: 567, top: 33 },
+					{ height: 538, top: 62 }
+				],
+				style: {
+					top: '62px',
+					height: '538px'
+				},
+				visualTop: 63
+			}
+		);
 
 		controller.dispose();
 	});
@@ -3779,46 +4519,48 @@ suite('Sessions - Workbench', () => {
 			left: 0,
 			x: 0,
 			y: 0,
-			toJSON: () => undefined,
+			toJSON: () => undefined
 		});
 
 		const auxiliaryBarPart = {
 			getContainer: () => auxiliaryBarContainer,
-			layout: (_width: number, height: number, top: number) => layouts.push({ height, top }),
+			layout: (_width: number, height: number, top: number) => layouts.push({ height, top })
 		} as unknown as Part;
 		const host: IDockedAuxiliaryBarHost = {
 			getPosition: () => 'right',
 			getHeight: () => 240,
-			setHeight: () => { },
+			setHeight: () => {},
 			getWidth: () => 260,
-			setWidth: () => { },
+			setWidth: () => {},
 			isEditorAreaVisible: () => true,
 			isEditorVisible: () => true,
 			isAuxiliaryBarVisible: () => true,
-			hideAuxiliaryBar: () => { },
+			hideAuxiliaryBar: () => {},
 			// Docking the details insets the editor content, which reserves the spanning header.
-			setEditorContentInsets: right => inset = right,
+			setEditorContentInsets: right => (inset = right),
 			getTabsHeight: () => 33,
-			getEditorContentTop: () => inset > 0 ? 65 : 33,
-			headerSpansDetails: () => true,
+			getEditorContentTop: () => (inset > 0 ? 65 : 33),
+			headerSpansDetails: () => true
 		};
 		const controller = new DockedAuxiliaryBarController(editorContainer, auxiliaryBarPart, host);
 
 		controller.layout();
 
-		assert.deepStrictEqual({
-			layouts,
-			style: { top: auxiliaryBarContainer.style.top, height: auxiliaryBarContainer.style.height },
-		}, {
-			layouts: [{ height: 535, top: 65 }],
-			style: { top: '65px', height: '535px' },
-		});
+		assert.deepStrictEqual(
+			{
+				layouts,
+				style: { top: auxiliaryBarContainer.style.top, height: auxiliaryBarContainer.style.height }
+			},
+			{
+				layouts: [{ height: 535, top: 65 }],
+				style: { top: '65px', height: '535px' }
+			}
+		);
 
 		controller.dispose();
 	});
 
 	test('fills the narrowed docked detail node and disables its overlay sash when editor content is hidden', () => {
-
 		const editorContainer = document.createElement('div');
 		const auxiliaryBarContainer = document.createElement('div');
 		const layouts: { width: number; height: number; top: number; left: number }[] = [];
@@ -3839,26 +4581,28 @@ suite('Sessions - Workbench', () => {
 			left: 0,
 			x: 0,
 			y: 0,
-			toJSON: () => undefined,
+			toJSON: () => undefined
 		});
 
 		const auxiliaryBarPart = {
 			getContainer: () => auxiliaryBarContainer,
 			layout: (width: number, height: number, top: number, left: number) => {
 				layouts.push({ width, height, top, left });
-			},
+			}
 		} as unknown as Part;
 		const host: IDockedAuxiliaryBarHost = {
 			getPosition: () => 'right',
-			getHeight: () => 240, setHeight: () => { }, getEditorContentTop: () => 65,
+			getHeight: () => 240,
+			setHeight: () => {},
+			getEditorContentTop: () => 65,
 			getWidth: () => 260,
 			setWidth: width => persistedWidths.push(width),
 			isEditorAreaVisible: () => true,
 			isEditorVisible: () => editorVisible,
 			isAuxiliaryBarVisible: () => true,
-			hideAuxiliaryBar: () => { },
+			hideAuxiliaryBar: () => {},
 			setEditorContentInsets: px => insets.push(px),
-			getTabsHeight: () => 34,
+			getTabsHeight: () => 34
 		};
 		const controller = new DockedAuxiliaryBarController(editorContainer, auxiliaryBarPart, host);
 
@@ -3869,35 +4613,38 @@ suite('Sessions - Workbench', () => {
 
 		const sash = Reflect.get(controller, '_sash') as { state: SashState };
 		const sashLayoutProvider = Reflect.get(sash, 'layoutProvider') as { getVerticalSashLeft(): number };
-		assert.deepStrictEqual({
-			insets,
-			persistedWidths,
-			layouts,
-			style: {
-				top: auxiliaryBarContainer.style.top,
-				right: auxiliaryBarContainer.style.right,
-				width: auxiliaryBarContainer.style.width,
-				height: auxiliaryBarContainer.style.height,
+		assert.deepStrictEqual(
+			{
+				insets,
+				persistedWidths,
+				layouts,
+				style: {
+					top: auxiliaryBarContainer.style.top,
+					right: auxiliaryBarContainer.style.right,
+					width: auxiliaryBarContainer.style.width,
+					height: auxiliaryBarContainer.style.height
+				},
+				sashState: sash?.state,
+				sashLeft: sashLayoutProvider.getVerticalSashLeft()
 			},
-			sashState: sash?.state,
-			sashLeft: sashLayoutProvider.getVerticalSashLeft(),
-		}, {
-			insets: [260, 260],
-			persistedWidths: [],
-			layouts: [
-				{ width: 260, height: 566, top: 34, left: 540 },
-				{ width: 260, height: 566, top: 34, left: 0 },
-			],
-			style: {
-				top: '34px',
-				right: '0px',
-				width: '260px',
-				height: '566px',
-			},
-			// The grid sash owns resizing/collapsing here; the overlay sash must be disabled.
-			sashState: SashState.Disabled,
-			sashLeft: 0,
-		});
+			{
+				insets: [260, 260],
+				persistedWidths: [],
+				layouts: [
+					{ width: 260, height: 566, top: 34, left: 540 },
+					{ width: 260, height: 566, top: 34, left: 0 }
+				],
+				style: {
+					top: '34px',
+					right: '0px',
+					width: '260px',
+					height: '566px'
+				},
+				// The grid sash owns resizing/collapsing here; the overlay sash must be disabled.
+				sashState: SashState.Disabled,
+				sashLeft: 0
+			}
+		);
 
 		controller.dispose();
 	});
@@ -3919,49 +4666,54 @@ suite('Sessions - Workbench', () => {
 			left: 0,
 			x: 0,
 			y: 0,
-			toJSON: () => undefined,
+			toJSON: () => undefined
 		});
 
 		const auxiliaryBarPart = {
 			getContainer: () => auxiliaryBarContainer,
 			layout: (width: number, height: number, top: number, left: number) => {
 				layouts.push({ width, height, top, left });
-			},
+			}
 		} as unknown as Part;
 		const host: IDockedAuxiliaryBarHost = {
 			getPosition: () => 'right',
-			getHeight: () => 240, setHeight: () => { }, getEditorContentTop: () => 65,
+			getHeight: () => 240,
+			setHeight: () => {},
+			getEditorContentTop: () => 65,
 			getWidth: () => 260,
-			setWidth: () => { },
+			setWidth: () => {},
 			isEditorAreaVisible: () => true,
 			isEditorVisible: () => true,
 			isAuxiliaryBarVisible: () => true,
-			hideAuxiliaryBar: () => { },
+			hideAuxiliaryBar: () => {},
 			setEditorContentInsets: px => insets.push(px),
-			getTabsHeight: () => 35,
+			getTabsHeight: () => 35
 		};
 		const controller = new DockedAuxiliaryBarController(editorContainer, auxiliaryBarPart, host);
 
 		controller.layout();
 
 		const sash = Reflect.get(controller, '_sash') as { state: SashState } | undefined;
-		assert.deepStrictEqual({
-			insets,
-			layouts,
-			style: {
-				width: auxiliaryBarContainer.style.width,
-				height: auxiliaryBarContainer.style.height,
+		assert.deepStrictEqual(
+			{
+				insets,
+				layouts,
+				style: {
+					width: auxiliaryBarContainer.style.width,
+					height: auxiliaryBarContainer.style.height
+				},
+				sashState: sash?.state
 			},
-			sashState: sash?.state,
-		}, {
-			insets: [260],
-			layouts: [{ width: 260, height: 565, top: 35, left: 540 }],
-			style: {
-				width: '260px',
-				height: '565px',
-			},
-			sashState: SashState.Enabled,
-		});
+			{
+				insets: [260],
+				layouts: [{ width: 260, height: 565, top: 35, left: 540 }],
+				style: {
+					width: '260px',
+					height: '565px'
+				},
+				sashState: SashState.Enabled
+			}
+		);
 
 		controller.dispose();
 	});
@@ -3983,24 +4735,26 @@ suite('Sessions - Workbench', () => {
 			left: 0,
 			x: 0,
 			y: 0,
-			toJSON: () => undefined,
+			toJSON: () => undefined
 		});
 
 		const auxiliaryBarPart = {
 			getContainer: () => auxiliaryBarContainer,
-			layout: (auxiliaryBarWidth: number) => layouts.push({ editorWidth: editorWidth - auxiliaryBarWidth, auxiliaryBarWidth }),
+			layout: (auxiliaryBarWidth: number) => layouts.push({ editorWidth: editorWidth - auxiliaryBarWidth, auxiliaryBarWidth })
 		} as unknown as Part;
 		const host: IDockedAuxiliaryBarHost = {
 			getPosition: () => 'right',
-			getHeight: () => 240, setHeight: () => { }, getEditorContentTop: () => 65,
+			getHeight: () => 240,
+			setHeight: () => {},
+			getEditorContentTop: () => 65,
 			getWidth: () => 820,
-			setWidth: () => { },
+			setWidth: () => {},
 			isEditorAreaVisible: () => true,
 			isEditorVisible: () => true,
 			isAuxiliaryBarVisible: () => true,
-			hideAuxiliaryBar: () => { },
-			setEditorContentInsets: () => { },
-			getTabsHeight: () => 35,
+			hideAuxiliaryBar: () => {},
+			setEditorContentInsets: () => {},
+			getTabsHeight: () => 35
 		};
 		const controller = new DockedAuxiliaryBarController(editorContainer, auxiliaryBarPart, host);
 
@@ -4014,22 +4768,25 @@ suite('Sessions - Workbench', () => {
 			{ editorWidth: 500, auxiliaryBarWidth: 400 },
 			{ editorWidth: 900, auxiliaryBarWidth: 400 },
 			{ editorWidth: 1000, auxiliaryBarWidth: 400 },
-			{ editorWidth: 1000, auxiliaryBarWidth: 500 },
+			{ editorWidth: 1000, auxiliaryBarWidth: 500 }
 		]);
 
 		controller.dispose();
 	});
 
 	test('keeps the docked detail at its minimum width while editor content yields', () => {
-		assert.deepStrictEqual({
-			comfortable: DockedAuxiliaryBarController.getEffectiveWidth(300, 800),
-			constrained: DockedAuxiliaryBarController.getEffectiveWidth(300, 500),
-			containerBelowMinimum: DockedAuxiliaryBarController.getEffectiveWidth(300, 180),
-		}, {
-			comfortable: 300,
-			constrained: DockedAuxiliaryBarController.MIN_WIDTH,
-			containerBelowMinimum: 180,
-		});
+		assert.deepStrictEqual(
+			{
+				comfortable: DockedAuxiliaryBarController.getEffectiveWidth(300, 800),
+				constrained: DockedAuxiliaryBarController.getEffectiveWidth(300, 500),
+				containerBelowMinimum: DockedAuxiliaryBarController.getEffectiveWidth(300, 180)
+			},
+			{
+				comfortable: 300,
+				constrained: DockedAuxiliaryBarController.MIN_WIDTH,
+				containerBelowMinimum: 180
+			}
+		);
 	});
 
 	test('hides the docked detail panel when its sash collapses to zero width', () => {
@@ -4049,24 +4806,26 @@ suite('Sessions - Workbench', () => {
 			left: 0,
 			x: 0,
 			y: 0,
-			toJSON: () => undefined,
+			toJSON: () => undefined
 		});
 
 		const auxiliaryBarPart = {
 			getContainer: () => auxiliaryBarContainer,
-			layout: () => { },
+			layout: () => {}
 		} as unknown as Part;
 		const host: IDockedAuxiliaryBarHost = {
 			getPosition: () => 'right',
-			getHeight: () => 240, setHeight: () => { }, getEditorContentTop: () => 65,
+			getHeight: () => 240,
+			setHeight: () => {},
+			getEditorContentTop: () => 65,
 			getWidth: () => 260,
 			setWidth: width => persistedWidths.push(width),
 			isEditorAreaVisible: () => true,
 			isEditorVisible: () => true,
 			isAuxiliaryBarVisible: () => true,
 			hideAuxiliaryBar: () => hideCount++,
-			setEditorContentInsets: () => { },
-			getTabsHeight: () => 35,
+			setEditorContentInsets: () => {},
+			getTabsHeight: () => 35
 		};
 		const controller = new DockedAuxiliaryBarController(editorContainer, auxiliaryBarPart, host);
 
@@ -4087,7 +4846,11 @@ suite('Sessions - Workbench', () => {
 	test('docked last editor close is delegated to the lifecycle strategy', () => {
 		const editorHiddenCalls: { hidden: boolean; suppression: number }[] = [];
 		const auxHiddenCalls: { hidden: boolean; suppression: number }[] = [];
-		const host = createHost({ single: true, partVisibility: { editor: true, auxiliaryBar: true }, editorGroupService: { mainPart: { groups: [{ isEmpty: true }] } } });
+		const host = createHost({
+			single: true,
+			partVisibility: { editor: true, auxiliaryBar: true },
+			editorGroupService: { mainPart: { groups: [{ isEmpty: true }] } }
+		});
 		host.setEditorHidden = hidden => {
 			editorHiddenCalls.push({ hidden, suppression: host._editorPartAutoVisibilitySuppressionCount });
 			host.partVisibility.editor = !hidden;
@@ -4099,30 +4862,37 @@ suite('Sessions - Workbench', () => {
 
 		handleDidCloseEditor.call(host);
 
-		assert.deepStrictEqual({
-			editorHiddenCalls,
-			auxHiddenCalls,
-			visibility: host.partVisibility,
-			suppression: host._editorPartAutoVisibilitySuppressionCount,
-		}, {
-			editorHiddenCalls: [],
-			auxHiddenCalls: [],
-			visibility: {
-				sidebar: true,
-				auxiliaryBar: true,
-				editor: true,
-				panel: false,
-				sessions: true,
-				customViewGrid: false,
+		assert.deepStrictEqual(
+			{
+				editorHiddenCalls,
+				auxHiddenCalls,
+				visibility: host.partVisibility,
+				suppression: host._editorPartAutoVisibilitySuppressionCount
 			},
-			suppression: 0,
-		});
+			{
+				editorHiddenCalls: [],
+				auxHiddenCalls: [],
+				visibility: {
+					sidebar: true,
+					auxiliaryBar: true,
+					editor: true,
+					panel: false,
+					sessions: true,
+					customViewGrid: false
+				},
+				suppression: 0
+			}
+		);
 	});
 
 	test('docked last editor close leaves a detail-only composition to the lifecycle strategy', () => {
 		const editorHiddenCalls: boolean[] = [];
 		const auxHiddenCalls: { hidden: boolean; suppression: number }[] = [];
-		const host = createHost({ single: true, partVisibility: { editor: false, auxiliaryBar: true }, editorGroupService: { mainPart: { groups: [{ isEmpty: true }] } } });
+		const host = createHost({
+			single: true,
+			partVisibility: { editor: false, auxiliaryBar: true },
+			editorGroupService: { mainPart: { groups: [{ isEmpty: true }] } }
+		});
 		host.setEditorHidden = hidden => {
 			editorHiddenCalls.push(hidden);
 			host.partVisibility.editor = !hidden;
@@ -4134,17 +4904,20 @@ suite('Sessions - Workbench', () => {
 
 		handleDidCloseEditor.call(host);
 
-		assert.deepStrictEqual({
-			editorHiddenCalls,
-			auxHiddenCalls,
-			editorVisible: host.partVisibility.editor,
-			auxiliaryBarVisible: host.partVisibility.auxiliaryBar,
-		}, {
-			editorHiddenCalls: [],
-			auxHiddenCalls: [],
-			editorVisible: false,
-			auxiliaryBarVisible: true,
-		});
+		assert.deepStrictEqual(
+			{
+				editorHiddenCalls,
+				auxHiddenCalls,
+				editorVisible: host.partVisibility.editor,
+				auxiliaryBarVisible: host.partVisibility.auxiliaryBar
+			},
+			{
+				editorHiddenCalls: [],
+				auxHiddenCalls: [],
+				editorVisible: false,
+				auxiliaryBarVisible: true
+			}
+		);
 	});
 
 	// --- Attached editor maximized state -----------------------------------
@@ -4166,14 +4939,14 @@ suite('Sessions - Workbench', () => {
 		return {
 			partVisibility: { sidebar: true, auxiliaryBar: true, editor: true, panel: false, sessions: true },
 			layoutPolicy: { viewportClass: { get: () => 'desktop' } },
-			storageService: { store: () => { } },
+			storageService: { store: () => {} },
 			agentWorkbenchLayout: AgentWorkbenchLayout.Mobile,
 			_loadPartVisibility: () => ({}),
 			_editorPartAutoVisibilitySuppressionCount: 0,
 			_editorMaximized: false,
 			_restoreAttachedEditorMaximizedOnShow: false,
-			setEditorMaximized: () => { },
-			_savePartVisibility: () => { },
+			setEditorMaximized: () => {},
+			_savePartVisibility: () => {}
 		};
 	}
 
@@ -4228,22 +5001,31 @@ suite('Sessions - Workbench', () => {
 	// --- Docked auxiliary bar visibility -----------------------------------
 
 	test('docked auxiliary bar takes its toggle width from the editor area', () => {
-		const host = createHost({ single: true, sessionsWidth: 720, editorWidth: 640, dockedWidth: 280, partVisibility: { editor: true, auxiliaryBar: false } });
+		const host = createHost({
+			single: true,
+			sessionsWidth: 720,
+			editorWidth: 640,
+			dockedWidth: 280,
+			partVisibility: { editor: true, auxiliaryBar: false }
+		});
 
 		setAuxiliaryBarHidden.call(host, false);
 		setAuxiliaryBarHidden.call(host, true);
 
-		assert.deepStrictEqual({
-			auxiliaryBarVisible: host.partVisibility.auxiliaryBar,
-			sessionsWidth: host.workbenchGrid.getViewSize(host.sessionsPartView).width,
-			editorWidth: host.workbenchGrid.getViewSize(host.editorPartView).width,
-			resizes: host.resizes,
-		}, {
-			auxiliaryBarVisible: false,
-			sessionsWidth: 720,
-			editorWidth: 640,
-			resizes: [],
-		});
+		assert.deepStrictEqual(
+			{
+				auxiliaryBarVisible: host.partVisibility.auxiliaryBar,
+				sessionsWidth: host.workbenchGrid.getViewSize(host.sessionsPartView).width,
+				editorWidth: host.workbenchGrid.getViewSize(host.editorPartView).width,
+				resizes: host.resizes
+			},
+			{
+				auxiliaryBarVisible: false,
+				sessionsWidth: 720,
+				editorWidth: 640,
+				resizes: []
+			}
+		);
 	});
 
 	test('docked auxiliary bar leaves a wide editor node unchanged when toggled', () => {
@@ -4291,17 +5073,20 @@ suite('Sessions - Workbench', () => {
 
 		setAuxiliaryBarHidden.call(host, true);
 
-		assert.deepStrictEqual({
-			editorHiddenCalls,
-			editorVisible: host.partVisibility.editor,
-			auxiliaryBarVisible: host.partVisibility.auxiliaryBar,
-			gridVisible: host.visibilityChanges,
-		}, {
-			editorHiddenCalls: [false],
-			editorVisible: true,
-			auxiliaryBarVisible: false,
-			gridVisible: [true],
-		});
+		assert.deepStrictEqual(
+			{
+				editorHiddenCalls,
+				editorVisible: host.partVisibility.editor,
+				auxiliaryBarVisible: host.partVisibility.auxiliaryBar,
+				gridVisible: host.visibilityChanges
+			},
+			{
+				editorHiddenCalls: [false],
+				editorVisible: true,
+				auxiliaryBarVisible: false,
+				gridVisible: [true]
+			}
+		);
 	});
 
 	test('docked auxiliary bar hide does not reveal editor while side pane toggle is suppressed', () => {
@@ -4314,17 +5099,20 @@ suite('Sessions - Workbench', () => {
 
 		setAuxiliaryBarHidden.call(host, true);
 
-		assert.deepStrictEqual({
-			editorHiddenCalls,
-			editorVisible: host.partVisibility.editor,
-			auxiliaryBarVisible: host.partVisibility.auxiliaryBar,
-			gridVisible: host.visibilityChanges,
-		}, {
-			editorHiddenCalls: [],
-			editorVisible: false,
-			auxiliaryBarVisible: false,
-			gridVisible: [false],
-		});
+		assert.deepStrictEqual(
+			{
+				editorHiddenCalls,
+				editorVisible: host.partVisibility.editor,
+				auxiliaryBarVisible: host.partVisibility.auxiliaryBar,
+				gridVisible: host.visibilityChanges
+			},
+			{
+				editorHiddenCalls: [],
+				editorVisible: false,
+				auxiliaryBarVisible: false,
+				gridVisible: [false]
+			}
+		);
 	});
 
 	test('docked auxiliary bar show does not force-open an empty (gated-off) container', () => {
@@ -4337,10 +5125,12 @@ suite('Sessions - Workbench', () => {
 			viewDescriptorService: {
 				getDefaultViewContainer: () => ({ id: 'empty.container' }),
 				getViewContainerById: () => ({ hideIfEmpty: true }),
-				getViewContainerModel: () => ({ activeViewDescriptors: [] }),
-			},
+				getViewContainerModel: () => ({ activeViewDescriptors: [] })
+			}
 		});
-		(host as unknown as { paneCompositeService: { openPaneComposite(id: string): void } }).paneCompositeService.openPaneComposite = (id: string) => { openedContainers.push(id); };
+		(host as unknown as { paneCompositeService: { openPaneComposite(id: string): void } }).paneCompositeService.openPaneComposite = (id: string) => {
+			openedContainers.push(id);
+		};
 
 		setAuxiliaryBarHidden.call(host, false);
 
@@ -4357,10 +5147,12 @@ suite('Sessions - Workbench', () => {
 			viewDescriptorService: {
 				getDefaultViewContainer: () => ({ id: 'active.container' }),
 				getViewContainerById: () => ({ hideIfEmpty: true }),
-				getViewContainerModel: () => ({ activeViewDescriptors: [{}] }),
-			},
+				getViewContainerModel: () => ({ activeViewDescriptors: [{}] })
+			}
 		});
-		(host as unknown as { paneCompositeService: { openPaneComposite(id: string): void } }).paneCompositeService.openPaneComposite = (id: string) => { openedContainers.push(id); };
+		(host as unknown as { paneCompositeService: { openPaneComposite(id: string): void } }).paneCompositeService.openPaneComposite = (id: string) => {
+			openedContainers.push(id);
+		};
 
 		setAuxiliaryBarHidden.call(host, false);
 
@@ -4397,15 +5189,25 @@ suite('Sessions - Workbench', () => {
 			editorPartView,
 			workbenchGrid: {
 				getViewSize: () => editorSize,
-				resizeView: (_view, size) => { resizes.push(size); editorSize = size; },
+				resizeView: (_view, size) => {
+					resizes.push(size);
+					editorSize = size;
+				}
 			},
 			_editorMaximized: false,
-			_onDidChangeEditorMaximized: { fire: () => { } },
-			_layoutSidePane: () => { },
-			setEditorHidden: () => { },
-			setSideBarHidden: hidden => { harness.partVisibility.sidebar = !hidden; },
-			setSessionsHidden: hidden => { harness.partVisibility.sessions = !hidden; },
-			setAuxiliaryBarHidden: hidden => { auxiliaryBarHiddenCalls.push(hidden); harness.partVisibility.auxiliaryBar = !hidden; },
+			_onDidChangeEditorMaximized: { fire: () => {} },
+			_layoutSidePane: () => {},
+			setEditorHidden: () => {},
+			setSideBarHidden: hidden => {
+				harness.partVisibility.sidebar = !hidden;
+			},
+			setSessionsHidden: hidden => {
+				harness.partVisibility.sessions = !hidden;
+			},
+			setAuxiliaryBarHidden: hidden => {
+				auxiliaryBarHiddenCalls.push(hidden);
+				harness.partVisibility.auxiliaryBar = !hidden;
+			}
 		};
 
 		setEditorMaximized.call(harness, true);
@@ -4417,19 +5219,22 @@ suite('Sessions - Workbench', () => {
 
 		setEditorMaximized.call(harness, false);
 
-		assert.deepStrictEqual({
-			auxiliaryBarHiddenCalls,
-			resizes,
-			auxiliaryBarVisible: harness.partVisibility.auxiliaryBar,
-			sidebarVisible: harness.partVisibility.sidebar,
-			sessionsVisible: harness.partVisibility.sessions,
-		}, {
-			auxiliaryBarHiddenCalls: [true],
-			resizes: [{ width: 700, height: 800 }],
-			auxiliaryBarVisible: false,
-			sidebarVisible: true,
-			sessionsVisible: true,
-		});
+		assert.deepStrictEqual(
+			{
+				auxiliaryBarHiddenCalls,
+				resizes,
+				auxiliaryBarVisible: harness.partVisibility.auxiliaryBar,
+				sidebarVisible: harness.partVisibility.sidebar,
+				sessionsVisible: harness.partVisibility.sessions
+			},
+			{
+				auxiliaryBarHiddenCalls: [true],
+				resizes: [{ width: 700, height: 800 }],
+				auxiliaryBarVisible: false,
+				sidebarVisible: true,
+				sessionsVisible: true
+			}
+		);
 	});
 
 	// --- Panel visibility ---------------------------------------------------
@@ -4437,15 +5242,18 @@ suite('Sessions - Workbench', () => {
 	test('restores only supported desktop panel alignment', () => {
 		const storageService = (value: string | undefined) => ({ get: () => value });
 
-		assert.deepStrictEqual({
-			desktopCenter: loadPanelAlignment.call({ agentWorkbenchLayout: AgentWorkbenchLayout.Desktop }, storageService('center')),
-			desktopUnsupported: loadPanelAlignment.call({ agentWorkbenchLayout: AgentWorkbenchLayout.Desktop }, storageService('left')),
-			mobileCenter: loadPanelAlignment.call({ agentWorkbenchLayout: AgentWorkbenchLayout.Mobile }, storageService('center')),
-		}, {
-			desktopCenter: 'center',
-			desktopUnsupported: 'justify',
-			mobileCenter: 'justify',
-		});
+		assert.deepStrictEqual(
+			{
+				desktopCenter: loadPanelAlignment.call({ agentWorkbenchLayout: AgentWorkbenchLayout.Desktop }, storageService('center')),
+				desktopUnsupported: loadPanelAlignment.call({ agentWorkbenchLayout: AgentWorkbenchLayout.Desktop }, storageService('left')),
+				mobileCenter: loadPanelAlignment.call({ agentWorkbenchLayout: AgentWorkbenchLayout.Mobile }, storageService('center'))
+			},
+			{
+				desktopCenter: 'center',
+				desktopUnsupported: 'justify',
+				mobileCenter: 'justify'
+			}
+		);
 	});
 
 	test('switches and persists desktop panel alignment without changing sizes', () => {
@@ -4468,7 +5276,7 @@ suite('Sessions - Workbench', () => {
 			[panelPartView, 'panel'],
 			[editorPartView, 'editor'],
 			[sessionsPartView, 'sessions'],
-			[customViewGridPartView, 'customViewGrid'],
+			[customViewGridPartView, 'customViewGrid']
 		]);
 		const host: IPanelAlignmentTestHarness = {
 			isEditorPaneVisible: () => true,
@@ -4483,7 +5291,7 @@ suite('Sessions - Workbench', () => {
 			workbenchGrid: {
 				isViewVisible: () => true,
 				isViewMaximized: () => panelMaximized,
-				getViewSize: view => view === panelPartView ? { width: 1200, height: 320 } : { width: 640, height: 800 },
+				getViewSize: view => (view === panelPartView ? { width: 1200, height: 320 } : { width: 640, height: 800 }),
 				getViewCachedVisibleSize: () => undefined,
 				moveView: (view, size, referenceView, direction) => {
 					editorDimensionOverrides.push(host._maximumEditorDimensionsOverride);
@@ -4491,7 +5299,7 @@ suite('Sessions - Workbench', () => {
 						view: viewNames.get(view)!,
 						size,
 						reference: viewNames.get(referenceView)!,
-						direction,
+						direction
 					});
 				},
 				resizeView: (view, size) => {
@@ -4501,7 +5309,7 @@ suite('Sessions - Workbench', () => {
 				exitMaximizedView: () => {
 					maximizedExitSuspensionStates.push(editorResizeSyncSuspended);
 					panelMaximized = false;
-				},
+				}
 			},
 			mainContainer: { classList: { toggle: (name, force) => classToggles.push({ name, force }) } },
 			getMaximumEditorDimensions: () => ({ width: 1200, height: 500 }),
@@ -4517,7 +5325,7 @@ suite('Sessions - Workbench', () => {
 			},
 			_layoutGrid: () => layoutCount++,
 			hasFocus: part => part === Parts.PANEL_PART,
-			focusPart: part => focusedParts.push(part),
+			focusPart: part => focusedParts.push(part)
 		};
 		Object.setPrototypeOf(host, Workbench.prototype);
 
@@ -4527,71 +5335,83 @@ suite('Sessions - Workbench', () => {
 		setPanelAlignment.call(host, 'justify');
 		setPanelAlignment.call(host, 'left');
 
-		assert.deepStrictEqual({
-			alignment: host._panelAlignment,
-			moves,
-			resizes,
-			stores,
-			events,
-			classToggles,
-			focusedParts,
-			editorDimensionOverrides,
-			maximizedExitSuspensionStates,
-			layoutCount,
-		}, {
-			alignment: 'justify',
-			moves: [
-				{ view: 'panel', size: 320, reference: 'sessions', direction: Direction.Down },
-				{ view: 'editor', size: 720, reference: 'sessions', direction: Direction.Right },
-				{ view: 'customViewGrid', size: 640, reference: 'editor', direction: Direction.Right },
-			],
-			resizes: [
-				{ view: 'sessions', size: { width: 640, height: 800 } },
-				{ view: 'editor', size: { width: 720, height: 800 } },
-			],
-			stores: [
-				{ key: 'workbench.sessions.panelAlignment', value: 'center', scope: StorageScope.PROFILE, target: StorageTarget.USER },
-				{ key: 'workbench.sessions.panelAlignment', value: 'justify', scope: StorageScope.PROFILE, target: StorageTarget.USER },
-			],
-			events: ['center', 'justify'],
-			classToggles: [
-				{ name: 'panel-alignment-justify', force: false },
-				{ name: 'panel-alignment-center', force: true },
-				{ name: 'panel-alignment-center', force: false },
-				{ name: 'panel-alignment-justify', force: true },
-			],
-			focusedParts: [Parts.PANEL_PART, Parts.PANEL_PART],
-			editorDimensionOverrides: [
-				{ width: 1200, height: 500 },
-				{ width: 1200, height: 500 },
-				{ width: 1200, height: 500 },
-				{ width: 1200, height: 500 },
-				{ width: 1200, height: 500 },
-			],
-			maximizedExitSuspensionStates: [true],
-			layoutCount: 2,
-		});
+		assert.deepStrictEqual(
+			{
+				alignment: host._panelAlignment,
+				moves,
+				resizes,
+				stores,
+				events,
+				classToggles,
+				focusedParts,
+				editorDimensionOverrides,
+				maximizedExitSuspensionStates,
+				layoutCount
+			},
+			{
+				alignment: 'justify',
+				moves: [
+					{ view: 'panel', size: 320, reference: 'sessions', direction: Direction.Down },
+					{ view: 'editor', size: 720, reference: 'sessions', direction: Direction.Right },
+					{ view: 'customViewGrid', size: 640, reference: 'editor', direction: Direction.Right }
+				],
+				resizes: [
+					{ view: 'sessions', size: { width: 640, height: 800 } },
+					{ view: 'editor', size: { width: 720, height: 800 } }
+				],
+				stores: [
+					{ key: 'workbench.sessions.panelAlignment', value: 'center', scope: StorageScope.PROFILE, target: StorageTarget.USER },
+					{ key: 'workbench.sessions.panelAlignment', value: 'justify', scope: StorageScope.PROFILE, target: StorageTarget.USER }
+				],
+				events: ['center', 'justify'],
+				classToggles: [
+					{ name: 'panel-alignment-justify', force: false },
+					{ name: 'panel-alignment-center', force: true },
+					{ name: 'panel-alignment-center', force: false },
+					{ name: 'panel-alignment-justify', force: true }
+				],
+				focusedParts: [Parts.PANEL_PART, Parts.PANEL_PART],
+				editorDimensionOverrides: [
+					{ width: 1200, height: 500 },
+					{ width: 1200, height: 500 },
+					{ width: 1200, height: 500 },
+					{ width: 1200, height: 500 },
+					{ width: 1200, height: 500 }
+				],
+				maximizedExitSuspensionStates: [true],
+				layoutCount: 2
+			}
+		);
 	});
 
 	test('answers whether the side pane shows while the panel aligns, as the grid moves the editor beside the Sessions Part', () => {
 		const store = new DisposableStore();
 		try {
-			const host = createHost({ single: true, partVisibility: { sidebar: true, editor: true, auxiliaryBar: false, panel: true } }) as IGridDescriptorTestHarness & { _panelAlignment: PanelAlignment };
+			const host = createHost({
+				single: true,
+				partVisibility: { sidebar: true, editor: true, auxiliaryBar: false, panel: true }
+			}) as IGridDescriptorTestHarness & { _panelAlignment: PanelAlignment };
 			host._panelAlignment = 'justify';
 			host._savedPartSizes = { editor: 500 };
 			host.layoutPolicy = {
 				getPartSizes: () => ({ sideBarSize: 280, auxiliaryBarSize: 340, panelSize: 300 }),
-				viewportClass: { get: () => 'desktop' },
+				viewportClass: { get: () => 'desktop' }
 			};
 			host.titleBarPartView = { minimumHeight: 30 };
 			const views = new Map<Parts, TestPartView>();
-			const grid = store.add(SerializableGrid.deserialize<ISerializableView>(createDesktopGridDescriptor.call(host, 1200, 800), {
-				fromJSON: ({ type }: { type: Parts }) => {
-					const view = store.add(new TestPartView(type));
-					views.set(type, view);
-					return view;
-				},
-			}, { proportionalLayout: false }));
+			const grid = store.add(
+				SerializableGrid.deserialize<ISerializableView>(
+					createDesktopGridDescriptor.call(host, 1200, 800),
+					{
+						fromJSON: ({ type }: { type: Parts }) => {
+							const view = store.add(new TestPartView(type));
+							views.set(type, view);
+							return view;
+						}
+					},
+					{ proportionalLayout: false }
+				)
+			);
 			grid.layout(1200, 800);
 			const view = (part: Parts) => views.get(part)!;
 			let moving = false;
@@ -4620,30 +5440,32 @@ suite('Sessions - Workbench', () => {
 						}
 					},
 					resizeView: (candidate: ISerializableView, size: IViewSize) => grid.resizeView(candidate, size),
-					exitMaximizedView: () => grid.exitMaximizedView(),
+					exitMaximizedView: () => grid.exitMaximizedView()
 				},
-				mainContainer: { classList: { toggle: () => { } } },
+				mainContainer: { classList: { toggle: () => {} } },
 				getMaximumEditorDimensions: () => ({ width: 1200, height: 500 }),
-				storageService: { store: () => { } },
-				_onDidChangePanelAlignment: { fire: () => { } },
+				storageService: { store: () => {} },
+				_onDidChangePanelAlignment: { fire: () => {} },
 				_runWithEditorResizeSyncSuspended: (fn: () => void) => fn(),
 				_layoutGrid: () => grid.layout(1200, 800),
 				hasFocus: () => false,
-				focusPart: () => { },
+				focusPart: () => {}
 			};
 			Object.setPrototypeOf(alignmentHost, DesktopWorkbench.prototype);
 			// As the Sessions Part does as the grid lays it out, also halfway through a move: it reads whether the side pane shows.
 			let aligning: PanelAlignment | undefined;
 			const answers: string[] = [];
-			store.add(view(Parts.SESSIONS_PART).onDidLayout(() => {
-				if (moving) {
-					try {
-						answers.push(`${aligning}: ${isDesktopEditorPaneVisible.call(alignmentHost as never)}`);
-					} catch (error) {
-						answers.push(`${aligning}: ${error instanceof Error ? error.message : error}`);
+			store.add(
+				view(Parts.SESSIONS_PART).onDidLayout(() => {
+					if (moving) {
+						try {
+							answers.push(`${aligning}: ${isDesktopEditorPaneVisible.call(alignmentHost as never)}`);
+						} catch (error) {
+							answers.push(`${aligning}: ${error instanceof Error ? error.message : error}`);
+						}
 					}
-				}
-			}));
+				})
+			);
 
 			const alignments: PanelAlignment[] = [];
 			for (const alignment of ['center', 'justify', 'center', 'justify'] as PanelAlignment[]) {
@@ -4652,12 +5474,15 @@ suite('Sessions - Workbench', () => {
 				alignments.push(alignmentHost._panelAlignment);
 			}
 
-			assert.deepStrictEqual({ alignments, answers: [...new Set(answers)], editorVisible: grid.isViewVisible(view(Parts.EDITOR_PART)) }, {
-				alignments: ['center', 'justify', 'center', 'justify'],
-				// What showed as the move started, never an error.
-				answers: ['center: true', 'justify: true'],
-				editorVisible: true,
-			});
+			assert.deepStrictEqual(
+				{ alignments, answers: [...new Set(answers)], editorVisible: grid.isViewVisible(view(Parts.EDITOR_PART)) },
+				{
+					alignments: ['center', 'justify', 'center', 'justify'],
+					// What showed as the move started, never an error.
+					answers: ['center: true', 'justify: true'],
+					editorVisible: true
+				}
+			);
 		} finally {
 			store.dispose();
 		}
@@ -4666,7 +5491,7 @@ suite('Sessions - Workbench', () => {
 	test('keeps editor resize sync suspended while restoring detail-only panel maximization', () => {
 		const host = createHost({
 			single: true,
-			partVisibility: { editor: false, auxiliaryBar: true, panel: true },
+			partVisibility: { editor: false, auxiliaryBar: true, panel: true }
 		}) as ITestWorkbench & IPanelAlignmentTestHarness;
 		let panelMaximized = true;
 		let editorDetached = false;
@@ -4700,7 +5525,7 @@ suite('Sessions - Workbench', () => {
 			isViewMaximized: view => view === host.panelPartView && panelMaximized,
 			getViewSize,
 			getViewCachedVisibleSize: () => undefined,
-			setViewVisible: () => { },
+			setViewVisible: () => {},
 			moveView: () => fireGridChangeWhileEditorIsDetached(),
 			resizeView: () => {
 				gridChangeSuspensionStates.push(host._syncingEditorVisibility);
@@ -4710,65 +5535,76 @@ suite('Sessions - Workbench', () => {
 				panelMaximized = false;
 				detailVisibilityCallbacks.push(true);
 				onEditorPartGridVisibilityChange.call(host, true);
-			},
+			}
 		};
 		host.getMaximumEditorDimensions = () => ({ width: 1200, height: 500 });
-		host.storageService = { store: () => { } };
-		host._onDidChangePanelAlignment = { fire: () => { } };
-		host._layoutGrid = () => { };
+		host.storageService = { store: () => {} };
+		host._onDidChangePanelAlignment = { fire: () => {} };
+		host._layoutGrid = () => {};
 
 		detailVisibilityCallbacks.push(false);
 		onEditorPartGridVisibilityChange.call(host, false);
 		setPanelAlignment.call(host, 'justify');
 
-		assert.deepStrictEqual({
-			alignment: host._panelAlignment,
-			auxiliaryBarVisible: host.partVisibility.auxiliaryBar,
-			detailVisibilityCallbacks,
-			gridChangeSuspensionStates,
-			panelMaximized,
-		}, {
-			alignment: 'justify',
-			auxiliaryBarVisible: true,
-			detailVisibilityCallbacks: [false, true],
-			gridChangeSuspensionStates: [true, true, true, true, true],
-			panelMaximized: false,
-		});
+		assert.deepStrictEqual(
+			{
+				alignment: host._panelAlignment,
+				auxiliaryBarVisible: host.partVisibility.auxiliaryBar,
+				detailVisibilityCallbacks,
+				gridChangeSuspensionStates,
+				panelMaximized
+			},
+			{
+				alignment: 'justify',
+				auxiliaryBarVisible: true,
+				detailVisibilityCallbacks: [false, true],
+				gridChangeSuspensionStates: [true, true, true, true, true],
+				panelMaximized: false
+			}
+		);
 	});
 
 	test('marks the Sessions and side-pane divider in initial and reparented grid DOM', () => {
 		const localStore = new DisposableStore();
 		const root = append(mainWindow.document.body, $('.monaco-workbench.agent-sessions-workbench.panel-alignment-center'));
-		store.add(toDisposable(() => {
-			root.remove();
-			localStore.dispose();
-		}));
+		store.add(
+			toDisposable(() => {
+				root.remove();
+				localStore.dispose();
+			})
+		);
 		const descriptorHost = createHost({
 			single: true,
 			windowWidth: 1200,
-			partVisibility: { sidebar: true, editor: true, auxiliaryBar: true, panel: true },
+			partVisibility: { sidebar: true, editor: true, auxiliaryBar: true, panel: true }
 		}) as IGridDescriptorTestHarness;
 		descriptorHost._panelAlignment = 'center';
 		descriptorHost.layoutPolicy = {
 			getPartSizes: () => ({ sideBarSize: 280, auxiliaryBarSize: 340, panelSize: 300 }),
-			viewportClass: { get: () => 'desktop' },
+			viewportClass: { get: () => 'desktop' }
 		};
 		descriptorHost.titleBarPartView = { minimumHeight: 30 };
 
 		const views = new Map<Parts, TestPartView>();
-		const grid = localStore.add(SerializableGrid.deserialize(createDesktopGridDescriptor.call(descriptorHost, 1200, 800), {
-			fromJSON: ({ type }: { type: Parts }) => {
-				const view = localStore.add(new TestPartView(type));
-				view.element.classList.add('part');
-				if (type === Parts.SESSIONS_PART) {
-					view.element.classList.add('sessionspart');
-				} else if (type === Parts.EDITOR_PART) {
-					view.element.classList.add('editor');
-				}
-				views.set(type, view);
-				return view;
-			},
-		}, { proportionalLayout: false }));
+		const grid = localStore.add(
+			SerializableGrid.deserialize(
+				createDesktopGridDescriptor.call(descriptorHost, 1200, 800),
+				{
+					fromJSON: ({ type }: { type: Parts }) => {
+						const view = localStore.add(new TestPartView(type));
+						view.element.classList.add('part');
+						if (type === Parts.SESSIONS_PART) {
+							view.element.classList.add('sessionspart');
+						} else if (type === Parts.EDITOR_PART) {
+							view.element.classList.add('editor');
+						}
+						views.set(type, view);
+						return view;
+					}
+				},
+				{ proportionalLayout: false }
+			)
+		);
 		root.appendChild(grid.element);
 		grid.layout(1200, 800);
 
@@ -4793,7 +5629,7 @@ suite('Sessions - Workbench', () => {
 				dividerCount: grid.element.querySelectorAll('.sessions-side-pane-divider').length,
 				dividerIndex: sashes.indexOf(divider),
 				sessionsIndex: splitViews.findIndex(view => view.contains(sessionsPartView.element)),
-				editorIndex: splitViews.findIndex(view => view.contains(editorPartView.element)),
+				editorIndex: splitViews.findIndex(view => view.contains(editorPartView.element))
 			};
 		};
 
@@ -4822,24 +5658,27 @@ suite('Sessions - Workbench', () => {
 				getViewCachedVisibleSize: view => grid.getViewCachedVisibleSize(getView(view)),
 				moveView: (view, size, referenceView, direction) => grid.moveView(getView(view), size, getView(referenceView), direction),
 				resizeView: (view, size) => grid.resizeView(getView(view), size),
-				exitMaximizedView: () => grid.exitMaximizedView(),
+				exitMaximizedView: () => grid.exitMaximizedView()
 			},
 			mainContainer: root,
 			getMaximumEditorDimensions: () => ({ width: 1200, height: 500 }),
-			storageService: { store: () => { } },
-			_onDidChangePanelAlignment: { fire: () => { } },
+			storageService: { store: () => {} },
+			_onDidChangePanelAlignment: { fire: () => {} },
 			_runWithEditorResizeSyncSuspended: fn => fn(),
 			_layoutGrid: () => grid.layout(1200, 800),
 			hasFocus: () => false,
-			focusPart: () => { },
+			focusPart: () => {}
 		};
 		Object.setPrototypeOf(alignmentHost, Workbench.prototype);
 		setPanelAlignment.call(alignmentHost, 'justify');
 
-		assert.deepStrictEqual({ centered, justified: getDividerPosition() }, {
-			centered: { dividerCount: 1, dividerIndex: 1, sessionsIndex: 1, editorIndex: 2 },
-			justified: { dividerCount: 1, dividerIndex: 0, sessionsIndex: 0, editorIndex: 1 },
-		});
+		assert.deepStrictEqual(
+			{ centered, justified: getDividerPosition() },
+			{
+				centered: { dividerCount: 1, dividerIndex: 1, sessionsIndex: 1, editorIndex: 2 },
+				justified: { dividerCount: 1, dividerIndex: 0, sessionsIndex: 0, editorIndex: 1 }
+			}
+		);
 	});
 
 	test('restores the focused grid descendant after panel alignment reparents it', () => {
@@ -4866,7 +5705,7 @@ suite('Sessions - Workbench', () => {
 				element: root,
 				isViewVisible: () => true,
 				isViewMaximized: () => false,
-				getViewSize: view => view === panelPartView ? { width: 1200, height: 320 } : { width: 640, height: 800 },
+				getViewSize: view => (view === panelPartView ? { width: 1200, height: 320 } : { width: 640, height: 800 }),
 				getViewCachedVisibleSize: () => undefined,
 				moveView: () => {
 					if (!reparented) {
@@ -4875,17 +5714,17 @@ suite('Sessions - Workbench', () => {
 						root.appendChild(sessionsContainer);
 					}
 				},
-				resizeView: () => { },
-				exitMaximizedView: () => { },
+				resizeView: () => {},
+				exitMaximizedView: () => {}
 			},
 			mainContainer: root,
 			getMaximumEditorDimensions: () => ({ width: 1200, height: 500 }),
-			storageService: { store: () => { } },
-			_onDidChangePanelAlignment: { fire: () => { } },
+			storageService: { store: () => {} },
+			_onDidChangePanelAlignment: { fire: () => {} },
 			_runWithEditorResizeSyncSuspended: fn => fn(),
-			_layoutGrid: () => { },
+			_layoutGrid: () => {},
 			hasFocus: part => part === Parts.SESSIONS_PART,
-			focusPart: part => focusedParts.push(part),
+			focusPart: part => focusedParts.push(part)
 		};
 		Object.setPrototypeOf(host, Workbench.prototype);
 
@@ -4893,13 +5732,16 @@ suite('Sessions - Workbench', () => {
 		input.focus();
 		setPanelAlignment.call(host, 'center');
 
-		assert.deepStrictEqual({
-			activeElement: mainWindow.document.activeElement,
-			focusedParts,
-		}, {
-			activeElement: input,
-			focusedParts: [],
-		});
+		assert.deepStrictEqual(
+			{
+				activeElement: mainWindow.document.activeElement,
+				focusedParts
+			},
+			{
+				activeElement: input,
+				focusedParts: []
+			}
+		);
 	});
 
 	test('panel maximization preserves whether the editor node had a restorable width', () => {
@@ -4932,7 +5774,7 @@ suite('Sessions - Workbench', () => {
 				exitMaximizedView: () => {
 					calls.push(`restore:${editorResizeSyncSuspended}`);
 					maximized = false;
-				},
+				}
 			},
 			_runWithEditorResizeSyncSuspended: fn => {
 				editorResizeSyncSuspended = true;
@@ -4942,7 +5784,7 @@ suite('Sessions - Workbench', () => {
 					editorResizeSyncSuspended = false;
 				}
 			},
-			isPanelMaximized: () => maximized,
+			isPanelMaximized: () => maximized
 		};
 
 		toggleMaximizedPanel.call(host);
@@ -4953,19 +5795,22 @@ suite('Sessions - Workbench', () => {
 		toggleMaximizedPanel.call(host);
 		const hiddenEditorState = host._panelMaximizedEditorState;
 
-		assert.deepStrictEqual({
-			calls,
-			resizes,
-			visibleEditorState,
-			restoredEditorState,
-			hiddenEditorState,
-		}, {
-			calls: ['maximize:true', 'restore:true', 'resize:true:true', 'maximize:true'],
-			resizes: [{ width: 578, height: 800 }],
-			visibleEditorState: { width: 578 },
-			restoredEditorState: undefined,
-			hiddenEditorState: { width: undefined },
-		});
+		assert.deepStrictEqual(
+			{
+				calls,
+				resizes,
+				visibleEditorState,
+				restoredEditorState,
+				hiddenEditorState
+			},
+			{
+				calls: ['maximize:true', 'restore:true', 'resize:true:true', 'maximize:true'],
+				resizes: [{ width: 578, height: 800 }],
+				visibleEditorState: { width: 578 },
+				restoredEditorState: undefined,
+				hiddenEditorState: { width: undefined }
+			}
+		);
 	});
 
 	test('forwards panel maximization after the Grid commits its state', () => {
@@ -4982,7 +5827,7 @@ suite('Sessions - Workbench', () => {
 			_fireDidChangePartVisibility: (partId: Parts, visible: boolean) => {
 				notifications.push({ partId, visible, maximized: grid.hasMaximizedView() });
 			},
-			isVisible: () => true,
+			isVisible: () => true
 		};
 		registerGridMaximizationListener.call(host);
 
@@ -4991,29 +5836,38 @@ suite('Sessions - Workbench', () => {
 
 		assert.deepStrictEqual(notifications, [
 			{ partId: Parts.PANEL_PART, visible: true, maximized: true },
-			{ partId: Parts.PANEL_PART, visible: true, maximized: false },
+			{ partId: Parts.PANEL_PART, visible: true, maximized: false }
 		]);
 	});
 
 	test('round trips a detail-only pane and preserves hidden views through panel maximization', () => {
 		const store = new DisposableStore();
 		try {
-			const host = createHost({ single: true, partVisibility: { sidebar: false, editor: false, auxiliaryBar: true, panel: true } }) as IGridDescriptorTestHarness;
+			const host = createHost({
+				single: true,
+				partVisibility: { sidebar: false, editor: false, auxiliaryBar: true, panel: true }
+			}) as IGridDescriptorTestHarness;
 			host.layoutPolicy = {
 				getPartSizes: () => ({ sideBarSize: 280, auxiliaryBarSize: 340, panelSize: 300 }),
-				viewportClass: { get: () => 'desktop' },
+				viewportClass: { get: () => 'desktop' }
 			};
 			host.titleBarPartView = { minimumHeight: 30 };
 
 			const descriptor = createDesktopGridDescriptor.call(host, 1200, 800);
 			const views = new Map<Parts, TestPartView>();
-			const grid = store.add(SerializableGrid.deserialize(descriptor, {
-				fromJSON: ({ type }: { type: Parts }) => {
-					const view = store.add(new TestPartView(type));
-					views.set(type, view);
-					return view;
-				},
-			}, { proportionalLayout: false }));
+			const grid = store.add(
+				SerializableGrid.deserialize(
+					descriptor,
+					{
+						fromJSON: ({ type }: { type: Parts }) => {
+							const view = store.add(new TestPartView(type));
+							views.set(type, view);
+							return view;
+						}
+					},
+					{ proportionalLayout: false }
+				)
+			);
 			grid.layout(1200, 800);
 
 			const getView = (view: object): TestPartView => {
@@ -5039,16 +5893,16 @@ suite('Sessions - Workbench', () => {
 					getViewCachedVisibleSize: view => grid.getViewCachedVisibleSize(getView(view)),
 					moveView: (view, size, referenceView, direction) => grid.moveView(getView(view), size, getView(referenceView), direction),
 					resizeView: (view, size) => grid.resizeView(getView(view), size),
-					exitMaximizedView: () => grid.exitMaximizedView(),
+					exitMaximizedView: () => grid.exitMaximizedView()
 				},
-				mainContainer: { classList: { toggle: () => { } } },
+				mainContainer: { classList: { toggle: () => {} } },
 				getMaximumEditorDimensions: () => ({ width: 1200, height: 500 }),
-				storageService: { store: () => { } },
-				_onDidChangePanelAlignment: { fire: () => { } },
+				storageService: { store: () => {} },
+				_onDidChangePanelAlignment: { fire: () => {} },
 				_runWithEditorResizeSyncSuspended: fn => fn(),
 				_layoutGrid: () => grid.layout(1200, 800),
 				hasFocus: () => false,
-				focusPart: () => { },
+				focusPart: () => {}
 			};
 			Object.setPrototypeOf(alignmentHost, Workbench.prototype);
 
@@ -5058,7 +5912,7 @@ suite('Sessions - Workbench', () => {
 				panelHeight: grid.getViewSize(views.get(Parts.PANEL_PART)!).height,
 				sidebarVisible: grid.isViewVisible(views.get(Parts.SIDEBAR_PART)!),
 				customViewVisible: grid.isViewVisible(views.get(Parts.CUSTOM_VIEW_GRID_PART)!),
-				panelMaximized: grid.isViewMaximized(views.get(Parts.PANEL_PART)!),
+				panelMaximized: grid.isViewMaximized(views.get(Parts.PANEL_PART)!)
 			});
 			const initialDimensions = getDimensions();
 			setPanelAlignment.call(alignmentHost, 'center');
@@ -5072,59 +5926,60 @@ suite('Sessions - Workbench', () => {
 			setPanelAlignment.call(alignmentHost, 'justify');
 			const justifyDimensions = getDimensions();
 
-			assert.deepStrictEqual({
-				center,
-				justify: getPartTopology(grid.serialize().root),
-				dimensions: { initial: initialDimensions, center: centerDimensions, restoredCenter: restoredCenterDimensions, justify: justifyDimensions },
-			}, {
-				center: [
-					Parts.TITLEBAR_PART,
-					[
-						Parts.SIDEBAR_PART,
-						[Parts.SESSIONS_PART, Parts.PANEL_PART],
-						Parts.EDITOR_PART,
-						Parts.CUSTOM_VIEW_GRID_PART,
-					],
-				],
-				justify: [
-					Parts.TITLEBAR_PART,
-					[
-						Parts.SIDEBAR_PART,
-						[
-							[Parts.SESSIONS_PART, Parts.EDITOR_PART, Parts.CUSTOM_VIEW_GRID_PART],
-							Parts.PANEL_PART,
-						],
-					],
-				],
-				dimensions: {
-					initial: { ...initialDimensions },
-					center: { ...initialDimensions },
-					restoredCenter: { ...initialDimensions },
-					justify: { ...initialDimensions },
+			assert.deepStrictEqual(
+				{
+					center,
+					justify: getPartTopology(grid.serialize().root),
+					dimensions: { initial: initialDimensions, center: centerDimensions, restoredCenter: restoredCenterDimensions, justify: justifyDimensions }
 				},
-			});
+				{
+					center: [
+						Parts.TITLEBAR_PART,
+						[Parts.SIDEBAR_PART, [Parts.SESSIONS_PART, Parts.PANEL_PART], Parts.EDITOR_PART, Parts.CUSTOM_VIEW_GRID_PART]
+					],
+					justify: [
+						Parts.TITLEBAR_PART,
+						[Parts.SIDEBAR_PART, [[Parts.SESSIONS_PART, Parts.EDITOR_PART, Parts.CUSTOM_VIEW_GRID_PART], Parts.PANEL_PART]]
+					],
+					dimensions: {
+						initial: { ...initialDimensions },
+						center: { ...initialDimensions },
+						restoredCenter: { ...initialDimensions },
+						justify: { ...initialDimensions }
+					}
+				}
+			);
 		} finally {
 			store.dispose();
 		}
 	});
 
 	test('round trips panel alignment while a custom view covers the sessions and editor', () => {
-		const descriptorHost = createHost({ single: true, partVisibility: { sidebar: true, sessions: false, editor: false, auxiliaryBar: false, panel: true, customViewGrid: true } }) as IGridDescriptorTestHarness;
+		const descriptorHost = createHost({
+			single: true,
+			partVisibility: { sidebar: true, sessions: false, editor: false, auxiliaryBar: false, panel: true, customViewGrid: true }
+		}) as IGridDescriptorTestHarness;
 		descriptorHost._customViewAllowsPanel = true;
 		descriptorHost._customViewPanelVisible = true;
 		descriptorHost.layoutPolicy = {
 			getPartSizes: () => ({ sideBarSize: 280, auxiliaryBarSize: 340, panelSize: 300 }),
-			viewportClass: { get: () => 'desktop' },
+			viewportClass: { get: () => 'desktop' }
 		};
 		descriptorHost.titleBarPartView = { minimumHeight: 30 };
 		const views = new Map<Parts, TestPartView>();
-		const grid = store.add(SerializableGrid.deserialize(createDesktopGridDescriptor.call(descriptorHost, 1200, 800), {
-			fromJSON: ({ type }: { type: Parts }) => {
-				const view = store.add(new TestPartView(type));
-				views.set(type, view);
-				return view;
-			},
-		}, { proportionalLayout: false }));
+		const grid = store.add(
+			SerializableGrid.deserialize(
+				createDesktopGridDescriptor.call(descriptorHost, 1200, 800),
+				{
+					fromJSON: ({ type }: { type: Parts }) => {
+						const view = store.add(new TestPartView(type));
+						views.set(type, view);
+						return view;
+					}
+				},
+				{ proportionalLayout: false }
+			)
+		);
 		grid.layout(1200, 800);
 		const getView = (view: object): TestPartView => {
 			if (!(view instanceof TestPartView)) {
@@ -5150,23 +6005,23 @@ suite('Sessions - Workbench', () => {
 				getViewCachedVisibleSize: view => grid.getViewCachedVisibleSize(getView(view)),
 				moveView: (view, size, referenceView, direction) => grid.moveView(getView(view), size, getView(referenceView), direction),
 				resizeView: (view, size) => grid.resizeView(getView(view), size),
-				exitMaximizedView: () => grid.exitMaximizedView(),
+				exitMaximizedView: () => grid.exitMaximizedView()
 			},
-			mainContainer: { classList: { toggle: () => { } } },
+			mainContainer: { classList: { toggle: () => {} } },
 			getMaximumEditorDimensions: () => ({ width: 1200, height: 500 }),
-			storageService: { store: () => { } },
-			_onDidChangePanelAlignment: { fire: () => { } },
+			storageService: { store: () => {} },
+			_onDidChangePanelAlignment: { fire: () => {} },
 			_runWithEditorResizeSyncSuspended: fn => fn(),
 			_layoutGrid: () => grid.layout(1200, 800),
 			hasFocus: () => false,
-			focusPart: () => { },
+			focusPart: () => {}
 		};
 		Object.setPrototypeOf(host, Workbench.prototype);
 		const snapshot = () => ({
 			topology: getPartTopology(grid.serialize().root),
 			panel: grid.getViewSize(views.get(Parts.PANEL_PART)!),
 			customView: grid.getViewSize(views.get(Parts.CUSTOM_VIEW_GRID_PART)!),
-			sidebar: grid.getViewSize(views.get(Parts.SIDEBAR_PART)!),
+			sidebar: grid.getViewSize(views.get(Parts.SIDEBAR_PART)!)
 		});
 		const initial = snapshot();
 		setPanelAlignment.call(host, 'center');
@@ -5176,7 +6031,12 @@ suite('Sessions - Workbench', () => {
 	});
 
 	test('desktop restores the bottom panel height after navigating through Quick Chat', () => {
-		const desktop = createHost({ single: true, panelHeight: 520, panelHeightOnEditorShow: 77, partVisibility: { panel: true, editor: true, auxiliaryBar: true } });
+		const desktop = createHost({
+			single: true,
+			panelHeight: 520,
+			panelHeightOnEditorShow: 77,
+			partVisibility: { panel: true, editor: true, auxiliaryBar: true }
+		});
 
 		desktop._editorPartAutoVisibilitySuppressionCount = 1;
 		setPanelHidden.call(desktop, true);
@@ -5198,45 +6058,48 @@ suite('Sessions - Workbench', () => {
 
 		applyCustomViewGridVisibility.call(host, descriptor);
 
-		assert.deepStrictEqual({
-			renderedCustomViews: host.renderedCustomViews,
-			customViewGridVisible: isVisible.call(host, Parts.CUSTOM_VIEW_GRID_PART),
-			sessions: isVisible.call(host, Parts.SESSIONS_PART),
-			editor: isVisible.call(host, Parts.EDITOR_PART),
-			auxiliaryBar: isVisible.call(host, Parts.AUXILIARYBAR_PART),
-			panel: isVisible.call(host, Parts.PANEL_PART),
-			sideBar: isVisible.call(host, Parts.SIDEBAR_PART),
-			gridNodes: {
-				customViewGrid: host.gridVisibility.get(host.customViewGridPartView),
-				sessions: host.gridVisibility.get(host.sessionsPartView),
-				editor: host.gridVisibility.get(host.editorPartView),
-				panel: host.gridVisibility.get(host.panelPartView),
+		assert.deepStrictEqual(
+			{
+				renderedCustomViews: host.renderedCustomViews,
+				customViewGridVisible: isVisible.call(host, Parts.CUSTOM_VIEW_GRID_PART),
+				sessions: isVisible.call(host, Parts.SESSIONS_PART),
+				editor: isVisible.call(host, Parts.EDITOR_PART),
+				auxiliaryBar: isVisible.call(host, Parts.AUXILIARYBAR_PART),
+				panel: isVisible.call(host, Parts.PANEL_PART),
+				sideBar: isVisible.call(host, Parts.SIDEBAR_PART),
+				gridNodes: {
+					customViewGrid: host.gridVisibility.get(host.customViewGridPartView),
+					sessions: host.gridVisibility.get(host.sessionsPartView),
+					editor: host.gridVisibility.get(host.editorPartView),
+					panel: host.gridVisibility.get(host.panelPartView)
+				},
+				events: host.events,
+				focusedParts: host.focusedParts
 			},
-			events: host.events,
-			focusedParts: host.focusedParts,
-		}, {
-			renderedCustomViews: [descriptor],
-			customViewGridVisible: true,
-			sessions: false,
-			editor: false,
-			auxiliaryBar: false,
-			panel: false,
-			sideBar: true,
-			gridNodes: {
-				customViewGrid: true,
+			{
+				renderedCustomViews: [descriptor],
+				customViewGridVisible: true,
 				sessions: false,
 				editor: false,
+				auxiliaryBar: false,
 				panel: false,
-			},
-			events: [
-				{ partId: Parts.CUSTOM_VIEW_GRID_PART, visible: true },
-				{ partId: Parts.SESSIONS_PART, visible: false },
-				{ partId: Parts.EDITOR_PART, visible: false },
-				{ partId: Parts.AUXILIARYBAR_PART, visible: false },
-				{ partId: Parts.PANEL_PART, visible: false },
-			],
-			focusedParts: [Parts.CUSTOM_VIEW_GRID_PART],
-		});
+				sideBar: true,
+				gridNodes: {
+					customViewGrid: true,
+					sessions: false,
+					editor: false,
+					panel: false
+				},
+				events: [
+					{ partId: Parts.CUSTOM_VIEW_GRID_PART, visible: true },
+					{ partId: Parts.SESSIONS_PART, visible: false },
+					{ partId: Parts.EDITOR_PART, visible: false },
+					{ partId: Parts.AUXILIARYBAR_PART, visible: false },
+					{ partId: Parts.PANEL_PART, visible: false }
+				],
+				focusedParts: [Parts.CUSTOM_VIEW_GRID_PART]
+			}
+		);
 	});
 
 	test('a desktop custom view starts with the panel closed and does not change the session panel preference', () => {
@@ -5251,19 +6114,22 @@ suite('Sessions - Workbench', () => {
 		const otherViewPanelVisible = isVisible.call(host, Parts.PANEL_PART);
 		applyCustomViewGridVisibility.call(host, undefined);
 
-		assert.deepStrictEqual({
-			initialPanelVisible,
-			explicitlyOpened,
-			otherViewPanelVisible,
-			sessionPanelRestored: isVisible.call(host, Parts.PANEL_PART),
-			savedPreferences: host.counts.save,
-		}, {
-			initialPanelVisible: false,
-			explicitlyOpened: true,
-			otherViewPanelVisible: false,
-			sessionPanelRestored: true,
-			savedPreferences: 0,
-		});
+		assert.deepStrictEqual(
+			{
+				initialPanelVisible,
+				explicitlyOpened,
+				otherViewPanelVisible,
+				sessionPanelRestored: isVisible.call(host, Parts.PANEL_PART),
+				savedPreferences: host.counts.save
+			},
+			{
+				initialPanelVisible: false,
+				explicitlyOpened: true,
+				otherViewPanelVisible: false,
+				sessionPanelRestored: true,
+				savedPreferences: 0
+			}
+		);
 	});
 
 	test('a phone custom view keeps the panel closed even when the panel command runs', () => {
@@ -5279,11 +6145,13 @@ suite('Sessions - Workbench', () => {
 		const host = createHost({
 			single: true,
 			partVisibility: { sidebar: false, panel: true, auxiliaryBar: false, sessions: true },
-			viewDescriptorService: { getDefaultViewContainer: () => ({ id: 'default' }) },
+			viewDescriptorService: { getDefaultViewContainer: () => ({ id: 'default' }) }
 		});
 		const opened: ViewContainerLocation[] = [];
 		Object.assign(host.paneCompositeService, {
-			openPaneComposite: (_id: string, location: ViewContainerLocation) => { opened.push(location); },
+			openPaneComposite: (_id: string, location: ViewContainerLocation) => {
+				opened.push(location);
+			}
 		});
 		applyCustomViewGridVisibility.call(host, { id: 'view' });
 		const restoreParts = Reflect.get(Workbench.prototype, 'restoreParts') as (this: ITestWorkbench) => void;
@@ -5295,10 +6163,10 @@ suite('Sessions - Workbench', () => {
 		const host = createHost({ single: true, partVisibility: { editor: true, panel: true, sessions: true } }) as ITestWorkbench & IPanelAlignmentTestHarness;
 		host._panelAlignment = 'center';
 		host.paneCompositeService.getActivePaneComposite = () => ({});
-		host.paneCompositeService.hideActivePaneComposite = () => { };
-		host.storageService = { store: () => { } };
-		host._onDidChangePanelAlignment = { fire: () => { } };
-		host._layoutGrid = () => { };
+		host.paneCompositeService.hideActivePaneComposite = () => {};
+		host.storageService = { store: () => {} };
+		host._onDidChangePanelAlignment = { fire: () => {} };
+		host._layoutGrid = () => {};
 		const moves: string[] = [];
 		host.workbenchGrid.moveView = (_view, _size, referenceView) => {
 			// The grid sizes the panel's new column from the view it splits, which is empty while that view is hidden.
@@ -5313,52 +6181,70 @@ suite('Sessions - Workbench', () => {
 		const steps = [
 			step('open', () => applyCustomViewGridVisibility.call(host, { id: 'view' })),
 			step('show panel', () => setPanelHidden.call(host, false)),
-			step('hide and show panel', () => { setPanelHidden.call(host, true); setPanelHidden.call(host, false); }),
+			step('hide and show panel', () => {
+				setPanelHidden.call(host, true);
+				setPanelHidden.call(host, false);
+			}),
 			step('switch view', () => applyCustomViewGridVisibility.call(host, { id: 'other' })),
 			step('close', () => applyCustomViewGridVisibility.call(host, undefined)),
-			step('open and close', () => { applyCustomViewGridVisibility.call(host, { id: 'view' }); applyCustomViewGridVisibility.call(host, undefined); }),
+			step('open and close', () => {
+				applyCustomViewGridVisibility.call(host, { id: 'view' });
+				applyCustomViewGridVisibility.call(host, undefined);
+			}),
 			step('center the panel in a custom view', () => {
 				host._panelAlignment = 'justify';
 				applyCustomViewGridVisibility.call(host, { id: 'view' });
 				setPanelAlignment.call(host, 'center');
 			}),
-			step('close after centering', () => applyCustomViewGridVisibility.call(host, undefined)),
+			step('close after centering', () => applyCustomViewGridVisibility.call(host, undefined))
 		];
 
-		assert.deepStrictEqual({ steps, overrideAfterMoves: host._maximumEditorDimensionsOverride }, {
-			steps: [
-				'open: none',
-				'show panel: customView',
-				'hide and show panel: none',
-				'switch view: none',
-				'close: sessions',
-				'open and close: none',
-				'center the panel in a custom view: customView',
-				'close after centering: sessions',
-			],
-			overrideAfterMoves: undefined,
-		});
+		assert.deepStrictEqual(
+			{ steps, overrideAfterMoves: host._maximumEditorDimensionsOverride },
+			{
+				steps: [
+					'open: none',
+					'show panel: customView',
+					'hide and show panel: none',
+					'switch view: none',
+					'close: sessions',
+					'open and close: none',
+					'center the panel in a custom view: customView',
+					'close after centering: sessions'
+				],
+				overrideAfterMoves: undefined
+			}
+		);
 	});
 
 	test('a custom view leaves the heights of the chat and the centered panel below it as they were', () => {
-		const host = createHost({ single: true, partVisibility: { sidebar: true, sessions: true, editor: false, auxiliaryBar: false, panel: true } }) as IGridDescriptorTestHarness & IPanelAlignmentTestHarness;
+		const host = createHost({
+			single: true,
+			partVisibility: { sidebar: true, sessions: true, editor: false, auxiliaryBar: false, panel: true }
+		}) as IGridDescriptorTestHarness & IPanelAlignmentTestHarness;
 		host._panelAlignment = 'center';
 		host.layoutPolicy = {
 			getPartSizes: () => ({ sideBarSize: 280, auxiliaryBarSize: 340, panelSize: 300 }),
-			viewportClass: { get: () => 'desktop' },
+			viewportClass: { get: () => 'desktop' }
 		};
 		host.titleBarPartView = { minimumHeight: 30 };
 		const views = new Map<Parts, TestPartView>();
-		const grid = store.add(SerializableGrid.deserialize(createDesktopGridDescriptor.call(host, 1200, 800), {
-			fromJSON: ({ type }: { type: Parts }) => {
-				const view = store.add(new TestPartView(type));
-				views.set(type, view);
-				return view;
-			},
-		}, { proportionalLayout: false }));
+		const grid = store.add(
+			SerializableGrid.deserialize(
+				createDesktopGridDescriptor.call(host, 1200, 800),
+				{
+					fromJSON: ({ type }: { type: Parts }) => {
+						const view = store.add(new TestPartView(type));
+						views.set(type, view);
+						return view;
+					}
+				},
+				{ proportionalLayout: false }
+			)
+		);
 		grid.layout(1200, 800);
 		// Views the grid does not hold, such as the docked side panel, stay hidden.
-		const gridView = (view: object) => view instanceof TestPartView ? view : undefined;
+		const gridView = (view: object) => (view instanceof TestPartView ? view : undefined);
 		Object.assign(host, {
 			_panelBelowCustomView: false,
 			sessionsPartView: views.get(Parts.SESSIONS_PART),
@@ -5366,14 +6252,36 @@ suite('Sessions - Workbench', () => {
 			editorPartView: views.get(Parts.EDITOR_PART),
 			customViewGridPartView: views.get(Parts.CUSTOM_VIEW_GRID_PART),
 			workbenchGrid: {
-				getViewSize: (view: object) => { const v = gridView(view); return v ? grid.getViewSize(v) : { width: 0, height: 0 }; },
-				isViewVisible: (view: object) => { const v = gridView(view); return !!v && grid.isViewVisible(v); },
-				getViewCachedVisibleSize: (view: object) => { const v = gridView(view); return v ? grid.getViewCachedVisibleSize(v) : undefined; },
-				setViewVisible: (view: object, visible: boolean) => { const v = gridView(view); if (v) { grid.setViewVisible(v, visible); } },
-				resizeView: (view: object, size: IViewSize) => { const v = gridView(view); if (v) { grid.resizeView(v, size); } },
-			},
+				getViewSize: (view: object) => {
+					const v = gridView(view);
+					return v ? grid.getViewSize(v) : { width: 0, height: 0 };
+				},
+				isViewVisible: (view: object) => {
+					const v = gridView(view);
+					return !!v && grid.isViewVisible(v);
+				},
+				getViewCachedVisibleSize: (view: object) => {
+					const v = gridView(view);
+					return v ? grid.getViewCachedVisibleSize(v) : undefined;
+				},
+				setViewVisible: (view: object, visible: boolean) => {
+					const v = gridView(view);
+					if (v) {
+						grid.setViewVisible(v, visible);
+					}
+				},
+				resizeView: (view: object, size: IViewSize) => {
+					const v = gridView(view);
+					if (v) {
+						grid.resizeView(v, size);
+					}
+				}
+			}
 		});
-		const heights = () => ({ sessions: grid.getViewSize(views.get(Parts.SESSIONS_PART)!).height, panel: grid.getViewSize(views.get(Parts.PANEL_PART)!).height });
+		const heights = () => ({
+			sessions: grid.getViewSize(views.get(Parts.SESSIONS_PART)!).height,
+			panel: grid.getViewSize(views.get(Parts.PANEL_PART)!).height
+		});
 
 		const initial = heights();
 		applyCustomViewGridVisibility.call(host, { id: 'view' });
@@ -5396,7 +6304,7 @@ suite('Sessions - Workbench', () => {
 	test('closing the panel from a custom view returns focus to that view', () => {
 		const host = createHost({ single: true, focusedPart: Parts.PANEL_PART, partVisibility: { panel: true, sessions: true } });
 		host.paneCompositeService.getActivePaneComposite = () => ({});
-		host.paneCompositeService.hideActivePaneComposite = () => { };
+		host.paneCompositeService.hideActivePaneComposite = () => {};
 		applyCustomViewGridVisibility.call(host, { id: 'view' });
 		setPanelHidden.call(host, false);
 
@@ -5427,7 +6335,7 @@ suite('Sessions - Workbench', () => {
 			sessionsPartView,
 			customViewGridPartView,
 			workbenchGrid: {
-				getViewSize: (view: object) => isCardView(view) ? grid.getViewSize(view) : { width: 0, height: 600 },
+				getViewSize: (view: object) => (isCardView(view) ? grid.getViewSize(view) : { width: 0, height: 600 }),
 				isViewVisible: (view: object) => isCardView(view) && grid.isViewVisible(view),
 				setViewVisible: (view: object, visible: boolean) => {
 					if (isCardView(view)) {
@@ -5438,8 +6346,8 @@ suite('Sessions - Workbench', () => {
 					if (isCardView(view)) {
 						grid.resizeView(view, size);
 					}
-				},
-			},
+				}
+			}
 		});
 		const nextFrame = () => new Promise<void>(resolve => disposables.add(scheduleAtNextAnimationFrame(mainWindow, resolve)));
 		await nextFrame();
@@ -5453,7 +6361,7 @@ suite('Sessions - Workbench', () => {
 			topDelta: customViewGridPartView.element.getBoundingClientRect().top - initialTop,
 			animations: customViewGridPartView.element.getAnimations().length,
 			sessionsVisible: grid.isViewVisible(sessionsPartView),
-			customViewVisible: grid.isViewVisible(customViewGridPartView),
+			customViewVisible: grid.isViewVisible(customViewGridPartView)
 		};
 		customViewGridPartView.element.getAnimations().forEach(animation => animation.finish());
 
@@ -5463,13 +6371,16 @@ suite('Sessions - Workbench', () => {
 			topDelta: sessionsPartView.element.getBoundingClientRect().top - initialTop,
 			animations: sessionsPartView.element.getAnimations().length,
 			sessionsVisible: grid.isViewVisible(sessionsPartView),
-			customViewVisible: grid.isViewVisible(customViewGridPartView),
+			customViewVisible: grid.isViewVisible(customViewGridPartView)
 		};
 
-		assert.deepStrictEqual({ opened, restored }, {
-			opened: { topDelta: 0, animations: 0, sessionsVisible: false, customViewVisible: true },
-			restored: { topDelta: 0, animations: 0, sessionsVisible: true, customViewVisible: false },
-		});
+		assert.deepStrictEqual(
+			{ opened, restored },
+			{
+				opened: { topDelta: 0, animations: 0, sessionsVisible: false, customViewVisible: true },
+				restored: { topDelta: 0, animations: 0, sessionsVisible: true, customViewVisible: false }
+			}
+		);
 	});
 
 	test('suspends session content throughout the custom view grid swap', () => {
@@ -5484,7 +6395,7 @@ suite('Sessions - Workbench', () => {
 			'grid:sessions:false',
 			'grid:sessions:true',
 			'grid:customView:false',
-			'content:true',
+			'content:true'
 		]);
 	});
 
@@ -5496,13 +6407,16 @@ suite('Sessions - Workbench', () => {
 		const whileShown = [...host.customViewTransitionSteps];
 		applyCustomViewGridVisibility.call(host, undefined);
 
-		assert.deepStrictEqual({
-			whileShown,
-			afterHide: host.customViewTransitionSteps,
-		}, {
-			whileShown: ['content:false'],
-			afterHide: ['content:false', 'content:true'],
-		});
+		assert.deepStrictEqual(
+			{
+				whileShown,
+				afterHide: host.customViewTransitionSteps
+			},
+			{
+				whileShown: ['content:false'],
+				afterHide: ['content:false', 'content:true']
+			}
+		);
 	});
 
 	test('hiding the custom view restores the desired part visibility, including changes made while it was shown', () => {
@@ -5515,32 +6429,35 @@ suite('Sessions - Workbench', () => {
 		setEditorHidden.call(host, true);
 		const whileShown = {
 			editor: isVisible.call(host, Parts.EDITOR_PART),
-			editorNode: host.gridVisibility.get(host.editorPartView),
+			editorNode: host.gridVisibility.get(host.editorPartView)
 		};
 
 		applyCustomViewGridVisibility.call(host, undefined);
 
-		assert.deepStrictEqual({
-			whileShown,
-			customViewGridVisible: isVisible.call(host, Parts.CUSTOM_VIEW_GRID_PART),
-			renderedCustomViewCount: host.renderedCustomViews.length,
-			lastRenderedCustomView: host.renderedCustomViews[host.renderedCustomViews.length - 1],
-			sessions: isVisible.call(host, Parts.SESSIONS_PART),
-			editor: isVisible.call(host, Parts.EDITOR_PART),
-			auxiliaryBar: isVisible.call(host, Parts.AUXILIARYBAR_PART),
-			panel: isVisible.call(host, Parts.PANEL_PART),
-			focusedSessions: host.focusedSessions,
-		}, {
-			whileShown: { editor: false, editorNode: false },
-			customViewGridVisible: false,
-			renderedCustomViewCount: 2,
-			lastRenderedCustomView: undefined,
-			sessions: true,
-			editor: false,
-			auxiliaryBar: true,
-			panel: false,
-			focusedSessions: 1,
-		});
+		assert.deepStrictEqual(
+			{
+				whileShown,
+				customViewGridVisible: isVisible.call(host, Parts.CUSTOM_VIEW_GRID_PART),
+				renderedCustomViewCount: host.renderedCustomViews.length,
+				lastRenderedCustomView: host.renderedCustomViews[host.renderedCustomViews.length - 1],
+				sessions: isVisible.call(host, Parts.SESSIONS_PART),
+				editor: isVisible.call(host, Parts.EDITOR_PART),
+				auxiliaryBar: isVisible.call(host, Parts.AUXILIARYBAR_PART),
+				panel: isVisible.call(host, Parts.PANEL_PART),
+				focusedSessions: host.focusedSessions
+			},
+			{
+				whileShown: { editor: false, editorNode: false },
+				customViewGridVisible: false,
+				renderedCustomViewCount: 2,
+				lastRenderedCustomView: undefined,
+				sessions: true,
+				editor: false,
+				auxiliaryBar: true,
+				panel: false,
+				focusedSessions: 1
+			}
+		);
 	});
 
 	test('hiding the custom view restores the user-sized side pane', () => {
@@ -5554,27 +6471,30 @@ suite('Sessions - Workbench', () => {
 		applyCustomViewGridVisibility.call(host, {});
 		const sizesWhileShown = {
 			editor: host.workbenchGrid.getViewSize(host.editorPartView),
-			auxiliaryBar: host.workbenchGrid.getViewSize(host.auxiliaryBarPartView),
+			auxiliaryBar: host.workbenchGrid.getViewSize(host.auxiliaryBarPartView)
 		};
 		applyCustomViewGridVisibility.call(host, undefined);
 
-		assert.deepStrictEqual({
-			sizesWhileShown,
-			restoredEditorSize: host.workbenchGrid.getViewSize(host.editorPartView),
-			restoredAuxiliaryBarSize: host.workbenchGrid.getViewSize(host.auxiliaryBarPartView),
-			resizes: host.resizes,
-		}, {
-			sizesWhileShown: {
-				editor: { width: 300, height: 600 },
-				auxiliaryBar: { width: 150, height: 600 },
+		assert.deepStrictEqual(
+			{
+				sizesWhileShown,
+				restoredEditorSize: host.workbenchGrid.getViewSize(host.editorPartView),
+				restoredAuxiliaryBarSize: host.workbenchGrid.getViewSize(host.auxiliaryBarPartView),
+				resizes: host.resizes
 			},
-			restoredEditorSize: { width: 694, height: 600 },
-			restoredAuxiliaryBarSize: { width: 300, height: 600 },
-			resizes: [
-				{ width: 300, height: 600 },
-				{ width: 694, height: 600 },
-			],
-		});
+			{
+				sizesWhileShown: {
+					editor: { width: 300, height: 600 },
+					auxiliaryBar: { width: 150, height: 600 }
+				},
+				restoredEditorSize: { width: 694, height: 600 },
+				restoredAuxiliaryBarSize: { width: 300, height: 600 },
+				resizes: [
+					{ width: 300, height: 600 },
+					{ width: 694, height: 600 }
+				]
+			}
+		);
 	});
 
 	test('swapping to another custom view re-renders and focuses it without touching the layout', () => {
@@ -5586,19 +6506,22 @@ suite('Sessions - Workbench', () => {
 		const eventsAfterShow = host.events.length;
 		applyCustomViewGridVisibility.call(host, second);
 
-		assert.deepStrictEqual({
-			renderedCustomViews: host.renderedCustomViews,
-			customViewGridVisible: isVisible.call(host, Parts.CUSTOM_VIEW_GRID_PART),
-			sessions: isVisible.call(host, Parts.SESSIONS_PART),
-			eventsAfterSwap: host.events.length - eventsAfterShow,
-			focusedParts: host.focusedParts,
-		}, {
-			renderedCustomViews: [first, second],
-			customViewGridVisible: true,
-			sessions: false,
-			eventsAfterSwap: 0,
-			focusedParts: [Parts.CUSTOM_VIEW_GRID_PART, Parts.CUSTOM_VIEW_GRID_PART],
-		});
+		assert.deepStrictEqual(
+			{
+				renderedCustomViews: host.renderedCustomViews,
+				customViewGridVisible: isVisible.call(host, Parts.CUSTOM_VIEW_GRID_PART),
+				sessions: isVisible.call(host, Parts.SESSIONS_PART),
+				eventsAfterSwap: host.events.length - eventsAfterShow,
+				focusedParts: host.focusedParts
+			},
+			{
+				renderedCustomViews: [first, second],
+				customViewGridVisible: true,
+				sessions: false,
+				eventsAfterSwap: 0,
+				focusedParts: [Parts.CUSTOM_VIEW_GRID_PART, Parts.CUSTOM_VIEW_GRID_PART]
+			}
+		);
 	});
 
 	test('tracks the custom view in the phone navigation stack and drops it when leaving phone layout', () => {
@@ -5612,10 +6535,13 @@ suite('Sessions - Workbench', () => {
 		host.layoutPolicy.viewportClass.get = () => 'desktop';
 		updateMobileCustomViewNavigation.call(host);
 
-		assert.deepStrictEqual({ onPhone, afterLeavingPhone: host.mobileNavLayers }, {
-			onPhone: ['customView'],
-			afterLeavingPhone: [],
-		});
+		assert.deepStrictEqual(
+			{ onPhone, afterLeavingPhone: host.mobileNavLayers },
+			{
+				onPhone: ['customView'],
+				afterLeavingPhone: []
+			}
+		);
 	});
 
 	test('the secondary side bar toggle is inert while a custom view is shown', () => {
@@ -5635,20 +6561,23 @@ suite('Sessions - Workbench', () => {
 		const whileShown = {
 			editorMaximized: host._editorMaximized,
 			sessions: isVisible.call(host, Parts.SESSIONS_PART),
-			customViewGrid: isVisible.call(host, Parts.CUSTOM_VIEW_GRID_PART),
+			customViewGrid: isVisible.call(host, Parts.CUSTOM_VIEW_GRID_PART)
 		};
 
 		applyCustomViewGridVisibility.call(host, undefined);
 
-		assert.deepStrictEqual({
-			whileShown,
-			sessions: isVisible.call(host, Parts.SESSIONS_PART),
-			customViewGrid: isVisible.call(host, Parts.CUSTOM_VIEW_GRID_PART),
-		}, {
-			whileShown: { editorMaximized: false, sessions: false, customViewGrid: true },
-			sessions: true,
-			customViewGrid: false,
-		});
+		assert.deepStrictEqual(
+			{
+				whileShown,
+				sessions: isVisible.call(host, Parts.SESSIONS_PART),
+				customViewGrid: isVisible.call(host, Parts.CUSTOM_VIEW_GRID_PART)
+			},
+			{
+				whileShown: { editorMaximized: false, sessions: false, customViewGrid: true },
+				sessions: true,
+				customViewGrid: false
+			}
+		);
 	});
 
 	// --- Persistence gating -------------------------------------------------
@@ -5662,7 +6591,7 @@ suite('Sessions - Workbench', () => {
 				getCalled = true;
 				return JSON.stringify({ editor: true, auxiliaryBar: true, sidebar: true });
 			},
-			remove: () => { },
+			remove: () => {}
 		};
 
 		const restored = loadPartVisibility.call(workbench, storageService);
@@ -5676,7 +6605,7 @@ suite('Sessions - Workbench', () => {
 		workbench.layoutPolicy.viewportClass.get = () => 'desktop';
 		const storageService = {
 			get: () => JSON.stringify({ editor: true, auxiliaryBar: false, sidebar: false }),
-			remove: () => { },
+			remove: () => {}
 		};
 
 		const restored = loadPartVisibility.call(workbench, storageService);
@@ -5708,10 +6637,7 @@ suite('Sessions - Workbench', () => {
 			return workbench.partVisibility.panel;
 		}
 
-		assert.deepStrictEqual(
-			{ desktop: restoredPanel(true), mobile: restoredPanel(false) },
-			{ desktop: true, mobile: false }
-		);
+		assert.deepStrictEqual({ desktop: restoredPanel(true), mobile: restoredPanel(false) }, { desktop: true, mobile: false });
 	});
 
 	test('persists panel visibility only in desktop mode', () => {
@@ -5720,16 +6646,15 @@ suite('Sessions - Workbench', () => {
 			workbench.agentWorkbenchLayout = desktop ? AgentWorkbenchLayout.Desktop : AgentWorkbenchLayout.Mobile;
 			workbench.partVisibility.panel = true;
 			let stored: { panel?: boolean } | undefined;
-			workbench.storageService.store = (_key, value) => { stored = JSON.parse(String(value)); };
+			workbench.storageService.store = (_key, value) => {
+				stored = JSON.parse(String(value));
+			};
 
 			savePartVisibility.call(workbench);
 			return stored?.panel;
 		}
 
-		assert.deepStrictEqual(
-			{ desktop: persistedPanel(true), mobile: persistedPanel(false) },
-			{ desktop: true, mobile: undefined }
-		);
+		assert.deepStrictEqual({ desktop: persistedPanel(true), mobile: persistedPanel(false) }, { desktop: true, mobile: undefined });
 	});
 
 	test('adds the container of each auxiliary window that opens, as the standard workbench does, so that what tracks every container tracks it too', () => {
@@ -5737,15 +6662,20 @@ suite('Sessions - Workbench', () => {
 		const added = store.add(new Emitter<{ container: HTMLElement; disposables: DisposableStore }>());
 		const containers: HTMLElement[] = [];
 		const releasedWithWindow: boolean[] = [];
-		store.add(added.event(({ container, disposables }) => {
-			containers.push(container);
-			disposables.add(toDisposable(() => releasedWithWindow.push(true)));
-		}));
+		store.add(
+			added.event(({ container, disposables }) => {
+				containers.push(container);
+				disposables.add(toDisposable(() => releasedWithWindow.push(true)));
+			})
+		);
 		store.add(addAuxiliaryWindowContainers({ onDidOpenAuxiliaryWindow: opened.event }, added));
 		const container = document.createElement('div');
 		const windowDisposables = new DisposableStore();
 		opened.fire({ window: upcastPartial<IAuxiliaryWindow>({ container }), disposables: windowDisposables });
 		windowDisposables.dispose();
-		assert.deepStrictEqual({ added: containers.map(candidate => candidate === container), releasedWithWindow }, { added: [true], releasedWithWindow: [true] });
+		assert.deepStrictEqual(
+			{ added: containers.map(candidate => candidate === container), releasedWithWindow },
+			{ added: [true], releasedWithWindow: [true] }
+		);
 	});
 });

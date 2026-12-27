@@ -16,7 +16,6 @@ import { setup as setupTerminalShellIntegrationTests } from './terminal-shellInt
 
 export function setup(logger: Logger) {
 	describe('Terminal', function () {
-
 		// Retry tests 3 times to minimize build failures due to any flakiness
 		this.retries(3);
 

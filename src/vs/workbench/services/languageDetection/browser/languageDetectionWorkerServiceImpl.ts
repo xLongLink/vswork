@@ -4,7 +4,12 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { Disposable } from '../../../../base/common/lifecycle.js';
-import { ILanguageDetectionService, ILanguageDetectionStats, LanguageDetectionStatsClassification, LanguageDetectionStatsId } from '../common/languageDetectionWorkerService.js';
+import {
+	ILanguageDetectionService,
+	ILanguageDetectionStats,
+	LanguageDetectionStatsClassification,
+	LanguageDetectionStatsId
+} from '../common/languageDetectionWorkerService.js';
 import { AppResourcePath, FileAccess, nodeModulesAsarPath, nodeModulesPath, Schemas } from '../../../../base/common/network.js';
 import { IWorkbenchEnvironmentService } from '../../environment/common/environmentService.js';
 import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
@@ -63,36 +68,40 @@ export class LanguageDetectionService extends Disposable implements ILanguageDet
 		@ITelemetryService telemetryService: ITelemetryService,
 		@IStorageService storageService: IStorageService,
 		@ILogService private readonly _logService: ILogService,
-		@IWebWorkerService webWorkerService: IWebWorkerService,
+		@IWebWorkerService webWorkerService: IWebWorkerService
 	) {
 		super();
 
 		const useAsar = this._environmentService.isBuilt && !isWeb;
-		this._languageDetectionWorkerClient = this._register(new LanguageDetectionWorkerClient(
-			modelService,
-			languageService,
-			telemetryService,
-			webWorkerService,
-			// TODO See if it's possible to bundle vscode-languagedetection
-			useAsar
-				? FileAccess.asBrowserUri(`${moduleLocationAsar}/dist/lib/index.js`).toString(true)
-				: FileAccess.asBrowserUri(`${moduleLocation}/dist/lib/index.js`).toString(true),
-			useAsar
-				? FileAccess.asBrowserUri(`${moduleLocationAsar}/model/model.json`).toString(true)
-				: FileAccess.asBrowserUri(`${moduleLocation}/model/model.json`).toString(true),
-			useAsar
-				? FileAccess.asBrowserUri(`${moduleLocationAsar}/model/group1-shard1of1.bin`).toString(true)
-				: FileAccess.asBrowserUri(`${moduleLocation}/model/group1-shard1of1.bin`).toString(true),
-			useAsar
-				? FileAccess.asBrowserUri(`${regexpModuleLocationAsar}/dist/index.js`).toString(true)
-				: FileAccess.asBrowserUri(`${regexpModuleLocation}/dist/index.js`).toString(true),
-		));
+		this._languageDetectionWorkerClient = this._register(
+			new LanguageDetectionWorkerClient(
+				modelService,
+				languageService,
+				telemetryService,
+				webWorkerService,
+				// TODO See if it's possible to bundle vscode-languagedetection
+				useAsar
+					? FileAccess.asBrowserUri(`${moduleLocationAsar}/dist/lib/index.js`).toString(true)
+					: FileAccess.asBrowserUri(`${moduleLocation}/dist/lib/index.js`).toString(true),
+				useAsar
+					? FileAccess.asBrowserUri(`${moduleLocationAsar}/model/model.json`).toString(true)
+					: FileAccess.asBrowserUri(`${moduleLocation}/model/model.json`).toString(true),
+				useAsar
+					? FileAccess.asBrowserUri(`${moduleLocationAsar}/model/group1-shard1of1.bin`).toString(true)
+					: FileAccess.asBrowserUri(`${moduleLocation}/model/group1-shard1of1.bin`).toString(true),
+				useAsar
+					? FileAccess.asBrowserUri(`${regexpModuleLocationAsar}/dist/index.js`).toString(true)
+					: FileAccess.asBrowserUri(`${regexpModuleLocation}/dist/index.js`).toString(true)
+			)
+		);
 
 		this.initEditorOpenedListeners(storageService);
 	}
 
 	private async resolveWorkspaceLanguageIds() {
-		if (this.hasResolvedWorkspaceLanguageIds) { return; }
+		if (this.hasResolvedWorkspaceLanguageIds) {
+			return;
+		}
 		this.hasResolvedWorkspaceLanguageIds = true;
 		const fileExtensions = await this._diagnosticsService.getWorkspaceFileExtensions(this._workspaceContextService.getWorkspace());
 
@@ -102,7 +111,9 @@ export class LanguageDetectionService extends Disposable implements ILanguageDet
 			if (langId && count < TOP_LANG_COUNTS) {
 				this.workspaceLanguageIds.add(langId);
 				count++;
-				if (count > TOP_LANG_COUNTS) { break; }
+				if (count > TOP_LANG_COUNTS) {
+					break;
+				}
 			}
 		}
 		this.dirtyBiases = true;
@@ -112,24 +123,21 @@ export class LanguageDetectionService extends Disposable implements ILanguageDet
 		return !!languageId && this._configurationService.getValue<boolean>(LanguageDetectionService.enablementSettingKey, { overrideIdentifier: languageId });
 	}
 
-
 	private getLanguageBiases(): Record<string, number> {
-		if (!this.dirtyBiases) { return this.langBiases; }
+		if (!this.dirtyBiases) {
+			return this.langBiases;
+		}
 
 		const biases: Record<string, number> = {};
 
 		// Give different weight to the biases depending on relevance of source
-		this.sessionOpenedLanguageIds.forEach(lang =>
-			biases[lang] = (biases[lang] ?? 0) + 7);
+		this.sessionOpenedLanguageIds.forEach(lang => (biases[lang] = (biases[lang] ?? 0) + 7));
 
-		this.workspaceLanguageIds.forEach(lang =>
-			biases[lang] = (biases[lang] ?? 0) + 5);
+		this.workspaceLanguageIds.forEach(lang => (biases[lang] = (biases[lang] ?? 0) + 5));
 
-		[...this.historicalWorkspaceOpenedLanguageIds.keys()].forEach(lang =>
-			biases[lang] = (biases[lang] ?? 0) + 3);
+		[...this.historicalWorkspaceOpenedLanguageIds.keys()].forEach(lang => (biases[lang] = (biases[lang] ?? 0) + 3));
 
-		[...this.historicalGlobalOpenedLanguageIds.keys()].forEach(lang =>
-			biases[lang] = (biases[lang] ?? 0) + 1);
+		[...this.historicalGlobalOpenedLanguageIds.keys()].forEach(lang => (biases[lang] = (biases[lang] ?? 0) + 1));
 
 		this._logService.trace('Session Languages:', JSON.stringify([...this.sessionOpenedLanguageIds]));
 		this._logService.trace('Workspace Languages:', JSON.stringify([...this.workspaceLanguageIds]));
@@ -158,32 +166,52 @@ export class LanguageDetectionService extends Disposable implements ILanguageDet
 		try {
 			const globalLangHistoryData = JSON.parse(storageService.get(LanguageDetectionService.globalOpenedLanguagesStorageKey, StorageScope.PROFILE, '[]'));
 			this.historicalGlobalOpenedLanguageIds.fromJSON(globalLangHistoryData);
-		} catch (e) { console.error(e); }
+		} catch (e) {
+			console.error(e);
+		}
 
 		try {
-			const workspaceLangHistoryData = JSON.parse(storageService.get(LanguageDetectionService.workspaceOpenedLanguagesStorageKey, StorageScope.WORKSPACE, '[]'));
+			const workspaceLangHistoryData = JSON.parse(
+				storageService.get(LanguageDetectionService.workspaceOpenedLanguagesStorageKey, StorageScope.WORKSPACE, '[]')
+			);
 			this.historicalWorkspaceOpenedLanguageIds.fromJSON(workspaceLangHistoryData);
-		} catch (e) { console.error(e); }
+		} catch (e) {
+			console.error(e);
+		}
 
-		this._register(this._editorService.onDidActiveEditorChange(() => {
-			const activeLanguage = this._editorService.activeTextEditorLanguageId;
-			if (activeLanguage && this._editorService.activeEditor?.resource?.scheme !== Schemas.untitled) {
-				this.sessionOpenedLanguageIds.add(activeLanguage);
-				this.historicalGlobalOpenedLanguageIds.set(activeLanguage, true);
-				this.historicalWorkspaceOpenedLanguageIds.set(activeLanguage, true);
-				storageService.store(LanguageDetectionService.globalOpenedLanguagesStorageKey, JSON.stringify(this.historicalGlobalOpenedLanguageIds.toJSON()), StorageScope.PROFILE, StorageTarget.MACHINE);
-				storageService.store(LanguageDetectionService.workspaceOpenedLanguagesStorageKey, JSON.stringify(this.historicalWorkspaceOpenedLanguageIds.toJSON()), StorageScope.WORKSPACE, StorageTarget.MACHINE);
-				this.dirtyBiases = true;
-			}
-		}));
+		this._register(
+			this._editorService.onDidActiveEditorChange(() => {
+				const activeLanguage = this._editorService.activeTextEditorLanguageId;
+				if (activeLanguage && this._editorService.activeEditor?.resource?.scheme !== Schemas.untitled) {
+					this.sessionOpenedLanguageIds.add(activeLanguage);
+					this.historicalGlobalOpenedLanguageIds.set(activeLanguage, true);
+					this.historicalWorkspaceOpenedLanguageIds.set(activeLanguage, true);
+					storageService.store(
+						LanguageDetectionService.globalOpenedLanguagesStorageKey,
+						JSON.stringify(this.historicalGlobalOpenedLanguageIds.toJSON()),
+						StorageScope.PROFILE,
+						StorageTarget.MACHINE
+					);
+					storageService.store(
+						LanguageDetectionService.workspaceOpenedLanguagesStorageKey,
+						JSON.stringify(this.historicalWorkspaceOpenedLanguageIds.toJSON()),
+						StorageScope.WORKSPACE,
+						StorageTarget.MACHINE
+					);
+					this.dirtyBiases = true;
+				}
+			})
+		);
 	}
 }
 
 export class LanguageDetectionWorkerClient extends Disposable {
-	private worker: {
-		workerClient: IWebWorkerClient<ILanguageDetectionWorker>;
-		workerTextModelSyncClient: WorkerTextModelSyncClient;
-	} | undefined;
+	private worker:
+		| {
+				workerClient: IWebWorkerClient<ILanguageDetectionWorker>;
+				workerTextModelSyncClient: WorkerTextModelSyncClient;
+		  }
+		| undefined;
 
 	constructor(
 		private readonly _modelService: IModelService,
@@ -193,7 +221,7 @@ export class LanguageDetectionWorkerClient extends Disposable {
 		private readonly _indexJsUri: string,
 		private readonly _modelJsonUri: string,
 		private readonly _weightsUri: string,
-		private readonly _regexpModelUri: string,
+		private readonly _regexpModelUri: string
 	) {
 		super();
 	}
@@ -203,19 +231,21 @@ export class LanguageDetectionWorkerClient extends Disposable {
 		workerTextModelSyncClient: WorkerTextModelSyncClient;
 	} {
 		if (!this.worker) {
-			const workerClient = this._register(this._webWorkerService.createWorkerClient<ILanguageDetectionWorker>(
-				new WebWorkerDescriptor({
-					esmModuleLocation: FileAccess.asBrowserUri('vs/workbench/services/languageDetection/browser/languageDetectionWebWorkerMain.js'),
-					label: 'LanguageDetectionWorker'
-				})
-			));
+			const workerClient = this._register(
+				this._webWorkerService.createWorkerClient<ILanguageDetectionWorker>(
+					new WebWorkerDescriptor({
+						esmModuleLocation: FileAccess.asBrowserUri('vs/workbench/services/languageDetection/browser/languageDetectionWebWorkerMain.js'),
+						label: 'LanguageDetectionWorker'
+					})
+				)
+			);
 			LanguageDetectionWorkerHost.setChannel(workerClient, {
 				$getIndexJsUri: async () => this.getIndexJsUri(),
-				$getLanguageId: async (languageIdOrExt) => this.getLanguageId(languageIdOrExt),
+				$getLanguageId: async languageIdOrExt => this.getLanguageId(languageIdOrExt),
 				$sendTelemetryEvent: async (languages, confidences, timeSpent) => this.sendTelemetryEvent(languages, confidences, timeSpent),
 				$getRegexpModelUri: async () => this.getRegexpModelUri(),
 				$getModelJsonUri: async () => this.getModelJsonUri(),
-				$getWeightsUri: async () => this.getWeightsUri(),
+				$getWeightsUri: async () => this.getWeightsUri()
 			});
 			const workerTextModelSyncClient = this._register(WorkerTextModelSyncClient.create(workerClient, this._modelService));
 			this.worker = { workerClient, workerTextModelSyncClient };
@@ -269,7 +299,12 @@ export class LanguageDetectionWorkerClient extends Disposable {
 		});
 	}
 
-	public async detectLanguage(resource: URI, langBiases: Record<string, number> | undefined, preferHistory: boolean, supportedLangs?: string[]): Promise<string | undefined> {
+	public async detectLanguage(
+		resource: URI,
+		langBiases: Record<string, number> | undefined,
+		preferHistory: boolean,
+		supportedLangs?: string[]
+	): Promise<string | undefined> {
 		const startTime = Date.now();
 		const quickGuess = this._guessLanguageIdByUri(resource);
 		if (quickGuess) {
@@ -297,7 +332,7 @@ export class LanguageDetectionWorkerClient extends Disposable {
 
 		this._telemetryService.publicLog2<ILanguageDetectionPerf, LanguageDetectionPerfClassification>(LanguageDetectionStatsId, {
 			timeSpent: Date.now() - startTime,
-			detection: languageId || 'unknown',
+			detection: languageId || 'unknown'
 		});
 
 		return languageId;

@@ -10,34 +10,25 @@ import { ChatContextKeys } from '../../../chat/common/actions/chatContextKeys.js
 import { createBrowserWelcome } from '../../browser/browserWelcome.js';
 import { IBrowserViewModel } from '../../common/browserView.js';
 import { BrowserEditorInput } from '../../common/browserEditorInput.js';
-import {
-	BrowserEditor,
-	BrowserEditorContribution,
-	BrowserWidgetLocation,
-	IBrowserEditorWidget,
-} from '../browserEditor.js';
+import { BrowserEditor, BrowserEditorContribution, BrowserWidgetLocation, IBrowserEditorWidget } from '../browserEditor.js';
 
 /**
  * Welcome placeholder shown in the content area when no URL is loaded; hides
  * as soon as a URL appears and reappears when it's cleared.
  */
 export class BrowserWelcomeFeature extends BrowserEditorContribution {
-
 	private readonly _container: HTMLElement;
 	private readonly _widget: IBrowserEditorWidget;
 
-	constructor(
-		editor: BrowserEditor,
-		@IContextKeyService contextKeyService: IContextKeyService,
-	) {
+	constructor(editor: BrowserEditor, @IContextKeyService contextKeyService: IContextKeyService) {
 		super(editor);
 
 		const chatEnabled = contextKeyService.getContextKeyValue<boolean>(ChatContextKeys.enabled.key);
 		this._container = createBrowserWelcome(
-			localize('browser.welcomeTitle', "Browser"),
+			localize('browser.welcomeTitle', 'Browser'),
 			chatEnabled
-				? localize('browser.welcomeSubtitleChat', "Use Add Element to Chat to reference UI elements in chat prompts.")
-				: localize('browser.welcomeSubtitle', "Enter a URL above to get started."),
+				? localize('browser.welcomeSubtitleChat', 'Use Add Element to Chat to reference UI elements in chat prompts.')
+				: localize('browser.welcomeSubtitle', 'Enter a URL above to get started.')
 		);
 
 		this._widget = { location: BrowserWidgetLocation.ContentArea, element: this._container, order: 50 };

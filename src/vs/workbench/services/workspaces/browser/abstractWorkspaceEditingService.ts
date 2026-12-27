@@ -8,10 +8,33 @@ import { IDidEnterWorkspaceEvent, IWillRemoveFoldersEvent, IWorkspaceEditingServ
 import { CancellationToken } from '../../../../base/common/cancellation.js';
 import { URI } from '../../../../base/common/uri.js';
 import { localize } from '../../../../nls.js';
-import { hasWorkspaceFileExtension, IAnyWorkspaceIdentifier, isSavedWorkspace, isUntitledWorkspace, isWorkspaceIdentifier, IWorkspaceContextService, IWorkspaceIdentifier, toWorkspaceIdentifier, WorkbenchState, WORKSPACE_EXTENSION, WORKSPACE_FILTER } from '../../../../platform/workspace/common/workspace.js';
+import {
+	hasWorkspaceFileExtension,
+	IAnyWorkspaceIdentifier,
+	isSavedWorkspace,
+	isUntitledWorkspace,
+	isWorkspaceIdentifier,
+	IWorkspaceContextService,
+	IWorkspaceIdentifier,
+	toWorkspaceIdentifier,
+	WorkbenchState,
+	WORKSPACE_EXTENSION,
+	WORKSPACE_FILTER
+} from '../../../../platform/workspace/common/workspace.js';
 import { IJSONEditingService, JSONEditingError, JSONEditingErrorCode } from '../../configuration/common/jsonEditing.js';
-import { IWorkspaceFolderCreationData, IWorkspacesService, rewriteWorkspaceFileForNewLocation, IEnterWorkspaceResult, IStoredWorkspace } from '../../../../platform/workspaces/common/workspaces.js';
-import { ConfigurationScope, IConfigurationRegistry, Extensions as ConfigurationExtensions, IConfigurationPropertySchema } from '../../../../platform/configuration/common/configurationRegistry.js';
+import {
+	IWorkspaceFolderCreationData,
+	IWorkspacesService,
+	rewriteWorkspaceFileForNewLocation,
+	IEnterWorkspaceResult,
+	IStoredWorkspace
+} from '../../../../platform/workspaces/common/workspaces.js';
+import {
+	ConfigurationScope,
+	IConfigurationRegistry,
+	Extensions as ConfigurationExtensions,
+	IConfigurationPropertySchema
+} from '../../../../platform/configuration/common/configurationRegistry.js';
 import { Registry } from '../../../../platform/registry/common/platform.js';
 import { ICommandService } from '../../../../platform/commands/common/commands.js';
 import { distinct } from '../../../../base/common/arrays.js';
@@ -36,13 +59,12 @@ import { ILogService } from '../../../../platform/log/common/log.js';
 import { Promises } from '../../../../base/common/async.js';
 
 export class DidEnterWorkspaceEvent implements IDidEnterWorkspaceEvent {
-
 	private readonly promises: Promise<void>[] = [];
 
 	constructor(
 		readonly oldWorkspace: IAnyWorkspaceIdentifier,
 		readonly newWorkspace: IAnyWorkspaceIdentifier
-	) { }
+	) {}
 
 	join(promise: Promise<void>): void {
 		this.promises.push(promise);
@@ -54,7 +76,6 @@ export class DidEnterWorkspaceEvent implements IDidEnterWorkspaceEvent {
 }
 
 export abstract class AbstractWorkspaceEditingService extends Disposable implements IWorkspaceEditingService {
-
 	declare readonly _serviceBrand: undefined;
 
 	private readonly _onDidEnterWorkspace = this._register(new Emitter<IDidEnterWorkspaceEvent>());
@@ -82,7 +103,7 @@ export abstract class AbstractWorkspaceEditingService extends Disposable impleme
 		@IUserDataProfileService private readonly userDataProfileService: IUserDataProfileService,
 		@ILogService protected readonly logService: ILogService,
 		@IWorkspaceFolderLocationService private readonly workspaceFolderLocationService: IWorkspaceFolderLocationService,
-		@IWorkspaceTrustEnablementService private readonly workspaceTrustEnablementService: IWorkspaceTrustEnablementService,
+		@IWorkspaceTrustEnablementService private readonly workspaceTrustEnablementService: IWorkspaceTrustEnablementService
 	) {
 		super();
 	}
@@ -93,8 +114,8 @@ export abstract class AbstractWorkspaceEditingService extends Disposable impleme
 			availableFileSystems.unshift(Schemas.vscodeRemote);
 		}
 		let workspacePath = await this.fileDialogService.showSaveDialog({
-			saveLabel: localize('save', "Save"),
-			title: localize('saveWorkspace', "Save Workspace"),
+			saveLabel: localize('save', 'Save'),
+			title: localize('saveWorkspace', 'Save Workspace'),
 			filters: WORKSPACE_FILTER,
 			defaultUri: joinPath(await this.fileDialogService.defaultWorkspacePath(), this.getNewWorkspaceName()),
 			availableFileSystems
@@ -114,7 +135,6 @@ export abstract class AbstractWorkspaceEditingService extends Disposable impleme
 	}
 
 	private getNewWorkspaceName(): string {
-
 		// First try with existing workspace name
 		const configPathURI = this.getCurrentWorkspaceIdentifier()?.configPath;
 		if (configPathURI && isSavedWorkspace(configPathURI, this.environmentService)) {
@@ -134,7 +154,10 @@ export abstract class AbstractWorkspaceEditingService extends Disposable impleme
 	private folderLocationRequest = 0;
 	private pendingFolderLocationRequests = 0;
 
-	async setFolderLocation(location: URI, options?: { readonly ifIdle?: boolean; readonly reason?: FolderLocationChangeReason; readonly folder?: URI; readonly force?: boolean }): Promise<void> {
+	async setFolderLocation(
+		location: URI,
+		options?: { readonly ifIdle?: boolean; readonly reason?: FolderLocationChangeReason; readonly folder?: URI; readonly force?: boolean }
+	): Promise<void> {
 		if (options?.ifIdle && this.pendingFolderLocationRequests > 0) {
 			return;
 		}
@@ -150,7 +173,7 @@ export abstract class AbstractWorkspaceEditingService extends Disposable impleme
 	private async doSetFolderLocation(location: URI, reason?: FolderLocationChangeReason, folder?: URI, force?: boolean): Promise<void> {
 		const currentFolder = this.contextService.getWorkspace().folders[0];
 		if (!currentFolder || !this.workspaceFolderLocationService.canSetLocation(currentFolder)) {
-			throw new Error(localize('folderLocationLocalSingleFolderOnly', "Folder locations are only supported in local single-folder workspaces."));
+			throw new Error(localize('folderLocationLocalSingleFolderOnly', 'Folder locations are only supported in local single-folder workspaces.'));
 		}
 
 		if (folder && !this.uriIdentityService.extUri.isEqual(folder, this.contextService.getWorkspace().folders[0].uri)) {
@@ -162,7 +185,7 @@ export abstract class AbstractWorkspaceEditingService extends Disposable impleme
 
 		const getIdentity = () => {
 			if (this.contextService.getWorkbenchState() !== WorkbenchState.FOLDER) {
-				throw new Error(localize('folderLocationSingleFolderOnly', "Folder locations are only supported in single-folder workspaces."));
+				throw new Error(localize('folderLocationSingleFolderOnly', 'Folder locations are only supported in single-folder workspaces.'));
 			}
 			const workspace = this.contextService.getWorkspace();
 			return workspace.uri ?? workspace.folders[0].uri;
@@ -170,14 +193,14 @@ export abstract class AbstractWorkspaceEditingService extends Disposable impleme
 		const identity = getIdentity();
 		const validatePrimary = () => {
 			if (!this.uriIdentityService.extUri.isEqual(getIdentity(), identity)) {
-				throw new Error(localize('folderLocationWrongPrimary', "The workspace changed while the folder location was being set."));
+				throw new Error(localize('folderLocationWrongPrimary', 'The workspace changed while the folder location was being set.'));
 			}
 		};
 
 		let resolved: IResolvedFolderLocation | undefined;
 		if (!this.uriIdentityService.extUri.isEqual(location, identity)) {
 			if (identity.scheme !== Schemas.file || location.scheme !== Schemas.file) {
-				throw new Error(localize('folderLocationLocalOnly', "Folder locations are only supported for local folders."));
+				throw new Error(localize('folderLocationLocalOnly', 'Folder locations are only supported for local folders.'));
 			}
 
 			resolved = await this.workspaceFolderLocationService.resolveLocation(identity, location, CancellationToken.None);
@@ -192,9 +215,10 @@ export abstract class AbstractWorkspaceEditingService extends Disposable impleme
 		}
 
 		// Whether this request is still the latest one for the same workspace; it never throws
-		const isCurrent = () => request === this.folderLocationRequest
-			&& this.contextService.getWorkbenchState() === WorkbenchState.FOLDER
-			&& this.uriIdentityService.extUri.isEqual(getIdentity(), identity);
+		const isCurrent = () =>
+			request === this.folderLocationRequest &&
+			this.contextService.getWorkbenchState() === WorkbenchState.FOLDER &&
+			this.uriIdentityService.extUri.isEqual(getIdentity(), identity);
 
 		// Same, but a workspace change is an error
 		const isFresh = () => {
@@ -215,8 +239,8 @@ export abstract class AbstractWorkspaceEditingService extends Disposable impleme
 				const { confirmed } = await this.dialogService.confirm({
 					type: Severity.Warning,
 					message: localize('confirmFolderLocationSwitch', "Switch the folder to '{0}'?", resolved?.label ?? basename(location)),
-					detail: localize('confirmFolderLocationSwitchDetail', "{0}\n\nSwitching stops them.", vetoes.reasons.join('\n')),
-					primaryButton: localize({ key: 'stopAndSwitch', comment: ['&& denotes a mnemonic'] }, "&&Stop and Switch")
+					detail: localize('confirmFolderLocationSwitchDetail', '{0}\n\nSwitching stops them.', vetoes.reasons.join('\n')),
+					primaryButton: localize({ key: 'stopAndSwitch', comment: ['&& denotes a mnemonic'] }, '&&Stop and Switch')
 				});
 				if (!confirmed || !isFresh()) {
 					return;
@@ -232,8 +256,16 @@ export abstract class AbstractWorkspaceEditingService extends Disposable impleme
 		// This also applies to returning to the primary location, which has its own trust.
 		let trusted: boolean | undefined;
 		if (!this.uriIdentityService.extUri.isEqual(location, currentFolder.uri)) {
-			const trust = await this.settleFolderLocationTrust(location, identity, resolved, isFresh,
-				localize('trustFolderLocationDetail', "You are switching a trusted workspace to a location whose files are not currently trusted. If you do not trust them, the workspace switches in Restricted Mode."));
+			const trust = await this.settleFolderLocationTrust(
+				location,
+				identity,
+				resolved,
+				isFresh,
+				localize(
+					'trustFolderLocationDetail',
+					'You are switching a trusted workspace to a location whose files are not currently trusted. If you do not trust them, the workspace switches in Restricted Mode.'
+				)
+			);
 			if (!trust) {
 				return;
 			}
@@ -266,7 +298,13 @@ export abstract class AbstractWorkspaceEditingService extends Disposable impleme
 	 * or the user said yes) it completes. Returns `undefined` when superseded, otherwise the trust of `location`, which is
 	 * `undefined` when workspace trust is disabled.
 	 */
-	private async settleFolderLocationTrust(location: URI, primary: URI, resolved: IResolvedFolderLocation | undefined, isFresh: () => boolean, untrustedDetail: string): Promise<{ readonly trusted: boolean | undefined } | undefined> {
+	private async settleFolderLocationTrust(
+		location: URI,
+		primary: URI,
+		resolved: IResolvedFolderLocation | undefined,
+		isFresh: () => boolean,
+		untrustedDetail: string
+	): Promise<{ readonly trusted: boolean | undefined } | undefined> {
 		if (!this.workspaceTrustEnablementService.isWorkspaceTrustEnabled()) {
 			return { trusted: undefined };
 		}
@@ -291,9 +329,9 @@ export abstract class AbstractWorkspaceEditingService extends Disposable impleme
 			} else if (wasTrusted) {
 				const { confirmed } = await this.dialogService.confirm({
 					type: Severity.Info,
-					message: localize('trustFolderLocationMessage', "Do you trust the authors of the files in this folder?"),
+					message: localize('trustFolderLocationMessage', 'Do you trust the authors of the files in this folder?'),
 					detail: untrustedDetail,
-					cancelButton: localize('no', "No"),
+					cancelButton: localize('no', 'No'),
 					custom: { icon: Codicon.shield }
 				});
 				if (!isFresh()) {
@@ -360,11 +398,12 @@ export abstract class AbstractWorkspaceEditingService extends Disposable impleme
 		const names = folders.map(folder => this.contextService.getWorkspaceFolder(folder)?.name ?? basename(folder));
 		const { confirmed } = await this.dialogService.confirm({
 			type: Severity.Warning,
-			message: names.length === 1
-				? localize('confirmRemoveFolder', "Remove the folder '{0}'?", names[0])
-				: localize('confirmRemoveFolders', "Remove the folders {0}?", names.join(', ')),
-			detail: localize('confirmRemoveFoldersDetail', "{0}\n\nRemoving stops them.", vetoes.reasons.join('\n')),
-			primaryButton: localize({ key: 'stopAndRemove', comment: ['&& denotes a mnemonic'] }, "&&Stop and Remove")
+			message:
+				names.length === 1
+					? localize('confirmRemoveFolder', "Remove the folder '{0}'?", names[0])
+					: localize('confirmRemoveFolders', 'Remove the folders {0}?', names.join(', ')),
+			detail: localize('confirmRemoveFoldersDetail', '{0}\n\nRemoving stops them.', vetoes.reasons.join('\n')),
+			primaryButton: localize({ key: 'stopAndRemove', comment: ['&& denotes a mnemonic'] }, '&&Stop and Remove')
 		});
 		if (!confirmed) {
 			return false;
@@ -381,7 +420,12 @@ export abstract class AbstractWorkspaceEditingService extends Disposable impleme
 		return foldersToDelete.filter(folder => !foldersToAdd.some(added => this.uriIdentityService.extUri.isEqual(added.uri, folder)));
 	}
 
-	async updateFolders(index: number, deleteCount?: number, foldersToAddCandidates?: IWorkspaceFolderCreationData[], options?: IWorkspaceFoldersEditOptions): Promise<void> {
+	async updateFolders(
+		index: number,
+		deleteCount?: number,
+		foldersToAddCandidates?: IWorkspaceFolderCreationData[],
+		options?: IWorkspaceFoldersEditOptions
+	): Promise<void> {
 		const folders = this.contextService.getWorkspace().folders;
 
 		let foldersToDelete: URI[] = [];
@@ -413,12 +457,11 @@ export abstract class AbstractWorkspaceEditingService extends Disposable impleme
 
 		// Add & Delete Folders
 		else {
-
 			// if we are in single-folder state and the folder is replaced with
 			// other folders, we handle this specially and just enter workspace
 			// mode with the folders that are being added.
 			if (this.includesSingleFolderWorkspace(foldersToDelete)) {
-				if (!options?.force && !await this.confirmRemoveFolders(this.getLeavingFolders(foldersToDelete, foldersToAdd))) {
+				if (!options?.force && !(await this.confirmRemoveFolders(this.getLeavingFolders(foldersToDelete, foldersToAdd)))) {
 					return;
 				}
 				return this.createAndEnterWorkspace(foldersToAdd);
@@ -434,8 +477,13 @@ export abstract class AbstractWorkspaceEditingService extends Disposable impleme
 		}
 	}
 
-	private async doUpdateFolders(foldersToAdd: IWorkspaceFolderCreationData[], foldersToDelete: URI[], index?: number, options?: IWorkspaceFoldersEditOptions): Promise<void> {
-		if (!options?.force && !await this.confirmRemoveFolders(this.getLeavingFolders(foldersToDelete, foldersToAdd))) {
+	private async doUpdateFolders(
+		foldersToAdd: IWorkspaceFolderCreationData[],
+		foldersToDelete: URI[],
+		index?: number,
+		options?: IWorkspaceFoldersEditOptions
+	): Promise<void> {
+		if (!options?.force && !(await this.confirmRemoveFolders(this.getLeavingFolders(foldersToDelete, foldersToAdd)))) {
 			return;
 		}
 
@@ -451,7 +499,6 @@ export abstract class AbstractWorkspaceEditingService extends Disposable impleme
 	}
 
 	addFolders(foldersToAddCandidates: IWorkspaceFolderCreationData[], donotNotifyError = false): Promise<void> {
-
 		// Normalize
 		const foldersToAdd = foldersToAddCandidates.map(folderToAdd => ({ uri: removeTrailingPathSeparator(folderToAdd.uri), name: folderToAdd.name }));
 
@@ -463,7 +510,11 @@ export abstract class AbstractWorkspaceEditingService extends Disposable impleme
 		const remoteAuthority = this.environmentService.remoteAuthority;
 		if (remoteAuthority) {
 			// https://github.com/microsoft/vscode/issues/94191
-			foldersToAdd = foldersToAdd.filter(folder => folder.uri.scheme !== Schemas.file && (folder.uri.scheme !== Schemas.vscodeRemote || isEqualAuthority(folder.uri.authority, remoteAuthority)));
+			foldersToAdd = foldersToAdd.filter(
+				folder =>
+					folder.uri.scheme !== Schemas.file &&
+					(folder.uri.scheme !== Schemas.vscodeRemote || isEqualAuthority(folder.uri.authority, remoteAuthority))
+			);
 		}
 
 		// If we are in no-workspace or single-folder workspace, adding folders has to
@@ -473,7 +524,7 @@ export abstract class AbstractWorkspaceEditingService extends Disposable impleme
 			newWorkspaceFolders.splice(typeof index === 'number' ? index : newWorkspaceFolders.length, 0, ...foldersToAdd);
 			newWorkspaceFolders = distinct(newWorkspaceFolders, folder => this.uriIdentityService.extUri.getComparisonKey(folder.uri));
 
-			if (state === WorkbenchState.EMPTY && newWorkspaceFolders.length === 0 || state === WorkbenchState.FOLDER && newWorkspaceFolders.length === 1) {
+			if ((state === WorkbenchState.EMPTY && newWorkspaceFolders.length === 0) || (state === WorkbenchState.FOLDER && newWorkspaceFolders.length === 1)) {
 				return; // return if the operation is a no-op for the current state
 			}
 
@@ -493,17 +544,16 @@ export abstract class AbstractWorkspaceEditingService extends Disposable impleme
 	}
 
 	async removeFolders(foldersToRemove: URI[], options?: IWorkspaceFoldersEditOptions): Promise<void> {
-
 		// If we are in single-folder state and the opened folder is to be removed,
 		// we create an empty workspace and enter it.
 		if (this.includesSingleFolderWorkspace(foldersToRemove)) {
-			if (!options?.force && !await this.confirmRemoveFolders(foldersToRemove)) {
+			if (!options?.force && !(await this.confirmRemoveFolders(foldersToRemove))) {
 				return;
 			}
 			return this.createAndEnterWorkspace([]);
 		}
 
-		if (!options?.force && !await this.confirmRemoveFolders(foldersToRemove)) {
+		if (!options?.force && !(await this.confirmRemoveFolders(foldersToRemove))) {
 			return;
 		}
 
@@ -522,14 +572,14 @@ export abstract class AbstractWorkspaceEditingService extends Disposable impleme
 	private includesSingleFolderWorkspace(folders: URI[]): boolean {
 		if (this.contextService.getWorkbenchState() === WorkbenchState.FOLDER) {
 			const workspaceFolder = this.contextService.getWorkspace().folders[0];
-			return (folders.some(folder => this.uriIdentityService.extUri.isEqual(folder, workspaceFolder.uri)));
+			return folders.some(folder => this.uriIdentityService.extUri.isEqual(folder, workspaceFolder.uri));
 		}
 
 		return false;
 	}
 
 	async createAndEnterWorkspace(folders: IWorkspaceFolderCreationData[], path?: URI): Promise<void> {
-		if (path && !await this.isValidTargetWorkspacePath(path)) {
+		if (path && !(await this.isValidTargetWorkspacePath(path))) {
 			return;
 		}
 
@@ -564,7 +614,7 @@ export abstract class AbstractWorkspaceEditingService extends Disposable impleme
 		}
 
 		// From this moment on we require a valid target that is not opened already
-		if (!await this.isValidTargetWorkspacePath(workspaceUri)) {
+		if (!(await this.isValidTargetWorkspacePath(workspaceUri))) {
 			return;
 		}
 
@@ -595,7 +645,13 @@ export abstract class AbstractWorkspaceEditingService extends Disposable impleme
 
 		// Read the contents of the workspace file, update it to new location and save it.
 		const raw = await this.fileService.readFile(configPathURI);
-		const newRawWorkspaceContents = rewriteWorkspaceFileForNewLocation(raw.value.toString(), configPathURI, isFromUntitledWorkspace, targetConfigPathURI, this.uriIdentityService.extUri);
+		const newRawWorkspaceContents = rewriteWorkspaceFileForNewLocation(
+			raw.value.toString(),
+			configPathURI,
+			isFromUntitledWorkspace,
+			targetConfigPathURI,
+			this.uriIdentityService.extUri
+		);
 		await this.textFileService.create([{ resource: targetConfigPathURI, value: newRawWorkspaceContents, options: { overwrite: true } }]);
 
 		// Set trust for the workspace file
@@ -620,7 +676,13 @@ export abstract class AbstractWorkspaceEditingService extends Disposable impleme
 
 		// Finally, we need to re-create the file as it was deleted
 		const newWorkspace: IStoredWorkspace = { folders: [] };
-		const newRawWorkspaceContents = rewriteWorkspaceFileForNewLocation(JSON.stringify(newWorkspace, null, '\t'), configPathURI, false, configPathURI, this.uriIdentityService.extUri);
+		const newRawWorkspaceContents = rewriteWorkspaceFileForNewLocation(
+			JSON.stringify(newWorkspace, null, '\t'),
+			configPathURI,
+			false,
+			configPathURI,
+			this.uriIdentityService.extUri
+		);
 		await this.textFileService.create([{ resource: configPathURI, value: newRawWorkspaceContents }]);
 	}
 
@@ -635,17 +697,20 @@ export abstract class AbstractWorkspaceEditingService extends Disposable impleme
 	}
 
 	private onInvalidWorkspaceConfigurationFileError(): void {
-		const message = localize('errorInvalidTaskConfiguration', "Unable to write into workspace configuration file. Please open the file to correct errors/warnings in it and try again.");
+		const message = localize(
+			'errorInvalidTaskConfiguration',
+			'Unable to write into workspace configuration file. Please open the file to correct errors/warnings in it and try again.'
+		);
 		this.askToOpenWorkspaceConfigurationFile(message);
 	}
 
 	private askToOpenWorkspaceConfigurationFile(message: string): void {
-		this.notificationService.prompt(Severity.Error, message,
-			[{
-				label: localize('openWorkspaceConfigurationFile', "Open Workspace Configuration"),
+		this.notificationService.prompt(Severity.Error, message, [
+			{
+				label: localize('openWorkspaceConfigurationFile', 'Open Workspace Configuration'),
 				run: () => this.commandService.executeCommand('workbench.action.openWorkspaceConfigFile')
-			}]
-		);
+			}
+		]);
 	}
 
 	abstract enterWorkspace(workspaceUri: URI): Promise<void>;

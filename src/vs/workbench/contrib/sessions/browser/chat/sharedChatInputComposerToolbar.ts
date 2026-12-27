@@ -53,7 +53,10 @@ class ComposerSessionControlsActionViewItem extends BaseActionViewItem {
 	private _controls: HTMLElement | undefined;
 	private _toolbar: MenuWorkbenchToolBar | undefined;
 
-	constructor(action: IAction, private readonly _instantiationService: IInstantiationService) {
+	constructor(
+		action: IAction,
+		private readonly _instantiationService: IInstantiationService
+	) {
 		super(undefined, action);
 	}
 
@@ -62,8 +65,10 @@ class ComposerSessionControlsActionViewItem extends BaseActionViewItem {
 		// the whole group as pressed and run this placeholder action on click.
 		this.element = container;
 		container.classList.add('sessions-shared-chat-input-session-controls');
-		const controls = this._controls = dom.append(container, dom.$('.sessions-chat-config-toolbar.new-chat-session-controls'));
-		this._toolbar = this._register(createNewSessionControlToolbar(controls, this._instantiationService, localize('sessionsSharedChatInput.sessionControlsAria', "Session controls")));
+		const controls = (this._controls = dom.append(container, dom.$('.sessions-chat-config-toolbar.new-chat-session-controls')));
+		this._toolbar = this._register(
+			createNewSessionControlToolbar(controls, this._instantiationService, localize('sessionsSharedChatInput.sessionControlsAria', 'Session controls'))
+		);
 	}
 
 	override focus(fromRight?: boolean): void {
@@ -109,7 +114,13 @@ export class SharedChatInputComposerContribution extends Disposable implements I
 		for (const id of [COMPOSER_INITIALIZING_ACTION_ID, COMPOSER_SENDING_ACTION_ID]) {
 			this._register(actionViewItemService.register(Menus.NewSessionChatInputToolbar, id, action => new ComposerBusyActionViewItem(undefined, action)));
 		}
-		this._register(actionViewItemService.register(Menus.NewSessionChatInputToolbar, COMPOSER_SESSION_CONTROLS_ACTION_ID, (action, _options, instantiationService) => new ComposerSessionControlsActionViewItem(action, instantiationService)));
+		this._register(
+			actionViewItemService.register(
+				Menus.NewSessionChatInputToolbar,
+				COMPOSER_SESSION_CONTROLS_ACTION_ID,
+				(action, _options, instantiationService) => new ComposerSessionControlsActionViewItem(action, instantiationService)
+			)
+		);
 	}
 }
 
@@ -123,41 +134,65 @@ export class SharedChatInputComposerContribution extends Disposable implements I
 export function registerSharedChatInputComposerToolbar(): IDisposable {
 	const store = new DisposableStore();
 
-	store.add(MenuRegistry.appendMenuItem(Menus.NewSessionChatInputToolbar, {
-		command: { id: CHAT_ATTACH_CONTEXT_ACTION_ID, title: localize('sessionsSharedChatInput.addContext', "Add Context..."), icon: Codicon.addCompact },
-		group: 'navigation',
-		order: -2,
-		when: ChatContextKeys.enabled,
-	}));
+	store.add(
+		MenuRegistry.appendMenuItem(Menus.NewSessionChatInputToolbar, {
+			command: { id: CHAT_ATTACH_CONTEXT_ACTION_ID, title: localize('sessionsSharedChatInput.addContext', 'Add Context...'), icon: Codicon.addCompact },
+			group: 'navigation',
+			order: -2,
+			when: ChatContextKeys.enabled
+		})
+	);
 
 	for (const [id, title, busy] of [
-		[COMPOSER_INITIALIZING_ACTION_ID, localize2('sessionsSharedChatInput.initializing', "Initializing..."), 'initializing'],
-		[COMPOSER_SENDING_ACTION_ID, localize2('sessionsSharedChatInput.sending', "Loading..."), 'sending'],
+		[COMPOSER_INITIALIZING_ACTION_ID, localize2('sessionsSharedChatInput.initializing', 'Initializing...'), 'initializing'],
+		[COMPOSER_SENDING_ACTION_ID, localize2('sessionsSharedChatInput.sending', 'Loading...'), 'sending']
 	] as const) {
-		store.add(registerAction2(class extends Action2 {
-			constructor() {
-				super({
-					id,
-					title,
-					f1: false,
-					menu: { id: Menus.NewSessionChatInputToolbar, group: 'navigation', order: 100, when: ContextKeyExpr.and(ChatContextKeys.enabled, SharedChatInputComposerBusyContext.isEqualTo(busy)) },
-				});
-			}
-			override run(): void { /* progress only */ }
-		}));
+		store.add(
+			registerAction2(
+				class extends Action2 {
+					constructor() {
+						super({
+							id,
+							title,
+							f1: false,
+							menu: {
+								id: Menus.NewSessionChatInputToolbar,
+								group: 'navigation',
+								order: 100,
+								when: ContextKeyExpr.and(ChatContextKeys.enabled, SharedChatInputComposerBusyContext.isEqualTo(busy))
+							}
+						});
+					}
+					override run(): void {
+						/* progress only */
+					}
+				}
+			)
+		);
 	}
 
-	store.add(registerAction2(class extends Action2 {
-		constructor() {
-			super({
-				id: COMPOSER_SESSION_CONTROLS_ACTION_ID,
-				title: localize2('sessionsSharedChatInput.sessionControls', "Session Controls"),
-				f1: false,
-				menu: { id: Menus.NewSessionChatInputToolbar, group: 'navigation', order: 0, when: ContextKeyExpr.and(ChatContextKeys.enabled, SeparateSessionControlsContext.negate()) },
-			});
-		}
-		override run(): void { /* rendered by the action view item */ }
-	}));
+	store.add(
+		registerAction2(
+			class extends Action2 {
+				constructor() {
+					super({
+						id: COMPOSER_SESSION_CONTROLS_ACTION_ID,
+						title: localize2('sessionsSharedChatInput.sessionControls', 'Session Controls'),
+						f1: false,
+						menu: {
+							id: Menus.NewSessionChatInputToolbar,
+							group: 'navigation',
+							order: 0,
+							when: ContextKeyExpr.and(ChatContextKeys.enabled, SeparateSessionControlsContext.negate())
+						}
+					});
+				}
+				override run(): void {
+					/* rendered by the action view item */
+				}
+			}
+		)
+	);
 
 	return store;
 }

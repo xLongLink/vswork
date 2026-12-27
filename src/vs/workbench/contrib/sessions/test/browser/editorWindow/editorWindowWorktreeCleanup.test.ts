@@ -23,16 +23,21 @@ suite('EditorWindowWorktreeCleanup', () => {
 		const changed = disposables.add(new Emitter<void>());
 		const editors: SessionWorktreeCleanupEditorInput[] = [];
 		const calls: string[] = [];
-		disposables.add(new EditorWindowWorktreeCleanup(
-			upcastPartial<IEditorService>({
-				editors,
-				onDidEditorsChange: Event.map(changed.event, () => ({ groupId: 1, event: { kind: GroupModelChangeKind.EDITOR_OPEN } })),
-			}),
-			upcastPartial<IAgentsViewProvidersService>({
-				acquire: () => { calls.push('acquire'); return toDisposable(() => calls.push('release')); },
-			}),
-			upcastPartial<ISessionWorktreeCleanupService>({ isSchedulingCleanup: constObservable(false) }),
-		));
+		disposables.add(
+			new EditorWindowWorktreeCleanup(
+				upcastPartial<IEditorService>({
+					editors,
+					onDidEditorsChange: Event.map(changed.event, () => ({ groupId: 1, event: { kind: GroupModelChangeKind.EDITOR_OPEN } }))
+				}),
+				upcastPartial<IAgentsViewProvidersService>({
+					acquire: () => {
+						calls.push('acquire');
+						return toDisposable(() => calls.push('release'));
+					}
+				}),
+				upcastPartial<ISessionWorktreeCleanupService>({ isSchedulingCleanup: constObservable(false) })
+			)
+		);
 		changed.fire();
 		const initially = [...calls];
 		editors.push(disposables.add(new SessionWorktreeCleanupEditorInput()));
@@ -45,16 +50,21 @@ suite('EditorWindowWorktreeCleanup', () => {
 
 	test('holds providers for an already open cleanup editor and releases them on disposal', () => {
 		const calls: string[] = [];
-		const contribution = disposables.add(new EditorWindowWorktreeCleanup(
-			upcastPartial<IEditorService>({
-				editors: [disposables.add(new SessionWorktreeCleanupEditorInput())],
-				onDidEditorsChange: Event.None,
-			}),
-			upcastPartial<IAgentsViewProvidersService>({
-				acquire: () => { calls.push('acquire'); return toDisposable(() => calls.push('release')); },
-			}),
-			upcastPartial<ISessionWorktreeCleanupService>({ isSchedulingCleanup: constObservable(false) }),
-		));
+		const contribution = disposables.add(
+			new EditorWindowWorktreeCleanup(
+				upcastPartial<IEditorService>({
+					editors: [disposables.add(new SessionWorktreeCleanupEditorInput())],
+					onDidEditorsChange: Event.None
+				}),
+				upcastPartial<IAgentsViewProvidersService>({
+					acquire: () => {
+						calls.push('acquire');
+						return toDisposable(() => calls.push('release'));
+					}
+				}),
+				upcastPartial<ISessionWorktreeCleanupService>({ isSchedulingCleanup: constObservable(false) })
+			)
+		);
 		contribution.dispose();
 		assert.deepStrictEqual(calls, ['acquire', 'release']);
 	});
@@ -64,16 +74,21 @@ suite('EditorWindowWorktreeCleanup', () => {
 		const editors = [disposables.add(new SessionWorktreeCleanupEditorInput())];
 		const isSchedulingCleanup = observableValue('isSchedulingCleanup', false);
 		const calls: string[] = [];
-		disposables.add(new EditorWindowWorktreeCleanup(
-			upcastPartial<IEditorService>({
-				editors,
-				onDidEditorsChange: Event.map(changed.event, () => ({ groupId: 1, event: { kind: GroupModelChangeKind.EDITOR_CLOSE } })),
-			}),
-			upcastPartial<IAgentsViewProvidersService>({
-				acquire: () => { calls.push('acquire'); return toDisposable(() => calls.push('release')); },
-			}),
-			upcastPartial<ISessionWorktreeCleanupService>({ isSchedulingCleanup }),
-		));
+		disposables.add(
+			new EditorWindowWorktreeCleanup(
+				upcastPartial<IEditorService>({
+					editors,
+					onDidEditorsChange: Event.map(changed.event, () => ({ groupId: 1, event: { kind: GroupModelChangeKind.EDITOR_CLOSE } }))
+				}),
+				upcastPartial<IAgentsViewProvidersService>({
+					acquire: () => {
+						calls.push('acquire');
+						return toDisposable(() => calls.push('release'));
+					}
+				}),
+				upcastPartial<ISessionWorktreeCleanupService>({ isSchedulingCleanup })
+			)
+		);
 		isSchedulingCleanup.set(true, undefined);
 		editors.pop();
 		changed.fire();

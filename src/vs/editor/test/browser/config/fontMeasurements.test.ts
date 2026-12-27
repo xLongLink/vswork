@@ -39,7 +39,7 @@ suite('FontMeasurements', () => {
 		spaceWidth: 8,
 		middotWidth: 8,
 		wsmiddotWidth: 14,
-		maxDigitWidth: 8,
+		maxDigitWidth: 8
 	};
 
 	function createAuxiliaryWindow() {
@@ -69,13 +69,16 @@ suite('FontMeasurements', () => {
 		const options = new FontInfo({ ...restoredFontInfo, fontFeatureSettings: EditorFontLigatures.ON }, false);
 		const fontInfo = fontMeasurements.readFontInfo(mainWindow, options);
 
-		assert.deepStrictEqual({
-			isMonospace: fontInfo.isMonospace,
-			measuredLigatures,
-		}, {
-			isMonospace,
-			measuredLigatures: ['fi', '<=', '=>', '==='],
-		});
+		assert.deepStrictEqual(
+			{
+				isMonospace: fontInfo.isMonospace,
+				measuredLigatures
+			},
+			{
+				isMonospace,
+				measuredLigatures: ['fi', '<=', '=>', '===']
+			}
+		);
 	}
 
 	test('classifies width-preserving fi ligatures as monospace', () => {
@@ -168,15 +171,18 @@ suite('FontMeasurements', () => {
 
 		registration.dispose();
 
-		assert.deepStrictEqual({
-			closedCache: hasCache(fontMeasurements, auxiliaryWindow),
-			live: fontMeasurements.serializeFontInfo(mainWindow),
-			liveCachePreserved: fontMeasurements.readFontInfo(mainWindow, options) === mainFont,
-		}, {
-			closedCache: false,
-			live: [mainFont],
-			liveCachePreserved: true,
-		});
+		assert.deepStrictEqual(
+			{
+				closedCache: hasCache(fontMeasurements, auxiliaryWindow),
+				live: fontMeasurements.serializeFontInfo(mainWindow),
+				liveCachePreserved: fontMeasurements.readFontInfo(mainWindow, options) === mainFont
+			},
+			{
+				closedCache: false,
+				live: [mainFont],
+				liveCachePreserved: true
+			}
+		);
 	});
 
 	test('does not emit a delayed font change for an unregistered window', () => {
@@ -191,10 +197,13 @@ suite('FontMeasurements', () => {
 		registration.dispose();
 		clock.tick(5000);
 
-		assert.deepStrictEqual({ changes, cached: hasCache(fontMeasurements, auxiliaryWindow) }, {
-			changes: 0,
-			cached: false,
-		});
+		assert.deepStrictEqual(
+			{ changes, cached: hasCache(fontMeasurements, auxiliaryWindow) },
+			{
+				changes: 0,
+				cached: false
+			}
+		);
 	});
 
 	test('allows closed-window font measurements to be garbage collected', async function () {
@@ -230,33 +239,39 @@ suite('FontMeasurements', () => {
 
 		fontMeasurements.clearAllFontInfos();
 
-		assert.deepStrictEqual({
-			initiallySerialized,
-			isTrusted,
-			serializedBeforeEviction,
-			serializedAfterEviction,
-			changeCountAfterEviction,
-			serializedAfterClear: fontMeasurements.serializeFontInfo(mainWindow),
-		}, {
-			initiallySerialized: [],
-			isTrusted: false,
-			serializedBeforeEviction: undefined,
-			serializedAfterEviction: undefined,
-			changeCountAfterEviction: 1,
-			serializedAfterClear: [],
-		});
+		assert.deepStrictEqual(
+			{
+				initiallySerialized,
+				isTrusted,
+				serializedBeforeEviction,
+				serializedAfterEviction,
+				changeCountAfterEviction,
+				serializedAfterClear: fontMeasurements.serializeFontInfo(mainWindow)
+			},
+			{
+				initiallySerialized: [],
+				isTrusted: false,
+				serializedBeforeEviction: undefined,
+				serializedAfterEviction: undefined,
+				changeCountAfterEviction: 1,
+				serializedAfterClear: []
+			}
+		);
 	});
 
 	test('serializes empty current-session failed font measurements', () => {
 		const fontMeasurements = store.add(new FontMeasurementsImpl());
 		const fontInfo = fontMeasurements.readFontInfo(mainWindow, new FontInfo({ ...restoredFontInfo, fontSize: 0 }, false));
 
-		assert.deepStrictEqual({
-			isTrusted: fontInfo.isTrusted,
-			serialized: fontMeasurements.serializeFontInfo(mainWindow),
-		}, {
-			isTrusted: false,
-			serialized: [],
-		});
+		assert.deepStrictEqual(
+			{
+				isTrusted: fontInfo.isTrusted,
+				serialized: fontMeasurements.serializeFontInfo(mainWindow)
+			},
+			{
+				isTrusted: false,
+				serialized: []
+			}
+		);
 	});
 });

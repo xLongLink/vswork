@@ -17,7 +17,6 @@ export interface IMenubarMainService extends ICommonMenubarService {
 }
 
 export class MenubarMainService extends Disposable implements IMenubarMainService {
-
 	declare readonly _serviceBrand: undefined;
 
 	private readonly menubar: Promise<Menubar>;

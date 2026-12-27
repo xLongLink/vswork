@@ -39,9 +39,12 @@ suite('CommandLinePwshChainOperatorRewriter', () => {
 		const fileSystemProvider = new TestIPCFileSystemProvider();
 		store.add(fileService.registerProvider(Schemas.file, fileSystemProvider));
 
-		instantiationService = workbenchInstantiationService({
-			fileService: () => fileService,
-		}, store);
+		instantiationService = workbenchInstantiationService(
+			{
+				fileService: () => fileService
+			},
+			store
+		);
 
 		const treeSitterLibraryService = store.add(instantiationService.createInstance(TreeSitterLibraryService));
 		treeSitterLibraryService.isTest = true;
@@ -62,8 +65,10 @@ suite('CommandLinePwshChainOperatorRewriter', () => {
 		}
 
 		test('should rewrite && to ; in PowerShell commands', () => t('echo hello && echo world', 'echo hello ; echo world'));
-		test('should rewrite multiple && to ; in PowerShell commands', () => t('echo first && echo second && echo third', 'echo first ; echo second ; echo third'));
-		test('should handle complex commands with && operators', () => t('npm install && npm test && echo "build complete"', 'npm install ; npm test ; echo "build complete"'));
+		test('should rewrite multiple && to ; in PowerShell commands', () =>
+			t('echo first && echo second && echo third', 'echo first ; echo second ; echo third'));
+		test('should handle complex commands with && operators', () =>
+			t('npm install && npm test && echo "build complete"', 'npm install ; npm test ; echo "build complete"'));
 		test('should work with Windows PowerShell shell identifier', () => t('Get-Process && Stop-Process', 'Get-Process ; Stop-Process'));
 		test('should preserve existing semicolons', () => t('echo hello; echo world && echo final', 'echo hello; echo world ; echo final'));
 		test('should not rewrite strings', () => t('echo "&&" && Write-Host "&& &&" && "&&"', 'echo "&&" ; Write-Host "&& &&" ; "&&"'));

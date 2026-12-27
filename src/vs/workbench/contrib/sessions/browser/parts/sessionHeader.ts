@@ -19,25 +19,35 @@ import { ISession } from '../../../../services/sessions/common/session.js';
  * Session-scoped header whose title follows the session's active chat.
  */
 export class SessionHeader extends Disposable {
-
 	private readonly _bar: SessionHeaderBar;
 	private readonly _sessionDisposables = this._register(new DisposableStore());
 	private readonly _headerTargetsChatKey: IContextKey<boolean>;
 	private readonly _toolbarShowsSessionKey: IContextKey<boolean>;
 
-	get element(): HTMLElement { return this._bar.element; }
-	get titleElement(): HTMLElement { return this._bar.titleElement; }
+	get element(): HTMLElement {
+		return this._bar.element;
+	}
+	get titleElement(): HTMLElement {
+		return this._bar.titleElement;
+	}
 	/** See {@link SessionHeaderBar.menuActionOptions}. */
-	get menuActionOptions(): IMenuActionOptions { return this._bar.menuActionOptions; }
-	get visible(): boolean { return this._bar.visible; }
-	get height(): number { return this._bar.height; }
-	get onDidChangeVisibility(): Event<boolean> { return this._bar.onDidChangeVisibility; }
-	get onDidChangeHeight(): Event<void> { return this._bar.onDidChangeHeight; }
+	get menuActionOptions(): IMenuActionOptions {
+		return this._bar.menuActionOptions;
+	}
+	get visible(): boolean {
+		return this._bar.visible;
+	}
+	get height(): number {
+		return this._bar.height;
+	}
+	get onDidChangeVisibility(): Event<boolean> {
+		return this._bar.onDidChangeVisibility;
+	}
+	get onDidChangeHeight(): Event<void> {
+		return this._bar.onDidChangeHeight;
+	}
 
-	constructor(
-		@IInstantiationService instantiationService: IInstantiationService,
-		@IContextKeyService contextKeyService: IContextKeyService,
-	) {
+	constructor(@IInstantiationService instantiationService: IInstantiationService, @IContextKeyService contextKeyService: IContextKeyService) {
 		super();
 		this._headerTargetsChatKey = SessionHeaderTargetsChatContext.bindTo(contextKeyService);
 		this._toolbarShowsSessionKey = SessionToolbarShowsSessionContext.bindTo(contextKeyService);
@@ -55,19 +65,21 @@ export class SessionHeader extends Disposable {
 		}
 		const { session, chat } = content;
 		const closeSession = () => content.close();
-		this._sessionDisposables.add(autorun(reader => {
-			const activeChat = chat.read(reader);
-			const targetsChat = !!activeChat && !isEqual(activeChat.resource, session.mainChat.read(reader).resource);
-			this._headerTargetsChatKey.set(targetsChat);
-			this._toolbarShowsSessionKey.set(true);
-			this._bar.setContext({
-				session,
-				chat,
-				isDetached: content.state.isDetached,
-				actionsTargetChat: targetsChat,
-				closeSession,
-			});
-		}));
+		this._sessionDisposables.add(
+			autorun(reader => {
+				const activeChat = chat.read(reader);
+				const targetsChat = !!activeChat && !isEqual(activeChat.resource, session.mainChat.read(reader).resource);
+				this._headerTargetsChatKey.set(targetsChat);
+				this._toolbarShowsSessionKey.set(true);
+				this._bar.setContext({
+					session,
+					chat,
+					isDetached: content.state.isDetached,
+					actionsTargetChat: targetsChat,
+					closeSession
+				});
+			})
+		);
 	}
 
 	/**

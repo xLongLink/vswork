@@ -8,7 +8,26 @@ import { ServicesAccessor } from '../../../platform/instantiation/common/instant
 import { KeybindingsRegistry, KeybindingWeight } from '../../../platform/keybinding/common/keybindingsRegistry.js';
 import { List } from '../../../base/browser/ui/list/listWidget.js';
 import { NotSelectableGroupId } from '../../../base/browser/ui/list/list.js';
-import { WorkbenchListFocusContextKey, IListService, WorkbenchListSupportsMultiSelectContextKey, ListWidget, WorkbenchListHasSelectionOrFocus, getSelectionKeyboardEvent, WorkbenchListWidget, WorkbenchListSelectionNavigation, WorkbenchTreeElementCanCollapse, WorkbenchTreeElementHasParent, WorkbenchTreeElementHasChild, WorkbenchTreeElementCanExpand, RawWorkbenchListFocusContextKey, WorkbenchTreeFindOpen, WorkbenchListSupportsFind, WorkbenchListScrollAtBottomContextKey, WorkbenchListScrollAtTopContextKey, WorkbenchTreeStickyScrollFocused } from '../../../platform/list/browser/listService.js';
+import {
+	WorkbenchListFocusContextKey,
+	IListService,
+	WorkbenchListSupportsMultiSelectContextKey,
+	ListWidget,
+	WorkbenchListHasSelectionOrFocus,
+	getSelectionKeyboardEvent,
+	WorkbenchListWidget,
+	WorkbenchListSelectionNavigation,
+	WorkbenchTreeElementCanCollapse,
+	WorkbenchTreeElementHasParent,
+	WorkbenchTreeElementHasChild,
+	WorkbenchTreeElementCanExpand,
+	RawWorkbenchListFocusContextKey,
+	WorkbenchTreeFindOpen,
+	WorkbenchListSupportsFind,
+	WorkbenchListScrollAtBottomContextKey,
+	WorkbenchListScrollAtTopContextKey,
+	WorkbenchTreeStickyScrollFocused
+} from '../../../platform/list/browser/listService.js';
 import { PagedList } from '../../../base/browser/ui/list/listPaging.js';
 import { equals, range } from '../../../base/common/arrays.js';
 import { ContextKeyExpr } from '../../../platform/contextkey/common/contextkey.js';
@@ -146,7 +165,7 @@ KeybindingsRegistry.registerCommandAndKeybindingRule({
 	weight: KeybindingWeight.WorkbenchContrib,
 	when: WorkbenchListFocusContextKey,
 	primary: KeyCode.PageDown,
-	handler: (accessor) => {
+	handler: accessor => {
 		navigate(accessor.get(IListService).lastFocusedList, async widget => {
 			const fakeKeyboardEvent = new KeyboardEvent('keydown');
 			await widget.focusNextPage(fakeKeyboardEvent);
@@ -159,7 +178,7 @@ KeybindingsRegistry.registerCommandAndKeybindingRule({
 	weight: KeybindingWeight.WorkbenchContrib,
 	when: WorkbenchListFocusContextKey,
 	primary: KeyCode.PageUp,
-	handler: (accessor) => {
+	handler: accessor => {
 		navigate(accessor.get(IListService).lastFocusedList, async widget => {
 			const fakeKeyboardEvent = new KeyboardEvent('keydown');
 			await widget.focusPreviousPage(fakeKeyboardEvent);
@@ -172,7 +191,7 @@ KeybindingsRegistry.registerCommandAndKeybindingRule({
 	weight: KeybindingWeight.WorkbenchContrib,
 	when: WorkbenchListFocusContextKey,
 	primary: KeyCode.Home,
-	handler: (accessor) => {
+	handler: accessor => {
 		navigate(accessor.get(IListService).lastFocusedList, async widget => {
 			const fakeKeyboardEvent = new KeyboardEvent('keydown');
 			await widget.focusFirst(fakeKeyboardEvent);
@@ -185,7 +204,7 @@ KeybindingsRegistry.registerCommandAndKeybindingRule({
 	weight: KeybindingWeight.WorkbenchContrib,
 	when: WorkbenchListFocusContextKey,
 	primary: KeyCode.End,
-	handler: (accessor) => {
+	handler: accessor => {
 		navigate(accessor.get(IListService).lastFocusedList, async widget => {
 			const fakeKeyboardEvent = new KeyboardEvent('keydown');
 			await widget.focusLast(fakeKeyboardEvent);
@@ -198,7 +217,7 @@ KeybindingsRegistry.registerCommandAndKeybindingRule({
 	weight: KeybindingWeight.WorkbenchContrib,
 	when: WorkbenchListFocusContextKey,
 	primary: KeyMod.Alt | KeyCode.Home,
-	handler: (accessor) => {
+	handler: accessor => {
 		navigate(accessor.get(IListService).lastFocusedList, async widget => {
 			const fakeKeyboardEvent = new KeyboardEvent('keydown', { altKey: true });
 			await widget.focusFirst(fakeKeyboardEvent);
@@ -211,7 +230,7 @@ KeybindingsRegistry.registerCommandAndKeybindingRule({
 	weight: KeybindingWeight.WorkbenchContrib,
 	when: WorkbenchListFocusContextKey,
 	primary: KeyMod.Alt | KeyCode.End,
-	handler: (accessor) => {
+	handler: accessor => {
 		navigate(accessor.get(IListService).lastFocusedList, async widget => {
 			const fakeKeyboardEvent = new KeyboardEvent('keydown', { altKey: true });
 			await widget.focusLast(fakeKeyboardEvent);
@@ -227,7 +246,6 @@ KeybindingsRegistry.registerCommandAndKeybindingRule({
  * can't be selected, such as section headers, don't start a new selection.
  */
 function expandMultiSelection(focused: WorkbenchListWidget, previousFocus: unknown): void {
-
 	// List
 	if (focused instanceof List || focused instanceof PagedList || focused instanceof Table) {
 		const list = focused;
@@ -235,7 +253,8 @@ function expandMultiSelection(focused: WorkbenchListWidget, previousFocus: unkno
 		const focus = list.getFocus() ? list.getFocus()[0] : undefined;
 		const selection = list.getSelection();
 		// Only List exposes the groups of its items
-		const isPreviousFocusSelectable = typeof previousFocus === 'number' && (!(list instanceof List) || list.getElementGroupId(previousFocus) !== NotSelectableGroupId);
+		const isPreviousFocusSelectable =
+			typeof previousFocus === 'number' && (!(list instanceof List) || list.getElementGroupId(previousFocus) !== NotSelectableGroupId);
 		if (typeof previousFocus === 'number' && typeof focus === 'number' && selection.indexOf(previousFocus) < 0 && isPreviousFocusSelectable) {
 			list.setSelection(previousFocus === focus ? [focus] : [previousFocus, focus]);
 		} else if (selection && typeof focus === 'number' && selection.indexOf(focus) >= 0) {
@@ -263,14 +282,20 @@ function expandMultiSelection(focused: WorkbenchListWidget, previousFocus: unkno
 		if (previousFocus !== undefined && focus !== undefined && selection.indexOf(previousFocus) < 0 && list.isSelectable(previousFocus)) {
 			list.setSelection([previousFocus, focus], fakeKeyboardEvent);
 		} else if (selection && selection.indexOf(focus) >= 0) {
-			list.setSelection(selection.filter(s => s !== previousFocus), fakeKeyboardEvent);
+			list.setSelection(
+				selection.filter(s => s !== previousFocus),
+				fakeKeyboardEvent
+			);
 		} else {
 			list.setSelection(selection.concat(focus), fakeKeyboardEvent);
 		}
 	}
 }
 
-function revealFocusedStickyScroll(tree: ObjectTree<unknown, unknown> | DataTree<unknown, unknown> | AsyncDataTree<unknown, unknown>, postRevealAction?: (focus: unknown) => void): void {
+function revealFocusedStickyScroll(
+	tree: ObjectTree<unknown, unknown> | DataTree<unknown, unknown> | AsyncDataTree<unknown, unknown>,
+	postRevealAction?: (focus: unknown) => void
+): void {
 	const focus = tree.getStickyScrollFocus();
 
 	if (focus.length === 0) {
@@ -355,7 +380,7 @@ KeybindingsRegistry.registerCommandAndKeybindingRule({
 		primary: KeyCode.LeftArrow,
 		secondary: [KeyMod.CtrlCmd | KeyCode.UpArrow]
 	},
-	handler: (accessor) => {
+	handler: accessor => {
 		const widget = accessor.get(IListService).lastFocusedList;
 
 		if (!widget || !(widget instanceof ObjectTree || widget instanceof DataTree || widget instanceof AsyncDataTree)) {
@@ -393,7 +418,7 @@ KeybindingsRegistry.registerCommandAndKeybindingRule({
 		primary: KeyCode.LeftArrow,
 		secondary: [KeyMod.CtrlCmd | KeyCode.UpArrow]
 	},
-	handler: (accessor) => {
+	handler: accessor => {
 		const widget = accessor.get(IListService).lastFocusedList;
 
 		if (!widget || !(widget instanceof ObjectTree || widget instanceof DataTree || widget instanceof AsyncDataTree)) {
@@ -413,7 +438,7 @@ KeybindingsRegistry.registerCommandAndKeybindingRule({
 		primary: KeyMod.CtrlCmd | KeyCode.LeftArrow,
 		secondary: [KeyMod.CtrlCmd | KeyMod.Shift | KeyCode.UpArrow]
 	},
-	handler: (accessor) => {
+	handler: accessor => {
 		const focused = accessor.get(IListService).lastFocusedList;
 
 		if (focused && !(focused instanceof List || focused instanceof PagedList || focused instanceof Table)) {
@@ -443,12 +468,11 @@ KeybindingsRegistry.registerCommandAndKeybindingRule({
 	}
 });
 
-
 KeybindingsRegistry.registerCommandAndKeybindingRule({
 	id: 'list.focusParent',
 	weight: KeybindingWeight.WorkbenchContrib,
 	when: WorkbenchListFocusContextKey,
-	handler: (accessor) => {
+	handler: accessor => {
 		const widget = accessor.get(IListService).lastFocusedList;
 
 		if (!widget || !(widget instanceof ObjectTree || widget instanceof DataTree || widget instanceof AsyncDataTree)) {
@@ -476,7 +500,7 @@ KeybindingsRegistry.registerCommandAndKeybindingRule({
 	weight: KeybindingWeight.WorkbenchContrib,
 	when: ContextKeyExpr.and(WorkbenchListFocusContextKey, ContextKeyExpr.or(WorkbenchTreeElementCanExpand, WorkbenchTreeElementHasChild)),
 	primary: KeyCode.RightArrow,
-	handler: (accessor) => {
+	handler: accessor => {
 		const widget = accessor.get(IListService).lastFocusedList;
 
 		if (!widget) {
@@ -578,7 +602,7 @@ KeybindingsRegistry.registerCommandAndKeybindingRule({
 		primary: KeyCode.Enter,
 		secondary: [KeyMod.CtrlCmd | KeyCode.DownArrow]
 	},
-	handler: (accessor) => {
+	handler: accessor => {
 		selectElement(accessor, false);
 	}
 });
@@ -592,7 +616,7 @@ KeybindingsRegistry.registerCommandAndKeybindingRule({
 		primary: KeyCode.Enter,
 		secondary: [KeyMod.CtrlCmd | KeyCode.DownArrow]
 	},
-	handler: (accessor) => {
+	handler: accessor => {
 		const widget = accessor.get(IListService).lastFocusedList;
 
 		if (!widget || !(widget instanceof ObjectTree || widget instanceof DataTree || widget instanceof AsyncDataTree)) {
@@ -617,7 +641,7 @@ KeybindingsRegistry.registerCommandAndKeybindingRule({
 	weight: KeybindingWeight.WorkbenchContrib,
 	when: ContextKeyExpr.and(WorkbenchListFocusContextKey, WorkbenchListSupportsMultiSelectContextKey),
 	primary: KeyMod.CtrlCmd | KeyCode.KeyA,
-	handler: (accessor) => {
+	handler: accessor => {
 		const focused = accessor.get(IListService).lastFocusedList;
 
 		// List
@@ -685,7 +709,7 @@ KeybindingsRegistry.registerCommandAndKeybindingRule({
 	weight: KeybindingWeight.WorkbenchContrib,
 	when: WorkbenchListFocusContextKey,
 	primary: KeyMod.CtrlCmd | KeyMod.Shift | KeyCode.Enter,
-	handler: (accessor) => {
+	handler: accessor => {
 		const widget = accessor.get(IListService).lastFocusedList;
 
 		if (!widget) {
@@ -723,7 +747,7 @@ KeybindingsRegistry.registerCommandAndKeybindingRule({
 
 		// Check if a tree element is focused
 		const focus = lastFocusedList.getFocus();
-		if (!focus || (focus.length === 0)) {
+		if (!focus || focus.length === 0) {
 			return;
 		}
 
@@ -744,7 +768,7 @@ KeybindingsRegistry.registerCommandAndKeybindingRule({
 		if (elementWithHover) {
 			accessor.get(IHoverService).showManagedHover(elementWithHover);
 		}
-	},
+	}
 });
 
 function getCustomHoverForElement(element: HTMLElement): HTMLElement | undefined {
@@ -769,7 +793,7 @@ KeybindingsRegistry.registerCommandAndKeybindingRule({
 	weight: KeybindingWeight.WorkbenchContrib,
 	when: WorkbenchListFocusContextKey,
 	primary: KeyCode.Space,
-	handler: (accessor) => {
+	handler: accessor => {
 		const focused = accessor.get(IListService).lastFocusedList;
 
 		// Tree only
@@ -792,7 +816,7 @@ KeybindingsRegistry.registerCommandAndKeybindingRule({
 	weight: KeybindingWeight.WorkbenchContrib + 50, // priorities over file explorer
 	when: WorkbenchTreeStickyScrollFocused,
 	primary: KeyCode.Space,
-	handler: (accessor) => {
+	handler: accessor => {
 		const widget = accessor.get(IListService).lastFocusedList;
 
 		if (!widget || !(widget instanceof ObjectTree || widget instanceof DataTree || widget instanceof AsyncDataTree)) {
@@ -808,7 +832,7 @@ KeybindingsRegistry.registerCommandAndKeybindingRule({
 	weight: KeybindingWeight.WorkbenchContrib,
 	when: ContextKeyExpr.and(WorkbenchListFocusContextKey, WorkbenchListHasSelectionOrFocus),
 	primary: KeyCode.Escape,
-	handler: (accessor) => {
+	handler: accessor => {
 		const widget = accessor.get(IListService).lastFocusedList;
 
 		if (!widget) {
@@ -837,7 +861,7 @@ KeybindingsRegistry.registerCommandAndKeybindingRule({
 
 CommandsRegistry.registerCommand({
 	id: 'list.triggerTypeNavigation',
-	handler: (accessor) => {
+	handler: accessor => {
 		const widget = accessor.get(IListService).lastFocusedList;
 		widget?.triggerTypeNavigation();
 	}
@@ -845,7 +869,7 @@ CommandsRegistry.registerCommand({
 
 CommandsRegistry.registerCommand({
 	id: 'list.toggleFindMode',
-	handler: (accessor) => {
+	handler: accessor => {
 		const widget = accessor.get(IListService).lastFocusedList;
 
 		if (widget instanceof AbstractTree || widget instanceof AsyncDataTree) {
@@ -857,7 +881,7 @@ CommandsRegistry.registerCommand({
 
 CommandsRegistry.registerCommand({
 	id: 'list.toggleFindMatchType',
-	handler: (accessor) => {
+	handler: accessor => {
 		const widget = accessor.get(IListService).lastFocusedList;
 
 		if (widget instanceof AbstractTree || widget instanceof AsyncDataTree) {
@@ -877,7 +901,7 @@ KeybindingsRegistry.registerCommandAndKeybindingRule({
 	when: ContextKeyExpr.and(RawWorkbenchListFocusContextKey, WorkbenchListSupportsFind),
 	primary: KeyMod.CtrlCmd | KeyMod.Alt | KeyCode.KeyF,
 	secondary: [KeyCode.F3],
-	handler: (accessor) => {
+	handler: accessor => {
 		const widget = accessor.get(IListService).lastFocusedList;
 
 		// List
@@ -898,7 +922,7 @@ KeybindingsRegistry.registerCommandAndKeybindingRule({
 	weight: KeybindingWeight.WorkbenchContrib,
 	when: ContextKeyExpr.and(RawWorkbenchListFocusContextKey, WorkbenchTreeFindOpen),
 	primary: KeyCode.Escape,
-	handler: (accessor) => {
+	handler: accessor => {
 		const widget = accessor.get(IListService).lastFocusedList;
 
 		if (widget instanceof AbstractTree || widget instanceof AsyncDataTree) {
@@ -914,9 +938,7 @@ KeybindingsRegistry.registerCommandAndKeybindingRule({
 	// Since the default keybindings for list.scrollUp and widgetNavigation.focusPrevious
 	// are both Ctrl+UpArrow, we disable this command when the scrollbar is at
 	// top-most position. This will give chance for widgetNavigation.focusPrevious to execute
-	when: ContextKeyExpr.and(
-		WorkbenchListFocusContextKey,
-		WorkbenchListScrollAtTopContextKey?.negate()),
+	when: ContextKeyExpr.and(WorkbenchListFocusContextKey, WorkbenchListScrollAtTopContextKey?.negate()),
 	primary: KeyMod.CtrlCmd | KeyCode.UpArrow,
 	handler: accessor => {
 		const focused = accessor.get(IListService).lastFocusedList;
@@ -933,9 +955,7 @@ KeybindingsRegistry.registerCommandAndKeybindingRule({
 	id: 'list.scrollDown',
 	weight: KeybindingWeight.WorkbenchContrib,
 	// same as above
-	when: ContextKeyExpr.and(
-		WorkbenchListFocusContextKey,
-		WorkbenchListScrollAtBottomContextKey?.negate()),
+	when: ContextKeyExpr.and(WorkbenchListFocusContextKey, WorkbenchListScrollAtBottomContextKey?.negate()),
 	primary: KeyMod.CtrlCmd | KeyCode.DownArrow,
 	handler: accessor => {
 		const focused = accessor.get(IListService).lastFocusedList;
@@ -978,23 +998,30 @@ KeybindingsRegistry.registerCommandAndKeybindingRule({
 	}
 });
 
-registerAction2(class ToggleStickyScroll extends Action2 {
-	constructor() {
-		super({
-			id: 'tree.toggleStickyScroll',
-			title: {
-				...localize2('toggleTreeStickyScroll', "Toggle Tree Sticky Scroll"),
-				mnemonicTitle: localize({ key: 'mitoggleTreeStickyScroll', comment: ['&& denotes a mnemonic'] }, "&&Toggle Tree Sticky Scroll"),
-			},
-			category: 'View',
-			metadata: { description: localize('toggleTreeStickyScrollDescription', "Toggles Sticky Scroll widget at the top of tree structures such as the File Explorer and Debug variables View.") },
-			f1: true
-		});
-	}
+registerAction2(
+	class ToggleStickyScroll extends Action2 {
+		constructor() {
+			super({
+				id: 'tree.toggleStickyScroll',
+				title: {
+					...localize2('toggleTreeStickyScroll', 'Toggle Tree Sticky Scroll'),
+					mnemonicTitle: localize({ key: 'mitoggleTreeStickyScroll', comment: ['&& denotes a mnemonic'] }, '&&Toggle Tree Sticky Scroll')
+				},
+				category: 'View',
+				metadata: {
+					description: localize(
+						'toggleTreeStickyScrollDescription',
+						'Toggles Sticky Scroll widget at the top of tree structures such as the File Explorer and Debug variables View.'
+					)
+				},
+				f1: true
+			});
+		}
 
-	run(accessor: ServicesAccessor) {
-		const configurationService = accessor.get(IConfigurationService);
-		const newValue = !configurationService.getValue<boolean>('workbench.tree.enableStickyScroll');
-		configurationService.updateValue('workbench.tree.enableStickyScroll', newValue);
+		run(accessor: ServicesAccessor) {
+			const configurationService = accessor.get(IConfigurationService);
+			const newValue = !configurationService.getValue<boolean>('workbench.tree.enableStickyScroll');
+			configurationService.updateValue('workbench.tree.enableStickyScroll', newValue);
+		}
 	}
-});
+);

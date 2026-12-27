@@ -7,24 +7,19 @@ import * as vscode from 'vscode';
 import { CommandManager } from '../commandManager';
 import { isMarkdownFile } from '../util/file';
 
-
 // Copied from markdown language service
 export enum DiagnosticCode {
 	link_noSuchReferences = 'link.no-such-reference',
 	link_noSuchHeaderInOwnFile = 'link.no-such-header-in-own-file',
 	link_noSuchFile = 'link.no-such-file',
-	link_noSuchHeaderInFile = 'link.no-such-header-in-file',
+	link_noSuchHeaderInFile = 'link.no-such-header-in-file'
 }
 
-
 class AddToIgnoreLinksQuickFixProvider implements vscode.CodeActionProvider {
-
 	static readonly #addToIgnoreLinksCommandId = '_markdown.addToIgnoreLinks';
 
 	static readonly #metadata: vscode.CodeActionProviderMetadata = {
-		providedCodeActionKinds: [
-			vscode.CodeActionKind.QuickFix
-		],
+		providedCodeActionKinds: [vscode.CodeActionKind.QuickFix]
 	};
 
 	public static register(selector: vscode.DocumentSelector, commandManager: CommandManager): vscode.Disposable {
@@ -42,7 +37,12 @@ class AddToIgnoreLinksQuickFixProvider implements vscode.CodeActionProvider {
 		return vscode.Disposable.from(reg, commandReg);
 	}
 
-	provideCodeActions(document: vscode.TextDocument, _range: vscode.Range | vscode.Selection, context: vscode.CodeActionContext, _token: vscode.CancellationToken): vscode.ProviderResult<(vscode.CodeAction | vscode.Command)[]> {
+	provideCodeActions(
+		document: vscode.TextDocument,
+		_range: vscode.Range | vscode.Selection,
+		context: vscode.CodeActionContext,
+		_token: vscode.CancellationToken
+	): vscode.ProviderResult<(vscode.CodeAction | vscode.Command)[]> {
 		const fixes: vscode.CodeAction[] = [];
 
 		for (const diagnostic of context.diagnostics) {
@@ -53,14 +53,12 @@ class AddToIgnoreLinksQuickFixProvider implements vscode.CodeActionProvider {
 				case DiagnosticCode.link_noSuchHeaderInFile: {
 					const hrefText = (diagnostic as unknown as Record<string, any>).data?.hrefText;
 					if (hrefText) {
-						const fix = new vscode.CodeAction(
-							vscode.l10n.t("Exclude '{0}' from link validation.", hrefText),
-							vscode.CodeActionKind.QuickFix);
+						const fix = new vscode.CodeAction(vscode.l10n.t("Exclude '{0}' from link validation.", hrefText), vscode.CodeActionKind.QuickFix);
 
 						fix.command = {
 							command: AddToIgnoreLinksQuickFixProvider.#addToIgnoreLinksCommandId,
 							title: '',
-							arguments: [document.uri, hrefText],
+							arguments: [document.uri, hrefText]
 						};
 						fixes.push(fix);
 					}
@@ -97,7 +95,7 @@ function registerMarkdownStatusItem(selector: vscode.DocumentSelector, commandMa
 				command: commandId,
 				arguments: [false],
 				title: vscode.l10n.t('Disable'),
-				tooltip: vscode.l10n.t('Disable validation of Markdown links'),
+				tooltip: vscode.l10n.t('Disable validation of Markdown links')
 			};
 		} else {
 			statusItem.text = vscode.l10n.t('Markdown link validation disabled');
@@ -105,7 +103,7 @@ function registerMarkdownStatusItem(selector: vscode.DocumentSelector, commandMa
 				command: commandId,
 				arguments: [true],
 				title: vscode.l10n.t('Enable'),
-				tooltip: vscode.l10n.t('Enable validation of Markdown links'),
+				tooltip: vscode.l10n.t('Enable validation of Markdown links')
 			};
 		}
 	};
@@ -118,16 +116,10 @@ function registerMarkdownStatusItem(selector: vscode.DocumentSelector, commandMa
 			if (e.affectsConfiguration('markdown.' + enabledSettingId)) {
 				update();
 			}
-		}),
+		})
 	);
 }
 
-export function registerDiagnosticSupport(
-	selector: vscode.DocumentSelector,
-	commandManager: CommandManager,
-): vscode.Disposable {
-	return vscode.Disposable.from(
-		AddToIgnoreLinksQuickFixProvider.register(selector, commandManager),
-		registerMarkdownStatusItem(selector, commandManager),
-	);
+export function registerDiagnosticSupport(selector: vscode.DocumentSelector, commandManager: CommandManager): vscode.Disposable {
+	return vscode.Disposable.from(AddToIgnoreLinksQuickFixProvider.register(selector, commandManager), registerMarkdownStatusItem(selector, commandManager));
 }

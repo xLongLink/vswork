@@ -52,7 +52,7 @@ export function getSimpleEditorOptions(configurationService: IConfigurationServi
 		defaultColorDecorators: 'never',
 		allowVariableLineHeights: false,
 		allowVariableFonts: false,
-		allowVariableFontsInAccessibilityMode: false,
+		allowVariableFontsInAccessibilityMode: false
 	};
 }
 
@@ -65,7 +65,7 @@ export function getSimpleCodeEditorWidgetOptions(): ICodeEditorWidgetOptions {
 			ContextMenuController.ID,
 			SuggestController.ID,
 			SnippetController2.ID,
-			TabCompletionController.ID,
+			TabCompletionController.ID
 		])
 	};
 }
@@ -96,8 +96,9 @@ export function setupSimpleEditorSelectionStyling(editorContainerSelector: strin
 			collector.addRule(`${editorContainerSelector} .monaco-editor .focused .selected-text { background-color: ${selectionBackgroundColor}; }`);
 		} else {
 			// Use editor selection color if theme has not set a selection background color
-			collector.addRule(`${editorContainerSelector} .monaco-editor .focused .selected-text { background-color: ${theme.getColor(editorSelectionBackground)}; }`);
+			collector.addRule(
+				`${editorContainerSelector} .monaco-editor .focused .selected-text { background-color: ${theme.getColor(editorSelectionBackground)}; }`
+			);
 		}
 	});
-
 }

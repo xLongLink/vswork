@@ -12,11 +12,28 @@ import { EditorPaneDescriptor, IEditorPaneRegistry } from '../../../browser/edit
 import { WorkbenchPhase, registerWorkbenchContribution2 } from '../../../common/contributions.js';
 import { EditorExtensions, IEditorFactoryRegistry } from '../../../common/editor.js';
 import {
-	AcceptAllInput1, AcceptAllInput2, AcceptMerge, CompareInput1WithBaseCommand,
-	CompareInput2WithBaseCommand, GoToNextUnhandledConflict, GoToPreviousUnhandledConflict, OpenBaseFile, OpenMergeEditor,
-	OpenResultResource, ResetToBaseAndAutoMergeCommand, SetColumnLayout, SetMixedLayout, ShowHideTopBase, ShowHideCenterBase, ShowHideBase,
-	ShowNonConflictingChanges, ToggleActiveConflictInput1, ToggleActiveConflictInput2, ResetCloseWithConflictsChoice,
-	AcceptAllCombination, ToggleBetweenInputs
+	AcceptAllInput1,
+	AcceptAllInput2,
+	AcceptMerge,
+	CompareInput1WithBaseCommand,
+	CompareInput2WithBaseCommand,
+	GoToNextUnhandledConflict,
+	GoToPreviousUnhandledConflict,
+	OpenBaseFile,
+	OpenMergeEditor,
+	OpenResultResource,
+	ResetToBaseAndAutoMergeCommand,
+	SetColumnLayout,
+	SetMixedLayout,
+	ShowHideTopBase,
+	ShowHideCenterBase,
+	ShowHideBase,
+	ShowNonConflictingChanges,
+	ToggleActiveConflictInput1,
+	ToggleActiveConflictInput2,
+	ResetCloseWithConflictsChoice,
+	AcceptAllCombination,
+	ToggleBetweenInputs
 } from './commands/commands.js';
 import { MergeEditorCopyContentsToJSON, MergeEditorLoadContentsFromFolder, MergeEditorSaveContentsToFolder } from './commands/devCommands.js';
 import { MergeEditorInput } from './mergeEditorInput.js';
@@ -26,20 +43,11 @@ import { AccessibleViewRegistry } from '../../../../platform/accessibility/brows
 import { MergeEditorAccessibilityHelpProvider } from './mergeEditorAccessibilityHelp.js';
 
 Registry.as<IEditorPaneRegistry>(EditorExtensions.EditorPane).registerEditorPane(
-	EditorPaneDescriptor.create(
-		MergeEditor,
-		MergeEditor.ID,
-		localize('name', "Merge Editor")
-	),
-	[
-		new SyncDescriptor(MergeEditorInput)
-	]
+	EditorPaneDescriptor.create(MergeEditor, MergeEditor.ID, localize('name', 'Merge Editor')),
+	[new SyncDescriptor(MergeEditorInput)]
 );
 
-Registry.as<IEditorFactoryRegistry>(EditorExtensions.EditorFactory).registerEditorSerializer(
-	MergeEditorInput.ID,
-	MergeEditorSerializer
-);
+Registry.as<IEditorFactoryRegistry>(EditorExtensions.EditorFactory).registerEditorSerializer(MergeEditorInput.ID, MergeEditorSerializer);
 
 Registry.as<IConfigurationRegistry>(Extensions.Configuration).registerConfiguration({
 	properties: {
@@ -48,17 +56,17 @@ Registry.as<IConfigurationRegistry>(Extensions.Configuration).registerConfigurat
 			enum: ['legacy', 'advanced', 'advanced-external', 'advanced-wasm'],
 			default: 'advanced-wasm',
 			markdownEnumDescriptions: [
-				localize('diffAlgorithm.legacy', "Uses the legacy diffing algorithm."),
-				localize('diffAlgorithm.advanced', "Uses the advanced diffing algorithm."),
-				localize('diffAlgorithm.advancedExternal', "Uses the advanced diffing algorithm from the external `@vscode/diff` package (pure JavaScript)."),
-				localize('diffAlgorithm.advancedWasm', "Uses the advanced diffing algorithm from the external `@vscode/diff` package (WebAssembly)."),
+				localize('diffAlgorithm.legacy', 'Uses the legacy diffing algorithm.'),
+				localize('diffAlgorithm.advanced', 'Uses the advanced diffing algorithm.'),
+				localize('diffAlgorithm.advancedExternal', 'Uses the advanced diffing algorithm from the external `@vscode/diff` package (pure JavaScript).'),
+				localize('diffAlgorithm.advancedWasm', 'Uses the advanced diffing algorithm from the external `@vscode/diff` package (WebAssembly).')
 			]
 		},
 		'mergeEditor.showDeletionMarkers': {
 			type: 'boolean',
 			default: true,
-			description: 'Controls if deletions in base or one of the inputs should be indicated by a vertical bar.',
-		},
+			description: 'Controls if deletions in base or one of the inputs should be indicated by a vertical bar.'
+		}
 	}
 });
 
@@ -99,6 +107,10 @@ registerAction2(MergeEditorLoadContentsFromFolder);
 
 registerWorkbenchContribution2(MergeEditorOpenHandlerContribution.ID, MergeEditorOpenHandlerContribution, WorkbenchPhase.AfterRestored);
 
-registerWorkbenchContribution2(MergeEditorResolverContribution.ID, MergeEditorResolverContribution, WorkbenchPhase.BlockStartup /* only registers an editor resolver */);
+registerWorkbenchContribution2(
+	MergeEditorResolverContribution.ID,
+	MergeEditorResolverContribution,
+	WorkbenchPhase.BlockStartup /* only registers an editor resolver */
+);
 
 AccessibleViewRegistry.register(new MergeEditorAccessibilityHelpProvider());

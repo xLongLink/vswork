@@ -17,14 +17,20 @@ import { IFileService } from '../../platform/files/common/files.js';
 import { ISharedWebContentExtractorService } from '../../platform/webContentExtractor/common/webContentExtractor.js';
 
 /** Downloads a resource or in-memory file to the user's local file system. */
-export async function downloadFile(source: URI | VSBuffer | Uint8Array, name: string, fileService: IFileService, fileDialogService: IFileDialogService, webContentExtractorService: ISharedWebContentExtractorService): Promise<void> {
+export async function downloadFile(
+	source: URI | VSBuffer | Uint8Array,
+	name: string,
+	fileService: IFileService,
+	fileDialogService: IFileDialogService,
+	webContentExtractorService: ISharedWebContentExtractorService
+): Promise<void> {
 	const fileName = basename(name);
 	let target: URI | undefined;
 	if (!isWeb) {
 		target = await fileDialogService.showSaveDialog({
 			defaultUri: joinPath(await fileDialogService.defaultFilePath(Schemas.file), fileName),
 			availableFileSystems: [Schemas.file],
-			title: localize('downloadFile.title', "Download"),
+			title: localize('downloadFile.title', 'Download')
 		});
 		if (!target) {
 			return;
@@ -35,7 +41,7 @@ export async function downloadFile(source: URI | VSBuffer | Uint8Array, name: st
 	if (URI.isUri(source) && !isWeb && matchesSomeScheme(source, Schemas.http, Schemas.https)) {
 		const image = await webContentExtractorService.readImage(source, CancellationToken.None);
 		if (!image) {
-			throw new Error(localize('downloadFile.imageUnavailable', "Unable to read image data from the URL."));
+			throw new Error(localize('downloadFile.imageUnavailable', 'Unable to read image data from the URL.'));
 		}
 		content = image;
 	} else {

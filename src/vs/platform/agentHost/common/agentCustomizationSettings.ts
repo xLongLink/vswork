@@ -38,10 +38,12 @@ function isAgentCustomizationSettingDescriptor(value: unknown): value is IAgentC
 		return false;
 	}
 	const setting = value as Partial<IAgentCustomizationSettingDescriptor>;
-	return typeof setting.key === 'string'
-		&& typeof setting.group === 'string'
-		&& (setting.kind === undefined || setting.kind === 'multiline')
-		&& (setting.saveLabel === undefined || typeof setting.saveLabel === 'string');
+	return (
+		typeof setting.key === 'string' &&
+		typeof setting.group === 'string' &&
+		(setting.kind === undefined || setting.kind === 'multiline') &&
+		(setting.saveLabel === undefined || typeof setting.saveLabel === 'string')
+	);
 }
 
 function isAgentCustomizationSettingsDescriptor(value: unknown): value is IAgentCustomizationSettingsDescriptor {
@@ -49,17 +51,26 @@ function isAgentCustomizationSettingsDescriptor(value: unknown): value is IAgent
 		return false;
 	}
 	const entry = value as Partial<IAgentCustomizationSettingsDescriptor>;
-	if (typeof entry.provider !== 'string' || typeof entry.title !== 'string' || typeof entry.description !== 'string' || !Array.isArray(entry.settings) || !entry.settings.every(isAgentCustomizationSettingDescriptor)) {
+	if (
+		typeof entry.provider !== 'string' ||
+		typeof entry.title !== 'string' ||
+		typeof entry.description !== 'string' ||
+		!Array.isArray(entry.settings) ||
+		!entry.settings.every(isAgentCustomizationSettingDescriptor)
+	) {
 		return false;
 	}
 	const file = entry.configurationFile;
-	return file === undefined || (!!file
-		&& typeof file.resource === 'string'
-		&& typeof file.title === 'string'
-		&& typeof file.description === 'string'
-		&& typeof file.openLabel === 'string'
-		&& (file.documentationUrl === undefined || typeof file.documentationUrl === 'string')
-		&& (file.documentationLabel === undefined || typeof file.documentationLabel === 'string'));
+	return (
+		file === undefined ||
+		(!!file &&
+			typeof file.resource === 'string' &&
+			typeof file.title === 'string' &&
+			typeof file.description === 'string' &&
+			typeof file.openLabel === 'string' &&
+			(file.documentationUrl === undefined || typeof file.documentationUrl === 'string') &&
+			(file.documentationLabel === undefined || typeof file.documentationLabel === 'string'))
+	);
 }
 
 export function getAgentCustomizationSettingsEntries(state: RootState | undefined): readonly IAgentCustomizationSettingsDescriptor[] {
@@ -68,7 +79,10 @@ export function getAgentCustomizationSettingsEntries(state: RootState | undefine
 	return Array.isArray(value) ? value.filter(isAgentCustomizationSettingsDescriptor) : [];
 }
 
-export function withAgentCustomizationSettings(state: RootState | undefined, entries: readonly IAgentCustomizationSettingsDescriptor[]): Record<string, unknown> {
+export function withAgentCustomizationSettings(
+	state: RootState | undefined,
+	entries: readonly IAgentCustomizationSettingsDescriptor[]
+): Record<string, unknown> {
 	return { ...state?._meta, [AGENT_CUSTOMIZATION_SETTINGS_META_KEY]: entries };
 }
 

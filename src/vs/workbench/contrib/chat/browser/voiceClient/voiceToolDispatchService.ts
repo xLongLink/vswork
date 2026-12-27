@@ -10,7 +10,17 @@ import { createDecorator } from '../../../../../platform/instantiation/common/in
 import { InstantiationType, registerSingleton } from '../../../../../platform/instantiation/common/extensions.js';
 import { IAgentSessionsService } from '../agentSessions/agentSessionsService.js';
 import { AgentSessionStatus, getAgentChangesSummary } from '../agentSessions/agentSessionsModel.js';
-import { ChatSendResult, IChatModelReference, IChatPlanReviewResult, IChatQuestionAnswers, IChatQuestionCarousel, IChatSendRequestOptions, IChatService, IChatToolInvocation, ToolConfirmKind } from '../../common/chatService/chatService.js';
+import {
+	ChatSendResult,
+	IChatModelReference,
+	IChatPlanReviewResult,
+	IChatQuestionAnswers,
+	IChatQuestionCarousel,
+	IChatSendRequestOptions,
+	IChatService,
+	IChatToolInvocation,
+	ToolConfirmKind
+} from '../../common/chatService/chatService.js';
 import { IBackendQuestionAnswer, resolveQuestionAnswers } from '../../common/voiceClient/voiceQuestionAnswers.js';
 import { ChatQuestionCarouselData } from '../../common/model/chatProgressTypes/chatQuestionCarouselData.js';
 import { ChatPlanReviewData } from '../../common/model/chatProgressTypes/chatPlanReviewData.js';
@@ -18,7 +28,14 @@ import { IChatModel } from '../../common/model/chatModel.js';
 import { ILanguageModelChatMetadataAndIdentifier } from '../../common/languageModels.js';
 import { ChatAgentLocation, ChatModeKind, getDefaultNewChatSessionTypeAndReasonFromServices } from '../../common/constants.js';
 import { ILanguageModelToolsService } from '../../common/tools/languageModelToolsService.js';
-import { IVoiceDispatchResult, IVoiceModelReference, IVoiceToolCall, getVoiceRecentTurns, markPendingIdResolved, peekPendingId } from '../../common/voiceClient/voiceClientService.js';
+import {
+	IVoiceDispatchResult,
+	IVoiceModelReference,
+	IVoiceToolCall,
+	getVoiceRecentTurns,
+	markPendingIdResolved,
+	peekPendingId
+} from '../../common/voiceClient/voiceClientService.js';
 import { getVoiceConfirmationType } from '../../common/voiceClient/voiceConfirmation.js';
 import { CancellationToken } from '../../../../../base/common/cancellation.js';
 import { isExplicitFileOrImageVariableEntry } from '../../common/attachments/chatVariableEntries.js';
@@ -77,7 +94,7 @@ function voiceModelReference(model: ILanguageModelChatMetadataAndIdentifier): IV
 	return {
 		identifier: model.identifier,
 		name: model.metadata.name,
-		vendor: model.metadata.vendor,
+		vendor: model.metadata.vendor
 	};
 }
 
@@ -86,19 +103,21 @@ function normalizeModelName(value: string): string {
 }
 
 /** Resolve only exact identifiers or unique normalized names; never guess among similar models. */
-export function resolveVoiceModel(models: readonly ILanguageModelChatMetadataAndIdentifier[], requestedModel: string): IVoiceModelSelectionResult & { readonly identifier?: string } {
+export function resolveVoiceModel(
+	models: readonly ILanguageModelChatMetadataAndIdentifier[],
+	requestedModel: string
+): IVoiceModelSelectionResult & { readonly identifier?: string } {
 	const exactIdentifier = models.find(model => model.identifier === requestedModel);
 	if (exactIdentifier) {
 		return { ok: true, identifier: exactIdentifier.identifier, selected_model: voiceModelReference(exactIdentifier) };
 	}
 
 	const normalized = normalizeModelName(requestedModel);
-	const exactMatches = models.filter(model => [
-		model.metadata.name,
-		model.metadata.id,
-		model.metadata.family,
-		`${model.metadata.name} ${model.metadata.vendor}`,
-	].some(candidate => normalizeModelName(candidate) === normalized));
+	const exactMatches = models.filter(model =>
+		[model.metadata.name, model.metadata.id, model.metadata.family, `${model.metadata.name} ${model.metadata.vendor}`].some(
+			candidate => normalizeModelName(candidate) === normalized
+		)
+	);
 	if (exactMatches.length === 1) {
 		return { ok: true, identifier: exactMatches[0].identifier, selected_model: voiceModelReference(exactMatches[0]) };
 	}
@@ -106,12 +125,17 @@ export function resolveVoiceModel(models: readonly ILanguageModelChatMetadataAnd
 		return { ok: false, reason: 'ambiguous_model', available_models: exactMatches.map(voiceModelReference) };
 	}
 
-	const related = normalized ? models.filter(model => [model.metadata.name, model.metadata.id, model.metadata.family]
-		.some(candidate => normalizeModelName(candidate).includes(normalized) || normalized.includes(normalizeModelName(candidate)))) : [];
+	const related = normalized
+		? models.filter(model =>
+				[model.metadata.name, model.metadata.id, model.metadata.family].some(
+					candidate => normalizeModelName(candidate).includes(normalized) || normalized.includes(normalizeModelName(candidate))
+				)
+			)
+		: [];
 	return {
 		ok: false,
 		reason: related.length > 1 ? 'ambiguous_model' : 'model_not_found',
-		available_models: (related.length > 0 ? related : models).slice(0, 10).map(voiceModelReference),
+		available_models: (related.length > 0 ? related : models).slice(0, 10).map(voiceModelReference)
 	};
 }
 
@@ -147,19 +171,18 @@ export const IVoiceToolDispatchService = createDecorator<IVoiceToolDispatchServi
 
 /** Action labels displayed in the status bar during tool execution. */
 const ACTION_LABELS: Record<string, string> = {
-	send_to_chat: localize('agentsVoice.action.sendToChat', "Sending to chat..."),
-	get_session_info: localize('agentsVoice.action.getSessionInfo', "Checking sessions..."),
-	get_session_changes: localize('agentsVoice.action.getSessionChanges', "Checking changes..."),
-	get_session_thread: localize('agentsVoice.action.getSessionThread', "Checking conversation..."),
-	respond_to_session: localize('agentsVoice.action.respond', "Responding..."),
-	focus_session: localize('agentsVoice.action.focusSession', "Focusing session..."),
-	set_model: localize('agentsVoice.action.setModel', "Changing model..."),
-	auto_approve_session: localize('agentsVoice.action.autoApprove', "Auto-approving session..."),
-	revoke_auto_approve: localize('agentsVoice.action.revokeAutoApprove', "Revoking auto-approve..."),
+	send_to_chat: localize('agentsVoice.action.sendToChat', 'Sending to chat...'),
+	get_session_info: localize('agentsVoice.action.getSessionInfo', 'Checking sessions...'),
+	get_session_changes: localize('agentsVoice.action.getSessionChanges', 'Checking changes...'),
+	get_session_thread: localize('agentsVoice.action.getSessionThread', 'Checking conversation...'),
+	respond_to_session: localize('agentsVoice.action.respond', 'Responding...'),
+	focus_session: localize('agentsVoice.action.focusSession', 'Focusing session...'),
+	set_model: localize('agentsVoice.action.setModel', 'Changing model...'),
+	auto_approve_session: localize('agentsVoice.action.autoApprove', 'Auto-approving session...'),
+	revoke_auto_approve: localize('agentsVoice.action.revokeAutoApprove', 'Revoking auto-approve...')
 };
 
 export class VoiceToolDispatchService implements IVoiceToolDispatchService {
-
 	declare readonly _serviceBrand: undefined;
 
 	private _delegate: IVoiceToolDispatchDelegate | undefined;
@@ -175,24 +198,40 @@ export class VoiceToolDispatchService implements IVoiceToolDispatchService {
 		@IAgentHostEnablementService private readonly agentHostEnablementService: IAgentHostEnablementService,
 		@IManagedSettingsService private readonly managedSettingsService: IManagedSettingsService,
 		@IAccountPolicyGateService private readonly accountPolicyGateService: IAccountPolicyGateService,
-		@ILocalChatAvailabilityService private readonly localChatAvailabilityService: ILocalChatAvailabilityService,
-	) { }
+		@ILocalChatAvailabilityService private readonly localChatAvailabilityService: ILocalChatAvailabilityService
+	) {}
 
 	async createChatSession(token: CancellationToken = CancellationToken.None): Promise<IChatModelReference> {
 		await raceCancellationError(whenAccountPolicySettled(this.accountPolicyGateService), token);
 		const { sessionType, selectionReason } = getDefaultNewChatSessionTypeAndReasonFromServices(
-			this.configurationService, this.chatSessionsService, this.storageService, this.workspaceContextService.getWorkspace(),
-			this.agentHostEnablementService.enabled.get(), { localChatHidden: this.localChatAvailabilityService.hidden.get() }, this.agentHostEnablementService.managedSandboxEnforced.get(),
-			requiresCopilotAgentHost(this.managedSettingsService, this.configurationService));
-		const ref = sessionType === localChatSessionType
-			? this.chatService.startNewLocalSession(ChatAgentLocation.Chat, { debugOwner: 'voice-new-session', sessionTypeSelectionReason: selectionReason })
-			: await this.chatService.acquireOrLoadSession(getNewChatSessionResource(sessionType), ChatAgentLocation.Chat, token, 'voice-new-session', selectionReason);
+			this.configurationService,
+			this.chatSessionsService,
+			this.storageService,
+			this.workspaceContextService.getWorkspace(),
+			this.agentHostEnablementService.enabled.get(),
+			{ localChatHidden: this.localChatAvailabilityService.hidden.get() },
+			this.agentHostEnablementService.managedSandboxEnforced.get(),
+			requiresCopilotAgentHost(this.managedSettingsService, this.configurationService)
+		);
+		const ref =
+			sessionType === localChatSessionType
+				? this.chatService.startNewLocalSession(ChatAgentLocation.Chat, {
+						debugOwner: 'voice-new-session',
+						sessionTypeSelectionReason: selectionReason
+					})
+				: await this.chatService.acquireOrLoadSession(
+						getNewChatSessionResource(sessionType),
+						ChatAgentLocation.Chat,
+						token,
+						'voice-new-session',
+						selectionReason
+					);
 		if (token.isCancellationRequested) {
 			ref?.dispose();
 			throw new CancellationError();
 		}
 		if (!ref) {
-			throw new Error(localize('agentsVoice.sessionUnavailable', "Unable to start the selected chat session."));
+			throw new Error(localize('agentsVoice.sessionUnavailable', 'Unable to start the selected chat session.'));
 		}
 		return ref;
 	}
@@ -203,7 +242,7 @@ export class VoiceToolDispatchService implements IVoiceToolDispatchService {
 
 	/** Get the action label for a tool call name. */
 	static getActionLabel(name: string): string {
-		return ACTION_LABELS[name] ?? localize('agentsVoice.action.working', "Working...");
+		return ACTION_LABELS[name] ?? localize('agentsVoice.action.working', 'Working...');
 	}
 
 	private get _agentModeOptions(): IChatSendRequestOptions {
@@ -217,13 +256,13 @@ export class VoiceToolDispatchService implements IVoiceToolDispatchService {
 				isBuiltin: true,
 				modeInstructions: undefined,
 				telemetryModeId: 'agent',
-				applyCodeBlockSuggestionId: undefined,
+				applyCodeBlockSuggestionId: undefined
 			},
 			instructionContext: {
 				modeKind: ChatModeKind.Agent,
-				enabledTools: allTools,
+				enabledTools: allTools
 			},
-			userSelectedTools: constObservable(allTools),
+			userSelectedTools: constObservable(allTools)
 		};
 	}
 
@@ -237,8 +276,11 @@ export class VoiceToolDispatchService implements IVoiceToolDispatchService {
 			throw new CancellationError();
 		}
 		const materializedResource = result.newSessionResource;
-		const isCurrent = () => this._delegate === delegate && !token.isCancellationRequested
-			&& (isEqual(delegate.getTargetSessionResource(), target) || !!materializedResource && isEqual(delegate.getTargetSessionResource(), materializedResource));
+		const isCurrent = () =>
+			this._delegate === delegate &&
+			!token.isCancellationRequested &&
+			(isEqual(delegate.getTargetSessionResource(), target) ||
+				(!!materializedResource && isEqual(delegate.getTargetSessionResource(), materializedResource)));
 		if (!isCurrent()) {
 			return 'error: voice target changed';
 		}
@@ -298,13 +340,16 @@ export class VoiceToolDispatchService implements IVoiceToolDispatchService {
 								if (this._delegate !== delegate || !isEqual(delegate.getTargetSessionResource(), target)) {
 									return 'error: voice target changed';
 								}
-								if (!await delegate.switchToSession(resource)) {
+								if (!(await delegate.switchToSession(resource))) {
 									return 'error: unable to show the new chat session';
 								}
 								if (token.isCancellationRequested) {
 									throw new CancellationError();
 								}
-								if (this._delegate !== delegate || !isEqual(delegate.getTargetSessionResource(), target) && !isEqual(delegate.getTargetSessionResource(), resource)) {
+								if (
+									this._delegate !== delegate ||
+									(!isEqual(delegate.getTargetSessionResource(), target) && !isEqual(delegate.getTargetSessionResource(), resource))
+								) {
 									return 'error: voice target changed';
 								}
 								delegate.setTargetSession(resource, true);
@@ -319,12 +364,10 @@ export class VoiceToolDispatchService implements IVoiceToolDispatchService {
 			}
 			case 'focus_session': {
 				const targetSessionId = argString('coding_session_id');
-				const targetResource = this._findSessionResource(targetSessionId)
-					?? await delegate.resolveSessionResource?.(targetSessionId);
+				const targetResource = this._findSessionResource(targetSessionId) ?? (await delegate.resolveSessionResource?.(targetSessionId));
 				if (targetResource) {
 					const currentResource = await delegate.getCurrentSessionResource();
-					const switched = targetResource.toString() === currentResource?.toString()
-						|| await delegate.switchToSession(targetResource);
+					const switched = targetResource.toString() === currentResource?.toString() || (await delegate.switchToSession(targetResource));
 					if (switched) {
 						delegate.setTargetSession(targetResource, true);
 						return JSON.stringify({ ok: true, session_id: targetResource.toString() });
@@ -355,18 +398,14 @@ export class VoiceToolDispatchService implements IVoiceToolDispatchService {
 				break;
 			}
 			case 'get_session_info': {
-				return await delegate.getSessionInfo?.() ?? await this._gatherSessionInfo();
+				return (await delegate.getSessionInfo?.()) ?? (await this._gatherSessionInfo());
 			}
 			case 'get_session_changes': {
-				const sessionId = typeof toolCall.args?.coding_session_id === 'string'
-					? toolCall.args.coding_session_id
-					: undefined;
+				const sessionId = typeof toolCall.args?.coding_session_id === 'string' ? toolCall.args.coding_session_id : undefined;
 				return await this._gatherSessionChanges(sessionId);
 			}
 			case 'get_session_thread': {
-				const sessionId = typeof toolCall.args?.coding_session_id === 'string'
-					? toolCall.args.coding_session_id
-					: undefined;
+				const sessionId = typeof toolCall.args?.coding_session_id === 'string' ? toolCall.args.coding_session_id : undefined;
 				const rawN = toolCall.args?.last_n_turns;
 				const lastN = typeof rawN === 'number' && rawN > 0 ? Math.min(10, Math.floor(rawN)) : 3;
 				return await this._gatherSessionThread(sessionId, lastN);
@@ -379,8 +418,7 @@ export class VoiceToolDispatchService implements IVoiceToolDispatchService {
 		if (!sessionId) {
 			return undefined;
 		}
-		const agentSessions = this.agentSessionsService.model.sessions
-			.find(session => !session.isArchived() && session.resource.toString() === sessionId);
+		const agentSessions = this.agentSessionsService.model.sessions.find(session => !session.isArchived() && session.resource.toString() === sessionId);
 		if (agentSessions) {
 			return agentSessions.resource;
 		}
@@ -391,32 +429,32 @@ export class VoiceToolDispatchService implements IVoiceToolDispatchService {
 		}
 
 		const normalizedSessionId = sessionId.trim().toLocaleLowerCase();
-		const labeledSessions = this.agentSessionsService.model.sessions.filter(session =>
-			!session.isArchived() && session.label?.trim().toLocaleLowerCase() === normalizedSessionId
+		const labeledSessions = this.agentSessionsService.model.sessions.filter(
+			session => !session.isArchived() && session.label?.trim().toLocaleLowerCase() === normalizedSessionId
 		);
 		if (labeledSessions.length === 1) {
 			return labeledSessions[0].resource;
 		}
 
-		const labeledChatModels = [...this.chatService.chatModels.get()].filter(model =>
-			model.title?.trim().toLocaleLowerCase() === normalizedSessionId
-		);
+		const labeledChatModels = [...this.chatService.chatModels.get()].filter(model => model.title?.trim().toLocaleLowerCase() === normalizedSessionId);
 		return labeledChatModels.length === 1 ? labeledChatModels[0].sessionResource : undefined;
 	}
 
-	private async _showActionTarget(sessionId: string): Promise<{ ok: true; resource: URI } | { ok: false; reason: 'no_session' | 'session_not_found' | 'switch_failed' }> {
+	private async _showActionTarget(
+		sessionId: string
+	): Promise<{ ok: true; resource: URI } | { ok: false; reason: 'no_session' | 'session_not_found' | 'switch_failed' }> {
 		const delegate = this._delegate;
 		if (!delegate) {
 			return { ok: false, reason: 'no_session' };
 		}
 		const resource = sessionId
 			? this._findSessionResource(sessionId)
-			: delegate.getTargetSessionResource() ?? await delegate.getCurrentSessionResource();
+			: (delegate.getTargetSessionResource() ?? (await delegate.getCurrentSessionResource()));
 		if (!resource) {
 			return { ok: false, reason: sessionId ? 'session_not_found' : 'no_session' };
 		}
 		const current = await delegate.getCurrentSessionResource();
-		if (current?.toString() !== resource.toString() && !await delegate.switchToSession(resource)) {
+		if (current?.toString() !== resource.toString() && !(await delegate.switchToSession(resource))) {
 			return { ok: false, reason: 'switch_failed' };
 		}
 		if (sessionId) {
@@ -468,7 +506,7 @@ export class VoiceToolDispatchService implements IVoiceToolDispatchService {
 				argString('request_id'),
 				argString('pending_id'),
 				responseType,
-				response as Record<string, unknown>,
+				response as Record<string, unknown>
 			);
 		} finally {
 			resolved.dispose();
@@ -480,7 +518,7 @@ export class VoiceToolDispatchService implements IVoiceToolDispatchService {
 		requestId: string,
 		pendingId: string,
 		responseType: 'approve' | 'reject' | 'answer' | 'skip',
-		response: Record<string, unknown>,
+		response: Record<string, unknown>
 	): Promise<IVoiceDispatchResult> {
 		const request = model.getRequests().at(-1);
 		const parts = request?.response?.response.value;
@@ -519,7 +557,7 @@ export class VoiceToolDispatchService implements IVoiceToolDispatchService {
 			markPendingIdResolved(pendingId);
 			const confirmed = IChatToolInvocation.confirmWith(
 				part as IChatToolInvocation,
-				approve ? { type: ToolConfirmKind.UserAction } : { type: ToolConfirmKind.Denied, source: 'user' },
+				approve ? { type: ToolConfirmKind.UserAction } : { type: ToolConfirmKind.Denied, source: 'user' }
 			);
 			return confirmed ? { ok: true } : { ok: false, reason: 'stale_pending' };
 		}
@@ -540,7 +578,7 @@ export class VoiceToolDispatchService implements IVoiceToolDispatchService {
 			result = {
 				action: action.label,
 				actionId: action.id,
-				rejected: false,
+				rejected: false
 			};
 		} else {
 			result = { rejected: true };
@@ -556,17 +594,16 @@ export class VoiceToolDispatchService implements IVoiceToolDispatchService {
 		if (!codingSessionId) {
 			return undefined;
 		}
-		const agentSession = this.agentSessionsService.model.sessions
-			.find(session => !session.isArchived() && session.resource.toString() === codingSessionId);
+		const agentSession = this.agentSessionsService.model.sessions.find(session => !session.isArchived() && session.resource.toString() === codingSessionId);
 		if (agentSession) {
 			const loaded = this.chatService.getSession(agentSession.resource);
 			if (loaded) {
-				return { model: loaded, dispose: () => { } };
+				return { model: loaded, dispose: () => {} };
 			}
 		}
 		for (const chatModel of this.chatService.chatModels.get()) {
 			if (chatModel.sessionResource.toString() === codingSessionId) {
-				return { model: chatModel, dispose: () => { } };
+				return { model: chatModel, dispose: () => {} };
 			}
 		}
 		if (!agentSession) {
@@ -595,12 +632,7 @@ export class VoiceToolDispatchService implements IVoiceToolDispatchService {
 	 * own response type: an `answer` with zero answers is indistinguishable from
 	 * a backend that resolved nothing, and is correctly refused below.
 	 */
-	private _answerCarousel(
-		requestId: string,
-		carousel: IChatQuestionCarousel,
-		response: Record<string, unknown>,
-		skip: boolean,
-	): IVoiceDispatchResult {
+	private _answerCarousel(requestId: string, carousel: IChatQuestionCarousel, response: Record<string, unknown>, skip: boolean): IVoiceDispatchResult {
 		if (carousel.isUsed || carousel.answeredExternally) {
 			return { ok: false, reason: 'stale_pending' };
 		}
@@ -655,7 +687,6 @@ export class VoiceToolDispatchService implements IVoiceToolDispatchService {
 		return { ok: true };
 	}
 
-
 	private async _gatherSessionInfo(): Promise<string> {
 		const agentSessions = this.agentSessionsService.model.sessions.filter(session => !session.isArchived());
 		const currentResource = await this._delegate?.getCurrentSessionResource();
@@ -667,15 +698,19 @@ export class VoiceToolDispatchService implements IVoiceToolDispatchService {
 			const attachments = state?.attachments.filter(isExplicitFileOrImageVariableEntry) ?? [];
 			return {
 				...(selected ? { selected_model: voiceModelReference(selected) } : {}),
-				...(attachments.length ? {
-					attachment_names: attachments.map(attachment => attachment.name).slice(0, 10),
-					attachment_count: attachments.length,
-				} : {}),
+				...(attachments.length
+					? {
+							attachment_names: attachments.map(attachment => attachment.name).slice(0, 10),
+							attachment_count: attachments.length
+						}
+					: {})
 			};
 		};
 		const lastResponseSummary = (model: IChatModel | undefined): string | undefined => {
-			const summary = model?.getRequests().at(-1)?.response?.response.value
-				.filter(part => part.kind === 'markdownContent')
+			const summary = model
+				?.getRequests()
+				.at(-1)
+				?.response?.response.value.filter(part => part.kind === 'markdownContent')
 				.map(part => (part as { content: { value: string } }).content.value)
 				.join(' ')
 				.slice(0, 500);
@@ -686,10 +721,17 @@ export class VoiceToolDispatchService implements IVoiceToolDispatchService {
 			const model = this.chatService.getSession(session.resource);
 			const changes = getAgentChangesSummary(session.changes);
 			const state = model
-				? model.requestNeedsInput?.get() ? 'waiting_for_input' : model.hasActiveRequest?.get() ? 'working' : 'idle'
-				: session.status === AgentSessionStatus.InProgress ? 'working'
-					: session.status === AgentSessionStatus.NeedsInput ? 'waiting_for_input'
-						: session.status === AgentSessionStatus.Completed ? 'idle'
+				? model.requestNeedsInput?.get()
+					? 'waiting_for_input'
+					: model.hasActiveRequest?.get()
+						? 'working'
+						: 'idle'
+				: session.status === AgentSessionStatus.InProgress
+					? 'working'
+					: session.status === AgentSessionStatus.NeedsInput
+						? 'waiting_for_input'
+						: session.status === AgentSessionStatus.Completed
+							? 'idle'
 							: 'unknown';
 			const lastActivity = session.timing.lastRequestEnded ?? session.timing.lastRequestStarted ?? session.timing.created ?? 0;
 			return {
@@ -703,7 +745,7 @@ export class VoiceToolDispatchService implements IVoiceToolDispatchService {
 				last_activity: lastActivity,
 				last_activity_minutes_ago: lastActivity ? Math.max(0, Math.round((Date.now() - lastActivity) / 60000)) : undefined,
 				last_response_summary: lastResponseSummary(model),
-				...inputDetails(model),
+				...inputDetails(model)
 			};
 		});
 
@@ -727,23 +769,30 @@ export class VoiceToolDispatchService implements IVoiceToolDispatchService {
 				last_activity: lastActivity,
 				last_activity_minutes_ago: lastActivity ? Math.max(0, Math.round((Date.now() - lastActivity) / 60000)) : undefined,
 				last_response_summary: lastResponseSummary(model),
-				...inputDetails(model),
+				...inputDetails(model)
 			});
 		}
 
 		sessionData.sort((a, b) => Number(b.is_active) - Number(a.is_active) || b.last_activity - a.last_activity);
-		const counts = sessionData.reduce((result, session) => {
-			if (session.state === 'working') { result.working++; }
-			else if (session.state === 'waiting_for_input') { result.waiting_for_input++; }
-			else if (session.state === 'idle') { result.idle++; }
-			return result;
-		}, { working: 0, waiting_for_input: 0, idle: 0 });
+		const counts = sessionData.reduce(
+			(result, session) => {
+				if (session.state === 'working') {
+					result.working++;
+				} else if (session.state === 'waiting_for_input') {
+					result.waiting_for_input++;
+				} else if (session.state === 'idle') {
+					result.idle++;
+				}
+				return result;
+			},
+			{ working: 0, waiting_for_input: 0, idle: 0 }
+		);
 		const visibleSessions = sessionData.slice(0, 20).map(({ last_activity, ...session }) => session);
 		return JSON.stringify({
 			total_sessions: sessionData.length,
 			counts,
 			sessions: visibleSessions,
-			truncated: visibleSessions.length < sessionData.length,
+			truncated: visibleSessions.length < sessionData.length
 		});
 	}
 
@@ -810,7 +859,7 @@ export class VoiceToolDispatchService implements IVoiceToolDispatchService {
 			total_insertions: totalInsertions,
 			total_deletions: totalDeletions,
 			files: files.slice(0, 20), // cap so LLM context stays bounded
-			truncated: files.length > 20,
+			truncated: files.length > 20
 		});
 	}
 
@@ -829,7 +878,7 @@ export class VoiceToolDispatchService implements IVoiceToolDispatchService {
 			return JSON.stringify({
 				session_id: session.resource.toString(),
 				turns: [],
-				note: 'chat_model_not_loaded',
+				note: 'chat_model_not_loaded'
 			});
 		}
 
@@ -838,7 +887,7 @@ export class VoiceToolDispatchService implements IVoiceToolDispatchService {
 		return JSON.stringify({
 			session_id: session.resource.toString(),
 			turn_count: turns.length,
-			turns,
+			turns
 		});
 	}
 

@@ -50,7 +50,7 @@ export class GitHubEnterpriseAuthenticationProvider implements vscode.Authentica
 	constructor(
 		private readonly _context: vscode.ExtensionContext,
 		private readonly _uriHandler: UriEventHandler
-	) { }
+	) {}
 
 	update(uris: readonly vscode.Uri[], options?: { readonly error?: string; readonly legacyUri?: vscode.Uri }): Promise<void> {
 		const update = async () => {
@@ -91,7 +91,9 @@ export class GitHubEnterpriseAuthenticationProvider implements vscode.Authentica
 		const created = this.createHosts(addedKeys);
 		const cancellation = this._disposeCancellation.token.onCancellationRequested(() => created.forEach(disposeHost));
 		try {
-			const initialSessions = await Promise.all(created.map(host => host.engine.getSessions(undefined, { authorizationServer: host.authorizationServer })));
+			const initialSessions = await Promise.all(
+				created.map(host => host.engine.getSessions(undefined, { authorizationServer: host.authorizationServer }))
+			);
 			this.throwIfDisposed();
 			const removed = (await Promise.all(retired.map(host => host.engine.getCachedSessions()))).flat();
 			this.throwIfDisposed();
@@ -133,7 +135,7 @@ export class GitHubEnterpriseAuthenticationProvider implements vscode.Authentica
 					this._onDidChangeSessions.fire(event);
 				} else {
 					event.removed?.forEach(session => initialChanges.set(session.id, undefined));
-					for (const session of [...event.added ?? [], ...event.changed ?? []]) {
+					for (const session of [...(event.added ?? []), ...(event.changed ?? [])]) {
 						initialChanges.set(session.id, session);
 					}
 				}
@@ -142,7 +144,12 @@ export class GitHubEnterpriseAuthenticationProvider implements vscode.Authentica
 		return host;
 	}
 
-	private commitHosts(keys: readonly string[], created: readonly EnterpriseHost[], retired: readonly EnterpriseHost[], event: vscode.AuthenticationProviderAuthenticationSessionsChangeEvent): void {
+	private commitHosts(
+		keys: readonly string[],
+		created: readonly EnterpriseHost[],
+		retired: readonly EnterpriseHost[],
+		event: vscode.AuthenticationProviderAuthenticationSessionsChangeEvent
+	): void {
 		const added = new Map(created.map(host => [host.key, host]));
 		this._hosts = new Map(keys.map(key => [key, added.get(key) ?? this._hosts.get(key)!]));
 		this.registerProvider();
@@ -169,13 +176,18 @@ export class GitHubEnterpriseAuthenticationProvider implements vscode.Authentica
 	async getSessions(scopes?: readonly string[], options: vscode.AuthenticationProviderSessionOptions = {}): Promise<vscode.AuthenticationSession[]> {
 		const host = await this.resolveHost(options);
 		const candidates = host ? [host] : [...this._hosts.values()];
-		const sessions = await Promise.all(candidates.map(async candidate => {
-			const sessions = await candidate.engine.getSessions(scopes && [...scopes], { ...options, authorizationServer: options.authorizationServer ?? candidate.authorizationServer });
-			if (this._hosts.get(getEnterpriseUriKey(candidate.uri)) !== candidate) {
-				return [];
-			}
-			return sessions;
-		}));
+		const sessions = await Promise.all(
+			candidates.map(async candidate => {
+				const sessions = await candidate.engine.getSessions(scopes && [...scopes], {
+					...options,
+					authorizationServer: options.authorizationServer ?? candidate.authorizationServer
+				});
+				if (this._hosts.get(getEnterpriseUriKey(candidate.uri)) !== candidate) {
+					return [];
+				}
+				return sessions;
+			})
+		);
 		return sessions.flat();
 	}
 
@@ -189,11 +201,14 @@ export class GitHubEnterpriseAuthenticationProvider implements vscode.Authentica
 			if (hosts.length === 1) {
 				host = hosts[0];
 			} else {
-				const selected = await vscode.window.showQuickPick(hosts.map(host => ({ label: host.uri.toString(true), host })), {
-					title: vscode.l10n.t('Sign in to GitHub Enterprise'),
-					placeHolder: vscode.l10n.t('Select the GitHub Enterprise instance to sign in to'),
-					ignoreFocusOut: true
-				});
+				const selected = await vscode.window.showQuickPick(
+					hosts.map(host => ({ label: host.uri.toString(true), host })),
+					{
+						title: vscode.l10n.t('Sign in to GitHub Enterprise'),
+						placeHolder: vscode.l10n.t('Select the GitHub Enterprise instance to sign in to'),
+						ignoreFocusOut: true
+					}
+				);
 				if (!selected) {
 					throw new Error(CANCELLATION_ERROR);
 				}
@@ -201,7 +216,10 @@ export class GitHubEnterpriseAuthenticationProvider implements vscode.Authentica
 			}
 		}
 		this.requireConfiguredHost(host);
-		const session = await host.engine.createSession([...scopes], { ...options, authorizationServer: options.authorizationServer ?? host.authorizationServer });
+		const session = await host.engine.createSession([...scopes], {
+			...options,
+			authorizationServer: options.authorizationServer ?? host.authorizationServer
+		});
 		this.requireConfiguredHost(host);
 		return session;
 	}

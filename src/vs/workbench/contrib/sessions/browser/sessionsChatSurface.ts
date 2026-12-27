@@ -30,12 +30,11 @@ type CodiconConfettiActivationClassification = {
  * it in sync with {@link ISessionsChatBackgroundService}. Its codicons are interactive: activating one celebrates.
  */
 export class SessionsChatSurface extends Disposable {
-
 	constructor(
 		element: HTMLElement,
 		@ISessionsChatBackgroundService private readonly chatBackgroundService: ISessionsChatBackgroundService,
 		@IAccessibilityService private readonly accessibilityService: IAccessibilityService,
-		@ITelemetryService private readonly telemetryService: ITelemetryService,
+		@ITelemetryService private readonly telemetryService: ITelemetryService
 	) {
 		super();
 
@@ -53,7 +52,10 @@ export class SessionsChatSurface extends Disposable {
 		if (!this.accessibilityService.isMotionReduced()) {
 			triggerConfettiAnimation(element);
 		}
-		this.accessibilityService.status(localize('sessionsChatBackground.confetti', "Confetti!"));
-		this.telemetryService.publicLog2<CodiconConfettiActivationEvent, CodiconConfettiActivationClassification>('vscodeAgents.codiconBackground/confetti', {});
+		this.accessibilityService.status(localize('sessionsChatBackground.confetti', 'Confetti!'));
+		this.telemetryService.publicLog2<CodiconConfettiActivationEvent, CodiconConfettiActivationClassification>(
+			'vscodeAgents.codiconBackground/confetti',
+			{}
+		);
 	}
 }

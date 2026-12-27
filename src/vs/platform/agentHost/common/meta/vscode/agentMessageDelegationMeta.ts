@@ -42,7 +42,7 @@ export function parseAgentMessageDelegationMeta(value: unknown): IAgentMessageDe
 		...(typeof candidate.sourceChat === 'string' ? { sourceChat: candidate.sourceChat } : {}),
 		...(typeof candidate.sourceTurnId === 'string' ? { sourceTurnId: candidate.sourceTurnId } : {}),
 		...(typeof candidate.messageId === 'string' && candidate.messageId.length > 0 ? { messageId: candidate.messageId } : {}),
-		...(typeof candidate.revision === 'number' && Number.isInteger(candidate.revision) && candidate.revision > 0 ? { revision: candidate.revision } : {}),
+		...(typeof candidate.revision === 'number' && Number.isInteger(candidate.revision) && candidate.revision > 0 ? { revision: candidate.revision } : {})
 	};
 }
 

@@ -1,0 +1,42 @@
+[fmt]
+useTabs = true
+tabWidth = 4
+printWidth = 160
+singleQuote = true
+quoteProps = "preserve"
+arrowParens = "avoid"
+trailingComma = "none"
+embeddedLanguageFormatting = "off"
+endOfLine = "auto"
+ignorePatterns = [
+	"**/fixtures/**",
+	"**/typings/**",
+	"**/lib/**",
+	"**/codicon/**",
+	"src/vs/*/**/*.d.ts",
+	"src/vs/monaco.d.ts",
+	"src/vs/editor/common/standalone/standaloneEnums.ts",
+	"src/vs/platform/extensions/common/extensionsApiProposals.ts",
+	"src/vs/platform/agentHost/common/state/protocol/**",
+	"src/vs/platform/agentHost/common/meta/copilotd/generated/**",
+	"src/vs/platform/endpoint/common/licenseAgreement.ts",
+	"src/vs/base/common/lit-html/**",
+	"src/vs/base/common/signals-core/**",
+	"extensions/**/*.d.ts",
+	"extensions/**/*.test.ts",
+	"extensions/**/colorize-fixtures/**",
+	"extensions/**/dist/**",
+	"extensions/**/out*/**",
+	"extensions/**/*-out/**",
+	"extensions/configuration-editing/build/inline-allOf.ts",
+	"extensions/terminal-suggest/src/completions/upstream/**",
+	"extensions/terminal-suggest/src/shell/fishBuiltinsCache.ts",
+	"extensions/terminal-suggest/src/shell/zshBuiltinsCache.ts",
+	"extensions/typescript-language-features/test-workspace/**",
+	"extensions/typescript-language-features/resources/walkthroughs/**",
+	"extensions/typescript-language-features/package-manager/node-maintainer/**",
+	"extensions/vscode-api-tests/testWorkspace/**",
+	"extensions/vscode-api-tests/testWorkspace2/**",
+	"extensions/html-language-features/server/src/modes/typescript/**",
+	"test/**/out/**",
+]

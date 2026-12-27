@@ -6,7 +6,6 @@
 import type { DiffScrollSyncData } from '../types/previewMessaging';
 
 export class DiffScrollSyncManager {
-
 	readonly #previewId = Math.random().toString(36).slice(2, 10);
 	readonly #onIncomingScroll: (line: number) => void;
 
@@ -18,7 +17,7 @@ export class DiffScrollSyncManager {
 		this.#onIncomingScroll = onIncomingScroll;
 		this.#syncData = sync;
 		this.#channel = new BroadcastChannel(sync.channelName);
-		this.#channel.onmessage = (event) => {
+		this.#channel.onmessage = event => {
 			const { line, sender } = event.data;
 			if (sender === this.#previewId) {
 				return;
@@ -59,5 +58,5 @@ function translateLineWithMappings(line: number, mappings: readonly number[] | u
 	if (typeof nextMappedLine !== 'number') {
 		return Math.max(0, mappedLine + progress);
 	}
-	return Math.max(0, mappedLine + ((nextMappedLine - mappedLine) * progress));
+	return Math.max(0, mappedLine + (nextMappedLine - mappedLine) * progress);
 }

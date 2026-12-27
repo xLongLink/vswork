@@ -10,15 +10,11 @@ import { IThemeService } from '../../../platform/theme/common/themeService.js';
 
 @extHostNamedCustomer(MainContext.MainThreadTheming)
 export class MainThreadTheming implements MainThreadThemingShape {
-
 	private readonly _themeService: IThemeService;
 	private readonly _proxy: ExtHostThemingShape;
 	private readonly _themeChangeListener: IDisposable;
 
-	constructor(
-		extHostContext: IExtHostContext,
-		@IThemeService themeService: IThemeService
-	) {
+	constructor(extHostContext: IExtHostContext, @IThemeService themeService: IThemeService) {
 		this._themeService = themeService;
 		this._proxy = extHostContext.getProxy(ExtHostContext.ExtHostTheming);
 

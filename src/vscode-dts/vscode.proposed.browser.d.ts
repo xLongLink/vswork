@@ -4,7 +4,6 @@
  *--------------------------------------------------------------------------------------------*/
 
 declare module 'vscode' {
-
 	// @kycutler https://github.com/microsoft/vscode/issues/300319
 
 	/**

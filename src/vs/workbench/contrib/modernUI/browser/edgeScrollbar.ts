@@ -34,7 +34,7 @@ export function registerEdgeScrollbar(container: HTMLElement): IDisposable {
 
 		const window = getWindow(container);
 		const containerBounds = container.getBoundingClientRect();
-		if (event.clientX >= containerBounds.right || event.target.closest('.part') && !event.target.classList.contains('part')) {
+		if (event.clientX >= containerBounds.right || (event.target.closest('.part') && !event.target.classList.contains('part'))) {
 			return undefined;
 		}
 		// Scrollbars belong to many independently owned widgets, so find the outer card and its tracks in the rendered tree.
@@ -77,25 +77,43 @@ export function registerEdgeScrollbar(container: HTMLElement): IDisposable {
 				const track = element.getBoundingClientRect();
 				const trackContentRight = scrollbarContentRight(element);
 				const edgeStart = part.classList.contains('chat') ? Math.min(contentRight, trackContentRight) : contentRight;
-				if (!scrollbar?.canDelegatePointerDown() || track.width <= 0 || event.clientX < edgeStart || event.clientY < track.top || event.clientY >= track.bottom) {
+				if (
+					!scrollbar?.canDelegatePointerDown() ||
+					track.width <= 0 ||
+					event.clientX < edgeStart ||
+					event.clientY < track.top ||
+					event.clientY >= track.bottom
+				) {
 					continue;
 				}
 
 				const editor = element.closest('.monaco-editor');
 				const diffEditor = editor?.classList.contains('modified-in-monaco-diff-editor') ? editor.closest('.monaco-diff-editor') : undefined;
-				const notebookDiff = element.matches('.notebook-text-diff-editor > .notebook-diff-list-view > .monaco-list > .monaco-scrollable-element > .scrollbar.vertical')
+				const notebookDiff = element.matches(
+					'.notebook-text-diff-editor > .notebook-diff-list-view > .monaco-list > .monaco-scrollable-element > .scrollbar.vertical'
+				)
 					? element.closest('.notebook-text-diff-editor')
 					: undefined;
-				// eslint-disable-next-line eslint-js/no-restricted-syntax
-				const overview = diffEditor?.querySelector<HTMLElement>(':scope > .diffOverview')
+				const overview =
 					// eslint-disable-next-line eslint-js/no-restricted-syntax
-					?? notebookDiff?.querySelector<HTMLElement>(':scope > .notebook-overview-ruler-container');
+					diffEditor?.querySelector<HTMLElement>(':scope > .diffOverview') ??
+					// eslint-disable-next-line eslint-js/no-restricted-syntax
+					notebookDiff?.querySelector<HTMLElement>(':scope > .notebook-overview-ruler-container');
 				const overviewBounds = overview?.getBoundingClientRect();
-				const atOverview = !!overviewBounds && overviewBounds.width > 0 && Math.abs(overviewBounds.left - track.right) <= 1 && Math.abs(overviewBounds.right - trackContentRight) <= 1 && event.clientY >= overviewBounds.top && event.clientY < overviewBounds.bottom;
+				const atOverview =
+					!!overviewBounds &&
+					overviewBounds.width > 0 &&
+					Math.abs(overviewBounds.left - track.right) <= 1 &&
+					Math.abs(overviewBounds.right - trackContentRight) <= 1 &&
+					event.clientY >= overviewBounds.top &&
+					event.clientY < overviewBounds.bottom;
 				if (!atOverview && Math.abs(track.right - trackContentRight) > 1) {
 					continue;
 				}
-				const hit = window.document.elementFromPoint(atOverview ? overviewBounds.right - Math.min(1, overviewBounds.width / 2) : track.right - Math.min(1, track.width / 2), event.clientY);
+				const hit = window.document.elementFromPoint(
+					atOverview ? overviewBounds.right - Math.min(1, overviewBounds.width / 2) : track.right - Math.min(1, track.width / 2),
+					event.clientY
+				);
 				const isEditorMinimap = editor && hit?.closest('.minimap')?.closest('.monaco-editor') === editor;
 				if (!hit || (atOverview ? !overview?.contains(hit) : !element.parentElement?.contains(hit) && !isEditorMinimap)) {
 					continue;
@@ -118,7 +136,18 @@ export function registerEdgeScrollbar(container: HTMLElement): IDisposable {
 				const scrollableElement = element.parentElement;
 				const trackContentRight = scrollbarContentRight(element);
 				const edgeStart = part.classList.contains('chat') ? Math.min(contentRight, trackContentRight) : contentRight;
-				if (!scrollableElement || !slider || !sliderBounds || track.width <= 0 || track.height <= 0 || sliderBounds.height >= track.height - 1 || Math.abs(track.right - trackContentRight) > 1 || event.clientX < edgeStart || event.clientY < track.top || event.clientY >= track.bottom) {
+				if (
+					!scrollableElement ||
+					!slider ||
+					!sliderBounds ||
+					track.width <= 0 ||
+					track.height <= 0 ||
+					sliderBounds.height >= track.height - 1 ||
+					Math.abs(track.right - trackContentRight) > 1 ||
+					event.clientX < edgeStart ||
+					event.clientY < track.top ||
+					event.clientY >= track.bottom
+				) {
 					continue;
 				}
 
@@ -161,25 +190,41 @@ export function registerEdgeScrollbar(container: HTMLElement): IDisposable {
 		return undefined;
 	}
 
-	store.add(addDisposableListener(container, EventType.POINTER_DOWN, (event: PointerEvent) => {
-		if (event.button === 0 && event.pointerType === 'mouse') {
-			const edgeScrollbar = findScrollbar(event);
-			if (edgeScrollbar) {
-				event.stopPropagation();
-				edgeScrollbar.delegatePointerDown(event);
+	store.add(
+		addDisposableListener(
+			container,
+			EventType.POINTER_DOWN,
+			(event: PointerEvent) => {
+				if (event.button === 0 && event.pointerType === 'mouse') {
+					const edgeScrollbar = findScrollbar(event);
+					if (edgeScrollbar) {
+						event.stopPropagation();
+						edgeScrollbar.delegatePointerDown(event);
+					}
+				}
+			},
+			true
+		)
+	);
+	store.add(
+		addDisposableListener(
+			container,
+			EventType.POINTER_MOVE,
+			(event: PointerEvent) => {
+				if (event.pointerType === 'mouse') {
+					setHoveredScrollbar(findScrollbar(event), event);
+				}
+			},
+			true
+		)
+	);
+	store.add(
+		addDisposableListener(container, EventType.POINTER_LEAVE, (event: PointerEvent) => {
+			if (event.pointerType === 'mouse') {
+				setHoveredScrollbar(undefined, event);
 			}
-		}
-	}, true));
-	store.add(addDisposableListener(container, EventType.POINTER_MOVE, (event: PointerEvent) => {
-		if (event.pointerType === 'mouse') {
-			setHoveredScrollbar(findScrollbar(event), event);
-		}
-	}, true));
-	store.add(addDisposableListener(container, EventType.POINTER_LEAVE, (event: PointerEvent) => {
-		if (event.pointerType === 'mouse') {
-			setHoveredScrollbar(undefined, event);
-		}
-	}));
+		})
+	);
 	store.add(toDisposable(() => setHoveredScrollbar(undefined)));
 	return store;
 }

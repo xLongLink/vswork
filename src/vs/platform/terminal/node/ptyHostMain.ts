@@ -65,7 +65,7 @@ async function startPtyHost() {
 	const environmentService = new NativeEnvironmentService(parseArgs(process.argv, OPTIONS), productService);
 	const loggerService = new LoggerService(getLogLevel(environmentService), environmentService.logsHome);
 	server.registerChannel(TerminalIpcChannels.Logger, new LoggerChannel(loggerService, () => DefaultURITransformer));
-	const logger = loggerService.createLogger('ptyhost', { name: localize('ptyHost', "Pty Host") });
+	const logger = loggerService.createLogger('ptyhost', { name: localize('ptyHost', 'Pty Host') });
 	const logService = new LogService(logger);
 	if (!environmentService.isBuilt && isDevConsoleLogForwardingEnabled) {
 		disposables.add(registerDevConsoleLogForwarder(logService));

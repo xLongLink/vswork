@@ -15,7 +15,6 @@ import { MarkdownPreviewConfiguration, MarkdownPreviewConfigurationManager } fro
 import { ContentSecurityPolicyArbiter, MarkdownPreviewSecurityLevel } from './security';
 import type { DiffScrollSyncData, MarkdownPreviewInnerChange, MarkdownPreviewLineChanges } from '../../types/previewMessaging';
 
-
 /**
  * Strings used inside the markdown preview.
  *
@@ -23,11 +22,13 @@ import type { DiffScrollSyncData, MarkdownPreviewInnerChange, MarkdownPreviewLin
  * can be localized using our normal localization process.
  */
 const previewStrings = {
-	cspAlertMessageText: vscode.l10n.t("Some content has been disabled in this document"),
+	cspAlertMessageText: vscode.l10n.t('Some content has been disabled in this document'),
 
-	cspAlertMessageTitle: vscode.l10n.t("Potentially unsafe or insecure content has been disabled in the Markdown preview. Change the Markdown preview security setting to allow insecure content or enable scripts"),
+	cspAlertMessageTitle: vscode.l10n.t(
+		'Potentially unsafe or insecure content has been disabled in the Markdown preview. Change the Markdown preview security setting to allow insecure content or enable scripts'
+	),
 
-	cspAlertMessageLabel: vscode.l10n.t("Content Disabled Security Warning"),
+	cspAlertMessageLabel: vscode.l10n.t('Content Disabled Security Warning')
 };
 
 export interface MarkdownContentProviderOutput {
@@ -42,7 +43,6 @@ export interface ImageInfo {
 }
 
 export class MdDocumentRenderer {
-
 	readonly #engine: MarkdownItEngine;
 	readonly #context: Pick<vscode.ExtensionContext, 'extensionUri'>;
 	readonly #cspArbiter: ContentSecurityPolicyArbiter;
@@ -63,7 +63,7 @@ export class MdDocumentRenderer {
 		this.#logger = logger;
 		this.iconPath = {
 			dark: vscode.Uri.joinPath(this.#context.extensionUri, 'media', 'preview-dark.svg'),
-			light: vscode.Uri.joinPath(this.#context.extensionUri, 'media', 'preview-light.svg'),
+			light: vscode.Uri.joinPath(this.#context.extensionUri, 'media', 'preview-light.svg')
 		};
 	}
 
@@ -94,7 +94,7 @@ export class MdDocumentRenderer {
 			scrollEditorWithPreview: config.scrollEditorWithPreview,
 			doubleClickToSwitchToEditor: config.doubleClickToSwitchToEditor,
 			disableSecurityWarnings: this.#cspArbiter.shouldDisableSecurityWarnings(),
-			webviewResourceRoot: resourceProvider.asWebviewUri(markdownDocument.uri).toString(),
+			webviewResourceRoot: resourceProvider.asWebviewUri(markdownDocument.uri).toString()
 		};
 
 		this.#logger.trace('DocumentRenderer', `provideTextDocumentContent - ${markdownDocument.uri}`, initialData);
@@ -128,14 +128,14 @@ export class MdDocumentRenderer {
 			</html>`;
 		return {
 			html,
-			containingImages: body.containingImages,
+			containingImages: body.containingImages
 		};
 	}
 
 	public async renderBody(
 		markdownDocument: vscode.TextDocument,
 		resourceProvider: WebviewResourceProvider,
-		lineChanges?: MarkdownPreviewLineChanges,
+		lineChanges?: MarkdownPreviewLineChanges
 	): Promise<MarkdownContentProviderOutput> {
 		const innerChanges = lineChanges?.innerChanges;
 
@@ -168,8 +168,7 @@ export class MdDocumentRenderer {
 	}
 
 	#extensionResourcePath(resourceProvider: WebviewResourceProvider, mediaFile: string): string {
-		const webviewResource = resourceProvider.asWebviewUri(
-			vscode.Uri.joinPath(this.#context.extensionUri, 'media', mediaFile));
+		const webviewResource = resourceProvider.asWebviewUri(vscode.Uri.joinPath(this.#context.extensionUri, 'media', mediaFile));
 		return webviewResource.toString();
 	}
 
@@ -203,7 +202,9 @@ export class MdDocumentRenderer {
 		}
 		const out: string[] = [];
 		for (const style of config.styles) {
-			out.push(`<link rel="stylesheet" class="code-user-style" data-source="${escapeAttribute(style)}" href="${escapeAttribute(this.#fixHref(resourceProvider, resource, style))}" type="text/css" media="screen">`);
+			out.push(
+				`<link rel="stylesheet" class="code-user-style" data-source="${escapeAttribute(style)}" href="${escapeAttribute(this.#fixHref(resourceProvider, resource, style))}" type="text/css" media="screen">`
+			);
 		}
 		return out.join('\n');
 	}
@@ -212,7 +213,7 @@ export class MdDocumentRenderer {
 		return [
 			config.fontFamily ? `--markdown-font-family: ${config.fontFamily};` : '',
 			isNaN(config.fontSize) ? '' : `--markdown-font-size: ${config.fontSize}px;`,
-			isNaN(config.lineHeight) ? '' : `--markdown-line-height: ${config.lineHeight};`,
+			isNaN(config.lineHeight) ? '' : `--markdown-line-height: ${config.lineHeight};`
 		].join(' ');
 	}
 
@@ -256,11 +257,7 @@ export class MdDocumentRenderer {
 		return out.join('\n');
 	}
 
-	#getCsp(
-		provider: WebviewResourceProvider,
-		resource: vscode.Uri,
-		nonce: string
-	): string {
+	#getCsp(provider: WebviewResourceProvider, resource: vscode.Uri, nonce: string): string {
 		const rule = provider.cspSource.split(';')[0];
 		switch (this.#cspArbiter.getSecurityLevelForResource(resource)) {
 			case MarkdownPreviewSecurityLevel.AllowInsecureContent:

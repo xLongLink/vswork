@@ -6,7 +6,13 @@
 import { distinct } from '../../../../../base/common/arrays.js';
 import { IMatch, IFilter, or, matchesCamelCase, matchesWords, matchesBaseContiguousSubString } from '../../../../../base/common/filters.js';
 import { Emitter } from '../../../../../base/common/event.js';
-import { canHideModel, getLanguageModelProviderDisplayName, ILanguageModelsService, ILanguageModelProviderDescriptor, ILanguageModelChatMetadataAndIdentifier } from '../../../chat/common/languageModels.js';
+import {
+	canHideModel,
+	getLanguageModelProviderDisplayName,
+	ILanguageModelsService,
+	ILanguageModelProviderDescriptor,
+	ILanguageModelChatMetadataAndIdentifier
+} from '../../../chat/common/languageModels.js';
 import { Disposable } from '../../../../../base/common/lifecycle.js';
 import { ILanguageModelsProviderGroup } from '../../common/languageModelsConfiguration.js';
 import Severity from '../../../../../base/common/severity.js';
@@ -21,15 +27,8 @@ const CAPABILITY_REGEX = /@capability:\s*([^\s]+)/gi;
 const PROVIDER_REGEX = /@provider:\s*((".+?")|([^\s]+))/gi;
 
 export const SEARCH_SUGGESTIONS = {
-	FILTER_TYPES: [
-		'@provider:',
-		'@capability:',
-	],
-	CAPABILITIES: [
-		'@capability:tools',
-		'@capability:vision',
-		'@capability:agent'
-	],
+	FILTER_TYPES: ['@provider:', '@capability:'],
+	CAPABILITIES: ['@capability:tools', '@capability:vision', '@capability:agent']
 };
 
 export interface ILanguageModelProvider {
@@ -52,10 +51,12 @@ export function getManageModelsProviderLabel(model: ILanguageModel): string {
 const COPILOT_PROVIDER_GROUPS = new Set(['copilot', 'copilotcli']);
 
 function isCopilotProvider(provider: ILanguageModelProvider): boolean {
-	return !!provider.vendor.isDefault
-		|| COPILOT_PROVIDER_GROUPS.has(provider.group.vendor)
+	return (
+		!!provider.vendor.isDefault ||
+		COPILOT_PROVIDER_GROUPS.has(provider.group.vendor) ||
 		// A Copilot agent host's own default group, e.g. a status-only group when its models fail to load.
-		|| (provider.group.vendor === provider.vendor.vendor && isCopilotAgentHostSessionType(provider.vendor.vendor));
+		(provider.group.vendor === provider.vendor.vendor && isCopilotAgentHostSessionType(provider.vendor.vendor))
+	);
 }
 
 export interface ILanguageModelEntry {
@@ -122,11 +123,10 @@ export interface IViewModelChangeEvent {
 }
 
 export const enum ChatModelGroup {
-	Vendor = 'vendor',
+	Vendor = 'vendor'
 }
 
 export class ChatModelsViewModel extends Disposable {
-
 	private readonly _onDidChange = this._register(new Emitter<IViewModelChangeEvent>());
 	readonly onDidChange = this._onDidChange.event;
 
@@ -159,7 +159,9 @@ export class ChatModelsViewModel extends Disposable {
 	}
 
 	private _groupBy: ChatModelGroup = ChatModelGroup.Vendor;
-	get groupBy(): ChatModelGroup { return this._groupBy; }
+	get groupBy(): ChatModelGroup {
+		return this._groupBy;
+	}
 	set groupBy(groupBy: ChatModelGroup) {
 		if (this._groupBy !== groupBy) {
 			this._groupBy = groupBy;
@@ -170,9 +172,7 @@ export class ChatModelsViewModel extends Disposable {
 		}
 	}
 
-	constructor(
-		@ILanguageModelsService private readonly languageModelsService: ILanguageModelsService,
-	) {
+	constructor(@ILanguageModelsService private readonly languageModelsService: ILanguageModelsService) {
 		super();
 		this.languageModels = [];
 		this._register(this.languageModelsService.onDidChangeLanguageModels(vendor => this.refreshVendor(vendor)));
@@ -211,8 +211,9 @@ export class ChatModelsViewModel extends Disposable {
 
 	private doFilter(): void {
 		const viewModelEntries: IViewModelEntry[] = [];
-		const shouldShowGroupHeaders = this.languageModelGroups.length > 1
-			|| this.languageModelGroups.some(group => isLanguageModelProviderEntry(group.group) && group.group.sourcePresentation !== undefined);
+		const shouldShowGroupHeaders =
+			this.languageModelGroups.length > 1 ||
+			this.languageModelGroups.some(group => isLanguageModelProviderEntry(group.group) && group.group.sourcePresentation !== undefined);
 
 		for (const group of this.languageModelGroups) {
 			if (this.collapsedGroups.has(group.group.id)) {
@@ -280,11 +281,12 @@ export class ChatModelsViewModel extends Disposable {
 
 		for (const modelEntry of modelEntries) {
 			if (lowerProviders.length > 0) {
-				const matchesProvider = lowerProviders.some(provider =>
-					modelEntry.provider.vendor.vendor.toLowerCase() === provider ||
-					modelEntry.provider.vendor.displayName.toLowerCase() === provider ||
-					modelEntry.provider.group.vendor.toLowerCase() === provider ||
-					modelEntry.provider.group.name.toLowerCase() === provider
+				const matchesProvider = lowerProviders.some(
+					provider =>
+						modelEntry.provider.vendor.vendor.toLowerCase() === provider ||
+						modelEntry.provider.vendor.displayName.toLowerCase() === provider ||
+						modelEntry.provider.group.vendor.toLowerCase() === provider ||
+						modelEntry.provider.group.name.toLowerCase() === provider
 				);
 				if (!matchesProvider) {
 					continue;
@@ -330,7 +332,7 @@ export class ChatModelsViewModel extends Disposable {
 				modelNameMatches: modelMatches?.modelNameMatches || undefined,
 				modelIdMatches: modelMatches?.modelIdMatches || undefined,
 				providerMatches: modelMatches?.providerMatches || undefined,
-				capabilityMatches: matchedCapabilities.length ? matchedCapabilities : undefined,
+				capabilityMatches: matchedCapabilities.length ? matchedCapabilities : undefined
 			});
 		}
 		return result;
@@ -383,7 +385,7 @@ export class ChatModelsViewModel extends Disposable {
 				if (!group) {
 					group = {
 						group: this.createLanguageModelProviderEntry(model.provider),
-						models: [],
+						models: []
 					};
 					result.push(group);
 				}
@@ -401,19 +403,23 @@ export class ChatModelsViewModel extends Disposable {
 				if (!group) {
 					group = {
 						group: this.createLanguageModelProviderEntry(statusGroup.provider),
-						models: [],
+						models: []
 					};
 					result.push(group);
 				}
 				group.status = {
 					id: `status.${group.group.id}`,
 					type: 'status',
-					...statusGroup.status,
+					...statusGroup.status
 				};
 			}
 			result.sort((a, b) => {
-				if (a.models[0]?.provider.vendor.isDefault) { return -1; }
-				if (b.models[0]?.provider.vendor.isDefault) { return 1; }
+				if (a.models[0]?.provider.vendor.isDefault) {
+					return -1;
+				}
+				if (b.models[0]?.provider.vendor.isDefault) {
+					return 1;
+				}
 				return a.group.label.localeCompare(b.group.label);
 			});
 		}
@@ -425,8 +431,12 @@ export class ChatModelsViewModel extends Disposable {
 				if (a.provider.vendor.isDefault && b.provider.vendor.isDefault) {
 					return a.metadata.name.localeCompare(b.metadata.name);
 				}
-				if (a.provider.vendor.isDefault) { return -1; }
-				if (b.provider.vendor.isDefault) { return 1; }
+				if (a.provider.vendor.isDefault) {
+					return -1;
+				}
+				if (b.provider.vendor.isDefault) {
+					return 1;
+				}
 				if (a.provider.group.name === b.provider.group.name) {
 					return a.metadata.name.localeCompare(b.metadata.name);
 				}
@@ -452,8 +462,9 @@ export class ChatModelsViewModel extends Disposable {
 		if (!sessionType) {
 			return () => true;
 		}
-		const harnessHasOwnCopilotList = this.languageModels.some(model => isCopilotProvider(model.provider) && model.metadata.targetChatSessionType === sessionType)
-			|| this.languageModelGroupStatuses.some(status => isCopilotProvider(status.provider) && status.provider.vendor.vendor === sessionType);
+		const harnessHasOwnCopilotList =
+			this.languageModels.some(model => isCopilotProvider(model.provider) && model.metadata.targetChatSessionType === sessionType) ||
+			this.languageModelGroupStatuses.some(status => isCopilotProvider(status.provider) && status.provider.vendor.vendor === sessionType);
 		return (isCopilot, owner) => !isCopilot || (harnessHasOwnCopilotList ? owner === sessionType : owner === undefined);
 	}
 
@@ -467,14 +478,18 @@ export class ChatModelsViewModel extends Disposable {
 			collapsed: this.collapsedGroups.has(id),
 			hidden: false,
 			sourcePresentation: provider.sourcePresentation,
-			vendorEntry: provider,
+			vendorEntry: provider
 		};
 	}
 
 	getVendors(): ILanguageModelProviderDescriptor[] {
 		return [...this.languageModelsService.getVendors()].sort((a, b) => {
-			if (a.isDefault) { return -1; }
-			if (b.isDefault) { return 1; }
+			if (a.isDefault) {
+				return -1;
+			}
+			if (b.isDefault) {
+				return 1;
+			}
 			return a.displayName.localeCompare(b.displayName);
 		});
 	}
@@ -550,20 +565,22 @@ export class ChatModelsViewModel extends Disposable {
 				const sourcePresentation = metadata.modelGroup?.sourceId
 					? languageModelSourcePresentationRegistry.get(metadata.vendor, metadata.modelGroup.sourceId)
 					: undefined;
-				const provider = metadata.modelGroup ? {
-					vendor,
-					group: {
-						vendor: metadata.modelGroup.id,
-						name: sourcePresentation?.label ?? getLanguageModelProviderDisplayName(this.languageModelsService, metadata.modelGroup.id),
-					},
-					sourceId: metadata.modelGroup.sourceId,
-					sourcePresentation,
-				} satisfies ILanguageModelProvider : defaultProvider;
+				const provider = metadata.modelGroup
+					? ({
+							vendor,
+							group: {
+								vendor: metadata.modelGroup.id,
+								name: sourcePresentation?.label ?? getLanguageModelProviderDisplayName(this.languageModelsService, metadata.modelGroup.id)
+							},
+							sourceId: metadata.modelGroup.sourceId,
+							sourcePresentation
+						} satisfies ILanguageModelProvider)
+					: defaultProvider;
 				models.push({
 					identifier,
 					metadata,
 					provider,
-					hidden: this.languageModelsService.isModelHidden(identifier),
+					hidden: this.languageModelsService.isModelHidden(identifier)
 				});
 			}
 		}
@@ -574,9 +591,7 @@ export class ChatModelsViewModel extends Disposable {
 		// Only the models listed for the selected harness: groups with the same id can come from several harnesses.
 		const languageModels = this.getModelsInSessionScope(this.languageModels);
 		if (isLanguageModelProviderEntry(group)) {
-			return languageModels.filter(m =>
-				this.getProviderGroupId(m.provider) === group.id
-			);
+			return languageModels.filter(m => this.getProviderGroupId(m.provider) === group.id);
 		}
 
 		// return all models ungrouped
@@ -588,11 +603,17 @@ export class ChatModelsViewModel extends Disposable {
 	}
 
 	toggleGroupHidden(entry: ILanguageModelProviderEntry): void {
-		this.languageModelsService.setModelsHidden(this.getModelsForGroup(entry).map(model => model.identifier), !entry.hidden);
+		this.languageModelsService.setModelsHidden(
+			this.getModelsForGroup(entry).map(model => model.identifier),
+			!entry.hidden
+		);
 	}
 
 	setModelsHidden(entries: readonly ILanguageModelEntry[], hidden: boolean): void {
-		this.languageModelsService.setModelsHidden(entries.map(entry => entry.model.identifier), hidden);
+		this.languageModelsService.setModelsHidden(
+			entries.map(entry => entry.model.identifier),
+			hidden
+		);
 	}
 
 	private refreshVisibility(): void {
@@ -648,7 +669,6 @@ export class ChatModelsViewModel extends Disposable {
 }
 
 class ModelItemMatches {
-
 	readonly modelNameMatches: IMatch[] | null = null;
 	readonly modelIdMatches: IMatch[] | null = null;
 	readonly providerMatches: IMatch[] | null = null;
@@ -657,14 +677,19 @@ class ModelItemMatches {
 	constructor(modelEntry: ILanguageModel, searchValue: string, words: string[], completeMatch: boolean) {
 		if (!completeMatch) {
 			// Match against model name
-			this.modelNameMatches = modelEntry.metadata.name ?
-				this.matches(searchValue, modelEntry.metadata.name, (word, wordToMatchAgainst) => matchesWords(word, wordToMatchAgainst, true), words) :
-				null;
+			this.modelNameMatches = modelEntry.metadata.name
+				? this.matches(searchValue, modelEntry.metadata.name, (word, wordToMatchAgainst) => matchesWords(word, wordToMatchAgainst, true), words)
+				: null;
 
 			this.modelIdMatches = this.matches(searchValue, modelEntry.metadata.id, or(matchesWords, matchesCamelCase), words);
 
 			// Match against vendor display name
-			this.providerMatches = this.matches(searchValue, modelEntry.provider.group.name, (word, wordToMatchAgainst) => matchesWords(word, wordToMatchAgainst, true), words);
+			this.providerMatches = this.matches(
+				searchValue,
+				modelEntry.provider.group.name,
+				(word, wordToMatchAgainst) => matchesWords(word, wordToMatchAgainst, true),
+				words
+			);
 
 			// Match against capabilities
 			if (modelEntry.metadata.capabilities) {
@@ -716,8 +741,8 @@ class ModelItemMatches {
 	}
 
 	private filterAndSort(matches: IMatch[]): IMatch[] {
-		return distinct(matches, (a => a.start + '.' + a.end))
-			.filter(match => !matches.some(m => !(m.start === match.start && m.end === match.end) && (m.start <= match.start && m.end >= match.end)))
+		return distinct(matches, a => a.start + '.' + a.end)
+			.filter(match => !matches.some(m => !(m.start === match.start && m.end === match.end) && m.start <= match.start && m.end >= match.end))
 			.sort((a, b) => a.start - b.start);
 	}
 }

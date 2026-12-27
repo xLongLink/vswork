@@ -19,50 +19,53 @@ export function registerQuickChatActions() {
 	registerAction2(QuickChatGlobalAction);
 	registerAction2(AskQuickChatAction);
 
-	registerAction2(class OpenInChatViewAction extends Action2 {
-		constructor() {
-			super({
-				id: 'workbench.action.quickchat.openInChatView',
-				title: localize2('chat.openInChatView.label', "Open in Chat View"),
-				f1: false,
-				category: CHAT_CATEGORY,
-				icon: Codicon.chatSparkle,
-				menu: {
-					id: MenuId.ChatInputSide,
-					group: 'navigation',
-					order: 10
-				}
-			});
-		}
+	registerAction2(
+		class OpenInChatViewAction extends Action2 {
+			constructor() {
+				super({
+					id: 'workbench.action.quickchat.openInChatView',
+					title: localize2('chat.openInChatView.label', 'Open in Chat View'),
+					f1: false,
+					category: CHAT_CATEGORY,
+					icon: Codicon.chatSparkle,
+					menu: {
+						id: MenuId.ChatInputSide,
+						group: 'navigation',
+						order: 10
+					}
+				});
+			}
 
-		run(accessor: ServicesAccessor) {
-			const quickChatService = accessor.get(IQuickChatService);
-			quickChatService.openInChatView();
+			run(accessor: ServicesAccessor) {
+				const quickChatService = accessor.get(IQuickChatService);
+				quickChatService.openInChatView();
+			}
 		}
-	});
+	);
 
-	registerAction2(class CloseQuickChatAction extends Action2 {
-		constructor() {
-			super({
-				id: 'workbench.action.quickchat.close',
-				title: localize2('chat.closeQuickChat.label', "Close Quick Chat"),
-				f1: false,
-				category: CHAT_CATEGORY,
-				icon: Codicon.closeSmall,
-				menu: {
-					id: MenuId.ChatInputSide,
-					group: 'navigation',
-					order: 20
-				}
-			});
+	registerAction2(
+		class CloseQuickChatAction extends Action2 {
+			constructor() {
+				super({
+					id: 'workbench.action.quickchat.close',
+					title: localize2('chat.closeQuickChat.label', 'Close Quick Chat'),
+					f1: false,
+					category: CHAT_CATEGORY,
+					icon: Codicon.closeSmall,
+					menu: {
+						id: MenuId.ChatInputSide,
+						group: 'navigation',
+						order: 20
+					}
+				});
+			}
+
+			run(accessor: ServicesAccessor) {
+				const quickChatService = accessor.get(IQuickChatService);
+				quickChatService.close();
+			}
 		}
-
-		run(accessor: ServicesAccessor) {
-			const quickChatService = accessor.get(IQuickChatService);
-			quickChatService.close();
-		}
-	});
-
+	);
 }
 
 class QuickChatGlobalAction extends Action2 {
@@ -76,7 +79,7 @@ class QuickChatGlobalAction extends Action2 {
 			category: CHAT_CATEGORY,
 			keybinding: {
 				weight: KeybindingWeight.WorkbenchContrib,
-				primary: KeyMod.CtrlCmd | KeyMod.Shift | KeyMod.Alt | KeyCode.KeyL,
+				primary: KeyMod.CtrlCmd | KeyMod.Shift | KeyMod.Alt | KeyCode.KeyL
 			},
 			menu: {
 				id: MenuId.ChatTitleBarMenu,
@@ -85,32 +88,34 @@ class QuickChatGlobalAction extends Action2 {
 			},
 			metadata: {
 				description: localize('toggle.desc', 'Toggle the quick chat'),
-				args: [{
-					name: 'args',
-					schema: {
-						anyOf: [
-							{
-								type: 'object',
-								required: ['query'],
-								properties: {
-									query: {
-										description: localize('toggle.query', "The query to open the quick chat with"),
-										type: 'string'
-									},
-									isPartialQuery: {
-										description: localize('toggle.isPartialQuery', "Whether the query is partial; it will wait for more user input"),
-										type: 'boolean'
+				args: [
+					{
+						name: 'args',
+						schema: {
+							anyOf: [
+								{
+									type: 'object',
+									required: ['query'],
+									properties: {
+										query: {
+											description: localize('toggle.query', 'The query to open the quick chat with'),
+											type: 'string'
+										},
+										isPartialQuery: {
+											description: localize('toggle.isPartialQuery', 'Whether the query is partial; it will wait for more user input'),
+											type: 'boolean'
+										}
 									}
 								},
-							},
-							{
-								type: 'string',
-								description: localize('toggle.query', "The query to open the quick chat with")
-							}
-						]
+								{
+									type: 'string',
+									description: localize('toggle.query', 'The query to open the quick chat with')
+								}
+							]
+						}
 					}
-				}]
-			},
+				]
+			}
 		});
 	}
 
@@ -118,8 +123,12 @@ class QuickChatGlobalAction extends Action2 {
 		const quickChatService = accessor.get(IQuickChatService);
 		let options: IQuickChatOpenOptions | undefined;
 		switch (typeof query) {
-			case 'string': options = { query }; break;
-			case 'object': options = query; break;
+			case 'string':
+				options = { query };
+				break;
+			case 'object':
+				options = query;
+				break;
 		}
 		if (options?.query) {
 			options.selection = new Selection(1, options.query.length + 1, 1, options.query.length + 1);
@@ -133,7 +142,7 @@ class AskQuickChatAction extends Action2 {
 		super({
 			id: `workbench.action.openQuickChat`,
 			category: CHAT_CATEGORY,
-			title: localize2('interactiveSession.open', "Open Quick Chat"),
+			title: localize2('interactiveSession.open', 'Open Quick Chat'),
 			precondition: ChatContextKeys.enabled,
 			f1: true
 		});
@@ -141,9 +150,13 @@ class AskQuickChatAction extends Action2 {
 
 	override run(accessor: ServicesAccessor, query?: string): void {
 		const quickChatService = accessor.get(IQuickChatService);
-		quickChatService.toggle(query ? {
-			query,
-			selection: new Selection(1, query.length + 1, 1, query.length + 1)
-		} : undefined);
+		quickChatService.toggle(
+			query
+				? {
+						query,
+						selection: new Selection(1, query.length + 1, 1, query.length + 1)
+					}
+				: undefined
+		);
 	}
 }

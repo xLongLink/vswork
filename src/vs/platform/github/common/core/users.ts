@@ -34,7 +34,6 @@ export interface UserEmail {
 
 /** Operations for user profiles and the authenticated user's email addresses. */
 export interface IUsersClient {
-
 	/** GET /user: read the authenticated user's profile. */
 	getAuthenticated(cancellationToken: CancellationToken, options?: ApiRequestOptions): Promise<User>;
 

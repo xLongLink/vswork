@@ -7,7 +7,16 @@ import { TimeoutTimer } from '../../../../../base/common/async.js';
 import { Codicon } from '../../../../../base/common/codicons.js';
 import { onUnexpectedError } from '../../../../../base/common/errors.js';
 import { Disposable, MutableDisposable } from '../../../../../base/common/lifecycle.js';
-import { autorun, derived, derivedObservableWithCache, IObservable, IReader, observableSignal, observableValue, transaction } from '../../../../../base/common/observable.js';
+import {
+	autorun,
+	derived,
+	derivedObservableWithCache,
+	IObservable,
+	IReader,
+	observableSignal,
+	observableValue,
+	transaction
+} from '../../../../../base/common/observable.js';
 import { localize } from '../../../../../nls.js';
 import { ILogService } from '../../../../../platform/log/common/log.js';
 import { IAgentHostConnectionLabels, isAgentHostProvider } from '../../common/agentHostSessionsProvider.js';
@@ -36,14 +45,18 @@ function isSameRemoteConnectionStatus(a: SessionRemoteConnectionStatus | undefin
 }
 
 type ConnectAttempt =
-	| { readonly kind: 'active'; readonly session: ISession; readonly message: string | undefined; readonly statusBefore: SessionRemoteConnectionStatus | undefined }
+	| {
+			readonly kind: 'active';
+			readonly session: ISession;
+			readonly message: string | undefined;
+			readonly statusBefore: SessionRemoteConnectionStatus | undefined;
+	  }
 	| { readonly kind: 'failed'; readonly session: ISession; readonly statusBefore: SessionRemoteConnectionStatus | undefined };
 
 /**
  * Connection presentation and recovery state for the session rendered by a chat group.
  */
 export class SessionRemoteConnection extends Disposable {
-
 	private readonly _session = observableValue<ISession | undefined>(this, undefined);
 	private readonly _attempt = observableValue<ConnectAttempt | undefined>(this, undefined);
 	private readonly _connectionAttemptObserved = observableValue(this, false);
@@ -84,11 +97,13 @@ export class SessionRemoteConnection extends Disposable {
 		if (!session || !provider || !isAgentHostProvider(provider) || !provider.connect || !provider.autoConnect) {
 			return false;
 		}
-		return provider.autoConnect.enabled.read(reader)
-			&& status?.kind === 'disconnected'
-			&& status.reason === SessionRemoteConnectionFailureReason.HostNotRunning
-			&& this._autoConnected.read(reader) !== session
-			&& this._attempt.read(reader) === undefined;
+		return (
+			provider.autoConnect.enabled.read(reader) &&
+			status?.kind === 'disconnected' &&
+			status.reason === SessionRemoteConnectionFailureReason.HostNotRunning &&
+			this._autoConnected.read(reader) !== session &&
+			this._attempt.read(reader) === undefined
+		);
 	});
 
 	/**
@@ -102,15 +117,18 @@ export class SessionRemoteConnection extends Disposable {
 	 * Keyed by session only to guard future reuse: a ChatGroupView is currently
 	 * created per session, so the cache cannot outlive the session it belongs to.
 	 */
-	private readonly _reconnectingSince = derivedObservableWithCache<{ readonly session: ISession; readonly since: number } | undefined>(this, (reader, last) => {
-		const session = this._session.read(reader);
-		const status = this._getEffectiveStatus(reader);
-		const attempt = this._attempt.read(reader);
-		if (!session || status?.kind !== 'reconnecting' || attempt?.kind === 'active') {
-			return undefined;
+	private readonly _reconnectingSince = derivedObservableWithCache<{ readonly session: ISession; readonly since: number } | undefined>(
+		this,
+		(reader, last) => {
+			const session = this._session.read(reader);
+			const status = this._getEffectiveStatus(reader);
+			const attempt = this._attempt.read(reader);
+			if (!session || status?.kind !== 'reconnecting' || attempt?.kind === 'active') {
+				return undefined;
+			}
+			return last?.session === session ? last : { session, since: Date.now() };
 		}
-		return last?.session === session ? last : { session, since: Date.now() };
-	}).recomputeInitiallyAndOnChange(this._store);
+	).recomputeInitiallyAndOnChange(this._store);
 
 	private readonly _reconnectingBannerVisible = derived(this, reader => {
 		const reconnecting = this._reconnectingSince.read(reader);
@@ -142,51 +160,57 @@ export class SessionRemoteConnection extends Disposable {
 			return undefined;
 		}
 
-		reader.store.add(new TimeoutTimer(() => this._reconnectCountdownSignal.trigger(undefined), 1_000 - now % 1_000));
+		reader.store.add(new TimeoutTimer(() => this._reconnectCountdownSignal.trigger(undefined), 1_000 - (now % 1_000)));
 		return Math.ceil(remaining / 1_000);
 	});
 
 	readonly bannerContent: IObservable<IChatReadOnlyBannerContent | undefined> = derived(this, reader => this._getRemoteConnectionBannerContent(reader));
-	readonly recoveryContent: IObservable<IRemoteHostUnavailableEmptyStateContent | undefined> = derived(this, reader => this._getRemoteHostUnavailableContent(reader));
+	readonly recoveryContent: IObservable<IRemoteHostUnavailableEmptyStateContent | undefined> = derived(this, reader =>
+		this._getRemoteHostUnavailableContent(reader)
+	);
 	readonly isQuiet: IObservable<boolean> = derived(this, reader => {
 		if (!this._inputReceived.read(reader)) {
 			return true;
 		}
-		return this._getEffectiveStatus(reader)?.kind === 'disconnected'
-			&& this._attempt.read(reader) === undefined
-			&& !this._connectionAttemptObserved.read(reader)
-			&& !this._autoConnectPending.read(reader);
+		return (
+			this._getEffectiveStatus(reader)?.kind === 'disconnected' &&
+			this._attempt.read(reader) === undefined &&
+			!this._connectionAttemptObserved.read(reader) &&
+			!this._autoConnectPending.read(reader)
+		);
 	});
 
 	constructor(
 		@ISessionsProvidersService private readonly _sessionsProvidersService: ISessionsProvidersService,
-		@ILogService private readonly _logService: ILogService,
+		@ILogService private readonly _logService: ILogService
 	) {
 		super();
-		this._register(autorun(reader => {
-			const session = this._session.read(reader);
-			const status = session?.remoteConnectionStatus?.read(reader);
-			if (status?.kind === 'connecting' || status?.kind === 'reconnecting') {
-				this._connectionAttemptObserved.set(true, undefined);
-			}
-			// A host that came back releases the latch, so a later outage gets its
-			// own automatic attempt instead of the session being limited to one.
-			if (status?.kind === 'connected') {
-				transaction(tx => {
-					this._autoConnected.set(undefined, tx);
-					this._connectionAttemptObserved.set(false, tx);
-					if (this._attempt.read(reader)?.kind === 'failed') {
-						this._attempt.set(undefined, tx);
-					}
-				});
-			}
-			if (!this._autoConnectPending.read(reader)) {
-				return;
-			}
-			this._logService.info(`[SessionRemoteConnection] auto-connect triggered for ${session?.providerId}`);
-			this._autoConnected.set(session, undefined);
-			this.connect();
-		}));
+		this._register(
+			autorun(reader => {
+				const session = this._session.read(reader);
+				const status = session?.remoteConnectionStatus?.read(reader);
+				if (status?.kind === 'connecting' || status?.kind === 'reconnecting') {
+					this._connectionAttemptObserved.set(true, undefined);
+				}
+				// A host that came back releases the latch, so a later outage gets its
+				// own automatic attempt instead of the session being limited to one.
+				if (status?.kind === 'connected') {
+					transaction(tx => {
+						this._autoConnected.set(undefined, tx);
+						this._connectionAttemptObserved.set(false, tx);
+						if (this._attempt.read(reader)?.kind === 'failed') {
+							this._attempt.set(undefined, tx);
+						}
+					});
+				}
+				if (!this._autoConnectPending.read(reader)) {
+					return;
+				}
+				this._logService.info(`[SessionRemoteConnection] auto-connect triggered for ${session?.providerId}`);
+				this._autoConnected.set(session, undefined);
+				this.connect();
+			})
+		);
 	}
 
 	setSession(session: ISession | undefined): void {
@@ -260,8 +284,12 @@ export class SessionRemoteConnection extends Disposable {
 				this._connectAttempted.set(session, tx);
 			}
 		});
-		if (connectionAttemptObserved || session.remoteConnectionStatus?.get().kind !== 'disconnected'
-			|| this._autoConnected.get() === session || this._attempt.get() !== undefined) {
+		if (
+			connectionAttemptObserved ||
+			session.remoteConnectionStatus?.get().kind !== 'disconnected' ||
+			this._autoConnected.get() === session ||
+			this._attempt.get() !== undefined
+		) {
 			return;
 		}
 		this._autoConnected.set(session, undefined);
@@ -304,31 +332,34 @@ export class SessionRemoteConnection extends Disposable {
 		const session = this._session.read(reader);
 		const status = session?.remoteConnectionStatus?.read(reader);
 		const attempt = this._attempt.read(reader);
-		return attempt?.kind === 'failed' && attempt.session === session && status?.kind === 'connecting'
-			? attempt.statusBefore
-			: status;
+		return attempt?.kind === 'failed' && attempt.session === session && status?.kind === 'connecting' ? attempt.statusBefore : status;
 	}
 
 	private _getConnectionLabels(provider: ISessionsProvider | undefined): IAgentHostConnectionLabels {
 		if (provider && isAgentHostProvider(provider) && provider.connectionLabels) {
 			return provider.connectionLabels;
 		}
-		const hostLabel = provider?.label ?? localize('sessionRemoteHost.unknown', "The remote host");
+		const hostLabel = provider?.label ?? localize('sessionRemoteHost.unknown', 'The remote host');
 		return {
-			unavailableTitle: localize('sessionRemoteHost.disconnectedTitle', "Cannot Connect to {0}", hostLabel),
-			unavailableDescription: localize('sessionRemoteHost.disconnected', "Cannot reach {0}.", hostLabel),
-			unavailable: localize('sessionRemoteHost.disconnected', "Cannot reach {0}.", hostLabel),
-			connectingTitle: localize('sessionRemoteHost.connectingTitle', "Connecting to {0}", hostLabel),
-			connectingDescription: localize('sessionRemoteHost.startingDescription', "Starting {0}.", hostLabel),
-			connecting: localize('sessionRemoteHost.waitingForConnection', "Waiting for agent host connection..."),
-			reconnecting: localize('sessionRemoteHost.reconnecting', "Reconnecting to {0}...", hostLabel),
-			reconnectingIn: seconds => localize('sessionRemoteHost.reconnectingIn', "Reconnecting to {0} in {1}s", hostLabel, seconds),
-			incompatibleTitle: localize('sessionRemoteHost.incompatibleTitle', "Cannot Connect to {0}", hostLabel),
-			incompatible: localize('sessionRemoteHost.incompatibleDescription', "{0} is incompatible with this version of Visual Studio Code.", hostLabel),
+			unavailableTitle: localize('sessionRemoteHost.disconnectedTitle', 'Cannot Connect to {0}', hostLabel),
+			unavailableDescription: localize('sessionRemoteHost.disconnected', 'Cannot reach {0}.', hostLabel),
+			unavailable: localize('sessionRemoteHost.disconnected', 'Cannot reach {0}.', hostLabel),
+			connectingTitle: localize('sessionRemoteHost.connectingTitle', 'Connecting to {0}', hostLabel),
+			connectingDescription: localize('sessionRemoteHost.startingDescription', 'Starting {0}.', hostLabel),
+			connecting: localize('sessionRemoteHost.waitingForConnection', 'Waiting for agent host connection...'),
+			reconnecting: localize('sessionRemoteHost.reconnecting', 'Reconnecting to {0}...', hostLabel),
+			reconnectingIn: seconds => localize('sessionRemoteHost.reconnectingIn', 'Reconnecting to {0} in {1}s', hostLabel, seconds),
+			incompatibleTitle: localize('sessionRemoteHost.incompatibleTitle', 'Cannot Connect to {0}', hostLabel),
+			incompatible: localize('sessionRemoteHost.incompatibleDescription', '{0} is incompatible with this version of Visual Studio Code.', hostLabel)
 		};
 	}
 
-	private _getRemoteHostConnectProgress(session: ISession, status: SessionRemoteConnectionStatus | undefined, labels: IAgentHostConnectionLabels, reader: IReader): string | undefined {
+	private _getRemoteHostConnectProgress(
+		session: ISession,
+		status: SessionRemoteConnectionStatus | undefined,
+		labels: IAgentHostConnectionLabels,
+		reader: IReader
+	): string | undefined {
 		const attempt = this._attempt.read(reader);
 		if (attempt?.kind !== 'active' || attempt.session !== session || status?.kind === 'connected') {
 			return undefined;
@@ -341,9 +372,7 @@ export class SessionRemoteConnection extends Disposable {
 		// in flight so the recovery action cannot flash back into view. A status
 		// that actually changed means the host reported something newer — a fresh
 		// failure, say — which wins over this placeholder.
-		const settling = status?.kind === 'connecting'
-			|| status?.kind === 'reconnecting'
-			|| isSameRemoteConnectionStatus(status, attempt.statusBefore);
+		const settling = status?.kind === 'connecting' || status?.kind === 'reconnecting' || isSameRemoteConnectionStatus(status, attempt.statusBefore);
 		return settling ? labels.connecting : undefined;
 	}
 
@@ -355,7 +384,7 @@ export class SessionRemoteConnection extends Disposable {
 
 		const status = this._getEffectiveStatus(reader);
 		const provider = this._sessionsProvidersService.getProvider(session.providerId, session.sessionId);
-		const hostLabel = provider?.label ?? localize('sessionRemoteHost.unknown', "The remote host");
+		const hostLabel = provider?.label ?? localize('sessionRemoteHost.unknown', 'The remote host');
 		const labels = this._getConnectionLabels(provider);
 		if (status?.kind === 'connected') {
 			return undefined;
@@ -363,25 +392,27 @@ export class SessionRemoteConnection extends Disposable {
 		if (status?.kind === 'incompatible') {
 			return {
 				title: labels.incompatibleTitle,
-				description: labels.incompatible,
+				description: labels.incompatible
 			};
 		}
 		const progressMessage = this._getRemoteHostConnectProgress(session, status, labels, reader);
 		const autoConnectPending = this._autoConnectPending.read(reader);
 		const canStartHost = !!provider && isAgentHostProvider(provider) && !!provider.connect;
-		const autoConnect = canStartHost && provider.autoConnect
-			? {
-				label: provider.autoConnect.label,
-				checked: provider.autoConnect.enabled.read(reader),
-				onChange: (checked: boolean) => provider.autoConnect!.setEnabled(checked),
-			}
-			: undefined;
+		const autoConnect =
+			canStartHost && provider.autoConnect
+				? {
+						label: provider.autoConnect.label,
+						checked: provider.autoConnect.enabled.read(reader),
+						onChange: (checked: boolean) => provider.autoConnect!.setEnabled(checked)
+					}
+				: undefined;
 		const attempt = this._attempt.read(reader);
-		const startedFromStoppedHost = autoConnectPending
-			|| (attempt?.kind === 'active'
-				&& attempt.session === session
-				&& attempt.statusBefore?.kind === 'disconnected'
-				&& attempt.statusBefore.reason === SessionRemoteConnectionFailureReason.HostNotRunning);
+		const startedFromStoppedHost =
+			autoConnectPending ||
+			(attempt?.kind === 'active' &&
+				attempt.session === session &&
+				attempt.statusBefore?.kind === 'disconnected' &&
+				attempt.statusBefore.reason === SessionRemoteConnectionFailureReason.HostNotRunning);
 		// Include externally started connects; reconnecting keeps its delayed countdown banner.
 		if (progressMessage || autoConnectPending || status?.kind === 'connecting') {
 			const showConnectionLog = provider && isAgentHostProvider(provider) ? provider.showConnectionLog : undefined;
@@ -391,11 +422,11 @@ export class SessionRemoteConnection extends Disposable {
 				progress: progressMessage ?? labels.connecting,
 				detail: showConnectionLog
 					? {
-						label: localize('sessionRemoteHost.showLog', "Show Log"),
-						run: () => showConnectionLog().catch(onUnexpectedError),
-					}
+							label: localize('sessionRemoteHost.showLog', 'Show Log'),
+							run: () => showConnectionLog().catch(onUnexpectedError)
+						}
 					: undefined,
-				autoConnect: startedFromStoppedHost ? autoConnect : undefined,
+				autoConnect: startedFromStoppedHost ? autoConnect : undefined
 			};
 		}
 		if (!status || status.kind !== 'disconnected') {
@@ -403,15 +434,16 @@ export class SessionRemoteConnection extends Disposable {
 		}
 		if (status.reason === SessionRemoteConnectionFailureReason.HostNotRunning) {
 			return {
-				title: localize('sessionRemoteHost.notRunningTitle', "Unable to Connect to {0}", hostLabel),
-				description: localize('sessionRemoteHost.notRunning', "{0} is not running.", hostLabel),
-				action: provider && isAgentHostProvider(provider) && provider.connect
-					? {
-						label: localize('sessionRemoteHost.start', "Start {0}", hostLabel),
-						run: () => this.connect(),
-					}
-					: undefined,
-				autoConnect,
+				title: localize('sessionRemoteHost.notRunningTitle', 'Unable to Connect to {0}', hostLabel),
+				description: localize('sessionRemoteHost.notRunning', '{0} is not running.', hostLabel),
+				action:
+					provider && isAgentHostProvider(provider) && provider.connect
+						? {
+								label: localize('sessionRemoteHost.start', 'Start {0}', hostLabel),
+								run: () => this.connect()
+							}
+						: undefined,
+				autoConnect
 			};
 		}
 		return {
@@ -422,10 +454,10 @@ export class SessionRemoteConnection extends Disposable {
 			// to start and so nothing to do automatically.
 			action: canStartHost
 				? {
-					label: this._connectActionLabel(session, reader),
-					run: () => this.connect(),
-				}
-				: undefined,
+						label: this._connectActionLabel(session, reader),
+						run: () => this.connect()
+					}
+				: undefined
 		};
 	}
 
@@ -437,7 +469,7 @@ export class SessionRemoteConnection extends Disposable {
 
 		const status = this._getEffectiveStatus(reader);
 		const provider = this._sessionsProvidersService.getProvider(session.providerId, session.sessionId);
-		const hostLabel = provider?.label ?? localize('sessionRemoteHost.unknown', "The remote host");
+		const hostLabel = provider?.label ?? localize('sessionRemoteHost.unknown', 'The remote host');
 		const labels = this._getConnectionLabels(provider);
 		const progressMessage = this._getRemoteHostConnectProgress(session, status, labels, reader);
 		// Mirror the recovery state: while an automatic start is pending the
@@ -445,7 +477,7 @@ export class SessionRemoteConnection extends Disposable {
 		if (progressMessage || this._autoConnectPending.read(reader) || status?.kind === 'connecting') {
 			return {
 				icon: Codicon.sync,
-				message: progressMessage ?? labels.connecting,
+				message: progressMessage ?? labels.connecting
 			};
 		}
 
@@ -458,7 +490,7 @@ export class SessionRemoteConnection extends Disposable {
 			// so this banner is the only place the incompatibility can be explained.
 			return {
 				icon: Codicon.debugDisconnect,
-				message: labels.incompatible,
+				message: labels.incompatible
 			};
 		}
 
@@ -466,31 +498,33 @@ export class SessionRemoteConnection extends Disposable {
 			const seconds = this._reconnectCountdownSeconds.read(reader);
 			return this._reconnectingBannerVisible.read(reader)
 				? {
-					icon: Codicon.sync,
-					message: seconds === undefined ? labels.reconnecting : labels.reconnectingIn(seconds),
-					// The banner is a live region, so the per-second countdown would
-					// otherwise queue an announcement every tick. Keep the spoken
-					// text stable and let only the visible text count down.
-					ariaLabel: labels.reconnecting,
-					action: seconds !== undefined && provider && isAgentHostProvider(provider) && provider.reconnectNow
-						? {
-							label: localize('sessionRemoteHost.tryNow', "Try Now"),
-							run: () => provider.reconnectNow?.(),
-						}
-						: undefined,
-				}
+						icon: Codicon.sync,
+						message: seconds === undefined ? labels.reconnecting : labels.reconnectingIn(seconds),
+						// The banner is a live region, so the per-second countdown would
+						// otherwise queue an announcement every tick. Keep the spoken
+						// text stable and let only the visible text count down.
+						ariaLabel: labels.reconnecting,
+						action:
+							seconds !== undefined && provider && isAgentHostProvider(provider) && provider.reconnectNow
+								? {
+										label: localize('sessionRemoteHost.tryNow', 'Try Now'),
+										run: () => provider.reconnectNow?.()
+									}
+								: undefined
+					}
 				: undefined;
 		}
 		if (status.reason === SessionRemoteConnectionFailureReason.HostNotRunning) {
 			return {
 				icon: Codicon.debugDisconnect,
-				message: localize('sessionRemoteHost.notRunning', "{0} is not running.", hostLabel),
-				action: provider && isAgentHostProvider(provider) && provider.connect
-					? {
-						label: localize('sessionRemoteHost.start', "Start {0}", hostLabel),
-						run: () => this.connect(),
-					}
-					: undefined,
+				message: localize('sessionRemoteHost.notRunning', '{0} is not running.', hostLabel),
+				action:
+					provider && isAgentHostProvider(provider) && provider.connect
+						? {
+								label: localize('sessionRemoteHost.start', 'Start {0}', hostLabel),
+								run: () => this.connect()
+							}
+						: undefined
 			};
 		}
 		return {
@@ -498,12 +532,13 @@ export class SessionRemoteConnection extends Disposable {
 			message: labels.unavailable,
 			// A dropped tunnel or a sleeping machine is usually transient, so a
 			// manual retry is worth offering even with nothing local to start.
-			action: provider && isAgentHostProvider(provider) && provider.connect
-				? {
-					label: this._connectActionLabel(session, reader),
-					run: () => this.connect(),
-				}
-				: undefined,
+			action:
+				provider && isAgentHostProvider(provider) && provider.connect
+					? {
+							label: this._connectActionLabel(session, reader),
+							run: () => this.connect()
+						}
+					: undefined
 		};
 	}
 
@@ -515,7 +550,7 @@ export class SessionRemoteConnection extends Disposable {
 	 */
 	private _connectActionLabel(session: ISession, reader: IReader): string {
 		return this._connectAttempted.read(reader) === session
-			? localize('sessionRemoteHost.retry', "Retry")
-			: localize('sessionRemoteHost.connect', "Connect");
+			? localize('sessionRemoteHost.retry', 'Retry')
+			: localize('sessionRemoteHost.connect', 'Connect');
 	}
 }

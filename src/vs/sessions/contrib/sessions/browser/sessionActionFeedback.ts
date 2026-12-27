@@ -22,7 +22,6 @@ import { IObservable, observableValue } from '../../../../base/common/observable
  * the confirmation short.
  */
 export class SessionActionFeedback extends Disposable {
-
 	/** How long the "Approved N sessions" message stays visible, in milliseconds. */
 	private static readonly WINDOW_MS = 3000;
 
@@ -30,10 +29,7 @@ export class SessionActionFeedback extends Disposable {
 	/** Number of sessions approved within the current window; `0` when idle. */
 	readonly approvedCount: IObservable<number> = this._approvedCount;
 
-	private readonly _resetScheduler = this._register(new RunOnceScheduler(
-		() => this._approvedCount.set(0, undefined),
-		SessionActionFeedback.WINDOW_MS,
-	));
+	private readonly _resetScheduler = this._register(new RunOnceScheduler(() => this._approvedCount.set(0, undefined), SessionActionFeedback.WINDOW_MS));
 
 	/** Report that a session's pending action was approved. Restarts the window. */
 	notifyApproved(): void {

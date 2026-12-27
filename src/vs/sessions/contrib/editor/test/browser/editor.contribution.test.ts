@@ -32,7 +32,11 @@ import { TestConfigurationService } from '../../../../../platform/configuration/
 import { ContextKeyExpression, ContextKeyValue, IContext, IContextKeyService } from '../../../../../platform/contextkey/common/contextkey.js';
 import { IInstantiationService, ServicesAccessor } from '../../../../../platform/instantiation/common/instantiation.js';
 import { TestInstantiationService } from '../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
-import { MockContextKeyService, MockKeybindingService, MockScopableContextKeyService } from '../../../../../platform/keybinding/test/common/mockKeybindingService.js';
+import {
+	MockContextKeyService,
+	MockKeybindingService,
+	MockScopableContextKeyService
+} from '../../../../../platform/keybinding/test/common/mockKeybindingService.js';
 import { IKeybindingService } from '../../../../../platform/keybinding/common/keybinding.js';
 import { USLayoutResolvedKeybinding } from '../../../../../platform/keybinding/common/usLayoutResolvedKeybinding.js';
 import { ILogService } from '../../../../../platform/log/common/log.js';
@@ -45,10 +49,23 @@ import { ITelemetryService } from '../../../../../platform/telemetry/common/tele
 import { TestExperimentTriggerTelemetryService } from '../../../../../platform/telemetry/test/common/experimentTriggerTestUtils.js';
 import { editorBackground } from '../../../../../platform/theme/common/colorRegistry.js';
 import { Extensions as ThemeServiceExtensions, IThemingRegistry } from '../../../../../platform/theme/common/themeService.js';
-import { EditorExtensions, EditorInputCapabilities, EditorsOrder, IEditorFactoryRegistry, ITextDiffEditorPane, IVisibleEditorPane } from '../../../../../workbench/common/editor.js';
+import {
+	EditorExtensions,
+	EditorInputCapabilities,
+	EditorsOrder,
+	IEditorFactoryRegistry,
+	ITextDiffEditorPane,
+	IVisibleEditorPane
+} from '../../../../../workbench/common/editor.js';
 import { EditorInput } from '../../../../../workbench/common/editor/editorInput.js';
 import { TAB_ACTIVE_BACKGROUND } from '../../../../../workbench/common/theme.js';
-import { IPartVisibilityChangeEvent, IWorkbenchLayoutService, LayoutSettings, ModernUIEditorTabStyle, Parts } from '../../../../../workbench/services/layout/browser/layoutService.js';
+import {
+	IPartVisibilityChangeEvent,
+	IWorkbenchLayoutService,
+	LayoutSettings,
+	ModernUIEditorTabStyle,
+	Parts
+} from '../../../../../workbench/services/layout/browser/layoutService.js';
 import { IAuxiliaryWindow, IAuxiliaryWindowService } from '../../../../../workbench/services/auxiliaryWindow/browser/auxiliaryWindowService.js';
 import { IViewsService } from '../../../../../workbench/services/views/common/viewsService.js';
 import { IEditorService } from '../../../../../workbench/services/editor/common/editorService.js';
@@ -76,16 +93,48 @@ import { SideBySideEditorInput } from '../../../../../workbench/common/editor/si
 import { IView } from '../../../../../workbench/common/views.js';
 import { IChangesViewService } from '../../../../../workbench/contrib/sessions/common/changesViewService.js';
 import { ChangesViewPane } from '../../../../../workbench/contrib/sessionChanges/browser/changesView.js';
-import { NEW_BROWSER_TAB_COMMAND_ID, NEW_CHANGES_TAB_COMMAND_ID, NEW_SEARCH_TAB_COMMAND_ID, NewBrowserTabAction, NewChangesTabAction, NewFileTabAction, NewSearchTabAction, OPEN_BROWSER_COMMAND_ID, OpenBrowserAction, registerSessionActivityBarTabEntries } from '../../browser/addTabActions.js';
+import {
+	NEW_BROWSER_TAB_COMMAND_ID,
+	NEW_CHANGES_TAB_COMMAND_ID,
+	NEW_SEARCH_TAB_COMMAND_ID,
+	NewBrowserTabAction,
+	NewChangesTabAction,
+	NewFileTabAction,
+	NewSearchTabAction,
+	OPEN_BROWSER_COMMAND_ID,
+	OpenBrowserAction,
+	registerSessionActivityBarTabEntries
+} from '../../browser/addTabActions.js';
 import { EmptyFileEditor, EmptyFileEditorFocusedContext, OPEN_FILE_IN_EMPTY_EDITOR_COMMAND_ID } from '../../browser/emptyFileEditor.js';
 import '../../browser/emptyFileEditor.contribution.js';
 import { EmptyFileEditorSearch, EmptyFileEditorSearchPickerFocusedContext } from '../../browser/emptyFileEditorSearch.js';
 import { EmptyFileEditorInput, EmptyFileEditorSerializer } from '../../../../../workbench/contrib/sessions/browser/emptyFileEditorInput.js';
-import { ActiveAuxiliaryContext, ActiveEditorContext, AuxiliaryBarVisibleContext, EditorTabsVisibleContext, IsAuxiliaryWindowContext, IsSessionsWindowContext, IsTopRightEditorGroupContext, MainEditorAreaVisibleContext } from '../../../../../workbench/common/contextkeys.js';
-import { createEditorParts, registerTestEditor, TestEnvironmentService, TestFileEditorInput, TestLayoutService, workbenchInstantiationService } from '../../../../../workbench/test/browser/workbenchTestServices.js';
+import {
+	ActiveAuxiliaryContext,
+	ActiveEditorContext,
+	AuxiliaryBarVisibleContext,
+	EditorTabsVisibleContext,
+	IsAuxiliaryWindowContext,
+	IsSessionsWindowContext,
+	IsTopRightEditorGroupContext,
+	MainEditorAreaVisibleContext
+} from '../../../../../workbench/common/contextkeys.js';
+import {
+	createEditorParts,
+	registerTestEditor,
+	TestEnvironmentService,
+	TestFileEditorInput,
+	TestLayoutService,
+	workbenchInstantiationService
+} from '../../../../../workbench/test/browser/workbenchTestServices.js';
 import { createFileStat } from '../../../../../workbench/test/common/workbenchTestServices.js';
 import { IsQuickChatSessionContext } from '../../../../../workbench/contrib/sessions/common/contextkeys.js';
-import { DesktopChangesTabAvailableContext, DesktopChangesTabMissingContext, DesktopFilesTabAvailableContext, DesktopFilesTabMissingContext } from '../../../../common/agentsWindowContextKeys.js';
+import {
+	DesktopChangesTabAvailableContext,
+	DesktopChangesTabMissingContext,
+	DesktopFilesTabAvailableContext,
+	DesktopFilesTabMissingContext
+} from '../../../../common/agentsWindowContextKeys.js';
 
 // Import editor contribution to trigger action registration.
 import { OpenModalEditorInEditorAction, SessionsTabStyleContribution } from '../../browser/editor.contribution.js';
@@ -93,7 +142,11 @@ import '../../../../../workbench/contrib/search/browser/searchQuickAccess.contri
 import '../../../../browser/media/workbench.css';
 import '../../../../../workbench/contrib/sessions/browser/parts/media/chatCompositeBar.css';
 import '../../../../browser/parts/media/editorPart.css';
-import { ITestSessionWithChat, stubSessionHostsFromSessionsService, withCreatedStatus } from '../../../../../workbench/contrib/sessions/test/browser/sessionHostTestUtils.js';
+import {
+	ITestSessionWithChat,
+	stubSessionHostsFromSessionsService,
+	withCreatedStatus
+} from '../../../../../workbench/contrib/sessions/test/browser/sessionHostTestUtils.js';
 import { SESSIONS_FILES_CONTAINER_ID } from '../../../../../workbench/contrib/files/common/files.js';
 
 /** The editor parts of a Files tab of the main window: no part other than the main part. */
@@ -107,17 +160,19 @@ function appendElement(parent: HTMLElement, className: string): HTMLElement {
 }
 
 function registerEmptyFileEditorActions() {
-	if (MenuRegistry.getMenuItems(AgentsWindowMenus.EmptyFileEditorActions).some(item => isIMenuItem(item) && item.command.id === NEW_UNTITLED_FILE_COMMAND_ID)) {
+	if (
+		MenuRegistry.getMenuItems(AgentsWindowMenus.EmptyFileEditorActions).some(item => isIMenuItem(item) && item.command.id === NEW_UNTITLED_FILE_COMMAND_ID)
+	) {
 		return Disposable.None;
 	}
 	return MenuRegistry.appendMenuItem(AgentsWindowMenus.EmptyFileEditorActions, {
 		command: {
 			id: NEW_UNTITLED_FILE_COMMAND_ID,
 			title: 'New File',
-			icon: Codicon.newFile,
+			icon: Codicon.newFile
 		},
 		group: 'navigation',
-		order: 1,
+		order: 1
 	});
 }
 
@@ -143,8 +198,12 @@ function getQuickPick(instantiationService: TestInstantiationService): IQuickPic
 
 class TestResourceEditorInput extends EditorInput {
 	override readonly typeId = 'test.sessions.resourceEditor';
-	constructor(private readonly _resource: URI) { super(); }
-	override get resource(): URI { return this._resource; }
+	constructor(private readonly _resource: URI) {
+		super();
+	}
+	override get resource(): URI {
+		return this._resource;
+	}
 }
 
 function hasResource(value: unknown): value is { resource: URI } {
@@ -168,30 +227,34 @@ suite('Sessions - Editor Contribution', () => {
 	test('shares the connected tab setting across Agents windows independently of Modern UI', async () => {
 		const configurationService = new TestConfigurationService({
 			[LayoutSettings.MODERN_UI]: false,
-			[LayoutSettings.MODERN_UI_EDITOR_TAB_STYLE]: ModernUIEditorTabStyle.Connected,
+			[LayoutSettings.MODERN_UI_EDITOR_TAB_STYLE]: ModernUIEditorTabStyle.Connected
 		});
 		store.add(configurationService.onDidChangeConfigurationEmitter);
 		const onDidAddContainer = store.add(new Emitter<{ container: HTMLElement; disposables: DisposableStore }>());
-		const layoutService = new class extends TestLayoutService {
+		const layoutService = new (class extends TestLayoutService {
 			override mainContainer = mainWindow.document.createElement('div');
 			override containers = [this.mainContainer];
 			override onDidAddContainer = onDidAddContainer.event;
 			layoutCount = 0;
-			override layout(): void { this.layoutCount++; }
-		}();
-		let auxiliaryLayouts = 0;
-		const auxiliaryWindowService = new class extends mock<IAuxiliaryWindowService>() {
-			override getWindow(): IAuxiliaryWindow {
-				return new class extends mock<IAuxiliaryWindow>() {
-					override layout(): void { auxiliaryLayouts++; }
-				}();
+			override layout(): void {
+				this.layoutCount++;
 			}
-		}();
+		})();
+		let auxiliaryLayouts = 0;
+		const auxiliaryWindowService = new (class extends mock<IAuxiliaryWindowService>() {
+			override getWindow(): IAuxiliaryWindow {
+				return new (class extends mock<IAuxiliaryWindow>() {
+					override layout(): void {
+						auxiliaryLayouts++;
+					}
+				})();
+			}
+		})();
 		const contribution = store.add(new SessionsTabStyleContribution(configurationService, layoutService, auxiliaryWindowService));
 		const state = () => ({
 			connected: layoutService.containers.map(container => container.classList.contains('modern-ui-connected-editor-tabs')),
 			modernUI: layoutService.containers.map(container => container.classList.contains('modern-ui')),
-			layouts: [layoutService.layoutCount, auxiliaryLayouts],
+			layouts: [layoutService.layoutCount, auxiliaryLayouts]
 		});
 		const update = async (key: string, value: boolean | ModernUIEditorTabStyle) => {
 			await configurationService.setUserConfiguration(key, value);
@@ -199,7 +262,7 @@ suite('Sessions - Editor Contribution', () => {
 				affectsConfiguration: setting => setting === key,
 				source: ConfigurationTarget.USER,
 				affectedKeys: new Set([key]),
-				change: { keys: [key], overrides: [] },
+				change: { keys: [key], overrides: [] }
 			});
 		};
 
@@ -216,14 +279,17 @@ suite('Sessions - Editor Contribution', () => {
 		const connected = state();
 		contribution.dispose();
 
-		assert.deepStrictEqual({ startup, auxiliaryStartup, pill, unrelatedSetting, connected, disposed: state() }, {
-			startup: { connected: [true], modernUI: [false], layouts: [0, 0] },
-			auxiliaryStartup: { connected: [true, true], modernUI: [false, false], layouts: [0, 0] },
-			pill: { connected: [false, false], modernUI: [false, false], layouts: [1, 1] },
-			unrelatedSetting: { connected: [false, false], modernUI: [false, false], layouts: [1, 1] },
-			connected: { connected: [true, true], modernUI: [false, false], layouts: [2, 2] },
-			disposed: { connected: [false, false], modernUI: [false, false], layouts: [2, 2] },
-		});
+		assert.deepStrictEqual(
+			{ startup, auxiliaryStartup, pill, unrelatedSetting, connected, disposed: state() },
+			{
+				startup: { connected: [true], modernUI: [false], layouts: [0, 0] },
+				auxiliaryStartup: { connected: [true, true], modernUI: [false, false], layouts: [0, 0] },
+				pill: { connected: [false, false], modernUI: [false, false], layouts: [1, 1] },
+				unrelatedSetting: { connected: [false, false], modernUI: [false, false], layouts: [1, 1] },
+				connected: { connected: [true, true], modernUI: [false, false], layouts: [2, 2] },
+				disposed: { connected: [false, false], modernUI: [false, false], layouts: [2, 2] }
+			}
+		);
 	});
 
 	test('registers legacy Modern UI tab color customizations', () => {
@@ -258,26 +324,31 @@ suite('Sessions - Editor Contribution', () => {
 			workbench.classList.add(theme);
 			for (const connected of [true, false]) {
 				workbench.classList.toggle('modern-ui-connected-editor-tabs', connected);
-				const horizontalSpacing = () => [row, ...buttons.map(button => button.closest<HTMLElement>('.editor-actions, .editor-layout-actions')!)].map(element => {
-					const style = mainWindow.getComputedStyle(element);
-					return [style.paddingLeft, style.paddingRight];
-				});
+				const horizontalSpacing = () =>
+					[row, ...buttons.map(button => button.closest<HTMLElement>('.editor-actions, .editor-layout-actions')!)].map(element => {
+						const style = mainWindow.getComputedStyle(element);
+						return [style.paddingLeft, style.paddingRight];
+					});
 				const defaultHorizontalSpacing = horizontalSpacing();
 				for (const compact of [true, false]) {
 					title.classList.toggle('compact-height', compact);
 					const rowBounds = row.getBoundingClientRect();
 					const contentHeight = (compact ? 28 : 32) - (connected ? 1 : 0);
 					const expectedCenter = rowBounds.top + contentHeight / 2;
-					assert.deepStrictEqual({
-						rowHeight: rowBounds.height,
-						buttonOffsets: buttons.map(button => {
-							const bounds = button.getBoundingClientRect();
-							return bounds.top + bounds.height / 2 - expectedCenter;
-						}),
-					}, {
-						rowHeight: contentHeight + (connected ? 1 : 0),
-						buttonOffsets: [0, 0],
-					}, `${theme}, connected: ${connected}, compact: ${compact}`);
+					assert.deepStrictEqual(
+						{
+							rowHeight: rowBounds.height,
+							buttonOffsets: buttons.map(button => {
+								const bounds = button.getBoundingClientRect();
+								return bounds.top + bounds.height / 2 - expectedCenter;
+							})
+						},
+						{
+							rowHeight: contentHeight + (connected ? 1 : 0),
+							buttonOffsets: [0, 0]
+						},
+						`${theme}, connected: ${connected}, compact: ${compact}`
+					);
 					const densitySpacing = [false, true, false].map(compactLayout => {
 						workbench.classList.toggle('modern-ui-compact', compactLayout);
 						return horizontalSpacing();
@@ -290,7 +361,10 @@ suite('Sessions - Editor Contribution', () => {
 	});
 
 	test('uses one connected group frame with or without docked details', () => {
-		const workbench = appendElement(mainWindow.document.body, 'monaco-workbench modern-ui-tabs modern-ui-connected-editor-tabs agent-sessions-workbench dock-detail-panel');
+		const workbench = appendElement(
+			mainWindow.document.body,
+			'monaco-workbench modern-ui-tabs modern-ui-connected-editor-tabs agent-sessions-workbench dock-detail-panel'
+		);
 		workbench.classList.add(AGENTS_SIDE_PANE_MULTIPLE_TABS_CLASS);
 		workbench.style.setProperty('--vscode-agentsPanel-border', '#888888');
 		workbench.style.setProperty('--vscode-editorGroupHeader-tabsBorder', '#445566');
@@ -308,7 +382,7 @@ suite('Sessions - Editor Contribution', () => {
 				outerBorder: mainWindow.getComputedStyle(editor).borderColor,
 				frameWidth: frame.borderWidth,
 				frameColor: frame.borderColor,
-				frameRadius: frame.borderRadius,
+				frameRadius: frame.borderRadius
 			};
 		};
 		const borders = [];
@@ -321,15 +395,18 @@ suite('Sessions - Editor Contribution', () => {
 			borders.push({ theme, docked, editorOnly: getBorders() });
 			workbench.classList.remove(theme);
 		}
-		assert.deepStrictEqual(borders, themes.map(theme => {
-			const expected = {
-				outerBorder: 'rgba(0, 0, 0, 0)',
-				frameWidth: '1px',
-				frameColor: theme.startsWith('hc-') ? 'rgb(136, 136, 136)' : 'rgb(68, 85, 102)',
-				frameRadius: '7px',
-			};
-			return { theme, docked: expected, editorOnly: expected };
-		}));
+		assert.deepStrictEqual(
+			borders,
+			themes.map(theme => {
+				const expected = {
+					outerBorder: 'rgba(0, 0, 0, 0)',
+					frameWidth: '1px',
+					frameColor: theme.startsWith('hc-') ? 'rgb(136, 136, 136)' : 'rgb(68, 85, 102)',
+					frameRadius: '7px'
+				};
+				return { theme, docked: expected, editorOnly: expected };
+			})
+		);
 	});
 
 	test('matches the chat separator with and without the theme border class', () => {
@@ -368,7 +445,7 @@ suite('Sessions - Editor Contribution', () => {
 				color: style.backgroundColor,
 				leftInset: style.left,
 				rightInset: style.right,
-				width: style.height,
+				width: style.height
 			};
 		};
 		const chatBarStyle = mainWindow.getComputedStyle(chatBar);
@@ -377,7 +454,7 @@ suite('Sessions - Editor Contribution', () => {
 			color: chatTabsRowStyle.borderBottomColor,
 			leftInset: chatBarStyle.paddingLeft,
 			rightInset: chatBarStyle.paddingRight,
-			width: chatTabsRowStyle.borderBottomWidth,
+			width: chatTabsRowStyle.borderBottomWidth
 		};
 		const expectedColor = mainWindow.getComputedStyle(expectedColorReference).color;
 		const withoutThemeBorderClass = getSidePanelSeparatorStyles();
@@ -392,53 +469,56 @@ suite('Sessions - Editor Contribution', () => {
 		const modalTitleStyle = mainWindow.getComputedStyle(modalTitle);
 		const modalSeparatorStyle = mainWindow.getComputedStyle(modalTabsAndActionsContainer, '::after');
 
-		assert.deepStrictEqual({
-			expectedColorIsTransparent: expectedColor === 'rgba(0, 0, 0, 0)',
-			withoutThemeBorderClass,
-			withThemeBorderClass,
-			chatSeparatorStyles,
-			highContrast,
-			highContrastChatColor,
-			hasDuplicateTitleSeparator: mainWindow.getComputedStyle(title, '::after').content !== 'none',
-			modal: {
-				borderColor: modalTitleStyle.getPropertyValue('--modern-ui-editor-tabs-border'),
-				leftInset: modalSeparatorStyle.left,
-				rightInset: modalSeparatorStyle.right,
+		assert.deepStrictEqual(
+			{
+				expectedColorIsTransparent: expectedColor === 'rgba(0, 0, 0, 0)',
+				withoutThemeBorderClass,
+				withThemeBorderClass,
+				chatSeparatorStyles,
+				highContrast,
+				highContrastChatColor,
+				hasDuplicateTitleSeparator: mainWindow.getComputedStyle(title, '::after').content !== 'none',
+				modal: {
+					borderColor: modalTitleStyle.getPropertyValue('--modern-ui-editor-tabs-border'),
+					leftInset: modalSeparatorStyle.left,
+					rightInset: modalSeparatorStyle.right
+				}
 			},
-		}, {
-			expectedColorIsTransparent: false,
-			withoutThemeBorderClass: {
-				color: expectedColor,
-				leftInset: '2px',
-				rightInset: '2px',
-				width: '1px',
-			},
-			withThemeBorderClass: {
-				color: expectedColor,
-				leftInset: '2px',
-				rightInset: '2px',
-				width: '1px',
-			},
-			chatSeparatorStyles: {
-				color: expectedColor,
-				leftInset: '2px',
-				rightInset: '2px',
-				width: '1px',
-			},
-			highContrast: {
-				color: 'rgb(255, 255, 255)',
-				leftInset: '2px',
-				rightInset: '2px',
-				width: '1px',
-			},
-			highContrastChatColor: 'rgb(255, 255, 255)',
-			hasDuplicateTitleSeparator: false,
-			modal: {
-				borderColor: 'transparent',
-				leftInset: '0px',
-				rightInset: '0px',
-			},
-		});
+			{
+				expectedColorIsTransparent: false,
+				withoutThemeBorderClass: {
+					color: expectedColor,
+					leftInset: '2px',
+					rightInset: '2px',
+					width: '1px'
+				},
+				withThemeBorderClass: {
+					color: expectedColor,
+					leftInset: '2px',
+					rightInset: '2px',
+					width: '1px'
+				},
+				chatSeparatorStyles: {
+					color: expectedColor,
+					leftInset: '2px',
+					rightInset: '2px',
+					width: '1px'
+				},
+				highContrast: {
+					color: 'rgb(255, 255, 255)',
+					leftInset: '2px',
+					rightInset: '2px',
+					width: '1px'
+				},
+				highContrastChatColor: 'rgb(255, 255, 255)',
+				hasDuplicateTitleSeparator: false,
+				modal: {
+					borderColor: 'transparent',
+					leftInset: '0px',
+					rightInset: '0px'
+				}
+			}
+		);
 	});
 
 	for (const connected of [false, true]) {
@@ -488,20 +568,24 @@ suite('Sessions - Editor Contribution', () => {
 						modalSeparator: hasSeparator(modalRow),
 						capBorder: mainWindow.getComputedStyle(fill).borderTop,
 						detailsTopBorder: detailsFrame.borderTopWidth,
-						detailsSideBorder: detailsFrame.borderLeftWidth,
+						detailsSideBorder: detailsFrame.borderLeftWidth
 					};
 				});
 
-				assert.deepStrictEqual(states, [false, true, false].map(compact => ({
-					separator: true,
-					pinnedSeparator: false,
-					unpinnedSeparator: true,
-					singleSeparator: true,
-					modalSeparator: true,
-					capBorder,
-					detailsTopBorder: '0px',
-					detailsSideBorder: compact ? '1px' : '0px',
-				})), theme);
+				assert.deepStrictEqual(
+					states,
+					[false, true, false].map(compact => ({
+						separator: true,
+						pinnedSeparator: false,
+						unpinnedSeparator: true,
+						singleSeparator: true,
+						modalSeparator: true,
+						capBorder,
+						detailsTopBorder: '0px',
+						detailsSideBorder: compact ? '1px' : '0px'
+					})),
+					theme
+				);
 				workbench.classList.remove(theme);
 			}
 		});
@@ -511,35 +595,40 @@ suite('Sessions - Editor Contribution', () => {
 		const activeGroup = {
 			count,
 			editors,
-			findEditors: (resource: URI) => editors.filter(editor => isEqual(editor.resource, resource)),
+			findEditors: (resource: URI) => editors.filter(editor => isEqual(editor.resource, resource))
 		} as Partial<IEditorGroup> as IEditorGroup;
-		instantiationService.stub(IEditorGroupsService, new class extends mock<IEditorGroupsService>() {
-			override get mainPart(): IEditorGroupsService['mainPart'] {
-				return { activeGroup } as IEditorGroupsService['mainPart'];
-			}
-		});
+		instantiationService.stub(
+			IEditorGroupsService,
+			new (class extends mock<IEditorGroupsService>() {
+				override get mainPart(): IEditorGroupsService['mainPart'] {
+					return { activeGroup } as IEditorGroupsService['mainPart'];
+				}
+			})()
+		);
 	}
 
 	const changesEditorResource = (sessionResource: URI) => sessionResource.with({ scheme: 'session-changes' });
 
 	function stubEditorVisibility(instantiationService: TestInstantiationService, visible: boolean): IWorkbenchLayoutService {
-		const layoutService = new class extends mock<IWorkbenchLayoutService>() {
+		const layoutService = new (class extends mock<IWorkbenchLayoutService>() {
 			override readonly onDidChangePartVisibility = Event.None;
 			override isVisible(part: Parts): boolean {
 				return part === Parts.EDITOR_PART && visible;
 			}
-		};
+		})();
 		instantiationService.stub(IWorkbenchLayoutService, layoutService);
 		return layoutService;
 	}
 
 	function createWorkspace(...workingDirectories: URI[]): ISessionWorkspace {
-		return createWorkspaceWithFolders(workingDirectories.map(workingDirectory => ({
-			root: workingDirectory,
-			workingDirectory,
-			name: workingDirectory.path,
-			description: undefined,
-		})));
+		return createWorkspaceWithFolders(
+			workingDirectories.map(workingDirectory => ({
+				root: workingDirectory,
+				workingDirectory,
+				name: workingDirectory.path,
+				description: undefined
+			}))
+		);
 	}
 
 	function createWorkspaceWithFolders(folders: ISessionWorkspace['folders']): ISessionWorkspace {
@@ -549,30 +638,42 @@ suite('Sessions - Editor Contribution', () => {
 			icon: Codicon.rootFolder,
 			folders,
 			requiresWorkspaceTrust: false,
-			isVirtualWorkspace: false,
+			isVirtualWorkspace: false
 		};
 	}
 
 	test('add tab actions use the icon of the tab they open', () => {
 		const instantiationService = store.add(new TestInstantiationService());
 		stubEditorVisibility(instantiationService, true);
-		instantiationService.stub(ISessionChangesService, new class extends mock<ISessionChangesService>() {
-			override readonly activeSessionUncommittedChangesCountObs = constObservable(0);
-			override getChangesEditorFileCount() { return this.activeSessionUncommittedChangesCountObs; }
-			override getSessionResource(): URI | undefined { return undefined; }
-			override getChatResource(): URI | undefined { return undefined; }
-		});
+		instantiationService.stub(
+			ISessionChangesService,
+			new (class extends mock<ISessionChangesService>() {
+				override readonly activeSessionUncommittedChangesCountObs = constObservable(0);
+				override getChangesEditorFileCount() {
+					return this.activeSessionUncommittedChangesCountObs;
+				}
+				override getSessionResource(): URI | undefined {
+					return undefined;
+				}
+				override getChatResource(): URI | undefined {
+					return undefined;
+				}
+			})()
+		);
 		const changesTab = store.add(instantiationService.createInstance(SessionChangesEditorInput, URI.parse('session-changes:/1')));
 		const filesTab = store.add(instantiationService.createInstance(EmptyFileEditorInput, undefined));
-		const iconId = (icon: unknown) => ThemeIcon.isThemeIcon(icon) ? icon.id : undefined;
+		const iconId = (icon: unknown) => (ThemeIcon.isThemeIcon(icon) ? icon.id : undefined);
 
-		assert.deepStrictEqual({
-			changes: iconId(new NewChangesTabAction().desc.icon),
-			files: iconId(new NewFileTabAction().desc.icon),
-		}, {
-			changes: iconId(changesTab.getIcon()),
-			files: iconId(filesTab.getIcon()),
-		});
+		assert.deepStrictEqual(
+			{
+				changes: iconId(new NewChangesTabAction().desc.icon),
+				files: iconId(new NewFileTabAction().desc.icon)
+			},
+			{
+				changes: iconId(changesTab.getIcon()),
+				files: iconId(filesTab.getIcon())
+			}
+		);
 	});
 
 	test('new file tab action opens pinned empty file editor', async () => {
@@ -582,44 +683,54 @@ suite('Sessions - Editor Contribution', () => {
 		const chatWorkspace = createWorkspace(URI.file('/repo/chat'));
 		stubEditorGroupCount(instantiationService, 7);
 		stubEditorVisibility(instantiationService, true);
-		instantiationService.stub(ISessionsService, new class extends mock<ISessionsService>() {
-			readonly activeSession = constObservable({
-				workspace: constObservable(sessionWorkspace),
-				activeChat: constObservable({
-					workspace: constObservable(chatWorkspace),
-				}),
-			} as ITestSessionWithChat);
-		});
+		instantiationService.stub(
+			ISessionsService,
+			new (class extends mock<ISessionsService>() {
+				readonly activeSession = constObservable({
+					workspace: constObservable(sessionWorkspace),
+					activeChat: constObservable({
+						workspace: constObservable(chatWorkspace)
+					})
+				} as ITestSessionWithChat);
+			})()
+		);
 		stubSessionHostsFromSessionsService(instantiationService);
 
-		instantiationService.set(IEditorService, new class extends mock<IEditorService>() {
-			override async openEditor(...args: unknown[]): Promise<undefined> {
-				const editor = args[0];
-				if (editor instanceof EditorInput) {
-					opened.push({ editor: store.add(editor), options: args[1] as IEditorOptions | undefined });
+		instantiationService.set(
+			IEditorService,
+			new (class extends mock<IEditorService>() {
+				override async openEditor(...args: unknown[]): Promise<undefined> {
+					const editor = args[0];
+					if (editor instanceof EditorInput) {
+						opened.push({ editor: store.add(editor), options: args[1] as IEditorOptions | undefined });
+					}
+					return undefined;
 				}
-				return undefined;
-			}
-		});
+			})()
+		);
 
 		stubNoChatWindow(instantiationService);
 		await new NewFileTabAction().run(instantiationService);
 
-		assert.deepStrictEqual(opened.map(({ editor, options }) => ({
-			isEmptyFileEditor: editor instanceof EmptyFileEditorInput,
-			resource: editor.resource?.toString(),
-			pinned: options?.pinned,
-			index: options?.index,
-			workspaceFolders: editor instanceof EmptyFileEditorInput
-				? editor.workspace?.folders.map(folder => folder.workingDirectory.toString())
-				: undefined,
-		})), [{
-			isEmptyFileEditor: true,
-			resource: undefined,
-			pinned: true,
-			index: 7,
-			workspaceFolders: [URI.file('/repo/chat').toString()],
-		}]);
+		assert.deepStrictEqual(
+			opened.map(({ editor, options }) => ({
+				isEmptyFileEditor: editor instanceof EmptyFileEditorInput,
+				resource: editor.resource?.toString(),
+				pinned: options?.pinned,
+				index: options?.index,
+				workspaceFolders:
+					editor instanceof EmptyFileEditorInput ? editor.workspace?.folders.map(folder => folder.workingDirectory.toString()) : undefined
+			})),
+			[
+				{
+					isEmptyFileEditor: true,
+					resource: undefined,
+					pinned: true,
+					index: 7,
+					workspaceFolders: [URI.file('/repo/chat').toString()]
+				}
+			]
+		);
 	});
 
 	test('empty file editor opens an untitled file on double-click in empty space by default', () => {
@@ -627,15 +738,23 @@ suite('Sessions - Editor Contribution', () => {
 		store.add(registerEmptyFileEditorActions());
 		instantiationService.stub(IMenuService, store.add(instantiationService.createInstance(MenuService)));
 		const commands: string[] = [];
-		instantiationService.stub(ICommandService, new class extends mock<ICommandService>() {
-			override executeCommand<T>(id: string): Promise<T | undefined> {
-				commands.push(id);
-				return Promise.resolve(undefined);
-			}
-		});
-		const editor = store.add(instantiationService.createInstance(EmptyFileEditor, new class extends mock<IEditorGroup>() {
-			override windowId = mainWindow.vscodeWindowId;
-		}()));
+		instantiationService.stub(
+			ICommandService,
+			new (class extends mock<ICommandService>() {
+				override executeCommand<T>(id: string): Promise<T | undefined> {
+					commands.push(id);
+					return Promise.resolve(undefined);
+				}
+			})()
+		);
+		const editor = store.add(
+			instantiationService.createInstance(
+				EmptyFileEditor,
+				new (class extends mock<IEditorGroup>() {
+					override windowId = mainWindow.vscodeWindowId;
+				})()
+			)
+		);
 		const container = appendElement(mainWindow.document.body, 'empty-file-editor-test');
 		store.add({ dispose: () => container.remove() });
 		editor.create(container);
@@ -644,46 +763,61 @@ suite('Sessions - Editor Contribution', () => {
 			return commands.splice(0);
 		};
 
-		assert.deepStrictEqual({
-			emptySpace: doubleClick('.empty-file-editor'),
-			searchInput: doubleClick('.empty-file-editor-search input'),
-			actionLabel: doubleClick('.sessions-add-tab-watermark-label'),
-			actions: doubleClick('.empty-file-editor-actions'),
-		}, {
-			emptySpace: ['workbench.action.files.newUntitledFile'],
-			searchInput: [],
-			actionLabel: [],
-			actions: [],
-		});
+		assert.deepStrictEqual(
+			{
+				emptySpace: doubleClick('.empty-file-editor'),
+				searchInput: doubleClick('.empty-file-editor-search input'),
+				actionLabel: doubleClick('.sessions-add-tab-watermark-label'),
+				actions: doubleClick('.empty-file-editor-actions')
+			},
+			{
+				emptySpace: ['workbench.action.files.newUntitledFile'],
+				searchInput: [],
+				actionLabel: [],
+				actions: []
+			}
+		);
 	});
 
 	test('empty file editor shows search and action rows by default without repeated copy or experiment triggers', () => {
 		const instantiationService = workbenchInstantiationService(undefined, store);
 		store.add(registerEmptyFileEditorActions());
-		instantiationService.stub(IContextKeyService, new class extends MockContextKeyService {
-			override contextMatchesRules(): boolean {
-				return true;
-			}
-		});
+		instantiationService.stub(
+			IContextKeyService,
+			new (class extends MockContextKeyService {
+				override contextMatchesRules(): boolean {
+					return true;
+				}
+			})()
+		);
 		const telemetryService = new TestExperimentTriggerTelemetryService();
 		instantiationService.stub(ITelemetryService, telemetryService);
 		const commands: { id: string; args: unknown[] }[] = [];
-		instantiationService.stub(ICommandService, new class extends mock<ICommandService>() {
-			override executeCommand<T>(id: string, ...args: unknown[]): Promise<T | undefined> {
-				commands.push({ id, args });
-				return Promise.resolve(undefined);
-			}
-		});
+		instantiationService.stub(
+			ICommandService,
+			new (class extends mock<ICommandService>() {
+				override executeCommand<T>(id: string, ...args: unknown[]): Promise<T | undefined> {
+					commands.push({ id, args });
+					return Promise.resolve(undefined);
+				}
+			})()
+		);
 		instantiationService.stub(IMenuService, store.add(instantiationService.createInstance(MenuService)));
-		const editor = store.add(instantiationService.createInstance(EmptyFileEditor, new class extends mock<IEditorGroup>() {
-			override windowId = mainWindow.vscodeWindowId;
-		}()));
+		const editor = store.add(
+			instantiationService.createInstance(
+				EmptyFileEditor,
+				new (class extends mock<IEditorGroup>() {
+					override windowId = mainWindow.vscodeWindowId;
+				})()
+			)
+		);
 		const container = appendElement(mainWindow.document.body, 'empty-file-editor-test');
 		store.add({ dispose: () => container.remove() });
 
 		editor.create(container);
 		const buttons = Array.from(container.querySelectorAll<HTMLAnchorElement>('.empty-file-editor-actions .sessions-add-tab-watermark-entry'));
-		container.style.cssText = 'height: 400px; width: 400px; --vscode-spacing-size160: 16px; --vscode-spacing-size240: 24px; --vscode-spacing-size280: 28px;';
+		container.style.cssText =
+			'height: 400px; width: 400px; --vscode-spacing-size160: 16px; --vscode-spacing-size240: 24px; --vscode-spacing-size280: 28px;';
 		editor.layout(new Dimension(400, 400));
 		const panel = container.querySelector<HTMLElement>('.empty-file-editor');
 		const search = container.querySelector<HTMLElement>('.empty-file-editor-search');
@@ -692,52 +826,60 @@ suite('Sessions - Editor Contribution', () => {
 		const firstButtonTop = buttons[0].getBoundingClientRect().top;
 		buttons.forEach(button => button.click());
 
-		assert.deepStrictEqual({
-			search: {
-				placeholder: container.querySelector<HTMLInputElement>('input')?.placeholder,
-				ariaLabel: container.querySelector('input')?.getAttribute('aria-label'),
+		assert.deepStrictEqual(
+			{
+				search: {
+					placeholder: container.querySelector<HTMLInputElement>('input')?.placeholder,
+					ariaLabel: container.querySelector('input')?.getAttribute('aria-label')
+				},
+				content: Array.from(container.querySelector('.empty-file-editor-content')?.children ?? []).map(element => element.className),
+				description: container.querySelector('.sessions-empty-state-description')?.textContent,
+				layout: {
+					firstButtonAligned: Math.abs(firstButtonTop - (panelBounds.top + panelBounds.bottom) / 2 + 42) < 1,
+					searchAboveButtons: search.getBoundingClientRect().bottom < firstButtonTop
+				},
+				buttons: buttons.map(button => ({
+					text: button.textContent,
+					ariaLabel: button.getAttribute('aria-label'),
+					role: button.getAttribute('role'),
+					icon: button.querySelector('.sessions-add-tab-watermark-icon')?.getAttribute('aria-hidden')
+				})),
+				commands: commands.map(({ id, args }) => ({ id, editorContext: args[0] === editor })),
+				triggers: telemetryService.triggers
 			},
-			content: Array.from(container.querySelector('.empty-file-editor-content')?.children ?? []).map(element => element.className),
-			description: container.querySelector('.sessions-empty-state-description')?.textContent,
-			layout: {
-				firstButtonAligned: Math.abs(firstButtonTop - (panelBounds.top + panelBounds.bottom) / 2 + 42) < 1,
-				searchAboveButtons: search.getBoundingClientRect().bottom < firstButtonTop,
-			},
-			buttons: buttons.map(button => ({
-				text: button.textContent,
-				ariaLabel: button.getAttribute('aria-label'),
-				role: button.getAttribute('role'),
-				icon: button.querySelector('.sessions-add-tab-watermark-icon')?.getAttribute('aria-hidden'),
-			})),
-			commands: commands.map(({ id, args }) => ({ id, editorContext: args[0] === editor })),
-			triggers: telemetryService.triggers,
-		}, {
-			search: {
-				placeholder: 'Search files by name',
-				ariaLabel: 'Search files in the session workspace',
-			},
-			content: ['empty-file-editor-search', 'empty-file-editor-actions sessions-watermark-actions'],
-			description: undefined,
-			layout: { firstButtonAligned: true, searchAboveButtons: true },
-			buttons: [
-				{ text: 'Open File...', ariaLabel: 'Open File...', role: 'button', icon: 'true' },
-				{ text: 'New File', ariaLabel: 'New File', role: 'button', icon: 'true' },
-			],
-			commands: [
-				{ id: OPEN_FILE_IN_EMPTY_EDITOR_COMMAND_ID, editorContext: true },
-				{ id: 'workbench.action.files.newUntitledFile', editorContext: true },
-			],
-			triggers: [],
-		});
+			{
+				search: {
+					placeholder: 'Search files by name',
+					ariaLabel: 'Search files in the session workspace'
+				},
+				content: ['empty-file-editor-search', 'empty-file-editor-actions sessions-watermark-actions'],
+				description: undefined,
+				layout: { firstButtonAligned: true, searchAboveButtons: true },
+				buttons: [
+					{ text: 'Open File...', ariaLabel: 'Open File...', role: 'button', icon: 'true' },
+					{ text: 'New File', ariaLabel: 'New File', role: 'button', icon: 'true' }
+				],
+				commands: [
+					{ id: OPEN_FILE_IN_EMPTY_EDITOR_COMMAND_ID, editorContext: true },
+					{ id: 'workbench.action.files.newUntitledFile', editorContext: true }
+				],
+				triggers: []
+			}
+		);
 	});
 
 	test('empty file editor focuses its container without opening the file picker', () => {
 		const instantiationService = workbenchInstantiationService(undefined, store);
 		store.add(registerEmptyFileEditorActions());
 		instantiationService.stub(IMenuService, store.add(instantiationService.createInstance(MenuService)));
-		const editor = store.add(instantiationService.createInstance(EmptyFileEditor, new class extends mock<IEditorGroup>() {
-			override windowId = mainWindow.vscodeWindowId;
-		}()));
+		const editor = store.add(
+			instantiationService.createInstance(
+				EmptyFileEditor,
+				new (class extends mock<IEditorGroup>() {
+					override windowId = mainWindow.vscodeWindowId;
+				})()
+			)
+		);
 		const container = appendElement(mainWindow.document.body, 'empty-file-editor-focus-test');
 		// Focusing scrolls the document to the element; restore it so later tests measure unscrolled bounds.
 		store.add({ dispose: () => mainWindow.scrollTo(0, 0) });
@@ -748,37 +890,58 @@ suite('Sessions - Editor Contribution', () => {
 		editor.focus();
 
 		const editorContainer = container.querySelector('.empty-file-editor');
-		assert.deepStrictEqual({
-			role: editorContainer?.getAttribute('role'),
-			ariaLabel: editorContainer?.getAttribute('aria-label'),
-			containerFocused: mainWindow.document.activeElement === editorContainer,
-			pickerOpen: !!instantiationService.get(IQuickInputService).currentQuickInput,
-		}, {
-			role: 'group',
-			ariaLabel: 'Files editor',
-			containerFocused: true,
-			pickerOpen: false,
-		});
+		assert.deepStrictEqual(
+			{
+				role: editorContainer?.getAttribute('role'),
+				ariaLabel: editorContainer?.getAttribute('aria-label'),
+				containerFocused: mainWindow.document.activeElement === editorContainer,
+				pickerOpen: !!instantiationService.get(IQuickInputService).currentQuickInput
+			},
+			{
+				role: 'group',
+				ariaLabel: 'Files editor',
+				containerFocused: true,
+				pickerOpen: false
+			}
+		);
 	});
 
 	test('empty file editor updates shortcut hints and accessible names when keybindings change', () => {
 		const instantiationService = workbenchInstantiationService(undefined, store);
 		store.add(registerEmptyFileEditorActions());
-		instantiationService.stub(IContextKeyService, new class extends MockContextKeyService {
-			override contextMatchesRules(): boolean { return true; }
-		});
+		instantiationService.stub(
+			IContextKeyService,
+			new (class extends MockContextKeyService {
+				override contextMatchesRules(): boolean {
+					return true;
+				}
+			})()
+		);
 		const onDidUpdateKeybindings = store.add(new Emitter<void>());
-		let keybinding: ResolvedKeybinding | undefined = USLayoutResolvedKeybinding.resolveKeybinding(decodeKeybinding(KeyMod.CtrlCmd | KeyCode.KeyP, OS)!, OS)[0];
-		instantiationService.stub(IKeybindingService, new class extends MockKeybindingService {
-			override get onDidUpdateKeybindings() { return onDidUpdateKeybindings.event; }
-			override lookupKeybinding(id: string) {
-				return id === OPEN_FILE_IN_EMPTY_EDITOR_COMMAND_ID ? keybinding : undefined;
-			}
-		});
+		let keybinding: ResolvedKeybinding | undefined = USLayoutResolvedKeybinding.resolveKeybinding(
+			decodeKeybinding(KeyMod.CtrlCmd | KeyCode.KeyP, OS)!,
+			OS
+		)[0];
+		instantiationService.stub(
+			IKeybindingService,
+			new (class extends MockKeybindingService {
+				override get onDidUpdateKeybindings() {
+					return onDidUpdateKeybindings.event;
+				}
+				override lookupKeybinding(id: string) {
+					return id === OPEN_FILE_IN_EMPTY_EDITOR_COMMAND_ID ? keybinding : undefined;
+				}
+			})()
+		);
 		instantiationService.stub(IMenuService, store.add(instantiationService.createInstance(MenuService)));
-		const editor = store.add(instantiationService.createInstance(EmptyFileEditor, new class extends mock<IEditorGroup>() {
-			override windowId = mainWindow.vscodeWindowId;
-		}()));
+		const editor = store.add(
+			instantiationService.createInstance(
+				EmptyFileEditor,
+				new (class extends mock<IEditorGroup>() {
+					override windowId = mainWindow.vscodeWindowId;
+				})()
+			)
+		);
 		const container = appendElement(mainWindow.document.body, 'empty-file-editor-test');
 		store.add(toDisposable(() => container.remove()));
 		editor.create(container);
@@ -796,19 +959,22 @@ suite('Sessions - Editor Contribution', () => {
 		const removed = { label: row?.getAttribute('aria-label'), trailing: row?.lastElementChild?.className };
 		keybinding = updatedKeybinding;
 		onDidUpdateKeybindings.fire();
-		assert.deepStrictEqual({
-			before,
-			after,
-			hintHidden,
-			removed,
-			restored: { label: row?.getAttribute('aria-label'), hints: row?.querySelectorAll('.sessions-add-tab-watermark-keybinding').length },
-		}, {
-			before: beforeExpected,
-			after: afterExpected,
-			hintHidden: false,
-			removed: { label: 'Open File...', trailing: 'sessions-add-tab-watermark-label' },
-			restored: { label: afterExpected, hints: 1 },
-		});
+		assert.deepStrictEqual(
+			{
+				before,
+				after,
+				hintHidden,
+				removed,
+				restored: { label: row?.getAttribute('aria-label'), hints: row?.querySelectorAll('.sessions-add-tab-watermark-keybinding').length }
+			},
+			{
+				before: beforeExpected,
+				after: afterExpected,
+				hintHidden: false,
+				removed: { label: 'Open File...', trailing: 'sessions-add-tab-watermark-label' },
+				restored: { label: afterExpected, hints: 1 }
+			}
+		);
 	});
 
 	test('empty file editor Open File command searches its own session workspace', async () => {
@@ -816,17 +982,25 @@ suite('Sessions - Editor Contribution', () => {
 		instantiationService.stub(IMenuService, store.add(instantiationService.createInstance(MenuService)));
 		const queries: IFileQuery[] = [];
 		const onDidSearch = store.add(new Emitter<void>());
-		instantiationService.stub(ISearchService, new class extends mock<ISearchService>() {
-			override async fileSearch(query: IFileQuery): Promise<ISearchComplete> {
-				queries.push(query);
-				onDidSearch.fire();
-				return { results: [], messages: [], limitHit: false };
-			}
-			override async clearCache(): Promise<void> { }
-		});
-		const editor = store.add(instantiationService.createInstance(EmptyFileEditor, new class extends mock<IEditorGroup>() {
-			override windowId = mainWindow.vscodeWindowId;
-		}()));
+		instantiationService.stub(
+			ISearchService,
+			new (class extends mock<ISearchService>() {
+				override async fileSearch(query: IFileQuery): Promise<ISearchComplete> {
+					queries.push(query);
+					onDidSearch.fire();
+					return { results: [], messages: [], limitHit: false };
+				}
+				override async clearCache(): Promise<void> {}
+			})()
+		);
+		const editor = store.add(
+			instantiationService.createInstance(
+				EmptyFileEditor,
+				new (class extends mock<IEditorGroup>() {
+					override windowId = mainWindow.vscodeWindowId;
+				})()
+			)
+		);
 		const container = appendElement(mainWindow.document.body, 'empty-file-editor-test');
 		store.add(toDisposable(() => container.remove()));
 		editor.create(container);
@@ -845,68 +1019,83 @@ suite('Sessions - Editor Contribution', () => {
 		picker.value = '';
 		const staysOpenWhenCleared = instantiationService.get(IQuickInputService).currentQuickInput === picker;
 		input.setWorkspace(createWorkspace(URI.file('/repo/other-session')));
-		assert.deepStrictEqual({
-			initialValue,
-			folders: queries[0].folderQueries.map(folder => folder.folder.toString()),
-			staysOpenWhenCleared,
-			closedOnWorkspaceChange: !instantiationService.get(IQuickInputService).currentQuickInput,
-		}, {
-			initialValue: '',
-			folders: [URI.file('/repo/session').toString()],
-			staysOpenWhenCleared: true,
-			closedOnWorkspaceChange: true,
-		});
+		assert.deepStrictEqual(
+			{
+				initialValue,
+				folders: queries[0].folderQueries.map(folder => folder.folder.toString()),
+				staysOpenWhenCleared,
+				closedOnWorkspaceChange: !instantiationService.get(IQuickInputService).currentQuickInput
+			},
+			{
+				initialValue: '',
+				folders: [URI.file('/repo/session').toString()],
+				staysOpenWhenCleared: true,
+				closedOnWorkspaceChange: true
+			}
+		);
 	});
 
 	test('empty file editor always offers Open File and scopes its shortcut to editor focus', () => {
 		const ctrlCmdP = decodeKeybinding(KeyMod.CtrlCmd | KeyCode.KeyP, OS)!.getHashCode();
-		const rule = KeybindingsRegistry.getDefaultKeybindings()
-			.find(item => item.command === OPEN_FILE_IN_EMPTY_EDITOR_COMMAND_ID && item.keybinding?.getHashCode() === ctrlCmdP);
-		const menuItem = MenuRegistry.getMenuItems(AgentsWindowMenus.EmptyFileEditorActions)
-			.find(item => isIMenuItem(item) && item.command.id === OPEN_FILE_IN_EMPTY_EDITOR_COMMAND_ID);
+		const rule = KeybindingsRegistry.getDefaultKeybindings().find(
+			item => item.command === OPEN_FILE_IN_EMPTY_EDITOR_COMMAND_ID && item.keybinding?.getHashCode() === ctrlCmdP
+		);
+		const menuItem = MenuRegistry.getMenuItems(AgentsWindowMenus.EmptyFileEditorActions).find(
+			item => isIMenuItem(item) && item.command.id === OPEN_FILE_IN_EMPTY_EDITOR_COMMAND_ID
+		);
 		assert.ok(menuItem && isIMenuItem(menuItem));
 		const states = [true, false, undefined].map(focused => {
 			const values: Record<string, boolean | undefined> = {
-				[EmptyFileEditorFocusedContext.key]: focused,
+				[EmptyFileEditorFocusedContext.key]: focused
 			};
 			const context = { getValue: <T>(key: string) => values[key] as T | undefined };
 			return {
 				focused,
 				shortcutEnabled: rule?.when?.evaluate(context),
 				menuVisible: menuItem.when?.evaluate(context) ?? true,
-				actionEnabled: menuItem.command.precondition?.evaluate(context) ?? true,
+				actionEnabled: menuItem.command.precondition?.evaluate(context) ?? true
 			};
 		});
-		assert.deepStrictEqual({
-			registered: !!rule,
-			states,
-		}, {
-			registered: true,
-			states: [true, false, undefined].map(focused => ({
-				focused,
-				shortcutEnabled: focused === true,
-				menuVisible: true,
-				actionEnabled: true,
-			})),
-		});
+		assert.deepStrictEqual(
+			{
+				registered: !!rule,
+				states
+			},
+			{
+				registered: true,
+				states: [true, false, undefined].map(focused => ({
+					focused,
+					shortcutEnabled: focused === true,
+					menuVisible: true,
+					actionEnabled: true
+				}))
+			}
+		);
 	});
 
 	test('empty file editor search picker keeps Cmd+N on New File', () => {
 		const ctrlCmdN = decodeKeybinding(KeyMod.CtrlCmd | KeyCode.KeyN, OS)!.getHashCode();
-		const rule = KeybindingsRegistry.getDefaultKeybindings()
-			.find(item => item.command === 'workbench.action.files.newUntitledFile' && item.keybinding?.getHashCode() === ctrlCmdN && item.weight1 > KeybindingWeight.SessionsContrib);
+		const rule = KeybindingsRegistry.getDefaultKeybindings().find(
+			item =>
+				item.command === 'workbench.action.files.newUntitledFile' &&
+				item.keybinding?.getHashCode() === ctrlCmdN &&
+				item.weight1 > KeybindingWeight.SessionsContrib
+		);
 		const evaluate = (values: Record<string, boolean>) => rule?.when?.evaluate({ getValue: <T>(key: string) => values[key] as T | undefined }) ?? true;
 
-		assert.deepStrictEqual({
-			// Outweighs the Agents Window New Session binding, which also matches outside the editor area.
-			registered: !!rule,
-			pickerFocused: evaluate({ [EmptyFileEditorSearchPickerFocusedContext.key]: true }),
-			elsewhere: evaluate({}),
-		}, {
-			registered: true,
-			pickerFocused: true,
-			elsewhere: false,
-		});
+		assert.deepStrictEqual(
+			{
+				// Outweighs the Agents Window New Session binding, which also matches outside the editor area.
+				registered: !!rule,
+				pickerFocused: evaluate({ [EmptyFileEditorSearchPickerFocusedContext.key]: true }),
+				elsewhere: evaluate({})
+			},
+			{
+				registered: true,
+				pickerFocused: true,
+				elsewhere: false
+			}
+		);
 	});
 
 	test('empty file editor search shows and opens matching files', async () => {
@@ -916,44 +1105,54 @@ suite('Sessions - Editor Contribution', () => {
 		const opened: { resource: URI; preserveFocus: boolean | undefined; pinned: boolean | undefined }[] = [];
 		const onDidClearCache = store.add(new Emitter<void>());
 		const onDidOpen = store.add(new Emitter<void>());
-		instantiationService.stub(ISearchService, new class extends mock<ISearchService>() {
-			override async fileSearch(query: IFileQuery): Promise<ISearchComplete> {
-				queries.push(query);
-				return {
-					results: query.filePattern?.startsWith('#') ? [
-						{ resource: URI.file('/repo/.worktrees/session/src/#app.ts') },
-					] : [
-						{ resource: URI.file('/repo/.worktrees/session/src/app.ts') },
-						{ resource: URI.file('/repo/.worktrees/session/test/app.test.ts') },
-					],
-					messages: [],
-					limitHit: false,
-				};
-			}
-			override clearCache(cacheKey: string): Promise<void> {
-				clearedCacheKeys.push(cacheKey);
-				onDidClearCache.fire();
-				return Promise.resolve();
-			}
-		});
-		instantiationService.stub(IEditorService, new class extends mock<IEditorService>() {
-			override async openEditor(...args: unknown[]): Promise<undefined> {
-				const editor = args[0];
-				if (hasResource(editor)) {
-					const options = Reflect.get(editor, 'options') as IEditorOptions | undefined;
-					opened.push({ resource: editor.resource, preserveFocus: options?.preserveFocus, pinned: options?.pinned });
-					onDidOpen.fire();
+		instantiationService.stub(
+			ISearchService,
+			new (class extends mock<ISearchService>() {
+				override async fileSearch(query: IFileQuery): Promise<ISearchComplete> {
+					queries.push(query);
+					return {
+						results: query.filePattern?.startsWith('#')
+							? [{ resource: URI.file('/repo/.worktrees/session/src/#app.ts') }]
+							: [
+									{ resource: URI.file('/repo/.worktrees/session/src/app.ts') },
+									{ resource: URI.file('/repo/.worktrees/session/test/app.test.ts') }
+								],
+						messages: [],
+						limitHit: false
+					};
 				}
-				return undefined;
-			}
-		});
+				override clearCache(cacheKey: string): Promise<void> {
+					clearedCacheKeys.push(cacheKey);
+					onDidClearCache.fire();
+					return Promise.resolve();
+				}
+			})()
+		);
+		instantiationService.stub(
+			IEditorService,
+			new (class extends mock<IEditorService>() {
+				override async openEditor(...args: unknown[]): Promise<undefined> {
+					const editor = args[0];
+					if (hasResource(editor)) {
+						const options = Reflect.get(editor, 'options') as IEditorOptions | undefined;
+						opened.push({ resource: editor.resource, preserveFocus: options?.preserveFocus, pinned: options?.pinned });
+						onDidOpen.fire();
+					}
+					return undefined;
+				}
+			})()
+		);
 		const search = createFileSearch(instantiationService);
-		search.setWorkspace(createWorkspaceWithFolders([{
-			root: URI.file('/repo'),
-			workingDirectory: URI.file('/repo/.worktrees/session'),
-			name: 'session',
-			description: undefined,
-		}]));
+		search.setWorkspace(
+			createWorkspaceWithFolders([
+				{
+					root: URI.file('/repo'),
+					workingDirectory: URI.file('/repo/.worktrees/session'),
+					name: 'session',
+					description: undefined
+				}
+			])
+		);
 
 		search.show();
 		const onDidShowResults = getQuickPick(instantiationService).onDidChangeActive;
@@ -968,8 +1167,7 @@ suite('Sessions - Editor Contribution', () => {
 		pickerTextInput.dispatchEvent(new mainWindow.Event('input', { bubbles: true }));
 		pickerTextInput.setRangeText('p', pickerTextInput.selectionStart ?? 0, pickerTextInput.selectionEnd ?? 0, 'end');
 		pickerTextInput.dispatchEvent(new mainWindow.Event('input', { bubbles: true }));
-		await waitForCondition(onDidShowResults, () => queries.length >= 1
-			&& picker.querySelectorAll('.quick-input-list .monaco-list-row').length === 2);
+		await waitForCondition(onDidShowResults, () => queries.length >= 1 && picker.querySelectorAll('.quick-input-list .monaco-list-row').length === 2);
 		const valueAfterPickerOpened = pickerTextInput.value;
 
 		const rows = Array.from(picker?.querySelectorAll<HTMLElement>('.quick-input-list .monaco-list-row') ?? []);
@@ -981,78 +1179,86 @@ suite('Sessions - Editor Contribution', () => {
 		const backgroundAcceptState = {
 			pickerVisible: picker?.style.display !== 'none',
 			preserveFocus: opened[0].preserveFocus,
-			pinned: opened[0].pinned,
+			pinned: opened[0].pinned
 		};
 		(activePicker as IQuickPick<IQuickPickItem, { useSeparators: true }>).value = '#app';
-		await waitForCondition(onDidShowResults, () => queries.some(query => query.filePattern === '#app')
-			&& picker.querySelectorAll('.quick-input-list .monaco-list-row').length === 1);
-		const prefixedRows = Array.from(
-			picker.querySelectorAll<HTMLElement>('.quick-input-list .monaco-list-row')
-		).map(row => row.textContent);
+		await waitForCondition(
+			onDidShowResults,
+			() => queries.some(query => query.filePattern === '#app') && picker.querySelectorAll('.quick-input-list .monaco-list-row').length === 1
+		);
+		const prefixedRows = Array.from(picker.querySelectorAll<HTMLElement>('.quick-input-list .monaco-list-row')).map(row => row.textContent);
 		const queryCountBeforeMultiTerm = queries.length;
 		(activePicker as IQuickPick<IQuickPickItem, { useSeparators: true }>).value = 'app test';
-		await waitForCondition(onDidShowResults, () => queries.length > queryCountBeforeMultiTerm
-			&& picker.querySelectorAll('.quick-input-list .monaco-list-row').length === 1);
-		const multiTermRows = Array.from(
-			picker.querySelectorAll<HTMLElement>('.quick-input-list .monaco-list-row')
-		).map(row => row.textContent);
+		await waitForCondition(
+			onDidShowResults,
+			() => queries.length > queryCountBeforeMultiTerm && picker.querySelectorAll('.quick-input-list .monaco-list-row').length === 1
+		);
+		const multiTermRows = Array.from(picker.querySelectorAll<HTMLElement>('.quick-input-list .monaco-list-row')).map(row => row.textContent);
 		(activePicker as IQuickPick<IQuickPickItem, { useSeparators: true }>).accept();
 		await waitForCondition(onDidOpen.event, () => opened.length === 2);
 		const onDidHidePicker = (activePicker as IQuickPick<IQuickPickItem, { useSeparators: true }>).onDidHide;
 		await waitForCondition(onDidHidePicker, () => picker?.style.display === 'none');
-		await waitForCondition(onDidClearCache.event, () => queries.every(query => typeof query.cacheKey === 'string' && clearedCacheKeys.includes(query.cacheKey)));
-		await waitForCondition(onDidHidePicker, () => instantiationService.get(IContextKeyService).getContextKeyValue(EmptyFileEditorSearchPickerFocusedContext.key) === false);
+		await waitForCondition(onDidClearCache.event, () =>
+			queries.every(query => typeof query.cacheKey === 'string' && clearedCacheKeys.includes(query.cacheKey))
+		);
+		await waitForCondition(
+			onDidHidePicker,
+			() => instantiationService.get(IContextKeyService).getContextKeyValue(EmptyFileEditorSearchPickerFocusedContext.key) === false
+		);
 
-		assert.deepStrictEqual({
-			query: queries[0] && {
-				folders: queries[0].folderQueries.map(folder => folder.folder.toString()),
-				filePattern: queries[0].filePattern,
-				maxResults: queries[0].maxResults,
-				hasCacheKey: typeof queries[0].cacheKey === 'string',
+		assert.deepStrictEqual(
+			{
+				query: queries[0] && {
+					folders: queries[0].folderQueries.map(folder => folder.folder.toString()),
+					filePattern: queries[0].filePattern,
+					maxResults: queries[0].maxResults,
+					hasCacheKey: typeof queries[0].cacheKey === 'string'
+				},
+				queryPatterns: Array.from(new Set(queries.map(query => query.filePattern))),
+				cacheKeyIsPickerScoped: new Set(queries.map(query => query.cacheKey)).size === 1,
+				searchedCacheKeysCleared: queries.every(query => typeof query.cacheKey === 'string' && clearedCacheKeys.includes(query.cacheKey)),
+				rows: rows.map(row => row.textContent),
+				prefixedRows,
+				multiTermRows,
+				usesFileIcon: rows[0]?.querySelector('.monaco-icon-label')?.classList.contains('file-icon'),
+				usesCenteredQuickPick: picker?.classList.contains('quick-input-widget') && !picker.classList.contains('quick-input-widget-overlay'),
+				hasItemButtons: rows.some(row => !!row.querySelector('.quick-input-list-entry.has-actions')),
+				valueAfterPickerOpened,
+				pickerHelpContext,
+				backgroundAcceptState,
+				opened: opened.map(({ resource, preserveFocus, pinned }) => ({ resource: resource.toString(), preserveFocus, pinned })),
+				pickerHelpContextAfterClose: instantiationService.get(IContextKeyService).getContextKeyValue(EmptyFileEditorSearchPickerFocusedContext.key)
 			},
-			queryPatterns: Array.from(new Set(queries.map(query => query.filePattern))),
-			cacheKeyIsPickerScoped: new Set(queries.map(query => query.cacheKey)).size === 1,
-			searchedCacheKeysCleared: queries.every(query => typeof query.cacheKey === 'string' && clearedCacheKeys.includes(query.cacheKey)),
-			rows: rows.map(row => row.textContent),
-			prefixedRows,
-			multiTermRows,
-			usesFileIcon: rows[0]?.querySelector('.monaco-icon-label')?.classList.contains('file-icon'),
-			usesCenteredQuickPick: picker?.classList.contains('quick-input-widget') && !picker.classList.contains('quick-input-widget-overlay'),
-			hasItemButtons: rows.some(row => !!row.querySelector('.quick-input-list-entry.has-actions')),
-			valueAfterPickerOpened,
-			pickerHelpContext,
-			backgroundAcceptState,
-			opened: opened.map(({ resource, preserveFocus, pinned }) => ({ resource: resource.toString(), preserveFocus, pinned })),
-			pickerHelpContextAfterClose: instantiationService.get(IContextKeyService).getContextKeyValue(EmptyFileEditorSearchPickerFocusedContext.key),
-		}, {
-			query: {
-				folders: [URI.file('/repo/.worktrees/session').toString()],
-				filePattern: 'app',
-				maxResults: 512,
-				hasCacheKey: true,
-			},
-			queryPatterns: ['app', '#app'],
-			cacheKeyIsPickerScoped: true,
-			searchedCacheKeysCleared: true,
-			rows: ['app.tssrc', 'app.test.tstest'],
-			prefixedRows: ['#app.tssrc'],
-			multiTermRows: ['app.test.tstest'],
-			usesFileIcon: true,
-			usesCenteredQuickPick: true,
-			hasItemButtons: false,
-			valueAfterPickerOpened: 'app',
-			pickerHelpContext: true,
-			backgroundAcceptState: {
-				pickerVisible: true,
-				preserveFocus: true,
-				pinned: true,
-			},
-			opened: [
-				{ resource: URI.file('/repo/.worktrees/session/src/app.ts').toString(), preserveFocus: true, pinned: true },
-				{ resource: URI.file('/repo/.worktrees/session/test/app.test.ts').toString(), preserveFocus: false, pinned: true },
-			],
-			pickerHelpContextAfterClose: false,
-		});
+			{
+				query: {
+					folders: [URI.file('/repo/.worktrees/session').toString()],
+					filePattern: 'app',
+					maxResults: 512,
+					hasCacheKey: true
+				},
+				queryPatterns: ['app', '#app'],
+				cacheKeyIsPickerScoped: true,
+				searchedCacheKeysCleared: true,
+				rows: ['app.tssrc', 'app.test.tstest'],
+				prefixedRows: ['#app.tssrc'],
+				multiTermRows: ['app.test.tstest'],
+				usesFileIcon: true,
+				usesCenteredQuickPick: true,
+				hasItemButtons: false,
+				valueAfterPickerOpened: 'app',
+				pickerHelpContext: true,
+				backgroundAcceptState: {
+					pickerVisible: true,
+					preserveFocus: true,
+					pinned: true
+				},
+				opened: [
+					{ resource: URI.file('/repo/.worktrees/session/src/app.ts').toString(), preserveFocus: true, pinned: true },
+					{ resource: URI.file('/repo/.worktrees/session/test/app.test.ts').toString(), preserveFocus: false, pinned: true }
+				],
+				pickerHelpContextAfterClose: false
+			}
+		);
 	});
 
 	test('empty file editor inline search anchors results and restores the field on Escape', async () => {
@@ -1060,18 +1266,21 @@ suite('Sessions - Editor Contribution', () => {
 		const instantiationService = workbenchInstantiationService(undefined, store);
 		const queries: IFileQuery[] = [];
 		const onDidSearch = store.add(new Emitter<void>());
-		instantiationService.stub(ISearchService, new class extends mock<ISearchService>() {
-			override async fileSearch(query: IFileQuery): Promise<ISearchComplete> {
-				queries.push(query);
-				onDidSearch.fire();
-				return {
-					results: [{ resource: URI.file(`/repo/${query.filePattern}.ts`) }],
-					messages: [],
-					limitHit: false,
-				};
-			}
-			override async clearCache(): Promise<void> { }
-		});
+		instantiationService.stub(
+			ISearchService,
+			new (class extends mock<ISearchService>() {
+				override async fileSearch(query: IFileQuery): Promise<ISearchComplete> {
+					queries.push(query);
+					onDidSearch.fire();
+					return {
+						results: [{ resource: URI.file(`/repo/${query.filePattern}.ts`) }],
+						messages: [],
+						limitHit: false
+					};
+				}
+				override async clearCache(): Promise<void> {}
+			})()
+		);
 		const container = appendElement(mainWindow.document.body, 'empty-file-editor-search');
 		container.style.width = '320px';
 		container.style.height = '28px';
@@ -1100,117 +1309,139 @@ suite('Sessions - Editor Contribution', () => {
 			anchored: pickerContainer.classList.contains('quick-input-widget-overlay'),
 			query: picker.value,
 			fieldHidden: container.style.visibility,
-			bounds: { left: pickerInputBounds.left, top: pickerInputBounds.top, width: pickerInputBounds.width, height: pickerInputBounds.height },
+			bounds: { left: pickerInputBounds.left, top: pickerInputBounds.top, width: pickerInputBounds.width, height: pickerInputBounds.height }
 		};
 		picker.value = 'other';
 		await waitForCondition(onDidSearch.event, () => queries.some(query => query.filePattern === 'other'));
 		const mirroredValue = input.value;
-		pickerContainer.querySelector('input')?.dispatchEvent(new mainWindow.KeyboardEvent('keydown', {
-			key: 'Escape', code: 'Escape', keyCode: 27, bubbles: true,
-		}));
+		pickerContainer.querySelector('input')?.dispatchEvent(
+			new mainWindow.KeyboardEvent('keydown', {
+				key: 'Escape',
+				code: 'Escape',
+				keyCode: 27,
+				bubbles: true
+			})
+		);
 		const afterEscape = {
 			value: input.value,
 			fieldVisibility: container.style.visibility,
 			fieldFocused: mainWindow.document.activeElement === input,
-			pickerClosed: !instantiationService.get(IQuickInputService).currentQuickInput,
+			pickerClosed: !instantiationService.get(IQuickInputService).currentQuickInput
 		};
 		typeQuery('app');
 		search.setWorkspace(createWorkspace(URI.file('/other')));
 		const afterWorkspaceChange = {
 			value: input.value,
 			fieldVisibility: container.style.visibility,
-			pickerClosed: !instantiationService.get(IQuickInputService).currentQuickInput,
+			pickerClosed: !instantiationService.get(IQuickInputService).currentQuickInput
 		};
 		typeQuery('app');
 		search.dispose();
-		assert.deepStrictEqual({
-			pickerClosedBeforeTyping,
-			initialState,
-			mirroredValue,
-			afterEscape,
-			afterWorkspaceChange,
-			pickerClosedOnDispose: !instantiationService.get(IQuickInputService).currentQuickInput,
-		}, {
-			pickerClosedBeforeTyping: true,
-			initialState: {
-				anchored: true,
-				query: 'app',
-				fieldHidden: 'hidden',
-				bounds: { left: inputBounds.left, top: inputBounds.top, width: inputBounds.width, height: inputBounds.height },
+		assert.deepStrictEqual(
+			{
+				pickerClosedBeforeTyping,
+				initialState,
+				mirroredValue,
+				afterEscape,
+				afterWorkspaceChange,
+				pickerClosedOnDispose: !instantiationService.get(IQuickInputService).currentQuickInput
 			},
-			mirroredValue: 'other',
-			afterEscape: { value: '', fieldVisibility: '', fieldFocused: true, pickerClosed: true },
-			afterWorkspaceChange: { value: '', fieldVisibility: '', pickerClosed: true },
-			pickerClosedOnDispose: true,
-		});
+			{
+				pickerClosedBeforeTyping: true,
+				initialState: {
+					anchored: true,
+					query: 'app',
+					fieldHidden: 'hidden',
+					bounds: { left: inputBounds.left, top: inputBounds.top, width: inputBounds.width, height: inputBounds.height }
+				},
+				mirroredValue: 'other',
+				afterEscape: { value: '', fieldVisibility: '', fieldFocused: true, pickerClosed: true },
+				afterWorkspaceChange: { value: '', fieldVisibility: '', pickerClosed: true },
+				pickerClosedOnDispose: true
+			}
+		);
 	});
 
 	test('empty file editor search combines session working directories before native ranking', async () => {
 		const instantiationService = workbenchInstantiationService(undefined, store);
 		const queries: IFileQuery[] = [];
 		const onDidSearch = store.add(new Emitter<void>());
-		instantiationService.stub(ISearchService, new class extends mock<ISearchService>() {
-			override async fileSearch(query: IFileQuery): Promise<ISearchComplete> {
-				queries.push(query);
-				onDidSearch.fire();
-				return { results: [], messages: [], limitHit: false };
-			}
-			override clearCache(): Promise<void> {
-				return Promise.resolve();
-			}
-		});
+		instantiationService.stub(
+			ISearchService,
+			new (class extends mock<ISearchService>() {
+				override async fileSearch(query: IFileQuery): Promise<ISearchComplete> {
+					queries.push(query);
+					onDidSearch.fire();
+					return { results: [], messages: [], limitHit: false };
+				}
+				override clearCache(): Promise<void> {
+					return Promise.resolve();
+				}
+			})()
+		);
 		const search = createFileSearch(instantiationService);
-		search.setWorkspace(createWorkspaceWithFolders([
-			{
-				root: URI.file('/repo'),
-				workingDirectory: URI.file('/repo/.worktrees/session'),
-				name: 'session',
-				description: undefined,
-			},
-			{
-				root: URI.file('/other'),
-				workingDirectory: URI.file('/other/.worktrees/session'),
-				name: 'other',
-				description: undefined,
-			},
-		]));
+		search.setWorkspace(
+			createWorkspaceWithFolders([
+				{
+					root: URI.file('/repo'),
+					workingDirectory: URI.file('/repo/.worktrees/session'),
+					name: 'session',
+					description: undefined
+				},
+				{
+					root: URI.file('/other'),
+					workingDirectory: URI.file('/other/.worktrees/session'),
+					name: 'other',
+					description: undefined
+				}
+			])
+		);
 
 		search.show();
 		getQuickPick(instantiationService).value = 'file';
 		await waitForCondition(onDidSearch.event, () => queries.length === 1);
 
-		assert.deepStrictEqual({
-			folders: queries[0].folderQueries.map(folderQuery => folderQuery.folder.toString()),
-			maxResults: queries[0].maxResults,
-		}, {
-			folders: [
-				'file:///repo/.worktrees/session',
-				'file:///other/.worktrees/session',
-			],
-			maxResults: 512,
-		});
+		assert.deepStrictEqual(
+			{
+				folders: queries[0].folderQueries.map(folderQuery => folderQuery.folder.toString()),
+				maxResults: queries[0].maxResults
+			},
+			{
+				folders: ['file:///repo/.worktrees/session', 'file:///other/.worktrees/session'],
+				maxResults: 512
+			}
+		);
 	});
 
 	test('empty file editor search announces its accessibility help hint once', () => {
 		const instantiationService = workbenchInstantiationService(undefined, store);
-		instantiationService.stub(ISearchService, new class extends mock<ISearchService>() {
-			override async clearCache(): Promise<void> { }
-		});
+		instantiationService.stub(
+			ISearchService,
+			new (class extends mock<ISearchService>() {
+				override async clearCache(): Promise<void> {}
+			})()
+		);
 		const announcements: string[] = [];
 		let hint: string | null = null;
-		instantiationService.stub(IAccessibilityService, new class extends mock<IAccessibilityService>() {
-			override isScreenReaderOptimized(): boolean {
-				return true;
-			}
-			override status(message: string): void {
-				announcements.push(message);
-			}
-		});
-		instantiationService.stub(IAccessibleViewService, new class extends mock<IAccessibleViewService>() {
-			override getOpenAriaHint(): string | null {
-				return hint;
-			}
-		});
+		instantiationService.stub(
+			IAccessibilityService,
+			new (class extends mock<IAccessibilityService>() {
+				override isScreenReaderOptimized(): boolean {
+					return true;
+				}
+				override status(message: string): void {
+					announcements.push(message);
+				}
+			})()
+		);
+		instantiationService.stub(
+			IAccessibleViewService,
+			new (class extends mock<IAccessibleViewService>() {
+				override getOpenAriaHint(): string | null {
+					return hint;
+				}
+			})()
+		);
 		const search = createFileSearch(instantiationService);
 		search.show();
 		getQuickPick(instantiationService).hide();
@@ -1239,67 +1470,79 @@ suite('Sessions - Editor Contribution', () => {
 			files: {
 				exclude: {
 					'**/ignored': true,
-					'**/*.js': { when: '$(basename).ts' },
-				},
-			},
+					'**/*.js': { when: '$(basename).ts' }
+				}
+			}
 		});
 		store.add(configurationService.onDidChangeConfigurationEmitter);
 		instantiationService.stub(IConfigurationService, configurationService);
-		instantiationService.stub(IFileService, new class extends mock<IFileService>() {
-			override async resolve(candidate: URI) {
-				if (candidate.toString() === root.toString()) {
-					return createFileStat(root, false, false, true, false, [
-						{ resource: source, isFile: false, isDirectory: true },
-						{ resource: excluded, isFile: false, isDirectory: true },
-						{ resource: removed, isFile: false, isDirectory: true },
-					]);
+		instantiationService.stub(
+			IFileService,
+			new (class extends mock<IFileService>() {
+				override async resolve(candidate: URI) {
+					if (candidate.toString() === root.toString()) {
+						return createFileStat(root, false, false, true, false, [
+							{ resource: source, isFile: false, isDirectory: true },
+							{ resource: excluded, isFile: false, isDirectory: true },
+							{ resource: removed, isFile: false, isDirectory: true }
+						]);
+					}
+					if (candidate.toString() === source.toString()) {
+						return createFileStat(source, false, false, true, false, [
+							{ resource, isFile: true, isDirectory: false },
+							{ resource: generatedResource, isFile: true, isDirectory: false },
+							{ resource: root, isFile: false, isDirectory: true }
+						]);
+					}
+					if (candidate.toString() === removed.toString()) {
+						throw new FileOperationError('Removed while indexing', FileOperationResult.FILE_NOT_FOUND);
+					}
+					if (candidate.toString() === excluded.toString()) {
+						excludedResolved = true;
+						return createFileStat(excluded, false, false, true, false, [{ resource: excludedResource, isFile: true, isDirectory: false }]);
+					}
+					return createFileStat(candidate);
 				}
-				if (candidate.toString() === source.toString()) {
-					return createFileStat(source, false, false, true, false, [
-						{ resource, isFile: true, isDirectory: false },
-						{ resource: generatedResource, isFile: true, isDirectory: false },
-						{ resource: root, isFile: false, isDirectory: true },
-					]);
+			})()
+		);
+		instantiationService.stub(
+			ISearchService,
+			new (class extends mock<ISearchService>() {
+				override schemeHasFileSearchProvider(): boolean {
+					return false;
 				}
-				if (candidate.toString() === removed.toString()) {
-					throw new FileOperationError('Removed while indexing', FileOperationResult.FILE_NOT_FOUND);
+				override clearCache(): Promise<void> {
+					return Promise.resolve();
 				}
-				if (candidate.toString() === excluded.toString()) {
-					excludedResolved = true;
-					return createFileStat(excluded, false, false, true, false, [{ resource: excludedResource, isFile: true, isDirectory: false }]);
+				override async fileSearch(query: IFileQuery): Promise<ISearchComplete> {
+					searchQueries.push(query);
+					return { results: [], messages: [], limitHit: false };
 				}
-				return createFileStat(candidate);
-			}
-		});
-		instantiationService.stub(ISearchService, new class extends mock<ISearchService>() {
-			override schemeHasFileSearchProvider(): boolean {
-				return false;
-			}
-			override clearCache(): Promise<void> {
-				return Promise.resolve();
-			}
-			override async fileSearch(query: IFileQuery): Promise<ISearchComplete> {
-				searchQueries.push(query);
-				return { results: [], messages: [], limitHit: false };
-			}
-		});
-		instantiationService.stub(IEditorService, new class extends mock<IEditorService>() {
-			override async openEditor(...args: unknown[]): Promise<undefined> {
-				const editor = args[0];
-				if (hasResource(editor)) {
-					opened.push(editor.resource);
-					onDidOpen.fire();
+			})()
+		);
+		instantiationService.stub(
+			IEditorService,
+			new (class extends mock<IEditorService>() {
+				override async openEditor(...args: unknown[]): Promise<undefined> {
+					const editor = args[0];
+					if (hasResource(editor)) {
+						opened.push(editor.resource);
+						onDidOpen.fire();
+					}
+					return undefined;
 				}
-				return undefined;
-			}
-		});
+			})()
+		);
 		const search = createFileSearch(instantiationService);
 		search.setWorkspace(createWorkspace(root));
 
 		search.show();
 		const picker = getQuickPick(instantiationService);
 		picker.value = 'app';
-		await waitForCondition(picker.onDidChangeActive, () => mainWindow.document.querySelectorAll('.quick-input-widget .quick-input-list .monaco-list-row').length === 1);
+		await waitForCondition(
+			picker.onDidChangeActive,
+			() => mainWindow.document.querySelectorAll('.quick-input-widget .quick-input-list .monaco-list-row').length === 1
+		);
 		const unquotedResult = picker.activeItems[0];
 		picker.value = '"app*.test.ts"';
 		await waitForCondition(picker.onDidChangeActive, () => picker.activeItems[0] !== unquotedResult);
@@ -1307,19 +1550,22 @@ suite('Sessions - Editor Contribution', () => {
 		rows[0]?.dispatchEvent(new mainWindow.MouseEvent('dblclick', { bubbles: true }));
 		await waitForCondition(onDidOpen.event, () => opened.length === 1);
 
-		assert.deepStrictEqual({
-			rows: rows.map(row => row.textContent),
-			opened: opened.map(candidate => candidate.toString()),
-			searchQueries: searchQueries.length,
-			excludedResolved,
-			query: picker.value,
-		}, {
-			rows: ['app.test.tssrc'],
-			opened: [resource.toString()],
-			searchQueries: 0,
-			excludedResolved: false,
-			query: '"app*.test.ts"',
-		});
+		assert.deepStrictEqual(
+			{
+				rows: rows.map(row => row.textContent),
+				opened: opened.map(candidate => candidate.toString()),
+				searchQueries: searchQueries.length,
+				excludedResolved,
+				query: picker.value
+			},
+			{
+				rows: ['app.test.tssrc'],
+				opened: [resource.toString()],
+				searchQueries: 0,
+				excludedResolved: false,
+				query: '"app*.test.ts"'
+			}
+		);
 	});
 
 	test('empty file editor search preserves provider results and retries failed virtual indexes', async () => {
@@ -1329,101 +1575,133 @@ suite('Sessions - Editor Contribution', () => {
 		let virtualResolveAttempts = 0;
 		const loggedErrors: unknown[] = [];
 		const fileSearchPatterns: string[] = [];
-		instantiationService.stub(IFileService, new class extends mock<IFileService>() {
-			override async resolve(): Promise<never> {
-				virtualResolveAttempts++;
-				throw new Error('Virtual provider unavailable');
-			}
-		});
-		instantiationService.stub(ILogService, new class extends mock<ILogService>() {
-			override error(error: unknown): void {
-				loggedErrors.push(error);
-			}
-		});
-		instantiationService.stub(ISearchService, new class extends mock<ISearchService>() {
-			override schemeHasFileSearchProvider(): boolean {
-				return false;
-			}
-			override clearCache(): Promise<void> {
-				return Promise.resolve();
-			}
-			override async fileSearch(query: IFileQuery): Promise<ISearchComplete> {
-				fileSearchPatterns.push(query.filePattern ?? '');
-				return {
-					results: [{ resource: URI.joinPath(nativeRoot, `${query.filePattern}.ts`) }],
-					messages: [],
-					limitHit: false,
-				};
-			}
-		});
+		instantiationService.stub(
+			IFileService,
+			new (class extends mock<IFileService>() {
+				override async resolve(): Promise<never> {
+					virtualResolveAttempts++;
+					throw new Error('Virtual provider unavailable');
+				}
+			})()
+		);
+		instantiationService.stub(
+			ILogService,
+			new (class extends mock<ILogService>() {
+				override error(error: unknown): void {
+					loggedErrors.push(error);
+				}
+			})()
+		);
+		instantiationService.stub(
+			ISearchService,
+			new (class extends mock<ISearchService>() {
+				override schemeHasFileSearchProvider(): boolean {
+					return false;
+				}
+				override clearCache(): Promise<void> {
+					return Promise.resolve();
+				}
+				override async fileSearch(query: IFileQuery): Promise<ISearchComplete> {
+					fileSearchPatterns.push(query.filePattern ?? '');
+					return {
+						results: [{ resource: URI.joinPath(nativeRoot, `${query.filePattern}.ts`) }],
+						messages: [],
+						limitHit: false
+					};
+				}
+			})()
+		);
 		const search = createFileSearch(instantiationService);
-		search.setWorkspace(createWorkspaceWithFolders([
-			{ root: nativeRoot, workingDirectory: nativeRoot, name: 'native', description: undefined },
-			{ root: virtualRoot, workingDirectory: virtualRoot, name: 'virtual', description: undefined },
-		]));
+		search.setWorkspace(
+			createWorkspaceWithFolders([
+				{ root: nativeRoot, workingDirectory: nativeRoot, name: 'native', description: undefined },
+				{ root: virtualRoot, workingDirectory: virtualRoot, name: 'virtual', description: undefined }
+			])
+		);
 
 		search.show();
 		const picker = getQuickPick(instantiationService);
 		picker.value = 'app';
-		await waitForCondition(picker.onDidChangeActive, () => virtualResolveAttempts >= 1
-			&& mainWindow.document.querySelectorAll('.quick-input-widget .quick-input-list .monaco-list-row').length === 1);
-		const firstRows = Array.from(mainWindow.document.querySelectorAll<HTMLElement>('.quick-input-widget .quick-input-list .monaco-list-row')).map(row => row.textContent);
+		await waitForCondition(
+			picker.onDidChangeActive,
+			() => virtualResolveAttempts >= 1 && mainWindow.document.querySelectorAll('.quick-input-widget .quick-input-list .monaco-list-row').length === 1
+		);
+		const firstRows = Array.from(mainWindow.document.querySelectorAll<HTMLElement>('.quick-input-widget .quick-input-list .monaco-list-row')).map(
+			row => row.textContent
+		);
 		picker.value = 'other';
 		await waitForCondition(picker.onDidChangeActive, () => fileSearchPatterns.includes('other'));
-		const secondRows = Array.from(mainWindow.document.querySelectorAll<HTMLElement>('.quick-input-widget .quick-input-list .monaco-list-row')).map(row => row.textContent);
+		const secondRows = Array.from(mainWindow.document.querySelectorAll<HTMLElement>('.quick-input-widget .quick-input-list .monaco-list-row')).map(
+			row => row.textContent
+		);
 
-		assert.deepStrictEqual({
-			firstRows,
-			secondRows,
-			virtualResolveAttempts,
-			loggedErrors: loggedErrors.length,
-			fileSearchPatterns,
-		}, {
-			firstRows: ['app.tsworkspace'],
-			secondRows: ['other.tsworkspace'],
-			virtualResolveAttempts: 2,
-			loggedErrors: 2,
-			fileSearchPatterns: ['app', 'other'],
-		});
+		assert.deepStrictEqual(
+			{
+				firstRows,
+				secondRows,
+				virtualResolveAttempts,
+				loggedErrors: loggedErrors.length,
+				fileSearchPatterns
+			},
+			{
+				firstRows: ['app.tsworkspace'],
+				secondRows: ['other.tsworkspace'],
+				virtualResolveAttempts: 2,
+				loggedErrors: 2,
+				fileSearchPatterns: ['app', 'other']
+			}
+		);
 	});
 
 	test('new browser tab action opens a pinned browser editor and focuses its URL input', async () => {
 		const instantiationService = store.add(new TestInstantiationService());
-		const browserInput = new class extends mock<BrowserEditorInput>() { };
-		const browserPane = new class extends mock<ITextDiffEditorPane>() { };
+		const browserInput = new (class extends mock<BrowserEditorInput>() {})();
+		const browserPane = new (class extends mock<ITextDiffEditorPane>() {})();
 		const opened: { editor: unknown; options: IEditorOptions | undefined }[] = [];
 		const commands: { id: string; args: unknown[] }[] = [];
-		instantiationService.stub(IBrowserViewWorkbenchService, new class extends mock<IBrowserViewWorkbenchService>() {
-			override getOrCreateLazy(): BrowserEditorInput {
-				return browserInput;
-			}
-		});
-		instantiationService.stub(IEditorService, new class extends mock<IEditorService>() {
-			override async openEditor(...args: unknown[]): Promise<ITextDiffEditorPane> {
-				opened.push({ editor: args[0], options: args[1] as IEditorOptions | undefined });
-				return browserPane;
-			}
-		});
-		instantiationService.stub(ICommandService, new class extends mock<ICommandService>() {
-			override async executeCommand<R>(id: string, ...args: unknown[]): Promise<R> {
-				commands.push({ id, args });
-				return undefined as R;
-			}
-		});
+		instantiationService.stub(
+			IBrowserViewWorkbenchService,
+			new (class extends mock<IBrowserViewWorkbenchService>() {
+				override getOrCreateLazy(): BrowserEditorInput {
+					return browserInput;
+				}
+			})()
+		);
+		instantiationService.stub(
+			IEditorService,
+			new (class extends mock<IEditorService>() {
+				override async openEditor(...args: unknown[]): Promise<ITextDiffEditorPane> {
+					opened.push({ editor: args[0], options: args[1] as IEditorOptions | undefined });
+					return browserPane;
+				}
+			})()
+		);
+		instantiationService.stub(
+			ICommandService,
+			new (class extends mock<ICommandService>() {
+				override async executeCommand<R>(id: string, ...args: unknown[]): Promise<R> {
+					commands.push({ id, args });
+					return undefined as R;
+				}
+			})()
+		);
 
 		stubNoChatWindow(instantiationService);
 		await new NewBrowserTabAction().run(instantiationService);
 
-		assert.deepStrictEqual({
-			opened: opened.map(({ editor, options }) => ({
-				isBrowserEditor: editor === browserInput,
-				pinned: options?.pinned,
-			})),
-			commands,
-		}, {
-			opened: [{ isBrowserEditor: true, pinned: true }],
-			commands: [{ id: BrowserViewCommandId.FocusUrlInput, args: [browserPane] }],
-		});
+		assert.deepStrictEqual(
+			{
+				opened: opened.map(({ editor, options }) => ({
+					isBrowserEditor: editor === browserInput,
+					pinned: options?.pinned
+				})),
+				commands
+			},
+			{
+				opened: [{ isBrowserEditor: true, pinned: true }],
+				commands: [{ id: BrowserViewCommandId.FocusUrlInput, args: [browserPane] }]
+			}
+		);
 	});
 
 	test('session activity bar browser action activates an existing browser tab or opens a new preview tab', async () => {
@@ -1436,61 +1714,81 @@ suite('Sessions - Editor Contribution', () => {
 		const navigatedInput = createBrowserInput('https://example.com');
 		const blankInput = createBrowserInput(undefined);
 		const otherInput = Object.create(EditorInput.prototype) as EditorInput;
-		const browserPane = new class extends mock<ITextDiffEditorPane>() { };
-		const group = new class extends mock<IEditorGroup>() { };
-		const names = new Map<unknown, string>([[newInput, 'new'], [navigatedInput, 'navigated'], [blankInput, 'blank'], [otherInput, 'other'], [browserPane, 'browserPane'], [group, 'group']]);
+		const browserPane = new (class extends mock<ITextDiffEditorPane>() {})();
+		const group = new (class extends mock<IEditorGroup>() {})();
+		const names = new Map<unknown, string>([
+			[newInput, 'new'],
+			[navigatedInput, 'navigated'],
+			[blankInput, 'blank'],
+			[otherInput, 'other'],
+			[browserPane, 'browserPane'],
+			[group, 'group']
+		]);
 		const name = (value: unknown) => names.get(value) ?? String(value);
 
 		const run = async (mruEditors: EditorInput[]) => {
 			const calls: unknown[] = [];
 			const instantiationService = store.add(new TestInstantiationService());
-			instantiationService.stub(IEditorGroupsService, new class extends mock<IEditorGroupsService>() {
-				override readonly mainPart = new class extends mock<IEditorPart>() {
-					override readonly activeGroup = Object.assign(group, {
-						getEditors: (order: EditorsOrder) => order === EditorsOrder.MOST_RECENTLY_ACTIVE ? mruEditors : []
-					});
-				};
-			});
-			instantiationService.stub(IBrowserViewWorkbenchService, new class extends mock<IBrowserViewWorkbenchService>() {
-				override getOrCreateLazy(): BrowserEditorInput {
-					return newInput;
-				}
-			});
-			instantiationService.stub(IEditorService, new class extends mock<IEditorService>() {
-				override async openEditor(...args: unknown[]): Promise<ITextDiffEditorPane> {
-					calls.push({ openEditor: name(args[0]), options: args[1], group: name(args[2]) });
-					return browserPane;
-				}
-			});
-			instantiationService.stub(ICommandService, new class extends mock<ICommandService>() {
-				override async executeCommand<R>(id: string, ...args: unknown[]): Promise<R> {
-					calls.push({ command: id, editorPane: name(args[0]) });
-					return undefined as R;
-				}
-			});
+			instantiationService.stub(
+				IEditorGroupsService,
+				new (class extends mock<IEditorGroupsService>() {
+					override readonly mainPart = new (class extends mock<IEditorPart>() {
+						override readonly activeGroup = Object.assign(group, {
+							getEditors: (order: EditorsOrder) => (order === EditorsOrder.MOST_RECENTLY_ACTIVE ? mruEditors : [])
+						});
+					})();
+				})()
+			);
+			instantiationService.stub(
+				IBrowserViewWorkbenchService,
+				new (class extends mock<IBrowserViewWorkbenchService>() {
+					override getOrCreateLazy(): BrowserEditorInput {
+						return newInput;
+					}
+				})()
+			);
+			instantiationService.stub(
+				IEditorService,
+				new (class extends mock<IEditorService>() {
+					override async openEditor(...args: unknown[]): Promise<ITextDiffEditorPane> {
+						calls.push({ openEditor: name(args[0]), options: args[1], group: name(args[2]) });
+						return browserPane;
+					}
+				})()
+			);
+			instantiationService.stub(
+				ICommandService,
+				new (class extends mock<ICommandService>() {
+					override async executeCommand<R>(id: string, ...args: unknown[]): Promise<R> {
+						calls.push({ command: id, editorPane: name(args[0]) });
+						return undefined as R;
+					}
+				})()
+			);
 
 			stubNoChatWindow(instantiationService);
 			await new OpenBrowserAction().run(instantiationService);
 			return calls;
 		};
 
-		assert.deepStrictEqual({
-			noBrowserTab: await run([otherInput]),
-			existingNavigatedTab: await run([otherInput, navigatedInput, blankInput]),
-			existingBlankTab: await run([blankInput, navigatedInput]),
-		}, {
-			noBrowserTab: [
-				{ openEditor: 'new', options: undefined, group: 'group' },
-				{ command: BrowserViewCommandId.FocusUrlInput, editorPane: 'browserPane' },
-			],
-			existingNavigatedTab: [
-				{ openEditor: 'navigated', options: undefined, group: 'group' },
-			],
-			existingBlankTab: [
-				{ openEditor: 'blank', options: undefined, group: 'group' },
-				{ command: BrowserViewCommandId.FocusUrlInput, editorPane: 'browserPane' },
-			],
-		});
+		assert.deepStrictEqual(
+			{
+				noBrowserTab: await run([otherInput]),
+				existingNavigatedTab: await run([otherInput, navigatedInput, blankInput]),
+				existingBlankTab: await run([blankInput, navigatedInput])
+			},
+			{
+				noBrowserTab: [
+					{ openEditor: 'new', options: undefined, group: 'group' },
+					{ command: BrowserViewCommandId.FocusUrlInput, editorPane: 'browserPane' }
+				],
+				existingNavigatedTab: [{ openEditor: 'navigated', options: undefined, group: 'group' }],
+				existingBlankTab: [
+					{ openEditor: 'blank', options: undefined, group: 'group' },
+					{ command: BrowserViewCommandId.FocusUrlInput, editorPane: 'browserPane' }
+				]
+			}
+		);
 	});
 
 	test('Add Tab menu stays available in dock-only mode', () => {
@@ -1500,42 +1798,49 @@ suite('Sessions - Editor Contribution', () => {
 			assert.ok(item?.when);
 			return item.when;
 		};
-		const evaluate = (expression: ContextKeyExpression, values: Record<string, ContextKeyValue>): boolean => expression.evaluate({
-			getValue: <T extends ContextKeyValue>(key: string) => values[key] as T | undefined
-		} satisfies IContext);
+		const evaluate = (expression: ContextKeyExpression, values: Record<string, ContextKeyValue>): boolean =>
+			expression.evaluate({
+				getValue: <T extends ContextKeyValue>(key: string) => values[key] as T | undefined
+			} satisfies IContext);
 		const baseContext: Record<string, ContextKeyValue> = {
 			[IsSessionsWindowContext.key]: true,
 			[IsAuxiliaryWindowContext.key]: false,
-			[IsTopRightEditorGroupContext.key]: true,
+			[IsTopRightEditorGroupContext.key]: true
 		};
 		const scenarios = (availableKey: string, missingKey: string) => {
-			const when = availableKey === DesktopFilesTabAvailableContext.key
-				? getWhen(new NewFileTabAction())
-				: getWhen(new NewChangesTabAction());
+			const when = availableKey === DesktopFilesTabAvailableContext.key ? getWhen(new NewFileTabAction()) : getWhen(new NewChangesTabAction());
 			return {
 				singleTabAlreadyOpen: evaluate(when, { ...baseContext, [EditorTabsVisibleContext.key]: false, [availableKey]: true, [missingKey]: false }),
 				multipleTabsAlreadyOpen: evaluate(when, { ...baseContext, [EditorTabsVisibleContext.key]: true, [availableKey]: true, [missingKey]: false }),
 				multipleTabsMissing: evaluate(when, { ...baseContext, [EditorTabsVisibleContext.key]: true, [availableKey]: true, [missingKey]: true }),
 				dockOnlyMissing: evaluate(when, { ...baseContext, [EditorTabsVisibleContext.key]: true, [availableKey]: true, [missingKey]: true }),
-				unsupported: evaluate(when, { ...baseContext, [EditorTabsVisibleContext.key]: false, [availableKey]: false, [missingKey]: true }),
+				unsupported: evaluate(when, { ...baseContext, [EditorTabsVisibleContext.key]: false, [availableKey]: false, [missingKey]: true })
 			};
 		};
 
-		assert.deepStrictEqual({
-			files: scenarios(DesktopFilesTabAvailableContext.key, DesktopFilesTabMissingContext.key),
-			changes: scenarios(DesktopChangesTabAvailableContext.key, DesktopChangesTabMissingContext.key),
-			searchInDockOnly: evaluate(getWhen(new NewSearchTabAction()), baseContext),
-			searchInQuickChat: evaluate(getWhen(new NewSearchTabAction()), { ...baseContext, [IsQuickChatSessionContext.key]: true }),
-		}, {
-			files: { singleTabAlreadyOpen: true, multipleTabsAlreadyOpen: false, multipleTabsMissing: true, dockOnlyMissing: true, unsupported: false },
-			changes: { singleTabAlreadyOpen: true, multipleTabsAlreadyOpen: false, multipleTabsMissing: true, dockOnlyMissing: true, unsupported: false },
-			searchInDockOnly: true,
-			searchInQuickChat: false,
-		});
+		assert.deepStrictEqual(
+			{
+				files: scenarios(DesktopFilesTabAvailableContext.key, DesktopFilesTabMissingContext.key),
+				changes: scenarios(DesktopChangesTabAvailableContext.key, DesktopChangesTabMissingContext.key),
+				searchInDockOnly: evaluate(getWhen(new NewSearchTabAction()), baseContext),
+				searchInQuickChat: evaluate(getWhen(new NewSearchTabAction()), { ...baseContext, [IsQuickChatSessionContext.key]: true })
+			},
+			{
+				files: { singleTabAlreadyOpen: true, multipleTabsAlreadyOpen: false, multipleTabsMissing: true, dockOnlyMissing: true, unsupported: false },
+				changes: { singleTabAlreadyOpen: true, multipleTabsAlreadyOpen: false, multipleTabsMissing: true, dockOnlyMissing: true, unsupported: false },
+				searchInDockOnly: true,
+				searchInQuickChat: false
+			}
+		);
 	});
 
 	test('the empty editor group list offers the Add Tab entries except Search', () => {
-		const actions = { changes: new NewChangesTabAction(), files: new NewFileTabAction(), browser: new NewBrowserTabAction(), search: new NewSearchTabAction() };
+		const actions = {
+			changes: new NewChangesTabAction(),
+			files: new NewFileTabAction(),
+			browser: new NewBrowserTabAction(),
+			search: new NewSearchTabAction()
+		};
 		const result: Record<string, { readonly listed: boolean; readonly sameWhenAsAddTab?: boolean }> = {};
 		for (const [name, action] of Object.entries(actions)) {
 			const items = Array.isArray(action.desc.menu) ? action.desc.menu : [action.desc.menu];
@@ -1550,7 +1855,7 @@ suite('Sessions - Editor Contribution', () => {
 			changes: { listed: true, sameWhenAsAddTab: true },
 			files: { listed: true, sameWhenAsAddTab: true },
 			browser: { listed: true, sameWhenAsAddTab: true },
-			search: { listed: false },
+			search: { listed: false }
 		});
 	});
 
@@ -1559,11 +1864,19 @@ suite('Sessions - Editor Contribution', () => {
 		for (const action of [NewChangesTabAction, NewFileTabAction, OpenBrowserAction, NewBrowserTabAction, NewSearchTabAction]) {
 			store.add(registerAction2(action));
 		}
-		const ids = { changes: NEW_CHANGES_TAB_COMMAND_ID, files: NEW_FILE_TAB_COMMAND_ID, browser: OPEN_BROWSER_COMMAND_ID, addBrowserTab: NEW_BROWSER_TAB_COMMAND_ID, search: NEW_SEARCH_TAB_COMMAND_ID };
+		const ids = {
+			changes: NEW_CHANGES_TAB_COMMAND_ID,
+			files: NEW_FILE_TAB_COMMAND_ID,
+			browser: OPEN_BROWSER_COMMAND_ID,
+			addBrowserTab: NEW_BROWSER_TAB_COMMAND_ID,
+			search: NEW_SEARCH_TAB_COMMAND_ID
+		};
 		// Search and the explicit new browser tab are only offered in the Add Tab dropdown.
 		const items = MenuRegistry.getMenuItems(Menus.SessionActivityBar).filter(isIMenuItem);
 		const evaluate = (id: string, values: Record<string, ContextKeyValue>): boolean | undefined =>
-			items.find(item => item.command.id === id)?.when?.evaluate({ getValue: <T extends ContextKeyValue>(key: string) => values[key] as T | undefined } satisfies IContext);
+			items
+				.find(item => item.command.id === id)
+				?.when?.evaluate({ getValue: <T extends ContextKeyValue>(key: string) => values[key] as T | undefined } satisfies IContext);
 		// The toolbar ignores tab state: tabs are open and the right group is not the active one.
 		const baseContext: Record<string, ContextKeyValue> = {
 			[IsSessionsWindowContext.key]: true,
@@ -1571,24 +1884,31 @@ suite('Sessions - Editor Contribution', () => {
 			[IsTopRightEditorGroupContext.key]: false,
 			[EditorTabsVisibleContext.key]: true,
 			[DesktopChangesTabMissingContext.key]: false,
-			[DesktopFilesTabMissingContext.key]: false,
+			[DesktopFilesTabMissingContext.key]: false
 		};
 		const contexts: Record<string, Record<string, ContextKeyValue>> = {
 			workspaceChat: { ...baseContext, [DesktopChangesTabAvailableContext.key]: true, [DesktopFilesTabAvailableContext.key]: true },
 			workspacelessChat: baseContext,
 			quickChat: { ...baseContext, [IsQuickChatSessionContext.key]: true },
-			auxiliaryWindow: { ...baseContext, [DesktopChangesTabAvailableContext.key]: true, [DesktopFilesTabAvailableContext.key]: true, [IsAuxiliaryWindowContext.key]: true },
+			auxiliaryWindow: {
+				...baseContext,
+				[DesktopChangesTabAvailableContext.key]: true,
+				[DesktopFilesTabAvailableContext.key]: true,
+				[IsAuxiliaryWindowContext.key]: true
+			}
 		};
 
 		const result: Record<string, string[]> = {};
 		for (const [name, values] of Object.entries(contexts)) {
-			result[name] = Object.entries(ids).filter(([, id]) => evaluate(id, values)).map(([name]) => name);
+			result[name] = Object.entries(ids)
+				.filter(([, id]) => evaluate(id, values))
+				.map(([name]) => name);
 		}
 		assert.deepStrictEqual(result, {
 			workspaceChat: ['changes', 'files', 'browser'],
 			workspacelessChat: ['browser'],
 			quickChat: ['browser'],
-			auxiliaryWindow: [],
+			auxiliaryWindow: []
 		});
 	});
 
@@ -1597,42 +1917,57 @@ suite('Sessions - Editor Contribution', () => {
 		store.add(registerAction2(OpenBrowserAction));
 		const ids = { changes: NEW_CHANGES_TAB_COMMAND_ID, files: NEW_FILE_TAB_COMMAND_ID, browser: OPEN_BROWSER_COMMAND_ID };
 		const items = MenuRegistry.getMenuItems(Menus.SessionActivityBar).filter(isIMenuItem);
-		const checked = (values: Record<string, ContextKeyValue>) => Object.entries(ids)
-			.filter(([, id]) => (items.find(item => item.command.id === id)?.command.toggled as ContextKeyExpression | undefined)?.evaluate({ getValue: <T extends ContextKeyValue>(key: string) => values[key] as T | undefined } satisfies IContext))
-			.map(([name]) => name);
-		const showing = (editorId: string, editorAreaVisible = true, detailPanelVisible = false) => ({ [ActiveEditorContext.key]: editorId, [MainEditorAreaVisibleContext.key]: editorAreaVisible, [AuxiliaryBarVisibleContext.key]: detailPanelVisible });
+		const checked = (values: Record<string, ContextKeyValue>) =>
+			Object.entries(ids)
+				.filter(([, id]) =>
+					(items.find(item => item.command.id === id)?.command.toggled as ContextKeyExpression | undefined)?.evaluate({
+						getValue: <T extends ContextKeyValue>(key: string) => values[key] as T | undefined
+					} satisfies IContext)
+				)
+				.map(([name]) => name);
+		const showing = (editorId: string, editorAreaVisible = true, detailPanelVisible = false) => ({
+			[ActiveEditorContext.key]: editorId,
+			[MainEditorAreaVisibleContext.key]: editorAreaVisible,
+			[AuxiliaryBarVisibleContext.key]: detailPanelVisible
+		});
 		const restoredFile = (editorId: string, editorAreaVisible = true, detailPanelVisible = true) => ({
 			...showing(editorId, editorAreaVisible, detailPanelVisible),
-			[ActiveAuxiliaryContext.key]: SESSIONS_FILES_CONTAINER_ID,
+			[ActiveAuxiliaryContext.key]: SESSIONS_FILES_CONTAINER_ID
 		});
 
-		assert.deepStrictEqual({
-			changes: checked(showing(SessionChangesEditorInput.EDITOR_ID)),
-			files: checked(showing(EmptyFileEditorInput.EDITOR_ID)),
-			browser: checked(showing(BrowserEditorInput.EDITOR_ID)),
-			otherEditor: checked(showing('workbench.editors.files.textFileEditor')),
-			restoredTextFile: checked(restoredFile('workbench.editors.files.textFileEditor')),
-			restoredImage: checked(restoredFile('workbench.editor.webview')),
-			restoredDetailsOnly: checked(restoredFile('workbench.editor.webview', false)),
-			hiddenFilesDetails: checked(restoredFile('workbench.editor.webview', true, false)),
-			hiddenRestoredSidePane: checked(restoredFile('workbench.editor.webview', false, false)),
-			detailPanelOnly: checked(showing(EmptyFileEditorInput.EDITOR_ID, false, true)),
-			sidePaneClosed: checked(showing(SessionChangesEditorInput.EDITOR_ID, false)),
-		}, {
-			changes: ['changes'],
-			files: ['files'],
-			browser: ['browser'],
-			otherEditor: [],
-			restoredTextFile: ['files'],
-			restoredImage: ['files'],
-			restoredDetailsOnly: ['files'],
-			hiddenFilesDetails: [],
-			hiddenRestoredSidePane: [],
-			detailPanelOnly: ['files'],
-			sidePaneClosed: [],
-		});
+		assert.deepStrictEqual(
+			{
+				changes: checked(showing(SessionChangesEditorInput.EDITOR_ID)),
+				files: checked(showing(EmptyFileEditorInput.EDITOR_ID)),
+				browser: checked(showing(BrowserEditorInput.EDITOR_ID)),
+				otherEditor: checked(showing('workbench.editors.files.textFileEditor')),
+				restoredTextFile: checked(restoredFile('workbench.editors.files.textFileEditor')),
+				restoredImage: checked(restoredFile('workbench.editor.webview')),
+				restoredDetailsOnly: checked(restoredFile('workbench.editor.webview', false)),
+				hiddenFilesDetails: checked(restoredFile('workbench.editor.webview', true, false)),
+				hiddenRestoredSidePane: checked(restoredFile('workbench.editor.webview', false, false)),
+				detailPanelOnly: checked(showing(EmptyFileEditorInput.EDITOR_ID, false, true)),
+				sidePaneClosed: checked(showing(SessionChangesEditorInput.EDITOR_ID, false))
+			},
+			{
+				changes: ['changes'],
+				files: ['files'],
+				browser: ['browser'],
+				otherEditor: [],
+				restoredTextFile: ['files'],
+				restoredImage: ['files'],
+				restoredDetailsOnly: ['files'],
+				hiddenFilesDetails: [],
+				hiddenRestoredSidePane: [],
+				detailPanelOnly: ['files'],
+				sidePaneClosed: []
+			}
+		);
 		// The Add Tab entries are not checked.
-		assert.deepStrictEqual([new NewChangesTabAction(), new NewFileTabAction()].map(action => action.desc.toggled), [undefined, undefined]);
+		assert.deepStrictEqual(
+			[new NewChangesTabAction(), new NewFileTabAction()].map(action => action.desc.toggled),
+			[undefined, undefined]
+		);
 	});
 
 	test('new changes tab action is enabled for an uncreated workspace session with Changes available', () => {
@@ -1643,23 +1978,26 @@ suite('Sessions - Editor Contribution', () => {
 		const values: Record<string, ContextKeyValue> = {
 			[IsSessionsWindowContext.key]: true,
 			[IsAuxiliaryWindowContext.key]: false,
-			[DesktopChangesTabAvailableContext.key]: true,
+			[DesktopChangesTabAvailableContext.key]: true
 		};
 		const context: IContext = {
 			getValue: <T extends ContextKeyValue>(key: string) => values[key] as T | undefined
 		};
 
-		assert.deepStrictEqual({
-			preconditionHasAvailability: precondition.includes(DesktopChangesTabAvailableContext.key),
-			keybindingHasAvailability: when.includes(DesktopChangesTabAvailableContext.key),
-			preconditionEnabled: action.desc.precondition?.evaluate(context),
-			keybindingEnabled: keybinding?.when?.evaluate(context),
-		}, {
-			preconditionHasAvailability: true,
-			keybindingHasAvailability: true,
-			preconditionEnabled: true,
-			keybindingEnabled: true,
-		});
+		assert.deepStrictEqual(
+			{
+				preconditionHasAvailability: precondition.includes(DesktopChangesTabAvailableContext.key),
+				keybindingHasAvailability: when.includes(DesktopChangesTabAvailableContext.key),
+				preconditionEnabled: action.desc.precondition?.evaluate(context),
+				keybindingEnabled: keybinding?.when?.evaluate(context)
+			},
+			{
+				preconditionHasAvailability: true,
+				keybindingHasAvailability: true,
+				preconditionEnabled: true,
+				keybindingEnabled: true
+			}
+		);
 	});
 
 	test('new search tab action is unavailable for Quick Chats', () => {
@@ -1669,24 +2007,29 @@ suite('Sessions - Editor Contribution', () => {
 			const values: Record<string, ContextKeyValue> = {
 				[IsSessionsWindowContext.key]: true,
 				[IsAuxiliaryWindowContext.key]: false,
-				[IsQuickChatSessionContext.key]: isQuickChat,
+				[IsQuickChatSessionContext.key]: isQuickChat
 			};
-			return expression?.evaluate({
-				getValue: <T extends ContextKeyValue>(key: string) => values[key] as T | undefined
-			} satisfies IContext) ?? false;
+			return (
+				expression?.evaluate({
+					getValue: <T extends ContextKeyValue>(key: string) => values[key] as T | undefined
+				} satisfies IContext) ?? false
+			);
 		};
 
-		assert.deepStrictEqual({
-			preconditionInQuickChat: evaluate(action.desc.precondition, true),
-			keybindingInQuickChat: evaluate(keybinding?.when, true),
-			preconditionInWorkspaceSession: evaluate(action.desc.precondition, false),
-			keybindingInWorkspaceSession: evaluate(keybinding?.when, false),
-		}, {
-			preconditionInQuickChat: false,
-			keybindingInQuickChat: false,
-			preconditionInWorkspaceSession: true,
-			keybindingInWorkspaceSession: true,
-		});
+		assert.deepStrictEqual(
+			{
+				preconditionInQuickChat: evaluate(action.desc.precondition, true),
+				keybindingInQuickChat: evaluate(keybinding?.when, true),
+				preconditionInWorkspaceSession: evaluate(action.desc.precondition, false),
+				keybindingInWorkspaceSession: evaluate(keybinding?.when, false)
+			},
+			{
+				preconditionInQuickChat: false,
+				keybindingInQuickChat: false,
+				preconditionInWorkspaceSession: true,
+				keybindingInWorkspaceSession: true
+			}
+		);
 	});
 
 	test('empty file editor updates its workspace', () => {
@@ -1696,31 +2039,40 @@ suite('Sessions - Editor Contribution', () => {
 		const other = store.add(new EmptyFileEditorInput(undefined, layoutService, noOtherEditorParts));
 		input.setWorkspace(createWorkspace(URI.file('/repo/other')));
 
-		assert.deepStrictEqual({
-			workingDirectory: input.workspace?.folders[0]?.workingDirectory.toString(),
-			matchesAnotherEmptyInput: input.matches(other)
-		}, {
-			workingDirectory: URI.file('/repo/other').toString(),
-			matchesAnotherEmptyInput: true
-		});
+		assert.deepStrictEqual(
+			{
+				workingDirectory: input.workspace?.folders[0]?.workingDirectory.toString(),
+				matchesAnotherEmptyInput: input.matches(other)
+			},
+			{
+				workingDirectory: URI.file('/repo/other').toString(),
+				matchesAnotherEmptyInput: true
+			}
+		);
 	});
 
 	test('the Files tab of a part of another window, such as a chat window, closes while that part shows, whatever the main window shows', () => {
-		const layoutService = new class extends mock<IWorkbenchLayoutService>() {
+		const layoutService = new (class extends mock<IWorkbenchLayoutService>() {
 			override readonly onDidChangePartVisibility = Event.None;
 			// The editor area of the main window is hidden
-			override isVisible(): boolean { return false; }
-		};
+			override isVisible(): boolean {
+				return false;
+			}
+		})();
 		const partVisible = { value: true };
 		const mainPart = upcastPartial<IEditorPart>({ groups: [] });
 		let input: EmptyFileEditorInput | undefined = undefined;
 		const chatWindowPart = upcastPartial<IEditorPart>({
-			groups: [upcastPartial<IEditorGroup>({
-				contains: (editor: unknown) => editor === input,
-				scopedContextKeyService: upcastPartial<IContextKeyService>({ getContextKeyValue: <T>() => partVisible.value as T }),
-			})],
+			groups: [
+				upcastPartial<IEditorGroup>({
+					contains: (editor: unknown) => editor === input,
+					scopedContextKeyService: upcastPartial<IContextKeyService>({ getContextKeyValue: <T>() => partVisible.value as T })
+				})
+			]
 		});
-		input = store.add(new EmptyFileEditorInput(undefined, layoutService, upcastPartial<IEditorGroupsService>({ mainPart, parts: [mainPart, chatWindowPart] })));
+		input = store.add(
+			new EmptyFileEditorInput(undefined, layoutService, upcastPartial<IEditorGroupsService>({ mainPart, parts: [mainPart, chatWindowPart] }))
+		);
 		const closable = () => !input!.hasCapability(EditorInputCapabilities.CannotClose);
 		const whileShown = closable();
 		partVisible.value = false;
@@ -1731,12 +2083,12 @@ suite('Sessions - Editor Contribution', () => {
 	test('empty file editor updates managed Files capabilities with editor area visibility', () => {
 		let editorVisible = false;
 		const onDidChangePartVisibility = store.add(new Emitter<IPartVisibilityChangeEvent>());
-		const layoutService = new class extends mock<IWorkbenchLayoutService>() {
+		const layoutService = new (class extends mock<IWorkbenchLayoutService>() {
 			override readonly onDidChangePartVisibility = onDidChangePartVisibility.event;
 			override isVisible(part: Parts): boolean {
 				return part === Parts.EDITOR_PART && editorVisible;
 			}
-		};
+		})();
 		const input = store.add(new EmptyFileEditorInput(undefined, layoutService, noOtherEditorParts));
 		let capabilitiesChanges = 0;
 		store.add(input.onDidChangeCapabilities(() => capabilitiesChanges++));
@@ -1745,33 +2097,38 @@ suite('Sessions - Editor Contribution', () => {
 		editorVisible = true;
 		onDidChangePartVisibility.fire({ partId: Parts.EDITOR_PART, visible: true });
 
-		assert.deepStrictEqual({
-			hiddenCapabilities,
-			visibleCapabilities: input.capabilities,
-			capabilitiesChanges
-		}, {
-			hiddenCapabilities: EditorInputCapabilities.ExcludeFromEditorLimit |
-				EditorInputCapabilities.Readonly |
-				EditorInputCapabilities.Singleton |
-				EditorInputCapabilities.ForceReveal |
-				EditorInputCapabilities.CannotClose,
-			visibleCapabilities: EditorInputCapabilities.ExcludeFromEditorLimit |
-				EditorInputCapabilities.Readonly |
-				EditorInputCapabilities.Singleton |
-				EditorInputCapabilities.ForceReveal,
-			capabilitiesChanges: 1
-		});
+		assert.deepStrictEqual(
+			{
+				hiddenCapabilities,
+				visibleCapabilities: input.capabilities,
+				capabilitiesChanges
+			},
+			{
+				hiddenCapabilities:
+					EditorInputCapabilities.ExcludeFromEditorLimit |
+					EditorInputCapabilities.Readonly |
+					EditorInputCapabilities.Singleton |
+					EditorInputCapabilities.ForceReveal |
+					EditorInputCapabilities.CannotClose,
+				visibleCapabilities:
+					EditorInputCapabilities.ExcludeFromEditorLimit |
+					EditorInputCapabilities.Readonly |
+					EditorInputCapabilities.Singleton |
+					EditorInputCapabilities.ForceReveal,
+				capabilitiesChanges: 1
+			}
+		);
 	});
 
 	test('empty file editor never exposes a resource for breadcrumbs', () => {
 		let editorVisible = false;
 		const onDidChangePartVisibility = store.add(new Emitter<IPartVisibilityChangeEvent>());
-		const layoutService = new class extends mock<IWorkbenchLayoutService>() {
+		const layoutService = new (class extends mock<IWorkbenchLayoutService>() {
 			override readonly onDidChangePartVisibility = onDidChangePartVisibility.event;
 			override isVisible(part: Parts): boolean {
 				return part === Parts.EDITOR_PART && editorVisible;
 			}
-		};
+		})();
 		const input = store.add(new EmptyFileEditorInput(createWorkspace(URI.file('/repo/worktree')), layoutService, noOtherEditorParts));
 		let labelChanges = 0;
 		store.add(input.onDidChangeLabel(() => labelChanges++));
@@ -1780,22 +2137,27 @@ suite('Sessions - Editor Contribution', () => {
 		editorVisible = true;
 		onDidChangePartVisibility.fire({ partId: Parts.EDITOR_PART, visible: true });
 
-		assert.deepStrictEqual({
-			hiddenResource,
-			visibleResource: input.resource,
-			labelChanges
-		}, {
-			hiddenResource: undefined,
-			visibleResource: undefined,
-			labelChanges: 0
-		});
+		assert.deepStrictEqual(
+			{
+				hiddenResource,
+				visibleResource: input.resource,
+				labelChanges
+			},
+			{
+				hiddenResource: undefined,
+				visibleResource: undefined,
+				labelChanges: 0
+			}
+		);
 	});
 
 	test('empty file editor serializer preserves the workspace folders', () => {
 		const instantiationService = store.add(new TestInstantiationService());
 		const layoutService = stubEditorVisibility(instantiationService, false);
 		const serializer = new EmptyFileEditorSerializer();
-		const input = store.add(new EmptyFileEditorInput(createWorkspace(URI.file('/repo/first'), URI.file('/repo/second')), layoutService, noOtherEditorParts));
+		const input = store.add(
+			new EmptyFileEditorInput(createWorkspace(URI.file('/repo/first'), URI.file('/repo/second')), layoutService, noOtherEditorParts)
+		);
 		const restored = serializer.deserialize(instantiationService, serializer.serialize(input) ?? '');
 		if (restored) {
 			store.add(restored);
@@ -1810,12 +2172,15 @@ suite('Sessions - Editor Contribution', () => {
 	test('new search tab action opens a new search editor', async () => {
 		const instantiationService = store.add(new TestInstantiationService());
 		const invoked: unknown[] = [];
-		instantiationService.stub(IInstantiationService, new class extends mock<IInstantiationService>() {
-			override invokeFunction<R, TS extends any[] = []>(fn: (accessor: ServicesAccessor, ...args: TS) => R, ..._args: TS): R {
-				invoked.push(fn);
-				return undefined as R;
-			}
-		});
+		instantiationService.stub(
+			IInstantiationService,
+			new (class extends mock<IInstantiationService>() {
+				override invokeFunction<R, TS extends any[] = []>(fn: (accessor: ServicesAccessor, ...args: TS) => R, ..._args: TS): R {
+					invoked.push(fn);
+					return undefined as R;
+				}
+			})()
+		);
 
 		stubNoChatWindow(instantiationService);
 		await new NewSearchTabAction().run(instantiationService);
@@ -1827,20 +2192,26 @@ suite('Sessions - Editor Contribution', () => {
 		const instantiationService = store.add(new TestInstantiationService());
 		const resource = URI.parse('session:1');
 		stubEditorGroupCount(instantiationService, 5);
-		instantiationService.stub(ISessionsService, new class extends mock<ISessionsService>() {
-			readonly activeSession = constObservable({ resource, ...withCreatedStatus(constObservable(true)) } as ITestSessionWithChat);
-		});
+		instantiationService.stub(
+			ISessionsService,
+			new (class extends mock<ISessionsService>() {
+				readonly activeSession = constObservable({ resource, ...withCreatedStatus(constObservable(true)) } as ITestSessionWithChat);
+			})()
+		);
 		stubSessionHostsFromSessionsService(instantiationService);
 		const opened: { resource: URI; index: number | undefined }[] = [];
-		instantiationService.stub(ISessionChangesService, new class extends mock<ISessionChangesService>() {
-			override getChangesEditorResource(sessionResource: URI): URI {
-				return changesEditorResource(sessionResource);
-			}
-			override async openChangesEditor(sessionResource: URI, options?: IEditorOptions): Promise<undefined> {
-				opened.push({ resource: sessionResource, index: options?.index });
-				return undefined;
-			}
-		});
+		instantiationService.stub(
+			ISessionChangesService,
+			new (class extends mock<ISessionChangesService>() {
+				override getChangesEditorResource(sessionResource: URI): URI {
+					return changesEditorResource(sessionResource);
+				}
+				override async openChangesEditor(sessionResource: URI, options?: IEditorOptions): Promise<undefined> {
+					opened.push({ resource: sessionResource, index: options?.index });
+					return undefined;
+				}
+			})()
+		);
 
 		stubNoChatWindow(instantiationService);
 		await new NewChangesTabAction().run(instantiationService);
@@ -1852,20 +2223,26 @@ suite('Sessions - Editor Contribution', () => {
 		const instantiationService = store.add(new TestInstantiationService());
 		const resource = URI.parse('session:new');
 		stubEditorGroupCount(instantiationService, 2);
-		instantiationService.stub(ISessionsService, new class extends mock<ISessionsService>() {
-			readonly activeSession = constObservable({ resource, ...withCreatedStatus(constObservable(false)) } as ITestSessionWithChat);
-		});
+		instantiationService.stub(
+			ISessionsService,
+			new (class extends mock<ISessionsService>() {
+				readonly activeSession = constObservable({ resource, ...withCreatedStatus(constObservable(false)) } as ITestSessionWithChat);
+			})()
+		);
 		stubSessionHostsFromSessionsService(instantiationService);
 		const opened: { resource: URI; index: number | undefined }[] = [];
-		instantiationService.stub(ISessionChangesService, new class extends mock<ISessionChangesService>() {
-			override getChangesEditorResource(sessionResource: URI): URI {
-				return changesEditorResource(sessionResource);
-			}
-			override async openChangesEditor(sessionResource: URI, options?: IEditorOptions): Promise<undefined> {
-				opened.push({ resource: sessionResource, index: options?.index });
-				return undefined;
-			}
-		});
+		instantiationService.stub(
+			ISessionChangesService,
+			new (class extends mock<ISessionChangesService>() {
+				override getChangesEditorResource(sessionResource: URI): URI {
+					return changesEditorResource(sessionResource);
+				}
+				override async openChangesEditor(sessionResource: URI, options?: IEditorOptions): Promise<undefined> {
+					opened.push({ resource: sessionResource, index: options?.index });
+					return undefined;
+				}
+			})()
+		);
 
 		stubNoChatWindow(instantiationService);
 		await new NewChangesTabAction().run(instantiationService);
@@ -1876,17 +2253,23 @@ suite('Sessions - Editor Contribution', () => {
 	test('new changes tab action is a no-op when there is no active session', async () => {
 		const instantiationService = store.add(new TestInstantiationService());
 		stubEditorGroupCount(instantiationService, 0);
-		instantiationService.stub(ISessionsService, new class extends mock<ISessionsService>() {
-			readonly activeSession = constObservable(undefined);
-		});
+		instantiationService.stub(
+			ISessionsService,
+			new (class extends mock<ISessionsService>() {
+				readonly activeSession = constObservable(undefined);
+			})()
+		);
 		stubSessionHostsFromSessionsService(instantiationService);
 		let opened = false;
-		instantiationService.stub(ISessionChangesService, new class extends mock<ISessionChangesService>() {
-			override async openChangesEditor(): Promise<undefined> {
-				opened = true;
-				return undefined;
-			}
-		});
+		instantiationService.stub(
+			ISessionChangesService,
+			new (class extends mock<ISessionChangesService>() {
+				override async openChangesEditor(): Promise<undefined> {
+					opened = true;
+					return undefined;
+				}
+			})()
+		);
 
 		stubNoChatWindow(instantiationService);
 		await new NewChangesTabAction().run(instantiationService);
@@ -1902,44 +2285,56 @@ suite('Sessions - Editor Contribution', () => {
 		const existingChanges = store.add(new TestResourceEditorInput(changesEditorResource(resource)));
 		const existingFiles = store.add(instantiationService.createInstance(EmptyFileEditorInput, workspace));
 		stubEditorGroupCount(instantiationService, 3, [existingChanges, existingFiles]);
-		instantiationService.stub(ISessionsService, new class extends mock<ISessionsService>() {
-			readonly activeSession = constObservable({
-				resource,
-				...withCreatedStatus(constObservable(true)),
-				activeChat: constObservable({ workspace: constObservable(workspace) }),
-			} as unknown as ITestSessionWithChat);
-		});
+		instantiationService.stub(
+			ISessionsService,
+			new (class extends mock<ISessionsService>() {
+				readonly activeSession = constObservable({
+					resource,
+					...withCreatedStatus(constObservable(true)),
+					activeChat: constObservable({ workspace: constObservable(workspace) })
+				} as unknown as ITestSessionWithChat);
+			})()
+		);
 		stubSessionHostsFromSessionsService(instantiationService);
 		const opened: { readonly kind: string; readonly index: number | undefined }[] = [];
-		instantiationService.stub(ISessionChangesService, new class extends mock<ISessionChangesService>() {
-			override getChangesEditorResource(sessionResource: URI): URI {
-				return changesEditorResource(sessionResource);
-			}
-			override async openChangesEditor(_sessionResource: URI, options?: IEditorOptions): Promise<undefined> {
-				opened.push({ kind: 'changes', index: options?.index });
-				return undefined;
-			}
-		});
-		instantiationService.set(IEditorService, new class extends mock<IEditorService>() {
-			override async openEditor(...args: unknown[]): Promise<undefined> {
-				if (args[0] instanceof EditorInput) {
-					store.add(args[0]);
+		instantiationService.stub(
+			ISessionChangesService,
+			new (class extends mock<ISessionChangesService>() {
+				override getChangesEditorResource(sessionResource: URI): URI {
+					return changesEditorResource(sessionResource);
 				}
-				opened.push({ kind: 'files', index: (args[1] as IEditorOptions | undefined)?.index });
-				return undefined;
-			}
-		});
+				override async openChangesEditor(_sessionResource: URI, options?: IEditorOptions): Promise<undefined> {
+					opened.push({ kind: 'changes', index: options?.index });
+					return undefined;
+				}
+			})()
+		);
+		instantiationService.set(
+			IEditorService,
+			new (class extends mock<IEditorService>() {
+				override async openEditor(...args: unknown[]): Promise<undefined> {
+					if (args[0] instanceof EditorInput) {
+						store.add(args[0]);
+					}
+					opened.push({ kind: 'files', index: (args[1] as IEditorOptions | undefined)?.index });
+					return undefined;
+				}
+			})()
+		);
 
 		stubNoChatWindow(instantiationService);
 		await new NewChangesTabAction().run(instantiationService);
 		await new NewFileTabAction().run(instantiationService);
 
-		assert.deepStrictEqual(opened, [{ kind: 'changes', index: undefined }, { kind: 'files', index: undefined }]);
+		assert.deepStrictEqual(opened, [
+			{ kind: 'changes', index: undefined },
+			{ kind: 'files', index: undefined }
+		]);
 	});
 
 	test('maximize editor hides the terminal panel before maximizing', async () => {
 		const instantiationService = store.add(new TestInstantiationService());
-		const layoutService = new class extends mock<IAgentWorkbenchLayoutService>() {
+		const layoutService = new (class extends mock<IAgentWorkbenchLayoutService>() {
 			readonly calls: string[] = [];
 			readonly hiddenParts: Parts[] = [];
 			editorMaximized = false;
@@ -1964,13 +2359,16 @@ suite('Sessions - Editor Contribution', () => {
 				this.calls.push(maximized ? 'maximizeEditor' : 'restoreEditor');
 				this.editorMaximized = maximized;
 			}
-		};
+		})();
 		instantiationService.set(IAgentWorkbenchLayoutService, layoutService);
-		instantiationService.set(IViewsService, new class extends mock<IViewsService>() {
-			override isViewVisible(id: string): boolean {
-				return id === TERMINAL_VIEW_ID;
-			}
-		});
+		instantiationService.set(
+			IViewsService,
+			new (class extends mock<IViewsService>() {
+				override isViewVisible(id: string): boolean {
+					return id === TERMINAL_VIEW_ID;
+				}
+			})()
+		);
 
 		const handler = CommandsRegistry.getCommand('workbench.action.agentSessions.maximizeMainEditorPart')?.handler;
 		assert.ok(handler, 'Command handler should be registered');
@@ -1984,7 +2382,7 @@ suite('Sessions - Editor Contribution', () => {
 
 	test('maximize editor keeps non-terminal panels visible', async () => {
 		const instantiationService = store.add(new TestInstantiationService());
-		const layoutService = new class extends mock<IAgentWorkbenchLayoutService>() {
+		const layoutService = new (class extends mock<IAgentWorkbenchLayoutService>() {
 			readonly hiddenParts: Parts[] = [];
 			editorMaximized = false;
 			panelVisible = true;
@@ -2006,13 +2404,16 @@ suite('Sessions - Editor Contribution', () => {
 			override setEditorMaximized(maximized: boolean): void {
 				this.editorMaximized = maximized;
 			}
-		};
+		})();
 		instantiationService.set(IAgentWorkbenchLayoutService, layoutService);
-		instantiationService.set(IViewsService, new class extends mock<IViewsService>() {
-			override isViewVisible(_id: string): boolean {
-				return false;
-			}
-		});
+		instantiationService.set(
+			IViewsService,
+			new (class extends mock<IViewsService>() {
+				override isViewVisible(_id: string): boolean {
+					return false;
+				}
+			})()
+		);
 
 		const handler = CommandsRegistry.getCommand('workbench.action.agentSessions.maximizeMainEditorPart')?.handler;
 		assert.ok(handler, 'Command handler should be registered');
@@ -2025,7 +2426,7 @@ suite('Sessions - Editor Contribution', () => {
 
 	test('restore editor reopens the terminal panel when maximize hid it', async () => {
 		const instantiationService = store.add(new TestInstantiationService());
-		const layoutService = new class extends mock<IAgentWorkbenchLayoutService>() {
+		const layoutService = new (class extends mock<IAgentWorkbenchLayoutService>() {
 			readonly hiddenParts: Parts[] = [];
 			readonly shownParts: Parts[] = [];
 			readonly maximizedStates: boolean[] = [];
@@ -2049,13 +2450,16 @@ suite('Sessions - Editor Contribution', () => {
 			override setEditorMaximized(maximized: boolean): void {
 				this.maximizedStates.push(maximized);
 			}
-		};
+		})();
 		instantiationService.set(IAgentWorkbenchLayoutService, layoutService);
-		instantiationService.set(IViewsService, new class extends mock<IViewsService>() {
-			override isViewVisible(id: string): boolean {
-				return id === TERMINAL_VIEW_ID;
-			}
-		});
+		instantiationService.set(
+			IViewsService,
+			new (class extends mock<IViewsService>() {
+				override isViewVisible(id: string): boolean {
+					return id === TERMINAL_VIEW_ID;
+				}
+			})()
+		);
 
 		const maximizeHandler = CommandsRegistry.getCommand('workbench.action.agentSessions.maximizeMainEditorPart')?.handler;
 		const restoreHandler = CommandsRegistry.getCommand('workbench.action.agentSessions.restoreMainEditorPart')?.handler;
@@ -2073,7 +2477,7 @@ suite('Sessions - Editor Contribution', () => {
 
 	test('restore editor does not reopen the panel when maximize left it visible', async () => {
 		const instantiationService = store.add(new TestInstantiationService());
-		const layoutService = new class extends mock<IAgentWorkbenchLayoutService>() {
+		const layoutService = new (class extends mock<IAgentWorkbenchLayoutService>() {
 			readonly shownParts: Parts[] = [];
 			readonly maximizedStates: boolean[] = [];
 			panelVisible = true;
@@ -2094,13 +2498,16 @@ suite('Sessions - Editor Contribution', () => {
 			override setEditorMaximized(maximized: boolean): void {
 				this.maximizedStates.push(maximized);
 			}
-		};
+		})();
 		instantiationService.set(IAgentWorkbenchLayoutService, layoutService);
-		instantiationService.set(IViewsService, new class extends mock<IViewsService>() {
-			override isViewVisible(_id: string): boolean {
-				return false;
-			}
-		});
+		instantiationService.set(
+			IViewsService,
+			new (class extends mock<IViewsService>() {
+				override isViewVisible(_id: string): boolean {
+					return false;
+				}
+			})()
+		);
 
 		const maximizeHandler = CommandsRegistry.getCommand('workbench.action.agentSessions.maximizeMainEditorPart')?.handler;
 		const restoreHandler = CommandsRegistry.getCommand('workbench.action.agentSessions.restoreMainEditorPart')?.handler;
@@ -2116,27 +2523,51 @@ suite('Sessions - Editor Contribution', () => {
 	});
 
 	suite('Open in Editor Area of a modal editor', () => {
-
 		const VETO = 'Cannot leave its window';
 
 		/** Records what the action changes around the move: the setting, the layout, the changes it reopens and the dialogs it shows. */
 		function stubServices(instantiationService: TestInstantiationService, log: string[], changesView?: ChangesViewPane): void {
-			instantiationService.stub(IConfigurationService, new class extends mock<IConfigurationService>() {
-				override async updateValue(key: string, value: unknown): Promise<void> { log.push(`set ${key} ${value}`); }
-			}());
-			instantiationService.stub(IAgentWorkbenchLayoutService, new class extends mock<IAgentWorkbenchLayoutService>() {
-				override setPartHidden(hidden: boolean, part: Parts): void { log.push(`${hidden ? 'hide' : 'show'} ${part}`); }
-				override setEditorMaximized(maximized: boolean): void { log.push(`maximized ${maximized}`); }
-			}());
-			instantiationService.stub(IDialogService, new class extends mock<IDialogService>() {
-				override async error(message: string): Promise<void> { log.push(`veto: ${message}`); }
-			}());
-			instantiationService.stub(IViewsService, new class extends mock<IViewsService>() {
-				override getViewWithId<T extends IView>(): T | null { return changesView ? changesView as IView as T : null; }
-			}());
-			instantiationService.stub(IChangesViewService, new class extends mock<IChangesViewService>() {
-				override readonly activeSessionChangesObs = constObservable([upcastPartial<ISessionFileChange>({ modifiedUri: URI.file('/changed') })]);
-			}());
+			instantiationService.stub(
+				IConfigurationService,
+				new (class extends mock<IConfigurationService>() {
+					override async updateValue(key: string, value: unknown): Promise<void> {
+						log.push(`set ${key} ${value}`);
+					}
+				})()
+			);
+			instantiationService.stub(
+				IAgentWorkbenchLayoutService,
+				new (class extends mock<IAgentWorkbenchLayoutService>() {
+					override setPartHidden(hidden: boolean, part: Parts): void {
+						log.push(`${hidden ? 'hide' : 'show'} ${part}`);
+					}
+					override setEditorMaximized(maximized: boolean): void {
+						log.push(`maximized ${maximized}`);
+					}
+				})()
+			);
+			instantiationService.stub(
+				IDialogService,
+				new (class extends mock<IDialogService>() {
+					override async error(message: string): Promise<void> {
+						log.push(`veto: ${message}`);
+					}
+				})()
+			);
+			instantiationService.stub(
+				IViewsService,
+				new (class extends mock<IViewsService>() {
+					override getViewWithId<T extends IView>(): T | null {
+						return changesView ? (changesView as IView as T) : null;
+					}
+				})()
+			);
+			instantiationService.stub(
+				IChangesViewService,
+				new (class extends mock<IChangesViewService>() {
+					override readonly activeSessionChangesObs = constObservable([upcastPartial<ISessionFileChange>({ modifiedUri: URI.file('/changed') })]);
+				})()
+			);
 		}
 
 		/**
@@ -2145,8 +2576,17 @@ suite('Sessions - Editor Contribution', () => {
 		 */
 		async function runOnParts(options: { readonly navigation: boolean; readonly later?: 'canGo' | 'cannotGo' }) {
 			const disposables = store.add(new DisposableStore());
-			disposables.add(registerTestEditor('modalEditorInEditorAreaEditor', [new SyncDescriptor(TestFileEditorInput), new SyncDescriptor(SideBySideEditorInput)], 'modalEditorInEditorAreaInput'));
-			const instantiationService = workbenchInstantiationService({ contextKeyService: instantiationService => instantiationService.createInstance(MockScopableContextKeyService) }, disposables);
+			disposables.add(
+				registerTestEditor(
+					'modalEditorInEditorAreaEditor',
+					[new SyncDescriptor(TestFileEditorInput), new SyncDescriptor(SideBySideEditorInput)],
+					'modalEditorInEditorAreaInput'
+				)
+			);
+			const instantiationService = workbenchInstantiationService(
+				{ contextKeyService: instantiationService => instantiationService.createInstance(MockScopableContextKeyService) },
+				disposables
+			);
 			instantiationService.invokeFunction(accessor => Registry.as<IEditorFactoryRegistry>(EditorExtensions.EditorFactory).start(accessor));
 			const parts = await createEditorParts(instantiationService, disposables);
 			instantiationService.stub(IEditorGroupsService, parts);
@@ -2155,8 +2595,11 @@ suite('Sessions - Editor Contribution', () => {
 			if (!modal.maximized) {
 				modal.toggleMaximized(); // the size a modal editor last had carries over to the next one
 			}
-			const navigation = options.navigation ? { total: 1, current: 0, navigate: () => { } } : undefined;
-			await modal.activeGroup.openEditor(disposables.add(new TestFileEditorInput(URI.file('/first'), 'modalEditorInEditorAreaInput')), { pinned: true, modal: { navigation } });
+			const navigation = options.navigation ? { total: 1, current: 0, navigate: () => {} } : undefined;
+			await modal.activeGroup.openEditor(disposables.add(new TestFileEditorInput(URI.file('/first'), 'modalEditorInEditorAreaInput')), {
+				pinned: true,
+				modal: { navigation }
+			});
 			if (options.later) {
 				const later = disposables.add(new TestFileEditorInput(URI.file('/later'), 'modalEditorInEditorAreaInput'));
 				if (options.later === 'cannotGo') {
@@ -2174,19 +2617,37 @@ suite('Sessions - Editor Contribution', () => {
 
 			// Once the parts exist with the services they use, the action records what it changes around them
 			const log: string[] = [];
-			stubServices(instantiationService, log, upcastPartial<ChangesViewPane>({ openChanges: async resource => { log.push(`open changes ${resource?.path}`); } }));
-			instantiationService.stub(ICommandService, new class extends mock<ICommandService>() {
-				override async executeCommand<R>(id: string): Promise<R> {
-					log.push(`run ${id}`);
-					const moved = await instantiationService.invokeFunction(accessor => new MoveModalEditorToMainWindowAction().run(accessor));
-					log.push(`moved ${moved}`);
-					return moved as R;
-				}
-			}());
-			instantiationService.stub(IAgentWorkbenchLayoutService, new class extends mock<IAgentWorkbenchLayoutService>() {
-				override setPartHidden(hidden: boolean, part: Parts): void { log.push(`${hidden ? 'hide' : 'show'} ${part}`); }
-				override setEditorMaximized(maximized: boolean): void { log.push(`maximized ${maximized}`); }
-			}());
+			stubServices(
+				instantiationService,
+				log,
+				upcastPartial<ChangesViewPane>({
+					openChanges: async resource => {
+						log.push(`open changes ${resource?.path}`);
+					}
+				})
+			);
+			instantiationService.stub(
+				ICommandService,
+				new (class extends mock<ICommandService>() {
+					override async executeCommand<R>(id: string): Promise<R> {
+						log.push(`run ${id}`);
+						const moved = await instantiationService.invokeFunction(accessor => new MoveModalEditorToMainWindowAction().run(accessor));
+						log.push(`moved ${moved}`);
+						return moved as R;
+					}
+				})()
+			);
+			instantiationService.stub(
+				IAgentWorkbenchLayoutService,
+				new (class extends mock<IAgentWorkbenchLayoutService>() {
+					override setPartHidden(hidden: boolean, part: Parts): void {
+						log.push(`${hidden ? 'hide' : 'show'} ${part}`);
+					}
+					override setEditorMaximized(maximized: boolean): void {
+						log.push(`maximized ${maximized}`);
+					}
+				})()
+			);
 			const focusedGroup = parts.activeGroup;
 			disposables.add(parts.mainPart.activeGroup.onDidFocus(() => log.push('focus main')));
 
@@ -2200,7 +2661,7 @@ suite('Sessions - Editor Contribution', () => {
 				modalEditors: modalOpen ? editorsOf(modal.activeGroup) : [],
 				mainEditors: editorsOf(parts.mainPart.activeGroup),
 				activeGroupUnchanged: parts.activeGroup === focusedGroup,
-				events: [...events],
+				events: [...events]
 			};
 			if (modalOpen) {
 				await modal.close();
@@ -2211,72 +2672,130 @@ suite('Sessions - Editor Contribution', () => {
 
 		test('with a later editor that cannot go, changes nothing: no editor, setting, layout, focus or group event, and one dialog', async () => {
 			assert.deepStrictEqual(await runOnParts({ navigation: false, later: 'cannotGo' }), {
-				log: [`veto: ${VETO}`], modalOpen: true, modalEditors: ['/first', '/later'], mainEditors: [], activeGroupUnchanged: true, events: [],
+				log: [`veto: ${VETO}`],
+				modalOpen: true,
+				modalEditors: ['/first', '/later'],
+				mainEditors: [],
+				activeGroupUnchanged: true,
+				events: []
 			});
 		});
 
 		test('navigating changes with a later editor that cannot go changes nothing either', async () => {
 			assert.deepStrictEqual(await runOnParts({ navigation: true, later: 'cannotGo' }), {
-				log: [`veto: ${VETO}`], modalOpen: true, modalEditors: ['/first', '/later'], mainEditors: [], activeGroupUnchanged: true, events: [],
+				log: [`veto: ${VETO}`],
+				modalOpen: true,
+				modalEditors: ['/first', '/later'],
+				mainEditors: [],
+				activeGroupUnchanged: true,
+				events: []
 			});
 		});
 
 		test('navigating changes with only the changes editor reopens the changes, which closes the modal editor, and still maximizes and focuses', async () => {
 			const result = await runOnParts({ navigation: true });
-			assert.deepStrictEqual({ log: result.log, modalOpen: result.modalOpen }, {
-				// The modal editor gives focus back to the main window as it closes, before the action focuses it
-				log: ['set workbench.editor.useModal some', `show ${Parts.EDITOR_PART}`, 'open changes /changed', 'focus main', 'maximized true', 'focus main'],
-				modalOpen: false,
-			});
+			assert.deepStrictEqual(
+				{ log: result.log, modalOpen: result.modalOpen },
+				{
+					// The modal editor gives focus back to the main window as it closes, before the action focuses it
+					log: [
+						'set workbench.editor.useModal some',
+						`show ${Parts.EDITOR_PART}`,
+						'open changes /changed',
+						'focus main',
+						'maximized true',
+						'focus main'
+					],
+					modalOpen: false
+				}
+			);
 		});
 
 		test('navigating changes with a later editor that can go moves it, then maximizes and focuses', async () => {
 			const result = await runOnParts({ navigation: true, later: 'canGo' });
-			assert.deepStrictEqual({ log: result.log, modalOpen: result.modalOpen, mainEditors: result.mainEditors }, {
-				// The move focuses the main window as its editors arrive and as the modal editor closes
-				log: ['set workbench.editor.useModal some', `show ${Parts.EDITOR_PART}`, 'open changes /changed', `run ${MOVE_MODAL_EDITOR_TO_MAIN_COMMAND_ID}`, 'focus main', 'focus main', 'moved true', 'maximized true', 'focus main'],
-				modalOpen: false,
-				mainEditors: ['/later'],
-			});
+			assert.deepStrictEqual(
+				{ log: result.log, modalOpen: result.modalOpen, mainEditors: result.mainEditors },
+				{
+					// The move focuses the main window as its editors arrive and as the modal editor closes
+					log: [
+						'set workbench.editor.useModal some',
+						`show ${Parts.EDITOR_PART}`,
+						'open changes /changed',
+						`run ${MOVE_MODAL_EDITOR_TO_MAIN_COMMAND_ID}`,
+						'focus main',
+						'focus main',
+						'moved true',
+						'maximized true',
+						'focus main'
+					],
+					modalOpen: false,
+					mainEditors: ['/later']
+				}
+			);
 		});
 
 		/** Runs the action on a modal editor whose editors can go, with the move command answering `moved`, recording what the action does. */
 		async function runAllowed(options: { navigation?: boolean; moved: boolean }): Promise<string[]> {
 			const log: string[] = [];
-			const modalGroup = new class extends mock<IEditorGroup>() {
+			const modalGroup = new (class extends mock<IEditorGroup>() {
 				override readonly id = 2;
 				override readonly editors = [store.add(new TestFileEditorInput(URI.file('/ordinary'), 'modalEditorInEditorAreaInput'))];
 				override readonly activeEditor = this.editors[0];
-				override readonly activeEditorPane = options.navigation ? new class extends mock<IVisibleEditorPane>() {
-					override readonly options = { modal: { navigation: { total: 1, current: 0, navigate: () => { } } } };
-				}() : undefined;
-				override async closeEditor(): Promise<boolean> { log.push('close first editor'); return true; }
-			}();
-			const modalPart = new class extends mock<IModalEditorPart>() {
+				override readonly activeEditorPane = options.navigation
+					? new (class extends mock<IVisibleEditorPane>() {
+							override readonly options = { modal: { navigation: { total: 1, current: 0, navigate: () => {} } } };
+						})()
+					: undefined;
+				override async closeEditor(): Promise<boolean> {
+					log.push('close first editor');
+					return true;
+				}
+			})();
+			const modalPart = new (class extends mock<IModalEditorPart>() {
 				override readonly activeGroup = modalGroup;
 				override readonly maximized = true;
-				override getGroups() { return [modalGroup]; }
-			}();
-			const mainGroup = new class extends mock<IEditorGroup>() {
-				override readonly id = 1;
-				override focus(): void { log.push('focus'); }
-			}();
-			const mainPart = new class extends mock<IEditorPart>() {
-				override readonly activeGroup = mainGroup;
-			}();
-			const instantiationService = store.add(new TestInstantiationService());
-			instantiationService.stub(IEditorGroupsService, new class extends mock<IEditorGroupsService>() {
-				override readonly activeModalEditorPart = modalPart;
-				override readonly mainPart = mainPart;
-				override get activeGroup() { return mainGroup; }
-			}());
-			instantiationService.stub(ICommandService, new class extends mock<ICommandService>() {
-				override async executeCommand<R>(id: string): Promise<R> {
-					log.push(`run ${id}`);
-					return options.moved as R;
+				override getGroups() {
+					return [modalGroup];
 				}
-			}());
-			stubServices(instantiationService, log, upcastPartial<ChangesViewPane>({ openChanges: async resource => { log.push(`open changes ${resource?.path}`); } }));
+			})();
+			const mainGroup = new (class extends mock<IEditorGroup>() {
+				override readonly id = 1;
+				override focus(): void {
+					log.push('focus');
+				}
+			})();
+			const mainPart = new (class extends mock<IEditorPart>() {
+				override readonly activeGroup = mainGroup;
+			})();
+			const instantiationService = store.add(new TestInstantiationService());
+			instantiationService.stub(
+				IEditorGroupsService,
+				new (class extends mock<IEditorGroupsService>() {
+					override readonly activeModalEditorPart = modalPart;
+					override readonly mainPart = mainPart;
+					override get activeGroup() {
+						return mainGroup;
+					}
+				})()
+			);
+			instantiationService.stub(
+				ICommandService,
+				new (class extends mock<ICommandService>() {
+					override async executeCommand<R>(id: string): Promise<R> {
+						log.push(`run ${id}`);
+						return options.moved as R;
+					}
+				})()
+			);
+			stubServices(
+				instantiationService,
+				log,
+				upcastPartial<ChangesViewPane>({
+					openChanges: async resource => {
+						log.push(`open changes ${resource?.path}`);
+					}
+				})
+			);
 
 			await instantiationService.invokeFunction(accessor => new OpenModalEditorInEditorAction().run(accessor));
 
@@ -2284,63 +2803,117 @@ suite('Sessions - Editor Contribution', () => {
 		}
 
 		test('with editors that can go, opens them in the editor area, maximized as the modal editor was, and focused', async () => {
-			assert.deepStrictEqual(await runAllowed({ moved: true }), ['set workbench.editor.useModal some', `show ${Parts.EDITOR_PART}`, `run ${MOVE_MODAL_EDITOR_TO_MAIN_COMMAND_ID}`, 'maximized true', 'focus']);
+			assert.deepStrictEqual(await runAllowed({ moved: true }), [
+				'set workbench.editor.useModal some',
+				`show ${Parts.EDITOR_PART}`,
+				`run ${MOVE_MODAL_EDITOR_TO_MAIN_COMMAND_ID}`,
+				'maximized true',
+				'focus'
+			]);
 		});
 
 		test('with navigation through changes, reopens the changes editor at the current change, as before', async () => {
-			assert.deepStrictEqual(await runAllowed({ navigation: true, moved: true }), ['set workbench.editor.useModal some', `show ${Parts.EDITOR_PART}`, 'open changes /changed', 'close first editor', `run ${MOVE_MODAL_EDITOR_TO_MAIN_COMMAND_ID}`, 'maximized true', 'focus']);
+			assert.deepStrictEqual(await runAllowed({ navigation: true, moved: true }), [
+				'set workbench.editor.useModal some',
+				`show ${Parts.EDITOR_PART}`,
+				'open changes /changed',
+				'close first editor',
+				`run ${MOVE_MODAL_EDITOR_TO_MAIN_COMMAND_ID}`,
+				'maximized true',
+				'focus'
+			]);
 		});
 
 		test('with navigation reordered by Separate Test Files, reopens the active modal file rather than the provider index', async () => {
 			const log: string[] = [];
 			const testUri = URI.file('/workspace/a.test.ts');
 			const regularUri = URI.file('/workspace/z.ts');
-			const modalGroup = new class extends mock<IEditorGroup>() {
+			const modalGroup = new (class extends mock<IEditorGroup>() {
 				override readonly id = 2;
 				override readonly editors = [store.add(new TestFileEditorInput(regularUri, 'modalEditorInEditorAreaInput'))];
 				override readonly activeEditor = this.editors[0];
-				override readonly activeEditorPane = new class extends mock<IVisibleEditorPane>() {
+				override readonly activeEditorPane = new (class extends mock<IVisibleEditorPane>() {
 					// Separated order puts z.ts at index 0 while provider order has a.test.ts at index 0.
-					override readonly options = { modal: { navigation: { total: 2, current: 0, navigate: () => { } } } };
-				}();
-				override async closeEditor(): Promise<boolean> { log.push('close first editor'); return true; }
-			}();
-			const modalPart = new class extends mock<IModalEditorPart>() {
+					override readonly options = { modal: { navigation: { total: 2, current: 0, navigate: () => {} } } };
+				})();
+				override async closeEditor(): Promise<boolean> {
+					log.push('close first editor');
+					return true;
+				}
+			})();
+			const modalPart = new (class extends mock<IModalEditorPart>() {
 				override readonly activeGroup = modalGroup;
 				override readonly maximized = false;
-				override getGroups() { return [modalGroup]; }
-			}();
-			const mainGroup = new class extends mock<IEditorGroup>() {
+				override getGroups() {
+					return [modalGroup];
+				}
+			})();
+			const mainGroup = new (class extends mock<IEditorGroup>() {
 				override readonly id = 1;
-				override focus(): void { log.push('focus'); }
-			}();
-			const mainPart = new class extends mock<IEditorPart>() {
+				override focus(): void {
+					log.push('focus');
+				}
+			})();
+			const mainPart = new (class extends mock<IEditorPart>() {
 				override readonly activeGroup = mainGroup;
-			}();
+			})();
 			const instantiationService = store.add(new TestInstantiationService());
-			instantiationService.stub(IEditorGroupsService, new class extends mock<IEditorGroupsService>() {
-				override readonly activeModalEditorPart = modalPart;
-				override readonly mainPart = mainPart;
-				override get activeGroup() { return mainGroup; }
-			}());
-			instantiationService.stub(ICommandService, new class extends mock<ICommandService>() {
-				override async executeCommand<R>(id: string): Promise<R> { log.push(`run ${id}`); return true as R; }
-			}());
-			stubServices(instantiationService, log, upcastPartial<ChangesViewPane>({ openChanges: async resource => { log.push(`open changes ${resource?.path}`); } }));
-			instantiationService.stub(IChangesViewService, new class extends mock<IChangesViewService>() {
-				override readonly activeSessionChangesObs = constObservable([
-					upcastPartial<ISessionFileChange>({ uri: testUri, modifiedUri: testUri }),
-					upcastPartial<ISessionFileChange>({ uri: regularUri, modifiedUri: regularUri }),
-				]);
-			}());
+			instantiationService.stub(
+				IEditorGroupsService,
+				new (class extends mock<IEditorGroupsService>() {
+					override readonly activeModalEditorPart = modalPart;
+					override readonly mainPart = mainPart;
+					override get activeGroup() {
+						return mainGroup;
+					}
+				})()
+			);
+			instantiationService.stub(
+				ICommandService,
+				new (class extends mock<ICommandService>() {
+					override async executeCommand<R>(id: string): Promise<R> {
+						log.push(`run ${id}`);
+						return true as R;
+					}
+				})()
+			);
+			stubServices(
+				instantiationService,
+				log,
+				upcastPartial<ChangesViewPane>({
+					openChanges: async resource => {
+						log.push(`open changes ${resource?.path}`);
+					}
+				})
+			);
+			instantiationService.stub(
+				IChangesViewService,
+				new (class extends mock<IChangesViewService>() {
+					override readonly activeSessionChangesObs = constObservable([
+						upcastPartial<ISessionFileChange>({ uri: testUri, modifiedUri: testUri }),
+						upcastPartial<ISessionFileChange>({ uri: regularUri, modifiedUri: regularUri })
+					]);
+				})()
+			);
 
 			await instantiationService.invokeFunction(accessor => new OpenModalEditorInEditorAction().run(accessor));
 
-			assert.deepStrictEqual(log, ['set workbench.editor.useModal some', `show ${Parts.EDITOR_PART}`, 'open changes /workspace/z.ts', 'close first editor', `run ${MOVE_MODAL_EDITOR_TO_MAIN_COMMAND_ID}`, 'focus']);
+			assert.deepStrictEqual(log, [
+				'set workbench.editor.useModal some',
+				`show ${Parts.EDITOR_PART}`,
+				'open changes /workspace/z.ts',
+				'close first editor',
+				`run ${MOVE_MODAL_EDITOR_TO_MAIN_COMMAND_ID}`,
+				'focus'
+			]);
 		});
 
 		test('neither maximizes nor focuses when the move command refuses after all', async () => {
-			assert.deepStrictEqual(await runAllowed({ moved: false }), ['set workbench.editor.useModal some', `show ${Parts.EDITOR_PART}`, `run ${MOVE_MODAL_EDITOR_TO_MAIN_COMMAND_ID}`]);
+			assert.deepStrictEqual(await runAllowed({ moved: false }), [
+				'set workbench.editor.useModal some',
+				`show ${Parts.EDITOR_PART}`,
+				`run ${MOVE_MODAL_EDITOR_TO_MAIN_COMMAND_ID}`
+			]);
 		});
 	});
 });

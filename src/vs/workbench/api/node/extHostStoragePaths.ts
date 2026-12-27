@@ -14,7 +14,6 @@ import { ILogService } from '../../../platform/log/common/log.js';
 import { Promises } from '../../../base/node/pfs.js';
 
 export class ExtensionStoragePaths extends CommonExtensionStoragePaths {
-
 	private _workspaceStorageLock: Lock | null = null;
 
 	protected override async _getWorkspaceStorageURI(storageName: string): Promise<URI> {
@@ -35,11 +34,9 @@ export class ExtensionStoragePaths extends CommonExtensionStoragePaths {
 			if (attempt === 0) {
 				workspaceStoragePath = workspaceStorageBase;
 			} else {
-				workspaceStoragePath = (
-					/[/\\]$/.test(workspaceStorageBase)
-						? `${workspaceStorageBase.substr(0, workspaceStorageBase.length - 1)}-${attempt}`
-						: `${workspaceStorageBase}-${attempt}`
-				);
+				workspaceStoragePath = /[/\\]$/.test(workspaceStorageBase)
+					? `${workspaceStorageBase.substr(0, workspaceStorageBase.length - 1)}-${attempt}`
+					: `${workspaceStorageBase}-${attempt}`;
 			}
 
 			await mkdir(workspaceStoragePath);
@@ -77,15 +74,13 @@ async function mkdir(dir: string): Promise<void> {
 
 	try {
 		await fs.promises.mkdir(dir, { recursive: true });
-	} catch {
-	}
+	} catch {}
 }
 
 const MTIME_UPDATE_TIME = 1000; // 1s
 const STALE_LOCK_TIME = 10 * 60 * 1000; // 10 minutes
 
 class Lock extends Disposable {
-
 	private readonly _timer: IntervalTimer;
 
 	constructor(
@@ -113,7 +108,9 @@ class Lock extends Disposable {
 
 	public override dispose(): void {
 		super.dispose();
-		try { fs.unlinkSync(this.filename); } catch (err) { }
+		try {
+			fs.unlinkSync(this.filename);
+		} catch (err) {}
 	}
 
 	public async setWillRelease(timeUntilReleaseMs: number): Promise<void> {

@@ -21,9 +21,21 @@
 
 /** Programs that "wrap" the actual program we want to identify. */
 const WRAPPER_PROGRAMS = new Set([
-	'sudo', 'doas', 'time', 'command', 'builtin', 'exec',
-	'nice', 'ionice', 'nohup', 'env', 'xargs', 'stdbuf',
-	'unbuffer', 'script', 'timeout',
+	'sudo',
+	'doas',
+	'time',
+	'command',
+	'builtin',
+	'exec',
+	'nice',
+	'ionice',
+	'nohup',
+	'env',
+	'xargs',
+	'stdbuf',
+	'unbuffer',
+	'script',
+	'timeout'
 ]);
 
 const ENV_ASSIGN_RE = /^[A-Za-z_][A-Za-z0-9_]*=.*$/;
@@ -45,7 +57,7 @@ export function tokenize(segment: string): string[] {
 	for (let i = 0; i < segment.length; i++) {
 		const ch = segment[i];
 		if (inSingle) {
-			if (ch === '\'') {
+			if (ch === `'`) {
 				inSingle = false;
 			} else {
 				cur += ch;
@@ -77,7 +89,7 @@ export function tokenize(segment: string): string[] {
 			hasContent = true;
 			continue;
 		}
-		if (ch === '\'') {
+		if (ch === `'`) {
 			inSingle = true;
 			hasContent = true;
 			continue;
@@ -146,7 +158,7 @@ function splitSegments(command: string): Array<{ raw: string; sep: SegmentSepara
 		const ch = command[i];
 		if (inSingle) {
 			cur += ch;
-			if (ch === '\'') {
+			if (ch === `'`) {
 				inSingle = false;
 			}
 			continue;
@@ -168,7 +180,7 @@ function splitSegments(command: string): Array<{ raw: string; sep: SegmentSepara
 			i++;
 			continue;
 		}
-		if (ch === '\'') {
+		if (ch === `'`) {
 			inSingle = true;
 			cur += ch;
 			continue;
@@ -265,7 +277,7 @@ function stripPrefixesAndWrappers(rawTokens: readonly string[]): {
 	return {
 		tokens: rawTokens.slice(i),
 		envPrefixes,
-		wrappers,
+		wrappers
 	};
 }
 
@@ -294,7 +306,7 @@ export function parseCommand(command: string | undefined): IParsedCommand | unde
 			tokens,
 			envPrefixes,
 			wrappers,
-			trailingSeparator: seg.sep,
+			trailingSeparator: seg.sep
 		};
 	});
 	return { raw: trimmed, segments };
@@ -367,7 +379,7 @@ export function segmentHasFlag(segment: ICommandSegment, flags: readonly string[
  */
 export function findSegments(
 	parsed: IParsedCommand,
-	predicate: (head: { head: string; sub: string | undefined }, segment: ICommandSegment) => boolean,
+	predicate: (head: { head: string; sub: string | undefined }, segment: ICommandSegment) => boolean
 ): ICommandSegment[] {
 	const out: ICommandSegment[] = [];
 	for (const seg of parsed.segments) {

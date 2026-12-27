@@ -3,8 +3,6 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-
-
 import assert from 'assert';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
 import { MockContextKeyService } from '../../../../../platform/keybinding/test/common/mockKeybindingService.js';
@@ -21,10 +19,7 @@ suite('Workbench - TestProfileService', () => {
 
 	setup(() => {
 		idCounter = 0;
-		t = ds.add(new TestProfileService(
-			new MockContextKeyService(),
-			ds.add(new TestStorageService()),
-		));
+		t = ds.add(new TestProfileService(new MockContextKeyService(), ds.add(new TestStorageService())));
 	});
 
 	const addProfile = (profile: Partial<ITestRunProfile>) => {
@@ -37,7 +32,7 @@ suite('Workbench - TestProfileService', () => {
 			hasConfigurationHandler: false,
 			tag: null,
 			supportsContinuousRun: false,
-			...profile,
+			...profile
 		};
 
 		t.addProfile(upcastPartial<IMainThreadTestController>({ id: 'ctrlId' }), p);
@@ -45,7 +40,10 @@ suite('Workbench - TestProfileService', () => {
 	};
 
 	const assertGroupDefaults = (group: TestRunProfileBitset, expected: ITestRunProfile[]) => {
-		assert.deepStrictEqual(t.getGroupDefaultProfiles(group).map(p => p.label), expected.map(e => e.label));
+		assert.deepStrictEqual(
+			t.getGroupDefaultProfiles(group).map(p => p.label),
+			expected.map(e => e.label)
+		);
 	};
 
 	const expectProfiles = (expected: ITestRunProfile[], actual: string[]) => {

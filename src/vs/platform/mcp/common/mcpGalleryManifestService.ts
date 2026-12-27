@@ -11,13 +11,9 @@ import { IProductService } from '../../product/common/productService.js';
 import { IRequestService, isSuccess } from '../../request/common/request.js';
 import { McpGalleryResourceType, IMcpGalleryManifest, IMcpGalleryManifestService, McpGalleryManifestStatus } from './mcpGalleryManifest.js';
 
-const SUPPORTED_VERSIONS = [
-	'v0.1',
-	'v0',
-];
+const SUPPORTED_VERSIONS = ['v0.1', 'v0'];
 
 export class McpGalleryManifestService extends Disposable implements IMcpGalleryManifestService {
-
 	readonly _serviceBrand: undefined;
 	readonly onDidChangeMcpGalleryManifest = Event.None;
 	readonly onDidChangeMcpGalleryManifestStatus = Event.None;
@@ -31,7 +27,7 @@ export class McpGalleryManifestService extends Disposable implements IMcpGallery
 	constructor(
 		@IProductService private readonly productService: IProductService,
 		@IRequestService private readonly requestService: IRequestService,
-		@ILogService protected readonly logService: ILogService,
+		@ILogService protected readonly logService: ILogService
 	) {
 		super();
 	}
@@ -53,7 +49,7 @@ export class McpGalleryManifestService extends Disposable implements IMcpGallery
 		if (!version) {
 			let versionPromise = this.versionByUrl.get(url);
 			if (!versionPromise) {
-				this.versionByUrl.set(url, versionPromise = this.getVersion(url));
+				this.versionByUrl.set(url, (versionPromise = this.getVersion(url)));
 			}
 			version = await versionPromise;
 		}
@@ -135,11 +131,14 @@ export class McpGalleryManifestService extends Disposable implements IMcpGallery
 
 	private async checkVersion(url: string, version: string): Promise<boolean> {
 		try {
-			const context = await this.requestService.request({
-				type: 'GET',
-				url: `${url}/${version}/servers?limit=1`,
-				callSite: 'mcpGalleryManifestService.checkVersion'
-			}, CancellationToken.None);
+			const context = await this.requestService.request(
+				{
+					type: 'GET',
+					url: `${url}/${version}/servers?limit=1`,
+					callSite: 'mcpGalleryManifestService.checkVersion'
+				},
+				CancellationToken.None
+			);
 			if (isSuccess(context)) {
 				return true;
 			}

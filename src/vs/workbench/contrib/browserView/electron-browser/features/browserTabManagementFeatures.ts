@@ -11,7 +11,14 @@ import { KeyMod, KeyCode } from '../../../../../base/common/keyCodes.js';
 import { ACTIVE_GROUP, IEditorService, SIDE_GROUP } from '../../../../services/editor/common/editorService.js';
 import { IEditorGroup, IEditorGroupsService, GroupsOrder } from '../../../../services/editor/common/editorGroupsService.js';
 import { EditorsOrder, EditorResourceAccessor, GroupIdentifier, SideBySideEditor, IEditorCommandsContext } from '../../../../common/editor.js';
-import { IQuickInputService, IQuickInputButton, IQuickPickItem, IQuickPickSeparator, QuickInputButtonLocation, IQuickPick } from '../../../../../platform/quickinput/common/quickInput.js';
+import {
+	IQuickInputService,
+	IQuickInputButton,
+	IQuickPickItem,
+	IQuickPickSeparator,
+	QuickInputButtonLocation,
+	IQuickPick
+} from '../../../../../platform/quickinput/common/quickInput.js';
 import { Disposable, DisposableMap, DisposableStore, MutableDisposable } from '../../../../../base/common/lifecycle.js';
 import { Emitter } from '../../../../../base/common/event.js';
 import { URI } from '../../../../../base/common/uri.js';
@@ -25,9 +32,20 @@ import { ContextKeyExpr, IContextKeyService, RawContextKey } from '../../../../.
 import { AGENT_HOST_SCHEME } from '../../../../../platform/agentHost/common/agentHostUri.js';
 import { BrowserViewCommandId } from '../../../../../platform/browserView/common/browserView.js';
 import { IWorkbenchContribution, registerWorkbenchContribution2, WorkbenchPhase } from '../../../../common/contributions.js';
-import { BROWSER_FILE_SCHEMES, BrowserRemoteProxyEnabledSettingId, BrowserDimOverlaySettingId, getLocalFileBrowserViewSession, IBrowserViewModel, IBrowserViewWorkbenchService } from '../../common/browserView.js';
+import {
+	BROWSER_FILE_SCHEMES,
+	BrowserRemoteProxyEnabledSettingId,
+	BrowserDimOverlaySettingId,
+	getLocalFileBrowserViewSession,
+	IBrowserViewModel,
+	IBrowserViewWorkbenchService
+} from '../../common/browserView.js';
 import { BrowserNewTabPlacementSettingId, BrowserUserAgentSettingId, getDefaultBrowserUserAgent } from '../browserViewWorkbenchService.js';
-import { IConfigurationRegistry, Extensions as ConfigurationExtensions, ConfigurationScope } from '../../../../../platform/configuration/common/configurationRegistry.js';
+import {
+	IConfigurationRegistry,
+	Extensions as ConfigurationExtensions,
+	ConfigurationScope
+} from '../../../../../platform/configuration/common/configurationRegistry.js';
 import { workbenchConfigurationNodeBase } from '../../../../common/configuration.js';
 import { isLocalhostAuthority, isAllInterfacesAuthority } from '../../../../../platform/url/common/trustedDomains.js';
 import { IConfigurationService, isConfigured } from '../../../../../platform/configuration/common/configuration.js';
@@ -40,7 +58,17 @@ import { NewTabButtonEntryAction } from '../../../../browser/parts/editor/newTab
 import { Registry } from '../../../../../platform/registry/common/platform.js';
 import { match } from '../../../../../base/common/glob.js';
 import { $, addDisposableListener, EventType } from '../../../../../base/browser/dom.js';
-import { BrowserEditor, BrowserEditorContribution, BrowserWidgetLocation, BROWSER_EDITOR_ACTIVE, BrowserActionCategory, BrowserActionGroup, IBrowserEditorWidget, IBrowserUrlSuggestion, IBrowserUrlSuggestionProvider } from '../browserEditor.js';
+import {
+	BrowserEditor,
+	BrowserEditorContribution,
+	BrowserWidgetLocation,
+	BROWSER_EDITOR_ACTIVE,
+	BrowserActionCategory,
+	BrowserActionGroup,
+	IBrowserEditorWidget,
+	IBrowserUrlSuggestion,
+	IBrowserUrlSuggestionProvider
+} from '../browserEditor.js';
 import { ITelemetryService } from '../../../../../platform/telemetry/common/telemetry.js';
 import { IHoverService } from '../../../../../platform/hover/browser/hover.js';
 import { HoverPosition } from '../../../../../base/browser/ui/hover/hoverWidget.js';
@@ -48,13 +76,22 @@ import { IStorageService, StorageScope, StorageTarget } from '../../../../../pla
 import { IPreferencesService } from '../../../../services/preferences/common/preferences.js';
 import { disposableTimeout } from '../../../../../base/common/async.js';
 import { MarkdownString } from '../../../../../base/common/htmlContent.js';
-import { IsSessionsWindowContext, ResourceContextKey, EditorTitleContextEditorIdContext, MultipleEditorsSelectedInGroupContext } from '../../../../common/contextkeys.js';
+import {
+	IsSessionsWindowContext,
+	ResourceContextKey,
+	EditorTitleContextEditorIdContext,
+	MultipleEditorsSelectedInGroupContext
+} from '../../../../common/contextkeys.js';
 import { matchesSomeScheme, Schemas } from '../../../../../base/common/network.js';
 import { BrowserNavigationFeatures } from './browserNavigationFeatures.js';
 import { IEditorOptions, ViewColumn } from '../../../../../platform/editor/common/editor.js';
 import { IExternalUriOpenContext } from '../../../../../platform/opener/common/opener.js';
 
-const CONTEXT_BROWSER_EDITOR_OPEN = new RawContextKey<boolean>('browserEditorOpen', false, localize('browser.editorOpen', "Whether any browser editor is currently open"));
+const CONTEXT_BROWSER_EDITOR_OPEN = new RawContextKey<boolean>(
+	'browserEditorOpen',
+	false,
+	localize('browser.editorOpen', 'Whether any browser editor is currently open')
+);
 
 interface IBrowserQuickPickItem extends IQuickPickItem {
 	groupId: GroupIdentifier;
@@ -63,31 +100,29 @@ interface IBrowserQuickPickItem extends IQuickPickItem {
 
 const closeButtonItem: IQuickInputButton = {
 	iconClass: ThemeIcon.asClassName(Codicon.close),
-	tooltip: localize('browser.closeTab', "Close")
+	tooltip: localize('browser.closeTab', 'Close')
 };
 
 const closeAllButtonItem: IQuickInputButton = {
 	iconClass: ThemeIcon.asClassName(Codicon.closeAll),
-	tooltip: localize('browser.closeAllTabs', "Close All"),
+	tooltip: localize('browser.closeAllTabs', 'Close All'),
 	location: QuickInputButtonLocation.Inline
 };
-
 
 /**
  * Manages a quick pick that lists all open browser tabs grouped by editor group,
  * with close buttons, live updates, and an always-visible "New Integrated Browser Tab" entry.
  */
 class BrowserTabQuickPick extends Disposable {
-
 	private readonly _quickPick: IQuickPick<IBrowserQuickPickItem, { useSeparators: true }>;
 	private readonly _itemListeners = this._register(new DisposableStore());
 
 	private readonly _openNewTabPick: IBrowserQuickPickItem = {
 		groupId: -1,
 		editor: undefined!,
-		label: localize('browser.openNewTab', "New Integrated Browser Tab"),
+		label: localize('browser.openNewTab', 'New Integrated Browser Tab'),
 		iconClass: ThemeIcon.asClassName(Codicon.add),
-		alwaysShow: true,
+		alwaysShow: true
 	};
 
 	constructor(
@@ -95,44 +130,53 @@ class BrowserTabQuickPick extends Disposable {
 		@IEditorGroupsService private readonly _editorGroupsService: IEditorGroupsService,
 		@IQuickInputService quickInputService: IQuickInputService,
 		@ITelemetryService telemetryService: ITelemetryService,
-		@IBrowserViewWorkbenchService private readonly _browserViewService: IBrowserViewWorkbenchService,
+		@IBrowserViewWorkbenchService private readonly _browserViewService: IBrowserViewWorkbenchService
 	) {
 		super();
 
 		this._quickPick = this._register(quickInputService.createQuickPick<IBrowserQuickPickItem>({ useSeparators: true }));
-		this._quickPick.placeholder = localize('browser.quickOpenPlaceholder', "Select a browser tab");
+		this._quickPick.placeholder = localize('browser.quickOpenPlaceholder', 'Select a browser tab');
 		this._quickPick.matchOnDescription = true;
 		this._quickPick.sortByLabel = false;
 		this._quickPick.buttons = [closeAllButtonItem];
 
-		this._register(this._quickPick.onDidTriggerItemButton(async ({ item }) => {
-			item.editor?.dispose(true);
-		}));
+		this._register(
+			this._quickPick.onDidTriggerItemButton(async ({ item }) => {
+				item.editor?.dispose(true);
+			})
+		);
 
-		this._register(this._quickPick.onDidTriggerButton(async () => {
-			for (const editor of this._browserViewService.getContextualBrowserViews().values()) {
-				editor.dispose(true);
-			}
-		}));
-
-		this._register(this._quickPick.onDidAccept(async () => {
-			const [selected] = this._quickPick.selectedItems;
-			if (!selected) {
-				return;
-			}
-			if (selected === this._openNewTabPick) {
-				logBrowserOpen(telemetryService, 'quickOpenWithoutUrl');
-				this._quickPick.hide();
-				const editorPane = await this._editorService.openEditor({
-					resource: BrowserViewUri.forId(generateUuid()),
-				}, await this._browserViewService.getPreferredGroup());
-				if (editorPane instanceof BrowserEditor) {
-					editorPane.getContribution(BrowserNavigationFeatures)?.openUrlPicker();
+		this._register(
+			this._quickPick.onDidTriggerButton(async () => {
+				for (const editor of this._browserViewService.getContextualBrowserViews().values()) {
+					editor.dispose(true);
 				}
-			} else {
-				await this._editorService.openEditor(selected.editor, await this._browserViewService.getPreferredGroup(selected.groupId));
-			}
-		}));
+			})
+		);
+
+		this._register(
+			this._quickPick.onDidAccept(async () => {
+				const [selected] = this._quickPick.selectedItems;
+				if (!selected) {
+					return;
+				}
+				if (selected === this._openNewTabPick) {
+					logBrowserOpen(telemetryService, 'quickOpenWithoutUrl');
+					this._quickPick.hide();
+					const editorPane = await this._editorService.openEditor(
+						{
+							resource: BrowserViewUri.forId(generateUuid())
+						},
+						await this._browserViewService.getPreferredGroup()
+					);
+					if (editorPane instanceof BrowserEditor) {
+						editorPane.getContribution(BrowserNavigationFeatures)?.openUrlPicker();
+					}
+				} else {
+					await this._editorService.openEditor(selected.editor, await this._browserViewService.getPreferredGroup(selected.groupId));
+				}
+			})
+		);
 
 		this._register(this._quickPick.onDidHide(() => this.dispose()));
 	}
@@ -143,8 +187,9 @@ class BrowserTabQuickPick extends Disposable {
 		// Pre-select the currently active browser editor
 		const activeEditor = this._editorService.activeEditor;
 		if (activeEditor instanceof BrowserEditorInput) {
-			const activePick = (this._quickPick.items as readonly (IBrowserQuickPickItem | IQuickPickSeparator)[])
-				.find((item): item is IBrowserQuickPickItem => item.type !== 'separator' && item.editor === activeEditor);
+			const activePick = (this._quickPick.items as readonly (IBrowserQuickPickItem | IQuickPickSeparator)[]).find(
+				(item): item is IBrowserQuickPickItem => item.type !== 'separator' && item.editor === activeEditor
+			);
 			if (activePick) {
 				this._quickPick.activeItems = [activePick];
 			}
@@ -176,7 +221,7 @@ class BrowserTabQuickPick extends Disposable {
 
 		// Background views: known but not open in any editor group
 		const backgroundEditors = [...this._browserViewService.getContextualBrowserViews().values()].filter(e => !viewsInGroups.has(e.id));
-		const backgroundLabel = localize('browser.backgroundGroup', "Background");
+		const backgroundLabel = localize('browser.backgroundGroup', 'Background');
 
 		// Build sections: each editor group + optional background
 		type Section = { label: string; ariaLabel: string; groupId: number; editors: BrowserEditorInput[]; isPinned?: (e: BrowserEditorInput) => boolean };
@@ -185,7 +230,7 @@ class BrowserTabQuickPick extends Disposable {
 			ariaLabel: group.ariaLabel,
 			groupId: group.id,
 			editors: browserEditors,
-			isPinned: e => group.isPinned(e),
+			isPinned: e => group.isPinned(e)
 		}));
 		if (backgroundEditors.length > 0) {
 			sections.push({ label: backgroundLabel, ariaLabel: backgroundLabel, groupId: ACTIVE_GROUP, editors: backgroundEditors });
@@ -211,11 +256,11 @@ class BrowserTabQuickPick extends Disposable {
 					editor,
 					label: editor.getName(),
 					ariaLabel: hasMultipleSections
-						? localize('browserEntryAriaLabelWithGroup', "{0}, {1}", nameAndDescription, section.ariaLabel)
+						? localize('browserEntryAriaLabelWithGroup', '{0}, {1}', nameAndDescription, section.ariaLabel)
 						: nameAndDescription,
 					description,
 					buttons: [closeButtonItem],
-					italic: section.isPinned ? !section.isPinned(editor) : undefined,
+					italic: section.isPinned ? !section.isPinned(editor) : undefined
 				};
 				if (icon instanceof URI) {
 					pick.iconPath = { dark: icon };
@@ -247,7 +292,7 @@ class QuickOpenBrowserAction extends Action2 {
 	constructor() {
 		super({
 			id: BrowserViewCommandId.QuickOpen,
-			title: localize2('browser.quickOpenAction', "Quick Open Browser Tab..."),
+			title: localize2('browser.quickOpenAction', 'Quick Open Browser Tab...'),
 			icon: Codicon.globe,
 			category: BrowserActionCategory,
 			f1: true,
@@ -257,7 +302,7 @@ class QuickOpenBrowserAction extends Action2 {
 				//       it's not as problem at the moment becase oh the `when`, but worth noting for the future.
 				primary: KeyMod.CtrlCmd | KeyMod.Shift | KeyCode.KeyA,
 				when: BROWSER_EDITOR_ACTIVE
-			},
+			}
 		});
 	}
 
@@ -283,10 +328,10 @@ class OpenIntegratedBrowserAction extends Action2 {
 	constructor() {
 		super({
 			id: BrowserViewCommandId.Open,
-			title: localize2('browser.openAction', "Open Integrated Browser"),
+			title: localize2('browser.openAction', 'Open Integrated Browser'),
 			category: BrowserActionCategory,
 			icon: Codicon.globe,
-			f1: true,
+			f1: true
 		});
 	}
 
@@ -302,7 +347,7 @@ class OpenIntegratedBrowserAction extends Action2 {
 
 		if (options.reuseUrlFilter) {
 			const filterUri = URI.parse(options.reuseUrlFilter);
-			const matchingEditor = [...browserViewService.getContextualBrowserViews().values()].find((e) => {
+			const matchingEditor = [...browserViewService.getContextualBrowserViews().values()].find(e => {
 				const editorUri = URI.parse(e.url || '');
 				// URIs default to putting "file" scheme. Check that the scheme is really in the filter.
 				if (filterUri.scheme && options.reuseUrlFilter!.startsWith(`${filterUri.scheme}:`) && filterUri.scheme !== editorUri.scheme) {
@@ -361,15 +406,15 @@ class OpenFileInIntegratedBrowserAction extends Action2 {
 					// Only the Agents window has a network resolver for agent hosts.
 					ContextKeyExpr.or(
 						ResourceContextKey.Scheme.isEqualTo(Schemas.vscodeRemote),
-						ContextKeyExpr.and(ResourceContextKey.Scheme.isEqualTo(AGENT_HOST_SCHEME), IsSessionsWindowContext),
-					),
-				),
+						ContextKeyExpr.and(ResourceContextKey.Scheme.isEqualTo(AGENT_HOST_SCHEME), IsSessionsWindowContext)
+					)
+				)
 			),
-			ContextKeyExpr.regex(ResourceContextKey.Extension.key, /\.(?:html?|mht(?:ml)?)$/i),
+			ContextKeyExpr.regex(ResourceContextKey.Extension.key, /\.(?:html?|mht(?:ml)?)$/i)
 		);
 		super({
 			id: BrowserViewCommandId.OpenFile,
-			title: localize2('browser.openFileAction', "Open in Integrated Browser"),
+			title: localize2('browser.openFileAction', 'Open in Integrated Browser'),
 			category: BrowserActionCategory,
 			icon: Codicon.globe,
 			f1: true,
@@ -379,20 +424,20 @@ class OpenFileInIntegratedBrowserAction extends Action2 {
 					id: MenuId.ExplorerContext,
 					group: 'navigation',
 					order: 29,
-					when: IS_SUPPORTED_BROWSER_FILE,
+					when: IS_SUPPORTED_BROWSER_FILE
 				},
 				{
 					id: MenuId.EditorTitleContext,
 					group: '1_open',
 					order: 5,
-					when: IS_SUPPORTED_BROWSER_FILE,
+					when: IS_SUPPORTED_BROWSER_FILE
 				},
 				{
 					id: MenuId.EditorTitle,
 					group: 'navigation',
 					order: 99,
-					when: IS_SUPPORTED_BROWSER_FILE,
-				},
+					when: IS_SUPPORTED_BROWSER_FILE
+				}
 			]
 		});
 	}
@@ -403,7 +448,12 @@ class OpenFileInIntegratedBrowserAction extends Action2 {
 		const browserViewService = accessor.get(IBrowserViewWorkbenchService);
 
 		// Resolve the file URI from the context or the active editor
-		const fileUri = resource ?? EditorResourceAccessor.getOriginalUri(editorService.activeEditor, { filterByScheme: [...BROWSER_FILE_SCHEMES], supportSideBySide: SideBySideEditor.PRIMARY });
+		const fileUri =
+			resource ??
+			EditorResourceAccessor.getOriginalUri(editorService.activeEditor, {
+				filterByScheme: [...BROWSER_FILE_SCHEMES],
+				supportSideBySide: SideBySideEditor.PRIMARY
+			});
 		if (!fileUri) {
 			return;
 		}
@@ -412,7 +462,10 @@ class OpenFileInIntegratedBrowserAction extends Action2 {
 
 		const browserUri = BrowserViewUri.forId(generateUuid());
 		const session = getLocalFileBrowserViewSession(fileUri, browserViewService.resolveNetwork({ type: 'user' }));
-		await editorService.openEditor({ resource: browserUri, options: { viewState: { url: fileUri.toString(), session } } }, await browserViewService.getPreferredGroup());
+		await editorService.openEditor(
+			{ resource: browserUri, options: { viewState: { url: fileUri.toString(), session } } },
+			await browserViewService.getPreferredGroup()
+		);
 	}
 }
 
@@ -420,7 +473,7 @@ class NewTabAction extends Action2 {
 	constructor() {
 		super({
 			id: BrowserViewCommandId.NewTab,
-			title: localize2('browser.newTabAction', "New Tab"),
+			title: localize2('browser.newTabAction', 'New Tab'),
 			category: BrowserActionCategory,
 			icon: Codicon.add,
 			f1: true,
@@ -429,12 +482,12 @@ class NewTabAction extends Action2 {
 				id: MenuId.BrowserActionsToolbar,
 				group: BrowserActionGroup.Tabs,
 				order: 1,
-				isHiddenByDefault: true,
+				isHiddenByDefault: true
 			},
 			// When already in a browser, Ctrl/Cmd + T opens a new tab
 			keybinding: {
 				weight: KeybindingWeight.WorkbenchContrib + 50, // Priority over search actions
-				primary: KeyMod.CtrlCmd | KeyCode.KeyT,
+				primary: KeyMod.CtrlCmd | KeyCode.KeyT
 			}
 		});
 	}
@@ -459,14 +512,14 @@ class DuplicateTabAction extends Action2 {
 		super({
 			id: BrowserViewCommandId.DuplicateTab,
 			precondition: MultipleEditorsSelectedInGroupContext.negate(),
-			title: localize2('browser.duplicateTab', "Duplicate Tab"),
+			title: localize2('browser.duplicateTab', 'Duplicate Tab'),
 			category: BrowserActionCategory,
 			menu: {
 				id: MenuId.EditorTitleContext,
 				group: '1_open',
 				order: 20,
-				when: EditorTitleContextEditorIdContext.isEqualTo(BrowserEditorInput.EDITOR_ID),
-			},
+				when: EditorTitleContextEditorIdContext.isEqualTo(BrowserEditorInput.EDITOR_ID)
+			}
 		});
 	}
 
@@ -479,10 +532,14 @@ class DuplicateTabAction extends Action2 {
 		}
 
 		const duplicate = source.copy('duplicateTab');
-		await accessor.get(IEditorService).openEditor(duplicate, {
-			pinned: true,
-			index: group.getIndexOfEditor(source) + 1,
-		}, group.id);
+		await accessor.get(IEditorService).openEditor(
+			duplicate,
+			{
+				pinned: true,
+				index: group.getIndexOfEditor(source) + 1
+			},
+			group.id
+		);
 	}
 }
 
@@ -490,10 +547,10 @@ class CloseAllBrowserTabsAction extends Action2 {
 	constructor() {
 		super({
 			id: BrowserViewCommandId.CloseAll,
-			title: localize2('browser.closeAll', "Close All Browser Tabs"),
+			title: localize2('browser.closeAll', 'Close All Browser Tabs'),
 			category: BrowserActionCategory,
 			f1: true,
-			precondition: CONTEXT_BROWSER_EDITOR_OPEN,
+			precondition: CONTEXT_BROWSER_EDITOR_OPEN
 		});
 	}
 
@@ -512,10 +569,10 @@ class CloseAllBrowserTabsInGroupAction extends Action2 {
 	constructor() {
 		super({
 			id: BrowserViewCommandId.CloseAllInGroup,
-			title: localize2('browser.closeAllInGroup', "Close All Browser Tabs in Group"),
+			title: localize2('browser.closeAllInGroup', 'Close All Browser Tabs in Group'),
 			category: BrowserActionCategory,
 			f1: true,
-			precondition: BROWSER_EDITOR_ACTIVE,
+			precondition: BROWSER_EDITOR_ACTIVE
 		});
 	}
 
@@ -537,12 +594,12 @@ class OpenOrListBrowsersAction extends Action2 {
 	constructor() {
 		super({
 			id: BrowserViewCommandId.OpenOrList,
-			title: localize2('browser.openOrListAction', "Browser"),
+			title: localize2('browser.openOrListAction', 'Browser'),
 			icon: Codicon.globe,
 			f1: false,
 			keybinding: {
 				weight: KeybindingWeight.WorkbenchContrib,
-				primary: KeyMod.CtrlCmd | KeyMod.Alt | KeyCode.Slash,
+				primary: KeyMod.CtrlCmd | KeyMod.Alt | KeyCode.Slash
 			},
 			menu: {
 				id: MenuId.TitleBar,
@@ -555,7 +612,7 @@ class OpenOrListBrowsersAction extends Action2 {
 						// This is a hack to work around `true` just testing for truthiness of the key. It works since `1 == true` in JS.
 						ContextKeyExpr.equals('config.workbench.browser.showInTitleBar', 1)
 					)
-				),
+				)
 			}
 		});
 	}
@@ -580,20 +637,25 @@ MenuRegistry.appendMenuItem(MenuId.MenubarViewMenu, {
 	group: '4_auxbar',
 	command: {
 		id: BrowserViewCommandId.OpenOrList,
-		title: localize({ key: 'miOpenBrowser', comment: ['&& denotes a mnemonic'] }, "&&Browser")
+		title: localize({ key: 'miOpenBrowser', comment: ['&& denotes a mnemonic'] }, '&&Browser')
 	},
 	order: 2
 });
 
 // Register as "Close All Browser Tabs" action in editor title menu to align with the regular "Close All" action
-MenuRegistry.appendMenuItem(MenuId.EditorTitleContext, { command: { id: BrowserViewCommandId.CloseAllInGroup, title: localize('browser.closeAllInGroupShort', "Close All Browser Tabs") }, group: '1_close', order: 55, when: BROWSER_EDITOR_ACTIVE });
+MenuRegistry.appendMenuItem(MenuId.EditorTitleContext, {
+	command: { id: BrowserViewCommandId.CloseAllInGroup, title: localize('browser.closeAllInGroupShort', 'Close All Browser Tabs') },
+	group: '1_close',
+	order: 55,
+	when: BROWSER_EDITOR_ACTIVE
+});
 
 // Agents window: surface New Tab as a primary editor title toolbar icon so the
 // browser editor title bar isn't left showing only the overflow (...) menu.
 MenuRegistry.appendMenuItem(MenuId.EditorTitle, {
 	command: {
 		id: BrowserViewCommandId.NewTab,
-		title: localize2('browser.newTabAction', "New Tab"),
+		title: localize2('browser.newTabAction', 'New Tab'),
 		icon: Codicon.add
 	},
 	group: 'navigation',
@@ -603,27 +665,29 @@ MenuRegistry.appendMenuItem(MenuId.EditorTitle, {
 
 registerAction2(QuickOpenBrowserAction);
 registerAction2(OpenIntegratedBrowserAction);
-registerAction2(class OpenIntegratedBrowserFromNewTabButtonAction extends NewTabButtonEntryAction {
-	constructor() {
-		super({
-			id: BrowserViewCommandId.Open + '.fromNewTabButton',
-			title: localize2('browser.openFromNewTabButton', "New Integrated Browser"),
-			icon: Codicon.globe,
-			order: 4,
-		});
-	}
-
-	protected override async openTab(accessor: ServicesAccessor, group: IEditorGroup, options: IEditorOptions): Promise<unknown> {
-		const editorService = accessor.get(IEditorService);
-		logBrowserOpen(accessor.get(ITelemetryService), 'newTabButton');
-
-		const editorPane = await editorService.openEditor({ resource: BrowserViewUri.forId(generateUuid()), options }, group);
-		if (editorPane instanceof BrowserEditor) {
-			editorPane.getContribution(BrowserNavigationFeatures)?.openUrlPicker();
+registerAction2(
+	class OpenIntegratedBrowserFromNewTabButtonAction extends NewTabButtonEntryAction {
+		constructor() {
+			super({
+				id: BrowserViewCommandId.Open + '.fromNewTabButton',
+				title: localize2('browser.openFromNewTabButton', 'New Integrated Browser'),
+				icon: Codicon.globe,
+				order: 4
+			});
 		}
-		return editorPane;
+
+		protected override async openTab(accessor: ServicesAccessor, group: IEditorGroup, options: IEditorOptions): Promise<unknown> {
+			const editorService = accessor.get(IEditorService);
+			logBrowserOpen(accessor.get(ITelemetryService), 'newTabButton');
+
+			const editorPane = await editorService.openEditor({ resource: BrowserViewUri.forId(generateUuid()), options }, group);
+			if (editorPane instanceof BrowserEditor) {
+				editorPane.getContribution(BrowserNavigationFeatures)?.openUrlPicker();
+			}
+			return editorPane;
+		}
 	}
-});
+);
 registerAction2(OpenFileInIntegratedBrowserAction);
 registerAction2(OpenOrListBrowsersAction);
 registerAction2(NewTabAction);
@@ -631,11 +695,18 @@ registerAction2(DuplicateTabAction);
 registerAction2(CloseAllBrowserTabsAction);
 registerAction2(CloseAllBrowserTabsInGroupAction);
 
-registerAction2(class ToggleBrowserTitleBarButton extends ToggleTitleBarConfigAction {
-	constructor() {
-		super('workbench.browser.showInTitleBar', localize('toggle.browser', 'Integrated Browser'), localize('toggle.browserDescription', "Toggle visibility of the Integrated Browser button in title bar"), 8);
+registerAction2(
+	class ToggleBrowserTitleBarButton extends ToggleTitleBarConfigAction {
+		constructor() {
+			super(
+				'workbench.browser.showInTitleBar',
+				localize('toggle.browser', 'Integrated Browser'),
+				localize('toggle.browserDescription', 'Toggle visibility of the Integrated Browser button in title bar'),
+				8
+			);
+		}
 	}
-});
+);
 
 /**
  * Tracks whether any browser editor is open across all editor groups and
@@ -644,10 +715,7 @@ registerAction2(class ToggleBrowserTitleBarButton extends ToggleTitleBarConfigAc
 class BrowserEditorOpenContextKeyContribution extends Disposable implements IWorkbenchContribution {
 	static readonly ID = 'workbench.contrib.browserEditorOpenContextKey';
 
-	constructor(
-		@IContextKeyService contextKeyService: IContextKeyService,
-		@IBrowserViewWorkbenchService browserViewService: IBrowserViewWorkbenchService,
-	) {
+	constructor(@IContextKeyService contextKeyService: IContextKeyService, @IBrowserViewWorkbenchService browserViewService: IBrowserViewWorkbenchService) {
 		super();
 
 		const contextKey = CONTEXT_BROWSER_EDITOR_OPEN.bindTo(contextKeyService);
@@ -670,9 +738,9 @@ export class LocalhostLinkOpenerContribution extends Disposable implements IWork
 
 	private readonly _opener: IExternalUriOpener = {
 		id: LocalhostLinkOpenerContribution.OPENER_ID,
-		label: localize('browser.externalUriOpener', "Open in Integrated Browser"),
-		canOpen: async uri => this.opensByDefault(uri) ? ExternalUriOpenerPriority.Preferred : ExternalUriOpenerPriority.Option,
-		openExternalUri: (href, ctx) => this.open(href, ctx),
+		label: localize('browser.externalUriOpener', 'Open in Integrated Browser'),
+		canOpen: async uri => (this.opensByDefault(uri) ? ExternalUriOpenerPriority.Preferred : ExternalUriOpenerPriority.Option),
+		openExternalUri: (href, ctx) => this.open(href, ctx)
 	};
 
 	constructor(
@@ -680,13 +748,19 @@ export class LocalhostLinkOpenerContribution extends Disposable implements IWork
 		@IConfigurationService private readonly configurationService: IConfigurationService,
 		@IEditorService private readonly editorService: IEditorService,
 		@ITelemetryService private readonly telemetryService: ITelemetryService,
-		@IBrowserViewWorkbenchService private readonly browserViewWorkbenchService: IBrowserViewWorkbenchService,
+		@IBrowserViewWorkbenchService private readonly browserViewWorkbenchService: IBrowserViewWorkbenchService
 	) {
 		super();
 
 		this._register(externalUriOpenerService.registerExternalOpenerProvider(this));
 		// The Simple Browser opener delegates to the Integrated Browser, so only this one is offered
-		this._register(registerBuiltInExternalUriOpener(LocalhostLinkOpenerContribution.OPENER_ID, localize('browser.externalUriOpener.description', "Open in the Integrated Browser."), ['simpleBrowser.open']));
+		this._register(
+			registerBuiltInExternalUriOpener(
+				LocalhostLinkOpenerContribution.OPENER_ID,
+				localize('browser.externalUriOpener.description', 'Open in the Integrated Browser.'),
+				['simpleBrowser.open']
+			)
+		);
 	}
 
 	async *getOpeners(targetUri: URI): AsyncIterable<IExternalUriOpener> {
@@ -718,10 +792,14 @@ export class LocalhostLinkOpenerContribution extends Disposable implements IWork
 
 		// Check whether the setting was explicitly set by the user or is still at its default value.
 		// When it is a default, tag the viewState so that the hint pill can be shown.
-		const isDefaultLinkOpen = this.opensByDefault(ctx.sourceUri) && !isConfigured(this.configurationService.inspect('workbench.browser.openLocalhostLinks'));
+		const isDefaultLinkOpen =
+			this.opensByDefault(ctx.sourceUri) && !isConfigured(this.configurationService.inspect('workbench.browser.openLocalhostLinks'));
 
 		const browserUri = BrowserViewUri.forId(generateUuid());
-		await this.editorService.openEditor({ resource: browserUri, options: { pinned: true, viewState: { url: href, isDefaultLinkOpen } } }, await this.browserViewWorkbenchService.getPreferredGroup(ctx.viewColumn === ViewColumn.Beside ? SIDE_GROUP : undefined, ctx.sourceWindowId));
+		await this.editorService.openEditor(
+			{ resource: browserUri, options: { pinned: true, viewState: { url: href, isDefaultLinkOpen } } },
+			await this.browserViewWorkbenchService.getPreferredGroup(ctx.viewColumn === ViewColumn.Beside ? SIDE_GROUP : undefined, ctx.sourceWindowId)
+		);
 		return true;
 	}
 }
@@ -738,7 +816,6 @@ const LOCALHOST_HINT_DISMISSED_KEY = 'workbench.browser.linkOpenedHintDismissed'
  * with an explanation and options to open settings or dismiss permanently.
  */
 class LinkOpenedHintPill extends BrowserEditorContribution {
-
 	private readonly _pill: HTMLElement;
 	private readonly _attentionTimeout = this._register(new MutableDisposable());
 
@@ -754,22 +831,24 @@ class LinkOpenedHintPill extends BrowserEditorContribution {
 		this._pill = $('.browser-link-opened-hint-pill');
 		this._pill.tabIndex = 0;
 		this._pill.role = 'button';
-		this._pill.ariaLabel = localize('browser.linkOpenedHint.ariaLabel', "This link opened in the integrated browser");
+		this._pill.ariaLabel = localize('browser.linkOpenedHint.ariaLabel', 'This link opened in the integrated browser');
 		this._pill.ariaHidden = 'true';
 
 		const icon = $('span');
 		icon.className = ThemeIcon.asClassName(Codicon.info);
 		const label = $('span');
-		label.textContent = localize('browser.linkOpenedHint.label', "Link opened here");
+		label.textContent = localize('browser.linkOpenedHint.label', 'Link opened here');
 
 		this._pill.appendChild(icon);
 		this._pill.appendChild(label);
 
 		const hoverOptions = () => ({
-			content: new MarkdownString(localize('browser.linkOpenedHint.detail', "**Integrated Browser**\n\nLocalhost links automatically open in the integrated browser.")),
+			content: new MarkdownString(
+				localize('browser.linkOpenedHint.detail', '**Integrated Browser**\n\nLocalhost links automatically open in the integrated browser.')
+			),
 			actions: [
 				{
-					label: localize('browser.linkOpenedHint.openSettings', "Open Settings"),
+					label: localize('browser.linkOpenedHint.openSettings', 'Open Settings'),
 					commandId: 'workbench.action.openSettings',
 					iconClass: ThemeIcon.asClassName(Codicon.settingsGear),
 					run: () => {
@@ -788,9 +867,11 @@ class LinkOpenedHintPill extends BrowserEditorContribution {
 		});
 
 		this._register(this.hoverService.setupDelayedHover(this._pill, hoverOptions, { setupKeyboardEvents: true }));
-		this._register(addDisposableListener(this._pill, EventType.CLICK, () => {
-			this.hoverService.showInstantHover({ ...hoverOptions(), target: this._pill, persistence: { sticky: true } }, true);
-		}));
+		this._register(
+			addDisposableListener(this._pill, EventType.CLICK, () => {
+				this.hoverService.showInstantHover({ ...hoverOptions(), target: this._pill, persistence: { sticky: true } }, true);
+			})
+		);
 	}
 
 	override get widgets(): readonly IBrowserEditorWidget[] {
@@ -856,7 +937,6 @@ BrowserEditor.registerContribution(LinkOpenedHintPill);
  * picking from the URL bar feels like "replace this tab with that one".
  */
 class BrowserTabUrlSuggestions extends BrowserEditorContribution {
-
 	private readonly _onDidChange = this._register(new Emitter<void>());
 	private readonly _groupListeners = this._register(new DisposableMap<GroupIdentifier>());
 	private readonly _editorLabelListeners = this._register(new DisposableMap<string>());
@@ -867,7 +947,7 @@ class BrowserTabUrlSuggestions extends BrowserEditorContribution {
 		editor: BrowserEditor,
 		@IBrowserViewWorkbenchService private readonly _browserViewService: IBrowserViewWorkbenchService,
 		@IEditorService private readonly _editorService: IEditorService,
-		@IEditorGroupsService private readonly _editorGroupsService: IEditorGroupsService,
+		@IEditorGroupsService private readonly _editorGroupsService: IEditorGroupsService
 	) {
 		super(editor);
 
@@ -877,26 +957,32 @@ class BrowserTabUrlSuggestions extends BrowserEditorContribution {
 		for (const group of this._editorGroupsService.getGroups(GroupsOrder.GRID_APPEARANCE)) {
 			this._trackGroup(group);
 		}
-		this._register(this._editorGroupsService.onDidAddGroup(group => {
-			this._trackGroup(group);
-			this._onDidChange.fire();
-		}));
-		this._register(this._editorGroupsService.onDidRemoveGroup(group => {
-			this._groupListeners.deleteAndDispose(group.id);
-			this._onDidChange.fire();
-		}));
+		this._register(
+			this._editorGroupsService.onDidAddGroup(group => {
+				this._trackGroup(group);
+				this._onDidChange.fire();
+			})
+		);
+		this._register(
+			this._editorGroupsService.onDidRemoveGroup(group => {
+				this._groupListeners.deleteAndDispose(group.id);
+				this._onDidChange.fire();
+			})
+		);
 		this._register(this._editorGroupsService.onDidMoveGroup(() => this._onDidChange.fire()));
 		this._register(this._editorGroupsService.onDidChangeGroupIndex(() => this._onDidChange.fire()));
 
 		this._refreshEditorLabelListeners();
-		this._register(this._browserViewService.onDidChangeBrowserViews(() => {
-			this._refreshEditorLabelListeners();
-			this._onDidChange.fire();
-		}));
+		this._register(
+			this._browserViewService.onDidChangeBrowserViews(() => {
+				this._refreshEditorLabelListeners();
+				this._onDidChange.fire();
+			})
+		);
 
 		this._provider = {
-			label: localize('browser.openTabs', "Open Tabs"),
-			description: localize('browser.openTabsDescription', "Select a tab to switch"),
+			label: localize('browser.openTabs', 'Open Tabs'),
+			description: localize('browser.openTabsDescription', 'Select a tab to switch'),
 			order: 100,
 			actions: [],
 			onDidChange: this._onDidChange.event,
@@ -906,7 +992,7 @@ class BrowserTabUrlSuggestions extends BrowserEditorContribution {
 					return [];
 				}
 				return this._collectSuggestions(input);
-			},
+			}
 		};
 	}
 
@@ -915,7 +1001,10 @@ class BrowserTabUrlSuggestions extends BrowserEditorContribution {
 	}
 
 	private _trackGroup(group: IEditorGroup): void {
-		this._groupListeners.set(group.id, group.onDidModelChange(() => this._onDidChange.fire()));
+		this._groupListeners.set(
+			group.id,
+			group.onDidModelChange(() => this._onDidChange.fire())
+		);
 	}
 
 	private _refreshEditorLabelListeners(): void {
@@ -927,7 +1016,10 @@ class BrowserTabUrlSuggestions extends BrowserEditorContribution {
 		}
 		for (const [id, editor] of known) {
 			if (!this._editorLabelListeners.has(id)) {
-				this._editorLabelListeners.set(id, editor.onDidChangeLabel(() => this._onDidChange.fire()));
+				this._editorLabelListeners.set(
+					id,
+					editor.onDidChangeLabel(() => this._onDidChange.fire())
+				);
 			}
 		}
 	}
@@ -967,7 +1059,7 @@ class BrowserTabUrlSuggestions extends BrowserEditorContribution {
 				description: tab.getDescription(),
 				icon: rawIcon instanceof URI ? undefined : rawIcon,
 				iconPath: rawIcon instanceof URI ? { dark: rawIcon } : undefined,
-				apply: source => this._switchToTab(source, tab),
+				apply: source => this._switchToTab(source, tab)
 			});
 		}
 		return suggestions;
@@ -1004,9 +1096,27 @@ Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Configuration).regis
 			type: ['boolean', 'string'],
 			enum: [true, false, 'whenOpen'],
 			enumDescriptions: [
-				localize({ comment: ['This is the description for a setting. Values surrounded by single quotes are not to be translated.'], key: 'browser.showInTitleBar.true' }, 'The button is always shown in the title bar.'),
-				localize({ comment: ['This is the description for a setting. Values surrounded by single quotes are not to be translated.'], key: 'browser.showInTitleBar.false' }, 'The button is never shown in the title bar.'),
-				localize({ comment: ['This is the description for a setting. Values surrounded by single quotes are not to be translated.'], key: 'browser.showInTitleBar.whenOpen' }, 'The button is shown in the title bar when a browser editor is open.')
+				localize(
+					{
+						comment: ['This is the description for a setting. Values surrounded by single quotes are not to be translated.'],
+						key: 'browser.showInTitleBar.true'
+					},
+					'The button is always shown in the title bar.'
+				),
+				localize(
+					{
+						comment: ['This is the description for a setting. Values surrounded by single quotes are not to be translated.'],
+						key: 'browser.showInTitleBar.false'
+					},
+					'The button is never shown in the title bar.'
+				),
+				localize(
+					{
+						comment: ['This is the description for a setting. Values surrounded by single quotes are not to be translated.'],
+						key: 'browser.showInTitleBar.whenOpen'
+					},
+					'The button is shown in the title bar when a browser editor is open.'
+				)
 			],
 			default: 'whenOpen',
 			experiment: { mode: 'startup' },
@@ -1023,16 +1133,16 @@ Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Configuration).regis
 				{ comment: ['This is the description for a setting.'], key: 'browser.openLocalhostLinks' },
 				'When enabled, localhost links (`localhost`, `127.0.0.1`, `[::1]`) and all-interfaces links (`0.0.0.0`, `[0:0:0:0:0:0:0:0]`, `[::]`) from the terminal, chat, and other sources will open in the Integrated Browser instead of the system browser.'
 			),
-			agentsWindow: { default: true },
+			agentsWindow: { default: true }
 		},
 		[BrowserUserAgentSettingId]: {
 			type: 'string',
 			default: getDefaultBrowserUserAgent(),
 			markdownDescription: localize(
 				{ comment: ['This is the description for a setting.'], key: 'browser.userAgent' },
-				"The user agent used by the Integrated Browser. Device emulation overrides this value."
+				'The user agent used by the Integrated Browser. Device emulation overrides this value.'
 			),
-			scope: ConfigurationScope.WINDOW,
+			scope: ConfigurationScope.WINDOW
 		},
 		[BrowserDimOverlaySettingId]: {
 			type: 'boolean',
@@ -1040,23 +1150,32 @@ Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Configuration).regis
 			experiment: { mode: 'startup' },
 			markdownDescription: localize(
 				{ comment: ['This is the description for a setting.'], key: 'browser.dimOnOverlay' },
-				"Controls whether the Integrated Browser page is dimmed when a temporary element, such as a context menu or tooltip, overlaps it and causes it to pause. The page is paused regardless of this setting."
-			),
+				'Controls whether the Integrated Browser page is dimmed when a temporary element, such as a context menu or tooltip, overlaps it and causes it to pause. The page is paused regardless of this setting.'
+			)
 		},
 		[BrowserNewTabPlacementSettingId]: {
 			type: 'string',
 			enum: ['activeGroup', 'sideGroup', 'window'],
 			enumDescriptions: [
-				localize({ comment: ['This is the description for a setting.'], key: 'browser.newTabPlacement.activeGroup' }, "New browser tabs open in the currently active editor group."),
-				localize({ comment: ['This is the description for a setting.'], key: 'browser.newTabPlacement.sideGroup' }, "New browser tabs open in a dedicated editor group to the side that is reused for subsequent tabs. The group is locked so other editors are not opened into it."),
-				localize({ comment: ['This is the description for a setting.'], key: 'browser.newTabPlacement.window' }, "New browser tabs open in a dedicated window that is reused for subsequent tabs. The window is locked so other editors are not opened into it.")
+				localize(
+					{ comment: ['This is the description for a setting.'], key: 'browser.newTabPlacement.activeGroup' },
+					'New browser tabs open in the currently active editor group.'
+				),
+				localize(
+					{ comment: ['This is the description for a setting.'], key: 'browser.newTabPlacement.sideGroup' },
+					'New browser tabs open in a dedicated editor group to the side that is reused for subsequent tabs. The group is locked so other editors are not opened into it.'
+				),
+				localize(
+					{ comment: ['This is the description for a setting.'], key: 'browser.newTabPlacement.window' },
+					'New browser tabs open in a dedicated window that is reused for subsequent tabs. The window is locked so other editors are not opened into it.'
+				)
 			],
 			default: 'activeGroup',
 			markdownDescription: localize(
 				{ comment: ['This is the description for a setting.'], key: 'browser.newTabPlacement' },
-				"Controls where new Integrated Browser tabs are opened."
+				'Controls where new Integrated Browser tabs are opened.'
 			),
-			scope: ConfigurationScope.WINDOW,
+			scope: ConfigurationScope.WINDOW
 		}
 	}
 });

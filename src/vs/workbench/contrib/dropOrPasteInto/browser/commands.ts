@@ -13,20 +13,22 @@ import { IPreferencesService } from '../../../services/preferences/common/prefer
 export class DropOrPasteIntoCommands implements IWorkbenchContribution {
 	public static ID = 'workbench.contrib.dropOrPasteInto';
 
-	constructor(
-		@IPreferencesService private readonly _preferencesService: IPreferencesService
-	) {
-		CopyPasteController.setConfigureDefaultAction(toAction({
-			id: 'workbench.action.configurePreferredPasteAction',
-			label: localize('configureDefaultPaste.label', 'Configure preferred paste action...'),
-			run: () => this.configurePreferredPasteAction()
-		}));
+	constructor(@IPreferencesService private readonly _preferencesService: IPreferencesService) {
+		CopyPasteController.setConfigureDefaultAction(
+			toAction({
+				id: 'workbench.action.configurePreferredPasteAction',
+				label: localize('configureDefaultPaste.label', 'Configure preferred paste action...'),
+				run: () => this.configurePreferredPasteAction()
+			})
+		);
 
-		DropIntoEditorController.setConfigureDefaultAction(toAction({
-			id: 'workbench.action.configurePreferredDropAction',
-			label: localize('configureDefaultDrop.label', 'Configure preferred drop action...'),
-			run: () => this.configurePreferredDropAction()
-		}));
+		DropIntoEditorController.setConfigureDefaultAction(
+			toAction({
+				id: 'workbench.action.configurePreferredDropAction',
+				label: localize('configureDefaultDrop.label', 'Configure preferred drop action...'),
+				run: () => this.configurePreferredDropAction()
+			})
+		);
 	}
 
 	private configurePreferredPasteAction() {

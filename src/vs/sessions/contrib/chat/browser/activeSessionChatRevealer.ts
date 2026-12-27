@@ -15,24 +15,22 @@ import { IFocusedSessionHostService } from '../../../../workbench/services/sessi
  * does not show.
  */
 export class ActiveSessionChatRevealerContribution extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'sessions.activeSessionChatRevealer';
 
-	constructor(
-		@IChatWidgetService chatWidgetService: IChatWidgetService,
-		@IFocusedSessionHostService focusedSessionHostService: IFocusedSessionHostService,
-	) {
+	constructor(@IChatWidgetService chatWidgetService: IChatWidgetService, @IFocusedSessionHostService focusedSessionHostService: IFocusedSessionHostService) {
 		super();
-		this._register(chatWidgetService.registerWidgetRevealer({
-			revealWidget: async preserveFocus => {
-				const chat = focusedSessionHostService.getFocusedHost().chat.get();
-				// The full chat of the session, once its view has loaded it, rather than its row in the Inbox, which shows it too.
-				const widget = chat && await whenChatWidgetForSession(chatWidgetService, chat.resource, { supportsInputRequests: true });
-				if (widget && !preserveFocus) {
-					widget.focusInput();
+		this._register(
+			chatWidgetService.registerWidgetRevealer({
+				revealWidget: async preserveFocus => {
+					const chat = focusedSessionHostService.getFocusedHost().chat.get();
+					// The full chat of the session, once its view has loaded it, rather than its row in the Inbox, which shows it too.
+					const widget = chat && (await whenChatWidgetForSession(chatWidgetService, chat.resource, { supportsInputRequests: true }));
+					if (widget && !preserveFocus) {
+						widget.focusInput();
+					}
+					return widget;
 				}
-				return widget;
-			},
-		}));
+			})
+		);
 	}
 }

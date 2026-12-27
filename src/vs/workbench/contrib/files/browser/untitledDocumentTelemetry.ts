@@ -47,14 +47,41 @@ type UntitledDocumentClassification = {
 	owner: 'hediet';
 	comment: 'Follows untitled text documents from creation to their end, to understand what new files are used for (e.g. scratchpads, Markdown, code) and how the empty editor hint is used.';
 	kind: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The lifecycle step: created, firstEdit or ended.' };
-	untitledDocumentId: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'A random id per untitled document, to correlate the events of one document. It is kept across window reloads through hot exit.' };
-	origin: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'created: where the document was created from (e.g. newFileCommand, tabBarDoubleClick, extensionApi).' };
-	restored: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'created: whether the document was restored after a window reload (hot exit) instead of newly created.' };
+	untitledDocumentId: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'A random id per untitled document, to correlate the events of one document. It is kept across window reloads through hot exit.';
+	};
+	origin: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'created: where the document was created from (e.g. newFileCommand, tabBarDoubleClick, extensionApi).';
+	};
+	restored: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'created: whether the document was restored after a window reload (hot exit) instead of newly created.';
+	};
 	language: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'created: the initial language id. ended: the final language id.' };
-	editorId: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'ended: the id of the editor the document was last active in (e.g. default for the text editor, or a custom editor view type).' };
-	msSinceCreated: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'firstEdit, ended: milliseconds since the document was created.' };
+	editorId: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'ended: the id of the editor the document was last active in (e.g. default for the text editor, or a custom editor view type).';
+	};
+	msSinceCreated: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'firstEdit, ended: milliseconds since the document was created.';
+	};
 	outcome: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'ended: saved, closedEmpty, closedDiscarded or other.' };
-	atShutdown: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'ended: whether the document ended because the window closed.' };
+	atShutdown: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'ended: whether the document ended because the window closed.';
+	};
 	savedExt: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'ended: the file extension the document was saved with.' };
 	sizeBucket: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'ended: the number of characters as a coarse bucket.' };
 };
@@ -72,9 +99,17 @@ type DocumentLanguageChangedClassification = {
 	comment: 'Language changes of untitled documents (any source) and of other documents (only through the language picker), to understand which languages documents end up in.';
 	from: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The previous language id.' };
 	to: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The new language id.' };
-	source: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'What changed the language: the language picker, automatic language detection, or something else (e.g. an extension).' };
+	source: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'What changed the language: the language picker, automatic language detection, or something else (e.g. an extension).';
+	};
 	scheme: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The scheme of the document, e.g. untitled or file.' };
-	untitledDocumentId: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The untitledDocumentId of the untitledDocument events, if the document is untitled.' };
+	untitledDocumentId: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'The untitledDocumentId of the untitledDocument events, if the document is untitled.';
+	};
 };
 
 const STORAGE_KEY = 'untitledDocumentTelemetry.documents';
@@ -116,7 +151,6 @@ export function getSizeBucket(length: number): SizeBucket {
 }
 
 export class UntitledDocumentTelemetry extends Disposable implements IUntitledDocumentTelemetryService {
-
 	declare readonly _serviceBrand: undefined;
 
 	private readonly documents = new ResourceMap<ITrackedDocument>();
@@ -132,7 +166,7 @@ export class UntitledDocumentTelemetry extends Disposable implements IUntitledDo
 		@ILifecycleService lifecycleService: ILifecycleService,
 		@IStorageService private readonly storageService: IStorageService,
 		@ITelemetryService private readonly telemetryService: ITelemetryService,
-		@IFilesConfigurationService private readonly filesConfigurationService: IFilesConfigurationService,
+		@IFilesConfigurationService private readonly filesConfigurationService: IFilesConfigurationService
 	) {
 		super();
 
@@ -183,21 +217,23 @@ export class UntitledDocumentTelemetry extends Disposable implements IUntitledDo
 			lastChange: undefined,
 			lengthBeforeRevert: undefined,
 			language: model.getLanguageId() ?? 'plaintext',
-			editorId: undefined,
+			editorId: undefined
 		};
 		this.documents.set(model.resource, document);
-		document.disposables.add(model.onDidRevert(() => {
-			document.reverted = true;
-			const changedByRevert = document.lastChange !== undefined && document.lastChange.versionId === model.textEditorModel?.getVersionId();
-			document.lengthBeforeRevert = changedByRevert ? document.lastChange!.previousLength : document.length;
-		}));
+		document.disposables.add(
+			model.onDidRevert(() => {
+				document.reverted = true;
+				const changedByRevert = document.lastChange !== undefined && document.lastChange.versionId === model.textEditorModel?.getVersionId();
+				document.lengthBeforeRevert = changedByRevert ? document.lastChange!.previousLength : document.length;
+			})
+		);
 
 		this.log({
 			kind: 'created',
 			untitledDocumentId: document.id,
 			origin: model.origin ?? 'other',
 			restored: !!persisted,
-			language: document.language,
+			language: document.language
 		});
 
 		if (model.textEditorModel) {
@@ -224,33 +260,37 @@ export class UntitledDocumentTelemetry extends Disposable implements IUntitledDo
 		this.textModelListeners.set(model, disposables);
 		disposables.add(model.onWillDispose(() => this.textModelListeners.deleteAndDispose(model)));
 
-		disposables.add(model.onDidChangeLanguage(e => {
-			const document = this.documents.get(model.uri);
-			if (document) {
-				document.language = e.newLanguage;
-			}
-
-			const source = e.source === ChangeLanguageAction.ID ? 'picker' : e.source === LanguageDetectionLanguageEventSource ? 'autoDetect' : 'other';
-			if (model.uri.scheme !== Schemas.untitled && source !== 'picker') {
-				return; // only user choices for other documents, to avoid noise from extensions and configuration
-			}
-
-			this.telemetryService.publicLog2<DocumentLanguageChangedEvent, DocumentLanguageChangedClassification>('documentLanguageChanged', {
-				from: e.oldLanguage,
-				to: e.newLanguage,
-				source,
-				scheme: model.uri.scheme,
-				untitledDocumentId: document?.id,
-			});
-		}));
-
-		if (model.uri.scheme === Schemas.untitled) {
-			disposables.add(model.onDidChangeContent(() => {
+		disposables.add(
+			model.onDidChangeLanguage(e => {
 				const document = this.documents.get(model.uri);
 				if (document) {
-					this.onDidChangeLength(document, model);
+					document.language = e.newLanguage;
 				}
-			}));
+
+				const source = e.source === ChangeLanguageAction.ID ? 'picker' : e.source === LanguageDetectionLanguageEventSource ? 'autoDetect' : 'other';
+				if (model.uri.scheme !== Schemas.untitled && source !== 'picker') {
+					return; // only user choices for other documents, to avoid noise from extensions and configuration
+				}
+
+				this.telemetryService.publicLog2<DocumentLanguageChangedEvent, DocumentLanguageChangedClassification>('documentLanguageChanged', {
+					from: e.oldLanguage,
+					to: e.newLanguage,
+					source,
+					scheme: model.uri.scheme,
+					untitledDocumentId: document?.id
+				});
+			})
+		);
+
+		if (model.uri.scheme === Schemas.untitled) {
+			disposables.add(
+				model.onDidChangeContent(() => {
+					const document = this.documents.get(model.uri);
+					if (document) {
+						this.onDidChangeLength(document, model);
+					}
+				})
+			);
 
 			const document = this.documents.get(model.uri);
 			if (document) {
@@ -302,9 +342,11 @@ export class UntitledDocumentTelemetry extends Disposable implements IUntitledDo
 	 */
 	private survivesShutdown(document: ITrackedDocument): boolean {
 		const resource = document.model.resource;
-		return document.model.isDirty()
-			|| !document.model.isResolved()
-			|| (this.filesConfigurationService.isHotExitEnabled && this.editorService.findEditors(resource).length > 0);
+		return (
+			document.model.isDirty() ||
+			!document.model.isResolved() ||
+			(this.filesConfigurationService.isHotExitEnabled && this.editorService.findEditors(resource).length > 0)
+		);
 	}
 
 	private getClosedOutcome(document: ITrackedDocument): UntitledDocumentOutcome {
@@ -332,7 +374,7 @@ export class UntitledDocumentTelemetry extends Disposable implements IUntitledDo
 			language: document.language,
 			editorId: document.editorId,
 			msSinceCreated: Date.now() - document.createdAt,
-			sizeBucket: getSizeBucket(document.reverted ? document.lengthBeforeRevert ?? document.length : document.length),
+			sizeBucket: getSizeBucket(document.reverted ? (document.lengthBeforeRevert ?? document.length) : document.length)
 		});
 	}
 
@@ -370,9 +412,16 @@ export class UntitledDocumentTelemetry extends Disposable implements IUntitledDo
 
 	private log(event: Partial<UntitledDocumentEvent> & Pick<UntitledDocumentEvent, 'kind' | 'untitledDocumentId'>): void {
 		this.telemetryService.publicLog2<UntitledDocumentEvent, UntitledDocumentClassification>('untitledDocument', {
-			origin: undefined, restored: undefined, language: undefined, editorId: undefined, msSinceCreated: undefined,
-			outcome: undefined, atShutdown: undefined, savedExt: undefined, sizeBucket: undefined,
-			...event,
+			origin: undefined,
+			restored: undefined,
+			language: undefined,
+			editorId: undefined,
+			msSinceCreated: undefined,
+			outcome: undefined,
+			atShutdown: undefined,
+			savedExt: undefined,
+			sizeBucket: undefined,
+			...event
 		});
 	}
 

@@ -31,7 +31,6 @@ import { CodeWindow, mainWindow } from '../../../../base/browser/window.js';
 import { IsWindowAlwaysOnTopContext } from '../../../common/contextkeys.js';
 
 export class NativeTitlebarPart extends BrowserTitlebarPart {
-
 	//#region IView
 
 	override get minimumHeight(): number {
@@ -39,9 +38,14 @@ export class NativeTitlebarPart extends BrowserTitlebarPart {
 			return super.minimumHeight;
 		}
 
-		return (this.isCommandCenterVisible ? DEFAULT_CUSTOM_TITLEBAR_HEIGHT : this.macTitlebarSize) / (this.preventZoom ? getZoomFactor(getWindow(this.element)) : 1);
+		return (
+			(this.isCommandCenterVisible ? DEFAULT_CUSTOM_TITLEBAR_HEIGHT : this.macTitlebarSize) /
+			(this.preventZoom ? getZoomFactor(getWindow(this.element)) : 1)
+		);
 	}
-	override get maximumHeight(): number { return this.minimumHeight; }
+	override get maximumHeight(): number {
+		return this.minimumHeight;
+	}
 
 	private tahoeOrNewer: boolean;
 	private get macTitlebarSize() {
@@ -80,7 +84,24 @@ export class NativeTitlebarPart extends BrowserTitlebarPart {
 		@IKeybindingService keybindingService: IKeybindingService,
 		@IActionViewItemService actionViewItemService: IActionViewItemService
 	) {
-		super(id, targetWindow, editorGroupsContainer, contextMenuService, configurationService, environmentService, instantiationService, themeService, storageService, layoutService, contextKeyService, hostService, editorService, menuService, keybindingService, actionViewItemService);
+		super(
+			id,
+			targetWindow,
+			editorGroupsContainer,
+			contextMenuService,
+			configurationService,
+			environmentService,
+			instantiationService,
+			themeService,
+			storageService,
+			layoutService,
+			contextKeyService,
+			hostService,
+			editorService,
+			menuService,
+			keybindingService,
+			actionViewItemService
+		);
 
 		this.tahoeOrNewer = isTahoeOrNewer(environmentService.os.release);
 
@@ -90,20 +111,20 @@ export class NativeTitlebarPart extends BrowserTitlebarPart {
 	private async handleWindowsAlwaysOnTop(targetWindowId: number): Promise<void> {
 		const isWindowAlwaysOnTopContext = IsWindowAlwaysOnTopContext.bindTo(this.contextKeyService);
 
-		this._register(this.nativeHostService.onDidChangeWindowAlwaysOnTop(({ windowId, alwaysOnTop }) => {
-			if (windowId === targetWindowId) {
-				isWindowAlwaysOnTopContext.set(alwaysOnTop);
-			}
-		}));
+		this._register(
+			this.nativeHostService.onDidChangeWindowAlwaysOnTop(({ windowId, alwaysOnTop }) => {
+				if (windowId === targetWindowId) {
+					isWindowAlwaysOnTopContext.set(alwaysOnTop);
+				}
+			})
+		);
 
 		isWindowAlwaysOnTopContext.set(await this.nativeHostService.isWindowAlwaysOnTop({ targetWindowId }));
 	}
 
 	protected override onMenubarVisibilityChanged(visible: boolean): void {
-
 		// Hide title when toggling menu bar
 		if ((isWindows || isLinux) && this.currentMenubarVisibility === 'toggle' && visible) {
-
 			// Hack to fix issue #52522 with layered webkit-app-region elements appearing under cursor
 			if (this.dragRegion) {
 				hide(this.dragRegion);
@@ -169,61 +190,76 @@ export class NativeTitlebarPart extends BrowserTitlebarPart {
 		if (this.appIcon) {
 			this.onUpdateAppIconDragBehavior();
 
-			this._register(addDisposableListener(this.appIcon, EventType.DBLCLICK, (() => {
-				this.nativeHostService.closeWindow({ targetWindowId });
-			})));
+			this._register(
+				addDisposableListener(this.appIcon, EventType.DBLCLICK, () => {
+					this.nativeHostService.closeWindow({ targetWindowId });
+				})
+			);
 		}
 
 		// Custom Window Controls (Native Windows/Linux)
 		if (
-			!hasNativeTitlebar(this.configurationService) &&		// not for native title bars
-			!useWindowControlsOverlay(this.configurationService) &&	// not when controls are natively drawn
+			!hasNativeTitlebar(this.configurationService) && // not for native title bars
+			!useWindowControlsOverlay(this.configurationService) && // not when controls are natively drawn
 			this.windowControlsContainer
 		) {
-
 			// Minimize
 			const minimizeIcon = append(this.windowControlsContainer, $('div.window-icon.window-minimize' + ThemeIcon.asCSSSelector(Codicon.chromeMinimize)));
-			this._register(addDisposableListener(minimizeIcon, EventType.CLICK, () => {
-				this.nativeHostService.minimizeWindow({ targetWindowId });
-			}));
+			this._register(
+				addDisposableListener(minimizeIcon, EventType.CLICK, () => {
+					this.nativeHostService.minimizeWindow({ targetWindowId });
+				})
+			);
 
 			// Restore
 			this.maxRestoreControl = append(this.windowControlsContainer, $('div.window-icon.window-max-restore'));
-			this._register(addDisposableListener(this.maxRestoreControl, EventType.CLICK, async () => {
-				const maximized = await this.nativeHostService.isMaximized({ targetWindowId });
-				if (maximized) {
-					return this.nativeHostService.unmaximizeWindow({ targetWindowId });
-				}
+			this._register(
+				addDisposableListener(this.maxRestoreControl, EventType.CLICK, async () => {
+					const maximized = await this.nativeHostService.isMaximized({ targetWindowId });
+					if (maximized) {
+						return this.nativeHostService.unmaximizeWindow({ targetWindowId });
+					}
 
-				return this.nativeHostService.maximizeWindow({ targetWindowId });
-			}));
+					return this.nativeHostService.maximizeWindow({ targetWindowId });
+				})
+			);
 
 			// Close
 			const closeIcon = append(this.windowControlsContainer, $('div.window-icon.window-close' + ThemeIcon.asCSSSelector(Codicon.chromeClose)));
-			this._register(addDisposableListener(closeIcon, EventType.CLICK, () => {
-				this.nativeHostService.closeWindow({ targetWindowId });
-			}));
+			this._register(
+				addDisposableListener(closeIcon, EventType.CLICK, () => {
+					this.nativeHostService.closeWindow({ targetWindowId });
+				})
+			);
 
 			// Resizer
 			this.resizer = append(this.rootContainer, $('div.resizer'));
-			this._register(Event.runAndSubscribe(this.layoutService.onDidChangeWindowMaximized, ({ windowId, maximized }) => {
-				if (windowId === targetWindowId) {
-					this.onDidChangeWindowMaximized(maximized);
-				}
-			}, { windowId: targetWindowId, maximized: this.layoutService.isWindowMaximized(targetWindow) }));
+			this._register(
+				Event.runAndSubscribe(
+					this.layoutService.onDidChangeWindowMaximized,
+					({ windowId, maximized }) => {
+						if (windowId === targetWindowId) {
+							this.onDidChangeWindowMaximized(maximized);
+						}
+					},
+					{ windowId: targetWindowId, maximized: this.layoutService.isWindowMaximized(targetWindow) }
+				)
+			);
 		}
 
 		// Window System Context Menu
 		// See https://github.com/electron/electron/issues/24893
 		if (isWindows && !hasNativeTitlebar(this.configurationService)) {
-			this._register(this.nativeHostService.onDidTriggerWindowSystemContextMenu(({ windowId, x, y }) => {
-				if (targetWindowId !== windowId) {
-					return;
-				}
+			this._register(
+				this.nativeHostService.onDidTriggerWindowSystemContextMenu(({ windowId, x, y }) => {
+					if (targetWindowId !== windowId) {
+						return;
+					}
 
-				const zoomFactor = getZoomFactor(getWindow(this.element));
-				this.onContextMenu(new MouseEvent(EventType.MOUSE_UP, { clientX: x / zoomFactor, clientY: y / zoomFactor }), MenuId.TitleBarContext);
-			}));
+					const zoomFactor = getZoomFactor(getWindow(this.element));
+					this.onContextMenu(new MouseEvent(EventType.MOUSE_UP, { clientX: x / zoomFactor, clientY: y / zoomFactor }), MenuId.TitleBarContext);
+				})
+			);
 		}
 
 		return result;
@@ -287,7 +323,6 @@ export class NativeTitlebarPart extends BrowserTitlebarPart {
 }
 
 export class MainNativeTitlebarPart extends NativeTitlebarPart {
-
 	constructor(
 		@IContextMenuService contextMenuService: IContextMenuService,
 		@IConfigurationService configurationService: IConfigurationService,
@@ -305,15 +340,35 @@ export class MainNativeTitlebarPart extends NativeTitlebarPart {
 		@IKeybindingService keybindingService: IKeybindingService,
 		@IActionViewItemService actionViewItemService: IActionViewItemService
 	) {
-		super(Parts.TITLEBAR_PART, mainWindow, editorGroupService.mainPart, contextMenuService, configurationService, environmentService, instantiationService, themeService, storageService, layoutService, contextKeyService, hostService, nativeHostService, editorGroupService, editorService, menuService, keybindingService, actionViewItemService);
+		super(
+			Parts.TITLEBAR_PART,
+			mainWindow,
+			editorGroupService.mainPart,
+			contextMenuService,
+			configurationService,
+			environmentService,
+			instantiationService,
+			themeService,
+			storageService,
+			layoutService,
+			contextKeyService,
+			hostService,
+			nativeHostService,
+			editorGroupService,
+			editorService,
+			menuService,
+			keybindingService,
+			actionViewItemService
+		);
 	}
 }
 
 export class AuxiliaryNativeTitlebarPart extends NativeTitlebarPart implements IAuxiliaryTitlebarPart {
-
 	private static COUNTER = 1;
 
-	get height() { return this.minimumHeight; }
+	get height() {
+		return this.minimumHeight;
+	}
 
 	constructor(
 		readonly container: HTMLElement,
@@ -336,11 +391,29 @@ export class AuxiliaryNativeTitlebarPart extends NativeTitlebarPart implements I
 		@IActionViewItemService actionViewItemService: IActionViewItemService
 	) {
 		const id = AuxiliaryNativeTitlebarPart.COUNTER++;
-		super(`workbench.parts.auxiliaryTitle.${id}`, getWindow(container), editorGroupsContainer, contextMenuService, configurationService, environmentService, instantiationService, themeService, storageService, layoutService, contextKeyService, hostService, nativeHostService, editorGroupService, editorService, menuService, keybindingService, actionViewItemService);
+		super(
+			`workbench.parts.auxiliaryTitle.${id}`,
+			getWindow(container),
+			editorGroupsContainer,
+			contextMenuService,
+			configurationService,
+			environmentService,
+			instantiationService,
+			themeService,
+			storageService,
+			layoutService,
+			contextKeyService,
+			hostService,
+			nativeHostService,
+			editorGroupService,
+			editorService,
+			menuService,
+			keybindingService,
+			actionViewItemService
+		);
 	}
 
 	override get preventZoom(): boolean {
-
 		// Prevent zooming behavior if any of the following conditions are met:
 		// 1. Shrinking below the window control size (zoom < 1)
 		// 2. No custom items are present in the main title bar
@@ -352,12 +425,15 @@ export class AuxiliaryNativeTitlebarPart extends NativeTitlebarPart implements I
 }
 
 export class NativeTitleService extends BrowserTitleService {
-
 	protected override createMainTitlebarPart(): MainNativeTitlebarPart {
 		return this.instantiationService.createInstance(MainNativeTitlebarPart);
 	}
 
-	protected override doCreateAuxiliaryTitlebarPart(container: HTMLElement, editorGroupsContainer: IEditorGroupsContainer, instantiationService: IInstantiationService): AuxiliaryNativeTitlebarPart {
+	protected override doCreateAuxiliaryTitlebarPart(
+		container: HTMLElement,
+		editorGroupsContainer: IEditorGroupsContainer,
+		instantiationService: IInstantiationService
+	): AuxiliaryNativeTitlebarPart {
 		return instantiationService.createInstance(AuxiliaryNativeTitlebarPart, container, editorGroupsContainer, this.mainPart);
 	}
 }

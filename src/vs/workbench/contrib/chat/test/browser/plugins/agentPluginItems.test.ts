@@ -27,7 +27,7 @@ suite('AgentPlugin items', () => {
 			sourceDescriptor: { kind: PluginSourceKind.GitHub, repo: 'owner/plugin', ref: 'main' },
 			marketplace: repo,
 			marketplaceReference,
-			marketplaceType: MarketplaceType.Copilot,
+			marketplaceType: MarketplaceType.Copilot
 		};
 	}
 
@@ -45,7 +45,7 @@ suite('AgentPlugin items', () => {
 			instructions: observableValue('instructions', []),
 			mcpServerDefinitions: observableValue('mcpServers', []),
 			automations: observableValue('automations', []),
-			fromMarketplace,
+			fromMarketplace
 		};
 	}
 
@@ -63,10 +63,13 @@ suite('AgentPlugin items', () => {
 	test('does not conflate different names or marketplaces after a URI change', () => {
 		const uri = URI.file('/plugins/old');
 		const otherUri = URI.file('/plugins/other');
-		assert.deepStrictEqual([
-			findInstalledPlugin([installed(otherUri, marketplace('another'))], uri, marketplace()),
-			findInstalledPlugin([installed(otherUri, marketplace('test', 'owner/another'))], uri, marketplace()),
-		], [undefined, undefined]);
+		assert.deepStrictEqual(
+			[
+				findInstalledPlugin([installed(otherUri, marketplace('another'))], uri, marketplace()),
+				findInstalledPlugin([installed(otherUri, marketplace('test', 'owner/another'))], uri, marketplace())
+			],
+			[undefined, undefined]
+		);
 	});
 
 	test('still matches direct installations by URI', () => {
@@ -82,15 +85,21 @@ suite('AgentPlugin items', () => {
 		const installedGitPlugin = installed(gitUri, gitPlugin);
 		let resolvedInstallUri = false;
 
-		const visible = [archive, gitPlugin].filter(plugin => !findInstalledMarketplacePlugin([installedGitPlugin], plugin, candidate => {
-			resolvedInstallUri = true;
-			assert.strictEqual(candidate, gitPlugin);
-			return gitUri;
-		}));
+		const visible = [archive, gitPlugin].filter(
+			plugin =>
+				!findInstalledMarketplacePlugin([installedGitPlugin], plugin, candidate => {
+					resolvedInstallUri = true;
+					assert.strictEqual(candidate, gitPlugin);
+					return gitUri;
+				})
+		);
 
-		assert.deepStrictEqual({ visible: visible.map(plugin => plugin.name), resolvedInstallUri }, {
-			visible: ['archive-plugin'],
-			resolvedInstallUri: true,
-		});
+		assert.deepStrictEqual(
+			{ visible: visible.map(plugin => plugin.name), resolvedInstallUri },
+			{
+				visible: ['archive-plugin'],
+				resolvedInstallUri: true
+			}
+		);
 	});
 });

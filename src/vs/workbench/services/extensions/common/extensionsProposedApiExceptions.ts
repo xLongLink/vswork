@@ -10,6 +10,4 @@
  * Keep this list as short as possible. Changes require approval from the API owners (see .github/CODEOWNERS).
  * Entries are extension identifiers in lower case.
  */
-export const extensionsAllowedAnyApiProposal: ReadonlySet<string> = new Set([
-	'ms-vscode.vscode-team-tools',
-]);
+export const extensionsAllowedAnyApiProposal: ReadonlySet<string> = new Set(['ms-vscode.vscode-team-tools']);

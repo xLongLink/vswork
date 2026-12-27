@@ -78,7 +78,7 @@ export const enum SessionTypeAuthRequirement {
 	 * Claude advertising the Copilot resource as optional but publishing an empty
 	 * model catalog. Surfaces as "no models", not a sign-in prompt.
 	 */
-	Unusable = 'unusable',
+	Unusable = 'unusable'
 }
 
 /**
@@ -100,7 +100,7 @@ export const enum SessionStatus {
 	/** Session has completed successfully. */
 	Completed = 3,
 	/** Session encountered an error. */
-	Error = 4,
+	Error = 4
 }
 
 /**
@@ -116,7 +116,7 @@ export type SessionRemoteConnectionStatus =
 /** Machine-readable reasons a remote session's host is disconnected. */
 export const enum SessionRemoteConnectionFailureReason {
 	Unknown = 'unknown',
-	HostNotRunning = 'hostNotRunning',
+	HostNotRunning = 'hostNotRunning'
 }
 
 /** Whether a session still has active work, including work blocked on user input. */
@@ -154,11 +154,11 @@ export function isWorkspacelessQuickChat(session: Pick<ISession, 'isQuickChat'>,
 export function getSessionStatusMessage(status: SessionStatus, description: IMarkdownString | undefined): IMarkdownString | string | undefined {
 	switch (status) {
 		case SessionStatus.InProgress:
-			return description ?? localize('working', "Working...");
+			return description ?? localize('working', 'Working...');
 		case SessionStatus.NeedsInput:
-			return description ?? localize('needsInput', "Attention needed");
+			return description ?? localize('needsInput', 'Attention needed');
 		case SessionStatus.Error:
-			return description ?? localize('failed', "Failed");
+			return description ?? localize('failed', 'Failed');
 		default:
 			return undefined;
 	}
@@ -188,7 +188,7 @@ export const enum ChatInteractivity {
 	/** The chat is visible but read-only — the user can watch but not send messages. */
 	ReadOnly = 'read-only',
 	/** The chat is an internal worker that should not be shown in the UI at all. */
-	Hidden = 'hidden',
+	Hidden = 'hidden'
 }
 
 /** Returns a chat's interactivity after applying chat or session archival. */
@@ -287,9 +287,11 @@ export interface IGitHubRepositoryRef {
  */
 export function getSessionFolderGitHubRepository(folder: ISessionFolder | undefined): IGitHubRepositoryRef | undefined {
 	const gitHubInfo = folder?.gitRepository?.gitHubInfo.get();
-	return getGitHubRepositoryOfRemoteFile(folder?.root)
-		?? (gitHubInfo ? { owner: gitHubInfo.owner, repo: gitHubInfo.repo } : undefined)
-		?? getGitHubRepositoryOfUrl(folder?.root);
+	return (
+		getGitHubRepositoryOfRemoteFile(folder?.root) ??
+		(gitHubInfo ? { owner: gitHubInfo.owner, repo: gitHubInfo.repo } : undefined) ??
+		getGitHubRepositoryOfUrl(folder?.root)
+	);
 }
 
 /** The repository of a {@link GITHUB_REMOTE_FILE_SCHEME} URI, from the first two segments of its path. */
@@ -366,7 +368,7 @@ export const enum SessionRepositoryKind {
 	/** The folder's own repository, whose root can be the folder or a folder above it. */
 	Folder = 'folder',
 	/** A repository in a subfolder of the folder. */
-	Nested = 'nested',
+	Nested = 'nested'
 }
 
 /** A Git repository of a session folder (see {@link ISessionWorkspace.repositories}). All URIs are in the client's URI space. */
@@ -413,7 +415,7 @@ export function sessionWorkspaceConfigEqual(a: ISessionWorkspaceConfig | undefin
 export const enum SessionWorkspaceKind {
 	Virtual = 'virtual',
 	Folder = 'folder',
-	Worktree = 'worktree',
+	Worktree = 'worktree'
 }
 
 /**
@@ -454,7 +456,7 @@ export const enum SessionArtifactKind {
 	Commit = 'commit',
 	Website = 'website',
 	File = 'file',
-	Resource = 'resource',
+	Resource = 'resource'
 }
 
 /** Something the agent recorded for the user to open. Provider-neutral. */
@@ -487,9 +489,7 @@ export interface ISessionArtifact {
 export function getSessionArtifactKey(artifact: ISessionArtifact): string | undefined {
 	if (artifact.link) {
 		const link = artifact.link.toString(true);
-		return parseGitHubPullRequestUrl(link) || parseGitHubIssueUrl(link)
-			? `github:${getPullRequestUrlKey(link)}`
-			: `link:${artifact.link.toString()}`;
+		return parseGitHubPullRequestUrl(link) || parseGitHubIssueUrl(link) ? `github:${getPullRequestUrlKey(link)}` : `link:${artifact.link.toString()}`;
 	}
 	if (artifact.uri) {
 		return `uri:${artifact.uri.toString()}`;
@@ -604,23 +604,23 @@ export function getGitHubPullRequestRefs(gitHubInfo: IGitHubInfo | undefined): r
 	if (!gitHubInfo?.pullRequest) {
 		return [];
 	}
-	return [{
-		owner: gitHubInfo.owner,
-		repo: gitHubInfo.repo,
-		number: gitHubInfo.pullRequest.number,
-		uri: gitHubInfo.pullRequest.uri,
-		icon: gitHubInfo.pullRequest.icon,
-		state: gitHubInfo.pullRequest.state,
-		liveState: gitHubInfo.pullRequest.liveState,
-		title: gitHubInfo.pullRequest.title,
-	}];
+	return [
+		{
+			owner: gitHubInfo.owner,
+			repo: gitHubInfo.repo,
+			number: gitHubInfo.pullRequest.number,
+			uri: gitHubInfo.pullRequest.uri,
+			icon: gitHubInfo.pullRequest.icon,
+			state: gitHubInfo.pullRequest.state,
+			liveState: gitHubInfo.pullRequest.liveState,
+			title: gitHubInfo.pullRequest.title
+		}
+	];
 }
 
 /** Excludes inherited checkout PRs, while accepting the primary PR from providers without provenance. */
 export function getSessionOwnedGitHubPullRequestRefs(gitHubInfo: IGitHubInfo | undefined): readonly IGitHubPullRequestRef[] {
-	return gitHubInfo?.pullRequests
-		? gitHubInfo.pullRequests.filter(ref => ref.createdByThisSession)
-		: getGitHubPullRequestRefs(gitHubInfo);
+	return gitHubInfo?.pullRequests ? gitHubInfo.pullRequests.filter(ref => ref.createdByThisSession) : getGitHubPullRequestRefs(gitHubInfo);
 }
 
 /** A GitHub issue referenced by a session. */
@@ -680,7 +680,10 @@ export const SESSION_CHANGES_CHANGESET_ID = 'session';
  * shares that checkout, so it shows its own Session Changes; one working elsewhere (another worktree or
  * repository) shows the Branch Changes of its own folder.
  */
-export function getNestedChatDefaultChangesetId(chatWorkspace: ISessionWorkspace | undefined, mainChatWorkspace: ISessionWorkspace | undefined): typeof BRANCH_CHANGES_CHANGESET_ID | typeof SESSION_CHANGES_CHANGESET_ID {
+export function getNestedChatDefaultChangesetId(
+	chatWorkspace: ISessionWorkspace | undefined,
+	mainChatWorkspace: ISessionWorkspace | undefined
+): typeof BRANCH_CHANGES_CHANGESET_ID | typeof SESSION_CHANGES_CHANGESET_ID {
 	const workingDirectory = chatWorkspace?.folders[0]?.workingDirectory;
 	return workingDirectory && !isEqual(workingDirectory, mainChatWorkspace?.folders[0]?.workingDirectory)
 		? BRANCH_CHANGES_CHANGESET_ID
@@ -705,7 +708,7 @@ const WELL_KNOWN_CHANGESET_IDS: ReadonlySet<string> = new Set([
 	TURN_CHANGES_CHANGESET_ID,
 	'working-set',
 	'compare-turns',
-	'agent-merge',
+	'agent-merge'
 ]);
 
 /**
@@ -783,13 +786,12 @@ export interface ISessionChangesetFolderFailure {
 	readonly detail?: string;
 }
 
-export type ISessionChangesetOperationTarget =
-	| { readonly kind: 'resource'; readonly resource: URI };
+export type ISessionChangesetOperationTarget = { readonly kind: 'resource'; readonly resource: URI };
 
 export const enum SessionChangesetOperationScope {
 	Changeset = 'changeset',
 	Resource = 'resource',
-	Range = 'range',
+	Range = 'range'
 }
 
 /**
@@ -803,7 +805,7 @@ export const enum SessionChangesetOperationStatus {
 	/** The most recent invocation failed. */
 	Error = 'error',
 	/** The operation is currently disabled and cannot be invoked. */
-	Disabled = 'disabled',
+	Disabled = 'disabled'
 }
 
 export interface ISessionChangesetOperation {
@@ -878,7 +880,7 @@ export const enum ChatOriginKind {
 	Tool = 'tool',
 	User = 'user',
 	Fork = 'fork',
-	SideChat = 'sideChat',
+	SideChat = 'sideChat'
 }
 
 export interface ISideChatSelection {
@@ -950,7 +952,7 @@ export const enum ChatModelSource {
 	/** The chat's own: the user picked it, or it was restored from where the chat left off. */
 	Chosen = 'chosen',
 	/** Put there for the chat: inherited from the chat it was created from, or picked for it. */
-	CarriedOver = 'carriedOver',
+	CarriedOver = 'carriedOver'
 }
 
 /**
@@ -1069,9 +1071,7 @@ export interface IChat {
 
 /** Whether the chat is a side chat spawned by the given parent chat. */
 export function isSideChatOf(chat: IChat, parentChat: URI): boolean {
-	return chat.origin?.kind === ChatOriginKind.SideChat
-		&& !!chat.origin.parentChat
-		&& isEqual(chat.origin.parentChat, parentChat);
+	return chat.origin?.kind === ChatOriginKind.SideChat && !!chat.origin.parentChat && isEqual(chat.origin.parentChat, parentChat);
 }
 
 /** The harness a chat of `session` uses: its own, or the session's when it reports none. */
@@ -1346,9 +1346,9 @@ export interface ISessionCapabilities {
  * `ISessionWorkspaceBrowseAction`; the picker discovers tabs from the union
  * of contributed values.
  */
-export const SESSION_WORKSPACE_GROUP_LOCAL = localize('sessionWorkspaceGroup.local', "This Computer");
-export const SESSION_WORKSPACE_GROUP_GITHUB = localize('sessionWorkspaceGroup.github', "GitHub");
-export const SESSION_WORKSPACE_GROUP_REMOTE = localize('sessionWorkspaceGroup.remote', "Remote");
+export const SESSION_WORKSPACE_GROUP_LOCAL = localize('sessionWorkspaceGroup.local', 'This Computer');
+export const SESSION_WORKSPACE_GROUP_GITHUB = localize('sessionWorkspaceGroup.github', 'GitHub');
+export const SESSION_WORKSPACE_GROUP_REMOTE = localize('sessionWorkspaceGroup.remote', 'Remote');
 
 /**
  * The fallback title for an untitled session: "New Chat" for a quick chat,
@@ -1356,9 +1356,7 @@ export const SESSION_WORKSPACE_GROUP_REMOTE = localize('sessionWorkspaceGroup.re
  * read `isQuickChat` (reader-tracked vs `.get()`).
  */
 export function getUntitledSessionTitle(isQuickChat: boolean): string {
-	return isQuickChat
-		? localize('agentSessions.newChat', "New Chat")
-		: localize('agentSessions.newSession', "New Session");
+	return isQuickChat ? localize('agentSessions.newChat', 'New Chat') : localize('agentSessions.newSession', 'New Session');
 }
 
 export interface ISessionWorkspaceBrowseOptions {
@@ -1426,7 +1424,8 @@ export function sessionFileChangesEqual(a: readonly ISessionFileChange[], b: rea
 	}
 
 	for (let i = 0; i < a.length; i++) {
-		const x = a[i], y = b[i];
+		const x = a[i],
+			y = b[i];
 		if (x === y) {
 			continue;
 		}
@@ -1467,9 +1466,10 @@ export function sessionFileChangesEqual(a: readonly ISessionFileChange[], b: rea
 
 /** Structural equality for arrays of {@link ISessionTurnFileChange}. */
 export function sessionTurnFileChangesEqual(a: readonly ISessionTurnFileChange[], b: readonly ISessionTurnFileChange[]): boolean {
-	return sessionFileChangesEqual(a, b) && a.every((change, index) =>
-		change.isOutsideWorkspace === b[index].isOutsideWorkspace &&
-		isEqual(change.renamedFromUri, b[index].renamedFromUri));
+	return (
+		sessionFileChangesEqual(a, b) &&
+		a.every((change, index) => change.isOutsideWorkspace === b[index].isOutsideWorkspace && isEqual(change.renamedFromUri, b[index].renamedFromUri))
+	);
 }
 
 /**
@@ -1489,19 +1489,24 @@ export function gitHubInfoEqual(a: IGitHubInfo | undefined, b: IGitHubInfo | und
 	const aIcon = a.pullRequest?.icon;
 	const bIcon = b.pullRequest?.icon;
 
-	return a.owner === b.owner &&
+	return (
+		a.owner === b.owner &&
 		a.repo === b.repo &&
-		arrayEquals(a.pullRequests ?? [], b.pullRequests ?? [], (x, y) =>
-			x.owner === y.owner &&
-			x.repo === y.repo &&
-			x.number === y.number &&
-			isEqual(x.uri, y.uri) &&
-			x.state === y.state &&
-			x.liveState === y.liveState &&
-			x.title === y.title &&
-			x.recordedReferenceId === y.recordedReferenceId &&
-			x.createdByThisSession === y.createdByThisSession &&
-			(x.icon === y.icon || (!!x.icon && !!y.icon && ThemeIcon.isEqual(x.icon, y.icon)))) &&
+		arrayEquals(
+			a.pullRequests ?? [],
+			b.pullRequests ?? [],
+			(x, y) =>
+				x.owner === y.owner &&
+				x.repo === y.repo &&
+				x.number === y.number &&
+				isEqual(x.uri, y.uri) &&
+				x.state === y.state &&
+				x.liveState === y.liveState &&
+				x.title === y.title &&
+				x.recordedReferenceId === y.recordedReferenceId &&
+				x.createdByThisSession === y.createdByThisSession &&
+				(x.icon === y.icon || (!!x.icon && !!y.icon && ThemeIcon.isEqual(x.icon, y.icon)))
+		) &&
 		a.pullRequest?.number === b.pullRequest?.number &&
 		isEqual(a.pullRequest?.uri, b.pullRequest?.uri) &&
 		a.pullRequest?.state === b.pullRequest?.state &&
@@ -1510,13 +1515,18 @@ export function gitHubInfoEqual(a: IGitHubInfo | undefined, b: IGitHubInfo | und
 		a.pullRequest?.title === b.pullRequest?.title &&
 		a.pullRequest?.baseRefOid === b.pullRequest?.baseRefOid &&
 		a.pullRequest?.headRefOid === b.pullRequest?.headRefOid &&
-		arrayEquals(a.issues ?? [], b.issues ?? [], (x, y) =>
-			x.owner === y.owner &&
-			x.repo === y.repo &&
-			x.number === y.number &&
-			isEqual(x.uri, y.uri) &&
-			x.title === y.title &&
-			x.recordedReferenceId === y.recordedReferenceId);
+		arrayEquals(
+			a.issues ?? [],
+			b.issues ?? [],
+			(x, y) =>
+				x.owner === y.owner &&
+				x.repo === y.repo &&
+				x.number === y.number &&
+				isEqual(x.uri, y.uri) &&
+				x.title === y.title &&
+				x.recordedReferenceId === y.recordedReferenceId
+		)
+	);
 }
 
 /**
@@ -1526,18 +1536,21 @@ export function sessionWorkspaceEqual(a: ISessionWorkspace | undefined, b: ISess
 	if (a === b) {
 		return true;
 	}
-	if (!a || !b
-		|| !isEqual(a.uri, b.uri)
-		|| a.label !== b.label
-		|| a.description !== b.description
-		|| a.group !== b.group
-		|| !ThemeIcon.isEqual(a.icon, b.icon)
-		|| !!a.typeIcon !== !!b.typeIcon
-		|| (!!a.typeIcon && !!b.typeIcon && !ThemeIcon.isEqual(a.typeIcon, b.typeIcon))
-		|| a.requiresWorkspaceTrust !== b.requiresWorkspaceTrust
-		|| a.isVirtualWorkspace !== b.isVirtualWorkspace
-		|| !sessionWorkspaceConfigEqual(a.workspaceConfig, b.workspaceConfig)
-		|| a.folders.length !== b.folders.length) {
+	if (
+		!a ||
+		!b ||
+		!isEqual(a.uri, b.uri) ||
+		a.label !== b.label ||
+		a.description !== b.description ||
+		a.group !== b.group ||
+		!ThemeIcon.isEqual(a.icon, b.icon) ||
+		!!a.typeIcon !== !!b.typeIcon ||
+		(!!a.typeIcon && !!b.typeIcon && !ThemeIcon.isEqual(a.typeIcon, b.typeIcon)) ||
+		a.requiresWorkspaceTrust !== b.requiresWorkspaceTrust ||
+		a.isVirtualWorkspace !== b.isVirtualWorkspace ||
+		!sessionWorkspaceConfigEqual(a.workspaceConfig, b.workspaceConfig) ||
+		a.folders.length !== b.folders.length
+	) {
 		return false;
 	}
 	for (let i = 0; i < a.folders.length; i++) {
@@ -1552,11 +1565,13 @@ export function sessionWorkspaceEqual(a: ISessionWorkspace | undefined, b: ISess
  * Structural equality for {@link ISessionFolder}.
  */
 export function sessionFolderEqual(a: ISessionFolder, b: ISessionFolder): boolean {
-	return isEqual(a.root, b.root)
-		&& isEqual(a.workingDirectory, b.workingDirectory)
-		&& a.name === b.name
-		&& a.description === b.description
-		&& sessionGitRepositoryEqual(a.gitRepository, b.gitRepository);
+	return (
+		isEqual(a.root, b.root) &&
+		isEqual(a.workingDirectory, b.workingDirectory) &&
+		a.name === b.name &&
+		a.description === b.description &&
+		sessionGitRepositoryEqual(a.gitRepository, b.gitRepository)
+	);
 }
 
 /**
@@ -1569,20 +1584,22 @@ export function sessionGitRepositoryEqual(a: ISessionGitRepository | undefined, 
 	if (!a || !b) {
 		return false;
 	}
-	return isEqual(a.uri, b.uri)
-		&& isEqual(a.workTreeUri, b.workTreeUri)
-		&& a.isRepository?.get() === b.isRepository?.get()
-		&& a.branchName === b.branchName
-		&& a.baseBranchName === b.baseBranchName
-		&& a.baseBranchRef === b.baseBranchRef
-		&& a.hasGitRemote === b.hasGitRemote
-		&& a.hasGitHubRemote === b.hasGitHubRemote
-		&& a.upstreamBranchName === b.upstreamBranchName
-		&& a.defaultBranchName === b.defaultBranchName
-		&& a.defaultRemoteBranchName === b.defaultRemoteBranchName
-		&& a.incomingChanges === b.incomingChanges
-		&& a.outgoingChanges === b.outgoingChanges
-		&& a.uncommittedChanges === b.uncommittedChanges
-		&& a.hasGitOperationInProgress === b.hasGitOperationInProgress
-		&& gitHubInfoEqual(a.gitHubInfo.get(), b.gitHubInfo.get());
+	return (
+		isEqual(a.uri, b.uri) &&
+		isEqual(a.workTreeUri, b.workTreeUri) &&
+		a.isRepository?.get() === b.isRepository?.get() &&
+		a.branchName === b.branchName &&
+		a.baseBranchName === b.baseBranchName &&
+		a.baseBranchRef === b.baseBranchRef &&
+		a.hasGitRemote === b.hasGitRemote &&
+		a.hasGitHubRemote === b.hasGitHubRemote &&
+		a.upstreamBranchName === b.upstreamBranchName &&
+		a.defaultBranchName === b.defaultBranchName &&
+		a.defaultRemoteBranchName === b.defaultRemoteBranchName &&
+		a.incomingChanges === b.incomingChanges &&
+		a.outgoingChanges === b.outgoingChanges &&
+		a.uncommittedChanges === b.uncommittedChanges &&
+		a.hasGitOperationInProgress === b.hasGitOperationInProgress &&
+		gitHubInfoEqual(a.gitHubInfo.get(), b.gitHubInfo.get())
+	);
 }

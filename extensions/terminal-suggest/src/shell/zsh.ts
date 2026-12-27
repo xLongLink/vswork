@@ -9,13 +9,11 @@ import { execHelper, getAliasesHelper } from './common';
 import { type ExecOptionsWithStringEncoding } from 'node:child_process';
 import { zshBuiltinsCommandDescriptionsCache } from './zshBuiltinsCache';
 
-const commandDescriptionsCache: Map<string, { shortDescription?: string; description: string; args: string | undefined }> | undefined = parseCache(zshBuiltinsCommandDescriptionsCache);
+const commandDescriptionsCache: Map<string, { shortDescription?: string; description: string; args: string | undefined }> | undefined =
+	parseCache(zshBuiltinsCommandDescriptionsCache);
 
 export async function getZshGlobals(options: ExecOptionsWithStringEncoding, existingCommands?: Set<string>): Promise<(string | ICompletionResource)[]> {
-	return [
-		...await getAliases(options),
-		...await getBuiltins(options, existingCommands),
-	];
+	return [...(await getAliases(options)), ...(await getBuiltins(options, existingCommands))];
 }
 
 async function getAliases(options: ExecOptionsWithStringEncoding): Promise<ICompletionResource[]> {
@@ -23,10 +21,7 @@ async function getAliases(options: ExecOptionsWithStringEncoding): Promise<IComp
 	return getAliasesHelper('zsh', args, /^(?<alias>[a-zA-Z0-9\._:-]+)=(?<quote>['"]?)(?<resolved>.+?)\k<quote>$/, options);
 }
 
-async function getBuiltins(
-	options: ExecOptionsWithStringEncoding,
-	existingCommands?: Set<string>,
-): Promise<(string | ICompletionResource)[]> {
+async function getBuiltins(options: ExecOptionsWithStringEncoding, existingCommands?: Set<string>): Promise<(string | ICompletionResource)[]> {
 	const compgenOutput = await execHelper('printf "%s\\n" ${(k)builtins}', options);
 	const filter = (cmd: string) => cmd && !existingCommands?.has(cmd);
 	const builtins: string[] = compgenOutput.split('\n').filter(filter);
@@ -39,7 +34,6 @@ async function getBuiltins(
 		});
 	}
 
-
 	for (const cmd of commandDescriptionsCache?.keys() ?? []) {
 		if (typeof cmd === 'string') {
 			try {
@@ -50,7 +44,6 @@ async function getBuiltins(
 					documentation: new vscode.MarkdownString(result?.documentation),
 					kind: vscode.TerminalCompletionItemKind.Method
 				});
-
 			} catch (e) {
 				// Ignore errors
 				console.log(`Error getting info for ${e}`);

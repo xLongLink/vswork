@@ -20,7 +20,13 @@ import { AppearanceEditor, AppearanceEditorInput } from '../../../browser/appear
 import { ViewPaneContainer } from '../../../browser/parts/views/viewPaneContainer.js';
 import { WorkbenchPhase, registerWorkbenchContribution2 } from '../../../common/contributions.js';
 import { EditorExtensions, IEditorFactoryRegistry } from '../../../common/editor.js';
-import { IViewContainersRegistry, IViewsRegistry, Extensions as ViewContainerExtensions, ViewContainerLocation, WindowEnablement } from '../../../common/views.js';
+import {
+	IViewContainersRegistry,
+	IViewsRegistry,
+	Extensions as ViewContainerExtensions,
+	ViewContainerLocation,
+	WindowEnablement
+} from '../../../common/views.js';
 import { ITerminalProfileService, TERMINAL_VIEW_ID, TerminalCommandId } from '../common/terminal.js';
 import { TerminalEditingService } from './terminalEditingService.js';
 import { registerColors } from '../common/terminalColorRegistry.js';
@@ -31,8 +37,22 @@ import './media/terminalVoice.css';
 import './media/widgets.css';
 import './media/xterm.css';
 import { RemoteTerminalBackendContribution } from './remoteTerminalBackend.js';
-import { ITerminalConfigurationService, ITerminalEditingService, ITerminalEditorService, ITerminalGroupService, ITerminalInstanceService, ITerminalService, TerminalDataTransfers, terminalEditorId } from './terminal.js';
-import { ITerminalAppearanceCustomization, registerTerminalActions, TerminalAppearanceCustomization, TerminalAppearanceMenuModality } from './terminalActions.js';
+import {
+	ITerminalConfigurationService,
+	ITerminalEditingService,
+	ITerminalEditorService,
+	ITerminalGroupService,
+	ITerminalInstanceService,
+	ITerminalService,
+	TerminalDataTransfers,
+	terminalEditorId
+} from './terminal.js';
+import {
+	ITerminalAppearanceCustomization,
+	registerTerminalActions,
+	TerminalAppearanceCustomization,
+	TerminalAppearanceMenuModality
+} from './terminalActions.js';
 import { setupTerminalCommands } from './terminalCommands.js';
 import { TerminalConfigurationService } from './terminalConfigurationService.js';
 import { TerminalEditor } from './terminalEditor.js';
@@ -75,19 +95,13 @@ registerTerminalConfiguration(getFontSnippets);
 
 // Register editor/dnd contributions
 Registry.as<IEditorPaneRegistry>(EditorExtensions.EditorPane).registerEditorPane(
-	EditorPaneDescriptor.create(AppearanceEditor, AppearanceEditor.ID, nls.localize('appearanceEditor', "Appearance Editor")),
-	[new SyncDescriptor(AppearanceEditorInput)],
+	EditorPaneDescriptor.create(AppearanceEditor, AppearanceEditor.ID, nls.localize('appearanceEditor', 'Appearance Editor')),
+	[new SyncDescriptor(AppearanceEditorInput)]
 );
 Registry.as<IEditorFactoryRegistry>(EditorExtensions.EditorFactory).registerEditorSerializer(TerminalEditorInput.ID, TerminalInputSerializer);
 Registry.as<IEditorPaneRegistry>(EditorExtensions.EditorPane).registerEditorPane(
-	EditorPaneDescriptor.create(
-		TerminalEditor,
-		terminalEditorId,
-		terminalStrings.terminal
-	),
-	[
-		new SyncDescriptor(TerminalEditorInput)
-	]
+	EditorPaneDescriptor.create(TerminalEditor, terminalEditorId, terminalStrings.terminal),
+	[new SyncDescriptor(TerminalEditorInput)]
 );
 Registry.as<IDragAndDropContributionRegistry>(DragAndDropExtensions.DragAndDropContribution).register({
 	dataFormatKey: TerminalDataTransfers.Terminals,
@@ -112,34 +126,43 @@ Registry.as<IDragAndDropContributionRegistry>(DragAndDropExtensions.DragAndDropC
 });
 
 // Register views
-const VIEW_CONTAINER = Registry.as<IViewContainersRegistry>(ViewContainerExtensions.ViewContainersRegistry).registerViewContainer({
-	id: TERMINAL_VIEW_ID,
-	title: nls.localize2('terminal', "Terminal"),
-	icon: terminalViewIcon,
-	ctorDescriptor: new SyncDescriptor(ViewPaneContainer, [TERMINAL_VIEW_ID, { mergeViewWithContainerWhenSingleView: true }]),
-	storageId: TERMINAL_VIEW_ID,
-	hideIfEmpty: true,
-	order: 3,
-	windowEnablement: WindowEnablement.Both
-}, ViewContainerLocation.Panel, { doNotRegisterOpenCommand: true, isDefault: true });
-Registry.as<IViewsRegistry>(ViewContainerExtensions.ViewsRegistry).registerViews([{
-	id: TERMINAL_VIEW_ID,
-	name: nls.localize2('terminal', "Terminal"),
-	containerIcon: terminalViewIcon,
-	canToggleVisibility: true,
-	canMoveView: true,
-	ctorDescriptor: new SyncDescriptor(TerminalViewPane),
-	windowEnablement: WindowEnablement.Both,
-	openCommandActionDescriptor: {
-		id: TerminalCommandId.Toggle,
-		mnemonicTitle: nls.localize({ key: 'miToggleIntegratedTerminal', comment: ['&& denotes a mnemonic'] }, "&&Terminal"),
-		keybindings: {
-			primary: KeyMod.CtrlCmd | KeyCode.Backquote,
-			mac: { primary: KeyMod.WinCtrl | KeyCode.Backquote }
-		},
-		order: 3
-	}
-}], VIEW_CONTAINER);
+const VIEW_CONTAINER = Registry.as<IViewContainersRegistry>(ViewContainerExtensions.ViewContainersRegistry).registerViewContainer(
+	{
+		id: TERMINAL_VIEW_ID,
+		title: nls.localize2('terminal', 'Terminal'),
+		icon: terminalViewIcon,
+		ctorDescriptor: new SyncDescriptor(ViewPaneContainer, [TERMINAL_VIEW_ID, { mergeViewWithContainerWhenSingleView: true }]),
+		storageId: TERMINAL_VIEW_ID,
+		hideIfEmpty: true,
+		order: 3,
+		windowEnablement: WindowEnablement.Both
+	},
+	ViewContainerLocation.Panel,
+	{ doNotRegisterOpenCommand: true, isDefault: true }
+);
+Registry.as<IViewsRegistry>(ViewContainerExtensions.ViewsRegistry).registerViews(
+	[
+		{
+			id: TERMINAL_VIEW_ID,
+			name: nls.localize2('terminal', 'Terminal'),
+			containerIcon: terminalViewIcon,
+			canToggleVisibility: true,
+			canMoveView: true,
+			ctorDescriptor: new SyncDescriptor(TerminalViewPane),
+			windowEnablement: WindowEnablement.Both,
+			openCommandActionDescriptor: {
+				id: TerminalCommandId.Toggle,
+				mnemonicTitle: nls.localize({ key: 'miToggleIntegratedTerminal', comment: ['&& denotes a mnemonic'] }, '&&Terminal'),
+				keybindings: {
+					primary: KeyMod.CtrlCmd | KeyCode.Backquote,
+					mac: { primary: KeyMod.WinCtrl | KeyCode.Backquote }
+				},
+				order: 3
+			}
+		}
+	],
+	VIEW_CONTAINER
+);
 
 registerTerminalActions();
 

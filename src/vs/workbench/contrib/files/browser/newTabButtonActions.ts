@@ -17,33 +17,34 @@ import { IUntitledTextEditorService } from '../../../services/untitled/common/un
 const MARKDOWN_EDITOR_ID = 'vscode.markdown.editor';
 
 export class NewUntitledFileFromNewTabButtonAction extends NewTabButtonEntryAction {
-
 	constructor() {
 		super({
 			id: 'workbench.action.files.newUntitledFileFromNewTabButton',
-			title: localize2('newTabButton.untitledFile', "New Untitled Text File"),
+			title: localize2('newTabButton.untitledFile', 'New Untitled Text File'),
 			icon: Codicon.newFile,
-			order: 1,
+			order: 1
 		});
 	}
 
 	protected override openTab(accessor: ServicesAccessor, group: IEditorGroup, options: IEditorOptions): Promise<unknown> {
-		return accessor.get(IEditorService).openEditor({
-			resource: undefined,
-			untitledOrigin: 'newTabButton',
-			options: { ...options, override: DEFAULT_EDITOR_ASSOCIATION.id }
-		}, group);
+		return accessor.get(IEditorService).openEditor(
+			{
+				resource: undefined,
+				untitledOrigin: 'newTabButton',
+				options: { ...options, override: DEFAULT_EDITOR_ASSOCIATION.id }
+			},
+			group
+		);
 	}
 }
 
 export class NewMarkdownDocumentFromNewTabButtonAction extends NewTabButtonEntryAction {
-
 	constructor() {
 		super({
 			id: 'workbench.action.files.newMarkdownDocumentFromNewTabButton',
-			title: localize2('newTabButton.markdown', "New Markdown Document"),
+			title: localize2('newTabButton.markdown', 'New Markdown Document'),
 			icon: Codicon.markdown,
-			order: 2,
+			order: 2
 		});
 	}
 
@@ -56,9 +57,12 @@ export class NewMarkdownDocumentFromNewTabButtonAction extends NewTabButtonEntry
 		await untitled.resolve();
 		const markdownEditorAvailable = editorResolverService.getEditors(untitled.resource).some(editor => editor.id === MARKDOWN_EDITOR_ID);
 
-		return editorService.openEditor({
-			resource: untitled.resource,
-			options: { ...options, override: markdownEditorAvailable ? MARKDOWN_EDITOR_ID : DEFAULT_EDITOR_ASSOCIATION.id }
-		}, group);
+		return editorService.openEditor(
+			{
+				resource: untitled.resource,
+				options: { ...options, override: markdownEditorAvailable ? MARKDOWN_EDITOR_ID : DEFAULT_EDITOR_ASSOCIATION.id }
+			},
+			group
+		);
 	}
 }

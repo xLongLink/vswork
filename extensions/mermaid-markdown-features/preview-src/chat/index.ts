@@ -8,7 +8,6 @@ import { VsCodeApi } from './vscodeApi';
 declare function acquireVsCodeApi(): VsCodeApi;
 const vscode = acquireVsCodeApi();
 
-
 async function main() {
 	await initializeMermaidWebview(vscode);
 

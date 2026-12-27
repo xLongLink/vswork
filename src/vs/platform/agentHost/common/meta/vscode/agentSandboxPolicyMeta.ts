@@ -33,7 +33,24 @@ export function readSessionSandboxPolicy(source: { readonly _meta?: Record<strin
 	if (!isObject(value)) {
 		return undefined;
 	}
-	const { enabled, allowBypass, allowOutbound, allowLocalNetwork, allowedHosts, blockedHosts, readwritePaths, readonlyPaths, deniedPaths, allowDevToolAccess, addCurrentWorkingDirectory, sandboxMcpServers, sandboxLspServers, authenticateGit, authenticateGh, failClosed } = value as ISessionSandboxPolicy;
+	const {
+		enabled,
+		allowBypass,
+		allowOutbound,
+		allowLocalNetwork,
+		allowedHosts,
+		blockedHosts,
+		readwritePaths,
+		readonlyPaths,
+		deniedPaths,
+		allowDevToolAccess,
+		addCurrentWorkingDirectory,
+		sandboxMcpServers,
+		sandboxLspServers,
+		authenticateGit,
+		authenticateGh,
+		failClosed
+	} = value as ISessionSandboxPolicy;
 	return {
 		enabled,
 		...(allowBypass !== undefined ? { allowBypass } : {}),
@@ -50,31 +67,33 @@ export function readSessionSandboxPolicy(source: { readonly _meta?: Record<strin
 		...(sandboxLspServers !== undefined ? { sandboxLspServers } : {}),
 		...(authenticateGit !== undefined ? { authenticateGit } : {}),
 		...(authenticateGh !== undefined ? { authenticateGh } : {}),
-		...(failClosed !== undefined ? { failClosed } : {}),
+		...(failClosed !== undefined ? { failClosed } : {})
 	};
 }
 
 export function withSessionSandboxPolicy(meta: Record<string, unknown> | undefined, policy: ISessionSandboxPolicy | undefined): Record<string, unknown> {
 	const result: Record<string, unknown> = {
 		...meta,
-		[sandboxPolicyKey]: policy ? {
-			enabled: policy.enabled,
-			...(policy.allowBypass !== undefined ? { allowBypass: policy.allowBypass } : {}),
-			...(policy.allowOutbound !== undefined ? { allowOutbound: policy.allowOutbound } : {}),
-			...(policy.allowLocalNetwork !== undefined ? { allowLocalNetwork: policy.allowLocalNetwork } : {}),
-			...(policy.allowedHosts !== undefined ? { allowedHosts: [...policy.allowedHosts] } : {}),
-			...(policy.blockedHosts !== undefined ? { blockedHosts: [...policy.blockedHosts] } : {}),
-			...(policy.readwritePaths !== undefined ? { readwritePaths: [...policy.readwritePaths] } : {}),
-			...(policy.readonlyPaths !== undefined ? { readonlyPaths: [...policy.readonlyPaths] } : {}),
-			...(policy.deniedPaths !== undefined ? { deniedPaths: [...policy.deniedPaths] } : {}),
-			...(policy.allowDevToolAccess !== undefined ? { allowDevToolAccess: policy.allowDevToolAccess } : {}),
-			...(policy.addCurrentWorkingDirectory !== undefined ? { addCurrentWorkingDirectory: policy.addCurrentWorkingDirectory } : {}),
-			...(policy.sandboxMcpServers !== undefined ? { sandboxMcpServers: policy.sandboxMcpServers } : {}),
-			...(policy.sandboxLspServers !== undefined ? { sandboxLspServers: policy.sandboxLspServers } : {}),
-			...(policy.authenticateGit !== undefined ? { authenticateGit: policy.authenticateGit } : {}),
-			...(policy.authenticateGh !== undefined ? { authenticateGh: policy.authenticateGh } : {}),
-			...(policy.failClosed !== undefined ? { failClosed: policy.failClosed } : {}),
-		} : undefined,
+		[sandboxPolicyKey]: policy
+			? {
+					enabled: policy.enabled,
+					...(policy.allowBypass !== undefined ? { allowBypass: policy.allowBypass } : {}),
+					...(policy.allowOutbound !== undefined ? { allowOutbound: policy.allowOutbound } : {}),
+					...(policy.allowLocalNetwork !== undefined ? { allowLocalNetwork: policy.allowLocalNetwork } : {}),
+					...(policy.allowedHosts !== undefined ? { allowedHosts: [...policy.allowedHosts] } : {}),
+					...(policy.blockedHosts !== undefined ? { blockedHosts: [...policy.blockedHosts] } : {}),
+					...(policy.readwritePaths !== undefined ? { readwritePaths: [...policy.readwritePaths] } : {}),
+					...(policy.readonlyPaths !== undefined ? { readonlyPaths: [...policy.readonlyPaths] } : {}),
+					...(policy.deniedPaths !== undefined ? { deniedPaths: [...policy.deniedPaths] } : {}),
+					...(policy.allowDevToolAccess !== undefined ? { allowDevToolAccess: policy.allowDevToolAccess } : {}),
+					...(policy.addCurrentWorkingDirectory !== undefined ? { addCurrentWorkingDirectory: policy.addCurrentWorkingDirectory } : {}),
+					...(policy.sandboxMcpServers !== undefined ? { sandboxMcpServers: policy.sandboxMcpServers } : {}),
+					...(policy.sandboxLspServers !== undefined ? { sandboxLspServers: policy.sandboxLspServers } : {}),
+					...(policy.authenticateGit !== undefined ? { authenticateGit: policy.authenticateGit } : {}),
+					...(policy.authenticateGh !== undefined ? { authenticateGh: policy.authenticateGh } : {}),
+					...(policy.failClosed !== undefined ? { failClosed: policy.failClosed } : {})
+				}
+			: undefined
 	};
 	delete result['vscode.sandboxPolicy'];
 	return result;

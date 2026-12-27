@@ -36,14 +36,19 @@ export interface IBrowserViewGroupFilter {
 
 export function matchesBrowserViewGroupFilter(browserId: string, audiences: readonly IBrowserViewAudience[], filter: IBrowserViewGroupFilter): boolean {
 	const audienceFilter = filter.audience;
-	return filter.browserIds?.includes(browserId) === true
-		|| (audienceFilter !== undefined && audiences.some(audience => matchesBrowserViewAudience(audienceFilter, audience)));
+	return (
+		filter.browserIds?.includes(browserId) === true ||
+		(audienceFilter !== undefined && audiences.some(audience => matchesBrowserViewAudience(audienceFilter, audience)))
+	);
 }
 
 /** Shared visibility gate for sandboxed automation and its workbench page list. */
-export function matchesBrowserViewSandboxSession(owner: IBrowserViewOwner | undefined, sandboxSessionId: string | undefined, expectedSessionId: string | undefined): boolean {
-	return expectedSessionId === undefined || (owner?.type === 'agent'
-		&& owner.sessionId === expectedSessionId && sandboxSessionId === expectedSessionId);
+export function matchesBrowserViewSandboxSession(
+	owner: IBrowserViewOwner | undefined,
+	sandboxSessionId: string | undefined,
+	expectedSessionId: string | undefined
+): boolean {
+	return expectedSessionId === undefined || (owner?.type === 'agent' && owner.sessionId === expectedSessionId && sandboxSessionId === expectedSessionId);
 }
 
 /**

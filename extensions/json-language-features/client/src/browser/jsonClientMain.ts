@@ -23,10 +23,9 @@ export async function activate(context: ExtensionContext) {
 
 		const schemaRequests: SchemaRequestService = {
 			getContent(uri: string) {
-				return fetch(uri, { mode: 'cors' })
-					.then(function (response: any) {
-						return response.text();
-					});
+				return fetch(uri, { mode: 'cors' }).then(function (response: any) {
+					return response.text();
+				});
 			}
 		};
 
@@ -41,7 +40,6 @@ export async function activate(context: ExtensionContext) {
 		context.subscriptions.push(logOutputChannel);
 
 		client = await startClient(context, newLanguageClient, { schemaRequests, timer, logOutputChannel });
-
 	} catch (e) {
 		console.log(e);
 	}

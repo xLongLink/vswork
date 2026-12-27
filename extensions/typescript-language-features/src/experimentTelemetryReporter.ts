@@ -17,7 +17,6 @@ export interface IExperimentationTelemetryReporter extends tas.IExperimentationT
  */
 
 export class ExperimentationTelemetryReporter implements IExperimentationTelemetryReporter {
-
 	private _sharedProperties: Record<string, string> = {};
 	private readonly _reporter: VsCodeTelemetryReporter;
 
@@ -32,7 +31,7 @@ export class ExperimentationTelemetryReporter implements IExperimentationTelemet
 	postEvent(eventName: string, props: Map<string, string>): void {
 		const propsObject = {
 			...this._sharedProperties,
-			...Object.fromEntries(props),
+			...Object.fromEntries(props)
 		};
 		this._reporter.sendTelemetryEvent(eventName, propsObject);
 	}
@@ -40,7 +39,7 @@ export class ExperimentationTelemetryReporter implements IExperimentationTelemet
 	postEventObj(eventName: string, props: { [prop: string]: string }) {
 		this._reporter.sendTelemetryEvent(eventName, {
 			...this._sharedProperties,
-			...props,
+			...props
 		});
 	}
 
@@ -48,4 +47,3 @@ export class ExperimentationTelemetryReporter implements IExperimentationTelemet
 		this._reporter.dispose();
 	}
 }
-

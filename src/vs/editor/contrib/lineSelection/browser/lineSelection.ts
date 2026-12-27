@@ -20,13 +20,13 @@ export class ExpandLineSelectionAction extends EditorAction {
 	constructor() {
 		super({
 			id: 'expandLineSelection',
-			label: nls.localize2('expandLineSelection', "Expand Line Selection"),
+			label: nls.localize2('expandLineSelection', 'Expand Line Selection'),
 			precondition: undefined,
 			kbOpts: {
 				weight: KeybindingWeight.EditorCore,
 				kbExpr: EditorContextKeys.textInputFocus,
 				primary: KeyMod.CtrlCmd | KeyCode.KeyL
-			},
+			}
 		});
 	}
 
@@ -37,11 +37,7 @@ export class ExpandLineSelectionAction extends EditorAction {
 		}
 		const viewModel = editor._getViewModel();
 		viewModel.model.pushStackElement();
-		viewModel.setCursorStates(
-			args.source,
-			CursorChangeReason.Explicit,
-			CursorMoveCommands.expandLineSelection(viewModel, viewModel.getCursorStates())
-		);
+		viewModel.setCursorStates(args.source, CursorChangeReason.Explicit, CursorMoveCommands.expandLineSelection(viewModel, viewModel.getCursorStates()));
 		viewModel.revealAllCursors(args.source, true);
 	}
 }

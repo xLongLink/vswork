@@ -35,7 +35,6 @@ import './documentSymbolsTree.css';
 export type DocumentSymbolItem = OutlineGroup | OutlineElement;
 
 export class DocumentSymbolNavigationLabelProvider implements IKeyboardNavigationLabelProvider<DocumentSymbolItem> {
-
 	getKeyboardNavigationLabel(element: DocumentSymbolItem): { toString(): string } {
 		if (element instanceof OutlineGroup) {
 			return element.label;
@@ -46,8 +45,7 @@ export class DocumentSymbolNavigationLabelProvider implements IKeyboardNavigatio
 }
 
 export class DocumentSymbolAccessibilityProvider implements IListAccessibilityProvider<DocumentSymbolItem> {
-
-	constructor(private readonly _ariaLabel: string) { }
+	constructor(private readonly _ariaLabel: string) {}
 
 	getWidgetAriaLabel(): string {
 		return this._ariaLabel;
@@ -68,10 +66,7 @@ export class DocumentSymbolIdentityProvider implements IIdentityProvider<Documen
 }
 
 export class DocumentSymbolDragAndDrop implements ITreeDragAndDrop<DocumentSymbolItem> {
-
-	constructor(
-		@IInstantiationService private readonly _instantiationService: IInstantiationService
-	) { }
+	constructor(@IInstantiationService private readonly _instantiationService: IInstantiationService) {}
 
 	getDragURI(element: DocumentSymbolItem): string | null {
 		const resource = OutlineModel.get(element)?.uri;
@@ -111,22 +106,33 @@ export class DocumentSymbolDragAndDrop implements ITreeDragAndDrop<DocumentSymbo
 
 		const outlineElements = item instanceof OutlineElement ? [item] : Array.from(item.children.values());
 
-		fillInSymbolsDragData(outlineElements.map(oe => ({
-			name: oe.symbol.name,
-			fsPath: resource.fsPath,
-			range: oe.symbol.range,
-			kind: oe.symbol.kind
-		})), originalEvent);
+		fillInSymbolsDragData(
+			outlineElements.map(oe => ({
+				name: oe.symbol.name,
+				fsPath: resource.fsPath,
+				range: oe.symbol.range,
+				kind: oe.symbol.kind
+			})),
+			originalEvent
+		);
 
-		this._instantiationService.invokeFunction(accessor => fillEditorsDragData(accessor, outlineElements.map((oe): IResourceStat => ({
-			resource,
-			selection: oe.symbol.range,
-		})), originalEvent));
+		this._instantiationService.invokeFunction(accessor =>
+			fillEditorsDragData(
+				accessor,
+				outlineElements.map((oe): IResourceStat => ({
+					resource,
+					selection: oe.symbol.range
+				})),
+				originalEvent
+			)
+		);
 	}
 
-	onDragOver(): boolean | ITreeDragOverReaction { return false; }
-	drop(): void { }
-	dispose(): void { }
+	onDragOver(): boolean | ITreeDragOverReaction {
+		return false;
+	}
+	drop(): void {}
+	dispose(): void {}
 }
 
 function symbolRangeUri(resource: URI, symbol: DocumentSymbol): URI {
@@ -137,8 +143,8 @@ class DocumentSymbolGroupTemplate {
 	static readonly id = 'DocumentSymbolGroupTemplate';
 	constructor(
 		readonly labelContainer: HTMLElement,
-		readonly label: HighlightedLabel,
-	) { }
+		readonly label: HighlightedLabel
+	) {}
 
 	dispose() {
 		this.label.dispose();
@@ -151,25 +157,21 @@ class DocumentSymbolTemplate {
 		readonly container: HTMLElement,
 		readonly iconLabel: IconLabel,
 		readonly iconClass: HTMLElement,
-		readonly decoration: HTMLElement,
-	) { }
+		readonly decoration: HTMLElement
+	) {}
 }
 
 export class DocumentSymbolVirtualDelegate implements IListVirtualDelegate<DocumentSymbolItem> {
-
 	getHeight(_element: DocumentSymbolItem): number {
 		return 22;
 	}
 
 	getTemplateId(element: DocumentSymbolItem): string {
-		return element instanceof OutlineGroup
-			? DocumentSymbolGroupTemplate.id
-			: DocumentSymbolTemplate.id;
+		return element instanceof OutlineGroup ? DocumentSymbolGroupTemplate.id : DocumentSymbolTemplate.id;
 	}
 }
 
 export class DocumentSymbolGroupRenderer implements ITreeRenderer<OutlineGroup, FuzzyScore, DocumentSymbolGroupTemplate> {
-
 	readonly templateId: string = DocumentSymbolGroupTemplate.id;
 
 	renderTemplate(container: HTMLElement): DocumentSymbolGroupTemplate {
@@ -189,15 +191,14 @@ export class DocumentSymbolGroupRenderer implements ITreeRenderer<OutlineGroup, 
 }
 
 export class DocumentSymbolRenderer implements ITreeRenderer<OutlineElement, FuzzyScore, DocumentSymbolTemplate> {
-
 	readonly templateId: string = DocumentSymbolTemplate.id;
 
 	constructor(
 		private _renderMarker: boolean,
 		target: OutlineTarget,
 		@IConfigurationService private readonly _configurationService: IConfigurationService,
-		@IThemeService private readonly _themeService: IThemeService,
-	) { }
+		@IThemeService private readonly _themeService: IThemeService
+	) {}
 
 	renderTemplate(container: HTMLElement): DocumentSymbolTemplate {
 		container.classList.add('outline-element');
@@ -216,12 +217,17 @@ export class DocumentSymbolRenderer implements ITreeRenderer<OutlineElement, Fuz
 			matches: createMatches(node.filterData),
 			labelEscapeNewLines: true,
 			extraClasses,
-			title: localize('title.template', "{0} ({1})", element.symbol.name, symbolKindNames[element.symbol.kind])
+			title: localize('title.template', '{0} ({1})', element.symbol.name, symbolKindNames[element.symbol.kind])
 		};
 		if (this._configurationService.getValue(OutlineConfigKeys.icons)) {
 			// add styles for the icons
 			template.iconClass.className = '';
-			template.iconClass.classList.add('outline-element-icon', 'inline', 'codicon-colored', ...ThemeIcon.asClassNameArray(SymbolKinds.toIcon(element.symbol.kind)));
+			template.iconClass.classList.add(
+				'outline-element-icon',
+				'inline',
+				'codicon-colored',
+				...ThemeIcon.asClassNameArray(SymbolKinds.toIcon(element.symbol.kind))
+			);
 		}
 		if (element.symbol.tags.indexOf(SymbolTag.Deprecated) >= 0) {
 			extraClasses.push(`deprecated`);
@@ -235,7 +241,6 @@ export class DocumentSymbolRenderer implements ITreeRenderer<OutlineElement, Fuz
 	}
 
 	private _renderMarkerInfo(element: OutlineElement, template: DocumentSymbolTemplate): void {
-
 		if (!element.marker) {
 			dom.hide(template.decoration);
 			template.container.style.removeProperty('--outline-element-color');
@@ -268,14 +273,14 @@ export class DocumentSymbolRenderer implements ITreeRenderer<OutlineElement, Fuz
 			dom.show(template.decoration);
 			template.decoration.classList.remove('bubble');
 			template.decoration.textContent = count < 10 ? count.toString() : '+9';
-			template.decoration.title = count === 1 ? localize('1.problem', "1 problem in this element") : localize('N.problem', "{0} problems in this element", count);
+			template.decoration.title =
+				count === 1 ? localize('1.problem', '1 problem in this element') : localize('N.problem', '{0} problems in this element', count);
 			template.decoration.style.setProperty('--outline-element-color', cssColor);
-
 		} else {
 			dom.show(template.decoration);
 			template.decoration.classList.add('bubble');
 			template.decoration.textContent = '\uea71';
-			template.decoration.title = localize('deep.problem', "Contains elements with problems");
+			template.decoration.title = localize('deep.problem', 'Contains elements with problems');
 			template.decoration.style.setProperty('--outline-element-color', cssColor);
 		}
 	}
@@ -286,7 +291,6 @@ export class DocumentSymbolRenderer implements ITreeRenderer<OutlineElement, Fuz
 }
 
 export class DocumentSymbolFilter implements ITreeFilter<DocumentSymbolItem> {
-
 	static readonly kindToConfigName = Object.freeze({
 		[SymbolKind.File]: 'showFiles',
 		[SymbolKind.Module]: 'showModules',
@@ -313,13 +317,13 @@ export class DocumentSymbolFilter implements ITreeFilter<DocumentSymbolItem> {
 		[SymbolKind.Struct]: 'showStructs',
 		[SymbolKind.Event]: 'showEvents',
 		[SymbolKind.Operator]: 'showOperators',
-		[SymbolKind.TypeParameter]: 'showTypeParameters',
+		[SymbolKind.TypeParameter]: 'showTypeParameters'
 	});
 
 	constructor(
 		private readonly _prefix: 'breadcrumbs' | 'outline',
-		@ITextResourceConfigurationService private readonly _textResourceConfigService: ITextResourceConfigurationService,
-	) { }
+		@ITextResourceConfigurationService private readonly _textResourceConfigService: ITextResourceConfigurationService
+	) {}
 
 	filter(element: DocumentSymbolItem): boolean {
 		const outline = OutlineModel.get(element);
@@ -333,7 +337,6 @@ export class DocumentSymbolFilter implements ITreeFilter<DocumentSymbolItem> {
 }
 
 export class DocumentSymbolComparator implements IOutlineComparator<DocumentSymbolItem> {
-
 	private readonly _collator = safeIntl.Collator(undefined, { numeric: true });
 
 	compareByPosition(a: DocumentSymbolItem, b: DocumentSymbolItem): number {

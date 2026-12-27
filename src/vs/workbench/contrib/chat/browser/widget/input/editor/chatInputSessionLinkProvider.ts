@@ -17,7 +17,11 @@ import { ITextModel } from '../../../../../../../editor/common/model.js';
 import { ILanguageFeaturesService } from '../../../../../../../editor/common/services/languageFeatures.js';
 import { localize2 } from '../../../../../../../nls.js';
 import { MenuId, MenuRegistry } from '../../../../../../../platform/actions/common/actions.js';
-import { AGENT_HOST_SESSION_LINK_SCHEME, parseExternalOpenSessionLinkUri, parseOpenSessionLinkUri } from '../../../../../../../platform/agentHost/common/openSessionLink.js';
+import {
+	AGENT_HOST_SESSION_LINK_SCHEME,
+	parseExternalOpenSessionLinkUri,
+	parseOpenSessionLinkUri
+} from '../../../../../../../platform/agentHost/common/openSessionLink.js';
 import { ILogService } from '../../../../../../../platform/log/common/log.js';
 import { IProductService } from '../../../../../../../platform/product/common/productService.js';
 import { ChatContextKeys } from '../../../../common/actions/chatContextKeys.js';
@@ -42,7 +46,7 @@ export class ChatInputSessionLinkDetector {
 
 	constructor(
 		productUrlProtocol: string,
-		private readonly _logService: ILogService,
+		private readonly _logService: ILogService
 	) {
 		const schemes = new Set([AGENT_HOST_SESSION_LINK_SCHEME, Schemas.vscode, `${Schemas.vscode}-insiders`, productUrlProtocol]);
 		this._stateMachines = [...schemes].map(scheme => {
@@ -73,9 +77,12 @@ export class ChatInputSessionLinkDetector {
 				let sessionLink: URI | undefined;
 				try {
 					const uri = URI.parse(link.url);
-					sessionLink = uri.scheme === AGENT_HOST_SESSION_LINK_SCHEME
-						? parseOpenSessionLinkUri(uri) ? uri : undefined
-						: parseExternalOpenSessionLinkUri(uri, uri.scheme);
+					sessionLink =
+						uri.scheme === AGENT_HOST_SESSION_LINK_SCHEME
+							? parseOpenSessionLinkUri(uri)
+								? uri
+								: undefined
+							: parseExternalOpenSessionLinkUri(uri, uri.scheme);
 				} catch (error) {
 					this._logService.warn('Failed to parse session link in chat input', error);
 					continue;
@@ -113,12 +120,23 @@ export function linkSessionMentions(message: IParsedChatRequest, detector: ChatI
 
 	const positions = new PositionOffsetTransformer(message.text);
 	// Code renders as written, and authored links, images and link reference definitions keep their own text and target.
-	const keptRanges = getMarkdownTokenRanges(message.text, token => token.type === 'code' || token.type === 'codespan' || token.type === 'link' || token.type === 'image', true);
+	const keptRanges = getMarkdownTokenRanges(
+		message.text,
+		token => token.type === 'code' || token.type === 'codespan' || token.type === 'link' || token.type === 'image',
+		true
+	);
 	const htmlCodeRanges = getMarkdownHtmlCodeRanges(message.text);
-	const matches = links.map(({ range, link }) => ({
-		link,
-		offset: new OffsetRange(positions.getOffset(range.getStartPosition()), positions.getOffset(range.getEndPosition())),
-	})).filter(match => isPlainMarkdownLink(message.text, match.offset) && !keptRanges.some(range => range.intersects(match.offset)) && !htmlCodeRanges.some(range => range.intersects(match.offset)));
+	const matches = links
+		.map(({ range, link }) => ({
+			link,
+			offset: new OffsetRange(positions.getOffset(range.getStartPosition()), positions.getOffset(range.getEndPosition()))
+		}))
+		.filter(
+			match =>
+				isPlainMarkdownLink(message.text, match.offset) &&
+				!keptRanges.some(range => range.intersects(match.offset)) &&
+				!htmlCodeRanges.some(range => range.intersects(match.offset))
+		);
 	let changed = false;
 	const parts = message.parts.map(part => {
 		if (!(part instanceof ChatRequestTextPart)) {
@@ -191,8 +209,7 @@ function isPlainMarkdownLink(text: string, range: OffsetRange): boolean {
 	const lineStart = text.lastIndexOf('\n', range.start - 1) + 1;
 	const before = text.slice(lineStart, range.start);
 	const after = text.charAt(range.endExclusive);
-	return /(?:^|\s|(?:^|[^\]])\()$/.test(before)
-		&& /^[\s).,;:!?]?$/.test(after);
+	return /(?:^|\s|(?:^|[^\]])\()$/.test(before) && /^[\s).,;:!?]?$/.test(after);
 }
 
 export class ChatInputSessionLinkProvider extends Disposable implements LinkProvider {
@@ -201,15 +218,22 @@ export class ChatInputSessionLinkProvider extends Disposable implements LinkProv
 	constructor(
 		@ILanguageFeaturesService languageFeaturesService: ILanguageFeaturesService,
 		@IProductService productService: IProductService,
-		@ILogService logService: ILogService,
+		@ILogService logService: ILogService
 	) {
 		super();
 		this._detector = new ChatInputSessionLinkDetector(productService.urlProtocol, logService);
-		this._register(languageFeaturesService.linkProvider.register(chatInputSchemes.map(scheme => ({ scheme, hasAccessToAllModels: true })), this));
-		this._register(MenuRegistry.appendMenuItem(MenuId.CommandPalette, {
-			command: { id: 'editor.action.openLink', title: localize2('openLink', "Open Link") },
-			when: ChatContextKeys.enabled,
-		}));
+		this._register(
+			languageFeaturesService.linkProvider.register(
+				chatInputSchemes.map(scheme => ({ scheme, hasAccessToAllModels: true })),
+				this
+			)
+		);
+		this._register(
+			MenuRegistry.appendMenuItem(MenuId.CommandPalette, {
+				command: { id: 'editor.action.openLink', title: localize2('openLink', 'Open Link') },
+				when: ChatContextKeys.enabled
+			})
+		);
 	}
 
 	provideLinks(model: ITextModel): ILinksList {

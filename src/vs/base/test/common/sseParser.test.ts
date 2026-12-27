@@ -20,7 +20,7 @@ suite('SSEParser', () => {
 
 	setup(() => {
 		receivedEvents = [];
-		parser = new SSEParser((event) => receivedEvents.push(event));
+		parser = new SSEParser(event => receivedEvents.push(event));
 	});
 	test('handles basic events', () => {
 		parser.feed(toUint8Array('data: hello world\n\n'));
@@ -60,10 +60,14 @@ suite('SSEParser', () => {
 					parser.feed(chunk);
 				}
 
-				assert.deepStrictEqual(receivedEvents, [
-					{ type: 'custom', data: 'hello world' },
-					{ type: 'custom2', data: 'hello world2' }
-				], `Failed for chunk size ${chunkSize} and line ending ${JSON.stringify(lf)}`);
+				assert.deepStrictEqual(
+					receivedEvents,
+					[
+						{ type: 'custom', data: 'hello world' },
+						{ type: 'custom2', data: 'hello world2' }
+					],
+					`Failed for chunk size ${chunkSize} and line ending ${JSON.stringify(lf)}`
+				);
 			}
 		}
 	});
@@ -174,7 +178,7 @@ suite('SSEParser', () => {
 			for (const eol of ['\n', '\r\n', '\r']) {
 				const message = toUint8Array(
 					`${leadingBOM}data: first${eol}\uFEFFdata: ignored${eol}data: last${eol}${eol}` +
-					`\uFEFFdata: ignored too${eol}${eol}data: \uFEFFkept${eol}${eol}`
+						`\uFEFFdata: ignored too${eol}${eol}data: \uFEFFkept${eol}${eol}`
 				);
 				for (const chunkSize of [1, 2, 3, message.length]) {
 					const events: ISSEEvent[] = [];
@@ -193,7 +197,7 @@ suite('SSEParser', () => {
 
 	test('replaces incomplete UTF-8 before a line ending', () => {
 		parser.feed(toUint8Array('data: '));
-		parser.feed(new Uint8Array([0xE2]));
+		parser.feed(new Uint8Array([0xe2]));
 		parser.feed(toUint8Array('\ndata: next\n\n'));
 		assert.deepStrictEqual(receivedEvents, [{ type: 'message', data: '\uFFFD\nnext' }]);
 	});

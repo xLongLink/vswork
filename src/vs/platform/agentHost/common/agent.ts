@@ -5,7 +5,19 @@
 import { URI } from '../../../base/common/uri.js';
 import type { IAgentHostCredentialSource } from './agentHostCredentials.js';
 import type { AuthenticateTarget } from './state/protocol/commands.js';
-import { ProtectedResourceMetadata, type AnnotationsSummary, type Changeset, type ChatInteractivity, type ChatOrigin, type ConfigSchema, type ModelSelection, type AgentSelection, type SessionActiveClient, type SessionOrigin, ChangesSummary } from './state/protocol/state.js';
+import {
+	ProtectedResourceMetadata,
+	type AnnotationsSummary,
+	type Changeset,
+	type ChatInteractivity,
+	type ChatOrigin,
+	type ConfigSchema,
+	type ModelSelection,
+	type AgentSelection,
+	type SessionActiveClient,
+	type SessionOrigin,
+	ChangesSummary
+} from './state/protocol/state.js';
 import { SessionStatus, type Message, type SessionMeta, type Turn, type PolicyState } from './state/sessionState.js';
 
 // ---- IPC data types (serializable across MessagePort) -----------------------
@@ -170,7 +182,7 @@ export const enum AgentExtensionConsentOption {
 	Allow = 'allow-once',
 	AlwaysAllow = 'allow-extension-always',
 	NotNow = 'not-now',
-	Never = 'deny-extension-always',
+	Never = 'deny-extension-always'
 }
 
 /**
@@ -194,8 +206,7 @@ export interface IAgentExtensionConsentRequest {
 
 /** Continues a canvas open that returned {@link AgentCanvasOpenResult} `consentRequired`, or retries one that was denied. */
 export type AgentCanvasOpenAnswer =
-	| { readonly kind: 'consent'; readonly consentId: string; readonly optionId: AgentExtensionConsentOption }
-	| { readonly kind: 'retry' };
+	{ readonly kind: 'consent'; readonly consentId: string; readonly optionId: AgentExtensionConsentOption } | { readonly kind: 'retry' };
 
 /**
  * Why a canvas did not open, when the runtime said why:
@@ -235,14 +246,17 @@ export type IAgentCustomizationInstallation = {
 	readonly catalogue?: IAgentCustomizationInstallationCatalogue;
 	readonly state: 'installed' | 'missing' | 'error';
 	readonly errorMessage?: string;
-} & ({
-	readonly kind: 'skill';
-	readonly name: string;
-	readonly targetUri?: URI;
-} | {
-	readonly kind: 'mcp';
-	readonly serverName: string;
-});
+} & (
+	| {
+			readonly kind: 'skill';
+			readonly name: string;
+			readonly targetUri?: URI;
+	  }
+	| {
+			readonly kind: 'mcp';
+			readonly serverName: string;
+	  }
+);
 
 export interface IAgentCustomizationInstallationRequest {
 	readonly mediaType: string;
@@ -254,10 +268,10 @@ export interface IAgentCustomizationInstallationRequest {
 	readonly selectionId?: string;
 	readonly catalogIdentity?: string;
 	readonly installation:
-	| { readonly kind: 'skill' }
-	| { readonly kind: 'mcp'; readonly source?: { readonly kind: 'url'; readonly mediaType: 'application/mcp-server+json'; readonly url: string } }
-	| { readonly kind: 'plugin' }
-	| { readonly kind: 'configuredPlugin'; readonly name: string; readonly marketplace: string };
+		| { readonly kind: 'skill' }
+		| { readonly kind: 'mcp'; readonly source?: { readonly kind: 'url'; readonly mediaType: 'application/mcp-server+json'; readonly url: string } }
+		| { readonly kind: 'plugin' }
+		| { readonly kind: 'configuredPlugin'; readonly name: string; readonly marketplace: string };
 }
 
 export interface IAgentCustomizationMarketplaceSearchRequest {
@@ -295,51 +309,54 @@ export interface IAgentCustomizationMarketplaceSearchItem {
 
 export type IAgentCustomizationMarketplaceSearchResult =
 	| {
-		readonly kind: 'page';
-		readonly items: readonly IAgentCustomizationMarketplaceSearchItem[];
-		readonly nextCursor?: string;
-	}
+			readonly kind: 'page';
+			readonly items: readonly IAgentCustomizationMarketplaceSearchItem[];
+			readonly nextCursor?: string;
+	  }
 	| { readonly kind: 'unavailable'; readonly reason: 'session' | 'unsupported' | 'authentication' };
 
-export type IAgentCustomizationInstallationReview = {
-	readonly operationId: string;
-	readonly action: 'install' | 'uninstall';
-	readonly kind: 'skill';
-	readonly displayName: string;
-	readonly description?: string;
-	readonly source: string;
-	readonly target: string;
-	readonly fileCount: number;
-	readonly totalBytes: number;
-	readonly filesModified?: boolean;
-} | {
-	readonly operationId: string;
-	readonly action: 'install' | 'uninstall';
-	readonly kind: 'mcp';
-	readonly displayName: string;
-	readonly serverName: string;
-	readonly target: string;
-	readonly endpoint?: string;
-	readonly command?: string;
-	readonly args?: readonly string[];
-	readonly env?: Readonly<Record<string, string>>;
-	readonly configurationFields: readonly string[];
-	readonly restoresPreviousConfiguration?: boolean;
-	readonly preservesSharedAuthentication?: boolean;
-} | {
-	readonly operationId: string;
-	readonly action: 'install';
-	readonly kind: 'plugin';
-	readonly displayName: string;
-	readonly description?: string;
-	readonly version?: string;
-	readonly source: string;
-	readonly target: string;
-	readonly fileCount: number;
-	readonly totalBytes: number;
-	readonly installsDisabled: boolean;
-	readonly mcpServerCount: number;
-};
+export type IAgentCustomizationInstallationReview =
+	| {
+			readonly operationId: string;
+			readonly action: 'install' | 'uninstall';
+			readonly kind: 'skill';
+			readonly displayName: string;
+			readonly description?: string;
+			readonly source: string;
+			readonly target: string;
+			readonly fileCount: number;
+			readonly totalBytes: number;
+			readonly filesModified?: boolean;
+	  }
+	| {
+			readonly operationId: string;
+			readonly action: 'install' | 'uninstall';
+			readonly kind: 'mcp';
+			readonly displayName: string;
+			readonly serverName: string;
+			readonly target: string;
+			readonly endpoint?: string;
+			readonly command?: string;
+			readonly args?: readonly string[];
+			readonly env?: Readonly<Record<string, string>>;
+			readonly configurationFields: readonly string[];
+			readonly restoresPreviousConfiguration?: boolean;
+			readonly preservesSharedAuthentication?: boolean;
+	  }
+	| {
+			readonly operationId: string;
+			readonly action: 'install';
+			readonly kind: 'plugin';
+			readonly displayName: string;
+			readonly description?: string;
+			readonly version?: string;
+			readonly source: string;
+			readonly target: string;
+			readonly fileCount: number;
+			readonly totalBytes: number;
+			readonly installsDisabled: boolean;
+			readonly mcpServerCount: number;
+	  };
 
 export type IAgentCustomizationInstallationApplyResult =
 	| { readonly kind: 'receipt'; readonly installationId: string }
@@ -574,7 +591,7 @@ export const GITHUB_COPILOT_PROTECTED_RESOURCE: ProtectedResourceMetadata = {
 	resource_name: 'GitHub Copilot',
 	authorization_servers: ['https://github.com/login/oauth'],
 	scopes_supported: ['read:user', 'user:email'],
-	required: true,
+	required: true
 };
 
 /**
@@ -594,7 +611,7 @@ export const GITHUB_REPO_PROTECTED_RESOURCE: ProtectedResourceMetadata = {
 	resource_name: 'GitHub Repository',
 	authorization_servers: ['https://github.com/login/oauth'],
 	scopes_supported: ['repo'],
-	required: false,
+	required: false
 };
 
 /**
@@ -611,13 +628,10 @@ export const GITHUB_REPO_PROTECTED_RESOURCE: ProtectedResourceMetadata = {
  * {@link ProtectedResourceMetadata.required}).
  */
 export function protectedResourcesRequireGitHubCopilotSignIn(resources: readonly ProtectedResourceMetadata[]): boolean {
-	return resources.some(resource =>
-		resource.resource === GITHUB_COPILOT_PROTECTED_RESOURCE.resource && resource.required !== false);
+	return resources.some(resource => resource.resource === GITHUB_COPILOT_PROTECTED_RESOURCE.resource && resource.required !== false);
 }
 
-export type IAgentSessionSyncWorkspace =
-	| { readonly kind: 'folder' | 'workspace'; readonly uri: URI }
-	| { readonly kind: 'workspaceless' };
+export type IAgentSessionSyncWorkspace = { readonly kind: 'folder' | 'workspace'; readonly uri: URI } | { readonly kind: 'workspaceless' };
 
 export interface IAgentCreateSessionConfig {
 	readonly credentials?: IAgentHostCredentialSource;
@@ -841,7 +855,6 @@ export interface IAgentModelInfo {
 // ---- Session URI helpers ----------------------------------------------------
 
 export namespace AgentSession {
-
 	/**
 	 * Creates a session URI from a provider name and raw session ID.
 	 * The URI scheme is the provider name (e.g., `copilot:/<rawId>`).

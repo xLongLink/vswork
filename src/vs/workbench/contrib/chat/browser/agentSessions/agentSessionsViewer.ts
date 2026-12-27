@@ -12,9 +12,33 @@ import { IListAccessibilityProvider } from '../../../../../base/browser/ui/list/
 import { ITreeCompressionDelegate } from '../../../../../base/browser/ui/tree/asyncDataTree.js';
 import { ICompressedTreeNode } from '../../../../../base/browser/ui/tree/compressedObjectTreeModel.js';
 import { ICompressibleKeyboardNavigationLabelProvider, ICompressibleTreeRenderer } from '../../../../../base/browser/ui/tree/objectTree.js';
-import { ITreeNode, ITreeElementRenderDetails, IAsyncDataSource, ITreeSorter, ITreeDragAndDrop, ITreeDragOverReaction } from '../../../../../base/browser/ui/tree/tree.js';
+import {
+	ITreeNode,
+	ITreeElementRenderDetails,
+	IAsyncDataSource,
+	ITreeSorter,
+	ITreeDragAndDrop,
+	ITreeDragOverReaction
+} from '../../../../../base/browser/ui/tree/tree.js';
 import { Disposable, DisposableStore, IDisposable, MutableDisposable, toDisposable } from '../../../../../base/common/lifecycle.js';
-import { AgentSessionSection, AgentSessionStatus, getAgentChangesSummary, hasValidDiff, IAgentSession, IAgentSessionSection, IAgentSessionShowLess, IAgentSessionShowMore, IAgentSessionsModel, isAgentSession, isAgentSessionChild, isAgentSessionSection, isAgentSessionShowLess, isAgentSessionShowMore, isAgentSessionsModel, isSessionInProgressStatus } from './agentSessionsModel.js';
+import {
+	AgentSessionSection,
+	AgentSessionStatus,
+	getAgentChangesSummary,
+	hasValidDiff,
+	IAgentSession,
+	IAgentSessionSection,
+	IAgentSessionShowLess,
+	IAgentSessionShowMore,
+	IAgentSessionsModel,
+	isAgentSession,
+	isAgentSessionChild,
+	isAgentSessionSection,
+	isAgentSessionShowLess,
+	isAgentSessionShowMore,
+	isAgentSessionsModel,
+	isSessionInProgressStatus
+} from './agentSessionsModel.js';
 import { IconLabel } from '../../../../../base/browser/ui/iconLabel/iconLabel.js';
 import { ThemeIcon, themeColorFromId } from '../../../../../base/common/themables.js';
 import { Codicon } from '../../../../../base/common/codicons.js';
@@ -73,11 +97,13 @@ function renderAttention(attentionService: IChatSessionAttentionService, indicat
 		indicator.title = attention?.tooltip ?? '';
 	};
 	render();
-	store.add(attentionService.onDidChangeAttention(resource => {
-		if (resources.some(candidate => isEqual(resource, candidate))) {
-			render();
-		}
-	}));
+	store.add(
+		attentionService.onDidChangeAttention(resource => {
+			if (resources.some(candidate => isEqual(resource, candidate))) {
+				render();
+			}
+		})
+	);
 }
 
 //#region Agent Session Renderer
@@ -127,7 +153,6 @@ interface IAgentSessionApprovalTemplate {
 }
 
 class AgentSessionStatusIcon extends Disposable {
-
 	private static readonly PIXEL_SPINNER_GRID_KEY = '__pixel_spinner_grid__';
 
 	private _currentCacheKey: string | undefined;
@@ -138,15 +163,17 @@ class AgentSessionStatusIcon extends Disposable {
 		private readonly container: HTMLElement,
 		private readonly getIcon: (session: IAgentSession) => ThemeIcon,
 		private readonly accessibilityService: IAccessibilityService,
-		private readonly containerClassName = 'agent-session-icon',
+		private readonly containerClassName = 'agent-session-icon'
 	) {
 		super();
 
-		this._register(this.accessibilityService.onDidChangeReducedMotion(() => {
-			if (this._lastSession) {
-				this.render(this._lastSession);
-			}
-		}));
+		this._register(
+			this.accessibilityService.onDidChangeReducedMotion(() => {
+				if (this._lastSession) {
+					this.render(this._lastSession);
+				}
+			})
+		);
 	}
 
 	setStatus(session: IAgentSession): void {
@@ -253,7 +280,6 @@ export interface IAgentSessionRendererOptions {
 }
 
 export class AgentSessionRenderer extends Disposable implements ICompressibleTreeRenderer<IAgentSession, FuzzyScore, IAgentSessionItemTemplate> {
-
 	static readonly TEMPLATE_ID = 'agent-session';
 
 	static readonly APPROVAL_ROW_MAX_LINES = 3;
@@ -290,7 +316,7 @@ export class AgentSessionRenderer extends Disposable implements ICompressibleTre
 		@IChatSessionsService private readonly chatSessionsService: IChatSessionsService,
 		@IAccessibilityService private readonly accessibilityService: IAccessibilityService,
 		@IVoicePlaybackService private readonly voicePlaybackService: IVoicePlaybackService,
-		@IChatSessionAttentionService private readonly attentionService: IChatSessionAttentionService,
+		@IChatSessionAttentionService private readonly attentionService: IChatSessionAttentionService
 	) {
 		super();
 	}
@@ -300,49 +326,45 @@ export class AgentSessionRenderer extends Disposable implements ICompressibleTre
 		const elementDisposable = disposables.add(new DisposableStore());
 		container.closest('.monaco-list-row')?.classList.add('agent-session-list-row', 'agent-session-item-row');
 
-		const elements = h(
-			'div.agent-session-item@item',
-			[
-				h('span.agent-session-attention-indicator', { 'aria-hidden': 'true' }),
-				h('div.agent-session-icon-col', [
-					h('div.agent-session-icon@icon')
+		const elements = h('div.agent-session-item@item', [
+			h('span.agent-session-attention-indicator', { 'aria-hidden': 'true' }),
+			h('div.agent-session-icon-col', [h('div.agent-session-icon@icon')]),
+			h('div.agent-session-main-col', [
+				h('div.agent-session-title-row', [
+					h('div.agent-session-title@title'),
+					h('div.agent-session-pinned-indicator@pinnedIndicator'),
+					h('div.agent-session-pending-voice-indicator@pendingVoiceIndicator'),
+					h('div.agent-session-nap-attention@attentionIndicator'),
+					h('div.agent-session-title-toolbar@titleToolbar')
 				]),
-				h('div.agent-session-main-col', [
-					h('div.agent-session-title-row', [
-						h('div.agent-session-title@title'),
-						h('div.agent-session-pinned-indicator@pinnedIndicator'),
-						h('div.agent-session-pending-voice-indicator@pendingVoiceIndicator'),
-						h('div.agent-session-nap-attention@attentionIndicator'),
-						h('div.agent-session-title-toolbar@titleToolbar'),
+				h('div.agent-session-details-row', [
+					h('div.agent-session-harness-icon@harnessIcon'),
+					h('span.agent-session-separator@harnessSeparator'),
+					h('div.agent-session-badge@badge'),
+					h('span.agent-session-separator@separator'),
+					h('div.agent-session-diff-container@diffContainer', [
+						h('span.agent-session-diff-added@addedSpan'),
+						h('span.agent-session-diff-removed@removedSpan')
 					]),
-					h('div.agent-session-details-row', [
-						h('div.agent-session-harness-icon@harnessIcon'),
-						h('span.agent-session-separator@harnessSeparator'),
-						h('div.agent-session-badge@badge'),
-						h('span.agent-session-separator@separator'),
-						h('div.agent-session-diff-container@diffContainer',
-							[
-								h('span.agent-session-diff-added@addedSpan'),
-								h('span.agent-session-diff-removed@removedSpan')
-							]),
-						h('div.agent-session-description@description'),
-						h('div.agent-session-status@statusContainer', [
-							h('span.agent-session-status-time@statusTime'),
-						]),
-					]),
-					h('div.agent-session-approval-row@approvalRow', [
-						h('span.agent-session-approval-label@approvalLabel'),
-						h('div.agent-session-approval-button@approvalButtonContainer'),
-					])
+					h('div.agent-session-description@description'),
+					h('div.agent-session-status@statusContainer', [h('span.agent-session-status-time@statusTime')])
+				]),
+				h('div.agent-session-approval-row@approvalRow', [
+					h('span.agent-session-approval-label@approvalLabel'),
+					h('div.agent-session-approval-button@approvalButtonContainer')
 				])
-			]
-		);
+			])
+		]);
 
 		const contextKeyService = disposables.add(this.contextKeyService.createScoped(elements.item));
-		const scopedInstantiationService = disposables.add(this.instantiationService.createChild(new ServiceCollection([IContextKeyService, contextKeyService])));
-		const titleToolbar = disposables.add(scopedInstantiationService.createInstance(MenuWorkbenchToolBar, elements.titleToolbar, MenuId.AgentSessionItemToolbar, {
-			menuOptions: { shouldForwardArgs: true },
-		}));
+		const scopedInstantiationService = disposables.add(
+			this.instantiationService.createChild(new ServiceCollection([IContextKeyService, contextKeyService]))
+		);
+		const titleToolbar = disposables.add(
+			scopedInstantiationService.createInstance(MenuWorkbenchToolBar, elements.titleToolbar, MenuId.AgentSessionItemToolbar, {
+				menuOptions: { shouldForwardArgs: true }
+			})
+		);
 
 		container.appendChild(elements.item);
 
@@ -377,17 +399,23 @@ export class AgentSessionRenderer extends Disposable implements ICompressibleTre
 		};
 	}
 
-	renderElement(session: ITreeNode<IAgentSession, FuzzyScore>, index: number, template: IAgentSessionItemTemplate, details?: ITreeElementRenderDetails): void {
-
+	renderElement(
+		session: ITreeNode<IAgentSession, FuzzyScore>,
+		index: number,
+		template: IAgentSessionItemTemplate,
+		details?: ITreeElementRenderDetails
+	): void {
 		// Clear old state
 		template.elementDisposable.clear();
 		const resource = session.element.resource.toString();
 		this.renderedElements.set(resource, template.element);
-		template.elementDisposable.add(toDisposable(() => {
-			if (this.renderedElements.get(resource) === template.element) {
-				this.renderedElements.delete(resource);
-			}
-		}));
+		template.elementDisposable.add(
+			toDisposable(() => {
+				if (this.renderedElements.get(resource) === template.element) {
+					this.renderedElements.delete(resource);
+				}
+			})
+		);
 		template.diffAddedSpan.textContent = '';
 		template.diffRemovedSpan.textContent = '';
 		template.badge.textContent = '';
@@ -429,21 +457,23 @@ export class AgentSessionRenderer extends Disposable implements ICompressibleTre
 
 		// Pinned indicator
 		const isPinned = session.element.isPinned();
-		template.pinnedIndicator.className = 'agent-session-pinned-indicator ' + (ThemeIcon.asClassName(Codicon.pinned));
+		template.pinnedIndicator.className = 'agent-session-pinned-indicator ' + ThemeIcon.asClassName(Codicon.pinned);
 		template.pinnedIndicator.classList.toggle('visible', isPinned);
 
 		// Pending voice response indicator - shown when a voice response arrived
 		// while this session wasn't focused and is being held until it is.
 		const sessionResource = session.element.resource;
 		template.pendingVoiceIndicator.className = 'agent-session-pending-voice-indicator ' + ThemeIcon.asClassName(Codicon.unmute);
-		template.pendingVoiceIndicator.title = localize('pendingVoiceResponse', "Voice response ready");
+		template.pendingVoiceIndicator.title = localize('pendingVoiceResponse', 'Voice response ready');
 		const updatePendingVoice = () => {
 			template.pendingVoiceIndicator.classList.toggle('visible', this.voicePlaybackService.hasPendingResponse(sessionResource));
 		};
-		template.elementDisposable.add(autorun(reader => {
-			this.voicePlaybackService.pendingResponseVersion.read(reader);
-			updatePendingVoice();
-		}));
+		template.elementDisposable.add(
+			autorun(reader => {
+				this.voicePlaybackService.pendingResponseVersion.read(reader);
+				updatePendingVoice();
+			})
+		);
 
 		renderAttention(this.attentionService, template.attentionIndicator, agentSessionAttentionResources(session.element), template.elementDisposable);
 
@@ -460,10 +490,7 @@ export class AgentSessionRenderer extends Disposable implements ICompressibleTre
 		}
 
 		let hasAgentSessionChanges = false;
-		if (
-			session.element.providerType === AgentSessionProviders.Background ||
-			session.element.providerType === AgentSessionProviders.Cloud
-		) {
+		if (session.element.providerType === AgentSessionProviders.Background || session.element.providerType === AgentSessionProviders.Cloud) {
 			// Background and Cloud agents provide the list of changes directly,
 			// so we have to use the list of changes to determine whether to show
 			// the "View All Changes" action
@@ -473,7 +500,6 @@ export class AgentSessionRenderer extends Disposable implements ICompressibleTre
 		}
 
 		ChatContextKeys.hasAgentSessionChanges.bindTo(template.contextKeyService).set(hasAgentSessionChanges);
-
 
 		// Description
 		const hasDescription = this.renderDescription(session, template);
@@ -505,7 +531,11 @@ export class AgentSessionRenderer extends Disposable implements ICompressibleTre
 
 	private triggerResolve(session: ITreeNode<IAgentSession, FuzzyScore>, template: IAgentSessionItemTemplate): void {
 		const cts = new CancellationTokenSource();
-		template.elementDisposable.add({ dispose() { cts.dispose(true); } });
+		template.elementDisposable.add({
+			dispose() {
+				cts.dispose(true);
+			}
+		});
 
 		this.chatSessionsService.resolveChatSessionItem(session.element.providerType, session.element.resource, cts.token).catch(() => {
 			// Resolve failures are non-fatal — the item continues to display with whatever data is available
@@ -520,11 +550,17 @@ export class AgentSessionRenderer extends Disposable implements ICompressibleTre
 		const icon = provider ? getAgentSessionProviderIcon(provider) : session.icon;
 		template.harnessIcon.className = `agent-session-harness-icon ${ThemeIcon.asClassName(icon)}`;
 
-		template.elementDisposable.add(this.hoverService.setupDelayedHover(template.harnessIcon, {
-			content: session.providerLabel,
-			style: HoverStyle.Pointer,
-			position: { hoverPosition: HoverPosition.BELOW },
-		}, { groupId: 'agent.sessions' }));
+		template.elementDisposable.add(
+			this.hoverService.setupDelayedHover(
+				template.harnessIcon,
+				{
+					content: session.providerLabel,
+					style: HoverStyle.Pointer,
+					position: { hoverPosition: HoverPosition.BELOW }
+				},
+				{ groupId: 'agent.sessions' }
+			)
+		);
 	}
 
 	private renderBadge(session: ITreeNode<IAgentSession, FuzzyScore>, template: IAgentSessionItemTemplate): boolean {
@@ -542,11 +578,7 @@ export class AgentSessionRenderer extends Disposable implements ICompressibleTre
 		// Badges with a different name (e.g. worktree name) are still shown.
 		// Pinned and archived sessions always keep their badge since they are
 		// grouped under their own section, not a repository section.
-		if (
-			this.options.isGroupedByRepository?.() &&
-			!session.element.isArchived() &&
-			!session.element.isPinned()
-		) {
+		if (this.options.isGroupedByRepository?.() && !session.element.isArchived() && !session.element.isPinned()) {
 			const raw = typeof badge === 'string' ? badge : badge.value;
 			const match = raw.match(/^\$\((?:repo|folder|worktree)\)\s*(.+)/);
 			if (match) {
@@ -583,15 +615,21 @@ export class AgentSessionRenderer extends Disposable implements ICompressibleTre
 		if (typeof content === 'string') {
 			container.textContent = content;
 		} else {
-			disposables.add(this.markdownRendererService.render(content, {
-				sanitizerConfig: {
-					replaceWithPlaintext: true,
-					allowedTags: {
-						override: allowedChatMarkdownHtmlTags,
+			disposables.add(
+				this.markdownRendererService.render(
+					content,
+					{
+						sanitizerConfig: {
+							replaceWithPlaintext: true,
+							allowedTags: {
+								override: allowedChatMarkdownHtmlTags
+							},
+							allowedLinkSchemes: { augment: [this.productService.urlProtocol] }
+						}
 					},
-					allowedLinkSchemes: { augment: [this.productService.urlProtocol] }
-				},
-			}, container));
+					container
+				)
+			);
 		}
 	}
 
@@ -629,13 +667,13 @@ export class AgentSessionRenderer extends Disposable implements ICompressibleTre
 
 		// Fallback to state label
 		if (session.element.status === AgentSessionStatus.InProgress) {
-			template.description.textContent = localize('chat.session.status.inProgress', "Working...");
+			template.description.textContent = localize('chat.session.status.inProgress', 'Working...');
 			return true;
 		} else if (session.element.status === AgentSessionStatus.NeedsInput) {
-			template.description.textContent = localize('chat.session.status.needsInput', "Attention needed");
+			template.description.textContent = localize('chat.session.status.needsInput', 'Attention needed');
 			return true;
 		} else if (session.element.status === AgentSessionStatus.Failed) {
-			template.description.textContent = localize('chat.session.status.failed', "Failed");
+			template.description.textContent = localize('chat.session.status.failed', 'Failed');
 			return true;
 		}
 
@@ -646,19 +684,16 @@ export class AgentSessionRenderer extends Disposable implements ICompressibleTre
 	private toDuration(startTime: number, endTime: number, useFullTimeWords: boolean, disallowNow: boolean): string {
 		const elapsed = Math.max(Math.round((endTime - startTime) / 1000) * 1000, 1000 /* clamp to 1s */);
 		if (!disallowNow && elapsed < 60000) {
-			return localize('secondsDuration', "now");
+			return localize('secondsDuration', 'now');
 		}
 
 		return getDurationString(elapsed, useFullTimeWords);
 	}
 
 	private renderStatus(session: ITreeNode<IAgentSession, FuzzyScore>, template: IAgentSessionItemTemplate): boolean {
-
 		// Show repository name for pinned sessions when grouped by repository,
 		// since they are not placed under a repository section header.
-		const repoPrefix = (session.element.isPinned() && this.options.isGroupedByRepository?.())
-			? getRepositoryName(session.element)
-			: undefined;
+		const repoPrefix = session.element.isPinned() && this.options.isGroupedByRepository?.() ? getRepositoryName(session.element) : undefined;
 
 		const getStatusText = (session: IAgentSession) => {
 			let timeLabel: string | undefined;
@@ -667,12 +702,10 @@ export class AgentSessionRenderer extends Disposable implements ICompressibleTre
 			}
 
 			if (!timeLabel) {
-				const date = this.options.isSortedByUpdated?.()
-					? session.timing.lastRequestEnded ?? session.timing.created
-					: session.timing.created;
+				const date = this.options.isSortedByUpdated?.() ? (session.timing.lastRequestEnded ?? session.timing.created) : session.timing.created;
 				const seconds = Math.round((new Date().getTime() - date) / 1000);
 				if (seconds < 60) {
-					timeLabel = localize('secondsDuration', "now");
+					timeLabel = localize('secondsDuration', 'now');
 				} else {
 					timeLabel = sessionDateFromNow(date, true);
 				}
@@ -684,7 +717,10 @@ export class AgentSessionRenderer extends Disposable implements ICompressibleTre
 		// Time label
 		template.statusTime.textContent = getStatusText(session.element);
 		const timer = template.elementDisposable.add(new IntervalTimer());
-		timer.cancelAndSet(() => template.statusTime.textContent = getStatusText(session.element), session.element.status === AgentSessionStatus.InProgress ? 1000 /* every second */ : 60 * 1000 /* every minute */);
+		timer.cancelAndSet(
+			() => (template.statusTime.textContent = getStatusText(session.element)),
+			session.element.status === AgentSessionStatus.InProgress ? 1000 /* every second */ : 60 * 1000 /* every minute */
+		);
 
 		return true;
 	}
@@ -750,60 +786,76 @@ export class AgentSessionRenderer extends Disposable implements ICompressibleTre
 
 		const buttonStore = template.elementDisposable.add(new DisposableStore());
 
-		template.elementDisposable.add(autorun(reader => {
-			buttonStore.clear();
+		template.elementDisposable.add(
+			autorun(reader => {
+				buttonStore.clear();
 
-			const info = approvalModel.getApproval(session.element.resource).read(reader);
-			const visible = !!info;
+				const info = approvalModel.getApproval(session.element.resource).read(reader);
+				const visible = !!info;
 
-			template.approvalRow.classList.toggle('visible', visible);
+				template.approvalRow.classList.toggle('visible', visible);
 
-			if (info) {
-				// Render up to 3 lines, each as a separate code block so CSS can truncate per-line
-				const lines = info.label.split('\n');
-				const maxLines = AgentSessionRenderer.APPROVAL_ROW_MAX_LINES;
-				const visibleLines = lines.slice(0, maxLines);
-				if (lines.length > maxLines) {
-					visibleLines[maxLines - 1] = `${visibleLines[maxLines - 1]} \u2026`;
+				if (info) {
+					// Render up to 3 lines, each as a separate code block so CSS can truncate per-line
+					const lines = info.label.split('\n');
+					const maxLines = AgentSessionRenderer.APPROVAL_ROW_MAX_LINES;
+					const visibleLines = lines.slice(0, maxLines);
+					if (lines.length > maxLines) {
+						visibleLines[maxLines - 1] = `${visibleLines[maxLines - 1]} \u2026`;
+					}
+					const langId = info.languageId ?? 'json';
+					const labelContent = new MarkdownString();
+					for (const line of visibleLines) {
+						labelContent.appendCodeblock(langId, line);
+					}
+					this.renderMarkdownOrText(labelContent, template.approvalLabel, buttonStore);
+
+					// Hover with full content as a code block
+					const fullContent = new MarkdownString().appendCodeblock(info.languageId ?? 'json', info.label);
+					buttonStore.add(
+						this.hoverService.setupDelayedHover(template.approvalLabel, {
+							content: fullContent,
+							style: HoverStyle.Pointer,
+							position: { hoverPosition: HoverPosition.BELOW }
+						})
+					);
+
+					template.approvalButtonContainer.textContent = '';
+					const isActive = this._activeSessionResource.read(reader)?.toString() === session.element.resource.toString();
+					const button = buttonStore.add(
+						new Button(template.approvalButtonContainer, {
+							title: localize('allowActionOnce', 'Allow once'),
+							secondary: isActive,
+							...defaultButtonStyles
+						})
+					);
+					button.label = localize('allowAction', 'Allow');
+					buttonStore.add(button.onDidClick(() => info.confirm()));
 				}
-				const langId = info.languageId ?? 'json';
-				const labelContent = new MarkdownString();
-				for (const line of visibleLines) {
-					labelContent.appendCodeblock(langId, line);
+
+				if (wasVisible !== visible) {
+					wasVisible = visible;
+					this._onDidChangeItemHeight.fire(session.element);
 				}
-				this.renderMarkdownOrText(labelContent, template.approvalLabel, buttonStore);
-
-				// Hover with full content as a code block
-				const fullContent = new MarkdownString().appendCodeblock(info.languageId ?? 'json', info.label);
-				buttonStore.add(this.hoverService.setupDelayedHover(template.approvalLabel, {
-					content: fullContent,
-					style: HoverStyle.Pointer,
-					position: { hoverPosition: HoverPosition.BELOW },
-				}));
-
-				template.approvalButtonContainer.textContent = '';
-				const isActive = this._activeSessionResource.read(reader)?.toString() === session.element.resource.toString();
-				const button = buttonStore.add(new Button(template.approvalButtonContainer, {
-					title: localize('allowActionOnce', "Allow once"),
-					secondary: isActive,
-					...defaultButtonStyles
-				}));
-				button.label = localize('allowAction', "Allow");
-				buttonStore.add(button.onDidClick(() => info.confirm()));
-			}
-
-			if (wasVisible !== visible) {
-				wasVisible = visible;
-				this._onDidChangeItemHeight.fire(session.element);
-			}
-		}));
+			})
+		);
 	}
 
-	renderCompressedElements(node: ITreeNode<ICompressedTreeNode<IAgentSession>, FuzzyScore>, index: number, templateData: IAgentSessionItemTemplate, details?: ITreeElementRenderDetails): void {
+	renderCompressedElements(
+		node: ITreeNode<ICompressedTreeNode<IAgentSession>, FuzzyScore>,
+		index: number,
+		templateData: IAgentSessionItemTemplate,
+		details?: ITreeElementRenderDetails
+	): void {
 		throw new Error('Should never happen since session is incompressible');
 	}
 
-	disposeElement(element: ITreeNode<IAgentSession, FuzzyScore>, index: number, template: IAgentSessionItemTemplate, details?: ITreeElementRenderDetails): void {
+	disposeElement(
+		element: ITreeNode<IAgentSession, FuzzyScore>,
+		index: number,
+		template: IAgentSessionItemTemplate,
+		details?: ITreeElementRenderDetails
+	): void {
 		template.elementDisposable.clear();
 	}
 
@@ -823,7 +875,6 @@ interface IAgentSessionChatItemTemplate extends IAgentSessionApprovalTemplate {
 }
 
 export class AgentSessionChatRenderer implements ICompressibleTreeRenderer<IAgentSession, FuzzyScore, IAgentSessionChatItemTemplate> {
-
 	static readonly TEMPLATE_ID = 'agent-session-chat';
 	readonly templateId = AgentSessionChatRenderer.TEMPLATE_ID;
 	readonly rowClassName = 'agent-session-chat-row';
@@ -834,35 +885,36 @@ export class AgentSessionChatRenderer implements ICompressibleTreeRenderer<IAgen
 		@IAccessibilityService private readonly accessibilityService: IAccessibilityService,
 		@IInstantiationService private readonly instantiationService: IInstantiationService,
 		@IContextKeyService private readonly contextKeyService: IContextKeyService,
-		@IChatSessionAttentionService private readonly attentionService: IChatSessionAttentionService,
-	) { }
+		@IChatSessionAttentionService private readonly attentionService: IChatSessionAttentionService
+	) {}
 
 	renderTemplate(container: HTMLElement): IAgentSessionChatItemTemplate {
 		const disposables = new DisposableStore();
 		const elementDisposable = disposables.add(new DisposableStore());
 		container.closest('.monaco-list-row')?.classList.add('agent-session-list-row', 'agent-session-chat-row');
 
-		const elements = h(
-			'div.agent-session-chat-item@item',
-			[
-				h('span.agent-session-attention-indicator', { 'aria-hidden': 'true' }),
-				h('div.agent-session-chat-title-row', [
-					h('div.agent-session-chat-icon@icon', { 'aria-hidden': 'true' }),
-					h('div.agent-session-chat-title@title'),
-					h('div.agent-session-nap-attention@attentionIndicator', { 'aria-hidden': 'true' }),
-					h('div.agent-session-title-toolbar@titleToolbar'),
-				]),
-				h('div.agent-session-approval-row@approvalRow', [
-					h('span.agent-session-approval-label@approvalLabel'),
-					h('div.agent-session-approval-button@approvalButtonContainer'),
-				])
-			]
-		);
+		const elements = h('div.agent-session-chat-item@item', [
+			h('span.agent-session-attention-indicator', { 'aria-hidden': 'true' }),
+			h('div.agent-session-chat-title-row', [
+				h('div.agent-session-chat-icon@icon', { 'aria-hidden': 'true' }),
+				h('div.agent-session-chat-title@title'),
+				h('div.agent-session-nap-attention@attentionIndicator', { 'aria-hidden': 'true' }),
+				h('div.agent-session-title-toolbar@titleToolbar')
+			]),
+			h('div.agent-session-approval-row@approvalRow', [
+				h('span.agent-session-approval-label@approvalLabel'),
+				h('div.agent-session-approval-button@approvalButtonContainer')
+			])
+		]);
 		const contextKeyService = disposables.add(this.contextKeyService.createScoped(elements.item));
-		const scopedInstantiationService = disposables.add(this.instantiationService.createChild(new ServiceCollection([IContextKeyService, contextKeyService])));
-		const titleToolbar = disposables.add(scopedInstantiationService.createInstance(MenuWorkbenchToolBar, elements.titleToolbar, AgentSessionChatToolbar, {
-			menuOptions: { shouldForwardArgs: true },
-		}));
+		const scopedInstantiationService = disposables.add(
+			this.instantiationService.createChild(new ServiceCollection([IContextKeyService, contextKeyService]))
+		);
+		const titleToolbar = disposables.add(
+			scopedInstantiationService.createInstance(MenuWorkbenchToolBar, elements.titleToolbar, AgentSessionChatToolbar, {
+				menuOptions: { shouldForwardArgs: true }
+			})
+		);
 		for (const type of ['pointerdown', 'pointerup', 'click', 'dblclick'] as const) {
 			disposables.add(addDisposableListener(elements.titleToolbar, type, event => event.stopPropagation()));
 		}
@@ -871,7 +923,9 @@ export class AgentSessionChatRenderer implements ICompressibleTreeRenderer<IAgen
 		return {
 			element: elements.item,
 			attentionIndicator: elements.attentionIndicator,
-			statusIcon: disposables.add(new AgentSessionStatusIcon(elements.icon, getAgentSessionStatusIcon, this.accessibilityService, 'agent-session-chat-icon')),
+			statusIcon: disposables.add(
+				new AgentSessionStatusIcon(elements.icon, getAgentSessionStatusIcon, this.accessibilityService, 'agent-session-chat-icon')
+			),
 			title: disposables.add(new IconLabel(elements.title, { supportHighlights: true, supportIcons: true })),
 			titleToolbar,
 			contextKeyService,
@@ -879,7 +933,7 @@ export class AgentSessionChatRenderer implements ICompressibleTreeRenderer<IAgen
 			approvalLabel: elements.approvalLabel,
 			approvalButtonContainer: elements.approvalButtonContainer,
 			elementDisposable,
-			disposables,
+			disposables
 		};
 	}
 
@@ -901,7 +955,7 @@ export class AgentSessionChatRenderer implements ICompressibleTreeRenderer<IAgen
 		const label = renderAsPlaintext(new MarkdownString(session.element.label));
 		template.title.setLabel(label, undefined, {
 			matches: createMatches(session.filterData),
-			title: label,
+			title: label
 		});
 
 		this.sessionRenderer.renderApprovalRow(session, template);
@@ -925,16 +979,16 @@ export function toStatusLabel(status: AgentSessionStatus): string {
 	let statusLabel: string;
 	switch (status) {
 		case AgentSessionStatus.NeedsInput:
-			statusLabel = localize('agentSessionNeedsInput', "Needs Attention");
+			statusLabel = localize('agentSessionNeedsInput', 'Needs Attention');
 			break;
 		case AgentSessionStatus.InProgress:
-			statusLabel = localize('agentSessionInProgress', "In Progress");
+			statusLabel = localize('agentSessionInProgress', 'In Progress');
 			break;
 		case AgentSessionStatus.Failed:
-			statusLabel = localize('agentSessionFailed', "Failed");
+			statusLabel = localize('agentSessionFailed', 'Failed');
 			break;
 		default:
-			statusLabel = localize('agentSessionCompleted', "Completed");
+			statusLabel = localize('agentSessionCompleted', 'Completed');
 	}
 
 	return statusLabel;
@@ -958,7 +1012,6 @@ export interface IAgentSessionSectionRendererOptions {
 }
 
 export class AgentSessionSectionRenderer implements ICompressibleTreeRenderer<IAgentSessionSection, FuzzyScore, IAgentSessionSectionTemplate> {
-
 	static readonly TEMPLATE_ID = 'agent-session-section';
 
 	readonly templateId = AgentSessionSectionRenderer.TEMPLATE_ID;
@@ -966,27 +1019,28 @@ export class AgentSessionSectionRenderer implements ICompressibleTreeRenderer<IA
 	constructor(
 		private readonly sectionOptions: IAgentSessionSectionRendererOptions,
 		@IInstantiationService private readonly instantiationService: IInstantiationService,
-		@IContextKeyService private readonly contextKeyService: IContextKeyService,
-	) { }
+		@IContextKeyService private readonly contextKeyService: IContextKeyService
+	) {}
 
 	renderTemplate(container: HTMLElement): IAgentSessionSectionTemplate {
 		const disposables = new DisposableStore();
 		container.closest('.monaco-list-row')?.classList.add('agent-session-list-row', 'agent-session-section-row');
 
-		const elements = h(
-			'div.agent-session-section@container',
-			[
-				h('span.agent-session-section-label@label'),
-				h('span.agent-session-section-count@count'),
-				h('div.agent-session-section-toolbar@toolbar')
-			]
-		);
+		const elements = h('div.agent-session-section@container', [
+			h('span.agent-session-section-label@label'),
+			h('span.agent-session-section-count@count'),
+			h('div.agent-session-section-toolbar@toolbar')
+		]);
 
 		const contextKeyService = disposables.add(this.contextKeyService.createScoped(elements.container));
-		const scopedInstantiationService = disposables.add(this.instantiationService.createChild(new ServiceCollection([IContextKeyService, contextKeyService])));
-		const toolbar = disposables.add(scopedInstantiationService.createInstance(MenuWorkbenchToolBar, elements.toolbar, MenuId.AgentSessionSectionToolbar, {
-			menuOptions: { shouldForwardArgs: true },
-		}));
+		const scopedInstantiationService = disposables.add(
+			this.instantiationService.createChild(new ServiceCollection([IContextKeyService, contextKeyService]))
+		);
+		const toolbar = disposables.add(
+			scopedInstantiationService.createInstance(MenuWorkbenchToolBar, elements.toolbar, MenuId.AgentSessionSectionToolbar, {
+				menuOptions: { shouldForwardArgs: true }
+			})
+		);
 
 		container.appendChild(elements.container);
 
@@ -1000,8 +1054,12 @@ export class AgentSessionSectionRenderer implements ICompressibleTreeRenderer<IA
 		};
 	}
 
-	renderElement(element: ITreeNode<IAgentSessionSection, FuzzyScore>, index: number, template: IAgentSessionSectionTemplate, details?: ITreeElementRenderDetails): void {
-
+	renderElement(
+		element: ITreeNode<IAgentSessionSection, FuzzyScore>,
+		index: number,
+		template: IAgentSessionSectionTemplate,
+		details?: ITreeElementRenderDetails
+	): void {
 		// Label
 		template.label.textContent = element.element.label;
 
@@ -1017,11 +1075,21 @@ export class AgentSessionSectionRenderer implements ICompressibleTreeRenderer<IA
 		template.toolbar.context = element.element;
 	}
 
-	renderCompressedElements(node: ITreeNode<ICompressedTreeNode<IAgentSessionSection>, FuzzyScore>, index: number, templateData: IAgentSessionSectionTemplate, details?: ITreeElementRenderDetails): void {
+	renderCompressedElements(
+		node: ITreeNode<ICompressedTreeNode<IAgentSessionSection>, FuzzyScore>,
+		index: number,
+		templateData: IAgentSessionSectionTemplate,
+		details?: ITreeElementRenderDetails
+	): void {
 		throw new Error('Should never happen since section header is incompressible');
 	}
 
-	disposeElement(element: ITreeNode<IAgentSessionSection, FuzzyScore>, index: number, template: IAgentSessionSectionTemplate, details?: ITreeElementRenderDetails): void {
+	disposeElement(
+		element: ITreeNode<IAgentSessionSection, FuzzyScore>,
+		index: number,
+		template: IAgentSessionSectionTemplate,
+		details?: ITreeElementRenderDetails
+	): void {
 		// noop
 	}
 
@@ -1045,36 +1113,32 @@ export interface IAgentSessionShowMoreRendererOptions {
 }
 
 export class AgentSessionShowMoreRenderer implements ICompressibleTreeRenderer<IAgentSessionShowMore, FuzzyScore, IAgentSessionShowMoreTemplate> {
-
 	static readonly TEMPLATE_ID = 'agent-session-show-more';
 	static readonly HEIGHT = 26;
 	static readonly COLLAPSED_HEIGHT = 1;
 
 	readonly templateId = AgentSessionShowMoreRenderer.TEMPLATE_ID;
 
-	constructor(private readonly options?: IAgentSessionShowMoreRendererOptions) { }
+	constructor(private readonly options?: IAgentSessionShowMoreRendererOptions) {}
 
 	renderTemplate(container: HTMLElement): IAgentSessionShowMoreTemplate {
 		const disposables = new DisposableStore();
 
-		const elements = h(
-			'div.agent-session-show-more@container',
-			[h('span.agent-session-show-more-label@label')]
-		);
+		const elements = h('div.agent-session-show-more@container', [h('span.agent-session-show-more-label@label')]);
 
 		container.appendChild(elements.container);
 
 		return {
 			container: elements.container,
 			label: elements.label,
-			disposables,
+			disposables
 		};
 	}
 
 	renderElement(element: ITreeNode<IAgentSessionShowMore, FuzzyScore>, _index: number, template: IAgentSessionShowMoreTemplate): void {
 		template.label.textContent = this.options?.compactLabel
-			? localize('agentSessions.showMoreCompact', "+{0} more", element.element.remainingCount)
-			: localize('agentSessions.showMore', "Show {0} More...", element.element.remainingCount);
+			? localize('agentSessions.showMoreCompact', '+{0} more', element.element.remainingCount)
+			: localize('agentSessions.showMore', 'Show {0} More...', element.element.remainingCount);
 		template.container.setAttribute('data-section-label', element.element.sectionLabel);
 	}
 
@@ -1082,7 +1146,7 @@ export class AgentSessionShowMoreRenderer implements ICompressibleTreeRenderer<I
 		throw new Error('Should never happen since show-more is incompressible');
 	}
 
-	disposeElement(): void { }
+	disposeElement(): void {}
 
 	disposeTemplate(templateData: IAgentSessionShowMoreTemplate): void {
 		templateData.disposables.dispose();
@@ -1090,7 +1154,6 @@ export class AgentSessionShowMoreRenderer implements ICompressibleTreeRenderer<I
 }
 
 export class AgentSessionShowLessRenderer implements ICompressibleTreeRenderer<IAgentSessionShowLess, FuzzyScore, IAgentSessionShowMoreTemplate> {
-
 	static readonly TEMPLATE_ID = 'agent-session-show-less';
 	static readonly HEIGHT = AgentSessionShowMoreRenderer.HEIGHT;
 
@@ -1099,22 +1162,19 @@ export class AgentSessionShowLessRenderer implements ICompressibleTreeRenderer<I
 	renderTemplate(container: HTMLElement): IAgentSessionShowMoreTemplate {
 		const disposables = new DisposableStore();
 
-		const elements = h(
-			'div.agent-session-show-more@container',
-			[h('span.agent-session-show-more-label@label')]
-		);
+		const elements = h('div.agent-session-show-more@container', [h('span.agent-session-show-more-label@label')]);
 
 		container.appendChild(elements.container);
 
 		return {
 			container: elements.container,
 			label: elements.label,
-			disposables,
+			disposables
 		};
 	}
 
 	renderElement(element: ITreeNode<IAgentSessionShowLess, FuzzyScore>, _index: number, template: IAgentSessionShowMoreTemplate): void {
-		template.label.textContent = localize('agentSessions.showLess', "Show less");
+		template.label.textContent = localize('agentSessions.showLess', 'Show less');
 		template.container.setAttribute('data-section-label', element.element.sectionLabel);
 	}
 
@@ -1122,7 +1182,7 @@ export class AgentSessionShowLessRenderer implements ICompressibleTreeRenderer<I
 		throw new Error('Should never happen since show-less is incompressible');
 	}
 
-	disposeElement(): void { }
+	disposeElement(): void {}
 
 	disposeTemplate(templateData: IAgentSessionShowMoreTemplate): void {
 		templateData.disposables.dispose();
@@ -1132,18 +1192,18 @@ export class AgentSessionShowLessRenderer implements ICompressibleTreeRenderer<I
 //#endregion
 
 export class AgentSessionsListDelegate implements IListVirtualDelegate<AgentSessionListItem> {
-
 	static readonly ITEM_HEIGHT = 54;
 	static readonly COMPACT_ITEM_HEIGHT = 52;
 	static readonly CHAT_ITEM_HEIGHT = 28;
 	static readonly SECTION_HEIGHT = 26;
 	static readonly SPACED_SECTION_HEIGHT = 30;
 
-	constructor(private readonly _approvalModel?: AgentSessionApprovalModel,
+	constructor(
+		private readonly _approvalModel?: AgentSessionApprovalModel,
 		private readonly _compactShowMore?: boolean,
 		private readonly _getItemHeight: () => number = () => AgentSessionsListDelegate.ITEM_HEIGHT,
-		private readonly _getSectionHeight: () => number = () => AgentSessionsListDelegate.SECTION_HEIGHT,
-	) { }
+		private readonly _getSectionHeight: () => number = () => AgentSessionsListDelegate.SECTION_HEIGHT
+	) {}
 
 	getHeight(element: AgentSessionListItem): number {
 		if (isAgentSessionSection(element)) {
@@ -1191,8 +1251,7 @@ export class AgentSessionsListDelegate implements IListVirtualDelegate<AgentSess
 }
 
 export class AgentSessionsAccessibilityProvider implements IListAccessibilityProvider<AgentSessionListItem> {
-
-	constructor(@IChatSessionAttentionService private readonly attentionService: IChatSessionAttentionService) { }
+	constructor(@IChatSessionAttentionService private readonly attentionService: IChatSessionAttentionService) {}
 
 	getWidgetRole(): AriaRole {
 		return 'tree';
@@ -1203,45 +1262,78 @@ export class AgentSessionsAccessibilityProvider implements IListAccessibilityPro
 	}
 
 	getWidgetAriaLabel(): string {
-		return localize('agentSessions', "Agent Sessions");
+		return localize('agentSessions', 'Agent Sessions');
 	}
 
 	getAriaLabel(element: AgentSessionListItem): string | IObservable<string> | null {
 		if (isAgentSessionSection(element)) {
 			const count = element.sessions.length;
 			if (count === 1) {
-				return localize('agentSessionSectionAriaLabel.singular', "{0} sessions section, {1} session", element.label, count);
+				return localize('agentSessionSectionAriaLabel.singular', '{0} sessions section, {1} session', element.label, count);
 			}
-			return localize('agentSessionSectionAriaLabel.plural', "{0} sessions section, {1} sessions", element.label, count);
+			return localize('agentSessionSectionAriaLabel.plural', '{0} sessions section, {1} sessions', element.label, count);
 		}
 
 		if (isAgentSessionShowMore(element)) {
-			return localize('agentSessionShowMoreAriaLabel', "Show {0} more sessions", element.remainingCount);
+			return localize('agentSessionShowMoreAriaLabel', 'Show {0} more sessions', element.remainingCount);
 		}
 
 		if (isAgentSessionShowLess(element)) {
-			return localize('agentSessionShowLessAriaLabel', "Show less sessions");
+			return localize('agentSessionShowLessAriaLabel', 'Show less sessions');
 		}
 
 		let label: string;
 		if (isAgentSessionChild(element)) {
-			label = element.statusKnown === false
-				? localize('agentSessionChatItemAriaLabelWithoutStatus', "{0}, chat in session {1}", element.label, element.parentSession.label)
-				: localize('agentSessionChatItemAriaLabel', "{0}, chat in session {1} ({2})", element.label, element.parentSession.label, toStatusLabel(element.status));
+			label =
+				element.statusKnown === false
+					? localize('agentSessionChatItemAriaLabelWithoutStatus', '{0}, chat in session {1}', element.label, element.parentSession.label)
+					: localize(
+							'agentSessionChatItemAriaLabel',
+							'{0}, chat in session {1} ({2})',
+							element.label,
+							element.parentSession.label,
+							toStatusLabel(element.status)
+						);
 		} else if (element.children?.length) {
 			if (element.children.length === 1) {
-				label = localize('agentSessionParentItemAriaLabel.singular', "{0} session {1}, 1 peer chat ({2}), created {3}", element.providerLabel, element.label, toStatusLabel(element.status), new Date(element.timing.created).toLocaleString());
+				label = localize(
+					'agentSessionParentItemAriaLabel.singular',
+					'{0} session {1}, 1 peer chat ({2}), created {3}',
+					element.providerLabel,
+					element.label,
+					toStatusLabel(element.status),
+					new Date(element.timing.created).toLocaleString()
+				);
 			} else {
-				label = localize('agentSessionParentItemAriaLabel', "{0} session {1}, {2} peer chats ({3}), created {4}", element.providerLabel, element.label, element.children.length, toStatusLabel(element.status), new Date(element.timing.created).toLocaleString());
+				label = localize(
+					'agentSessionParentItemAriaLabel',
+					'{0} session {1}, {2} peer chats ({3}), created {4}',
+					element.providerLabel,
+					element.label,
+					element.children.length,
+					toStatusLabel(element.status),
+					new Date(element.timing.created).toLocaleString()
+				);
 			}
 		} else {
-			label = localize('agentSessionItemAriaLabel', "{0} session {1} ({2}), created {3}", element.providerLabel, element.label, toStatusLabel(element.status), new Date(element.timing.created).toLocaleString());
+			label = localize(
+				'agentSessionItemAriaLabel',
+				'{0} session {1} ({2}), created {3}',
+				element.providerLabel,
+				element.label,
+				toStatusLabel(element.status),
+				new Date(element.timing.created).toLocaleString()
+			);
 		}
 		const resources = agentSessionAttentionResources(element);
-		return observableFromEvent(this, Event.filter(this.attentionService.onDidChangeAttention, resource => resources.some(candidate => isEqual(candidate, resource))), () => {
-			const attention = this.attentionService.getAttention(...resources);
-			return attention ? localize('agentSessionAttentionAria', "{0}, suggested action: {1}", label, attention.tooltip) : label;
-		});
+		return observableFromEvent(
+			this,
+			Event.filter(this.attentionService.onDidChangeAttention, resource => resources.some(candidate => isEqual(candidate, resource))),
+			() => {
+				const attention = this.attentionService.getAttention(...resources);
+				return attention ? localize('agentSessionAttentionAria', '{0}, suggested action: {1}', label, attention.tooltip) : label;
+			}
+		);
 	}
 }
 
@@ -1257,7 +1349,6 @@ export interface IAgentSessionsFilterExcludes {
 }
 
 export interface IAgentSessionsFilter {
-
 	/**
 	 * An event that fires when the filter changes and sessions
 	 * should be re-evaluated.
@@ -1304,7 +1395,6 @@ export interface IAgentSessionsFilter {
 }
 
 export class AgentSessionsDataSource extends Disposable implements IAsyncDataSource<IAgentSessionsModel, AgentSessionListItem> {
-
 	private static readonly CAPPED_SESSIONS_LIMIT = 3;
 
 	private readonly _onDidGetChildren = this._register(new Emitter<number>());
@@ -1325,20 +1415,22 @@ export class AgentSessionsDataSource extends Disposable implements IAsyncDataSou
 		private readonly filter: IAgentSessionsFilter | undefined,
 		private readonly sorter: ITreeSorter<IAgentSession>,
 		private readonly repositoryGroupLimit?: number,
-		private readonly archivesAvailable?: () => boolean,
+		private readonly archivesAvailable?: () => boolean
 	) {
 		super();
 
 		if (this.filter) {
 			let previousCapped = this.filter.getExcludes().repositoryGroupCapped;
-			this._register(this.filter.onDidChange(() => {
-				const currentCapped = this.filter!.getExcludes().repositoryGroupCapped;
-				// Only clear expanded state when capping transitions from off to on
-				if (currentCapped && !previousCapped) {
-					this.expandedRepositoryGroups.clear();
-				}
-				previousCapped = currentCapped;
-			}));
+			this._register(
+				this.filter.onDidChange(() => {
+					const currentCapped = this.filter!.getExcludes().repositoryGroupCapped;
+					// Only clear expanded state when capping transitions from off to on
+					if (currentCapped && !previousCapped) {
+						this.expandedRepositoryGroups.clear();
+					}
+					previousCapped = currentCapped;
+				})
+			);
 		}
 	}
 
@@ -1353,7 +1445,6 @@ export class AgentSessionsDataSource extends Disposable implements IAsyncDataSou
 	}
 
 	hasChildren(element: IAgentSessionsModel | AgentSessionListItem): boolean {
-
 		// Sessions model
 		if (isAgentSessionsModel(element)) {
 			return true;
@@ -1361,7 +1452,7 @@ export class AgentSessionsDataSource extends Disposable implements IAsyncDataSou
 
 		// Sessions	section
 		else if (isAgentSessionSection(element)) {
-			return element.sessions.length > 0 || element.section === AgentSessionSection.Archived && this.hasLoadableArchiveSection;
+			return element.sessions.length > 0 || (element.section === AgentSessionSection.Archived && this.hasLoadableArchiveSection);
 		}
 
 		return isAgentSession(element) && this.getSessionChildren(element).length > 0;
@@ -1373,7 +1464,6 @@ export class AgentSessionsDataSource extends Disposable implements IAsyncDataSou
 	}
 
 	getChildren(element: IAgentSessionsModel | AgentSessionListItem): Iterable<AgentSessionListItem> {
-
 		// Sessions model
 		if (isAgentSessionsModel(element)) {
 			const sessions = element.sessionsIncludingAutomationRuns ?? element.sessions;
@@ -1395,11 +1485,13 @@ export class AgentSessionsDataSource extends Disposable implements IAsyncDataSou
 			if (this.filter?.groupResults?.()) {
 				const sections = this.groupSessionsIntoSections(filteredSessions);
 				if (this.hasLoadableArchiveSection) {
-					const existing = sections.find((section): section is IAgentSessionSection => isAgentSessionSection(section) && section.section === AgentSessionSection.Archived);
+					const existing = sections.find(
+						(section): section is IAgentSessionSection => isAgentSessionSection(section) && section.section === AgentSessionSection.Archived
+					);
 					const section: IAgentSessionSection = {
 						section: AgentSessionSection.Archived,
 						label: AgentSessionSectionLabels[AgentSessionSection.Archived],
-						sessions: existing?.sessions ?? [],
+						sessions: existing?.sessions ?? []
 					};
 					if (existing) {
 						sections[sections.indexOf(existing)] = section;
@@ -1418,7 +1510,10 @@ export class AgentSessionsDataSource extends Disposable implements IAsyncDataSou
 		else if (isAgentSessionSection(element)) {
 			const isCappingEnabled = this.repositoryGroupLimit && this.filter?.getExcludes().repositoryGroupCapped;
 			if (isCappingEnabled && element.section === AgentSessionSection.Repository && element.sessions.length > this.repositoryGroupLimit) {
-				if (!this.expandedRepositoryGroups.has(element.label) && !element.sessions.some(session => session.resource.toString() === this.revealedSession?.toString())) {
+				if (
+					!this.expandedRepositoryGroups.has(element.label) &&
+					!element.sessions.some(session => session.resource.toString() === this.revealedSession?.toString())
+				) {
 					// Collapsed: show limited sessions + "show more"
 					const visible = element.sessions.slice(0, this.repositoryGroupLimit);
 					const remainingCount = element.sessions.length - this.repositoryGroupLimit;
@@ -1446,9 +1541,12 @@ export class AgentSessionsDataSource extends Disposable implements IAsyncDataSou
 		const isCapped = this.filter?.groupResults?.() === AgentSessionsGrouping.Capped;
 
 		const sorter = this.sorter;
-		const sortedSessions = sorter instanceof AgentSessionsSorter
-			? sessions.sort((a, b) => sorter.compare(a, b, true /* prioritize active sessions to keep in-progress/needs-input ones top within each group */))
-			: sessions.sort(sorter.compare.bind(sorter));
+		const sortedSessions =
+			sorter instanceof AgentSessionsSorter
+				? sessions.sort((a, b) =>
+						sorter.compare(a, b, true /* prioritize active sessions to keep in-progress/needs-input ones top within each group */)
+					)
+				: sessions.sort(sorter.compare.bind(sorter));
 
 		if (isCapped) {
 			if (this.filter?.getExcludes().read) {
@@ -1553,7 +1651,7 @@ export class AgentSessionsDataSource extends Disposable implements IAsyncDataSou
 			result.push({
 				section: AgentSessionSection.Repository,
 				label,
-				sessions,
+				sessions
 			});
 		}
 
@@ -1561,7 +1659,7 @@ export class AgentSessionsDataSource extends Disposable implements IAsyncDataSou
 			result.push({
 				section: AgentSessionSection.Repository,
 				label: AgentSessionSectionLabels[AgentSessionSection.Repository],
-				sessions: otherSessions,
+				sessions: otherSessions
 			});
 		}
 
@@ -1569,7 +1667,7 @@ export class AgentSessionsDataSource extends Disposable implements IAsyncDataSou
 			result.push({
 				section: AgentSessionSection.Archived,
 				label: AgentSessionSectionLabels[AgentSessionSection.Archived],
-				sessions: archivedSessions,
+				sessions: archivedSessions
 			});
 		}
 
@@ -1734,14 +1832,14 @@ function extractRepoNameFromPath(dirPath: string): string | undefined {
 }
 
 export const AgentSessionSectionLabels = {
-	[AgentSessionSection.Pinned]: localize('agentSessions.pinnedSection', "Pinned"),
-	[AgentSessionSection.Today]: localize('agentSessions.todaySection', "Today"),
-	[AgentSessionSection.Yesterday]: localize('agentSessions.yesterdaySection', "Yesterday"),
-	[AgentSessionSection.Week]: localize('agentSessions.weekSection', "Last 7 days"),
-	[AgentSessionSection.Older]: localize('agentSessions.olderSection', "Older"),
-	[AgentSessionSection.Archived]: localize('agentSessions.archivedSection', "Archived"),
-	[AgentSessionSection.More]: localize('agentSessions.moreSection', "More"),
-	[AgentSessionSection.Repository]: localize('agentSessions.noRepository', "Other"),
+	[AgentSessionSection.Pinned]: localize('agentSessions.pinnedSection', 'Pinned'),
+	[AgentSessionSection.Today]: localize('agentSessions.todaySection', 'Today'),
+	[AgentSessionSection.Yesterday]: localize('agentSessions.yesterdaySection', 'Yesterday'),
+	[AgentSessionSection.Week]: localize('agentSessions.weekSection', 'Last 7 days'),
+	[AgentSessionSection.Older]: localize('agentSessions.olderSection', 'Older'),
+	[AgentSessionSection.Archived]: localize('agentSessions.archivedSection', 'Archived'),
+	[AgentSessionSection.More]: localize('agentSessions.moreSection', 'More'),
+	[AgentSessionSection.Repository]: localize('agentSessions.noRepository', 'Other')
 };
 
 const DAY_THRESHOLD = 24 * 60 * 60 * 1000;
@@ -1766,9 +1864,7 @@ export function groupAgentSessionsByDate(sessions: IAgentSession[], sortBy?: Age
 		} else if (session.isPinned()) {
 			pinnedSessions.push(session);
 		} else {
-			const sessionTime = sortBy === AgentSessionsSorting.Updated
-				? session.timing.lastRequestEnded ?? session.timing.created
-				: session.timing.created;
+			const sessionTime = sortBy === AgentSessionsSorting.Updated ? (session.timing.lastRequestEnded ?? session.timing.created) : session.timing.created;
 			if (sessionTime >= startOfToday) {
 				todaySessions.push(session);
 			} else if (sessionTime >= startOfYesterday) {
@@ -1782,12 +1878,27 @@ export function groupAgentSessionsByDate(sessions: IAgentSession[], sortBy?: Age
 	}
 
 	return new Map<AgentSessionSection, IAgentSessionSection>([
-		[AgentSessionSection.Pinned, { section: AgentSessionSection.Pinned, label: AgentSessionSectionLabels[AgentSessionSection.Pinned], sessions: pinnedSessions }],
-		[AgentSessionSection.Today, { section: AgentSessionSection.Today, label: AgentSessionSectionLabels[AgentSessionSection.Today], sessions: todaySessions }],
-		[AgentSessionSection.Yesterday, { section: AgentSessionSection.Yesterday, label: AgentSessionSectionLabels[AgentSessionSection.Yesterday], sessions: yesterdaySessions }],
+		[
+			AgentSessionSection.Pinned,
+			{ section: AgentSessionSection.Pinned, label: AgentSessionSectionLabels[AgentSessionSection.Pinned], sessions: pinnedSessions }
+		],
+		[
+			AgentSessionSection.Today,
+			{ section: AgentSessionSection.Today, label: AgentSessionSectionLabels[AgentSessionSection.Today], sessions: todaySessions }
+		],
+		[
+			AgentSessionSection.Yesterday,
+			{ section: AgentSessionSection.Yesterday, label: AgentSessionSectionLabels[AgentSessionSection.Yesterday], sessions: yesterdaySessions }
+		],
 		[AgentSessionSection.Week, { section: AgentSessionSection.Week, label: AgentSessionSectionLabels[AgentSessionSection.Week], sessions: weekSessions }],
-		[AgentSessionSection.Older, { section: AgentSessionSection.Older, label: AgentSessionSectionLabels[AgentSessionSection.Older], sessions: olderSessions }],
-		[AgentSessionSection.Archived, { section: AgentSessionSection.Archived, label: AgentSessionSectionLabels[AgentSessionSection.Archived], sessions: archivedSessions }],
+		[
+			AgentSessionSection.Older,
+			{ section: AgentSessionSection.Older, label: AgentSessionSectionLabels[AgentSessionSection.Older], sessions: olderSessions }
+		],
+		[
+			AgentSessionSection.Archived,
+			{ section: AgentSessionSection.Archived, label: AgentSessionSectionLabels[AgentSessionSection.Archived], sessions: archivedSessions }
+		]
 	]);
 }
 
@@ -1804,22 +1915,17 @@ export function sessionDateFromNow(sessionTime: number, appendAgoLabel?: boolean
 	// normalization logic.
 
 	if (sessionTime < startOfToday && sessionTime >= startOfYesterday) {
-		return appendAgoLabel
-			? localize('date.fromNow.days.singular.ago', '1 day ago')
-			: localize('date.fromNow.days.singular', '1 day');
+		return appendAgoLabel ? localize('date.fromNow.days.singular.ago', '1 day ago') : localize('date.fromNow.days.singular', '1 day');
 	}
 
 	if (sessionTime < startOfYesterday && sessionTime >= startOfTwoDaysAgo) {
-		return appendAgoLabel
-			? localize('date.fromNow.days.multiple.ago', '2 days ago')
-			: localize('date.fromNow.days.multiple', '2 days');
+		return appendAgoLabel ? localize('date.fromNow.days.multiple.ago', '2 days ago') : localize('date.fromNow.days.multiple', '2 days');
 	}
 
 	return fromNow(sessionTime, appendAgoLabel);
 }
 
 export class AgentSessionsIdentityProvider implements IIdentityProvider<IAgentSessionsModel | AgentSessionListItem> {
-
 	getId(element: IAgentSessionsModel | AgentSessionListItem): string {
 		if (isAgentSessionSection(element)) {
 			return `section-${element.section}-${element.label}`;
@@ -1834,9 +1940,7 @@ export class AgentSessionsIdentityProvider implements IIdentityProvider<IAgentSe
 		}
 
 		if (isAgentSession(element)) {
-			return isAgentSessionChild(element)
-				? `chat-${element.resource.toString()}`
-				: element.resource.toString();
+			return isAgentSessionChild(element) ? `chat-${element.resource.toString()}` : element.resource.toString();
 		}
 
 		return 'agent-sessions-id';
@@ -1851,14 +1955,12 @@ export class AgentSessionsIdentityProvider implements IIdentityProvider<IAgentSe
 }
 
 export class AgentSessionsCompressionDelegate implements ITreeCompressionDelegate<AgentSessionListItem> {
-
 	isIncompressible(element: AgentSessionListItem): boolean {
 		return true;
 	}
 }
 
 export class AgentSessionsSorter implements ITreeSorter<IAgentSession> {
-
 	private readonly getSortBy: () => AgentSessionsSorting;
 
 	constructor(getSortBy?: () => AgentSessionsSorting) {
@@ -1866,7 +1968,6 @@ export class AgentSessionsSorter implements ITreeSorter<IAgentSession> {
 	}
 
 	compare(sessionA: IAgentSession, sessionB: IAgentSession, prioritizeActiveSessions = false): number {
-
 		// Special sorting if enabled
 		if (prioritizeActiveSessions) {
 			const aNeedsInput = sessionA.status === AgentSessionStatus.NeedsInput;
@@ -1904,22 +2005,23 @@ export class AgentSessionsSorter implements ITreeSorter<IAgentSession> {
 
 		// Sort by time
 		const sortBy = this.getSortBy();
-		const timeA = sortBy === AgentSessionsSorting.Updated
-			? (prioritizeActiveSessions
-				? sessionA.timing.lastRequestStarted ?? sessionA.timing.created
-				: sessionA.timing.lastRequestEnded ?? sessionA.timing.created)
-			: sessionA.timing.created;
-		const timeB = sortBy === AgentSessionsSorting.Updated
-			? (prioritizeActiveSessions
-				? sessionB.timing.lastRequestStarted ?? sessionB.timing.created
-				: sessionB.timing.lastRequestEnded ?? sessionB.timing.created)
-			: sessionB.timing.created;
+		const timeA =
+			sortBy === AgentSessionsSorting.Updated
+				? prioritizeActiveSessions
+					? (sessionA.timing.lastRequestStarted ?? sessionA.timing.created)
+					: (sessionA.timing.lastRequestEnded ?? sessionA.timing.created)
+				: sessionA.timing.created;
+		const timeB =
+			sortBy === AgentSessionsSorting.Updated
+				? prioritizeActiveSessions
+					? (sessionB.timing.lastRequestStarted ?? sessionB.timing.created)
+					: (sessionB.timing.lastRequestEnded ?? sessionB.timing.created)
+				: sessionB.timing.created;
 		return timeB - timeA;
 	}
 }
 
 export class AgentSessionsKeyboardNavigationLabelProvider implements ICompressibleKeyboardNavigationLabelProvider<AgentSessionListItem> {
-
 	getKeyboardNavigationLabel(element: AgentSessionListItem): string {
 		if (isAgentSessionSection(element)) {
 			return element.label;
@@ -1942,10 +2044,7 @@ export class AgentSessionsKeyboardNavigationLabelProvider implements ICompressib
 }
 
 export class AgentSessionsDragAndDrop extends Disposable implements ITreeDragAndDrop<AgentSessionListItem> {
-
-	constructor(
-		@IInstantiationService private readonly instantiationService: IInstantiationService
-	) {
+	constructor(@IInstantiationService private readonly instantiationService: IInstantiationService) {
 		super();
 	}
 
@@ -1969,12 +2068,24 @@ export class AgentSessionsDragAndDrop extends Disposable implements ITreeDragAnd
 			return sessions[0].label;
 		}
 
-		return localize('agentSessions.dragLabel', "{0} agent sessions", sessions.length);
+		return localize('agentSessions.dragLabel', '{0} agent sessions', sessions.length);
 	}
 
-	onDragOver(data: IDragAndDropData, targetElement: AgentSessionListItem | undefined, targetIndex: number | undefined, targetSector: ListViewTargetSector | undefined, originalEvent: DragEvent): boolean | ITreeDragOverReaction {
+	onDragOver(
+		data: IDragAndDropData,
+		targetElement: AgentSessionListItem | undefined,
+		targetIndex: number | undefined,
+		targetSector: ListViewTargetSector | undefined,
+		originalEvent: DragEvent
+	): boolean | ITreeDragOverReaction {
 		return false;
 	}
 
-	drop(data: IDragAndDropData, targetElement: AgentSessionListItem | undefined, targetIndex: number | undefined, targetSector: ListViewTargetSector | undefined, originalEvent: DragEvent): void { }
+	drop(
+		data: IDragAndDropData,
+		targetElement: AgentSessionListItem | undefined,
+		targetIndex: number | undefined,
+		targetSector: ListViewTargetSector | undefined,
+		originalEvent: DragEvent
+	): void {}
 }

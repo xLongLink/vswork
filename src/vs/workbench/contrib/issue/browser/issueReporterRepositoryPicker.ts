@@ -24,7 +24,7 @@ export function renderIssueReporterRepositoryPicker(
 	data: IssueReporterData,
 	product: Pick<IProductConfiguration, 'reportIssueUrl' | 'reportMarketplaceIssueUrl'>,
 	contextMenuProvider: IContextMenuProvider | undefined,
-	onDidSelect: (repository: string) => void,
+	onDidSelect: (repository: string) => void
 ): IDisposable {
 	const store = new DisposableStore();
 	reset(container);
@@ -32,30 +32,32 @@ export function renderIssueReporterRepositoryPicker(
 	container.setAttribute('role', 'status');
 	const target = resolveIssueReporterTarget(data, product);
 	if (!target) {
-		container.textContent = localize('invalidIssueDestination', "The selected issue destination is invalid. No issue data will be sent.");
+		container.textContent = localize('invalidIssueDestination', 'The selected issue destination is invalid. No issue data will be sent.');
 		return store;
 	}
 	const repository = target.repository;
 	const label = repository ? `${repository.owner}/${repository.repositoryName}` : target.url;
 	const choices = getIssueReporterRepositoryChoices(data, product);
 	if (!contextMenuProvider || choices.length < 2) {
-		container.textContent = localize('issueDestination', "Issue will be opened in {0}", label);
+		container.textContent = localize('issueDestination', 'Issue will be opened in {0}', label);
 		return store;
 	}
 
-	const [before, after] = localize('issueDestination', "Issue will be opened in {0}", '{0}').split('{0}');
+	const [before, after] = localize('issueDestination', 'Issue will be opened in {0}', '{0}').split('{0}');
 	append(container, $('span', undefined, before));
-	const button = store.add(new Button(container, {
-		...defaultButtonStyles,
-		small: true,
-		supportIcons: true,
-		buttonBackground: 'transparent',
-		buttonForeground: 'inherit',
-		buttonHoverBackground: 'var(--vscode-toolbar-hoverBackground)',
-		buttonBorder: 'var(--vscode-contrastBorder, transparent)',
-		title: localize('chooseIssueRepository', "Choose Issue Repository: {0}", label),
-		ariaLabel: localize('chooseIssueRepository', "Choose Issue Repository: {0}", label),
-	}));
+	const button = store.add(
+		new Button(container, {
+			...defaultButtonStyles,
+			small: true,
+			supportIcons: true,
+			buttonBackground: 'transparent',
+			buttonForeground: 'inherit',
+			buttonHoverBackground: 'var(--vscode-toolbar-hoverBackground)',
+			buttonBorder: 'var(--vscode-contrastBorder, transparent)',
+			title: localize('chooseIssueRepository', 'Choose Issue Repository: {0}', label),
+			ariaLabel: localize('chooseIssueRepository', 'Choose Issue Repository: {0}', label)
+		})
+	);
 	button.element.classList.add('issue-reporter-repository-picker');
 	button.label = label;
 	append(button.element, renderIcon(Codicon.chevronDownCompact)).setAttribute('aria-hidden', 'true');
@@ -67,13 +69,15 @@ export function renderIssueReporterRepositoryPicker(
 
 	const actions = choices.map((choice, index) => {
 		const name = `${choice.repository!.owner}/${choice.repository!.repositoryName}`;
-		const action = store.add(new Action(`issueReporter.repository.${index}`, name, undefined, true, () => {
-			if (!store.isDisposed) {
-				onDidSelect(name);
-				// eslint-disable-next-line eslint-js/no-restricted-syntax
-				container.querySelector<HTMLElement>('.issue-reporter-repository-picker')?.focus();
-			}
-		}));
+		const action = store.add(
+			new Action(`issueReporter.repository.${index}`, name, undefined, true, () => {
+				if (!store.isDisposed) {
+					onDidSelect(name);
+					// eslint-disable-next-line eslint-js/no-restricted-syntax
+					container.querySelector<HTMLElement>('.issue-reporter-repository-picker')?.focus();
+				}
+			})
+		);
 		action.checked = name.toLowerCase() === label.toLowerCase();
 		return action;
 	});
@@ -90,17 +94,19 @@ export function renderIssueReporterRepositoryPicker(
 				if (button.element.isConnected) {
 					button.focus();
 				}
-			},
+			}
 		});
 	};
 	store.add(button.onDidClick(showMenu));
-	store.add(addDisposableListener(button.element, EventType.KEY_DOWN, event => {
-		const key = new StandardKeyboardEvent(event);
-		if (key.keyCode === KeyCode.DownArrow) {
-			key.preventDefault();
-			key.stopPropagation();
-			showMenu();
-		}
-	}));
+	store.add(
+		addDisposableListener(button.element, EventType.KEY_DOWN, event => {
+			const key = new StandardKeyboardEvent(event);
+			if (key.keyCode === KeyCode.DownArrow) {
+				key.preventDefault();
+				key.stopPropagation();
+				showMenu();
+			}
+		})
+	);
 	return store;
 }

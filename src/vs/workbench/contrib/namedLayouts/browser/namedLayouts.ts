@@ -18,8 +18,16 @@ export const NamedLayoutsEnabledContext = ContextKeyExpr.equals(`config.${NAMED_
  */
 export const DEFAULT_NAMED_LAYOUT_ID = 'default';
 
-export const ActiveNamedLayoutContext = new RawContextKey<string>('activeNamedLayout', DEFAULT_NAMED_LAYOUT_ID, localize('activeNamedLayout', "The identifier of the active layout."));
-export const HasNamedLayoutsContext = new RawContextKey<boolean>('hasNamedLayouts', false, localize('hasNamedLayouts', "Whether there are named layouts besides the default layout."));
+export const ActiveNamedLayoutContext = new RawContextKey<string>(
+	'activeNamedLayout',
+	DEFAULT_NAMED_LAYOUT_ID,
+	localize('activeNamedLayout', 'The identifier of the active layout.')
+);
+export const HasNamedLayoutsContext = new RawContextKey<boolean>(
+	'hasNamedLayouts',
+	false,
+	localize('hasNamedLayouts', 'Whether there are named layouts besides the default layout.')
+);
 
 export interface INamedLayout {
 	readonly id: string;
@@ -44,7 +52,6 @@ export const INamedLayoutsService = createDecorator<INamedLayoutsService>('named
  * them when the layout applies, and so do those pinned to the bars, in their place.
  */
 export interface INamedLayoutsService {
-
 	readonly _serviceBrand: undefined;
 
 	/**

@@ -4,16 +4,20 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { Disposable } from '../../../base/common/lifecycle.js';
-import { ChatInputNotificationActionKind, ChatInputNotificationSeverity, IChatInputNotificationCommandAction, IChatInputNotificationService } from '../../contrib/chat/browser/widget/input/chatInputNotificationService.js';
+import {
+	ChatInputNotificationActionKind,
+	ChatInputNotificationSeverity,
+	IChatInputNotificationCommandAction,
+	IChatInputNotificationService
+} from '../../contrib/chat/browser/widget/input/chatInputNotificationService.js';
 import { IExtHostContext, extHostNamedCustomer } from '../../services/extensions/common/extHostCustomers.js';
 import { ChatInputNotificationDto, MainContext, MainThreadChatInputNotificationShape } from '../common/extHost.protocol.js';
 
 @extHostNamedCustomer(MainContext.MainThreadChatInputNotification)
 export class MainThreadChatInputNotification extends Disposable implements MainThreadChatInputNotificationShape {
-
 	constructor(
 		_extHostContext: IExtHostContext,
-		@IChatInputNotificationService private readonly _chatInputNotificationService: IChatInputNotificationService,
+		@IChatInputNotificationService private readonly _chatInputNotificationService: IChatInputNotificationService
 	) {
 		super();
 	}
@@ -27,7 +31,7 @@ export class MainThreadChatInputNotification extends Disposable implements MainT
 			actions: notification.actions.map<IChatInputNotificationCommandAction>(action => ({ ...action, kind: ChatInputNotificationActionKind.Command })),
 			dismissible: notification.dismissible,
 			autoDismissOnMessage: notification.autoDismissOnMessage,
-			sessionTypes: notification.sessionTypes,
+			sessionTypes: notification.sessionTypes
 		});
 	}
 

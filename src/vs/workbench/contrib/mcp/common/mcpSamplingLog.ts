@@ -14,7 +14,7 @@ const enum Constants {
 	SamplingRetentionDays = 7,
 	MsPerDay = 24 * 60 * 60 * 1000,
 	SamplingRetentionMs = SamplingRetentionDays * MsPerDay,
-	SamplingLastNMessage = 30,
+	SamplingLastNMessage = 30
 }
 
 export interface ISamplingStoredData {
@@ -30,15 +30,13 @@ const samplingMemento = observableMemento<ReadonlyMap<string, ISamplingStoredDat
 	defaultValue: new Map(),
 	key: 'mcp.sampling.logs',
 	toStorage: v => JSON.stringify(Array.from(v.entries())),
-	fromStorage: v => new Map(JSON.parse(v)),
+	fromStorage: v => new Map(JSON.parse(v))
 });
 
 export class McpSamplingLog extends Disposable {
 	private readonly _logs: { [K in StorageScope]?: ObservableMemento<ReadonlyMap<string, ISamplingStoredData>> } = {};
 
-	constructor(
-		@IStorageService private readonly _storageService: IStorageService,
-	) {
+	constructor(@IStorageService private readonly _storageService: IStorageService) {
 		super();
 	}
 
@@ -106,11 +104,11 @@ export class McpSamplingLog extends Disposable {
 			record = {
 				head: utcOrdinal,
 				bins: Array.from({ length: Constants.SamplingRetentionDays }, () => 0),
-				lastReqs: [],
+				lastReqs: []
 			};
 		} else {
 			// Shift bins back by daysSinceHead, dropping old days
-			for (let i = 0; i < (utcOrdinal - record.head) && i < Constants.SamplingRetentionDays; i++) {
+			for (let i = 0; i < utcOrdinal - record.head && i < Constants.SamplingRetentionDays; i++) {
 				record.bins.pop();
 				record.bins.unshift(0);
 			}
@@ -130,6 +128,6 @@ export class McpSamplingLog extends Disposable {
 
 	private _getLogStorageForServer(server: IMcpServer) {
 		const scope = server.readDefinitions().get().collection?.scope ?? StorageScope.WORKSPACE;
-		return this._logs[scope] ??= this._register(samplingMemento(scope, StorageTarget.MACHINE, this._storageService));
+		return (this._logs[scope] ??= this._register(samplingMemento(scope, StorageTarget.MACHINE, this._storageService)));
 	}
 }

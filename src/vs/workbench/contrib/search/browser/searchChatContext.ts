@@ -13,7 +13,13 @@ import { ILabelService } from '../../../../platform/label/common/label.js';
 import { IWorkbenchContribution } from '../../../common/contributions.js';
 import { getExcludes, IFileQuery, ISearchComplete, ISearchConfiguration, ISearchService, QueryType, VIEW_ID } from '../../../services/search/common/search.js';
 import { IViewsService } from '../../../services/views/common/viewsService.js';
-import { IChatContextPickerItem, IChatContextPickerPickItem, IChatContextPickService, IChatContextValueItem, picksWithPromiseFn } from '../../chat/browser/attachments/chatContextPickService.js';
+import {
+	IChatContextPickerItem,
+	IChatContextPickerPickItem,
+	IChatContextPickService,
+	IChatContextValueItem,
+	picksWithPromiseFn
+} from '../../chat/browser/attachments/chatContextPickService.js';
 import { IChatRequestVariableEntry, ISymbolVariableEntry } from '../../chat/common/attachments/chatVariableEntries.js';
 import { SearchContext } from '../common/constants.js';
 import { SearchView } from './searchView.js';
@@ -39,13 +45,9 @@ import { IChatWidget } from '../../chat/browser/chat.js';
 export const MAX_CHAT_FILE_COMPLETION_RESULTS = 100;
 
 export class SearchChatContextContribution extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contributions.searchChatContextContribution';
 
-	constructor(
-		@IInstantiationService instantiationService: IInstantiationService,
-		@IChatContextPickService chatContextPickService: IChatContextPickService
-	) {
+	constructor(@IInstantiationService instantiationService: IInstantiationService, @IChatContextPickService chatContextPickService: IChatContextPickService) {
 		super();
 		this._store.add(chatContextPickService.registerChatContextItem(instantiationService.createInstance(SearchViewResultChatContextPick)));
 		this._store.add(chatContextPickService.registerChatContextItem(instantiationService.createInstance(FilesAndFoldersPickerPick)));
@@ -54,7 +56,6 @@ export class SearchChatContextContribution extends Disposable implements IWorkbe
 }
 
 class SearchViewResultChatContextPick implements IChatContextValueItem {
-
 	readonly type = 'valuePick';
 	readonly label: string = localize('chatContext.searchResults', 'Search Results');
 	readonly icon: ThemeIcon = Codicon.search;
@@ -63,8 +64,8 @@ class SearchViewResultChatContextPick implements IChatContextValueItem {
 	constructor(
 		@IContextKeyService private readonly _contextKeyService: IContextKeyService,
 		@IViewsService private readonly _viewsService: IViewsService,
-		@ILabelService private readonly _labelService: ILabelService,
-	) { }
+		@ILabelService private readonly _labelService: ILabelService
+	) {}
 
 	isEnabled(widget: IChatWidget): Promise<boolean> | boolean {
 		return !!SearchContext.HasSearchResults.getValue(this._contextKeyService) && !!widget.attachmentCapabilities.supportsSearchResultAttachments;
@@ -80,13 +81,12 @@ class SearchViewResultChatContextPick implements IChatContextValueItem {
 			kind: 'file',
 			id: result.resource.toString(),
 			value: result.resource,
-			name: this._labelService.getUriBasenameLabel(result.resource),
+			name: this._labelService.getUriBasenameLabel(result.resource)
 		}));
 	}
 }
 
 class SymbolsContextPickerPick implements IChatContextPickerItem {
-
 	readonly type = 'pickerPick';
 
 	readonly label: string = localize('symbols', 'Symbols...');
@@ -95,9 +95,7 @@ class SymbolsContextPickerPick implements IChatContextPickerItem {
 
 	private _provider: SymbolsQuickAccessProvider | undefined;
 
-	constructor(
-		@IInstantiationService private readonly _instantiationService: IInstantiationService,
-	) { }
+	constructor(@IInstantiationService private readonly _instantiationService: IInstantiationService) {}
 
 	dispose(): void {
 		this._provider?.dispose();
@@ -107,11 +105,9 @@ class SymbolsContextPickerPick implements IChatContextPickerItem {
 		return !!widget.attachmentCapabilities.supportsSymbolAttachments;
 	}
 	asPicker() {
-
 		return {
-			placeholder: localize('select.symb', "Select a symbol"),
+			placeholder: localize('select.symb', 'Select a symbol'),
 			picks: picksWithPromiseFn((query: string, token: CancellationToken) => {
-
 				this._provider ??= this._instantiationService.createInstance(SymbolsQuickAccessProvider);
 
 				return this._provider.getSymbolPicks(query, undefined, token).then(symbolItems => {
@@ -128,7 +124,7 @@ class SymbolsContextPickerPick implements IChatContextPickerItem {
 							symbolKind: item.symbol.kind,
 							icon: SymbolKinds.toIcon(item.symbol.kind),
 							fullName: item.label,
-							name: item.symbol.name,
+							name: item.symbol.name
 						};
 
 						result.push({
@@ -141,13 +137,12 @@ class SymbolsContextPickerPick implements IChatContextPickerItem {
 					}
 					return result;
 				});
-			}),
+			})
 		};
 	}
 }
 
 class FilesAndFoldersPickerPick implements IChatContextPickerItem {
-
 	readonly type = 'pickerPick';
 	readonly label = localize('chatContext.folder', 'Files & Folders...');
 	readonly icon = Codicon.folder;
@@ -162,20 +157,19 @@ class FilesAndFoldersPickerPick implements IChatContextPickerItem {
 		@IWorkspaceContextService private readonly _workspaceService: IWorkspaceContextService,
 		@IFileService private readonly _fileService: IFileService,
 		@IHistoryService private readonly _historyService: IHistoryService,
-		@IInstantiationService private readonly _instantiationService: IInstantiationService,
-	) { }
+		@IInstantiationService private readonly _instantiationService: IInstantiationService
+	) {}
 
 	asPicker() {
-
 		return {
-			placeholder: localize('chatContext.attach.files.placeholder', "Search file or folder by name"),
+			placeholder: localize('chatContext.attach.files.placeholder', 'Search file or folder by name'),
 			picks: picksWithPromiseFn(async (value, token) => {
-
 				const workspaces = this._workspaceService.getWorkspace().folders.map(folder => folder.uri);
 
 				const defaultItems: IChatContextPickerPickItem[] = [];
 				(await getTopLevelFolders(workspaces, this._fileService)).forEach(uri => defaultItems.push(this._createPickItem(uri, FileKind.FOLDER)));
-				this._historyService.getHistory()
+				this._historyService
+					.getHistory()
 					.filter(a => a.resource && this._instantiationService.invokeFunction(accessor => isSupportedChatFileScheme(accessor, a.resource!.scheme)))
 					.slice(0, 30)
 					.forEach(uri => defaultItems.push(this._createPickItem(uri.resource!, FileKind.FILE)));
@@ -186,29 +180,31 @@ class FilesAndFoldersPickerPick implements IChatContextPickerItem {
 
 				const result: IChatContextPickerPickItem[] = [];
 
-				await Promise.all(workspaces.map(async workspace => {
-					const { folders, files } = await searchFilesAndFolders(
-						workspace,
-						value,
-						true,
-						token,
-						undefined,
-						this._configurationService,
-						this._searchService
-					);
+				await Promise.all(
+					workspaces.map(async workspace => {
+						const { folders, files } = await searchFilesAndFolders(
+							workspace,
+							value,
+							true,
+							token,
+							undefined,
+							this._configurationService,
+							this._searchService
+						);
 
-					for (const folder of folders) {
-						result.push(this._createPickItem(folder, FileKind.FOLDER));
-					}
-					for (const file of files) {
-						result.push(this._createPickItem(file, FileKind.FILE));
-					}
-				}));
+						for (const folder of folders) {
+							result.push(this._createPickItem(folder, FileKind.FOLDER));
+						}
+						for (const file of files) {
+							result.push(this._createPickItem(file, FileKind.FILE));
+						}
+					})
+				);
 
 				result.sort((a, b) => compare(a.label, b.label));
 
 				return result;
-			}),
+			})
 		};
 	}
 
@@ -222,12 +218,11 @@ class FilesAndFoldersPickerPick implements IChatContextPickerItem {
 					kind: kind === FileKind.FILE ? 'file' : 'directory',
 					id: resource.toString(),
 					value: resource,
-					name: basename(resource),
+					name: basename(resource)
 				};
 			}
 		};
 	}
-
 }
 export async function searchFilesAndFolders(
 	workspace: URI,
@@ -243,17 +238,19 @@ export async function searchFilesAndFolders(
 
 	const searchExcludePattern = getExcludes(configurationService.getValue<ISearchConfiguration>({ resource: workspace })) || {};
 	const searchOptions: IFileQuery = {
-		folderQueries: [{
-			folder: workspace,
-			disregardIgnoreFiles: configurationService.getValue<boolean>('explorer.excludeGitIgnore'),
-		}],
+		folderQueries: [
+			{
+				folder: workspace,
+				disregardIgnoreFiles: configurationService.getValue<boolean>('explorer.excludeGitIgnore')
+			}
+		],
 		type: QueryType.File,
 		shouldGlobMatchFilePattern: true,
 		cacheKey,
 		excludePattern: searchExcludePattern,
 		sortByScore: true,
 		ignoreGlobCase: true,
-		maxResults,
+		maxResults
 	};
 
 	let searchResult: ISearchComplete | undefined;

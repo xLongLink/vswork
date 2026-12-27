@@ -30,27 +30,24 @@ interface ISerializedCacheData {
 }
 
 class CacheItem {
-
 	constructor(
 		readonly lineCount: number,
 		readonly data: CodeLensModel
-	) { }
+	) {}
 }
 
 export class CodeLensCache implements ICodeLensCache {
-
 	declare readonly _serviceBrand: undefined;
 
-	private readonly _fakeProvider = new class implements CodeLensProvider {
+	private readonly _fakeProvider = new (class implements CodeLensProvider {
 		provideCodeLenses(): CodeLensList {
 			throw new Error('not supported');
 		}
-	};
+	})();
 
 	private readonly _cache = new LRUCache<string, CacheItem>(20, 0.75);
 
 	constructor(@IStorageService storageService: IStorageService) {
-
 		// remove old data
 		const oldkey = 'codelens/cache';
 		runWhenWindowIdle(mainWindow, () => storageService.remove(oldkey, StorageScope.WORKSPACE));
@@ -73,7 +70,7 @@ export class CodeLensCache implements ICodeLensCache {
 		const copyItems = data.lenses.map((item): CodeLens => {
 			return {
 				range: item.symbol.range,
-				command: item.symbol.command && { id: '', title: item.symbol.command?.title },
+				command: item.symbol.command && { id: '', title: item.symbol.command?.title }
 			};
 		});
 		const copyModel = new CodeLensModel();

@@ -13,7 +13,6 @@ import { StandardTokenType } from '../../../../common/encodedTokenAttributes.js'
 import type { ITextModel } from '../../../../common/model.js';
 
 class TestRenameInferenceEngine extends RenameInferenceEngine {
-
 	constructor(private readonly identifiers: { type: StandardTokenType; range: Range }[]) {
 		super();
 	}
@@ -33,16 +32,13 @@ function assertDefined<T>(value: T | undefined | null): asserts value is T {
 }
 
 suite('renameSymbolProcessor', () => {
-
 	// This got copied from the TypeScript language configuration.
 	const wordPattern = /(-?\d*\.\d\w*)|([^\`\@\~\!\%\^\&\*\(\)\-\=\+\[\{\]\}\\\|\;\:\'\"\,\.\<\>/\?\s]+)/;
 
 	const disposables = ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('Full identifier rename', () => {
-		const model = createTextModel([
-			'const foo = 1;',
-		].join('\n'), 'typescript', {});
+		const model = createTextModel(['const foo = 1;'].join('\n'), 'typescript', {});
 		disposables.add(model);
 
 		const renameInferenceEngine = new TestRenameInferenceEngine([{ type: StandardTokenType.Other, range: new Range(1, 7, 1, 10) }]);
@@ -60,9 +56,7 @@ suite('renameSymbolProcessor', () => {
 	});
 
 	test('Prefix rename - replacement', () => {
-		const model = createTextModel([
-			'const fooABC = 1;',
-		].join('\n'), 'typescript', {});
+		const model = createTextModel(['const fooABC = 1;'].join('\n'), 'typescript', {});
 		disposables.add(model);
 
 		const renameInferenceEngine = new TestRenameInferenceEngine([{ type: StandardTokenType.Other, range: new Range(1, 7, 1, 13) }]);
@@ -80,9 +74,7 @@ suite('renameSymbolProcessor', () => {
 	});
 
 	test('Prefix rename - full line', () => {
-		const model = createTextModel([
-			'const fooABC = 1;',
-		].join('\n'), 'typescript', {});
+		const model = createTextModel(['const fooABC = 1;'].join('\n'), 'typescript', {});
 		disposables.add(model);
 
 		const renameInferenceEngine = new TestRenameInferenceEngine([{ type: StandardTokenType.Other, range: new Range(1, 7, 1, 13) }]);
@@ -100,9 +92,7 @@ suite('renameSymbolProcessor', () => {
 	});
 
 	test('Insertion - with whitespace', () => {
-		const model = createTextModel([
-			'foo',
-		].join('\n'), 'typescript', {});
+		const model = createTextModel(['foo'].join('\n'), 'typescript', {});
 		disposables.add(model);
 
 		const renameInferenceEngine = new TestRenameInferenceEngine([{ type: StandardTokenType.Other, range: new Range(1, 1, 1, 4) }]);
@@ -111,9 +101,7 @@ suite('renameSymbolProcessor', () => {
 	});
 
 	test('Insertion - with whitespace - full line', () => {
-		const model = createTextModel([
-			'foo',
-		].join('\n'), 'typescript', {});
+		const model = createTextModel(['foo'].join('\n'), 'typescript', {});
 		disposables.add(model);
 
 		const renameInferenceEngine = new TestRenameInferenceEngine([{ type: StandardTokenType.Other, range: new Range(1, 1, 1, 4) }]);
@@ -122,9 +110,7 @@ suite('renameSymbolProcessor', () => {
 	});
 
 	test('Insertion - no word', () => {
-		const model = createTextModel([
-			'foo',
-		].join('\n'), 'typescript', {});
+		const model = createTextModel(['foo'].join('\n'), 'typescript', {});
 		disposables.add(model);
 
 		const renameInferenceEngine = new TestRenameInferenceEngine([{ type: StandardTokenType.Other, range: new Range(1, 1, 1, 4) }]);
@@ -133,9 +119,7 @@ suite('renameSymbolProcessor', () => {
 	});
 
 	test('Insertion - no word - full line', () => {
-		const model = createTextModel([
-			'foo',
-		].join('\n'), 'typescript', {});
+		const model = createTextModel(['foo'].join('\n'), 'typescript', {});
 		disposables.add(model);
 
 		const renameInferenceEngine = new TestRenameInferenceEngine([{ type: StandardTokenType.Other, range: new Range(1, 1, 1, 4) }]);
@@ -144,9 +128,7 @@ suite('renameSymbolProcessor', () => {
 	});
 
 	test('Suffix rename - replacement', () => {
-		const model = createTextModel([
-			'const ABCfoo = 1;',
-		].join('\n'), 'typescript', {});
+		const model = createTextModel(['const ABCfoo = 1;'].join('\n'), 'typescript', {});
 		disposables.add(model);
 		const renameInferenceEngine = new TestRenameInferenceEngine([{ type: StandardTokenType.Other, range: new Range(1, 7, 1, 13) }]);
 		const result = renameInferenceEngine.inferRename(model, new Range(1, 10, 1, 13), 'bazz', wordPattern);
@@ -163,9 +145,7 @@ suite('renameSymbolProcessor', () => {
 	});
 
 	test('Suffix rename - full line', () => {
-		const model = createTextModel([
-			'const ABCfoo = 1;',
-		].join('\n'), 'typescript', {});
+		const model = createTextModel(['const ABCfoo = 1;'].join('\n'), 'typescript', {});
 		disposables.add(model);
 		const renameInferenceEngine = new TestRenameInferenceEngine([{ type: StandardTokenType.Other, range: new Range(1, 7, 1, 13) }]);
 		const result = renameInferenceEngine.inferRename(model, new Range(1, 1, 1, 18), 'const ABCbazz = 1;', wordPattern);
@@ -182,9 +162,7 @@ suite('renameSymbolProcessor', () => {
 	});
 
 	test('Prefix and suffix rename - full line', () => {
-		const model = createTextModel([
-			'const abcfooxyz = 1;',
-		].join('\n'), 'typescript', {});
+		const model = createTextModel(['const abcfooxyz = 1;'].join('\n'), 'typescript', {});
 		disposables.add(model);
 		const renameInferenceEngine = new TestRenameInferenceEngine([{ type: StandardTokenType.Other, range: new Range(1, 7, 1, 16) }]);
 		const result = renameInferenceEngine.inferRename(model, new Range(1, 1, 1, 21), 'const ABCfooXYZ = 1;', wordPattern);
@@ -201,9 +179,7 @@ suite('renameSymbolProcessor', () => {
 	});
 
 	test('Prefix and suffix rename - replacement', () => {
-		const model = createTextModel([
-			'const abcfooxyz = 1;',
-		].join('\n'), 'typescript', {});
+		const model = createTextModel(['const abcfooxyz = 1;'].join('\n'), 'typescript', {});
 		disposables.add(model);
 		const renameInferenceEngine = new TestRenameInferenceEngine([{ type: StandardTokenType.Other, range: new Range(1, 7, 1, 16) }]);
 		const result = renameInferenceEngine.inferRename(model, new Range(1, 7, 1, 16), 'ABCfooXYZ', wordPattern);
@@ -220,9 +196,7 @@ suite('renameSymbolProcessor', () => {
 	});
 
 	test('No rename - different identifiers - replacement', () => {
-		const model = createTextModel([
-			'const foo bar = 1;',
-		].join('\n'), 'typescript', {});
+		const model = createTextModel(['const foo bar = 1;'].join('\n'), 'typescript', {});
 		disposables.add(model);
 		const renameInferenceEngine = new TestRenameInferenceEngine([{ type: StandardTokenType.Other, range: new Range(1, 7, 1, 15) }]);
 		const result = renameInferenceEngine.inferRename(model, new Range(1, 7, 1, 15), 'faz baz', wordPattern);
@@ -230,9 +204,7 @@ suite('renameSymbolProcessor', () => {
 	});
 
 	test('No rename - different identifiers - full line', () => {
-		const model = createTextModel([
-			'const foo bar = 1;',
-		].join('\n'), 'typescript', {});
+		const model = createTextModel(['const foo bar = 1;'].join('\n'), 'typescript', {});
 		disposables.add(model);
 		const renameInferenceEngine = new TestRenameInferenceEngine([{ type: StandardTokenType.Other, range: new Range(1, 7, 1, 15) }]);
 		const result = renameInferenceEngine.inferRename(model, new Range(1, 1, 1, 18), 'const faz baz = 1;', wordPattern);
@@ -240,11 +212,12 @@ suite('renameSymbolProcessor', () => {
 	});
 
 	test('Suffix insertion', () => {
-		const model = createTextModel([
-			'const w = 1;',
-		].join('\n'), 'typescript', {});
+		const model = createTextModel(['const w = 1;'].join('\n'), 'typescript', {});
 		disposables.add(model);
-		const renameInferenceEngine = new TestRenameInferenceEngine([{ type: StandardTokenType.Other, range: new Range(1, 7, 1, 8) }, { type: StandardTokenType.Other, range: new Range(1, 8, 1, 9) }]);
+		const renameInferenceEngine = new TestRenameInferenceEngine([
+			{ type: StandardTokenType.Other, range: new Range(1, 7, 1, 8) },
+			{ type: StandardTokenType.Other, range: new Range(1, 8, 1, 9) }
+		]);
 		const result = renameInferenceEngine.inferRename(model, new Range(1, 8, 1, 8), 'idth', wordPattern);
 		assertDefined(result);
 		assert.strictEqual(result.renames.edits.length, 1);

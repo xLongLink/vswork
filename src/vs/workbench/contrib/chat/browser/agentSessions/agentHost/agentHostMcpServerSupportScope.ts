@@ -19,7 +19,14 @@ import { isStrictPluginOnlyCustomizationEnabled, StrictPluginOnlyCustomization }
 import { ICustomizationMcpServerCompatibility, ICustomizationMcpServerCompatibilityScope } from '../../../common/customizationHarnessService.js';
 import { IMcpService, IMcpWorkbenchService } from '../../../../mcp/common/mcpTypes.js';
 import { IConfigurationResolverService } from '../../../../../services/configurationResolver/common/configurationResolver.js';
-import { AgentHostMcpServerApplicability, AgentHostMcpSupportReason, assessMcpServersForCopilotAgentHost, IAgentHostInstalledMcpServer, IAgentHostMcpServerSupportSnapshot, mergeInstalledMcpServersIntoAgentHostSupportAssessment } from './agentHostMcpServerSupport.js';
+import {
+	AgentHostMcpServerApplicability,
+	AgentHostMcpSupportReason,
+	assessMcpServersForCopilotAgentHost,
+	IAgentHostInstalledMcpServer,
+	IAgentHostMcpServerSupportSnapshot,
+	mergeInstalledMcpServersIntoAgentHostSupportAssessment
+} from './agentHostMcpServerSupport.js';
 
 const MCP_SUPPORT_UPDATE_DEBOUNCE_DELAY = 50;
 
@@ -27,7 +34,7 @@ function createEmptySupportSnapshot(coverage: IAgentHostMcpServerSupportSnapshot
 	return {
 		servers: [],
 		discoveryComplete: false,
-		coverage,
+		coverage
 	};
 }
 
@@ -44,76 +51,110 @@ export interface IAgentHostMcpServerSupportScope extends IDisposable {
 export function createCustomizationMcpServerCompatibilityScope(
 	onDidChange: Event<void>,
 	getWorkingDirectories: () => readonly URI[],
-	acquireScope: (roots: readonly URI[]) => IAgentHostMcpServerSupportScope | undefined,
+	acquireScope: (roots: readonly URI[]) => IAgentHostMcpServerSupportScope | undefined
 ): ICustomizationMcpServerCompatibilityScope {
 	const store = new DisposableStore();
 	const servers = observableValue<readonly ICustomizationMcpServerCompatibility[]>('mcpServerCompatibility', []);
 	const isResolved = observableValue('mcpServerCompatibilityResolved', false);
-	const workingDirectories = observableFromEventOpts(
-		{ equalsFn: (a, b) => equals(a, b, isEqual) },
-		onDidChange,
-		getWorkingDirectories,
+	const workingDirectories = observableFromEventOpts({ equalsFn: (a, b) => equals(a, b, isEqual) }, onDidChange, getWorkingDirectories);
+	store.add(
+		autorun(reader => {
+			const scope = acquireScope(workingDirectories.read(reader));
+			if (!scope) {
+				transaction(tx => {
+					servers.set([], tx);
+					isResolved.set(true, tx);
+				});
+				return;
+			}
+			reader.store.add(scope);
+			reader.store.add(
+				autorun(reader => {
+					const compatibility = scope.support
+						.read(reader)
+						.servers.filter(server => server.applicability !== AgentHostMcpServerApplicability.OutsideCurrentScope)
+						.map(server => ({
+							id: server.id,
+							kind: server.compatibility.kind,
+							details: server.compatibility.kind === 'supported' ? undefined : server.compatibility.reasons.map(getMcpCompatibilityDetail)
+						}));
+					const resolved = scope.isResolved.read(reader);
+					transaction(tx => {
+						servers.set(compatibility, tx);
+						isResolved.set(resolved, tx);
+					});
+				})
+			);
+		})
 	);
-	store.add(autorun(reader => {
-		const scope = acquireScope(workingDirectories.read(reader));
-		if (!scope) {
-			transaction(tx => {
-				servers.set([], tx);
-				isResolved.set(true, tx);
-			});
-			return;
-		}
-		reader.store.add(scope);
-		reader.store.add(autorun(reader => {
-			const compatibility = scope.support.read(reader).servers
-				.filter(server => server.applicability !== AgentHostMcpServerApplicability.OutsideCurrentScope)
-				.map(server => ({
-					id: server.id,
-					kind: server.compatibility.kind,
-					details: server.compatibility.kind === 'supported' ? undefined : server.compatibility.reasons.map(getMcpCompatibilityDetail),
-				}));
-			const resolved = scope.isResolved.read(reader);
-			transaction(tx => {
-				servers.set(compatibility, tx);
-				isResolved.set(resolved, tx);
-			});
-		}));
-	}));
 	return {
 		servers,
 		isResolved,
-		dispose: () => store.dispose(),
+		dispose: () => store.dispose()
 	};
 }
 
 export function getMcpCompatibilityDetail(reason: AgentHostMcpSupportReason): string {
 	switch (reason) {
 		case AgentHostMcpSupportReason.UnsupportedSourceLocation:
-			return localize('mcpCompatibilityUnsupportedSourceLocation', "The current configuration location for this server is not supported by the Copilot harness.\nTo migrate this server, move its configuration to the workspace root .mcp.json file.");
+			return localize(
+				'mcpCompatibilityUnsupportedSourceLocation',
+				'The current configuration location for this server is not supported by the Copilot harness.\nTo migrate this server, move its configuration to the workspace root .mcp.json file.'
+			);
 		case AgentHostMcpSupportReason.CopilotHomeNotForwarded:
-			return localize('mcpCompatibilityCopilotHomeNotForwarded', "Servers from the GitHub Copilot CLI configuration are only used by Copilot CLI sessions on the machine that owns the configuration, so their settings and credentials are not shared with other agents or remote hosts.\nTo use this server in this session, add it to an MCP configuration for this agent or host.");
+			return localize(
+				'mcpCompatibilityCopilotHomeNotForwarded',
+				'Servers from the GitHub Copilot CLI configuration are only used by Copilot CLI sessions on the machine that owns the configuration, so their settings and credentials are not shared with other agents or remote hosts.\nTo use this server in this session, add it to an MCP configuration for this agent or host.'
+			);
 		case AgentHostMcpSupportReason.RequiresUserInteraction:
-			return localize('mcpCompatibilityRequiresUserInteraction', "Input and command variables are not supported by the Copilot harness.\nTo migrate this server, replace them with concrete values or environment variables defined directly in the server configuration.");
+			return localize(
+				'mcpCompatibilityRequiresUserInteraction',
+				'Input and command variables are not supported by the Copilot harness.\nTo migrate this server, replace them with concrete values or environment variables defined directly in the server configuration.'
+			);
 		case AgentHostMcpSupportReason.UnresolvedConfiguration:
-			return localize('mcpCompatibilityUnresolvedConfiguration', "Unresolved configuration, environment, or workspace variables are not supported by the Copilot harness.\nTo migrate this server, define the missing variables or replace them with concrete values.");
+			return localize(
+				'mcpCompatibilityUnresolvedConfiguration',
+				'Unresolved configuration, environment, or workspace variables are not supported by the Copilot harness.\nTo migrate this server, define the missing variables or replace them with concrete values.'
+			);
 		case AgentHostMcpSupportReason.LaunchNotRepresentable:
-			return localize('mcpCompatibilityLaunchNotRepresentable', "The launch configuration for this server is not supported by the Copilot harness.\nTo migrate this server, add a command for a local server or a valid URL for a remote server.");
+			return localize(
+				'mcpCompatibilityLaunchNotRepresentable',
+				'The launch configuration for this server is not supported by the Copilot harness.\nTo migrate this server, add a command for a local server or a valid URL for a remote server.'
+			);
 		case AgentHostMcpSupportReason.EnvironmentFileIgnored:
-			return localize('mcpCompatibilityEnvironmentFileIgnored', "Environment files are not supported by the Copilot harness.\nTo migrate this server, move required variables from the environment file into the server env configuration.");
+			return localize(
+				'mcpCompatibilityEnvironmentFileIgnored',
+				'Environment files are not supported by the Copilot harness.\nTo migrate this server, move required variables from the environment file into the server env configuration.'
+			);
 		case AgentHostMcpSupportReason.WorkingDirectoryNotPortable:
-			return localize('mcpCompatibilityWorkingDirectoryNotPortable', "Working directory settings cannot be migrated to the workspace root .mcp.json file.\nTo migrate this server, remove the cwd property.");
+			return localize(
+				'mcpCompatibilityWorkingDirectoryNotPortable',
+				'Working directory settings cannot be migrated to the workspace root .mcp.json file.\nTo migrate this server, remove the cwd property.'
+			);
 		case AgentHostMcpSupportReason.SseTransportNotPortable:
-			return localize('mcpCompatibilitySseTransportNotPortable', "SSE transport settings cannot be migrated to the workspace root .mcp.json file.\nTo migrate this server, use the default HTTP transport.");
+			return localize(
+				'mcpCompatibilitySseTransportNotPortable',
+				'SSE transport settings cannot be migrated to the workspace root .mcp.json file.\nTo migrate this server, use the default HTTP transport.'
+			);
 		case AgentHostMcpSupportReason.SandboxConfigurationIgnored:
 			return localize('mcpCompatibilitySandboxConfigurationIgnored', "Per-server sandboxing isn't supported. Migrating removes sandboxEnabled.");
 		case AgentHostMcpSupportReason.DevelopmentModeIgnored:
 			return localize('mcpCompatibilityDevelopmentModeIgnored', "Development mode isn't supported. Migrating removes dev.");
 		case AgentHostMcpSupportReason.OAuthClientConfigurationIgnored:
-			return localize('mcpCompatibilityOAuthClientConfigurationIgnored', "The Copilot harness does not receive this server's custom OAuth client configuration from VS Code.\nMigrate this server to keep its OAuth client ID. Servers that use a client secret or enterprise-managed sign-in cannot be migrated.");
+			return localize(
+				'mcpCompatibilityOAuthClientConfigurationIgnored',
+				"The Copilot harness does not receive this server's custom OAuth client configuration from VS Code.\nMigrate this server to keep its OAuth client ID. Servers that use a client secret or enterprise-managed sign-in cannot be migrated."
+			);
 		case AgentHostMcpSupportReason.DefinitionNotLoaded:
-			return localize('mcpCompatibilityDefinitionNotLoaded', "Compatibility cannot be determined because the server definition has not loaded.\nTo migrate this server, wait for MCP discovery to finish, then refresh this view. If the issue persists, check the server configuration for errors.");
+			return localize(
+				'mcpCompatibilityDefinitionNotLoaded',
+				'Compatibility cannot be determined because the server definition has not loaded.\nTo migrate this server, wait for MCP discovery to finish, then refresh this view. If the issue persists, check the server configuration for errors.'
+			);
 		case AgentHostMcpSupportReason.SourceUnknown:
-			return localize('mcpCompatibilitySourceUnknown', "Compatibility cannot be determined because the server configuration source is unknown.\nTo migrate this server, move its configuration to a recognized location such as the workspace root .mcp.json file.");
+			return localize(
+				'mcpCompatibilitySourceUnknown',
+				'Compatibility cannot be determined because the server configuration source is unknown.\nTo migrate this server, move its configuration to a recognized location such as the workspace root .mcp.json file.'
+			);
 		case AgentHostMcpSupportReason.BlockedByPolicy:
 			return localize('mcpCompatibilityBlockedByPolicy', "This server is blocked by your organization's MCP server policy.");
 	}
@@ -127,8 +168,8 @@ export class AgentHostMcpServerSupportScope extends Disposable {
 		discoveryComplete: false,
 		coverage: {
 			restrictedByMcpAccess: false,
-			restrictedByCustomizationPolicy: false,
-		},
+			restrictedByCustomizationPolicy: false
+		}
 	});
 	private readonly _isResolved = observableValue('agentHostMcpServerSupportResolved', false);
 	private _latestResolution = new DeferredPromise<void>();
@@ -145,7 +186,7 @@ export class AgentHostMcpServerSupportScope extends Disposable {
 		@IMcpWorkbenchService private readonly _mcpWorkbenchService: IMcpWorkbenchService,
 		@IConfigurationResolverService private readonly _configurationResolverService: IConfigurationResolverService,
 		@IConfigurationService private readonly _configurationService: IConfigurationService,
-		@IAllowedMcpServersService private readonly _allowedMcpServersService: IAllowedMcpServersService,
+		@IAllowedMcpServersService private readonly _allowedMcpServersService: IAllowedMcpServersService
 	) {
 		super();
 		this._updateDelayer = this._register(new Delayer<void>(MCP_SUPPORT_UPDATE_DEBOUNCE_DELAY));
@@ -160,7 +201,7 @@ export class AgentHostMcpServerSupportScope extends Disposable {
 					this._sessionType,
 					this._roots,
 					lazyState.state,
-					this._windowRemoteAuthority,
+					this._windowRemoteAuthority
 				);
 				if (!initialAssessment) {
 					this._completeUpdate(sequence, createEmptySupportSnapshot(this._getCoverage()));
@@ -175,21 +216,25 @@ export class AgentHostMcpServerSupportScope extends Disposable {
 				}
 				const installedServers = this._mcpWorkbenchService.local.flatMap(server => {
 					const local = server.local;
-					return local ? [{
-						id: local.id,
-						name: server.name,
-						label: server.label,
-						configuration: local.config,
-						configPath: this._mcpWorkbenchService.getMcpConfigPath(local),
-						sandbox: local.rootSandbox,
-						runtimeState: server.runtimeStatus?.state,
-					} satisfies IAgentHostInstalledMcpServer] : [];
+					return local
+						? [
+								{
+									id: local.id,
+									name: server.name,
+									label: server.label,
+									configuration: local.config,
+									configPath: this._mcpWorkbenchService.getMcpConfigPath(local),
+									sandbox: local.rootSandbox,
+									runtimeState: server.runtimeStatus?.state
+								} satisfies IAgentHostInstalledMcpServer
+							]
+						: [];
 				});
 				const assessment = await mergeInstalledMcpServersIntoAgentHostSupportAssessment(
 					initialAssessment,
 					installedServers,
 					this._configurationResolverService,
-					this._roots,
+					this._roots
 				);
 				if (sequence !== this._updateSequence) {
 					return;
@@ -215,24 +260,32 @@ export class AgentHostMcpServerSupportScope extends Disposable {
 			if (!previousResolution.isSettled) {
 				previousResolution.complete();
 			}
-			this._updateDelayer.trigger(() => update(sequence)).catch(() => { /* scope disposed */ });
+			this._updateDelayer
+				.trigger(() => update(sequence))
+				.catch(() => {
+					/* scope disposed */
+				});
 		};
 
-		this._register(autorun(reader => {
-			for (const server of this._mcpService.servers.read(reader)) {
-				server.readDefinitions().read(reader);
-				server.enablement.read(reader);
-			}
-			this._mcpService.lazyCollectionState.read(reader);
-			scheduleUpdate();
-		}));
+		this._register(
+			autorun(reader => {
+				for (const server of this._mcpService.servers.read(reader)) {
+					server.readDefinitions().read(reader);
+					server.enablement.read(reader);
+				}
+				this._mcpService.lazyCollectionState.read(reader);
+				scheduleUpdate();
+			})
+		);
 		this._register(this._mcpWorkbenchService.onChange(scheduleUpdate));
 		this._register(this._allowedMcpServersService.onDidChangeAllowedMcpServers(scheduleUpdate));
-		this._register(this._configurationService.onDidChangeConfiguration(event => {
-			if (event.affectsConfiguration(mcpAccessConfig) || event.affectsConfiguration(COPILOT_STRICT_PLUGIN_ONLY_CUSTOMIZATION_CONFIG)) {
-				scheduleUpdate();
-			}
-		}));
+		this._register(
+			this._configurationService.onDidChangeConfiguration(event => {
+				if (event.affectsConfiguration(mcpAccessConfig) || event.affectsConfiguration(COPILOT_STRICT_PLUGIN_ONLY_CUSTOMIZATION_CONFIG)) {
+					scheduleUpdate();
+				}
+			})
+		);
 	}
 
 	acquire(): IAgentHostMcpServerSupportScope {
@@ -247,7 +300,7 @@ export class AgentHostMcpServerSupportScope extends Disposable {
 					released = true;
 					this._release();
 				}
-			},
+			}
 		};
 	}
 
@@ -289,7 +342,7 @@ export class AgentHostMcpServerSupportScope extends Disposable {
 		const strictPluginOnly = this._configurationService.getValue<StrictPluginOnlyCustomization>(COPILOT_STRICT_PLUGIN_ONLY_CUSTOMIZATION_CONFIG);
 		return {
 			restrictedByMcpAccess: access !== McpAccessValue.All,
-			restrictedByCustomizationPolicy: isStrictPluginOnlyCustomizationEnabled(strictPluginOnly),
+			restrictedByCustomizationPolicy: isStrictPluginOnlyCustomizationEnabled(strictPluginOnly)
 		};
 	}
 

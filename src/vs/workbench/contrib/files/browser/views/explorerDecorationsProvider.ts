@@ -18,26 +18,26 @@ import { toErrorMessage } from '../../../../../base/common/errorMessage.js';
 export function provideDecorations(fileStat: ExplorerItem): IDecorationData | undefined {
 	if (fileStat.isRoot && fileStat.error) {
 		return {
-			tooltip: localize('canNotResolve', "Unable to resolve workspace folder ({0})", toErrorMessage(fileStat.error)),
+			tooltip: localize('canNotResolve', 'Unable to resolve workspace folder ({0})', toErrorMessage(fileStat.error)),
 			letter: '!',
-			color: listInvalidItemForeground,
+			color: listInvalidItemForeground
 		};
 	}
 	if (fileStat.isSymbolicLink) {
 		return {
-			tooltip: localize('symbolicLlink', "Symbolic Link"),
+			tooltip: localize('symbolicLlink', 'Symbolic Link'),
 			letter: '\u2937'
 		};
 	}
 	if (fileStat.isUnknown) {
 		return {
-			tooltip: localize('unknown', "Unknown File Type"),
+			tooltip: localize('unknown', 'Unknown File Type'),
 			letter: '?'
 		};
 	}
 	if (fileStat.isExcluded) {
 		return {
-			color: listDeemphasizedForeground,
+			color: listDeemphasizedForeground
 		};
 	}
 
@@ -52,8 +52,7 @@ export function provideDecorations(fileStat: ExplorerItem): IDecorationData | un
  * and decorations render multiple times.
  */
 export class ExplorerDecorationsProvider implements IDecorationsProvider {
-
-	readonly label: string = localize('label', "Explorer");
+	readonly label: string = localize('label', 'Explorer');
 	private readonly _onDidChange = new Emitter<URI[]>();
 	private readonly toDispose = new DisposableStore();
 
@@ -62,12 +61,16 @@ export class ExplorerDecorationsProvider implements IDecorationsProvider {
 		@IWorkspaceContextService contextService: IWorkspaceContextService
 	) {
 		this.toDispose.add(this._onDidChange);
-		this.toDispose.add(contextService.onDidChangeWorkspaceFolders(e => {
-			this._onDidChange.fire(e.changed.concat(e.added).map(wf => wf.uri));
-		}));
-		this.toDispose.add(explorerRootErrorEmitter.event((resource => {
-			this._onDidChange.fire([resource]);
-		})));
+		this.toDispose.add(
+			contextService.onDidChangeWorkspaceFolders(e => {
+				this._onDidChange.fire(e.changed.concat(e.added).map(wf => wf.uri));
+			})
+		);
+		this.toDispose.add(
+			explorerRootErrorEmitter.event(resource => {
+				this._onDidChange.fire([resource]);
+			})
+		);
 	}
 
 	get onDidChange(): Event<URI[]> {

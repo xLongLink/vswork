@@ -13,7 +13,6 @@ import { NullLogService } from '../../../../../platform/log/common/log.js';
 import { WebLocksExtensionLockService, WindowExtensionLockService } from '../../browser/extensionLockService.js';
 
 suite('ExtensionLockService (browser)', () => {
-
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 
 	function createLog() {
@@ -27,10 +26,14 @@ suite('ExtensionLockService (browser)', () => {
 			 */
 			acquire(service: IExtensionLockService, requestId: string, extensionId: string): Promise<void> {
 				return service.acquire(requestId, extensionId).then(
-					() => { log.push(`${requestId} granted`); },
-					error => { log.push(`${requestId} ${isCancellationError(error) ? 'cancelled' : 'failed'}`); }
+					() => {
+						log.push(`${requestId} granted`);
+					},
+					error => {
+						log.push(`${requestId} ${isCancellationError(error) ? 'cancelled' : 'failed'}`);
+					}
 				);
-			},
+			}
 		};
 	}
 
@@ -45,9 +48,8 @@ suite('ExtensionLockService (browser)', () => {
 
 	for (const [name, createService] of [
 		['Web Locks', () => store.add(new WebLocksExtensionLockService())],
-		['window', () => store.add(new WindowExtensionLockService(new NullLogService()))],
+		['window', () => store.add(new WindowExtensionLockService(new NullLogService()))]
 	] as const) {
-
 		test(`${name}: grants the lock to one request at a time, in the order asked`, async () => {
 			const service = createService();
 			const extensionId = uniqueExtensionId();
@@ -67,13 +69,7 @@ suite('ExtensionLockService (browser)', () => {
 			await third;
 			await service.release('third');
 
-			assert.deepStrictEqual(log, [
-				'first granted',
-				'release first',
-				'second granted',
-				'release second',
-				'third granted',
-			]);
+			assert.deepStrictEqual(log, ['first granted', 'release first', 'second granted', 'release second', 'third granted']);
 		});
 
 		test(`${name}: a request that is released while it waits is cancelled and skipped`, async () => {
@@ -93,12 +89,7 @@ suite('ExtensionLockService (browser)', () => {
 			await third;
 			await service.release('third');
 
-			assert.deepStrictEqual(log, [
-				'first granted',
-				'second cancelled',
-				'release first',
-				'third granted',
-			]);
+			assert.deepStrictEqual(log, ['first granted', 'second cancelled', 'release first', 'third granted']);
 		});
 	}
 
@@ -118,12 +109,7 @@ suite('ExtensionLockService (browser)', () => {
 		await window2.release('window 2');
 		await window2.release('window 2, other extension');
 
-		assert.deepStrictEqual(log, [
-			'window 1 granted',
-			'window 2, other extension granted',
-			'release window 1',
-			'window 2 granted',
-		]);
+		assert.deepStrictEqual(log, ['window 1 granted', 'window 2, other extension granted', 'release window 1', 'window 2 granted']);
 	});
 
 	test('Web Locks: a service that is disposed gives up what it holds and what it waits for', async () => {
@@ -141,11 +127,6 @@ suite('ExtensionLockService (browser)', () => {
 		await waiting;
 		await otherWindow;
 
-		assert.deepStrictEqual(log, [
-			'window 1 granted',
-			'dispose window 1',
-			'window 1, waiting cancelled',
-			'window 2 granted',
-		]);
+		assert.deepStrictEqual(log, ['window 1 granted', 'dispose window 1', 'window 1, waiting cancelled', 'window 2 granted']);
 	});
 });

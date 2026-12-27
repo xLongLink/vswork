@@ -33,7 +33,7 @@ export interface IAICustomizationVisibleSectionBadge {
  * Observes the badge of `section` while the active harness shows it in the editor, otherwise `undefined`.
  */
 export function observeVisibleSectionBadge(accessor: ServicesAccessor, section: AICustomizationManagementSection): IObservable<string | undefined> {
-	const badges = observeVisibleSectionBadges(getSectionBadgeServices(accessor), sections => sections.includes(section) ? [section] : []);
+	const badges = observeVisibleSectionBadges(getSectionBadgeServices(accessor), sections => (sections.includes(section) ? [section] : []));
 	return derived(reader => badges.read(reader)[0]?.badge);
 }
 
@@ -41,8 +41,14 @@ export function observeVisibleSectionBadge(accessor: ServicesAccessor, section: 
  * Observes the badge of the first section with a badge, of `sections` if given, that the active harness shows in the
  * editor, otherwise `undefined`. Entry points to the editor show it as a single badge.
  */
-export function observeVisibleSectionsBadge(accessor: ServicesAccessor, sections?: ReadonlySet<AICustomizationManagementSection>): IObservable<string | undefined> {
-	const badges = observeVisibleSectionBadges(getSectionBadgeServices(accessor), sections && (managementSections => managementSections.filter(section => sections.has(section))));
+export function observeVisibleSectionsBadge(
+	accessor: ServicesAccessor,
+	sections?: ReadonlySet<AICustomizationManagementSection>
+): IObservable<string | undefined> {
+	const badges = observeVisibleSectionBadges(
+		getSectionBadgeServices(accessor),
+		sections && (managementSections => managementSections.filter(section => sections.has(section)))
+	);
 	return derived(reader => badges.read(reader)[0]?.badge);
 }
 
@@ -53,7 +59,7 @@ export function observeVisibleSectionsBadge(accessor: ServicesAccessor, sections
  */
 export function observeVisibleSectionBadges(
 	{ instantiationService, harnessService, workspaceService, configurationService }: IAICustomizationSectionBadgeServices,
-	selectSections: (managementSections: readonly AICustomizationManagementSection[]) => readonly AICustomizationManagementSection[] = sections => sections,
+	selectSections: (managementSections: readonly AICustomizationManagementSection[]) => readonly AICustomizationManagementSection[] = sections => sections
 ): IObservable<readonly IAICustomizationVisibleSectionBadge[]> {
 	const configurationChanged = observableSignalFromEvent('aiCustomizationSectionBadges.configuration', configurationService.onDidChangeConfiguration);
 
@@ -88,6 +94,6 @@ function getSectionBadgeServices(accessor: ServicesAccessor): IAICustomizationSe
 		instantiationService: accessor.get(IInstantiationService),
 		harnessService: accessor.get(ICustomizationHarnessService),
 		workspaceService: accessor.get(IAICustomizationWorkspaceService),
-		configurationService: accessor.get(IConfigurationService),
+		configurationService: accessor.get(IConfigurationService)
 	};
 }

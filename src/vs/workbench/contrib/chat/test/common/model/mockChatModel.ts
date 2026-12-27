@@ -8,7 +8,18 @@ import { Disposable } from '../../../../../../base/common/lifecycle.js';
 import { IObservable, observableValue } from '../../../../../../base/common/observable.js';
 import { URI } from '../../../../../../base/common/uri.js';
 import { IChatEditingSession } from '../../../common/editing/chatEditingService.js';
-import { IChatChangeEvent, IChatModel, IChatPendingRequest, IChatRequestModel, IChatRequestNeedsInputInfo, IChatSessionCost, IExportableChatData, IExportableRepoData, IInputModel, ISerializableChatData } from '../../../common/model/chatModel.js';
+import {
+	IChatChangeEvent,
+	IChatModel,
+	IChatPendingRequest,
+	IChatRequestModel,
+	IChatRequestNeedsInputInfo,
+	IChatSessionCost,
+	IExportableChatData,
+	IExportableRepoData,
+	IInputModel,
+	ISerializableChatData
+} from '../../../common/model/chatModel.js';
 import { ChatAgentLocation } from '../../../common/constants.js';
 import { IChatSessionTiming } from '../../../common/chatService/chatService.js';
 
@@ -40,9 +51,9 @@ export class MockChatModel extends Disposable implements IChatModel {
 	readonly inputModel: IInputModel = {
 		state: observableValue('inputModelState', undefined),
 		intendedModel: undefined,
-		setIntendedModel: () => { },
-		setState: () => { },
-		clearState: () => { },
+		setIntendedModel: () => {},
+		setState: () => {},
+		clearState: () => {},
 		toJSON: () => undefined
 	};
 	repoData: IExportableRepoData | undefined = undefined;
@@ -58,8 +69,12 @@ export class MockChatModel extends Disposable implements IChatModel {
 	readonly hasRequests = false;
 	readonly lastRequest: IChatRequestModel | undefined;
 	sessionCostInfo: IChatSessionCost | undefined;
-	get sessionCost(): number { return this.sessionCostInfo?.credits ?? 0; }
-	get sessionCostStatus(): IChatSessionCost['status'] { return this.sessionCostInfo?.status; }
+	get sessionCost(): number {
+		return this.sessionCostInfo?.credits ?? 0;
+	}
+	get sessionCostStatus(): IChatSessionCost['status'] {
+		return this.sessionCostInfo?.status;
+	}
 	setSessionCost(cost: IChatSessionCost): void {
 		this.sessionCostInfo = cost;
 		this._onDidChange.fire({ kind: 'setSessionCost' });
@@ -70,21 +85,31 @@ export class MockChatModel extends Disposable implements IChatModel {
 		super.dispose();
 	}
 
-	startEditingSession(isGlobalEditingSession?: boolean, transferFromSession?: IChatEditingSession): void { }
-	getRequests(): IChatRequestModel[] { return []; }
-	setCheckpoint(requestId: string | undefined): void { }
-	setRepoData(data: IExportableRepoData | undefined): void { this.repoData = data; }
+	startEditingSession(isGlobalEditingSession?: boolean, transferFromSession?: IChatEditingSession): void {}
+	getRequests(): IChatRequestModel[] {
+		return [];
+	}
+	setCheckpoint(requestId: string | undefined): void {}
+	setRepoData(data: IExportableRepoData | undefined): void {
+		this.repoData = data;
+	}
 	workingDirectory: URI | undefined = undefined;
-	setWorkingDirectory(uri: URI | undefined): void { this.workingDirectory = uri; }
+	setWorkingDirectory(uri: URI | undefined): void {
+		this.workingDirectory = uri;
+	}
 	readonly onDidChangePendingRequests: Event<void> = this._register(new Emitter<void>()).event;
-	getPendingRequests(): readonly IChatPendingRequest[] { return []; }
+	getPendingRequests(): readonly IChatPendingRequest[] {
+		return [];
+	}
 	readonly pendingRequestHandoffs = observableValue<readonly IChatRequestModel[]>(this, []);
-	setPendingRequestHandoffs(requests: readonly IChatRequestModel[]): void { this.pendingRequestHandoffs.set(requests, undefined); }
+	setPendingRequestHandoffs(requests: readonly IChatRequestModel[]): void {
+		this.pendingRequestHandoffs.set(requests, undefined);
+	}
 	toExport(): IExportableChatData {
 		return {
 			initialLocation: this.initialLocation,
 			requests: [],
-			responderUsername: '',
+			responderUsername: ''
 		};
 	}
 	toJSON(): ISerializableChatData {

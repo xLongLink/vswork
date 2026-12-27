@@ -11,7 +11,6 @@ import { ITypeScriptServiceClient } from '../../typescriptService';
 import { escapeRegExp } from '../../utils/regexp';
 import { Disposable } from '../../utils/dispose';
 
-
 export class ReferencesCodeLens extends vscode.CodeLens {
 	constructor(
 		public document: vscode.Uri,
@@ -33,7 +32,7 @@ export abstract class TypeScriptBaseCodeLensProvider extends Disposable implemen
 	};
 
 	public static readonly errorCommand: vscode.Command = {
-		title: vscode.l10n.t("Could not determine references"),
+		title: vscode.l10n.t('Could not determine references'),
 		command: ''
 	};
 
@@ -66,12 +65,7 @@ export abstract class TypeScriptBaseCodeLensProvider extends Disposable implemen
 		parent: Proto.NavigationTree | undefined
 	): vscode.Range | undefined;
 
-	private walkNavTree(
-		document: vscode.TextDocument,
-		item: Proto.NavigationTree,
-		parent: Proto.NavigationTree | undefined,
-		results: vscode.Range[]
-	): void {
+	private walkNavTree(document: vscode.TextDocument, item: Proto.NavigationTree, parent: Proto.NavigationTree | undefined, results: vscode.Range[]): void {
 		const range = this.extractSymbol(document, item, parent);
 		if (range) {
 			results.push(range);
@@ -81,10 +75,7 @@ export abstract class TypeScriptBaseCodeLensProvider extends Disposable implemen
 	}
 }
 
-export function getSymbolRange(
-	document: vscode.TextDocument,
-	item: Proto.NavigationTree
-): vscode.Range | undefined {
+export function getSymbolRange(document: vscode.TextDocument, item: Proto.NavigationTree): vscode.Range | undefined {
 	if (item.nameSpan) {
 		return typeConverters.Range.fromTextSpan(item.nameSpan);
 	}
@@ -102,7 +93,5 @@ export function getSymbolRange(
 	const match = identifierMatch.exec(text);
 	const prefixLength = match ? match.index + match[1].length : 0;
 	const startOffset = document.offsetAt(new vscode.Position(range.start.line, range.start.character)) + prefixLength;
-	return new vscode.Range(
-		document.positionAt(startOffset),
-		document.positionAt(startOffset + item.text.length));
+	return new vscode.Range(document.positionAt(startOffset), document.positionAt(startOffset + item.text.length));
 }

@@ -26,7 +26,12 @@ import { IGitService } from '../../../../../workbench/contrib/git/common/gitServ
 import { IWorkbenchLayoutService } from '../../../../../workbench/services/layout/browser/layoutService.js';
 import { registerChatFixtureServices } from '../../../../../workbench/test/browser/componentFixtures/chat/chatFixtureUtils.js';
 import { stubSessionHosts } from '../../../../../workbench/contrib/sessions/test/browser/sessionHostTestUtils.js';
-import { ComponentFixtureContext, createEditorServices, defineComponentFixture, defineThemedFixtureGroup } from '../../../../../workbench/test/browser/componentFixtures/fixtureUtils.js';
+import {
+	ComponentFixtureContext,
+	createEditorServices,
+	defineComponentFixture,
+	defineThemedFixtureGroup
+} from '../../../../../workbench/test/browser/componentFixtures/fixtureUtils.js';
 import { IAgentHostFilterService } from '../../../../../workbench/contrib/sessions/common/agentHostFilter.js';
 import { ISessionsProvidersService } from '../../../../../workbench/contrib/sessions/browser/sessionsProvidersService.js';
 import { ISessionsRecentWorkspacesService } from '../../../../../workbench/contrib/sessions/browser/sessionsRecentWorkspacesService.js';
@@ -46,59 +51,111 @@ function renderAutomationForm({ container, disposableStore, theme }: ComponentFi
 			registerChatFixtureServices(registration);
 			registration.define(IMenuService, MenuService);
 			registration.define(IContextKeyService, ContextKeyService);
-			registration.define(IHoverService, class extends HoverService {
-				override showInstantHover(options: Parameters<IHoverService['showInstantHover']>[0]) {
-					return super.showInstantHover({ ...options, container }, false);
+			registration.define(
+				IHoverService,
+				class extends HoverService {
+					override showInstantHover(options: Parameters<IHoverService['showInstantHover']>[0]) {
+						return super.showInstantHover({ ...options, container }, false);
+					}
 				}
-			});
-			registration.defineInstance(IWorkbenchLayoutService, new class extends mock<IWorkbenchLayoutService>() {
-				override readonly mainContainer = container;
-				override readonly activeContainer = container;
-				override readonly mainContainerDimension = { width, height: 800 };
-				override readonly onDidChangePartVisibility = Event.None;
-				override readonly onDidChangeWindowMaximized = Event.None;
-				override getContainer() { return container; }
-				override isVisible() { return true; }
-			}());
-			registration.defineInstance(IQuickInputService, new class extends mock<IQuickInputService>() {
-				override readonly onShow = Event.None;
-				override readonly onHide = Event.None;
-			}());
-			registration.defineInstance(IGitService, new class extends mock<IGitService>() {
-				override async openRepository() { return undefined; }
-			}());
-			registration.defineInstance(ISessionsManagementService, new class extends mock<ISessionsManagementService>() {
-				override readonly automationSession = constObservable(undefined);
-				override readonly onDidChangeSessionTypes = Event.None;
-				override getAllProviderSessionTypes() { return []; }
-				override getQuickChatSessionTypes() { return []; }
-				override getSessionTypesForFolder() { return []; }
-				override isNewSessionTargetAvailable() { return false; }
-				override isQuickChatTargetAvailable() { return false; }
-				override discardAutomationSession() { }
-			}());
-			registration.defineInstance(ISessionsProvidersService, new class extends mock<ISessionsProvidersService>() {
-				override readonly onDidChangeProviders = Event.None;
-				override getProviders() { return []; }
-				override getProvider() { return undefined; }
-			}());
+			);
+			registration.defineInstance(
+				IWorkbenchLayoutService,
+				new (class extends mock<IWorkbenchLayoutService>() {
+					override readonly mainContainer = container;
+					override readonly activeContainer = container;
+					override readonly mainContainerDimension = { width, height: 800 };
+					override readonly onDidChangePartVisibility = Event.None;
+					override readonly onDidChangeWindowMaximized = Event.None;
+					override getContainer() {
+						return container;
+					}
+					override isVisible() {
+						return true;
+					}
+				})()
+			);
+			registration.defineInstance(
+				IQuickInputService,
+				new (class extends mock<IQuickInputService>() {
+					override readonly onShow = Event.None;
+					override readonly onHide = Event.None;
+				})()
+			);
+			registration.defineInstance(
+				IGitService,
+				new (class extends mock<IGitService>() {
+					override async openRepository() {
+						return undefined;
+					}
+				})()
+			);
+			registration.defineInstance(
+				ISessionsManagementService,
+				new (class extends mock<ISessionsManagementService>() {
+					override readonly automationSession = constObservable(undefined);
+					override readonly onDidChangeSessionTypes = Event.None;
+					override getAllProviderSessionTypes() {
+						return [];
+					}
+					override getQuickChatSessionTypes() {
+						return [];
+					}
+					override getSessionTypesForFolder() {
+						return [];
+					}
+					override isNewSessionTargetAvailable() {
+						return false;
+					}
+					override isQuickChatTargetAvailable() {
+						return false;
+					}
+					override discardAutomationSession() {}
+				})()
+			);
+			registration.defineInstance(
+				ISessionsProvidersService,
+				new (class extends mock<ISessionsProvidersService>() {
+					override readonly onDidChangeProviders = Event.None;
+					override getProviders() {
+						return [];
+					}
+					override getProvider() {
+						return undefined;
+					}
+				})()
+			);
 			registration.defineInstance(ISessionWorkspacesService, new TestSessionWorkspacesService());
-			registration.defineInstance(ISessionsRecentWorkspacesService, new class extends mock<ISessionsRecentWorkspacesService>() {
-				override readonly onDidChangeRecentWorkspaces = Event.None;
-				override readonly historyLoadState = constObservable('loaded' as const);
-				override getRecentWorkspaces() { return []; }
-				override watchWorkspaceFile(): IDisposable { return Disposable.None; }
-				override isNoWorkspaceChecked() { return false; }
-				override clearCheckedWorkspace() { }
-			}());
-			registration.defineInstance(IAgentHostFilterService, new class extends mock<IAgentHostFilterService>() {
-				override readonly onDidChange = Event.None;
-				override readonly onDidChangeDiscovering = Event.None;
-				override readonly hosts = [];
-				override readonly isDiscovering = false;
-				override async rediscover() { return false; }
-			}());
-		},
+			registration.defineInstance(
+				ISessionsRecentWorkspacesService,
+				new (class extends mock<ISessionsRecentWorkspacesService>() {
+					override readonly onDidChangeRecentWorkspaces = Event.None;
+					override readonly historyLoadState = constObservable('loaded' as const);
+					override getRecentWorkspaces() {
+						return [];
+					}
+					override watchWorkspaceFile(): IDisposable {
+						return Disposable.None;
+					}
+					override isNoWorkspaceChecked() {
+						return false;
+					}
+					override clearCheckedWorkspace() {}
+				})()
+			);
+			registration.defineInstance(
+				IAgentHostFilterService,
+				new (class extends mock<IAgentHostFilterService>() {
+					override readonly onDidChange = Event.None;
+					override readonly onDidChangeDiscovering = Event.None;
+					override readonly hosts = [];
+					override readonly isDiscovering = false;
+					override async rediscover() {
+						return false;
+					}
+				})()
+			);
+		}
 	});
 	stubSessionHosts(instantiationService, disposableStore);
 	const contextKeyService = instantiationService.get(IContextKeyService);
@@ -117,29 +174,44 @@ function renderAutomationForm({ container, disposableStore, theme }: ComponentFi
 		sessionTypeId: undefined,
 		isolationMode: undefined,
 		branch: undefined,
-		enabled: true,
+		enabled: true
 	};
 	const validation: IValidationState = {
 		nameError: undefined,
 		promptError: undefined,
 		folderError: undefined,
 		sessionTypeError: undefined,
-		branchError: undefined,
+		branchError: undefined
 	};
 	renderForm(
-		form, state, disposableStore, validation, () => { }, instantiationService, contextKeyService,
-		instantiationService.get(IContextViewService), instantiationService.get(IConfigurationService),
-		instantiationService.get(IWorkbenchLayoutService), instantiationService.get(ILogService),
-		instantiationService.get(ISessionsManagementService), instantiationService.get(IWorkspaceTrustRequestService),
-		'Review recent changes and summarize anything that needs attention.', undefined, undefined, constObservable([]),
+		form,
+		state,
+		disposableStore,
+		validation,
+		() => {},
+		instantiationService,
+		contextKeyService,
+		instantiationService.get(IContextViewService),
+		instantiationService.get(IConfigurationService),
+		instantiationService.get(IWorkbenchLayoutService),
+		instantiationService.get(ILogService),
+		instantiationService.get(ISessionsManagementService),
+		instantiationService.get(IWorkspaceTrustRequestService),
+		'Review recent changes and summarize anything that needs attention.',
+		undefined,
+		undefined,
+		constObservable([])
 	);
 	// Avoid shared chat's auto-margin/min-content sizing in the isolated form.
 	form.querySelector<HTMLElement>('.automation-form-prompt-host')!.style.width = '100%';
 }
 
-export default defineThemedFixtureGroup({ path: 'sessions/automations/dialog/' }, {
-	PresetNormal: defineComponentFixture({ render: context => renderAutomationForm(context, 'daily', 640) }),
-	CronNormal: defineComponentFixture({ render: context => renderAutomationForm(context, 'cron', 640) }),
-	PresetNarrow: defineComponentFixture({ render: context => renderAutomationForm(context, 'daily', 360) }),
-	CronNarrow: defineComponentFixture({ render: context => renderAutomationForm(context, 'cron', 360) }),
-});
+export default defineThemedFixtureGroup(
+	{ path: 'sessions/automations/dialog/' },
+	{
+		PresetNormal: defineComponentFixture({ render: context => renderAutomationForm(context, 'daily', 640) }),
+		CronNormal: defineComponentFixture({ render: context => renderAutomationForm(context, 'cron', 640) }),
+		PresetNarrow: defineComponentFixture({ render: context => renderAutomationForm(context, 'daily', 360) }),
+		CronNarrow: defineComponentFixture({ render: context => renderAutomationForm(context, 'cron', 360) })
+	}
+);

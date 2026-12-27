@@ -41,7 +41,6 @@ import { ISessionsManagementService } from '../../../common/sessionsManagement.j
 import { focusedSessionHostServiceOf, ITestShownChat } from '../sessionHostTestUtils.js';
 
 suite('EditorWindowAgentFeedbackService', () => {
-
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 
 	const sessionResource = URI.parse('test://session/1');
@@ -63,7 +62,9 @@ suite('EditorWindowAgentFeedbackService', () => {
 
 	function setEnabled(enabled: boolean): void {
 		configurationService.setUserConfiguration(EDITOR_WINDOW_AGENT_FEEDBACK_SETTING, enabled);
-		configurationService.onDidChangeConfigurationEmitter.fire(upcastPartial<IConfigurationChangeEvent>({ affectsConfiguration: key => key === EDITOR_WINDOW_AGENT_FEEDBACK_SETTING }));
+		configurationService.onDidChangeConfigurationEmitter.fire(
+			upcastPartial<IConfigurationChangeEvent>({ affectsConfiguration: key => key === EDITOR_WINDOW_AGENT_FEEDBACK_SETTING })
+		);
 	}
 
 	/** As AI features are enabled or disabled, which turns chat on or off. */
@@ -78,9 +79,17 @@ suite('EditorWindowAgentFeedbackService', () => {
 
 	setup(() => {
 		configurationService = new TestConfigurationService({ [EDITOR_WINDOW_AGENT_FEEDBACK_SETTING]: true });
-		changes = observableValue<readonly ISessionFileChange[]>('changes', [{ modifiedUri: changedFile, originalUri: changedOriginal, insertions: 1, deletions: 0 }]);
+		changes = observableValue<readonly ISessionFileChange[]>('changes', [
+			{ modifiedUri: changedFile, originalUri: changedOriginal, insertions: 1, deletions: 0 }
+		]);
 		const chat = upcastPartial<IChat>({ changes });
-		session = upcastPartial<ISession>({ resource: sessionResource, providerId: 'test', status: constObservable(SessionStatus.Completed), workspace: constObservable(undefined), mainChat: constObservable(chat) });
+		session = upcastPartial<ISession>({
+			resource: sessionResource,
+			providerId: 'test',
+			status: constObservable(SessionStatus.Completed),
+			workspace: constObservable(undefined),
+			mainChat: constObservable(chat)
+		});
 		shown = observableValue<ITestShownChat | undefined>('shown', { session, chat });
 		visibleEditorPanes = [];
 		onDidVisibleEditorsChange = store.add(new Emitter<IVisibleEditorsChangeEvent>());
@@ -97,25 +106,43 @@ suite('EditorWindowAgentFeedbackService', () => {
 
 		const instantiationService = store.add(new TestInstantiationService());
 		instantiationService.stub(IConfigurationService, configurationService);
-		instantiationService.stub(IContextKeyService, new class extends mock<IContextKeyService>() {
-			override onDidChangeContext = onDidChangeContext.event;
-			override contextMatchesRules(rules: ContextKeyExpression | undefined) { return rules === ChatContextKeys.enabled ? chatEnabled : false; }
-		});
+		instantiationService.stub(
+			IContextKeyService,
+			new (class extends mock<IContextKeyService>() {
+				override onDidChangeContext = onDidChangeContext.event;
+				override contextMatchesRules(rules: ContextKeyExpression | undefined) {
+					return rules === ChatContextKeys.enabled ? chatEnabled : false;
+				}
+			})()
+		);
 		instantiationService.stub(IWorkbenchEnvironmentService, upcastPartial<IWorkbenchEnvironmentService>({ remoteAuthority: undefined }));
 		instantiationService.stub(IUriIdentityService, upcastPartial<IUriIdentityService>({ extUri: extUriIgnorePathCase, asCanonicalUri: canonicalOf }));
-		instantiationService.stub(IChatEditingService, new class extends mock<IChatEditingService>() { });
-		instantiationService.stub(IEditorService, new class extends mock<IEditorService>() {
-			override onDidVisibleEditorsChange = onDidVisibleEditorsChange.event;
-			override get visibleEditorPanes() { return visibleEditorPanes; }
-		});
-		instantiationService.stub(ISessionsManagementService, new class extends mock<ISessionsManagementService>() {
-			override onDidDeleteSession = Event.None;
-			override onDidChangeSessions = Event.None;
-			override getSession(resource: URI) { return resource.toString() === sessionResource.toString() ? session : undefined; }
-		});
-		instantiationService.stub(ISessionsProvidersService, new class extends mock<ISessionsProvidersService>() {
-			override onDidChangeProviders = Event.None;
-		});
+		instantiationService.stub(IChatEditingService, new (class extends mock<IChatEditingService>() {})());
+		instantiationService.stub(
+			IEditorService,
+			new (class extends mock<IEditorService>() {
+				override onDidVisibleEditorsChange = onDidVisibleEditorsChange.event;
+				override get visibleEditorPanes() {
+					return visibleEditorPanes;
+				}
+			})()
+		);
+		instantiationService.stub(
+			ISessionsManagementService,
+			new (class extends mock<ISessionsManagementService>() {
+				override onDidDeleteSession = Event.None;
+				override onDidChangeSessions = Event.None;
+				override getSession(resource: URI) {
+					return resource.toString() === sessionResource.toString() ? session : undefined;
+				}
+			})()
+		);
+		instantiationService.stub(
+			ISessionsProvidersService,
+			new (class extends mock<ISessionsProvidersService>() {
+				override onDidChangeProviders = Event.None;
+			})()
+		);
 		instantiationService.stub(ISessionsService, upcastPartial<ISessionsService>({}));
 		instantiationService.stub(IFocusedSessionHostService, focusedSessionHostServiceOf(shown));
 
@@ -134,14 +161,20 @@ suite('EditorWindowAgentFeedbackService', () => {
 		const noChat = scopes();
 
 		const scope = sessionResource.toString();
-		assert.deepStrictEqual({ changedByChat, withFeedbackOnly, noChat }, {
-			changedByChat: { changed: scope, original: scope, other: undefined },
-			withFeedbackOnly: { changed: scope, original: undefined, other: undefined },
-			noChat: { changed: undefined, original: undefined, other: undefined },
-		});
+		assert.deepStrictEqual(
+			{ changedByChat, withFeedbackOnly, noChat },
+			{
+				changedByChat: { changed: scope, original: scope, other: undefined },
+				withFeedbackOnly: { changed: scope, original: undefined, other: undefined },
+				noChat: { changed: undefined, original: undefined, other: undefined }
+			}
+		);
 	});
 
-	for (const { name, setOn } of [{ name: 'the setting', setOn: (on: boolean) => setEnabled(on) }, { name: 'AI features', setOn: (on: boolean) => setChatEnabled(on) }]) {
+	for (const { name, setOn } of [
+		{ name: 'the setting', setOn: (on: boolean) => setEnabled(on) },
+		{ name: 'AI features', setOn: (on: boolean) => setChatEnabled(on) }
+	]) {
 		test(`turning ${name} off drops the feedback and its scope; turning it on again starts without feedback`, () => {
 			service.addFeedback(sessionResource, changedFile, new Range(1, 1, 1, 1), 'feedback');
 			const events: string[] = [];
@@ -153,11 +186,14 @@ suite('EditorWindowAgentFeedbackService', () => {
 			setOn(true);
 			const on = { scope: scopeOf(changedFile), feedback: service.getFeedback(sessionResource).length };
 
-			assert.deepStrictEqual({ events, off, on }, {
-				events: [`feedback ${sessionResource.toString()}: 0`, 'scope', 'scope'],
-				off: { scope: undefined, feedback: 0 },
-				on: { scope: sessionResource.toString(), feedback: 0 },
-			});
+			assert.deepStrictEqual(
+				{ events, off, on },
+				{
+					events: [`feedback ${sessionResource.toString()}: 0`, 'scope', 'scope'],
+					off: { scope: undefined, feedback: 0 },
+					on: { scope: sessionResource.toString(), feedback: 0 }
+				}
+			);
 		});
 	}
 
@@ -167,14 +203,27 @@ suite('EditorWindowAgentFeedbackService', () => {
 
 		changes.set([{ modifiedUri: changedFile, originalUri: changedOriginal, insertions: 5, deletions: 2 }], undefined);
 		const sameFiles = scopeChanges;
-		changes.set([{ modifiedUri: changedFile, originalUri: changedOriginal, insertions: 5, deletions: 2 }, { modifiedUri: otherFile, insertions: 1, deletions: 0 }], undefined);
+		changes.set(
+			[
+				{ modifiedUri: changedFile, originalUri: changedOriginal, insertions: 5, deletions: 2 },
+				{ modifiedUri: otherFile, insertions: 1, deletions: 0 }
+			],
+			undefined
+		);
 
-		assert.deepStrictEqual({ sameFiles, otherFile: scopeChanges, otherScope: scopeOf(otherFile) }, { sameFiles: 0, otherFile: 1, otherScope: sessionResource.toString() });
+		assert.deepStrictEqual(
+			{ sameFiles, otherFile: scopeChanges, otherScope: scopeOf(otherFile) },
+			{ sameFiles: 0, otherFile: 1, otherScope: sessionResource.toString() }
+		);
 	});
 
 	test('follows the session the window shows, also for a file open while it showed a draft, and matches files as the file system does', () => {
 		// The Chat view shows a draft while the file is open, then the chat that its first request became
-		const draft = upcastPartial<ISession>({ resource: URI.parse('test://session/untitled'), status: constObservable(SessionStatus.Untitled), workspace: constObservable(undefined) });
+		const draft = upcastPartial<ISession>({
+			resource: URI.parse('test://session/untitled'),
+			status: constObservable(SessionStatus.Untitled),
+			workspace: constObservable(undefined)
+		});
 		shown.set({ session: draft, chat: upcastPartial<IChat>({ changes: constObservable([]) }) }, undefined);
 		const openFile = URI.file('/Users/me/repo/README.md');
 		visibleEditorPanes = [upcastPartial<IVisibleEditorPane>({ input: upcastPartial<EditorInput>({ resource: openFile }) })];
@@ -187,7 +236,7 @@ suite('EditorWindowAgentFeedbackService', () => {
 		assert.deepStrictEqual({ whileDraft, afterRequest: scopeOf(openFile) }, { whileDraft: undefined, afterRequest: sessionResource.toString() });
 	});
 
-	test('names the file of feedback as the window\'s editor of it does, also when the session names it in another case', () => {
+	test(`names the file of feedback as the window's editor of it does, also when the session names it in another case`, () => {
 		// The window opened the file before the agent commented on it in the case of its session
 		const editorFile = URI.file('/Users/me/repo/README.md');
 		const events: string[] = [];
@@ -195,11 +244,14 @@ suite('EditorWindowAgentFeedbackService', () => {
 		canonicalOf(editorFile);
 		const added = service.addFeedback(sessionResource, URI.file('/users/me/repo/readme.md'), new Range(1, 1, 1, 1), 'by the agent');
 
-		assert.deepStrictEqual({ added: added.resourceUri.path, read: service.getFeedback(sessionResource).map(item => item.resourceUri.path), events }, {
-			added: '/Users/me/repo/README.md',
-			read: ['/Users/me/repo/README.md'],
-			events: ['/Users/me/repo/README.md'],
-		});
+		assert.deepStrictEqual(
+			{ added: added.resourceUri.path, read: service.getFeedback(sessionResource).map(item => item.resourceUri.path), events },
+			{
+				added: '/Users/me/repo/README.md',
+				read: ['/Users/me/repo/README.md'],
+				events: ['/Users/me/repo/README.md']
+			}
+		);
 	});
 
 	test('changes the scope as a file the chat did not change gets its first feedback and as it loses its last', () => {
@@ -218,7 +270,6 @@ suite('EditorWindowAgentFeedbackService', () => {
 });
 
 suite('EditorWindowAgentFeedbackShownChat', () => {
-
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 
 	const chatViewChat = URI.parse('agent-host-copilot:/chat-view');
@@ -248,7 +299,11 @@ suite('EditorWindowAgentFeedbackShownChat', () => {
 
 	function addWidget(chat: URI): ITestWidget {
 		const onDidChangeViewModel = store.add(new Emitter<IChatWidgetViewModelChangeEvent>());
-		const testWidget: ITestWidget = { chat, widget: upcastPartial<IChatWidget>({ onDidChangeViewModel: onDidChangeViewModel.event }), onDidChangeViewModel };
+		const testWidget: ITestWidget = {
+			chat,
+			widget: upcastPartial<IChatWidget>({ onDidChangeViewModel: onDidChangeViewModel.event }),
+			onDidChangeViewModel
+		};
 		widgets.push(testWidget);
 		onDidAddWidget.fire(testWidget.widget);
 		return testWidget;
@@ -275,7 +330,10 @@ suite('EditorWindowAgentFeedbackShownChat', () => {
 	}
 
 	setup(() => {
-		shownSession = observableValue<IChatViewHostShownSession | undefined>('shownSession', { resource: LocalChatSessionUri.forSession('local'), reason: 'restore' });
+		shownSession = observableValue<IChatViewHostShownSession | undefined>('shownSession', {
+			resource: LocalChatSessionUri.forSession('local'),
+			reason: 'restore'
+		});
 		onDidChangeFocusedSession = store.add(new Emitter<void>());
 		onDidAddWidget = store.add(new Emitter<IChatWidget>());
 		onDidRemoveWidget = store.add(new Emitter<IChatWidget>());
@@ -288,26 +346,48 @@ suite('EditorWindowAgentFeedbackShownChat', () => {
 		store.add(autorun(reader => shownChatService.shown.read(reader)));
 
 		instantiationService = store.add(new TestInstantiationService());
-		instantiationService.stub(IAgentsViewProvidersService, upcastPartial<IAgentsViewProvidersService>({ acquire: () => { steps.push('acquire'); return toDisposable(() => steps.push('release')); } }));
+		instantiationService.stub(
+			IAgentsViewProvidersService,
+			upcastPartial<IAgentsViewProvidersService>({
+				acquire: () => {
+					steps.push('acquire');
+					return toDisposable(() => steps.push('release'));
+				}
+			})
+		);
 		instantiationService.stub(IEditorWindowShownChatService, shownChatService);
-		instantiationService.stub(ISessionsManagementService, new class extends mock<ISessionsManagementService>() {
-			override onDidChangeSession = Event.None;
-			override getSessionForChatResource(resource: URI, reader?: IReader) {
-				return LocalChatSessionUri.isLocalSession(resource) || unloadedChats.read(reader).some(chat => isEqual(chat, resource)) ? undefined : chatOf(resource);
-			}
-		});
-		instantiationService.stub(IChatWidgetService, new class extends mock<IChatWidgetService>() {
-			override onDidChangeFocusedSession = onDidChangeFocusedSession.event;
-			override onDidAddWidget = onDidAddWidget.event;
-			override onDidRemoveWidget = onDidRemoveWidget.event;
-			override get lastFocusedWidget() { return lastFocused && upcastPartial<IChatWidget>({ viewModel: upcastPartial<IChatViewModel>({ sessionResource: lastFocused }) }); }
-			override getAllWidgets() { return widgets.map(testWidget => testWidget.widget); }
-			override getWidgetBySessionResource(resource: URI) { return widgets.find(testWidget => isEqual(testWidget.chat, resource))?.widget; }
-		});
+		instantiationService.stub(
+			ISessionsManagementService,
+			new (class extends mock<ISessionsManagementService>() {
+				override onDidChangeSession = Event.None;
+				override getSessionForChatResource(resource: URI, reader?: IReader) {
+					return LocalChatSessionUri.isLocalSession(resource) || unloadedChats.read(reader).some(chat => isEqual(chat, resource))
+						? undefined
+						: chatOf(resource);
+				}
+			})()
+		);
+		instantiationService.stub(
+			IChatWidgetService,
+			new (class extends mock<IChatWidgetService>() {
+				override onDidChangeFocusedSession = onDidChangeFocusedSession.event;
+				override onDidAddWidget = onDidAddWidget.event;
+				override onDidRemoveWidget = onDidRemoveWidget.event;
+				override get lastFocusedWidget() {
+					return lastFocused && upcastPartial<IChatWidget>({ viewModel: upcastPartial<IChatViewModel>({ sessionResource: lastFocused }) });
+				}
+				override getAllWidgets() {
+					return widgets.map(testWidget => testWidget.widget);
+				}
+				override getWidgetBySessionResource(resource: URI) {
+					return widgets.find(testWidget => isEqual(testWidget.chat, resource))?.widget;
+				}
+			})()
+		);
 		instantiationService.stub(IChatViewHostService, upcastPartial<IChatViewHostService>({ shownSession }));
 	});
 
-	test('shows the chat of a session focused last, also while a chat of no session is focused, else the Chat view\'s, below the chats that features show; holds the providers only while a chat of a session can show', () => {
+	test(`shows the chat of a session focused last, also while a chat of no session is focused, else the Chat view's, below the chats that features show; holds the providers only while a chat of a session can show`, () => {
 		const chatEditor = addWidget(chatEditorChat);
 		addWidget(inlineChat);
 
@@ -336,11 +416,11 @@ suite('EditorWindowAgentFeedbackShownChat', () => {
 			'chat editor closed: /chat-view',
 			'chat part shows a chat: /chat-part',
 			'release',
-			'disposed: none',
+			'disposed: none'
 		]);
 	});
 
-	test('shows the Chat view\'s chat as the chat of a session focused last leaves its widget or its session, while a chat of no session is focused', () => {
+	test(`shows the Chat view's chat as the chat of a session focused last leaves its widget or its session, while a chat of no session is focused`, () => {
 		const otherEditorChat = URI.parse('agent-host-copilot:/other-editor');
 		shownSession.set({ resource: chatViewChat, reason: 'open' }, undefined);
 		const chatEditor = addWidget(chatEditorChat);
@@ -358,18 +438,18 @@ suite('EditorWindowAgentFeedbackShownChat', () => {
 		shown('inline chat focused');
 		// Such as when its session is deleted, while its editor stays open
 		unloadedChats.set([otherEditorChat], undefined);
-		shown('other chat editor\'s chat leaves its session');
+		shown(`other chat editor's chat leaves its session`);
 
 		assert.deepStrictEqual(steps, [
 			'acquire',
 			'inline chat focused: /chat-editor',
 			'chat editor shows a new chat: /chat-view',
 			'inline chat focused: /other-editor',
-			'other chat editor\'s chat leaves its session: /chat-view',
+			`other chat editor's chat leaves its session: /chat-view`
 		]);
 	});
 
-	test('shows a restored chat as its session loads it, the Chat view\'s and the one focused last', () => {
+	test(`shows a restored chat as its session loads it, the Chat view's and the one focused last`, () => {
 		unloadedChats.set([chatViewChat, chatEditorChat], undefined);
 		shownSession.set({ resource: chatViewChat, reason: 'restore' }, undefined);
 		addWidget(chatEditorChat);
@@ -388,7 +468,7 @@ suite('EditorWindowAgentFeedbackShownChat', () => {
 			'restored chat in the Chat view: none',
 			'its session loads it: /chat-view',
 			'restored chat editor focused: /chat-view',
-			'its session loads it: /chat-editor',
+			'its session loads it: /chat-editor'
 		]);
 	});
 });

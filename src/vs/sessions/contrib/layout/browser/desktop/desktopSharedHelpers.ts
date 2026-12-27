@@ -57,7 +57,7 @@ export function isChangesEditorInput(editor: EditorInput, sessionChangesService:
 export const enum FilesDetailsState {
 	Unavailable,
 	Available,
-	Active,
+	Active
 }
 
 /** Classifies whether Files details apply to `editor` for the active session workspace. */
@@ -73,18 +73,18 @@ export function getFilesDetailsState(editor: EditorInput, workspace: ISessionWor
 	if (matchingSchemeFolders.length === 0) {
 		return FilesDetailsState.Unavailable;
 	}
-	return matchingSchemeFolders.some(folder => isEqualOrParent(resource, folder.workingDirectory))
-		? FilesDetailsState.Active
-		: FilesDetailsState.Available;
+	return matchingSchemeFolders.some(folder => isEqualOrParent(resource, folder.workingDirectory)) ? FilesDetailsState.Active : FilesDetailsState.Available;
 }
 
 /** Files remain useful alongside built-in Markdown webviews in floating presentation. */
 export function getFloatingMarkdownDetailsState(editor: EditorInput, workspace: ISessionWorkspace): FilesDetailsState | undefined {
-	if (!(editor instanceof WebviewInput)
-		|| (editor.viewType !== 'vscode.markdown.editor'
-			&& editor.viewType !== 'vscode.markdown.preview.editor'
-			&& editor.viewType !== 'mainThreadWebview-markdown.preview'
-			&& editor.providerId !== 'markdown.preview')) {
+	if (
+		!(editor instanceof WebviewInput) ||
+		(editor.viewType !== 'vscode.markdown.editor' &&
+			editor.viewType !== 'vscode.markdown.preview.editor' &&
+			editor.viewType !== 'mainThreadWebview-markdown.preview' &&
+			editor.providerId !== 'markdown.preview')
+	) {
 		return undefined;
 	}
 	return editor instanceof CustomEditorInput ? getFilesDetailsState(editor, workspace) : FilesDetailsState.Active;
@@ -92,13 +92,15 @@ export function getFloatingMarkdownDetailsState(editor: EditorInput, workspace: 
 
 /** Whether `editor` owns its full presentation and must hide the docked Details panel. */
 export function isEditorWithoutDockedDetails(editor: EditorInput): boolean {
-	return editor instanceof BrowserEditorInput
-		|| editor instanceof CanvasInput
-		|| editor instanceof WindowCanvasInput
-		|| (editor instanceof CustomEditorInput && editor.resource?.scheme !== Schemas.untitled)
-		|| (editor instanceof WebviewInput
-			&& (editor.viewType === PULL_REQUEST_OVERVIEW_VIEW_TYPE
-				|| editor.providerId === PULL_REQUEST_OVERVIEW_VIEW_TYPE
-				|| editor.viewType === ISSUE_OVERVIEW_VIEW_TYPE
-				|| editor.providerId === ISSUE_OVERVIEW_VIEW_TYPE));
+	return (
+		editor instanceof BrowserEditorInput ||
+		editor instanceof CanvasInput ||
+		editor instanceof WindowCanvasInput ||
+		(editor instanceof CustomEditorInput && editor.resource?.scheme !== Schemas.untitled) ||
+		(editor instanceof WebviewInput &&
+			(editor.viewType === PULL_REQUEST_OVERVIEW_VIEW_TYPE ||
+				editor.providerId === PULL_REQUEST_OVERVIEW_VIEW_TYPE ||
+				editor.viewType === ISSUE_OVERVIEW_VIEW_TYPE ||
+				editor.providerId === ISSUE_OVERVIEW_VIEW_TYPE))
+	);
 }

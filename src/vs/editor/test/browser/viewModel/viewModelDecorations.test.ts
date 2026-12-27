@@ -24,7 +24,6 @@ import { testViewModel, testViewModelOfModel } from './testViewModel.js';
 import { InlineDecoration, InlineDecorationType } from '../../../common/viewModel/inlineDecorations.js';
 
 suite('ViewModelDecorations', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	teardown(() => {
@@ -32,9 +31,7 @@ suite('ViewModelDecorations', () => {
 	});
 
 	test('getDecorationsViewportData', () => {
-		const text = [
-			'hello world, this is a buffer that will be wrapped'
-		];
+		const text = ['hello world, this is a buffer that will be wrapped'];
 		const opts: IEditorOptions = {
 			wordWrap: 'wordWrapColumn',
 			wordWrapColumn: 13
@@ -46,7 +43,7 @@ suite('ViewModelDecorations', () => {
 			assert.strictEqual(viewModel.getLineContent(4), 'will be ');
 			assert.strictEqual(viewModel.getLineContent(5), 'wrapped');
 
-			model.changeDecorations((accessor) => {
+			model.changeDecorations(accessor => {
 				const createOpts = (id: string) => {
 					return {
 						description: 'test',
@@ -95,11 +92,12 @@ suite('ViewModelDecorations', () => {
 				accessor.addDecoration(new Range(1, 40, 1, 51), createOpts('dec15'));
 			});
 
-			const actualDecorations = viewModel.getDecorationsInViewport(
-				new Range(2, viewModel.getLineMinColumn(2), 3, viewModel.getLineMaxColumn(3))
-			).map((dec) => {
-				return dec.options.className;
-			}).filter(Boolean);
+			const actualDecorations = viewModel
+				.getDecorationsInViewport(new Range(2, viewModel.getLineMinColumn(2), 3, viewModel.getLineMaxColumn(3)))
+				.map(dec => {
+					return dec.options.className;
+				})
+				.filter(Boolean);
 
 			assert.deepStrictEqual(actualDecorations, [
 				'dec1',
@@ -115,7 +113,7 @@ suite('ViewModelDecorations', () => {
 				'dec11',
 				'dec12',
 				'dec13',
-				'dec14',
+				'dec14'
 			]);
 
 			const inlineDecorations1 = viewModel.getViewportViewLineRenderingData(
@@ -136,7 +134,7 @@ suite('ViewModelDecorations', () => {
 				new InlineDecoration(new Range(1, 2, 3, 13), 'i-dec4', InlineDecorationType.Regular),
 				new InlineDecoration(new Range(1, 2, 1, 2), 'b-dec4', InlineDecorationType.Before),
 				new InlineDecoration(new Range(1, 2, 5, 8), 'i-dec5', InlineDecorationType.Regular),
-				new InlineDecoration(new Range(1, 2, 1, 2), 'b-dec5', InlineDecorationType.Before),
+				new InlineDecoration(new Range(1, 2, 1, 2), 'b-dec5', InlineDecorationType.Before)
 			]);
 
 			const inlineDecorations2 = viewModel.getViewportViewLineRenderingData(
@@ -166,7 +164,7 @@ suite('ViewModelDecorations', () => {
 				new InlineDecoration(new Range(2, 3, 3, 13), 'i-dec11', InlineDecorationType.Regular),
 				new InlineDecoration(new Range(2, 3, 2, 3), 'b-dec11', InlineDecorationType.Before),
 				new InlineDecoration(new Range(2, 3, 5, 8), 'i-dec12', InlineDecorationType.Regular),
-				new InlineDecoration(new Range(2, 3, 2, 3), 'b-dec12', InlineDecorationType.Before),
+				new InlineDecoration(new Range(2, 3, 2, 3), 'b-dec12', InlineDecorationType.Before)
 			]);
 
 			const inlineDecorations3 = viewModel.getViewportViewLineRenderingData(
@@ -184,15 +182,13 @@ suite('ViewModelDecorations', () => {
 				new InlineDecoration(new Range(2, 1, 5, 8), 'i-dec9', InlineDecorationType.Regular),
 				new InlineDecoration(new Range(2, 3, 3, 13), 'i-dec11', InlineDecorationType.Regular),
 				new InlineDecoration(new Range(3, 13, 3, 13), 'a-dec11', InlineDecorationType.After),
-				new InlineDecoration(new Range(2, 3, 5, 8), 'i-dec12', InlineDecorationType.Regular),
+				new InlineDecoration(new Range(2, 3, 5, 8), 'i-dec12', InlineDecorationType.Regular)
 			]);
 		});
 	});
 
 	test('issue #17208: Problem scrolling in 1.8.0', () => {
-		const text = [
-			'hello world, this is a buffer that will be wrapped'
-		];
+		const text = ['hello world, this is a buffer that will be wrapped'];
 		const opts: IEditorOptions = {
 			wordWrap: 'wordWrapColumn',
 			wordWrapColumn: 13
@@ -204,19 +200,16 @@ suite('ViewModelDecorations', () => {
 			assert.strictEqual(viewModel.getLineContent(4), 'will be ');
 			assert.strictEqual(viewModel.getLineContent(5), 'wrapped');
 
-			model.changeDecorations((accessor) => {
-				accessor.addDecoration(
-					new Range(1, 50, 1, 51),
-					{
-						description: 'test',
-						beforeContentClassName: 'dec1'
-					}
-				);
+			model.changeDecorations(accessor => {
+				accessor.addDecoration(new Range(1, 50, 1, 51), {
+					description: 'test',
+					beforeContentClassName: 'dec1'
+				});
 			});
 
-			const decorations = viewModel.getDecorationsInViewport(
-				new Range(2, viewModel.getLineMinColumn(2), 3, viewModel.getLineMaxColumn(3))
-			).filter(x => Boolean(x.options.beforeContentClassName));
+			const decorations = viewModel
+				.getDecorationsInViewport(new Range(2, viewModel.getLineMinColumn(2), 3, viewModel.getLineMaxColumn(3)))
+				.filter(x => Boolean(x.options.beforeContentClassName));
 			assert.deepStrictEqual(decorations, []);
 
 			const inlineDecorations1 = viewModel.getViewportViewLineRenderingData(
@@ -234,26 +227,17 @@ suite('ViewModelDecorations', () => {
 	});
 
 	test('issue #37401: Allow both before and after decorations on empty line', () => {
-		const text = [
-			''
-		];
+		const text = [''];
 		testViewModel(text, {}, (viewModel, model) => {
-
-			model.changeDecorations((accessor) => {
-				accessor.addDecoration(
-					new Range(1, 1, 1, 1),
-					{
-						description: 'test',
-						beforeContentClassName: 'before1',
-						afterContentClassName: 'after1'
-					}
-				);
+			model.changeDecorations(accessor => {
+				accessor.addDecoration(new Range(1, 1, 1, 1), {
+					description: 'test',
+					beforeContentClassName: 'before1',
+					afterContentClassName: 'after1'
+				});
 			});
 
-			const inlineDecorations = viewModel.getViewportViewLineRenderingData(
-				new Range(1, 1, 1, 1),
-				1
-			).inlineDecorations;
+			const inlineDecorations = viewModel.getViewportViewLineRenderingData(new Range(1, 1, 1, 1), 1).inlineDecorations;
 			assert.deepStrictEqual(inlineDecorations, [
 				new InlineDecoration(new Range(1, 1, 1, 1), 'before1', InlineDecorationType.Before),
 				new InlineDecoration(new Range(1, 1, 1, 1), 'after1', InlineDecorationType.After)
@@ -267,7 +251,9 @@ suite('ViewModelDecorations', () => {
 			const getDecorationsInRange = sinon.spy(model, 'getDecorationsInRange');
 			const readRangesForViewport = (startLineNumber: number, endLineNumber: number) => {
 				getDecorationsInRange.resetHistory();
-				viewModel.getDecorationsInViewport(new Range(startLineNumber, viewModel.getLineMinColumn(startLineNumber), endLineNumber, viewModel.getLineMaxColumn(endLineNumber)));
+				viewModel.getDecorationsInViewport(
+					new Range(startLineNumber, viewModel.getLineMinColumn(startLineNumber), endLineNumber, viewModel.getLineMaxColumn(endLineNumber))
+				);
 				return getDecorationsInRange.getCalls().map(call => Range.lift(call.args[0]).toString());
 			};
 
@@ -276,15 +262,10 @@ suite('ViewModelDecorations', () => {
 				readRangesForViewport(2, 11),
 				readRangesForViewport(5, 14),
 				readRangesForViewport(12, 21),
-				readRangesForViewport(13, 22),
+				readRangesForViewport(13, 22)
 			];
 			model.applyEdits([{ range: new Range(15, 1, 15, 1), text: 'x' }]);
-			readRanges.push(
-				readRangesForViewport(13, 22),
-				readRangesForViewport(14, 23),
-				readRangesForViewport(60, 69),
-				readRangesForViewport(61, 70),
-			);
+			readRanges.push(readRangesForViewport(13, 22), readRangesForViewport(14, 23), readRangesForViewport(60, 69), readRangesForViewport(61, 70));
 
 			assert.deepStrictEqual(readRanges, [
 				['[1,1 -> 10,8]'],
@@ -295,7 +276,7 @@ suite('ViewModelDecorations', () => {
 				['[13,1 -> 22,8]'],
 				['[4,1 -> 33,8]'],
 				['[60,1 -> 69,8]'],
-				['[51,1 -> 80,8]'],
+				['[51,1 -> 80,8]']
 			]);
 		});
 	});
@@ -303,7 +284,8 @@ suite('ViewModelDecorations', () => {
 	test('a viewport read while an edit is being reported is not answered from decorations read before the edit', () => {
 		const text = Array.from({ length: 100 }, (_, i) => `line ${i + 1}`);
 		testViewModel(text, {}, (viewModel, model) => {
-			const viewport = (startLineNumber: number, endLineNumber: number) => new Range(startLineNumber, viewModel.getLineMinColumn(startLineNumber), endLineNumber, viewModel.getLineMaxColumn(endLineNumber));
+			const viewport = (startLineNumber: number, endLineNumber: number) =>
+				new Range(startLineNumber, viewModel.getLineMinColumn(startLineNumber), endLineNumber, viewModel.getLineMaxColumn(endLineNumber));
 			model.deltaDecorations([], [{ range: new Range(25, 1, 25, 5), options: { description: 'test', className: 'moved' } }]);
 			viewModel.getDecorationsInViewport(viewport(1, 10));
 			viewModel.getDecorationsInViewport(viewport(2, 11));
@@ -338,115 +320,151 @@ function assertViewportDecorationsWhileScrolling(store: DisposableStore, seed: n
 	const instantiationService = createModelServices(store);
 	const languageService = instantiationService.get(ILanguageService);
 	store.add(languageService.registerLanguage({ id: languageId }));
-	store.add(instantiationService.get(ILanguageConfigurationService).register(languageId, { brackets: [['{', '}'], ['(', ')']] }));
+	store.add(
+		instantiationService.get(ILanguageConfigurationService).register(languageId, {
+			brackets: [
+				['{', '}'],
+				['(', ')']
+			]
+		})
+	);
 	// A tokenizer only to get the store through which tokenizers report font tokens.
 	let backgroundTokenizationStore: IBackgroundTokenizationStore | undefined;
 	const encodedLanguageId = languageService.languageIdCodec.encodeLanguageId(languageId);
-	store.add(TokenizationRegistry.register(languageId, {
-		getInitialState: () => NullState,
-		tokenize: (_line, _hasEOL, state) => nullTokenize(languageId, state),
-		tokenizeEncoded: (_line, _hasEOL, state) => nullTokenizeEncoded(encodedLanguageId, state),
-		createBackgroundTokenizer: (_textModel, tokenizationStore) => {
-			backgroundTokenizationStore = tokenizationStore;
-			return { dispose: () => { }, requestTokens: () => { } };
-		},
-	}));
+	store.add(
+		TokenizationRegistry.register(languageId, {
+			getInitialState: () => NullState,
+			tokenize: (_line, _hasEOL, state) => nullTokenize(languageId, state),
+			tokenizeEncoded: (_line, _hasEOL, state) => nullTokenizeEncoded(encodedLanguageId, state),
+			createBackgroundTokenizer: (_textModel, tokenizationStore) => {
+				backgroundTokenizationStore = tokenizationStore;
+				return { dispose: () => {}, requestTokens: () => {} };
+			}
+		})
+	);
 	const text = rng.nextMultiLineString(rng.nextIntRange(10, 60), new OffsetRange(0, 30), rng.stringGenerator('ab  {}()'));
 	const model = store.add(instantiateTextModel(instantiationService, text, languageId));
 	const options: IEditorOptions = rng.nextIntRange(0, 3) === 0 ? {} : { wordWrap: 'wordWrapColumn', wordWrapColumn: rng.nextIntRange(4, 20) };
 
-	testViewModelOfModel(model, options, viewModel => testViewModelOfModel(model, options, (referenceViewModel, _model, referenceConfiguration) => {
-		// What the view reads for a viewport: its decorations and the rendering data of its lines. Each view model has
-		// its own tracked ranges (for its cursors and its viewport), which render nothing, so they're left out.
-		const readViewport = (fromViewModel: ViewModel, viewport: Range) => ({
-			decorations: fromViewModel.getDecorationsInViewport(viewport).filter(decoration => !decoration.options.description.startsWith('tracked-range')),
-			lines: Array.from({ length: viewport.endLineNumber - viewport.startLineNumber + 1 }, (_, i) => fromViewModel.getViewportViewLineRenderingData(viewport, viewport.startLineNumber + i)),
-		});
-		const readExactlyViewport = (viewport: Range) => {
-			// Changing how validation decorations render (to the same effect) makes the reference view model forget
-			// the decorations it read, so that it reads those of exactly this viewport.
-			referenceConfiguration.updateOptions({ renderValidationDecorations: 'on' });
-			referenceConfiguration.updateOptions({ renderValidationDecorations: 'editable' });
-			return readViewport(referenceViewModel, viewport);
-		};
+	testViewModelOfModel(model, options, viewModel =>
+		testViewModelOfModel(model, options, (referenceViewModel, _model, referenceConfiguration) => {
+			// What the view reads for a viewport: its decorations and the rendering data of its lines. Each view model has
+			// its own tracked ranges (for its cursors and its viewport), which render nothing, so they're left out.
+			const readViewport = (fromViewModel: ViewModel, viewport: Range) => ({
+				decorations: fromViewModel.getDecorationsInViewport(viewport).filter(decoration => !decoration.options.description.startsWith('tracked-range')),
+				lines: Array.from({ length: viewport.endLineNumber - viewport.startLineNumber + 1 }, (_, i) =>
+					fromViewModel.getViewportViewLineRenderingData(viewport, viewport.startLineNumber + i)
+				)
+			});
+			const readExactlyViewport = (viewport: Range) => {
+				// Changing how validation decorations render (to the same effect) makes the reference view model forget
+				// the decorations it read, so that it reads those of exactly this viewport.
+				referenceConfiguration.updateOptions({ renderValidationDecorations: 'on' });
+				referenceConfiguration.updateOptions({ renderValidationDecorations: 'editable' });
+				return readViewport(referenceViewModel, viewport);
+			};
 
-		const randomPosition = () => {
-			const lineNumber = rng.nextIntRange(1, model.getLineCount() + 1);
-			return new Position(lineNumber, rng.nextIntRange(1, model.getLineMaxColumn(lineNumber) + 1));
-		};
-		const randomRange = () => {
-			const start = randomPosition();
-			switch (rng.nextIntRange(0, 4)) {
-				case 0: return Range.fromPositions(start);
-				case 1: return new Range(start.lineNumber, 1, Math.min(model.getLineCount(), start.lineNumber + rng.nextIntRange(1, 4)), 1);
-				default: return Range.fromPositions(start, randomPosition());
-			}
-		};
-		let decorationCount = 0;
-		const randomDecoration = (): IModelDeltaDecoration => {
-			const name = `d${decorationCount++}`;
-			const range = randomRange();
-			switch (rng.nextIntRange(0, 7)) {
-				case 0: return { range, options: { description: 'test', className: name } };
-				case 1: return { range, options: { description: 'test', inlineClassName: name } };
-				case 2: return { range, options: { description: 'test', beforeContentClassName: name, afterContentClassName: name } };
-				case 3: return { range, options: { description: 'test', isWholeLine: true, inlineClassName: name } };
-				case 4: return { range, options: { description: 'test', inlineClassName: name, affectsFont: true } };
-				case 5: return { range, options: { description: 'test', after: { content: 'xy', inlineClassName: name } } };
-				default: return { range, options: { description: 'test', glyphMarginClassName: name } };
-			}
-		};
-		const decorationIds = model.deltaDecorations([], Array.from({ length: rng.nextIntRange(0, 30) }, randomDecoration));
-
-		const viewportLineCount = rng.nextIntRange(2, 12);
-		let viewportStartLineNumber = 1;
-		for (let step = 0; step < 50; step++) {
-			switch (rng.nextIntRange(0, 11)) {
-				case 0:
-					model.applyEdits([{ range: randomRange(), text: rng.nextString(rng.nextIntRange(0, 4), rng.stringGenerator('a {}()\n')) }]);
-					break;
-				case 1:
-					if (decorationIds.length > 0 && rng.nextIntRange(0, 2) === 0) {
-						model.deltaDecorations(decorationIds.splice(rng.nextIntRange(0, decorationIds.length), 1), []);
-					} else {
-						decorationIds.push(...model.deltaDecorations([], [randomDecoration()]));
-					}
-					break;
-				case 2: {
-					const startLineNumber = rng.nextIntRange(1, model.getLineCount() + 1);
-					const hiddenAreas = rng.nextIntRange(0, 2) === 0 ? [] : [new Range(startLineNumber, 1, Math.min(model.getLineCount(), startLineNumber + rng.nextIntRange(0, 5)), 1)];
-					viewModel.setHiddenAreas(hiddenAreas);
-					referenceViewModel.setHiddenAreas(hiddenAreas);
-					break;
+			const randomPosition = () => {
+				const lineNumber = rng.nextIntRange(1, model.getLineCount() + 1);
+				return new Position(lineNumber, rng.nextIntRange(1, model.getLineMaxColumn(lineNumber) + 1));
+			};
+			const randomRange = () => {
+				const start = randomPosition();
+				switch (rng.nextIntRange(0, 4)) {
+					case 0:
+						return Range.fromPositions(start);
+					case 1:
+						return new Range(start.lineNumber, 1, Math.min(model.getLineCount(), start.lineNumber + rng.nextIntRange(1, 4)), 1);
+					default:
+						return Range.fromPositions(start, randomPosition());
 				}
-				case 3: {
-					// A font token, sometimes up to the start of the next line (as typing Enter at its end leaves it).
-					const lineNumber = rng.nextIntRange(1, model.getLineCount() + 1);
-					const lineStart = model.getOffsetAt(new Position(lineNumber, 1));
-					const lineEnd = model.getOffsetAt(new Position(lineNumber, model.getLineMaxColumn(lineNumber)));
-					const start = rng.nextIntRange(lineStart, lineEnd + 1);
-					const toNextLine = (lineNumber < model.getLineCount() && (start === lineEnd || rng.nextIntRange(0, 2) === 0));
-					if (toNextLine || start < lineEnd) {
-						const end = toNextLine ? model.getOffsetAt(new Position(lineNumber + 1, 1)) : rng.nextIntRange(start + 1, lineEnd + 1);
-						const annotation = rng.nextIntRange(0, 4) === 0 ? undefined : rng.nextIntRange(0, 2) === 0 ? { fontSizeMultiplier: 1.5 } : { lineHeightMultiplier: 1.5 };
-						backgroundTokenizationStore!.setFontInfo(AnnotationsUpdate.create([{ range: new OffsetRange(start, end), annotation }]));
-					}
-					break;
+			};
+			let decorationCount = 0;
+			const randomDecoration = (): IModelDeltaDecoration => {
+				const name = `d${decorationCount++}`;
+				const range = randomRange();
+				switch (rng.nextIntRange(0, 7)) {
+					case 0:
+						return { range, options: { description: 'test', className: name } };
+					case 1:
+						return { range, options: { description: 'test', inlineClassName: name } };
+					case 2:
+						return { range, options: { description: 'test', beforeContentClassName: name, afterContentClassName: name } };
+					case 3:
+						return { range, options: { description: 'test', isWholeLine: true, inlineClassName: name } };
+					case 4:
+						return { range, options: { description: 'test', inlineClassName: name, affectsFont: true } };
+					case 5:
+						return { range, options: { description: 'test', after: { content: 'xy', inlineClassName: name } } };
+					default:
+						return { range, options: { description: 'test', glyphMarginClassName: name } };
 				}
-				case 4:
-					viewportStartLineNumber = rng.nextIntRange(1, viewModel.getLineCount() + 1);
-					break;
-				default:
-					viewportStartLineNumber += rng.nextIntRange(-3, 4);
-					break;
-			}
+			};
+			const decorationIds = model.deltaDecorations([], Array.from({ length: rng.nextIntRange(0, 30) }, randomDecoration));
 
-			const lineCount = viewModel.getLineCount();
-			viewportStartLineNumber = Math.max(1, Math.min(viewportStartLineNumber, lineCount - viewportLineCount + 1));
-			const viewportEndLineNumber = Math.min(lineCount, viewportStartLineNumber + viewportLineCount - 1);
-			const viewport = new Range(viewportStartLineNumber, viewModel.getLineMinColumn(viewportStartLineNumber), viewportEndLineNumber, viewModel.getLineMaxColumn(viewportEndLineNumber));
-			const actual = readViewport(viewModel, viewport);
-			assert.deepStrictEqual(actual, readExactlyViewport(viewport), `seed ${seed}, step ${step}, viewport ${viewport}`);
-		}
-	}));
+			const viewportLineCount = rng.nextIntRange(2, 12);
+			let viewportStartLineNumber = 1;
+			for (let step = 0; step < 50; step++) {
+				switch (rng.nextIntRange(0, 11)) {
+					case 0:
+						model.applyEdits([{ range: randomRange(), text: rng.nextString(rng.nextIntRange(0, 4), rng.stringGenerator('a {}()\n')) }]);
+						break;
+					case 1:
+						if (decorationIds.length > 0 && rng.nextIntRange(0, 2) === 0) {
+							model.deltaDecorations(decorationIds.splice(rng.nextIntRange(0, decorationIds.length), 1), []);
+						} else {
+							decorationIds.push(...model.deltaDecorations([], [randomDecoration()]));
+						}
+						break;
+					case 2: {
+						const startLineNumber = rng.nextIntRange(1, model.getLineCount() + 1);
+						const hiddenAreas =
+							rng.nextIntRange(0, 2) === 0
+								? []
+								: [new Range(startLineNumber, 1, Math.min(model.getLineCount(), startLineNumber + rng.nextIntRange(0, 5)), 1)];
+						viewModel.setHiddenAreas(hiddenAreas);
+						referenceViewModel.setHiddenAreas(hiddenAreas);
+						break;
+					}
+					case 3: {
+						// A font token, sometimes up to the start of the next line (as typing Enter at its end leaves it).
+						const lineNumber = rng.nextIntRange(1, model.getLineCount() + 1);
+						const lineStart = model.getOffsetAt(new Position(lineNumber, 1));
+						const lineEnd = model.getOffsetAt(new Position(lineNumber, model.getLineMaxColumn(lineNumber)));
+						const start = rng.nextIntRange(lineStart, lineEnd + 1);
+						const toNextLine = lineNumber < model.getLineCount() && (start === lineEnd || rng.nextIntRange(0, 2) === 0);
+						if (toNextLine || start < lineEnd) {
+							const end = toNextLine ? model.getOffsetAt(new Position(lineNumber + 1, 1)) : rng.nextIntRange(start + 1, lineEnd + 1);
+							const annotation =
+								rng.nextIntRange(0, 4) === 0
+									? undefined
+									: rng.nextIntRange(0, 2) === 0
+										? { fontSizeMultiplier: 1.5 }
+										: { lineHeightMultiplier: 1.5 };
+							backgroundTokenizationStore!.setFontInfo(AnnotationsUpdate.create([{ range: new OffsetRange(start, end), annotation }]));
+						}
+						break;
+					}
+					case 4:
+						viewportStartLineNumber = rng.nextIntRange(1, viewModel.getLineCount() + 1);
+						break;
+					default:
+						viewportStartLineNumber += rng.nextIntRange(-3, 4);
+						break;
+				}
+
+				const lineCount = viewModel.getLineCount();
+				viewportStartLineNumber = Math.max(1, Math.min(viewportStartLineNumber, lineCount - viewportLineCount + 1));
+				const viewportEndLineNumber = Math.min(lineCount, viewportStartLineNumber + viewportLineCount - 1);
+				const viewport = new Range(
+					viewportStartLineNumber,
+					viewModel.getLineMinColumn(viewportStartLineNumber),
+					viewportEndLineNumber,
+					viewModel.getLineMaxColumn(viewportEndLineNumber)
+				);
+				const actual = readViewport(viewModel, viewport);
+				assert.deepStrictEqual(actual, readExactlyViewport(viewport), `seed ${seed}, step ${step}, viewport ${viewport}`);
+			}
+		})
+	);
 }

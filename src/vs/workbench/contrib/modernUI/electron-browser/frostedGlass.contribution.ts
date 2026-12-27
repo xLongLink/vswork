@@ -20,7 +20,6 @@ const FROSTED_GLASS_CLASS = 'modern-ui-frosted-glass';
 const FROSTED_GLASS_OPACITY_PROPERTY = '--modern-ui-glass-opacity';
 
 export class FrostedGlassContribution extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.frostedGlass';
 
 	private gpuCompositingEnabled: boolean | undefined;
@@ -34,28 +33,40 @@ export class FrostedGlassContribution extends Disposable implements IWorkbenchCo
 		@IThemeService private readonly themeService: IThemeService,
 		@INativeHostService private readonly nativeHostService: INativeHostService,
 		@ILogService private readonly logService: ILogService,
-		@IWorkbenchEnvironmentService private readonly environmentService: IWorkbenchEnvironmentService,
+		@IWorkbenchEnvironmentService private readonly environmentService: IWorkbenchEnvironmentService
 	) {
 		super();
 
-		this._register(this.configurationService.onDidChangeConfiguration(e => {
-			if (e.affectsConfiguration(LayoutSettings.MODERN_UI) || e.affectsConfiguration(LayoutSettings.MODERN_UI_FROSTED_GLASS) || e.affectsConfiguration(LayoutSettings.MODERN_UI_FROSTED_GLASS_OPACITY)) {
-				this.update();
-			}
-		}));
+		this._register(
+			this.configurationService.onDidChangeConfiguration(e => {
+				if (
+					e.affectsConfiguration(LayoutSettings.MODERN_UI) ||
+					e.affectsConfiguration(LayoutSettings.MODERN_UI_FROSTED_GLASS) ||
+					e.affectsConfiguration(LayoutSettings.MODERN_UI_FROSTED_GLASS_OPACITY)
+				) {
+					this.update();
+				}
+			})
+		);
 		this._register(this.accessibilityService.onDidChangeReducedTransparency(() => this.update()));
 		this._register(this.themeService.onDidColorThemeChange(() => this.update()));
-		this._register(this.nativeHostService.onDidChangeGPUCompositing(enabled => {
-			this.gpuCompositingEnabled = enabled;
-			this.apply();
-		}));
-		this._register(this.layoutService.onDidAddContainer(({ container, disposables }) => {
-			this.applyTo(container);
-			disposables.add(toDisposable(() => {
-				container.classList.remove(FROSTED_GLASS_CLASS);
-				container.style.removeProperty(FROSTED_GLASS_OPACITY_PROPERTY);
-			}));
-		}));
+		this._register(
+			this.nativeHostService.onDidChangeGPUCompositing(enabled => {
+				this.gpuCompositingEnabled = enabled;
+				this.apply();
+			})
+		);
+		this._register(
+			this.layoutService.onDidAddContainer(({ container, disposables }) => {
+				this.applyTo(container);
+				disposables.add(
+					toDisposable(() => {
+						container.classList.remove(FROSTED_GLASS_CLASS);
+						container.style.removeProperty(FROSTED_GLASS_OPACITY_PROPERTY);
+					})
+				);
+			})
+		);
 
 		this.update();
 		void this.initializeGPUCompositing();
@@ -79,10 +90,11 @@ export class FrostedGlassContribution extends Disposable implements IWorkbenchCo
 
 	private update(): void {
 		this.opacity = this.getOpacity();
-		this.requested = (this.environmentService.isSessionsWindow || this.configurationService.getValue<boolean>(LayoutSettings.MODERN_UI) === true)
-			&& this.configurationService.getValue<boolean>(LayoutSettings.MODERN_UI_FROSTED_GLASS) === true
-			&& !this.accessibilityService.isTransparencyReduced()
-			&& !isHighContrast(this.themeService.getColorTheme().type);
+		this.requested =
+			(this.environmentService.isSessionsWindow || this.configurationService.getValue<boolean>(LayoutSettings.MODERN_UI) === true) &&
+			this.configurationService.getValue<boolean>(LayoutSettings.MODERN_UI_FROSTED_GLASS) === true &&
+			!this.accessibilityService.isTransparencyReduced() &&
+			!isHighContrast(this.themeService.getColorTheme().type);
 
 		this.apply();
 	}

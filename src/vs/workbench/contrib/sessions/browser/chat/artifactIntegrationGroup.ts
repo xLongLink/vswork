@@ -4,7 +4,18 @@
  *--------------------------------------------------------------------------------------------*/
 
 import './media/artifactIntegrationGroup.css';
-import { $, addDisposableListener, append, EventHelper, EventType, getActiveElement, getWindow, isAncestorOfActiveElement, isHTMLElement, reset } from '../../../../../base/browser/dom.js';
+import {
+	$,
+	addDisposableListener,
+	append,
+	EventHelper,
+	EventType,
+	getActiveElement,
+	getWindow,
+	isAncestorOfActiveElement,
+	isHTMLElement,
+	reset
+} from '../../../../../base/browser/dom.js';
 import { StandardKeyboardEvent } from '../../../../../base/browser/keyboardEvent.js';
 import { IActionViewItemOptions } from '../../../../../base/browser/ui/actionbar/actionViewItems.js';
 import { AnchorAlignment } from '../../../../../base/browser/ui/contextview/contextview.js';
@@ -20,7 +31,12 @@ import { autorun, derived, IObservable } from '../../../../../base/common/observ
 import { ThemeIcon } from '../../../../../base/common/themables.js';
 import { generateUuid } from '../../../../../base/common/uuid.js';
 import { localize } from '../../../../../nls.js';
-import { ArtifactGroupPresentation, ArtifactIcon, ArtifactSnapshot, getArtifactMainContribution } from '../../../../../platform/artifactIntegrations/common/artifactIntegration.js';
+import {
+	ArtifactGroupPresentation,
+	ArtifactIcon,
+	ArtifactSnapshot,
+	getArtifactMainContribution
+} from '../../../../../platform/artifactIntegrations/common/artifactIntegration.js';
 import { getArtifactThemeIcon, renderArtifactIcon } from '../../../../../platform/artifactIntegrations/browser/artifactDetailsList.js';
 import { IContextViewService, IOpenContextView } from '../../../../../platform/contextview/browser/contextView.js';
 import { IHoverService } from '../../../../../platform/hover/browser/hover.js';
@@ -29,7 +45,13 @@ import { ILayoutService } from '../../../../../platform/layout/browser/layoutSer
 import { ChatPillActionViewItem, getChatPillEntryToolbarActions, IChatPill, IChatPillAction, IChatPillEntry } from '../../../../browser/chatPills.js';
 import { ArtifactButtons, IArtifactButton } from './artifactButtons.js';
 import { ArtifactDetailsSelection } from './artifactDetailsView.js';
-import { ArtifactIntegrationPresentation, countEnabledArtifactAutomations, getArtifactOpenAriaLabel, getArtifactStatusButtons, IArtifactDetailsHost } from './artifactIntegrationPresentation.js';
+import {
+	ArtifactIntegrationPresentation,
+	countEnabledArtifactAutomations,
+	getArtifactOpenAriaLabel,
+	getArtifactStatusButtons,
+	IArtifactDetailsHost
+} from './artifactIntegrationPresentation.js';
 
 /** One artifact listed by an {@link ArtifactIntegrationGroup}. */
 export interface IArtifactIntegrationGroupMember {
@@ -74,14 +96,12 @@ export function getArtifactIntegrationGroupSummary(snapshots: readonly ArtifactS
 	}
 	const icon = group?.icon ?? fallbackIcon;
 	const count = snapshots.length;
-	const title = groupLabel ?? integrationLabel ?? localize('artifactGroup.artifacts', "Artifacts");
+	const title = groupLabel ?? integrationLabel ?? localize('artifactGroup.artifacts', 'Artifacts');
 	return {
 		icon: icon ? getArtifactThemeIcon(icon) : Codicon.link,
 		title,
-		label: groupLabel
-			? localize('artifactGroup.label', "{0} {1}", count, groupLabel)
-			: localize('artifactGroup.fallbackLabel', "{0} ({1})", title, count),
-		enabledAutomations,
+		label: groupLabel ? localize('artifactGroup.label', '{0} {1}', count, groupLabel) : localize('artifactGroup.fallbackLabel', '{0} ({1})', title, count),
+		enabledAutomations
 	};
 }
 
@@ -96,17 +116,21 @@ export class ArtifactIntegrationGroup extends Disposable {
 	constructor(
 		readonly members: IObservable<readonly IArtifactIntegrationGroupMember[]>,
 		readonly detailsHost: IArtifactDetailsHost,
-		@IInstantiationService instantiationService: IInstantiationService,
+		@IInstantiationService instantiationService: IInstantiationService
 	) {
 		super();
-		this.summary = derived(this, reader => getArtifactIntegrationGroupSummary(members.read(reader).map(member => member.presentation.snapshot.read(reader))));
+		this.summary = derived(this, reader =>
+			getArtifactIntegrationGroupSummary(members.read(reader).map(member => member.presentation.snapshot.read(reader)))
+		);
 		const action = this._register(new Action('artifactIntegrationGroup', this.summary.get().label));
-		this._register(autorun(reader => {
-			action.label = this.summary.read(reader).label;
-		}));
+		this._register(
+			autorun(reader => {
+				action.label = this.summary.read(reader).label;
+			})
+		);
 		this.pill = {
 			action,
-			createActionViewItem: options => instantiationService.createInstance(ArtifactIntegrationGroupPill, this, action, options),
+			createActionViewItem: options => instantiationService.createInstance(ArtifactIntegrationGroupPill, this, action, options)
 		};
 	}
 }
@@ -121,42 +145,76 @@ class ArtifactIntegrationGroupPill extends ChatPillActionViewItem {
 		action: Action,
 		options: IActionViewItemOptions,
 		@IHoverService private readonly hoverService: IHoverService,
-		@IInstantiationService private readonly instantiationService: IInstantiationService,
+		@IInstantiationService private readonly instantiationService: IInstantiationService
 	) {
 		super(undefined, action, options);
 	}
 
-	protected override get itemModifierClass(): string { return 'artifact-integration-group-pill'; }
-	protected override get buttonModifierClass(): string { return 'chat-dropdown-pill-button'; }
+	protected override get itemModifierClass(): string {
+		return 'artifact-integration-group-pill';
+	}
+	protected override get buttonModifierClass(): string {
+		return 'chat-dropdown-pill-button';
+	}
 
 	protected override renderContent(): void {
-		this.sections = this._register(new ArtifactButtons(append(this.element!, $('.chat-pill-sections.artifact-pill-sections')), this.hoverService, 'pill', this.hoverLifecycleOptions));
-		this._register(this.hoverService.setupDelayedHover(this.button!.element, () => ({
-			content: this.hoverContent(),
-			style: HoverStyle.Pointer,
-		}), this.hoverLifecycleOptions));
+		this.sections = this._register(
+			new ArtifactButtons(append(this.element!, $('.chat-pill-sections.artifact-pill-sections')), this.hoverService, 'pill', this.hoverLifecycleOptions)
+		);
+		this._register(
+			this.hoverService.setupDelayedHover(
+				this.button!.element,
+				() => ({
+					content: this.hoverContent(),
+					style: HoverStyle.Pointer
+				}),
+				this.hoverLifecycleOptions
+			)
+		);
 		const button = this.button!.element;
 		button.setAttribute('aria-haspopup', 'dialog');
 		button.setAttribute('aria-expanded', 'false');
 		// Moving from a member's details to the group dropdown is not an outside click that only dismisses the details.
 		button.dataset.artifactDetailsOwner = this.group.detailsHost.id;
-		this._register(autorun(reader => {
-			const summary = this.group.summary.read(reader);
-			const selected = this.group.detailsHost.selected.read(reader);
-			this.element!.classList.toggle('artifact-pill-selected', !!selected && this.group.members.read(reader).some(member => member.presentation === selected));
-			this.updateLabel();
-			this.updateAriaLabel();
-			const sections: IArtifactButton[] = summary.enabledAutomations ? [{
-				id: 'artifact-automations', label: String(summary.enabledAutomations), icon: Codicon.robot,
-				description: summary.enabledAutomations === 1
-					? localize('artifactGroup.automationEnabled', "1 Autopilot rule enabled across {0}", summary.label)
-					: localize('artifactGroup.automationsEnabled', "{0} Autopilot rules enabled across {1}", summary.enabledAutomations, summary.label),
-				ariaLabel: localize('artifactGroup.showAutomations', "Show {0}: {1} Autopilot rules enabled", summary.label, summary.enabledAutomations),
-				run: () => this.toggleDropdown(),
-			}] : [];
-			this.sections!.update(sections);
-			this.element!.classList.toggle('chat-pill-segmented', sections.length > 0);
-		}));
+		this._register(
+			autorun(reader => {
+				const summary = this.group.summary.read(reader);
+				const selected = this.group.detailsHost.selected.read(reader);
+				this.element!.classList.toggle(
+					'artifact-pill-selected',
+					!!selected && this.group.members.read(reader).some(member => member.presentation === selected)
+				);
+				this.updateLabel();
+				this.updateAriaLabel();
+				const sections: IArtifactButton[] = summary.enabledAutomations
+					? [
+							{
+								id: 'artifact-automations',
+								label: String(summary.enabledAutomations),
+								icon: Codicon.robot,
+								description:
+									summary.enabledAutomations === 1
+										? localize('artifactGroup.automationEnabled', '1 Autopilot rule enabled across {0}', summary.label)
+										: localize(
+												'artifactGroup.automationsEnabled',
+												'{0} Autopilot rules enabled across {1}',
+												summary.enabledAutomations,
+												summary.label
+											),
+								ariaLabel: localize(
+									'artifactGroup.showAutomations',
+									'Show {0}: {1} Autopilot rules enabled',
+									summary.label,
+									summary.enabledAutomations
+								),
+								run: () => this.toggleDropdown()
+							}
+						]
+					: [];
+				this.sections!.update(sections);
+				this.element!.classList.toggle('chat-pill-segmented', sections.length > 0);
+			})
+		);
 	}
 
 	protected override onDidClickButton(): void {
@@ -209,7 +267,7 @@ class ArtifactIntegrationGroupPill extends ChatPillActionViewItem {
 	}
 
 	protected override getAriaLabel(): string {
-		return localize('artifactGroup.show', "Show {0}", this.group.summary.get().label);
+		return localize('artifactGroup.show', 'Show {0}', this.group.summary.get().label);
 	}
 
 	private hoverContent(): HTMLElement {
@@ -222,7 +280,7 @@ class ArtifactIntegrationGroupPill extends ChatPillActionViewItem {
 		return content;
 	}
 
-	protected override updateTooltip(): void { }
+	protected override updateTooltip(): void {}
 
 	override isFocused(): boolean {
 		return !!this.element && isAncestorOfActiveElement(this.element);
@@ -257,7 +315,7 @@ export interface IArtifactGroupRowAction {
  */
 export function getArtifactGroupRowActions(member: Pick<IArtifactIntegrationGroupMember, 'entry' | 'pinAction'>): readonly IArtifactGroupRowAction[] {
 	const { entry, pinAction } = member;
-	const entryActions = getChatPillEntryToolbarActions({ ...entry, toolbarActions: [...entry.toolbarActions ?? [], ...pinAction ? [pinAction] : []] });
+	const entryActions = getChatPillEntryToolbarActions({ ...entry, toolbarActions: [...(entry.toolbarActions ?? []), ...(pinAction ? [pinAction] : [])] });
 	return entryActions.map(action => ({ action, keepOpen: action === pinAction || action === entry.promotedAction }));
 }
 
@@ -293,103 +351,122 @@ class ArtifactIntegrationGroupDropdown extends Disposable {
 		private readonly onDidHide: (restoreFocus: boolean) => void,
 		@IContextViewService private readonly contextViewService: IContextViewService,
 		@ILayoutService private readonly layoutService: ILayoutService,
-		@IHoverService private readonly hoverService: IHoverService,
+		@IHoverService private readonly hoverService: IHoverService
 	) {
 		super();
 		const headerId = `artifact-group-${generateUuid()}`;
-		this.element = $('.action-widget.action-widget-dropdown.artifact-group-dropdown', { role: 'dialog', 'aria-modal': 'false', 'aria-labelledby': headerId, tabindex: '-1' });
+		this.element = $('.action-widget.action-widget-dropdown.artifact-group-dropdown', {
+			role: 'dialog',
+			'aria-modal': 'false',
+			'aria-labelledby': headerId,
+			tabindex: '-1'
+		});
 		this.header = append(this.element, $('.artifact-group-header', { id: headerId }));
 		this.list = append(this.element, $('.artifact-group-rows'));
 		this._register(addDisposableListener(this.element, EventType.KEY_DOWN, event => this.onKeyDown(event)));
-		this._register(autorun(reader => {
-			const members = this.group.members.read(reader);
-			const summary = this.group.summary.read(reader);
-			const selected = this.group.detailsHost.selected.read(reader);
-			const activeSection = this.group.detailsHost.activeSection.read(reader);
-			this.header.textContent = summary.title;
-			this.element.setAttribute('aria-label', summary.label);
-			const active = getActiveElement();
-			const focusedRow = this.orderedRows.findIndex(row => isHTMLElement(active) && row.element.contains(active));
-			const ids = new Set(members.map(member => member.entry.id));
-			for (const id of [...this.rows.keys()]) {
-				if (!ids.has(id)) {
-					this.rows.deleteAndDispose(id);
+		this._register(
+			autorun(reader => {
+				const members = this.group.members.read(reader);
+				const summary = this.group.summary.read(reader);
+				const selected = this.group.detailsHost.selected.read(reader);
+				const activeSection = this.group.detailsHost.activeSection.read(reader);
+				this.header.textContent = summary.title;
+				this.element.setAttribute('aria-label', summary.label);
+				const active = getActiveElement();
+				const focusedRow = this.orderedRows.findIndex(row => isHTMLElement(active) && row.element.contains(active));
+				const ids = new Set(members.map(member => member.entry.id));
+				for (const id of [...this.rows.keys()]) {
+					if (!ids.has(id)) {
+						this.rows.deleteAndDispose(id);
+					}
 				}
-			}
-			let next = this.list.firstElementChild;
-			this.orderedRows = members.map((member, index) => {
-				let row = this.rows.get(member.entry.id);
-				if (!row) {
-					row = new ArtifactIntegrationGroupRow(this.hoverService, this.hoverLifecycleOptions, {
-						open: entry => this.openResource(entry),
-						openDetails: (presentation, selection, sectionId) => this.openDetails(presentation, selection, sectionId),
-						run: (action, keepOpen) => this.runAction(action, keepOpen),
-					});
-					this.rows.set(member.entry.id, row);
+				let next = this.list.firstElementChild;
+				this.orderedRows = members.map((member, index) => {
+					let row = this.rows.get(member.entry.id);
+					if (!row) {
+						row = new ArtifactIntegrationGroupRow(this.hoverService, this.hoverLifecycleOptions, {
+							open: entry => this.openResource(entry),
+							openDetails: (presentation, selection, sectionId) => this.openDetails(presentation, selection, sectionId),
+							run: (action, keepOpen) => this.runAction(action, keepOpen)
+						});
+						this.rows.set(member.entry.id, row);
+					}
+					const isSelected = member.presentation === selected;
+					row.update(member, member.presentation.snapshot.read(reader), isSelected, isSelected ? activeSection : undefined, index, members.length);
+					if (next !== row.element) {
+						this.list.insertBefore(row.element, next);
+					}
+					next = row.element.nextElementSibling;
+					return row;
+				});
+				if (focusedRow >= 0 && !isAncestorOfActiveElement(this.element)) {
+					// The focused artifact left the group, for example after pinning or removing it.
+					this.orderedRows[Math.min(focusedRow, this.orderedRows.length - 1)]?.focus();
 				}
-				const isSelected = member.presentation === selected;
-				row.update(member, member.presentation.snapshot.read(reader), isSelected, isSelected ? activeSection : undefined, index, members.length);
-				if (next !== row.element) {
-					this.list.insertBefore(row.element, next);
+				if (this.view) {
+					this.contextViewService.layout();
 				}
-				next = row.element.nextElementSibling;
-				return row;
-			});
-			if (focusedRow >= 0 && !isAncestorOfActiveElement(this.element)) {
-				// The focused artifact left the group, for example after pinning or removing it.
-				this.orderedRows[Math.min(focusedRow, this.orderedRows.length - 1)]?.focus();
-			}
-			if (this.view) {
-				this.contextViewService.layout();
-			}
-		}));
+			})
+		);
 	}
 
 	show(): void {
 		this.detailsSuspension = this.group.detailsHost.suspend();
 		const targetWindow = getWindow(this.pill);
-		this.view = this.contextViewService.showContextView({
-			getAnchor: () => this.pill,
-			anchorPosition: AnchorPosition.ABOVE,
-			anchorAlignment: AnchorAlignment.LEFT,
-			// Context views start at 2575; Quick Input must remain above this dropdown at 2550.
-			layer: -50,
-			render: container => {
-				append(container, this.element);
-				const store = new DisposableStore();
-				const isOwn = (target: EventTarget | null) => isHTMLElement(target) && (this.element.contains(target) || this.pill.contains(target));
-				store.add(addDisposableListener(targetWindow.document, EventType.POINTER_DOWN, event => {
-					const path = event.composedPath();
-					// The pill toggles its own dropdown; a click there must not close it first.
-					if (!path.includes(this.element) && !path.includes(this.pill)) {
-						this.hide(false);
-					}
-				}, true));
-				store.add(addDisposableListener(targetWindow, EventType.BLUR, () => this.hide(false)));
-				// Close when focus moves elsewhere, such as through a keyboard shortcut, since keys no longer reach the
-				// dropdown then. The check waits a moment, as pinning or removing the focused row hands focus to a neighbour.
-				const focusCheck = store.add(new MutableDisposable());
-				store.add(addDisposableListener(this.element, EventType.FOCUS_OUT, event => {
-					if (!isOwn(event.relatedTarget)) {
-						focusCheck.value = disposableTimeout(() => {
-							if (!isOwn(getActiveElement())) {
-								this.hide(false);
+		this.view = this.contextViewService.showContextView(
+			{
+				getAnchor: () => this.pill,
+				anchorPosition: AnchorPosition.ABOVE,
+				anchorAlignment: AnchorAlignment.LEFT,
+				// Context views start at 2575; Quick Input must remain above this dropdown at 2550.
+				layer: -50,
+				render: container => {
+					append(container, this.element);
+					const store = new DisposableStore();
+					const isOwn = (target: EventTarget | null) => isHTMLElement(target) && (this.element.contains(target) || this.pill.contains(target));
+					store.add(
+						addDisposableListener(
+							targetWindow.document,
+							EventType.POINTER_DOWN,
+							event => {
+								const path = event.composedPath();
+								// The pill toggles its own dropdown; a click there must not close it first.
+								if (!path.includes(this.element) && !path.includes(this.pill)) {
+									this.hide(false);
+								}
+							},
+							true
+						)
+					);
+					store.add(addDisposableListener(targetWindow, EventType.BLUR, () => this.hide(false)));
+					// Close when focus moves elsewhere, such as through a keyboard shortcut, since keys no longer reach the
+					// dropdown then. The check waits a moment, as pinning or removing the focused row hands focus to a neighbour.
+					const focusCheck = store.add(new MutableDisposable());
+					store.add(
+						addDisposableListener(this.element, EventType.FOCUS_OUT, event => {
+							if (!isOwn(event.relatedTarget)) {
+								focusCheck.value = disposableTimeout(() => {
+									if (!isOwn(getActiveElement())) {
+										this.hide(false);
+									}
+								}, 0);
 							}
-						}, 0);
+						})
+					);
+					return toDisposable(() => {
+						store.dispose();
+						this.element.remove();
+					});
+				},
+				onHide: () => {
+					this.view = undefined;
+					if (!this.disposing) {
+						this.onDidHide(this.restoreFocus);
 					}
-				}));
-				return toDisposable(() => {
-					store.dispose();
-					this.element.remove();
-				});
-			},
-			onHide: () => {
-				this.view = undefined;
-				if (!this.disposing) {
-					this.onDidHide(this.restoreFocus);
 				}
 			},
-		}, this.layoutService.getContainer(targetWindow));
+			this.layoutService.getContainer(targetWindow)
+		);
 		const selected = this.group.detailsHost.selected.get();
 		(this.orderedRows.find(row => row.presentation === selected) ?? this.orderedRows[0])?.focus();
 	}
@@ -503,7 +580,7 @@ class ArtifactIntegrationGroupRow extends Disposable {
 	constructor(
 		private readonly hoverService: IHoverService,
 		private readonly hoverLifecycleOptions: IHoverLifecycleOptions,
-		private readonly delegate: IArtifactIntegrationGroupRowDelegate,
+		private readonly delegate: IArtifactIntegrationGroupRowDelegate
 	) {
 		super();
 		this.element = $('.artifact-group-row', { role: 'toolbar', 'aria-orientation': 'horizontal' });
@@ -514,26 +591,43 @@ class ArtifactIntegrationGroupRow extends Disposable {
 		this.title = append(this.element, $('span.artifact-group-row-title', { 'aria-hidden': 'true' }));
 		this.actions = append(this.element, $('.artifact-group-row-actions'));
 		this._register(toDisposable(() => this.element.remove()));
-		this._register(this.hoverService.setupDelayedHover(this.main, () => ({ content: this.mainHoverContent(), style: HoverStyle.Pointer }), this.hoverLifecycleOptions));
-		this._register(this.hoverService.setupDelayedHover(this.title, () => ({ content: this.member?.entry.label ?? '', style: HoverStyle.Pointer }), this.hoverLifecycleOptions));
+		this._register(
+			this.hoverService.setupDelayedHover(this.main, () => ({ content: this.mainHoverContent(), style: HoverStyle.Pointer }), this.hoverLifecycleOptions)
+		);
+		this._register(
+			this.hoverService.setupDelayedHover(
+				this.title,
+				() => ({ content: this.member?.entry.label ?? '', style: HoverStyle.Pointer }),
+				this.hoverLifecycleOptions
+			)
+		);
 		// The row's free space, such as its title, opens the artifact's resource like its main part.
-		this._register(addDisposableListener(this.element, EventType.CLICK, event => {
-			const target = event.target;
-			if (isHTMLElement(target) && (target.closest('.artifact-group-row-statuses') || target.closest('.artifact-group-row-actions'))) {
-				return;
-			}
-			EventHelper.stop(event, true);
-			if (this.member) {
-				this.delegate.open(this.member.entry);
-			}
-		}));
+		this._register(
+			addDisposableListener(this.element, EventType.CLICK, event => {
+				const target = event.target;
+				if (isHTMLElement(target) && (target.closest('.artifact-group-row-statuses') || target.closest('.artifact-group-row-actions'))) {
+					return;
+				}
+				EventHelper.stop(event, true);
+				if (this.member) {
+					this.delegate.open(this.member.entry);
+				}
+			})
+		);
 	}
 
 	get presentation(): ArtifactIntegrationPresentation | undefined {
 		return this.member?.presentation;
 	}
 
-	update(member: IArtifactIntegrationGroupMember, snapshot: ArtifactSnapshot, selected: boolean, activeSection: string | undefined, index: number, count: number): void {
+	update(
+		member: IArtifactIntegrationGroupMember,
+		snapshot: ArtifactSnapshot,
+		selected: boolean,
+		activeSection: string | undefined,
+		index: number,
+		count: number
+	): void {
 		this.member = member;
 		const active = getActiveElement();
 		const focusedKey = isHTMLElement(active) ? [...this.controls].find(([, control]) => control === active)?.[0] : undefined;
@@ -542,15 +636,17 @@ class ArtifactIntegrationGroupRow extends Disposable {
 		const label = main?.label ?? member.entry.pillLabel ?? member.entry.label;
 		const description = main?.description ?? label;
 		this.element.classList.toggle('selected', selected);
-		this.element.setAttribute('aria-label', localize('artifactGroup.row', "{0}, {1} of {2}", description, index + 1, count));
-		reset(this.icon, renderArtifactIcon(main ? getArtifactThemeIcon(main.icon) : member.entry.icon ?? Codicon.link));
+		this.element.setAttribute('aria-label', localize('artifactGroup.row', '{0}, {1} of {2}', description, index + 1, count));
+		reset(this.icon, renderArtifactIcon(main ? getArtifactThemeIcon(main.icon) : (member.entry.icon ?? Codicon.link)));
 		this.label.textContent = label;
 		this.main.setAttribute('aria-label', getArtifactOpenAriaLabel(label));
 		const title = member.entry.label !== label ? member.entry.label : '';
 		this.title.textContent = title;
 		this.title.hidden = !title;
 
-		const statuses = getArtifactStatusButtons(member.presentation, snapshot, activeSection, (_target, selection, sectionId) => this.delegate.openDetails(member.presentation, selection, sectionId));
+		const statuses = getArtifactStatusButtons(member.presentation, snapshot, activeSection, (_target, selection, sectionId) =>
+			this.delegate.openDetails(member.presentation, selection, sectionId)
+		);
 
 		const actions = getArtifactGroupRowActions(member);
 
@@ -602,9 +698,7 @@ class ArtifactIntegrationGroupRow extends Disposable {
 		if (!label || description.includes(label) || this.label.scrollWidth <= this.label.clientWidth) {
 			return description;
 		}
-		return $('.artifact-group-row-main-hover', undefined,
-			$('div.artifact-group-row-main-hover-label', undefined, label),
-			$('div', undefined, description));
+		return $('.artifact-group-row-main-hover', undefined, $('div.artifact-group-row-main-hover-label', undefined, label), $('div', undefined, description));
 	}
 
 	private renderStatus(status: IArtifactButton): HTMLElement {
@@ -622,26 +716,45 @@ class ArtifactIntegrationGroupRow extends Disposable {
 		if (status.expanded !== undefined) {
 			element.setAttribute('aria-expanded', String(status.expanded));
 		}
-		this.content.add(this.hoverService.setupDelayedHover(element, () => ({ content: status.description ?? status.label, style: HoverStyle.Pointer }), this.hoverLifecycleOptions));
-		this.content.add(addDisposableListener(element, EventType.CLICK, event => {
-			EventHelper.stop(event, true);
-			status.run(element);
-		}));
+		this.content.add(
+			this.hoverService.setupDelayedHover(
+				element,
+				() => ({ content: status.description ?? status.label, style: HoverStyle.Pointer }),
+				this.hoverLifecycleOptions
+			)
+		);
+		this.content.add(
+			addDisposableListener(element, EventType.CLICK, event => {
+				EventHelper.stop(event, true);
+				status.run(element);
+			})
+		);
 		return element;
 	}
 
 	private renderAction(action: IChatPillAction, keepOpen: boolean): HTMLElement {
 		const element = $(`.artifact-group-row-action${action.class ? `.${action.class.split(/\s+/).filter(Boolean).join('.')}` : ''}`, {
-			role: 'button', tabindex: '-1', [controlAttribute]: '', 'aria-label': action.label,
+			role: 'button',
+			tabindex: '-1',
+			[controlAttribute]: '',
+			'aria-label': action.label
 		});
 		element.setAttribute('aria-disabled', String(!action.enabled));
-		this.content.add(this.hoverService.setupDelayedHover(element, () => ({ content: action.tooltip || action.label, style: HoverStyle.Pointer }), this.hoverLifecycleOptions));
+		this.content.add(
+			this.hoverService.setupDelayedHover(
+				element,
+				() => ({ content: action.tooltip || action.label, style: HoverStyle.Pointer }),
+				this.hoverLifecycleOptions
+			)
+		);
 		// Leave focus where it is until the action runs, so removing the row cannot strand it.
 		this.content.add(addDisposableListener(element, EventType.MOUSE_DOWN, event => event.preventDefault()));
-		this.content.add(addDisposableListener(element, EventType.CLICK, event => {
-			EventHelper.stop(event, true);
-			this.delegate.run(action, keepOpen);
-		}));
+		this.content.add(
+			addDisposableListener(element, EventType.CLICK, event => {
+				EventHelper.stop(event, true);
+				this.delegate.run(action, keepOpen);
+			})
+		);
 		return element;
 	}
 }

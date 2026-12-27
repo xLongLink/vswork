@@ -13,18 +13,29 @@ import { FileAccess } from '../../../../../base/common/network.js';
 import * as path from '../../../../../base/common/path.js';
 import { URI } from '../../../../../base/common/uri.js';
 import { flakySuite } from '../../../../../base/test/node/testUtils.js';
-import { IFileQuery, IFileSearchStats, IFolderQuery, IProgressMessage, IRawFileMatch, ISearchEngine, ISearchEngineStats, ISearchEngineSuccess, ISerializedFileMatch, ISerializedSearchComplete, ISerializedSearchProgressItem, ISerializedSearchSuccess, isSerializedSearchComplete, isSerializedSearchSuccess, QueryType } from '../../common/search.js';
+import {
+	IFileQuery,
+	IFileSearchStats,
+	IFolderQuery,
+	IProgressMessage,
+	IRawFileMatch,
+	ISearchEngine,
+	ISearchEngineStats,
+	ISearchEngineSuccess,
+	ISerializedFileMatch,
+	ISerializedSearchComplete,
+	ISerializedSearchProgressItem,
+	ISerializedSearchSuccess,
+	isSerializedSearchComplete,
+	isSerializedSearchSuccess,
+	QueryType
+} from '../../common/search.js';
 import { IProgressCallback, SearchService as RawSearchService } from '../../node/rawSearchService.js';
 
-const TEST_FOLDER_QUERIES = [
-	{ folder: URI.file(path.normalize('/some/where')) }
-];
+const TEST_FOLDER_QUERIES = [{ folder: URI.file(path.normalize('/some/where')) }];
 
 const TEST_FIXTURES = path.normalize(FileAccess.asFileUri('vs/workbench/services/search/test/node/fixtures').fsPath);
-const MULTIROOT_QUERIES: IFolderQuery[] = [
-	{ folder: URI.file(path.join(TEST_FIXTURES, 'examples')) },
-	{ folder: URI.file(path.join(TEST_FIXTURES, 'more')) }
-];
+const MULTIROOT_QUERIES: IFolderQuery[] = [{ folder: URI.file(path.join(TEST_FIXTURES, 'examples')) }, { folder: URI.file(path.join(TEST_FIXTURES, 'more')) }];
 
 const stats: ISearchEngineStats = {
 	fileWalkTime: 0,
@@ -34,16 +45,22 @@ const stats: ISearchEngineStats = {
 };
 
 class TestSearchEngine implements ISearchEngine<IRawFileMatch> {
-
 	static last: TestSearchEngine;
 
 	private isCanceled = false;
 
-	constructor(private result: () => IRawFileMatch | null, public config?: IFileQuery) {
+	constructor(
+		private result: () => IRawFileMatch | null,
+		public config?: IFileQuery
+	) {
 		TestSearchEngine.last = this;
 	}
 
-	search(onResult: (match: IRawFileMatch) => void, onProgress: (progress: IProgressMessage) => void, done: (error: Error, complete: ISearchEngineSuccess) => void): void {
+	search(
+		onResult: (match: IRawFileMatch) => void,
+		onProgress: (progress: IProgressMessage) => void,
+		done: (error: Error, complete: ISearchEngineSuccess) => void
+	): void {
 		const self = this;
 		(function next() {
 			process.nextTick(() => {
@@ -51,7 +68,7 @@ class TestSearchEngine implements ISearchEngine<IRawFileMatch> {
 					done(null!, {
 						limitHit: false,
 						stats: stats,
-						messages: [],
+						messages: []
 					});
 					return;
 				}
@@ -60,7 +77,7 @@ class TestSearchEngine implements ISearchEngine<IRawFileMatch> {
 					done(null!, {
 						limitHit: false,
 						stats: stats,
-						messages: [],
+						messages: []
 					});
 				} else {
 					onResult(result);
@@ -76,7 +93,6 @@ class TestSearchEngine implements ISearchEngine<IRawFileMatch> {
 }
 
 flakySuite('RawSearchService', () => {
-
 	const rawSearch: IFileQuery = {
 		type: QueryType.File,
 		folderQueries: TEST_FOLDER_QUERIES,
@@ -95,7 +111,7 @@ flakySuite('RawSearchService', () => {
 
 	test('Individual results', async function () {
 		let i = 5;
-		const Engine = TestSearchEngine.bind(null, () => i-- ? rawMatch : null);
+		const Engine = TestSearchEngine.bind(null, () => (i-- ? rawMatch : null));
 		const service = new RawSearchService();
 
 		let results = 0;
@@ -117,7 +133,7 @@ flakySuite('RawSearchService', () => {
 
 	test('Batch results', async function () {
 		let i = 25;
-		const Engine = TestSearchEngine.bind(null, () => i-- ? rawMatch : null);
+		const Engine = TestSearchEngine.bind(null, () => (i-- ? rawMatch : null));
 		const service = new RawSearchService();
 
 		const results: number[] = [];
@@ -142,7 +158,7 @@ flakySuite('RawSearchService', () => {
 	test('Collect batched results', async function () {
 		const uriPath = '/some/where';
 		let i = 25;
-		const Engine = TestSearchEngine.bind(null, () => i-- ? rawMatch : null);
+		const Engine = TestSearchEngine.bind(null, () => (i-- ? rawMatch : null));
 		const service = new RawSearchService();
 
 		function fileSearch(config: IFileQuery, batchSize: number): Event<ISerializedSearchProgressItem | ISerializedSearchComplete> {
@@ -150,8 +166,14 @@ flakySuite('RawSearchService', () => {
 
 			const emitter = new Emitter<ISerializedSearchProgressItem | ISerializedSearchComplete>({
 				onWillAddFirstListener: () => {
-					promise = createCancelablePromise(token => service.doFileSearchWithEngine(Engine, config, p => emitter.fire(p), token, batchSize)
-						.then(c => emitter.fire(c), err => emitter.fire({ type: 'error', error: err })));
+					promise = createCancelablePromise(token =>
+						service
+							.doFileSearchWithEngine(Engine, config, p => emitter.fire(p), token, batchSize)
+							.then(
+								c => emitter.fire(c),
+								err => emitter.fire({ type: 'error', error: err })
+							)
+					);
 				},
 				onDidRemoveLastListener: () => {
 					promise.cancel();
@@ -178,7 +200,7 @@ flakySuite('RawSearchService', () => {
 			includePattern: {
 				'*.txt': true,
 				'*.js': true
-			},
+			}
 		};
 
 		const result = await collectResultsFromEvent(service.fileSearch(query));
@@ -196,7 +218,7 @@ flakySuite('RawSearchService', () => {
 			includePattern: {
 				'*.txt': true,
 				'*.js': true
-			},
+			}
 		};
 
 		const result = await collectResultsFromEvent(service.fileSearch(query));
@@ -213,7 +235,7 @@ flakySuite('RawSearchService', () => {
 			includePattern: {
 				'*.txt': true,
 				'*.js': true
-			},
+			}
 		};
 
 		const result = await collectResultsFromEvent(service.fileSearch(query));
@@ -245,20 +267,26 @@ flakySuite('RawSearchService', () => {
 			}
 		};
 
-		await service.doFileSearchWithEngine(Engine, {
-			type: QueryType.File,
-			folderQueries: TEST_FOLDER_QUERIES,
-			filePattern: 'bb',
-			sortByScore: true,
-			maxResults: 2
-		}, cb, undefined, 1);
+		await service.doFileSearchWithEngine(
+			Engine,
+			{
+				type: QueryType.File,
+				folderQueries: TEST_FOLDER_QUERIES,
+				filePattern: 'bb',
+				sortByScore: true,
+				maxResults: 2
+			},
+			cb,
+			undefined,
+			1
+		);
 		assert.notStrictEqual(typeof TestSearchEngine.last.config!.maxResults, 'number');
 		assert.deepStrictEqual(results, [path.normalize('/some/where/bbc'), path.normalize('/some/where/bab')]);
 	});
 
 	test('Sorted result batches', async function () {
 		let i = 25;
-		const Engine = TestSearchEngine.bind(null, () => i-- ? rawMatch : null);
+		const Engine = TestSearchEngine.bind(null, () => (i-- ? rawMatch : null));
 		const service = new RawSearchService();
 
 		const results: number[] = [];
@@ -275,13 +303,19 @@ flakySuite('RawSearchService', () => {
 				assert.fail(JSON.stringify(value));
 			}
 		};
-		await service.doFileSearchWithEngine(Engine, {
-			type: QueryType.File,
-			folderQueries: TEST_FOLDER_QUERIES,
-			filePattern: 'a',
-			sortByScore: true,
-			maxResults: 23
-		}, cb, undefined, 10);
+		await service.doFileSearchWithEngine(
+			Engine,
+			{
+				type: QueryType.File,
+				folderQueries: TEST_FOLDER_QUERIES,
+				filePattern: 'a',
+				sortByScore: true,
+				maxResults: 23
+			},
+			cb,
+			undefined,
+			10
+		);
 		assert.deepStrictEqual(results, [10, 10, 3]);
 	});
 
@@ -298,31 +332,36 @@ flakySuite('RawSearchService', () => {
 			}
 		}));
 		const Engine = class extends TestSearchEngine {
-			constructor() { super(() => matches.shift() ?? null); }
+			constructor() {
+				super(() => matches.shift() ?? null);
+			}
 		};
 		const search = async (filePattern: string, maxResults: number, token?: CancellationToken) => {
 			const paths: string[] = [];
 			const readsBefore = filterReads;
-			const complete = await service.doFileSearchWithEngine(Engine, { ...rawSearch, cacheKey: 'files', sortByScore: true, filePattern, maxResults }, batch => {
-				if (Array.isArray(batch)) {
-					paths.push(...batch.map(match => match.path));
-				}
-			}, token);
+			const complete = await service.doFileSearchWithEngine(
+				Engine,
+				{ ...rawSearch, cacheKey: 'files', sortByScore: true, filePattern, maxResults },
+				batch => {
+					if (Array.isArray(batch)) {
+						paths.push(...batch.map(match => match.path));
+					}
+				},
+				token
+			);
 			return { paths, limitHit: complete.limitHit, filtered: filterReads !== readsBefore };
 		};
 
 		await search('', 0);
-		assert.deepStrictEqual([
-			await search('a', 1),
-			await search('ab', 1),
-			await search('a', 1),
-			await search('a', 2)
-		], [
-			{ paths: ['a'], limitHit: true, filtered: true },
-			{ paths: ['ab'], limitHit: true, filtered: true },
-			{ paths: ['a'], limitHit: true, filtered: false },
-			{ paths: ['a', 'ab'], limitHit: true, filtered: true }
-		]);
+		assert.deepStrictEqual(
+			[await search('a', 1), await search('ab', 1), await search('a', 1), await search('a', 2)],
+			[
+				{ paths: ['a'], limitHit: true, filtered: true },
+				{ paths: ['ab'], limitHit: true, filtered: true },
+				{ paths: ['a'], limitHit: true, filtered: false },
+				{ paths: ['a', 'ab'], limitHit: true, filtered: true }
+			]
+		);
 		await assert.rejects(search('a', 2, CancellationToken.Cancelled), isCancellationError);
 		cancelOnFilter = new CancellationTokenSource();
 		try {
@@ -373,69 +412,93 @@ flakySuite('RawSearchService', () => {
 				assert.fail(JSON.stringify(value));
 			}
 		};
-		return service.doFileSearchWithEngine(Engine, {
-			type: QueryType.File,
-			folderQueries: TEST_FOLDER_QUERIES,
-			filePattern: 'b',
-			sortByScore: true,
-			cacheKey: 'x'
-		}, cb, undefined, -1).then(complete => {
-			assert.strictEqual((<IFileSearchStats>complete.stats).fromCache, false);
-			assert.deepStrictEqual(results, [path.normalize('/some/where/bcb'), path.normalize('/some/where/bbc'), path.normalize('/some/where/aab')]);
-		}).then(async () => {
-			const results: any[] = [];
-			const cb: IProgressCallback = value => {
-				if (Array.isArray(value)) {
-					results.push(...value.map(v => v.path));
-				} else {
-					assert.fail(JSON.stringify(value));
-				}
-			};
-			try {
-				const complete = await service.doFileSearchWithEngine(Engine, {
+		return service
+			.doFileSearchWithEngine(
+				Engine,
+				{
 					type: QueryType.File,
 					folderQueries: TEST_FOLDER_QUERIES,
-					filePattern: 'bc',
+					filePattern: 'b',
 					sortByScore: true,
 					cacheKey: 'x'
-				}, cb, undefined, -1);
-				assert.ok((<IFileSearchStats>complete.stats).fromCache);
-				assert.deepStrictEqual(results, [path.normalize('/some/where/bcb'), path.normalize('/some/where/bbc')]);
-			}
-			catch (e) { }
-		}).then(() => {
-			return service.clearCache('x');
-		}).then(async () => {
-			matches.push({
-				base: path.normalize('/some/where'),
-				relativePath: 'bc',
-				searchPath: undefined
+				},
+				cb,
+				undefined,
+				-1
+			)
+			.then(complete => {
+				assert.strictEqual((<IFileSearchStats>complete.stats).fromCache, false);
+				assert.deepStrictEqual(results, [path.normalize('/some/where/bcb'), path.normalize('/some/where/bbc'), path.normalize('/some/where/aab')]);
+			})
+			.then(async () => {
+				const results: any[] = [];
+				const cb: IProgressCallback = value => {
+					if (Array.isArray(value)) {
+						results.push(...value.map(v => v.path));
+					} else {
+						assert.fail(JSON.stringify(value));
+					}
+				};
+				try {
+					const complete = await service.doFileSearchWithEngine(
+						Engine,
+						{
+							type: QueryType.File,
+							folderQueries: TEST_FOLDER_QUERIES,
+							filePattern: 'bc',
+							sortByScore: true,
+							cacheKey: 'x'
+						},
+						cb,
+						undefined,
+						-1
+					);
+					assert.ok((<IFileSearchStats>complete.stats).fromCache);
+					assert.deepStrictEqual(results, [path.normalize('/some/where/bcb'), path.normalize('/some/where/bbc')]);
+				} catch (e) {}
+			})
+			.then(() => {
+				return service.clearCache('x');
+			})
+			.then(async () => {
+				matches.push({
+					base: path.normalize('/some/where'),
+					relativePath: 'bc',
+					searchPath: undefined
+				});
+				const results: any[] = [];
+				const cb: IProgressCallback = value => {
+					if (!!(<IProgressMessage>value).message) {
+						return;
+					}
+					if (Array.isArray(value)) {
+						results.push(...value.map(v => v.path));
+					} else {
+						assert.fail(JSON.stringify(value));
+					}
+				};
+				const complete = await service.doFileSearchWithEngine(
+					Engine,
+					{
+						type: QueryType.File,
+						folderQueries: TEST_FOLDER_QUERIES,
+						filePattern: 'bc',
+						sortByScore: true,
+						cacheKey: 'x'
+					},
+					cb,
+					undefined,
+					-1
+				);
+				assert.strictEqual((<IFileSearchStats>complete.stats).fromCache, false);
+				assert.deepStrictEqual(results, [path.normalize('/some/where/bc')]);
 			});
-			const results: any[] = [];
-			const cb: IProgressCallback = value => {
-				if (!!(<IProgressMessage>value).message) {
-					return;
-				}
-				if (Array.isArray(value)) {
-					results.push(...value.map(v => v.path));
-				} else {
-					assert.fail(JSON.stringify(value));
-				}
-			};
-			const complete = await service.doFileSearchWithEngine(Engine, {
-				type: QueryType.File,
-				folderQueries: TEST_FOLDER_QUERIES,
-				filePattern: 'bc',
-				sortByScore: true,
-				cacheKey: 'x'
-			}, cb, undefined, -1);
-			assert.strictEqual((<IFileSearchStats>complete.stats).fromCache, false);
-			assert.deepStrictEqual(results, [path.normalize('/some/where/bc')]);
-		});
 	});
 });
 
-function collectResultsFromEvent(event: Event<ISerializedSearchProgressItem | ISerializedSearchComplete>): Promise<{ files: ISerializedFileMatch[]; limitHit: boolean }> {
+function collectResultsFromEvent(
+	event: Event<ISerializedSearchProgressItem | ISerializedSearchComplete>
+): Promise<{ files: ISerializedFileMatch[]; limitHit: boolean }> {
 	const files: ISerializedFileMatch[] = [];
 
 	let listener: IDisposable;

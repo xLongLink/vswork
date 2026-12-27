@@ -15,9 +15,9 @@ suite('Sessions - Empty state layout', () => {
 
 	test('does not translate content before its container and reference have a height', () => {
 		class TestResizeObserver implements ResizeObserver {
-			observe(): void { }
-			unobserve(): void { }
-			disconnect(): void { }
+			observe(): void {}
+			unobserve(): void {}
+			disconnect(): void {}
 		}
 		const results = [true, false].map(referenceReady => {
 			const group = append(mainWindow.document.body, $('.editor-group-container'));
@@ -36,22 +36,27 @@ suite('Sessions - Empty state layout', () => {
 			const bounds = group.getBoundingClientRect();
 			return {
 				initialTranslate,
-				alignedAfterLayout: Math.abs(anchor.getBoundingClientRect().top - (bounds.top + bounds.bottom) / 2 + 42) < 1,
+				alignedAfterLayout: Math.abs(anchor.getBoundingClientRect().top - (bounds.top + bounds.bottom) / 2 + 42) < 1
 			};
 		});
-		assert.deepStrictEqual(results, [true, false].map(() => ({
-			initialTranslate: '',
-			alignedAfterLayout: true,
-		})));
+		assert.deepStrictEqual(
+			results,
+			[true, false].map(() => ({
+				initialTranslate: '',
+				alignedAfterLayout: true
+			}))
+		);
 	});
 
 	test('aligns the first button with search fields and status text above it', () => {
 		const observers: TestResizeObserver[] = [];
 		class TestResizeObserver implements ResizeObserver {
-			constructor(readonly callback: ResizeObserverCallback) { observers.push(this); }
-			observe(): void { }
-			unobserve(): void { }
-			disconnect(): void { }
+			constructor(readonly callback: ResizeObserverCallback) {
+				observers.push(this);
+			}
+			observe(): void {}
+			unobserve(): void {}
+			disconnect(): void {}
 		}
 		const fixtures = [
 			{ name: 'main', header: 0, toolbar: 0, heights: [84], status: 0 },
@@ -61,7 +66,7 @@ suite('Sessions - Empty state layout', () => {
 			{ name: 'search', header: 35, toolbar: 0, heights: [26, 56], status: 0 },
 			{ name: 'search-with-multiline-query', header: 35, toolbar: 0, heights: [52, 56], status: 0 },
 			{ name: 'changes', header: 35, toolbar: 0, heights: [90], status: 34 },
-			{ name: 'changes-with-wrapped-status', header: 35, toolbar: 0, heights: [108], status: 52 },
+			{ name: 'changes-with-wrapped-status', header: 35, toolbar: 0, heights: [108], status: 52 }
 		].map(options => {
 			const group = append(mainWindow.document.body, $('.editor-group-container'));
 			group.style.cssText = 'position: relative; width: 400px; height: 400px; display: flex; flex-direction: column;';
@@ -101,30 +106,39 @@ suite('Sessions - Empty state layout', () => {
 				for (const observer of observers) {
 					observer.callback([], observer);
 				}
-				results.push(...fixtures.map(fixture => {
-					const groupBounds = fixture.group.getBoundingClientRect();
-					const firstButtonTop = fixture.anchor.getBoundingClientRect().top;
-					const mainFirstRowTop = (groupBounds.top + groupBounds.bottom) / 2 - 42;
-					return {
-						name: fixture.name,
-						height,
-						headerHeight,
-						firstButtonAligned: Math.abs(firstButtonTop - mainFirstRowTop) < 1,
-					};
-				}));
+				results.push(
+					...fixtures.map(fixture => {
+						const groupBounds = fixture.group.getBoundingClientRect();
+						const firstButtonTop = fixture.anchor.getBoundingClientRect().top;
+						const mainFirstRowTop = (groupBounds.top + groupBounds.bottom) / 2 - 42;
+						return {
+							name: fixture.name,
+							height,
+							headerHeight,
+							firstButtonAligned: Math.abs(firstButtonTop - mainFirstRowTop) < 1
+						};
+					})
+				);
 			}
 		}
-		assert.deepStrictEqual(results, results.map(result => ({ ...result, firstButtonAligned: true })));
+		assert.deepStrictEqual(
+			results,
+			results.map(result => ({ ...result, firstButtonAligned: true }))
+		);
 	});
 
 	test('observes only alignment targets and preceding toolbars while following header changes', () => {
 		const observed: Element[] = [];
 		let observer: TestResizeObserver | undefined;
 		class TestResizeObserver implements ResizeObserver {
-			constructor(readonly callback: ResizeObserverCallback) { observer = this; }
-			observe(target: Element): void { observed.push(target); }
-			unobserve(): void { }
-			disconnect(): void { }
+			constructor(readonly callback: ResizeObserverCallback) {
+				observer = this;
+			}
+			observe(target: Element): void {
+				observed.push(target);
+			}
+			unobserve(): void {}
+			disconnect(): void {}
 		}
 		const group = append(mainWindow.document.body, $('.editor-group-container'));
 		group.style.cssText = 'height: 220px; width: 400px; display: flex; flex-direction: column;';
@@ -148,7 +162,7 @@ suite('Sessions - Empty state layout', () => {
 		const geometry = () => ({
 			aligned: Math.abs(anchor.getBoundingClientRect().top - (group.getBoundingClientRect().top + group.getBoundingClientRect().bottom) / 2 + 42) < 1,
 			belowToolbar: content.getBoundingClientRect().top >= toolbar.getBoundingClientRect().bottom,
-			insidePanel: content.getBoundingClientRect().bottom <= group.getBoundingClientRect().bottom,
+			insidePanel: content.getBoundingClientRect().bottom <= group.getBoundingClientRect().bottom
 		});
 		const before = geometry();
 		header.style.flexBasis = '40px';
@@ -157,25 +171,42 @@ suite('Sessions - Empty state layout', () => {
 		const clamped = geometry();
 		group.style.height = '400px';
 		observer.callback([], observer);
-		assert.deepStrictEqual({
-			targets: observed.map(element => element === container ? 'container' : element === group ? 'group' : element === anchor ? 'anchor' : element === content ? 'content' : element === toolbar ? 'toolbar' : 'unrelated'),
-			before,
-			clamped,
-			resized: geometry(),
-		}, {
-			targets: ['container', 'group', 'anchor', 'content', 'toolbar'],
-			before: { aligned: true, belowToolbar: true, insidePanel: true },
-			clamped: { aligned: false, belowToolbar: true, insidePanel: true },
-			resized: { aligned: true, belowToolbar: true, insidePanel: true },
-		});
+		assert.deepStrictEqual(
+			{
+				targets: observed.map(element =>
+					element === container
+						? 'container'
+						: element === group
+							? 'group'
+							: element === anchor
+								? 'anchor'
+								: element === content
+									? 'content'
+									: element === toolbar
+										? 'toolbar'
+										: 'unrelated'
+				),
+				before,
+				clamped,
+				resized: geometry()
+			},
+			{
+				targets: ['container', 'group', 'anchor', 'content', 'toolbar'],
+				before: { aligned: true, belowToolbar: true, insidePanel: true },
+				clamped: { aligned: false, belowToolbar: true, insidePanel: true },
+				resized: { aligned: true, belowToolbar: true, insidePanel: true }
+			}
+		);
 	});
 
 	test('clamps short panels below the toolbar and cleans up positioning on dispose', () => {
 		let disconnected = false;
 		class TestResizeObserver implements ResizeObserver {
-			observe(): void { }
-			unobserve(): void { }
-			disconnect(): void { disconnected = true; }
+			observe(): void {}
+			unobserve(): void {}
+			disconnect(): void {
+				disconnected = true;
+			}
 		}
 		const group = append(mainWindow.document.body, $('.editor-group-container'));
 		group.style.cssText = 'height: 160px; width: 400px; display: flex; flex-direction: column;';
@@ -192,17 +223,20 @@ suite('Sessions - Empty state layout', () => {
 		const contentBounds = content.getBoundingClientRect();
 		const before = {
 			belowToolbar: contentBounds.top >= toolbar.getBoundingClientRect().bottom,
-			insidePanel: contentBounds.bottom <= group.getBoundingClientRect().bottom,
+			insidePanel: contentBounds.bottom <= group.getBoundingClientRect().bottom
 		};
 		layout.dispose();
-		assert.deepStrictEqual({
-			before,
-			disconnected,
-			positioningRemoved: !content.classList.contains('sessions-empty-state-aligned') && content.style.translate === '',
-		}, {
-			before: { belowToolbar: true, insidePanel: true },
-			disconnected: true,
-			positioningRemoved: true,
-		});
+		assert.deepStrictEqual(
+			{
+				before,
+				disconnected,
+				positioningRemoved: !content.classList.contains('sessions-empty-state-aligned') && content.style.translate === ''
+			},
+			{
+				before: { belowToolbar: true, insidePanel: true },
+				disconnected: true,
+				positioningRemoved: true
+			}
+		);
 	});
 });

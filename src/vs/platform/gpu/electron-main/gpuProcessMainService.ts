@@ -25,7 +25,6 @@ export interface IGPUProcessMainService {
 }
 
 export class GPUProcessMainService extends Disposable implements IGPUProcessMainService {
-
 	declare readonly _serviceBrand: undefined;
 
 	private readonly _onDidUpdateFeatureStatus = this._register(new Emitter<GPUFeatureStatus | undefined>());
@@ -35,19 +34,27 @@ export class GPUProcessMainService extends Disposable implements IGPUProcessMain
 	readonly onDidExitProcess = this._onDidExitProcess.event;
 
 	private _featureStatus: GPUFeatureStatus | undefined;
-	get featureStatus(): GPUFeatureStatus | undefined { return this._featureStatus; }
+	get featureStatus(): GPUFeatureStatus | undefined {
+		return this._featureStatus;
+	}
 
 	constructor(private readonly app: App) {
 		super();
 
 		this._register(Event.fromNodeEventEmitter(app, 'gpu-info-update')(() => this.refreshFeatureStatus()));
-		this._register(Event.fromNodeEventEmitter<Details>(app, 'child-process-gone', (_event: Electron.Event, details: Details) => details)(details => {
-			if (details.type === 'GPU') {
-				// Electron retains the pre-exit status until the next gpu-info-update.
-				this.updateFeatureStatus(undefined);
-				this._onDidExitProcess.fire({ reason: details.reason });
-			}
-		}));
+		this._register(
+			Event.fromNodeEventEmitter<Details>(
+				app,
+				'child-process-gone',
+				(_event: Electron.Event, details: Details) => details
+			)(details => {
+				if (details.type === 'GPU') {
+					// Electron retains the pre-exit status until the next gpu-info-update.
+					this.updateFeatureStatus(undefined);
+					this._onDidExitProcess.fire({ reason: details.reason });
+				}
+			})
+		);
 		this.refreshFeatureStatus();
 	}
 

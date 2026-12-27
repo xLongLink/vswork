@@ -3,8 +3,18 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { isMessageHiddenFromTranscript, isMessageRequestHiddenFromTranscript, readMessageSystemInitiatedLabel, readAgentMessageRoundTripMetadata } from '../../../../../../platform/agentHost/common/meta/agentMessageMeta.js';
-import { readUsageInfoMeta, type UsageInfoMeta, type IAgentContextUsage, type IAgentChatUsage } from '../../../../../../platform/agentHost/common/meta/agentUsageMeta.js';
+import {
+	isMessageHiddenFromTranscript,
+	isMessageRequestHiddenFromTranscript,
+	readMessageSystemInitiatedLabel,
+	readAgentMessageRoundTripMetadata
+} from '../../../../../../platform/agentHost/common/meta/agentMessageMeta.js';
+import {
+	readUsageInfoMeta,
+	type UsageInfoMeta,
+	type IAgentContextUsage,
+	type IAgentChatUsage
+} from '../../../../../../platform/agentHost/common/meta/agentUsageMeta.js';
 import { readAgentModelCallDiagnostics } from '../../../../../../platform/agentHost/common/meta/agentModelCallMeta.js';
 import { decodeBase64 } from '../../../../../../base/common/buffer.js';
 import { Codicon } from '../../../../../../base/common/codicons.js';
@@ -19,26 +29,94 @@ import { Schemas } from '../../../../../../base/common/network.js';
 import { posix, win32 } from '../../../../../../base/common/path.js';
 import { URI } from '../../../../../../base/common/uri.js';
 import { generateUuid } from '../../../../../../base/common/uuid.js';
-import { getTurnError, MessageKind, ToolCallCancellationReason, ToolCallContributorKind, ToolCallRiskAssessmentStatus, ToolCallStatus, ResponsePartKind, TurnState, getInlineToolInput, getToolFileEdits, getToolOutputText, getToolSubagentContent, hasReportedUsage, ChatInputAnswerState, ChatInputAnswerValueKind, ChatInputQuestionKind, ChatInputResponseKind, type ActiveTurn, type ChatInputAnswer, type ChatInputQuestion, type ChatInputRequest, type ICompletedToolCall, type InputRequestResponsePart, type Message, type TerminalCommandResult, type ToolCallPendingConfirmationState, type ToolCallState, type ToolResultSubagentContent, type Turn, FileEditKind, ToolResultContentType, type ToolResultContent, type UsageInfo, AHP_CHAT_SCHEME, type IModelRoutedInfo } from '../../../../../../platform/agentHost/common/state/sessionState.js';
+import {
+	getTurnError,
+	MessageKind,
+	ToolCallCancellationReason,
+	ToolCallContributorKind,
+	ToolCallRiskAssessmentStatus,
+	ToolCallStatus,
+	ResponsePartKind,
+	TurnState,
+	getInlineToolInput,
+	getToolFileEdits,
+	getToolOutputText,
+	getToolSubagentContent,
+	hasReportedUsage,
+	ChatInputAnswerState,
+	ChatInputAnswerValueKind,
+	ChatInputQuestionKind,
+	ChatInputResponseKind,
+	type ActiveTurn,
+	type ChatInputAnswer,
+	type ChatInputQuestion,
+	type ChatInputRequest,
+	type ICompletedToolCall,
+	type InputRequestResponsePart,
+	type Message,
+	type TerminalCommandResult,
+	type ToolCallPendingConfirmationState,
+	type ToolCallState,
+	type ToolResultSubagentContent,
+	type Turn,
+	FileEditKind,
+	ToolResultContentType,
+	type ToolResultContent,
+	type UsageInfo,
+	AHP_CHAT_SCHEME,
+	type IModelRoutedInfo
+} from '../../../../../../platform/agentHost/common/state/sessionState.js';
 import { readAgentPlanReview, type IAgentPlanReview } from '../../../../../../platform/agentHost/common/meta/agentPlanReview.js';
 import { ChatInputRequestPurpose, readChatInputRequestPurpose } from '../../../../../../platform/agentHost/common/meta/agentChatInputRequestMeta.js';
-import { getShellAuthenticationTitle, readShellAuthentication, type IShellAuthenticationPrompt } from '../../../../../../platform/agentHost/common/meta/agentShellAuthenticationMeta.js';
-import { isComputerUseActivationAccepted, readComputerUseActivationCard, readComputerUseSetupCard } from '../../../../../../platform/agentHost/common/meta/computerUse.js';
+import {
+	getShellAuthenticationTitle,
+	readShellAuthentication,
+	type IShellAuthenticationPrompt
+} from '../../../../../../platform/agentHost/common/meta/agentShellAuthenticationMeta.js';
+import {
+	isComputerUseActivationAccepted,
+	readComputerUseActivationCard,
+	readComputerUseSetupCard
+} from '../../../../../../platform/agentHost/common/meta/computerUse.js';
 import { getToolKind as getProtocolToolKind } from '../../../../../../platform/agentHost/common/state/sessionReducers.js';
-import { copilotCliToolInputContract, readToolCallMeta, readToolCallPresentation, readToolCallResponseMarkdown, type IAgentToolOutputChunk, type IToolCallHookDenialMeta } from '../../../../../../platform/agentHost/common/meta/agentToolCallMeta.js';
+import {
+	copilotCliToolInputContract,
+	readToolCallMeta,
+	readToolCallPresentation,
+	readToolCallResponseMarkdown,
+	type IAgentToolOutputChunk,
+	type IToolCallHookDenialMeta
+} from '../../../../../../platform/agentHost/common/meta/agentToolCallMeta.js';
 import { readImageGenerationToolMetadata } from '../../../../../../platform/agentHost/common/meta/agentImageGenerationMeta.js';
 import { readAttachmentDetail } from '../../../../../../platform/agentHost/common/meta/attachmentMeta.js';
-import { getCompletionDescription, readCompletionAttachmentMeta, restoreLegacySkillAttachment } from '../../../../../../platform/agentHost/common/meta/agentCompletionAttachmentMeta.js';
+import {
+	getCompletionDescription,
+	readCompletionAttachmentMeta,
+	restoreLegacySkillAttachment
+} from '../../../../../../platform/agentHost/common/meta/agentCompletionAttachmentMeta.js';
 import { COPILOT_HYDRA_FUSION_MODEL_ID } from '../../../../../../platform/agentHost/common/copilotCliConfig.js';
 import { modelRouterNameFromModelId } from '../../../../../../platform/agentHost/common/modelRouter.js';
 import { getChatErrorDetailsFromMeta, IChatErrorContext } from '../../../common/chatErrorMessages.js';
 import { AICustomizationManagementCommands, AICustomizationManagementSection } from '../../../common/aiCustomizationWorkspaceService.js';
-import { AGENT_HOST_SCHEME, createAgentHostResourceUriMapper, type IAgentHostResourceUriMapper, toAgentHostContentUri, toAgentHostUri } from '../../../../../../platform/agentHost/common/agentHostUri.js';
-import { AgentHostElementAttachmentDisplayKind, getElementAttachmentCorrelationId } from '../../../../../../platform/agentHost/common/meta/agentElementAttachments.js';
+import {
+	AGENT_HOST_SCHEME,
+	createAgentHostResourceUriMapper,
+	type IAgentHostResourceUriMapper,
+	toAgentHostContentUri,
+	toAgentHostUri
+} from '../../../../../../platform/agentHost/common/agentHostUri.js';
+import {
+	AgentHostElementAttachmentDisplayKind,
+	getElementAttachmentCorrelationId
+} from '../../../../../../platform/agentHost/common/meta/agentElementAttachments.js';
 import { AgentHostAutoReplyAnswer } from '../../../../../../platform/agentHost/common/agentHostSchema.js';
 import { isPresentWorkTool, SessionServerToolName } from '../../../../../../platform/agentHost/common/serverToolNames.js';
 import { mapWorkPresentationMediaPaths, toWorkPresentationMarkdown } from '../../../../../../platform/agentHost/common/workPresentation.js';
-import { getAgentFeedbackAttachmentMetadata, isAgentFeedbackAnnotationsAttachment, isAgentFeedbackAttachment } from '../../../../../../platform/agentHost/common/meta/agentFeedbackAttachments.js';
+import {
+	getAgentFeedbackAttachmentMetadata,
+	isAgentFeedbackAnnotationsAttachment,
+	isAgentFeedbackAttachment
+} from '../../../../../../platform/agentHost/common/meta/agentFeedbackAttachments.js';
 import { getBrowserViewAttachmentMetadata, isBrowserViewAttachment } from '../../../../../../platform/agentHost/common/meta/browserViewAttachments.js';
 import {
 	getDebugSessionAttachmentMetadata,
@@ -46,24 +124,50 @@ import {
 	isDebugPausedLocationNoteAttachment,
 	isDebugSessionAttachment,
 	isDebugSessionConsoleAttachment,
-	isDebugVariableAttachment,
+	isDebugVariableAttachment
 } from '../../../../../../platform/agentHost/common/meta/debugAttachments.js';
 import {
 	getTestResultAttachmentMetadata,
 	isTestResultAttachment,
-	isTestResultOutputAttachment,
+	isTestResultOutputAttachment
 } from '../../../../../../platform/agentHost/common/meta/testingAttachments.js';
 import { readAgentMessageDelegationMeta } from '../../../../../../platform/agentHost/common/meta/agentMessageDelegationMeta.js';
 import { isAgentMergeMessage } from '../../../../../../platform/agentHost/common/meta/agentMergeMessageMeta.js';
-import { readArtifactIntegrationNotice, readArtifactIntegrationRequest } from '../../../../../../platform/agentHost/common/meta/agentHostArtifactIntegrationMeta.js';
+import {
+	readArtifactIntegrationNotice,
+	readArtifactIntegrationRequest
+} from '../../../../../../platform/agentHost/common/meta/agentHostArtifactIntegrationMeta.js';
 import { getReasoningEffortLabel } from '../../../../../../platform/agentHost/common/reasoningEffort.js';
-import { AgentHookOutcome, AgentSystemNotificationKind, AgentSystemNotificationSeverity, AgentSystemNotificationWorkspaceKind, readAgentSystemNotificationMeta, type IAgentSystemNotificationHookMeta } from '../../../../../../platform/agentHost/common/meta/agentSystemNotificationMeta.js';
+import {
+	AgentHookOutcome,
+	AgentSystemNotificationKind,
+	AgentSystemNotificationSeverity,
+	AgentSystemNotificationWorkspaceKind,
+	readAgentSystemNotificationMeta,
+	type IAgentSystemNotificationHookMeta
+} from '../../../../../../platform/agentHost/common/meta/agentSystemNotificationMeta.js';
 import { isViewUnreviewedCommentsTool, isAddCommentTool } from '../../../../../../platform/agentHost/common/meta/agentFeedbackAnnotations.js';
-import { AGENT_HOST_SESSION_LINK_SCHEME, buildOpenSessionLinkUri, isCreateChatTool, isCreateSessionTool, isSendMessageTool, parseOpenSessionLinkChatId, parseOpenSessionLinkUri } from '../../../../../../platform/agentHost/common/openSessionLink.js';
+import {
+	AGENT_HOST_SESSION_LINK_SCHEME,
+	buildOpenSessionLinkUri,
+	isCreateChatTool,
+	isCreateSessionTool,
+	isSendMessageTool,
+	parseOpenSessionLinkChatId,
+	parseOpenSessionLinkUri
+} from '../../../../../../platform/agentHost/common/openSessionLink.js';
 import { getAgentHostChatId } from '../../../../../../platform/agentHost/common/agentHostChatIdentity.js';
 import { parsePartialToolInputForDisplay } from '../../../../../../platform/agentHost/common/partialToolInput.js';
 import { AuthenticateTargetKind } from '../../../../../../platform/agentHost/common/state/sessionProtocol.js';
-import { MessageAttachmentKind, type FileEdit, type MessageAttachment, type ReasoningResponsePart, type ResponsePart, type StringOrMarkdown, type TextRange } from '../../../../../../platform/agentHost/common/state/protocol/state.js';
+import {
+	MessageAttachmentKind,
+	type FileEdit,
+	type MessageAttachment,
+	type ReasoningResponsePart,
+	type ResponsePart,
+	type StringOrMarkdown,
+	type TextRange
+} from '../../../../../../platform/agentHost/common/state/protocol/state.js';
 import { normalizeFileEdit } from '../../../../../../platform/agentHost/common/fileEditDiff.js';
 import { AgentSession } from '../../../../../../platform/agentHost/common/agent.js';
 import product from '../../../../../../platform/product/common/product.js';
@@ -71,8 +175,45 @@ import { ConfigureAutomationToolReferenceName } from '../../../common/automation
 import { OPEN_SESSION_COMPARISON_COMMAND_ID } from '../../../../../common/sessionComparisonConstants.js';
 import { resolveCopilotCliHookType } from '../../../common/promptSyntax/hookCopilotCliCompat.js';
 import { HOOK_METADATA } from '../../../common/promptSyntax/hookTypes.js';
-import { EDIT_DECISION_MODEL_ROUTER_COMMAND_ID, TUNE_DECISION_MODEL_ROUTER_COMMAND_ID, type IModelRouterDecisionTarget } from '../../chatManagement/modelRoutersEditorInput.js';
-import { formatCopilotCreditsLabel, getSubagentIsActive, ElicitationState, type ChatExternalEditKind, type IChatCommandButton, type ChatMcpAppData, type IChatAgentFeedbackReviewConfirmationData, type IChatAutomationConfiguredData, type IChatAutoModeResolutionPart, type IChatSystemNotificationPart, type IChatExternalEdit, type IChatGeneratedImageData, type IChatMarkdownContent, type IChatMcpAuthenticationRequiredServer, type IChatModifiedFilesConfirmationData, type IChatProgress, type IChatQuestion, type IChatQuestionAnswerValue, type IChatQuestionAnswers, type IChatSingleSelectAnswer, type IChatResponseErrorDetails, type IChatSearchToolInvocationData, type IChatSessionTargetData, type IChatSubagentToolInvocationData, type IChatTerminalToolInvocationData, type IChatThinkingPart, type IChatToolInputInvocationData, type IChatToolInvocationSerialized, type IChatUsage, type IChatUsagePromptTokenDetail, ToolConfirmKind, AgentFeedbackReviewCommandId } from '../../../common/chatService/chatService.js';
+import {
+	EDIT_DECISION_MODEL_ROUTER_COMMAND_ID,
+	TUNE_DECISION_MODEL_ROUTER_COMMAND_ID,
+	type IModelRouterDecisionTarget
+} from '../../chatManagement/modelRoutersEditorInput.js';
+import {
+	formatCopilotCreditsLabel,
+	getSubagentIsActive,
+	ElicitationState,
+	type ChatExternalEditKind,
+	type IChatCommandButton,
+	type ChatMcpAppData,
+	type IChatAgentFeedbackReviewConfirmationData,
+	type IChatAutomationConfiguredData,
+	type IChatAutoModeResolutionPart,
+	type IChatSystemNotificationPart,
+	type IChatExternalEdit,
+	type IChatGeneratedImageData,
+	type IChatMarkdownContent,
+	type IChatMcpAuthenticationRequiredServer,
+	type IChatModifiedFilesConfirmationData,
+	type IChatProgress,
+	type IChatQuestion,
+	type IChatQuestionAnswerValue,
+	type IChatQuestionAnswers,
+	type IChatSingleSelectAnswer,
+	type IChatResponseErrorDetails,
+	type IChatSearchToolInvocationData,
+	type IChatSessionTargetData,
+	type IChatSubagentToolInvocationData,
+	type IChatTerminalToolInvocationData,
+	type IChatThinkingPart,
+	type IChatToolInputInvocationData,
+	type IChatToolInvocationSerialized,
+	type IChatUsage,
+	type IChatUsagePromptTokenDetail,
+	ToolConfirmKind,
+	AgentFeedbackReviewCommandId
+} from '../../../common/chatService/chatService.js';
 import { isTerminalCommandPrompt, type IChatSessionHistoryItem } from '../../../common/chatSessionsService.js';
 import { type IQuotaSnapshot, type IRateLimitSnapshot } from '../../../../../services/chat/common/chatEntitlementService.js';
 import { ChatToolInvocation } from '../../../common/model/chatProgressTypes/chatToolInvocation.js';
@@ -80,9 +221,25 @@ import { ChatPlanReviewData } from '../../../common/model/chatProgressTypes/chat
 import { ChatQuestionCarouselData } from '../../../common/model/chatProgressTypes/chatQuestionCarouselData.js';
 import { type ChatRequestSource, type IChatRequestVariableData, type IChatSessionCost } from '../../../common/model/chatModel.js';
 import { ChatRequestOriginKind, type IChatRequestOrigin } from '../../../common/chatRequestOrigin.js';
-import { AgentHostCompletionReferenceKind, restoreChatTranscriptContextVariableEntry, restorePasteVariableEntryFromAttachment, toAgentHostCompletionVariableEntry, type IAgentFeedbackVariableEntry, type IChatRequestVariableEntry, type IElementVariableEntry } from '../../../common/attachments/chatVariableEntries.js';
+import {
+	AgentHostCompletionReferenceKind,
+	restoreChatTranscriptContextVariableEntry,
+	restorePasteVariableEntryFromAttachment,
+	toAgentHostCompletionVariableEntry,
+	type IAgentFeedbackVariableEntry,
+	type IChatRequestVariableEntry,
+	type IElementVariableEntry
+} from '../../../common/attachments/chatVariableEntries.js';
 import { GITHUB_CONTEXT_ATTACHMENT_ID_PREFIX } from '../../../common/attachments/chatInlineAttachments.js';
-import { type IToolConfirmationMessages, type IToolData, type IPreparedToolInvocation, type IToolResult, type IToolResultInputOutputDetails, ToolDataSource, ToolInvocationPresentation } from '../../../common/tools/languageModelToolsService.js';
+import {
+	type IToolConfirmationMessages,
+	type IToolData,
+	type IPreparedToolInvocation,
+	type IToolResult,
+	type IToolResultInputOutputDetails,
+	ToolDataSource,
+	ToolInvocationPresentation
+} from '../../../common/tools/languageModelToolsService.js';
 import { ChatToolInvocationSummary, getToolInvocationSummaryFromInput } from '../../../common/tools/toolInvocationSummary.js';
 import { MCP } from '../../../../mcp/common/modelContextProtocol.js';
 import { basename, isEqual } from '../../../../../../base/common/resources.js';
@@ -152,7 +309,11 @@ function isRenameChatTool(toolCall: ToolCallState): boolean {
 }
 
 /** The server tools whose confirmation names everything they act on itself, so their raw input is not shown. */
-const SERVER_TOOLS_HIDING_INPUT: readonly string[] = [SessionServerToolName.SetWorkspace, SessionServerToolName.IsolateSession, SessionServerToolName.CheckoutPullRequestSession];
+const SERVER_TOOLS_HIDING_INPUT: readonly string[] = [
+	SessionServerToolName.SetWorkspace,
+	SessionServerToolName.IsolateSession,
+	SessionServerToolName.CheckoutPullRequestSession
+];
 
 function hidesToolInput(toolCall: ToolCallState): boolean {
 	return SERVER_TOOLS_HIDING_INPUT.some(name => toolCall.toolName === name || toolCall.toolName.endsWith(`__${name}`));
@@ -175,17 +336,22 @@ function isAutomaticTitleRename(toolCall: ToolCallState): boolean {
 }
 
 function shouldHideAutomaticTitleRename(toolCall: ToolCallState): boolean {
-	return isAutomaticTitleRename(toolCall)
-		&& toolCall.status !== ToolCallStatus.Cancelled
-		&& (toolCall.status !== ToolCallStatus.Completed || toolCall.success);
+	return (
+		isAutomaticTitleRename(toolCall) && toolCall.status !== ToolCallStatus.Cancelled && (toolCall.status !== ToolCallStatus.Completed || toolCall.success)
+	);
 }
 
 /**
  * Response text that a completed tool call reports, shown in the response in place of the call. A subagent's
  * call keeps its row in the parent's response, which doesn't show the subagent's text.
  */
-export function toolCallToResponseMarkdown(toolCall: ToolCallState, subAgentInvocationId: string | undefined, resourceUris: IAgentHostResourceUriMapper): IChatMarkdownContent | undefined {
-	const markdown = subAgentInvocationId === undefined ? readToolCallResponseMarkdown(toolCall) ?? workPresentationToResponseMarkdown(toolCall, resourceUris) : undefined;
+export function toolCallToResponseMarkdown(
+	toolCall: ToolCallState,
+	subAgentInvocationId: string | undefined,
+	resourceUris: IAgentHostResourceUriMapper
+): IChatMarkdownContent | undefined {
+	const markdown =
+		subAgentInvocationId === undefined ? (readToolCallResponseMarkdown(toolCall) ?? workPresentationToResponseMarkdown(toolCall, resourceUris)) : undefined;
 	return markdown ? { kind: 'markdownContent', content: new MarkdownString(markdown) } : undefined;
 }
 
@@ -225,7 +391,9 @@ export function parseAhpTerminalToolSessionId(id: string): { terminal: string; s
 		if (typeof parsed?.terminal === 'string' && typeof parsed?.session === 'string') {
 			return parsed;
 		}
-	} catch { /* not an AHP terminal session ID */ }
+	} catch {
+		/* not an AHP terminal session ID */
+	}
 	return undefined;
 }
 
@@ -242,12 +410,12 @@ function convertProtocolAnswer(answer: ChatInputAnswer): IChatQuestionAnswerValu
 		case ChatInputAnswerValueKind.Selected:
 			return {
 				selectedValue: answer.value.value,
-				freeformValue: answer.value.freeformValues?.[0],
+				freeformValue: answer.value.freeformValues?.[0]
 			};
 		case ChatInputAnswerValueKind.SelectedMany:
 			return {
 				selectedValues: answer.value.value,
-				freeformValue: answer.value.freeformValues?.[0],
+				freeformValue: answer.value.freeformValues?.[0]
 			};
 	}
 }
@@ -267,10 +435,11 @@ export function convertProtocolAnswers(raw: Record<string, ChatInputAnswer> | un
 }
 
 export function containsAutomaticReplyAnswer(raw: Record<string, ChatInputAnswer> | undefined): boolean {
-	return Object.values(raw ?? {}).some(answer =>
-		answer.state === ChatInputAnswerState.Submitted
-		&& answer.value.kind === ChatInputAnswerValueKind.Text
-		&& answer.value.value === AgentHostAutoReplyAnswer
+	return Object.values(raw ?? {}).some(
+		answer =>
+			answer.state === ChatInputAnswerState.Submitted &&
+			answer.value.kind === ChatInputAnswerValueKind.Text &&
+			answer.value.value === AgentHostAutoReplyAnswer
 	);
 }
 
@@ -294,7 +463,7 @@ function rewriteQuestionMarkdownLinks(markdown: string, connectionAuthority: str
 			}
 			const prefix = token.type === 'image' ? '![' : '[';
 			return `${prefix}${escapeMarkdownLinkLabel(token.text ?? '')}](${href})`;
-		},
+		}
 	});
 }
 
@@ -313,7 +482,7 @@ export function createInputRequestCarousel(inputReq: ChatInputRequest, connectio
 					detailedMessage,
 					required: question.required,
 					allowFreeformInput: question.allowFreeformInput ?? true,
-					options: question.options.map(option => ({ id: option.id, label: option.label, value: option.id })),
+					options: question.options.map(option => ({ id: option.id, label: option.label, value: option.id }))
 				};
 			case ChatInputQuestionKind.MultiSelect:
 				return {
@@ -323,7 +492,7 @@ export function createInputRequestCarousel(inputReq: ChatInputRequest, connectio
 					detailedMessage,
 					required: question.required,
 					allowFreeformInput: question.allowFreeformInput ?? true,
-					options: question.options.map(option => ({ id: option.id, label: option.label, value: option.id })),
+					options: question.options.map(option => ({ id: option.id, label: option.label, value: option.id }))
 				};
 			case ChatInputQuestionKind.Boolean:
 				return {
@@ -335,9 +504,9 @@ export function createInputRequestCarousel(inputReq: ChatInputRequest, connectio
 					allowFreeformInput: false,
 					defaultValue: question.defaultValue === undefined ? undefined : String(question.defaultValue),
 					options: [
-						{ id: BOOLEAN_TRUE_OPTION_ID, label: localize('chat.inputRequest.boolean.true', "True"), value: BOOLEAN_TRUE_OPTION_ID },
-						{ id: BOOLEAN_FALSE_OPTION_ID, label: localize('chat.inputRequest.boolean.false', "False"), value: BOOLEAN_FALSE_OPTION_ID },
-					],
+						{ id: BOOLEAN_TRUE_OPTION_ID, label: localize('chat.inputRequest.boolean.true', 'True'), value: BOOLEAN_TRUE_OPTION_ID },
+						{ id: BOOLEAN_FALSE_OPTION_ID, label: localize('chat.inputRequest.boolean.false', 'False'), value: BOOLEAN_FALSE_OPTION_ID }
+					]
 				};
 			case ChatInputQuestionKind.Text:
 				return {
@@ -346,7 +515,7 @@ export function createInputRequestCarousel(inputReq: ChatInputRequest, connectio
 					title,
 					detailedMessage,
 					required: question.required,
-					defaultValue: question.defaultValue,
+					defaultValue: question.defaultValue
 				};
 			default:
 				return {
@@ -354,7 +523,7 @@ export function createInputRequestCarousel(inputReq: ChatInputRequest, connectio
 					type: 'text',
 					title,
 					detailedMessage,
-					required: question.required,
+					required: question.required
 				};
 		}
 	});
@@ -364,26 +533,17 @@ export function createInputRequestCarousel(inputReq: ChatInputRequest, connectio
 			id: 'answer',
 			type: 'text',
 			title: rewriteQuestionMarkdownLinks(inputReq.message ?? '', connectionAuthority),
-			required: true,
+			required: true
 		});
 	}
 
 	const message = inputReq.message;
 	const firstQuestion = inputReq.questions?.[0];
-	const carouselMessage = message
-		&& firstQuestion
-		&& message.trim() !== getInputQuestionText(firstQuestion).title.trim()
-		&& message.trim() !== firstQuestion.message.trim()
-		? rawMarkdownToString(message, connectionAuthority)
-		: undefined;
-	const carousel = new ChatQuestionCarouselData(
-		questions,
-		true,
-		inputReq.id,
-		undefined,
-		undefined,
-		carouselMessage,
-	);
+	const carouselMessage =
+		message && firstQuestion && message.trim() !== getInputQuestionText(firstQuestion).title.trim() && message.trim() !== firstQuestion.message.trim()
+			? rawMarkdownToString(message, connectionAuthority)
+			: undefined;
+	const carousel = new ChatQuestionCarouselData(questions, true, inputReq.id, undefined, undefined, carouselMessage);
 	carousel.answerPresentation = 'conversation';
 	return carousel;
 }
@@ -395,33 +555,56 @@ const SHELL_AUTHENTICATION_CANCEL = 'cancel';
 
 export function createShellAuthenticationCarousel(requestId: string, prompt: IShellAuthenticationPrompt, canAnswer = true): ChatQuestionCarouselData {
 	const note = !canAnswer
-		? { icon: Codicon.info, text: localize('agentHost.shellAuthentication.cannotAnswer', "This connection can't send your answer privately, so you can only cancel the prompt here.") }
-		: { icon: Codicon.lock, text: localize('agentHost.shellAuthentication.disclosure', "Your answer goes only to {0} and isn't sent to the model.", prompt.program) };
+		? {
+				icon: Codicon.info,
+				text: localize(
+					'agentHost.shellAuthentication.cannotAnswer',
+					"This connection can't send your answer privately, so you can only cancel the prompt here."
+				)
+			}
+		: {
+				icon: Codicon.lock,
+				text: localize('agentHost.shellAuthentication.disclosure', "Your answer goes only to {0} and isn't sent to the model.", prompt.program)
+			};
 	const base = {
 		id: SHELL_AUTHENTICATION_QUESTION_ID,
 		title: getShellAuthenticationTitle(prompt),
-		context: prompt.command ? `${localize('agentHost.shellAuthentication.command', "Command:")}\n${prompt.command}` : undefined,
+		context: prompt.command ? `${localize('agentHost.shellAuthentication.command', 'Command:')}\n${prompt.command}` : undefined,
 		description: prompt.prompt.trim() || undefined,
 		note,
-		required: true,
+		required: true
 	};
 	const question: IChatQuestion = !canAnswer
 		? {
-			...base,
-			type: 'singleSelect',
-			allowFreeformInput: false,
-			options: [{ id: SHELL_AUTHENTICATION_CANCEL, label: localize('agentHost.shellAuthentication.cancelPrompt', "Cancel Prompt"), value: SHELL_AUTHENTICATION_CANCEL }],
-		}
-		: prompt.inputKind === 'confirm'
-			? {
 				...base,
 				type: 'singleSelect',
 				allowFreeformInput: false,
 				options: [
-					{ id: SHELL_AUTHENTICATION_CONFIRM_YES, label: localize('agentHost.shellAuthentication.yes', "Yes"), value: SHELL_AUTHENTICATION_CONFIRM_YES },
-					{ id: SHELL_AUTHENTICATION_CONFIRM_NO, label: localize('agentHost.shellAuthentication.no', "No"), value: SHELL_AUTHENTICATION_CONFIRM_NO },
-				],
+					{
+						id: SHELL_AUTHENTICATION_CANCEL,
+						label: localize('agentHost.shellAuthentication.cancelPrompt', 'Cancel Prompt'),
+						value: SHELL_AUTHENTICATION_CANCEL
+					}
+				]
 			}
+		: prompt.inputKind === 'confirm'
+			? {
+					...base,
+					type: 'singleSelect',
+					allowFreeformInput: false,
+					options: [
+						{
+							id: SHELL_AUTHENTICATION_CONFIRM_YES,
+							label: localize('agentHost.shellAuthentication.yes', 'Yes'),
+							value: SHELL_AUTHENTICATION_CONFIRM_YES
+						},
+						{
+							id: SHELL_AUTHENTICATION_CONFIRM_NO,
+							label: localize('agentHost.shellAuthentication.no', 'No'),
+							value: SHELL_AUTHENTICATION_CONFIRM_NO
+						}
+					]
+				}
 			: { ...base, type: 'text', password: prompt.inputKind === 'secret' };
 	const carousel = new ChatQuestionCarouselData([question], true, requestId);
 	carousel.answerPresentation = 'conversation';
@@ -437,7 +620,12 @@ export function getShellAuthenticationAnswer(prompt: IShellAuthenticationPrompt,
 	return typeof answer === 'string' ? answer : undefined;
 }
 
-export function createInputRequestPlanReview(inputReq: ChatInputRequest, planReview: IAgentPlanReview['review'], resourceUris: IAgentHostResourceUriMapper, connectionAuthority: string): ChatPlanReviewData {
+export function createInputRequestPlanReview(
+	inputReq: ChatInputRequest,
+	planReview: IAgentPlanReview['review'],
+	resourceUris: IAgentHostResourceUriMapper,
+	connectionAuthority: string
+): ChatPlanReviewData {
 	return new ChatPlanReviewData(
 		planReview.title,
 		rewriteQuestionMarkdownLinks(planReview.content, connectionAuthority),
@@ -446,28 +634,29 @@ export function createInputRequestPlanReview(inputReq: ChatInputRequest, planRev
 			label: action.label,
 			...(action.description ? { description: action.description } : {}),
 			...(action.default ? { default: true } : {}),
-			...(action.permissionLevel ? { permissionLevel: action.permissionLevel } : {}),
+			...(action.permissionLevel ? { permissionLevel: action.permissionLevel } : {})
 		})),
 		planReview.canProvideFeedback,
 		planReview.planUri ? resourceUris.fromAgentHost(URI.parse(planReview.planUri)).toJSON() : undefined,
-		inputReq.id,
+		inputReq.id
 	);
 }
 
 export function isEmptyFormInputRequest(inputReq: ChatInputRequest): boolean {
-	return !inputReq.url
-		&& readChatInputRequestPurpose(inputReq) === ChatInputRequestPurpose.Elicitation
-		&& !inputReq.questions?.length;
+	return !inputReq.url && readChatInputRequestPurpose(inputReq) === ChatInputRequestPurpose.Elicitation && !inputReq.questions?.length;
 }
 
-export function getElicitationInputRequestPresentation(inputReq: ChatInputRequest, connectionAuthority: string): { title: string; message: MarkdownString; acceptButtonLabel: string; rejectButtonLabel: string } {
+export function getElicitationInputRequestPresentation(
+	inputReq: ChatInputRequest,
+	connectionAuthority: string
+): { title: string; message: MarkdownString; acceptButtonLabel: string; rejectButtonLabel: string } {
 	const url = inputReq.url;
 	if (!url) {
 		return {
-			title: localize('agentHost.elicit.form.title', "Confirmation Required"),
+			title: localize('agentHost.elicit.form.title', 'Confirmation Required'),
 			message: rawMarkdownToString(inputReq.message ?? '', connectionAuthority),
-			acceptButtonLabel: localize('agentHost.elicit.form.accept', "Accept"),
-			rejectButtonLabel: localize('agentHost.elicit.form.decline', "Decline"),
+			acceptButtonLabel: localize('agentHost.elicit.form.accept', 'Accept'),
+			rejectButtonLabel: localize('agentHost.elicit.form.decline', 'Decline')
 		};
 	}
 
@@ -483,24 +672,26 @@ export function getElicitationInputRequestPresentation(inputReq: ChatInputReques
 		message.appendText(inputReq.message);
 		message.appendMarkdown('\n\n');
 	}
-	message.appendMarkdown(localize('agentHost.elicit.url.instruction', "Open this URL?"));
+	message.appendMarkdown(localize('agentHost.elicit.url.instruction', 'Open this URL?'));
 	message.appendCodeblock('', url);
 	return {
-		title: localize('agentHost.elicit.url.title', "Authorization Required"),
+		title: localize('agentHost.elicit.url.title', 'Authorization Required'),
 		message,
-		acceptButtonLabel: localize('agentHost.elicit.url.open', "Open {0}", authority),
-		rejectButtonLabel: localize('agentHost.elicit.url.cancel', "Cancel"),
+		acceptButtonLabel: localize('agentHost.elicit.url.open', 'Open {0}', authority),
+		rejectButtonLabel: localize('agentHost.elicit.url.cancel', 'Cancel')
 	};
 }
 
-export function inputRequestResponsePartToProgress(part: InputRequestResponsePart, connectionAuthority: string, resourceUris: IAgentHostResourceUriMapper = createAgentHostResourceUriMapper(connectionAuthority)): IChatProgress {
+export function inputRequestResponsePartToProgress(
+	part: InputRequestResponsePart,
+	connectionAuthority: string,
+	resourceUris: IAgentHostResourceUriMapper = createAgentHostResourceUriMapper(connectionAuthority)
+): IChatProgress {
 	const inputReq = part.request;
 	const planReview = readAgentPlanReview(inputReq);
 	if (planReview) {
 		const review = createInputRequestPlanReview(inputReq, planReview.review, resourceUris, connectionAuthority);
-		review.data = part.response === undefined
-			? undefined
-			: planReview.fromInputCompletion(part.response, inputReq.answers);
+		review.data = part.response === undefined ? undefined : planReview.fromInputCompletion(part.response, inputReq.answers);
 		review.isUsed = true;
 		return review;
 	}
@@ -514,7 +705,7 @@ export function inputRequestResponsePartToProgress(part: InputRequestResponsePar
 			subtitle: '',
 			source: undefined,
 			state: part.response === ChatInputResponseKind.Accept ? ElicitationState.Accepted : ElicitationState.Rejected,
-			isHidden: false,
+			isHidden: false
 		};
 	}
 
@@ -538,7 +729,7 @@ export function inputRequestResponsePartToProgress(part: InputRequestResponsePar
 			subtitle: '',
 			source: undefined,
 			state: part.response === ChatInputResponseKind.Accept ? ElicitationState.Accepted : ElicitationState.Rejected,
-			isHidden: false,
+			isHidden: false
 		};
 	}
 
@@ -552,14 +743,12 @@ export function inputRequestResponsePartToProgress(part: InputRequestResponsePar
 			subtitle: '',
 			source: undefined,
 			state: isComputerUseActivationAccepted(part.response, inputReq.answers) ? ElicitationState.Accepted : ElicitationState.Rejected,
-			isHidden: false,
+			isHidden: false
 		};
 	}
 
 	const carousel = createInputRequestCarousel(inputReq, connectionAuthority);
-	const answers = part.response === ChatInputResponseKind.Accept
-		? convertProtocolAnswers(inputReq.answers)
-		: undefined;
+	const answers = part.response === ChatInputResponseKind.Accept ? convertProtocolAnswers(inputReq.answers) : undefined;
 	carousel.data = answers ?? {};
 	carousel.isUsed = true;
 	carousel.autoReply = containsAutomaticReplyAnswer(inputReq.answers);
@@ -593,7 +782,7 @@ function applyToolCallProgress(invocation: ChatToolInvocation, tc: ToolCallState
 	}
 	const imageModel = readImageGenerationToolMetadata(tc)?.requestedModel;
 	const progressMessage = imageModel
-		? localize('imageGenerationModelProgress', "Generating image with {0}", imageModel.name ?? imageModel.id)
+		? localize('imageGenerationModelProgress', 'Generating image with {0}', imageModel.name ?? imageModel.id)
 		: readToolCallMeta(tc).progressMessage;
 	if (progressMessage !== undefined) {
 		invocation.acceptProgress({ message: progressMessage });
@@ -613,9 +802,8 @@ function getSubagentChatResource(tc: ToolCallState, subagentContent: ToolResultS
 function updateFusionPhaseToolSpecificData(invocation: ChatToolInvocation, tc: ToolCallState, sessionResource: URI): void {
 	const previous = invocation.toolSpecificData?.kind === 'subagent' ? invocation.toolSpecificData : undefined;
 	const data = getSubagentToolSpecificData(tc, sessionResource);
-	invocation.toolSpecificData = data && previous?.chatResource
-		? { ...data, chatResource: previous.chatResource, isChatAvailable: previous.isChatAvailable }
-		: data;
+	invocation.toolSpecificData =
+		data && previous?.chatResource ? { ...data, chatResource: previous.chatResource, isChatAvailable: previous.isChatAvailable } : data;
 	invocation.notifyToolSpecificDataChanged();
 }
 
@@ -637,10 +825,10 @@ function getSubagentToolSpecificData(tc: ToolCallState, sessionResource: URI): I
 			startedAt: phase.startedAt,
 			duration: phase.duration,
 			result: tc.status === ToolCallStatus.Completed ? getToolOutputText(tc) : undefined,
-			isChatAvailable: false,
+			isChatAvailable: false
 		};
 	}
-	const subagentContent = (tc.status === ToolCallStatus.Running || tc.status === ToolCallStatus.Completed) ? getToolSubagentContent(tc) : undefined;
+	const subagentContent = tc.status === ToolCallStatus.Running || tc.status === ToolCallStatus.Completed ? getToolSubagentContent(tc) : undefined;
 	if (!isSubagentTool(tc) && !subagentContent) {
 		return undefined;
 	}
@@ -651,7 +839,7 @@ function getSubagentToolSpecificData(tc: ToolCallState, sessionResource: URI): I
 		...(subagentContent?.title ? { agentDisplayName: subagentContent.title } : {}),
 		agentName: subagentContent?.agentName ?? getSubagentAgentName(tc),
 		chatResource: getSubagentChatResource(tc, subagentContent),
-		isChatAvailable: false,
+		isChatAvailable: false
 	};
 }
 
@@ -689,7 +877,7 @@ function getMcpAppData(tc: ToolCallState, connectionAuthority: string): ChatMcpA
 		connectionAuthority,
 		serverId: tc.contributor.customizationId,
 		serverName: readToolCallMeta(tc).mcpServerName,
-		channel: channelValue,
+		channel: channelValue
 	};
 }
 
@@ -715,17 +903,22 @@ function getToolSummary(tc: ToolCallState, resourceUris: IAgentHostResourceUriMa
 	const edits = getToolFileEdits(tc).map(normalizeFileEdit);
 	if (edits.length > 0) {
 		return edits.every(edit => edit !== undefined)
-			? { kind: 'edit', resources: edits.map(edit => ({ uri: resourceUris.fromAgentHost(edit.resource) })) } : { kind: 'unknown' };
+			? { kind: 'edit', resources: edits.map(edit => ({ uri: resourceUris.fromAgentHost(edit.resource) })) }
+			: { kind: 'unknown' };
 	}
 	const meta = readToolCallMeta(tc);
-	if (getTerminalContent(tc.content) || !tc.contributor && meta.toolKind === 'terminal') {
+	if (getTerminalContent(tc.content) || (!tc.contributor && meta.toolKind === 'terminal')) {
 		const exitCode = getTerminalCommandResult(tc)?.exitCode;
 		return { kind: exitCode !== undefined && exitCode !== 0 ? 'failed' : 'command' };
 	}
 	if (tc.contributor || meta['vscode.toolInputContract'] !== copilotCliToolInputContract) {
 		return { kind: 'unknown' };
 	}
-	return getToolInvocationSummaryFromInput(tc.toolName, getToolRawInput(tc), uri => resourceUris.fromAgentHost(uri), meta['vscode.viewedResourceType']) ?? { kind: 'unknown' };
+	return (
+		getToolInvocationSummaryFromInput(tc.toolName, getToolRawInput(tc), uri => resourceUris.fromAgentHost(uri), meta['vscode.viewedResourceType']) ?? {
+			kind: 'unknown'
+		}
+	);
 }
 
 function buildMcpAppToolInputData(tc: ToolCallState, connectionAuthority: string, existingRawInput?: unknown): IChatToolInputInvocationData | undefined {
@@ -736,7 +929,7 @@ function buildMcpAppToolInputData(tc: ToolCallState, connectionAuthority: string
 	return {
 		kind: 'input',
 		rawInput: existingRawInput ?? getToolRawInput(tc),
-		mcpAppData,
+		mcpAppData
 	};
 }
 
@@ -770,7 +963,13 @@ export function isSubagentToolName(toolName: string): boolean {
  * retry path, the failure is shown without a Retry link.
  * @param showHookFailures Whether hook failures are shown, from `chat.hooks.showWarnings`.
  */
-export function systemNotificationToChatPart(content: StringOrMarkdown | undefined, connectionAuthority: string, _meta?: Record<string, unknown>, managedPluginRetry?: IAgentHostManagedPluginRetryTarget, showHookFailures = false): IChatProgress | undefined {
+export function systemNotificationToChatPart(
+	content: StringOrMarkdown | undefined,
+	connectionAuthority: string,
+	_meta?: Record<string, unknown>,
+	managedPluginRetry?: IAgentHostManagedPluginRetryTarget,
+	showHookFailures = false
+): IChatProgress | undefined {
 	const meta = readAgentSystemNotificationMeta({ _meta });
 	if (meta.kind === AgentSystemNotificationKind.ResponseRoundEnded) {
 		// The chat model already treats an empty thinking chunk as the end of a thinking section.
@@ -782,23 +981,30 @@ export function systemNotificationToChatPart(content: StringOrMarkdown | undefin
 	if (readSlashCommandResource({ _meta }) && typeof content !== 'string') {
 		return {
 			kind: 'markdownContent',
-			content: new MarkdownString(rewriteMarkdownSource(content.markdown, {
-				rewriteLink: token => token.type === 'link'
-					? new MarkdownString().appendLink(rewriteAgentHostLinkTarget(token.href, connectionAuthority), token.text).value
-					: undefined,
-			})),
+			content: new MarkdownString(
+				rewriteMarkdownSource(content.markdown, {
+					rewriteLink: token =>
+						token.type === 'link'
+							? new MarkdownString().appendLink(rewriteAgentHostLinkTarget(token.href, connectionAuthority), token.text).value
+							: undefined
+				})
+			)
 		};
 	}
 	const value = stringOrMarkdownToString(content, connectionAuthority);
-	const markdown = typeof value === 'string'
-		? new MarkdownString(stripSystemNotificationWrapper(value))
-		: { ...value, value: stripSystemNotificationWrapper(value.value) };
+	const markdown =
+		typeof value === 'string'
+			? new MarkdownString(stripSystemNotificationWrapper(value))
+			: { ...value, value: stripSystemNotificationWrapper(value.value) };
 	const artifactNotice = readArtifactIntegrationNotice({ _meta });
 	if (artifactNotice) {
 		const icon = artifactNotice.iconId ? ThemeIcon.fromString(`$(${artifactNotice.iconId})`) : undefined;
 		return {
-			kind: 'systemNotification', content: markdown, collapsible: true, renderInlineTiming: true,
-			icon: artifactNotice.kind === 'disabled' ? Codicon.circleSlash : icon ?? Codicon.link,
+			kind: 'systemNotification',
+			content: markdown,
+			collapsible: true,
+			renderInlineTiming: true,
+			icon: artifactNotice.kind === 'disabled' ? Codicon.circleSlash : (icon ?? Codicon.link)
 		};
 	}
 	switch (meta.kind) {
@@ -811,11 +1017,16 @@ export function systemNotificationToChatPart(content: StringOrMarkdown | undefin
 				kind: 'systemNotification',
 				content: markdown,
 				collapsible: true,
-				icon: meta.fusionStatus === 'failed' ? Codicon.error
-					: meta.fusionStatus === 'cancelled' ? Codicon.circleSlash
-						: meta.fusionStatus === 'degraded' ? Codicon.warning : Codicon.check,
+				icon:
+					meta.fusionStatus === 'failed'
+						? Codicon.error
+						: meta.fusionStatus === 'cancelled'
+							? Codicon.circleSlash
+							: meta.fusionStatus === 'degraded'
+								? Codicon.warning
+								: Codicon.check,
 				// The notice of a failed routing names its fallback by the model's id, which the logo of its provider can lead.
-				...(meta.fusionFallbackModel ? { model: { id: meta.fusionFallbackModel, name: meta.fusionFallbackModel } } : {}),
+				...(meta.fusionFallbackModel ? { model: { id: meta.fusionFallbackModel, name: meta.fusionFallbackModel } } : {})
 			};
 		}
 		case AgentSystemNotificationKind.ByokToolLimitExceeded:
@@ -824,9 +1035,14 @@ export function systemNotificationToChatPart(content: StringOrMarkdown | undefin
 			return {
 				kind: 'warning',
 				content: managedPluginRetry
-					? withCommandLink(markdown.value, AGENT_HOST_RETRY_MANAGED_PLUGINS_COMMAND_ID, [managedPluginRetry], localize('agentHost.managedPluginPreparationFailure.retry', "Retry"))
+					? withCommandLink(
+							markdown.value,
+							AGENT_HOST_RETRY_MANAGED_PLUGINS_COMMAND_ID,
+							[managedPluginRetry],
+							localize('agentHost.managedPluginPreparationFailure.retry', 'Retry')
+						)
 					: new MarkdownString(escapeHostText(markdown.value)),
-				keepVisibleWhenCollapsed: true,
+				keepVisibleWhenCollapsed: true
 			};
 		case AgentSystemNotificationKind.WorktreeCreationFailure:
 			return meta.severity === AgentSystemNotificationSeverity.Warning
@@ -844,9 +1060,18 @@ export function systemNotificationToChatPart(content: StringOrMarkdown | undefin
 				icon: meta.workspaceKind === AgentSystemNotificationWorkspaceKind.Worktree ? Codicon.worktreeCompact : Codicon.folderCompact,
 				presentation: 'workspaceTransition',
 				workspaceName: meta.workspaceName,
-				accessibilityLabel: meta.workspaceKind === AgentSystemNotificationWorkspaceKind.Worktree
-					? localize('agentHost.workspaceTransition.worktree', "Workspace changed. This session is now working in {0} using an isolated worktree.", meta.workspaceName)
-					: localize('agentHost.workspaceTransition.folder', "Workspace changed. This session is now working directly in {0}.", meta.workspaceName),
+				accessibilityLabel:
+					meta.workspaceKind === AgentSystemNotificationWorkspaceKind.Worktree
+						? localize(
+								'agentHost.workspaceTransition.worktree',
+								'Workspace changed. This session is now working in {0} using an isolated worktree.',
+								meta.workspaceName
+							)
+						: localize(
+								'agentHost.workspaceTransition.folder',
+								'Workspace changed. This session is now working directly in {0}.',
+								meta.workspaceName
+							)
 			};
 		case AgentSystemNotificationKind.ModelRouterSuggestion:
 			return { kind: 'systemNotification', content: markdown, icon: Codicon.lightbulb, alwaysVisible: true };
@@ -860,12 +1085,23 @@ export function systemNotificationToChatPart(content: StringOrMarkdown | undefin
 			if (meta.hook?.outcome !== AgentHookOutcome.Failed && meta.hook?.outcome !== AgentHookOutcome.Warned) {
 				return { kind: 'warning', content: new MarkdownString(escapeHostText(markdown.value)), keepVisibleWhenCollapsed: true };
 			}
-			return showHookFailures ? {
-				kind: 'warning',
-				content: new MarkdownString(escapeHostText(meta.hook.outcome === AgentHookOutcome.Failed ? formatHookFailure(meta.hook, markdown.value) : formatHookWarning(meta.hook, markdown.value))),
-				keepVisibleWhenCollapsed: true,
-				mute: { commandId: AGENT_HOST_DISABLE_HOOK_WARNINGS_COMMAND_ID, tooltip: localize('agentHost.hookFailed.disable', "Disable Hook Warnings") },
-			} : undefined;
+			return showHookFailures
+				? {
+						kind: 'warning',
+						content: new MarkdownString(
+							escapeHostText(
+								meta.hook.outcome === AgentHookOutcome.Failed
+									? formatHookFailure(meta.hook, markdown.value)
+									: formatHookWarning(meta.hook, markdown.value)
+							)
+						),
+						keepVisibleWhenCollapsed: true,
+						mute: {
+							commandId: AGENT_HOST_DISABLE_HOOK_WARNINGS_COMMAND_ID,
+							tooltip: localize('agentHost.hookFailed.disable', 'Disable Hook Warnings')
+						}
+					}
+				: undefined;
 		case AgentSystemNotificationKind.ModelRouterDecisionDetail:
 			// Part of the decision's own content, so it stays out of the completed-steps disclosure.
 			return { kind: 'systemNotification', content: markdown, icon: Codicon.listUnordered, collapsible: true, alwaysVisible: true };
@@ -900,19 +1136,30 @@ export function systemNotificationToChatPart(content: StringOrMarkdown | undefin
  * router among the models as they are then, and says so when it is gone. A chat drawn without its models has no
  * buttons.
  */
-export function modelRouterDecisionToCommands(_meta: Record<string, unknown> | undefined, text: string, lookup: TurnModelLookup | undefined): IChatCommandButton | undefined {
+export function modelRouterDecisionToCommands(
+	_meta: Record<string, unknown> | undefined,
+	text: string,
+	lookup: TurnModelLookup | undefined
+): IChatCommandButton | undefined {
 	const decision = _meta && readAgentSystemNotificationMeta({ _meta }).modelRouterDecision;
 	const model = decision && lookup?.toLanguageModelId(decision.router);
 	if (!decision || !model) {
 		return undefined;
 	}
-	const target: IModelRouterDecisionTarget = { model, action: decision.action, reason: decision.reason, route: decision.route, ...(decision.matches ? { matches: decision.matches } : {}), text };
+	const target: IModelRouterDecisionTarget = {
+		model,
+		action: decision.action,
+		reason: decision.reason,
+		route: decision.route,
+		...(decision.matches ? { matches: decision.matches } : {}),
+		text
+	};
 	const edit = {
 		id: EDIT_DECISION_MODEL_ROUTER_COMMAND_ID,
-		title: `$(edit) ${localize('agentHost.modelRouterDecision.edit', "Edit Manually")}`,
+		title: `$(edit) ${localize('agentHost.modelRouterDecision.edit', 'Edit Manually')}`,
 		// A button is named by its tooltip, which so starts with what the button says.
-		tooltip: localize('agentHost.modelRouterDecision.edit.tooltip', "Edit Manually: open this router to change it yourself"),
-		arguments: [target],
+		tooltip: localize('agentHost.modelRouterDecision.edit.tooltip', 'Edit Manually: open this router to change it yourself'),
+		arguments: [target]
 	};
 	if (decision.reason === 'noAnswer') {
 		return { kind: 'command', secondary: true, command: edit };
@@ -922,11 +1169,14 @@ export function modelRouterDecisionToCommands(_meta: Record<string, unknown> | u
 		secondary: true,
 		command: {
 			id: TUNE_DECISION_MODEL_ROUTER_COMMAND_ID,
-			title: `$(sparkle) ${localize('agentHost.modelRouterDecision.tune', "Tune with AI")}`,
-			tooltip: localize('agentHost.modelRouterDecision.tune.tooltip', "Tune with AI: open a new chat with the model router skill about this decision. Nothing is sent until you send it."),
-			arguments: [target],
+			title: `$(sparkle) ${localize('agentHost.modelRouterDecision.tune', 'Tune with AI')}`,
+			tooltip: localize(
+				'agentHost.modelRouterDecision.tune.tooltip',
+				'Tune with AI: open a new chat with the model router skill about this decision. Nothing is sent until you send it.'
+			),
+			arguments: [target]
 		},
-		additionalCommands: [edit],
+		additionalCommands: [edit]
 	};
 }
 
@@ -935,8 +1185,14 @@ export function modelRouterDecisionToCommands(_meta: Record<string, unknown> | u
  * of the turn's parts, which say the same as text for a client that does not draw it. That text stays the
  * card's content, which is what is copied and what the accessible view reads.
  */
-export function modelRouterDecisionToCard(turn: Turn, connectionAuthority: string, lookup: TurnModelLookup | undefined): IChatSystemNotificationPart | undefined {
-	const marker = turn.responseParts.findLast(part => part.kind === ResponsePartKind.SystemNotification && !!readAgentSystemNotificationMeta(part).modelRouterDecision?.card);
+export function modelRouterDecisionToCard(
+	turn: Turn,
+	connectionAuthority: string,
+	lookup: TurnModelLookup | undefined
+): IChatSystemNotificationPart | undefined {
+	const marker = turn.responseParts.findLast(
+		part => part.kind === ResponsePartKind.SystemNotification && !!readAgentSystemNotificationMeta(part).modelRouterDecision?.card
+	);
 	const decision = marker?.kind === ResponsePartKind.SystemNotification ? readAgentSystemNotificationMeta(marker).modelRouterDecision : undefined;
 	if (marker?.kind !== ResponsePartKind.SystemNotification || !decision?.card) {
 		return undefined;
@@ -946,7 +1202,8 @@ export function modelRouterDecisionToCard(turn: Turn, connectionAuthority: strin
 		if (part.kind === ResponsePartKind.Markdown) {
 			return part.content;
 		}
-		const converted = part.kind === ResponsePartKind.SystemNotification ? systemNotificationToChatPart(part.content, connectionAuthority, part._meta) : undefined;
+		const converted =
+			part.kind === ResponsePartKind.SystemNotification ? systemNotificationToChatPart(part.content, connectionAuthority, part._meta) : undefined;
 		return converted?.kind === 'systemNotification' ? converted.content.value : undefined;
 	};
 	// The marker's own text is a title, and under it the rest of the decision.
@@ -958,7 +1215,12 @@ export function modelRouterDecisionToCard(turn: Turn, connectionAuthority: strin
 	const primaryCommand = commands.find(command => command.id === TUNE_DECISION_MODEL_ROUTER_COMMAND_ID);
 	return {
 		kind: 'systemNotification',
-		content: new MarkdownString(turn.responseParts.map(textOf).filter(text => !!text).join('\n\n')),
+		content: new MarkdownString(
+			turn.responseParts
+				.map(textOf)
+				.filter(text => !!text)
+				.join('\n\n')
+		),
 		presentation: 'modelRouterDecision',
 		alwaysVisible: true,
 		modelRouterDecision: {
@@ -972,8 +1234,8 @@ export function modelRouterDecisionToCard(turn: Turn, connectionAuthority: strin
 			...(card.request ? { request: card.request } : {}),
 			...(details ? { details: new MarkdownString(details), detailsTitle: titleEnd === -1 ? rest : rest.slice(0, titleEnd).trim() } : {}),
 			...(primaryCommand ? { primaryCommand } : {}),
-			commands: commands.filter(command => command !== primaryCommand),
-		},
+			commands: commands.filter(command => command !== primaryCommand)
+		}
 	};
 }
 
@@ -981,16 +1243,14 @@ export function modelRouterDecisionToCard(turn: Turn, connectionAuthority: strin
 function formatHookFailure(hook: IAgentSystemNotificationHookMeta, hostText: string): string {
 	const label = hook.type && getCopilotHookLabel(hook.type);
 	return label && hook.source && hook.message
-		? localize('agentHost.hookFailed', "The {0} hook from {1} failed: {2}", label, hook.source, hook.message)
+		? localize('agentHost.hookFailed', 'The {0} hook from {1} failed: {2}', label, hook.source, hook.message)
 		: hostText;
 }
 
 function formatHookWarning(hook: IAgentSystemNotificationHookMeta, hostText: string): string {
 	// The Local label when there is one, else the provider's event name.
 	const event = hook.type && (getCopilotHookLabel(hook.type) ?? hook.type);
-	return event && hook.message
-		? localize('agentHost.hookWarning', "Warning from the {0} hook: {1}", event, hook.message)
-		: hostText;
+	return event && hook.message ? localize('agentHost.hookWarning', 'Warning from the {0} hook: {1}', event, hook.message) : hostText;
 }
 
 /** The Local harness label of a Copilot hook event name (`preToolUse` is "Pre-Tool Use"), if it has one. */
@@ -1002,7 +1262,12 @@ function getCopilotHookLabel(copilotHookType: string): string | undefined {
 
 /** Appends a link that opens the Tools section of the Chat Customizations editor. */
 function withConfigureToolsLink(hostText: string): MarkdownString {
-	return withCommandLink(hostText, AICustomizationManagementCommands.OpenEditor, [AICustomizationManagementSection.Tools], localize('agentHost.byokToolLimitExceeded.configureTools', "Configure Tools"));
+	return withCommandLink(
+		hostText,
+		AICustomizationManagementCommands.OpenEditor,
+		[AICustomizationManagementSection.Tools],
+		localize('agentHost.byokToolLimitExceeded.configureTools', 'Configure Tools')
+	);
 }
 
 /**
@@ -1015,7 +1280,7 @@ function withCommandLink(hostText: string, commandId: string, args: readonly unk
 	const commandArgs = encodeURIComponent(JSON.stringify(args)).replace(/\(/g, '%28').replace(/\)/g, '%29');
 	const link = `command:${commandId}?${commandArgs}`;
 	return new MarkdownString(`${escapeHostText(hostText)} [${escapeMarkdownLinkLabel(label)}](${link})`, {
-		isTrusted: { enabledCommands: [commandId] },
+		isTrusted: { enabledCommands: [commandId] }
 	});
 }
 
@@ -1026,8 +1291,7 @@ function withCommandLink(hostText: string, commandId: string, args: readonly unk
  * autolinks.
  */
 function escapeHostText(hostText: string): string {
-	return escapeMarkdownSyntaxTokens(hostText.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'))
-		.replace(/:(?=\/\/)|(?<=www)\.|@/gi, '\\$&');
+	return escapeMarkdownSyntaxTokens(hostText.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')).replace(/:(?=\/\/)|(?<=www)\.|@/gi, '\\$&');
 }
 
 /** Keep live phase activity visible after its own milestones, but not after answer/tool content. */
@@ -1064,8 +1328,11 @@ export function isSubagentTool(tc: ToolCallState): boolean {
 
 /** Returns whether the tool call can own a child chat: a subagent launch, a Fusion phase, or a call carrying discovery content. */
 export function canOwnSubagentChat(tc: ToolCallState): boolean {
-	return isSubagentTool(tc) || getToolKind(tc) === 'fusionPhase'
-		|| ((tc.status === ToolCallStatus.Running || tc.status === ToolCallStatus.Completed) && getToolSubagentContent(tc) !== undefined);
+	return (
+		isSubagentTool(tc) ||
+		getToolKind(tc) === 'fusionPhase' ||
+		((tc.status === ToolCallStatus.Running || tc.status === ToolCallStatus.Completed) && getToolSubagentContent(tc) !== undefined)
+	);
 }
 
 /** Returns whether the tool call can have a child chat worth observing. */
@@ -1073,13 +1340,11 @@ export function shouldObserveSubagentChat(tc: ToolCallState, hasCatalogChild = f
 	if (hasCatalogChild) {
 		return true;
 	}
-	const hasSubagentContent = (tc.status === ToolCallStatus.Running || tc.status === ToolCallStatus.Completed)
-		&& getToolSubagentContent(tc) !== undefined;
+	const hasSubagentContent = (tc.status === ToolCallStatus.Running || tc.status === ToolCallStatus.Completed) && getToolSubagentContent(tc) !== undefined;
 	if (tc.status === ToolCallStatus.Running) {
 		return isSubagentTool(tc) || hasSubagentContent;
 	}
-	return tc.status === ToolCallStatus.Completed
-		&& (hasSubagentContent || (tc.success && isSubagentTool(tc)));
+	return tc.status === ToolCallStatus.Completed && (hasSubagentContent || (tc.success && isSubagentTool(tc)));
 }
 
 /**
@@ -1116,7 +1381,12 @@ export interface TurnModelLookup {
 	 * or `decision` gives the row a chat to open.
 	 * `previousRouted` is the chat's routing before this turn, which says whether a turn that kept its route changed anything.
 	 */
-	toAutoModeResolution?(usage: UsageInfo | undefined, settlesPendingRow?: boolean, previousRouted?: IModelRoutedInfo, decision?: IModelRouterDecisionRef): IChatAutoModeResolutionPart | undefined;
+	toAutoModeResolution?(
+		usage: UsageInfo | undefined,
+		settlesPendingRow?: boolean,
+		previousRouted?: IModelRoutedInfo,
+		decision?: IModelRouterDecisionRef
+	): IChatAutoModeResolutionPart | undefined;
 	/**
 	 * Returns the identity and display name of the model a turn bills to, reading Auto's pick
 	 * when it routed and folding back to "Auto" while explainability is hidden.
@@ -1180,7 +1450,7 @@ export function turnToResultMetadata(turn: Turn | undefined): { readonly resolve
 export function formatTurnResponseDetails(
 	model: ITurnResponseModel | undefined,
 	billedModelId: string | undefined,
-	usage: UsageInfo | undefined,
+	usage: UsageInfo | undefined
 ): string | undefined {
 	if (!model) {
 		return undefined;
@@ -1245,8 +1515,8 @@ export function usageInfoToAutoModeResolution(usage: UsageInfo | undefined, reso
 		resolved: {
 			id: resolution.chosenModel,
 			name,
-			...(resolution.selectionReason ? { reason: nameModelInSelectionReason(resolution.selectionReason, resolution.chosenModel, name) } : {}),
-		},
+			...(resolution.selectionReason ? { reason: nameModelInSelectionReason(resolution.selectionReason, resolution.chosenModel, name) } : {})
+		}
 	};
 }
 
@@ -1266,7 +1536,7 @@ function nameModelInSelectionReason(reason: string, modelId: string, modelName: 
 /** Appends the billed model id (e.g. `Auto (raptor-mini)`) when one is supplied. */
 function formatTurnModelName(model: ITurnResponseModel, billedModelId: string | undefined): string {
 	if (billedModelId) {
-		return localize('agentHost.responseDetails.resolvedModel', "{0} ({1})", model.name, billedModelId);
+		return localize('agentHost.responseDetails.resolvedModel', '{0} ({1})', model.name, billedModelId);
 	}
 	return model.name;
 }
@@ -1275,7 +1545,11 @@ export function chatUsageToSessionCost(usage: IAgentChatUsage): IChatSessionCost
 	return { credits: usage.totalNanoAiu / 1_000_000_000, status: usage.aiCreditsStatus };
 }
 
-export function usageInfoToChatUsage(usage: UsageInfo | undefined, modelDisplayNameResolver?: (rawModelId: string) => string | undefined, contextUsage?: IAgentContextUsage): IChatUsage | undefined {
+export function usageInfoToChatUsage(
+	usage: UsageInfo | undefined,
+	modelDisplayNameResolver?: (rawModelId: string) => string | undefined,
+	contextUsage?: IAgentContextUsage
+): IChatUsage | undefined {
 	// Shared with the host's restore path, so "this turn has usage worth
 	// showing" cannot drift between the two.
 	if (!hasReportedUsage(usage) && !contextUsage) {
@@ -1294,10 +1568,10 @@ export function usageInfoToChatUsage(usage: UsageInfo | undefined, modelDisplayN
 		promptTokenDetails: contextAttributionToPromptTokenDetails(usage),
 		modelTotals: turnTokenTotals?.map(total => ({
 			...total,
-			model: modelDisplayNameResolver?.(total.model) ?? total.model,
+			model: modelDisplayNameResolver?.(total.model) ?? total.model
 		})),
 		...(latestModelCall ? { latestModelCall } : {}),
-		...(contextUsage ? { contextUsage: { currentTokens: contextUsage.currentTokens, tokenLimit: contextUsage.tokenLimit } } : {}),
+		...(contextUsage ? { contextUsage: { currentTokens: contextUsage.currentTokens, tokenLimit: contextUsage.tokenLimit } } : {})
 	};
 }
 
@@ -1311,9 +1585,7 @@ function readTimedModelCall(usage: UsageInfo | undefined): IChatUsage['latestMod
 
 function getSessionCopilotCredits(usage: UsageInfo | undefined): number | undefined {
 	const sessionTotalNanoAiu = readUsageInfoMeta(usage).copilotUsage?.sessionTotalNanoAiu;
-	return typeof sessionTotalNanoAiu === 'number' && sessionTotalNanoAiu >= 0
-		? sessionTotalNanoAiu / 1_000_000_000
-		: undefined;
+	return typeof sessionTotalNanoAiu === 'number' && sessionTotalNanoAiu >= 0 ? sessionTotalNanoAiu / 1_000_000_000 : undefined;
 }
 
 function getCopilotCredits(usage: UsageInfo | undefined): number | undefined {
@@ -1334,15 +1606,15 @@ function kindToCategory(kind: string): string {
 	switch (kind) {
 		case 'system':
 		case 'toolDefinition':
-			return localize('contextAttribution.category.system', "System");
+			return localize('contextAttribution.category.system', 'System');
 		case 'tool':
 		case 'skill':
 		case 'subagent':
 		case 'mcpServer':
 		case 'plugin':
-			return localize('contextAttribution.category.userContext', "User Context");
+			return localize('contextAttribution.category.userContext', 'User Context');
 		default:
-			return localize('contextAttribution.category.userContext', "User Context");
+			return localize('contextAttribution.category.userContext', 'User Context');
 	}
 }
 
@@ -1353,13 +1625,20 @@ function kindToCategory(kind: string): string {
  */
 function kindToAggregateLabel(kind: string): string {
 	switch (kind) {
-		case 'tool': return localize('contextAttribution.label.toolResults', "Tool Results");
-		case 'toolDefinition': return localize('contextAttribution.label.toolDefinitions', "Tool Definitions");
-		case 'skill': return localize('contextAttribution.label.skills', "Skills");
-		case 'subagent': return localize('contextAttribution.label.subAgents', "Sub-agents");
-		case 'mcpServer': return localize('contextAttribution.label.mcpTools', "MCP Tools");
-		case 'plugin': return localize('contextAttribution.label.plugins', "Plugins");
-		default: return kind;
+		case 'tool':
+			return localize('contextAttribution.label.toolResults', 'Tool Results');
+		case 'toolDefinition':
+			return localize('contextAttribution.label.toolDefinitions', 'Tool Definitions');
+		case 'skill':
+			return localize('contextAttribution.label.skills', 'Skills');
+		case 'subagent':
+			return localize('contextAttribution.label.subAgents', 'Sub-agents');
+		case 'mcpServer':
+			return localize('contextAttribution.label.mcpTools', 'MCP Tools');
+		case 'plugin':
+			return localize('contextAttribution.label.plugins', 'Plugins');
+		default:
+			return kind;
 	}
 }
 
@@ -1414,7 +1693,7 @@ function contextAttributionToPromptTokenDetails(usage: UsageInfo | undefined): I
 				details.push({
 					category: kindToCategory('system'),
 					label: entry.label,
-					percentageOfPrompt,
+					percentageOfPrompt
 				});
 			}
 		} else {
@@ -1442,9 +1721,9 @@ function contextAttributionToPromptTokenDetails(usage: UsageInfo | undefined): I
 		const percentageOfPrompt = Math.round((messageTokens / attribution.totalTokens) * 100);
 		if (percentageOfPrompt > 0) {
 			details.push({
-				category: localize('contextAttribution.category.userContext', "User Context"),
-				label: localize('contextAttribution.label.messages', "Messages"),
-				percentageOfPrompt,
+				category: localize('contextAttribution.category.userContext', 'User Context'),
+				label: localize('contextAttribution.label.messages', 'Messages'),
+				percentageOfPrompt
 			});
 		}
 	}
@@ -1498,7 +1777,7 @@ function mapAccountQuotaSnapshot(snapshot: AccountQuotaSnapshot): IQuotaSnapshot
 		usageBasedBilling: snapshot.tokenBasedBilling,
 		entitlement: !unlimited && entitlement !== undefined && entitlement >= 0 ? entitlement : undefined,
 		quotaRemaining: !unlimited && entitlement !== undefined && used !== undefined ? Math.max(0, entitlement - used) : undefined,
-		resetAt: Number.isFinite(resetAtMs) ? Math.floor(resetAtMs / 1000) : undefined,
+		resetAt: Number.isFinite(resetAtMs) ? Math.floor(resetAtMs / 1000) : undefined
 	};
 }
 
@@ -1509,7 +1788,7 @@ function mapRateLimitSnapshot(snapshot: AccountQuotaSnapshot | undefined): IRate
 	return {
 		percentRemaining: Math.min(100, Math.max(0, snapshot.remainingPercentage)),
 		unlimited: snapshot.isUnlimitedEntitlement ?? false,
-		resetDate: snapshot.resetDate,
+		resetDate: snapshot.resetDate
 	};
 }
 
@@ -1589,7 +1868,20 @@ export function usageInfoToQuotas(usage: UsageInfo | undefined): IAgentHostQuota
  * Requests preserve the selected model. Response details use the actual model, except for Fusion's workflow label.
  * The `lookup` callback supplies the session-level fallback for missing model metadata.
  */
-export function turnsToHistory(backendSession: URI, turns: readonly Turn[], participantId: string, connectionAuthority: string, lookup?: TurnModelLookup, errorContext?: IChatErrorContext, terminalCommandPrefix?: string, resourceUris: IAgentHostResourceUriMapper = createAgentHostResourceUriMapper(connectionAuthority), errorDetailsProvider?: (turn: Turn) => IChatResponseErrorDetails | undefined, contextUsage?: IAgentContextUsage, managedPluginRetry?: IAgentHostManagedPluginRetryTarget, showHookFailures = false): IChatSessionHistoryItem[] {
+export function turnsToHistory(
+	backendSession: URI,
+	turns: readonly Turn[],
+	participantId: string,
+	connectionAuthority: string,
+	lookup?: TurnModelLookup,
+	errorContext?: IChatErrorContext,
+	terminalCommandPrefix?: string,
+	resourceUris: IAgentHostResourceUriMapper = createAgentHostResourceUriMapper(connectionAuthority),
+	errorDetailsProvider?: (turn: Turn) => IChatResponseErrorDetails | undefined,
+	contextUsage?: IAgentContextUsage,
+	managedPluginRetry?: IAgentHostManagedPluginRetryTarget,
+	showHookFailures = false
+): IChatSessionHistoryItem[] {
 	const history: IChatSessionHistoryItem[] = [];
 	let previousRouted: IModelRoutedInfo | undefined;
 	for (const turn of turns) {
@@ -1620,16 +1912,20 @@ export function turnsToHistory(backendSession: URI, turns: readonly Turn[], part
 			variableData,
 			...(isMessageHiddenFromTranscript(turn.message) ? { isHidden: true } : {}),
 			...(isMessageRequestHiddenFromTranscript(turn.message) ? { isRequestHidden: true } : {}),
-			...(isSystemInitiated ? {
-				isSystemInitiated: true,
-				systemInitiatedLabel: readMessageSystemInitiatedLabel(turn.message),
-			} : {}),
+			...(isSystemInitiated
+				? {
+						isSystemInitiated: true,
+						systemInitiatedLabel: readMessageSystemInitiatedLabel(turn.message)
+					}
+				: {}),
 			...(requestSource !== undefined ? { requestSource } : {}),
 			...(artifactRequest ? { artifactRequest } : {}),
-			...(isTerminalRequest ? {
-				isTerminalRequest: true,
-			} : {}),
-			...(origin ? { origin } : {}),
+			...(isTerminalRequest
+				? {
+						isTerminalRequest: true
+					}
+				: {}),
+			...(origin ? { origin } : {})
 		});
 
 		// Response parts — iterate the unified responseParts array
@@ -1718,16 +2014,25 @@ export function turnsToHistory(backendSession: URI, turns: readonly Turn[], part
 		let errorDetails: IChatResponseErrorDetails | undefined;
 		const turnError = getTurnError(turn);
 		if (turnError) {
-			errorDetails = errorDetailsProvider?.(turn)
-				?? getChatErrorDetailsFromMeta(turnError, errorContext)
-				?? { message: `Error: (${turnError.errorType}) ${turnError.message}` };
+			errorDetails = errorDetailsProvider?.(turn) ??
+				getChatErrorDetailsFromMeta(turnError, errorContext) ?? { message: `Error: (${turnError.errorType}) ${turnError.message}` };
 		}
 
 		const startedAt = turn.startedAt === undefined ? undefined : Date.parse(turn.startedAt);
-		const completedAt = startedAt !== undefined && Number.isFinite(startedAt) && typeof turn.duration === 'number' && Number.isFinite(turn.duration) && turn.duration >= 0
-			? startedAt + turn.duration
-			: undefined;
-		history.push({ type: 'response', parts, participant: participantId, details, elapsedMs: turn.duration, completedAt, ...(turn.state === TurnState.Cancelled ? { isCanceled: true } : {}), ...(errorDetails ? { errorDetails } : {}) });
+		const completedAt =
+			startedAt !== undefined && Number.isFinite(startedAt) && typeof turn.duration === 'number' && Number.isFinite(turn.duration) && turn.duration >= 0
+				? startedAt + turn.duration
+				: undefined;
+		history.push({
+			type: 'response',
+			parts,
+			participant: participantId,
+			details,
+			elapsedMs: turn.duration,
+			completedAt,
+			...(turn.state === TurnState.Cancelled ? { isCanceled: true } : {}),
+			...(errorDetails ? { errorDetails } : {})
+		});
 	}
 	return history;
 }
@@ -1743,7 +2048,12 @@ export function messageToRequestSource(message: Message): ChatRequestSource | un
 	return undefined;
 }
 
-export function messageToRequestOrigin(backendSession: URI, message: Message, participantId: string, connectionAuthority?: string): IChatRequestOrigin | undefined {
+export function messageToRequestOrigin(
+	backendSession: URI,
+	message: Message,
+	participantId: string,
+	connectionAuthority?: string
+): IChatRequestOrigin | undefined {
 	const delegation = readAgentMessageDelegationMeta(message);
 	if (!delegation) {
 		return undefined;
@@ -1752,13 +2062,15 @@ export function messageToRequestOrigin(backendSession: URI, message: Message, pa
 		const sourceSession = URI.parse(delegation.sourceSession);
 		return {
 			kind: ChatRequestOriginKind.Delegation,
-			sourceSessionResource: URI.parse(buildOpenSessionLinkUri(
-				sourceSession,
-				delegation.sourceChat ? getAgentHostChatId(delegation.sourceChat) : undefined,
-				delegation.sourceTurnId,
-				connectionAuthority,
-			)),
-			delegationScope: isEqual(sourceSession, backendSession) ? 'chat' : 'session',
+			sourceSessionResource: URI.parse(
+				buildOpenSessionLinkUri(
+					sourceSession,
+					delegation.sourceChat ? getAgentHostChatId(delegation.sourceChat) : undefined,
+					delegation.sourceTurnId,
+					connectionAuthority
+				)
+			),
+			delegationScope: isEqual(sourceSession, backendSession) ? 'chat' : 'session'
 		};
 	}
 	if (delegation.sourceThreadId === AgentSession.id(backendSession)) {
@@ -1766,7 +2078,7 @@ export function messageToRequestOrigin(backendSession: URI, message: Message, pa
 	}
 	return {
 		kind: ChatRequestOriginKind.Delegation,
-		sourceSessionResource: AgentSession.uri(participantId, delegation.sourceThreadId),
+		sourceSessionResource: AgentSession.uri(participantId, delegation.sourceThreadId)
 	};
 }
 
@@ -1776,11 +2088,20 @@ export function messageToRequestOrigin(backendSession: URI, message: Message, pa
  * history replay (and pending/server-initiated turn synthesis). Returns
  * `undefined` when the message has no convertible attachments.
  */
-export function messageToVariableData(message: Message, connectionAuthority: string, resourceUris: IAgentHostResourceUriMapper = createAgentHostResourceUriMapper(connectionAuthority)): IChatRequestVariableData | undefined {
+export function messageToVariableData(
+	message: Message,
+	connectionAuthority: string,
+	resourceUris: IAgentHostResourceUriMapper = createAgentHostResourceUriMapper(connectionAuthority)
+): IChatRequestVariableData | undefined {
 	return messageAttachmentsToVariableData(message.attachments, connectionAuthority, message.text, resourceUris);
 }
 
-export function messageAttachmentsToVariableData(attachments: readonly MessageAttachment[] | undefined, connectionAuthority: string, messageText?: string, resourceUris: IAgentHostResourceUriMapper = createAgentHostResourceUriMapper(connectionAuthority)): IChatRequestVariableData | undefined {
+export function messageAttachmentsToVariableData(
+	attachments: readonly MessageAttachment[] | undefined,
+	connectionAuthority: string,
+	messageText?: string,
+	resourceUris: IAgentHostResourceUriMapper = createAgentHostResourceUriMapper(connectionAuthority)
+): IChatRequestVariableData | undefined {
 	if (!attachments?.length) {
 		return undefined;
 	}
@@ -1848,9 +2169,15 @@ export function messageAttachmentsToVariableData(attachments: readonly MessageAt
 			if (imageAttachment && image?.kind === 'image') {
 				consumedAttachments.add(imageAttachment);
 			}
-			variables.push(image?.kind === 'image'
-				? { ...element, imageData: image.value instanceof Uint8Array || URI.isUri(image.value) ? image.value : undefined, imageMimeType: image.mimeType }
-				: element);
+			variables.push(
+				image?.kind === 'image'
+					? {
+							...element,
+							imageData: image.value instanceof Uint8Array || URI.isUri(image.value) ? image.value : undefined,
+							imageMimeType: image.mimeType
+						}
+					: element
+			);
 			continue;
 		}
 		const v = messageAttachmentToVariableEntry(a, resourceUris, messageText);
@@ -1858,11 +2185,12 @@ export function messageAttachmentsToVariableData(attachments: readonly MessageAt
 			const range = a.range && positions?.getOffsetRange(Range.lift(textRangeToIRange(a.range)));
 			const testResultMeta = v.kind === 'testResult' ? getTestResultAttachmentMetadata(a) : undefined;
 			const testOutputKey = testResultMeta ? getTestResultOutputKey(testResultMeta.id, testResultMeta.resultId, testResultMeta.testExtId) : undefined;
-			const restored = v.kind === 'debugSession' && debugConsoleOutputs.has(v.debugSessionId)
-				? { ...v, consoleOutput: debugConsoleOutputs.get(v.debugSessionId) }
-				: v.kind === 'testResult' && testOutputKey !== undefined && testResultOutputs.has(testOutputKey)
-					? { ...v, rawOutput: testResultOutputs.get(testOutputKey) }
-					: v;
+			const restored =
+				v.kind === 'debugSession' && debugConsoleOutputs.has(v.debugSessionId)
+					? { ...v, consoleOutput: debugConsoleOutputs.get(v.debugSessionId) }
+					: v.kind === 'testResult' && testOutputKey !== undefined && testResultOutputs.has(testOutputKey)
+						? { ...v, rawOutput: testResultOutputs.get(testOutputKey) }
+						: v;
 			variables.push(range ? { ...restored, range: { start: range.start, endExclusive: range.endExclusive } } : restored);
 		}
 	}
@@ -1873,7 +2201,10 @@ function isAgentFeedbackMessageAttachment(attachment: MessageAttachment): boolea
 	return isAgentFeedbackAnnotationsAttachment(attachment) || isAgentFeedbackAttachment(attachment);
 }
 
-function aggregateAgentFeedbackAttachments(attachments: readonly MessageAttachment[], resourceUris: IAgentHostResourceUriMapper): IChatRequestVariableEntry | undefined {
+function aggregateAgentFeedbackAttachments(
+	attachments: readonly MessageAttachment[],
+	resourceUris: IAgentHostResourceUriMapper
+): IChatRequestVariableEntry | undefined {
 	const feedbackAttachments = attachments.filter(isAgentFeedbackMessageAttachment);
 	if (feedbackAttachments.length === 0 || (feedbackAttachments.length === 1 && isAgentFeedbackAttachment(feedbackAttachments[0]))) {
 		return undefined;
@@ -1896,7 +2227,7 @@ function aggregateAgentFeedbackAttachments(attachments: readonly MessageAttachme
 				text: item.text,
 				resourceUri: resourceUris.fromAgentHost(URI.parse(item.resourceUri)),
 				range: textRangeToIRange(item.range),
-				...(item.replies?.length ? { replies: item.replies } : {}),
+				...(item.replies?.length ? { replies: item.replies } : {})
 			});
 		}
 	}
@@ -1906,29 +2237,27 @@ function aggregateAgentFeedbackAttachments(attachments: readonly MessageAttachme
 			kind: 'generic',
 			id: generateUuid(),
 			name: firstAttachment.label,
-			value: firstAttachment.type === MessageAttachmentKind.Simple
-				? firstAttachment.modelRepresentation || firstAttachment.label
-				: firstAttachment.label,
-			_meta: firstAttachment._meta,
+			value: firstAttachment.type === MessageAttachmentKind.Simple ? firstAttachment.modelRepresentation || firstAttachment.label : firstAttachment.label,
+			_meta: firstAttachment._meta
 		};
 	}
 	return {
 		kind: 'agentFeedback',
 		id: generateUuid(),
-		name: feedbackItems.size === 1
-			? localize('agentFeedback.one', "1 comment")
-			: localize('agentFeedback.many', "{0} comments", feedbackItems.size),
-		value: firstAttachment.type === MessageAttachmentKind.Simple
-			? firstAttachment.modelRepresentation || firstAttachment.label
-			: firstAttachment.label,
+		name: feedbackItems.size === 1 ? localize('agentFeedback.one', '1 comment') : localize('agentFeedback.many', '{0} comments', feedbackItems.size),
+		value: firstAttachment.type === MessageAttachmentKind.Simple ? firstAttachment.modelRepresentation || firstAttachment.label : firstAttachment.label,
 		sessionResource: URI.parse(sessionResource),
 		annotationsResource: annotationsResource ? URI.parse(annotationsResource) : undefined,
 		feedbackItems: [...feedbackItems.values()],
-		_meta: firstAttachment._meta,
+		_meta: firstAttachment._meta
 	};
 }
 
-function messageAttachmentToVariableEntry(attachment: MessageAttachment, resourceUris: IAgentHostResourceUriMapper, messageText?: string): IChatRequestVariableEntry | undefined {
+function messageAttachmentToVariableEntry(
+	attachment: MessageAttachment,
+	resourceUris: IAgentHostResourceUriMapper,
+	messageText?: string
+): IChatRequestVariableEntry | undefined {
 	if (attachment.type === MessageAttachmentKind.Simple) {
 		attachment = restoreLegacySkillAttachment(attachment) ?? attachment;
 	}
@@ -1945,9 +2274,9 @@ function messageAttachmentToVariableEntry(attachment: MessageAttachment, resourc
 					id: item.id,
 					text: item.text,
 					resourceUri: resourceUris.fromAgentHost(URI.parse(item.resourceUri)),
-					range: textRangeToIRange(item.range),
+					range: textRangeToIRange(item.range)
 				})),
-				_meta: attachment._meta,
+				_meta: attachment._meta
 			};
 		}
 	}
@@ -1962,12 +2291,10 @@ function messageAttachmentToVariableEntry(attachment: MessageAttachment, resourc
 			const description = getCompletionDescription(attachment);
 			return {
 				...toAgentHostCompletionVariableEntry(AgentHostCompletionReferenceKind.Skill, name, uri, attachment._meta),
-				...(description !== undefined ? { modelDescription: description } : {}),
+				...(description !== undefined ? { modelDescription: description } : {})
 			};
 		}
-		const id = uri.toString() + (attachment.selection
-			? `:${attachment.selection.range.start.line}-${attachment.selection.range.end.line}`
-			: '');
+		const id = uri.toString() + (attachment.selection ? `:${attachment.selection.range.start.line}-${attachment.selection.range.end.line}` : '');
 		const _meta = attachment._meta;
 
 		if (attachment.displayKind === 'directory') {
@@ -1981,7 +2308,7 @@ function messageAttachmentToVariableEntry(attachment: MessageAttachment, resourc
 				value: uri,
 				isURL: true,
 				references: [{ kind: 'reference', reference: uri }],
-				_meta,
+				_meta
 			};
 		}
 		if (attachment.selection) {
@@ -1992,7 +2319,7 @@ function messageAttachmentToVariableEntry(attachment: MessageAttachment, resourc
 				name,
 				value: { uri, range: textRangeToIRange(attachment.selection.range) },
 				_meta,
-				...(detail?.text !== undefined ? { modelDescription: detail.text } : {}),
+				...(detail?.text !== undefined ? { modelDescription: detail.text } : {})
 			};
 		}
 		return { kind: 'file', id, name, value: uri, _meta };
@@ -2014,7 +2341,7 @@ function messageAttachmentToVariableEntry(attachment: MessageAttachment, resourc
 				id: generateUuid(),
 				name: attachment.label,
 				value: bytes ?? attachment.data,
-				_meta: attachment._meta,
+				_meta: attachment._meta
 			};
 		}
 		if (!bytes) {
@@ -2023,7 +2350,7 @@ function messageAttachmentToVariableEntry(attachment: MessageAttachment, resourc
 				id: generateUuid(),
 				name: attachment.label || 'image',
 				value: attachment.label || 'image',
-				_meta: attachment._meta,
+				_meta: attachment._meta
 			};
 		}
 
@@ -2034,7 +2361,7 @@ function messageAttachmentToVariableEntry(attachment: MessageAttachment, resourc
 			value: bytes,
 			mimeType: attachment.contentType,
 			isURL: false,
-			_meta: attachment._meta,
+			_meta: attachment._meta
 		};
 	}
 
@@ -2057,7 +2384,7 @@ function messageAttachmentToVariableEntry(attachment: MessageAttachment, resourc
 			id: `debug-paused-location-note:${generateUuid()}`,
 			name: attachment.label,
 			value: modelRepresentation,
-			_meta: attachment._meta,
+			_meta: attachment._meta
 		};
 	}
 	if (isDebugSessionAttachment(attachment) && modelRepresentation !== undefined) {
@@ -2076,7 +2403,7 @@ function messageAttachmentToVariableEntry(attachment: MessageAttachment, resourc
 			value: modelRepresentation,
 			modelDescription: modelRepresentation,
 			isRestoredAgentHostSnapshot: true,
-			_meta: attachment._meta,
+			_meta: attachment._meta
 		};
 	}
 	if (isTestResultAttachment(attachment) && modelRepresentation !== undefined) {
@@ -2084,9 +2411,9 @@ function messageAttachmentToVariableEntry(attachment: MessageAttachment, resourc
 		const isFailed = metadata?.state === 'failed' || metadata?.state === 'errored';
 		return {
 			kind: 'testResult',
-			id: metadata?.id ?? (metadata
-				? `test-result:${metadata.resultId}${metadata.testExtId ? `:${metadata.testExtId}` : ''}`
-				: `test-result:${attachment.label}`),
+			id:
+				metadata?.id ??
+				(metadata ? `test-result:${metadata.resultId}${metadata.testExtId ? `:${metadata.testExtId}` : ''}` : `test-result:${attachment.label}`),
 			name: attachment.label,
 			fullName: attachment.label,
 			icon: isFailed ? Codicon.error : Codicon.beaker,
@@ -2100,7 +2427,7 @@ function messageAttachmentToVariableEntry(attachment: MessageAttachment, resourc
 			value: modelRepresentation,
 			modelDescription: modelRepresentation,
 			isRestoredAgentHostSnapshot: true,
-			_meta: attachment._meta,
+			_meta: attachment._meta
 		};
 	}
 	if (isDebugVariableAttachment(attachment) && modelRepresentation !== undefined) {
@@ -2115,7 +2442,7 @@ function messageAttachmentToVariableEntry(attachment: MessageAttachment, resourc
 			value: metadata?.value ?? modelRepresentation,
 			...(metadata?.type !== undefined ? { type: metadata.type } : {}),
 			modelDescription: modelRepresentation,
-			_meta: attachment._meta,
+			_meta: attachment._meta
 		};
 	}
 	if (isBrowserViewAttachment(attachment) && modelRepresentation !== undefined) {
@@ -2128,7 +2455,7 @@ function messageAttachmentToVariableEntry(attachment: MessageAttachment, resourc
 				value: URI.parse(metadata.browserUri),
 				browserId: metadata.browserId,
 				modelDescription: modelRepresentation,
-				_meta: attachment._meta,
+				_meta: attachment._meta
 			};
 		}
 	}
@@ -2144,7 +2471,7 @@ function messageAttachmentToVariableEntry(attachment: MessageAttachment, resourc
 			id: attachment.label,
 			name: attachment.label,
 			value: modelRepresentation,
-			_meta: attachment._meta,
+			_meta: attachment._meta
 		};
 	}
 	if (attachment.type === MessageAttachmentKind.Simple) {
@@ -2157,7 +2484,7 @@ function messageAttachmentToVariableEntry(attachment: MessageAttachment, resourc
 		label: attachment.label,
 		displayKind: attachment.displayKind,
 		modelRepresentation,
-		_meta: attachment._meta,
+		_meta: attachment._meta
 	});
 	if (pasteEntry) {
 		return pasteEntry;
@@ -2174,7 +2501,7 @@ function messageAttachmentToVariableEntry(attachment: MessageAttachment, resourc
 		name: attachment.label,
 		value: reference ?? (modelRepresentation || attachment.label),
 		_meta: attachment._meta,
-		...(detail?.text !== undefined ? { modelDescription: detail.text } : {}),
+		...(detail?.text !== undefined ? { modelDescription: detail.text } : {})
 	};
 }
 
@@ -2184,7 +2511,10 @@ function messageAttachmentToVariableEntry(attachment: MessageAttachment, resourc
  * the link in the request is shown as the pill of the attachment.
  */
 function restoreGitHubContextVariableEntry(attachment: MessageAttachment, modelRepresentation: string | undefined): IChatRequestVariableEntry | undefined {
-	const groups = modelRepresentation === undefined ? undefined : /^GitHub context: (?<link>https:\/\/github\.com\/[\w.-]+\/[\w.-]+\/(?<kind>issues|pull)\/\d+)$/.exec(modelRepresentation)?.groups;
+	const groups =
+		modelRepresentation === undefined
+			? undefined
+			: /^GitHub context: (?<link>https:\/\/github\.com\/[\w.-]+\/[\w.-]+\/(?<kind>issues|pull)\/\d+)$/.exec(modelRepresentation)?.groups;
 	if (!groups) {
 		return undefined;
 	}
@@ -2194,7 +2524,7 @@ function restoreGitHubContextVariableEntry(attachment: MessageAttachment, modelR
 		name: attachment.label,
 		icon: groups.kind === 'issues' ? Codicon.issues : Codicon.gitPullRequest,
 		value: modelRepresentation,
-		_meta: attachment._meta,
+		_meta: attachment._meta
 	};
 }
 
@@ -2210,7 +2540,7 @@ function restoreElementVariableEntry(attachment: MessageAttachment, modelReprese
 		...(fullName ? { fullName } : {}),
 		icon: Codicon.layout,
 		value: modelRepresentation,
-		_meta: attachment._meta,
+		_meta: attachment._meta
 	};
 }
 
@@ -2219,7 +2549,7 @@ function textRangeToIRange(range: TextRange): IRange {
 		startLineNumber: range.start.line + 1,
 		startColumn: range.start.character + 1,
 		endLineNumber: range.end.line + 1,
-		endColumn: range.end.character + 1,
+		endColumn: range.end.character + 1
 	};
 }
 
@@ -2231,7 +2561,7 @@ export function reasoningPartToThinking(part: ReasoningResponsePart, value = par
 		value,
 		reasoningTimingSource: 'provider',
 		...(startedAt !== undefined && Number.isFinite(startedAt) ? { reasoningStartedAt: startedAt } : {}),
-		...(typeof part.duration === 'number' && Number.isFinite(part.duration) && part.duration >= 0 ? { reasoningDurationMs: part.duration } : {}),
+		...(typeof part.duration === 'number' && Number.isFinite(part.duration) && part.duration >= 0 ? { reasoningDurationMs: part.duration } : {})
 	};
 }
 
@@ -2244,7 +2574,18 @@ export function reasoningPartToThinking(part: ReasoningResponsePart, value = par
  * reasoning, completed tool calls) and live {@link ChatToolInvocation}
  * objects for running tool calls and pending confirmations.
  */
-export function activeTurnToProgress(sessionResource: URI, activeTurn: ActiveTurn, connectionAuthority: string, mcpServerAuthority = sessionResource.authority, toolInvocationOptions?: IAgentHostToolInvocationOptions, lookup?: TurnModelLookup, resourceUris: IAgentHostResourceUriMapper = createAgentHostResourceUriMapper(connectionAuthority), subagentToolCallIds?: ReadonlySet<string>, managedPluginRetry?: IAgentHostManagedPluginRetryTarget, showHookFailures = false): IChatProgress[] {
+export function activeTurnToProgress(
+	sessionResource: URI,
+	activeTurn: ActiveTurn,
+	connectionAuthority: string,
+	mcpServerAuthority = sessionResource.authority,
+	toolInvocationOptions?: IAgentHostToolInvocationOptions,
+	lookup?: TurnModelLookup,
+	resourceUris: IAgentHostResourceUriMapper = createAgentHostResourceUriMapper(connectionAuthority),
+	subagentToolCallIds?: ReadonlySet<string>,
+	managedPluginRetry?: IAgentHostManagedPluginRetryTarget,
+	showHookFailures = false
+): IChatProgress[] {
 	const parts: IChatProgress[] = [];
 	const usage = usageInfoToChatUsage(activeTurn.usage, (lookup?.forTurn?.(activeTurn.message.model?.id) ?? lookup)?.toModelDisplayName);
 	if (usage) {
@@ -2268,12 +2609,21 @@ export function activeTurnToProgress(sessionResource: URI, activeTurn: ActiveTur
 					break;
 				}
 				const tc = rp.toolCall;
-				const isOtherClientToolCall = tc.contributor?.kind === ToolCallContributorKind.Client
-					&& toolInvocationOptions
-					&& tc.contributor.clientId !== toolInvocationOptions.currentClientId;
+				const isOtherClientToolCall =
+					tc.contributor?.kind === ToolCallContributorKind.Client &&
+					toolInvocationOptions &&
+					tc.contributor.clientId !== toolInvocationOptions.currentClientId;
 				if (tc.status === ToolCallStatus.Completed || tc.status === ToolCallStatus.Cancelled) {
 					if (shouldObserveSubagentChat(tc, subagentToolCallIds?.has(tc.toolCallId))) {
-						const invocation = toolCallStateToInvocation(tc, undefined, sessionResource, connectionAuthority, mcpServerAuthority, toolInvocationOptions, resourceUris);
+						const invocation = toolCallStateToInvocation(
+							tc,
+							undefined,
+							sessionResource,
+							connectionAuthority,
+							mcpServerAuthority,
+							toolInvocationOptions,
+							resourceUris
+						);
 						finalizeToolInvocation(invocation, tc, sessionResource, connectionAuthority, resourceUris);
 						parts.push(invocation);
 					} else {
@@ -2285,8 +2635,15 @@ export function activeTurnToProgress(sessionResource: URI, activeTurn: ActiveTur
 					}
 				} else if (tc.status === ToolCallStatus.Streaming && !isOtherClientToolCall) {
 					parts.push(toolCallStateToStreamingInvocation(tc, undefined, sessionResource, connectionAuthority, mcpServerAuthority));
-				} else if (tc.status === ToolCallStatus.Running || tc.status === ToolCallStatus.AuthRequired || tc.status === ToolCallStatus.Streaming || tc.status === ToolCallStatus.PendingConfirmation) {
-					parts.push(toolCallStateToInvocation(tc, undefined, sessionResource, connectionAuthority, mcpServerAuthority, toolInvocationOptions, resourceUris));
+				} else if (
+					tc.status === ToolCallStatus.Running ||
+					tc.status === ToolCallStatus.AuthRequired ||
+					tc.status === ToolCallStatus.Streaming ||
+					tc.status === ToolCallStatus.PendingConfirmation
+				) {
+					parts.push(
+						toolCallStateToInvocation(tc, undefined, sessionResource, connectionAuthority, mcpServerAuthority, toolInvocationOptions, resourceUris)
+					);
 				}
 				break;
 			}
@@ -2328,9 +2685,7 @@ function getTerminalOutput(tc: ToolCallState) {
 	const terminalResult = getTerminalCommandResult(tc);
 	const fallbackText = tc.content?.find(isToolResultTextContent)?.text;
 
-	const retainedOutputCandidate = tc.status === ToolCallStatus.Completed
-		&& terminalContent?.isPty === false
-		&& terminalResult?.truncated === true;
+	const retainedOutputCandidate = tc.status === ToolCallStatus.Completed && terminalContent?.isPty === false && terminalResult?.truncated === true;
 	const completionText = fallbackText === undefined ? undefined : stripLegacyTerminalExitMarkers(fallbackText);
 	let text = terminalResult?.preview;
 	if (retainedOutputCandidate) {
@@ -2349,14 +2704,15 @@ function getTerminalOutput(tc: ToolCallState) {
 	return {
 		text: text.replace(/\r?\n/g, '\r\n'),
 		...(terminalResult?.truncated !== undefined ? { truncated: terminalResult.truncated } : {}),
-		...(retainedOutputCandidate && terminalResult.preview !== undefined ? { fullOutputPreview: terminalResult.preview.replace(/\r?\n/g, '\r\n') } : {}),
+		...(retainedOutputCandidate && terminalResult.preview !== undefined ? { fullOutputPreview: terminalResult.preview.replace(/\r?\n/g, '\r\n') } : {})
 	};
 }
 
-function terminalOutputsEqual(a: IChatTerminalToolInvocationData['terminalCommandOutput'], b: IChatTerminalToolInvocationData['terminalCommandOutput']): boolean {
-	return a?.text === b?.text
-		&& a?.truncated === b?.truncated
-		&& a?.fullOutputPreview === b?.fullOutputPreview;
+function terminalOutputsEqual(
+	a: IChatTerminalToolInvocationData['terminalCommandOutput'],
+	b: IChatTerminalToolInvocationData['terminalCommandOutput']
+): boolean {
+	return a?.text === b?.text && a?.truncated === b?.truncated && a?.fullOutputPreview === b?.fullOutputPreview;
 }
 
 export function appendToolOutput(invocation: ChatToolInvocation, call: ToolCallState, chunk: IAgentToolOutputChunk): void {
@@ -2369,7 +2725,7 @@ export function appendToolOutput(invocation: ChatToolInvocation, call: ToolCallS
 			language: terminal?.language ?? 'shellscript',
 			editable: false,
 			isPty: terminal?.isPty ?? false,
-			terminalCommandOutput: { text: (terminal?.terminalCommandOutput?.text ?? '') + chunk.output },
+			terminalCommandOutput: { text: (terminal?.terminalCommandOutput?.text ?? '') + chunk.output }
 		};
 	} else {
 		const details = invocation.toolSpecificData?.kind === 'simpleToolInvocation' ? invocation.toolSpecificData : undefined;
@@ -2379,8 +2735,8 @@ export function appendToolOutput(invocation: ChatToolInvocation, call: ToolCallS
 		}
 		invocation.toolSpecificData = {
 			kind: 'simpleToolInvocation',
-			input: details?.input ?? (call.status === ToolCallStatus.Streaming ? '' : getInlineToolInput(call.toolInput) ?? ''),
-			output: (details?.output ?? '') + chunk.output,
+			input: details?.input ?? (call.status === ToolCallStatus.Streaming ? '' : (getInlineToolInput(call.toolInput) ?? '')),
+			output: (details?.output ?? '') + chunk.output
 		};
 	}
 	invocation.notifyToolSpecificDataChanged();
@@ -2395,9 +2751,7 @@ function isToolResultTextContent(content: ToolResultContent): content is Extract
 }
 
 function getTerminalCommandState(tc: ToolCallState, fallbackSuccess?: boolean): IChatTerminalToolInvocationData['terminalCommandState'] | undefined {
-	const terminalResult = tc.status === ToolCallStatus.Completed || tc.status === ToolCallStatus.Running
-		? getTerminalCommandResult(tc)
-		: undefined;
+	const terminalResult = tc.status === ToolCallStatus.Completed || tc.status === ToolCallStatus.Running ? getTerminalCommandResult(tc) : undefined;
 	if (terminalResult?.exitCode !== undefined) {
 		return { exitCode: terminalResult.exitCode };
 	}
@@ -2495,19 +2849,11 @@ function isTerminalToolCall(tc: ToolCallState, existingKind?: string): boolean {
  * Completion-only fields (e.g. `terminalCommandState`) are layered on top by
  * the caller; the helper is status-agnostic.
  */
-function buildTerminalToolSpecificData(
-	tc: ToolCallState,
-	sessionResource: URI,
-	existing?: IChatTerminalToolInvocationData,
-): IChatTerminalToolInvocationData {
-	const terminalContent = (tc.status === ToolCallStatus.Running || tc.status === ToolCallStatus.Completed)
-		? getTerminalContent(tc.content)
-		: undefined;
+function buildTerminalToolSpecificData(tc: ToolCallState, sessionResource: URI, existing?: IChatTerminalToolInvocationData): IChatTerminalToolInvocationData {
+	const terminalContent = tc.status === ToolCallStatus.Running || tc.status === ToolCallStatus.Completed ? getTerminalContent(tc.content) : undefined;
 	const terminalContentUri = terminalContent?.resource;
 	const nextCommand = getTerminalInput(tc);
-	const commandLine = nextCommand
-		? { ...existing?.commandLine, original: nextCommand }
-		: existing?.commandLine ?? { original: '' };
+	const commandLine = nextCommand ? { ...existing?.commandLine, original: nextCommand } : (existing?.commandLine ?? { original: '' });
 	const nextOutput = getTerminalOutput(tc);
 	const executionTarget = getTerminalExecutionTarget(tc);
 	// Spread `existing` so any field set by a prior pass (notably the
@@ -2523,13 +2869,11 @@ function buildTerminalToolSpecificData(
 		editable: false,
 		intention: tc.intention ?? existing?.intention,
 		language: existing?.language ?? getTerminalLanguage(tc),
-		terminalToolSessionId: terminalContentUri
-			? makeAhpTerminalToolSessionId(terminalContentUri, sessionResource)
-			: existing?.terminalToolSessionId,
+		terminalToolSessionId: terminalContentUri ? makeAhpTerminalToolSessionId(terminalContentUri, sessionResource) : existing?.terminalToolSessionId,
 		terminalCommandUri: terminalContentUri ? URI.parse(terminalContentUri) : existing?.terminalCommandUri,
 		isPty: terminalContent?.isPty ?? existing?.isPty,
 		terminalCommandOutput: nextOutput ?? existing?.terminalCommandOutput,
-		...(executionTarget ? { executionTarget } : {}),
+		...(executionTarget ? { executionTarget } : {})
 	};
 }
 
@@ -2542,11 +2886,17 @@ function getTerminalExecutionTarget(tc: ToolCallState): IChatTerminalToolInvocat
 	}
 	return {
 		...(workingDirectory ? { workingDirectory } : {}),
-		...(environment ? { environment } : {}),
+		...(environment ? { environment } : {})
 	};
 }
 
-function getToolInputOutputDetails(tc: ToolCallState, isError: boolean, errorString: string | undefined, includeMcpOutput: boolean, connectionAuthority: string): IToolResultInputOutputDetails | undefined {
+function getToolInputOutputDetails(
+	tc: ToolCallState,
+	isError: boolean,
+	errorString: string | undefined,
+	includeMcpOutput: boolean,
+	connectionAuthority: string
+): IToolResultInputOutputDetails | undefined {
 	const toolInput = tc.status === ToolCallStatus.Streaming ? undefined : getInlineToolInput(tc.toolInput);
 	const isImageGeneration = isImageGenerationTool(tc);
 	const output: IToolResultInputOutputDetails['output'] = [];
@@ -2558,7 +2908,7 @@ function getToolInputOutputDetails(tc: ToolCallState, isError: boolean, errorStr
 						type: 'embed',
 						value: block.text,
 						isText: true,
-						mimeType: block.text.trimStart().startsWith('{') ? 'application/json' : Mimes.text,
+						mimeType: block.text.trimStart().startsWith('{') ? 'application/json' : Mimes.text
 					});
 					break;
 				case ToolResultContentType.EmbeddedResource:
@@ -2584,7 +2934,7 @@ function getToolInputOutputDetails(tc: ToolCallState, isError: boolean, errorStr
 		inputLanguage: 'json',
 		output,
 		isError,
-		mcpOutput: includeMcpOutput ? toMcpCallToolResult(tc, isError, connectionAuthority) : undefined,
+		mcpOutput: includeMcpOutput ? toMcpCallToolResult(tc, isError, connectionAuthority) : undefined
 	};
 }
 
@@ -2608,7 +2958,12 @@ function toMcpCallToolResult(tc: ToolCallState, isError: boolean, connectionAuth
 	if (content.length === 0 && structuredContent === undefined && resultMeta === undefined && !isError) {
 		return undefined;
 	}
-	return { content, ...(structuredContent !== undefined ? { structuredContent } : {}), ...(resultMeta !== undefined ? { _meta: resultMeta } : {}), isError: isError || undefined };
+	return {
+		content,
+		...(structuredContent !== undefined ? { structuredContent } : {}),
+		...(resultMeta !== undefined ? { _meta: resultMeta } : {}),
+		isError: isError || undefined
+	};
 }
 
 function toMcpContentBlock(block: ToolResultContent, connectionAuthority: string): MCP.ContentBlock | undefined {
@@ -2627,8 +2982,8 @@ function toMcpContentBlock(block: ToolResultContent, connectionAuthority: string
 				resource: {
 					uri: `data:${block.contentType};base64,${block.data}`,
 					mimeType: block.contentType,
-					blob: block.data,
-				},
+					blob: block.data
+				}
 			};
 		}
 		case ToolResultContentType.Resource: {
@@ -2637,7 +2992,7 @@ function toMcpContentBlock(block: ToolResultContent, connectionAuthority: string
 				type: 'resource_link',
 				name: basename(wrapped) || wrapped.toString(),
 				uri: wrapped.toString(),
-				mimeType: block.contentType,
+				mimeType: block.contentType
 			};
 		}
 		default:
@@ -2682,8 +3037,7 @@ function buildSessionTargetToolData(tc: ToolCallState): IChatSessionTargetData |
 	const fullTitle = createSessionTitleFromArgs(getInlineToolInput(tc.toolInput)) ?? (backend.path.replace(/^\//, '') || backend.toString());
 	const label = fullTitle.length > 60 ? `${fullTitle.slice(0, 57)}…` : fullTitle;
 	// A chat-scoped link shows the conversation icon; a session-scoped link shows the agent icon.
-	const isChat = isCreateChatTool(tc.toolName)
-		|| ((isCreateSessionTool(tc.toolName) || isSend) && !!parseOpenSessionLinkChatId(openLink));
+	const isChat = isCreateChatTool(tc.toolName) || ((isCreateSessionTool(tc.toolName) || isSend) && !!parseOpenSessionLinkChatId(openLink));
 	return { kind: 'sessionCreated', openLink, label, fullTitle, ...(isChat ? { isChat: true } : {}) };
 }
 
@@ -2698,10 +3052,13 @@ function buildGeneratedImageToolData(tc: ToolCallState): IChatGeneratedImageData
 	const hasImage = tc.content?.some(block =>
 		block.type === ToolResultContentType.EmbeddedResource
 			? block.contentType.startsWith('image/') && block.data.length > 0
-			: block.type === ToolResultContentType.Resource && block.contentType?.startsWith('image/') && block.uri.length > 0);
+			: block.type === ToolResultContentType.Resource && block.contentType?.startsWith('image/') && block.uri.length > 0
+	);
 	const durationMs = readToolCallMeta(tc)['vscode.toolCallDurationMs'];
 	const imageGeneration = readImageGenerationToolMetadata(tc);
-	return hasImage ? { kind: 'generatedImage', ...(durationMs !== undefined ? { durationMs } : {}), ...(imageGeneration?.usage ? { imageGeneration } : {}) } : undefined;
+	return hasImage
+		? { kind: 'generatedImage', ...(durationMs !== undefined ? { durationMs } : {}), ...(imageGeneration?.usage ? { imageGeneration } : {}) }
+		: undefined;
 }
 
 function buildImageGenerationInputData(tc: ToolCallState): IChatToolInputInvocationData | undefined {
@@ -2713,7 +3070,7 @@ function buildImageGenerationInputData(tc: ToolCallState): IChatToolInputInvocat
 		kind: 'input',
 		rawInput: tc.status === ToolCallStatus.Streaming ? tc.partialInput : getInlineToolInput(tc.toolInput),
 		editable: false,
-		imageGeneration: imageGeneration ?? {},
+		imageGeneration: imageGeneration ?? {}
 	};
 }
 
@@ -2735,7 +3092,7 @@ function buildAutomationConfiguredToolData(tc: ToolCallState): IChatAutomationCo
 			kind: 'automationConfigured',
 			automationId: parsed.automation.id,
 			automationName: parsed.automation.name,
-			operation,
+			operation
 		};
 	} catch {
 		return undefined;
@@ -2743,8 +3100,7 @@ function buildAutomationConfiguredToolData(tc: ToolCallState): IChatAutomationCo
 }
 
 function modelComparisonReference(tc: ToolCallState): IMarkdownString | undefined {
-	if (tc.status !== ToolCallStatus.Completed || !tc.success
-		|| tc.toolName !== 'createModelComparison' && tc.toolName !== 'vscode_createModelComparison') {
+	if (tc.status !== ToolCallStatus.Completed || !tc.success || (tc.toolName !== 'createModelComparison' && tc.toolName !== 'vscode_createModelComparison')) {
 		return undefined;
 	}
 	const output = getToolOutputText(tc);
@@ -2764,10 +3120,10 @@ function modelComparisonReference(tc: ToolCallState): IMarkdownString | undefine
 		return undefined;
 	}
 	return withCommandLink(
-		localize('agentHost.modelComparison.started', "Started model comparison."),
+		localize('agentHost.modelComparison.started', 'Started model comparison.'),
 		OPEN_SESSION_COMPARISON_COMMAND_ID,
 		[parsed.comparisonId],
-		localize('agentHost.modelComparison.open', "Open Comparison"),
+		localize('agentHost.modelComparison.open', 'Open Comparison')
 	);
 }
 
@@ -2782,7 +3138,7 @@ function createSessionTitleFromArgs(toolInput: string | undefined): string | und
 	}
 	try {
 		const args = JSON.parse(toolInput) as { prompt?: unknown; message?: unknown };
-		const text = typeof args.prompt === 'string' ? args.prompt : (typeof args.message === 'string' ? args.message : undefined);
+		const text = typeof args.prompt === 'string' ? args.prompt : typeof args.message === 'string' ? args.message : undefined;
 		if (text === undefined) {
 			return undefined;
 		}
@@ -2814,14 +3170,14 @@ function updateMcpToolInvocationSource(invocation: ChatToolInvocation, tc: ToolC
 
 function toolCallOriginMessage(tc: ToolCallState): string | undefined {
 	const serverName = toolCallMcpServerName(tc);
-	const origin = serverName ? localize('agentHost.mcpServer.origin', "{0} (MCP Server)", serverName) : undefined;
+	const origin = serverName ? localize('agentHost.mcpServer.origin', '{0} (MCP Server)', serverName) : undefined;
 	// A hook's own reason stays visible beside the collapsed row. A failed hook gave none; its title names the hook.
 	const denial = getToolCallHookDenial(tc);
 	const reason = denial && !denial.source ? getToolErrorString(tc)?.trim() : undefined;
 	if (!reason) {
 		return origin;
 	}
-	return origin ? localize('agentHost.toolOriginAndHookReason', "{0} · {1}", origin, reason) : reason;
+	return origin ? localize('agentHost.toolOriginAndHookReason', '{0} · {1}', origin, reason) : reason;
 }
 
 /** The hook the host attributed a failed call's denial to, if any. */
@@ -2840,8 +3196,8 @@ function hookDenialPastTenseMessage(tc: ToolCallState, isTerminal: boolean): IMa
 	}
 	const hook = getCopilotHookLabel(denial.hookType) ?? denial.hookType;
 	const message = denial.source
-		? localize('agentHost.toolBlockedByFailedHook', "\"{0}\" blocked because {1} hook {2} failed", tc.displayName, hook, denial.source)
-		: localize('agentHost.toolBlockedByHook', "\"{0}\" blocked by {1} hook", tc.displayName, hook);
+		? localize('agentHost.toolBlockedByFailedHook', '"{0}" blocked because {1} hook {2} failed', tc.displayName, hook, denial.source)
+		: localize('agentHost.toolBlockedByHook', '"{0}" blocked by {1} hook', tc.displayName, hook);
 	// The hook source and the tool name are not Markdown.
 	return new MarkdownString().appendText(message);
 }
@@ -2860,13 +3216,13 @@ function getImageGenerationTerminalMessage(tc: ToolCallState): string | undefine
 		return undefined;
 	}
 	if (tc.status === ToolCallStatus.Cancelled) {
-		return localize('imageGenerationCancelled', "Image generation cancelled");
+		return localize('imageGenerationCancelled', 'Image generation cancelled');
 	}
 	if (tc.status === ToolCallStatus.Completed && !tc.success) {
-		return localize('imageGenerationFailed', "Generated image failed");
+		return localize('imageGenerationFailed', 'Generated image failed');
 	}
 	if (tc.status === ToolCallStatus.Completed && imageModel) {
-		return localize('imageGenerationModelCompleted', "Generated image with {0}", imageModel.name ?? imageModel.id);
+		return localize('imageGenerationModelCompleted', 'Generated image with {0}', imageModel.name ?? imageModel.id);
 	}
 	return undefined;
 }
@@ -2875,7 +3231,13 @@ function getImageGenerationTerminalMessage(tc: ToolCallState): string | undefine
  * Converts a completed tool call from the protocol state into a serialized
  * tool invocation suitable for history replay.
  */
-export function completedToolCallToSerialized(tc: ICompletedToolCall, subAgentInvocationId: string | undefined, sessionResource: URI, connectionAuthority: string, resourceUris: IAgentHostResourceUriMapper = createAgentHostResourceUriMapper(connectionAuthority)): IChatToolInvocationSerialized {
+export function completedToolCallToSerialized(
+	tc: ICompletedToolCall,
+	subAgentInvocationId: string | undefined,
+	sessionResource: URI,
+	connectionAuthority: string,
+	resourceUris: IAgentHostResourceUriMapper = createAgentHostResourceUriMapper(connectionAuthority)
+): IChatToolInvocationSerialized {
 	const isMcp = isMcpToolCall(tc);
 	const isTerminal = isTerminalToolCall(tc);
 	const isSuccess = tc.status === ToolCallStatus.Completed && tc.success;
@@ -2889,9 +3251,7 @@ export function completedToolCallToSerialized(tc: ICompletedToolCall, subAgentIn
 	const isSubagent = subagentContent || isSubagentTool(tc) || fusionPhaseData;
 	if (isSubagent && (tc.status === ToolCallStatus.Completed || fusionPhaseData)) {
 		const resultText = tc.status === ToolCallStatus.Completed ? getToolOutputText(tc) : undefined;
-		const pastTenseMsg = isSuccess
-			? stringOrMarkdownToString(presentation.pastTenseMessage, connectionAuthority) ?? invocationMsg
-			: invocationMsg;
+		const pastTenseMsg = isSuccess ? (stringOrMarkdownToString(presentation.pastTenseMessage, connectionAuthority) ?? invocationMsg) : invocationMsg;
 		return {
 			kind: 'toolInvocationSerialized',
 			toolCallId: tc.toolCallId,
@@ -2915,29 +3275,36 @@ export function completedToolCallToSerialized(tc: ICompletedToolCall, subAgentIn
 				agentName: subagentContent?.agentName ?? getSubagentAgentName(tc),
 				result: resultText,
 				chatResource: getSubagentChatResource(tc, subagentContent),
-				isChatAvailable: false,
-			},
+				isChatAvailable: false
+			}
 		};
 	}
 
-	let toolSpecificData: IChatTerminalToolInvocationData | IChatSearchToolInvocationData | IChatToolInputInvocationData | IChatSessionTargetData | IChatGeneratedImageData | IChatAutomationConfiguredData | undefined;
+	let toolSpecificData:
+		| IChatTerminalToolInvocationData
+		| IChatSearchToolInvocationData
+		| IChatToolInputInvocationData
+		| IChatSessionTargetData
+		| IChatGeneratedImageData
+		| IChatAutomationConfiguredData
+		| undefined;
 	if (isTerminal) {
 		toolSpecificData = {
 			...buildTerminalToolSpecificData(tc, sessionResource),
-			terminalCommandState: getTerminalCommandState(tc, isSuccess),
+			terminalCommandState: getTerminalCommandState(tc, isSuccess)
 		};
 	} else if (getToolKind(tc) === 'search') {
 		toolSpecificData = { kind: 'search' };
 	} else {
-		toolSpecificData = buildSessionTargetToolData(tc) ?? buildGeneratedImageToolData(tc) ?? buildAutomationConfiguredToolData(tc) ?? buildImageGenerationInputData(tc);
+		toolSpecificData =
+			buildSessionTargetToolData(tc) ?? buildGeneratedImageToolData(tc) ?? buildAutomationConfiguredToolData(tc) ?? buildImageGenerationInputData(tc);
 		if (!toolSpecificData) {
 			toolSpecificData = buildMcpAppToolInputData(tc, connectionAuthority);
 		}
 	}
 
-	let pastTenseMsg = imageTerminalMessage ?? (isSuccess
-		? stringOrMarkdownToString(presentation.pastTenseMessage, connectionAuthority) ?? invocationMsg
-		: invocationMsg);
+	let pastTenseMsg =
+		imageTerminalMessage ?? (isSuccess ? (stringOrMarkdownToString(presentation.pastTenseMessage, connectionAuthority) ?? invocationMsg) : invocationMsg);
 	pastTenseMsg = modelComparisonReference(tc) ?? pastTenseMsg;
 	// Tools that render a bespoke, client-authored message override both the
 	// invocation and past-tense text here. Add new per-tool cases alongside.
@@ -2950,11 +3317,20 @@ export function completedToolCallToSerialized(tc: ICompletedToolCall, subAgentIn
 	}
 	// Raw input and output would repeat the response text shown in place of the call.
 	const responseMarkdown = toolCallToResponseMarkdown(tc, subAgentInvocationId, resourceUris);
-	const resultDetails = !responseMarkdown
-		&& (!toolSpecificData || toolSpecificData.kind === 'generatedImage' || toolSpecificData.kind === 'input' && (toolSpecificData.mcpAppData || toolSpecificData.imageGeneration))
-		&& (tc.status !== ToolCallStatus.Completed || getToolFileEdits(tc).length === 0)
-		? getToolInputOutputDetails(tc, !isSuccess, getToolErrorString(tc), !!(toolSpecificData?.kind === 'input' && toolSpecificData.mcpAppData), connectionAuthority)
-		: undefined;
+	const resultDetails =
+		!responseMarkdown &&
+		(!toolSpecificData ||
+			toolSpecificData.kind === 'generatedImage' ||
+			(toolSpecificData.kind === 'input' && (toolSpecificData.mcpAppData || toolSpecificData.imageGeneration))) &&
+		(tc.status !== ToolCallStatus.Completed || getToolFileEdits(tc).length === 0)
+			? getToolInputOutputDetails(
+					tc,
+					!isSuccess,
+					getToolErrorString(tc),
+					!!(toolSpecificData?.kind === 'input' && toolSpecificData.mcpAppData),
+					connectionAuthority
+				)
+			: undefined;
 	const summary = getToolSummary(tc, resourceUris);
 
 	return {
@@ -2965,17 +3341,20 @@ export function completedToolCallToSerialized(tc: ICompletedToolCall, subAgentIn
 		icon: isMcp ? Codicon.mcp : undefined,
 		invocationMessage: invocationMsg,
 		originMessage: toolCallOriginMessage(tc),
-		pastTenseMessage: isTerminal ? undefined : hookDenialPastTenseMessage(tc, false) ?? pastTenseMsg,
+		pastTenseMessage: isTerminal ? undefined : (hookDenialPastTenseMessage(tc, false) ?? pastTenseMsg),
 		isConfirmed: completedToolCallConfirmedReason(tc),
 		isComplete: true,
-		presentation: shouldHideAutomaticTitleRename(tc) || responseMarkdown
-			? ToolInvocationPresentation.Hidden
-			: shouldHideCompletedAgentHostAskUserTool(tc) ? ToolInvocationPresentation.HiddenAfterComplete : undefined,
+		presentation:
+			shouldHideAutomaticTitleRename(tc) || responseMarkdown
+				? ToolInvocationPresentation.Hidden
+				: shouldHideCompletedAgentHostAskUserTool(tc)
+					? ToolInvocationPresentation.HiddenAfterComplete
+					: undefined,
 		subAgentInvocationId: subAgentInvocationId,
 		summary,
 		toolSpecificData,
 		resultDetails,
-		resultError: tc.status === ToolCallStatus.Completed && !tc.success ? getToolErrorString(tc) || true : undefined,
+		resultError: tc.status === ToolCallStatus.Completed && !tc.success ? getToolErrorString(tc) || true : undefined
 	};
 }
 
@@ -3015,9 +3394,10 @@ function fileEditToExternalEdit(edit: FileEdit, undoStopId: string, connectionAu
 	if (!normalized) {
 		return undefined;
 	}
-	const diff = edit.diff && (edit.diff.added !== undefined || edit.diff.removed !== undefined)
-		? { added: edit.diff.added ?? 0, removed: edit.diff.removed ?? 0 }
-		: undefined;
+	const diff =
+		edit.diff && (edit.diff.added !== undefined || edit.diff.removed !== undefined)
+			? { added: edit.diff.added ?? 0, removed: edit.diff.removed ?? 0 }
+			: undefined;
 	return {
 		kind: 'externalEdit',
 		// eslint-disable-next-line local/code-agent-host-uri-mapping -- TODO(agent-host-uri): external edit identities need the owning connection mapper threaded into this helper
@@ -3025,10 +3405,12 @@ function fileEditToExternalEdit(edit: FileEdit, undoStopId: string, connectionAu
 		editKind: normalized.kind as ChatExternalEditKind,
 		// eslint-disable-next-line local/code-agent-host-uri-mapping -- TODO(agent-host-uri): renamed file identities need the owning connection mapper threaded into this helper
 		originalUri: normalized.kind === FileEditKind.Rename && normalized.beforeUri ? toAgentHostUri(normalized.beforeUri, connectionAuthority) : undefined,
-		beforeContentUri: normalized.beforeContentUri ? toAgentHostContentUri(normalized.beforeContentUri, connectionAuthority, normalized.beforeUri) : undefined,
+		beforeContentUri: normalized.beforeContentUri
+			? toAgentHostContentUri(normalized.beforeContentUri, connectionAuthority, normalized.beforeUri)
+			: undefined,
 		afterContentUri: normalized.afterContentUri ? toAgentHostContentUri(normalized.afterContentUri, connectionAuthority, normalized.afterUri) : undefined,
 		diff,
-		undoStopId,
+		undoStopId
 	};
 }
 
@@ -3061,7 +3443,7 @@ const EXTERNAL_LINK_SCHEMES: ReadonlySet<string> = new Set([
 	product.urlProtocol,
 	AGENT_HOST_SCHEME,
 	AGENT_HOST_SESSION_LINK_SCHEME,
-	AHP_CHAT_SCHEME,
+	AHP_CHAT_SCHEME
 ]);
 
 /**
@@ -3080,7 +3462,7 @@ const EXTERNAL_LINK_SCHEMES: ReadonlySet<string> = new Set([
  */
 export function rewriteMarkdownLinks(markdown: string, connectionAuthority: string): string {
 	return rewriteMarkdownSource(markdown, {
-		rewriteLink: token => rewriteLinkTokenRaw(token, connectionAuthority),
+		rewriteLink: token => rewriteLinkTokenRaw(token, connectionAuthority)
 	});
 }
 
@@ -3196,10 +3578,7 @@ function parseFileLocation(path: string): IFileLocation {
 	}
 	const line = Number(match.groups.line);
 	const column = match.groups.column ? Number(match.groups.column) : undefined;
-	if (
-		!Number.isSafeInteger(line)
-		|| column !== undefined && !Number.isSafeInteger(column)
-	) {
+	if (!Number.isSafeInteger(line) || (column !== undefined && !Number.isSafeInteger(column))) {
 		return { path };
 	}
 	return { path: match.groups.path, line, column };
@@ -3226,7 +3605,12 @@ function normalizeFileUriSelection(uri: URI, href: string): URI {
 }
 
 /** Wraps an absolute path or internal URI target for the owning Agent Host connection. */
-export function rewriteAgentHostLinkTarget(href: string, connectionAuthority: string, resourceUris: IAgentHostResourceUriMapper = createAgentHostResourceUriMapper(connectionAuthority), baseUri?: URI): string {
+export function rewriteAgentHostLinkTarget(
+	href: string,
+	connectionAuthority: string,
+	resourceUris: IAgentHostResourceUriMapper = createAgentHostResourceUriMapper(connectionAuthority),
+	baseUri?: URI
+): string {
 	let parsed = parseAbsoluteFileLinkTarget(href);
 	if (!parsed) {
 		try {
@@ -3312,9 +3696,7 @@ const ADD_COMMENT_PREVIEW_LENGTH = 40;
  */
 function addCommentPreview(text: string): string {
 	const singleLine = text.replace(/\s+/g, ' ').trim();
-	return singleLine.length > ADD_COMMENT_PREVIEW_LENGTH
-		? `${singleLine.slice(0, ADD_COMMENT_PREVIEW_LENGTH)}…`
-		: singleLine;
+	return singleLine.length > ADD_COMMENT_PREVIEW_LENGTH ? `${singleLine.slice(0, ADD_COMMENT_PREVIEW_LENGTH)}…` : singleLine;
 }
 
 /** Whether {@link value} is a positive 1-based line/column coordinate. */
@@ -3330,11 +3712,14 @@ function isPositiveInteger(value: unknown): value is number {
  */
 function isOneBasedRange(value: unknown): value is IRange {
 	const range = value as IRange | undefined;
-	return !!range && typeof range === 'object'
-		&& isPositiveInteger(range.startLineNumber)
-		&& isPositiveInteger(range.startColumn)
-		&& isPositiveInteger(range.endLineNumber)
-		&& isPositiveInteger(range.endColumn);
+	return (
+		!!range &&
+		typeof range === 'object' &&
+		isPositiveInteger(range.startLineNumber) &&
+		isPositiveInteger(range.startColumn) &&
+		isPositiveInteger(range.endLineNumber) &&
+		isPositiveInteger(range.endColumn)
+	);
 }
 
 /**
@@ -3375,7 +3760,7 @@ function addCommentReference(tc: ToolCallState, resourceUris: IAgentHostResource
 	const link = `command:${AgentFeedbackReviewCommandId.RevealAt}?${commandArgs}`;
 	return new MarkdownString(`[addComment "${preview}"](${link})`, {
 		isTrusted: { enabledCommands: [AgentFeedbackReviewCommandId.RevealAt] },
-		supportThemeIcons: true,
+		supportThemeIcons: true
 	});
 }
 
@@ -3387,23 +3772,32 @@ function addCommentReference(tc: ToolCallState, resourceUris: IAgentHostResource
  *   wrapping remote file URIs into `vscode-agent-host:` URIs. Omit to skip
  *   URI wrapping (e.g. in tests that don't exercise the confirmation UI).
  */
-export function toolCallStateToInvocation(tc: ToolCallState, subAgentInvocationId: string | undefined, sessionResource: URI, connectionAuthority: string, mcpServerAuthority = sessionResource.authority, options?: IAgentHostToolInvocationOptions, resourceUris: IAgentHostResourceUriMapper = createAgentHostResourceUriMapper(connectionAuthority), mcpServerName?: string): ChatToolInvocation {
+export function toolCallStateToInvocation(
+	tc: ToolCallState,
+	subAgentInvocationId: string | undefined,
+	sessionResource: URI,
+	connectionAuthority: string,
+	mcpServerAuthority = sessionResource.authority,
+	options?: IAgentHostToolInvocationOptions,
+	resourceUris: IAgentHostResourceUriMapper = createAgentHostResourceUriMapper(connectionAuthority),
+	mcpServerName?: string
+): ChatToolInvocation {
 	const isMcp = isMcpToolCall(tc);
 	const toolData: IToolData = {
 		id: tc.toolName,
 		source: isMcp ? ToolDataSource.AgentHostMcp : ToolDataSource.Internal,
 		icon: isMcp ? Codicon.mcp : undefined,
 		displayName: tc.displayName,
-		modelDescription: tc.toolName,
+		modelDescription: tc.toolName
 	};
 	const subagentData = getSubagentToolSpecificData(tc, sessionResource);
 
 	if (tc.contributor?.kind === ToolCallContributorKind.Client && options && tc.contributor.clientId !== options.currentClientId) {
 		const invocation = new ChatToolInvocation(undefined, toolData, tc.toolCallId, subAgentInvocationId, undefined);
-		invocation.invocationMessage = localize('agentHost.otherClientTool.running', "Running {0} on another client...", tc.displayName);
+		invocation.invocationMessage = localize('agentHost.otherClientTool.running', 'Running {0} on another client...', tc.displayName);
 		invocation.toolSpecificData = subagentData;
 		invocation.otherClientToolCall = {
-			cancel: () => options.cancelOtherClientToolCall(tc),
+			cancel: () => options.cancelOtherClientToolCall(tc)
 		};
 		return invocation;
 	}
@@ -3416,7 +3810,12 @@ export function toolCallStateToInvocation(tc: ToolCallState, subAgentInvocationI
 		// with `tool_start`. So no special-case for subagents is needed here.)
 		const confirmationMessages = toolCallConfirmationMessages(tc, connectionAuthority);
 
-		let toolSpecificData: IChatTerminalToolInvocationData | IChatToolInputInvocationData | IChatModifiedFilesConfirmationData | IChatAgentFeedbackReviewConfirmationData | undefined;
+		let toolSpecificData:
+			| IChatTerminalToolInvocationData
+			| IChatToolInputInvocationData
+			| IChatModifiedFilesConfirmationData
+			| IChatAgentFeedbackReviewConfirmationData
+			| undefined;
 		const pendingEdits = tc.edits?.items;
 		if (isViewUnreviewedCommentsTool(tc.toolName)) {
 			// The agent host surfaces this server tool as a confirmation (it is
@@ -3426,10 +3825,10 @@ export function toolCallStateToInvocation(tc: ToolCallState, subAgentInvocationI
 			// commands, so this layer carries only the button labels.
 			toolSpecificData = {
 				kind: 'agentFeedbackReviewConfirmation',
-				options: [localize('agentFeedback.reveal', "Reveal Selected")],
+				options: [localize('agentFeedback.reveal', 'Reveal Selected')]
 			};
 		} else if (pendingEdits?.length) {
-			const wrapContent = (uri: URI, fileUri: URI) => connectionAuthority ? toAgentHostContentUri(uri, connectionAuthority, fileUri) : uri;
+			const wrapContent = (uri: URI, fileUri: URI) => (connectionAuthority ? toAgentHostContentUri(uri, connectionAuthority, fileUri) : uri);
 			const mapped = mapFileEdits(pendingEdits, tc.toolCallId);
 			toolSpecificData = {
 				kind: 'modifiedFilesConfirmation',
@@ -3448,9 +3847,9 @@ export function toolCallStateToInvocation(tc: ToolCallState, subAgentInvocationI
 						insertions: edit.diff?.added,
 						deletions: edit.diff?.removed,
 						title: basename(edit.resource),
-						description: edit.resource.path,
+						description: edit.resource.path
 					};
-				}),
+				})
 			};
 		} else if (getToolKind(tc) === 'terminal' && getInlineToolInput(tc.toolInput)) {
 			toolSpecificData = buildTerminalToolSpecificData(tc, sessionResource);
@@ -3458,7 +3857,11 @@ export function toolCallStateToInvocation(tc: ToolCallState, subAgentInvocationI
 			const toolInput = getInlineToolInput(tc.toolInput);
 			if (toolInput) {
 				let rawInput: unknown;
-				try { rawInput = JSON.parse(toolInput); } catch { rawInput = { input: toolInput }; }
+				try {
+					rawInput = JSON.parse(toolInput);
+				} catch {
+					rawInput = { input: toolInput };
+				}
 				// Read-only regardless of `tc.editable`: approving with an edited input means
 				// sending it back as `chat/toolCallConfirmed.editedToolInput`, which this adapter
 				// does not do, so an editable field would collect a change and then run the
@@ -3473,12 +3876,12 @@ export function toolCallStateToInvocation(tc: ToolCallState, subAgentInvocationI
 				originMessage: toolCallOriginMessage(tc),
 				confirmationMessages,
 				presentation: ToolInvocationPresentation.HiddenAfterComplete,
-				toolSpecificData,
+				toolSpecificData
 			},
 			toolData,
 			tc.toolCallId,
 			subAgentInvocationId,
-			undefined,
+			undefined
 		);
 	}
 
@@ -3486,7 +3889,7 @@ export function toolCallStateToInvocation(tc: ToolCallState, subAgentInvocationI
 	invocation.summary = getToolSummary(tc, resourceUris);
 	invocation.invocationMessage = stringOrMarkdownToString(readToolCallPresentation(tc).invocationMessage, connectionAuthority) ?? tc.displayName;
 	if (isAgentHostAskUserTool(tc.toolName)) {
-		invocation.invocationMessage = localize('agentHost.askUser.waiting', "Waiting for answer...");
+		invocation.invocationMessage = localize('agentHost.askUser.waiting', 'Waiting for answer...');
 		invocation.presentation = ToolInvocationPresentation.HiddenAfterComplete;
 	} else if (shouldHideAutomaticTitleRename(tc)) {
 		invocation.presentation = ToolInvocationPresentation.Hidden;
@@ -3539,32 +3942,42 @@ export function toolCallConfirmationMessages(tc: ToolCallPendingConfirmationStat
 		approvalReason = {
 			status: 'complete',
 			explanation: stringOrMarkdownToString(riskAssessment.reason, connectionAuthority),
-			safety: riskAssessment.safety,
+			safety: riskAssessment.safety
 		};
 	}
 	const meta = readToolCallMeta(tc);
 	const assistedApprovalNotice = meta['vscode.assistedApprovalNotice'];
 	return {
 		title: isViewUnreviewedCommentsTool(tc.toolName)
-			? localize('agentFeedback.reviewTitle', "Reveal unreviewed comments?")
-			: stringOrMarkdownToString(presentation.confirmationTitle ?? tc.confirmationTitle, connectionAuthority) ?? tc.displayName,
+			? localize('agentFeedback.reviewTitle', 'Reveal unreviewed comments?')
+			: (stringOrMarkdownToString(presentation.confirmationTitle ?? tc.confirmationTitle, connectionAuthority) ?? tc.displayName),
 		message: isViewUnreviewedCommentsTool(tc.toolName)
-			? localize('agentFeedback.reviewMessage', "Choose which comments to reveal to the agent. Unchecked comments stay hidden.")
+			? localize('agentFeedback.reviewMessage', 'Choose which comments to reveal to the agent. Unchecked comments stay hidden.')
 			: stringOrMarkdownToString(presentation.invocationMessage, connectionAuthority),
 		approvalReason,
 		...(assistedApprovalNotice ? { disclaimer: assistedApprovalNotice } : {}),
 		...(tc.options ? { customOptions: tc.options } : {}),
-		...(meta['vscode.assistedApprovalFeedbackAccepted'] ? {
-			feedback: {
-				label: localize('agentHost.assistedApprovalFeedback.label', "Help improve Assisted permissions (optional)"),
-				placeholder: localize('agentHost.assistedApprovalFeedback.placeholder', "What should the approval system have understood?"),
-				description: localize('agentHost.assistedApprovalFeedback.description', "Feedback is sent with your decision. It won't change the decision or teach Copilot a rule."),
-			},
-		} : {}),
+		...(meta['vscode.assistedApprovalFeedbackAccepted']
+			? {
+					feedback: {
+						label: localize('agentHost.assistedApprovalFeedback.label', 'Help improve Assisted permissions (optional)'),
+						placeholder: localize('agentHost.assistedApprovalFeedback.placeholder', 'What should the approval system have understood?'),
+						description: localize(
+							'agentHost.assistedApprovalFeedback.description',
+							"Feedback is sent with your decision. It won't change the decision or teach Copilot a rule."
+						)
+					}
+				}
+			: {})
 	};
 }
 
-export function toolCallAuthenticationServer(tc: ToolCallState & { status: ToolCallStatus.AuthRequired }, sessionAuthority: string, backendSession: URI, name?: string): IChatMcpAuthenticationRequiredServer {
+export function toolCallAuthenticationServer(
+	tc: ToolCallState & { status: ToolCallStatus.AuthRequired },
+	sessionAuthority: string,
+	backendSession: URI,
+	name?: string
+): IChatMcpAuthenticationRequiredServer {
 	const metadata = readToolCallMeta(tc);
 	return {
 		id: `${sessionAuthority}/${tc.contributor.customizationId}`,
@@ -3575,7 +3988,7 @@ export function toolCallAuthenticationServer(tc: ToolCallState & { status: ToolC
 		authorizationServers: tc.auth.resource.authorization_servers,
 		supportedScopes: tc.auth.resource.scopes_supported,
 		requiredScopes: tc.auth.requiredScopes,
-		reason: tc.auth.reason,
+		reason: tc.auth.reason
 	};
 }
 
@@ -3587,7 +4000,13 @@ export function toolCallAuthenticationServer(tc: ToolCallState & { status: ToolC
  * the tool reaches confirmation/running, so a single card represents the whole
  * lifecycle instead of a settled placeholder plus a replacement.
  */
-export function toolCallStateToStreamingInvocation(tc: ToolCallState, subAgentInvocationId: string | undefined, sessionResource?: URI, connectionAuthority?: string, mcpServerAuthority?: string): ChatToolInvocation {
+export function toolCallStateToStreamingInvocation(
+	tc: ToolCallState,
+	subAgentInvocationId: string | undefined,
+	sessionResource?: URI,
+	connectionAuthority?: string,
+	mcpServerAuthority?: string
+): ChatToolInvocation {
 	const isMcp = isMcpToolCall(tc);
 	const invocation = ChatToolInvocation.createStreaming({
 		toolCallId: tc.toolCallId,
@@ -3597,13 +4016,13 @@ export function toolCallStateToStreamingInvocation(tc: ToolCallState, subAgentIn
 			source: isMcp ? ToolDataSource.AgentHostMcp : ToolDataSource.Internal,
 			icon: isMcp ? Codicon.mcp : undefined,
 			displayName: tc.displayName,
-			modelDescription: tc.toolName,
+			modelDescription: tc.toolName
 		},
-		subagentInvocationId: subAgentInvocationId,
+		subagentInvocationId: subAgentInvocationId
 	});
 	updateStreamingToolInvocation(invocation, tc, connectionAuthority ?? '');
 	if (isAgentHostAskUserTool(tc.toolName)) {
-		invocation.invocationMessage = localize('agentHost.askUser.asking', "Asking a question...");
+		invocation.invocationMessage = localize('agentHost.askUser.asking', 'Asking a question...');
 		invocation.presentation = ToolInvocationPresentation.HiddenAfterComplete;
 	} else if (isRenameChatTool(tc)) {
 		invocation.presentation = ToolInvocationPresentation.Hidden;
@@ -3611,7 +4030,13 @@ export function toolCallStateToStreamingInvocation(tc: ToolCallState, subAgentIn
 	if (getToolKind(tc) === 'search') {
 		invocation.toolSpecificData = { kind: 'search' };
 	} else if (sessionResource && isSubagentTool(tc)) {
-		invocation.toolSpecificData = toolCallStateToInvocation(tc, subAgentInvocationId, sessionResource, connectionAuthority ?? '', mcpServerAuthority).toolSpecificData;
+		invocation.toolSpecificData = toolCallStateToInvocation(
+			tc,
+			subAgentInvocationId,
+			sessionResource,
+			connectionAuthority ?? '',
+			mcpServerAuthority
+		).toolSpecificData;
 	}
 	return invocation;
 }
@@ -3632,7 +4057,7 @@ export function updateStreamingToolInvocation(existing: ChatToolInvocation, tc: 
 	// Partial read paths render as misleading file links, so wait for the complete input.
 	if (getToolKind(tc) === 'read') {
 		existing.updatePartialInput(undefined);
-		existing.updateStreamingMessage(localize('agentHost.streaming.readingFile', "Reading file"));
+		existing.updateStreamingMessage(localize('agentHost.streaming.readingFile', 'Reading file'));
 		return undefined;
 	}
 	const partialInput = getStreamingToolInputForDisplay(tc);
@@ -3653,7 +4078,14 @@ export function updateStreamingToolInvocation(existing: ChatToolInvocation, tc: 
  * transition a streaming invocation into its confirmation/running presentation
  * without allocating a second visible card.
  */
-export function toolCallStateToPreparedInvocation(tc: ToolCallState, sessionResource: URI, connectionAuthority: string, mcpServerAuthority = sessionResource.authority, options?: IAgentHostToolInvocationOptions, resourceUris: IAgentHostResourceUriMapper = createAgentHostResourceUriMapper(connectionAuthority)): IPreparedToolInvocation {
+export function toolCallStateToPreparedInvocation(
+	tc: ToolCallState,
+	sessionResource: URI,
+	connectionAuthority: string,
+	mcpServerAuthority = sessionResource.authority,
+	options?: IAgentHostToolInvocationOptions,
+	resourceUris: IAgentHostResourceUriMapper = createAgentHostResourceUriMapper(connectionAuthority)
+): IPreparedToolInvocation {
 	const built = toolCallStateToInvocation(tc, undefined, sessionResource, connectionAuthority, mcpServerAuthority, options, resourceUris);
 	return {
 		invocationMessage: built.invocationMessage,
@@ -3663,7 +4095,7 @@ export function toolCallStateToPreparedInvocation(tc: ToolCallState, sessionReso
 		pastTenseMessage: built.pastTenseMessage,
 		confirmationMessages: built.confirmationMessages,
 		presentation: built.presentation,
-		toolSpecificData: built.toolSpecificData,
+		toolSpecificData: built.toolSpecificData
 	};
 }
 
@@ -3674,7 +4106,13 @@ export function toolCallStateToPreparedInvocation(tc: ToolCallState, sessionReso
  * Called from the session handler when a tool transitions to Running state
  * to set the initial `toolSpecificData`, or when content changes arrive.
  */
-export function updateRunningToolSpecificData(existing: ChatToolInvocation, tc: ToolCallState, sessionResource: URI, connectionAuthority: string, resourceUris: IAgentHostResourceUriMapper = createAgentHostResourceUriMapper(connectionAuthority)): void {
+export function updateRunningToolSpecificData(
+	existing: ChatToolInvocation,
+	tc: ToolCallState,
+	sessionResource: URI,
+	connectionAuthority: string,
+	resourceUris: IAgentHostResourceUriMapper = createAgentHostResourceUriMapper(connectionAuthority)
+): void {
 	if (tc.status !== ToolCallStatus.Running) {
 		return;
 	}
@@ -3682,7 +4120,7 @@ export function updateRunningToolSpecificData(existing: ChatToolInvocation, tc: 
 	existing.originMessage = toolCallOriginMessage(tc) ?? existing.originMessage;
 	updateMcpToolInvocationSource(existing, tc);
 	if (isAgentHostAskUserTool(tc.toolName)) {
-		existing.invocationMessage = localize('agentHost.askUser.waiting', "Waiting for answer...");
+		existing.invocationMessage = localize('agentHost.askUser.waiting', 'Waiting for answer...');
 		existing.presentation = ToolInvocationPresentation.HiddenAfterComplete;
 	}
 	if (isAddCommentTool(tc.toolName)) {
@@ -3693,10 +4131,12 @@ export function updateRunningToolSpecificData(existing: ChatToolInvocation, tc: 
 	const imageInput = buildImageGenerationInputData(tc);
 	if (imageInput) {
 		const previous = existing.toolSpecificData?.kind === 'input' ? existing.toolSpecificData : undefined;
-		if (previous?.rawInput !== imageInput.rawInput
-			|| previous?.imageGeneration?.requestedModel?.id !== imageInput.imageGeneration?.requestedModel?.id
-			|| previous?.imageGeneration?.requestedModel?.name !== imageInput.imageGeneration?.requestedModel?.name
-			|| !previous?.imageGeneration) {
+		if (
+			previous?.rawInput !== imageInput.rawInput ||
+			previous?.imageGeneration?.requestedModel?.id !== imageInput.imageGeneration?.requestedModel?.id ||
+			previous?.imageGeneration?.requestedModel?.name !== imageInput.imageGeneration?.requestedModel?.name ||
+			!previous?.imageGeneration
+		) {
 			existing.toolSpecificData = imageInput;
 			existing.notifyToolSpecificDataChanged();
 		}
@@ -3722,11 +4162,15 @@ export function updateRunningToolSpecificData(existing: ChatToolInvocation, tc: 
 			credits: existing.toolSpecificData?.kind === 'subagent' ? existing.toolSpecificData.credits : undefined,
 			...(existing.toolSpecificData?.kind === 'subagent' && existing.toolSpecificData.modelId ? { modelId: existing.toolSpecificData.modelId } : {}),
 			modelName: existing.toolSpecificData?.kind === 'subagent' ? existing.toolSpecificData.modelName : undefined,
-			...(existing.toolSpecificData?.kind === 'subagent' && existing.toolSpecificData.modelConfiguration ? { modelConfiguration: existing.toolSpecificData.modelConfiguration } : {}),
-			...(existing.toolSpecificData?.kind === 'subagent' && existing.toolSpecificData.runtimeModelConfiguration ? { runtimeModelConfiguration: existing.toolSpecificData.runtimeModelConfiguration } : {}),
+			...(existing.toolSpecificData?.kind === 'subagent' && existing.toolSpecificData.modelConfiguration
+				? { modelConfiguration: existing.toolSpecificData.modelConfiguration }
+				: {}),
+			...(existing.toolSpecificData?.kind === 'subagent' && existing.toolSpecificData.runtimeModelConfiguration
+				? { runtimeModelConfiguration: existing.toolSpecificData.runtimeModelConfiguration }
+				: {}),
 			startedAt: existing.toolSpecificData?.kind === 'subagent' ? existing.toolSpecificData.startedAt : undefined,
 			duration: existing.toolSpecificData?.kind === 'subagent' ? existing.toolSpecificData.duration : undefined,
-			chatResource: subagentContent.resource,
+			chatResource: subagentContent.resource
 		};
 		// toolSpecificData is a plain property — notify state observers
 		// so ChatSubagentContentPart re-reads the updated metadata.
@@ -3770,9 +4214,7 @@ export function updateRunningToolSpecificData(existing: ChatToolInvocation, tc: 
 	// `terminalCommandUri`, `terminalCommandId`) that `_reviveTerminalIfNeeded`
 	// in the session handler populates when a Terminal
 	// content block is present.
-	const existingTerminal = existing.toolSpecificData?.kind === 'terminal'
-		? existing.toolSpecificData
-		: undefined;
+	const existingTerminal = existing.toolSpecificData?.kind === 'terminal' ? existing.toolSpecificData : undefined;
 	if (isTerminalToolCall(tc, existing.toolSpecificData?.kind)) {
 		const next = buildTerminalToolSpecificData(tc, sessionResource, existingTerminal);
 		const outputChanged = !terminalOutputsEqual(next.terminalCommandOutput, existingTerminal?.terminalCommandOutput);
@@ -3818,7 +4260,13 @@ export interface IToolCallFileEdit {
  * Returns file edits that the caller should route through the editing
  * session's external edits pipeline.
  */
-export function finalizeToolInvocation(invocation: ChatToolInvocation, tc: ToolCallState, backendSession: URI, connectionAuthority: string, resourceUris: IAgentHostResourceUriMapper = createAgentHostResourceUriMapper(connectionAuthority)): IToolCallFileEdit[] {
+export function finalizeToolInvocation(
+	invocation: ChatToolInvocation,
+	tc: ToolCallState,
+	backendSession: URI,
+	connectionAuthority: string,
+	resourceUris: IAgentHostResourceUriMapper = createAgentHostResourceUriMapper(connectionAuthority)
+): IToolCallFileEdit[] {
 	const isCompleted = tc.status === ToolCallStatus.Completed;
 	const isCancelled = tc.status === ToolCallStatus.Cancelled;
 	const isTerminal = isTerminalToolCall(tc, invocation.toolSpecificData?.kind);
@@ -3835,7 +4283,8 @@ export function finalizeToolInvocation(invocation: ChatToolInvocation, tc: ToolC
 	}
 
 	if ((isCompleted || isCancelled) && hasKey(tc, { invocationMessage: true })) {
-		invocation.invocationMessage = stringOrMarkdownToString(readToolCallPresentation(tc).invocationMessage, connectionAuthority) ?? invocation.invocationMessage;
+		invocation.invocationMessage =
+			stringOrMarkdownToString(readToolCallPresentation(tc).invocationMessage, connectionAuthority) ?? invocation.invocationMessage;
 		invocation.originMessage = toolCallOriginMessage(tc) ?? invocation.originMessage;
 	}
 	updateMcpToolInvocationSource(invocation, tc);
@@ -3866,13 +4315,19 @@ export function finalizeToolInvocation(invocation: ChatToolInvocation, tc: ToolC
 				agentName: subagentContent.agentName,
 				result: resultText,
 				credits: invocation.toolSpecificData?.kind === 'subagent' ? invocation.toolSpecificData.credits : undefined,
-				...(invocation.toolSpecificData?.kind === 'subagent' && invocation.toolSpecificData.modelId ? { modelId: invocation.toolSpecificData.modelId } : {}),
+				...(invocation.toolSpecificData?.kind === 'subagent' && invocation.toolSpecificData.modelId
+					? { modelId: invocation.toolSpecificData.modelId }
+					: {}),
 				modelName: invocation.toolSpecificData?.kind === 'subagent' ? invocation.toolSpecificData.modelName : undefined,
-				...(invocation.toolSpecificData?.kind === 'subagent' && invocation.toolSpecificData.modelConfiguration ? { modelConfiguration: invocation.toolSpecificData.modelConfiguration } : {}),
-				...(invocation.toolSpecificData?.kind === 'subagent' && invocation.toolSpecificData.runtimeModelConfiguration ? { runtimeModelConfiguration: invocation.toolSpecificData.runtimeModelConfiguration } : {}),
+				...(invocation.toolSpecificData?.kind === 'subagent' && invocation.toolSpecificData.modelConfiguration
+					? { modelConfiguration: invocation.toolSpecificData.modelConfiguration }
+					: {}),
+				...(invocation.toolSpecificData?.kind === 'subagent' && invocation.toolSpecificData.runtimeModelConfiguration
+					? { runtimeModelConfiguration: invocation.toolSpecificData.runtimeModelConfiguration }
+					: {}),
 				startedAt: invocation.toolSpecificData?.kind === 'subagent' ? invocation.toolSpecificData.startedAt : undefined,
 				duration: invocation.toolSpecificData?.kind === 'subagent' ? invocation.toolSpecificData.duration : undefined,
-				chatResource: getSubagentChatResource(tc, subagentContent),
+				chatResource: getSubagentChatResource(tc, subagentContent)
 			};
 		} else if (invocation.toolSpecificData?.kind === 'subagent') {
 			// Subagent-spawning tool that completed without a Subagent content
@@ -3891,10 +4346,12 @@ export function finalizeToolInvocation(invocation: ChatToolInvocation, tc: ToolC
 				...(invocation.toolSpecificData.modelId ? { modelId: invocation.toolSpecificData.modelId } : {}),
 				modelName: invocation.toolSpecificData.modelName,
 				...(invocation.toolSpecificData.modelConfiguration ? { modelConfiguration: invocation.toolSpecificData.modelConfiguration } : {}),
-				...(invocation.toolSpecificData.runtimeModelConfiguration ? { runtimeModelConfiguration: invocation.toolSpecificData.runtimeModelConfiguration } : {}),
+				...(invocation.toolSpecificData.runtimeModelConfiguration
+					? { runtimeModelConfiguration: invocation.toolSpecificData.runtimeModelConfiguration }
+					: {}),
 				startedAt: invocation.toolSpecificData.startedAt,
 				duration: invocation.toolSpecificData.duration,
-				chatResource: invocation.toolSpecificData.chatResource ?? getSubagentChatResource(tc, undefined),
+				chatResource: invocation.toolSpecificData.chatResource ?? getSubagentChatResource(tc, undefined)
 			};
 		}
 	}
@@ -3904,11 +4361,12 @@ export function finalizeToolInvocation(invocation: ChatToolInvocation, tc: ToolC
 		invocation.presentation = undefined;
 		invocation.toolSpecificData = {
 			...buildTerminalToolSpecificData(tc, backendSession, existing),
-			terminalCommandState: getTerminalCommandState(tc, isCompleted && tc.success),
+			terminalCommandState: getTerminalCommandState(tc, isCompleted && tc.success)
 		};
 	}
 	if (isCompleted && !isTerminal) {
-		invocation.pastTenseMessage = modelComparisonReference(tc) ?? stringOrMarkdownToString(readToolCallPresentation(tc).pastTenseMessage, connectionAuthority);
+		invocation.pastTenseMessage =
+			modelComparisonReference(tc) ?? stringOrMarkdownToString(readToolCallPresentation(tc).pastTenseMessage, connectionAuthority);
 	}
 	const hookDenialMessage = hookDenialPastTenseMessage(tc, isTerminal);
 	if (hookDenialMessage) {
@@ -3927,7 +4385,8 @@ export function finalizeToolInvocation(invocation: ChatToolInvocation, tc: ToolC
 	}
 
 	if (isCompleted || isCancelled) {
-		const resultToolSpecificData = buildSessionTargetToolData(tc) ?? buildGeneratedImageToolData(tc) ?? buildAutomationConfiguredToolData(tc) ?? buildImageGenerationInputData(tc);
+		const resultToolSpecificData =
+			buildSessionTargetToolData(tc) ?? buildGeneratedImageToolData(tc) ?? buildAutomationConfiguredToolData(tc) ?? buildImageGenerationInputData(tc);
 		if (resultToolSpecificData) {
 			// The tool required confirmation, so it was created with
 			// `HiddenAfterComplete`; clear it so the result pill stays visible.
@@ -3941,7 +4400,7 @@ export function finalizeToolInvocation(invocation: ChatToolInvocation, tc: ToolC
 		const mcpAppInput = buildMcpAppToolInputData(
 			tc,
 			connectionAuthority,
-			invocation.toolSpecificData?.kind === 'input' ? invocation.toolSpecificData.rawInput : undefined,
+			invocation.toolSpecificData?.kind === 'input' ? invocation.toolSpecificData.rawInput : undefined
 		);
 		if (mcpAppInput) {
 			const existingInput = invocation.toolSpecificData?.kind === 'input' ? invocation.toolSpecificData : undefined;
@@ -3955,13 +4414,11 @@ export function finalizeToolInvocation(invocation: ChatToolInvocation, tc: ToolC
 	}
 
 	const isFailure = (isCompleted && !tc.success) || isCancelled;
-	const errorMessage = isCompleted ? tc.error?.message : (isCancelled ? tc.reasonMessage : undefined);
+	const errorMessage = isCompleted ? tc.error?.message : isCancelled ? tc.reasonMessage : undefined;
 	const errorString = typeof errorMessage === 'string' ? errorMessage : errorMessage?.markdown;
 	const fileEdits = isCompleted ? fileEditsToExternalEdits(tc) : [];
 	if (isAgentHostAskUserTool(tc.toolName)) {
-		invocation.presentation = shouldHideCompletedAgentHostAskUserTool(tc)
-			? ToolInvocationPresentation.HiddenAfterComplete
-			: undefined;
+		invocation.presentation = shouldHideCompletedAgentHostAskUserTool(tc) ? ToolInvocationPresentation.HiddenAfterComplete : undefined;
 	} else if (isAutomaticTitleRename(tc)) {
 		invocation.presentation = shouldHideAutomaticTitleRename(tc) ? ToolInvocationPresentation.Hidden : undefined;
 	}
@@ -3982,30 +4439,34 @@ export function finalizeToolInvocation(invocation: ChatToolInvocation, tc: ToolC
 	// card and the `sessionCreated` linked session title — so we don't duplicate
 	// the result underneath them. Search results, separately-rendered file
 	// edits and response text shown in place of the call are likewise excluded.
-	const resultDetails = !isTerminal
-		&& invocation.toolSpecificData?.kind !== 'subagent'
-		&& invocation.toolSpecificData?.kind !== 'sessionCreated'
-		&& getToolKind(tc) !== 'search'
-		&& fileEdits.length === 0
-		&& !hasResponseMarkdown
-		? getToolInputOutputDetails(tc, isFailure, errorString, hasMcpAppData, connectionAuthority)
-		: undefined;
-	const result: IToolResult | undefined = isFailure || resultDetails
-		? { content: [], toolResultError: isFailure ? errorString || (isCompleted ? true : undefined) : undefined, toolResultDetails: resultDetails }
-		: undefined;
+	const resultDetails =
+		!isTerminal &&
+		invocation.toolSpecificData?.kind !== 'subagent' &&
+		invocation.toolSpecificData?.kind !== 'sessionCreated' &&
+		getToolKind(tc) !== 'search' &&
+		fileEdits.length === 0 &&
+		!hasResponseMarkdown
+			? getToolInputOutputDetails(tc, isFailure, errorString, hasMcpAppData, connectionAuthority)
+			: undefined;
+	const result: IToolResult | undefined =
+		isFailure || resultDetails
+			? { content: [], toolResultError: isFailure ? errorString || (isCompleted ? true : undefined) : undefined, toolResultDetails: resultDetails }
+			: undefined;
 	// Clear transient progress so didExecuteTool does not promote it to the past-tense message.
 	invocation.acceptProgress({ message: undefined });
 	if (isCancelled && isImageGenerationTool(tc)) {
 		invocation.didCancelTool(
 			{ type: tc.reason === ToolCallCancellationReason.Skipped ? ToolConfirmKind.Skipped : ToolConfirmKind.Denied },
 			tc.reasonMessage ? stringOrMarkdownToString(tc.reasonMessage, connectionAuthority) : undefined,
-			resultDetails,
+			resultDetails
 		);
 	} else {
-		const cancelledFromStreaming = isCancelled && invocation.cancelFromStreaming(
-			{ type: tc.reason === ToolCallCancellationReason.Skipped ? ToolConfirmKind.Skipped : ToolConfirmKind.Denied },
-			tc.reasonMessage ? stringOrMarkdownToString(tc.reasonMessage, connectionAuthority) : undefined,
-		);
+		const cancelledFromStreaming =
+			isCancelled &&
+			invocation.cancelFromStreaming(
+				{ type: tc.reason === ToolCallCancellationReason.Skipped ? ToolConfirmKind.Skipped : ToolConfirmKind.Denied },
+				tc.reasonMessage ? stringOrMarkdownToString(tc.reasonMessage, connectionAuthority) : undefined
+			);
 		if (!cancelledFromStreaming) {
 			invocation.didExecuteTool(result);
 		}
@@ -4051,7 +4512,7 @@ function mapFileEdits(items: readonly FileEdit[], undoStopId: string): IToolCall
 			beforeContentUri: normalized.beforeContentUri,
 			afterContentUri: normalized.afterContentUri,
 			undoStopId,
-			diff: edit.diff,
+			diff: edit.diff
 		});
 	}
 	return result;

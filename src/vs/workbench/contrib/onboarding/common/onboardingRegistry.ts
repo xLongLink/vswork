@@ -29,7 +29,6 @@ export interface IOnboardingScenarioRegistry {
 }
 
 export class OnboardingScenarioRegistry implements IOnboardingScenarioRegistry {
-
 	private readonly _scenarios = new Map<string, IOnboardingScenario>();
 	private readonly _descriptors = new Map<string, IOnboardingScenarioDescriptor>();
 

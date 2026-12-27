@@ -85,11 +85,7 @@ export class TokenizerWithStateStoreAndTextModel<TState extends IState = IState>
 		const lineContent = this._textModel.getLineContent(position.lineNumber);
 
 		// Create the text as if `character` was inserted
-		const text = (
-			lineContent.substring(0, position.column - 1)
-			+ character
-			+ lineContent.substring(position.column - 1)
-		);
+		const text = lineContent.substring(0, position.column - 1) + character + lineContent.substring(position.column - 1);
 
 		const r = safeTokenize(this._languageIdCodec, languageId, this.tokenizationSupport, text, true, lineStartState);
 		const lineTokens = new LineTokens(r.tokens, text, this._languageIdCodec);
@@ -123,7 +119,7 @@ export class TokenizerWithStateStoreAndTextModel<TState extends IState = IState>
 
 	public hasAccurateTokensForLine(lineNumber: number): boolean {
 		const firstInvalidLineNumber = this.store.getFirstInvalidEndStateLineNumberOrMax();
-		return (lineNumber < firstInvalidLineNumber);
+		return lineNumber < firstInvalidLineNumber;
 	}
 
 	public isCheapToTokenize(lineNumber: number): boolean {
@@ -131,8 +127,7 @@ export class TokenizerWithStateStoreAndTextModel<TState extends IState = IState>
 		if (lineNumber < firstInvalidLineNumber) {
 			return true;
 		}
-		if (lineNumber === firstInvalidLineNumber
-			&& this._textModel.getLineLength(lineNumber) < Constants.CHEAP_TOKENIZATION_LENGTH_LIMIT) {
+		if (lineNumber === firstInvalidLineNumber && this._textModel.getLineLength(lineNumber) < Constants.CHEAP_TOKENIZATION_LENGTH_LIMIT) {
 			return true;
 		}
 
@@ -184,7 +179,11 @@ export class TokenizerWithStateStoreAndTextModel<TState extends IState = IState>
 	}
 }
 
-export function findLikelyRelevantLines(model: ITextModel, lineNumber: number, store?: TokenizerWithStateStore): { likelyRelevantLines: string[]; initialState?: IState } {
+export function findLikelyRelevantLines(
+	model: ITextModel,
+	lineNumber: number,
+	store?: TokenizerWithStateStore
+): { likelyRelevantLines: string[]; initialState?: IState } {
 	let nonWhitespaceColumn = model.getLineFirstNonWhitespaceColumn(lineNumber);
 	const likelyRelevantLines: string[] = [];
 	let initialState: IState | null | undefined = null;
@@ -260,16 +259,22 @@ export class TrackingTokenizationStateStore<TState extends IState> {
 		this._invalidEndStatesLineNumbers.addRange(new OffsetRange(range.startLineNumber, range.endLineNumberExclusive));
 	}
 
-	public getFirstInvalidEndStateLineNumber(): number | null { return this._invalidEndStatesLineNumbers.min; }
+	public getFirstInvalidEndStateLineNumber(): number | null {
+		return this._invalidEndStatesLineNumbers.min;
+	}
 
 	public getFirstInvalidEndStateLineNumberOrMax(): number {
 		return this.getFirstInvalidEndStateLineNumber() || Number.MAX_SAFE_INTEGER;
 	}
 
-	public allStatesValid(): boolean { return this._invalidEndStatesLineNumbers.min === null; }
+	public allStatesValid(): boolean {
+		return this._invalidEndStatesLineNumbers.min === null;
+	}
 
 	public getStartState(lineNumber: number, initialState: TState): TState | null {
-		if (lineNumber === 1) { return initialState; }
+		if (lineNumber === 1) {
+			return initialState;
+		}
 		return this.getEndState(lineNumber - 1);
 	}
 
@@ -422,8 +427,14 @@ export class RangePriorityQueueImpl implements RangePriorityQueue {
 	}
 }
 
-
-function safeTokenize(languageIdCodec: ILanguageIdCodec, languageId: string, tokenizationSupport: ITokenizationSupport | null, text: string, hasEOL: boolean, state: IState): EncodedTokenizationResult {
+function safeTokenize(
+	languageIdCodec: ILanguageIdCodec,
+	languageId: string,
+	tokenizationSupport: ITokenizationSupport | null,
+	text: string,
+	hasEOL: boolean,
+	state: IState
+): EncodedTokenizationResult {
 	let r: EncodedTokenizationResult | null = null;
 
 	if (tokenizationSupport) {
@@ -447,9 +458,8 @@ export class DefaultBackgroundTokenizer implements IBackgroundTokenizer {
 
 	constructor(
 		private readonly _tokenizerWithStateStore: TokenizerWithStateStoreAndTextModel,
-		private readonly _backgroundTokenStore: IBackgroundTokenizationStore,
-	) {
-	}
+		private readonly _backgroundTokenStore: IBackgroundTokenizationStore
+	) {}
 
 	public dispose(): void {
 		this._isDisposed = true;
@@ -466,7 +476,7 @@ export class DefaultBackgroundTokenizer implements IBackgroundTokenizer {
 		}
 
 		this._isScheduled = true;
-		runWhenGlobalIdle((deadline) => {
+		runWhenGlobalIdle(deadline => {
 			this._isScheduled = false;
 
 			this._backgroundTokenizeWithDeadline(deadline);

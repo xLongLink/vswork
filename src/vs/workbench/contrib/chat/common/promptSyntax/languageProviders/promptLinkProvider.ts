@@ -17,9 +17,8 @@ import { isPromptFileTildePath } from '../promptFileParser.js';
 export class PromptLinkProvider implements LinkProvider {
 	constructor(
 		@IPromptsService private readonly promptsService: IPromptsService,
-		@IPathService private readonly pathService: IPathService,
-	) {
-	}
+		@IPathService private readonly pathService: IPathService
+	) {}
 
 	/**
 	 * Provide list of links for the provided text model.

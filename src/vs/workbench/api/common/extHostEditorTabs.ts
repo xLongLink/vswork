@@ -8,10 +8,31 @@ import { Emitter } from '../../../base/common/event.js';
 import { assertReturnsDefined } from '../../../base/common/types.js';
 import { URI } from '../../../base/common/uri.js';
 import { createDecorator } from '../../../platform/instantiation/common/instantiation.js';
-import { IEditorTabDto, IEditorTabGroupDto, IExtHostEditorTabsShape, MainContext, MainThreadEditorTabsShape, TabInputKind, TabModelOperationKind, TabOperation } from './extHost.protocol.js';
+import {
+	IEditorTabDto,
+	IEditorTabGroupDto,
+	IExtHostEditorTabsShape,
+	MainContext,
+	MainThreadEditorTabsShape,
+	TabInputKind,
+	TabModelOperationKind,
+	TabOperation
+} from './extHost.protocol.js';
 import { IExtHostRpcService } from './extHostRpcService.js';
 import * as typeConverters from './extHostTypeConverters.js';
-import { ChatEditorTabInput, CustomEditorTabInput, InteractiveWindowInput, NotebookDiffEditorTabInput, NotebookEditorTabInput, TerminalEditorTabInput, TextDiffTabInput, TextMergeTabInput, TextTabInput, WebviewEditorTabInput, TextMultiDiffTabInput } from './extHostTypes.js';
+import {
+	ChatEditorTabInput,
+	CustomEditorTabInput,
+	InteractiveWindowInput,
+	NotebookDiffEditorTabInput,
+	NotebookEditorTabInput,
+	TerminalEditorTabInput,
+	TextDiffTabInput,
+	TextMergeTabInput,
+	TextTabInput,
+	WebviewEditorTabInput,
+	TextMultiDiffTabInput
+} from './extHostTypes.js';
 import type * as vscode from 'vscode';
 
 export interface IExtHostEditorTabs extends IExtHostEditorTabsShape {
@@ -21,7 +42,17 @@ export interface IExtHostEditorTabs extends IExtHostEditorTabsShape {
 
 export const IExtHostEditorTabs = createDecorator<IExtHostEditorTabs>('IExtHostEditorTabs');
 
-type AnyTabInput = TextTabInput | TextDiffTabInput | TextMultiDiffTabInput | CustomEditorTabInput | NotebookEditorTabInput | NotebookDiffEditorTabInput | WebviewEditorTabInput | TerminalEditorTabInput | InteractiveWindowInput | ChatEditorTabInput;
+type AnyTabInput =
+	| TextTabInput
+	| TextDiffTabInput
+	| TextMultiDiffTabInput
+	| CustomEditorTabInput
+	| NotebookEditorTabInput
+	| NotebookDiffEditorTabInput
+	| WebviewEditorTabInput
+	| TerminalEditorTabInput
+	| InteractiveWindowInput
+	| ChatEditorTabInput;
 
 class ExtHostEditorTab {
 	private _apiObject: vscode.Tab | undefined;
@@ -85,7 +116,12 @@ class ExtHostEditorTab {
 			case TabInputKind.TextDiffInput:
 				return new TextDiffTabInput(URI.revive(this._dto.input.original), URI.revive(this._dto.input.modified));
 			case TabInputKind.TextMergeInput:
-				return new TextMergeTabInput(URI.revive(this._dto.input.base), URI.revive(this._dto.input.input1), URI.revive(this._dto.input.input2), URI.revive(this._dto.input.result));
+				return new TextMergeTabInput(
+					URI.revive(this._dto.input.base),
+					URI.revive(this._dto.input.input1),
+					URI.revive(this._dto.input.input2),
+					URI.revive(this._dto.input.result)
+				);
 			case TabInputKind.CustomEditorInput:
 				return new CustomEditorTabInput(URI.revive(this._dto.input.uri), this._dto.input.viewType);
 			case TabInputKind.WebviewEditorInput:
@@ -101,7 +137,9 @@ class ExtHostEditorTab {
 			case TabInputKind.ChatEditorInput:
 				return new ChatEditorTabInput();
 			case TabInputKind.MultiDiffEditorInput:
-				return new TextMultiDiffTabInput(this._dto.input.diffEditors.map(diff => new TextDiffTabInput(URI.revive(diff.original), URI.revive(diff.modified))));
+				return new TextMultiDiffTabInput(
+					this._dto.input.diffEditors.map(diff => new TextDiffTabInput(URI.revive(diff.original), URI.revive(diff.modified)))
+				);
 			default:
 				return undefined;
 		}
@@ -109,7 +147,6 @@ class ExtHostEditorTab {
 }
 
 class ExtHostEditorTabGroup {
-
 	private _apiObject: vscode.TabGroup | undefined;
 	private _dto: IEditorTabGroupDto;
 	private _tabs: ExtHostEditorTab[] = [];
@@ -291,7 +328,7 @@ export class ExtHostEditorTabs implements IExtHostEditorTabs {
 					} else {
 						return this._closeTabs(tabsOrTabGroups as vscode.Tab[], preserveFocus);
 					}
-				},
+				}
 				// move: async (tab: vscode.Tab, viewColumn: ViewColumn, index: number, preserveFocus?: boolean) => {
 				// 	const extHostTab = this._findExtHostTabFromApi(tab);
 				// 	if (!extHostTab) {
@@ -307,7 +344,6 @@ export class ExtHostEditorTabs implements IExtHostEditorTabs {
 	}
 
 	$acceptEditorTabModel(tabGroups: IEditorTabGroupDto[]): void {
-
 		const groupIdsBefore = new Set(this._extHostTabGroups.map(group => group.groupId));
 		const groupIdsAfter = new Set(tabGroups.map(dto => dto.groupId));
 		const diff = diffSets(groupIdsBefore, groupIdsAfter);
@@ -369,26 +405,32 @@ export class ExtHostEditorTabs implements IExtHostEditorTabs {
 		// Construct the tab change event based on the operation
 		switch (operation.kind) {
 			case TabModelOperationKind.TAB_OPEN:
-				this._onDidChangeTabs.fire(Object.freeze({
-					opened: [tab.apiObject],
-					closed: [],
-					changed: []
-				}));
+				this._onDidChangeTabs.fire(
+					Object.freeze({
+						opened: [tab.apiObject],
+						closed: [],
+						changed: []
+					})
+				);
 				return;
 			case TabModelOperationKind.TAB_CLOSE:
-				this._onDidChangeTabs.fire(Object.freeze({
-					opened: [],
-					closed: [tab.apiObject],
-					changed: []
-				}));
+				this._onDidChangeTabs.fire(
+					Object.freeze({
+						opened: [],
+						closed: [tab.apiObject],
+						changed: []
+					})
+				);
 				return;
 			case TabModelOperationKind.TAB_MOVE:
 			case TabModelOperationKind.TAB_UPDATE:
-				this._onDidChangeTabs.fire(Object.freeze({
-					opened: [],
-					closed: [],
-					changed: [tab.apiObject]
-				}));
+				this._onDidChangeTabs.fire(
+					Object.freeze({
+						opened: [],
+						closed: [],
+						changed: [tab.apiObject]
+					})
+				);
 				return;
 		}
 	}

@@ -34,7 +34,7 @@ export function parseProviderQualifiedModelId(id: string): { readonly provider: 
 	try {
 		return {
 			provider: decodeURIComponent(id.slice(PROVIDER_QUALIFIED_MODEL_ID_PREFIX.length, separator)),
-			modelId: decodeURIComponent(id.slice(separator + 1)),
+			modelId: decodeURIComponent(id.slice(separator + 1))
 		};
 	} catch {
 		return undefined;

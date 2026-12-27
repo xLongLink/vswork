@@ -37,19 +37,23 @@ function makeWorkspace(hasWorktree: boolean): ISessionWorkspace {
 		uri: root,
 		label: 'repo',
 		icon: Codicon.folder,
-		folders: [{
-			root,
-			workingDirectory: workTreeUri ?? root,
-			name: 'repo',
-			description: undefined,
-			gitRepository: { uri: root, workTreeUri, baseBranchName: undefined, gitHubInfo: constObservable(undefined) },
-		}],
+		folders: [
+			{
+				root,
+				workingDirectory: workTreeUri ?? root,
+				name: 'repo',
+				description: undefined,
+				gitRepository: { uri: root, workTreeUri, baseBranchName: undefined, gitHubInfo: constObservable(undefined) }
+			}
+		],
 		requiresWorkspaceTrust: true,
-		isVirtualWorkspace: false,
+		isVirtualWorkspace: false
 	};
 }
 
-function makeSession(opts: { id?: string; providerId?: string; runsWorktreeCreatedTasks?: boolean; loading?: boolean; status?: SessionStatus; hasWorktree?: boolean } = {}): ITestSession {
+function makeSession(
+	opts: { id?: string; providerId?: string; runsWorktreeCreatedTasks?: boolean; loading?: boolean; status?: SessionStatus; hasWorktree?: boolean } = {}
+): ITestSession {
 	const loading = observableValue('loading', opts.loading ?? false);
 	const status = observableValue('status', opts.status ?? SessionStatus.InProgress);
 	const workspace = observableValue<ISessionWorkspace | undefined>('workspace', makeWorkspace(opts.hasWorktree ?? true));
@@ -78,7 +82,7 @@ function makeSession(opts: { id?: string; providerId?: string; runsWorktreeCreat
 		description: observableValue('description', undefined),
 		chats: observableValue('chats', [chat]),
 		mainChat: constObservable(chat),
-		capabilities: constObservable({ supportsMultipleChats: false, runsWorktreeCreatedTasks: opts.runsWorktreeCreatedTasks }),
+		capabilities: constObservable({ supportsMultipleChats: false, runsWorktreeCreatedTasks: opts.runsWorktreeCreatedTasks })
 	};
 	return { session, loading, status, workspace, isArchived };
 }
@@ -88,7 +92,7 @@ function entry(label: string, runOn?: 'worktreeCreated' | 'folderOpen' | 'defaul
 		label,
 		type: 'shell',
 		command: label,
-		runOptions: runOn ? { runOn } : undefined,
+		runOptions: runOn ? { runOn } : undefined
 	};
 	return { task, target: 'workspace' };
 }
@@ -123,11 +127,12 @@ class FakeSessionsManagementService implements Partial<ISessionsManagementServic
 	readonly sessionsChangedEmitter = new Emitter<ISessionsChangeEvent>();
 	readonly onDidStartSession = this.sessionStartedEmitter.event;
 	readonly onDidChangeSessions = this.sessionsChangedEmitter.event;
-	getSessions(): ISession[] { return []; }
+	getSessions(): ISession[] {
+		return [];
+	}
 }
 
 suite('WorktreeCreatedTaskDispatcher', () => {
-
 	const store = new DisposableStore();
 	let tasks: FakeSessionsTasksService;
 	let mgmt: FakeSessionsManagementService;
@@ -164,10 +169,7 @@ suite('WorktreeCreatedTaskDispatcher', () => {
 	test('runs worktreeCreated tasks once for a newly started session', async () => {
 		createDispatcher();
 		const { session, workspace } = makeSession({ id: 'a', hasWorktree: false });
-		tasks.setTasks(session.sessionId, [
-			entry('setup', 'worktreeCreated'),
-			entry('lint'),
-		]);
+		tasks.setTasks(session.sessionId, [entry('setup', 'worktreeCreated'), entry('lint')]);
 
 		mgmt.sessionStartedEmitter.fire(session);
 		await settle();
@@ -192,10 +194,7 @@ suite('WorktreeCreatedTaskDispatcher', () => {
 		createDispatcher();
 		tasks.runTaskFails = true;
 		const { session, workspace } = makeSession({ id: 'a', hasWorktree: false });
-		tasks.setTasks(session.sessionId, [
-			entry('setup-a', 'worktreeCreated'),
-			entry('setup-b', 'worktreeCreated'),
-		]);
+		tasks.setTasks(session.sessionId, [entry('setup-a', 'worktreeCreated'), entry('setup-b', 'worktreeCreated')]);
 
 		mgmt.sessionStartedEmitter.fire(session);
 		workspace.set(makeWorkspace(true), undefined);
@@ -203,7 +202,7 @@ suite('WorktreeCreatedTaskDispatcher', () => {
 
 		assert.deepStrictEqual(tasks.ranTasks, [
 			{ label: 'setup-a', sessionId: 'a' },
-			{ label: 'setup-b', sessionId: 'a' },
+			{ label: 'setup-b', sessionId: 'a' }
 		]);
 	});
 
@@ -310,10 +309,7 @@ suite('WorktreeCreatedTaskDispatcher', () => {
 	test('stops dispatching when automatic tasks are disabled between launches', async () => {
 		createDispatcher();
 		const { session } = makeSession();
-		tasks.setTasks(session.sessionId, [
-			entry('setup-a', 'worktreeCreated'),
-			entry('setup-b', 'worktreeCreated'),
-		]);
+		tasks.setTasks(session.sessionId, [entry('setup-a', 'worktreeCreated'), entry('setup-b', 'worktreeCreated')]);
 		const runTask = sinon.stub(tasks, 'runTask').callsFake(async () => {
 			await configurationService.setUserConfiguration(TaskSettingId.AllowAutomaticTasks, 'off');
 			return undefined;
@@ -322,7 +318,10 @@ suite('WorktreeCreatedTaskDispatcher', () => {
 		mgmt.sessionStartedEmitter.fire(session);
 		await settle();
 
-		assert.deepStrictEqual(runTask.getCalls().map(call => call.args[0].label), ['setup-a']);
+		assert.deepStrictEqual(
+			runTask.getCalls().map(call => call.args[0].label),
+			['setup-a']
+		);
 	});
 
 	test('runs agent host sessions when the setting is enabled', async () => {

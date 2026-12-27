@@ -29,9 +29,7 @@ export interface INewSessionPromptOption {
 	readonly icon?: ThemeIcon;
 }
 
-export type NewSessionPromptOptionsState =
-	| { readonly kind: 'loading' }
-	| { readonly kind: 'resolved'; readonly options: readonly INewSessionPromptOption[] };
+export type NewSessionPromptOptionsState = { readonly kind: 'loading' } | { readonly kind: 'resolved'; readonly options: readonly INewSessionPromptOption[] };
 
 export const enum NewSessionWorkspacePreselectionSource {
 	None = 'none',
@@ -40,7 +38,7 @@ export const enum NewSessionWorkspacePreselectionSource {
 	ExistingSessions = 'existingSessions',
 	ProvidedWorkspace = 'providedWorkspace',
 	User = 'user',
-	Unknown = 'unknown',
+	Unknown = 'unknown'
 }
 
 /**
@@ -157,12 +155,16 @@ export class NewSessionComposerService extends Disposable implements INewSession
 	readonly inputVersion: IObservable<number> = this._inputVersion;
 	private readonly _draftInputVersion = observableValue(this, 0);
 	readonly draftInputVersion: IObservable<number> = this._draftInputVersion;
-	private readonly _selectionChanged = derived(this, reader => observableSignalFromEvent(this, this.activeComposer.read(reader)?.onDidChangeWorkspaceSelection ?? Event.None));
+	private readonly _selectionChanged = derived(this, reader =>
+		observableSignalFromEvent(this, this.activeComposer.read(reader)?.onDidChangeWorkspaceSelection ?? Event.None)
+	);
 	readonly workspaceSelection = derived(this, reader => {
 		this._selectionChanged.read(reader).read(reader);
 		return this.activeComposer.read(reader)?.workspaceSelection;
 	});
-	private readonly _onWillSendRequest = this._register(new Emitter<{ readonly options: ISendRequestOptions; readonly selection: IWorkspaceSelectionSnapshot | undefined }>());
+	private readonly _onWillSendRequest = this._register(
+		new Emitter<{ readonly options: ISendRequestOptions; readonly selection: IWorkspaceSelectionSnapshot | undefined }>()
+	);
 	readonly onWillSendRequest = this._onWillSendRequest.event;
 
 	notifyUserWorkspaceSelection(): void {
@@ -190,14 +192,16 @@ export class NewSessionComposerService extends Disposable implements INewSession
 	}
 
 	getDraftInputStateForSession(sessionResource: URI | undefined): boolean | undefined {
-		const ready = [...this._composers].filter(composer => isEqual(composer.sessionResource?.get(), sessionResource)
-			&& composer.isInputReady !== false && composer.hasInput !== undefined);
+		const ready = [...this._composers].filter(
+			composer => isEqual(composer.sessionResource?.get(), sessionResource) && composer.isInputReady !== false && composer.hasInput !== undefined
+		);
 		return ready.length ? ready.some(composer => composer.hasInput) : undefined;
 	}
 
 	hasDraftInputForSession(sessionResource: URI): boolean {
-		return [...this._composers].some(composer => isEqual(composer.sessionResource?.get(), sessionResource)
-			&& (composer.isInputReady === false || composer.hasInput === true));
+		return [...this._composers].some(
+			composer => isEqual(composer.sessionResource?.get(), sessionResource) && (composer.isInputReady === false || composer.hasInput === true)
+		);
 	}
 
 	getComposer(host: ISessionHost, reader?: IReader): INewSessionComposer | undefined {
@@ -249,33 +253,40 @@ export class NewSessionComposerService extends Disposable implements INewSession
 			}
 		});
 		const focusListener = composer.onDidFocus?.(focus) ?? Disposable.None;
-		const inputListener = composer.onDidChangeInput?.(() => {
-			this._inputVersion.set(this._inputVersion.get() + 1, undefined);
-			if (composer.hasInput) {
-				this._draftInputVersion.set(this._draftInputVersion.get() + 1, undefined);
-			}
-		}) ?? Disposable.None;
+		const inputListener =
+			composer.onDidChangeInput?.(() => {
+				this._inputVersion.set(this._inputVersion.get() + 1, undefined);
+				if (composer.hasInput) {
+					this._draftInputVersion.set(this._draftInputVersion.get() + 1, undefined);
+				}
+			}) ?? Disposable.None;
 		const sessionListener = autorun(reader => {
 			composer.sessionResource?.read(reader);
 			this._inputVersion.set(this._inputVersion.read(undefined) + 1, undefined);
 		});
-		return combinedDisposable(visibilityListener, focusListener, inputListener, sessionListener, toDisposable(() => {
-			this._composers.delete(composer);
-			this._composerHosts.delete(composer);
-			if (windowHost && this._lastFocusedComposerByWindow.get(windowHost) === composer) {
-				const replacement = Array.from(this._composers).findLast(candidate => {
-					const candidateHost = this._composerHosts.get(candidate);
-					return candidateHost && getWindowHost(candidateHost) === windowHost;
-				});
-				if (replacement) {
-					this._lastFocusedComposerByWindow.set(windowHost, replacement);
-				} else {
-					this._lastFocusedComposerByWindow.delete(windowHost);
+		return combinedDisposable(
+			visibilityListener,
+			focusListener,
+			inputListener,
+			sessionListener,
+			toDisposable(() => {
+				this._composers.delete(composer);
+				this._composerHosts.delete(composer);
+				if (windowHost && this._lastFocusedComposerByWindow.get(windowHost) === composer) {
+					const replacement = Array.from(this._composers).findLast(candidate => {
+						const candidateHost = this._composerHosts.get(candidate);
+						return candidateHost && getWindowHost(candidateHost) === windowHost;
+					});
+					if (replacement) {
+						this._lastFocusedComposerByWindow.set(windowHost, replacement);
+					} else {
+						this._lastFocusedComposerByWindow.delete(windowHost);
+					}
 				}
-			}
-			this._composerSelectionChanged.trigger(undefined);
-			this._inputVersion.set(this._inputVersion.get() + 1, undefined);
-			deactivate();
-		}));
+				this._composerSelectionChanged.trigger(undefined);
+				this._inputVersion.set(this._inputVersion.get() + 1, undefined);
+				deactivate();
+			})
+		);
 	}
 }

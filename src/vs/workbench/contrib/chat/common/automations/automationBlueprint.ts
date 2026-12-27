@@ -5,7 +5,10 @@
 
 import { parseFrontMatter, YamlMapNode, YamlNode, YamlParseError } from '../../../../../base/common/yaml.js';
 import { isAutomationDisableConditions } from '../../../../../platform/agentHost/common/automationDisableConditions.js';
-import { AutomationDisableConditionKind, type AutomationAfterDateCondition } from '../../../../../platform/agentHost/common/state/protocol/channels-automation/state.js';
+import {
+	AutomationDisableConditionKind,
+	type AutomationAfterDateCondition
+} from '../../../../../platform/agentHost/common/state/protocol/channels-automation/state.js';
 import { validateAutomationCron } from '../../../../../platform/agentHost/common/automationCron.js';
 import { IAutomationDescriptor, IAutomationSchedule } from './automation.js';
 
@@ -32,7 +35,7 @@ export type AutomationBlueprintParseErrorCode =
 export class AutomationBlueprintParseError extends Error {
 	constructor(
 		readonly code: AutomationBlueprintParseErrorCode,
-		readonly property?: string,
+		readonly property?: string
 	) {
 		super(property ? `${code}: ${property}` : code);
 	}
@@ -83,7 +86,7 @@ export function parseAutomationBlueprint(content: string): IAutomationBlueprint 
 		...(description ? { description } : {}),
 		prompt,
 		schedule,
-		...(disableConditions !== undefined ? { disableConditions } : {}),
+		...(disableConditions !== undefined ? { disableConditions } : {})
 	};
 }
 
@@ -97,7 +100,7 @@ export function serializeAutomationBlueprint(blueprint: IAutomationBlueprint): s
 		'---',
 		`version: ${disableConditions?.length ? AUTOMATION_BLUEPRINT_VERSION : 1}`,
 		`id: ${quoteYamlString(blueprint.id)}`,
-		`name: ${quoteYamlString(blueprint.name)}`,
+		`name: ${quoteYamlString(blueprint.name)}`
 	];
 	if (blueprint.description) {
 		lines.push(`description: ${quoteYamlString(blueprint.description)}`);
@@ -121,11 +124,7 @@ export function serializeAutomationBlueprint(blueprint: IAutomationBlueprint): s
 		case 'weekdays':
 		case 'weekly':
 		case 'cron':
-			lines.push(
-				'  kind: cron',
-				`  expression: ${quoteYamlString(toCronExpression(blueprint.schedule))}`,
-				'  timeZone: local',
-			);
+			lines.push('  kind: cron', `  expression: ${quoteYamlString(toCronExpression(blueprint.schedule))}`, '  timeZone: local');
 			break;
 	}
 	lines.push('---', '', blueprint.prompt.trim(), '');
@@ -143,7 +142,7 @@ export function automationToBlueprint(automation: IAutomationDescriptor): IAutom
 		name: automation.name,
 		prompt: automation.prompt,
 		schedule: normalizeSchedule(automation.schedule),
-		...(disableConditions?.length ? { disableConditions } : {}),
+		...(disableConditions?.length ? { disableConditions } : {})
 	};
 }
 
@@ -185,7 +184,11 @@ function normalizeSchedule(schedule: IAutomationSchedule): IAutomationSchedule {
 }
 
 function assertPortableSchedule(schedule: IAutomationSchedule): void {
-	if (schedule.interval === 'once' || schedule.interval === 'custom' || (schedule.timeZone === 'UTC' && (schedule.interval === 'daily' || schedule.interval === 'weekdays' || schedule.interval === 'weekly'))) {
+	if (
+		schedule.interval === 'once' ||
+		schedule.interval === 'custom' ||
+		(schedule.timeZone === 'UTC' && (schedule.interval === 'daily' || schedule.interval === 'weekdays' || schedule.interval === 'weekly'))
+	) {
 		throw new AutomationBlueprintParseError('unsupportedSchedule', schedule.interval);
 	}
 	// Blueprints can only express `timeZone: local`, so a cron schedule bound to another zone would import at the wrong time.

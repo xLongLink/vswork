@@ -25,11 +25,12 @@ suite('Request Service', () => {
 			assert.ok(response);
 		} catch (err) {
 			assert.ok(
-				err?.message?.includes('No authority could be contacted for authentication')
-				|| err?.message?.includes('No Kerberos credentials available')
-				|| err?.message?.includes('No credentials are available in the security package')
-				|| err?.message?.includes('no credential for')
-				, `Unexpected error: ${err}`);
+				err?.message?.includes('No authority could be contacted for authentication') ||
+					err?.message?.includes('No Kerberos credentials available') ||
+					err?.message?.includes('No credentials are available in the security package') ||
+					err?.message?.includes('no credential for'),
+				`Unexpected error: ${err}`
+			);
 		}
 	});
 
@@ -51,20 +52,23 @@ suite('Request Service', () => {
 						}, 0);
 					}
 				},
-				end: () => { },
-				abort: () => { },
-				setTimeout: () => { }
+				end: () => {},
+				abort: () => {},
+				setTimeout: () => {}
 			};
 			return mockReq;
 		};
 
 		try {
-			await nodeRequest({
-				url: 'http://example.com',
-				type: 'GET',
-				getRawRequest: () => mockRawRequest as IRawRequestFunction,
-				callSite: 'requestService.test.cancellation'
-			}, cts.token);
+			await nodeRequest(
+				{
+					url: 'http://example.com',
+					type: 'GET',
+					getRawRequest: () => mockRawRequest as IRawRequestFunction,
+					callSite: 'requestService.test.cancellation'
+				},
+				cts.token
+			);
 			assert.fail('Request should have been cancelled');
 		} catch (err) {
 			assert.ok(err instanceof CancellationError, 'Error should be a CancellationError');
@@ -89,22 +93,25 @@ suite('Request Service', () => {
 				end: () => {
 					if (currentAttempt >= 3) {
 						// Succeed on third attempt by calling the response callback
-						setTimeout(() => callback({ statusCode: 200, headers: {}, on: () => { }, pipe: () => ({ on: () => { } }) }), 0);
+						setTimeout(() => callback({ statusCode: 200, headers: {}, on: () => {}, pipe: () => ({ on: () => {} }) }), 0);
 					}
 				},
-				abort: () => { },
-				setTimeout: () => { }
+				abort: () => {},
+				setTimeout: () => {}
 			};
 			return mockReq;
 		};
 
 		try {
-			await nodeRequest({
-				url: 'http://example.com',
-				type: 'GET',
-				getRawRequest: () => mockRawRequest as IRawRequestFunction,
-				callSite: 'requestService.test.retryGET'
-			}, CancellationToken.None);
+			await nodeRequest(
+				{
+					url: 'http://example.com',
+					type: 'GET',
+					getRawRequest: () => mockRawRequest as IRawRequestFunction,
+					callSite: 'requestService.test.retryGET'
+				},
+				CancellationToken.None
+			);
 		} catch (err) {
 			// Expected to eventually succeed or fail after retries
 		}
@@ -124,20 +131,23 @@ suite('Request Service', () => {
 						setTimeout(() => handler(err), 0);
 					}
 				},
-				end: () => { },
-				abort: () => { },
-				setTimeout: () => { }
+				end: () => {},
+				abort: () => {},
+				setTimeout: () => {}
 			};
 			return mockReq;
 		};
 
 		try {
-			await nodeRequest({
-				url: 'http://example.com',
-				type: 'POST',
-				getRawRequest: () => mockRawRequest,
-				callSite: 'requestService.test.noRetryPOST'
-			}, CancellationToken.None);
+			await nodeRequest(
+				{
+					url: 'http://example.com',
+					type: 'POST',
+					getRawRequest: () => mockRawRequest,
+					callSite: 'requestService.test.noRetryPOST'
+				},
+				CancellationToken.None
+			);
 			assert.fail('Should have thrown an error');
 		} catch (err) {
 			assert.ok(err instanceof Error);
@@ -161,22 +171,25 @@ suite('Request Service', () => {
 				},
 				end: () => {
 					if (currentAttempt >= 3) {
-						setTimeout(() => callback({ statusCode: 200, headers: {}, on: () => { }, pipe: () => ({ on: () => { } }) }), 0);
+						setTimeout(() => callback({ statusCode: 200, headers: {}, on: () => {}, pipe: () => ({ on: () => {} }) }), 0);
 					}
 				},
-				abort: () => { },
-				setTimeout: () => { }
+				abort: () => {},
+				setTimeout: () => {}
 			};
 			return mockReq;
 		};
 
 		try {
-			await nodeRequest({
-				url: 'http://example.com',
-				type: 'HEAD',
-				getRawRequest: () => mockRawRequest as IRawRequestFunction,
-				callSite: 'requestService.test.retryHEAD'
-			}, CancellationToken.None);
+			await nodeRequest(
+				{
+					url: 'http://example.com',
+					type: 'HEAD',
+					getRawRequest: () => mockRawRequest as IRawRequestFunction,
+					callSite: 'requestService.test.retryHEAD'
+				},
+				CancellationToken.None
+			);
 		} catch (err) {
 			// Expected to eventually succeed or fail after retries
 		}
@@ -199,22 +212,25 @@ suite('Request Service', () => {
 				},
 				end: () => {
 					if (currentAttempt >= 3) {
-						setTimeout(() => callback({ statusCode: 200, headers: {}, on: () => { }, pipe: () => ({ on: () => { } }) }), 0);
+						setTimeout(() => callback({ statusCode: 200, headers: {}, on: () => {}, pipe: () => ({ on: () => {} }) }), 0);
 					}
 				},
-				abort: () => { },
-				setTimeout: () => { }
+				abort: () => {},
+				setTimeout: () => {}
 			};
 			return mockReq;
 		};
 
 		try {
-			await nodeRequest({
-				url: 'http://example.com',
-				type: 'OPTIONS',
-				getRawRequest: () => mockRawRequest as IRawRequestFunction,
-				callSite: 'requestService.test.retryOPTIONS'
-			}, CancellationToken.None);
+			await nodeRequest(
+				{
+					url: 'http://example.com',
+					type: 'OPTIONS',
+					getRawRequest: () => mockRawRequest as IRawRequestFunction,
+					callSite: 'requestService.test.retryOPTIONS'
+				},
+				CancellationToken.None
+			);
 		} catch (err) {
 			// Expected to eventually succeed or fail after retries
 		}
@@ -234,20 +250,23 @@ suite('Request Service', () => {
 						setTimeout(() => handler(err), 0);
 					}
 				},
-				end: () => { },
-				abort: () => { },
-				setTimeout: () => { }
+				end: () => {},
+				abort: () => {},
+				setTimeout: () => {}
 			};
 			return mockReq;
 		};
 
 		try {
-			await nodeRequest({
-				url: 'http://example.com',
-				type: 'DELETE',
-				getRawRequest: () => mockRawRequest,
-				callSite: 'requestService.test.noRetryDELETE'
-			}, CancellationToken.None);
+			await nodeRequest(
+				{
+					url: 'http://example.com',
+					type: 'DELETE',
+					getRawRequest: () => mockRawRequest,
+					callSite: 'requestService.test.noRetryDELETE'
+				},
+				CancellationToken.None
+			);
 			assert.fail('Should have thrown an error');
 		} catch (err) {
 			assert.ok(err instanceof Error);
@@ -268,20 +287,23 @@ suite('Request Service', () => {
 						setTimeout(() => handler(err), 0);
 					}
 				},
-				end: () => { },
-				abort: () => { },
-				setTimeout: () => { }
+				end: () => {},
+				abort: () => {},
+				setTimeout: () => {}
 			};
 			return mockReq;
 		};
 
 		try {
-			await nodeRequest({
-				url: 'http://example.com',
-				type: 'PUT',
-				getRawRequest: () => mockRawRequest,
-				callSite: 'requestService.test.noRetryPUT'
-			}, CancellationToken.None);
+			await nodeRequest(
+				{
+					url: 'http://example.com',
+					type: 'PUT',
+					getRawRequest: () => mockRawRequest,
+					callSite: 'requestService.test.noRetryPUT'
+				},
+				CancellationToken.None
+			);
 			assert.fail('Should have thrown an error');
 		} catch (err) {
 			assert.ok(err instanceof Error);
@@ -302,20 +324,23 @@ suite('Request Service', () => {
 						setTimeout(() => handler(err), 0);
 					}
 				},
-				end: () => { },
-				abort: () => { },
-				setTimeout: () => { }
+				end: () => {},
+				abort: () => {},
+				setTimeout: () => {}
 			};
 			return mockReq;
 		};
 
 		try {
-			await nodeRequest({
-				url: 'http://example.com',
-				type: 'PATCH',
-				getRawRequest: () => mockRawRequest,
-				callSite: 'requestService.test.noRetryPATCH'
-			}, CancellationToken.None);
+			await nodeRequest(
+				{
+					url: 'http://example.com',
+					type: 'PATCH',
+					getRawRequest: () => mockRawRequest,
+					callSite: 'requestService.test.noRetryPATCH'
+				},
+				CancellationToken.None
+			);
 			assert.fail('Should have thrown an error');
 		} catch (err) {
 			assert.ok(err instanceof Error);
@@ -356,66 +381,144 @@ suite('Request Service', () => {
 				return http.request({ ...opts, protocol: 'http:', hostname: '127.0.0.1', port: address.port }, callback);
 			};
 			try {
-				const context = await nodeRequest({
-					url: 'https://market.example/api/asset',
-					headers,
-					user: 'user',
-					password: 'password',
-					getRawRequest: () => rawRequest,
-					callSite: 'requestService.test.redirects',
-					...options
-				}, CancellationToken.None);
+				const context = await nodeRequest(
+					{
+						url: 'https://market.example/api/asset',
+						headers,
+						user: 'user',
+						password: 'password',
+						getRawRequest: () => rawRequest,
+						callSite: 'requestService.test.redirects',
+						...options
+					},
+					CancellationToken.None
+				);
 				await streamToBuffer(context.stream);
 				return { captured, received, context };
 			} finally {
 				server.closeAllConnections();
-				await new Promise<void>((resolve, reject) => server.close(error => error ? reject(error) : resolve()));
+				await new Promise<void>((resolve, reject) => server.close(error => (error ? reject(error) : resolve())));
 			}
 		}
 
 		for (const { name, from, location, target, crossOrigin } of [
-			{ name: 'host change', from: 'https://market.example/api/asset', location: 'https://cdn.example/asset', target: 'https://cdn.example:443/asset', crossOrigin: true },
-			{ name: 'scheme change', from: 'http://market.example/api/asset', location: 'https://market.example/asset', target: 'https://market.example:443/asset', crossOrigin: true },
-			{ name: 'scheme downgrade', from: 'https://market.example/api/asset', location: 'http://market.example/asset', target: 'http://market.example:80/asset', crossOrigin: true },
-			{ name: 'port change', from: 'https://market.example/api/asset', location: 'https://market.example:8443/asset', target: 'https://market.example:8443/asset', crossOrigin: true },
-			{ name: 'protocol-relative host change', from: 'https://market.example/api/asset', location: '//cdn.example/asset', target: 'https://cdn.example:443/asset', crossOrigin: true },
-			{ name: 'root-relative path', from: 'https://market.example/api/asset', location: '/asset', target: 'https://market.example:443/asset', crossOrigin: false },
-			{ name: 'relative path', from: 'https://market.example/api/asset', location: '../asset?version=2', target: 'https://market.example:443/asset?version=2', crossOrigin: false },
-			{ name: 'protocol-relative same origin', from: 'https://market.example/api/asset', location: '//market.example/asset', target: 'https://market.example:443/asset', crossOrigin: false },
-			{ name: 'explicit HTTPS default port and host case', from: 'https://market.example/api/asset', location: 'https://MARKET.example:443/asset', target: 'https://market.example:443/asset', crossOrigin: false },
-			{ name: 'implicit HTTPS default port', from: 'https://market.example:443/api/asset', location: 'https://market.example/asset', target: 'https://market.example:443/asset', crossOrigin: false },
-			{ name: 'explicit HTTP default port', from: 'http://market.example/api/asset', location: 'http://market.example:80/asset', target: 'http://market.example:80/asset', crossOrigin: false }
+			{
+				name: 'host change',
+				from: 'https://market.example/api/asset',
+				location: 'https://cdn.example/asset',
+				target: 'https://cdn.example:443/asset',
+				crossOrigin: true
+			},
+			{
+				name: 'scheme change',
+				from: 'http://market.example/api/asset',
+				location: 'https://market.example/asset',
+				target: 'https://market.example:443/asset',
+				crossOrigin: true
+			},
+			{
+				name: 'scheme downgrade',
+				from: 'https://market.example/api/asset',
+				location: 'http://market.example/asset',
+				target: 'http://market.example:80/asset',
+				crossOrigin: true
+			},
+			{
+				name: 'port change',
+				from: 'https://market.example/api/asset',
+				location: 'https://market.example:8443/asset',
+				target: 'https://market.example:8443/asset',
+				crossOrigin: true
+			},
+			{
+				name: 'protocol-relative host change',
+				from: 'https://market.example/api/asset',
+				location: '//cdn.example/asset',
+				target: 'https://cdn.example:443/asset',
+				crossOrigin: true
+			},
+			{
+				name: 'root-relative path',
+				from: 'https://market.example/api/asset',
+				location: '/asset',
+				target: 'https://market.example:443/asset',
+				crossOrigin: false
+			},
+			{
+				name: 'relative path',
+				from: 'https://market.example/api/asset',
+				location: '../asset?version=2',
+				target: 'https://market.example:443/asset?version=2',
+				crossOrigin: false
+			},
+			{
+				name: 'protocol-relative same origin',
+				from: 'https://market.example/api/asset',
+				location: '//market.example/asset',
+				target: 'https://market.example:443/asset',
+				crossOrigin: false
+			},
+			{
+				name: 'explicit HTTPS default port and host case',
+				from: 'https://market.example/api/asset',
+				location: 'https://MARKET.example:443/asset',
+				target: 'https://market.example:443/asset',
+				crossOrigin: false
+			},
+			{
+				name: 'implicit HTTPS default port',
+				from: 'https://market.example:443/api/asset',
+				location: 'https://market.example/asset',
+				target: 'https://market.example:443/asset',
+				crossOrigin: false
+			},
+			{
+				name: 'explicit HTTP default port',
+				from: 'http://market.example/api/asset',
+				location: 'http://market.example:80/asset',
+				target: 'http://market.example:80/asset',
+				crossOrigin: false
+			}
 		]) {
 			test(name, async () => {
 				const { captured } = await requestRedirects([location], { url: from });
-				assert.deepStrictEqual({
-					credentials: captured.map(request => ({ headers: request.headers, auth: request.auth })),
-					target: captured.slice(1).map(request => `${request.protocol}//${request.hostname}:${request.port}${request.path}`)
-				}, {
-					credentials: [
-						{ headers, auth: 'user:password' },
-						{ headers: crossOrigin ? strippedHeaders : headers, auth: crossOrigin ? undefined : 'user:password' }
-					],
-					target: [target]
-				});
+				assert.deepStrictEqual(
+					{
+						credentials: captured.map(request => ({ headers: request.headers, auth: request.auth })),
+						target: captured.slice(1).map(request => `${request.protocol}//${request.hostname}:${request.port}${request.path}`)
+					},
+					{
+						credentials: [
+							{ headers, auth: 'user:password' },
+							{ headers: crossOrigin ? strippedHeaders : headers, auth: crossOrigin ? undefined : 'user:password' }
+						],
+						target: [target]
+					}
+				);
 			});
 		}
 
 		test('does not restore credentials when a redirect returns to the original origin', async () => {
 			const { captured } = await requestRedirects(['https://cdn.example/asset', 'https://market.example/asset', '/final']);
-			assert.deepStrictEqual(captured.map(request => ({ headers: request.headers, auth: request.auth })), [
-				{ headers, auth: 'user:password' },
-				{ headers: strippedHeaders, auth: undefined },
-				{ headers: strippedHeaders, auth: undefined },
-				{ headers: strippedHeaders, auth: undefined }
-			]);
+			assert.deepStrictEqual(
+				captured.map(request => ({ headers: request.headers, auth: request.auth })),
+				[
+					{ headers, auth: 'user:password' },
+					{ headers: strippedHeaders, auth: undefined },
+					{ headers: strippedHeaders, auth: undefined },
+					{ headers: strippedHeaders, auth: undefined }
+				]
+			);
 		});
 
 		for (const location of ['/asset', 'https://cdn.example/asset']) {
 			test(`handles explicit basic credentials for ${location}`, async () => {
 				const basic = `Basic ${Buffer.from('user:password').toString('base64')}`;
 				const { received } = await requestRedirects([location], { headers: undefined });
-				assert.deepStrictEqual(received.map(request => request.authorization), [basic, location === '/asset' ? basic : undefined]);
+				assert.deepStrictEqual(
+					received.map(request => request.authorization),
+					[basic, location === '/asset' ? basic : undefined]
+				);
 			});
 		}
 
@@ -429,7 +532,10 @@ suite('Request Service', () => {
 		for (const followRedirects of [undefined, 0, 1, 3]) {
 			test(`respects a redirect limit of ${followRedirects ?? 'default'}`, async () => {
 				const { captured, context } = await requestRedirects(['/1', '/2', '/3', '/4'], { followRedirects });
-				assert.deepStrictEqual({ requests: captured.length, statusCode: context.res.statusCode }, { requests: (followRedirects ?? 3) + 1, statusCode: 302 });
+				assert.deepStrictEqual(
+					{ requests: captured.length, statusCode: context.res.statusCode },
+					{ requests: (followRedirects ?? 3) + 1, statusCode: 302 }
+				);
 			});
 		}
 
@@ -454,7 +560,10 @@ suite('Request Service', () => {
 					isChromiumNetwork: true,
 					...options
 				});
-				assert.deepStrictEqual(captured.map(request => request.redirect), [manual ? 'manual' : undefined]);
+				assert.deepStrictEqual(
+					captured.map(request => request.redirect),
+					[manual ? 'manual' : undefined]
+				);
 			});
 		}
 
@@ -475,14 +584,20 @@ suite('Request Service', () => {
 			const address = server.address();
 			assert.ok(address && typeof address !== 'string');
 			try {
-				await assert.rejects(nodeRequest({
-					url: `http://127.0.0.1:${address.port}/start`,
-					callSite: 'requestService.test.cancelRedirect'
-				}, source.token), CancellationError);
+				await assert.rejects(
+					nodeRequest(
+						{
+							url: `http://127.0.0.1:${address.port}/start`,
+							callSite: 'requestService.test.cancelRedirect'
+						},
+						source.token
+					),
+					CancellationError
+				);
 				assert.deepStrictEqual(requested, ['/start', '/pending']);
 			} finally {
 				server.closeAllConnections();
-				await new Promise<void>((resolve, reject) => server.close(error => error ? reject(error) : resolve()));
+				await new Promise<void>((resolve, reject) => server.close(error => (error ? reject(error) : resolve())));
 			}
 		});
 	});
@@ -522,7 +637,7 @@ suite('Request Service', () => {
 				assert.deepStrictEqual({ received, cancelled: error instanceof CancellationError }, { received: ['first'], cancelled: true });
 			} finally {
 				server.closeAllConnections();
-				await new Promise<void>((resolve, reject) => server.close(error => error ? reject(error) : resolve()));
+				await new Promise<void>((resolve, reject) => server.close(error => (error ? reject(error) : resolve())));
 			}
 		});
 	}
@@ -539,16 +654,19 @@ suite('Request Service', () => {
 		const address = server.address();
 		assert.ok(address && typeof address !== 'string');
 		try {
-			const context = await nodeRequest({ url: `http://127.0.0.1:${address.port}/complete`, callSite: 'requestService.test.cancelGzipBody' }, source.token);
+			const context = await nodeRequest(
+				{ url: `http://127.0.0.1:${address.port}/complete`, callSite: 'requestService.test.cancelGzipBody' },
+				source.token
+			);
 			// The compressed response has ended before the first decompressed chunk is read.
 			const outcome = new DeferredPromise<unknown>();
 			context.stream.on('end', () => outcome.complete('end'));
 			context.stream.on('error', error => outcome.complete(error));
 			context.stream.on('data', () => source.cancel());
-			assert.ok(await outcome.p instanceof CancellationError);
+			assert.ok((await outcome.p) instanceof CancellationError);
 		} finally {
 			server.closeAllConnections();
-			await new Promise<void>((resolve, reject) => server.close(error => error ? reject(error) : resolve()));
+			await new Promise<void>((resolve, reject) => server.close(error => (error ? reject(error) : resolve())));
 		}
 	});
 });

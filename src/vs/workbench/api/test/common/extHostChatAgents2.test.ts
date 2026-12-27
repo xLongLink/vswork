@@ -29,29 +29,62 @@ suite('ExtHostChatAgents2', function () {
 		let handle = -1;
 		let unregisterCount = 0;
 		const unregisteredCompletions: { handle: number; id: string }[] = [];
-		const proxy = new class extends mock<MainThreadChatAgentsShape2>() {
-			override $registerAgent(value: number): void { handle = value; }
-			override $updateAgent(): void { }
-			override $unregisterAgent(): void { unregisterCount++; }
-			override $registerAgentCompletionsProvider(): void { }
-			override $unregisterAgentCompletionsProvider(handle: number, id: string): void { unregisteredCompletions.push({ handle, id }); }
+		const proxy = new (class extends mock<MainThreadChatAgentsShape2>() {
+			override $registerAgent(value: number): void {
+				handle = value;
+			}
+			override $updateAgent(): void {}
+			override $unregisterAgent(): void {
+				unregisterCount++;
+			}
+			override $registerAgentCompletionsProvider(): void {}
+			override $unregisterAgentCompletionsProvider(handle: number, id: string): void {
+				unregisteredCompletions.push({ handle, id });
+			}
+		})();
+		const commands = new ExtHostCommands(
+			SingleProxyRPCProtocol(
+				new (class extends mock<MainThreadCommandsShape>() {
+					override $registerCommand(): void {}
+				})()
+			),
+			new NullLogService(),
+			undefined!
+		);
+		const languageModels = new (class extends mock<ExtHostLanguageModels>() {
+			override async getLanguageModelForRequest() {
+				return new (mock<vscode.LanguageModelChat>())();
+			}
+		})();
+		const agents = disposables.add(
+			new ExtHostChatAgents2(
+				SingleProxyRPCProtocol(proxy),
+				new NullLogService(),
+				commands,
+				undefined!,
+				undefined!,
+				languageModels,
+				undefined!,
+				undefined!,
+				undefined!
+			)
+		);
+		const extension = {
+			...nullExtensionDescription,
+			enabledApiProposals: enablePrivateApi ? (['chatParticipantAdditions', 'chatParticipantPrivate'] as const) : (['chatParticipantAdditions'] as const)
 		};
-		const commands = new ExtHostCommands(SingleProxyRPCProtocol(new class extends mock<MainThreadCommandsShape>() {
-			override $registerCommand(): void { }
-		}), new NullLogService(), undefined!);
-		const languageModels = new class extends mock<ExtHostLanguageModels>() {
-			override async getLanguageModelForRequest() { return new (mock<vscode.LanguageModelChat>())(); }
-		};
-		const agents = disposables.add(new ExtHostChatAgents2(SingleProxyRPCProtocol(proxy), new NullLogService(), commands, undefined!, undefined!, languageModels, undefined!, undefined!, undefined!));
-		const extension = { ...nullExtensionDescription, enabledApiProposals: enablePrivateApi ? ['chatParticipantAdditions', 'chatParticipantPrivate'] as const : ['chatParticipantAdditions'] as const };
-		const participant = disposables.add(dynamic
-			? agents.createDynamicChatAgent(extension, 'test.participant', { name: 'Test', publisherName: 'Test' }, handler)
-			: agents.createChatAgent(extension, 'test.participant', handler));
+		const participant = disposables.add(
+			dynamic
+				? agents.createDynamicChatAgent(extension, 'test.participant', { name: 'Test', publisherName: 'Test' }, handler)
+				: agents.createChatAgent(extension, 'test.participant', handler)
+		);
 		return { agents, participant, commands, handle, unregisteredCompletions, unregisterCount: () => unregisterCount };
 	}
 
 	const completion: vscode.ChatCompletionItem = {
-		id: 'item', label: 'Item', values: [{ level: 1, value: 'value' }],
+		id: 'item',
+		label: 'Item',
+		values: [{ level: 1, value: 'value' }],
 		command: { command: 'test.command', title: 'Test', arguments: [{ resource: 'test' }] }
 	};
 
@@ -61,26 +94,38 @@ suite('ExtHostChatAgents2', function () {
 			let history: { prompt: string; isSystemInitiated: boolean | undefined }[] | undefined;
 			participant.followupProvider = {
 				provideFollowups(_result, context) {
-					history = context.history.filter((turn): turn is ChatRequestTurn => turn instanceof ChatRequestTurn).map(turn => ({
-						prompt: turn.prompt,
-						isSystemInitiated: turn.isSystemInitiated,
-					}));
+					history = context.history
+						.filter((turn): turn is ChatRequestTurn => turn instanceof ChatRequestTurn)
+						.map(turn => ({
+							prompt: turn.prompt,
+							isSystemInitiated: turn.isSystemInitiated
+						}));
 					return [];
-				},
+				}
 			};
 			const request: IChatAgentRequest = {
-				sessionResource: URI.parse('chat-session:/test'), requestId: 'task', agentId: 'test.participant',
-				message: 'task', variables: { variables: [] }, location: ChatAgentLocation.Chat,
+				sessionResource: URI.parse('chat-session:/test'),
+				requestId: 'task',
+				agentId: 'test.participant',
+				message: 'task',
+				variables: { variables: [] },
+				location: ChatAgentLocation.Chat
 			};
-			await agents.$provideFollowups(request, handle, {}, {
-				history: [
-					{ request, response: [], result: {} },
-					{ request: { ...request, requestId: 'notification', message: 'terminal completed', isSystemInitiated: true }, response: [], result: {} },
-				],
-			}, CancellationToken.None);
+			await agents.$provideFollowups(
+				request,
+				handle,
+				{},
+				{
+					history: [
+						{ request, response: [], result: {} },
+						{ request: { ...request, requestId: 'notification', message: 'terminal completed', isSystemInitiated: true }, response: [], result: {} }
+					]
+				},
+				CancellationToken.None
+			);
 			assert.deepStrictEqual(history, [
 				{ prompt: 'task', isSystemInitiated: undefined },
-				{ prompt: 'terminal completed', isSystemInitiated: enablePrivateApi ? true : undefined },
+				{ prompt: 'terminal completed', isSystemInitiated: enablePrivateApi ? true : undefined }
 			]);
 		});
 	}
@@ -89,7 +134,15 @@ suite('ExtHostChatAgents2', function () {
 		test(`does not invoke disposed ${dynamic ? 'dynamic' : 'static'} participants`, async () => {
 			const { agents, participant, handle } = createParticipant(dynamic);
 			let calls = 0;
-			participant.participantVariableProvider = { triggerCharacters: ['#'], provider: { provideCompletionItems() { calls++; return []; } } };
+			participant.participantVariableProvider = {
+				triggerCharacters: ['#'],
+				provider: {
+					provideCompletionItems() {
+						calls++;
+						return [];
+					}
+				}
+			};
 			await agents.$invokeCompletionProvider(handle, '', CancellationToken.None);
 			participant.dispose();
 			await agents.$invokeCompletionProvider(handle, '', CancellationToken.None);
@@ -100,15 +153,17 @@ suite('ExtHostChatAgents2', function () {
 			participant.participantVariableProvider = { triggerCharacters: ['#'], provider: { provideCompletionItems: () => [] } };
 			participant.dispose();
 			participant.dispose();
-			assert.deepStrictEqual({
-				provider: participant.participantVariableProvider,
-				unregisteredCompletions
-			}, {
-				provider: undefined,
-				unregisteredCompletions: [{ handle, id: 'test.participant' }]
-			});
+			assert.deepStrictEqual(
+				{
+					provider: participant.participantVariableProvider,
+					unregisteredCompletions
+				},
+				{
+					provider: undefined,
+					unregisteredCompletions: [{ handle, id: 'test.participant' }]
+				}
+			);
 		});
-
 	}
 
 	test('releases completion commands when the participant is disposed', async () => {
@@ -147,16 +202,25 @@ suite('ExtHostChatAgents2', function () {
 		agents.$setYieldRequested('reset', true);
 		agents.$setYieldRequested('reset', false);
 		for (const requestId of ['early', 'reset', 'none', 'early']) {
-			await agents.$invokeAgent(handle, {
-				sessionResource: URI.parse('chat-session:/test'), requestId, agentId: 'test.participant',
-				message: requestId, variables: { variables: [] }, location: ChatAgentLocation.Chat,
-			}, { history: [] }, CancellationToken.None);
+			await agents.$invokeAgent(
+				handle,
+				{
+					sessionResource: URI.parse('chat-session:/test'),
+					requestId,
+					agentId: 'test.participant',
+					message: requestId,
+					variables: { variables: [] },
+					location: ChatAgentLocation.Chat
+				},
+				{ history: [] },
+				CancellationToken.None
+			);
 		}
 		assert.deepStrictEqual(seen, [
 			{ prompt: 'early', yieldRequested: true },
 			{ prompt: 'reset', yieldRequested: false },
 			{ prompt: 'none', yieldRequested: false },
-			{ prompt: 'early', yieldRequested: false },
+			{ prompt: 'early', yieldRequested: false }
 		]);
 	});
 
@@ -170,18 +234,18 @@ suite('ExtHostChatAgents2', function () {
 				agentId: 'agent',
 				message: '',
 				variables: { variables: [] },
-				location: ChatAgentLocation.Chat,
+				location: ChatAgentLocation.Chat
 			},
 			{
 				async $handleProgressChunk(requestId, chunks) {
-					progress.push({ requestId, chunks: chunks.map(chunk => Array.isArray(chunk) ? chunk[0] : chunk) });
+					progress.push({ requestId, chunks: chunks.map(chunk => (Array.isArray(chunk) ? chunk[0] : chunk)) });
 				},
-				$handleAnchorResolve() { },
+				$handleAnchorResolve() {}
 			},
 			undefined as unknown as CommandsConverter,
 			disposables.add(new DisposableStore()),
 			new Map(),
-			CancellationToken.None,
+			CancellationToken.None
 		);
 		const uri = URI.file('/test/file.ts');
 		const edit = new ChatResponseTextEditPart(uri, [new TextEdit(new Range(0, 0, 0, 0), 'text')]);
@@ -191,13 +255,21 @@ suite('ExtHostChatAgents2', function () {
 		stream.close();
 		await Promise.resolve();
 
-		assert.deepStrictEqual(progress, [{
-			requestId: 'auto-request',
-			chunks: [
-				{ kind: 'textEdit', uri, edits: [{ range: { startLineNumber: 1, startColumn: 1, endLineNumber: 1, endColumn: 1 }, text: 'text', eol: undefined }], done: undefined, autoTier: 'efficiency' },
-				{ kind: 'textEdit', uri, edits: [], done: true },
-			],
-		}]);
+		assert.deepStrictEqual(progress, [
+			{
+				requestId: 'auto-request',
+				chunks: [
+					{
+						kind: 'textEdit',
+						uri,
+						edits: [{ range: { startLineNumber: 1, startColumn: 1, endLineNumber: 1, endColumn: 1 }, text: 'text', eol: undefined }],
+						done: undefined,
+						autoTier: 'efficiency'
+					},
+					{ kind: 'textEdit', uri, edits: [], done: true }
+				]
+			}
+		]);
 	});
 
 	test('reports anchor before resolving it', async function () {

@@ -13,7 +13,12 @@ import { IWorkbenchAssignmentService } from '../../../../services/assignment/com
 import { IChatEntitlementService } from '../../../../services/chat/common/chatEntitlementService.js';
 import { IChatSessionsService } from '../../common/chatSessionsService.js';
 import { modelSelectorAliases } from '../../common/expPayload.js';
-import { addDismissedNotificationId, IChatInputNotificationContext, IChatInputNotificationService, readDismissedNotificationIds } from '../widget/input/chatInputNotificationService.js';
+import {
+	addDismissedNotificationId,
+	IChatInputNotificationContext,
+	IChatInputNotificationService,
+	readDismissedNotificationIds
+} from '../widget/input/chatInputNotificationService.js';
 import { ChatExpNotification, IChatExpNotificationMatch, matchesChatExpNotification, parseChatExpNotifications } from './chatExpNotificationConfig.js';
 
 export const CHAT_EXP_NOTIFICATION_TREATMENT = 'chatNotifications';
@@ -30,7 +35,6 @@ const ID_PREFIX = 'chat.expNotification.';
  * authored or retired without shipping code. Removing the assignment is the kill switch.
  */
 export class ChatExpNotificationContribution extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.chatExpNotification';
 
 	/** Registered payload ids, each mapped to the entry text that produced it. */
@@ -46,7 +50,7 @@ export class ChatExpNotificationContribution extends Disposable implements IWork
 		@IConfigurationService private readonly _configurationService: IConfigurationService,
 		@IChatEntitlementService private readonly _entitlementService: IChatEntitlementService,
 		@IStorageService private readonly _storageService: IStorageService,
-		@ILogService private readonly _logService: ILogService,
+		@ILogService private readonly _logService: ILogService
 	) {
 		super();
 
@@ -56,11 +60,13 @@ export class ChatExpNotificationContribution extends Disposable implements IWork
 		this._register(this._storageService.onDidChangeValue(StorageScope.APPLICATION, DISMISSED_STORAGE_KEY, this._store)(() => this._update()));
 		// `when` reads both gates, so mounted widgets must be told to re-evaluate when either flips.
 		this._register(this._entitlementService.onDidChangeSentiment(() => this._notificationService.refresh()));
-		this._register(this._configurationService.onDidChangeConfiguration(e => {
-			if (e.affectsConfiguration(ChatAIDisabledSettingId)) {
-				this._notificationService.refresh();
-			}
-		}));
+		this._register(
+			this._configurationService.onDidChangeConfiguration(e => {
+				if (e.affectsConfiguration(ChatAIDisabledSettingId)) {
+					this._notificationService.refresh();
+				}
+			})
+		);
 	}
 
 	private async _resolve(): Promise<void> {
@@ -110,7 +116,7 @@ export class ChatExpNotificationContribution extends Disposable implements IWork
 			this._notificationService.setNotification({
 				...notification,
 				id: ID_PREFIX + notification.id,
-				when: context => this._matches(match, context),
+				when: context => this._matches(match, context)
 			});
 		}
 	}
@@ -118,8 +124,7 @@ export class ChatExpNotificationContribution extends Disposable implements IWork
 	private _matches(match: IChatExpNotificationMatch, context: IChatInputNotificationContext): boolean {
 		// Checked here rather than by unregistering, so turning AI features off and on again
 		// does not discard a dismissal the service only holds in memory.
-		if (this._configurationService.getValue<boolean>(ChatAIDisabledSettingId) === true
-			|| this._entitlementService.sentiment.hidden) {
+		if (this._configurationService.getValue<boolean>(ChatAIDisabledSettingId) === true || this._entitlementService.sentiment.hidden) {
 			return false;
 		}
 		const model = context.modelState.currentModel;
@@ -127,7 +132,7 @@ export class ChatExpNotificationContribution extends Disposable implements IWork
 			sessionType: context.sessionType,
 			harness: context.sessionType ? this._chatSessionsService.getChatSessionContribution(context.sessionType)?.agentHostProviderId : undefined,
 			selectedModelId: model?.identifier,
-			selectedModelAliases: model && modelSelectorAliases(model.metadata),
+			selectedModelAliases: model && modelSelectorAliases(model.metadata)
 		});
 	}
 
@@ -138,5 +143,4 @@ export class ChatExpNotificationContribution extends Disposable implements IWork
 		addDismissedNotificationId(this._storageService, DISMISSED_STORAGE_KEY, id.slice(ID_PREFIX.length));
 		this._update();
 	}
-
 }

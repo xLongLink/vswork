@@ -21,11 +21,11 @@ import type { NotebookCellOutputTransferData } from '../../../../../../platform/
 // the webview.
 
 declare namespace globalThis {
-	const acquireVsCodeApi: () => ({
+	const acquireVsCodeApi: () => {
 		getState(): { [key: string]: unknown };
 		setState(data: { [key: string]: unknown }): void;
 		postMessage: (msg: unknown) => void;
-	});
+	};
 }
 
 declare class ResizeObserver {
@@ -47,7 +47,6 @@ interface CSSHighlights {
 declare namespace CSS {
 	let highlights: CSSHighlights | undefined;
 }
-
 
 type Listener<T> = { fn: (evt: T) => void; thisArg: unknown };
 
@@ -90,7 +89,6 @@ declare function cancelIdleCallback(handle: number): void;
 declare function __import(path: string): Promise<any>;
 
 async function webviewPreloads(ctx: PreloadContext) {
-
 	/* eslint-disable no-restricted-globals, eslint-js/no-restricted-syntax */
 
 	// The use of global `window` should be fine in this context, even
@@ -112,43 +110,46 @@ async function webviewPreloads(ctx: PreloadContext) {
 	const tokenizationStyle = new CSSStyleSheet();
 	tokenizationStyle.replaceSync(ctx.style.tokenizationCss);
 
-	const runWhenIdle: (callback: (idle: IdleDeadline) => void, timeout?: number) => IDisposable = (typeof requestIdleCallback !== 'function' || typeof cancelIdleCallback !== 'function')
-		? (runner) => {
-			setTimeout(() => {
-				if (disposed) {
-					return;
+	const runWhenIdle: (callback: (idle: IdleDeadline) => void, timeout?: number) => IDisposable =
+		typeof requestIdleCallback !== 'function' || typeof cancelIdleCallback !== 'function'
+			? runner => {
+					setTimeout(() => {
+						if (disposed) {
+							return;
+						}
+						const end = Date.now() + 15; // one frame at 64fps
+						runner(
+							Object.freeze({
+								didTimeout: true,
+								timeRemaining() {
+									return Math.max(0, end - Date.now());
+								}
+							})
+						);
+					});
+					let disposed = false;
+					return {
+						dispose() {
+							if (disposed) {
+								return;
+							}
+							disposed = true;
+						}
+					};
 				}
-				const end = Date.now() + 15; // one frame at 64fps
-				runner(Object.freeze({
-					didTimeout: true,
-					timeRemaining() {
-						return Math.max(0, end - Date.now());
-					}
-				}));
-			});
-			let disposed = false;
-			return {
-				dispose() {
-					if (disposed) {
-						return;
-					}
-					disposed = true;
-				}
-			};
-		}
-		: (runner, timeout?) => {
-			const handle: number = requestIdleCallback(runner, typeof timeout === 'number' ? { timeout } : undefined);
-			let disposed = false;
-			return {
-				dispose() {
-					if (disposed) {
-						return;
-					}
-					disposed = true;
-					cancelIdleCallback(handle);
-				}
-			};
-		};
+			: (runner, timeout?) => {
+					const handle: number = requestIdleCallback(runner, typeof timeout === 'number' ? { timeout } : undefined);
+					let disposed = false;
+					return {
+						dispose() {
+							if (disposed) {
+								return;
+							}
+							disposed = true;
+							cancelIdleCallback(handle);
+						}
+					};
+				};
 	function getOutputContainer(event: FocusEvent | MouseEvent) {
 		for (const node of event.composedPath()) {
 			if (node instanceof HTMLElement && node.classList.contains('output')) {
@@ -176,14 +177,14 @@ async function webviewPreloads(ctx: PreloadContext) {
 		}, 0);
 	};
 
-	const hasActiveEditableElement = (
-		parent: Node | DocumentFragment,
-		root: ShadowRoot | Document = document
-	): boolean => {
+	const hasActiveEditableElement = (parent: Node | DocumentFragment, root: ShadowRoot | Document = document): boolean => {
 		const element = root.activeElement;
-		return !!(element && parent.contains(element)
-			&& (element.matches(':read-write') || element.tagName.toLowerCase() === 'select'
-				|| (element.shadowRoot && hasActiveEditableElement(element.shadowRoot, element.shadowRoot)))
+		return !!(
+			element &&
+			parent.contains(element) &&
+			(element.matches(':read-write') ||
+				element.tagName.toLowerCase() === 'select' ||
+				(element.shadowRoot && hasActiveEditableElement(element.shadowRoot, element.shadowRoot)))
 		);
 	};
 
@@ -196,12 +197,16 @@ async function webviewPreloads(ctx: PreloadContext) {
 		}
 
 		const id = lastFocusedOutput?.id;
-		if (id && (hasActiveEditableElement(activeElement, window.document))) {
+		if (id && hasActiveEditableElement(activeElement, window.document)) {
 			postNotebookMessage<webviewMessages.IOutputInputFocusMessage>('outputInputFocus', { inputFocused: true, id });
 
-			activeElement.addEventListener('blur', () => {
-				postNotebookMessage<webviewMessages.IOutputInputFocusMessage>('outputInputFocus', { inputFocused: false, id });
-			}, { once: true });
+			activeElement.addEventListener(
+				'blur',
+				() => {
+					postNotebookMessage<webviewMessages.IOutputInputFocusMessage>('outputInputFocus', { inputFocused: false, id });
+				},
+				{ once: true }
+			);
 		}
 	};
 
@@ -210,7 +215,7 @@ async function webviewPreloads(ctx: PreloadContext) {
 			return;
 		}
 
-		const outputFocus = lastFocusedOutput = getOutputContainer(event);
+		const outputFocus = (lastFocusedOutput = getOutputContainer(event));
 		for (const node of event.composedPath()) {
 			if (node instanceof HTMLAnchorElement && node.href) {
 				if (node.href.startsWith('blob:')) {
@@ -294,7 +299,6 @@ async function webviewPreloads(ctx: PreloadContext) {
 		const range = document.createRange();
 		range.selectNode(cellOutputContainer);
 		selection.addRange(range);
-
 	};
 
 	const selectInputContents = (cellOrOutputId: string) => {
@@ -343,8 +347,7 @@ async function webviewPreloads(ctx: PreloadContext) {
 		if (e.code === 'PageDown' || e.code === 'ArrowDown') {
 			range.setStart(anchorNode, anchorOffset);
 			range.setEnd(outputContainer, 1);
-		}
-		else {
+		} else {
 			range.setStart(outputContainer, 0);
 			range.setEnd(anchorNode, anchorOffset);
 		}
@@ -424,7 +427,7 @@ async function webviewPreloads(ctx: PreloadContext) {
 	function createKernelContext(): KernelPreloadContext {
 		return Object.freeze({
 			onDidReceiveKernelMessage: onDidReceiveKernelMessage.event,
-			postKernelMessage: (data: unknown) => postNotebookMessage('customKernelMessage', { message: data }),
+			postKernelMessage: (data: unknown) => postNotebookMessage('customKernelMessage', { message: data })
 		});
 	}
 
@@ -446,7 +449,7 @@ async function webviewPreloads(ctx: PreloadContext) {
 		return module.activate(createKernelContext());
 	}
 
-	const dimensionUpdater = new class {
+	const dimensionUpdater = new (class {
 		private readonly pending = new Map<string, webviewMessages.DimensionUpdate>();
 
 		updateHeight(id: string, height: number, options: { init?: boolean; isOutput?: boolean }) {
@@ -467,7 +470,7 @@ async function webviewPreloads(ctx: PreloadContext) {
 				this.pending.set(id, {
 					id,
 					height,
-					...options,
+					...options
 				});
 			}
 		}
@@ -482,15 +485,14 @@ async function webviewPreloads(ctx: PreloadContext) {
 			});
 			this.pending.clear();
 		}
-	};
+	})();
 
 	function elementHasContent(height: number) {
 		// we need to account for a potential 1px top and bottom border on a child within the output container
 		return height > 2.1;
 	}
 
-	const resizeObserver = new class {
-
+	const resizeObserver = new (class {
 		private readonly _observer: ResizeObserver;
 
 		private readonly _observedElements = new WeakMap<Element, IObservedElement>();
@@ -526,8 +528,7 @@ async function webviewPreloads(ctx: PreloadContext) {
 
 					const hasContent = elementHasContent(entry.contentRect.height);
 					const shouldUpdatePadding =
-						(hasContent && observedElementInfo.lastKnownPadding === 0) ||
-						(!hasContent && observedElementInfo.lastKnownPadding !== 0);
+						(hasContent && observedElementInfo.lastKnownPadding === 0) || (!hasContent && observedElementInfo.lastKnownPadding !== 0);
 
 					if (shouldUpdatePadding) {
 						// Do not update dimension in resize observer
@@ -573,9 +574,8 @@ async function webviewPreloads(ctx: PreloadContext) {
 					cellId
 				});
 			}, 250);
-
 		}
-	};
+	})();
 
 	const RECENT_SCROLL_TIMEOUT_MS = 300;
 	const INERTIA_DETECTION_DELAY_MS = 400;
@@ -610,8 +610,7 @@ async function webviewPreloads(ctx: PreloadContext) {
 	}
 
 	function isNewScrollGesture(previousDelta: number, deltaY: number): boolean {
-		return (deltaY < 0 && deltaY < previousDelta - NEW_SCROLL_DELTA_THRESHOLD)
-			|| (deltaY > 0 && deltaY > previousDelta + NEW_SCROLL_DELTA_THRESHOLD);
+		return (deltaY < 0 && deltaY < previousDelta - NEW_SCROLL_DELTA_THRESHOLD) || (deltaY > 0 && deltaY > previousDelta + NEW_SCROLL_DELTA_THRESHOLD);
 	}
 
 	function trySwallowRecentScroll(node: Element, deltaY: number): boolean {
@@ -644,7 +643,13 @@ async function webviewPreloads(ctx: PreloadContext) {
 
 	function tryHandleScrollInTarget(event: WheelEvent): boolean {
 		for (let node = event.target as Node | null; node; node = node.parentNode) {
-			if (!(node instanceof Element) || node.id === 'container' || node.classList.contains('cell_container') || node.classList.contains('markup') || node.classList.contains('output_container')) {
+			if (
+				!(node instanceof Element) ||
+				node.id === 'container' ||
+				node.classList.contains('cell_container') ||
+				node.classList.contains('markup') ||
+				node.classList.contains('output_container')
+			) {
 				return false;
 			}
 
@@ -693,8 +698,7 @@ async function webviewPreloads(ctx: PreloadContext) {
 	};
 
 	function focusFirstFocusableOrContainerInOutput(cellOrOutputId: string, alternateId?: string) {
-		const cellOutputContainer = window.document.getElementById(cellOrOutputId) ??
-			(!!alternateId ? window.document.getElementById(alternateId) : undefined);
+		const cellOutputContainer = window.document.getElementById(cellOrOutputId) ?? (!!alternateId ? window.document.getElementById(alternateId) : undefined);
 		if (!!cellOutputContainer) {
 			if (cellOutputContainer.contains(window.document.activeElement)) {
 				return;
@@ -749,18 +753,13 @@ async function webviewPreloads(ctx: PreloadContext) {
 				range.setStart(createdNode, 0);
 			}
 
-			if (
-				range.endContainer.nodeType === Node.TEXT_NODE
-				&& range.endOffset < (range.endContainer as Text).length
-			) {
+			if (range.endContainer.nodeType === Node.TEXT_NODE && range.endOffset < (range.endContainer as Text).length) {
 				(range.endContainer as Text).splitText(range.endOffset);
 			}
 
 			// Collect the text nodes.
-			const walker = range.startContainer.ownerDocument.createTreeWalker(
-				range.commonAncestorContainer,
-				NodeFilter.SHOW_TEXT,
-				node => range.intersectsNode(node) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT,
+			const walker = range.startContainer.ownerDocument.createTreeWalker(range.commonAncestorContainer, NodeFilter.SHOW_TEXT, node =>
+				range.intersectsNode(node) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT
 			);
 
 			walker.currentNode = range.startContainer;
@@ -807,8 +806,8 @@ async function webviewPreloads(ctx: PreloadContext) {
 
 		if (range.collapsed) {
 			return {
-				remove: () => { },
-				update: () => { }
+				remove: () => {},
+				update: () => {}
 			};
 		}
 
@@ -868,7 +867,6 @@ async function webviewPreloads(ctx: PreloadContext) {
 		endOffset: number;
 		startContainer: Node;
 		startOffset: number;
-
 	}
 
 	interface IHighlightResult {
@@ -964,7 +962,7 @@ async function webviewPreloads(ctx: PreloadContext) {
 					dispose: () => {
 						listeners.delete(listenerObj);
 						listenerChange(listeners);
-					},
+					}
 				};
 
 				listeners.add(listenerObj);
@@ -977,7 +975,7 @@ async function webviewPreloads(ctx: PreloadContext) {
 				}
 
 				return disposable;
-			},
+			}
 		};
 	}
 
@@ -993,9 +991,9 @@ async function webviewPreloads(ctx: PreloadContext) {
 		outputNode.appendChild(errList);
 	}
 
-	const outputItemRequests = new class {
+	const outputItemRequests = new (class {
 		private _requestPool = 0;
-		private readonly _requests = new Map</*requestId*/number, { resolve: (x: webviewMessages.OutputItemEntry | undefined) => void }>();
+		private readonly _requests = new Map</*requestId*/ number, { resolve: (x: webviewMessages.OutputItemEntry | undefined) => void }>();
 
 		getOutputItem(outputId: string, mime: string) {
 			const requestId = this._requestPool++;
@@ -1016,7 +1014,7 @@ async function webviewPreloads(ctx: PreloadContext) {
 			this._requests.delete(requestId);
 			request.resolve(output);
 		}
-	};
+	})();
 
 	interface AdditionalOutputItemInfo {
 		readonly mime: string;
@@ -1038,7 +1036,6 @@ async function webviewPreloads(ctx: PreloadContext) {
 		allOutputItemData: ReadonlyArray<{ readonly mime: string }>,
 		appended?: { valueBytes: Uint8Array; previousVersion: number }
 	): ExtendedOutputItem {
-
 		function create(
 			id: string,
 			mime: string,
@@ -1080,30 +1077,32 @@ async function webviewPreloads(ctx: PreloadContext) {
 						console.warn(`'_allOutputItems' is proposed API. DO NOT ship an extension that depends on it!`);
 					}
 					return allOutputItemList;
-				},
+				}
 			});
 		}
 
-		const allOutputItemCache = new Map</*mime*/string, Promise<(rendererApi.OutputItem & ExtendedOutputItem) | undefined>>();
-		const allOutputItemList = Object.freeze(allOutputItemData.map(outputItem => {
-			const mime = outputItem.mime;
-			return Object.freeze({
-				mime,
-				getItem() {
-					const existingTask = allOutputItemCache.get(mime);
-					if (existingTask) {
-						return existingTask;
+		const allOutputItemCache = new Map</*mime*/ string, Promise<(rendererApi.OutputItem & ExtendedOutputItem) | undefined>>();
+		const allOutputItemList = Object.freeze(
+			allOutputItemData.map(outputItem => {
+				const mime = outputItem.mime;
+				return Object.freeze({
+					mime,
+					getItem() {
+						const existingTask = allOutputItemCache.get(mime);
+						if (existingTask) {
+							return existingTask;
+						}
+
+						const task = outputItemRequests.getOutputItem(id, mime).then(item => {
+							return item ? create(id, item.mime, metadata, item.valueBytes) : undefined;
+						});
+						allOutputItemCache.set(mime, task);
+
+						return task;
 					}
-
-					const task = outputItemRequests.getOutputItem(id, mime).then(item => {
-						return item ? create(id, item.mime, metadata, item.valueBytes) : undefined;
-					});
-					allOutputItemCache.set(mime, task);
-
-					return task;
-				}
-			});
-		}));
+				});
+			})
+		);
 
 		const item = create(id, mime, metadata, valueBytes, appended);
 		allOutputItemCache.set(mime, Promise.resolve(item));
@@ -1114,7 +1113,7 @@ async function webviewPreloads(ctx: PreloadContext) {
 
 	const ttPolicy = window.trustedTypes?.createPolicy('notebookRenderer', {
 		createHTML: value => value, // CodeQL [SM03712] The rendered content is provided by renderer extensions, which are responsible for sanitizing their content themselves. The notebook webview is also sandboxed.
-		createScript: value => value, // CodeQL [SM03712] The rendered content is provided by renderer extensions, which are responsible for sanitizing their content themselves. The notebook webview is also sandboxed.
+		createScript: value => value // CodeQL [SM03712] The rendered content is provided by renderer extensions, which are responsible for sanitizing their content themselves. The notebook webview is also sandboxed.
 	});
 
 	window.addEventListener('wheel', handleWheel);
@@ -1156,19 +1155,26 @@ async function webviewPreloads(ctx: PreloadContext) {
 	class JSHighlighter implements IHighlighter {
 		private _activeHighlightInfo: Map<string, IHighlightInfo>;
 
-		constructor(
-		) {
+		constructor() {
 			this._activeHighlightInfo = new Map();
 		}
 
 		addHighlights(matches: IFindMatch[], ownerID: string): void {
 			for (let i = matches.length - 1; i >= 0; i--) {
 				const match = matches[i];
-				const ret = highlightRange(match.originalRange, true, 'mark', match.isShadow ? {
-					'style': 'background-color: var(--vscode-editor-findMatchHighlightBackground); color: var(--vscode-editor-findMatchHighlightForeground);',
-				} : {
-					'class': 'find-match'
-				});
+				const ret = highlightRange(
+					match.originalRange,
+					true,
+					'mark',
+					match.isShadow
+						? {
+								'style':
+									'background-color: var(--vscode-editor-findMatchHighlightBackground); color: var(--vscode-editor-findMatchHighlightForeground);'
+							}
+						: {
+								'class': 'find-match'
+							}
+				);
 				match.highlightResult = ret;
 			}
 
@@ -1193,7 +1199,11 @@ async function webviewPreloads(ctx: PreloadContext) {
 				return;
 			}
 			const oldMatch = highlightInfo.matches[highlightInfo.currentMatchIndex];
-			oldMatch?.highlightResult?.update('var(--vscode-editor-findMatchHighlightBackground)', oldMatch.isShadow ? undefined : 'find-match', 'var(--vscode-editor-findMatchHighlightForeground)');
+			oldMatch?.highlightResult?.update(
+				'var(--vscode-editor-findMatchHighlightBackground)',
+				oldMatch.isShadow ? undefined : 'find-match',
+				'var(--vscode-editor-findMatchHighlightForeground)'
+			);
 
 			const match = highlightInfo.matches[index];
 			highlightInfo.currentMatchIndex = index;
@@ -1215,7 +1225,11 @@ async function webviewPreloads(ctx: PreloadContext) {
 					console.error(e);
 				}
 
-				match.highlightResult?.update('var(--vscode-editor-findMatchBackground)', match.isShadow ? undefined : 'current-find-match', 'var(--vscode-editor-findMatchForeground)');
+				match.highlightResult?.update(
+					'var(--vscode-editor-findMatchBackground)',
+					match.isShadow ? undefined : 'current-find-match',
+					'var(--vscode-editor-findMatchForeground)'
+				);
 
 				window.document.getSelection()?.removeAllRanges();
 				postNotebookMessage('didFindHighlightCurrent', {
@@ -1231,7 +1245,11 @@ async function webviewPreloads(ctx: PreloadContext) {
 			}
 			const oldMatch = highlightInfo.matches[index];
 			if (oldMatch && oldMatch.highlightResult) {
-				oldMatch.highlightResult.update('var(--vscode-editor-findMatchHighlightBackground)', oldMatch.isShadow ? undefined : 'find-match', 'var(--vscode-editor-findMatchHighlightForeground)');
+				oldMatch.highlightResult.update(
+					'var(--vscode-editor-findMatchHighlightBackground)',
+					oldMatch.isShadow ? undefined : 'find-match',
+					'var(--vscode-editor-findMatchHighlightForeground)'
+				);
 			}
 		}
 
@@ -1268,8 +1286,7 @@ async function webviewPreloads(ctx: PreloadContext) {
 
 			this._currentMatchesHighlight.clear();
 
-			this._activeHighlightInfo.forEach((highlightInfo) => {
-
+			this._activeHighlightInfo.forEach(highlightInfo => {
 				if (updateMatchesHighlight) {
 					for (let i = 0; i < highlightInfo.matches.length; i++) {
 						this._matchesHighlight.add(highlightInfo.matches[i].originalRange);
@@ -1281,18 +1298,14 @@ async function webviewPreloads(ctx: PreloadContext) {
 			});
 		}
 
-		addHighlights(
-			matches: IFindMatch[],
-			ownerID: string
-		) {
-
+		addHighlights(matches: IFindMatch[], ownerID: string) {
 			for (let i = 0; i < matches.length; i++) {
 				this._matchesHighlight.add(matches[i].originalRange);
 			}
 
 			const newEntry: IHighlightInfo = {
 				matches,
-				currentMatchIndex: -1,
+				currentMatchIndex: -1
 			};
 
 			this._activeHighlightInfo.set(ownerID, newEntry);
@@ -1346,7 +1359,7 @@ async function webviewPreloads(ctx: PreloadContext) {
 		}
 	}
 
-	const _highlighter = (CSS.highlights) ? new CSSHighlighter() : new JSHighlighter();
+	const _highlighter = CSS.highlights ? new CSSHighlighter() : new JSHighlighter();
 
 	function extractSelectionLine(selection: Selection): ISearchPreviewInfo {
 		const range = selection.getRangeAt(0);
@@ -1372,7 +1385,7 @@ async function webviewPreloads(ctx: PreloadContext) {
 		// line range for match
 		const lineRange = {
 			start: rangeStart,
-			end: rangeStart + captureLength,
+			end: rangeStart + captureLength
 		};
 
 		// re-add the old range so that the selection is restored
@@ -1425,7 +1438,6 @@ async function webviewPreloads(ctx: PreloadContext) {
 			return offset;
 		}
 
-
 		// count the number of chars before the current dom elem and the start of the dom
 		let prevSibling = currentNode.previousSibling;
 		while (prevSibling) {
@@ -1436,7 +1448,18 @@ async function webviewPreloads(ctx: PreloadContext) {
 		return offset + getSelectionOffsetRelativeTo(parentElement, currentNode.parentNode);
 	}
 
-	const find = (query: string, options: { wholeWord?: boolean; caseSensitive?: boolean; includeMarkup: boolean; includeOutput: boolean; shouldGetSearchPreviewInfo: boolean; ownerID: string; findIds: string[] }) => {
+	const find = (
+		query: string,
+		options: {
+			wholeWord?: boolean;
+			caseSensitive?: boolean;
+			includeMarkup: boolean;
+			includeOutput: boolean;
+			shouldGetSearchPreviewInfo: boolean;
+			ownerID: string;
+			findIds: string[];
+		}
+	) => {
 		let find = true;
 		let matches: IFindMatch[] = [];
 
@@ -1452,12 +1475,27 @@ async function webviewPreloads(ctx: PreloadContext) {
 			document.designMode = 'On';
 
 			while (find && matches.length < 500) {
-				find = (window as unknown as { find: (query: string, caseSensitive: boolean, backwards: boolean, wrapAround: boolean, wholeWord: boolean, searchInFrames: boolean, includeMarkup: boolean) => boolean }).find(query, /* caseSensitive*/ !!options.caseSensitive,
-				/* backwards*/ false,
-				/* wrapAround*/ false,
-				/* wholeWord */ !!options.wholeWord,
-				/* searchInFrames*/ true,
-					false);
+				find = (
+					window as unknown as {
+						find: (
+							query: string,
+							caseSensitive: boolean,
+							backwards: boolean,
+							wrapAround: boolean,
+							wholeWord: boolean,
+							searchInFrames: boolean,
+							includeMarkup: boolean
+						) => boolean;
+					}
+				).find(
+					query,
+					/* caseSensitive*/ !!options.caseSensitive,
+					/* backwards*/ false,
+					/* wrapAround*/ false,
+					/* wholeWord */ !!options.wholeWord,
+					/* searchInFrames*/ true,
+					false
+				);
 
 				if (find) {
 					const selection = window.getSelection();
@@ -1467,10 +1505,14 @@ async function webviewPreloads(ctx: PreloadContext) {
 					}
 
 					// Markdown preview are rendered in a shadow DOM.
-					if (options.includeMarkup && selection.rangeCount > 0 && selection.getRangeAt(0).startContainer.nodeType === 1
-						&& (selection.getRangeAt(0).startContainer as Element).classList.contains('markup')) {
+					if (
+						options.includeMarkup &&
+						selection.rangeCount > 0 &&
+						selection.getRangeAt(0).startContainer.nodeType === 1 &&
+						(selection.getRangeAt(0).startContainer as Element).classList.contains('markup')
+					) {
 						// markdown preview container
-						const preview = (selection.anchorNode?.firstChild as Element);
+						const preview = selection.anchorNode?.firstChild as Element;
 						const root = preview.shadowRoot as ShadowRoot & { getSelection: () => Selection };
 						const shadowSelection = root?.getSelection ? root?.getSelection() : null;
 						// find the match in the shadow dom by checking the selection inside the shadow dom
@@ -1482,17 +1524,21 @@ async function webviewPreloads(ctx: PreloadContext) {
 								container: preview,
 								isShadow: true,
 								originalRange: shadowSelection.getRangeAt(0),
-								searchPreviewInfo: options.shouldGetSearchPreviewInfo ? extractSelectionLine(shadowSelection) : undefined,
+								searchPreviewInfo: options.shouldGetSearchPreviewInfo ? extractSelectionLine(shadowSelection) : undefined
 							});
 						}
 					}
 
 					// Outputs might be rendered inside a shadow DOM.
-					if (options.includeOutput && selection.rangeCount > 0 && selection.getRangeAt(0).startContainer.nodeType === 1
-						&& (selection.getRangeAt(0).startContainer as Element).classList.contains('output_container')) {
+					if (
+						options.includeOutput &&
+						selection.rangeCount > 0 &&
+						selection.getRangeAt(0).startContainer.nodeType === 1 &&
+						(selection.getRangeAt(0).startContainer as Element).classList.contains('output_container')
+					) {
 						// output container
 						const cellId = selection.getRangeAt(0).startContainer.parentElement!.id;
-						const outputNode = (selection.anchorNode?.firstChild as Element);
+						const outputNode = selection.anchorNode?.firstChild as Element;
 						const root = outputNode.shadowRoot as ShadowRoot & { getSelection: () => Selection };
 						const shadowSelection = root?.getSelection ? root?.getSelection() : null;
 						if (shadowSelection && shadowSelection.anchorNode) {
@@ -1503,7 +1549,7 @@ async function webviewPreloads(ctx: PreloadContext) {
 								container: outputNode,
 								isShadow: true,
 								originalRange: shadowSelection.getRangeAt(0),
-								searchPreviewInfo: options.shouldGetSearchPreviewInfo ? extractSelectionLine(shadowSelection) : undefined,
+								searchPreviewInfo: options.shouldGetSearchPreviewInfo ? extractSelectionLine(shadowSelection) : undefined
 							});
 						}
 					}
@@ -1522,9 +1568,8 @@ async function webviewPreloads(ctx: PreloadContext) {
 								container: lastEl.container,
 								isShadow: false,
 								originalRange: selection.getRangeAt(0),
-								searchPreviewInfo: options.shouldGetSearchPreviewInfo ? extractSelectionLine(selection) : undefined,
+								searchPreviewInfo: options.shouldGetSearchPreviewInfo ? extractSelectionLine(selection) : undefined
 							});
-
 						} else {
 							// Traverse up the DOM to find the container
 							for (let node = anchorNode as Element | null; node; node = node.parentElement) {
@@ -1543,7 +1588,7 @@ async function webviewPreloads(ctx: PreloadContext) {
 											container: node,
 											isShadow: false,
 											originalRange: selection.getRangeAt(0),
-											searchPreviewInfo: options.shouldGetSearchPreviewInfo ? extractSelectionLine(selection) : undefined,
+											searchPreviewInfo: options.shouldGetSearchPreviewInfo ? extractSelectionLine(selection) : undefined
 										});
 									}
 									break;
@@ -1554,7 +1599,6 @@ async function webviewPreloads(ctx: PreloadContext) {
 								}
 							}
 						}
-
 					} else {
 						break;
 					}
@@ -1564,8 +1608,7 @@ async function webviewPreloads(ctx: PreloadContext) {
 			console.log(e);
 		}
 
-
-		matches = matches.filter(match => options.findIds.length ? options.findIds.includes(match.cellId) : true);
+		matches = matches.filter(match => (options.findIds.length ? options.findIds.includes(match.cellId) : true));
 		_highlighter.addHighlights(matches, options.ownerID);
 		window.document.getSelection()?.removeAllRanges();
 
@@ -1579,7 +1622,7 @@ async function webviewPreloads(ctx: PreloadContext) {
 				id: match.id,
 				cellId: match.cellId,
 				index,
-				searchPreviewInfo: match.searchPreviewInfo,
+				searchPreviewInfo: match.searchPreviewInfo
 			}))
 		});
 	};
@@ -1589,19 +1632,19 @@ async function webviewPreloads(ctx: PreloadContext) {
 			// copyImage can be called from outside of the webview, which means this function may be running whilst the webview is gaining focus.
 			// Since navigator.clipboard.write requires the document to be focused, we need to wait for focus.
 			// We cannot use a listener, as there is a high chance the focus is gained during the setup of the listener resulting in us missing it.
-			setTimeout(() => { copyOutputImage(outputId, altOutputId, textAlternates, retries - 1); }, 50);
+			setTimeout(() => {
+				copyOutputImage(outputId, altOutputId, textAlternates, retries - 1);
+			}, 50);
 			return;
 		}
 
 		try {
-			const outputElement = window.document.getElementById(outputId)
-				?? window.document.getElementById(altOutputId);
+			const outputElement = window.document.getElementById(outputId) ?? window.document.getElementById(altOutputId);
 
 			let image = outputElement?.querySelector('img');
 
 			if (!image) {
-				const svgImage = outputElement?.querySelector('svg.output-image') ??
-					outputElement?.querySelector('div.svgContainerStyle > svg');
+				const svgImage = outputElement?.querySelector('svg.output-image') ?? outputElement?.querySelector('div.svgContainerStyle > svg');
 
 				if (svgImage) {
 					image = new Image();
@@ -1625,14 +1668,14 @@ async function webviewPreloads(ctx: PreloadContext) {
 
 				// Build clipboard data with both image and text formats
 				const clipboardData: Record<string, any> = {
-					'image/png': new Promise((resolve) => {
+					'image/png': new Promise(resolve => {
 						const canvas = document.createElement('canvas');
 						canvas.width = imageToCopy.naturalWidth;
 						canvas.height = imageToCopy.naturalHeight;
 						const context = canvas.getContext('2d');
 						context!.drawImage(imageToCopy, 0, 0);
 
-						canvas.toBlob((blob) => {
+						canvas.toBlob(blob => {
 							if (blob) {
 								resolve(blob);
 							} else {
@@ -1660,7 +1703,7 @@ async function webviewPreloads(ctx: PreloadContext) {
 	};
 
 	window.addEventListener('message', async rawEvent => {
-		const event = rawEvent as ({ data: webviewMessages.ToWebviewMessage });
+		const event = rawEvent as { data: webviewMessages.ToWebviewMessage };
 
 		switch (event.data.type) {
 			case 'initializeMarkup': {
@@ -1717,19 +1760,18 @@ async function webviewPreloads(ctx: PreloadContext) {
 				}
 				break;
 			}
-			case 'view-scroll':
-				{
-					// const date = new Date();
-					// console.log('----- will scroll ----  ', date.getMinutes() + ':' + date.getSeconds() + ':' + date.getMilliseconds());
+			case 'view-scroll': {
+				// const date = new Date();
+				// console.log('----- will scroll ----  ', date.getMinutes() + ':' + date.getSeconds() + ':' + date.getMilliseconds());
 
-					event.data.widgets.forEach(widget => {
-						outputRunner.enqueue(widget.outputId, () => {
-							viewModel.updateOutputsScroll([widget]);
-						});
+				event.data.widgets.forEach(widget => {
+					outputRunner.enqueue(widget.outputId, () => {
+						viewModel.updateOutputsScroll([widget]);
 					});
-					viewModel.updateMarkupScrolls(event.data.markupCells);
-					break;
-				}
+				});
+				viewModel.updateMarkupScrolls(event.data.markupCells);
+				break;
+			}
 			case 'clear':
 				renderers.clearAll();
 				viewModel.clearAll();
@@ -1878,14 +1920,11 @@ async function webviewPreloads(ctx: PreloadContext) {
 	const renderFallbackErrorName = 'vscode.fallbackToNextRenderer';
 
 	class Renderer {
-
 		private _onMessageEvent = createEmitter();
 		private _loadPromise?: Promise<rendererApi.RendererApi | undefined>;
 		private _api: rendererApi.RendererApi | undefined;
 
-		constructor(
-			public readonly data: webviewMessages.RendererMetadata,
-		) { }
+		constructor(public readonly data: webviewMessages.RendererMetadata) {}
 
 		public receiveMessage(message: unknown) {
 			this._onMessageEvent.fire(message);
@@ -1912,7 +1951,6 @@ async function webviewPreloads(ctx: PreloadContext) {
 				const renderStart = performance.now();
 				await this._api.renderOutputItem(item, element, signal);
 				this.postDebugMessage('Rendered output item', { id: item.id, duration: `${performance.now() - renderStart}ms` });
-
 			} catch (e) {
 				if (signal.aborted) {
 					return;
@@ -1937,7 +1975,7 @@ async function webviewPreloads(ctx: PreloadContext) {
 				setState: newState => vscode.setState({ ...vscode.getState(), [id]: newState }),
 				getState: <T>() => {
 					const state = vscode.getState();
-					return typeof state === 'object' && state ? state[id] as T : undefined;
+					return typeof state === 'object' && state ? (state[id] as T) : undefined;
 				},
 				getRenderer: async (id: string) => {
 					const renderer = renderers.getRenderer(id);
@@ -1950,16 +1988,30 @@ async function webviewPreloads(ctx: PreloadContext) {
 					return renderer.load();
 				},
 				workspace: {
-					get isTrusted() { return isWorkspaceTrusted; }
+					get isTrusted() {
+						return isWorkspaceTrusted;
+					}
 				},
 				settings: {
-					get lineLimit() { return currentRenderOptions.lineLimit; },
-					get outputScrolling() { return currentRenderOptions.outputScrolling; },
-					get outputWordWrap() { return currentRenderOptions.outputWordWrap; },
-					get linkifyFilePaths() { return currentRenderOptions.linkifyFilePaths; },
-					get minimalError() { return currentRenderOptions.minimalError; },
+					get lineLimit() {
+						return currentRenderOptions.lineLimit;
+					},
+					get outputScrolling() {
+						return currentRenderOptions.outputScrolling;
+					},
+					get outputWordWrap() {
+						return currentRenderOptions.outputWordWrap;
+					},
+					get linkifyFilePaths() {
+						return currentRenderOptions.linkifyFilePaths;
+					},
+					get minimalError() {
+						return currentRenderOptions.minimalError;
+					}
 				},
-				get onDidChangeSettings() { return settingChange.event; }
+				get onDidChangeSettings() {
+					return settingChange.event;
+				}
 			};
 
 			if (messaging) {
@@ -1994,30 +2046,31 @@ async function webviewPreloads(ctx: PreloadContext) {
 				this._api = await module.activate(this.createRendererContext());
 				this.postDebugMessage('Activated renderer', { duration: `${performance.now() - importStart}ms` });
 
-				const dependantRenderers = ctx.rendererData
-					.filter(d => d.entrypoint.extends === this.data.id);
+				const dependantRenderers = ctx.rendererData.filter(d => d.entrypoint.extends === this.data.id);
 
 				if (dependantRenderers.length) {
 					this.postDebugMessage('Activating dependant renderers', { dependents: dependantRenderers.map(x => x.id).join(', ') });
 				}
 
 				// Load all renderers that extend this renderer
-				await Promise.all(dependantRenderers.map(async d => {
-					const renderer = renderers.getRenderer(d.id);
-					if (!renderer) {
-						throw new Error(`Could not find extending renderer: ${d.id}`);
-					}
+				await Promise.all(
+					dependantRenderers.map(async d => {
+						const renderer = renderers.getRenderer(d.id);
+						if (!renderer) {
+							throw new Error(`Could not find extending renderer: ${d.id}`);
+						}
 
-					try {
-						return await renderer.load();
-					} catch (e) {
-						// Squash any errors extends errors. They won't prevent the renderer
-						// itself from working, so just log them.
-						console.error(e);
-						this.postDebugMessage('Activating dependant renderer failed', { dependent: d.id, error: e + '' });
-						return undefined;
-					}
-				}));
+						try {
+							return await renderer.load();
+						} catch (e) {
+							// Squash any errors extends errors. They won't prevent the renderer
+							// itself from working, so just log them.
+							console.error(e);
+							this.postDebugMessage('Activating dependant renderer failed', { dependent: d.id, error: e + '' });
+							return undefined;
+						}
+					})
+				);
 
 				return this._api;
 			} catch (e) {
@@ -2034,7 +2087,7 @@ async function webviewPreloads(ctx: PreloadContext) {
 		}
 	}
 
-	const kernelPreloads = new class {
+	const kernelPreloads = new (class {
 		private readonly preloads = new Map<string /* uri */, Promise<unknown>>();
 
 		/**
@@ -2050,10 +2103,7 @@ async function webviewPreloads(ctx: PreloadContext) {
 		 * @param originalUri URI to show in an error message if the preload is invalid.
 		 */
 		public load(uri: string) {
-			const promise = Promise.all([
-				runKernelPreload(uri),
-				this.waitForAllCurrent(),
-			]);
+			const promise = Promise.all([runKernelPreload(uri), this.waitForAllCurrent()]);
 
 			this.preloads.set(uri, promise);
 			return promise;
@@ -2066,9 +2116,9 @@ async function webviewPreloads(ctx: PreloadContext) {
 		public waitForAllCurrent() {
 			return Promise.all([...this.preloads.values()].map(p => p.catch(err => err)));
 		}
-	};
+	})();
 
-	const outputRunner = new class {
+	const outputRunner = new (class {
 		private readonly outputs = new Map<string, { abort: AbortController; queue: Promise<unknown> }>();
 
 		/**
@@ -2096,10 +2146,13 @@ async function webviewPreloads(ctx: PreloadContext) {
 
 		public enqueueIdle(outputId: string, action: (cancelSignal: AbortSignal) => unknown) {
 			this.pendingOutputCreationRequest.get(outputId)?.dispose();
-			outputRunner.pendingOutputCreationRequest.set(outputId, runWhenIdle(() => {
-				outputRunner.enqueue(outputId, action);
-				outputRunner.pendingOutputCreationRequest.delete(outputId);
-			}));
+			outputRunner.pendingOutputCreationRequest.set(
+				outputId,
+				runWhenIdle(() => {
+					outputRunner.enqueue(outputId, action);
+					outputRunner.pendingOutputCreationRequest.delete(outputId);
+				})
+			);
 		}
 
 		/**
@@ -2130,9 +2183,9 @@ async function webviewPreloads(ctx: PreloadContext) {
 				this.outputs.delete(outputId);
 			}
 		}
-	};
+	})();
 
-	const renderers = new class {
+	const renderers = new (class {
 		private readonly _renderers = new Map</* id */ string, Renderer>();
 
 		constructor() {
@@ -2202,7 +2255,10 @@ async function webviewPreloads(ctx: PreloadContext) {
 		public async render(item: ExtendedOutputItem, preferredRendererId: string | undefined, element: HTMLElement, signal: AbortSignal): Promise<void> {
 			const primaryRenderer = this.findRenderer(preferredRendererId, item);
 			if (!primaryRenderer) {
-				const errorMessage = (window.document.documentElement.style.getPropertyValue('--notebook-cell-renderer-not-found-error') || '').replace('$0', () => item.mime);
+				const errorMessage = (window.document.documentElement.style.getPropertyValue('--notebook-cell-renderer-not-found-error') || '').replace(
+					'$0',
+					() => item.mime
+				);
 				this.showRenderError(item, element, errorMessage);
 				return;
 			}
@@ -2234,7 +2290,10 @@ async function webviewPreloads(ctx: PreloadContext) {
 			}
 
 			// All renderers have failed and there is nothing left to fallback to
-			const errorMessage = (window.document.documentElement.style.getPropertyValue('--notebook-cell-renderer-fallbacks-exhausted') || '').replace('$0', () => item.mime);
+			const errorMessage = (window.document.documentElement.style.getPropertyValue('--notebook-cell-renderer-fallbacks-exhausted') || '').replace(
+				'$0',
+				() => item.mime
+			);
 			this.showRenderError(item, element, errorMessage);
 		}
 
@@ -2259,11 +2318,11 @@ async function webviewPreloads(ctx: PreloadContext) {
 			let renderer: Renderer | undefined;
 
 			if (typeof preferredRendererId === 'string') {
-				renderer = Array.from(this._renderers.values())
-					.find((renderer) => renderer.data.id === preferredRendererId);
+				renderer = Array.from(this._renderers.values()).find(renderer => renderer.data.id === preferredRendererId);
 			} else {
-				const renderers = Array.from(this._renderers.values())
-					.filter((renderer) => renderer.data.mimeTypes.includes(info.mime) && !renderer.data.entrypoint.extends);
+				const renderers = Array.from(this._renderers.values()).filter(
+					renderer => renderer.data.mimeTypes.includes(info.mime) && !renderer.data.entrypoint.extends
+				);
 
 				if (renderers.length) {
 					// De-prioritize built-in renderers
@@ -2292,10 +2351,9 @@ async function webviewPreloads(ctx: PreloadContext) {
 			element.innerText = '';
 			element.appendChild(errorContainer);
 		}
-	}();
+	})();
 
-	const viewModel = new class ViewModel {
-
+	const viewModel = new (class ViewModel {
 		private readonly _markupCells = new Map<string, MarkupCell>();
 		private readonly _outputCells = new Map<string, OutputCell>();
 
@@ -2398,7 +2456,12 @@ async function webviewPreloads(ctx: PreloadContext) {
 
 		public async renderOutputCell(data: webviewMessages.ICreationRequestMessage, signal: AbortSignal): Promise<void> {
 			const preloadErrors = await Promise.all<undefined | Error>(
-				data.requiredPreloads.map(p => kernelPreloads.waitFor(p.uri).then(() => undefined, err => err))
+				data.requiredPreloads.map(p =>
+					kernelPreloads.waitFor(p.uri).then(
+						() => undefined,
+						err => err
+					)
+				)
 			);
 			if (signal.aborted) {
 				return;
@@ -2455,7 +2518,7 @@ async function webviewPreloads(ctx: PreloadContext) {
 				cell?.updateScroll(request);
 			}
 		}
-	}();
+	})();
 
 	class MarkdownCodeBlock {
 		private static pendingCodeBlocksToHighlight = new Map<string, HTMLElement>();
@@ -2492,7 +2555,6 @@ async function webviewPreloads(ctx: PreloadContext) {
 	}
 
 	class MarkupCell {
-
 		public readonly ready: Promise<void>;
 
 		public readonly id: string;
@@ -2545,10 +2607,12 @@ async function webviewPreloads(ctx: PreloadContext) {
 					return new Blob([this.data() as Uint8Array<ArrayBuffer>], { type: this.mime });
 				},
 
-				_allOutputItems: [{
-					mime,
-					getItem: async () => this.outputItem,
-				}]
+				_allOutputItems: [
+					{
+						mime,
+						getItem: async () => this.outputItem
+					}
+				]
 			});
 
 			const root = window.document.getElementById('container')!;
@@ -2568,12 +2632,15 @@ async function webviewPreloads(ctx: PreloadContext) {
 
 			this.addEventListeners();
 
-			this.updateContentAndRender(this._content.value, this._content.metadata).then(() => {
-				if (!this._isDisposed) {
-					resizeObserver.observe(this.element, this.id, false, this.id);
-				}
-				resolve();
-			}, () => reject());
+			this.updateContentAndRender(this._content.value, this._content.metadata).then(
+				() => {
+					if (!this._isDisposed) {
+						resizeObserver.observe(this.element, this.id, false, this.id);
+					}
+					resolve();
+				},
+				() => reject()
+			);
 		}
 
 		public dispose() {
@@ -2593,7 +2660,7 @@ async function webviewPreloads(ctx: PreloadContext) {
 					altKey: e.altKey,
 					ctrlKey: e.ctrlKey,
 					metaKey: e.metaKey,
-					shiftKey: e.shiftKey,
+					shiftKey: e.shiftKey
 				});
 			});
 
@@ -2601,7 +2668,7 @@ async function webviewPreloads(ctx: PreloadContext) {
 				postNotebookMessage<webviewMessages.IContextMenuMarkupCellMessage>('contextMenuMarkupCell', {
 					cellId: this.id,
 					clientX: e.clientX,
-					clientY: e.clientY,
+					clientY: e.clientY
 				});
 			});
 
@@ -2641,7 +2708,7 @@ async function webviewPreloads(ctx: PreloadContext) {
 				}
 			}
 
-			const root = (this.element.shadowRoot ?? this.element);
+			const root = this.element.shadowRoot ?? this.element;
 			const html = [];
 			for (const child of root.children) {
 				switch (child.tagName) {
@@ -2762,7 +2829,7 @@ async function webviewPreloads(ctx: PreloadContext) {
 			await outputElement.render(data.content, data.rendererId, preloadErrors, signal);
 
 			// don't hide until after this step so that the height is right
-			outputElement/** outputNode */.element.style.visibility = data.initiallyHidden ? 'hidden' : '';
+			outputElement /** outputNode */.element.style.visibility = data.initiallyHidden ? 'hidden' : '';
 
 			if (!!data.executionId && !!data.rendererId) {
 				let outputSize: number | undefined = undefined;
@@ -2833,7 +2900,6 @@ async function webviewPreloads(ctx: PreloadContext) {
 	}
 
 	class OutputContainer {
-
 		public readonly element: HTMLElement;
 
 		private _outputNode?: OutputElement;
@@ -2842,9 +2908,7 @@ async function webviewPreloads(ctx: PreloadContext) {
 			return this._outputNode;
 		}
 
-		constructor(
-			private readonly outputId: string,
-		) {
+		constructor(private readonly outputId: string) {
 			this.element = document.createElement('div');
 			this.element.classList.add('output_container');
 			this.element.setAttribute('data-vscode-context', JSON.stringify({ 'preventDefaultContextMenuItems': true }));
@@ -2897,10 +2961,7 @@ async function webviewPreloads(ctx: PreloadContext) {
 		kernelPreloads.load(preload.entrypoint);
 	}
 
-	function postNotebookMessage<T extends webviewMessages.FromWebviewMessage>(
-		type: T['type'],
-		properties: Omit<T, '__vscode_notebook_message' | 'type'>
-	) {
+	function postNotebookMessage<T extends webviewMessages.FromWebviewMessage>(type: T['type'], properties: Omit<T, '__vscode_notebook_message' | 'type'>) {
 		vscode.postMessage({
 			__vscode_notebook_message: true,
 			type,
@@ -2946,20 +3007,20 @@ async function webviewPreloads(ctx: PreloadContext) {
 				}
 
 				const outputData: NotebookCellOutputTransferData = {
-					outputId: this.outputId,
+					outputId: this.outputId
 				};
 
 				e.dataTransfer.setData('notebook-cell-output', JSON.stringify(outputData));
 			});
 
 			// Add alt key handlers
-			window.addEventListener('keydown', (e) => {
+			window.addEventListener('keydown', e => {
 				if (e.altKey) {
 					this.element.draggable = true;
 				}
 			});
 
-			window.addEventListener('keyup', (e) => {
+			window.addEventListener('keyup', e => {
 				if (!e.altKey) {
 					this.element.draggable = this.isImageOutput;
 				}
@@ -2976,24 +3037,35 @@ async function webviewPreloads(ctx: PreloadContext) {
 			this.renderTaskAbort = undefined;
 		}
 
-		public async render(content: webviewMessages.ICreationContent, preferredRendererId: string | undefined, preloadErrors: ReadonlyArray<Error | undefined>, signal?: AbortSignal) {
+		public async render(
+			content: webviewMessages.ICreationContent,
+			preferredRendererId: string | undefined,
+			preloadErrors: ReadonlyArray<Error | undefined>,
+			signal?: AbortSignal
+		) {
 			this.renderTaskAbort?.abort();
 			this.renderTaskAbort = undefined;
 
 			this._content = { preferredRendererId, preloadErrors };
 			if (content.type === 0 /* RenderOutputType.Html */) {
 				const trustedHtml = ttPolicy?.createHTML(content.htmlContent) ?? content.htmlContent;
-				this.element.innerHTML = trustedHtml as string;  // CodeQL [SM03712] The content comes from renderer extensions, not from direct user input.
+				this.element.innerHTML = trustedHtml as string; // CodeQL [SM03712] The content comes from renderer extensions, not from direct user input.
 			} else if (preloadErrors.some(e => e instanceof Error)) {
 				const errors = preloadErrors.filter((e): e is Error => e instanceof Error);
 				showRenderError(`Error loading preloads`, this.element, errors);
 			} else {
-
 				const imageMimeTypes = ['image/png', 'image/jpeg', 'image/svg'];
 				this.isImageOutput = imageMimeTypes.includes(content.output.mime);
 				this.element.draggable = this.isImageOutput;
 
-				const item = createOutputItem(this.outputId, content.output.mime, content.metadata, content.output.valueBytes, content.allOutputs, content.output.appended);
+				const item = createOutputItem(
+					this.outputId,
+					content.output.mime,
+					content.metadata,
+					content.output.valueBytes,
+					content.allOutputs,
+					content.output.appended
+				);
 
 				const controller = new AbortController();
 				this.renderTaskAbort = controller;
@@ -3038,7 +3110,7 @@ async function webviewPreloads(ctx: PreloadContext) {
 				// we have a zero-height output DOM node
 				dimensionUpdater.updateHeight(this.outputId, 0, {
 					isOutput: true,
-					init: true,
+					init: true
 				});
 			}
 
@@ -3059,8 +3131,7 @@ async function webviewPreloads(ctx: PreloadContext) {
 		}
 	}
 
-	const markupCellDragManager = new class MarkupCellDragManager {
-
+	const markupCellDragManager = new (class MarkupCellDragManager {
 		private currentDrag: { cellId: string; clientY: number } | undefined;
 
 		// Transparent overlay that prevents elements from inside the webview from eating
@@ -3086,7 +3157,7 @@ async function webviewPreloads(ctx: PreloadContext) {
 					cellId: drag.cellId,
 					ctrlKey: e.ctrlKey,
 					altKey: e.altKey,
-					dragOffsetY: e.clientY,
+					dragOffsetY: e.clientY
 				});
 			});
 		}
@@ -3119,7 +3190,7 @@ async function webviewPreloads(ctx: PreloadContext) {
 
 			postNotebookMessage<webviewMessages.ICellDragStartMessage>('cell-drag-start', {
 				cellId: cellId,
-				dragOffsetY: e.clientY,
+				dragOffsetY: e.clientY
 			});
 
 			// Continuously send updates while dragging instead of relying on `updateDrag`.
@@ -3131,7 +3202,7 @@ async function webviewPreloads(ctx: PreloadContext) {
 
 				postNotebookMessage<webviewMessages.ICellDragMessage>('cell-drag', {
 					cellId: cellId,
-					dragOffsetY: this.currentDrag.clientY,
+					dragOffsetY: this.currentDrag.clientY
 				});
 				window.requestAnimationFrame(trySendDragUpdate);
 			};
@@ -3160,10 +3231,18 @@ async function webviewPreloads(ctx: PreloadContext) {
 
 			(e.target as HTMLElement).style.zIndex = '';
 		}
-	}();
+	})();
 }
 
-export function preloadsScriptStr(styleValues: PreloadStyles, options: PreloadOptions, renderOptions: RenderOptions, renderers: readonly webviewMessages.RendererMetadata[], preloads: readonly webviewMessages.StaticPreloadMetadata[], isWorkspaceTrusted: boolean, nonce: string) {
+export function preloadsScriptStr(
+	styleValues: PreloadStyles,
+	options: PreloadOptions,
+	renderOptions: RenderOptions,
+	renderers: readonly webviewMessages.RendererMetadata[],
+	preloads: readonly webviewMessages.StaticPreloadMetadata[],
+	isWorkspaceTrusted: boolean,
+	nonce: string
+) {
 	const ctx: PreloadContext = {
 		style: styleValues,
 		options,
@@ -3171,7 +3250,7 @@ export function preloadsScriptStr(styleValues: PreloadStyles, options: PreloadOp
 		rendererData: renderers,
 		staticPreloadsData: preloads,
 		isWorkspaceTrusted,
-		nonce,
+		nonce
 	};
 	// TS will try compiling `import()` in webviewPreloads, so use a helper function instead
 	// of using `import(...)` directly

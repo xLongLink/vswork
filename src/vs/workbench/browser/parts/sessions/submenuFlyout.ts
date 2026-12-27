@@ -43,7 +43,6 @@ export interface ISubmenuFlyoutOptions {
  * the preferred one has no room.
  */
 export class SubmenuFlyout extends Disposable {
-
 	private static readonly SHOW_DELAY = 250;
 	private static readonly HIDE_DELAY = 300;
 
@@ -62,7 +61,7 @@ export class SubmenuFlyout extends Disposable {
 
 	constructor(
 		private readonly options: ISubmenuFlyoutOptions,
-		@IContextViewService private readonly contextViewService: IContextViewService,
+		@IContextViewService private readonly contextViewService: IContextViewService
 	) {
 		super();
 
@@ -70,25 +69,31 @@ export class SubmenuFlyout extends Disposable {
 		anchor.setAttribute('aria-haspopup', 'menu');
 		anchor.setAttribute('aria-expanded', 'false');
 
-		this._register(addDisposableListener(anchor, EventType.MOUSE_ENTER, () => {
-			this.hideScheduler.cancel();
-			if (!this.isOpen) {
-				this.showScheduler.schedule();
-			}
-		}));
-		this._register(addDisposableListener(anchor, EventType.MOUSE_LEAVE, () => {
-			this.showScheduler.cancel();
-			if (this.isOpen) {
-				this.hideScheduler.schedule();
-			}
-		}));
-		this._register(addDisposableListener(anchor, EventType.KEY_DOWN, e => {
-			const event = new StandardKeyboardEvent(e);
-			if (options.openKeys.some(key => event.equals(key))) {
-				EventHelper.stop(e, true);
-				this.show(true);
-			}
-		}));
+		this._register(
+			addDisposableListener(anchor, EventType.MOUSE_ENTER, () => {
+				this.hideScheduler.cancel();
+				if (!this.isOpen) {
+					this.showScheduler.schedule();
+				}
+			})
+		);
+		this._register(
+			addDisposableListener(anchor, EventType.MOUSE_LEAVE, () => {
+				this.showScheduler.cancel();
+				if (this.isOpen) {
+					this.hideScheduler.schedule();
+				}
+			})
+		);
+		this._register(
+			addDisposableListener(anchor, EventType.KEY_DOWN, e => {
+				const event = new StandardKeyboardEvent(e);
+				if (options.openKeys.some(key => event.equals(key))) {
+					EventHelper.stop(e, true);
+					this.show(true);
+				}
+			})
+		);
 	}
 
 	/** Opens the flyout, or moves focus into it when it is already open and `focus` is set. */
@@ -118,39 +123,52 @@ export class SubmenuFlyout extends Disposable {
 				const disposables = new DisposableStore();
 				disposables.add(actionRunner.onWillRun(() => this.flyout.clear()));
 
-				const menu = this.menu = disposables.add(new Menu(container, actions, {
-					actionRunner,
-					getKeyBinding: action => this.options.lookupKeybinding(action.id),
-					context: this.options.getActionsContext?.(),
-					getGroupTitle: getMenuActionGroupTitle,
-				}, defaultMenuStyles));
-				disposables.add(toDisposable(() => this.menu = undefined));
+				const menu = (this.menu = disposables.add(
+					new Menu(
+						container,
+						actions,
+						{
+							actionRunner,
+							getKeyBinding: action => this.options.lookupKeybinding(action.id),
+							context: this.options.getActionsContext?.(),
+							getGroupTitle: getMenuActionGroupTitle
+						},
+						defaultMenuStyles
+					)
+				));
+				disposables.add(toDisposable(() => (this.menu = undefined)));
 
-				disposables.add(menu.onDidCancel(() => {
-					returnFocusToAnchor = true;
-					this.flyout.clear();
-				}));
-				disposables.add(menu.onDidBlur(() => this.flyout.clear()));
-				disposables.add(addDisposableListener(container, EventType.KEY_DOWN, e => {
-					const event = new StandardKeyboardEvent(e);
-					if (closeKeys.some(key => event.equals(key))) {
-						EventHelper.stop(e, true);
+				disposables.add(
+					menu.onDidCancel(() => {
 						returnFocusToAnchor = true;
 						this.flyout.clear();
-					}
-				}));
+					})
+				);
+				disposables.add(menu.onDidBlur(() => this.flyout.clear()));
+				disposables.add(
+					addDisposableListener(container, EventType.KEY_DOWN, e => {
+						const event = new StandardKeyboardEvent(e);
+						if (closeKeys.some(key => event.equals(key))) {
+							EventHelper.stop(e, true);
+							returnFocusToAnchor = true;
+							this.flyout.clear();
+						}
+					})
+				);
 
 				disposables.add(addDisposableListener(container, EventType.MOUSE_ENTER, () => this.hideScheduler.cancel()));
 				disposables.add(addDisposableListener(container, EventType.MOUSE_LEAVE, () => this.hideScheduler.schedule()));
 
 				const targetWindow = getWindow(container);
 				disposables.add(addDisposableListener(targetWindow, EventType.BLUR, () => this.flyout.clear()));
-				disposables.add(addDisposableListener(targetWindow, EventType.MOUSE_DOWN, e => {
-					const target = e.target;
-					if (!isHTMLElement(target) || (!isAncestor(target, container) && !isAncestor(target, anchor))) {
-						this.flyout.clear();
-					}
-				}));
+				disposables.add(
+					addDisposableListener(targetWindow, EventType.MOUSE_DOWN, e => {
+						const target = e.target;
+						if (!isHTMLElement(target) || (!isAncestor(target, container) && !isAncestor(target, anchor))) {
+							this.flyout.clear();
+						}
+					})
+				);
 
 				return disposables;
 			},
@@ -168,7 +186,7 @@ export class SubmenuFlyout extends Disposable {
 				} else if (flyoutContainer && isAncestor(getActiveElement(), flyoutContainer) && isHTMLElement(focusToReturn) && focusToReturn.isConnected) {
 					focusToReturn.focus();
 				}
-			},
+			}
 		});
 		this.flyout.value = toDisposable(() => view.close());
 		anchor.setAttribute('aria-expanded', 'true');

@@ -14,18 +14,18 @@ export class NativeMcpDiscoveryHelperService implements INativeMcpDiscoveryHelpe
 
 	constructor(
 		private readonly environment: IProcessEnvironment = process.env,
-		private readonly resolveShellEnvironment?: () => Promise<IProcessEnvironment>,
-	) { }
+		private readonly resolveShellEnvironment?: () => Promise<IProcessEnvironment>
+	) {}
 
 	async load(): Promise<INativeMcpDiscoveryData> {
 		// Match the desktop Agent Host's shell overlay without changing other applications' discovery roots.
-		const copilotEnvironment = this.resolveShellEnvironment ? { ...this.environment, ...await this.resolveShellEnvironment() } : this.environment;
+		const copilotEnvironment = this.resolveShellEnvironment ? { ...this.environment, ...(await this.resolveShellEnvironment()) } : this.environment;
 		return {
 			platform,
 			homedir: URI.file(homedir()),
 			copilotHome: URI.file(getCopilotHomePath(homedir(), copilotEnvironment)),
 			winAppData: this.uriFromEnvVariable('APPDATA'),
-			xdgHome: this.uriFromEnvVariable('XDG_CONFIG_HOME'),
+			xdgHome: this.uriFromEnvVariable('XDG_CONFIG_HOME')
 		};
 	}
 

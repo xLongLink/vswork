@@ -8,8 +8,7 @@ import { Code } from './code';
 import { PlaywrightDriver } from './playwrightDriver';
 
 export class Profiler {
-	constructor(private readonly code: Code) {
-	}
+	constructor(private readonly code: Code) {}
 
 	async checkObjectLeaks(classNames: string | string[], fn: () => Promise<void>): Promise<void> {
 		await this.code.driver.startCDP();
@@ -109,8 +108,6 @@ export function generateUuid(): string {
 	return result;
 }
 
-
-
 /*---------------------------------------------------------------------------------------------
  *  The MIT License (MIT)
  *  Copyright (c) 2023-present, Simon Siefke
@@ -124,11 +121,11 @@ const getInstances = async (driver: PlaywrightDriver, classNames: string[]): Pro
 	const prototypeDescriptor = await driver.evaluate({
 		expression: 'Object.prototype',
 		returnByValue: false,
-		objectGroup,
+		objectGroup
 	});
 	const objects = await driver.queryObjects({
 		prototypeObjectId: prototypeDescriptor.result.objectId!,
-		objectGroup,
+		objectGroup
 	});
 	const fnResult1 = await driver.callFunctionOn({
 		functionDeclaration: `function(){
@@ -204,7 +201,7 @@ const getInstances = async (driver: PlaywrightDriver, classNames: string[]): Pro
 }`,
 		objectId: objects.objects.objectId,
 		returnByValue: true,
-		objectGroup,
+		objectGroup
 	});
 
 	const returnObject = fnResult1.result.value;

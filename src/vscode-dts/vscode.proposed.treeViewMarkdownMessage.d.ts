@@ -4,7 +4,6 @@
  *--------------------------------------------------------------------------------------------*/
 
 declare module 'vscode' {
-
 	export interface TreeView2<T> extends Disposable {
 		readonly onDidExpandElement: Event<TreeViewExpansionEvent<T>>;
 		readonly onDidCollapseElement: Event<TreeViewExpansionEvent<T>>;

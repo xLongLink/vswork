@@ -26,45 +26,49 @@ suite('ChildProcessMonitor', () => {
 		}
 	}
 
-	test('cancels the pending input refresh on disposal', () => withMonitor((monitor, clock) => {
-		monitor.handleInput();
-		const beforeDispose = clock.countTimers();
+	test('cancels the pending input refresh on disposal', () =>
+		withMonitor((monitor, clock) => {
+			monitor.handleInput();
+			const beforeDispose = clock.countTimers();
 
-		monitor.dispose();
+			monitor.dispose();
 
-		assert.deepStrictEqual({ beforeDispose, afterDispose: clock.countTimers() }, { beforeDispose: 1, afterDispose: 0 });
-	}));
+			assert.deepStrictEqual({ beforeDispose, afterDispose: clock.countTimers() }, { beforeDispose: 1, afterDispose: 0 });
+		}));
 
-	test('cancels both pending output refreshes on disposal', () => withMonitor((monitor, clock) => {
-		monitor.handleOutput();
-		monitor.handleOutput();
-		const beforeDispose = clock.countTimers();
+	test('cancels both pending output refreshes on disposal', () =>
+		withMonitor((monitor, clock) => {
+			monitor.handleOutput();
+			monitor.handleOutput();
+			const beforeDispose = clock.countTimers();
 
-		monitor.dispose();
+			monitor.dispose();
 
-		assert.deepStrictEqual({ beforeDispose, afterDispose: clock.countTimers() }, { beforeDispose: 2, afterDispose: 0 });
-	}));
+			assert.deepStrictEqual({ beforeDispose, afterDispose: clock.countTimers() }, { beforeDispose: 2, afterDispose: 0 });
+		}));
 
-	test('does not schedule refreshes after disposal', () => withMonitor((monitor, clock) => {
-		monitor.dispose();
+	test('does not schedule refreshes after disposal', () =>
+		withMonitor((monitor, clock) => {
+			monitor.dispose();
 
-		monitor.handleInput();
-		monitor.handleOutput();
-		monitor.handleOutput();
-
-		assert.strictEqual(clock.countTimers(), 0);
-	}));
-
-	test('coalesces repeated input and output until disposal', () => withMonitor((monitor, clock) => {
-		for (let i = 0; i < 17; i++) {
 			monitor.handleInput();
 			monitor.handleOutput();
-		}
-		const beforeDispose = clock.countTimers();
+			monitor.handleOutput();
 
-		monitor.dispose();
-		clock.tick(7000);
+			assert.strictEqual(clock.countTimers(), 0);
+		}));
 
-		assert.deepStrictEqual({ beforeDispose, afterDispose: clock.countTimers() }, { beforeDispose: 2, afterDispose: 0 });
-	}));
+	test('coalesces repeated input and output until disposal', () =>
+		withMonitor((monitor, clock) => {
+			for (let i = 0; i < 17; i++) {
+				monitor.handleInput();
+				monitor.handleOutput();
+			}
+			const beforeDispose = clock.countTimers();
+
+			monitor.dispose();
+			clock.tick(7000);
+
+			assert.deepStrictEqual({ beforeDispose, afterDispose: clock.countTimers() }, { beforeDispose: 2, afterDispose: 0 });
+		}));
 });

@@ -53,7 +53,10 @@ export interface ISessionsPartContentRegistry {
 	 * Registers a kind of content. Throws when a kind with the same id is registered. Disposing the result
 	 * unregisters the kind; parts that already show it keep their content.
 	 */
-	register<Services extends BrandedService[]>(descriptor: { readonly id: string; readonly ctor: new (host: ISessionsPartContentHost, ...services: Services) => ISessionsPartContent }): IDisposable;
+	register<Services extends BrandedService[]>(descriptor: {
+		readonly id: string;
+		readonly ctor: new (host: ISessionsPartContentHost, ...services: Services) => ISessionsPartContent;
+	}): IDisposable;
 	get(id: string): ISessionsPartContentDescriptor | undefined;
 }
 
@@ -61,15 +64,20 @@ export interface ISessionsPartContentRegistry {
  * The kinds of content the Sessions part can show. Defining it registers nothing: windows register their kinds from
  * their own registration modules.
  */
-export const SessionsPartContentRegistry: ISessionsPartContentRegistry = new class implements ISessionsPartContentRegistry {
-
+export const SessionsPartContentRegistry: ISessionsPartContentRegistry = new (class implements ISessionsPartContentRegistry {
 	private readonly descriptors = new Map<string, ISessionsPartContentDescriptor>();
 
-	register<Services extends BrandedService[]>(descriptor: { readonly id: string; readonly ctor: new (host: ISessionsPartContentHost, ...services: Services) => ISessionsPartContent }): IDisposable {
+	register<Services extends BrandedService[]>(descriptor: {
+		readonly id: string;
+		readonly ctor: new (host: ISessionsPartContentHost, ...services: Services) => ISessionsPartContent;
+	}): IDisposable {
 		if (this.descriptors.has(descriptor.id)) {
 			throw new Error(`Sessions part content '${descriptor.id}' is already registered`);
 		}
-		const registered: ISessionsPartContentDescriptor = { id: descriptor.id, ctor: descriptor.ctor as IConstructorSignature<ISessionsPartContent, [ISessionsPartContentHost]> };
+		const registered: ISessionsPartContentDescriptor = {
+			id: descriptor.id,
+			ctor: descriptor.ctor as IConstructorSignature<ISessionsPartContent, [ISessionsPartContentHost]>
+		};
 		this.descriptors.set(descriptor.id, registered);
 		return toDisposable(() => {
 			if (this.descriptors.get(descriptor.id) === registered) {
@@ -81,4 +89,4 @@ export const SessionsPartContentRegistry: ISessionsPartContentRegistry = new cla
 	get(id: string): ISessionsPartContentDescriptor | undefined {
 		return this.descriptors.get(id);
 	}
-};
+})();

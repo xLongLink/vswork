@@ -14,13 +14,14 @@ type DirWatcherEntry = {
 	readonly disposables: readonly IDisposable[];
 };
 
-
 export class FileWatcherManager {
-
-	readonly #fileWatchers = new Map<number, {
-		readonly watcher: vscode.FileSystemWatcher;
-		readonly dirWatchers: DirWatcherEntry[];
-	}>();
+	readonly #fileWatchers = new Map<
+		number,
+		{
+			readonly watcher: vscode.FileSystemWatcher;
+			readonly dirWatchers: DirWatcherEntry[];
+		}
+	>();
 
 	readonly #dirWatchers = new ResourceMap<{
 		readonly watcher: vscode.FileSystemWatcher;
@@ -37,9 +38,15 @@ export class FileWatcherManager {
 		const parentDirWatchers: DirWatcherEntry[] = [];
 		this.#fileWatchers.set(id, { watcher, dirWatchers: parentDirWatchers });
 
-		if (listeners.create) { watcher.onDidCreate(listeners.create); }
-		if (listeners.change) { watcher.onDidChange(listeners.change); }
-		if (listeners.delete) { watcher.onDidDelete(listeners.delete); }
+		if (listeners.create) {
+			watcher.onDidCreate(listeners.create);
+		}
+		if (listeners.change) {
+			watcher.onDidChange(listeners.change);
+		}
+		if (listeners.delete) {
+			watcher.onDidDelete(listeners.delete);
+		}
 
 		if (watchParentDirs && uri.scheme !== Schemes.untitled) {
 			// We need to watch the parent directories too for when these are deleted / created
@@ -56,17 +63,19 @@ export class FileWatcherManager {
 				parentDirWatcher.refCount++;
 
 				if (listeners.create) {
-					disposables.push(parentDirWatcher.watcher.onDidCreate(async () => {
-						// Just because the parent dir was created doesn't mean our file was created
-						try {
-							const stat = await vscode.workspace.fs.stat(uri);
-							if (stat.type === vscode.FileType.File) {
-								listeners.create!();
+					disposables.push(
+						parentDirWatcher.watcher.onDidCreate(async () => {
+							// Just because the parent dir was created doesn't mean our file was created
+							try {
+								const stat = await vscode.workspace.fs.stat(uri);
+								if (stat.type === vscode.FileType.File) {
+									listeners.create!();
+								}
+							} catch {
+								// Noop
 							}
-						} catch {
-							// Noop
-						}
-					}));
+						})
+					);
 				}
 
 				if (listeners.delete) {

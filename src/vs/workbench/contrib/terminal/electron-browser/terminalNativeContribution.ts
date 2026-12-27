@@ -16,7 +16,6 @@ import { IWorkbenchContribution } from '../../../common/contributions.js';
 import { disposableWindowInterval, getActiveWindow } from '../../../../base/browser/dom.js';
 
 export class TerminalNativeContribution extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.terminalNative';
 
 	declare _serviceBrand: undefined;
@@ -29,7 +28,9 @@ export class TerminalNativeContribution extends Disposable implements IWorkbench
 	) {
 		super();
 
-		ipcRenderer.on('vscode:openFiles', (_: unknown, ...args: unknown[]) => { this._onOpenFileRequest(args[0] as INativeOpenFileRequest); });
+		ipcRenderer.on('vscode:openFiles', (_: unknown, ...args: unknown[]) => {
+			this._onOpenFileRequest(args[0] as INativeOpenFileRequest);
+		});
 		this._register(nativeHostService.onDidResumeOS(() => this._onOsResume()));
 
 		this._terminalService.setNativeDelegate({
@@ -65,18 +66,22 @@ export class TerminalNativeContribution extends Disposable implements IWorkbench
 		// Complete when wait marker file is deleted
 		return new Promise<void>(resolve => {
 			let running = false;
-			const interval = disposableWindowInterval(getActiveWindow(), async () => {
-				if (!running) {
-					running = true;
-					const exists = await this._fileService.exists(path);
-					running = false;
+			const interval = disposableWindowInterval(
+				getActiveWindow(),
+				async () => {
+					if (!running) {
+						running = true;
+						const exists = await this._fileService.exists(path);
+						running = false;
 
-					if (!exists) {
-						interval.dispose();
-						resolve(undefined);
+						if (!exists) {
+							interval.dispose();
+							resolve(undefined);
+						}
 					}
-				}
-			}, 1000);
+				},
+				1000
+			);
 		});
 	}
 }

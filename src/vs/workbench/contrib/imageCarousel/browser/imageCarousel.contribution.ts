@@ -35,14 +35,8 @@ import { IWorkspaceContextService } from '../../../../platform/workspace/common/
 // --- Editor Pane Registration ---
 
 Registry.as<IEditorPaneRegistry>(EditorExtensions.EditorPane).registerEditorPane(
-	EditorPaneDescriptor.create(
-		ImageCarouselEditor,
-		ImageCarouselEditor.ID,
-		localize('imageCarouselEditor', "Images Preview")
-	),
-	[
-		new SyncDescriptor(ImageCarouselEditorInput)
-	]
+	EditorPaneDescriptor.create(ImageCarouselEditor, ImageCarouselEditor.ID, localize('imageCarouselEditor', 'Images Preview')),
+	[new SyncDescriptor(ImageCarouselEditorInput)]
 );
 
 // --- Serializer ---
@@ -61,8 +55,7 @@ class ImageCarouselEditorInputSerializer implements IEditorSerializer {
 	}
 }
 
-Registry.as<IEditorFactoryRegistry>(EditorExtensions.EditorFactory)
-	.registerEditorSerializer(ImageCarouselEditorInput.ID, ImageCarouselEditorInputSerializer);
+Registry.as<IEditorFactoryRegistry>(EditorExtensions.EditorFactory).registerEditorSerializer(ImageCarouselEditorInput.ID, ImageCarouselEditorInputSerializer);
 
 // --- Actions ---
 
@@ -70,7 +63,7 @@ class OpenImageInCarouselAction extends Action2 {
 	constructor() {
 		super({
 			id: OPEN_IMAGE_CAROUSEL_COMMAND_ID,
-			title: localize2('openImageInCarousel', "Open in Images Preview"),
+			title: localize2('openImageInCarousel', 'Open in Images Preview'),
 			f1: false
 		});
 	}
@@ -98,14 +91,14 @@ class CancelImageMarkUpAction extends Action2 {
 		super({
 			// Not a `workbench.` command, which modal editors would block.
 			id: 'imageCarousel.cancelMarkUp',
-			title: localize2('imageCarousel.cancelMarkUp', "Cancel Marking Up Image"),
+			title: localize2('imageCarousel.cancelMarkUp', 'Cancel Marking Up Image'),
 			precondition: ImageCarouselMarkingUpContext,
 			keybinding: {
 				primary: KeyCode.Escape,
 				// Above every Escape keybinding of `workbench.action.closeModalEditor`.
 				weight: KeybindingWeight.WorkbenchContrib + 20,
-				when: ImageCarouselMarkingUpContext,
-			},
+				when: ImageCarouselMarkingUpContext
+			}
 		});
 	}
 
@@ -148,7 +141,7 @@ function createImageEntries(uris: URI[]): ICarouselImage[] {
 		id: generateUuid(),
 		name: basename(uri),
 		mimeType: getMediaMime(uri.path) ?? 'image/png',
-		uri,
+		uri
 	}));
 }
 
@@ -156,20 +149,19 @@ class OpenImagesInCarouselFromExplorerAction extends Action2 {
 	constructor() {
 		super({
 			id: 'workbench.action.openImagesInCarousel',
-			title: localize2('openImagesInCarousel', "Open in Images Preview"),
+			title: localize2('openImagesInCarousel', 'Open in Images Preview'),
 			f1: false,
-			menu: [{
-				id: MenuId.ExplorerContext,
-				group: 'navigation',
-				order: 25,
-				when: ContextKeyExpr.and(
-					ContextKeyExpr.has('config.imageCarousel.explorerContextMenu.enabled'),
-					ContextKeyExpr.or(
-						ExplorerFolderContext,
-						ContextKeyExpr.regex(ResourceContextKey.Extension.key, MEDIA_EXTENSION_REGEX),
-					),
-				),
-			}],
+			menu: [
+				{
+					id: MenuId.ExplorerContext,
+					group: 'navigation',
+					order: 25,
+					when: ContextKeyExpr.and(
+						ContextKeyExpr.has('config.imageCarousel.explorerContextMenu.enabled'),
+						ContextKeyExpr.or(ExplorerFolderContext, ContextKeyExpr.regex(ResourceContextKey.Extension.key, MEDIA_EXTENSION_REGEX))
+					)
+				}
+			]
 		});
 	}
 
@@ -238,12 +230,12 @@ class OpenImagesInCarouselFromExplorerAction extends Action2 {
 				}
 			}
 		} catch {
-			notificationService.error(localize('folderReadError', "Could not read folder contents."));
+			notificationService.error(localize('folderReadError', 'Could not read folder contents.'));
 			return;
 		}
 
 		if (imageUris.length === 0) {
-			notificationService.info(localize('noImagesFound', "No images found in this folder."));
+			notificationService.info(localize('noImagesFound', 'No images found in this folder.'));
 			return;
 		}
 
@@ -259,11 +251,13 @@ class OpenImagesInCarouselFromExplorerAction extends Action2 {
 
 		const collection: IImageCarouselCollection = {
 			id: generateUuid(),
-			title: localize('imageCarousel.explorerTitle', "Images Preview"),
-			sections: [{
-				title: '',
-				images,
-			}],
+			title: localize('imageCarousel.explorerTitle', 'Images Preview'),
+			sections: [
+				{
+					title: '',
+					images
+				}
+			]
 		};
 
 		const input = new ImageCarouselEditorInput(collection, startIndex);

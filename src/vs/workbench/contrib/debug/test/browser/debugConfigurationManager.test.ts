@@ -11,7 +11,12 @@ import { DisposableStore } from '../../../../../base/common/lifecycle.js';
 import { OperatingSystem, OS } from '../../../../../base/common/platform.js';
 import { URI } from '../../../../../base/common/uri.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { ConfigurationTarget, ConfigurationTargetToString, IConfigurationOverrides, IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
+import {
+	ConfigurationTarget,
+	ConfigurationTargetToString,
+	IConfigurationOverrides,
+	IConfigurationService
+} from '../../../../../platform/configuration/common/configuration.js';
 import { TestConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
 import { IRemoteAgentEnvironment } from '../../../../../platform/remote/common/remoteAgentEnvironment.js';
 import { IWorkspaceContextService } from '../../../../../platform/workspace/common/workspace.js';
@@ -76,61 +81,77 @@ suite('debugConfigurationManager', () => {
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('resolves configuration based on type', async () => {
-		disposables.add(_debugConfigurationManager.registerDebugConfigurationProvider({
-			type: configurationProviderType,
-			resolveDebugConfiguration: (folderUri, config, token) => {
-				assert.strictEqual(config.type, configurationProviderType);
-				return Promise.resolve({
-					...config,
-					configurationResolved: true
-				});
-			},
-			triggerKind: DebugConfigurationProviderTriggerKind.Initial
-		}));
+		disposables.add(
+			_debugConfigurationManager.registerDebugConfigurationProvider({
+				type: configurationProviderType,
+				resolveDebugConfiguration: (folderUri, config, token) => {
+					assert.strictEqual(config.type, configurationProviderType);
+					return Promise.resolve({
+						...config,
+						configurationResolved: true
+					});
+				},
+				triggerKind: DebugConfigurationProviderTriggerKind.Initial
+			})
+		);
 
 		const initialConfig: IConfig = {
 			type: configurationProviderType,
 			request: 'launch',
-			name: 'configName',
+			name: 'configName'
 		};
 
-		const resultConfig = await _debugConfigurationManager.resolveConfigurationByProviders(undefined, configurationProviderType, initialConfig, CancellationToken.None);
+		const resultConfig = await _debugConfigurationManager.resolveConfigurationByProviders(
+			undefined,
+			configurationProviderType,
+			initialConfig,
+			CancellationToken.None
+		);
 		// eslint-disable-next-line local/code-no-any-casts
 		assert.strictEqual((resultConfig as any).configurationResolved, true, 'Configuration should be updated by test provider');
 	});
 
 	test('resolves configuration from second provider if type changes', async () => {
 		const secondProviderType = 'second-provider';
-		disposables.add(_debugConfigurationManager.registerDebugConfigurationProvider({
-			type: configurationProviderType,
-			resolveDebugConfiguration: (folderUri, config, token) => {
-				assert.strictEqual(config.type, configurationProviderType);
-				return Promise.resolve({
-					...config,
-					type: secondProviderType
-				});
-			},
-			triggerKind: DebugConfigurationProviderTriggerKind.Initial
-		}));
-		disposables.add(_debugConfigurationManager.registerDebugConfigurationProvider({
-			type: secondProviderType,
-			resolveDebugConfiguration: (folderUri, config, token) => {
-				assert.strictEqual(config.type, secondProviderType);
-				return Promise.resolve({
-					...config,
-					configurationResolved: true
-				});
-			},
-			triggerKind: DebugConfigurationProviderTriggerKind.Initial
-		}));
+		disposables.add(
+			_debugConfigurationManager.registerDebugConfigurationProvider({
+				type: configurationProviderType,
+				resolveDebugConfiguration: (folderUri, config, token) => {
+					assert.strictEqual(config.type, configurationProviderType);
+					return Promise.resolve({
+						...config,
+						type: secondProviderType
+					});
+				},
+				triggerKind: DebugConfigurationProviderTriggerKind.Initial
+			})
+		);
+		disposables.add(
+			_debugConfigurationManager.registerDebugConfigurationProvider({
+				type: secondProviderType,
+				resolveDebugConfiguration: (folderUri, config, token) => {
+					assert.strictEqual(config.type, secondProviderType);
+					return Promise.resolve({
+						...config,
+						configurationResolved: true
+					});
+				},
+				triggerKind: DebugConfigurationProviderTriggerKind.Initial
+			})
+		);
 
 		const initialConfig: IConfig = {
 			type: configurationProviderType,
 			request: 'launch',
-			name: 'configName',
+			name: 'configName'
 		};
 
-		const resultConfig = await _debugConfigurationManager.resolveConfigurationByProviders(undefined, configurationProviderType, initialConfig, CancellationToken.None);
+		const resultConfig = await _debugConfigurationManager.resolveConfigurationByProviders(
+			undefined,
+			configurationProviderType,
+			initialConfig,
+			CancellationToken.None
+		);
 		assert.strictEqual(resultConfig!.type, secondProviderType);
 		// eslint-disable-next-line local/code-no-any-casts
 		assert.strictEqual((resultConfig as any).configurationResolved, true, 'Configuration should be updated by test provider');
@@ -182,22 +203,25 @@ suite('debugConfigurationManager', () => {
 			await Event.toPromise(_debugConfigurationManager.onDidSelectConfiguration);
 		}
 
-		assert.deepStrictEqual(_debugConfigurationManager.getAllConfigurations().map(({ name }) => name), ['visible']);
+		assert.deepStrictEqual(
+			_debugConfigurationManager.getAllConfigurations().map(({ name }) => name),
+			['visible']
+		);
 	});
 
 	test('ignores null entries in launch configurations', () => {
 		configurationService.setUserConfiguration('launch', {
 			version: '0.2.0',
-			configurations: [
-				{ type: 'node', request: 'launch', name: 'valid' },
-				null
-			]
+			configurations: [{ type: 'node', request: 'launch', name: 'valid' }, null]
 		});
 
 		disposables.delete(_debugConfigurationManager);
 		_debugConfigurationManager = createConfigurationManager();
 
-		assert.deepStrictEqual(_debugConfigurationManager.getAllConfigurations().map(({ name }) => name), ['valid']);
+		assert.deepStrictEqual(
+			_debugConfigurationManager.getAllConfigurations().map(({ name }) => name),
+			['valid']
+		);
 	});
 
 	suite('configuration selection', () => {
@@ -249,22 +273,32 @@ suite('debugConfigurationManager', () => {
 				test(`keeps the ${scope} configuration selected after a ${ConfigurationTargetToString(source)} launch change`, async () => {
 					const launch = getLaunch();
 					await _debugConfigurationManager.selectConfiguration(launch, name);
-					const changedKey = source === ConfigurationTarget.USER ? 'launch' : source === ConfigurationTarget.WORKSPACE ? 'workspaceLaunch' : 'folderLaunch';
+					const changedKey =
+						source === ConfigurationTarget.USER ? 'launch' : source === ConfigurationTarget.WORKSPACE ? 'workspaceLaunch' : 'folderLaunch';
 					const updated = configurationService.getValue<{ configurations: (IConfig & { program?: string })[] }>(changedKey)!;
 					updated.configurations[0].program = 'updated.js';
 					await configurationService.setUserConfiguration(changedKey, updated);
 
 					fireLaunchChange(source);
 
-					assert.deepStrictEqual({
-						uri: _debugConfigurationManager.selectedConfiguration.launch?.uri.toString(),
-						name: _debugConfigurationManager.selectedConfiguration.name,
-						config: await _debugConfigurationManager.selectedConfiguration.getConfig()
-					}, {
-						uri: launch.uri.toString(),
-						name,
-						config: { name, type: 'node', request: 'launch', program: changedKey === key ? 'updated.js' : `${scope}.js`, __configurationTarget: target }
-					});
+					assert.deepStrictEqual(
+						{
+							uri: _debugConfigurationManager.selectedConfiguration.launch?.uri.toString(),
+							name: _debugConfigurationManager.selectedConfiguration.name,
+							config: await _debugConfigurationManager.selectedConfiguration.getConfig()
+						},
+						{
+							uri: launch.uri.toString(),
+							name,
+							config: {
+								name,
+								type: 'node',
+								request: 'launch',
+								program: changedKey === key ? 'updated.js' : `${scope}.js`,
+								__configurationTarget: target
+							}
+						}
+					);
 				});
 			}
 
@@ -274,10 +308,13 @@ suite('debugConfigurationManager', () => {
 				disposables.delete(_debugConfigurationManager);
 				_debugConfigurationManager = createConfigurationManager();
 
-				assert.deepStrictEqual({
-					uri: _debugConfigurationManager.selectedConfiguration.launch?.uri.toString(),
-					name: _debugConfigurationManager.selectedConfiguration.name
-				}, { uri: launch.uri.toString(), name });
+				assert.deepStrictEqual(
+					{
+						uri: _debugConfigurationManager.selectedConfiguration.launch?.uri.toString(),
+						name: _debugConfigurationManager.selectedConfiguration.name
+					},
+					{ uri: launch.uri.toString(), name }
+				);
 			});
 
 			test(`falls back to the folder when the selected ${scope} launch becomes empty`, async () => {
@@ -286,10 +323,13 @@ suite('debugConfigurationManager', () => {
 
 				fireLaunchChange(target);
 
-				assert.deepStrictEqual({
-					workspace: _debugConfigurationManager.selectedConfiguration.launch?.workspace?.uri.toString(),
-					name: _debugConfigurationManager.selectedConfiguration.name
-				}, { workspace: folderUri.toString(), name: 'A' });
+				assert.deepStrictEqual(
+					{
+						workspace: _debugConfigurationManager.selectedConfiguration.launch?.workspace?.uri.toString(),
+						name: _debugConfigurationManager.selectedConfiguration.name
+					},
+					{ workspace: folderUri.toString(), name: 'A' }
+				);
 			});
 		}
 	});

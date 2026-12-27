@@ -16,7 +16,6 @@ import { TestContextService, TestFileService, TestStorageService } from '../../.
 import { BrowserWorkspacesService } from '../../browser/workspacesService.js';
 
 suite('BrowserWorkspacesService', () => {
-
 	const ds = ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('recents track the primary location while at an alternate location', async () => {
@@ -26,14 +25,16 @@ suite('BrowserWorkspacesService', () => {
 
 		const fileService = ds.add(new TestFileService());
 		const uriIdentityService = ds.add(new UriIdentityService(fileService));
-		const service = ds.add(new BrowserWorkspacesService(
-			ds.add(new TestStorageService()),
-			new TestContextService(new Workspace('id', [folder], false, null, () => false, undefined, primary)),
-			new NullLogService(),
-			fileService,
-			{ remoteAuthority: undefined } as IWorkbenchEnvironmentService,
-			uriIdentityService,
-		));
+		const service = ds.add(
+			new BrowserWorkspacesService(
+				ds.add(new TestStorageService()),
+				new TestContextService(new Workspace('id', [folder], false, null, () => false, undefined, primary)),
+				new NullLogService(),
+				fileService,
+				{ remoteAuthority: undefined } as IWorkbenchEnvironmentService,
+				uriIdentityService
+			)
+		);
 
 		await timeout(0);
 		const recents = (await service.getRecentlyOpened()).workspaces.filter(isRecentFolder).map(recent => recent.folderUri.toString());

@@ -4,7 +4,16 @@
  *--------------------------------------------------------------------------------------------*/
 
 import * as assert from 'assert';
-import { parse, parseFrontMatter, parseCommaSeparatedList, YamlNode, YamlScalarNode, YamlMapNode, YamlSequenceNode, YamlParseError } from '../../common/yaml.js';
+import {
+	parse,
+	parseFrontMatter,
+	parseCommaSeparatedList,
+	YamlNode,
+	YamlScalarNode,
+	YamlMapNode,
+	YamlSequenceNode,
+	YamlParseError
+} from '../../common/yaml.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from './utils.js';
 
 // Helper to parse and assert no errors
@@ -16,7 +25,11 @@ function parseOk(input: string): YamlNode | undefined {
 }
 
 // Helper to assert a scalar node and verify its offsets match the raw value in the input
-function assertScalar(input: string, node: YamlNode | undefined, expected: { value: string; format?: 'single' | 'double' | 'none' | 'literal' | 'folded' }): void {
+function assertScalar(
+	input: string,
+	node: YamlNode | undefined,
+	expected: { value: string; format?: 'single' | 'double' | 'none' | 'literal' | 'folded' }
+): void {
 	assert.ok(node, 'Expected a node but got undefined');
 	assert.strictEqual(node.type, 'scalar');
 	const scalar = node as YamlScalarNode;
@@ -51,7 +64,6 @@ function assertSequence(node: YamlNode | undefined, expectedItemCount: number): 
 }
 
 suite('YAML Parser', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	suite('Empty input', () => {
@@ -76,68 +88,42 @@ suite('YAML Parser', () => {
 		});
 
 		test('literal block scalar format', () => {
-			const input = [
-				'text: |',
-				'  line one',
-				'  line two',
-			].join('\n');
+			const input = ['text: |', '  line one', '  line two'].join('\n');
 			const node = parseOk(input);
 			const map = assertMap(node, 1);
 			assertScalar(input, map.properties[0].value, { value: 'line one\nline two\n', format: 'literal' });
 		});
 
 		test('folded block scalar format', () => {
-			const input = [
-				'text: >',
-				'  line one',
-				'  line two',
-			].join('\n');
+			const input = ['text: >', '  line one', '  line two'].join('\n');
 			const node = parseOk(input);
 			const map = assertMap(node, 1);
 			assertScalar(input, map.properties[0].value, { value: 'line one line two\n', format: 'folded' });
 		});
 
 		test('literal block scalar strip chomping (|-)', () => {
-			const input = [
-				'text: |-',
-				'  line one',
-				'  line two',
-			].join('\n');
+			const input = ['text: |-', '  line one', '  line two'].join('\n');
 			const node = parseOk(input);
 			const map = assertMap(node, 1);
 			assertScalar(input, map.properties[0].value, { value: 'line one\nline two', format: 'literal' });
 		});
 
 		test('literal block scalar keep chomping (|+)', () => {
-			const input = [
-				'text: |+',
-				'  line one',
-				'  line two',
-				'',
-			].join('\n');
+			const input = ['text: |+', '  line one', '  line two', ''].join('\n');
 			const node = parseOk(input);
 			const map = assertMap(node, 1);
 			assertScalar(input, map.properties[0].value, { value: 'line one\nline two\n', format: 'literal' });
 		});
 
 		test('folded block scalar strip chomping (>-)', () => {
-			const input = [
-				'text: >-',
-				'  line one',
-				'  line two',
-			].join('\n');
+			const input = ['text: >-', '  line one', '  line two'].join('\n');
 			const node = parseOk(input);
 			const map = assertMap(node, 1);
 			assertScalar(input, map.properties[0].value, { value: 'line one line two', format: 'folded' });
 		});
 
 		test('folded block scalar keep chomping (>+)', () => {
-			const input = [
-				'text: >+',
-				'  line one',
-				'  line two',
-				'',
-			].join('\n');
+			const input = ['text: >+', '  line one', '  line two', ''].join('\n');
 			const node = parseOk(input);
 			const map = assertMap(node, 1);
 			assertScalar(input, map.properties[0].value, { value: 'line one line two\n', format: 'folded' });
@@ -184,10 +170,7 @@ suite('YAML Parser', () => {
 		});
 
 		test('multiple key-value pairs', () => {
-			const input = [
-				'name: John Doe',
-				'age: 30',
-			].join('\n');
+			const input = ['name: John Doe', 'age: 30'].join('\n');
 			const node = parseOk(input);
 			const map = assertMap(node, 2);
 			assert.strictEqual(map.properties[0].key.value, 'name');
@@ -205,7 +188,7 @@ suite('YAML Parser', () => {
 				'  age: 50',
 				'  address:',
 				'    street: 123 Main St',
-				'    city: Example City',
+				'    city: Example City'
 			].join('\n');
 			const node = parseOk(input);
 			const map = assertMap(node, 3);
@@ -220,10 +203,7 @@ suite('YAML Parser', () => {
 		});
 
 		test('mapping with quoted keys and values', () => {
-			const input = [
-				'"name": \'John Doe\'',
-				'\'age\': "30"',
-			].join('\n');
+			const input = ['"name": \'John Doe\'', '\'age\': "30"'].join('\n');
 			const node = parseOk(input);
 			const map = assertMap(node, 2);
 			assert.strictEqual(map.properties[0].key.format, 'double');
@@ -240,11 +220,7 @@ suite('YAML Parser', () => {
 
 	suite('Block sequences', () => {
 		test('simple sequence', () => {
-			const input = [
-				'- Apple',
-				'- Banana',
-				'- Cherry',
-			].join('\n');
+			const input = ['- Apple', '- Banana', '- Cherry'].join('\n');
 			const node = parseOk(input);
 			const seq = assertSequence(node, 3);
 			assertScalar(input, seq.items[0], { value: 'Apple' });
@@ -254,16 +230,7 @@ suite('YAML Parser', () => {
 
 		// Spec Example 2.4. Sequence of Mappings (229Q)
 		test('spec 2.4 - sequence of mappings (229Q)', () => {
-			const input = [
-				'-',
-				'  name: Mark McGwire',
-				'  hr:   65',
-				'  avg:  0.278',
-				'-',
-				'  name: Sammy Sosa',
-				'  hr:   63',
-				'  avg:  0.288',
-			].join('\n');
+			const input = ['-', '  name: Mark McGwire', '  hr:   65', '  avg:  0.278', '-', '  name: Sammy Sosa', '  hr:   63', '  avg:  0.288'].join('\n');
 			const node = parseOk(input);
 			const seq = assertSequence(node, 2);
 
@@ -285,16 +252,7 @@ suite('YAML Parser', () => {
 		});
 
 		test('sequence of mappings', () => {
-			const input = [
-				'-',
-				'  name: Mark McGwire',
-				'  hr:   65',
-				'  avg:  0.278',
-				'-',
-				'  name: Sammy Sosa',
-				'  hr:   63',
-				'  avg:  0.288',
-			].join('\n');
+			const input = ['-', '  name: Mark McGwire', '  hr:   65', '  avg:  0.278', '-', '  name: Sammy Sosa', '  hr:   63', '  avg:  0.288'].join('\n');
 			const node = parseOk(input);
 			const seq = assertSequence(node, 2);
 			const first = assertMap(seq.items[0], 3);
@@ -312,7 +270,7 @@ suite('YAML Parser', () => {
 				'national:',
 				'  - New York Mets',
 				'  - Chicago Cubs',
-				'  - Atlanta Braves',
+				'  - Atlanta Braves'
 			].join('\n');
 			const node = parseOk(input);
 			const map = assertMap(node, 2);
@@ -323,12 +281,7 @@ suite('YAML Parser', () => {
 		});
 
 		test('inline mapping after dash', () => {
-			const input = [
-				'- name: Mark McGwire',
-				'  hr: 65',
-				'- name: Sammy Sosa',
-				'  hr: 63',
-			].join('\n');
+			const input = ['- name: Mark McGwire', '  hr: 65', '- name: Sammy Sosa', '  hr: 63'].join('\n');
 			const node = parseOk(input);
 			const seq = assertSequence(node, 2);
 			const first = assertMap(seq.items[0], 2);
@@ -391,7 +344,7 @@ suite('YAML Parser', () => {
 				`  - 'Detroit Tigers'`,
 				'inline object: {hr: 65, avg: 0.278}',
 				`inline array: [ 'Sammy Sosa', 63, 0.288]`,
-				'bool: false',
+				'bool: false'
 			].join('\n');
 			const node = parseOk(input);
 			const map = assertMap(node, 5);
@@ -419,11 +372,7 @@ suite('YAML Parser', () => {
 		});
 
 		test('arrays of inline arrays', () => {
-			const input = [
-				'- [name        , hr, avg  ]',
-				'- [Mark McGwire, 65, 0.278]',
-				'- [Sammy Sosa  , 63, 0.288]',
-			].join('\n');
+			const input = ['- [name        , hr, avg  ]', '- [Mark McGwire, 65, 0.278]', '- [Sammy Sosa  , 63, 0.288]'].join('\n');
 			const node = parseOk(input);
 			const seq = assertSequence(node, 3);
 
@@ -439,10 +388,7 @@ suite('YAML Parser', () => {
 
 	suite('Comments', () => {
 		test('comment-only lines are ignored', () => {
-			const input = [
-				'# This is a comment',
-				'name: John',
-			].join('\n');
+			const input = ['# This is a comment', 'name: John'].join('\n');
 			const node = parseOk(input);
 			const map = assertMap(node, 1);
 			assert.strictEqual(map.properties[0].key.value, 'name');
@@ -456,7 +402,7 @@ suite('YAML Parser', () => {
 				'rbi:',
 				'  # 1998 rbi ranking',
 				'  - Sammy Sosa',
-				'  - Ken Griffey#part of the value, not a comment',
+				'  - Ken Griffey#part of the value, not a comment'
 			].join('\n');
 			const node = parseOk(input);
 			const map = assertMap(node, 2);
@@ -473,10 +419,7 @@ suite('YAML Parser', () => {
 	suite('Error handling', () => {
 		test('missing value emits error and creates empty scalar', () => {
 			const errors: YamlParseError[] = [];
-			const input = [
-				'name:',
-				'age: 30',
-			].join('\n');
+			const input = ['name:', 'age: 30'].join('\n');
 			const node = parse(input, errors);
 			const map = assertMap(node, 2);
 			assertScalar(input, map.properties[0].value, { value: '' });
@@ -485,10 +428,7 @@ suite('YAML Parser', () => {
 
 		test('duplicate keys emit errors', () => {
 			const errors: YamlParseError[] = [];
-			const input = [
-				'name: John',
-				'name: Jane',
-			].join('\n');
+			const input = ['name: John', 'name: Jane'].join('\n');
 			const node = parse(input, errors);
 			assertMap(node, 2);
 			assert.ok(errors.some(e => e.code === 'duplicate-key'));
@@ -496,10 +436,7 @@ suite('YAML Parser', () => {
 
 		test('duplicate keys allowed with option', () => {
 			const errors: YamlParseError[] = [];
-			const input = [
-				'name: John',
-				'name: Jane',
-			].join('\n');
+			const input = ['name: John', 'name: Jane'].join('\n');
 			const node = parse(input, errors, { allowDuplicateKeys: true });
 			assertMap(node, 2);
 			assert.strictEqual(errors.length, 0);
@@ -507,11 +444,7 @@ suite('YAML Parser', () => {
 
 		test('wrong indentation emits error but still parses', () => {
 			const errors: YamlParseError[] = [];
-			const input = [
-				'parent:',
-				'  child1: a',
-				'    child2: b',
-			].join('\n');
+			const input = ['parent:', '  child1: a', '    child2: b'].join('\n');
 			const node = parse(input, errors);
 			assert.ok(node);
 			// Should have produced an indentation error
@@ -540,10 +473,7 @@ suite('YAML Parser', () => {
 		});
 
 		test('sequence item offsets', () => {
-			const input = [
-				'- a',
-				'- b',
-			].join('\n');
+			const input = ['- a', '- b'].join('\n');
 			const seq = parseOk(input) as YamlSequenceNode;
 			const first = seq.items[0] as YamlScalarNode;
 			assert.strictEqual(first.startOffset, 2);
@@ -553,11 +483,7 @@ suite('YAML Parser', () => {
 
 	suite('Nested sequences', () => {
 		test('block sequence in block sequence (dash-dash)', () => {
-			const input = [
-				'- - s1_i1',
-				'  - s1_i2',
-				'- s2',
-			].join('\n');
+			const input = ['- - s1_i1', '  - s1_i2', '- s2'].join('\n');
 			const outer = assertSequence(parseOk(input), 2);
 			const inner = assertSequence(outer.items[0], 2);
 			assertScalar(input, inner.items[0], { value: 's1_i1' });
@@ -566,12 +492,7 @@ suite('YAML Parser', () => {
 		});
 
 		test('sequence at same indent as parent mapping key', () => {
-			const input = [
-				'one:',
-				'- 2',
-				'- 3',
-				'four: 5',
-			].join('\n');
+			const input = ['one:', '- 2', '- 3', 'four: 5'].join('\n');
 			const map = assertMap(parseOk(input), 2);
 			assertScalar(input, map.properties[0].key, { value: 'one' });
 			const seq = assertSequence(map.properties[0].value, 2);
@@ -582,12 +503,7 @@ suite('YAML Parser', () => {
 		});
 
 		test('sequence indented under mapping key', () => {
-			const input = [
-				'foo:',
-				'  - 42',
-				'bar:',
-				'  - 44',
-			].join('\n');
+			const input = ['foo:', '  - 42', 'bar:', '  - 44'].join('\n');
 			const map = assertMap(parseOk(input), 2);
 			const seq1 = assertSequence(map.properties[0].value, 1);
 			assertScalar(input, seq1.items[0], { value: '42' });
@@ -598,87 +514,52 @@ suite('YAML Parser', () => {
 
 	suite('Multiline plain scalars', () => {
 		test('multiline scalar in mapping value', () => {
-			const input = [
-				'a: b',
-				' c',
-			].join('\n');
+			const input = ['a: b', ' c'].join('\n');
 			const map = assertMap(parseOk(input), 1);
 			assertScalar(input, map.properties[0].value, { value: 'b c' });
 		});
 
 		test('multiline scalar with multiple continuation lines', () => {
-			const input = [
-				'plain:',
-				'  This unquoted scalar',
-				'  spans many lines.',
-			].join('\n');
+			const input = ['plain:', '  This unquoted scalar', '  spans many lines.'].join('\n');
 			const map = assertMap(parseOk(input), 1);
 			assertScalar(input, map.properties[0].value, { value: 'This unquoted scalar spans many lines.' });
 		});
 
 		test('multiline scalar at top level', () => {
-			const input = [
-				'a',
-				'b',
-				'  c',
-				'd',
-			].join('\n');
+			const input = ['a', 'b', '  c', 'd'].join('\n');
 			const result = parseOk(input);
 			assertScalar(input, result, { value: 'a b c d' });
 		});
 
 		test('multiline scalar with empty line preserves newline', () => {
-			const input = [
-				'a: val1',
-				' val2',
-				'',
-				' val3',
-			].join('\n');
+			const input = ['a: val1', ' val2', '', ' val3'].join('\n');
 			const map = assertMap(parseOk(input), 1);
 			// Empty line between val2 and val3 becomes \n
 			assertScalar(input, map.properties[0].value, { value: 'val1 val2\nval3' });
 		});
 
 		test('multiline scalar stops at same indent as mapping', () => {
-			const input = [
-				'a: b',
-				' c',
-				'd: e',
-			].join('\n');
+			const input = ['a: b', ' c', 'd: e'].join('\n');
 			const map = assertMap(parseOk(input), 2);
 			assertScalar(input, map.properties[0].value, { value: 'b c' });
 			assertScalar(input, map.properties[1].value, { value: 'e' });
 		});
 
 		test('multiline scalar value on next line', () => {
-			const input = [
-				'a:',
-				'  b',
-				'  c',
-			].join('\n');
+			const input = ['a:', '  b', '  c'].join('\n');
 			const map = assertMap(parseOk(input), 1);
 			assertScalar(input, map.properties[0].value, { value: 'b c' });
 		});
 
 		test('multiline scalar stops at comment', () => {
-			const input = [
-				'value1',
-				'# a comment',
-				'value2',
-			].join('\n');
+			const input = ['value1', '# a comment', 'value2'].join('\n');
 			// Comment terminates the scalar continuation, so value2 is not part of value1
 			const result = parseOk(input);
 			assertScalar(input, result, { value: 'value1' });
 		});
 
 		test('multiline scalar with multiple mappings', () => {
-			const input = [
-				'a: b',
-				' c',
-				'd:',
-				' e',
-				'  f',
-			].join('\n');
+			const input = ['a: b', ' c', 'd:', ' e', '  f'].join('\n');
 			const map = assertMap(parseOk(input), 2);
 			assertScalar(input, map.properties[0].value, { value: 'b c' });
 			assertScalar(input, map.properties[1].value, { value: 'e f' });
@@ -721,13 +602,7 @@ suite('YAML Parser', () => {
 		});
 
 		test('multiple --- document separators: only first document is parsed', () => {
-			const input = [
-				'---',
-				'key1: value1',
-				'key2: value2',
-				'---',
-				'key3: value3',
-			].join('\n');
+			const input = ['---', 'key1: value1', 'key2: value2', '---', 'key3: value3'].join('\n');
 			const node = parseOk(input);
 			const map = assertMap(node, 2);
 			assertScalar(input, map.properties[0].key, { value: 'key1' });
@@ -738,14 +613,8 @@ suite('YAML Parser', () => {
 	});
 
 	suite('Old test suite', () => {
-
 		test('mapping value on next line', () => {
-			const input = [
-				'name:',
-				'  John Doe',
-				'colors:',
-				'  [ Red, Green, Blue ]',
-			].join('\n');
+			const input = ['name:', '  John Doe', 'colors:', '  [ Red, Green, Blue ]'].join('\n');
 			const node = parseOk(input);
 			const map = assertMap(node, 2);
 			assertScalar(input, map.properties[0].value, { value: 'John Doe' });
@@ -792,10 +661,7 @@ suite('YAML Parser', () => {
 		});
 
 		test('inline array with comment continuation', () => {
-			const input = [
-				'[one # comment about two',
-				',two, three]',
-			].join('\n');
+			const input = ['[one # comment about two', ',two, three]'].join('\n');
 			const node = parseOk(input);
 			const seq = assertSequence(node, 3);
 			assertScalar(input, seq.items[0], { value: 'one' });
@@ -804,11 +670,7 @@ suite('YAML Parser', () => {
 		});
 
 		test('multi-line flow sequence', () => {
-			const input = [
-				'[',
-				'    geen, ',
-				'    yello, red]',
-			].join('\n');
+			const input = ['[', '    geen, ', '    yello, red]'].join('\n');
 			const node = parseOk(input);
 			const seq = assertSequence(node, 3);
 			assertScalar(input, seq.items[0], { value: 'geen' });
@@ -817,12 +679,7 @@ suite('YAML Parser', () => {
 		});
 
 		test('nested block sequences (dash on next line)', () => {
-			const input = [
-				'-',
-				'  - Apple',
-				'  - Banana',
-				'  - Cherry',
-			].join('\n');
+			const input = ['-', '  - Apple', '  - Banana', '  - Cherry'].join('\n');
 			const node = parseOk(input);
 			const outer = assertSequence(node, 1);
 			const inner = assertSequence(outer.items[0], 3);
@@ -832,11 +689,7 @@ suite('YAML Parser', () => {
 		});
 
 		test('nested flow sequences', () => {
-			const input = [
-				'[',
-				'  [ee], [ff, gg]',
-				']',
-			].join('\n');
+			const input = ['[', '  [ee], [ff, gg]', ']'].join('\n');
 			const node = parseOk(input);
 			const outer = assertSequence(node, 2);
 			const first = assertSequence(outer.items[0], 1);
@@ -847,11 +700,7 @@ suite('YAML Parser', () => {
 		});
 
 		test('mapping with sequence containing a mapping', () => {
-			const input = [
-				'items:',
-				'- name: John',
-				'  age: 30',
-			].join('\n');
+			const input = ['items:', '- name: John', '  age: 30'].join('\n');
 			const node = parseOk(input);
 			const map = assertMap(node, 1);
 			assertScalar(input, map.properties[0].key, { value: 'items' });
@@ -862,13 +711,7 @@ suite('YAML Parser', () => {
 		});
 
 		test('sequence of mappings with varying styles', () => {
-			const input = [
-				'-',
-				'  name: one',
-				'- name: two',
-				'-',
-				'  name: three',
-			].join('\n');
+			const input = ['-', '  name: one', '- name: two', '-', '  name: three'].join('\n');
 			const node = parseOk(input);
 			const seq = assertSequence(node, 3);
 			const first = assertMap(seq.items[0], 1);
@@ -887,7 +730,7 @@ suite('YAML Parser', () => {
 				'    in_stock: true',
 				'  - name: Mouse',
 				'    price: 25.50',
-				'    in_stock: false',
+				'    in_stock: false'
 			].join('\n');
 			const node = parseOk(input);
 			const map = assertMap(node, 1);
@@ -929,11 +772,7 @@ suite('YAML Parser', () => {
 		});
 
 		test('full-line and inline comments', () => {
-			const input = [
-				'# This is a comment',
-				'name: John Doe  # inline comment',
-				'age: 30',
-			].join('\n');
+			const input = ['# This is a comment', 'name: John Doe  # inline comment', 'age: 30'].join('\n');
 			const node = parseOk(input);
 			const map = assertMap(node, 2);
 			assertScalar(input, map.properties[0].key, { value: 'name' });
@@ -944,10 +783,7 @@ suite('YAML Parser', () => {
 
 		test('unexpected indentation with recovery', () => {
 			const errors: YamlParseError[] = [];
-			const input = [
-				'key: 1',
-				'    stray: value',
-			].join('\n');
+			const input = ['key: 1', '    stray: value'].join('\n');
 			const node = parse(input, errors);
 			const map = assertMap(node, 2);
 			assertScalar(input, map.properties[0].key, { value: 'key' });
@@ -959,10 +795,7 @@ suite('YAML Parser', () => {
 		});
 
 		test('empty value followed by non-empty', () => {
-			const input = [
-				'empty:',
-				'array: []',
-			].join('\n');
+			const input = ['empty:', 'array: []'].join('\n');
 			const errors: YamlParseError[] = [];
 			const node = parse(input, errors);
 			const map = assertMap(node, 2);
@@ -974,10 +807,7 @@ suite('YAML Parser', () => {
 		});
 
 		test('nested mapping with empty value', () => {
-			const input = [
-				'parent:',
-				'  child:',
-			].join('\n');
+			const input = ['parent:', '  child:'].join('\n');
 			const errors: YamlParseError[] = [];
 			const node = parse(input, errors);
 			const map = assertMap(node, 1);
@@ -988,11 +818,7 @@ suite('YAML Parser', () => {
 
 		test('multiple keys with empty values', () => {
 			const errors: YamlParseError[] = [];
-			const input = [
-				'key1:',
-				'key2:',
-				'key3:',
-			].join('\n');
+			const input = ['key1:', 'key2:', 'key3:'].join('\n');
 			const node = parse(input, errors);
 			const map = assertMap(node, 3);
 			assertScalar(input, map.properties[0].key, { value: 'key1' });
@@ -1033,13 +859,7 @@ suite('YAML Parser', () => {
 
 		test('unclosed flow sequence with empty lines', () => {
 			const errors: YamlParseError[] = [];
-			const input = [
-				'key: [',
-				'',
-				'',
-				'',
-				'',
-			].join('\n');
+			const input = ['key: [', '', '', '', ''].join('\n');
 			const node = parse(input, errors);
 			const map = assertMap(node, 1);
 			assertScalar(input, map.properties[0].key, { value: 'key' });
@@ -1049,13 +869,7 @@ suite('YAML Parser', () => {
 		});
 
 		test('deeply nested same-named keys', () => {
-			const input = [
-				'a:',
-				'  b:',
-				'    a:',
-				'      b:',
-				'        value: test',
-			].join('\n');
+			const input = ['a:', '  b:', '    a:', '      b:', '        value: test'].join('\n');
 			const node = parseOk(input);
 			const outerA = assertMap(node, 1);
 			assertScalar(input, outerA.properties[0].key, { value: 'a' });
@@ -1106,10 +920,7 @@ suite('YAML Parser', () => {
 		});
 
 		test('comment in unclosed flow sequence', () => {
-			const input = [
-				'mode: agent',
-				'tools: [#r',
-			].join('\n');
+			const input = ['mode: agent', 'tools: [#r'].join('\n');
 			const errors: YamlParseError[] = [];
 			const node = parse(input, errors);
 			const map = assertMap(node, 2);
@@ -1123,10 +934,7 @@ suite('YAML Parser', () => {
 
 		test('duplicate keys emit error', () => {
 			const errors: YamlParseError[] = [];
-			const input = [
-				'key: 1',
-				'key: 2',
-			].join('\n');
+			const input = ['key: 1', 'key: 2'].join('\n');
 			const node = parse(input, errors);
 			const map = assertMap(node, 2);
 			assertScalar(input, map.properties[0].value, { value: '1' });
@@ -1136,10 +944,7 @@ suite('YAML Parser', () => {
 
 		test('duplicate keys allowed via option', () => {
 			const errors: YamlParseError[] = [];
-			const input = [
-				'key: 1',
-				'key: 2',
-			].join('\n');
+			const input = ['key: 1', 'key: 2'].join('\n');
 			const node = parse(input, errors, { allowDuplicateKeys: true });
 			assertMap(node, 2);
 			assert.strictEqual(errors.length, 0);
@@ -1147,7 +952,6 @@ suite('YAML Parser', () => {
 	});
 
 	suite('parseMarkdown', () => {
-
 		test('no frontmatter returns undefined header and full input as body', () => {
 			const input = 'Just some markdown text\nwithout frontmatter.';
 			const result = parseFrontMatter(input);
@@ -1164,14 +968,7 @@ suite('YAML Parser', () => {
 		});
 
 		test('frontmatter with body', () => {
-			const input = [
-				'---',
-				'title: Hello',
-				'author: World',
-				'---',
-				'# Heading',
-				'Body text here.',
-			].join('\n');
+			const input = ['---', 'title: Hello', 'author: World', '---', '# Heading', 'Body text here.'].join('\n');
 			const result = parseFrontMatter(input);
 			assert.ok(result);
 			const map = assertMap(result.header, 2);
@@ -1183,11 +980,7 @@ suite('YAML Parser', () => {
 		});
 
 		test('frontmatter only, no body', () => {
-			const input = [
-				'---',
-				'key: value',
-				'---',
-			].join('\n');
+			const input = ['---', 'key: value', '---'].join('\n');
 			const result = parseFrontMatter(input);
 			assert.ok(result);
 			const map = assertMap(result.header, 1);
@@ -1197,10 +990,7 @@ suite('YAML Parser', () => {
 		});
 
 		test('empty frontmatter strips delimiters', () => {
-			const input = [
-				'---',
-				'---',
-			].join('\n');
+			const input = ['---', '---'].join('\n');
 			const result = parseFrontMatter(input);
 			assert.ok(result);
 			assert.strictEqual(result.header, undefined);
@@ -1208,12 +998,7 @@ suite('YAML Parser', () => {
 		});
 
 		test('comment-only frontmatter strips delimiters and preserves body', () => {
-			const input = [
-				'---',
-				'# note',
-				'---',
-				'Body text here.',
-			].join('\n');
+			const input = ['---', '# note', '---', 'Body text here.'].join('\n');
 			const result = parseFrontMatter(input);
 			assert.ok(result);
 			assert.strictEqual(result.header, undefined);
@@ -1221,13 +1006,7 @@ suite('YAML Parser', () => {
 		});
 
 		test('getStringValue returns the scalar for a known key', () => {
-			const input = [
-				'---',
-				'name: my-agent',
-				'tools: foo, bar',
-				'---',
-				'body content',
-			].join('\n');
+			const input = ['---', 'name: my-agent', 'tools: foo, bar', '---', 'body content'].join('\n');
 			const result = parseFrontMatter(input);
 			assert.ok(result);
 			assert.strictEqual(result.getStringValue('name'), 'my-agent');
@@ -1235,45 +1014,28 @@ suite('YAML Parser', () => {
 		});
 
 		test('getStringArrayValue returns array for a sequence key', () => {
-			const input = [
-				'---',
-				'tags:',
-				'  - foo',
-				'  - bar',
-				'  - baz',
-				'---',
-			].join('\n');
+			const input = ['---', 'tags:', '  - foo', '  - bar', '  - baz', '---'].join('\n');
 			const result = parseFrontMatter(input);
 			assert.ok(result);
 			assert.deepStrictEqual(result.getStringArrayValue('tags'), ['foo', 'bar', 'baz']);
 		});
 
 		test('getStringArrayValue splits comma-separated scalar into array', () => {
-			const input = [
-				'---',
-				'tags: foo, bar, baz',
-				'---',
-			].join('\n');
+			const input = ['---', 'tags: foo, bar, baz', '---'].join('\n');
 			const result = parseFrontMatter(input);
 			assert.ok(result);
 			assert.deepStrictEqual(result.getStringArrayValue('tags'), ['foo', 'bar', 'baz']);
 		});
 
 		test('getStringArrayValue wraps quoted scalars in a single-element array', () => {
-			const input = [
-				'---',
-				'tags: "foo, bar"',
-				'---',
-			].join('\n');
+			const input = ['---', 'tags: "foo, bar"', '---'].join('\n');
 			const result = parseFrontMatter(input);
 			assert.ok(result);
 			assert.deepStrictEqual(result.getStringArrayValue('tags'), ['foo, bar']);
 		});
-
 	});
 
 	suite('parseCommaSeparatedList', () => {
-
 		test('empty string produces empty array', () => {
 			const items = parseCommaSeparatedList('');
 			assert.deepStrictEqual(items, []);
@@ -1288,7 +1050,10 @@ suite('YAML Parser', () => {
 
 		test('multiple unquoted items', () => {
 			const items = parseCommaSeparatedList('foo, bar, baz');
-			assert.deepStrictEqual(items.map(i => i.value), ['foo', 'bar', 'baz']);
+			assert.deepStrictEqual(
+				items.map(i => i.value),
+				['foo', 'bar', 'baz']
+			);
 		});
 
 		test('double-quoted items', () => {

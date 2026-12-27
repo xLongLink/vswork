@@ -27,9 +27,7 @@ import { ThemeIcon } from '../../../../../../base/common/themables.js';
 import { getCompactCodicon } from '../../chatIcons.js';
 import './media/chatCollapsibleContentPart.css';
 
-
 export abstract class ChatCollapsibleContentPart extends Disposable implements IChatContentPart {
-
 	public static readonly userToggleEvent = 'chatCollapsibleUserToggle';
 
 	private _domNode?: HTMLElement;
@@ -66,7 +64,7 @@ export abstract class ChatCollapsibleContentPart extends Disposable implements I
 		private readonly hoverMessage: IMarkdownString | undefined,
 		@IHoverService protected readonly hoverService: IHoverService,
 		@IConfigurationService private readonly _collapsibleConfigurationService: IConfigurationService,
-		@ITelemetryService private readonly telemetryService: ITelemetryService,
+		@ITelemetryService private readonly telemetryService: ITelemetryService
 	) {
 		super();
 		this.ariaLabel = typeof title === 'string' ? title : title.value;
@@ -84,7 +82,7 @@ export abstract class ChatCollapsibleContentPart extends Disposable implements I
 	protected init(): HTMLElement {
 		const buttonElement = $('.chat-used-context-label', undefined);
 		this._domNode = $('.chat-used-context', undefined, buttonElement);
-		const collapseButton = this._collapseButton = this.createCollapseButton(buttonElement);
+		const collapseButton = (this._collapseButton = this.createCollapseButton(buttonElement));
 
 		let animatedContent: HTMLElement | undefined;
 		if (this.shouldPrepareContentAnimation()) {
@@ -105,63 +103,69 @@ export abstract class ChatCollapsibleContentPart extends Disposable implements I
 			this.setExpandable(false);
 		}
 
-		this._register(autorun(r => {
-			const expanded = this._isExpanded.read(r);
-			const overrideIcon = this._overrideIcon.read(r);
-			const showCheckmarks = this._showCheckmarks.read(r);
+		this._register(
+			autorun(r => {
+				const expanded = this._isExpanded.read(r);
+				const overrideIcon = this._overrideIcon.read(r);
+				const showCheckmarks = this._showCheckmarks.read(r);
 
-			if (overrideIcon && collapseButton) {
-				collapseButton.icon = overrideIcon;
-			}
-
-			this._domNode?.classList.toggle('show-checkmarks', showCheckmarks);
-
-			// Update hover chevron direction
-			this._hoverChevron?.classList.toggle('expanded', expanded);
-
-			// Lazy initialization: render content only when expanded for the first time
-			if ((expanded || this.shouldInitEarly()) && !this._contentInitialized) {
-				this._contentInitialized = true;
-				this._contentElement = this.initContent();
-				(animatedContent ?? this._domNode)?.appendChild(this._contentElement);
-				this.contentDidInitialize();
-				if (expanded && animatedContent) {
-					animatedContent.parentElement?.getBoundingClientRect();
+				if (overrideIcon && collapseButton) {
+					collapseButton.icon = overrideIcon;
 				}
-			}
 
-			this._domNode?.classList.toggle('chat-used-context-collapsed', !expanded);
-			if (animatedContent) {
-				animatedContent.inert = !expanded;
-			}
-			if (collapseButton) {
-				this.updateAriaLabel(collapseButton.element, this.ariaLabel, expanded);
-			}
-			this.expansionDidChange(expanded);
-		}));
+				this._domNode?.classList.toggle('show-checkmarks', showCheckmarks);
+
+				// Update hover chevron direction
+				this._hoverChevron?.classList.toggle('expanded', expanded);
+
+				// Lazy initialization: render content only when expanded for the first time
+				if ((expanded || this.shouldInitEarly()) && !this._contentInitialized) {
+					this._contentInitialized = true;
+					this._contentElement = this.initContent();
+					(animatedContent ?? this._domNode)?.appendChild(this._contentElement);
+					this.contentDidInitialize();
+					if (expanded && animatedContent) {
+						animatedContent.parentElement?.getBoundingClientRect();
+					}
+				}
+
+				this._domNode?.classList.toggle('chat-used-context-collapsed', !expanded);
+				if (animatedContent) {
+					animatedContent.inert = !expanded;
+				}
+				if (collapseButton) {
+					this.updateAriaLabel(collapseButton.element, this.ariaLabel, expanded);
+				}
+				this.expansionDidChange(expanded);
+			})
+		);
 
 		return this._domNode;
 	}
 
 	protected createCollapseButton(container: HTMLElement): ButtonWithIcon | undefined {
-		const button = this._register(new ButtonWithIcon(container, {
-			buttonBackground: undefined,
-			buttonBorder: undefined,
-			buttonForeground: undefined,
-			buttonHoverBackground: undefined,
-			buttonSecondaryBackground: undefined,
-			buttonSecondaryForeground: undefined,
-			buttonSecondaryHoverBackground: undefined,
-			buttonSeparator: undefined
-		}));
+		const button = this._register(
+			new ButtonWithIcon(container, {
+				buttonBackground: undefined,
+				buttonBorder: undefined,
+				buttonForeground: undefined,
+				buttonHoverBackground: undefined,
+				buttonSecondaryBackground: undefined,
+				buttonSecondaryForeground: undefined,
+				buttonSecondaryHoverBackground: undefined,
+				buttonSeparator: undefined
+			})
+		);
 		button.label = this.title;
 		this._hoverChevron = $('span.chat-collapsible-hover-chevron.codicon.codicon-chevron-right-compact', { 'aria-hidden': 'true' });
 		button.element.appendChild(this._hoverChevron);
 		if (this.hoverMessage) {
-			this._register(this.hoverService.setupDelayedHover(button.iconElement, {
-				content: this.hoverMessage,
-				style: HoverStyle.Pointer,
-			}));
+			this._register(
+				this.hoverService.setupDelayedHover(button.iconElement, {
+					content: this.hoverMessage,
+					style: HoverStyle.Pointer
+				})
+			);
 		}
 		this._register(button.onDidClick(() => this.toggleExpanded()));
 		return button;
@@ -226,7 +230,11 @@ export abstract class ChatCollapsibleContentPart extends Disposable implements I
 			comment: 'Track when a user expands or collapses a chat collapsible block.';
 			kind: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Which collapsible chat block was toggled.' };
 			previousExpanded: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Whether the block was expanded before the toggle.' };
-			thinkingStyle: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Configured thinking display mode when the block was toggled.' };
+			thinkingStyle: {
+				classification: 'SystemMetaData';
+				purpose: 'FeatureInsight';
+				comment: 'Configured thinking display mode when the block was toggled.';
+			};
 			inThinking: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Whether the block is rendered inside a thinking container.' };
 		};
 		const previousExpanded = this.isExpanded();
@@ -237,7 +245,7 @@ export abstract class ChatCollapsibleContentPart extends Disposable implements I
 			kind,
 			previousExpanded,
 			thinkingStyle,
-			inThinking,
+			inThinking
 		});
 		if (kind === 'terminal') {
 			type ChatTerminalThinkingBlockToggleEvent = {
@@ -248,15 +256,30 @@ export abstract class ChatCollapsibleContentPart extends Disposable implements I
 			type ChatTerminalThinkingBlockToggleClassification = {
 				owner: 'anthonykim1';
 				comment: 'Track when a user expands or collapses a terminal command block in chat thinking.';
-				previousExpanded: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Whether the terminal block was expanded before the toggle.' };
-				inThinking: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Whether the terminal block is rendered inside a thinking container.' };
-				thinkingStyle: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Configured thinking display mode when the block was toggled.' };
+				previousExpanded: {
+					classification: 'SystemMetaData';
+					purpose: 'FeatureInsight';
+					comment: 'Whether the terminal block was expanded before the toggle.';
+				};
+				inThinking: {
+					classification: 'SystemMetaData';
+					purpose: 'FeatureInsight';
+					comment: 'Whether the terminal block is rendered inside a thinking container.';
+				};
+				thinkingStyle: {
+					classification: 'SystemMetaData';
+					purpose: 'FeatureInsight';
+					comment: 'Configured thinking display mode when the block was toggled.';
+				};
 			};
-			this.telemetryService.publicLog2<ChatTerminalThinkingBlockToggleEvent, ChatTerminalThinkingBlockToggleClassification>('terminal/chatThinkingBlockToggle', {
-				previousExpanded,
-				inThinking,
-				thinkingStyle,
-			});
+			this.telemetryService.publicLog2<ChatTerminalThinkingBlockToggleEvent, ChatTerminalThinkingBlockToggleClassification>(
+				'terminal/chatThinkingBlockToggle',
+				{
+					previousExpanded,
+					inThinking,
+					thinkingStyle
+				}
+			);
 		}
 	}
 
@@ -282,9 +305,9 @@ export abstract class ChatCollapsibleContentPart extends Disposable implements I
 		return this._animationContainer;
 	}
 
-	protected contentDidInitialize(): void { }
+	protected contentDidInitialize(): void {}
 
-	protected expansionDidChange(_expanded: boolean): void { }
+	protected expansionDidChange(_expanded: boolean): void {}
 
 	abstract hasSameContent(other: IChatRendererContent, followingContent: IChatRendererContent[], element: ChatTreeItem): boolean;
 
@@ -327,9 +350,13 @@ export abstract class ChatCollapsibleContentPart extends Disposable implements I
 		}
 	}
 
-
 	// Render collapsible dropdown title with widgets
-	protected setTitleWithWidgets(content: MarkdownString, instantiationService: IInstantiationService, chatMarkdownAnchorService: IChatMarkdownAnchorService, chatContentMarkdownRenderer: IMarkdownRenderer): void {
+	protected setTitleWithWidgets(
+		content: MarkdownString,
+		instantiationService: IInstantiationService,
+		chatMarkdownAnchorService: IChatMarkdownAnchorService,
+		chatContentMarkdownRenderer: IMarkdownRenderer
+	): void {
 		if (this._store.isDisposed || !this._collapseButton) {
 			return;
 		}

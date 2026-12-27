@@ -44,9 +44,15 @@ export class AppearanceEditorInput extends EditorInput implements IModalEditorOp
 		super();
 	}
 
-	override get typeId(): string { return AppearanceEditorInput.ID; }
-	override get capabilities(): EditorInputCapabilities { return super.capabilities | EditorInputCapabilities.RequiresModal; }
-	override getName(): string { return this.options.title; }
+	override get typeId(): string {
+		return AppearanceEditorInput.ID;
+	}
+	override get capabilities(): EditorInputCapabilities {
+		return super.capabilities | EditorInputCapabilities.RequiresModal;
+	}
+	override getName(): string {
+		return this.options.title;
+	}
 	getModalEditorOptions(): IModalEditorOptions {
 		return { alwaysModal: true, canMoveToEditorArea: false, canMaximize: false, compactHeader: true, fitToContent: true };
 	}
@@ -82,18 +88,25 @@ export class AppearanceEditor extends EditorPane {
 		@IInstantiationService private readonly instantiationService: IInstantiationService,
 		@INotificationService private readonly notificationService: INotificationService,
 		@IConfigurationService private readonly configurationService: IConfigurationService,
-		@IKeybindingService private readonly keybindingService: IKeybindingService,
+		@IKeybindingService private readonly keybindingService: IKeybindingService
 	) {
 		super(AppearanceEditor.ID, group, telemetryService, themeService, storageService);
 	}
 
-	get preferredContentSize(): { readonly width: number; readonly height: number } | undefined { return this.preferredSize; }
+	get preferredContentSize(): { readonly width: number; readonly height: number } | undefined {
+		return this.preferredSize;
+	}
 
 	protected override createEditor(parent: HTMLElement): void {
 		this.container = DOM.append(parent, DOM.$('.appearance-editor'));
 	}
 
-	override async setInput(input: AppearanceEditorInput, options: IEditorOptions | undefined, context: IEditorOpenContext, token: CancellationToken): Promise<void> {
+	override async setInput(
+		input: AppearanceEditorInput,
+		options: IEditorOptions | undefined,
+		context: IEditorOpenContext,
+		token: CancellationToken
+	): Promise<void> {
 		await super.setInput(input, options, context, token);
 		if (token.isCancellationRequested || !this.container) {
 			return;
@@ -111,7 +124,7 @@ export class AppearanceEditor extends EditorPane {
 			name: input.options.appearance.name?.value ?? '',
 			...input.options.appearance.appearance,
 			submitting: false,
-			canSubmit: true,
+			canSubmit: true
 		};
 		let state = initial;
 		let nameChanged = false;
@@ -149,35 +162,53 @@ export class AppearanceEditor extends EditorPane {
 			view.pending = operation;
 			await operation;
 		};
-		const helpKeybinding = this.configurationService.getValue<boolean>(appearanceCustomizationVerbositySettingKey) ? this.keybindingService.lookupKeybinding(accessibilityHelpCommandId)?.getAriaLabel() : undefined;
-		const widget = disposables.add(this.instantiationService.createInstance(AppearanceEditorWidget, body, footer, {
-			namePlaceholder: input.options.namePlaceholder,
-			nameAriaLabel: helpKeybinding ? localize('appearanceEditor.nameAriaWithHelp', "{0}, use {1} for accessibility help", input.options.nameAriaLabel, helpKeybinding) : input.options.nameAriaLabel,
-			defaultIcon: input.options.defaultIcon,
-			submitLabel: localize('appearanceEditor.save', "Save"),
-			formAccessibility: true,
-			appearance: {
-				...input.options.appearance,
-				apply: patch => change(patch),
-				reset: () => change({ icon: undefined, color: undefined }),
-				resetProperty: property => change({ [property]: undefined }),
-			},
-			onNameChange: name => {
-				if (!updating) {
-					nameChanged = true;
-					change({ name });
+		const helpKeybinding = this.configurationService.getValue<boolean>(appearanceCustomizationVerbositySettingKey)
+			? this.keybindingService.lookupKeybinding(accessibilityHelpCommandId)?.getAriaLabel()
+			: undefined;
+		const widget = disposables.add(
+			this.instantiationService.createInstance(AppearanceEditorWidget, body, footer, {
+				namePlaceholder: input.options.namePlaceholder,
+				nameAriaLabel: helpKeybinding
+					? localize('appearanceEditor.nameAriaWithHelp', '{0}, use {1} for accessibility help', input.options.nameAriaLabel, helpKeybinding)
+					: input.options.nameAriaLabel,
+				defaultIcon: input.options.defaultIcon,
+				submitLabel: localize('appearanceEditor.save', 'Save'),
+				formAccessibility: true,
+				appearance: {
+					...input.options.appearance,
+					apply: patch => change(patch),
+					reset: () => change({ icon: undefined, color: undefined }),
+					resetProperty: property => change({ [property]: undefined })
+				},
+				onNameChange: name => {
+					if (!updating) {
+						nameChanged = true;
+						change({ name });
+					}
+				},
+				onReset: () => change({ icon: undefined, color: undefined }),
+				onSubmit: () => void save(),
+				onCancel: () => void this.group.closeEditor(input),
+				onDidChangeHeight: () => {
+					scrollable.scanDomNode();
+					this.measure();
 				}
-			},
-			onReset: () => change({ icon: undefined, color: undefined }),
-			onSubmit: () => void save(),
-			onCancel: () => void this.group.closeEditor(input),
-			onDidChangeHeight: () => {
-				scrollable.scanDomNode();
-				this.measure();
-			},
-		}));
+			})
+		);
 		render();
-		this.current = { widget, body, content, footer, scrollable, disposables, saved: false, restoreDraft: () => { state = initial; render(); } };
+		this.current = {
+			widget,
+			body,
+			content,
+			footer,
+			scrollable,
+			disposables,
+			saved: false,
+			restoreDraft: () => {
+				state = initial;
+				render();
+			}
+		};
 		this.initialControl = input.options.appearance.initialControl;
 		if (this.dimension) {
 			this.layout(this.dimension);

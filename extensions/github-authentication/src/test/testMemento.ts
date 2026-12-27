@@ -10,7 +10,6 @@ import * as vscode from 'vscode';
  * a stand-in for them.
  */
 export class TestMemento implements vscode.Memento {
-
 	private readonly _values = new Map<string, unknown>();
 
 	/** Set to make every write fail, the way a full or locked global state does. */
@@ -21,7 +20,7 @@ export class TestMemento implements vscode.Memento {
 	}
 
 	get<T>(key: string, defaultValue?: T): T {
-		return (this._values.get(key) as T) ?? defaultValue as T;
+		return (this._values.get(key) as T) ?? (defaultValue as T);
 	}
 
 	async update(key: string, value: unknown): Promise<void> {

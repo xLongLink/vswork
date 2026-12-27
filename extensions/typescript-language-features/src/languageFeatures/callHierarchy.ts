@@ -17,9 +17,7 @@ import { conditionalRegistration, requireMinVersion, requireSomeCapability } fro
 class TypeScriptCallHierarchySupport implements vscode.CallHierarchyProvider {
 	public static readonly minVersion = API.v380;
 
-	public constructor(
-		private readonly client: ITypeScriptServiceClient
-	) { }
+	public constructor(private readonly client: ITypeScriptServiceClient) {}
 
 	public async prepareCallHierarchy(
 		document: vscode.TextDocument,
@@ -37,12 +35,13 @@ class TypeScriptCallHierarchySupport implements vscode.CallHierarchyProvider {
 			return undefined;
 		}
 
-		return Array.isArray(response.body)
-			? response.body.map(fromProtocolCallHierarchyItem)
-			: fromProtocolCallHierarchyItem(response.body);
+		return Array.isArray(response.body) ? response.body.map(fromProtocolCallHierarchyItem) : fromProtocolCallHierarchyItem(response.body);
 	}
 
-	public async provideCallHierarchyIncomingCalls(item: vscode.CallHierarchyItem, token: vscode.CancellationToken): Promise<vscode.CallHierarchyIncomingCall[] | undefined> {
+	public async provideCallHierarchyIncomingCalls(
+		item: vscode.CallHierarchyItem,
+		token: vscode.CancellationToken
+	): Promise<vscode.CallHierarchyIncomingCall[] | undefined> {
 		const filepath = this.client.toTsFilePath(item.uri);
 		if (!filepath) {
 			return undefined;
@@ -57,7 +56,10 @@ class TypeScriptCallHierarchySupport implements vscode.CallHierarchyProvider {
 		return response.body.map(fromProtocolCallHierarchyIncomingCall);
 	}
 
-	public async provideCallHierarchyOutgoingCalls(item: vscode.CallHierarchyItem, token: vscode.CancellationToken): Promise<vscode.CallHierarchyOutgoingCall[] | undefined> {
+	public async provideCallHierarchyOutgoingCalls(
+		item: vscode.CallHierarchyItem,
+		token: vscode.CancellationToken
+	): Promise<vscode.CallHierarchyOutgoingCall[] | undefined> {
 		const filepath = this.client.toTsFilePath(item.uri);
 		if (!filepath) {
 			return undefined;
@@ -74,13 +76,15 @@ class TypeScriptCallHierarchySupport implements vscode.CallHierarchyProvider {
 }
 
 function isSourceFileItem(item: Proto.CallHierarchyItem) {
-	return item.kind === PConst.Kind.script || item.kind === PConst.Kind.module && item.selectionSpan.start.line === 1 && item.selectionSpan.start.offset === 1;
+	return (
+		item.kind === PConst.Kind.script || (item.kind === PConst.Kind.module && item.selectionSpan.start.line === 1 && item.selectionSpan.start.offset === 1)
+	);
 }
 
 function fromProtocolCallHierarchyItem(item: Proto.CallHierarchyItem): vscode.CallHierarchyItem {
 	const useFileName = isSourceFileItem(item);
 	const name = useFileName ? path.basename(item.file) : item.name;
-	const detail = useFileName ? vscode.workspace.asRelativePath(path.dirname(item.file)) : item.containerName ?? '';
+	const detail = useFileName ? vscode.workspace.asRelativePath(path.dirname(item.file)) : (item.containerName ?? '');
 	const result = new vscode.CallHierarchyItem(
 		typeConverters.SymbolKind.fromProtocolScriptElementKind(item.kind),
 		name,
@@ -98,28 +102,18 @@ function fromProtocolCallHierarchyItem(item: Proto.CallHierarchyItem): vscode.Ca
 }
 
 function fromProtocolCallHierarchyIncomingCall(item: Proto.CallHierarchyIncomingCall): vscode.CallHierarchyIncomingCall {
-	return new vscode.CallHierarchyIncomingCall(
-		fromProtocolCallHierarchyItem(item.from),
-		item.fromSpans.map(typeConverters.Range.fromTextSpan)
-	);
+	return new vscode.CallHierarchyIncomingCall(fromProtocolCallHierarchyItem(item.from), item.fromSpans.map(typeConverters.Range.fromTextSpan));
 }
 
 function fromProtocolCallHierarchyOutgoingCall(item: Proto.CallHierarchyOutgoingCall): vscode.CallHierarchyOutgoingCall {
-	return new vscode.CallHierarchyOutgoingCall(
-		fromProtocolCallHierarchyItem(item.to),
-		item.fromSpans.map(typeConverters.Range.fromTextSpan)
-	);
+	return new vscode.CallHierarchyOutgoingCall(fromProtocolCallHierarchyItem(item.to), item.fromSpans.map(typeConverters.Range.fromTextSpan));
 }
 
-export function register(
-	selector: DocumentSelector,
-	client: ITypeScriptServiceClient
-) {
-	return conditionalRegistration([
-		requireMinVersion(client, TypeScriptCallHierarchySupport.minVersion),
-		requireSomeCapability(client, ClientCapability.Semantic),
-	], () => {
-		return vscode.languages.registerCallHierarchyProvider(selector.semantic,
-			new TypeScriptCallHierarchySupport(client));
-	});
+export function register(selector: DocumentSelector, client: ITypeScriptServiceClient) {
+	return conditionalRegistration(
+		[requireMinVersion(client, TypeScriptCallHierarchySupport.minVersion), requireSomeCapability(client, ClientCapability.Semantic)],
+		() => {
+			return vscode.languages.registerCallHierarchyProvider(selector.semantic, new TypeScriptCallHierarchySupport(client));
+		}
+	);
 }

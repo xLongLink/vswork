@@ -38,7 +38,22 @@ import { IViewletViewOptions } from '../../../../browser/parts/views/viewsViewle
 import { IMultiDiffEditorResource, IResourceDiffEditorInput } from '../../../../common/editor.js';
 import { IViewDescriptorService } from '../../../../common/views.js';
 import { BulkEditPreviewProvider, BulkFileOperation, BulkFileOperations, BulkFileOperationType } from './bulkEditPreview.js';
-import { BulkEditAccessibilityProvider, BulkEditDataSource, BulkEditDelegate, BulkEditElement, BulkEditIdentityProvider, BulkEditNaviLabelProvider, BulkEditSorter, CategoryElement, CategoryElementRenderer, compareBulkFileOperations, FileElement, FileElementRenderer, TextEditElement, TextEditElementRenderer } from './bulkEditTree.js';
+import {
+	BulkEditAccessibilityProvider,
+	BulkEditDataSource,
+	BulkEditDelegate,
+	BulkEditElement,
+	BulkEditIdentityProvider,
+	BulkEditNaviLabelProvider,
+	BulkEditSorter,
+	CategoryElement,
+	CategoryElementRenderer,
+	compareBulkFileOperations,
+	FileElement,
+	FileElementRenderer,
+	TextEditElement,
+	TextEditElementRenderer
+} from './bulkEditTree.js';
 import { ACTIVE_GROUP, IEditorService, SIDE_GROUP } from '../../../../services/editor/common/editorService.js';
 
 const enum State {
@@ -47,7 +62,6 @@ const enum State {
 }
 
 export class BulkEditPane extends ViewPane {
-
 	static readonly ID = 'refactorPreview';
 	static readonly Schema = 'vscode-bulkeditpreview-multieditor';
 
@@ -88,11 +102,19 @@ export class BulkEditPane extends ViewPane {
 		@IConfigurationService configurationService: IConfigurationService,
 		@IOpenerService openerService: IOpenerService,
 		@IThemeService themeService: IThemeService,
-		@IHoverService hoverService: IHoverService,
+		@IHoverService hoverService: IHoverService
 	) {
 		super(
 			{ ...options, titleMenuId: MenuId.BulkEditTitle },
-			keybindingService, contextMenuService, configurationService, contextKeyService, viewDescriptorService, _instaService, openerService, themeService, hoverService
+			keybindingService,
+			contextMenuService,
+			configurationService,
+			contextKeyService,
+			viewDescriptorService,
+			_instaService,
+			openerService,
+			themeService,
+			hoverService
 		);
 
 		this.element.classList.add('bulk-edit-panel', 'show-file-icons');
@@ -111,10 +133,7 @@ export class BulkEditPane extends ViewPane {
 	protected override renderBody(parent: HTMLElement): void {
 		super.renderBody(parent);
 
-		const resourceLabels = this._instaService.createInstance(
-			ResourceLabels,
-			{ onDidChangeVisibility: this.onDidChangeBodyVisibility }
-		);
+		const resourceLabels = this._instaService.createInstance(ResourceLabels, { onDidChangeVisibility: this.onDidChangeBodyVisibility });
 		this._disposables.add(resourceLabels);
 
 		const contentContainer = document.createElement('div');
@@ -130,9 +149,15 @@ export class BulkEditPane extends ViewPane {
 		this._ctxGroupByFile.set(this._treeDataSource.groupByFile);
 
 		this._tree = this._instaService.createInstance(
-			WorkbenchAsyncDataTree<BulkFileOperations, BulkEditElement, FuzzyScore>, this.id, treeContainer,
+			WorkbenchAsyncDataTree<BulkFileOperations, BulkEditElement, FuzzyScore>,
+			this.id,
+			treeContainer,
 			new BulkEditDelegate(),
-			[this._instaService.createInstance(TextEditElementRenderer), this._instaService.createInstance(FileElementRenderer, resourceLabels), this._instaService.createInstance(CategoryElementRenderer)],
+			[
+				this._instaService.createInstance(TextEditElementRenderer),
+				this._instaService.createInstance(FileElementRenderer, resourceLabels),
+				this._instaService.createInstance(CategoryElementRenderer)
+			],
 			this._treeDataSource,
 			{
 				accessibilityProvider: this._instaService.createInstance(BulkEditAccessibilityProvider),
@@ -166,7 +191,7 @@ export class BulkEditPane extends ViewPane {
 		// message
 		this._message = document.createElement('span');
 		this._message.className = 'message';
-		this._message.innerText = localize('empty.msg', "Invoke a code action, like rename, to see a preview of its changes here.");
+		this._message.innerText = localize('empty.msg', 'Invoke a code action, like rename, to see a preview of its changes here.');
 		parent.appendChild(this._message);
 
 		//
@@ -208,17 +233,18 @@ export class BulkEditPane extends ViewPane {
 		this._currentInput = input;
 
 		return new Promise<ResourceEdit[] | undefined>(resolve => {
-
 			token.onCancellationRequested(() => resolve(undefined));
 
 			this._currentResolve = resolve;
 			this._setTreeInput(input);
 
 			// refresh when check state changes
-			this._sessionDisposables.add(input.checked.onDidChange(() => {
-				this._tree.updateChildren();
-				this._ctxHasCheckedChanges.set(input.checked.checkedCount > 0);
-			}));
+			this._sessionDisposables.add(
+				input.checked.onDidChange(() => {
+					this._tree.updateChildren();
+					this._ctxHasCheckedChanges.set(input.checked.checkedCount > 0);
+				})
+			);
 		});
 	}
 
@@ -227,7 +253,6 @@ export class BulkEditPane extends ViewPane {
 	}
 
 	private async _setTreeInput(input: BulkFileOperations) {
-
 		const viewState = this._treeViewStates.get(this._treeDataSource.groupByFile);
 		await this._tree.setInput(input, viewState);
 		this._tree.domFocus();
@@ -251,7 +276,6 @@ export class BulkEditPane extends ViewPane {
 	}
 
 	accept(): void {
-
 		const conflicts = this._currentInput?.conflicts.list();
 
 		if (!conflicts || conflicts.length === 0) {
@@ -261,9 +285,13 @@ export class BulkEditPane extends ViewPane {
 
 		let message: string;
 		if (conflicts.length === 1) {
-			message = localize('conflict.1', "Cannot apply refactoring because '{0}' has changed in the meantime.", this._labelService.getUriLabel(conflicts[0], { relative: true }));
+			message = localize(
+				'conflict.1',
+				"Cannot apply refactoring because '{0}' has changed in the meantime.",
+				this._labelService.getUriLabel(conflicts[0], { relative: true })
+			);
 		} else {
-			message = localize('conflict.N', "Cannot apply refactoring because {0} other files have changed in the meantime.", conflicts.length);
+			message = localize('conflict.N', 'Cannot apply refactoring because {0} other files have changed in the meantime.', conflicts.length);
 		}
 
 		this._dialogService.warn(message).finally(() => this._done(false));
@@ -304,7 +332,6 @@ export class BulkEditPane extends ViewPane {
 	toggleGrouping() {
 		const input = this._tree.getInput();
 		if (input) {
-
 			// (1) capture view state
 			const oldViewState = this._tree.getViewState();
 			this._treeViewStates.set(this._treeDataSource.groupByFile, oldViewState);
@@ -320,7 +347,6 @@ export class BulkEditPane extends ViewPane {
 	}
 
 	private async _openElementInMultiDiffEditor(e: IOpenEvent<BulkEditElement | undefined>): Promise<void> {
-
 		const fileOperations = this._currentInput?.fileOperations;
 		if (!fileOperations) {
 			return;
@@ -346,27 +372,33 @@ export class BulkEditPane extends ViewPane {
 			viewState: {
 				revealData: {
 					resource: resourceId,
-					range: selection,
+					range: selection
 				}
 			}
 		};
 		const multiDiffSource = URI.from({ scheme: BulkEditPane.Schema });
 		const label = 'Refactor Preview';
-		this._editorService.openEditor({
-			multiDiffSource,
-			label,
-			options,
-			isTransient: true,
-			description: label,
-			resources: result.resources
-		}, e.sideBySide ? SIDE_GROUP : ACTIVE_GROUP);
+		this._editorService.openEditor(
+			{
+				multiDiffSource,
+				label,
+				options,
+				isTransient: true,
+				description: label,
+				resources: result.resources
+			},
+			e.sideBySide ? SIDE_GROUP : ACTIVE_GROUP
+		);
 	}
 
 	private readonly _computeResourceDiffEditorInputs = new LRUCachedFunction<
 		BulkFileOperation[],
-		Promise<{ resources: IMultiDiffEditorResource[]; getResourceDiffEditorInputIdOfOperation: (operation: BulkFileOperation) => Promise<IMultiDiffResourceId> }>
-	>(async (fileOperations) => {
-		const computeDiffEditorInput = new CachedFunction<BulkFileOperation, Promise<IMultiDiffEditorResource>>(async (fileOperation) => {
+		Promise<{
+			resources: IMultiDiffEditorResource[];
+			getResourceDiffEditorInputIdOfOperation: (operation: BulkFileOperation) => Promise<IMultiDiffResourceId>;
+		}>
+	>(async fileOperations => {
+		const computeDiffEditorInput = new CachedFunction<BulkFileOperation, Promise<IMultiDiffEditorResource>>(async fileOperation => {
 			const fileOperationUri = fileOperation.uri;
 			const previewUri = this._currentProvider!.asPreviewUri(fileOperationUri);
 			// delete
@@ -374,9 +406,8 @@ export class BulkEditPane extends ViewPane {
 				return {
 					original: { resource: URI.revive(previewUri) },
 					modified: { resource: undefined },
-					goToFileResource: fileOperation.uri,
+					goToFileResource: fileOperation.uri
 				} satisfies IMultiDiffEditorResource;
-
 			}
 			// rename, create, edits
 			else {
@@ -390,7 +421,7 @@ export class BulkEditPane extends ViewPane {
 				return {
 					original: { resource: URI.revive(leftResource) },
 					modified: { resource: URI.revive(previewUri) },
-					goToFileResource: leftResource,
+					goToFileResource: leftResource
 				} satisfies IMultiDiffEditorResource;
 			}
 		});
@@ -411,7 +442,6 @@ export class BulkEditPane extends ViewPane {
 	});
 
 	private _onContextMenu(e: ITreeContextMenuEvent<any>): void {
-
 		this._contextMenuService.showContextMenu({
 			menuId: MenuId.BulkEditContext,
 			contextKeyService: this.contextKeyService,

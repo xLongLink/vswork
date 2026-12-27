@@ -21,11 +21,9 @@ function isIExtension(extension: unknown): extension is IExtension {
 	return (extension as IExtension).type === ExtensionType.User || (extension as IExtension).type === ExtensionType.System;
 }
 
-
 const VersionRegex = /^(?<version>\d+\.\d+\.\d+(-.*)?)(@(?<platform>.+))?$/;
 
 export class AllowedExtensionsService extends Disposable implements IAllowedExtensionsService {
-
 	_serviceBrand: undefined;
 
 	private readonly publisherOrgs: string[];
@@ -44,12 +42,14 @@ export class AllowedExtensionsService extends Disposable implements IAllowedExte
 		super();
 		this.publisherOrgs = productService.extensionPublisherOrgs?.map(p => p.toLowerCase()) ?? [];
 		this._allowedExtensionsConfigValue = this.getAllowedExtensionsValue();
-		this._register(this.configurationService.onDidChangeConfiguration(e => {
-			if (e.affectsConfiguration(AllowedExtensionsConfigKey)) {
-				this._allowedExtensionsConfigValue = this.getAllowedExtensionsValue();
-				this._onDidChangeAllowedExtensions.fire();
-			}
-		}));
+		this._register(
+			this.configurationService.onDidChangeConfiguration(e => {
+				if (e.affectsConfiguration(AllowedExtensionsConfigKey)) {
+					this._allowedExtensionsConfigValue = this.getAllowedExtensionsValue();
+					this._onDidChangeAllowedExtensions.fire();
+				}
+			})
+		);
 	}
 
 	private getAllowedExtensionsValue(): AllowedExtensionsConfigValueType | undefined {
@@ -64,7 +64,12 @@ export class AllowedExtensionsService extends Disposable implements IAllowedExte
 		return Object.assign(Object.create(null), Object.fromEntries(entries));
 	}
 
-	isAllowed(extension: IGalleryExtension | IExtension | { id: string; publisherDisplayName: string | undefined; version?: string; prerelease?: boolean; targetPlatform?: TargetPlatform }): true | IMarkdownString {
+	isAllowed(
+		extension:
+			| IGalleryExtension
+			| IExtension
+			| { id: string; publisherDisplayName: string | undefined; version?: string; prerelease?: boolean; targetPlatform?: TargetPlatform }
+	): true | IMarkdownString {
 		if (!this._allowedExtensionsConfigValue) {
 			return true;
 		}
@@ -96,29 +101,46 @@ export class AllowedExtensionsService extends Disposable implements IAllowedExte
 
 		const settingsCommandLink = createCommandUri('workbench.action.openSettings', { query: `@id:${AllowedExtensionsConfigKey}` }).toString();
 		const extensionValue = this._allowedExtensionsConfigValue[id];
-		const extensionReason = new MarkdownString(nls.localize('specific extension not allowed', "it is not in the [allowed list]({0})", settingsCommandLink));
+		const extensionReason = new MarkdownString(nls.localize('specific extension not allowed', 'it is not in the [allowed list]({0})', settingsCommandLink));
 		if (!isUndefined(extensionValue)) {
 			if (isBoolean(extensionValue)) {
 				return extensionValue ? true : extensionReason;
 			}
 			if (extensionValue === 'stable' && prerelease) {
-				return new MarkdownString(nls.localize('extension prerelease not allowed', "the pre-release versions of this extension are not in the [allowed list]({0})", settingsCommandLink));
+				return new MarkdownString(
+					nls.localize(
+						'extension prerelease not allowed',
+						'the pre-release versions of this extension are not in the [allowed list]({0})',
+						settingsCommandLink
+					)
+				);
 			}
-			if (version !== '*' && Array.isArray(extensionValue) && !extensionValue.some(v => {
-				const match = VersionRegex.exec(v);
-				if (match && match.groups) {
-					const { platform: p, version: v } = match.groups;
-					if (v !== version) {
-						return false;
+			if (
+				version !== '*' &&
+				Array.isArray(extensionValue) &&
+				!extensionValue.some(v => {
+					const match = VersionRegex.exec(v);
+					if (match && match.groups) {
+						const { platform: p, version: v } = match.groups;
+						if (v !== version) {
+							return false;
+						}
+						if (targetPlatform !== TargetPlatform.UNIVERSAL && p && targetPlatform !== p) {
+							return false;
+						}
+						return true;
 					}
-					if (targetPlatform !== TargetPlatform.UNIVERSAL && p && targetPlatform !== p) {
-						return false;
-					}
-					return true;
-				}
-				return false;
-			})) {
-				return new MarkdownString(nls.localize('specific version of extension not allowed', "the version {0} of this extension is not in the [allowed list]({1})", version, settingsCommandLink));
+					return false;
+				})
+			) {
+				return new MarkdownString(
+					nls.localize(
+						'specific version of extension not allowed',
+						'the version {0} of this extension is not in the [allowed list]({1})',
+						version,
+						settingsCommandLink
+					)
+				);
 			}
 			return true;
 		}
@@ -127,10 +149,26 @@ export class AllowedExtensionsService extends Disposable implements IAllowedExte
 		const publisherValue = this._allowedExtensionsConfigValue[publisherKey];
 		if (!isUndefined(publisherValue)) {
 			if (isBoolean(publisherValue)) {
-				return publisherValue ? true : new MarkdownString(nls.localize('publisher not allowed', "the extensions from this publisher are not in the [allowed list]({1})", publisherKey, settingsCommandLink));
+				return publisherValue
+					? true
+					: new MarkdownString(
+							nls.localize(
+								'publisher not allowed',
+								'the extensions from this publisher are not in the [allowed list]({1})',
+								publisherKey,
+								settingsCommandLink
+							)
+						);
 			}
 			if (publisherValue === 'stable' && prerelease) {
-				return new MarkdownString(nls.localize('prerelease versions from this publisher not allowed', "the pre-release versions from this publisher are not in the [allowed list]({1})", publisherKey, settingsCommandLink));
+				return new MarkdownString(
+					nls.localize(
+						'prerelease versions from this publisher not allowed',
+						'the pre-release versions from this publisher are not in the [allowed list]({1})',
+						publisherKey,
+						settingsCommandLink
+					)
+				);
 			}
 			return true;
 		}

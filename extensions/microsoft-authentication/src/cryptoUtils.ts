@@ -31,10 +31,7 @@ function base64urlencode(a: ArrayBuffer) {
 	for (let i = 0; i < len; i++) {
 		str += String.fromCharCode(bytes[i]);
 	}
-	return base64Encode(str)
-		.replace(/\+/g, '-')
-		.replace(/\//g, '_')
-		.replace(/=+$/, '');
+	return base64Encode(str).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 }
 
 export async function generateCodeChallenge(v: string) {

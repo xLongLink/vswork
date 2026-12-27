@@ -9,7 +9,12 @@ import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../../ba
 import { IImageVariableEntry } from '../../../../common/attachments/chatVariableEntries.js';
 import { ChatModeKind } from '../../../../common/constants.js';
 import { IChatModelInputState } from '../../../../common/model/chatModel.js';
-import { deserializeUntitledInputAttachments, deserializeUntitledInputState, serializeUntitledInputAttachments, serializeUntitledInputState } from '../../../../browser/widget/input/chatInputStatePersistence.js';
+import {
+	deserializeUntitledInputAttachments,
+	deserializeUntitledInputState,
+	serializeUntitledInputAttachments,
+	serializeUntitledInputState
+} from '../../../../browser/widget/input/chatInputStatePersistence.js';
 
 suite('ChatInputStatePersistence', () => {
 	ensureNoDisposablesAreLeakedInTestSuite();
@@ -21,7 +26,7 @@ suite('ChatInputStatePersistence', () => {
 			name: 'image.png',
 			mimeType: 'image/png',
 			value: new Uint8Array(64 * 1024).fill(42),
-			references: [{ kind: 'reference', reference: URI.file('/image.png') }],
+			references: [{ kind: 'reference', reference: URI.file('/image.png') }]
 		};
 		const state: IChatModelInputState = {
 			attachments: [image],
@@ -29,7 +34,7 @@ suite('ChatInputStatePersistence', () => {
 			selectedModel: undefined,
 			inputText: 'hello',
 			selections: [],
-			contrib: {},
+			contrib: {}
 		};
 
 		const serializedState = serializeUntitledInputState(state);
@@ -37,34 +42,37 @@ suite('ChatInputStatePersistence', () => {
 		const restoredState = deserializeUntitledInputState(serializedState);
 		const restoredImage = deserializeUntitledInputAttachments(serializedAttachments)[0];
 
-		assert.deepStrictEqual({
-			state: {
-				attachments: restoredState.attachments,
-				mode: restoredState.mode,
-				inputText: restoredState.inputText,
+		assert.deepStrictEqual(
+			{
+				state: {
+					attachments: restoredState.attachments,
+					mode: restoredState.mode,
+					inputText: restoredState.inputText
+				},
+				attachment: {
+					id: restoredImage.id,
+					value: Array.from((restoredImage.value as Uint8Array).subarray(0, 3)),
+					valueLength: (restoredImage.value as Uint8Array).byteLength,
+					reference: restoredImage.references?.[0].reference
+				},
+				stateRemainsSmall: serializedState.length < 1024,
+				attachmentPayloadIsSeparate: !serializedState.includes('$base64') && serializedAttachments.includes('$base64')
 			},
-			attachment: {
-				id: restoredImage.id,
-				value: Array.from((restoredImage.value as Uint8Array).subarray(0, 3)),
-				valueLength: (restoredImage.value as Uint8Array).byteLength,
-				reference: restoredImage.references?.[0].reference,
-			},
-			stateRemainsSmall: serializedState.length < 1024,
-			attachmentPayloadIsSeparate: !serializedState.includes('$base64') && serializedAttachments.includes('$base64'),
-		}, {
-			state: {
-				attachments: [],
-				mode: state.mode,
-				inputText: state.inputText,
-			},
-			attachment: {
-				id: image.id,
-				value: [42, 42, 42],
-				valueLength: 64 * 1024,
-				reference: URI.file('/image.png'),
-			},
-			stateRemainsSmall: true,
-			attachmentPayloadIsSeparate: true,
-		});
+			{
+				state: {
+					attachments: [],
+					mode: state.mode,
+					inputText: state.inputText
+				},
+				attachment: {
+					id: image.id,
+					value: [42, 42, 42],
+					valueLength: 64 * 1024,
+					reference: URI.file('/image.png')
+				},
+				stateRemainsSmall: true,
+				attachmentPayloadIsSeparate: true
+			}
+		);
 	});
 });

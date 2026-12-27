@@ -16,7 +16,16 @@ import { Emitter, Event as VSCodeEvent } from '../../../../../base/common/event.
 import { DisposableStore, MutableDisposable, toDisposable } from '../../../../../base/common/lifecycle.js';
 import { ResourceMap } from '../../../../../base/common/map.js';
 import { KeyCode } from '../../../../../base/common/keyCodes.js';
-import { autorun, constObservable, derived, IObservable, IReader, ISettableObservable, observableValue, transaction } from '../../../../../base/common/observable.js';
+import {
+	autorun,
+	constObservable,
+	derived,
+	IObservable,
+	IReader,
+	ISettableObservable,
+	observableValue,
+	transaction
+} from '../../../../../base/common/observable.js';
 import { Codicon } from '../../../../../base/common/codicons.js';
 import { MarkdownString } from '../../../../../base/common/htmlContent.js';
 import { ThemeIcon } from '../../../../../base/common/themables.js';
@@ -44,12 +53,26 @@ import { ChatInputNoticeVariant, ChatInputNoticeWidget } from '../../../../../wo
 import { renderChatInputPickerSplit } from '../../../../../workbench/contrib/chat/browser/widget/input/chatInputPickerActionItem.js';
 import { isChatInputStackSlotShowing } from '../../../../../workbench/contrib/chat/browser/widget/input/chatInputStack.js';
 import { ChatOpenDiagnosticsService } from '../../../../../workbench/contrib/chat/common/chatOpenDiagnosticsService.js';
-import { ElicitationState, IChatModelReference, IChatService, IChatToolInvocation, ResponseModelState } from '../../../../../workbench/contrib/chat/common/chatService/chatService.js';
+import {
+	ElicitationState,
+	IChatModelReference,
+	IChatService,
+	IChatToolInvocation,
+	ResponseModelState
+} from '../../../../../workbench/contrib/chat/common/chatService/chatService.js';
 import { ChatService } from '../../../../../workbench/contrib/chat/common/chatService/chatServiceImpl.js';
 import { ChatSessionsService } from '../../../../../workbench/contrib/chat/browser/chatSessions/chatSessions.contribution.js';
 import { IChatSession } from '../../../../../workbench/contrib/chat/common/chatSessionsService.js';
 import { ChatAgentLocation, ChatModeKind, ChatPermissionLevel } from '../../../../../workbench/contrib/chat/common/constants.js';
-import { ChatModel, ChatResponseModel, IChatModel, IChatModelInputState, IChatProgressResponseContent, IChatRequestModel, IInputModel } from '../../../../../workbench/contrib/chat/common/model/chatModel.js';
+import {
+	ChatModel,
+	ChatResponseModel,
+	IChatModel,
+	IChatModelInputState,
+	IChatProgressResponseContent,
+	IChatRequestModel,
+	IInputModel
+} from '../../../../../workbench/contrib/chat/common/model/chatModel.js';
 import { ChatModelStore, IStartSessionProps } from '../../../../../workbench/contrib/chat/common/model/chatModelStore.js';
 import { ModelSelectionReason } from '../../../../../workbench/contrib/chat/common/modelSelection.js';
 import { getChatSessionType } from '../../../../../workbench/contrib/chat/common/model/chatUri.js';
@@ -68,7 +91,11 @@ import { MODE_PERMISSIONS_PICKER_OPEN_ATTRIBUTE } from '../../../../../workbench
 import { ISessionsManagementService } from '../../../../../workbench/contrib/sessions/common/sessionsManagement.js';
 import { ChatInteractivity, IChat, ISession, ISessionPreparationProgress, SessionStatus } from '../../../../../workbench/services/sessions/common/session.js';
 import { ISessionComparison, SessionComparisonParticipantRole } from '../../../../../workbench/contrib/sessions/common/sessionComparison.js';
-import { ISessionsProvidersChangeEvent, ISessionsProvidersService, observeSessionSandboxToggle } from '../../../../../workbench/contrib/sessions/browser/sessionsProvidersService.js';
+import {
+	ISessionsProvidersChangeEvent,
+	ISessionsProvidersService,
+	observeSessionSandboxToggle
+} from '../../../../../workbench/contrib/sessions/browser/sessionsProvidersService.js';
 import { TestSessionWorkspacesService } from '../../../../../workbench/contrib/sessions/test/browser/testSessionWorkspacesService.js';
 import { ISessionHost } from '../../../../../workbench/services/sessions/browser/sessionHost.js';
 import { ISessionsService } from '../../../../../workbench/contrib/sessions/browser/sessionsService.js';
@@ -77,7 +104,29 @@ import { ISessionsChatBackground, ISessionsChatBackgroundService } from '../../.
 import { DefaultChatViewFactory } from '../../../../../workbench/contrib/sessions/browser/chat/defaultChatViewFactory.js';
 import { defaultNewSessionPresentation } from '../../../../../workbench/contrib/sessions/browser/chat/defaultNewSessionPresentation.js';
 import { AGENTS_CENTERED_CONTENT_MAX_WIDTH } from '../../../../../workbench/contrib/sessions/common/layoutConstants.js';
-import { ChatView, EXPERIMENTAL_SESSION_CHAT_INPUT_TRAILING_SPACE, findInitialTranscriptContextEntry, getChatRespondent, getInputOnlyProgressMessage, getInputOnlyResponseState, getInputOnlyResponseText, IInputOnlyStatus, needsConversationForInput, findTranscriptContextEntry, getSessionChatItemHorizontalPadding, getSessionComparisonRequestSummary, getTranscriptProgress, isFocusChatPillsKeyDown, NewChatView, observeTranslucentSessionViewBackground, shouldRenderRunningSessionSecondaryToolbar, shouldShowSessionChatTip, shouldShowTranscriptPreparationCompletion, shouldShowTranscriptPreparationProgress, TRANSLUCENT_SESSION_VIEW_BACKGROUND_CLASS } from '../../../../../workbench/contrib/sessions/browser/chat/chatView.js';
+import {
+	ChatView,
+	EXPERIMENTAL_SESSION_CHAT_INPUT_TRAILING_SPACE,
+	findInitialTranscriptContextEntry,
+	getChatRespondent,
+	getInputOnlyProgressMessage,
+	getInputOnlyResponseState,
+	getInputOnlyResponseText,
+	IInputOnlyStatus,
+	needsConversationForInput,
+	findTranscriptContextEntry,
+	getSessionChatItemHorizontalPadding,
+	getSessionComparisonRequestSummary,
+	getTranscriptProgress,
+	isFocusChatPillsKeyDown,
+	NewChatView,
+	observeTranslucentSessionViewBackground,
+	shouldRenderRunningSessionSecondaryToolbar,
+	shouldShowSessionChatTip,
+	shouldShowTranscriptPreparationCompletion,
+	shouldShowTranscriptPreparationProgress,
+	TRANSLUCENT_SESSION_VIEW_BACKGROUND_CLASS
+} from '../../../../../workbench/contrib/sessions/browser/chat/chatView.js';
 import { activeSessionViewBackground, inactiveSessionViewBackground } from '../../../../../workbench/contrib/sessions/common/theme.js';
 import { SessionsChatViewStateService } from '../../../../../workbench/contrib/sessions/browser/chat/chatViewStateService.js';
 import { NewChatInSessionWidget } from '../../../../../workbench/contrib/sessions/browser/chat/newChatInSessionWidget.js';
@@ -115,31 +164,41 @@ suite('Sessions - Chat View', () => {
 
 	teardown(() => sinon.restore());
 
-	test('a chat answered by another harness than its session\'s presents that harness and selects from its models once resolved', () => {
+	test(`a chat answered by another harness than its session's presents that harness and selects from its models once resolved`, () => {
 		const sessionResource = URI.parse('agent-host-copilotcli:/session');
-		const chat = (fragment: string, harness?: string) => ({ resource: sessionResource.with({ fragment }), ...(harness ? { harness } : {}) } as IChat);
+		const chat = (fragment: string, harness?: string) => ({ resource: sessionResource.with({ fragment }), ...(harness ? { harness } : {}) }) as IChat;
 		const main = chat('', 'copilot');
 		const sameHarness = chat('same');
 		const otherHarness = chat('other', 'claude');
-		const session = { sessionId: 'session', providerId: 'test', harness: 'copilot', resource: sessionResource, chats: constObservable([main, sameHarness, otherHarness]) } as unknown as ISession;
+		const session = {
+			sessionId: 'session',
+			providerId: 'test',
+			harness: 'copilot',
+			resource: sessionResource,
+			chats: constObservable([main, sameHarness, otherHarness])
+		} as unknown as ISession;
 		const known = observableValue<boolean>('known', false);
 		let otherTarget: string | undefined = undefined;
 		const onDidChangeModels = disposables.add(new Emitter<void>());
-		const provider = new class extends mock<ISessionsProvider>() {
+		const provider = new (class extends mock<ISessionsProvider>() {
 			override readonly onDidChangeModels = onDidChangeModels.event;
 			override readonly onDidChangeSessionTypes = VSCodeEvent.None;
 			override getModelsSnapshot(_sessionId: string, _desired?: string, chatResource?: URI) {
-				return { models: [], desiredModelResolution: { kind: 'notRequested' as const }, modelTarget: chatResource?.fragment === 'other' ? otherTarget : 'agent-host-copilotcli' };
+				return {
+					models: [],
+					desiredModelResolution: { kind: 'notRequested' as const },
+					modelTarget: chatResource?.fragment === 'other' ? otherTarget : 'agent-host-copilotcli'
+				};
 			}
 			override getHarnessPresentation(harness: string, reader?: IReader) {
 				return known.read(reader) && harness === 'claude' ? { label: 'Claude', icon: Codicon.claude } : undefined;
 			}
-		}();
-		const providers = new class extends mock<ISessionsProvidersService>() {
+		})();
+		const providers = new (class extends mock<ISessionsProvidersService>() {
 			override getProvider<T extends ISessionsProvider>(): T | undefined {
 				return provider as unknown as T;
 			}
-		}();
+		})();
 		const respondents: unknown[] = [];
 		disposables.add(autorun(reader => respondents.push(getChatRespondent(session, otherHarness.resource, providers, reader))));
 		// Not resolved apart from the session's own target yet, then resolved, then the harness presentation loads.
@@ -149,26 +208,30 @@ suite('Sessions - Chat View', () => {
 		onDidChangeModels.fire();
 		known.set(true, undefined);
 
-		assert.deepStrictEqual({
-			main: getChatRespondent(session, main.resource, providers, undefined),
-			sameHarness: getChatRespondent(session, sameHarness.resource, providers, undefined),
-			otherHarness: respondents,
-		}, {
-			main: undefined,
-			sameHarness: undefined,
-			otherHarness: [
-				{ label: 'Other Harness', icon: Codicon.agent, modelSessionType: undefined },
-				{ label: 'Other Harness', icon: Codicon.agent, modelSessionType: undefined },
-				{ label: 'Other Harness', icon: Codicon.agent, modelSessionType: 'agent-host-claude' },
-				{ label: 'Claude', icon: Codicon.claude, modelSessionType: 'agent-host-claude' },
-			],
-		});
+		assert.deepStrictEqual(
+			{
+				main: getChatRespondent(session, main.resource, providers, undefined),
+				sameHarness: getChatRespondent(session, sameHarness.resource, providers, undefined),
+				otherHarness: respondents
+			},
+			{
+				main: undefined,
+				sameHarness: undefined,
+				otherHarness: [
+					{ label: 'Other Harness', icon: Codicon.agent, modelSessionType: undefined },
+					{ label: 'Other Harness', icon: Codicon.agent, modelSessionType: undefined },
+					{ label: 'Other Harness', icon: Codicon.agent, modelSessionType: 'agent-host-claude' },
+					{ label: 'Claude', icon: Codicon.claude, modelSessionType: 'agent-host-claude' }
+				]
+			}
+		);
 	});
 
 	test('keeps the scroll arrow clickable above the ruler timeline', () => {
 		const workbench = dom.append(document.body, dom.$('.monaco-workbench.agent-sessions-workbench'));
 		disposables.add(toDisposable(() => workbench.remove()));
-		workbench.style.cssText = 'position: fixed; top: 0; left: 0; --vscode-spacing-size120: 12px; --vscode-spacing-size20: 2px; --vscode-spacing-size40: 4px; --vscode-spacing-size60: 6px; --vscode-spacing-size80: 8px; --vscode-spacing-size240: 24px; --vscode-strokeThickness: 1px;';
+		workbench.style.cssText =
+			'position: fixed; top: 0; left: 0; --vscode-spacing-size120: 12px; --vscode-spacing-size20: 2px; --vscode-spacing-size40: 4px; --vscode-spacing-size60: 6px; --vscode-spacing-size80: 8px; --vscode-spacing-size240: 24px; --vscode-strokeThickness: 1px;';
 		const part = dom.append(workbench, dom.$('.part.sessionspart.sessions-chat-surface'));
 		const view = dom.append(part, dom.$('.chat-view-chat.sessions-chat'));
 		const session = dom.append(view, dom.$('.interactive-session.prompt-timeline-host.prompt-timeline-with-rail'));
@@ -184,16 +247,20 @@ suite('Sessions - Chat View', () => {
 		const target = document.elementFromPoint(bounds.left + bounds.width / 2, bounds.top + bounds.height / 2);
 		const railBounds = rail.domNode.getBoundingClientRect();
 		const timelineTarget = document.elementFromPoint(railBounds.right - 2, railBounds.top + 40);
-		assert.deepStrictEqual({
-			arrowReceivesPointer: target === button,
-			timelineStillReceivesPointer: !!timelineTarget && rail.domNode.contains(timelineTarget),
-		}, { arrowReceivesPointer: true, timelineStillReceivesPointer: true });
+		assert.deepStrictEqual(
+			{
+				arrowReceivesPointer: target === button,
+				timelineStillReceivesPointer: !!timelineTarget && rail.domNode.contains(timelineTarget)
+			},
+			{ arrowReceivesPointer: true, timelineStillReceivesPointer: true }
+		);
 	});
 
 	test('keeps the scroll arrow inside a short transcript left by a tall composer', () => {
 		const workbench = dom.append(document.body, dom.$('.monaco-workbench.agent-sessions-workbench'));
 		disposables.add(toDisposable(() => workbench.remove()));
-		workbench.style.cssText = 'position: fixed; top: 0; left: 0; --vscode-spacing-size80: 8px; --vscode-spacing-size120: 12px; --vscode-spacing-size240: 24px;';
+		workbench.style.cssText =
+			'position: fixed; top: 0; left: 0; --vscode-spacing-size80: 8px; --vscode-spacing-size120: 12px; --vscode-spacing-size240: 24px;';
 		const session = dom.append(workbench, dom.$('.interactive-session'));
 		session.style.cssText = 'width: 480px; --vscode-chat-persistent-content-height: 28px;';
 		const list = dom.append(session, dom.$('.interactive-list'));
@@ -206,11 +273,14 @@ suite('Sessions - Chat View', () => {
 			const bounds = button.getBoundingClientRect();
 			return { top: bounds.top - listBounds.top, bottom: listBounds.bottom - bounds.bottom };
 		};
-		assert.deepStrictEqual({ short: offsets(50), tall: offsets(300) }, {
-			// The arrow's usual 36px bottom offset would put its top 10px above the list.
-			short: { top: 0, bottom: 26 },
-			tall: { top: 240, bottom: 36 },
-		});
+		assert.deepStrictEqual(
+			{ short: offsets(50), tall: offsets(300) },
+			{
+				// The arrow's usual 36px bottom offset would put its top 10px above the list.
+				short: { top: 0, bottom: 26 },
+				tall: { top: 240, bottom: 36 }
+			}
+		);
 	});
 
 	test('dims inactive composer drawers without hiding actions or double-dimming transcript notices', () => {
@@ -228,9 +298,14 @@ suite('Sessions - Chat View', () => {
 		const transcriptNotice = disposables.add(new ChatInputNoticeWidget({ container: list, variant: ChatInputNoticeVariant.Tip }));
 		const stack = dom.append(chat, dom.$('.chat-input-stack'));
 		const slot = dom.append(stack, dom.$('.chat-input-notification-container'));
-		const notice = disposables.add(new ChatInputNoticeWidget({
-			container: slot, variant: ChatInputNoticeVariant.Notification, className: 'chat-input-notification-widget', ariaLabel: 'Setup',
-		}));
+		const notice = disposables.add(
+			new ChatInputNoticeWidget({
+				container: slot,
+				variant: ChatInputNoticeVariant.Notification,
+				className: 'chat-input-notification-widget',
+				ariaLabel: 'Setup'
+			})
+		);
 		notice.domNode.classList.add('severity-info');
 		const action = dom.append(notice.domNode, dom.$<HTMLButtonElement>('button.monaco-button'));
 		const input = dom.append(stack, dom.$('.chat-input-container'));
@@ -241,7 +316,7 @@ suite('Sessions - Chat View', () => {
 			inputOpacity: targetWindow.getComputedStyle(input).opacity,
 			transcriptNoticeOpacity: targetWindow.getComputedStyle(transcriptNotice.domNode).opacity,
 			visibility: targetWindow.getComputedStyle(notice.domNode).visibility,
-			actionEnabled: !action.disabled && targetWindow.getComputedStyle(action).pointerEvents === 'auto',
+			actionEnabled: !action.disabled && targetWindow.getComputedStyle(action).pointerEvents === 'auto'
 		});
 		const active = readDrawer();
 		const states = [active];
@@ -272,13 +347,31 @@ suite('Sessions - Chat View', () => {
 
 		const dimmed = { ...active, background: 'color(srgb 0.094 0.094 0.094)', opacity: '0.6', inputOpacity: '0.6' };
 		const highContrast = { ...active, background: 'color(srgb 0 0 0)' };
-		assert.deepStrictEqual({ states, actionFocused }, {
-			states: [
-				{ background: 'color(srgb 0.94 0.94 0.94)', opacity: '1', inputOpacity: '1', transcriptNoticeOpacity: '1', visibility: 'visible', actionEnabled: true },
-				dimmed, dimmed, dimmed, dimmed, dimmed, active, highContrast, highContrast, active,
-			],
-			actionFocused: true,
-		});
+		assert.deepStrictEqual(
+			{ states, actionFocused },
+			{
+				states: [
+					{
+						background: 'color(srgb 0.94 0.94 0.94)',
+						opacity: '1',
+						inputOpacity: '1',
+						transcriptNoticeOpacity: '1',
+						visibility: 'visible',
+						actionEnabled: true
+					},
+					dimmed,
+					dimmed,
+					dimmed,
+					dimmed,
+					dimmed,
+					active,
+					highContrast,
+					highContrast,
+					active
+				],
+				actionFocused: true
+			}
+		);
 	});
 
 	test('fades panel hover reveals in and out and disables those fades for reduced motion', () => {
@@ -309,7 +402,7 @@ suite('Sessions - Chat View', () => {
 			pillsVisibility: targetWindow.getComputedStyle(pills).visibility,
 			timelineOpacity: Number.parseFloat(targetWindow.getComputedStyle(timeline).opacity),
 			timelineVisibility: targetWindow.getComputedStyle(timeline).visibility,
-			transcriptOpacity: targetWindow.getComputedStyle(list).opacity,
+			transcriptOpacity: targetWindow.getComputedStyle(list).opacity
 		});
 		const hidden = readReveal();
 		session.classList.add('hovered');
@@ -354,19 +447,68 @@ suite('Sessions - Chat View', () => {
 		group.classList.remove('hovered');
 		const reducedMotionHidden = readReveal();
 		const isFading = (state: typeof halfwayIn) => ({
-			opacityBetweenEndpoints: state.bubbleOpacity > 0 && state.bubbleOpacity < 0.75 && [state.pillsOpacity, state.timelineOpacity].every(opacity => opacity > 0 && opacity < 1),
+			opacityBetweenEndpoints:
+				state.bubbleOpacity > 0 &&
+				state.bubbleOpacity < 0.75 &&
+				[state.pillsOpacity, state.timelineOpacity].every(opacity => opacity > 0 && opacity < 1),
 			tintBetweenEndpoints: state.requestTint !== hidden.requestTint && state.requestTint !== visible.requestTint,
 			pillsVisibility: state.pillsVisibility,
 			timelineVisibility: state.timelineVisibility,
-			transcriptBetweenEndpoints: Number.parseFloat(state.transcriptOpacity) > 0.85 && Number.parseFloat(state.transcriptOpacity) < 1,
+			transcriptBetweenEndpoints: Number.parseFloat(state.transcriptOpacity) > 0.85 && Number.parseFloat(state.transcriptOpacity) < 1
 		});
-		const resting = { bubbleOpacity: 0, requestTint: 'linear-gradient(color(srgb 0.376471 0.376471 0.376471 / 0.4), color(srgb 0.376471 0.376471 0.376471 / 0.4))', pillsOpacity: 0, pillsVisibility: 'hidden', timelineOpacity: 0, timelineVisibility: 'hidden', transcriptOpacity: '0.85' };
-		const revealed = { bubbleOpacity: 0.75, requestTint: 'linear-gradient(color(srgb 0.376471 0.376471 0.376471 / 0.75), color(srgb 0.376471 0.376471 0.376471 / 0.75))', pillsOpacity: 1, pillsVisibility: 'visible', timelineOpacity: 1, timelineVisibility: 'visible', transcriptOpacity: '1' };
-		const fading = { opacityBetweenEndpoints: true, tintBetweenEndpoints: true, pillsVisibility: 'visible', timelineVisibility: 'visible', transcriptBetweenEndpoints: true };
-		assert.deepStrictEqual({ hidden, durations, halfwayIn: isFading(halfwayIn), visible, halfwayOut: isFading(halfwayOut), fadedOut, reducedMotionVisible, reducedMotionAnimations, reducedMotionHidden }, {
-			hidden: resting, durations: [[100, 100, 100], [100, 100], [100, 100]], halfwayIn: fading, visible: revealed, halfwayOut: fading, fadedOut: resting,
-			reducedMotionVisible: revealed, reducedMotionAnimations: [0, 0, 0], reducedMotionHidden: resting,
-		});
+		const resting = {
+			bubbleOpacity: 0,
+			requestTint: 'linear-gradient(color(srgb 0.376471 0.376471 0.376471 / 0.4), color(srgb 0.376471 0.376471 0.376471 / 0.4))',
+			pillsOpacity: 0,
+			pillsVisibility: 'hidden',
+			timelineOpacity: 0,
+			timelineVisibility: 'hidden',
+			transcriptOpacity: '0.85'
+		};
+		const revealed = {
+			bubbleOpacity: 0.75,
+			requestTint: 'linear-gradient(color(srgb 0.376471 0.376471 0.376471 / 0.75), color(srgb 0.376471 0.376471 0.376471 / 0.75))',
+			pillsOpacity: 1,
+			pillsVisibility: 'visible',
+			timelineOpacity: 1,
+			timelineVisibility: 'visible',
+			transcriptOpacity: '1'
+		};
+		const fading = {
+			opacityBetweenEndpoints: true,
+			tintBetweenEndpoints: true,
+			pillsVisibility: 'visible',
+			timelineVisibility: 'visible',
+			transcriptBetweenEndpoints: true
+		};
+		assert.deepStrictEqual(
+			{
+				hidden,
+				durations,
+				halfwayIn: isFading(halfwayIn),
+				visible,
+				halfwayOut: isFading(halfwayOut),
+				fadedOut,
+				reducedMotionVisible,
+				reducedMotionAnimations,
+				reducedMotionHidden
+			},
+			{
+				hidden: resting,
+				durations: [
+					[100, 100, 100],
+					[100, 100],
+					[100, 100]
+				],
+				halfwayIn: fading,
+				visible: revealed,
+				halfwayOut: fading,
+				fadedOut: resting,
+				reducedMotionVisible: revealed,
+				reducedMotionAnimations: [0, 0, 0],
+				reducedMotionHidden: resting
+			}
+		);
 	});
 
 	test('fades inactive request bubbles and recesses response backgrounds independently of their contents', () => {
@@ -400,8 +542,10 @@ suite('Sessions - Chat View', () => {
 				hoverBackground,
 				wallpaperTint: targetWindow.getComputedStyle(bubble).backgroundImage,
 				responseBackgroundOpacity: targetWindow.getComputedStyle(response, '::before').opacity,
-				effectiveResponseBackgroundOpacity: Number.parseFloat(targetWindow.getComputedStyle(response, '::before').opacity) * Number.parseFloat(targetWindow.getComputedStyle(list).opacity),
-				contentOpacity: targetWindow.getComputedStyle(response).opacity,
+				effectiveResponseBackgroundOpacity:
+					Number.parseFloat(targetWindow.getComputedStyle(response, '::before').opacity) *
+					Number.parseFloat(targetWindow.getComputedStyle(list).opacity),
+				contentOpacity: targetWindow.getComputedStyle(response).opacity
 			};
 		};
 		const active = readBubbles();
@@ -438,23 +582,63 @@ suite('Sessions - Chat View', () => {
 
 		const tint = 'color(srgb 0.376471 0.376471 0.376471 / 0.4)';
 		const hoverTint = 'color(srgb 0.501961 0.501961 0.501961 / 0.4)';
-		const dimmed = { background: tint, hoverBackground: hoverTint, wallpaperTint: 'none', responseBackgroundOpacity: '0', effectiveResponseBackgroundOpacity: 0, contentOpacity: '1' };
-		const activeWallpaper = { background: 'rgb(16, 16, 16)', hoverBackground: 'rgb(16, 16, 16)', wallpaperTint: 'linear-gradient(rgb(96, 96, 96), rgb(96, 96, 96))', responseBackgroundOpacity: '1', effectiveResponseBackgroundOpacity: 1, contentOpacity: '1' };
-		const revealed = { ...active, background: 'color(srgb 0.376471 0.376471 0.376471 / 0.75)', hoverBackground: 'color(srgb 0.501961 0.501961 0.501961 / 0.75)', responseBackgroundOpacity: '0.75', effectiveResponseBackgroundOpacity: 0.75 };
-		const revealedWallpaper = { ...activeWallpaper, wallpaperTint: 'linear-gradient(color(srgb 0.376471 0.376471 0.376471 / 0.75), color(srgb 0.376471 0.376471 0.376471 / 0.75))', responseBackgroundOpacity: '0.75', effectiveResponseBackgroundOpacity: 0.75 };
-		assert.deepStrictEqual({ active, inactive, hoveredInactive, wallpaper, split, hoveredSplit, focusedSplit, blurredSplit, comparison, highContrast, restored }, {
-			active: { background: 'rgb(96, 96, 96)', hoverBackground: 'rgb(128, 128, 128)', wallpaperTint: 'none', responseBackgroundOpacity: '1', effectiveResponseBackgroundOpacity: 1, contentOpacity: '1' },
-			inactive: dimmed,
-			hoveredInactive: revealed,
-			wallpaper: { ...dimmed, background: 'rgb(16, 16, 16)', hoverBackground: 'rgb(16, 16, 16)', wallpaperTint: `linear-gradient(${tint}, ${tint})` },
-			split: { ...dimmed, background: 'rgb(16, 16, 16)', hoverBackground: 'rgb(16, 16, 16)', wallpaperTint: `linear-gradient(${tint}, ${tint})` },
-			hoveredSplit: revealedWallpaper,
-			focusedSplit: revealedWallpaper,
-			blurredSplit: { ...dimmed, background: 'rgb(16, 16, 16)', hoverBackground: 'rgb(16, 16, 16)', wallpaperTint: `linear-gradient(${tint}, ${tint})` },
-			comparison: activeWallpaper,
-			highContrast: [activeWallpaper, activeWallpaper],
-			restored: activeWallpaper,
-		});
+		const dimmed = {
+			background: tint,
+			hoverBackground: hoverTint,
+			wallpaperTint: 'none',
+			responseBackgroundOpacity: '0',
+			effectiveResponseBackgroundOpacity: 0,
+			contentOpacity: '1'
+		};
+		const activeWallpaper = {
+			background: 'rgb(16, 16, 16)',
+			hoverBackground: 'rgb(16, 16, 16)',
+			wallpaperTint: 'linear-gradient(rgb(96, 96, 96), rgb(96, 96, 96))',
+			responseBackgroundOpacity: '1',
+			effectiveResponseBackgroundOpacity: 1,
+			contentOpacity: '1'
+		};
+		const revealed = {
+			...active,
+			background: 'color(srgb 0.376471 0.376471 0.376471 / 0.75)',
+			hoverBackground: 'color(srgb 0.501961 0.501961 0.501961 / 0.75)',
+			responseBackgroundOpacity: '0.75',
+			effectiveResponseBackgroundOpacity: 0.75
+		};
+		const revealedWallpaper = {
+			...activeWallpaper,
+			wallpaperTint: 'linear-gradient(color(srgb 0.376471 0.376471 0.376471 / 0.75), color(srgb 0.376471 0.376471 0.376471 / 0.75))',
+			responseBackgroundOpacity: '0.75',
+			effectiveResponseBackgroundOpacity: 0.75
+		};
+		assert.deepStrictEqual(
+			{ active, inactive, hoveredInactive, wallpaper, split, hoveredSplit, focusedSplit, blurredSplit, comparison, highContrast, restored },
+			{
+				active: {
+					background: 'rgb(96, 96, 96)',
+					hoverBackground: 'rgb(128, 128, 128)',
+					wallpaperTint: 'none',
+					responseBackgroundOpacity: '1',
+					effectiveResponseBackgroundOpacity: 1,
+					contentOpacity: '1'
+				},
+				inactive: dimmed,
+				hoveredInactive: revealed,
+				wallpaper: { ...dimmed, background: 'rgb(16, 16, 16)', hoverBackground: 'rgb(16, 16, 16)', wallpaperTint: `linear-gradient(${tint}, ${tint})` },
+				split: { ...dimmed, background: 'rgb(16, 16, 16)', hoverBackground: 'rgb(16, 16, 16)', wallpaperTint: `linear-gradient(${tint}, ${tint})` },
+				hoveredSplit: revealedWallpaper,
+				focusedSplit: revealedWallpaper,
+				blurredSplit: {
+					...dimmed,
+					background: 'rgb(16, 16, 16)',
+					hoverBackground: 'rgb(16, 16, 16)',
+					wallpaperTint: `linear-gradient(${tint}, ${tint})`
+				},
+				comparison: activeWallpaper,
+				highContrast: [activeWallpaper, activeWallpaper],
+				restored: activeWallpaper
+			}
+		);
 	});
 
 	test('dims the entire inactive transcript consistently without hiding actions or compounding tool opacity', () => {
@@ -481,7 +665,10 @@ suite('Sessions - Chat View', () => {
 			toolOpacity: targetWindow.getComputedStyle(tool).opacity,
 			actionVisible: targetWindow.getComputedStyle(action).visibility,
 			actionEnabled: button.enabled,
-			effectiveActionOpacity: Math.round(Number.parseFloat(targetWindow.getComputedStyle(list).opacity) * Number.parseFloat(targetWindow.getComputedStyle(action).opacity) * 1000) / 1000,
+			effectiveActionOpacity:
+				Math.round(
+					Number.parseFloat(targetWindow.getComputedStyle(list).opacity) * Number.parseFloat(targetWindow.getComputedStyle(action).opacity) * 1000
+				) / 1000
 		});
 		const active = readTranscript();
 		const states = [active];
@@ -530,9 +717,27 @@ suite('Sessions - Chat View', () => {
 		const highContrast = { ...active, opacity: '0.9', toolOpacity: '0.6', effectiveActionOpacity: 0.9 };
 		assert.deepStrictEqual(states, [
 			{ opacity: '1', toolOpacity: '1', actionVisible: 'visible', actionEnabled: true, effectiveActionOpacity: 1 },
-			dimmed, hovered, dimmed, dimmed, hovered, hovered, dimmed, active,
-			dimmed, hovered, dimmed, dimmed, hovered, hovered, dimmed, active,
-			active, highContrast, active, highContrast, active,
+			dimmed,
+			hovered,
+			dimmed,
+			dimmed,
+			hovered,
+			hovered,
+			dimmed,
+			active,
+			dimmed,
+			hovered,
+			dimmed,
+			dimmed,
+			hovered,
+			hovered,
+			dimmed,
+			active,
+			active,
+			highContrast,
+			active,
+			highContrast,
+			active
 		]);
 	});
 
@@ -557,8 +762,10 @@ suite('Sessions - Chat View', () => {
 			background: targetWindow.getComputedStyle(input).backgroundColor,
 			editorBackground: targetWindow.getComputedStyle(editorBackground).backgroundColor,
 			opacity: targetWindow.getComputedStyle(input).opacity,
-			effectiveEditorOpacity: Number.parseFloat(targetWindow.getComputedStyle(input).opacity) * Number.parseFloat(targetWindow.getComputedStyle(editorContainer).opacity),
-			effectiveExecuteOpacity: Number.parseFloat(targetWindow.getComputedStyle(input).opacity) * Number.parseFloat(targetWindow.getComputedStyle(executeToolbar).opacity),
+			effectiveEditorOpacity:
+				Number.parseFloat(targetWindow.getComputedStyle(input).opacity) * Number.parseFloat(targetWindow.getComputedStyle(editorContainer).opacity),
+			effectiveExecuteOpacity:
+				Number.parseFloat(targetWindow.getComputedStyle(input).opacity) * Number.parseFloat(targetWindow.getComputedStyle(executeToolbar).opacity)
 		});
 		const active = readInput();
 		const states = [active];
@@ -583,12 +790,32 @@ suite('Sessions - Chat View', () => {
 		group.classList.add('active-group');
 		states.push(readInput());
 
-		const dimmed = { background: 'color(srgb 0.1 0.1 0.1)', editorBackground: 'color(srgb 0.1 0.1 0.1)', opacity: '0.6', effectiveEditorOpacity: 0.6, effectiveExecuteOpacity: 0.6 };
-		const highContrast = { background: 'rgb(0, 0, 0)', editorBackground: 'rgb(0, 0, 0)', opacity: '1', effectiveEditorOpacity: 1, effectiveExecuteOpacity: 1 };
+		const dimmed = {
+			background: 'color(srgb 0.1 0.1 0.1)',
+			editorBackground: 'color(srgb 0.1 0.1 0.1)',
+			opacity: '0.6',
+			effectiveEditorOpacity: 0.6,
+			effectiveExecuteOpacity: 0.6
+		};
+		const highContrast = {
+			background: 'rgb(0, 0, 0)',
+			editorBackground: 'rgb(0, 0, 0)',
+			opacity: '1',
+			effectiveEditorOpacity: 1,
+			effectiveExecuteOpacity: 1
+		};
 		const highContrastInactiveSession = { ...highContrast, effectiveEditorOpacity: 0.6, effectiveExecuteOpacity: 0.6 };
 		assert.deepStrictEqual(states, [
 			{ background: 'rgb(255, 255, 255)', editorBackground: 'rgb(255, 255, 255)', opacity: '1', effectiveEditorOpacity: 1, effectiveExecuteOpacity: 1 },
-			dimmed, dimmed, dimmed, active, highContrast, highContrastInactiveSession, highContrast, highContrastInactiveSession, active,
+			dimmed,
+			dimmed,
+			dimmed,
+			active,
+			highContrast,
+			highContrastInactiveSession,
+			highContrast,
+			highContrastInactiveSession,
+			active
 		]);
 	});
 
@@ -603,7 +830,12 @@ suite('Sessions - Chat View', () => {
 			const progressOffsets: string[] = [];
 			let offsetReads = 0;
 			let bannerHeight = 35;
-			Object.defineProperty(widgetContainer, 'offsetTop', { get: () => { offsetReads++; return bannerHeight; } });
+			Object.defineProperty(widgetContainer, 'offsetTop', {
+				get: () => {
+					offsetReads++;
+					return bannerHeight;
+				}
+			});
 			const view: { _layoutChatWidget(): void } = Object.assign(Object.create(ChatView.prototype), {
 				element,
 				_lastLayout: { width: 500, height: 400 },
@@ -613,10 +845,10 @@ suite('Sessions - Chat View', () => {
 				_widgetContainer: widgetContainer,
 				_widget: {
 					layout: (height: number, width: number) => layouts.push([height, width]),
-					setInputPartMaxHeightOverride: (height: number) => inputMaxHeights.push(height),
+					setInputPartMaxHeightOverride: (height: number) => inputMaxHeights.push(height)
 				},
-				_comparisonResult: { layout: () => { } },
-				_layoutStickyScrollBackground: () => { },
+				_comparisonResult: { layout: () => {} },
+				_layoutStickyScrollBackground: () => {}
 			});
 			view._layoutChatWidget();
 			const hiddenReads = offsetReads;
@@ -630,13 +862,22 @@ suite('Sessions - Chat View', () => {
 			banner.classList.add('hidden');
 			view._layoutChatWidget();
 			progressOffsets.push(progress.style.top);
-			assert.deepStrictEqual({ hiddenReads, offsetReads, layouts, inputMaxHeights, progressOffsets, viewportWidth: widgetContainer.style.width }, {
-				hiddenReads: 0, offsetReads: 2,
-				layouts: [[400, 500], [365, 500], [340, 500], [400, 500]],
-				inputMaxHeights: inputOnly ? Array.from({ length: 4 }, () => Number.POSITIVE_INFINITY) : [],
-				progressOffsets: ['0px', '35px', '60px', '0px'],
-				viewportWidth: '500px',
-			});
+			assert.deepStrictEqual(
+				{ hiddenReads, offsetReads, layouts, inputMaxHeights, progressOffsets, viewportWidth: widgetContainer.style.width },
+				{
+					hiddenReads: 0,
+					offsetReads: 2,
+					layouts: [
+						[400, 500],
+						[365, 500],
+						[340, 500],
+						[400, 500]
+					],
+					inputMaxHeights: inputOnly ? Array.from({ length: 4 }, () => Number.POSITIVE_INFINITY) : [],
+					progressOffsets: ['0px', '35px', '60px', '0px'],
+					viewportWidth: '500px'
+				}
+			);
 		});
 	}
 
@@ -649,17 +890,22 @@ suite('Sessions - Chat View', () => {
 		const progressOffsets: string[] = [];
 		let offsetReads = 0;
 		let bannerHeight = 35;
-		Object.defineProperty(widgetContainer, 'offsetTop', { get: () => { offsetReads++; return bannerHeight; } });
+		Object.defineProperty(widgetContainer, 'offsetTop', {
+			get: () => {
+				offsetReads++;
+				return bannerHeight;
+			}
+		});
 		const view: { _layoutChatWidget(): void } = Object.assign(Object.create(ChatView.prototype), {
 			element,
 			_lastLayout: { width: 500, height: 400 },
 			_externalSessionBanner: { domNode: banner },
 			_widgetContainer: widgetContainer,
 			_widget: { layout: (height: number, width: number) => layouts.push([height, width]) },
-			_comparisonResult: { layout: () => { } },
-			_layoutStickyScrollBackground: () => { },
+			_comparisonResult: { layout: () => {} },
+			_layoutStickyScrollBackground: () => {},
 			_inputOnly: observableValue('inputOnly', false),
-			_inputOnlyMaxHeight: 300,
+			_inputOnlyMaxHeight: 300
 		});
 		const inputOnlyState = view as unknown as { _inputOnly: ISettableObservable<boolean>; _inputOnlyStatusShown: boolean };
 		view._layoutChatWidget();
@@ -682,15 +928,26 @@ suite('Sessions - Chat View', () => {
 		bannerHeight = 72;
 		inputOnlyState._inputOnlyStatusShown = true;
 		view._layoutChatWidget();
-		assert.deepStrictEqual({ hiddenReads, offsetReads, layouts, progressOffsets, viewportWidth: widgetContainer.style.width }, {
-			hiddenReads: 0, offsetReads: 4,
-			layouts: [[400, 500], [365, 500], [340, 500], [400, 500], [288, 500], [228, 500]],
-			progressOffsets: ['0px', '35px', '60px', '0px'],
-			viewportWidth: '500px',
-		});
+		assert.deepStrictEqual(
+			{ hiddenReads, offsetReads, layouts, progressOffsets, viewportWidth: widgetContainer.style.width },
+			{
+				hiddenReads: 0,
+				offsetReads: 4,
+				layouts: [
+					[400, 500],
+					[365, 500],
+					[340, 500],
+					[400, 500],
+					[288, 500],
+					[228, 500]
+				],
+				progressOffsets: ['0px', '35px', '60px', '0px'],
+				viewportWidth: '500px'
+			}
+		);
 	});
 
-	test('centers chat content in the width its host lays it out with, to the left of the Session Activity Bar\'s column, and keeps the scrollbar at its right edge', async () => {
+	test(`centers chat content in the width its host lays it out with, to the left of the Session Activity Bar's column, and keeps the scrollbar at its right edge`, async () => {
 		const root = dom.append(dom.getActiveDocument().body, dom.$('.monaco-workbench.agent-sessions-workbench'));
 		disposables.add(toDisposable(() => root.remove()));
 		root.style.setProperty('--vscode-spacing-size240', '24px');
@@ -703,41 +960,69 @@ suite('Sessions - Chat View', () => {
 		const groups = dom.append(session, dom.$('.chat-groups-view.single-group'));
 		const headerHost = dom.append(groups, dom.$('.chat-group-view-bar'));
 		const header = dom.append(dom.append(headerHost, dom.$('.chat-composite-bar.session-header-bar')), dom.$('.chat-composite-bar-header'));
-		const view = disposables.add(new class extends AbstractChatView {
-			readonly kind = 'chat';
-			protected doLayout(): void { }
-			toJSON(): object { return {}; }
-			focus(): void { }
-		}());
+		const view = disposables.add(
+			new (class extends AbstractChatView {
+				readonly kind = 'chat';
+				protected doLayout(): void {}
+				toJSON(): object {
+					return {};
+				}
+				focus(): void {}
+			})()
+		);
 		view.element.classList.add('chat-view-chat');
 		groups.appendChild(view.element);
 		const widget = dom.append(dom.append(view.element, dom.$('.chat-view-widget')), dom.$('.interactive-session'));
 		const listContainer = dom.append(widget, dom.$('.interactive-list'));
-		const tree = disposables.add(new ObjectTree<number>('session-activity-bar-layout-test', listContainer, {
-			getHeight: () => 80,
-			getTemplateId: () => 'message',
-		}, [{
-			templateId: 'message',
-			renderTemplate: container => dom.append(container, dom.$('.interactive-item-container.interactive-response')),
-			renderElement: (node, _index, container: HTMLElement) => { container.textContent = `Response ${node.element}`; },
-			disposeTemplate: () => { },
-		}], { horizontalScrolling: false }));
-		tree.setChildren(null, Array.from({ length: 12 }, (_, element) => ({ element })));
+		const tree = disposables.add(
+			new ObjectTree<number>(
+				'session-activity-bar-layout-test',
+				listContainer,
+				{
+					getHeight: () => 80,
+					getTemplateId: () => 'message'
+				},
+				[
+					{
+						templateId: 'message',
+						renderTemplate: container => dom.append(container, dom.$('.interactive-item-container.interactive-response')),
+						renderElement: (node, _index, container: HTMLElement) => {
+							container.textContent = `Response ${node.element}`;
+						},
+						disposeTemplate: () => {}
+					}
+				],
+				{ horizontalScrolling: false }
+			)
+		);
+		tree.setChildren(
+			null,
+			Array.from({ length: 12 }, (_, element) => ({ element }))
+		);
 		const input = dom.append(widget, dom.$('.interactive-input-part'));
 		const suggestion = dom.append(widget, dom.$('.chat-suggest-next-widget'));
 		const banner = dom.append(view.element, dom.$('.external-session-banner'));
 		const rail = dom.append(widget, dom.$('.prompt-timeline-rail'));
 		// A resting ruler mark: a short bar at the right of the rail's marks lane.
-		const markBar = dom.append(dom.append(dom.append(rail, dom.$('.prompt-timeline-ruler-marks')), dom.$('button.prompt-timeline-ruler-mark')), dom.$('span.prompt-timeline-ruler-bar'));
-		await retry(async () => {
-			const targetWindow = dom.getWindow(root);
-			if (targetWindow.getComputedStyle(header).maxWidth !== '950px'
-				|| targetWindow.getComputedStyle(widget).maxWidth !== 'none'
-				|| targetWindow.getComputedStyle(banner).boxSizing !== 'border-box'
-				|| targetWindow.getComputedStyle(rail).position !== 'absolute') {
-				throw new Error('Session header and chat styles have not loaded');
-			}
-		}, 10, 100);
+		const markBar = dom.append(
+			dom.append(dom.append(rail, dom.$('.prompt-timeline-ruler-marks')), dom.$('button.prompt-timeline-ruler-mark')),
+			dom.$('span.prompt-timeline-ruler-bar')
+		);
+		await retry(
+			async () => {
+				const targetWindow = dom.getWindow(root);
+				if (
+					targetWindow.getComputedStyle(header).maxWidth !== '950px' ||
+					targetWindow.getComputedStyle(widget).maxWidth !== 'none' ||
+					targetWindow.getComputedStyle(banner).boxSizing !== 'border-box' ||
+					targetWindow.getComputedStyle(rail).position !== 'absolute'
+				) {
+					throw new Error('Session header and chat styles have not loaded');
+				}
+			},
+			10,
+			100
+		);
 
 		const snapshot = (width: number, split = false) => {
 			widget.classList.remove('prompt-timeline-host', 'prompt-timeline-with-rail');
@@ -759,7 +1044,7 @@ suite('Sessions - Chat View', () => {
 				input: band(input),
 				suggestion: band(suggestion),
 				banner: band(banner),
-				scrollbarRight: Math.round(scrollbar.getBoundingClientRect().right - origin.left),
+				scrollbarRight: Math.round(scrollbar.getBoundingClientRect().right - origin.left)
 			};
 		};
 		// The ruler prompt timeline: where response content and the input sit, and the center of a resting mark.
@@ -773,26 +1058,32 @@ suite('Sessions - Chat View', () => {
 			const markBounds = markBar.getBoundingClientRect();
 			const inputBounds = input.getBoundingClientRect();
 			return {
-				content: [Math.round(responseBounds.left + Number.parseFloat(responseStyle.paddingLeft) - origin.left), Math.round(responseBounds.right - Number.parseFloat(responseStyle.paddingRight) - origin.left)],
+				content: [
+					Math.round(responseBounds.left + Number.parseFloat(responseStyle.paddingLeft) - origin.left),
+					Math.round(responseBounds.right - Number.parseFloat(responseStyle.paddingRight) - origin.left)
+				],
 				input: [Math.round(inputBounds.left - origin.left), Math.round(inputBounds.width)],
-				markCenter: Math.round(markBounds.left + markBounds.width / 2 - origin.left),
+				markCenter: Math.round(markBounds.left + markBounds.width / 2 - origin.left)
 			};
 		};
 
 		// With the Session Activity Bar, a 600px wide chat is laid out with 566px, to the left of the strip's 34px column.
-		assert.deepStrictEqual({
-			narrow: snapshot(566),
-			wide: snapshot(1166),
-			split: snapshot(1166, true),
-			ruler: rulerSnapshot(566),
-		}, {
-			// The response is full width for its own padding to center it; the scrollbar is at the chat's right edge.
-			narrow: { header: [0, 566], response: [0, 566], input: [0, 566], suggestion: [0, 566], banner: [24, 518], scrollbarRight: 566 },
-			wide: { header: [108, 950], response: [108, 950], input: [108, 950], suggestion: [108, 950], banner: [108, 950], scrollbarRight: 1166 },
-			split: { header: [0, 1166], response: [0, 1166], input: [0, 1166], suggestion: [0, 1166], banner: [108, 950], scrollbarRight: 1166 },
-			// The ruler keeps its own right-side reservation beside the scrollbar, as in a chat without the strip.
-			ruler: { content: [24, 496], input: [0, 566], markCenter: 546 },
-		});
+		assert.deepStrictEqual(
+			{
+				narrow: snapshot(566),
+				wide: snapshot(1166),
+				split: snapshot(1166, true),
+				ruler: rulerSnapshot(566)
+			},
+			{
+				// The response is full width for its own padding to center it; the scrollbar is at the chat's right edge.
+				narrow: { header: [0, 566], response: [0, 566], input: [0, 566], suggestion: [0, 566], banner: [24, 518], scrollbarRight: 566 },
+				wide: { header: [108, 950], response: [108, 950], input: [108, 950], suggestion: [108, 950], banner: [108, 950], scrollbarRight: 1166 },
+				split: { header: [0, 1166], response: [0, 1166], input: [0, 1166], suggestion: [0, 1166], banner: [108, 950], scrollbarRight: 1166 },
+				// The ruler keeps its own right-side reservation beside the scrollbar, as in a chat without the strip.
+				ruler: { content: [24, 496], input: [0, 566], markCenter: 546 }
+			}
+		);
 	});
 
 	test('lays out the new-chat-in-session composer like the new-session composer, centered in the width its host lays it out with', async () => {
@@ -802,27 +1093,38 @@ suite('Sessions - Chat View', () => {
 		root.style.setProperty('--vscode-spacing-size200', '20px');
 		const part = dom.append(root, dom.$('.part.sessionspart.sessions-chat-surface'));
 		const render = (widgetClass: string) => {
-			const view = disposables.add(new class extends AbstractChatView {
-				readonly kind = 'newChatInSession';
-				protected doLayout(): void { }
-				toJSON(): object { return {}; }
-				focus(): void { }
-			}());
+			const view = disposables.add(
+				new (class extends AbstractChatView {
+					readonly kind = 'newChatInSession';
+					protected doLayout(): void {}
+					toJSON(): object {
+						return {};
+					}
+					focus(): void {}
+				})()
+			);
 			view.element.classList.add('chat-view-new');
 			part.appendChild(view.element);
 			const container = dom.append(dom.append(view.element, dom.$(widgetClass)), dom.$('.new-chat-widget-container.revealed'));
 			const content = dom.append(container, dom.$('.new-chat-widget-content'));
-			const workspaceRow = dom.append(dom.append(content, dom.$('.new-session-workspace-picker-container')), dom.$('.sessions-workspace-category-picker'));
+			const workspaceRow = dom.append(
+				dom.append(content, dom.$('.new-session-workspace-picker-container')),
+				dom.$('.sessions-workspace-category-picker')
+			);
 			dom.append(workspaceRow, dom.$('.sessions-chat-picker-slot.sessions-workspace-category-picker-slot'));
 			return { view, content, workspaceRow, inputArea: dom.append(content, dom.$('.new-chat-input-area')) };
 		};
 		const newSession = render('.sessions-chat-widget');
 		const nestedSession = render('.sessions-chat-widget.new-chat-in-session');
-		await retry(async () => {
-			if (dom.getWindow(root).getComputedStyle(nestedSession.content).maxWidth !== '800px') {
-				throw new Error('New chat styles have not loaded');
-			}
-		}, 10, 100);
+		await retry(
+			async () => {
+				if (dom.getWindow(root).getComputedStyle(nestedSession.content).maxWidth !== '800px') {
+					throw new Error('New chat styles have not loaded');
+				}
+			},
+			10,
+			100
+		);
 
 		const bounds = (composer: typeof newSession, width: number) => {
 			part.style.width = `${width}px`;
@@ -839,14 +1141,43 @@ suite('Sessions - Chat View', () => {
 			// To the left of the Session Activity Bar's column, in a 600px wide session view.
 			activityBar: bounds(composer, 566),
 			disabled: bounds(composer, 600),
-			wide: bounds(composer, 1400),
+			wide: bounds(composer, 1400)
 		});
 
-		assert.deepStrictEqual({ newSession: snapshot(newSession), nestedSession: snapshot(nestedSession) }, {
-			// The options row and the input share the centered column.
-			newSession: { activityBar: [[16, 550], [16, 550]], disabled: [[16, 584], [16, 584]], wide: [[300, 1100], [300, 1100]] },
-			nestedSession: { activityBar: [[16, 550], [16, 550]], disabled: [[16, 584], [16, 584]], wide: [[300, 1100], [300, 1100]] },
-		});
+		assert.deepStrictEqual(
+			{ newSession: snapshot(newSession), nestedSession: snapshot(nestedSession) },
+			{
+				// The options row and the input share the centered column.
+				newSession: {
+					activityBar: [
+						[16, 550],
+						[16, 550]
+					],
+					disabled: [
+						[16, 584],
+						[16, 584]
+					],
+					wide: [
+						[300, 1100],
+						[300, 1100]
+					]
+				},
+				nestedSession: {
+					activityBar: [
+						[16, 550],
+						[16, 550]
+					],
+					disabled: [
+						[16, 584],
+						[16, 584]
+					],
+					wide: [
+						[300, 1100],
+						[300, 1100]
+					]
+				}
+			}
+		);
 	});
 
 	test('shows only the input, below the latest message and its response once there is one, switches to the conversation and back, and can be disabled', () => {
@@ -860,7 +1191,10 @@ suite('Sessions - Chat View', () => {
 		const responseIconElement = dom.append(responseElement, dom.$('span'));
 		const responseText = dom.append(responseElement, dom.$('span'));
 		const statuses: string[] = [];
-		const requestIcon = { setStatus: (status: SessionStatus, _isRead: boolean, _isArchived: boolean, completedIcon?: ThemeIcon) => statuses.push(`${status}${completedIcon ? `/${completedIcon.id}` : ''}`) };
+		const requestIcon = {
+			setStatus: (status: SessionStatus, _isRead: boolean, _isArchived: boolean, completedIcon?: ThemeIcon) =>
+				statuses.push(`${status}${completedIcon ? `/${completedIcon.id}` : ''}`)
+		};
 		const enabled = observableValue('enabled', false);
 		const needsConversation = observableValue('needsConversation', false);
 		const pillsElement = dom.$('div');
@@ -889,16 +1223,20 @@ suite('Sessions - Chat View', () => {
 			_announce: (message: string) => events.push(`announce: ${message}`),
 			_showPills: true,
 			_chatPills: { element: pillsElement, visible: true },
-			_widget: { inputPart: { persistentContentContainerElement: dom.$('div'), setSingleLine: (singleLine: boolean) => events.push(`singleLine=${singleLine}`) } },
+			_widget: {
+				inputPart: { persistentContentContainerElement: dom.$('div'), setSingleLine: (singleLine: boolean) => events.push(`singleLine=${singleLine}`) }
+			}
 		});
 		Object.defineProperty(view, 'inputOnly', { value: (view as unknown as { _inputOnly: IObservable<boolean> })._inputOnly });
 		Object.defineProperty(view, 'canShowInputOnly', { value: derived(reader => enabled.read(reader) && !needsConversation.read(reader)) });
 		const step = (name: string) => {
 			view._renderInputOnlyStatus();
-			const shown = (element: HTMLElement, text: string) => element.classList.contains('hidden') ? 'hidden' : text;
+			const shown = (element: HTMLElement, text: string) => (element.classList.contains('hidden') ? 'hidden' : text);
 			const request = `${requestIconElement.getAttribute('aria-label')} (${requestIconElement.classList.contains('hidden') ? 'no icon' : statuses.at(-1)}): ${requestText.textContent}`;
 			const response = `${responseIconElement.classList.contains('hidden') ? '' : 'spinner '}${responseText.textContent}`;
-			events.push(`${name}: inputOnly=${view.inputOnly.get()} class=${view.element.classList.contains('input-only')} pills=${pillsElement.style.display !== 'none'} status=${shown(statusElement, `[${request}] [${response}]`)}`);
+			events.push(
+				`${name}: inputOnly=${view.inputOnly.get()} class=${view.element.classList.contains('input-only')} pills=${pillsElement.style.display !== 'none'} status=${shown(statusElement, `[${request}] [${response}]`)}`
+			);
 		};
 
 		view.setInputOnly(true);
@@ -928,15 +1266,32 @@ suite('Sessions - Chat View', () => {
 
 		assert.deepStrictEqual(events, [
 			'before enabled: inputOnly=false class=false pills=true status=hidden',
-			'singleLine=true', 'layout', 'empty chat: inputOnly=true class=true pills=false status=hidden',
-			'layout', `working: inputOnly=true class=true pills=false status=[Working (no icon): Add a bullet] [spinner Reading chatpad.md]`,
-			'singleLine=false', 'layout', 'layout', 'show conversation: inputOnly=false class=false pills=true status=hidden',
-			'singleLine=true', 'layout', 'layout', 'announce: Chat is waiting for your input', `waiting: inputOnly=true class=true pills=false status=[Waiting for your input (${SessionStatus.NeedsInput}): Add a bullet] [Adding]`,
+			'singleLine=true',
+			'layout',
+			'empty chat: inputOnly=true class=true pills=false status=hidden',
+			'layout',
+			`working: inputOnly=true class=true pills=false status=[Working (no icon): Add a bullet] [spinner Reading chatpad.md]`,
+			'singleLine=false',
+			'layout',
+			'layout',
+			'show conversation: inputOnly=false class=false pills=true status=hidden',
+			'singleLine=true',
+			'layout',
+			'layout',
+			'announce: Chat is waiting for your input',
+			`waiting: inputOnly=true class=true pills=false status=[Waiting for your input (${SessionStatus.NeedsInput}): Add a bullet] [Adding]`,
 			`waiting, rendered again: inputOnly=true class=true pills=false status=[Waiting for your input (${SessionStatus.NeedsInput}): Add a bullet] [Adding]`,
 			'done: inputOnly=true class=true pills=false status=[Done (no icon): Add a bullet] [Added the bullet.]',
-			'singleLine=false', 'layout', 'layout', 'needs the conversation: inputOnly=false class=false pills=true status=hidden',
-			'singleLine=false', 'layout', 'disabled: inputOnly=false class=false pills=true status=hidden',
-			'singleLine=false', 'layout', 'enabled with the conversation: inputOnly=false class=false pills=true status=hidden',
+			'singleLine=false',
+			'layout',
+			'layout',
+			'needs the conversation: inputOnly=false class=false pills=true status=hidden',
+			'singleLine=false',
+			'layout',
+			'disabled: inputOnly=false class=false pills=true status=hidden',
+			'singleLine=false',
+			'layout',
+			'enabled with the conversation: inputOnly=false class=false pills=true status=hidden'
 		]);
 	});
 
@@ -951,102 +1306,137 @@ suite('Sessions - Chat View', () => {
 				isIncomplete: constObservable(true),
 				isPendingConfirmation: constObservable(undefined),
 				state: ResponseModelState.Pending,
-				response: { value: [] },
-			},
+				response: { value: [] }
+			}
 		};
 		const model = { lastRequestObs: constObservable(request), getRequests: () => [request] } as unknown as IChatModel;
 		const enabled = observableValue('enabled', false);
-		const view = Object.assign(Object.create(ChatView.prototype), { _inputOnlyEnabled: enabled }) as { _createInputOnlyStatus(chatModel: IObservable<IChatModel | undefined>): IObservable<IInputOnlyStatus> };
+		const view = Object.assign(Object.create(ChatView.prototype), { _inputOnlyEnabled: enabled }) as {
+			_createInputOnlyStatus(chatModel: IObservable<IChatModel | undefined>): IObservable<IInputOnlyStatus>;
+		};
 		const status = view._createInputOnlyStatus(constObservable(model));
 		const statuses: IInputOnlyStatus[] = [];
-		disposables.add(autorun(reader => { statuses.push(status.read(reader)); }));
-		const chunks = () => { for (let i = 0; i < 3; i++) { onDidChange.fire(); } };
+		disposables.add(
+			autorun(reader => {
+				statuses.push(status.read(reader));
+			})
+		);
+		const chunks = () => {
+			for (let i = 0; i < 3; i++) {
+				onDidChange.fire();
+			}
+		};
 		chunks();
 		const whileDisabled = statuses.length;
 		enabled.set(true, undefined);
 		chunks();
-		assert.deepStrictEqual({ whileDisabled, empty: statuses[0], enabled: statuses.slice(1) }, {
-			whileDisabled: 1,
-			empty: {},
-			enabled: Array(4).fill({ requestId: 'r1', request: 'Add a bullet', state: 'working', response: 'Working...' }),
-		});
+		assert.deepStrictEqual(
+			{ whileDisabled, empty: statuses[0], enabled: statuses.slice(1) },
+			{
+				whileDisabled: 1,
+				empty: {},
+				enabled: Array(4).fill({ requestId: 'r1', request: 'Add a bullet', state: 'working', response: 'Working...' })
+			}
+		);
 	});
 
 	test('shows what a working response does: its latest progress message or running tool', () => {
-		const tool = (state: IChatToolInvocation.StateKind) => ({ kind: 'toolInvocation', invocationMessage: new MarkdownString('Running `npm test`'), state: constObservable({ type: state }) }) as unknown as IChatProgressResponseContent;
+		const tool = (state: IChatToolInvocation.StateKind) =>
+			({
+				kind: 'toolInvocation',
+				invocationMessage: new MarkdownString('Running `npm test`'),
+				state: constObservable({ type: state })
+			}) as unknown as IChatProgressResponseContent;
 		const progressMessage = { kind: 'progressMessage', content: new MarkdownString('Reading **chatpad.md**') } as IChatProgressResponseContent;
 		const markdown = { kind: 'markdownContent', content: new MarkdownString('Done') } as IChatProgressResponseContent;
 
-		assert.deepStrictEqual({
-			noProgressYet: getInputOnlyProgressMessage([markdown], undefined),
-			progressMessage: getInputOnlyProgressMessage([tool(IChatToolInvocation.StateKind.Completed), progressMessage, markdown], undefined),
-			runningTool: getInputOnlyProgressMessage([progressMessage, tool(IChatToolInvocation.StateKind.Executing)], undefined),
-			completedToolAfterProgress: getInputOnlyProgressMessage([progressMessage, tool(IChatToolInvocation.StateKind.Completed)], undefined),
-		}, {
-			noProgressYet: 'Working...',
-			progressMessage: 'Reading chatpad.md',
-			runningTool: 'Running npm test',
-			completedToolAfterProgress: 'Reading chatpad.md',
-		});
+		assert.deepStrictEqual(
+			{
+				noProgressYet: getInputOnlyProgressMessage([markdown], undefined),
+				progressMessage: getInputOnlyProgressMessage([tool(IChatToolInvocation.StateKind.Completed), progressMessage, markdown], undefined),
+				runningTool: getInputOnlyProgressMessage([progressMessage, tool(IChatToolInvocation.StateKind.Executing)], undefined),
+				completedToolAfterProgress: getInputOnlyProgressMessage([progressMessage, tool(IChatToolInvocation.StateKind.Completed)], undefined)
+			},
+			{
+				noProgressYet: 'Working...',
+				progressMessage: 'Reading chatpad.md',
+				runningTool: 'Running npm test',
+				completedToolAfterProgress: 'Reading chatpad.md'
+			}
+		);
 	});
 
 	test('shows whether a response works, waits for the user, or how it ended, and its answer as one line', () => {
-		assert.deepStrictEqual({
-			states: {
-				working: getInputOnlyResponseState(true, false, ResponseModelState.Pending),
-				waitingForUser: getInputOnlyResponseState(true, true, ResponseModelState.NeedsInput),
-				succeeded: getInputOnlyResponseState(false, false, ResponseModelState.Complete),
-				failed: getInputOnlyResponseState(false, false, ResponseModelState.Failed),
-				canceled: getInputOnlyResponseState(false, false, ResponseModelState.Cancelled),
+		assert.deepStrictEqual(
+			{
+				states: {
+					working: getInputOnlyResponseState(true, false, ResponseModelState.Pending),
+					waitingForUser: getInputOnlyResponseState(true, true, ResponseModelState.NeedsInput),
+					succeeded: getInputOnlyResponseState(false, false, ResponseModelState.Complete),
+					failed: getInputOnlyResponseState(false, false, ResponseModelState.Failed),
+					canceled: getInputOnlyResponseState(false, false, ResponseModelState.Cancelled)
+				},
+				text: {
+					none: getInputOnlyResponseText(''),
+					blank: getInputOnlyResponseText('  \n\n '),
+					markdown: getInputOnlyResponseText('# Added\n\nAdded **Buy milk** to the `chatpad.md` note.\n\n- one\n- two'),
+					long: getInputOnlyResponseText('word '.repeat(400))?.length
+				}
 			},
-			text: {
-				none: getInputOnlyResponseText(''),
-				blank: getInputOnlyResponseText('  \n\n '),
-				markdown: getInputOnlyResponseText('# Added\n\nAdded **Buy milk** to the `chatpad.md` note.\n\n- one\n- two'),
-				long: getInputOnlyResponseText('word '.repeat(400))?.length,
-			},
-		}, {
-			states: { working: 'working', waitingForUser: 'waiting', succeeded: 'succeeded', failed: 'failed', canceled: 'canceled' },
-			text: { none: undefined, blank: undefined, markdown: 'Added Added Buy milk to the chatpad.md note. one two', long: 999 },
-		});
+			{
+				states: { working: 'working', waitingForUser: 'waiting', succeeded: 'succeeded', failed: 'failed', canceled: 'canceled' },
+				text: { none: undefined, blank: undefined, markdown: 'Added Added Buy milk to the chatpad.md note. one two', long: 999 }
+			}
+		);
 	});
 
 	test('shows the conversation only for input that is not shown above the input', () => {
-		const waitingTool = (title: string | undefined) => ({ kind: 'toolInvocation', presentation: undefined, toolId: 'editFile', source: { type: 'internal' }, state: constObservable({ type: IChatToolInvocation.StateKind.WaitingForConfirmation, confirmationMessages: title ? { title } : undefined }) }) as unknown as IChatToolInvocation;
-		const model = (pending: boolean, tools: IChatToolInvocation[], parts: object[] = []) => ({
-			lastRequestObs: constObservable({
-				response: {
-					isPendingConfirmation: constObservable(pending ? { startedWaitingAt: 0 } : undefined),
-					pendingToolInvocations: constObservable(tools),
-					response: { value: parts },
-				},
-			}),
-		}) as unknown as IChatModel;
+		const waitingTool = (title: string | undefined) =>
+			({
+				kind: 'toolInvocation',
+				presentation: undefined,
+				toolId: 'editFile',
+				source: { type: 'internal' },
+				state: constObservable({ type: IChatToolInvocation.StateKind.WaitingForConfirmation, confirmationMessages: title ? { title } : undefined })
+			}) as unknown as IChatToolInvocation;
+		const model = (pending: boolean, tools: IChatToolInvocation[], parts: object[] = []) =>
+			({
+				lastRequestObs: constObservable({
+					response: {
+						isPendingConfirmation: constObservable(pending ? { startedWaitingAt: 0 } : undefined),
+						pendingToolInvocations: constObservable(tools),
+						response: { value: parts }
+					}
+				})
+			}) as unknown as IChatModel;
 		const needsConversation = (chatModel: IChatModel | undefined, carousel = true) => needsConversationForInput(chatModel, carousel, undefined);
 
-		assert.deepStrictEqual({
-			noModel: needsConversation(undefined),
-			notWaiting: needsConversation(model(false, [], [{ kind: 'confirmation' }])),
-			approvalInCarousel: needsConversation(model(true, [waitingTool('Allow edit?')])),
-			approvalWithCarouselDisabled: needsConversation(model(true, [waitingTool('Allow edit?')]), false),
-			approvalWithoutTitle: needsConversation(model(true, [waitingTool(undefined)])),
-			question: needsConversation(model(true, [], [{ kind: 'questionCarousel' }])),
-			confirmation: needsConversation(model(true, [], [{ kind: 'confirmation' }])),
-			answeredConfirmation: needsConversation(model(true, [], [{ kind: 'confirmation', isUsed: true }, { kind: 'questionCarousel' }])),
-			planReview: needsConversation(model(true, [], [{ kind: 'planReview' }])),
-			elicitation: needsConversation(model(true, [], [{ kind: 'elicitation2', state: constObservable(ElicitationState.Pending) }])),
-		}, {
-			noModel: false,
-			notWaiting: false,
-			approvalInCarousel: false,
-			approvalWithCarouselDisabled: true,
-			approvalWithoutTitle: true,
-			question: false,
-			confirmation: true,
-			answeredConfirmation: false,
-			planReview: true,
-			elicitation: true,
-		});
+		assert.deepStrictEqual(
+			{
+				noModel: needsConversation(undefined),
+				notWaiting: needsConversation(model(false, [], [{ kind: 'confirmation' }])),
+				approvalInCarousel: needsConversation(model(true, [waitingTool('Allow edit?')])),
+				approvalWithCarouselDisabled: needsConversation(model(true, [waitingTool('Allow edit?')]), false),
+				approvalWithoutTitle: needsConversation(model(true, [waitingTool(undefined)])),
+				question: needsConversation(model(true, [], [{ kind: 'questionCarousel' }])),
+				confirmation: needsConversation(model(true, [], [{ kind: 'confirmation' }])),
+				answeredConfirmation: needsConversation(model(true, [], [{ kind: 'confirmation', isUsed: true }, { kind: 'questionCarousel' }])),
+				planReview: needsConversation(model(true, [], [{ kind: 'planReview' }])),
+				elicitation: needsConversation(model(true, [], [{ kind: 'elicitation2', state: constObservable(ElicitationState.Pending) }]))
+			},
+			{
+				noModel: false,
+				notWaiting: false,
+				approvalInCarousel: false,
+				approvalWithCarouselDisabled: true,
+				approvalWithoutTitle: true,
+				question: false,
+				confirmation: true,
+				answeredConfirmation: false,
+				planReview: true,
+				elicitation: true
+			}
+		);
 	});
 
 	test('summarizes only the exact comparison evaluator chat, or its legacy main chat', () => {
@@ -1056,42 +1446,56 @@ suite('Sessions - Chat View', () => {
 		const mainChat = URI.parse('test:/main-chat');
 		const secondaryChat = URI.parse('test:/secondary-chat');
 		const harness = { providerId: 'test', sessionTypeId: 'test', label: 'Test' };
-		const comparisons: ISessionComparison[] = [{
-			id: 'comparison', groupId: 'group', title: 'Compare', createdAt: 1,
-			workspace: URI.file('/workspace'), prompt: 'Implement the task',
-			participants: [
-				{ id: 'attempt', role: SessionComparisonParticipantRole.Attempt, harness, sessionResource: attempt },
-				{ id: 'judge', role: SessionComparisonParticipantRole.Judge, harness, sessionResource: judge },
-				{ id: 'synthesis', role: SessionComparisonParticipantRole.Synthesis, harness, sessionResource: synthesis },
-			],
-		}];
-		assert.deepStrictEqual({
-			attempt: getSessionComparisonRequestSummary(comparisons, attempt, mainChat, mainChat),
-			judge: getSessionComparisonRequestSummary(comparisons, judge, mainChat, mainChat),
-			synthesis: getSessionComparisonRequestSummary(comparisons, synthesis, mainChat, mainChat),
-			ordinary: getSessionComparisonRequestSummary(comparisons, URI.parse('test:/ordinary'), mainChat, mainChat),
-			secondary: getSessionComparisonRequestSummary(comparisons, judge, secondaryChat, mainChat),
-			unresolvedChat: getSessionComparisonRequestSummary(comparisons, judge, undefined, mainChat),
-			unresolvedSession: getSessionComparisonRequestSummary(comparisons, undefined, mainChat, mainChat),
-			unresolvedComparison: getSessionComparisonRequestSummary([], judge, mainChat, mainChat),
-		}, {
-			attempt: undefined, judge: 'Judge Instructions', synthesis: 'Synthesis Instructions',
-			ordinary: undefined, secondary: undefined, unresolvedChat: undefined, unresolvedSession: undefined, unresolvedComparison: undefined,
-		});
+		const comparisons: ISessionComparison[] = [
+			{
+				id: 'comparison',
+				groupId: 'group',
+				title: 'Compare',
+				createdAt: 1,
+				workspace: URI.file('/workspace'),
+				prompt: 'Implement the task',
+				participants: [
+					{ id: 'attempt', role: SessionComparisonParticipantRole.Attempt, harness, sessionResource: attempt },
+					{ id: 'judge', role: SessionComparisonParticipantRole.Judge, harness, sessionResource: judge },
+					{ id: 'synthesis', role: SessionComparisonParticipantRole.Synthesis, harness, sessionResource: synthesis }
+				]
+			}
+		];
+		assert.deepStrictEqual(
+			{
+				attempt: getSessionComparisonRequestSummary(comparisons, attempt, mainChat, mainChat),
+				judge: getSessionComparisonRequestSummary(comparisons, judge, mainChat, mainChat),
+				synthesis: getSessionComparisonRequestSummary(comparisons, synthesis, mainChat, mainChat),
+				ordinary: getSessionComparisonRequestSummary(comparisons, URI.parse('test:/ordinary'), mainChat, mainChat),
+				secondary: getSessionComparisonRequestSummary(comparisons, judge, secondaryChat, mainChat),
+				unresolvedChat: getSessionComparisonRequestSummary(comparisons, judge, undefined, mainChat),
+				unresolvedSession: getSessionComparisonRequestSummary(comparisons, undefined, mainChat, mainChat),
+				unresolvedComparison: getSessionComparisonRequestSummary([], judge, mainChat, mainChat)
+			},
+			{
+				attempt: undefined,
+				judge: 'Judge Instructions',
+				synthesis: 'Synthesis Instructions',
+				ordinary: undefined,
+				secondary: undefined,
+				unresolvedChat: undefined,
+				unresolvedSession: undefined,
+				unresolvedComparison: undefined
+			}
+		);
 		const nested = comparisons.map(comparison => ({
-			...comparison, sessionResource: attempt,
-			participants: comparison.participants.map(participant => ({ ...participant, sessionResource: attempt, chatResource: participant.sessionResource })),
+			...comparison,
+			sessionResource: attempt,
+			participants: comparison.participants.map(participant => ({ ...participant, sessionResource: attempt, chatResource: participant.sessionResource }))
 		}));
-		assert.deepStrictEqual([attempt, judge, synthesis, secondaryChat].map(chat =>
-			getSessionComparisonRequestSummary(nested, attempt, chat, attempt),
-		), [undefined, 'Judge Instructions', 'Synthesis Instructions', undefined]);
+		assert.deepStrictEqual(
+			[attempt, judge, synthesis, secondaryChat].map(chat => getSessionComparisonRequestSummary(nested, attempt, chat, attempt)),
+			[undefined, 'Judge Instructions', 'Synthesis Instructions', undefined]
+		);
 	});
 
 	test('does not render the running-session secondary toolbar for the experimental composer', () => {
-		assert.deepStrictEqual([
-			shouldRenderRunningSessionSecondaryToolbar(false),
-			shouldRenderRunningSessionSecondaryToolbar(true),
-		], [true, false]);
+		assert.deepStrictEqual([shouldRenderRunningSessionSecondaryToolbar(false), shouldRenderRunningSessionSecondaryToolbar(true)], [true, false]);
 	});
 
 	test('reserves only the collapsed context usage widget width in the experimental composer', () => {
@@ -1104,16 +1508,19 @@ suite('Sessions - Chat View', () => {
 			selectWorkspace: (folder: URI, options?: ISelectWorkspaceOptions) => {
 				calls.push({ folder, options });
 				return 'applied';
-			},
+			}
 		});
 		const results = [undefined, Object.create(NewChatInSessionWidget.prototype), widget].map(_widget => {
 			const view: NewChatView = Object.assign(Object.create(NewChatView.prototype), { _widget });
 			return view.selectWorkspace(URI.file('/requested'), { isDefault: true });
 		});
-		assert.deepStrictEqual({ results, calls }, {
-			results: ['notReady', 'notReady', 'applied'],
-			calls: [{ folder: URI.file('/requested'), options: { isDefault: true } }],
-		});
+		assert.deepStrictEqual(
+			{ results, calls },
+			{
+				results: ['notReady', 'notReady', 'applied'],
+				calls: [{ folder: URI.file('/requested'), options: { isDefault: true } }]
+			}
+		);
 	});
 
 	/** Reaches the banner without standing up the widget's whole service graph. */
@@ -1183,7 +1590,7 @@ suite('Sessions - Chat View', () => {
 			_modelRef: modelRef,
 			_respondentBinding: disposables.add(new MutableDisposable()),
 			_preparationModel: { value: undefined },
-			_loadChat: (chatResource: URI) => loads.push(chatResource),
+			_loadChat: (chatResource: URI) => loads.push(chatResource)
 		}) as {
 			_retryUnresolvedChatLoad(addedSessionTypes: readonly string[]): void;
 		};
@@ -1205,14 +1612,14 @@ suite('Sessions - Chat View', () => {
 		const loading = observableValue('loading', false);
 		const loadedChatResource = observableValue<URI | undefined>('loadedChatResource', undefined);
 		const loadFailure = observableValue<{ resource: URI; status: IChatSessionHistoryStatus } | undefined>('loadFailure', undefined);
-		const chat = new class extends mock<IChat>() {
+		const chat = new (class extends mock<IChat>() {
 			override readonly resource = resource;
 			override readonly interactivity = interactivity;
-		}();
-		const session = new class extends mock<ISession>() {
+		})();
+		const session = new (class extends mock<ISession>() {
 			override readonly resource = resource;
 			override readonly loading = loading;
-		}();
+		})();
 		let inputState = { readOnly: false, keepInputVisible: false };
 		let displayedHistoryStatus: IChatSessionHistoryStatus | undefined;
 		let attempts = 0;
@@ -1229,18 +1636,18 @@ suite('Sessions - Chat View', () => {
 			_loadFailure: loadFailure,
 			historyStatus: constObservable(undefined),
 			isInputBlocked: inputBlocked,
-			chatPillsDebugService: { clear: () => { } },
-			_externalSessionBanner: { setSession: () => { } },
-			_chatPills: { setChat: () => { } },
-			_selectionSideChatController: { setChat: () => { } },
-			_banners: { setDebugData: () => { } },
-			_applyHistoryKey: () => { },
+			chatPillsDebugService: { clear: () => {} },
+			_externalSessionBanner: { setSession: () => {} },
+			_chatPills: { setChat: () => {} },
+			_selectionSideChatController: { setChat: () => {} },
+			_banners: { setDebugData: () => {} },
+			_applyHistoryKey: () => {},
 			_widget: {
 				setReadOnly: (readOnly: boolean, keepInputVisible: boolean, status?: IChatSessionHistoryStatus) => {
 					inputState = { readOnly, keepInputVisible };
 					displayedHistoryStatus = status;
 				}
-			},
+			}
 		});
 		view.setChat(chat, undefined, session, () => attempts++);
 		const restoringSavedDraft = inputState;
@@ -1275,29 +1682,53 @@ suite('Sessions - Chat View', () => {
 		view.setChat(chat, undefined, session);
 		view._handleDraftInput();
 
-		assert.deepStrictEqual({ restoringSavedDraft, offline, recordedHistory, waitingForLiveContent, ready, failedLoad, authenticating, revoked, archived: inputState, attempts }, {
-			restoringSavedDraft: { readOnly: true, keepInputVisible: false },
-			offline: { inputState: { readOnly: true, keepInputVisible: true }, attempts: 0 },
-			recordedHistory: { readOnly: true, keepInputVisible: true },
-			waitingForLiveContent: { readOnly: true, keepInputVisible: true },
-			ready: { readOnly: false, keepInputVisible: false },
-			failedLoad: { inputState: { readOnly: true, keepInputVisible: false }, message: 'Saved history is unavailable' },
-			authenticating: { readOnly: true, keepInputVisible: true },
-			revoked: { readOnly: true, keepInputVisible: false },
-			archived: { readOnly: true, keepInputVisible: false },
-			attempts: 1,
-		});
+		assert.deepStrictEqual(
+			{
+				restoringSavedDraft,
+				offline,
+				recordedHistory,
+				waitingForLiveContent,
+				ready,
+				failedLoad,
+				authenticating,
+				revoked,
+				archived: inputState,
+				attempts
+			},
+			{
+				restoringSavedDraft: { readOnly: true, keepInputVisible: false },
+				offline: { inputState: { readOnly: true, keepInputVisible: true }, attempts: 0 },
+				recordedHistory: { readOnly: true, keepInputVisible: true },
+				waitingForLiveContent: { readOnly: true, keepInputVisible: true },
+				ready: { readOnly: false, keepInputVisible: false },
+				failedLoad: { inputState: { readOnly: true, keepInputVisible: false }, message: 'Saved history is unavailable' },
+				authenticating: { readOnly: true, keepInputVisible: true },
+				revoked: { readOnly: true, keepInputVisible: false },
+				archived: { readOnly: true, keepInputVisible: false },
+				attempts: 1
+			}
+		);
 	});
 
 	function createChatModel(resource: URI): ChatModel {
 		const instantiationService = disposables.add(new TestInstantiationService());
 		instantiationService.stub(ILogService, new NullLogService());
-		instantiationService.stub(IChatAgentService, new class extends mock<IChatAgentService>() {
-			override getDefaultAgent() { return undefined; }
-		}());
-		return disposables.add(instantiationService.createInstance(ChatModel, undefined, {
-			initialLocation: ChatAgentLocation.Chat, canUseTools: false, resource, disableBackgroundKeepAlive: true,
-		}));
+		instantiationService.stub(
+			IChatAgentService,
+			new (class extends mock<IChatAgentService>() {
+				override getDefaultAgent() {
+					return undefined;
+				}
+			})()
+		);
+		return disposables.add(
+			instantiationService.createInstance(ChatModel, undefined, {
+				initialLocation: ChatAgentLocation.Chat,
+				canUseTools: false,
+				resource,
+				disableBackgroundKeepAlive: true
+			})
+		);
 	}
 
 	/** Reaches the provider-replacement reload without standing up the widget's service graph. */
@@ -1327,11 +1758,13 @@ suite('Sessions - Chat View', () => {
 			_openDiagnostics: disposables.add(new MutableDisposable()),
 			chatOpenDiagnosticsService: disposables.add(new ChatOpenDiagnosticsService(new NullLogService())),
 			chatService: { onDidDisposeSession: onDidDisposeSession.event },
-			logService: new class extends NullLogService {
-				override warn(message: string): void { warnings.push(message); }
-			}(),
-			showProgressWhile: () => { },
-			_saveCurrentViewState: () => { },
+			logService: new (class extends NullLogService {
+				override warn(message: string): void {
+					warnings.push(message);
+				}
+			})(),
+			showProgressWhile: () => {},
+			_saveCurrentViewState: () => {},
 			_clearCurrentChat: (_session: ISession | undefined, chatResource: URI) => {
 				cleared.push(chatResource);
 				modelRef.value = undefined;
@@ -1340,7 +1773,7 @@ suite('Sessions - Chat View', () => {
 			_loadChat: (chatResource: URI, _session: ISession | undefined, options?: { inputModelToPreserve?: IInputModel }) => {
 				loads.push(chatResource);
 				preservedInputModels.push(options?.inputModelToPreserve);
-			},
+			}
 		}) as {
 			_currentChatResource: URI | undefined;
 			_trackUnregisteredContentProvider(removedSessionTypes: readonly string[]): void;
@@ -1354,21 +1787,30 @@ suite('Sessions - Chat View', () => {
 	for (const provider of ['claude', 'codex']) {
 		test(`policy-disabled ${provider} keeps the held transcript until its live provider returns`, async () => {
 			const setting = `chat.agentHost.${provider}Agent.enabled`;
-			const configurationService = new class extends TestConfigurationService {
+			const configurationService = new (class extends TestConfigurationService {
 				blocked = true;
 				override inspect<T>(key: string) {
 					const value = super.inspect<T>(key);
 					return { ...value, policyValue: key === setting && this.blocked ? value.value : undefined };
 				}
-			}({ [setting]: false });
+			})({ [setting]: false });
 			const resource = URI.parse(`agent-host-${provider}:/saved`);
-			const { view, loads, cleared, reference, modelRef, preservedInputModels, onDidDisposeSession } = createProviderReplacementView(resource, configurationService);
+			const { view, loads, cleared, reference, modelRef, preservedInputModels, onDidDisposeSession } = createProviderReplacementView(
+				resource,
+				configurationService
+			);
 			reference.object.inputModel.setState({ inputText: 'Unsent draft' });
 			view._trackUnregisteredContentProvider([resource.scheme]);
 			view._reloadChatForReplacedProvider([resource.scheme]);
-			assert.deepStrictEqual({ loads, cleared, sameModel: modelRef.value === reference, draft: reference.object.inputModel.state.get()?.inputText }, {
-				loads: [], cleared: [], sameModel: true, draft: 'Unsent draft',
-			});
+			assert.deepStrictEqual(
+				{ loads, cleared, sameModel: modelRef.value === reference, draft: reference.object.inputModel.state.get()?.inputText },
+				{
+					loads: [],
+					cleared: [],
+					sameModel: true,
+					draft: 'Unsent draft'
+				}
+			);
 			configurationService.blocked = false;
 			view._trackUnregisteredContentProvider([resource.scheme]);
 			view._reloadChatForReplacedProvider([resource.scheme]);
@@ -1400,12 +1842,15 @@ suite('Sessions - Chat View', () => {
 		onDidDisposeSession.fire({ sessionResources: [resource], reason: 'disposed' });
 		await timeout(0);
 
-		assert.deepStrictEqual({ untouched, released, loads, preservedInputModels }, {
-			untouched: { cleared: [], loads: [] },
-			released: { cleared: [], loading: [], loads: [] },
-			loads: [resource],
-			preservedInputModels: [reference.object.inputModel],
-		});
+		assert.deepStrictEqual(
+			{ untouched, released, loads, preservedInputModels },
+			{
+				untouched: { cleared: [], loads: [] },
+				released: { cleared: [], loading: [], loads: [] },
+				loads: [resource],
+				preservedInputModels: [reference.object.inputModel]
+			}
+		);
 	});
 
 	test('reloads a chat whose provider was replaced while its first load was still in flight', async () => {
@@ -1439,97 +1884,116 @@ suite('Sessions - Chat View', () => {
 		assert.deepStrictEqual({ loads, listening: onDidDisposeSession.hasListeners() }, { loads: [], listening: false });
 	});
 
-	test('a slow release and repeated provider registration cannot bypass actual model disposal', () => runWithFakedTimers({ useFakeTimers: true }, async () => {
-		const resource = URI.parse('remote-agent:/session');
-		const { view, loads, warnings, onDidDisposeSession } = createProviderReplacementView(resource);
-		view._trackUnregisteredContentProvider(['remote-agent']);
-		view._reloadChatForReplacedProvider(['remote-agent']);
-
-		await timeout(ChatView.REPLACED_PROVIDER_RELEASE_WARNING_DELAY_MS - 1);
-		const beforeDeadline = { loads: [...loads], warnings: warnings.length };
-		await timeout(1);
-		view._retryUnresolvedChatLoad(['remote-agent']);
-		onDidDisposeSession.fire({ sessionResources: [resource], reason: 'cleared' });
-		await timeout(0);
-		const stillWaiting = { loads: [...loads], warnings: warnings.length };
-		onDidDisposeSession.fire({ sessionResources: [resource], reason: 'disposed' });
-		await timeout(0);
-
-		assert.deepStrictEqual({ beforeDeadline, stillWaiting, loads }, {
-			beforeDeadline: { loads: [], warnings: 0 },
-			stillWaiting: { loads: [], warnings: 1 },
-			loads: [resource],
-		});
-	}));
-
-	for (const retained of [false, true]) {
-		test(`provider reload acquires a fresh cached model after delayed disposal (another reference: ${retained})`, () => runWithFakedTimers({ useFakeTimers: true }, async () => {
+	test('a slow release and repeated provider registration cannot bypass actual model disposal', () =>
+		runWithFakedTimers({ useFakeTimers: true }, async () => {
 			const resource = URI.parse('remote-agent:/session');
-			const persistence = new DeferredPromise<void>();
-			let created = 0;
-			const cache = disposables.add(new ChatModelStore({
-				createModel: props => {
-					created++;
-					return createChatModel(props.sessionResource);
-				},
-				willDisposeModel: () => persistence.p,
-			}, new NullLogService()));
-			const props: IStartSessionProps = { sessionResource: resource, location: ChatAgentLocation.Chat, canUseTools: false };
-			const original = disposables.add(cache.acquireOrCreate(props));
-			const originalModel = original.object;
-			const other = disposables.add(new MutableDisposable<IChatModelReference>());
-			if (retained) {
-				other.value = cache.acquireExisting(resource);
-			}
-			const rebound = disposables.add(new MutableDisposable<IChatModelReference>());
-			const { view, modelRef, onDidDisposeSession } = createProviderReplacementView(resource);
-			modelRef.value = original;
-			disposables.add(cache.onDidDisposeModel(model => onDidDisposeSession.fire({ sessionResources: [model.sessionResource], reason: 'disposed' })));
-			let cleared = false;
-			Object.assign(view, {
-				_clearCurrentChat: () => {
-					cleared = true;
-					modelRef.value?.dispose();
-					modelRef.value = undefined;
-				},
-				_loadChat: () => { rebound.value = cache.acquireOrCreate(props); },
-			});
+			const { view, loads, warnings, onDidDisposeSession } = createProviderReplacementView(resource);
 			view._trackUnregisteredContentProvider(['remote-agent']);
 			view._reloadChatForReplacedProvider(['remote-agent']);
 
-			await timeout(ChatView.REPLACED_PROVIDER_RELEASE_WARNING_DELAY_MS + 1);
-			const beforeEviction = { cleared, created, cachedOriginal: cache.get(resource) === originalModel, reloaded: !!rebound.value };
-			other.clear();
-			await persistence.complete();
-			await cache.waitForModelDisposals();
+			await timeout(ChatView.REPLACED_PROVIDER_RELEASE_WARNING_DELAY_MS - 1);
+			const beforeDeadline = { loads: [...loads], warnings: warnings.length };
+			await timeout(1);
+			view._retryUnresolvedChatLoad(['remote-agent']);
+			onDidDisposeSession.fire({ sessionResources: [resource], reason: 'cleared' });
+			await timeout(0);
+			const stillWaiting = { loads: [...loads], warnings: warnings.length };
+			onDidDisposeSession.fire({ sessionResources: [resource], reason: 'disposed' });
 			await timeout(0);
 
-			assert.deepStrictEqual({ beforeEviction, created, fresh: !!rebound.value && rebound.value.object !== originalModel }, {
-				beforeEviction: { cleared: false, created: 1, cachedOriginal: true, reloaded: false },
-				created: 2,
-				fresh: true,
-			});
-			rebound.clear();
-			await cache.waitForModelDisposals();
+			assert.deepStrictEqual(
+				{ beforeDeadline, stillWaiting, loads },
+				{
+					beforeDeadline: { loads: [], warnings: 0 },
+					stillWaiting: { loads: [], warnings: 1 },
+					loads: [resource]
+				}
+			);
 		}));
+
+	for (const retained of [false, true]) {
+		test(`provider reload acquires a fresh cached model after delayed disposal (another reference: ${retained})`, () =>
+			runWithFakedTimers({ useFakeTimers: true }, async () => {
+				const resource = URI.parse('remote-agent:/session');
+				const persistence = new DeferredPromise<void>();
+				let created = 0;
+				const cache = disposables.add(
+					new ChatModelStore(
+						{
+							createModel: props => {
+								created++;
+								return createChatModel(props.sessionResource);
+							},
+							willDisposeModel: () => persistence.p
+						},
+						new NullLogService()
+					)
+				);
+				const props: IStartSessionProps = { sessionResource: resource, location: ChatAgentLocation.Chat, canUseTools: false };
+				const original = disposables.add(cache.acquireOrCreate(props));
+				const originalModel = original.object;
+				const other = disposables.add(new MutableDisposable<IChatModelReference>());
+				if (retained) {
+					other.value = cache.acquireExisting(resource);
+				}
+				const rebound = disposables.add(new MutableDisposable<IChatModelReference>());
+				const { view, modelRef, onDidDisposeSession } = createProviderReplacementView(resource);
+				modelRef.value = original;
+				disposables.add(cache.onDidDisposeModel(model => onDidDisposeSession.fire({ sessionResources: [model.sessionResource], reason: 'disposed' })));
+				let cleared = false;
+				Object.assign(view, {
+					_clearCurrentChat: () => {
+						cleared = true;
+						modelRef.value?.dispose();
+						modelRef.value = undefined;
+					},
+					_loadChat: () => {
+						rebound.value = cache.acquireOrCreate(props);
+					}
+				});
+				view._trackUnregisteredContentProvider(['remote-agent']);
+				view._reloadChatForReplacedProvider(['remote-agent']);
+
+				await timeout(ChatView.REPLACED_PROVIDER_RELEASE_WARNING_DELAY_MS + 1);
+				const beforeEviction = { cleared, created, cachedOriginal: cache.get(resource) === originalModel, reloaded: !!rebound.value };
+				other.clear();
+				await persistence.complete();
+				await cache.waitForModelDisposals();
+				await timeout(0);
+
+				assert.deepStrictEqual(
+					{ beforeEviction, created, fresh: !!rebound.value && rebound.value.object !== originalModel },
+					{
+						beforeEviction: { cleared: false, created: 1, cachedOriginal: true, reloaded: false },
+						created: 2,
+						fresh: true
+					}
+				);
+				rebound.clear();
+				await cache.waitForModelDisposals();
+			}));
 	}
 
 	test('policy reapplication cancels a waiting reload and retains the old model', async () => {
 		const resource = URI.parse('agent-host-claude:/retained-policy');
-		const configurationService = new class extends TestConfigurationService {
+		const configurationService = new (class extends TestConfigurationService {
 			blocked = false;
 			override inspect<T>(key: string) {
 				const value = super.inspect<T>(key);
 				return { ...value, policyValue: this.blocked ? value.value : undefined };
 			}
-		}({ 'chat.agentHost.claudeAgent.enabled': false });
-		const cache = disposables.add(new ChatModelStore({ createModel: props => createChatModel(props.sessionResource), willDisposeModel: async () => { } }, new NullLogService()));
+		})({ 'chat.agentHost.claudeAgent.enabled': false });
+		const cache = disposables.add(
+			new ChatModelStore({ createModel: props => createChatModel(props.sessionResource), willDisposeModel: async () => {} }, new NullLogService())
+		);
 		const original = disposables.add(cache.acquireOrCreate({ sessionResource: resource, location: ChatAgentLocation.Chat, canUseTools: false }));
 		const originalModel = original.object;
 		const other = disposables.add(cache.acquireExisting(resource)!);
 		const { view, modelRef, loads, cleared, onDidDisposeSession } = createProviderReplacementView(resource, configurationService);
 		modelRef.value = original;
-		Object.assign(view, { chatService: { onDidDisposeSession: onDidDisposeSession.event, acquireExistingSession: (resource: URI) => cache.acquireExisting(resource) } });
+		Object.assign(view, {
+			chatService: { onDidDisposeSession: onDidDisposeSession.event, acquireExistingSession: (resource: URI) => cache.acquireExisting(resource) }
+		});
 		disposables.add(cache.onDidDisposeModel(model => onDidDisposeSession.fire({ sessionResources: [model.sessionResource], reason: 'disposed' })));
 		view._trackUnregisteredContentProvider([resource.scheme]);
 		view._reloadChatForReplacedProvider([resource.scheme]);
@@ -1539,26 +2003,33 @@ suite('Sessions - Chat View', () => {
 		other.dispose();
 		await cache.waitForModelDisposals();
 		await timeout(0);
-		assert.deepStrictEqual({ retained: modelRef.value?.object === originalModel, cached: cache.get(resource) === originalModel, loads, cleared }, {
-			retained: true, cached: true, loads: [], cleared: [],
-		});
+		assert.deepStrictEqual(
+			{ retained: modelRef.value?.object === originalModel, cached: cache.get(resource) === originalModel, loads, cleared },
+			{
+				retained: true,
+				cached: true,
+				loads: [],
+				cleared: []
+			}
+		);
 		modelRef.clear();
 		await cache.waitForModelDisposals();
 	});
 
-	test('disposing the view cancels a slow provider reload and releases its listener', () => runWithFakedTimers({ useFakeTimers: true }, async () => {
-		const resource = URI.parse('remote-agent:/session');
-		const { view, loads, onDidDisposeSession } = createProviderReplacementView(resource);
-		view._trackUnregisteredContentProvider(['remote-agent']);
-		view._reloadChatForReplacedProvider(['remote-agent']);
-		await timeout(ChatView.REPLACED_PROVIDER_RELEASE_WARNING_DELAY_MS + 1);
-		view.dispose();
-		await timeout(0);
-		onDidDisposeSession.fire({ sessionResources: [resource], reason: 'disposed' });
-		await timeout(0);
+	test('disposing the view cancels a slow provider reload and releases its listener', () =>
+		runWithFakedTimers({ useFakeTimers: true }, async () => {
+			const resource = URI.parse('remote-agent:/session');
+			const { view, loads, onDidDisposeSession } = createProviderReplacementView(resource);
+			view._trackUnregisteredContentProvider(['remote-agent']);
+			view._reloadChatForReplacedProvider(['remote-agent']);
+			await timeout(ChatView.REPLACED_PROVIDER_RELEASE_WARNING_DELAY_MS + 1);
+			view.dispose();
+			await timeout(0);
+			onDidDisposeSession.fire({ sessionResources: [resource], reason: 'disposed' });
+			await timeout(0);
 
-		assert.deepStrictEqual({ loads, listening: onDidDisposeSession.hasListeners() }, { loads: [], listening: false });
-	}));
+			assert.deepStrictEqual({ loads, listening: onDidDisposeSession.hasListeners() }, { loads: [], listening: false });
+		}));
 
 	function createInputState(inputText: string): IChatModelInputState {
 		return {
@@ -1568,17 +2039,23 @@ suite('Sessions - Chat View', () => {
 			selectedModel: {
 				identifier: 'remote-agent:model-b',
 				metadata: {
-					extension: new ExtensionIdentifier('test.agent'), id: 'model-b', name: 'Model B',
-					vendor: 'test', version: '1', family: 'test', maxInputTokens: 1000, maxOutputTokens: 100,
-					isDefaultForLocation: {},
-				},
+					extension: new ExtensionIdentifier('test.agent'),
+					id: 'model-b',
+					name: 'Model B',
+					vendor: 'test',
+					version: '1',
+					family: 'test',
+					maxInputTokens: 1000,
+					maxOutputTokens: 100,
+					isDefaultForLocation: {}
+				}
 			},
 			modelConfiguration: { reasoningEffort: 'high' },
 			selectedModelReason: ModelSelectionReason.UserSelection,
 			permissionLevel: ChatPermissionLevel.Default,
 			origin: undefined,
 			selections: [new Selection(1, 2, 1, 4)],
-			contrib: { attachmentNote: 'local draft' },
+			contrib: { attachmentNote: 'local draft' }
 		};
 	}
 
@@ -1618,19 +2095,21 @@ suite('Sessions - Chat View', () => {
 					const request = new DeferredPromise<IChatModelReference | undefined>();
 					requests.push(request);
 					return request.p;
-				},
+				}
 			},
 			logService: new NullLogService(),
 			viewStateService: { get: () => undefined },
-			_updateWidgetLockState: () => { },
+			_updateWidgetLockState: () => {},
 			_setLoading: (value: boolean) => loading.push(value),
-			_layoutChatWidget: () => { },
-			_selectionSideChatController: { setChat: () => { } },
+			_layoutChatWidget: () => {},
+			_selectionSideChatController: { setChat: () => {} },
 			showProgressWhile: (promise: Promise<void>) => completions.push(promise),
 			_widget: {
 				getInput: () => inputState.inputText,
 				getInputState: () => inputState,
-				setInput: (inputText: string) => { inputState = { ...inputState, inputText }; },
+				setInput: (inputText: string) => {
+					inputState = { ...inputState, inputText };
+				},
 				inputEditor: { hasTextFocus: () => focus.active },
 				setModel: (model: IChatModel) => {
 					const state = model.inputModel.state.get();
@@ -1642,12 +2121,22 @@ suite('Sessions - Chat View', () => {
 				focusInput: () => {
 					focus.active = true;
 					focus.restores++;
-				},
-			},
+				}
+			}
 		});
 		return {
-			view, focus, bindings, disposedReferences, requests, currentResource, loadFailure, loading, loadCts,
-			setInputState: (state: IChatModelInputState) => { inputState = state; },
+			view,
+			focus,
+			bindings,
+			disposedReferences,
+			requests,
+			currentResource,
+			loadFailure,
+			loading,
+			loadCts,
+			setInputState: (state: IChatModelInputState) => {
+				inputState = state;
+			},
 			fail: async (index: number, error: Error) => {
 				await requests[index].error(error);
 				await completions[index];
@@ -1658,23 +2147,25 @@ suite('Sessions - Chat View', () => {
 					dispose: () => {
 						disposedReferences.push(model.sessionResource);
 						model.dispose();
-					},
+					}
 				});
 				await completions[index];
-			},
+			}
 		};
 	}
 
 	test('latches a failed chat load instead of immediately loading it again', async () => {
 		const resource = URI.parse('agent-host-claude:/missing-history');
 		const { view, requests, currentResource, loading, bindings, fail } = createChatLoadView(resource);
-		disposables.add(autorun(reader => {
-			if (!currentResource.read(reader) && requests.length < 3) {
-				view._currentChatResource = resource;
-				currentResource.set(resource, undefined);
-				view._loadChat(resource, undefined);
-			}
-		}));
+		disposables.add(
+			autorun(reader => {
+				if (!currentResource.read(reader) && requests.length < 3) {
+					view._currentChatResource = resource;
+					currentResource.set(resource, undefined);
+					view._loadChat(resource, undefined);
+				}
+			})
+		);
 		view._loadChat(resource, undefined);
 		await fail(0, new Error('Saved transcript is missing'));
 		assert.deepStrictEqual({ requests: requests.length, loading: loading.at(-1), bindings }, { requests: 1, loading: false, bindings: [] });
@@ -1686,16 +2177,36 @@ suite('Sessions - Chat View', () => {
 		view._loadChat(resource, undefined);
 		await fail(0, new Error('Saved transcript is missing\n    at readSavedChat (/private/source/agentHost.js:42:1)'));
 		const failure = loadFailure.get();
-		assert.deepStrictEqual({ resource: view._currentChatResource?.toString(), kind: failure?.status.kind, message: failure?.status.message, action: failure?.status.action?.label, requests: requests.length, loading: loading.at(-1), bindings }, {
-			resource: resource.toString(), kind: 'history', message: 'Couldn\'t load this conversation.', action: 'Retry', requests: 1, loading: false, bindings: [],
-		});
+		assert.deepStrictEqual(
+			{
+				resource: view._currentChatResource?.toString(),
+				kind: failure?.status.kind,
+				message: failure?.status.message,
+				action: failure?.status.action?.label,
+				requests: requests.length,
+				loading: loading.at(-1),
+				bindings
+			},
+			{
+				resource: resource.toString(),
+				kind: 'history',
+				message: `Couldn't load this conversation.`,
+				action: 'Retry',
+				requests: 1,
+				loading: false,
+				bindings: []
+			}
+		);
 		assert.ok(failure?.status.action);
 		const retry = failure.status.action.run();
 		const incoming = createChatModel(resource);
 		incoming.inputModel.setState(createInputState('Saved draft'));
 		await complete(1, incoming);
 		await retry;
-		assert.deepStrictEqual({ requests: requests.length, failure: loadFailure.get(), loading: loading.at(-1), boundDraft: bindings[0].inputText }, { requests: 2, failure: undefined, loading: false, boundDraft: 'Saved draft' });
+		assert.deepStrictEqual(
+			{ requests: requests.length, failure: loadFailure.get(), loading: loading.at(-1), boundDraft: bindings[0].inputText },
+			{ requests: 2, failure: undefined, loading: false, boundDraft: 'Saved draft' }
+		);
 	});
 
 	test('retries failed history when the content provider is replaced', async () => {
@@ -1717,7 +2228,10 @@ suite('Sessions - Chat View', () => {
 		view._loadChat(resource, undefined);
 		loadCts.value?.cancel();
 		await fail(0, new Error('Cancelled load'));
-		assert.deepStrictEqual({ resource: view._currentChatResource?.toString(), failure: loadFailure.get(), loading: loading.at(-1) }, { resource: resource.toString(), failure: undefined, loading: false });
+		assert.deepStrictEqual(
+			{ resource: view._currentChatResource?.toString(), failure: loadFailure.get(), loading: loading.at(-1) },
+			{ resource: resource.toString(), failure: undefined, loading: false }
+		);
 	});
 
 	test('a stale failed load cannot change the newly selected conversation', async () => {
@@ -1732,7 +2246,10 @@ suite('Sessions - Chat View', () => {
 		incoming.inputModel.setState(createInputState('New conversation draft'));
 		await complete(1, incoming);
 		await fail(0, new Error('Old conversation failed'));
-		assert.deepStrictEqual({ resource: view._currentChatResource?.toString(), failure: loadFailure.get(), loading: loading.at(-1), boundDraft: bindings[0].inputText }, { resource: next.toString(), failure: undefined, loading: false, boundDraft: 'New conversation draft' });
+		assert.deepStrictEqual(
+			{ resource: view._currentChatResource?.toString(), failure: loadFailure.get(), loading: loading.at(-1), boundDraft: bindings[0].inputText },
+			{ resource: next.toString(), failure: undefined, loading: false, boundDraft: 'New conversation draft' }
+		);
 	});
 
 	test('a stale retry action cannot reload a different selected conversation', async () => {
@@ -1769,11 +2286,14 @@ suite('Sessions - Chat View', () => {
 			focus.active = keepFocus;
 			await complete(0, incoming);
 
-			assert.deepStrictEqual({ bindings, intendedModel: incoming.inputModel.intendedModel, focus }, {
-				bindings: [latestDraft],
-				intendedModel: intent,
-				focus: { active: keepFocus, restores: keepFocus ? 1 : 0 },
-			});
+			assert.deepStrictEqual(
+				{ bindings, intendedModel: incoming.inputModel.intendedModel, focus },
+				{
+					bindings: [latestDraft],
+					intendedModel: intent,
+					focus: { active: keepFocus, restores: keepFocus ? 1 : 0 }
+				}
+			);
 		});
 	}
 
@@ -1804,7 +2324,10 @@ suite('Sessions - Chat View', () => {
 			view._loadChat(resource, undefined, { inputModelToPreserve: outgoing.inputModel });
 			const latestDraft: IChatModelInputState = clearDraft
 				? { ...createInputState(''), attachments: [], selections: [] }
-				: { ...createInputState('edited while the provider was loading'), attachments: [{ kind: 'file', id: 'new', name: 'new.ts', value: URI.file('/workspace/new.ts') }] };
+				: {
+						...createInputState('edited while the provider was loading'),
+						attachments: [{ kind: 'file', id: 'new', name: 'new.ts', value: URI.file('/workspace/new.ts') }]
+					};
 			const intendedModel = { modelId: 'remote-agent:model-b', reason: ModelSelectionReason.UserSelection, configuration: { reasoningEffort: 'high' } };
 			outgoing.inputModel.setIntendedModel(intendedModel);
 			setInputState(latestDraft);
@@ -1817,9 +2340,14 @@ suite('Sessions - Chat View', () => {
 			await retrying;
 			await complete(0, createChatModel(resource));
 
-			assert.deepStrictEqual({ bindings, intendedModel: incoming.inputModel.intendedModel, focus }, {
-				bindings: [latestDraft], intendedModel, focus: { active: true, restores: 1 },
-			});
+			assert.deepStrictEqual(
+				{ bindings, intendedModel: incoming.inputModel.intendedModel, focus },
+				{
+					bindings: [latestDraft],
+					intendedModel,
+					focus: { active: true, restores: 1 }
+				}
+			);
 		});
 	}
 
@@ -1854,11 +2382,14 @@ suite('Sessions - Chat View', () => {
 		await complete(1, incoming);
 		await complete(0, stale);
 
-		assert.deepStrictEqual({ bindings, disposedReferences, focus }, {
-			bindings: [nextDraft],
-			disposedReferences: [resource],
-			focus: { active: false, restores: 0 },
-		});
+		assert.deepStrictEqual(
+			{ bindings, disposedReferences, focus },
+			{
+				bindings: [nextDraft],
+				disposedReferences: [resource],
+				focus: { active: false, restores: 0 }
+			}
+		);
 	});
 
 	test('preserves the saved draft on initial history load and does not resume while it is being restored', async () => {
@@ -1874,11 +2405,18 @@ suite('Sessions - Chat View', () => {
 		view._handleDraftInput();
 		await complete(0, incoming);
 
-		assert.deepStrictEqual({ bindings, attempts }, {
-			bindings: [savedDraft], attempts: 0,
-		});
+		assert.deepStrictEqual(
+			{ bindings, attempts },
+			{
+				bindings: [savedDraft],
+				attempts: 0
+			}
+		);
 	});
-	function createSwitchingView(chatService?: Pick<IChatService, 'acquireOrLoadSession'>, options: { inputOnly?: boolean; viewStates?: Map<string, { scroll: number }> } = {}) {
+	function createSwitchingView(
+		chatService?: Pick<IChatService, 'acquireOrLoadSession'>,
+		options: { inputOnly?: boolean; viewStates?: Map<string, { scroll: number }> } = {}
+	) {
 		const requests: DeferredPromise<IChatModelReference | undefined>[] = [];
 		const completions: Promise<void>[] = [];
 		const models = new Map<string, ChatModel>();
@@ -1886,7 +2424,12 @@ suite('Sessions - Chat View', () => {
 		const historyKeys: (string | undefined)[] = [];
 		const viewStates = options.viewStates ?? new Map<string, { scroll: number }>();
 		const boundModels: (URI | undefined)[] = [];
-		const widgetState: { input: string; attachments: IChatModelInputState['attachments']; scroll: number; model: IChatModel | undefined } = { input: '', attachments: [], scroll: 0, model: undefined };
+		const widgetState: { input: string; attachments: IChatModelInputState['attachments']; scroll: number; model: IChatModel | undefined } = {
+			input: '',
+			attachments: [],
+			scroll: 0,
+			model: undefined
+		};
 		const openOutcomes: string[] = [];
 		const widgetVisibility = { visible: true };
 		/** The chat each `setChat` consumer saw (`undefined` when released), and which transcript the widget still rendered at that moment. */
@@ -1904,10 +2447,10 @@ suite('Sessions - Chat View', () => {
 			_composerOnly: options.inputOnly === true,
 			_store: disposables.add(new DisposableStore()),
 			_transcriptDisposables: disposables.add(new DisposableStore()),
-			chatPillsDebugService: { clear: () => { } },
+			chatPillsDebugService: { clear: () => {} },
 			_currentSessionObs: observableValue<ISession | undefined>('session', undefined),
 			_isPrimaryObs: observableValue('primary', true),
-			_externalSessionBanner: { setSession: () => { } },
+			_externalSessionBanner: { setSession: () => {} },
 			_currentChatResource: undefined,
 			_currentChatResourceObs: observableValue<URI | undefined>('resource', undefined),
 			_loadedChatResource: observableValue<URI | undefined>('loaded', undefined),
@@ -1916,10 +2459,13 @@ suite('Sessions - Chat View', () => {
 			_loadFailure: loadFailure,
 			isInputBlocked: observableValue('inputBlocked', false),
 			_interactiveDisposable: disposables.add(new MutableDisposable()),
-			_chatPills: { setChat: () => { } },
-			_selectionSideChatController: { setChat: (chat: URI | undefined) => sideChatBindings.push({ chat: chat?.toString(), renderedTranscript: widgetState.model?.sessionResource.toString() }) },
-			_banners: { setDebugData: () => { } },
-			_preparationModel: { value: undefined, clear: () => { } },
+			_chatPills: { setChat: () => {} },
+			_selectionSideChatController: {
+				setChat: (chat: URI | undefined) =>
+					sideChatBindings.push({ chat: chat?.toString(), renderedTranscript: widgetState.model?.sessionResource.toString() })
+			},
+			_banners: { setDebugData: () => {} },
+			_preparationModel: { value: undefined, clear: () => {} },
 			hasVisibleTranscriptContent: observableValue('transcript', false),
 			_modelRef: modelRef,
 			_respondentBinding: disposables.add(new MutableDisposable()),
@@ -1932,34 +2478,46 @@ suite('Sessions - Chat View', () => {
 					const request = new DeferredPromise<IChatModelReference | undefined>();
 					requests.push(request);
 					return request.p;
-				},
-			},
-			sessionOpenTelemetryService: { modelBound: () => { }, modelUnbound: () => { }, modelBindFailed: () => { } },
-			logService: new NullLogService(),
-			chatOpenDiagnosticsService: disposables.add(new ChatOpenDiagnosticsService(new class extends NullLogService {
-				override info(message: string): void {
-					openOutcomes.push(message.split(' ')[2]);
 				}
-			}())),
+			},
+			sessionOpenTelemetryService: { modelBound: () => {}, modelUnbound: () => {}, modelBindFailed: () => {} },
+			logService: new NullLogService(),
+			chatOpenDiagnosticsService: disposables.add(
+				new ChatOpenDiagnosticsService(
+					new (class extends NullLogService {
+						override info(message: string): void {
+							openOutcomes.push(message.split(' ')[2]);
+						}
+					})()
+				)
+			),
 			viewStateService: {
 				get: (resource: URI) => viewStates.get(resource.toString()),
-				set: (resource: URI, state: { scroll: number }) => viewStates.set(resource.toString(), state),
+				set: (resource: URI, state: { scroll: number }) => viewStates.set(resource.toString(), state)
 			},
 			_setLoading: (value: boolean) => loading.set(value, undefined),
-			_updateWidgetLockState: () => { },
-			_layoutChatWidget: () => { },
+			_updateWidgetLockState: () => {},
+			_layoutChatWidget: () => {},
 			showProgressWhile: (promise: Promise<void>) => completions.push(promise),
 			_widget: {
-				get visible() { return widgetVisibility.visible; },
-				get viewModel() { return widgetState.model && { sessionResource: widgetState.model.sessionResource }; },
+				get visible() {
+					return widgetVisibility.visible;
+				},
+				get viewModel() {
+					return widgetState.model && { sessionResource: widgetState.model.sessionResource };
+				},
 				getInput: () => widgetState.input,
-				setInput: (input: string) => { widgetState.input = input; },
+				setInput: (input: string) => {
+					widgetState.input = input;
+				},
 				inputEditor: { hasTextFocus: () => false },
 				inputPart: { setHistoryKey: (key: string | undefined) => historyKeys.push(key) },
-				setReadOnly: () => { },
+				setReadOnly: () => {},
 				clear: () => Promise.resolve(),
 				getViewState: () => ({ scroll: widgetState.scroll }),
-				restoreViewState: (state: { scroll: number }) => { widgetState.scroll = state.scroll; },
+				restoreViewState: (state: { scroll: number }) => {
+					widgetState.scroll = state.scroll;
+				},
 				setModel: (model: IChatModel | undefined) => {
 					boundModels.push(model?.sessionResource);
 					widgetState.model = model;
@@ -1967,17 +2525,23 @@ suite('Sessions - Chat View', () => {
 					const state = model?.inputModel.state.get();
 					widgetState.input = state?.inputText ?? '';
 					widgetState.attachments = state?.attachments ?? [];
-				},
-			},
+				}
+			}
 		});
-		const createChat = (resource: URI) => Object.assign(new class extends mock<IChat>() { }(), { resource, interactivity: constObservable(ChatInteractivity.Full) });
+		const createChat = (resource: URI) =>
+			Object.assign(new (class extends mock<IChat>() {})(), { resource, interactivity: constObservable(ChatInteractivity.Full) });
 		const complete = async (index: number, resource: URI) => {
 			let model = models.get(resource.toString());
 			if (!model) {
 				model = createChatModel(resource);
 				models.set(resource.toString(), model);
 			}
-			await requests[index].complete({ object: model, dispose: () => { disposedReferences.push(resource); } });
+			await requests[index].complete({
+				object: model,
+				dispose: () => {
+					disposedReferences.push(resource);
+				}
+			});
 			await completions[index];
 		};
 		/** Simulates the user composing in the bound chat; the widget persists the draft on the model's input model. */
@@ -1995,7 +2559,28 @@ suite('Sessions - Chat View', () => {
 			await requests[index].error(error);
 			await completions[index];
 		};
-		return { view, createChat, complete, fail, compose, snapshot, historyKeys, disposedReferences, boundModels, openOutcomes, widgetVisibility, sideChatBindings, requests, completions, loadCts, loadFailure, loading, setInput: (input: string) => { widgetState.input = input; } };
+		return {
+			view,
+			createChat,
+			complete,
+			fail,
+			compose,
+			snapshot,
+			historyKeys,
+			disposedReferences,
+			boundModels,
+			openOutcomes,
+			widgetVisibility,
+			sideChatBindings,
+			requests,
+			completions,
+			loadCts,
+			loadFailure,
+			loading,
+			setInput: (input: string) => {
+				widgetState.input = input;
+			}
+		};
 	}
 
 	/** Uses real content resolution and shared load coordination with in-memory models. */
@@ -2005,7 +2590,7 @@ suite('Sessions - Chat View', () => {
 		const models = new ResourceMap<ChatModel>();
 		const acquireExistingSession = (resource: URI): IChatModelReference | undefined => {
 			const model = models.get(resource);
-			return model && { object: model, dispose: () => { } };
+			return model && { object: model, dispose: () => {} };
 		};
 		const chatService: Pick<IChatService, 'acquireOrLoadSession'> = Object.assign(Object.create(ChatService.prototype), {
 			_remoteSessionLoads: new ResourceMap(),
@@ -2018,7 +2603,7 @@ suite('Sessions - Chat View', () => {
 				await contentService.getOrCreateChatSession(resource, token);
 				models.set(resource, createChatModel(resource));
 				return acquireExistingSession(resource);
-			},
+			}
 		});
 		const harness = createSwitchingView(chatService);
 		disposables.add(contentService.onDidChangeContentProviderSchemes(({ added }) => harness.view._retryUnresolvedChatLoad(added)));
@@ -2039,24 +2624,35 @@ suite('Sessions - Chat View', () => {
 
 			view.setChat(chat);
 			view.setChat(chat);
-			assert.deepStrictEqual({ requests: requests.length, bound: boundModels.at(-1), sameFailure: loadFailure.get() === failure }, {
-				requests: 1, bound: undefined, sameFailure: true,
-			});
+			assert.deepStrictEqual(
+				{ requests: requests.length, bound: boundModels.at(-1), sameFailure: loadFailure.get() === failure },
+				{
+					requests: 1,
+					bound: undefined,
+					sameFailure: true
+				}
+			);
 		});
 
 		test('keeps a failed history load latched through the mounted group autorun', async () => {
 			const { view, fail, requests, loadFailure, loading } = createSwitchingView();
 			const { instantiationService } = createSessionViewTestServices(disposables);
-			const leaf = disposables.add(new class extends AbstractChatView {
-				readonly kind = 'chat';
-				override readonly isLoadingTranscript = loading;
-				override readonly isInputBlocked = observableValue(this, false);
-				override readonly historyStatus = derived(reader => loadFailure.read(reader)?.status);
-				override setChat(chat: IChat, historyKey?: string, session?: ISession, onInput?: () => void): void { view.setChat(chat, historyKey, session, onInput); }
-				protected override doLayout(): void { }
-				override toJSON(): object { return {}; }
-				override focus(): void { }
-			}());
+			const leaf = disposables.add(
+				new (class extends AbstractChatView {
+					readonly kind = 'chat';
+					override readonly isLoadingTranscript = loading;
+					override readonly isInputBlocked = observableValue(this, false);
+					override readonly historyStatus = derived(reader => loadFailure.read(reader)?.status);
+					override setChat(chat: IChat, historyKey?: string, session?: ISession, onInput?: () => void): void {
+						view.setChat(chat, historyKey, session, onInput);
+					}
+					protected override doLayout(): void {}
+					override toJSON(): object {
+						return {};
+					}
+					override focus(): void {}
+				})()
+			);
 			sinon.stub(instantiationService.get(IChatViewFactory), 'createChatView').returns(leaf);
 			const mounted = disposables.add(instantiationService.createInstance(SessionView, undefined));
 			mounted.openPane(testPaneOf(createTestActiveSession('failed')), {});
@@ -2064,9 +2660,14 @@ suite('Sessions - Chat View', () => {
 			leaf.isInputBlocked.set(true, undefined);
 			leaf.isInputBlocked.set(false, undefined);
 
-			assert.deepStrictEqual({ requests: requests.length, loading: loading.get(), failure: loadFailure.get()?.status.message }, {
-				requests: 1, loading: false, failure: 'Couldn\'t load this conversation.',
-			});
+			assert.deepStrictEqual(
+				{ requests: requests.length, loading: loading.get(), failure: loadFailure.get()?.status.message },
+				{
+					requests: 1,
+					loading: false,
+					failure: `Couldn't load this conversation.`
+				}
+			);
 		});
 
 		test('preserves text typed before a failed load is retried', async () => {
@@ -2106,7 +2707,10 @@ suite('Sessions - Chat View', () => {
 			await complete(1, resourceA);
 			await reopening;
 
-			assert.deepStrictEqual({ requests: requests.length, bound: boundModels.at(-1), failure: loadFailure.get() }, { requests: 2, bound: resourceA, failure: undefined });
+			assert.deepStrictEqual(
+				{ requests: requests.length, bound: boundModels.at(-1), failure: loadFailure.get() },
+				{ requests: 2, bound: resourceA, failure: undefined }
+			);
 		});
 
 		test('binds the selected chat after shared-load provider replacement without another open', async () => {
@@ -2121,7 +2725,7 @@ suite('Sessions - Chat View', () => {
 					providerCalls++;
 					providerStarted.complete();
 					return pendingContent.p;
-				},
+				}
 			});
 			const chat = createChat(resourceA);
 			view.setChat(chat);
@@ -2132,17 +2736,39 @@ suite('Sessions - Chat View', () => {
 			registration.value = contentService.registerChatSessionContentProvider(resourceA.scheme, {
 				provideChatSessionContent: async sessionResource => {
 					providerCalls++;
-					return { sessionResource, history: [], onWillDispose: VSCodeEvent.None, dispose: () => { } };
-				},
+					return { sessionResource, history: [], onWillDispose: VSCodeEvent.None, dispose: () => {} };
+				}
 			});
 			const activeLoadToken = loadCts.value?.token;
 			assert.ok(activeLoadToken);
 			await Promise.all(completions);
-			await pendingContent.complete({ sessionResource: resourceA, history: [], onWillDispose: VSCodeEvent.None, dispose: () => { lateDisposed++; } });
-
-			assert.deepStrictEqual({ activeLoadCancelled: activeLoadToken.isCancellationRequested, providerCalls, lateDisposed, bound: boundModels.at(-1), failure: loadFailure.get(), draft: snapshot().input }, {
-				activeLoadCancelled: false, providerCalls: 2, lateDisposed: 1, bound: resourceA, failure: undefined, draft: 'Draft typed while loading',
+			await pendingContent.complete({
+				sessionResource: resourceA,
+				history: [],
+				onWillDispose: VSCodeEvent.None,
+				dispose: () => {
+					lateDisposed++;
+				}
 			});
+
+			assert.deepStrictEqual(
+				{
+					activeLoadCancelled: activeLoadToken.isCancellationRequested,
+					providerCalls,
+					lateDisposed,
+					bound: boundModels.at(-1),
+					failure: loadFailure.get(),
+					draft: snapshot().input
+				},
+				{
+					activeLoadCancelled: false,
+					providerCalls: 2,
+					lateDisposed: 1,
+					bound: resourceA,
+					failure: undefined,
+					draft: 'Draft typed while loading'
+				}
+			);
 		});
 
 		test('navigation cancellation does not replace the newly selected chat with a load failure', async () => {
@@ -2154,9 +2780,22 @@ suite('Sessions - Chat View', () => {
 			await fail(0, new CancellationError());
 			await complete(1, resourceB);
 
-			assert.deepStrictEqual({ cancelled: previousLoad.token.isCancellationRequested, requests: requests.length, bound: boundModels.at(-1), failure: loadFailure.get(), openOutcomes }, {
-				cancelled: true, requests: 2, bound: resourceB, failure: undefined, openOutcomes: ['cancelled', 'completed'],
-			});
+			assert.deepStrictEqual(
+				{
+					cancelled: previousLoad.token.isCancellationRequested,
+					requests: requests.length,
+					bound: boundModels.at(-1),
+					failure: loadFailure.get(),
+					openOutcomes
+				},
+				{
+					cancelled: true,
+					requests: 2,
+					bound: resourceB,
+					failure: undefined,
+					openOutcomes: ['cancelled', 'completed']
+				}
+			);
 		});
 
 		test('keeps the draft, attachments and scroll position of one chat out of another and restores them on return', async () => {
@@ -2177,16 +2816,22 @@ suite('Sessions - Chat View', () => {
 			await complete(2, resourceA);
 			const backInA = snapshot();
 
-			assert.deepStrictEqual({ inB, backInA, historyKeys }, {
-				inB: { input: '', attachments: [], scroll: 0 },
-				backInA: { input: 'draft-a', attachments: ['draft-a.md'], scroll: 120 },
-				historyKeys: ['key-a', 'key-b', 'key-a'],
-			});
+			assert.deepStrictEqual(
+				{ inB, backInA, historyKeys },
+				{
+					inB: { input: '', attachments: [], scroll: 0 },
+					backInA: { input: 'draft-a', attachments: ['draft-a.md'], scroll: 120 },
+					historyKeys: ['key-a', 'key-b', 'key-a']
+				}
+			);
 		});
 
 		for (const inputOnly of [undefined, false, true]) {
 			test(`isolates input-only views from full-conversation scroll state on switching and disposal: ${inputOnly}`, async () => {
-				const viewStates = new Map([[resourceA.toString(), { scroll: 120 }], [resourceB.toString(), { scroll: 240 }]]);
+				const viewStates = new Map([
+					[resourceA.toString(), { scroll: 120 }],
+					[resourceB.toString(), { scroll: 240 }]
+				]);
 				const { view, createChat, complete, compose, snapshot } = createSwitchingView(undefined, { inputOnly, viewStates });
 				const chatA = createChat(resourceA);
 				view.setChat(chatA);
@@ -2200,11 +2845,14 @@ suite('Sessions - Chat View', () => {
 				await complete(2, resourceA);
 				const draft = snapshot().input;
 				view.dispose();
-				assert.deepStrictEqual({ restored, draft, saved: [...viewStates.values()] }, {
-					restored: inputOnly ? 0 : 120,
-					draft: 'reply draft',
-					saved: inputOnly ? [{ scroll: 120 }, { scroll: 240 }] : [{ scroll: 0 }, { scroll: 0 }],
-				});
+				assert.deepStrictEqual(
+					{ restored, draft, saved: [...viewStates.values()] },
+					{
+						restored: inputOnly ? 0 : 120,
+						draft: 'reply draft',
+						saved: inputOnly ? [{ scroll: 120 }, { scroll: 240 }] : [{ scroll: 0 }, { scroll: 0 }]
+					}
+				);
 			});
 		}
 
@@ -2219,7 +2867,7 @@ suite('Sessions - Chat View', () => {
 			assert.deepStrictEqual(sideChatBindings, [
 				{ chat: resourceA.toString(), renderedTranscript: undefined },
 				{ chat: undefined, renderedTranscript: undefined },
-				{ chat: resourceB.toString(), renderedTranscript: undefined },
+				{ chat: resourceB.toString(), renderedTranscript: undefined }
 			]);
 		});
 
@@ -2285,10 +2933,13 @@ suite('Sessions - Chat View', () => {
 			await complete(0, resourceA);
 			await complete(1, resourceB);
 
-			assert.deepStrictEqual({ newBindings: boundModels.length - boundBeforeDispose, disposedReferences }, {
-				newBindings: 0,
-				disposedReferences: [resourceA, resourceB],
-			});
+			assert.deepStrictEqual(
+				{ newBindings: boundModels.length - boundBeforeDispose, disposedReferences },
+				{
+					newBindings: 0,
+					disposedReferences: [resourceA, resourceB]
+				}
+			);
 		});
 	});
 
@@ -2303,18 +2954,21 @@ suite('Sessions - Chat View', () => {
 			_currentSessionObs: observableValue<ISession | undefined>(disposables, session),
 			_externalSessionBanner: { setSession: (value: ISession | undefined) => bannerSessions.push(value) },
 			_widget: { setMaximumWidth: (value: number) => maximumWidths.push(value) },
-			_layoutChatWidget: () => layouts++,
+			_layoutChatWidget: () => layouts++
 		}) as ChatView;
 
 		view.setPrimary(false, true);
 		view.setPrimary(true, true);
 		view.setPrimary(true, false);
 
-		assert.deepStrictEqual({ bannerSessions, maximumWidths, layouts }, {
-			bannerSessions: [undefined, session],
-			maximumWidths: [Number.POSITIVE_INFINITY, AGENTS_CENTERED_CONTENT_MAX_WIDTH],
-			layouts: 2,
-		});
+		assert.deepStrictEqual(
+			{ bannerSessions, maximumWidths, layouts },
+			{
+				bannerSessions: [undefined, session],
+				maximumWidths: [Number.POSITIVE_INFINITY, AGENTS_CENTERED_CONTENT_MAX_WIDTH],
+				layouts: 2
+			}
+		);
 	});
 
 	test('updates chat visibility before making the archive nudge eligible for exposure', () => {
@@ -2322,7 +2976,7 @@ suite('Sessions - Chat View', () => {
 		const forwarded: boolean[] = [];
 		const view: ChatView = Object.assign(Object.create(ChatView.prototype), {
 			_isVisibleObs: isVisible,
-			_widget: { setVisible: () => forwarded.push(isVisible.get()) },
+			_widget: { setVisible: () => forwarded.push(isVisible.get()) }
 		});
 
 		view.setVisible(true);
@@ -2337,8 +2991,8 @@ suite('Sessions - Chat View', () => {
 		const view: NewChatView = Object.assign(Object.create(NewChatView.prototype), {
 			_isVisibleObs: isVisible,
 			_widget: Object.assign(Object.create(NewChatWidget.prototype), {
-				setHostVisible: (visible: boolean) => forwarded.push(visible),
-			}),
+				setHostVisible: (visible: boolean) => forwarded.push(visible)
+			})
 		});
 
 		view.setVisible(false);
@@ -2375,20 +3029,23 @@ suite('Sessions - Chat View', () => {
 
 		const nameBounds = name.getBoundingClientRect();
 		const iconBounds = icon.getBoundingClientRect();
-		assert.deepStrictEqual({
-			configVisible: dom.getWindow(configLabel).getComputedStyle(configLabel).display !== 'none',
-			configWidth: config.getBoundingClientRect().width > 0,
-			name: { width: nameBounds.width, height: nameBounds.height },
-			iconOffset: {
-				x: iconBounds.left - nameBounds.left,
-				y: iconBounds.top - nameBounds.top,
+		assert.deepStrictEqual(
+			{
+				configVisible: dom.getWindow(configLabel).getComputedStyle(configLabel).display !== 'none',
+				configWidth: config.getBoundingClientRect().width > 0,
+				name: { width: nameBounds.width, height: nameBounds.height },
+				iconOffset: {
+					x: iconBounds.left - nameBounds.left,
+					y: iconBounds.top - nameBounds.top
+				}
 			},
-		}, {
-			configVisible: true,
-			configWidth: true,
-			name: { width: 22, height: 22 },
-			iconOffset: { x: 5, y: 5 },
-		});
+			{
+				configVisible: true,
+				configWidth: true,
+				name: { width: 22, height: 22 },
+				iconOffset: { x: 5, y: 5 }
+			}
+		);
 	});
 
 	test('centers compact empty-state picker icons inside their action item', () => {
@@ -2406,20 +3063,23 @@ suite('Sessions - Chat View', () => {
 		const itemBounds = item.getBoundingClientRect();
 		const labelBounds = label.getBoundingClientRect();
 		const iconBounds = icon.getBoundingClientRect();
-		assert.deepStrictEqual({
-			item: { width: itemBounds.width, height: itemBounds.height },
-			label: { width: labelBounds.width, height: labelBounds.height },
-			iconOffset: {
-				x: iconBounds.left - labelBounds.left,
-				y: iconBounds.top - labelBounds.top,
+		assert.deepStrictEqual(
+			{
+				item: { width: itemBounds.width, height: itemBounds.height },
+				label: { width: labelBounds.width, height: labelBounds.height },
+				iconOffset: {
+					x: iconBounds.left - labelBounds.left,
+					y: iconBounds.top - labelBounds.top
+				},
+				iconEscapes: iconBounds.left < itemBounds.left || iconBounds.right > itemBounds.right
 			},
-			iconEscapes: iconBounds.left < itemBounds.left || iconBounds.right > itemBounds.right,
-		}, {
-			item: { width: 22, height: 22 },
-			label: { width: 22, height: 22 },
-			iconOffset: { x: 5, y: 5 },
-			iconEscapes: false,
-		});
+			{
+				item: { width: 22, height: 22 },
+				label: { width: 22, height: 22 },
+				iconOffset: { x: 5, y: 5 },
+				iconEscapes: false
+			}
+		);
 	});
 
 	test('centers compact bottom-row picker glyphs inside their action item', () => {
@@ -2440,24 +3100,27 @@ suite('Sessions - Chat View', () => {
 		const slotBounds = slot.getBoundingClientRect();
 		const labelBounds = label.getBoundingClientRect();
 		const iconBounds = icon.getBoundingClientRect();
-		assert.deepStrictEqual({
-			item: { width: itemBounds.width, height: itemBounds.height },
-			slot: { width: slotBounds.width, height: slotBounds.height },
-			label: { width: labelBounds.width, height: labelBounds.height },
-			icon: { width: iconBounds.width, height: iconBounds.height },
-			iconOffset: {
-				x: iconBounds.left - labelBounds.left,
-				y: iconBounds.top - labelBounds.top,
+		assert.deepStrictEqual(
+			{
+				item: { width: itemBounds.width, height: itemBounds.height },
+				slot: { width: slotBounds.width, height: slotBounds.height },
+				label: { width: labelBounds.width, height: labelBounds.height },
+				icon: { width: iconBounds.width, height: iconBounds.height },
+				iconOffset: {
+					x: iconBounds.left - labelBounds.left,
+					y: iconBounds.top - labelBounds.top
+				},
+				iconEscapes: iconBounds.left < itemBounds.left || iconBounds.right > itemBounds.right
 			},
-			iconEscapes: iconBounds.left < itemBounds.left || iconBounds.right > itemBounds.right,
-		}, {
-			item: { width: 22, height: 22 },
-			slot: { width: 22, height: 22 },
-			label: { width: 22, height: 22 },
-			icon: { width: 12, height: 12 },
-			iconOffset: { x: 5, y: 5 },
-			iconEscapes: false,
-		});
+			{
+				item: { width: 22, height: 22 },
+				slot: { width: 22, height: 22 },
+				label: { width: 22, height: 22 },
+				icon: { width: 12, height: 12 },
+				iconOffset: { x: 5, y: 5 },
+				iconEscapes: false
+			}
+		);
 	});
 
 	test('uses compact codicons for experimental repository controls', () => {
@@ -2509,16 +3172,22 @@ suite('Sessions - Chat View', () => {
 					const rect = section.getBoundingClientRect();
 					const parent = model.getBoundingClientRect();
 					return rect.top >= bounds.top && rect.bottom <= bounds.bottom && rect.top >= parent.top && rect.bottom <= parent.bottom;
-				}),
+				})
 			});
 		}
-		assert.deepStrictEqual(states, [false, true].map(newChatInSession => ({
-			newChatInSession,
-			controlHeights: [22, 22, 22, 22],
-			iconSizes: [{ width: 12, height: 12, fontSize: '12px' }, { width: 12, height: 12, fontSize: '12px' }],
-			modelPadding: '0px',
-			sectionsFit: true,
-		})));
+		assert.deepStrictEqual(
+			states,
+			[false, true].map(newChatInSession => ({
+				newChatInSession,
+				controlHeights: [22, 22, 22, 22],
+				iconSizes: [
+					{ width: 12, height: 12, fontSize: '12px' },
+					{ width: 12, height: 12, fontSize: '12px' }
+				],
+				modelPadding: '0px',
+				sectionsFit: true
+			}))
+		);
 	});
 
 	test('centers text-only in-session secondary actions', () => {
@@ -2531,17 +3200,20 @@ suite('Sessions - Chat View', () => {
 		const label = dom.append(item, dom.$('a.action-label'));
 		label.textContent = 'Plan';
 
-		assert.deepStrictEqual({
-			labelHeight: label.getBoundingClientRect().height,
-			labelAlignItems: dom.getWindow(label).getComputedStyle(label).alignItems,
-			labelIsNotClipped: label.scrollWidth <= label.clientWidth,
-			text: label.textContent,
-		}, {
-			labelHeight: 22,
-			labelAlignItems: 'center',
-			labelIsNotClipped: true,
-			text: 'Plan',
-		});
+		assert.deepStrictEqual(
+			{
+				labelHeight: label.getBoundingClientRect().height,
+				labelAlignItems: dom.getWindow(label).getComputedStyle(label).alignItems,
+				labelIsNotClipped: label.scrollWidth <= label.clientWidth,
+				text: label.textContent
+			},
+			{
+				labelHeight: 22,
+				labelAlignItems: 'center',
+				labelIsNotClipped: true,
+				text: 'Plan'
+			}
+		);
 	});
 
 	test('centers compact in-session picker glyphs inside their action item', () => {
@@ -2563,22 +3235,25 @@ suite('Sessions - Chat View', () => {
 		const slotBounds = slot.getBoundingClientRect();
 		const labelBounds = label.getBoundingClientRect();
 		const iconBounds = icon.getBoundingClientRect();
-		assert.deepStrictEqual({
-			item: { width: itemBounds.width, height: itemBounds.height },
-			slot: { width: slotBounds.width, height: slotBounds.height },
-			label: { width: labelBounds.width, height: labelBounds.height },
-			icon: {
-				width: iconBounds.width,
-				height: iconBounds.height,
-				x: iconBounds.left - labelBounds.left,
-				y: iconBounds.top - labelBounds.top,
+		assert.deepStrictEqual(
+			{
+				item: { width: itemBounds.width, height: itemBounds.height },
+				slot: { width: slotBounds.width, height: slotBounds.height },
+				label: { width: labelBounds.width, height: labelBounds.height },
+				icon: {
+					width: iconBounds.width,
+					height: iconBounds.height,
+					x: iconBounds.left - labelBounds.left,
+					y: iconBounds.top - labelBounds.top
+				}
 			},
-		}, {
-			item: { width: 22, height: 22 },
-			slot: { width: 22, height: 22 },
-			label: { width: 22, height: 22 },
-			icon: { width: 12, height: 12, x: 5, y: 5 },
-		});
+			{
+				item: { width: 22, height: 22 },
+				slot: { width: 22, height: 22 },
+				label: { width: 22, height: 22 },
+				icon: { width: 12, height: 12, x: 5, y: 5 }
+			}
+		);
 	});
 
 	test('keeps the voice toolbar visible when picker actions run out of space', () => {
@@ -2591,22 +3266,25 @@ suite('Sessions - Chat View', () => {
 		const executeToolbar = dom.append(toolbars, dom.$('.chat-execute-toolbar'));
 		executeToolbar.style.width = '70px';
 
-		assert.deepStrictEqual({
-			inputWidth: inputToolbar.getBoundingClientRect().width,
-			executeWidth: executeToolbar.getBoundingClientRect().width,
-			executeEscapes: executeToolbar.getBoundingClientRect().right > toolbars.getBoundingClientRect().right,
-		}, {
-			inputWidth: 108,
-			executeWidth: 70,
-			executeEscapes: false,
-		});
+		assert.deepStrictEqual(
+			{
+				inputWidth: inputToolbar.getBoundingClientRect().width,
+				executeWidth: executeToolbar.getBoundingClientRect().width,
+				executeEscapes: executeToolbar.getBoundingClientRect().right > toolbars.getBoundingClientRect().right
+			},
+			{
+				inputWidth: 108,
+				executeWidth: 70,
+				executeEscapes: false
+			}
+		);
 	});
 
 	test('does not forward aquarium visibility to the peer chat composer', () => {
 		const isVisible = observableValue(disposables, true);
 		const view: NewChatView = Object.assign(Object.create(NewChatView.prototype), {
 			_isVisibleObs: isVisible,
-			_widget: Object.create(NewChatInSessionWidget.prototype),
+			_widget: Object.create(NewChatInSessionWidget.prototype)
 		});
 
 		assert.doesNotThrow(() => view.setVisible(false));
@@ -2614,22 +3292,30 @@ suite('Sessions - Chat View', () => {
 	});
 
 	test('sandbox indicator drops stale state when the composer changes session or the provider disconnects', () => {
-		const first = new class extends mock<ISession>() { override readonly providerId = 'test'; }();
-		const second = new class extends mock<ISession>() { override readonly providerId = 'test'; }();
+		const first = new (class extends mock<ISession>() {
+			override readonly providerId = 'test';
+		})();
+		const second = new (class extends mock<ISession>() {
+			override readonly providerId = 'test';
+		})();
 		const main = URI.parse('chat:/main');
 		const peer = URI.parse('chat:/peer');
 		const resource = observableValue(disposables, main);
 		const firstChecked = observableValue(disposables, true);
 		const secondChecked = observableValue(disposables, false);
-		const provider = new class extends mock<ISessionsProvider>() {
-			override getSandboxToggleChecked(session: ISession, chat: URI): IObservable<boolean> { return session === first && chat === main ? firstChecked : secondChecked; }
-		}();
+		const provider = new (class extends mock<ISessionsProvider>() {
+			override getSandboxToggleChecked(session: ISession, chat: URI): IObservable<boolean> {
+				return session === first && chat === main ? firstChecked : secondChecked;
+			}
+		})();
 		const changed = disposables.add(new Emitter<ISessionsProvidersChangeEvent>());
 		let connected = true;
-		const providers = new class extends mock<ISessionsProvidersService>() {
+		const providers = new (class extends mock<ISessionsProvidersService>() {
 			override readonly onDidChangeProviders = changed.event;
-			override getProvider<T extends ISessionsProvider>(): T | undefined { return connected ? provider as ISessionsProvider as T : undefined; }
-		}();
+			override getProvider<T extends ISessionsProvider>(): T | undefined {
+				return connected ? (provider as ISessionsProvider as T) : undefined;
+			}
+		})();
 		const session = observableValue<ISession | undefined>(disposables, first);
 		const checked = observeSessionSandboxToggle(session, resource, providers);
 		const states: boolean[] = [];
@@ -2650,93 +3336,121 @@ suite('Sessions - Chat View', () => {
 
 	test('configures the peer chat composer with its own chat, repository controls and pet platform', () => {
 		let inputOptions: INewChatComposerInputOptions | undefined;
-		const repositoryControls = { visible: constObservable(true), dispose: () => { } };
+		const repositoryControls = { visible: constObservable(true), dispose: () => {} };
 		const petPlatform = dom.$('a.action-label');
-		const input = Object.assign(Object.create(SharedChatInputComposer.prototype), { dispose: () => { }, getDraft: () => ({ inputText: '', attachments: [] }) }) as SharedChatInputComposer;
-		const instantiationService = new class extends mock<IInstantiationService>() {
+		const input = Object.assign(Object.create(SharedChatInputComposer.prototype), {
+			dispose: () => {},
+			getDraft: () => ({ inputText: '', attachments: [] })
+		}) as SharedChatInputComposer;
+		const instantiationService = new (class extends mock<IInstantiationService>() {
 			override createInstance = ((ctor: unknown, options: INewChatComposerInputOptions) => {
 				if (ctor === NestedChatWorkspaceControls) {
-					return { reset: () => { }, dispose: () => { }, renderRepositoryControls: () => repositoryControls, getChatPetPlatformElements: () => [petPlatform], onDidChangeChatPetPlatform: VSCodeEvent.None };
+					return {
+						reset: () => {},
+						dispose: () => {},
+						renderRepositoryControls: () => repositoryControls,
+						getChatPetPlatformElements: () => [petPlatform],
+						onDidChangeChatPetPlatform: VSCodeEvent.None
+					};
 				}
 				assert.strictEqual(ctor, SharedChatInputComposer);
 				inputOptions = options;
 				return input;
 			}) as IInstantiationService['createInstance'];
-		}();
+		})();
 		// Another chat of the session is active, such as one open in another group.
 		const activeChat = upcastPartial<IChat>({ resource: URI.parse('chat:/active-elsewhere') });
-		const sessionsService = new class extends mock<ISessionsService>() {
-			readonly activeSession = constObservable<ITestSessionWithChat | undefined>(upcastPartial<ITestSessionWithChat>({ sessionId: 'session', activeChat: constObservable(activeChat), mainChat: constObservable(activeChat), ...withCreatedStatus(constObservable(false)) }));
-		}();
-		const widget = disposables.add(new NewChatInSessionWidget(
-			{ session: sessionsService.activeSession, newSessionPresentation: defaultNewSessionPresentation },
-			instantiationService,
-			new class extends mock<ILogService>() { }(),
-			new class extends mock<INotificationService>() { }(),
-			new class extends mock<ISessionsProvidersService>() { }(),
-			new class extends mock<ISessionsRecentWorkspacesService>() { }(),
-			new class extends mock<IFileDialogService>() { }(),
-			new class extends mock<ISessionsManagementService>() { }(),
-			sessionsService,
-			disposables.add(new InMemoryStorageService()),
-			new class extends mock<IFileService>() { }(),
-			new SessionsChatViewStateService(),
-			upcastPartial<ISessionHost>({}),
-			new TestSessionWorkspacesService(),
-		));
+		const sessionsService = new (class extends mock<ISessionsService>() {
+			readonly activeSession = constObservable<ITestSessionWithChat | undefined>(
+				upcastPartial<ITestSessionWithChat>({
+					sessionId: 'session',
+					activeChat: constObservable(activeChat),
+					mainChat: constObservable(activeChat),
+					...withCreatedStatus(constObservable(false))
+				})
+			);
+		})();
+		const widget = disposables.add(
+			new NewChatInSessionWidget(
+				{ session: sessionsService.activeSession, newSessionPresentation: defaultNewSessionPresentation },
+				instantiationService,
+				new (class extends mock<ILogService>() {})(),
+				new (class extends mock<INotificationService>() {})(),
+				new (class extends mock<ISessionsProvidersService>() {})(),
+				new (class extends mock<ISessionsRecentWorkspacesService>() {})(),
+				new (class extends mock<IFileDialogService>() {})(),
+				new (class extends mock<ISessionsManagementService>() {})(),
+				sessionsService,
+				disposables.add(new InMemoryStorageService()),
+				new (class extends mock<IFileService>() {})(),
+				new SessionsChatViewStateService(),
+				upcastPartial<ISessionHost>({}),
+				new TestSessionWorkspacesService()
+			)
+		);
 		const beforeChat = inputOptions?.chat?.get();
 		const view: NewChatView = Object.assign(Object.create(NewChatView.prototype), { _widget: widget });
 		const viewChat = upcastPartial<IChat>({ resource: URI.parse('chat:/composer') });
 		view.setChat(viewChat);
 
 		const renderRepositoryControls = inputOptions?.renderRepositoryControls;
-		assert.deepStrictEqual({
-			beforeChat,
-			chat: inputOptions?.chat?.get()?.resource.toString(),
-			repositoryControls: typeof renderRepositoryControls === 'function' ? renderRepositoryControls(dom.$('div'), getDefaultHoverDelegate('element')) : renderRepositoryControls,
-			petPlatform: inputOptions?.getChatPetPlatformElements?.(),
-		}, { beforeChat: undefined, chat: 'chat:/composer', repositoryControls, petPlatform: [petPlatform] });
+		assert.deepStrictEqual(
+			{
+				beforeChat,
+				chat: inputOptions?.chat?.get()?.resource.toString(),
+				repositoryControls:
+					typeof renderRepositoryControls === 'function'
+						? renderRepositoryControls(dom.$('div'), getDefaultHoverDelegate('element'))
+						: renderRepositoryControls,
+				petPlatform: inputOptions?.getChatPetPlatformElements?.()
+			},
+			{ beforeChat: undefined, chat: 'chat:/composer', repositoryControls, petPlatform: [petPlatform] }
+		);
 	});
 
 	suite('unsent peer chat drafts', () => {
-
 		function createPeerChatWidgets() {
 			const viewStateService = new SessionsChatViewStateService();
 			return (restoredInput = '') => {
 				let draft: IChatDraft | undefined = restoredInput ? { inputText: restoredInput, attachments: [] } : undefined;
 				const input = upcastPartial<SharedChatInputComposer>({
-					dispose: () => { },
+					dispose: () => {},
 					getDraft: () => draft ?? { inputText: '', attachments: [] },
-					setDraft: value => { draft = value; },
+					setDraft: value => {
+						draft = value;
+					}
 				});
-				const instantiationService = new class extends mock<IInstantiationService>() {
-					override createInstance = ((ctor: unknown) => ctor === NestedChatWorkspaceControls
-						? { reset: () => { }, dispose: () => { } }
-						: input) as IInstantiationService['createInstance'];
-				}();
-				const sessionsService = new class extends mock<ISessionsService>() {
+				const instantiationService = new (class extends mock<IInstantiationService>() {
+					override createInstance = ((ctor: unknown) =>
+						ctor === NestedChatWorkspaceControls ? { reset: () => {}, dispose: () => {} } : input) as IInstantiationService['createInstance'];
+				})();
+				const sessionsService = new (class extends mock<ISessionsService>() {
 					readonly activeSession = constObservable<ITestSessionWithChat | undefined>(undefined);
-				}();
-				const widget = disposables.add(new NewChatInSessionWidget(
-					{ session: sessionsService.activeSession, newSessionPresentation: defaultNewSessionPresentation },
-					instantiationService,
-					new class extends mock<ILogService>() { }(),
-					new class extends mock<INotificationService>() { }(),
-					new class extends mock<ISessionsProvidersService>() { }(),
-					new class extends mock<ISessionsRecentWorkspacesService>() { }(),
-					new class extends mock<IFileDialogService>() { }(),
-					new class extends mock<ISessionsManagementService>() { }(),
-					sessionsService,
-					disposables.add(new InMemoryStorageService()),
-					new class extends mock<IFileService>() { }(),
-					viewStateService,
-					upcastPartial<ISessionHost>({}),
-					new TestSessionWorkspacesService(),
-				));
+				})();
+				const widget = disposables.add(
+					new NewChatInSessionWidget(
+						{ session: sessionsService.activeSession, newSessionPresentation: defaultNewSessionPresentation },
+						instantiationService,
+						new (class extends mock<ILogService>() {})(),
+						new (class extends mock<INotificationService>() {})(),
+						new (class extends mock<ISessionsProvidersService>() {})(),
+						new (class extends mock<ISessionsRecentWorkspacesService>() {})(),
+						new (class extends mock<IFileDialogService>() {})(),
+						new (class extends mock<ISessionsManagementService>() {})(),
+						sessionsService,
+						disposables.add(new InMemoryStorageService()),
+						new (class extends mock<IFileService>() {})(),
+						viewStateService,
+						upcastPartial<ISessionHost>({}),
+						new TestSessionWorkspacesService()
+					)
+				);
 				return {
 					widget,
-					type: (inputText: string) => { draft = inputText ? { inputText, attachments: [] } : undefined; },
-					input: () => draft?.inputText ?? '',
+					type: (inputText: string) => {
+						draft = inputText ? { inputText, attachments: [] } : undefined;
+					},
+					input: () => draft?.inputText ?? ''
 				};
 			};
 		}
@@ -2757,7 +3471,7 @@ suite('Sessions - Chat View', () => {
 			assert.strictEqual(second.input(), 'unsent prompt');
 		});
 
-		test('a cleared prompt is not replaced by the composer\'s restored global draft', () => {
+		test(`a cleared prompt is not replaced by the composer's restored global draft`, () => {
 			const create = createPeerChatWidgets();
 			const newChat = chat('new');
 			const first = create();
@@ -2817,7 +3531,7 @@ suite('Sessions - Chat View', () => {
 			backgroundImage: 'url("file:///textures/kirby.png")',
 			backgroundRepeat: 'no-repeat',
 			backgroundSize: 'auto',
-			backgroundPosition: 'right bottom',
+			backgroundPosition: 'right bottom'
 		});
 		const backgroundLayer = part.querySelector<HTMLElement>(':scope > .sessions-chat-background');
 		const applied = {
@@ -2828,34 +3542,37 @@ suite('Sessions - Chat View', () => {
 			repeat: backgroundLayer?.style.backgroundRepeat,
 			size: backgroundLayer?.style.backgroundSize,
 			position: backgroundLayer?.style.backgroundPosition,
-			zIndex: backgroundLayer ? dom.getWindow(backgroundLayer).getComputedStyle(backgroundLayer).zIndex : undefined,
+			zIndex: backgroundLayer ? dom.getWindow(backgroundLayer).getComputedStyle(backgroundLayer).zIndex : undefined
 		};
 		renderer.setBackground(undefined);
 
-		assert.deepStrictEqual({
-			applied,
-			cleared: {
-				enabled: part.classList.contains('has-chat-background'),
-				imageEnabled: part.classList.contains('has-chat-background-image'),
-				hidden: backgroundLayer?.hidden,
-				image: backgroundLayer?.style.backgroundImage,
-				repeat: backgroundLayer?.style.backgroundRepeat,
-				size: backgroundLayer?.style.backgroundSize,
-				position: backgroundLayer?.style.backgroundPosition,
+		assert.deepStrictEqual(
+			{
+				applied,
+				cleared: {
+					enabled: part.classList.contains('has-chat-background'),
+					imageEnabled: part.classList.contains('has-chat-background-image'),
+					hidden: backgroundLayer?.hidden,
+					image: backgroundLayer?.style.backgroundImage,
+					repeat: backgroundLayer?.style.backgroundRepeat,
+					size: backgroundLayer?.style.backgroundSize,
+					position: backgroundLayer?.style.backgroundPosition
+				}
 			},
-		}, {
-			applied: {
-				enabled: true,
-				imageEnabled: true,
-				hidden: false,
-				image: 'url("file:///textures/kirby.png")',
-				repeat: 'no-repeat',
-				size: 'auto',
-				position: 'right bottom',
-				zIndex: '0',
-			},
-			cleared: { enabled: false, imageEnabled: false, hidden: true, image: '', repeat: '', size: '', position: '' },
-		});
+			{
+				applied: {
+					enabled: true,
+					imageEnabled: true,
+					hidden: false,
+					image: 'url("file:///textures/kirby.png")',
+					repeat: 'no-repeat',
+					size: 'auto',
+					position: 'right bottom',
+					zIndex: '0'
+				},
+				cleared: { enabled: false, imageEnabled: false, hidden: true, image: '', repeat: '', size: '', position: '' }
+			}
+		);
 	});
 
 	test('uses a still koi background for reduced motion and preserves user image behavior', () => {
@@ -2870,11 +3587,11 @@ suite('Sessions - Chat View', () => {
 			backgroundImageReducedMotion: 'url("file:///textures/koi-dark-static.webp")',
 			backgroundRepeat: 'no-repeat',
 			backgroundSize: 'auto',
-			backgroundPosition: 'center center',
+			backgroundPosition: 'center center'
 		} as const;
 		renderer.setBackground(imageBackground);
 		const backgroundLayer = part.querySelector<HTMLElement>(':scope > .sessions-chat-background');
-		const readImage = () => backgroundLayer ? dom.getWindow(backgroundLayer).getComputedStyle(backgroundLayer).backgroundImage : undefined;
+		const readImage = () => (backgroundLayer ? dom.getWindow(backgroundLayer).getComputedStyle(backgroundLayer).backgroundImage : undefined);
 		const animated = readImage();
 		workbench.classList.add('monaco-reduce-motion');
 		const reducedMotion = readImage();
@@ -2883,12 +3600,15 @@ suite('Sessions - Chat View', () => {
 		workbench.classList.add('monaco-reduce-motion');
 		renderer.setBackground({ ...imageBackground, backgroundImage: 'url("file:///textures/user.gif")', backgroundImageReducedMotion: undefined });
 
-		assert.deepStrictEqual({ animated, reducedMotion, restored, userImage: readImage() }, {
-			animated: 'url("file:///textures/koi-dark.webp")',
-			reducedMotion: 'url("file:///textures/koi-dark-static.webp")',
-			restored: 'url("file:///textures/koi-dark.webp")',
-			userImage: 'url("file:///textures/user.gif")',
-		});
+		assert.deepStrictEqual(
+			{ animated, reducedMotion, restored, userImage: readImage() },
+			{
+				animated: 'url("file:///textures/koi-dark.webp")',
+				reducedMotion: 'url("file:///textures/koi-dark-static.webp")',
+				restored: 'url("file:///textures/koi-dark.webp")',
+				userImage: 'url("file:///textures/user.gif")'
+			}
+		);
 	});
 
 	test('renders the codicons background preset from decorative in-memory icons', () => {
@@ -2903,29 +3623,32 @@ suite('Sessions - Chat View', () => {
 		const layer = backgroundLayer?.querySelector<HTMLElement>(':scope > .sessions-chat-codicon-background');
 		const firstIcon = layer?.querySelector<HTMLElement>('.codicon');
 
-		assert.deepStrictEqual({
-			enabled: part.classList.contains('has-chat-background'),
-			imageEnabled: part.classList.contains('has-chat-background-image'),
-			backgroundImage: backgroundLayer?.style.backgroundImage,
-			backgroundLayerHidden: backgroundLayer?.hidden,
-			layerHidden: layer?.hidden,
-			layerAriaHidden: layer?.ariaHidden,
-			layerColor: layer ? dom.getWindow(layer).getComputedStyle(layer).color : undefined,
-			layerPointerEvents: layer ? dom.getWindow(layer).getComputedStyle(layer).pointerEvents : undefined,
-			hasIcons: (layer?.querySelectorAll('.codicon').length ?? 0) > 0,
-			firstIconAriaHidden: firstIcon?.ariaHidden,
-		}, {
-			enabled: true,
-			imageEnabled: false,
-			backgroundImage: '',
-			backgroundLayerHidden: false,
-			layerHidden: false,
-			layerAriaHidden: 'true',
-			layerColor: 'color(srgb 0.12549 0.12549 0.12549 / 0.1)',
-			layerPointerEvents: 'none',
-			hasIcons: true,
-			firstIconAriaHidden: 'true',
-		});
+		assert.deepStrictEqual(
+			{
+				enabled: part.classList.contains('has-chat-background'),
+				imageEnabled: part.classList.contains('has-chat-background-image'),
+				backgroundImage: backgroundLayer?.style.backgroundImage,
+				backgroundLayerHidden: backgroundLayer?.hidden,
+				layerHidden: layer?.hidden,
+				layerAriaHidden: layer?.ariaHidden,
+				layerColor: layer ? dom.getWindow(layer).getComputedStyle(layer).color : undefined,
+				layerPointerEvents: layer ? dom.getWindow(layer).getComputedStyle(layer).pointerEvents : undefined,
+				hasIcons: (layer?.querySelectorAll('.codicon').length ?? 0) > 0,
+				firstIconAriaHidden: firstIcon?.ariaHidden
+			},
+			{
+				enabled: true,
+				imageEnabled: false,
+				backgroundImage: '',
+				backgroundLayerHidden: false,
+				layerHidden: false,
+				layerAriaHidden: 'true',
+				layerColor: 'color(srgb 0.12549 0.12549 0.12549 / 0.1)',
+				layerPointerEvents: 'none',
+				hasIcons: true,
+				firstIconAriaHidden: 'true'
+			}
+		);
 	});
 
 	test('makes one random codicon an accessible confetti button', () => {
@@ -2937,10 +3660,12 @@ suite('Sessions - Chat View', () => {
 		let activations = 0;
 		let activationTarget: HTMLElement | undefined;
 		const renderer = disposables.add(new SessionsChatBackgroundRenderer(part, true, () => 0.5));
-		disposables.add(renderer.onDidActivateCodicon(element => {
-			activations++;
-			activationTarget = element;
-		}));
+		disposables.add(
+			renderer.onDidActivateCodicon(element => {
+				activations++;
+				activationTarget = element;
+			})
+		);
 		renderer.setBackground({ kind: 'codicons' });
 		const backgroundLayer = part.querySelector<HTMLElement>(':scope > .sessions-chat-background');
 		const layer = backgroundLayer?.querySelector<HTMLElement>(':scope > .sessions-chat-codicon-background');
@@ -2948,7 +3673,7 @@ suite('Sessions - Chat View', () => {
 		const layoutBefore = cellsBefore.map(cell => ({
 			left: cell.style.left,
 			top: cell.style.top,
-			iconTransform: cell.querySelector<HTMLElement>('.codicon')?.style.transform,
+			iconTransform: cell.querySelector<HTMLElement>('.codicon')?.style.transform
 		}));
 		const initialButton = part.querySelector<HTMLElement>(':scope > .sessions-chat-codicon-hit-target');
 		const initialCell = cellsBefore.find(cell => cell.style.left === initialButton?.style.left && cell.style.top === initialButton?.style.top);
@@ -2965,62 +3690,65 @@ suite('Sessions - Chat View', () => {
 		const layoutAfter = cellsAfter.map(cell => ({
 			left: cell.style.left,
 			top: cell.style.top,
-			iconTransform: cell.querySelector<HTMLElement>('.codicon')?.style.transform,
+			iconTransform: cell.querySelector<HTMLElement>('.codicon')?.style.transform
 		}));
 
-		assert.deepStrictEqual({
-			backgroundAriaHidden: backgroundLayer?.ariaHidden,
-			layerAriaHidden: layer?.ariaHidden,
-			buttonCount: part.querySelectorAll(':scope > .sessions-chat-codicon-hit-target').length,
-			buttonIsOutsideBackground: !backgroundLayer?.contains(nextButton ?? null),
-			buttonPrecedesBackground: initialButton?.nextElementSibling === backgroundLayer,
-			buttonChildCount: nextButton?.childElementCount,
-			role: nextButton?.getAttribute('role'),
-			tabIndex: nextButton?.tabIndex,
-			ariaLabel: nextButton?.getAttribute('aria-label'),
-			buttonOpacity: buttonStyle?.opacity,
-			buttonZIndex: buttonStyle?.zIndex,
-			backgroundZIndex: backgroundStyle?.zIndex,
-			visualCellSize: { width: initialCell?.offsetWidth, height: initialCell?.offsetHeight },
-			activeCellCount: activeCells.length,
-			activeCellMatchesButton: activeCells[0]?.style.left === nextButton?.style.left && activeCells[0]?.style.top === nextButton?.style.top,
-			iconsAriaHidden: cellsAfter.every(cell => cell.ariaHidden === 'true' && cell.querySelector<HTMLElement>('.codicon')?.ariaHidden === 'true'),
-			activationTarget: activationTarget?.className,
-			activationTargetRetained: activationParent ? cellsBefore.includes(activationParent) : false,
-			activations,
-			buttonReused: nextButton === initialButton,
-			targetPositionChanged: `${nextButton?.style.left}:${nextButton?.style.top}` !== initialButtonPosition,
-			focusTransferred: dom.getWindow(part).document.activeElement === nextButton,
-			focusedButtonOpacity: focusedButtonStyle?.opacity,
-			cellElementsRetained: cellsAfter.length === cellsBefore.length && cellsAfter.every((cell, index) => cell === cellsBefore[index]),
-			layoutStable: layoutAfter,
-		}, {
-			backgroundAriaHidden: 'true',
-			layerAriaHidden: 'true',
-			buttonCount: 1,
-			buttonIsOutsideBackground: true,
-			buttonPrecedesBackground: true,
-			buttonChildCount: 0,
-			role: 'button',
-			tabIndex: 0,
-			ariaLabel: 'Celebrate',
-			buttonOpacity: '0',
-			buttonZIndex: '3',
-			backgroundZIndex: '0',
-			visualCellSize: { width: 24, height: 24 },
-			activeCellCount: 1,
-			activeCellMatchesButton: true,
-			iconsAriaHidden: true,
-			activationTarget: 'sessions-chat-codicon-button-animation',
-			activationTargetRetained: true,
-			activations: 1,
-			buttonReused: true,
-			targetPositionChanged: true,
-			focusTransferred: true,
-			focusedButtonOpacity: '0',
-			cellElementsRetained: true,
-			layoutStable: layoutBefore,
-		});
+		assert.deepStrictEqual(
+			{
+				backgroundAriaHidden: backgroundLayer?.ariaHidden,
+				layerAriaHidden: layer?.ariaHidden,
+				buttonCount: part.querySelectorAll(':scope > .sessions-chat-codicon-hit-target').length,
+				buttonIsOutsideBackground: !backgroundLayer?.contains(nextButton ?? null),
+				buttonPrecedesBackground: initialButton?.nextElementSibling === backgroundLayer,
+				buttonChildCount: nextButton?.childElementCount,
+				role: nextButton?.getAttribute('role'),
+				tabIndex: nextButton?.tabIndex,
+				ariaLabel: nextButton?.getAttribute('aria-label'),
+				buttonOpacity: buttonStyle?.opacity,
+				buttonZIndex: buttonStyle?.zIndex,
+				backgroundZIndex: backgroundStyle?.zIndex,
+				visualCellSize: { width: initialCell?.offsetWidth, height: initialCell?.offsetHeight },
+				activeCellCount: activeCells.length,
+				activeCellMatchesButton: activeCells[0]?.style.left === nextButton?.style.left && activeCells[0]?.style.top === nextButton?.style.top,
+				iconsAriaHidden: cellsAfter.every(cell => cell.ariaHidden === 'true' && cell.querySelector<HTMLElement>('.codicon')?.ariaHidden === 'true'),
+				activationTarget: activationTarget?.className,
+				activationTargetRetained: activationParent ? cellsBefore.includes(activationParent) : false,
+				activations,
+				buttonReused: nextButton === initialButton,
+				targetPositionChanged: `${nextButton?.style.left}:${nextButton?.style.top}` !== initialButtonPosition,
+				focusTransferred: dom.getWindow(part).document.activeElement === nextButton,
+				focusedButtonOpacity: focusedButtonStyle?.opacity,
+				cellElementsRetained: cellsAfter.length === cellsBefore.length && cellsAfter.every((cell, index) => cell === cellsBefore[index]),
+				layoutStable: layoutAfter
+			},
+			{
+				backgroundAriaHidden: 'true',
+				layerAriaHidden: 'true',
+				buttonCount: 1,
+				buttonIsOutsideBackground: true,
+				buttonPrecedesBackground: true,
+				buttonChildCount: 0,
+				role: 'button',
+				tabIndex: 0,
+				ariaLabel: 'Celebrate',
+				buttonOpacity: '0',
+				buttonZIndex: '3',
+				backgroundZIndex: '0',
+				visualCellSize: { width: 24, height: 24 },
+				activeCellCount: 1,
+				activeCellMatchesButton: true,
+				iconsAriaHidden: true,
+				activationTarget: 'sessions-chat-codicon-button-animation',
+				activationTargetRetained: true,
+				activations: 1,
+				buttonReused: true,
+				targetPositionChanged: true,
+				focusTransferred: true,
+				focusedButtonOpacity: '0',
+				cellElementsRetained: true,
+				layoutStable: layoutBefore
+			}
+		);
 	});
 
 	test('keeps the confetti button fully inside the viewport and clear of conversation content', async () => {
@@ -3040,12 +3768,13 @@ suite('Sessions - Chat View', () => {
 		const partBounds = part.getBoundingClientRect();
 		let occluderLeft = 400;
 		let occluderWidth = 450;
-		occluder.getBoundingClientRect = () => DOMRect.fromRect({
-			x: partBounds.left + occluderLeft,
-			y: partBounds.top,
-			width: occluderWidth,
-			height: 641,
-		});
+		occluder.getBoundingClientRect = () =>
+			DOMRect.fromRect({
+				x: partBounds.left + occluderLeft,
+				y: partBounds.top,
+				width: occluderWidth,
+				height: 641
+			});
 		const renderer = disposables.add(new SessionsChatBackgroundRenderer(part, true, () => 0.999));
 		renderer.setBackground({ kind: 'codicons' });
 		const layer = part.querySelector<HTMLElement>(':scope > .sessions-chat-background > .sessions-chat-codicon-background');
@@ -3058,8 +3787,12 @@ suite('Sessions - Chat View', () => {
 			const centerY = Number.parseFloat(button?.style.top ?? '');
 			const horizontalRadius = (button?.offsetWidth ?? 0) / 2;
 			const verticalRadius = (button?.offsetHeight ?? 0) / 2;
-			return centerX - horizontalRadius < left + width && centerX + horizontalRadius > left
-				&& centerY - verticalRadius < top + height && centerY + verticalRadius > top;
+			return (
+				centerX - horizontalRadius < left + width &&
+				centerX + horizontalRadius > left &&
+				centerY - verticalRadius < top + height &&
+				centerY + verticalRadius > top
+			);
 		};
 		const overlaps = (button: HTMLElement | null | undefined, left: number, width: number) => overlapsBounds(button, left, 0, width, 641);
 		const isFullyVisible = (button: HTMLElement | null | undefined, viewport: { width: number; height: number }) => {
@@ -3067,10 +3800,12 @@ suite('Sessions - Chat View', () => {
 			const centerY = Number.parseFloat(button?.style.top ?? '');
 			const horizontalRadius = (button?.offsetWidth ?? 0) / 2;
 			const verticalRadius = (button?.offsetHeight ?? 0) / 2;
-			return centerX - horizontalRadius >= 0
-				&& centerX + horizontalRadius <= viewport.width
-				&& centerY - verticalRadius >= 0
-				&& centerY + verticalRadius <= viewport.height;
+			return (
+				centerX - horizontalRadius >= 0 &&
+				centerX + horizontalRadius <= viewport.width &&
+				centerY - verticalRadius >= 0 &&
+				centerY + verticalRadius <= viewport.height
+			);
 		};
 		const initialButtonFullyVisible = isFullyVisible(initialButton, initialViewport);
 		const initialButtonOverlapsOccluder = overlaps(initialButton, occluderLeft, occluderWidth);
@@ -3102,12 +3837,13 @@ suite('Sessions - Chat View', () => {
 			dynamicOccluder.style.top = `${top}px`;
 			dynamicOccluder.style.width = '24px';
 			dynamicOccluder.style.height = '24px';
-			dynamicOccluder.getBoundingClientRect = () => DOMRect.fromRect({
-				x: partBounds.left + left,
-				y: partBounds.top + top,
-				width: 24,
-				height: 24,
-			});
+			dynamicOccluder.getBoundingClientRect = () =>
+				DOMRect.fromRect({
+					x: partBounds.left + left,
+					y: partBounds.top + top,
+					width: 24,
+					height: 24
+				});
 			await timeout(20);
 			const relocatedButton = part.querySelector<HTMLElement>(':scope > .sessions-chat-codicon-hit-target');
 			dynamicOccluderRelocations.push({
@@ -3115,65 +3851,68 @@ suite('Sessions - Chat View', () => {
 				buttonReused: relocatedButton === currentButton,
 				targetChanged: `${relocatedButton?.style.left}:${relocatedButton?.style.top}` !== currentButtonPosition,
 				buttonFullyVisible: isFullyVisible(relocatedButton, initialViewport),
-				buttonOverlapsOccluder: overlapsBounds(relocatedButton, left, top, 24, 24),
+				buttonOverlapsOccluder: overlapsBounds(relocatedButton, left, top, 24, 24)
 			});
 		}
 		const cells = layer ? [...layer.querySelectorAll<HTMLElement>('.sessions-chat-codicon-cell')] : [];
 		const refreshedViewport = { width: part.clientWidth, height: part.clientHeight };
 
-		assert.deepStrictEqual({
-			initialButtonSize: { width: initialButton?.offsetWidth, height: initialButton?.offsetHeight },
-			initialButtonFullyVisible,
-			initialButtonOverlapsOccluder,
-			buttonReusedAfterOccluderMove: refreshedButton === initialButton,
-			targetChangedAfterOccluderMove: refreshedButtonPosition !== initialButtonPosition,
-			refreshedButtonFullyVisible,
-			refreshedButtonOverlapsOccluder,
-			buttonReusedAfterActivation: nextButton === refreshedButton,
-			targetChangedAfterActivation: nextButtonPosition !== refreshedButtonPosition,
-			nextButtonFullyVisible,
-			nextButtonOverlapsOccluder,
-			dynamicOccluderRelocations,
-			hasClippedCells: cells.some(cell => !isFullyVisible(cell, refreshedViewport)),
-			hasOccludedCells,
-		}, {
-			initialButtonSize: { width: 24, height: 24 },
-			initialButtonFullyVisible: true,
-			initialButtonOverlapsOccluder: false,
-			buttonReusedAfterOccluderMove: true,
-			targetChangedAfterOccluderMove: true,
-			refreshedButtonFullyVisible: true,
-			refreshedButtonOverlapsOccluder: false,
-			buttonReusedAfterActivation: true,
-			targetChangedAfterActivation: true,
-			nextButtonFullyVisible: true,
-			nextButtonOverlapsOccluder: false,
-			dynamicOccluderRelocations: [
-				{
-					className: 'interactive-item-container interactive-response',
-					buttonReused: true,
-					targetChanged: true,
-					buttonFullyVisible: true,
-					buttonOverlapsOccluder: false,
-				},
-				{
-					className: 'scrollbar',
-					buttonReused: true,
-					targetChanged: true,
-					buttonFullyVisible: true,
-					buttonOverlapsOccluder: false,
-				},
-				{
-					className: 'monaco-sash',
-					buttonReused: true,
-					targetChanged: true,
-					buttonFullyVisible: true,
-					buttonOverlapsOccluder: false,
-				},
-			],
-			hasClippedCells: true,
-			hasOccludedCells: true,
-		});
+		assert.deepStrictEqual(
+			{
+				initialButtonSize: { width: initialButton?.offsetWidth, height: initialButton?.offsetHeight },
+				initialButtonFullyVisible,
+				initialButtonOverlapsOccluder,
+				buttonReusedAfterOccluderMove: refreshedButton === initialButton,
+				targetChangedAfterOccluderMove: refreshedButtonPosition !== initialButtonPosition,
+				refreshedButtonFullyVisible,
+				refreshedButtonOverlapsOccluder,
+				buttonReusedAfterActivation: nextButton === refreshedButton,
+				targetChangedAfterActivation: nextButtonPosition !== refreshedButtonPosition,
+				nextButtonFullyVisible,
+				nextButtonOverlapsOccluder,
+				dynamicOccluderRelocations,
+				hasClippedCells: cells.some(cell => !isFullyVisible(cell, refreshedViewport)),
+				hasOccludedCells
+			},
+			{
+				initialButtonSize: { width: 24, height: 24 },
+				initialButtonFullyVisible: true,
+				initialButtonOverlapsOccluder: false,
+				buttonReusedAfterOccluderMove: true,
+				targetChangedAfterOccluderMove: true,
+				refreshedButtonFullyVisible: true,
+				refreshedButtonOverlapsOccluder: false,
+				buttonReusedAfterActivation: true,
+				targetChangedAfterActivation: true,
+				nextButtonFullyVisible: true,
+				nextButtonOverlapsOccluder: false,
+				dynamicOccluderRelocations: [
+					{
+						className: 'interactive-item-container interactive-response',
+						buttonReused: true,
+						targetChanged: true,
+						buttonFullyVisible: true,
+						buttonOverlapsOccluder: false
+					},
+					{
+						className: 'scrollbar',
+						buttonReused: true,
+						targetChanged: true,
+						buttonFullyVisible: true,
+						buttonOverlapsOccluder: false
+					},
+					{
+						className: 'monaco-sash',
+						buttonReused: true,
+						targetChanged: true,
+						buttonFullyVisible: true,
+						buttonOverlapsOccluder: false
+					}
+				],
+				hasClippedCells: true,
+				hasOccludedCells: true
+			}
+		);
 	});
 
 	test('keeps existing codicons stable when the background grid resizes', () => {
@@ -3200,29 +3939,32 @@ suite('Sessions - Chat View', () => {
 		renderer.setBackground({ kind: 'codicons' });
 		const shrunkFirstIcon = layer?.querySelector<HTMLElement>('.codicon');
 
-		assert.deepStrictEqual({
-			initialIconCount,
-			expandedIconCount,
-			shrunkIconCount: layer?.querySelectorAll('.codicon').length,
-			reusedFirstIconWhenExpanded: expandedFirstIcon === firstIcon,
-			reusedFirstIconWhenShrunk: shrunkFirstIcon === firstIcon,
-			firstIconPositions: [
-				{ left: firstIconLeft, top: firstIconTop },
-				{ left: expandedFirstIcon?.style.left, top: expandedFirstIcon?.style.top },
-				{ left: shrunkFirstIcon?.style.left, top: shrunkFirstIcon?.style.top },
-			],
-		}, {
-			initialIconCount: 109,
-			expandedIconCount: 117,
-			shrunkIconCount: 109,
-			reusedFirstIconWhenExpanded: true,
-			reusedFirstIconWhenShrunk: true,
-			firstIconPositions: [
-				{ left: '272px', top: '15.2px' },
-				{ left: '272px', top: '15.2px' },
-				{ left: '272px', top: '15.2px' },
-			],
-		});
+		assert.deepStrictEqual(
+			{
+				initialIconCount,
+				expandedIconCount,
+				shrunkIconCount: layer?.querySelectorAll('.codicon').length,
+				reusedFirstIconWhenExpanded: expandedFirstIcon === firstIcon,
+				reusedFirstIconWhenShrunk: shrunkFirstIcon === firstIcon,
+				firstIconPositions: [
+					{ left: firstIconLeft, top: firstIconTop },
+					{ left: expandedFirstIcon?.style.left, top: expandedFirstIcon?.style.top },
+					{ left: shrunkFirstIcon?.style.left, top: shrunkFirstIcon?.style.top }
+				]
+			},
+			{
+				initialIconCount: 109,
+				expandedIconCount: 117,
+				shrunkIconCount: 109,
+				reusedFirstIconWhenExpanded: true,
+				reusedFirstIconWhenShrunk: true,
+				firstIconPositions: [
+					{ left: '272px', top: '15.2px' },
+					{ left: '272px', top: '15.2px' },
+					{ left: '272px', top: '15.2px' }
+				]
+			}
+		);
 	});
 
 	test('only measures the surface on refresh when it shows codicons', async () => {
@@ -3237,7 +3979,13 @@ suite('Sessions - Chat View', () => {
 			renderer.setBackground(background);
 			await timeout(20);
 			let reads = 0;
-			Object.defineProperty(part, 'clientWidth', { configurable: true, get() { reads++; return clientWidth.get!.call(this); } });
+			Object.defineProperty(part, 'clientWidth', {
+				configurable: true,
+				get() {
+					reads++;
+					return clientWidth.get!.call(this);
+				}
+			});
 			dom.append(part, dom.$('.interactive-item-container'));
 			await timeout(20);
 			part.dispatchEvent(new Event('scroll'));
@@ -3246,21 +3994,24 @@ suite('Sessions - Chat View', () => {
 			return reads;
 		};
 
-		assert.deepStrictEqual({
-			none: await measureRefreshes(undefined),
-			image: await measureRefreshes({
-				kind: 'image',
-				backgroundImage: 'url("file:///textures/kirby.png")',
-				backgroundRepeat: 'no-repeat',
-				backgroundSize: 'auto',
-				backgroundPosition: 'right bottom',
-			}),
-			measuresCodicons: await measureRefreshes({ kind: 'codicons' }) > 0,
-		}, {
-			none: 0,
-			image: 0,
-			measuresCodicons: true,
-		});
+		assert.deepStrictEqual(
+			{
+				none: await measureRefreshes(undefined),
+				image: await measureRefreshes({
+					kind: 'image',
+					backgroundImage: 'url("file:///textures/kirby.png")',
+					backgroundRepeat: 'no-repeat',
+					backgroundSize: 'auto',
+					backgroundPosition: 'right bottom'
+				}),
+				measuresCodicons: (await measureRefreshes({ kind: 'codicons' })) > 0
+			},
+			{
+				none: 0,
+				image: 0,
+				measuresCodicons: true
+			}
+		);
 	});
 
 	for (const interactive of [false, true]) {
@@ -3279,7 +4030,7 @@ suite('Sessions - Chat View', () => {
 							opacityWrites++;
 						}
 						return Reflect.set(target, property, value);
-					},
+					}
 				});
 				sinon.stub(icon, 'style').get(() => style);
 			}
@@ -3300,19 +4051,22 @@ suite('Sessions - Chat View', () => {
 			opacityWrites = 0;
 			sourceRenderer.setBackground(codicons);
 
-			assert.deepStrictEqual({
-				unchangedRefreshWrites,
-				unchangedScrollWrites,
-				updatedOpacityOnResize: resizeWrites > 0 && resizedOpacities.some((opacity, index) => opacity !== initialOpacities[index]),
-				reusedIcons: [...source.querySelectorAll('.codicon')].every((icon, index) => icon === icons[index]),
-				repeatedResizeWrites: opacityWrites,
-			}, {
-				unchangedRefreshWrites: 0,
-				unchangedScrollWrites: 0,
-				updatedOpacityOnResize: true,
-				reusedIcons: true,
-				repeatedResizeWrites: 0,
-			});
+			assert.deepStrictEqual(
+				{
+					unchangedRefreshWrites,
+					unchangedScrollWrites,
+					updatedOpacityOnResize: resizeWrites > 0 && resizedOpacities.some((opacity, index) => opacity !== initialOpacities[index]),
+					reusedIcons: [...source.querySelectorAll('.codicon')].every((icon, index) => icon === icons[index]),
+					repeatedResizeWrites: opacityWrites
+				},
+				{
+					unchangedRefreshWrites: 0,
+					unchangedScrollWrites: 0,
+					updatedOpacityOnResize: true,
+					reusedIcons: true,
+					repeatedResizeWrites: 0
+				}
+			);
 		});
 	}
 
@@ -3326,19 +4080,26 @@ suite('Sessions - Chat View', () => {
 		const sourceLayers = [...source.querySelectorAll<HTMLElement>('.sessions-chat-codicon-depth')];
 		const replicaLayers = [...replicaElement.querySelectorAll<HTMLElement>('.sessions-chat-codicon-depth')];
 		const targetWindow = dom.getWindow(part);
-		const getPattern = (layers: readonly HTMLElement[]) => layers.map(layer => [...layer.querySelectorAll<HTMLElement>('.codicon')].map(icon => ({
-			icon: icon.className,
-			opacity: icon.style.opacity,
-		})));
+		const getPattern = (layers: readonly HTMLElement[]) =>
+			layers.map(layer =>
+				[...layer.querySelectorAll<HTMLElement>('.codicon')].map(icon => ({
+					icon: icon.className,
+					opacity: icon.style.opacity
+				}))
+			);
 		const sourcePattern = getPattern(sourceLayers);
 		const replicaPattern = getPattern(replicaLayers);
 		const activeCell = source.querySelector<HTMLElement>('.sessions-chat-codicon-button-active')!;
 		const button = part.querySelector<HTMLElement>(':scope > .sessions-chat-codicon-hit-target')!;
 		const cellBounds = activeCell.getBoundingClientRect();
 		const buttonBounds = button.getBoundingClientRect();
-		const farIconIds = [...sourceLayers[0].querySelectorAll('.codicon')].map(icon => [...icon.classList].find(className => className.startsWith('codicon-'))!.substring('codicon-'.length));
+		const farIconIds = [...sourceLayers[0].querySelectorAll('.codicon')].map(icon =>
+			[...icon.classList].find(className => className.startsWith('codicon-'))!.substring('codicon-'.length)
+		);
 		const staticState = {
-			fontSizes: sourceLayers.map(layer => [...new Set([...layer.querySelectorAll('.codicon')].map(icon => targetWindow.getComputedStyle(icon).fontSize))]),
+			fontSizes: sourceLayers.map(layer => [
+				...new Set([...layer.querySelectorAll('.codicon')].map(icon => targetWindow.getComputedStyle(icon).fontSize))
+			]),
 			compactFarGlyphs: farIconIds.some(id => id.endsWith('-compact')) && farIconIds.every(id => getCompactCodicon({ id }).id === id),
 			unscaledGlyphs: [...source.querySelectorAll('.codicon')].every(icon => {
 				const matrix = new DOMMatrix(targetWindow.getComputedStyle(icon).transform);
@@ -3349,36 +4110,41 @@ suite('Sessions - Chat View', () => {
 			replicaTranslations: getCodiconTranslations(replicaElement),
 			buttonTranslation: targetWindow.getComputedStyle(button).translate,
 			animationCount: part.getAnimations({ subtree: true }).length,
-			depthColorsMatch: sourceLayers.every(layer => targetWindow.getComputedStyle(layer.querySelector('.codicon')!).color === targetWindow.getComputedStyle(layer).color),
+			depthColorsMatch: sourceLayers.every(
+				layer => targetWindow.getComputedStyle(layer.querySelector('.codicon')!).color === targetWindow.getComputedStyle(layer).color
+			),
 			depthColorCount: new Set(sourceLayers.map(layer => targetWindow.getComputedStyle(layer).color)).size,
-			buttonAligned: Math.abs(cellBounds.left - buttonBounds.left) < 0.1 && Math.abs(cellBounds.top - buttonBounds.top) < 0.1,
+			buttonAligned: Math.abs(cellBounds.left - buttonBounds.left) < 0.1 && Math.abs(cellBounds.top - buttonBounds.top) < 0.1
 		};
 		sourceRenderer.setBackground(undefined);
 		replica.setBackground(undefined);
 
-		assert.deepStrictEqual({
-			replicaPattern,
-			staticState,
-			clearedIconCounts: [source.querySelectorAll('.codicon').length, replicaElement.querySelectorAll('.codicon').length],
-			clearedAnimationCount: part.getAnimations({ subtree: true }).length,
-		}, {
-			replicaPattern: sourcePattern,
-			staticState: {
-				fontSizes: [['12px'], ['16px'], ['16px']],
-				compactFarGlyphs: true,
-				unscaledGlyphs: true,
-				filters: ['blur(0.6px)', 'none', 'none'],
-				sourceTranslations: ['none', 'none', 'none'],
-				replicaTranslations: ['none', 'none', 'none'],
-				buttonTranslation: 'none',
-				animationCount: 0,
-				depthColorsMatch: true,
-				depthColorCount: 3,
-				buttonAligned: true,
+		assert.deepStrictEqual(
+			{
+				replicaPattern,
+				staticState,
+				clearedIconCounts: [source.querySelectorAll('.codicon').length, replicaElement.querySelectorAll('.codicon').length],
+				clearedAnimationCount: part.getAnimations({ subtree: true }).length
 			},
-			clearedIconCounts: [0, 0],
-			clearedAnimationCount: 0,
-		});
+			{
+				replicaPattern: sourcePattern,
+				staticState: {
+					fontSizes: [['12px'], ['16px'], ['16px']],
+					compactFarGlyphs: true,
+					unscaledGlyphs: true,
+					filters: ['blur(0.6px)', 'none', 'none'],
+					sourceTranslations: ['none', 'none', 'none'],
+					replicaTranslations: ['none', 'none', 'none'],
+					buttonTranslation: 'none',
+					animationCount: 0,
+					depthColorsMatch: true,
+					depthColorCount: 3,
+					buttonAligned: true
+				},
+				clearedIconCounts: [0, 0],
+				clearedAnimationCount: 0
+			}
+		);
 	});
 
 	test('keeps the layered background still at rest, during scrolling, and on pointer input', async () => {
@@ -3386,10 +4152,11 @@ suite('Sessions - Chat View', () => {
 		chatView.style.height = '100px';
 		chatView.style.overflow = 'auto';
 		dom.append(chatView, dom.$('div')).style.height = '1000px';
-		const getIconPositions = () => [...source.querySelectorAll('.codicon')].map(icon => {
-			const bounds = icon.getBoundingClientRect();
-			return { x: bounds.x, y: bounds.y };
-		});
+		const getIconPositions = () =>
+			[...source.querySelectorAll('.codicon')].map(icon => {
+				const bounds = icon.getBoundingClientRect();
+				return { x: bounds.x, y: bounds.y };
+			});
 		const initialPositions = getIconPositions();
 		await timeout(40);
 		const idlePositions = getIconPositions();
@@ -3402,21 +4169,24 @@ suite('Sessions - Chat View', () => {
 		chatView.scrollTop = 250;
 		await timeout(40);
 
-		assert.deepStrictEqual({
-			idlePositions,
-			inputPositions,
-			scrolledPositions: getIconPositions(),
-			scrollTop: chatView.scrollTop,
-			translations: getCodiconTranslations(source),
-			animationCount: part.getAnimations({ subtree: true }).length,
-		}, {
-			idlePositions: initialPositions,
-			inputPositions: initialPositions,
-			scrolledPositions: initialPositions,
-			scrollTop: 250,
-			translations: ['none', 'none', 'none'],
-			animationCount: 0,
-		});
+		assert.deepStrictEqual(
+			{
+				idlePositions,
+				inputPositions,
+				scrolledPositions: getIconPositions(),
+				scrollTop: chatView.scrollTop,
+				translations: getCodiconTranslations(source),
+				animationCount: part.getAnimations({ subtree: true }).length
+			},
+			{
+				idlePositions: initialPositions,
+				inputPositions: initialPositions,
+				scrolledPositions: initialPositions,
+				scrollTop: 250,
+				translations: ['none', 'none', 'none'],
+				animationCount: 0
+			}
+		);
 	});
 
 	test('keeps the user request bubble opaque over the chat background', () => {
@@ -3440,17 +4210,20 @@ suite('Sessions - Chat View', () => {
 
 		const style = dom.getWindow(bubble).getComputedStyle(bubble);
 		const plainStyle = dom.getWindow(plainBubble).getComputedStyle(plainBubble);
-		assert.deepStrictEqual({
-			backgroundColor: style.backgroundColor,
-			backgroundImage: style.backgroundImage,
-			plainBackgroundColor: plainStyle.backgroundColor,
-			plainBackgroundImage: plainStyle.backgroundImage,
-		}, {
-			backgroundColor: 'rgb(32, 32, 32)',
-			backgroundImage: 'linear-gradient(rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0.3))',
-			plainBackgroundColor: 'rgba(255, 255, 255, 0.3)',
-			plainBackgroundImage: 'none',
-		});
+		assert.deepStrictEqual(
+			{
+				backgroundColor: style.backgroundColor,
+				backgroundImage: style.backgroundImage,
+				plainBackgroundColor: plainStyle.backgroundColor,
+				plainBackgroundImage: plainStyle.backgroundImage
+			},
+			{
+				backgroundColor: 'rgb(32, 32, 32)',
+				backgroundImage: 'linear-gradient(rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0.3))',
+				plainBackgroundColor: 'rgba(255, 255, 255, 0.3)',
+				plainBackgroundImage: 'none'
+			}
+		);
 	});
 
 	test('keeps the side-chat request origin opaque over the chat background', () => {
@@ -3472,21 +4245,24 @@ suite('Sessions - Chat View', () => {
 		const style = dom.getWindow(origin).getComputedStyle(origin);
 		const delegationStyle = dom.getWindow(delegationOrigin).getComputedStyle(delegationOrigin);
 		const plainStyle = dom.getWindow(plainOrigin).getComputedStyle(plainOrigin);
-		assert.deepStrictEqual({
-			backgroundColor: style.backgroundColor,
-			backgroundImage: style.backgroundImage,
-			delegationBackgroundColor: delegationStyle.backgroundColor,
-			delegationBackgroundImage: delegationStyle.backgroundImage,
-			plainBackgroundColor: plainStyle.backgroundColor,
-			plainBackgroundImage: plainStyle.backgroundImage,
-		}, {
-			backgroundColor: 'rgb(32, 32, 32)',
-			backgroundImage: 'linear-gradient(rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0.3))',
-			delegationBackgroundColor: 'rgba(0, 0, 0, 0)',
-			delegationBackgroundImage: 'none',
-			plainBackgroundColor: 'rgba(255, 255, 255, 0.3)',
-			plainBackgroundImage: 'none',
-		});
+		assert.deepStrictEqual(
+			{
+				backgroundColor: style.backgroundColor,
+				backgroundImage: style.backgroundImage,
+				delegationBackgroundColor: delegationStyle.backgroundColor,
+				delegationBackgroundImage: delegationStyle.backgroundImage,
+				plainBackgroundColor: plainStyle.backgroundColor,
+				plainBackgroundImage: plainStyle.backgroundImage
+			},
+			{
+				backgroundColor: 'rgb(32, 32, 32)',
+				backgroundImage: 'linear-gradient(rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0.3))',
+				delegationBackgroundColor: 'rgba(0, 0, 0, 0)',
+				delegationBackgroundImage: 'none',
+				plainBackgroundColor: 'rgba(255, 255, 255, 0.3)',
+				plainBackgroundImage: 'none'
+			}
+		);
 	});
 
 	test('keeps request attachment pills opaque over the chat background', () => {
@@ -3508,17 +4284,20 @@ suite('Sessions - Chat View', () => {
 
 		const style = dom.getWindow(attachment).getComputedStyle(attachment);
 		const plainStyle = dom.getWindow(plainAttachment).getComputedStyle(plainAttachment);
-		assert.deepStrictEqual({
-			backgroundColor: style.backgroundColor,
-			backgroundImage: style.backgroundImage,
-			plainBackgroundColor: plainStyle.backgroundColor,
-			plainBackgroundImage: plainStyle.backgroundImage,
-		}, {
-			backgroundColor: 'rgb(32, 32, 32)',
-			backgroundImage: 'linear-gradient(rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0.3))',
-			plainBackgroundColor: 'rgba(0, 0, 0, 0)',
-			plainBackgroundImage: 'none',
-		});
+		assert.deepStrictEqual(
+			{
+				backgroundColor: style.backgroundColor,
+				backgroundImage: style.backgroundImage,
+				plainBackgroundColor: plainStyle.backgroundColor,
+				plainBackgroundImage: plainStyle.backgroundImage
+			},
+			{
+				backgroundColor: 'rgb(32, 32, 32)',
+				backgroundImage: 'linear-gradient(rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0.3))',
+				plainBackgroundColor: 'rgba(0, 0, 0, 0)',
+				plainBackgroundImage: 'none'
+			}
+		);
 	});
 
 	for (const theme of ['vs', 'vs-dark', 'hc-black', 'hc-light']) {
@@ -3530,9 +4309,17 @@ suite('Sessions - Chat View', () => {
 			const chatView = dom.append(part, dom.$('.chat-view.sessions-chat'));
 			const session = dom.append(chatView, dom.$('.interactive-session'));
 			const request = dom.append(session, dom.$('.interactive-item-container.interactive-request'));
-			const actionRequest = disposables.add(new ChatActionRequestContentPart({
-				title: 'Action', label: 'Action request', source: 'Test', message: 'Test message',
-			}, { ...NullHoverService }));
+			const actionRequest = disposables.add(
+				new ChatActionRequestContentPart(
+					{
+						title: 'Action',
+						label: 'Action request',
+						source: 'Test',
+						message: 'Test message'
+					},
+					{ ...NullHoverService }
+				)
+			);
 			dom.append(request, actionRequest.domNode);
 			const card = actionRequest.domNode.querySelector<HTMLElement>('.chat-action-request-card')!;
 			const disclosure = actionRequest.domNode.querySelector<HTMLElement>('.chat-action-request-disclosure')!;
@@ -3552,13 +4339,16 @@ suite('Sessions - Chat View', () => {
 
 			const opaqueBackground = {
 				color: 'rgb(32, 32, 32)',
-				image: 'linear-gradient(rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0.3))',
+				image: 'linear-gradient(rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0.3))'
 			};
-			assert.deepStrictEqual({ expanded, collapsed, plain }, {
-				expanded: opaqueBackground,
-				collapsed: opaqueBackground,
-				plain: { color: 'rgba(255, 255, 255, 0.3)', image: 'none' },
-			});
+			assert.deepStrictEqual(
+				{ expanded, collapsed, plain },
+				{
+					expanded: opaqueBackground,
+					collapsed: opaqueBackground,
+					plain: { color: 'rgba(255, 255, 255, 0.3)', image: 'none' }
+				}
+			);
 		});
 	}
 
@@ -3575,7 +4365,7 @@ suite('Sessions - Chat View', () => {
 			const composerInputPart = dom.append(session, dom.$('.interactive-input-part.editing'));
 			return {
 				inline: dom.append(inlineInputPart, dom.$('.chat-input-container')),
-				composer: dom.append(composerInputPart, dom.$('.chat-input-container')),
+				composer: dom.append(composerInputPart, dom.$('.chat-input-container'))
 			};
 		};
 		const background = appendEditInput(dom.append(workbench, dom.$('.part.sessionspart.sessions-chat-surface.has-chat-background')));
@@ -3586,21 +4376,24 @@ suite('Sessions - Chat View', () => {
 		const inlineStyle = dom.getWindow(background.inline).getComputedStyle(background.inline);
 		const composerStyle = dom.getWindow(background.composer).getComputedStyle(background.composer);
 		const plainInlineStyle = dom.getWindow(plain.inline).getComputedStyle(plain.inline);
-		assert.deepStrictEqual({
-			inlineBackgroundColor: inlineStyle.backgroundColor,
-			inlineBackgroundImage: inlineStyle.backgroundImage,
-			composerBackgroundColor: composerStyle.backgroundColor,
-			composerBackgroundImage: composerStyle.backgroundImage,
-			plainInlineBackgroundColor: plainInlineStyle.backgroundColor,
-			plainInlineBackgroundImage: plainInlineStyle.backgroundImage,
-		}, {
-			inlineBackgroundColor: 'rgb(32, 32, 32)',
-			inlineBackgroundImage: 'linear-gradient(rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0.3))',
-			composerBackgroundColor: 'rgb(32, 32, 32)',
-			composerBackgroundImage: 'linear-gradient(rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0.3))',
-			plainInlineBackgroundColor: 'rgba(255, 255, 255, 0.3)',
-			plainInlineBackgroundImage: 'none',
-		});
+		assert.deepStrictEqual(
+			{
+				inlineBackgroundColor: inlineStyle.backgroundColor,
+				inlineBackgroundImage: inlineStyle.backgroundImage,
+				composerBackgroundColor: composerStyle.backgroundColor,
+				composerBackgroundImage: composerStyle.backgroundImage,
+				plainInlineBackgroundColor: plainInlineStyle.backgroundColor,
+				plainInlineBackgroundImage: plainInlineStyle.backgroundImage
+			},
+			{
+				inlineBackgroundColor: 'rgb(32, 32, 32)',
+				inlineBackgroundImage: 'linear-gradient(rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0.3))',
+				composerBackgroundColor: 'rgb(32, 32, 32)',
+				composerBackgroundImage: 'linear-gradient(rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0.3))',
+				plainInlineBackgroundColor: 'rgba(255, 255, 255, 0.3)',
+				plainInlineBackgroundImage: 'none'
+			}
+		);
 	});
 
 	for (const width of [320, 950]) {
@@ -3636,24 +4429,27 @@ suite('Sessions - Chat View', () => {
 				rightAligned: Math.abs(timestampBounds.right - inputBounds.right) <= 1,
 				visible: timestampBounds.height > 0,
 				focused: dom.getActiveElement() === timestamp,
-				hasAccessibleLabel: !!timestamp.ariaLabel,
+				hasAccessibleLabel: !!timestamp.ariaLabel
 			};
 			workbench.classList.add('phone-layout');
 			const phoneMargin = timestampMargin();
 			workbench.classList.remove('phone-layout');
 			chatView.classList.remove('experimental-session-composer');
 
-			assert.deepStrictEqual({
-				legacyMargin,
-				experimental,
-				phoneMargin,
-				restoredMargin: timestampMargin(),
-			}, {
-				legacyMargin: '-22px',
-				experimental: { margin: '0px', belowComposer: true, rightAligned: true, visible: true, focused: true, hasAccessibleLabel: true },
-				phoneMargin: '-22px',
-				restoredMargin: '-22px',
-			});
+			assert.deepStrictEqual(
+				{
+					legacyMargin,
+					experimental,
+					phoneMargin,
+					restoredMargin: timestampMargin()
+				},
+				{
+					legacyMargin: '-22px',
+					experimental: { margin: '0px', belowComposer: true, rightAligned: true, visible: true, focused: true, hasAccessibleLabel: true },
+					phoneMargin: '-22px',
+					restoredMargin: '-22px'
+				}
+			);
 		});
 	}
 
@@ -3673,7 +4469,7 @@ suite('Sessions - Chat View', () => {
 				label: dom.append(restore, dom.$('span.checkpoint-label-text')),
 				separator: dom.append(restore, dom.$('span.checkpoint-dot-separator')),
 				restoreToolbar,
-				restoreAction: dom.append(dom.append(restoreToolbar, dom.$('.action-item')), dom.$('.action-label')),
+				restoreAction: dom.append(dom.append(restoreToolbar, dom.$('.action-item')), dom.$('.action-label'))
 			};
 		};
 		const background = appendCheckpointRows(dom.append(workbench, dom.$('.part.sessionspart.sessions-chat-surface.has-chat-background')));
@@ -3682,33 +4478,36 @@ suite('Sessions - Chat View', () => {
 		disposables.add(toDisposable(() => workbench.remove()));
 
 		const fill = (element: HTMLElement) => dom.getWindow(element).getComputedStyle(element).backgroundColor;
-		assert.deepStrictEqual({
-			checkpointToolbar: fill(background.checkpointToolbar),
-			label: fill(background.label),
-			separator: fill(background.separator),
-			restoreToolbar: fill(background.restoreToolbar),
-			checkpointAction: fill(background.checkpointAction),
-			restoreAction: fill(background.restoreAction),
-			plainCheckpointToolbar: fill(plain.checkpointToolbar),
-			plainLabel: fill(plain.label),
-			plainSeparator: fill(plain.separator),
-			plainRestoreToolbar: fill(plain.restoreToolbar),
-			plainCheckpointAction: fill(plain.checkpointAction),
-			plainRestoreAction: fill(plain.restoreAction),
-		}, {
-			checkpointToolbar: 'rgba(0, 0, 0, 0)',
-			label: 'rgba(0, 0, 0, 0)',
-			separator: 'rgba(0, 0, 0, 0)',
-			restoreToolbar: 'rgba(0, 0, 0, 0)',
-			checkpointAction: 'rgb(32, 32, 32)',
-			restoreAction: 'rgb(32, 32, 32)',
-			plainCheckpointToolbar: 'rgba(0, 0, 0, 0)',
-			plainLabel: 'rgba(0, 0, 0, 0)',
-			plainSeparator: 'rgba(0, 0, 0, 0)',
-			plainRestoreToolbar: 'rgba(0, 0, 0, 0)',
-			plainCheckpointAction: 'rgba(0, 0, 0, 0)',
-			plainRestoreAction: 'rgba(0, 0, 0, 0)',
-		});
+		assert.deepStrictEqual(
+			{
+				checkpointToolbar: fill(background.checkpointToolbar),
+				label: fill(background.label),
+				separator: fill(background.separator),
+				restoreToolbar: fill(background.restoreToolbar),
+				checkpointAction: fill(background.checkpointAction),
+				restoreAction: fill(background.restoreAction),
+				plainCheckpointToolbar: fill(plain.checkpointToolbar),
+				plainLabel: fill(plain.label),
+				plainSeparator: fill(plain.separator),
+				plainRestoreToolbar: fill(plain.restoreToolbar),
+				plainCheckpointAction: fill(plain.checkpointAction),
+				plainRestoreAction: fill(plain.restoreAction)
+			},
+			{
+				checkpointToolbar: 'rgba(0, 0, 0, 0)',
+				label: 'rgba(0, 0, 0, 0)',
+				separator: 'rgba(0, 0, 0, 0)',
+				restoreToolbar: 'rgba(0, 0, 0, 0)',
+				checkpointAction: 'rgb(32, 32, 32)',
+				restoreAction: 'rgb(32, 32, 32)',
+				plainCheckpointToolbar: 'rgba(0, 0, 0, 0)',
+				plainLabel: 'rgba(0, 0, 0, 0)',
+				plainSeparator: 'rgba(0, 0, 0, 0)',
+				plainRestoreToolbar: 'rgba(0, 0, 0, 0)',
+				plainCheckpointAction: 'rgba(0, 0, 0, 0)',
+				plainRestoreAction: 'rgba(0, 0, 0, 0)'
+			}
+		);
 	});
 
 	test('uses a distinct padded assistant bubble over the chat background', () => {
@@ -3751,66 +4550,75 @@ suite('Sessions - Chat View', () => {
 		const highContrastDark = createHighContrastResponse('hc-black');
 		const highContrastLight = createHighContrastResponse('hc-light');
 		dom.getWindow(workbench).document.body.appendChild(workbench);
-		disposables.add(toDisposable(() => {
-			workbench.remove();
-			highContrastDark.highContrastWorkbench.remove();
-			highContrastLight.highContrastWorkbench.remove();
-		}));
+		disposables.add(
+			toDisposable(() => {
+				workbench.remove();
+				highContrastDark.highContrastWorkbench.remove();
+				highContrastLight.highContrastWorkbench.remove();
+			})
+		);
 
 		const responseStyle = dom.getWindow(response).getComputedStyle(response);
 		const bubbleStyle = dom.getWindow(response).getComputedStyle(response, '::before');
-		const highContrastDarkBubbleStyle = dom.getWindow(highContrastDark.highContrastResponse).getComputedStyle(highContrastDark.highContrastResponse, '::before');
-		const highContrastLightBubbleStyle = dom.getWindow(highContrastLight.highContrastResponse).getComputedStyle(highContrastLight.highContrastResponse, '::before');
-		assert.deepStrictEqual({
-			responseBackgroundColor: responseStyle.backgroundColor,
-			responseBackgroundImage: responseStyle.backgroundImage,
-			responseBorderStyle: responseStyle.borderStyle,
-			responseBoxShadow: responseStyle.boxShadow,
-			responseOverflow: responseStyle.overflow,
-			responsePadding: responseStyle.padding,
-			bubbleBackgroundColor: bubbleStyle.backgroundColor,
-			bubbleBackgroundImage: bubbleStyle.backgroundImage,
-			bubbleBorderRadius: bubbleStyle.borderRadius,
-			bubbleInset: bubbleStyle.inset,
-			backgroundContentHorizontalPadding: getSessionChatItemHorizontalPadding(true),
-			plainContentHorizontalPadding: getSessionChatItemHorizontalPadding(false),
-			valueBackgroundColor: dom.getWindow(value).getComputedStyle(value).backgroundColor,
-			footerBackgroundColor: dom.getWindow(footer).getComputedStyle(footer).backgroundColor,
-			plainResponseBackgroundColor: dom.getWindow(plainResponse).getComputedStyle(plainResponse).backgroundColor,
-			plainResponseBackgroundImage: dom.getWindow(plainResponse).getComputedStyle(plainResponse).backgroundImage,
-			plainResponseBorderStyle: dom.getWindow(plainResponse).getComputedStyle(plainResponse).borderStyle,
-			plainResponsePadding: dom.getWindow(plainResponse).getComputedStyle(plainResponse).padding,
-			highContrastDarkBubbleBorder: highContrastDarkBubbleStyle.border,
-			highContrastLightBubbleBorder: highContrastLightBubbleStyle.border,
-		}, {
-			responseBackgroundColor: 'rgba(0, 0, 0, 0)',
-			responseBackgroundImage: 'none',
-			responseBorderStyle: 'none',
-			responseBoxShadow: 'none',
-			responseOverflow: 'visible',
-			responsePadding: '8px 36px',
-			bubbleBackgroundColor: 'rgb(248, 248, 248)',
-			bubbleBackgroundImage: 'none',
-			bubbleBorderRadius: '6px',
-			bubbleInset: '0px 24px',
-			backgroundContentHorizontalPadding: 72,
-			plainContentHorizontalPadding: 48,
-			valueBackgroundColor: 'rgba(0, 0, 0, 0)',
-			footerBackgroundColor: 'rgba(0, 0, 0, 0)',
-			plainResponseBackgroundColor: 'rgba(0, 0, 0, 0)',
-			plainResponseBackgroundImage: 'none',
-			plainResponseBorderStyle: 'none',
-			plainResponsePadding: '0px 24px',
-			highContrastDarkBubbleBorder: '1px solid rgb(255, 0, 0)',
-			highContrastLightBubbleBorder: '1px solid rgb(255, 0, 0)',
-		});
+		const highContrastDarkBubbleStyle = dom
+			.getWindow(highContrastDark.highContrastResponse)
+			.getComputedStyle(highContrastDark.highContrastResponse, '::before');
+		const highContrastLightBubbleStyle = dom
+			.getWindow(highContrastLight.highContrastResponse)
+			.getComputedStyle(highContrastLight.highContrastResponse, '::before');
+		assert.deepStrictEqual(
+			{
+				responseBackgroundColor: responseStyle.backgroundColor,
+				responseBackgroundImage: responseStyle.backgroundImage,
+				responseBorderStyle: responseStyle.borderStyle,
+				responseBoxShadow: responseStyle.boxShadow,
+				responseOverflow: responseStyle.overflow,
+				responsePadding: responseStyle.padding,
+				bubbleBackgroundColor: bubbleStyle.backgroundColor,
+				bubbleBackgroundImage: bubbleStyle.backgroundImage,
+				bubbleBorderRadius: bubbleStyle.borderRadius,
+				bubbleInset: bubbleStyle.inset,
+				backgroundContentHorizontalPadding: getSessionChatItemHorizontalPadding(true),
+				plainContentHorizontalPadding: getSessionChatItemHorizontalPadding(false),
+				valueBackgroundColor: dom.getWindow(value).getComputedStyle(value).backgroundColor,
+				footerBackgroundColor: dom.getWindow(footer).getComputedStyle(footer).backgroundColor,
+				plainResponseBackgroundColor: dom.getWindow(plainResponse).getComputedStyle(plainResponse).backgroundColor,
+				plainResponseBackgroundImage: dom.getWindow(plainResponse).getComputedStyle(plainResponse).backgroundImage,
+				plainResponseBorderStyle: dom.getWindow(plainResponse).getComputedStyle(plainResponse).borderStyle,
+				plainResponsePadding: dom.getWindow(plainResponse).getComputedStyle(plainResponse).padding,
+				highContrastDarkBubbleBorder: highContrastDarkBubbleStyle.border,
+				highContrastLightBubbleBorder: highContrastLightBubbleStyle.border
+			},
+			{
+				responseBackgroundColor: 'rgba(0, 0, 0, 0)',
+				responseBackgroundImage: 'none',
+				responseBorderStyle: 'none',
+				responseBoxShadow: 'none',
+				responseOverflow: 'visible',
+				responsePadding: '8px 36px',
+				bubbleBackgroundColor: 'rgb(248, 248, 248)',
+				bubbleBackgroundImage: 'none',
+				bubbleBorderRadius: '6px',
+				bubbleInset: '0px 24px',
+				backgroundContentHorizontalPadding: 72,
+				plainContentHorizontalPadding: 48,
+				valueBackgroundColor: 'rgba(0, 0, 0, 0)',
+				footerBackgroundColor: 'rgba(0, 0, 0, 0)',
+				plainResponseBackgroundColor: 'rgba(0, 0, 0, 0)',
+				plainResponseBackgroundImage: 'none',
+				plainResponseBorderStyle: 'none',
+				plainResponsePadding: '0px 24px',
+				highContrastDarkBubbleBorder: '1px solid rgb(255, 0, 0)',
+				highContrastLightBubbleBorder: '1px solid rgb(255, 0, 0)'
+			}
+		);
 	});
 
 	test('matches the empty composer voice gap without changing other windows', () => {
 		const layouts = [
 			{ sessions: true, phone: false, gap: 8 },
 			{ sessions: true, phone: true, gap: 2 },
-			{ sessions: false, phone: false, gap: 2 },
+			{ sessions: false, phone: false, gap: 2 }
 		];
 		const gaps = layouts.map(({ sessions, phone }) => {
 			const workbench = dom.append(document.body, dom.$('.monaco-workbench'));
@@ -3828,7 +4636,10 @@ suite('Sessions - Chat View', () => {
 			return execute.getBoundingClientRect().left - pickers.getBoundingClientRect().right;
 		});
 
-		assert.deepStrictEqual(gaps, layouts.map(layout => layout.gap));
+		assert.deepStrictEqual(
+			gaps,
+			layouts.map(layout => layout.gap)
+		);
 	});
 
 	for (const theme of ['vs', 'vs-dark', 'hc-black', 'hc-light']) {
@@ -3865,15 +4676,18 @@ suite('Sessions - Chat View', () => {
 			const opaque = {
 				color: 'rgb(255, 255, 255)',
 				image: 'linear-gradient(rgba(0, 0, 0, 0.08), rgba(0, 0, 0, 0.08))',
-				border: '1px',
+				border: '1px'
 			};
 			const transparent = { color: 'rgba(0, 0, 0, 0)', image: 'none', border: '0px' };
-			assert.deepStrictEqual({ secondary, insideInput, withoutBackground, restored }, {
-				secondary: opaque,
-				insideInput: transparent,
-				withoutBackground: transparent,
-				restored: opaque,
-			});
+			assert.deepStrictEqual(
+				{ secondary, insideInput, withoutBackground, restored },
+				{
+					secondary: opaque,
+					insideInput: transparent,
+					withoutBackground: transparent,
+					restored: opaque
+				}
+			);
 		});
 	}
 
@@ -3921,17 +4735,20 @@ suite('Sessions - Chat View', () => {
 					return styles;
 				});
 
-				assert.deepStrictEqual({
-					initial,
-					opened,
-					restored: controls.map(readStyle),
-					repositoryBorder: dom.getWindow(actionBar).getComputedStyle(actionBar).borderStyle,
-				}, {
-					initial: controls.map(() => resting),
-					opened: controls.map((_, openIndex) => controls.map((_, index) => index === openIndex ? open : resting)),
-					restored: controls.map(() => resting),
-					repositoryBorder: 'none',
-				});
+				assert.deepStrictEqual(
+					{
+						initial,
+						opened,
+						restored: controls.map(readStyle),
+						repositoryBorder: dom.getWindow(actionBar).getComputedStyle(actionBar).borderStyle
+					},
+					{
+						initial: controls.map(() => resting),
+						opened: controls.map((_, openIndex) => controls.map((_, index) => (index === openIndex ? open : resting))),
+						restored: controls.map(() => resting),
+						repositoryBorder: 'none'
+					}
+				);
 			});
 		}
 	}
@@ -3979,10 +4796,16 @@ suite('Sessions - Chat View', () => {
 		const productionNewChatContainer = dom.append(productionNewChatWidget, dom.$('.new-chat-widget-container'));
 		const productionBottomContainer = dom.append(productionNewChatContainer, dom.$('.new-chat-bottom-container'));
 		const productionBottomAction = dom.append(productionBottomContainer, dom.$('.action-label'));
-		const productionCombinedBottomAction = dom.append(dom.append(productionBottomContainer, dom.$('.sessions-chat-picker-slot')), dom.$('.action-label.agent-host-mode-permissions-trigger'));
+		const productionCombinedBottomAction = dom.append(
+			dom.append(productionBottomContainer, dom.$('.sessions-chat-picker-slot')),
+			dom.$('.action-label.agent-host-mode-permissions-trigger')
+		);
 		const productionExperimentalContent = dom.append(productionNewChatContainer, dom.$('.new-chat-widget-content.experimental-new-session-composer'));
 		const productionExperimentalOptions = dom.append(productionExperimentalContent, dom.$('.new-chat-session-options'));
-		const productionExperimentalWorkspaceSlot = dom.append(productionExperimentalOptions, dom.$('.sessions-chat-picker-slot.sessions-workspace-category-picker-slot'));
+		const productionExperimentalWorkspaceSlot = dom.append(
+			productionExperimentalOptions,
+			dom.$('.sessions-chat-picker-slot.sessions-workspace-category-picker-slot')
+		);
 		const productionExperimentalWorkspaceAction = dom.append(productionExperimentalWorkspaceSlot, dom.$('.action-label'));
 		const productionExperimentalRepository = dom.append(productionExperimentalOptions, dom.$('.new-chat-repo-config-container'));
 		const productionExperimentalRepositoryActionBar = dom.append(productionExperimentalRepository, dom.$('.monaco-action-bar'));
@@ -4006,9 +4829,13 @@ suite('Sessions - Chat View', () => {
 		const plainExperimentalOptions = dom.append(plainExperimentalContent, dom.$('.new-chat-session-options'));
 		const plainBottomContainer = dom.append(plainNewChatContainer, dom.$('.new-chat-bottom-container'));
 		const plainBottomAction = dom.append(plainBottomContainer, dom.$('.action-label'));
-		const plainCombinedBottomAction = dom.append(dom.append(plainBottomContainer, dom.$('.sessions-chat-picker-slot')), dom.$('.action-label.agent-host-mode-permissions-trigger'));
+		const plainCombinedBottomAction = dom.append(
+			dom.append(plainBottomContainer, dom.$('.sessions-chat-picker-slot')),
+			dom.$('.action-label.agent-host-mode-permissions-trigger')
+		);
 		plainCombinedBottomAction.setAttribute(MODE_PERMISSIONS_PICKER_OPEN_ATTRIBUTE, 'true');
-		const { primaryButton: plainCombinedModeAction, secondaryButton: plainCombinedPermissionAction } = renderChatInputPickerSplit(plainCombinedBottomAction);
+		const { primaryButton: plainCombinedModeAction, secondaryButton: plainCombinedPermissionAction } =
+			renderChatInputPickerSplit(plainCombinedBottomAction);
 		plainCombinedModeAction.classList.add('agent-host-mode-picker-button', 'agent-host-mode-button');
 		plainCombinedPermissionAction.classList.add('agent-host-mode-picker-button', 'agent-host-permissions-button');
 		plainCombinedPermissionAction.setAttribute('aria-expanded', 'true');
@@ -4023,110 +4850,123 @@ suite('Sessions - Chat View', () => {
 		const combinedSecondaryActionStyle = dom.getWindow(combinedSecondaryAction).getComputedStyle(combinedSecondaryAction);
 		const contextUsageStyle = dom.getWindow(contextUsage).getComputedStyle(contextUsage);
 		const productionBottomActionStyle = dom.getWindow(productionBottomAction).getComputedStyle(productionBottomAction);
-		const productionExperimentalWorkspaceActionStyle = dom.getWindow(productionExperimentalWorkspaceAction).getComputedStyle(productionExperimentalWorkspaceAction);
-		const productionExperimentalRepositoryActionBarStyle = dom.getWindow(productionExperimentalRepositoryActionBar).getComputedStyle(productionExperimentalRepositoryActionBar);
-		const productionExperimentalRepositoryActionStyle = dom.getWindow(productionExperimentalRepositoryAction).getComputedStyle(productionExperimentalRepositoryAction);
-		assert.deepStrictEqual({
-			newChatBackgroundColor: newChatStyle.backgroundColor,
-			newChatPadding: newChatStyle.padding,
-			bottomActionBackgroundColor: bottomActionStyle.backgroundColor,
-			bottomActionBorderColor: bottomActionStyle.borderColor,
-			bottomActionBorderStyle: bottomActionStyle.borderStyle,
-			bottomActionBorderRadius: bottomActionStyle.borderRadius,
-			combinedBottomActionBackgroundImage: combinedBottomActionStyle.backgroundImage,
-			workspacePillBackgroundColor: workspacePillStyle.backgroundColor,
-			secondaryActionBackgroundColor: secondaryActionStyle.backgroundColor,
-			secondaryActionBackgroundImage: secondaryActionStyle.backgroundImage,
-			secondaryActionBorderColor: secondaryActionStyle.borderColor,
-			secondaryActionBorderStyle: secondaryActionStyle.borderStyle,
-			combinedSecondaryActionBackgroundImage: combinedSecondaryActionStyle.backgroundImage,
-			contextUsageBackgroundColor: contextUsageStyle.backgroundColor,
-			contextUsageBackgroundImage: contextUsageStyle.backgroundImage,
-			contextUsageBorderRadius: contextUsageStyle.borderRadius,
-			productionBottomActionBackgroundColor: productionBottomActionStyle.backgroundColor,
-			productionBottomActionBackgroundImage: productionBottomActionStyle.backgroundImage,
-			productionBottomActionBorderColor: productionBottomActionStyle.borderColor,
-			productionBottomActionForeground: productionBottomActionStyle.color,
-			productionCombinedBottomActionBackgroundColor: dom.getWindow(productionCombinedBottomAction).getComputedStyle(productionCombinedBottomAction).backgroundColor,
-			productionExperimentalOptionsBackgroundColor: dom.getWindow(productionExperimentalOptions).getComputedStyle(productionExperimentalOptions).backgroundColor,
-			productionExperimentalOptionsBorderRadius: dom.getWindow(productionExperimentalOptions).getComputedStyle(productionExperimentalOptions).borderRadius,
-			productionExperimentalWorkspaceBackgroundColor: productionExperimentalWorkspaceActionStyle.backgroundColor,
-			productionExperimentalWorkspaceBackgroundImage: productionExperimentalWorkspaceActionStyle.backgroundImage,
-			productionExperimentalWorkspaceBorderColor: productionExperimentalWorkspaceActionStyle.borderColor,
-			productionExperimentalWorkspaceBorderRadius: productionExperimentalWorkspaceActionStyle.borderRadius,
-			productionExperimentalWorkspaceHeight: productionExperimentalWorkspaceActionStyle.height,
-			productionExperimentalRepositoryBackgroundColor: productionExperimentalRepositoryActionBarStyle.backgroundColor,
-			productionExperimentalRepositoryBackgroundImage: productionExperimentalRepositoryActionBarStyle.backgroundImage,
-			productionExperimentalRepositoryBorderStyle: productionExperimentalRepositoryActionBarStyle.borderStyle,
-			productionExperimentalRepositoryBorderRadius: productionExperimentalRepositoryActionBarStyle.borderRadius,
-			productionExperimentalRepositoryHeight: productionExperimentalRepositoryActionBarStyle.height,
-			productionExperimentalRepositoryActionBackgroundColor: productionExperimentalRepositoryActionStyle.backgroundColor,
-			productionExperimentalRepositoryActionBackgroundImage: productionExperimentalRepositoryActionStyle.backgroundImage,
-			productionExperimentalRepositoryActionBorderStyle: productionExperimentalRepositoryActionStyle.borderStyle,
-			quickChatBackgroundColor: dom.getWindow(quickChatAction).getComputedStyle(quickChatAction).backgroundColor,
-			quickChatBorderColor: dom.getWindow(quickChatAction).getComputedStyle(quickChatAction).borderColor,
-			peerExperimentalOptionsBackgroundColor: dom.getWindow(peerExperimentalOptions).getComputedStyle(peerExperimentalOptions).backgroundColor,
-			plainSecondaryActionBackgroundColor: dom.getWindow(plainSecondaryAction).getComputedStyle(plainSecondaryAction).backgroundColor,
-			plainSecondaryActionBorderStyle: dom.getWindow(plainSecondaryAction).getComputedStyle(plainSecondaryAction).borderStyle,
-			plainContextUsageBackgroundColor: dom.getWindow(plainContextUsage).getComputedStyle(plainContextUsage).backgroundColor,
-			plainContextUsageBorderStyle: dom.getWindow(plainContextUsage).getComputedStyle(plainContextUsage).borderStyle,
-			plainBottomActionBackgroundColor: dom.getWindow(plainBottomAction).getComputedStyle(plainBottomAction).backgroundColor,
-			plainBottomActionBorderStyle: dom.getWindow(plainBottomAction).getComputedStyle(plainBottomAction).borderStyle,
-			plainExperimentalOptionsBackgroundColor: dom.getWindow(plainExperimentalOptions).getComputedStyle(plainExperimentalOptions).backgroundColor,
-			plainCombinedBottomActionBackgroundColor: dom.getWindow(plainCombinedBottomAction).getComputedStyle(plainCombinedBottomAction).backgroundColor,
-			plainCombinedModeActionBackgroundColor: dom.getWindow(plainCombinedModeAction).getComputedStyle(plainCombinedModeAction).backgroundColor,
-			plainCombinedPermissionActionBackgroundColor: dom.getWindow(plainCombinedPermissionAction).getComputedStyle(plainCombinedPermissionAction).backgroundColor,
-		}, {
-			newChatBackgroundColor: 'rgba(0, 0, 0, 0)',
-			newChatPadding: '0px',
-			bottomActionBackgroundColor: 'rgb(255, 255, 255)',
-			bottomActionBorderColor: 'rgb(128, 128, 128)',
-			bottomActionBorderStyle: 'solid',
-			bottomActionBorderRadius: '4px',
-			combinedBottomActionBackgroundImage: 'linear-gradient(rgba(0, 0, 0, 0.16), rgba(0, 0, 0, 0.16))',
-			workspacePillBackgroundColor: 'rgb(255, 255, 255)',
-			secondaryActionBackgroundColor: 'rgb(255, 255, 255)',
-			secondaryActionBackgroundImage: 'linear-gradient(rgba(0, 0, 0, 0.08), rgba(0, 0, 0, 0.08))',
-			secondaryActionBorderColor: 'rgb(128, 128, 128)',
-			secondaryActionBorderStyle: 'solid',
-			combinedSecondaryActionBackgroundImage: 'linear-gradient(rgba(0, 0, 0, 0.16), rgba(0, 0, 0, 0.16))',
-			contextUsageBackgroundColor: 'rgb(255, 255, 255)',
-			contextUsageBackgroundImage: 'linear-gradient(rgba(0, 0, 0, 0.08), rgba(0, 0, 0, 0.08))',
-			contextUsageBorderRadius: '4px',
-			productionBottomActionBackgroundColor: 'rgb(255, 255, 255)',
-			productionBottomActionBackgroundImage: 'linear-gradient(rgba(0, 0, 0, 0), rgba(0, 0, 0, 0))',
-			productionBottomActionBorderColor: 'rgb(128, 128, 128)',
-			productionBottomActionForeground: 'rgb(32, 32, 32)',
-			productionCombinedBottomActionBackgroundColor: 'rgb(255, 255, 255)',
-			productionExperimentalOptionsBackgroundColor: 'color(srgb 0.9 0.9 0.9)',
-			productionExperimentalOptionsBorderRadius: '8px 8px 0px 0px',
-			productionExperimentalWorkspaceBackgroundColor: 'rgba(0, 0, 0, 0)',
-			productionExperimentalWorkspaceBackgroundImage: 'none',
-			productionExperimentalWorkspaceBorderColor: 'rgba(0, 0, 0, 0)',
-			productionExperimentalWorkspaceBorderRadius: '4px',
-			productionExperimentalWorkspaceHeight: '24px',
-			productionExperimentalRepositoryBackgroundColor: 'rgba(0, 0, 0, 0)',
-			productionExperimentalRepositoryBackgroundImage: 'none',
-			productionExperimentalRepositoryBorderStyle: 'none',
-			productionExperimentalRepositoryBorderRadius: '0px',
-			productionExperimentalRepositoryHeight: '24px',
-			productionExperimentalRepositoryActionBackgroundColor: 'rgba(0, 0, 0, 0)',
-			productionExperimentalRepositoryActionBackgroundImage: 'none',
-			productionExperimentalRepositoryActionBorderStyle: 'solid',
-			quickChatBackgroundColor: 'rgb(255, 255, 255)',
-			quickChatBorderColor: 'rgb(128, 128, 128)',
-			peerExperimentalOptionsBackgroundColor: 'color(srgb 0.9 0.9 0.9)',
-			plainSecondaryActionBackgroundColor: 'rgba(0, 0, 0, 0)',
-			plainSecondaryActionBorderStyle: 'none',
-			plainContextUsageBackgroundColor: 'rgba(0, 0, 0, 0)',
-			plainContextUsageBorderStyle: 'none',
-			plainBottomActionBackgroundColor: 'rgb(255, 255, 255)',
-			plainBottomActionBorderStyle: 'none',
-			plainExperimentalOptionsBackgroundColor: 'color(srgb 0.9 0.9 0.9)',
-			plainCombinedBottomActionBackgroundColor: 'rgba(0, 0, 0, 0.12)',
-			plainCombinedModeActionBackgroundColor: 'rgba(0, 0, 0, 0)',
-			plainCombinedPermissionActionBackgroundColor: 'rgba(0, 0, 0, 0.2)',
-		});
+		const productionExperimentalWorkspaceActionStyle = dom
+			.getWindow(productionExperimentalWorkspaceAction)
+			.getComputedStyle(productionExperimentalWorkspaceAction);
+		const productionExperimentalRepositoryActionBarStyle = dom
+			.getWindow(productionExperimentalRepositoryActionBar)
+			.getComputedStyle(productionExperimentalRepositoryActionBar);
+		const productionExperimentalRepositoryActionStyle = dom
+			.getWindow(productionExperimentalRepositoryAction)
+			.getComputedStyle(productionExperimentalRepositoryAction);
+		assert.deepStrictEqual(
+			{
+				newChatBackgroundColor: newChatStyle.backgroundColor,
+				newChatPadding: newChatStyle.padding,
+				bottomActionBackgroundColor: bottomActionStyle.backgroundColor,
+				bottomActionBorderColor: bottomActionStyle.borderColor,
+				bottomActionBorderStyle: bottomActionStyle.borderStyle,
+				bottomActionBorderRadius: bottomActionStyle.borderRadius,
+				combinedBottomActionBackgroundImage: combinedBottomActionStyle.backgroundImage,
+				workspacePillBackgroundColor: workspacePillStyle.backgroundColor,
+				secondaryActionBackgroundColor: secondaryActionStyle.backgroundColor,
+				secondaryActionBackgroundImage: secondaryActionStyle.backgroundImage,
+				secondaryActionBorderColor: secondaryActionStyle.borderColor,
+				secondaryActionBorderStyle: secondaryActionStyle.borderStyle,
+				combinedSecondaryActionBackgroundImage: combinedSecondaryActionStyle.backgroundImage,
+				contextUsageBackgroundColor: contextUsageStyle.backgroundColor,
+				contextUsageBackgroundImage: contextUsageStyle.backgroundImage,
+				contextUsageBorderRadius: contextUsageStyle.borderRadius,
+				productionBottomActionBackgroundColor: productionBottomActionStyle.backgroundColor,
+				productionBottomActionBackgroundImage: productionBottomActionStyle.backgroundImage,
+				productionBottomActionBorderColor: productionBottomActionStyle.borderColor,
+				productionBottomActionForeground: productionBottomActionStyle.color,
+				productionCombinedBottomActionBackgroundColor: dom.getWindow(productionCombinedBottomAction).getComputedStyle(productionCombinedBottomAction)
+					.backgroundColor,
+				productionExperimentalOptionsBackgroundColor: dom.getWindow(productionExperimentalOptions).getComputedStyle(productionExperimentalOptions)
+					.backgroundColor,
+				productionExperimentalOptionsBorderRadius: dom.getWindow(productionExperimentalOptions).getComputedStyle(productionExperimentalOptions)
+					.borderRadius,
+				productionExperimentalWorkspaceBackgroundColor: productionExperimentalWorkspaceActionStyle.backgroundColor,
+				productionExperimentalWorkspaceBackgroundImage: productionExperimentalWorkspaceActionStyle.backgroundImage,
+				productionExperimentalWorkspaceBorderColor: productionExperimentalWorkspaceActionStyle.borderColor,
+				productionExperimentalWorkspaceBorderRadius: productionExperimentalWorkspaceActionStyle.borderRadius,
+				productionExperimentalWorkspaceHeight: productionExperimentalWorkspaceActionStyle.height,
+				productionExperimentalRepositoryBackgroundColor: productionExperimentalRepositoryActionBarStyle.backgroundColor,
+				productionExperimentalRepositoryBackgroundImage: productionExperimentalRepositoryActionBarStyle.backgroundImage,
+				productionExperimentalRepositoryBorderStyle: productionExperimentalRepositoryActionBarStyle.borderStyle,
+				productionExperimentalRepositoryBorderRadius: productionExperimentalRepositoryActionBarStyle.borderRadius,
+				productionExperimentalRepositoryHeight: productionExperimentalRepositoryActionBarStyle.height,
+				productionExperimentalRepositoryActionBackgroundColor: productionExperimentalRepositoryActionStyle.backgroundColor,
+				productionExperimentalRepositoryActionBackgroundImage: productionExperimentalRepositoryActionStyle.backgroundImage,
+				productionExperimentalRepositoryActionBorderStyle: productionExperimentalRepositoryActionStyle.borderStyle,
+				quickChatBackgroundColor: dom.getWindow(quickChatAction).getComputedStyle(quickChatAction).backgroundColor,
+				quickChatBorderColor: dom.getWindow(quickChatAction).getComputedStyle(quickChatAction).borderColor,
+				peerExperimentalOptionsBackgroundColor: dom.getWindow(peerExperimentalOptions).getComputedStyle(peerExperimentalOptions).backgroundColor,
+				plainSecondaryActionBackgroundColor: dom.getWindow(plainSecondaryAction).getComputedStyle(plainSecondaryAction).backgroundColor,
+				plainSecondaryActionBorderStyle: dom.getWindow(plainSecondaryAction).getComputedStyle(plainSecondaryAction).borderStyle,
+				plainContextUsageBackgroundColor: dom.getWindow(plainContextUsage).getComputedStyle(plainContextUsage).backgroundColor,
+				plainContextUsageBorderStyle: dom.getWindow(plainContextUsage).getComputedStyle(plainContextUsage).borderStyle,
+				plainBottomActionBackgroundColor: dom.getWindow(plainBottomAction).getComputedStyle(plainBottomAction).backgroundColor,
+				plainBottomActionBorderStyle: dom.getWindow(plainBottomAction).getComputedStyle(plainBottomAction).borderStyle,
+				plainExperimentalOptionsBackgroundColor: dom.getWindow(plainExperimentalOptions).getComputedStyle(plainExperimentalOptions).backgroundColor,
+				plainCombinedBottomActionBackgroundColor: dom.getWindow(plainCombinedBottomAction).getComputedStyle(plainCombinedBottomAction).backgroundColor,
+				plainCombinedModeActionBackgroundColor: dom.getWindow(plainCombinedModeAction).getComputedStyle(plainCombinedModeAction).backgroundColor,
+				plainCombinedPermissionActionBackgroundColor: dom.getWindow(plainCombinedPermissionAction).getComputedStyle(plainCombinedPermissionAction)
+					.backgroundColor
+			},
+			{
+				newChatBackgroundColor: 'rgba(0, 0, 0, 0)',
+				newChatPadding: '0px',
+				bottomActionBackgroundColor: 'rgb(255, 255, 255)',
+				bottomActionBorderColor: 'rgb(128, 128, 128)',
+				bottomActionBorderStyle: 'solid',
+				bottomActionBorderRadius: '4px',
+				combinedBottomActionBackgroundImage: 'linear-gradient(rgba(0, 0, 0, 0.16), rgba(0, 0, 0, 0.16))',
+				workspacePillBackgroundColor: 'rgb(255, 255, 255)',
+				secondaryActionBackgroundColor: 'rgb(255, 255, 255)',
+				secondaryActionBackgroundImage: 'linear-gradient(rgba(0, 0, 0, 0.08), rgba(0, 0, 0, 0.08))',
+				secondaryActionBorderColor: 'rgb(128, 128, 128)',
+				secondaryActionBorderStyle: 'solid',
+				combinedSecondaryActionBackgroundImage: 'linear-gradient(rgba(0, 0, 0, 0.16), rgba(0, 0, 0, 0.16))',
+				contextUsageBackgroundColor: 'rgb(255, 255, 255)',
+				contextUsageBackgroundImage: 'linear-gradient(rgba(0, 0, 0, 0.08), rgba(0, 0, 0, 0.08))',
+				contextUsageBorderRadius: '4px',
+				productionBottomActionBackgroundColor: 'rgb(255, 255, 255)',
+				productionBottomActionBackgroundImage: 'linear-gradient(rgba(0, 0, 0, 0), rgba(0, 0, 0, 0))',
+				productionBottomActionBorderColor: 'rgb(128, 128, 128)',
+				productionBottomActionForeground: 'rgb(32, 32, 32)',
+				productionCombinedBottomActionBackgroundColor: 'rgb(255, 255, 255)',
+				productionExperimentalOptionsBackgroundColor: 'color(srgb 0.9 0.9 0.9)',
+				productionExperimentalOptionsBorderRadius: '8px 8px 0px 0px',
+				productionExperimentalWorkspaceBackgroundColor: 'rgba(0, 0, 0, 0)',
+				productionExperimentalWorkspaceBackgroundImage: 'none',
+				productionExperimentalWorkspaceBorderColor: 'rgba(0, 0, 0, 0)',
+				productionExperimentalWorkspaceBorderRadius: '4px',
+				productionExperimentalWorkspaceHeight: '24px',
+				productionExperimentalRepositoryBackgroundColor: 'rgba(0, 0, 0, 0)',
+				productionExperimentalRepositoryBackgroundImage: 'none',
+				productionExperimentalRepositoryBorderStyle: 'none',
+				productionExperimentalRepositoryBorderRadius: '0px',
+				productionExperimentalRepositoryHeight: '24px',
+				productionExperimentalRepositoryActionBackgroundColor: 'rgba(0, 0, 0, 0)',
+				productionExperimentalRepositoryActionBackgroundImage: 'none',
+				productionExperimentalRepositoryActionBorderStyle: 'solid',
+				quickChatBackgroundColor: 'rgb(255, 255, 255)',
+				quickChatBorderColor: 'rgb(128, 128, 128)',
+				peerExperimentalOptionsBackgroundColor: 'color(srgb 0.9 0.9 0.9)',
+				plainSecondaryActionBackgroundColor: 'rgba(0, 0, 0, 0)',
+				plainSecondaryActionBorderStyle: 'none',
+				plainContextUsageBackgroundColor: 'rgba(0, 0, 0, 0)',
+				plainContextUsageBorderStyle: 'none',
+				plainBottomActionBackgroundColor: 'rgb(255, 255, 255)',
+				plainBottomActionBorderStyle: 'none',
+				plainExperimentalOptionsBackgroundColor: 'color(srgb 0.9 0.9 0.9)',
+				plainCombinedBottomActionBackgroundColor: 'rgba(0, 0, 0, 0.12)',
+				plainCombinedModeActionBackgroundColor: 'rgba(0, 0, 0, 0)',
+				plainCombinedPermissionActionBackgroundColor: 'rgba(0, 0, 0, 0.2)'
+			}
+		);
 	});
 
 	test('keeps the list background behind transparent selected chat rows in dark themes', () => {
@@ -4153,24 +4993,29 @@ suite('Sessions - Chat View', () => {
 		highContrastSelectedResponse.style.backgroundColor = 'rgb(255, 0, 0)';
 		dom.getWindow(workbench).document.body.appendChild(workbench);
 		dom.getWindow(highContrastWorkbench).document.body.appendChild(highContrastWorkbench);
-		disposables.add(toDisposable(() => {
-			workbench.remove();
-			highContrastWorkbench.remove();
-		}));
+		disposables.add(
+			toDisposable(() => {
+				workbench.remove();
+				highContrastWorkbench.remove();
+			})
+		);
 
-		assert.deepStrictEqual({
-			rows: dom.getWindow(rows).getComputedStyle(rows).backgroundColor,
-			focusedRequest: dom.getWindow(focusedRequest).getComputedStyle(focusedRequest).backgroundColor,
-			selectedResponse: dom.getWindow(selectedResponse).getComputedStyle(selectedResponse).backgroundColor,
-			selectedPendingDivider: dom.getWindow(selectedPendingDivider).getComputedStyle(selectedPendingDivider).backgroundColor,
-			highContrastSelectedResponse: dom.getWindow(highContrastSelectedResponse).getComputedStyle(highContrastSelectedResponse).backgroundColor,
-		}, {
-			rows: 'rgb(25, 26, 27)',
-			focusedRequest: 'rgba(0, 0, 0, 0)',
-			selectedResponse: 'rgba(0, 0, 0, 0)',
-			selectedPendingDivider: 'rgb(255, 0, 0)',
-			highContrastSelectedResponse: 'rgb(255, 0, 0)',
-		});
+		assert.deepStrictEqual(
+			{
+				rows: dom.getWindow(rows).getComputedStyle(rows).backgroundColor,
+				focusedRequest: dom.getWindow(focusedRequest).getComputedStyle(focusedRequest).backgroundColor,
+				selectedResponse: dom.getWindow(selectedResponse).getComputedStyle(selectedResponse).backgroundColor,
+				selectedPendingDivider: dom.getWindow(selectedPendingDivider).getComputedStyle(selectedPendingDivider).backgroundColor,
+				highContrastSelectedResponse: dom.getWindow(highContrastSelectedResponse).getComputedStyle(highContrastSelectedResponse).backgroundColor
+			},
+			{
+				rows: 'rgb(25, 26, 27)',
+				focusedRequest: 'rgba(0, 0, 0, 0)',
+				selectedResponse: 'rgba(0, 0, 0, 0)',
+				selectedPendingDivider: 'rgb(255, 0, 0)',
+				highContrastSelectedResponse: 'rgb(255, 0, 0)'
+			}
+		);
 	});
 
 	test('keeps the chat rows transparent over a translucent session view background', () => {
@@ -4189,18 +5034,23 @@ suite('Sessions - Chat View', () => {
 		const listStyle = dom.append(targetDocument.head, dom.$('style'));
 		listStyle.textContent = '.monaco-list.list_id_translucent_test .monaco-list-rows { background: rgba(38, 64, 96, 0.5); }';
 		targetDocument.body.appendChild(workbench);
-		disposables.add(toDisposable(() => {
-			workbench.remove();
-			listStyle.remove();
-		}));
+		disposables.add(
+			toDisposable(() => {
+				workbench.remove();
+				listStyle.remove();
+			})
+		);
 
-		assert.deepStrictEqual({
-			rows: dom.getWindow(opaqueRows).getComputedStyle(opaqueRows).backgroundColor,
-			translucentRows: dom.getWindow(translucentRows).getComputedStyle(translucentRows).backgroundColor,
-		}, {
-			rows: 'rgba(38, 64, 96, 0.5)',
-			translucentRows: 'rgba(0, 0, 0, 0)',
-		});
+		assert.deepStrictEqual(
+			{
+				rows: dom.getWindow(opaqueRows).getComputedStyle(opaqueRows).backgroundColor,
+				translucentRows: dom.getWindow(translucentRows).getComputedStyle(translucentRows).backgroundColor
+			},
+			{
+				rows: 'rgba(38, 64, 96, 0.5)',
+				translucentRows: 'rgba(0, 0, 0, 0)'
+			}
+		);
 	});
 
 	test('tracks a translucent session view background when color customizations change the current theme', () => {
@@ -4209,9 +5059,11 @@ suite('Sessions - Chat View', () => {
 		const active = observableValue('active', true);
 		const translucent = observeTranslucentSessionViewBackground(themeService, active);
 		const values: boolean[] = [];
-		disposables.add(autorun(reader => {
-			values.push(translucent.read(reader));
-		}));
+		disposables.add(
+			autorun(reader => {
+				values.push(translucent.read(reader));
+			})
+		);
 
 		active.set(false, undefined);
 		// A color customization change updates the current theme in place and fires the same theme again.
@@ -4244,7 +5096,7 @@ suite('Sessions - Chat View', () => {
 			container: session,
 			_persistentContentHeight: 0,
 			_chatPetListPadding: 0,
-			listWidget: { setPaddingBottom: () => { }, updateRendererOptions: () => { } },
+			listWidget: { setPaddingBottom: () => {}, updateRendererOptions: () => {} }
 		});
 		widget.setPersistentContentHeight(CHAT_INPUT_PILLS_ROW_HEIGHT);
 		let background: ISessionsChatBackground | undefined;
@@ -4252,13 +5104,13 @@ suite('Sessions - Chat View', () => {
 			_widget: widget,
 			_stickyScrollBackgroundReplica: { value: undefined },
 			_background: { hasBackground: () => !!background },
-			_chatItemHorizontalPadding: getSessionChatItemHorizontalPadding(false),
+			_chatItemHorizontalPadding: getSessionChatItemHorizontalPadding(false)
 		});
 		const inputBottom = input.getBoundingClientRect().bottom;
 		const readLayout = () => ({
 			transcriptOverlapsControls: list.getBoundingClientRect().bottom > pills.getBoundingClientRect().top,
 			wallpaperVisible: dom.getWindow(persistentContent).getComputedStyle(persistentContent, '::before').content === 'none',
-			inputStayedInPlace: input.getBoundingClientRect().bottom === inputBottom,
+			inputStayedInPlace: input.getBoundingClientRect().bottom === inputBottom
 		});
 		const plain = readLayout();
 		const setBackground = (value: ISessionsChatBackground | undefined) => {
@@ -4272,20 +5124,26 @@ suite('Sessions - Chat View', () => {
 			backgroundImage: 'linear-gradient(red, blue)',
 			backgroundRepeat: 'no-repeat',
 			backgroundSize: 'cover',
-			backgroundPosition: 'center center',
+			backgroundPosition: 'center center'
 		});
 		const codicons = setBackground({ kind: 'codicons' });
 		const restored = setBackground(undefined);
 
-		assert.deepStrictEqual({ plain, image, codicons, restored }, {
-			plain: { transcriptOverlapsControls: true, wallpaperVisible: false, inputStayedInPlace: true },
-			image: { transcriptOverlapsControls: false, wallpaperVisible: true, inputStayedInPlace: true },
-			codicons: { transcriptOverlapsControls: false, wallpaperVisible: true, inputStayedInPlace: true },
-			restored: { transcriptOverlapsControls: true, wallpaperVisible: false, inputStayedInPlace: true },
-		});
+		assert.deepStrictEqual(
+			{ plain, image, codicons, restored },
+			{
+				plain: { transcriptOverlapsControls: true, wallpaperVisible: false, inputStayedInPlace: true },
+				image: { transcriptOverlapsControls: false, wallpaperVisible: true, inputStayedInPlace: true },
+				codicons: { transcriptOverlapsControls: false, wallpaperVisible: true, inputStayedInPlace: true },
+				restored: { transcriptOverlapsControls: true, wallpaperVisible: false, inputStayedInPlace: true }
+			}
+		);
 	});
 
-	for (const { width, padding } of [{ width: 420, padding: 24 }, { width: 1200, padding: 32 }]) {
+	for (const { width, padding } of [
+		{ width: 420, padding: 24 },
+		{ width: 1200, padding: 32 }
+	]) {
 		test(`keeps pinned progress within the chat surface over backgrounds (${width}px)`, () => {
 			const workbench = dom.append(document.body, dom.$('.monaco-workbench.agent-sessions-workbench'));
 			disposables.add(toDisposable(() => workbench.remove()));
@@ -4317,7 +5175,7 @@ suite('Sessions - Chat View', () => {
 					right: inputBounds.right - stickyBounds.right,
 					textLeft: progress.getBoundingClientRect().left - value.getBoundingClientRect().left,
 					fadeLeft: fade.left,
-					fadeRight: fade.right,
+					fadeRight: fade.right
 				};
 			};
 			const plain = readAlignment();
@@ -4329,17 +5187,20 @@ suite('Sessions - Chat View', () => {
 			const withoutPills = readAlignment();
 			part.classList.remove('has-chat-background');
 
-			assert.deepStrictEqual({
-				plain,
-				background,
-				withoutPills,
-				restored: readAlignment(),
-			}, {
-				plain: { left: -padding, right: -padding, textLeft: 0, fadeLeft: '0px', fadeRight: '0px' },
-				background: { left: 0, right: 0, textLeft: 0, fadeLeft: '0px', fadeRight: '0px' },
-				withoutPills: { left: 0, right: 0, textLeft: 0, fadeLeft: '0px', fadeRight: '0px' },
-				restored: plain,
-			});
+			assert.deepStrictEqual(
+				{
+					plain,
+					background,
+					withoutPills,
+					restored: readAlignment()
+				},
+				{
+					plain: { left: -padding, right: -padding, textLeft: 0, fadeLeft: '0px', fadeRight: '0px' },
+					background: { left: 0, right: 0, textLeft: 0, fadeLeft: '0px', fadeRight: '0px' },
+					withoutPills: { left: 0, right: 0, textLeft: 0, fadeLeft: '0px', fadeRight: '0px' },
+					restored: plain
+				}
+			);
 		});
 	}
 
@@ -4386,38 +5247,41 @@ suite('Sessions - Chat View', () => {
 				textMask: targetWindow.getComputedStyle(progress).maskImage,
 				textFilter: targetWindow.getComputedStyle(progress).filter,
 				outline: targetWindow.getComputedStyle(sticky).outlineStyle,
-				inputTop: inputPart.getBoundingClientRect().top,
+				inputTop: inputPart.getBoundingClientRect().top
 			};
 			workbench.style.removeProperty('--vscode-editorWidget-background');
 			const fallbackMatchesSurface = matchesResponseSurface();
 			part.classList.remove('has-chat-background');
 			const plainBackground = surfaceBackground();
 			progress.remove();
-			assert.deepStrictEqual({
-				empty,
-				pinned,
-				fallbackMatchesSurface,
-				plainBackground,
-				returnedInline: targetWindow.getComputedStyle(sticky, '::before').content,
-			}, {
-				empty: 'none',
-				pinned: {
-					content: highContrast ? 'none' : '""',
-					matchesSurface: true,
-					aboveProgress: !highContrast,
-					coversRow: !highContrast,
-					mask: highContrast ? 'none' : 'linear-gradient(rgba(0, 0, 0, 0), rgb(0, 0, 0) 32px)',
-					pointerEvents: 'none',
-					rowMask: 'none',
-					textMask: 'none',
-					textFilter: 'none',
-					outline: highContrast ? 'solid' : 'none',
-					inputTop,
+			assert.deepStrictEqual(
+				{
+					empty,
+					pinned,
+					fallbackMatchesSurface,
+					plainBackground,
+					returnedInline: targetWindow.getComputedStyle(sticky, '::before').content
 				},
-				fallbackMatchesSurface: true,
-				plainBackground: 'rgb(18, 52, 86)',
-				returnedInline: 'none',
-			});
+				{
+					empty: 'none',
+					pinned: {
+						content: highContrast ? 'none' : '""',
+						matchesSurface: true,
+						aboveProgress: !highContrast,
+						coversRow: !highContrast,
+						mask: highContrast ? 'none' : 'linear-gradient(rgba(0, 0, 0, 0), rgb(0, 0, 0) 32px)',
+						pointerEvents: 'none',
+						rowMask: 'none',
+						textMask: 'none',
+						textFilter: 'none',
+						outline: highContrast ? 'solid' : 'none',
+						inputTop
+					},
+					fallbackMatchesSurface: true,
+					plainBackground: 'rgb(18, 52, 86)',
+					returnedInline: 'none'
+				}
+			);
 		});
 	}
 
@@ -4443,7 +5307,11 @@ suite('Sessions - Chat View', () => {
 			pills.style.height = '28px';
 			dom.getWindow(workbench).document.body.appendChild(workbench);
 			disposables.add(toDisposable(() => workbench.remove()));
-			const before = { height: persistentContent.getBoundingClientRect().height, top: pills.getBoundingClientRect().top, left: pills.getBoundingClientRect().left };
+			const before = {
+				height: persistentContent.getBoundingClientRect().height,
+				top: pills.getBoundingClientRect().top,
+				left: pills.getBoundingClientRect().left
+			};
 			const sticky = dom.prepend(persistentContent, dom.$('.chat-sticky-progress.interactive-item-container.chat-persistent-progress'));
 			const progress = dom.append(sticky, dom.$('.chat-working-progress'));
 			progress.style.height = '22px';
@@ -4453,22 +5321,25 @@ suite('Sessions - Chat View', () => {
 				height: persistentContent.getBoundingClientRect().height,
 				pillTop: pills.getBoundingClientRect().top,
 				bottom: bounds.bottom,
-				left: bounds.left,
+				left: bounds.left
 			};
 			pills.style.display = 'none';
 			persistentContent.classList.remove('chat-persistent-content-visible');
 			session.classList.remove('chat-floating-persistent-content');
-			assert.deepStrictEqual({
-				withPills,
-				withoutPills: progress.getBoundingClientRect().bottom,
-				withoutPillsLeft: progress.getBoundingClientRect().left,
-				emptyAnchorHeight: emptyAnchor.getBoundingClientRect().height,
-			}, {
-				withPills: { position: 'absolute', height: before.height, pillTop: before.top, bottom: before.top - 2, left: before.left },
-				withoutPills: inputPart.getBoundingClientRect().top - 2,
-				withoutPillsLeft: bounds.left,
-				emptyAnchorHeight: 22,
-			});
+			assert.deepStrictEqual(
+				{
+					withPills,
+					withoutPills: progress.getBoundingClientRect().bottom,
+					withoutPillsLeft: progress.getBoundingClientRect().left,
+					emptyAnchorHeight: emptyAnchor.getBoundingClientRect().height
+				},
+				{
+					withPills: { position: 'absolute', height: before.height, pillTop: before.top, bottom: before.top - 2, left: before.left },
+					withoutPills: inputPart.getBoundingClientRect().top - 2,
+					withoutPillsLeft: bounds.left,
+					emptyAnchorHeight: 22
+				}
+			);
 		});
 	}
 
@@ -4501,39 +5372,42 @@ suite('Sessions - Chat View', () => {
 		dom.getWindow(workbench).document.body.appendChild(workbench);
 		disposables.add(toDisposable(() => workbench.remove()));
 
-		assert.deepStrictEqual({
-			container: dom.getWindow(background.stickyContainer).getComputedStyle(background.stickyContainer).backgroundColor,
-			overflow: dom.getWindow(background.stickyContainer).getComputedStyle(background.stickyContainer).overflow,
-			replicaOverflow: dom.getWindow(background.replicaViewport).getComputedStyle(background.replicaViewport).overflow,
-			row: dom.getWindow(background.stickyRow).getComputedStyle(background.stickyRow).backgroundColor,
-			rowZIndex: dom.getWindow(background.stickyRow).getComputedStyle(background.stickyRow).zIndex,
-			contents: dom.getWindow(background.treeContents).getComputedStyle(background.treeContents).backgroundColor,
-			hoverBackground: dom.getWindow(background.stickyRow).getComputedStyle(background.stickyRow).getPropertyValue('--vscode-chat-list-background'),
-			request: dom.getWindow(background.request).getComputedStyle(background.request).backgroundColor,
-			bubble: dom.getWindow(background.bubble).getComputedStyle(background.bubble).backgroundColor,
-			plainContainer: dom.getWindow(plain.stickyContainer).getComputedStyle(plain.stickyContainer).backgroundColor,
-			plainOverflow: dom.getWindow(plain.stickyContainer).getComputedStyle(plain.stickyContainer).overflow,
-			plainReplicaOverflow: dom.getWindow(plain.replicaViewport).getComputedStyle(plain.replicaViewport).overflow,
-			plainRow: dom.getWindow(plain.stickyRow).getComputedStyle(plain.stickyRow).backgroundColor,
-			plainHoverBackground: dom.getWindow(plain.stickyRow).getComputedStyle(plain.stickyRow).getPropertyValue('--vscode-chat-list-background'),
-			plainRequest: dom.getWindow(plain.request).getComputedStyle(plain.request).backgroundColor,
-		}, {
-			container: 'rgba(0, 0, 0, 0)',
-			overflow: 'visible',
-			replicaOverflow: 'hidden',
-			row: 'rgba(0, 0, 0, 0)',
-			rowZIndex: '1',
-			contents: 'rgba(0, 0, 0, 0)',
-			hoverBackground: 'transparent',
-			request: 'rgba(0, 0, 0, 0)',
-			bubble: 'rgb(32, 32, 32)',
-			plainContainer: 'rgb(255, 0, 0)',
-			plainOverflow: 'visible',
-			plainReplicaOverflow: 'hidden',
-			plainRow: 'rgb(255, 0, 0)',
-			plainHoverBackground: '#ff0000',
-			plainRequest: 'rgba(0, 0, 0, 0)',
-		});
+		assert.deepStrictEqual(
+			{
+				container: dom.getWindow(background.stickyContainer).getComputedStyle(background.stickyContainer).backgroundColor,
+				overflow: dom.getWindow(background.stickyContainer).getComputedStyle(background.stickyContainer).overflow,
+				replicaOverflow: dom.getWindow(background.replicaViewport).getComputedStyle(background.replicaViewport).overflow,
+				row: dom.getWindow(background.stickyRow).getComputedStyle(background.stickyRow).backgroundColor,
+				rowZIndex: dom.getWindow(background.stickyRow).getComputedStyle(background.stickyRow).zIndex,
+				contents: dom.getWindow(background.treeContents).getComputedStyle(background.treeContents).backgroundColor,
+				hoverBackground: dom.getWindow(background.stickyRow).getComputedStyle(background.stickyRow).getPropertyValue('--vscode-chat-list-background'),
+				request: dom.getWindow(background.request).getComputedStyle(background.request).backgroundColor,
+				bubble: dom.getWindow(background.bubble).getComputedStyle(background.bubble).backgroundColor,
+				plainContainer: dom.getWindow(plain.stickyContainer).getComputedStyle(plain.stickyContainer).backgroundColor,
+				plainOverflow: dom.getWindow(plain.stickyContainer).getComputedStyle(plain.stickyContainer).overflow,
+				plainReplicaOverflow: dom.getWindow(plain.replicaViewport).getComputedStyle(plain.replicaViewport).overflow,
+				plainRow: dom.getWindow(plain.stickyRow).getComputedStyle(plain.stickyRow).backgroundColor,
+				plainHoverBackground: dom.getWindow(plain.stickyRow).getComputedStyle(plain.stickyRow).getPropertyValue('--vscode-chat-list-background'),
+				plainRequest: dom.getWindow(plain.request).getComputedStyle(plain.request).backgroundColor
+			},
+			{
+				container: 'rgba(0, 0, 0, 0)',
+				overflow: 'visible',
+				replicaOverflow: 'hidden',
+				row: 'rgba(0, 0, 0, 0)',
+				rowZIndex: '1',
+				contents: 'rgba(0, 0, 0, 0)',
+				hoverBackground: 'transparent',
+				request: 'rgba(0, 0, 0, 0)',
+				bubble: 'rgb(32, 32, 32)',
+				plainContainer: 'rgb(255, 0, 0)',
+				plainOverflow: 'visible',
+				plainReplicaOverflow: 'hidden',
+				plainRow: 'rgb(255, 0, 0)',
+				plainHoverBackground: '#ff0000',
+				plainRequest: 'rgba(0, 0, 0, 0)'
+			}
+		);
 	});
 
 	test('hides transcript and sticky tree shadows only over chat backgrounds', () => {
@@ -4557,29 +5431,32 @@ suite('Sessions - Chat View', () => {
 		disposables.add(toDisposable(() => workbench.remove()));
 		const display = (element: HTMLElement) => dom.getWindow(element).getComputedStyle(element).display;
 
-		assert.deepStrictEqual({
-			background: {
-				top: display(background.topShadow),
-				topLeft: display(background.topLeftShadow),
-				sticky: display(background.stickyShadow),
+		assert.deepStrictEqual(
+			{
+				background: {
+					top: display(background.topShadow),
+					topLeft: display(background.topLeftShadow),
+					sticky: display(background.stickyShadow)
+				},
+				plain: {
+					top: display(plain.topShadow),
+					topLeft: display(plain.topLeftShadow),
+					sticky: display(plain.stickyShadow)
+				}
 			},
-			plain: {
-				top: display(plain.topShadow),
-				topLeft: display(plain.topLeftShadow),
-				sticky: display(plain.stickyShadow),
-			},
-		}, {
-			background: {
-				top: 'none',
-				topLeft: 'none',
-				sticky: 'none',
-			},
-			plain: {
-				top: 'block',
-				topLeft: 'block',
-				sticky: 'block',
-			},
-		});
+			{
+				background: {
+					top: 'none',
+					topLeft: 'none',
+					sticky: 'none'
+				},
+				plain: {
+					top: 'block',
+					topLeft: 'block',
+					sticky: 'block'
+				}
+			}
+		);
 	});
 
 	test('does not measure a hidden background replica', () => {
@@ -4613,23 +5490,26 @@ suite('Sessions - Chat View', () => {
 		replica.setBackground(background);
 		const { viewport, replica: replicaElement } = getBackgroundReplicaElements(stickyContainer);
 
-		assert.deepStrictEqual({
-			measurements: { source: sourceBounds.callCount, sticky: stickyBounds.callCount },
-			hidden: viewport?.hidden,
-			left: replicaElement?.style.left,
-			top: replicaElement?.style.top,
-			width: replicaElement?.style.width,
-			height: replicaElement?.style.height,
-			iconCountMatches: source.querySelectorAll('.codicon').length === replicaElement?.querySelectorAll('.codicon').length,
-		}, {
-			measurements: { source: 1, sticky: 1 },
-			hidden: false,
-			left: '-60px',
-			top: '-30px',
-			width: '720px',
-			height: '480px',
-			iconCountMatches: true,
-		});
+		assert.deepStrictEqual(
+			{
+				measurements: { source: sourceBounds.callCount, sticky: stickyBounds.callCount },
+				hidden: viewport?.hidden,
+				left: replicaElement?.style.left,
+				top: replicaElement?.style.top,
+				width: replicaElement?.style.width,
+				height: replicaElement?.style.height,
+				iconCountMatches: source.querySelectorAll('.codicon').length === replicaElement?.querySelectorAll('.codicon').length
+			},
+			{
+				measurements: { source: 1, sticky: 1 },
+				hidden: false,
+				left: '-60px',
+				top: '-30px',
+				width: '720px',
+				height: '480px',
+				iconCountMatches: true
+			}
+		);
 	});
 
 	test('aligns an image replica to the full sessions background canvas', () => {
@@ -4638,7 +5518,7 @@ suite('Sessions - Chat View', () => {
 			backgroundImage: 'url("file:///textures/kirby.png")',
 			backgroundRepeat: 'repeat-x',
 			backgroundSize: '125px 175px',
-			backgroundPosition: '37px 19px',
+			backgroundPosition: '37px 19px'
 		};
 		const { store, stickyContainer, source } = createBackgroundReplicaHost(background);
 		const replica = store.add(new SessionsChatBackgroundReplica(source, stickyContainer));
@@ -4657,77 +5537,84 @@ suite('Sessions - Chat View', () => {
 		const viewportStyle = dom.getWindow(viewport).getComputedStyle(viewport);
 		const replicaStyle = dom.getWindow(replicaElement).getComputedStyle(replicaElement);
 
-		assert.deepStrictEqual({
-			source: { left: sourceBounds.left, top: sourceBounds.top, width: sourceBounds.width, height: sourceBounds.height },
-			sticky: { width: stickyBounds.width, height: stickyBounds.height, overflow: dom.getWindow(stickyContainer).getComputedStyle(stickyContainer).overflow },
-			viewport: {
-				left: viewportBounds.left,
-				top: viewportBounds.top,
-				width: viewportBounds.width,
-				height: viewportBounds.height,
-				overflow: viewportStyle.overflow,
-				pointerEvents: viewportStyle.pointerEvents,
-				ariaHidden: viewport.ariaHidden,
+		assert.deepStrictEqual(
+			{
+				source: { left: sourceBounds.left, top: sourceBounds.top, width: sourceBounds.width, height: sourceBounds.height },
+				sticky: {
+					width: stickyBounds.width,
+					height: stickyBounds.height,
+					overflow: dom.getWindow(stickyContainer).getComputedStyle(stickyContainer).overflow
+				},
+				viewport: {
+					left: viewportBounds.left,
+					top: viewportBounds.top,
+					width: viewportBounds.width,
+					height: viewportBounds.height,
+					overflow: viewportStyle.overflow,
+					pointerEvents: viewportStyle.pointerEvents,
+					ariaHidden: viewport.ariaHidden
+				},
+				replica: {
+					left: replicaBounds.left,
+					top: replicaBounds.top,
+					width: replicaBounds.width,
+					height: replicaBounds.height,
+					styleLeft: replicaElement.style.left,
+					styleTop: replicaElement.style.top
+				},
+				sourceImage: {
+					image: source.style.backgroundImage,
+					repeat: source.style.backgroundRepeat,
+					size: source.style.backgroundSize,
+					position: source.style.backgroundPosition
+				},
+				replicaImage: {
+					image: replicaLayer.style.backgroundImage,
+					repeat: replicaLayer.style.backgroundRepeat,
+					size: replicaLayer.style.backgroundSize,
+					position: replicaLayer.style.backgroundPosition
+				},
+				base: replicaStyle.backgroundColor,
+				pointerEvents: replicaStyle.pointerEvents,
+				ariaHidden: replicaElement.ariaHidden
 			},
-			replica: {
-				left: replicaBounds.left,
-				top: replicaBounds.top,
-				width: replicaBounds.width,
-				height: replicaBounds.height,
-				styleLeft: replicaElement.style.left,
-				styleTop: replicaElement.style.top,
-			},
-			sourceImage: {
-				image: source.style.backgroundImage,
-				repeat: source.style.backgroundRepeat,
-				size: source.style.backgroundSize,
-				position: source.style.backgroundPosition,
-			},
-			replicaImage: {
-				image: replicaLayer.style.backgroundImage,
-				repeat: replicaLayer.style.backgroundRepeat,
-				size: replicaLayer.style.backgroundSize,
-				position: replicaLayer.style.backgroundPosition,
-			},
-			base: replicaStyle.backgroundColor,
-			pointerEvents: replicaStyle.pointerEvents,
-			ariaHidden: replicaElement.ariaHidden,
-		}, {
-			source: { left: sourceBounds.left, top: sourceBounds.top, width: 600, height: 400 },
-			sticky: { width: 440, height: 64, overflow: 'visible' },
-			viewport: {
-				left: stickyBounds.left,
-				top: stickyBounds.top,
-				width: 440,
-				height: 64,
-				overflow: 'hidden',
+			{
+				source: { left: sourceBounds.left, top: sourceBounds.top, width: 600, height: 400 },
+				sticky: { width: 440, height: 64, overflow: 'visible' },
+				viewport: {
+					left: stickyBounds.left,
+					top: stickyBounds.top,
+					width: 440,
+					height: 64,
+					overflow: 'hidden',
+					pointerEvents: 'none',
+					ariaHidden: 'true'
+				},
+				replica: {
+					left: sourceBounds.left,
+					top: sourceBounds.top,
+					width: 600,
+					height: 400,
+					styleLeft: '-80px',
+					styleTop: '-40px'
+				},
+				sourceImage: {
+					image: 'url("file:///textures/kirby.png")',
+					repeat: 'repeat-x',
+					size: '125px 175px',
+					position: '37px 19px'
+				},
+				replicaImage: {
+					image: 'url("file:///textures/kirby.png")',
+					repeat: 'repeat-x',
+					size: '125px 175px',
+					position: '37px 19px'
+				},
+				base: 'rgb(32, 32, 32)',
 				pointerEvents: 'none',
-				ariaHidden: 'true',
-			},
-			replica: {
-				left: sourceBounds.left,
-				top: sourceBounds.top,
-				width: 600,
-				height: 400,
-				styleLeft: '-80px',
-				styleTop: '-40px',
-			},
-			sourceImage: {
-				image: 'url("file:///textures/kirby.png")',
-				repeat: 'repeat-x',
-				size: '125px 175px',
-				position: '37px 19px',
-			},
-			replicaImage: {
-				image: 'url("file:///textures/kirby.png")',
-				repeat: 'repeat-x',
-				size: '125px 175px',
-				position: '37px 19px',
-			},
-			base: 'rgb(32, 32, 32)',
-			pointerEvents: 'none',
-			ariaHidden: 'true',
-		});
+				ariaHidden: 'true'
+			}
+		);
 	});
 
 	test('keeps source and replica Codicons synchronized across resize', () => {
@@ -4735,14 +5622,15 @@ suite('Sessions - Chat View', () => {
 		const { store, part, stickyContainer, source, sourceRenderer } = createBackgroundReplicaHost(background);
 		const replica = store.add(new SessionsChatBackgroundReplica(source, stickyContainer));
 		replica.setBackground(background);
-		const iconLayout = (element: HTMLElement) => Array.from(element.querySelectorAll<HTMLElement>('.codicon'))
-			.map(icon => ({
-				className: icon.className,
-				left: icon.style.left,
-				top: icon.style.top,
-				transform: icon.style.transform,
-			}))
-			.sort((left, right) => JSON.stringify(left).localeCompare(JSON.stringify(right)));
+		const iconLayout = (element: HTMLElement) =>
+			Array.from(element.querySelectorAll<HTMLElement>('.codicon'))
+				.map(icon => ({
+					className: icon.className,
+					left: icon.style.left,
+					top: icon.style.top,
+					transform: icon.style.transform
+				}))
+				.sort((left, right) => JSON.stringify(left).localeCompare(JSON.stringify(right)));
 		const initialSourceLayout = iconLayout(source);
 		const initialReplicaLayout = iconLayout(stickyContainer);
 
@@ -4755,37 +5643,40 @@ suite('Sessions - Chat View', () => {
 		const resizedReplicaLayout = iconLayout(stickyContainer);
 		const { replica: replicaElement } = getBackgroundReplicaElements(stickyContainer);
 
-		assert.deepStrictEqual({
-			initial: {
-				hasIcons: initialSourceLayout.length > 0,
-				sourceCount: initialSourceLayout.length,
-				replicaCount: initialReplicaLayout.length,
-				replicaLayout: initialReplicaLayout,
+		assert.deepStrictEqual(
+			{
+				initial: {
+					hasIcons: initialSourceLayout.length > 0,
+					sourceCount: initialSourceLayout.length,
+					replicaCount: initialReplicaLayout.length,
+					replicaLayout: initialReplicaLayout
+				},
+				resized: {
+					hasMoreIcons: resizedSourceLayout.length > initialSourceLayout.length,
+					sourceCount: resizedSourceLayout.length,
+					replicaCount: resizedReplicaLayout.length,
+					replicaLayout: resizedReplicaLayout,
+					replicaWidth: replicaElement?.getBoundingClientRect().width,
+					replicaHeight: replicaElement?.getBoundingClientRect().height
+				}
 			},
-			resized: {
-				hasMoreIcons: resizedSourceLayout.length > initialSourceLayout.length,
-				sourceCount: resizedSourceLayout.length,
-				replicaCount: resizedReplicaLayout.length,
-				replicaLayout: resizedReplicaLayout,
-				replicaWidth: replicaElement?.getBoundingClientRect().width,
-				replicaHeight: replicaElement?.getBoundingClientRect().height,
-			},
-		}, {
-			initial: {
-				hasIcons: true,
-				sourceCount: initialSourceLayout.length,
-				replicaCount: initialSourceLayout.length,
-				replicaLayout: initialSourceLayout,
-			},
-			resized: {
-				hasMoreIcons: true,
-				sourceCount: resizedSourceLayout.length,
-				replicaCount: resizedSourceLayout.length,
-				replicaLayout: resizedSourceLayout,
-				replicaWidth: 720,
-				replicaHeight: 480,
-			},
-		});
+			{
+				initial: {
+					hasIcons: true,
+					sourceCount: initialSourceLayout.length,
+					replicaCount: initialSourceLayout.length,
+					replicaLayout: initialSourceLayout
+				},
+				resized: {
+					hasMoreIcons: true,
+					sourceCount: resizedSourceLayout.length,
+					replicaCount: resizedSourceLayout.length,
+					replicaLayout: resizedSourceLayout,
+					replicaWidth: 720,
+					replicaHeight: 480
+				}
+			}
+		);
 	});
 
 	test('updates and clears replica rendering from explicit background state', () => {
@@ -4794,7 +5685,7 @@ suite('Sessions - Chat View', () => {
 			backgroundImage: 'url("file:///textures/kirby.png")',
 			backgroundRepeat: 'no-repeat',
 			backgroundSize: 'auto',
-			backgroundPosition: 'right bottom',
+			backgroundPosition: 'right bottom'
 		};
 		const codicons = { kind: 'codicons' } as const;
 		const { store, stickyContainer, source, sourceRenderer } = createBackgroundReplicaHost(image);
@@ -4811,7 +5702,7 @@ suite('Sessions - Chat View', () => {
 			hasBackground: replicaElement.classList.contains('has-chat-background'),
 			hasImage: replicaElement.classList.contains('has-chat-background-image'),
 			image: replicaLayer.style.backgroundImage,
-			layerHidden: replicaLayer.hidden,
+			layerHidden: replicaLayer.hidden
 		};
 
 		sourceRenderer.setBackground(codicons);
@@ -4823,54 +5714,57 @@ suite('Sessions - Chat View', () => {
 			image: replicaLayer.style.backgroundImage,
 			layerHidden: replicaLayer.hidden,
 			codiconLayerHidden: codiconLayer.hidden,
-			iconCountMatches: source.querySelectorAll('.codicon').length === replicaElement.querySelectorAll('.codicon').length,
+			iconCountMatches: source.querySelectorAll('.codicon').length === replicaElement.querySelectorAll('.codicon').length
 		};
 
 		sourceRenderer.setBackground(undefined);
 		replica.setBackground(undefined);
 		const clearedStyle = dom.getWindow(replicaElement).getComputedStyle(replicaElement);
 
-		assert.deepStrictEqual({
-			image: imageState,
-			codicons: codiconState,
-			cleared: {
-				viewportHidden: viewport.hidden,
-				viewportDisplay: dom.getWindow(viewport).getComputedStyle(viewport).display,
-				hasBackground: replicaElement.classList.contains('has-chat-background'),
-				hasImage: replicaElement.classList.contains('has-chat-background-image'),
-				display: clearedStyle.display,
-				layerHidden: replicaLayer.hidden,
-				codiconLayerHidden: codiconLayer.hidden,
-				iconCount: replicaElement.querySelectorAll('.codicon').length,
+		assert.deepStrictEqual(
+			{
+				image: imageState,
+				codicons: codiconState,
+				cleared: {
+					viewportHidden: viewport.hidden,
+					viewportDisplay: dom.getWindow(viewport).getComputedStyle(viewport).display,
+					hasBackground: replicaElement.classList.contains('has-chat-background'),
+					hasImage: replicaElement.classList.contains('has-chat-background-image'),
+					display: clearedStyle.display,
+					layerHidden: replicaLayer.hidden,
+					codiconLayerHidden: codiconLayer.hidden,
+					iconCount: replicaElement.querySelectorAll('.codicon').length
+				}
 			},
-		}, {
-			image: {
-				viewportHidden: false,
-				hasBackground: true,
-				hasImage: true,
-				image: 'url("file:///textures/kirby.png")',
-				layerHidden: false,
-			},
-			codicons: {
-				viewportHidden: false,
-				hasBackground: true,
-				hasImage: false,
-				image: '',
-				layerHidden: false,
-				codiconLayerHidden: false,
-				iconCountMatches: true,
-			},
-			cleared: {
-				viewportHidden: true,
-				viewportDisplay: 'none',
-				hasBackground: false,
-				hasImage: false,
-				display: 'block',
-				layerHidden: true,
-				codiconLayerHidden: true,
-				iconCount: 0,
-			},
-		});
+			{
+				image: {
+					viewportHidden: false,
+					hasBackground: true,
+					hasImage: true,
+					image: 'url("file:///textures/kirby.png")',
+					layerHidden: false
+				},
+				codicons: {
+					viewportHidden: false,
+					hasBackground: true,
+					hasImage: false,
+					image: '',
+					layerHidden: false,
+					codiconLayerHidden: false,
+					iconCountMatches: true
+				},
+				cleared: {
+					viewportHidden: true,
+					viewportDisplay: 'none',
+					hasBackground: false,
+					hasImage: false,
+					display: 'block',
+					layerHidden: true,
+					codiconLayerHidden: true,
+					iconCount: 0
+				}
+			}
+		);
 	});
 
 	test('reuses, replaces, and disposes the ChatView sticky background replica', () => {
@@ -4879,30 +5773,36 @@ suite('Sessions - Chat View', () => {
 			backgroundImage: 'url("file:///textures/kirby.png")',
 			backgroundRepeat: 'no-repeat',
 			backgroundSize: 'auto',
-			backgroundPosition: 'center center',
+			backgroundPosition: 'center center'
 		};
 		const codicons = { kind: 'codicons' } as const;
 		const { store, chatView, stickyContainer, sourceRenderer } = createBackgroundReplicaHost(image);
 		const replicaSlot = store.add(new MutableDisposable<IChatViewBackgroundReplica>());
 		let background: ISessionsChatBackground | undefined = image;
-		const factory = new class extends DefaultChatViewFactory {
-			get background() { return this.viewOptions.background; }
-		}(upcastPartial<ISessionsChatBackgroundService>({
-			onDidChangeBackground: VSCodeEvent.None,
-			getBackground: () => background,
-		}));
+		const factory = new (class extends DefaultChatViewFactory {
+			get background() {
+				return this.viewOptions.background;
+			}
+		})(
+			upcastPartial<ISessionsChatBackgroundService>({
+				onDidChangeBackground: VSCodeEvent.None,
+				getBackground: () => background
+			})
+		);
 		let stickyScrollDomNode: HTMLElement | undefined = stickyContainer;
 		let paddingUpdates = 0;
 		const view = Object.assign(Object.create(ChatView.prototype), {
 			element: chatView,
 			_widget: {
-				get stickyScrollDomNode() { return stickyScrollDomNode; },
+				get stickyScrollDomNode() {
+					return stickyScrollDomNode;
+				},
 				setContentHorizontalPadding: () => paddingUpdates++,
-				setPersistentContentHeight: () => { },
+				setPersistentContentHeight: () => {}
 			},
 			_stickyScrollBackgroundReplica: replicaSlot,
 			_background: factory.background,
-			_chatItemHorizontalPadding: getSessionChatItemHorizontalPadding(true),
+			_chatItemHorizontalPadding: getSessionChatItemHorizontalPadding(true)
 		}) as IStickyBackgroundChatView;
 
 		view._layoutStickyScrollBackground();
@@ -4938,29 +5838,32 @@ suite('Sessions - Chat View', () => {
 		const replicaCountBeforeDispose = replacementStickyContainer.querySelectorAll(':scope > .sessions-chat-background-replica-viewport').length;
 		replicaSlot.dispose();
 
-		assert.deepStrictEqual({
-			created: !!firstReplicaElement,
-			reusedOnLayout: secondReplicaElement === firstReplicaElement,
-			reusedOnBackgroundUpdate: updatedReplicaElement === firstReplicaElement,
-			oldReplicaCountAfterDisable,
-			replacementCreated: !!replacementReplicaElement,
-			recreatedForReplacement: !!replacementReplicaElement && replacementReplicaElement !== firstReplicaElement,
-			replicaCountBeforeDispose,
-			hiddenBeforeDispose,
-			paddingUpdates,
-			replicaCountAfterDispose: replacementStickyContainer.querySelectorAll(':scope > .sessions-chat-background-replica-viewport').length,
-		}, {
-			created: true,
-			reusedOnLayout: true,
-			reusedOnBackgroundUpdate: true,
-			oldReplicaCountAfterDisable: 0,
-			replacementCreated: true,
-			recreatedForReplacement: true,
-			replicaCountBeforeDispose: 1,
-			hiddenBeforeDispose: 'none',
-			paddingUpdates: 1,
-			replicaCountAfterDispose: 0,
-		});
+		assert.deepStrictEqual(
+			{
+				created: !!firstReplicaElement,
+				reusedOnLayout: secondReplicaElement === firstReplicaElement,
+				reusedOnBackgroundUpdate: updatedReplicaElement === firstReplicaElement,
+				oldReplicaCountAfterDisable,
+				replacementCreated: !!replacementReplicaElement,
+				recreatedForReplacement: !!replacementReplicaElement && replacementReplicaElement !== firstReplicaElement,
+				replicaCountBeforeDispose,
+				hiddenBeforeDispose,
+				paddingUpdates,
+				replicaCountAfterDispose: replacementStickyContainer.querySelectorAll(':scope > .sessions-chat-background-replica-viewport').length
+			},
+			{
+				created: true,
+				reusedOnLayout: true,
+				reusedOnBackgroundUpdate: true,
+				oldReplicaCountAfterDisable: 0,
+				replacementCreated: true,
+				recreatedForReplacement: true,
+				replicaCountBeforeDispose: 1,
+				hiddenBeforeDispose: 'none',
+				paddingUpdates: 1,
+				replicaCountAfterDispose: 0
+			}
+		);
 	});
 
 	test('stores unsent drafts independently by chat resource', () => {
@@ -4971,15 +5874,18 @@ suite('Sessions - Chat View', () => {
 		service.setDraft(first, { inputText: 'first draft', attachments: [] });
 		service.setDraft(second, { inputText: 'second draft', attachments: [] });
 
-		assert.deepStrictEqual({
-			first: service.getDraft(first),
-			second: service.getDraft(second),
-			unknown: service.getDraft(URI.parse('test:///unknown')),
-		}, {
-			first: { inputText: 'first draft', attachments: [] },
-			second: { inputText: 'second draft', attachments: [] },
-			unknown: undefined,
-		});
+		assert.deepStrictEqual(
+			{
+				first: service.getDraft(first),
+				second: service.getDraft(second),
+				unknown: service.getDraft(URI.parse('test:///unknown'))
+			},
+			{
+				first: { inputText: 'first draft', attachments: [] },
+				second: { inputText: 'second draft', attachments: [] },
+				unknown: undefined
+			}
+		);
 	});
 
 	test('stores view state independently by chat resource', () => {
@@ -4989,13 +5895,16 @@ suite('Sessions - Chat View', () => {
 
 		service.set(first, { scrollTop: 120, isAtBottom: false });
 		service.set(second, { scrollTop: 700, isAtBottom: true });
-		assert.deepStrictEqual({
-			first: service.get(first),
-			second: service.get(second),
-		}, {
-			first: { scrollTop: 120, isAtBottom: false },
-			second: { scrollTop: 700, isAtBottom: true },
-		});
+		assert.deepStrictEqual(
+			{
+				first: service.get(first),
+				second: service.get(second)
+			},
+			{
+				first: { scrollTop: 120, isAtBottom: false },
+				second: { scrollTop: 700, isAtBottom: true }
+			}
+		);
 	});
 
 	test('bounds stored view state', () => {
@@ -5004,20 +5913,27 @@ suite('Sessions - Chat View', () => {
 			service.set(URI.parse(`test:///${index}`), { scrollTop: index });
 		}
 
-		assert.deepStrictEqual({
-			evicted: service.get(URI.parse('test:///0')),
-			retained: service.get(URI.parse(`test:///${CHAT_WIDGET_VIEW_STATE_CACHE_LIMIT}`)),
-		}, {
-			evicted: undefined,
-			retained: { scrollTop: CHAT_WIDGET_VIEW_STATE_CACHE_LIMIT },
-		});
+		assert.deepStrictEqual(
+			{
+				evicted: service.get(URI.parse('test:///0')),
+				retained: service.get(URI.parse(`test:///${CHAT_WIDGET_VIEW_STATE_CACHE_LIMIT}`))
+			},
+			{
+				evicted: undefined,
+				retained: { scrollTop: CHAT_WIDGET_VIEW_STATE_CACHE_LIMIT }
+			}
+		);
 	});
 
 	test('focuses the composer while session preparation is in progress', () => {
 		let inputFocused = false;
 		const view: ChatView = Object.assign(Object.create(ChatView.prototype), {
 			_currentSessionObs: constObservable({ isNewSessionRequestInProgress: constObservable(true) }),
-			_widget: { focusInput: () => { inputFocused = true; } },
+			_widget: {
+				focusInput: () => {
+					inputFocused = true;
+				}
+			}
 		});
 		view.focus();
 		assert.strictEqual(inputFocused, true);
@@ -5029,93 +5945,122 @@ suite('Sessions - Chat View', () => {
 		const resource = URI.file('/context.txt');
 		const widget = {
 			isTranscriptProgressActive: true,
-			attachmentModel: { addFile: async (uri: URI) => { attached.push(uri); } },
+			attachmentModel: {
+				addFile: async (uri: URI) => {
+					attached.push(uri);
+				}
+			}
 		};
 		const view: ChatView = Object.assign(Object.create(ChatView.prototype), {
 			_widget: widget,
-			notificationService: { info: (message: string) => messages.push(message) },
+			notificationService: { info: (message: string) => messages.push(message) }
 		});
 		view.attach([resource]);
 		const duringPreparation = [...attached];
 		widget.isTranscriptProgressActive = false;
 		view.attach([resource]);
-		assert.deepStrictEqual({ duringPreparation, afterPreparation: attached, messages }, {
-			duringPreparation: [],
-			afterPreparation: [resource],
-			messages: ['Wait for session preparation to finish before adding attachments.'],
-		});
+		assert.deepStrictEqual(
+			{ duringPreparation, afterPreparation: attached, messages },
+			{
+				duringPreparation: [],
+				afterPreparation: [resource],
+				messages: ['Wait for session preparation to finish before adding attachments.']
+			}
+		);
 	});
 
 	test('allows transcript progress until a hidden bootstrap completes or visible content appears', () => {
-		assert.deepStrictEqual({
-			empty: shouldShowTranscriptPreparationProgress(0, 0, undefined),
-			hiddenPending: shouldShowTranscriptPreparationProgress(1, 0, true),
-			hiddenComplete: shouldShowTranscriptPreparationProgress(1, 0, false),
-			visiblePending: shouldShowTranscriptPreparationProgress(2, 1, true),
-		}, {
-			empty: true,
-			hiddenPending: true,
-			hiddenComplete: false,
-			visiblePending: false,
-		});
+		assert.deepStrictEqual(
+			{
+				empty: shouldShowTranscriptPreparationProgress(0, 0, undefined),
+				hiddenPending: shouldShowTranscriptPreparationProgress(1, 0, true),
+				hiddenComplete: shouldShowTranscriptPreparationProgress(1, 0, false),
+				visiblePending: shouldShowTranscriptPreparationProgress(2, 1, true)
+			},
+			{
+				empty: true,
+				hiddenPending: true,
+				hiddenComplete: false,
+				visiblePending: false
+			}
+		);
 	});
 
 	test('shows transcript preparation completion until visible content appears', () => {
-		assert.deepStrictEqual({
-			hiddenComplete: shouldShowTranscriptPreparationCompletion(1, 0, ResponseModelState.Complete, 'Session ready'),
-			hiddenPending: shouldShowTranscriptPreparationCompletion(1, 0, ResponseModelState.Pending, 'Session ready'),
-			hiddenFailed: shouldShowTranscriptPreparationCompletion(1, 0, ResponseModelState.Failed, 'Session ready'),
-			hiddenCancelled: shouldShowTranscriptPreparationCompletion(1, 0, ResponseModelState.Cancelled, 'Session ready'),
-			visibleRequest: shouldShowTranscriptPreparationCompletion(2, 1, ResponseModelState.Complete, 'Session ready'),
-			noReadyMessage: shouldShowTranscriptPreparationCompletion(1, 0, ResponseModelState.Complete, undefined),
-		}, {
-			hiddenComplete: true,
-			hiddenPending: false,
-			hiddenFailed: false,
-			hiddenCancelled: false,
-			visibleRequest: false,
-			noReadyMessage: false,
-		});
+		assert.deepStrictEqual(
+			{
+				hiddenComplete: shouldShowTranscriptPreparationCompletion(1, 0, ResponseModelState.Complete, 'Session ready'),
+				hiddenPending: shouldShowTranscriptPreparationCompletion(1, 0, ResponseModelState.Pending, 'Session ready'),
+				hiddenFailed: shouldShowTranscriptPreparationCompletion(1, 0, ResponseModelState.Failed, 'Session ready'),
+				hiddenCancelled: shouldShowTranscriptPreparationCompletion(1, 0, ResponseModelState.Cancelled, 'Session ready'),
+				visibleRequest: shouldShowTranscriptPreparationCompletion(2, 1, ResponseModelState.Complete, 'Session ready'),
+				noReadyMessage: shouldShowTranscriptPreparationCompletion(1, 0, ResponseModelState.Complete, undefined)
+			},
+			{
+				hiddenComplete: true,
+				hiddenPending: false,
+				hiddenFailed: false,
+				hiddenCancelled: false,
+				visibleRequest: false,
+				noReadyMessage: false
+			}
+		);
 	});
 
 	test('shows the session-list status message in the pre-request progress surface', () => {
-		assert.deepStrictEqual({
-			fallback: getTranscriptProgress(true, 'Working...'),
-			activity: getTranscriptProgress(true, 'Creating isolated worktree (42%)'),
-			noActivity: getTranscriptProgress(true, undefined),
-			visibleRequest: getTranscriptProgress(false, 'Creating isolated worktree (42%)'),
-		}, {
-			fallback: 'Working...',
-			activity: 'Creating isolated worktree (42%)',
-			noActivity: undefined,
-			visibleRequest: undefined,
-		});
+		assert.deepStrictEqual(
+			{
+				fallback: getTranscriptProgress(true, 'Working...'),
+				activity: getTranscriptProgress(true, 'Creating isolated worktree (42%)'),
+				noActivity: getTranscriptProgress(true, undefined),
+				visibleRequest: getTranscriptProgress(false, 'Creating isolated worktree (42%)')
+			},
+			{
+				fallback: 'Working...',
+				activity: 'Creating isolated worktree (42%)',
+				noActivity: undefined,
+				visibleRequest: undefined
+			}
+		);
 	});
 
 	test('shows live worktree creation phases for a hidden PR bootstrap before showing its ready message', () => {
 		const resource = URI.parse('test:///pull-request');
-		const response = disposables.add(new ChatResponseModel({
-			responseContent: [], session: createChatModel(resource), requestId: 'bootstrap', codeBlockInfos: undefined,
-		}));
-		const request = new class extends mock<IChatRequestModel>() {
+		const response = disposables.add(
+			new ChatResponseModel({
+				responseContent: [],
+				session: createChatModel(resource),
+				requestId: 'bootstrap',
+				codeBlockInfos: undefined
+			})
+		);
+		const request = new (class extends mock<IChatRequestModel>() {
 			override readonly isRequestHiddenFromTranscript = true;
 			override readonly isHiddenFromTranscript = true;
 			override readonly response = response;
 			override readonly variableData = {
-				variables: [{
-					kind: 'transcriptContext' as const, id: 'pr', name: 'PR #42', value: '{}', uri: URI.parse('https://github.com/owner/repo/pull/42'),
-					readyMessage: 'Session ready. Pull request #42 is checked out and attached.',
-				}]
+				variables: [
+					{
+						kind: 'transcriptContext' as const,
+						id: 'pr',
+						name: 'PR #42',
+						value: '{}',
+						uri: URI.parse('https://github.com/owner/repo/pull/42'),
+						readyMessage: 'Session ready. Pull request #42 is checked out and attached.'
+					}
+				]
 			};
-		}();
-		const model = new class extends mock<IChatModel>() {
+		})();
+		const model = new (class extends mock<IChatModel>() {
 			override readonly lastRequestObs = constObservable(request);
-			override getRequests() { return [request]; }
-		}();
-		const session = new class extends mock<ISession>() {
+			override getRequests() {
+				return [request];
+			}
+		})();
+		const session = new (class extends mock<ISession>() {
 			override readonly status = constObservable(SessionStatus.InProgress);
 			override readonly description = constObservable(undefined);
-		}();
+		})();
 		const container = dom.append(document.body, dom.$('.interactive-session'));
 		disposables.add(toDisposable(() => container.remove()));
 		const contextKeyService = disposables.add(new MockContextKeyService());
@@ -5128,7 +6073,7 @@ suite('Sessions - Chat View', () => {
 			transcriptProgressAction: observableValue('progressAction', undefined),
 			transcriptProgressActiveContext: ChatContextKeys.transcriptProgressActive.bindTo(contextKeyService),
 			_readOnly: false,
-			updateChatViewVisibility: () => { },
+			updateChatViewVisibility: () => {}
 		});
 		const renderedProgress = () => {
 			const progress = container.querySelector<HTMLElement>('.chat-transcript-progress')!;
@@ -5137,23 +6082,26 @@ suite('Sessions - Chat View', () => {
 				message: status.textContent?.replace(/\u00a0/g, ' '),
 				ariaLabel: status.getAttribute('aria-label'),
 				visible: !progress.hidden,
-				complete: !!progress.querySelector('.show-checkmarks'),
+				complete: !!progress.querySelector('.show-checkmarks')
 			};
 		};
-		const view: { _setupTranscriptPreparationProgress(model: IObservable<IChatModel | undefined>): void } = Object.assign(Object.create(ChatView.prototype), {
-			_store: disposables,
-			_transcriptDisposables: disposables.add(new DisposableStore()),
-			_currentChatResourceObs: constObservable(resource),
-			_currentSessionObs: constObservable(session),
-			_preparationModel: { value: undefined },
-			_widget: widget,
-		});
+		const view: { _setupTranscriptPreparationProgress(model: IObservable<IChatModel | undefined>): void } = Object.assign(
+			Object.create(ChatView.prototype),
+			{
+				_store: disposables,
+				_transcriptDisposables: disposables.add(new DisposableStore()),
+				_currentChatResourceObs: constObservable(resource),
+				_currentSessionObs: constObservable(session),
+				_preparationModel: { value: undefined },
+				_widget: widget
+			}
+		);
 		view._setupTranscriptPreparationProgress(constObservable(model));
 		const snapshots = [renderedProgress()];
 		for (const message of [
 			'Creating isolated worktree (fetching pull request)',
 			'Creating isolated worktree (checking out files, 42%)',
-			'Creating isolated worktree (copying additional files, 100%)',
+			'Creating isolated worktree (copying additional files, 100%)'
 		]) {
 			response.updateContent({ kind: 'progressMessage', id: 'agentHostActivity', content: new MarkdownString(message) });
 			snapshots.push(renderedProgress());
@@ -5163,36 +6111,63 @@ suite('Sessions - Chat View', () => {
 
 		assert.deepStrictEqual(snapshots, [
 			{ message: 'Working...', ariaLabel: 'Working...', visible: true, complete: false },
-			{ message: 'Creating isolated worktree (fetching pull request)', ariaLabel: 'Creating isolated worktree (fetching pull request)', visible: true, complete: false },
-			{ message: 'Creating isolated worktree (checking out files, 42%)', ariaLabel: 'Creating isolated worktree (checking out files, 42%)', visible: true, complete: false },
-			{ message: 'Creating isolated worktree (copying additional files, 100%)', ariaLabel: 'Creating isolated worktree (copying additional files, 100%)', visible: true, complete: false },
-			{ message: 'Session ready. Pull request #42 is checked out and attached.', ariaLabel: 'Session ready. Pull request #42 is checked out and attached.', visible: true, complete: true },
+			{
+				message: 'Creating isolated worktree (fetching pull request)',
+				ariaLabel: 'Creating isolated worktree (fetching pull request)',
+				visible: true,
+				complete: false
+			},
+			{
+				message: 'Creating isolated worktree (checking out files, 42%)',
+				ariaLabel: 'Creating isolated worktree (checking out files, 42%)',
+				visible: true,
+				complete: false
+			},
+			{
+				message: 'Creating isolated worktree (copying additional files, 100%)',
+				ariaLabel: 'Creating isolated worktree (copying additional files, 100%)',
+				visible: true,
+				complete: false
+			},
+			{
+				message: 'Session ready. Pull request #42 is checked out and attached.',
+				ariaLabel: 'Session ready. Pull request #42 is checked out and attached.',
+				visible: true,
+				complete: true
+			}
 		]);
 	});
 
 	test('shows draft activity with a log link and cancellation before a chat model is loaded', () => {
 		const preparing = observableValue('preparing', true);
 		const preparationProgress = observableValue<ISessionPreparationProgress | undefined>('progress', undefined);
-		const session = new class extends mock<ISession>() {
+		const session = new (class extends mock<ISession>() {
 			override readonly status = constObservable(SessionStatus.Untitled);
 			override readonly description = constObservable(new MarkdownString('Starting Dev Container'));
 			override readonly isNewSessionRequestInProgress = preparing;
 			override readonly preparationProgress = preparationProgress;
-		}();
+		})();
 		const calls: Parameters<ChatWidget['setTranscriptProgress']>[] = [];
-		const view: { _setupTranscriptPreparationProgress(model: IObservable<IChatModel | undefined>): void } = Object.assign(Object.create(ChatView.prototype), {
-			_store: disposables,
-			_transcriptDisposables: disposables.add(new DisposableStore()),
-			_currentChatResourceObs: constObservable(URI.parse('test:///draft')),
-			_currentSessionObs: constObservable(session),
-			_preparationModel: { value: undefined },
-			_widget: { setTranscriptProgress: (...args: Parameters<ChatWidget['setTranscriptProgress']>) => calls.push(args) },
-		});
+		const view: { _setupTranscriptPreparationProgress(model: IObservable<IChatModel | undefined>): void } = Object.assign(
+			Object.create(ChatView.prototype),
+			{
+				_store: disposables,
+				_transcriptDisposables: disposables.add(new DisposableStore()),
+				_currentChatResourceObs: constObservable(URI.parse('test:///draft')),
+				_currentSessionObs: constObservable(session),
+				_preparationModel: { value: undefined },
+				_widget: { setTranscriptProgress: (...args: Parameters<ChatWidget['setTranscriptProgress']>) => calls.push(args) }
+			}
+		);
 		view._setupTranscriptPreparationProgress(constObservable(undefined));
 		let canceled = false;
 		let logOpened = false;
-		const cancel = () => { canceled = true; };
-		const showLog = () => { logOpened = true; };
+		const cancel = () => {
+			canceled = true;
+		};
+		const showLog = () => {
+			logOpened = true;
+		};
 		preparationProgress.set({ message: 'Starting Dev Container', showLog, cancel }, undefined);
 		calls.at(-1)?.[2]?.detail?.run();
 		calls.at(-1)?.[2]?.onCancel?.();
@@ -5200,31 +6175,40 @@ suite('Sessions - Chat View', () => {
 			preparationProgress.set(undefined, tx);
 			preparing.set(false, tx);
 		});
-		assert.deepStrictEqual({ calls, canceled, logOpened }, {
-			calls: [
-				['Starting Dev Container', 'Starting Dev Container', undefined],
-				['Starting Dev Container', 'Starting Dev Container', { detail: { label: 'Show Log', run: showLog }, onCancel: cancel, inTranscript: false }],
-				[undefined, undefined, undefined],
-			],
-			canceled: true,
-			logOpened: true,
-		});
+		assert.deepStrictEqual(
+			{ calls, canceled, logOpened },
+			{
+				calls: [
+					['Starting Dev Container', 'Starting Dev Container', undefined],
+					[
+						'Starting Dev Container',
+						'Starting Dev Container',
+						{ detail: { label: 'Show Log', run: showLog }, onCancel: cancel, inTranscript: false }
+					],
+					[undefined, undefined, undefined]
+				],
+				canceled: true,
+				logOpened: true
+			}
+		);
 	});
 
 	test('stops transcript updates before disposing view dependencies', () => {
 		const viewStore = disposables.add(new DisposableStore());
-		const preparationProgress = observableValue<ISessionPreparationProgress | undefined>('progress', { message: 'Preparing session', cancel: () => { } });
-		const session = new class extends mock<ISession>() {
+		const preparationProgress = observableValue<ISessionPreparationProgress | undefined>('progress', { message: 'Preparing session', cancel: () => {} });
+		const session = new (class extends mock<ISession>() {
 			override readonly status = constObservable(SessionStatus.Untitled);
 			override readonly description = constObservable(undefined);
 			override readonly preparationProgress = preparationProgress;
 			override readonly isNewSessionRequestInProgress = preparationProgress.map(progress => !!progress);
-		}();
+		})();
 		const calls: (string | undefined)[] = [];
-		viewStore.add(toDisposable(() => {
-			calls.push('dispose dependencies');
-			preparationProgress.set(undefined, undefined);
-		}));
+		viewStore.add(
+			toDisposable(() => {
+				calls.push('dispose dependencies');
+				preparationProgress.set(undefined, undefined);
+			})
+		);
 		const view: {
 			_setupTranscriptPreparationProgress(model: IObservable<IChatModel | undefined>): void;
 			dispose(): void;
@@ -5235,13 +6219,13 @@ suite('Sessions - Chat View', () => {
 			_currentSessionObs: constObservable(session),
 			_preparationModel: { value: undefined },
 			_loadCts: viewStore.add(new MutableDisposable<CancellationTokenSource>()),
-			_saveCurrentViewState: () => { },
-			_widget: { setTranscriptProgress: (message: string | undefined) => calls.push(message) },
+			_saveCurrentViewState: () => {},
+			_widget: { setTranscriptProgress: (message: string | undefined) => calls.push(message) }
 		});
 		view._setupTranscriptPreparationProgress(constObservable(undefined));
 
 		view.dispose();
-		preparationProgress.set({ message: 'Late progress', cancel: () => { } }, undefined);
+		preparationProgress.set({ message: 'Late progress', cancel: () => {} }, undefined);
 
 		assert.deepStrictEqual(calls, ['Preparing session', 'dispose dependencies']);
 	});
@@ -5279,15 +6263,15 @@ suite('Sessions - Chat View', () => {
 					const request = new DeferredPromise<IChatModelReference | undefined>();
 					requests.push(request);
 					return request.p;
-				},
+				}
 			},
 			logService: new NullLogService(),
-			viewStateService: { get: () => undefined, set: () => { } },
-			_saveCurrentViewState: () => { },
-			_updateWidgetLockState: () => { },
-			_layoutChatWidget: () => { },
+			viewStateService: { get: () => undefined, set: () => {} },
+			_saveCurrentViewState: () => {},
+			_updateWidgetLockState: () => {},
+			_layoutChatWidget: () => {},
 			_selectionSideChatController: {
-				setChat: (resource: URI | undefined, isReadOnly: IObservable<boolean>) => selectionBindings.push({ resource, readOnly: isReadOnly.get() }),
+				setChat: (resource: URI | undefined, isReadOnly: IObservable<boolean>) => selectionBindings.push({ resource, readOnly: isReadOnly.get() })
 			},
 			showProgressWhile: (_promise: Promise<void>, delay?: number) => progressDelays.push(delay),
 			_widget: {
@@ -5296,15 +6280,15 @@ suite('Sessions - Chat View', () => {
 				clear: () => Promise.resolve(),
 				viewModel: undefined,
 				setLoading: (isLoading: boolean) => loadingStates.push(isLoading),
-				setModel: (model: IChatModel | undefined) => boundModels.push(model?.sessionResource.path),
-			},
+				setModel: (model: IChatModel | undefined) => boundModels.push(model?.sessionResource.path)
+			}
 		});
 		const open = (resource: URI) => {
 			Object.assign(view, { _currentChatResource: resource });
 			view._loadChat(resource, undefined);
 		};
 		const attach = async (index: number, resource: URI) => {
-			await requests[index].complete({ object: createChatModel(resource), dispose: () => { } });
+			await requests[index].complete({ object: createChatModel(resource), dispose: () => {} });
 			await timeout(0);
 		};
 		const reload = () => {
@@ -5330,11 +6314,14 @@ suite('Sessions - Chat View', () => {
 		await requests[0].complete(undefined);
 		await timeout(0);
 		await attach(1, second);
-		assert.deepStrictEqual({ progressDelays, loadingStates, boundModels }, {
-			progressDelays: [100, 100],
-			loadingStates: [true, true, false],
-			boundModels: ['/second'],
-		});
+		assert.deepStrictEqual(
+			{ progressDelays, loadingStates, boundModels },
+			{
+				progressDelays: [100, 100],
+				loadingStates: [true, true, false],
+				boundModels: ['/second']
+			}
+		);
 	});
 
 	test('shows loading progress across a provider reload until the reloaded model attaches', async () => {
@@ -5346,12 +6333,15 @@ suite('Sessions - Chat View', () => {
 		release(resource);
 		await timeout(0);
 		await attach(1, resource);
-		assert.deepStrictEqual({ progressDelays, loadingStates, boundModels, selectionBindings }, {
-			progressDelays: [100, 100, 100],
-			loadingStates: [true, false, true, true, false],
-			boundModels: ['/session', undefined, '/session'],
-			selectionBindings: [{ resource: undefined, readOnly: true }],
-		});
+		assert.deepStrictEqual(
+			{ progressDelays, loadingStates, boundModels, selectionBindings },
+			{
+				progressDelays: [100, 100, 100],
+				loadingStates: [true, false, true, true, false],
+				boundModels: ['/session', undefined, '/session'],
+				selectionBindings: [{ resource: undefined, readOnly: true }]
+			}
+		);
 	});
 
 	test('does not bind a model or end loading when disposed mid-load', async () => {
@@ -5366,17 +6356,22 @@ suite('Sessions - Chat View', () => {
 	test('renders preparation as a view-owned request with attachments and one updating progress message', () => {
 		const instantiationService = disposables.add(new TestInstantiationService());
 		instantiationService.stub(ILogService, new NullLogService());
-		instantiationService.stub(IChatAgentService, new class extends mock<IChatAgentService>() {
-			override getDefaultAgent() { return undefined; }
-		}());
-		const preparationProgress = observableValue<ISessionPreparationProgress | undefined>('progress', { message: 'Preparing worktree', cancel: () => { } });
-		const session = new class extends mock<ISession>() {
+		instantiationService.stub(
+			IChatAgentService,
+			new (class extends mock<IChatAgentService>() {
+				override getDefaultAgent() {
+					return undefined;
+				}
+			})()
+		);
+		const preparationProgress = observableValue<ISessionPreparationProgress | undefined>('progress', { message: 'Preparing worktree', cancel: () => {} });
+		const session = new (class extends mock<ISession>() {
 			override readonly modelId = constObservable(undefined);
 			override readonly status = constObservable(SessionStatus.Untitled);
 			override readonly description = constObservable(undefined);
 			override readonly isNewSessionRequestInProgress = constObservable(true);
 			override readonly preparationProgress = preparationProgress;
-		}();
+		})();
 		const chatModel = observableValue<IChatModel | undefined>('model', undefined);
 		const preparationModel = disposables.add(new MutableDisposable<ChatModel>());
 		const progressCalls: Parameters<ChatWidget['setTranscriptProgress']>[] = [];
@@ -5394,54 +6389,71 @@ suite('Sessions - Chat View', () => {
 			_currentSessionObs: constObservable(session),
 			_widget: {
 				setModel: (model: IChatModel) => chatModel.set(model, undefined),
-				setTranscriptProgress: (...args: Parameters<ChatWidget['setTranscriptProgress']>) => progressCalls.push(args),
-			},
+				setTranscriptProgress: (...args: Parameters<ChatWidget['setTranscriptProgress']>) => progressCalls.push(args)
+			}
 		});
 		view._setupTranscriptPreparationProgress(chatModel);
 		const attachment = { kind: 'file' as const, id: 'readme', name: 'README.md', value: URI.file('/workspace/README.md') };
-		view._showPreparationInput({ query: 'Review this file\nand explain it.', attachedContext: [attachment] }, session, upcastPartial<IChat>({ modelId: constObservable(undefined) }));
+		view._showPreparationInput(
+			{ query: 'Review this file\nand explain it.', attachedContext: [attachment] },
+			session,
+			upcastPartial<IChat>({ modelId: constObservable(undefined) })
+		);
 		const model = preparationModel.value!;
 		const request = model.getRequests()[0];
-		preparationProgress.set({ message: 'Starting Dev Container', cancel: () => { } }, undefined);
-		preparationProgress.set({ message: 'Initializing Agent Host session', cancel: () => { } }, undefined);
+		preparationProgress.set({ message: 'Starting Dev Container', cancel: () => {} }, undefined);
+		preparationProgress.set({ message: 'Initializing Agent Host session', cancel: () => {} }, undefined);
 		view._saveCurrentViewState();
-		assert.deepStrictEqual({
-			sameModel: chatModel.get() === model,
-			requests: model.getRequests().length,
-			text: request.message.text,
-			attachments: request.variableData.variables,
-			progress: request.response?.response.value.map(part => part.kind === 'progressMessage' ? part.content.value : part.kind),
-			keepAlive: model.willKeepAlive,
-			readOnly: model.isReadOnly.get(),
-			inTranscript: progressCalls.at(-1)?.[2]?.inTranscript,
-		}, {
-			sameModel: true,
-			requests: 1,
-			text: 'Review this file\nand explain it.',
-			attachments: [attachment],
-			progress: ['Initializing&nbsp;Agent&nbsp;Host&nbsp;session'],
-			keepAlive: false,
-			readOnly: true,
-			inTranscript: true,
-		});
+		assert.deepStrictEqual(
+			{
+				sameModel: chatModel.get() === model,
+				requests: model.getRequests().length,
+				text: request.message.text,
+				attachments: request.variableData.variables,
+				progress: request.response?.response.value.map(part => (part.kind === 'progressMessage' ? part.content.value : part.kind)),
+				keepAlive: model.willKeepAlive,
+				readOnly: model.isReadOnly.get(),
+				inTranscript: progressCalls.at(-1)?.[2]?.inTranscript
+			},
+			{
+				sameModel: true,
+				requests: 1,
+				text: 'Review this file\nand explain it.',
+				attachments: [attachment],
+				progress: ['Initializing&nbsp;Agent&nbsp;Host&nbsp;session'],
+				keepAlive: false,
+				readOnly: true,
+				inTranscript: true
+			}
+		);
 	});
 
 	for (const modelTarget of ['copilot-cloud-sandbox', 'agent-host-test']) {
 		test(`preserves the selected ${modelTarget} model in the preparation picker`, () => {
 			const instantiationService = disposables.add(new TestInstantiationService());
 			instantiationService.stub(ILogService, new NullLogService());
-			instantiationService.stub(IChatAgentService, new class extends mock<IChatAgentService>() {
-				override getDefaultAgent() { return undefined; }
-			}());
+			instantiationService.stub(
+				IChatAgentService,
+				new (class extends mock<IChatAgentService>() {
+					override getDefaultAgent() {
+						return undefined;
+					}
+				})()
+			);
 			const createModel = (id: string, targetChatSessionType?: string): ILanguageModelChatMetadataAndIdentifier => ({
 				identifier: `${targetChatSessionType ?? 'local'}:${id}`,
 				metadata: {
 					extension: new ExtensionIdentifier('test.agent'),
-					id, name: id, vendor: 'test', version: '1', family: id,
-					maxInputTokens: 1000, maxOutputTokens: 1000,
+					id,
+					name: id,
+					vendor: 'test',
+					version: '1',
+					family: id,
+					maxInputTokens: 1000,
+					maxOutputTokens: 1000,
 					isDefaultForLocation: { [ChatAgentLocation.Chat]: id === 'default' },
-					targetChatSessionType,
-				},
+					targetChatSessionType
+				}
 			});
 			const localDefault = createModel('default');
 			const cloudDefault = createModel('default', modelTarget);
@@ -5449,101 +6461,134 @@ suite('Sessions - Chat View', () => {
 			const models = [localDefault, cloudDefault, selectedModel];
 			const resource = URI.parse('copilot-cloud-agent:/untitled-draft');
 			const session = upcastPartial<ISession>({
-				resource, sessionId: 'draft', providerId: 'cloud',
-				modelId: constObservable(selectedModel.identifier),
+				resource,
+				sessionId: 'draft',
+				providerId: 'cloud',
+				modelId: constObservable(selectedModel.identifier)
 			});
 			const provider = upcastPartial<ISessionsProvider>({
 				getModelsSnapshot: (sessionId, desiredModelId) => {
 					assert.deepStrictEqual({ sessionId, desiredModelId }, { sessionId: 'draft', desiredModelId: selectedModel.identifier });
 					return { models: [cloudDefault, selectedModel], modelTarget, desiredModelResolution: { kind: 'available', model: selectedModel } };
-				},
+				}
 			});
 			const preparationModel = disposables.add(new MutableDisposable<ChatModel>());
-			const controller = disposables.add(new ChatInputModelSelectionController({
-				getCurrentSessionType: () => getChatSessionType(preparationModel.value!.sessionResource),
-				isEmpty: () => preparationModel.value!.getRequests().length === 0,
-				getModels: sessionType => filterModelsForSession(models, sessionType, ChatModeKind.Ask, ChatAgentLocation.Chat),
-				getAllModels: () => models,
-				getConfiguredModelValue: () => 'default',
-				isModelSupportedHere: () => true,
-				getDeclaredDefaultModel: pool => pool.find(model => model.metadata.id === 'default'),
-				subscribeToModelChanges: VSCodeEvent.None,
-				getBoundConversationKey: () => preparationModel.value!.sessionResource.toString(),
-				getIntentHolder: () => preparationModel.value!.inputModel,
-				applyModel: () => { },
-			}));
-			const view: { _showPreparationInput(input: Pick<ISendRequestOptions, 'query' | 'attachedContext'>, session: ISession, chat: IChat): void } = Object.assign(Object.create(ChatView.prototype), {
-				instantiationService,
-				sessionsProvidersService: { getProvider: () => provider },
-				_preparationModel: preparationModel,
-				_widget: {
-					setModel: (model: IChatModel) => {
-						controller.beginConversationSwitch();
-						controller.initialize(undefined);
-						const selected = model.inputModel.state.get()?.selectedModel;
-						if (selected) {
-							controller.syncFromConversationState(selected, undefined, getChatSessionType(model.sessionResource), model.sessionResource.toString());
+			const controller = disposables.add(
+				new ChatInputModelSelectionController({
+					getCurrentSessionType: () => getChatSessionType(preparationModel.value!.sessionResource),
+					isEmpty: () => preparationModel.value!.getRequests().length === 0,
+					getModels: sessionType => filterModelsForSession(models, sessionType, ChatModeKind.Ask, ChatAgentLocation.Chat),
+					getAllModels: () => models,
+					getConfiguredModelValue: () => 'default',
+					isModelSupportedHere: () => true,
+					getDeclaredDefaultModel: pool => pool.find(model => model.metadata.id === 'default'),
+					subscribeToModelChanges: VSCodeEvent.None,
+					getBoundConversationKey: () => preparationModel.value!.sessionResource.toString(),
+					getIntentHolder: () => preparationModel.value!.inputModel,
+					applyModel: () => {}
+				})
+			);
+			const view: { _showPreparationInput(input: Pick<ISendRequestOptions, 'query' | 'attachedContext'>, session: ISession, chat: IChat): void } =
+				Object.assign(Object.create(ChatView.prototype), {
+					instantiationService,
+					sessionsProvidersService: { getProvider: () => provider },
+					_preparationModel: preparationModel,
+					_widget: {
+						setModel: (model: IChatModel) => {
+							controller.beginConversationSwitch();
+							controller.initialize(undefined);
+							const selected = model.inputModel.state.get()?.selectedModel;
+							if (selected) {
+								controller.syncFromConversationState(
+									selected,
+									undefined,
+									getChatSessionType(model.sessionResource),
+									model.sessionResource.toString()
+								);
+							}
 						}
-					},
-				},
-			});
+					}
+				});
 
 			// The preparation shows the model of the chat being prepared.
 			view._showPreparationInput({ query: 'Hi' }, session, upcastPartial<IChat>({ modelId: session.modelId }));
 			const beforeRefresh = controller.currentModel.get()?.identifier;
-			controller.reconcileModelListChange(filterModelsForSession(models, getChatSessionType(preparationModel.value!.sessionResource), ChatModeKind.Ask, ChatAgentLocation.Chat));
-			assert.deepStrictEqual({
-				modelTarget: getChatSessionType(preparationModel.value!.sessionResource),
-				separateResource: preparationModel.value!.sessionResource.toString() !== resource.toString(),
-				beforeRefresh,
-				afterRefresh: controller.currentModel.get()?.identifier,
-				draftModel: session.modelId.get(),
-			}, {
-				modelTarget, separateResource: true,
-				beforeRefresh: selectedModel.identifier,
-				afterRefresh: selectedModel.identifier,
-				draftModel: selectedModel.identifier,
-			});
+			controller.reconcileModelListChange(
+				filterModelsForSession(models, getChatSessionType(preparationModel.value!.sessionResource), ChatModeKind.Ask, ChatAgentLocation.Chat)
+			);
+			assert.deepStrictEqual(
+				{
+					modelTarget: getChatSessionType(preparationModel.value!.sessionResource),
+					separateResource: preparationModel.value!.sessionResource.toString() !== resource.toString(),
+					beforeRefresh,
+					afterRefresh: controller.currentModel.get()?.identifier,
+					draftModel: session.modelId.get()
+				},
+				{
+					modelTarget,
+					separateResource: true,
+					beforeRefresh: selectedModel.identifier,
+					afterRefresh: selectedModel.identifier,
+					draftModel: selectedModel.identifier
+				}
+			);
 		});
 	}
 
 	test('does not show chat tips while the initial request is active', () => {
-		assert.deepStrictEqual({
-			unbound: shouldShowSessionChatTip(undefined),
-			untitled: shouldShowSessionChatTip(SessionStatus.Untitled),
-			inProgress: shouldShowSessionChatTip(SessionStatus.InProgress),
-			needsInput: shouldShowSessionChatTip(SessionStatus.NeedsInput),
-			completed: shouldShowSessionChatTip(SessionStatus.Completed),
-		}, {
-			unbound: true,
-			untitled: true,
-			inProgress: false,
-			needsInput: false,
-			completed: true,
-		});
+		assert.deepStrictEqual(
+			{
+				unbound: shouldShowSessionChatTip(undefined),
+				untitled: shouldShowSessionChatTip(SessionStatus.Untitled),
+				inProgress: shouldShowSessionChatTip(SessionStatus.InProgress),
+				needsInput: shouldShowSessionChatTip(SessionStatus.NeedsInput),
+				completed: shouldShowSessionChatTip(SessionStatus.Completed)
+			},
+			{
+				unbound: true,
+				untitled: true,
+				inProgress: false,
+				needsInput: false,
+				completed: true
+			}
+		);
 	});
 
 	test('recognizes an unmodified Shift+Tab as the chat-pills focus shortcut', () => {
 		const base = { keyCode: KeyCode.Tab, shiftKey: true, ctrlKey: false, metaKey: false, altKey: false };
-		assert.deepStrictEqual({
-			shiftTab: isFocusChatPillsKeyDown(base),
-			plainTab: isFocusChatPillsKeyDown({ ...base, shiftKey: false }),
-			ctrlShiftTab: isFocusChatPillsKeyDown({ ...base, ctrlKey: true }),
-			metaShiftTab: isFocusChatPillsKeyDown({ ...base, metaKey: true }),
-			altShiftTab: isFocusChatPillsKeyDown({ ...base, altKey: true }),
-			otherKey: isFocusChatPillsKeyDown({ ...base, keyCode: KeyCode.Escape }),
-		}, {
-			shiftTab: true,
-			plainTab: false,
-			ctrlShiftTab: false,
-			metaShiftTab: false,
-			altShiftTab: false,
-			otherKey: false,
-		});
+		assert.deepStrictEqual(
+			{
+				shiftTab: isFocusChatPillsKeyDown(base),
+				plainTab: isFocusChatPillsKeyDown({ ...base, shiftKey: false }),
+				ctrlShiftTab: isFocusChatPillsKeyDown({ ...base, ctrlKey: true }),
+				metaShiftTab: isFocusChatPillsKeyDown({ ...base, metaKey: true }),
+				altShiftTab: isFocusChatPillsKeyDown({ ...base, altKey: true }),
+				otherKey: isFocusChatPillsKeyDown({ ...base, keyCode: KeyCode.Escape })
+			},
+			{
+				shiftTab: true,
+				plainTab: false,
+				ctrlShiftTab: false,
+				metaShiftTab: false,
+				altShiftTab: false,
+				otherKey: false
+			}
+		);
 	});
 
 	test('only cancels the chat input keydown when the pills accept focus', () => {
-		const handleKeyDown = (event: { keyCode: KeyCode; shiftKey: boolean; ctrlKey: boolean; metaKey: boolean; altKey: boolean; preventDefault(): void; stopPropagation(): void }, focusFirst: () => boolean) => {
+		const handleKeyDown = (
+			event: {
+				keyCode: KeyCode;
+				shiftKey: boolean;
+				ctrlKey: boolean;
+				metaKey: boolean;
+				altKey: boolean;
+				preventDefault(): void;
+				stopPropagation(): void;
+			},
+			focusFirst: () => boolean
+		) => {
 			if (isFocusChatPillsKeyDown(event) && focusFirst()) {
 				event.preventDefault();
 				event.stopPropagation();
@@ -5552,21 +6597,32 @@ suite('Sessions - Chat View', () => {
 		const fire = (shiftKey: boolean, focusFirstResult: boolean) => {
 			const calls: string[] = [];
 			handleKeyDown(
-				{ keyCode: KeyCode.Tab, shiftKey, ctrlKey: false, metaKey: false, altKey: false, preventDefault: () => calls.push('preventDefault'), stopPropagation: () => calls.push('stopPropagation') },
-				() => focusFirstResult,
+				{
+					keyCode: KeyCode.Tab,
+					shiftKey,
+					ctrlKey: false,
+					metaKey: false,
+					altKey: false,
+					preventDefault: () => calls.push('preventDefault'),
+					stopPropagation: () => calls.push('stopPropagation')
+				},
+				() => focusFirstResult
 			);
 			return calls;
 		};
 
-		assert.deepStrictEqual({
-			matchingAndFocused: fire(true, true),
-			matchingButNoPills: fire(true, false),
-			nonMatching: fire(false, true),
-		}, {
-			matchingAndFocused: ['preventDefault', 'stopPropagation'],
-			matchingButNoPills: [],
-			nonMatching: [],
-		});
+		assert.deepStrictEqual(
+			{
+				matchingAndFocused: fire(true, true),
+				matchingButNoPills: fire(true, false),
+				nonMatching: fire(false, true)
+			},
+			{
+				matchingAndFocused: ['preventDefault', 'stopPropagation'],
+				matchingButNoPills: [],
+				nonMatching: []
+			}
+		);
 	});
 
 	test('finds transcript context in hidden request attachments', () => {
@@ -5575,39 +6631,47 @@ suite('Sessions - Chat View', () => {
 			id: 'pr',
 			name: 'PR',
 			value: '{}',
-			uri: URI.parse('https://github.com/owner/repo/pull/42'),
+			uri: URI.parse('https://github.com/owner/repo/pull/42')
 		};
 
-		assert.strictEqual(findTranscriptContextEntry([{
-			variableData: { variables: [] },
-			attachedContext: [attachment],
-		}]), attachment);
+		assert.strictEqual(
+			findTranscriptContextEntry([
+				{
+					variableData: { variables: [] },
+					attachedContext: [attachment]
+				}
+			]),
+			attachment
+		);
 
 		const bootstrap = {
 			isRequestHiddenFromTranscript: true,
 			variableData: { variables: [] },
-			attachedContext: [attachment],
+			attachedContext: [attachment]
 		};
 		const requestOnlyHiddenNotice = {
 			isRequestHiddenFromTranscript: true,
-			variableData: { variables: [] },
+			variableData: { variables: [] }
 		};
 		const visibleRequest = {
 			isRequestHiddenFromTranscript: false,
-			variableData: { variables: [] },
+			variableData: { variables: [] }
 		};
-		assert.deepStrictEqual({
-			afterNotice: findInitialTranscriptContextEntry([bootstrap, requestOnlyHiddenNotice]),
-			afterVisibleRequest: findInitialTranscriptContextEntry([bootstrap, visibleRequest]),
-		}, {
-			afterNotice: attachment,
-			afterVisibleRequest: undefined,
-		});
+		assert.deepStrictEqual(
+			{
+				afterNotice: findInitialTranscriptContextEntry([bootstrap, requestOnlyHiddenNotice]),
+				afterVisibleRequest: findInitialTranscriptContextEntry([bootstrap, visibleRequest])
+			},
+			{
+				afterNotice: attachment,
+				afterVisibleRequest: undefined
+			}
+		);
 	});
 
 	test('the sub-session tip yields the space to a notification and comes back', () => {
 		const store = disposables.add(new DisposableStore());
-		const noticeHost = store.add(new ChatInputNoticeHost(() => { }));
+		const noticeHost = store.add(new ChatInputNoticeHost(() => {}));
 		const container = dom.$('div');
 		store.add(toDisposable(() => container.remove()));
 
@@ -5615,9 +6679,9 @@ suite('Sessions - Chat View', () => {
 		// input's notice host and host slot, and somewhere to keep its listeners.
 		const widget = Object.create(NewChatInSessionWidget.prototype) as ISubSessionTipRenderer;
 		Object.assign(widget, {
-			storageService: { getBoolean: () => false, store: () => { } },
-			_newChatInput: { noticeHost, focus: () => { }, hostNoticeContainerElement: container },
-			_tipDisposable: store.add(new MutableDisposable()),
+			storageService: { getBoolean: () => false, store: () => {} },
+			_newChatInput: { noticeHost, focus: () => {}, hostNoticeContainerElement: container },
+			_tipDisposable: store.add(new MutableDisposable())
 		});
 		widget._renderSubSessionTip();
 
@@ -5625,13 +6689,13 @@ suite('Sessions - Chat View', () => {
 		const showing = () => isChatInputStackSlotShowing(container);
 		const shownInitially = showing();
 		// A notification owns the space outright, so the banner must not stack with it.
-		noticeHost.setOccupied(ChatInputNoticeLane.Notification, true, { hasFocus: () => false, focus: () => { } });
+		noticeHost.setOccupied(ChatInputNoticeLane.Notification, true, { hasFocus: () => false, focus: () => {} });
 		const shownUnderNotification = showing();
 		noticeHost.setOccupied(ChatInputNoticeLane.Notification, false);
 
 		assert.deepStrictEqual(
 			{ shownInitially, shownUnderNotification, shownAfter: showing() },
-			{ shownInitially: true, shownUnderNotification: false, shownAfter: true });
+			{ shownInitially: true, shownUnderNotification: false, shownAfter: true }
+		);
 	});
-
 });

@@ -39,7 +39,10 @@ import { AgentWorkbenchLayout } from '../../../../../workbench/services/sessions
 import { ISessionsProvidersService } from '../../../../../workbench/contrib/sessions/browser/sessionsProvidersService.js';
 import { ISessionsService } from '../../../../../workbench/contrib/sessions/browser/sessionsService.js';
 import { AGENTS_FLOATING_PANEL_GAP } from '../../../../../workbench/contrib/sessions/common/layoutConstants.js';
-import { ISessionActivityBarActivityService, SessionActivityBarActivityService } from '../../../../../workbench/contrib/sessions/common/sessionActivityBarActivityService.js';
+import {
+	ISessionActivityBarActivityService,
+	SessionActivityBarActivityService
+} from '../../../../../workbench/contrib/sessions/common/sessionActivityBarActivityService.js';
 import { SESSION_ACTIVITY_BAR_SETTING } from '../../../../../workbench/contrib/sessions/common/sessionConfig.js';
 import { IChat, ISession, ISessionWorkspace, SessionStatus } from '../../../../../workbench/services/sessions/common/session.js';
 import { ISessionsManagementService } from '../../../../../workbench/contrib/sessions/common/sessionsManagement.js';
@@ -47,11 +50,29 @@ import { ITestSessionWithChat, stubSessionHosts, testGridPanes } from '../../../
 import { IEditorGroupsService } from '../../../../../workbench/services/editor/common/editorGroupsService.js';
 import { IHostService } from '../../../../../workbench/services/host/browser/host.js';
 import { IWorkbenchLayoutService, LayoutSettings, ModernUIDensity } from '../../../../../workbench/services/layout/browser/layoutService.js';
-import { ComponentFixtureContext, createEditorServices, defineComponentFixture, defineThemedFixtureGroup, registerWorkbenchServices } from '../../../../../workbench/test/browser/componentFixtures/fixtureUtils.js';
+import {
+	ComponentFixtureContext,
+	createEditorServices,
+	defineComponentFixture,
+	defineThemedFixtureGroup,
+	registerWorkbenchServices
+} from '../../../../../workbench/test/browser/componentFixtures/fixtureUtils.js';
 import { AgentsWindowMenus } from '../../../../browser/agentsWindowMenus.js';
 import { IAgentWorkbenchLayoutService } from '../../../../browser/workbench.js';
 import { AuxiliaryTitlebarPart, TitlebarPart } from '../../../../browser/parts/titlebarPart.js';
-import { FixtureContextViewService, FixtureKeybindingService, FixtureMenuService, fixtureBrowser, fixtureCanvas, fixtureChanges, fixtureFiles, fixtureTerminal, fixtureTogglePanel, fixtureToggleSidePanel, IFixtureEntry } from '../../../../test/browser/addTabFixtureUtils.js';
+import {
+	FixtureContextViewService,
+	FixtureKeybindingService,
+	FixtureMenuService,
+	fixtureBrowser,
+	fixtureCanvas,
+	fixtureChanges,
+	fixtureFiles,
+	fixtureTerminal,
+	fixtureTogglePanel,
+	fixtureToggleSidePanel,
+	IFixtureEntry
+} from '../../../../test/browser/addTabFixtureUtils.js';
 import { BlockedSessionsCIFixModel } from '../../../sessions/browser/blockedSessionsCIFixModel.js';
 import { BlockedSessionsIndicatorModel } from '../../../sessions/browser/blockedSessionsIndicatorModel.js';
 import { SessionActionFeedback } from '../../../sessions/browser/sessionActionFeedback.js';
@@ -97,28 +118,37 @@ function titleBarFixture(options: IFixtureOptions, additionalThemes?: typeof hig
 	return defineComponentFixture({ additionalThemes, render: context => renderChatWindow(context, options) });
 }
 
-export default defineThemedFixtureGroup({ path: 'sessions/chatWindow/titleBar/' }, {
-	SideBySide: titleBarFixture({ mode: ChatWindowLayoutMode.SideBySide, density: ModernUIDensity.Default }, highContrastThemes),
-	ChatOnly: titleBarFixture({ mode: ChatWindowLayoutMode.ChatOnly, density: ModernUIDensity.Default }),
-	Stacked: titleBarFixture({ mode: ChatWindowLayoutMode.Stacked, density: ModernUIDensity.Default }),
-	EditorOnly: titleBarFixture({ mode: ChatWindowLayoutMode.EditorOnly, density: ModernUIDensity.Default }),
-	SideBySideCompact: titleBarFixture({ mode: ChatWindowLayoutMode.SideBySide, density: ModernUIDensity.Compact }, highContrastThemes),
-	ChatOnlyCompact: titleBarFixture({ mode: ChatWindowLayoutMode.ChatOnly, density: ModernUIDensity.Compact }),
-	StackedCompact: titleBarFixture({ mode: ChatWindowLayoutMode.Stacked, density: ModernUIDensity.Compact }),
-	EditorOnlyCompact: titleBarFixture({ mode: ChatWindowLayoutMode.EditorOnly, density: ModernUIDensity.Compact }),
-	// The Session Activity Bar at the normal size: its column is wider, the title bar spans the window as at any size.
-	SideBySideNormalSize: titleBarFixture({ mode: ChatWindowLayoutMode.SideBySide, density: ModernUIDensity.Default, size: MenuActivityBarSize.Normal }),
-	StackedCompactNormalSize: titleBarFixture({ mode: ChatWindowLayoutMode.Stacked, density: ModernUIDensity.Compact, size: MenuActivityBarSize.Normal }),
-	// Two chats in the chat part: its group frames its tabs and the chat as the main part's group frames its own, and its
-	// active tab flows into the chat, which shows no session header of its own.
-	SideBySideTwoChats: titleBarFixture({ mode: ChatWindowLayoutMode.SideBySide, density: ModernUIDensity.Default, chats: 2 }, highContrastThemes),
-	SideBySideTwoChatsCompact: titleBarFixture({ mode: ChatWindowLayoutMode.SideBySide, density: ModernUIDensity.Compact, chats: 2 }, highContrastThemes),
-	SideBySideSingleTab: titleBarFixture({ mode: ChatWindowLayoutMode.SideBySide, density: ModernUIDensity.Default, singleTab: true }, highContrastThemes),
-	// The layout actions in the Session Activity Bar: the session actions end the title bar, with the same inset to the
-	// window's edge as the layout actions have.
-	SideBySideLayoutActionsInStrip: titleBarFixture({ mode: ChatWindowLayoutMode.SideBySide, density: ModernUIDensity.Default, layoutActionsInStrip: true }, highContrastThemes),
-	SideBySideLayoutActionsInStripCompact: titleBarFixture({ mode: ChatWindowLayoutMode.SideBySide, density: ModernUIDensity.Compact, layoutActionsInStrip: true }, highContrastThemes),
-});
+export default defineThemedFixtureGroup(
+	{ path: 'sessions/chatWindow/titleBar/' },
+	{
+		SideBySide: titleBarFixture({ mode: ChatWindowLayoutMode.SideBySide, density: ModernUIDensity.Default }, highContrastThemes),
+		ChatOnly: titleBarFixture({ mode: ChatWindowLayoutMode.ChatOnly, density: ModernUIDensity.Default }),
+		Stacked: titleBarFixture({ mode: ChatWindowLayoutMode.Stacked, density: ModernUIDensity.Default }),
+		EditorOnly: titleBarFixture({ mode: ChatWindowLayoutMode.EditorOnly, density: ModernUIDensity.Default }),
+		SideBySideCompact: titleBarFixture({ mode: ChatWindowLayoutMode.SideBySide, density: ModernUIDensity.Compact }, highContrastThemes),
+		ChatOnlyCompact: titleBarFixture({ mode: ChatWindowLayoutMode.ChatOnly, density: ModernUIDensity.Compact }),
+		StackedCompact: titleBarFixture({ mode: ChatWindowLayoutMode.Stacked, density: ModernUIDensity.Compact }),
+		EditorOnlyCompact: titleBarFixture({ mode: ChatWindowLayoutMode.EditorOnly, density: ModernUIDensity.Compact }),
+		// The Session Activity Bar at the normal size: its column is wider, the title bar spans the window as at any size.
+		SideBySideNormalSize: titleBarFixture({ mode: ChatWindowLayoutMode.SideBySide, density: ModernUIDensity.Default, size: MenuActivityBarSize.Normal }),
+		StackedCompactNormalSize: titleBarFixture({ mode: ChatWindowLayoutMode.Stacked, density: ModernUIDensity.Compact, size: MenuActivityBarSize.Normal }),
+		// Two chats in the chat part: its group frames its tabs and the chat as the main part's group frames its own, and its
+		// active tab flows into the chat, which shows no session header of its own.
+		SideBySideTwoChats: titleBarFixture({ mode: ChatWindowLayoutMode.SideBySide, density: ModernUIDensity.Default, chats: 2 }, highContrastThemes),
+		SideBySideTwoChatsCompact: titleBarFixture({ mode: ChatWindowLayoutMode.SideBySide, density: ModernUIDensity.Compact, chats: 2 }, highContrastThemes),
+		SideBySideSingleTab: titleBarFixture({ mode: ChatWindowLayoutMode.SideBySide, density: ModernUIDensity.Default, singleTab: true }, highContrastThemes),
+		// The layout actions in the Session Activity Bar: the session actions end the title bar, with the same inset to the
+		// window's edge as the layout actions have.
+		SideBySideLayoutActionsInStrip: titleBarFixture(
+			{ mode: ChatWindowLayoutMode.SideBySide, density: ModernUIDensity.Default, layoutActionsInStrip: true },
+			highContrastThemes
+		),
+		SideBySideLayoutActionsInStripCompact: titleBarFixture(
+			{ mode: ChatWindowLayoutMode.SideBySide, density: ModernUIDensity.Compact, layoutActionsInStrip: true },
+			highContrastThemes
+		)
+	}
+);
 
 interface IMenuEntry {
 	readonly id: string;
@@ -130,24 +160,48 @@ interface IMenuEntry {
 /** What the title bar menus of a chat window show: its New Session, the command center and the actions of its session and window. */
 const CHAT_WINDOW_MENUS = new Map<MenuId, readonly IMenuEntry[]>([
 	[AgentsWindowMenus.TitleBarLeftLayout, [{ id: NEW_SESSION_IN_CHAT_WINDOW_COMMAND_ID, title: 'New Session', icon: Codicon.plus }]],
-	[AgentsWindowMenus.CommandCenter, [{ id: AgentsWindowMenus.TitleBarSessionTitle.id, title: 'Agent Sessions', icon: Codicon.copilot, submenu: AgentsWindowMenus.TitleBarSessionTitle }]],
-	[AgentsWindowMenus.TitleBarCenterRight, [{ id: 'run', title: 'Run', icon: Codicon.play }, { id: 'sessions.openInVSCode', title: 'Open in Editor', icon: Codicon.vscodeInsiders }]],
+	[
+		AgentsWindowMenus.CommandCenter,
+		[{ id: AgentsWindowMenus.TitleBarSessionTitle.id, title: 'Agent Sessions', icon: Codicon.copilot, submenu: AgentsWindowMenus.TitleBarSessionTitle }]
+	],
+	[
+		AgentsWindowMenus.TitleBarCenterRight,
+		[
+			{ id: 'run', title: 'Run', icon: Codicon.play },
+			{ id: 'sessions.openInVSCode', title: 'Open in Editor', icon: Codicon.vscodeInsiders }
+		]
+	],
 	[AgentsWindowMenus.TitleBarSessionMenu, [{ id: 'createPullRequest', title: 'Create Pull Request', icon: Codicon.gitPullRequestCreate }]],
-	[AgentsWindowMenus.TitleBarWindowLayout, [{ id: 'workbench.action.chatWindow.toggleEditor', title: 'Show Editor', icon: Codicon.layoutSidebarRight }, { id: 'layout', title: 'Configure Layout', icon: Codicon.layout, submenu: AgentsWindowMenus.WindowLayout }]],
+	[
+		AgentsWindowMenus.TitleBarWindowLayout,
+		[
+			{ id: 'workbench.action.chatWindow.toggleEditor', title: 'Show Editor', icon: Codicon.layoutSidebarRight },
+			{ id: 'layout', title: 'Configure Layout', icon: Codicon.layout, submenu: AgentsWindowMenus.WindowLayout }
+		]
+	]
 ]);
 
 /** The entries of the chat's Session Activity Bar, as the strip's chat-window fixtures show them. */
 const sidePanelGroup = (entries: readonly IFixtureEntry[]) => entries.map(entry => ({ ...entry, group: SessionActivityBarGroup.SidePanel }));
-const ACTIVITY_BAR_ENTRIES: readonly IFixtureEntry[] = [fixtureToggleSidePanel, ...sidePanelGroup([fixtureChanges, fixtureFiles, fixtureBrowser, fixtureCanvas]), fixtureTerminal, fixtureTogglePanel];
+const ACTIVITY_BAR_ENTRIES: readonly IFixtureEntry[] = [
+	fixtureToggleSidePanel,
+	...sidePanelGroup([fixtureChanges, fixtureFiles, fixtureBrowser, fixtureCanvas]),
+	fixtureTerminal,
+	fixtureTogglePanel
+];
 /** The entries of the Session Activity Bar while it shows the layout actions of the window, at its top. */
 const ACTIVITY_BAR_ENTRIES_WITH_LAYOUT_ACTIONS: readonly IFixtureEntry[] = [
-	...CHAT_WINDOW_MENUS.get(AgentsWindowMenus.TitleBarWindowLayout)!.map(({ id, title, icon }) => ({ id, title, icon, group: SessionActivityBarGroup.WindowLayout })),
-	...ACTIVITY_BAR_ENTRIES,
+	...CHAT_WINDOW_MENUS.get(AgentsWindowMenus.TitleBarWindowLayout)!.map(({ id, title, icon }) => ({
+		id,
+		title,
+		icon,
+		group: SessionActivityBarGroup.WindowLayout
+	})),
+	...ACTIVITY_BAR_ENTRIES
 ];
 
 /** Each title bar menu of the window shows its own entries, as the menus of a chat window do, and the strip its entries. */
 class ChatWindowMenuService extends mock<IMenuService>() {
-
 	private readonly activityBarMenus: FixtureMenuService;
 	private _commandService: ICommandService | undefined;
 
@@ -165,51 +219,71 @@ class ChatWindowMenuService extends mock<IMenuService>() {
 		if (id.id === Menus.SessionActivityBar.id) {
 			return this.activityBarMenus.createMenu(id, contextKeyService);
 		}
-		const entries = this.layoutActionsInStrip && id.id === AgentsWindowMenus.TitleBarWindowLayout.id ? [] : CHAT_WINDOW_MENUS.get(id) ?? [];
+		const entries = this.layoutActionsInStrip && id.id === AgentsWindowMenus.TitleBarWindowLayout.id ? [] : (CHAT_WINDOW_MENUS.get(id) ?? []);
 		return {
 			onDidChange: Event.None,
-			dispose: () => { },
-			getActions: () => entries.length ? [['navigation', entries.map(entry => entry.submenu
-				? new SubmenuItemAction({ submenu: entry.submenu, title: entry.title, icon: entry.icon }, undefined, [])
-				: new MenuItemAction({ id: entry.id, title: entry.title, icon: entry.icon }, undefined, undefined, undefined, undefined, contextKeyService, this._commandService!))]] : [],
+			dispose: () => {},
+			getActions: () =>
+				entries.length
+					? [
+							[
+								'navigation',
+								entries.map(entry =>
+									entry.submenu
+										? new SubmenuItemAction({ submenu: entry.submenu, title: entry.title, icon: entry.icon }, undefined, [])
+										: new MenuItemAction(
+												{ id: entry.id, title: entry.title, icon: entry.icon },
+												undefined,
+												undefined,
+												undefined,
+												undefined,
+												contextKeyService,
+												this._commandService!
+											)
+								)
+							]
+						]
+					: []
 		};
 	}
 
-	override resetHiddenStates(): void { }
+	override resetHiddenStates(): void {}
 }
 
 /** The session of the window's active chat. */
 function createSession(): ITestSessionWithChat {
-	const workspace = new class extends mock<ISessionWorkspace>() {
+	const workspace = new (class extends mock<ISessionWorkspace>() {
 		override readonly label = 'vscode';
-		override readonly folders = [{
-			root: URI.file('/src/vscode'),
-			workingDirectory: URI.file('/src/vscode.worktrees/feature'),
-			name: 'vscode',
-			description: undefined,
-			gitRepository: {
-				uri: URI.file('/src/vscode'),
-				workTreeUri: URI.file('/src/vscode.worktrees/feature'),
-				branchName: 'fix-redirect-loop',
-				baseBranchName: 'main',
-				gitHubInfo: constObservable(undefined),
-			},
-		}];
+		override readonly folders = [
+			{
+				root: URI.file('/src/vscode'),
+				workingDirectory: URI.file('/src/vscode.worktrees/feature'),
+				name: 'vscode',
+				description: undefined,
+				gitRepository: {
+					uri: URI.file('/src/vscode'),
+					workTreeUri: URI.file('/src/vscode.worktrees/feature'),
+					branchName: 'fix-redirect-loop',
+					baseBranchName: 'main',
+					gitHubInfo: constObservable(undefined)
+				}
+			}
+		];
 		override readonly isVirtualWorkspace = false;
-	}();
-	const activeChat = new class extends mock<IChat>() {
+	})();
+	const activeChat = new (class extends mock<IChat>() {
 		override readonly title: IObservable<string> = constObservable(SESSION_TITLE);
 		override readonly workspace: IObservable<ISessionWorkspace | undefined> = constObservable(workspace);
-	}();
-	return new class extends mock<ITestSessionWithChat>() {
+	})();
+	return new (class extends mock<ITestSessionWithChat>() {
 		override readonly icon = Codicon.copilot;
 		override readonly title: IObservable<string> = constObservable(SESSION_TITLE);
 		override readonly workspace: IObservable<ISessionWorkspace | undefined> = constObservable(workspace);
 		override readonly activeChat: IObservable<IChat> = constObservable(activeChat);
 		override readonly isCreated: IObservable<boolean> = constObservable(true);
-		override readonly status = this.isCreated.map(created => created ? SessionStatus.Completed : SessionStatus.Untitled);
+		override readonly status = this.isCreated.map(created => (created ? SessionStatus.Completed : SessionStatus.Untitled));
 		override readonly isQuickChat: IObservable<boolean> = constObservable(false);
-	}();
+	})();
 }
 
 function renderChatWindow(context: ComponentFixtureContext, options: IFixtureOptions): void {
@@ -231,89 +305,149 @@ function renderChatWindow(context: ComponentFixtureContext, options: IFixtureOpt
 		colorTheme: theme,
 		additionalServices: reg => {
 			registerWorkbenchServices(reg);
-			reg.defineInstance(IConfigurationService, new TestConfigurationService({ [LayoutSettings.MODERN_UI_DENSITY]: options.density, [SESSION_ACTIVITY_BAR_SETTING]: true }));
+			reg.defineInstance(
+				IConfigurationService,
+				new TestConfigurationService({ [LayoutSettings.MODERN_UI_DENSITY]: options.density, [SESSION_ACTIVITY_BAR_SETTING]: true })
+			);
 			reg.defineInstance(IMenuService, menuService);
 			reg.defineInstance(IStorageService, storage);
 			reg.defineInstance(ISessionActivityBarActivityService, disposableStore.add(new SessionActivityBarActivityService()));
-			reg.defineInstance(IKeybindingService, new FixtureKeybindingService(options.layoutActionsInStrip ? ACTIVITY_BAR_ENTRIES_WITH_LAYOUT_ACTIONS : ACTIVITY_BAR_ENTRIES));
+			reg.defineInstance(
+				IKeybindingService,
+				new FixtureKeybindingService(options.layoutActionsInStrip ? ACTIVITY_BAR_ENTRIES_WITH_LAYOUT_ACTIONS : ACTIVITY_BAR_ENTRIES)
+			);
 			reg.defineInstance(IContextViewService, contextViewService);
-			reg.defineInstance(IEditorGroupsService, new class extends mock<IEditorGroupsService>() { }());
-			reg.defineInstance(IWorkbenchLayoutService, new class extends mock<IAgentWorkbenchLayoutService>() {
-				override readonly agentWorkbenchLayout = AgentWorkbenchLayout.Desktop;
-				override readonly mainContainer = container;
-				override readonly onDidLayoutMainContainer = Event.None;
-				override readonly onDidChangePartVisibility = Event.None;
-				override registerPart() { return Disposable.None; }
-				override getContainer() { return container; }
-				override isFloatingPanelsEnabled() { return false; }
-			}());
-			reg.defineInstance(IHostService, new class extends mock<IHostService>() {
-				override readonly onDidChangeFocus = Event.None;
-				override readonly onDidChangeActiveWindow = Event.None;
-			}());
-			reg.defineInstance(ISessionsService, new class extends mock<ISessionsService>() {
-				readonly gridShown: IObservable<readonly (ITestSessionWithChat | undefined)[]> = constObservable<readonly (ITestSessionWithChat | undefined)[]>([]);
-				override readonly slotPanes = testGridPanes(this.gridShown);
-				override readonly activePane = constObservable(undefined);
-				override getRecentlyOpenedSessions() {
-					return { recent: [], other: [] };
-				}
-			}());
-			reg.defineInstance(ISessionWorkspacesService, new TestSessionWorkspacesService([], false));
-			reg.defineInstance(ISessionsManagementService, new class extends mock<ISessionsManagementService>() {
-				override readonly onDidChangeSessions = Event.None;
-				override readonly onDidChangeSessionTypes = Event.None;
-			}());
-			reg.defineInstance(ISessionsProvidersService, new class extends mock<ISessionsProvidersService>() {
-				override readonly onDidChangeProviders = Event.None;
-				override getProvider(): undefined { return undefined; }
-			}());
-			reg.defineInstance(IAgentHostFilterService, new class extends mock<IAgentHostFilterService>() {
-				override readonly onDidChange = Event.None;
-				override readonly selectedHostId = undefined;
-				override readonly selectedHost = undefined;
-			}());
-			reg.defineInstance(IQuickInputService, new class extends mock<IQuickInputService>() {
-				override readonly onShow = Event.None;
-			}());
-			reg.defineInstance(IProductService, new class extends mock<IProductService>() {
-				override readonly quality = 'insider';
-				override readonly nameShort = 'Code - OSS';
-			}());
-			// The command center renders the session of the window, as the Agents window's title bar contribution does.
-			reg.defineInstance(IActionViewItemService, new class extends mock<IActionViewItemService>() {
-				override readonly onDidChange = Event.None;
-				override lookUp(menu: MenuId, commandOrSubmenu: MenuId | string): IActionViewItemFactory | undefined {
-					const id = typeof commandOrSubmenu === 'string' ? commandOrSubmenu : commandOrSubmenu.id;
-					// The window's New Session, as the New button of the main window's title bar
-					if (menu.id === AgentsWindowMenus.TitleBarLeftLayout.id && id === NEW_SESSION_IN_CHAT_WINDOW_COMMAND_ID) {
-						return (action, _actionOptions, scopedInstantiationService) => scopedInstantiationService.createInstance(NewSessionActionViewItem, action, 'titleBar', constObservable<NewSessionButtonStyle>('default'));
+			reg.defineInstance(IEditorGroupsService, new (class extends mock<IEditorGroupsService>() {})());
+			reg.defineInstance(
+				IWorkbenchLayoutService,
+				new (class extends mock<IAgentWorkbenchLayoutService>() {
+					override readonly agentWorkbenchLayout = AgentWorkbenchLayout.Desktop;
+					override readonly mainContainer = container;
+					override readonly onDidLayoutMainContainer = Event.None;
+					override readonly onDidChangePartVisibility = Event.None;
+					override registerPart() {
+						return Disposable.None;
 					}
-					if (menu.id !== AgentsWindowMenus.CommandCenter.id || id !== AgentsWindowMenus.TitleBarSessionTitle.id) {
+					override getContainer() {
+						return container;
+					}
+					override isFloatingPanelsEnabled() {
+						return false;
+					}
+				})()
+			);
+			reg.defineInstance(
+				IHostService,
+				new (class extends mock<IHostService>() {
+					override readonly onDidChangeFocus = Event.None;
+					override readonly onDidChangeActiveWindow = Event.None;
+				})()
+			);
+			reg.defineInstance(
+				ISessionsService,
+				new (class extends mock<ISessionsService>() {
+					readonly gridShown: IObservable<readonly (ITestSessionWithChat | undefined)[]> = constObservable<
+						readonly (ITestSessionWithChat | undefined)[]
+					>([]);
+					override readonly slotPanes = testGridPanes(this.gridShown);
+					override readonly activePane = constObservable(undefined);
+					override getRecentlyOpenedSessions() {
+						return { recent: [], other: [] };
+					}
+				})()
+			);
+			reg.defineInstance(ISessionWorkspacesService, new TestSessionWorkspacesService([], false));
+			reg.defineInstance(
+				ISessionsManagementService,
+				new (class extends mock<ISessionsManagementService>() {
+					override readonly onDidChangeSessions = Event.None;
+					override readonly onDidChangeSessionTypes = Event.None;
+				})()
+			);
+			reg.defineInstance(
+				ISessionsProvidersService,
+				new (class extends mock<ISessionsProvidersService>() {
+					override readonly onDidChangeProviders = Event.None;
+					override getProvider(): undefined {
 						return undefined;
 					}
-					return (action, actionOptions, scopedInstantiationService) => action instanceof SubmenuItemAction ? scopedInstantiationService.createInstance(SessionsTitleBarWidget, action, actionOptions, sessionActionFeedback, blockedIndicator) : undefined;
-				}
-			}());
-		},
+				})()
+			);
+			reg.defineInstance(
+				IAgentHostFilterService,
+				new (class extends mock<IAgentHostFilterService>() {
+					override readonly onDidChange = Event.None;
+					override readonly selectedHostId = undefined;
+					override readonly selectedHost = undefined;
+				})()
+			);
+			reg.defineInstance(
+				IQuickInputService,
+				new (class extends mock<IQuickInputService>() {
+					override readonly onShow = Event.None;
+				})()
+			);
+			reg.defineInstance(
+				IProductService,
+				new (class extends mock<IProductService>() {
+					override readonly quality = 'insider';
+					override readonly nameShort = 'Code - OSS';
+				})()
+			);
+			// The command center renders the session of the window, as the Agents window's title bar contribution does.
+			reg.defineInstance(
+				IActionViewItemService,
+				new (class extends mock<IActionViewItemService>() {
+					override readonly onDidChange = Event.None;
+					override lookUp(menu: MenuId, commandOrSubmenu: MenuId | string): IActionViewItemFactory | undefined {
+						const id = typeof commandOrSubmenu === 'string' ? commandOrSubmenu : commandOrSubmenu.id;
+						// The window's New Session, as the New button of the main window's title bar
+						if (menu.id === AgentsWindowMenus.TitleBarLeftLayout.id && id === NEW_SESSION_IN_CHAT_WINDOW_COMMAND_ID) {
+							return (action, _actionOptions, scopedInstantiationService) =>
+								scopedInstantiationService.createInstance(
+									NewSessionActionViewItem,
+									action,
+									'titleBar',
+									constObservable<NewSessionButtonStyle>('default')
+								);
+						}
+						if (menu.id !== AgentsWindowMenus.CommandCenter.id || id !== AgentsWindowMenus.TitleBarSessionTitle.id) {
+							return undefined;
+						}
+						return (action, actionOptions, scopedInstantiationService) =>
+							action instanceof SubmenuItemAction
+								? scopedInstantiationService.createInstance(
+										SessionsTitleBarWidget,
+										action,
+										actionOptions,
+										sessionActionFeedback,
+										blockedIndicator
+									)
+								: undefined;
+					}
+				})()
+			);
+		}
 	});
 	menuService.setCommandService(instantiationService.get(ICommandService));
 	// The host of the window: the session of its active chat.
 	stubSessionHosts(instantiationService, disposableStore, { session: constObservable(session) });
-	const sessionActionFeedback = new class extends mock<SessionActionFeedback>() {
+	const sessionActionFeedback = new (class extends mock<SessionActionFeedback>() {
 		override readonly approvedCount: IObservable<number> = constObservable<number>(0);
-	}();
-	const blockedIndicator = disposableStore.add(instantiationService.createInstance(
-		BlockedSessionsIndicatorModel,
-		new class extends mock<AgentSessionApprovalModel>() { }(),
-		new class extends mock<BlockedSessions>() {
-			override readonly blockedSessions: IObservable<readonly ISession[]> = constObservable([]);
-			override readonly blockedSessionsWithReasons = constObservable([]);
-		}(),
-		new class extends mock<BlockedSessionsCIFixModel>() {
-			override readonly hiddenSessions: IObservable<ReadonlySet<string>> = constObservable<ReadonlySet<string>>(new Set());
-		}(),
-	));
+	})();
+	const blockedIndicator = disposableStore.add(
+		instantiationService.createInstance(
+			BlockedSessionsIndicatorModel,
+			new (class extends mock<AgentSessionApprovalModel>() {})(),
+			new (class extends mock<BlockedSessions>() {
+				override readonly blockedSessions: IObservable<readonly ISession[]> = constObservable([]);
+				override readonly blockedSessionsWithReasons = constObservable([]);
+			})(),
+			new (class extends mock<BlockedSessionsCIFixModel>() {
+				override readonly hiddenSessions: IObservable<ReadonlySet<string>> = constObservable<ReadonlySet<string>>(new Set());
+			})()
+		)
+	);
 
 	const frame = append(container, $(`.${AGENTS_CHAT_WINDOW_CLASS}`));
 	frame.style.cssText = 'position: relative; width: 100%; height: 100%;';
@@ -325,13 +459,25 @@ function renderChatWindow(context: ComponentFixtureContext, options: IFixtureOpt
 	titleRow.style.cssText = 'position: absolute; top: 0; left: 0; z-index: 1;';
 	const titleBarElement = append(titleRow, $('.part.titlebar', { role: 'none' }));
 	titleBarElement.style.position = 'relative';
-	const titleBar = disposableStore.add(instantiationService.createInstance(AuxiliaryTitlebarPart, titleBarElement, new class extends mock<TitlebarPart>() {
-		override get hasZoomableElements() { return true; }
-	}()));
+	const titleBar = disposableStore.add(
+		instantiationService.createInstance(
+			AuxiliaryTitlebarPart,
+			titleBarElement,
+			new (class extends mock<TitlebarPart>() {
+				override get hasZoomableElements() {
+					return true;
+				}
+			})()
+		)
+	);
 	titleBar.create(titleBarElement);
 	titleBarElement.style.height = `${titleBar.height}px`;
 
-	const view = (element: HTMLElement, size?: { readonly width?: number; readonly height?: number }, onLayout?: (width: number, height: number) => void): IPartGridView => ({
+	const view = (
+		element: HTMLElement,
+		size?: { readonly width?: number; readonly height?: number },
+		onLayout?: (width: number, height: number) => void
+	): IPartGridView => ({
 		element,
 		// Parts as least as large as those of a chat window; chrome as large as it is
 		minimumWidth: size?.width ?? 280,
@@ -339,7 +485,7 @@ function renderChatWindow(context: ComponentFixtureContext, options: IFixtureOpt
 		minimumHeight: size?.height ?? 100,
 		maximumHeight: size?.height ?? Number.POSITIVE_INFINITY,
 		onDidChange: Event.None,
-		layout: (width, height) => onLayout?.(width, height),
+		layout: (width, height) => onLayout?.(width, height)
 	});
 	const grid = disposableStore.add(instantiationService.createInstance(PartGrid, frame));
 	const { card: chat, sessionView } = createChatCard(options.chats ?? 1);
@@ -353,19 +499,32 @@ function renderChatWindow(context: ComponentFixtureContext, options: IFixtureOpt
 	const showsMain = options.mode !== ChatWindowLayoutMode.ChatOnly;
 	grid.addView(stacked ? 'main' : 'chat', view(stacked ? main : chat));
 	// The main part wider, and taller, than the chat, as a chat window opens them
-	grid.addView(stacked ? 'chat' : 'main', view(stacked ? chat : main), { reference: stacked ? 'main' : 'chat', direction: stacked ? Direction.Down : Direction.Right }, stacked ? 130 : 540);
+	grid.addView(
+		stacked ? 'chat' : 'main',
+		view(stacked ? chat : main),
+		{ reference: stacked ? 'main' : 'chat', direction: stacked ? Direction.Down : Direction.Right },
+		stacked ? 130 : 540
+	);
 	grid.setCellVisible('chat', showsChat);
 	grid.setCellVisible('main', showsMain);
 	const stripWidth = getChatWindowStripWidth(compact, size);
 	// The strip's column, which the window registers as the host of its chats' Session Activity Bar, at full size.
 	const strip = $('.chat-window-strip.session-activity-bar-host');
-	disposableStore.add(registerSessionActivityBarExternalHost(frame, { element: strip, active: constObservable(true), fullSize: true, setOccupied: () => { } }));
+	disposableStore.add(
+		registerSessionActivityBarExternalHost(frame, { element: strip, active: constObservable(true), fullSize: true, setOccupied: () => {} })
+	);
 	grid.addView('strip', view(strip, { width: stripWidth }), { edge: Direction.Right }, stripWidth, { edgeChrome: Direction.Right, keepsNoGap: true });
-	grid.addView('titleRow', view($('.chat-window-title-row-cell'), { height: titleBar.height }, (_width, height) => {
-		titleRow.style.width = `${WIDTH}px`;
-		titleRow.style.height = `${height}px`;
-		titleBar.layout(WIDTH, height);
-	}), { edge: Direction.Up }, titleBar.height, { keepsNoGap: true });
+	grid.addView(
+		'titleRow',
+		view($('.chat-window-title-row-cell'), { height: titleBar.height }, (_width, height) => {
+			titleRow.style.width = `${WIDTH}px`;
+			titleRow.style.height = `${height}px`;
+			titleBar.layout(WIDTH, height);
+		}),
+		{ edge: Direction.Up },
+		titleBar.height,
+		{ keepsNoGap: true }
+	);
 	grid.setPinnedTopView('titleRow');
 	const gap = compact ? 0 : AGENTS_FLOATING_PANEL_GAP;
 	grid.setGap(gap);
@@ -406,7 +565,10 @@ function createChatCard(chats: number): { readonly card: HTMLElement; readonly s
 		element.style.width = element.style.height = '100%';
 	}
 	if (chats === 1) {
-		const header = append(append(append(sessionView, $('.session-view-centered-content')), $('.chat-composite-bar.session-header-bar')), $('.chat-composite-bar-header'));
+		const header = append(
+			append(append(sessionView, $('.session-view-centered-content')), $('.chat-composite-bar.session-header-bar')),
+			$('.chat-composite-bar-header')
+		);
 		append(header, $('.chat-composite-bar-header-main')).textContent = SESSION_TITLE;
 	}
 	return { card, sessionView };

@@ -16,7 +16,7 @@ interface MarkdownItRenderer {
 }
 
 export async function activate(ctx: RendererContext<void>) {
-	const markdownItRenderer = await ctx.getRenderer('vscode.markdown-it-renderer') as MarkdownItRenderer | undefined;
+	const markdownItRenderer = (await ctx.getRenderer('vscode.markdown-it-renderer')) as MarkdownItRenderer | undefined;
 	if (!markdownItRenderer) {
 		throw new Error(`Could not load 'vscode.markdown-it-renderer'`);
 	}
@@ -43,19 +43,23 @@ export async function activate(ctx: RendererContext<void>) {
 			diagramManager.updateConfig(extensionConfig);
 
 			const temp = new DOMParser().parseFromString(result, 'text/html').body;
-			renderMermaidBlocksInElement(temp, (mermaidContainer, content, _contentHash, isError) => {
-				const liveEl = shadowRoot?.getElementById(mermaidContainer.id);
-				if (liveEl) {
-					liveEl.dataset.vscodeContext = mermaidContainer.dataset.vscodeContext ?? '';
-					liveEl.innerHTML = content;
-					if (!isError) {
-						placeSubgraphTitlesIn(liveEl);
-						diagramManager.setup(liveEl.id, liveEl);
+			renderMermaidBlocksInElement(
+				temp,
+				(mermaidContainer, content, _contentHash, isError) => {
+					const liveEl = shadowRoot?.getElementById(mermaidContainer.id);
+					if (liveEl) {
+						liveEl.dataset.vscodeContext = mermaidContainer.dataset.vscodeContext ?? '';
+						liveEl.innerHTML = content;
+						if (!isError) {
+							placeSubgraphTitlesIn(liveEl);
+							diagramManager.setup(liveEl.id, liveEl);
+						}
+					} else {
+						console.warn('Could not find live element to render mermaid to');
 					}
-				} else {
-					console.warn('Could not find live element to render mermaid to');
-				}
-			}, new AbortController().signal);
+				},
+				new AbortController().signal
+			);
 			return temp.innerHTML;
 		};
 		return md;

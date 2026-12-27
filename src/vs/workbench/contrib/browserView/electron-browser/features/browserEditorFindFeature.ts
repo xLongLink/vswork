@@ -22,11 +22,29 @@ import { IHoverService } from '../../../../../platform/hover/browser/hover.js';
 import { IKeybindingService } from '../../../../../platform/keybinding/common/keybinding.js';
 import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
 import { IAccessibilityService } from '../../../../../platform/accessibility/common/accessibility.js';
-import { BrowserEditor, BrowserEditorContribution, BrowserWidgetLocation, BROWSER_EDITOR_ACTIVE, BrowserActionCategory, BrowserActionGroup, CONTEXT_BROWSER_HAS_ERROR, CONTEXT_BROWSER_HAS_URL, IBrowserEditorWidget } from '../browserEditor.js';
+import {
+	BrowserEditor,
+	BrowserEditorContribution,
+	BrowserWidgetLocation,
+	BROWSER_EDITOR_ACTIVE,
+	BrowserActionCategory,
+	BrowserActionGroup,
+	CONTEXT_BROWSER_HAS_ERROR,
+	CONTEXT_BROWSER_HAS_URL,
+	IBrowserEditorWidget
+} from '../browserEditor.js';
 import { Codicon } from '../../../../../base/common/codicons.js';
 
-const CONTEXT_BROWSER_FIND_WIDGET_VISIBLE = new RawContextKey<boolean>('browserFindWidgetVisible', false, localize('browser.findWidgetVisible', "Whether the browser find widget is visible"));
-const CONTEXT_BROWSER_FIND_WIDGET_FOCUSED = new RawContextKey<boolean>('browserFindWidgetFocused', false, localize('browser.findWidgetFocused', "Whether the browser find widget is focused"));
+const CONTEXT_BROWSER_FIND_WIDGET_VISIBLE = new RawContextKey<boolean>(
+	'browserFindWidgetVisible',
+	false,
+	localize('browser.findWidgetVisible', 'Whether the browser find widget is visible')
+);
+const CONTEXT_BROWSER_FIND_WIDGET_FOCUSED = new RawContextKey<boolean>(
+	'browserFindWidgetFocused',
+	false,
+	localize('browser.findWidgetFocused', 'Whether the browser find widget is focused')
+);
 
 /**
  * Find widget for the integrated browser view.
@@ -53,16 +71,24 @@ class BrowserFindWidget extends SimpleFindWidget {
 		@IConfigurationService configurationService: IConfigurationService,
 		@IAccessibilityService accessibilityService: IAccessibilityService
 	) {
-		super({
-			showCommonFindToggles: true,
-			checkImeCompletionState: true,
-			showResultCount: true,
-			enableSash: true,
-			initialWidth: 350,
-			previousMatchActionId: BrowserViewCommandId.FindPrevious,
-			nextMatchActionId: BrowserViewCommandId.FindNext,
-			closeWidgetActionId: BrowserViewCommandId.HideFind
-		}, contextViewService, contextKeyService, hoverService, keybindingService, configurationService, accessibilityService);
+		super(
+			{
+				showCommonFindToggles: true,
+				checkImeCompletionState: true,
+				showResultCount: true,
+				enableSash: true,
+				initialWidth: 350,
+				previousMatchActionId: BrowserViewCommandId.FindPrevious,
+				nextMatchActionId: BrowserViewCommandId.FindNext,
+				closeWidgetActionId: BrowserViewCommandId.HideFind
+			},
+			contextViewService,
+			contextKeyService,
+			hoverService,
+			keybindingService,
+			configurationService,
+			accessibilityService
+		);
 
 		this._findWidgetVisible = CONTEXT_BROWSER_FIND_WIDGET_VISIBLE.bindTo(contextKeyService);
 		this._findWidgetFocused = CONTEXT_BROWSER_FIND_WIDGET_FOCUSED.bindTo(contextKeyService);
@@ -71,13 +97,19 @@ class BrowserFindWidget extends SimpleFindWidget {
 		container.appendChild(domNode);
 
 		let lastHeight = domNode.offsetHeight;
-		const resizeObserver = this._register(new DisposableResizeObserver('BrowserEditorFindFeature.heightChange', () => {
-			const newHeight = domNode.offsetHeight;
-			if (newHeight !== lastHeight) {
-				lastHeight = newHeight;
-				this._onDidChangeHeight.fire();
-			}
-		}, getWindow(container)));
+		const resizeObserver = this._register(
+			new DisposableResizeObserver(
+				'BrowserEditorFindFeature.heightChange',
+				() => {
+					const newHeight = domNode.offsetHeight;
+					if (newHeight !== lastHeight) {
+						lastHeight = newHeight;
+						this._onDidChangeHeight.fire();
+					}
+				},
+				getWindow(container)
+			)
+		);
 		this._register(resizeObserver.observe(domNode));
 	}
 
@@ -92,19 +124,23 @@ class BrowserFindWidget extends SimpleFindWidget {
 		this._hasFoundMatch = false;
 
 		if (model) {
-			this._modelDisposables.add(model.onDidFindInPage(result => {
-				this._lastFindResult = {
-					resultIndex: result.activeMatchOrdinal - 1, // Convert to 0-based index
-					resultCount: result.matches
-				};
-				this._hasFoundMatch = result.matches > 0;
-				this.updateButtons(this._hasFoundMatch);
-				this.updateResultCount();
-			}));
+			this._modelDisposables.add(
+				model.onDidFindInPage(result => {
+					this._lastFindResult = {
+						resultIndex: result.activeMatchOrdinal - 1, // Convert to 0-based index
+						resultCount: result.matches
+					};
+					this._hasFoundMatch = result.matches > 0;
+					this.updateButtons(this._hasFoundMatch);
+					this.updateResultCount();
+				})
+			);
 
-			this._modelDisposables.add(model.onWillDispose(() => {
-				this.setModel(undefined);
-			}));
+			this._modelDisposables.add(
+				model.onWillDispose(() => {
+					this.setModel(undefined);
+				})
+			);
 		}
 	}
 
@@ -207,17 +243,14 @@ export class BrowserEditorFindContribution extends BrowserEditorContribution {
 
 	constructor(
 		editor: BrowserEditor,
-		@IInstantiationService private readonly instantiationService: IInstantiationService,
+		@IInstantiationService private readonly instantiationService: IInstantiationService
 	) {
 		super(editor);
 
 		this._findWidgetContainer = $('.browser-find-widget-wrapper');
 
 		this._findWidget = new Lazy(() => {
-			const findWidget = this.instantiationService.createInstance(
-				BrowserFindWidget,
-				this._findWidgetContainer
-			);
+			const findWidget = this.instantiationService.createInstance(BrowserFindWidget, this._findWidgetContainer);
 			if (editor.model) {
 				findWidget.setModel(editor.model);
 			}
@@ -300,7 +333,7 @@ class ShowBrowserFindAction extends Action2 {
 				id: MenuId.BrowserActionsToolbar,
 				group: BrowserActionGroup.Tools,
 				order: 0,
-				isHiddenByDefault: true,
+				isHiddenByDefault: true
 			},
 			keybinding: {
 				weight: KeybindingWeight.EditorContrib,
@@ -351,16 +384,19 @@ class BrowserFindNextAction extends Action2 {
 			category: BrowserActionCategory,
 			f1: false,
 			precondition: BROWSER_EDITOR_ACTIVE,
-			keybinding: [{
-				when: CONTEXT_BROWSER_FIND_WIDGET_FOCUSED,
-				weight: KeybindingWeight.EditorContrib,
-				primary: KeyCode.Enter
-			}, {
-				when: CONTEXT_BROWSER_FIND_WIDGET_VISIBLE,
-				weight: KeybindingWeight.EditorContrib,
-				primary: KeyCode.F3,
-				mac: { primary: KeyMod.CtrlCmd | KeyCode.KeyG }
-			}]
+			keybinding: [
+				{
+					when: CONTEXT_BROWSER_FIND_WIDGET_FOCUSED,
+					weight: KeybindingWeight.EditorContrib,
+					primary: KeyCode.Enter
+				},
+				{
+					when: CONTEXT_BROWSER_FIND_WIDGET_VISIBLE,
+					weight: KeybindingWeight.EditorContrib,
+					primary: KeyCode.F3,
+					mac: { primary: KeyMod.CtrlCmd | KeyCode.KeyG }
+				}
+			]
 		});
 	}
 
@@ -382,16 +418,19 @@ class BrowserFindPreviousAction extends Action2 {
 			category: BrowserActionCategory,
 			f1: false,
 			precondition: BROWSER_EDITOR_ACTIVE,
-			keybinding: [{
-				when: CONTEXT_BROWSER_FIND_WIDGET_FOCUSED,
-				weight: KeybindingWeight.EditorContrib,
-				primary: KeyMod.Shift | KeyCode.Enter
-			}, {
-				when: CONTEXT_BROWSER_FIND_WIDGET_VISIBLE,
-				weight: KeybindingWeight.EditorContrib,
-				primary: KeyMod.Shift | KeyCode.F3,
-				mac: { primary: KeyMod.CtrlCmd | KeyMod.Shift | KeyCode.KeyG }
-			}]
+			keybinding: [
+				{
+					when: CONTEXT_BROWSER_FIND_WIDGET_FOCUSED,
+					weight: KeybindingWeight.EditorContrib,
+					primary: KeyMod.Shift | KeyCode.Enter
+				},
+				{
+					when: CONTEXT_BROWSER_FIND_WIDGET_VISIBLE,
+					weight: KeybindingWeight.EditorContrib,
+					primary: KeyMod.Shift | KeyCode.F3,
+					mac: { primary: KeyMod.CtrlCmd | KeyMod.Shift | KeyCode.KeyG }
+				}
+			]
 		});
 	}
 

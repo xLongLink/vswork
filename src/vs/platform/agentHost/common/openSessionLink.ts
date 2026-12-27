@@ -31,27 +31,38 @@ const AGENT_HOST_CHAT_LINK_PATH_SEGMENT = '/chat/';
 
 export type AgentSessionLinkStatus = 'untitled' | 'inProgress' | 'needsInput' | 'completed' | 'error';
 
-export function buildAgentSessionLinkPresentation(title: string, description: string | undefined, status: AgentSessionLinkStatus, kind: 'session' | 'chat' = 'session'): ILinkPresentation {
+export function buildAgentSessionLinkPresentation(
+	title: string,
+	description: string | undefined,
+	status: AgentSessionLinkStatus,
+	kind: 'session' | 'chat' = 'session'
+): ILinkPresentation {
 	const presentationStatus = getAgentSessionLinkPresentationStatus(status);
 	return {
 		kind,
 		title,
 		...(description ? { detail: description } : {}),
 		status: presentationStatus,
-		tooltip: localize('agentSessionLink.tooltip', "{0} · {1}", title, presentationStatus.label),
-		ariaLabel: kind === 'chat'
-			? localize('agentChatLink.ariaLabel', "Agent chat {0}, {1}", title, presentationStatus.label)
-			: localize('agentSessionLink.ariaLabel', "Agent session {0}, {1}", title, presentationStatus.label),
+		tooltip: localize('agentSessionLink.tooltip', '{0} · {1}', title, presentationStatus.label),
+		ariaLabel:
+			kind === 'chat'
+				? localize('agentChatLink.ariaLabel', 'Agent chat {0}, {1}', title, presentationStatus.label)
+				: localize('agentSessionLink.ariaLabel', 'Agent session {0}, {1}', title, presentationStatus.label)
 	};
 }
 
 function getAgentSessionLinkPresentationStatus(status: AgentSessionLinkStatus): ILinkPresentationStatus {
 	switch (status) {
-		case 'untitled': return { kind: 'neutral', label: localize('agentSessionLink.notStarted', "Not started") };
-		case 'inProgress': return { kind: 'pending', label: localize('agentSessionLink.working', "Working") };
-		case 'needsInput': return { kind: 'warning', label: localize('agentSessionLink.needsInput', "Needs attention") };
-		case 'completed': return { kind: 'success', label: localize('agentSessionLink.completed', "Completed") };
-		case 'error': return { kind: 'error', label: localize('agentSessionLink.error', "Error") };
+		case 'untitled':
+			return { kind: 'neutral', label: localize('agentSessionLink.notStarted', 'Not started') };
+		case 'inProgress':
+			return { kind: 'pending', label: localize('agentSessionLink.working', 'Working') };
+		case 'needsInput':
+			return { kind: 'warning', label: localize('agentSessionLink.needsInput', 'Needs attention') };
+		case 'completed':
+			return { kind: 'success', label: localize('agentSessionLink.completed', 'Completed') };
+		case 'error':
+			return { kind: 'error', label: localize('agentSessionLink.error', 'Error') };
 	}
 }
 
@@ -124,7 +135,13 @@ export function buildOpenSessionLinkUri(backendSession: URI | string, chatId?: s
  *
  * Shape: `<product-protocol>://agents/agent-host-session/<provider>/<rawSessionId>[/chat/<chatId>]`.
  */
-export function buildExternalOpenSessionLinkUri(productUrlProtocol: string, backendSession: URI | string, chatId?: string, turnId?: string, connectionAuthority?: string): string {
+export function buildExternalOpenSessionLinkUri(
+	productUrlProtocol: string,
+	backendSession: URI | string,
+	chatId?: string,
+	turnId?: string,
+	connectionAuthority?: string
+): string {
 	const sessionLinkText = buildOpenSessionLinkUri(backendSession, undefined, undefined, connectionAuthority);
 	const link = URI.parse(sessionLinkText);
 	const sessionLink = link.with({ query: '' }).toString();
@@ -165,16 +182,13 @@ export function parseExternalOpenSessionLinkUri(uri: URI | string, productUrlPro
 		}
 	}
 	const sessionTarget = hasChatSegment ? sessionPath.slice(0, chatSegmentIndex) : sessionPath;
-	const query = [
-		chatId ? `chat=${encodeURIComponent(chatId)}` : undefined,
-		parsed.query,
-	].filter(queryPart => !!queryPart).join('&');
+	const query = [chatId ? `chat=${encodeURIComponent(chatId)}` : undefined, parsed.query].filter(queryPart => !!queryPart).join('&');
 	const sessionLink = URI.from({
 		scheme: AGENT_HOST_SESSION_LINK_SCHEME,
 		authority: sessionTarget.slice(0, providerEnd),
 		path: sessionTarget.slice(providerEnd),
 		query,
-		fragment: parsed.fragment,
+		fragment: parsed.fragment
 	});
 	return parseOpenSessionLinkUri(sessionLink) ? sessionLink : undefined;
 }
@@ -252,7 +266,12 @@ function readOpenSessionLinkQueryParam(uri: URI | string, name: string): string 
  * This mirrors the link the host builds when resolving chat attachments so the
  * chat-reference chip in the input opens the exact same target.
  */
-export function buildOpenSessionLinkForChat(owner: URI | string, chatResource: URI | string, defaultChat: URI | string | undefined, connectionAuthority: string | undefined): string | undefined {
+export function buildOpenSessionLinkForChat(
+	owner: URI | string,
+	chatResource: URI | string,
+	defaultChat: URI | string | undefined,
+	connectionAuthority: string | undefined
+): string | undefined {
 	try {
 		const resourceStr = chatResource.toString();
 		if (!isAhpChatChannel(resourceStr) || (defaultChat !== undefined && resourceStr === defaultChat.toString())) {

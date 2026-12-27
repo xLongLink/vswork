@@ -16,7 +16,7 @@ const connectionTokenRegex = /^[0-9A-Za-z_-]+$/;
 
 export const enum ServerConnectionTokenType {
 	None,
-	Optional,// TODO: Remove this soon
+	Optional, // TODO: Remove this soon
 	Mandatory
 }
 
@@ -31,30 +31,32 @@ export class NoneServerConnectionToken {
 export class MandatoryServerConnectionToken {
 	public readonly type = ServerConnectionTokenType.Mandatory;
 
-	constructor(public readonly value: string) {
-	}
+	constructor(public readonly value: string) {}
 
 	public validate(connectionToken: unknown): boolean {
-		return (connectionToken === this.value);
+		return connectionToken === this.value;
 	}
 }
 
 export type ServerConnectionToken = NoneServerConnectionToken | MandatoryServerConnectionToken;
 
 export class ServerConnectionTokenParseError {
-	constructor(
-		public readonly message: string
-	) { }
+	constructor(public readonly message: string) {}
 }
 
-export async function parseServerConnectionToken(args: ServerParsedArgs, defaultValue: () => Promise<string>): Promise<ServerConnectionToken | ServerConnectionTokenParseError> {
+export async function parseServerConnectionToken(
+	args: ServerParsedArgs,
+	defaultValue: () => Promise<string>
+): Promise<ServerConnectionToken | ServerConnectionTokenParseError> {
 	const withoutConnectionToken = args['without-connection-token'];
 	const connectionToken = args['connection-token'];
 	const connectionTokenFile = args['connection-token-file'];
 
 	if (withoutConnectionToken) {
 		if (typeof connectionToken !== 'undefined' || typeof connectionTokenFile !== 'undefined') {
-			return new ServerConnectionTokenParseError(`Please do not use the argument '--connection-token' or '--connection-token-file' at the same time as '--without-connection-token'.`);
+			return new ServerConnectionTokenParseError(
+				`Please do not use the argument '--connection-token' or '--connection-token-file' at the same time as '--without-connection-token'.`
+			);
 		}
 		return new NoneServerConnectionToken();
 	}
@@ -72,7 +74,9 @@ export async function parseServerConnectionToken(args: ServerParsedArgs, default
 		}
 
 		if (!connectionTokenRegex.test(rawConnectionToken)) {
-			return new ServerConnectionTokenParseError(`The connection token defined in '${connectionTokenFile} does not adhere to the characters 0-9, a-z, A-Z, _, or -.`);
+			return new ServerConnectionTokenParseError(
+				`The connection token defined in '${connectionTokenFile} does not adhere to the characters 0-9, a-z, A-Z, _, or -.`
+			);
 		}
 
 		return new MandatoryServerConnectionToken(rawConnectionToken);
@@ -104,7 +108,7 @@ export async function determineServerConnectionToken(args: ServerParsedArgs): Pr
 			if (connectionTokenRegex.test(connectionToken)) {
 				return connectionToken;
 			}
-		} catch (err) { }
+		} catch (err) {}
 
 		// No connection token found, generate one
 		const connectionToken = generateUuid();
@@ -112,14 +116,18 @@ export async function determineServerConnectionToken(args: ServerParsedArgs): Pr
 		try {
 			// Try to store it
 			await Promises.writeFile(storageLocation, connectionToken, { mode: 0o600 });
-		} catch (err) { }
+		} catch (err) {}
 
 		return connectionToken;
 	};
 	return parseServerConnectionToken(args, readOrGenerateConnectionToken);
 }
 
-export function requestHasValidConnectionToken(connectionToken: ServerConnectionToken, req: Pick<http.IncomingMessage, 'headers'>, searchParams: URLSearchParams) {
+export function requestHasValidConnectionToken(
+	connectionToken: ServerConnectionToken,
+	req: Pick<http.IncomingMessage, 'headers'>,
+	searchParams: URLSearchParams
+) {
 	// First check if there is a valid query parameter
 	const queryTokens = searchParams.getAll(connectionTokenQueryName);
 	if (connectionToken.validate(queryTokens.length > 1 ? queryTokens : queryTokens[0])) {

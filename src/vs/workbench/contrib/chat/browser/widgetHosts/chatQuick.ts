@@ -47,7 +47,9 @@ export class QuickChatService extends Disposable implements IQuickChatService {
 	readonly _serviceBrand: undefined;
 
 	private readonly _onDidClose = this._register(new Emitter<void>());
-	get onDidClose() { return this._onDidClose.event; }
+	get onDidClose() {
+		return this._onDidClose.event;
+	}
 
 	private _input: IQuickWidget | undefined;
 	// TODO@TylerLeonhardt: support multiple chat providers eventually
@@ -59,7 +61,7 @@ export class QuickChatService extends Disposable implements IQuickChatService {
 		@IQuickInputService private readonly quickInputService: IQuickInputService,
 		@IChatService private readonly chatService: IChatService,
 		@IInstantiationService private readonly instantiationService: IInstantiationService,
-		@INotificationService private readonly notificationService: INotificationService,
+		@INotificationService private readonly notificationService: INotificationService
 	) {
 		super();
 	}
@@ -90,10 +92,12 @@ export class QuickChatService extends Disposable implements IQuickChatService {
 			// If this is a partial query, the value should be cleared when closed as otherwise it
 			// would remain for the next time the quick chat is opened in any context.
 			if (options?.isPartialQuery) {
-				const disposable = this._store.add(Event.once(this.onDidClose)(() => {
-					this._currentChat?.clearValue();
-					this._store.delete(disposable);
-				}));
+				const disposable = this._store.add(
+					Event.once(this.onDidClose)(() => {
+						this._currentChat?.clearValue();
+						this._store.delete(disposable);
+					})
+				);
 			}
 		}
 	}
@@ -146,12 +150,14 @@ export class QuickChatService extends Disposable implements IQuickChatService {
 			this._currentChat.show();
 		}
 
-		disposableStore.add(this._input.onDidHide(() => {
-			disposableStore.dispose();
-			this._currentChat!.hide();
-			this._input = undefined;
-			this._onDidClose.fire();
-		}));
+		disposableStore.add(
+			this._input.onDidHide(() => {
+				disposableStore.dispose();
+				this._currentChat!.hide();
+				this._input = undefined;
+				this._onDidClose.fire();
+			})
+		);
 
 		this._currentChat.focus();
 		if (options?.query) {
@@ -215,7 +221,7 @@ export class QuickChat extends Disposable {
 		@IAgentHostEnablementService private readonly agentHostEnablementService: IAgentHostEnablementService,
 		@ILocalChatAvailabilityService private readonly localChatAvailabilityService: ILocalChatAvailabilityService,
 		@IManagedSettingsService private readonly managedSettingsService: IManagedSettingsService,
-		@IAccountPolicyGateService private readonly accountPolicyGateService: IAccountPolicyGateService,
+		@IAccountPolicyGateService private readonly accountPolicyGateService: IAccountPolicyGateService
 	) {
 		super();
 	}
@@ -239,12 +245,14 @@ export class QuickChat extends Disposable {
 			this.widget.focusInput();
 			const value = this.widget.inputEditor.getValue();
 			if (value) {
-				this.widget.inputEditor.setSelection(selection ?? {
-					startLineNumber: 1,
-					startColumn: 1,
-					endLineNumber: 1,
-					endColumn: value.length + 1
-				});
+				this.widget.inputEditor.setSelection(
+					selection ?? {
+						startLineNumber: 1,
+						startColumn: 1,
+						endLineNumber: 1,
+						endColumn: value.length + 1
+					}
+				);
 			}
 		}
 	}
@@ -279,12 +287,9 @@ export class QuickChat extends Disposable {
 			// NOTE: if this changes, we need to make sure disposables in this function are tracked differently.
 			throw new Error('Cannot render quick chat twice');
 		}
-		const scopedInstantiationService = this._register(this.instantiationService.createChild(
-			new ServiceCollection([
-				IContextKeyService,
-				this._register(this.contextKeyService.createScoped(parent))
-			])
-		));
+		const scopedInstantiationService = this._register(
+			this.instantiationService.createChild(new ServiceCollection([IContextKeyService, this._register(this.contextKeyService.createScoped(parent))]))
+		);
 		this.widget = this._register(
 			scopedInstantiationService.createInstance(
 				ChatWidget,
@@ -302,7 +307,7 @@ export class QuickChat extends Disposable {
 					submitHandler: async () => {
 						await this.whenReady();
 						return false;
-					},
+					}
 				},
 				{
 					listForeground: quickInputForeground,
@@ -310,23 +315,33 @@ export class QuickChat extends Disposable {
 					overlayBackground: EDITOR_DRAG_AND_DROP_BACKGROUND,
 					inputEditorBackground: inputBackground,
 					resultEditorBackground: editorBackground
-				}));
-		this._register(this.widget.onDidChangeViewModel(({ currentSessionResource }) => {
-			if (!currentSessionResource || this.modelCancellation.token.isCancellationRequested || isEqual(currentSessionResource, this.modelRef?.object.sessionResource)) {
-				return;
-			}
-			const modelRef = this.chatService.acquireExistingSession(currentSessionResource, 'ChatQuick#onDidChangeViewModel');
-			if (modelRef) {
-				this.modelRef?.dispose();
-				this.modelRef = modelRef;
-			}
-		}));
+				}
+			)
+		);
+		this._register(
+			this.widget.onDidChangeViewModel(({ currentSessionResource }) => {
+				if (
+					!currentSessionResource ||
+					this.modelCancellation.token.isCancellationRequested ||
+					isEqual(currentSessionResource, this.modelRef?.object.sessionResource)
+				) {
+					return;
+				}
+				const modelRef = this.chatService.acquireExistingSession(currentSessionResource, 'ChatQuick#onDidChangeViewModel');
+				if (modelRef) {
+					this.modelRef?.dispose();
+					this.modelRef = modelRef;
+				}
+			})
+		);
 		this.widget.render(parent);
-		this._register(this.widget.input.onDidChangeCurrentChatMode(() => {
-			if (this.widget.input.currentModeObs.get().kind !== ChatModeKind.Ask) {
-				this.widget.input.setChatMode(ChatMode.Ask.id, false);
-			}
-		}));
+		this._register(
+			this.widget.input.onDidChangeCurrentChatMode(() => {
+				if (this.widget.input.currentModeObs.get().kind !== ChatModeKind.Ask) {
+					this.widget.input.setChatMode(ChatMode.Ask.id, false);
+				}
+			})
+		);
 		this.widget.setVisible(true);
 		this.widget.setDynamicChatTreeItemLayout(2, this.maxHeight);
 		this.initializeModel();
@@ -339,22 +354,38 @@ export class QuickChat extends Disposable {
 		const disclaimerElement = dom.append(parent, dom.$('.disclaimer.hidden'));
 		const disposables = this._store.add(new DisposableStore());
 
-		this._register(autorun(reader => {
-			disposables.clear();
-			dom.reset(disclaimerElement);
+		this._register(
+			autorun(reader => {
+				disposables.clear();
+				dom.reset(disclaimerElement);
 
-			const sentiment = this.chatEntitlementService.sentimentObs.read(reader);
-			const anonymous = this.chatEntitlementService.anonymousObs.read(reader);
-			const requestInProgress = this.chatService.requestInProgressObs.read(reader);
+				const sentiment = this.chatEntitlementService.sentimentObs.read(reader);
+				const anonymous = this.chatEntitlementService.anonymousObs.read(reader);
+				const requestInProgress = this.chatService.requestInProgressObs.read(reader);
 
-			const showDisclaimer = !sentiment.completed && anonymous && !requestInProgress;
-			disclaimerElement.classList.toggle('hidden', !showDisclaimer);
+				const showDisclaimer = !sentiment.completed && anonymous && !requestInProgress;
+				disclaimerElement.classList.toggle('hidden', !showDisclaimer);
 
-			if (showDisclaimer) {
-				const renderedMarkdown = disposables.add(this.markdownRendererService.render(new MarkdownString(localize({ key: 'termsDisclaimer', comment: ['{Locked="]({2})"}', '{Locked="]({3})"}'] }, "By continuing with {0} Copilot, you agree to {1}'s [Terms]({2}) and [Privacy Statement]({3})", product.defaultChatAgent?.provider?.default?.name ?? '', product.defaultChatAgent?.provider?.default?.name ?? '', product.defaultChatAgent?.termsStatementUrl ?? '', product.defaultChatAgent?.privacyStatementUrl ?? ''), { isTrusted: true })));
-				disclaimerElement.appendChild(renderedMarkdown.element);
-			}
-		}));
+				if (showDisclaimer) {
+					const renderedMarkdown = disposables.add(
+						this.markdownRendererService.render(
+							new MarkdownString(
+								localize(
+									{ key: 'termsDisclaimer', comment: ['{Locked="]({2})"}', '{Locked="]({3})"}'] },
+									"By continuing with {0} Copilot, you agree to {1}'s [Terms]({2}) and [Privacy Statement]({3})",
+									product.defaultChatAgent?.provider?.default?.name ?? '',
+									product.defaultChatAgent?.provider?.default?.name ?? '',
+									product.defaultChatAgent?.termsStatementUrl ?? '',
+									product.defaultChatAgent?.privacyStatementUrl ?? ''
+								),
+								{ isTrusted: true }
+							)
+						)
+					);
+					disclaimerElement.appendChild(renderedMarkdown.element);
+				}
+			})
+		);
 	}
 
 	private get maxHeight(): number {
@@ -362,32 +393,40 @@ export class QuickChat extends Disposable {
 	}
 
 	private registerListeners(parent: HTMLElement): void {
-		this._register(this.layoutService.onDidLayoutMainContainer(() => {
-			if (this.widget.visible) {
-				this.widget.updateDynamicChatTreeItemLayout(2, this.maxHeight);
-			} else {
-				// If the chat is not visible, then we should defer updating the layout
-				// because it relies on offsetHeight which only works correctly
-				// when the chat is visible.
-				this._deferUpdatingDynamicLayout = true;
-			}
-		}));
-		this._register(this.widget.onDidChangeHeight((e) => this.sash.layout()));
+		this._register(
+			this.layoutService.onDidLayoutMainContainer(() => {
+				if (this.widget.visible) {
+					this.widget.updateDynamicChatTreeItemLayout(2, this.maxHeight);
+				} else {
+					// If the chat is not visible, then we should defer updating the layout
+					// because it relies on offsetHeight which only works correctly
+					// when the chat is visible.
+					this._deferUpdatingDynamicLayout = true;
+				}
+			})
+		);
+		this._register(this.widget.onDidChangeHeight(e => this.sash.layout()));
 		const width = parent.offsetWidth;
-		this._register(this.sash.onDidStart(() => {
-			this.widget.isDynamicChatTreeItemLayoutEnabled = false;
-		}));
-		this._register(this.sash.onDidChange((e) => {
-			if (e.currentY < QuickChat.DEFAULT_MIN_HEIGHT || e.currentY > this.maxHeight) {
-				return;
-			}
-			this.widget.layout(e.currentY, width);
-			this.sash.layout();
-		}));
-		this._register(this.sash.onDidReset(() => {
-			this.widget.isDynamicChatTreeItemLayoutEnabled = true;
-			this.widget.layoutDynamicChatTreeItemMode();
-		}));
+		this._register(
+			this.sash.onDidStart(() => {
+				this.widget.isDynamicChatTreeItemLayoutEnabled = false;
+			})
+		);
+		this._register(
+			this.sash.onDidChange(e => {
+				if (e.currentY < QuickChat.DEFAULT_MIN_HEIGHT || e.currentY > this.maxHeight) {
+					return;
+				}
+				this.widget.layout(e.currentY, width);
+				this.sash.layout();
+			})
+		);
+		this._register(
+			this.sash.onDidReset(() => {
+				this.widget.isDynamicChatTreeItemLayoutEnabled = true;
+				this.widget.layoutDynamicChatTreeItemMode();
+			})
+		);
 	}
 
 	async acceptInput() {
@@ -403,7 +442,7 @@ export class QuickChat extends Disposable {
 		const value = this.widget.getInputState();
 		const widget = await this.chatWidgetService.openSession(sessionResource, ChatViewPaneTarget);
 		if (!widget?.viewModel || !isEqual(widget.viewModel.sessionResource, sessionResource)) {
-			throw new Error(localize('quickChat.openSessionFailed', "Could not open this conversation in Chat. Please try again."));
+			throw new Error(localize('quickChat.openSessionFailed', 'Could not open this conversation in Chat. Please try again.'));
 		}
 		if (value) {
 			widget.viewModel.model.inputModel.setState(value);
@@ -440,19 +479,42 @@ export class QuickChat extends Disposable {
 		if (token.isCancellationRequested || generation !== this.modelGeneration) {
 			throw new CancellationError();
 		}
-		const resolved = getDefaultNewChatSessionTypeAndReasonFromServices(this.configurationService, this.chatSessionsService, this.storageService, this.workspaceContextService.getWorkspace(), this.agentHostEnablementService.enabled.get(), { currentSessionType, localChatHidden: this.localChatAvailabilityService.hidden.get() }, this.agentHostEnablementService.managedSandboxEnforced.get(), requiresCopilotAgentHost(this.managedSettingsService, this.configurationService));
-		const modelRef = resolved.sessionType === localChatSessionType
-			? this.chatService.startNewLocalSession(ChatAgentLocation.Chat, { disableBackgroundKeepAlive: true, debugOwner: 'ChatQuick#updateModel', sessionTypeSelectionReason: resolved.selectionReason })
-			: await this.chatService.acquireOrLoadSession(getNewChatSessionResource(resolved.sessionType), ChatAgentLocation.Chat, token, 'ChatQuick#updateModel', resolved.selectionReason);
+		const resolved = getDefaultNewChatSessionTypeAndReasonFromServices(
+			this.configurationService,
+			this.chatSessionsService,
+			this.storageService,
+			this.workspaceContextService.getWorkspace(),
+			this.agentHostEnablementService.enabled.get(),
+			{ currentSessionType, localChatHidden: this.localChatAvailabilityService.hidden.get() },
+			this.agentHostEnablementService.managedSandboxEnforced.get(),
+			requiresCopilotAgentHost(this.managedSettingsService, this.configurationService)
+		);
+		const modelRef =
+			resolved.sessionType === localChatSessionType
+				? this.chatService.startNewLocalSession(ChatAgentLocation.Chat, {
+						disableBackgroundKeepAlive: true,
+						debugOwner: 'ChatQuick#updateModel',
+						sessionTypeSelectionReason: resolved.selectionReason
+					})
+				: await this.chatService.acquireOrLoadSession(
+						getNewChatSessionResource(resolved.sessionType),
+						ChatAgentLocation.Chat,
+						token,
+						'ChatQuick#updateModel',
+						resolved.selectionReason
+					);
 		if (token.isCancellationRequested || generation !== this.modelGeneration) {
 			modelRef?.dispose();
 			throw new CancellationError();
 		}
 		if (!modelRef) {
-			throw new Error(localize('quickChat.startSessionFailed', "Could not start the selected chat session. Please try again."));
+			throw new Error(localize('quickChat.startSessionFailed', 'Could not start the selected chat session. Please try again.'));
 		}
 		const inputState = { ...this.widget.getInputState() };
-		if ((currentSessionType ?? localChatSessionType) !== resolved.sessionType && inputState.selectedModel?.metadata.targetChatSessionType !== resolved.sessionType) {
+		if (
+			(currentSessionType ?? localChatSessionType) !== resolved.sessionType &&
+			inputState.selectedModel?.metadata.targetChatSessionType !== resolved.sessionType
+		) {
 			delete inputState.selectedModel;
 			delete inputState.modelConfiguration;
 			delete inputState.modelConfigurationIsTransient;

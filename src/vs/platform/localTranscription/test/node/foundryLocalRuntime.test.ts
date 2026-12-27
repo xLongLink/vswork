@@ -24,11 +24,10 @@ import {
 	promoteDir,
 	provisionRuntime,
 	requiredRuntimeFileNames,
-	resolveProxyUrl,
+	resolveProxyUrl
 } from '../../node/foundryLocalRuntime.js';
 
 flakySuite('FoundryLocalRuntime', () => {
-
 	let testDir: string;
 	const platformKey = 'linux-x64'; // arbitrary; the cache layout is platform-key agnostic
 	const version = '1.2.3';
@@ -80,7 +79,7 @@ flakySuite('FoundryLocalRuntime', () => {
 		writeMarker(testDir, platformKey);
 		const differentPin = await isRuntimeProvisioned(testDir, platformKey, {
 			...download,
-			integrityByTarget: { [platformKey]: 'f'.repeat(64) },
+			integrityByTarget: { [platformKey]: 'f'.repeat(64) }
 		});
 		assert.deepStrictEqual({ legacy, differentPin }, { legacy: false, differentPin: false });
 	});
@@ -114,15 +113,31 @@ flakySuite('FoundryLocalRuntime', () => {
 	});
 
 	test('requiredRuntimeFileNames: includes addons and shared libraries', () => {
-		assert.deepStrictEqual({
-			linux: requiredRuntimeFileNames('linux-x64'),
-			darwin: requiredRuntimeFileNames('darwin-arm64'),
-			win32: requiredRuntimeFileNames('win32-x64'),
-		}, {
-			linux: ['foundry_local_node.node', 'foundry_local_preload.node', 'libfoundry_local.so', 'libonnxruntime.so.1', 'libonnxruntime-genai.so'],
-			darwin: ['foundry_local_node.node', 'foundry_local_preload.node', 'libfoundry_local.dylib', 'libonnxruntime.1.dylib', 'libonnxruntime-genai.dylib'],
-			win32: ['foundry_local_node.node', 'foundry_local_preload.node', 'foundry_local.dll', 'Microsoft.Windows.AI.MachineLearning.dll', 'onnxruntime.dll', 'onnxruntime-genai.dll'],
-		});
+		assert.deepStrictEqual(
+			{
+				linux: requiredRuntimeFileNames('linux-x64'),
+				darwin: requiredRuntimeFileNames('darwin-arm64'),
+				win32: requiredRuntimeFileNames('win32-x64')
+			},
+			{
+				linux: ['foundry_local_node.node', 'foundry_local_preload.node', 'libfoundry_local.so', 'libonnxruntime.so.1', 'libonnxruntime-genai.so'],
+				darwin: [
+					'foundry_local_node.node',
+					'foundry_local_preload.node',
+					'libfoundry_local.dylib',
+					'libonnxruntime.1.dylib',
+					'libonnxruntime-genai.dylib'
+				],
+				win32: [
+					'foundry_local_node.node',
+					'foundry_local_preload.node',
+					'foundry_local.dll',
+					'Microsoft.Windows.AI.MachineLearning.dll',
+					'onnxruntime.dll',
+					'onnxruntime-genai.dll'
+				]
+			}
+		);
 	});
 
 	test('isRuntimeProvisioned: a different arch marker does not satisfy this arch', async () => {
@@ -174,13 +189,16 @@ flakySuite('FoundryLocalRuntime', () => {
 
 		await publishRuntime(stagingTarget, testDir, platformKey, download, CancellationToken.None);
 
-		assert.deepStrictEqual({
-			winner: fs.readFileSync(join(targetDir, 'winner'), 'utf8'),
-			stagingStillExists: fs.existsSync(stagingTarget),
-		}, {
-			winner: 'winner',
-			stagingStillExists: true,
-		});
+		assert.deepStrictEqual(
+			{
+				winner: fs.readFileSync(join(targetDir, 'winner'), 'utf8'),
+				stagingStillExists: fs.existsSync(stagingTarget)
+			},
+			{
+				winner: 'winner',
+				stagingStillExists: true
+			}
+		);
 	});
 
 	test('publishRuntime: replaces an unmarked existing payload', async () => {
@@ -194,13 +212,16 @@ flakySuite('FoundryLocalRuntime', () => {
 			fs.writeFileSync(join(stagingTarget, name), 'native');
 		}
 		await publishRuntime(stagingTarget, testDir, platformKey, download, CancellationToken.None);
-		assert.deepStrictEqual({
-			completed: await isRuntimeProvisioned(testDir, platformKey, download),
-			contents: fs.readFileSync(join(targetDir, 'libonnxruntime-genai.so'), 'utf8'),
-		}, {
-			completed: true,
-			contents: 'native',
-		});
+		assert.deepStrictEqual(
+			{
+				completed: await isRuntimeProvisioned(testDir, platformKey, download),
+				contents: fs.readFileSync(join(targetDir, 'libonnxruntime-genai.so'), 'utf8')
+			},
+			{
+				completed: true,
+				contents: 'native'
+			}
+		);
 	});
 
 	test('publishRuntime: replaces a legacy cached payload', async () => {
@@ -212,13 +233,16 @@ flakySuite('FoundryLocalRuntime', () => {
 
 		await publishRuntime(join(testDir, 'staging', 'prebuilds', platformKey), testDir, platformKey, download, CancellationToken.None);
 
-		assert.deepStrictEqual({
-			completed: await isRuntimeProvisioned(testDir, platformKey, download),
-			contents: fs.readFileSync(join(targetDir, 'libonnxruntime-genai.so'), 'utf8'),
-		}, {
-			completed: true,
-			contents: 'native',
-		});
+		assert.deepStrictEqual(
+			{
+				completed: await isRuntimeProvisioned(testDir, platformKey, download),
+				contents: fs.readFileSync(join(targetDir, 'libonnxruntime-genai.so'), 'utf8')
+			},
+			{
+				completed: true,
+				contents: 'native'
+			}
+		);
 	});
 
 	test('publishRuntime: removes a directory marker while repairing the cache', async () => {
@@ -232,15 +256,18 @@ flakySuite('FoundryLocalRuntime', () => {
 
 		await publishRuntime(join(testDir, 'staging', 'prebuilds', platformKey), testDir, platformKey, download, CancellationToken.None);
 
-		assert.deepStrictEqual({
-			completed: await isRuntimeProvisioned(testDir, platformKey, download),
-			contents: fs.readFileSync(join(targetDir, 'libonnxruntime-genai.so'), 'utf8'),
-			markerIsFile: fs.statSync(markerPath).isFile(),
-		}, {
-			completed: true,
-			contents: 'native',
-			markerIsFile: true,
-		});
+		assert.deepStrictEqual(
+			{
+				completed: await isRuntimeProvisioned(testDir, platformKey, download),
+				contents: fs.readFileSync(join(targetDir, 'libonnxruntime-genai.so'), 'utf8'),
+				markerIsFile: fs.statSync(markerPath).isFile()
+			},
+			{
+				completed: true,
+				contents: 'native',
+				markerIsFile: true
+			}
+		);
 	});
 
 	test('publishRuntime: repairs a runtime directory replaced by a file', async () => {
@@ -252,22 +279,22 @@ flakySuite('FoundryLocalRuntime', () => {
 
 		await publishRuntime(join(testDir, 'staging', 'prebuilds', platformKey), testDir, platformKey, download, CancellationToken.None);
 
-		assert.deepStrictEqual({
-			completed: await isRuntimeProvisioned(testDir, platformKey, download),
-			contents: fs.readFileSync(join(targetDir, 'libonnxruntime-genai.so'), 'utf8'),
-		}, {
-			completed: true,
-			contents: 'native',
-		});
+		assert.deepStrictEqual(
+			{
+				completed: await isRuntimeProvisioned(testDir, platformKey, download),
+				contents: fs.readFileSync(join(targetDir, 'libonnxruntime-genai.so'), 'utf8')
+			},
+			{
+				completed: true,
+				contents: 'native'
+			}
+		);
 	});
 
 	test('publishRuntime: does not mark an incomplete staged payload as complete', async () => {
 		const stagingTarget = join(testDir, 'staging', 'prebuilds', platformKey);
 		fs.mkdirSync(stagingTarget, { recursive: true });
-		await assert.rejects(
-			publishRuntime(stagingTarget, testDir, platformKey, download, CancellationToken.None),
-			/incomplete after publication/,
-		);
+		await assert.rejects(publishRuntime(stagingTarget, testDir, platformKey, download, CancellationToken.None), /incomplete after publication/);
 		assert.strictEqual(await isRuntimeProvisioned(testDir, platformKey, download), false);
 	});
 
@@ -283,7 +310,7 @@ flakySuite('FoundryLocalRuntime', () => {
 			noProxySuffix: resolveProxyUrl('https://api.nuget.org/', { HTTPS_PROXY: 'http://proxy:8080', NO_PROXY: '.nuget.org' }),
 			noProxyWildcard: resolveProxyUrl('https://api.nuget.org/', { HTTPS_PROXY: 'http://proxy:8080', NO_PROXY: '*' }),
 			noProxyMiss: resolveProxyUrl('https://api.nuget.org/', { HTTPS_PROXY: 'http://proxy:8080', NO_PROXY: 'example.com' }),
-			invalidUrl: resolveProxyUrl('not a url', { HTTPS_PROXY: 'http://proxy:8080' }),
+			invalidUrl: resolveProxyUrl('not a url', { HTTPS_PROXY: 'http://proxy:8080' })
 		};
 
 		assert.deepStrictEqual(actual, {
@@ -297,7 +324,7 @@ flakySuite('FoundryLocalRuntime', () => {
 			noProxySuffix: undefined,
 			noProxyWildcard: undefined,
 			noProxyMiss: 'http://proxy:8080',
-			invalidUrl: undefined,
+			invalidUrl: undefined
 		});
 	});
 
@@ -327,8 +354,8 @@ flakySuite('FoundryLocalRuntime', () => {
 			urlTemplate: `${url}/{target}.tgz`,
 			version: '1.2.3',
 			integrityByTarget: {
-				[key]: await sha256OfFile(tgz),
-			},
+				[key]: await sha256OfFile(tgz)
+			}
 		};
 	}
 
@@ -356,7 +383,7 @@ flakySuite('FoundryLocalRuntime', () => {
 		return {
 			url: `http://127.0.0.1:${port}`,
 			requested,
-			dispose: () => new Promise<void>(resolve => server.close(() => resolve())),
+			dispose: () => new Promise<void>(resolve => server.close(() => resolve()))
 		};
 	}
 
@@ -383,17 +410,20 @@ flakySuite('FoundryLocalRuntime', () => {
 				throw err;
 			});
 			const reused = await ensureFoundryLocalRuntime(testDir, download, CancellationToken.None);
-			assert.deepStrictEqual({
-				restored,
-				reused,
-				requested: server.requested,
-				contents: fs.readFileSync(join(restored, 'foundry_local_node.node'), 'utf8'),
-			}, {
-				restored: join(testDir, 'verified', download.version, 'prebuilds', hostKey),
-				reused: restored,
-				requested: [`${hostKey}.tgz`],
-				contents: 'native',
-			});
+			assert.deepStrictEqual(
+				{
+					restored,
+					reused,
+					requested: server.requested,
+					contents: fs.readFileSync(join(restored, 'foundry_local_node.node'), 'utf8')
+				},
+				{
+					restored: join(testDir, 'verified', download.version, 'prebuilds', hostKey),
+					reused: restored,
+					requested: [`${hostKey}.tgz`],
+					contents: 'native'
+				}
+			);
 		} finally {
 			await server.dispose();
 		}
@@ -413,7 +443,10 @@ flakySuite('FoundryLocalRuntime', () => {
 			for (const name of requiredRuntimeFileNames(platformKey)) {
 				assert.strictEqual(fs.existsSync(join(overrideDir, 'prebuilds', platformKey, name)), true);
 			}
-			assert.strictEqual(fs.readFileSync(join(overrideDir, `.complete-${platformKey}`), 'utf8'), `v1:${download.version}:${download.integrityByTarget[platformKey]}\n`);
+			assert.strictEqual(
+				fs.readFileSync(join(overrideDir, `.complete-${platformKey}`), 'utf8'),
+				`v1:${download.version}:${download.integrityByTarget[platformKey]}\n`
+			);
 			assert.strictEqual(await isRuntimeProvisioned(overrideDir, platformKey, download), true);
 		} finally {
 			await server.dispose();
@@ -425,10 +458,7 @@ flakySuite('FoundryLocalRuntime', () => {
 		try {
 			const overrideDir = join(testDir, '1.2.3');
 			const download = { urlTemplate: `${server.url}/{target}.tgz`, version: '1.2.3', integrityByTarget: { [platformKey]: '0'.repeat(64) } };
-			await assert.rejects(
-				provisionRuntime(overrideDir, platformKey, download, CancellationToken.None),
-				/status 404/,
-			);
+			await assert.rejects(provisionRuntime(overrideDir, platformKey, download, CancellationToken.None), /status 404/);
 			assert.strictEqual(await isRuntimeProvisioned(overrideDir, platformKey, download), false);
 		} finally {
 			await server.dispose();
@@ -441,10 +471,7 @@ flakySuite('FoundryLocalRuntime', () => {
 		try {
 			const overrideDir = join(testDir, '1.2.3');
 			const download = await makeDownload(server.url, tgz);
-			await assert.rejects(
-				provisionRuntime(overrideDir, platformKey, download, CancellationToken.None),
-				/expected files are missing/,
-			);
+			await assert.rejects(provisionRuntime(overrideDir, platformKey, download, CancellationToken.None), /expected files are missing/);
 			assert.strictEqual(await isRuntimeProvisioned(overrideDir, platformKey, download), false);
 		} finally {
 			await server.dispose();
@@ -467,7 +494,9 @@ flakySuite('FoundryLocalRuntime', () => {
 
 	test('provisionRuntime: missing integrity data fails before fetching', async () => {
 		const download = { urlTemplate: 'http://127.0.0.1:1/{target}.tgz', version: '1.2.3', integrityByTarget: {} };
-		await assert.rejects(provisionRuntime(join(testDir, '1.2.3'), platformKey, download, CancellationToken.None), /Missing or invalid dictation runtime SHA-256 integrity data/);
+		await assert.rejects(
+			provisionRuntime(join(testDir, '1.2.3'), platformKey, download, CancellationToken.None),
+			/Missing or invalid dictation runtime SHA-256 integrity data/
+		);
 	});
-
 });

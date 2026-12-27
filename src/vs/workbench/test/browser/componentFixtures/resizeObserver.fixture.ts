@@ -18,29 +18,36 @@ function renderLoopContextProbe(context: ComponentFixtureContext): void {
 	status.dataset.warningCount = '0';
 
 	const observation = context.disposableStore.add(new MutableDisposable<IDisposable>());
-	context.disposableStore.add(dom.addDisposableListener(targetWindow, dom.EventType.ERROR, event => {
-		if (!(event instanceof ErrorEvent) || !event.message.includes('ResizeObserver loop')) {
-			return;
-		}
+	context.disposableStore.add(
+		dom.addDisposableListener(targetWindow, dom.EventType.ERROR, event => {
+			if (!(event instanceof ErrorEvent) || !event.message.includes('ResizeObserver loop')) {
+				return;
+			}
 
-		status.dataset.warningCount = '1';
-		status.dataset.observerContext = dom.getRecentDisposableResizeObserverContextForLoopError(event.message, targetWindow) ?? '';
-		status.textContent = 'Captured ResizeObserver loop warning';
-		observation.clear();
-	}));
+			status.dataset.warningCount = '1';
+			status.dataset.observerContext = dom.getRecentDisposableResizeObserverContextForLoopError(event.message, targetWindow) ?? '';
+			status.textContent = 'Captured ResizeObserver loop warning';
+			observation.clear();
+		})
+	);
 
-	const observer = context.disposableStore.add(new dom.DisposableResizeObserver(
-		'ResizeObserverContextFixture.selfResizer',
-		() => target.style.width = `${target.getBoundingClientRect().width + 1}px`,
-		targetWindow,
-	));
+	const observer = context.disposableStore.add(
+		new dom.DisposableResizeObserver(
+			'ResizeObserverContextFixture.selfResizer',
+			() => (target.style.width = `${target.getBoundingClientRect().width + 1}px`),
+			targetWindow
+		)
+	);
 	observation.value = observer.observe(target);
 }
 
-export default defineThemedFixtureGroup({ path: 'base/resizeObserver/' }, {
-	LoopContext: defineComponentFixture({
-		labels: { kind: 'animated' },
-		virtualTime: { enabled: false },
-		render: renderLoopContextProbe,
-	}),
-});
+export default defineThemedFixtureGroup(
+	{ path: 'base/resizeObserver/' },
+	{
+		LoopContext: defineComponentFixture({
+			labels: { kind: 'animated' },
+			virtualTime: { enabled: false },
+			render: renderLoopContextProbe
+		})
+	}
+);

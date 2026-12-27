@@ -24,12 +24,16 @@ suite('BrowserViewDialogs', () => {
 		queue.respond(first, { accept: true, username: 'user', password: 'password' });
 		const stale = queue.respond(first, { accept: false });
 		queue.respond(queue.pendingDialog!.requestId, { accept: false });
-		assert.deepStrictEqual({ beforeAnswer, changes, responses, stale, pending: queue.pendingDialog }, {
-			beforeAnswer: ['https://example.com'],
-			changes: ['https://example.com', 'https://second.example.com', undefined],
-			responses: [{ accept: true, username: 'user', password: 'password' }, { accept: false }],
-			stale: false, pending: undefined,
-		});
+		assert.deepStrictEqual(
+			{ beforeAnswer, changes, responses, stale, pending: queue.pendingDialog },
+			{
+				beforeAnswer: ['https://example.com'],
+				changes: ['https://example.com', 'https://second.example.com', undefined],
+				responses: [{ accept: true, username: 'user', password: 'password' }, { accept: false }],
+				stale: false,
+				pending: undefined
+			}
+		);
 	});
 
 	test('navigation cleanup cancels all challenges and rejects reentrant challenges', () => {
@@ -41,7 +45,7 @@ suite('BrowserViewDialogs', () => {
 		});
 		queue.request(dialog, response => responses.push(response.accept));
 		queue.settleAll();
-		queue.request(dialog, () => { });
+		queue.request(dialog, () => {});
 		assert.deepStrictEqual({ responses, pending: queue.pendingDialog?.origin }, { responses: [false, false, false], pending: 'https://example.com' });
 	});
 
@@ -56,7 +60,7 @@ suite('BrowserViewDialogs', () => {
 
 	test('invalid credentials leave the challenge pending', () => {
 		const queue = store.add(new BrowserViewDialogs());
-		queue.request(dialog, () => { });
+		queue.request(dialog, () => {});
 		const pending = queue.pendingDialog!;
 		assert.throws(() => queue.respond(pending.requestId, { accept: true }), /Invalid browser authentication response/);
 		assert.strictEqual(queue.pendingDialog, pending);
@@ -74,10 +78,13 @@ suite('BrowserViewDialogs', () => {
 		queue.respond(queue.pendingDialog!.requestId, { accept: false });
 		queue.respond(queue.pendingDialog!.requestId, { accept: true, promptText: 'answer' });
 		queue.respond(queue.pendingDialog!.requestId, { accept: false });
-		assert.deepStrictEqual({ types, responses }, {
-			types: ['alert', 'confirm', 'prompt', 'login', undefined],
-			responses: [{ accept: true }, { accept: false }, { accept: true, promptText: 'answer' }, { accept: false }],
-		});
+		assert.deepStrictEqual(
+			{ types, responses },
+			{
+				types: ['alert', 'confirm', 'prompt', 'login', undefined],
+				responses: [{ accept: true }, { accept: false }, { accept: true, promptText: 'answer' }, { accept: false }]
+			}
+		);
 	});
 
 	for (const loginFirst of [true, false]) {
@@ -86,14 +93,19 @@ suite('BrowserViewDialogs', () => {
 			const responses: string[] = [];
 			const changes: (string | undefined)[] = [];
 			store.add(queue.onDidChangeDialog(request => changes.push(request?.type)));
-			const types = loginFirst ? ['login', 'alert', 'prompt'] as const : ['alert', 'login', 'prompt'] as const;
+			const types = loginFirst ? (['login', 'alert', 'prompt'] as const) : (['alert', 'login', 'prompt'] as const);
 			for (const type of types) {
 				queue.request({ type, origin: 'https://example.com' }, () => responses.push(type));
 			}
 			queue.settleJavaScriptDialogs();
-			assert.deepStrictEqual({ responses, changes, pending: queue.pendingDialog?.type }, {
-				responses: ['alert', 'prompt'], changes: loginFirst ? ['login'] : ['alert', 'login'], pending: 'login',
-			});
+			assert.deepStrictEqual(
+				{ responses, changes, pending: queue.pendingDialog?.type },
+				{
+					responses: ['alert', 'prompt'],
+					changes: loginFirst ? ['login'] : ['alert', 'login'],
+					pending: 'login'
+				}
+			);
 		});
 	}
 
@@ -104,13 +116,22 @@ suite('BrowserViewDialogs', () => {
 		const types: (string | undefined)[] = [];
 		store.add(queue.onDidChangeDialog(request => types.push(request?.type)));
 		for (let i = 0; i < 2; i++) {
-			queue.request({ type: 'prompt', origin: 'https://frame.example', message: 'Frame prompt' }, response => responses.push(response.accept), () => attached);
+			queue.request(
+				{ type: 'prompt', origin: 'https://frame.example', message: 'Frame prompt' },
+				response => responses.push(response.accept),
+				() => attached
+			);
 		}
-		queue.request(dialog, () => { });
+		queue.request(dialog, () => {});
 		attached = false;
 		queue.cancelInvalid();
-		assert.deepStrictEqual({ responses, types, pending: queue.pendingDialog?.type }, {
-			responses: [false, false], types: ['prompt', 'login'], pending: 'login',
-		});
+		assert.deepStrictEqual(
+			{ responses, types, pending: queue.pendingDialog?.type },
+			{
+				responses: [false, false],
+				types: ['prompt', 'login'],
+				pending: 'login'
+			}
+		);
 	});
 });

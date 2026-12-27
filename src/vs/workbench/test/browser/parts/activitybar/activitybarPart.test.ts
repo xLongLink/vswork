@@ -13,11 +13,26 @@ import { TestExtensionService, TestStorageService } from '../../../common/workbe
 import { TestHostService, TestLayoutService, TestMenuService, workbenchInstantiationService } from '../../workbenchTestServices.js';
 import { ActivitybarPart, ActivityBarCompositeBar } from '../../../../browser/parts/activitybar/activitybarPart.js';
 import { IViewSize } from '../../../../../base/browser/ui/grid/grid.js';
-import { COMPACT_FLOATING_PANEL_OUTER_MARGIN, isCompactMenuInTitlebar, IWorkbenchLayoutService, LayoutSettings, ModernUIDensity, ModernUIEditorTabStyle, Parts, Position } from '../../../../services/layout/browser/layoutService.js';
+import {
+	COMPACT_FLOATING_PANEL_OUTER_MARGIN,
+	isCompactMenuInTitlebar,
+	IWorkbenchLayoutService,
+	LayoutSettings,
+	ModernUIDensity,
+	ModernUIEditorTabStyle,
+	Parts,
+	Position
+} from '../../../../services/layout/browser/layoutService.js';
 import { mainWindow } from '../../../../../base/browser/window.js';
 import { IConfigurationChangeEvent, IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
 import { IPaneCompositePart } from '../../../../browser/parts/paneCompositePart.js';
-import { getPinnedViewContainers, IPaneCompositeBarOptions, onDidChangePinnedViewContainers, PaneCompositeBar, setWindowPinnedViewContainers } from '../../../../browser/parts/paneCompositeBar.js';
+import {
+	getPinnedViewContainers,
+	IPaneCompositeBarOptions,
+	onDidChangePinnedViewContainers,
+	PaneCompositeBar,
+	setWindowPinnedViewContainers
+} from '../../../../browser/parts/paneCompositeBar.js';
 import { timeout } from '../../../../../base/common/async.js';
 import { ViewPaneContainer } from '../../../../browser/parts/views/viewPaneContainer.js';
 import { SyncDescriptor } from '../../../../../platform/instantiation/common/descriptors.js';
@@ -29,7 +44,14 @@ import { Extensions, PaneCompositeDescriptor } from '../../../../browser/panecom
 import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
 import { IViewContainerModel, IViewDescriptorService, ViewContainer, ViewContainerLocation } from '../../../../common/views.js';
 import { IActivityService } from '../../../../services/activity/common/activity.js';
-import { ACTIVITY_BAR_BACKGROUND, ACTIVITY_BAR_BORDER, EDITOR_GROUP_HEADER_CONNECTED_TABS_BACKGROUND, EDITOR_GROUP_HEADER_TABS_BACKGROUND, MODERN_ACTIVITY_BAR_BACKGROUND, MODERN_ACTIVITY_BAR_INACTIVE_BACKGROUND } from '../../../../common/theme.js';
+import {
+	ACTIVITY_BAR_BACKGROUND,
+	ACTIVITY_BAR_BORDER,
+	EDITOR_GROUP_HEADER_CONNECTED_TABS_BACKGROUND,
+	EDITOR_GROUP_HEADER_TABS_BACKGROUND,
+	MODERN_ACTIVITY_BAR_BACKGROUND,
+	MODERN_ACTIVITY_BAR_INACTIVE_BACKGROUND
+} from '../../../../common/theme.js';
 import { editorBackground } from '../../../../../platform/theme/common/colorRegistry.js';
 import { ActionsOrientation } from '../../../../../base/browser/ui/actionbar/actionbar.js';
 import { Dimension } from '../../../../../base/browser/dom.js';
@@ -45,15 +67,23 @@ import { setFullscreen } from '../../../../../base/browser/browser.js';
 
 function stubMenubarServices(instantiationService: TestInstantiationService): void {
 	// The custom menu bar expects the main menu to have at least one (possibly empty) group.
-	instantiationService.stub(IMenuService, new class extends TestMenuService {
-		override createMenu(): IMenu {
-			return { onDidChange: Event.None, dispose: () => undefined, getActions: () => [['', []]] };
-		}
-	}());
-	instantiationService.stub(IUpdateService, new class extends mock<IUpdateService>() {
-		override readonly onStateChange = Event.None;
-		override get state() { return { type: StateType.Uninitialized as const }; }
-	}());
+	instantiationService.stub(
+		IMenuService,
+		new (class extends TestMenuService {
+			override createMenu(): IMenu {
+				return { onDidChange: Event.None, dispose: () => undefined, getActions: () => [['', []]] };
+			}
+		})()
+	);
+	instantiationService.stub(
+		IUpdateService,
+		new (class extends mock<IUpdateService>() {
+			override readonly onStateChange = Event.None;
+			override get state() {
+				return { type: StateType.Uninitialized as const };
+			}
+		})()
+	);
 }
 
 // On web, the first CustomMenubarControl lazily registers a global focus action that is never
@@ -79,9 +109,11 @@ interface ILayoutTestHarness {
 // `super.layout()` resolves through the prototype chain, so calling the extracted method
 // against a harness still runs the real `PaneCompositeBar.layout` and hands the resulting
 // dimension to `compositeBar`.
-const activityBarCompositeBarLayout = Reflect.get(ActivityBarCompositeBar.prototype, 'layout') as (this: ILayoutTestHarness, width: number, height: number) => void;
-
-
+const activityBarCompositeBarLayout = Reflect.get(ActivityBarCompositeBar.prototype, 'layout') as (
+	this: ILayoutTestHarness,
+	width: number,
+	height: number
+) => void;
 
 class StubPaneCompositePart implements IPaneCompositePart {
 	declare readonly _serviceBrand: undefined;
@@ -96,33 +128,58 @@ class StubPaneCompositePart implements IPaneCompositePart {
 	onDidPaneCompositeOpen = new Emitter<IPaneComposite>().event;
 	onDidPaneCompositeClose = new Emitter<IPaneComposite>().event;
 	onDidChangePinnedViewContainers = Event.None;
-	openPaneComposite(): Promise<IPaneComposite | undefined> { return Promise.resolve(undefined); }
-	getPaneComposites(): PaneCompositeDescriptor[] { return []; }
-	getPaneComposite(): PaneCompositeDescriptor | undefined { return undefined; }
-	getActivePaneComposite(): IPaneComposite | undefined { return undefined; }
-	getProgressIndicator() { return undefined; }
-	hideActivePaneComposite(): void { }
-	getLastActivePaneCompositeId(): string { return ''; }
-	getPinnedPaneCompositeIds(): string[] { return []; }
-	getVisiblePaneCompositeIds(): string[] { return []; }
-	getPaneCompositeIds(): string[] { return []; }
-	getPinnedViewContainers() { return []; }
-	setWindowPinnedViewContainers(): void { }
-	layout(): void { }
-	dispose(): void { }
+	openPaneComposite(): Promise<IPaneComposite | undefined> {
+		return Promise.resolve(undefined);
+	}
+	getPaneComposites(): PaneCompositeDescriptor[] {
+		return [];
+	}
+	getPaneComposite(): PaneCompositeDescriptor | undefined {
+		return undefined;
+	}
+	getActivePaneComposite(): IPaneComposite | undefined {
+		return undefined;
+	}
+	getProgressIndicator() {
+		return undefined;
+	}
+	hideActivePaneComposite(): void {}
+	getLastActivePaneCompositeId(): string {
+		return '';
+	}
+	getPinnedPaneCompositeIds(): string[] {
+		return [];
+	}
+	getVisiblePaneCompositeIds(): string[] {
+		return [];
+	}
+	getPaneCompositeIds(): string[] {
+		return [];
+	}
+	getPinnedViewContainers() {
+		return [];
+	}
+	setWindowPinnedViewContainers(): void {}
+	layout(): void {}
+	dispose(): void {}
 }
 
 class TestFloatingPanelsLayoutService extends TestLayoutService {
 	floatingPanelsEnabled = false;
 	modernUICompact = false;
 	sideBarPosition = Position.LEFT;
-	override isFloatingPanelsEnabled(): boolean { return this.floatingPanelsEnabled; }
-	override isModernUICompact(): boolean { return this.modernUICompact; }
-	override getSideBarPosition(): Position { return this.sideBarPosition; }
+	override isFloatingPanelsEnabled(): boolean {
+		return this.floatingPanelsEnabled;
+	}
+	override isModernUICompact(): boolean {
+		return this.modernUICompact;
+	}
+	override getSideBarPosition(): Position {
+		return this.sideBarPosition;
+	}
 }
 
 suite('ActivitybarPart', () => {
-
 	const disposables = new DisposableStore();
 
 	let fixture: HTMLElement;
@@ -139,12 +196,20 @@ suite('ActivitybarPart', () => {
 		disposables.clear();
 	});
 
-	function createActivitybarPart(compact: boolean, floatingPanelsEnabled = false, sideBarPosition = Position.LEFT, colors: { [id: string]: string | undefined } = {}, modernUICompact = false, instantiationService?: IInstantiationService, tabStyle = ModernUIEditorTabStyle.Pill): { part: ActivitybarPart; configService: TestConfigurationService; layoutService: TestFloatingPanelsLayoutService; hostService: TestHostService } {
+	function createActivitybarPart(
+		compact: boolean,
+		floatingPanelsEnabled = false,
+		sideBarPosition = Position.LEFT,
+		colors: { [id: string]: string | undefined } = {},
+		modernUICompact = false,
+		instantiationService?: IInstantiationService,
+		tabStyle = ModernUIEditorTabStyle.Pill
+	): { part: ActivitybarPart; configService: TestConfigurationService; layoutService: TestFloatingPanelsLayoutService; hostService: TestHostService } {
 		const configService = new TestConfigurationService({
 			[LayoutSettings.ACTIVITY_BAR_COMPACT]: compact,
 			[LayoutSettings.MODERN_UI]: floatingPanelsEnabled,
 			[LayoutSettings.MODERN_UI_DENSITY]: modernUICompact ? ModernUIDensity.Compact : ModernUIDensity.Default,
-			[LayoutSettings.MODERN_UI_EDITOR_TAB_STYLE]: tabStyle,
+			[LayoutSettings.MODERN_UI_EDITOR_TAB_STYLE]: tabStyle
 		});
 		const storageService = disposables.add(new TestStorageService());
 		const themeService = new TestThemeService(new TestColorTheme(colors));
@@ -160,25 +225,33 @@ suite('ActivitybarPart', () => {
 
 		// Stub instantiation service—createCompositeBar is only called in show(),
 		// which we skip in unit tests focused on dimensions / style behaviour.
-		const stubInstantiationService = instantiationService ?? { createInstance: () => { throw new Error('not expected'); } } as unknown as IInstantiationService;
+		const stubInstantiationService =
+			instantiationService ??
+			({
+				createInstance: () => {
+					throw new Error('not expected');
+				}
+			} as unknown as IInstantiationService);
 
-		const part = disposables.add(new ActivitybarPart(
-			ViewContainerLocation.Sidebar,
-			new StubPaneCompositePart(),
-			stubInstantiationService,
-			layoutService,
-			themeService,
-			storageService,
-			configService,
-			hostService,
-		));
+		const part = disposables.add(
+			new ActivitybarPart(
+				ViewContainerLocation.Sidebar,
+				new StubPaneCompositePart(),
+				stubInstantiationService,
+				layoutService,
+				themeService,
+				storageService,
+				configService,
+				hostService
+			)
+		);
 
 		return { part, configService, layoutService, hostService };
 	}
 
 	function fireConfigChange(configService: TestConfigurationService, key: string): void {
 		configService.onDidChangeConfigurationEmitter.fire({
-			affectsConfiguration: (k: string) => k === key,
+			affectsConfiguration: (k: string) => k === key
 		} satisfies Partial<IConfigurationChangeEvent> as unknown as IConfigurationChangeEvent);
 	}
 
@@ -226,12 +299,12 @@ suite('ActivitybarPart', () => {
 			{
 				width: ActivitybarPart.ACTIVITYBAR_WIDTH,
 				actionHeight: ActivitybarPart.ACTION_HEIGHT,
-				iconSize: ActivitybarPart.ICON_SIZE,
+				iconSize: ActivitybarPart.ICON_SIZE
 			},
 			{
 				width: 48,
 				actionHeight: 48,
-				iconSize: 24,
+				iconSize: 24
 			}
 		);
 	});
@@ -241,12 +314,12 @@ suite('ActivitybarPart', () => {
 			{
 				width: ActivitybarPart.COMPACT_ACTIVITYBAR_WIDTH,
 				actionHeight: ActivitybarPart.COMPACT_ACTION_HEIGHT,
-				iconSize: ActivitybarPart.COMPACT_ICON_SIZE,
+				iconSize: ActivitybarPart.COMPACT_ICON_SIZE
 			},
 			{
 				width: 36,
 				actionHeight: 28,
-				iconSize: 16,
+				iconSize: 16
 			}
 		);
 	});
@@ -256,12 +329,12 @@ suite('ActivitybarPart', () => {
 			{
 				width: ActivitybarPart.FLOATING_ACTIVITYBAR_WIDTH,
 				actionHeight: ActivitybarPart.FLOATING_ACTION_HEIGHT,
-				compactWidth: ActivitybarPart.FLOATING_COMPACT_ACTIVITYBAR_WIDTH,
+				compactWidth: ActivitybarPart.FLOATING_COMPACT_ACTIVITYBAR_WIDTH
 			},
 			{
 				width: 36,
 				actionHeight: 36,
-				compactWidth: 28,
+				compactWidth: 28
 			}
 		);
 	});
@@ -300,21 +373,24 @@ suite('ActivitybarPart', () => {
 			return part.minimumWidth;
 		};
 
-		assert.deepStrictEqual({
-			left: widthOf(Position.LEFT, true),
-			leftCollapsed: widthOf(Position.LEFT, false),
-			right: widthOf(Position.RIGHT, true),
-			rightCollapsed: widthOf(Position.RIGHT, false),
-			compactRightCollapsed: widthOf(Position.RIGHT, false, true),
-		}, {
-			left: base,
-			leftCollapsed: base,
-			right: base,
-			// Only here does the rail follow another card and have to supply the gap itself.
-			rightCollapsed: withLeadingGap,
-			// Compact keeps its cards joined edge to edge, so no gap is ever needed.
-			compactRightCollapsed: ActivitybarPart.FLOATING_ACTIVITYBAR_WIDTH + COMPACT_FLOATING_PANEL_OUTER_MARGIN + ActivitybarPart.FLOATING_COMPACT_LANE,
-		});
+		assert.deepStrictEqual(
+			{
+				left: widthOf(Position.LEFT, true),
+				leftCollapsed: widthOf(Position.LEFT, false),
+				right: widthOf(Position.RIGHT, true),
+				rightCollapsed: widthOf(Position.RIGHT, false),
+				compactRightCollapsed: widthOf(Position.RIGHT, false, true)
+			},
+			{
+				left: base,
+				leftCollapsed: base,
+				right: base,
+				// Only here does the rail follow another card and have to supply the gap itself.
+				rightCollapsed: withLeadingGap,
+				// Compact keeps its cards joined edge to edge, so no gap is ever needed.
+				compactRightCollapsed: ActivitybarPart.FLOATING_ACTIVITYBAR_WIDTH + COMPACT_FLOATING_PANEL_OUTER_MARGIN + ActivitybarPart.FLOATING_COMPACT_LANE
+			}
+		);
 	});
 
 	test('compact Modern UI density reserves only the rail padding', () => {
@@ -324,7 +400,7 @@ suite('ActivitybarPart', () => {
 			{ min: part.minimumWidth, max: part.maximumWidth },
 			{
 				min: ActivitybarPart.FLOATING_ACTIVITYBAR_WIDTH + COMPACT_FLOATING_PANEL_OUTER_MARGIN + ActivitybarPart.FLOATING_COMPACT_LANE,
-				max: ActivitybarPart.FLOATING_ACTIVITYBAR_WIDTH + COMPACT_FLOATING_PANEL_OUTER_MARGIN + ActivitybarPart.FLOATING_COMPACT_LANE,
+				max: ActivitybarPart.FLOATING_ACTIVITYBAR_WIDTH + COMPACT_FLOATING_PANEL_OUTER_MARGIN + ActivitybarPart.FLOATING_COMPACT_LANE
 			}
 		);
 	});
@@ -413,13 +489,16 @@ suite('ActivitybarPart', () => {
 		configService.setUserConfiguration(LayoutSettings.MODERN_UI_DENSITY, ModernUIDensity.Compact);
 		fireConfigChange(configService, LayoutSettings.MODERN_UI_DENSITY);
 
-		assert.deepStrictEqual({
-			events,
-			minimumWidth: part.minimumWidth,
-		}, {
-			events: [undefined],
-			minimumWidth: ActivitybarPart.FLOATING_ACTIVITYBAR_WIDTH + COMPACT_FLOATING_PANEL_OUTER_MARGIN + ActivitybarPart.FLOATING_COMPACT_LANE,
-		});
+		assert.deepStrictEqual(
+			{
+				events,
+				minimumWidth: part.minimumWidth
+			},
+			{
+				events: [undefined],
+				minimumWidth: ActivitybarPart.FLOATING_ACTIVITYBAR_WIDTH + COMPACT_FLOATING_PANEL_OUTER_MARGIN + ActivitybarPart.FLOATING_COMPACT_LANE
+			}
+		);
 	});
 
 	// --- CSS custom properties on element -----------------------------------
@@ -472,15 +551,18 @@ suite('ActivitybarPart', () => {
 		fixture.appendChild(element);
 		part.create(element);
 
-		assert.deepStrictEqual({
-			width: element.style.getPropertyValue('--activity-bar-width'),
-			actionHeight: element.style.getPropertyValue('--activity-bar-action-height'),
-			iconSize: element.style.getPropertyValue('--activity-bar-icon-size'),
-		}, {
-			width: `${ActivitybarPart.FLOATING_ACTIVITYBAR_WIDTH}px`,
-			actionHeight: `${ActivitybarPart.FLOATING_ACTION_HEIGHT}px`,
-			iconSize: `${ActivitybarPart.ICON_SIZE}px`,
-		});
+		assert.deepStrictEqual(
+			{
+				width: element.style.getPropertyValue('--activity-bar-width'),
+				actionHeight: element.style.getPropertyValue('--activity-bar-action-height'),
+				iconSize: element.style.getPropertyValue('--activity-bar-icon-size')
+			},
+			{
+				width: `${ActivitybarPart.FLOATING_ACTIVITYBAR_WIDTH}px`,
+				actionHeight: `${ActivitybarPart.FLOATING_ACTION_HEIGHT}px`,
+				iconSize: `${ActivitybarPart.ICON_SIZE}px`
+			}
+		);
 	});
 
 	test('toggling compact updates CSS custom properties on element', () => {
@@ -522,22 +604,25 @@ suite('ActivitybarPart', () => {
 			return { inlineBorderColor: el.style.borderColor, bordered: el.classList.contains('bordered') };
 		};
 
-		assert.deepStrictEqual({
-			modern: render(true),
-			classic: render(false),
-		}, {
-			// The rail is a floating card, so `modernActivityBar.border` drives it from CSS and
-			// no inline colour is written — which is what lets the seam be styled per edge.
-			modern: { inlineBorderColor: '', bordered: false },
-			classic: { inlineBorderColor: 'rgb(18, 52, 86)', bordered: true },
-		});
+		assert.deepStrictEqual(
+			{
+				modern: render(true),
+				classic: render(false)
+			},
+			{
+				// The rail is a floating card, so `modernActivityBar.border` drives it from CSS and
+				// no inline colour is written — which is what lets the seam be styled per edge.
+				modern: { inlineBorderColor: '', bordered: false },
+				classic: { inlineBorderColor: 'rgb(18, 52, 86)', bordered: true }
+			}
+		);
 	});
 
 	test('uses the inactive background only for inactive Modern UI windows', () => {
 		const { part, configService, hostService } = createActivitybarPart(false, true, Position.LEFT, {
 			[ACTIVITY_BAR_BACKGROUND]: '#123456',
 			[MODERN_ACTIVITY_BAR_BACKGROUND]: '#abcdef',
-			[MODERN_ACTIVITY_BAR_INACTIVE_BACKGROUND]: '#654321',
+			[MODERN_ACTIVITY_BAR_INACTIVE_BACKGROUND]: '#654321'
 		});
 		const el = document.createElement('div');
 		fixture.appendChild(el);
@@ -556,19 +641,22 @@ suite('ActivitybarPart', () => {
 		configService.setUserConfiguration(LayoutSettings.MODERN_UI, false);
 		fireConfigChange(configService, LayoutSettings.MODERN_UI);
 
-		assert.deepStrictEqual({
-			activeModernBackground,
-			inactiveAuxiliaryModernBackground,
-			refocusedAuxiliaryModernBackground,
-			inactiveModernBackground,
-			inactiveClassicBackground: el.style.backgroundColor,
-		}, {
-			activeModernBackground: 'rgb(171, 205, 239)',
-			inactiveAuxiliaryModernBackground: 'rgb(101, 67, 33)',
-			refocusedAuxiliaryModernBackground: 'rgb(101, 67, 33)',
-			inactiveModernBackground: 'rgb(101, 67, 33)',
-			inactiveClassicBackground: 'rgb(18, 52, 86)',
-		});
+		assert.deepStrictEqual(
+			{
+				activeModernBackground,
+				inactiveAuxiliaryModernBackground,
+				refocusedAuxiliaryModernBackground,
+				inactiveModernBackground,
+				inactiveClassicBackground: el.style.backgroundColor
+			},
+			{
+				activeModernBackground: 'rgb(171, 205, 239)',
+				inactiveAuxiliaryModernBackground: 'rgb(101, 67, 33)',
+				refocusedAuxiliaryModernBackground: 'rgb(101, 67, 33)',
+				inactiveModernBackground: 'rgb(101, 67, 33)',
+				inactiveClassicBackground: 'rgb(18, 52, 86)'
+			}
+		);
 	});
 
 	test('default Activity Bar keeps its own colors when connected tabs are enabled', async () => {
@@ -576,13 +664,21 @@ suite('ActivitybarPart', () => {
 		for (const colors of [
 			{ [editorBackground]: '#000000', [EDITOR_GROUP_HEADER_CONNECTED_TABS_BACKGROUND]: '#ffffff80', [EDITOR_GROUP_HEADER_TABS_BACKGROUND]: '#123456' },
 			{ [editorBackground]: '#000000', [EDITOR_GROUP_HEADER_TABS_BACKGROUND]: '#345678' },
-			{ [editorBackground]: '#102030' },
+			{ [editorBackground]: '#102030' }
 		]) {
-			const { part, configService, hostService } = createActivitybarPart(false, true, Position.LEFT, {
-				[MODERN_ACTIVITY_BAR_BACKGROUND]: '#abcdef',
-				[MODERN_ACTIVITY_BAR_INACTIVE_BACKGROUND]: '#654321',
-				...colors,
-			}, false, undefined, ModernUIEditorTabStyle.Connected);
+			const { part, configService, hostService } = createActivitybarPart(
+				false,
+				true,
+				Position.LEFT,
+				{
+					[MODERN_ACTIVITY_BAR_BACKGROUND]: '#abcdef',
+					[MODERN_ACTIVITY_BAR_INACTIVE_BACKGROUND]: '#654321',
+					...colors
+				},
+				false,
+				undefined,
+				ModernUIEditorTabStyle.Connected
+			);
 			hostService.setActiveWindow(mainWindow.vscodeWindowId);
 			const element = document.createElement('div');
 			fixture.appendChild(element);
@@ -597,7 +693,7 @@ suite('ActivitybarPart', () => {
 		assert.deepStrictEqual(actual, [
 			{ active: 'rgb(171, 205, 239)', inactive: 'rgb(101, 67, 33)', pill: 'rgb(101, 67, 33)' },
 			{ active: 'rgb(171, 205, 239)', inactive: 'rgb(101, 67, 33)', pill: 'rgb(101, 67, 33)' },
-			{ active: 'rgb(171, 205, 239)', inactive: 'rgb(101, 67, 33)', pill: 'rgb(101, 67, 33)' },
+			{ active: 'rgb(171, 205, 239)', inactive: 'rgb(101, 67, 33)', pill: 'rgb(101, 67, 33)' }
 		]);
 	});
 
@@ -647,7 +743,7 @@ suite('ActivitybarPart', () => {
 			bothEdgesExposed: layoutContentHeight([]),
 
 			// Experiment disabled: the activity bar is not a floating card, so no gutters at all.
-			floatingPanelsDisabled: layoutContentHeight([], false),
+			floatingPanelsDisabled: layoutContentHeight([], false)
 		};
 
 		assert.deepStrictEqual(actual, {
@@ -656,24 +752,27 @@ suite('ActivitybarPart', () => {
 			bannerInsteadOfTitleBar: 300 - margin - borders,
 			statusBarHidden: 300 - outerMargin - borders,
 			bothEdgesExposed: 300 - outerMargin * 2 - borders,
-			floatingPanelsDisabled: 300,
+			floatingPanelsDisabled: 300
 		});
 	});
 
 	test('compact density keeps the activity bar flush with window chrome', () => {
 		const outerMargin = COMPACT_FLOATING_PANEL_OUTER_MARGIN;
 		const borders = ActivitybarPart.FLOATING_BORDER * 2;
-		assert.deepStrictEqual({
-			titleAndStatusBarVisible: layoutContentHeight([Parts.TITLEBAR_PART, Parts.STATUSBAR_PART], true, true),
-			titleBarHidden: layoutContentHeight([Parts.STATUSBAR_PART], true, true),
-			statusBarHidden: layoutContentHeight([Parts.TITLEBAR_PART], true, true),
-			bothEdgesExposed: layoutContentHeight([], true, true),
-		}, {
-			titleAndStatusBarVisible: 300 - outerMargin - borders,
-			titleBarHidden: 300 - outerMargin * 2 - borders,
-			statusBarHidden: 300 - outerMargin - borders,
-			bothEdgesExposed: 300 - outerMargin * 2 - borders,
-		});
+		assert.deepStrictEqual(
+			{
+				titleAndStatusBarVisible: layoutContentHeight([Parts.TITLEBAR_PART, Parts.STATUSBAR_PART], true, true),
+				titleBarHidden: layoutContentHeight([Parts.STATUSBAR_PART], true, true),
+				statusBarHidden: layoutContentHeight([Parts.TITLEBAR_PART], true, true),
+				bothEdgesExposed: layoutContentHeight([], true, true)
+			},
+			{
+				titleAndStatusBarVisible: 300 - outerMargin - borders,
+				titleBarHidden: 300 - outerMargin * 2 - borders,
+				statusBarHidden: 300 - outerMargin - borders,
+				bothEdgesExposed: 300 - outerMargin * 2 - borders
+			}
+		);
 	});
 
 	// --- composite bar item sizing -------------------------------------------
@@ -681,17 +780,37 @@ suite('ActivitybarPart', () => {
 	// The composite bar decides how many activity icons fit before collapsing the rest into
 	// the overflow ("Additional Views") menu, so the size it is handed has to match the
 	// vertical space an item actually occupies in the current mode.
-	function capturedCompositeBarOptions(compact: boolean, floatingPanelsEnabled: boolean, modernUICompact = false, tabStyle = ModernUIEditorTabStyle.Pill): { options: IPaneCompositeBarOptions; globalActivities: { actionHeight: number; actionGap: number } } {
+	function capturedCompositeBarOptions(
+		compact: boolean,
+		floatingPanelsEnabled: boolean,
+		modernUICompact = false,
+		tabStyle = ModernUIEditorTabStyle.Pill
+	): { options: IPaneCompositeBarOptions; globalActivities: { actionHeight: number; actionGap: number } } {
 		let captured: IPaneCompositeBarOptions | undefined;
 		let capturedGlobalActivities: { actionHeight: number; actionGap: number } | undefined;
-		const stubCompositeBar = { create: () => { }, layout: () => { }, dispose: () => { } };
-		const { part } = createActivitybarPart(compact, floatingPanelsEnabled, Position.LEFT, {}, modernUICompact, {
-			createInstance: (_descriptor: typeof ActivityBarCompositeBar, _location: ViewContainerLocation, options: IPaneCompositeBarOptions, _part: Parts, _paneCompositePart: IPaneCompositePart, globalActivities: { actionHeight: number; actionGap: number }) => {
-				captured = options;
-				capturedGlobalActivities = globalActivities;
-				return stubCompositeBar;
-			}
-		} as unknown as IInstantiationService, tabStyle);
+		const stubCompositeBar = { create: () => {}, layout: () => {}, dispose: () => {} };
+		const { part } = createActivitybarPart(
+			compact,
+			floatingPanelsEnabled,
+			Position.LEFT,
+			{},
+			modernUICompact,
+			{
+				createInstance: (
+					_descriptor: typeof ActivityBarCompositeBar,
+					_location: ViewContainerLocation,
+					options: IPaneCompositeBarOptions,
+					_part: Parts,
+					_paneCompositePart: IPaneCompositePart,
+					globalActivities: { actionHeight: number; actionGap: number }
+				) => {
+					captured = options;
+					capturedGlobalActivities = globalActivities;
+					return stubCompositeBar;
+				}
+			} as unknown as IInstantiationService,
+			tabStyle
+		);
 
 		const el = document.createElement('div');
 		fixture.appendChild(el);
@@ -703,7 +822,10 @@ suite('ActivitybarPart', () => {
 
 	test('composite bar item size tracks the rendered item stride in every mode', () => {
 		const sizesFor = (compact: boolean, floatingPanelsEnabled: boolean, modernUICompact = false) => {
-			const { options: { compositeSize, overflowActionSize }, globalActivities } = capturedCompositeBarOptions(compact, floatingPanelsEnabled, modernUICompact);
+			const {
+				options: { compositeSize, overflowActionSize },
+				globalActivities
+			} = capturedCompositeBarOptions(compact, floatingPanelsEnabled, modernUICompact);
 			return { compositeSize, overflowActionSize, globalActivities };
 		};
 
@@ -713,7 +835,7 @@ suite('ActivitybarPart', () => {
 				classicCompact: sizesFor(true, false),
 				modernDefault: sizesFor(false, true),
 				modernCompact: sizesFor(true, true),
-				modernCompactDensity: sizesFor(false, true, true),
+				modernCompactDensity: sizesFor(false, true, true)
 			},
 			{
 				// Items stack flush against each other, so the stride is just the action height.
@@ -724,7 +846,7 @@ suite('ActivitybarPart', () => {
 				modernCompact: { compositeSize: 28, overflowActionSize: 28, globalActivities: { actionHeight: 28, actionGap: 0 } },
 				// The compact density tightens that gap to 4px, and the stride has to follow it
 				// so items do not collapse into the overflow menu early.
-				modernCompactDensity: { compositeSize: 40, overflowActionSize: 40, globalActivities: { actionHeight: 36, actionGap: 4 } },
+				modernCompactDensity: { compositeSize: 40, overflowActionSize: 40, globalActivities: { actionHeight: 36, actionGap: 4 } }
 			}
 		);
 	});
@@ -738,7 +860,7 @@ suite('ActivitybarPart', () => {
 					actionHeight: globalActivities.actionHeight,
 					actionGap: globalActivities.actionGap,
 					compositeSize: options.compositeSize,
-					overflowActionSize: options.overflowActionSize,
+					overflowActionSize: options.overflowActionSize
 				});
 			}
 		}
@@ -746,7 +868,7 @@ suite('ActivitybarPart', () => {
 			{ actionHeight: 36, actionGap: 8, compositeSize: 44, overflowActionSize: 44 },
 			{ actionHeight: 28, actionGap: 0, compositeSize: 28, overflowActionSize: 28 },
 			{ actionHeight: 36, actionGap: 4, compositeSize: 40, overflowActionSize: 40 },
-			{ actionHeight: 28, actionGap: 0, compositeSize: 28, overflowActionSize: 28 },
+			{ actionHeight: 28, actionGap: 0, compositeSize: 28, overflowActionSize: 28 }
 		]);
 	});
 
@@ -757,7 +879,7 @@ suite('ActivitybarPart', () => {
 		part.create(element);
 		const capture = () => ({
 			width: element.style.getPropertyValue('--activity-bar-width'),
-			height: element.style.getPropertyValue('--activity-bar-action-height'),
+			height: element.style.getPropertyValue('--activity-bar-action-height')
 		});
 		const connected = capture();
 		await configService.setUserConfiguration(LayoutSettings.MODERN_UI_EDITOR_TAB_STYLE, ModernUIEditorTabStyle.Pill);
@@ -765,11 +887,14 @@ suite('ActivitybarPart', () => {
 		const pill = capture();
 		await configService.setUserConfiguration(LayoutSettings.MODERN_UI_EDITOR_TAB_STYLE, ModernUIEditorTabStyle.Connected);
 		fireConfigChange(configService, LayoutSettings.MODERN_UI_EDITOR_TAB_STYLE);
-		assert.deepStrictEqual({ connected, pill, restored: capture() }, {
-			connected: { width: '36px', height: '36px' },
-			pill: { width: '36px', height: '36px' },
-			restored: { width: '36px', height: '36px' },
-		});
+		assert.deepStrictEqual(
+			{ connected, pill, restored: capture() },
+			{
+				connected: { width: '36px', height: '36px' },
+				pill: { width: '36px', height: '36px' },
+				restored: { width: '36px', height: '36px' }
+			}
+		);
 	});
 
 	// The gap is rendered *between* items, so N items occupy `N * height + (N - 1) * gap`.
@@ -779,9 +904,11 @@ suite('ActivitybarPart', () => {
 	function compositeBarLayoutHeight(compact: boolean, floatingPanelsEnabled: boolean): number {
 		let layoutHeight = -1;
 		const stubCompositeBar = {
-			create: () => { },
-			layout: (_width: number, height: number) => { layoutHeight = height; },
-			dispose: () => { }
+			create: () => {},
+			layout: (_width: number, height: number) => {
+				layoutHeight = height;
+			},
+			dispose: () => {}
 		};
 		const { part, layoutService } = createActivitybarPart(compact, floatingPanelsEnabled, Position.LEFT, {}, false, {
 			createInstance: () => stubCompositeBar
@@ -809,7 +936,7 @@ suite('ActivitybarPart', () => {
 				classicDefault: compositeBarLayoutHeight(false, false),
 				classicCompact: compositeBarLayoutHeight(true, false),
 				modernDefault: compositeBarLayoutHeight(false, true),
-				modernCompact: compositeBarLayoutHeight(true, true),
+				modernCompact: compositeBarLayoutHeight(true, true)
 			},
 			{
 				// No floating gutters and no gap between items.
@@ -817,7 +944,7 @@ suite('ActivitybarPart', () => {
 				classicCompact: 300,
 				// Floating reserves a bottom gutter and the card border; the 8px gap is then handed back.
 				modernDefault: 300 - margin - borders + ActivitybarPart.FLOATING_ACTION_GAP,
-				modernCompact: 300 - margin - borders,
+				modernCompact: 300 - margin - borders
 			}
 		);
 	});
@@ -826,22 +953,34 @@ suite('ActivitybarPart', () => {
 
 	function heightLeftForCompositeBar(globalActionCount: number, itemHeight: number, gap: number): number {
 		const globalBarElement = document.createElement('div');
-		Object.defineProperty(globalBarElement, 'clientHeight', { get: () => { throw new Error('Layout must not measure global activities'); } });
+		Object.defineProperty(globalBarElement, 'clientHeight', {
+			get: () => {
+				throw new Error('Layout must not measure global activities');
+			}
+		});
 		const globalCompositeBar = {
 			element: globalBarElement,
 			globalActivityActionBar: { length: () => globalActionCount },
-			getHeight: GlobalCompositeBar.prototype.getHeight,
+			getHeight: GlobalCompositeBar.prototype.getHeight
 		};
 
 		let laidOut: Dimension | undefined;
-		activityBarCompositeBarLayout.call({
-			menuBarContainer: undefined,
-			globalCompositeBar,
-			globalActivities: { actionHeight: itemHeight, actionGap: gap },
-			options: { orientation: ActionsOrientation.VERTICAL },
-			compositeBar: { layout: dimension => { laidOut = dimension; } },
-			recomputeSizesIfVisible: () => { },
-		}, ActivitybarPart.FLOATING_ACTIVITYBAR_WIDTH, 300);
+		activityBarCompositeBarLayout.call(
+			{
+				menuBarContainer: undefined,
+				globalCompositeBar,
+				globalActivities: { actionHeight: itemHeight, actionGap: gap },
+				options: { orientation: ActionsOrientation.VERTICAL },
+				compositeBar: {
+					layout: dimension => {
+						laidOut = dimension;
+					}
+				},
+				recomputeSizesIfVisible: () => {}
+			},
+			ActivitybarPart.FLOATING_ACTIVITYBAR_WIDTH,
+			300
+		);
 
 		return laidOut!.height;
 	}
@@ -854,7 +993,7 @@ suite('ActivitybarPart', () => {
 				modernDefault: heightLeftForCompositeBar(2, 36, 8),
 				modernCompact: heightLeftForCompositeBar(2, 28, 0),
 				modernCompactDensity: heightLeftForCompositeBar(2, 36, 4),
-				accountsHidden: heightLeftForCompositeBar(1, 36, 8),
+				accountsHidden: heightLeftForCompositeBar(1, 36, 8)
 			},
 			{
 				classicDefault: 204,
@@ -862,7 +1001,7 @@ suite('ActivitybarPart', () => {
 				modernDefault: 220,
 				modernCompact: 244,
 				modernCompactDensity: 224,
-				accountsHidden: 264,
+				accountsHidden: 264
 			}
 		);
 	});
@@ -871,14 +1010,22 @@ suite('ActivitybarPart', () => {
 		const menuBarContainer = document.createElement('div');
 		Object.defineProperty(menuBarContainer, 'clientWidth', { get: () => 35 });
 		let laidOut: Dimension | undefined;
-		activityBarCompositeBarLayout.call({
-			menuBarContainer,
-			globalCompositeBar: undefined,
-			globalActivities: undefined,
-			options: { orientation: ActionsOrientation.HORIZONTAL },
-			compositeBar: { layout: dimension => { laidOut = dimension; } },
-			recomputeSizesIfVisible: () => { },
-		}, 300, 35);
+		activityBarCompositeBarLayout.call(
+			{
+				menuBarContainer,
+				globalCompositeBar: undefined,
+				globalActivities: undefined,
+				options: { orientation: ActionsOrientation.HORIZONTAL },
+				compositeBar: {
+					layout: dimension => {
+						laidOut = dimension;
+					}
+				},
+				recomputeSizesIfVisible: () => {}
+			},
+			300,
+			35
+		);
 
 		assert.deepStrictEqual(laidOut, new Dimension(265, 35));
 	});
@@ -896,7 +1043,7 @@ suite('ActivitybarPart', () => {
 		activityHoverOptions: { position: () => HoverPosition.RIGHT },
 		preventLoopNavigation: true,
 		recomputeSizes: false,
-		fillExtraContextMenuActions: () => { },
+		fillExtraContextMenuActions: () => {},
 		compositeSize: 48,
 		colors: () => ({
 			activeForegroundColor: undefined,
@@ -908,43 +1055,69 @@ suite('ActivitybarPart', () => {
 			dragAndDropBorder: undefined,
 			activeBackgroundColor: undefined,
 			inactiveBackgroundColor: undefined,
-			activeBorderBottomColor: undefined,
+			activeBorderBottomColor: undefined
 		}),
-		overflowActionSize: 48,
+		overflowActionSize: 48
 	};
 
 	// Compact menus are unsupported where the platform forces a native menu (e.g. native macOS).
 	const compactSupported = getMenuBarVisibility(new TestConfigurationService({ 'window.menuBarVisibility': 'compact' })) === 'compact';
 
-	function createActivityBarCompositeBar(menuBarVisibility: string, activityBarLocation: string, sideBarLocation = 'left', windowConfig: Record<string, string> = {}) {
+	function createActivityBarCompositeBar(
+		menuBarVisibility: string,
+		activityBarLocation: string,
+		sideBarLocation = 'left',
+		windowConfig: Record<string, string> = {}
+	) {
 		const instantiationService = workbenchInstantiationService(undefined, disposables);
 		// `window` settings are nested because helpers such as `hasNativeTitlebar` read `getValue('window')`.
 		const windowConfiguration: Record<string, string> = { menuBarVisibility, ...windowConfig };
 		const configurationService = new TestConfigurationService({
 			window: windowConfiguration,
 			[LayoutSettings.ACTIVITY_BAR_LOCATION]: activityBarLocation,
-			'workbench.sideBar.location': sideBarLocation,
+			'workbench.sideBar.location': sideBarLocation
 		});
 		instantiationService.stub(IConfigurationService, configurationService);
 		instantiationService.stub(IWorkbenchLayoutService, new TestFloatingPanelsLayoutService());
 		stubMenubarServices(instantiationService);
-		instantiationService.stub(IViewDescriptorService, new class extends mock<IViewDescriptorService>() {
-			override readonly onDidChangeContainerLocation = Event.None;
-			override readonly onDidChangeViewContainers = Event.None;
-			override getViewContainersByLocation() { return []; }
-		});
-		instantiationService.stub(IActivityService, new class extends mock<IActivityService>() {
-			override readonly onDidChangeActivity = Event.None;
-			override getViewContainerActivities() { return []; }
-		});
+		instantiationService.stub(
+			IViewDescriptorService,
+			new (class extends mock<IViewDescriptorService>() {
+				override readonly onDidChangeContainerLocation = Event.None;
+				override readonly onDidChangeViewContainers = Event.None;
+				override getViewContainersByLocation() {
+					return [];
+				}
+			})()
+		);
+		instantiationService.stub(
+			IActivityService,
+			new (class extends mock<IActivityService>() {
+				override readonly onDidChangeActivity = Event.None;
+				override getViewContainerActivities() {
+					return [];
+				}
+			})()
+		);
 
-		const bar = disposables.add(instantiationService.createInstance(ActivityBarCompositeBar, ViewContainerLocation.Sidebar, activityBarOptions, Parts.ACTIVITYBAR_PART, new StubPaneCompositePart(), undefined));
+		const bar = disposables.add(
+			instantiationService.createInstance(
+				ActivityBarCompositeBar,
+				ViewContainerLocation.Sidebar,
+				activityBarOptions,
+				Parts.ACTIVITYBAR_PART,
+				new StubPaneCompositePart(),
+				undefined
+			)
+		);
 		const parent = document.createElement('div');
 		fixture.appendChild(parent);
 		bar.create(parent);
 
 		let focusCount = 0;
-		(bar as unknown as { focus(): void }).focus = () => { focusCount++; };
+		(bar as unknown as { focus(): void }).focus = () => {
+			focusCount++;
+		};
 
 		const setLocation = (location: string) => {
 			configurationService.setUserConfiguration(LayoutSettings.ACTIVITY_BAR_LOCATION, location);
@@ -964,7 +1137,7 @@ suite('ActivitybarPart', () => {
 			setVisibility,
 			setWindowSetting,
 			menubars: () => parent.querySelectorAll('.menubar').length,
-			focusCount: () => focusCount,
+			focusCount: () => focusCount
 		};
 	}
 
@@ -978,7 +1151,8 @@ suite('ActivitybarPart', () => {
 		}
 		const harness = createActivityBarCompositeBar('compact', 'default');
 		const observed: { location: string; activityBarMenubars: number; titlebarOwns: boolean }[] = [];
-		const record = (location: string) => observed.push({ location, activityBarMenubars: harness.menubars(), titlebarOwns: isCompactMenuInTitlebar(harness.configurationService) });
+		const record = (location: string) =>
+			observed.push({ location, activityBarMenubars: harness.menubars(), titlebarOwns: isCompactMenuInTitlebar(harness.configurationService) });
 
 		record('default');
 		for (const location of ['top', 'bottom', 'default', 'top', 'default', 'hidden', 'default']) {
@@ -994,7 +1168,7 @@ suite('ActivitybarPart', () => {
 			{ location: 'top', activityBarMenubars: 0, titlebarOwns: true },
 			{ location: 'default', activityBarMenubars: 1, titlebarOwns: false },
 			{ location: 'hidden', activityBarMenubars: 0, titlebarOwns: true },
-			{ location: 'default', activityBarMenubars: 1, titlebarOwns: false },
+			{ location: 'default', activityBarMenubars: 1, titlebarOwns: false }
 		]);
 	});
 
@@ -1003,16 +1177,24 @@ suite('ActivitybarPart', () => {
 			const windowConfig = {
 				titleBarStyle: 'native',
 				menuStyle: 'custom',
-				customTitleBarVisibility: 'auto',
+				customTitleBarVisibility: 'auto'
 			};
 			const precondition = new TestConfigurationService({ window: { menuBarVisibility: 'compact', ...windowConfig } });
 			if (isWeb || isMacintosh) {
 				this.skip();
 			}
-			assert.deepStrictEqual({ nativeTitlebar: hasNativeTitlebar(precondition), nativeMenu: hasNativeMenu(precondition), menuBarVisibility: getMenuBarVisibility(precondition) }, { nativeTitlebar: true, nativeMenu: false, menuBarVisibility: 'compact' });
+			assert.deepStrictEqual(
+				{
+					nativeTitlebar: hasNativeTitlebar(precondition),
+					nativeMenu: hasNativeMenu(precondition),
+					menuBarVisibility: getMenuBarVisibility(precondition)
+				},
+				{ nativeTitlebar: true, nativeMenu: false, menuBarVisibility: 'compact' }
+			);
 			const harness = createActivityBarCompositeBar('compact', location, 'left', windowConfig);
 			const observed: { step: string; activityBarMenubars: number; titlebarOwns: boolean }[] = [];
-			const record = (step: string) => observed.push({ step, activityBarMenubars: harness.menubars(), titlebarOwns: isCompactMenuInTitlebar(harness.configurationService) });
+			const record = (step: string) =>
+				observed.push({ step, activityBarMenubars: harness.menubars(), titlebarOwns: isCompactMenuInTitlebar(harness.configurationService) });
 
 			try {
 				record('initial');
@@ -1047,7 +1229,7 @@ suite('ActivitybarPart', () => {
 				{ step: 'fullscreen', ...activityBar },
 				{ step: 'exitFullscreen', ...titlebar },
 				{ step: 'fullscreenAgain', ...activityBar },
-				{ step: 'exitFullscreenAgain', ...titlebar },
+				{ step: 'exitFullscreenAgain', ...titlebar }
 			]);
 		});
 	}
@@ -1108,14 +1290,14 @@ suite('ActivitybarPart', () => {
 				focusAfterUninstall,
 				reinstalledIsNewElement: reinstalled !== firstContainer,
 				reinstalledIsFirstChild: reinstalled.parentElement?.firstElementChild === reinstalled,
-				focusAfterReinstall: harness.focusCount(),
+				focusAfterReinstall: harness.focusCount()
 			},
 			{
 				firstContainerDetached: true,
 				focusAfterUninstall: 0,
 				reinstalledIsNewElement: true,
 				reinstalledIsFirstChild: true,
-				focusAfterReinstall: 2,
+				focusAfterReinstall: 2
 			}
 		);
 	});
@@ -1169,18 +1351,35 @@ suite('ActivitybarPart', () => {
 	 * Creates a bar for the view containers of the side bar while extensions are not registered yet, unless `extensionsRegistered`
 	 * says otherwise. The given view containers are in the side bar unless the given locations say otherwise.
 	 */
-	function createPaneCompositeBar(pinned: IStoredPinnedViewContainer[], viewContainers: ViewContainer[], viewContainerLocations: Record<string, ViewContainerLocation> = {}, extensionsRegistered = false) {
+	function createPaneCompositeBar(
+		pinned: IStoredPinnedViewContainer[],
+		viewContainers: ViewContainer[],
+		viewContainerLocations: Record<string, ViewContainerLocation> = {},
+		extensionsRegistered = false
+	) {
 		const instantiationService = workbenchInstantiationService(undefined, disposables);
-		instantiationService.stub(IExtensionService, new class extends TestExtensionService {
-			override whenInstalledExtensionsRegistered(): Promise<boolean> { return extensionsRegistered ? Promise.resolve(true) : new Promise(() => { }); }
-		}());
-		instantiationService.stub(IActivityService, new class extends mock<IActivityService>() {
-			override readonly onDidChangeActivity = Event.None;
-			override getViewContainerActivities() { return []; }
-		});
+		instantiationService.stub(
+			IExtensionService,
+			new (class extends TestExtensionService {
+				override whenInstalledExtensionsRegistered(): Promise<boolean> {
+					return extensionsRegistered ? Promise.resolve(true) : new Promise(() => {});
+				}
+			})()
+		);
+		instantiationService.stub(
+			IActivityService,
+			new (class extends mock<IActivityService>() {
+				override readonly onDidChangeActivity = Event.None;
+				override getViewContainerActivities() {
+					return [];
+				}
+			})()
+		);
 		const locations = new Map(Object.entries(viewContainerLocations));
 		const getLocation = (viewContainer: ViewContainer) => locations.get(viewContainer.id) ?? ViewContainerLocation.Sidebar;
-		const onDidChangeContainerLocation = disposables.add(new Emitter<{ viewContainer: ViewContainer; from: ViewContainerLocation; to: ViewContainerLocation }>());
+		const onDidChangeContainerLocation = disposables.add(
+			new Emitter<{ viewContainer: ViewContainer; from: ViewContainerLocation; to: ViewContainerLocation }>()
+		);
 		class TestViewContainerModel extends mock<IViewContainerModel>() {
 			readonly onDidChangeContainerInfoEmitter = disposables.add(new Emitter<{ title?: boolean }>());
 			override readonly onDidChangeContainerInfo = this.onDidChangeContainerInfoEmitter.event;
@@ -1202,26 +1401,50 @@ suite('ActivitybarPart', () => {
 			}
 			return model;
 		};
-		instantiationService.stub(IViewDescriptorService, new class extends mock<IViewDescriptorService>() {
-			override readonly onDidChangeContainerLocation = onDidChangeContainerLocation.event;
-			override readonly onDidChangeViewContainers = Event.None;
-			override getViewContainersByLocation(location: ViewContainerLocation) { return viewContainers.filter(viewContainer => getLocation(viewContainer) === location); }
-			override getViewContainerById(id: string) { return viewContainers.find(viewContainer => viewContainer.id === id) ?? null; }
-			override getViewContainerLocation(viewContainer: ViewContainer) { return getLocation(viewContainer); }
-			override getViewContainerBadgeEnablementState() { return true; }
-			override getViewContainerModel(viewContainer: ViewContainer) { return getViewContainerModel(viewContainer); }
-		});
+		instantiationService.stub(
+			IViewDescriptorService,
+			new (class extends mock<IViewDescriptorService>() {
+				override readonly onDidChangeContainerLocation = onDidChangeContainerLocation.event;
+				override readonly onDidChangeViewContainers = Event.None;
+				override getViewContainersByLocation(location: ViewContainerLocation) {
+					return viewContainers.filter(viewContainer => getLocation(viewContainer) === location);
+				}
+				override getViewContainerById(id: string) {
+					return viewContainers.find(viewContainer => viewContainer.id === id) ?? null;
+				}
+				override getViewContainerLocation(viewContainer: ViewContainer) {
+					return getLocation(viewContainer);
+				}
+				override getViewContainerBadgeEnablementState() {
+					return true;
+				}
+				override getViewContainerModel(viewContainer: ViewContainer) {
+					return getViewContainerModel(viewContainer);
+				}
+			})()
+		);
 		const storageService = instantiationService.get(IStorageService);
-		const storePinned = (entries: IStoredPinnedViewContainer[]) => storageService.store(ActivitybarPart.pinnedViewContainersKey, JSON.stringify(entries), StorageScope.PROFILE, StorageTarget.USER);
+		const storePinned = (entries: IStoredPinnedViewContainer[]) =>
+			storageService.store(ActivitybarPart.pinnedViewContainersKey, JSON.stringify(entries), StorageScope.PROFILE, StorageTarget.USER);
 		storePinned(pinned);
 
 		return {
-			createBar: (options = activityBarOptions) => disposables.add(instantiationService.createInstance(PaneCompositeBar, ViewContainerLocation.Sidebar, options, Parts.ACTIVITYBAR_PART, new StubPaneCompositePart())),
+			createBar: (options = activityBarOptions) =>
+				disposables.add(
+					instantiationService.createInstance(
+						PaneCompositeBar,
+						ViewContainerLocation.Sidebar,
+						options,
+						Parts.ACTIVITYBAR_PART,
+						new StubPaneCompositePart()
+					)
+				),
 			storageService,
 			storePinned,
 			getStoredPinned: () => JSON.parse(storageService.get(ActivitybarPart.pinnedViewContainersKey, StorageScope.PROFILE, '[]')),
 			// What a bar knows about view containers whose extensions are not registered yet
-			storePlaceholders: (placeholders: { id: string; name: string; views: { when?: string }[] }[]) => storageService.store(ActivitybarPart.placeholderViewContainersKey, JSON.stringify(placeholders), StorageScope.PROFILE, StorageTarget.MACHINE),
+			storePlaceholders: (placeholders: { id: string; name: string; views: { when?: string }[] }[]) =>
+				storageService.store(ActivitybarPart.placeholderViewContainersKey, JSON.stringify(placeholders), StorageScope.PROFILE, StorageTarget.MACHINE),
 			renameViewContainer: (viewContainer: ViewContainer, title: string) => {
 				const model = getViewContainerModel(viewContainer);
 				model.title = title;
@@ -1236,28 +1459,52 @@ suite('ActivitybarPart', () => {
 	}
 
 	test('a bar follows changes of its pinned view containers before extensions are registered', () => {
-		const { createBar, storePinned } = createPaneCompositeBar([{ id: 'explorer', pinned: true, visible: true }, { id: 'search', pinned: true, visible: true }], [createViewContainer('explorer'), createViewContainer('search')]);
+		const { createBar, storePinned } = createPaneCompositeBar(
+			[
+				{ id: 'explorer', pinned: true, visible: true },
+				{ id: 'search', pinned: true, visible: true }
+			],
+			[createViewContainer('explorer'), createViewContainer('search')]
+		);
 		const bar = createBar();
 
 		// Another window changes the pinned view containers while this window starts
-		storePinned([{ id: 'search', pinned: true, visible: true }, { id: 'explorer', pinned: false, visible: true }]);
+		storePinned([
+			{ id: 'search', pinned: true, visible: true },
+			{ id: 'explorer', pinned: false, visible: true }
+		]);
 
 		assert.deepStrictEqual(bar.getPinnedPaneCompositeIds(), ['search']);
 	});
 
 	test('a bar keeps showing the view container of an extension when the pinned view containers change before extensions are registered', () => {
-		const { createBar, storePinned, storePlaceholders } = createPaneCompositeBar([{ id: 'explorer', pinned: true, visible: true }, { id: 'extension', pinned: true, visible: true }], [createViewContainer('explorer')]);
+		const { createBar, storePinned, storePlaceholders } = createPaneCompositeBar(
+			[
+				{ id: 'explorer', pinned: true, visible: true },
+				{ id: 'extension', pinned: true, visible: true }
+			],
+			[createViewContainer('explorer')]
+		);
 		storePlaceholders([{ id: 'extension', name: 'Extension', views: [{}] }]);
 		const bar = createBar();
 
 		// Another window reorders the pinned view containers while this window starts
-		storePinned([{ id: 'extension', pinned: true, visible: true }, { id: 'explorer', pinned: true, visible: true }]);
+		storePinned([
+			{ id: 'extension', pinned: true, visible: true },
+			{ id: 'explorer', pinned: true, visible: true }
+		]);
 
 		assert.deepStrictEqual(bar.getPaneCompositeIds(), ['extension', 'explorer']);
 	});
 
 	test('a rendered bar overflows when another window adds the view container of an extension before extensions are registered', () => {
-		const { createBar, storePinned, storePlaceholders } = createPaneCompositeBar([{ id: 'explorer', pinned: true, visible: true }, { id: 'search', pinned: true, visible: true }], [createViewContainer('explorer'), createViewContainer('search')]);
+		const { createBar, storePinned, storePlaceholders } = createPaneCompositeBar(
+			[
+				{ id: 'explorer', pinned: true, visible: true },
+				{ id: 'search', pinned: true, visible: true }
+			],
+			[createViewContainer('explorer'), createViewContainer('search')]
+		);
 		const bar = createBar();
 		const parent = document.createElement('div');
 		fixture.appendChild(parent);
@@ -1265,18 +1512,42 @@ suite('ActivitybarPart', () => {
 		bar.layout(48, 100);
 
 		// Another window installs an extension with a view container. Storage applies the placeholders before it reports the pinned view containers
-		storePlaceholders([{ id: 'explorer', name: 'explorer', views: [] }, { id: 'search', name: 'search', views: [] }, { id: 'extension', name: 'Extension', views: [{}] }]);
-		storePinned([{ id: 'explorer', pinned: true, visible: true }, { id: 'search', pinned: true, visible: true }, { id: 'extension', pinned: true, visible: true }]);
+		storePlaceholders([
+			{ id: 'explorer', name: 'explorer', views: [] },
+			{ id: 'search', name: 'search', views: [] },
+			{ id: 'extension', name: 'Extension', views: [{}] }
+		]);
+		storePinned([
+			{ id: 'explorer', pinned: true, visible: true },
+			{ id: 'search', pinned: true, visible: true },
+			{ id: 'extension', pinned: true, visible: true }
+		]);
 
 		// Three items of 48px do not fit into 100px: the first item and the overflow action are shown
-		assert.deepStrictEqual({ visible: bar.getPaneCompositeIds(), renderedItems: parent.querySelectorAll('.composite-bar .action-item').length }, { visible: ['explorer', 'search', 'extension'], renderedItems: 2 });
+		assert.deepStrictEqual(
+			{ visible: bar.getPaneCompositeIds(), renderedItems: parent.querySelectorAll('.composite-bar .action-item').length },
+			{ visible: ['explorer', 'search', 'extension'], renderedItems: 2 }
+		);
 	});
 
 	// Like the panel, which measures its items
-	const measuringBarOptions: IPaneCompositeBarOptions = { ...activityBarOptions, orientation: ActionsOrientation.HORIZONTAL, compositeSize: 0, icon: false, overflowActionSize: 20, recomputeSizes: true };
+	const measuringBarOptions: IPaneCompositeBarOptions = {
+		...activityBarOptions,
+		orientation: ActionsOrientation.HORIZONTAL,
+		compositeSize: 0,
+		icon: false,
+		overflowActionSize: 20,
+		recomputeSizes: true
+	};
 
 	test('a hidden bar measures the view container of an extension that another window added once it is shown again', () => {
-		const { createBar, storePinned, storePlaceholders } = createPaneCompositeBar([{ id: 'explorer', pinned: true, visible: true }, { id: 'search', pinned: true, visible: true }], [createViewContainer('explorer'), createViewContainer('search')]);
+		const { createBar, storePinned, storePlaceholders } = createPaneCompositeBar(
+			[
+				{ id: 'explorer', pinned: true, visible: true },
+				{ id: 'search', pinned: true, visible: true }
+			],
+			[createViewContainer('explorer'), createViewContainer('search')]
+		);
 		const bar = createBar(measuringBarOptions);
 		const parent = document.createElement('div');
 		fixture.appendChild(parent);
@@ -1286,19 +1557,36 @@ suite('ActivitybarPart', () => {
 
 		// The part is hidden, and keeps the dimension of its bar. Then another window installs an extension with a view container
 		parent.style.display = 'none';
-		storePlaceholders([{ id: 'explorer', name: 'explorer', views: [] }, { id: 'search', name: 'search', views: [] }, { id: 'extension', name: 'Extension', views: [{}] }]);
-		storePinned([{ id: 'explorer', pinned: true, visible: true }, { id: 'search', pinned: true, visible: true }, { id: 'extension', pinned: true, visible: true }]);
+		storePlaceholders([
+			{ id: 'explorer', name: 'explorer', views: [] },
+			{ id: 'search', name: 'search', views: [] },
+			{ id: 'extension', name: 'Extension', views: [{}] }
+		]);
+		storePinned([
+			{ id: 'explorer', pinned: true, visible: true },
+			{ id: 'search', pinned: true, visible: true },
+			{ id: 'extension', pinned: true, visible: true }
+		]);
 
 		// Shown again with room for the two items shown before: the view container of the extension overflows
 		parent.style.display = '';
 		bar.layout(explorerWidth + searchWidth, 35);
 
-		assert.deepStrictEqual({ visible: bar.getPaneCompositeIds(), renderedItems: parent.querySelectorAll('.composite-bar .action-item').length }, { visible: ['explorer', 'search', 'extension'], renderedItems: 2 });
+		assert.deepStrictEqual(
+			{ visible: bar.getPaneCompositeIds(), renderedItems: parent.querySelectorAll('.composite-bar .action-item').length },
+			{ visible: ['explorer', 'search', 'extension'], renderedItems: 2 }
+		);
 	});
 
 	test('a hidden bar measures a view container again once it is shown, after its title changed', () => {
 		const search = createViewContainer('search');
-		const { createBar, renameViewContainer } = createPaneCompositeBar([{ id: 'explorer', pinned: true, visible: true }, { id: 'search', pinned: true, visible: true }], [createViewContainer('explorer'), search]);
+		const { createBar, renameViewContainer } = createPaneCompositeBar(
+			[
+				{ id: 'explorer', pinned: true, visible: true },
+				{ id: 'search', pinned: true, visible: true }
+			],
+			[createViewContainer('explorer'), search]
+		);
 		const bar = createBar(measuringBarOptions);
 		const parent = document.createElement('div');
 		// Like the workbench styles, which the tests do not load, each item is as wide as its label
@@ -1317,24 +1605,43 @@ suite('ActivitybarPart', () => {
 		parent.style.display = '';
 		bar.layout(explorerWidth + searchWidth, 35);
 
-		assert.deepStrictEqual(Array.from(parent.querySelectorAll('.composite-bar .action-item'), item => item.textContent), ['explorer', '']);
+		assert.deepStrictEqual(
+			Array.from(parent.querySelectorAll('.composite-bar .action-item'), item => item.textContent),
+			['explorer', '']
+		);
 	});
 
 	test('a bar that a view container moves to keeps the pinned view containers that another window saved with the move', () => {
 		const viewContainer = createViewContainer('test');
-		const { createBar, storageService, storePinned, getStoredPinned, moveViewContainer } = createPaneCompositeBar([{ id: 'explorer', pinned: true, visible: true }, { id: 'search', pinned: true, visible: true }], [viewContainer], { test: ViewContainerLocation.Panel });
+		const { createBar, storageService, storePinned, getStoredPinned, moveViewContainer } = createPaneCompositeBar(
+			[
+				{ id: 'explorer', pinned: true, visible: true },
+				{ id: 'search', pinned: true, visible: true }
+			],
+			[viewContainer],
+			{ test: ViewContainerLocation.Panel }
+		);
 
 		// Storage applies all changes of another window before it reports them, so the view container
 		// can move here before the bar learns about the pinned view containers saved with the move
 		let moved = false;
-		disposables.add(storageService.onDidChangeValue(StorageScope.PROFILE, ActivitybarPart.pinnedViewContainersKey, disposables)(() => {
-			if (!moved) {
-				moved = true;
-				moveViewContainer(viewContainer, ViewContainerLocation.Sidebar);
-			}
-		}));
+		disposables.add(
+			storageService.onDidChangeValue(
+				StorageScope.PROFILE,
+				ActivitybarPart.pinnedViewContainersKey,
+				disposables
+			)(() => {
+				if (!moved) {
+					moved = true;
+					moveViewContainer(viewContainer, ViewContainerLocation.Sidebar);
+				}
+			})
+		);
 		createBar();
-		storePinned([{ id: 'search', pinned: true, visible: true }, { id: 'explorer', pinned: false, visible: true }]);
+		storePinned([
+			{ id: 'search', pinned: true, visible: true },
+			{ id: 'explorer', pinned: false, visible: true }
+		]);
 
 		assert.deepStrictEqual(getStoredPinned(), [
 			{ id: 'search', pinned: true, visible: true },
@@ -1344,37 +1651,71 @@ suite('ActivitybarPart', () => {
 	});
 
 	test('a bar follows the pinned view containers of the window while it has its own, and not those of the profile, until it shares those of the profile again', () => {
-		const { createBar, storageService, storePinned } = createPaneCompositeBar([{ id: 'explorer', pinned: true, visible: true }, { id: 'search', pinned: true, visible: true }], [createViewContainer('explorer'), createViewContainer('search')]);
+		const { createBar, storageService, storePinned } = createPaneCompositeBar(
+			[
+				{ id: 'explorer', pinned: true, visible: true },
+				{ id: 'search', pinned: true, visible: true }
+			],
+			[createViewContainer('explorer'), createViewContainer('search')]
+		);
 		const bar = createBar();
 
-		setWindowPinnedViewContainers(storageService, ActivitybarPart.pinnedViewContainersKey, [{ id: 'search', pinned: true }, { id: 'explorer', pinned: false }]);
+		setWindowPinnedViewContainers(storageService, ActivitybarPart.pinnedViewContainersKey, [
+			{ id: 'search', pinned: true },
+			{ id: 'explorer', pinned: false }
+		]);
 		const own = bar.getPinnedPaneCompositeIds();
 
 		// Another window of the profile unpins a view container
-		storePinned([{ id: 'explorer', pinned: true, visible: true }, { id: 'search', pinned: false, visible: true }]);
+		storePinned([
+			{ id: 'explorer', pinned: true, visible: true },
+			{ id: 'search', pinned: false, visible: true }
+		]);
 		const profileChanged = bar.getPinnedPaneCompositeIds();
 
 		setWindowPinnedViewContainers(storageService, ActivitybarPart.pinnedViewContainersKey, undefined);
 
-		assert.deepStrictEqual({ own, profileChanged, shared: bar.getPinnedPaneCompositeIds() }, { own: ['search'], profileChanged: ['search'], shared: ['explorer'] });
+		assert.deepStrictEqual(
+			{ own, profileChanged, shared: bar.getPinnedPaneCompositeIds() },
+			{ own: ['search'], profileChanged: ['search'], shared: ['explorer'] }
+		);
 	});
 
 	test('a bar saves the pinned view containers of the window while it has its own, and leaves those of the profile', async () => {
-		const { createBar, storageService, getStoredPinned } = createPaneCompositeBar([{ id: 'explorer', pinned: true, visible: true }], [createViewContainer('explorer'), createViewContainer('search')], {}, true);
+		const { createBar, storageService, getStoredPinned } = createPaneCompositeBar(
+			[{ id: 'explorer', pinned: true, visible: true }],
+			[createViewContainer('explorer'), createViewContainer('search')],
+			{},
+			true
+		);
 		setWindowPinnedViewContainers(storageService, ActivitybarPart.pinnedViewContainersKey, [{ id: 'explorer', pinned: false }]);
 
 		// Once extensions are registered, the bar saves the view container that it pinned as it is new
 		createBar();
 		await timeout(0);
 
-		assert.deepStrictEqual({ window: getPinnedViewContainers(storageService, ActivitybarPart.pinnedViewContainersKey), profile: getStoredPinned() }, {
-			window: [{ id: 'explorer', pinned: false }, { id: 'search', pinned: true }],
-			profile: [{ id: 'explorer', pinned: true, visible: true }],
-		});
+		assert.deepStrictEqual(
+			{ window: getPinnedViewContainers(storageService, ActivitybarPart.pinnedViewContainersKey), profile: getStoredPinned() },
+			{
+				window: [
+					{ id: 'explorer', pinned: false },
+					{ id: 'search', pinned: true }
+				],
+				profile: [{ id: 'explorer', pinned: true, visible: true }]
+			}
+		);
 	});
 
 	test('a bar stores the registered view containers that it adds to the pinned view containers that the window gets, and not to those of the profile', async () => {
-		const { createBar, storageService, storePinned, getStoredPinned } = createPaneCompositeBar([{ id: 'explorer', pinned: true, visible: true }, { id: 'extension', pinned: true, visible: true }], [createViewContainer('explorer'), createViewContainer('extension')], {}, true);
+		const { createBar, storageService, storePinned, getStoredPinned } = createPaneCompositeBar(
+			[
+				{ id: 'explorer', pinned: true, visible: true },
+				{ id: 'extension', pinned: true, visible: true }
+			],
+			[createViewContainer('explorer'), createViewContainer('extension')],
+			{},
+			true
+		);
 		createBar();
 		await timeout(0);
 
@@ -1386,14 +1727,28 @@ suite('ActivitybarPart', () => {
 		storePinned([{ id: 'explorer', pinned: true, visible: true }]);
 		setWindowPinnedViewContainers(storageService, ActivitybarPart.pinnedViewContainersKey, undefined);
 
-		assert.deepStrictEqual({ window, profile: getStoredPinned() }, {
-			window: [{ id: 'explorer', pinned: false }, { id: 'extension', pinned: true }],
-			profile: [{ id: 'explorer', pinned: true, visible: true }],
-		});
+		assert.deepStrictEqual(
+			{ window, profile: getStoredPinned() },
+			{
+				window: [
+					{ id: 'explorer', pinned: false },
+					{ id: 'extension', pinned: true }
+				],
+				profile: [{ id: 'explorer', pinned: true, visible: true }]
+			}
+		);
 	});
 
 	test('a bar stores the registered view containers that it adds to the pinned view containers that the window gets, also when they are those of the profile that another window stored without them', async () => {
-		const { createBar, storageService, storePinned } = createPaneCompositeBar([{ id: 'explorer', pinned: true, visible: true }, { id: 'extension', pinned: true, visible: true }], [createViewContainer('explorer'), createViewContainer('extension')], {}, true);
+		const { createBar, storageService, storePinned } = createPaneCompositeBar(
+			[
+				{ id: 'explorer', pinned: true, visible: true },
+				{ id: 'extension', pinned: true, visible: true }
+			],
+			[createViewContainer('explorer'), createViewContainer('extension')],
+			{},
+			true
+		);
 		createBar();
 		await timeout(0);
 
@@ -1401,9 +1756,16 @@ suite('ActivitybarPart', () => {
 		storePinned([{ id: 'explorer', pinned: true, visible: true }]);
 
 		// The window gets its own pinned view containers, as those of the profile, as a named layout is created
-		setWindowPinnedViewContainers(storageService, ActivitybarPart.pinnedViewContainersKey, getPinnedViewContainers(storageService, ActivitybarPart.pinnedViewContainersKey));
+		setWindowPinnedViewContainers(
+			storageService,
+			ActivitybarPart.pinnedViewContainersKey,
+			getPinnedViewContainers(storageService, ActivitybarPart.pinnedViewContainersKey)
+		);
 
-		assert.deepStrictEqual(getPinnedViewContainers(storageService, ActivitybarPart.pinnedViewContainersKey), [{ id: 'explorer', pinned: true }, { id: 'extension', pinned: true }]);
+		assert.deepStrictEqual(getPinnedViewContainers(storageService, ActivitybarPart.pinnedViewContainersKey), [
+			{ id: 'explorer', pinned: true },
+			{ id: 'extension', pinned: true }
+		]);
 	});
 
 	test('the pinned view containers of the bars that store them under a key change as those of the window or those of the profile change', () => {

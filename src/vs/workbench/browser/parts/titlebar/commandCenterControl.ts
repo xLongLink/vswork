@@ -26,7 +26,6 @@ import { IEditorGroupsService } from '../../../services/editor/common/editorGrou
 import { IHoverService } from '../../../../platform/hover/browser/hover.js';
 
 export class CommandCenterControl {
-
 	private readonly _disposables = new DisposableStore();
 
 	private readonly _onDidChangeVisibility = this._disposables.add(new Emitter<void>());
@@ -38,7 +37,7 @@ export class CommandCenterControl {
 		windowTitle: WindowTitle,
 		hoverDelegate: IHoverDelegate,
 		@IInstantiationService instantiationService: IInstantiationService,
-		@IQuickInputService quickInputService: IQuickInputService,
+		@IQuickInputService quickInputService: IQuickInputService
 	) {
 		this.element.classList.add('command-center');
 
@@ -46,7 +45,7 @@ export class CommandCenterControl {
 			contextMenu: MenuId.TitleBarContext,
 			hiddenItemStrategy: HiddenItemStrategy.NoHide,
 			toolbarOptions: {
-				primaryGroup: () => true,
+				primaryGroup: () => true
 			},
 			telemetrySource: 'commandCenter',
 			actionViewItemProvider: (action, options) => {
@@ -59,20 +58,30 @@ export class CommandCenterControl {
 		});
 
 		let quickInputVisible = false;
-		this._disposables.add(Event.filter(quickInputService.onShow, () => isActiveDocument(this.element), this._disposables)(() => {
-			quickInputVisible = true;
-			this._setVisibility(quickInputService.alignment.get() !== 'top');
-		}));
-		this._disposables.add(quickInputService.onHide(() => {
-			quickInputVisible = false;
-			this._setVisibility(true);
-		}));
-		this._disposables.add(autorun(reader => {
-			const alignment = quickInputService.alignment.read(reader);
-			if (quickInputVisible) {
-				this._setVisibility(alignment !== 'top');
-			}
-		}));
+		this._disposables.add(
+			Event.filter(
+				quickInputService.onShow,
+				() => isActiveDocument(this.element),
+				this._disposables
+			)(() => {
+				quickInputVisible = true;
+				this._setVisibility(quickInputService.alignment.get() !== 'top');
+			})
+		);
+		this._disposables.add(
+			quickInputService.onHide(() => {
+				quickInputVisible = false;
+				this._setVisibility(true);
+			})
+		);
+		this._disposables.add(
+			autorun(reader => {
+				const alignment = quickInputService.alignment.read(reader);
+				if (quickInputVisible) {
+					this._setVisibility(alignment !== 'top');
+				}
+			})
+		);
 		this._disposables.add(titleToolbar);
 	}
 
@@ -87,7 +96,6 @@ export class CommandCenterControl {
 }
 
 class CommandCenterCenterViewItem extends BaseActionViewItem {
-
 	private static readonly _quickOpenCommandId = 'workbench.action.quickOpenWithModes';
 
 	private readonly _hoverDelegate: IHoverDelegate;
@@ -99,7 +107,7 @@ class CommandCenterCenterViewItem extends BaseActionViewItem {
 		@IHoverService private readonly _hoverService: IHoverService,
 		@IKeybindingService private _keybindingService: IKeybindingService,
 		@IInstantiationService private _instaService: IInstantiationService,
-		@IEditorGroupsService private _editorGroupService: IEditorGroupsService,
+		@IEditorGroupsService private _editorGroupService: IEditorGroupsService
 	) {
 		super(undefined, _submenu.actions.find(action => action.id === 'workbench.action.quickOpenWithModes') ?? _submenu.actions[0], options);
 		this._hoverDelegate = options.hoverDelegate ?? getDefaultHoverDelegate('mouse');
@@ -108,14 +116,16 @@ class CommandCenterCenterViewItem extends BaseActionViewItem {
 	override render(container: HTMLElement): void {
 		super.render(container);
 		container.classList.add('command-center-center');
-		container.classList.toggle('multiple', (this._submenu.actions.length > 1));
+		container.classList.toggle('multiple', this._submenu.actions.length > 1);
 
 		const hover = this._store.add(this._hoverService.setupManagedHover(this._hoverDelegate, container, this.getTooltip()));
 
 		// update label & tooltip when window title changes
-		this._store.add(this._windowTitle.onDidChange(() => {
-			hover.update(this.getTooltip());
-		}));
+		this._store.add(
+			this._windowTitle.onDidChange(() => {
+				hover.update(this.getTooltip());
+			})
+		);
 
 		const groups: (readonly IAction[])[] = [];
 		for (const action of this._submenu.actions) {
@@ -136,7 +146,7 @@ class CommandCenterCenterViewItem extends BaseActionViewItem {
 				actionViewItemProvider: (action, options) => {
 					options = {
 						...options,
-						hoverDelegate: this._hoverDelegate,
+						hoverDelegate: this._hoverDelegate
 					};
 
 					if (action.id !== CommandCenterCenterViewItem._quickOpenCommandId) {
@@ -145,63 +155,70 @@ class CommandCenterCenterViewItem extends BaseActionViewItem {
 
 					const that = this;
 
-					return this._instaService.createInstance(class CommandCenterQuickPickItem extends BaseActionViewItem {
+					return this._instaService.createInstance(
+						class CommandCenterQuickPickItem extends BaseActionViewItem {
+							constructor() {
+								super(undefined, action, options);
+							}
 
-						constructor() {
-							super(undefined, action, options);
-						}
+							override render(container: HTMLElement): void {
+								super.render(container);
+								container.classList.toggle('command-center-quick-pick');
+								container.role = 'button';
+								container.setAttribute('aria-description', this.getTooltip());
 
-						override render(container: HTMLElement): void {
-							super.render(container);
-							container.classList.toggle('command-center-quick-pick');
-							container.role = 'button';
-							container.setAttribute('aria-description', this.getTooltip());
+								const action = this.action;
 
-							const action = this.action;
+								const searchIcon = document.createElement('span');
+								searchIcon.ariaHidden = 'true';
+								searchIcon.className = action.class ?? '';
+								searchIcon.classList.add('search-icon');
 
-							const searchIcon = document.createElement('span');
-							searchIcon.ariaHidden = 'true';
-							searchIcon.className = action.class ?? '';
-							searchIcon.classList.add('search-icon');
-
-							// label: just workspace name and optional decorations
-							const labelElement = document.createElement('span');
-							labelElement.classList.add('search-label');
-							this._renderLabel(labelElement);
-							reset(container, searchIcon, labelElement);
-
-							const hover = this._store.add(that._hoverService.setupManagedHover(that._hoverDelegate, container, this.getTooltip()));
-
-							// update label & tooltip when window title changes
-							this._store.add(that._windowTitle.onDidChange(() => {
-								hover.update(this.getTooltip());
+								// label: just workspace name and optional decorations
+								const labelElement = document.createElement('span');
+								labelElement.classList.add('search-label');
 								this._renderLabel(labelElement);
-							}));
+								reset(container, searchIcon, labelElement);
 
-							// update label & tooltip when tabs visibility changes
-							this._store.add(that._editorGroupService.onDidChangeEditorPartOptions(({ newPartOptions, oldPartOptions }) => {
-								if (newPartOptions.showTabs !== oldPartOptions.showTabs) {
-									hover.update(this.getTooltip());
-									this._renderLabel(labelElement);
-								}
-							}));
+								const hover = this._store.add(that._hoverService.setupManagedHover(that._hoverDelegate, container, this.getTooltip()));
+
+								// update label & tooltip when window title changes
+								this._store.add(
+									that._windowTitle.onDidChange(() => {
+										hover.update(this.getTooltip());
+										this._renderLabel(labelElement);
+									})
+								);
+
+								// update label & tooltip when tabs visibility changes
+								this._store.add(
+									that._editorGroupService.onDidChangeEditorPartOptions(({ newPartOptions, oldPartOptions }) => {
+										if (newPartOptions.showTabs !== oldPartOptions.showTabs) {
+											hover.update(this.getTooltip());
+											this._renderLabel(labelElement);
+										}
+									})
+								);
+							}
+
+							private _label: CommandCenterLabel | undefined;
+
+							private _renderLabel(labelElement: HTMLElement): void {
+								this._label ??= this._store.add(
+									that._instaService.createInstance(CommandCenterLabel, labelElement, that._hoverDelegate, () => this.getTooltip())
+								);
+								this._label.update(this._getLabel(), that._windowTitle.folderLocationInfo, that._windowTitle.sessionWorkspaceTitle);
+							}
+
+							protected override getTooltip() {
+								return that.getTooltip();
+							}
+
+							private _getLabel(): string {
+								return that._windowTitle.getCommandCenterLabel({ showFileName: that._editorGroupService.partOptions.showTabs === 'none' });
+							}
 						}
-
-						private _label: CommandCenterLabel | undefined;
-
-						private _renderLabel(labelElement: HTMLElement): void {
-							this._label ??= this._store.add(that._instaService.createInstance(CommandCenterLabel, labelElement, that._hoverDelegate, () => this.getTooltip()));
-							this._label.update(this._getLabel(), that._windowTitle.folderLocationInfo, that._windowTitle.sessionWorkspaceTitle);
-						}
-
-						protected override getTooltip() {
-							return that.getTooltip();
-						}
-
-						private _getLabel(): string {
-							return that._windowTitle.getCommandCenterLabel({ showFileName: that._editorGroupService.partOptions.showTabs === 'none' });
-						}
-					});
+					);
 				}
 			});
 			toolbar.setActions(group);
@@ -219,12 +236,11 @@ class CommandCenterCenterViewItem extends BaseActionViewItem {
 	}
 
 	protected override getTooltip() {
-
 		// tooltip: full windowTitle
 		const kb = this._keybindingService.lookupKeybinding(this.action.id)?.getLabel();
 		const title = kb
-			? localize('title', "Search {0} ({1}) \u2014 {2}", this._windowTitle.workspaceName, kb, this._windowTitle.value)
-			: localize('title2', "Search {0} \u2014 {1}", this._windowTitle.workspaceName, this._windowTitle.value);
+			? localize('title', 'Search {0} ({1}) \u2014 {2}', this._windowTitle.workspaceName, kb, this._windowTitle.value)
+			: localize('title2', 'Search {0} \u2014 {1}', this._windowTitle.workspaceName, this._windowTitle.value);
 
 		return title;
 	}
@@ -232,7 +248,7 @@ class CommandCenterCenterViewItem extends BaseActionViewItem {
 
 MenuRegistry.appendMenuItem(MenuId.CommandCenter, {
 	submenu: MenuId.CommandCenterCenter,
-	title: localize('title3', "Command Center"),
+	title: localize('title3', 'Command Center'),
 	icon: Codicon.shield,
-	order: 101,
+	order: 101
 });

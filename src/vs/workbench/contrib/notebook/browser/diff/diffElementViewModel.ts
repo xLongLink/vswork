@@ -39,7 +39,7 @@ export enum PropertyFoldingState {
 
 export const OUTPUT_EDITOR_HEIGHT_MAGIC = 1440;
 
-type ILayoutInfoDelta0 = { [K in keyof IDiffElementLayoutInfo]?: number; };
+type ILayoutInfoDelta0 = { [K in keyof IDiffElementLayoutInfo]?: number };
 interface ILayoutInfoDelta extends ILayoutInfoDelta0 {
 	rawOutputHeight?: number;
 	recomputeOutput?: boolean;
@@ -87,10 +87,9 @@ export class DiffElementPlaceholderViewModel extends DiffElementViewModelBase {
 		}
 	) {
 		super(mainDocumentTextModel, editorEventDispatcher, initData);
-
 	}
 	get totalHeight() {
-		return 24 + (2 * DIFF_CELL_MARGIN);
+		return 24 + 2 * DIFF_CELL_MARGIN;
 	}
 	getHeight(_: number): number {
 		return this.totalHeight;
@@ -102,7 +101,6 @@ export class DiffElementPlaceholderViewModel extends DiffElementViewModelBase {
 		this._unfoldHiddenCells.fire();
 	}
 }
-
 
 export class NotebookDocumentMetadataViewModel extends DiffElementViewModelBase {
 	public readonly originalMetadata: NotebookDocumentMetadataTextModel;
@@ -192,10 +190,7 @@ export class NotebookDocumentMetadataViewModel extends DiffElementViewModelBase 
 		const cellStatusHeight = delta.cellStatusHeight !== undefined ? delta.cellStatusHeight : this._layoutInfo.cellStatusHeight;
 		const bodyMargin = delta.bodyMargin !== undefined ? delta.bodyMargin : this._layoutInfo.bodyMargin;
 
-		const totalHeight = editorHeight
-			+ editorMargin
-			+ cellStatusHeight
-			+ bodyMargin;
+		const totalHeight = editorHeight + editorMargin + cellStatusHeight + bodyMargin;
 
 		const newLayout: IDiffElementLayoutInfo = {
 			width: width,
@@ -263,21 +258,24 @@ export class NotebookDocumentMetadataViewModel extends DiffElementViewModelBase 
 	}
 
 	private _computeTotalHeight(editorHeight: number) {
-		const totalHeight = editorHeight
-			+ this._layoutInfo.editorMargin
-			+ this._layoutInfo.metadataHeight
-			+ this._layoutInfo.cellStatusHeight
-			+ this._layoutInfo.metadataStatusHeight
-			+ this._layoutInfo.outputTotalHeight
-			+ this._layoutInfo.outputStatusHeight
-			+ this._layoutInfo.outputMetadataHeight
-			+ this._layoutInfo.bodyMargin;
+		const totalHeight =
+			editorHeight +
+			this._layoutInfo.editorMargin +
+			this._layoutInfo.metadataHeight +
+			this._layoutInfo.cellStatusHeight +
+			this._layoutInfo.metadataStatusHeight +
+			this._layoutInfo.outputTotalHeight +
+			this._layoutInfo.outputStatusHeight +
+			this._layoutInfo.outputMetadataHeight +
+			this._layoutInfo.bodyMargin;
 
 		return totalHeight;
 	}
 
 	public computeInputEditorHeight(_lineHeight: number): number {
-		return this.editorHeightCalculator.computeHeightFromLines(Math.max(this.originalMetadata.textBuffer.getLineCount(), this.modifiedMetadata.textBuffer.getLineCount()));
+		return this.editorHeightCalculator.computeHeightFromLines(
+			Math.max(this.originalMetadata.textBuffer.getLineCount(), this.modifiedMetadata.textBuffer.getLineCount())
+		);
 	}
 
 	private _fireLayoutChangeEvent(state: CellDiffViewModelLayoutChangeEvent) {
@@ -301,7 +299,6 @@ export class NotebookDocumentMetadataViewModel extends DiffElementViewModelBase 
 		this._sourceEditorViewState = viewState;
 	}
 }
-
 
 export abstract class DiffElementCellViewModelBase extends DiffElementViewModelBase {
 	public cellFoldingState: PropertyFoldingState;
@@ -395,7 +392,7 @@ export abstract class DiffElementCellViewModelBase extends DiffElementViewModelB
 	}
 
 	protected get ignoreOutputs() {
-		return this.configurationService.getValue<boolean>('notebook.diff.ignoreOutputs') || !!(this.mainDocumentTextModel?.transientOptions.transientOutputs);
+		return this.configurationService.getValue<boolean>('notebook.diff.ignoreOutputs') || !!this.mainDocumentTextModel?.transientOptions.transientOutputs;
 	}
 
 	protected get ignoreMetadata() {
@@ -445,7 +442,8 @@ export abstract class DiffElementCellViewModelBase extends DiffElementViewModelB
 			layoutState: CellLayoutState.Uninitialized
 		};
 
-		this.cellFoldingState = modified?.getTextBufferHash() !== original?.getTextBufferHash() ? PropertyFoldingState.Expanded : PropertyFoldingState.Collapsed;
+		this.cellFoldingState =
+			modified?.getTextBufferHash() !== original?.getTextBufferHash() ? PropertyFoldingState.Expanded : PropertyFoldingState.Collapsed;
 		this.metadataFoldingState = PropertyFoldingState.Collapsed;
 		this.outputFoldingState = PropertyFoldingState.Collapsed;
 	}
@@ -459,19 +457,17 @@ export abstract class DiffElementCellViewModelBase extends DiffElementViewModelB
 
 		switch (this.type) {
 			case 'unchanged':
-			case 'insert':
-				{
-					const lineCount = this.modified!.textModel.textBuffer.getLineCount();
-					const editorHeight = lineCount * lineHeight + getEditorPadding(lineCount).top + getEditorPadding(lineCount).bottom;
-					return editorHeight;
-				}
+			case 'insert': {
+				const lineCount = this.modified!.textModel.textBuffer.getLineCount();
+				const editorHeight = lineCount * lineHeight + getEditorPadding(lineCount).top + getEditorPadding(lineCount).bottom;
+				return editorHeight;
+			}
 			case 'delete':
-			case 'modified':
-				{
-					const lineCount = this.original!.textModel.textBuffer.getLineCount();
-					const editorHeight = lineCount * lineHeight + getEditorPadding(lineCount).top + getEditorPadding(lineCount).bottom;
-					return editorHeight;
-				}
+			case 'modified': {
+				const lineCount = this.original!.textModel.textBuffer.getLineCount();
+				const editorHeight = lineCount * lineHeight + getEditorPadding(lineCount).top + getEditorPadding(lineCount).bottom;
+				return editorHeight;
+			}
 		}
 	}
 
@@ -486,16 +482,14 @@ export abstract class DiffElementCellViewModelBase extends DiffElementViewModelB
 		const outputStatusHeight = delta.outputStatusHeight !== undefined ? delta.outputStatusHeight : this._layoutInfo.outputStatusHeight;
 		const bodyMargin = delta.bodyMargin !== undefined ? delta.bodyMargin : this._layoutInfo.bodyMargin;
 		const outputMetadataHeight = delta.outputMetadataHeight !== undefined ? delta.outputMetadataHeight : this._layoutInfo.outputMetadataHeight;
-		const outputHeight = this.ignoreOutputs ? 0 : (delta.recomputeOutput || delta.rawOutputHeight !== undefined || delta.outputMetadataHeight !== undefined) ? this._getOutputTotalHeight(rawOutputHeight, outputMetadataHeight) : this._layoutInfo.outputTotalHeight;
+		const outputHeight = this.ignoreOutputs
+			? 0
+			: delta.recomputeOutput || delta.rawOutputHeight !== undefined || delta.outputMetadataHeight !== undefined
+				? this._getOutputTotalHeight(rawOutputHeight, outputMetadataHeight)
+				: this._layoutInfo.outputTotalHeight;
 
-		const totalHeight = editorHeight
-			+ editorMargin
-			+ cellStatusHeight
-			+ metadataHeight
-			+ metadataStatusHeight
-			+ outputHeight
-			+ outputStatusHeight
-			+ bodyMargin;
+		const totalHeight =
+			editorHeight + editorMargin + cellStatusHeight + metadataHeight + metadataStatusHeight + outputHeight + outputStatusHeight + bodyMargin;
 
 		const newLayout: IDiffElementLayoutInfo = {
 			width: width,
@@ -588,15 +582,16 @@ export abstract class DiffElementCellViewModelBase extends DiffElementViewModelB
 	}
 
 	private _computeTotalHeight(editorHeight: number) {
-		const totalHeight = editorHeight
-			+ this._layoutInfo.editorMargin
-			+ this._layoutInfo.metadataHeight
-			+ this._layoutInfo.cellStatusHeight
-			+ this._layoutInfo.metadataStatusHeight
-			+ this._layoutInfo.outputTotalHeight
-			+ this._layoutInfo.outputStatusHeight
-			+ this._layoutInfo.outputMetadataHeight
-			+ this._layoutInfo.bodyMargin;
+		const totalHeight =
+			editorHeight +
+			this._layoutInfo.editorMargin +
+			this._layoutInfo.metadataHeight +
+			this._layoutInfo.cellStatusHeight +
+			this._layoutInfo.metadataStatusHeight +
+			this._layoutInfo.outputTotalHeight +
+			this._layoutInfo.outputStatusHeight +
+			this._layoutInfo.outputMetadataHeight +
+			this._layoutInfo.bodyMargin;
 
 		return totalHeight;
 	}
@@ -715,11 +710,13 @@ export class SideBySideDiffElementViewModel extends DiffElementCellViewModelBase
 			notebookService,
 			index,
 			configurationService,
-			diffEditorHeightCalculator);
+			diffEditorHeightCalculator
+		);
 
 		this.type = type;
 
-		this.cellFoldingState = this.modified.textModel.getValue() !== this.original.textModel.getValue() ? PropertyFoldingState.Expanded : PropertyFoldingState.Collapsed;
+		this.cellFoldingState =
+			this.modified.textModel.getValue() !== this.original.textModel.getValue() ? PropertyFoldingState.Expanded : PropertyFoldingState.Collapsed;
 		this.metadataFoldingState = PropertyFoldingState.Collapsed;
 		this.outputFoldingState = PropertyFoldingState.Collapsed;
 
@@ -731,28 +728,34 @@ export class SideBySideDiffElementViewModel extends DiffElementCellViewModelBase
 			this.outputFoldingState = PropertyFoldingState.Expanded;
 		}
 
-		this._register(this.original.onDidChangeOutputLayout(() => {
-			this._layout({ recomputeOutput: true });
-		}));
+		this._register(
+			this.original.onDidChangeOutputLayout(() => {
+				this._layout({ recomputeOutput: true });
+			})
+		);
 
-		this._register(this.modified.onDidChangeOutputLayout(() => {
-			this._layout({ recomputeOutput: true });
-		}));
+		this._register(
+			this.modified.onDidChangeOutputLayout(() => {
+				this._layout({ recomputeOutput: true });
+			})
+		);
 
-		this._register(this.modified.textModel.onDidChangeContent(() => {
-			if (mainDocumentTextModel.transientOptions.cellContentMetadata) {
-				const cellMetadataKeys = [...Object.keys(mainDocumentTextModel.transientOptions.cellContentMetadata)];
-				const modifiedMedataRaw = Object.assign({}, this.modified.metadata);
-				const originalCellMetadata = this.original.metadata;
-				for (const key of cellMetadataKeys) {
-					if (Object.hasOwn(originalCellMetadata, key)) {
-						modifiedMedataRaw[key] = originalCellMetadata[key];
+		this._register(
+			this.modified.textModel.onDidChangeContent(() => {
+				if (mainDocumentTextModel.transientOptions.cellContentMetadata) {
+					const cellMetadataKeys = [...Object.keys(mainDocumentTextModel.transientOptions.cellContentMetadata)];
+					const modifiedMedataRaw = Object.assign({}, this.modified.metadata);
+					const originalCellMetadata = this.original.metadata;
+					for (const key of cellMetadataKeys) {
+						if (Object.hasOwn(originalCellMetadata, key)) {
+							modifiedMedataRaw[key] = originalCellMetadata[key];
+						}
 					}
-				}
 
-				this.modified.textModel.metadata = modifiedMedataRaw;
-			}
-		}));
+					this.modified.textModel.metadata = modifiedMedataRaw;
+				}
+			})
+		);
 	}
 
 	override checkIfInputModified(): false | { reason: string | undefined } {
@@ -760,7 +763,7 @@ export class SideBySideDiffElementViewModel extends DiffElementCellViewModelBase
 			return false;
 		}
 		return {
-			reason: 'Cell content has changed',
+			reason: 'Cell content has changed'
 		};
 	}
 	checkIfOutputsModified() {
@@ -784,7 +787,21 @@ export class SideBySideDiffElementViewModel extends DiffElementCellViewModelBase
 		if (this.ignoreMetadata) {
 			return false;
 		}
-		const modified = hash(getFormattedMetadataJSON(this.mainDocumentTextModel.transientOptions.transientCellMetadata, this.original?.metadata || {}, this.original?.language)) !== hash(getFormattedMetadataJSON(this.mainDocumentTextModel.transientOptions.transientCellMetadata, this.modified?.metadata ?? {}, this.modified?.language));
+		const modified =
+			hash(
+				getFormattedMetadataJSON(
+					this.mainDocumentTextModel.transientOptions.transientCellMetadata,
+					this.original?.metadata || {},
+					this.original?.language
+				)
+			) !==
+			hash(
+				getFormattedMetadataJSON(
+					this.mainDocumentTextModel.transientOptions.transientCellMetadata,
+					this.modified?.metadata ?? {},
+					this.modified?.language
+				)
+			);
 		if (modified) {
 			return { reason: undefined };
 		} else {
@@ -811,14 +828,16 @@ export class SideBySideDiffElementViewModel extends DiffElementCellViewModelBase
 	getOutputOffsetInCell(diffSide: DiffSide, index: number) {
 		const offsetInOutputsContainer = this.getOutputOffsetInContainer(diffSide, index);
 
-		return this._layoutInfo.editorHeight
-			+ this._layoutInfo.editorMargin
-			+ this._layoutInfo.metadataHeight
-			+ this._layoutInfo.cellStatusHeight
-			+ this._layoutInfo.metadataStatusHeight
-			+ this._layoutInfo.outputStatusHeight
-			+ this._layoutInfo.bodyMargin / 2
-			+ offsetInOutputsContainer;
+		return (
+			this._layoutInfo.editorHeight +
+			this._layoutInfo.editorMargin +
+			this._layoutInfo.metadataHeight +
+			this._layoutInfo.cellStatusHeight +
+			this._layoutInfo.metadataStatusHeight +
+			this._layoutInfo.outputStatusHeight +
+			this._layoutInfo.bodyMargin / 2 +
+			offsetInOutputsContainer
+		);
 	}
 
 	isOutputEmpty() {
@@ -852,9 +871,7 @@ export class SideBySideDiffElementViewModel extends DiffElementCellViewModelBase
 	}
 
 	public override computeInputEditorHeight(lineHeight: number): number {
-		if (this.type === 'modified' &&
-			typeof this.editorHeightWithUnchangedLinesCollapsed === 'number' &&
-			this.checkIfInputModified()) {
+		if (this.type === 'modified' && typeof this.editorHeightWithUnchangedLinesCollapsed === 'number' && this.checkIfInputModified()) {
 			return this.editorHeightWithUnchangedLinesCollapsed;
 		}
 
@@ -863,7 +880,10 @@ export class SideBySideDiffElementViewModel extends DiffElementCellViewModelBase
 
 	private async computeModifiedInputEditorHeight() {
 		if (this.checkIfInputModified()) {
-			this.editorHeightWithUnchangedLinesCollapsed = this._layoutInfo.editorHeight = await this.diffEditorHeightCalculator.diffAndComputeHeight(this.original.uri, this.modified.uri);
+			this.editorHeightWithUnchangedLinesCollapsed = this._layoutInfo.editorHeight = await this.diffEditorHeightCalculator.diffAndComputeHeight(
+				this.original.uri,
+				this.modified.uri
+			);
 		}
 	}
 
@@ -882,7 +902,6 @@ export class SideBySideDiffElementViewModel extends DiffElementCellViewModelBase
 
 		await Promise.all([this.computeModifiedInputEditorHeight(), this.computeModifiedMetadataEditorHeight()]);
 	}
-
 }
 
 export class SingleSideDiffElementViewModel extends DiffElementCellViewModelBase {
@@ -925,24 +944,36 @@ export class SingleSideDiffElementViewModel extends DiffElementCellViewModelBase
 		diffEditorHeightCalculator: IDiffEditorHeightCalculatorService,
 		index: number
 	) {
-		super(mainDocumentTextModel, original, modified, type, editorEventDispatcher, initData, notebookService, index, configurationService, diffEditorHeightCalculator);
+		super(
+			mainDocumentTextModel,
+			original,
+			modified,
+			type,
+			editorEventDispatcher,
+			initData,
+			notebookService,
+			index,
+			configurationService,
+			diffEditorHeightCalculator
+		);
 		this.type = type;
 
-		this._register(this.cellViewModel.onDidChangeOutputLayout(() => {
-			this._layout({ recomputeOutput: true });
-		}));
+		this._register(
+			this.cellViewModel.onDidChangeOutputLayout(() => {
+				this._layout({ recomputeOutput: true });
+			})
+		);
 	}
 
 	override checkIfInputModified(): false | { reason: string | undefined } {
 		return {
-			reason: 'Cell content has changed',
+			reason: 'Cell content has changed'
 		};
 	}
 
 	getNestedCellViewModel(diffSide: DiffSide): DiffNestedCellViewModel {
 		return this.type === 'insert' ? this.modified! : this.original!;
 	}
-
 
 	checkIfOutputsModified(): false | { reason: string | undefined } {
 		return false;
@@ -963,14 +994,16 @@ export class SingleSideDiffElementViewModel extends DiffElementCellViewModelBase
 	getOutputOffsetInCell(diffSide: DiffSide, index: number) {
 		const offsetInOutputsContainer = this.cellViewModel.getOutputOffset(index);
 
-		return this._layoutInfo.editorHeight
-			+ this._layoutInfo.editorMargin
-			+ this._layoutInfo.metadataHeight
-			+ this._layoutInfo.cellStatusHeight
-			+ this._layoutInfo.metadataStatusHeight
-			+ this._layoutInfo.outputStatusHeight
-			+ this._layoutInfo.bodyMargin / 2
-			+ offsetInOutputsContainer;
+		return (
+			this._layoutInfo.editorHeight +
+			this._layoutInfo.editorMargin +
+			this._layoutInfo.metadataHeight +
+			this._layoutInfo.cellStatusHeight +
+			this._layoutInfo.metadataStatusHeight +
+			this._layoutInfo.outputStatusHeight +
+			this._layoutInfo.bodyMargin / 2 +
+			offsetInOutputsContainer
+		);
 	}
 
 	isOutputEmpty() {
@@ -1091,13 +1124,17 @@ export function getFormattedOutputJSON(outputs: IOutputDto[]) {
 		}
 	}
 
-	return JSON.stringify(outputs.map(output => {
-		return ({
-			metadata: output.metadata,
-			outputItems: output.outputs.map(opit => ({
-				mimeType: opit.mime,
-				data: opit.data.toString()
-			}))
-		});
-	}), undefined, '\t');
+	return JSON.stringify(
+		outputs.map(output => {
+			return {
+				metadata: output.metadata,
+				outputItems: output.outputs.map(opit => ({
+					mimeType: opit.mime,
+					data: opit.data.toString()
+				}))
+			};
+		}),
+		undefined,
+		'\t'
+	);
 }

@@ -17,7 +17,11 @@ import { URI } from '../../../../../../base/common/uri.js';
 import { isCopilotAgentHostSessionType, isRemoteAgentHostSessionType } from '../../../../../../platform/agentHost/common/agentHostSessionType.js';
 import type { AgentCustomization, SessionActiveClient, ToolDefinition } from '../../../../../../platform/agentHost/common/state/protocol/state.js';
 import type { ClientPluginCustomization } from '../../../../../../platform/agentHost/common/state/sessionState.js';
-import { CLIENT_SEMANTIC_SEARCH_REFERENCE_NAME, CLIENT_SEMANTIC_SEARCH_TOOL_ID, SEMANTIC_SEARCH_TOOL_NAME } from '../../../../../../platform/agentHost/common/semanticSearchConstants.js';
+import {
+	CLIENT_SEMANTIC_SEARCH_REFERENCE_NAME,
+	CLIENT_SEMANTIC_SEARCH_TOOL_ID,
+	SEMANTIC_SEARCH_TOOL_NAME
+} from '../../../../../../platform/agentHost/common/semanticSearchConstants.js';
 import { IFileService } from '../../../../../../platform/files/common/files.js';
 import { InstantiationType, registerSingleton } from '../../../../../../platform/instantiation/common/extensions.js';
 import { createDecorator, IInstantiationService } from '../../../../../../platform/instantiation/common/instantiation.js';
@@ -101,7 +105,6 @@ export interface IAgentHostActiveClientService {
 
 /** Owns the customization bundle and resolution lifecycle for one working-directory scope. */
 class AgentCustomizationScope extends Disposable {
-
 	private readonly _bundler: SyncedCustomizationBundler;
 	private readonly _standaloneBundler: SyncedCustomizationBundler;
 	private readonly _updateDelayer: Delayer<void>;
@@ -141,27 +144,38 @@ class AgentCustomizationScope extends Disposable {
 		private readonly _onDispose: () => void,
 		@IFileService private readonly _fileService: IFileService,
 		@IAgentHostClientCustomizationsService private readonly _clientCustomizations: IAgentHostClientCustomizationsService,
-		@IInstantiationService instantiationService: IInstantiationService,
+		@IInstantiationService instantiationService: IInstantiationService
 	) {
 		super();
 		this._tools = getClientTools(this._sessionType, this._roots);
 		const preserveAgentFileCollisions = isCopilotCliSessionType(_sessionType);
-		this._bundler = this._register(instantiationService.createInstance(SyncedCustomizationBundler, createScopeAuthority(_sessionType, scopeKey), { preserveAgentFileCollisions }));
-		this._standaloneBundler = this._register(instantiationService.createInstance(SyncedCustomizationBundler, createStandaloneScopeAuthority(_sessionType, scopeKey), { standalone: true, preserveAgentFileCollisions }));
+		this._bundler = this._register(
+			instantiationService.createInstance(SyncedCustomizationBundler, createScopeAuthority(_sessionType, scopeKey), { preserveAgentFileCollisions })
+		);
+		this._standaloneBundler = this._register(
+			instantiationService.createInstance(SyncedCustomizationBundler, createStandaloneScopeAuthority(_sessionType, scopeKey), {
+				standalone: true,
+				preserveAgentFileCollisions
+			})
+		);
 		this._updateDelayer = this._register(new Delayer<void>(CUSTOMIZATION_UPDATE_DEBOUNCE_DELAY));
 
 		const updateCustomizations = async () => {
 			const seq = ++this._updateSeq;
 			let completedInitialResolution = false;
 			try {
-				const snapshot = await this._clientCustomizations.collect(this._sessionType, {
-					roots: this._roots,
-					syncProvider: this._syncProvider,
-					includeUserStorage: this._includeUserStorage,
-				}, CancellationToken.None);
+				const snapshot = await this._clientCustomizations.collect(
+					this._sessionType,
+					{
+						roots: this._roots,
+						syncProvider: this._syncProvider,
+						includeUserStorage: this._includeUserStorage
+					},
+					CancellationToken.None
+				);
 				const [refs, agents] = await Promise.all([
 					resolveCustomizationRefs(this._fileService, snapshot, { synced: this._bundler, standalone: this._standaloneBundler }, this._sessionType),
-					resolveLocalCustomAgents(this._fileService, snapshot),
+					resolveLocalCustomAgents(this._fileService, snapshot)
 				]);
 				if (seq !== this._updateSeq) {
 					return;
@@ -189,7 +203,11 @@ class AgentCustomizationScope extends Disposable {
 			}
 		};
 		const scheduleUpdate = () => {
-			this._updateDelayer.trigger(() => updateCustomizations()).catch(() => { /* delayer disposed */ });
+			this._updateDelayer
+				.trigger(() => updateCustomizations())
+				.catch(() => {
+					/* delayer disposed */
+				});
 		};
 
 		this._register(this._syncProvider.onDidChange(() => scheduleUpdate()));
@@ -213,7 +231,7 @@ class AgentCustomizationScope extends Disposable {
 					released = true;
 					this._release();
 				}
-			},
+			}
 		};
 	}
 
@@ -235,7 +253,7 @@ class AgentCustomizationScope extends Disposable {
 				return {
 					clientId,
 					tools: [...this.tools.read(reader)],
-					customizations: this._customizations.read(reader).map(customization => toAgentHostClientCustomization(customization, resourceUris)),
+					customizations: this._customizations.read(reader).map(customization => toAgentHostClientCustomization(customization, resourceUris))
 				};
 			});
 			this._activeClients.set(clientId, activeClient);
@@ -288,7 +306,7 @@ export class AgentHostActiveClientService extends Disposable implements IAgentHo
 		@IWorkbenchEnvironmentService private readonly _environmentService: IWorkbenchEnvironmentService,
 		@IWorkspaceContextService private readonly _workspaceContextService: IWorkspaceContextService,
 		@ITestService private readonly _testService: ITestService,
-		@ITestResultService private readonly _testResultService: ITestResultService,
+		@ITestResultService private readonly _testResultService: ITestResultService
 	) {
 		super();
 		this._allToolsObs = this._toolsService.observeTools(undefined);
@@ -296,12 +314,10 @@ export class AgentHostActiveClientService extends Disposable implements IAgentHo
 		this._workspaceFoldersObs = observableFromEvent(
 			this,
 			this._workspaceContextService.onDidChangeWorkspaceFolders,
-			() => this._workspaceContextService.getWorkspace().folders,
+			() => this._workspaceContextService.getWorkspace().folders
 		);
-		this._hasTestResultsObs = observableFromEvent(
-			this,
-			this._testResultService.onResultsChanged,
-			() => this._testResultService.results.some(r => r.tasks.length > 0),
+		this._hasTestResultsObs = observableFromEvent(this, this._testResultService.onResultsChanged, () =>
+			this._testResultService.results.some(r => r.tasks.length > 0)
 		);
 	}
 
@@ -320,7 +336,7 @@ export class AgentHostActiveClientService extends Disposable implements IAgentHo
 				// A host that does not share the client's filesystem needs user storage shipped over the wire.
 				isRemoteAgentHostSessionType(sessionType),
 				(type, scopeRoots) => this._getScopeClientTools(type, scopeRoots),
-				() => this._removeScope(serviceScopeKey, createdScope),
+				() => this._removeScope(serviceScopeKey, createdScope)
 			);
 			scope = createdScope;
 			this._scopes.set(serviceScopeKey, scope);
@@ -342,7 +358,7 @@ export class AgentHostActiveClientService extends Disposable implements IAgentHo
 				sessionType,
 				normalizedRoots,
 				this._environmentService.remoteAuthority ?? null,
-				() => this._removeMcpServerSupportScope(serviceScopeKey, createdScope),
+				() => this._removeMcpServerSupportScope(serviceScopeKey, createdScope)
 			);
 			scope = createdScope;
 			this._mcpServerSupportScopes.set(serviceScopeKey, scope);
@@ -379,13 +395,15 @@ export class AgentHostActiveClientService extends Disposable implements IAgentHo
 
 	setSessionTools(sessionResource: URI, toolIds: readonly string[]): void {
 		const getAgentFileToolReferenceName = createAgentFileToolReferenceNameResolver(this._toolsService);
-		const tools = coalesce(toolIds.map(toolId => {
-			const tool = this._toolsService.getTool(toolId);
-			if (!tool) {
-				throw new Error(`Cannot expose unregistered tool ${toolId} to session ${sessionResource.toString()}.`);
-			}
-			return toolDataToDefinition(tool, getAgentFileToolReferenceName(tool));
-		}));
+		const tools = coalesce(
+			toolIds.map(toolId => {
+				const tool = this._toolsService.getTool(toolId);
+				if (!tool) {
+					throw new Error(`Cannot expose unregistered tool ${toolId} to session ${sessionResource.toString()}.`);
+				}
+				return toolDataToDefinition(tool, getAgentFileToolReferenceName(tool));
+			})
+		);
 		for (const resource of this._sessionToolAliases.get(sessionResource) ?? [sessionResource]) {
 			this._getSessionTools(resource).set(tools, undefined);
 		}
@@ -399,12 +417,8 @@ export class AgentHostActiveClientService extends Disposable implements IAgentHo
 		if (!sourceTools) {
 			return;
 		}
-		const resources = distinct(
-			[
-				...(this._sessionToolAliases.get(source) ?? [source]),
-				...(this._sessionToolAliases.get(target) ?? [target]),
-			],
-			resource => this._uriIdentityService.extUri.getComparisonKey(resource),
+		const resources = distinct([...(this._sessionToolAliases.get(source) ?? [source]), ...(this._sessionToolAliases.get(target) ?? [target])], resource =>
+			this._uriIdentityService.extUri.getComparisonKey(resource)
 		);
 		for (const resource of resources) {
 			this._sessionToolAliases.set(resource, resources);
@@ -441,7 +455,7 @@ export class AgentHostActiveClientService extends Disposable implements IAgentHo
 						this._sessionToolAliases.delete(sessionResource);
 					}
 				}
-			},
+			}
 		};
 	}
 
@@ -464,8 +478,8 @@ export class AgentHostActiveClientService extends Disposable implements IAgentHo
 			}
 			const workspaceFolders = this._workspaceFoldersObs.read(reader);
 			// Require exact folder equality (not isEqualOrParent) so git worktrees nested inside a repo folder are withheld.
-			const rootsMatchWorkspace = workspaceFolders.length > 0
-				&& roots.every(root => workspaceFolders.some(folder => this._uriIdentityService.extUri.isEqual(root, folder.uri)));
+			const rootsMatchWorkspace =
+				workspaceFolders.length > 0 && roots.every(root => workspaceFolders.some(folder => this._uriIdentityService.extUri.isEqual(root, folder.uri)));
 			if (!rootsMatchWorkspace) {
 				return tools.filter(tool => tool.name !== RUN_TESTS_TOOL_NAME && tool.name !== TEST_FAILURE_TOOL_NAME);
 			}
@@ -475,10 +489,7 @@ export class AgentHostActiveClientService extends Disposable implements IAgentHo
 			if (allowRunTests && allowTestFailure) {
 				return tools;
 			}
-			return tools.filter(tool =>
-				(allowRunTests || tool.name !== RUN_TESTS_TOOL_NAME)
-				&& (allowTestFailure || tool.name !== TEST_FAILURE_TOOL_NAME)
-			);
+			return tools.filter(tool => (allowRunTests || tool.name !== RUN_TESTS_TOOL_NAME) && (allowTestFailure || tool.name !== TEST_FAILURE_TOOL_NAME));
 		});
 	}
 
@@ -490,9 +501,7 @@ export class AgentHostActiveClientService extends Disposable implements IAgentHo
 				const toolSets = this._allToolSetsObs.read(reader);
 				const enablement = this._toolSetEnablementService.observe(sessionType).read(reader);
 				const isCopilotSession = isCopilotAgentHostSessionType(sessionType);
-				const semanticSearchTool = isCopilotSession
-					? tools.find(tool => tool.id === CLIENT_SEMANTIC_SEARCH_TOOL_ID)
-					: undefined;
+				const semanticSearchTool = isCopilotSession ? tools.find(tool => tool.id === CLIENT_SEMANTIC_SEARCH_TOOL_ID) : undefined;
 				const enabledToolIds = new Set<string>();
 				for (const ts of toolSets) {
 					if (ts.deprecated) {
@@ -507,21 +516,31 @@ export class AgentHostActiveClientService extends Disposable implements IAgentHo
 				// This recomputes whenever tools, tool sets or their members change, so the full reference names are
 				// computed once per recompute rather than once per tool.
 				const getAgentFileToolReferenceName = createAgentFileToolReferenceNameResolver(this._toolsService);
-				return coalesce(tools.filter(tool => tool.source.type !== 'mcp' && tool.id !== RenameToolId && (isCopilotSession || !tool.tags?.includes(COPILOT_AGENT_HOST_ONLY_TOOL_TAG)) && (enabledToolIds.has(tool.id) || tool === semanticSearchTool)).map(tool => {
-					if (!isCopilotSession) {
-						return toolDataToDefinition(tool, getAgentFileToolReferenceName(tool));
-					}
-					// Published under the SDK's built-in name so the session can override it.
-					if (tool === semanticSearchTool) {
-						return { ...toolDataToDefinition(tool, getAgentFileToolReferenceName(tool)), name: SEMANTIC_SEARCH_TOOL_NAME };
-					}
-					// Nothing else may claim the published name: two client tools cannot
-					// share one SDK registration.
-					if (tool.toolReferenceName === CLIENT_SEMANTIC_SEARCH_REFERENCE_NAME || tool.toolReferenceName === SEMANTIC_SEARCH_TOOL_NAME) {
-						return undefined;
-					}
-					return toolDataToDefinition(tool, getAgentFileToolReferenceName(tool));
-				}));
+				return coalesce(
+					tools
+						.filter(
+							tool =>
+								tool.source.type !== 'mcp' &&
+								tool.id !== RenameToolId &&
+								(isCopilotSession || !tool.tags?.includes(COPILOT_AGENT_HOST_ONLY_TOOL_TAG)) &&
+								(enabledToolIds.has(tool.id) || tool === semanticSearchTool)
+						)
+						.map(tool => {
+							if (!isCopilotSession) {
+								return toolDataToDefinition(tool, getAgentFileToolReferenceName(tool));
+							}
+							// Published under the SDK's built-in name so the session can override it.
+							if (tool === semanticSearchTool) {
+								return { ...toolDataToDefinition(tool, getAgentFileToolReferenceName(tool)), name: SEMANTIC_SEARCH_TOOL_NAME };
+							}
+							// Nothing else may claim the published name: two client tools cannot
+							// share one SDK registration.
+							if (tool.toolReferenceName === CLIENT_SEMANTIC_SEARCH_REFERENCE_NAME || tool.toolReferenceName === SEMANTIC_SEARCH_TOOL_NAME) {
+								return undefined;
+							}
+							return toolDataToDefinition(tool, getAgentFileToolReferenceName(tool));
+						})
+				);
 			});
 			this._clientToolsByType.set(sessionType, obs);
 		}

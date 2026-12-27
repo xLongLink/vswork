@@ -10,7 +10,7 @@ const scenarios = [
 	{ name: 'no host layout', fixture: 'ResizeObserverLoopNoHostLayout', expectedWarnings: 0 },
 	{ name: 'list-only layout', fixture: 'ResizeObserverLoopListOnly', expectedWarnings: 0 },
 	{ name: 'stacked full layout', fixture: 'ResizeObserverLoopHarness', expectedWarnings: 0 },
-	{ name: 'stacked targeted layout', fixture: 'ResizeObserverLoopStackedTargeted', expectedWarnings: 0 },
+	{ name: 'stacked targeted layout', fixture: 'ResizeObserverLoopStackedTargeted', expectedWarnings: 0 }
 ] as const;
 
 for (const scenario of scenarios) {
@@ -36,7 +36,7 @@ for (const scenario of scenarios) {
 				return {
 					expectedHeight: Number((element as HTMLElement).dataset.expectedHeight),
 					containerHeight: element.getBoundingClientRect().height,
-					listHeight: list?.getBoundingClientRect().height,
+					listHeight: list?.getBoundingClientRect().height
 				};
 			});
 			expect(geometry.containerHeight).toBeCloseTo(geometry.expectedHeight);
@@ -45,7 +45,7 @@ for (const scenario of scenarios) {
 
 		await test.info().attach('resize-observer-errors.json', {
 			body: Buffer.from(JSON.stringify(resizeObserverErrors, null, 2)),
-			contentType: 'application/json',
+			contentType: 'application/json'
 		});
 	});
 }

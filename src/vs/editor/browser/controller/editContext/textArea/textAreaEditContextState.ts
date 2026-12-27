@@ -28,7 +28,6 @@ export interface ITypeData {
 }
 
 export class TextAreaState {
-
 	public static readonly EMPTY = new TextAreaState('', 0, 0, null, undefined);
 
 	constructor(
@@ -40,8 +39,8 @@ export class TextAreaState {
 		/** the editor range in the view coordinate system that matches the selection inside `value` */
 		public readonly selection: Range | null,
 		/** the visible line count (wrapped, not necessarily matching \n characters) for the text in `value` before `selectionStart` */
-		public readonly newlineCountBeforeSelection: number | undefined,
-	) { }
+		public readonly newlineCountBeforeSelection: number | undefined
+	) {}
 
 	public toString(): string {
 		return `[ <${this.value}>, selectionStart: ${this.selectionStart}, selectionEnd: ${this.selectionEnd}]`;
@@ -131,11 +130,7 @@ export class TextAreaState {
 			console.log(`CURRENT STATE: ${currentState.toString()}`);
 		}
 
-		const prefixLength = Math.min(
-			commonPrefixLength(previousState.value, currentState.value),
-			previousState.selectionStart,
-			currentState.selectionStart
-		);
+		const prefixLength = Math.min(commonPrefixLength(previousState.value, currentState.value), previousState.selectionStart, currentState.selectionStart);
 		const suffixLength = Math.min(
 			commonSuffixLength(previousState.value, currentState.value),
 			previousState.value.length - previousState.selectionEnd,
@@ -155,7 +150,7 @@ export class TextAreaState {
 
 		if (currentSelectionStart === currentSelectionEnd) {
 			// no current selection
-			const replacePreviousCharacters = (previousState.selectionStart - prefixLength);
+			const replacePreviousCharacters = previousState.selectionStart - prefixLength;
 			if (_debugComposition) {
 				console.log(`REMOVE PREVIOUS: ${replacePreviousCharacters} chars`);
 			}

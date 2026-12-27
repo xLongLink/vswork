@@ -56,7 +56,7 @@ class MockWorkspaceEditingService extends Disposable implements Partial<IWorkspa
 			join: (promise: Promise<void>) => promises.push(promise)
 		};
 		this._onDidEnterWorkspace.fire(event);
-		return Promise.all(promises).then(() => { });
+		return Promise.all(promises).then(() => {});
 	}
 }
 
@@ -109,7 +109,9 @@ suite('ChatSessionStore', () => {
 		instantiationService.stub(IFileService, fileService);
 		instantiationService.stub(IEnvironmentService, { workspaceStorageHome: URI.file('/test/workspaceStorage') });
 		instantiationService.stub(ILifecycleService, testDisposables.add(new TestLifecycleService()));
-		instantiationService.stub(IUserDataProfilesService, { defaultProfile: toUserDataProfile('default', 'Default', URI.file('/test/userdata'), URI.file('/test/cache')) });
+		instantiationService.stub(IUserDataProfilesService, {
+			defaultProfile: toUserDataProfile('default', 'Default', URI.file('/test/userdata'), URI.file('/test/cache'))
+		});
 		instantiationService.stub(IConfigurationService, new TestConfigurationService());
 		mockWorkspaceEditingService = testDisposables.add(new MockWorkspaceEditingService());
 		instantiationService.stub(IWorkspaceEditingService, mockWorkspaceEditingService as unknown as IWorkspaceEditingService);
@@ -183,13 +185,16 @@ suite('ChatSessionStore', () => {
 
 		await store.storeSessions([model]);
 
-		assert.deepStrictEqual({
-			hasSessions: store.hasSessions(),
-			writtenResources: fileService.writeOperations.map(operation => operation.resource.toString()),
-		}, {
-			hasSessions: false,
-			writtenResources: [],
-		});
+		assert.deepStrictEqual(
+			{
+				hasSessions: store.hasSessions(),
+				writtenResources: fileService.writeOperations.map(operation => operation.resource.toString())
+			},
+			{
+				hasSessions: false,
+				writtenResources: []
+			}
+		);
 	});
 
 	test('storeSessions persists custom title', async () => {
@@ -223,15 +228,18 @@ suite('ChatSessionStore', () => {
 
 		const session = await store.readSession('../../../outside');
 
-		assert.deepStrictEqual({
-			session,
-			index: await store.getIndex(),
-			readOperations: fileService.readOperations,
-		}, {
-			session: undefined,
-			index: {},
-			readOperations: [],
-		});
+		assert.deepStrictEqual(
+			{
+				session,
+				index: await store.getIndex(),
+				readOperations: fileService.readOperations
+			},
+			{
+				session: undefined,
+				index: {},
+				readOperations: []
+			}
+		);
 	});
 
 	test('deleteSession removes session from index', async () => {
@@ -258,13 +266,16 @@ suite('ChatSessionStore', () => {
 
 		await store.deleteSession('../../../outside');
 
-		assert.deepStrictEqual({
-			index: await store.getIndex(),
-			deleteOperations: fileService.deleteOperations,
-		}, {
-			index: {},
-			deleteOperations: [],
-		});
+		assert.deepStrictEqual(
+			{
+				index: await store.getIndex(),
+				deleteOperations: fileService.deleteOperations
+			},
+			{
+				index: {},
+				deleteOperations: []
+			}
+		);
 	});
 
 	test('clearAllSessions removes all sessions including legacy invalid session IDs', async () => {
@@ -333,16 +344,19 @@ suite('ChatSessionStore', () => {
 		await store.storeSessions([]);
 		writes.push(storageService.indexWrites);
 
-		assert.deepStrictEqual({
-			writes,
-			persistedTitles: storageService.getIndexTitles(StorageScope.WORKSPACE),
-		}, {
-			writes: [1, 1, 2, 3, 3, 4],
-			persistedTitles: {
-				'agent-host-copilot:/external-1': 'External renamed',
-				'local-1': 'Local renamed',
+		assert.deepStrictEqual(
+			{
+				writes,
+				persistedTitles: storageService.getIndexTitles(StorageScope.WORKSPACE)
 			},
-		});
+			{
+				writes: [1, 1, 2, 3, 3, 4],
+				persistedTitles: {
+					'agent-host-copilot:/external-1': 'External renamed',
+					'local-1': 'Local renamed'
+				}
+			}
+		);
 	});
 
 	test('writes the index again after another window overwrote it', async () => {
@@ -355,13 +369,16 @@ suite('ChatSessionStore', () => {
 		storageService.store(chatIndexStorageKey, { version: 1, entries: {} }, StorageScope.APPLICATION, StorageTarget.MACHINE, true);
 		await store.storeSessions([]);
 
-		assert.deepStrictEqual({
-			writes: storageService.indexWrites,
-			persistedTitles: storageService.getIndexTitles(StorageScope.APPLICATION),
-		}, {
-			writes: 2,
-			persistedTitles: { 'session-1': 'Title' },
-		});
+		assert.deepStrictEqual(
+			{
+				writes: storageService.indexWrites,
+				persistedTitles: storageService.getIndexTitles(StorageScope.APPLICATION)
+			},
+			{
+				writes: 2,
+				persistedTitles: { 'session-1': 'Title' }
+			}
+		);
 	});
 
 	test('multiple stores can be created with different workspaces', async () => {
@@ -389,7 +406,7 @@ suite('ChatSessionStore', () => {
 			return {
 				toWorkspace,
 				sessionResource,
-				timestampInMilliseconds: timestampInMilliseconds ?? Date.now(),
+				timestampInMilliseconds: timestampInMilliseconds ?? Date.now()
 			};
 		}
 
@@ -462,7 +479,7 @@ suite('ChatSessionStore', () => {
 			const model = testDisposables.add(createMockChatModel(sessionResource));
 
 			// Create transfer with timestamp 10 minutes in the past (expired)
-			const expiredTimestamp = Date.now() - (10 * 60 * 1000);
+			const expiredTimestamp = Date.now() - 10 * 60 * 1000;
 			const transferData = createTransferData(folderUri, sessionResource, expiredTimestamp);
 			await store.storeTransferSession(transferData, model);
 
@@ -477,7 +494,7 @@ suite('ChatSessionStore', () => {
 			const model = testDisposables.add(createMockChatModel(sessionResource));
 
 			// Create transfer with timestamp 100 minutes in the past (expired)
-			const expiredTimestamp = Date.now() - (100 * 60 * 1000);
+			const expiredTimestamp = Date.now() - 100 * 60 * 1000;
 			const transferData = createTransferData(folderUri, sessionResource, expiredTimestamp);
 			await store.storeTransferSession(transferData, model);
 
@@ -510,11 +527,7 @@ suite('ChatSessionStore', () => {
 
 			// Verify first session file exists
 			const userDataProfile = instantiationService.get(IUserDataProfilesService).defaultProfile;
-			const storageLocation1 = URI.joinPath(
-				userDataProfile.globalStorageHome,
-				'transferredChatSessions',
-				'transfer-session-1.json'
-			);
+			const storageLocation1 = URI.joinPath(userDataProfile.globalStorageHome, 'transferredChatSessions', 'transfer-session-1.json');
 			const exists1 = await fileService.exists(storageLocation1);
 			assert.strictEqual(exists1, true, 'First session file should exist');
 
@@ -529,11 +542,7 @@ suite('ChatSessionStore', () => {
 			assert.strictEqual(exists1After, false, 'First session file should be deleted');
 
 			// Verify second session file exists
-			const storageLocation2 = URI.joinPath(
-				userDataProfile.globalStorageHome,
-				'transferredChatSessions',
-				'transfer-session-2.json'
-			);
+			const storageLocation2 = URI.joinPath(userDataProfile.globalStorageHome, 'transferredChatSessions', 'transfer-session-2.json');
 			const exists2 = await fileService.exists(storageLocation2);
 			assert.strictEqual(exists2, true, 'Second session file should exist');
 

@@ -21,11 +21,36 @@ type ChatModelCountEvent = {
 
 type ChatModelCountClassification = {
 	totalModels: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Total number of live chat models.' };
-	modelsOpenInWidgets: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of chat models that are open in a chat widget or editor.' };
-	backgroundModels: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of chat models with no open widget.' };
-	backgroundModels_modifiedEditsKeepAlive: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of background models held alive by the ChatModel#modifiedEditsKeepAlive reference (has pending edits).' };
-	backgroundModels_requestInProgressKeepAlive: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of background models held alive by the ChatModel#requestInProgressKeepAlive reference (request is running).' };
-	backgroundModels_otherHolders: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of background models with unrecognized holders (potential leaks).' };
+	modelsOpenInWidgets: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Number of chat models that are open in a chat widget or editor.';
+	};
+	backgroundModels: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Number of chat models with no open widget.';
+	};
+	backgroundModels_modifiedEditsKeepAlive: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Number of background models held alive by the ChatModel#modifiedEditsKeepAlive reference (has pending edits).';
+	};
+	backgroundModels_requestInProgressKeepAlive: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Number of background models held alive by the ChatModel#requestInProgressKeepAlive reference (request is running).';
+	};
+	backgroundModels_otherHolders: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Number of background models with unrecognized holders (potential leaks).';
+	};
 };
 
 type ChatModelsAtStartupClassification = ChatModelCountClassification & {
@@ -52,13 +77,12 @@ type ChatModelCreatedClassification = ChatModelCountClassification & {
  * session accumulation.
  */
 export class ChatModelCountTelemetry extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.chatModelCountTelemetry';
 
 	constructor(
 		@IChatService private readonly chatService: IChatService,
 		@IChatWidgetService private readonly chatWidgetService: IChatWidgetService,
-		@ITelemetryService private readonly telemetryService: ITelemetryService,
+		@ITelemetryService private readonly telemetryService: ITelemetryService
 	) {
 		super();
 		this.logStartupTelemetry();
@@ -79,7 +103,7 @@ export class ChatModelCountTelemetry extends Disposable implements IWorkbenchCon
 
 		this.telemetryService.publicLog2<ChatModelCreatedEvent, ChatModelCreatedClassification>('chat.modelCreatedStats', {
 			...snapshot,
-			newModelLocation,
+			newModelLocation
 		});
 	}
 
@@ -119,7 +143,7 @@ export class ChatModelCountTelemetry extends Disposable implements IWorkbenchCon
 			backgroundModels,
 			backgroundModels_modifiedEditsKeepAlive,
 			backgroundModels_requestInProgressKeepAlive,
-			backgroundModels_otherHolders,
+			backgroundModels_otherHolders
 		};
 	}
 }

@@ -27,7 +27,12 @@ export class ArtifactButtons extends Disposable {
 	private orderedButtons: readonly ArtifactButton[] = [];
 	private focusable = true;
 
-	constructor(readonly element: HTMLElement, private readonly hoverService: IHoverService, private readonly kind: 'action' | 'pill' | 'quiet' = 'action', private readonly hoverLifecycleOptions: IHoverLifecycleOptions = { groupId: generateUuid() }) {
+	constructor(
+		readonly element: HTMLElement,
+		private readonly hoverService: IHoverService,
+		private readonly kind: 'action' | 'pill' | 'quiet' = 'action',
+		private readonly hoverLifecycleOptions: IHoverLifecycleOptions = { groupId: generateUuid() }
+	) {
 		super();
 		element.setAttribute('role', 'group');
 	}
@@ -65,7 +70,9 @@ export class ArtifactButtons extends Disposable {
 					active.focus({ preventScroll: true });
 				}
 			} else {
-				(this.tabbableElements[0] ?? this.element.closest<HTMLElement>('.artifact-integration-panel') ?? this.element.parentElement)?.focus({ preventScroll: true });
+				(this.tabbableElements[0] ?? this.element.closest<HTMLElement>('.artifact-integration-panel') ?? this.element.parentElement)?.focus({
+					preventScroll: true
+				});
 			}
 		}
 	}
@@ -87,33 +94,58 @@ export class ArtifactButtons extends Disposable {
 	}
 
 	get tabbableElements(): readonly HTMLElement[] {
-		return this.element.hidden ? [] : this.orderedButtons.filter(slot => slot.reachable && slot.button.element.tabIndex === 0).map(slot => slot.button.element);
+		return this.element.hidden
+			? []
+			: this.orderedButtons.filter(slot => slot.reachable && slot.button.element.tabIndex === 0).map(slot => slot.button.element);
 	}
 }
 
 class ArtifactButton extends Disposable {
 	readonly button: Button;
 
-	constructor(container: HTMLElement, private value: IArtifactButton, hoverService: IHoverService, private readonly kind: 'action' | 'pill' | 'quiet', hoverLifecycleOptions: IHoverLifecycleOptions) {
+	constructor(
+		container: HTMLElement,
+		private value: IArtifactButton,
+		hoverService: IHoverService,
+		private readonly kind: 'action' | 'pill' | 'quiet',
+		hoverLifecycleOptions: IHoverLifecycleOptions
+	) {
 		super();
-		this.button = this._register(kind === 'pill' ? createChatPillButton(container) : new Button(container, {
-			...defaultButtonStyles, secondary: kind !== 'action' || !value.primary, small: true,
-			...(kind === 'quiet' ? { buttonSecondaryBackground: 'transparent', buttonSecondaryBorder: 'transparent' } : {}),
-		}));
+		this.button = this._register(
+			kind === 'pill'
+				? createChatPillButton(container)
+				: new Button(container, {
+						...defaultButtonStyles,
+						secondary: kind !== 'action' || !value.primary,
+						small: true,
+						...(kind === 'quiet' ? { buttonSecondaryBackground: 'transparent', buttonSecondaryBorder: 'transparent' } : {})
+					})
+		);
 		this.button.element.classList.add('monaco-text-button');
 		this._register(toDisposable(() => this.button.element.remove()));
-		this._register(this.button.onDidClick(event => {
-			if (this.value.stopPropagation) {
-				event.stopPropagation();
-			}
-			this.value.run(this.button.element);
-		}));
+		this._register(
+			this.button.onDidClick(event => {
+				if (this.value.stopPropagation) {
+					event.stopPropagation();
+				}
+				this.value.run(this.button.element);
+			})
+		);
 		// Icon-only buttons have no visible text, so their hover names the action as well as any reason.
-		this._register(hoverService.setupDelayedHover(this.button.element, () => ({ content: this.value.iconOnly ? this.accessibleLabel : this.value.description ?? this.value.label, style: HoverStyle.Pointer }), hoverLifecycleOptions));
+		this._register(
+			hoverService.setupDelayedHover(
+				this.button.element,
+				() => ({ content: this.value.iconOnly ? this.accessibleLabel : (this.value.description ?? this.value.label), style: HoverStyle.Pointer }),
+				hoverLifecycleOptions
+			)
+		);
 	}
 
 	private get accessibleLabel(): string {
-		return this.value.ariaLabel ?? (this.value.description ? localize('artifactButtonDescription', "{0}. {1}", this.value.label, this.value.description) : this.value.label);
+		return (
+			this.value.ariaLabel ??
+			(this.value.description ? localize('artifactButtonDescription', '{0}. {1}', this.value.label, this.value.description) : this.value.label)
+		);
 	}
 
 	get reachable(): boolean {
@@ -123,7 +155,11 @@ class ArtifactButton extends Disposable {
 	update(value: IArtifactButton): void {
 		this.value = value;
 		const glyph = value.icon ? renderArtifactIcon(value.icon, this.kind === 'pill' ? 'chat-pill-icon' : undefined) : undefined;
-		reset(this.button.element, ...(glyph ? [glyph] : []), ...value.iconOnly ? [] : [$(this.kind === 'pill' ? 'span.chat-pill-label' : 'span.artifact-button-label', undefined, value.label)]);
+		reset(
+			this.button.element,
+			...(glyph ? [glyph] : []),
+			...(value.iconOnly ? [] : [$(this.kind === 'pill' ? 'span.chat-pill-label' : 'span.artifact-button-label', undefined, value.label)])
+		);
 		this.button.enabled = value.enabled !== false;
 		if (this.kind === 'action') {
 			this.button.secondary = !value.primary;

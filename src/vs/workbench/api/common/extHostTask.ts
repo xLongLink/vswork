@@ -29,7 +29,6 @@ import { asArray } from '../../../base/common/arrays.js';
 import { ITaskProblemMatcherStartedDto, ITaskProblemMatcherEndedDto } from './shared/tasks.js';
 
 export interface IExtHostTask extends ExtHostTaskShape {
-
 	readonly _serviceBrand: undefined;
 
 	taskExecutions: vscode.TaskExecution[];
@@ -93,7 +92,9 @@ namespace ProcessExecutionOptionsDTO {
 }
 
 namespace ProcessExecutionDTO {
-	export function is(value: tasks.IShellExecutionDTO | tasks.IProcessExecutionDTO | tasks.ICustomExecutionDTO | undefined): value is tasks.IProcessExecutionDTO {
+	export function is(
+		value: tasks.IShellExecutionDTO | tasks.IProcessExecutionDTO | tasks.ICustomExecutionDTO | undefined
+	): value is tasks.IProcessExecutionDTO {
 		if (value) {
 			const candidate = value as tasks.IProcessExecutionDTO;
 			return candidate && !!candidate.process;
@@ -138,7 +139,9 @@ namespace ShellExecutionOptionsDTO {
 }
 
 namespace ShellExecutionDTO {
-	export function is(value: tasks.IShellExecutionDTO | tasks.IProcessExecutionDTO | tasks.ICustomExecutionDTO | undefined): value is tasks.IShellExecutionDTO {
+	export function is(
+		value: tasks.IShellExecutionDTO | tasks.IProcessExecutionDTO | tasks.ICustomExecutionDTO | undefined
+	): value is tasks.IShellExecutionDTO {
 		if (value) {
 			const candidate = value as tasks.IShellExecutionDTO;
 			return candidate && (!!candidate.commandLine || !!candidate.command);
@@ -150,8 +153,7 @@ namespace ShellExecutionDTO {
 		if (value === undefined || value === null) {
 			return undefined;
 		}
-		const result: tasks.IShellExecutionDTO = {
-		};
+		const result: tasks.IShellExecutionDTO = {};
 		if (value.commandLine !== undefined) {
 			result.commandLine = value.commandLine;
 		} else {
@@ -176,7 +178,9 @@ namespace ShellExecutionDTO {
 }
 
 export namespace CustomExecutionDTO {
-	export function is(value: tasks.IShellExecutionDTO | tasks.IProcessExecutionDTO | tasks.ICustomExecutionDTO | undefined): value is tasks.ICustomExecutionDTO {
+	export function is(
+		value: tasks.IShellExecutionDTO | tasks.IProcessExecutionDTO | tasks.ICustomExecutionDTO | undefined
+	): value is tasks.ICustomExecutionDTO {
 		if (value) {
 			const candidate = value as tasks.ICustomExecutionDTO;
 			return candidate && candidate.customExecution === 'customExecution';
@@ -196,14 +200,13 @@ export namespace CustomExecutionDTO {
 	}
 }
 
-
 export namespace TaskHandleDTO {
 	export function from(value: types.Task, workspaceService?: IExtHostWorkspace): tasks.ITaskHandleDTO {
 		let folder: UriComponents | string;
 		if (value.scope !== undefined && typeof value.scope !== 'number') {
 			folder = value.scope.uri;
 		} else if (value.scope !== undefined && typeof value.scope === 'number') {
-			if ((value.scope === types.TaskScope.Workspace) && workspaceService && workspaceService.workspaceFile) {
+			if (value.scope === types.TaskScope.Workspace && workspaceService && workspaceService.workspaceFile) {
 				folder = workspaceService.workspaceFile;
 			} else {
 				folder = USER_TASKS_GROUP_KEY;
@@ -212,7 +215,7 @@ export namespace TaskHandleDTO {
 		return {
 			id: value._id!,
 			workspaceFolder: folder!,
-			type: value.definition?.type,
+			type: value.definition?.type
 		};
 	}
 }
@@ -288,7 +291,11 @@ export namespace TaskDTO {
 		};
 		return result;
 	}
-	export async function to(value: tasks.ITaskDTO | undefined, workspace: IExtHostWorkspaceProvider, providedCustomExeutions: Map<string, types.CustomExecution>): Promise<types.Task | undefined> {
+	export async function to(
+		value: tasks.ITaskDTO | undefined,
+		workspace: IExtHostWorkspaceProvider,
+		providedCustomExeutions: Map<string, types.CustomExecution>
+	): Promise<types.Task | undefined> {
 		if (value === undefined || value === null) {
 			return undefined;
 		}
@@ -359,11 +366,14 @@ namespace TaskFilterDTO {
 }
 
 class TaskExecutionImpl implements vscode.TaskExecution {
-
 	readonly #tasks: ExtHostTaskBase;
 	private _terminal: vscode.Terminal | undefined;
 
-	constructor(tasks: ExtHostTaskBase, readonly _id: string, private readonly _task: vscode.Task) {
+	constructor(
+		tasks: ExtHostTaskBase,
+		readonly _id: string,
+		private readonly _task: vscode.Task
+	) {
 		this.#tasks = tasks;
 	}
 
@@ -375,11 +385,9 @@ class TaskExecutionImpl implements vscode.TaskExecution {
 		this.#tasks.terminateTask(this);
 	}
 
-	public fireDidStartProcess(value: tasks.ITaskProcessStartedDTO): void {
-	}
+	public fireDidStartProcess(value: tasks.ITaskProcessStartedDTO): void {}
 
-	public fireDidEndProcess(value: tasks.ITaskProcessEndedDTO): void {
-	}
+	public fireDidEndProcess(value: tasks.ITaskProcessEndedDTO): void {}
 
 	public get terminal(): vscode.Terminal | undefined {
 		return this._terminal;
@@ -464,7 +472,7 @@ export abstract class ExtHostTaskBase implements ExtHostTaskShape, IExtHostTask 
 
 	public registerTaskProvider(extension: IExtensionDescription, type: string, provider: vscode.TaskProvider): vscode.Disposable {
 		if (!provider) {
-			return new types.Disposable(() => { });
+			return new types.Disposable(() => {});
 		}
 		const handle = this.nextHandle();
 		const handler: HandlerData = { type, provider, extension, isDisposed: false };
@@ -474,11 +482,14 @@ export abstract class ExtHostTaskBase implements ExtHostTaskShape, IExtHostTask 
 			handler.isDisposed = true;
 			this._handlers.delete(handle);
 			// Startup notifications sent before unregistration must claim their callbacks before cleanup.
-			this._proxy.$unregisterTaskProvider(handle).finally(() => {
-				for (const taskId of this._customExecutionOwners.keys()) {
-					this.removeCustomExecution(taskId, handler);
-				}
-			}).catch(error => this._logService.error(error));
+			this._proxy
+				.$unregisterTaskProvider(handle)
+				.finally(() => {
+					for (const taskId of this._customExecutionOwners.keys()) {
+						this.removeCustomExecution(taskId, handler);
+					}
+				})
+				.catch(error => this._logService.error(error));
 		});
 	}
 
@@ -487,7 +498,7 @@ export abstract class ExtHostTaskBase implements ExtHostTaskShape, IExtHostTask 
 	}
 
 	public fetchTasks(filter?: vscode.TaskFilter): Promise<vscode.Task[]> {
-		return this._proxy.$fetchTasks(TaskFilterDTO.from(filter)).then(async (values) => {
+		return this._proxy.$fetchTasks(TaskFilterDTO.from(filter)).then(async values => {
 			const result: vscode.Task[] = [];
 			for (const value of values) {
 				const task = await TaskDTO.to(value, this._workspaceProvider, this._providedCustomExecutions2);
@@ -526,13 +537,21 @@ export abstract class ExtHostTaskBase implements ExtHostTaskShape, IExtHostTask 
 		});
 	}
 
-	public async $onDidStartTask(execution: tasks.ITaskExecutionDTO, terminalId: number, resolvedDefinition: tasks.ITaskDefinitionDTO, startId = execution.id): Promise<void> {
+	public async $onDidStartTask(
+		execution: tasks.ITaskExecutionDTO,
+		terminalId: number,
+		resolvedDefinition: tasks.ITaskDefinitionDTO,
+		startId = execution.id
+	): Promise<void> {
 		const starting = this._taskStarts.get(startId) ?? { taskId: execution.id, version: -1, customExecution: undefined };
 		this._taskStarts.set(startId, starting);
 		const newerDiscovery = (this._customExecutionVersions.get(execution.id) ?? -1) > starting.version;
 		// Owner removal must not replace the reserved callback; an explicit later discovery still may.
-		const customExecution = (newerDiscovery ? this._providedCustomExecutions2.get(execution.id) : starting.customExecution)
-			?? starting.customExecution ?? this._providedCustomExecutions2.get(execution.id) ?? this._activeCustomExecutions2.get(execution.id);
+		const customExecution =
+			(newerDiscovery ? this._providedCustomExecutions2.get(execution.id) : starting.customExecution) ??
+			starting.customExecution ??
+			this._providedCustomExecutions2.get(execution.id) ??
+			this._activeCustomExecutions2.get(execution.id);
 		starting.customExecution = customExecution;
 		this._activeTaskStarts.set(startId, starting);
 		if (customExecution) {
@@ -569,8 +588,11 @@ export abstract class ExtHostTaskBase implements ExtHostTaskShape, IExtHostTask 
 	public async $OnDidEndTask(execution: tasks.ITaskExecutionDTO, startId?: string): Promise<void> {
 		const pending = this._taskStarts.delete(startId ?? execution.id);
 		const active = this._activeTaskStarts.delete(startId ?? execution.id);
-		if (!pending && !active && (startId !== undefined
-			|| [...this._taskStarts.values(), ...this._activeTaskStarts.values()].some(start => start.taskId === execution.id))) {
+		if (
+			!pending &&
+			!active &&
+			(startId !== undefined || [...this._taskStarts.values(), ...this._activeTaskStarts.values()].some(start => start.taskId === execution.id))
+		) {
 			return;
 		}
 		if (pending || active) {
@@ -648,7 +670,12 @@ export abstract class ExtHostTaskBase implements ExtHostTaskShape, IExtHostTask 
 		this._onDidEndTaskProblemMatchers.fire({ execution, hasErrors: value.hasErrors });
 	}
 
-	protected abstract provideTasksInternal(validTypes: { [key: string]: boolean }, taskIdPromises: Promise<void>[], handler: HandlerData, value: vscode.Task[] | null | undefined): { tasks: tasks.ITaskDTO[]; extension: IExtensionDescription };
+	protected abstract provideTasksInternal(
+		validTypes: { [key: string]: boolean },
+		taskIdPromises: Promise<void>[],
+		handler: HandlerData,
+		value: vscode.Task[] | null | undefined
+	): { tasks: tasks.ITaskDTO[]; extension: IExtensionDescription };
 
 	public async $provideTasks(handle: number, validTypes: { [key: string]: boolean }): Promise<tasks.ITaskSetDTO> {
 		const handler = this._handlers.get(handle);
@@ -701,7 +728,9 @@ export abstract class ExtHostTaskBase implements ExtHostTaskShape, IExtHostTask 
 		}
 
 		if (resolvedTask.definition !== task.definition) {
-			throw new Error('Unexpected: The resolved task definition must be the same object as the original task definition. The task definition cannot be changed.');
+			throw new Error(
+				'Unexpected: The resolved task definition must be the same object as the original task definition. The task definition cannot be changed.'
+			);
 		}
 
 		if (CustomExecutionDTO.is(resolvedTaskDTO.execution)) {
@@ -711,7 +740,10 @@ export abstract class ExtHostTaskBase implements ExtHostTaskShape, IExtHostTask 
 		return handler.isDisposed ? undefined : await this.resolveTaskInternal(resolvedTaskDTO);
 	}
 
-	public abstract $resolveVariables(uriComponents: UriComponents, toResolve: { process?: { name: string; cwd?: string; path?: string }; variables: string[] }): Promise<{ process?: string; variables: { [key: string]: string } }>;
+	public abstract $resolveVariables(
+		uriComponents: UriComponents,
+		toResolve: { process?: { name: string; cwd?: string; path?: string }; variables: string[] }
+	): Promise<{ process?: string; variables: { [key: string]: string } }>;
 
 	private nextHandle(): number {
 		return this._handleCounter++;
@@ -797,7 +829,7 @@ export abstract class ExtHostTaskBase implements ExtHostTaskShape, IExtHostTask 
 	}
 
 	protected checkDeprecation(task: vscode.Task, handler: HandlerData) {
-		const tTask = (task as types.Task);
+		const tTask = task as types.Task;
 		if (tTask._deprecated) {
 			this._deprecationService.report('Task.constructor', handler.extension, 'Use the Task constructor that takes a `scope` instead.');
 		}
@@ -815,14 +847,14 @@ export abstract class ExtHostTaskBase implements ExtHostTaskShape, IExtHostTask 
 		// is executing a task through "executeTask" over and over again
 		// with different properties in the task definition, then the map of executions
 		// could grow indefinitely, something we don't want.
-		if (this._notProvidedCustomExecutions.has(execution.id) && (this._lastStartedTask !== execution.id)) {
+		if (this._notProvidedCustomExecutions.has(execution.id) && this._lastStartedTask !== execution.id) {
 			this.removeCustomExecution(execution.id);
 			this._notProvidedCustomExecutions.delete(execution.id);
 		}
 		const iterator = this._notProvidedCustomExecutions.values();
 		let iteratorResult = iterator.next();
 		while (!iteratorResult.done) {
-			if (!this._activeCustomExecutions2.has(iteratorResult.value) && (this._lastStartedTask !== iteratorResult.value)) {
+			if (!this._activeCustomExecutions2.has(iteratorResult.value) && this._lastStartedTask !== iteratorResult.value) {
 				this.removeCustomExecution(iteratorResult.value);
 				this._notProvidedCustomExecutions.delete(iteratorResult.value);
 			}
@@ -875,11 +907,18 @@ export class WorkerExtHostTask extends ExtHostTaskBase {
 
 		// Always get the task execution first to prevent timing issues when retrieving it later
 		const execution = await this.getTaskExecution(await this._proxy.$getTaskExecution(dto), task);
-		this._proxy.$executeTask(dto).catch(error => { throw new Error(error); });
+		this._proxy.$executeTask(dto).catch(error => {
+			throw new Error(error);
+		});
 		return execution;
 	}
 
-	protected provideTasksInternal(validTypes: { [key: string]: boolean }, taskIdPromises: Promise<void>[], handler: HandlerData, value: vscode.Task[] | null | undefined): { tasks: tasks.ITaskDTO[]; extension: IExtensionDescription } {
+	protected provideTasksInternal(
+		validTypes: { [key: string]: boolean },
+		taskIdPromises: Promise<void>[],
+		handler: HandlerData,
+		value: vscode.Task[] | null | undefined
+	): { tasks: tasks.ITaskDTO[]; extension: IExtensionDescription } {
 		const taskDTOs: tasks.ITaskDTO[] = [];
 		if (value) {
 			for (const task of value) {
@@ -916,9 +955,12 @@ export class WorkerExtHostTask extends ExtHostTaskBase {
 		return undefined;
 	}
 
-	public async $resolveVariables(uriComponents: UriComponents, toResolve: { process?: { name: string; cwd?: string; path?: string }; variables: string[] }): Promise<{ process?: string; variables: { [key: string]: string } }> {
+	public async $resolveVariables(
+		uriComponents: UriComponents,
+		toResolve: { process?: { name: string; cwd?: string; path?: string }; variables: string[] }
+	): Promise<{ process?: string; variables: { [key: string]: string } }> {
 		const result = {
-			process: <unknown>undefined as string,
+			process: (<unknown>undefined) as string,
 			variables: Object.create(null)
 		};
 		return result;

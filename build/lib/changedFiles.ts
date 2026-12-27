@@ -78,10 +78,11 @@ const hygieneFullCheckPaths = [
 	'build/gulpfile.hygiene.ts',
 	'build/filters.ts',
 	'build/lib/formatter.ts',
-	'tsfmt.json',
+	'bunfig.toml',
+	'.editorconfig',
 	'build/stylelint.ts',
 	'build/lib/stylelint/',
-	// The TypeScript version that checks formatting.
+	// The Bun version that checks formatting.
 	'pnpm-lock.yaml',
 	'build/lib/changedFiles.ts',
 ];

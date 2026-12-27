@@ -33,12 +33,12 @@ suite('snapshot', () => {
 	});
 
 	const makeContext = (test: Partial<Mocha.Test> | undefined) => {
-		return new class extends SnapshotContext {
+		return new (class extends SnapshotContext {
 			constructor() {
 				super(test as Mocha.Test);
 				this.snapshotsDir = URI.file(testDir);
 			}
-		};
+		})();
 	};
 
 	const snapshotFileTree = async () => {
@@ -139,12 +139,19 @@ suite('snapshot', () => {
 			'hello',
 			{ hello: 'world' },
 			circular,
-			new Map([['hello', 1], ['goodbye', 2]]),
+			new Map([
+				['hello', 1],
+				['goodbye', 2]
+			]),
 			new Set([1, 2, 3]),
-			function helloWorld() { },
+			function helloWorld() {},
 			/hello/g,
 			new Array(10).fill('long string'.repeat(10)),
-			{ [Symbol.for('debug.description')]() { return `Range [1 -> 5]`; } },
+			{
+				[Symbol.for('debug.description')]() {
+					return `Range [1 -> 5]`;
+				}
+			}
 		]);
 	});
 

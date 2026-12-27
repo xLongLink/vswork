@@ -14,7 +14,11 @@ import { IWorkbenchLayoutService, LayoutSettings, ModernUIDensity, ModernUIEdito
 import { ILifecycleService } from '../../../services/lifecycle/common/lifecycle.js';
 import { IWorkbenchContribution, registerWorkbenchContribution2, WorkbenchPhase } from '../../../common/contributions.js';
 import { DEFAULT_SCROLLBAR_SIZE, setGlobalDefaultScrollbarSize } from '../../../../base/browser/ui/scrollbar/scrollableElement.js';
-import { COMPACT_NOTIFICATION_ROW_HEIGHT, DEFAULT_NOTIFICATION_ROW_HEIGHT, setNotificationRowHeight } from '../../../browser/parts/notifications/notificationsViewer.js';
+import {
+	COMPACT_NOTIFICATION_ROW_HEIGHT,
+	DEFAULT_NOTIFICATION_ROW_HEIGHT,
+	setNotificationRowHeight
+} from '../../../browser/parts/notifications/notificationsViewer.js';
 import { DEFAULT_PANE_HEADER_SIZE, setGlobalPaneHeaderSize } from '../../../../base/browser/ui/splitview/paneview.js';
 import { CONNECTED_EDITOR_TABS_CLASS } from '../../../browser/parts/editor/editor.js';
 import { LayoutDensityMenu } from '../../../browser/actions/layoutDensityActions.js';
@@ -69,7 +73,7 @@ const MODERN_UI_NOTIFICATIONS_DIALOGS_CLASS = 'modern-ui-notifications-dialogs';
 const MODERN_UI_UPPERCASE_VIEW_HEADERS_CLASS = 'modern-ui-uppercase-view-headers';
 
 MenuRegistry.appendMenuItem(MenuId.GlobalActivity, {
-	title: localize('layoutDensity', "Layout Density"),
+	title: localize('layoutDensity', 'Layout Density'),
 	submenu: LayoutDensityMenu,
 	group: '2_configuration',
 	order: 8,
@@ -82,7 +86,7 @@ MenuRegistry.appendMenuItem(MenuId.GlobalActivity, {
 			TitleBarVisibleContext.negate(),
 			IsSessionsWindowContext
 		)
-	),
+	)
 });
 
 /**
@@ -106,7 +110,7 @@ const MODERN_UI_MODULES: readonly IModernUIModule[] = [
 	{ id: 'statusBar' },
 	{ id: 'tabs' },
 	{ id: 'titlebar' },
-	{ id: 'notificationsDialogs' },
+	{ id: 'notificationsDialogs' }
 ];
 
 /**
@@ -116,7 +120,6 @@ const MODERN_UI_MODULES: readonly IModernUIModule[] = [
  * otherwise none are.
  */
 export class ModernUIContribution extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.modernUI';
 
 	private readonly hasLayoutAffectingModule = MODERN_UI_MODULES.some(m => m.layoutAffecting);
@@ -127,7 +130,7 @@ export class ModernUIContribution extends Disposable implements IWorkbenchContri
 		@IConfigurationService private readonly configurationService: IConfigurationService,
 		@IWorkbenchLayoutService private readonly layoutService: IWorkbenchLayoutService,
 		@IAuxiliaryWindowService private readonly auxiliaryWindowService: IAuxiliaryWindowService,
-		@ILifecycleService private readonly lifecycleService: ILifecycleService,
+		@ILifecycleService private readonly lifecycleService: ILifecycleService
 	) {
 		super();
 
@@ -136,26 +139,35 @@ export class ModernUIContribution extends Disposable implements IWorkbenchContri
 
 		// A config change re-applies to every container (the global `update()`
 		// covers all windows, including auxiliary ones).
-		this._register(this.configurationService.onDidChangeConfiguration(e => {
-			if (e.affectsConfiguration(LayoutSettings.MODERN_UI) || e.affectsConfiguration(LayoutSettings.MODERN_UI_DENSITY) || e.affectsConfiguration(LayoutSettings.MODERN_UI_UPPERCASE_VIEW_HEADERS) || e.affectsConfiguration(LayoutSettings.MODERN_UI_EDITOR_TAB_STYLE)) {
-				this.update();
-				// Some modules change layout metrics, so a relayout is required once
-				// their classes and corresponding layout values are updated.
-				const layoutAffectingState = this.getLayoutAffectingState();
-				if (layoutAffectingState !== this.layoutAffectingState) {
-					this.layoutAffectingState = layoutAffectingState;
-					this.layout();
+		this._register(
+			this.configurationService.onDidChangeConfiguration(e => {
+				if (
+					e.affectsConfiguration(LayoutSettings.MODERN_UI) ||
+					e.affectsConfiguration(LayoutSettings.MODERN_UI_DENSITY) ||
+					e.affectsConfiguration(LayoutSettings.MODERN_UI_UPPERCASE_VIEW_HEADERS) ||
+					e.affectsConfiguration(LayoutSettings.MODERN_UI_EDITOR_TAB_STYLE)
+				) {
+					this.update();
+					// Some modules change layout metrics, so a relayout is required once
+					// their classes and corresponding layout values are updated.
+					const layoutAffectingState = this.getLayoutAffectingState();
+					if (layoutAffectingState !== this.layoutAffectingState) {
+						this.layoutAffectingState = layoutAffectingState;
+						this.layout();
+					}
 				}
-			}
-		}));
+			})
+		);
 
 		// Apply the current selection to windows opened after startup (e.g.
 		// auxiliary windows). Subsequent config changes are handled by `update()`.
-		this._register(this.layoutService.onDidAddContainer(({ container, disposables }) => {
-			const enabled = this.isEnabled();
-			this.applyTo(container, enabled, enabled && this.isCompact(), enabled && this.useUppercaseViewHeaders());
-			disposables.add(registerEdgeScrollbar(container));
-		}));
+		this._register(
+			this.layoutService.onDidAddContainer(({ container, disposables }) => {
+				const enabled = this.isEnabled();
+				this.applyTo(container, enabled, enabled && this.isCompact(), enabled && this.useUppercaseViewHeaders());
+				disposables.add(registerEdgeScrollbar(container));
+			})
+		);
 
 		this.update();
 	}

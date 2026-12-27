@@ -13,7 +13,7 @@ export class CwdDetectionCapability extends Disposable implements ICwdDetectionC
 	private _cwd = '';
 	private _isTrusted = true;
 	private _verifiedCwd: string | undefined;
-	private _cwds = new Map</*cwd*/string, /*frequency*/number>();
+	private _cwds = new Map</*cwd*/ string, /*frequency*/ number>();
 
 	/**
 	 * Gets the list of cwds seen in this session in order of last accessed.
@@ -73,6 +73,5 @@ function isSameCwd(cwd: string, verifiedCwd: string): boolean {
 	if (reported.length !== verifiedCwd.length || !hasDriveLetter(reported, true)) {
 		return false;
 	}
-	return reported.charAt(0).toUpperCase() === verifiedCwd.charAt(0).toUpperCase()
-		&& toSlashes(reported.substring(2)) === toSlashes(verifiedCwd.substring(2));
+	return reported.charAt(0).toUpperCase() === verifiedCwd.charAt(0).toUpperCase() && toSlashes(reported.substring(2)) === toSlashes(verifiedCwd.substring(2));
 }

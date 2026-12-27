@@ -16,7 +16,6 @@ import { IViewEditorRegistry, ViewEditorExtensions } from './viewEditorRegistry.
  * opening it again reveals it.
  */
 export class ViewEditorInput extends EditorInput {
-
 	static readonly ID = 'workbench.input.viewEditor';
 
 	private _rendersTitle = true;

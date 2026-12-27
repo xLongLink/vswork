@@ -24,10 +24,12 @@ suite('SCM reveal queue', () => {
 	function createQueue() {
 		const reveals: { path: string; expandCollapsed: boolean }[] = [];
 		const firstReveal = new DeferredPromise<void>();
-		const queue = store.add(new SCMRevealQueue(extUri, (uri, expandCollapsed) => {
-			reveals.push({ path: uri.path, expandCollapsed });
-			return reveals.length === 1 ? firstReveal.p : Promise.resolve();
-		}));
+		const queue = store.add(
+			new SCMRevealQueue(extUri, (uri, expandCollapsed) => {
+				reveals.push({ path: uri.path, expandCollapsed });
+				return reveals.length === 1 ? firstReveal.p : Promise.resolve();
+			})
+		);
 
 		return { queue, reveals, firstReveal };
 	}
@@ -43,7 +45,7 @@ suite('SCM reveal queue', () => {
 
 		assert.deepStrictEqual(reveals, [
 			{ path: '/a', expandCollapsed: true },
-			{ path: '/b', expandCollapsed: true },
+			{ path: '/b', expandCollapsed: true }
 		]);
 	});
 
@@ -58,7 +60,7 @@ suite('SCM reveal queue', () => {
 
 		assert.deepStrictEqual(reveals, [
 			{ path: '/a', expandCollapsed: true },
-			{ path: '/c', expandCollapsed: false },
+			{ path: '/c', expandCollapsed: false }
 		]);
 	});
 
@@ -71,7 +73,7 @@ suite('SCM reveal queue', () => {
 
 		assert.deepStrictEqual(reveals, [
 			{ path: '/b', expandCollapsed: true },
-			{ path: '/b', expandCollapsed: false },
+			{ path: '/b', expandCollapsed: false }
 		]);
 	});
 });

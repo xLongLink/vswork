@@ -30,9 +30,26 @@ import { IDocumentDiffItemWithMultiDiffEditorItem, MultiDiffEditorInput } from '
 import { CONTEXT_FOCUSED_CUSTOM_EDITOR_IS_EDITABLE } from '../../../customEditor/common/customEditor.js';
 import { NOTEBOOK_CELL_LIST_FOCUSED, NOTEBOOK_EDITOR_FOCUSED } from '../../../notebook/common/notebookContextKeys.js';
 import { ChatContextKeys } from '../../common/actions/chatContextKeys.js';
-import { findChatEditingSessionEntry, IChatEditReviewSession, IChatEditingService, IModifiedFileEntry, IModifiedFileEntryChangeHunk, IModifiedFileEntryEditorIntegration, ModifiedFileEntryState, parseChatMultiDiffUri, CHAT_EDITING_MULTI_DIFF_SOURCE_RESOLVER_SCHEME } from '../../common/editing/chatEditingService.js';
+import {
+	findChatEditingSessionEntry,
+	IChatEditReviewSession,
+	IChatEditingService,
+	IModifiedFileEntry,
+	IModifiedFileEntryChangeHunk,
+	IModifiedFileEntryEditorIntegration,
+	ModifiedFileEntryState,
+	parseChatMultiDiffUri,
+	CHAT_EDITING_MULTI_DIFF_SOURCE_RESOLVER_SCHEME
+} from '../../common/editing/chatEditingService.js';
 import { CHAT_CATEGORY } from '../actions/chatActions.js';
-import { ctxCursorInChangeRange, ctxHasEditorModification, ctxHasRequestInProgress, ctxIsCurrentlyBeingModified, ctxIsGlobalEditingSession, ctxReviewModeEnabled } from './chatEditingEditorContextKeys.js';
+import {
+	ctxCursorInChangeRange,
+	ctxHasEditorModification,
+	ctxHasRequestInProgress,
+	ctxIsCurrentlyBeingModified,
+	ctxIsGlobalEditingSession,
+	ctxReviewModeEnabled
+} from './chatEditingEditorContextKeys.js';
 import { ChatEditingExplanationWidgetManager } from './chatEditingExplanationWidget.js';
 import { IChatEditingExplanationModelManager, IExplanationDiffInfo } from './chatEditingExplanationModelManager.js';
 import { DiffEditorViewModel } from '../../../../../editor/browser/widget/diffEditor/diffEditorViewModel.js';
@@ -42,9 +59,7 @@ import { URI } from '../../../../../base/common/uri.js';
 import { Event } from '../../../../../base/common/event.js';
 import { ChatConfiguration } from '../../common/constants.js';
 
-
 abstract class ChatEditingEditorAction extends Action2 {
-
 	constructor(desc: Readonly<IAction2Options>) {
 		super({
 			category: CHAT_CATEGORY,
@@ -53,7 +68,6 @@ abstract class ChatEditingEditorAction extends Action2 {
 	}
 
 	override async run(accessor: ServicesAccessor, ...args: unknown[]) {
-
 		const instaService = accessor.get(IInstantiationService);
 		const chatEditingService = accessor.get(IChatEditingService);
 		const editorService = accessor.get(IEditorService);
@@ -76,30 +90,29 @@ abstract class ChatEditingEditorAction extends Action2 {
 		return instaService.invokeFunction(this.runChatEditingCommand.bind(this), session, entry, ctrl, ...args);
 	}
 
-	abstract runChatEditingCommand(accessor: ServicesAccessor, session: IChatEditReviewSession, entry: IModifiedFileEntry, integration: IModifiedFileEntryEditorIntegration, ...args: unknown[]): Promise<void> | void;
+	abstract runChatEditingCommand(
+		accessor: ServicesAccessor,
+		session: IChatEditReviewSession,
+		entry: IModifiedFileEntry,
+		integration: IModifiedFileEntryEditorIntegration,
+		...args: unknown[]
+	): Promise<void> | void;
 }
 
 abstract class NavigateAction extends ChatEditingEditorAction {
-
 	constructor(readonly next: boolean) {
 		super({
-			id: next
-				? 'chatEditor.action.navigateNext'
-				: 'chatEditor.action.navigatePrevious',
-			title: next
-				? localize2('next', 'Go to Next Chat Edit')
-				: localize2('prev', 'Go to Previous Chat Edit'),
+			id: next ? 'chatEditor.action.navigateNext' : 'chatEditor.action.navigatePrevious',
+			title: next ? localize2('next', 'Go to Next Chat Edit') : localize2('prev', 'Go to Previous Chat Edit'),
 			icon: next ? Codicon.arrowDown : Codicon.arrowUp,
 			precondition: ContextKeyExpr.and(ChatContextKeys.enabled, ctxHasEditorModification),
 			keybinding: {
-				primary: next
-					? KeyMod.Alt | KeyCode.F5
-					: KeyMod.Alt | KeyMod.Shift | KeyCode.F5,
+				primary: next ? KeyMod.Alt | KeyCode.F5 : KeyMod.Alt | KeyMod.Shift | KeyCode.F5,
 				weight: KeybindingWeight.WorkbenchContrib,
 				when: ContextKeyExpr.and(
 					ctxHasEditorModification,
 					ContextKeyExpr.or(EditorContextKeys.focus, NOTEBOOK_CELL_LIST_FOCUSED, CONTEXT_FOCUSED_CUSTOM_EDITOR_IS_EDITABLE)
-				),
+				)
 			},
 			f1: true,
 			menu: {
@@ -111,13 +124,15 @@ abstract class NavigateAction extends ChatEditingEditorAction {
 		});
 	}
 
-	override async runChatEditingCommand(accessor: ServicesAccessor, session: IChatEditReviewSession, entry: IModifiedFileEntry, ctrl: IModifiedFileEntryEditorIntegration): Promise<void> {
-
+	override async runChatEditingCommand(
+		accessor: ServicesAccessor,
+		session: IChatEditReviewSession,
+		entry: IModifiedFileEntry,
+		ctrl: IModifiedFileEntryEditorIntegration
+	): Promise<void> {
 		const instaService = accessor.get(IInstantiationService);
 
-		const done = this.next
-			? ctrl.next(false)
-			: ctrl.previous(false);
+		const done = this.next ? ctrl.next(false) : ctrl.previous(false);
 
 		if (done) {
 			return;
@@ -129,14 +144,17 @@ abstract class NavigateAction extends ChatEditingEditorAction {
 		}
 
 		//ELSE: wrap inside the same file
-		this.next
-			? ctrl.next(true)
-			: ctrl.previous(true);
+		this.next ? ctrl.next(true) : ctrl.previous(true);
 	}
 }
 
-async function openNextOrPreviousChange(accessor: ServicesAccessor, session: IChatEditReviewSession, entry: IModifiedFileEntry, next: boolean, previousEntries = session.entries.get()) {
-
+async function openNextOrPreviousChange(
+	accessor: ServicesAccessor,
+	session: IChatEditReviewSession,
+	entry: IModifiedFileEntry,
+	next: boolean,
+	previousEntries = session.entries.get()
+) {
 	const editorService = accessor.get(IEditorService);
 	const configurationService = accessor.get(IConfigurationService);
 
@@ -159,7 +177,7 @@ async function openNextOrPreviousChange(accessor: ServicesAccessor, session: ICh
 
 	const options = {
 		revealIfOpened: false,
-		revealIfVisible: false,
+		revealIfVisible: false
 	};
 	const input = configurationService.getValue<boolean>(ChatConfiguration.ReviewInDiffEditor)
 		? { original: { resource: newEntry.originalURI }, modified: { resource: newEntry.modifiedURI }, options }
@@ -179,42 +197,41 @@ async function openNextOrPreviousChange(accessor: ServicesAccessor, session: ICh
 }
 
 abstract class KeepOrUndoAction extends ChatEditingEditorAction {
-
-	constructor(id: string, private _keep: boolean) {
+	constructor(
+		id: string,
+		private _keep: boolean
+	) {
 		super({
 			id,
-			title: _keep
-				? localize2('accept', 'Keep Chat Edits')
-				: localize2('discard', 'Undo Chat Edits'),
-			shortTitle: _keep
-				? localize2('accept2', 'Keep')
-				: localize2('discard2', 'Undo'),
-			tooltip: _keep
-				? localize2('accept3', 'Keep Chat Edits in this File')
-				: localize2('discard3', 'Undo Chat Edits in this File'),
+			title: _keep ? localize2('accept', 'Keep Chat Edits') : localize2('discard', 'Undo Chat Edits'),
+			shortTitle: _keep ? localize2('accept2', 'Keep') : localize2('discard2', 'Undo'),
+			tooltip: _keep ? localize2('accept3', 'Keep Chat Edits in this File') : localize2('discard3', 'Undo Chat Edits in this File'),
 			precondition: ContextKeyExpr.and(ctxHasEditorModification, ctxIsCurrentlyBeingModified.negate()),
-			icon: _keep
-				? Codicon.check
-				: Codicon.discard,
+			icon: _keep ? Codicon.check : Codicon.discard,
 			f1: true,
 			keybinding: {
 				when: ContextKeyExpr.or(EditorContextKeys.focus, NOTEBOOK_EDITOR_FOCUSED, CONTEXT_FOCUSED_CUSTOM_EDITOR_IS_EDITABLE),
 				weight: KeybindingWeight.WorkbenchContrib + 10, // win over new-window-action
-				primary: _keep
-					? KeyMod.CtrlCmd | KeyMod.Shift | KeyCode.KeyY
-					: KeyMod.CtrlCmd | KeyMod.Shift | KeyCode.KeyN,
+				primary: _keep ? KeyMod.CtrlCmd | KeyMod.Shift | KeyCode.KeyY : KeyMod.CtrlCmd | KeyMod.Shift | KeyCode.KeyN
 			},
 			menu: {
 				id: MenuId.ChatEditingEditorContent,
 				group: 'a_resolve',
 				order: _keep ? 0 : 1,
-				when: ContextKeyExpr.and(!_keep ? ctxReviewModeEnabled : undefined, ContextKeyExpr.or(ctxIsGlobalEditingSession, ctxHasRequestInProgress.negate()))
+				when: ContextKeyExpr.and(
+					!_keep ? ctxReviewModeEnabled : undefined,
+					ContextKeyExpr.or(ctxIsGlobalEditingSession, ctxHasRequestInProgress.negate())
+				)
 			}
 		});
 	}
 
-	override async runChatEditingCommand(accessor: ServicesAccessor, session: IChatEditReviewSession, entry: IModifiedFileEntry, _integration: IModifiedFileEntryEditorIntegration): Promise<void> {
-
+	override async runChatEditingCommand(
+		accessor: ServicesAccessor,
+		session: IChatEditReviewSession,
+		entry: IModifiedFileEntry,
+		_integration: IModifiedFileEntryEditorIntegration
+	): Promise<void> {
 		const instaService = accessor.get(IInstantiationService);
 		const configService = accessor.get(IConfigurationService);
 		const previousEntries = session.entries.get();
@@ -225,15 +242,16 @@ abstract class KeepOrUndoAction extends ChatEditingEditorAction {
 			await session.reject(entry.modifiedURI);
 		}
 
-		if (configService.getValue<boolean>(ChatConfiguration.RevealNextChangeOnResolve)
-			&& (!session.entries.get().includes(entry) || entry.state.get() !== ModifiedFileEntryState.Modified)) {
+		if (
+			configService.getValue<boolean>(ChatConfiguration.RevealNextChangeOnResolve) &&
+			(!session.entries.get().includes(entry) || entry.state.get() !== ModifiedFileEntryState.Modified)
+		) {
 			await instaService.invokeFunction(openNextOrPreviousChange, session, entry, true, previousEntries);
 		}
 	}
 }
 
 export class AcceptAction extends KeepOrUndoAction {
-
 	static readonly ID = 'chatEditor.action.accept';
 
 	constructor() {
@@ -242,7 +260,6 @@ export class AcceptAction extends KeepOrUndoAction {
 }
 
 export class RejectAction extends KeepOrUndoAction {
-
 	static readonly ID = 'chatEditor.action.reject';
 
 	constructor() {
@@ -253,32 +270,35 @@ export class RejectAction extends KeepOrUndoAction {
 const acceptHunkId = 'chatEditor.action.acceptHunk';
 const undoHunkId = 'chatEditor.action.undoHunk';
 abstract class AcceptRejectHunkAction extends ChatEditingEditorAction {
-
 	constructor(private readonly _accept: boolean) {
-		super(
-			{
-				id: _accept ? acceptHunkId : undoHunkId,
-				title: _accept ? localize2('acceptHunk', 'Keep this Change') : localize2('undo', 'Undo this Change'),
-				shortTitle: _accept ? localize2('acceptHunkShort', 'Keep') : localize2('undoShort', 'Undo'),
-				precondition: ContextKeyExpr.and(ctxHasEditorModification, ctxIsCurrentlyBeingModified.negate()),
-				f1: true,
-				keybinding: {
-					when: ContextKeyExpr.and(ctxCursorInChangeRange, ContextKeyExpr.or(EditorContextKeys.focus, NOTEBOOK_CELL_LIST_FOCUSED, CONTEXT_FOCUSED_CUSTOM_EDITOR_IS_EDITABLE)),
-					weight: KeybindingWeight.WorkbenchContrib + 1,
-					primary: _accept
-						? KeyMod.CtrlCmd | KeyCode.KeyY
-						: KeyMod.CtrlCmd | KeyCode.KeyN
-				},
-				menu: {
-					id: MenuId.ChatEditingEditorHunk,
-					order: 1
-				}
+		super({
+			id: _accept ? acceptHunkId : undoHunkId,
+			title: _accept ? localize2('acceptHunk', 'Keep this Change') : localize2('undo', 'Undo this Change'),
+			shortTitle: _accept ? localize2('acceptHunkShort', 'Keep') : localize2('undoShort', 'Undo'),
+			precondition: ContextKeyExpr.and(ctxHasEditorModification, ctxIsCurrentlyBeingModified.negate()),
+			f1: true,
+			keybinding: {
+				when: ContextKeyExpr.and(
+					ctxCursorInChangeRange,
+					ContextKeyExpr.or(EditorContextKeys.focus, NOTEBOOK_CELL_LIST_FOCUSED, CONTEXT_FOCUSED_CUSTOM_EDITOR_IS_EDITABLE)
+				),
+				weight: KeybindingWeight.WorkbenchContrib + 1,
+				primary: _accept ? KeyMod.CtrlCmd | KeyCode.KeyY : KeyMod.CtrlCmd | KeyCode.KeyN
+			},
+			menu: {
+				id: MenuId.ChatEditingEditorHunk,
+				order: 1
 			}
-		);
+		});
 	}
 
-	override async runChatEditingCommand(accessor: ServicesAccessor, session: IChatEditReviewSession, entry: IModifiedFileEntry, ctrl: IModifiedFileEntryEditorIntegration, ...args: unknown[]): Promise<void> {
-
+	override async runChatEditingCommand(
+		accessor: ServicesAccessor,
+		session: IChatEditReviewSession,
+		entry: IModifiedFileEntry,
+		ctrl: IModifiedFileEntryEditorIntegration,
+		...args: unknown[]
+	): Promise<void> {
 		const instaService = accessor.get(IInstantiationService);
 		const configService = accessor.get(IConfigurationService);
 		const previousEntries = session.entries.get();
@@ -289,8 +309,10 @@ abstract class AcceptRejectHunkAction extends ChatEditingEditorAction {
 			await ctrl.rejectNearestChange(args[0] as IModifiedFileEntryChangeHunk | undefined);
 		}
 
-		if (configService.getValue<boolean>(ChatConfiguration.RevealNextChangeOnResolve)
-			&& (!session.entries.get().includes(entry) || entry.changesCount.get() === 0)) {
+		if (
+			configService.getValue<boolean>(ChatConfiguration.RevealNextChangeOnResolve) &&
+			(!session.entries.get().includes(entry) || entry.changesCount.get() === 0)
+		) {
 			// no more changes, move to next file
 			await instaService.invokeFunction(openNextOrPreviousChange, session, entry, true, previousEntries);
 		}
@@ -298,7 +320,6 @@ abstract class AcceptRejectHunkAction extends ChatEditingEditorAction {
 }
 
 export class AcceptHunkAction extends AcceptRejectHunkAction {
-
 	static readonly ID = acceptHunkId;
 
 	constructor() {
@@ -307,7 +328,6 @@ export class AcceptHunkAction extends AcceptRejectHunkAction {
 }
 
 export class RejectHunkAction extends AcceptRejectHunkAction {
-
 	static readonly ID = undoHunkId;
 
 	constructor() {
@@ -323,28 +343,37 @@ class ToggleDiffAction extends ChatEditingEditorAction {
 			category: CHAT_CATEGORY,
 			toggled: {
 				condition: ContextKeyExpr.or(EditorContextKeys.inDiffEditor, ActiveEditorContext.isEqualTo(TEXT_DIFF_EDITOR_ID))!,
-				icon: Codicon.goToFile,
+				icon: Codicon.goToFile
 			},
 			precondition: ContextKeyExpr.and(ctxHasEditorModification),
 			icon: Codicon.diffSingle,
 			keybinding: {
 				when: ContextKeyExpr.or(EditorContextKeys.focus, CONTEXT_FOCUSED_CUSTOM_EDITOR_IS_EDITABLE),
 				weight: KeybindingWeight.WorkbenchContrib,
-				primary: KeyMod.Alt | KeyMod.Shift | KeyCode.F7,
+				primary: KeyMod.Alt | KeyMod.Shift | KeyCode.F7
 			},
-			menu: [{
-				id: MenuId.ChatEditingEditorHunk,
-				order: 10
-			}, {
-				id: MenuId.ChatEditingEditorContent,
-				group: 'a_resolve',
-				order: 2,
-				when: ContextKeyExpr.and(ctxReviewModeEnabled)
-			}]
+			menu: [
+				{
+					id: MenuId.ChatEditingEditorHunk,
+					order: 10
+				},
+				{
+					id: MenuId.ChatEditingEditorContent,
+					group: 'a_resolve',
+					order: 2,
+					when: ContextKeyExpr.and(ctxReviewModeEnabled)
+				}
+			]
 		});
 	}
 
-	override runChatEditingCommand(_accessor: ServicesAccessor, _session: IChatEditReviewSession, _entry: IModifiedFileEntry, integration: IModifiedFileEntryEditorIntegration, ...args: unknown[]): Promise<void> | void {
+	override runChatEditingCommand(
+		_accessor: ServicesAccessor,
+		_session: IChatEditReviewSession,
+		_entry: IModifiedFileEntry,
+		integration: IModifiedFileEntryEditorIntegration,
+		...args: unknown[]
+	): Promise<void> | void {
 		integration.toggleDiff(args[0] as IModifiedFileEntryChangeHunk | undefined);
 	}
 }
@@ -359,39 +388,54 @@ class ToggleAccessibleDiffViewAction extends ChatEditingEditorAction {
 			keybinding: {
 				when: ContextKeyExpr.and(EditorContextKeys.focus, CONTEXT_ACCESSIBILITY_MODE_ENABLED),
 				weight: KeybindingWeight.WorkbenchContrib,
-				primary: KeyCode.F7,
+				primary: KeyCode.F7
 			}
 		});
 	}
 
-	override runChatEditingCommand(_accessor: ServicesAccessor, _session: IChatEditReviewSession, _entry: IModifiedFileEntry, integration: IModifiedFileEntryEditorIntegration): Promise<void> | void {
+	override runChatEditingCommand(
+		_accessor: ServicesAccessor,
+		_session: IChatEditReviewSession,
+		_entry: IModifiedFileEntry,
+		integration: IModifiedFileEntryEditorIntegration
+	): Promise<void> | void {
 		integration.enableAccessibleDiffView();
 	}
 }
 
 export class ReviewChangesAction extends ChatEditingEditorAction {
-
 	constructor() {
 		super({
 			id: 'chatEditor.action.reviewChanges',
-			title: localize2('review', "Review"),
+			title: localize2('review', 'Review'),
 			precondition: ContextKeyExpr.and(ctxHasEditorModification, ctxIsCurrentlyBeingModified.negate()),
-			menu: [{
-				id: MenuId.ChatEditingEditorContent,
-				group: 'a_resolve',
-				order: 3,
-				when: ContextKeyExpr.and(ctxReviewModeEnabled.negate(), ctxIsCurrentlyBeingModified.negate(), ContextKeyExpr.or(ctxIsGlobalEditingSession, ctxHasRequestInProgress.negate())),
-			}]
+			menu: [
+				{
+					id: MenuId.ChatEditingEditorContent,
+					group: 'a_resolve',
+					order: 3,
+					when: ContextKeyExpr.and(
+						ctxReviewModeEnabled.negate(),
+						ctxIsCurrentlyBeingModified.negate(),
+						ContextKeyExpr.or(ctxIsGlobalEditingSession, ctxHasRequestInProgress.negate())
+					)
+				}
+			]
 		});
 	}
 
-	override runChatEditingCommand(_accessor: ServicesAccessor, _session: IChatEditReviewSession, entry: IModifiedFileEntry, _integration: IModifiedFileEntryEditorIntegration, ..._args: unknown[]): void {
+	override runChatEditingCommand(
+		_accessor: ServicesAccessor,
+		_session: IChatEditReviewSession,
+		entry: IModifiedFileEntry,
+		_integration: IModifiedFileEntryEditorIntegration,
+		..._args: unknown[]
+	): void {
 		entry.enableReviewModeUntilSettled();
 	}
 }
 
 export class AcceptAllEditsAction extends ChatEditingEditorAction {
-
 	static readonly ID = 'chatEditor.action.acceptAllEdits';
 
 	constructor() {
@@ -405,21 +449,25 @@ export class AcceptAllEditsAction extends ChatEditingEditorAction {
 			keybinding: {
 				when: ContextKeyExpr.or(EditorContextKeys.focus, NOTEBOOK_EDITOR_FOCUSED, CONTEXT_FOCUSED_CUSTOM_EDITOR_IS_EDITABLE),
 				weight: KeybindingWeight.WorkbenchContrib + 10,
-				primary: KeyMod.CtrlCmd | KeyMod.Alt | KeyCode.KeyY,
-			},
+				primary: KeyMod.CtrlCmd | KeyMod.Alt | KeyCode.KeyY
+			}
 		});
 	}
 
-	override async runChatEditingCommand(_accessor: ServicesAccessor, session: IChatEditReviewSession, _entry: IModifiedFileEntry, _integration: IModifiedFileEntryEditorIntegration, ..._args: unknown[]): Promise<void> {
+	override async runChatEditingCommand(
+		_accessor: ServicesAccessor,
+		session: IChatEditReviewSession,
+		_entry: IModifiedFileEntry,
+		_integration: IModifiedFileEntryEditorIntegration,
+		..._args: unknown[]
+	): Promise<void> {
 		await session.accept();
 	}
 }
 
-
 // --- multi file diff
 
 abstract class MultiDiffAcceptDiscardAction extends Action2 {
-
 	constructor(readonly accept: boolean) {
 		super({
 			id: accept ? 'chatEditing.multidiff.acceptAllFiles' : 'chatEditing.multidiff.discardAllFiles',
@@ -429,8 +477,8 @@ abstract class MultiDiffAcceptDiscardAction extends Action2 {
 				when: ContextKeyExpr.equals('resourceScheme', CHAT_EDITING_MULTI_DIFF_SOURCE_RESOLVER_SCHEME),
 				id: MenuId.EditorTitle,
 				order: accept ? 0 : 1,
-				group: 'navigation',
-			},
+				group: 'navigation'
+			}
 		});
 	}
 
@@ -466,11 +514,9 @@ abstract class MultiDiffAcceptDiscardAction extends Action2 {
 	}
 }
 
-
 const explainMultiDiffSchemes = [CHAT_EDITING_MULTI_DIFF_SOURCE_RESOLVER_SCHEME, 'copilotcli-worktree-changes', 'copilotcloud-pr-changes'];
 
 class ExplainMultiDiffAction extends Action2 {
-
 	private readonly _widgetsByInput = new WeakMap<EditorInput, DisposableStore>();
 
 	constructor() {
@@ -478,10 +524,13 @@ class ExplainMultiDiffAction extends Action2 {
 			id: 'chatEditing.multidiff.explain',
 			title: localize('explain', 'Explain'),
 			menu: {
-				when: ContextKeyExpr.and(ContextKeyExpr.or(...explainMultiDiffSchemes.map(scheme => ContextKeyExpr.equals('resourceScheme', scheme))), ContextKeyExpr.has(`config.${ChatConfiguration.ExplainChangesEnabled}`)),
+				when: ContextKeyExpr.and(
+					ContextKeyExpr.or(...explainMultiDiffSchemes.map(scheme => ContextKeyExpr.equals('resourceScheme', scheme))),
+					ContextKeyExpr.has(`config.${ChatConfiguration.ExplainChangesEnabled}`)
+				),
 				id: MenuId.MultiDiffEditorContent,
-				order: 10,
-			},
+				order: 10
+			}
 		});
 	}
 
@@ -528,19 +577,21 @@ class ExplainMultiDiffAction extends Action2 {
 		if (!chatSessionResource) {
 			// Scan sessions to find one that owns files in this multi-diff editor
 			// Use goToFileUri if available, otherwise extract file path from the modified URI
-			const fileUris = items.map(item => {
-				const docDiffItem = item.documentDiffItem as IDocumentDiffItemWithMultiDiffEditorItem | undefined;
-				const goToFileUri = docDiffItem?.multiDiffEditorItem?.goToFileUri;
-				if (goToFileUri) {
-					return goToFileUri;
-				}
-				// Fallback: extract file path from the modified URI (e.g., git: URIs have the path)
-				const modifiedUri = docDiffItem?.multiDiffEditorItem?.modifiedUri ?? item.modifiedUri;
-				if (modifiedUri?.path) {
-					return URI.file(modifiedUri.path);
-				}
-				return undefined;
-			}).filter((uri): uri is URI => !!uri);
+			const fileUris = items
+				.map(item => {
+					const docDiffItem = item.documentDiffItem as IDocumentDiffItemWithMultiDiffEditorItem | undefined;
+					const goToFileUri = docDiffItem?.multiDiffEditorItem?.goToFileUri;
+					if (goToFileUri) {
+						return goToFileUri;
+					}
+					// Fallback: extract file path from the modified URI (e.g., git: URIs have the path)
+					const modifiedUri = docDiffItem?.multiDiffEditorItem?.modifiedUri ?? item.modifiedUri;
+					if (modifiedUri?.path) {
+						return URI.file(modifiedUri.path);
+					}
+					return undefined;
+				})
+				.filter((uri): uri is URI => !!uri);
 			for (const session of chatEditingService.editingSessionsObs.get()) {
 				if (fileUris.some(uri => session.getEntry(uri))) {
 					chatSessionResource = session.chatSessionResource;
@@ -550,12 +601,15 @@ class ExplainMultiDiffAction extends Action2 {
 		}
 
 		// First pass: collect all diffs grouped by file
-		const diffsByFile = new Map<string, {
-			editor: ICodeEditor;
-			changes: DetailedLineRangeMapping[];
-			originalModel: ITextModel;
-			modifiedModel: ITextModel;
-		}>();
+		const diffsByFile = new Map<
+			string,
+			{
+				editor: ICodeEditor;
+				changes: DetailedLineRangeMapping[];
+				originalModel: ITextModel;
+				modifiedModel: ITextModel;
+			}
+		>();
 
 		for (const item of items) {
 			const modifiedUri = item.modifiedUri;
@@ -589,7 +643,7 @@ class ExplainMultiDiffAction extends Action2 {
 					editor: editorInfo.editor,
 					changes: diff.mappings.map(m => m.lineRangeMapping),
 					originalModel: diffEditorVM.model.original,
-					modifiedModel: diffEditorVM.model.modified,
+					modifiedModel: diffEditorVM.model.modified
 				});
 			}
 		}
@@ -603,17 +657,12 @@ class ExplainMultiDiffAction extends Action2 {
 				changes: fileData.changes,
 				identical: false,
 				originalModel: fileData.originalModel,
-				modifiedModel: fileData.modifiedModel,
+				modifiedModel: fileData.modifiedModel
 			};
 			allDiffInfos.push(diffInfo);
 
 			// Create a widget manager for this file - it will observe state from model manager
-			const manager = new ChatEditingExplanationWidgetManager(
-				fileData.editor,
-				chatWidgetService,
-				explanationModelManager,
-				diffInfo.modifiedModel.uri,
-			);
+			const manager = new ChatEditingExplanationWidgetManager(fileData.editor, chatWidgetService, explanationModelManager, diffInfo.modifiedModel.uri);
 			widgetsStore.add(manager);
 		}
 
@@ -625,10 +674,21 @@ class ExplainMultiDiffAction extends Action2 {
 	}
 }
 
-
 export function registerChatEditorActions() {
-	registerAction2(class NextAction extends NavigateAction { constructor() { super(true); } });
-	registerAction2(class PrevAction extends NavigateAction { constructor() { super(false); } });
+	registerAction2(
+		class NextAction extends NavigateAction {
+			constructor() {
+				super(true);
+			}
+		}
+	);
+	registerAction2(
+		class PrevAction extends NavigateAction {
+			constructor() {
+				super(false);
+			}
+		}
+	);
 	registerAction2(ReviewChangesAction);
 	registerAction2(AcceptAction);
 	registerAction2(RejectAction);
@@ -638,19 +698,31 @@ export function registerChatEditorActions() {
 	registerAction2(ToggleDiffAction);
 	registerAction2(ToggleAccessibleDiffViewAction);
 
-	registerAction2(class extends MultiDiffAcceptDiscardAction { constructor() { super(true); } });
-	registerAction2(class extends MultiDiffAcceptDiscardAction { constructor() { super(false); } });
+	registerAction2(
+		class extends MultiDiffAcceptDiscardAction {
+			constructor() {
+				super(true);
+			}
+		}
+	);
+	registerAction2(
+		class extends MultiDiffAcceptDiscardAction {
+			constructor() {
+				super(false);
+			}
+		}
+	);
 	registerAction2(ExplainMultiDiffAction);
 
 	MenuRegistry.appendMenuItem(MenuId.ChatEditingEditorContent, {
 		command: {
 			id: navigationBearingFakeActionId,
-			title: localize('label', "Navigation Status"),
-			precondition: ContextKeyExpr.false(),
+			title: localize('label', 'Navigation Status'),
+			precondition: ContextKeyExpr.false()
 		},
 		group: 'navigate',
 		order: -1,
-		when: ContextKeyExpr.and(ctxReviewModeEnabled, ctxHasEditorModification),
+		when: ContextKeyExpr.and(ctxReviewModeEnabled, ctxHasEditorModification)
 	});
 }
 

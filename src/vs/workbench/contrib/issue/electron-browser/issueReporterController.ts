@@ -26,7 +26,13 @@ import { FileAccess, Schemas } from '../../../../base/common/network.js';
 import { IssueReporterEditorInput } from '../browser/issueReporterEditorInput.js';
 import { IIssueReporterAttachmentImport, IssueReporterOverlay } from '../browser/issueReporterOverlay.js';
 import { getIssueReporterMediaFormat, readIssueReporterMediaFile } from '../browser/issueReporterMedia.js';
-import { IRecordingService, IRecordingData, RecordingState, ScreenCapturePermissionStatus, shouldShowScreenCapturePermissionSettings } from '../browser/recordingService.js';
+import {
+	IRecordingService,
+	IRecordingData,
+	RecordingState,
+	ScreenCapturePermissionStatus,
+	shouldShowScreenCapturePermissionSettings
+} from '../browser/recordingService.js';
 import { IIssueFormService } from '../common/issue.js';
 import { IProcessService } from '../../../../platform/process/common/process.js';
 import { IWorkbenchAssignmentService } from '../../../services/assignment/common/assignmentService.js';
@@ -105,14 +111,16 @@ export class IssueReporterController extends Disposable {
 		@IInstantiationService private readonly instantiationService: IInstantiationService,
 		@IFilesConfigurationService private readonly filesConfigurationService: IFilesConfigurationService,
 		@IWorkbenchLayoutService private readonly layoutService: IWorkbenchLayoutService,
-		@IScreenshotToolService private readonly screenshotToolService: IScreenshotToolService,
+		@IScreenshotToolService private readonly screenshotToolService: IScreenshotToolService
 	) {
 		super();
 		IssueReporterController.liveInstances.add(this);
-		this._register(toDisposable(() => {
-			IssueReporterController.liveInstances.delete(this);
-			IssueReporterController._onDidChangeInstances.fire();
-		}));
+		this._register(
+			toDisposable(() => {
+				IssueReporterController.liveInstances.delete(this);
+				IssueReporterController._onDidChangeInstances.fire();
+			})
+		);
 	}
 
 	getWizard(): IssueReporterOverlay | undefined {
@@ -130,9 +138,11 @@ export class IssueReporterController extends Disposable {
 	}
 
 	private shouldShowUpdateBanner(): boolean {
-		return this.updateService.state.type === StateType.AvailableForDownload
-			|| this.updateService.state.type === StateType.Ready
-			|| this.updateService.state.type === StateType.Downloaded;
+		return (
+			this.updateService.state.type === StateType.AvailableForDownload ||
+			this.updateService.state.type === StateType.Ready ||
+			this.updateService.state.type === StateType.Downloaded
+		);
 	}
 
 	setInput(input: IssueReporterEditorInput): void {
@@ -166,12 +176,13 @@ export class IssueReporterController extends Disposable {
 		const data = input.data;
 		if (!data) {
 			const msg = append(this.container, $('p'));
-			msg.textContent = localize('noData', "No issue reporter data available.");
+			msg.textContent = localize('noData', 'No issue reporter data available.');
 			return;
 		}
 
 		// Create the wizard — renders inside this container
-		this.wizard = this.instantiationService.createInstance(IssueReporterOverlay,
+		this.wizard = this.instantiationService.createInstance(
+			IssueReporterOverlay,
 			data,
 			input,
 			this.recordingService.isSupported,
@@ -180,31 +191,39 @@ export class IssueReporterController extends Disposable {
 			this.contextMenuService,
 			true,
 			extensionId => this.issueFormService.sendReporterMenu(extensionId),
-			async url => { await this.openerService.open(URI.parse(url), { openExternal: true }); },
+			async url => {
+				await this.openerService.open(URI.parse(url), { openExternal: true });
+			},
 			this.shouldShowUpdateBanner(),
 			() => this.refreshPerformanceInfo(),
 			commandId => this.keybindingService.lookupKeybinding(commandId),
 			input.diagnosticsState,
-			this.layoutService.getContainer(mainWindow),
+			this.layoutService.getContainer(mainWindow)
 		);
 		this.inputDisposables.add(this.wizard);
 		const wizard = this.wizard;
 		const mediaCancellation = new CancellationTokenSource();
 		this.inputDisposables.add(toDisposable(() => mediaCancellation.dispose(true)));
-		this.inputDisposables.add(wizard.onDidRequestAddAttachments(files => {
-			void this.importAttachments(files, wizard, input, mediaCancellation.token);
-		}));
+		this.inputDisposables.add(
+			wizard.onDidRequestAddAttachments(files => {
+				void this.importAttachments(files, wizard, input, mediaCancellation.token);
+			})
+		);
 		this.inputDisposables.add(this.updateService.onStateChange(() => this.wizard?.setUpdateAvailable(this.shouldShowUpdateBanner())));
 
 		this.bindInputCallbacks(input, wizard);
 
-		this.inputDisposables.add(this.wizard.onDidClose(() => {
-			this.host.close();
-		}));
+		this.inputDisposables.add(
+			this.wizard.onDidClose(() => {
+				this.host.close();
+			})
+		);
 
-		this.inputDisposables.add(input.onWillDispose(() => {
-			this.destroyWizard();
-		}));
+		this.inputDisposables.add(
+			input.onWillDispose(() => {
+				this.destroyWizard();
+			})
+		);
 
 		this.wizard.show();
 		IssueReporterController._onDidChangeInstances.fire();
@@ -214,30 +233,38 @@ export class IssueReporterController extends Disposable {
 		// rebuilt when the editor moves between the main editor area and a modal
 		// editor part in the Agents Window.
 		this.restoreAttachmentsFromInput(input);
-		this.inputDisposables.add(wizard.onDidChangeAttachments(() => {
-			input.savedAttachments = wizard.getAttachments();
-		}));
+		this.inputDisposables.add(
+			wizard.onDidChangeAttachments(() => {
+				input.savedAttachments = wizard.getAttachments();
+			})
+		);
 
 		// Populate system info in background (non-blocking)
 		void this.populateSystemInfo();
 
 		// The floating bar floats above the screenshot tool, so it hides while the tool is active in its window.
 		let barHiddenForScreenshotTool = false;
-		this.inputDisposables.add(this.screenshotToolService.onDidChangeActive(({ targetWindow, active }) => {
-			if (targetWindow !== mainWindow) {
-				return;
-			}
-			if (active) {
-				barHiddenForScreenshotTool = true;
-				wizard.hideFloatingBar();
-			} else if (barHiddenForScreenshotTool) {
-				barHiddenForScreenshotTool = false;
-				wizard.showFloatingBar();
-			}
-		}));
+		this.inputDisposables.add(
+			this.screenshotToolService.onDidChangeActive(({ targetWindow, active }) => {
+				if (targetWindow !== mainWindow) {
+					return;
+				}
+				if (active) {
+					barHiddenForScreenshotTool = true;
+					wizard.hideFloatingBar();
+				} else if (barHiddenForScreenshotTool) {
+					barHiddenForScreenshotTool = false;
+					wizard.showFloatingBar();
+				}
+			})
+		);
 
 		// Wire screenshot capture
-		this.inputDisposables.add(wizard.onDidRequestScreenshot(({ id, delayed }) => this.captureWithScreenshotTool(wizard, id, delayed, StopWatch.create(false), mediaCancellation.token)));
+		this.inputDisposables.add(
+			wizard.onDidRequestScreenshot(({ id, delayed }) =>
+				this.captureWithScreenshotTool(wizard, id, delayed, StopWatch.create(false), mediaCancellation.token)
+			)
+		);
 
 		// Wire recording start
 		this.inputDisposables.add(this.wizard.onDidRequestStartRecording(() => this.startRecording()));
@@ -246,112 +273,143 @@ export class IssueReporterController extends Disposable {
 		this.inputDisposables.add(this.wizard.onDidRequestStopRecording(() => this.stopRecording()));
 
 		// Handle auto-stop triggered by the recording service (e.g. size limit reached)
-		this.inputDisposables.add(this.recordingService.onDidChangeState(state => {
-			// Only handle auto-stop: if the service stopped on its own while the wizard
-			// still thinks we're recording (user didn't press Stop manually)
-			if (state === RecordingState.Stopped && this.wizard?.recordingState === RecordingState.Recording) {
-				void this.stopRecording();
-			}
-		}));
-		this.inputDisposables.add(this.recordingService.onDidFailRecording(error => {
-			if (this.wizard && this.recordingOwner === this.wizard) {
-				this.recordingOwner = undefined;
-				this.wizard.setRecordingState(RecordingState.Idle);
-				this.showRecordingError(error);
-			}
-		}));
+		this.inputDisposables.add(
+			this.recordingService.onDidChangeState(state => {
+				// Only handle auto-stop: if the service stopped on its own while the wizard
+				// still thinks we're recording (user didn't press Stop manually)
+				if (state === RecordingState.Stopped && this.wizard?.recordingState === RecordingState.Recording) {
+					void this.stopRecording();
+				}
+			})
+		);
+		this.inputDisposables.add(
+			this.recordingService.onDidFailRecording(error => {
+				if (this.wizard && this.recordingOwner === this.wizard) {
+					this.recordingOwner = undefined;
+					this.wizard.setRecordingState(RecordingState.Idle);
+					this.showRecordingError(error);
+				}
+			})
+		);
 
-		this.inputDisposables.add(this.wizard.onDidRequestOpenFile(async (filePath) => {
-			try {
-				const resource = URI.file(filePath);
-				await this.filesConfigurationService.updateReadonly(resource, new MarkdownString(localize('attachmentReadonly', "Issue reporter attachments are read-only. Edit the original file and attach it again.")));
-				const isQuickTime = getIssueReporterMediaFormat(filePath)?.mimeType === 'video/quicktime';
-				await this.editorService.openEditor({ resource, ...(isQuickTime ? { options: { override: 'vscode.videoPreview' } } : {}) }, this.host.getPreviewGroup?.());
-			} catch (err) {
-				this.logService.error('[IssueReporterEditorPane] Open attachment failed:', err);
-				this.notificationService.error(localize('attachmentPreviewFailed', "Could not open the attachment: {0}", toErrorMessage(err)));
-			}
-		}));
+		this.inputDisposables.add(
+			this.wizard.onDidRequestOpenFile(async filePath => {
+				try {
+					const resource = URI.file(filePath);
+					await this.filesConfigurationService.updateReadonly(
+						resource,
+						new MarkdownString(
+							localize('attachmentReadonly', 'Issue reporter attachments are read-only. Edit the original file and attach it again.')
+						)
+					);
+					const isQuickTime = getIssueReporterMediaFormat(filePath)?.mimeType === 'video/quicktime';
+					await this.editorService.openEditor(
+						{ resource, ...(isQuickTime ? { options: { override: 'vscode.videoPreview' } } : {}) },
+						this.host.getPreviewGroup?.()
+					);
+				} catch (err) {
+					this.logService.error('[IssueReporterEditorPane] Open attachment failed:', err);
+					this.notificationService.error(localize('attachmentPreviewFailed', 'Could not open the attachment: {0}', toErrorMessage(err)));
+				}
+			})
+		);
 
 		// Wire submit — delegate to form service for upload + open URL
-		this.inputDisposables.add(wizard.onDidSubmit(async ({ title, body }) => {
-			if (this.wizard !== wizard) {
-				return;
-			}
-			try {
-				const opened = await this.issueFormService.submitIssue(wizard, data, title, body, input.submissionToken);
-				if (opened && this.wizard === wizard) {
-					// User opened the link — keep the wizard editable, but offer an explicit close action.
-					wizard.markPreviewOpened();
-					wizard.showCloseButton();
+		this.inputDisposables.add(
+			wizard.onDidSubmit(async ({ title, body }) => {
+				if (this.wizard !== wizard) {
+					return;
 				}
-			} catch (error) {
-				if (!isCancellationError(error)) {
-					this.logService.error('[IssueReporterEditorPane] Submit failed:', error);
+				try {
+					const opened = await this.issueFormService.submitIssue(wizard, data, title, body, input.submissionToken);
+					if (opened && this.wizard === wizard) {
+						// User opened the link — keep the wizard editable, but offer an explicit close action.
+						wizard.markPreviewOpened();
+						wizard.showCloseButton();
+					}
+				} catch (error) {
+					if (!isCancellationError(error)) {
+						this.logService.error('[IssueReporterEditorPane] Submit failed:', error);
+					}
 				}
-			}
-		}));
+			})
+		);
 
 		// Wire AI title generation
-		this.inputDisposables.add(this.wizard.onDidRequestGenerateTitle(async ({ description, token }) => {
-			const isCurrent = () => this.wizard === wizard && !mediaCancellation.token.isCancellationRequested && !token.isCancellationRequested;
-			try {
-				// Wait for installed extensions to be registered so the Copilot Chat
-				// extension has had a chance to contribute its `copilot` language
-				// model vendor before we try to resolve a model. (Other call sites
-				// like the chat thinking title generator are reached after Copilot
-				// has already activated; we're the only place that can be invoked
-				// before it has.)
-				await this.extensionService.whenInstalledExtensionsRegistered();
-				if (!isCurrent()) {
-					return;
-				}
+		this.inputDisposables.add(
+			this.wizard.onDidRequestGenerateTitle(async ({ description, token }) => {
+				const isCurrent = () => this.wizard === wizard && !mediaCancellation.token.isCancellationRequested && !token.isCancellationRequested;
+				try {
+					// Wait for installed extensions to be registered so the Copilot Chat
+					// extension has had a chance to contribute its `copilot` language
+					// model vendor before we try to resolve a model. (Other call sites
+					// like the chat thinking title generator are reached after Copilot
+					// has already activated; we're the only place that can be invoked
+					// before it has.)
+					await this.extensionService.whenInstalledExtensionsRegistered();
+					if (!isCurrent()) {
+						return;
+					}
 
-				// `copilot-utility-small` matches what other utility callers in the
-				// workbench use (chat thinking summaries, tool-risk assessment,
-				// chat-edit explanations). The earlier `copilot-fast` id never
-				// existed and was the root cause of the empty-result regression.
-				const modelIds = await this.languageModelsService.selectLanguageModels({ vendor: 'copilot', id: 'copilot-utility-small' });
-				if (!isCurrent()) {
-					return;
+					// `copilot-utility-small` matches what other utility callers in the
+					// workbench use (chat thinking summaries, tool-risk assessment,
+					// chat-edit explanations). The earlier `copilot-fast` id never
+					// existed and was the root cause of the empty-result regression.
+					const modelIds = await this.languageModelsService.selectLanguageModels({ vendor: 'copilot', id: 'copilot-utility-small' });
+					if (!isCurrent()) {
+						return;
+					}
+					if (modelIds.length === 0) {
+						this.logService.warn('[IssueReporterEditorPane] No language models available for title generation');
+						wizard.resetGenerateButton();
+						return;
+					}
+					const modelId = modelIds[0];
+					const response = await this.chatUtilityModelService.sendRequest(
+						{
+							purpose: 'issueTitle',
+							model: modelId,
+							messages: [
+								{
+									role: ChatMessageRole.User,
+									content: [
+										{
+											type: 'text',
+											value: `Generate a concise issue title (max 10 words, no quotes, no prefix like "Bug:" or "Feature:") for this bug report description:\n\n${description}`
+										}
+									]
+								}
+							]
+						},
+						token
+					);
+					if (!isCurrent()) {
+						return;
+					}
+					const title = (response ?? '').trim().replace(/^["']|["']$/g, '');
+					if (title) {
+						wizard.setGeneratedTitle(title);
+					} else {
+						wizard.resetGenerateButton();
+					}
+				} catch (err) {
+					if (isCurrent() && !isCancellationError(err)) {
+						this.logService.error('[IssueReporterEditorPane] Title generation failed:', err);
+						wizard.resetGenerateButton();
+					}
 				}
-				if (modelIds.length === 0) {
-					this.logService.warn('[IssueReporterEditorPane] No language models available for title generation');
-					wizard.resetGenerateButton();
-					return;
-				}
-				const modelId = modelIds[0];
-				const response = await this.chatUtilityModelService.sendRequest({
-					purpose: 'issueTitle',
-					model: modelId,
-					messages: [{
-						role: ChatMessageRole.User,
-						content: [{
-							type: 'text',
-							value: `Generate a concise issue title (max 10 words, no quotes, no prefix like "Bug:" or "Feature:") for this bug report description:\n\n${description}`,
-						}],
-					}],
-				}, token);
-				if (!isCurrent()) {
-					return;
-				}
-				const title = (response ?? '').trim().replace(/^["']|["']$/g, '');
-				if (title) {
-					wizard.setGeneratedTitle(title);
-				} else {
-					wizard.resetGenerateButton();
-				}
-			} catch (err) {
-				if (isCurrent() && !isCancellationError(err)) {
-					this.logService.error('[IssueReporterEditorPane] Title generation failed:', err);
-					wizard.resetGenerateButton();
-				}
-			}
-		}));
+			})
+		);
 	}
 
 	/** Captures the window the report is about, never the reporter's own window, and attaches it. */
-	private async captureWithScreenshotTool(wizard: IssueReporterOverlay, id: string, delayed: boolean, stopWatch: StopWatch, token: CancellationToken): Promise<void> {
+	private async captureWithScreenshotTool(
+		wizard: IssueReporterOverlay,
+		id: string,
+		delayed: boolean,
+		stopWatch: StopWatch,
+		token: CancellationToken
+	): Promise<void> {
 		const isCurrent = () => this.wizard === wizard && !token.isCancellationRequested;
 		// The tool hides the bar while it is active, but the delayed capture happens before that.
 		const shouldHide = delayed && wizard.shouldHideToolbarForCapture;
@@ -396,7 +454,7 @@ export class IssueReporterController extends Disposable {
 				entryPoint: ScreenshotToolEntryPoint.IssueReporter,
 				outcome,
 				mode: result.mode,
-				durationMs: stopWatch.elapsed(),
+				durationMs: stopWatch.elapsed()
 			});
 		}
 	}
@@ -406,7 +464,12 @@ export class IssueReporterController extends Disposable {
 		return this.userDataProfilesService.defaultProfile.globalStorageHome.with({ scheme: Schemas.file });
 	}
 
-	protected async importAttachments(files: readonly IIssueReporterAttachmentImport[], wizard: IssueReporterOverlay, input: IssueReporterEditorInput, token: CancellationToken): Promise<void> {
+	protected async importAttachments(
+		files: readonly IIssueReporterAttachmentImport[],
+		wizard: IssueReporterOverlay,
+		input: IssueReporterEditorInput,
+		token: CancellationToken
+	): Promise<void> {
 		const isCurrent = () => this.wizard === wizard && this.wizardInput === input && !input.isDisposed() && !token.isCancellationRequested;
 		for (const { id, file } of files) {
 			let target: URI | undefined;
@@ -432,17 +495,29 @@ export class IssueReporterController extends Disposable {
 					filePath: target.fsPath,
 					name: file.name || `attachment.${format.extension}`,
 					mimeType: format.mimeType,
-					thumbnailDataUrl: format.kind === 'image' ? `data:${format.mimeType};base64,${encodeBase64(bytes)}` : undefined,
+					thumbnailDataUrl: format.kind === 'image' ? `data:${format.mimeType};base64,${encodeBase64(bytes)}` : undefined
 				});
 				if (added && target) {
 					const ownedFile = target;
-					input.registerImportedFile(ownedFile.fsPath, importedFileCleanup(ownedFile, this.fileService, this.filesConfigurationService, this.logService));
+					input.registerImportedFile(
+						ownedFile.fsPath,
+						importedFileCleanup(ownedFile, this.fileService, this.filesConfigurationService, this.logService)
+					);
 					target = undefined;
 				}
 			} catch (error) {
-				wizard.completeAttachmentImport(id, undefined, isCurrent() && !isCancellationError(error)
-					? localize('attachmentImportFailed', "Could not attach {0}: {1}", file.name || localize('unnamedAttachment', "Clipboard attachment"), toErrorMessage(error))
-					: undefined);
+				wizard.completeAttachmentImport(
+					id,
+					undefined,
+					isCurrent() && !isCancellationError(error)
+						? localize(
+								'attachmentImportFailed',
+								'Could not attach {0}: {1}',
+								file.name || localize('unnamedAttachment', 'Clipboard attachment'),
+								toErrorMessage(error)
+							)
+						: undefined
+				);
 			} finally {
 				if (target) {
 					await deleteImportedFile(target, this.fileService, this.logService);
@@ -463,7 +538,7 @@ export class IssueReporterController extends Disposable {
 			}
 			wizard.updateModel({
 				processInfo: performanceInfo.processInfo,
-				workspaceInfo: performanceInfo.workspaceInfo,
+				workspaceInfo: performanceInfo.workspaceInfo
 			});
 		} catch (err) {
 			if (this.wizard === wizard) {
@@ -502,7 +577,7 @@ export class IssueReporterController extends Disposable {
 			wizard.updateModel({
 				versionInfo: { vscodeVersion, os: systemInfo.os },
 				systemInfo,
-				systemInfoWeb: navigator.userAgent,
+				systemInfoWeb: navigator.userAgent
 			});
 
 			// Honour `issueReporter.wizard.fullWorkspaceScan` only on the automatic
@@ -527,7 +602,7 @@ export class IssueReporterController extends Disposable {
 			if (this.wizard !== wizard) {
 				return;
 			}
-			wizard.updateModel({ experimentInfo: experiments?.join('\n') ?? localize('noExperiments', "No current experiments.") });
+			wizard.updateModel({ experimentInfo: experiments?.join('\n') ?? localize('noExperiments', 'No current experiments.') });
 		} catch {
 			// Ignore
 		}
@@ -544,7 +619,7 @@ export class IssueReporterController extends Disposable {
 			wizard.updateModel({
 				allExtensions: data.enabledExtensions,
 				enabledNonThemeExtesions: nonTheme,
-				numberOfThemeExtesions: themeCount,
+				numberOfThemeExtesions: themeCount
 			});
 		}
 
@@ -555,7 +630,7 @@ export class IssueReporterController extends Disposable {
 		await data?.whenDataComplete;
 		if (data && this.wizard === wizard) {
 			wizard.updateModel({
-				isInstallationPure: data.isInstallationPure,
+				isInstallationPure: data.isInstallationPure
 			});
 		}
 	}
@@ -725,7 +800,7 @@ export class IssueReporterController extends Disposable {
 			if (recordingData) {
 				await this.saveRecordingAndAdd(recordingData, wizard);
 				if (this.wizard === wizard && recordingData.stoppedBySize) {
-					this.notificationService.warn(localize('recordingTooLarge', "Recording stopped automatically: the 100 MB upload limit was reached."));
+					this.notificationService.warn(localize('recordingTooLarge', 'Recording stopped automatically: the 100 MB upload limit was reached.'));
 				}
 			}
 		} catch (error) {
@@ -742,9 +817,16 @@ export class IssueReporterController extends Disposable {
 	}
 
 	private showRecordingError(error: unknown): void {
-		this.notificationService.error(isMacintosh
-			? localize('screenRecordingFailedMac', "Screen recording failed: {0} If you recently changed Screen Recording permission, quit and reopen {1}. If recording still fails, remove {1} from the Screen Recording list in System Settings, reopen it, and grant access again.", toErrorMessage(error), product.nameShort)
-			: localize('screenRecordingFailed', "Screen recording failed: {0} Try recording again.", toErrorMessage(error)));
+		this.notificationService.error(
+			isMacintosh
+				? localize(
+						'screenRecordingFailedMac',
+						'Screen recording failed: {0} If you recently changed Screen Recording permission, quit and reopen {1}. If recording still fails, remove {1} from the Screen Recording list in System Settings, reopen it, and grant access again.',
+						toErrorMessage(error),
+						product.nameShort
+					)
+				: localize('screenRecordingFailed', 'Screen recording failed: {0} Try recording again.', toErrorMessage(error))
+		);
 	}
 
 	/**
@@ -756,24 +838,37 @@ export class IssueReporterController extends Disposable {
 			this.notificationService.prompt(
 				Severity.Warning,
 				status === 'restricted'
-					? localize('screenRecordingPermissionRestricted', "Screen recording is restricted by macOS. Check Screen Recording permissions in System Settings or contact your administrator.")
-					: localize('screenRecordingPermissionDenied', "{0} needs Screen Recording permission to record videos. Grant access in System Settings and restart {0} if requested. If {0} is missing after you removed it from the list, quit and reopen {0}, then click Record again.", product.nameShort),
+					? localize(
+							'screenRecordingPermissionRestricted',
+							'Screen recording is restricted by macOS. Check Screen Recording permissions in System Settings or contact your administrator.'
+						)
+					: localize(
+							'screenRecordingPermissionDenied',
+							'{0} needs Screen Recording permission to record videos. Grant access in System Settings and restart {0} if requested. If {0} is missing after you removed it from the list, quit and reopen {0}, then click Record again.',
+							product.nameShort
+						),
 				[
 					{
-						label: localize('openSystemSettings', "Open System Settings"),
+						label: localize('openSystemSettings', 'Open System Settings'),
 						run: async () => {
 							try {
 								await this.recordingService.openScreenCapturePermissionSettings();
 							} catch (error) {
-								this.notificationService.error(localize('screenRecordingSettingsFailed', "Unable to open Screen Recording settings: {0}", toErrorMessage(error)));
+								this.notificationService.error(
+									localize('screenRecordingSettingsFailed', 'Unable to open Screen Recording settings: {0}', toErrorMessage(error))
+								);
 							}
-						},
-					},
-				],
+						}
+					}
+				]
 			);
 		} else {
 			this.notificationService.warn(
-				localize('screenRecordingPermissionDeniedGeneric', "Screen recording permission was denied. Allow {0} to record the screen and try again.", product.nameShort)
+				localize(
+					'screenRecordingPermissionDeniedGeneric',
+					'Screen recording permission was denied. Allow {0} to record the screen and try again.',
+					product.nameShort
+				)
 			);
 		}
 	}
@@ -816,10 +911,18 @@ export class IssueReporterController extends Disposable {
 			if (this.wizard === wizard) {
 				if (wizard.addRecording({ filePath: target.fsPath, name: fileName, mimeType: data.mimeType, durationMs: data.durationMs, thumbnailDataUrl })) {
 					const ownedFile = target;
-					input.registerImportedFile(ownedFile.fsPath, importedFileCleanup(ownedFile, this.fileService, this.filesConfigurationService, this.logService));
+					input.registerImportedFile(
+						ownedFile.fsPath,
+						importedFileCleanup(ownedFile, this.fileService, this.filesConfigurationService, this.logService)
+					);
 					target = undefined;
 				} else {
-					this.notificationService.warn(localize('recordingAttachmentRejected', "The recording could not be attached because the attachment limit was reached. Remove an attachment and record again."));
+					this.notificationService.warn(
+						localize(
+							'recordingAttachmentRejected',
+							'The recording could not be attached because the attachment limit was reached. Remove an attachment and record again.'
+						)
+					);
 				}
 			}
 		} catch (err) {
@@ -845,7 +948,9 @@ export class IssueReporterController extends Disposable {
 			const timeout = setTimeout(() => finish(undefined), 5000);
 			let resolved = false;
 			const finish = (result: string | undefined) => {
-				if (resolved) { return; }
+				if (resolved) {
+					return;
+				}
 				resolved = true;
 				clearTimeout(timeout);
 				video.pause();
@@ -882,20 +987,24 @@ export class IssueReporterController extends Disposable {
 			mainWindow.document.body.appendChild(video);
 			video.src = browserUri.toString(true);
 
-			video.addEventListener('loadeddata', () => {
-				video.pause();
-				const duration = Number.isFinite(video.duration) ? video.duration : 0;
-				if (duration > 0.5) {
-					video.addEventListener('seeked', () => captureFrame(), { once: true });
-					try {
-						video.currentTime = Math.min(0.5, duration / 2);
-					} catch {
-						captureFrame();
+			video.addEventListener(
+				'loadeddata',
+				() => {
+					video.pause();
+					const duration = Number.isFinite(video.duration) ? video.duration : 0;
+					if (duration > 0.5) {
+						video.addEventListener('seeked', () => captureFrame(), { once: true });
+						try {
+							video.currentTime = Math.min(0.5, duration / 2);
+						} catch {
+							captureFrame();
+						}
+						return;
 					}
-					return;
-				}
-				captureFrame();
-			}, { once: true });
+					captureFrame();
+				},
+				{ once: true }
+			);
 			video.addEventListener('error', () => finish(undefined), { once: true });
 			video.load();
 		});
@@ -907,9 +1016,16 @@ export class IssueReporterController extends Disposable {
 	}
 }
 
-function importedFileCleanup(file: URI, fileService: IFileService, filesConfigurationService: IFilesConfigurationService, logService: ILogService): IDisposable {
+function importedFileCleanup(
+	file: URI,
+	fileService: IFileService,
+	filesConfigurationService: IFilesConfigurationService,
+	logService: ILogService
+): IDisposable {
 	return toDisposable(() => {
-		void filesConfigurationService.updateReadonly(file, 'reset').catch(error => logService.warn('[IssueReporterEditorPane] Failed to release attachment read-only state:', error));
+		void filesConfigurationService
+			.updateReadonly(file, 'reset')
+			.catch(error => logService.warn('[IssueReporterEditorPane] Failed to release attachment read-only state:', error));
 		void deleteImportedFile(file, fileService, logService);
 	});
 }

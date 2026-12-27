@@ -38,7 +38,7 @@ export class EditArcTracker {
 
 	constructor(
 		private readonly _valueBeforeTrackedEdit: string,
-		trackedEdit: IArcTextEdit,
+		trackedEdit: IArcTextEdit
 	) {
 		this._trackedEdit = normalizeReplacements(removeCommonText(trackedEdit.replacements, _valueBeforeTrackedEdit, true));
 		this._updatedTrackedEdit = this._trackedEdit;
@@ -53,10 +53,12 @@ export class EditArcTracker {
 	}
 
 	handleEdits(edit: IArcTextEdit): void {
-		const untrackedEdit = normalizeReplacements(edit.replacements.map(replacement => ({
-			...replacement,
-			isTracked: false,
-		})));
+		const untrackedEdit = normalizeReplacements(
+			edit.replacements.map(replacement => ({
+				...replacement,
+				isTracked: false
+			}))
+		);
 		this._updatedTrackedEdit = compose(this._updatedTrackedEdit, untrackedEdit);
 	}
 
@@ -80,7 +82,7 @@ export class EditArcTracker {
 	getValues(): IEditArcValues {
 		return {
 			arc: this.getAcceptedRestrainedCharactersCount(),
-			...this.getLineCountInfo(),
+			...this.getLineCountInfo()
 		};
 	}
 }
@@ -89,16 +91,12 @@ function removeCommonText(replacements: readonly IArcTextReplacement[], original
 	return replacements.map(replacement => {
 		const oldText = originalText.substring(replacement.start, replacement.endExclusive);
 		const prefixLength = commonPrefixLength(oldText, replacement.text);
-		const suffixLength = Math.min(
-			oldText.length - prefixLength,
-			replacement.text.length - prefixLength,
-			commonSuffixLength(oldText, replacement.text)
-		);
+		const suffixLength = Math.min(oldText.length - prefixLength, replacement.text.length - prefixLength, commonSuffixLength(oldText, replacement.text));
 		return {
 			start: replacement.start + prefixLength,
 			endExclusive: replacement.endExclusive - suffixLength,
 			text: replacement.text.substring(prefixLength, replacement.text.length - suffixLength),
-			isTracked,
+			isTracked
 		};
 	});
 }
@@ -122,7 +120,7 @@ function normalizeReplacements(replacements: readonly ITrackedReplacement[]): IT
 				start: previous.start,
 				endExclusive: replacement.endExclusive,
 				text: previous.text + replacement.text,
-				isTracked: previous.isTracked,
+				isTracked: previous.isTracked
 			};
 			continue;
 		}
@@ -203,13 +201,7 @@ function compose(first: readonly ITrackedReplacement[], second: readonly ITracke
 			firstToSecondOffset -= suffix.text.length - (suffix.endExclusive - suffix.start);
 		}
 
-		result.push(sliceReplacement(
-			secondReplacement,
-			replaceStart,
-			secondReplacement.endExclusive - firstToSecondOffset,
-			0,
-			secondReplacement.text.length
-		));
+		result.push(sliceReplacement(secondReplacement, replaceStart, secondReplacement.endExclusive - firstToSecondOffset, 0, secondReplacement.text.length));
 	}
 
 	result.push(...firstQueue);
@@ -220,7 +212,7 @@ function deltaReplacement(replacement: ITrackedReplacement, offset: number): ITr
 	return {
 		...replacement,
 		start: replacement.start + offset,
-		endExclusive: replacement.endExclusive + offset,
+		endExclusive: replacement.endExclusive + offset
 	};
 }
 
@@ -229,13 +221,13 @@ function sliceReplacement(
 	start: number,
 	endExclusive: number,
 	textStart: number,
-	textEndExclusive: number,
+	textEndExclusive: number
 ): ITrackedReplacement {
 	return {
 		start,
 		endExclusive,
 		text: replacement.text.substring(textStart, textEndExclusive),
-		isTracked: replacement.isTracked,
+		isTracked: replacement.isTracked
 	};
 }
 
@@ -263,7 +255,7 @@ function getLineCountInfo(replacements: readonly ITrackedReplacement[], initialT
 		end: lineOffsets.getPosition(replacement.endExclusive),
 		startOffset: replacement.start,
 		endOffset: replacement.endExclusive,
-		text: replacement.text,
+		text: replacement.text
 	}));
 
 	let deletedLineCounts = 0;
@@ -294,7 +286,12 @@ function getLineCountInfo(replacements: readonly ITrackedReplacement[], initialT
 			startLineNumber++;
 			newLines.shift();
 		}
-		if (newLines.length > 0 && startLineNumber < endLineNumberExclusive && endsAtLineStart && newLines[newLines.length - 1].length === lastLineSuffix.length) {
+		if (
+			newLines.length > 0 &&
+			startLineNumber < endLineNumberExclusive &&
+			endsAtLineStart &&
+			newLines[newLines.length - 1].length === lastLineSuffix.length
+		) {
 			endLineNumberExclusive--;
 			newLines.pop();
 		}
@@ -319,7 +316,7 @@ function joinTextReplacements(replacements: readonly ITextReplacement[], initial
 		end: last.end,
 		startOffset: first.startOffset,
 		endOffset: last.endOffset,
-		text,
+		text
 	};
 }
 

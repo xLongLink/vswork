@@ -5,7 +5,15 @@
 
 import assert from 'assert';
 import { emptyMatches, IMatch } from '../../common/filters.js';
-import { escapeIcons, getCodiconAriaLabel, IParsedLabelWithIcons, markdownEscapeEscapedIcons, matchesFuzzyIconAware, parseLabelWithIcons, stripIcons } from '../../common/iconLabels.js';
+import {
+	escapeIcons,
+	getCodiconAriaLabel,
+	IParsedLabelWithIcons,
+	markdownEscapeEscapedIcons,
+	matchesFuzzyIconAware,
+	parseLabelWithIcons,
+	stripIcons
+} from '../../common/iconLabels.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from './utils.js';
 
 interface IIconFilter {
@@ -40,7 +48,7 @@ suite('Icon Labels', () => {
 			['$(rocket) asdf', 'rocket  asdf'],
 			['$(rocket)$(rocket)$(rocket)asdf', 'rocket  rocket  rocket asdf'],
 			['$(rocket) asdf $(rocket)', 'rocket  asdf  rocket'],
-			['$(rocket)asdf$(rocket)', 'rocket asdf rocket'],
+			['$(rocket)asdf$(rocket)', 'rocket asdf rocket']
 		]);
 
 		for (const [input, expected] of testCases) {
@@ -49,7 +57,6 @@ suite('Icon Labels', () => {
 	});
 
 	test('matchesFuzzyIconAware', () => {
-
 		// Camel Case
 
 		filterOk(matchesFuzzyIconAware, 'ccr', parseLabelWithIcons('$(codicon)CamelCaseRocks$(codicon)'), [
@@ -67,34 +74,24 @@ suite('Icon Labels', () => {
 		filterOk(matchesFuzzyIconAware, 'iut', parseLabelWithIcons('$(codicon) Indent $(octico) Using $(octic) Tpaces'), [
 			{ start: 11, end: 12 },
 			{ start: 28, end: 29 },
-			{ start: 43, end: 44 },
+			{ start: 43, end: 44 }
 		]);
 
 		// Prefix
 
-		filterOk(matchesFuzzyIconAware, 'using', parseLabelWithIcons('$(codicon) Indent Using Spaces'), [
-			{ start: 18, end: 23 },
-		]);
+		filterOk(matchesFuzzyIconAware, 'using', parseLabelWithIcons('$(codicon) Indent Using Spaces'), [{ start: 18, end: 23 }]);
 
 		// Broken Codicon
 
-		filterOk(matchesFuzzyIconAware, 'codicon', parseLabelWithIcons('This $(codicon Indent Using Spaces'), [
-			{ start: 7, end: 14 },
-		]);
+		filterOk(matchesFuzzyIconAware, 'codicon', parseLabelWithIcons('This $(codicon Indent Using Spaces'), [{ start: 7, end: 14 }]);
 
-		filterOk(matchesFuzzyIconAware, 'indent', parseLabelWithIcons('This $codicon Indent Using Spaces'), [
-			{ start: 14, end: 20 },
-		]);
+		filterOk(matchesFuzzyIconAware, 'indent', parseLabelWithIcons('This $codicon Indent Using Spaces'), [{ start: 14, end: 20 }]);
 
 		// Testing #59343
-		filterOk(matchesFuzzyIconAware, 'unt', parseLabelWithIcons('$(primitive-dot) $(file-text) Untitled-1'), [
-			{ start: 30, end: 33 },
-		]);
+		filterOk(matchesFuzzyIconAware, 'unt', parseLabelWithIcons('$(primitive-dot) $(file-text) Untitled-1'), [{ start: 30, end: 33 }]);
 
 		// Testing #136172
-		filterOk(matchesFuzzyIconAware, 's', parseLabelWithIcons('$(loading~spin) start'), [
-			{ start: 16, end: 17 },
-		]);
+		filterOk(matchesFuzzyIconAware, 's', parseLabelWithIcons('$(loading~spin) start'), [{ start: 16, end: 17 }]);
 	});
 
 	test('stripIcons', () => {
@@ -103,7 +100,6 @@ suite('Icon Labels', () => {
 		assert.strictEqual(stripIcons('$(Hello) World'), ' World');
 		assert.strictEqual(stripIcons('$(Hello) W$(oi)rld'), ' Wrld');
 	});
-
 
 	test('escapeIcons', () => {
 		assert.strictEqual(escapeIcons('Hello World'), 'Hello World');

@@ -13,11 +13,10 @@ import { IKeyboardMapper } from '../../../../platform/keyboardLayout/common/keyb
  * A keyboard mapper to be used when reading the keymap from the OS fails.
  */
 export class FallbackKeyboardMapper implements IKeyboardMapper {
-
 	constructor(
 		private readonly _mapAltGrToCtrlAlt: boolean,
-		private readonly _OS: OperatingSystem,
-	) { }
+		private readonly _OS: OperatingSystem
+	) {}
 
 	public dumpDebugInfo(): string {
 		return 'FallbackKeyboardMapper dispatching on keyCode';
@@ -26,13 +25,7 @@ export class FallbackKeyboardMapper implements IKeyboardMapper {
 	public resolveKeyboardEvent(keyboardEvent: IKeyboardEvent): ResolvedKeybinding {
 		const ctrlKey = keyboardEvent.ctrlKey || (this._mapAltGrToCtrlAlt && keyboardEvent.altGraphKey);
 		const altKey = keyboardEvent.altKey || (this._mapAltGrToCtrlAlt && keyboardEvent.altGraphKey);
-		const chord = new KeyCodeChord(
-			ctrlKey,
-			keyboardEvent.shiftKey,
-			altKey,
-			keyboardEvent.metaKey,
-			keyboardEvent.keyCode
-		);
+		const chord = new KeyCodeChord(ctrlKey, keyboardEvent.shiftKey, altKey, keyboardEvent.metaKey, keyboardEvent.keyCode);
 		const result = this.resolveKeybinding(new Keybinding([chord]));
 		return result[0];
 	}

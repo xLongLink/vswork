@@ -26,7 +26,19 @@ import { asCssVariable } from '../../../../../../platform/theme/common/colorUtil
 import { contentRefUrl } from '../../../common/widget/annotations.js';
 import { getFullyQualifiedId, IChatAgentCommand, IChatAgentData, IChatAgentNameService, IChatAgentService } from '../../../common/participants/chatAgents.js';
 import { chatSlashCommandBackground, chatSlashCommandForeground } from '../../../common/widget/chatColors.js';
-import { chatAgentLeader, ChatRequestAgentPart, ChatRequestAgentSubcommandPart, ChatRequestDynamicVariablePart, ChatRequestSlashCommandPart, ChatRequestSlashPromptPart, ChatRequestTextPart, ChatRequestToolPart, chatSubcommandLeader, IParsedChatRequest, IParsedChatRequestPart } from '../../../common/requestParser/chatParserTypes.js';
+import {
+	chatAgentLeader,
+	ChatRequestAgentPart,
+	ChatRequestAgentSubcommandPart,
+	ChatRequestDynamicVariablePart,
+	ChatRequestSlashCommandPart,
+	ChatRequestSlashPromptPart,
+	ChatRequestTextPart,
+	ChatRequestToolPart,
+	chatSubcommandLeader,
+	IParsedChatRequest,
+	IParsedChatRequestPart
+} from '../../../common/requestParser/chatParserTypes.js';
 import { IChatMarkdownContent, IChatService } from '../../../common/chatService/chatService.js';
 import { ChatConfiguration } from '../../../common/constants.js';
 import { ILanguageModelToolsService } from '../../../common/tools/languageModelToolsService.js';
@@ -111,7 +123,7 @@ export class ChatMarkdownDecorationsRenderer extends Disposable {
 		@IChatMarkdownAnchorService private readonly chatMarkdownAnchorService: IChatMarkdownAnchorService,
 		@ILinkPresentationService linkPresentationService: ILinkPresentationService,
 		@IConfigurationService private readonly configurationService: IConfigurationService,
-		@ISessionSummaryHoverService sessionSummaryHoverService: ISessionSummaryHoverService,
+		@ISessionSummaryHoverService sessionSummaryHoverService: ISessionSummaryHoverService
 	) {
 		super();
 		this.richLinkDecorator = new Lazy(() => this._register(new ChatRichLinkDecorator(linkPresentationService, hoverService, sessionSummaryHoverService)));
@@ -140,7 +152,11 @@ export class ChatMarkdownDecorationsRenderer extends Disposable {
 
 	private genericDecorationToMarkdown(part: IParsedChatRequestPart, inlineAttachment: number | undefined, markdown: MarkdownString): string {
 		const text = escapeMarkdownSyntaxTokens(escape(part.text));
-		if (part instanceof ChatRequestDynamicVariablePart && getAgentHostCompletionReferenceKindFromValue(part.data) === AgentHostCompletionReferenceKind.Skill && !isUUID(part.id)) {
+		if (
+			part instanceof ChatRequestDynamicVariablePart &&
+			getAgentHostCompletionReferenceKindFromValue(part.data) === AgentHostCompletionReferenceKind.Skill &&
+			!isUUID(part.id)
+		) {
 			const uri = URI.parse(part.id, true);
 			const query = `vscodeLinkType=skill${uri.query ? `&${uri.query}` : ''}`;
 			const href = `${contentRefUrl}/skill-${encodeURIComponent(uri.toString()).replace(/\(/g, '%28').replace(/\)/g, '%29')}`;
@@ -148,15 +164,18 @@ export class ChatMarkdownDecorationsRenderer extends Disposable {
 			(markdown.uris ??= {})[href] = uri.with({ query });
 			return `[${text}](${href})`;
 		}
-		const uri = part instanceof ChatRequestDynamicVariablePart && part.data instanceof URI ?
-			part.data :
-			undefined;
-		const title = uri ? this.labelService.getUriLabel(uri, { relative: true }) :
-			part instanceof ChatRequestSlashCommandPart ? part.slashCommand.detail :
-				part instanceof ChatRequestAgentSubcommandPart ? part.command.description :
-					part instanceof ChatRequestSlashPromptPart ? part.name :
-						part instanceof ChatRequestToolPart ? (this.toolsService.getTool(part.toolId)?.userDescription) :
-							'';
+		const uri = part instanceof ChatRequestDynamicVariablePart && part.data instanceof URI ? part.data : undefined;
+		const title = uri
+			? this.labelService.getUriLabel(uri, { relative: true })
+			: part instanceof ChatRequestSlashCommandPart
+				? part.slashCommand.detail
+				: part instanceof ChatRequestAgentSubcommandPart
+					? part.command.description
+					: part instanceof ChatRequestSlashPromptPart
+						? part.name
+						: part instanceof ChatRequestToolPart
+							? this.toolsService.getTool(part.toolId)?.userDescription
+							: '';
 
 		const args: IDecorationWidgetArgs = inlineAttachment === undefined ? { title } : { title, inlineAttachment };
 		const encodedArgs = encodeURIComponent(JSON.stringify(args)).replace(/\(/g, '%28').replace(/\)/g, '%29');
@@ -171,14 +190,24 @@ export class ChatMarkdownDecorationsRenderer extends Disposable {
 		const store = new DisposableStore();
 		const fileWidgetOptions = { linkTypes: ['markdown-preview'] };
 		const skillWidgetOptions = { linkTypes: ['skill'] };
-		const skillLinks = new Set(Object.entries(content.content.uris ?? {})
-			.filter(([key]) => key.startsWith(`${contentRefUrl}/skill-`))
-			.map(([, uri]) => URI.revive(uri).toString()));
+		const skillLinks = new Set(
+			Object.entries(content.content.uris ?? {})
+				.filter(([key]) => key.startsWith(`${contentRefUrl}/skill-`))
+				.map(([, uri]) => URI.revive(uri).toString())
+		);
 		const richLinksEnabled = this.configurationService.getValue<boolean>(ChatConfiguration.RichLinks);
 		// eslint-disable-next-line eslint-js/no-restricted-syntax
 		element.querySelectorAll('a').forEach(a => {
 			const href = a.getAttribute('data-href');
-			if (renderFileAnchor(a, this.instantiationService, this.chatMarkdownAnchorService, store, href && skillLinks.has(href) ? skillWidgetOptions : fileWidgetOptions)) {
+			if (
+				renderFileAnchor(
+					a,
+					this.instantiationService,
+					this.chatMarkdownAnchorService,
+					store,
+					href && skillLinks.has(href) ? skillWidgetOptions : fileWidgetOptions
+				)
+			) {
 				return;
 			}
 			if (href) {
@@ -208,7 +237,7 @@ export class ChatMarkdownDecorationsRenderer extends Disposable {
 					let args: IDecorationWidgetArgs | undefined;
 					try {
 						args = JSON.parse(decodeURIComponent(href.slice(decorationRefUrl.length + 1)));
-					} catch (e) { }
+					} catch (e) {}
 
 					const pill = typeof args?.inlineAttachment === 'number' ? renderInlineAttachment?.(args.inlineAttachment, store) : undefined;
 					a.replaceWith(pill ?? this.renderResourceWidget(a.textContent!, args, store));
@@ -230,64 +259,78 @@ export class ChatMarkdownDecorationsRenderer extends Disposable {
 		let container: HTMLElement;
 		if (args.isClickable) {
 			container = dom.$('span.chat-agent-widget');
-			const button = store.add(new Button(container, {
-				buttonBackground: asCssVariable(chatSlashCommandBackground),
-				buttonForeground: asCssVariable(chatSlashCommandForeground),
-				buttonHoverBackground: undefined
-			}));
+			const button = store.add(
+				new Button(container, {
+					buttonBackground: asCssVariable(chatSlashCommandBackground),
+					buttonForeground: asCssVariable(chatSlashCommandForeground),
+					buttonHoverBackground: undefined
+				})
+			);
 			button.label = nameWithLeader;
-			store.add(button.onDidClick(() => {
-				const agent = this.chatAgentService.getAgent(args.agentId);
-				const widget = this.chatWidgetService.getWidgetBySessionResource(args.sessionResource) || this.chatWidgetService.lastFocusedWidget;
-				if (!widget || !agent) {
-					return;
-				}
+			store.add(
+				button.onDidClick(() => {
+					const agent = this.chatAgentService.getAgent(args.agentId);
+					const widget = this.chatWidgetService.getWidgetBySessionResource(args.sessionResource) || this.chatWidgetService.lastFocusedWidget;
+					if (!widget || !agent) {
+						return;
+					}
 
-				this.chatService.sendRequest(widget.viewModel!.sessionResource, agent.metadata.sampleRequest ?? '',
-					{
+					this.chatService.sendRequest(widget.viewModel!.sessionResource, agent.metadata.sampleRequest ?? '', {
 						location: widget.location,
 						agentId: agent.id,
 						...widget.getSelectedModelRequestOptions(),
 						modeInfo: widget.input.currentModeInfo
 					});
-			}));
+				})
+			);
 		} else {
 			container = this.renderResourceWidget(nameWithLeader, undefined, store);
 		}
 
 		const agent = this.chatAgentService.getAgent(args.agentId);
 		const hover: Lazy<ChatAgentHover> = new Lazy(() => store.add(this.instantiationService.createInstance(ChatAgentHover)));
-		store.add(this.hoverService.setupManagedHover(getDefaultHoverDelegate('element'), container, () => {
-			hover.value.setAgent(args.agentId);
-			return hover.value.domNode;
-		}, agent && getChatAgentHoverOptions(() => agent, this.commandService)));
+		store.add(
+			this.hoverService.setupManagedHover(
+				getDefaultHoverDelegate('element'),
+				container,
+				() => {
+					hover.value.setAgent(args.agentId);
+					return hover.value.domNode;
+				},
+				agent && getChatAgentHoverOptions(() => agent, this.commandService)
+			)
+		);
 		return container;
 	}
 
 	private renderSlashCommandWidget(name: string, args: ISlashCommandWidgetArgs, store: DisposableStore): HTMLElement {
 		const container = dom.$('span.chat-agent-widget.chat-command-widget');
 		const agent = this.chatAgentService.getAgent(args.agentId);
-		const button = store.add(new Button(container, {
-			buttonBackground: asCssVariable(chatSlashCommandBackground),
-			buttonForeground: asCssVariable(chatSlashCommandForeground),
-			buttonHoverBackground: undefined
-		}));
+		const button = store.add(
+			new Button(container, {
+				buttonBackground: asCssVariable(chatSlashCommandBackground),
+				buttonForeground: asCssVariable(chatSlashCommandForeground),
+				buttonHoverBackground: undefined
+			})
+		);
 		button.label = name;
-		store.add(button.onDidClick(() => {
-			const widget = this.chatWidgetService.getWidgetBySessionResource(args.sessionResource) || this.chatWidgetService.lastFocusedWidget;
-			if (!widget || !agent) {
-				return;
-			}
+		store.add(
+			button.onDidClick(() => {
+				const widget = this.chatWidgetService.getWidgetBySessionResource(args.sessionResource) || this.chatWidgetService.lastFocusedWidget;
+				if (!widget || !agent) {
+					return;
+				}
 
-			const command = agent.slashCommands.find(c => c.name === args.command);
-			this.chatService.sendRequest(widget.viewModel!.sessionResource, command?.sampleRequest ?? '', {
-				location: widget.location,
-				agentId: agent.id,
-				slashCommand: args.command,
-				...widget.getSelectedModelRequestOptions(),
-				modeInfo: widget.input.currentModeInfo
-			});
-		}));
+				const command = agent.slashCommands.find(c => c.name === args.command);
+				this.chatService.sendRequest(widget.viewModel!.sessionResource, command?.sampleRequest ?? '', {
+					location: widget.location,
+					agentId: agent.id,
+					slashCommand: args.command,
+					...widget.getSelectedModelRequestOptions(),
+					modeInfo: widget.input.currentModeInfo
+				});
+			})
+		);
 
 		return container;
 	}

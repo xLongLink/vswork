@@ -72,14 +72,20 @@ class Renderer implements ICompressibleTreeRenderer<ExplorerItem, FuzzyScore, HT
 class IdentityProvider implements IIdentityProvider<ExplorerItem> {
 	getId(element: ExplorerItem) {
 		return {
-			toString: () => { return element.name; }
+			toString: () => {
+				return element.name;
+			}
 		};
 	}
 }
 
 class VirtualDelegate implements IListVirtualDelegate<ExplorerItem> {
-	getHeight() { return 20; }
-	getTemplateId(element: ExplorerItem): string { return 'default'; }
+	getHeight() {
+		return 20;
+	}
+	getTemplateId(element: ExplorerItem): string {
+		return 'default';
+	}
 }
 
 class DataSource implements IAsyncDataSource<ExplorerItem, ExplorerItem> {
@@ -92,7 +98,6 @@ class DataSource implements IAsyncDataSource<ExplorerItem, ExplorerItem> {
 	getParent(element: ExplorerItem): ExplorerItem {
 		return element.parent!;
 	}
-
 }
 
 class AccessibilityProvider implements IListAccessibilityProvider<ExplorerItem> {
@@ -114,16 +119,20 @@ class KeyboardNavigationLabelProvider implements IKeyboardNavigationLabelProvide
 }
 
 class CompressionDelegate implements ITreeCompressionDelegate<ExplorerItem> {
-	constructor(private dataSource: DataSource) { }
+	constructor(private dataSource: DataSource) {}
 	isIncompressible(element: ExplorerItem): boolean {
 		return !this.dataSource.hasChildren(element);
 	}
 }
 
 class TestFilesFilter implements ITreeFilter<ExplorerItem> {
-	filter(): TreeFilterResult<void> { return true; }
-	isIgnored(): boolean { return false; }
-	dispose() { }
+	filter(): TreeFilterResult<void> {
+		return true;
+	}
+	isIgnored(): boolean {
+		return false;
+	}
+	dispose() {}
 }
 
 suite('Find Provider - ExplorerView', () => {
@@ -140,9 +149,7 @@ suite('Find Provider - ExplorerView', () => {
 
 	let instantiationService: TestInstantiationService;
 
-	const searchMappings = new Map<string, URI[]>([
-		['bb', [URI.file('/root/b/bb/bbb.txt'), URI.file('/root/a/ab/abb.txt'), URI.file('/root/b/bb/bba.txt')]],
-	]);
+	const searchMappings = new Map<string, URI[]>([['bb', [URI.file('/root/b/bb/bbb.txt'), URI.file('/root/a/ab/abb.txt'), URI.file('/root/b/bb/bba.txt')]]]);
 
 	setup(() => {
 		root = createStat.call(this, '/root', true);
@@ -174,15 +181,11 @@ suite('Find Provider - ExplorerView', () => {
 			refresh: () => Promise.resolve(),
 			findClosest: (resource: URI) => {
 				return find(root, basename(resource)) ?? null;
-			},
+			}
 		});
 		instantiationService.stub(ISearchService, {
 			fileSearch(query: IFileQuery, token?: CancellationToken): Promise<ISearchComplete> {
-				const filePattern = query.filePattern?.replace(/\//g, '')
-					.replace(/\*/g, '')
-					.replace(/\[/g, '')
-					.replace(/\]/g, '')
-					.replace(/[A-Z]/g, '') ?? '';
+				const filePattern = query.filePattern?.replace(/\//g, '').replace(/\*/g, '').replace(/\[/g, '').replace(/\]/g, '').replace(/[A-Z]/g, '') ?? '';
 				const fileMatches: IFileMatch[] = (searchMappings.get(filePattern) ?? []).map(u => ({ resource: u }));
 				return Promise.resolve({ results: fileMatches, messages: [] });
 			},
@@ -204,8 +207,23 @@ suite('Find Provider - ExplorerView', () => {
 		const accessibilityProvider = new AccessibilityProvider();
 		const filter = instantiationService.createInstance(TestFilesFilter) as unknown as FilesFilter;
 
-		const options: IWorkbenchCompressibleAsyncDataTreeOptions<ExplorerItem, FuzzyScore> = { identityProvider: new IdentityProvider(), keyboardNavigationLabelProvider, accessibilityProvider };
-		const tree = disposables.add(instantiationService.createInstance(WorkbenchCompressibleAsyncDataTree<ExplorerItem | ExplorerItem[], ExplorerItem, FuzzyScore>, 'test', container, new VirtualDelegate(), compressionDelegate, [new Renderer()], dataSource, options));
+		const options: IWorkbenchCompressibleAsyncDataTreeOptions<ExplorerItem, FuzzyScore> = {
+			identityProvider: new IdentityProvider(),
+			keyboardNavigationLabelProvider,
+			accessibilityProvider
+		};
+		const tree = disposables.add(
+			instantiationService.createInstance(
+				WorkbenchCompressibleAsyncDataTree<ExplorerItem | ExplorerItem[], ExplorerItem, FuzzyScore>,
+				'test',
+				container,
+				new VirtualDelegate(),
+				compressionDelegate,
+				[new Renderer()],
+				dataSource,
+				options
+			)
+		);
 		tree.layout(200);
 
 		await tree.setInput(root);

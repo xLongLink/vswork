@@ -5,7 +5,15 @@
 
 import { constObservable, IObservableWithChange } from '../../../../../../base/common/observable.js';
 import { URI } from '../../../../../../base/common/uri.js';
-import { ComponentFixtureContext, createEditorServices, createFixtureUserInteractionService, createTextModel, defineComponentFixture, defineThemedFixtureGroup, registerWorkbenchServices } from '../../fixtureUtils.js';
+import {
+	ComponentFixtureContext,
+	createEditorServices,
+	createFixtureUserInteractionService,
+	createTextModel,
+	defineComponentFixture,
+	defineThemedFixtureGroup,
+	registerWorkbenchServices
+} from '../../fixtureUtils.js';
 import { EditorExtensionsRegistry } from '../../../../../../editor/browser/editorExtensions.js';
 import { CodeEditorWidget, ICodeEditorWidgetOptions } from '../../../../../../editor/browser/widget/codeEditor/codeEditorWidget.js';
 import { observableCodeEditor } from '../../../../../../editor/browser/observableCodeEditor.js';
@@ -107,47 +115,51 @@ async function renderHintsToolbar(options: HintsToolbarOptions): Promise<void> {
 
 	const instantiationService = createEditorServices(disposableStore, {
 		colorTheme: theme,
-		additionalServices: (reg) => {
+		additionalServices: reg => {
 			registerWorkbenchServices(reg);
 			if (options.simulateHover) {
 				reg.defineInstance(IUserInteractionService, createFixtureUserInteractionService(options.overrideFocus, true));
 			}
-		},
+		}
 	});
 
-	const textModel = disposableStore.add(createTextModel(
-		instantiationService,
-		HINTS_CODE,
-		URI.parse('inmemory://hints-toolbar.ts'),
-		'typescript'
-	));
+	const textModel = disposableStore.add(createTextModel(instantiationService, HINTS_CODE, URI.parse('inmemory://hints-toolbar.ts'), 'typescript'));
 
 	// Register an inline completion provider (not an inline edit) so the result is ghost text
 	const languageFeaturesService = instantiationService.get(ILanguageFeaturesService);
-	disposableStore.add(languageFeaturesService.inlineCompletionsProvider.register({ pattern: '**' }, {
-		provideInlineCompletions: () => ({
-			items: [{
-				insertText: ' + "!";',
-				range: new Range(2, 28, 2, 28),
-			}],
-		}),
-		disposeInlineCompletions: () => { },
-	}));
+	disposableStore.add(
+		languageFeaturesService.inlineCompletionsProvider.register(
+			{ pattern: '**' },
+			{
+				provideInlineCompletions: () => ({
+					items: [
+						{
+							insertText: ' + "!";',
+							range: new Range(2, 28, 2, 28)
+						}
+					]
+				}),
+				disposeInlineCompletions: () => {}
+			}
+		)
+	);
 
-	const editor = disposableStore.add(instantiationService.createInstance(
-		CodeEditorWidget,
-		container,
-		{
-			automaticLayout: true,
-			minimap: { enabled: false },
-			lineNumbers: 'on',
-			scrollBeyondLastLine: false,
-			fontSize: 14,
-			cursorBlinking: 'solid',
-			inlineSuggest: { showToolbar: 'always' },
-		},
-		{ contributions: EditorExtensionsRegistry.getEditorContributions() } satisfies ICodeEditorWidgetOptions
-	));
+	const editor = disposableStore.add(
+		instantiationService.createInstance(
+			CodeEditorWidget,
+			container,
+			{
+				automaticLayout: true,
+				minimap: { enabled: false },
+				lineNumbers: 'on',
+				scrollBeyondLastLine: false,
+				fontSize: 14,
+				cursorBlinking: 'solid',
+				inlineSuggest: { showToolbar: 'always' }
+			},
+			{ contributions: EditorExtensionsRegistry.getEditorContributions() } satisfies ICodeEditorWidgetOptions
+		)
+	);
 
 	editor.setModel(textModel);
 	editor.setPosition({ lineNumber: 2, column: 28 });
@@ -166,38 +178,32 @@ function renderJumpToHint({ container, disposableStore, theme, focus }: Componen
 
 	const instantiationService = createEditorServices(disposableStore, { colorTheme: theme });
 
-	const textModel = disposableStore.add(createTextModel(
-		instantiationService,
-		SAMPLE_CODE,
-		URI.parse('inmemory://jump-to-hint.ts'),
-		'typescript'
-	));
+	const textModel = disposableStore.add(createTextModel(instantiationService, SAMPLE_CODE, URI.parse('inmemory://jump-to-hint.ts'), 'typescript'));
 
-	const editor = disposableStore.add(instantiationService.createInstance(
-		CodeEditorWidget,
-		container,
-		{
-			automaticLayout: true,
-			minimap: { enabled: false },
-			lineNumbers: 'on',
-			scrollBeyondLastLine: false,
-			fontSize: 14,
-			cursorBlinking: 'solid',
-		},
-		{ contributions: [] } satisfies ICodeEditorWidgetOptions
-	));
+	const editor = disposableStore.add(
+		instantiationService.createInstance(
+			CodeEditorWidget,
+			container,
+			{
+				automaticLayout: true,
+				minimap: { enabled: false },
+				lineNumbers: 'on',
+				scrollBeyondLastLine: false,
+				fontSize: 14,
+				cursorBlinking: 'solid'
+			},
+			{ contributions: [] } satisfies ICodeEditorWidgetOptions
+		)
+	);
 
 	editor.setModel(textModel);
 	editor.setPosition({ lineNumber: 1, column: 1 });
 	focus(editor);
 
 	const editorObs = observableCodeEditor(editor);
-	disposableStore.add(instantiationService.createInstance(
-		JumpToView,
-		editorObs,
-		{ style: 'label' },
-		constObservable({ jumpToPosition: new Position(6, 18) }),
-	));
+	disposableStore.add(
+		instantiationService.createInstance(JumpToView, editorObs, { style: 'label' }, constObservable({ jumpToPosition: new Position(6, 18) }))
+	);
 }
 
 function createLongDistanceEditor(options: {
@@ -218,59 +224,63 @@ function createLongDistanceEditor(options: {
 
 	const instantiationService = createEditorServices(disposableStore, { colorTheme: theme });
 
-	const textModel = disposableStore.add(createTextModel(
-		instantiationService,
-		options.code,
-		URI.parse('inmemory://long-distance.ts'),
-		'typescript'
-	));
+	const textModel = disposableStore.add(createTextModel(instantiationService, options.code, URI.parse('inmemory://long-distance.ts'), 'typescript'));
 
 	instantiationService.stubInstance(InlineCompletionsSource, {
-		cancelUpdate: () => { },
-		clear: () => { },
+		cancelUpdate: () => {},
+		clear: () => {},
 		clearOperationOnTextModelChange: constObservable(undefined) as IObservableWithChange<undefined, void>,
-		clearSuggestWidgetInlineCompletions: () => { },
-		dispose: () => { },
+		clearSuggestWidgetInlineCompletions: () => {},
+		dispose: () => {},
 		fetch: async () => true,
-		inlineCompletions: constObservable(disposableStore.add(new InlineCompletionsState([
-			InlineEditItem.createForTest(
-				TextModelValueReference.snapshot(textModel),
-				new Range(
-					options.editRange.startLineNumber,
-					options.editRange.startColumn,
-					options.editRange.endLineNumber,
-					options.editRange.endColumn
-				),
-				options.newText
+		inlineCompletions: constObservable(
+			disposableStore.add(
+				new InlineCompletionsState(
+					[
+						InlineEditItem.createForTest(
+							TextModelValueReference.snapshot(textModel),
+							new Range(
+								options.editRange.startLineNumber,
+								options.editRange.startColumn,
+								options.editRange.endLineNumber,
+								options.editRange.endColumn
+							),
+							options.newText
+						)
+					],
+					undefined
+				)
 			)
-		], undefined))),
+		),
 		loading: constObservable(false),
-		seedInlineCompletionsWithSuggestWidget: () => { },
-		seedWithCompletion: () => { },
-		suggestWidgetInlineCompletions: constObservable(disposableStore.add(InlineCompletionsState.createEmpty())),
+		seedInlineCompletionsWithSuggestWidget: () => {},
+		seedWithCompletion: () => {},
+		suggestWidgetInlineCompletions: constObservable(disposableStore.add(InlineCompletionsState.createEmpty()))
 	});
 
 	const editorWidgetOptions: ICodeEditorWidgetOptions = {
 		contributions: EditorExtensionsRegistry.getEditorContributions()
 	};
 
-	const editor = disposableStore.add(instantiationService.createInstance(
-		CodeEditorWidget,
-		container,
-		{
-			automaticLayout: true,
-			minimap: { enabled: false },
-			lineNumbers: 'on',
-			scrollBeyondLastLine: false,
-			fontSize: 14,
-			cursorBlinking: 'solid',
-			inlineSuggest: {
-				edits: { showLongDistanceHint: true },
+	const editor = disposableStore.add(
+		instantiationService.createInstance(
+			CodeEditorWidget,
+			container,
+			{
+				automaticLayout: true,
+				minimap: { enabled: false },
+				lineNumbers: 'on',
+				scrollBeyondLastLine: false,
+				fontSize: 14,
+				cursorBlinking: 'solid',
+				inlineSuggest: {
+					edits: { showLongDistanceHint: true }
+				},
+				...options.editorOptions
 			},
-			...options.editorOptions,
-		},
-		editorWidgetOptions
-	));
+			editorWidgetOptions
+		)
+	);
 
 	editor.setModel(textModel);
 	editor.setPosition({ lineNumber: options.cursorLine, column: 1 });
@@ -288,62 +298,75 @@ function renderNextFileEdit({ container, disposableStore, theme, focus }: Compon
 	const instantiationService = createEditorServices(disposableStore, { colorTheme: theme });
 
 	// The editor shows this file
-	const editorModel = disposableStore.add(createTextModel(
-		instantiationService,
-		`import { Config } from './config';
+	const editorModel = disposableStore.add(
+		createTextModel(
+			instantiationService,
+			`import { Config } from './config';
 
 export function createApp(config: Config) {
 	const app = express();
 	app.listen(config.port);
 }`,
-		URI.parse('inmemory://app.ts'),
-		'typescript'
-	));
+			URI.parse('inmemory://app.ts'),
+			'typescript'
+		)
+	);
 
 	// The suggestion targets a different file
-	const targetModel = disposableStore.add(createTextModel(
-		instantiationService,
-		`export interface Config {
+	const targetModel = disposableStore.add(
+		createTextModel(
+			instantiationService,
+			`export interface Config {
 	port: number;
 	host: string;
 }`,
-		URI.parse('inmemory://config.ts'),
-		'typescript'
-	));
+			URI.parse('inmemory://config.ts'),
+			'typescript'
+		)
+	);
 
 	instantiationService.stubInstance(InlineCompletionsSource, {
-		cancelUpdate: () => { },
-		clear: () => { },
+		cancelUpdate: () => {},
+		clear: () => {},
 		clearOperationOnTextModelChange: constObservable(undefined) as IObservableWithChange<undefined, void>,
-		clearSuggestWidgetInlineCompletions: () => { },
-		dispose: () => { },
+		clearSuggestWidgetInlineCompletions: () => {},
+		dispose: () => {},
 		fetch: async () => true,
-		inlineCompletions: constObservable(disposableStore.add(new InlineCompletionsState([
-			InlineEditItem.createForTest(
-				TextModelValueReference.snapshot(targetModel),
-				new Range(1, 1, 3, 100),
-				`export interface Config {\n\tport: number;\n\thost: string;\n\tdebug: boolean;\n}`
+		inlineCompletions: constObservable(
+			disposableStore.add(
+				new InlineCompletionsState(
+					[
+						InlineEditItem.createForTest(
+							TextModelValueReference.snapshot(targetModel),
+							new Range(1, 1, 3, 100),
+							`export interface Config {\n\tport: number;\n\thost: string;\n\tdebug: boolean;\n}`
+						)
+					],
+					undefined
+				)
 			)
-		], undefined))),
+		),
 		loading: constObservable(false),
-		seedInlineCompletionsWithSuggestWidget: () => { },
-		seedWithCompletion: () => { },
-		suggestWidgetInlineCompletions: constObservable(disposableStore.add(InlineCompletionsState.createEmpty())),
+		seedInlineCompletionsWithSuggestWidget: () => {},
+		seedWithCompletion: () => {},
+		suggestWidgetInlineCompletions: constObservable(disposableStore.add(InlineCompletionsState.createEmpty()))
 	});
 
-	const editor = disposableStore.add(instantiationService.createInstance(
-		CodeEditorWidget,
-		container,
-		{
-			automaticLayout: true,
-			minimap: { enabled: false },
-			lineNumbers: 'on',
-			scrollBeyondLastLine: false,
-			fontSize: 14,
-			cursorBlinking: 'solid',
-		},
-		{ contributions: EditorExtensionsRegistry.getEditorContributions() } satisfies ICodeEditorWidgetOptions
-	));
+	const editor = disposableStore.add(
+		instantiationService.createInstance(
+			CodeEditorWidget,
+			container,
+			{
+				automaticLayout: true,
+				minimap: { enabled: false },
+				lineNumbers: 'on',
+				scrollBeyondLastLine: false,
+				fontSize: 14,
+				cursorBlinking: 'solid'
+			},
+			{ contributions: EditorExtensionsRegistry.getEditorContributions() } satisfies ICodeEditorWidgetOptions
+		)
+	);
 
 	editor.setModel(editorModel);
 	editor.setPosition({ lineNumber: 3, column: 1 });
@@ -359,43 +382,25 @@ function renderGutterMenu({ container, disposableStore, theme, focus }: Componen
 
 	const instantiationService = createEditorServices(disposableStore, {
 		colorTheme: theme,
-		additionalServices: (reg) => {
+		additionalServices: reg => {
 			registerWorkbenchServices(reg);
-		},
+		}
 	});
 
-	const textModel = disposableStore.add(createTextModel(
-		instantiationService,
-		'const x = 1;',
-		URI.parse('inmemory://gutter-menu.ts'),
-		'typescript'
-	));
+	const textModel = disposableStore.add(createTextModel(instantiationService, 'const x = 1;', URI.parse('inmemory://gutter-menu.ts'), 'typescript'));
 
-	const editor = disposableStore.add(instantiationService.createInstance(
-		CodeEditorWidget,
-		document.createElement('div'),
-		{ minimap: { enabled: false } },
-		{ contributions: [] } satisfies ICodeEditorWidgetOptions
-	));
+	const editor = disposableStore.add(
+		instantiationService.createInstance(CodeEditorWidget, document.createElement('div'), { minimap: { enabled: false } }, {
+			contributions: []
+		} satisfies ICodeEditorWidgetOptions)
+	);
 	editor.setModel(textModel);
 
 	const editorObs = observableCodeEditor(editor);
-	const menuData = new InlineSuggestionGutterMenuData(
-		undefined,
-		'Copilot',
-		[],
-		undefined,
-		undefined,
-		undefined,
-	);
+	const menuData = new InlineSuggestionGutterMenuData(undefined, 'Copilot', [], undefined, undefined, undefined);
 
 	const content = disposableStore.add(
-		instantiationService.createInstance(
-			GutterIndicatorMenuContent,
-			editorObs,
-			menuData,
-			() => { },
-		).toDisposableLiveElement()
+		instantiationService.createInstance(GutterIndicatorMenuContent, editorObs, menuData, () => {}).toDisposableLiveElement()
 	);
 
 	container.style.background = 'var(--vscode-editorHoverWidget-background)';
@@ -405,27 +410,30 @@ function renderGutterMenu({ container, disposableStore, theme, focus }: Componen
 	container.appendChild(content.element);
 }
 
-export default defineThemedFixtureGroup({ path: 'editor/inlineCompletions/' }, {
-	HintsToolbar: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		render: (context) => renderHintsToolbar(context),
-	}),
-	HintsToolbarHovered: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		render: (context) => renderHintsToolbar({ ...context, simulateHover: true }),
-	}),
-	JumpToHint: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		render: renderJumpToHint,
-	}),
-	LongDistanceHint: defineComponentFixture({
-		labels: { kind: 'screenshot', flaky: true },
-		render: (context) => createLongDistanceEditor({
-			...context,
-			code: LONG_DISTANCE_CODE,
-			cursorLine: 1,
-			editRange: { startLineNumber: 28, startColumn: 1, endLineNumber: 35, endColumn: 100 },
-			newText: `async function processFile(config: Config, filename: string): Promise<void> {
+export default defineThemedFixtureGroup(
+	{ path: 'editor/inlineCompletions/' },
+	{
+		HintsToolbar: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			render: context => renderHintsToolbar(context)
+		}),
+		HintsToolbarHovered: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			render: context => renderHintsToolbar({ ...context, simulateHover: true })
+		}),
+		JumpToHint: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			render: renderJumpToHint
+		}),
+		LongDistanceHint: defineComponentFixture({
+			labels: { kind: 'screenshot', flaky: true },
+			render: context =>
+				createLongDistanceEditor({
+					...context,
+					code: LONG_DISTANCE_CODE,
+					cursorLine: 1,
+					editRange: { startLineNumber: 28, startColumn: 1, endLineNumber: 35, endColumn: 100 },
+					newText: `async function processFile(config: Config, filename: string): Promise<void> {
 	const inputPath = join(config.inputDir, filename);
 	const outputPath = join(config.outputDir, filename);
 	const data = await readFile(inputPath, 'utf8');
@@ -433,15 +441,16 @@ export default defineThemedFixtureGroup({ path: 'editor/inlineCompletions/' }, {
 		throw new Error(\`Invalid input in \${filename}\`);
 	}
 	const processed = data.split('\\n').map(processLine).join('\\n');
-	await writeFile(outputPath, processed);`,
+	await writeFile(outputPath, processed);`
+				})
 		}),
-	}),
-	NextFileEditSuggestion: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		render: (context) => renderNextFileEdit(context),
-	}),
-	GutterMenu: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		render: renderGutterMenu,
-	}),
-});
+		NextFileEditSuggestion: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			render: context => renderNextFileEdit(context)
+		}),
+		GutterMenu: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			render: renderGutterMenu
+		})
+	}
+);

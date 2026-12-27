@@ -25,13 +25,15 @@ suite('Media Preview - ActiveImagePreviewContext', () => {
 		let focusedSide: IEditorPane | undefined = imagePane;
 		const diffPane = Object.assign(Object.create(SideBySideEditor.prototype), {
 			onDidChangeControl: onDidChangeControl.event,
-			getLastFocusedEditorPane: () => focusedSide,
+			getLastFocusedEditorPane: () => focusedSide
 		}) as SideBySideEditor;
 
 		let activeEditorPane: IVisibleEditorPane | undefined = imagePane as IVisibleEditorPane;
 		const editorService = upcastPartial<IEditorService>({
-			get activeEditorPane() { return activeEditorPane; },
-			onDidActiveEditorChange: onDidActiveEditorChange.event,
+			get activeEditorPane() {
+				return activeEditorPane;
+			},
+			onDidActiveEditorChange: onDidActiveEditorChange.event
 		});
 		const contextKeyService = new MockContextKeyService();
 		store.add(new ActiveImagePreviewContextKeyContribution(editorService, contextKeyService));
@@ -57,7 +59,7 @@ suite('Media Preview - ActiveImagePreviewContext', () => {
 			standaloneImage: true,
 			diffFocusedOnImage: true,
 			diffFocusedOnVideo: false,
-			noEditorAfterDiffClosed: false,
+			noEditorAfterDiffClosed: false
 		});
 	});
 });

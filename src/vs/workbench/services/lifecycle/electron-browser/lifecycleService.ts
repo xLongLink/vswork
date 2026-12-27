@@ -16,7 +16,6 @@ import { toErrorMessage } from '../../../../base/common/errorMessage.js';
 import { CancellationTokenSource } from '../../../../base/common/cancellation.js';
 
 export class NativeLifecycleService extends AbstractLifecycleService {
-
 	private static readonly BEFORE_SHUTDOWN_WARNING_DELAY = 5000;
 	private static readonly WILL_SHUTDOWN_WARNING_DELAY = 800;
 
@@ -100,11 +99,13 @@ export class NativeLifecycleService extends AbstractLifecycleService {
 				// Track promise completion
 				else if (value instanceof Promise) {
 					pendingVetos.add(id);
-					value.then(veto => {
-						if (veto === true) {
-							logService.info(`[lifecycle]: Shutdown was prevented (id: ${id})`);
-						}
-					}).finally(() => pendingVetos.delete(id));
+					value
+						.then(veto => {
+							if (veto === true) {
+								logService.info(`[lifecycle]: Shutdown was prevented (id: ${id})`);
+							}
+						})
+						.finally(() => pendingVetos.delete(id));
 				}
 			},
 			finalVeto(value, id) {
@@ -122,7 +123,6 @@ export class NativeLifecycleService extends AbstractLifecycleService {
 		}, NativeLifecycleService.BEFORE_SHUTDOWN_WARNING_DELAY);
 
 		try {
-
 			// First: run list of vetos in parallel
 			let veto = await handleVetos(vetos, error => this.handleBeforeShutdownError(error, reason));
 			if (veto) {
@@ -185,7 +185,11 @@ export class NativeLifecycleService extends AbstractLifecycleService {
 		});
 
 		const longRunningWillShutdownWarning = disposableTimeout(() => {
-			this.logService.warn(`[lifecycle] onWillShutdown is taking a long time, pending operations: ${Array.from(pendingJoiners).map(joiner => joiner.id).join(', ')}`);
+			this.logService.warn(
+				`[lifecycle] onWillShutdown is taking a long time, pending operations: ${Array.from(pendingJoiners)
+					.map(joiner => joiner.id)
+					.join(', ')}`
+			);
 		}, NativeLifecycleService.WILL_SHUTDOWN_WARNING_DELAY);
 
 		try {

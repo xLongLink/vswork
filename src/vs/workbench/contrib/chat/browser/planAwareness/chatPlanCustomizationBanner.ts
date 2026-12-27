@@ -33,7 +33,21 @@ import { IWorkbenchAssignmentService } from '../../../../services/assignment/com
 import { IEditorService } from '../../../../services/editor/common/editorService.js';
 import { ChatContextKeys } from '../../common/actions/chatContextKeys.js';
 import { ChatModeKind } from '../../common/constants.js';
-import { CUSTOMIZATION_HINT_SETTING_ID, CustomizationFileKind, CustomizationHintTreatment, getCustomizationFileKind, getCustomizationHintPresentation, getPlanCreditsAmount, getPlanCreditsPhrase, getPlanFactText, ICustomizationHintPresentation, IPlanFact, PlanNudgeId, PlanNudgeSurface, shouldShowCustomizationHint } from '../../common/planAwareness/chatPlanAwareness.js';
+import {
+	CUSTOMIZATION_HINT_SETTING_ID,
+	CustomizationFileKind,
+	CustomizationHintTreatment,
+	getCustomizationFileKind,
+	getCustomizationHintPresentation,
+	getPlanCreditsAmount,
+	getPlanCreditsPhrase,
+	getPlanFactText,
+	ICustomizationHintPresentation,
+	IPlanFact,
+	PlanNudgeId,
+	PlanNudgeSurface,
+	shouldShowCustomizationHint
+} from '../../common/planAwareness/chatPlanAwareness.js';
 import { PromptsConfig } from '../../common/promptSyntax/config/config.js';
 import { PromptsType } from '../../common/promptSyntax/promptTypes.js';
 import { IPromptsService } from '../../common/promptSyntax/service/promptsService.js';
@@ -45,7 +59,13 @@ const $ = dom.$;
 const USE_COPILOT_FROM_CUSTOMIZATION_ACTION_ID = 'workbench.action.chat.planAwareness.useCopilotFromCustomization';
 const USE_COPILOT_FROM_BANNER_COMMAND_ID = '_chat.planAwareness.useCopilotFromBanner';
 
-const customizationBannerVisible = new RawContextKey<boolean>('chatPlanCustomizationBannerVisible', false, { type: 'boolean', description: localize('chatPlanCustomizationBannerVisible', "True when the active editor shows that Copilot follows its agent instructions, skill, agent or prompt.") });
+const customizationBannerVisible = new RawContextKey<boolean>('chatPlanCustomizationBannerVisible', false, {
+	type: 'boolean',
+	description: localize(
+		'chatPlanCustomizationBannerVisible',
+		'True when the active editor shows that Copilot follows its agent instructions, skill, agent or prompt.'
+	)
+});
 
 /** The space between the banner and the first line of the file, and the scroll bar. */
 const BANNER_SPACING = 8;
@@ -69,7 +89,7 @@ function appendFact(container: HTMLElement, fact: IPlanFact): void {
 
 function getPresentationText(presentation: ICustomizationHintPresentation): string {
 	const text = getPlanFactText(presentation.text);
-	return presentation.credits ? localize('planAwareness.fileBanner.label', "{0}. {1}", text, getPlanFactText(presentation.credits)) : text;
+	return presentation.credits ? localize('planAwareness.fileBanner.label', '{0}. {1}', text, getPlanFactText(presentation.credits)) : text;
 }
 
 /**
@@ -78,7 +98,6 @@ function getPresentationText(presentation: ICustomizationHintPresentation): stri
  * and it scrolls away with the text.
  */
 class CustomizationBannerWidget extends Disposable implements IOverlayWidget {
-
 	private readonly id = `chat.planAwareness.customizationBanner.${++bannerCount}`;
 	private readonly domNode: HTMLElement;
 	private readonly zone: IViewZone;
@@ -89,7 +108,7 @@ class CustomizationBannerWidget extends Disposable implements IOverlayWidget {
 		readonly key: string,
 		presentation: ICustomizationHintPresentation,
 		delegate: IBannerDelegate,
-		hoverService: IHoverService,
+		hoverService: IHoverService
 	) {
 		super();
 
@@ -110,8 +129,21 @@ class CustomizationBannerWidget extends Disposable implements IOverlayWidget {
 		// Before the close action, so that Tab reaches it first
 		const link = dom.append(this.domNode, $('button.chat-plan-file-banner-link', { type: 'button' }, presentation.action));
 		this._register(dom.addDisposableListener(link, dom.EventType.CLICK, () => delegate.use()));
-		const toolbar = this._register(new ActionBar(dom.append(this.domNode, $('div.chat-plan-file-banner-close')), { hoverDelegate: getDefaultHoverDelegate('element') }));
-		toolbar.push(this._register(new Action('chatPlanFileBanner.dismiss', localize('planAwareness.fileBanner.dismiss', "Don't Show Again"), ThemeIcon.asClassName(Codicon.close), true, async () => delegate.dismiss())), { icon: true, label: false });
+		const toolbar = this._register(
+			new ActionBar(dom.append(this.domNode, $('div.chat-plan-file-banner-close')), { hoverDelegate: getDefaultHoverDelegate('element') })
+		);
+		toolbar.push(
+			this._register(
+				new Action(
+					'chatPlanFileBanner.dismiss',
+					localize('planAwareness.fileBanner.dismiss', "Don't Show Again"),
+					ThemeIcon.asClassName(Codicon.close),
+					true,
+					async () => delegate.dismiss()
+				)
+			),
+			{ icon: true, label: false }
+		);
 
 		editor.addOverlayWidget(this);
 		this._register(toDisposable(() => editor.removeOverlayWidget(this)));
@@ -125,19 +157,25 @@ class CustomizationBannerWidget extends Disposable implements IOverlayWidget {
 			suppressMouseDown: true,
 			onDomNodeTop: top => {
 				this.domNode.style.top = `${top}px`;
-			},
-		};
-		editor.changeViewZones(accessor => this.zoneId = accessor.addZone(this.zone));
-		this._register(toDisposable(() => editor.changeViewZones(accessor => {
-			if (this.zoneId) {
-				accessor.removeZone(this.zoneId);
 			}
-		})));
+		};
+		editor.changeViewZones(accessor => (this.zoneId = accessor.addZone(this.zone)));
+		this._register(
+			toDisposable(() =>
+				editor.changeViewZones(accessor => {
+					if (this.zoneId) {
+						accessor.removeZone(this.zoneId);
+					}
+				})
+			)
+		);
 
 		this.layout();
 		this._register(editor.onDidLayoutChange(() => this.layout()));
 		// The reserved space follows the height of the line, which depends on the font size
-		const observer = this._register(new dom.DisposableResizeObserver('chatPlanCustomizationBanner', () => this.updateZoneHeight(), dom.getWindow(this.domNode)));
+		const observer = this._register(
+			new dom.DisposableResizeObserver('chatPlanCustomizationBanner', () => this.updateZoneHeight(), dom.getWindow(this.domNode))
+		);
 		this._register(observer.observe(this.domNode));
 		this.updateZoneHeight();
 	}
@@ -189,18 +227,21 @@ const DISCOVERY_SETTINGS = [
 	PromptsConfig.USE_CLAUDE_MD,
 	PromptsConfig.USE_COPILOT_INSTRUCTION_FILES,
 	PromptsConfig.USE_AGENT_SKILLS,
-	PromptsConfig.USE_CUSTOMIZATIONS_IN_PARENT_REPOS,
+	PromptsConfig.USE_CUSTOMIZATIONS_IN_PARENT_REPOS
 ];
 
 export class ChatPlanCustomizationBanner extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.chatPlanCustomizationBanner';
 
 	private readonly banners = this._register(new DisposableMap<ICodeEditor, CustomizationBannerWidget>());
 	private readonly editorListeners = this._register(new DisposableMap<ICodeEditor, IDisposable>());
 	private readonly visibleContext: IContextKey<boolean>;
 
-	private treatments: { readonly inactiveDays: unknown; readonly text: unknown; readonly action: unknown } = { inactiveDays: undefined, text: undefined, action: undefined };
+	private treatments: { readonly inactiveDays: unknown; readonly text: unknown; readonly action: unknown } = {
+		inactiveDays: undefined,
+		text: undefined,
+		action: undefined
+	};
 	private treatmentsRequest = 0;
 	private shownInSession = false;
 	/** The user closed a banner, so banners stay away for this window, also in developer mode, which ignores that they were closed. */
@@ -218,46 +259,52 @@ export class ChatPlanCustomizationBanner extends Disposable implements IWorkbenc
 		@IAccessibilityService private readonly accessibilityService: IAccessibilityService,
 		@IHoverService private readonly hoverService: IHoverService,
 		@IContextKeyService contextKeyService: IContextKeyService,
-		@IPromptsService private readonly promptsService: IPromptsService,
+		@IPromptsService private readonly promptsService: IPromptsService
 	) {
 		super();
 
 		this.visibleContext = customizationBannerVisible.bindTo(contextKeyService);
 
 		// What Copilot picks up changes with the customization files and the settings that turn kinds of them on or off
-		this._register(Event.any(
-			promptsService.onDidChangeSkills,
-			promptsService.onDidChangeCustomAgents,
-			promptsService.onDidChangeSlashCommands,
-			promptsService.onDidChangeInstructions,
-			promptsService.onDidChangeAgentInstructions,
-			Event.filter(configurationService.onDidChangeConfiguration, e => DISCOVERY_SETTINGS.some(setting => e.affectsConfiguration(setting))),
-		)(() => {
-			if (this.discoveryRequest > 0) {
-				this.discoverCustomizationFiles();
-			}
-		}));
+		this._register(
+			Event.any(
+				promptsService.onDidChangeSkills,
+				promptsService.onDidChangeCustomAgents,
+				promptsService.onDidChangeSlashCommands,
+				promptsService.onDidChangeInstructions,
+				promptsService.onDidChangeAgentInstructions,
+				Event.filter(configurationService.onDidChangeConfiguration, e => DISCOVERY_SETTINGS.some(setting => e.affectsConfiguration(setting)))
+			)(() => {
+				if (this.discoveryRequest > 0) {
+					this.discoverCustomizationFiles();
+				}
+			})
+		);
 
 		this.updateTreatments();
 		this._register(assignmentService.onDidRefetchAssignments(() => this.updateTreatments()));
-		this._register(configurationService.onDidChangeConfiguration(e => {
-			if (e.affectsConfiguration('experiments.override')) {
-				this.updateTreatments();
-			} else if (e.affectsConfiguration(CUSTOMIZATION_HINT_SETTING_ID)) {
-				this.update();
-			}
-		}));
+		this._register(
+			configurationService.onDidChangeConfiguration(e => {
+				if (e.affectsConfiguration('experiments.override')) {
+					this.updateTreatments();
+				} else if (e.affectsConfiguration(CUSTOMIZATION_HINT_SETTING_ID)) {
+					this.update();
+				}
+			})
+		);
 		this._register(CommandsRegistry.registerCommand(USE_COPILOT_FROM_BANNER_COMMAND_ID, () => this.use()));
 		this._register(editorService.onDidVisibleEditorsChange(() => this.update()));
 		this._register(editorService.onDidActiveEditorChange(() => this.updateContext()));
-		this._register(autorun(reader => {
-			planAwarenessService.plan.read(reader);
-			planAwarenessService.recentChatRequests.read(reader);
-			planAwarenessService.developerMode.read(reader);
-			// Closing the line in another window removes it here too
-			planAwarenessService.isDismissed(PlanNudgeId.CustomizationFile, reader);
-			this.update();
-		}));
+		this._register(
+			autorun(reader => {
+				planAwarenessService.plan.read(reader);
+				planAwarenessService.recentChatRequests.read(reader);
+				planAwarenessService.developerMode.read(reader);
+				// Closing the line in another window removes it here too
+				planAwarenessService.isDismissed(PlanNudgeId.CustomizationFile, reader);
+				this.update();
+			})
+		);
 	}
 
 	private async updateTreatments(): Promise<void> {
@@ -265,7 +312,7 @@ export class ChatPlanCustomizationBanner extends Disposable implements IWorkbenc
 		const [inactiveDays, text, action] = await Promise.all([
 			this.assignmentService.getTreatment<number>(CustomizationHintTreatment.InactiveDays),
 			this.assignmentService.getTreatment<string>(CustomizationHintTreatment.Text),
-			this.assignmentService.getTreatment<string>(CustomizationHintTreatment.Action),
+			this.assignmentService.getTreatment<string>(CustomizationHintTreatment.Action)
 		]);
 		if (request === this.treatmentsRequest && !this._store.isDisposed) {
 			this.treatments = { inactiveDays, text, action };
@@ -284,7 +331,10 @@ export class ChatPlanCustomizationBanner extends Disposable implements IWorkbenc
 		}
 		for (const editor of editors) {
 			if (!this.editorListeners.has(editor)) {
-				this.editorListeners.set(editor, editor.onDidChangeModel(() => this.updateEditor(editor)));
+				this.editorListeners.set(
+					editor,
+					editor.onDidChangeModel(() => this.updateEditor(editor))
+				);
 			}
 			this.updateEditor(editor);
 		}
@@ -298,10 +348,19 @@ export class ChatPlanCustomizationBanner extends Disposable implements IWorkbenc
 		} else {
 			const key = `${model.uri.toString()}|${JSON.stringify(presentation)}`;
 			if (this.banners.get(editor)?.key !== key) {
-				this.banners.set(editor, new CustomizationBannerWidget(editor, key, presentation, {
-					use: () => this.use(),
-					dismiss: () => this.dismiss(editor),
-				}, this.hoverService));
+				this.banners.set(
+					editor,
+					new CustomizationBannerWidget(
+						editor,
+						key,
+						presentation,
+						{
+							use: () => this.use(),
+							dismiss: () => this.dismiss(editor)
+						},
+						this.hoverService
+					)
+				);
 				this.onDidShow(presentation);
 			}
 		}
@@ -323,9 +382,13 @@ export class ChatPlanCustomizationBanner extends Disposable implements IWorkbenc
 		try {
 			const token = CancellationToken.None;
 			const [discovered, agentInstructions, nestedAgentInstructions] = await Promise.all([
-				Promise.all([PromptsType.instructions, PromptsType.skill, PromptsType.agent, PromptsType.prompt].map(type => this.promptsService.getDiscoveryInfo(type, token))),
+				Promise.all(
+					[PromptsType.instructions, PromptsType.skill, PromptsType.agent, PromptsType.prompt].map(type =>
+						this.promptsService.getDiscoveryInfo(type, token)
+					)
+				),
 				this.promptsService.listAgentInstructions(token),
-				this.promptsService.listNestedAgentMDs(token),
+				this.promptsService.listNestedAgentMDs(token)
 			]);
 			for (const file of discovered.flatMap(info => info.files)) {
 				if (file.status === 'loaded') {
@@ -364,21 +427,32 @@ export class ChatPlanCustomizationBanner extends Disposable implements IWorkbenc
 
 		// Developer mode ignores the setting, the inactivity and the limits, and is not part of experiments
 		const previewing = this.planAwarenessService.isDeveloperMode(PlanNudgeId.CustomizationFile);
-		if (!previewing && !shouldShowCustomizationHint({
-			enabled: !!this.configurationService.getValue<boolean>(CUSTOMIZATION_HINT_SETTING_ID),
-			recentChatRequests: this.planAwarenessService.recentChatRequests.get(),
-			inactiveDays: this.treatments.inactiveDays,
-			withinLimits: this.planAwarenessService.isWithinLimits(PlanNudgeId.CustomizationFile, PlanNudgeSurface.Hint),
-			now: Date.now(),
-		}, this.telemetryService)) {
+		if (
+			!previewing &&
+			!shouldShowCustomizationHint(
+				{
+					enabled: !!this.configurationService.getValue<boolean>(CUSTOMIZATION_HINT_SETTING_ID),
+					recentChatRequests: this.planAwarenessService.recentChatRequests.get(),
+					inactiveDays: this.treatments.inactiveDays,
+					withinLimits: this.planAwarenessService.isWithinLimits(PlanNudgeId.CustomizationFile, PlanNudgeSurface.Hint),
+					now: Date.now()
+				},
+				this.telemetryService
+			)
+		) {
 			return undefined;
 		}
 
-		return getCustomizationHintPresentation(this.treatments, {
-			text: getCustomizationKindText(kind),
-			credits: getPlanCreditsPhrase(plan, language),
-			action: localize('planAwareness.fileBanner.action', "Use Now"),
-		}, { credits: getPlanCreditsAmount(plan.credits, language), plan: plan.planName }, previewing ? undefined : this.telemetryService);
+		return getCustomizationHintPresentation(
+			this.treatments,
+			{
+				text: getCustomizationKindText(kind),
+				credits: getPlanCreditsPhrase(plan, language),
+				action: localize('planAwareness.fileBanner.action', 'Use Now')
+			},
+			{ credits: getPlanCreditsAmount(plan.credits, language), plan: plan.planName },
+			previewing ? undefined : this.telemetryService
+		);
 	}
 
 	private onDidShow(presentation: ICustomizationHintPresentation): void {
@@ -387,7 +461,7 @@ export class ChatPlanCustomizationBanner extends Disposable implements IWorkbenc
 			this.planAwarenessService.markShown(PlanNudgeId.CustomizationFile, PlanNudgeSurface.Hint);
 		}
 		if (this.accessibilityService.isScreenReaderOptimized()) {
-			status(localize('planAwareness.fileBanner.announce', "{0}. Run the command Use Copilot to open Copilot.", getPresentationText(presentation)));
+			status(localize('planAwareness.fileBanner.announce', '{0}. Run the command Use Copilot to open Copilot.', getPresentationText(presentation)));
 		}
 	}
 
@@ -402,31 +476,37 @@ export class ChatPlanCustomizationBanner extends Disposable implements IWorkbenc
 		this.hiddenInSession = true;
 		this.update();
 		editor.focus();
-		status(localize('planAwareness.fileBanner.dismissed', "Copilot suggestion dismissed"));
+		status(localize('planAwareness.fileBanner.dismissed', 'Copilot suggestion dismissed'));
 	}
 }
 
 function getCustomizationKindText(kind: CustomizationFileKind): string {
 	switch (kind) {
-		case 'instructions': return localize('planAwareness.fileBanner.instructions', "Copilot picks up your instruction files");
-		case 'skill': return localize('planAwareness.fileBanner.skill', "Copilot picks up your skill files");
-		case 'agent': return localize('planAwareness.fileBanner.agent', "Copilot picks up your agent files");
-		case 'prompt': return localize('planAwareness.fileBanner.prompt', "Copilot picks up your prompt files");
+		case 'instructions':
+			return localize('planAwareness.fileBanner.instructions', 'Copilot picks up your instruction files');
+		case 'skill':
+			return localize('planAwareness.fileBanner.skill', 'Copilot picks up your skill files');
+		case 'agent':
+			return localize('planAwareness.fileBanner.agent', 'Copilot picks up your agent files');
+		case 'prompt':
+			return localize('planAwareness.fileBanner.prompt', 'Copilot picks up your prompt files');
 	}
 }
 
-registerAction2(class extends Action2 {
-	constructor() {
-		super({
-			id: USE_COPILOT_FROM_CUSTOMIZATION_ACTION_ID,
-			title: localize2('planAwareness.fileBanner.useAction', "Use Copilot"),
-			category: CHAT_CATEGORY,
-			f1: true,
-			precondition: ContextKeyExpr.and(ChatContextKeys.enabled, customizationBannerVisible),
-		});
-	}
+registerAction2(
+	class extends Action2 {
+		constructor() {
+			super({
+				id: USE_COPILOT_FROM_CUSTOMIZATION_ACTION_ID,
+				title: localize2('planAwareness.fileBanner.useAction', 'Use Copilot'),
+				category: CHAT_CATEGORY,
+				f1: true,
+				precondition: ContextKeyExpr.and(ChatContextKeys.enabled, customizationBannerVisible)
+			});
+		}
 
-	run(accessor: ServicesAccessor): Promise<void> {
-		return accessor.get(ICommandService).executeCommand(USE_COPILOT_FROM_BANNER_COMMAND_ID);
+		run(accessor: ServicesAccessor): Promise<void> {
+			return accessor.get(ICommandService).executeCommand(USE_COPILOT_FROM_BANNER_COMMAND_ID);
+		}
 	}
-});
+);

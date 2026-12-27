@@ -20,20 +20,19 @@ import { getTerminalAutoApproveRuleKeyForms } from '../../../../../../../platfor
 import { dedupeRules, generateAutoApproveActions, isPowerShell } from '../../runInTerminalHelpers.js';
 import type { RunInTerminalToolTelemetry } from '../../runInTerminalToolTelemetry.js';
 import { type TreeSitterCommandParser } from '../../treeSitterCommandParser.js';
-import { type ICommandLineAnalyzer, type ICommandLineAnalyzerOptions, type ICommandLineAnalyzerResult, type IAutoApproveRule, isAutoApproveRule, isNpmScriptAutoApproveRule } from './commandLineAnalyzer.js';
+import {
+	type ICommandLineAnalyzer,
+	type ICommandLineAnalyzerOptions,
+	type ICommandLineAnalyzerResult,
+	type IAutoApproveRule,
+	isAutoApproveRule,
+	isNpmScriptAutoApproveRule
+} from './commandLineAnalyzer.js';
 import { TerminalChatCommandId } from '../../../../chat/browser/terminalChat.js';
 import { CommandLineAutoApprover, type ICommandApprovalResultWithReason } from './autoApprove/commandLineAutoApprover.js';
 
-const promptInjectionWarningCommandsLower = [
-	'curl',
-	'wget',
-];
-const promptInjectionWarningCommandsLowerPwshOnly = [
-	'invoke-restmethod',
-	'invoke-webrequest',
-	'irm',
-	'iwr',
-];
+const promptInjectionWarningCommandsLower = ['curl', 'wget'];
+const promptInjectionWarningCommandsLowerPwshOnly = ['invoke-restmethod', 'invoke-webrequest', 'irm', 'iwr'];
 
 export class CommandLineAutoApproveAnalyzer extends Disposable implements ICommandLineAnalyzer {
 	private readonly _commandLineAutoApprover: CommandLineAutoApprover;
@@ -45,7 +44,7 @@ export class CommandLineAutoApproveAnalyzer extends Disposable implements IComma
 		@IConfigurationService private readonly _configurationService: IConfigurationService,
 		@IInstantiationService instantiationService: IInstantiationService,
 		@IStorageService private readonly _storageService: IStorageService,
-		@ITerminalChatService private readonly _terminalChatService: ITerminalChatService,
+		@ITerminalChatService private readonly _terminalChatService: ITerminalChatService
 	) {
 		super();
 		this._commandLineAutoApprover = this._register(instantiationService.createInstance(CommandLineAutoApprover));
@@ -53,7 +52,11 @@ export class CommandLineAutoApproveAnalyzer extends Disposable implements IComma
 
 	async analyze(options: ICommandLineAnalyzerOptions): Promise<ICommandLineAnalyzerResult> {
 		const isAutoApproveEnabledInSettings = this._configurationService.getValue<boolean>(TerminalChatAgentToolsSettingId.EnableAutoApprove) === true;
-		if (isAutoApproveEnabledInSettings && options.chatSessionResource && this._terminalChatService.hasChatSessionAutoApproval(options.chatSessionResource)) {
+		if (
+			isAutoApproveEnabledInSettings &&
+			options.chatSessionResource &&
+			this._terminalChatService.hasChatSessionAutoApproval(options.chatSessionResource)
+		) {
 			this._log('Session has auto approval enabled, auto approving command');
 			const disableUri = createCommandUri(TerminalChatCommandId.DisableSessionAutoApproval, options.chatSessionResource);
 			const mdTrustSettings = {
@@ -65,7 +68,10 @@ export class CommandLineAutoApproveAnalyzer extends Disposable implements IComma
 				isAutoApproved: true,
 				isAutoApproveAllowed: true,
 				disclaimers: [],
-				autoApproveInfo: new MarkdownString(`${localize('autoApprove.session', 'Auto approved for this session')} ([${localize('autoApprove.session.disable', 'Disable')}](${disableUri.toString()}))`, mdTrustSettings),
+				autoApproveInfo: new MarkdownString(
+					`${localize('autoApprove.session', 'Auto approved for this session')} ([${localize('autoApprove.session.disable', 'Disable')}](${disableUri.toString()}))`,
+					mdTrustSettings
+				)
 			};
 		}
 
@@ -96,23 +102,22 @@ export class CommandLineAutoApproveAnalyzer extends Disposable implements IComma
 				return {
 					isAutoApproved: true,
 					isAutoApproveAllowed: true,
-					disclaimers: [],
+					disclaimers: []
 				};
 			}
 
 			this._log('No sub-commands were parsed, auto approval is not allowed');
 			return {
 				isAutoApproveAllowed: false,
-				disclaimers: [],
+				disclaimers: []
 			};
 		}
 
-		const subCommandResults = await Promise.all(subCommands.map(e => this._commandLineAutoApprover.isCommandAutoApproved(e, options.shell, options.os, options.cwd, options.chatSessionResource)));
+		const subCommandResults = await Promise.all(
+			subCommands.map(e => this._commandLineAutoApprover.isCommandAutoApproved(e, options.shell, options.os, options.cwd, options.chatSessionResource))
+		);
 		const commandLineResult = this._commandLineAutoApprover.isCommandLineAutoApproved(trimmedCommandLine, options.chatSessionResource);
-		const autoApproveReasons: string[] = [
-			...subCommandResults.map(e => e.reason),
-			commandLineResult.reason,
-		];
+		const autoApproveReasons: string[] = [...subCommandResults.map(e => e.reason), commandLineResult.reason];
 
 		let isDenied = false;
 		let autoApproveReason: 'subCommand' | 'commandLine' | undefined;
@@ -166,15 +171,13 @@ export class CommandLineAutoApproveAnalyzer extends Disposable implements IComma
 
 		// Apply auto approval or force it off depending on enablement/opt-in state
 		const isAutoApproveEnabled = this._configurationService.getValue(TerminalChatAgentToolsSettingId.EnableAutoApprove) === true;
-		const isAutoApproveWarningAccepted = this._storageService.getBoolean(TerminalToolConfirmationStorageKeys.TerminalAutoApproveWarningAccepted, StorageScope.APPLICATION, false);
+		const isAutoApproveWarningAccepted = this._storageService.getBoolean(
+			TerminalToolConfirmationStorageKeys.TerminalAutoApproveWarningAccepted,
+			StorageScope.APPLICATION,
+			false
+		);
 		if (isAutoApproveEnabled && isAutoApproved) {
-			autoApproveInfo = this._createAutoApproveInfo(
-				isAutoApproved,
-				isDenied,
-				autoApproveReason,
-				subCommandResults,
-				commandLineResult,
-			);
+			autoApproveInfo = this._createAutoApproveInfo(isAutoApproved, isDenied, autoApproveReason, subCommandResults, commandLineResult);
 		} else {
 			isAutoApproved = false;
 		}
@@ -187,28 +190,31 @@ export class CommandLineAutoApproveAnalyzer extends Disposable implements IComma
 			autoApproveResult: isAutoApproved ? 'approved' : isDenied ? 'denied' : 'manual',
 			autoApproveReason,
 			autoApproveDefault,
-			autoApproveRuleKeyForm: getTerminalAutoApproveRuleKeyForms(decidingResults.map(e => e.rule).filter(isAutoApproveRule).map(rule => rule.sourceText)),
+			autoApproveRuleKeyForm: getTerminalAutoApproveRuleKeyForms(
+				decidingResults
+					.map(e => e.rule)
+					.filter(isAutoApproveRule)
+					.map(rule => rule.sourceText)
+			)
 		});
 
 		// Prompt injection warning for common commands that return content from the web
 		const disclaimers: (string | IMarkdownString)[] = [];
 		const subCommandsLowerFirstWordOnly = subCommands.map(command => command.split(' ')[0].toLowerCase());
-		if (!isAutoApproved && (
-			subCommandsLowerFirstWordOnly.some(command => promptInjectionWarningCommandsLower.includes(command)) ||
-			(isPowerShell(options.shell, options.os) && subCommandsLowerFirstWordOnly.some(command => promptInjectionWarningCommandsLowerPwshOnly.includes(command)))
-		)) {
-			disclaimers.push(localize('runInTerminal.promptInjectionDisclaimer', 'Web content may contain malicious code or attempt prompt injection attacks.'));
+		if (
+			!isAutoApproved &&
+			(subCommandsLowerFirstWordOnly.some(command => promptInjectionWarningCommandsLower.includes(command)) ||
+				(isPowerShell(options.shell, options.os) &&
+					subCommandsLowerFirstWordOnly.some(command => promptInjectionWarningCommandsLowerPwshOnly.includes(command))))
+		) {
+			disclaimers.push(
+				localize('runInTerminal.promptInjectionDisclaimer', 'Web content may contain malicious code or attempt prompt injection attacks.')
+			);
 		}
 
 		// Add denial reason to disclaimers when auto-approve is enabled but command was denied by a rule
 		if (isAutoApproveEnabled && isDenied) {
-			const denialInfo = this._createAutoApproveInfo(
-				isAutoApproved,
-				isDenied,
-				autoApproveReason,
-				subCommandResults,
-				commandLineResult,
-			);
+			const denialInfo = this._createAutoApproveInfo(isAutoApproved, isDenied, autoApproveReason, subCommandResults, commandLineResult);
 			if (denialInfo) {
 				disclaimers.push(denialInfo);
 			}
@@ -225,7 +231,7 @@ export class CommandLineAutoApproveAnalyzer extends Disposable implements IComma
 			isAutoApproveAllowed: !hasUnanalyzableSyntax,
 			disclaimers,
 			autoApproveInfo,
-			customActions,
+			customActions
 		};
 	}
 
@@ -234,12 +240,11 @@ export class CommandLineAutoApproveAnalyzer extends Disposable implements IComma
 		isDenied: boolean,
 		autoApproveReason: 'subCommand' | 'commandLine' | undefined,
 		subCommandResults: ICommandApprovalResultWithReason[],
-		commandLineResult: ICommandApprovalResultWithReason,
+		commandLineResult: ICommandApprovalResultWithReason
 	): IMarkdownString | undefined {
 		const formatRuleLinks = (result: SingleOrMany<ICommandApprovalResultWithReason>): string => {
 			return asArray(result)
-				.filter((e): e is ICommandApprovalResultWithReason & { rule: IAutoApproveRule } =>
-					isAutoApproveRule(e.rule))
+				.filter((e): e is ICommandApprovalResultWithReason & { rule: IAutoApproveRule } => isAutoApproveRule(e.rule))
 				.map(e => {
 					// Session rules cannot be actioned currently so no link
 					const escapedSourceText = e.rule.sourceText.replaceAll('$', '\\$');
@@ -266,7 +271,8 @@ export class CommandLineAutoApproveAnalyzer extends Disposable implements IComma
 							break;
 					}
 					return `[\`${label}\`](${settingsUri.toString()} "${tooltip}")`;
-				}).join(', ');
+				})
+				.join(', ');
 		};
 
 		const mdTrustSettings = {
@@ -279,14 +285,20 @@ export class CommandLineAutoApproveAnalyzer extends Disposable implements IComma
 		const isGlobalAutoApproved = config?.value ?? config.defaultValue;
 		if (isGlobalAutoApproved) {
 			const settingsUri = createCommandUri(TerminalChatCommandId.OpenTerminalSettingsLink, 'global');
-			return new MarkdownString(`${localize('autoApprove.global', 'Auto approved by setting {0}', `[\`${ChatConfiguration.GlobalAutoApprove}\`](${settingsUri.toString()} "${localize('ruleTooltip.global', 'View settings')}")`)}`, mdTrustSettings);
+			return new MarkdownString(
+				`${localize('autoApprove.global', 'Auto approved by setting {0}', `[\`${ChatConfiguration.GlobalAutoApprove}\`](${settingsUri.toString()} "${localize('ruleTooltip.global', 'View settings')}")`)}`,
+				mdTrustSettings
+			);
 		}
 
 		if (isAutoApproved) {
 			switch (autoApproveReason) {
 				case 'commandLine': {
 					if (isAutoApproveRule(commandLineResult.rule)) {
-						return new MarkdownString(localize('autoApprove.rule', 'Auto approved by rule {0}', formatRuleLinks(commandLineResult)), mdTrustSettings);
+						return new MarkdownString(
+							localize('autoApprove.rule', 'Auto approved by rule {0}', formatRuleLinks(commandLineResult)),
+							mdTrustSettings
+						);
 					}
 					break;
 				}
@@ -309,16 +321,25 @@ export class CommandLineAutoApproveAnalyzer extends Disposable implements IComma
 			switch (autoApproveReason) {
 				case 'commandLine': {
 					if (commandLineResult.rule) {
-						return new MarkdownString(localize('autoApproveDenied.rule', 'Auto approval denied by rule {0}', formatRuleLinks(commandLineResult)), mdTrustSettings);
+						return new MarkdownString(
+							localize('autoApproveDenied.rule', 'Auto approval denied by rule {0}', formatRuleLinks(commandLineResult)),
+							mdTrustSettings
+						);
 					}
 					break;
 				}
 				case 'subCommand': {
 					const uniqueRules = dedupeRules(subCommandResults.filter(e => e.result === 'denied'));
 					if (uniqueRules.length === 1) {
-						return new MarkdownString(localize('autoApproveDenied.rule', 'Auto approval denied by rule {0}', formatRuleLinks(uniqueRules)), mdTrustSettings);
+						return new MarkdownString(
+							localize('autoApproveDenied.rule', 'Auto approval denied by rule {0}', formatRuleLinks(uniqueRules)),
+							mdTrustSettings
+						);
 					} else if (uniqueRules.length > 1) {
-						return new MarkdownString(localize('autoApproveDenied.rules', 'Auto approval denied by rules {0}', formatRuleLinks(uniqueRules)), mdTrustSettings);
+						return new MarkdownString(
+							localize('autoApproveDenied.rules', 'Auto approval denied by rules {0}', formatRuleLinks(uniqueRules)),
+							mdTrustSettings
+						);
 					}
 					break;
 				}

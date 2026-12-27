@@ -28,24 +28,34 @@ import { IQuickInputService, IQuickPickItem } from '../../../../../platform/quic
 import { defaultInputBoxStyles, defaultSelectBoxStyles } from '../../../../../platform/theme/browser/defaultStyles.js';
 import { IEditorService } from '../../../../services/editor/common/editorService.js';
 import { IBrowserViewModel } from '../../common/browserView.js';
-import { BrowserEditor, BrowserEditorContribution, BrowserWidgetLocation, IBrowserEditorWidget, IContainerLayout, IContainerLayoutOverride, BROWSER_EDITOR_ACTIVE, BrowserActionCategory, BrowserActionGroup } from '../browserEditor.js';
+import {
+	BrowserEditor,
+	BrowserEditorContribution,
+	BrowserWidgetLocation,
+	IBrowserEditorWidget,
+	IContainerLayout,
+	IContainerLayoutOverride,
+	BROWSER_EDITOR_ACTIVE,
+	BrowserActionCategory,
+	BrowserActionGroup
+} from '../browserEditor.js';
 
 const CONTEXT_BROWSER_EMULATION_TOOLBAR_VISIBLE = new RawContextKey<boolean>(
 	'browserEmulationToolbarVisible',
 	false,
-	localize('browser.emulationToolbarVisible', "Whether the browser emulation toolbar is visible")
+	localize('browser.emulationToolbarVisible', 'Whether the browser emulation toolbar is visible')
 );
 
 const CONTEXT_BROWSER_EMULATION_IS_MOBILE = new RawContextKey<boolean>(
 	'browserEmulationIsMobile',
 	false,
-	localize('browser.emulationIsMobile', "Whether the browser emulation is in mobile mode")
+	localize('browser.emulationIsMobile', 'Whether the browser emulation is in mobile mode')
 );
 
 const CONTEXT_BROWSER_EMULATION_HAS_USER_AGENT = new RawContextKey<boolean>(
 	'browserEmulationHasUserAgent',
 	false,
-	localize('browser.emulationHasUserAgent', "Whether the browser emulation has a custom user agent")
+	localize('browser.emulationHasUserAgent', 'Whether the browser emulation has a custom user agent')
 );
 
 /**
@@ -64,7 +74,7 @@ export interface IBrowserDevicePreset {
  */
 const lastSettings = {
 	device: undefined as IBrowserDeviceProfile | undefined,
-	scale: undefined as number | undefined,
+	scale: undefined as number | undefined
 };
 
 /**
@@ -72,7 +82,6 @@ const lastSettings = {
  * (dimensions, DPR, zoom, and an action toolbar for presets / UA / mobile / close).
  */
 class BrowserEmulationToolbar extends Disposable {
-
 	readonly element: HTMLElement;
 	private readonly _groupWrapper: HTMLElement;
 
@@ -93,7 +102,7 @@ class BrowserEmulationToolbar extends Disposable {
 		actionsContainer: HTMLElement,
 		hoverDelegate: IHoverDelegate,
 		@IContextViewService contextViewService: IContextViewService,
-		@IHoverService hoverService: IHoverService,
+		@IHoverService hoverService: IHoverService
 	) {
 		super();
 
@@ -105,42 +114,40 @@ class BrowserEmulationToolbar extends Disposable {
 
 		const dimensions = this._appendGroup('dimensions');
 		const dimensionsLabel = $('span.browser-emulation-toolbar-label');
-		dimensionsLabel.textContent = localize('browser.device.dimensionsLabel', "Dimensions:");
+		dimensionsLabel.textContent = localize('browser.device.dimensionsLabel', 'Dimensions:');
 		dimensions.appendChild(dimensionsLabel);
-		this._widthInput = this._createNumberInput(dimensions, contextViewService, localize('browser.device.widthAriaLabel', "Viewport width"), 1, 9999);
+		this._widthInput = this._createNumberInput(dimensions, contextViewService, localize('browser.device.widthAriaLabel', 'Viewport width'), 1, 9999);
 
-		const swapDimensionsLabel = localize('browser.device.swapDimensionsTitle', "Swap Dimensions");
-		this._swapDimensionsAction = this._register(new Action(
-			'browser.device.swapDimensions',
-			swapDimensionsLabel,
-			ThemeIcon.asClassName(Codicon.arrowSwap),
-			false,
-			async () => this._feature.swapDimensions()
-		));
+		const swapDimensionsLabel = localize('browser.device.swapDimensionsTitle', 'Swap Dimensions');
+		this._swapDimensionsAction = this._register(
+			new Action('browser.device.swapDimensions', swapDimensionsLabel, ThemeIcon.asClassName(Codicon.arrowSwap), false, async () =>
+				this._feature.swapDimensions()
+			)
+		);
 		const swapDimensionsBar = this._register(new ActionBar(dimensions, { hoverDelegate }));
 		swapDimensionsBar.push(this._swapDimensionsAction, { icon: true, label: false });
 
-		this._heightInput = this._createNumberInput(dimensions, contextViewService, localize('browser.device.heightAriaLabel', "Viewport height"), 1, 9999);
+		this._heightInput = this._createNumberInput(dimensions, contextViewService, localize('browser.device.heightAriaLabel', 'Viewport height'), 1, 9999);
 
 		// DPR override. Blank / 0 = system DPR.
 		const dprGroup = this._appendGroup('dpr');
 		const dprLabel = $('span.browser-emulation-toolbar-label');
-		dprLabel.textContent = localize('browser.device.dprLabel', "DPR:");
-		this._register(hoverService.setupManagedHover(hoverDelegate, dprLabel, localize('browser.device.dprTitle', "Device pixel ratio (blank = system default)")));
+		dprLabel.textContent = localize('browser.device.dprLabel', 'DPR:');
+		this._register(
+			hoverService.setupManagedHover(hoverDelegate, dprLabel, localize('browser.device.dprTitle', 'Device pixel ratio (blank = system default)'))
+		);
 		dprGroup.appendChild(dprLabel);
-		this._dprInput = this._createNumberInput(dprGroup, contextViewService, localize('browser.device.dprAriaLabel', "Device pixel ratio"), 0, 8, 'decimal');
+		this._dprInput = this._createNumberInput(dprGroup, contextViewService, localize('browser.device.dprAriaLabel', 'Device pixel ratio'), 0, 8, 'decimal');
 
 		const zoomGroup = this._appendGroup('zoom');
 		const zoomLabel = $('span.browser-emulation-toolbar-label');
-		zoomLabel.textContent = localize('browser.device.scaleLabel', "Scale:");
+		zoomLabel.textContent = localize('browser.device.scaleLabel', 'Scale:');
 		zoomGroup.appendChild(zoomLabel);
-		this._zoom = this._register(new SelectBox(
-			this._buildZoomOptions(),
-			BrowserEmulationToolbar.AUTO_INDEX,
-			contextViewService,
-			defaultSelectBoxStyles,
-			{ ariaLabel: localize('browser.device.zoomAriaLabel', "Zoom factor") }
-		));
+		this._zoom = this._register(
+			new SelectBox(this._buildZoomOptions(), BrowserEmulationToolbar.AUTO_INDEX, contextViewService, defaultSelectBoxStyles, {
+				ariaLabel: localize('browser.device.zoomAriaLabel', 'Zoom factor')
+			})
+		);
 		this._zoom.render(zoomGroup);
 
 		this.element.appendChild($('.browser-emulation-toolbar-spacer'));
@@ -163,25 +170,27 @@ class BrowserEmulationToolbar extends Disposable {
 		this._register(addDisposableListener(this._heightInput.inputElement, EventType.KEY_DOWN, onEnterDims));
 
 		this._register(addDisposableListener(this._dprInput.inputElement, EventType.CHANGE, () => this._onDprInput()));
-		this._register(addDisposableListener(this._dprInput.inputElement, EventType.KEY_DOWN, (e: KeyboardEvent) => {
-			if (e.keyCode === KeyCode.Enter) {
-				this._onDprInput();
-			}
-		}));
+		this._register(
+			addDisposableListener(this._dprInput.inputElement, EventType.KEY_DOWN, (e: KeyboardEvent) => {
+				if (e.keyCode === KeyCode.Enter) {
+					this._onDprInput();
+				}
+			})
+		);
 
-		this._register(this._zoom.onDidSelect(e => {
-			const model = this._feature.model;
-			if (this._suppressChange || !model?.device) {
-				return;
-			}
-			const scale = e.index === BrowserEmulationToolbar.AUTO_INDEX
-				? undefined
-				: BrowserEmulationToolbar.ZOOM_PRESETS[e.index - 1];
-			if (scale === this._feature.scale) {
-				return;
-			}
-			this._feature.setScale(scale);
-		}));
+		this._register(
+			this._zoom.onDidSelect(e => {
+				const model = this._feature.model;
+				if (this._suppressChange || !model?.device) {
+					return;
+				}
+				const scale = e.index === BrowserEmulationToolbar.AUTO_INDEX ? undefined : BrowserEmulationToolbar.ZOOM_PRESETS[e.index - 1];
+				if (scale === this._feature.scale) {
+					return;
+				}
+				this._feature.setScale(scale);
+			})
+		);
 	}
 
 	get isVisible(): boolean {
@@ -242,8 +251,8 @@ class BrowserEmulationToolbar extends Disposable {
 
 	private _buildZoomOptions(): { text: string }[] {
 		return [
-			{ text: localize('browser.device.zoomAuto', "Auto ({0}%)", Math.round(this._autoFitScale * 100)) },
-			...BrowserEmulationToolbar.ZOOM_PRESETS.map(z => ({ text: `${Math.round(z * 100)}%` })),
+			{ text: localize('browser.device.zoomAuto', 'Auto ({0}%)', Math.round(this._autoFitScale * 100)) },
+			...BrowserEmulationToolbar.ZOOM_PRESETS.map(z => ({ text: `${Math.round(z * 100)}%` }))
 		];
 	}
 
@@ -306,15 +315,24 @@ class BrowserEmulationToolbar extends Disposable {
 		void model.setDevice({ ...device, deviceScaleFactor: next });
 	}
 
-	private _createNumberInput(parent: HTMLElement, contextViewService: IContextViewService, ariaLabel: string, min: number, max: number, inputMode: 'numeric' | 'decimal' = 'numeric'): InputBox {
+	private _createNumberInput(
+		parent: HTMLElement,
+		contextViewService: IContextViewService,
+		ariaLabel: string,
+		min: number,
+		max: number,
+		inputMode: 'numeric' | 'decimal' = 'numeric'
+	): InputBox {
 		const container = $('.browser-emulation-toolbar-input');
 		parent.appendChild(container);
-		const input = this._register(new InputBox(container, contextViewService, {
-			type: 'number',
-			ariaLabel,
-			placeholder: localize('browser.device.inputPlaceholderAuto', "auto"),
-			inputBoxStyles: defaultInputBoxStyles,
-		}));
+		const input = this._register(
+			new InputBox(container, contextViewService, {
+				type: 'number',
+				ariaLabel,
+				placeholder: localize('browser.device.inputPlaceholderAuto', 'auto'),
+				inputBoxStyles: defaultInputBoxStyles
+			})
+		);
 		input.inputElement.min = String(min);
 		input.inputElement.max = String(max);
 		input.inputElement.inputMode = inputMode;
@@ -333,7 +351,6 @@ class BrowserEmulationToolbar extends Disposable {
  * sizing to this contribution whenever device emulation is engaged.
  */
 export class BrowserEditorEmulationSupport extends BrowserEditorContribution {
-
 	private readonly _toolbar: BrowserEmulationToolbar;
 	private readonly _toolbarVisible: IContextKey<boolean>;
 	private readonly _isMobile: IContextKey<boolean>;
@@ -353,7 +370,7 @@ export class BrowserEditorEmulationSupport extends BrowserEditorContribution {
 	constructor(
 		editor: BrowserEditor,
 		@IContextKeyService contextKeyService: IContextKeyService,
-		@IInstantiationService instantiationService: IInstantiationService,
+		@IInstantiationService instantiationService: IInstantiationService
 	) {
 		super(editor);
 		this._toolbarVisible = CONTEXT_BROWSER_EMULATION_TOOLBAR_VISIBLE.bindTo(contextKeyService);
@@ -361,32 +378,28 @@ export class BrowserEditorEmulationSupport extends BrowserEditorContribution {
 		this._hasUserAgent = CONTEXT_BROWSER_EMULATION_HAS_USER_AGENT.bindTo(contextKeyService);
 
 		const actionsContainer = $('.browser-emulation-toolbar-actions');
-		const hoverDelegate = this._register(instantiationService.createInstance(
-			WorkbenchHoverDelegate,
-			'element',
-			undefined,
-			{ position: { hoverPosition: HoverPosition.ABOVE } }
-		));
-		const actionsToolbar = this._register(instantiationService.createInstance(
-			MenuWorkbenchToolBar,
-			actionsContainer,
-			MenuId.BrowserEmulationToolbar,
-			{
+		const hoverDelegate = this._register(
+			instantiationService.createInstance(WorkbenchHoverDelegate, 'element', undefined, { position: { hoverPosition: HoverPosition.ABOVE } })
+		);
+		const actionsToolbar = this._register(
+			instantiationService.createInstance(MenuWorkbenchToolBar, actionsContainer, MenuId.BrowserEmulationToolbar, {
 				hoverDelegate,
 				highlightToggledItems: true,
 				toolbarOptions: { primaryGroup: () => true },
-				menuOptions: { shouldForwardArgs: true },
-			}
-		));
+				menuOptions: { shouldForwardArgs: true }
+			})
+		);
 		actionsToolbar.context = editor;
 
 		this._toolbar = this._register(instantiationService.createInstance(BrowserEmulationToolbar, this, actionsContainer, hoverDelegate));
 
 		// React to our own scale state: refresh the toolbar, sync context keys, and relayout.
-		this._register(this._onDidChangeScale.event(() => {
-			this._toolbar.refresh();
-			this.editor.layoutBrowserContainer();
-		}));
+		this._register(
+			this._onDidChangeScale.event(() => {
+				this._toolbar.refresh();
+				this.editor.layoutBrowserContainer();
+			})
+		);
 		this._register(this._onDidChangeAutoFitScale.event(scale => this._toolbar.setAutoFitScale(scale)));
 	}
 
@@ -423,9 +436,7 @@ export class BrowserEditorEmulationSupport extends BrowserEditorContribution {
 		const device = this.editor.model?.device;
 		const width = device?.width;
 		const height = device?.height;
-		const fitScale = paneWidth > 0 && paneHeight > 0
-			? Math.min(width ? paneWidth / width : 1, height ? paneHeight / height : 1, 1)
-			: 1;
+		const fitScale = paneWidth > 0 && paneHeight > 0 ? Math.min(width ? paneWidth / width : 1, height ? paneHeight / height : 1, 1) : 1;
 		if (this._autoFitScale !== fitScale) {
 			this._autoFitScale = fitScale;
 			this._onDidChangeAutoFitScale.fire(fitScale);
@@ -440,7 +451,7 @@ export class BrowserEditorEmulationSupport extends BrowserEditorContribution {
 			// is already accounted for via padding).
 			left: Math.max(0, (paneWidth - layoutWidth) / 2),
 			top: Math.max(0, (paneHeight - layoutHeight) / 2),
-			emulation: { scale },
+			emulation: { scale }
 		};
 	}
 
@@ -449,21 +460,23 @@ export class BrowserEditorEmulationSupport extends BrowserEditorContribution {
 		this._syncContextKeys(model.device);
 		this._updateSashState();
 		this._setToolbarVisible(!!model.device);
-		store.add(model.onDidChangeDevice(device => {
-			this._updateSashState();
-			// Turning emulation off discards any in-progress scale override so
-			// reopening the toolbar starts clean.
-			if (!device && this._scale !== undefined) {
-				this.setScale(undefined);
-			}
-			if (device) {
-				lastSettings.device = device;
-			}
-			this._toolbar.refresh();
-			this._syncContextKeys(device);
-			this._setToolbarVisible(!!device);
-			this.editor.layoutBrowserContainer();
-		}));
+		store.add(
+			model.onDidChangeDevice(device => {
+				this._updateSashState();
+				// Turning emulation off discards any in-progress scale override so
+				// reopening the toolbar starts clean.
+				if (!device && this._scale !== undefined) {
+					this.setScale(undefined);
+				}
+				if (device) {
+					lastSettings.device = device;
+				}
+				this._toolbar.refresh();
+				this._syncContextKeys(device);
+				this._setToolbarVisible(!!device);
+				this.editor.layoutBrowserContainer();
+			})
+		);
 	}
 
 	override onModelDetached(): void {
@@ -478,9 +491,13 @@ export class BrowserEditorEmulationSupport extends BrowserEditorContribution {
 	// -- Public API consumed by toolbar + actions --------------------------
 
 	/** Current renderer-side scale; undefined = auto-fit. */
-	get scale(): number | undefined { return this._scale; }
+	get scale(): number | undefined {
+		return this._scale;
+	}
 	/** Convenience accessor for the toolbar — proxies the editor's model. */
-	get model(): IBrowserViewModel | undefined { return this.editor.model; }
+	get model(): IBrowserViewModel | undefined {
+		return this.editor.model;
+	}
 
 	setScale(scale: number | undefined): void {
 		if (this._scale === scale) {
@@ -611,16 +628,28 @@ export class BrowserEditorEmulationSupport extends BrowserEditorContribution {
 	 */
 	private _createResizeSashes(container: HTMLElement): void {
 		const SASH_OFFSET = 6;
-		const eastSash = this._register(new Sash(container, {
-			getVerticalSashLeft: () => container.clientWidth + SASH_OFFSET,
-			getVerticalSashTop: () => 0,
-			getVerticalSashHeight: () => container.clientHeight,
-		}, { orientation: Orientation.VERTICAL, orthogonalEdge: OrthogonalEdge.South }));
-		const southSash = this._register(new Sash(container, {
-			getHorizontalSashTop: () => container.clientHeight + SASH_OFFSET,
-			getHorizontalSashLeft: () => 0,
-			getHorizontalSashWidth: () => container.clientWidth,
-		}, { orientation: Orientation.HORIZONTAL, orthogonalEdge: OrthogonalEdge.East }));
+		const eastSash = this._register(
+			new Sash(
+				container,
+				{
+					getVerticalSashLeft: () => container.clientWidth + SASH_OFFSET,
+					getVerticalSashTop: () => 0,
+					getVerticalSashHeight: () => container.clientHeight
+				},
+				{ orientation: Orientation.VERTICAL, orthogonalEdge: OrthogonalEdge.South }
+			)
+		);
+		const southSash = this._register(
+			new Sash(
+				container,
+				{
+					getHorizontalSashTop: () => container.clientHeight + SASH_OFFSET,
+					getHorizontalSashLeft: () => 0,
+					getHorizontalSashWidth: () => container.clientWidth
+				},
+				{ orientation: Orientation.HORIZONTAL, orthogonalEdge: OrthogonalEdge.East }
+			)
+		);
 		southSash.orthogonalEndSash = eastSash;
 		eastSash.orthogonalEndSash = southSash;
 		this._eastSash = eastSash;
@@ -646,16 +675,17 @@ export class BrowserEditorEmulationSupport extends BrowserEditorContribution {
 			const pane = this.editor.paneSize;
 			const containerRect = container.getBoundingClientRect();
 			// Mirror computeContainerLayout's fit-scale math to derive starting scale.
-			const fitScale = pane.width > 0 && pane.height > 0
-				? Math.min(device.width ? pane.width / device.width : 1, device.height ? pane.height / device.height : 1, 1)
-				: 1;
+			const fitScale =
+				pane.width > 0 && pane.height > 0
+					? Math.min(device.width ? pane.width / device.width : 1, device.height ? pane.height / device.height : 1, 1)
+					: 1;
 			const startScale = this._scale ?? fitScale;
 			drag = {
 				startContainerW: containerRect.width,
 				startContainerH: containerRect.height,
 				scale: Math.max(0.01, startScale),
 				paneW: pane.width,
-				paneH: pane.height,
+				paneH: pane.height
 			};
 		};
 
@@ -697,9 +727,7 @@ export class BrowserEditorEmulationSupport extends BrowserEditorContribution {
 			return;
 		}
 		const device = model.device;
-		void model.setDevice(axis === 'x'
-			? { ...device, width: undefined }
-			: { ...device, height: undefined });
+		void model.setDevice(axis === 'x' ? { ...device, width: undefined } : { ...device, height: undefined });
 	}
 }
 
@@ -724,8 +752,8 @@ class ToggleBrowserEmulationAction extends Action2 {
 				id: MenuId.BrowserActionsToolbar,
 				group: BrowserActionGroup.Tools,
 				order: 3,
-				isHiddenByDefault: true,
-			},
+				isHiddenByDefault: true
+			}
 		});
 	}
 
@@ -739,10 +767,10 @@ class ToggleBrowserEmulationAction extends Action2 {
 MenuRegistry.appendMenuItem(MenuId.BrowserEmulationToolbar, {
 	command: {
 		id: ToggleBrowserEmulationAction.ID,
-		title: localize('browser.emulationToolbar.close', "Close"),
-		icon: Codicon.close,
+		title: localize('browser.emulationToolbar.close', 'Close'),
+		icon: Codicon.close
 	},
-	order: 100,
+	order: 100
 });
 
 class ToggleBrowserMobileEmulationAction extends Action2 {
@@ -756,7 +784,7 @@ class ToggleBrowserMobileEmulationAction extends Action2 {
 			icon: Codicon.deviceMobile,
 			f1: true,
 			toggled: CONTEXT_BROWSER_EMULATION_IS_MOBILE,
-			precondition: BROWSER_EDITOR_ACTIVE,
+			precondition: BROWSER_EDITOR_ACTIVE
 		});
 	}
 
@@ -769,30 +797,54 @@ class ToggleBrowserMobileEmulationAction extends Action2 {
 MenuRegistry.appendMenuItem(MenuId.BrowserEmulationToolbar, {
 	command: {
 		id: ToggleBrowserMobileEmulationAction.ID,
-		title: localize('browser.emulationToolbar.mobile', "Mobile Emulation"),
+		title: localize('browser.emulationToolbar.mobile', 'Mobile Emulation'),
 		icon: Codicon.deviceMobile,
-		toggled: CONTEXT_BROWSER_EMULATION_IS_MOBILE,
+		toggled: CONTEXT_BROWSER_EMULATION_IS_MOBILE
 	},
-	order: 20,
+	order: 20
 });
 
 const DEFAULT_BROWSER_DEVICE_PRESETS: readonly IBrowserDevicePreset[] = [
 	{
 		name: 'iPhone 15 Pro',
-		device: { width: 393, height: 852, mobile: true, deviceScaleFactor: 3, userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1' },
+		device: {
+			width: 393,
+			height: 852,
+			mobile: true,
+			deviceScaleFactor: 3,
+			userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1'
+		}
 	},
 	{
 		name: 'iPhone SE',
-		device: { width: 375, height: 667, mobile: true, deviceScaleFactor: 2, userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1' },
+		device: {
+			width: 375,
+			height: 667,
+			mobile: true,
+			deviceScaleFactor: 2,
+			userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1'
+		}
 	},
 	{
 		name: 'Pixel 8',
-		device: { width: 412, height: 915, mobile: true, deviceScaleFactor: 2.625, userAgent: 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Mobile Safari/537.36' },
+		device: {
+			width: 412,
+			height: 915,
+			mobile: true,
+			deviceScaleFactor: 2.625,
+			userAgent: 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Mobile Safari/537.36'
+		}
 	},
 	{
 		name: 'iPad Mini',
-		device: { width: 768, height: 1024, mobile: true, deviceScaleFactor: 2, userAgent: 'Mozilla/5.0 (iPad; CPU OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1' },
-	},
+		device: {
+			width: 768,
+			height: 1024,
+			mobile: true,
+			deviceScaleFactor: 2,
+			userAgent: 'Mozilla/5.0 (iPad; CPU OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1'
+		}
+	}
 ];
 
 class PickBrowserDevicePresetAction extends Action2 {
@@ -805,7 +857,7 @@ class PickBrowserDevicePresetAction extends Action2 {
 			category: BrowserActionCategory,
 			icon: Codicon.library,
 			f1: true,
-			precondition: BROWSER_EDITOR_ACTIVE,
+			precondition: BROWSER_EDITOR_ACTIVE
 		});
 	}
 
@@ -822,15 +874,16 @@ class PickBrowserDevicePresetAction extends Action2 {
 		type PresetItem = IQuickPickItem & { preset: IBrowserDevicePreset };
 		const items: PresetItem[] = DEFAULT_BROWSER_DEVICE_PRESETS.map(p => ({
 			label: p.name,
-			description: p.device?.width && p.device?.height
-				? `${p.device.width}\u00D7${p.device.height}${p.device?.mobile ? ` \u2022 ${localize('browser.devicePresets.mobileTag', "mobile")}` : ''}`
-				: undefined,
-			preset: p,
+			description:
+				p.device?.width && p.device?.height
+					? `${p.device.width}\u00D7${p.device.height}${p.device?.mobile ? ` \u2022 ${localize('browser.devicePresets.mobileTag', 'mobile')}` : ''}`
+					: undefined,
+			preset: p
 		}));
 
 		const picked = await quickInputService.pick(items, {
-			placeHolder: localize('browser.devicePresets.placeholder', "Select a device preset"),
-			matchOnDescription: true,
+			placeHolder: localize('browser.devicePresets.placeholder', 'Select a device preset'),
+			matchOnDescription: true
 		});
 		if (picked) {
 			support.applyPreset(picked.preset);
@@ -840,10 +893,10 @@ class PickBrowserDevicePresetAction extends Action2 {
 MenuRegistry.appendMenuItem(MenuId.BrowserEmulationToolbar, {
 	command: {
 		id: PickBrowserDevicePresetAction.ID,
-		title: localize('browser.emulationToolbar.presets', "Apply Preset..."),
-		icon: Codicon.library,
+		title: localize('browser.emulationToolbar.presets', 'Apply Preset...'),
+		icon: Codicon.library
 	},
-	order: 5,
+	order: 5
 });
 
 class SetBrowserUserAgentAction extends Action2 {
@@ -857,7 +910,7 @@ class SetBrowserUserAgentAction extends Action2 {
 			icon: Codicon.tag,
 			f1: true,
 			toggled: CONTEXT_BROWSER_EMULATION_HAS_USER_AGENT,
-			precondition: BROWSER_EDITOR_ACTIVE,
+			precondition: BROWSER_EDITOR_ACTIVE
 		});
 	}
 
@@ -871,8 +924,8 @@ class SetBrowserUserAgentAction extends Action2 {
 		}
 		const quickInputService = accessor.get(IQuickInputService);
 		const value = await quickInputService.input({
-			prompt: localize('browser.userAgent.prompt', "User agent string (leave empty for VS Code default)"),
-			value: support.userAgent ?? '',
+			prompt: localize('browser.userAgent.prompt', 'User agent string (leave empty for VS Code default)'),
+			value: support.userAgent ?? ''
 		});
 		if (value === undefined) {
 			return;
@@ -883,11 +936,11 @@ class SetBrowserUserAgentAction extends Action2 {
 MenuRegistry.appendMenuItem(MenuId.BrowserEmulationToolbar, {
 	command: {
 		id: SetBrowserUserAgentAction.ID,
-		title: localize('browser.emulationToolbar.userAgent', "Set User Agent..."),
+		title: localize('browser.emulationToolbar.userAgent', 'Set User Agent...'),
 		icon: Codicon.tag,
-		toggled: CONTEXT_BROWSER_EMULATION_HAS_USER_AGENT,
+		toggled: CONTEXT_BROWSER_EMULATION_HAS_USER_AGENT
 	},
-	order: 6,
+	order: 6
 });
 
 class ResetBrowserEmulationAction extends Action2 {
@@ -900,7 +953,7 @@ class ResetBrowserEmulationAction extends Action2 {
 			category: BrowserActionCategory,
 			icon: Codicon.discard,
 			f1: true,
-			precondition: ContextKeyExpr.and(BROWSER_EDITOR_ACTIVE, CONTEXT_BROWSER_EMULATION_TOOLBAR_VISIBLE),
+			precondition: ContextKeyExpr.and(BROWSER_EDITOR_ACTIVE, CONTEXT_BROWSER_EMULATION_TOOLBAR_VISIBLE)
 		});
 	}
 
@@ -913,10 +966,10 @@ class ResetBrowserEmulationAction extends Action2 {
 MenuRegistry.appendMenuItem(MenuId.BrowserEmulationToolbar, {
 	command: {
 		id: ResetBrowserEmulationAction.ID,
-		title: localize('browser.emulationToolbar.reset', "Reset"),
-		icon: Codicon.discard,
+		title: localize('browser.emulationToolbar.reset', 'Reset'),
+		icon: Codicon.discard
 	},
-	order: 90,
+	order: 90
 });
 
 registerAction2(ToggleBrowserEmulationAction);

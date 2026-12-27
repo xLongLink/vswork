@@ -19,9 +19,7 @@ import { BaseIssueContribution } from '../common/issue.contribution.js';
 import { BrowserRecordingService, IRecordingService } from './recordingService.js';
 import { BrowserGitHubUploadService, IGitHubUploadService } from './githubUploadService.js';
 
-
 class WebIssueContribution extends BaseIssueContribution {
-
 	static readonly ID = 'workbench.contrib.webIssue';
 
 	constructor(@IProductService productService: IProductService, @IConfigurationService configurationService: IConfigurationService) {
@@ -31,8 +29,8 @@ class WebIssueContribution extends BaseIssueContribution {
 				'issueReporter.experimental.webReporter': {
 					type: 'boolean',
 					default: productService.quality !== 'stable',
-					description: 'Enable experimental issue reporter for web.',
-				},
+					description: 'Enable experimental issue reporter for web.'
+				}
 			}
 		});
 	}
@@ -45,6 +43,6 @@ registerSingleton(IIssueFormService, IssueFormService, InstantiationType.Delayed
 registerSingleton(IRecordingService, BrowserRecordingService, InstantiationType.Delayed);
 registerSingleton(IGitHubUploadService, BrowserGitHubUploadService, InstantiationType.Delayed);
 
-CommandsRegistry.registerCommand('_issues.getSystemStatus', (accessor) => {
-	return nls.localize('statusUnsupported', "The --status argument is not yet supported in browsers.");
+CommandsRegistry.registerCommand('_issues.getSystemStatus', accessor => {
+	return nls.localize('statusUnsupported', 'The --status argument is not yet supported in browsers.');
 });

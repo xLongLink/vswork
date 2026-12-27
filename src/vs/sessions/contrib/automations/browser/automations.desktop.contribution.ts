@@ -34,26 +34,31 @@ registerWorkbenchContribution2(AutomationsCustomViewContribution.ID, Automations
 AccessibleViewRegistry.register(new AutomationsCustomViewAccessibilityHelp());
 AccessibleViewRegistry.register(new AutomationsCustomViewAccessibleView());
 
-registerAction2(class ManageAutomationsAction extends Action2 {
-	constructor() {
-		super({
-			id: 'sessionsView.manageAutomations',
-			title: localize2('manageAutomations', "Manage Automations"),
-		});
-	}
+registerAction2(
+	class ManageAutomationsAction extends Action2 {
+		constructor() {
+			super({
+				id: 'sessionsView.manageAutomations',
+				title: localize2('manageAutomations', 'Manage Automations')
+			});
+		}
 
-	override async run(accessor: ServicesAccessor): Promise<void> {
-		const configurationService = accessor.get(IConfigurationService);
-		// Every arm opens Automations here, before the modal or the cards view is chosen.
-		logUnconfiguredSettingExperimentTrigger(accessor.get(ITelemetryService), configurationService, AUTOMATIONS_MODAL_SETTING);
-		if (configurationService.getValue<boolean>(AUTOMATIONS_MODAL_SETTING) === true) {
-			if (configurationService.getValue<boolean>(CHAT_AUTOMATIONS_ENABLED_SETTING) !== true || configurationService.getValue<boolean>(ChatAIDisabledSettingId)) {
+		override async run(accessor: ServicesAccessor): Promise<void> {
+			const configurationService = accessor.get(IConfigurationService);
+			// Every arm opens Automations here, before the modal or the cards view is chosen.
+			logUnconfiguredSettingExperimentTrigger(accessor.get(ITelemetryService), configurationService, AUTOMATIONS_MODAL_SETTING);
+			if (configurationService.getValue<boolean>(AUTOMATIONS_MODAL_SETTING) === true) {
+				if (
+					configurationService.getValue<boolean>(CHAT_AUTOMATIONS_ENABLED_SETTING) !== true ||
+					configurationService.getValue<boolean>(ChatAIDisabledSettingId)
+				) {
+					return;
+				}
+				accessor.get(ICustomViewService).hideCustomView();
+				await accessor.get(IEditorService).openEditor(AutomationsEditorInput.getOrCreate(), { pinned: true });
 				return;
 			}
-			accessor.get(ICustomViewService).hideCustomView();
-			await accessor.get(IEditorService).openEditor(AutomationsEditorInput.getOrCreate(), { pinned: true });
-			return;
+			accessor.get(ICustomViewService).showCustomView(AUTOMATIONS_CUSTOM_VIEW_ID);
 		}
-		accessor.get(ICustomViewService).showCustomView(AUTOMATIONS_CUSTOM_VIEW_ID);
 	}
-});
+);

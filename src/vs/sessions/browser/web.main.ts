@@ -32,12 +32,11 @@ import type { SessionsWorkbenchFactory } from './workbenchFactory.js';
 import { IWorkbenchConstructionOptions } from '../../workbench/browser/web.api.js';
 
 export class SessionsBrowserMain extends BrowserMain {
-
 	/** Entry points can select a presentation while sharing service initialization. */
 	constructor(
 		domElement: HTMLElement,
 		configuration: IWorkbenchConstructionOptions,
-		private readonly workbenchFactory: SessionsWorkbenchFactory,
+		private readonly workbenchFactory: SessionsWorkbenchFactory
 	) {
 		super(domElement, configuration);
 	}
@@ -57,7 +56,7 @@ export class SessionsBrowserMain extends BrowserMain {
 		uriIdentityService: IUriIdentityService,
 		policyService: IPolicyService,
 		logService: ILogService,
-		remoteAuthorityResolverService: IRemoteAuthorityResolverService,
+		remoteAuthorityResolverService: IRemoteAuthorityResolverService
 	): Promise<{ configurationService: IWorkbenchConfigurationService; storageService: IStorageService }> {
 		// Use sessions workspace/configuration services instead of the standard
 		// WorkspaceService. This mirrors what SessionsMain does on desktop:
@@ -82,7 +81,7 @@ export class SessionsBrowserMain extends BrowserMain {
 			policyService,
 			logService,
 			configurationCache,
-			environmentService,
+			environmentService
 		);
 
 		try {
@@ -104,7 +103,18 @@ export class SessionsBrowserMain extends BrowserMain {
 		const workspaceTrustEnablementService = new WorkspaceTrustEnablementService(configurationService, environmentService);
 		serviceCollection.set(IWorkspaceTrustEnablementService, workspaceTrustEnablementService);
 
-		const workspaceTrustManagementService = new WorkspaceTrustManagementService(configurationService, remoteAuthorityResolverService, storageService, uriIdentityService, environmentService, workspaceContextService, workspaceTrustEnablementService, fileService, canonicalUriService, logService);
+		const workspaceTrustManagementService = new WorkspaceTrustManagementService(
+			configurationService,
+			remoteAuthorityResolverService,
+			storageService,
+			uriIdentityService,
+			environmentService,
+			workspaceContextService,
+			workspaceTrustEnablementService,
+			fileService,
+			canonicalUriService,
+			logService
+		);
 		serviceCollection.set(IWorkspaceTrustManagementService, workspaceTrustManagementService);
 
 		return { configurationService, storageService };

@@ -15,9 +15,7 @@ type ChatSessionIdentifier = {
 	readonly sessionId: string;
 };
 
-
 export namespace LocalChatSessionUri {
-
 	export const scheme = Schemas.vscodeLocalChatSession;
 
 	export function forSession(sessionId: string): URI {

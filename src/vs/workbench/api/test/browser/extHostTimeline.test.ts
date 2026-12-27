@@ -17,7 +17,12 @@ import { MainThreadTimelineShape } from '../../common/extHost.protocol.js';
 import { ExtHostTimeline } from '../../common/extHostTimeline.js';
 import { MarkdownString, ThemeColor, ThemeIcon, TimelineItem, TimelineTriggerKind as ApiTimelineTriggerKind } from '../../common/extHostTypes.js';
 import { SingleProxyRPCProtocol } from '../common/testRPCProtocol.js';
-import { TimelineOptions, TimelineProviderDescriptor, TimelineTriggerKind, WorkspaceTimelineProviderDescriptor } from '../../../contrib/timeline/common/timeline.js';
+import {
+	TimelineOptions,
+	TimelineProviderDescriptor,
+	TimelineTriggerKind,
+	WorkspaceTimelineProviderDescriptor
+} from '../../../contrib/timeline/common/timeline.js';
 import { nullExtensionDescription } from '../../../services/extensions/common/extensions.js';
 import { MarshalledId } from '../../../../base/common/marshallingIds.js';
 
@@ -26,7 +31,7 @@ suite('ExtHostTimeline', function () {
 
 	const uri = URI.parse('file:///timeline.txt');
 	const options: TimelineOptions = { cacheResults: true, triggerKind: TimelineTriggerKind.Automatic };
-	const converter = new class extends mock<CommandsConverter>() { };
+	const converter = new (class extends mock<CommandsConverter>() {})();
 	const providerId = 'test-timeline';
 	const providerLabel = 'Test Timeline';
 
@@ -36,31 +41,36 @@ suite('ExtHostTimeline', function () {
 
 	function createTimeline() {
 		let argumentProcessor!: ArgumentProcessor;
-		const commands = new class extends mock<ExtHostCommands>() {
+		const commands = new (class extends mock<ExtHostCommands>() {
 			override registerArgumentProcessor(processor: ArgumentProcessor): void {
 				argumentProcessor = processor;
 			}
-		};
+		})();
 		const calls: unknown[][] = [];
 		const registrations: unknown[][] = [];
-		const proxy = new class extends mock<MainThreadTimelineShape>() {
+		const proxy = new (class extends mock<MainThreadTimelineShape>() {
 			override $registerTimelineProvider(provider: TimelineProviderDescriptor): void {
 				registrations.push(['timeline', provider]);
 			}
-			override $unregisterTimelineProvider(): void { }
+			override $unregisterTimelineProvider(): void {}
 			override $registerWorkspaceTimelineProvider(provider: WorkspaceTimelineProviderDescriptor): void {
 				registrations.push(['workspaceTimeline', provider]);
 			}
-			override $unregisterWorkspaceTimelineProvider(): void { }
+			override $unregisterWorkspaceTimelineProvider(): void {}
 			override $emitTimelineChangeEvent(id: string, uris: UriComponents[] | undefined): void {
 				calls.push(['change', id, uris?.map(uri => URI.revive(uri).toString())]);
 			}
 			override $emitWorkspaceTimelineChangeEvent(id: string): void {
 				calls.push(['workspaceChange', id]);
 			}
-		};
+		})();
 		const timeline = new ExtHostTimeline(SingleProxyRPCProtocol(proxy), commands);
-		return { timeline, calls, registrations, processArgument: (arg: unknown, extension: IExtensionDescription | undefined) => argumentProcessor.processArgument(arg, extension) };
+		return {
+			timeline,
+			calls,
+			registrations,
+			processArgument: (arg: unknown, extension: IExtensionDescription | undefined) => argumentProcessor.processArgument(arg, extension)
+		};
 	}
 
 	function toContext(handle: string, source: string, uri: URI | undefined) {
@@ -70,12 +80,22 @@ suite('ExtHostTimeline', function () {
 	test('registers providers with the id and label passed at registration', function () {
 		const { timeline, registrations } = createTimeline();
 		const extension = createExtension('test.timeline');
-		store.add(timeline.registerTimelineProvider(providerId, providerLabel, ['file', 'git'], { provideTimeline: () => undefined }, extension.identifier, converter));
-		store.add(timeline.registerWorkspaceTimelineProvider(providerId, providerLabel, { provideWorkspaceTimeline: () => undefined }, extension.identifier, converter));
+		store.add(
+			timeline.registerTimelineProvider(providerId, providerLabel, ['file', 'git'], { provideTimeline: () => undefined }, extension.identifier, converter)
+		);
+		store.add(
+			timeline.registerWorkspaceTimelineProvider(
+				providerId,
+				providerLabel,
+				{ provideWorkspaceTimeline: () => undefined },
+				extension.identifier,
+				converter
+			)
+		);
 
 		assert.deepStrictEqual(registrations, [
 			['timeline', { id: providerId, label: providerLabel, scheme: ['file', 'git'] }],
-			['workspaceTimeline', { id: providerId, label: providerLabel }],
+			['workspaceTimeline', { id: providerId, label: providerLabel }]
 		]);
 	});
 
@@ -84,7 +104,7 @@ suite('ExtHostTimeline', function () {
 		const extension = createExtension('test.timeline');
 		const item = new TimelineItem('first item', 1);
 		const provider = {
-			provideTimeline: () => ({ items: [item] }),
+			provideTimeline: () => ({ items: [item] })
 		};
 		const registration = store.add(timeline.registerTimelineProvider(providerId, providerLabel, 'file', provider, extension.identifier, converter));
 		const result = await timeline.$getTimeline(providerId, uri, options, CancellationToken.None);
@@ -103,16 +123,25 @@ suite('ExtHostTimeline', function () {
 		const extension = createExtension('test.timeline');
 		const deferredResult = new DeferredPromise<{ items: TimelineItem[] }>();
 		const provider = {
-			provideTimeline: () => deferredResult.p,
+			provideTimeline: () => deferredResult.p
 		};
 		const registration = store.add(timeline.registerTimelineProvider(providerId, providerLabel, 'file', provider, extension.identifier, converter));
 		const resultPromise = timeline.$getTimeline(providerId, uri, options, CancellationToken.None);
 
 		registration.dispose();
-		const replacement = store.add(timeline.registerTimelineProvider(providerId, providerLabel, 'file', {
-			...provider,
-			provideTimeline: () => ({ items: [] }),
-		}, extension.identifier, converter));
+		const replacement = store.add(
+			timeline.registerTimelineProvider(
+				providerId,
+				providerLabel,
+				'file',
+				{
+					...provider,
+					provideTimeline: () => ({ items: [] })
+				},
+				extension.identifier,
+				converter
+			)
+		);
 		deferredResult.complete({ items: [new TimelineItem('stale item', 1)] });
 
 		assert.strictEqual(await resultPromise, undefined);
@@ -132,44 +161,49 @@ suite('ExtHostTimeline', function () {
 		const second: vscode.TimelineItem = new TimelineItem('second item', 1);
 		second.id = 'second';
 		const provider = { provideTimeline: () => ({ items: [first, second] }) };
-		const toInternal = new class extends mock<CommandsConverter>() {
+		const toInternal = new (class extends mock<CommandsConverter>() {
 			override toInternal(command: vscode.Command) {
 				return { id: command.command, title: command.title };
 			}
-		};
+		})();
 		const registration = store.add(timeline.registerTimelineProvider(providerId, providerLabel, 'file', provider, owner.identifier, toInternal));
 		const result = await timeline.$getTimeline(providerId, uri, options, CancellationToken.None);
 		const [firstContext, secondContext] = result!.items.map(item => toContext(item.handle, providerId, uri));
 
 		const copy = processArgument(firstContext, createExtension('test.other')) as vscode.TimelineItem;
 		const copies = processArgument([firstContext, secondContext], createExtension('test.other')) as vscode.TimelineItem[];
-		assert.deepStrictEqual({
-			owner: processArgument(firstContext, owner) === first,
-			ownerSelection: (processArgument([firstContext, secondContext], owner) as vscode.TimelineItem[]).every((item, index) => item === [first, second][index]),
-			copy: { ...copy },
-			copyIsFrozen: Object.isFrozen(copy) && copy !== first,
-			copies: copies.map(item => item.label),
-			withoutExtension: processArgument(firstContext, undefined),
-			selectionWithoutExtension: processArgument([firstContext, secondContext], undefined),
-		}, {
-			owner: true,
-			ownerSelection: true,
-			copy: {
-				label: 'first item',
-				timestamp: 2,
-				id: 'first',
-				iconPath: undefined,
-				description: 'description',
-				tooltip: undefined,
-				resourceUri: first.resourceUri,
-				contextValue: 'commit',
-				accessibilityInformation: undefined,
+		assert.deepStrictEqual(
+			{
+				owner: processArgument(firstContext, owner) === first,
+				ownerSelection: (processArgument([firstContext, secondContext], owner) as vscode.TimelineItem[]).every(
+					(item, index) => item === [first, second][index]
+				),
+				copy: { ...copy },
+				copyIsFrozen: Object.isFrozen(copy) && copy !== first,
+				copies: copies.map(item => item.label),
+				withoutExtension: processArgument(firstContext, undefined),
+				selectionWithoutExtension: processArgument([firstContext, secondContext], undefined)
 			},
-			copyIsFrozen: true,
-			copies: ['first item', 'second item'],
-			withoutExtension: undefined,
-			selectionWithoutExtension: undefined,
-		});
+			{
+				owner: true,
+				ownerSelection: true,
+				copy: {
+					label: 'first item',
+					timestamp: 2,
+					id: 'first',
+					iconPath: undefined,
+					description: 'description',
+					tooltip: undefined,
+					resourceUri: first.resourceUri,
+					contextValue: 'commit',
+					accessibilityInformation: undefined
+				},
+				copyIsFrozen: true,
+				copies: ['first item', 'second item'],
+				withoutExtension: undefined,
+				selectionWithoutExtension: undefined
+			}
+		);
 		registration.dispose();
 	});
 
@@ -177,19 +211,31 @@ suite('ExtHostTimeline', function () {
 		const { timeline, processArgument } = createTimeline();
 		const resourceUri = URI.parse('git:/timeline.txt?ref');
 		const item: vscode.TimelineItem = new TimelineItem(resourceUri, 1);
-		const registration = store.add(timeline.registerTimelineProvider(providerId, providerLabel, 'file', { provideTimeline: () => ({ items: [item] }) }, createExtension('test.owner').identifier, converter));
+		const registration = store.add(
+			timeline.registerTimelineProvider(
+				providerId,
+				providerLabel,
+				'file',
+				{ provideTimeline: () => ({ items: [item] }) },
+				createExtension('test.owner').identifier,
+				converter
+			)
+		);
 		const result = await timeline.$getTimeline(providerId, uri, options, CancellationToken.None);
 		const copy = processArgument(toContext(result!.items[0].handle, providerId, uri), createExtension('test.other')) as vscode.TimelineItem;
 
-		assert.deepStrictEqual({
-			item: { label: item.label, resourceUri: item.resourceUri?.toString() },
-			converted: { label: result!.items[0].label, resourceUri: result!.items[0].resourceUri?.toString() },
-			copy: { label: copy.label, resourceUri: copy.resourceUri?.toString() },
-		}, {
-			item: { label: undefined, resourceUri: 'git:/timeline.txt?ref' },
-			converted: { label: undefined, resourceUri: 'git:/timeline.txt?ref' },
-			copy: { label: undefined, resourceUri: 'git:/timeline.txt?ref' },
-		});
+		assert.deepStrictEqual(
+			{
+				item: { label: item.label, resourceUri: item.resourceUri?.toString() },
+				converted: { label: result!.items[0].label, resourceUri: result!.items[0].resourceUri?.toString() },
+				copy: { label: copy.label, resourceUri: copy.resourceUri?.toString() }
+			},
+			{
+				item: { label: undefined, resourceUri: 'git:/timeline.txt?ref' },
+				converted: { label: undefined, resourceUri: 'git:/timeline.txt?ref' },
+				copy: { label: undefined, resourceUri: 'git:/timeline.txt?ref' }
+			}
+		);
 		registration.dispose();
 	});
 
@@ -201,32 +247,43 @@ suite('ExtHostTimeline', function () {
 		item.tooltip.isTrusted = { enabledCommands: ['test.command'] };
 		item.accessibilityInformation = { label: 'label' };
 		item.iconPath = new ThemeIcon('git-commit', new ThemeColor('color'));
-		const registration = store.add(timeline.registerTimelineProvider(providerId, providerLabel, 'file', { provideTimeline: () => ({ items: [item] }) }, owner.identifier, converter));
+		const registration = store.add(
+			timeline.registerTimelineProvider(providerId, providerLabel, 'file', { provideTimeline: () => ({ items: [item] }) }, owner.identifier, converter)
+		);
 		const result = await timeline.$getTimeline(providerId, uri, options, CancellationToken.None);
 
 		const copy = processArgument(toContext(result!.items[0].handle, providerId, uri), createExtension('test.other')) as vscode.TimelineItem;
-		const tryChange = (change: () => void) => { try { change(); } catch { /* frozen */ } };
+		const tryChange = (change: () => void) => {
+			try {
+				change();
+			} catch {
+				/* frozen */
+			}
+		};
 		tryChange(() => (copy.tooltip as vscode.MarkdownString).appendMarkdown(' changed'));
 		tryChange(() => ((copy.tooltip as vscode.MarkdownString).isTrusted as { enabledCommands: string[] }).enabledCommands.push('other.command'));
-		tryChange(() => (copy.accessibilityInformation as { label: string }).label = 'changed');
-		tryChange(() => ((copy.iconPath as ThemeIcon).color as ThemeColor).id = 'changed');
+		tryChange(() => ((copy.accessibilityInformation as { label: string }).label = 'changed'));
+		tryChange(() => (((copy.iconPath as ThemeIcon).color as ThemeColor).id = 'changed'));
 
 		const tooltip = item.tooltip as vscode.MarkdownString;
-		assert.deepStrictEqual({
-			tooltip: tooltip.value,
-			isTrusted: tooltip.isTrusted,
-			accessibilityInformation: item.accessibilityInformation,
-			color: (item.iconPath as ThemeIcon).color?.id,
-			copiedTooltip: (copy.tooltip as vscode.MarkdownString).value,
-			ownerIsFrozen: Object.isFrozen(item) || Object.isFrozen(item.accessibilityInformation) || Object.isFrozen(item.iconPath),
-		}, {
-			tooltip: 'tooltip',
-			isTrusted: { enabledCommands: ['test.command'] },
-			accessibilityInformation: { label: 'label' },
-			color: 'color',
-			copiedTooltip: 'tooltip changed',
-			ownerIsFrozen: false,
-		});
+		assert.deepStrictEqual(
+			{
+				tooltip: tooltip.value,
+				isTrusted: tooltip.isTrusted,
+				accessibilityInformation: item.accessibilityInformation,
+				color: (item.iconPath as ThemeIcon).color?.id,
+				copiedTooltip: (copy.tooltip as vscode.MarkdownString).value,
+				ownerIsFrozen: Object.isFrozen(item) || Object.isFrozen(item.accessibilityInformation) || Object.isFrozen(item.iconPath)
+			},
+			{
+				tooltip: 'tooltip',
+				isTrusted: { enabledCommands: ['test.command'] },
+				accessibilityInformation: { label: 'label' },
+				color: 'color',
+				copiedTooltip: 'tooltip changed',
+				ownerIsFrozen: false
+			}
+		);
 		registration.dispose();
 	});
 
@@ -240,24 +297,32 @@ suite('ExtHostTimeline', function () {
 			provideTimeline: (_uri: vscode.Uri, options: vscode.TimelineOptions) => {
 				requests.push(options);
 				return { items: [new TimelineItem('item', 1)], cursor: 'next' };
-			},
+			}
 		};
 		const registration = store.add(timeline.registerTimelineProvider(providerId, providerLabel, 'file', provider, extension.identifier, converter));
 
-		const result = await timeline.$getTimeline(providerId, uri, { cursor: 'start', limit: 10, triggerKind: TimelineTriggerKind.Invoke, cacheResults: true, resetCache: true }, CancellationToken.None);
+		const result = await timeline.$getTimeline(
+			providerId,
+			uri,
+			{ cursor: 'start', limit: 10, triggerKind: TimelineTriggerKind.Invoke, cacheResults: true, resetCache: true },
+			CancellationToken.None
+		);
 		onDidChangeTimeline.fire(uri);
 		onDidChangeTimeline.fire([uri, URI.parse('file:///other.txt')]);
 		onDidChangeTimeline.fire(undefined);
 
-		assert.deepStrictEqual({ requests, cursor: result?.cursor, calls }, {
-			requests: [{ cursor: 'start', limit: 10, triggerKind: ApiTimelineTriggerKind.Invoke }],
-			cursor: 'next',
-			calls: [
-				['change', providerId, ['file:///timeline.txt']],
-				['change', providerId, ['file:///timeline.txt', 'file:///other.txt']],
-				['change', providerId, undefined],
-			],
-		});
+		assert.deepStrictEqual(
+			{ requests, cursor: result?.cursor, calls },
+			{
+				requests: [{ cursor: 'start', limit: 10, triggerKind: ApiTimelineTriggerKind.Invoke }],
+				cursor: 'next',
+				calls: [
+					['change', providerId, ['file:///timeline.txt']],
+					['change', providerId, ['file:///timeline.txt', 'file:///other.txt']],
+					['change', providerId, undefined]
+				]
+			}
+		);
 		registration.dispose();
 	});
 
@@ -266,27 +331,57 @@ suite('ExtHostTimeline', function () {
 		const extension = createExtension('test.timeline');
 		const item = new TimelineItem('workspace item', 1);
 		const onDidChangeWorkspaceTimeline = store.add(new Emitter<void>());
-		const workspaceRegistration = store.add(timeline.registerWorkspaceTimelineProvider(providerId, providerLabel, {
-			onDidChangeWorkspaceTimeline: onDidChangeWorkspaceTimeline.event,
-			provideWorkspaceTimeline: () => ({ items: [item] }),
-		}, extension.identifier, converter));
-		const fileRegistration = store.add(timeline.registerTimelineProvider(providerId, providerLabel, 'file', { provideTimeline: () => ({ items: [] }) }, extension.identifier, converter));
+		const workspaceRegistration = store.add(
+			timeline.registerWorkspaceTimelineProvider(
+				providerId,
+				providerLabel,
+				{
+					onDidChangeWorkspaceTimeline: onDidChangeWorkspaceTimeline.event,
+					provideWorkspaceTimeline: () => ({ items: [item] })
+				},
+				extension.identifier,
+				converter
+			)
+		);
+		const fileRegistration = store.add(
+			timeline.registerTimelineProvider(providerId, providerLabel, 'file', { provideTimeline: () => ({ items: [] }) }, extension.identifier, converter)
+		);
 
 		const result = await timeline.$getTimeline(providerId, undefined, options, CancellationToken.None);
 		onDidChangeWorkspaceTimeline.fire();
 
-		assert.deepStrictEqual({
-			workspaceItem: processArgument(toContext(result!.items[0].handle, providerId, undefined), extension) === item,
-			fileItem: processArgument(toContext(result!.items[0].handle, providerId, uri), extension),
-			calls,
-		}, {
-			workspaceItem: true,
-			fileItem: undefined,
-			calls: [['workspaceChange', providerId]],
-		});
-		assert.throws(() => timeline.registerWorkspaceTimelineProvider(providerId, providerLabel, { provideWorkspaceTimeline: () => undefined }, extension.identifier, converter));
+		assert.deepStrictEqual(
+			{
+				workspaceItem: processArgument(toContext(result!.items[0].handle, providerId, undefined), extension) === item,
+				fileItem: processArgument(toContext(result!.items[0].handle, providerId, uri), extension),
+				calls
+			},
+			{
+				workspaceItem: true,
+				fileItem: undefined,
+				calls: [['workspaceChange', providerId]]
+			}
+		);
+		assert.throws(() =>
+			timeline.registerWorkspaceTimelineProvider(
+				providerId,
+				providerLabel,
+				{ provideWorkspaceTimeline: () => undefined },
+				extension.identifier,
+				converter
+			)
+		);
 		fileRegistration.dispose();
-		assert.throws(() => timeline.registerTimelineProvider(providerId, providerLabel, 'file', { provideTimeline: () => undefined }, createExtension('test.other').identifier, converter));
+		assert.throws(() =>
+			timeline.registerTimelineProvider(
+				providerId,
+				providerLabel,
+				'file',
+				{ provideTimeline: () => undefined },
+				createExtension('test.other').identifier,
+				converter
+			)
+		);
 
 		workspaceRegistration.dispose();
 	});

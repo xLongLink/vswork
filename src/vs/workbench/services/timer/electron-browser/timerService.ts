@@ -21,7 +21,6 @@ import { IStorageService, StorageScope, StorageTarget } from '../../../../platfo
 import { IPaneCompositePartService } from '../../panecomposite/browser/panecomposite.js';
 
 export class TimerService extends AbstractTimerService {
-
 	constructor(
 		@INativeHostService private readonly _nativeHostService: INativeHostService,
 		@INativeWorkbenchEnvironmentService private readonly _environmentService: INativeWorkbenchEnvironmentService,
@@ -37,7 +36,17 @@ export class TimerService extends AbstractTimerService {
 		@IProductService private readonly _productService: IProductService,
 		@IStorageService private readonly _storageService: IStorageService
 	) {
-		super(lifecycleService, contextService, extensionService, updateService, paneCompositeService, editorService, accessibilityService, telemetryService, layoutService);
+		super(
+			lifecycleService,
+			contextService,
+			extensionService,
+			updateService,
+			paneCompositeService,
+			editorService,
+			accessibilityService,
+			telemetryService,
+			layoutService
+		);
 		this.setPerformanceMarks('main', _environmentService.window.perfMarks);
 	}
 
@@ -79,7 +88,7 @@ export class TimerService extends AbstractTimerService {
 				};
 			}
 
-			info.isVMLikelyhood = Math.round((virtualMachineHint * 100));
+			info.isVMLikelyhood = Math.round(virtualMachineHint * 100);
 
 			const rawCpus = osProperties.cpus;
 			if (rawCpus && rawCpus.length > 0) {
@@ -103,7 +112,11 @@ registerSingleton(ITimerService, TimerService, InstantiationType.Delayed);
 const lastRunningCommitStorageKey = 'perf/lastRunningCommit';
 let _didUseCachedData: boolean | undefined = undefined;
 
-export function didUseCachedData(productService: IProductService, storageService: IStorageService, environmentService: INativeWorkbenchEnvironmentService): boolean {
+export function didUseCachedData(
+	productService: IProductService,
+	storageService: IStorageService,
+	environmentService: INativeWorkbenchEnvironmentService
+): boolean {
 	// browser code loading: only a guess based on
 	// this being the first start with the commit
 	// or subsequent

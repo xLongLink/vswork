@@ -49,16 +49,18 @@ suite('LimitIndicatorContribution', () => {
 		activeEditor = editor;
 		activeEditorChanged = disposables.add(new Emitter<void>());
 		statuses = new Set();
-		editorService = new class extends mock<IEditorService>() {
+		editorService = new (class extends mock<IEditorService>() {
 			override readonly onDidActiveEditorChange = activeEditorChanged.event;
-			override get activeTextEditorControl() { return activeEditor; }
-		};
-		languageStatusService = new class extends mock<ILanguageStatusService>() {
+			override get activeTextEditorControl() {
+				return activeEditor;
+			}
+		})();
+		languageStatusService = new (class extends mock<ILanguageStatusService>() {
 			override addStatus(status: ILanguageStatus) {
 				statuses.add(status);
 				return toDisposable(() => statuses.delete(status));
 			}
-		};
+		})();
 		contribution = disposables.add(new LimitIndicatorContribution(editorService, languageStatusService));
 	});
 
@@ -79,14 +81,19 @@ suite('LimitIndicatorContribution', () => {
 
 	async function changeMarkers(model: ITextModel, count: number, owner = 'test', isTruncated = false): Promise<void> {
 		const changed = Event.toPromise(markerService.onMarkerChanged);
-		markerService.changeOne(owner, model.uri, Array.from({ length: count }, (_, index) => ({
-			severity: MarkerSeverity.Error,
-			message: `problem ${index + 1}`,
-			startLineNumber: index + 1,
-			startColumn: 1,
-			endLineNumber: index + 1,
-			endColumn: 2
-		})), { isTruncated });
+		markerService.changeOne(
+			owner,
+			model.uri,
+			Array.from({ length: count }, (_, index) => ({
+				severity: MarkerSeverity.Error,
+				message: `problem ${index + 1}`,
+				startLineNumber: index + 1,
+				startColumn: 1,
+				endLineNumber: index + 1,
+				endColumn: 2
+			})),
+			{ isTruncated }
+		);
 		await changed;
 	}
 
@@ -117,7 +124,10 @@ suite('LimitIndicatorContribution', () => {
 		await changeMarkers(editor.getModel(), 5001);
 		contribution = disposables.add(new LimitIndicatorContribution(editorService, languageStatusService));
 
-		assert.deepStrictEqual([...statuses].map(status => status.id), ['diagnosticsLimitInfo']);
+		assert.deepStrictEqual(
+			[...statuses].map(status => status.id),
+			['diagnosticsLimitInfo']
+		);
 	});
 
 	test('follows model changes in the same editor, including an empty editor', async () => {
@@ -186,11 +196,19 @@ suite('LimitIndicatorContribution', () => {
 	test('uses the modified editor in a diff', async () => {
 		const modifiedEditor = createEditor();
 		await changeMarkers(editor.getModel(), 5001);
-		setActiveEditor(new class extends mock<IDiffEditor>() {
-			override getEditorType() { return EditorType.IDiffEditor; }
-			override getOriginalEditor() { return editor; }
-			override getModifiedEditor() { return modifiedEditor; }
-		});
+		setActiveEditor(
+			new (class extends mock<IDiffEditor>() {
+				override getEditorType() {
+					return EditorType.IDiffEditor;
+				}
+				override getOriginalEditor() {
+					return editor;
+				}
+				override getModifiedEditor() {
+					return modifiedEditor;
+				}
+			})()
+		);
 		const counts = [statuses.size];
 		await changeMarkers(modifiedEditor.getModel(), 5001);
 		counts.push(statuses.size);
@@ -239,32 +257,45 @@ suite('LimitIndicatorContribution', () => {
 		contribution.dispose();
 		const colorReporter = disposables.add(new DecoratorLimitReporter());
 		const foldingReporter = disposables.add(new RangesLimitReporter(editor));
-		editor.registerAndInstantiateContribution(ColorDetector.ID, class extends mock<ColorDetector>() {
-			override get limitReporter() { return colorReporter; }
-			override dispose() { }
-		});
-		editor.registerAndInstantiateContribution(FoldingController.ID, class extends mock<FoldingController>() {
-			override get limitReporter() { return foldingReporter; }
-			override dispose() { }
-		});
+		editor.registerAndInstantiateContribution(
+			ColorDetector.ID,
+			class extends mock<ColorDetector>() {
+				override get limitReporter() {
+					return colorReporter;
+				}
+				override dispose() {}
+			}
+		);
+		editor.registerAndInstantiateContribution(
+			FoldingController.ID,
+			class extends mock<FoldingController>() {
+				override get limitReporter() {
+					return foldingReporter;
+				}
+				override dispose() {}
+			}
+		);
 		colorReporter.update(3, 1);
 		foldingReporter.update(10, 5);
 		contribution = disposables.add(new LimitIndicatorContribution(editorService, languageStatusService));
 		await changeMarkers(editor.getModel(), 5001);
 
-		assert.deepStrictEqual([...statuses].map(status => ({ id: status.id, detail: status.detail, command: status.command })), [
-			{
-				id: 'decoratorsLimitInfo',
-				detail: 'only 1 shown for performance reasons',
-				command: { id: 'workbench.action.openSettings', arguments: ['editor.colorDecoratorsLimit'], title: 'Configure' }
-			},
-			{
-				id: 'foldingLimitInfo',
-				detail: 'only 5 shown for performance reasons',
-				command: { id: 'workbench.action.openSettings', arguments: ['editor.foldingMaximumRegions'], title: 'Configure' }
-			},
-			{ id: 'diagnosticsLimitInfo', detail: 'Only 5000 problems are rendered in the editor for performance reasons.', command: undefined }
-		]);
+		assert.deepStrictEqual(
+			[...statuses].map(status => ({ id: status.id, detail: status.detail, command: status.command })),
+			[
+				{
+					id: 'decoratorsLimitInfo',
+					detail: 'only 1 shown for performance reasons',
+					command: { id: 'workbench.action.openSettings', arguments: ['editor.colorDecoratorsLimit'], title: 'Configure' }
+				},
+				{
+					id: 'foldingLimitInfo',
+					detail: 'only 5 shown for performance reasons',
+					command: { id: 'workbench.action.openSettings', arguments: ['editor.foldingMaximumRegions'], title: 'Configure' }
+				},
+				{ id: 'diagnosticsLimitInfo', detail: 'Only 5000 problems are rendered in the editor for performance reasons.', command: undefined }
+			]
+		);
 	});
 
 	test('disposes its warning and listeners', async () => {

@@ -14,7 +14,13 @@ import { IWorkingCopyHistoryEntry, IWorkingCopyHistoryEntryDescriptor, IWorkingC
 import { IFileService } from '../../../../../platform/files/common/files.js';
 import { UriIdentityService } from '../../../../../platform/uriIdentity/common/uriIdentityService.js';
 import { LabelService } from '../../../label/common/labelService.js';
-import { TestEnvironmentService, TestLifecycleService, TestPathService, TestRemoteAgentService, TestWillShutdownEvent } from '../../../../test/browser/workbenchTestServices.js';
+import {
+	TestEnvironmentService,
+	TestLifecycleService,
+	TestPathService,
+	TestRemoteAgentService,
+	TestWillShutdownEvent
+} from '../../../../test/browser/workbenchTestServices.js';
 import { TestConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
 import { NativeWorkingCopyHistoryService } from '../../common/workingCopyHistoryService.js';
 import { joinPath, dirname, basename } from '../../../../../base/common/resources.js';
@@ -26,7 +32,6 @@ import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/tes
 import { DisposableStore } from '../../../../../base/common/lifecycle.js';
 
 export class TestWorkingCopyHistoryService extends NativeWorkingCopyHistoryService {
-
 	readonly _fileService: IFileService;
 	readonly _configurationService: TestConfigurationService;
 	readonly _lifecycleService: TestLifecycleService;
@@ -44,7 +49,17 @@ export class TestWorkingCopyHistoryService extends NativeWorkingCopyHistoryServi
 		const remoteAgentService = new TestRemoteAgentService();
 		const uriIdentityService = disposables.add(new UriIdentityService(fileService));
 		const lifecycleService = disposables.add(new TestLifecycleService());
-		const labelService = disposables.add(new LabelService(environmentService, new TestContextService(), new TestPathService(), new TestRemoteAgentService(), disposables.add(new TestStorageService()), lifecycleService, uriIdentityService));
+		const labelService = disposables.add(
+			new LabelService(
+				environmentService,
+				new TestContextService(),
+				new TestPathService(),
+				new TestRemoteAgentService(),
+				disposables.add(new TestStorageService()),
+				lifecycleService,
+				uriIdentityService
+			)
+		);
 		const configurationService = new TestConfigurationService();
 
 		super(fileService, remoteAgentService, environmentService, uriIdentityService, labelService, lifecycleService, logService, configurationService);
@@ -56,7 +71,6 @@ export class TestWorkingCopyHistoryService extends NativeWorkingCopyHistoryServi
 }
 
 suite('WorkingCopyHistoryService', () => {
-
 	const disposables = new DisposableStore();
 
 	let testDir: URI;
@@ -70,12 +84,7 @@ suite('WorkingCopyHistoryService', () => {
 	let testFile3Path: URI;
 
 	const testFile1PathContents = 'Hello Foo';
-	const testFile2PathContents = [
-		'Lorem ipsum ',
-		'dolor öäü sit amet ',
-		'adipiscing ßß elit',
-		'consectetur '
-	].join('');
+	const testFile2PathContents = ['Lorem ipsum ', 'dolor öäü sit amet ', 'adipiscing ßß elit', 'consectetur '].join('');
 	const testFile3PathContents = 'Hello Bar';
 
 	setup(async () => {
@@ -100,17 +109,32 @@ suite('WorkingCopyHistoryService', () => {
 
 	let increasingTimestampCounter = 1;
 
-	async function addEntry(descriptor: IWorkingCopyHistoryEntryDescriptor, token: CancellationToken, expectEntryAdded?: boolean): Promise<IWorkingCopyHistoryEntry>;
-	async function addEntry(descriptor: IWorkingCopyHistoryEntryDescriptor, token: CancellationToken, expectEntryAdded: false): Promise<IWorkingCopyHistoryEntry | undefined>;
-	async function addEntry(descriptor: IWorkingCopyHistoryEntryDescriptor, token: CancellationToken, expectEntryAdded = true): Promise<IWorkingCopyHistoryEntry | undefined> {
-		const entry = await service.addEntry({
-			...descriptor,
-			timestamp: increasingTimestampCounter++ // very important to get tests to not be flaky with stable sort order
-		}, token);
+	async function addEntry(
+		descriptor: IWorkingCopyHistoryEntryDescriptor,
+		token: CancellationToken,
+		expectEntryAdded?: boolean
+	): Promise<IWorkingCopyHistoryEntry>;
+	async function addEntry(
+		descriptor: IWorkingCopyHistoryEntryDescriptor,
+		token: CancellationToken,
+		expectEntryAdded: false
+	): Promise<IWorkingCopyHistoryEntry | undefined>;
+	async function addEntry(
+		descriptor: IWorkingCopyHistoryEntryDescriptor,
+		token: CancellationToken,
+		expectEntryAdded = true
+	): Promise<IWorkingCopyHistoryEntry | undefined> {
+		const entry = await service.addEntry(
+			{
+				...descriptor,
+				timestamp: increasingTimestampCounter++ // very important to get tests to not be flaky with stable sort order
+			},
+			token
+		);
 
 		if (expectEntryAdded) {
 			assert.ok(entry, 'Unexpected undefined local history entry');
-			assert.strictEqual((await fileService.exists(entry.location)), true, 'Unexpected local history not stored');
+			assert.strictEqual(await fileService.exists(entry.location), true, 'Unexpected local history not stored');
 		}
 
 		return entry;
@@ -262,7 +286,7 @@ suite('WorkingCopyHistoryService', () => {
 		service.dispose();
 		service = disposables.add(new TestWorkingCopyHistoryService(disposables, fileService));
 
-		assert.strictEqual((await fileService.exists(dirname(entry.location))), true);
+		assert.strictEqual(await fileService.exists(dirname(entry.location)), true);
 
 		entry = (await service.getEntries(workingCopy1.resource, CancellationToken.None)).at(0);
 		assert.ok(entry);
@@ -279,12 +303,12 @@ suite('WorkingCopyHistoryService', () => {
 		service.dispose();
 		service = disposables.add(new TestWorkingCopyHistoryService(disposables, fileService));
 
-		assert.strictEqual((await fileService.exists(dirname(entry.location))), false);
+		assert.strictEqual(await fileService.exists(dirname(entry.location)), false);
 	});
 
 	test('removeAll', async () => {
 		let removed = false;
-		disposables.add(service.onDidRemoveEntries(() => removed = true));
+		disposables.add(service.onDidRemoveEntries(() => (removed = true)));
 
 		const workingCopy1 = disposables.add(new TestWorkingCopy(testFile1Path));
 		const workingCopy2 = disposables.add(new TestWorkingCopy(testFile2Path));
@@ -397,7 +421,7 @@ suite('WorkingCopyHistoryService', () => {
 		service = disposables.add(new TestWorkingCopyHistoryService(disposables, fileService));
 
 		const metaFile = joinPath(dirname(entry1.location), 'entries.json');
-		assert.ok((await fileService.exists(metaFile)));
+		assert.ok(await fileService.exists(metaFile));
 		await fileService.del(metaFile);
 
 		const entries = await service.getEntries(workingCopy1.resource, CancellationToken.None);
@@ -517,7 +541,11 @@ suite('WorkingCopyHistoryService', () => {
 		resources = await service.getAll(CancellationToken.None);
 		assert.strictEqual(resources.length, 3);
 		for (const resource of resources) {
-			if (resource.toString() !== workingCopy1.resource.toString() && resource.toString() !== workingCopy2.resource.toString() && resource.toString() !== workingCopy3.resource.toString()) {
+			if (
+				resource.toString() !== workingCopy1.resource.toString() &&
+				resource.toString() !== workingCopy2.resource.toString() &&
+				resource.toString() !== workingCopy3.resource.toString()
+			) {
 				assert.fail(`Unexpected history resource: ${resource.toString()}`);
 			}
 		}
@@ -578,8 +606,8 @@ suite('WorkingCopyHistoryService', () => {
 
 		assert.ok(!(await fileService.exists(entry1.location)));
 		assert.ok(!(await fileService.exists(entry2.location)));
-		assert.ok((await fileService.exists(entry3.location)));
-		assert.ok((await fileService.exists(entry4.location)));
+		assert.ok(await fileService.exists(entry3.location));
+		assert.ok(await fileService.exists(entry4.location));
 
 		// Resolve from file service fresh and verify again
 
@@ -600,9 +628,9 @@ suite('WorkingCopyHistoryService', () => {
 		service._lifecycleService.fireWillShutdown(event);
 		await Promise.allSettled(event.value);
 
-		assert.ok((await fileService.exists(entry3.location)));
-		assert.ok((await fileService.exists(entry4.location)));
-		assert.ok((await fileService.exists(entry5.location)));
+		assert.ok(await fileService.exists(entry3.location));
+		assert.ok(await fileService.exists(entry4.location));
+		assert.ok(await fileService.exists(entry5.location));
 
 		// Resolve from file service fresh and verify again
 
@@ -618,7 +646,7 @@ suite('WorkingCopyHistoryService', () => {
 
 	test('entries are merged when source is same', async () => {
 		let replaced: IWorkingCopyHistoryEntry | undefined = undefined;
-		disposables.add(service.onDidReplaceEntry(e => replaced = e.entry));
+		disposables.add(service.onDidReplaceEntry(e => (replaced = e.entry)));
 
 		const workingCopy1 = disposables.add(new TestWorkingCopy(testFile1Path));
 
@@ -657,13 +685,18 @@ suite('WorkingCopyHistoryService', () => {
 		service.dispose();
 		service = disposables.add(new TestWorkingCopyHistoryService(disposables, fileService));
 		const entries = await service.getEntries(renamed, token);
-		assert.deepStrictEqual(await Promise.all(entries.map(async entry => ({
-			source: entry.source,
-			content: (await fileService.readFile(entry.location)).value.toString()
-		}))), [
-			{ source: original.source, content: testFile1PathContents },
-			{ source: 'renamed.source', content: 'updated' }
-		]);
+		assert.deepStrictEqual(
+			await Promise.all(
+				entries.map(async entry => ({
+					source: entry.source,
+					content: (await fileService.readFile(entry.location)).value.toString()
+				}))
+			),
+			[
+				{ source: original.source, content: testFile1PathContents },
+				{ source: 'renamed.source', content: 'updated' }
+			]
+		);
 	});
 
 	test('move entries (file rename)', async () => {

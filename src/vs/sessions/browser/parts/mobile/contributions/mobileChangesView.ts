@@ -30,7 +30,7 @@ export function toRow(change: ISessionFileChange): IMobileChangesRow {
 		originalUri: change.originalUri,
 		modifiedUri: (change as { modifiedUri?: URI }).modifiedUri,
 		added: change.insertions,
-		removed: change.deletions,
+		removed: change.deletions
 	};
 }
 
@@ -40,6 +40,6 @@ export function rowToDiffData(row: IMobileChangesRow): IFileDiffViewData {
 		modifiedURI: row.modifiedUri,
 		identical: row.added === 0 && row.removed === 0,
 		added: row.added,
-		removed: row.removed,
+		removed: row.removed
 	};
 }

@@ -16,7 +16,6 @@ import { ResourceMap } from '../util/resourceMap';
  * This includes both opened text documents and markdown files in the workspace.
  */
 export class VsCodeMdWorkspace extends Disposable {
-
 	readonly #watcher: vscode.FileSystemWatcher | undefined;
 
 	readonly #documentCache = new ResourceMap<ITextDocument>();
@@ -28,21 +27,29 @@ export class VsCodeMdWorkspace extends Disposable {
 
 		this.#watcher = this._register(vscode.workspace.createFileSystemWatcher('**/*.md'));
 
-		this._register(this.#watcher.onDidChange(async resource => {
-			this.#documentCache.delete(resource);
-		}));
+		this._register(
+			this.#watcher.onDidChange(async resource => {
+				this.#documentCache.delete(resource);
+			})
+		);
 
-		this._register(this.#watcher.onDidDelete(resource => {
-			this.#documentCache.delete(resource);
-		}));
+		this._register(
+			this.#watcher.onDidDelete(resource => {
+				this.#documentCache.delete(resource);
+			})
+		);
 
-		this._register(vscode.workspace.onDidOpenTextDocument(e => {
-			this.#documentCache.delete(e.uri);
-		}));
+		this._register(
+			vscode.workspace.onDidOpenTextDocument(e => {
+				this.#documentCache.delete(e.uri);
+			})
+		);
 
-		this._register(vscode.workspace.onDidCloseTextDocument(e => {
-			this.#documentCache.delete(e.uri);
-		}));
+		this._register(
+			vscode.workspace.onDidCloseTextDocument(e => {
+				this.#documentCache.delete(e.uri);
+			})
+		);
 	}
 
 	#isRelevantMarkdownDocument(doc: vscode.TextDocument) {
@@ -55,7 +62,9 @@ export class VsCodeMdWorkspace extends Disposable {
 			return existing;
 		}
 
-		const matchingDocument = vscode.workspace.textDocuments.find((doc) => this.#isRelevantMarkdownDocument(doc) && doc.uri.toString() === resource.toString());
+		const matchingDocument = vscode.workspace.textDocuments.find(
+			doc => this.#isRelevantMarkdownDocument(doc) && doc.uri.toString() === resource.toString()
+		);
 		if (matchingDocument) {
 			this.#documentCache.set(resource, matchingDocument);
 			return matchingDocument;

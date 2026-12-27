@@ -36,19 +36,21 @@ suite('Files - OpenEditorsView', () => {
 		const editorIds = new WeakMap<object, number>();
 		let editorIdPool = 0;
 
-		return store.add(new List<OpenEditor>('OpenEditors', document.createElement('div'), delegate, [renderer], {
-			identityProvider: {
-				getId: openEditor => {
-					let editorId = editorIds.get(openEditor.editor);
-					if (editorId === undefined) {
-						editorId = editorIdPool++;
-						editorIds.set(openEditor.editor, editorId);
-					}
+		return store.add(
+			new List<OpenEditor>('OpenEditors', document.createElement('div'), delegate, [renderer], {
+				identityProvider: {
+					getId: openEditor => {
+						let editorId = editorIds.get(openEditor.editor);
+						if (editorId === undefined) {
+							editorId = editorIdPool++;
+							editorIds.set(openEditor.editor, editorId);
+						}
 
-					return `openeditor:${openEditor.groupId}:${editorId}`;
+						return `openeditor:${openEditor.groupId}:${editorId}`;
+					}
 				}
-			}
-		}));
+			})
+		);
 	}
 
 	test('preserves multi-selection when an editor is refreshed', () => {

@@ -20,8 +20,7 @@ import { ITestResultService, TestResultService } from '../../../common/testResul
 import { ITestResultStorage } from '../../../common/testResultStorage.js';
 import { ITestProfileService } from '../../../common/testProfileService.js';
 
-class TestHierarchicalByLocationProjection extends TreeProjection {
-}
+class TestHierarchicalByLocationProjection extends TreeProjection {}
 
 suite('Workbench - Testing Explorer Hierarchal by Location Projection', () => {
 	let harness: TestTreeTestHarness<TestHierarchicalByLocationProjection>;
@@ -36,7 +35,7 @@ suite('Workbench - Testing Explorer Hierarchal by Location Projection', () => {
 			results: [],
 			onResultsChanged: Event.None,
 			onTestChanged: onTestChanged.event,
-			getStateById: () => undefined,
+			getStateById: () => undefined
 		});
 
 		harness = ds.add(new TestTreeTestHarness(l => new TestHierarchicalByLocationProjection({}, l, resultsService)));
@@ -44,28 +43,31 @@ suite('Workbench - Testing Explorer Hierarchal by Location Projection', () => {
 
 	test('renders initial tree', async () => {
 		harness.flush();
-		assert.deepStrictEqual(harness.tree.getRendered(), [
-			{ e: 'a' }, { e: 'b' }
-		]);
+		assert.deepStrictEqual(harness.tree.getRendered(), [{ e: 'a' }, { e: 'b' }]);
 	});
 
 	test('expands children', async () => {
 		harness.flush();
 		harness.tree.expand(harness.projection.getElementByTestId(new TestId(['ctrlId', 'id-a']).toString())!);
-		assert.deepStrictEqual(harness.flush(), [
-			{ e: 'a', children: [{ e: 'aa' }, { e: 'ab' }] }, { e: 'b' }
-		]);
+		assert.deepStrictEqual(harness.flush(), [{ e: 'a', children: [{ e: 'aa' }, { e: 'ab' }] }, { e: 'b' }]);
 	});
 
 	test('updates render if second test provider appears', async () => {
 		harness.flush();
-		harness.pushDiff({
-			op: TestDiffOpType.Add,
-			item: { controllerId: 'ctrl2', expand: TestItemExpandState.Expanded, item: new TestTestItem(new TestId(['ctrlId2']), 'c').toTestItem() },
-		}, {
-			op: TestDiffOpType.Add,
-			item: { controllerId: 'ctrl2', expand: TestItemExpandState.NotExpandable, item: new TestTestItem(new TestId(['ctrlId2', 'id-c']), 'ca').toTestItem() },
-		});
+		harness.pushDiff(
+			{
+				op: TestDiffOpType.Add,
+				item: { controllerId: 'ctrl2', expand: TestItemExpandState.Expanded, item: new TestTestItem(new TestId(['ctrlId2']), 'c').toTestItem() }
+			},
+			{
+				op: TestDiffOpType.Add,
+				item: {
+					controllerId: 'ctrl2',
+					expand: TestItemExpandState.NotExpandable,
+					item: new TestTestItem(new TestId(['ctrlId2', 'id-c']), 'ca').toTestItem()
+				}
+			}
+		);
 
 		assert.deepStrictEqual(harness.flush(), [
 			{ e: 'c', children: [{ e: 'ca' }] },
@@ -77,34 +79,22 @@ suite('Workbench - Testing Explorer Hierarchal by Location Projection', () => {
 		harness.flush();
 		harness.tree.expand(harness.projection.getElementByTestId(new TestId(['ctrlId', 'id-a']).toString())!);
 
-		assert.deepStrictEqual(harness.flush(), [
-			{ e: 'a', children: [{ e: 'aa' }, { e: 'ab' }] },
-			{ e: 'b' }
-		]);
+		assert.deepStrictEqual(harness.flush(), [{ e: 'a', children: [{ e: 'aa' }, { e: 'ab' }] }, { e: 'b' }]);
 
 		harness.c.root.children.get('id-a')!.children.add(new TestTestItem(new TestId(['ctrlId', 'id-a', 'id-ac']), 'ac'));
 
-		assert.deepStrictEqual(harness.flush(), [
-			{ e: 'a', children: [{ e: 'aa' }, { e: 'ab' }, { e: 'ac' }] },
-			{ e: 'b' }
-		]);
+		assert.deepStrictEqual(harness.flush(), [{ e: 'a', children: [{ e: 'aa' }, { e: 'ab' }, { e: 'ac' }] }, { e: 'b' }]);
 	});
 
 	test('updates nodes if they remove children', async () => {
 		harness.flush();
 		harness.tree.expand(harness.projection.getElementByTestId(new TestId(['ctrlId', 'id-a']).toString())!);
 
-		assert.deepStrictEqual(harness.flush(), [
-			{ e: 'a', children: [{ e: 'aa' }, { e: 'ab' }] },
-			{ e: 'b' }
-		]);
+		assert.deepStrictEqual(harness.flush(), [{ e: 'a', children: [{ e: 'aa' }, { e: 'ab' }] }, { e: 'b' }]);
 
 		harness.c.root.children.get('id-a')!.children.delete('id-ab');
 
-		assert.deepStrictEqual(harness.flush(), [
-			{ e: 'a', children: [{ e: 'aa' }] },
-			{ e: 'b' }
-		]);
+		assert.deepStrictEqual(harness.flush(), [{ e: 'a', children: [{ e: 'aa' }] }, { e: 'b' }]);
 	});
 
 	test('applies state changes', async () => {
@@ -120,13 +110,13 @@ suite('Workbench - Testing Explorer Hierarchal by Location Projection', () => {
 				range: null,
 				sortText: null,
 				tags: [],
-				uri: undefined,
+				uri: undefined
 			},
 			tasks: [],
 			ownComputedState: state,
 			computedState: state,
 			expand: 0,
-			controllerId: 'ctrl',
+			controllerId: 'ctrl'
 		});
 
 		// Applies the change:
@@ -136,7 +126,7 @@ suite('Workbench - Testing Explorer Hierarchal by Location Projection', () => {
 			result: undefined!,
 			previousState: TestResultState.Unset,
 			item: resultInState(TestResultState.Queued),
-			previousOwnDuration: undefined,
+			previousOwnDuration: undefined
 		});
 		harness.projection.applyTo(harness.tree);
 
@@ -152,7 +142,7 @@ suite('Workbench - Testing Explorer Hierarchal by Location Projection', () => {
 			result: undefined!,
 			previousState: TestResultState.Queued,
 			item: resultInState(TestResultState.Unset),
-			previousOwnDuration: undefined,
+			previousOwnDuration: undefined
 		});
 		harness.projection.applyTo(harness.tree);
 
@@ -173,7 +163,7 @@ suite('Workbench - Testing Explorer Hierarchal by Location Projection', () => {
 			result: undefined!,
 			previousState: TestResultState.Unset,
 			previousOwnDuration: undefined,
-			item: { ...child.test, tasks: [], ownComputedState: TestResultState.Running, computedState: TestResultState.Running },
+			item: { ...child.test, tasks: [], ownComputedState: TestResultState.Running, computedState: TestResultState.Running }
 		});
 
 		const children = sinon.spy(parent.children, 'values');
@@ -181,9 +171,12 @@ suite('Workbench - Testing Explorer Hierarchal by Location Projection', () => {
 			onTestChanged.fire({
 				reason: TestResultItemChangeReason.ComputedStateChange,
 				result: undefined!,
-				item: { ...parent.test, tasks: [], ownComputedState: TestResultState.Unset, computedState: TestResultState.Running, retired: true },
+				item: { ...parent.test, tasks: [], ownComputedState: TestResultState.Unset, computedState: TestResultState.Running, retired: true }
 			});
-			assert.deepStrictEqual({ state: parent.state, retired: parent.retired, scans: children.callCount }, { state: TestResultState.Running, retired: true, scans: 0 });
+			assert.deepStrictEqual(
+				{ state: parent.state, retired: parent.retired, scans: children.callCount },
+				{ state: TestResultState.Running, retired: true, scans: 0 }
+			);
 		} finally {
 			children.restore();
 		}
@@ -196,13 +189,14 @@ suite('Workbench - Testing Explorer Hierarchal by Location Projection', () => {
 		harness.flush();
 		const first = harness.projection.getElementByTestId('ctrlId\0id-a\0id-aa')!;
 		const second = harness.projection.getElementByTestId('ctrlId\0id-a\0id-ab')!;
-		const updateDuration = (item: typeof first, ownDuration: number | undefined, previousOwnDuration?: number) => onTestChanged.fire({
-			reason: TestResultItemChangeReason.OwnStateChange,
-			result: undefined!,
-			previousState: TestResultState.Passed,
-			previousOwnDuration,
-			item: { ...item.test, tasks: [], ownComputedState: TestResultState.Passed, computedState: TestResultState.Passed, ownDuration },
-		});
+		const updateDuration = (item: typeof first, ownDuration: number | undefined, previousOwnDuration?: number) =>
+			onTestChanged.fire({
+				reason: TestResultItemChangeReason.OwnStateChange,
+				result: undefined!,
+				previousState: TestResultState.Passed,
+				previousOwnDuration,
+				item: { ...item.test, tasks: [], ownComputedState: TestResultState.Passed, computedState: TestResultState.Passed, ownDuration }
+			});
 		updateDuration(first, 0);
 		harness.c.root.children.get('id-a')!.children.delete('id-aa');
 		harness.flush();
@@ -215,131 +209,136 @@ suite('Workbench - Testing Explorer Hierarchal by Location Projection', () => {
 	test('applies test changes (resort)', async () => {
 		harness.flush();
 		harness.tree.expand(harness.projection.getElementByTestId(new TestId(['ctrlId', 'id-a']).toString())!);
-		assert.deepStrictEqual(harness.flush(), [
-			{ e: 'a', children: [{ e: 'aa' }, { e: 'ab' }] }, { e: 'b' }
-		]);
+		assert.deepStrictEqual(harness.flush(), [{ e: 'a', children: [{ e: 'aa' }, { e: 'ab' }] }, { e: 'b' }]);
 		// sortText causes order to change
-		harness.pushDiff({
-			op: TestDiffOpType.Update,
-			item: { extId: new TestId(['ctrlId', 'id-a', 'id-aa']).toString(), item: { sortText: 'z' } }
-		}, {
-			op: TestDiffOpType.Update,
-			item: { extId: new TestId(['ctrlId', 'id-a', 'id-ab']).toString(), item: { sortText: 'a' } }
-		});
-		assert.deepStrictEqual(harness.flush(), [
-			{ e: 'a', children: [{ e: 'ab' }, { e: 'aa' }] }, { e: 'b' }
-		]);
+		harness.pushDiff(
+			{
+				op: TestDiffOpType.Update,
+				item: { extId: new TestId(['ctrlId', 'id-a', 'id-aa']).toString(), item: { sortText: 'z' } }
+			},
+			{
+				op: TestDiffOpType.Update,
+				item: { extId: new TestId(['ctrlId', 'id-a', 'id-ab']).toString(), item: { sortText: 'a' } }
+			}
+		);
+		assert.deepStrictEqual(harness.flush(), [{ e: 'a', children: [{ e: 'ab' }, { e: 'aa' }] }, { e: 'b' }]);
 		// label causes order to change
-		harness.pushDiff({
-			op: TestDiffOpType.Update,
-			item: { extId: new TestId(['ctrlId', 'id-a', 'id-aa']).toString(), item: { sortText: undefined, label: 'z' } }
-		}, {
-			op: TestDiffOpType.Update,
-			item: { extId: new TestId(['ctrlId', 'id-a', 'id-ab']).toString(), item: { sortText: undefined, label: 'a' } }
-		});
-		assert.deepStrictEqual(harness.flush(), [
-			{ e: 'a', children: [{ e: 'a' }, { e: 'z' }] }, { e: 'b' }
-		]);
-		harness.pushDiff({
-			op: TestDiffOpType.Update,
-			item: { extId: new TestId(['ctrlId', 'id-a', 'id-aa']).toString(), item: { label: 'a2' } }
-		}, {
-			op: TestDiffOpType.Update,
-			item: { extId: new TestId(['ctrlId', 'id-a', 'id-ab']).toString(), item: { label: 'z2' } }
-		});
-		assert.deepStrictEqual(harness.flush(), [
-			{ e: 'a', children: [{ e: 'a2' }, { e: 'z2' }] }, { e: 'b' }
-		]);
+		harness.pushDiff(
+			{
+				op: TestDiffOpType.Update,
+				item: { extId: new TestId(['ctrlId', 'id-a', 'id-aa']).toString(), item: { sortText: undefined, label: 'z' } }
+			},
+			{
+				op: TestDiffOpType.Update,
+				item: { extId: new TestId(['ctrlId', 'id-a', 'id-ab']).toString(), item: { sortText: undefined, label: 'a' } }
+			}
+		);
+		assert.deepStrictEqual(harness.flush(), [{ e: 'a', children: [{ e: 'a' }, { e: 'z' }] }, { e: 'b' }]);
+		harness.pushDiff(
+			{
+				op: TestDiffOpType.Update,
+				item: { extId: new TestId(['ctrlId', 'id-a', 'id-aa']).toString(), item: { label: 'a2' } }
+			},
+			{
+				op: TestDiffOpType.Update,
+				item: { extId: new TestId(['ctrlId', 'id-a', 'id-ab']).toString(), item: { label: 'z2' } }
+			}
+		);
+		assert.deepStrictEqual(harness.flush(), [{ e: 'a', children: [{ e: 'a2' }, { e: 'z2' }] }, { e: 'b' }]);
 	});
 
 	test('applies test changes (error)', async () => {
 		harness.flush();
-		assert.deepStrictEqual(harness.flush(), [
-			{ e: 'a' }, { e: 'b' }
-		]);
+		assert.deepStrictEqual(harness.flush(), [{ e: 'a' }, { e: 'b' }]);
 		// sortText causes order to change
 		harness.pushDiff({
 			op: TestDiffOpType.Update,
 			item: { extId: new TestId(['ctrlId', 'id-a']).toString(), item: { error: 'bad' } }
 		});
-		assert.deepStrictEqual(harness.flush(), [
-			{ e: 'a' }, { e: 'b' }
-		]);
+		assert.deepStrictEqual(harness.flush(), [{ e: 'a' }, { e: 'b' }]);
 		harness.tree.expand(harness.projection.getElementByTestId(new TestId(['ctrlId', 'id-a']).toString())!);
-		assert.deepStrictEqual(harness.flush(), [
-			{ e: 'a', children: [{ e: 'bad' }, { e: 'aa' }, { e: 'ab' }] }, { e: 'b' }
-		]);
+		assert.deepStrictEqual(harness.flush(), [{ e: 'a', children: [{ e: 'bad' }, { e: 'aa' }, { e: 'ab' }] }, { e: 'b' }]);
 		harness.pushDiff({
 			op: TestDiffOpType.Update,
 			item: { extId: new TestId(['ctrlId', 'id-a']).toString(), item: { error: 'badder' } }
 		});
-		assert.deepStrictEqual(harness.flush(), [
-			{ e: 'a', children: [{ e: 'badder' }, { e: 'aa' }, { e: 'ab' }] }, { e: 'b' }
-		]);
-
+		assert.deepStrictEqual(harness.flush(), [{ e: 'a', children: [{ e: 'badder' }, { e: 'aa' }, { e: 'ab' }] }, { e: 'b' }]);
 	});
 
 	test('fixes #204805', async () => {
 		harness.flush();
-		harness.pushDiff({
-			op: TestDiffOpType.Remove,
-			itemId: 'ctrlId',
-		}, {
-			op: TestDiffOpType.Add,
-			item: { controllerId: 'ctrlId', expand: TestItemExpandState.NotExpandable, item: new TestTestItem(new TestId(['ctrlId']), 'ctrl').toTestItem() },
-		}, {
-			op: TestDiffOpType.Add,
-			item: { controllerId: 'ctrlId', expand: TestItemExpandState.NotExpandable, item: new TestTestItem(new TestId(['ctrlId', 'a']), 'a').toTestItem() },
-		});
+		harness.pushDiff(
+			{
+				op: TestDiffOpType.Remove,
+				itemId: 'ctrlId'
+			},
+			{
+				op: TestDiffOpType.Add,
+				item: { controllerId: 'ctrlId', expand: TestItemExpandState.NotExpandable, item: new TestTestItem(new TestId(['ctrlId']), 'ctrl').toTestItem() }
+			},
+			{
+				op: TestDiffOpType.Add,
+				item: {
+					controllerId: 'ctrlId',
+					expand: TestItemExpandState.NotExpandable,
+					item: new TestTestItem(new TestId(['ctrlId', 'a']), 'a').toTestItem()
+				}
+			}
+		);
 
-		assert.deepStrictEqual(harness.flush(), [
-			{ e: 'a' }
-		]);
+		assert.deepStrictEqual(harness.flush(), [{ e: 'a' }]);
 
 		harness.pushDiff({
 			op: TestDiffOpType.Add,
-			item: { controllerId: 'ctrlId', expand: TestItemExpandState.NotExpandable, item: new TestTestItem(new TestId(['ctrlId', 'a', 'b']), 'b').toTestItem() },
+			item: {
+				controllerId: 'ctrlId',
+				expand: TestItemExpandState.NotExpandable,
+				item: new TestTestItem(new TestId(['ctrlId', 'a', 'b']), 'b').toTestItem()
+			}
 		});
 		harness.flush();
 		harness.tree.expandAll();
-		assert.deepStrictEqual(harness.tree.getRendered(), [
-			{ e: 'a', children: [{ e: 'b' }] }
-		]);
+		assert.deepStrictEqual(harness.tree.getRendered(), [{ e: 'a', children: [{ e: 'b' }] }]);
 
 		harness.pushDiff({
 			op: TestDiffOpType.Add,
-			item: { controllerId: 'ctrlId', expand: TestItemExpandState.NotExpandable, item: new TestTestItem(new TestId(['ctrlId', 'a', 'b', 'c']), 'c').toTestItem() },
+			item: {
+				controllerId: 'ctrlId',
+				expand: TestItemExpandState.NotExpandable,
+				item: new TestTestItem(new TestId(['ctrlId', 'a', 'b', 'c']), 'c').toTestItem()
+			}
 		});
 		harness.flush();
 		harness.tree.expandAll();
-		assert.deepStrictEqual(harness.tree.getRendered(), [
-			{ e: 'a', children: [{ e: 'b', children: [{ e: 'c' }] }] }
-		]);
+		assert.deepStrictEqual(harness.tree.getRendered(), [{ e: 'a', children: [{ e: 'b', children: [{ e: 'c' }] }] }]);
 	});
 
 	test('fixes #213316 (single root)', async () => {
 		harness.flush();
-		assert.deepStrictEqual(harness.tree.getRendered(), [
-			{ e: 'a' }, { e: 'b' }
-		]);
+		assert.deepStrictEqual(harness.tree.getRendered(), [{ e: 'a' }, { e: 'b' }]);
 		harness.pushDiff({
 			op: TestDiffOpType.Remove,
-			itemId: new TestId(['ctrlId', 'id-a']).toString(),
+			itemId: new TestId(['ctrlId', 'id-a']).toString()
 		});
 		harness.flush();
-		assert.deepStrictEqual(harness.tree.getRendered(), [
-			{ e: 'b' }
-		]);
+		assert.deepStrictEqual(harness.tree.getRendered(), [{ e: 'b' }]);
 	});
 
 	test('fixes #213316 (multi root)', async () => {
-		harness.pushDiff({
-			op: TestDiffOpType.Add,
-			item: { controllerId: 'ctrl2', expand: TestItemExpandState.Expanded, item: new TestTestItem(new TestId(['ctrlId2']), 'c').toTestItem() },
-		}, {
-			op: TestDiffOpType.Add,
-			item: { controllerId: 'ctrl2', expand: TestItemExpandState.NotExpandable, item: new TestTestItem(new TestId(['ctrlId2', 'id-c']), 'ca').toTestItem() },
-		});
+		harness.pushDiff(
+			{
+				op: TestDiffOpType.Add,
+				item: { controllerId: 'ctrl2', expand: TestItemExpandState.Expanded, item: new TestTestItem(new TestId(['ctrlId2']), 'c').toTestItem() }
+			},
+			{
+				op: TestDiffOpType.Add,
+				item: {
+					controllerId: 'ctrl2',
+					expand: TestItemExpandState.NotExpandable,
+					item: new TestTestItem(new TestId(['ctrlId2', 'id-c']), 'ca').toTestItem()
+				}
+			}
+		);
 		harness.flush();
 		assert.deepStrictEqual(harness.flush(), [
 			{ e: 'c', children: [{ e: 'ca' }] },
@@ -348,7 +347,7 @@ suite('Workbench - Testing Explorer Hierarchal by Location Projection', () => {
 
 		harness.pushDiff({
 			op: TestDiffOpType.Remove,
-			itemId: new TestId(['ctrlId', 'id-a']).toString(),
+			itemId: new TestId(['ctrlId', 'id-a']).toString()
 		});
 		harness.flush();
 		assert.deepStrictEqual(harness.tree.getRendered(), [
@@ -358,12 +357,10 @@ suite('Workbench - Testing Explorer Hierarchal by Location Projection', () => {
 
 		harness.pushDiff({
 			op: TestDiffOpType.Remove,
-			itemId: new TestId(['ctrlId', 'id-b']).toString(),
+			itemId: new TestId(['ctrlId', 'id-b']).toString()
 		});
 		harness.flush();
-		assert.deepStrictEqual(harness.tree.getRendered(), [
-			{ e: 'ca' }
-		]);
+		assert.deepStrictEqual(harness.tree.getRendered(), [{ e: 'ca' }]);
 	});
 });
 
@@ -372,12 +369,14 @@ suite('Workbench - Testing Explorer result clearing', () => {
 
 	for (const completed of [false, true]) {
 		test(`recomputes suite state when clearing ${completed ? 'completed' : 'active'} results and retiring tests`, () => {
-			const results = ds.add(new TestResultService(
-				new MockContextKeyService(),
-				upcastPartial<ITestResultStorage>({ read: async () => [], persist: async () => { } }),
-				upcastPartial<ITestProfileService>({}),
-				NullTelemetryService,
-			));
+			const results = ds.add(
+				new TestResultService(
+					new MockContextKeyService(),
+					upcastPartial<ITestResultStorage>({ read: async () => [], persist: async () => {} }),
+					upcastPartial<ITestProfileService>({}),
+					NullTelemetryService
+				)
+			);
 			const harness = ds.add(new TestTreeTestHarness(l => new TreeProjection({}, l, results)));
 			harness.flush();
 			const suite = harness.projection.getElementByTestId('ctrlId\0id-a')!;
@@ -397,13 +396,18 @@ suite('Workbench - Testing Explorer result clearing', () => {
 			results.clear();
 			const afterClear = [suite.state, child.state, suite.duration, child.duration];
 			result.markRetired(undefined);
-			assert.deepStrictEqual({ afterClear, afterRetirement: [suite.state, child.state, suite.duration, child.duration] }, completed ? {
-				afterClear: [TestResultState.Unset, TestResultState.Unset, undefined, undefined],
-				afterRetirement: [TestResultState.Unset, TestResultState.Unset, undefined, undefined],
-			} : {
-				afterClear: [TestResultState.Passed, TestResultState.Passed, 7, 7],
-				afterRetirement: [TestResultState.Passed, TestResultState.Passed, 7, 7],
-			});
+			assert.deepStrictEqual(
+				{ afterClear, afterRetirement: [suite.state, child.state, suite.duration, child.duration] },
+				completed
+					? {
+							afterClear: [TestResultState.Unset, TestResultState.Unset, undefined, undefined],
+							afterRetirement: [TestResultState.Unset, TestResultState.Unset, undefined, undefined]
+						}
+					: {
+							afterClear: [TestResultState.Passed, TestResultState.Passed, 7, 7],
+							afterRetirement: [TestResultState.Passed, TestResultState.Passed, 7, 7]
+						}
+			);
 		});
 	}
 });
@@ -413,12 +417,14 @@ suite('Workbench - Testing Explorer result durations', () => {
 
 	for (const ownDuration of [0, 20]) {
 		test(`recomputes suite duration across results after an own duration of ${ownDuration}`, () => {
-			const results = ds.add(new TestResultService(
-				new MockContextKeyService(),
-				upcastPartial<ITestResultStorage>({ read: async () => [], persist: async () => { } }),
-				upcastPartial<ITestProfileService>({}),
-				NullTelemetryService,
-			));
+			const results = ds.add(
+				new TestResultService(
+					new MockContextKeyService(),
+					upcastPartial<ITestResultStorage>({ read: async () => [], persist: async () => {} }),
+					upcastPartial<ITestProfileService>({}),
+					NullTelemetryService
+				)
+			);
 			const harness = ds.add(new TestTreeTestHarness(l => new TreeProjection({}, l, results)));
 			harness.flush();
 			const suite = harness.projection.getElementByTestId('ctrlId\0id-a')!;
@@ -450,7 +456,11 @@ suite('Workbench - Testing Explorer result durations', () => {
 			durations.push([suite.duration, child.duration]);
 			third.markComplete();
 
-			assert.deepStrictEqual(durations, [[ownDuration, 5], [3, 3], [4, 4]]);
+			assert.deepStrictEqual(durations, [
+				[ownDuration, 5],
+				[3, 3],
+				[4, 4]
+			]);
 		});
 	}
 });

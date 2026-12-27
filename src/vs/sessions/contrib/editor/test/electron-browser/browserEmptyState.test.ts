@@ -32,9 +32,14 @@ suite('Sessions - Browser empty state', () => {
 
 	test('centers controls only for blank pages and removes model listeners on detach', () => {
 		const instantiationService = workbenchInstantiationService(undefined, store);
-		instantiationService.stub(IContextKeyService, new class extends MockContextKeyService {
-			override contextMatchesRules(): boolean { return true; }
-		});
+		instantiationService.stub(
+			IContextKeyService,
+			new (class extends MockContextKeyService {
+				override contextMatchesRules(): boolean {
+					return true;
+				}
+			})()
+		);
 		instantiationService.stub(IMenuService, store.add(instantiationService.createInstance(MenuService)));
 		const onDidChangeModel = store.add(new Emitter<{ model: IBrowserViewModel | undefined; isNew: boolean }>());
 		const onDidNavigate = store.add(new Emitter<IBrowserViewNavigationEvent>());
@@ -43,7 +48,9 @@ suite('Sessions - Browser empty state', () => {
 		let layouts = 0;
 		const editor = upcastPartial<BrowserEditor>({
 			onDidChangeModel: onDidChangeModel.event,
-			layoutBrowserContainer: () => { layouts++; },
+			layoutBrowserContainer: () => {
+				layouts++;
+			}
 		});
 		const feature = store.add(instantiationService.createInstance(SessionsBrowserEmptyState, editor));
 		const root = append(mainWindow.document.body, $('.agent-sessions-workbench.browser-root'));
@@ -57,7 +64,10 @@ suite('Sessions - Browser empty state', () => {
 		record();
 		feature.prerenderInput(upcastPartial<BrowserEditorInput>({ url: 'https://example.com' }));
 		record();
-		onDidChangeModel.fire({ model: upcastPartial<IBrowserViewModel>({ url: '', onDidNavigate: onDidNavigate.event, onWillNavigate: onWillNavigate.event }), isNew: true });
+		onDidChangeModel.fire({
+			model: upcastPartial<IBrowserViewModel>({ url: '', onDidNavigate: onDidNavigate.event, onWillNavigate: onWillNavigate.event }),
+			isNew: true
+		});
 		record();
 		onWillNavigate.fire('https://example.com');
 		const headerRestoredBeforeNavigation = !root.classList.contains('sessions-browser-empty');
@@ -69,43 +79,60 @@ suite('Sessions - Browser empty state', () => {
 		record();
 		const rows = [...widget.querySelectorAll('.sessions-add-tab-watermark-label')].map(row => row.textContent);
 		feature.dispose();
-		assert.deepStrictEqual({ states, rows, layouts, headerRestoredBeforeNavigation, centeredAfterDispose: root.classList.contains('sessions-browser-empty') }, {
-			states: [
-				{ centered: true, actionsHidden: false },
-				{ centered: false, actionsHidden: true },
-				{ centered: true, actionsHidden: false },
-				{ centered: false, actionsHidden: true },
-				{ centered: true, actionsHidden: false },
-				{ centered: true, actionsHidden: false },
-			],
-			rows: ['Open Address...', 'History'],
-			layouts: 5,
-			headerRestoredBeforeNavigation: true,
-			centeredAfterDispose: false,
-		});
+		assert.deepStrictEqual(
+			{ states, rows, layouts, headerRestoredBeforeNavigation, centeredAfterDispose: root.classList.contains('sessions-browser-empty') },
+			{
+				states: [
+					{ centered: true, actionsHidden: false },
+					{ centered: false, actionsHidden: true },
+					{ centered: true, actionsHidden: false },
+					{ centered: false, actionsHidden: true },
+					{ centered: true, actionsHidden: false },
+					{ centered: true, actionsHidden: false }
+				],
+				rows: ['Open Address...', 'History'],
+				layouts: 5,
+				headerRestoredBeforeNavigation: true,
+				centeredAfterDispose: false
+			}
+		);
 	});
 
 	test('keeps whole action rows outside the inset browser viewport', () => {
 		const instantiationService = workbenchInstantiationService(undefined, store);
-		instantiationService.stub(IContextKeyService, new class extends MockContextKeyService {
-			override contextMatchesRules(): boolean { return true; }
-		});
+		instantiationService.stub(
+			IContextKeyService,
+			new (class extends MockContextKeyService {
+				override contextMatchesRules(): boolean {
+					return true;
+				}
+			})()
+		);
 		instantiationService.stub(IMenuService, store.add(instantiationService.createInstance(MenuService)));
-		instantiationService.stub(IKeybindingService, new class extends MockKeybindingService {
-			override lookupKeybinding(commandId: string) {
-				const keyCode = commandId === BrowserViewCommandId.FocusUrlInput ? KeyCode.KeyL : commandId === BrowserViewCommandId.ShowHistory ? KeyCode.KeyY : undefined;
-				const keybinding = keyCode === undefined ? null : decodeKeybinding(KeyMod.CtrlCmd | keyCode, OS);
-				return keybinding ? USLayoutResolvedKeybinding.resolveKeybinding(keybinding, OS)[0] : undefined;
-			}
-		});
+		instantiationService.stub(
+			IKeybindingService,
+			new (class extends MockKeybindingService {
+				override lookupKeybinding(commandId: string) {
+					const keyCode =
+						commandId === BrowserViewCommandId.FocusUrlInput
+							? KeyCode.KeyL
+							: commandId === BrowserViewCommandId.ShowHistory
+								? KeyCode.KeyY
+								: undefined;
+					const keybinding = keyCode === undefined ? null : decodeKeybinding(KeyMod.CtrlCmd | keyCode, OS);
+					return keybinding ? USLayoutResolvedKeybinding.resolveKeybinding(keybinding, OS)[0] : undefined;
+				}
+			})()
+		);
 		const onDidChangeModel = store.add(new Emitter<{ model: IBrowserViewModel | undefined; isNew: boolean }>());
 		const editor = upcastPartial<BrowserEditor>({
 			onDidChangeModel: onDidChangeModel.event,
-			layoutBrowserContainer: () => { },
+			layoutBrowserContainer: () => {}
 		});
 		const feature = store.add(instantiationService.createInstance(SessionsBrowserEmptyState, editor));
 		const workbench = append(mainWindow.document.body, $('.agent-sessions-workbench'));
-		workbench.style.cssText = '--vscode-spacing-size80: 8px; --vscode-spacing-size160: 16px; --vscode-spacing-size240: 24px; --vscode-spacing-size280: 28px; --vscode-codiconFontSize: 16px;';
+		workbench.style.cssText =
+			'--vscode-spacing-size80: 8px; --vscode-spacing-size160: 16px; --vscode-spacing-size240: 24px; --vscode-spacing-size280: 28px; --vscode-codiconFontSize: 16px;';
 		store.add(toDisposable(() => workbench.remove()));
 		const root = append(workbench, $('.browser-root'));
 		const navbar = append(root, $('.browser-navbar'));
@@ -139,54 +166,70 @@ suite('Sessions - Browser empty state', () => {
 					outsideViewport: !placeholder.contains(widget.element),
 					wholeRowsVisible: rows.every(row => {
 						const bounds = row.getBoundingClientRect();
-						return bounds.top >= actionBounds.top && bounds.bottom <= actionBounds.bottom
-							&& bounds.top >= rootBounds.top && bounds.bottom <= rootBounds.bottom;
+						return (
+							bounds.top >= actionBounds.top &&
+							bounds.bottom <= actionBounds.bottom &&
+							bounds.top >= rootBounds.top &&
+							bounds.bottom <= rootBounds.bottom
+						);
 					}),
 					rowHeights: rows.map(row => row.getBoundingClientRect().height),
-					wholeVisibleKeycaps: keycaps.filter(keycap => keycap.getClientRects().length > 0).every(keycap => {
-						const bounds = keycap.getBoundingClientRect();
-						return bounds.top >= actionBounds.top && bounds.bottom <= actionBounds.bottom;
-					}),
-					clippedPageHidden: getWindow(wrapper).getComputedStyle(wrapper).visibility === 'hidden',
+					wholeVisibleKeycaps: keycaps
+						.filter(keycap => keycap.getClientRects().length > 0)
+						.every(keycap => {
+							const bounds = keycap.getBoundingClientRect();
+							return bounds.top >= actionBounds.top && bounds.bottom <= actionBounds.bottom;
+						}),
+					clippedPageHidden: getWindow(wrapper).getComputedStyle(wrapper).visibility === 'hidden'
 				});
 			}
 		}
 		feature.prerenderInput(upcastPartial<BrowserEditorInput>({ url: 'https://example.com' }));
-		assert.deepStrictEqual({
-			results,
-			loadedPage: {
-				actionsHidden: widget.element.hidden,
-				viewportVisible: getWindow(wrapper).getComputedStyle(wrapper).visibility === 'visible',
-				viewportPosition: getWindow(wrapper).getComputedStyle(wrapper).position,
-				addressBarAtTop: navbar.getBoundingClientRect().top === root.getBoundingClientRect().top,
+		assert.deepStrictEqual(
+			{
+				results,
+				loadedPage: {
+					actionsHidden: widget.element.hidden,
+					viewportVisible: getWindow(wrapper).getComputedStyle(wrapper).visibility === 'visible',
+					viewportPosition: getWindow(wrapper).getComputedStyle(wrapper).position,
+					addressBarAtTop: navbar.getBoundingClientRect().top === root.getBoundingClientRect().top
+				}
 			},
-		}, {
-			results: [600, 240].flatMap(width => [360, 160].map(height => ({
-				width,
-				height,
-				addressBarAtTop: true,
-				fullWidthToolbar: true,
-				firstActionAligned: true,
-				outsideViewport: true,
-				wholeRowsVisible: true,
-				rowHeights: [28, 28],
-				wholeVisibleKeycaps: true,
-				clippedPageHidden: true,
-			}))),
-			loadedPage: { actionsHidden: true, viewportVisible: true, viewportPosition: 'relative', addressBarAtTop: true },
-		});
+			{
+				results: [600, 240].flatMap(width =>
+					[360, 160].map(height => ({
+						width,
+						height,
+						addressBarAtTop: true,
+						fullWidthToolbar: true,
+						firstActionAligned: true,
+						outsideViewport: true,
+						wholeRowsVisible: true,
+						rowHeights: [28, 28],
+						wholeVisibleKeycaps: true,
+						clippedPageHidden: true
+					}))
+				),
+				loadedPage: { actionsHidden: true, viewportVisible: true, viewportPosition: 'relative', addressBarAtTop: true }
+			}
+		);
 	});
 
 	test('focuses a visible action in blank Browser tabs without taking loaded-page focus', () => {
 		const instantiationService = workbenchInstantiationService(undefined, store);
-		instantiationService.stub(IContextKeyService, new class extends MockContextKeyService {
-			override contextMatchesRules(): boolean { return true; }
-		});
+		instantiationService.stub(
+			IContextKeyService,
+			new (class extends MockContextKeyService {
+				override contextMatchesRules(): boolean {
+					return true;
+				}
+			})()
+		);
 		instantiationService.stub(IMenuService, store.add(instantiationService.createInstance(MenuService)));
 		const onDidChangeModel = store.add(new Emitter<{ model: IBrowserViewModel | undefined; isNew: boolean }>());
 		const editor = upcastPartial<BrowserEditor>({
 			onDidChangeModel: onDidChangeModel.event,
-			layoutBrowserContainer: () => { },
+			layoutBrowserContainer: () => {}
 		});
 		const feature = store.add(instantiationService.createInstance(SessionsBrowserEmptyState, editor));
 		const root = append(mainWindow.document.body, $('.agent-sessions-workbench.browser-root'));
@@ -203,16 +246,19 @@ suite('Sessions - Browser empty state', () => {
 		feature.prerenderInput(upcastPartial<BrowserEditorInput>({ url: 'https://example.com' }));
 		outside.focus();
 		const loadedClaimed = feature.tryFocus();
-		assert.deepStrictEqual({
-			blankClaimed,
-			blankFocus,
-			loadedClaimed,
-			loadedFocusPreserved: mainWindow.document.activeElement === outside,
-		}, {
-			blankClaimed: true,
-			blankFocus: 'Open Address...',
-			loadedClaimed: false,
-			loadedFocusPreserved: true,
-		});
+		assert.deepStrictEqual(
+			{
+				blankClaimed,
+				blankFocus,
+				loadedClaimed,
+				loadedFocusPreserved: mainWindow.document.activeElement === outside
+			},
+			{
+				blankClaimed: true,
+				blankFocus: 'Open Address...',
+				loadedClaimed: false,
+				loadedFocusPreserved: true
+			}
+		);
 	});
 });

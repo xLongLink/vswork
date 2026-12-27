@@ -68,16 +68,23 @@ export function setup(context: TestContext) {
 
 		const token = context.getRandomToken();
 		const test = new UITest(context);
-		await context.runCliApp('Server', entryPoint,
+		await context.runCliApp(
+			'Server',
+			entryPoint,
 			[
 				'--accept-server-license-terms',
-				'--port', context.getUniquePort(),
-				'--connection-token', token,
-				'--server-data-dir', context.createTempDir(),
-				'--extensions-dir', test.extensionsDir,
-				'--user-data-dir', test.userDataDir
+				'--port',
+				context.getUniquePort(),
+				'--connection-token',
+				token,
+				'--server-data-dir',
+				context.createTempDir(),
+				'--extensions-dir',
+				test.extensionsDir,
+				'--user-data-dir',
+				test.userDataDir
 			],
-			async (line) => {
+			async line => {
 				const port = /Extension host agent listening on (\d+)/.exec(line)?.[1];
 				if (!port) {
 					return false;

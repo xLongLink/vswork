@@ -5,13 +5,7 @@
 
 import assert from 'assert';
 import { ensureNoDisposablesAreLeakedInTestSuite } from './utils.js';
-import {
-	ExecutionEvent,
-	ExecutionHistory,
-	ExecutionRoot,
-	renderLaneGraph,
-	renderSwimlanes,
-} from './executionGraph.js';
+import { ExecutionEvent, ExecutionHistory, ExecutionRoot, renderLaneGraph, renderSwimlanes } from './executionGraph.js';
 
 /**
  * Fluent builder for hand-crafting `ExecutionHistory` literals in tests.
@@ -58,12 +52,7 @@ suite('executionGraph', () => {
 
 		// Slot-based indentation: all events are last-children, so all
 		// share slot 0. No visual indentation for the tree structure.
-		assert.strictEqual(renderSwimlanes(h.build()), [
-			'            A',
-			' +0ms ├─ setTimeout',
-			'+16ms    └─ rAF',
-			'+32ms       └─ rAF',
-		].join('\n'));
+		assert.strictEqual(renderSwimlanes(h.build()), ['            A', ' +0ms ├─ setTimeout', '+16ms    └─ rAF', '+32ms       └─ rAF'].join('\n'));
 	});
 
 	test('renderSwimlanes: forest with forks across two roots', () => {
@@ -84,16 +73,19 @@ suite('executionGraph', () => {
 		const out = renderSwimlanes(h.build());
 		// Slot-based indentation: last-children share their parent's slot.
 		// B lane: bT10 at slot 0, bRaf26 (last-child) at slot 0, bT46 (last-child) at slot 0.
-		assert.strictEqual(out, [
-			'                     A                             B',
-			' +0ms ├─ setTimeout',
-			'+10ms │  |                            ├─ setTimeout',
-			'+16ms │  ├─ requestAnimationFrame     │',
-			'+26ms │  │                               └─ requestAnimationFrame',
-			'+32ms │     └─ requestAnimationFrame     │',
-			'+46ms │                                     └─ setTimeout',
-			'+50ms    └─ setTimeout',
-		].join('\n'));
+		assert.strictEqual(
+			out,
+			[
+				'                     A                             B',
+				' +0ms ├─ setTimeout',
+				'+10ms │  |                            ├─ setTimeout',
+				'+16ms │  ├─ requestAnimationFrame     │',
+				'+26ms │  │                               └─ requestAnimationFrame',
+				'+32ms │     └─ requestAnimationFrame     │',
+				'+46ms │                                     └─ setTimeout',
+				'+50ms    └─ setTimeout'
+			].join('\n')
+		);
 	});
 
 	test('renderSwimlanes: degenerate linked-list tree (5 nodes)', () => {
@@ -104,13 +96,10 @@ suite('executionGraph', () => {
 		const e3 = h.fire(20, 'n3', e2);
 		h.fire(30, 'n4', e3);
 
-		assert.strictEqual(renderSwimlanes(h.build()), [
-			'             A',
-			' +0ms ├─ n1',
-			'+10ms    └─ n2',
-			'+20ms       └─ n3',
-			'+30ms          └─ n4',
-		].join('\n'));
+		assert.strictEqual(
+			renderSwimlanes(h.build()),
+			['             A', ' +0ms ├─ n1', '+10ms    └─ n2', '+20ms       └─ n3', '+30ms          └─ n4'].join('\n')
+		);
 	});
 
 	test('renderLaneGraph: degenerate linked-list tree (5 nodes)', () => {
@@ -121,13 +110,10 @@ suite('executionGraph', () => {
 		const e3 = h.fire(20, 'n3', e2);
 		h.fire(30, 'n4', e3);
 
-		assert.strictEqual(renderLaneGraph(h.build()), [
-			'+A',
-			'└─╷─    [   +0ms] n1',
-			'  └─╷─  [  +10ms] n2',
-			'    └─╷─[  +20ms] n3',
-			'      └─[  +30ms] n4',
-		].join('\n'));
+		assert.strictEqual(
+			renderLaneGraph(h.build()),
+			['+A', '└─╷─    [   +0ms] n1', '  └─╷─  [  +10ms] n2', '    └─╷─[  +20ms] n3', '      └─[  +30ms] n4'].join('\n')
+		);
 	});
 
 	test('renderLaneGraph: forest with forks across two roots', () => {
@@ -143,16 +129,19 @@ suite('executionGraph', () => {
 		h.fire(46, 'setTimeout', bRaf26);
 		h.fire(50, 'setTimeout', aT0);
 
-		assert.strictEqual(renderLaneGraph(h.build()), [
-			'+A',
-			'└─╷─        [   +0ms] setTimeout',
-			'  │ +B',
-			'  │ └─╷─    [  +10ms] setTimeout',
-			'  ├───┼─╷─  [  +16ms] requestAnimationFrame',
-			'  │   └─┼─╷─[  +26ms] requestAnimationFrame',
-			'  │     └─┼─[  +32ms] requestAnimationFrame',
-			'  │       └─[  +46ms] setTimeout',
-			'  └─────────[  +50ms] setTimeout',
-		].join('\n'));
+		assert.strictEqual(
+			renderLaneGraph(h.build()),
+			[
+				'+A',
+				'└─╷─        [   +0ms] setTimeout',
+				'  │ +B',
+				'  │ └─╷─    [  +10ms] setTimeout',
+				'  ├───┼─╷─  [  +16ms] requestAnimationFrame',
+				'  │   └─┼─╷─[  +26ms] requestAnimationFrame',
+				'  │     └─┼─[  +32ms] requestAnimationFrame',
+				'  │       └─[  +46ms] setTimeout',
+				'  └─────────[  +50ms] setTimeout'
+			].join('\n')
+		);
 	});
 });

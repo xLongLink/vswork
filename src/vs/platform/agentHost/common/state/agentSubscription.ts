@@ -9,13 +9,47 @@ import { Disposable, IReference } from '../../../../base/common/lifecycle.js';
 import { ResourceMap } from '../../../../base/common/map.js';
 import { IObservable, observableFromEvent } from '../../../../base/common/observable.js';
 import { URI } from '../../../../base/common/uri.js';
-import { ActionEnvelope, ActionType, type AutomationAction, type AutomationRunAction, ChangesetAction, ChatAction, AnnotationsAction, ClientAnnotationsAction, type ClientAutomationAction, type ClientAutomationRunAction, ClientChangesetAction, type ClientModelSourceAction, IRootConfigChangedAction, SessionAction, StateAction, isChangesetAction, isChatAction, isAnnotationsAction, isSessionAction } from './sessionActions.js';
+import {
+	ActionEnvelope,
+	ActionType,
+	type AutomationAction,
+	type AutomationRunAction,
+	ChangesetAction,
+	ChatAction,
+	AnnotationsAction,
+	ClientAnnotationsAction,
+	type ClientAutomationAction,
+	type ClientAutomationRunAction,
+	ClientChangesetAction,
+	type ClientModelSourceAction,
+	IRootConfigChangedAction,
+	SessionAction,
+	StateAction,
+	isChangesetAction,
+	isChatAction,
+	isAnnotationsAction,
+	isSessionAction
+} from './sessionActions.js';
 import { automationReducer, automationRunReducer, changesetReducer, chatReducer, annotationsReducer, rootReducer, sessionReducer } from './sessionReducers.js';
 import { terminalReducer } from './protocol/reducers.js';
 import { canvasReducer } from './protocol/channels-canvas/reducer.js';
 import type { CanvasState } from './protocol/channels-canvas/state.js';
-import type { RootAction, SessionAction as IProtocolSessionAction, ChatAction as IProtocolChatAction, TerminalAction } from './protocol/action-origin.generated.js';
-import type { AnnotationsState, AutomationRunState, AutomationState, ChangesetState, ChatState, RootState, SessionState, TerminalState } from './protocol/state.js';
+import type {
+	RootAction,
+	SessionAction as IProtocolSessionAction,
+	ChatAction as IProtocolChatAction,
+	TerminalAction
+} from './protocol/action-origin.generated.js';
+import type {
+	AnnotationsState,
+	AutomationRunState,
+	AutomationState,
+	ChangesetState,
+	ChatState,
+	RootState,
+	SessionState,
+	TerminalState
+} from './protocol/state.js';
 import type { IStateSnapshot } from './sessionProtocol.js';
 import { isAhpAutomationCatalogChannel, isAhpAutomationRunChannel, isAhpRootChannel, ROOT_STATE_URI, StateComponents } from './sessionState.js';
 import { normalizeLegacyChatStateErrors } from './legacyProtocolCompatibility.js';
@@ -115,7 +149,6 @@ export interface IActiveSubscriptionHolder {
  * behavior.
  */
 abstract class BaseAgentSubscription<T> extends Disposable implements IAgentSubscription<T> {
-
 	protected _confirmedState: T | undefined;
 	private _error: Error | undefined;
 	private _bufferedEnvelopes: ActionEnvelope[] | undefined;
@@ -273,7 +306,7 @@ abstract class BaseAgentSubscription<T> extends Disposable implements IAgentSubs
 		}
 	}
 
-	protected _acknowledgeSnapshotAction(_clientSeq: number): void { }
+	protected _acknowledgeSnapshotAction(_clientSeq: number): void {}
 
 	/**
 	 * Default reconciliation: apply to confirmed, fire change event.
@@ -295,7 +328,6 @@ abstract class BaseAgentSubscription<T> extends Disposable implements IAgentSubs
  * Server-only mutations — no write-ahead.
  */
 export class RootStateSubscription extends BaseAgentSubscription<RootState> {
-
 	protected override _applyReducer(state: RootState, action: StateAction): RootState {
 		return rootReducer(state, action as RootAction, this._log);
 	}
@@ -331,18 +363,12 @@ export interface IPendingDispatchAction {
  * Supports write-ahead reconciliation for client-dispatchable actions.
  */
 export class SessionStateSubscription extends BaseAgentSubscription<SessionState> {
-
 	private readonly _pendingActions: IPendingAction[] = [];
 	private _optimisticState: SessionState | undefined;
 	private readonly _sessionUri: string;
 	private readonly _seqAllocator: () => number;
 
-	constructor(
-		sessionUri: string,
-		clientId: string,
-		seqAllocator: () => number,
-		log: (msg: string) => void,
-	) {
+	constructor(sessionUri: string, clientId: string, seqAllocator: () => number, log: (msg: string) => void) {
 		super(clientId, log);
 		this._sessionUri = sessionUri;
 		this._seqAllocator = seqAllocator;
@@ -489,18 +515,12 @@ interface IPendingChatAction {
  * client-dispatchable chat actions (turn starts, confirmations, etc.).
  */
 export class ChatStateSubscription extends BaseAgentSubscription<ChatState> {
-
 	private readonly _pendingActions: IPendingChatAction[] = [];
 	private _optimisticState: ChatState | undefined;
 	private readonly _chatUri: string;
 	private readonly _seqAllocator: () => number;
 
-	constructor(
-		chatUri: string,
-		clientId: string,
-		seqAllocator: () => number,
-		log: (msg: string) => void,
-	) {
+	constructor(chatUri: string, clientId: string, seqAllocator: () => number, log: (msg: string) => void) {
 		super(clientId, log);
 		this._chatUri = chatUri;
 		this._seqAllocator = seqAllocator;
@@ -516,7 +536,8 @@ export class ChatStateSubscription extends BaseAgentSubscription<ChatState> {
 	 */
 	applyOptimistic(action: ChatAction): number {
 		const clientSeq = this._seqAllocator();
-		const previousTurnId = action.type === ActionType.ChatTurnStarted ? this.verifiedValue?.activeTurn?.id ?? this.verifiedValue?.turns.at(-1)?.id : undefined;
+		const previousTurnId =
+			action.type === ActionType.ChatTurnStarted ? (this.verifiedValue?.activeTurn?.id ?? this.verifiedValue?.turns.at(-1)?.id) : undefined;
 		this._pendingActions.push({ clientSeq, action, previousTurnId });
 		const base = this._optimisticState ?? this.verifiedValue;
 		if (base) {
@@ -540,8 +561,10 @@ export class ChatStateSubscription extends BaseAgentSubscription<ChatState> {
 
 	protected override _isRelevantEnvelope(envelope: ActionEnvelope): boolean {
 		// Host-advertised chat URIs are opaque; the update identifies its target.
-		return isChatAction(envelope.action) && envelope.channel === this._chatUri
-			|| envelope.action.type === ActionType.SessionChatUpdated && envelope.action.chat === this._chatUri;
+		return (
+			(isChatAction(envelope.action) && envelope.channel === this._chatUri) ||
+			(envelope.action.type === ActionType.SessionChatUpdated && envelope.action.chat === this._chatUri)
+		);
 	}
 
 	protected override _onSnapshotApplied(fromSeq: number): void {
@@ -554,8 +577,10 @@ export class ChatStateSubscription extends BaseAgentSubscription<ChatState> {
 		const state = this._confirmedState;
 		for (let i = this._pendingActions.length - 1; i >= 0; i--) {
 			const action = this._pendingActions[i].action;
-			if (action.type === ActionType.ChatTurnStarted
-				&& (state?.activeTurn?.id === action.turnId || state?.turns.some(turn => turn.id === action.turnId))) {
+			if (
+				action.type === ActionType.ChatTurnStarted &&
+				(state?.activeTurn?.id === action.turnId || state?.turns.some(turn => turn.id === action.turnId))
+			) {
 				this._pendingActions.splice(i, 1);
 			}
 		}
@@ -563,8 +588,15 @@ export class ChatStateSubscription extends BaseAgentSubscription<ChatState> {
 
 	getTurnRecoveryCursor(unsent: ReadonlySet<number>): string | undefined {
 		const state = this.verifiedValue;
-		if (state?.turnsNextCursor !== undefined && this._pendingActions.some(p => p.action.type === ActionType.ChatTurnStarted && !unsent.has(p.clientSeq)
-			&& (!p.previousTurnId || (p.previousTurnId !== state.activeTurn?.id && !state.turns.some(t => t.id === p.previousTurnId))))) {
+		if (
+			state?.turnsNextCursor !== undefined &&
+			this._pendingActions.some(
+				p =>
+					p.action.type === ActionType.ChatTurnStarted &&
+					!unsent.has(p.clientSeq) &&
+					(!p.previousTurnId || (p.previousTurnId !== state.activeTurn?.id && !state.turns.some(t => t.id === p.previousTurnId)))
+			)
+		) {
 			return state.turnsNextCursor;
 		}
 		return undefined;
@@ -674,7 +706,6 @@ export class ChatStateSubscription extends BaseAgentSubscription<ChatState> {
  * Server-only mutations — no write-ahead (terminal I/O is side-effect-only).
  */
 export class TerminalStateSubscription extends BaseAgentSubscription<TerminalState> {
-
 	private readonly _terminalUri: string;
 
 	constructor(terminalUri: string, clientId: string, log: (msg: string) => void) {
@@ -693,7 +724,6 @@ export class TerminalStateSubscription extends BaseAgentSubscription<TerminalSta
 
 /** Subscription to the singleton host-owned automation catalogue. */
 export class AutomationCatalogSubscription extends BaseAgentSubscription<AutomationState> {
-
 	constructor(clientId: string, log: (msg: string) => void) {
 		super(clientId, log);
 	}
@@ -715,7 +745,6 @@ export class AutomationCatalogSubscription extends BaseAgentSubscription<Automat
 
 /** Subscription to one host-owned automation run. */
 export class AutomationRunSubscription extends BaseAgentSubscription<AutomationRunState> {
-
 	private readonly _resource: string;
 
 	constructor(resource: string, clientId: string, log: (msg: string) => void) {
@@ -742,11 +771,10 @@ export class AutomationRunSubscription extends BaseAgentSubscription<AutomationR
 
 /** Server-authoritative subscription to an advertised canvas resource. */
 export class CanvasStateSubscription extends BaseAgentSubscription<CanvasState> {
-
 	constructor(
 		private readonly _resource: string,
 		clientId: string,
-		log: (msg: string) => void,
+		log: (msg: string) => void
 	) {
 		super(clientId, log);
 	}
@@ -768,7 +796,6 @@ export class CanvasStateSubscription extends BaseAgentSubscription<CanvasState> 
  * supports write-ahead reconciliation.
  */
 export class ChangesetStateSubscription extends BaseAgentSubscription<ChangesetState> {
-
 	private readonly _pendingActions: { readonly clientSeq: number; readonly action: ClientChangesetAction }[] = [];
 	private _optimisticState: ChangesetState | undefined;
 	private readonly _changesetUri: string;
@@ -856,7 +883,15 @@ export class ChangesetStateSubscription extends BaseAgentSubscription<ChangesetS
 	}
 }
 
-type ManagedSubscription = SessionStateSubscription | ChatStateSubscription | TerminalStateSubscription | ChangesetStateSubscription | AnnotationsStateSubscription | AutomationCatalogSubscription | AutomationRunSubscription | CanvasStateSubscription;
+type ManagedSubscription =
+	| SessionStateSubscription
+	| ChatStateSubscription
+	| TerminalStateSubscription
+	| ChangesetStateSubscription
+	| AnnotationsStateSubscription
+	| AutomationCatalogSubscription
+	| AutomationRunSubscription
+	| CanvasStateSubscription;
 
 // --- Annotations State Subscription ------------------------------------------
 
@@ -877,7 +912,6 @@ interface IPendingAnnotationsAction {
  * holder releasing its `IReference`.
  */
 export class AnnotationsStateSubscription extends BaseAgentSubscription<AnnotationsState> {
-
 	private readonly _pendingActions: IPendingAnnotationsAction[] = [];
 	private _optimisticState: AnnotationsState | undefined;
 	private readonly _annotationsUri: string;
@@ -992,10 +1026,16 @@ export class AnnotationsStateSubscription extends BaseAgentSubscription<Annotati
 	}
 }
 
-type ManagedSubscriptionEntry = { sub: ManagedSubscription; kind: StateComponents; refCount: number; holders: Map<number, string>; refresh?: Promise<void>; snapshotVersion: number };
+type ManagedSubscriptionEntry = {
+	sub: ManagedSubscription;
+	kind: StateComponents;
+	refCount: number;
+	holders: Map<number, string>;
+	refresh?: Promise<void>;
+	snapshotVersion: number;
+};
 
 // --- Subscription Manager ----------------------------------------------------
-
 
 /**
  * Manages the lifecycle of resource subscriptions for an agent connection.
@@ -1008,7 +1048,6 @@ type ManagedSubscriptionEntry = { sub: ManagedSubscription; kind: StateComponent
  * {@link receiveEnvelope}.
  */
 export class AgentSubscriptionManager extends Disposable {
-
 	private readonly _subscriptions = new ResourceMap<ManagedSubscriptionEntry>();
 	private readonly _inflightCreates = new ResourceMap<Promise<unknown>>();
 	private _referenceOwnerIds = 0;
@@ -1024,7 +1063,7 @@ export class AgentSubscriptionManager extends Disposable {
 		seqAllocator: () => number,
 		log: (msg: string) => void,
 		subscribe: (resource: URI) => Promise<IStateSnapshot>,
-		unsubscribe: (resource: URI) => void,
+		unsubscribe: (resource: URI) => void
 	) {
 		super();
 		this._clientId = clientId;
@@ -1110,11 +1149,13 @@ export class AgentSubscriptionManager extends Disposable {
 		// result. `finally` re-raises a rejection, so without this trailing
 		// `catch` an expected create failure (e.g. AHP_AUTH_REQUIRED) would be
 		// reported a second time as an unhandled rejection.
-		void promise.finally(() => {
-			if (this._inflightCreates.get(resource) === promise) {
-				this._inflightCreates.delete(resource);
-			}
-		}).catch(() => { });
+		void promise
+			.finally(() => {
+				if (this._inflightCreates.get(resource) === promise) {
+					this._inflightCreates.delete(resource);
+				}
+			})
+			.catch(() => {});
 	}
 
 	/**
@@ -1175,10 +1216,12 @@ export class AgentSubscriptionManager extends Disposable {
 				}
 				throw err;
 			}
-		})().finally(() => { entry.refresh = undefined; });
+		})().finally(() => {
+			entry.refresh = undefined;
+		});
 		// Initial errors are reported on the subscription. An explicit refresh
 		// joining this request must still receive its rejection.
-		void entry.refresh.catch(() => { });
+		void entry.refresh.catch(() => {});
 
 		return this._acquireReference<T>(resource, entry, owner);
 	}
@@ -1203,7 +1246,7 @@ export class AgentSubscriptionManager extends Disposable {
 				isDisposed = true;
 				entry.holders.delete(ownerId);
 				this._releaseSubscription(resource, entry);
-			},
+			}
 		};
 	}
 
@@ -1254,7 +1297,19 @@ export class AgentSubscriptionManager extends Disposable {
 	 * `channel` is the protocol URI string identifying the channel the
 	 * action targets (a session URI for session actions, etc.).
 	 */
-	dispatchOptimistic(channel: string, action: SessionAction | ChatAction | TerminalAction | ClientChangesetAction | ClientAnnotationsAction | ClientAutomationAction | ClientAutomationRunAction | IRootConfigChangedAction | ClientModelSourceAction): number {
+	dispatchOptimistic(
+		channel: string,
+		action:
+			| SessionAction
+			| ChatAction
+			| TerminalAction
+			| ClientChangesetAction
+			| ClientAnnotationsAction
+			| ClientAutomationAction
+			| ClientAutomationRunAction
+			| IRootConfigChangedAction
+			| ClientModelSourceAction
+	): number {
 		if (isSessionAction(action)) {
 			const entry = this._subscriptions.get(URI.parse(channel));
 			if (entry?.sub instanceof SessionStateSubscription) {
@@ -1316,9 +1371,7 @@ export class AgentSubscriptionManager extends Disposable {
 		for (const owner of entry.holders.values()) {
 			counts.set(owner, (counts.get(owner) ?? 0) + 1);
 		}
-		return [...counts.entries()]
-			.map(([owner, count]) => ({ owner, count }))
-			.sort((a, b) => b.count - a.count);
+		return [...counts.entries()].map(([owner, count]) => ({ owner, count })).sort((a, b) => b.count - a.count);
 	}
 
 	/**
@@ -1345,7 +1398,11 @@ export class AgentSubscriptionManager extends Disposable {
 	 */
 	dropPendingAction(resource: string, clientSeq: number): void {
 		const entry = this._subscriptions.get(URI.parse(resource));
-		if (entry?.sub instanceof SessionStateSubscription || entry?.sub instanceof ChatStateSubscription || entry?.sub instanceof AnnotationsStateSubscription) {
+		if (
+			entry?.sub instanceof SessionStateSubscription ||
+			entry?.sub instanceof ChatStateSubscription ||
+			entry?.sub instanceof AnnotationsStateSubscription
+		) {
 			entry.sub.dropPendingByClientSeq(clientSeq);
 		}
 	}
@@ -1378,7 +1435,10 @@ export class AgentSubscriptionManager extends Disposable {
 					entry.sub.dropPendingByClientSeq(clientSeq);
 				}
 			}
-		} else if (!preservePending && (entry.sub instanceof SessionStateSubscription || entry.sub instanceof ChatStateSubscription || entry.sub instanceof AnnotationsStateSubscription)) {
+		} else if (
+			!preservePending &&
+			(entry.sub instanceof SessionStateSubscription || entry.sub instanceof ChatStateSubscription || entry.sub instanceof AnnotationsStateSubscription)
+		) {
 			entry.sub.clearPending();
 		}
 		entry.sub.handleSnapshot(state as never, fromSeq);
@@ -1420,7 +1480,11 @@ export class AgentSubscriptionManager extends Disposable {
 		for (const resource of missing) {
 			const entry = this._subscriptions.get(resource);
 			if (entry) {
-				if (entry.sub instanceof SessionStateSubscription || entry.sub instanceof ChatStateSubscription || entry.sub instanceof AnnotationsStateSubscription) {
+				if (
+					entry.sub instanceof SessionStateSubscription ||
+					entry.sub instanceof ChatStateSubscription ||
+					entry.sub instanceof AnnotationsStateSubscription
+				) {
 					entry.sub.clearPending();
 				}
 				entry.sub.setError(new Error(`Subscription no longer available after reconnect: ${resource.toString()}`));

@@ -69,8 +69,12 @@ class IdentityProvider implements IIdentityProvider<Element> {
 }
 
 class VirtualDelegate implements IListVirtualDelegate<Element> {
-	getHeight() { return 20; }
-	getTemplateId(element: Element): string { return 'default'; }
+	getHeight() {
+		return 20;
+	}
+	getTemplateId(element: Element): string {
+		return 'default';
+	}
 }
 
 class DataSource implements IAsyncDataSource<Element, Element> {
@@ -83,8 +87,7 @@ class DataSource implements IAsyncDataSource<Element, Element> {
 }
 
 class Model {
-
-	constructor(readonly root: Element) { }
+	constructor(readonly root: Element) {}
 
 	get(id: string): Element {
 		const result = find(this.root, id);
@@ -98,7 +101,6 @@ class Model {
 }
 
 suite('AsyncDataTree', function () {
-
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('Collapse state should be preserved across refresh calls', async () => {
@@ -106,12 +108,18 @@ suite('AsyncDataTree', function () {
 
 		const model = new Model({
 			id: 'root',
-			children: [{
-				id: 'a'
-			}]
+			children: [
+				{
+					id: 'a'
+				}
+			]
 		});
 
-		const tree = store.add(new AsyncDataTree<Element, Element>('test', container, new VirtualDelegate(), [new Renderer()], new DataSource(), { identityProvider: new IdentityProvider() }));
+		const tree = store.add(
+			new AsyncDataTree<Element, Element>('test', container, new VirtualDelegate(), [new Renderer()], new DataSource(), {
+				identityProvider: new IdentityProvider()
+			})
+		);
 		tree.layout(200);
 		assert.strictEqual(container.querySelectorAll('.monaco-list-row').length, 0);
 
@@ -121,11 +129,7 @@ suite('AsyncDataTree', function () {
 		assert(!twistie.classList.contains('collapsible'));
 		assert(!twistie.classList.contains('collapsed'));
 
-		model.get('a').children = [
-			{ id: 'aa' },
-			{ id: 'ab' },
-			{ id: 'ac' }
-		];
+		model.get('a').children = [{ id: 'aa' }, { id: 'ab' }, { id: 'ac' }];
 
 		await tree.updateChildren(model.root);
 		assert.strictEqual(container.querySelectorAll('.monaco-list-row').length, 1);
@@ -142,7 +146,7 @@ suite('AsyncDataTree', function () {
 		const container = document.createElement('div');
 
 		const getChildrenCalls: string[] = [];
-		const dataSource = new class implements IAsyncDataSource<Element, Element> {
+		const dataSource = new (class implements IAsyncDataSource<Element, Element> {
 			hasChildren(element: Element): boolean {
 				return !!element.children && element.children.length > 0;
 			}
@@ -150,16 +154,22 @@ suite('AsyncDataTree', function () {
 				getChildrenCalls.push(element.id);
 				return Promise.resolve(element.children || []);
 			}
-		};
+		})();
 
 		const model = new Model({
 			id: 'root',
-			children: [{
-				id: 'a'
-			}]
+			children: [
+				{
+					id: 'a'
+				}
+			]
 		});
 
-		const tree = store.add(new AsyncDataTree<Element, Element>('test', container, new VirtualDelegate(), [new Renderer()], dataSource, { identityProvider: new IdentityProvider() }));
+		const tree = store.add(
+			new AsyncDataTree<Element, Element>('test', container, new VirtualDelegate(), [new Renderer()], dataSource, {
+				identityProvider: new IdentityProvider()
+			})
+		);
 		tree.layout(200);
 
 		await tree.setInput(model.root);
@@ -202,7 +212,7 @@ suite('AsyncDataTree', function () {
 		const container = document.createElement('div');
 
 		const getChildrenCalls: string[] = [];
-		const dataSource = new class implements IAsyncDataSource<Element, Element> {
+		const dataSource = new (class implements IAsyncDataSource<Element, Element> {
 			hasChildren(element: Element): boolean {
 				return !!element.children && element.children.length > 0;
 			}
@@ -210,16 +220,23 @@ suite('AsyncDataTree', function () {
 				getChildrenCalls.push(element.id);
 				return Promise.resolve(element.children || []);
 			}
-		};
+		})();
 
 		const model = new Model({
 			id: 'root',
-			children: [{
-				id: 'a', children: [{ id: 'aa' }, { id: 'ab' }, { id: 'ac' }]
-			}]
+			children: [
+				{
+					id: 'a',
+					children: [{ id: 'aa' }, { id: 'ab' }, { id: 'ac' }]
+				}
+			]
 		});
 
-		const tree = store.add(new AsyncDataTree<Element, Element>('test', container, new VirtualDelegate(), [new Renderer()], dataSource, { identityProvider: new IdentityProvider() }));
+		const tree = store.add(
+			new AsyncDataTree<Element, Element>('test', container, new VirtualDelegate(), [new Renderer()], dataSource, {
+				identityProvider: new IdentityProvider()
+			})
+		);
 		tree.layout(200);
 
 		await tree.setInput(model.root);
@@ -236,7 +253,7 @@ suite('AsyncDataTree', function () {
 
 		await tree.updateChildren();
 		assert(tree.getNode(model.get('a')).collapsed);
-		assert.deepStrictEqual(getChildrenCalls, ['root', 'a', 'root'], 'a should not be refreshed, since it\' collapsed');
+		assert.deepStrictEqual(getChildrenCalls, ['root', 'a', 'root'], `a should not be refreshed, since it' collapsed`);
 	});
 
 	test('resolved collapsed nodes which lose children should lose twistie as well', async () => {
@@ -244,12 +261,19 @@ suite('AsyncDataTree', function () {
 
 		const model = new Model({
 			id: 'root',
-			children: [{
-				id: 'a', children: [{ id: 'aa' }, { id: 'ab' }, { id: 'ac' }]
-			}]
+			children: [
+				{
+					id: 'a',
+					children: [{ id: 'aa' }, { id: 'ab' }, { id: 'ac' }]
+				}
+			]
 		});
 
-		const tree = store.add(new AsyncDataTree<Element, Element>('test', container, new VirtualDelegate(), [new Renderer()], new DataSource(), { identityProvider: new IdentityProvider() }));
+		const tree = store.add(
+			new AsyncDataTree<Element, Element>('test', container, new VirtualDelegate(), [new Renderer()], new DataSource(), {
+				identityProvider: new IdentityProvider()
+			})
+		);
 		tree.layout(200);
 
 		await tree.setInput(model.root);
@@ -270,10 +294,10 @@ suite('AsyncDataTree', function () {
 		assert(tree.getNode(model.get('a')).collapsed);
 	});
 
-	test('issue #192422 - resolved collapsed nodes with changed children don\'t show old children', async () => {
+	test(`issue #192422 - resolved collapsed nodes with changed children don't show old children`, async () => {
 		const container = document.createElement('div');
 		let hasGottenAChildren = false;
-		const dataSource = new class implements IAsyncDataSource<Element, Element> {
+		const dataSource = new (class implements IAsyncDataSource<Element, Element> {
 			hasChildren(element: Element): boolean {
 				return !!element.children && element.children.length > 0;
 			}
@@ -287,16 +311,23 @@ suite('AsyncDataTree', function () {
 				}
 				return element.children || [];
 			}
-		};
+		})();
 
 		const model = new Model({
 			id: 'root',
-			children: [{
-				id: 'a', children: [{ id: 'b' }]
-			}]
+			children: [
+				{
+					id: 'a',
+					children: [{ id: 'b' }]
+				}
+			]
 		});
 
-		const tree = store.add(new AsyncDataTree<Element, Element>('test', container, new VirtualDelegate(), [new Renderer()], dataSource, { identityProvider: new IdentityProvider() }));
+		const tree = store.add(
+			new AsyncDataTree<Element, Element>('test', container, new VirtualDelegate(), [new Renderer()], dataSource, {
+				identityProvider: new IdentityProvider()
+			})
+		);
 		tree.layout(200);
 
 		await tree.setInput(model.root);
@@ -337,23 +368,30 @@ suite('AsyncDataTree', function () {
 
 	test('issue #192422 - resolved collapsed nodes with unchanged children immediately show children', async () => {
 		const container = document.createElement('div');
-		const dataSource = new class implements IAsyncDataSource<Element, Element> {
+		const dataSource = new (class implements IAsyncDataSource<Element, Element> {
 			hasChildren(element: Element): boolean {
 				return !!element.children && element.children.length > 0;
 			}
 			async getChildren(element: Element): Promise<Element[]> {
 				return element.children || [];
 			}
-		};
+		})();
 
 		const model = new Model({
 			id: 'root',
-			children: [{
-				id: 'a', children: [{ id: 'b' }]
-			}]
+			children: [
+				{
+					id: 'a',
+					children: [{ id: 'b' }]
+				}
+			]
 		});
 
-		const tree = store.add(new AsyncDataTree<Element, Element>('test', container, new VirtualDelegate(), [new Renderer()], dataSource, { identityProvider: new IdentityProvider() }));
+		const tree = store.add(
+			new AsyncDataTree<Element, Element>('test', container, new VirtualDelegate(), [new Renderer()], dataSource, {
+				identityProvider: new IdentityProvider()
+			})
+		);
 		tree.layout(200);
 
 		await tree.setInput(model.root);
@@ -395,7 +433,7 @@ suite('AsyncDataTree', function () {
 		const container = document.createElement('div');
 
 		const getChildrenCalls: string[] = [];
-		const dataSource = new class implements IAsyncDataSource<Element, Element> {
+		const dataSource = new (class implements IAsyncDataSource<Element, Element> {
 			hasChildren(element: Element): boolean {
 				return !!element.children && element.children.length > 0;
 			}
@@ -403,18 +441,23 @@ suite('AsyncDataTree', function () {
 				getChildrenCalls.push(element.id);
 				return Promise.resolve(element.children || []);
 			}
-		};
+		})();
 
 		const model = new Model({
 			id: 'root',
-			children: [{
-				id: 'a', children: [{ id: 'aa' }, { id: 'ab' }, { id: 'ac' }]
-			}]
+			children: [
+				{
+					id: 'a',
+					children: [{ id: 'aa' }, { id: 'ab' }, { id: 'ac' }]
+				}
+			]
 		});
 
-		const tree = store.add(new AsyncDataTree<Element, Element>('test', container, new VirtualDelegate(), [new Renderer()], dataSource, {
-			collapseByDefault: el => el.id !== 'a'
-		}));
+		const tree = store.add(
+			new AsyncDataTree<Element, Element>('test', container, new VirtualDelegate(), [new Renderer()], dataSource, {
+				collapseByDefault: el => el.id !== 'a'
+			})
+		);
 		tree.layout(200);
 
 		await tree.setInput(model.root);
@@ -426,25 +469,34 @@ suite('AsyncDataTree', function () {
 		const container = document.createElement('div');
 
 		const calls: Function[] = [];
-		const dataSource = new class implements IAsyncDataSource<Element, Element> {
+		const dataSource = new (class implements IAsyncDataSource<Element, Element> {
 			hasChildren(element: Element): boolean {
 				return !!element.children && element.children.length > 0;
 			}
 			getChildren(element: Element): Promise<Element[]> {
 				return new Promise(c => calls.push(() => c(element.children || [])));
 			}
-		};
+		})();
 
 		const model = new Model({
 			id: 'root',
-			children: [{
-				id: 'a', children: [{
-					id: 'aa'
-				}]
-			}]
+			children: [
+				{
+					id: 'a',
+					children: [
+						{
+							id: 'aa'
+						}
+					]
+				}
+			]
 		});
 
-		const tree = store.add(new AsyncDataTree<Element, Element>('test', container, new VirtualDelegate(), [new Renderer()], dataSource, { identityProvider: new IdentityProvider() }));
+		const tree = store.add(
+			new AsyncDataTree<Element, Element>('test', container, new VirtualDelegate(), [new Renderer()], dataSource, {
+				identityProvider: new IdentityProvider()
+			})
+		);
 		tree.layout(200);
 
 		const pSetInput = tree.setInput(model.root);
@@ -453,7 +505,7 @@ suite('AsyncDataTree', function () {
 
 		const pUpdateChildrenA = tree.updateChildren(model.get('a'));
 		const pExpandA = tree.expand(model.get('a'));
-		assert.strictEqual(calls.length, 1, 'expand(a) still hasn\'t called getChildren(a)');
+		assert.strictEqual(calls.length, 1, `expand(a) still hasn't called getChildren(a)`);
 
 		calls.pop()!();
 		assert.strictEqual(calls.length, 0, 'no pending getChildren calls');
@@ -470,25 +522,34 @@ suite('AsyncDataTree', function () {
 			const container = document.createElement('div');
 
 			const calls: Function[] = [];
-			const dataSource = new class implements IAsyncDataSource<Element, Element> {
+			const dataSource = new (class implements IAsyncDataSource<Element, Element> {
 				hasChildren(element: Element): boolean {
 					return !!element.children && element.children.length > 0;
 				}
 				getChildren(element: Element): Promise<Element[]> {
 					return new Promise(c => calls.push(() => c(element.children || [])));
 				}
-			};
+			})();
 
 			const model = new Model({
 				id: 'root',
-				children: [{
-					id: 'a', children: [{
-						id: 'aa'
-					}]
-				}]
+				children: [
+					{
+						id: 'a',
+						children: [
+							{
+								id: 'aa'
+							}
+						]
+					}
+				]
 			});
 
-			const tree = store.add(new AsyncDataTree<Element, Element>('test', container, new VirtualDelegate(), [new Renderer()], dataSource, { identityProvider: new IdentityProvider() }));
+			const tree = store.add(
+				new AsyncDataTree<Element, Element>('test', container, new VirtualDelegate(), [new Renderer()], dataSource, {
+					identityProvider: new IdentityProvider()
+				})
+			);
 			tree.layout(200);
 
 			const pSetInput = tree.setInput(model.root);
@@ -496,7 +557,7 @@ suite('AsyncDataTree', function () {
 			await pSetInput;
 
 			const pExpandA = tree.expand(model.get('a'));
-			assert.strictEqual(calls.length, 1, 'expand(a) should\'ve called getChildren(a)');
+			assert.strictEqual(calls.length, 1, `expand(a) should've called getChildren(a)`);
 
 			let race = await Promise.race([pExpandA.then(() => 'expand'), timeout(1).then(() => 'timeout')]);
 			assert.strictEqual(race, 'timeout', 'expand(a) should not be yet done');
@@ -510,12 +571,11 @@ suite('AsyncDataTree', function () {
 	});
 
 	suite('issue #347997 - expanding a stale node while an ancestor refresh is in flight', () => {
-
 		function createTree() {
 			const container = document.createElement('div');
 			const pending = new Map<string, () => void>();
 			const requests: string[] = [];
-			const dataSource = new class implements IAsyncDataSource<Element, Element> {
+			const dataSource = new (class implements IAsyncDataSource<Element, Element> {
 				hasChildren(element: Element): boolean {
 					return !!element.children && element.children.length > 0;
 				}
@@ -523,7 +583,7 @@ suite('AsyncDataTree', function () {
 					requests.push(element.id);
 					return new Promise(c => pending.set(element.id, () => c(element.children || [])));
 				}
-			};
+			})();
 			const model = new Model({
 				id: 'root',
 				children: [
@@ -531,7 +591,11 @@ suite('AsyncDataTree', function () {
 					{ id: 'b', children: [{ id: 'ba' }] }
 				]
 			});
-			const tree = store.add(new AsyncDataTree<Element, Element>('test', container, new VirtualDelegate(), [new Renderer()], dataSource, { identityProvider: new IdentityProvider() }));
+			const tree = store.add(
+				new AsyncDataTree<Element, Element>('test', container, new VirtualDelegate(), [new Renderer()], dataSource, {
+					identityProvider: new IdentityProvider()
+				})
+			);
 			tree.layout(200);
 			const resolve = async (id: string) => {
 				const complete = pending.get(id);
@@ -586,16 +650,23 @@ suite('AsyncDataTree', function () {
 	});
 
 	suite('issue #349459 - siblings with the same id', () => {
-
 		const rows = (container: HTMLElement) => [...container.querySelectorAll('.monaco-list-row')].map(row => row.textContent);
-		const duplicateB = (): Element[] => [{ id: 'a' }, { id: 'b', suffix: '1', children: [{ id: 'b1' }] }, { id: 'b', suffix: '2', children: [{ id: 'b1' }] }];
+		const duplicateB = (): Element[] => [
+			{ id: 'a' },
+			{ id: 'b', suffix: '1', children: [{ id: 'b1' }] },
+			{ id: 'b', suffix: '2', children: [{ id: 'b1' }] }
+		];
 		const singleB = (): Element[] => [{ id: 'a' }, { id: 'b', children: [{ id: 'b1' }] }];
 
-		test('a refresh with them doesn\'t break later refreshes', async () => {
+		test(`a refresh with them doesn't break later refreshes`, async () => {
 			const container = document.createElement('div');
 			const model = new Model({ id: 'root', children: [{ id: 'group', children: singleB() }] });
 
-			const tree = store.add(new AsyncDataTree<Element, Element>('test', container, new VirtualDelegate(), [new Renderer()], new DataSource(), { identityProvider: new IdentityProvider() }));
+			const tree = store.add(
+				new AsyncDataTree<Element, Element>('test', container, new VirtualDelegate(), [new Renderer()], new DataSource(), {
+					identityProvider: new IdentityProvider()
+				})
+			);
 			tree.layout(200);
 
 			await tree.setInput(model.root);
@@ -611,18 +682,25 @@ suite('AsyncDataTree', function () {
 
 			await tree.expand(model.get('b'));
 
-			assert.deepStrictEqual({ withDuplicate, withoutDuplicate, expanded: rows(container) }, {
-				withDuplicate: ['group', 'a', 'b2'],
-				withoutDuplicate: ['group', 'a', 'b'],
-				expanded: ['group', 'a', 'b', 'b1']
-			});
+			assert.deepStrictEqual(
+				{ withDuplicate, withoutDuplicate, expanded: rows(container) },
+				{
+					withDuplicate: ['group', 'a', 'b2'],
+					withoutDuplicate: ['group', 'a', 'b'],
+					expanded: ['group', 'a', 'b', 'b1']
+				}
+			);
 		});
 
 		test('they can be in the initial children', async () => {
 			const container = document.createElement('div');
 			const model = new Model({ id: 'root', children: duplicateB() });
 
-			const tree = store.add(new AsyncDataTree<Element, Element>('test', container, new VirtualDelegate(), [new Renderer()], new DataSource(), { identityProvider: new IdentityProvider() }));
+			const tree = store.add(
+				new AsyncDataTree<Element, Element>('test', container, new VirtualDelegate(), [new Renderer()], new DataSource(), {
+					identityProvider: new IdentityProvider()
+				})
+			);
 			tree.layout(200);
 
 			await tree.setInput(model.root);
@@ -634,25 +712,32 @@ suite('AsyncDataTree', function () {
 
 			await tree.expand(model.get('b'));
 
-			assert.deepStrictEqual({ initial, refreshed, expanded: rows(container) }, {
-				initial: ['a', 'b2'],
-				refreshed: ['a', 'b'],
-				expanded: ['a', 'b', 'b1']
-			});
+			assert.deepStrictEqual(
+				{ initial, refreshed, expanded: rows(container) },
+				{
+					initial: ['a', 'b2'],
+					refreshed: ['a', 'b'],
+					expanded: ['a', 'b', 'b1']
+				}
+			);
 		});
 
 		test('an expanded one keeps its children and loads them once', async () => {
 			const container = document.createElement('div');
 			const requests: string[] = [];
-			const dataSource = new class extends DataSource {
+			const dataSource = new (class extends DataSource {
 				override getChildren(element: Element): Promise<Element[]> {
 					requests.push(element.id + (element.suffix || ''));
 					return super.getChildren(element);
 				}
-			};
+			})();
 			const model = new Model({ id: 'root', children: [{ id: 'group', children: singleB() }] });
 
-			const tree = store.add(new AsyncDataTree<Element, Element>('test', container, new VirtualDelegate(), [new Renderer()], dataSource, { identityProvider: new IdentityProvider() }));
+			const tree = store.add(
+				new AsyncDataTree<Element, Element>('test', container, new VirtualDelegate(), [new Renderer()], dataSource, {
+					identityProvider: new IdentityProvider()
+				})
+			);
 			tree.layout(200);
 
 			await tree.setInput(model.root);
@@ -663,23 +748,30 @@ suite('AsyncDataTree', function () {
 			model.get('group').children = duplicateB();
 			await tree.updateChildren(model.root);
 
-			assert.deepStrictEqual({ rows: rows(container), requests }, {
-				rows: ['group', 'a', 'b2', 'b1'],
-				requests: ['root', 'group', 'b2']
-			});
+			assert.deepStrictEqual(
+				{ rows: rows(container), requests },
+				{
+					rows: ['group', 'a', 'b2', 'b1'],
+					requests: ['root', 'group', 'b2']
+				}
+			);
 		});
 
 		test('CompressibleAsyncDataTree', async () => {
 			const container = document.createElement('div');
 			const dataSource = new DataSource();
-			const compressionDelegate = new class implements ITreeCompressionDelegate<Element> {
+			const compressionDelegate = new (class implements ITreeCompressionDelegate<Element> {
 				isIncompressible(element: Element): boolean {
 					return !dataSource.hasChildren(element);
 				}
-			};
+			})();
 			const model = new Model({ id: 'root', children: [{ id: 'group', children: singleB() }] });
 
-			const tree = store.add(new CompressibleAsyncDataTree<Element, Element>('test', container, new VirtualDelegate(), compressionDelegate, [new Renderer()], dataSource, { identityProvider: new IdentityProvider() }));
+			const tree = store.add(
+				new CompressibleAsyncDataTree<Element, Element>('test', container, new VirtualDelegate(), compressionDelegate, [new Renderer()], dataSource, {
+					identityProvider: new IdentityProvider()
+				})
+			);
 			tree.layout(200);
 
 			await tree.setInput(model.root);
@@ -695,11 +787,14 @@ suite('AsyncDataTree', function () {
 
 			await tree.expand(model.get('b'));
 
-			assert.deepStrictEqual({ withDuplicate, withoutDuplicate, expanded: rows(container) }, {
-				withDuplicate: ['group', 'a', 'b2'],
-				withoutDuplicate: ['group', 'a', 'b'],
-				expanded: ['group', 'a', 'b', 'b1']
-			});
+			assert.deepStrictEqual(
+				{ withDuplicate, withoutDuplicate, expanded: rows(container) },
+				{
+					withDuplicate: ['group', 'a', 'b2'],
+					withoutDuplicate: ['group', 'a', 'b'],
+					expanded: ['group', 'a', 'b', 'b1']
+				}
+			);
 		});
 	});
 
@@ -707,12 +802,18 @@ suite('AsyncDataTree', function () {
 		const container = document.createElement('div');
 		const model = new Model({
 			id: 'root',
-			children: [{
-				id: 'a'
-			}]
+			children: [
+				{
+					id: 'a'
+				}
+			]
 		});
 
-		const tree = store.add(new AsyncDataTree<Element, Element>('test', container, new VirtualDelegate(), [new Renderer()], new DataSource(), { identityProvider: new IdentityProvider() }));
+		const tree = store.add(
+			new AsyncDataTree<Element, Element>('test', container, new VirtualDelegate(), [new Renderer()], new DataSource(), {
+				identityProvider: new IdentityProvider()
+			})
+		);
 		tree.layout(200);
 
 		await tree.setInput(model.root);
@@ -741,50 +842,71 @@ suite('AsyncDataTree', function () {
 		const container = document.createElement('div');
 		const model = new Model({
 			id: 'root',
-			children: [{
-				id: 'a',
-				children: [{
-					id: 'b',
-					suffix: '1'
-				}]
-			}]
+			children: [
+				{
+					id: 'a',
+					children: [
+						{
+							id: 'b',
+							suffix: '1'
+						}
+					]
+				}
+			]
 		});
 
-		const tree = store.add(new AsyncDataTree<Element, Element>('test', container, new VirtualDelegate(), [new Renderer()], new DataSource(), { identityProvider: new IdentityProvider() }));
+		const tree = store.add(
+			new AsyncDataTree<Element, Element>('test', container, new VirtualDelegate(), [new Renderer()], new DataSource(), {
+				identityProvider: new IdentityProvider()
+			})
+		);
 		tree.layout(200);
 
 		await tree.setInput(model.root);
 		await tree.expand(model.get('a'));
-		assert.deepStrictEqual(Array.from(container.querySelectorAll('.monaco-list-row')).map(e => e.textContent), ['a', 'b1']);
+		assert.deepStrictEqual(
+			Array.from(container.querySelectorAll('.monaco-list-row')).map(e => e.textContent),
+			['a', 'b1']
+		);
 
 		const a = model.get('a');
 		const b = model.get('b');
 		a.children?.splice(0, 1, { id: 'b', suffix: '2' });
 
-		await Promise.all([
-			tree.updateChildren(a, true, true),
-			tree.updateChildren(b, true, true)
-		]);
+		await Promise.all([tree.updateChildren(a, true, true), tree.updateChildren(b, true, true)]);
 
-		assert.deepStrictEqual(Array.from(container.querySelectorAll('.monaco-list-row')).map(e => e.textContent), ['a', 'b2']);
+		assert.deepStrictEqual(
+			Array.from(container.querySelectorAll('.monaco-list-row')).map(e => e.textContent),
+			['a', 'b2']
+		);
 	});
 
 	test('issue #199264 - dispose during render', async () => {
 		const container = document.createElement('div');
 		const model1 = new Model({
 			id: 'root',
-			children: [{
-				id: 'a', children: [{ id: 'aa' }, { id: 'ab' }, { id: 'ac' }]
-			}]
+			children: [
+				{
+					id: 'a',
+					children: [{ id: 'aa' }, { id: 'ab' }, { id: 'ac' }]
+				}
+			]
 		});
 		const model2 = new Model({
 			id: 'root',
-			children: [{
-				id: 'a', children: [{ id: 'aa' }, { id: 'ab' }, { id: 'ac' }]
-			}]
+			children: [
+				{
+					id: 'a',
+					children: [{ id: 'aa' }, { id: 'ab' }, { id: 'ac' }]
+				}
+			]
 		});
 
-		const tree = store.add(new AsyncDataTree<Element, Element>('test', container, new VirtualDelegate(), [new Renderer()], new DataSource(), { identityProvider: new IdentityProvider() }));
+		const tree = store.add(
+			new AsyncDataTree<Element, Element>('test', container, new VirtualDelegate(), [new Renderer()], new DataSource(), {
+				identityProvider: new IdentityProvider()
+			})
+		);
 		tree.layout(200);
 
 		await tree.setInput(model1.root);
@@ -798,7 +920,7 @@ suite('AsyncDataTree', function () {
 		const container = document.createElement('div');
 
 		const calls: Element[] = [];
-		const dataSource = new class implements IAsyncDataSource<Element, Element> {
+		const dataSource = new (class implements IAsyncDataSource<Element, Element> {
 			hasChildren(element: Element): boolean {
 				return !!element.children && element.children.length > 0;
 			}
@@ -806,19 +928,28 @@ suite('AsyncDataTree', function () {
 				calls.push(element);
 				return element.children ?? Iterable.empty();
 			}
-		};
+		})();
 
 		const model = new Model({
 			id: 'root',
-			children: [{
-				id: 'a', children: [{
-					id: 'aa'
-				}]
-			}]
+			children: [
+				{
+					id: 'a',
+					children: [
+						{
+							id: 'aa'
+						}
+					]
+				}
+			]
 		});
 		const a = model.get('a');
 
-		const tree = store.add(new AsyncDataTree<Element, Element>('test', container, new VirtualDelegate(), [new Renderer()], dataSource, { identityProvider: new IdentityProvider() }));
+		const tree = store.add(
+			new AsyncDataTree<Element, Element>('test', container, new VirtualDelegate(), [new Renderer()], dataSource, {
+				identityProvider: new IdentityProvider()
+			})
+		);
 		tree.layout(200);
 
 		await tree.setInput(model.root);
@@ -853,38 +984,51 @@ suite('AsyncDataTree', function () {
 	test('issue #199441', async () => {
 		const container = document.createElement('div');
 
-		const dataSource = new class implements IAsyncDataSource<Element, Element> {
+		const dataSource = new (class implements IAsyncDataSource<Element, Element> {
 			hasChildren(element: Element): boolean {
 				return !!element.children && element.children.length > 0;
 			}
 			async getChildren(element: Element) {
 				return element.children ?? Iterable.empty();
 			}
-		};
+		})();
 
-		const compressionDelegate = new class implements ITreeCompressionDelegate<Element> {
+		const compressionDelegate = new (class implements ITreeCompressionDelegate<Element> {
 			isIncompressible(element: Element): boolean {
 				return !dataSource.hasChildren(element);
 			}
-		};
+		})();
 
 		const model = new Model({
 			id: 'root',
-			children: [{
-				id: 'a', children: [{
-					id: 'b',
-					children: [{ id: 'b.txt' }]
-				}]
-			}]
+			children: [
+				{
+					id: 'a',
+					children: [
+						{
+							id: 'b',
+							children: [{ id: 'b.txt' }]
+						}
+					]
+				}
+			]
 		});
 
 		const collapseByDefault = (element: Element) => false;
 
-		const tree = store.add(new CompressibleAsyncDataTree<Element, Element>('test', container, new VirtualDelegate(), compressionDelegate, [new Renderer()], dataSource, { identityProvider: new IdentityProvider(), collapseByDefault }));
+		const tree = store.add(
+			new CompressibleAsyncDataTree<Element, Element>('test', container, new VirtualDelegate(), compressionDelegate, [new Renderer()], dataSource, {
+				identityProvider: new IdentityProvider(),
+				collapseByDefault
+			})
+		);
 		tree.layout(200);
 
 		await tree.setInput(model.root);
-		assert.deepStrictEqual(Array.from(container.querySelectorAll('.monaco-list-row')).map(e => e.textContent), ['a/b', 'b.txt']);
+		assert.deepStrictEqual(
+			Array.from(container.querySelectorAll('.monaco-list-row')).map(e => e.textContent),
+			['a/b', 'b.txt']
+		);
 
 		model.get('a').children!.push({
 			id: 'c',
@@ -892,29 +1036,43 @@ suite('AsyncDataTree', function () {
 		});
 
 		await tree.updateChildren(model.root, true);
-		assert.deepStrictEqual(Array.from(container.querySelectorAll('.monaco-list-row')).map(e => e.textContent), ['a', 'b', 'b.txt', 'c', 'c.txt']);
+		assert.deepStrictEqual(
+			Array.from(container.querySelectorAll('.monaco-list-row')).map(e => e.textContent),
+			['a', 'b', 'b.txt', 'c', 'c.txt']
+		);
 	});
 
 	test('issues #145510, #149084 - autoExpandCompressedChildren only expands single children compressed with their parent', async () => {
 		const dataSource = new DataSource();
-		const compressionDelegate = new class implements ITreeCompressionDelegate<Element> {
+		const compressionDelegate = new (class implements ITreeCompressionDelegate<Element> {
 			isIncompressible(element: Element): boolean {
 				return !dataSource.hasChildren(element) || element.id === 'nest';
 			}
-		};
+		})();
 
 		const model = new Model({
 			id: 'root',
-			children: [{
-				id: 'a', children: [{ id: 'b', children: [{ id: 'b.txt' }] }]
-			}, {
-				id: 'n', children: [{ id: 'nest', children: [{ id: 'nest.txt' }] }]
-			}]
+			children: [
+				{
+					id: 'a',
+					children: [{ id: 'b', children: [{ id: 'b.txt' }] }]
+				},
+				{
+					id: 'n',
+					children: [{ id: 'nest', children: [{ id: 'nest.txt' }] }]
+				}
+			]
 		});
 
 		const expandAndRefresh = async (compressionEnabled: boolean) => {
 			const container = document.createElement('div');
-			const tree = store.add(new CompressibleAsyncDataTree<Element, Element>('test', container, new VirtualDelegate(), compressionDelegate, [new Renderer()], dataSource, { identityProvider: new IdentityProvider(), compressionEnabled, autoExpandCompressedChildren: true }));
+			const tree = store.add(
+				new CompressibleAsyncDataTree<Element, Element>('test', container, new VirtualDelegate(), compressionDelegate, [new Renderer()], dataSource, {
+					identityProvider: new IdentityProvider(),
+					compressionEnabled,
+					autoExpandCompressedChildren: true
+				})
+			);
 			tree.layout(200);
 
 			await tree.setInput(model.root);
@@ -924,38 +1082,52 @@ suite('AsyncDataTree', function () {
 			return Array.from(container.querySelectorAll('.monaco-list-row')).map(e => e.textContent);
 		};
 
-		assert.deepStrictEqual({
-			compressed: await expandAndRefresh(true),
-			uncompressed: await expandAndRefresh(false),
-		}, {
-			compressed: ['a/b', 'b.txt', 'n', 'nest'],
-			uncompressed: ['a', 'b', 'n', 'nest'],
-		});
+		assert.deepStrictEqual(
+			{
+				compressed: await expandAndRefresh(true),
+				uncompressed: await expandAndRefresh(false)
+			},
+			{
+				compressed: ['a/b', 'b.txt', 'n', 'nest'],
+				uncompressed: ['a', 'b', 'n', 'nest']
+			}
+		);
 	});
 
 	test('autoExpandSingleChildren expands single children that are not compressed', async () => {
 		const container = document.createElement('div');
 
 		const dataSource = new DataSource();
-		const compressionDelegate = new class implements ITreeCompressionDelegate<Element> {
+		const compressionDelegate = new (class implements ITreeCompressionDelegate<Element> {
 			isIncompressible(element: Element): boolean {
 				return true;
 			}
-		};
+		})();
 
 		const model = new Model({
 			id: 'root',
-			children: [{
-				id: 'a', children: [{ id: 'b', children: [{ id: 'b.txt' }] }]
-			}]
+			children: [
+				{
+					id: 'a',
+					children: [{ id: 'b', children: [{ id: 'b.txt' }] }]
+				}
+			]
 		});
 
-		const tree = store.add(new CompressibleAsyncDataTree<Element, Element>('test', container, new VirtualDelegate(), compressionDelegate, [new Renderer()], dataSource, { identityProvider: new IdentityProvider(), autoExpandSingleChildren: true }));
+		const tree = store.add(
+			new CompressibleAsyncDataTree<Element, Element>('test', container, new VirtualDelegate(), compressionDelegate, [new Renderer()], dataSource, {
+				identityProvider: new IdentityProvider(),
+				autoExpandSingleChildren: true
+			})
+		);
 		tree.layout(200);
 
 		await tree.setInput(model.root);
 		await tree.expand(model.get('a'));
-		assert.deepStrictEqual(Array.from(container.querySelectorAll('.monaco-list-row')).map(e => e.textContent), ['a', 'b', 'b.txt']);
+		assert.deepStrictEqual(
+			Array.from(container.querySelectorAll('.monaco-list-row')).map(e => e.textContent),
+			['a', 'b', 'b.txt']
+		);
 	});
 
 	test('Tree Navigation: AsyncDataTree', async () => {
@@ -963,32 +1135,61 @@ suite('AsyncDataTree', function () {
 
 		const model = new Model({
 			id: 'root',
-			children: [{
-				id: 'a', children: [{
-					id: 'aa', children: [{ id: 'aa.txt' }]
-				}, {
-					id: 'ab', children: [{ id: 'ab.txt' }]
-				}]
-			}, {
-				id: 'b', children: [{
-					id: 'ba', children: [{ id: 'ba.txt' }]
-				}, {
-					id: 'bb', children: [{ id: 'bb.txt' }]
-				}]
-			}, {
-				id: 'c', children: [{
-					id: 'ca', children: [{ id: 'ca.txt' }]
-				}, {
-					id: 'cb', children: [{ id: 'cb.txt' }]
-				}]
-			}]
+			children: [
+				{
+					id: 'a',
+					children: [
+						{
+							id: 'aa',
+							children: [{ id: 'aa.txt' }]
+						},
+						{
+							id: 'ab',
+							children: [{ id: 'ab.txt' }]
+						}
+					]
+				},
+				{
+					id: 'b',
+					children: [
+						{
+							id: 'ba',
+							children: [{ id: 'ba.txt' }]
+						},
+						{
+							id: 'bb',
+							children: [{ id: 'bb.txt' }]
+						}
+					]
+				},
+				{
+					id: 'c',
+					children: [
+						{
+							id: 'ca',
+							children: [{ id: 'ca.txt' }]
+						},
+						{
+							id: 'cb',
+							children: [{ id: 'cb.txt' }]
+						}
+					]
+				}
+			]
 		});
 
-		const tree = store.add(new AsyncDataTree<Element, Element>('test', container, new VirtualDelegate(), [new Renderer()], new DataSource(), { identityProvider: new IdentityProvider() }));
+		const tree = store.add(
+			new AsyncDataTree<Element, Element>('test', container, new VirtualDelegate(), [new Renderer()], new DataSource(), {
+				identityProvider: new IdentityProvider()
+			})
+		);
 		tree.layout(200);
 
 		await tree.setInput(model.root);
-		assert.deepStrictEqual(Array.from(container.querySelectorAll('.monaco-list-row')).map(e => e.textContent), ['a', 'b', 'c']);
+		assert.deepStrictEqual(
+			Array.from(container.querySelectorAll('.monaco-list-row')).map(e => e.textContent),
+			['a', 'b', 'c']
+		);
 
 		assert.strictEqual(tree.navigate().current(), null);
 		assert.strictEqual(tree.navigate().first()?.id, 'a');
@@ -1010,7 +1211,10 @@ suite('AsyncDataTree', function () {
 		await tree.expand(model.get('cb'));
 
 		// Only the first 10 elements are rendered (total height is 200px, each element is 20px)
-		assert.deepStrictEqual(Array.from(container.querySelectorAll('.monaco-list-row')).map(e => e.textContent), ['a', 'aa', 'aa.txt', 'ab', 'ab.txt', 'b', 'ba', 'ba.txt', 'bb', 'bb.txt']);
+		assert.deepStrictEqual(
+			Array.from(container.querySelectorAll('.monaco-list-row')).map(e => e.textContent),
+			['a', 'aa', 'aa.txt', 'ab', 'ab.txt', 'b', 'ba', 'ba.txt', 'bb', 'bb.txt']
+		);
 
 		assert.strictEqual(tree.navigate().first()?.id, 'a');
 		assert.strictEqual(tree.navigate().last()?.id, 'cb.txt');
@@ -1024,7 +1228,10 @@ suite('AsyncDataTree', function () {
 		assert.strictEqual(tree.navigate(model.get('bb.txt')).next()?.id, 'c');
 
 		tree.collapse(model.get('b'), false);
-		assert.deepStrictEqual(Array.from(container.querySelectorAll('.monaco-list-row')).map(e => e.textContent), ['a', 'aa', 'aa.txt', 'ab', 'ab.txt', 'b', 'c', 'ca', 'ca.txt', 'cb']);
+		assert.deepStrictEqual(
+			Array.from(container.querySelectorAll('.monaco-list-row')).map(e => e.textContent),
+			['a', 'aa', 'aa.txt', 'ab', 'ab.txt', 'b', 'c', 'ca', 'ca.txt', 'cb']
+		);
 
 		assert.strictEqual(tree.navigate(model.get('b')).next()?.id, 'c');
 	});
@@ -1032,43 +1239,60 @@ suite('AsyncDataTree', function () {
 	test('Test Navigation: CompressibleAsyncDataTree', async () => {
 		const container = document.createElement('div');
 
-		const dataSource = new class implements IAsyncDataSource<Element, Element> {
+		const dataSource = new (class implements IAsyncDataSource<Element, Element> {
 			hasChildren(element: Element): boolean {
 				return !!element.children && element.children.length > 0;
 			}
 			async getChildren(element: Element) {
 				return element.children ?? Iterable.empty();
 			}
-		};
+		})();
 
-		const compressionDelegate = new class implements ITreeCompressionDelegate<Element> {
+		const compressionDelegate = new (class implements ITreeCompressionDelegate<Element> {
 			isIncompressible(element: Element): boolean {
 				return !dataSource.hasChildren(element);
 			}
-		};
+		})();
 
 		const model = new Model({
 			id: 'root',
 			children: [
 				{
-					id: 'a', children: [{ id: 'aa', children: [{ id: 'aa.txt' }] }]
-				}, {
-					id: 'b', children: [{ id: 'ba', children: [{ id: 'ba.txt' }] }]
-				}, {
-					id: 'c', children: [{
-						id: 'ca', children: [{ id: 'ca.txt' }]
-					}, {
-						id: 'cb', children: [{ id: 'cb.txt' }]
-					}]
+					id: 'a',
+					children: [{ id: 'aa', children: [{ id: 'aa.txt' }] }]
+				},
+				{
+					id: 'b',
+					children: [{ id: 'ba', children: [{ id: 'ba.txt' }] }]
+				},
+				{
+					id: 'c',
+					children: [
+						{
+							id: 'ca',
+							children: [{ id: 'ca.txt' }]
+						},
+						{
+							id: 'cb',
+							children: [{ id: 'cb.txt' }]
+						}
+					]
 				}
 			]
 		});
 
-		const tree = store.add(new CompressibleAsyncDataTree<Element, Element>('test', container, new VirtualDelegate(), compressionDelegate, [new Renderer()], dataSource, { identityProvider: new IdentityProvider() }));
+		const tree = store.add(
+			new CompressibleAsyncDataTree<Element, Element>('test', container, new VirtualDelegate(), compressionDelegate, [new Renderer()], dataSource, {
+				identityProvider: new IdentityProvider()
+			})
+		);
 		tree.layout(200);
 
 		await tree.setInput(model.root);
-		assert.deepStrictEqual(Array.from(container.querySelectorAll('.monaco-list-row')).map(e => e.textContent), ['a', 'b', 'c']);
+		assert.deepStrictEqual(
+			Array.from(container.querySelectorAll('.monaco-list-row')).map(e => e.textContent),
+			['a', 'b', 'c']
+		);
 
 		assert.strictEqual(tree.navigate().current(), null);
 		assert.strictEqual(tree.navigate().first()?.id, 'a');
@@ -1088,7 +1312,10 @@ suite('AsyncDataTree', function () {
 		await tree.expand(model.get('cb'));
 
 		// Only the first 10 elements are rendered (total height is 200px, each element is 20px)
-		assert.deepStrictEqual(Array.from(container.querySelectorAll('.monaco-list-row')).map(e => e.textContent), ['a/aa', 'aa.txt', 'b/ba', 'ba.txt', 'c', 'ca', 'ca.txt', 'cb', 'cb.txt']);
+		assert.deepStrictEqual(
+			Array.from(container.querySelectorAll('.monaco-list-row')).map(e => e.textContent),
+			['a/aa', 'aa.txt', 'b/ba', 'ba.txt', 'c', 'ca', 'ca.txt', 'cb', 'cb.txt']
+		);
 
 		assert.strictEqual(tree.navigate().first()?.id, 'aa');
 		assert.strictEqual(tree.navigate().last()?.id, 'cb.txt');

@@ -16,7 +16,13 @@ import { IConfigurationChangeEvent, IConfigurationService } from '../../../../..
 import { IContextKeyService } from '../../../../../platform/contextkey/common/contextkey.js';
 import { IDefaultAccountService } from '../../../../../platform/defaultAccount/common/defaultAccount.js';
 import { IEnvironmentService } from '../../../../../platform/environment/common/environment.js';
-import { ExtensionGalleryManifestStatus, ExtensionGalleryAuthProviderConfigKey, ExtensionGalleryServiceUrlConfigKey, IExtensionGalleryManifest, IExtensionGalleryManifestService } from '../../../../../platform/extensionManagement/common/extensionGalleryManifest.js';
+import {
+	ExtensionGalleryManifestStatus,
+	ExtensionGalleryAuthProviderConfigKey,
+	ExtensionGalleryServiceUrlConfigKey,
+	IExtensionGalleryManifest,
+	IExtensionGalleryManifestService
+} from '../../../../../platform/extensionManagement/common/extensionGalleryManifest.js';
 import { IFileService } from '../../../../../platform/files/common/files.js';
 import { TestInstantiationService } from '../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
 import { ISharedProcessService } from '../../../../../platform/ipc/electron-browser/services.js';
@@ -28,17 +34,28 @@ import { IStorageService, StorageScope, StorageTarget } from '../../../../../pla
 import { ITelemetryService } from '../../../../../platform/telemetry/common/telemetry.js';
 import { NullTelemetryServiceShape } from '../../../../../platform/telemetry/common/telemetryUtils.js';
 import { IConfirmation, IDialogService } from '../../../../../platform/dialogs/common/dialogs.js';
-import { AuthenticationSession, AuthenticationSessionsChangeEvent, IAuthenticationCreateSessionOptions, IAuthenticationGetSessionsOptions, IAuthenticationService, IAuthenticationWwwAuthenticateRequest } from '../../../authentication/common/authentication.js';
+import {
+	AuthenticationSession,
+	AuthenticationSessionsChangeEvent,
+	IAuthenticationCreateSessionOptions,
+	IAuthenticationGetSessionsOptions,
+	IAuthenticationService,
+	IAuthenticationWwwAuthenticateRequest
+} from '../../../authentication/common/authentication.js';
 import { IHostService } from '../../../host/browser/host.js';
 import { IRemoteAgentConnection, IRemoteAgentService } from '../../../remote/common/remoteAgentService.js';
 import { WorkbenchExtensionGalleryManifestService } from '../../electron-browser/extensionGalleryManifestService.js';
-import { ExtensionGalleryAccountService, GitHubGalleryAccountProvider, MicrosoftGalleryAccountProvider } from '../../electron-browser/extensionGalleryAccountService.js';
+import {
+	ExtensionGalleryAccountService,
+	GitHubGalleryAccountProvider,
+	MicrosoftGalleryAccountProvider
+} from '../../electron-browser/extensionGalleryAccountService.js';
 import { ExtensionGalleryAccountStatus, IExtensionGalleryAccountService } from '../../common/extensionGalleryAccount.js';
 
 function mockResponse(statusCode: number, body: object, headers: Record<string, string> = {}): IRequestContext {
 	return {
 		res: { headers, statusCode },
-		stream: bufferToStream(VSBuffer.fromString(JSON.stringify(body))),
+		stream: bufferToStream(VSBuffer.fromString(JSON.stringify(body)))
 	};
 }
 
@@ -49,7 +66,7 @@ function createDefaultAccount(overrides: Partial<IDefaultAccount> = {}): IDefaul
 		sessionId: 'session-1',
 		enterprise: false,
 		entitlementsData: undefined,
-		...overrides,
+		...overrides
 	};
 }
 
@@ -68,13 +85,18 @@ function makeJwt(claims: Record<string, unknown>): string {
 
 // Eligibility is decided locally from the account's ID-token `tid` (tenant) claim, so a session must
 // carry an ID token to be classified. The tenant defaults to a work/school (Entra) tenant → eligible.
-function createMicrosoftSession(accessToken = 'ms-token', accountId = 'ms-account-1', sessionId = 'ms-session-1', tid = ENTRA_TENANT_ID): AuthenticationSession {
+function createMicrosoftSession(
+	accessToken = 'ms-token',
+	accountId = 'ms-account-1',
+	sessionId = 'ms-session-1',
+	tid = ENTRA_TENANT_ID
+): AuthenticationSession {
 	return {
 		id: sessionId,
 		accessToken,
 		account: { id: accountId, label: `${accountId}@contoso.com` },
 		scopes: ['openid', 'profile', 'email', 'offline_access'],
-		idToken: makeJwt({ tid, oid: accountId }),
+		idToken: makeJwt({ tid, oid: accountId })
 	};
 }
 
@@ -83,8 +105,8 @@ function createGalleryManifest() {
 		version: '1.0',
 		resources: [],
 		capabilities: {
-			extensionQuery: {},
-		},
+			extensionQuery: {}
+		}
 	};
 }
 
@@ -100,7 +122,6 @@ class RecordingTelemetryService extends NullTelemetryServiceShape {
 }
 
 suite('WorkbenchExtensionGalleryManifestService', () => {
-
 	const disposableStore = ensureNoDisposablesAreLeakedInTestSuite();
 
 	let instantiationService: TestInstantiationService;
@@ -133,7 +154,7 @@ suite('WorkbenchExtensionGalleryManifestService', () => {
 		onDidChangeSessions = disposableStore.add(new Emitter<{ providerId: string; label: string; event: AuthenticationSessionsChangeEvent }>());
 
 		configurationService = new TestConfigurationService({
-			[ExtensionGalleryServiceUrlConfigKey]: 'https://marketplace.example.com',
+			[ExtensionGalleryServiceUrlConfigKey]: 'https://marketplace.example.com'
 		});
 
 		instantiationService = disposableStore.add(new TestInstantiationService());
@@ -147,93 +168,125 @@ suite('WorkbenchExtensionGalleryManifestService', () => {
 				resourceUrlTemplate: '',
 				nlsBaseUrl: '',
 				accessSKUs: ['copilot_business'],
-				accessScopes: ['openid', 'profile', 'email', 'offline_access'],
+				accessScopes: ['openid', 'profile', 'email', 'offline_access']
 			},
-			nameLong: 'VS Code Test',
+			nameLong: 'VS Code Test'
 		});
 
-		instantiationService.stub(IEnvironmentService, new class extends mock<IEnvironmentService>() {
-		}());
+		instantiationService.stub(IEnvironmentService, new (class extends mock<IEnvironmentService>() {})());
 
-		instantiationService.stub(IFileService, new class extends mock<IFileService>() {
-		}());
+		instantiationService.stub(IFileService, new (class extends mock<IFileService>() {})());
 
 		telemetryService = new RecordingTelemetryService();
 		instantiationService.stub(ITelemetryService, telemetryService);
 
-		instantiationService.stub(IStorageService, new class extends mock<IStorageService>() {
-			override get(key: string, _scope: StorageScope, fallbackValue: string): string;
-			override get(key: string, _scope: StorageScope, fallbackValue?: string): string | undefined;
-			override get(key: string, _scope: StorageScope, fallbackValue?: string): string | undefined {
-				return storageData.get(key) ?? fallbackValue;
-			}
-			override store(key: string, value: string, _scope: StorageScope, _target: StorageTarget): void {
-				storageData.set(key, value);
-			}
-			override remove(key: string, _scope: StorageScope): void {
-				storageData.delete(key);
-			}
-		}());
+		instantiationService.stub(
+			IStorageService,
+			new (class extends mock<IStorageService>() {
+				override get(key: string, _scope: StorageScope, fallbackValue: string): string;
+				override get(key: string, _scope: StorageScope, fallbackValue?: string): string | undefined;
+				override get(key: string, _scope: StorageScope, fallbackValue?: string): string | undefined {
+					return storageData.get(key) ?? fallbackValue;
+				}
+				override store(key: string, value: string, _scope: StorageScope, _target: StorageTarget): void {
+					storageData.set(key, value);
+				}
+				override remove(key: string, _scope: StorageScope): void {
+					storageData.delete(key);
+				}
+			})()
+		);
 
-		instantiationService.stub(IRemoteAgentService, new class extends mock<IRemoteAgentService>() {
-			override getConnection() { return null; }
-		}());
+		instantiationService.stub(
+			IRemoteAgentService,
+			new (class extends mock<IRemoteAgentService>() {
+				override getConnection() {
+					return null;
+				}
+			})()
+		);
 
-		instantiationService.stub(ISharedProcessService, new class extends mock<ISharedProcessService>() {
-			override registerChannel(): void { }
-			override getChannel(_channelName: string): any {
-				return {
-					call: () => {
-						if (sharedAuthorizationError) {
-							throw sharedAuthorizationError;
-						}
-						return Promise.resolve();
-					},
-					listen: () => Event.None,
-				};
-			}
-		}());
+		instantiationService.stub(
+			ISharedProcessService,
+			new (class extends mock<ISharedProcessService>() {
+				override registerChannel(): void {}
+				override getChannel(_channelName: string): any {
+					return {
+						call: () => {
+							if (sharedAuthorizationError) {
+								throw sharedAuthorizationError;
+							}
+							return Promise.resolve();
+						},
+						listen: () => Event.None
+					};
+				}
+			})()
+		);
 
 		instantiationService.stub(IConfigurationService, configurationService);
 
-		instantiationService.stub(IRequestService, new class extends mock<IRequestService>() {
-			override async request(options: IRequestOptions) {
-				marketplaceRequests.push(options);
-				return requestHandler(options);
-			}
-		}());
-
-		instantiationService.stub(IDefaultAccountService, new class extends mock<IDefaultAccountService>() {
-			override readonly onDidChangeDefaultAccount = onDidChangeDefaultAccount.event;
-			override async getDefaultAccount() { return defaultAccount; }
-		}());
-
-		instantiationService.stub(ILogService, new class extends NullLogService {
-			override warn(message: string): void {
-				marketplaceWarnings.push(message);
-			}
-		}());
-
-		instantiationService.stub(IDialogService, new class extends mock<IDialogService>() {
-			override async confirm(confirmation: IConfirmation) { restartPrompts.push(confirmation.message); return { confirmed: false }; }
-		}());
-
-		instantiationService.stub(IHostService, new class extends mock<IHostService>() {
-			override async restart() { }
-		}());
-
-		instantiationService.stub(IAuthenticationService, new class extends mock<IAuthenticationService>() {
-			override readonly onDidChangeSessions = onDidChangeSessions.event;
-			override async getSessions(providerId: string) {
-				if (providerId === 'microsoft') {
-					return microsoftSessions;
+		instantiationService.stub(
+			IRequestService,
+			new (class extends mock<IRequestService>() {
+				override async request(options: IRequestOptions) {
+					marketplaceRequests.push(options);
+					return requestHandler(options);
 				}
-				return [];
-			}
-			override async createSession(providerId: string) {
-				return createMicrosoftSession();
-			}
-		}());
+			})()
+		);
+
+		instantiationService.stub(
+			IDefaultAccountService,
+			new (class extends mock<IDefaultAccountService>() {
+				override readonly onDidChangeDefaultAccount = onDidChangeDefaultAccount.event;
+				override async getDefaultAccount() {
+					return defaultAccount;
+				}
+			})()
+		);
+
+		instantiationService.stub(
+			ILogService,
+			new (class extends NullLogService {
+				override warn(message: string): void {
+					marketplaceWarnings.push(message);
+				}
+			})()
+		);
+
+		instantiationService.stub(
+			IDialogService,
+			new (class extends mock<IDialogService>() {
+				override async confirm(confirmation: IConfirmation) {
+					restartPrompts.push(confirmation.message);
+					return { confirmed: false };
+				}
+			})()
+		);
+
+		instantiationService.stub(
+			IHostService,
+			new (class extends mock<IHostService>() {
+				override async restart() {}
+			})()
+		);
+
+		instantiationService.stub(
+			IAuthenticationService,
+			new (class extends mock<IAuthenticationService>() {
+				override readonly onDidChangeSessions = onDidChangeSessions.event;
+				override async getSessions(providerId: string) {
+					if (providerId === 'microsoft') {
+						return microsoftSessions;
+					}
+					return [];
+				}
+				override async createSession(providerId: string) {
+					return createMicrosoftSession();
+				}
+			})()
+		);
 
 		instantiationService.stub(IContextKeyService, disposableStore.add(new MockContextKeyService()));
 	});
@@ -245,9 +298,11 @@ suite('WorkbenchExtensionGalleryManifestService', () => {
 		// Play the role of the production contribution, which builds the auth-dependent provider
 		// outside the service graph and hands it over.
 		const useMicrosoft = configurationService.getValue<string>(ExtensionGalleryAuthProviderConfigKey) === 'microsoft';
-		const provider = disposableStore.add(useMicrosoft
-			? instantiationService.createInstance(MicrosoftGalleryAccountProvider)
-			: instantiationService.createInstance(GitHubGalleryAccountProvider));
+		const provider = disposableStore.add(
+			useMicrosoft
+				? instantiationService.createInstance(MicrosoftGalleryAccountProvider)
+				: instantiationService.createInstance(GitHubGalleryAccountProvider)
+		);
 		accountService.setAccountProvider(provider);
 		instantiationService.stub(IExtensionGalleryAccountService, accountService);
 		const service = disposableStore.add(instantiationService.createInstance(WorkbenchExtensionGalleryManifestService));
@@ -295,18 +350,26 @@ suite('WorkbenchExtensionGalleryManifestService', () => {
 		const service = createService();
 		await service.getExtensionGalleryManifest();
 
-		assert.deepStrictEqual({
-			status: service.extensionGalleryManifestStatus,
-			authorization: await authorizationService.getAccessToken('https://marketplace.example.com'),
-		}, {
-			status: ExtensionGalleryManifestStatus.AccessDenied,
-			authorization: undefined,
-		});
+		assert.deepStrictEqual(
+			{
+				status: service.extensionGalleryManifestStatus,
+				authorization: await authorizationService.getAccessToken('https://marketplace.example.com')
+			},
+			{
+				status: ExtensionGalleryManifestStatus.AccessDenied,
+				authorization: undefined
+			}
+		);
 	});
 
 	test('GitHub provider — a Microsoft default account is not an enterprise GitHub account → AccessDenied', async () => {
 		configurationService.setUserConfiguration(ExtensionGalleryAuthProviderConfigKey, 'github');
-		defaultAccount = createDefaultAccount({ authenticationProvider: { id: 'microsoft', name: 'Microsoft', enterprise: false }, accountName: 'alice', sessionId: 's1', enterprise: true });
+		defaultAccount = createDefaultAccount({
+			authenticationProvider: { id: 'microsoft', name: 'Microsoft', enterprise: false },
+			accountName: 'alice',
+			sessionId: 's1',
+			enterprise: true
+		});
 
 		const service = createService();
 		await service.getExtensionGalleryManifest();
@@ -337,7 +400,7 @@ suite('WorkbenchExtensionGalleryManifestService', () => {
 		configurationService.setUserConfiguration(ExtensionGalleryAuthProviderConfigKey, 'github');
 		defaultAccount = createDefaultAccount({
 			enterprise: false,
-			entitlementsData: { access_type_sku: 'copilot_business' } as IEntitlementsData,
+			entitlementsData: { access_type_sku: 'copilot_business' } as IEntitlementsData
 		});
 
 		const service = createService();
@@ -383,7 +446,10 @@ suite('WorkbenchExtensionGalleryManifestService', () => {
 		// token's tenant claim BEFORE any index fetch, so an ineligible account never probes the index.
 		microsoftSessions = [createMicrosoftSession('ms-token', 'ms-account-1', 'ms-session-1', MSA_TENANT_ID)];
 		let indexRequests = 0;
-		requestHandler = () => { indexRequests++; return mockResponse(200, createGalleryManifest()); };
+		requestHandler = () => {
+			indexRequests++;
+			return mockResponse(200, createGalleryManifest());
+		};
 
 		const service = createService();
 		await service.getExtensionGalleryManifest();
@@ -397,7 +463,10 @@ suite('WorkbenchExtensionGalleryManifestService', () => {
 		// The MSA pass-through tenant is also classified as a personal account → ineligible.
 		microsoftSessions = [createMicrosoftSession('ms-token', 'ms-account-1', 'ms-session-1', MSA_PASSTHROUGH_TENANT_ID)];
 		let indexRequests = 0;
-		requestHandler = () => { indexRequests++; return mockResponse(200, createGalleryManifest()); };
+		requestHandler = () => {
+			indexRequests++;
+			return mockResponse(200, createGalleryManifest());
+		};
 
 		const service = createService();
 		await service.getExtensionGalleryManifest();
@@ -425,7 +494,10 @@ suite('WorkbenchExtensionGalleryManifestService', () => {
 		// ineligible rather than wrongly granting access — and the index is never probed.
 		microsoftSessions = [{ ...createMicrosoftSession(), idToken: 'not-a-jwt' }];
 		let indexRequests = 0;
-		requestHandler = () => { indexRequests++; return mockResponse(200, createGalleryManifest()); };
+		requestHandler = () => {
+			indexRequests++;
+			return mockResponse(200, createGalleryManifest());
+		};
 
 		const service = createService();
 		await service.getExtensionGalleryManifest();
@@ -440,7 +512,10 @@ suite('WorkbenchExtensionGalleryManifestService', () => {
 		// is treated as ineligible.
 		microsoftSessions = [{ ...createMicrosoftSession(), idToken: makeJwt({ oid: 'ms-account-1' }) }];
 		let indexRequests = 0;
-		requestHandler = () => { indexRequests++; return mockResponse(200, createGalleryManifest()); };
+		requestHandler = () => {
+			indexRequests++;
+			return mockResponse(200, createGalleryManifest());
+		};
 
 		const service = createService();
 		await service.getExtensionGalleryManifest();
@@ -459,13 +534,16 @@ suite('WorkbenchExtensionGalleryManifestService', () => {
 		const service = createService();
 		await service.getExtensionGalleryManifest();
 
-		assert.deepStrictEqual({
-			status: service.extensionGalleryManifestStatus,
-			authorization: await authorizationService.getAccessToken('https://marketplace.example.com'),
-		}, {
-			status: ExtensionGalleryManifestStatus.AccessDenied,
-			authorization: undefined,
-		});
+		assert.deepStrictEqual(
+			{
+				status: service.extensionGalleryManifestStatus,
+				authorization: await authorizationService.getAccessToken('https://marketplace.example.com')
+			},
+			{
+				status: ExtensionGalleryManifestStatus.AccessDenied,
+				authorization: undefined
+			}
+		);
 	});
 
 	for (const [scenario, body] of [
@@ -473,7 +551,7 @@ suite('WorkbenchExtensionGalleryManifestService', () => {
 		['with malformed resources', { ...createGalleryManifest(), resources: [{}] }],
 		['without capabilities', { version: '1.0', resources: [] }],
 		['without the extensionQuery capability', { ...createGalleryManifest(), capabilities: {} }],
-		['with malformed extensionQuery capabilities', { ...createGalleryManifest(), capabilities: { extensionQuery: { filtering: [{}] } } }],
+		['with malformed extensionQuery capabilities', { ...createGalleryManifest(), capabilities: { extensionQuery: { filtering: [{}] } } }]
 	] as const) {
 		test(`GitHub provider — eligible account, 200 ${scenario} → AccessDenied`, async () => {
 			defaultAccount = createDefaultAccount({ enterprise: true });
@@ -503,18 +581,23 @@ suite('WorkbenchExtensionGalleryManifestService', () => {
 		configurationService.setUserConfiguration(ExtensionGalleryAuthProviderConfigKey, 'microsoft');
 		microsoftSessions = [createMicrosoftSession()];
 		// Manifest discovery fails transiently (network error)
-		requestHandler = () => { throw new Error('network down'); };
+		requestHandler = () => {
+			throw new Error('network down');
+		};
 
 		const service = createService();
 		await service.getExtensionGalleryManifest();
 
-		assert.deepStrictEqual({
-			status: service.extensionGalleryManifestStatus,
-			authorization: await authorizationService.getAccessToken('https://marketplace.example.com'),
-		}, {
-			status: ExtensionGalleryManifestStatus.AccessDenied,
-			authorization: undefined,
-		});
+		assert.deepStrictEqual(
+			{
+				status: service.extensionGalleryManifestStatus,
+				authorization: await authorizationService.getAccessToken('https://marketplace.example.com')
+			},
+			{
+				status: ExtensionGalleryManifestStatus.AccessDenied,
+				authorization: undefined
+			}
+		);
 	});
 
 	test('Microsoft provider — no session → RequiresSignIn without probing the service index', async () => {
@@ -599,7 +682,7 @@ suite('WorkbenchExtensionGalleryManifestService', () => {
 		// account is persisted, and the user is sent to an explicit sign-in.
 		microsoftSessions = [
 			createMicrosoftSession('token-1', 'ms-account-1', 'ms-session-1'),
-			createMicrosoftSession('token-2', 'ms-account-2', 'ms-session-2'),
+			createMicrosoftSession('token-2', 'ms-account-2', 'ms-session-2')
 		];
 		let indexRequests = 0;
 		requestHandler = () => {
@@ -623,7 +706,7 @@ suite('WorkbenchExtensionGalleryManifestService', () => {
 		storageData.set('marketplace.account', JSON.stringify({ authProvider: 'microsoft', id: 'ms-account-2' }));
 		microsoftSessions = [
 			createMicrosoftSession('token-1', 'ms-account-1', 'ms-session-1', MSA_TENANT_ID),
-			createMicrosoftSession('token-2', 'ms-account-2', 'ms-session-2', ENTRA_TENANT_ID),
+			createMicrosoftSession('token-2', 'ms-account-2', 'ms-session-2', ENTRA_TENANT_ID)
 		];
 		requestHandler = () => mockResponse(200, createGalleryManifest());
 
@@ -640,7 +723,7 @@ suite('WorkbenchExtensionGalleryManifestService', () => {
 		storageData.set('marketplace.account', JSON.stringify({ authProvider: 'microsoft', id: 'ms-account-gone' }));
 		microsoftSessions = [
 			createMicrosoftSession('token-1', 'ms-account-1', 'ms-session-1'),
-			createMicrosoftSession('token-2', 'ms-account-2', 'ms-session-2'),
+			createMicrosoftSession('token-2', 'ms-account-2', 'ms-session-2')
 		];
 		let indexRequests = 0;
 		requestHandler = () => {
@@ -658,7 +741,9 @@ suite('WorkbenchExtensionGalleryManifestService', () => {
 	test('GitHub provider — eligible account, manifest fetch fails → AccessDenied', async () => {
 		configurationService.setUserConfiguration(ExtensionGalleryAuthProviderConfigKey, 'github');
 		defaultAccount = createDefaultAccount({ enterprise: true });
-		requestHandler = () => { throw new Error('network down'); };
+		requestHandler = () => {
+			throw new Error('network down');
+		};
 
 		const service = createService();
 		await service.getExtensionGalleryManifest();
@@ -673,11 +758,16 @@ suite('WorkbenchExtensionGalleryManifestService', () => {
 					if (authProvider) {
 						configurationService.setUserConfiguration(ExtensionGalleryAuthProviderConfigKey, authProvider);
 					}
-					instantiationService.stub(IExtensionGalleryAccountService, new class extends mock<IExtensionGalleryAccountService>() {
-						override readonly accountStatus = ExtensionGalleryAccountStatus.Eligible;
-						override readonly onDidChangeAccount = Event.None;
-						override async getAccount() { return { accessToken }; }
-					}());
+					instantiationService.stub(
+						IExtensionGalleryAccountService,
+						new (class extends mock<IExtensionGalleryAccountService>() {
+							override readonly accountStatus = ExtensionGalleryAccountStatus.Eligible;
+							override readonly onDidChangeAccount = Event.None;
+							override async getAccount() {
+								return { accessToken };
+							}
+						})()
+					);
 					const requests: IRequestOptions[] = [];
 					requestHandler = options => {
 						requests.push(options);
@@ -687,17 +777,20 @@ suite('WorkbenchExtensionGalleryManifestService', () => {
 					const service = disposableStore.add(instantiationService.createInstance(WorkbenchExtensionGalleryManifestService));
 					const manifest = await service.getExtensionGalleryManifest();
 
-					assert.deepStrictEqual({
-						manifest,
-						status: service.extensionGalleryManifestStatus,
-						authorization: await service.getAccessToken('https://marketplace.example.com'),
-						requestAuthorizations: requests.map(options => options.headers?.Authorization),
-					}, {
-						manifest: null,
-						status: statusCode === 401 ? ExtensionGalleryManifestStatus.RequiresSignIn : ExtensionGalleryManifestStatus.AccessDenied,
-						authorization: undefined,
-						requestAuthorizations: [accessToken ? `Bearer ${accessToken}` : undefined],
-					});
+					assert.deepStrictEqual(
+						{
+							manifest,
+							status: service.extensionGalleryManifestStatus,
+							authorization: await service.getAccessToken('https://marketplace.example.com'),
+							requestAuthorizations: requests.map(options => options.headers?.Authorization)
+						},
+						{
+							manifest: null,
+							status: statusCode === 401 ? ExtensionGalleryManifestStatus.RequiresSignIn : ExtensionGalleryManifestStatus.AccessDenied,
+							authorization: undefined,
+							requestAuthorizations: [accessToken ? `Bearer ${accessToken}` : undefined]
+						}
+					);
 				});
 			}
 		}
@@ -716,7 +809,6 @@ suite('WorkbenchExtensionGalleryManifestService', () => {
 		assert.strictEqual(service.extensionGalleryManifestStatus, ExtensionGalleryManifestStatus.Available);
 	});
 
-
 	test('Microsoft — product.json accessScopes are the scopes requested', async () => {
 		configurationService.setUserConfiguration(ExtensionGalleryAuthProviderConfigKey, 'microsoft');
 		instantiationService.stub(IProductService, {
@@ -728,18 +820,21 @@ suite('WorkbenchExtensionGalleryManifestService', () => {
 				resourceUrlTemplate: '',
 				nlsBaseUrl: '',
 				accessSKUs: ['copilot_business'],
-				accessScopes: ['api://marketplace.example.com/.default', 'offline_access'],
+				accessScopes: ['api://marketplace.example.com/.default', 'offline_access']
 			},
-			nameLong: 'VS Code Test',
+			nameLong: 'VS Code Test'
 		});
 		let requestedScopes: readonly string[] | undefined;
-		instantiationService.stub(IAuthenticationService, new class extends mock<IAuthenticationService>() {
-			override readonly onDidChangeSessions = onDidChangeSessions.event;
-			override async getSessions(providerId: string, scopes?: readonly string[]): Promise<readonly AuthenticationSession[]> {
-				requestedScopes = scopes;
-				return [createMicrosoftSession()];
-			}
-		}());
+		instantiationService.stub(
+			IAuthenticationService,
+			new (class extends mock<IAuthenticationService>() {
+				override readonly onDidChangeSessions = onDidChangeSessions.event;
+				override async getSessions(providerId: string, scopes?: readonly string[]): Promise<readonly AuthenticationSession[]> {
+					requestedScopes = scopes;
+					return [createMicrosoftSession()];
+				}
+			})()
+		);
 
 		const service = createService();
 		await service.getExtensionGalleryManifest();
@@ -757,18 +852,21 @@ suite('WorkbenchExtensionGalleryManifestService', () => {
 				extensionUrlTemplate: '',
 				resourceUrlTemplate: '',
 				nlsBaseUrl: '',
-				accessSKUs: ['copilot_business'],
+				accessSKUs: ['copilot_business']
 			},
-			nameLong: 'VS Code Test',
+			nameLong: 'VS Code Test'
 		});
 		let sessionsRequested = false;
-		instantiationService.stub(IAuthenticationService, new class extends mock<IAuthenticationService>() {
-			override readonly onDidChangeSessions = onDidChangeSessions.event;
-			override async getSessions(): Promise<readonly AuthenticationSession[]> {
-				sessionsRequested = true;
-				return [createMicrosoftSession()];
-			}
-		}());
+		instantiationService.stub(
+			IAuthenticationService,
+			new (class extends mock<IAuthenticationService>() {
+				override readonly onDidChangeSessions = onDidChangeSessions.event;
+				override async getSessions(): Promise<readonly AuthenticationSession[]> {
+					sessionsRequested = true;
+					return [createMicrosoftSession()];
+				}
+			})()
+		);
 
 		const service = createService();
 		await service.getExtensionGalleryManifest();
@@ -781,12 +879,15 @@ suite('WorkbenchExtensionGalleryManifestService', () => {
 
 	test('Microsoft — getSessions throws → RequiresSignIn (not silent Unavailable)', async () => {
 		configurationService.setUserConfiguration(ExtensionGalleryAuthProviderConfigKey, 'microsoft');
-		instantiationService.stub(IAuthenticationService, new class extends mock<IAuthenticationService>() {
-			override readonly onDidChangeSessions = onDidChangeSessions.event;
-			override async getSessions(): Promise<readonly AuthenticationSession[]> {
-				throw new Error('Auth service unavailable');
-			}
-		}());
+		instantiationService.stub(
+			IAuthenticationService,
+			new (class extends mock<IAuthenticationService>() {
+				override readonly onDidChangeSessions = onDidChangeSessions.event;
+				override async getSessions(): Promise<readonly AuthenticationSession[]> {
+					throw new Error('Auth service unavailable');
+				}
+			})()
+		);
 
 		const service = createService();
 		await service.getExtensionGalleryManifest();
@@ -798,12 +899,15 @@ suite('WorkbenchExtensionGalleryManifestService', () => {
 
 	test('GitHub — getDefaultAccount throws → RequiresSignIn (not silent Unavailable)', async () => {
 		configurationService.setUserConfiguration(ExtensionGalleryAuthProviderConfigKey, 'github');
-		instantiationService.stub(IDefaultAccountService, new class extends mock<IDefaultAccountService>() {
-			override readonly onDidChangeDefaultAccount = onDidChangeDefaultAccount.event;
-			override async getDefaultAccount(): Promise<IDefaultAccount> {
-				throw new Error('Account service unavailable');
-			}
-		}());
+		instantiationService.stub(
+			IDefaultAccountService,
+			new (class extends mock<IDefaultAccountService>() {
+				override readonly onDidChangeDefaultAccount = onDidChangeDefaultAccount.event;
+				override async getDefaultAccount(): Promise<IDefaultAccount> {
+					throw new Error('Account service unavailable');
+				}
+			})()
+		);
 
 		const service = createService();
 		await service.getExtensionGalleryManifest();
@@ -817,9 +921,10 @@ suite('WorkbenchExtensionGalleryManifestService', () => {
 		configurationService.setUserConfiguration(ExtensionGalleryAuthProviderConfigKey, 'microsoft');
 		microsoftSessions = [createMicrosoftSession('token-a', 'ms-account-1', 'ms-session-1')];
 		stubResourceScopedAuthentication();
-		requestHandler = options => options.url?.includes('/.well-known/oauth-protected-resource')
-			? mockResponse(200, PROTECTED_RESOURCE_METADATA)
-			: mockResponse(200, { ...createGalleryManifest(), resources: [{ id: 'tenantA', type: 'ExtensionQueryService' }] });
+		requestHandler = options =>
+			options.url?.includes('/.well-known/oauth-protected-resource')
+				? mockResponse(200, PROTECTED_RESOURCE_METADATA)
+				: mockResponse(200, { ...createGalleryManifest(), resources: [{ id: 'tenantA', type: 'ExtensionQueryService' }] });
 
 		const service = createService();
 		const first = await service.getExtensionGalleryManifest();
@@ -829,9 +934,10 @@ suite('WorkbenchExtensionGalleryManifestService', () => {
 		// A private marketplace is account-scoped, so a different eligible account can be served a
 		// different catalog. The already-available status must not suppress the new one.
 		microsoftSessions = [createMicrosoftSession('token-b', 'ms-account-2', 'ms-session-2')];
-		requestHandler = options => options.url?.includes('/.well-known/oauth-protected-resource')
-			? mockResponse(200, PROTECTED_RESOURCE_METADATA)
-			: mockResponse(200, { ...createGalleryManifest(), resources: [{ id: 'tenantB', type: 'ExtensionQueryService' }] });
+		requestHandler = options =>
+			options.url?.includes('/.well-known/oauth-protected-resource')
+				? mockResponse(200, PROTECTED_RESOURCE_METADATA)
+				: mockResponse(200, { ...createGalleryManifest(), resources: [{ id: 'tenantB', type: 'ExtensionQueryService' }] });
 		onDidChangeSessions.fire({ providerId: 'microsoft', label: 'Microsoft', event: { added: [], removed: [], changed: [] } });
 		await new Promise(resolve => setTimeout(resolve, 0));
 
@@ -843,17 +949,24 @@ suite('WorkbenchExtensionGalleryManifestService', () => {
 		configurationService.setUserConfiguration(ExtensionGalleryAuthProviderConfigKey, 'microsoft');
 		microsoftSessions = [createMicrosoftSession('signin-token')];
 		let authFails = false;
-		instantiationService.stub(IAuthenticationService, new class extends mock<IAuthenticationService>() {
-			override readonly onDidChangeSessions = onDidChangeSessions.event;
-			override async getSessions(_providerId: string, _scopes?: readonly string[], options?: IAuthenticationGetSessionsOptions): Promise<readonly AuthenticationSession[]> {
-				if (authFails) {
-					throw new Error('Auth service unavailable');
+		instantiationService.stub(
+			IAuthenticationService,
+			new (class extends mock<IAuthenticationService>() {
+				override readonly onDidChangeSessions = onDidChangeSessions.event;
+				override async getSessions(
+					_providerId: string,
+					_scopes?: readonly string[],
+					options?: IAuthenticationGetSessionsOptions
+				): Promise<readonly AuthenticationSession[]> {
+					if (authFails) {
+						throw new Error('Auth service unavailable');
+					}
+					return options?.authorizationServer
+						? [{ ...createMicrosoftSession('resource-token'), scopes: [...PROTECTED_RESOURCE_METADATA.scopes_supported] }]
+						: microsoftSessions;
 				}
-				return options?.authorizationServer
-					? [{ ...createMicrosoftSession('resource-token'), scopes: [...PROTECTED_RESOURCE_METADATA.scopes_supported] }]
-					: microsoftSessions;
-			}
-		}());
+			})()
+		);
 		requestHandler = gatedMarketplace('resource-token', PROTECTED_RESOURCE_METADATA);
 
 		const service = createService();
@@ -866,13 +979,16 @@ suite('WorkbenchExtensionGalleryManifestService', () => {
 		onDidChangeSessions.fire({ providerId: 'microsoft', label: 'Microsoft', event: { added: [], removed: [], changed: [] } });
 		await new Promise(resolve => setTimeout(resolve, 0));
 
-		assert.deepStrictEqual({
-			status: service.extensionGalleryManifestStatus,
-			hasAuthorization: !!(await authorizationService.getAccessToken('https://marketplace.example.com')),
-		}, {
-			status: ExtensionGalleryManifestStatus.Available,
-			hasAuthorization: true,
-		});
+		assert.deepStrictEqual(
+			{
+				status: service.extensionGalleryManifestStatus,
+				hasAuthorization: !!(await authorizationService.getAccessToken('https://marketplace.example.com'))
+			},
+			{
+				status: ExtensionGalleryManifestStatus.Available,
+				hasAuthorization: true
+			}
+		);
 	});
 
 	test('Microsoft — authorization projection failure does not require sign in', async () => {
@@ -885,13 +1001,16 @@ suite('WorkbenchExtensionGalleryManifestService', () => {
 		const service = createService();
 		await service.getExtensionGalleryManifest();
 
-		assert.deepStrictEqual({
-			status: service.extensionGalleryManifestStatus,
-			hasAuthorization: !!(await authorizationService.getAccessToken('https://marketplace.example.com')),
-		}, {
-			status: ExtensionGalleryManifestStatus.Available,
-			hasAuthorization: true,
-		});
+		assert.deepStrictEqual(
+			{
+				status: service.extensionGalleryManifestStatus,
+				hasAuthorization: !!(await authorizationService.getAccessToken('https://marketplace.example.com'))
+			},
+			{
+				status: ExtensionGalleryManifestStatus.Available,
+				hasAuthorization: true
+			}
+		);
 	});
 
 	test('GitHub provider — sign-out during an in-flight manifest fetch does not restore access', async () => {
@@ -899,7 +1018,9 @@ suite('WorkbenchExtensionGalleryManifestService', () => {
 		defaultAccount = createDefaultAccount({ enterprise: true });
 
 		let releaseIndex!: (v: IRequestContext) => void;
-		const indexGate = new Promise<IRequestContext>(resolve => { releaseIndex = resolve; });
+		const indexGate = new Promise<IRequestContext>(resolve => {
+			releaseIndex = resolve;
+		});
 		requestHandler = () => indexGate;
 
 		const service = createService();
@@ -926,9 +1047,9 @@ suite('WorkbenchExtensionGalleryManifestService', () => {
 			microsoftSessions = [createMicrosoftSession('signin-token')];
 			stubResourceScopedAuthentication();
 			let releaseRequest!: () => void;
-			const requestBlocked = new Promise<void>(resolve => releaseRequest = resolve);
+			const requestBlocked = new Promise<void>(resolve => (releaseRequest = resolve));
 			let markRequestStarted!: () => void;
-			const requestStarted = new Promise<void>(resolve => markRequestStarted = resolve);
+			const requestStarted = new Promise<void>(resolve => (markRequestStarted = resolve));
 			const indexRequests: IRequestOptions[] = [];
 			const marketplace = gatedMarketplace('resource-token', PROTECTED_RESOURCE_METADATA);
 			requestHandler = async options => {
@@ -945,7 +1066,11 @@ suite('WorkbenchExtensionGalleryManifestService', () => {
 			const manifestPromise = service.getExtensionGalleryManifest();
 			await requestStarted;
 			const signedOut = new Promise<ExtensionGalleryManifestStatus>(resolve => {
-				disposableStore.add(Event.once(Event.filter(service.onDidChangeExtensionGalleryManifestStatus, status => status === ExtensionGalleryManifestStatus.RequiresSignIn))(resolve));
+				disposableStore.add(
+					Event.once(
+						Event.filter(service.onDidChangeExtensionGalleryManifestStatus, status => status === ExtensionGalleryManifestStatus.RequiresSignIn)
+					)(resolve)
+				);
 			});
 			microsoftSessions = [];
 			onDidChangeSessions.fire({ providerId: 'microsoft', label: 'Microsoft', event: { added: [], removed: [], changed: [] } });
@@ -953,23 +1078,26 @@ suite('WorkbenchExtensionGalleryManifestService', () => {
 			releaseRequest();
 			const manifest = await manifestPromise;
 
-			assert.deepStrictEqual({
-				requests: indexRequests.map(options => ({
-					url: options.url,
-					method: options.type,
-					authorization: options.headers?.Authorization,
-				})),
-				status: service.extensionGalleryManifestStatus,
-				manifest,
-				token: await authorizationService.getAccessToken(MARKETPLACE_URL),
-				requestAuthorizations: marketplaceRequests.map(request => request.headers?.Authorization),
-			}, {
-				requests: [{ url: MARKETPLACE_URL, method: 'GET', authorization: 'Bearer resource-token' }],
-				status: ExtensionGalleryManifestStatus.RequiresSignIn,
-				manifest: null,
-				token: undefined,
-				requestAuthorizations: [undefined, 'Bearer resource-token'],
-			});
+			assert.deepStrictEqual(
+				{
+					requests: indexRequests.map(options => ({
+						url: options.url,
+						method: options.type,
+						authorization: options.headers?.Authorization
+					})),
+					status: service.extensionGalleryManifestStatus,
+					manifest,
+					token: await authorizationService.getAccessToken(MARKETPLACE_URL),
+					requestAuthorizations: marketplaceRequests.map(request => request.headers?.Authorization)
+				},
+				{
+					requests: [{ url: MARKETPLACE_URL, method: 'GET', authorization: 'Bearer resource-token' }],
+					status: ExtensionGalleryManifestStatus.RequiresSignIn,
+					manifest: null,
+					token: undefined,
+					requestAuthorizations: [undefined, 'Bearer resource-token']
+				}
+			);
 		});
 	}
 
@@ -988,7 +1116,7 @@ suite('WorkbenchExtensionGalleryManifestService', () => {
 
 	function fireConfigChange(...keys: string[]) {
 		configurationService.onDidChangeConfigurationEmitter.fire({
-			affectsConfiguration: (key: string) => keys.includes(key),
+			affectsConfiguration: (key: string) => keys.includes(key)
 		} as IConfigurationChangeEvent);
 	}
 
@@ -1108,9 +1236,7 @@ suite('WorkbenchExtensionGalleryManifestService', () => {
 	function gatedMarketplace(resourceToken: string, metadata?: object, statusCode = 401): (options: IRequestOptions) => IRequestContext {
 		return options => {
 			if (options.url?.includes('/.well-known/oauth-protected-resource')) {
-				return metadata
-					? mockResponse(200, metadata)
-					: mockResponse(404, { error: 'not_found' });
+				return metadata ? mockResponse(200, metadata) : mockResponse(404, { error: 'not_found' });
 			}
 			return options.headers?.Authorization === `Bearer ${resourceToken}`
 				? mockResponse(200, createGalleryManifest())
@@ -1119,44 +1245,55 @@ suite('WorkbenchExtensionGalleryManifestService', () => {
 	}
 
 	const MARKETPLACE_URL = 'https://marketplace.example.com';
-	const SCOPE_CONFIGURATION_WARNING = '[Marketplace] No usable marketplace resource scopes are advertised. Requests will be rejected if the marketplace requires authentication. Contact the marketplace administrator to configure scopes_supported.';
+	const SCOPE_CONFIGURATION_WARNING =
+		'[Marketplace] No usable marketplace resource scopes are advertised. Requests will be rejected if the marketplace requires authentication. Contact the marketplace administrator to configure scopes_supported.';
 	const INVALID_SCOPE_WARNING = '[Marketplace] Ignoring invalid protected resource scopes';
 
 	const PROTECTED_RESOURCE_METADATA = {
 		resource: 'https://marketplace.example.com',
 		authorization_servers: ['https://login.example.com/common'],
-		scopes_supported: ['api://11111111-2222-4333-8444-555555555555/access_as_user'],
+		scopes_supported: ['api://11111111-2222-4333-8444-555555555555/access_as_user']
 	};
 	/** Mints `resource-token` only for the advertised resource scopes and authorization server. */
 	function stubResourceScopedAuthentication(resourceScopes: readonly string[] = PROTECTED_RESOURCE_METADATA.scopes_supported) {
 		const resourceRequests: (readonly string[] | IAuthenticationWwwAuthenticateRequest | undefined)[] = [];
-		instantiationService.stub(IAuthenticationService, new class extends mock<IAuthenticationService>() {
-			override readonly onDidChangeSessions = onDidChangeSessions.event;
-			override async getSessions(providerId: string, scopes?: readonly string[], options?: IAuthenticationGetSessionsOptions) {
-				if (providerId !== 'microsoft') {
-					return [];
-				}
-				if (!options?.authorizationServer) {
-					return microsoftSessions;
-				}
-				resourceRequests.push(scopes);
-				if (options.authorizationServer.toString(true) !== PROTECTED_RESOURCE_METADATA.authorization_servers[0]
-					|| scopes?.length !== resourceScopes.length || !scopes.every((scope, index) => scope === resourceScopes[index])) {
-					return microsoftSessions;
-				}
-				const session = microsoftSessions.find(session => session.account.id === options.account?.id);
-				return session ? [{ ...session, accessToken: 'resource-token', scopes: [...resourceScopes] }] : [];
-			}
-			override async getAccounts() {
-				return microsoftSessions.map(session => session.account);
-			}
-			override async createSession(_providerId: string, scopes: readonly string[] | IAuthenticationWwwAuthenticateRequest, options?: IAuthenticationCreateSessionOptions) {
-				if (options?.authorizationServer) {
+		instantiationService.stub(
+			IAuthenticationService,
+			new (class extends mock<IAuthenticationService>() {
+				override readonly onDidChangeSessions = onDidChangeSessions.event;
+				override async getSessions(providerId: string, scopes?: readonly string[], options?: IAuthenticationGetSessionsOptions) {
+					if (providerId !== 'microsoft') {
+						return [];
+					}
+					if (!options?.authorizationServer) {
+						return microsoftSessions;
+					}
 					resourceRequests.push(scopes);
+					if (
+						options.authorizationServer.toString(true) !== PROTECTED_RESOURCE_METADATA.authorization_servers[0] ||
+						scopes?.length !== resourceScopes.length ||
+						!scopes.every((scope, index) => scope === resourceScopes[index])
+					) {
+						return microsoftSessions;
+					}
+					const session = microsoftSessions.find(session => session.account.id === options.account?.id);
+					return session ? [{ ...session, accessToken: 'resource-token', scopes: [...resourceScopes] }] : [];
 				}
-				return createMicrosoftSession('signin-token');
-			}
-		}());
+				override async getAccounts() {
+					return microsoftSessions.map(session => session.account);
+				}
+				override async createSession(
+					_providerId: string,
+					scopes: readonly string[] | IAuthenticationWwwAuthenticateRequest,
+					options?: IAuthenticationCreateSessionOptions
+				) {
+					if (options?.authorizationServer) {
+						resourceRequests.push(scopes);
+					}
+					return createMicrosoftSession('signin-token');
+				}
+			})()
+		);
 		return resourceRequests;
 	}
 
@@ -1164,36 +1301,47 @@ suite('WorkbenchExtensionGalleryManifestService', () => {
 		type ManifestArguments = readonly [IExtensionGalleryManifest | null, string | undefined, string | undefined];
 		const calls: { target: string; command: string; args: ManifestArguments | undefined }[] = [];
 		let resolvePublished!: () => void;
-		const published = new Promise<void>(resolve => { resolvePublished = resolve; });
-		const createChannel = (target: string): IChannel => new class extends mock<IChannel>() {
-			override async call<T>(command: string, args?: ManifestArguments): Promise<T> {
-				calls.push({ target, command, args });
-				if (calls.length === 2) {
-					resolvePublished();
+		const published = new Promise<void>(resolve => {
+			resolvePublished = resolve;
+		});
+		const createChannel = (target: string): IChannel =>
+			new (class extends mock<IChannel>() {
+				override async call<T>(command: string, args?: ManifestArguments): Promise<T> {
+					calls.push({ target, command, args });
+					if (calls.length === 2) {
+						resolvePublished();
+					}
+					return undefined as T;
 				}
-				return undefined as T;
-			}
-		}();
+			})();
 		const sharedChannel = createChannel('shared');
 		const remoteChannel = createChannel('remote');
-		instantiationService.stub(ISharedProcessService, new class extends mock<ISharedProcessService>() {
-			override registerChannel(): void { }
-			override getChannel<T extends IChannel>(): T {
-				return sharedChannel as T;
-			}
-		}());
-		const remoteConnection = disposableStore.add(new class extends mock<IRemoteAgentConnection>() {
-			override registerChannel(): void { }
-			override getChannel<T extends IChannel>(): T {
-				return remoteChannel as T;
-			}
-			override dispose(): void { }
-		}());
-		instantiationService.stub(IRemoteAgentService, new class extends mock<IRemoteAgentService>() {
-			override getConnection() {
-				return remoteConnection;
-			}
-		}());
+		instantiationService.stub(
+			ISharedProcessService,
+			new (class extends mock<ISharedProcessService>() {
+				override registerChannel(): void {}
+				override getChannel<T extends IChannel>(): T {
+					return sharedChannel as T;
+				}
+			})()
+		);
+		const remoteConnection = disposableStore.add(
+			new (class extends mock<IRemoteAgentConnection>() {
+				override registerChannel(): void {}
+				override getChannel<T extends IChannel>(): T {
+					return remoteChannel as T;
+				}
+				override dispose(): void {}
+			})()
+		);
+		instantiationService.stub(
+			IRemoteAgentService,
+			new (class extends mock<IRemoteAgentService>() {
+				override getConnection() {
+					return remoteConnection;
+				}
+			})()
+		);
 		return { calls, published };
 	}
 
@@ -1202,43 +1350,44 @@ suite('WorkbenchExtensionGalleryManifestService', () => {
 		gated: boolean,
 		expectedStatus = gated ? ExtensionGalleryManifestStatus.RequiresSignIn : ExtensionGalleryManifestStatus.Available,
 		statusCode = 401,
-		expectedScopeWarnings: readonly string[] = [],
+		expectedScopeWarnings: readonly string[] = []
 	): Promise<void> {
 		const marketplace = gatedMarketplace('resource-token', metadata, statusCode);
-		requestHandler = options => !gated && options.url === MARKETPLACE_URL
-			? mockResponse(200, createGalleryManifest())
-			: marketplace(options);
+		requestHandler = options => (!gated && options.url === MARKETPLACE_URL ? mockResponse(200, createGalleryManifest()) : marketplace(options));
 		const { calls, published } = recordManifestChannels();
 		const service = createService();
 		const manifest = await service.getExtensionGalleryManifest();
 		await published;
 
-		assert.deepStrictEqual({
-			status: service.extensionGalleryManifestStatus,
-			requests: marketplaceRequests.map(request => ({ url: request.url, authorization: request.headers?.Authorization })),
-			channelCalls: calls,
-			accessToken: await authorizationService.getAccessToken(MARKETPLACE_URL),
-			scopeWarnings: marketplaceWarnings,
-		}, {
-			status: expectedStatus,
-			requests: [
-				{ url: `${MARKETPLACE_URL}/.well-known/oauth-protected-resource`, authorization: undefined },
-				{ url: MARKETPLACE_URL, authorization: undefined },
-			],
-			channelCalls: ['shared', 'remote'].map(target => ({
-				target,
-				command: 'setExtensionGalleryManifest',
-				args: [manifest, undefined, gated ? undefined : MARKETPLACE_URL],
-			})),
-			accessToken: undefined,
-			scopeWarnings: expectedScopeWarnings,
-		});
+		assert.deepStrictEqual(
+			{
+				status: service.extensionGalleryManifestStatus,
+				requests: marketplaceRequests.map(request => ({ url: request.url, authorization: request.headers?.Authorization })),
+				channelCalls: calls,
+				accessToken: await authorizationService.getAccessToken(MARKETPLACE_URL),
+				scopeWarnings: marketplaceWarnings
+			},
+			{
+				status: expectedStatus,
+				requests: [
+					{ url: `${MARKETPLACE_URL}/.well-known/oauth-protected-resource`, authorization: undefined },
+					{ url: MARKETPLACE_URL, authorization: undefined }
+				],
+				channelCalls: ['shared', 'remote'].map(target => ({
+					target,
+					command: 'setExtensionGalleryManifest',
+					args: [manifest, undefined, gated ? undefined : MARKETPLACE_URL]
+				})),
+				accessToken: undefined,
+				scopeWarnings: expectedScopeWarnings
+			}
+		);
 	}
 
 	for (const resourceScopes of [
 		PROTECTED_RESOURCE_METADATA.scopes_supported,
 		['api://11111111-2222-4333-8444-555555555555/.default'],
-		['openid', 'api://11111111-2222-4333-8444-555555555555/access_as_user', 'offline_access'],
+		['openid', 'api://11111111-2222-4333-8444-555555555555/access_as_user', 'offline_access']
 	]) {
 		test(`Microsoft - gated index resolves advertised scopes ${resourceScopes.join(', ')} without inferring the resource`, async () => {
 			configurationService.setUserConfiguration(ExtensionGalleryAuthProviderConfigKey, 'microsoft');
@@ -1251,23 +1400,26 @@ suite('WorkbenchExtensionGalleryManifestService', () => {
 			const manifest = await service.getExtensionGalleryManifest();
 			await published;
 
-			assert.deepStrictEqual({
-				status: service.extensionGalleryManifestStatus,
-				resourceRequests,
-				requestAuthorizations: marketplaceRequests.map(request => request.headers?.Authorization),
-				channelCalls: calls,
-				accessToken: await authorizationService.getAccessToken(MARKETPLACE_URL),
-			}, {
-				status: ExtensionGalleryManifestStatus.Available,
-				resourceRequests: [resourceScopes],
-				requestAuthorizations: [undefined, 'Bearer resource-token'],
-				channelCalls: ['shared', 'remote'].map(target => ({
-					target,
-					command: 'setExtensionGalleryManifest',
-					args: [manifest, 'resource-token', MARKETPLACE_URL],
-				})),
-				accessToken: 'resource-token',
-			});
+			assert.deepStrictEqual(
+				{
+					status: service.extensionGalleryManifestStatus,
+					resourceRequests,
+					requestAuthorizations: marketplaceRequests.map(request => request.headers?.Authorization),
+					channelCalls: calls,
+					accessToken: await authorizationService.getAccessToken(MARKETPLACE_URL)
+				},
+				{
+					status: ExtensionGalleryManifestStatus.Available,
+					resourceRequests: [resourceScopes],
+					requestAuthorizations: [undefined, 'Bearer resource-token'],
+					channelCalls: ['shared', 'remote'].map(target => ({
+						target,
+						command: 'setExtensionGalleryManifest',
+						args: [manifest, 'resource-token', MARKETPLACE_URL]
+					})),
+					accessToken: 'resource-token'
+				}
+			);
 		});
 	}
 
@@ -1293,9 +1445,21 @@ suite('WorkbenchExtensionGalleryManifestService', () => {
 		['empty resource scopes', { ...PROTECTED_RESOURCE_METADATA, scopes_supported: [] }, [SCOPE_CONFIGURATION_WARNING]],
 		['blank resource scopes', { ...PROTECTED_RESOURCE_METADATA, scopes_supported: [' '] }, [INVALID_SCOPE_WARNING]],
 		['invalid scope entries', { ...PROTECTED_RESOURCE_METADATA, scopes_supported: [42] }, [INVALID_SCOPE_WARNING]],
-		['mixed invalid resource scopes', { ...PROTECTED_RESOURCE_METADATA, scopes_supported: [...PROTECTED_RESOURCE_METADATA.scopes_supported, ''] }, [INVALID_SCOPE_WARNING]],
-		['identity-only scopes', { ...PROTECTED_RESOURCE_METADATA, scopes_supported: ['openid', 'profile', 'email', 'offline_access'] }, [SCOPE_CONFIGURATION_WARNING]],
-		['internal authentication scopes', { ...PROTECTED_RESOURCE_METADATA, scopes_supported: ['VSCODE_CLIENT_ID:11111111-2222-4333-8444-555555555555'] }, [SCOPE_CONFIGURATION_WARNING]],
+		[
+			'mixed invalid resource scopes',
+			{ ...PROTECTED_RESOURCE_METADATA, scopes_supported: [...PROTECTED_RESOURCE_METADATA.scopes_supported, ''] },
+			[INVALID_SCOPE_WARNING]
+		],
+		[
+			'identity-only scopes',
+			{ ...PROTECTED_RESOURCE_METADATA, scopes_supported: ['openid', 'profile', 'email', 'offline_access'] },
+			[SCOPE_CONFIGURATION_WARNING]
+		],
+		[
+			'internal authentication scopes',
+			{ ...PROTECTED_RESOURCE_METADATA, scopes_supported: ['VSCODE_CLIENT_ID:11111111-2222-4333-8444-555555555555'] },
+			[SCOPE_CONFIGURATION_WARNING]
+		]
 	] as const) {
 		for (const gated of [false, true]) {
 			test(`Microsoft - ${gated ? 'gated' : 'open'} index with ${scenario} never uses identity credentials`, async () => {
@@ -1303,9 +1467,7 @@ suite('WorkbenchExtensionGalleryManifestService', () => {
 				microsoftSessions = [createMicrosoftSession('signin-token')];
 				const resourceRequests = stubResourceScopedAuthentication();
 
-				const status = gated
-					? ExtensionGalleryManifestStatus.RequiresSignIn
-					: ExtensionGalleryManifestStatus.Available;
+				const status = gated ? ExtensionGalleryManifestStatus.RequiresSignIn : ExtensionGalleryManifestStatus.Available;
 				await assertAnonymousMarketplace(metadata, gated, status, 401, expectedScopeWarnings);
 				await accountService.signIn();
 
@@ -1320,9 +1482,13 @@ suite('WorkbenchExtensionGalleryManifestService', () => {
 			microsoftSessions = [createMicrosoftSession('signin-token')];
 			const resourceRequests = stubResourceScopedAuthentication();
 
-			await assertAnonymousMarketplace({ ...PROTECTED_RESOURCE_METADATA, scopes_supported: [] }, true,
+			await assertAnonymousMarketplace(
+				{ ...PROTECTED_RESOURCE_METADATA, scopes_supported: [] },
+				true,
 				statusCode === 401 ? ExtensionGalleryManifestStatus.RequiresSignIn : ExtensionGalleryManifestStatus.AccessDenied,
-				statusCode, [SCOPE_CONFIGURATION_WARNING]);
+				statusCode,
+				[SCOPE_CONFIGURATION_WARNING]
+			);
 
 			assert.deepStrictEqual(resourceRequests, []);
 		});
@@ -1338,27 +1504,30 @@ suite('WorkbenchExtensionGalleryManifestService', () => {
 		const manifest = await service.getExtensionGalleryManifest();
 		await published;
 
-		assert.deepStrictEqual({
-			status: service.extensionGalleryManifestStatus,
-			scopeWarnings: marketplaceWarnings,
-			manifest,
-			resourceRequests,
-			requestAuthorizations: marketplaceRequests.map(request => request.headers?.Authorization),
-			channelCalls: calls,
-			accessToken: await service.getAccessToken(MARKETPLACE_URL),
-		}, {
-			status: ExtensionGalleryManifestStatus.AccessDenied,
-			scopeWarnings: [SCOPE_CONFIGURATION_WARNING],
-			manifest: null,
-			resourceRequests: [],
-			requestAuthorizations: [undefined, undefined],
-			channelCalls: ['shared', 'remote'].map(target => ({
-				target,
-				command: 'setExtensionGalleryManifest',
-				args: [null, undefined, undefined],
-			})),
-			accessToken: undefined,
-		});
+		assert.deepStrictEqual(
+			{
+				status: service.extensionGalleryManifestStatus,
+				scopeWarnings: marketplaceWarnings,
+				manifest,
+				resourceRequests,
+				requestAuthorizations: marketplaceRequests.map(request => request.headers?.Authorization),
+				channelCalls: calls,
+				accessToken: await service.getAccessToken(MARKETPLACE_URL)
+			},
+			{
+				status: ExtensionGalleryManifestStatus.AccessDenied,
+				scopeWarnings: [SCOPE_CONFIGURATION_WARNING],
+				manifest: null,
+				resourceRequests: [],
+				requestAuthorizations: [undefined, undefined],
+				channelCalls: ['shared', 'remote'].map(target => ({
+					target,
+					command: 'setExtensionGalleryManifest',
+					args: [null, undefined, undefined]
+				})),
+				accessToken: undefined
+			}
+		);
 	});
 
 	for (const failure of ['not found', 'unavailable', 'malformed', 'network'] as const) {
@@ -1380,21 +1549,24 @@ suite('WorkbenchExtensionGalleryManifestService', () => {
 			await service.getExtensionGalleryManifest();
 			await published;
 
-			assert.deepStrictEqual({
-				status: service.extensionGalleryManifestStatus,
-				resourceRequests,
-				requestAuthorizations: marketplaceRequests.map(request => request.headers?.Authorization),
-				channelCalls: calls,
-			}, {
-				status: ExtensionGalleryManifestStatus.RequiresSignIn,
-				resourceRequests: [],
-				requestAuthorizations: [undefined, undefined],
-				channelCalls: ['shared', 'remote'].map(target => ({
-					target,
-					command: 'setExtensionGalleryManifest',
-					args: [null, undefined, undefined],
-				})),
-			});
+			assert.deepStrictEqual(
+				{
+					status: service.extensionGalleryManifestStatus,
+					resourceRequests,
+					requestAuthorizations: marketplaceRequests.map(request => request.headers?.Authorization),
+					channelCalls: calls
+				},
+				{
+					status: ExtensionGalleryManifestStatus.RequiresSignIn,
+					resourceRequests: [],
+					requestAuthorizations: [undefined, undefined],
+					channelCalls: ['shared', 'remote'].map(target => ({
+						target,
+						command: 'setExtensionGalleryManifest',
+						args: [null, undefined, undefined]
+					}))
+				}
+			);
 		});
 	}
 
@@ -1413,22 +1585,29 @@ suite('WorkbenchExtensionGalleryManifestService', () => {
 		service = createService();
 		const manifest = await service.getExtensionGalleryManifest();
 
-		assert.deepStrictEqual({
-			status: service.extensionGalleryManifestStatus,
-			resourceRequests,
-			requestAuthorizations: marketplaceRequests.map(request => request.headers?.Authorization),
-			channelCalls: calls,
-			accessToken: await service.getAccessToken(MARKETPLACE_URL),
-		}, {
-			status: ExtensionGalleryManifestStatus.Available,
-			resourceRequests: [PROTECTED_RESOURCE_METADATA.scopes_supported],
-			requestAuthorizations: [undefined, undefined, undefined, 'Bearer resource-token'],
-			channelCalls: [
-				...['shared', 'remote'].map(target => ({ target, command: 'setExtensionGalleryManifest', args: [null, undefined, undefined] })),
-				...['shared', 'remote'].map(target => ({ target, command: 'setExtensionGalleryManifest', args: [manifest, 'resource-token', MARKETPLACE_URL] })),
-			],
-			accessToken: 'resource-token',
-		});
+		assert.deepStrictEqual(
+			{
+				status: service.extensionGalleryManifestStatus,
+				resourceRequests,
+				requestAuthorizations: marketplaceRequests.map(request => request.headers?.Authorization),
+				channelCalls: calls,
+				accessToken: await service.getAccessToken(MARKETPLACE_URL)
+			},
+			{
+				status: ExtensionGalleryManifestStatus.Available,
+				resourceRequests: [PROTECTED_RESOURCE_METADATA.scopes_supported],
+				requestAuthorizations: [undefined, undefined, undefined, 'Bearer resource-token'],
+				channelCalls: [
+					...['shared', 'remote'].map(target => ({ target, command: 'setExtensionGalleryManifest', args: [null, undefined, undefined] })),
+					...['shared', 'remote'].map(target => ({
+						target,
+						command: 'setExtensionGalleryManifest',
+						args: [manifest, 'resource-token', MARKETPLACE_URL]
+					}))
+				],
+				accessToken: 'resource-token'
+			}
+		);
 	});
 
 	for (const recovery of ['open marketplace', 'unavailable metadata'] as const) {
@@ -1455,22 +1634,29 @@ suite('WorkbenchExtensionGalleryManifestService', () => {
 			service = createService();
 			const manifest = await service.getExtensionGalleryManifest();
 
-			assert.deepStrictEqual({
-				status: service.extensionGalleryManifestStatus,
-				resourceRequests,
-				requestAuthorizations: marketplaceRequests.map(request => request.headers?.Authorization),
-				channelCalls: calls,
-				accessToken: await service.getAccessToken(MARKETPLACE_URL),
-			}, {
-				status: expectedStatus,
-				resourceRequests: [],
-				requestAuthorizations: [undefined, undefined, undefined, undefined],
-				channelCalls: [
-					...['shared', 'remote'].map(target => ({ target, command: 'setExtensionGalleryManifest', args: [null, undefined, undefined] })),
-					...['shared', 'remote'].map(target => ({ target, command: 'setExtensionGalleryManifest', args: [manifest, undefined, open ? MARKETPLACE_URL : undefined] })),
-				],
-				accessToken: undefined,
-			});
+			assert.deepStrictEqual(
+				{
+					status: service.extensionGalleryManifestStatus,
+					resourceRequests,
+					requestAuthorizations: marketplaceRequests.map(request => request.headers?.Authorization),
+					channelCalls: calls,
+					accessToken: await service.getAccessToken(MARKETPLACE_URL)
+				},
+				{
+					status: expectedStatus,
+					resourceRequests: [],
+					requestAuthorizations: [undefined, undefined, undefined, undefined],
+					channelCalls: [
+						...['shared', 'remote'].map(target => ({ target, command: 'setExtensionGalleryManifest', args: [null, undefined, undefined] })),
+						...['shared', 'remote'].map(target => ({
+							target,
+							command: 'setExtensionGalleryManifest',
+							args: [manifest, undefined, open ? MARKETPLACE_URL : undefined]
+						}))
+					],
+					accessToken: undefined
+				}
+			);
 		});
 	}
 
@@ -1480,19 +1666,22 @@ suite('WorkbenchExtensionGalleryManifestService', () => {
 				configurationService.setUserConfiguration(ExtensionGalleryAuthProviderConfigKey, 'microsoft');
 				microsoftSessions = [createMicrosoftSession('signin-token')];
 				let resourceLookups = 0;
-				instantiationService.stub(IAuthenticationService, new class extends mock<IAuthenticationService>() {
-					override readonly onDidChangeSessions = onDidChangeSessions.event;
-					override async getSessions(_providerId: string, _scopes?: readonly string[], options?: IAuthenticationGetSessionsOptions) {
-						if (options?.authorizationServer) {
-							resourceLookups++;
-							if (lookup !== 'empty') {
-								throw new Error(lookup === 'unsupported' ? 'Unsupported authorization server' : 'Auth service unavailable');
+				instantiationService.stub(
+					IAuthenticationService,
+					new (class extends mock<IAuthenticationService>() {
+						override readonly onDidChangeSessions = onDidChangeSessions.event;
+						override async getSessions(_providerId: string, _scopes?: readonly string[], options?: IAuthenticationGetSessionsOptions) {
+							if (options?.authorizationServer) {
+								resourceLookups++;
+								if (lookup !== 'empty') {
+									throw new Error(lookup === 'unsupported' ? 'Unsupported authorization server' : 'Auth service unavailable');
+								}
+								return [];
 							}
-							return [];
+							return microsoftSessions;
 						}
-						return microsoftSessions;
-					}
-				}());
+					})()
+				);
 
 				await assertAnonymousMarketplace(PROTECTED_RESOURCE_METADATA, gated);
 
@@ -1504,108 +1693,137 @@ suite('WorkbenchExtensionGalleryManifestService', () => {
 	test('Microsoft — a rejected bearer is not retried or retained', async () => {
 		configurationService.setUserConfiguration(ExtensionGalleryAuthProviderConfigKey, 'microsoft');
 		microsoftSessions = [createMicrosoftSession('signin-token')];
-		instantiationService.stub(IAuthenticationService, new class extends mock<IAuthenticationService>() {
-			override readonly onDidChangeSessions = onDidChangeSessions.event;
-			override async getSessions(providerId: string, _scopes?: readonly string[], options?: IAuthenticationGetSessionsOptions) {
-				if (providerId !== 'microsoft') {
-					return [];
+		instantiationService.stub(
+			IAuthenticationService,
+			new (class extends mock<IAuthenticationService>() {
+				override readonly onDidChangeSessions = onDidChangeSessions.event;
+				override async getSessions(providerId: string, _scopes?: readonly string[], options?: IAuthenticationGetSessionsOptions) {
+					if (providerId !== 'microsoft') {
+						return [];
+					}
+					return options?.authorizationServer ? [createMicrosoftSession('rejected-token')] : microsoftSessions;
 				}
-				return options?.authorizationServer ? [createMicrosoftSession('rejected-token')] : microsoftSessions;
-			}
-		}());
+			})()
+		);
 		requestHandler = gatedMarketplace('accepted-token', PROTECTED_RESOURCE_METADATA);
 
 		const service = createService();
 		await service.getExtensionGalleryManifest();
 
-		assert.deepStrictEqual({
-			status: service.extensionGalleryManifestStatus,
-			authorization: await authorizationService.getAccessToken(MARKETPLACE_URL),
-		}, {
-			status: ExtensionGalleryManifestStatus.RequiresSignIn,
-			authorization: undefined,
-		});
+		assert.deepStrictEqual(
+			{
+				status: service.extensionGalleryManifestStatus,
+				authorization: await authorizationService.getAccessToken(MARKETPLACE_URL)
+			},
+			{
+				status: ExtensionGalleryManifestStatus.RequiresSignIn,
+				authorization: undefined
+			}
+		);
 	});
 
 	test('Microsoft — a rejected resource-scoped bearer is not published', async () => {
 		configurationService.setUserConfiguration(ExtensionGalleryAuthProviderConfigKey, 'microsoft');
 		microsoftSessions = [createMicrosoftSession('signin-token')];
 		stubResourceScopedAuthentication();
-		requestHandler = options => options.url?.includes('/.well-known/oauth-protected-resource')
-			? mockResponse(200, PROTECTED_RESOURCE_METADATA)
-			: mockResponse(401, { message: 'authentication required' });
+		requestHandler = options =>
+			options.url?.includes('/.well-known/oauth-protected-resource')
+				? mockResponse(200, PROTECTED_RESOURCE_METADATA)
+				: mockResponse(401, { message: 'authentication required' });
 
 		const service = createService();
 		await service.getExtensionGalleryManifest();
 
-		assert.deepStrictEqual({
-			status: service.extensionGalleryManifestStatus,
-			authorization: await authorizationService.getAccessToken(MARKETPLACE_URL),
-		}, {
-			status: ExtensionGalleryManifestStatus.RequiresSignIn,
-			authorization: undefined,
-		});
+		assert.deepStrictEqual(
+			{
+				status: service.extensionGalleryManifestStatus,
+				authorization: await authorizationService.getAccessToken(MARKETPLACE_URL)
+			},
+			{
+				status: ExtensionGalleryManifestStatus.RequiresSignIn,
+				authorization: undefined
+			}
+		);
 	});
 
-	for (const resourceScopes of [
-		PROTECTED_RESOURCE_METADATA.scopes_supported,
-		['api://11111111-2222-4333-8444-555555555555/.default'],
-	]) {
+	for (const resourceScopes of [PROTECTED_RESOURCE_METADATA.scopes_supported, ['api://11111111-2222-4333-8444-555555555555/.default']]) {
 		test(`Microsoft - interactive sign-in consents to advertised scopes ${resourceScopes.join(', ')}`, async () => {
 			configurationService.setUserConfiguration(ExtensionGalleryAuthProviderConfigKey, 'microsoft');
 			microsoftSessions = [createMicrosoftSession('signin-token')];
-			const createdSessions: { readonly scopes: readonly string[]; readonly authorizationServer: string | undefined; readonly accountId: string | undefined }[] = [];
+			const createdSessions: {
+				readonly scopes: readonly string[];
+				readonly authorizationServer: string | undefined;
+				readonly accountId: string | undefined;
+			}[] = [];
 			let resourceSession: AuthenticationSession | undefined;
-			instantiationService.stub(IAuthenticationService, new class extends mock<IAuthenticationService>() {
-				override readonly onDidChangeSessions = onDidChangeSessions.event;
-				override async getSessions(providerId: string, _scopes?: readonly string[], options?: IAuthenticationGetSessionsOptions) {
-					if (providerId !== 'microsoft') {
-						return [];
+			instantiationService.stub(
+				IAuthenticationService,
+				new (class extends mock<IAuthenticationService>() {
+					override readonly onDidChangeSessions = onDidChangeSessions.event;
+					override async getSessions(providerId: string, _scopes?: readonly string[], options?: IAuthenticationGetSessionsOptions) {
+						if (providerId !== 'microsoft') {
+							return [];
+						}
+						return options?.authorizationServer ? (resourceSession ? [resourceSession] : []) : microsoftSessions;
 					}
-					return options?.authorizationServer ? (resourceSession ? [resourceSession] : []) : microsoftSessions;
-				}
-				override async getAccounts() {
-					return microsoftSessions.map(session => session.account);
-				}
-				override async createSession(_providerId: string, scopeListOrRequest: readonly string[] | IAuthenticationWwwAuthenticateRequest, options?: IAuthenticationCreateSessionOptions) {
-					createdSessions.push({
-						scopes: Array.isArray(scopeListOrRequest) ? scopeListOrRequest : [],
-						authorizationServer: options?.authorizationServer?.toString(true),
-						accountId: options?.account?.id
-					});
-					if (options?.authorizationServer) {
-						resourceSession = { ...createMicrosoftSession('resource-token'), scopes: resourceScopes };
-						onDidChangeSessions.fire({ providerId: 'microsoft', label: 'Microsoft', event: { added: [resourceSession], removed: [], changed: [] } });
-						return resourceSession;
+					override async getAccounts() {
+						return microsoftSessions.map(session => session.account);
 					}
-					return createMicrosoftSession('signin-token');
-				}
-			}());
+					override async createSession(
+						_providerId: string,
+						scopeListOrRequest: readonly string[] | IAuthenticationWwwAuthenticateRequest,
+						options?: IAuthenticationCreateSessionOptions
+					) {
+						createdSessions.push({
+							scopes: Array.isArray(scopeListOrRequest) ? scopeListOrRequest : [],
+							authorizationServer: options?.authorizationServer?.toString(true),
+							accountId: options?.account?.id
+						});
+						if (options?.authorizationServer) {
+							resourceSession = { ...createMicrosoftSession('resource-token'), scopes: resourceScopes };
+							onDidChangeSessions.fire({
+								providerId: 'microsoft',
+								label: 'Microsoft',
+								event: { added: [resourceSession], removed: [], changed: [] }
+							});
+							return resourceSession;
+						}
+						return createMicrosoftSession('signin-token');
+					}
+				})()
+			);
 			requestHandler = gatedMarketplace('resource-token', { ...PROTECTED_RESOURCE_METADATA, scopes_supported: resourceScopes });
 
 			const service = createService();
 			await service.getExtensionGalleryManifest();
 			const initialStatus = service.extensionGalleryManifestStatus;
 			const available = new Promise<ExtensionGalleryManifestStatus>(resolve => {
-				disposableStore.add(Event.once(Event.filter(service.onDidChangeExtensionGalleryManifestStatus, status => status === ExtensionGalleryManifestStatus.Available))(resolve));
+				disposableStore.add(
+					Event.once(Event.filter(service.onDidChangeExtensionGalleryManifestStatus, status => status === ExtensionGalleryManifestStatus.Available))(
+						resolve
+					)
+				);
 			});
 			await accountService.signIn();
 			await available;
 
-			assert.deepStrictEqual({
-				initialStatus,
-				status: service.extensionGalleryManifestStatus,
-				authorization: await service.getAccessToken(MARKETPLACE_URL),
-				createdSessions,
-			}, {
-				initialStatus: ExtensionGalleryManifestStatus.RequiresSignIn,
-				status: ExtensionGalleryManifestStatus.Available,
-				authorization: 'resource-token',
-				createdSessions: [
-					{ scopes: ['openid', 'profile', 'email', 'offline_access'], authorizationServer: undefined, accountId: 'ms-account-1' },
-					{ scopes: resourceScopes, authorizationServer: 'https://login.example.com/common', accountId: 'ms-account-1' },
-				],
-			});
+			assert.deepStrictEqual(
+				{
+					initialStatus,
+					status: service.extensionGalleryManifestStatus,
+					authorization: await service.getAccessToken(MARKETPLACE_URL),
+					createdSessions
+				},
+				{
+					initialStatus: ExtensionGalleryManifestStatus.RequiresSignIn,
+					status: ExtensionGalleryManifestStatus.Available,
+					authorization: 'resource-token',
+					createdSessions: [
+						{ scopes: ['openid', 'profile', 'email', 'offline_access'], authorizationServer: undefined, accountId: 'ms-account-1' },
+						{ scopes: resourceScopes, authorizationServer: 'https://login.example.com/common', accountId: 'ms-account-1' }
+					]
+				}
+			);
 		});
 	}
 

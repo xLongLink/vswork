@@ -17,9 +17,7 @@ import { CellKind } from '../../../../notebook/common/notebookCommon.js';
 import { IModifiedFileEntryChangeHunk } from '../../../common/editing/chatEditingService.js';
 import { ICellDiffInfo } from './notebookCellChanges.js';
 
-
 export class OverlayToolbarDecorator extends Disposable {
-
 	private _timeout: Timeout | undefined = undefined;
 	private readonly overlayDisposables = this._register(new DisposableStore());
 
@@ -27,7 +25,7 @@ export class OverlayToolbarDecorator extends Disposable {
 		private readonly notebookEditor: INotebookEditor,
 		private readonly notebookModel: NotebookTextModel,
 		@IInstantiationService private readonly instantiationService: IInstantiationService,
-		@IAccessibilitySignalService private readonly accessibilitySignalService: IAccessibilitySignalService,
+		@IAccessibilitySignalService private readonly accessibilitySignalService: IAccessibilitySignalService
 	) {
 		super();
 	}
@@ -56,11 +54,11 @@ export class OverlayToolbarDecorator extends Disposable {
 			const toolbarContainer = document.createElement('div');
 
 			let overlayId: string | undefined = undefined;
-			editor.changeCellOverlays((accessor) => {
+			editor.changeCellOverlays(accessor => {
 				toolbarContainer.style.right = '44px';
 				overlayId = accessor.addOverlay({
 					cell: cellViewModel,
-					domNode: toolbarContainer,
+					domNode: toolbarContainer
 				});
 			});
 
@@ -83,17 +81,21 @@ export class OverlayToolbarDecorator extends Disposable {
 			toolbar.style.zIndex = '10';
 			toolbar.style.display = cellViewModel.getEditState() === CellEditState.Editing ? 'none' : 'block';
 
-			this.overlayDisposables.add(cellViewModel.onDidChangeState((e) => {
-				if (e.editStateChanged) {
-					if (cellViewModel.getEditState() === CellEditState.Editing) {
-						toolbar.style.display = 'none';
-					} else {
-						toolbar.style.display = 'block';
+			this.overlayDisposables.add(
+				cellViewModel.onDidChangeState(e => {
+					if (e.editStateChanged) {
+						if (cellViewModel.getEditState() === CellEditState.Editing) {
+							toolbar.style.display = 'none';
+						} else {
+							toolbar.style.display = 'block';
+						}
 					}
-				}
-			}));
+				})
+			);
 
-			const scopedInstaService = this._register(this.instantiationService.createChild(new ServiceCollection([IContextKeyService, this.notebookEditor.scopedContextKeyService])));
+			const scopedInstaService = this._register(
+				this.instantiationService.createChild(new ServiceCollection([IContextKeyService, this.notebookEditor.scopedContextKeyService]))
+			);
 			const toolbarWidget = scopedInstaService.createInstance(MenuWorkbenchToolBar, toolbar, MenuId.ChatEditingEditorHunk, {
 				telemetrySource: 'chatEditingNotebookHunk',
 				hiddenItemStrategy: HiddenItemStrategy.NoHide,
@@ -119,15 +121,20 @@ export class OverlayToolbarDecorator extends Disposable {
 							}
 							return true;
 						}
-					} satisfies IModifiedFileEntryChangeHunk,
+					} satisfies IModifiedFileEntryChangeHunk
 				},
 				actionViewItemProvider: (action, options) => {
 					if (!action.class) {
-						return new class extends ActionViewItem {
+						return new (class extends ActionViewItem {
 							constructor() {
-								super(undefined, action, { ...options, keybindingNotRenderedWithLabel: true /* hide keybinding for actions without icon */, icon: false, label: true });
+								super(undefined, action, {
+									...options,
+									keybindingNotRenderedWithLabel: true /* hide keybinding for actions without icon */,
+									icon: false,
+									label: true
+								});
 							}
-						};
+						})();
 					}
 					return undefined;
 				}
@@ -152,5 +159,4 @@ export class OverlayToolbarDecorator extends Disposable {
 			clearTimeout(this._timeout);
 		}
 	}
-
 }

@@ -30,9 +30,8 @@ const SESSION_SEGMENT = /^(?!\.{1,2}$)[^/\p{Cc}]+$/u;
 /** The link that opens a target in the Agents web app on vscode.dev, on the host of the given product quality. */
 export function getAgentsWebLink(target: AgentsWebLinkTarget, quality: string | undefined): string {
 	const host = quality === 'stable' ? 'vscode.dev' : 'insiders.vscode.dev';
-	const segments = target.kind === 'cloud' ? [target.taskId]
-		: target.kind === 'env' ? [target.environmentId, target.sessionId]
-			: [target.tunnel, target.sessionId];
+	const segments =
+		target.kind === 'cloud' ? [target.taskId] : target.kind === 'env' ? [target.environmentId, target.sessionId] : [target.tunnel, target.sessionId];
 	const path = [target.kind, ...segments.filter(segment => segment !== undefined)].map(encodeURIComponent).join('/');
 	return `https://${host}${AGENTS_PATH_PREFIX}/${path}`;
 }

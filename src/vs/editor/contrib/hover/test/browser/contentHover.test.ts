@@ -41,7 +41,6 @@ class RecordingClipboardService extends TestClipboardService {
 }
 
 suite('Content Hover', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	function renderHover(editor: ITestCodeEditor, instantiationService: TestInstantiationService, disposables: DisposableStore) {
@@ -57,12 +56,14 @@ suite('Content Hover', () => {
 			source: HoverStartSource.Mouse,
 			insistOnKeepingHoverVisible: false
 		});
-		const hover = disposables.add(instantiationService.createInstance(RenderedContentHover, editor, result, [participant], {
-			onContentsChanged: () => { },
-			setMinimumDimensions: () => { },
-			hide: () => { },
-			focus: () => { }
-		}));
+		const hover = disposables.add(
+			instantiationService.createInstance(RenderedContentHover, editor, result, [participant], {
+				onContentsChanged: () => {},
+				setMinimumDimensions: () => {},
+				hide: () => {},
+				focus: () => {}
+			})
+		);
 		const container = mainWindow.document.createElement('div');
 		mainWindow.document.body.appendChild(container);
 		disposables.add(toDisposable(() => container.remove()));
@@ -72,10 +73,18 @@ suite('Content Hover', () => {
 		return { hover, button, clipboard };
 	}
 
-	async function renderLinkHover(editor: ITestCodeEditor, instantiationService: TestInstantiationService, disposables: DisposableStore, provider: LinkProvider) {
+	async function renderLinkHover(
+		editor: ITestCodeEditor,
+		instantiationService: TestInstantiationService,
+		disposables: DisposableStore,
+		provider: LinkProvider
+	) {
 		disposables.add(instantiationService.get(ILanguageFeaturesService).linkProvider.register('*', provider));
 		const model = editor.getModel();
-		const decorated = Event.toPromise(Event.filter(model.onDidChangeDecorations, () => model.getAllDecorations().some(decoration => decoration.options.description === 'detected-link')), disposables);
+		const decorated = Event.toPromise(
+			Event.filter(model.onDidChangeDecorations, () => model.getAllDecorations().some(decoration => decoration.options.description === 'detected-link')),
+			disposables
+		);
 		disposables.add(instantiationService.createInstance(LinkDetector, editor));
 		await decorated;
 		return renderHover(editor, instantiationService, disposables);
@@ -83,38 +92,24 @@ suite('Content Hover', () => {
 
 	test('issue #151235: Gitlens hover shows up in the wrong place', () => {
 		const text = 'just some text';
-		withTestCodeEditor(text, {}, (editor) => {
-			const actual = RenderedContentHover.computeHoverPositions(
-				editor,
-				new Range(5, 5, 5, 5),
-				[<IHoverPart>{ range: new Range(4, 1, 5, 6) }]
-			);
-			assert.deepStrictEqual(
-				actual,
-				{
-					showAtPosition: new Position(5, 5),
-					showAtSecondaryPosition: new Position(5, 5)
-				}
-			);
+		withTestCodeEditor(text, {}, editor => {
+			const actual = RenderedContentHover.computeHoverPositions(editor, new Range(5, 5, 5, 5), [<IHoverPart>{ range: new Range(4, 1, 5, 6) }]);
+			assert.deepStrictEqual(actual, {
+				showAtPosition: new Position(5, 5),
+				showAtSecondaryPosition: new Position(5, 5)
+			});
 		});
 	});
 
 	test('issue #95328: Hover placement with word-wrap', () => {
 		const text = 'just some text';
 		const opts: TestCodeEditorInstantiationOptions = { wordWrap: 'wordWrapColumn', wordWrapColumn: 6 };
-		withTestCodeEditor(text, opts, (editor) => {
-			const actual = RenderedContentHover.computeHoverPositions(
-				editor,
-				new Range(1, 8, 1, 8),
-				[<IHoverPart>{ range: new Range(1, 1, 1, 15) }]
-			);
-			assert.deepStrictEqual(
-				actual,
-				{
-					showAtPosition: new Position(1, 8),
-					showAtSecondaryPosition: new Position(1, 6)
-				}
-			);
+		withTestCodeEditor(text, opts, editor => {
+			const actual = RenderedContentHover.computeHoverPositions(editor, new Range(1, 8, 1, 8), [<IHoverPart>{ range: new Range(1, 1, 1, 15) }]);
+			assert.deepStrictEqual(actual, {
+				showAtPosition: new Position(1, 8),
+				showAtSecondaryPosition: new Position(1, 6)
+			});
 		});
 	});
 
@@ -124,17 +119,19 @@ suite('Content Hover', () => {
 			try {
 				instantiationService.set(IMarkdownRendererService, new MarkdownRendererService(NullOpenerService, new TestConfigurationService()));
 				const range = new Range(1, 1, 1, 5);
-				disposables.add(instantiationService.get(ILanguageFeaturesService).hoverProvider.register('*', {
-					provideHover: (_model, _position, _token, context) => {
-						const lineCount = context?.verbosityRequest ? 6 : 1;
-						return {
-							range,
-							contents: [{ value: Array.from({ length: lineCount }, (_, i) => `Line ${i}`).join('\n\n') }],
-							canIncreaseVerbosity: true,
-							canDecreaseVerbosity: !!context?.verbosityRequest
-						};
-					}
-				}));
+				disposables.add(
+					instantiationService.get(ILanguageFeaturesService).hoverProvider.register('*', {
+						provideHover: (_model, _position, _token, context) => {
+							const lineCount = context?.verbosityRequest ? 6 : 1;
+							return {
+								range,
+								contents: [{ value: Array.from({ length: lineCount }, (_, i) => `Line ${i}`).join('\n\n') }],
+								canIncreaseVerbosity: true,
+								canDecreaseVerbosity: !!context?.verbosityRequest
+							};
+						}
+					})
+				);
 				const participant = instantiationService.createInstance(MarkdownHoverParticipant, editor);
 				const container = mainWindow.document.createElement('div');
 				container.className = 'monaco-editor';
@@ -149,16 +146,21 @@ suite('Content Hover', () => {
 				disposables.add(toDisposable(() => container.remove()));
 
 				const parts = [];
-				for await (const part of participant.computeAsync(new HoverRangeAnchor(0, range, undefined, undefined), [], HoverStartSource.Keyboard, CancellationToken.None)) {
+				for await (const part of participant.computeAsync(
+					new HoverRangeAnchor(0, range, undefined, undefined),
+					[],
+					HoverStartSource.Keyboard,
+					CancellationToken.None
+				)) {
 					parts.push(part);
 				}
 				const context: IEditorHoverRenderContext = {
 					fragment: mainWindow.document.createDocumentFragment(),
 					statusBar: disposables.add(instantiationService.createInstance(EditorHoverStatusBar)),
-					onContentsChanged: () => { },
-					setMinimumDimensions: () => { },
-					hide: () => { },
-					focus: () => { }
+					onContentsChanged: () => {},
+					setMinimumDimensions: () => {},
+					hide: () => {},
+					focus: () => {}
 				};
 				disposables.add(participant.renderHoverParts(context, parts));
 				scroller.appendChild(context.fragment);
@@ -185,7 +187,12 @@ suite('Content Hover', () => {
 				const scrolledToBottom = actionsBottom();
 
 				assert.deepStrictEqual(
-					{ initial: initial.fromRowBottom, afterIncrease: { rowTaller: afterIncrease.rowTaller, fromRowBottom: afterIncrease.fromRowBottom }, scrolledToTop: scrolledToTop.fromViewportBottom, scrolledToBottom: scrolledToBottom.fromRowBottom },
+					{
+						initial: initial.fromRowBottom,
+						afterIncrease: { rowTaller: afterIncrease.rowTaller, fromRowBottom: afterIncrease.fromRowBottom },
+						scrolledToTop: scrolledToTop.fromViewportBottom,
+						scrolledToBottom: scrolledToBottom.fromRowBottom
+					},
 					{ initial: 0, afterIncrease: { rowTaller: true, fromRowBottom: 0 }, scrolledToTop: 0, scrolledToBottom: 0 }
 				);
 			} finally {
@@ -206,15 +213,18 @@ suite('Content Hover', () => {
 
 			button.click();
 
-			assert.deepStrictEqual({
-				accessibleContentIncludesLabel: accessibleContent.includes('Follow link'),
-				accessibleContentIncludesDestination: accessibleContent.includes(destination),
-				copied: await clipboard.copied.p
-			}, {
-				accessibleContentIncludesLabel: true,
-				accessibleContentIncludesDestination: false,
-				copied: destination
-			});
+			assert.deepStrictEqual(
+				{
+					accessibleContentIncludesLabel: accessibleContent.includes('Follow link'),
+					accessibleContentIncludesDestination: accessibleContent.includes(destination),
+					copied: await clipboard.copied.p
+				},
+				{
+					accessibleContentIncludesLabel: true,
+					accessibleContentIncludesDestination: false,
+					copied: destination
+				}
+			);
 		});
 	});
 
@@ -233,13 +243,16 @@ suite('Content Hover', () => {
 
 			button.dispatchEvent(event);
 
-			assert.deepStrictEqual({
-				accessibleContentIncludesLabel: accessibleContent.includes('Open documentation'),
-				copied: await clipboard.copied.p
-			}, {
-				accessibleContentIncludesLabel: true,
-				copied: destination.toString()
-			});
+			assert.deepStrictEqual(
+				{
+					accessibleContentIncludesLabel: accessibleContent.includes('Open documentation'),
+					copied: await clipboard.copied.p
+				},
+				{
+					accessibleContentIncludesLabel: true,
+					copied: destination.toString()
+				}
+			);
 		});
 	});
 
@@ -260,13 +273,16 @@ suite('Content Hover', () => {
 
 			button.click();
 
-			assert.deepStrictEqual({
-				copied: await clipboard.copied.p,
-				resolutions
-			}, {
-				copied: accessibleContent,
-				resolutions: 0
-			});
+			assert.deepStrictEqual(
+				{
+					copied: await clipboard.copied.p,
+					resolutions
+				},
+				{
+					copied: accessibleContent,
+					resolutions: 0
+				}
+			);
 		});
 	});
 
@@ -274,26 +290,31 @@ suite('Content Hover', () => {
 		await withAsyncTestCodeEditor('link text', {}, async (editor, _viewModel, instantiationService) => {
 			const disposables = new DisposableStore();
 			editor.registerDisposable(disposables);
-			const decorations = editor.createDecorationsCollection([{
-				range: new Range(1, 1, 1, 10),
-				options: {
-					description: 'test-markdown-hover',
-					hoverMessage: new MarkdownString().appendText('More information: ').appendLink('https://example.com', 'Documentation')
+			const decorations = editor.createDecorationsCollection([
+				{
+					range: new Range(1, 1, 1, 10),
+					options: {
+						description: 'test-markdown-hover',
+						hoverMessage: new MarkdownString().appendText('More information: ').appendLink('https://example.com', 'Documentation')
+					}
 				}
-			}]);
+			]);
 			disposables.add(toDisposable(() => decorations.clear()));
 			const { hover, button, clipboard } = renderHover(editor, instantiationService, disposables);
 			const accessibleContent = hover.getAccessibleWidgetContentAtIndex(0);
 
 			button.click();
 
-			assert.deepStrictEqual({
-				accessibleContent,
-				copied: await clipboard.copied.p
-			}, {
-				accessibleContent: 'More information: Documentation',
-				copied: 'More information: Documentation'
-			});
+			assert.deepStrictEqual(
+				{
+					accessibleContent,
+					copied: await clipboard.copied.p
+				},
+				{
+					accessibleContent: 'More information: Documentation',
+					copied: 'More information: Documentation'
+				}
+			);
 		});
 	});
 });

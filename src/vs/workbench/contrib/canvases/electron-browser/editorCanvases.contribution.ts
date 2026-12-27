@@ -21,7 +21,6 @@ import { EditorCanvasContextService } from './editorCanvasContextService.js';
 registerSingleton(ICanvasContextService, EditorCanvasContextService, InstantiationType.Delayed);
 
 class EditorCanvasActionsContribution extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.editorCanvasActions';
 
 	constructor(
@@ -31,11 +30,13 @@ class EditorCanvasActionsContribution extends Disposable implements IWorkbenchCo
 		@IMenuService menuService: IMenuService,
 		@ILogService logService: ILogService,
 		@INotificationService notificationService: INotificationService,
-		@IProgressService progressService: IProgressService,
+		@IProgressService progressService: IProgressService
 	) {
 		super();
 		this._register(registerEditorCanvasActions(canvasService, widgetService, logService, notificationService, progressService));
-		this._register(registerCanvasContextPicker(contextPickService, menuService, notificationService, ChatNewCanvasMenuId, isChatViewCanvasContextPickerWidget));
+		this._register(
+			registerCanvasContextPicker(contextPickService, menuService, notificationService, ChatNewCanvasMenuId, isChatViewCanvasContextPickerWidget)
+		);
 	}
 }
 

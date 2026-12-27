@@ -7,7 +7,13 @@ import { isUndefined } from '../../../../base/common/types.js';
 import { Event } from '../../../../base/common/event.js';
 import { localize, localize2 } from '../../../../nls.js';
 import { createDecorator } from '../../../../platform/instantiation/common/instantiation.js';
-import { IUserDataProfile, IUserDataProfileOptions, IUserDataProfileUpdateOptions, ProfileResourceType, ProfileResourceTypeFlags } from '../../../../platform/userDataProfile/common/userDataProfile.js';
+import {
+	IUserDataProfile,
+	IUserDataProfileOptions,
+	IUserDataProfileUpdateOptions,
+	ProfileResourceType,
+	ProfileResourceTypeFlags
+} from '../../../../platform/userDataProfile/common/userDataProfile.js';
 import { RawContextKey } from '../../../../platform/contextkey/common/contextkey.js';
 import { URI } from '../../../../base/common/uri.js';
 import { registerIcon } from '../../../../platform/theme/common/iconRegistry.js';
@@ -69,11 +75,14 @@ export interface IUserDataProfileTemplate {
 export function isUserDataProfileTemplate(thing: unknown): thing is IUserDataProfileTemplate {
 	const candidate = thing as IUserDataProfileTemplate | undefined;
 
-	return !!(candidate && typeof candidate === 'object'
-		&& (isUndefined(candidate.settings) || typeof candidate.settings === 'string')
-		&& (isUndefined(candidate.globalState) || typeof candidate.globalState === 'string')
-		&& (isUndefined(candidate.extensions) || typeof candidate.extensions === 'string')
-		&& (isUndefined(candidate.mcp) || typeof candidate.mcp === 'string'));
+	return !!(
+		candidate &&
+		typeof candidate === 'object' &&
+		(isUndefined(candidate.settings) || typeof candidate.settings === 'string') &&
+		(isUndefined(candidate.globalState) || typeof candidate.globalState === 'string') &&
+		(isUndefined(candidate.extensions) || typeof candidate.extensions === 'string') &&
+		(isUndefined(candidate.mcp) || typeof candidate.mcp === 'string')
+	);
 }
 
 export const PROFILE_URL_AUTHORITY = 'profile';
@@ -111,7 +120,11 @@ export interface IUserDataProfileImportExportService {
 	resolveProfileTemplate(uri: URI): Promise<IUserDataProfileTemplate | null>;
 	exportProfile(profile: IUserDataProfile, exportFlags?: ProfileResourceTypeFlags): Promise<void>;
 	createFromProfile(from: IUserDataProfile, options: IUserDataProfileCreateOptions, token: CancellationToken): Promise<IUserDataProfile | undefined>;
-	createProfileFromTemplate(profileTemplate: IUserDataProfileTemplate, options: IUserDataProfileCreateOptions, token: CancellationToken): Promise<IUserDataProfile | undefined>;
+	createProfileFromTemplate(
+		profileTemplate: IUserDataProfileTemplate,
+		options: IUserDataProfileCreateOptions,
+		token: CancellationToken
+	): Promise<IUserDataProfile | undefined>;
 	createTroubleshootProfile(): Promise<void>;
 }
 
@@ -154,6 +167,6 @@ export const defaultUserDataProfileIcon = registerIcon('defaultProfile-icon', Co
 export const PROFILES_TITLE = localize2('profiles', 'Profiles');
 export const PROFILES_CATEGORY = { ...PROFILES_TITLE };
 export const PROFILE_EXTENSION = 'code-profile';
-export const PROFILE_FILTER = [{ name: localize('profile', "Profile"), extensions: [PROFILE_EXTENSION] }];
+export const PROFILE_FILTER = [{ name: localize('profile', 'Profile'), extensions: [PROFILE_EXTENSION] }];
 export const CURRENT_PROFILE_CONTEXT = new RawContextKey<string>('currentProfile', '');
 export const HAS_PROFILES_CONTEXT = new RawContextKey<boolean>('hasProfiles', false);

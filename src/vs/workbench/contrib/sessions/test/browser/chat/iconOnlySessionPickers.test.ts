@@ -29,19 +29,15 @@ class TestContextMenuService extends mock<IContextMenuService>() {
 }
 
 suite('Sessions - IconOnlySessionPickers', () => {
-
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('pickers show labels by default and persist context menu choices across reloads', () => {
 		const storageService = store.add(new TestStorageService());
 		const contextMenuService = new TestContextMenuService();
-		const create = () => store.add(new IconOnlySessionPickers(
-			() => undefined,
-			storageService,
-			contextMenuService,
-			upcastPartial<ICommandService>({}),
-			new MockKeybindingService(),
-		));
+		const create = () =>
+			store.add(
+				new IconOnlySessionPickers(() => undefined, storageService, contextMenuService, upcastPartial<ICommandService>({}), new MockKeybindingService())
+			);
 		const pickers = create();
 		const anchor = new StandardMouseEvent(mainWindow, new MouseEvent('contextmenu'));
 		const toggle = (pickerId: string) => {
@@ -71,17 +67,17 @@ suite('Sessions - IconOnlySessionPickers', () => {
 			{ iconOnly: [FOCUS_NEW_SESSION_ENVIRONMENT_PICKER_COMMAND_ID, 'harness'], menu: 'reloaded' },
 			{ iconOnly: ['harness'], menu: 'Collapse to Icon ✓' },
 			{ iconOnly: [], menu: 'Collapse to Icon ✓' },
-			{ iconOnly: [], menu: 'reloaded' },
+			{ iconOnly: [], menu: 'reloaded' }
 		]);
 	});
 
 	test('the options disclosure can be hidden and restored across reloads without a picker target', async () => {
 		const storageService = store.add(new TestStorageService());
 		const contextMenuService = new TestContextMenuService();
-		const create = () => store.add(new IconOnlySessionPickers(
-			() => undefined, storageService, contextMenuService,
-			upcastPartial<ICommandService>({}), new MockKeybindingService(),
-		));
+		const create = () =>
+			store.add(
+				new IconOnlySessionPickers(() => undefined, storageService, contextMenuService, upcastPartial<ICommandService>({}), new MockKeybindingService())
+			);
 		const pickers = create();
 		const anchor = new StandardMouseEvent(mainWindow, new MouseEvent('contextmenu'));
 		const states: boolean[] = [pickers.showOptionsToggle.get()];
@@ -91,10 +87,13 @@ suite('Sessions - IconOnlySessionPickers', () => {
 			await action.run();
 			states.push(pickers.showOptionsToggle.get(), create().showOptionsToggle.get());
 		}
-		assert.deepStrictEqual({ states, menu: contextMenuService.actions.map(action => action.label), compact: [...pickers.iconOnlyPickerIds.get()] }, {
-			states: [true, false, false, true, true],
-			menu: ['Show Session Options Toggle'],
-			compact: [],
-		});
+		assert.deepStrictEqual(
+			{ states, menu: contextMenuService.actions.map(action => action.label), compact: [...pickers.iconOnlyPickerIds.get()] },
+			{
+				states: [true, false, false, true, true],
+				menu: ['Show Session Options Toggle'],
+				compact: []
+			}
+		);
 	});
 });

@@ -27,7 +27,12 @@ import { ISendRequestOptions } from '../../../../../workbench/contrib/sessions/c
 import { INewSessionComposerService, NewSessionComposerService } from '../../../../../workbench/contrib/sessions/browser/newSessionComposerService.js';
 import { FIRST_TIME_WINDOW_OPEN_DURATION_LIMIT_MS } from '../../browser/sessionsWindowOpenTelemetry.js';
 import { SessionsWorkspaceSelectionTelemetry } from '../../browser/sessionsWorkspaceSelectionTelemetry.js';
-import { ITestSessionsService, ITestSessionWithChat, stubFocusedSessionHostFromSessionsService, withCreatedStatus } from '../../../../../workbench/contrib/sessions/test/browser/sessionHostTestUtils.js';
+import {
+	ITestSessionsService,
+	ITestSessionWithChat,
+	stubFocusedSessionHostFromSessionsService,
+	withCreatedStatus
+} from '../../../../../workbench/contrib/sessions/test/browser/sessionHostTestUtils.js';
 
 suite('SessionsWorkspaceSelectionTelemetry', () => {
 	const disposables = ensureNoDisposablesAreLeakedInTestSuite();
@@ -42,48 +47,75 @@ suite('SessionsWorkspaceSelectionTelemetry', () => {
 		const activeSession = observableValue<ITestSessionWithChat | undefined>('activeSession', undefined);
 		const events: { name: string; data?: ITelemetryData }[] = [];
 		let selection: IWorkspaceSelectionSnapshot | undefined;
-		disposables.add(composerService.registerComposer({
-			get workspaceSelection() { return selection; },
-			onDidChangeWorkspaceSelection: selectionChanged.event,
-			animatePrompt: async () => false,
-			showPromptOptions: () => false,
-		}));
+		disposables.add(
+			composerService.registerComposer({
+				get workspaceSelection() {
+					return selection;
+				},
+				onDidChangeWorkspaceSelection: selectionChanged.event,
+				animatePrompt: async () => false,
+				showPromptOptions: () => false
+			})
+		);
 		instantiationService.stub(INewSessionComposerService, composerService);
 		instantiationService.stub(ISessionsService, upcastPartial<ITestSessionsService>({ activeSession }));
 		stubFocusedSessionHostFromSessionsService(instantiationService);
 		instantiationService.stub(ISessionsManagementService, upcastPartial<ISessionsManagementService>({ onDidSendRequest: requestSent.event }));
 		instantiationService.stub(IUriIdentityService, upcastPartial<IUriIdentityService>({ extUri }));
-		instantiationService.stub(ITelemetryService, upcastPartial<ITelemetryService>({ publicLog2: (name, data) => { events.push({ name, data }); } }));
+		instantiationService.stub(
+			ITelemetryService,
+			upcastPartial<ITelemetryService>({
+				publicLog2: (name, data) => {
+					events.push({ name, data });
+				}
+			})
+		);
 		instantiationService.stub(ILifecycleService, lifecycleService);
-		disposables.add(instantiationService.createInstance(SessionsWorkspaceSelectionTelemetry, AgentsWindowOpenSource.KeyboardShortcut, {
-			workspaceArgumentKind: 'local', workspaceArgumentIsDefault: true, hasSessionArgument: false,
-		}));
+		disposables.add(
+			instantiationService.createInstance(SessionsWorkspaceSelectionTelemetry, AgentsWindowOpenSource.KeyboardShortcut, {
+				workspaceArgumentKind: 'local',
+				workspaceArgumentIsDefault: true,
+				hasSessionArgument: false
+			})
+		);
 		return {
-			composerService, lifecycleService, events,
+			composerService,
+			lifecycleService,
+			events,
 			setSelection(folderUri: URI | undefined, origin = WorkspaceSelectionOrigin.WindowContext) {
 				selection = {
-					folderUri, origin, state: folderUri ? 'selected' : 'noWorkspace',
-					historyState: 'loaded', sessionFallbackState: 'idle', registeredProviderCount: 1,
+					folderUri,
+					origin,
+					state: folderUri ? 'selected' : 'noWorkspace',
+					historyState: 'loaded',
+					sessionFallbackState: 'idle',
+					registeredProviderCount: 1
 				};
 				selectionChanged.fire();
 			},
 			setReady(folderUri: URI) {
-				activeSession.set(upcastPartial<ITestSessionWithChat>({
-					...withCreatedStatus(observableValue('created', false)),
-					loading: observableValue('loading', false),
-					workspace: observableValue<ISessionWorkspace>('workspace', {
-						uri: folderUri, label: 'workspace', icon: Codicon.folder,
-						folders: [{ root: folderUri, workingDirectory: folderUri, name: 'workspace', description: undefined }],
-						requiresWorkspaceTrust: true, isVirtualWorkspace: false,
+				activeSession.set(
+					upcastPartial<ITestSessionWithChat>({
+						...withCreatedStatus(observableValue('created', false)),
+						loading: observableValue('loading', false),
+						workspace: observableValue<ISessionWorkspace>('workspace', {
+							uri: folderUri,
+							label: 'workspace',
+							icon: Codicon.folder,
+							folders: [{ root: folderUri, workingDirectory: folderUri, name: 'workspace', description: undefined }],
+							requiresWorkspaceTrust: true,
+							isVirtualWorkspace: false
+						})
 					}),
-				}), undefined);
+					undefined
+				);
 			},
 			startRequest(options: ISendRequestOptions) {
 				composerService.notifyWillSendRequest(options, selection);
 			},
 			succeedRequest(options: ISendRequestOptions) {
 				requestSent.fire(upcastPartial<ISendRequestSentEvent>({ options, isNewSession: true }));
-			},
+			}
 		};
 	}
 
@@ -99,25 +131,27 @@ suite('SessionsWorkspaceSelectionTelemetry', () => {
 			harness.startRequest(options);
 			harness.succeedRequest(options);
 			harness.lifecycleService.fireShutdown(ShutdownReason.CLOSE);
-			assert.deepStrictEqual(harness.events, [{
-				name: 'agents/workspaceSelectionOutcome',
-				data: {
-					source: 'keyboardShortcut',
-					workspaceArgumentKind: 'local',
-					workspaceArgumentRemoteKind: 'none',
-					workspaceArgumentIsDefault: true,
-					observationReason: 'firstRequest',
-					observationDurationMs: 400,
-					firstRequestSent: true,
-					defaultAvailable: true,
-					defaultOrigin: 'windowContext',
-					timeToDefaultMs: 100,
-					timeToUsableDefaultMs: 300,
-					userSelectedWorkspace: false,
-					defaultRetainedAtFirstRequest: true,
-					workspaceSelectedAtFirstRequest: true,
-				},
-			}]);
+			assert.deepStrictEqual(harness.events, [
+				{
+					name: 'agents/workspaceSelectionOutcome',
+					data: {
+						source: 'keyboardShortcut',
+						workspaceArgumentKind: 'local',
+						workspaceArgumentRemoteKind: 'none',
+						workspaceArgumentIsDefault: true,
+						observationReason: 'firstRequest',
+						observationDurationMs: 400,
+						firstRequestSent: true,
+						defaultAvailable: true,
+						defaultOrigin: 'windowContext',
+						timeToDefaultMs: 100,
+						timeToUsableDefaultMs: 300,
+						userSelectedWorkspace: false,
+						defaultRetainedAtFirstRequest: true,
+						workspaceSelectedAtFirstRequest: true
+					}
+				}
+			]);
 		});
 	});
 
@@ -126,15 +160,23 @@ suite('SessionsWorkspaceSelectionTelemetry', () => {
 			const harness = createHarness();
 			harness.setSelection(folder);
 			harness.composerService.notifyUserWorkspaceSelection();
-			harness.setSelection(choice === 'different' ? URI.file('/private/user-choice') : choice === 'same' ? folder : undefined, WorkspaceSelectionOrigin.User);
+			harness.setSelection(
+				choice === 'different' ? URI.file('/private/user-choice') : choice === 'same' ? folder : undefined,
+				WorkspaceSelectionOrigin.User
+			);
 			const options = { query: 'test' };
 			harness.startRequest(options);
 			harness.succeedRequest(options);
 			const data = harness.events[0].data;
-			assert.deepStrictEqual({
-				defaultOrigin: data?.defaultOrigin, acted: data?.userSelectedWorkspace,
-				retained: data?.defaultRetainedAtFirstRequest, selected: data?.workspaceSelectedAtFirstRequest,
-			}, { defaultOrigin: 'windowContext', acted: true, retained: choice === 'same', selected: choice !== 'noWorkspace' });
+			assert.deepStrictEqual(
+				{
+					defaultOrigin: data?.defaultOrigin,
+					acted: data?.userSelectedWorkspace,
+					retained: data?.defaultRetainedAtFirstRequest,
+					selected: data?.workspaceSelectedAtFirstRequest
+				},
+				{ defaultOrigin: 'windowContext', acted: true, retained: choice === 'same', selected: choice !== 'noWorkspace' }
+			);
 		});
 	}
 
@@ -150,11 +192,14 @@ suite('SessionsWorkspaceSelectionTelemetry', () => {
 		harness.setSelection(undefined);
 		harness.succeedRequest(second);
 		harness.succeedRequest(first);
-		assert.deepStrictEqual({
-			count: harness.events.length,
-			selected: harness.events[0].data?.workspaceSelectedAtFirstRequest,
-			retained: harness.events[0].data?.defaultRetainedAtFirstRequest,
-		}, { count: 1, selected: true, retained: false });
+		assert.deepStrictEqual(
+			{
+				count: harness.events.length,
+				selected: harness.events[0].data?.workspaceSelectedAtFirstRequest,
+				retained: harness.events[0].data?.defaultRetainedAtFirstRequest
+			},
+			{ count: 1, selected: true, retained: false }
+		);
 	});
 
 	test('allows automatic priority upgrades before the user chooses', () => {
@@ -164,9 +209,13 @@ suite('SessionsWorkspaceSelectionTelemetry', () => {
 		const options = { query: 'test' };
 		harness.startRequest(options);
 		harness.succeedRequest(options);
-		assert.deepStrictEqual({
-			origin: harness.events[0].data?.defaultOrigin, retained: harness.events[0].data?.defaultRetainedAtFirstRequest,
-		}, { origin: 'windowContext', retained: true });
+		assert.deepStrictEqual(
+			{
+				origin: harness.events[0].data?.defaultOrigin,
+				retained: harness.events[0].data?.defaultRetainedAtFirstRequest
+			},
+			{ origin: 'windowContext', retained: true }
+		);
 	});
 
 	for (const end of ['timer', 'close', 'quit', 'reload'] as const) {
@@ -178,14 +227,19 @@ suite('SessionsWorkspaceSelectionTelemetry', () => {
 				if (end === 'timer') {
 					await timeout(FIRST_TIME_WINDOW_OPEN_DURATION_LIMIT_MS);
 				} else {
-					harness.lifecycleService.fireShutdown(end === 'quit' ? ShutdownReason.QUIT : end === 'reload' ? ShutdownReason.RELOAD : ShutdownReason.CLOSE);
+					harness.lifecycleService.fireShutdown(
+						end === 'quit' ? ShutdownReason.QUIT : end === 'reload' ? ShutdownReason.RELOAD : ShutdownReason.CLOSE
+					);
 				}
-				assert.deepStrictEqual({
-					reason: harness.events[0].data?.observationReason,
-					sent: harness.events[0].data?.firstRequestSent,
-					retained: harness.events[0].data?.defaultRetainedAtFirstRequest,
-					usable: harness.events[0].data?.timeToUsableDefaultMs,
-				}, { reason: end, sent: false, retained: undefined, usable: undefined });
+				assert.deepStrictEqual(
+					{
+						reason: harness.events[0].data?.observationReason,
+						sent: harness.events[0].data?.firstRequestSent,
+						retained: harness.events[0].data?.defaultRetainedAtFirstRequest,
+						usable: harness.events[0].data?.timeToUsableDefaultMs
+					},
+					{ reason: end, sent: false, retained: undefined, usable: undefined }
+				);
 			});
 		});
 	}
@@ -197,23 +251,29 @@ suite('SessionsWorkspaceSelectionTelemetry', () => {
 		const options = { query: 'test' };
 		harness.startRequest(options);
 		harness.succeedRequest(options);
-		assert.deepStrictEqual({
-			defaultAvailable: harness.events[0].data?.defaultAvailable,
-			selected: harness.events[0].data?.workspaceSelectedAtFirstRequest,
-			retained: harness.events[0].data?.defaultRetainedAtFirstRequest,
-		}, { defaultAvailable: false, selected: true, retained: undefined });
+		assert.deepStrictEqual(
+			{
+				defaultAvailable: harness.events[0].data?.defaultAvailable,
+				selected: harness.events[0].data?.workspaceSelectedAtFirstRequest,
+				retained: harness.events[0].data?.defaultRetainedAtFirstRequest
+			},
+			{ defaultAvailable: false, selected: true, retained: undefined }
+		);
 	});
 
 	test('records conversion without inferring acceptance for an uncorrelated send', () => {
 		const harness = createHarness();
 		harness.setSelection(folder);
 		harness.succeedRequest({ query: 'request outside the composer' });
-		assert.deepStrictEqual({
-			sent: harness.events[0].data?.firstRequestSent,
-			available: harness.events[0].data?.defaultAvailable,
-			retained: harness.events[0].data?.defaultRetainedAtFirstRequest,
-			selected: harness.events[0].data?.workspaceSelectedAtFirstRequest,
-		}, { sent: true, available: true, retained: undefined, selected: undefined });
+		assert.deepStrictEqual(
+			{
+				sent: harness.events[0].data?.firstRequestSent,
+				available: harness.events[0].data?.defaultAvailable,
+				retained: harness.events[0].data?.defaultRetainedAtFirstRequest,
+				selected: harness.events[0].data?.workspaceSelectedAtFirstRequest
+			},
+			{ sent: true, available: true, retained: undefined, selected: undefined }
+		);
 	});
 
 	test('records a bounded no-default observation and stops listening after emission', async () => {
@@ -224,12 +284,16 @@ suite('SessionsWorkspaceSelectionTelemetry', () => {
 			const options = { query: 'outside the observation interval' };
 			harness.startRequest(options);
 			harness.succeedRequest(options);
-			assert.deepStrictEqual({
-				count: harness.events.length, reason: harness.events[0].data?.observationReason,
-				duration: harness.events[0].data?.observationDurationMs,
-				available: harness.events[0].data?.defaultAvailable,
-				selected: harness.events[0].data?.workspaceSelectedAtFirstRequest,
-			}, { count: 1, reason: 'timer', duration: FIRST_TIME_WINDOW_OPEN_DURATION_LIMIT_MS, available: false, selected: undefined });
+			assert.deepStrictEqual(
+				{
+					count: harness.events.length,
+					reason: harness.events[0].data?.observationReason,
+					duration: harness.events[0].data?.observationDurationMs,
+					available: harness.events[0].data?.defaultAvailable,
+					selected: harness.events[0].data?.workspaceSelectedAtFirstRequest
+				},
+				{ count: 1, reason: 'timer', duration: FIRST_TIME_WINDOW_OPEN_DURATION_LIMIT_MS, available: false, selected: undefined }
+			);
 		});
 	});
 });

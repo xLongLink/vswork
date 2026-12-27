@@ -19,7 +19,7 @@ export const AttachmentSourceUriMetadataKey = 'vscode.agentHost.attachmentSource
 
 export function toAttachmentSourceUriMeta(sourceUri: URI): Record<string, string> {
 	return {
-		[AttachmentSourceUriMetadataKey]: sourceUri.toString(),
+		[AttachmentSourceUriMetadataKey]: sourceUri.toString()
 	};
 }
 

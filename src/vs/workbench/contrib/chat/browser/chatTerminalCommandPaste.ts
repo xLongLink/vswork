@@ -51,30 +51,30 @@ function isTerminalCommandPasteWarningSuppressed(storageService: IStorageService
 }
 
 /** Prompts for terminal command paste confirmation and persists the global suppression choice. */
-async function shouldPasteTerminalCommand(
-	dialogService: IDialogService,
-	storageService: IStorageService,
-	prefix: string,
-): Promise<'paste' | 'cancel'> {
+async function shouldPasteTerminalCommand(dialogService: IDialogService, storageService: IStorageService, prefix: string): Promise<'paste' | 'cancel'> {
 	if (isTerminalCommandPasteWarningSuppressed(storageService)) {
 		return 'paste';
 	}
 
 	const { result } = await dialogService.prompt<'paste' | 'pasteAndDontAskAgain'>({
 		type: 'warning',
-		message: localize('terminalCommandPasteWarning', "The pasted text starts with \"{0}\", which will run the message as a terminal command when sent. Paste anyway?", prefix),
+		message: localize(
+			'terminalCommandPasteWarning',
+			'The pasted text starts with "{0}", which will run the message as a terminal command when sent. Paste anyway?',
+			prefix
+		),
 		buttons: [
 			{
-				label: localize('paste', "Paste"),
-				run: () => 'paste',
+				label: localize('paste', 'Paste'),
+				run: () => 'paste'
 			},
 			{
 				label: localize('pasteAndDontAskAgain', "Paste and Don't Ask Again"),
-				run: () => 'pasteAndDontAskAgain',
-			},
+				run: () => 'pasteAndDontAskAgain'
+			}
 		],
 		custom: true,
-		cancelButton: true,
+		cancelButton: true
 	});
 
 	if (result === 'pasteAndDontAskAgain') {
@@ -104,7 +104,7 @@ export function handleTerminalCommandPaste(
 	editor: ICodeEditor,
 	prefix: string | undefined,
 	dialogService: IDialogService,
-	storageService: IStorageService,
+	storageService: IStorageService
 ): void {
 	if (e.defaultPrevented || !prefix) {
 		return;
@@ -122,7 +122,7 @@ export function handleTerminalCommandPaste(
 		pastedText,
 		currentValue: model.getValue(),
 		selectionStartOffset: model.getOffsetAt(selection.getStartPosition()),
-		selectionEndOffset: model.getOffsetAt(selection.getEndPosition()),
+		selectionEndOffset: model.getOffsetAt(selection.getEndPosition())
 	};
 	if (!isTerminalCommandPaste(paste) || isTerminalCommandPasteWarningSuppressed(storageService)) {
 		return;

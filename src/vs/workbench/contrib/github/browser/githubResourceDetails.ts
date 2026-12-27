@@ -22,7 +22,15 @@ import { getChatReferencePillPresentation, type ChatReferenceKind } from '../../
 import { computeIssueIcon } from '../../../common/chatIssue.js';
 import { computePullRequestIcon } from '../../../common/chatPullRequest.js';
 import { IWorkbenchGitHubService } from '../../../services/github/common/githubService.js';
-import { createIssueResourceHover, createPullRequestResourceHover, getPullRequestResourceStatus, type GitHubChecksStatus, type IGitHubIssueHoverModel, type IGitHubPullRequestHoverModel, type IGitHubResourceHover } from './githubResourceHover.js';
+import {
+	createIssueResourceHover,
+	createPullRequestResourceHover,
+	getPullRequestResourceStatus,
+	type GitHubChecksStatus,
+	type IGitHubIssueHoverModel,
+	type IGitHubPullRequestHoverModel,
+	type IGitHubResourceHover
+} from './githubResourceHover.js';
 
 type GitHubReferenceKind = ChatReferenceKind;
 
@@ -39,8 +47,7 @@ export interface IPullRequestHoverDetails {
 }
 
 export type LazyGitHubResourceState<T> =
-	| { readonly status: 'idle' | 'loading' | 'failed' }
-	| { readonly status: 'resolved'; readonly value: T; readonly stale?: boolean };
+	{ readonly status: 'idle' | 'loading' | 'failed' } | { readonly status: 'resolved'; readonly value: T; readonly stale?: boolean };
 
 interface IGitHubResourceRequest extends IDisposable {
 	readonly cancellationToken: CancellationToken;
@@ -63,7 +70,6 @@ const ISSUE_MAX_AGE = 60_000;
 const PULL_REQUEST_MAX_AGE = 30_000;
 
 export class GitHubResourceDetailsResolver extends Disposable {
-
 	private readonly _disposeToken = cancelOnDispose(this._store);
 	private readonly _prefetchLimiter = this._register(new Limiter<void>(3));
 	private readonly _issues = new Map<string, ILazyGitHubResourceEntry<IGitHubIssueHoverModel>>();
@@ -75,20 +81,22 @@ export class GitHubResourceDetailsResolver extends Disposable {
 
 	constructor(
 		@IWorkbenchGitHubService private readonly _gitHubService: IWorkbenchGitHubService,
-		@ILogService private readonly _logService: ILogService,
+		@ILogService private readonly _logService: ILogService
 	) {
 		super();
-		this._register(this._gitHubService.onDidChangeDefaultClient(() => {
-			this._hovers = new WeakMap();
-			this._details = new WeakMap();
-			const entries = [...this._issues.values(), ...this._pullRequests.values()];
-			this._issues.clear();
-			this._pullRequests.clear();
-			for (const entry of entries) {
-				entry.request?.dispose();
-				entry.state.set({ status: 'idle' }, undefined);
-			}
-		}));
+		this._register(
+			this._gitHubService.onDidChangeDefaultClient(() => {
+				this._hovers = new WeakMap();
+				this._details = new WeakMap();
+				const entries = [...this._issues.values(), ...this._pullRequests.values()];
+				this._issues.clear();
+				this._pullRequests.clear();
+				for (const entry of entries) {
+					entry.request?.dispose();
+					entry.state.set({ status: 'idle' }, undefined);
+				}
+			})
+		);
 	}
 
 	createHover(identity: object, options: Omit<IGitHubResourceDetailsHoverOptions, 'resolver'>): IGitHubResourceDetailsHover {
@@ -107,25 +115,34 @@ export class GitHubResourceDetailsResolver extends Disposable {
 		}
 		let details = this._details.get(identity);
 		if (!details) {
-			const hover = options.enrich === false ? undefined : this.createHover(identity, {
-				kind: options.kind,
-				target,
-				resource: options.resource,
-				onDidClickRepository: () => options.onDidClickRepository(URI.parse(`https://github.com/${target.owner}/${target.repo}`)),
-				onDidClickReference: options.onDidClickReference,
-				onDidClickBaseBranch: options.onDidClickBranch,
-				onDidClickHeadBranch: options.onDidClickBranch,
-			});
-			const presentation = options.kind === 'issue'
-				? derived(this, reader => getGitHubResourceDetailsPresentation('issue', target, this.getIssueState(target).read(reader), options.fallbackLabel))
-				: derived(this, reader => getGitHubResourceDetailsPresentation('pullRequest', target, this.getPullRequestState(target).read(reader), options.fallbackLabel));
-			const hoverPresentation = options.kind === 'issue'
-				? derived(this, reader => this.getIssueState(target).read(reader).status === 'failed' ? undefined : hover)
-				: derived(this, reader => this.getPullRequestState(target).read(reader).status === 'failed' ? undefined : hover);
+			const hover =
+				options.enrich === false
+					? undefined
+					: this.createHover(identity, {
+							kind: options.kind,
+							target,
+							resource: options.resource,
+							onDidClickRepository: () => options.onDidClickRepository(URI.parse(`https://github.com/${target.owner}/${target.repo}`)),
+							onDidClickReference: options.onDidClickReference,
+							onDidClickBaseBranch: options.onDidClickBranch,
+							onDidClickHeadBranch: options.onDidClickBranch
+						});
+			const presentation =
+				options.kind === 'issue'
+					? derived(this, reader =>
+							getGitHubResourceDetailsPresentation('issue', target, this.getIssueState(target).read(reader), options.fallbackLabel)
+						)
+					: derived(this, reader =>
+							getGitHubResourceDetailsPresentation('pullRequest', target, this.getPullRequestState(target).read(reader), options.fallbackLabel)
+						);
+			const hoverPresentation =
+				options.kind === 'issue'
+					? derived(this, reader => (this.getIssueState(target).read(reader).status === 'failed' ? undefined : hover))
+					: derived(this, reader => (this.getPullRequestState(target).read(reader).status === 'failed' ? undefined : hover));
 			details = {
 				presentation,
 				hover: hoverPresentation,
-				prefetch: hover?.prefetch,
+				prefetch: hover?.prefetch
 			};
 			this._details.set(identity, details);
 		}
@@ -174,7 +191,10 @@ export class GitHubResourceDetailsResolver extends Disposable {
 		this._retainedTargets = targets;
 		this._hovers = hovers;
 		this._details = details;
-		for (const [cache, keys] of [[this._issues, issues], [this._pullRequests, pullRequests]] as const) {
+		for (const [cache, keys] of [
+			[this._issues, issues],
+			[this._pullRequests, pullRequests]
+		] as const) {
 			for (const key of cache.keys()) {
 				if (!keys.has(key)) {
 					cache.get(key)?.request?.dispose();
@@ -207,11 +227,26 @@ export class GitHubResourceDetailsResolver extends Disposable {
 	}
 
 	resolvePullRequest(target: IGitHubReferenceTarget): Promise<IPullRequestHoverDetails | undefined> {
-		return this._resolve(this._pullRequests, target, true, PULL_REQUEST_MAX_AGE, request => this._resolvePullRequest(target, true, request), 'pull request');
+		return this._resolve(
+			this._pullRequests,
+			target,
+			true,
+			PULL_REQUEST_MAX_AGE,
+			request => this._resolvePullRequest(target, true, request),
+			'pull request'
+		);
 	}
 
 	prefetchPullRequest(target: IGitHubReferenceTarget): Promise<IPullRequestHoverDetails | undefined> {
-		return this._resolve(this._pullRequests, target, false, PREFETCH_MAX_AGE, request => this._resolvePullRequest(target, false, request), 'pull request', true);
+		return this._resolve(
+			this._pullRequests,
+			target,
+			false,
+			PREFETCH_MAX_AGE,
+			request => this._resolvePullRequest(target, false, request),
+			'pull request',
+			true
+		);
 	}
 
 	private _getEntry<T>(cache: Map<string, ILazyGitHubResourceEntry<T>>, target: IGitHubReferenceTarget): ILazyGitHubResourceEntry<T> {
@@ -226,10 +261,24 @@ export class GitHubResourceDetailsResolver extends Disposable {
 
 	private _isFresh<T>(entry: ILazyGitHubResourceEntry<T>, requireComplete: boolean, maxAge: number): boolean {
 		const state = entry.state.get();
-		return state.status === 'resolved' && !state.stale && (!requireComplete || entry.complete) && entry.resolvedAt !== undefined && Date.now() - entry.resolvedAt < maxAge;
+		return (
+			state.status === 'resolved' &&
+			!state.stale &&
+			(!requireComplete || entry.complete) &&
+			entry.resolvedAt !== undefined &&
+			Date.now() - entry.resolvedAt < maxAge
+		);
 	}
 
-	private _resolve<T>(cache: Map<string, ILazyGitHubResourceEntry<T>>, target: IGitHubReferenceTarget, requireComplete: boolean, maxAge: number, resolve: (request: IGitHubResourceRequest) => Promise<T | undefined>, kind: string, prefetch = false): Promise<T | undefined> {
+	private _resolve<T>(
+		cache: Map<string, ILazyGitHubResourceEntry<T>>,
+		target: IGitHubReferenceTarget,
+		requireComplete: boolean,
+		maxAge: number,
+		resolve: (request: IGitHubResourceRequest) => Promise<T | undefined>,
+		kind: string,
+		prefetch = false
+	): Promise<T | undefined> {
 		const key = githubTargetKey(target);
 		const entry = this._getEntry(cache, target);
 		const state = entry.state.get();
@@ -245,7 +294,7 @@ export class GitHubResourceDetailsResolver extends Disposable {
 				entry.promote?.(resolve, requireComplete);
 			}
 			return requireComplete
-				? entry.promise.then(result => result && cache.get(key) === entry ? this._resolve(cache, target, true, maxAge, resolve, kind) : undefined)
+				? entry.promise.then(result => (result && cache.get(key) === entry ? this._resolve(cache, target, true, maxAge, resolve, kind) : undefined))
 				: entry.promise;
 		}
 		if (!entry.promise) {
@@ -256,11 +305,13 @@ export class GitHubResourceDetailsResolver extends Disposable {
 			const controller = lifetime.add(new CancellationTokenSource());
 			const cancellationToken = CancellationToken.any([this._disposeToken, controller.token], lifetime);
 			const request: IGitHubResourceRequest = {
-				cancellationToken, interactive: !prefetch, complete: requireComplete,
+				cancellationToken,
+				interactive: !prefetch,
+				complete: requireComplete,
 				dispose: () => {
 					controller.cancel();
 					lifetime.dispose();
-				},
+				}
 			};
 			entry.request = request;
 			const result = new DeferredPromise<T | undefined>();
@@ -278,7 +329,11 @@ export class GitHubResourceDetailsResolver extends Disposable {
 				};
 				return result.settleWith(run());
 			};
-			entry.promote = prefetch ? (resolveTask, fullyResolve) => { void execute(resolveTask, fullyResolve); } : undefined;
+			entry.promote = prefetch
+				? (resolveTask, fullyResolve) => {
+						void execute(resolveTask, fullyResolve);
+					}
+				: undefined;
 			const refresh = async () => {
 				if (!prefetch) {
 					void execute();
@@ -288,34 +343,42 @@ export class GitHubResourceDetailsResolver extends Disposable {
 				void this._prefetchLimiter.queue(() => execute()).catch(error => result.error(error));
 				return await raceCancellationError(result.p, cancellationToken);
 			};
-			entry.promise = refresh().then(result => {
-				if (cancellationToken.isCancellationRequested || cache.get(key) !== entry) {
-					return undefined;
-				}
-				if (cache.get(key) === entry) {
-					entry.state.set(result ? { status: 'resolved', value: result } : state.status === 'resolved' ? { ...state, stale: true } : { status: 'failed' }, undefined);
-				}
-				if (result) {
-					entry.complete = request.complete;
-					entry.resolvedAt = Date.now();
-				}
-				return result;
-			}, error => {
-				if (cache.get(key) === entry) {
-					entry.state.set(state.status === 'resolved' ? { ...state, stale: true } : { status: 'failed' }, undefined);
-				}
-				if (!cancellationToken.isCancellationRequested) {
-					this._logService.warn(`[GitHubResourceDetailsResolver] Failed to resolve GitHub ${kind}`, error);
-				}
-				return undefined;
-			}).finally(() => {
-				lifetime.dispose();
-				if (entry.request === request) {
-					entry.promise = undefined;
-					entry.promote = undefined;
-					entry.request = undefined;
-				}
-			});
+			entry.promise = refresh()
+				.then(
+					result => {
+						if (cancellationToken.isCancellationRequested || cache.get(key) !== entry) {
+							return undefined;
+						}
+						if (cache.get(key) === entry) {
+							entry.state.set(
+								result ? { status: 'resolved', value: result } : state.status === 'resolved' ? { ...state, stale: true } : { status: 'failed' },
+								undefined
+							);
+						}
+						if (result) {
+							entry.complete = request.complete;
+							entry.resolvedAt = Date.now();
+						}
+						return result;
+					},
+					error => {
+						if (cache.get(key) === entry) {
+							entry.state.set(state.status === 'resolved' ? { ...state, stale: true } : { status: 'failed' }, undefined);
+						}
+						if (!cancellationToken.isCancellationRequested) {
+							this._logService.warn(`[GitHubResourceDetailsResolver] Failed to resolve GitHub ${kind}`, error);
+						}
+						return undefined;
+					}
+				)
+				.finally(() => {
+					lifetime.dispose();
+					if (entry.request === request) {
+						entry.promise = undefined;
+						entry.promote = undefined;
+						entry.request = undefined;
+					}
+				});
 		}
 		return entry.promise;
 	}
@@ -350,7 +413,11 @@ export class GitHubResourceDetailsResolver extends Disposable {
 		}
 	}
 
-	private async _resolvePullRequest(target: IGitHubReferenceTarget, includeChecks: boolean, request: IGitHubResourceRequest): Promise<IPullRequestHoverDetails | undefined> {
+	private async _resolvePullRequest(
+		target: IGitHubReferenceTarget,
+		includeChecks: boolean,
+		request: IGitHubResourceRequest
+	): Promise<IPullRequestHoverDetails | undefined> {
 		const { cancellationToken } = request;
 		let clientReference: Awaited<ReturnType<IWorkbenchGitHubService['acquireDefaultAccountClient']>> | undefined;
 		try {
@@ -363,7 +430,7 @@ export class GitHubResourceDetailsResolver extends Disposable {
 			const ref: PullRequestRef = { ...credential.account, ...target };
 			const subscription = client.pullRequests.subscribePullRequest(ref, {
 				priority: request.interactive ? 'interactive' : 'background',
-				core: true,
+				core: true
 			});
 			try {
 				request.promote = () => subscription.update({ priority: 'interactive', core: true });
@@ -386,11 +453,13 @@ export class GitHubResourceDetailsResolver extends Disposable {
 					throw new Error(snapshot.core.error?.message ?? 'GitHub pull request details are unavailable.');
 				}
 				checksUnavailable ||= includeChecks && snapshot.checks.status !== 'ready';
-				return snapshot.core.value ? {
-					pullRequest: toPullRequestHoverModel(snapshot.core.value),
-					checksStatus: checksUnavailable ? undefined : getChecksStatus(snapshot),
-					...(checksUnavailable ? { checksUnavailable: true } : {}),
-				} : undefined;
+				return snapshot.core.value
+					? {
+							pullRequest: toPullRequestHoverModel(snapshot.core.value),
+							checksStatus: checksUnavailable ? undefined : getChecksStatus(snapshot),
+							...(checksUnavailable ? { checksUnavailable: true } : {})
+						}
+					: undefined;
 			} finally {
 				request.promote = undefined;
 				subscription.dispose();
@@ -452,7 +521,7 @@ export function createGitHubResourceDetailsHover(options: IGitHubResourceDetails
 				} else {
 					await options.resolver.resolvePullRequest(options.target);
 				}
-			},
+			}
 		}),
 		prefetch: () => {
 			if (options.kind === 'issue') {
@@ -460,20 +529,40 @@ export function createGitHubResourceDetailsHover(options: IGitHubResourceDetails
 			} else {
 				void options.resolver.prefetchPullRequest(options.target);
 			}
-		},
+		}
 	};
 }
 
 type GitHubResourcePresentation = ReturnType<typeof getChatReferencePillPresentation>['entry'] & { readonly icon?: ThemeIcon };
 
-export function getGitHubResourcePresentation(resource: URI, kind: GitHubReferenceKind, title?: string, fallbackLabel?: string): GitHubResourcePresentation | undefined {
+export function getGitHubResourcePresentation(
+	resource: URI,
+	kind: GitHubReferenceKind,
+	title?: string,
+	fallbackLabel?: string
+): GitHubResourcePresentation | undefined {
 	const target = parseGitHubReferenceTarget(resource, kind);
 	return target ? getChatReferencePillPresentation(kind, `#${target.number}`, title, fallbackLabel).entry : undefined;
 }
 
-export function getGitHubResourceDetailsPresentation(kind: 'issue', target: IGitHubReferenceTarget, state: LazyGitHubResourceState<IGitHubIssueHoverModel>, fallbackLabel: string): GitHubResourcePresentation;
-export function getGitHubResourceDetailsPresentation(kind: 'pullRequest', target: IGitHubReferenceTarget, state: LazyGitHubResourceState<IPullRequestHoverDetails>, fallbackLabel: string): GitHubResourcePresentation;
-export function getGitHubResourceDetailsPresentation(kind: GitHubReferenceKind, target: IGitHubReferenceTarget, state: LazyGitHubResourceState<IGitHubIssueHoverModel | IPullRequestHoverDetails>, fallbackLabel: string): GitHubResourcePresentation {
+export function getGitHubResourceDetailsPresentation(
+	kind: 'issue',
+	target: IGitHubReferenceTarget,
+	state: LazyGitHubResourceState<IGitHubIssueHoverModel>,
+	fallbackLabel: string
+): GitHubResourcePresentation;
+export function getGitHubResourceDetailsPresentation(
+	kind: 'pullRequest',
+	target: IGitHubReferenceTarget,
+	state: LazyGitHubResourceState<IPullRequestHoverDetails>,
+	fallbackLabel: string
+): GitHubResourcePresentation;
+export function getGitHubResourceDetailsPresentation(
+	kind: GitHubReferenceKind,
+	target: IGitHubReferenceTarget,
+	state: LazyGitHubResourceState<IGitHubIssueHoverModel | IPullRequestHoverDetails>,
+	fallbackLabel: string
+): GitHubResourcePresentation {
 	if (state.status !== 'resolved') {
 		return getChatReferencePillPresentation(kind, `#${target.number}`, undefined, fallbackLabel).entry;
 	}
@@ -493,7 +582,7 @@ function createResolvedHover(options: IGitHubResourceDetailsHoverOptions, densit
 		referenceHref: options.resource.toString(true),
 		density,
 		onDidClickRepository: options.onDidClickRepository,
-		onDidClickReference: options.onDidClickReference,
+		onDidClickReference: options.onDidClickReference
 	};
 	if (options.kind === 'issue') {
 		const state = options.resolver.getIssueState(options.target).get();
@@ -502,9 +591,9 @@ function createResolvedHover(options: IGitHubResourceDetailsHoverOptions, densit
 		}
 		const hover = createIssueResourceHover({ ...common, issue: state.value });
 		if (state.stale) {
-			appendRefreshStatus(hover, localize('githubReference.stale', "Details may be out of date"));
+			appendRefreshStatus(hover, localize('githubReference.stale', 'Details may be out of date'));
 		}
-		return { ...hover, onRefreshing: () => appendRefreshStatus(hover, localize('githubReference.refreshing', "Refreshing details…")) };
+		return { ...hover, onRefreshing: () => appendRefreshStatus(hover, localize('githubReference.refreshing', 'Refreshing details…')) };
 	}
 	const state = options.resolver.getPullRequestState(options.target).get();
 	if (state.status !== 'resolved') {
@@ -516,14 +605,15 @@ function createResolvedHover(options: IGitHubResourceDetailsHoverOptions, densit
 		pullRequest: details.pullRequest,
 		checksStatus: details.checksStatus,
 		onDidClickBaseBranch: () => options.onDidClickBaseBranch(details.pullRequest.baseRef),
-		onDidClickHeadBranch: () => options.onDidClickHeadBranch(details.pullRequest.headRef),
+		onDidClickHeadBranch: () => options.onDidClickHeadBranch(details.pullRequest.headRef)
 	});
 	if (state.stale || details.checksUnavailable) {
-		appendRefreshStatus(hover, state.stale
-			? localize('githubReference.stale', "Details may be out of date")
-			: localize('githubReference.checksUnavailable', "Checks unavailable"));
+		appendRefreshStatus(
+			hover,
+			state.stale ? localize('githubReference.stale', 'Details may be out of date') : localize('githubReference.checksUnavailable', 'Checks unavailable')
+		);
 	}
-	return { ...hover, onRefreshing: () => appendRefreshStatus(hover, localize('githubReference.refreshing', "Refreshing details…")) };
+	return { ...hover, onRefreshing: () => appendRefreshStatus(hover, localize('githubReference.refreshing', 'Refreshing details…')) };
 }
 
 function appendRefreshStatus(hover: IGitHubResourceHover, message: string): void {
@@ -537,12 +627,12 @@ export function parseGitHubReferenceTarget(resource: URI, kind: GitHubReferenceK
 	const segments = resource.path.split('/').filter(Boolean);
 	const expectedKind = kind === 'pullRequest' ? 'pull' : 'issues';
 	const number = Number(segments[3]);
-	return resource.scheme === 'https'
-		&& resource.authority.toLowerCase() === 'github.com'
-		&& segments.length === 4
-		&& segments[2] === expectedKind
-		&& /^[1-9]\d*$/.test(segments[3])
-		&& Number.isSafeInteger(number)
+	return resource.scheme === 'https' &&
+		resource.authority.toLowerCase() === 'github.com' &&
+		segments.length === 4 &&
+		segments[2] === expectedKind &&
+		/^[1-9]\d*$/.test(segments[3]) &&
+		Number.isSafeInteger(number)
 		? { owner: segments[0], repo: segments[1], number }
 		: undefined;
 }
@@ -562,7 +652,7 @@ function toIssueHoverModel(issue: GitHubIssue): IGitHubIssueHoverModel {
 		state: issue.state,
 		stateReason: issue.stateReason,
 		author: issue.author,
-		createdAt: issue.createdAt,
+		createdAt: issue.createdAt
 	};
 }
 
@@ -575,7 +665,7 @@ function toPullRequestHoverModel(pullRequest: PullRequestCore): IGitHubPullReque
 		headRef: pullRequest.headRef,
 		baseRef: pullRequest.baseRef,
 		isDraft: pullRequest.draft,
-		createdAt: pullRequest.createdAt,
+		createdAt: pullRequest.createdAt
 	};
 }
 

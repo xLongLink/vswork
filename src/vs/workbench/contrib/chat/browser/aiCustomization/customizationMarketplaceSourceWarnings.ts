@@ -11,7 +11,11 @@ import { CancellationTokenSource } from '../../../../../base/common/cancellation
 import { isCancellationError } from '../../../../../base/common/errors.js';
 import { Disposable, DisposableStore, MutableDisposable } from '../../../../../base/common/lifecycle.js';
 import { localize } from '../../../../../nls.js';
-import { ICustomizationMarketplaceSourceError, ICustomizationMarketplaceSourceInfo, ICustomizationMarketplaceSourceRecoveryAction } from '../../../../../platform/customizationMarketplace/common/customizationMarketplaceService.js';
+import {
+	ICustomizationMarketplaceSourceError,
+	ICustomizationMarketplaceSourceInfo,
+	ICustomizationMarketplaceSourceRecoveryAction
+} from '../../../../../platform/customizationMarketplace/common/customizationMarketplaceService.js';
 import { INotificationHandle, INotificationService, Severity } from '../../../../../platform/notification/common/notification.js';
 import { defaultButtonStyles } from '../../../../../platform/theme/browser/defaultStyles.js';
 
@@ -25,7 +29,11 @@ export class CustomizationMarketplaceSourceWarnings extends Disposable {
 	private readonly notifications = new Map<string, { readonly handle: INotificationHandle; readonly sourceIds: readonly string[] }>();
 	private errors: readonly ICustomizationMarketplaceSourceError[] = [];
 	private recoveringSourceIds: readonly string[] | undefined;
-	private pendingRetries: { readonly key: string; readonly sourceIds: readonly string[]; readonly action: ICustomizationMarketplaceSourceRecoveryAction | undefined }[] = [];
+	private pendingRetries: {
+		readonly key: string;
+		readonly sourceIds: readonly string[];
+		readonly action: ICustomizationMarketplaceSourceRecoveryAction | undefined;
+	}[] = [];
 	private loading = false;
 
 	constructor(
@@ -33,12 +41,12 @@ export class CustomizationMarketplaceSourceWarnings extends Disposable {
 		private readonly getSources: () => readonly ICustomizationMarketplaceSourceInfo[],
 		private readonly onRetry: () => void,
 		private readonly getRecoveryAction: (sourceId: string) => ICustomizationMarketplaceSourceRecoveryAction | undefined,
-		@INotificationService private readonly notificationService: INotificationService,
+		@INotificationService private readonly notificationService: INotificationService
 	) {
 		super();
 		this.element = DOM.append(parent, DOM.$('.customization-marketplace-source-warnings'));
 		this.element.setAttribute('role', 'group');
-		this.element.setAttribute('aria-label', localize('customizationMarketplace.sources', "Marketplace sources"));
+		this.element.setAttribute('aria-label', localize('customizationMarketplace.sources', 'Marketplace sources'));
 		this.element.hidden = true;
 	}
 
@@ -76,8 +84,15 @@ export class CustomizationMarketplaceSourceWarnings extends Disposable {
 				DOM.append(row, DOM.$('span.customization-marketplace-source-message')).textContent = this.getSignInMessage(errors);
 				const retry = this.rows.add(new Button(row, { ...defaultButtonStyles }));
 				retry.label = action.label;
-				retry.setAriaLabel(localize('customizationMarketplace.signInSourceLabel', "{0} to access {1}.", action.label, this.getSourceNames(errors)));
-				this.rows.add(retry.onDidClick(() => this.retry(errors.map(error => error.sourceId), action)));
+				retry.setAriaLabel(localize('customizationMarketplace.signInSourceLabel', '{0} to access {1}.', action.label, this.getSourceNames(errors)));
+				this.rows.add(
+					retry.onDidClick(() =>
+						this.retry(
+							errors.map(error => error.sourceId),
+							action
+						)
+					)
+				);
 				this.buttons.push(retry);
 			}
 			this.element.hidden = !this.hasInlinePrompts;
@@ -109,14 +124,20 @@ export class CustomizationMarketplaceSourceWarnings extends Disposable {
 			if (this.notifications.has(key)) {
 				continue;
 			}
-			const label = action?.label ?? localize('customizationMarketplace.retrySource', "Retry");
-			const handle = this.notificationService.prompt(Severity.Warning, this.getMessage(errors[0]), [{
-				label,
-				keepOpen: true,
-				run: () => {
-					void this.retry(errors.map(error => error.sourceId), action, key);
-				},
-			}]);
+			const label = action?.label ?? localize('customizationMarketplace.retrySource', 'Retry');
+			const handle = this.notificationService.prompt(Severity.Warning, this.getMessage(errors[0]), [
+				{
+					label,
+					keepOpen: true,
+					run: () => {
+						void this.retry(
+							errors.map(error => error.sourceId),
+							action,
+							key
+						);
+					}
+				}
+			]);
 			this.notifications.set(key, { handle, sourceIds: errors.map(error => error.sourceId) });
 		}
 		this.pendingRetries = this.pendingRetries.filter(pending => current.has(pending.key));
@@ -155,7 +176,7 @@ export class CustomizationMarketplaceSourceWarnings extends Disposable {
 			this.onRetry();
 			return;
 		}
-		const cancellation = this.recovery.value = new CancellationTokenSource();
+		const cancellation = (this.recovery.value = new CancellationTokenSource());
 		this.recoveringSourceIds = sourceIds;
 		this.setLoading(this.loading);
 		try {
@@ -179,7 +200,15 @@ export class CustomizationMarketplaceSourceWarnings extends Disposable {
 	getAccessibilityContent(): string {
 		return this.getGroups()
 			.filter(({ action }) => action?.kind === 'signIn')
-			.map(({ errors, action }) => localize('customizationMarketplace.sourceSignIn', "{0} Choose {1} to access {2}.", this.getSignInMessage(errors), action!.label, this.getSourceNames(errors)))
+			.map(({ errors, action }) =>
+				localize(
+					'customizationMarketplace.sourceSignIn',
+					'{0} Choose {1} to access {2}.',
+					this.getSignInMessage(errors),
+					action!.label,
+					this.getSourceNames(errors)
+				)
+			)
 			.join('\n');
 	}
 
@@ -189,18 +218,19 @@ export class CustomizationMarketplaceSourceWarnings extends Disposable {
 
 	private getSourceNames(errors: readonly ICustomizationMarketplaceSourceError[]): string {
 		const names = errors.map(error => this.getSourceName(error));
-		return names.length === 2
-			? localize('customizationMarketplace.twoSources', "{0} and {1}", names[0], names[1])
-			: names.join(', ');
+		return names.length === 2 ? localize('customizationMarketplace.twoSources', '{0} and {1}', names[0], names[1]) : names.join(', ');
 	}
 
 	private getSignInMessage(errors: readonly ICustomizationMarketplaceSourceError[]): string {
 		return errors.length === 1
 			? errors[0].message
-			: localize('customizationMarketplace.sharedSignIn', "Sign in to access {0}.", this.getSourceNames(errors));
+			: localize('customizationMarketplace.sharedSignIn', 'Sign in to access {0}.', this.getSourceNames(errors));
 	}
 
-	private getGroups(): readonly { readonly errors: readonly ICustomizationMarketplaceSourceError[]; readonly action: ICustomizationMarketplaceSourceRecoveryAction | undefined }[] {
+	private getGroups(): readonly {
+		readonly errors: readonly ICustomizationMarketplaceSourceError[];
+		readonly action: ICustomizationMarketplaceSourceRecoveryAction | undefined;
+	}[] {
 		const groups: { errors: ICustomizationMarketplaceSourceError[]; action: ICustomizationMarketplaceSourceRecoveryAction | undefined }[] = [];
 		const shared = new Map<string, { errors: ICustomizationMarketplaceSourceError[]; action: ICustomizationMarketplaceSourceRecoveryAction }>();
 		for (const error of this.errors) {
@@ -221,7 +251,7 @@ export class CustomizationMarketplaceSourceWarnings extends Disposable {
 	}
 
 	private getMessage(error: ICustomizationMarketplaceSourceError): string {
-		return localize('customizationMarketplace.sourceError', "{0}: {1}", this.getSourceName(error), error.message);
+		return localize('customizationMarketplace.sourceError', '{0}: {1}', this.getSourceName(error), error.message);
 	}
 
 	override dispose(): void {

@@ -5,17 +5,24 @@
 
 import { Disposable } from '../../../base/common/lifecycle.js';
 import { extHostNamedCustomer, IExtHostContext } from '../../services/extensions/common/extHostCustomers.js';
-import { ExtHostContext, ExtHostPowerShape, MainContext, MainThreadPowerShape, PowerSaveBlockerType, PowerSystemIdleState, PowerThermalState } from '../common/extHost.protocol.js';
+import {
+	ExtHostContext,
+	ExtHostPowerShape,
+	MainContext,
+	MainThreadPowerShape,
+	PowerSaveBlockerType,
+	PowerSystemIdleState,
+	PowerThermalState
+} from '../common/extHost.protocol.js';
 import { IPowerService } from '../../services/power/common/powerService.js';
 
 @extHostNamedCustomer(MainContext.MainThreadPower)
 export class MainThreadPower extends Disposable implements MainThreadPowerShape {
-
 	private readonly proxy: ExtHostPowerShape;
 
 	constructor(
 		extHostContext: IExtHostContext,
-		@IPowerService private readonly powerService: IPowerService,
+		@IPowerService private readonly powerService: IPowerService
 	) {
 		super();
 		this.proxy = extHostContext.getProxy(ExtHostContext.ExtHostPower);

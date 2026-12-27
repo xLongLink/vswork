@@ -25,14 +25,20 @@ import { ChatViewId, IChatWidgetService, unwrapChatContextMenuActionContext } fr
 import { IVoiceSessionController } from '../voiceClient/voiceSessionController.js';
 import { ChatViewPane } from '../widgetHosts/viewPane/chatViewPane.js';
 import { EditingSessionAction, EditingSessionActionContext, getEditingSessionContext } from '../chatEditing/chatEditingActions.js';
-import { ACTION_ID_NEW_CHAT, ACTION_ID_NEW_EDIT_SESSION, ACTION_ID_OPEN_CHAT, CHAT_CATEGORY, clearChatSessionPreservingType, handleCurrentEditingSession } from './chatActions.js';
+import {
+	ACTION_ID_NEW_CHAT,
+	ACTION_ID_NEW_EDIT_SESSION,
+	ACTION_ID_OPEN_CHAT,
+	CHAT_CATEGORY,
+	clearChatSessionPreservingType,
+	handleCurrentEditingSession
+} from './chatActions.js';
 import { isChatViewTitleActionContext } from '../../common/actions/chatActions.js';
 import { IChatViewHostService } from '../chatViewHost.js';
 import { clearChatEditor } from './chatClear.js';
 import { AgentSessionProviders, AgentSessionsViewerOrientation } from '../agentSessions/agentSessions.js';
 
 export interface INewEditSessionActionContext {
-
 	/**
 	 * An initial prompt to write to the chat.
 	 */
@@ -72,10 +78,13 @@ export class NewChatAction extends Action2 {
 	constructor() {
 		super({
 			id: ACTION_ID_NEW_CHAT,
-			title: localize2('chat.newEdits.label', "New Chat"),
+			title: localize2('chat.newEdits.label', 'New Chat'),
 			category: CHAT_CATEGORY,
 			icon: Codicon.plus,
-			precondition: ContextKeyExpr.and(ChatContextKeys.enabled, ContextKeyExpr.or(ChatContextKeys.location.isEqualTo(ChatAgentLocation.Chat), ChatContextKeys.chatViewNewChatsOpenInEditor)),
+			precondition: ContextKeyExpr.and(
+				ChatContextKeys.enabled,
+				ContextKeyExpr.or(ChatContextKeys.location.isEqualTo(ChatAgentLocation.Chat), ChatContextKeys.chatViewNewChatsOpenInEditor)
+			),
 			f1: true,
 			menu: [
 				{
@@ -131,39 +140,46 @@ async function runNewChatCommand(accessor: ServicesAccessor, args: unknown[]): P
 		} else if (chatViewHostService.newChatsOpenInEditor.get()) {
 			await accessor.get(ICommandService).executeCommand(ACTION_ID_OPEN_CHAT);
 			return;
-		} else if (chatViewHostService.chatsOpenElsewhere.get() && await chatViewHostService.newChat(undefined, { ownChat: true })) {
+		} else if (chatViewHostService.chatsOpenElsewhere.get() && (await chatViewHostService.newChat(undefined, { ownChat: true }))) {
 			// While the chats open elsewhere, such as in editors, the Chat view's own new chat shows its composer, also in place of one it shows
 			return;
 		}
 	}
 
 	// Context from toolbar or lastFocusedWidget
-	await instantiationService.invokeFunction(accessor => runNewChatAction(accessor, getEditingSessionContext(accessor, [actionContext, ...args.slice(1)]), executeCommandContext));
+	await instantiationService.invokeFunction(accessor =>
+		runNewChatAction(accessor, getEditingSessionContext(accessor, [actionContext, ...args.slice(1)]), executeCommandContext)
+	);
 }
 
 export const NEW_CHAT_ICON_VARIANTS = [
 	{ idSuffix: '.copilotIcon', iconValue: 'copilot', icon: Codicon.copilot },
 	{ idSuffix: '.newSessionIcon', iconValue: 'new-session', icon: Codicon.newSession },
-	{ idSuffix: '.commentIcon', iconValue: 'comment', icon: Codicon.comment },
+	{ idSuffix: '.commentIcon', iconValue: 'comment', icon: Codicon.comment }
 ] as const;
 
 /** New Chat with the icon of `variant`, which the Chat view's title shows instead of the default one in an experiment. */
-export function newChatIconVariantAction(variant: typeof NEW_CHAT_ICON_VARIANTS[number]) {
+export function newChatIconVariantAction(variant: (typeof NEW_CHAT_ICON_VARIANTS)[number]) {
 	return class extends Action2 {
 		constructor() {
 			super({
 				id: ACTION_ID_NEW_CHAT + variant.idSuffix,
-				title: localize2('chat.newEdits.label', "New Chat"),
+				title: localize2('chat.newEdits.label', 'New Chat'),
 				category: CHAT_CATEGORY,
 				icon: variant.icon,
-				precondition: ContextKeyExpr.and(ChatContextKeys.enabled, ContextKeyExpr.or(ChatContextKeys.location.isEqualTo(ChatAgentLocation.Chat), ChatContextKeys.chatViewNewChatsOpenInEditor)),
+				precondition: ContextKeyExpr.and(
+					ChatContextKeys.enabled,
+					ContextKeyExpr.or(ChatContextKeys.location.isEqualTo(ChatAgentLocation.Chat), ChatContextKeys.chatViewNewChatsOpenInEditor)
+				),
 				f1: false,
-				menu: [{
-					id: MenuId.ChatNewMenu,
-					group: '1_open',
-					order: 1,
-					when: ChatContextKeys.newChatButtonExperimentIcon.isEqualTo(variant.iconValue)
-				}]
+				menu: [
+					{
+						id: MenuId.ChatNewMenu,
+						group: '1_open',
+						order: 1,
+						when: ChatContextKeys.newChatButtonExperimentIcon.isEqualTo(variant.iconValue)
+					}
+				]
 			});
 		}
 
@@ -174,32 +190,36 @@ export function newChatIconVariantAction(variant: typeof NEW_CHAT_ICON_VARIANTS[
 }
 
 export function registerNewChatActions() {
-
 	// Add "New Chat" submenu to Chat view menu, unless an editor window's title shows the New menu of the shared sessions list
 	MenuRegistry.appendMenuItem(MenuId.ViewTitle, {
 		submenu: MenuId.ChatNewMenu,
-		title: localize2('chat.newEdits.label', "New Chat"),
+		title: localize2('chat.newEdits.label', 'New Chat'),
 		icon: Codicon.plus,
-		when: ContextKeyExpr.and(ContextKeyExpr.equals('view', ChatViewId), ContextKeyExpr.and(ChatContextKeys.chatViewSessionsListTitle, IsSessionsWindowContext.negate())!.negate()),
+		when: ContextKeyExpr.and(
+			ContextKeyExpr.equals('view', ChatViewId),
+			ContextKeyExpr.and(ChatContextKeys.chatViewSessionsListTitle, IsSessionsWindowContext.negate())!.negate()
+		),
 		group: 'navigation',
 		order: -1,
 		isSplitButton: true
 	});
 
-	registerAction2(class NewChatEditorAction extends Action2 {
-		constructor() {
-			super({
-				id: 'workbench.action.chatEditor.newChat',
-				title: localize2('chat.newChat.label', "New Chat"),
-				icon: Codicon.plus,
-				f1: false,
-				precondition: ChatContextKeys.enabled,
-			});
+	registerAction2(
+		class NewChatEditorAction extends Action2 {
+			constructor() {
+				super({
+					id: 'workbench.action.chatEditor.newChat',
+					title: localize2('chat.newChat.label', 'New Chat'),
+					icon: Codicon.plus,
+					f1: false,
+					precondition: ChatContextKeys.enabled
+				});
+			}
+			async run(accessor: ServicesAccessor, ...args: unknown[]) {
+				await clearChatEditor(accessor);
+			}
 		}
-		async run(accessor: ServicesAccessor, ...args: unknown[]) {
-			await clearChatEditor(accessor);
-		}
-	});
+	);
 
 	registerAction2(NewChatAction);
 
@@ -209,46 +229,52 @@ export function registerNewChatActions() {
 
 	CommandsRegistry.registerCommandAlias(ACTION_ID_NEW_EDIT_SESSION, ACTION_ID_NEW_CHAT);
 
-	registerAction2(class NewLocalChatAction extends Action2 {
-		constructor() {
-			super({
-				id: 'workbench.action.chat.newLocalChat',
-				title: localize2('chat.newLocalChat.label', "New Local Chat"),
-				category: CHAT_CATEGORY,
-				icon: Codicon.plus,
-				// The Agents view does not show local chat
-				precondition: ContextKeyExpr.and(ChatContextKeys.enabled, ChatContextKeys.location.isEqualTo(ChatAgentLocation.Chat), ChatContextKeys.agentsViewActive.negate()),
-				f1: false,
-			});
-		}
-
-		async run(accessor: ServicesAccessor, ...args: unknown[]) {
-			const executeCommandContext = isNewEditSessionActionContext(args[0]) ? args[0] : undefined;
-
-			// Context from toolbar or lastFocusedWidget
-			const context = getEditingSessionContext(accessor, args);
-
-			// When no chat widget is open yet, opening the view resolves the
-			// computed default provider (a non-local harness when the agent host
-			// is enabled). Open the view, then explicitly start a local session:
-			// `startNewLocalSession` cancels that in-flight default resolution so
-			// the local request is honored without waiting for the agent host.
-			if (!context?.chatWidget) {
-				const view = await accessor.get(IViewsService).openView(ChatViewId, true) as ChatViewPane | null;
-				await view?.startNewLocalSession();
-				view?.focusInput();
-				return;
+	registerAction2(
+		class NewLocalChatAction extends Action2 {
+			constructor() {
+				super({
+					id: 'workbench.action.chat.newLocalChat',
+					title: localize2('chat.newLocalChat.label', 'New Local Chat'),
+					category: CHAT_CATEGORY,
+					icon: Codicon.plus,
+					// The Agents view does not show local chat
+					precondition: ContextKeyExpr.and(
+						ChatContextKeys.enabled,
+						ChatContextKeys.location.isEqualTo(ChatAgentLocation.Chat),
+						ChatContextKeys.agentsViewActive.negate()
+					),
+					f1: false
+				});
 			}
 
-			await runNewChatAction(accessor, context, executeCommandContext, AgentSessionProviders.Local);
+			async run(accessor: ServicesAccessor, ...args: unknown[]) {
+				const executeCommandContext = isNewEditSessionActionContext(args[0]) ? args[0] : undefined;
+
+				// Context from toolbar or lastFocusedWidget
+				const context = getEditingSessionContext(accessor, args);
+
+				// When no chat widget is open yet, opening the view resolves the
+				// computed default provider (a non-local harness when the agent host
+				// is enabled). Open the view, then explicitly start a local session:
+				// `startNewLocalSession` cancels that in-flight default resolution so
+				// the local request is honored without waiting for the agent host.
+				if (!context?.chatWidget) {
+					const view = (await accessor.get(IViewsService).openView(ChatViewId, true)) as ChatViewPane | null;
+					await view?.startNewLocalSession();
+					view?.focusInput();
+					return;
+				}
+
+				await runNewChatAction(accessor, context, executeCommandContext, AgentSessionProviders.Local);
+			}
 		}
-	});
+	);
 
 	MenuRegistry.appendMenuItem(MenuId.ChatViewSessionTitleNavigationToolbar, {
 		command: {
 			id: ACTION_ID_NEW_CHAT,
-			title: localize2('chat.goBack', "Go Back"),
-			icon: Codicon.arrowLeft,
+			title: localize2('chat.goBack', 'Go Back'),
+			icon: Codicon.arrowLeft
 		},
 		when: ChatContextKeys.agentSessionsViewerOrientation.notEqualsTo(AgentSessionsViewerOrientation.SideBySide), // when sessions show side by side, no need for a back button
 		group: 'navigation',
@@ -258,102 +284,112 @@ export function registerNewChatActions() {
 	MenuRegistry.appendMenuItem(MenuId.ChatTitleBarMenu, {
 		command: {
 			id: ACTION_ID_NEW_CHAT,
-			title: localize2('chat.newEdits.label', "New Chat"),
+			title: localize2('chat.newEdits.label', 'New Chat')
 		},
 		when: ChatContextKeys.enabled,
 		group: 'b_new',
-		order: -1,
+		order: -1
 	});
 
-	registerAction2(class UndoChatEditInteractionAction extends EditingSessionAction {
-		constructor() {
-			super({
-				id: 'workbench.action.chat.undoEdit',
-				title: localize2('chat.undoEdit.label', "Undo Last Edit"),
-				category: CHAT_CATEGORY,
-				icon: Codicon.discard,
-				precondition: ContextKeyExpr.and(ChatContextKeys.chatEditingCanUndo, ChatContextKeys.enabled),
-				f1: true,
-				menu: [{
-					id: MenuId.ViewTitle,
-					when: ContextKeyExpr.equals('view', ChatViewId),
-					group: 'navigation',
-					order: -3,
-					isHiddenByDefault: true
-				}]
-			});
+	registerAction2(
+		class UndoChatEditInteractionAction extends EditingSessionAction {
+			constructor() {
+				super({
+					id: 'workbench.action.chat.undoEdit',
+					title: localize2('chat.undoEdit.label', 'Undo Last Edit'),
+					category: CHAT_CATEGORY,
+					icon: Codicon.discard,
+					precondition: ContextKeyExpr.and(ChatContextKeys.chatEditingCanUndo, ChatContextKeys.enabled),
+					f1: true,
+					menu: [
+						{
+							id: MenuId.ViewTitle,
+							when: ContextKeyExpr.equals('view', ChatViewId),
+							group: 'navigation',
+							order: -3,
+							isHiddenByDefault: true
+						}
+					]
+				});
+			}
+
+			async runEditingSessionAction(accessor: ServicesAccessor, editingSession: IChatEditingSession) {
+				await editingSession.undoInteraction();
+			}
 		}
+	);
 
-		async runEditingSessionAction(accessor: ServicesAccessor, editingSession: IChatEditingSession) {
-			await editingSession.undoInteraction();
-		}
-	});
+	registerAction2(
+		class RedoChatEditInteractionAction extends EditingSessionAction {
+			constructor() {
+				super({
+					id: 'workbench.action.chat.redoEdit',
+					title: localize2('chat.redoEdit.label', 'Redo Last Edit'),
+					category: CHAT_CATEGORY,
+					icon: Codicon.redo,
+					precondition: ContextKeyExpr.and(ChatContextKeys.chatEditingCanRedo, ChatContextKeys.enabled),
+					f1: true,
+					menu: [
+						{
+							id: MenuId.ViewTitle,
+							when: ContextKeyExpr.equals('view', ChatViewId),
+							group: 'navigation',
+							order: -2,
+							isHiddenByDefault: true
+						}
+					]
+				});
+			}
 
-	registerAction2(class RedoChatEditInteractionAction extends EditingSessionAction {
-		constructor() {
-			super({
-				id: 'workbench.action.chat.redoEdit',
-				title: localize2('chat.redoEdit.label', "Redo Last Edit"),
-				category: CHAT_CATEGORY,
-				icon: Codicon.redo,
-				precondition: ContextKeyExpr.and(ChatContextKeys.chatEditingCanRedo, ChatContextKeys.enabled),
-				f1: true,
-				menu: [
-					{
-						id: MenuId.ViewTitle,
-						when: ContextKeyExpr.equals('view', ChatViewId),
-						group: 'navigation',
-						order: -2,
-						isHiddenByDefault: true
-					}
-				]
-			});
-		}
-
-		async runEditingSessionAction(accessor: ServicesAccessor, editingSession: IChatEditingSession) {
-			const chatService = accessor.get(IChatService);
-			await editingSession.redoInteraction();
-			chatService.getSession(editingSession.chatSessionResource)?.setCheckpoint(undefined);
-		}
-	});
-
-	registerAction2(class RedoChatCheckpoints extends EditingSessionAction {
-		constructor() {
-			super({
-				id: 'workbench.action.chat.redoEdit2',
-				title: localize2('chat.redoEdit.label2', "Redo"),
-				tooltip: localize2('chat.redoEdit.tooltip', "Reapply discarded workspace changes and chat"),
-				category: CHAT_CATEGORY,
-				precondition: ContextKeyExpr.and(ChatContextKeys.chatEditingCanRedo, ChatContextKeys.enabled),
-				f1: true,
-				menu: [{
-					id: MenuId.ChatMessageRestoreCheckpoint,
-					when: ContextKeyExpr.or(ChatContextKeys.lockedToCodingAgent.negate(), ChatContextKeyExprs.isAgentHostSession),
-					group: 'navigation',
-					order: -1
-				}]
-			});
-		}
-
-		async runEditingSessionAction(accessor: ServicesAccessor, editingSession: IChatEditingSession) {
-			const widget = accessor.get(IChatWidgetService);
-
-			while (editingSession.canRedo.get()) {
+			async runEditingSessionAction(accessor: ServicesAccessor, editingSession: IChatEditingSession) {
+				const chatService = accessor.get(IChatService);
 				await editingSession.redoInteraction();
+				chatService.getSession(editingSession.chatSessionResource)?.setCheckpoint(undefined);
 			}
-
-			const currentWidget = widget.getWidgetBySessionResource(editingSession.chatSessionResource);
-			const requestText = currentWidget?.viewModel?.model.checkpoint?.message.text;
-
-			// if the input has the same text that we just restored, clear it.
-			if (currentWidget?.getInput() === requestText) {
-				currentWidget?.input.setValue('', false);
-			}
-
-			currentWidget?.viewModel?.model.setCheckpoint(undefined);
-			currentWidget?.focusInput();
 		}
-	});
+	);
+
+	registerAction2(
+		class RedoChatCheckpoints extends EditingSessionAction {
+			constructor() {
+				super({
+					id: 'workbench.action.chat.redoEdit2',
+					title: localize2('chat.redoEdit.label2', 'Redo'),
+					tooltip: localize2('chat.redoEdit.tooltip', 'Reapply discarded workspace changes and chat'),
+					category: CHAT_CATEGORY,
+					precondition: ContextKeyExpr.and(ChatContextKeys.chatEditingCanRedo, ChatContextKeys.enabled),
+					f1: true,
+					menu: [
+						{
+							id: MenuId.ChatMessageRestoreCheckpoint,
+							when: ContextKeyExpr.or(ChatContextKeys.lockedToCodingAgent.negate(), ChatContextKeyExprs.isAgentHostSession),
+							group: 'navigation',
+							order: -1
+						}
+					]
+				});
+			}
+
+			async runEditingSessionAction(accessor: ServicesAccessor, editingSession: IChatEditingSession) {
+				const widget = accessor.get(IChatWidgetService);
+
+				while (editingSession.canRedo.get()) {
+					await editingSession.redoInteraction();
+				}
+
+				const currentWidget = widget.getWidgetBySessionResource(editingSession.chatSessionResource);
+				const requestText = currentWidget?.viewModel?.model.checkpoint?.message.text;
+
+				// if the input has the same text that we just restored, clear it.
+				if (currentWidget?.getInput() === requestText) {
+					currentWidget?.input.setValue('', false);
+				}
+
+				currentWidget?.viewModel?.model.setCheckpoint(undefined);
+				currentWidget?.focusInput();
+			}
+		}
+	);
 }
 
 async function runNewChatAction(
@@ -386,16 +422,18 @@ async function runNewChatAction(
 	await instantiationService.invokeFunction(clearChatSessionPreservingType, widget, sessionType);
 
 	const newSession = widget.viewModel?.sessionResource;
-	if ((voiceSessionController.isConnected.get() || voiceSessionController.isConnecting.get())
-		&& (!voiceTarget || (!!currentSession && isEqual(voiceTarget, currentSession)))
-		&& newSession) {
+	if (
+		(voiceSessionController.isConnected.get() || voiceSessionController.isConnecting.get()) &&
+		(!voiceTarget || (!!currentSession && isEqual(voiceTarget, currentSession))) &&
+		newSession
+	) {
 		voiceSessionController.setTargetSession(newSession);
 	}
 
 	widget.attachmentModel.clear(true);
 	widget.focusInput();
 
-	accessibilityService.alert(localize('newChat', "New chat"));
+	accessibilityService.alert(localize('newChat', 'New chat'));
 
 	if (!executeCommandContext) {
 		return;

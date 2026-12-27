@@ -18,7 +18,7 @@ import { RawContextKey } from '../../../../platform/contextkey/common/contextkey
 
 export const Context = {
 	Visible: new RawContextKey<boolean>('parameterHintsVisible', false),
-	MultipleSignatures: new RawContextKey<boolean>('parameterHintsMultipleSignatures', false),
+	MultipleSignatures: new RawContextKey<boolean>('parameterHintsMultipleSignatures', false)
 };
 
 export async function provideSignatureHelp(
@@ -28,7 +28,6 @@ export async function provideSignatureHelp(
 	context: languages.SignatureHelpContext,
 	token: CancellationToken
 ): Promise<languages.SignatureHelpResult | undefined> {
-
 	const supports = registry.ordered(model);
 
 	for (const support of supports) {
@@ -54,12 +53,17 @@ CommandsRegistry.registerCommand('_executeSignatureHelpProvider', async (accesso
 
 	const ref = await accessor.get(ITextModelService).createModelReference(uri);
 	try {
-
-		const result = await provideSignatureHelp(languageFeaturesService.signatureHelpProvider, ref.object.textEditorModel, Position.lift(position), {
-			triggerKind: languages.SignatureHelpTriggerKind.Invoke,
-			isRetrigger: false,
-			triggerCharacter,
-		}, CancellationToken.None);
+		const result = await provideSignatureHelp(
+			languageFeaturesService.signatureHelpProvider,
+			ref.object.textEditorModel,
+			Position.lift(position),
+			{
+				triggerKind: languages.SignatureHelpTriggerKind.Invoke,
+				isRetrigger: false,
+				triggerCharacter
+			},
+			CancellationToken.None
+		);
 
 		if (!result) {
 			return undefined;
@@ -67,7 +71,6 @@ CommandsRegistry.registerCommand('_executeSignatureHelpProvider', async (accesso
 
 		setTimeout(() => result.dispose(), 0);
 		return result.value;
-
 	} finally {
 		ref.dispose();
 	}

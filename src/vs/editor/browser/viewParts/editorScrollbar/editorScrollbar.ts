@@ -21,7 +21,6 @@ import { IMouseWheelEvent } from '../../../../base/browser/mouseEvent.js';
  * the minimap.
  */
 export class EditorScrollbar extends ViewPart {
-
 	private readonly scrollbar: SmoothScrollableElement;
 	private readonly scrollbarDomNode: FastDomNode<HTMLElement>;
 
@@ -32,7 +31,6 @@ export class EditorScrollbar extends ViewPart {
 		overflowGuardDomNode: FastDomNode<HTMLElement>
 	) {
 		super(context);
-
 
 		const options = this._context.configuration.options;
 		const scrollbar = options.get(EditorOption.scrollbar);
@@ -62,7 +60,7 @@ export class EditorScrollbar extends ViewPart {
 			fastScrollSensitivity: fastScrollSensitivity,
 			scrollPredominantAxis: scrollPredominantAxis,
 			scrollByPage: scrollbar.scrollByPage,
-			inertialScroll: inertialScroll,
+			inertialScroll: inertialScroll
 		};
 
 		this.scrollbar = this._register(new SmoothScrollableElement(linesContent.domNode, scrollbarOptions, this._context.viewLayout.getScrollable()));
@@ -101,10 +99,15 @@ export class EditorScrollbar extends ViewPart {
 		// I've seen this happen both on the view dom node & on the lines content dom node.
 		this._register(dom.addDisposableListener(viewDomNode.domNode, 'scroll', (e: Event) => onBrowserDesperateReveal(viewDomNode.domNode, true, true)));
 		this._register(dom.addDisposableListener(linesContent.domNode, 'scroll', (e: Event) => onBrowserDesperateReveal(linesContent.domNode, true, false)));
-		this._register(dom.addDisposableListener(overflowGuardDomNode.domNode, 'scroll', (e: Event) => onBrowserDesperateReveal(overflowGuardDomNode.domNode, true, false)));
-		this._register(dom.addDisposableListener(this.scrollbarDomNode.domNode, 'scroll', (e: Event) => onBrowserDesperateReveal(this.scrollbarDomNode.domNode, true, false)));
+		this._register(
+			dom.addDisposableListener(overflowGuardDomNode.domNode, 'scroll', (e: Event) => onBrowserDesperateReveal(overflowGuardDomNode.domNode, true, false))
+		);
+		this._register(
+			dom.addDisposableListener(this.scrollbarDomNode.domNode, 'scroll', (e: Event) =>
+				onBrowserDesperateReveal(this.scrollbarDomNode.domNode, true, false)
+			)
+		);
 	}
-
 
 	private _setLayout(): void {
 		const options = this._context.configuration.options;
@@ -142,9 +145,9 @@ export class EditorScrollbar extends ViewPart {
 
 	public override onConfigurationChanged(e: viewEvents.ViewConfigurationChangedEvent): boolean {
 		if (
-			e.hasChanged(EditorOption.scrollbar)
-			|| e.hasChanged(EditorOption.mouseWheelScrollSensitivity)
-			|| e.hasChanged(EditorOption.fastScrollSensitivity)
+			e.hasChanged(EditorOption.scrollbar) ||
+			e.hasChanged(EditorOption.mouseWheelScrollSensitivity) ||
+			e.hasChanged(EditorOption.fastScrollSensitivity)
 		) {
 			const options = this._context.configuration.options;
 			const scrollbar = options.get(EditorOption.scrollbar);

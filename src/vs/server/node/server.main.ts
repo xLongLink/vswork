@@ -23,7 +23,7 @@ const errorReporter: ErrorReporter = {
 	onMultipleValues: (id: string, usedValue: string) => {
 		console.error(`Option '${id}' can only be defined once. Using value ${usedValue}.`);
 	},
-	onEmptyValue: (id) => {
+	onEmptyValue: id => {
 		console.error(`Ignoring option '${id}': Value must not be empty.`);
 	},
 	onUnknownOption: (id: string) => {
@@ -38,7 +38,8 @@ const args = parseArgs(process.argv.slice(2), serverOptions, errorReporter);
 // CLIs set this for servers that predate agent host discovery through the endpoint registry; keep it from child processes.
 delete process.env['VSCODE_AGENT_HOST_BRIDGE_CONNECTION_TOKEN'];
 
-const REMOTE_DATA_FOLDER = args['server-data-dir'] || process.env['VSCODE_AGENT_FOLDER'] || join(os.homedir(), product.serverDataFolderName || '.vscode-remote');
+const REMOTE_DATA_FOLDER =
+	args['server-data-dir'] || process.env['VSCODE_AGENT_FOLDER'] || join(os.homedir(), product.serverDataFolderName || '.vscode-remote');
 const USER_DATA_PATH = args['user-data-dir'] || join(REMOTE_DATA_FOLDER, 'data');
 const APP_SETTINGS_HOME = join(USER_DATA_PATH, 'User');
 const GLOBAL_STORAGE_HOME = join(APP_SETTINGS_HOME, 'globalStorage');
@@ -55,7 +56,9 @@ args['extensions-dir'] = args['extensions-dir'] || join(REMOTE_DATA_FOLDER, 'ext
 		if (!fs.existsSync(f)) {
 			fs.mkdirSync(f, { mode: 0o700, recursive: true });
 		}
-	} catch (err) { console.error(err); }
+	} catch (err) {
+		console.error(err);
+	}
 });
 
 /**

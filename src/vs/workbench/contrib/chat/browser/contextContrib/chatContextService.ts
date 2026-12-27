@@ -7,7 +7,12 @@ import { ThemeIcon } from '../../../../../base/common/themables.js';
 import { LanguageSelector, score } from '../../../../../editor/common/languageSelector.js';
 import { createDecorator } from '../../../../../platform/instantiation/common/instantiation.js';
 import { IChatContextPicker, IChatContextPickerItem, IChatContextPickService } from '../attachments/chatContextPickService.js';
-import { IChatContextItem, IChatExplicitContextProvider, IChatResourceContextProvider, IChatWorkspaceContextProvider } from '../../common/contextContrib/chatContext.js';
+import {
+	IChatContextItem,
+	IChatExplicitContextProvider,
+	IChatResourceContextProvider,
+	IChatWorkspaceContextProvider
+} from '../../common/contextContrib/chatContext.js';
 import { CancellationToken } from '../../../../../base/common/cancellation.js';
 import { IChatRequestWorkspaceVariableEntry, IGenericChatRequestVariableEntry, StringChatContextValue } from '../../common/attachments/chatVariableEntries.js';
 import { IExtensionService } from '../../../../services/extensions/common/extensions.js';
@@ -18,7 +23,7 @@ import { basename } from '../../../../../base/common/resources.js';
 
 export const IChatContextService = createDecorator<IChatContextService>('chatContextService');
 
-export interface IChatContextService extends ChatContextService { }
+export interface IChatContextService extends ChatContextService {}
 
 /**
  * A selector describing which tabs a resource context provider applies to. Either a
@@ -144,7 +149,9 @@ export class ChatContextService extends Disposable {
 			}
 			const selector = providerEntry.resourceProvider.selector;
 			const matchScore = isViewTypeTabSelector(selector)
-				? (viewType !== undefined && selector.viewType === viewType ? 10 : 0)
+				? viewType !== undefined && selector.viewType === viewType
+					? 10
+					: 0
 				: score(selector.uri, uri, language ?? '', true, undefined, undefined);
 			scoredProviders.push({ score: matchScore, provider: providerEntry.resourceProvider.provider });
 		}
@@ -153,7 +160,7 @@ export class ChatContextService extends Disposable {
 			return;
 		}
 		const provider = scoredProviders[0].provider;
-		const context = (await provider.provideChatContext(uri, withValue, viewType, CancellationToken.None));
+		const context = await provider.provideChatContext(uri, withValue, viewType, CancellationToken.None);
 		if (!context) {
 			return;
 		}
@@ -230,12 +237,15 @@ export class ChatContextService extends Disposable {
 						return {
 							label: derivedLabel,
 							iconClass: isThemeIcon ? ThemeIcon.asClassName(iconPath) : undefined,
-							iconPath: (!isThemeIcon && iconPath)
-								? (URI.isUri(iconPath) ? { dark: iconPath, light: iconPath } : { dark: iconPath.dark, light: iconPath.light })
-								: undefined,
+							iconPath:
+								!isThemeIcon && iconPath
+									? URI.isUri(iconPath)
+										? { dark: iconPath, light: iconPath }
+										: { dark: iconPath.dark, light: iconPath.light }
+									: undefined,
 							asAttachment: async (): Promise<IGenericChatRequestVariableEntry> => {
 								let contextValue = item;
-								if ((contextValue.value === undefined) && providerEntry?.explicitProvider) {
+								if (contextValue.value === undefined && providerEntry?.explicitProvider) {
 									contextValue = await providerEntry.explicitProvider.resolveChatContext(item, CancellationToken.None);
 								}
 								// Derive label from resourceUri if label is not set
@@ -246,7 +256,7 @@ export class ChatContextService extends Disposable {
 									name: resolvedLabel,
 									iconPath: contextValue.iconPath ?? item.iconPath,
 									value: contextValue.value,
-									tooltip: contextValue.tooltip ?? item.tooltip,
+									tooltip: contextValue.tooltip ?? item.tooltip
 								};
 							}
 						};

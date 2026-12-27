@@ -49,7 +49,7 @@ export async function assertThrowsAsync(block: () => any, message: string | Erro
  *
  * @returns A {@link DisposableStore} that can optionally be used to track disposables in the test.
  * This will be automatically disposed on test teardown.
-*/
+ */
 export function ensureNoDisposablesAreLeakedInTestSuite(): Pick<DisposableStore, 'add'> {
 	let tracker: DisposableTracker | undefined;
 	let store: DisposableStore;

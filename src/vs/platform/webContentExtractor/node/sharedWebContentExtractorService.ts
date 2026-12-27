@@ -33,11 +33,11 @@ export class SharedWebContentExtractorService implements ISharedWebContentExtrac
 			}
 		});
 		if (!response.ok) {
-			throw new Error(localize('imageRequestFailed', "Image request failed ({0}).", response.status));
+			throw new Error(localize('imageRequestFailed', 'Image request failed ({0}).', response.status));
 		}
 		const mimeType = response.headers.get('content-type')?.split(';', 1)[0].trim().toLowerCase() || 'application/octet-stream';
 		if (!mimeType.startsWith('image/') && mimeType !== 'application/octet-stream') {
-			throw new Error(localize('imageTypeUnsupported', "The response is not a supported image."));
+			throw new Error(localize('imageTypeUnsupported', 'The response is not a supported image.'));
 		}
 		return { data: VSBuffer.wrap(new Uint8Array(await response.arrayBuffer())), mimeType };
 	}

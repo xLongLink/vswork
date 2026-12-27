@@ -5,7 +5,15 @@
 
 import assert from 'assert';
 import { URI } from '../../../../../base/common/uri.js';
-import { ChatDebugLogLevel, IChatDebugGenericEvent, IChatDebugModelTurnEvent, IChatDebugSubagentInvocationEvent, IChatDebugToolCallEvent, IChatDebugUserMessageEvent, IChatDebugAgentResponseEvent } from '../../common/chatDebugService.js';
+import {
+	ChatDebugLogLevel,
+	IChatDebugGenericEvent,
+	IChatDebugModelTurnEvent,
+	IChatDebugSubagentInvocationEvent,
+	IChatDebugToolCallEvent,
+	IChatDebugUserMessageEvent,
+	IChatDebugAgentResponseEvent
+} from '../../common/chatDebugService.js';
 import { debugEventMatchesText, parseTimeToken, stripTimestampTokens } from '../../common/chatDebugEvents.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
 
@@ -18,7 +26,7 @@ function makeGenericEvent(overrides: Partial<IChatDebugGenericEvent> = {}): ICha
 		created: new Date('2026-03-10T12:00:00Z'),
 		name: 'test-event',
 		level: ChatDebugLogLevel.Info,
-		...overrides,
+		...overrides
 	};
 }
 
@@ -28,7 +36,7 @@ function makeToolCallEvent(overrides: Partial<IChatDebugToolCallEvent> = {}): IC
 		sessionResource,
 		created: new Date('2026-03-10T12:01:00Z'),
 		toolName: 'readFile',
-		...overrides,
+		...overrides
 	};
 }
 
@@ -39,7 +47,7 @@ function makeModelTurnEvent(overrides: Partial<IChatDebugModelTurnEvent> = {}): 
 		created: new Date('2026-03-10T12:02:00Z'),
 		model: 'gpt-4o',
 		requestName: 'chat-request',
-		...overrides,
+		...overrides
 	};
 }
 
@@ -49,7 +57,7 @@ function makeSubagentEvent(overrides: Partial<IChatDebugSubagentInvocationEvent>
 		sessionResource,
 		created: new Date('2026-03-10T12:03:00Z'),
 		agentName: 'explorer',
-		...overrides,
+		...overrides
 	};
 }
 
@@ -60,7 +68,7 @@ function makeUserMessageEvent(overrides: Partial<IChatDebugUserMessageEvent> = {
 		created: new Date('2026-03-10T12:04:00Z'),
 		message: 'hello world',
 		sections: [],
-		...overrides,
+		...overrides
 	};
 }
 
@@ -71,12 +79,11 @@ function makeAgentResponseEvent(overrides: Partial<IChatDebugAgentResponseEvent>
 		created: new Date('2026-03-10T12:05:00Z'),
 		message: 'Here is the answer',
 		sections: [],
-		...overrides,
+		...overrides
 	};
 }
 
 suite('chatDebugEvents', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	suite('debugEventMatchesText', () => {
@@ -119,7 +126,7 @@ suite('chatDebugEvents', () => {
 		test('matches userMessage message and sections', () => {
 			const event = makeUserMessageEvent({
 				message: 'fix the bug',
-				sections: [{ name: 'system', content: 'you are a helpful assistant' }],
+				sections: [{ name: 'system', content: 'you are a helpful assistant' }]
 			});
 			assert.strictEqual(debugEventMatchesText(event, 'fix'), true);
 			assert.strictEqual(debugEventMatchesText(event, 'system'), true);
@@ -129,7 +136,7 @@ suite('chatDebugEvents', () => {
 		test('matches agentResponse message and sections', () => {
 			const event = makeAgentResponseEvent({
 				message: 'done',
-				sections: [{ name: 'result', content: 'applied 3 edits' }],
+				sections: [{ name: 'result', content: 'applied 3 edits' }]
 			});
 			assert.strictEqual(debugEventMatchesText(event, 'done'), true);
 			assert.strictEqual(debugEventMatchesText(event, 'result'), true);

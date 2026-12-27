@@ -5,10 +5,16 @@
 
 import * as vscode from 'vscode';
 
-
-export async function provideInstalledExtensionProposals(existing: string[], additionalText: string, range: vscode.Range, includeBuiltinExtensions: boolean): Promise<vscode.CompletionItem[] | vscode.CompletionList> {
+export async function provideInstalledExtensionProposals(
+	existing: string[],
+	additionalText: string,
+	range: vscode.Range,
+	includeBuiltinExtensions: boolean
+): Promise<vscode.CompletionItem[] | vscode.CompletionList> {
 	if (Array.isArray(existing)) {
-		const extensions = includeBuiltinExtensions ? vscode.extensions.all : vscode.extensions.all.filter(e => !(e.id.startsWith('vscode.') || e.id === 'Microsoft.vscode-markdown'));
+		const extensions = includeBuiltinExtensions
+			? vscode.extensions.all
+			: vscode.extensions.all.filter(e => !(e.id.startsWith('vscode.') || e.id === 'Microsoft.vscode-markdown'));
 		const knownExtensionProposals = extensions.filter(e => existing.indexOf(e.id) === -1);
 		if (knownExtensionProposals.length) {
 			return knownExtensionProposals.map(e => {
@@ -21,7 +27,7 @@ export async function provideInstalledExtensionProposals(existing: string[], add
 				return item;
 			});
 		} else {
-			const example = new vscode.CompletionItem(vscode.l10n.t("Example"));
+			const example = new vscode.CompletionItem(vscode.l10n.t('Example'));
 			example.insertText = '"vscode.csharp"';
 			example.kind = vscode.CompletionItemKind.Value;
 			example.range = range;

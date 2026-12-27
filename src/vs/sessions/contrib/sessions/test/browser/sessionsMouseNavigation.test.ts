@@ -19,7 +19,6 @@ import { IWindowCanvasService } from '../../../../../workbench/contrib/sessions/
 import { SessionsMouseNavigationContribution } from '../../browser/sessionsMouseNavigation.js';
 
 class TestSessionsLayoutService extends TestLayoutService {
-
 	override readonly mainContainer = mainWindow.document.createElement('div');
 	private editorFocused = false;
 
@@ -46,7 +45,7 @@ suite('SessionsMouseNavigationContribution', () => {
 		const store = disposables.add(new DisposableStore());
 		const layoutService = new TestSessionsLayoutService();
 		const configurationService = new TestConfigurationService({
-			[MOUSE_BACK_FORWARD_NAVIGATION_SETTING]: enabled,
+			[MOUSE_BACK_FORWARD_NAVIGATION_SETTING]: enabled
 		});
 		const navigation: string[] = [];
 		const activeCanvasId = observableValue<string | undefined>('canvas', undefined);
@@ -56,13 +55,20 @@ suite('SessionsMouseNavigationContribution', () => {
 			},
 			openNextSession: async () => {
 				navigation.push('forward');
-			},
+			}
 		});
 
 		const target = mainWindow.document.createElement('div');
 		layoutService.mainContainer.appendChild(target);
 		store.add(toDisposable(() => layoutService.mainContainer.remove()));
-		store.add(new SessionsMouseNavigationContribution(configurationService, layoutService, sessionsService, upcastPartial<IWindowCanvasService>({ activeCanvasId })));
+		store.add(
+			new SessionsMouseNavigationContribution(
+				configurationService,
+				layoutService,
+				sessionsService,
+				upcastPartial<IWindowCanvasService>({ activeCanvasId })
+			)
+		);
 
 		return { store, layoutService, configurationService, navigation, target, setCanvasActive: () => activeCanvasId.set('test.canvas', undefined) };
 	}
@@ -82,15 +88,18 @@ suite('SessionsMouseNavigationContribution', () => {
 		target.dispatchEvent(forwardDown);
 		target.dispatchEvent(forwardUp);
 
-		assert.deepStrictEqual({
-			navigation,
-			bubbledEvents,
-			defaultPrevented: [backDown, backUp, forwardDown, forwardUp].map(event => event.defaultPrevented),
-		}, {
-			navigation: ['back', 'forward'],
-			bubbledEvents: [],
-			defaultPrevented: [true, true, true, true],
-		});
+		assert.deepStrictEqual(
+			{
+				navigation,
+				bubbledEvents,
+				defaultPrevented: [backDown, backUp, forwardDown, forwardUp].map(event => event.defaultPrevented)
+			},
+			{
+				navigation: ['back', 'forward'],
+				bubbledEvents: [],
+				defaultPrevented: [true, true, true, true]
+			}
+		);
 	});
 
 	test('leaves mouse navigation to editor history while the editor has focus', () => {
@@ -102,15 +111,18 @@ suite('SessionsMouseNavigationContribution', () => {
 
 		target.dispatchEvent(event);
 
-		assert.deepStrictEqual({
-			navigation,
-			bubbledEvents,
-			defaultPrevented: event.defaultPrevented,
-		}, {
-			navigation: [],
-			bubbledEvents: ['mousedown:3'],
-			defaultPrevented: false,
-		});
+		assert.deepStrictEqual(
+			{
+				navigation,
+				bubbledEvents,
+				defaultPrevented: event.defaultPrevented
+			},
+			{
+				navigation: [],
+				bubbledEvents: ['mousedown:3'],
+				defaultPrevented: false
+			}
+		);
 	});
 
 	test('respects mouse back and forward navigation configuration changes', async () => {
@@ -122,26 +134,34 @@ suite('SessionsMouseNavigationContribution', () => {
 		const enabledEvent = new MouseEvent(EventType.MOUSE_DOWN, { bubbles: true, cancelable: true, button: 4 });
 		target.dispatchEvent(enabledEvent);
 
-		assert.deepStrictEqual({
-			navigation,
-			defaultPrevented: [disabledEvent.defaultPrevented, enabledEvent.defaultPrevented],
-		}, {
-			navigation: ['forward'],
-			defaultPrevented: [false, true],
-		});
+		assert.deepStrictEqual(
+			{
+				navigation,
+				defaultPrevented: [disabledEvent.defaultPrevented, enabledEvent.defaultPrevented]
+			},
+			{
+				navigation: ['forward'],
+				defaultPrevented: [false, true]
+			}
+		);
 	});
 
 	test('routes mouse back and forward through sessions history inside a native canvas editor', () => {
 		const { layoutService, navigation, target, setCanvasActive } = createContribution();
 		layoutService.setEditorFocused(true);
 		setCanvasActive();
-		const events = [3, 4].flatMap(button => [EventType.MOUSE_DOWN, EventType.MOUSE_UP].map(type =>
-			new MouseEvent(type, { bubbles: true, cancelable: true, button })));
+		const events = [3, 4].flatMap(button =>
+			[EventType.MOUSE_DOWN, EventType.MOUSE_UP].map(type => new MouseEvent(type, { bubbles: true, cancelable: true, button }))
+		);
 		for (const event of events) {
 			target.dispatchEvent(event);
 		}
-		assert.deepStrictEqual({ navigation, prevented: events.map(event => event.defaultPrevented) }, {
-			navigation: ['back', 'forward'], prevented: [true, true, true, true],
-		});
+		assert.deepStrictEqual(
+			{ navigation, prevented: events.map(event => event.defaultPrevented) },
+			{
+				navigation: ['back', 'forward'],
+				prevented: [true, true, true, true]
+			}
+		);
 	});
 });

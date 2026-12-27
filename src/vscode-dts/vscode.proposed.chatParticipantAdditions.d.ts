@@ -4,7 +4,6 @@
  *--------------------------------------------------------------------------------------------*/
 
 declare module 'vscode' {
-
 	export interface ChatParticipant {
 		readonly onDidPerformAction: Event<ChatUserActionEvent>;
 	}
@@ -309,7 +308,6 @@ declare module 'vscode' {
 		output: string;
 	}
 
-
 	export interface ChatToolResourcesInvocationData {
 		/**
 		 * Array of file URIs or locations to display as a collapsible list
@@ -355,7 +353,13 @@ declare module 'vscode' {
 		pastTenseMessage?: string | MarkdownString;
 		isConfirmed?: boolean;
 		isComplete?: boolean;
-		toolSpecificData?: ChatTerminalToolInvocationData | ChatMcpToolInvocationData | ChatTodoToolInvocationData | ChatSimpleToolResultData | ChatToolResourcesInvocationData | ChatSubagentToolInvocationData;
+		toolSpecificData?:
+			| ChatTerminalToolInvocationData
+			| ChatMcpToolInvocationData
+			| ChatTodoToolInvocationData
+			| ChatSimpleToolResultData
+			| ChatToolResourcesInvocationData
+			| ChatSubagentToolInvocationData;
 		subAgentInvocationId?: string;
 		presentation?: 'hidden' | 'hiddenAfterComplete' | undefined;
 
@@ -489,7 +493,12 @@ declare module 'vscode' {
 		 * @param value An initial progress message
 		 * @param task A task that will emit thinking parts during its execution
 		 */
-		constructor(value: string | string[], id?: string, metadata?: { readonly [key: string]: any }, task?: (progress: Progress<LanguageModelThinkingPart>) => Thenable<string | void>);
+		constructor(
+			value: string | string[],
+			id?: string,
+			metadata?: { readonly [key: string]: any },
+			task?: (progress: Progress<LanguageModelThinkingPart>) => Thenable<string | void>
+		);
 	}
 
 	export class ChatResponseReferencePart2 {
@@ -501,16 +510,19 @@ declare module 'vscode' {
 		/**
 		 * The icon for the reference.
 		 */
-		iconPath?: Uri | ThemeIcon | {
-			/**
-			 * The icon path for the light theme.
-			 */
-			light: Uri;
-			/**
-			 * The icon path for the dark theme.
-			 */
-			dark: Uri;
-		};
+		iconPath?:
+			| Uri
+			| ThemeIcon
+			| {
+					/**
+					 * The icon path for the light theme.
+					 */
+					light: Uri;
+					/**
+					 * The icon path for the dark theme.
+					 */
+					dark: Uri;
+			  };
 		options?: { status?: { description: string; kind: ChatResponseReferencePartStatusKind } };
 
 		/**
@@ -518,20 +530,26 @@ declare module 'vscode' {
 		 * @param value A uri or location
 		 * @param iconPath Icon for the reference shown in UI
 		 */
-		constructor(value: Uri | Location | { variableName: string; value?: Uri | Location } | string, iconPath?: Uri | ThemeIcon | {
-			/**
-			 * The icon path for the light theme.
-			 */
-			light: Uri;
-			/**
-			 * The icon path for the dark theme.
-			 */
-			dark: Uri;
-		}, options?: { status?: { description: string; kind: ChatResponseReferencePartStatusKind } });
+		constructor(
+			value: Uri | Location | { variableName: string; value?: Uri | Location } | string,
+			iconPath?:
+				| Uri
+				| ThemeIcon
+				| {
+						/**
+						 * The icon path for the light theme.
+						 */
+						light: Uri;
+						/**
+						 * The icon path for the dark theme.
+						 */
+						dark: Uri;
+				  },
+			options?: { status?: { description: string; kind: ChatResponseReferencePartStatusKind } }
+		);
 	}
 
 	export class ChatResponseMovePart {
-
 		readonly uri: Uri;
 		readonly range: Range;
 
@@ -560,7 +578,6 @@ declare module 'vscode' {
 	}
 
 	export class ChatResponseExtensionsPart {
-
 		readonly extensions: string[];
 
 		constructor(extensions: string[]);
@@ -591,15 +608,14 @@ declare module 'vscode' {
 	}
 
 	export interface ChatResponseStream {
-
 		/**
 		 * Push a progress part to this stream. Short-hand for
 		 * `push(new ChatResponseProgressPart(value))`.
-		*
-		* @param value A progress message
-		* @param task If provided, a task to run while the progress is displayed. When the Thenable resolves, the progress will be marked complete in the UI, and the progress message will be updated to the resolved string if one is specified.
-		* @returns This stream.
-		*/
+		 *
+		 * @param value A progress message
+		 * @param task If provided, a task to run while the progress is displayed. When the Thenable resolves, the progress will be marked complete in the UI, and the progress message will be updated to the resolved string if one is specified.
+		 * @returns This stream.
+		 */
 		progress(value: string, task?: (progress: Progress<ChatResponseWarningPart | ChatResponseReferencePart>) => Thenable<string | void>): void;
 
 		thinkingProgress(thinkingDelta: ThinkingDelta): void;
@@ -671,7 +687,11 @@ declare module 'vscode' {
 
 		reference(value: Uri | Location | { variableName: string; value?: Uri | Location }, iconPath?: Uri | ThemeIcon | { light: Uri; dark: Uri }): void;
 
-		reference2(value: Uri | Location | string | { variableName: string; value?: Uri | Location }, iconPath?: Uri | ThemeIcon | { light: Uri; dark: Uri }, options?: { status?: { description: string; kind: ChatResponseReferencePartStatusKind } }): void;
+		reference2(
+			value: Uri | Location | string | { variableName: string; value?: Uri | Location },
+			iconPath?: Uri | ThemeIcon | { light: Uri; dark: Uri },
+			options?: { status?: { description: string; kind: ChatResponseReferencePartStatusKind } }
+		): void;
 
 		codeCitation(value: Uri, license: string, snippet: string): void;
 
@@ -709,25 +729,27 @@ declare module 'vscode' {
 		Omitted = 3
 	}
 
-	export type ThinkingDelta = {
-		text?: string | string[];
-		id: string;
-		metadata?: { readonly [key: string]: any };
-	} | {
-		text?: string | string[];
-		id?: string;
-		metadata: { readonly [key: string]: any };
-	} |
-	{
-		text: string | string[];
-		id?: string;
-		metadata?: { readonly [key: string]: any };
-	};
+	export type ThinkingDelta =
+		| {
+				text?: string | string[];
+				id: string;
+				metadata?: { readonly [key: string]: any };
+		  }
+		| {
+				text?: string | string[];
+				id?: string;
+				metadata: { readonly [key: string]: any };
+		  }
+		| {
+				text: string | string[];
+				id?: string;
+				metadata?: { readonly [key: string]: any };
+		  };
 
 	export enum ChatResponseClearToPreviousToolInvocationReason {
 		NoReason = 0,
 		FilteredContentRetry = 1,
-		CopyrightContentRetry = 2,
+		CopyrightContentRetry = 2
 	}
 
 	/**
@@ -747,7 +769,6 @@ declare module 'vscode' {
 	}
 
 	export interface ChatRequest {
-
 		/**
 		 * A map of all tools that should (`true`) and should not (`false`) be used in this request.
 		 */
@@ -839,7 +860,12 @@ declare module 'vscode' {
 		constructor(id: string, label: string | CompletionItemLabel, values: ChatVariableValue[]);
 	}
 
-	export type ChatExtendedRequestHandler = (request: ChatRequest, context: ChatContext, response: ChatResponseStream, token: CancellationToken) => ProviderResult<ChatResult | void>;
+	export type ChatExtendedRequestHandler = (
+		request: ChatRequest,
+		context: ChatContext,
+		response: ChatResponseStream,
+		token: CancellationToken
+	) => ProviderResult<ChatResult | void>;
 
 	/**
 	 * Details about the prompt token usage by category and label.
@@ -1016,7 +1042,17 @@ declare module 'vscode' {
 
 	export interface ChatUserActionEvent {
 		readonly result: ChatResult;
-		readonly action: ChatCopyAction | ChatInsertAction | ChatApplyAction | ChatTerminalAction | ChatCommandAction | ChatFollowupAction | ChatBugReportAction | ChatEditorAction | ChatEditingSessionAction | ChatEditingHunkAction;
+		readonly action:
+			| ChatCopyAction
+			| ChatInsertAction
+			| ChatApplyAction
+			| ChatTerminalAction
+			| ChatCommandAction
+			| ChatFollowupAction
+			| ChatBugReportAction
+			| ChatEditorAction
+			| ChatEditingSessionAction
+			| ChatEditingHunkAction;
 	}
 
 	export interface ChatPromptReference {

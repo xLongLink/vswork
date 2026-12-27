@@ -33,7 +33,6 @@ import { createConfigureKeybindingAction } from '../../../platform/actions/commo
 import { HoverStyle } from '../../../base/browser/ui/hover/hover.js';
 
 export interface ICompositeBar {
-
 	/**
 	 * Unpins a composite from the composite bar.
 	 */
@@ -81,7 +80,6 @@ export interface ICompositeBarActionItem {
 }
 
 export class CompositeBarAction extends Action {
-
 	private readonly _onDidChangeCompositeBarActionItem = this._register(new Emitter<CompositeBarAction>());
 	readonly onDidChangeCompositeBarActionItem = this._onDidChangeCompositeBarActionItem.event;
 
@@ -124,7 +122,6 @@ export class CompositeBarAction extends Action {
 			this._setChecked(false);
 		}
 	}
-
 }
 
 export interface ICompositeBarColors {
@@ -154,7 +151,6 @@ export interface ICompositeBarActionViewItemOptions extends IActionViewItemOptio
 }
 
 export class CompositeBarActionViewItem extends BaseActionViewItem {
-
 	protected container!: HTMLElement;
 	protected label!: HTMLElement;
 	protected badge!: HTMLElement;
@@ -172,7 +168,7 @@ export class CompositeBarActionViewItem extends BaseActionViewItem {
 		@IThemeService protected readonly themeService: IThemeService,
 		@IHoverService private readonly hoverService: IHoverService,
 		@IConfigurationService protected readonly configurationService: IConfigurationService,
-		@IKeybindingService protected readonly keybindingService: IKeybindingService,
+		@IKeybindingService protected readonly keybindingService: IKeybindingService
 	) {
 		super(null, action, options);
 
@@ -180,7 +176,9 @@ export class CompositeBarActionViewItem extends BaseActionViewItem {
 
 		this._register(this.themeService.onDidColorThemeChange(this.onThemeChange, this));
 		this._register(action.onDidChangeCompositeBarActionItem(() => this.update()));
-		this._register(Event.filter(keybindingService.onDidUpdateKeybindings, () => this.keybindingLabel !== this.computeKeybindingLabel())(() => this.updateTitle()));
+		this._register(
+			Event.filter(keybindingService.onDidUpdateKeybindings, () => this.keybindingLabel !== this.computeKeybindingLabel())(() => this.updateTitle())
+		);
 		this._register(action.onDidChangeActivity(() => this.updateActivity()));
 	}
 
@@ -246,30 +244,40 @@ export class CompositeBarActionViewItem extends BaseActionViewItem {
 		}
 
 		// Try hard to prevent keyboard only focus feedback when using mouse
-		this._register(addDisposableListener(this.container, EventType.MOUSE_DOWN, () => {
-			this.container.classList.add('clicked');
-		}));
+		this._register(
+			addDisposableListener(this.container, EventType.MOUSE_DOWN, () => {
+				this.container.classList.add('clicked');
+			})
+		);
 
-		this._register(addDisposableListener(this.container, EventType.MOUSE_UP, () => {
-			if (this.mouseUpTimeout) {
-				clearTimeout(this.mouseUpTimeout);
-			}
+		this._register(
+			addDisposableListener(this.container, EventType.MOUSE_UP, () => {
+				if (this.mouseUpTimeout) {
+					clearTimeout(this.mouseUpTimeout);
+				}
 
-			this.mouseUpTimeout = setTimeout(() => {
-				this.container.classList.remove('clicked');
-			}, 800); // delayed to prevent focus feedback from showing on mouse up
-		}));
+				this.mouseUpTimeout = setTimeout(() => {
+					this.container.classList.remove('clicked');
+				}, 800); // delayed to prevent focus feedback from showing on mouse up
+			})
+		);
 
-		this._register(this.hoverService.setupDelayedHover(this.container, () => ({
-			content: this.computeTitle(),
-			style: HoverStyle.Pointer,
-			position: {
-				hoverPosition: this.options.hoverOptions.position(),
-			},
-			persistence: {
-				hideOnKeyDown: true,
-			},
-		}), { groupId: 'composite-bar-actions' }));
+		this._register(
+			this.hoverService.setupDelayedHover(
+				this.container,
+				() => ({
+					content: this.computeTitle(),
+					style: HoverStyle.Pointer,
+					position: {
+						hoverPosition: this.options.hoverOptions.position()
+					},
+					persistence: {
+						hideOnKeyDown: true
+					}
+				}),
+				{ groupId: 'composite-bar-actions' }
+			)
+		);
 
 		// Label
 		this.label = append(container, $('a'));
@@ -323,7 +331,6 @@ export class CompositeBarActionViewItem extends BaseActionViewItem {
 		const shouldRenderBadges = this.badgesEnabled(this.compositeBarActionItem.id);
 
 		if (badges.length > 0 && shouldRenderBadges) {
-
 			const classes: string[] = [];
 
 			if (this.options.compact) {
@@ -367,7 +374,6 @@ export class CompositeBarActionViewItem extends BaseActionViewItem {
 				this.badge.classList.add(...classes);
 				this.badgeDisposable.value.add(toDisposable(() => this.badge.classList.remove(...classes)));
 			}
-
 		}
 
 		this.updateTitle();
@@ -418,7 +424,9 @@ export class CompositeBarActionViewItem extends BaseActionViewItem {
 
 	protected computeTitle(): string {
 		this.keybindingLabel = this.computeKeybindingLabel();
-		let title = this.keybindingLabel ? localize('titleKeybinding', "{0} ({1})", this.compositeBarActionItem.name, this.keybindingLabel) : this.compositeBarActionItem.name;
+		let title = this.keybindingLabel
+			? localize('titleKeybinding', '{0} ({1})', this.compositeBarActionItem.name, this.keybindingLabel)
+			: this.compositeBarActionItem.name;
 
 		const activities = (this.action as CompositeBarAction).activities;
 		const { badges, type } = this.getVisibleBadges(activities);
@@ -454,13 +462,10 @@ export class CompositeBarActionViewItem extends BaseActionViewItem {
 }
 
 export class CompositeOverflowActivityAction extends CompositeBarAction {
-
-	constructor(
-		private showMenu: () => void
-	) {
+	constructor(private showMenu: () => void) {
 		super({
 			id: 'additionalComposites.action',
-			name: localize('additionalViews', "Additional Views"),
+			name: localize('additionalViews', 'Additional Views'),
 			classNames: ThemeIcon.asClassNameArray(Codicon.more)
 		});
 	}
@@ -471,7 +476,6 @@ export class CompositeOverflowActivityAction extends CompositeBarAction {
 }
 
 export class CompositeOverflowActivityActionViewItem extends CompositeBarActionViewItem {
-
 	constructor(
 		action: CompositeBarAction,
 		private getOverflowingComposites: () => { id: string; name?: string }[],
@@ -484,16 +488,24 @@ export class CompositeOverflowActivityActionViewItem extends CompositeBarActionV
 		@IThemeService themeService: IThemeService,
 		@IHoverService hoverService: IHoverService,
 		@IConfigurationService configurationService: IConfigurationService,
-		@IKeybindingService keybindingService: IKeybindingService,
+		@IKeybindingService keybindingService: IKeybindingService
 	) {
-		super(action, { icon: true, colors, hasPopup: true, hoverOptions, isTabList: true }, () => true, themeService, hoverService, configurationService, keybindingService);
+		super(
+			action,
+			{ icon: true, colors, hasPopup: true, hoverOptions, isTabList: true },
+			() => true,
+			themeService,
+			hoverService,
+			configurationService,
+			keybindingService
+		);
 	}
 
 	showMenu(): void {
 		this.contextMenuService.showContextMenu({
 			getAnchor: () => this.container,
 			getActions: () => this.getActions(),
-			getCheckedActionsRepresentation: () => 'radio',
+			getCheckedActionsRepresentation: () => 'radio'
 		});
 	}
 
@@ -509,7 +521,7 @@ export class CompositeOverflowActivityActionViewItem extends CompositeBarActionV
 			}
 
 			if (suffix) {
-				action.label = localize('numberBadge', "{0} ({1})", composite.name, suffix);
+				action.label = localize('numberBadge', '{0} ({1})', composite.name, suffix);
 			} else {
 				action.label = composite.name || '';
 			}
@@ -520,7 +532,6 @@ export class CompositeOverflowActivityActionViewItem extends CompositeBarActionV
 }
 
 export class CompositeActionViewItem extends CompositeBarActionViewItem {
-
 	constructor(
 		options: ICompositeBarActionViewItemOptions,
 		compositeActivityAction: CompositeBarAction,
@@ -555,50 +566,66 @@ export class CompositeActionViewItem extends CompositeBarActionViewItem {
 		this.updateChecked();
 		this.updateEnabled();
 
-		this._register(addDisposableListener(this.container, EventType.CONTEXT_MENU, e => {
-			EventHelper.stop(e, true);
+		this._register(
+			addDisposableListener(this.container, EventType.CONTEXT_MENU, e => {
+				EventHelper.stop(e, true);
 
-			this.showContextMenu(container);
-		}));
+				this.showContextMenu(container);
+			})
+		);
 
 		// Allow to drag
 		let insertDropBefore: Before2D | undefined = undefined;
-		this._register(CompositeDragAndDropObserver.INSTANCE.registerDraggable(this.container, () => { return { type: 'composite', id: this.compositeBarActionItem.id }; }, {
-			onDragOver: e => {
-				const isValidMove = e.dragAndDropData.getData().id !== this.compositeBarActionItem.id && this.dndHandler.onDragOver(e.dragAndDropData, this.compositeBarActionItem.id, e.eventData);
-				toggleDropEffect(e.eventData.dataTransfer, 'move', isValidMove);
-				insertDropBefore = this.updateFromDragging(container, isValidMove, e.eventData);
-			},
-			onDragLeave: e => {
-				insertDropBefore = this.updateFromDragging(container, false, e.eventData);
-			},
-			onDragEnd: e => {
-				insertDropBefore = this.updateFromDragging(container, false, e.eventData);
-			},
-			onDrop: e => {
-				EventHelper.stop(e.eventData, true);
-				this.dndHandler.drop(e.dragAndDropData, this.compositeBarActionItem.id, e.eventData, insertDropBefore);
-				insertDropBefore = this.updateFromDragging(container, false, e.eventData);
-			},
-			onDragStart: e => {
-				if (e.dragAndDropData.getData().id !== this.compositeBarActionItem.id) {
-					return;
-				}
+		this._register(
+			CompositeDragAndDropObserver.INSTANCE.registerDraggable(
+				this.container,
+				() => {
+					return { type: 'composite', id: this.compositeBarActionItem.id };
+				},
+				{
+					onDragOver: e => {
+						const isValidMove =
+							e.dragAndDropData.getData().id !== this.compositeBarActionItem.id &&
+							this.dndHandler.onDragOver(e.dragAndDropData, this.compositeBarActionItem.id, e.eventData);
+						toggleDropEffect(e.eventData.dataTransfer, 'move', isValidMove);
+						insertDropBefore = this.updateFromDragging(container, isValidMove, e.eventData);
+					},
+					onDragLeave: e => {
+						insertDropBefore = this.updateFromDragging(container, false, e.eventData);
+					},
+					onDragEnd: e => {
+						insertDropBefore = this.updateFromDragging(container, false, e.eventData);
+					},
+					onDrop: e => {
+						EventHelper.stop(e.eventData, true);
+						this.dndHandler.drop(e.dragAndDropData, this.compositeBarActionItem.id, e.eventData, insertDropBefore);
+						insertDropBefore = this.updateFromDragging(container, false, e.eventData);
+					},
+					onDragStart: e => {
+						if (e.dragAndDropData.getData().id !== this.compositeBarActionItem.id) {
+							return;
+						}
 
-				if (e.eventData.dataTransfer) {
-					e.eventData.dataTransfer.effectAllowed = 'move';
-				}
+						if (e.eventData.dataTransfer) {
+							e.eventData.dataTransfer.effectAllowed = 'move';
+						}
 
-				this.blur(); // Remove focus indicator when dragging
-			}
-		}));
+						this.blur(); // Remove focus indicator when dragging
+					}
+				}
+			)
+		);
 
 		// Activate on drag over to reveal targets
-		[this.badge, this.label].forEach(element => this._register(new DelayedDragHandler(element, () => {
-			if (!this.action.checked) {
-				this.action.run();
-			}
-		})));
+		[this.badge, this.label].forEach(element =>
+			this._register(
+				new DelayedDragHandler(element, () => {
+					if (!this.action.checked) {
+						this.action.run();
+					}
+				})
+			)
+		);
 
 		this.updateStyles();
 	}
@@ -620,8 +647,8 @@ export class CompositeActionViewItem extends CompositeBarActionViewItem {
 
 		const classes = element.classList;
 		const lastClasses = {
-			vertical: classes.contains('top') ? 'top' : (classes.contains('bottom') ? 'bottom' : undefined),
-			horizontal: classes.contains('left') ? 'left' : (classes.contains('right') ? 'right' : undefined)
+			vertical: classes.contains('top') ? 'top' : classes.contains('bottom') ? 'bottom' : undefined,
+			horizontal: classes.contains('left') ? 'left' : classes.contains('right') ? 'right' : undefined
 		};
 
 		const top = forceTop || (preferTop && !lastClasses.vertical) || (!forceBottom && lastClasses.vertical === 'top');
@@ -667,9 +694,9 @@ export class CompositeActionViewItem extends CompositeBarActionViewItem {
 
 		const isBadgeEnabled = this.compositeBar.areBadgesEnabled(this.compositeBarActionItem.id);
 		if (isBadgeEnabled) {
-			this.toggleCompositeBadgeAction.label = localize('hideBadge', "Hide Badge");
+			this.toggleCompositeBadgeAction.label = localize('hideBadge', 'Hide Badge');
 		} else {
-			this.toggleCompositeBadgeAction.label = localize('showBadge', "Show Badge");
+			this.toggleCompositeBadgeAction.label = localize('showBadge', 'Show Badge');
 		}
 
 		const otherActions = this.contextMenuActionsProvider();
@@ -680,7 +707,7 @@ export class CompositeActionViewItem extends CompositeBarActionViewItem {
 
 		const elementPosition = getDomNodePagePosition(container);
 		const anchor = {
-			x: Math.floor(elementPosition.left + (elementPosition.width / 2)),
+			x: Math.floor(elementPosition.left + elementPosition.width / 2),
 			y: elementPosition.top + elementPosition.height
 		};
 
@@ -727,12 +754,11 @@ export class CompositeActionViewItem extends CompositeBarActionViewItem {
 }
 
 export class ToggleCompositePinnedAction extends Action {
-
 	constructor(
 		private activity: ICompositeBarActionItem | undefined,
 		private compositeBar: ICompositeBar
 	) {
-		super('show.toggleCompositePinned', activity ? activity.name : localize('toggle', "Toggle View Pinned"));
+		super('show.toggleCompositePinned', activity ? activity.name : localize('toggle', 'Toggle View Pinned'));
 
 		this.checked = !!this.activity && this.compositeBar.isPinned(this.activity.id);
 	}
@@ -753,7 +779,7 @@ export class ToggleCompositeBadgeAction extends Action {
 		private compositeBarActionItem: ICompositeBarActionItem | undefined,
 		private compositeBar: ICompositeBar
 	) {
-		super('show.toggleCompositeBadge', compositeBarActionItem ? compositeBarActionItem.name : localize('toggleBadge', "Toggle View Badge"));
+		super('show.toggleCompositeBadge', compositeBarActionItem ? compositeBarActionItem.name : localize('toggleBadge', 'Toggle View Badge'));
 
 		this.checked = false;
 	}

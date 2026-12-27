@@ -79,7 +79,6 @@ export interface OutlineChangeEvent {
 }
 
 export interface IOutline<E> {
-
 	readonly uri: URI | undefined;
 
 	readonly config: IOutlineListConfig<E>;
@@ -94,7 +93,6 @@ export interface IOutline<E> {
 	captureViewState(): IDisposable;
 	dispose(): void;
 }
-
 
 export const enum OutlineConfigKeys {
 	'icons' = 'outline.icons',

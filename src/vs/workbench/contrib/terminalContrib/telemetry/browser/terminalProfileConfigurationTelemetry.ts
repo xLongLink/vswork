@@ -18,18 +18,15 @@ const terminalProfileSettings = [
 	{ settingId: TerminalSettingId.AutomationProfileWindows, profileType: 'automation', os: 'windows' },
 	{ settingId: TerminalSettingId.DefaultProfileLinux, profileType: 'default', os: 'linux' },
 	{ settingId: TerminalSettingId.DefaultProfileMacOs, profileType: 'default', os: 'osx' },
-	{ settingId: TerminalSettingId.DefaultProfileWindows, profileType: 'default', os: 'windows' },
+	{ settingId: TerminalSettingId.DefaultProfileWindows, profileType: 'default', os: 'windows' }
 ] as const;
 
-type TerminalProfileSetting = typeof terminalProfileSettings[number];
+type TerminalProfileSetting = (typeof terminalProfileSettings)[number];
 
 export class TerminalProfileConfigurationTelemetry extends Disposable {
 	private readonly _configuredSettings = new Map<TerminalProfileSetting['settingId'], boolean>();
 
-	constructor(
-		@IConfigurationService configurationService: IConfigurationService,
-		@ITelemetryService telemetryService: ITelemetryService,
-	) {
+	constructor(@IConfigurationService configurationService: IConfigurationService, @ITelemetryService telemetryService: ITelemetryService) {
 		super();
 
 		for (const setting of terminalProfileSettings) {
@@ -40,15 +37,17 @@ export class TerminalProfileConfigurationTelemetry extends Disposable {
 			}
 		}
 
-		this._register(configurationService.onDidChangeConfiguration(event => {
-			for (const setting of terminalProfileSettings) {
-				if (!event.affectsConfiguration(setting.settingId, {})) {
-					continue;
-				}
+		this._register(
+			configurationService.onDidChangeConfiguration(event => {
+				for (const setting of terminalProfileSettings) {
+					if (!event.affectsConfiguration(setting.settingId, {})) {
+						continue;
+					}
 
-				this._reportSettingChanged(configurationService, telemetryService, setting, ConfigurationTargetToString(event.source) ?? 'UNKNOWN');
-			}
-		}));
+					this._reportSettingChanged(configurationService, telemetryService, setting, ConfigurationTargetToString(event.source) ?? 'UNKNOWN');
+				}
+			})
+		);
 	}
 
 	private _reportSettingState(telemetryService: ITelemetryService, setting: TerminalProfileSetting): void {
@@ -62,14 +61,18 @@ export class TerminalProfileConfigurationTelemetry extends Disposable {
 			owner: 'anthonykim1';
 			comment: 'Tracks terminal profile settings that already have a configured value without collecting profile names, paths, arguments, environment variables, or other profile contents.';
 			settingId: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The terminal profile setting that has a configured value.' };
-			profileType: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Whether the configured setting controls chat, automation, or default terminals.' };
+			profileType: {
+				classification: 'SystemMetaData';
+				purpose: 'FeatureInsight';
+				comment: 'Whether the configured setting controls chat, automation, or default terminals.';
+			};
 			os: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The operating system targeted by the configured setting.' };
 			configured: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Whether the setting has a configured value.' };
 		};
 
 		telemetryService.publicLog2<TerminalProfileSettingStateEvent, TerminalProfileSettingStateClassification>('terminal/profileSettingState', {
 			...setting,
-			configured: true,
+			configured: true
 		});
 	}
 
@@ -77,7 +80,7 @@ export class TerminalProfileConfigurationTelemetry extends Disposable {
 		configurationService: IConfigurationService,
 		telemetryService: ITelemetryService,
 		setting: TerminalProfileSetting,
-		source: string,
+		source: string
 	): void {
 		type TerminalProfileSettingChangedEvent = {
 			settingId: TerminalProfileSetting['settingId'];
@@ -91,23 +94,39 @@ export class TerminalProfileConfigurationTelemetry extends Disposable {
 			owner: 'anthonykim1';
 			comment: 'Tracks changes to terminal profile settings without collecting profile names, paths, arguments, environment variables, or other profile contents.';
 			settingId: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The terminal profile setting that changed.' };
-			profileType: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Whether the changed setting controls chat, automation, or default terminals.' };
+			profileType: {
+				classification: 'SystemMetaData';
+				purpose: 'FeatureInsight';
+				comment: 'Whether the changed setting controls chat, automation, or default terminals.';
+			};
 			os: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The operating system targeted by the changed setting.' };
-			configured: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Whether the setting resolves to a configured profile after the change.' };
-			changeType: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Whether the effective profile setting was added, changed, or removed.' };
-			source: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The broad configuration change source reported by the configuration service.' };
+			configured: {
+				classification: 'SystemMetaData';
+				purpose: 'FeatureInsight';
+				comment: 'Whether the setting resolves to a configured profile after the change.';
+			};
+			changeType: {
+				classification: 'SystemMetaData';
+				purpose: 'FeatureInsight';
+				comment: 'Whether the effective profile setting was added, changed, or removed.';
+			};
+			source: {
+				classification: 'SystemMetaData';
+				purpose: 'FeatureInsight';
+				comment: 'The broad configuration change source reported by the configuration service.';
+			};
 		};
 
 		const configured = this._isConfigured(configurationService, setting.settingId);
 		const wasConfigured = this._configuredSettings.get(setting.settingId) ?? false;
-		const changeType = configured ? (wasConfigured ? 'changed' : 'added') : (wasConfigured ? 'removed' : 'changed');
+		const changeType = configured ? (wasConfigured ? 'changed' : 'added') : wasConfigured ? 'removed' : 'changed';
 		this._configuredSettings.set(setting.settingId, configured);
 
 		telemetryService.publicLog2<TerminalProfileSettingChangedEvent, TerminalProfileSettingChangedClassification>('terminal/profileSettingChanged', {
 			...setting,
 			configured,
 			changeType,
-			source,
+			source
 		});
 	}
 

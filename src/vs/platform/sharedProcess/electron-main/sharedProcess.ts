@@ -22,7 +22,6 @@ import { SharedProcessChannelConnection, SharedProcessRawConnection, SharedProce
 import { Emitter } from '../../../base/common/event.js';
 
 export class SharedProcess extends Disposable {
-
 	private readonly firstWindowConnectionBarrier = new Barrier();
 
 	private utilityProcess: UtilityProcess | undefined = undefined;
@@ -48,9 +47,10 @@ export class SharedProcess extends Disposable {
 	}
 
 	private registerListeners(): void {
-
 		// Shared process channel connections from workbench windows
-		validatedIpcMain.on(SharedProcessChannelConnection.request, (e, nonce: string) => this.onWindowConnection(e, nonce, SharedProcessChannelConnection.response));
+		validatedIpcMain.on(SharedProcessChannelConnection.request, (e, nonce: string) =>
+			this.onWindowConnection(e, nonce, SharedProcessChannelConnection.response)
+		);
 
 		// Shared process raw connections from workbench windows
 		validatedIpcMain.on(SharedProcessRawConnection.request, (e, nonce: string) => this.onWindowConnection(e, nonce, SharedProcessRawConnection.response));
@@ -102,7 +102,6 @@ export class SharedProcess extends Disposable {
 	whenReady(): Promise<void> {
 		if (!this._whenReady) {
 			this._whenReady = (async () => {
-
 				// Wait for shared process being ready to accept connection
 				await this.whenIpcReady;
 
@@ -125,7 +124,6 @@ export class SharedProcess extends Disposable {
 	private get whenIpcReady() {
 		if (!this._whenIpcReady) {
 			this._whenIpcReady = (async () => {
-
 				// Always wait for first window asking for connection
 				await this.firstWindowConnectionBarrier.wait();
 
@@ -188,7 +186,7 @@ export class SharedProcess extends Disposable {
 			codeCachePath: this.environmentMainService.codeCachePath,
 			profiles: {
 				home: this.userDataProfilesService.profilesHome,
-				all: this.userDataProfilesService.profiles,
+				all: this.userDataProfilesService.profiles
 			},
 			args: this.environmentMainService.args,
 			logLevel: this.loggerMainService.getLogLevel(),
@@ -198,7 +196,6 @@ export class SharedProcess extends Disposable {
 	}
 
 	async connect(payload?: unknown): Promise<MessagePortMain> {
-
 		// Wait for shared process being ready to accept connection
 		await this.whenIpcReady;
 

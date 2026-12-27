@@ -53,11 +53,29 @@ type AppWindowScreenshotHintEvent = {
 type AppWindowScreenshotHintClassification = {
 	owner: 'Giuspepe';
 	comment: 'Reports the hint that suggests attaching a screenshot of an app window when the user pastes or drops an image into chat, to learn whether it teaches the keybinding.';
-	action: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'What happened: the user pasted or dropped an image where the hint could show, logged once per chat input while the feature and tips are on; the hint showed; the user clicked its link, which runs the command; the user dismissed it; it went away with its images or the draft; or the user captured an app window while it showed.' };
+	action: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'What happened: the user pasted or dropped an image where the hint could show, logged once per chat input while the feature and tips are on; the hint showed; the user clicked its link, which runs the command; the user dismissed it; it went away with its images or the draft; or the user captured an app window while it showed.';
+	};
 	gesture: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Whether the user pasted or dropped the image.' };
-	copy: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Which instructions the hint gave: press the keybinding in chat, press it while the other app is in front, run the command from the Command Palette, or none when it did not show.' };
-	imageCount: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'How many images the paste or drop attached, or the hint is about.' };
-	durationMs: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'How long ago the hint first showed, in milliseconds, or -1 when it did not show.' };
+	copy: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Which instructions the hint gave: press the keybinding in chat, press it while the other app is in front, run the command from the Command Palette, or none when it did not show.';
+	};
+	imageCount: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'How many images the paste or drop attached, or the hint is about.';
+	};
+	durationMs: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'How long ago the hint first showed, in milliseconds, or -1 when it did not show.';
+	};
 };
 
 /** The chat input that the hint shows above. */
@@ -91,7 +109,6 @@ export interface IAppWindowScreenshotHintCommand {
  * command, which captures the window, or opens the setup while macOS doesn't allow Screen Recording.
  */
 export class AppWindowScreenshotHint extends Disposable {
-
 	/** Holds the tip lane from the paste or drop until the hint goes away. */
 	private readonly _claim = this._register(new MutableDisposable());
 	private readonly _content = this._register(new MutableDisposable<DisposableStore>());
@@ -118,31 +135,42 @@ export class AppWindowScreenshotHint extends Disposable {
 		@IMarkdownRendererService private readonly _markdownRendererService: IMarkdownRendererService,
 		@IStorageService private readonly _storageService: IStorageService,
 		@ITelemetryService private readonly _telemetryService: ITelemetryService,
-		@IWorkbenchEnvironmentService private readonly _environmentService: IWorkbenchEnvironmentService,
+		@IWorkbenchEnvironmentService private readonly _environmentService: IWorkbenchEnvironmentService
 	) {
 		super();
 
-		this._register(userImageAttachmentService.onDidAttachImages(e => {
-			if (isEqual(e.inputUri, this._target.inputUri)) {
-				this._onDidAttachImages(e);
-			}
-		}));
-		this._register(this._target.onDidChangeAttachments(() => {
-			if (this._imageIds.size && !this._hasImagesAttached()) {
-				this._end('expired');
-			}
-		}));
+		this._register(
+			userImageAttachmentService.onDidAttachImages(e => {
+				if (isEqual(e.inputUri, this._target.inputUri)) {
+					this._onDidAttachImages(e);
+				}
+			})
+		);
+		this._register(
+			this._target.onDidChangeAttachments(() => {
+				if (this._imageIds.size && !this._hasImagesAttached()) {
+					this._end('expired');
+				}
+			})
+		);
 		this._register(this._target.onDidChangeDraft(() => this._end('expired')));
-		this._register(this._appWindowScreenshotService.onDidChangeHasCaptured(() => {
-			if (this._appWindowScreenshotService.hasCaptured) {
-				this._end('used');
-			}
-		}));
-		this._register(this._configurationService.onDidChangeConfiguration(e => {
-			if ((e.affectsConfiguration(ChatConfiguration.AppWindowScreenshotsEnabled) || e.affectsConfiguration(TIPS_ENABLED_SETTING)) && !this._isTurnedOn()) {
-				this._end('expired');
-			}
-		}));
+		this._register(
+			this._appWindowScreenshotService.onDidChangeHasCaptured(() => {
+				if (this._appWindowScreenshotService.hasCaptured) {
+					this._end('used');
+				}
+			})
+		);
+		this._register(
+			this._configurationService.onDidChangeConfiguration(e => {
+				if (
+					(e.affectsConfiguration(ChatConfiguration.AppWindowScreenshotsEnabled) || e.affectsConfiguration(TIPS_ENABLED_SETTING)) &&
+					!this._isTurnedOn()
+				) {
+					this._end('expired');
+				}
+			})
+		);
 		// Takes the hint off screen even when the notice host is gone and won't stand it down.
 		this._register(toDisposable(() => this._clearContent()));
 	}
@@ -172,9 +200,9 @@ export class AppWindowScreenshotHint extends Disposable {
 				hasFocus: () => this._notice?.hasFocus() ?? false,
 				focus: () => this._notice?.focus(),
 				// The lane is held from the paste or drop, but there is only something to focus once the hint renders.
-				canFocus: () => !!this._notice,
+				canFocus: () => !!this._notice
 			},
-			onDidChangeLeading: leading => this._setLeading(leading),
+			onDidChangeLeading: leading => this._setLeading(leading)
 		});
 		// The host can hand over the lane while claiming it, and the hint may have ended already then.
 		if (this._imageIds.size) {
@@ -186,7 +214,10 @@ export class AppWindowScreenshotHint extends Disposable {
 
 	/** Whether the feature and tips are on. */
 	private _isTurnedOn(): boolean {
-		return !!this._configurationService.getValue<boolean>(ChatConfiguration.AppWindowScreenshotsEnabled) && this._configurationService.getValue<boolean>(TIPS_ENABLED_SETTING) !== false;
+		return (
+			!!this._configurationService.getValue<boolean>(ChatConfiguration.AppWindowScreenshotsEnabled) &&
+			this._configurationService.getValue<boolean>(TIPS_ENABLED_SETTING) !== false
+		);
 	}
 
 	/** Whether the hint still applies: it is turned on, the input can take the screenshot, and the user hasn't captured one yet. */
@@ -275,7 +306,11 @@ export class AppWindowScreenshotHint extends Disposable {
 		this._render();
 		this._shownAt = Date.now();
 		this._log('shown', this._gesture, this._copy, this._imageIds.size, 0);
-		if (this._configurationService.getValue<boolean>(this._environmentService.isSessionsWindow ? AccessibilityVerbositySettingId.SessionsChat : AccessibilityVerbositySettingId.Chat)) {
+		if (
+			this._configurationService.getValue<boolean>(
+				this._environmentService.isSessionsWindow ? AccessibilityVerbositySettingId.SessionsChat : AccessibilityVerbositySettingId.Chat
+			)
+		) {
 			this._notice?.announce();
 		}
 	}
@@ -286,13 +321,15 @@ export class AppWindowScreenshotHint extends Disposable {
 		this._copy = copy;
 
 		const store = new DisposableStore();
-		const notice = store.add(new ChatInputNoticeWidget({
-			variant: ChatInputNoticeVariant.Tip,
-			className: 'chat-app-window-screenshot-hint',
-			ariaLabel,
-			ariaRoleDescription: localize('appWindowScreenshotHint.roleDescription', "tip"),
-			onEscape: () => this._end('dismissed'),
-		}));
+		const notice = store.add(
+			new ChatInputNoticeWidget({
+				variant: ChatInputNoticeVariant.Tip,
+				className: 'chat-app-window-screenshot-hint',
+				ariaLabel,
+				ariaRoleDescription: localize('appWindowScreenshotHint.roleDescription', 'tip'),
+				onEscape: () => this._end('dismissed')
+			})
+		);
 		append(notice.domNode, $(`span.chat-app-window-screenshot-hint-icon${ThemeIcon.asCSSSelector(Codicon.deviceCamera)}`, { 'aria-hidden': 'true' }));
 		const rendered = store.add(this._markdownRendererService.render(message, { actionHandler: () => this._runCommand() }));
 		append(notice.domNode, $('.chat-app-window-screenshot-hint-message')).appendChild(rendered.element);
@@ -314,15 +351,39 @@ export class AppWindowScreenshotHint extends Disposable {
 		const keybinding = this._keybindingService.lookupKeybinding(this._command.id);
 		const label = keybinding?.getLabel();
 		if (!keybinding || !label) {
-			const message = markdown(localize('appWindowScreenshotHint.palette', "Showing the agent your app? Next time, switch from your app to chat and run [{0}]({1}) from the Command Palette to attach a screenshot of its window.", escapeMarkdownSyntaxTokens(this._command.title), link));
+			const message = markdown(
+				localize(
+					'appWindowScreenshotHint.palette',
+					'Showing the agent your app? Next time, switch from your app to chat and run [{0}]({1}) from the Command Palette to attach a screenshot of its window.',
+					escapeMarkdownSyntaxTokens(this._command.title),
+					link
+				)
+			);
 			return { copy: 'palette', message, ariaLabel: renderAsPlaintext(message) };
 		}
 
 		const accelerator = keybinding.getElectronGlobalShortcutAccelerator();
-		const systemWide = !!accelerator && selectSystemWideKeybindings(this._keybindingService.getKeybindings(), this._contextKeyService).candidates.some(candidate => candidate.commandId === this._command.id && candidate.accelerator === accelerator);
-		const format = (key: string) => markdown(systemWide
-			? localize('appWindowScreenshotHint.systemWide', "Showing the agent your app? Next time, press [{0}]({1}) while your app is in front to attach a screenshot of its window.", escapeMarkdownSyntaxTokens(key), link)
-			: localize('appWindowScreenshotHint.inApp', "Showing the agent your app? Next time, switch from your app to chat and press [{0}]({1}) to attach a screenshot of its window.", escapeMarkdownSyntaxTokens(key), link));
+		const systemWide =
+			!!accelerator &&
+			selectSystemWideKeybindings(this._keybindingService.getKeybindings(), this._contextKeyService).candidates.some(
+				candidate => candidate.commandId === this._command.id && candidate.accelerator === accelerator
+			);
+		const format = (key: string) =>
+			markdown(
+				systemWide
+					? localize(
+							'appWindowScreenshotHint.systemWide',
+							'Showing the agent your app? Next time, press [{0}]({1}) while your app is in front to attach a screenshot of its window.',
+							escapeMarkdownSyntaxTokens(key),
+							link
+						)
+					: localize(
+							'appWindowScreenshotHint.inApp',
+							'Showing the agent your app? Next time, switch from your app to chat and press [{0}]({1}) to attach a screenshot of its window.',
+							escapeMarkdownSyntaxTokens(key),
+							link
+						)
+			);
 		return { copy: systemWide ? 'systemWide' : 'inApp', message: format(label), ariaLabel: renderAsPlaintext(format(keybinding.getAriaLabel() ?? label)) };
 	}
 
@@ -357,7 +418,19 @@ export class AppWindowScreenshotHint extends Disposable {
 		setChatInputStackSlot(this._target.container, ChatInputStackSlot.Empty);
 	}
 
-	private _log(action: AppWindowScreenshotHintAction, gesture: ChatImageAttachGesture, copy: AppWindowScreenshotHintCopy, imageCount: number, durationMs: number): void {
-		this._telemetryService.publicLog2<AppWindowScreenshotHintEvent, AppWindowScreenshotHintClassification>('screenshotTool.appWindowHint', { action, gesture, copy, imageCount, durationMs });
+	private _log(
+		action: AppWindowScreenshotHintAction,
+		gesture: ChatImageAttachGesture,
+		copy: AppWindowScreenshotHintCopy,
+		imageCount: number,
+		durationMs: number
+	): void {
+		this._telemetryService.publicLog2<AppWindowScreenshotHintEvent, AppWindowScreenshotHintClassification>('screenshotTool.appWindowHint', {
+			action,
+			gesture,
+			copy,
+			imageCount,
+			durationMs
+		});
 	}
 }

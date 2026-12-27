@@ -26,12 +26,11 @@ import { AiToolUsagePeriod } from '../common/aiToolUsagePeriod.js';
  * Counts runs of agent CLIs in integrated terminals and knows which are running now.
  */
 export class TerminalAgentObserver extends Disposable {
-
 	private readonly _running = new Map<number, AiTool>();
 
 	constructor(
 		private readonly _period: AiToolUsagePeriod,
-		@ITerminalService terminalService: ITerminalService,
+		@ITerminalService terminalService: ITerminalService
 	) {
 		super();
 		for (const instance of terminalService.instances) {
@@ -83,7 +82,6 @@ interface IExternalChangeBurst {
  * changes to files that source control ignores are not counted.
  */
 export class ExternalChangeObserver extends Disposable {
-
 	private readonly _vscodeWrites = new ResourceMap<number>();
 	private _burst: IExternalChangeBurst | undefined;
 	private readonly _burstEnd = this._register(new RunOnceScheduler(() => this._endBurst(), BURST_QUIET_PERIOD));
@@ -101,43 +99,52 @@ export class ExternalChangeObserver extends Disposable {
 		@IWorkspaceContextService private readonly _contextService: IWorkspaceContextService,
 		@ISCMService private readonly _scmService: ISCMService,
 		@IChatService private readonly _chatService: IChatService,
-		@IHostService private readonly _hostService: IHostService,
+		@IHostService private readonly _hostService: IHostService
 	) {
 		super();
-		this._register(fileService.onDidRunOperation(e => {
-			const now = Date.now();
-			this._recordVSCodeWrite(e.resource, now);
-			if (e.target) {
-				this._recordVSCodeWrite(e.target.resource, now);
-			}
-			if (this._vscodeWrites.size > MAX_TRACKED_VSCODE_WRITES) {
-				this._pruneVSCodeWrites();
-			}
-		}));
+		this._register(
+			fileService.onDidRunOperation(e => {
+				const now = Date.now();
+				this._recordVSCodeWrite(e.resource, now);
+				if (e.target) {
+					this._recordVSCodeWrite(e.target.resource, now);
+				}
+				if (this._vscodeWrites.size > MAX_TRACKED_VSCODE_WRITES) {
+					this._pruneVSCodeWrites();
+				}
+			})
+		);
 		this._register(fileService.onDidFilesChange(e => this._onDidChangeFiles([...e.rawAdded, ...e.rawUpdated, ...e.rawDeleted])));
 
 		for (const repository of this._scmService.repositories) {
 			this._watchRepository(repository);
 		}
 		this._register(this._scmService.onDidAddRepository(repository => this._watchRepository(repository)));
-		this._register(this._scmService.onDidRemoveRepository(repository => {
-			this._repositoryListeners.deleteAndDispose(repository);
-			this._lastSourceControlRefresh.delete(repository);
-		}));
+		this._register(
+			this._scmService.onDidRemoveRepository(repository => {
+				this._repositoryListeners.deleteAndDispose(repository);
+				this._lastSourceControlRefresh.delete(repository);
+			})
+		);
 
 		// Source control refreshes when the window gets focus.
-		this._register(this._hostService.onDidChangeFocus(focused => {
-			if (focused && this._pendingBursts.length) {
-				this._decideScheduler.schedule();
-			}
-		}));
+		this._register(
+			this._hostService.onDidChangeFocus(focused => {
+				if (focused && this._pendingBursts.length) {
+					this._decideScheduler.schedule();
+				}
+			})
+		);
 	}
 
 	private _watchRepository(repository: ISCMRepository): void {
-		this._repositoryListeners.set(repository, repository.provider.onDidChangeResources(() => {
-			this._lastSourceControlRefresh.set(repository, Date.now());
-			this._decidePendingBursts(false);
-		}));
+		this._repositoryListeners.set(
+			repository,
+			repository.provider.onDidChangeResources(() => {
+				this._lastSourceControlRefresh.set(repository, Date.now());
+				this._decidePendingBursts(false);
+			})
+		);
 	}
 
 	private _recordVSCodeWrite(resource: URI, now: number): void {
@@ -159,7 +166,7 @@ export class ExternalChangeObserver extends Disposable {
 			if (!this._isExternalWorkspaceChange(resource, now)) {
 				continue;
 			}
-			const burst = this._burst ??= { files: new ResourceSet(), tools: new Set(), branches: this._getBranches(), lastChange: now };
+			const burst = (this._burst ??= { files: new ResourceSet(), tools: new Set(), branches: this._getBranches(), lastChange: now });
 			burst.lastChange = now;
 			if (burst.files.size < MAX_BURST_FILES) {
 				burst.files.add(resource);
@@ -222,7 +229,11 @@ export class ExternalChangeObserver extends Disposable {
 	private _isReflectedBySourceControl(burst: IExternalChangeBurst): boolean {
 		for (const repository of this._scmService.repositories) {
 			const root = repository.provider.rootUri;
-			if (root && (this._lastSourceControlRefresh.get(repository) ?? 0) <= burst.lastChange && [...burst.files].some(file => isEqualOrParent(file, root))) {
+			if (
+				root &&
+				(this._lastSourceControlRefresh.get(repository) ?? 0) <= burst.lastChange &&
+				[...burst.files].some(file => isEqualOrParent(file, root))
+			) {
 				return false;
 			}
 		}
@@ -269,21 +280,22 @@ export class ExternalChangeObserver extends Disposable {
  * changes. Switching back to a diff that was already viewed does not count.
  */
 export class DiffViewObserver extends Disposable {
-
-	constructor(
-		period: AiToolUsagePeriod,
-		@IEditorService editorService: IEditorService,
-	) {
+	constructor(period: AiToolUsagePeriod, @IEditorService editorService: IEditorService) {
 		super();
-		this._register(editorService.onDidActiveEditorChange(() => {
-			const editor = editorService.activeEditor;
-			const resources = editor instanceof DiffEditorInput ? [editor.original.resource, editor.modified.resource]
-				: editor?.typeId === MultiDiffEditorInput.ID ? [editor.resource]
-					: [];
-			const diff = resources.filter(isDefined);
-			if (diff.length) {
-				period.addDiffView(diff);
-			}
-		}));
+		this._register(
+			editorService.onDidActiveEditorChange(() => {
+				const editor = editorService.activeEditor;
+				const resources =
+					editor instanceof DiffEditorInput
+						? [editor.original.resource, editor.modified.resource]
+						: editor?.typeId === MultiDiffEditorInput.ID
+							? [editor.resource]
+							: [];
+				const diff = resources.filter(isDefined);
+				if (diff.length) {
+					period.addDiffView(diff);
+				}
+			})
+		);
 	}
 }

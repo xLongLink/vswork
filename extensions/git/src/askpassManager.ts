@@ -65,13 +65,7 @@ async function computeContentHash(sourcePaths: SourceAskpassPaths): Promise<stri
 	const hash = crypto.createHash('sha256');
 
 	// Hash all source files in a deterministic order
-	const files = [
-		sourcePaths.askpass,
-		sourcePaths.askpassMain,
-		sourcePaths.sshAskpass,
-		sourcePaths.askpassEmpty,
-		sourcePaths.sshAskpassEmpty,
-	];
+	const files = [sourcePaths.askpass, sourcePaths.askpassMain, sourcePaths.sshAskpass, sourcePaths.askpassEmpty, sourcePaths.sshAskpassEmpty];
 
 	for (const file of files) {
 		const content = await fs.promises.readFile(file);
@@ -94,7 +88,7 @@ async function setWindowsPermissions(filePath: string, logger: LogOutputChannel)
 		return;
 	}
 
-	return new Promise<void>((resolve) => {
+	return new Promise<void>(resolve => {
 		// icacls <file> /inheritance:r /grant:r "<username>:F"
 		// /inheritance:r - Remove all inherited permissions
 		// /grant:r - Replace (not add) permissions, giving Full control to user
@@ -118,11 +112,7 @@ async function setWindowsPermissions(filePath: string, logger: LogOutputChannel)
  * Copies a file to the destination, creating parent directories as needed.
  * Sets restrictive permissions on the copied file.
  */
-async function copyFileSecure(
-	source: string,
-	dest: string,
-	logger: LogOutputChannel
-): Promise<void> {
+async function copyFileSecure(source: string, dest: string, logger: LogOutputChannel): Promise<void> {
 	const content = await fs.promises.readFile(source);
 	await fs.promises.writeFile(dest, content);
 	await setWindowsPermissions(dest, logger);
@@ -145,11 +135,7 @@ async function updateDirectoryMtime(dirPath: string, logger: LogOutputChannel): 
  * Garbage collects old content-addressed askpass directories that haven't been used in 7 days.
  * This prevents accumulation of old versions when VS Code updates.
  */
-async function garbageCollectOldDirectories(
-	askpassBaseDir: string,
-	currentHash: string,
-	logger: LogOutputChannel
-): Promise<void> {
+async function garbageCollectOldDirectories(askpassBaseDir: string, currentHash: string, logger: LogOutputChannel): Promise<void> {
 	try {
 		// Check if the askpass base directory exists
 		try {
@@ -160,7 +146,7 @@ async function garbageCollectOldDirectories(
 		}
 
 		const entries = await fs.promises.readdir(askpassBaseDir);
-		const sevenDaysAgo = Date.now() - (7 * 24 * 60 * 60 * 1000);
+		const sevenDaysAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
 
 		for (const entry of entries) {
 			// Skip the current content-addressed directory
@@ -212,17 +198,13 @@ export interface AskpassPaths {
  * @param storageDir The user-controlled storage directory (context.storageUri.fsPath)
  * @param logger Logger for diagnostic output
  */
-export async function ensureAskpassScripts(
-	sourceDir: string,
-	storageDir: string,
-	logger: LogOutputChannel
-): Promise<AskpassPaths> {
+export async function ensureAskpassScripts(sourceDir: string, storageDir: string, logger: LogOutputChannel): Promise<AskpassPaths> {
 	const sourcePaths: SourceAskpassPaths = {
 		askpass: path.join(sourceDir, 'askpass.sh'),
 		askpassMain: path.join(sourceDir, 'askpass-main.js'),
 		sshAskpass: path.join(sourceDir, 'ssh-askpass.sh'),
 		askpassEmpty: path.join(sourceDir, 'askpass-empty.sh'),
-		sshAskpassEmpty: path.join(sourceDir, 'ssh-askpass-empty.sh'),
+		sshAskpassEmpty: path.join(sourceDir, 'ssh-askpass-empty.sh')
 	};
 
 	// Compute content hash
@@ -238,7 +220,7 @@ export async function ensureAskpassScripts(
 		askpassMain: path.join(askpassDir, 'askpass-main.js'),
 		sshAskpass: path.join(askpassDir, 'ssh-askpass.sh'),
 		askpassEmpty: path.join(askpassDir, 'askpass-empty.sh'),
-		sshAskpassEmpty: path.join(askpassDir, 'ssh-askpass-empty.sh'),
+		sshAskpassEmpty: path.join(askpassDir, 'ssh-askpass-empty.sh')
 	};
 
 	// Check if already exists (fast path for subsequent activations)
@@ -268,7 +250,7 @@ export async function ensureAskpassScripts(
 		copyFileSecure(sourcePaths.askpassMain, destPaths.askpassMain, logger),
 		copyFileSecure(sourcePaths.sshAskpass, destPaths.sshAskpass, logger),
 		copyFileSecure(sourcePaths.askpassEmpty, destPaths.askpassEmpty, logger),
-		copyFileSecure(sourcePaths.sshAskpassEmpty, destPaths.sshAskpassEmpty, logger),
+		copyFileSecure(sourcePaths.sshAskpassEmpty, destPaths.sshAskpassEmpty, logger)
 	]);
 
 	logger.info(`[askpassManager] Successfully created content-addressed askpass scripts`);
@@ -287,13 +269,9 @@ export async function ensureAskpassScripts(
  * on Windows user/system setups (to keep paths stable across updates),
  * otherwise returns paths relative to the source directory.
  */
-export async function getAskpassPaths(
-	sourceDir: string,
-	storagePath: string | undefined,
-	logger: LogOutputChannel
-): Promise<AskpassPaths> {
+export async function getAskpassPaths(sourceDir: string, storagePath: string | undefined, logger: LogOutputChannel): Promise<AskpassPaths> {
 	// Try content-addressed paths on Windows user/system setups
-	if (storagePath && await isWindowsUserOrSystemSetup()) {
+	if (storagePath && (await isWindowsUserOrSystemSetup())) {
 		try {
 			return await ensureAskpassScripts(sourceDir, storagePath, logger);
 		} catch (err) {
@@ -307,6 +285,6 @@ export async function getAskpassPaths(
 		askpassMain: path.join(sourceDir, 'askpass-main.js'),
 		sshAskpass: path.join(sourceDir, 'ssh-askpass.sh'),
 		askpassEmpty: path.join(sourceDir, 'askpass-empty.sh'),
-		sshAskpassEmpty: path.join(sourceDir, 'ssh-askpass-empty.sh'),
+		sshAskpassEmpty: path.join(sourceDir, 'ssh-askpass-empty.sh')
 	};
 }

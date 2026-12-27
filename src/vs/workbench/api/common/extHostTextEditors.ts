@@ -8,7 +8,16 @@ import { Emitter, Event } from '../../../base/common/event.js';
 import { Disposable } from '../../../base/common/lifecycle.js';
 import { URI } from '../../../base/common/uri.js';
 import { IExtensionDescription } from '../../../platform/extensions/common/extensions.js';
-import { ExtHostEditorsShape, IEditorPropertiesChangeData, IMainContext, ITextDocumentShowOptions, ITextEditorDiffInformation, ITextEditorPositionData, MainContext, MainThreadTextEditorsShape } from './extHost.protocol.js';
+import {
+	ExtHostEditorsShape,
+	IEditorPropertiesChangeData,
+	IMainContext,
+	ITextDocumentShowOptions,
+	ITextEditorDiffInformation,
+	ITextEditorPositionData,
+	MainContext,
+	MainThreadTextEditorsShape
+} from './extHost.protocol.js';
 import { ExtHostDocumentsAndEditors } from './extHostDocumentsAndEditors.js';
 import { ExtHostTextEditor, TextEditorDecorationType } from './extHostTextEditor.js';
 import * as TypeConverters from './extHostTypeConverters.js';
@@ -16,7 +25,6 @@ import { TextEditorSelectionChangeKind, TextEditorChangeKind } from './extHostTy
 import * as vscode from 'vscode';
 
 export class ExtHostEditors extends Disposable implements ExtHostEditorsShape {
-
 	private readonly _onDidChangeTextEditorSelection = this._register(new Emitter<vscode.TextEditorSelectionChangeEvent>());
 	private readonly _onDidChangeTextEditorOptions = this._register(new Emitter<vscode.TextEditorOptionsChangeEvent>());
 	private readonly _onDidChangeTextEditorVisibleRanges = this._register(new Emitter<vscode.TextEditorVisibleRangesChangeEvent>());
@@ -37,7 +45,7 @@ export class ExtHostEditors extends Disposable implements ExtHostEditorsShape {
 
 	constructor(
 		mainContext: IMainContext,
-		private readonly _extHostDocumentsAndEditors: ExtHostDocumentsAndEditors,
+		private readonly _extHostDocumentsAndEditors: ExtHostDocumentsAndEditors
 	) {
 		super();
 		this._proxy = mainContext.getProxy(MainContext.MainThreadTextEditors);
@@ -54,15 +62,24 @@ export class ExtHostEditors extends Disposable implements ExtHostEditorsShape {
 	getVisibleTextEditors(internal: true): ExtHostTextEditor[];
 	getVisibleTextEditors(internal?: true): ExtHostTextEditor[] | vscode.TextEditor[] {
 		const editors = this._extHostDocumentsAndEditors.allEditors();
-		return internal
-			? editors
-			: editors.map(editor => editor.value);
+		return internal ? editors : editors.map(editor => editor.value);
 	}
 
 	showTextDocument(document: vscode.TextDocument, column: vscode.ViewColumn, preserveFocus: boolean): Promise<vscode.TextEditor>;
-	showTextDocument(document: vscode.TextDocument, options: { column: vscode.ViewColumn; preserveFocus: boolean; pinned: boolean }): Promise<vscode.TextEditor>;
-	showTextDocument(document: vscode.TextDocument, columnOrOptions: vscode.ViewColumn | vscode.TextDocumentShowOptions | undefined, preserveFocus?: boolean): Promise<vscode.TextEditor>;
-	async showTextDocument(document: vscode.TextDocument, columnOrOptions: vscode.ViewColumn | vscode.TextDocumentShowOptions | undefined, preserveFocus?: boolean): Promise<vscode.TextEditor> {
+	showTextDocument(
+		document: vscode.TextDocument,
+		options: { column: vscode.ViewColumn; preserveFocus: boolean; pinned: boolean }
+	): Promise<vscode.TextEditor>;
+	showTextDocument(
+		document: vscode.TextDocument,
+		columnOrOptions: vscode.ViewColumn | vscode.TextDocumentShowOptions | undefined,
+		preserveFocus?: boolean
+	): Promise<vscode.TextEditor>;
+	async showTextDocument(
+		document: vscode.TextDocument,
+		columnOrOptions: vscode.ViewColumn | vscode.TextDocumentShowOptions | undefined,
+		preserveFocus?: boolean
+	): Promise<vscode.TextEditor> {
 		let options: ITextDocumentShowOptions;
 		if (typeof columnOrOptions === 'number') {
 			options = {

@@ -19,18 +19,17 @@ import { ExecutionTarget } from '../../tsServer/server';
 const Config = Object.freeze({
 	enabled: 'implementationsCodeLens.enabled',
 	showOnInterfaceMethods: 'implementationsCodeLens.showOnInterfaceMethods',
-	showOnAllClassMethods: 'implementationsCodeLens.showOnAllClassMethods',
+	showOnAllClassMethods: 'implementationsCodeLens.showOnAllClassMethods'
 });
 
 export default class TypeScriptImplementationsCodeLensProvider extends TypeScriptBaseCodeLensProvider {
-
 	private readonly _enabled: ResourceUnifiedConfigValue<boolean>;
 	private readonly _showOnInterfaceMethods: ResourceUnifiedConfigValue<boolean>;
 	private readonly _showOnAllClassMethods: ResourceUnifiedConfigValue<boolean>;
 
 	public constructor(
 		client: ITypeScriptServiceClient,
-		protected _cachedResponse: CachedResponse<Proto.NavTreeResponse>,
+		protected _cachedResponse: CachedResponse<Proto.NavTreeResponse>
 	) {
 		super(client, _cachedResponse);
 
@@ -53,37 +52,38 @@ export default class TypeScriptImplementationsCodeLensProvider extends TypeScrip
 		return super.provideCodeLenses(document, token);
 	}
 
-	public async resolveCodeLens(
-		codeLens: ReferencesCodeLens,
-		token: vscode.CancellationToken,
-	): Promise<vscode.CodeLens> {
+	public async resolveCodeLens(codeLens: ReferencesCodeLens, token: vscode.CancellationToken): Promise<vscode.CodeLens> {
 		const args = typeConverters.Position.toFileLocationRequestArgs(codeLens.file, codeLens.range.start);
 		const response = await this.client.execute('implementation', args, token, {
 			lowPriority: true,
 			executionTarget: ExecutionTarget.Semantic,
-			cancelOnResourceChange: codeLens.document,
+			cancelOnResourceChange: codeLens.document
 		});
 		if (response.type !== 'response' || !response.body) {
-			codeLens.command = response.type === 'cancelled'
-				? TypeScriptBaseCodeLensProvider.cancelledCommand
-				: TypeScriptBaseCodeLensProvider.errorCommand;
+			codeLens.command = response.type === 'cancelled' ? TypeScriptBaseCodeLensProvider.cancelledCommand : TypeScriptBaseCodeLensProvider.errorCommand;
 			return codeLens;
 		}
 
 		const locations = response.body
-			.map(reference =>
-				// Only take first line on implementation: https://github.com/microsoft/vscode/issues/23924
-				new vscode.Location(this.client.toResource(reference.file),
-					reference.start.line === reference.end.line
-						? typeConverters.Range.fromTextSpan(reference)
-						: new vscode.Range(
-							typeConverters.Position.fromLocation(reference.start),
-							new vscode.Position(reference.start.line, 0))))
+			.map(
+				reference =>
+					// Only take first line on implementation: https://github.com/microsoft/vscode/issues/23924
+					new vscode.Location(
+						this.client.toResource(reference.file),
+						reference.start.line === reference.end.line
+							? typeConverters.Range.fromTextSpan(reference)
+							: new vscode.Range(typeConverters.Position.fromLocation(reference.start), new vscode.Position(reference.start.line, 0))
+					)
+			)
 			// Exclude original from implementations
-			.filter(location =>
-				!(location.uri.toString() === codeLens.document.toString() &&
-					location.range.start.line === codeLens.range.start.line &&
-					location.range.start.character === codeLens.range.start.character));
+			.filter(
+				location =>
+					!(
+						location.uri.toString() === codeLens.document.toString() &&
+						location.range.start.line === codeLens.range.start.line &&
+						location.range.start.character === codeLens.range.start.character
+					)
+			);
 
 		codeLens.command = this.getCommand(locations, codeLens);
 		return codeLens;
@@ -98,16 +98,10 @@ export default class TypeScriptImplementationsCodeLensProvider extends TypeScrip
 	}
 
 	private getTitle(locations: vscode.Location[]): string {
-		return locations.length === 1
-			? vscode.l10n.t("1 implementation")
-			: vscode.l10n.t("{0} implementations", locations.length);
+		return locations.length === 1 ? vscode.l10n.t('1 implementation') : vscode.l10n.t('{0} implementations', locations.length);
 	}
 
-	protected extractSymbol(
-		document: vscode.TextDocument,
-		item: Proto.NavigationTree,
-		parent: Proto.NavigationTree | undefined
-	): vscode.Range | undefined {
+	protected extractSymbol(document: vscode.TextDocument, item: Proto.NavigationTree, parent: Proto.NavigationTree | undefined): vscode.Range | undefined {
 		// Always show on interfaces
 		if (item.kind === PConst.Kind.interface) {
 			return getSymbolRange(document, item);
@@ -126,21 +120,12 @@ export default class TypeScriptImplementationsCodeLensProvider extends TypeScrip
 		}
 
 		// If configured, show on interface methods
-		if (
-			item.kind === PConst.Kind.method &&
-			parent?.kind === PConst.Kind.interface &&
-			this._showOnInterfaceMethods.getValue(document)
-		) {
+		if (item.kind === PConst.Kind.method && parent?.kind === PConst.Kind.interface && this._showOnInterfaceMethods.getValue(document)) {
 			return getSymbolRange(document, item);
 		}
 
-
 		// If configured, show on all class methods
-		if (
-			item.kind === PConst.Kind.method &&
-			parent?.kind === PConst.Kind.class &&
-			this._showOnAllClassMethods.getValue(document)
-		) {
+		if (item.kind === PConst.Kind.method && parent?.kind === PConst.Kind.class && this._showOnAllClassMethods.getValue(document)) {
 			// But not private ones as these can never be overridden
 			if (/\bprivate\b/.test(item.kindModifiers ?? '')) {
 				return undefined;
@@ -156,13 +141,12 @@ export function register(
 	selector: DocumentSelector,
 	language: LanguageDescription,
 	client: ITypeScriptServiceClient,
-	cachedResponse: CachedResponse<Proto.NavTreeResponse>,
+	cachedResponse: CachedResponse<Proto.NavTreeResponse>
 ) {
-	return conditionalRegistration([
-		requireHasModifiedUnifiedConfig(Config.enabled, language.id),
-		requireSomeCapability(client, ClientCapability.Semantic),
-	], () => {
-		return vscode.languages.registerCodeLensProvider(selector.semantic,
-			new TypeScriptImplementationsCodeLensProvider(client, cachedResponse));
-	});
+	return conditionalRegistration(
+		[requireHasModifiedUnifiedConfig(Config.enabled, language.id), requireSomeCapability(client, ClientCapability.Semantic)],
+		() => {
+			return vscode.languages.registerCodeLensProvider(selector.semantic, new TypeScriptImplementationsCodeLensProvider(client, cachedResponse));
+		}
+	);
 }

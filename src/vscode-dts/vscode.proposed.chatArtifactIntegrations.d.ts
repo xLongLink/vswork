@@ -6,10 +6,8 @@
 /* eslint-disable local/vscode-dts-string-type-literals, local/vscode-dts-literal-or-types -- Snapshots and outcomes use the framework's serializable discriminated contracts. */
 
 declare module 'vscode' {
-
 	export type ChatArtifactAvailability =
-		| { readonly kind: 'available' | 'loading' }
-		| { readonly kind: 'authenticationRequired' | 'stale' | 'unavailable' | 'error'; readonly reason: string };
+		{ readonly kind: 'available' | 'loading' } | { readonly kind: 'authenticationRequired' | 'stale' | 'unavailable' | 'error'; readonly reason: string };
 
 	/** Plain-text presentation shared by artifact pills and other artifact surfaces. */
 	export interface ChatArtifactPresentation {
@@ -130,9 +128,7 @@ declare module 'vscode' {
 
 	export type ChatArtifactJsonValue = null | boolean | number | string | readonly ChatArtifactJsonValue[] | { readonly [key: string]: ChatArtifactJsonValue };
 
-	export type ChatArtifactActionResult =
-		| { readonly kind: 'completed'; readonly summary: string }
-		| { readonly kind: 'skipped'; readonly reason: string };
+	export type ChatArtifactActionResult = { readonly kind: 'completed'; readonly summary: string } | { readonly kind: 'skipped'; readonly reason: string };
 
 	export type ChatArtifactActionReconciliation =
 		| { readonly kind: 'completed'; readonly summary: string }
@@ -160,7 +156,10 @@ declare module 'vscode' {
 		readonly kind?: 'code';
 		readonly executionScope: 'resource' | 'resourceAndWorkspace';
 		/** Revalidates state and permissions before the editor reserves the external effect. */
-		prepare(context: ChatArtifactActionContext, token: CancellationToken): ProviderResult<{ readonly kind: 'ready' } | { readonly kind: 'skipped'; readonly reason: string }>;
+		prepare(
+			context: ChatArtifactActionContext,
+			token: CancellationToken
+		): ProviderResult<{ readonly kind: 'ready' } | { readonly kind: 'skipped'; readonly reason: string }>;
 		/** Revalidate state and required permissions before changing the resource; cancellation does not imply rollback. */
 		run(context: ChatArtifactActionContext, token: CancellationToken): ProviderResult<ChatArtifactActionResult | void>;
 		/** Checks an uncertain outcome without repeating the mutation. */
@@ -174,7 +173,10 @@ declare module 'vscode' {
 	export interface ChatArtifactPromptAction extends ChatArtifactActionDescriptor {
 		readonly kind: 'prompt';
 		/** Prepares text without sending it. The editor routes and tracks the ordinary chat turn, with its normal permissions. */
-		providePrompt(context: ChatArtifactActionContext, token: CancellationToken): ProviderResult<ChatArtifactPrompt | { readonly kind: 'skipped'; readonly reason: string }>;
+		providePrompt(
+			context: ChatArtifactActionContext,
+			token: CancellationToken
+		): ProviderResult<ChatArtifactPrompt | { readonly kind: 'skipped'; readonly reason: string }>;
 	}
 
 	export type ChatArtifactAction = ChatArtifactCodeAction | ChatArtifactPromptAction;
@@ -191,16 +193,17 @@ declare module 'vscode' {
 		readonly consentVersion?: string;
 	}
 
-	export type ChatArtifactAutomationOption = ChatArtifactAutomationOptionDescriptor & (
-		| { readonly kind: 'boolean'; readonly defaultValue: false }
-		| {
-			readonly kind: 'enum';
-			readonly choices: readonly { readonly value: string; readonly label: string; readonly description?: string }[];
-			readonly disabledValue: string;
-			/** Must equal disabledValue; only the user can enable automation. */
-			readonly defaultValue: string;
-		}
-	);
+	export type ChatArtifactAutomationOption = ChatArtifactAutomationOptionDescriptor &
+		(
+			| { readonly kind: 'boolean'; readonly defaultValue: false }
+			| {
+					readonly kind: 'enum';
+					readonly choices: readonly { readonly value: string; readonly label: string; readonly description?: string }[];
+					readonly disabledValue: string;
+					/** Must equal disabledValue; only the user can enable automation. */
+					readonly defaultValue: string;
+			  }
+		);
 
 	export interface ChatArtifactAutomationConfiguration {
 		readonly revision: number;
@@ -278,11 +281,13 @@ declare module 'vscode' {
 		readonly credentialScope: string;
 	}
 
-	export type ChatArtifactMatchResult = ChatArtifactResourceMatch | {
-		readonly kind: 'authenticationRequired';
-		readonly reason: string;
-		readonly main: ChatArtifactMainPresentation;
-	};
+	export type ChatArtifactMatchResult =
+		| ChatArtifactResourceMatch
+		| {
+				readonly kind: 'authenticationRequired';
+				readonly reason: string;
+				readonly main: ChatArtifactMainPresentation;
+		  };
 
 	export interface ChatArtifactIntegrationProvider {
 		/** One line of plain text, at most 100 characters. */

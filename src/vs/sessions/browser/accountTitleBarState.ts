@@ -33,7 +33,7 @@ export interface IResolvedAccountInfo {
  */
 export async function resolveAccountInfo(
 	defaultAccountService: IDefaultAccountService,
-	authenticationService: IAuthenticationService,
+	authenticationService: IAuthenticationService
 ): Promise<IResolvedAccountInfo | undefined> {
 	const account = asShownAccount(await defaultAccountService.getDefaultAccount());
 	if (account) {
@@ -41,7 +41,7 @@ export async function resolveAccountInfo(
 			accountName: account.accountName,
 			accountProviderId: account.authenticationProvider.id,
 			accountProviderLabel: account.authenticationProvider.name,
-			accountIcon: await getSessionAccountIcon(authenticationService, account.authenticationProvider.id, account.sessionId),
+			accountIcon: await getSessionAccountIcon(authenticationService, account.authenticationProvider.id, account.sessionId)
 		};
 	}
 
@@ -52,7 +52,7 @@ export async function resolveAccountInfo(
 				accountName: sessions[0].account.label,
 				accountProviderId: 'github',
 				accountProviderLabel: 'GitHub',
-				accountIcon: sessions[0].account.icon,
+				accountIcon: sessions[0].account.icon
 			};
 		}
 	} catch {
@@ -136,9 +136,9 @@ export function getAccountTitleBarState(context: IAccountTitleBarStateContext): 
 			source: 'account',
 			kind: 'default',
 			icon: ThemeIcon.modify(Codicon.loading, 'spin'),
-			label: localize('loadingAccount', "Loading Account..."),
-			ariaLabel: localize('loadingAccountAria', "Loading account"),
-			revealLabelOnHover: true,
+			label: localize('loadingAccount', 'Loading Account...'),
+			ariaLabel: localize('loadingAccountAria', 'Loading account'),
+			revealLabelOnHover: true
 		};
 	}
 
@@ -155,8 +155,8 @@ export function getAccountTitleBarState(context: IAccountTitleBarStateContext): 
 			label: context.accountName,
 			revealLabelOnHover: true,
 			ariaLabel: context.accountProviderLabel
-				? localize('accountSignedInAria', "Signed in as {0} with {1}", context.accountName, context.accountProviderLabel)
-				: localize('accountSignedInAriaNameOnly', "Signed in as {0}", context.accountName),
+				? localize('accountSignedInAria', 'Signed in as {0} with {1}', context.accountName, context.accountProviderLabel)
+				: localize('accountSignedInAriaNameOnly', 'Signed in as {0}', context.accountName)
 		};
 	}
 
@@ -164,15 +164,15 @@ export function getAccountTitleBarState(context: IAccountTitleBarStateContext): 
 		source: 'account',
 		kind: 'prominent',
 		icon: Codicon.account,
-		label: localize('signInLabel', "Sign In"),
-		ariaLabel: localize('signInAria', "Sign in to your account"),
+		label: localize('signInLabel', 'Sign In'),
+		ariaLabel: localize('signInAria', 'Sign in to your account')
 	};
 }
 
 function getCopilotPresentation(
 	entitlement: ChatEntitlement,
 	sentiment: IChatSentiment,
-	quotas: { readonly chat?: IQuotaSnapshot; readonly completions?: IQuotaSnapshot },
+	quotas: { readonly chat?: IQuotaSnapshot; readonly completions?: IQuotaSnapshot }
 ): IAccountTitleBarState | undefined {
 	if (sentiment.hidden) {
 		return undefined;
@@ -183,8 +183,8 @@ function getCopilotPresentation(
 			source: 'copilot',
 			kind: 'default',
 			icon: Codicon.account,
-			label: localize('agentsSignInOptional', "Sign In"),
-			ariaLabel: localize('agentsSignInOptionalAria', "Sign in to GitHub to use more agents"),
+			label: localize('agentsSignInOptional', 'Sign In'),
+			ariaLabel: localize('agentsSignInOptionalAria', 'Sign in to GitHub to use more agents')
 		};
 	}
 
@@ -193,10 +193,10 @@ function getCopilotPresentation(
 			source: 'copilot',
 			kind: 'warning',
 			icon: Codicon.account,
-			label: localize('copilotUnavailable', "Copilot Unavailable"),
+			label: localize('copilotUnavailable', 'Copilot Unavailable'),
 			ariaLabel: sentiment.untrusted
-				? localize('copilotUnavailableUntrustedAria', "GitHub Copilot is unavailable in untrusted workspaces")
-				: localize('copilotUnavailableDisabledAria', "GitHub Copilot is disabled"),
+				? localize('copilotUnavailableUntrustedAria', 'GitHub Copilot is unavailable in untrusted workspaces')
+				: localize('copilotUnavailableDisabledAria', 'GitHub Copilot is disabled')
 		};
 	}
 
@@ -207,9 +207,9 @@ function getCopilotPresentation(
 			source: 'copilot',
 			kind: 'warning',
 			icon: Codicon.account,
-			label: localize('copilotQuotaReached', "Quota Reached"),
+			label: localize('copilotQuotaReached', 'Quota Reached'),
 			dotBadge: 'error',
-			ariaLabel: getQuotaReachedAriaLabel(chatQuotaExceeded, completionsQuotaExceeded),
+			ariaLabel: getQuotaReachedAriaLabel(chatQuotaExceeded, completionsQuotaExceeded)
 		};
 	}
 
@@ -219,10 +219,10 @@ function getCopilotPresentation(
 			source: 'copilot',
 			kind: remainingPercent <= 10 ? 'warning' : 'accent',
 			icon: Codicon.account,
-			label: localize('copilotTokensRemaining', "Tokens Remaining"),
+			label: localize('copilotTokensRemaining', 'Tokens Remaining'),
 			badge: `${remainingPercent}%`,
 			dotBadge: remainingPercent <= 10 ? 'error' : 'warning',
-			ariaLabel: localize('copilotTokensRemainingAria', "{0}% GitHub Copilot tokens remaining", remainingPercent),
+			ariaLabel: localize('copilotTokensRemainingAria', '{0}% GitHub Copilot tokens remaining', remainingPercent)
 		};
 	}
 
@@ -236,9 +236,7 @@ function getLowestPositivePercent(...quotas: Array<IQuotaSnapshot | undefined>):
 			continue;
 		}
 
-		lowest = typeof lowest === 'number'
-			? Math.min(lowest, quota.percentRemaining)
-			: quota.percentRemaining;
+		lowest = typeof lowest === 'number' ? Math.min(lowest, quota.percentRemaining) : quota.percentRemaining;
 	}
 
 	return lowest;
@@ -246,12 +244,12 @@ function getLowestPositivePercent(...quotas: Array<IQuotaSnapshot | undefined>):
 
 function getQuotaReachedAriaLabel(chatQuotaExceeded: boolean, completionsQuotaExceeded: boolean): string {
 	if (chatQuotaExceeded && completionsQuotaExceeded) {
-		return localize('copilotAllQuotaReachedAria', "GitHub Copilot chat and inline suggestion quota reached");
+		return localize('copilotAllQuotaReachedAria', 'GitHub Copilot chat and inline suggestion quota reached');
 	}
 
 	if (chatQuotaExceeded) {
-		return localize('copilotChatQuotaReachedAria', "GitHub Copilot chat quota reached");
+		return localize('copilotChatQuotaReachedAria', 'GitHub Copilot chat quota reached');
 	}
 
-	return localize('copilotCompletionsQuotaReachedAria', "GitHub Copilot inline suggestion quota reached");
+	return localize('copilotCompletionsQuotaReachedAria', 'GitHub Copilot inline suggestion quota reached');
 }

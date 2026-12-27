@@ -8,7 +8,11 @@ import { constObservable, derived, IObservable, observableFromEvent, observableV
 import { localize } from '../../../../../nls.js';
 import { IStorageService, StorageScope, StorageTarget } from '../../../../../platform/storage/common/storage.js';
 import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
-import { IModelPickerComparison, IModelPickerComparisonState, IModelPickerComparisonVariant } from '../../../chat/browser/widget/input/modelPicker/modelPickerComparison.js';
+import {
+	IModelPickerComparison,
+	IModelPickerComparisonState,
+	IModelPickerComparisonVariant
+} from '../../../chat/browser/widget/input/modelPicker/modelPickerComparison.js';
 import { SESSION_COMPARISON_MAX_ATTEMPTS, SESSION_COMPARISON_MIN_ATTEMPTS } from '../../common/sessionComparison.js';
 import { COMPARE_SESSION_MODELS_COMMAND_ID } from '../../common/sessionCommands.js';
 import { CompareAgentsSpotlight } from './compareAgentsSpotlight.js';
@@ -34,10 +38,7 @@ export interface IComparisonAttempt {
 	readonly variantLabel?: string;
 }
 
-function configurationsEqual(
-	left: IModelPickerComparisonVariant['configuration'],
-	right: IModelPickerComparisonVariant['configuration'],
-): boolean {
+function configurationsEqual(left: IModelPickerComparisonVariant['configuration'], right: IModelPickerComparisonVariant['configuration']): boolean {
 	const leftKeys = Object.keys(left);
 	return leftKeys.length === Object.keys(right).length && leftKeys.every(key => left[key] === right[key]);
 }
@@ -45,9 +46,10 @@ function configurationsEqual(
 function getDistinctVariants(selection: IComparisonModelSelection, modelId: string): readonly IModelPickerComparisonVariant[] {
 	const baseConfiguration = selection.baseConfigurations?.[modelId];
 	const variants = selection.variants[modelId] ?? [];
-	return variants.filter((variant, index) =>
-		(!baseConfiguration || !configurationsEqual(variant.configuration, baseConfiguration))
-		&& variants.findIndex(candidate => configurationsEqual(candidate.configuration, variant.configuration)) === index
+	return variants.filter(
+		(variant, index) =>
+			(!baseConfiguration || !configurationsEqual(variant.configuration, baseConfiguration)) &&
+			variants.findIndex(candidate => configurationsEqual(candidate.configuration, variant.configuration)) === index
 	);
 }
 
@@ -65,14 +67,14 @@ function normalizeSelectionVariants(selection: IComparisonModelSelection): IComp
 function reconcileSelectionVariants(
 	selection: IComparisonModelSelection,
 	modelId: string,
-	baseConfiguration: IModelPickerComparisonVariant['configuration'],
+	baseConfiguration: IModelPickerComparisonVariant['configuration']
 ): IComparisonModelSelection {
 	if (!selection.models.includes(modelId)) {
 		return selection;
 	}
 	return normalizeSelectionVariants({
 		...selection,
-		baseConfigurations: { ...selection.baseConfigurations, [modelId]: baseConfiguration },
+		baseConfigurations: { ...selection.baseConfigurations, [modelId]: baseConfiguration }
 	});
 }
 
@@ -100,19 +102,19 @@ function getAttempts(selection: IComparisonModelSelection | undefined): readonly
 	}
 	return selection.models.flatMap(modelId => [
 		{ modelId },
-		...getDistinctVariants(selection, modelId).map(variant => ({ modelId, configuration: variant.configuration, variantLabel: variant.label })),
+		...getDistinctVariants(selection, modelId).map(variant => ({ modelId, configuration: variant.configuration, variantLabel: variant.label }))
 	]);
 }
 
 /** The composer pill text: the attempt models by name, or a count when names are not resolvable. */
 function getAttemptsSummaryText(attempts: readonly IComparisonAttempt[], getModelLabel?: (modelId: string) => string | undefined): string {
-	const labels = getModelLabel && attempts.map(attempt => {
-		const label = getModelLabel(attempt.modelId);
-		return label && (attempt.variantLabel ? `${label} ${attempt.variantLabel}` : label);
-	});
-	return labels?.every((label): label is string => !!label)
-		? labels.join(', ')
-		: localize('comparisonPicker.summary', "{0} Attempts", attempts.length);
+	const labels =
+		getModelLabel &&
+		attempts.map(attempt => {
+			const label = getModelLabel(attempt.modelId);
+			return label && (attempt.variantLabel ? `${label} ${attempt.variantLabel}` : label);
+		});
+	return labels?.every((label): label is string => !!label) ? labels.join(', ') : localize('comparisonPicker.summary', '{0} Attempts', attempts.length);
 }
 
 /** How many models are selected, flagged when there are more than a comparison can run. */
@@ -121,9 +123,9 @@ function getAttemptsStatus(count: number): { readonly text: string; readonly war
 		return undefined;
 	}
 	if (count > SESSION_COMPARISON_MAX_ATTEMPTS) {
-		return { text: localize('comparisonPicker.selectedOverLimit', "{0} selected · {1} max", count, SESSION_COMPARISON_MAX_ATTEMPTS), warning: true };
+		return { text: localize('comparisonPicker.selectedOverLimit', '{0} selected · {1} max', count, SESSION_COMPARISON_MAX_ATTEMPTS), warning: true };
 	}
-	return { text: localize('comparisonPicker.selectedCount', "{0} selected", count) };
+	return { text: localize('comparisonPicker.selectedCount', '{0} selected', count) };
 }
 
 export class SessionComparisonModelSelection extends Disposable implements IModelPickerComparison {
@@ -134,21 +136,29 @@ export class SessionComparisonModelSelection extends Disposable implements IMode
 	private readonly _step = observableValue<ComparisonStep>(this, 'attempts');
 	private readonly _discovered: IObservable<boolean>;
 
-	readonly label = localize('comparisonPicker.compare', "Compare Models");
-	readonly description = derived(this, reader => this._reviewAvailable.read(reader)
-		? localize('comparisonPicker.attemptsDescription', "Select two or more models to run one prompt in parallel. Compare results or have them judged and combined.")
-		: localize('comparisonPicker.chatAttemptsDescription', "Select two or more models to run one prompt in parallel and compare their responses side by side."));
+	readonly label = localize('comparisonPicker.compare', 'Compare Models');
+	readonly description = derived(this, reader =>
+		this._reviewAvailable.read(reader)
+			? localize(
+					'comparisonPicker.attemptsDescription',
+					'Select two or more models to run one prompt in parallel. Compare results or have them judged and combined.'
+				)
+			: localize(
+					'comparisonPicker.chatAttemptsDescription',
+					'Select two or more models to run one prompt in parallel and compare their responses side by side.'
+				)
+	);
 	readonly startCommandId = COMPARE_SESSION_MODELS_COMMAND_ID;
 	readonly configured = derived(this, reader => !!this._committed.read(reader));
 	readonly enabled = derived(this, reader => this.configured.read(reader) && (this.available.read(reader) || this._pending.read(reader)));
 	readonly showPickerHint: IObservable<boolean>;
 	readonly attempts = derived(this, reader => getAttempts(this._committed.read(reader)));
 	readonly attemptModelIds = derived(this, reader => this.attempts.read(reader).map(attempt => attempt.modelId));
-	readonly judgeModelId = derived(this, reader => this._reviewAvailable.read(reader) ? this._committed.read(reader)?.judge : undefined);
-	readonly synthesizerModelId = derived(this, reader => this._reviewAvailable.read(reader) ? this._committed.read(reader)?.synthesizer : undefined);
-	readonly summary = derived(this, reader => this.enabled.read(reader)
-		? getAttemptsSummaryText(this.attempts.read(reader), this._getModelLabel)
-		: undefined);
+	readonly judgeModelId = derived(this, reader => (this._reviewAvailable.read(reader) ? this._committed.read(reader)?.judge : undefined));
+	readonly synthesizerModelId = derived(this, reader => (this._reviewAvailable.read(reader) ? this._committed.read(reader)?.synthesizer : undefined));
+	readonly summary = derived(this, reader =>
+		this.enabled.read(reader) ? getAttemptsSummaryText(this.attempts.read(reader), this._getModelLabel) : undefined
+	);
 	readonly state = derived<IModelPickerComparisonState | undefined>(this, reader => {
 		const draft = this._draft.read(reader);
 		if (!draft || !this.available.read(reader)) {
@@ -161,27 +171,41 @@ export class SessionComparisonModelSelection extends Disposable implements IMode
 		const attemptCount = getAttemptCount(draft);
 		const valid = attemptCount >= SESSION_COMPARISON_MIN_ATTEMPTS && attemptCount <= SESSION_COMPARISON_MAX_ATTEMPTS;
 		return {
-			title: step === 'attempts' ? localize('comparisonPicker.attempts', "Attempts")
-				: step === 'judge' ? localize('comparisonPicker.judge', "Judge")
-					: localize('comparisonPicker.synthesizer', "Synthesizer"),
-			description: step === 'attempts' ? this.description.read(reader)
-				: step === 'judge' ? localize('comparisonPicker.judgeDescription', "Select a model to review the attempts and pick a winner. Skip this step to compare them yourself.")
-					: localize('comparisonPicker.synthesizerDescription', "Select a model to combine the best parts of each attempt. Synthesis starts only when you ask."),
+			title:
+				step === 'attempts'
+					? localize('comparisonPicker.attempts', 'Attempts')
+					: step === 'judge'
+						? localize('comparisonPicker.judge', 'Judge')
+						: localize('comparisonPicker.synthesizer', 'Synthesizer'),
+			description:
+				step === 'attempts'
+					? this.description.read(reader)
+					: step === 'judge'
+						? localize(
+								'comparisonPicker.judgeDescription',
+								'Select a model to review the attempts and pick a winner. Skip this step to compare them yourself.'
+							)
+						: localize(
+								'comparisonPicker.synthesizerDescription',
+								'Select a model to combine the best parts of each attempt. Synthesis starts only when you ask.'
+							),
 			summary: getAttemptsSummaryText(getAttempts(draft), this._getModelLabel),
-			selectedModelIds: step === 'attempts' ? models : step === 'judge' ? judge ? [judge] : [] : synthesizer ? [synthesizer] : [],
+			selectedModelIds: step === 'attempts' ? models : step === 'judge' ? (judge ? [judge] : []) : synthesizer ? [synthesizer] : [],
 			multiple: step === 'attempts',
 			maxSelections: step === 'attempts' ? Number.POSITIVE_INFINITY : 1,
 			canGoBack: step !== 'attempts',
-			canGoNext: this._reviewAvailable.read(reader) && valid && (step === 'attempts' || step === 'judge' && judge !== undefined),
+			canGoNext: this._reviewAvailable.read(reader) && valid && (step === 'attempts' || (step === 'judge' && judge !== undefined)),
 			canFinish: valid,
 			hasNextStep: this._reviewAvailable.read(reader) && step !== 'synthesizer',
-			backLabel: step === 'judge'
-				? localize('comparisonPicker.configureAttempts', "Configure Attempts")
-				: localize('comparisonPicker.configureJudge', "Configure Judge"),
-			nextLabel: step === 'attempts'
-				? localize('comparisonPicker.configureJudge', "Configure Judge")
-				: localize('comparisonPicker.configureSynthesis', "Configure Synthesis"),
-			status: step === 'attempts' ? getAttemptsStatus(attemptCount) : undefined,
+			backLabel:
+				step === 'judge'
+					? localize('comparisonPicker.configureAttempts', 'Configure Attempts')
+					: localize('comparisonPicker.configureJudge', 'Configure Judge'),
+			nextLabel:
+				step === 'attempts'
+					? localize('comparisonPicker.configureJudge', 'Configure Judge')
+					: localize('comparisonPicker.configureSynthesis', 'Configure Synthesis'),
+			status: step === 'attempts' ? getAttemptsStatus(attemptCount) : undefined
 		};
 	});
 
@@ -192,12 +216,14 @@ export class SessionComparisonModelSelection extends Disposable implements IMode
 		showPickerHint: IObservable<boolean> = constObservable(false),
 		private readonly _pending: IObservable<boolean> = constObservable(false),
 		@IStorageService private readonly _storageService: IStorageService,
-		@IInstantiationService private readonly _instantiationService: IInstantiationService,
+		@IInstantiationService private readonly _instantiationService: IInstantiationService
 	) {
 		super();
-		this._discovered = observableFromEvent(this,
+		this._discovered = observableFromEvent(
+			this,
 			_storageService.onDidChangeValue(StorageScope.APPLICATION, SessionComparisonModelSelection._discoveredStorageKey, this._store),
-			() => _storageService.getBoolean(SessionComparisonModelSelection._discoveredStorageKey, StorageScope.APPLICATION, false));
+			() => _storageService.getBoolean(SessionComparisonModelSelection._discoveredStorageKey, StorageScope.APPLICATION, false)
+		);
 		this.showPickerHint = derived(this, reader => showPickerHint.read(reader) && !this._discovered.read(reader));
 	}
 
@@ -277,7 +303,7 @@ export class SessionComparisonModelSelection extends Disposable implements IMode
 		modelId: string,
 		configuration: Readonly<Record<string, string | number | boolean | null>>,
 		label: string,
-		baseConfiguration?: Readonly<Record<string, string | number | boolean | null>>,
+		baseConfiguration?: Readonly<Record<string, string | number | boolean | null>>
 	): void {
 		const draft = this._getDraft();
 		if (!draft.models.includes(modelId)) {
@@ -286,9 +312,7 @@ export class SessionComparisonModelSelection extends Disposable implements IMode
 		const updated = {
 			...draft,
 			variants: { ...draft.variants, [modelId]: [...(draft.variants[modelId] ?? []), { configuration, label }] },
-			baseConfigurations: baseConfiguration
-				? { ...draft.baseConfigurations, [modelId]: baseConfiguration }
-				: draft.baseConfigurations,
+			baseConfigurations: baseConfiguration ? { ...draft.baseConfigurations, [modelId]: baseConfiguration } : draft.baseConfigurations
 		};
 		this._draft.set(normalizeSelectionVariants(updated), undefined);
 	}
@@ -307,10 +331,8 @@ export class SessionComparisonModelSelection extends Disposable implements IMode
 				const reconciled = reconcileSelectionVariants(committed, modelId, baseConfiguration);
 				const attemptCount = getAttemptCount(reconciled);
 				this._committed.set(
-					attemptCount >= SESSION_COMPARISON_MIN_ATTEMPTS && attemptCount <= SESSION_COMPARISON_MAX_ATTEMPTS
-						? reconciled
-						: undefined,
-					tx,
+					attemptCount >= SESSION_COMPARISON_MIN_ATTEMPTS && attemptCount <= SESSION_COMPARISON_MAX_ATTEMPTS ? reconciled : undefined,
+					tx
 				);
 			}
 			this._draft.set(reconcileSelectionVariants(draft, modelId, baseConfiguration), tx);
@@ -350,7 +372,12 @@ export class SessionComparisonModelSelection extends Disposable implements IMode
 		transaction(tx => {
 			const committed = this._committed.get();
 			const reviewAvailable = this._reviewAvailable.get();
-			if (committed && [...committed.models, ...(reviewAvailable ? [committed.judge, committed.synthesizer] : [])].some(id => id !== undefined && !availableIds.has(id))) {
+			if (
+				committed &&
+				[...committed.models, ...(reviewAvailable ? [committed.judge, committed.synthesizer] : [])].some(
+					id => id !== undefined && !availableIds.has(id)
+				)
+			) {
 				this._committed.set(undefined, tx);
 			}
 			const draft = this._draft.get();
@@ -358,14 +385,16 @@ export class SessionComparisonModelSelection extends Disposable implements IMode
 				return;
 			}
 			const models = draft.models.filter(id => availableIds.has(id));
-			const judge = !reviewAvailable || draft.judge && availableIds.has(draft.judge) ? draft.judge : undefined;
-			const synthesizer = !reviewAvailable || judge && draft.synthesizer && availableIds.has(draft.synthesizer) ? draft.synthesizer : undefined;
-			const variants = models.length !== draft.models.length
-				? Object.fromEntries(Object.entries(draft.variants).filter(([modelId]) => models.includes(modelId)))
-				: draft.variants;
-			const baseConfigurations = models.length !== draft.models.length
-				? Object.fromEntries(Object.entries(draft.baseConfigurations ?? {}).filter(([modelId]) => models.includes(modelId)))
-				: draft.baseConfigurations;
+			const judge = !reviewAvailable || (draft.judge && availableIds.has(draft.judge)) ? draft.judge : undefined;
+			const synthesizer = !reviewAvailable || (judge && draft.synthesizer && availableIds.has(draft.synthesizer)) ? draft.synthesizer : undefined;
+			const variants =
+				models.length !== draft.models.length
+					? Object.fromEntries(Object.entries(draft.variants).filter(([modelId]) => models.includes(modelId)))
+					: draft.variants;
+			const baseConfigurations =
+				models.length !== draft.models.length
+					? Object.fromEntries(Object.entries(draft.baseConfigurations ?? {}).filter(([modelId]) => models.includes(modelId)))
+					: draft.baseConfigurations;
 			if (models.length !== draft.models.length || judge !== draft.judge || synthesizer !== draft.synthesizer) {
 				this._draft.set({ ...draft, models, judge, synthesizer, variants, baseConfigurations }, tx);
 				if (models.length !== draft.models.length) {

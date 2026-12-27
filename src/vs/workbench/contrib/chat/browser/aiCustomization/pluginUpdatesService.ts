@@ -12,7 +12,13 @@ import { URI } from '../../../../../base/common/uri.js';
 import { localize } from '../../../../../nls.js';
 import { InstantiationType, registerSingleton } from '../../../../../platform/instantiation/common/extensions.js';
 import { createDecorator } from '../../../../../platform/instantiation/common/instantiation.js';
-import { ICustomizationHarnessService, ICustomizationMarketplaceInfo, ICustomizationPluginUpdateCheck, ICustomizationPluginUpdateProvider, ICustomizationPluginUpdateResult } from '../../common/customizationHarnessService.js';
+import {
+	ICustomizationHarnessService,
+	ICustomizationMarketplaceInfo,
+	ICustomizationPluginUpdateCheck,
+	ICustomizationPluginUpdateProvider,
+	ICustomizationPluginUpdateResult
+} from '../../common/customizationHarnessService.js';
 
 export interface IPluginUpdatesState {
 	/** Undefined when the active harness can't check for plugin updates. */
@@ -65,25 +71,38 @@ export class PluginUpdatesService extends Disposable implements IPluginUpdatesSe
 	private generation = 0;
 	private refreshingGeneration: number | undefined;
 
-	constructor(
-		@ICustomizationHarnessService private readonly harnessService: ICustomizationHarnessService,
-	) {
+	constructor(@ICustomizationHarnessService private readonly harnessService: ICustomizationHarnessService) {
 		super();
-		this._state = observableValue<IPluginUpdatesState>(this, { provider: undefined, sessionResource: harnessService.activeSessionResource.get(), checks: [], loading: false });
+		this._state = observableValue<IPluginUpdatesState>(this, {
+			provider: undefined,
+			sessionResource: harnessService.activeSessionResource.get(),
+			checks: [],
+			loading: false
+		});
 		this.state = this._state;
 		this.updatesAvailable = derived(this, reader => this._state.read(reader).checks.filter(check => check.updateAvailable && !check.error));
-		this._register(autorun(reader => {
-			this.harnessService.availableHarnesses.read(reader);
-			const sessionResource = this.harnessService.activeSessionResource.read(reader);
-			const provider = this.harnessService.getDescriptorForSession(sessionResource)?.pluginUpdateProvider;
-			this.generation++;
-			this._state.set({ provider, sessionResource, checks: [], loading: !!provider }, undefined);
-			if (provider) {
-				const changes = Event.filter(provider.onDidChangeUpdates, () => this.refreshingGeneration !== this.generation);
-				reader.store.add(Event.debounce(changes, () => undefined, 500)(() => { void this.check(); }));
-				void this.check();
-			}
-		}));
+		this._register(
+			autorun(reader => {
+				this.harnessService.availableHarnesses.read(reader);
+				const sessionResource = this.harnessService.activeSessionResource.read(reader);
+				const provider = this.harnessService.getDescriptorForSession(sessionResource)?.pluginUpdateProvider;
+				this.generation++;
+				this._state.set({ provider, sessionResource, checks: [], loading: !!provider }, undefined);
+				if (provider) {
+					const changes = Event.filter(provider.onDidChangeUpdates, () => this.refreshingGeneration !== this.generation);
+					reader.store.add(
+						Event.debounce(
+							changes,
+							() => undefined,
+							500
+						)(() => {
+							void this.check();
+						})
+					);
+					void this.check();
+				}
+			})
+		);
 	}
 
 	async check(refreshMarketplaces?: boolean, marketplace?: string): Promise<IPluginUpdatesState | undefined> {
@@ -100,7 +119,7 @@ export class PluginUpdatesService extends Disposable implements IPluginUpdatesSe
 		try {
 			const [result, marketplaces] = await Promise.all([
 				refreshMarketplaces ? provider.refreshAndCheckForUpdates(sessionResource, marketplace) : provider.checkForUpdates(sessionResource),
-				this.harnessService.getDescriptorForSession(sessionResource)?.marketplaceManagementProvider?.list(sessionResource),
+				this.harnessService.getDescriptorForSession(sessionResource)?.marketplaceManagementProvider?.list(sessionResource)
 			]);
 			state = { provider, sessionResource, checks: result, marketplaces, loading: false };
 		} catch (error) {
@@ -133,34 +152,44 @@ export class PluginUpdatesService extends Disposable implements IPluginUpdatesSe
 
 	async checkAndApply(plugin?: Pick<ICustomizationPluginUpdateCheck, 'name' | 'marketplace'>): Promise<readonly ICustomizationPluginUpdateResult[]> {
 		if (this._updating.get()) {
-			throw new Error(localize('pluginUpdates.busy', "Plugin updates are already in progress."));
+			throw new Error(localize('pluginUpdates.busy', 'Plugin updates are already in progress.'));
 		}
 		this._updating.set(true, undefined);
 		try {
 			const state = await this.check(true, plugin?.marketplace);
 			if (!state || !isEqual(state.sessionResource, this.harnessService.activeSessionResource.get())) {
-				throw new Error(localize('pluginUpdates.sessionChanged', "The selected agent changed. Check for plugin updates again."));
+				throw new Error(localize('pluginUpdates.sessionChanged', 'The selected agent changed. Check for plugin updates again.'));
 			}
 			if (state.error) {
 				throw new Error(state.error);
 			}
 			if (!state.marketplaces) {
-				throw new Error(localize('pluginUpdates.marketplacesUnavailable', "Marketplace auto-update preferences are unavailable for the selected agent."));
+				throw new Error(
+					localize('pluginUpdates.marketplacesUnavailable', 'Marketplace auto-update preferences are unavailable for the selected agent.')
+				);
 			}
 			const marketplaces = new Set(state.marketplaces.filter(isManualPluginUpdateMarketplace).map(marketplace => marketplace.name));
 			if (plugin && !marketplaces.has(plugin.marketplace)) {
-				throw new Error(localize('pluginUpdates.notManual', "This plugin is updated automatically or is not managed locally."));
+				throw new Error(localize('pluginUpdates.notManual', 'This plugin is updated automatically or is not managed locally.'));
 			}
-			const checks = state.checks.filter(check => marketplaces.has(check.marketplace) && (!plugin || getPluginUpdateSpec(check) === getPluginUpdateSpec(plugin)));
+			const checks = state.checks.filter(
+				check => marketplaces.has(check.marketplace) && (!plugin || getPluginUpdateSpec(check) === getPluginUpdateSpec(plugin))
+			);
 			if (plugin && checks.length === 0) {
-				throw new Error(localize('pluginUpdates.missingStatus', "The selected agent did not report an update status for this plugin."));
+				throw new Error(localize('pluginUpdates.missingStatus', 'The selected agent did not report an update status for this plugin.'));
 			}
-			const results: ICustomizationPluginUpdateResult[] = checks.filter(check => check.error || !check.updateAvailable).map(check => ({
-				name: check.name, marketplace: check.marketplace, success: !check.error, changed: false, error: check.error,
-			}));
+			const results: ICustomizationPluginUpdateResult[] = checks
+				.filter(check => check.error || !check.updateAvailable)
+				.map(check => ({
+					name: check.name,
+					marketplace: check.marketplace,
+					success: !check.error,
+					changed: false,
+					error: check.error
+				}));
 			const updates = checks.filter(check => check.updateAvailable && !check.error);
 			if (updates.length > 0) {
-				results.push(...await this.update(updates));
+				results.push(...(await this.update(updates)));
 			}
 			return results;
 		} finally {

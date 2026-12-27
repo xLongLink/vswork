@@ -5,7 +5,16 @@
 
 import { Emitter, Event } from '../../../../base/common/event.js';
 import { Disposable } from '../../../../base/common/lifecycle.js';
-import { IProcessReadyEvent, IShellLaunchConfig, ITerminalChildProcess, ITerminalDimensions, ITerminalLaunchError, IProcessProperty, ProcessPropertyType, IProcessPropertyMap } from '../../../../platform/terminal/common/terminal.js';
+import {
+	IProcessReadyEvent,
+	IShellLaunchConfig,
+	ITerminalChildProcess,
+	ITerminalDimensions,
+	ITerminalLaunchError,
+	IProcessProperty,
+	ProcessPropertyType,
+	IProcessPropertyMap
+} from '../../../../platform/terminal/common/terminal.js';
 import { ITerminalService } from './terminal.js';
 import { ITerminalProcessExtHostProxy } from '../common/terminal.js';
 
@@ -16,7 +25,9 @@ export class TerminalProcessExtHostProxy extends Disposable implements ITerminal
 	private readonly _onProcessData = this._register(new Emitter<string>());
 	readonly onProcessData: Event<string> = this._onProcessData.event;
 	private readonly _onProcessReady = this._register(new Emitter<IProcessReadyEvent>());
-	get onProcessReady(): Event<IProcessReadyEvent> { return this._onProcessReady.event; }
+	get onProcessReady(): Event<IProcessReadyEvent> {
+		return this._onProcessReady.event;
+	}
 
 	private readonly _onStart = this._register(new Emitter<void>());
 	readonly onStart: Event<void> = this._onStart.event;
@@ -46,7 +57,7 @@ export class TerminalProcessExtHostProxy extends Disposable implements ITerminal
 		public instanceId: number,
 		private _cols: number,
 		private _rows: number,
-		@ITerminalService private readonly _terminalService: ITerminalService,
+		@ITerminalService private readonly _terminalService: ITerminalService
 	) {
 		super();
 	}

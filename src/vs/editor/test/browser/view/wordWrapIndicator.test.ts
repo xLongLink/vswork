@@ -108,7 +108,11 @@ function renderOverlay(overlay: WordWrapIndicatorOverlay, viewModel: ViewModel, 
 /**
  * Renders the overlay over `text` and returns the HTML it produced for every view line.
  */
-function renderIndicators(text: string[], options: IEditorOptions, renderOptions: IRenderOptions & { readonly prepare?: (viewModel: ViewModel, model: TextModel) => void } = {}): string[] {
+function renderIndicators(
+	text: string[],
+	options: IEditorOptions,
+	renderOptions: IRenderOptions & { readonly prepare?: (viewModel: ViewModel, model: TextModel) => void } = {}
+): string[] {
 	let result: string[] = [];
 	withOverlay(text, options, context => {
 		renderOptions.prepare?.(context.viewModel, context.model);
@@ -124,12 +128,24 @@ function indicator(left: number, lineHeight: number = LINE_HEIGHT): string {
 function scrollEvent(changed: { scrollTopChanged?: boolean; scrollLeftChanged?: boolean }): viewEvents.ViewScrollChangedEvent {
 	const source: ScrollEvent = {
 		inSmoothScrolling: false,
-		oldWidth: 0, oldScrollWidth: 0, oldScrollLeft: 0,
-		width: 0, scrollWidth: 0, scrollLeft: 0,
-		oldHeight: 0, oldScrollHeight: 0, oldScrollTop: 0,
-		height: 0, scrollHeight: 0, scrollTop: 0,
-		widthChanged: false, scrollWidthChanged: false, scrollLeftChanged: changed.scrollLeftChanged ?? false,
-		heightChanged: false, scrollHeightChanged: false, scrollTopChanged: changed.scrollTopChanged ?? false
+		oldWidth: 0,
+		oldScrollWidth: 0,
+		oldScrollLeft: 0,
+		width: 0,
+		scrollWidth: 0,
+		scrollLeft: 0,
+		oldHeight: 0,
+		oldScrollHeight: 0,
+		oldScrollTop: 0,
+		height: 0,
+		scrollHeight: 0,
+		scrollTop: 0,
+		widthChanged: false,
+		scrollWidthChanged: false,
+		scrollLeftChanged: changed.scrollLeftChanged ?? false,
+		heightChanged: false,
+		scrollHeightChanged: false,
+		scrollTopChanged: changed.scrollTopChanged ?? false
 	};
 	return new viewEvents.ViewScrollChangedEvent(source);
 }
@@ -180,14 +196,9 @@ function configurationChangesInvalidate(options: IEditorOptions, newOptions: rea
 }
 
 suite('WordWrapIndicatorOverlay', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
-	const WRAPPED_TEXT = [
-		'aaaaa bbbbb ccccc',
-		'short',
-		'ddddd eeeee'
-	];
+	const WRAPPED_TEXT = ['aaaaa bbbbb ccccc', 'short', 'ddddd eeeee'];
 	const VIEWPORT_OPTIONS: IEditorOptions = {
 		folding: false,
 		glyphMargin: false,
@@ -204,10 +215,14 @@ suite('WordWrapIndicatorOverlay', () => {
 	const INDICATOR_LEFT = 60;
 
 	test('renders an indicator for every soft wrapped view line', () => {
-		assert.deepStrictEqual(
-			renderIndicators(WRAPPED_TEXT, { ...WRAPPING_OPTIONS, wordWrapIndicator: true }),
-			[indicator(INDICATOR_LEFT), indicator(INDICATOR_LEFT), '', '', indicator(INDICATOR_LEFT), '']
-		);
+		assert.deepStrictEqual(renderIndicators(WRAPPED_TEXT, { ...WRAPPING_OPTIONS, wordWrapIndicator: true }), [
+			indicator(INDICATOR_LEFT),
+			indicator(INDICATOR_LEFT),
+			'',
+			'',
+			indicator(INDICATOR_LEFT),
+			''
+		]);
 	});
 
 	test('does not construct line rendering data to find wrapped lines', () => {
@@ -223,31 +238,19 @@ suite('WordWrapIndicatorOverlay', () => {
 	});
 
 	test('renders nothing when the indicator is disabled', () => {
-		assert.deepStrictEqual(
-			renderIndicators(WRAPPED_TEXT, { ...WRAPPING_OPTIONS, wordWrapIndicator: false }),
-			['', '', '', '', '', '']
-		);
+		assert.deepStrictEqual(renderIndicators(WRAPPED_TEXT, { ...WRAPPING_OPTIONS, wordWrapIndicator: false }), ['', '', '', '', '', '']);
 	});
 
 	test('renders nothing when the setting is left at its default', () => {
-		assert.deepStrictEqual(
-			renderIndicators(WRAPPED_TEXT, WRAPPING_OPTIONS),
-			['', '', '', '', '', '']
-		);
+		assert.deepStrictEqual(renderIndicators(WRAPPED_TEXT, WRAPPING_OPTIONS), ['', '', '', '', '', '']);
 	});
 
 	test('renders nothing when word wrap is off', () => {
-		assert.deepStrictEqual(
-			renderIndicators(WRAPPED_TEXT, { wordWrap: 'off', wordWrapIndicator: true }),
-			['', '', '']
-		);
+		assert.deepStrictEqual(renderIndicators(WRAPPED_TEXT, { wordWrap: 'off', wordWrapIndicator: true }), ['', '', '']);
 	});
 
 	test('renders nothing for the last view line of the model', () => {
-		assert.deepStrictEqual(
-			renderIndicators(['aaa'], { ...WRAPPING_OPTIONS, wordWrapIndicator: true }),
-			['']
-		);
+		assert.deepStrictEqual(renderIndicators(['aaa'], { ...WRAPPING_OPTIONS, wordWrapIndicator: true }), ['']);
 	});
 
 	test('positions the indicator at the wrapping column', () => {
@@ -268,10 +271,7 @@ suite('WordWrapIndicatorOverlay', () => {
 		withOverlay(WRAPPED_TEXT, { ...WRAPPING_OPTIONS, wordWrapIndicator: true }, ({ viewModel, render }) => {
 			viewModel.viewLayout.setMaxLineWidth(200);
 			viewModel.viewLayout.setScrollPosition({ scrollLeft: 20 }, ScrollType.Immediate);
-			assert.deepStrictEqual(
-				render(),
-				[indicator(INDICATOR_LEFT), indicator(INDICATOR_LEFT), '', '', indicator(INDICATOR_LEFT), '']
-			);
+			assert.deepStrictEqual(render(), [indicator(INDICATOR_LEFT), indicator(INDICATOR_LEFT), '', '', indicator(INDICATOR_LEFT), '']);
 		});
 	});
 
@@ -295,52 +295,66 @@ suite('WordWrapIndicatorOverlay', () => {
 		// `prepareRender` only walks the viewport, and `render` indexes into its result relative to
 		// the first line the view is painting, so everything outside stays empty.
 		assert.deepStrictEqual(
-			renderIndicators(WRAPPED_TEXT, { ...WRAPPING_OPTIONS, wordWrapIndicator: true }, {
-				viewport: { startLineNumber: 2, endLineNumber: 4 }
-			}),
+			renderIndicators(
+				WRAPPED_TEXT,
+				{ ...WRAPPING_OPTIONS, wordWrapIndicator: true },
+				{
+					viewport: { startLineNumber: 2, endLineNumber: 4 }
+				}
+			),
 			['', indicator(INDICATOR_LEFT), '', '', '', '']
 		);
 	});
 
 	test('renders nothing before prepareRender has run', () => {
-		assert.deepStrictEqual(
-			renderIndicators(WRAPPED_TEXT, { ...WRAPPING_OPTIONS, wordWrapIndicator: true }, { skipPrepareRender: true }),
-			['', '', '', '', '', '']
-		);
+		assert.deepStrictEqual(renderIndicators(WRAPPED_TEXT, { ...WRAPPING_OPTIONS, wordWrapIndicator: true }, { skipPrepareRender: true }), [
+			'',
+			'',
+			'',
+			'',
+			'',
+			''
+		]);
 	});
 
 	test('sizes the indicator to the height of its view line', () => {
 		assert.deepStrictEqual(
-			renderIndicators(WRAPPED_TEXT, { ...WRAPPING_OPTIONS, wordWrapIndicator: true }, {
-				prepare: (viewModel, model) => {
-					// `lineHeight` is a multiple of the default height, applied here to the whole
-					// first model line, i.e. to view lines 1 through 3.
-					model.deltaDecorations([], [{
-						range: new Range(1, 1, 1, model.getLineMaxColumn(1)),
-						options: { description: 'line-height', lineHeight: 2 }
-					}]);
+			renderIndicators(
+				WRAPPED_TEXT,
+				{ ...WRAPPING_OPTIONS, wordWrapIndicator: true },
+				{
+					prepare: (viewModel, model) => {
+						// `lineHeight` is a multiple of the default height, applied here to the whole
+						// first model line, i.e. to view lines 1 through 3.
+						model.deltaDecorations(
+							[],
+							[
+								{
+									range: new Range(1, 1, 1, model.getLineMaxColumn(1)),
+									options: { description: 'line-height', lineHeight: 2 }
+								}
+							]
+						);
+					}
 				}
-			}),
+			),
 			[indicator(INDICATOR_LEFT, 2 * LINE_HEIGHT), indicator(INDICATOR_LEFT, 2 * LINE_HEIGHT), '', '', indicator(INDICATOR_LEFT), '']
 		);
 	});
 
 	test('asks for a rerender on every event that can affect an indicator', () => {
-		assert.deepStrictEqual(
-			invalidationsAfterRender(WRAPPED_TEXT, { ...WRAPPING_OPTIONS, wordWrapIndicator: true }),
-			{
-				onDecorationsChanged: true,
-				onFlushed: true,
-				onLineMappingChanged: true,
-				onLinesChanged: true,
-				onLinesDeleted: true,
-				onLinesInserted: true,
-				onTokensChanged: false,
-				onZonesChanged: true,
-				onScrolledVertically: true,
-				onScrolledHorizontally: false
-			}
-		);
+		assert.deepStrictEqual(invalidationsAfterRender(WRAPPED_TEXT, { ...WRAPPING_OPTIONS, wordWrapIndicator: true }), {
+			onDecorationsChanged: true,
+			onFlushed: true,
+			onLineMappingChanged: true,
+			onLinesChanged: true,
+			onLinesDeleted: true,
+			onLinesInserted: true,
+			onTokensChanged: false,
+			onZonesChanged: true,
+			onScrolledVertically: true,
+			onScrolledHorizontally: false
+		});
 	});
 
 	test('asks for no rerender at all while it renders nothing', () => {

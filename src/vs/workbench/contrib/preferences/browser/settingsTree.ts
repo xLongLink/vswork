@@ -65,29 +65,58 @@ import { ISetting, ISettingsGroup, SETTINGS_AUTHORITY, SettingValueType } from '
 import { getInvalidTypeError } from '../../../services/preferences/common/preferencesValidation.js';
 import { IExtensionsWorkbenchService } from '../../extensions/common/extensions.js';
 import { LANGUAGE_SETTING_TAG, SETTINGS_EDITOR_COMMAND_SHOW_CONTEXT_MENU, compareTwoNullableNumbers } from '../common/preferences.js';
-import { settingsNumberInputBackground, settingsNumberInputBorder, settingsNumberInputForeground, settingsSelectBackground, settingsSelectBorder, settingsSelectForeground, settingsSelectListBorder, settingsTextInputBackground, settingsTextInputBorder, settingsTextInputForeground } from '../common/settingsEditorColorRegistry.js';
+import {
+	settingsNumberInputBackground,
+	settingsNumberInputBorder,
+	settingsNumberInputForeground,
+	settingsSelectBackground,
+	settingsSelectBorder,
+	settingsSelectForeground,
+	settingsSelectListBorder,
+	settingsTextInputBackground,
+	settingsTextInputBorder,
+	settingsTextInputForeground
+} from '../common/settingsEditorColorRegistry.js';
 import { settingsMoreActionIcon } from './preferencesIcons.js';
 import { SettingsTarget } from './preferencesWidgets.js';
 import { ISettingOverrideClickEvent, SettingsTreeIndicatorsLabel, getIndicatorsLabelAriaLabel } from './settingsEditorSettingIndicators.js';
 import { ITOCEntry, ITOCFilter } from './settingsLayout.js';
-import { ISettingsEditorViewState, SettingsTreeElement, SettingsTreeGroupChild, SettingsTreeGroupElement, SettingsTreeNewExtensionsElement, SettingsTreeSettingElement, inspectSetting, objectSettingSupportsRemoveDefaultValue, settingKeyToDisplayFormat } from './settingsTreeModels.js';
-import { ExcludeSettingWidget, IBoolObjectDataItem, IIncludeExcludeDataItem, IListDataItem, IObjectDataItem, IObjectEnumOption, IObjectKeySuggester, IObjectValueSuggester, IncludeSettingWidget, ListSettingWidget, ObjectSettingCheckboxWidget, ObjectSettingDropdownWidget, ObjectValue, SettingListEvent } from './settingsWidgets.js';
+import {
+	ISettingsEditorViewState,
+	SettingsTreeElement,
+	SettingsTreeGroupChild,
+	SettingsTreeGroupElement,
+	SettingsTreeNewExtensionsElement,
+	SettingsTreeSettingElement,
+	inspectSetting,
+	objectSettingSupportsRemoveDefaultValue,
+	settingKeyToDisplayFormat
+} from './settingsTreeModels.js';
+import {
+	ExcludeSettingWidget,
+	IBoolObjectDataItem,
+	IIncludeExcludeDataItem,
+	IListDataItem,
+	IObjectDataItem,
+	IObjectEnumOption,
+	IObjectKeySuggester,
+	IObjectValueSuggester,
+	IncludeSettingWidget,
+	ListSettingWidget,
+	ObjectSettingCheckboxWidget,
+	ObjectSettingDropdownWidget,
+	ObjectValue,
+	SettingListEvent
+} from './settingsWidgets.js';
 
 const $ = DOM.$;
 
-const multiGroupTocSettings = new Set([
-	'accessibility.signals.chatUserActionRequired',
-	'accessibility.signals.chatResponseReceived'
-]);
+const multiGroupTocSettings = new Set(['accessibility.signals.chatUserActionRequired', 'accessibility.signals.chatResponseReceived']);
 
 function getIncludeExcludeDisplayValue(element: SettingsTreeSettingElement): IIncludeExcludeDataItem[] {
-	const elementDefaultValue: Record<string, unknown> = typeof element.defaultValue === 'object'
-		? element.defaultValue ?? {}
-		: {};
+	const elementDefaultValue: Record<string, unknown> = typeof element.defaultValue === 'object' ? (element.defaultValue ?? {}) : {};
 
-	const data = element.isConfigured ?
-		{ ...elementDefaultValue, ...element.scopeValue } :
-		elementDefaultValue;
+	const data = element.isConfigured ? { ...elementDefaultValue, ...element.scopeValue } : elementDefaultValue;
 
 	return Object.keys(data)
 		.filter(key => !!data[key])
@@ -129,9 +158,7 @@ function getEnumOptionsFromSchema(schema: IJSONSchema): IObjectEnumOption[] {
 	const enumDescriptions = schema.enumDescriptions ?? [];
 
 	return (schema.enum ?? []).map((value, idx) => {
-		const description = idx < enumDescriptions.length
-			? enumDescriptions[idx]
-			: undefined;
+		const description = idx < enumDescriptions.length ? enumDescriptions[idx] : undefined;
 
 		return { value, description };
 	});
@@ -166,107 +193,92 @@ function getObjectEntryValueDisplayValue(type: ObjectValue['type'], data: unknow
 }
 
 function getObjectDisplayValue(element: SettingsTreeSettingElement): IObjectDataItem[] {
-	const elementDefaultValue: Record<string, unknown> = typeof element.defaultValue === 'object'
-		? element.defaultValue ?? {}
-		: {};
+	const elementDefaultValue: Record<string, unknown> = typeof element.defaultValue === 'object' ? (element.defaultValue ?? {}) : {};
 
-	const elementScopeValue: Record<string, unknown> = typeof element.scopeValue === 'object'
-		? element.scopeValue ?? {}
-		: {};
+	const elementScopeValue: Record<string, unknown> = typeof element.scopeValue === 'object' ? (element.scopeValue ?? {}) : {};
 
-	const data = element.isConfigured ?
-		{ ...elementDefaultValue, ...elementScopeValue } :
-		element.hasPolicyValue || element.isAgentsReadOnly ? element.scopeValue :
-			elementDefaultValue;
+	const data = element.isConfigured
+		? { ...elementDefaultValue, ...elementScopeValue }
+		: element.hasPolicyValue || element.isAgentsReadOnly
+			? element.scopeValue
+			: elementDefaultValue;
 
 	const { objectProperties, objectPatternProperties, objectAdditionalProperties } = element.setting;
-	const patternsAndSchemas = Object
-		.entries(objectPatternProperties ?? {})
-		.map(([pattern, schema]) => ({
-			pattern: new RegExp(pattern),
-			schema
-		}));
+	const patternsAndSchemas = Object.entries(objectPatternProperties ?? {}).map(([pattern, schema]) => ({
+		pattern: new RegExp(pattern),
+		schema
+	}));
 
-	const wellDefinedKeyEnumOptions = Object.entries(objectProperties ?? {}).map(
-		([key, schema]) => ({ value: key, description: schema.description })
-	);
+	const wellDefinedKeyEnumOptions = Object.entries(objectProperties ?? {}).map(([key, schema]) => ({ value: key, description: schema.description }));
 
-	return Object.keys(data).map(key => {
-		const defaultValue = elementDefaultValue[key];
+	return Object.keys(data)
+		.map(key => {
+			const defaultValue = elementDefaultValue[key];
 
-		// Get source if it's a default value
-		let source: string | undefined;
-		if (defaultValue === data[key] && element.setting.type === 'object' && element.defaultValueSource instanceof Map) {
-			const defaultSource = element.defaultValueSource.get(`${element.setting.key}.${key}`);
-			source = typeof defaultSource === 'string' ? defaultSource : defaultSource?.displayName;
-		}
+			// Get source if it's a default value
+			let source: string | undefined;
+			if (defaultValue === data[key] && element.setting.type === 'object' && element.defaultValueSource instanceof Map) {
+				const defaultSource = element.defaultValueSource.get(`${element.setting.key}.${key}`);
+				source = typeof defaultSource === 'string' ? defaultSource : defaultSource?.displayName;
+			}
 
-		if (isDefined(objectProperties) && key in objectProperties) {
-			const valueEnumOptions = getEnumOptionsFromSchema(objectProperties[key]);
-			return {
-				key: {
-					type: 'enum',
-					data: key,
-					options: wellDefinedKeyEnumOptions,
-				},
-				value: getObjectEntryValueDisplayValue(getObjectValueType(objectProperties[key]), data[key], valueEnumOptions),
-				keyDescription: objectProperties[key].description,
-				removable: isUndefinedOrNull(defaultValue),
-				resetable: !isUndefinedOrNull(defaultValue),
-				source
-			} satisfies IObjectDataItem;
-		}
+			if (isDefined(objectProperties) && key in objectProperties) {
+				const valueEnumOptions = getEnumOptionsFromSchema(objectProperties[key]);
+				return {
+					key: {
+						type: 'enum',
+						data: key,
+						options: wellDefinedKeyEnumOptions
+					},
+					value: getObjectEntryValueDisplayValue(getObjectValueType(objectProperties[key]), data[key], valueEnumOptions),
+					keyDescription: objectProperties[key].description,
+					removable: isUndefinedOrNull(defaultValue),
+					resetable: !isUndefinedOrNull(defaultValue),
+					source
+				} satisfies IObjectDataItem;
+			}
 
-		// The row is removable if it doesn't have a default value assigned or the setting supports removing the default value.
-		// If a default value is assigned and the user modified the default, it can be reset back to the default.
-		const removable = defaultValue === undefined || objectSettingSupportsRemoveDefaultValue(element.setting.key);
-		const resetable = !!defaultValue && defaultValue !== data[key];
-		const schema = patternsAndSchemas.find(({ pattern }) => pattern.test(key))?.schema;
-		if (schema) {
-			const valueEnumOptions = getEnumOptionsFromSchema(schema);
+			// The row is removable if it doesn't have a default value assigned or the setting supports removing the default value.
+			// If a default value is assigned and the user modified the default, it can be reset back to the default.
+			const removable = defaultValue === undefined || objectSettingSupportsRemoveDefaultValue(element.setting.key);
+			const resetable = !!defaultValue && defaultValue !== data[key];
+			const schema = patternsAndSchemas.find(({ pattern }) => pattern.test(key))?.schema;
+			if (schema) {
+				const valueEnumOptions = getEnumOptionsFromSchema(schema);
+				return {
+					key: { type: 'string', data: key },
+					value: getObjectEntryValueDisplayValue(getObjectValueType(schema), data[key], valueEnumOptions),
+					keyDescription: schema.description,
+					removable,
+					resetable,
+					source
+				} satisfies IObjectDataItem;
+			}
+
+			const additionalValueEnums = getEnumOptionsFromSchema(typeof objectAdditionalProperties === 'boolean' ? {} : (objectAdditionalProperties ?? {}));
+
 			return {
 				key: { type: 'string', data: key },
-				value: getObjectEntryValueDisplayValue(getObjectValueType(schema), data[key], valueEnumOptions),
-				keyDescription: schema.description,
+				value: getObjectEntryValueDisplayValue(
+					typeof objectAdditionalProperties === 'object' ? getObjectValueType(objectAdditionalProperties) : 'string',
+					data[key],
+					additionalValueEnums
+				),
+				keyDescription: typeof objectAdditionalProperties === 'object' ? objectAdditionalProperties.description : undefined,
 				removable,
 				resetable,
 				source
 			} satisfies IObjectDataItem;
-		}
-
-		const additionalValueEnums = getEnumOptionsFromSchema(
-			typeof objectAdditionalProperties === 'boolean'
-				? {}
-				: objectAdditionalProperties ?? {}
-		);
-
-		return {
-			key: { type: 'string', data: key },
-			value: getObjectEntryValueDisplayValue(
-				typeof objectAdditionalProperties === 'object' ? getObjectValueType(objectAdditionalProperties) : 'string',
-				data[key],
-				additionalValueEnums,
-			),
-			keyDescription: typeof objectAdditionalProperties === 'object' ? objectAdditionalProperties.description : undefined,
-			removable,
-			resetable,
-			source
-		} satisfies IObjectDataItem;
-	}).filter(item => !isUndefinedOrNull(item.value.data));
+		})
+		.filter(item => !isUndefinedOrNull(item.value.data));
 }
 
 function getBoolObjectDisplayValue(element: SettingsTreeSettingElement): IBoolObjectDataItem[] {
-	const elementDefaultValue: Record<string, unknown> = typeof element.defaultValue === 'object'
-		? element.defaultValue ?? {}
-		: {};
+	const elementDefaultValue: Record<string, unknown> = typeof element.defaultValue === 'object' ? (element.defaultValue ?? {}) : {};
 
-	const elementScopeValue: Record<string, unknown> = typeof element.scopeValue === 'object'
-		? element.scopeValue ?? {}
-		: {};
+	const elementScopeValue: Record<string, unknown> = typeof element.scopeValue === 'object' ? (element.scopeValue ?? {}) : {};
 
-	const data = element.isConfigured ?
-		{ ...elementDefaultValue, ...elementScopeValue } :
-		elementDefaultValue;
+	const data = element.isConfigured ? { ...elementDefaultValue, ...elementScopeValue } : elementDefaultValue;
 
 	const { objectProperties } = element.setting;
 	const displayValues: IBoolObjectDataItem[] = [];
@@ -312,9 +324,7 @@ function createArraySuggester(element: SettingsTreeSettingElement): IObjectKeySu
 			});
 		}
 
-		return enumOptions.length > 0
-			? { type: 'enum', data: enumOptions[0].value, options: enumOptions }
-			: undefined;
+		return enumOptions.length > 0 ? { type: 'enum', data: enumOptions[0].value, options: enumOptions } : undefined;
 	};
 }
 
@@ -332,21 +342,17 @@ function createObjectKeySuggester(element: SettingsTreeSettingElement): IObjectK
 			}
 		});
 
-		return enumOptions.length > 0
-			? { type: 'enum', data: enumOptions[0].value, options: enumOptions }
-			: undefined;
+		return enumOptions.length > 0 ? { type: 'enum', data: enumOptions[0].value, options: enumOptions } : undefined;
 	};
 }
 
 function createObjectValueSuggester(element: SettingsTreeSettingElement): IObjectValueSuggester {
 	const { objectProperties, objectPatternProperties, objectAdditionalProperties } = element.setting;
 
-	const patternsAndSchemas = Object
-		.entries(objectPatternProperties ?? {})
-		.map(([pattern, schema]) => ({
-			pattern: new RegExp(pattern),
-			schema
-		}));
+	const patternsAndSchemas = Object.entries(objectPatternProperties ?? {}).map(([pattern, schema]) => ({
+		pattern: new RegExp(pattern),
+		schema
+	}));
 
 	return (key: string) => {
 		let suggestedSchema: IJSONSchema | undefined;
@@ -464,7 +470,12 @@ function getShowAddButtonList(dataElement: SettingsTreeSettingElement, listDispl
 	}
 }
 
-export function resolveSettingsTree(tocData: ITOCEntry<string>, coreSettingsGroups: ISettingsGroup[], filter: ITOCFilter | undefined, logService: ILogService): { tree: ITOCEntry<ISetting>; leftoverSettings: Set<ISetting> } {
+export function resolveSettingsTree(
+	tocData: ITOCEntry<string>,
+	coreSettingsGroups: ISettingsGroup[],
+	filter: ITOCFilter | undefined,
+	logService: ILogService
+): { tree: ITOCEntry<ISetting>; leftoverSettings: Set<ISetting> } {
 	const allSettings = getFlatSettings(coreSettingsGroups);
 	return {
 		tree: _resolveSettingsTree(tocData, allSettings, filter, logService),
@@ -472,12 +483,21 @@ export function resolveSettingsTree(tocData: ITOCEntry<string>, coreSettingsGrou
 	};
 }
 
-export function resolveConfiguredUntrustedSettings(groups: ISettingsGroup[], target: SettingsTarget, languageFilter: string | undefined, configurationService: IWorkbenchConfigurationService): ISetting[] {
+export function resolveConfiguredUntrustedSettings(
+	groups: ISettingsGroup[],
+	target: SettingsTarget,
+	languageFilter: string | undefined,
+	configurationService: IWorkbenchConfigurationService
+): ISetting[] {
 	const allSettings = getFlatSettings(groups);
 	return [...allSettings].filter(setting => setting.restricted && inspectSetting(setting.key, target, languageFilter, configurationService).isConfigured);
 }
 
-export async function createTocTreeForExtensionSettings(extensionService: IExtensionService, groups: ISettingsGroup[], filter: ITOCFilter | undefined): Promise<ITOCEntry<ISetting>> {
+export async function createTocTreeForExtensionSettings(
+	extensionService: IExtensionService,
+	groups: ISettingsGroup[],
+	filter: ITOCFilter | undefined
+): Promise<ITOCEntry<ISetting>> {
 	const extGroupTree = new Map<string, ITOCEntry<ISetting>>();
 	const addEntryToTree = (extensionId: string, extensionName: string, childEntry: ITOCEntry<ISetting>) => {
 		if (!extGroupTree.has(extensionId)) {
@@ -503,7 +523,7 @@ export async function createTocTreeForExtensionSettings(extensionService: IExten
 		// To avoid highlighting all groups upon expanding the extension's ToC entry,
 		// use the group ID only if it is non-empty and isn't the extension ID.
 		// Ref https://github.com/microsoft/vscode/issues/241521.
-		const settingGroupId = (group.id && group.id !== extensionId) ? group.id : group.title;
+		const settingGroupId = group.id && group.id !== extensionId ? group.id : group.title;
 
 		const childEntry: ITOCEntry<ISetting> = {
 			id: settingGroupId,
@@ -557,13 +577,18 @@ export async function createTocTreeForExtensionSettings(extensionService: IExten
 
 		return {
 			id: 'extensions',
-			label: localize('extensions', "Extensions"),
+			label: localize('extensions', 'Extensions'),
 			children: extGroups
 		};
 	});
 }
 
-function _resolveSettingsTree(tocData: ITOCEntry<string>, allSettings: Set<ISetting>, filter: ITOCFilter | undefined, logService: ILogService): ITOCEntry<ISetting> {
+function _resolveSettingsTree(
+	tocData: ITOCEntry<string>,
+	allSettings: Set<ISetting>,
+	filter: ITOCFilter | undefined,
+	logService: ILogService
+): ITOCEntry<ISetting> {
 	let children: ITOCEntry<ISetting>[] | undefined;
 	if (tocData.children) {
 		children = tocData.children
@@ -576,7 +601,7 @@ function _resolveSettingsTree(tocData: ITOCEntry<string>, allSettings: Set<ISett
 	if (filter || tocData.settings) {
 		settings = getMatchingSettings(allSettings, {
 			include: {
-				keyPatterns: [...filter?.include?.keyPatterns ?? [], ...tocData.settings ?? []],
+				keyPatterns: [...(filter?.include?.keyPatterns ?? []), ...(tocData.settings ?? [])],
 				tags: filter?.include?.tags ? [...filter.include.tags] : []
 			},
 			exclude: filter?.exclude ?? {}
@@ -682,8 +707,7 @@ function getMatchingSettings(allSettings: Set<ISetting>, filter: ITOCFilter): IS
 const settingPatternCache = new Map<string, RegExp>();
 
 export function createSettingMatchRegExp(pattern: string): RegExp {
-	pattern = escapeRegExpCharacters(pattern)
-		.replace(/\\\*/g, '.*');
+	pattern = escapeRegExpCharacters(pattern).replace(/\\\*/g, '.*');
 
 	return new RegExp(`^${pattern}$`, 'i');
 }
@@ -838,9 +862,7 @@ function removeChildrenFromTabOrder(node: Element): void {
 
 function addChildrenToTabOrder(node: Element): void {
 	// eslint-disable-next-line eslint-js/no-restricted-syntax
-	const focusableElements = node.querySelectorAll(
-		`[${AbstractSettingRenderer.ELEMENT_FOCUSABLE_ATTR}="true"]`
-	);
+	const focusableElements = node.querySelectorAll(`[${AbstractSettingRenderer.ELEMENT_FOCUSABLE_ATTR}="true"]`);
 
 	focusableElements.forEach(element => {
 		element.removeAttribute(AbstractSettingRenderer.ELEMENT_FOCUSABLE_ATTR);
@@ -908,15 +930,17 @@ export abstract class AbstractSettingRenderer extends Disposable implements ITre
 		@IProductService protected readonly _productService: IProductService,
 		@ITelemetryService protected readonly _telemetryService: ITelemetryService,
 		@IHoverService protected readonly _hoverService: IHoverService,
-		@IMarkdownRendererService private readonly _markdownRendererService: IMarkdownRendererService,
+		@IMarkdownRendererService private readonly _markdownRendererService: IMarkdownRendererService
 	) {
 		super();
 
 		this.ignoredSettings = getIgnoredSettings(getDefaultIgnoredSettings(), this._configService);
-		this._register(this._configService.onDidChangeConfiguration(e => {
-			this.ignoredSettings = getIgnoredSettings(getDefaultIgnoredSettings(), this._configService);
-			this._onDidChangeIgnoredSettings.fire();
-		}));
+		this._register(
+			this._configService.onDidChangeConfiguration(e => {
+				this.ignoredSettings = getIgnoredSettings(getDefaultIgnoredSettings(), this._configService);
+				this._onDidChangeIgnoredSettings.fire();
+			})
+		);
 	}
 
 	abstract renderTemplate(container: HTMLElement): any;
@@ -940,9 +964,11 @@ export abstract class AbstractSettingRenderer extends Disposable implements ITre
 
 		const descriptionElement = DOM.append(container, $('.setting-item-description'));
 		const modifiedIndicatorElement = DOM.append(container, $('.setting-item-modified-indicator'));
-		toDispose.add(this._hoverService.setupDelayedHover(modifiedIndicatorElement, {
-			content: localize('modified', "The setting has been configured in the current scope.")
-		}));
+		toDispose.add(
+			this._hoverService.setupDelayedHover(modifiedIndicatorElement, {
+				content: localize('modified', 'The setting has been configured in the current scope.')
+			})
+		);
 
 		const valueElement = DOM.append(container, $('.setting-item-value'));
 		const controlElement = DOM.append(valueElement, $('div.setting-item-control'));
@@ -978,25 +1004,30 @@ export abstract class AbstractSettingRenderer extends Disposable implements ITre
 	protected addSettingElementFocusHandler(template: ISettingItemTemplate): void {
 		const focusTracker = DOM.trackFocus(template.containerElement);
 		template.toDispose.add(focusTracker);
-		template.toDispose.add(focusTracker.onDidBlur(() => {
-			if (template.containerElement.classList.contains('focused')) {
-				template.containerElement.classList.remove('focused');
-			}
-		}));
+		template.toDispose.add(
+			focusTracker.onDidBlur(() => {
+				if (template.containerElement.classList.contains('focused')) {
+					template.containerElement.classList.remove('focused');
+				}
+			})
+		);
 
-		template.toDispose.add(focusTracker.onDidFocus(() => {
-			template.containerElement.classList.add('focused');
+		template.toDispose.add(
+			focusTracker.onDidFocus(() => {
+				template.containerElement.classList.add('focused');
 
-			if (template.context) {
-				this._onDidFocusSetting.fire(template.context);
-			}
-		}));
+				if (template.context) {
+					this._onDidFocusSetting.fire(template.context);
+				}
+			})
+		);
 	}
 
 	protected renderSettingToolbar(container: HTMLElement): ToolBar {
 		const toggleMenuTitle = this._keybindingService.appendKeybinding(
-			localize('settingsContextMenuTitle', "More Actions... "),
-			SETTINGS_EDITOR_COMMAND_SHOW_CONTEXT_MENU);
+			localize('settingsContextMenuTitle', 'More Actions... '),
+			SETTINGS_EDITOR_COMMAND_SHOW_CONTEXT_MENU
+		);
 
 		const toolbar = new ToolBar(container, this._contextMenuService, {
 			toggleMenuTitle,
@@ -1006,7 +1037,11 @@ export abstract class AbstractSettingRenderer extends Disposable implements ITre
 		return toolbar;
 	}
 
-	protected renderSettingElement(node: ITreeNode<SettingsTreeSettingElement, never>, index: number, template: ISettingItemTemplate | ISettingBoolItemTemplate): void {
+	protected renderSettingElement(
+		node: ITreeNode<SettingsTreeSettingElement, never>,
+		index: number,
+		template: ISettingItemTemplate | ISettingBoolItemTemplate
+	): void {
 		const element = node.element;
 
 		// The element must inspect itself to get information for
@@ -1026,7 +1061,7 @@ export abstract class AbstractSettingRenderer extends Disposable implements ITre
 		template.containerElement.setAttribute(AbstractSettingRenderer.SETTING_ID_ATTR, element.id);
 
 		const titleTooltip = setting.key + (element.isConfigured ? ' - Modified' : '');
-		template.categoryElement.textContent = element.displayCategory ? (element.displayCategory + ': ') : '';
+		template.categoryElement.textContent = element.displayCategory ? element.displayCategory + ': ' : '';
 		template.elementDisposables.add(this._hoverService.setupDelayedHover(template.categoryElement, { content: titleTooltip }));
 
 		template.labelElement.text = element.displayLabel;
@@ -1041,32 +1076,40 @@ export abstract class AbstractSettingRenderer extends Disposable implements ITre
 		}
 
 		template.indicatorsLabel.updateScopeOverrides(element, this._onDidClickOverrideElement, this._onApplyFilter);
-		template.elementDisposables.add(this._configService.onDidChangeConfiguration(e => {
-			if (e.affectsConfiguration(APPLY_ALL_PROFILES_SETTING)) {
-				template.indicatorsLabel.updateScopeOverrides(element, this._onDidClickOverrideElement, this._onApplyFilter);
-			}
-		}));
+		template.elementDisposables.add(
+			this._configService.onDidChangeConfiguration(e => {
+				if (e.affectsConfiguration(APPLY_ALL_PROFILES_SETTING)) {
+					template.indicatorsLabel.updateScopeOverrides(element, this._onDidClickOverrideElement, this._onApplyFilter);
+				}
+			})
+		);
 
-		const onChange = (value: unknown) => this._onDidChangeSetting.fire({
-			key: element.setting.key,
-			value,
-			type: template.context!.valueType,
-			manualReset: false,
-			scope: element.setting.scope
-		});
+		const onChange = (value: unknown) =>
+			this._onDidChangeSetting.fire({
+				key: element.setting.key,
+				value,
+				type: template.context!.valueType,
+				manualReset: false,
+				scope: element.setting.scope
+			});
 		const deprecationText = element.setting.deprecationMessage || '';
 		if (deprecationText && element.setting.deprecationMessageIsMarkdown) {
 			template.deprecationWarningElement.innerText = '';
-			template.deprecationWarningElement.appendChild(this.renderSettingMarkdown(element, template.containerElement, element.setting.deprecationMessage!, template.elementDisposables));
+			template.deprecationWarningElement.appendChild(
+				this.renderSettingMarkdown(element, template.containerElement, element.setting.deprecationMessage!, template.elementDisposables)
+			);
 		} else {
 			template.deprecationWarningElement.innerText = deprecationText;
 		}
 		const isInformationalDeprecation = element.setting.deprecationMessageSeverity === 'info';
 		const deprecationIcon = isInformationalDeprecation ? $('.codicon.codicon-info') : $('.codicon.codicon-error');
 		deprecationIcon.setAttribute('role', 'img');
-		deprecationIcon.setAttribute('aria-label', isInformationalDeprecation
-			? localize('setting.deprecationMessageSeverity.info', "Info")
-			: localize('setting.deprecationMessageSeverity.warning', "Warning"));
+		deprecationIcon.setAttribute(
+			'aria-label',
+			isInformationalDeprecation
+				? localize('setting.deprecationMessageSeverity.info', 'Info')
+				: localize('setting.deprecationMessageSeverity.warning', 'Warning')
+		);
 		template.deprecationWarningElement.prepend(deprecationIcon);
 		template.containerElement.classList.toggle('is-deprecated', !!deprecationText);
 		template.containerElement.classList.toggle('is-deprecated-info', !!deprecationText && isInformationalDeprecation);
@@ -1079,14 +1122,18 @@ export abstract class AbstractSettingRenderer extends Disposable implements ITre
 		template.indicatorsLabel.updateManagedDefaultIndicator(element);
 		template.indicatorsLabel.updatePreviewIndicator(element);
 		template.indicatorsLabel.updateAdvancedIndicator(element);
-		template.elementDisposables.add(this.onDidChangeIgnoredSettings(() => {
-			template.indicatorsLabel.updateSyncIgnored(element, this.ignoredSettings);
-		}));
+		template.elementDisposables.add(
+			this.onDidChangeIgnoredSettings(() => {
+				template.indicatorsLabel.updateSyncIgnored(element, this.ignoredSettings);
+			})
+		);
 
 		this.updateSettingTabbable(element, template);
-		template.elementDisposables.add(element.onDidChangeTabbable(() => {
-			this.updateSettingTabbable(element, template);
-		}));
+		template.elementDisposables.add(
+			element.onDidChangeTabbable(() => {
+				this.updateSettingTabbable(element, template);
+			})
+		);
 	}
 
 	private updateSettingTabbable(element: SettingsTreeSettingElement, template: ISettingItemTemplate | ISettingBoolItemTemplate): void {
@@ -1101,25 +1148,30 @@ export abstract class AbstractSettingRenderer extends Disposable implements ITre
 		// Rewrite `#editor.fontSize#` to link format
 		text = fixSettingLinks(text);
 
-		const renderedMarkdown = disposables.add(this._markdownRendererService.render({ value: text, isTrusted: true }, {
-			actionHandler: (content: string) => {
-				if (content.startsWith('#')) {
-					const e: ISettingLinkClickEvent = {
-						source: element,
-						targetKey: content.substring(1)
-					};
-					this._onDidClickSettingLink.fire(e);
-				} else {
-					this._openerService.open(content, { allowCommands: true }).catch(onUnexpectedError);
+		const renderedMarkdown = disposables.add(
+			this._markdownRendererService.render(
+				{ value: text, isTrusted: true },
+				{
+					actionHandler: (content: string) => {
+						if (content.startsWith('#')) {
+							const e: ISettingLinkClickEvent = {
+								source: element,
+								targetKey: content.substring(1)
+							};
+							this._onDidClickSettingLink.fire(e);
+						} else {
+							this._openerService.open(content, { allowCommands: true }).catch(onUnexpectedError);
+						}
+					},
+					asyncRenderCallback: () => {
+						const height = container.clientHeight;
+						if (height) {
+							this._onDidChangeSettingHeight.fire({ element, height });
+						}
+					}
 				}
-			},
-			asyncRenderCallback: () => {
-				const height = container.clientHeight;
-				if (height) {
-					this._onDidChangeSettingHeight.fire({ element, height });
-				}
-			},
-		}));
+			)
+		);
 
 		renderedMarkdown.element.classList.add('setting-item-markdown');
 		cleanRenderedMarkdown(renderedMarkdown.element);
@@ -1170,10 +1222,7 @@ class SettingGroupRenderer implements ITreeRenderer<SettingsTreeGroupElement, ne
 export class SettingNewExtensionsRenderer implements ITreeRenderer<SettingsTreeNewExtensionsElement, never, ISettingNewExtensionsTemplate> {
 	templateId = SETTINGS_NEW_EXTENSIONS_TEMPLATE_ID;
 
-	constructor(
-		@ICommandService private readonly _commandService: ICommandService,
-	) {
-	}
+	constructor(@ICommandService private readonly _commandService: ICommandService) {}
 
 	renderTemplate(container: HTMLElement): ISettingNewExtensionsTemplate {
 		const toDispose = new DisposableStore();
@@ -1182,12 +1231,14 @@ export class SettingNewExtensionsRenderer implements ITreeRenderer<SettingsTreeN
 
 		const button = new Button(container, { title: true, ...defaultButtonStyles });
 		toDispose.add(button);
-		toDispose.add(button.onDidClick(() => {
-			if (template.context) {
-				this._commandService.executeCommand('workbench.extensions.action.showExtensionsWithIds', template.context.extensionIds);
-			}
-		}));
-		button.label = localize('newExtensionsButtonLabel', "Show matching extensions");
+		toDispose.add(
+			button.onDidClick(() => {
+				if (template.context) {
+					this._commandService.executeCommand('workbench.extensions.action.showExtensionsWithIds', template.context.extensionIds);
+				}
+			})
+		);
+		button.label = localize('newExtensionsButtonLabel', 'Show matching extensions');
 		button.element.classList.add('settings-new-extensions-button');
 
 		const template: ISettingNewExtensionsTemplate = {
@@ -1208,7 +1259,7 @@ export class SettingNewExtensionsRenderer implements ITreeRenderer<SettingsTreeN
 }
 
 export class SettingComplexRenderer extends AbstractSettingRenderer implements ITreeRenderer<SettingsTreeSettingElement, never, ISettingComplexItemTemplate> {
-	private static readonly EDIT_IN_JSON_LABEL = localize('editInSettingsJson', "Edit in settings.json");
+	private static readonly EDIT_IN_JSON_LABEL = localize('editInSettingsJson', 'Edit in settings.json');
 
 	templateId = SETTINGS_COMPLEX_TEMPLATE_ID;
 
@@ -1239,11 +1290,9 @@ export class SettingComplexRenderer extends AbstractSettingRenderer implements I
 
 	protected renderValue(dataElement: SettingsTreeSettingElement, template: ISettingComplexItemTemplate, onChange: (value: string) => void): void {
 		const plainKey = getLanguageTagSettingPlainKey(dataElement.setting.key);
-		const editLanguageSettingLabel = localize('editLanguageSettingLabel', "Edit settings for {0}", plainKey);
+		const editLanguageSettingLabel = localize('editLanguageSettingLabel', 'Edit settings for {0}', plainKey);
 		const isLanguageTagSetting = dataElement.setting.isLanguageTagSetting;
-		template.button.textContent = isLanguageTagSetting
-			? editLanguageSettingLabel
-			: SettingComplexRenderer.EDIT_IN_JSON_LABEL;
+		template.button.textContent = isLanguageTagSetting ? editLanguageSettingLabel : SettingComplexRenderer.EDIT_IN_JSON_LABEL;
 		if (!isLanguageTagSetting && dataElement.isAgentsReadOnly) {
 			DOM.hide(template.button);
 		} else {
@@ -1259,15 +1308,19 @@ export class SettingComplexRenderer extends AbstractSettingRenderer implements I
 			e.preventDefault();
 			e.stopPropagation();
 		};
-		template.elementDisposables.add(DOM.addDisposableListener(template.button, DOM.EventType.CLICK, (e) => {
-			onClickOrKeydown(e);
-		}));
-		template.elementDisposables.add(DOM.addDisposableListener(template.button, DOM.EventType.KEY_DOWN, (e) => {
-			const ev = new StandardKeyboardEvent(e);
-			if (ev.equals(KeyCode.Space) || ev.equals(KeyCode.Enter)) {
+		template.elementDisposables.add(
+			DOM.addDisposableListener(template.button, DOM.EventType.CLICK, e => {
 				onClickOrKeydown(e);
-			}
-		}));
+			})
+		);
+		template.elementDisposables.add(
+			DOM.addDisposableListener(template.button, DOM.EventType.KEY_DOWN, e => {
+				const ev = new StandardKeyboardEvent(e);
+				if (ev.equals(KeyCode.Space) || ev.equals(KeyCode.Enter)) {
+					onClickOrKeydown(e);
+				}
+			})
+		);
 
 		this.renderValidations(dataElement, template);
 
@@ -1290,8 +1343,10 @@ export class SettingComplexRenderer extends AbstractSettingRenderer implements I
 	}
 }
 
-class SettingComplexObjectRenderer extends SettingComplexRenderer implements ITreeRenderer<SettingsTreeSettingElement, never, ISettingComplexObjectItemTemplate> {
-
+class SettingComplexObjectRenderer
+	extends SettingComplexRenderer
+	implements ITreeRenderer<SettingsTreeSettingElement, never, ISettingComplexObjectItemTemplate>
+{
 	override templateId = SETTINGS_COMPLEX_OBJECT_TEMPLATE_ID;
 
 	override renderTemplate(container: HTMLElement): ISettingComplexObjectItemTemplate {
@@ -1300,7 +1355,10 @@ class SettingComplexObjectRenderer extends SettingComplexRenderer implements ITr
 		const objectSettingWidget = common.toDispose.add(this._instantiationService.createInstance(ObjectSettingDropdownWidget, common.controlElement));
 		objectSettingWidget.domNode.classList.add(AbstractSettingRenderer.CONTROL_CLASS);
 
-		const openSettingsButton = DOM.append(DOM.append(common.controlElement, $('.complex-object-edit-in-settings-button-container')), $('a.complex-object.edit-in-settings-button'));
+		const openSettingsButton = DOM.append(
+			DOM.append(common.controlElement, $('.complex-object-edit-in-settings-button-container')),
+			$('a.complex-object.edit-in-settings-button')
+		);
 		openSettingsButton.classList.add(AbstractSettingRenderer.CONTROL_CLASS);
 		openSettingsButton.role = 'button';
 
@@ -1319,12 +1377,16 @@ class SettingComplexObjectRenderer extends SettingComplexRenderer implements ITr
 		return template;
 	}
 
-	protected override renderValue(dataElement: SettingsTreeSettingElement, template: ISettingComplexObjectItemTemplate, onChange: (value: string) => void): void {
+	protected override renderValue(
+		dataElement: SettingsTreeSettingElement,
+		template: ISettingComplexObjectItemTemplate,
+		onChange: (value: string) => void
+	): void {
 		const items = getObjectDisplayValue(dataElement);
 		template.objectSettingWidget.setValue(items, {
 			settingKey: dataElement.setting.key,
 			showAddButton: false,
-			isReadOnly: true,
+			isReadOnly: true
 		});
 		template.button.parentElement?.classList.toggle('hide', dataElement.hasPolicyValue || dataElement.isAgentsReadOnly);
 		super.renderValue(dataElement, template, onChange);
@@ -1416,7 +1478,11 @@ class SettingArrayRenderer extends AbstractSettingRenderer implements ITreeRende
 		super.renderSettingElement(element, index, templateData);
 	}
 
-	protected renderValue(dataElement: SettingsTreeSettingElement, template: ISettingListItemTemplate, onChange: (value: string[] | number[] | undefined) => void): void {
+	protected renderValue(
+		dataElement: SettingsTreeSettingElement,
+		template: ISettingListItemTemplate,
+		onChange: (value: string[] | number[] | undefined) => void
+	): void {
 		const value = getListDisplayValue(dataElement);
 		const keySuggester = dataElement.setting.enum ? createArraySuggester(dataElement) : undefined;
 		template.listWidget.setValue(value, {
@@ -1426,9 +1492,11 @@ class SettingArrayRenderer extends AbstractSettingRenderer implements ITreeRende
 		});
 		template.context = dataElement;
 
-		template.elementDisposables.add(toDisposable(() => {
-			template.listWidget.cancelEdit();
-		}));
+		template.elementDisposables.add(
+			toDisposable(() => {
+				template.listWidget.cancelEdit();
+			})
+		);
 
 		template.onChange = (v: string[] | undefined) => {
 			if (v && !renderArrayValidations(dataElement, template, v, false)) {
@@ -1442,13 +1510,23 @@ class SettingArrayRenderer extends AbstractSettingRenderer implements ITreeRende
 			}
 		};
 
-		renderArrayValidations(dataElement, template, value.map(v => v.value.data.toString()), true);
+		renderArrayValidations(
+			dataElement,
+			template,
+			value.map(v => v.value.data.toString()),
+			true
+		);
 	}
 }
 
-abstract class AbstractSettingObjectRenderer extends AbstractSettingRenderer implements ITreeRenderer<SettingsTreeSettingElement, never, ISettingObjectItemTemplate> {
-
-	protected renderTemplateWithWidget(common: ISettingItemTemplate, widget: ObjectSettingCheckboxWidget | ObjectSettingDropdownWidget): ISettingObjectItemTemplate {
+abstract class AbstractSettingObjectRenderer
+	extends AbstractSettingRenderer
+	implements ITreeRenderer<SettingsTreeSettingElement, never, ISettingObjectItemTemplate>
+{
+	protected renderTemplateWithWidget(
+		common: ISettingItemTemplate,
+		widget: ObjectSettingCheckboxWidget | ObjectSettingDropdownWidget
+	): ISettingObjectItemTemplate {
 		widget.domNode.classList.add(AbstractSettingRenderer.CONTROL_CLASS);
 		common.toDispose.add(widget);
 
@@ -1483,9 +1561,11 @@ class SettingObjectRenderer extends AbstractSettingObjectRenderer implements ITr
 		const common = this.renderCommonTemplate(null, container, 'list');
 		const widget = this._instantiationService.createInstance(ObjectSettingDropdownWidget, common.controlElement);
 		const template = this.renderTemplateWithWidget(common, widget);
-		common.toDispose.add(widget.onDidChangeList(e => {
-			this.onDidChangeObject(template, e);
-		}));
+		common.toDispose.add(
+			widget.onDidChangeList(e => {
+				this.onDidChangeObject(template, e);
+			})
+		);
 		return template;
 	}
 
@@ -1493,13 +1573,9 @@ class SettingObjectRenderer extends AbstractSettingObjectRenderer implements ITr
 		const widget = template.objectDropdownWidget!;
 		if (template.context) {
 			const settingSupportsRemoveDefault = objectSettingSupportsRemoveDefaultValue(template.context.setting.key);
-			const defaultValue: Record<string, unknown> = typeof template.context.defaultValue === 'object'
-				? template.context.defaultValue ?? {}
-				: {};
+			const defaultValue: Record<string, unknown> = typeof template.context.defaultValue === 'object' ? (template.context.defaultValue ?? {}) : {};
 
-			const scopeValue: Record<string, unknown> = typeof template.context.scopeValue === 'object'
-				? template.context.scopeValue ?? {}
-				: {};
+			const scopeValue: Record<string, unknown> = typeof template.context.scopeValue === 'object' ? (template.context.scopeValue ?? {}) : {};
 
 			const newValue: Record<string, unknown> = { ...template.context.scopeValue }; // Initialize with scoped values as removed default values are not rendered
 			const newItems: IObjectDataItem[] = [];
@@ -1537,7 +1613,7 @@ class SettingObjectRenderer extends AbstractSettingObjectRenderer implements ITr
 				const defaultItemValue = defaultValue[objectKey] as string | boolean;
 
 				// Item does not have a default or default is bing removed
-				if (removingDefaultValue || isUndefinedOrNull(defaultValue[objectKey]) && itemToDelete > -1) {
+				if (removingDefaultValue || (isUndefinedOrNull(defaultValue[objectKey]) && itemToDelete > -1)) {
 					newItems.splice(itemToDelete, 1);
 				} else if (!removingDefaultValue && itemToDelete > -1) {
 					newItems[itemToDelete].value.data = defaultItemValue;
@@ -1562,18 +1638,20 @@ class SettingObjectRenderer extends AbstractSettingObjectRenderer implements ITr
 		}
 	}
 
-	protected renderValue(dataElement: SettingsTreeSettingElement, template: ISettingObjectItemTemplate, onChange: (value: Record<string, unknown> | undefined) => void): void {
+	protected renderValue(
+		dataElement: SettingsTreeSettingElement,
+		template: ISettingObjectItemTemplate,
+		onChange: (value: Record<string, unknown> | undefined) => void
+	): void {
 		const items = getObjectDisplayValue(dataElement);
 		const { key, objectProperties, objectPatternProperties, objectAdditionalProperties, propertyNames } = dataElement.setting;
 
 		template.objectDropdownWidget!.setValue(items, {
 			settingKey: key,
-			showAddButton: objectAdditionalProperties === false
-				? (
-					!areAllPropertiesDefined(Object.keys(objectProperties ?? {}), items) ||
-					isDefined(objectPatternProperties)
-				)
-				: true,
+			showAddButton:
+				objectAdditionalProperties === false
+					? !areAllPropertiesDefined(Object.keys(objectProperties ?? {}), items) || isDefined(objectPatternProperties)
+					: true,
 			isReadOnly: dataElement.isAgentsReadOnly,
 			keySuggester: createObjectKeySuggester(dataElement),
 			valueSuggester: createObjectValueSuggester(dataElement),
@@ -1582,9 +1660,11 @@ class SettingObjectRenderer extends AbstractSettingObjectRenderer implements ITr
 
 		template.context = dataElement;
 
-		template.elementDisposables.add(toDisposable(() => {
-			template.objectDropdownWidget!.cancelEdit();
-		}));
+		template.elementDisposables.add(
+			toDisposable(() => {
+				template.objectDropdownWidget!.cancelEdit();
+			})
+		);
 
 		template.onChange = (v: Record<string, unknown> | undefined) => {
 			if (v && !renderArrayValidations(dataElement, template, v, false)) {
@@ -1607,22 +1687,20 @@ class SettingBoolObjectRenderer extends AbstractSettingObjectRenderer implements
 		const common = this.renderCommonTemplate(null, container, 'list');
 		const widget = this._instantiationService.createInstance(ObjectSettingCheckboxWidget, common.controlElement);
 		const template = this.renderTemplateWithWidget(common, widget);
-		common.toDispose.add(widget.onDidChangeList(e => {
-			this.onDidChangeObject(template, e);
-		}));
+		common.toDispose.add(
+			widget.onDidChangeList(e => {
+				this.onDidChangeObject(template, e);
+			})
+		);
 		return template;
 	}
 
 	protected onDidChangeObject(template: ISettingObjectItemTemplate, e: SettingListEvent<IBoolObjectDataItem>): void {
 		if (template.context) {
 			const widget = template.objectCheckboxWidget!;
-			const defaultValue: Record<string, unknown> = typeof template.context.defaultValue === 'object'
-				? template.context.defaultValue ?? {}
-				: {};
+			const defaultValue: Record<string, unknown> = typeof template.context.defaultValue === 'object' ? (template.context.defaultValue ?? {}) : {};
 
-			const scopeValue: Record<string, unknown> = typeof template.context.scopeValue === 'object'
-				? template.context.scopeValue ?? {}
-				: {};
+			const scopeValue: Record<string, unknown> = typeof template.context.scopeValue === 'object' ? (template.context.scopeValue ?? {}) : {};
 
 			const newValue: Record<string, unknown> = { ...template.context.scopeValue }; // Initialize with scoped values as removed default values are not rendered
 			const newItems: IBoolObjectDataItem[] = [];
@@ -1663,7 +1741,11 @@ class SettingBoolObjectRenderer extends AbstractSettingObjectRenderer implements
 		}
 	}
 
-	protected renderValue(dataElement: SettingsTreeSettingElement, template: ISettingObjectItemTemplate, onChange: (value: Record<string, unknown> | undefined) => void): void {
+	protected renderValue(
+		dataElement: SettingsTreeSettingElement,
+		template: ISettingObjectItemTemplate,
+		onChange: (value: Record<string, unknown> | undefined) => void
+	): void {
 		const items = getBoolObjectDisplayValue(dataElement);
 		const { key } = dataElement.setting;
 
@@ -1679,14 +1761,19 @@ class SettingBoolObjectRenderer extends AbstractSettingObjectRenderer implements
 	}
 }
 
-abstract class SettingIncludeExcludeRenderer extends AbstractSettingRenderer implements ITreeRenderer<SettingsTreeSettingElement, never, ISettingIncludeExcludeItemTemplate> {
-
+abstract class SettingIncludeExcludeRenderer
+	extends AbstractSettingRenderer
+	implements ITreeRenderer<SettingsTreeSettingElement, never, ISettingIncludeExcludeItemTemplate>
+{
 	protected abstract isExclude(): boolean;
 
 	renderTemplate(container: HTMLElement): ISettingIncludeExcludeItemTemplate {
 		const common = this.renderCommonTemplate(null, container, 'list');
 
-		const includeExcludeWidget = this._instantiationService.createInstance(this.isExclude() ? ExcludeSettingWidget : IncludeSettingWidget, common.controlElement);
+		const includeExcludeWidget = this._instantiationService.createInstance(
+			this.isExclude() ? ExcludeSettingWidget : IncludeSettingWidget,
+			common.controlElement
+		);
 		includeExcludeWidget.domNode.classList.add(AbstractSettingRenderer.CONTROL_CLASS);
 		common.toDispose.add(includeExcludeWidget);
 
@@ -1727,8 +1814,7 @@ abstract class SettingIncludeExcludeRenderer extends AbstractSettingRenderer imp
 			}
 
 			function sortKeys<T extends object>(obj: T) {
-				const sortedKeys = Object.keys(obj)
-					.sort((a, b) => a.localeCompare(b)) as Array<keyof T>;
+				const sortedKeys = Object.keys(obj).sort((a, b) => a.localeCompare(b)) as Array<keyof T>;
 
 				const retVal: Partial<T> = {};
 				for (const key of sortedKeys) {
@@ -1755,9 +1841,11 @@ abstract class SettingIncludeExcludeRenderer extends AbstractSettingRenderer imp
 		const value = getIncludeExcludeDisplayValue(dataElement);
 		template.includeExcludeWidget.setValue(value, { isReadOnly: dataElement.hasPolicyValue || dataElement.isAgentsReadOnly });
 		template.context = dataElement;
-		template.elementDisposables.add(toDisposable(() => {
-			template.includeExcludeWidget.cancelEdit();
-		}));
+		template.elementDisposables.add(
+			toDisposable(() => {
+				template.includeExcludeWidget.cancelEdit();
+			})
+		);
 	}
 }
 
@@ -1783,7 +1871,10 @@ const settingsInputBoxStyles = getInputBoxStyle({
 	inputBorder: settingsTextInputBorder
 });
 
-abstract class AbstractSettingTextRenderer extends AbstractSettingRenderer implements ITreeRenderer<SettingsTreeSettingElement, never, ISettingTextItemTemplate> {
+abstract class AbstractSettingTextRenderer
+	extends AbstractSettingRenderer
+	implements ITreeRenderer<SettingsTreeSettingElement, never, ISettingTextItemTemplate>
+{
 	private readonly MULTILINE_MAX_HEIGHT = 150;
 
 	renderTemplate(_container: HTMLElement, useMultiline?: boolean): ISettingTextItemTemplate {
@@ -1801,7 +1892,8 @@ abstract class AbstractSettingTextRenderer extends AbstractSettingRenderer imple
 		common.toDispose.add(
 			inputBox.onDidChange(e => {
 				template.onChange?.(e);
-			}));
+			})
+		);
 		common.toDispose.add(inputBox);
 		inputBox.inputElement.classList.add(AbstractSettingRenderer.CONTROL_CLASS);
 		inputBox.inputElement.tabIndex = 0;
@@ -1844,11 +1936,13 @@ class SettingTextRenderer extends AbstractSettingTextRenderer implements ITreeRe
 
 		// TODO@9at8: listWidget filters out all key events from input boxes, so we need to come up with a better way
 		// Disable ArrowUp and ArrowDown behaviour in favor of list navigation
-		template.toDispose.add(DOM.addStandardDisposableListener(template.inputBox.inputElement, DOM.EventType.KEY_DOWN, e => {
-			if (e.equals(KeyCode.UpArrow) || e.equals(KeyCode.DownArrow)) {
-				e.preventDefault();
-			}
-		}));
+		template.toDispose.add(
+			DOM.addStandardDisposableListener(template.inputBox.inputElement, DOM.EventType.KEY_DOWN, e => {
+				if (e.equals(KeyCode.UpArrow) || e.equals(KeyCode.DownArrow)) {
+					e.preventDefault();
+				}
+			})
+		);
 
 		return template;
 	}
@@ -1914,7 +2008,8 @@ class SettingEnumRenderer extends AbstractSettingRenderer implements ITreeRender
 		common.toDispose.add(
 			selectBox.onDidSelect(e => {
 				template.onChange?.(e.index);
-			}));
+			})
+		);
 
 		const enumDescriptionElement = common.containerElement.insertBefore($('.setting-item-enumDescription'), common.descriptionElement.nextSibling);
 
@@ -1959,16 +2054,17 @@ class SettingEnumRenderer extends AbstractSettingRenderer implements ITreeRender
 			.map(String)
 			.map(escapeInvisibleChars)
 			.map((data, index) => {
-				const description = (enumDescriptions[index] && (enumDescriptionsAreMarkdown ? fixSettingLinks(enumDescriptions[index], false) : enumDescriptions[index]));
+				const description =
+					enumDescriptions[index] && (enumDescriptionsAreMarkdown ? fixSettingLinks(enumDescriptions[index], false) : enumDescriptions[index]);
 				return {
 					text: enumItemLabels[index] ? enumItemLabels[index] : data,
 					detail: enumItemLabels[index] ? data : '',
 					description,
 					descriptionIsMarkdown: enumDescriptionsAreMarkdown,
-					descriptionMarkdownActionHandler: (content) => {
+					descriptionMarkdownActionHandler: content => {
 						this._openerService.open(content).catch(onUnexpectedError);
 					},
-					decoratorRight: (((data === stringifiedDefaultValue) || (createdDefault && index === 0)) ? localize('settings.Default', "default") : '')
+					decoratorRight: data === stringifiedDefaultValue || (createdDefault && index === 0) ? localize('settings.Default', 'default') : ''
 				} satisfies ISelectOptionItem;
 			});
 
@@ -1983,7 +2079,7 @@ class SettingEnumRenderer extends AbstractSettingRenderer implements ITreeRender
 
 		template.onChange = undefined;
 		template.selectBox.select(idx);
-		template.onChange = (idx) => {
+		template.onChange = idx => {
 			if (createdDefault && idx === 0) {
 				onChange(dataElement.defaultValue);
 			} else {
@@ -2013,7 +2109,8 @@ class SettingNumberRenderer extends AbstractSettingRenderer implements ITreeRend
 		common.toDispose.add(
 			inputBox.onDidChange(e => {
 				template.onChange?.(e);
-			}));
+			})
+		);
 		common.toDispose.add(inputBox);
 		inputBox.inputElement.classList.add(AbstractSettingRenderer.CONTROL_CLASS);
 		inputBox.inputElement.tabIndex = 0;
@@ -2034,15 +2131,15 @@ class SettingNumberRenderer extends AbstractSettingRenderer implements ITreeRend
 	}
 
 	protected renderValue(dataElement: SettingsTreeSettingElement, template: ISettingNumberItemTemplate, onChange: (value: number | null) => void): void {
-		const numParseFn = (dataElement.valueType === 'integer' || dataElement.valueType === 'nullable-integer')
-			? parseInt : parseFloat;
+		const numParseFn = dataElement.valueType === 'integer' || dataElement.valueType === 'nullable-integer' ? parseInt : parseFloat;
 
-		const nullNumParseFn = (dataElement.valueType === 'nullable-integer' || dataElement.valueType === 'nullable-number')
-			? ((v: string) => v === '' ? null : numParseFn(v)) : numParseFn;
+		const nullNumParseFn =
+			dataElement.valueType === 'nullable-integer' || dataElement.valueType === 'nullable-number'
+				? (v: string) => (v === '' ? null : numParseFn(v))
+				: numParseFn;
 
 		template.onChange = undefined;
-		template.inputBox.value = typeof dataElement.value === 'number' ?
-			dataElement.value.toString() : '';
+		template.inputBox.value = typeof dataElement.value === 'number' ? dataElement.value.toString() : '';
 		template.inputBox.step = dataElement.valueType.includes('integer') ? '1' : 'any';
 		template.inputBox.setAriaLabel(dataElement.setting.key);
 		template.inputBox.setEnabled(!dataElement.hasPolicyValue && !dataElement.isAgentsReadOnly);
@@ -2078,18 +2175,22 @@ class SettingBoolRenderer extends AbstractSettingRenderer implements ITreeRender
 		const controlElement = DOM.append(descriptionAndValueElement, $('.setting-item-bool-control'));
 		const descriptionElement = DOM.append(descriptionAndValueElement, $('.setting-item-description'));
 		const modifiedIndicatorElement = DOM.append(container, $('.setting-item-modified-indicator'));
-		toDispose.add(this._hoverService.setupDelayedHover(modifiedIndicatorElement, {
-			content: localize('modified', "The setting has been configured in the current scope.")
-		}));
+		toDispose.add(
+			this._hoverService.setupDelayedHover(modifiedIndicatorElement, {
+				content: localize('modified', 'The setting has been configured in the current scope.')
+			})
+		);
 
 		const deprecationWarningElement = DOM.append(container, $('.setting-item-deprecation-message'));
 
 		const checkbox = new Toggle({ icon: Codicon.check, actionClassName: 'setting-value-checkbox', isChecked: true, title: '', ...unthemedToggleStyles });
 		controlElement.appendChild(checkbox.domNode);
 		toDispose.add(checkbox);
-		toDispose.add(checkbox.onChange(() => {
-			template.onChange!(checkbox.checked);
-		}));
+		toDispose.add(
+			checkbox.onChange(() => {
+				template.onChange!(checkbox.checked);
+			})
+		);
 
 		checkbox.domNode.classList.add(AbstractSettingRenderer.CONTROL_CLASS);
 		const toolbarContainer = DOM.append(container, $('.setting-toolbar-container'));
@@ -2137,16 +2238,18 @@ class SettingBoolRenderer extends AbstractSettingRenderer implements ITreeRender
 
 			// Need to listen for mouse clicks on description and toggle checkbox - use target ID for safety
 			// Also have to ignore embedded links - use closest('a') to handle clicks on child elements of links (e.g. SVG icons inside <a> tags)
-			template.elementDisposables.add(DOM.addDisposableListener(template.descriptionElement, DOM.EventType.MOUSE_DOWN, (e) => {
-				const targetElement: Element | null = e.target instanceof Element ? e.target : null;
+			template.elementDisposables.add(
+				DOM.addDisposableListener(template.descriptionElement, DOM.EventType.MOUSE_DOWN, e => {
+					const targetElement: Element | null = e.target instanceof Element ? e.target : null;
 
-				// Toggle target checkbox
-				if (!targetElement || !targetElement.closest('a')) {
-					template.checkbox.checked = !template.checkbox.checked;
-					template.onChange!(template.checkbox.checked);
-				}
-				DOM.EventHelper.stop(e);
-			}));
+					// Toggle target checkbox
+					if (!targetElement || !targetElement.closest('a')) {
+						template.checkbox.checked = !template.checkbox.checked;
+						template.onChange!(template.checkbox.checked);
+					}
+					DOM.EventHelper.stop(e);
+				})
+			);
 		}
 		template.checkbox.setTitle(dataElement.setting.key);
 		template.onChange = onChange;
@@ -2159,7 +2262,10 @@ type ManageExtensionClickTelemetryClassification = {
 	comment: 'Event used to gain insights into when users interact with an extension management setting';
 };
 
-class SettingsExtensionToggleRenderer extends AbstractSettingRenderer implements ITreeRenderer<SettingsTreeSettingElement, never, ISettingExtensionToggleItemTemplate> {
+class SettingsExtensionToggleRenderer
+	extends AbstractSettingRenderer
+	implements ITreeRenderer<SettingsTreeSettingElement, never, ISettingExtensionToggleItemTemplate>
+{
 	templateId = SETTINGS_EXTENSION_TOGGLE_TEMPLATE_ID;
 
 	private readonly _onDidDismissExtensionSetting = this._register(new Emitter<string>());
@@ -2173,7 +2279,7 @@ class SettingsExtensionToggleRenderer extends AbstractSettingRenderer implements
 			...defaultButtonStyles
 		});
 		actionButton.element.classList.add('setting-item-extension-toggle-button');
-		actionButton.label = localize('showExtension', "Show Extension");
+		actionButton.label = localize('showExtension', 'Show Extension');
 
 		const dismissButton = new Button(common.containerElement, {
 			title: false,
@@ -2181,7 +2287,7 @@ class SettingsExtensionToggleRenderer extends AbstractSettingRenderer implements
 			...defaultButtonStyles
 		});
 		dismissButton.element.classList.add('setting-item-extension-dismiss-button');
-		dismissButton.label = localize('dismiss', "Dismiss");
+		dismissButton.label = localize('dismiss', 'Dismiss');
 
 		const template: ISettingExtensionToggleItemTemplate = {
 			...common,
@@ -2202,15 +2308,23 @@ class SettingsExtensionToggleRenderer extends AbstractSettingRenderer implements
 		template.elementDisposables.clear();
 
 		const extensionId = dataElement.setting.displayExtensionId!;
-		template.elementDisposables.add(template.actionButton.onDidClick(async () => {
-			this._telemetryService.publicLog2<{ extensionId: String }, ManageExtensionClickTelemetryClassification>('ManageExtensionClick', { extensionId });
-			this._commandService.executeCommand('extension.open', extensionId);
-		}));
+		template.elementDisposables.add(
+			template.actionButton.onDidClick(async () => {
+				this._telemetryService.publicLog2<{ extensionId: String }, ManageExtensionClickTelemetryClassification>('ManageExtensionClick', {
+					extensionId
+				});
+				this._commandService.executeCommand('extension.open', extensionId);
+			})
+		);
 
-		template.elementDisposables.add(template.dismissButton.onDidClick(async () => {
-			this._telemetryService.publicLog2<{ extensionId: String }, ManageExtensionClickTelemetryClassification>('DismissExtensionClick', { extensionId });
-			this._onDidDismissExtensionSetting.fire(extensionId);
-		}));
+		template.elementDisposables.add(
+			template.dismissButton.onDidClick(async () => {
+				this._telemetryService.publicLog2<{ extensionId: String }, ManageExtensionClickTelemetryClassification>('DismissExtensionClick', {
+					extensionId
+				});
+				this._onDidDismissExtensionSetting.fire(extensionId);
+			})
+		);
 	}
 }
 
@@ -2240,11 +2354,11 @@ export class SettingTreeRenderers extends Disposable {
 		@IInstantiationService private readonly _instantiationService: IInstantiationService,
 		@IContextMenuService private readonly _contextMenuService: IContextMenuService,
 		@IContextViewService private readonly _contextViewService: IContextViewService,
-		@IUserDataSyncEnablementService private readonly _userDataSyncEnablementService: IUserDataSyncEnablementService,
+		@IUserDataSyncEnablementService private readonly _userDataSyncEnablementService: IUserDataSyncEnablementService
 	) {
 		super();
 		this.settingActions = [
-			new Action('settings.resetSetting', localize('resetSettingLabel', "Reset Setting"), undefined, undefined, async context => {
+			new Action('settings.resetSetting', localize('resetSettingLabel', 'Reset Setting'), undefined, undefined, async context => {
 				if (context instanceof SettingsTreeSettingElement) {
 					if (!context.isUntrusted && !context.isAgentsReadOnly) {
 						this._onDidChangeSetting.fire({
@@ -2260,7 +2374,7 @@ export class SettingTreeRenderers extends Disposable {
 			new Separator(),
 			this._instantiationService.createInstance(CopySettingIdAction),
 			this._instantiationService.createInstance(CopySettingAsJSONAction),
-			this._instantiationService.createInstance(CopySettingAsURLAction),
+			this._instantiationService.createInstance(CopySettingAsURLAction)
 		];
 
 		const actionFactory = (setting: ISetting, settingTarget: SettingsTarget) => this.getActionsForSetting(setting, settingTarget);
@@ -2283,10 +2397,7 @@ export class SettingTreeRenderers extends Disposable {
 		];
 
 		this.onDidClickOverrideElement = Event.any(...settingRenderers.map(r => r.onDidClickOverrideElement));
-		this.onDidChangeSetting = Event.any(
-			...settingRenderers.map(r => r.onDidChangeSetting),
-			this._onDidChangeSetting.event
-		);
+		this.onDidChangeSetting = Event.any(...settingRenderers.map(r => r.onDidChangeSetting), this._onDidChangeSetting.event);
 		this.onDidDismissExtensionSetting = extensionRenderer.onDidDismissExtensionSetting;
 		this.onDidOpenSettings = Event.any(...settingRenderers.map(r => r.onDidOpenSettings));
 		this.onDidClickSettingLink = Event.any(...settingRenderers.map(r => r.onDidClickSettingLink));
@@ -2297,7 +2408,7 @@ export class SettingTreeRenderers extends Disposable {
 		this.allRenderers = [
 			...settingRenderers,
 			this._instantiationService.createInstance(SettingGroupRenderer),
-			this._instantiationService.createInstance(SettingNewExtensionsRenderer),
+			this._instantiationService.createInstance(SettingNewExtensionsRenderer)
 		];
 	}
 
@@ -2379,9 +2490,11 @@ function renderValidations(dataElement: SettingsTreeSettingElement, template: IS
 		if (errMsg) {
 			template.containerElement.classList.add('invalid-input');
 			template.validationErrorMessageElement.innerText = errMsg;
-			const validationError = localize('validationError', "Validation Error.");
+			const validationError = localize('validationError', 'Validation Error.');
 			template.inputBox.inputElement.parentElement!.setAttribute('aria-label', [validationError, errMsg].join(' '));
-			if (!calledOnStartup) { aria.status(validationError + ' ' + errMsg); }
+			if (!calledOnStartup) {
+				aria.status(validationError + ' ' + errMsg);
+			}
 			return true;
 		} else {
 			template.inputBox.inputElement.parentElement!.removeAttribute('aria-label');
@@ -2406,9 +2519,11 @@ function renderArrayValidations(
 		if (errMsg && errMsg !== '') {
 			template.containerElement.classList.add('invalid-input');
 			template.validationErrorMessageElement.innerText = errMsg;
-			const validationError = localize('validationError', "Validation Error.");
+			const validationError = localize('validationError', 'Validation Error.');
 			template.containerElement.setAttribute('aria-label', [dataElement.setting.key, validationError, errMsg].join(' '));
-			if (!calledOnStartup) { aria.status(validationError + ' ' + errMsg); }
+			if (!calledOnStartup) {
+				aria.status(validationError + ' ' + errMsg);
+			}
 			return true;
 		} else {
 			template.containerElement.setAttribute('aria-label', dataElement.setting.key);
@@ -2436,25 +2551,20 @@ function fixSettingLinks(text: string, linkify = true): string {
 		const settingKey: string = backticksGroup ?? quotesGroup;
 		const targetDisplayFormat = settingKeyToDisplayFormat(settingKey);
 		const targetName = `${targetDisplayFormat.category}: ${targetDisplayFormat.label}`;
-		return linkify ?
-			`[${targetName}](#${settingKey} "${settingKey}")` :
-			`"${targetName}"`;
+		return linkify ? `[${targetName}](#${settingKey} "${settingKey}")` : `"${targetName}"`;
 	});
 }
 
 function escapeInvisibleChars(enumValue: string): string {
-	return enumValue && enumValue
-		.replace(/\n/g, '\\n')
-		.replace(/\r/g, '\\r');
+	return enumValue && enumValue.replace(/\n/g, '\\n').replace(/\r/g, '\\r');
 }
-
 
 export class SettingsTreeFilter implements ITreeFilter<SettingsTreeElement> {
 	constructor(
 		private viewState: ISettingsEditorViewState,
 		private isFilteringGroups: boolean,
-		@IWorkbenchEnvironmentService private environmentService: IWorkbenchEnvironmentService,
-	) { }
+		@IWorkbenchEnvironmentService private environmentService: IWorkbenchEnvironmentService
+	) {}
 
 	filter(element: SettingsTreeElement, parentVisibility: TreeVisibility): TreeFilterResult<void> {
 		// Filter during search
@@ -2546,7 +2656,6 @@ export class SettingsTreeFilter implements ITreeFilter<SettingsTreeElement> {
 }
 
 class SettingsTreeDelegate extends CachedListVirtualDelegate<SettingsTreeGroupChild> {
-
 	getTemplateId(element: SettingsTreeGroupElement | SettingsTreeSettingElement | SettingsTreeNewExtensionsElement): string {
 		if (element instanceof SettingsTreeGroupElement) {
 			return SETTINGS_ELEMENT_TEMPLATE_ID;
@@ -2566,10 +2675,12 @@ class SettingsTreeDelegate extends CachedListVirtualDelegate<SettingsTreeGroupCh
 				return SETTINGS_BOOL_TEMPLATE_ID;
 			}
 
-			if (element.valueType === SettingValueType.Integer ||
+			if (
+				element.valueType === SettingValueType.Integer ||
 				element.valueType === SettingValueType.Number ||
 				element.valueType === SettingValueType.NullableInteger ||
-				element.valueType === SettingValueType.NullableNumber) {
+				element.valueType === SettingValueType.NullableNumber
+			) {
 				return SETTINGS_NUMBER_TEMPLATE_ID;
 			}
 
@@ -2647,8 +2758,11 @@ export class NonCollapsibleObjectTreeModel<T> extends ObjectTreeModel<T> {
 }
 
 class SettingsTreeAccessibilityProvider implements IListAccessibilityProvider<SettingsTreeElement> {
-	constructor(private readonly configurationService: IWorkbenchConfigurationService, private readonly languageService: ILanguageService, private readonly userDataProfilesService: IUserDataProfilesService) {
-	}
+	constructor(
+		private readonly configurationService: IWorkbenchConfigurationService,
+		private readonly languageService: ILanguageService,
+		private readonly userDataProfilesService: IUserDataProfilesService
+	) {}
 
 	getAriaLabel(element: SettingsTreeElement) {
 		if (element instanceof SettingsTreeSettingElement) {
@@ -2660,7 +2774,12 @@ class SettingsTreeAccessibilityProvider implements IListAccessibilityProvider<Se
 				ariaLabelSections.push(modifiedText);
 			}
 
-			const indicatorsLabelAriaLabel = getIndicatorsLabelAriaLabel(element, this.configurationService, this.userDataProfilesService, this.languageService);
+			const indicatorsLabelAriaLabel = getIndicatorsLabelAriaLabel(
+				element,
+				this.configurationService,
+				this.userDataProfilesService,
+				this.languageService
+			);
 			if (indicatorsLabelAriaLabel.length) {
 				ariaLabelSections.push(`${indicatorsLabelAriaLabel}.`);
 			}
@@ -2678,7 +2797,7 @@ class SettingsTreeAccessibilityProvider implements IListAccessibilityProvider<Se
 	}
 
 	getWidgetAriaLabel() {
-		return localize('settings', "Settings");
+		return localize('settings', 'Settings');
 	}
 }
 
@@ -2694,7 +2813,9 @@ export class SettingsTree extends WorkbenchObjectTree<SettingsTreeElement> {
 		@ILanguageService languageService: ILanguageService,
 		@IUserDataProfilesService userDataProfilesService: IUserDataProfilesService
 	) {
-		super('SettingsTree', container,
+		super(
+			'SettingsTree',
+			container,
 			new SettingsTreeDelegate(),
 			renderers,
 			{
@@ -2718,52 +2839,57 @@ export class SettingsTree extends WorkbenchObjectTree<SettingsTreeElement> {
 			instantiationService,
 			contextKeyService,
 			listService,
-			configurationService,
+			configurationService
 		);
 
 		this.getHTMLElement().classList.add('settings-editor-tree');
 
-		this.style(getListStyles({
-			listBackground: editorBackground,
-			listActiveSelectionBackground: editorBackground,
-			listActiveSelectionForeground: foreground,
-			listFocusAndSelectionBackground: editorBackground,
-			listFocusAndSelectionForeground: foreground,
-			listFocusBackground: editorBackground,
-			listFocusForeground: foreground,
-			listHoverForeground: foreground,
-			listHoverBackground: editorBackground,
-			listHoverOutline: editorBackground,
-			listFocusOutline: editorBackground,
-			listInactiveSelectionBackground: editorBackground,
-			listInactiveSelectionForeground: foreground,
-			listInactiveFocusBackground: editorBackground,
-			listInactiveFocusOutline: editorBackground,
-			treeIndentGuidesStroke: undefined,
-			treeInactiveIndentGuidesStroke: undefined,
-		}));
+		this.style(
+			getListStyles({
+				listBackground: editorBackground,
+				listActiveSelectionBackground: editorBackground,
+				listActiveSelectionForeground: foreground,
+				listFocusAndSelectionBackground: editorBackground,
+				listFocusAndSelectionForeground: foreground,
+				listFocusBackground: editorBackground,
+				listFocusForeground: foreground,
+				listHoverForeground: foreground,
+				listHoverBackground: editorBackground,
+				listHoverOutline: editorBackground,
+				listFocusOutline: editorBackground,
+				listInactiveSelectionBackground: editorBackground,
+				listInactiveSelectionForeground: foreground,
+				listInactiveFocusBackground: editorBackground,
+				listInactiveFocusOutline: editorBackground,
+				treeIndentGuidesStroke: undefined,
+				treeInactiveIndentGuidesStroke: undefined
+			})
+		);
 
-		this.disposables.add(configurationService.onDidChangeConfiguration(e => {
-			if (e.affectsConfiguration('workbench.list.smoothScrolling')) {
-				this.updateOptions({
-					smoothScrolling: configurationService.getValue<boolean>('workbench.list.smoothScrolling')
-				});
-			}
-		}));
+		this.disposables.add(
+			configurationService.onDidChangeConfiguration(e => {
+				if (e.affectsConfiguration('workbench.list.smoothScrolling')) {
+					this.updateOptions({
+						smoothScrolling: configurationService.getValue<boolean>('workbench.list.smoothScrolling')
+					});
+				}
+			})
+		);
 	}
 
-	protected override createModel(user: string, options: IObjectTreeOptions<SettingsTreeElement | null, void>): ITreeModel<SettingsTreeGroupChild | null, void, SettingsTreeGroupChild | null> {
+	protected override createModel(
+		user: string,
+		options: IObjectTreeOptions<SettingsTreeElement | null, void>
+	): ITreeModel<SettingsTreeGroupChild | null, void, SettingsTreeGroupChild | null> {
 		return new NonCollapsibleObjectTreeModel<SettingsTreeGroupChild>(user, options);
 	}
 }
 
 class CopySettingIdAction extends Action {
 	static readonly ID = 'settings.copySettingId';
-	static readonly LABEL = localize('copySettingIdLabel', "Copy Setting ID");
+	static readonly LABEL = localize('copySettingIdLabel', 'Copy Setting ID');
 
-	constructor(
-		@IClipboardService private readonly clipboardService: IClipboardService
-	) {
+	constructor(@IClipboardService private readonly clipboardService: IClipboardService) {
 		super(CopySettingIdAction.ID, CopySettingIdAction.LABEL);
 	}
 
@@ -2778,11 +2904,9 @@ class CopySettingIdAction extends Action {
 
 class CopySettingAsJSONAction extends Action {
 	static readonly ID = 'settings.copySettingAsJSON';
-	static readonly LABEL = localize('copySettingAsJSONLabel', "Copy Setting as JSON");
+	static readonly LABEL = localize('copySettingAsJSONLabel', 'Copy Setting as JSON');
 
-	constructor(
-		@IClipboardService private readonly clipboardService: IClipboardService
-	) {
+	constructor(@IClipboardService private readonly clipboardService: IClipboardService) {
 		super(CopySettingAsJSONAction.ID, CopySettingAsJSONAction.LABEL);
 	}
 
@@ -2798,11 +2922,11 @@ class CopySettingAsJSONAction extends Action {
 
 class CopySettingAsURLAction extends Action {
 	static readonly ID = 'settings.copySettingAsURL';
-	static readonly LABEL = localize('copySettingAsURLLabel', "Copy Setting as URL");
+	static readonly LABEL = localize('copySettingAsURLLabel', 'Copy Setting as URL');
 
 	constructor(
 		@IClipboardService private readonly clipboardService: IClipboardService,
-		@IProductService private readonly productService: IProductService,
+		@IProductService private readonly productService: IProductService
 	) {
 		super(CopySettingAsURLAction.ID, CopySettingAsURLAction.LABEL);
 	}
@@ -2821,11 +2945,11 @@ class CopySettingAsURLAction extends Action {
 
 class SyncSettingAction extends Action {
 	static readonly ID = 'settings.stopSyncingSetting';
-	static readonly LABEL = localize('stopSyncingSetting', "Sync This Setting");
+	static readonly LABEL = localize('stopSyncingSetting', 'Sync This Setting');
 
 	constructor(
 		private readonly setting: ISetting,
-		@IConfigurationService private readonly configService: IConfigurationService,
+		@IConfigurationService private readonly configService: IConfigurationService
 	) {
 		super(SyncSettingAction.ID, SyncSettingAction.LABEL);
 		this._register(Event.filter(configService.onDidChangeConfiguration, e => e.affectsConfiguration('settingsSync.ignoredSettings'))(() => this.update()));
@@ -2860,16 +2984,15 @@ class SyncSettingAction extends Action {
 
 		return Promise.resolve(undefined);
 	}
-
 }
 
 class ApplySettingToAllProfilesAction extends Action {
 	static readonly ID = 'settings.applyToAllProfiles';
-	static readonly LABEL = localize('applyToAllProfiles', "Apply Setting to all Profiles");
+	static readonly LABEL = localize('applyToAllProfiles', 'Apply Setting to all Profiles');
 
 	constructor(
 		private readonly setting: ISetting,
-		@IWorkbenchConfigurationService private readonly configService: IWorkbenchConfigurationService,
+		@IWorkbenchConfigurationService private readonly configService: IWorkbenchConfigurationService
 	) {
 		super(ApplySettingToAllProfilesAction.ID, ApplySettingToAllProfilesAction.LABEL);
 		this._register(Event.filter(configService.onDidChangeConfiguration, e => e.affectsConfiguration(APPLY_ALL_PROFILES_SETTING))(() => this.update()));
@@ -2896,12 +3019,19 @@ class ApplySettingToAllProfilesAction extends Action {
 
 		const newValue = distinct(value);
 		if (this.checked) {
-			await this.configService.updateValue(this.setting.key, this.configService.inspect(this.setting.key).application?.value, ConfigurationTarget.USER_LOCAL);
+			await this.configService.updateValue(
+				this.setting.key,
+				this.configService.inspect(this.setting.key).application?.value,
+				ConfigurationTarget.USER_LOCAL
+			);
 			await this.configService.updateValue(APPLY_ALL_PROFILES_SETTING, newValue.length ? newValue : undefined, ConfigurationTarget.USER_LOCAL);
 		} else {
 			await this.configService.updateValue(APPLY_ALL_PROFILES_SETTING, newValue.length ? newValue : undefined, ConfigurationTarget.USER_LOCAL);
-			await this.configService.updateValue(this.setting.key, this.configService.inspect(this.setting.key).userLocal?.value, ConfigurationTarget.USER_LOCAL);
+			await this.configService.updateValue(
+				this.setting.key,
+				this.configService.inspect(this.setting.key).userLocal?.value,
+				ConfigurationTarget.USER_LOCAL
+			);
 		}
 	}
-
 }

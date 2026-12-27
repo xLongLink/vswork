@@ -88,8 +88,7 @@ function registerTokenizationSupport(instantiationService: TestInstantiationServ
 			for (let i = 0; i < tokensOnLine.length; i++) {
 				result[2 * i] = tokensOnLine[i].startIndex;
 				result[2 * i + 1] =
-					((encodedLanguageId << MetadataConsts.LANGUAGEID_OFFSET)
-						| (tokensOnLine[i].standardTokenType << MetadataConsts.TOKEN_TYPE_OFFSET));
+					(encodedLanguageId << MetadataConsts.LANGUAGEID_OFFSET) | (tokensOnLine[i].standardTokenType << MetadataConsts.TOKEN_TYPE_OFFSET);
 			}
 			return new EncodedTokenizationResult(result, [], state);
 		}
@@ -129,7 +128,11 @@ function registerStringTokenizationSupport(instantiationService: TestInstantiati
 				escaped = !!quote && !escaped && character === '\\';
 			}
 			if (result.length === 0) {
-				result.push(0, (encodedLanguageId << MetadataConsts.LANGUAGEID_OFFSET) | ((quote ? StandardTokenType.String : StandardTokenType.Other) << MetadataConsts.TOKEN_TYPE_OFFSET));
+				result.push(
+					0,
+					(encodedLanguageId << MetadataConsts.LANGUAGEID_OFFSET) |
+						((quote ? StandardTokenType.String : StandardTokenType.Other) << MetadataConsts.TOKEN_TYPE_OFFSET)
+				);
 			}
 			return new EncodedTokenizationResult(new Uint32Array(result), [], quote === '`' ? templateState : NullState);
 		}
@@ -157,11 +160,13 @@ suite('Language Configuration Parsing', () => {
 
 	test('Auto-closing pairs support beforeText regex syntax with flags', () => {
 		const parsed = LanguageConfigurationFileHandler.extractValidConfig('testLang', {
-			autoClosingPairs: [{
-				open: 'begin',
-				close: 'end',
-				beforeText: { pattern: '(?:^|\\s)begin$', flags: 'i' }
-			}]
+			autoClosingPairs: [
+				{
+					open: 'begin',
+					close: 'end',
+					beforeText: { pattern: '(?:^|\\s)begin$', flags: 'i' }
+				}
+			]
 		});
 
 		assert.deepStrictEqual(
@@ -209,7 +214,7 @@ suite('Auto-Indentation - Ruby', () => {
 			`method('foo') do`,
 			`method('#foo') # do`,
 			'method("# do")',
-			'# method("#foo") do',
+			'# method("#foo") do'
 		];
 		const indentConverter = {
 			shiftIndent: (indentation: string) => indentation + '  ',
@@ -218,7 +223,8 @@ suite('Auto-Indentation - Ruby', () => {
 		const result = lines.map(line => {
 			const model = disposables.add(instantiateTextModel(instantiationService, line, languageId));
 			const column = model.getLineMaxColumn(1);
-			return getIndentForEnter(EditorAutoIndentStrategy.Full, model, new Range(1, column, 1, column), indentConverter, languageConfigurationService)?.afterEnter;
+			return getIndentForEnter(EditorAutoIndentStrategy.Full, model, new Range(1, column, 1, column), indentConverter, languageConfigurationService)
+				?.afterEnter;
 		});
 
 		assert.deepStrictEqual(result, ['  ', '  ', '  ', '  ', '  ', '  ', '  ', '  ', '', '', '']);
@@ -226,7 +232,6 @@ suite('Auto-Indentation - Ruby', () => {
 });
 
 suite('Auto-Reindentation - TypeScript/JavaScript', () => {
-
 	const languageId = LanguageId.TypeScript;
 	const options: IRelaxedTextModelCreationOptions = {};
 	let disposables: DisposableStore;
@@ -250,7 +255,6 @@ suite('Auto-Reindentation - TypeScript/JavaScript', () => {
 
 	// Test which can be ran to find cases of incorrect indentation...
 	test.skip('Find Cases of Incorrect Indentation with the Reindent Lines Command', () => {
-
 		// ./scripts/test.sh --inspect --grep='Find Cases of Incorrect Indentation with the Reindent Lines Command' --timeout=15000
 
 		function walkDirectoryAndReindent(directory: string, languageId: string) {
@@ -336,10 +340,7 @@ suite('Auto-Reindentation - TypeScript/JavaScript', () => {
 
 		// increaseIndentPattern: /^.*\{[^}"']*$/ -> /^.*\{[^}"'`]*$/
 
-		const fileContents = [
-			'const foo = `{`;',
-			'    ',
-		].join('\n');
+		const fileContents = ['const foo = `{`;', '    '].join('\n');
 		const tokens: StandardTokenTypeData[][] = [
 			[
 				{ startIndex: 0, standardTokenType: StandardTokenType.Other },
@@ -356,7 +357,8 @@ suite('Auto-Reindentation - TypeScript/JavaScript', () => {
 			],
 			[
 				{ startIndex: 0, standardTokenType: StandardTokenType.Other },
-				{ startIndex: 4, standardTokenType: StandardTokenType.Other }]
+				{ startIndex: 4, standardTokenType: StandardTokenType.Other }
+			]
 		];
 		disposables.add(registerTokenizationSupport(instantiationService, tokens, languageId));
 		const model = disposables.add(instantiateTextModel(instantiationService, fileContents, languageId, options));
@@ -368,7 +370,7 @@ suite('Auto-Reindentation - TypeScript/JavaScript', () => {
 			'startLineNumber': 2,
 			'startColumn': 1,
 			'endLineNumber': 2,
-			'endColumn': 5,
+			'endColumn': 5
 		});
 		assert.deepStrictEqual(operation.text, '');
 	});
@@ -383,11 +385,7 @@ suite('Auto-Reindentation - TypeScript/JavaScript', () => {
 		// decreaseIndentPattern: /^(.*\*\/)?\s*\}.*$/ -> /^(.*\*\/)?\s*[\}\]\)].*$/
 		// increaseIndentPattern: /^.*\{[^}"'`]*$/ -> /^.*(\{[^}"'`]*|\([^)"'`]*|\[[^\]"'`]*)$/
 
-		let fileContents = [
-			'function foo(',
-			'    bar: string',
-			'    ){}',
-		].join('\n');
+		let fileContents = ['function foo(', '    bar: string', '    ){}'].join('\n');
 		let model = disposables.add(instantiateTextModel(instantiationService, fileContents, languageId, options));
 		let editOperations = getReindentEditOperations(model, languageConfigurationService, 1, model.getLineCount());
 		assert.deepStrictEqual(editOperations.length, 1);
@@ -396,15 +394,11 @@ suite('Auto-Reindentation - TypeScript/JavaScript', () => {
 			'startLineNumber': 3,
 			'startColumn': 1,
 			'endLineNumber': 3,
-			'endColumn': 5,
+			'endColumn': 5
 		});
 		assert.deepStrictEqual(operation.text, '');
 
-		fileContents = [
-			'function foo(',
-			'bar: string',
-			'){}',
-		].join('\n');
+		fileContents = ['function foo(', 'bar: string', '){}'].join('\n');
 		model = disposables.add(instantiateTextModel(instantiationService, fileContents, languageId, options));
 		editOperations = getReindentEditOperations(model, languageConfigurationService, 1, model.getLineCount());
 		assert.deepStrictEqual(editOperations.length, 1);
@@ -413,7 +407,7 @@ suite('Auto-Reindentation - TypeScript/JavaScript', () => {
 			'startLineNumber': 2,
 			'startColumn': 1,
 			'endLineNumber': 2,
-			'endColumn': 1,
+			'endColumn': 1
 		});
 		assert.deepStrictEqual(operation.text, '    ');
 	});
@@ -427,11 +421,7 @@ suite('Auto-Reindentation - TypeScript/JavaScript', () => {
 		// explanation: after open brace, do not decrease indent if it is followed on the same line by "<whitespace characters> // <any characters>"
 		// todo@aiday-mar: should also apply for when it follows ( and [
 
-		const fileContents = [
-			`if () { // '`,
-			`x = 4`,
-			`}`
-		].join('\n');
+		const fileContents = [`if () { // '`, `x = 4`, `}`].join('\n');
 		const model = disposables.add(instantiateTextModel(instantiationService, fileContents, languageId, options));
 		const editOperations = getReindentEditOperations(model, languageConfigurationService, 1, model.getLineCount());
 		assert.deepStrictEqual(editOperations.length, 1);
@@ -440,13 +430,12 @@ suite('Auto-Reindentation - TypeScript/JavaScript', () => {
 			'startLineNumber': 2,
 			'startColumn': 1,
 			'endLineNumber': 2,
-			'endColumn': 1,
+			'endColumn': 1
 		});
 		assert.deepStrictEqual(operation.text, '    ');
 	});
 
 	test('Issue #141816', () => {
-
 		// issue: https://github.com/microsoft/vscode/issues/141816
 		// fix: https://github.com/microsoft/vscode/pull/141997/files
 		// explanation: if (, [, {, is followed by a forward slash then assume we are in a regex pattern, and do not indent
@@ -454,10 +443,7 @@ suite('Auto-Reindentation - TypeScript/JavaScript', () => {
 		// increaseIndentPattern: /^((?!\/\/).)*(\{([^}"'`]*|(\t|[ ])*\/\/.*)|\([^)"'`]*|\[[^\]"'`]*)$/ -> /^((?!\/\/).)*(\{([^}"'`/]*|(\t|[ ])*\/\/.*)|\([^)"'`/]*|\[[^\]"'`/]*)$/
 		// -> Final current increase indent pattern at of writing
 
-		const fileContents = [
-			'const r = /{/;',
-			'   ',
-		].join('\n');
+		const fileContents = ['const r = /{/;', '   '].join('\n');
 		const tokens: StandardTokenTypeData[][] = [
 			[
 				{ startIndex: 0, standardTokenType: StandardTokenType.Other },
@@ -487,7 +473,7 @@ suite('Auto-Reindentation - TypeScript/JavaScript', () => {
 			'startLineNumber': 2,
 			'startColumn': 1,
 			'endLineNumber': 2,
-			'endColumn': 4,
+			'endColumn': 4
 		});
 		assert.deepStrictEqual(operation.text, '');
 	});
@@ -503,42 +489,26 @@ suite('Auto-Reindentation - TypeScript/JavaScript', () => {
 		// Negative lookahead: (?! «pattern») matches if pattern does not match what comes after the current location in the input string
 		// The change proposed is to not decrease the indent if there is a multi-line comment ending on the same line before the closing parentheses
 
-		const fileContents = [
-			'function foo() {',
-			'    bar(/*  */)',
-			'};',
-		].join('\n');
+		const fileContents = ['function foo() {', '    bar(/*  */)', '};'].join('\n');
 		const model = disposables.add(instantiateTextModel(instantiationService, fileContents, languageId, options));
 		const editOperations = getReindentEditOperations(model, languageConfigurationService, 1, model.getLineCount());
 		assert.deepStrictEqual(editOperations.length, 0);
 	});
 
 	test('Issue #209859: do not do reindentation for tokens inside of a string', () => {
-
 		// issue: https://github.com/microsoft/vscode/issues/209859
 
 		const tokens: StandardTokenTypeData[][] = [
 			[
 				{ startIndex: 0, standardTokenType: StandardTokenType.Other },
-				{ startIndex: 12, standardTokenType: StandardTokenType.String },
+				{ startIndex: 12, standardTokenType: StandardTokenType.String }
 			],
-			[
-				{ startIndex: 0, standardTokenType: StandardTokenType.String },
-			],
-			[
-				{ startIndex: 0, standardTokenType: StandardTokenType.String },
-			],
-			[
-				{ startIndex: 0, standardTokenType: StandardTokenType.String },
-			]
+			[{ startIndex: 0, standardTokenType: StandardTokenType.String }],
+			[{ startIndex: 0, standardTokenType: StandardTokenType.String }],
+			[{ startIndex: 0, standardTokenType: StandardTokenType.String }]
 		];
 		disposables.add(registerTokenizationSupport(instantiationService, tokens, languageId));
-		const fileContents = [
-			'const foo = `some text',
-			'         which is strangely',
-			'    indented. It should',
-			'   not be reindented.`'
-		].join('\n');
+		const fileContents = ['const foo = `some text', '         which is strangely', '    indented. It should', '   not be reindented.`'].join('\n');
 		const model = disposables.add(instantiateTextModel(instantiationService, fileContents, languageId, options));
 		forceTokenizationFromLineToLine(model, 1, 4);
 		const editOperations = getReindentEditOperations(model, languageConfigurationService, 1, model.getLineCount());
@@ -578,13 +548,24 @@ suite('Auto-Reindentation - TypeScript/JavaScript', () => {
 		const model = disposables.add(instantiateTextModel(instantiationService, lines.join('\n'), languageId, { tabSize: 4, insertSpaces: true }));
 		model.tokenization.forceTokenization(model.getLineCount());
 		model.applyEdits(getReindentEditOperations(model, languageConfigurationService, 1, model.getLineCount()));
-		assert.deepStrictEqual(model.getLinesContent(), ['function f() {', '    const value = `text', 'unindented {', '', '  indented', '`;', '    "other";', '}']);
+		assert.deepStrictEqual(model.getLinesContent(), [
+			'function f() {',
+			'    const value = `text',
+			'unindented {',
+			'',
+			'  indented',
+			'`;',
+			'    "other";',
+			'}'
+		]);
 	});
 
 	test('Reindent selected lines with tabs and string literals', () => {
 		disposables.add(registerStringTokenizationSupport(instantiationService, languageId));
 		const lines = ['{', '\t"level1": {', '"level2": {', '"value": "foo"', '}', '\t}', '}'];
-		const model = disposables.add(instantiateTextModel(instantiationService, lines.join('\n'), languageId, { tabSize: 4, indentSize: 4, insertSpaces: false }));
+		const model = disposables.add(
+			instantiateTextModel(instantiationService, lines.join('\n'), languageId, { tabSize: 4, indentSize: 4, insertSpaces: false })
+		);
 		model.applyEdits(getReindentEditOperations(model, languageConfigurationService, 2, 4));
 		assert.deepStrictEqual(model.getLinesContent(), ['{', '\t"level1": {', '\t\t"level2": {', '\t\t\t"value": "foo"', '}', '\t}', '}']);
 	});
@@ -598,17 +579,10 @@ suite('Auto-Reindentation - TypeScript/JavaScript', () => {
 	// Failing tests inferred from the current regexes...
 
 	test.skip('Incorrect deindentation after `*/}` string', () => {
-
 		// explanation: If */ was not before the }, the regex does not allow characters before the }, so there would not be an indent
 		// Here since there is */ before the }, the regex allows all the characters before, hence there is a deindent
 
-		const fileContents = [
-			`const obj = {`,
-			`    obj1: {`,
-			`        brace : '*/}'`,
-			`    }`,
-			`}`,
-		].join('\n');
+		const fileContents = [`const obj = {`, `    obj1: {`, `        brace : '*/}'`, `    }`, `}`].join('\n');
 		const model = disposables.add(instantiateTextModel(instantiationService, fileContents, languageId, options));
 		const editOperations = getReindentEditOperations(model, languageConfigurationService, 1, model.getLineCount());
 		assert.deepStrictEqual(editOperations.length, 0);
@@ -617,64 +591,45 @@ suite('Auto-Reindentation - TypeScript/JavaScript', () => {
 	// Failing tests from issues...
 
 	test.skip('Issue #56275', () => {
-
 		// issue: https://github.com/microsoft/vscode/issues/56275
 		// explanation: If */ was not before the }, the regex does not allow characters before the }, so there would not be an indent
 		// Here since there is */ before the }, the regex allows all the characters before, hence there is a deindent
 
-		let fileContents = [
-			'function foo() {',
-			'    var bar = (/b*/);',
-			'}',
-		].join('\n');
+		let fileContents = ['function foo() {', '    var bar = (/b*/);', '}'].join('\n');
 		let model = disposables.add(instantiateTextModel(instantiationService, fileContents, languageId, options));
 		let editOperations = getReindentEditOperations(model, languageConfigurationService, 1, model.getLineCount());
 		assert.deepStrictEqual(editOperations.length, 0);
 
-		fileContents = [
-			'function foo() {',
-			'    var bar = "/b*/)";',
-			'}',
-		].join('\n');
+		fileContents = ['function foo() {', '    var bar = "/b*/)";', '}'].join('\n');
 		model = disposables.add(instantiateTextModel(instantiationService, fileContents, languageId, options));
 		editOperations = getReindentEditOperations(model, languageConfigurationService, 1, model.getLineCount());
 		assert.deepStrictEqual(editOperations.length, 0);
 	});
 
 	test.skip('Issue #116843', () => {
-
 		// issue: https://github.com/microsoft/vscode/issues/116843
 		// related: https://github.com/microsoft/vscode/issues/43244
 		// explanation: When you have an arrow function, you don't have { or }, but you would expect indentation to still be done in that way
 
 		// TODO: requires exploring indent/outdent pairs instead
 
-		const fileContents = [
-			'const add1 = (n) =>',
-			'	n + 1;',
-		].join('\n');
+		const fileContents = ['const add1 = (n) =>', '	n + 1;'].join('\n');
 		const model = disposables.add(instantiateTextModel(instantiationService, fileContents, languageId, options));
 		const editOperations = getReindentEditOperations(model, languageConfigurationService, 1, model.getLineCount());
 		assert.deepStrictEqual(editOperations.length, 0);
 	});
 
 	test.skip('Issue #185252', () => {
-
 		// issue: https://github.com/microsoft/vscode/issues/185252
 		// explanation: Reindenting the comment correctly
 
-		const fileContents = [
-			'/*',
-			' * This is a comment.',
-			' */',
-		].join('\n');
+		const fileContents = ['/*', ' * This is a comment.', ' */'].join('\n');
 		const model = disposables.add(instantiateTextModel(instantiationService, fileContents, languageId, options));
 		const editOperations = getReindentEditOperations(model, languageConfigurationService, 1, model.getLineCount());
 		assert.deepStrictEqual(editOperations.length, 0);
 	});
 
 	test.skip('Issue 43244: incorrect indentation when signature of function call spans several lines', () => {
-
 		// issue: https://github.com/microsoft/vscode/issues/43244
 
 		const fileContents = [
@@ -682,7 +637,7 @@ suite('Auto-Reindentation - TypeScript/JavaScript', () => {
 			'function someFunction() {',
 			'    callSomeOtherFunction(4,',
 			'        5)',
-			'}',
+			'}'
 		].join('\n');
 		const model = disposables.add(instantiateTextModel(instantiationService, fileContents, languageId, options));
 		const editOperations = getReindentEditOperations(model, languageConfigurationService, 1, model.getLineCount());

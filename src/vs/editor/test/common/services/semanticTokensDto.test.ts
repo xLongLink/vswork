@@ -4,12 +4,17 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { IFullSemanticTokensDto, IDeltaSemanticTokensDto, encodeSemanticTokensDto, ISemanticTokensDto, decodeSemanticTokensDto } from '../../../common/services/semanticTokensDto.js';
+import {
+	IFullSemanticTokensDto,
+	IDeltaSemanticTokensDto,
+	encodeSemanticTokensDto,
+	ISemanticTokensDto,
+	decodeSemanticTokensDto
+} from '../../../common/services/semanticTokensDto.js';
 import { VSBuffer } from '../../../../base/common/buffer.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
 
 suite('SemanticTokensDto', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	function toArr(arr: Uint32Array): number[] {
@@ -75,39 +80,43 @@ suite('SemanticTokensDto', () => {
 		testRoundTrip({
 			id: 12,
 			type: 'delta',
-			deltas: [{
-				start: 0,
-				deleteCount: 4,
-				data: undefined
-			}, {
-				start: 15,
-				deleteCount: 0,
-				data: new Uint32Array([(1 << 24) + (2 << 16) + (3 << 8) + 4])
-			}, {
-				start: 27,
-				deleteCount: 5,
-				data: new Uint32Array([(1 << 24) + (2 << 16) + (3 << 8) + 4, 1, 2, 3, 4, 5, 6, 7, 8, 9])
-			}]
+			deltas: [
+				{
+					start: 0,
+					deleteCount: 4,
+					data: undefined
+				},
+				{
+					start: 15,
+					deleteCount: 0,
+					data: new Uint32Array([(1 << 24) + (2 << 16) + (3 << 8) + 4])
+				},
+				{
+					start: 27,
+					deleteCount: 5,
+					data: new Uint32Array([(1 << 24) + (2 << 16) + (3 << 8) + 4, 1, 2, 3, 4, 5, 6, 7, 8, 9])
+				}
+			]
 		});
 	});
 
 	test('partial array buffer', () => {
-		const sharedArr = new Uint32Array([
-			(1 << 24) + (2 << 16) + (3 << 8) + 4,
-			1, 2, 3, 4, 5, (1 << 24) + (2 << 16) + (3 << 8) + 4
-		]);
+		const sharedArr = new Uint32Array([(1 << 24) + (2 << 16) + (3 << 8) + 4, 1, 2, 3, 4, 5, (1 << 24) + (2 << 16) + (3 << 8) + 4]);
 		testRoundTrip({
 			id: 12,
 			type: 'delta',
-			deltas: [{
-				start: 0,
-				deleteCount: 4,
-				data: sharedArr.subarray(0, 1)
-			}, {
-				start: 15,
-				deleteCount: 0,
-				data: sharedArr.subarray(1, sharedArr.length)
-			}]
+			deltas: [
+				{
+					start: 0,
+					deleteCount: 4,
+					data: sharedArr.subarray(0, 1)
+				},
+				{
+					start: 15,
+					deleteCount: 0,
+					data: sharedArr.subarray(1, sharedArr.length)
+				}
+			]
 		});
 	});
 

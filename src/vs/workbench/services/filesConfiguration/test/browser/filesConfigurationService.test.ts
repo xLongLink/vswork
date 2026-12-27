@@ -11,7 +11,6 @@ import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/tes
 import { TestFilesConfigurationService, TestServiceAccessor, workbenchInstantiationService } from '../../../../test/browser/workbenchTestServices.js';
 
 suite('FilesConfigurationService', () => {
-
 	const disposables = new DisposableStore();
 	let service: TestFilesConfigurationService;
 
@@ -56,18 +55,18 @@ suite('FilesConfigurationService', () => {
 	});
 
 	test('updateReadonly with an array applies a custom reason to every resource', async () => {
-		const resources = [
-			URI.file('/test/file1.txt'),
-			URI.file('/test/file2.txt'),
-		];
+		const resources = [URI.file('/test/file1.txt'), URI.file('/test/file2.txt')];
 		const reason = new MarkdownString('Custom read-only reason');
 
 		await service.updateReadonly(resources, reason);
 
-		assert.deepStrictEqual(resources.map(resource => {
-			const readonly = service.isReadonly(resource);
-			return typeof readonly === 'object' ? readonly.value : undefined;
-		}), [reason.value, reason.value]);
+		assert.deepStrictEqual(
+			resources.map(resource => {
+				const readonly = service.isReadonly(resource);
+				return typeof readonly === 'object' ? readonly.value : undefined;
+			}),
+			[reason.value, reason.value]
+		);
 	});
 
 	test('updateReadonly with single resource fires onDidChangeReadonly once', async () => {
@@ -82,11 +81,7 @@ suite('FilesConfigurationService', () => {
 	});
 
 	test('updateReadonly with array of resources fires onDidChangeReadonly once', async () => {
-		const resources = [
-			URI.file('/test/file1.txt'),
-			URI.file('/test/file2.txt'),
-			URI.file('/test/file3.txt'),
-		];
+		const resources = [URI.file('/test/file1.txt'), URI.file('/test/file2.txt'), URI.file('/test/file3.txt')];
 		let eventCount = 0;
 		disposables.add(service.onDidChangeReadonly(() => eventCount++));
 
@@ -135,13 +130,16 @@ suite('FilesConfigurationService', () => {
 			eventCounts.push(eventCount);
 		}
 
-		assert.deepStrictEqual({
-			eventCounts,
-			readonly: [first, second, third].map(resource => service.isReadonly(resource))
-		}, {
-			eventCounts: [2, 2, 3, 3, 4, 4],
-			readonly: [false, false, false]
-		});
+		assert.deepStrictEqual(
+			{
+				eventCounts,
+				readonly: [first, second, third].map(resource => service.isReadonly(resource))
+			},
+			{
+				eventCounts: [2, 2, 3, 3, 4, 4],
+				readonly: [false, false, false]
+			}
+		);
 	});
 
 	test('updateReadonly only notifies for changes to a custom reason', async () => {
@@ -167,10 +165,7 @@ suite('FilesConfigurationService', () => {
 	});
 
 	test('updateReadonly with array supports reset', async () => {
-		const resources = [
-			URI.file('/test/file1.txt'),
-			URI.file('/test/file2.txt'),
-		];
+		const resources = [URI.file('/test/file1.txt'), URI.file('/test/file2.txt')];
 
 		await service.updateReadonly(resources, true);
 		for (const resource of resources) {
@@ -184,11 +179,7 @@ suite('FilesConfigurationService', () => {
 	});
 
 	test('multiple single updateReadonly calls fire onDidChangeReadonly multiple times', async () => {
-		const resources = [
-			URI.file('/test/file1.txt'),
-			URI.file('/test/file2.txt'),
-			URI.file('/test/file3.txt'),
-		];
+		const resources = [URI.file('/test/file1.txt'), URI.file('/test/file2.txt'), URI.file('/test/file3.txt')];
 		let eventCount = 0;
 		disposables.add(service.onDidChangeReadonly(() => eventCount++));
 

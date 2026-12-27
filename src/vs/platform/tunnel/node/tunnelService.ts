@@ -17,10 +17,27 @@ import { IProductService } from '../../product/common/productService.js';
 import { IAddressProvider, IConnectionOptions, connectRemoteAgentTunnel } from '../../remote/common/remoteAgentConnection.js';
 import { IRemoteSocketFactoryService } from '../../remote/common/remoteSocketFactoryService.js';
 import { ISignService } from '../../sign/common/sign.js';
-import { AbstractTunnelService, ISharedTunnelsService, ITunnelProvider, ITunnelService, RemoteTunnel, TunnelPrivacyId, isAllInterfaces, isLocalhost, isPortPrivileged, isTunnelProvider } from '../common/tunnel.js';
+import {
+	AbstractTunnelService,
+	ISharedTunnelsService,
+	ITunnelProvider,
+	ITunnelService,
+	RemoteTunnel,
+	TunnelPrivacyId,
+	isAllInterfaces,
+	isLocalhost,
+	isPortPrivileged,
+	isTunnelProvider
+} from '../common/tunnel.js';
 import { VSBuffer } from '../../../base/common/buffer.js';
 
-async function createRemoteTunnel(options: IConnectionOptions, defaultTunnelHost: string, tunnelRemoteHost: string, tunnelRemotePort: number, tunnelLocalPort?: number): Promise<RemoteTunnel> {
+async function createRemoteTunnel(
+	options: IConnectionOptions,
+	defaultTunnelHost: string,
+	tunnelRemoteHost: string,
+	tunnelRemotePort: number,
+	tunnelLocalPort?: number
+): Promise<RemoteTunnel> {
 	let readyTunnel: NodeRemoteTunnel | undefined;
 	for (let attempts = 3; attempts; attempts--) {
 		readyTunnel?.dispose();
@@ -39,7 +56,6 @@ async function createRemoteTunnel(options: IConnectionOptions, defaultTunnelHost
 }
 
 export class NodeRemoteTunnel extends Disposable implements RemoteTunnel {
-
 	public readonly tunnelRemotePort: number;
 	public tunnelLocalPort!: number;
 	public tunnelRemoteHost: string;
@@ -54,16 +70,23 @@ export class NodeRemoteTunnel extends Disposable implements RemoteTunnel {
 
 	private readonly _socketsDispose: Map<net.Socket, () => void> = new Map();
 
-	constructor(options: IConnectionOptions, private readonly defaultTunnelHost: string, tunnelRemoteHost: string, tunnelRemotePort: number, private readonly suggestedLocalPort?: number, private readonly findFreePort: typeof findFreePortFaster = findFreePortFaster) {
+	constructor(
+		options: IConnectionOptions,
+		private readonly defaultTunnelHost: string,
+		tunnelRemoteHost: string,
+		tunnelRemotePort: number,
+		private readonly suggestedLocalPort?: number,
+		private readonly findFreePort: typeof findFreePortFaster = findFreePortFaster
+	) {
 		super();
 		this._options = options;
 		this._server = net.createServer();
 
-		this._connectionListener = (socket) => this._onConnection(socket);
+		this._connectionListener = socket => this._onConnection(socket);
 		this._server.on('connection', this._connectionListener);
 
 		// If there is no error listener and there is an error it will crash the whole window
-		this._errorListener = () => { };
+		this._errorListener = () => {};
 		this._server.on('error', this._errorListener);
 
 		this.tunnelRemotePort = tunnelRemotePort;
@@ -124,13 +147,16 @@ export class NodeRemoteTunnel extends Disposable implements RemoteTunnel {
 		// pause reading on the socket until we have a chance to forward its data
 		localSocket.pause();
 
-		const tunnelRemoteHost = (isLocalhost(this.tunnelRemoteHost) || isAllInterfaces(this.tunnelRemoteHost)) ? 'localhost' : this.tunnelRemoteHost;
+		const tunnelRemoteHost = isLocalhost(this.tunnelRemoteHost) || isAllInterfaces(this.tunnelRemoteHost) ? 'localhost' : this.tunnelRemoteHost;
 		let protocol: PersistentProtocol;
 		try {
 			protocol = await connectRemoteAgentTunnel(this._options, tunnelRemoteHost, this.tunnelRemotePort);
 		} catch (error) {
 			// Fail the local connection so that the client doesn't wait forever for a remote that can't be reached.
-			this._options.logService.error(`ForwardedPorts: (NodeRemoteTunnel) Unable to connect to ${tunnelRemoteHost}:${this.tunnelRemotePort} on the remote.`, error);
+			this._options.logService.error(
+				`ForwardedPorts: (NodeRemoteTunnel) Unable to connect to ${tunnelRemoteHost}:${this.tunnelRemotePort} on the remote.`,
+				error
+			);
 			localSocket.destroy();
 			return;
 		}
@@ -213,7 +239,16 @@ export class BaseTunnelService extends AbstractTunnelService {
 		return isPortPrivileged(port, this.defaultTunnelHost, OS, os.release());
 	}
 
-	protected retainOrCreateTunnel(addressOrTunnelProvider: IAddressProvider | ITunnelProvider, remoteHost: string, remotePort: number, localHost: string, localPort: number | undefined, elevateIfNeeded: boolean, privacy?: string, protocol?: string): Promise<RemoteTunnel | string | undefined> | undefined {
+	protected retainOrCreateTunnel(
+		addressOrTunnelProvider: IAddressProvider | ITunnelProvider,
+		remoteHost: string,
+		remotePort: number,
+		localHost: string,
+		localPort: number | undefined,
+		elevateIfNeeded: boolean,
+		privacy?: string,
+		protocol?: string
+	): Promise<RemoteTunnel | string | undefined> | undefined {
 		const existing = this.getTunnelFromMap(remoteHost, remotePort);
 		if (existing) {
 			++existing.refcount;
@@ -262,15 +297,31 @@ export class SharedTunnelsService extends Disposable implements ISharedTunnelsSe
 		@ILogService protected readonly logService: ILogService,
 		@IProductService private readonly productService: IProductService,
 		@ISignService private readonly signService: ISignService,
-		@IConfigurationService private readonly configurationService: IConfigurationService,
+		@IConfigurationService private readonly configurationService: IConfigurationService
 	) {
 		super();
 	}
 
-	async openTunnel(authority: string, addressProvider: IAddressProvider | undefined, remoteHost: string | undefined, remotePort: number, localHost: string, localPort?: number, elevateIfNeeded?: boolean, privacy?: string, protocol?: string): Promise<RemoteTunnel | string | undefined> {
+	async openTunnel(
+		authority: string,
+		addressProvider: IAddressProvider | undefined,
+		remoteHost: string | undefined,
+		remotePort: number,
+		localHost: string,
+		localPort?: number,
+		elevateIfNeeded?: boolean,
+		privacy?: string,
+		protocol?: string
+	): Promise<RemoteTunnel | string | undefined> {
 		this.logService.trace(`ForwardedPorts: (SharedTunnelService) openTunnel request for ${remoteHost}:${remotePort} on local port ${localPort}.`);
 		if (!this._tunnelServices.has(authority)) {
-			const tunnelService = new TunnelService(this.remoteSocketFactoryService, this.logService, this.signService, this.productService, this.configurationService);
+			const tunnelService = new TunnelService(
+				this.remoteSocketFactoryService,
+				this.logService,
+				this.signService,
+				this.productService,
+				this.configurationService
+			);
 			this._register(tunnelService);
 			this._tunnelServices.set(authority, tunnelService);
 			tunnelService.onTunnelClosed(async () => {
@@ -280,6 +331,8 @@ export class SharedTunnelsService extends Disposable implements ISharedTunnelsSe
 				}
 			});
 		}
-		return this._tunnelServices.get(authority)!.openTunnel(addressProvider, remoteHost, remotePort, localHost, localPort, elevateIfNeeded, privacy, protocol);
+		return this._tunnelServices
+			.get(authority)!
+			.openTunnel(addressProvider, remoteHost, remotePort, localHost, localPort, elevateIfNeeded, privacy, protocol);
 	}
 }

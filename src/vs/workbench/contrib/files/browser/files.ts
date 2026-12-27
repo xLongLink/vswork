@@ -43,7 +43,16 @@ export interface IExplorerService {
 	 * cancellation and should show its own cancellable progress notification, passing
 	 * `ProgressLocation.Explorer` so that no second, non-cancellable notification is shown.
 	 */
-	applyBulkEdit(edit: ResourceFileEdit[], options: { undoLabel: string; progressLabel: string; confirmBeforeUndo?: boolean; progressLocation?: ProgressLocation.Explorer | ProgressLocation.Window; token?: CancellationToken }): Promise<void>;
+	applyBulkEdit(
+		edit: ResourceFileEdit[],
+		options: {
+			undoLabel: string;
+			progressLabel: string;
+			confirmBeforeUndo?: boolean;
+			progressLocation?: ProgressLocation.Explorer | ProgressLocation.Window;
+			token?: CancellationToken;
+		}
+	): Promise<void>;
 
 	/**
 	 * Selects and reveal the file element provided by the given resource if its found in the explorer.
@@ -117,7 +126,13 @@ export function getResourceForCommand(commandArg: unknown, editorService: IEdito
 	return EditorResourceAccessor.getOriginalUri(editorService.activeEditor, { supportSideBySide: SideBySideEditor.PRIMARY });
 }
 
-export function getMultiSelectedResources(commandArg: unknown, listService: IListService, editorSerice: IEditorService, editorGroupService: IEditorGroupsService, explorerService: IExplorerService): Array<URI> {
+export function getMultiSelectedResources(
+	commandArg: unknown,
+	listService: IListService,
+	editorSerice: IEditorService,
+	editorGroupService: IEditorGroupsService,
+	explorerService: IExplorerService
+): Array<URI> {
 	const list = listService.lastFocusedList;
 	const element = list?.getHTMLElement();
 	if (element && isActiveElement(element)) {
@@ -132,7 +147,12 @@ export function getMultiSelectedResources(commandArg: unknown, listService: ILis
 
 		// Open editors view
 		if (list instanceof List) {
-			const selection = coalesce(list.getSelectedElements().filter(s => s instanceof OpenEditor).map((oe: OpenEditor) => oe.getResource()));
+			const selection = coalesce(
+				list
+					.getSelectedElements()
+					.filter(s => s instanceof OpenEditor)
+					.map((oe: OpenEditor) => oe.getResource())
+			);
 			const focusedElements = list.getFocusedElements();
 			const focus = focusedElements.length ? focusedElements[0] : undefined;
 			let mainUriStr: string | undefined = undefined;

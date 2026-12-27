@@ -14,7 +14,16 @@ import { createDecorator } from '../../instantiation/common/instantiation.js';
 import { ILifecycleMainService, LifecycleMainPhase, ShutdownReason } from '../../lifecycle/electron-main/lifecycleMainService.js';
 import { ILogService } from '../../log/common/log.js';
 import { AbstractStorageService, isProfileUsingDefaultStorage, IStorageService, StorageScope, StorageTarget } from '../common/storage.js';
-import { ApplicationStorageMain, ApplicationSharedStorageMain, ProfileStorageMain, InMemoryStorageMain, IStorageMain, IStorageMainOptions, WorkspaceStorageMain, IStorageChangeEvent } from './storageMain.js';
+import {
+	ApplicationStorageMain,
+	ApplicationSharedStorageMain,
+	ProfileStorageMain,
+	InMemoryStorageMain,
+	IStorageMain,
+	IStorageMainOptions,
+	WorkspaceStorageMain,
+	IStorageChangeEvent
+} from './storageMain.js';
 import { IUserDataProfile, IUserDataProfilesService } from '../../userDataProfile/common/userDataProfile.js';
 import { IUserDataProfilesMainService } from '../../userDataProfile/electron-main/userDataProfile.js';
 import { IAnyWorkspaceIdentifier } from '../../workspace/common/workspace.js';
@@ -31,7 +40,6 @@ export interface IProfileStorageChangeEvent extends IStorageChangeEvent {
 }
 
 export interface IStorageMainService {
-
 	readonly _serviceBrand: undefined;
 
 	/**
@@ -80,7 +88,6 @@ export interface IStorageMainService {
 }
 
 export class StorageMainService extends Disposable implements IStorageMainService {
-
 	declare readonly _serviceBrand: undefined;
 
 	private shutdownReason: ShutdownReason | undefined = undefined;
@@ -94,7 +101,7 @@ export class StorageMainService extends Disposable implements IStorageMainServic
 		@IUserDataProfilesMainService private readonly userDataProfilesService: IUserDataProfilesMainService,
 		@ILifecycleMainService private readonly lifecycleMainService: ILifecycleMainService,
 		@IFileService private readonly fileService: IFileService,
-		@IUriIdentityService private readonly uriIdentityService: IUriIdentityService,
+		@IUriIdentityService private readonly uriIdentityService: IUriIdentityService
 	) {
 		super();
 
@@ -111,7 +118,6 @@ export class StorageMainService extends Disposable implements IStorageMainServic
 	}
 
 	private registerListeners(): void {
-
 		// Application Storage: Warmup when any window opens
 		(async () => {
 			await this.lifecycleMainService.when(LifecycleMainPhase.AfterWindowOpen);
@@ -120,59 +126,68 @@ export class StorageMainService extends Disposable implements IStorageMainServic
 			this.applicationSharedStorage.init();
 		})();
 
-		this._register(this.lifecycleMainService.onWillLoadWindow(e => {
+		this._register(
+			this.lifecycleMainService.onWillLoadWindow(e => {
+				// Profile Storage: Warmup when related window with profile loads
+				if (e.window.profile) {
+					this.profileStorage(e.window.profile).init();
+				}
 
-			// Profile Storage: Warmup when related window with profile loads
-			if (e.window.profile) {
-				this.profileStorage(e.window.profile).init();
-			}
-
-			// Workspace Storage: Warmup when related window with workspace loads
-			if (e.workspace) {
-				this.workspaceStorage(e.workspace).init();
-			}
-		}));
+				// Workspace Storage: Warmup when related window with workspace loads
+				if (e.workspace) {
+					this.workspaceStorage(e.workspace).init();
+				}
+			})
+		);
 
 		// All Storage: Close when shutting down
-		this._register(this.lifecycleMainService.onWillShutdown(e => {
-			this.logService.trace('storageMainService#onWillShutdown()');
+		this._register(
+			this.lifecycleMainService.onWillShutdown(e => {
+				this.logService.trace('storageMainService#onWillShutdown()');
 
-			// Remember shutdown reason
-			this.shutdownReason = e.reason;
+				// Remember shutdown reason
+				this.shutdownReason = e.reason;
 
-			// Application Storage
-			e.join('applicationStorage', this.applicationStorage.close());
+				// Application Storage
+				e.join('applicationStorage', this.applicationStorage.close());
 
-			// Application Shared Storage
-			e.join('applicationSharedStorage', this.applicationSharedStorage.close());
+				// Application Shared Storage
+				e.join('applicationSharedStorage', this.applicationSharedStorage.close());
 
-			// Profile Storage(s)
-			for (const [, profileStorage] of this.mapProfileToStorage) {
-				e.join('profileStorage', profileStorage.close());
-			}
+				// Profile Storage(s)
+				for (const [, profileStorage] of this.mapProfileToStorage) {
+					e.join('profileStorage', profileStorage.close());
+				}
 
-			// Workspace Storage(s)
-			for (const [, workspaceStorage] of this.mapWorkspaceToStorage) {
-				e.join('workspaceStorage', workspaceStorage.close());
-			}
-		}));
+				// Workspace Storage(s)
+				for (const [, workspaceStorage] of this.mapWorkspaceToStorage) {
+					e.join('workspaceStorage', workspaceStorage.close());
+				}
+			})
+		);
 
 		// Prepare storage location as needed
-		this._register(this.userDataProfilesService.onWillCreateProfile(e => {
-			e.join((async () => {
-				if (!(await this.fileService.exists(e.profile.globalStorageHome))) {
-					await this.fileService.createFolder(e.profile.globalStorageHome);
-				}
-			})());
-		}));
+		this._register(
+			this.userDataProfilesService.onWillCreateProfile(e => {
+				e.join(
+					(async () => {
+						if (!(await this.fileService.exists(e.profile.globalStorageHome))) {
+							await this.fileService.createFolder(e.profile.globalStorageHome);
+						}
+					})()
+				);
+			})
+		);
 
 		// Close the storage of the profile that is being removed
-		this._register(this.userDataProfilesService.onWillRemoveProfile(e => {
-			const storage = this.mapProfileToStorage.get(e.profile.id);
-			if (storage) {
-				e.join(storage.close());
-			}
-		}));
+		this._register(
+			this.userDataProfilesService.onWillRemoveProfile(e => {
+				const storage = this.mapProfileToStorage.get(e.profile.id);
+				if (storage) {
+					e.join(storage.close());
+				}
+			})
+		);
 	}
 
 	//#region Application Storage
@@ -184,9 +199,11 @@ export class StorageMainService extends Disposable implements IStorageMainServic
 
 		const applicationStorage = new ApplicationStorageMain(this.getStorageOptions(), this.userDataProfilesService, this.logService, this.fileService);
 
-		this._register(Event.once(applicationStorage.onDidCloseStorage)(() => {
-			this.logService.trace(`StorageMainService: closed application storage`);
-		}));
+		this._register(
+			Event.once(applicationStorage.onDidCloseStorage)(() => {
+				this.logService.trace(`StorageMainService: closed application storage`);
+			})
+		);
 
 		return applicationStorage;
 	}
@@ -206,11 +223,19 @@ export class StorageMainService extends Disposable implements IStorageMainServic
 		// of keys from APPLICATION to APPLICATION_SHARED scope. The agents window is
 		// now part of the same VS Code app, so there is no separate "host" app DB to
 		// fall back to.
-		const applicationSharedStorage = new ApplicationSharedStorageMain(this.getStorageOptions(), sharedStorageFolderPath, this.applicationStorage, this.logService, this.fileService);
+		const applicationSharedStorage = new ApplicationSharedStorageMain(
+			this.getStorageOptions(),
+			sharedStorageFolderPath,
+			this.applicationStorage,
+			this.logService,
+			this.fileService
+		);
 
-		this._register(Event.once(applicationSharedStorage.onDidCloseStorage)(() => {
-			this.logService.trace(`StorageMainService: closed application shared storage`);
-		}));
+		this._register(
+			Event.once(applicationSharedStorage.onDidCloseStorage)(() => {
+				this.logService.trace(`StorageMainService: closed application shared storage`);
+			})
+		);
 
 		return applicationSharedStorage;
 	}
@@ -235,11 +260,13 @@ export class StorageMainService extends Disposable implements IStorageMainServic
 
 			// Don't use this._register() for listeners that are disposed early
 			// as it causes entries to accumulate in _store when storage is closed/reopened
-			const listener = profileStorage.onDidChangeStorage(e => this._onDidChangeProfileStorage.fire({
-				...e,
-				storage: profileStorage!,
-				profile
-			}));
+			const listener = profileStorage.onDidChangeStorage(e =>
+				this._onDidChangeProfileStorage.fire({
+					...e,
+					storage: profileStorage!,
+					profile
+				})
+			);
 
 			Event.once(profileStorage.onDidCloseStorage)(() => {
 				this.logService.trace(`StorageMainService: closed profile storage (${profile.name})`);
@@ -254,7 +281,6 @@ export class StorageMainService extends Disposable implements IStorageMainServic
 
 	private createProfileStorage(profile: IUserDataProfile): IStorageMain {
 		if (this.shutdownReason === ShutdownReason.KILL) {
-
 			// Workaround for native crashes that we see when
 			// SQLite DBs are being created even after shutdown
 			// https://github.com/microsoft/vscode/issues/143186
@@ -266,7 +292,6 @@ export class StorageMainService extends Disposable implements IStorageMainServic
 	}
 
 	//#endregion
-
 
 	//#region Workspace Storage
 
@@ -293,7 +318,6 @@ export class StorageMainService extends Disposable implements IStorageMainServic
 
 	private createWorkspaceStorage(workspace: IAnyWorkspaceIdentifier): IStorageMain {
 		if (this.shutdownReason === ShutdownReason.KILL) {
-
 			// Workaround for native crashes that we see when
 			// SQLite DBs are being created even after shutdown
 			// https://github.com/microsoft/vscode/issues/143186
@@ -309,7 +333,12 @@ export class StorageMainService extends Disposable implements IStorageMainServic
 	isUsed(path: string): boolean {
 		const pathUri = URI.file(path);
 
-		for (const storage of [this.applicationStorage, this.applicationSharedStorage, ...this.mapProfileToStorage.values(), ...this.mapWorkspaceToStorage.values()]) {
+		for (const storage of [
+			this.applicationStorage,
+			this.applicationSharedStorage,
+			...this.mapProfileToStorage.values(),
+			...this.mapWorkspaceToStorage.values()
+		]) {
 			if (!storage.path) {
 				continue;
 			}
@@ -325,7 +354,6 @@ export class StorageMainService extends Disposable implements IStorageMainServic
 
 //#endregion
 
-
 //#region Application Main Storage Service (intent: use application storage from main process)
 
 export const IApplicationStorageMainService = createDecorator<IStorageMainService>('applicationStorageMainService');
@@ -337,7 +365,6 @@ export const IApplicationStorageMainService = createDecorator<IStorageMainServic
 type ApplicationStorageScope = StorageScope.APPLICATION | StorageScope.APPLICATION_SHARED;
 
 export interface IApplicationStorageMainService extends IStorageService {
-
 	/**
 	 * Important: unlike other storage services in the renderer, the
 	 * main process does not await the storage to be ready, rather
@@ -372,7 +399,6 @@ export interface IApplicationStorageMainService extends IStorageService {
 }
 
 export class ApplicationStorageMainService extends AbstractStorageService implements IApplicationStorageMainService {
-
 	declare readonly _serviceBrand: undefined;
 
 	readonly whenReady: Promise<void>;
@@ -383,21 +409,18 @@ export class ApplicationStorageMainService extends AbstractStorageService implem
 	) {
 		super();
 
-		this.whenReady = Promise.all([
-			this.storageMainService.applicationStorage.whenInit,
-			this.storageMainService.applicationSharedStorage.whenInit
-		]).then(() => undefined);
+		this.whenReady = Promise.all([this.storageMainService.applicationStorage.whenInit, this.storageMainService.applicationSharedStorage.whenInit]).then(
+			() => undefined
+		);
 	}
 
 	protected doInitialize(): Promise<void> {
-
 		// application storage is being initialized as part
 		// of the first window opening, so we do not trigger
 		// it here but can join it
-		return Promise.all([
-			this.storageMainService.applicationStorage.whenInit,
-			this.storageMainService.applicationSharedStorage.whenInit
-		]).then(() => undefined);
+		return Promise.all([this.storageMainService.applicationStorage.whenInit, this.storageMainService.applicationSharedStorage.whenInit]).then(
+			() => undefined
+		);
 	}
 
 	protected getStorage(scope: StorageScope): IStorage | undefined {

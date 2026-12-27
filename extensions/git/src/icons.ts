@@ -21,5 +21,5 @@ export const Icons = {
 	repository: new ThemeIcon('repo'),
 	stash: new ThemeIcon('git-stash'),
 	tag: new ThemeIcon('tag'),
-	worktree: new ThemeIcon('worktree'),
+	worktree: new ThemeIcon('worktree')
 } as const;

@@ -28,33 +28,43 @@ export interface IAgentFileSkillCatalogue {
 	readonly isResolved: boolean;
 }
 
-export async function resolveAgentFileSkills(target: Target, harnessService: ICustomizationHarnessService, logService: ILogService, token: CancellationToken): Promise<IAgentFileSkillCatalogue> {
+export async function resolveAgentFileSkills(
+	target: Target,
+	harnessService: ICustomizationHarnessService,
+	logService: ILogService,
+	token: CancellationToken
+): Promise<IAgentFileSkillCatalogue> {
 	const descriptors = resolveMatchingAgentFileHarnesses(target, harnessService);
-	const inventories = await Promise.all(descriptors.map(async descriptor => {
-		const itemProvider = descriptor.itemProvider;
-		if (!itemProvider) {
-			return [];
-		}
-		try {
-			return await itemProvider.provideChatSessionCustomizations(harnessService.getSessionResourceForHarness(descriptor.id), token);
-		} catch (error) {
-			logService.warn(`[AgentFileSkills] Failed to resolve skills for harness '${descriptor.id}': ${getErrorMessage(error)}`);
-			return undefined;
-		}
-	}));
-	const skills = inventories.flatMap((inventory, index) => inventory
-		?.filter(item => item.type === PromptsType.skill)
-		.map(item => ({
-			name: item.name,
-			description: item.description,
-			availability: getSkillAvailability(item.enabled, item.status),
-			statusMessage: item.statusMessage,
-			source: item.source,
-			harnessId: descriptors[index].id,
-		})) ?? []);
+	const inventories = await Promise.all(
+		descriptors.map(async descriptor => {
+			const itemProvider = descriptor.itemProvider;
+			if (!itemProvider) {
+				return [];
+			}
+			try {
+				return await itemProvider.provideChatSessionCustomizations(harnessService.getSessionResourceForHarness(descriptor.id), token);
+			} catch (error) {
+				logService.warn(`[AgentFileSkills] Failed to resolve skills for harness '${descriptor.id}': ${getErrorMessage(error)}`);
+				return undefined;
+			}
+		})
+	);
+	const skills = inventories.flatMap(
+		(inventory, index) =>
+			inventory
+				?.filter(item => item.type === PromptsType.skill)
+				.map(item => ({
+					name: item.name,
+					description: item.description,
+					availability: getSkillAvailability(item.enabled, item.status),
+					statusMessage: item.statusMessage,
+					source: item.source,
+					harnessId: descriptors[index].id
+				})) ?? []
+	);
 	return {
 		skills,
-		isResolved: descriptors.length > 0 && inventories.every(inventory => inventory !== undefined),
+		isResolved: descriptors.length > 0 && inventories.every(inventory => inventory !== undefined)
 	};
 }
 

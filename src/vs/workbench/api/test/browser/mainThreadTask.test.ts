@@ -15,7 +15,16 @@ import { ExtensionIdentifier, IExtensionDescription } from '../../../../platform
 import { NullLogService } from '../../../../platform/log/common/log.js';
 import { IWorkspaceContextService, IWorkspaceFolder } from '../../../../platform/workspace/common/workspace.js';
 import { ITaskRunOptions, ITaskService } from '../../../contrib/tasks/common/taskService.js';
-import { ContributedTask, ITaskEvent, RunOptions, RuntimeType, TaskEvent, TaskEventKind, TaskScope as InternalTaskScope, TaskSourceKind } from '../../../contrib/tasks/common/tasks.js';
+import {
+	ContributedTask,
+	ITaskEvent,
+	RunOptions,
+	RuntimeType,
+	TaskEvent,
+	TaskEventKind,
+	TaskScope as InternalTaskScope,
+	TaskSourceKind
+} from '../../../contrib/tasks/common/tasks.js';
 import { IConfigurationResolverService } from '../../../services/configurationResolver/common/configurationResolver.js';
 import { ConfigurationResolverExpression } from '../../../services/configurationResolver/common/configurationResolverExpression.js';
 import { MainThreadTask } from '../../browser/mainThreadTask.js';
@@ -40,18 +49,21 @@ class TestExtHostTask extends WorkerExtHostTask {
 		/* eslint-enable local/code-no-bracket-notation-for-identifiers */
 	}
 	readonly emitters = [
-		this._onDidExecuteTask, this._onDidTerminateTask,
-		this._onDidTaskProcessStarted, this._onDidTaskProcessEnded,
-		this._onDidStartTaskProblemMatchers, this._onDidEndTaskProblemMatchers
+		this._onDidExecuteTask,
+		this._onDidTerminateTask,
+		this._onDidTaskProcessStarted,
+		this._onDidTaskProcessEnded,
+		this._onDidStartTaskProblemMatchers,
+		this._onDidEndTaskProblemMatchers
 	];
 }
 
 suite('MainThreadTask custom execution startup', () => {
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
-	const extension = new class extends mock<IExtensionDescription>() {
+	const extension = new (class extends mock<IExtensionDescription>() {
 		override readonly identifier = new ExtensionIdentifier('test.tasks');
-	};
-	const pty: vscode.Pseudoterminal = { onDidWrite: Event.None, open() { }, close() { } };
+	})();
+	const pty: vscode.Pseudoterminal = { onDidWrite: Event.None, open() {}, close() {} };
 
 	function createTask(callback: CustomExecution['callback'] = async () => pty): Task {
 		return new Task({ type: 'testTask', name: 'starting', value: '${test}' }, TaskScope.Workspace, 'starting', 'test', new CustomExecution(callback));
@@ -62,23 +74,31 @@ suite('MainThreadTask custom execution startup', () => {
 		const attached: vscode.Pseudoterminal[] = [];
 		let unregistered = Promise.resolve();
 		const service = new TestExtHostTask(
-			SingleProxyRPCProtocol(new class extends mock<MainThreadTaskShape>() {
-				override async $registerSupportedExecutions() { }
-				override $registerTaskSystem() { }
-				override async $registerTaskProvider() { }
-				override async $createTaskId(task: ITaskDTO) { return task.name!; }
-				override $unregisterTaskProvider(handle: number) {
-					return unregistered = rpc.getProxy(MainContext.MainThreadTask).$unregisterTaskProvider(handle);
+			SingleProxyRPCProtocol(
+				new (class extends mock<MainThreadTaskShape>() {
+					override async $registerSupportedExecutions() {}
+					override $registerTaskSystem() {}
+					override async $registerTaskProvider() {}
+					override async $createTaskId(task: ITaskDTO) {
+						return task.name!;
+					}
+					override $unregisterTaskProvider(handle: number) {
+						return (unregistered = rpc.getProxy(MainContext.MainThreadTask).$unregisterTaskProvider(handle));
+					}
+				})()
+			),
+			new (class extends mock<IExtHostInitDataService>() {})(),
+			new (class extends mock<IExtHostWorkspace>() {})(),
+			new (class extends mock<IExtHostDocumentsAndEditors>() {})(),
+			new (class extends mock<IExtHostConfiguration>() {})(),
+			new (class extends mock<IExtHostTerminalService>() {
+				override attachPtyToTerminal(_id: number, terminal: vscode.Pseudoterminal) {
+					attached.push(terminal);
 				}
-			}),
-			new class extends mock<IExtHostInitDataService>() { },
-			new class extends mock<IExtHostWorkspace>() { },
-			new class extends mock<IExtHostDocumentsAndEditors>() { },
-			new class extends mock<IExtHostConfiguration>() { },
-			new class extends mock<IExtHostTerminalService>() {
-				override attachPtyToTerminal(_id: number, terminal: vscode.Pseudoterminal) { attached.push(terminal); }
-				override getTerminalById() { return null; }
-			},
+				override getTerminalById() {
+					return null;
+				}
+			})(),
 			store.add(new NullLogService()),
 			NullApiDeprecationService
 		);
@@ -88,44 +108,79 @@ suite('MainThreadTask custom execution startup', () => {
 		rpc.set(ExtHostContext.ExtHostTask, service);
 		const resolution = new DeferredPromise<void>();
 		let dispatch!: (event: ITaskEvent) => void;
-		const mainThread = store.add(new MainThreadTask(
-			delayedDelivery ? rpc : SingleProxyRPCProtocol(service),
-			new class extends mock<ITaskService>() {
-				override readonly onDidStateChange: Event<ITaskEvent> = listener => {
-					dispatch = listener;
-					return Disposable.None;
-				};
-			},
-			new class extends mock<IWorkspaceContextService>() { },
-			upcastPartial<IConfigurationResolverService>({
-				resolveAsync: stub().callsFake(async (_folder: IWorkspaceFolder | undefined, expression: ConfigurationResolverExpression<ITaskDefinitionDTO>) => {
-					await resolution.p;
-					return expression.toObject();
+		const mainThread = store.add(
+			new MainThreadTask(
+				delayedDelivery ? rpc : SingleProxyRPCProtocol(service),
+				new (class extends mock<ITaskService>() {
+					override readonly onDidStateChange: Event<ITaskEvent> = listener => {
+						dispatch = listener;
+						return Disposable.None;
+					};
+				})(),
+				new (class extends mock<IWorkspaceContextService>() {})(),
+				upcastPartial<IConfigurationResolverService>({
+					resolveAsync: stub().callsFake(
+						async (_folder: IWorkspaceFolder | undefined, expression: ConfigurationResolverExpression<ITaskDefinitionDTO>) => {
+							await resolution.p;
+							return expression.toObject();
+						}
+					)
 				})
-			})
-		));
+			)
+		);
 		rpc.set(MainContext.MainThreadTask, mainThread);
-		const contributed = new ContributedTask(task.name, {
-			kind: TaskSourceKind.Extension, label: 'test', extension: 'test.tasks', scope: InternalTaskScope.Workspace, workspaceFolder: undefined
-		}, task.name, 'testTask', { ...task.definition, type: 'testTask', _key: task.name },
-			{ runtime: RuntimeType.CustomExecution }, false, RunOptions.defaults, {
-			name: task.name, identifier: task.name, problemMatchers: []
-		});
-		const registration = store.add(service.registerTaskProvider(extension, 'testTask', {
-			provideTasks: () => [task], resolveTask: value => value
-		}));
+		const contributed = new ContributedTask(
+			task.name,
+			{
+				kind: TaskSourceKind.Extension,
+				label: 'test',
+				extension: 'test.tasks',
+				scope: InternalTaskScope.Workspace,
+				workspaceFolder: undefined
+			},
+			task.name,
+			'testTask',
+			{ ...task.definition, type: 'testTask', _key: task.name },
+			{ runtime: RuntimeType.CustomExecution },
+			false,
+			RunOptions.defaults,
+			{
+				name: task.name,
+				identifier: task.name,
+				problemMatchers: []
+			}
+		);
+		const registration = store.add(
+			service.registerTaskProvider(extension, 'testTask', {
+				provideTasks: () => [task],
+				resolveTask: value => value
+			})
+		);
 		return {
-			service, attached, rpc, resolution, contributed,
+			service,
+			attached,
+			rpc,
+			resolution,
+			contributed,
 			dispatch: (event: ITaskEvent) => dispatch(event),
 			provide: () => service.$provideTasks(0, { testTask: true }),
-			disposeProvider: async () => { registration.dispose(); await unregistered; }
+			disposeProvider: async () => {
+				registration.dispose();
+				await unregistered;
+			}
 		};
 	}
 
 	for (const starts of [false, true]) {
 		test(`accepted custom task owns its callback before Start and releases on completion (starts: ${starts})`, async () => {
 			let called = 0;
-			const h = createService(createTask(async () => { called++; return pty; }), true);
+			const h = createService(
+				createTask(async () => {
+					called++;
+					return pty;
+				}),
+				true
+			);
 			await h.provide();
 			h.dispatch(TaskEvent.general(TaskEventKind.CustomExecutionAccepted, h.contributed));
 			await h.disposeProvider();
@@ -137,17 +192,30 @@ suite('MainThreadTask custom execution startup', () => {
 			}
 			h.dispatch(TaskEvent.general(TaskEventKind.CustomExecutionFinished, h.contributed));
 			await h.rpc.sync();
-			assert.deepStrictEqual({
-				called, attached: h.attached, cache: [...h.service.cache], active: [...h.service.active], executions: h.service.taskExecutions,
-				startup: h.service.startupStateSizes
-			}, { called: starts ? 1 : 0, attached: starts ? [pty] : [], cache: [], active: [], executions: [], startup: { pending: 0, active: 0 } });
+			assert.deepStrictEqual(
+				{
+					called,
+					attached: h.attached,
+					cache: [...h.service.cache],
+					active: [...h.service.active],
+					executions: h.service.taskExecutions,
+					startup: h.service.startupStateSizes
+				},
+				{ called: starts ? 1 : 0, attached: starts ? [pty] : [], cache: [], active: [], executions: [], startup: { pending: 0, active: 0 } }
+			);
 		});
 	}
 
 	for (const delayedDelivery of [false, true]) {
 		test(`ending one instance during resolution preserves the other startup (${delayedDelivery ? 'IPC' : 'direct'})`, async () => {
 			let called = 0;
-			const h = createService(createTask(async () => { called++; return pty; }), delayedDelivery);
+			const h = createService(
+				createTask(async () => {
+					called++;
+					return pty;
+				}),
+				delayedDelivery
+			);
 			await h.provide();
 			const second = h.contributed.clone();
 			assert.ok(ContributedTask.is(second));
@@ -164,9 +232,14 @@ suite('MainThreadTask custom execution startup', () => {
 			h.dispatch(TaskEvent.general(TaskEventKind.End, second));
 			await h.rpc.sync();
 			await timeout(0);
-			assert.deepStrictEqual({ called, attached: h.attached, startup: h.service.startupStateSizes }, {
-				called: 1, attached: [pty], startup: { pending: 0, active: 0 }
-			});
+			assert.deepStrictEqual(
+				{ called, attached: h.attached, startup: h.service.startupStateSizes },
+				{
+					called: 1,
+					attached: [pty],
+					startup: { pending: 0, active: 0 }
+				}
+			);
 		});
 	}
 
@@ -176,11 +249,14 @@ suite('MainThreadTask custom execution startup', () => {
 		const closed: number[] = [];
 		const terminals = gates.map((_, index) => ({ ...pty, close: () => closed.push(index) }));
 		let calls = 0;
-		const h = createService(createTask(() => {
-			const index = calls++;
-			entered[index].complete();
-			return gates[index].p;
-		}), false);
+		const h = createService(
+			createTask(() => {
+				const index = calls++;
+				entered[index].complete();
+				return gates[index].p;
+			}),
+			false
+		);
 		await h.provide();
 		await h.resolution.complete();
 		const second = h.contributed.clone();
@@ -205,7 +281,13 @@ suite('MainThreadTask custom execution startup', () => {
 	for (const delayedDelivery of [false, true]) {
 		test(`main-thread startup preserves callbacks when disposal precedes ${delayedDelivery ? 'IPC delivery' : 'variable resolution'}`, async () => {
 			const definitions: vscode.TaskDefinition[] = [];
-			const h = createService(createTask(async definition => { definitions.push(definition); return pty; }), delayedDelivery);
+			const h = createService(
+				createTask(async definition => {
+					definitions.push(definition);
+					return pty;
+				}),
+				delayedDelivery
+			);
 			await h.provide();
 			const started = new DeferredPromise<void>();
 			store.add(h.service.onDidStartTask(() => started.complete()));
@@ -216,9 +298,13 @@ suite('MainThreadTask custom execution startup', () => {
 			await h.resolution.complete();
 			await starting;
 			await started.p;
-			assert.deepStrictEqual({ definitions, attached: h.attached }, {
-				definitions: [{ type: 'testTask', name: 'starting', value: 'resolved' }], attached: [pty]
-			});
+			assert.deepStrictEqual(
+				{ definitions, attached: h.attached },
+				{
+					definitions: [{ type: 'testTask', name: 'starting', value: 'resolved' }],
+					attached: [pty]
+				}
+			);
 			h.dispatch(TaskEvent.general(TaskEventKind.End, h.contributed));
 			await h.rpc.sync();
 		});
@@ -227,7 +313,13 @@ suite('MainThreadTask custom execution startup', () => {
 			test(`main-thread startup ${rejectResolution ? 'resolution failure' : 'cancellation'} releases callbacks (${delayedDelivery ? 'IPC' : 'immediate'} delivery)`, async () => {
 				let callbackCount = 0;
 				let startCount = 0;
-				const h = createService(createTask(async () => { callbackCount++; return pty; }), delayedDelivery);
+				const h = createService(
+					createTask(async () => {
+						callbackCount++;
+						return pty;
+					}),
+					delayedDelivery
+				);
 				await h.provide();
 				store.add(h.service.onDidStartTask(() => startCount++));
 				const starting = h.dispatch(TaskEvent.start(h.contributed, 1, new Map()));
@@ -246,9 +338,17 @@ suite('MainThreadTask custom execution startup', () => {
 					await starting;
 				}
 				await h.rpc.sync();
-				assert.deepStrictEqual({
-					callbackCount, startCount, attached: h.attached, cached: [...h.service.cache], active: [...h.service.active], executions: h.service.taskExecutions
-				}, { callbackCount: 0, startCount: 0, attached: [], cached: [], active: [], executions: [] });
+				assert.deepStrictEqual(
+					{
+						callbackCount,
+						startCount,
+						attached: h.attached,
+						cached: [...h.service.cache],
+						active: [...h.service.active],
+						executions: h.service.taskExecutions
+					},
+					{ callbackCount: 0, startCount: 0, attached: [], cached: [], active: [], executions: [] }
+				);
 			});
 		}
 	}
@@ -271,12 +371,27 @@ suite('MainThreadTask terminate', () => {
 
 	for (const terminateBeforeSelection of [true, false]) {
 		test(`terminating an execution stops only the instance selected for it (terminate ${terminateBeforeSelection ? 'before' : 'after'} selection)`, async () => {
-			const task = new ContributedTask('early', {
-				kind: TaskSourceKind.Extension, label: 'test', extension: 'test.tasks', scope: InternalTaskScope.Workspace, workspaceFolder: undefined
-			}, 'early', 'testTask', { type: 'testTask', _key: 'early' },
-				{ runtime: RuntimeType.CustomExecution }, false, RunOptions.defaults, {
-				name: 'early', identifier: 'early', problemMatchers: []
-			});
+			const task = new ContributedTask(
+				'early',
+				{
+					kind: TaskSourceKind.Extension,
+					label: 'test',
+					extension: 'test.tasks',
+					scope: InternalTaskScope.Workspace,
+					workspaceFolder: undefined
+				},
+				'early',
+				'testTask',
+				{ type: 'testTask', _key: 'early' },
+				{ runtime: RuntimeType.CustomExecution },
+				false,
+				RunOptions.defaults,
+				{
+					name: 'early',
+					identifier: 'early',
+					problemMatchers: []
+				}
+			);
 			// The instance the run executes: a new one, or an already active one when the instance limit is reached.
 			const selected = task.clone();
 			selected.instance = 1;
@@ -287,29 +402,37 @@ suite('MainThreadTask terminate', () => {
 			const runOptions = new DeferredPromise<ITaskRunOptions>();
 			const terminated: string[] = [];
 			let dispatch!: (event: ITaskEvent) => void;
-			const mainThread = store.add(new MainThreadTask(
-				SingleProxyRPCProtocol(new class extends mock<ExtHostTaskShape>() {
-					override $onWillStartTask() { }
-				}),
-				new class extends mock<ITaskService>() {
-					override readonly onDidStateChange: Event<ITaskEvent> = listener => {
-						dispatch = listener;
-						return Disposable.None;
-					};
-					override getTask() { return resolveTask.p; }
-					override run(_task: unknown, options?: ITaskRunOptions) {
-						runOptions.complete(options!);
-						return new Promise<never>(() => { });
-					}
-					override async getActiveTasks() { return []; }
-					override async terminate(task: ContributedTask) {
-						terminated.push(task === selected ? 'selected' : task === other ? 'other' : 'requested');
-						return { success: true, task };
-					}
-				},
-				new class extends mock<IWorkspaceContextService>() { },
-				new class extends mock<IConfigurationResolverService>() { }
-			));
+			const mainThread = store.add(
+				new MainThreadTask(
+					SingleProxyRPCProtocol(
+						new (class extends mock<ExtHostTaskShape>() {
+							override $onWillStartTask() {}
+						})()
+					),
+					new (class extends mock<ITaskService>() {
+						override readonly onDidStateChange: Event<ITaskEvent> = listener => {
+							dispatch = listener;
+							return Disposable.None;
+						};
+						override getTask() {
+							return resolveTask.p;
+						}
+						override run(_task: unknown, options?: ITaskRunOptions) {
+							runOptions.complete(options!);
+							return new Promise<never>(() => {});
+						}
+						override async getActiveTasks() {
+							return [];
+						}
+						override async terminate(task: ContributedTask) {
+							terminated.push(task === selected ? 'selected' : task === other ? 'other' : 'requested');
+							return { success: true, task };
+						}
+					})(),
+					new (class extends mock<IWorkspaceContextService>() {})(),
+					new (class extends mock<IConfigurationResolverService>() {})()
+				)
+			);
 
 			const execution = mainThread.$executeTask({ id: 'early', workspaceFolder: 'folder' });
 			if (terminateBeforeSelection) {

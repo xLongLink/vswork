@@ -5,11 +5,19 @@
 
 import type { InitializeResult } from '../state/protocol/common/commands.js';
 import { MessageKind, type Message } from '../state/sessionState.js';
-import type { ArtifactAutomationEnabledRules, ArtifactAutomationNotice, ArtifactAutomationNoticeChange } from '../../../artifactIntegrations/common/artifactRuntime.js';
+import type {
+	ArtifactAutomationEnabledRules,
+	ArtifactAutomationNotice,
+	ArtifactAutomationNoticeChange
+} from '../../../artifactIntegrations/common/artifactRuntime.js';
 import { isObject } from '../../../../base/common/types.js';
 import { ArtifactRequestPresentation, ArtifactRunInitiator } from '../../../artifactIntegrations/common/artifactIntegration.js';
 import { isArtifactRequestPresentation } from '../../../artifactIntegrations/common/artifactPresentationValidation.js';
-import { hasArtifactAutomationEnabledRules, isArtifactAutomationEnabledRules, isArtifactAutomationNoticeChanges } from '../../../artifactIntegrations/common/artifactIntegrationNotices.js';
+import {
+	hasArtifactAutomationEnabledRules,
+	isArtifactAutomationEnabledRules,
+	isArtifactAutomationNoticeChanges
+} from '../../../artifactIntegrations/common/artifactIntegrationNotices.js';
 import { isArtifactIntegrationLabel } from '../../../artifactIntegrations/common/artifactIntegrationValidation.js';
 
 export const AgentHostArtifactIntegrationsCapabilityMetaKey = 'vscode.artifactIntegrations';
@@ -44,10 +52,14 @@ export function readArtifactIntegrationRunInitiator(message: Message): ArtifactR
 
 export function readArtifactIntegrationRequest(message: Message): ArtifactRequestPresentation | undefined {
 	const value = message._meta?.[AgentHostArtifactRequestMetaKey];
-	return message.origin.kind === MessageKind.SystemNotification && readArtifactIntegrationRun(message) && isArtifactRequestPresentation(value) ? value : undefined;
+	return message.origin.kind === MessageKind.SystemNotification && readArtifactIntegrationRun(message) && isArtifactRequestPresentation(value)
+		? value
+		: undefined;
 }
 
-export function readArtifactIntegrationNotice(source: { readonly _meta?: Record<string, unknown> }): Pick<ArtifactAutomationNotice, 'kind' | 'iconId'> | undefined {
+export function readArtifactIntegrationNotice(source: {
+	readonly _meta?: Record<string, unknown>;
+}): Pick<ArtifactAutomationNotice, 'kind' | 'iconId'> | undefined {
 	const value = source._meta?.[AgentHostArtifactNoticeMetaKey];
 	if (!isObject(value)) {
 		return undefined;
@@ -68,7 +80,10 @@ export interface IArtifactIntegrationNoticeChanges {
 	readonly enabledRules: readonly ArtifactAutomationEnabledRules[];
 }
 
-export function toArtifactIntegrationNoticeMeta(notice: Pick<ArtifactAutomationNotice, 'kind' | 'iconId'>, changes: IArtifactIntegrationNoticeChanges | undefined): Record<string, unknown> {
+export function toArtifactIntegrationNoticeMeta(
+	notice: Pick<ArtifactAutomationNotice, 'kind' | 'iconId'>,
+	changes: IArtifactIntegrationNoticeChanges | undefined
+): Record<string, unknown> {
 	return { [AgentHostArtifactNoticeMetaKey]: { kind: notice.kind, iconId: notice.iconId, ...changes } };
 }
 
@@ -78,7 +93,11 @@ export function readArtifactIntegrationNoticeChanges(source: { readonly _meta?: 
 		return undefined;
 	}
 	const { artifactId, artifactLabel, artifactKind, changes, enabledRules } = value as Record<string, unknown>;
-	return typeof artifactId === 'string' && typeof artifactLabel === 'string' && isArtifactAutomationNoticeChanges(changes) && isArtifactAutomationEnabledRules(enabledRules)
-		&& hasArtifactAutomationEnabledRules(changes, enabledRules)
-		? { artifactId, artifactLabel, ...(isArtifactIntegrationLabel(artifactKind) ? { artifactKind } : {}), changes, enabledRules } : undefined;
+	return typeof artifactId === 'string' &&
+		typeof artifactLabel === 'string' &&
+		isArtifactAutomationNoticeChanges(changes) &&
+		isArtifactAutomationEnabledRules(enabledRules) &&
+		hasArtifactAutomationEnabledRules(changes, enabledRules)
+		? { artifactId, artifactLabel, ...(isArtifactIntegrationLabel(artifactKind) ? { artifactKind } : {}), changes, enabledRules }
+		: undefined;
 }

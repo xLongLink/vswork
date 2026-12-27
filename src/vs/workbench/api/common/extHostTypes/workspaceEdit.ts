@@ -28,7 +28,7 @@ export const enum FileEditType {
 	Text = 2,
 	Cell = 3,
 	CellReplace = 5,
-	Snippet = 6,
+	Snippet = 6
 }
 
 export interface IFileOperation {
@@ -75,24 +75,35 @@ export type WorkspaceEditEntry = IFileOperation | IFileTextEdit | IFileSnippetTe
 
 @es5ClassCompat
 export class WorkspaceEdit implements vscode.WorkspaceEdit {
-
 	private readonly _edits: WorkspaceEditEntry[] = [];
-
 
 	_allEntries(): ReadonlyArray<WorkspaceEditEntry> {
 		return this._edits;
 	}
 
 	// --- file
-	renameFile(from: vscode.Uri, to: vscode.Uri, options?: { readonly overwrite?: boolean; readonly ignoreIfExists?: boolean }, metadata?: vscode.WorkspaceEditEntryMetadata): void {
+	renameFile(
+		from: vscode.Uri,
+		to: vscode.Uri,
+		options?: { readonly overwrite?: boolean; readonly ignoreIfExists?: boolean },
+		metadata?: vscode.WorkspaceEditEntryMetadata
+	): void {
 		this._edits.push({ _type: FileEditType.File, from, to, options, metadata });
 	}
 
-	createFile(uri: vscode.Uri, options?: { readonly overwrite?: boolean; readonly ignoreIfExists?: boolean; readonly contents?: Uint8Array | vscode.DataTransferFile }, metadata?: vscode.WorkspaceEditEntryMetadata): void {
+	createFile(
+		uri: vscode.Uri,
+		options?: { readonly overwrite?: boolean; readonly ignoreIfExists?: boolean; readonly contents?: Uint8Array | vscode.DataTransferFile },
+		metadata?: vscode.WorkspaceEditEntryMetadata
+	): void {
 		this._edits.push({ _type: FileEditType.File, from: undefined, to: uri, options, metadata });
 	}
 
-	deleteFile(uri: vscode.Uri, options?: { readonly recursive?: boolean; readonly ignoreIfNotExists?: boolean }, metadata?: vscode.WorkspaceEditEntryMetadata): void {
+	deleteFile(
+		uri: vscode.Uri,
+		options?: { readonly recursive?: boolean; readonly ignoreIfNotExists?: boolean },
+		metadata?: vscode.WorkspaceEditEntryMetadata
+	): void {
 		this._edits.push({ _type: FileEditType.File, from: uri, to: undefined, options, metadata });
 	}
 
@@ -101,7 +112,12 @@ export class WorkspaceEdit implements vscode.WorkspaceEdit {
 		this._edits.push({ _type: FileEditType.Cell, metadata, uri, edit: { editType: CellEditType.DocumentMetadata, metadata: value } });
 	}
 
-	private replaceNotebookCells(uri: URI, startOrRange: vscode.NotebookRange, cellData: vscode.NotebookCellData[], metadata?: vscode.WorkspaceEditEntryMetadata): void {
+	private replaceNotebookCells(
+		uri: URI,
+		startOrRange: vscode.NotebookRange,
+		cellData: vscode.NotebookCellData[],
+		metadata?: vscode.WorkspaceEditEntryMetadata
+	): void {
 		const start = startOrRange.start;
 		const end = startOrRange.end;
 
@@ -137,7 +153,19 @@ export class WorkspaceEdit implements vscode.WorkspaceEdit {
 	set(uri: URI, edits: readonly NotebookEdit[]): void;
 	set(uri: URI, edits: ReadonlyArray<[NotebookEdit, vscode.WorkspaceEditEntryMetadata | undefined]>): void;
 
-	set(uri: URI, edits: null | undefined | ReadonlyArray<TextEdit | SnippetTextEdit | NotebookEdit | [NotebookEdit, vscode.WorkspaceEditEntryMetadata | undefined] | [TextEdit | SnippetTextEdit, vscode.WorkspaceEditEntryMetadata | undefined]>): void {
+	set(
+		uri: URI,
+		edits:
+			| null
+			| undefined
+			| ReadonlyArray<
+					| TextEdit
+					| SnippetTextEdit
+					| NotebookEdit
+					| [NotebookEdit, vscode.WorkspaceEditEntryMetadata | undefined]
+					| [TextEdit | SnippetTextEdit, vscode.WorkspaceEditEntryMetadata | undefined]
+			  >
+	): void {
 		if (!edits) {
 			// remove all text, snippet, or notebook edits for `uri`
 			for (let i = 0; i < this._edits.length; i++) {
@@ -177,8 +205,14 @@ export class WorkspaceEdit implements vscode.WorkspaceEdit {
 						this.replaceNotebookCells(uri, edit.range, edit.newCells, metadata);
 					}
 				} else if (SnippetTextEdit.isSnippetTextEdit(edit)) {
-					this._edits.push({ _type: FileEditType.Snippet, uri, range: edit.range, edit: edit.snippet, metadata, keepWhitespace: edit.keepWhitespace });
-
+					this._edits.push({
+						_type: FileEditType.Snippet,
+						uri,
+						range: edit.range,
+						edit: edit.snippet,
+						metadata,
+						keepWhitespace: edit.keepWhitespace
+					});
 				} else {
 					this._edits.push({ _type: FileEditType.Text, uri, edit, metadata });
 				}

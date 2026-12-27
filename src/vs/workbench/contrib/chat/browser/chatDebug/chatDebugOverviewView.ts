@@ -36,11 +36,10 @@ export const enum OverviewNavigation {
 	Home = 'home',
 	Logs = 'logs',
 	FlowChart = 'flowchart',
-	CacheExplorer = 'cache',
+	CacheExplorer = 'cache'
 }
 
 export class ChatDebugOverviewView extends Disposable {
-
 	private readonly _onNavigate = this._register(new Emitter<OverviewNavigation>());
 	readonly onNavigate = this._onNavigate.event;
 
@@ -61,7 +60,7 @@ export class ChatDebugOverviewView extends Disposable {
 		@IChatWidgetService private readonly chatWidgetService: IChatWidgetService,
 		@IChatSessionsService private readonly chatSessionsService: IChatSessionsService,
 		@IConfigurationService private readonly configurationService: IConfigurationService,
-		@IPreferencesService private readonly preferencesService: IPreferencesService,
+		@IPreferencesService private readonly preferencesService: IPreferencesService
 	) {
 		super();
 		this.container = DOM.append(parent, $('.chat-debug-overview'));
@@ -73,16 +72,18 @@ export class ChatDebugOverviewView extends Disposable {
 		const breadcrumbContainer = DOM.append(this.container, $('.chat-debug-breadcrumb'));
 		this.breadcrumbWidget = this._register(new BreadcrumbsWidget(breadcrumbContainer, 3, undefined, Codicon.chevronRight, defaultBreadcrumbsWidgetStyles));
 		this._register(setupBreadcrumbKeyboardNavigation(breadcrumbContainer, this.breadcrumbWidget));
-		this._register(this.breadcrumbWidget.onDidSelectItem(e => {
-			if (e.type === 'select' && e.item instanceof TextBreadcrumbItem) {
-				this.breadcrumbWidget.setSelection(undefined);
-				const items = this.breadcrumbWidget.getItems();
-				const idx = items.indexOf(e.item);
-				if (idx === 0) {
-					this._onNavigate.fire(OverviewNavigation.Home);
+		this._register(
+			this.breadcrumbWidget.onDidSelectItem(e => {
+				if (e.type === 'select' && e.item instanceof TextBreadcrumbItem) {
+					this.breadcrumbWidget.setSelection(undefined);
+					const items = this.breadcrumbWidget.getItems();
+					const idx = items.indexOf(e.item);
+					if (idx === 0) {
+						this._onNavigate.fire(OverviewNavigation.Home);
+					}
 				}
-			}
-		}));
+			})
+		);
 
 		this.content = DOM.append(this.container, $('.chat-debug-overview-content'));
 	}
@@ -126,11 +127,11 @@ export class ChatDebugOverviewView extends Disposable {
 		if (!this.currentSessionResource) {
 			return;
 		}
-		const sessionTitle = this.chatService.getSessionTitle(this.currentSessionResource) || LocalChatSessionUri.parseLocalSessionId(this.currentSessionResource) || this.currentSessionResource.toString();
-		this.breadcrumbWidget.setItems([
-			new TextBreadcrumbItem(localize('chatDebug.title', "Agent Debug Logs"), true),
-			new TextBreadcrumbItem(sessionTitle),
-		]);
+		const sessionTitle =
+			this.chatService.getSessionTitle(this.currentSessionResource) ||
+			LocalChatSessionUri.parseLocalSessionId(this.currentSessionResource) ||
+			this.currentSessionResource.toString();
+		this.breadcrumbWidget.setItems([new TextBreadcrumbItem(localize('chatDebug.title', 'Agent Debug Logs'), true), new TextBreadcrumbItem(sessionTitle)]);
 	}
 
 	private load(): void {
@@ -142,7 +143,10 @@ export class ChatDebugOverviewView extends Disposable {
 			return;
 		}
 
-		const sessionTitle = this.chatService.getSessionTitle(this.currentSessionResource) || LocalChatSessionUri.parseLocalSessionId(this.currentSessionResource) || this.currentSessionResource.toString();
+		const sessionTitle =
+			this.chatService.getSessionTitle(this.currentSessionResource) ||
+			LocalChatSessionUri.parseLocalSessionId(this.currentSessionResource) ||
+			this.currentSessionResource.toString();
 
 		const titleRow = DOM.append(this.content, $('.chat-debug-overview-title-row'));
 		const titleEl = DOM.append(titleRow, $('h2.chat-debug-overview-title'));
@@ -151,14 +155,21 @@ export class ChatDebugOverviewView extends Disposable {
 
 		const titleActions = DOM.append(titleRow, $('.chat-debug-overview-title-actions'));
 
-		const revealSessionBtn = this.loadDisposables.add(new Button(titleActions, { ariaLabel: localize('chatDebug.revealChatSession', "Reveal Chat Session"), title: localize('chatDebug.revealChatSession', "Reveal Chat Session") }));
+		const revealSessionBtn = this.loadDisposables.add(
+			new Button(titleActions, {
+				ariaLabel: localize('chatDebug.revealChatSession', 'Reveal Chat Session'),
+				title: localize('chatDebug.revealChatSession', 'Reveal Chat Session')
+			})
+		);
 		revealSessionBtn.element.classList.add('chat-debug-icon-button');
 		revealSessionBtn.icon = Codicon.goToFile;
-		this.loadDisposables.add(revealSessionBtn.onDidClick(() => {
-			if (this.currentSessionResource) {
-				this.chatWidgetService.openSession(this.currentSessionResource);
-			}
-		}));
+		this.loadDisposables.add(
+			revealSessionBtn.onDidClick(() => {
+				if (this.currentSessionResource) {
+					this.chatWidgetService.openSession(this.currentSessionResource);
+				}
+			})
+		);
 
 		// Session details section
 		this.renderSessionDetails(this.currentSessionResource);
@@ -175,40 +186,43 @@ export class ChatDebugOverviewView extends Disposable {
 	private renderSessionDetails(sessionUri: URI): void {
 		const model = this.chatService.getSession(sessionUri);
 
-		interface DetailItem { label: string; value: string }
+		interface DetailItem {
+			label: string;
+			value: string;
+		}
 		const details: DetailItem[] = [];
 
 		// Session type
 		const sessionType = getChatSessionType(sessionUri);
 		const contribution = this.chatSessionsService.getChatSessionContribution(sessionType);
-		const sessionTypeName = contribution?.displayName || (sessionType === localChatSessionType
-			? localize('chatDebug.sessionType.local', "Local")
-			: sessionType);
-		details.push({ label: localize('chatDebug.detail.sessionType', "Session Type"), value: sessionTypeName });
+		const sessionTypeName =
+			contribution?.displayName || (sessionType === localChatSessionType ? localize('chatDebug.sessionType.local', 'Local') : sessionType);
+		details.push({ label: localize('chatDebug.detail.sessionType', 'Session Type'), value: sessionTypeName });
 
 		if (model) {
 			const locationLabel = this.getLocationLabel(model.initialLocation);
-			details.push({ label: localize('chatDebug.detail.location', "Location"), value: locationLabel });
+			details.push({ label: localize('chatDebug.detail.location', 'Location'), value: locationLabel });
 
 			const inProgress = model.requestInProgress.get();
-			const statusLabel = inProgress
-				? localize('chatDebug.status.inProgress', "In Progress")
-				: localize('chatDebug.status.idle', "Idle");
-			details.push({ label: localize('chatDebug.detail.status', "Status"), value: statusLabel });
+			const statusLabel = inProgress ? localize('chatDebug.status.inProgress', 'In Progress') : localize('chatDebug.status.idle', 'Idle');
+			details.push({ label: localize('chatDebug.detail.status', 'Status'), value: statusLabel });
 
 			const timing = model.timing;
-			details.push({ label: localize('chatDebug.detail.created', "Created"), value: new Date(timing.created).toLocaleString() });
+			details.push({ label: localize('chatDebug.detail.created', 'Created'), value: new Date(timing.created).toLocaleString() });
 
 			if (timing.lastRequestEnded) {
-				details.push({ label: localize('chatDebug.detail.lastActivity', "Last Activity"), value: new Date(timing.lastRequestEnded).toLocaleString() });
+				details.push({ label: localize('chatDebug.detail.lastActivity', 'Last Activity'), value: new Date(timing.lastRequestEnded).toLocaleString() });
 			} else if (timing.lastRequestStarted) {
-				details.push({ label: localize('chatDebug.detail.lastActivity', "Last Activity"), value: new Date(timing.lastRequestStarted).toLocaleString() });
+				details.push({
+					label: localize('chatDebug.detail.lastActivity', 'Last Activity'),
+					value: new Date(timing.lastRequestStarted).toLocaleString()
+				});
 			}
 		}
 
 		if (details.length > 0) {
 			const section = DOM.append(this.content, $('.chat-debug-overview-section'));
-			DOM.append(section, $('h3.chat-debug-overview-section-label', undefined, localize('chatDebug.sessionDetails', "Session Details")));
+			DOM.append(section, $('h3.chat-debug-overview-section-label', undefined, localize('chatDebug.sessionDetails', 'Session Details')));
 
 			const detailsGrid = DOM.append(section, $('.chat-debug-overview-details'));
 			for (const detail of details) {
@@ -221,11 +235,16 @@ export class ChatDebugOverviewView extends Disposable {
 
 	private getLocationLabel(location: ChatAgentLocation): string {
 		switch (location) {
-			case ChatAgentLocation.Chat: return localize('chatDebug.location.chat', "Chat Panel");
-			case ChatAgentLocation.Terminal: return localize('chatDebug.location.terminal', "Terminal");
-			case ChatAgentLocation.Notebook: return localize('chatDebug.location.notebook', "Notebook");
-			case ChatAgentLocation.EditorInline: return localize('chatDebug.location.editor', "Editor Inline");
-			default: return String(location);
+			case ChatAgentLocation.Chat:
+				return localize('chatDebug.location.chat', 'Chat Panel');
+			case ChatAgentLocation.Terminal:
+				return localize('chatDebug.location.terminal', 'Terminal');
+			case ChatAgentLocation.Notebook:
+				return localize('chatDebug.location.notebook', 'Notebook');
+			case ChatAgentLocation.EditorInline:
+				return localize('chatDebug.location.editor', 'Editor Inline');
+			default:
+				return String(location);
 		}
 	}
 
@@ -239,7 +258,7 @@ export class ChatDebugOverviewView extends Disposable {
 			renderChatDebugLoggingDisabledMessage(disabledSection, this.preferencesService, this.loadDisposables);
 		} else {
 			const metricsSection = DOM.append(this.content, $('.chat-debug-overview-section'));
-			DOM.append(metricsSection, $('h3.chat-debug-overview-section-label', undefined, localize('chatDebug.summary', "Summary")));
+			DOM.append(metricsSection, $('h3.chat-debug-overview-section-label', undefined, localize('chatDebug.summary', 'Summary')));
 
 			this.metricsContainer = DOM.append(metricsSection, $('.chat-debug-overview-metrics'));
 
@@ -252,43 +271,54 @@ export class ChatDebugOverviewView extends Disposable {
 
 		// Explore actions
 		const actionsSection = DOM.append(this.content, $('.chat-debug-overview-section'));
-		DOM.append(actionsSection, $('h3.chat-debug-overview-section-label', undefined, localize('chatDebug.exploreTraceData', "Explore Trace Data")));
+		DOM.append(actionsSection, $('h3.chat-debug-overview-section-label', undefined, localize('chatDebug.exploreTraceData', 'Explore Trace Data')));
 
 		const row = DOM.append(actionsSection, $('.chat-debug-overview-actions'));
 
-		const viewLogsBtn = this.loadDisposables.add(new Button(row, { ...defaultButtonStyles, secondary: true, supportIcons: true, title: localize('chatDebug.viewLogs', "View Logs") }));
+		const viewLogsBtn = this.loadDisposables.add(
+			new Button(row, { ...defaultButtonStyles, secondary: true, supportIcons: true, title: localize('chatDebug.viewLogs', 'View Logs') })
+		);
 		viewLogsBtn.element.classList.add('chat-debug-overview-action-button');
-		viewLogsBtn.label = `$(list-flat) ${localize('chatDebug.viewLogs', "View Logs")}`;
-		this.loadDisposables.add(viewLogsBtn.onDidClick(() => {
-			this._onNavigate.fire(OverviewNavigation.Logs);
-		}));
+		viewLogsBtn.label = `$(list-flat) ${localize('chatDebug.viewLogs', 'View Logs')}`;
+		this.loadDisposables.add(
+			viewLogsBtn.onDidClick(() => {
+				this._onNavigate.fire(OverviewNavigation.Logs);
+			})
+		);
 
-		const flowChartBtn = this.loadDisposables.add(new Button(row, { ...defaultButtonStyles, secondary: true, supportIcons: true, title: localize('chatDebug.agentFlowChart', "Agent Flow Chart") }));
+		const flowChartBtn = this.loadDisposables.add(
+			new Button(row, { ...defaultButtonStyles, secondary: true, supportIcons: true, title: localize('chatDebug.agentFlowChart', 'Agent Flow Chart') })
+		);
 		flowChartBtn.element.classList.add('chat-debug-overview-action-button');
-		flowChartBtn.label = `$(type-hierarchy) ${localize('chatDebug.agentFlowChart', "Agent Flow Chart")}`;
-		this.loadDisposables.add(flowChartBtn.onDidClick(() => {
-			this._onNavigate.fire(OverviewNavigation.FlowChart);
-		}));
+		flowChartBtn.label = `$(type-hierarchy) ${localize('chatDebug.agentFlowChart', 'Agent Flow Chart')}`;
+		this.loadDisposables.add(
+			flowChartBtn.onDidClick(() => {
+				this._onNavigate.fire(OverviewNavigation.FlowChart);
+			})
+		);
 
-		const cacheBtn = this.loadDisposables.add(new Button(row, { ...defaultButtonStyles, secondary: true, supportIcons: true, title: localize('chatDebug.cacheExplorer', "Cache Explorer") }));
+		const cacheBtn = this.loadDisposables.add(
+			new Button(row, { ...defaultButtonStyles, secondary: true, supportIcons: true, title: localize('chatDebug.cacheExplorer', 'Cache Explorer') })
+		);
 		cacheBtn.element.classList.add('chat-debug-overview-action-button');
-		cacheBtn.label = `$(database) ${localize('chatDebug.cacheExplorer', "Cache Explorer")}`;
-		this.loadDisposables.add(cacheBtn.onDidClick(() => {
-			this._onNavigate.fire(OverviewNavigation.CacheExplorer);
-		}));
-
+		cacheBtn.label = `$(database) ${localize('chatDebug.cacheExplorer', 'Cache Explorer')}`;
+		this.loadDisposables.add(
+			cacheBtn.onDidClick(() => {
+				this._onNavigate.fire(OverviewNavigation.CacheExplorer);
+			})
+		);
 	}
 
 	private renderMetricsShimmer(container: HTMLElement): void {
 		// Show placeholder shimmer cards while provider data is loading
 		const placeholderLabels = [
-			localize('chatDebug.metric.modelTurns', "Model Turns"),
-			localize('chatDebug.metric.toolCalls', "Tool Calls"),
-			localize('chatDebug.metric.totalInputTokens', "Total Input Tokens"),
-			localize('chatDebug.metric.totalOutputTokens', "Total Output Tokens"),
-			localize('chatDebug.metric.totalCachedInputTokens', "Total Cached Input Tokens"),
-			localize('chatDebug.metric.totalTokens', "Total Tokens"),
-			localize('chatDebug.metric.errors', "Errors"),
+			localize('chatDebug.metric.modelTurns', 'Model Turns'),
+			localize('chatDebug.metric.toolCalls', 'Tool Calls'),
+			localize('chatDebug.metric.totalInputTokens', 'Total Input Tokens'),
+			localize('chatDebug.metric.totalOutputTokens', 'Total Output Tokens'),
+			localize('chatDebug.metric.totalCachedInputTokens', 'Total Cached Input Tokens'),
+			localize('chatDebug.metric.totalTokens', 'Total Tokens'),
+			localize('chatDebug.metric.errors', 'Errors')
 		];
 		for (const label of placeholderLabels) {
 			const card = DOM.append(container, $('.chat-debug-overview-metric-card'));
@@ -302,10 +332,7 @@ export class ChatDebugOverviewView extends Disposable {
 	private renderMetricsContent(container: HTMLElement, events: readonly IChatDebugEvent[]): void {
 		const modelTurns = events.filter(e => e.kind === 'modelTurn');
 		const toolCalls = events.filter(e => e.kind === 'toolCall');
-		const errors = events.filter(e =>
-			(e.kind === 'generic' && e.level === ChatDebugLogLevel.Error) ||
-			(e.kind === 'toolCall' && e.result === 'error')
-		);
+		const errors = events.filter(e => (e.kind === 'generic' && e.level === ChatDebugLogLevel.Error) || (e.kind === 'toolCall' && e.result === 'error'));
 
 		const fmt = numberFormatter.value;
 		const totalInputTokens = modelTurns.reduce((sum, e) => sum + (e.inputTokens ?? 0), 0);
@@ -314,20 +341,23 @@ export class ChatDebugOverviewView extends Disposable {
 		const totalTokens = modelTurns.reduce((sum, e) => sum + (e.totalTokens ?? 0), 0);
 		const totalCopilotUsageNanoAiu = modelTurns.reduce((sum, e) => sum + (e.copilotUsageNanoAiu ?? 0), 0);
 
-		interface OverviewMetric { label: string; value: string }
+		interface OverviewMetric {
+			label: string;
+			value: string;
+		}
 		const metrics: OverviewMetric[] = [
-			{ label: localize('chatDebug.metric.modelTurns', "Model Turns"), value: fmt.format(modelTurns.length) },
-			{ label: localize('chatDebug.metric.toolCalls', "Tool Calls"), value: fmt.format(toolCalls.length) },
-			{ label: localize('chatDebug.metric.totalInputTokens', "Total Input Tokens"), value: fmt.format(totalInputTokens) },
-			{ label: localize('chatDebug.metric.totalOutputTokens', "Total Output Tokens"), value: fmt.format(totalOutputTokens) },
-			{ label: localize('chatDebug.metric.totalCachedInputTokens', "Total Cached Input Tokens"), value: fmt.format(totalCachedTokens) },
-			{ label: localize('chatDebug.metric.totalTokens', "Total Tokens"), value: fmt.format(totalTokens) },
-			{ label: localize('chatDebug.metric.errors', "Errors"), value: fmt.format(errors.length) },
+			{ label: localize('chatDebug.metric.modelTurns', 'Model Turns'), value: fmt.format(modelTurns.length) },
+			{ label: localize('chatDebug.metric.toolCalls', 'Tool Calls'), value: fmt.format(toolCalls.length) },
+			{ label: localize('chatDebug.metric.totalInputTokens', 'Total Input Tokens'), value: fmt.format(totalInputTokens) },
+			{ label: localize('chatDebug.metric.totalOutputTokens', 'Total Output Tokens'), value: fmt.format(totalOutputTokens) },
+			{ label: localize('chatDebug.metric.totalCachedInputTokens', 'Total Cached Input Tokens'), value: fmt.format(totalCachedTokens) },
+			{ label: localize('chatDebug.metric.totalTokens', 'Total Tokens'), value: fmt.format(totalTokens) },
+			{ label: localize('chatDebug.metric.errors', 'Errors'), value: fmt.format(errors.length) }
 		];
 
 		if (totalCopilotUsageNanoAiu > 0) {
 			const aic = totalCopilotUsageNanoAiu / NANO_AIU_PER_AIC;
-			metrics.push({ label: localize('chatDebug.metric.copilotUsage', "Copilot Usage (AIC)"), value: aicFormatter.value.format(aic) });
+			metrics.push({ label: localize('chatDebug.metric.copilotUsage', 'Copilot Usage (AIC)'), value: aicFormatter.value.format(aic) });
 		}
 
 		for (const metric of metrics) {

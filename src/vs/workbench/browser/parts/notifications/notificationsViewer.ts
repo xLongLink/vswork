@@ -14,8 +14,24 @@ import { Action, ActionRunner, IAction, IActionRunner, Separator, toAction } fro
 import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
 import { dispose, DisposableStore, Disposable, markAsSingleton } from '../../../../base/common/lifecycle.js';
 import { IContextMenuService } from '../../../../platform/contextview/browser/contextView.js';
-import { INotificationViewItem, NotificationViewItem, NotificationViewItemContentChangeKind, INotificationMessage, ChoiceAction, NotificationsSettings, NotificationsPosition, getNotificationsPosition } from '../../../common/notifications.js';
-import { ClearNotificationAction, ExpandNotificationAction, CollapseNotificationAction, ConfigureNotificationAction, getNotificationExpandIcon, getNotificationCollapseIcon } from './notificationsActions.js';
+import {
+	INotificationViewItem,
+	NotificationViewItem,
+	NotificationViewItemContentChangeKind,
+	INotificationMessage,
+	ChoiceAction,
+	NotificationsSettings,
+	NotificationsPosition,
+	getNotificationsPosition
+} from '../../../common/notifications.js';
+import {
+	ClearNotificationAction,
+	ExpandNotificationAction,
+	CollapseNotificationAction,
+	ConfigureNotificationAction,
+	getNotificationExpandIcon,
+	getNotificationCollapseIcon
+} from './notificationsActions.js';
 import { IKeybindingService } from '../../../../platform/keybinding/common/keybinding.js';
 import { ProgressBar } from '../../../../base/browser/ui/progressbar/progressbar.js';
 import { INotificationService, NotificationsFilter, Severity, isNotificationSource } from '../../../../platform/notification/common/notification.js';
@@ -60,8 +76,9 @@ export function setNotificationRowHeight(height: number): void {
 }
 
 export class NotificationsListDelegate implements IListVirtualDelegate<INotificationViewItem> {
-
-	private static get ROW_HEIGHT(): number { return notificationRowHeight; }
+	private static get ROW_HEIGHT(): number {
+		return notificationRowHeight;
+	}
 	private static readonly LINE_HEIGHT = 22;
 
 	private offsetHelper: HTMLElement;
@@ -105,7 +122,6 @@ export class NotificationsListDelegate implements IListVirtualDelegate<INotifica
 	}
 
 	private computePreferredHeight(notification: INotificationViewItem): number {
-
 		// Prepare offset helper depending on toolbar actions count
 		let actions = 0;
 		if (!notification.hasActiveProgress) {
@@ -117,7 +133,7 @@ export class NotificationsListDelegate implements IListVirtualDelegate<INotifica
 		if (isNonEmptyArray(notification.actions?.secondary)) {
 			actions++; // secondary actions
 		}
-		this.offsetHelper.style.width = `${450 /* notifications container width */ - (10 /* padding */ + 30 /* severity icon */ + (actions * 30) /* actions */ - (Math.max(actions - 1, 0) * 4) /* less padding for actions > 1 */)}px`;
+		this.offsetHelper.style.width = `${450 /* notifications container width */ - (10 /* padding */ + 30 /* severity icon */ + actions * 30 /* actions */ - Math.max(actions - 1, 0) * 4) /* less padding for actions > 1 */}px`;
 		// Layouts with larger toolbar buttons, such as the phone workbench, size the helper themselves.
 		this.offsetHelper.style.setProperty('--notification-toolbar-actions', String(actions));
 
@@ -167,7 +183,6 @@ interface IMessageActionHandler {
 }
 
 class NotificationMessageRenderer {
-
 	static render(message: INotificationMessage, actionHandler?: IMessageActionHandler): HTMLElement {
 		const messageContainer = $('span');
 
@@ -197,11 +212,13 @@ class NotificationMessageRenderer {
 					const onClick = actionHandler.toDispose.add(new DomEmitter(anchor, EventType.CLICK)).event;
 
 					const onKeydown = actionHandler.toDispose.add(new DomEmitter(anchor, EventType.KEY_DOWN)).event;
-					const onSpaceOrEnter = Event.chain(onKeydown, $ => $.filter(e => {
-						const event = new StandardKeyboardEvent(e);
+					const onSpaceOrEnter = Event.chain(onKeydown, $ =>
+						$.filter(e => {
+							const event = new StandardKeyboardEvent(e);
 
-						return event.equals(KeyCode.Space) || event.equals(KeyCode.Enter);
-					}));
+							return event.equals(KeyCode.Space) || event.equals(KeyCode.Enter);
+						})
+					);
 
 					actionHandler.toDispose.add(Gesture.addTarget(anchor));
 					const onTap = actionHandler.toDispose.add(new DomEmitter(anchor, GestureEventType.Tap)).event;
@@ -218,7 +235,6 @@ class NotificationMessageRenderer {
 }
 
 export class NotificationRenderer implements IListRenderer<INotificationViewItem, INotificationTemplateData> {
-
 	static readonly TEMPLATE_ID = 'notification';
 
 	constructor(
@@ -227,8 +243,7 @@ export class NotificationRenderer implements IListRenderer<INotificationViewItem
 		@IContextMenuService private readonly contextMenuService: IContextMenuService,
 		@IInstantiationService private readonly instantiationService: IInstantiationService,
 		@INotificationService private readonly notificationService: INotificationService
-	) {
-	}
+	) {}
 
 	get templateId() {
 		return NotificationRenderer.TEMPLATE_ID;
@@ -253,24 +268,35 @@ export class NotificationRenderer implements IListRenderer<INotificationViewItem
 		// Toolbar
 		const that = this;
 		const toolbarContainer = $('.notification-list-item-toolbar-container');
-		data.toolbar = new ActionBar(
-			toolbarContainer,
-			{
-				ariaLabel: localize('notificationActions', "Notification Actions"),
-				actionViewItemProvider: (action, options) => {
-					if (action instanceof ConfigureNotificationAction) {
-						return new DropdownMenuActionViewItem(action, {
+		data.toolbar = new ActionBar(toolbarContainer, {
+			ariaLabel: localize('notificationActions', 'Notification Actions'),
+			actionViewItemProvider: (action, options) => {
+				if (action instanceof ConfigureNotificationAction) {
+					return new DropdownMenuActionViewItem(
+						action,
+						{
 							getActions() {
 								const actions: IAction[] = [];
 
 								const source = { id: action.notification.sourceId, label: action.notification.source };
 								if (isNotificationSource(source)) {
 									const isSourceFiltered = that.notificationService.getFilter(source) === NotificationsFilter.ERROR;
-									actions.push(withNotificationActionTelemetry(toAction({
-										id: source.id,
-										label: isSourceFiltered ? localize('turnOnNotifications', "Turn On All Notifications from '{0}'", source.label) : localize('turnOffNotifications', "Turn Off Info and Warning Notifications from '{0}'", source.label),
-										run: () => that.notificationService.setFilter({ ...source, filter: isSourceFiltered ? NotificationsFilter.OFF : NotificationsFilter.ERROR })
-									}), NotificationActionTelemetryId.Configure));
+									actions.push(
+										withNotificationActionTelemetry(
+											toAction({
+												id: source.id,
+												label: isSourceFiltered
+													? localize('turnOnNotifications', "Turn On All Notifications from '{0}'", source.label)
+													: localize('turnOffNotifications', "Turn Off Info and Warning Notifications from '{0}'", source.label),
+												run: () =>
+													that.notificationService.setFilter({
+														...source,
+														filter: isSourceFiltered ? NotificationsFilter.OFF : NotificationsFilter.ERROR
+													})
+											}),
+											NotificationActionTelemetryId.Configure
+										)
+									);
 
 									if (action.notification.actions?.secondary?.length) {
 										actions.push(new Separator());
@@ -282,19 +308,21 @@ export class NotificationRenderer implements IListRenderer<INotificationViewItem
 								}
 
 								return actions;
-							},
-						}, this.contextMenuService, {
+							}
+						},
+						this.contextMenuService,
+						{
 							...options,
 							actionRunner: this.actionRunner,
 							classNames: action.class
-						});
-					}
+						}
+					);
+				}
 
-					return undefined;
-				},
-				actionRunner: this.actionRunner
-			}
-		);
+				return undefined;
+			},
+			actionRunner: this.actionRunner
+		});
 		data.toDispose.add(data.toolbar);
 
 		// Details Row
@@ -324,7 +352,13 @@ export class NotificationRenderer implements IListRenderer<INotificationViewItem
 		data.toDispose.add(data.progress);
 
 		// Renderer
-		data.renderer = this.instantiationService.createInstance(NotificationTemplateRenderer, data, this.actionRunner, this.actionRunner instanceof NotificationActionRunner ? this.actionRunner.telemetrySurface : undefined, this.getPosition);
+		data.renderer = this.instantiationService.createInstance(
+			NotificationTemplateRenderer,
+			data,
+			this.actionRunner,
+			this.actionRunner instanceof NotificationActionRunner ? this.actionRunner.telemetrySurface : undefined,
+			this.getPosition
+		);
 		data.toDispose.add(data.renderer);
 
 		return data;
@@ -340,7 +374,6 @@ export class NotificationRenderer implements IListRenderer<INotificationViewItem
 }
 
 export class NotificationTemplateRenderer extends Disposable {
-
 	private static closeNotificationAction: ClearNotificationAction;
 	private readonly expandNotificationAction: ExpandNotificationAction;
 	private readonly collapseNotificationAction: CollapseNotificationAction;
@@ -366,22 +399,30 @@ export class NotificationTemplateRenderer extends Disposable {
 		@IContextMenuService private readonly contextMenuService: IContextMenuService,
 		@IHoverService private readonly hoverService: IHoverService,
 		@IConfigurationService configurationService: IConfigurationService,
-		@ITelemetryService private readonly telemetryService: ITelemetryService,
+		@ITelemetryService private readonly telemetryService: ITelemetryService
 	) {
 		super();
 
 		if (!NotificationTemplateRenderer.closeNotificationAction) {
-			NotificationTemplateRenderer.closeNotificationAction = markAsSingleton(instantiationService.createInstance(ClearNotificationAction, ClearNotificationAction.ID, ClearNotificationAction.LABEL));
+			NotificationTemplateRenderer.closeNotificationAction = markAsSingleton(
+				instantiationService.createInstance(ClearNotificationAction, ClearNotificationAction.ID, ClearNotificationAction.LABEL)
+			);
 		}
-		this.expandNotificationAction = this._register(instantiationService.createInstance(ExpandNotificationAction, ExpandNotificationAction.ID, ExpandNotificationAction.LABEL));
-		this.collapseNotificationAction = this._register(instantiationService.createInstance(CollapseNotificationAction, CollapseNotificationAction.ID, CollapseNotificationAction.LABEL));
+		this.expandNotificationAction = this._register(
+			instantiationService.createInstance(ExpandNotificationAction, ExpandNotificationAction.ID, ExpandNotificationAction.LABEL)
+		);
+		this.collapseNotificationAction = this._register(
+			instantiationService.createInstance(CollapseNotificationAction, CollapseNotificationAction.ID, CollapseNotificationAction.LABEL)
+		);
 		this.updateExpandCollapseIcons(configurationService);
 
-		this._register(configurationService.onDidChangeConfiguration(e => {
-			if (e.affectsConfiguration(NotificationsSettings.NOTIFICATIONS_POSITION)) {
-				this.updateExpandCollapseIcons(configurationService);
-			}
-		}));
+		this._register(
+			configurationService.onDidChangeConfiguration(e => {
+				if (e.affectsConfiguration(NotificationsSettings.NOTIFICATIONS_POSITION)) {
+					this.updateExpandCollapseIcons(configurationService);
+				}
+			})
+		);
 	}
 
 	setInput(notification: INotificationViewItem): void {
@@ -391,23 +432,26 @@ export class NotificationTemplateRenderer extends Disposable {
 	}
 
 	private render(notification: INotificationViewItem): void {
-
 		// Container
 		this.template.container.classList.toggle('expanded', notification.expanded);
-		this.inputDisposables.add(addDisposableListener(this.template.container, EventType.MOUSE_UP, e => {
-			if (e.button === 1 /* Middle Button */) {
-				// Prevent firing the 'paste' event in the editor textarea - #109322
-				EventHelper.stop(e, true);
-			}
-		}));
-		this.inputDisposables.add(addDisposableListener(this.template.container, EventType.AUXCLICK, e => {
-			if (!notification.hasActiveProgress && e.button === 1 /* Middle Button */) {
-				EventHelper.stop(e, true);
+		this.inputDisposables.add(
+			addDisposableListener(this.template.container, EventType.MOUSE_UP, e => {
+				if (e.button === 1 /* Middle Button */) {
+					// Prevent firing the 'paste' event in the editor textarea - #109322
+					EventHelper.stop(e, true);
+				}
+			})
+		);
+		this.inputDisposables.add(
+			addDisposableListener(this.template.container, EventType.AUXCLICK, e => {
+				if (!notification.hasActiveProgress && e.button === 1 /* Middle Button */) {
+					EventHelper.stop(e, true);
 
-				logNotificationInteraction(this.telemetryService, notification, 'dismiss', this.telemetrySurface);
-				notification.close();
-			}
-		}));
+					logNotificationInteraction(this.telemetryService, notification, 'dismiss', this.telemetrySurface);
+					notification.close();
+				}
+			})
+		);
 
 		// Severity Icon
 		this.renderSeverity(notification);
@@ -433,19 +477,21 @@ export class NotificationTemplateRenderer extends Disposable {
 		// (changes to actions require an entire redraw of
 		// the notification because it has an impact on
 		// epxansion state)
-		this.inputDisposables.add(notification.onDidChangeContent(event => {
-			switch (event.kind) {
-				case NotificationViewItemContentChangeKind.SEVERITY:
-					this.renderSeverity(notification);
-					break;
-				case NotificationViewItemContentChangeKind.PROGRESS:
-					this.renderProgress(notification);
-					break;
-				case NotificationViewItemContentChangeKind.MESSAGE:
-					this.renderMessage(notification, messageCustomHover);
-					break;
-			}
-		}));
+		this.inputDisposables.add(
+			notification.onDidChangeContent(event => {
+				switch (event.kind) {
+					case NotificationViewItemContentChangeKind.SEVERITY:
+						this.renderSeverity(notification);
+						break;
+					case NotificationViewItemContentChangeKind.PROGRESS:
+						this.renderProgress(notification);
+						break;
+					case NotificationViewItemContentChangeKind.MESSAGE:
+						this.renderMessage(notification, messageCustomHover);
+						break;
+				}
+			})
+		);
 	}
 
 	private renderSeverity(notification: INotificationViewItem): void {
@@ -460,13 +506,15 @@ export class NotificationTemplateRenderer extends Disposable {
 
 	private renderMessage(notification: INotificationViewItem, customHover: IManagedHover): boolean {
 		clearNode(this.template.message);
-		this.template.message.appendChild(NotificationMessageRenderer.render(notification.message, {
-			callback: link => {
-				logNotificationInteraction(this.telemetryService, notification, 'link', this.telemetrySurface);
-				return this.openerService.open(URI.parse(link), { allowCommands: true });
-			},
-			toDispose: this.inputDisposables
-		}));
+		this.template.message.appendChild(
+			NotificationMessageRenderer.render(notification.message, {
+				callback: link => {
+					logNotificationInteraction(this.telemetryService, notification, 'link', this.telemetrySurface);
+					return this.openerService.open(URI.parse(link), { allowCommands: true });
+				},
+				toDispose: this.inputDisposables
+			})
+		);
 
 		const messageOverflows = notification.canCollapse && !notification.expanded && this.template.message.scrollWidth > this.template.message.clientWidth;
 
@@ -480,7 +528,12 @@ export class NotificationTemplateRenderer extends Disposable {
 
 		// Secondary Actions
 		if (isNonEmptyArray(notification.actions?.secondary)) {
-			const configureNotificationAction = this.instantiationService.createInstance(ConfigureNotificationAction, ConfigureNotificationAction.ID, ConfigureNotificationAction.LABEL, notification);
+			const configureNotificationAction = this.instantiationService.createInstance(
+				ConfigureNotificationAction,
+				ConfigureNotificationAction.ID,
+				ConfigureNotificationAction.LABEL,
+				notification
+			);
 			actions.push(configureNotificationAction);
 			this.inputDisposables.add(configureNotificationAction);
 		}
@@ -513,7 +566,7 @@ export class NotificationTemplateRenderer extends Disposable {
 
 	private renderSource(notification: INotificationViewItem, sourceCustomHover: IManagedHover): void {
 		if (notification.expanded && notification.source) {
-			this.template.source.textContent = localize('notificationSource', "Source: {0}", notification.source);
+			this.template.source.textContent = localize('notificationSource', 'Source: {0}', notification.source);
 			sourceCustomHover.update(notification.source);
 		} else {
 			this.template.source.textContent = '';
@@ -528,63 +581,68 @@ export class NotificationTemplateRenderer extends Disposable {
 		if (notification.expanded && isNonEmptyArray(primaryActions)) {
 			const that = this;
 
-			const actionRunner: IActionRunner = this.inputDisposables.add(new class extends ActionRunner {
-				protected override async runAction(action: IAction): Promise<void> {
+			const actionRunner: IActionRunner = this.inputDisposables.add(
+				new (class extends ActionRunner {
+					protected override async runAction(action: IAction): Promise<void> {
+						// Run action
+						that.actionRunner.run(action, notification);
 
-					// Run action
-					that.actionRunner.run(action, notification);
-
-					// Hide notification (unless explicitly prevented)
-					if (!(action instanceof ChoiceAction) || !action.keepOpen) {
-						notification.close();
+						// Hide notification (unless explicitly prevented)
+						if (!(action instanceof ChoiceAction) || !action.keepOpen) {
+							notification.close();
+						}
 					}
-				}
-			}());
+				})()
+			);
 
 			const buttonToolbar = this.inputDisposables.add(new ButtonBar(this.template.buttonsContainer));
 			for (let i = 0; i < primaryActions.length; i++) {
 				const action = primaryActions[i];
 
 				const options: IButtonOptions = {
-					title: true,  // assign titles to buttons in case they overflow
+					title: true, // assign titles to buttons in case they overflow
 					secondary: i > 0,
 					...defaultButtonStyles
 				};
 
 				const dropdownActions = action instanceof ChoiceAction ? action.menu : undefined;
-				const button = this.inputDisposables.add(dropdownActions ?
-					buttonToolbar.addButtonWithDropdown({
-						...options,
-						contextMenuProvider: this.contextMenuService,
-						actions: dropdownActions,
-						actionRunner
-					}) :
-					buttonToolbar.addButton(options)
+				const button = this.inputDisposables.add(
+					dropdownActions
+						? buttonToolbar.addButtonWithDropdown({
+								...options,
+								contextMenuProvider: this.contextMenuService,
+								actions: dropdownActions,
+								actionRunner
+							})
+						: buttonToolbar.addButton(options)
 				);
 
 				button.label = action.label;
 				button.enabled = action.enabled;
 				if (action instanceof Action) {
-					this.inputDisposables.add(action.onDidChange(change => {
-						if (typeof change.enabled === 'boolean') {
-							button.enabled = change.enabled;
-						}
-					}));
+					this.inputDisposables.add(
+						action.onDidChange(change => {
+							if (typeof change.enabled === 'boolean') {
+								button.enabled = change.enabled;
+							}
+						})
+					);
 				}
 
-				this.inputDisposables.add(button.onDidClick(e => {
-					if (e) {
-						EventHelper.stop(e, true);
-					}
+				this.inputDisposables.add(
+					button.onDidClick(e => {
+						if (e) {
+							EventHelper.stop(e, true);
+						}
 
-					actionRunner.run(action);
-				}));
+						actionRunner.run(action);
+					})
+				);
 			}
 		}
 	}
 
 	private renderProgress(notification: INotificationViewItem): void {
-
 		// Return early if the item has no progress
 		if (!notification.hasActiveProgress) {
 			this.template.progress.stop().hide();

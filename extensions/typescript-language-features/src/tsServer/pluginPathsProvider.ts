@@ -7,12 +7,8 @@ import * as vscode from 'vscode';
 import { RelativeWorkspacePathResolver } from '../utils/relativePathResolver';
 import { TypeScriptServiceConfiguration } from '../configuration/configuration';
 
-
 export class TypeScriptPluginPathsProvider {
-
-	public constructor(
-		private configuration: TypeScriptServiceConfiguration
-	) { }
+	public constructor(private configuration: TypeScriptServiceConfiguration) {}
 
 	public updateConfiguration(configuration: TypeScriptServiceConfiguration): void {
 		this.configuration = configuration;
@@ -36,7 +32,6 @@ export class TypeScriptPluginPathsProvider {
 			return [workspacePath];
 		}
 
-		return (vscode.workspace.workspaceFolders || [])
-			.map(workspaceFolder => path.join(workspaceFolder.uri.fsPath, pluginPath));
+		return (vscode.workspace.workspaceFolders || []).map(workspaceFolder => path.join(workspaceFolder.uri.fsPath, pluginPath));
 	}
 }

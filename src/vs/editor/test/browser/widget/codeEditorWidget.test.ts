@@ -29,7 +29,6 @@ import { NotificationText } from '../../../../platform/notification/common/notif
 import { TestNotificationService } from '../../../../platform/notification/test/common/testNotificationService.js';
 
 suite('CodeEditorWidget', () => {
-
 	const disposables = ensureNoDisposablesAreLeakedInTestSuite();
 
 	suite('tabFocusMode', () => {
@@ -43,15 +42,18 @@ suite('CodeEditorWidget', () => {
 		for (const tabFocusMode of [undefined, false, true]) {
 			test(`tabMovesFocus follows the effective mode with tabFocusMode=${tabFocusMode}`, () => {
 				const contextKeyService = new MockContextKeyService();
-				const editor = disposables.add(createTestCodeEditor(undefined, {
-					tabFocusMode,
-					serviceCollection: new ServiceCollection([IContextKeyService, contextKeyService]),
-				}));
+				const editor = disposables.add(
+					createTestCodeEditor(undefined, {
+						tabFocusMode,
+						serviceCollection: new ServiceCollection([IContextKeyService, contextKeyService])
+					})
+				);
 				const states: { option: boolean; contextKey: boolean | undefined }[] = [];
-				const recordState = () => states.push({
-					option: editor.getOption(EditorOption.tabFocusMode),
-					contextKey: contextKeyService.getContextKeyValue(EditorContextKeys.tabMovesFocus.key),
-				});
+				const recordState = () =>
+					states.push({
+						option: editor.getOption(EditorOption.tabFocusMode),
+						contextKey: contextKeyService.getContextKeyValue(EditorContextKeys.tabMovesFocus.key)
+					});
 
 				recordState();
 				TabFocus.setTabFocusMode(false);
@@ -75,7 +77,7 @@ suite('CodeEditorWidget', () => {
 					{ option: initialValue, contextKey: initialValue },
 					{ option: true, contextKey: true },
 					{ option: true, contextKey: true },
-					{ option: false, contextKey: false },
+					{ option: false, contextKey: false }
 				]);
 			});
 		}
@@ -115,32 +117,39 @@ suite('CodeEditorWidget', () => {
 
 	test('preserves the documentation link when the cursor limit is reached', () => {
 		const prompts: Parameters<INotificationService['prompt']>[] = [];
-		const notificationService = new class extends TestNotificationService {
+		const notificationService = new (class extends TestNotificationService {
 			override prompt(...args: Parameters<INotificationService['prompt']>) {
 				prompts.push(args);
 				return super.prompt(...args);
 			}
-		};
-		withTestCodeEditor('first\nsecond', {
-			multiCursorLimit: 1,
-			serviceCollection: new ServiceCollection([INotificationService, notificationService]),
-		}, editor => {
-			editor.setSelections([new Selection(1, 2, 1, 2), new Selection(2, 2, 2, 2)]);
-			assert.strictEqual(prompts.length, 1);
-			const [severity, message, choices] = prompts[0];
-			assert.ok(message instanceof NotificationText);
-			assert.deepStrictEqual({
-				severity,
-				text: message.toString(),
-				links: message.nodes.filter(node => typeof node !== 'string'),
-				actions: choices.map(choice => choice.label),
-			}, {
-				severity: Severity.Warning,
-				text: 'The number of cursors has been limited to 1. Consider using find and replace for larger changes or increase the editor multi cursor limit setting.',
-				links: [{ label: 'find and replace', href: 'https://code.visualstudio.com/docs/editor/codebasics#_find-and-replace' }],
-				actions: ['Find and Replace', 'Increase Multi Cursor Limit'],
-			});
-		});
+		})();
+		withTestCodeEditor(
+			'first\nsecond',
+			{
+				multiCursorLimit: 1,
+				serviceCollection: new ServiceCollection([INotificationService, notificationService])
+			},
+			editor => {
+				editor.setSelections([new Selection(1, 2, 1, 2), new Selection(2, 2, 2, 2)]);
+				assert.strictEqual(prompts.length, 1);
+				const [severity, message, choices] = prompts[0];
+				assert.ok(message instanceof NotificationText);
+				assert.deepStrictEqual(
+					{
+						severity,
+						text: message.toString(),
+						links: message.nodes.filter(node => typeof node !== 'string'),
+						actions: choices.map(choice => choice.label)
+					},
+					{
+						severity: Severity.Warning,
+						text: 'The number of cursors has been limited to 1. Consider using find and replace for larger changes or increase the editor multi cursor limit setting.',
+						links: [{ label: 'find and replace', href: 'https://code.visualstudio.com/docs/editor/codebasics#_find-and-replace' }],
+						actions: ['Find and Replace', 'Increase Multi Cursor Limit']
+					}
+				);
+			}
+		);
 	});
 
 	test('onDidChangeModelDecorations', () => {
@@ -148,9 +157,11 @@ suite('CodeEditorWidget', () => {
 			const disposables = new DisposableStore();
 
 			let invoked = false;
-			disposables.add(editor.onDidChangeModelDecorations((e) => {
-				invoked = true;
-			}));
+			disposables.add(
+				editor.onDidChangeModelDecorations(e => {
+					invoked = true;
+				})
+			);
 
 			viewModel.model.deltaDecorations([], [{ range: new Range(1, 1, 1, 1), options: { description: 'test' } }]);
 
@@ -167,9 +178,11 @@ suite('CodeEditorWidget', () => {
 			disposables.add(languageService.registerLanguage({ id: 'testMode' }));
 
 			let invoked = false;
-			disposables.add(editor.onDidChangeModelLanguage((e) => {
-				invoked = true;
-			}));
+			disposables.add(
+				editor.onDidChangeModelLanguage(e => {
+					invoked = true;
+				})
+			);
 
 			viewModel.model.setLanguage('testMode');
 
@@ -188,13 +201,17 @@ suite('CodeEditorWidget', () => {
 			viewModel.model.setLanguage('testMode');
 
 			let invoked = false;
-			disposables.add(editor.onDidChangeModelLanguageConfiguration((e) => {
-				invoked = true;
-			}));
+			disposables.add(
+				editor.onDidChangeModelLanguageConfiguration(e => {
+					invoked = true;
+				})
+			);
 
-			disposables.add(languageConfigurationService.register('testMode', {
-				brackets: [['(', ')']]
-			}));
+			disposables.add(
+				languageConfigurationService.register('testMode', {
+					brackets: [['(', ')']]
+				})
+			);
 
 			assert.deepStrictEqual(invoked, true);
 
@@ -207,9 +224,11 @@ suite('CodeEditorWidget', () => {
 			const disposables = new DisposableStore();
 
 			let invoked = false;
-			disposables.add(editor.onDidChangeModelContent((e) => {
-				invoked = true;
-			}));
+			disposables.add(
+				editor.onDidChangeModelContent(e => {
+					invoked = true;
+				})
+			);
 
 			viewModel.type('hello', 'test');
 
@@ -224,9 +243,11 @@ suite('CodeEditorWidget', () => {
 			const disposables = new DisposableStore();
 
 			let invoked = false;
-			disposables.add(editor.onDidChangeModelOptions((e) => {
-				invoked = true;
-			}));
+			disposables.add(
+				editor.onDidChangeModelOptions(e => {
+					invoked = true;
+				})
+			);
 
 			viewModel.model.updateOptions({
 				tabSize: 3
@@ -243,9 +264,11 @@ suite('CodeEditorWidget', () => {
 			const disposables = new DisposableStore();
 
 			let observedSelection: Selection | null = null;
-			disposables.add(editor.onDidChangeModelContent((e) => {
-				observedSelection = editor.getSelection();
-			}));
+			disposables.add(
+				editor.onDidChangeModelContent(e => {
+					observedSelection = editor.getSelection();
+				})
+			);
 
 			viewModel.type('hello', 'test');
 
@@ -260,12 +283,16 @@ suite('CodeEditorWidget', () => {
 			const disposables = new DisposableStore();
 
 			const calls: string[] = [];
-			disposables.add(editor.onDidChangeModelContent((e) => {
-				calls.push(`contentchange(${e.changes.reduce<any[]>((aggr, c) => [...aggr, c.text, c.rangeOffset, c.rangeLength], []).join(', ')})`);
-			}));
-			disposables.add(editor.onDidChangeCursorSelection((e) => {
-				calls.push(`cursorchange(${e.selection.positionLineNumber}, ${e.selection.positionColumn})`);
-			}));
+			disposables.add(
+				editor.onDidChangeModelContent(e => {
+					calls.push(`contentchange(${e.changes.reduce<any[]>((aggr, c) => [...aggr, c.text, c.rangeOffset, c.rangeLength], []).join(', ')})`);
+				})
+			);
+			disposables.add(
+				editor.onDidChangeCursorSelection(e => {
+					calls.push(`cursorchange(${e.selection.positionLineNumber}, ${e.selection.positionColumn})`);
+				})
+			);
 
 			viewModel.type('a', 'test');
 			viewModel.model.undo();
@@ -289,27 +316,39 @@ suite('CodeEditorWidget', () => {
 			const disposables = new DisposableStore();
 
 			const calls: string[] = [];
-			disposables.add(editor.onDidChangeModelContent((e) => {
-				calls.push(`listener1 - contentchange(${e.changes.reduce<any[]>((aggr, c) => [...aggr, c.text, c.rangeOffset, c.rangeLength], []).join(', ')})`);
-			}));
-			disposables.add(editor.onDidChangeCursorSelection((e) => {
-				calls.push(`listener1 - cursorchange(${e.selection.positionLineNumber}, ${e.selection.positionColumn})`);
-			}));
-			disposables.add(editor.onDidChangeModelContent((e) => {
-				calls.push(`listener2 - contentchange(${e.changes.reduce<any[]>((aggr, c) => [...aggr, c.text, c.rangeOffset, c.rangeLength], []).join(', ')})`);
-			}));
-			disposables.add(editor.onDidChangeCursorSelection((e) => {
-				calls.push(`listener2 - cursorchange(${e.selection.positionLineNumber}, ${e.selection.positionColumn})`);
-			}));
+			disposables.add(
+				editor.onDidChangeModelContent(e => {
+					calls.push(
+						`listener1 - contentchange(${e.changes.reduce<any[]>((aggr, c) => [...aggr, c.text, c.rangeOffset, c.rangeLength], []).join(', ')})`
+					);
+				})
+			);
+			disposables.add(
+				editor.onDidChangeCursorSelection(e => {
+					calls.push(`listener1 - cursorchange(${e.selection.positionLineNumber}, ${e.selection.positionColumn})`);
+				})
+			);
+			disposables.add(
+				editor.onDidChangeModelContent(e => {
+					calls.push(
+						`listener2 - contentchange(${e.changes.reduce<any[]>((aggr, c) => [...aggr, c.text, c.rangeOffset, c.rangeLength], []).join(', ')})`
+					);
+				})
+			);
+			disposables.add(
+				editor.onDidChangeCursorSelection(e => {
+					calls.push(`listener2 - cursorchange(${e.selection.positionLineNumber}, ${e.selection.positionColumn})`);
+				})
+			);
 
 			viewModel.type('a', 'test');
 
-			assert.deepStrictEqual(calls, ([
+			assert.deepStrictEqual(calls, [
 				'listener1 - contentchange(a, 0, 0)',
 				'listener2 - contentchange(a, 0, 0)',
 				'listener1 - cursorchange(1, 2)',
-				'listener2 - cursorchange(1, 2)',
-			]));
+				'listener2 - cursorchange(1, 2)'
+			]);
 
 			disposables.dispose();
 		});
@@ -320,30 +359,42 @@ suite('CodeEditorWidget', () => {
 			const disposables = new DisposableStore();
 
 			const calls: string[] = [];
-			disposables.add(editor.onDidChangeModelContent((e) => {
-				calls.push(`listener1 - contentchange(${e.changes.reduce<any[]>((aggr, c) => [...aggr, c.text, c.rangeOffset, c.rangeLength], []).join(', ')})`);
-				editor.changeDecorations((changeAccessor) => {
-					changeAccessor.deltaDecorations([], [{ range: new Range(1, 1, 1, 1), options: { description: 'test' } }]);
-				});
-			}));
-			disposables.add(editor.onDidChangeCursorSelection((e) => {
-				calls.push(`listener1 - cursorchange(${e.selection.positionLineNumber}, ${e.selection.positionColumn})`);
-			}));
-			disposables.add(editor.onDidChangeModelContent((e) => {
-				calls.push(`listener2 - contentchange(${e.changes.reduce<any[]>((aggr, c) => [...aggr, c.text, c.rangeOffset, c.rangeLength], []).join(', ')})`);
-			}));
-			disposables.add(editor.onDidChangeCursorSelection((e) => {
-				calls.push(`listener2 - cursorchange(${e.selection.positionLineNumber}, ${e.selection.positionColumn})`);
-			}));
+			disposables.add(
+				editor.onDidChangeModelContent(e => {
+					calls.push(
+						`listener1 - contentchange(${e.changes.reduce<any[]>((aggr, c) => [...aggr, c.text, c.rangeOffset, c.rangeLength], []).join(', ')})`
+					);
+					editor.changeDecorations(changeAccessor => {
+						changeAccessor.deltaDecorations([], [{ range: new Range(1, 1, 1, 1), options: { description: 'test' } }]);
+					});
+				})
+			);
+			disposables.add(
+				editor.onDidChangeCursorSelection(e => {
+					calls.push(`listener1 - cursorchange(${e.selection.positionLineNumber}, ${e.selection.positionColumn})`);
+				})
+			);
+			disposables.add(
+				editor.onDidChangeModelContent(e => {
+					calls.push(
+						`listener2 - contentchange(${e.changes.reduce<any[]>((aggr, c) => [...aggr, c.text, c.rangeOffset, c.rangeLength], []).join(', ')})`
+					);
+				})
+			);
+			disposables.add(
+				editor.onDidChangeCursorSelection(e => {
+					calls.push(`listener2 - cursorchange(${e.selection.positionLineNumber}, ${e.selection.positionColumn})`);
+				})
+			);
 
 			viewModel.type('a', 'test');
 
-			assert.deepStrictEqual(calls, ([
+			assert.deepStrictEqual(calls, [
 				'listener1 - contentchange(a, 0, 0)',
 				'listener2 - contentchange(a, 0, 0)',
 				'listener1 - cursorchange(1, 2)',
-				'listener2 - cursorchange(1, 2)',
-			]));
+				'listener2 - cursorchange(1, 2)'
+			]);
 
 			disposables.dispose();
 		});
@@ -386,9 +437,18 @@ suite('CodeEditorWidget', () => {
 		const glyphMarginWidgetNode = document.createElement('div');
 		const widgetNodes = [contentWidgetNode, overflowingContentWidgetNode, overlayWidgetNode, glyphMarginWidgetNode];
 		editor.addContentWidget({ getId: () => 'test.content', getDomNode: () => contentWidgetNode, getPosition: () => null });
-		editor.addContentWidget({ getId: () => 'test.overflowingContent', allowEditorOverflow: true, getDomNode: () => overflowingContentWidgetNode, getPosition: () => null });
+		editor.addContentWidget({
+			getId: () => 'test.overflowingContent',
+			allowEditorOverflow: true,
+			getDomNode: () => overflowingContentWidgetNode,
+			getPosition: () => null
+		});
 		editor.addOverlayWidget({ getId: () => 'test.overlay', getDomNode: () => overlayWidgetNode, getPosition: () => null });
-		editor.addGlyphMarginWidget({ getId: () => 'test.glyph', getDomNode: () => glyphMarginWidgetNode, getPosition: () => ({ lane: GlyphMarginLane.Center, zIndex: 0, range: new Range(1, 1, 1, 1) }) });
+		editor.addGlyphMarginWidget({
+			getId: () => 'test.glyph',
+			getDomNode: () => glyphMarginWidgetNode,
+			getPosition: () => ({ lane: GlyphMarginLane.Center, zIndex: 0, range: new Range(1, 1, 1, 1) })
+		});
 		const connectedBeforeDetach = widgetNodes.map(node => node.isConnected);
 
 		editor.setModel(null);
@@ -397,11 +457,14 @@ suite('CodeEditorWidget', () => {
 		editor.setModel(model);
 		const connectedAfterReattach = widgetNodes.map(node => node.isConnected);
 
-		assert.deepStrictEqual({ connectedBeforeDetach, parentsAfterDetach, connectedAfterReattach }, {
-			connectedBeforeDetach: [true, true, true, true],
-			parentsAfterDetach: [null, null, null, null],
-			connectedAfterReattach: [true, true, true, true],
-		});
+		assert.deepStrictEqual(
+			{ connectedBeforeDetach, parentsAfterDetach, connectedAfterReattach },
+			{
+				connectedBeforeDetach: [true, true, true, true],
+				parentsAfterDetach: [null, null, null, null],
+				connectedAfterReattach: [true, true, true, true]
+			}
+		);
 
 		disposables.dispose();
 	});
@@ -415,7 +478,14 @@ suite('CodeEditorWidget', () => {
 		disposables.add(toDisposable(() => container.remove()));
 
 		const instantiationService = createCodeEditorServices(disposables);
-		const editor = disposables.add(instantiationService.createInstance(CodeEditorWidget, container, { lineHeight: 20, padding: { top: 12, bottom: 12 }, minimap: { enabled: false } }, { contributions: [] }));
+		const editor = disposables.add(
+			instantiationService.createInstance(
+				CodeEditorWidget,
+				container,
+				{ lineHeight: 20, padding: { top: 12, bottom: 12 }, minimap: { enabled: false } },
+				{ contributions: [] }
+			)
+		);
 		editor.setModel(disposables.add(createTextModel('')));
 		editor.layout({ width: 400, height: 64 });
 		editor.render(true);
@@ -429,7 +499,14 @@ suite('CodeEditorWidget', () => {
 		// pixel into the line, where hit testing an empty line finds no text.
 		const viewLines = container.querySelector<HTMLElement>('.view-lines')!;
 		const editorRect = container.querySelector('.monaco-editor')!.getBoundingClientRect();
-		const init: MouseEventInit = { bubbles: true, cancelable: true, button: 0, detail: 1, clientX: Math.round(editorRect.left + 200), clientY: Math.floor(editorRect.top + 32) };
+		const init: MouseEventInit = {
+			bubbles: true,
+			cancelable: true,
+			button: 0,
+			detail: 1,
+			clientX: Math.round(editorRect.left + 200),
+			clientY: Math.floor(editorRect.top + 32)
+		};
 		viewLines.dispatchEvent(new MouseEvent('mousedown', { ...init, buttons: 1 }));
 		viewLines.dispatchEvent(new PointerEvent('pointerup', init));
 		viewLines.dispatchEvent(new MouseEvent('mouseup', init));
@@ -447,7 +524,9 @@ suite('CodeEditorWidget', () => {
 
 		const windowWidth = mainWindow.innerWidth;
 		const instantiationService = createCodeEditorServices(disposables);
-		const editor = disposables.add(instantiationService.createInstance(CodeEditorWidget, container, { fixedOverflowWidgets: true, minimap: { enabled: false } }, { contributions: [] }));
+		const editor = disposables.add(
+			instantiationService.createInstance(CodeEditorWidget, container, { fixedOverflowWidgets: true, minimap: { enabled: false } }, { contributions: [] })
+		);
 		editor.setModel(disposables.add(createTextModel('line1\nline2\nline3')));
 		editor.layout({ width: windowWidth, height: 200 });
 
@@ -465,5 +544,4 @@ suite('CodeEditorWidget', () => {
 		const rect = widgetNode.getBoundingClientRect();
 		assert.deepStrictEqual({ left: rect.left, right: rect.right }, { left: 15, right: windowWidth - 15 });
 	});
-
 });

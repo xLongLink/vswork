@@ -19,7 +19,9 @@ suite('AgentSessionsCache', () => {
 		return { cache: new AgentSessionsCache(storageService), storageService };
 	}
 
-	function createSession(changes: Parameters<AgentSessionsCache['saveCachedSessions']>[0][number]['changes']): Parameters<AgentSessionsCache['saveCachedSessions']>[0][number] {
+	function createSession(
+		changes: Parameters<AgentSessionsCache['saveCachedSessions']>[0][number]['changes']
+	): Parameters<AgentSessionsCache['saveCachedSessions']>[0][number] {
 		return {
 			providerType: 'test',
 			providerLabel: 'Test',
@@ -30,16 +32,18 @@ suite('AgentSessionsCache', () => {
 			timing: { created: 1, lastRequestStarted: undefined, lastRequestEnded: undefined },
 			changes,
 			archived: false,
-			providerIsRead: true,
+			providerIsRead: true
 		};
 	}
 
 	test('persists file change arrays as summaries', () => {
 		const { cache, storageService } = createCache();
-		cache.saveCachedSessions([createSession([
-			{ modifiedUri: URI.file('/first'), insertions: 3, deletions: 1 },
-			{ modifiedUri: URI.file('/second'), originalUri: URI.file('/old-second'), insertions: 5, deletions: 2 },
-		])]);
+		cache.saveCachedSessions([
+			createSession([
+				{ modifiedUri: URI.file('/first'), insertions: 3, deletions: 1 },
+				{ modifiedUri: URI.file('/second'), originalUri: URI.file('/old-second'), insertions: 5, deletions: 2 }
+			])
+		]);
 
 		const serialized = JSON.parse(storageService.get(storageKey, StorageScope.WORKSPACE) ?? '[]');
 		assert.deepStrictEqual(serialized[0].changes, { files: 2, insertions: 8, deletions: 3 });
@@ -69,61 +73,78 @@ suite('AgentSessionsCache', () => {
 			resource: URI.parse('test:/session#peer'),
 			label: 'Peer chat',
 			statusKnown: false,
-			parentSession: { resource: session.resource, label: session.label },
+			parentSession: { resource: session.resource, label: session.label }
 		};
 		cache.saveCachedSessions([{ ...session, children: [child] }]);
 
 		const [loaded] = cache.loadCachedSessions();
-		assert.deepStrictEqual({
-			children: loaded.children?.map(item => ({
-				resource: item.resource.toString(),
-				label: item.label,
-				parentResource: item.parentSession?.resource.toString(),
-				parentLabel: item.parentSession?.label,
-				statusKnown: item.statusKnown,
-			})),
-		}, {
-			children: [{
-				resource: 'test:/session#peer',
-				label: 'Peer chat',
-				parentResource: 'test:/session',
-				parentLabel: 'Session',
-				statusKnown: false,
-			}],
-		});
+		assert.deepStrictEqual(
+			{
+				children: loaded.children?.map(item => ({
+					resource: item.resource.toString(),
+					label: item.label,
+					parentResource: item.parentSession?.resource.toString(),
+					parentLabel: item.parentSession?.label,
+					statusKnown: item.statusKnown
+				}))
+			},
+			{
+				children: [
+					{
+						resource: 'test:/session#peer',
+						label: 'Peer chat',
+						parentResource: 'test:/session',
+						parentLabel: 'Session',
+						statusKnown: false
+					}
+				]
+			}
+		);
 	});
 
 	test('loads legacy arrays as summaries and revives session resources', () => {
 		const { cache, storageService } = createCache();
-		storageService.store(storageKey, JSON.stringify([{
-			providerType: 'test',
-			providerLabel: 'Test',
-			resource: { scheme: 'test', path: '/session' },
-			legacyResource: 'test:/legacy',
-			status: AgentSessionStatus.Completed,
-			label: 'Session',
-			icon: Codicon.chatSparkle.id,
-			timing: { created: 1 },
-			changes: [{
-				modifiedUri: { scheme: 'file', path: '/first' },
-				originalUri: { scheme: 'file', path: '/old-first' },
-				insertions: 3,
-				deletions: 1,
-			}],
-			archived: false,
-			isRead: true,
-		}]), StorageScope.WORKSPACE, StorageTarget.MACHINE);
+		storageService.store(
+			storageKey,
+			JSON.stringify([
+				{
+					providerType: 'test',
+					providerLabel: 'Test',
+					resource: { scheme: 'test', path: '/session' },
+					legacyResource: 'test:/legacy',
+					status: AgentSessionStatus.Completed,
+					label: 'Session',
+					icon: Codicon.chatSparkle.id,
+					timing: { created: 1 },
+					changes: [
+						{
+							modifiedUri: { scheme: 'file', path: '/first' },
+							originalUri: { scheme: 'file', path: '/old-first' },
+							insertions: 3,
+							deletions: 1
+						}
+					],
+					archived: false,
+					isRead: true
+				}
+			]),
+			StorageScope.WORKSPACE,
+			StorageTarget.MACHINE
+		);
 
 		const [loaded] = cache.loadCachedSessions();
-		assert.deepStrictEqual({
-			resource: loaded.resource,
-			legacyResource: loaded.legacyResource,
-			changes: loaded.changes,
-		}, {
-			resource: URI.parse('test:/session'),
-			legacyResource: URI.parse('test:/legacy'),
-			changes: { files: 1, insertions: 3, deletions: 1 },
-		});
+		assert.deepStrictEqual(
+			{
+				resource: loaded.resource,
+				legacyResource: loaded.legacyResource,
+				changes: loaded.changes
+			},
+			{
+				resource: URI.parse('test:/session'),
+				legacyResource: URI.parse('test:/legacy'),
+				changes: { files: 1, insertions: 3, deletions: 1 }
+			}
+		);
 
 		cache.saveCachedSessions([loaded]);
 		const serialized = JSON.parse(storageService.get(storageKey, StorageScope.WORKSPACE) ?? '[]');

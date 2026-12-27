@@ -34,19 +34,25 @@ export interface RequestRecord {
 }
 
 class Disposable {
-	constructor(private readonly callback: () => void = () => { }) { }
-	dispose() { this.callback(); }
+	constructor(private readonly callback: () => void = () => {}) {}
+	dispose() {
+		this.callback();
+	}
 	static from(...disposables: Disposable[]) {
 		return new Disposable(() => disposables.forEach(disposable => disposable.dispose()));
 	}
 }
 
 class MessageType {
-	constructor(readonly method: string) { }
+	constructor(readonly method: string) {}
 }
 
 class ResponseError extends Error {
-	constructor(readonly code: number, message: string, readonly data?: object) {
+	constructor(
+		readonly code: number,
+		message: string,
+		readonly data?: object
+	) {
 		super(message);
 	}
 }
@@ -101,18 +107,18 @@ export async function createSchemaClient(transport: 'browser' | 'node', options:
 	const state = new Map<string, object>();
 	const subscriptions: Disposable[] = [];
 	const disposable = () => new Disposable();
-	const statusItem = () => ({ dispose() { }, update() { } });
-	const log = { info() { }, trace() { }, error() { }, dispose() { } };
+	const statusItem = () => ({ dispose() {}, update() {} });
+	const log = { info() {}, trace() {}, error() {}, dispose() {} };
 	const schema = '{"type":"object"}';
 
 	class LanguageClient {
-		registerProposedFeatures() { }
+		registerProposedFeatures() {}
 		onRequest(type: MessageType, handler: (url: string) => Promise<string>) {
 			handlers.set(type.method, handler);
 			return disposable();
 		}
-		async start() { }
-		async stop() { }
+		async start() {}
+		async stop() {}
 		async sendNotification(type: MessageType, value: string | string[]) {
 			if (type.method === 'json/schemaContent') {
 				schemaNotifications.push(typeof value === 'string' ? [value] : [...value]);
@@ -125,7 +131,7 @@ export async function createSchemaClient(transport: 'browser' | 'node', options:
 		RequestType: MessageType,
 		NotificationType: MessageType,
 		ResponseError,
-		TransportKind: { ipc: 1 },
+		TransportKind: { ipc: 1 }
 	};
 	const extensionSchemas = (options.extensionSchemas ?? []).map(url => ({ fileMatch: '*.json', url }));
 	const extension = { packageJSON: { contributes: { jsonValidation: extensionSchemas } } };
@@ -133,7 +139,7 @@ export async function createSchemaClient(transport: 'browser' | 'node', options:
 		vscode: {
 			Uri,
 			Disposable,
-			RelativePattern: class { },
+			RelativePattern: class {},
 			StatusBarAlignment: { Right: 2 },
 			CodeActionKind: { QuickFix: 'quickfix' },
 			LogLevel: { Trace: 1 },
@@ -153,15 +159,21 @@ export async function createSchemaClient(transport: 'browser' | 'node', options:
 				getConfiguration: (section?: string) => ({
 					get: (key: string) => {
 						switch (key) {
-							case 'json.schemaDownload.enable': return options.downloadEnabled ?? true;
-							case 'json.schemaDownload.trustedDomains': return options.trustedDomains;
-							default: return undefined;
+							case 'json.schemaDownload.enable':
+								return options.downloadEnabled ?? true;
+							case 'json.schemaDownload.trustedDomains':
+								return options.trustedDomains;
+							default:
+								return undefined;
 						}
 					},
-					inspect: (key: string) => section === 'json' && key === 'schemas' ? { globalValue: options.schemas } : undefined
+					inspect: (key: string) => (section === 'json' && key === 'schemas' ? { globalValue: options.schemas } : undefined)
 				}),
 				createFileSystemWatcher: () => ({
-					dispose() { }, onDidCreate: disposable, onDidChange: disposable, onDidDelete: disposable
+					dispose() {},
+					onDidCreate: disposable,
+					onDidChange: disposable,
+					onDidDelete: disposable
 				}),
 				onDidChangeTextDocument: disposable,
 				onDidCloseTextDocument: disposable,
@@ -183,20 +195,23 @@ export async function createSchemaClient(transport: 'browser' | 'node', options:
 		'vscode-languageclient/node': protocol,
 		'vscode-languageclient/browser': protocol,
 		'./languageParticipants': {
-			getLanguageParticipants: () => ({ documentSelector: ['json'], onDidChange: disposable, dispose() { } })
+			getLanguageParticipants: () => ({ documentSelector: ['json'], onDidChange: disposable, dispose() {} })
 		},
 		'./languageStatus': {
 			createLimitStatusItem: statusItem,
 			createSchemaLoadStatusItem: statusItem,
 			createLanguageStatusItem: statusItem
 		},
-		'@vscode/extension-telemetry': class { dispose() { } },
+		'@vscode/extension-telemetry': class {
+			dispose() {}
+		},
 		fs: {
 			promises: {
 				...fs,
-				readFile: async (filename: string) => path.basename(filename) === 'package.json'
-					? Buffer.from(JSON.stringify({ main: './client/out/node/jsonClientMain', aiKey: '' }))
-					: fs.readFile(filename),
+				readFile: async (filename: string) =>
+					path.basename(filename) === 'package.json'
+						? Buffer.from(JSON.stringify({ main: './client/out/node/jsonClientMain', aiKey: '' }))
+						: fs.readFile(filename)
 			}
 		},
 		path,
@@ -212,9 +227,13 @@ export async function createSchemaClient(transport: 'browser' | 'node', options:
 	};
 	const globals = {
 		process: { env: {} },
-		setTimeout: () => { throw new Error('Unexpected timer'); },
-		clearTimeout: () => { },
-		Worker: class { postMessage() { } },
+		setTimeout: () => {
+			throw new Error('Unexpected timer');
+		},
+		clearTimeout: () => {},
+		Worker: class {
+			postMessage() {}
+		},
 		fetch: async (url: string) => {
 			const destination = new URL(url);
 			requests.push({ url, host: destination.host, path: destination.pathname });
@@ -237,12 +256,12 @@ export async function createSchemaClient(transport: 'browser' | 'node', options:
 		globalStorageUri: cacheDirectory ? Uri.file(cacheDirectory) : Uri.parse('vscode-test://storage/json'),
 		globalState: {
 			keys: () => [...state.keys()],
-			get: <T>(key: string, fallback?: T): T | undefined => state.has(key) ? state.get(key) as T : fallback,
+			get: <T>(key: string, fallback?: T): T | undefined => (state.has(key) ? (state.get(key) as T) : fallback),
 			update: async (key: string, value: object) => {
 				state.set(key, value);
 				await options.onCacheUpdate?.();
 			},
-			setKeysForSync: () => { }
+			setKeysForSync: () => {}
 		},
 		asAbsolutePath: (value: string) => path.resolve(__dirname, value)
 	};

@@ -25,8 +25,11 @@ export function readAgentManagedModelDefaults(model: IAgentModelInfo | SessionMo
 		return undefined;
 	}
 	const fields: { model?: unknown; keys?: unknown } = value;
-	if (typeof fields.model !== 'boolean' || !Array.isArray(fields.keys)
-		|| !fields.keys.every((key): key is string => typeof key === 'string' && Object.hasOwn(model.configSchema?.properties ?? {}, key))) {
+	if (
+		typeof fields.model !== 'boolean' ||
+		!Array.isArray(fields.keys) ||
+		!fields.keys.every((key): key is string => typeof key === 'string' && Object.hasOwn(model.configSchema?.properties ?? {}, key))
+	) {
 		return undefined;
 	}
 	return { model: fields.model, keys: [...new Set(fields.keys)] };

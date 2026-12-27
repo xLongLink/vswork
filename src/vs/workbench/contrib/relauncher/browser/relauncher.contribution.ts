@@ -13,7 +13,14 @@ import { ConfigurationTarget, IConfigurationChangeEvent, IConfigurationService }
 import { IDialogService } from '../../../../platform/dialogs/common/dialogs.js';
 import { IProductService } from '../../../../platform/product/common/productService.js';
 import { IUserDataSyncEnablementService, IUserDataSyncService, SyncStatus } from '../../../../platform/userDataSync/common/userDataSync.js';
-import { IWindowsConfiguration, IWindowSettings, MenuSettings, MenuStyleConfiguration, TitleBarSetting, TitlebarStyle } from '../../../../platform/window/common/window.js';
+import {
+	IWindowsConfiguration,
+	IWindowSettings,
+	MenuSettings,
+	MenuStyleConfiguration,
+	TitleBarSetting,
+	TitlebarStyle
+} from '../../../../platform/window/common/window.js';
 import { IWorkspaceContextService, WorkbenchMode, WorkbenchState } from '../../../../platform/workspace/common/workspace.js';
 import { IWorkbenchContribution, registerWorkbenchContribution2, WorkbenchPhase } from '../../../common/contributions.js';
 import { IWorkbenchEnvironmentService } from '../../../services/environment/common/environmentService.js';
@@ -36,7 +43,6 @@ interface IConfiguration extends IWindowsConfiguration {
 }
 
 export class SettingsChangeRelauncher extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.settingsChangeRelauncher';
 
 	private static SETTINGS = [
@@ -53,7 +59,7 @@ export class SettingsChangeRelauncher extends Disposable implements IWorkbenchCo
 		'security.restrictUNCAccess',
 		'accessibility.verbosity.debug',
 		'telemetry.feedback.enabled',
-		'chat.extensionUnification.enabled',
+		'chat.extensionUnification.enabled'
 	];
 
 	private readonly titleBarStyle = new ChangeObserver<TitlebarStyle>('string');
@@ -113,9 +119,11 @@ export class SettingsChangeRelauncher extends Disposable implements IWorkbenchCo
 
 		const config = this.configurationService.getValue<IConfiguration>();
 		if (isNative) {
-
 			// Titlebar style
-			processChanged((config.window.titleBarStyle === TitlebarStyle.NATIVE || config.window.titleBarStyle === TitlebarStyle.CUSTOM) && this.titleBarStyle.handleChange(config.window?.titleBarStyle));
+			processChanged(
+				(config.window.titleBarStyle === TitlebarStyle.NATIVE || config.window.titleBarStyle === TitlebarStyle.CUSTOM) &&
+					this.titleBarStyle.handleChange(config.window?.titleBarStyle)
+			);
 
 			// Windows/Linux: Menu style
 			processChanged(!isMacintosh && this.menuStyle.handleChange(config.window?.menuStyle));
@@ -160,19 +168,21 @@ export class SettingsChangeRelauncher extends Disposable implements IWorkbenchCo
 		processChanged(this.telemetryFeedbackEnabled.handleChange(config.telemetry?.feedback?.enabled));
 
 		// Extension Unification (only when turning on)
-		processChanged(this.extensionUnificationEnabled.handleChange(config.chat?.extensionUnification?.enabled) && config.chat?.extensionUnification?.enabled === true);
+		processChanged(
+			this.extensionUnificationEnabled.handleChange(config.chat?.extensionUnification?.enabled) && config.chat?.extensionUnification?.enabled === true
+		);
 
 		if (askToRelaunch && changed && this.hostService.hasFocus) {
 			this.doConfirm(
-				isNative ?
-					localize('relaunchSettingMessage', "A setting has changed that requires a restart to take effect.") :
-					localize('relaunchSettingMessageWeb', "A setting has changed that requires a reload to take effect."),
-				isNative ?
-					localize('relaunchSettingDetail', "Press the restart button to restart {0} and enable the setting.", this.productService.nameLong) :
-					localize('relaunchSettingDetailWeb', "Press the reload button to reload {0} and enable the setting.", this.productService.nameLong),
-				isNative ?
-					localize({ key: 'restart', comment: ['&& denotes a mnemonic'] }, "&&Restart") :
-					localize({ key: 'restartWeb', comment: ['&& denotes a mnemonic'] }, "&&Reload"),
+				isNative
+					? localize('relaunchSettingMessage', 'A setting has changed that requires a restart to take effect.')
+					: localize('relaunchSettingMessageWeb', 'A setting has changed that requires a reload to take effect.'),
+				isNative
+					? localize('relaunchSettingDetail', 'Press the restart button to restart {0} and enable the setting.', this.productService.nameLong)
+					: localize('relaunchSettingDetailWeb', 'Press the reload button to reload {0} and enable the setting.', this.productService.nameLong),
+				isNative
+					? localize({ key: 'restart', comment: ['&& denotes a mnemonic'] }, '&&Restart')
+					: localize({ key: 'restartWeb', comment: ['&& denotes a mnemonic'] }, '&&Reload'),
 				() => this.hostService.restart()
 			);
 		}
@@ -192,12 +202,11 @@ interface TypeNameToType {
 }
 
 class ChangeObserver<T> {
-
 	static create<TTypeName extends 'boolean' | 'string'>(typeName: TTypeName): ChangeObserver<TypeNameToType[TTypeName]> {
 		return new ChangeObserver(typeName);
 	}
 
-	constructor(private readonly typeName: string) { }
+	constructor(private readonly typeName: string) {}
 
 	private lastValue: T | undefined = undefined;
 
@@ -215,7 +224,6 @@ class ChangeObserver<T> {
 }
 
 export class WorkspaceChangeExtHostRelauncher extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.workspaceChangeExtHostRelauncher';
 
 	private firstFolderResource?: URI;
@@ -227,50 +235,51 @@ export class WorkspaceChangeExtHostRelauncher extends Disposable implements IWor
 		@IWorkspaceContextService private readonly contextService: IWorkspaceContextService,
 		@IExtensionService extensionService: IExtensionService,
 		@IHostService hostService: IHostService,
-		@IWorkbenchEnvironmentService environmentService: IWorkbenchEnvironmentService,
+		@IWorkbenchEnvironmentService environmentService: IWorkbenchEnvironmentService
 	) {
 		super();
 
-		this.extensionHostRestarter = this._register(new RunOnceScheduler(async () => {
-			if (!!environmentService.extensionTestsLocationURI) {
-				return; // no restart when in tests: see https://github.com/microsoft/vscode/issues/66936
-			}
-
-			if (environmentService.isSessionsWindow) {
-				return; // no restart for sessions window
-			}
-
-			if (this.contextService.getWorkbenchMode() === WorkbenchMode.Agents) {
-				return; // no restart while the folders follow the focused session in Agents mode
-			}
-
-			if (environmentService.remoteAuthority) {
-				hostService.reload(); // TODO@aeschli, workaround
-			} else if (isNative) {
-				const stopped = await extensionService.stopExtensionHosts(localize('restartExtensionHost.reason', "Changing workspace folders"));
-				if (stopped) {
-					extensionService.startExtensionHosts();
+		this.extensionHostRestarter = this._register(
+			new RunOnceScheduler(async () => {
+				if (!!environmentService.extensionTestsLocationURI) {
+					return; // no restart when in tests: see https://github.com/microsoft/vscode/issues/66936
 				}
-			}
-		}, 10));
 
-		this.contextService.getCompleteWorkspace()
-			.then(workspace => {
-				this.firstFolderResource = workspace.folders.length > 0 ? workspace.folders[0].uri : undefined;
-				this.handleWorkbenchState();
-				this._register(this.contextService.onDidChangeWorkbenchState(() => setTimeout(() => this.handleWorkbenchState())));
-			});
+				if (environmentService.isSessionsWindow) {
+					return; // no restart for sessions window
+				}
 
-		this._register(toDisposable(() => {
-			this.onDidChangeWorkspaceFoldersUnbind?.dispose();
-		}));
+				if (this.contextService.getWorkbenchMode() === WorkbenchMode.Agents) {
+					return; // no restart while the folders follow the focused session in Agents mode
+				}
+
+				if (environmentService.remoteAuthority) {
+					hostService.reload(); // TODO@aeschli, workaround
+				} else if (isNative) {
+					const stopped = await extensionService.stopExtensionHosts(localize('restartExtensionHost.reason', 'Changing workspace folders'));
+					if (stopped) {
+						extensionService.startExtensionHosts();
+					}
+				}
+			}, 10)
+		);
+
+		this.contextService.getCompleteWorkspace().then(workspace => {
+			this.firstFolderResource = workspace.folders.length > 0 ? workspace.folders[0].uri : undefined;
+			this.handleWorkbenchState();
+			this._register(this.contextService.onDidChangeWorkbenchState(() => setTimeout(() => this.handleWorkbenchState())));
+		});
+
+		this._register(
+			toDisposable(() => {
+				this.onDidChangeWorkspaceFoldersUnbind?.dispose();
+			})
+		);
 	}
 
 	private handleWorkbenchState(): void {
-
 		// React to folder changes when we are in workspace state
 		if (this.contextService.getWorkbenchState() === WorkbenchState.WORKSPACE) {
-
 			// Update our known first folder path if we entered workspace
 			// Keep the window's own first folder while in Agents mode, whose folders follow the focused session
 			if (this.contextService.getWorkbenchMode() === WorkbenchMode.Editor) {

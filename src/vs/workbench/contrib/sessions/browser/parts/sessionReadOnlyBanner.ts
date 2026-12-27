@@ -16,12 +16,20 @@ import { IChat, ISession } from '../../../../services/sessions/common/session.js
  * an archived nested chat, which restores on its own. Returns `undefined` when
  * neither is archived.
  */
-export function getArchivedChatBannerContent(session: ISession, chat: IChat, wording: ChatSessionArchiveActionWording, commandService: ICommandService, reader: IReader | undefined): IChatReadOnlyBannerContent | undefined {
+export function getArchivedChatBannerContent(
+	session: ISession,
+	chat: IChat,
+	wording: ChatSessionArchiveActionWording,
+	commandService: ICommandService,
+	reader: IReader | undefined
+): IChatReadOnlyBannerContent | undefined {
 	const sessionArchived = session.isArchived.read(reader);
 	if (!sessionArchived && !chat.isArchived.read(reader)) {
 		return undefined;
 	}
-	return getArchivedChatReadOnlyBannerContent(wording, () => sessionArchived
-		? commandService.executeCommand<void>(UNARCHIVE_SESSION_COMMAND_ID, session)
-		: commandService.executeCommand<void>(UNARCHIVE_CHAT_COMMAND_ID, { session, chat }));
+	return getArchivedChatReadOnlyBannerContent(wording, () =>
+		sessionArchived
+			? commandService.executeCommand<void>(UNARCHIVE_SESSION_COMMAND_ID, session)
+			: commandService.executeCommand<void>(UNARCHIVE_CHAT_COMMAND_ID, { session, chat })
+	);
 }

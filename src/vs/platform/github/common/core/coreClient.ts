@@ -17,15 +17,25 @@ import { Account, Actor, ChangedFile, Connection, CursorOptions, Label, Mileston
 export class CoreClient {
 	constructor(
 		private readonly _restProvider: IApiRequestProvider,
-		private readonly _graphqlProvider: IApiRequestProvider) { }
+		private readonly _graphqlProvider: IApiRequestProvider
+	) {}
 
 	async request(request: ApiRequest & { readonly responseBody: 'none' }, cancellationToken: CancellationToken): Promise<void>;
-	async request<T>(request: ApiRequest & { readonly responseBody?: 'json' | 'text' }, cancellationToken: CancellationToken, parser: parse.Parser<T>): Promise<T>;
+	async request<T>(
+		request: ApiRequest & { readonly responseBody?: 'json' | 'text' },
+		cancellationToken: CancellationToken,
+		parser: parse.Parser<T>
+	): Promise<T>;
 	async request<T>(request: ApiRequest, cancellationToken: CancellationToken, parser?: parse.Parser<T>): Promise<T | void> {
 		return (await this._restProvider.request(request, cancellationToken, parser)).data;
 	}
 
-	async requestPages<T>(request: PaginatedApiRequest, cancellationToken: CancellationToken, parser: parse.Parser<T>, merge: (pages: readonly T[]) => T): Promise<T> {
+	async requestPages<T>(
+		request: PaginatedApiRequest,
+		cancellationToken: CancellationToken,
+		parser: parse.Parser<T>,
+		merge: (pages: readonly T[]) => T
+	): Promise<T> {
 		const { maxPages, pageLimitBehavior, ...options } = request.options ?? {};
 		if (maxPages === undefined) {
 			CancellationToken.throwIfCanceled(cancellationToken);
@@ -39,55 +49,76 @@ export class CoreClient {
 			page => nextPagePath(page.metadata),
 			pages => ({ ...pages[pages.length - 1], data: merge(pages.map(page => page.data)) }),
 			cancellationToken,
-			{ maxPages, pageLimitBehavior },
+			{ maxPages, pageLimitBehavior }
 		);
 		return response.data;
 	}
 
-	async graphql<T>(domain: GitHubRequestDomain, query: string, variables: object, cancellationToken: CancellationToken, parser: parse.Parser<T>, options?: ApiRequestOptions): Promise<T> {
-		const { data: { errors, data }, status } = await this._graphqlProvider.request({
-			domain,
-			method: 'POST',
-			path: '/',
-			body: { query, variables },
-			authentication: 'required',
-			expectedStatus: 200,
-			accept: 'application/json',
-			responseBody: 'json',
-			options,
-		}, cancellationToken, parseGraphQLResponse);
+	async graphql<T>(
+		domain: GitHubRequestDomain,
+		query: string,
+		variables: object,
+		cancellationToken: CancellationToken,
+		parser: parse.Parser<T>,
+		options?: ApiRequestOptions
+	): Promise<T> {
+		const {
+			data: { errors, data },
+			status
+		} = await this._graphqlProvider.request(
+			{
+				domain,
+				method: 'POST',
+				path: '/',
+				body: { query, variables },
+				authentication: 'required',
+				expectedStatus: 200,
+				accept: 'application/json',
+				responseBody: 'json',
+				options
+			},
+			cancellationToken,
+			parseGraphQLResponse
+		);
 
 		throwGraphQLErrors(errors, status);
 		return parser(data);
 	}
 
-	graphqlPages<T, TVariables extends CursorOptions>(domain: GitHubRequestDomain, query: string, variables: TVariables, cancellationToken: CancellationToken, parser: parse.Parser<Connection<T>>, options?: ApiRequestOptions & PaginationOptions): Promise<Connection<T>>;
-	graphqlPages<T, TVariables extends CursorOptions>(domain: GitHubRequestDomain, query: string, variables: TVariables, cancellationToken: CancellationToken, parser: parse.Parser<Connection<T> | null>, options?: ApiRequestOptions & PaginationOptions): Promise<Connection<T> | null>;
-	async graphqlPages<T, TVariables extends CursorOptions>(domain: GitHubRequestDomain, query: string, variables: TVariables, cancellationToken: CancellationToken, parser: parse.Parser<Connection<T> | null>, options: ApiRequestOptions & PaginationOptions = {}): Promise<Connection<T> | null> {
+	graphqlPages<T, TVariables extends CursorOptions>(
+		domain: GitHubRequestDomain,
+		query: string,
+		variables: TVariables,
+		cancellationToken: CancellationToken,
+		parser: parse.Parser<Connection<T>>,
+		options?: ApiRequestOptions & PaginationOptions
+	): Promise<Connection<T>>;
+	graphqlPages<T, TVariables extends CursorOptions>(
+		domain: GitHubRequestDomain,
+		query: string,
+		variables: TVariables,
+		cancellationToken: CancellationToken,
+		parser: parse.Parser<Connection<T> | null>,
+		options?: ApiRequestOptions & PaginationOptions
+	): Promise<Connection<T> | null>;
+	async graphqlPages<T, TVariables extends CursorOptions>(
+		domain: GitHubRequestDomain,
+		query: string,
+		variables: TVariables,
+		cancellationToken: CancellationToken,
+		parser: parse.Parser<Connection<T> | null>,
+		options: ApiRequestOptions & PaginationOptions = {}
+	): Promise<Connection<T> | null> {
 		const { maxPages, pageLimitBehavior, ...requestOptions } = options;
 		if (maxPages === undefined) {
 			CancellationToken.throwIfCanceled(cancellationToken);
-			const page = await this.graphql(
-				domain,
-				query,
-				variables,
-				cancellationToken,
-				parser,
-				requestOptions
-			);
+			const page = await this.graphql(domain, query, variables, cancellationToken, parser, requestOptions);
 			CancellationToken.throwIfCanceled(cancellationToken);
 			return page;
 		}
 		return collectPages(
 			variables.after,
-			after => this.graphql(
-				domain,
-				query,
-				after === variables.after ? variables : { ...variables, after },
-				cancellationToken,
-				parser,
-				requestOptions
-			),
+			after => this.graphql(domain, query, after === variables.after ? variables : { ...variables, after }, cancellationToken, parser, requestOptions),
 			page => {
 				if (!page?.pageInfo.hasNextPage) {
 					return undefined;
@@ -99,13 +130,15 @@ export class CoreClient {
 			},
 			pages => {
 				const available = pages.filter(isDefined);
-				return available.length !== pages.length ? null : {
-					...available[available.length - 1],
-					nodes: available.some(page => page.nodes === null) ? null : available.flatMap(page => page.nodes ?? []),
-				};
+				return available.length !== pages.length
+					? null
+					: {
+							...available[available.length - 1],
+							nodes: available.some(page => page.nodes === null) ? null : available.flatMap(page => page.nodes ?? [])
+						};
 			},
 			cancellationToken,
-			{ maxPages, pageLimitBehavior },
+			{ maxPages, pageLimitBehavior }
 		);
 	}
 }
@@ -125,7 +158,7 @@ export const accountSchema: parse.ObjectSchema<Account> = {
 	login: parse.nonEmptyString,
 	avatar_url: parse.string,
 	html_url: parse.nonEmptyString,
-	type: parse.nonEmptyString,
+	type: parse.nonEmptyString
 };
 
 /** Parses GitHub account metadata. */
@@ -136,7 +169,7 @@ export const parseActor = parse.object<Actor>({
 	__typename: parse.nonEmptyString,
 	login: parse.nonEmptyString,
 	avatarUrl: parse.string,
-	url: parse.nonEmptyString,
+	url: parse.nonEmptyString
 });
 
 /** Schema for repository identity and summary metadata. */
@@ -150,7 +183,7 @@ export const repositoryIdentitySchema: parse.ObjectSchema<RepositoryIdentity> = 
 	html_url: parse.nonEmptyString,
 	url: parse.nonEmptyString,
 	description: parse.nullable(parse.string),
-	fork: parse.boolean,
+	fork: parse.boolean
 };
 
 /** Parses repository identity and summary metadata. */
@@ -163,7 +196,7 @@ export const parseLabel = parse.object<Label>({
 	name: parse.string,
 	color: parse.string,
 	default: parse.boolean,
-	description: parse.nullable(parse.string),
+	description: parse.nullable(parse.string)
 });
 
 /** Parses repository milestone metadata. */
@@ -174,7 +207,7 @@ export const parseMilestone = parse.object<Milestone>({
 	title: parse.string,
 	description: parse.nullable(parse.string),
 	state: parse.oneOf('open', 'closed'),
-	due_on: parse.nullable(parse.dateTime),
+	due_on: parse.nullable(parse.dateTime)
 });
 
 /** Schema for a team's identity and descriptive metadata. */
@@ -184,7 +217,7 @@ export const teamSchema: parse.ObjectSchema<Team> = {
 	name: parse.string,
 	slug: parse.nonEmptyString,
 	html_url: parse.nonEmptyString,
-	description: parse.nullable(parse.string),
+	description: parse.nullable(parse.string)
 };
 
 /** Parses a team's identity and descriptive metadata. */
@@ -200,7 +233,7 @@ export const parseChangedFile = parse.object<ChangedFile>({
 	deletions: parse.nonNegativeInteger,
 	changes: parse.nonNegativeInteger,
 	patch: parse.optional(parse.string),
-	blob_url: parse.nonEmptyString,
+	blob_url: parse.nonEmptyString
 });
 
 /** Parses a REST reaction. */
@@ -209,7 +242,7 @@ export const parseReaction = parse.object<Reaction>({
 	node_id: parse.nonEmptyString,
 	user: parse.nullable(parseAccount),
 	content: parse.oneOf('+1', '-1', 'laugh', 'confused', 'heart', 'hooray', 'rocket', 'eyes'),
-	created_at: parse.dateTime,
+	created_at: parse.dateTime
 });
 
 /** Parses an opaque GraphQL node ID. */
@@ -227,7 +260,7 @@ export function parseConnection<T>(parser: parse.Parser<T>): parse.Parser<Connec
 		nodes: parse.nullable(parse.arrayOf(parse.nullable(parser))),
 		pageInfo: parse.object({
 			endCursor: parse.nullable(parse.string),
-			hasNextPage: parse.boolean,
-		}),
+			hasNextPage: parse.boolean
+		})
 	});
 }

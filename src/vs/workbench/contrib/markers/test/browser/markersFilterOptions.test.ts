@@ -15,7 +15,6 @@ import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/tes
 import { URI } from '../../../../../base/common/uri.js';
 
 suite('MarkersFilterOptions', () => {
-
 	let instantiationService: TestInstantiationService;
 	let uriIdentityService: IUriIdentityService;
 
@@ -179,7 +178,14 @@ suite('MarkersFilterOptions', () => {
 	});
 
 	test('complex filter with quoted and unquoted mixed', () => {
-		const filterOptions = new FilterOptions('@source:"TypeScript Compiler" @source:eslint !@source:"My Extension" text', [], true, true, true, uriIdentityService);
+		const filterOptions = new FilterOptions(
+			'@source:"TypeScript Compiler" @source:eslint !@source:"My Extension" text',
+			[],
+			true,
+			true,
+			true,
+			uriIdentityService
+		);
 		assert.deepStrictEqual(filterOptions.includeSourceFilters, ['typescript compiler', 'eslint']);
 		assert.deepStrictEqual(filterOptions.excludeSourceFilters, ['my extension']);
 		assert.strictEqual(filterOptions.textFilter.text, 'text');
@@ -249,10 +255,20 @@ suite('MarkersFilterOptions', () => {
 
 	test('files.exclude exceptions are not excluded', () => {
 		const root = URI.file('/root');
-		const filterOptions = new FilterOptions('', [{ root, expression: { 'node_modules': true, '!node_modules/@types': true } }], true, true, true, uriIdentityService);
-		assert.deepStrictEqual([
-			filterOptions.excludesMatcher.matches(URI.file('/root/node_modules/react/index.js')),
-			filterOptions.excludesMatcher.matches(URI.file('/root/node_modules/@types/node/index.d.ts')),
-		], [true, false]);
+		const filterOptions = new FilterOptions(
+			'',
+			[{ root, expression: { 'node_modules': true, '!node_modules/@types': true } }],
+			true,
+			true,
+			true,
+			uriIdentityService
+		);
+		assert.deepStrictEqual(
+			[
+				filterOptions.excludesMatcher.matches(URI.file('/root/node_modules/react/index.js')),
+				filterOptions.excludesMatcher.matches(URI.file('/root/node_modules/@types/node/index.d.ts'))
+			],
+			[true, false]
+		);
 	});
 });

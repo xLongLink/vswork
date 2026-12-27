@@ -23,7 +23,10 @@ const MEMENTO_KEY = 'json-schema-cache';
 export class JSONSchemaCache {
 	private cacheInfo: CacheInfo;
 
-	constructor(private readonly schemaCacheLocation: string, private readonly globalState: Memento) {
+	constructor(
+		private readonly schemaCacheLocation: string,
+		private readonly globalState: Memento
+	) {
 		const infos = globalState.get<CacheInfo>(MEMENTO_KEY, {}) as CacheInfo;
 		const validated: CacheInfo = {};
 		for (const schemaUri in infos) {
@@ -62,7 +65,7 @@ export class JSONSchemaCache {
 
 	async getSchemaIfUpdatedSince(schemaUri: string, expirationDurationInHours: number): Promise<string | undefined> {
 		const lastUpdatedInHours = this.getLastUpdatedInHours(schemaUri);
-		if (lastUpdatedInHours !== undefined && (lastUpdatedInHours < expirationDurationInHours)) {
+		if (lastUpdatedInHours !== undefined && lastUpdatedInHours < expirationDurationInHours) {
 			return this.loadSchemaFile(schemaUri, this.cacheInfo[schemaUri], false);
 		}
 		return undefined;
@@ -107,7 +110,6 @@ export class JSONSchemaCache {
 		}
 	}
 
-
 	// for debugging
 	public getCacheInfo() {
 		return this.cacheInfo;
@@ -135,7 +137,6 @@ export class JSONSchemaCache {
 		} catch (e) {
 			// ignore
 		} finally {
-
 			this.cacheInfo = {};
 			await this.updateMemento();
 		}

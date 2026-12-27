@@ -25,12 +25,14 @@ export function readAgentModelCallDetail(usage: UsageInfo): IAgentModelCallDetai
 		return readAgentModelCallDiagnostics(usage);
 	}
 	const detail = readCopilotUsageDetail(usage);
-	return detail ? {
-		apiCallId: detail.apiCallId,
-		providerCallId: detail.providerCallId,
-		serviceRequestId: detail.serviceRequestId,
-		durationMs: detail.duration,
-		timeToFirstTokenMs: detail.timeToFirstTokenMs,
-		reasoningTokens: detail.reasoningTokens,
-	} : undefined;
+	return detail
+		? {
+				apiCallId: detail.apiCallId,
+				providerCallId: detail.providerCallId,
+				serviceRequestId: detail.serviceRequestId,
+				durationMs: detail.duration,
+				timeToFirstTokenMs: detail.timeToFirstTokenMs,
+				reasoningTokens: detail.reasoningTokens
+			}
+		: undefined;
 }

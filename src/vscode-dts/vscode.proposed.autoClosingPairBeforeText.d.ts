@@ -4,7 +4,6 @@
  *--------------------------------------------------------------------------------------------*/
 
 declare module 'vscode' {
-
 	export interface AutoClosingPair {
 		/**
 		 * The regular expression that the text on the current line before the cursor, including

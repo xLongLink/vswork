@@ -16,15 +16,15 @@ import { addLength, lengthBetweenPositions, rangeContainsPosition, rangeIsBefore
 
 /**
  * Represents a mapping of an input line range to an output line range.
-*/
+ */
 export class LineRangeMapping {
 	public static join(mappings: readonly LineRangeMapping[]): LineRangeMapping | undefined {
-		return mappings.reduce<undefined | LineRangeMapping>((acc, cur) => acc ? acc.join(cur) : cur, undefined);
+		return mappings.reduce<undefined | LineRangeMapping>((acc, cur) => (acc ? acc.join(cur) : cur), undefined);
 	}
 	constructor(
 		public readonly inputRange: MergeEditorLineRange,
 		public readonly outputRange: MergeEditorLineRange
-	) { }
+	) {}
 
 	public extendInputRange(extendedInputRange: MergeEditorLineRange): LineRangeMapping {
 		if (!extendedInputRange.containsRange(this.inputRange)) {
@@ -35,18 +35,12 @@ export class LineRangeMapping {
 		const endDelta = extendedInputRange.endLineNumberExclusive - this.inputRange.endLineNumberExclusive;
 		return new LineRangeMapping(
 			extendedInputRange,
-			MergeEditorLineRange.fromLength(
-				this.outputRange.startLineNumber + startDelta,
-				this.outputRange.length - startDelta + endDelta
-			)
+			MergeEditorLineRange.fromLength(this.outputRange.startLineNumber + startDelta, this.outputRange.length - startDelta + endDelta)
 		);
 	}
 
 	public join(other: LineRangeMapping): LineRangeMapping {
-		return new LineRangeMapping(
-			this.inputRange.join(other.inputRange),
-			this.outputRange.join(other.outputRange)
-		);
+		return new LineRangeMapping(this.inputRange.join(other.inputRange), this.outputRange.join(other.outputRange));
 	}
 
 	public get resultingDeltaFromOriginalToModified(): number {
@@ -58,17 +52,11 @@ export class LineRangeMapping {
 	}
 
 	public addOutputLineDelta(delta: number): LineRangeMapping {
-		return new LineRangeMapping(
-			this.inputRange,
-			this.outputRange.delta(delta)
-		);
+		return new LineRangeMapping(this.inputRange, this.outputRange.delta(delta));
 	}
 
 	public addInputLineDelta(delta: number): LineRangeMapping {
-		return new LineRangeMapping(
-			this.inputRange.delta(delta),
-			this.outputRange
-		);
+		return new LineRangeMapping(this.inputRange.delta(delta), this.outputRange);
 	}
 
 	public reverse(): LineRangeMapping {
@@ -77,8 +65,8 @@ export class LineRangeMapping {
 }
 
 /**
-* Represents a total monotonous mapping of line ranges in one document to another document.
-*/
+ * Represents a total monotonous mapping of line ranges in one document to another document.
+ */
 export class DocumentLineRangeMap {
 	public static betweenOutputs(
 		inputToOutput1: readonly LineRangeMapping[],
@@ -86,7 +74,7 @@ export class DocumentLineRangeMap {
 		inputLineCount: number
 	): DocumentLineRangeMap {
 		const alignments = MappingAlignment.compute(inputToOutput1, inputToOutput2);
-		const mappings = alignments.map((m) => new LineRangeMapping(m.output1Range, m.output2Range));
+		const mappings = alignments.map(m => new LineRangeMapping(m.output1Range, m.output2Range));
 		return new DocumentLineRangeMap(mappings, inputLineCount);
 	}
 
@@ -95,14 +83,18 @@ export class DocumentLineRangeMap {
 		 * The line range mappings that define this document mapping.
 		 * The space between two input ranges must equal the space between two output ranges.
 		 * These holes act as dense sequence of 1:1 line mappings.
-		*/
+		 */
 		public readonly lineRangeMappings: LineRangeMapping[],
 		public readonly inputLineCount: number
 	) {
 		assertFn(() => {
-			return checkAdjacentItems(lineRangeMappings,
-				(m1, m2) => m1.inputRange.isBefore(m2.inputRange) && m1.outputRange.isBefore(m2.outputRange) &&
-					m2.inputRange.startLineNumber - m1.inputRange.endLineNumberExclusive === m2.outputRange.startLineNumber - m1.outputRange.endLineNumberExclusive,
+			return checkAdjacentItems(
+				lineRangeMappings,
+				(m1, m2) =>
+					m1.inputRange.isBefore(m2.inputRange) &&
+					m1.outputRange.isBefore(m2.outputRange) &&
+					m2.inputRange.startLineNumber - m1.inputRange.endLineNumberExclusive ===
+						m2.outputRange.startLineNumber - m1.outputRange.endLineNumberExclusive
 			);
 		});
 	}
@@ -110,10 +102,7 @@ export class DocumentLineRangeMap {
 	public project(lineNumber: number): LineRangeMapping {
 		const lastBefore = findLast(this.lineRangeMappings, r => r.inputRange.startLineNumber <= lineNumber);
 		if (!lastBefore) {
-			return new LineRangeMapping(
-				MergeEditorLineRange.fromLength(lineNumber, 1),
-				MergeEditorLineRange.fromLength(lineNumber, 1)
-			);
+			return new LineRangeMapping(MergeEditorLineRange.fromLength(lineNumber, 1), MergeEditorLineRange.fromLength(lineNumber, 1));
 		}
 
 		if (lastBefore.inputRange.contains(lineNumber)) {
@@ -121,9 +110,7 @@ export class DocumentLineRangeMap {
 		}
 		const containingRange = MergeEditorLineRange.fromLength(lineNumber, 1);
 		const mappedRange = MergeEditorLineRange.fromLength(
-			lineNumber +
-			lastBefore.outputRange.endLineNumberExclusive -
-			lastBefore.inputRange.endLineNumberExclusive,
+			lineNumber + lastBefore.outputRange.endLineNumberExclusive - lastBefore.inputRange.endLineNumberExclusive,
 			1
 		);
 		return new LineRangeMapping(containingRange, mappedRange);
@@ -147,19 +134,13 @@ export class DocumentLineRangeMap {
  * Aligns two mappings with a common input range.
  */
 export class MappingAlignment<T extends LineRangeMapping> {
-	public static compute<T extends LineRangeMapping>(
-		fromInputToOutput1: readonly T[],
-		fromInputToOutput2: readonly T[]
-	): MappingAlignment<T>[] {
-		const compareByStartLineNumber = compareBy<LineRangeMapping, number>(
-			(d) => d.inputRange.startLineNumber,
-			numberComparator
-		);
+	public static compute<T extends LineRangeMapping>(fromInputToOutput1: readonly T[], fromInputToOutput2: readonly T[]): MappingAlignment<T>[] {
+		const compareByStartLineNumber = compareBy<LineRangeMapping, number>(d => d.inputRange.startLineNumber, numberComparator);
 
 		const combinedDiffs = concatArrays(
-			fromInputToOutput1.map((diff) => ({ source: 0 as const, diff })),
-			fromInputToOutput2.map((diff) => ({ source: 1 as const, diff }))
-		).sort(compareBy((d) => d.diff, compareByStartLineNumber));
+			fromInputToOutput1.map(diff => ({ source: 0 as const, diff })),
+			fromInputToOutput2.map(diff => ({ source: 1 as const, diff }))
+		).sort(compareBy(d => d.diff, compareByStartLineNumber));
 
 		const currentDiffs = [new Array<T>(), new Array<T>()];
 		const deltaFromBaseToInput = [0, 0];
@@ -191,8 +172,7 @@ export class MappingAlignment<T extends LineRangeMapping> {
 				pushAndReset(currentInputRange);
 				currentInputRange = undefined;
 			}
-			deltaFromBaseToInput[diff.source] =
-				diff.diff.resultingDeltaFromOriginalToModified;
+			deltaFromBaseToInput[diff.source] = diff.diff.resultingDeltaFromOriginalToModified;
 			currentInputRange = currentInputRange ? currentInputRange.join(range) : range;
 			currentDiffs[diff.source].push(diff.diff);
 		}
@@ -208,9 +188,8 @@ export class MappingAlignment<T extends LineRangeMapping> {
 		public readonly output1Range: MergeEditorLineRange,
 		public readonly output1LineMappings: T[],
 		public readonly output2Range: MergeEditorLineRange,
-		public readonly output2LineMappings: T[],
-	) {
-	}
+		public readonly output2LineMappings: T[]
+	) {}
 
 	public toString(): string {
 		return `${this.output1Range} <- ${this.inputRange} -> ${this.output2Range}`;
@@ -219,10 +198,10 @@ export class MappingAlignment<T extends LineRangeMapping> {
 
 /**
  * A line range mapping with inner range mappings.
-*/
+ */
 export class DetailedLineRangeMapping extends LineRangeMapping {
 	public static override join(mappings: readonly DetailedLineRangeMapping[]): DetailedLineRangeMapping | undefined {
-		return mappings.reduce<undefined | DetailedLineRangeMapping>((acc, cur) => acc ? acc.join(cur) : cur, undefined);
+		return mappings.reduce<undefined | DetailedLineRangeMapping>((acc, cur) => (acc ? acc.join(cur) : cur), undefined);
 	}
 
 	public readonly rangeMappings: readonly RangeMapping[];
@@ -232,7 +211,7 @@ export class DetailedLineRangeMapping extends LineRangeMapping {
 		public readonly inputTextModel: ITextModel,
 		outputRange: MergeEditorLineRange,
 		public readonly outputTextModel: ITextModel,
-		rangeMappings?: readonly RangeMapping[],
+		rangeMappings?: readonly RangeMapping[]
 	) {
 		super(inputRange, outputRange);
 
@@ -264,7 +243,7 @@ export class DetailedLineRangeMapping extends LineRangeMapping {
 			this.inputRange.join(other.inputRange),
 			this.inputTextModel,
 			this.outputRange.join(other.outputRange),
-			this.outputTextModel,
+			this.outputTextModel
 		);
 	}
 
@@ -287,10 +266,12 @@ export class DetailedLineRangeMapping extends LineRangeMapping {
 
 /**
  * Represents a mapping of an input range to an output range.
-*/
+ */
 export class RangeMapping {
-	constructor(public readonly inputRange: Range, public readonly outputRange: Range) {
-	}
+	constructor(
+		public readonly inputRange: Range,
+		public readonly outputRange: Range
+	) {}
 	toString(): string {
 		function rangeToString(range: Range) {
 			// TODO@hediet make this the default Range.toString
@@ -320,7 +301,7 @@ export class RangeMapping {
 				this.inputRange.endLineNumber + deltaLines,
 				this.inputRange.endColumn
 			),
-			this.outputRange,
+			this.outputRange
 		);
 	}
 
@@ -330,35 +311,32 @@ export class RangeMapping {
 }
 
 /**
-* Represents a total monotonous mapping of ranges in one document to another document.
-*/
+ * Represents a total monotonous mapping of ranges in one document to another document.
+ */
 export class DocumentRangeMap {
 	constructor(
 		/**
 		 * The line range mappings that define this document mapping.
 		 * Can have holes.
-		*/
+		 */
 		public readonly rangeMappings: RangeMapping[],
 		public readonly inputLineCount: number
 	) {
-		assertFn(() => checkAdjacentItems(
-			rangeMappings,
-			(m1, m2) =>
-				rangeIsBeforeOrTouching(m1.inputRange, m2.inputRange) &&
-				rangeIsBeforeOrTouching(m1.outputRange, m2.outputRange) /*&&
+		assertFn(() =>
+			checkAdjacentItems(
+				rangeMappings,
+				(m1, m2) => rangeIsBeforeOrTouching(m1.inputRange, m2.inputRange) && rangeIsBeforeOrTouching(m1.outputRange, m2.outputRange) /*&&
 				lengthBetweenPositions(m1.inputRange.getEndPosition(), m2.inputRange.getStartPosition()).equals(
 					lengthBetweenPositions(m1.outputRange.getEndPosition(), m2.outputRange.getStartPosition())
 				)*/
-		));
+			)
+		);
 	}
 
 	public project(position: Position): RangeMapping {
 		const lastBefore = findLast(this.rangeMappings, r => r.inputRange.getStartPosition().isBeforeOrEqual(position));
 		if (!lastBefore) {
-			return new RangeMapping(
-				Range.fromPositions(position, position),
-				Range.fromPositions(position, position)
-			);
+			return new RangeMapping(Range.fromPositions(position, position), Range.fromPositions(position, position));
 		}
 
 		if (rangeContainsPosition(lastBefore.inputRange, position)) {
@@ -368,19 +346,13 @@ export class DocumentRangeMap {
 		const dist = lengthBetweenPositions(lastBefore.inputRange.getEndPosition(), position);
 		const outputPos = addLength(lastBefore.outputRange.getEndPosition(), dist);
 
-		return new RangeMapping(
-			Range.fromPositions(position),
-			Range.fromPositions(outputPos)
-		);
+		return new RangeMapping(Range.fromPositions(position), Range.fromPositions(outputPos));
 	}
 
 	public projectRange(range: Range): RangeMapping {
 		const start = this.project(range.getStartPosition());
 		const end = this.project(range.getEndPosition());
-		return new RangeMapping(
-			start.inputRange.plusRange(end.inputRange),
-			start.outputRange.plusRange(end.outputRange)
-		);
+		return new RangeMapping(start.inputRange.plusRange(end.inputRange), start.outputRange.plusRange(end.outputRange));
 	}
 
 	public get outputLineCount(): number {

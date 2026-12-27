@@ -18,7 +18,13 @@ import { IConfigurationService } from '../../../configuration/common/configurati
 import { ConfigurationService } from '../../../configuration/common/configurationService.js';
 import { IEnvironmentService } from '../../../environment/common/environment.js';
 import { GlobalExtensionEnablementService } from '../../../extensionManagement/common/extensionEnablementService.js';
-import { DidUninstallExtensionEvent, IExtensionGalleryService, IExtensionManagementService, IGlobalExtensionEnablementService, InstallExtensionResult } from '../../../extensionManagement/common/extensionManagement.js';
+import {
+	DidUninstallExtensionEvent,
+	IExtensionGalleryService,
+	IExtensionManagementService,
+	IGlobalExtensionEnablementService,
+	InstallExtensionResult
+} from '../../../extensionManagement/common/extensionManagement.js';
 import { IFileService } from '../../../files/common/files.js';
 import { FileService } from '../../../files/common/fileService.js';
 import { InMemoryFileSystemProvider } from '../../../files/common/inMemoryFilesystemProvider.js';
@@ -34,7 +40,26 @@ import { IUriIdentityService } from '../../../uriIdentity/common/uriIdentity.js'
 import { UriIdentityService } from '../../../uriIdentity/common/uriIdentityService.js';
 import { ExtensionStorageService, IExtensionStorageService } from '../../../extensionManagement/common/extensionStorage.js';
 import { IgnoredExtensionsManagementService, IIgnoredExtensionsManagementService } from '../../common/ignoredExtensions.js';
-import { ALL_SYNC_RESOURCES, getDefaultIgnoredSettings, IUserData, IUserDataSyncLocalStoreService, IUserDataSyncLogService, IUserDataSyncEnablementService, IUserDataSyncService, IUserDataSyncStoreManagementService, IUserDataSyncStoreService, IUserDataSyncUtilService, registerConfiguration, ServerResource, SyncResource, IUserDataSynchroniser, IUserDataResourceManifest, IUserDataCollectionManifest, USER_DATA_SYNC_SCHEME, IUserDataManifest } from '../../common/userDataSync.js';
+import {
+	ALL_SYNC_RESOURCES,
+	getDefaultIgnoredSettings,
+	IUserData,
+	IUserDataSyncLocalStoreService,
+	IUserDataSyncLogService,
+	IUserDataSyncEnablementService,
+	IUserDataSyncService,
+	IUserDataSyncStoreManagementService,
+	IUserDataSyncStoreService,
+	IUserDataSyncUtilService,
+	registerConfiguration,
+	ServerResource,
+	SyncResource,
+	IUserDataSynchroniser,
+	IUserDataResourceManifest,
+	IUserDataCollectionManifest,
+	USER_DATA_SYNC_SCHEME,
+	IUserDataManifest
+} from '../../common/userDataSync.js';
 import { IUserDataSyncAccountService, UserDataSyncAccountService } from '../../common/userDataSyncAccount.js';
 import { UserDataSyncLocalStoreService } from '../../common/userDataSyncLocalStoreService.js';
 import { IUserDataSyncMachinesService, UserDataSyncMachinesService } from '../../common/userDataSyncMachines.js';
@@ -48,7 +73,6 @@ import { TestUserDataProfileStorageService } from '../../../userDataProfile/test
 import { IMeteredConnectionService } from '../../../meteredConnection/common/meteredConnection.js';
 
 export class UserDataSyncClient extends Disposable {
-
 	readonly instantiationService: TestInstantiationService;
 
 	constructor(readonly testServer: UserDataSyncTestServer = new UserDataSyncTestServer()) {
@@ -72,7 +96,9 @@ export class UserDataSyncClient extends Disposable {
 		});
 
 		this.instantiationService.stub(IProductService, {
-			_serviceBrand: undefined, ...product, ...{
+			_serviceBrand: undefined,
+			...product,
+			...{
 				'configurationSync.store': {
 					url: this.testServer.url,
 					stableUrl: this.testServer.url,
@@ -98,7 +124,9 @@ export class UserDataSyncClient extends Disposable {
 		this.instantiationService.stub(IStorageService, this._register(storageService));
 		this.instantiationService.stub(IUserDataProfileStorageService, this._register(new TestUserDataProfileStorageService(false, storageService)));
 
-		const configurationService = this._register(new ConfigurationService(userDataProfilesService.defaultProfile.settingsResource, fileService, new NullPolicyService(), logService));
+		const configurationService = this._register(
+			new ConfigurationService(userDataProfilesService.defaultProfile.settingsResource, fileService, new NullPolicyService(), logService)
+		);
 		await configurationService.initialize();
 		this.instantiationService.stub(IConfigurationService, configurationService);
 
@@ -108,7 +136,10 @@ export class UserDataSyncClient extends Disposable {
 
 		this.instantiationService.stub(IUserDataSyncLogService, logService);
 		this.instantiationService.stub(ITelemetryService, NullTelemetryService);
-		this.instantiationService.stub(IUserDataSyncStoreManagementService, this._register(this.instantiationService.createInstance(UserDataSyncStoreManagementService)));
+		this.instantiationService.stub(
+			IUserDataSyncStoreManagementService,
+			this._register(this.instantiationService.createInstance(UserDataSyncStoreManagementService))
+		);
 		this.instantiationService.stub(IUserDataSyncStoreService, this._register(this.instantiationService.createInstance(UserDataSyncStoreService)));
 
 		const userDataSyncAccountService: IUserDataSyncAccountService = this._register(this.instantiationService.createInstance(UserDataSyncAccountService));
@@ -121,16 +152,25 @@ export class UserDataSyncClient extends Disposable {
 		this.instantiationService.stub(IUserDataSyncEnablementService, this._register(this.instantiationService.createInstance(UserDataSyncEnablementService)));
 
 		this.instantiationService.stub(IExtensionManagementService, {
-			async getInstalled() { return []; },
+			async getInstalled() {
+				return [];
+			},
 			onDidInstallExtensions: new Emitter<readonly InstallExtensionResult[]>().event,
-			onDidUninstallExtension: new Emitter<DidUninstallExtensionEvent>().event,
+			onDidUninstallExtension: new Emitter<DidUninstallExtensionEvent>().event
 		});
-		this.instantiationService.stub(IGlobalExtensionEnablementService, this._register(this.instantiationService.createInstance(GlobalExtensionEnablementService)));
+		this.instantiationService.stub(
+			IGlobalExtensionEnablementService,
+			this._register(this.instantiationService.createInstance(GlobalExtensionEnablementService))
+		);
 		this.instantiationService.stub(IExtensionStorageService, this._register(this.instantiationService.createInstance(ExtensionStorageService)));
 		this.instantiationService.stub(IIgnoredExtensionsManagementService, this.instantiationService.createInstance(IgnoredExtensionsManagementService));
 		this.instantiationService.stub(IExtensionGalleryService, {
-			isEnabled() { return true; },
-			async getCompatibleExtension() { return null; }
+			isEnabled() {
+				return true;
+			},
+			async getCompatibleExtension() {
+				return null;
+			}
 		});
 
 		this.instantiationService.stub(IUserDataSyncService, this._register(this.instantiationService.createInstance(UserDataSyncService)));
@@ -146,9 +186,7 @@ export class UserDataSyncClient extends Disposable {
 		await configurationService.reloadConfiguration();
 
 		// `prompts` resource is disabled by default, so enable it for tests
-		this.instantiationService
-			.get(IUserDataSyncEnablementService)
-			.setResourceEnablement(SyncResource.Prompts, true);
+		this.instantiationService.get(IUserDataSyncEnablementService).setResourceEnablement(SyncResource.Prompts, true);
 	}
 
 	async sync(): Promise<void> {
@@ -170,15 +208,15 @@ export class UserDataSyncClient extends Disposable {
 	}
 
 	getSynchronizer(source: SyncResource): IUserDataSynchroniser {
-		return (this.instantiationService.get(IUserDataSyncService) as UserDataSyncService).getOrCreateActiveProfileSynchronizer(this.instantiationService.get(IUserDataProfilesService).defaultProfile, undefined).enabled.find(s => s.resource === source)!;
+		return (this.instantiationService.get(IUserDataSyncService) as UserDataSyncService)
+			.getOrCreateActiveProfileSynchronizer(this.instantiationService.get(IUserDataProfilesService).defaultProfile, undefined)
+			.enabled.find(s => s.resource === source)!;
 	}
-
 }
 
 const ALL_SERVER_RESOURCES: ServerResource[] = [...ALL_SYNC_RESOURCES, 'machines'];
 
 export class UserDataSyncTestServer implements IRequestService {
-
 	_serviceBrand: undefined;
 
 	readonly onDidCompleteRequest = Event.None as Event<IRequestCompleteEvent>;
@@ -189,24 +227,45 @@ export class UserDataSyncTestServer implements IRequestService {
 	private readonly data = new Map<ServerResource, IUserData>();
 
 	private _requests: { url: string; type: string; headers?: IHeaders }[] = [];
-	get requests(): { url: string; type: string; headers?: IHeaders }[] { return this._requests; }
+	get requests(): { url: string; type: string; headers?: IHeaders }[] {
+		return this._requests;
+	}
 
 	private _requestsWithAllHeaders: { url: string; type: string; headers?: IHeaders }[] = [];
-	get requestsWithAllHeaders(): { url: string; type: string; headers?: IHeaders }[] { return this._requestsWithAllHeaders; }
+	get requestsWithAllHeaders(): { url: string; type: string; headers?: IHeaders }[] {
+		return this._requestsWithAllHeaders;
+	}
 
 	private _responses: { status: number }[] = [];
-	get responses(): { status: number }[] { return this._responses; }
-	reset(): void { this._requests = []; this._responses = []; this._requestsWithAllHeaders = []; }
+	get responses(): { status: number }[] {
+		return this._responses;
+	}
+	reset(): void {
+		this._requests = [];
+		this._responses = [];
+		this._requestsWithAllHeaders = [];
+	}
 
 	private manifestRef = 0;
 	private collectionCounter = 0;
 
-	constructor(private readonly rateLimit = Number.MAX_SAFE_INTEGER, private readonly retryAfter?: number) { }
+	constructor(
+		private readonly rateLimit = Number.MAX_SAFE_INTEGER,
+		private readonly retryAfter?: number
+	) {}
 
-	async resolveProxy(url: string): Promise<string | undefined> { return url; }
-	async lookupAuthorization(authInfo: AuthInfo): Promise<Credentials | undefined> { return undefined; }
-	async lookupKerberosAuthorization(url: string): Promise<string | undefined> { return undefined; }
-	async loadCertificates(): Promise<string[]> { return []; }
+	async resolveProxy(url: string): Promise<string | undefined> {
+		return url;
+	}
+	async lookupAuthorization(authInfo: AuthInfo): Promise<Credentials | undefined> {
+		return undefined;
+	}
+	async lookupKerberosAuthorization(url: string): Promise<string | undefined> {
+		return undefined;
+	}
+	async loadCertificates(): Promise<string[]> {
+		return [];
+	}
 
 	async request(options: IRequestOptions, token: CancellationToken): Promise<IRequestContext> {
 		if (this._requests.length === this.rateLimit) {
@@ -266,7 +325,7 @@ export class UserDataSyncTestServer implements IRequestService {
 	private async getManifest(headers?: IHeaders): Promise<IRequestContext> {
 		if (this.session) {
 			const latest: Record<ServerResource, string> = Object.create({});
-			this.data.forEach((value, key) => latest[key] = value.ref);
+			this.data.forEach((value, key) => (latest[key] = value.ref));
 			let collections: IUserDataCollectionManifest | undefined = undefined;
 			if (this.collectionCounter) {
 				collections = {};
@@ -274,7 +333,7 @@ export class UserDataSyncTestServer implements IRequestService {
 					const collectionData = this.collections.get(`${collectionId}`);
 					if (collectionData) {
 						const latest: Record<ServerResource, string> = Object.create({});
-						collectionData.forEach((value, key) => latest[key] = value.ref);
+						collectionData.forEach((value, key) => (latest[key] = value.ref));
 						collections[`${collectionId}`] = { latest };
 					}
 				}
@@ -370,7 +429,6 @@ export class UserDataSyncTestServer implements IRequestService {
 }
 
 export class TestUserDataSyncUtilService implements IUserDataSyncUtilService {
-
 	_serviceBrand: undefined;
 
 	async resolveDefaultCoreIgnoredSettings(): Promise<string[]> {
@@ -388,7 +446,6 @@ export class TestUserDataSyncUtilService implements IUserDataSyncUtilService {
 	async resolveFormattingOptions(file?: URI): Promise<FormattingOptions> {
 		return { eol: '\n', insertSpaces: false, tabSize: 4 };
 	}
-
 }
 
 class TestStorageService extends InMemoryStorageService {

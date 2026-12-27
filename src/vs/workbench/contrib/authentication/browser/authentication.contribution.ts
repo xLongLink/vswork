@@ -13,7 +13,14 @@ import { Registry } from '../../../../platform/registry/common/platform.js';
 import { IWorkbenchContribution, WorkbenchPhase, registerWorkbenchContribution2 } from '../../../common/contributions.js';
 import { SignOutOfAccountAction } from './actions/signOutOfAccountAction.js';
 import { IBrowserWorkbenchEnvironmentService } from '../../../services/environment/browser/environmentService.js';
-import { Extensions, IExtensionFeatureTableRenderer, IExtensionFeaturesRegistry, IRenderedData, IRowData, ITableData } from '../../../services/extensionManagement/common/extensionFeatures.js';
+import {
+	Extensions,
+	IExtensionFeatureTableRenderer,
+	IExtensionFeaturesRegistry,
+	IRenderedData,
+	IRowData,
+	ITableData
+} from '../../../services/extensionManagement/common/extensionFeatures.js';
 import { ManageTrustedExtensionsForAccountAction } from './actions/manageTrustedExtensionsForAccountAction.js';
 import { ManageAccountPreferencesForExtensionAction } from './actions/manageAccountPreferencesForExtensionAction.js';
 import { IAuthenticationUsageService } from '../../../services/authentication/browser/authenticationUsageService.js';
@@ -28,7 +35,6 @@ const codeExchangeProxyCommand = CommandsRegistry.registerCommand('workbench.get
 });
 
 class AuthenticationDataRenderer extends Disposable implements IExtensionFeatureTableRenderer {
-
 	readonly type = 'table';
 
 	shouldRender(manifest: IExtensionManifest): boolean {
@@ -38,23 +44,19 @@ class AuthenticationDataRenderer extends Disposable implements IExtensionFeature
 	render(manifest: IExtensionManifest): IRenderedData<ITableData> {
 		const authentication = manifest.contributes?.authentication || [];
 		if (!authentication.length) {
-			return { data: { headers: [], rows: [] }, dispose: () => { } };
+			return { data: { headers: [], rows: [] }, dispose: () => {} };
 		}
 
 		const headers = [
-			localize('authenticationlabel', "Label"),
-			localize('authenticationid', "ID"),
-			localize('authenticationMcpAuthorizationServers', "MCP Authorization Servers")
+			localize('authenticationlabel', 'Label'),
+			localize('authenticationid', 'ID'),
+			localize('authenticationMcpAuthorizationServers', 'MCP Authorization Servers')
 		];
 
 		const rows: IRowData[][] = authentication
 			.sort((a, b) => a.label.localeCompare(b.label))
 			.map(auth => {
-				return [
-					auth.label,
-					auth.id,
-					(auth.authorizationServerGlobs ?? []).join(',\n')
-				];
+				return [auth.label, auth.id, (auth.authorizationServerGlobs ?? []).join(',\n')];
 			});
 
 		return {
@@ -62,18 +64,18 @@ class AuthenticationDataRenderer extends Disposable implements IExtensionFeature
 				headers,
 				rows
 			},
-			dispose: () => { }
+			dispose: () => {}
 		};
 	}
 }
 
 const extensionFeature = Registry.as<IExtensionFeaturesRegistry>(Extensions.ExtensionFeaturesRegistry).registerExtensionFeature({
 	id: 'authentication',
-	label: localize('authentication', "Authentication"),
+	label: localize('authentication', 'Authentication'),
 	access: {
 		canToggle: false
 	},
-	renderer: new SyncDescriptor(AuthenticationDataRenderer),
+	renderer: new SyncDescriptor(AuthenticationDataRenderer)
 });
 
 class AuthenticationContribution extends Disposable implements IWorkbenchContribution {
@@ -101,9 +103,7 @@ class AuthenticationContribution extends Disposable implements IWorkbenchContrib
 class AuthenticationUsageContribution implements IWorkbenchContribution {
 	static ID = 'workbench.contrib.authenticationUsage';
 
-	constructor(
-		@IAuthenticationUsageService private readonly _authenticationUsageService: IAuthenticationUsageService,
-	) {
+	constructor(@IAuthenticationUsageService private readonly _authenticationUsageService: IAuthenticationUsageService) {
 		this._initializeExtensionUsageCache();
 	}
 

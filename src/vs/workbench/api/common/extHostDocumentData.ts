@@ -33,13 +33,15 @@ export interface IExtHostDocumentSaveDelegate {
 }
 
 export class ExtHostDocumentData extends MirrorTextModel {
-
 	private _document?: vscode.TextDocument;
 	private _isDisposed: boolean = false;
 
 	constructor(
 		private readonly _proxy: IExtHostDocumentSaveDelegate,
-		uri: URI, lines: string[], eol: string, versionId: number,
+		uri: URI,
+		lines: string[],
+		eol: string,
+		versionId: number,
 		private _languageId: string,
 		private _isDirty: boolean,
 		private _encoding: string,
@@ -67,25 +69,63 @@ export class ExtHostDocumentData extends MirrorTextModel {
 		if (!this._document) {
 			const that = this;
 			this._document = {
-				get uri() { return that._uri; },
-				get fileName() { return that._uri.fsPath; },
-				get isUntitled() { return that._uri.scheme === Schemas.untitled; },
-				get languageId() { return that._languageId; },
-				get version() { return that._versionId; },
-				get isClosed() { return that._isDisposed; },
-				get isDirty() { return that._isDirty; },
-				get isReadonly() { return that._isReadonly; },
-				get encoding() { return that._encoding; },
-				save() { return that._save(); },
-				getText(range?) { return range ? that._getTextInRange(range) : that.getText(); },
-				get eol() { return that._eol === '\n' ? EndOfLine.LF : EndOfLine.CRLF; },
-				get lineCount() { return that._lines.length; },
-				lineAt(lineOrPos: number | vscode.Position) { return that._lineAt(lineOrPos); },
-				offsetAt(pos) { return that._offsetAt(pos); },
-				positionAt(offset) { return that._positionAt(offset); },
-				validateRange(ran) { return that._validateRange(ran); },
-				validatePosition(pos) { return that._validatePosition(pos); },
-				getWordRangeAtPosition(pos, regexp?) { return that._getWordRangeAtPosition(pos, regexp); },
+				get uri() {
+					return that._uri;
+				},
+				get fileName() {
+					return that._uri.fsPath;
+				},
+				get isUntitled() {
+					return that._uri.scheme === Schemas.untitled;
+				},
+				get languageId() {
+					return that._languageId;
+				},
+				get version() {
+					return that._versionId;
+				},
+				get isClosed() {
+					return that._isDisposed;
+				},
+				get isDirty() {
+					return that._isDirty;
+				},
+				get isReadonly() {
+					return that._isReadonly;
+				},
+				get encoding() {
+					return that._encoding;
+				},
+				save() {
+					return that._save();
+				},
+				getText(range?) {
+					return range ? that._getTextInRange(range) : that.getText();
+				},
+				get eol() {
+					return that._eol === '\n' ? EndOfLine.LF : EndOfLine.CRLF;
+				},
+				get lineCount() {
+					return that._lines.length;
+				},
+				lineAt(lineOrPos: number | vscode.Position) {
+					return that._lineAt(lineOrPos);
+				},
+				offsetAt(pos) {
+					return that._offsetAt(pos);
+				},
+				positionAt(offset) {
+					return that._positionAt(offset);
+				},
+				validateRange(ran) {
+					return that._validateRange(ran);
+				},
+				validatePosition(pos) {
+					return that._validatePosition(pos);
+				},
+				getWordRangeAtPosition(pos, regexp?) {
+					return that._getWordRangeAtPosition(pos, regexp);
+				},
 				[Symbol.for('debug.description')]() {
 					return `TextDocument(${that._uri.toString()})`;
 				}
@@ -147,7 +187,6 @@ export class ExtHostDocumentData extends MirrorTextModel {
 	}
 
 	private _lineAt(lineOrPosition: number | vscode.Position): vscode.TextLine {
-
 		let line: number | undefined;
 		if (lineOrPosition instanceof Position) {
 			line = lineOrPosition.line;
@@ -227,19 +266,16 @@ export class ExtHostDocumentData extends MirrorTextModel {
 			line = 0;
 			character = 0;
 			hasChanged = true;
-		}
-		else if (line >= this._lines.length) {
+		} else if (line >= this._lines.length) {
 			line = this._lines.length - 1;
 			character = this._lines[line].length;
 			hasChanged = true;
-		}
-		else {
+		} else {
 			const maxCharacter = this._lines[line].length;
 			if (character < 0) {
 				character = 0;
 				hasChanged = true;
-			}
-			else if (character > maxCharacter) {
+			} else if (character > maxCharacter) {
 				character = maxCharacter;
 				hasChanged = true;
 			}
@@ -257,18 +293,12 @@ export class ExtHostDocumentData extends MirrorTextModel {
 		if (!regexp) {
 			// use default when custom-regexp isn't provided
 			regexp = getWordDefinitionFor(this._languageId);
-
 		} else if (regExpLeadsToEndlessLoop(regexp)) {
 			// use default when custom-regexp is bad
 			throw new Error(`[getWordRangeAtPosition]: ignoring custom regexp '${regexp.source}' because it matches the empty string.`);
 		}
 
-		const wordAtText = getWordAtText(
-			position.character + 1,
-			ensureValidWordDefinition(regexp),
-			this._lines[position.line],
-			0
-		);
+		const wordAtText = getWordAtText(position.character + 1, ensureValidWordDefinition(regexp), this._lines[position.line], 0);
 
 		if (wordAtText) {
 			return new Range(position.line, wordAtText.startColumn - 1, position.line, wordAtText.endColumn - 1);
@@ -278,7 +308,6 @@ export class ExtHostDocumentData extends MirrorTextModel {
 }
 
 export class ExtHostDocumentLine implements vscode.TextLine {
-
 	private readonly _line: number;
 	private readonly _text: string;
 	private readonly _isLastLine: boolean;

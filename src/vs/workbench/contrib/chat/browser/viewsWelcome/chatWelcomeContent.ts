@@ -26,7 +26,6 @@ export interface IChatWelcomeContentContribution {
 }
 
 class ChatWelcomeContentRegistry {
-
 	private readonly contributions = new Set<IChatWelcomeContentContribution>();
 	private readonly _onDidChange = new Emitter<void>();
 	readonly onDidChange: Event<void> = this._onDidChange.event;

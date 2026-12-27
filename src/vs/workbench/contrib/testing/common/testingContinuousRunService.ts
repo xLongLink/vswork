@@ -102,35 +102,46 @@ export class TestingContinuousRunService extends Disposable implements ITestingC
 		@IStorageService storageService: IStorageService,
 		@IContextKeyService contextKeyService: IContextKeyService,
 		@ITestProfileService private readonly testProfileService: ITestProfileService,
-		@IUnattendedRestartService unattendedRestartService: IUnattendedRestartService,
+		@IUnattendedRestartService unattendedRestartService: IUnattendedRestartService
 	) {
 		super();
 
 		// Continuous test mode is not turned back on after a restart. It cannot be on before this
 		// service exists, which is created once testing is used, so registering this late is fine.
-		this._register(unattendedRestartService.registerParticipant({
-			check: () => this.isEnabled() ? 'testing.continuousRun' : undefined
-		}));
+		this._register(
+			unattendedRestartService.registerParticipant({
+				check: () => (this.isEnabled() ? 'testing.continuousRun' : undefined)
+			})
+		);
 
 		const isGloballyOn = TestingContextKeys.isContinuousModeOn.bindTo(contextKeyService);
-		this._register(this.onDidChange(() => {
-			isGloballyOn.set(!!this.running.root.value);
-		}));
-		this.lastRun = this._register(new StoredValue<Set<number>>({
-			key: 'lastContinuousRunProfileIds',
-			scope: StorageScope.WORKSPACE,
-			target: StorageTarget.MACHINE,
-			serialization: {
-				deserialize: v => new Set(JSON.parse(v)),
-				serialize: v => JSON.stringify([...v])
-			},
-		}, storageService));
+		this._register(
+			this.onDidChange(() => {
+				isGloballyOn.set(!!this.running.root.value);
+			})
+		);
+		this.lastRun = this._register(
+			new StoredValue<Set<number>>(
+				{
+					key: 'lastContinuousRunProfileIds',
+					scope: StorageScope.WORKSPACE,
+					target: StorageTarget.MACHINE,
+					serialization: {
+						deserialize: v => new Set(JSON.parse(v)),
+						serialize: v => JSON.stringify([...v])
+					}
+				},
+				storageService
+			)
+		);
 
-		this._register(toDisposable(() => {
-			for (const cts of this.running.values()) {
-				cts.handle.dispose();
-			}
-		}));
+		this._register(
+			toDisposable(() => {
+				for (const cts of this.running.values()) {
+					cts.handle.dispose();
+				}
+			})
+		);
 	}
 
 	/** @inheritdoc */
@@ -174,17 +185,21 @@ export class TestingContinuousRunService extends Disposable implements ITestingC
 		} else {
 			// restart the continuous run when default profiles change, if we were
 			// asked to run for a group
-			const getRelevant = () => this.testProfileService.getGroupDefaultProfiles(profiles)
-				.filter(p => p.supportsContinuousRun && (!testId || TestId.root(testId) === p.controllerId));
+			const getRelevant = () =>
+				this.testProfileService
+					.getGroupDefaultProfiles(profiles)
+					.filter(p => p.supportsContinuousRun && (!testId || TestId.root(testId) === p.controllerId));
 			actualProfiles = observableValue('crProfiles', getRelevant());
-			store.add(this.testProfileService.onDidChange(() => {
-				if (ref.autoSetDefault) {
-					const newRelevant = getRelevant();
-					if (!arrays.equals(newRelevant, actualProfiles.get())) {
-						actualProfiles.set(getRelevant(), undefined);
+			store.add(
+				this.testProfileService.onDidChange(() => {
+					if (ref.autoSetDefault) {
+						const newRelevant = getRelevant();
+						if (!arrays.equals(newRelevant, actualProfiles.get())) {
+							actualProfiles.set(getRelevant(), undefined);
+						}
 					}
-				}
-			}));
+				})
+			);
 		}
 
 		const path = testId ? TestId.fromString(testId).path : [];
@@ -204,34 +219,46 @@ export class TestingContinuousRunService extends Disposable implements ITestingC
 		this.running.insert(path, ref);
 
 		const cancellationStores = new DisposableMap<ITestRunProfile, CancellationTokenSource>();
-		store.add(toDisposable(() => {
-			for (const cts of cancellationStores.values()) {
-				cts.cancel();
-			}
-			cancellationStores.dispose();
-		}));
-		store.add(autorunIterableDelta(reader => actualProfiles.read(reader), ({ addedValues, removedValues }) => {
-			for (const profile of addedValues) {
-				const cts = new CancellationTokenSource();
-				this.testService.startContinuousRun({
-					continuous: true,
-					group: profile.group,
-					targets: [{
-						testIds: [testId ?? profile.controllerId],
-						controllerId: profile.controllerId,
-						profileId: profile.profileId
-					}],
-				}, cts.token);
-				cancellationStores.set(profile, cts);
-			}
+		store.add(
+			toDisposable(() => {
+				for (const cts of cancellationStores.values()) {
+					cts.cancel();
+				}
+				cancellationStores.dispose();
+			})
+		);
+		store.add(
+			autorunIterableDelta(
+				reader => actualProfiles.read(reader),
+				({ addedValues, removedValues }) => {
+					for (const profile of addedValues) {
+						const cts = new CancellationTokenSource();
+						this.testService.startContinuousRun(
+							{
+								continuous: true,
+								group: profile.group,
+								targets: [
+									{
+										testIds: [testId ?? profile.controllerId],
+										controllerId: profile.controllerId,
+										profileId: profile.profileId
+									}
+								]
+							},
+							cts.token
+						);
+						cancellationStores.set(profile, cts);
+					}
 
-			for (const profile of removedValues) {
-				cancellationStores.get(profile)?.cancel();
-				cancellationStores.deleteAndDispose(profile);
-			}
+					for (const profile of removedValues) {
+						cancellationStores.get(profile)?.cancel();
+						cancellationStores.deleteAndDispose(profile);
+					}
 
-			this.lastRun.store(new Set([...cancellationStores.keys()].map(p => p.profileId)));
-		}));
+					this.lastRun.store(new Set([...cancellationStores.keys()].map(p => p.profileId)));
+				}
+			)
+		);
 
 		this.changeEmitter.fire(testId);
 	}

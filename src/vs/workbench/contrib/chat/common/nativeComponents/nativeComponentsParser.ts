@@ -4,7 +4,18 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { localize } from '../../../../../nls.js';
-import { INativeBar, INativeComponentsDocument, INativeTableColumn, NATIVE_COMPONENTS_LANGUAGE_ID, NATIVE_COMPONENTS_SCHEMA_VERSION, NativeColumnAlignment, NativeComponent, NativeComponentsLimits, NativeComponentTone, NativeTextVariant } from './nativeComponents.js';
+import {
+	INativeBar,
+	INativeComponentsDocument,
+	INativeTableColumn,
+	NATIVE_COMPONENTS_LANGUAGE_ID,
+	NATIVE_COMPONENTS_SCHEMA_VERSION,
+	NativeColumnAlignment,
+	NativeComponent,
+	NativeComponentsLimits,
+	NativeComponentTone,
+	NativeTextVariant
+} from './nativeComponents.js';
 
 export interface INativeComponentsError {
 	/** A localized reason that an author can act on. */
@@ -14,8 +25,7 @@ export interface INativeComponentsError {
 }
 
 export type NativeComponentsParseResult =
-	| { readonly document: INativeComponentsDocument; readonly error?: undefined }
-	| { readonly document?: undefined; readonly error: INativeComponentsError };
+	{ readonly document: INativeComponentsDocument; readonly error?: undefined } | { readonly document?: undefined; readonly error: INativeComponentsError };
 
 /**
  * Parses and validates the markup of a native components block.
@@ -32,11 +42,11 @@ export function parseNativeComponents(source: string, fenceInfo: string = NATIVE
 	try {
 		checkVersion(fenceInfo);
 		if (source.length > NativeComponentsLimits.sourceLength) {
-			throw new MarkupError(localize('nativeComponents.tooLarge', "The block is longer than {0} characters.", NativeComponentsLimits.sourceLength));
+			throw new MarkupError(localize('nativeComponents.tooLarge', 'The block is longer than {0} characters.', NativeComponentsLimits.sourceLength));
 		}
 		const children = toComponents(new MarkupReader(source).readDocument(), undefined);
 		if (children.length === 0) {
-			throw new MarkupError(localize('nativeComponents.empty', "The block has no components."));
+			throw new MarkupError(localize('nativeComponents.empty', 'The block has no components.'));
 		}
 		return { document: { version: NATIVE_COMPONENTS_SCHEMA_VERSION, children } };
 	} catch (error) {
@@ -48,7 +58,10 @@ export function parseNativeComponents(source: string, fenceInfo: string = NATIVE
 }
 
 class MarkupError extends Error {
-	constructor(message: string, readonly line?: number) {
+	constructor(
+		message: string,
+		readonly line?: number
+	) {
 		super(message);
 	}
 }
@@ -64,10 +77,24 @@ function checkVersion(fenceInfo: string): void {
 			if (Number(version) === NATIVE_COMPONENTS_SCHEMA_VERSION) {
 				return;
 			}
-			throw new MarkupError(localize('nativeComponents.unsupportedVersion', "The block uses schema version {0}, but this version of VS Code supports version {1}.", version, NATIVE_COMPONENTS_SCHEMA_VERSION));
+			throw new MarkupError(
+				localize(
+					'nativeComponents.unsupportedVersion',
+					'The block uses schema version {0}, but this version of VS Code supports version {1}.',
+					version,
+					NATIVE_COMPONENTS_SCHEMA_VERSION
+				)
+			);
 		}
 	}
-	throw new MarkupError(localize('nativeComponents.fenceInfo', "The fence can only name the language {0}, optionally followed by a schema version such as v{1}.", NATIVE_COMPONENTS_LANGUAGE_ID, NATIVE_COMPONENTS_SCHEMA_VERSION));
+	throw new MarkupError(
+		localize(
+			'nativeComponents.fenceInfo',
+			'The fence can only name the language {0}, optionally followed by a schema version such as v{1}.',
+			NATIVE_COMPONENTS_LANGUAGE_ID,
+			NATIVE_COMPONENTS_SCHEMA_VERSION
+		)
+	);
 }
 
 //#region Markup
@@ -85,18 +112,21 @@ interface IMarkupElement {
 
 type MarkupContent = Pick<IMarkupElement, 'children' | 'text' | 'textLine'>;
 
-const namedEntities: { readonly [name: string]: string } = { amp: '&', lt: '<', gt: '>', quot: '"', apos: '\'' };
+const namedEntities: { readonly [name: string]: string } = { amp: '&', lt: '<', gt: '>', quot: '"', apos: `'` };
 
 /** Decodes the entities that let a literal contain markup characters. Any other `&` is kept as written. */
 function decodeEntities(text: string): string {
-	return text.replace(/&(?:#x(?<hex>[0-9a-fA-F]{1,6})|#(?<decimal>[0-9]{1,7})|(?<name>amp|lt|gt|quot|apos));/g, (match, hex: string | undefined, decimal: string | undefined, name: string | undefined) => {
-		if (name) {
-			return namedEntities[name];
+	return text.replace(
+		/&(?:#x(?<hex>[0-9a-fA-F]{1,6})|#(?<decimal>[0-9]{1,7})|(?<name>amp|lt|gt|quot|apos));/g,
+		(match, hex: string | undefined, decimal: string | undefined, name: string | undefined) => {
+			if (name) {
+				return namedEntities[name];
+			}
+			const codePoint = hex ? parseInt(hex, 16) : parseInt(decimal!, 10);
+			const isScalarValue = codePoint <= 0x10ffff && (codePoint < 0xd800 || codePoint > 0xdfff);
+			return isScalarValue ? String.fromCodePoint(codePoint) : match;
 		}
-		const codePoint = hex ? parseInt(hex, 16) : parseInt(decimal!, 10);
-		const isScalarValue = codePoint <= 0x10FFFF && (codePoint < 0xD800 || codePoint > 0xDFFF);
-		return isScalarValue ? String.fromCodePoint(codePoint) : match;
-	});
+	);
 }
 
 /**
@@ -109,17 +139,16 @@ function collapseWhitespace(text: string): string {
 
 /** Reads the tag structure of a block without interpreting component names or attributes. */
 class MarkupReader {
-
 	private offset = 0;
 	private line = 1;
 	private components = 0;
 
-	constructor(private readonly source: string) { }
+	constructor(private readonly source: string) {}
 
 	readDocument(): readonly IMarkupElement[] {
 		const content = this.readContent(undefined, 0);
 		if (content.text) {
-			throw new MarkupError(localize('nativeComponents.topLevelText', "Text must be inside a component, such as \"Text\"."), content.textLine);
+			throw new MarkupError(localize('nativeComponents.topLevelText', 'Text must be inside a component, such as "Text".'), content.textLine);
 		}
 		return content.children;
 	}
@@ -147,7 +176,7 @@ class MarkupReader {
 
 			if (tagStart === -1) {
 				if (parent !== undefined) {
-					throw new MarkupError(localize('nativeComponents.unclosed', "\"{0}\" is not closed. Expected {1}.", parent, `</${parent}>`), this.line);
+					throw new MarkupError(localize('nativeComponents.unclosed', '"{0}" is not closed. Expected {1}.', parent, `</${parent}>`), this.line);
 				}
 				break;
 			}
@@ -166,9 +195,12 @@ class MarkupReader {
 		const name = this.readName();
 		this.skipWhitespace();
 		if (parent === undefined || name !== parent || this.source[this.offset] !== '>') {
-			throw new MarkupError(parent === undefined
-				? localize('nativeComponents.unexpectedClosingTag', "Unexpected closing tag {0}.", `</${name}>`)
-				: localize('nativeComponents.mismatchedClosingTag', "Expected {0} to close \"{1}\".", `</${parent}>`, parent), line);
+			throw new MarkupError(
+				parent === undefined
+					? localize('nativeComponents.unexpectedClosingTag', 'Unexpected closing tag {0}.', `</${name}>`)
+					: localize('nativeComponents.mismatchedClosingTag', 'Expected {0} to close "{1}".', `</${parent}>`, parent),
+				line
+			);
 		}
 		this.advance(this.offset + 1);
 	}
@@ -178,13 +210,19 @@ class MarkupReader {
 		this.advance(this.offset + 1);
 		const name = this.readName();
 		if (!name) {
-			throw new MarkupError(localize('nativeComponents.unexpectedTagStart', "Expected a component name after \"<\". Write a literal \"<\" in text as {0}.", '&lt;'), line);
+			throw new MarkupError(
+				localize('nativeComponents.unexpectedTagStart', 'Expected a component name after "<". Write a literal "<" in text as {0}.', '&lt;'),
+				line
+			);
 		}
 		if (++this.components > NativeComponentsLimits.components) {
-			throw new MarkupError(localize('nativeComponents.tooManyComponents', "The block has more than {0} components.", NativeComponentsLimits.components), line);
+			throw new MarkupError(
+				localize('nativeComponents.tooManyComponents', 'The block has more than {0} components.', NativeComponentsLimits.components),
+				line
+			);
 		}
 		if (depth > NativeComponentsLimits.depth) {
-			throw new MarkupError(localize('nativeComponents.tooDeep', "Components are nested more than {0} levels deep.", NativeComponentsLimits.depth), line);
+			throw new MarkupError(localize('nativeComponents.tooDeep', 'Components are nested more than {0} levels deep.', NativeComponentsLimits.depth), line);
 		}
 
 		const attributes = new Map<string, string>();
@@ -200,7 +238,7 @@ class MarkupReader {
 				return { name, line, attributes, ...this.readContent(name, depth) };
 			}
 			if (character === undefined) {
-				throw new MarkupError(localize('nativeComponents.unclosedTag', "The \"{0}\" tag is not closed.", name), line);
+				throw new MarkupError(localize('nativeComponents.unclosedTag', 'The "{0}" tag is not closed.', name), line);
 			}
 			if (character === '{') {
 				throw this.expressionError();
@@ -213,7 +251,10 @@ class MarkupReader {
 		const line = this.line;
 		const name = this.readName();
 		if (!name) {
-			throw new MarkupError(localize('nativeComponents.unexpectedCharacter', "Unexpected \"{0}\" in the \"{1}\" tag.", this.source[this.offset], element), line);
+			throw new MarkupError(
+				localize('nativeComponents.unexpectedCharacter', 'Unexpected "{0}" in the "{1}" tag.', this.source[this.offset], element),
+				line
+			);
 		}
 		this.skipWhitespace();
 		let quote: string | undefined;
@@ -225,19 +266,27 @@ class MarkupReader {
 		if (quote === '{') {
 			throw this.expressionError();
 		}
-		const valueEnd = quote === '"' || quote === '\'' ? this.source.indexOf(quote, this.offset + 1) : -1;
+		const valueEnd = quote === '"' || quote === `'` ? this.source.indexOf(quote, this.offset + 1) : -1;
 		if (valueEnd === -1) {
-			throw new MarkupError(localize('nativeComponents.unquotedAttribute', "The \"{0}\" attribute of \"{1}\" needs a value in quotes.", name, element), line);
+			throw new MarkupError(localize('nativeComponents.unquotedAttribute', 'The "{0}" attribute of "{1}" needs a value in quotes.', name, element), line);
 		}
 		if (attributes.has(name)) {
-			throw new MarkupError(localize('nativeComponents.duplicateAttribute', "The \"{0}\" attribute of \"{1}\" is set more than once.", name, element), line);
+			throw new MarkupError(localize('nativeComponents.duplicateAttribute', 'The "{0}" attribute of "{1}" is set more than once.', name, element), line);
 		}
 		attributes.set(name, collapseWhitespace(decodeEntities(this.source.substring(this.offset + 1, valueEnd))));
 		this.advance(valueEnd + 1);
 	}
 
 	private expressionError(): MarkupError {
-		return new MarkupError(localize('nativeComponents.expression', "Expressions in braces are not supported. Use quoted literal values, and write a literal brace in text as {0} or {1}.", '&#123;', '&#125;'), this.line);
+		return new MarkupError(
+			localize(
+				'nativeComponents.expression',
+				'Expressions in braces are not supported. Use quoted literal values, and write a literal brace in text as {0} or {1}.',
+				'&#123;',
+				'&#125;'
+			),
+			this.line
+		);
 	}
 
 	private readName(): string {
@@ -277,78 +326,131 @@ const columnAlignments: readonly NativeColumnAlignment[] = ['start', 'end'];
 
 /** Converts the components that may appear at the top level and inside layout components. */
 const componentConverters = new Map<string, (element: IMarkupElement) => NativeComponent>([
-	['Stack', element => {
-		checkAttributes(element, []);
-		return { type: 'stack', children: toChildComponents(element) };
-	}],
-	['Columns', element => {
-		checkAttributes(element, []);
-		return { type: 'columns', children: toChildComponents(element) };
-	}],
-	['Text', element => {
-		checkAttributes(element, ['variant']);
-		return { type: 'text', variant: oneOf(element, 'variant', textVariants), text: requiredText(element) };
-	}],
-	['Metric', element => {
-		checkAttributes(element, ['label', 'value', 'delta', 'tone']);
-		checkEmpty(element);
-		return { type: 'metric', label: required(element, 'label'), value: required(element, 'value'), delta: element.attributes.get('delta') || undefined, tone: oneOf(element, 'tone', tones) };
-	}],
-	['Badge', element => {
-		checkAttributes(element, ['tone']);
-		return { type: 'badge', text: requiredText(element), tone: oneOf(element, 'tone', tones) };
-	}],
-	['Table', element => {
-		checkAttributes(element, ['caption']);
-		const columns: INativeTableColumn[] = [];
-		const rows: string[][] = [];
-		for (const child of childElements(element, ['Column', 'Row'])) {
-			if (child.name === 'Column') {
-				if (rows.length > 0) {
-					throw new MarkupError(localize('nativeComponents.columnAfterRow', "Every \"Column\" of a \"Table\" must come before its first \"Row\"."), child.line);
-				}
-				checkAttributes(child, ['align']);
-				checkNoChildren(child);
-				columns.push({ header: child.text, align: oneOf(child, 'align', columnAlignments) });
-			} else {
-				checkAttributes(child, []);
-				const cells = childElements(child, ['Cell']).map(cell => {
-					checkAttributes(cell, []);
-					checkNoChildren(cell);
-					return cell.text;
-				});
-				if (cells.length !== columns.length) {
-					throw new MarkupError(localize('nativeComponents.cellCount', "The number of cells in this row ({0}) does not match the number of columns ({1}).", cells.length, columns.length), child.line);
-				}
-				rows.push(cells);
-			}
+	[
+		'Stack',
+		element => {
+			checkAttributes(element, []);
+			return { type: 'stack', children: toChildComponents(element) };
 		}
-		checkCount(element, 'Column', columns.length, NativeComponentsLimits.tableColumns);
-		checkCount(element, 'Row', rows.length, NativeComponentsLimits.tableRows);
-		return { type: 'table', caption: element.attributes.get('caption') || undefined, columns, rows };
-	}],
-	['BarChart', element => {
-		checkAttributes(element, ['title', 'unit']);
-		const bars = childElements(element, ['Bar']).map((bar): INativeBar => {
-			checkAttributes(bar, ['label', 'value']);
-			checkEmpty(bar);
-			const valueText = required(bar, 'value');
-			if (!/^\d+(?:\.\d+)?$/.test(valueText) || !Number.isFinite(Number(valueText))) {
-				throw new MarkupError(localize('nativeComponents.barValue', "The \"value\" of a \"Bar\" must be a number that is not negative, such as 12.5, without a unit or separators. Found \"{0}\".", valueText), bar.line);
+	],
+	[
+		'Columns',
+		element => {
+			checkAttributes(element, []);
+			return { type: 'columns', children: toChildComponents(element) };
+		}
+	],
+	[
+		'Text',
+		element => {
+			checkAttributes(element, ['variant']);
+			return { type: 'text', variant: oneOf(element, 'variant', textVariants), text: requiredText(element) };
+		}
+	],
+	[
+		'Metric',
+		element => {
+			checkAttributes(element, ['label', 'value', 'delta', 'tone']);
+			checkEmpty(element);
+			return {
+				type: 'metric',
+				label: required(element, 'label'),
+				value: required(element, 'value'),
+				delta: element.attributes.get('delta') || undefined,
+				tone: oneOf(element, 'tone', tones)
+			};
+		}
+	],
+	[
+		'Badge',
+		element => {
+			checkAttributes(element, ['tone']);
+			return { type: 'badge', text: requiredText(element), tone: oneOf(element, 'tone', tones) };
+		}
+	],
+	[
+		'Table',
+		element => {
+			checkAttributes(element, ['caption']);
+			const columns: INativeTableColumn[] = [];
+			const rows: string[][] = [];
+			for (const child of childElements(element, ['Column', 'Row'])) {
+				if (child.name === 'Column') {
+					if (rows.length > 0) {
+						throw new MarkupError(
+							localize('nativeComponents.columnAfterRow', 'Every "Column" of a "Table" must come before its first "Row".'),
+							child.line
+						);
+					}
+					checkAttributes(child, ['align']);
+					checkNoChildren(child);
+					columns.push({ header: child.text, align: oneOf(child, 'align', columnAlignments) });
+				} else {
+					checkAttributes(child, []);
+					const cells = childElements(child, ['Cell']).map(cell => {
+						checkAttributes(cell, []);
+						checkNoChildren(cell);
+						return cell.text;
+					});
+					if (cells.length !== columns.length) {
+						throw new MarkupError(
+							localize(
+								'nativeComponents.cellCount',
+								'The number of cells in this row ({0}) does not match the number of columns ({1}).',
+								cells.length,
+								columns.length
+							),
+							child.line
+						);
+					}
+					rows.push(cells);
+				}
 			}
-			return { label: required(bar, 'label'), value: Number(valueText), valueText };
-		});
-		checkCount(element, 'Bar', bars.length, NativeComponentsLimits.bars);
-		return { type: 'barChart', title: required(element, 'title'), unit: element.attributes.get('unit') || undefined, bars };
-	}],
-	['Disclosure', element => {
-		checkAttributes(element, ['summary']);
-		return { type: 'disclosure', summary: required(element, 'summary'), children: toChildComponents(element) };
-	}],
+			checkCount(element, 'Column', columns.length, NativeComponentsLimits.tableColumns);
+			checkCount(element, 'Row', rows.length, NativeComponentsLimits.tableRows);
+			return { type: 'table', caption: element.attributes.get('caption') || undefined, columns, rows };
+		}
+	],
+	[
+		'BarChart',
+		element => {
+			checkAttributes(element, ['title', 'unit']);
+			const bars = childElements(element, ['Bar']).map((bar): INativeBar => {
+				checkAttributes(bar, ['label', 'value']);
+				checkEmpty(bar);
+				const valueText = required(bar, 'value');
+				if (!/^\d+(?:\.\d+)?$/.test(valueText) || !Number.isFinite(Number(valueText))) {
+					throw new MarkupError(
+						localize(
+							'nativeComponents.barValue',
+							'The "value" of a "Bar" must be a number that is not negative, such as 12.5, without a unit or separators. Found "{0}".',
+							valueText
+						),
+						bar.line
+					);
+				}
+				return { label: required(bar, 'label'), value: Number(valueText), valueText };
+			});
+			checkCount(element, 'Bar', bars.length, NativeComponentsLimits.bars);
+			return { type: 'barChart', title: required(element, 'title'), unit: element.attributes.get('unit') || undefined, bars };
+		}
+	],
+	[
+		'Disclosure',
+		element => {
+			checkAttributes(element, ['summary']);
+			return { type: 'disclosure', summary: required(element, 'summary'), children: toChildComponents(element) };
+		}
+	]
 ]);
 
 /** The components that only have a meaning inside another one. */
-const nestedComponentParents = new Map([['Column', 'Table'], ['Row', 'Table'], ['Cell', 'Row'], ['Bar', 'BarChart']]);
+const nestedComponentParents = new Map([
+	['Column', 'Table'],
+	['Row', 'Table'],
+	['Cell', 'Row'],
+	['Bar', 'BarChart']
+]);
 
 function toComponents(elements: readonly IMarkupElement[], parent: IMarkupElement | undefined): NativeComponent[] {
 	return elements.map(element => {
@@ -363,7 +465,7 @@ function toComponents(elements: readonly IMarkupElement[], parent: IMarkupElemen
 function toChildComponents(element: IMarkupElement): NativeComponent[] {
 	checkNoText(element);
 	if (element.children.length === 0) {
-		throw new MarkupError(localize('nativeComponents.noChildren', "\"{0}\" needs at least one component inside it.", element.name), element.line);
+		throw new MarkupError(localize('nativeComponents.noChildren', '"{0}" needs at least one component inside it.', element.name), element.line);
 	}
 	return toComponents(element.children, element);
 }
@@ -381,20 +483,32 @@ function childElements(element: IMarkupElement, allowed: readonly string[]): rea
 function unexpectedElementError(element: IMarkupElement, parent: string | undefined, allowed: readonly string[]): MarkupError {
 	const expectedParent = nestedComponentParents.get(element.name);
 	if (expectedParent) {
-		return new MarkupError(localize('nativeComponents.misplaced', "\"{0}\" is only allowed directly inside \"{1}\".", element.name, expectedParent), element.line);
+		return new MarkupError(
+			localize('nativeComponents.misplaced', '"{0}" is only allowed directly inside "{1}".', element.name, expectedParent),
+			element.line
+		);
 	}
 	if (componentConverters.has(element.name) && parent) {
-		return new MarkupError(localize('nativeComponents.notAllowedInside', "\"{0}\" is not allowed inside \"{1}\". Allowed: {2}.", element.name, parent, allowed.join(', ')), element.line);
+		return new MarkupError(
+			localize('nativeComponents.notAllowedInside', '"{0}" is not allowed inside "{1}". Allowed: {2}.', element.name, parent, allowed.join(', ')),
+			element.line
+		);
 	}
-	return new MarkupError(localize('nativeComponents.unknownComponent', "Unknown component \"{0}\". Available here: {1}.", element.name, allowed.join(', ')), element.line);
+	return new MarkupError(
+		localize('nativeComponents.unknownComponent', 'Unknown component "{0}". Available here: {1}.', element.name, allowed.join(', ')),
+		element.line
+	);
 }
 
 function checkAttributes(element: IMarkupElement, allowed: readonly string[]): void {
 	for (const name of element.attributes.keys()) {
 		if (!allowed.includes(name)) {
-			throw new MarkupError(allowed.length > 0
-				? localize('nativeComponents.unknownAttribute', "Unknown attribute \"{0}\" on \"{1}\". Allowed: {2}.", name, element.name, allowed.join(', '))
-				: localize('nativeComponents.noAttributes', "Unknown attribute \"{0}\" on \"{1}\", which has no attributes.", name, element.name), element.line);
+			throw new MarkupError(
+				allowed.length > 0
+					? localize('nativeComponents.unknownAttribute', 'Unknown attribute "{0}" on "{1}". Allowed: {2}.', name, element.name, allowed.join(', '))
+					: localize('nativeComponents.noAttributes', 'Unknown attribute "{0}" on "{1}", which has no attributes.', name, element.name),
+				element.line
+			);
 		}
 	}
 }
@@ -402,7 +516,7 @@ function checkAttributes(element: IMarkupElement, allowed: readonly string[]): v
 function required(element: IMarkupElement, name: string): string {
 	const value = element.attributes.get(name);
 	if (!value) {
-		throw new MarkupError(localize('nativeComponents.missingAttribute', "\"{0}\" needs a \"{1}\" attribute.", element.name, name), element.line);
+		throw new MarkupError(localize('nativeComponents.missingAttribute', '"{0}" needs a "{1}" attribute.', element.name, name), element.line);
 	}
 	return value;
 }
@@ -415,7 +529,10 @@ function oneOf<T extends string>(element: IMarkupElement, name: string, values: 
 	}
 	const match = values.find(candidate => candidate === value);
 	if (match === undefined) {
-		throw new MarkupError(localize('nativeComponents.invalidValue', "\"{0}\" is not a valid \"{1}\" for \"{2}\". Allowed: {3}.", value, name, element.name, values.join(', ')), element.line);
+		throw new MarkupError(
+			localize('nativeComponents.invalidValue', '"{0}" is not a valid "{1}" for "{2}". Allowed: {3}.', value, name, element.name, values.join(', ')),
+			element.line
+		);
 	}
 	return match;
 }
@@ -423,35 +540,54 @@ function oneOf<T extends string>(element: IMarkupElement, name: string, values: 
 function requiredText(element: IMarkupElement): string {
 	checkNoChildren(element);
 	if (!element.text) {
-		throw new MarkupError(localize('nativeComponents.missingText', "\"{0}\" needs text between its tags.", element.name), element.line);
+		throw new MarkupError(localize('nativeComponents.missingText', '"{0}" needs text between its tags.', element.name), element.line);
 	}
 	return element.text;
 }
 
 function checkNoChildren(element: IMarkupElement): void {
 	if (element.children.length > 0) {
-		throw new MarkupError(localize('nativeComponents.textOnly', "\"{0}\" can only contain text, but contains \"{1}\".", element.name, element.children[0].name), element.children[0].line);
+		throw new MarkupError(
+			localize('nativeComponents.textOnly', '"{0}" can only contain text, but contains "{1}".', element.name, element.children[0].name),
+			element.children[0].line
+		);
 	}
 }
 
 function checkNoText(element: IMarkupElement): void {
 	if (element.text) {
-		throw new MarkupError(localize('nativeComponents.unexpectedText', "\"{0}\" cannot contain text. Put text in a \"Text\" component.", element.name), element.textLine);
+		throw new MarkupError(
+			localize('nativeComponents.unexpectedText', '"{0}" cannot contain text. Put text in a "Text" component.', element.name),
+			element.textLine
+		);
 	}
 }
 
 function checkEmpty(element: IMarkupElement): void {
 	if (element.text || element.children.length > 0) {
-		throw new MarkupError(localize('nativeComponents.notEmpty', "\"{0}\" cannot have content. Set its attributes instead.", element.name), element.textLine ?? element.children[0].line);
+		throw new MarkupError(
+			localize('nativeComponents.notEmpty', '"{0}" cannot have content. Set its attributes instead.', element.name),
+			element.textLine ?? element.children[0].line
+		);
 	}
 }
 
 function checkCount(element: IMarkupElement, child: string, count: number, limit: number): void {
 	if (count === 0) {
-		throw new MarkupError(localize('nativeComponents.missingChild', "\"{0}\" needs at least one \"{1}\".", element.name, child), element.line);
+		throw new MarkupError(localize('nativeComponents.missingChild', '"{0}" needs at least one "{1}".', element.name, child), element.line);
 	}
 	if (count > limit) {
-		throw new MarkupError(localize('nativeComponents.tooManyChildren', "\"{0}\" has {1} \"{2}\" components, which is more than the limit of {3}.", element.name, count, child, limit), element.line);
+		throw new MarkupError(
+			localize(
+				'nativeComponents.tooManyChildren',
+				'"{0}" has {1} "{2}" components, which is more than the limit of {3}.',
+				element.name,
+				count,
+				child,
+				limit
+			),
+			element.line
+		);
 	}
 }
 

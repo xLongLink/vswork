@@ -18,16 +18,18 @@ export class PlanAgentDefaultModel extends DefaultModelContribution {
 	static readonly modelLabels = arrays.modelLabels;
 	static readonly modelDescriptions = arrays.modelDescriptions;
 
-	constructor(
-		@ILanguageModelsService languageModelsService: ILanguageModelsService,
-		@ILogService logService: ILogService,
-	) {
-		super(arrays, {
-			configKey: ChatConfiguration.PlanAgentDefaultModel,
-			configSectionId: 'chatSidebar',
-			logPrefix: '[PlanAgentDefaultModel]',
-			filter: metadata => !!metadata.capabilities?.toolCalling,
-		}, languageModelsService, logService);
+	constructor(@ILanguageModelsService languageModelsService: ILanguageModelsService, @ILogService logService: ILogService) {
+		super(
+			arrays,
+			{
+				configKey: ChatConfiguration.PlanAgentDefaultModel,
+				configSectionId: 'chatSidebar',
+				logPrefix: '[PlanAgentDefaultModel]',
+				filter: metadata => !!metadata.capabilities?.toolCalling
+			},
+			languageModelsService,
+			logService
+		);
 	}
 }
 

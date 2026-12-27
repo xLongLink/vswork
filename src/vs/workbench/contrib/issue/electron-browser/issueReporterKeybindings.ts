@@ -25,7 +25,6 @@ export const ISSUE_REPORTER_TOGGLE_RECORDING_COMMAND_ID = 'workbench.action.issu
 
 /** Keeps capture shortcuts active in either host, including source controls that consume keyboard events. */
 export class IssueReporterOpenStateContribution extends Disposable {
-
 	static readonly ID = 'workbench.contrib.issueReporterOpenState';
 
 	private issueReporterOpen = false;
@@ -34,21 +33,28 @@ export class IssueReporterOpenStateContribution extends Disposable {
 		@IEditorService private readonly editorService: IEditorService,
 		@IContextKeyService contextKeyService: IContextKeyService,
 		@ICommandService private readonly commandService: ICommandService,
-		@IKeybindingService private readonly keybindingService: IKeybindingService,
+		@IKeybindingService private readonly keybindingService: IKeybindingService
 	) {
 		super();
 		const ctx = IssueReporterOpenContext.bindTo(contextKeyService);
 		const update = () => {
-			this.issueReporterOpen = !!IssueReporterController.getAnyLiveInstance() || this.editorService.editors.some(e => e instanceof IssueReporterEditorInput);
+			this.issueReporterOpen =
+				!!IssueReporterController.getAnyLiveInstance() || this.editorService.editors.some(e => e instanceof IssueReporterEditorInput);
 			ctx.set(this.issueReporterOpen);
 		};
 		this._register(this.editorService.onDidEditorsChange(update));
 		this._register(IssueReporterController.onDidChangeInstances(update));
 		update();
 
-		this._register(Event.runAndSubscribe(dom.onDidRegisterWindow, ({ window, disposables }) => {
-			disposables.add(dom.addDisposableListener(window, dom.EventType.KEY_DOWN, e => this.dispatchCapturePhase(e), true /* capture */));
-		}, { window: mainWindow, disposables: this._store }));
+		this._register(
+			Event.runAndSubscribe(
+				dom.onDidRegisterWindow,
+				({ window, disposables }) => {
+					disposables.add(dom.addDisposableListener(window, dom.EventType.KEY_DOWN, e => this.dispatchCapturePhase(e), true /* capture */));
+				},
+				{ window: mainWindow, disposables: this._store }
+			)
+		);
 	}
 
 	private dispatchCapturePhase(e: KeyboardEvent): void {
@@ -58,7 +64,10 @@ export class IssueReporterOpenStateContribution extends Disposable {
 		const evt = new StandardKeyboardEvent(e);
 		const target = evt.target ?? mainWindow.document.body;
 		const resolved = this.keybindingService.softDispatch(evt, target);
-		if (resolved.kind !== ResultKind.KbFound || (resolved.commandId !== ISSUE_REPORTER_CAPTURE_SCREENSHOT_COMMAND_ID && resolved.commandId !== ISSUE_REPORTER_TOGGLE_RECORDING_COMMAND_ID)) {
+		if (
+			resolved.kind !== ResultKind.KbFound ||
+			(resolved.commandId !== ISSUE_REPORTER_CAPTURE_SCREENSHOT_COMMAND_ID && resolved.commandId !== ISSUE_REPORTER_TOGGLE_RECORDING_COMMAND_ID)
+		) {
 			return;
 		}
 		e.preventDefault();
@@ -85,7 +94,7 @@ KeybindingsRegistry.registerCommandAndKeybindingRule({
 	weight: KeybindingWeight.WorkbenchContrib,
 	when: IssueReporterOpenContext,
 	primary: KeyMod.CtrlCmd | KeyMod.Shift | KeyCode.KeyS,
-	handler: () => withWizard(wizard => wizard.triggerCaptureScreenshot()),
+	handler: () => withWizard(wizard => wizard.triggerCaptureScreenshot())
 });
 
 KeybindingsRegistry.registerCommandAndKeybindingRule({
@@ -93,5 +102,5 @@ KeybindingsRegistry.registerCommandAndKeybindingRule({
 	weight: KeybindingWeight.WorkbenchContrib,
 	when: IssueReporterOpenContext,
 	primary: KeyMod.CtrlCmd | KeyMod.Shift | KeyCode.KeyR,
-	handler: () => withWizard(wizard => wizard.triggerToggleRecording()),
+	handler: () => withWizard(wizard => wizard.triggerToggleRecording())
 });

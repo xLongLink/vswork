@@ -30,29 +30,26 @@ import { ILabelService } from '../../../../../platform/label/common/label.js';
  * the creation process. The user sees only their message.
  */
 export class CustomizationCreatorService {
-
 	constructor(
 		@ICommandService private readonly commandService: ICommandService,
 		@IChatService private readonly chatService: IChatService,
 		@IChatWidgetService private readonly chatWidgetService: IChatWidgetService,
 		@IQuickInputService private readonly quickInputService: IQuickInputService,
 		@IInstantiationService private readonly instantiationService: IInstantiationService,
-		@ICustomizationHarnessService private readonly harnessService: ICustomizationHarnessService,
-
-	) { }
+		@ICustomizationHarnessService private readonly harnessService: ICustomizationHarnessService
+	) {}
 
 	async createWithAI(type: PromptsType, workspaceFolder?: URI): Promise<void> {
 		const currentSessionResource = this.harnessService.activeSessionResource.get();
 
-
 		// Ask for the name before entering chat
 		const typeLabel = getTypeLabel(type);
 		const name = await this.quickInputService.input({
-			prompt: localize('generateName', "Name for the new {0}", typeLabel),
-			placeHolder: localize('generateNamePlaceholder', "e.g., my-{0}", typeLabel),
-			validateInput: async (value) => {
+			prompt: localize('generateName', 'Name for the new {0}', typeLabel),
+			placeHolder: localize('generateNamePlaceholder', 'e.g., my-{0}', typeLabel),
+			validateInput: async value => {
 				if (!value || !value.trim()) {
-					return localize('nameRequired', "Name is required");
+					return localize('nameRequired', 'Name is required');
 				}
 				return undefined;
 			}
@@ -69,12 +66,7 @@ export class CustomizationCreatorService {
 
 		// Capture project root BEFORE opening new chat (which may change active session)
 		const picker = this.instantiationService.createInstance(CustomizationLocationPicker);
-		const targetDir = await picker.resolveTargetDirectoryWithPicker(
-			currentSessionResource,
-			type,
-			'local',
-			workspaceFolder,
-		);
+		const targetDir = await picker.resolveTargetDirectoryWithPicker(currentSessionResource, type, 'local', workspaceFolder);
 		if (targetDir === null) {
 			return; // User cancelled the picker
 		}
@@ -101,13 +93,12 @@ export class CustomizationCreatorService {
 					name: 'customization-creator',
 					content: systemInstructions,
 					toolReferences: [],
-					allowedSubagents: undefined,
-				},
-			},
+					allowedSubagents: undefined
+				}
+			}
 		});
 	}
 }
-
 
 export class CustomizationLocationPicker {
 	constructor(
@@ -115,18 +106,29 @@ export class CustomizationLocationPicker {
 		@ICustomizationHarnessService private readonly harnessService: ICustomizationHarnessService,
 		@IInstantiationService private readonly instantiationService: IInstantiationService,
 		@ILabelService private readonly labelService: ILabelService
-	) { }
+	) {}
 
 	/** Resolves a writable target URI, or `null` when the user cancels destination selection. */
-	public async resolveTargetDirectoryWithPicker(sessionResource: URI, type: PromptsType, target?: 'local' | 'user', workspaceFolder?: URI): Promise<URI | undefined | null> {
+	public async resolveTargetDirectoryWithPicker(
+		sessionResource: URI,
+		type: PromptsType,
+		target?: 'local' | 'user',
+		workspaceFolder?: URI
+	): Promise<URI | undefined | null> {
 		const folder = await this.resolveTargetFolderWithPicker(sessionResource, type, target, workspaceFolder);
 		return folder ? folder.uri : folder;
 	}
 
 	/** Resolves a writable target folder, asking the user when more than one destination is available. */
-	public async resolveTargetFolderWithPicker(sessionResource: URI, type: PromptsType, target?: 'local' | 'user', workspaceFolder?: URI): Promise<ICustomizationSourceFolder | undefined | null> {
-		const matchingFolders = (await this.resolveTargetFolders(sessionResource, type, target))
-			?.filter(folder => !workspaceFolder || folder.source !== 'local' || folder.workspaceGroupId === workspaceFolder.toString());
+	public async resolveTargetFolderWithPicker(
+		sessionResource: URI,
+		type: PromptsType,
+		target?: 'local' | 'user',
+		workspaceFolder?: URI
+	): Promise<ICustomizationSourceFolder | undefined | null> {
+		const matchingFolders = (await this.resolveTargetFolders(sessionResource, type, target))?.filter(
+			folder => !workspaceFolder || folder.source !== 'local' || folder.workspaceGroupId === workspaceFolder.toString()
+		);
 		if (!matchingFolders?.length) {
 			return undefined;
 		}
@@ -136,16 +138,21 @@ export class CustomizationLocationPicker {
 		const items: (IQuickPickItem & { folder: ICustomizationSourceFolder })[] = matchingFolders.map(folder => ({
 			label: folder.label,
 			description: this.labelService.getUriLabel(folder.uri, { relative: true, noPrefix: !!workspaceFolder && folder.source === 'local' }),
-			folder,
+			folder
 		}));
 		const picked = await this.quickInputService.pick(items, {
-			placeHolder: localize('selectTargetDirectory', "Select a directory for the new customization file"),
+			placeHolder: localize('selectTargetDirectory', 'Select a directory for the new customization file')
 		});
 		return picked?.folder ?? null;
 	}
 
 	/** Returns writable source folders without prompting for a destination. */
-	public async resolveTargetFolders(sessionResource: URI, type: PromptsType, target?: 'local' | 'user', token = CancellationToken.None): Promise<readonly ICustomizationSourceFolder[] | undefined> {
+	public async resolveTargetFolders(
+		sessionResource: URI,
+		type: PromptsType,
+		target?: 'local' | 'user',
+		token = CancellationToken.None
+	): Promise<readonly ICustomizationSourceFolder[] | undefined> {
 		const sessionType = getChatSessionType(sessionResource);
 		const descriptor = this.harnessService.findHarnessById(sessionType);
 		const provider = descriptor?.itemProvider ?? this.instantiationService.createInstance(PromptsServiceCustomizationItemProvider);
@@ -153,9 +160,8 @@ export class CustomizationLocationPicker {
 			return undefined;
 		}
 		const allFolders = await provider.provideSourceFolders(sessionResource, type, token);
-		return allFolders?.filter(folder => target ? folder.source === target : folder.source === 'local' || folder.source === 'user');
+		return allFolders?.filter(folder => (target ? folder.source === target : folder.source === 'local' || folder.source === 'user'));
 	}
-
 }
 
 /**
@@ -179,10 +185,7 @@ export function resolveWorkspaceTargetDirectory(workspaceService: IAICustomizati
  * Delegates to IPromptsService.getSourceFolders() which returns the appropriate
  * user root (VS Code profile in core, ~/.copilot in sessions).
  */
-export async function resolveUserTargetDirectory(
-	promptsService: IPromptsService,
-	type: PromptsType,
-): Promise<URI | undefined> {
+export async function resolveUserTargetDirectory(promptsService: IPromptsService, type: PromptsType): Promise<URI | undefined> {
 	const folders = await promptsService.getSourceFolders(type);
 	const userFolder = folders.find(f => f.storage === PromptsStorage.user);
 	return userFolder?.uri;
@@ -195,9 +198,7 @@ export async function resolveUserTargetDirectory(
  * Sent as modeInstructions - invisible to the user.
  */
 function buildAgentInstructions(type: PromptsType, targetDir: URI | undefined, name: string): string {
-	const targetHint = targetDir
-		? `\nIMPORTANT: Save the file to this directory: ${targetDir.fsPath}. The name is "${name}".`
-		: `\nThe name is "${name}".`;
+	const targetHint = targetDir ? `\nIMPORTANT: Save the file to this directory: ${targetDir.fsPath}. The name is "${name}".` : `\nThe name is "${name}".`;
 
 	const writePolicy = `
 
@@ -268,12 +269,18 @@ function buildUserMessage(type: PromptsType, targetDir: URI | undefined, name: s
 
 function getTypeLabel(type: PromptsType): string {
 	switch (type) {
-		case PromptsType.agent: return 'agent';
-		case PromptsType.skill: return 'skill';
-		case PromptsType.instructions: return 'instructions';
-		case PromptsType.prompt: return 'prompt';
-		case PromptsType.hook: return 'hook';
-		default: return 'customization';
+		case PromptsType.agent:
+			return 'agent';
+		case PromptsType.skill:
+			return 'skill';
+		case PromptsType.instructions:
+			return 'instructions';
+		case PromptsType.prompt:
+			return 'prompt';
+		case PromptsType.hook:
+			return 'hook';
+		default:
+			return 'customization';
 	}
 }
 

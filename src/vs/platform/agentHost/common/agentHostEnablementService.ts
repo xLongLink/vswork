@@ -10,13 +10,30 @@ import { ConfigurationScope, Extensions as ConfigurationExtensions, IConfigurati
 import { RawContextKey } from '../../contextkey/common/contextkey.js';
 import { createDecorator } from '../../instantiation/common/instantiation.js';
 import { Registry } from '../../registry/common/platform.js';
-import { COPILOT_TEMPORARY_DEFAULT_TO_LOCAL_HARNESS_KEY, managedSettingValue, TemporaryDefaultToLocalHarnessSettingId } from '../../policy/common/copilotManagedSettings.js';
+import {
+	COPILOT_TEMPORARY_DEFAULT_TO_LOCAL_HARNESS_KEY,
+	managedSettingValue,
+	TemporaryDefaultToLocalHarnessSettingId
+} from '../../policy/common/copilotManagedSettings.js';
 
 /** Context key set by {@link IAgentHostEnablementService}. Use in `when` clauses to gate Agent Host UI. */
-export const AGENT_HOST_ENABLED_CONTEXT_KEY = new RawContextKey<boolean>('agentHostEnabled', false, { type: 'boolean', description: nls.localize('agentHostEnabled', "Whether Agent Host features are available and AI features are enabled in this window.") });
+export const AGENT_HOST_ENABLED_CONTEXT_KEY = new RawContextKey<boolean>('agentHostEnabled', false, {
+	type: 'boolean',
+	description: nls.localize('agentHostEnabled', 'Whether Agent Host features are available and AI features are enabled in this window.')
+});
 
 /** Effective setting or experiment value for the existing-session harness indicator in the main VS Code window. */
-export const AGENT_HOST_EXISTING_SESSION_HARNESS_PICKER_ENABLED_CONTEXT_KEY = new RawContextKey<boolean>('agentHostExistingSessionHarnessPickerEnabled', false, { type: 'boolean', description: nls.localize('agentHostExistingSessionHarnessPickerEnabled', "Whether existing Agent Host sessions in the main VS Code window show the current harness as a disabled picker.") });
+export const AGENT_HOST_EXISTING_SESSION_HARNESS_PICKER_ENABLED_CONTEXT_KEY = new RawContextKey<boolean>(
+	'agentHostExistingSessionHarnessPickerEnabled',
+	false,
+	{
+		type: 'boolean',
+		description: nls.localize(
+			'agentHostExistingSessionHarnessPickerEnabled',
+			'Whether existing Agent Host sessions in the main VS Code window show the current harness as a disabled picker.'
+		)
+	}
+);
 
 export const IAgentHostEnablementService = createDecorator<IAgentHostEnablementService>('agentHostEnablementService');
 
@@ -40,12 +57,15 @@ export interface IAgentHostEnablementService {
 const configurationRegistry = Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Configuration);
 configurationRegistry.registerConfiguration({
 	id: 'chat',
-	title: nls.localize('chatConfigurationTitle', "Chat"),
+	title: nls.localize('chatConfigurationTitle', 'Chat'),
 	type: 'object',
 	properties: {
 		[TemporaryDefaultToLocalHarnessSettingId]: {
 			type: 'boolean',
-			description: nls.localize('chat.temporaryDefaultToLocalHarness', "Temporarily keeps Local available and disables automatic promotion to the Copilot harness, including routing required by managed sandbox and permission settings. Explicit and remembered harness choices are preserved. Local does not enforce runtime-only sandbox and permission settings."),
+			description: nls.localize(
+				'chat.temporaryDefaultToLocalHarness',
+				'Temporarily keeps Local available and disables automatic promotion to the Copilot harness, including routing required by managed sandbox and permission settings. Explicit and remembered harness choices are preserved. Local does not enforce runtime-only sandbox and permission settings.'
+			),
 			default: false,
 			included: false,
 			scope: ConfigurationScope.APPLICATION,
@@ -55,22 +75,28 @@ configurationRegistry.registerConfiguration({
 				minimumVersion: '1.142',
 				value: managedSettingValue(COPILOT_TEMPORARY_DEFAULT_TO_LOCAL_HARNESS_KEY),
 				managedSettings: {
-					[COPILOT_TEMPORARY_DEFAULT_TO_LOCAL_HARNESS_KEY]: { type: 'boolean' },
+					[COPILOT_TEMPORARY_DEFAULT_TO_LOCAL_HARNESS_KEY]: { type: 'boolean' }
 				},
 				localization: {
 					description: {
 						key: 'chat.temporaryDefaultToLocalHarness.policy',
-						value: nls.localize('chat.temporaryDefaultToLocalHarness.policy', "Temporarily keeps Local available and prevents automatic selection of the Copilot harness, overriding rollout settings and managed sandbox and permission routing. Local does not enforce runtime-only sandbox and permission settings."),
-					},
-				},
-			},
+						value: nls.localize(
+							'chat.temporaryDefaultToLocalHarness.policy',
+							'Temporarily keeps Local available and prevents automatic selection of the Copilot harness, overriding rollout settings and managed sandbox and permission routing. Local does not enforce runtime-only sandbox and permission settings.'
+						)
+					}
+				}
+			}
 		},
 		'chat.editor.localAgent.enabled': {
 			type: 'boolean',
-			description: nls.localize('chat.editor.localAgent.enabled', "When enabled, shows the VS Code local chat harness in the chat picker. This setting is ignored in virtual workspaces, where the local chat harness is always available."),
+			description: nls.localize(
+				'chat.editor.localAgent.enabled',
+				'When enabled, shows the VS Code local chat harness in the chat picker. This setting is ignored in virtual workspaces, where the local chat harness is always available.'
+			),
 			default: true,
 			tags: ['experimental'],
-			experiment: { mode: 'startup' },
-		},
+			experiment: { mode: 'startup' }
+		}
 	}
 });

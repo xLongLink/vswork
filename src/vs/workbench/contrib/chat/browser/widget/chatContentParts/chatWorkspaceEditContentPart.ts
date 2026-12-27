@@ -30,7 +30,7 @@ export class ChatWorkspaceEditContentPart extends Disposable implements IChatCon
 		chatContentMarkdownRenderer: IMarkdownRenderer,
 		@IInstantiationService private readonly instantiationService: IInstantiationService,
 		@IChatMarkdownAnchorService private readonly chatMarkdownAnchorService: IChatMarkdownAnchorService,
-		@ILabelService private readonly labelService: ILabelService,
+		@ILabelService private readonly labelService: ILabelService
 	) {
 		super();
 
@@ -47,11 +47,22 @@ export class ChatWorkspaceEditContentPart extends Disposable implements IChatCon
 		for (const edit of workspaceEdit.edits) {
 			if (edit.oldResource && !edit.newResource) {
 				// note: not linked because trying to open it would simply error
-				renderEntry(localize('deleted', "Deleted {0}", appendEscapedMarkdownInlineCode(this.labelService.getUriBasenameLabel(edit.oldResource))), Codicon.trash);
+				renderEntry(
+					localize('deleted', 'Deleted {0}', appendEscapedMarkdownInlineCode(this.labelService.getUriBasenameLabel(edit.oldResource))),
+					Codicon.trash
+				);
 			} else if (!edit.oldResource && edit.newResource) {
-				renderEntry(localize('created', "Created []({0})", URI.from(edit.newResource).toString()), Codicon.newFile);
+				renderEntry(localize('created', 'Created []({0})', URI.from(edit.newResource).toString()), Codicon.newFile);
 			} else if (edit.oldResource && edit.newResource) {
-				renderEntry(localize('renamedTo', "Renamed {0} to []({1})", escapeMarkdownSyntaxTokens(this.labelService.getUriBasenameLabel(edit.oldResource)), URI.from(edit.newResource).toString()), Codicon.arrowRight);
+				renderEntry(
+					localize(
+						'renamedTo',
+						'Renamed {0} to []({1})',
+						escapeMarkdownSyntaxTokens(this.labelService.getUriBasenameLabel(edit.oldResource)),
+						URI.from(edit.newResource).toString()
+					),
+					Codicon.arrowRight
+				);
 			}
 		}
 	}
@@ -67,8 +78,7 @@ export class ChatWorkspaceEditContentPart extends Disposable implements IChatCon
 		for (let i = 0; i < other.edits.length; i++) {
 			const a = other.edits[i];
 			const b = this.workspaceEdit.edits[i];
-			if (a.oldResource?.toString() !== b.oldResource?.toString() ||
-				a.newResource?.toString() !== b.newResource?.toString()) {
+			if (a.oldResource?.toString() !== b.oldResource?.toString() || a.newResource?.toString() !== b.newResource?.toString()) {
 				return false;
 			}
 		}

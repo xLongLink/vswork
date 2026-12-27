@@ -20,7 +20,16 @@ import { withGitHubCredentialDeadline } from '../githubCredentialService.js';
 import { GitHubAuthorizationContext, GitHubRequestError } from '../githubTypes.js';
 import { MutationUncertainError, missionControlRequestPolicy } from '../missionControl/missionControlClient.js';
 import { RequestError } from '../types.js';
-import { ApiRequestMessage, ApiRequestTarget, ClientResponse, IGitHubCredentialBroker, ISharedProcessGitHubService, parseAuthorization, parseBodyText, parseRequestEnvelope } from './ipc.js';
+import {
+	ApiRequestMessage,
+	ApiRequestTarget,
+	ClientResponse,
+	IGitHubCredentialBroker,
+	ISharedProcessGitHubService,
+	parseAuthorization,
+	parseBodyText,
+	parseRequestEnvelope
+} from './ipc.js';
 import { deserializeGitHubError, parseApiResponse, parseClientResponse, serializeGitHubError } from './serialization.js';
 
 /** GitHub IPC channel client implementation. */
@@ -29,8 +38,8 @@ export class GitHubChannelClient implements ISharedProcessGitHubService {
 
 	constructor(
 		private readonly channel: IChannel,
-		@ILogService private readonly logService: ILogService,
-	) { }
+		@ILogService private readonly logService: ILogService
+	) {}
 
 	async acquireAnonymousClient(cancellationToken: CancellationToken): Promise<IGitHubAnonymousClient> {
 		return this.acquire(undefined, cancellationToken);
@@ -43,13 +52,19 @@ export class GitHubChannelClient implements ISharedProcessGitHubService {
 
 	private acquire(authorization: undefined, cancellationToken: CancellationToken): Promise<IGitHubAnonymousClient>;
 	private acquire(authorization: GitHubAuthorizationContext, cancellationToken: CancellationToken): Promise<IGitHubAccountClient>;
-	private async acquire(authorization: GitHubAuthorizationContext | undefined, cancellationToken: CancellationToken): Promise<IGitHubAnonymousClient | IGitHubAccountClient> {
+	private async acquire(
+		authorization: GitHubAuthorizationContext | undefined,
+		cancellationToken: CancellationToken
+	): Promise<IGitHubAnonymousClient | IGitHubAccountClient> {
 		CancellationToken.throwIfCanceled(cancellationToken);
 		const clientId = generateUuid();
 		let acquired = false;
 		try {
 			const resolved = authorization
-				? parseClientResponse(await raceCancellationError(this.channel.call('acquireClient', { clientId, authorization }, cancellationToken), cancellationToken), parseAuthorization)
+				? parseClientResponse(
+						await raceCancellationError(this.channel.call('acquireClient', { clientId, authorization }, cancellationToken), cancellationToken),
+						parseAuthorization
+					)
 				: await raceCancellationError(this.channel.call<void>('acquireAnonymousClient', { clientId }, cancellationToken), cancellationToken);
 			CancellationToken.throwIfCanceled(cancellationToken);
 
@@ -59,13 +74,21 @@ export class GitHubChannelClient implements ISharedProcessGitHubService {
 			const provider = new RemoteApiRequestProvider(this.channel, clientId, 'rest', clientToken);
 			const graphql = new RemoteApiRequestProvider(this.channel, clientId, 'graphql', clientToken);
 			const rawContent = new RemoteApiRequestProvider(this.channel, clientId, 'rawContent', clientToken);
-			const client = resolved ? new AccountClient(resolved, {
-				rest: provider, graphql, rawContent,
-				missionControl: new RemoteApiRequestProvider(this.channel, clientId, 'missionControl', clientToken),
-				connectors: new RemoteApiRequestProvider(this.channel, clientId, 'connectors', clientToken),
-				onDidInvalidate: this.channel.listen('onDidInvalidate', { clientId }),
-				onDidChangeCredentials: this.channel.listen('onDidChangeCredentials', { clientId }),
-			}, lease) : new AnonymousClient(provider, rawContent, lease);
+			const client = resolved
+				? new AccountClient(
+						resolved,
+						{
+							rest: provider,
+							graphql,
+							rawContent,
+							missionControl: new RemoteApiRequestProvider(this.channel, clientId, 'missionControl', clientToken),
+							connectors: new RemoteApiRequestProvider(this.channel, clientId, 'connectors', clientToken),
+							onDidInvalidate: this.channel.listen('onDidInvalidate', { clientId }),
+							onDidChangeCredentials: this.channel.listen('onDidChangeCredentials', { clientId })
+						},
+						lease
+					)
+				: new AnonymousClient(provider, rawContent, lease);
 			acquired = true;
 			return client;
 		} finally {
@@ -99,8 +122,10 @@ export class GitHubCredentialsChannel extends Disposable implements IServerChann
 			const combinedToken = CancellationToken.any([cancellationToken, this._disposeToken], lifetime);
 			const value = await withGitHubCredentialDeadline(combinedToken, async cancellationToken => {
 				switch (command) {
-					case 'resolveClient': return this.broker.resolveClient(authorization, cancellationToken);
-					case 'getToken': return this.broker.getToken(authorization, cancellationToken);
+					case 'resolveClient':
+						return this.broker.resolveClient(authorization, cancellationToken);
+					case 'getToken':
+						return this.broker.getToken(authorization, cancellationToken);
 				}
 				throw new Error(`Unknown command: ${command}`);
 			});
@@ -117,8 +142,10 @@ export class GitHubCredentialsChannel extends Disposable implements IServerChann
 			throw new GitHubRequestError('GitHub credential callback was disposed', 'authentication');
 		}
 		switch (event) {
-			case 'onDidChange': return this.broker.onDidChange as Event<T>;
-			case 'onDidChangeToken': return (this.broker.onDidChangeToken ?? Event.None) as Event<T>;
+			case 'onDidChange':
+				return this.broker.onDidChange as Event<T>;
+			case 'onDidChangeToken':
+				return (this.broker.onDidChangeToken ?? Event.None) as Event<T>;
 		}
 		throw new Error(`Unknown event: ${event}`);
 	}
@@ -130,7 +157,7 @@ export class RemoteApiRequestProvider extends BufferedApiRequestProvider {
 		private readonly channel: IChannel,
 		private readonly clientId: string,
 		private readonly target: ApiRequestTarget,
-		clientToken: CancellationToken,
+		clientToken: CancellationToken
 	) {
 		super(clientToken);
 	}
@@ -146,22 +173,31 @@ export class RemoteApiRequestProvider extends BufferedApiRequestProvider {
 		return this.target === 'missionControl';
 	}
 
-	protected async execute(request: Omit<ApiRequest, 'body'>, cancellationToken: CancellationToken, bodyText?: string): Promise<ApiResponse<string | undefined>> {
+	protected async execute(
+		request: Omit<ApiRequest, 'body'>,
+		cancellationToken: CancellationToken,
+		bodyText?: string
+	): Promise<ApiResponse<string | undefined>> {
 		const lifetime = new DisposableStore();
 		let sent = false;
 		let received = false;
 		try {
 			const token = cancellationToken;
 			const requestId = this.tracksOutcome ? generateUuid() : undefined;
-			const message: ApiRequestMessage = [parseRequestEnvelope({ clientId: this.clientId, target: this.target, request, requestId }), parseBodyText(bodyText)];
+			const message: ApiRequestMessage = [
+				parseRequestEnvelope({ clientId: this.clientId, target: this.target, request, requestId }),
+				parseBodyText(bodyText)
+			];
 			if (requestId) {
-				lifetime.add(token.onCancellationRequested(() => {
-					void this.channel.call('cancelRequest', { clientId: this.clientId, requestId }).catch(error => {
-						if (!isCancellationError(error)) {
-							onUnexpectedError(error);
-						}
-					});
-				}));
+				lifetime.add(
+					token.onCancellationRequested(() => {
+						void this.channel.call('cancelRequest', { clientId: this.clientId, requestId }).catch(error => {
+							if (!isCancellationError(error)) {
+								onUnexpectedError(error);
+							}
+						});
+					})
+				);
 			}
 			sent = true;
 			const [metadata, responseText] = parseApiResponse(await this.channel.call('request', message, requestId ? CancellationToken.None : token));

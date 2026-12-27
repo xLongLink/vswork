@@ -17,16 +17,18 @@ suite('MainThreadShare', () => {
 
 	test('disposes share provider registrations when they are unregistered', () => {
 		let registrationDisposed = false;
-		const shareService = new class extends mock<IShareService>() {
+		const shareService = new (class extends mock<IShareService>() {
 			override registerShareProvider(_provider: IShareProvider) {
-				return toDisposable(() => registrationDisposed = true);
+				return toDisposable(() => (registrationDisposed = true));
 			}
-		};
-		const extHostContext = new class extends mock<IExtHostContext>() {
+		})();
+		const extHostContext = new (class extends mock<IExtHostContext>() {
 			override readonly remoteAuthority = '';
 			override readonly extensionHostKind = ExtensionHostKind.LocalProcess;
-			override getProxy(): any { return {}; }
-		};
+			override getProxy(): any {
+				return {};
+			}
+		})();
 		const service = store.add(new MainThreadShare(extHostContext, shareService));
 
 		service.$registerShareProvider(1, [], 'test', 'Test', 1);

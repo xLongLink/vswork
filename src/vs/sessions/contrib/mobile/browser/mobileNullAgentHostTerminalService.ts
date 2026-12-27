@@ -11,7 +11,13 @@ import { localize } from '../../../../nls.js';
 import { IAgentConnection } from '../../../../platform/agentHost/common/agentService.js';
 import { AgentHostOutputChannel } from '../../../../workbench/contrib/terminal/browser/agentHostOutputChannel.js';
 import { ITerminalChatService, ITerminalInstance } from '../../../../workbench/contrib/terminal/browser/terminal.js';
-import { IAgentHostEntry, IAgentHostEntryRegistration, IAgentHostTerminalCreateOptions, IAgentHostTerminalProfileInfo, IAgentHostTerminalService } from '../../../../workbench/contrib/terminal/browser/agentHostTerminalService.js';
+import {
+	IAgentHostEntry,
+	IAgentHostEntryRegistration,
+	IAgentHostTerminalCreateOptions,
+	IAgentHostTerminalProfileInfo,
+	IAgentHostTerminalService
+} from '../../../../workbench/contrib/terminal/browser/agentHostTerminalService.js';
 
 /**
  * Phone implementation of {@link IAgentHostTerminalService}.
@@ -29,12 +35,9 @@ import { IAgentHostEntry, IAgentHostEntryRegistration, IAgentHostTerminalCreateO
  * even though they cannot type into a shell.
  */
 export class MobileNullAgentHostTerminalService extends Disposable implements IAgentHostTerminalService {
-
 	declare readonly _serviceBrand: undefined;
 
-	constructor(
-		@ITerminalChatService private readonly _terminalChatService: ITerminalChatService,
-	) {
+	constructor(@ITerminalChatService private readonly _terminalChatService: ITerminalChatService) {
 		super();
 	}
 
@@ -45,11 +48,11 @@ export class MobileNullAgentHostTerminalService extends Disposable implements IA
 	}
 
 	registerEntry(_entry: IAgentHostEntry): IAgentHostEntryRegistration {
-		return { setName: () => { }, dispose: () => { } };
+		return { setName: () => {}, dispose: () => {} };
 	}
 
 	createTerminal(_connection: IAgentConnection, _options?: IAgentHostTerminalCreateOptions): Promise<ITerminalInstance> {
-		return Promise.reject(new Error(localize('mobile.terminalUnavailable', "Terminals are not available on this device.")));
+		return Promise.reject(new Error(localize('mobile.terminalUnavailable', 'Terminals are not available on this device.')));
 	}
 
 	createTerminalForEntry(_address: string, _options?: IAgentHostTerminalCreateOptions): Promise<ITerminalInstance | undefined> {
@@ -61,7 +64,7 @@ export class MobileNullAgentHostTerminalService extends Disposable implements IA
 	}
 
 	reviveTerminal(_connection: IAgentConnection, _terminalUri: URI, _terminalToolSessionId: string): Promise<ITerminalInstance> {
-		return Promise.reject(new Error(localize('mobile.terminalUnavailable', "Terminals are not available on this device.")));
+		return Promise.reject(new Error(localize('mobile.terminalUnavailable', 'Terminals are not available on this device.')));
 	}
 
 	attachOutputTerminal(connection: IAgentConnection, terminalUri: URI, terminalToolSessionId: string): IDisposable {
@@ -71,7 +74,7 @@ export class MobileNullAgentHostTerminalService extends Disposable implements IA
 		return store;
 	}
 
-	setDefaultCwd(_cwd: URI | undefined): void { }
+	setDefaultCwd(_cwd: URI | undefined): void {}
 
 	getAgentHostAddress(_instance: ITerminalInstance): string | undefined {
 		return undefined;
@@ -81,7 +84,7 @@ export class MobileNullAgentHostTerminalService extends Disposable implements IA
 		return undefined;
 	}
 
-	markCommandPending(_instance: ITerminalInstance): void { }
+	markCommandPending(_instance: ITerminalInstance): void {}
 
 	onDidFinishCommand(_instance: ITerminalInstance): Event<number | undefined> | undefined {
 		return undefined;

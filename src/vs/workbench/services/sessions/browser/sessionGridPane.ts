@@ -11,7 +11,7 @@ export const enum SessionGridPaneKind {
 	/** A session's own slot, with its tab strip; or the new-session slot, without a session. */
 	Slot = 'slot',
 	/** A pane of the grid that shows one chat of its session apart from the session's slot. */
-	Detached = 'detached',
+	Detached = 'detached'
 }
 
 /**
@@ -42,7 +42,10 @@ export function paneViewStateOf(pane: ISessionGridPane): IPaneViewState {
  * until it shows another session, such as one opened over it, and then keep what they last were. A view of the pane keeps
  * showing `session` until it binds the next one, instead of briefly showing `session` with the next session's tabs.
  */
-export function paneShownOfSession(pane: ISessionGridPane, session: ISession): { readonly chat: IObservable<IChat | undefined>; readonly state: IPaneViewState } {
+export function paneShownOfSession(
+	pane: ISessionGridPane,
+	session: ISession
+): { readonly chat: IObservable<IChat | undefined>; readonly state: IPaneViewState } {
 	const shows = (reader: IReader | undefined) => (reader ? pane.session.read(reader) : pane.session.get()) === session;
 	const whileShown = <T>(source: IObservable<T>): IObservable<T> => {
 		let last: { readonly value: T } | undefined;
@@ -62,11 +65,13 @@ export function paneShownOfSession(pane: ISessionGridPane, session: ISession): {
 			tabs: {
 				openChats: whileShown(tabs.openChats),
 				closedChats: whileShown(tabs.closedChats),
-				get lastClosedChat() { return shows(undefined) ? tabs.lastClosedChat : undefined; },
+				get lastClosedChat() {
+					return shows(undefined) ? tabs.lastClosedChat : undefined;
+				},
 				visibleChatTabs: whileShown(tabs.visibleChatTabs),
-				shouldShowChatTabs: whileShown(tabs.shouldShowChatTabs),
-			},
-		},
+				shouldShowChatTabs: whileShown(tabs.shouldShowChatTabs)
+			}
+		}
 	};
 }
 

@@ -21,29 +21,27 @@ export function createSessionsSignInDialogOptions(
 	commandService: ICommandService,
 	showReturnToVSCodeEditor: boolean,
 	allowContinueWithoutSignIn = false,
-	onContinueWithoutSignIn: () => void = () => { },
+	onContinueWithoutSignIn: () => void = () => {}
 ) {
 	return {
 		forceSignInDialog: true,
 		autoDismissOnSignIn: true,
 		dialogIcon: Codicon.agent,
-		dialogTitle: localize('sessions.signIn', "Sign in to use Agents"),
+		dialogTitle: localize('sessions.signIn', 'Sign in to use Agents'),
 		disableCloseButton: !allowContinueWithoutSignIn,
 		dialogExtraClasses: ['sessions-welcome-dialog'],
 		allowContinueWithoutSignIn,
-		renderDialogFooter: showReturnToVSCodeEditor ? (footer: HTMLElement) => createDialogAction(
-			footer,
-			localize('sessions.returnToVSCodeEditor', "Return to VS Code Editor"),
-			() => {
-				void commandService.executeCommand<void>(RETURN_TO_VSCODE_EDITOR_COMMAND_ID).catch(onUnexpectedError);
-			}
-		) : undefined,
-		onDidDismissDialog: allowContinueWithoutSignIn ? onContinueWithoutSignIn : undefined,
+		renderDialogFooter: showReturnToVSCodeEditor
+			? (footer: HTMLElement) =>
+					createDialogAction(footer, localize('sessions.returnToVSCodeEditor', 'Return to VS Code Editor'), () => {
+						void commandService.executeCommand<void>(RETURN_TO_VSCODE_EDITOR_COMMAND_ID).catch(onUnexpectedError);
+					})
+			: undefined,
+		onDidDismissDialog: allowContinueWithoutSignIn ? onContinueWithoutSignIn : undefined
 	};
 }
 
 export class SessionsSigningInDialog extends Disposable {
-
 	private readonly dialog: Dialog;
 	private isDisposed = false;
 	private didCancel = false;
@@ -52,28 +50,37 @@ export class SessionsSigningInDialog extends Disposable {
 		private readonly onCancel: () => void,
 		@IKeybindingService keybindingService: IKeybindingService,
 		@IWorkbenchLayoutService layoutService: IWorkbenchLayoutService,
-		@IHostService hostService: IHostService,
+		@IHostService hostService: IHostService
 	) {
 		super();
 
-		this.dialog = this._register(new Dialog(
-			layoutService.activeContainer,
-			localize('sessions.signingIn', "Signing in…"),
-			[],
-			createWorkbenchDialogOptions({
-				type: 'none',
-				extraClasses: ['chat-setup-dialog', 'sessions-welcome-dialog'],
-				modalBlockExtraClasses: ['sessions-signing-in-dialog-modal-block'],
-				detail: localize('sessions.signingIn.detail', "Please complete sign-in in the browser."),
-				icon: Codicon.agent,
-				alignment: DialogContentsAlignment.Vertical,
-				cancelId: 0,
-				disableCloseAction: true,
-				disableCloseButton: true,
-				disableDefaultAction: true,
-				isExternalFocusAllowed: target => !!target.closest('.quick-input-widget, .mobile-dialog-sheet-overlay'),
-			}, keybindingService, layoutService, hostService, undefined, commandId => commandId.startsWith('quickInput.'))
-		));
+		this.dialog = this._register(
+			new Dialog(
+				layoutService.activeContainer,
+				localize('sessions.signingIn', 'Signing in…'),
+				[],
+				createWorkbenchDialogOptions(
+					{
+						type: 'none',
+						extraClasses: ['chat-setup-dialog', 'sessions-welcome-dialog'],
+						modalBlockExtraClasses: ['sessions-signing-in-dialog-modal-block'],
+						detail: localize('sessions.signingIn.detail', 'Please complete sign-in in the browser.'),
+						icon: Codicon.agent,
+						alignment: DialogContentsAlignment.Vertical,
+						cancelId: 0,
+						disableCloseAction: true,
+						disableCloseButton: true,
+						disableDefaultAction: true,
+						isExternalFocusAllowed: target => !!target.closest('.quick-input-widget, .mobile-dialog-sheet-overlay')
+					},
+					keybindingService,
+					layoutService,
+					hostService,
+					undefined,
+					commandId => commandId.startsWith('quickInput.')
+				)
+			)
+		);
 
 		const activeContainer = layoutService.activeContainer;
 		activeContainer.classList.add('sessions-signing-in-dialog-visible');

@@ -18,15 +18,14 @@ import { IModelPickerDestination } from './modelPickerTabs.js';
  * trusting the workspace.
  */
 export class ModelPickerWelcome extends DisposableStore {
-
 	readonly element = dom.$('.chat-model-picker-welcome');
 
 	constructor(destination: IModelPickerDestination) {
 		super();
 		for (const placeholder of destination.placeholders) {
-			const icon = placeholder.icon ?? (destination.placeholders.length === 1
-				? destination.icon
-				: getProviderIconForIdentity(`${placeholder.label} ${placeholder.vendor}`));
+			const icon =
+				placeholder.icon ??
+				(destination.placeholders.length === 1 ? destination.icon : getProviderIconForIdentity(`${placeholder.label} ${placeholder.vendor}`));
 			const entry = dom.append(this.element, dom.$('.chat-model-picker-welcome-provider'));
 			if (ThemeIcon.isThemeIcon(icon)) {
 				dom.append(entry, dom.$(`span.chat-model-picker-welcome-icon${ThemeIcon.asCSSSelector(icon)}`));

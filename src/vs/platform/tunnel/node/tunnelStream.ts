@@ -74,11 +74,21 @@ export function createTunnelStream(connection: ITunnelByteStream): ITunnelStream
  * are not real sockets expose no-op shims so the agent can pool them.
  */
 abstract class TunnelSocketStream extends Duplex {
-	setKeepAlive(): this { return this; }
-	setNoDelay(): this { return this; }
-	setTimeout(): this { return this; }
-	ref(): this { return this; }
-	unref(): this { return this; }
+	setKeepAlive(): this {
+		return this;
+	}
+	setNoDelay(): this {
+		return this;
+	}
+	setTimeout(): this {
+		return this;
+	}
+	ref(): this {
+		return this;
+	}
+	unref(): this {
+		return this;
+	}
 }
 
 /**
@@ -86,16 +96,17 @@ abstract class TunnelSocketStream extends Duplex {
  * connection, which has no underlying `net.Socket`) to a Node {@link Duplex}.
  */
 class RemoteSocketStream extends TunnelSocketStream {
-
 	private readonly _disposables = new DisposableStore();
 
 	constructor(private readonly _socket: ISocket) {
 		super();
 		this._disposables.add(this._socket.onData(data => this.push(data.buffer)));
 		this._disposables.add(this._socket.onEnd(() => this.push(null)));
-		this._disposables.add(this._socket.onClose(e => {
-			this.destroy(e?.type === SocketCloseEventType.NodeSocketCloseEvent ? e.error : undefined);
-		}));
+		this._disposables.add(
+			this._socket.onClose(e => {
+				this.destroy(e?.type === SocketCloseEventType.NodeSocketCloseEvent ? e.error : undefined);
+			})
+		);
 	}
 
 	override _read(): void {
@@ -107,7 +118,10 @@ class RemoteSocketStream extends TunnelSocketStream {
 		// Respect backpressure: defer completion until the socket has drained its
 		// buffer so a fast producer cannot queue unbounded data on a slow managed /
 		// exec-server transport.
-		this._socket.drain().then(() => callback(), err => callback(err));
+		this._socket.drain().then(
+			() => callback(),
+			err => callback(err)
+		);
 	}
 
 	override _final(callback: (error?: Error | null) => void): void {
@@ -124,7 +138,6 @@ class RemoteSocketStream extends TunnelSocketStream {
 
 /** Adapts a pull-based {@link ITunnelByteStream} (such as an agent host TCP connection) to a Node {@link Duplex}. */
 class PullTunnelStream extends TunnelSocketStream {
-
 	private _reading = false;
 
 	constructor(private readonly _connection: ITunnelByteStream) {
@@ -161,11 +174,17 @@ class PullTunnelStream extends TunnelSocketStream {
 	}
 
 	override _write(chunk: Buffer, _encoding: BufferEncoding, callback: (error?: Error | null) => void): void {
-		this._connection.write(VSBuffer.wrap(chunk)).then(() => callback(), error => callback(error));
+		this._connection.write(VSBuffer.wrap(chunk)).then(
+			() => callback(),
+			error => callback(error)
+		);
 	}
 
 	override _final(callback: (error?: Error | null) => void): void {
-		this._connection.end().then(() => callback(), error => callback(error));
+		this._connection.end().then(
+			() => callback(),
+			error => callback(error)
+		);
 	}
 
 	override _destroy(error: Error | null, callback: (error?: Error | null) => void): void {

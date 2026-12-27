@@ -23,14 +23,14 @@ export const enum WorktreeSuggestionVariant {
 	 * Shows the number of uncommitted files after Branch in the isolation picker, which lists a few of them
 	 * below Branch and New Worktree.
 	 */
-	UncommittedFilesCount = 'uncommittedFilesCount',
+	UncommittedFilesCount = 'uncommittedFilesCount'
 }
 
 export const WORKTREE_SUGGESTION_VARIANTS: readonly WorktreeSuggestionVariant[] = [
 	WorktreeSuggestionVariant.Off,
 	WorktreeSuggestionVariant.SpotlightOnSend,
 	WorktreeSuggestionVariant.InlineHint,
-	WorktreeSuggestionVariant.UncommittedFilesCount,
+	WorktreeSuggestionVariant.UncommittedFilesCount
 ];
 
 export function isWorktreeSuggestionVariant(value: unknown): value is WorktreeSuggestionVariant {

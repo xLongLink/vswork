@@ -87,6 +87,7 @@
     "playwright-install": "pnpm exec playwright install",
     "compile-extensions-build": "pnpm run gulp compile-extensions-build",
     "hygiene": "pnpm run gulp hygiene",
+    "format": "bun fmt \"src/**/*.ts\" \"test/**/*.ts\" \"extensions/**/*.ts\"",
     "core-ci": "pnpm run gulp core-ci",
     "core-ci-pr": "pnpm run gulp core-ci-pr",
     "perf": "node scripts/code-perf.mts",

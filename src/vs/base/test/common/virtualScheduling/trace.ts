@@ -25,7 +25,7 @@ export class Trace {
 	constructor(
 		public readonly parent: Trace | undefined,
 		public readonly label: string,
-		private readonly _stack: string | Error | undefined = undefined,
+		private readonly _stack: string | Error | undefined = undefined
 	) {
 		this.root = parent?.root ?? this;
 		this.depth = (parent?.depth ?? -1) + 1;
@@ -49,7 +49,9 @@ export class Trace {
 		return parts.join(' ← ');
 	}
 
-	toString(): string { return this.describe(); }
+	toString(): string {
+		return this.describe();
+	}
 }
 
 /** Sentinel for "no known causal predecessor". */
@@ -112,7 +114,9 @@ export class TraceContext {
 	private _current: Frame = ROOT_FRAME;
 	private _isHandlerRunning = false;
 
-	currentTrace(): Trace { return this._current.trace; }
+	currentTrace(): Trace {
+		return this._current.trace;
+	}
 
 	/**
 	 * Install `t` as current for the synchronous duration of `fn`, then
@@ -129,9 +133,7 @@ export class TraceContext {
 		} finally {
 			if (this._current !== next) {
 				// eslint-disable-next-line no-unsafe-finally
-				throw new BugIndicatingError(
-					`runWithTrace: unexpected mutation of current frame.`
-				);
+				throw new BugIndicatingError(`runWithTrace: unexpected mutation of current frame.`);
 			}
 			this._current = prev;
 		}
@@ -148,10 +150,7 @@ export class TraceContext {
 	 */
 	runAsHandler<T>(t: Trace, fn: () => T, opts: RunAsHandlerOptions): T {
 		if (this._isHandlerRunning) {
-			throw new Error(
-				`runAsHandler: re-entrant invocation. ` +
-				`current=${this._current.trace.describe()}, incoming=${t.describe()}`
-			);
+			throw new Error(`runAsHandler: re-entrant invocation. ` + `current=${this._current.trace.describe()}, incoming=${t.describe()}`);
 		}
 		const prev = this._current;
 		const next: Frame = { trace: t, prev };
@@ -165,7 +164,9 @@ export class TraceContext {
 				// Identity guard: another handler may have run between us
 				// queuing this reset and it firing. Each runAsHandler mints
 				// a fresh frame, so reference-equality detects staleness.
-				if (this._current === next) { this._current = prev; }
+				if (this._current === next) {
+					this._current = prev;
+				}
 			});
 		}
 	}

@@ -45,46 +45,52 @@ export function installMobileChipLaneScroll(lane: HTMLElement, layoutService: IW
 	let startScrollLeft = 0;
 	let didDrag = false;
 
-	store.add(dom.addDisposableListener(lane, dom.EventType.POINTER_DOWN, (e: PointerEvent) => {
-		// Bail on desktop so mouse drags in the bottom toolbar keep
-		// their default behavior (selection, etc.). The check is a
-		// cheap DOM class read on `mainContainer`, evaluated lazily
-		// per pointerdown so resize-to-phone keeps working.
-		if (!isPhoneLayout(layoutService)) {
-			return;
-		}
-		// Only react to primary input. Ignore right-clicks and
-		// non-touch/-mouse pointer types (e.g. pen) to avoid
-		// fighting other gesture handlers.
-		if (!e.isPrimary || (e.pointerType !== 'touch' && e.pointerType !== 'mouse')) {
-			return;
-		}
-		pointerId = e.pointerId;
-		startX = e.clientX;
-		startScrollLeft = lane.scrollLeft;
-		didDrag = false;
-	}));
+	store.add(
+		dom.addDisposableListener(lane, dom.EventType.POINTER_DOWN, (e: PointerEvent) => {
+			// Bail on desktop so mouse drags in the bottom toolbar keep
+			// their default behavior (selection, etc.). The check is a
+			// cheap DOM class read on `mainContainer`, evaluated lazily
+			// per pointerdown so resize-to-phone keeps working.
+			if (!isPhoneLayout(layoutService)) {
+				return;
+			}
+			// Only react to primary input. Ignore right-clicks and
+			// non-touch/-mouse pointer types (e.g. pen) to avoid
+			// fighting other gesture handlers.
+			if (!e.isPrimary || (e.pointerType !== 'touch' && e.pointerType !== 'mouse')) {
+				return;
+			}
+			pointerId = e.pointerId;
+			startX = e.clientX;
+			startScrollLeft = lane.scrollLeft;
+			didDrag = false;
+		})
+	);
 
-	store.add(dom.addDisposableListener(lane, dom.EventType.POINTER_MOVE, (e: PointerEvent) => {
-		if (pointerId !== e.pointerId) {
-			return;
-		}
-		const deltaX = e.clientX - startX;
-		if (!didDrag && Math.abs(deltaX) < TAP_THRESHOLD_PX) {
-			return;
-		}
-		if (!didDrag) {
-			didDrag = true;
-			// Once we've crossed the threshold, claim the gesture
-			// so the chip's Gesture handler doesn't also fire a
-			// tap when the pointer is released.
-			try {
-				lane.setPointerCapture(e.pointerId);
-			} catch { /* not all browsers support setPointerCapture on every element */ }
-		}
-		lane.scrollLeft = startScrollLeft - deltaX;
-		e.preventDefault();
-	}));
+	store.add(
+		dom.addDisposableListener(lane, dom.EventType.POINTER_MOVE, (e: PointerEvent) => {
+			if (pointerId !== e.pointerId) {
+				return;
+			}
+			const deltaX = e.clientX - startX;
+			if (!didDrag && Math.abs(deltaX) < TAP_THRESHOLD_PX) {
+				return;
+			}
+			if (!didDrag) {
+				didDrag = true;
+				// Once we've crossed the threshold, claim the gesture
+				// so the chip's Gesture handler doesn't also fire a
+				// tap when the pointer is released.
+				try {
+					lane.setPointerCapture(e.pointerId);
+				} catch {
+					/* not all browsers support setPointerCapture on every element */
+				}
+			}
+			lane.scrollLeft = startScrollLeft - deltaX;
+			e.preventDefault();
+		})
+	);
 
 	const endDrag = (e: PointerEvent) => {
 		if (pointerId !== e.pointerId) {
@@ -96,7 +102,9 @@ export function installMobileChipLaneScroll(lane: HTMLElement, layoutService: IW
 		}
 		try {
 			lane.releasePointerCapture(e.pointerId);
-		} catch { /* ignore */ }
+		} catch {
+			/* ignore */
+		}
 		// Suppress the synthetic click that follows a drag so the
 		// chip we ended on doesn't open its picker. `addEventListener`
 		// is used rather than `addDisposableListener` because the

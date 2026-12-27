@@ -32,7 +32,7 @@ export const enum LocalTranscriptionModelState {
 	/** Model is loaded and ready to transcribe. */
 	Ready = 'ready',
 	/** Model failed to download or load. */
-	Error = 'error',
+	Error = 'error'
 }
 
 export interface ILocalTranscriptionModelStatus {
@@ -68,7 +68,6 @@ export interface ILocalTranscriptionResult {
 	 */
 	readonly finalizedText?: string;
 }
-
 
 /**
  * On-device speech-to-text using a downloaded model. Transcription runs through
@@ -136,7 +135,16 @@ export interface ILocalTranscriptionService {
 	 * runtime falls back to the SDK's own `node_modules` payload and nothing is
 	 * downloaded.
 	 */
-	start(options: { readonly cacheDir: string; readonly model?: string; readonly language?: string; readonly proxyUrl?: string; readonly noProxy?: string; readonly proxyStrictSSL?: boolean; readonly proxyAuthorization?: string; readonly runtimeDownload?: IDictationRuntimeProductConfig }): Promise<void>;
+	start(options: {
+		readonly cacheDir: string;
+		readonly model?: string;
+		readonly language?: string;
+		readonly proxyUrl?: string;
+		readonly noProxy?: string;
+		readonly proxyStrictSSL?: boolean;
+		readonly proxyAuthorization?: string;
+		readonly runtimeDownload?: IDictationRuntimeProductConfig;
+	}): Promise<void>;
 
 	/** Append captured audio (raw little-endian PCM16 mono 16 kHz). */
 	pushAudio(chunk: VSBuffer): Promise<void>;

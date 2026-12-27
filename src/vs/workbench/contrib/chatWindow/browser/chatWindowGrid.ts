@@ -4,11 +4,26 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { $, addDisposableListener, EventType, getWindow, isHTMLElement, scheduleAtNextAnimationFrame } from '../../../../base/browser/dom.js';
-import { Direction, ISerializedBranchNode, ISerializedGrid, ISerializedNode, IViewSize, Orientation, orthogonal } from '../../../../base/browser/ui/grid/grid.js';
+import {
+	Direction,
+	ISerializedBranchNode,
+	ISerializedGrid,
+	ISerializedNode,
+	IViewSize,
+	Orientation,
+	orthogonal
+} from '../../../../base/browser/ui/grid/grid.js';
 import { Emitter, Event } from '../../../../base/common/event.js';
 import { combinedDisposable, Disposable, DisposableMap, MutableDisposable, toDisposable } from '../../../../base/common/lifecycle.js';
 import { autorun, constObservable, IObservable, observableValue } from '../../../../base/common/observable.js';
-import { IPartGridPartFactory, IPartGridPartOptions, IPartGridView, PartGrid, PartGridCellContent, PartGridLocation } from '../../../browser/parts/partGrid/partGrid.js';
+import {
+	IPartGridPartFactory,
+	IPartGridPartOptions,
+	IPartGridView,
+	PartGrid,
+	PartGridCellContent,
+	PartGridLocation
+} from '../../../browser/parts/partGrid/partGrid.js';
 import { IGridEdgeInsets, NO_GRID_EDGE_INSETS } from '../../../browser/parts/partGrid/partGridGap.js';
 import { IContentPart, IEditorGroupsService } from '../../../services/editor/common/editorGroupsService.js';
 import { ChatWindowLayoutMode, ChatWindowSplitLayout, ChatWindowTerminalPosition, isChatWindowSplitLayout } from '../common/chatWindowLayout.js';
@@ -21,7 +36,7 @@ export const enum ChatWindowGridCell {
 	Chat = 'chat',
 	Main = 'main',
 	Strip = 'strip',
-	Terminals = 'terminals',
+	Terminals = 'terminals'
 }
 
 /** The type of terminal editors, `TerminalEditorInput.ID`. */
@@ -75,7 +90,7 @@ function isBranch(node: TopologyNode): node is { readonly orientation: Orientati
 
 /** Builds a branch without nesting a branch of the same orientation in it, or keeping a branch of a single child. */
 function branch(orientation: Orientation, ...children: TopologyNode[]): TopologyNode {
-	const flat = children.flatMap(child => isBranch(child) && child.orientation === orientation ? child.children : [child]);
+	const flat = children.flatMap(child => (isBranch(child) && child.orientation === orientation ? child.children : [child]));
 	return flat.length === 1 ? flat[0] : { orientation, children: flat };
 }
 
@@ -90,7 +105,10 @@ function branch(orientation: Orientation, ...children: TopologyNode[]): Topology
  * A layout mode that shows only the chat or only the main part hides the other in the arrangement, so that showing it
  * again is not a move.
  */
-export function getChatWindowTopology(splitLayout: ChatWindowSplitLayout, cells: { readonly titleRow: boolean; readonly strip: boolean; readonly terminals?: ChatWindowTerminalPosition }): TopologyNode {
+export function getChatWindowTopology(
+	splitLayout: ChatWindowSplitLayout,
+	cells: { readonly titleRow: boolean; readonly strip: boolean; readonly terminals?: ChatWindowTerminalPosition }
+): TopologyNode {
 	const titleRow: TopologyNode[] = cells.titleRow ? [{ cell: ChatWindowGridCell.TitleRow }] : [];
 	const strip: TopologyNode[] = cells.strip ? [{ cell: ChatWindowGridCell.Strip }] : [];
 	const terminals: TopologyNode[] = cells.terminals !== undefined ? [{ cell: ChatWindowGridCell.Terminals }] : [];
@@ -99,10 +117,18 @@ export function getChatWindowTopology(splitLayout: ChatWindowSplitLayout, cells:
 	if (splitLayout === ChatWindowLayoutMode.SideBySide) {
 		let parts: TopologyNode;
 		switch (cells.terminals) {
-			case undefined: parts = branch(Orientation.HORIZONTAL, chat, main); break;
-			case ChatWindowTerminalPosition.UnderChat: parts = branch(Orientation.HORIZONTAL, branch(Orientation.VERTICAL, chat, ...terminals), main); break;
-			case ChatWindowTerminalPosition.UnderEditor: parts = branch(Orientation.HORIZONTAL, chat, branch(Orientation.VERTICAL, main, ...terminals)); break;
-			default: parts = branch(Orientation.VERTICAL, branch(Orientation.HORIZONTAL, chat, main), ...terminals); break;
+			case undefined:
+				parts = branch(Orientation.HORIZONTAL, chat, main);
+				break;
+			case ChatWindowTerminalPosition.UnderChat:
+				parts = branch(Orientation.HORIZONTAL, branch(Orientation.VERTICAL, chat, ...terminals), main);
+				break;
+			case ChatWindowTerminalPosition.UnderEditor:
+				parts = branch(Orientation.HORIZONTAL, chat, branch(Orientation.VERTICAL, main, ...terminals));
+				break;
+			default:
+				parts = branch(Orientation.VERTICAL, branch(Orientation.HORIZONTAL, chat, main), ...terminals);
+				break;
 		}
 		return branch(Orientation.VERTICAL, ...titleRow, branch(Orientation.HORIZONTAL, parts, ...strip));
 	}
@@ -116,19 +142,25 @@ function getTerminalsLocation(splitLayout: ChatWindowSplitLayout, position: Chat
 		return { edge: Direction.Down };
 	}
 	switch (position) {
-		case ChatWindowTerminalPosition.UnderChat: return { reference: ChatWindowGridCell.Chat, direction: Direction.Down };
-		case ChatWindowTerminalPosition.UnderEditor: return { reference: ChatWindowGridCell.Main, direction: Direction.Down };
+		case ChatWindowTerminalPosition.UnderChat:
+			return { reference: ChatWindowGridCell.Chat, direction: Direction.Down };
+		case ChatWindowTerminalPosition.UnderEditor:
+			return { reference: ChatWindowGridCell.Main, direction: Direction.Down };
 		// Across the chat and the main part, the strip running past them
-		default: return { edge: Direction.Down };
+		default:
+			return { edge: Direction.Down };
 	}
 }
 
 /** The cell `mode` hides, the chat or the main part, if it hides one. */
 function getHiddenCell(mode: ChatWindowLayoutMode): ChatWindowGridCell | undefined {
 	switch (mode) {
-		case ChatWindowLayoutMode.ChatOnly: return ChatWindowGridCell.Main;
-		case ChatWindowLayoutMode.EditorOnly: return ChatWindowGridCell.Chat;
-		default: return undefined;
+		case ChatWindowLayoutMode.ChatOnly:
+			return ChatWindowGridCell.Main;
+		case ChatWindowLayoutMode.EditorOnly:
+			return ChatWindowGridCell.Chat;
+		default:
+			return undefined;
 	}
 }
 
@@ -143,9 +175,10 @@ function serializeTopology(node: TopologyNode): ISerializedNode {
 
 /** What {@link PartGrid.describe} says for `cells`, the children of a branch along `orientation`. */
 function describeSerialized(cells: readonly ISerializedNode[], orientation: Orientation): string {
-	const describe = (node: ISerializedNode, along: Orientation): string => node.type === 'leaf'
-		? (node.data as { id: string }).id
-		: `${along === Orientation.HORIZONTAL ? 'row' : 'column'}(${node.data.map(child => describe(child, orthogonal(along))).join(', ')})`;
+	const describe = (node: ISerializedNode, along: Orientation): string =>
+		node.type === 'leaf'
+			? (node.data as { id: string }).id
+			: `${along === Orientation.HORIZONTAL ? 'row' : 'column'}(${node.data.map(child => describe(child, orthogonal(along))).join(', ')})`;
 	return cells.length === 1 ? describe(cells[0], orientation) : describe({ type: 'branch', data: [...cells], size: 0 }, orientation);
 }
 
@@ -169,10 +202,10 @@ function keepCells(node: ISerializedNode, keep: (id: string) => boolean): ISeria
 	// A hidden cell's size is the one it shows at again, not room it takes, and chrome keeps its size: only the other cells
 	// that show share the room
 	const sharing = (child: ISerializedNode) => child.visible !== false && !isChrome(child);
-	const sharedSize = (cells: readonly ISerializedNode[]) => cells.reduce((sum, child) => sharing(child) ? sum + child.size : sum, 0);
+	const sharedSize = (cells: readonly ISerializedNode[]) => cells.reduce((sum, child) => (sharing(child) ? sum + child.size : sum), 0);
 	const total = sharedSize(node.data);
 	const left = sharedSize(kept);
-	return [{ ...node, data: left > 0 ? kept.map(child => sharing(child) ? { ...child, size: Math.round(child.size * total / left) } : child) : kept }];
+	return [{ ...node, data: left > 0 ? kept.map(child => (sharing(child) ? { ...child, size: Math.round((child.size * total) / left) } : child)) : kept }];
 }
 
 /** What {@link PartGrid.describe} says for the cells of `grid` that `persistent` keeps, such as without the terminals. */
@@ -197,7 +230,9 @@ function withCellsOf(grid: ISerializedGrid, keep: (id: string) => boolean): ISer
 }
 
 function collectCellIds(node: ISerializedNode | ChatWindowArrangementNode): string[] {
-	return node.type === 'leaf' ? [(node.data as { id: string }).id] : (node.data as readonly (ISerializedNode | ChatWindowArrangementNode)[]).flatMap(collectCellIds);
+	return node.type === 'leaf'
+		? [(node.data as { id: string }).id]
+		: (node.data as readonly (ISerializedNode | ChatWindowArrangementNode)[]).flatMap(collectCellIds);
 }
 
 /**
@@ -212,7 +247,14 @@ function collectCellIds(node: ISerializedNode | ChatWindowArrangementNode): stri
  * Undefined where the cell's row or column cannot be told from `before`. Where that row or column is new, such as one the
  * terminals joined it in, it stays as it is.
  */
-function withLineSharesOf(shown: ISerializedGrid, id: string, before: ISerializedGrid, persistent: (id: string) => boolean, terminalsHeight: number | undefined, minimum: (id: string) => IViewSize): { readonly grid: ISerializedGrid; readonly constrained: 'width' | 'height' | undefined } | undefined {
+function withLineSharesOf(
+	shown: ISerializedGrid,
+	id: string,
+	before: ISerializedGrid,
+	persistent: (id: string) => boolean,
+	terminalsHeight: number | undefined,
+	minimum: (id: string) => IViewSize
+): { readonly grid: ISerializedGrid; readonly constrained: 'width' | 'height' | undefined } | undefined {
 	const path = pathTo(shown.root, id);
 	if (!path) {
 		return undefined;
@@ -233,21 +275,38 @@ function withLineSharesOf(shown: ISerializedGrid, id: string, before: ISerialize
 	const sharing = (child: ISerializedNode) => child === hiddenNode || (child.visible !== false && !isChrome(child) && partsOf(child).length > 0);
 	// Alone among them, such as above the terminals, the hidden cell takes all of it: its row or column may be new
 	const alone = line.data.filter(sharing).length === 1;
-	const previousLine = alone ? undefined : findLineWith(before.root, before.orientation, orientation, line.data.filter(sharing).map(partsOf).filter(parts => parts.length > 0));
+	const previousLine = alone
+		? undefined
+		: findLineWith(
+				before.root,
+				before.orientation,
+				orientation,
+				line.data
+					.filter(sharing)
+					.map(partsOf)
+					.filter(parts => parts.length > 0)
+			);
 	if (!alone && !previousLine) {
 		return undefined;
 	}
 	// The cells that keep their size, the terminals in a column their height, as they took the hidden cell's room meanwhile
-	const kept = line.data.map(child => child.visible === false || sharing(child) ? undefined
-		: orientation === Orientation.VERTICAL && terminalsHeight !== undefined && collectCellIds(child).every(cell => cell === ChatWindowGridCell.Terminals) ? terminalsHeight : child.size);
-	const extent = line.data.reduce((sum, child) => child.visible === false ? sum : sum + child.size, 0);
+	const kept = line.data.map(child =>
+		child.visible === false || sharing(child)
+			? undefined
+			: orientation === Orientation.VERTICAL &&
+				  terminalsHeight !== undefined &&
+				  collectCellIds(child).every(cell => cell === ChatWindowGridCell.Terminals)
+				? terminalsHeight
+				: child.size
+	);
+	const extent = line.data.reduce((sum, child) => (child.visible === false ? sum : sum + child.size), 0);
 	let room = extent - kept.reduce<number>((sum, size) => sum + (size ?? 0), 0);
 	const previous = line.data.map(child => {
 		if (!sharing(child)) {
 			return 0;
 		}
 		const parts = partsOf(child);
-		return alone ? (child.size || 1) : previousLine?.find(candidate => collectCellIds(candidate).some(cell => parts.includes(cell)))?.size;
+		return alone ? child.size || 1 : previousLine?.find(candidate => collectCellIds(candidate).some(cell => parts.includes(cell)))?.size;
 	});
 	const total = previous.reduce<number>((sum, size) => sum + (size ?? 0), 0);
 	if (!total || previous.some(size => size === undefined)) {
@@ -259,20 +318,24 @@ function withLineSharesOf(shown: ISerializedGrid, id: string, before: ISerialize
 	const scaled = room <= 0;
 	if (scaled) {
 		// Chrome keeps its size, which its view holds it to
-		const chrome = line.data.reduce((sum, child, index) => kept[index] !== undefined && isChrome(child) ? sum + kept[index]! : sum, 0);
-		const keptTotal = kept.reduce<number>((sum, size, index) => size === undefined || isChrome(line.data[index]) ? sum : sum + size, 0);
+		const chrome = line.data.reduce((sum, child, index) => (kept[index] !== undefined && isChrome(child) ? sum + kept[index]! : sum), 0);
+		const keptTotal = kept.reduce<number>((sum, size, index) => (size === undefined || isChrome(line.data[index]) ? sum : sum + size), 0);
 		const scale = (extent - chrome) / (keptTotal + total);
-		kept.forEach((size, index) => kept[index] = size === undefined || isChrome(line.data[index]) ? size : Math.round(size * scale));
+		kept.forEach((size, index) => (kept[index] = size === undefined || isChrome(line.data[index]) ? size : Math.round(size * scale)));
 		room = extent - kept.reduce<number>((sum, size) => sum + (size ?? 0), 0);
 		if (room <= 0) {
 			return undefined;
 		}
 	}
-	const showCell = (node: ISerializedNode): ISerializedNode => node.type === 'leaf'
-		? ((node.data as { id: string }).id === id ? { ...node, visible: undefined } : node)
-		: { ...node, data: node.data.map(showCell) };
-	const cells = line.data.map((child, index) => sharing(child) ? { ...(child === hiddenNode ? showCell(child) : child), size: Math.round(previous[index]! * room / total), visible: undefined }
-		: kept[index] !== undefined ? { ...child, size: kept[index]! } : child);
+	const showCell = (node: ISerializedNode): ISerializedNode =>
+		node.type === 'leaf' ? ((node.data as { id: string }).id === id ? { ...node, visible: undefined } : node) : { ...node, data: node.data.map(showCell) };
+	const cells = line.data.map((child, index) =>
+		sharing(child)
+			? { ...(child === hiddenNode ? showCell(child) : child), size: Math.round((previous[index]! * room) / total), visible: undefined }
+			: kept[index] !== undefined
+				? { ...child, size: kept[index]! }
+				: child
+	);
 	// The least room a cell of the row or column needs along it: of a row or column across it, that of its largest cell
 	const minimumOf = (node: ISerializedNode, nodeOrientation: Orientation): number => {
 		if (node.visible === false) {
@@ -284,10 +347,10 @@ function withLineSharesOf(shown: ISerializedGrid, id: string, before: ISerialize
 		const minimums = node.data.map(child => minimumOf(child, orthogonal(nodeOrientation)));
 		return nodeOrientation === orientation ? minimums.reduce((sum, size) => sum + size, 0) : Math.max(0, ...minimums);
 	};
-	const constrained = scaled || cells.some((cell, index) => sharing(line.data[index]) && cell.size < minimumOf(cell, orthogonal(orientation))) ? dimension : undefined;
-	const replaceLine = (node: ISerializedNode): ISerializedNode => node.type === 'leaf' ? node
-		: node === line ? { ...node, data: cells }
-			: { ...node, data: node.data.map(replaceLine) };
+	const constrained =
+		scaled || cells.some((cell, index) => sharing(line.data[index]) && cell.size < minimumOf(cell, orthogonal(orientation))) ? dimension : undefined;
+	const replaceLine = (node: ISerializedNode): ISerializedNode =>
+		node.type === 'leaf' ? node : node === line ? { ...node, data: cells } : { ...node, data: node.data.map(replaceLine) };
 	return { grid: { ...shown, root: replaceLine(shown.root) }, constrained };
 }
 
@@ -314,7 +377,12 @@ function pathTo(node: ISerializedNode, id: string): ISerializedNode[] | undefine
  * The cells of the deepest row or column along `orientation` under `node`, a branch along `nodeOrientation`, in which each
  * of `parts`, the cells of a row or column, is in a cell of its own.
  */
-function findLineWith(node: ISerializedNode, nodeOrientation: Orientation, orientation: Orientation, parts: readonly (readonly string[])[]): readonly ISerializedNode[] | undefined {
+function findLineWith(
+	node: ISerializedNode,
+	nodeOrientation: Orientation,
+	orientation: Orientation,
+	parts: readonly (readonly string[])[]
+): readonly ISerializedNode[] | undefined {
 	if (node.type === 'leaf') {
 		return undefined;
 	}
@@ -337,7 +405,12 @@ function cellSizesOf(grid: ISerializedGrid): Map<string, IViewSize> {
 			return;
 		}
 		for (const child of node.data) {
-			visit(child, orthogonal(orientation), orientation === Orientation.HORIZONTAL ? child.size : width, orientation === Orientation.HORIZONTAL ? height : child.size);
+			visit(
+				child,
+				orthogonal(orientation),
+				orientation === Orientation.HORIZONTAL ? child.size : width,
+				orientation === Orientation.HORIZONTAL ? height : child.size
+			);
 		}
 	};
 	visit(grid.root, grid.orientation, grid.width, grid.height);
@@ -345,7 +418,11 @@ function cellSizesOf(grid: ISerializedGrid): Map<string, IViewSize> {
 }
 
 /** The row or column the cell `id` is in, under `node`, a branch along `orientation`. */
-function findLineOf(node: ISerializedNode, orientation: Orientation, id: string): { readonly children: readonly ISerializedNode[]; readonly orientation: Orientation } | undefined {
+function findLineOf(
+	node: ISerializedNode,
+	orientation: Orientation,
+	id: string
+): { readonly children: readonly ISerializedNode[]; readonly orientation: Orientation } | undefined {
 	if (node.type === 'leaf') {
 		return undefined;
 	}
@@ -367,9 +444,12 @@ function getShare(node: TopologyNode, orientation: Orientation): number {
 		return Math.max(...node.children.map(child => getShare(child, orientation)));
 	}
 	switch (node.cell) {
-		case ChatWindowGridCell.Main: return orientation === Orientation.HORIZONTAL ? 0.6 : 0.55;
-		case ChatWindowGridCell.Chat: return orientation === Orientation.HORIZONTAL ? 0.4 : 0.45;
-		default: return 0;
+		case ChatWindowGridCell.Main:
+			return orientation === Orientation.HORIZONTAL ? 0.6 : 0.55;
+		case ChatWindowGridCell.Chat:
+			return orientation === Orientation.HORIZONTAL ? 0.4 : 0.45;
+		default:
+			return 0;
 	}
 }
 
@@ -378,25 +458,39 @@ function getShare(node: TopologyNode, orientation: Orientation): number {
  * says, with the other cells, so that the room of a hidden title row goes where the grid says, not to the terminals.
  */
 class ChromeView implements IPartGridView {
-
 	private readonly _onDidChange = new Emitter<IViewSize | undefined>();
 	readonly onDidChange: Event<IViewSize | undefined> = this._onDidChange.event;
 
 	private readonly _listener: { dispose(): void };
 
-	constructor(protected readonly _chrome: IChatWindowGridChrome, private readonly _orientation: 'row' | 'column') {
+	constructor(
+		protected readonly _chrome: IChatWindowGridChrome,
+		private readonly _orientation: 'row' | 'column'
+	) {
 		this._listener = autorun(reader => {
 			_chrome.size.read(reader);
 			this._onDidChange.fire(undefined);
 		});
 	}
 
-	get element(): HTMLElement { return this._chrome.element; }
-	private get _size(): number { return this._chrome.size.get(); }
-	get minimumWidth(): number { return this._orientation === 'column' ? this._size : 0; }
-	get maximumWidth(): number { return this._orientation === 'column' ? this._size : Number.POSITIVE_INFINITY; }
-	get minimumHeight(): number { return this._orientation === 'row' ? this._size : 0; }
-	get maximumHeight(): number { return this._orientation === 'row' ? this._size : Number.POSITIVE_INFINITY; }
+	get element(): HTMLElement {
+		return this._chrome.element;
+	}
+	private get _size(): number {
+		return this._chrome.size.get();
+	}
+	get minimumWidth(): number {
+		return this._orientation === 'column' ? this._size : 0;
+	}
+	get maximumWidth(): number {
+		return this._orientation === 'column' ? this._size : Number.POSITIVE_INFINITY;
+	}
+	get minimumHeight(): number {
+		return this._orientation === 'row' ? this._size : 0;
+	}
+	get maximumHeight(): number {
+		return this._orientation === 'row' ? this._size : Number.POSITIVE_INFINITY;
+	}
 
 	layout(width: number, height: number): void {
 		this._chrome.layout(width, height);
@@ -415,11 +509,14 @@ class ChromeView implements IPartGridView {
  * main window's title bar is first in the focus order.
  */
 class TitleRowView extends ChromeView {
-
 	private readonly _cell = $('.chat-window-title-row-cell');
 	private readonly _visibility: { dispose(): void };
 
-	constructor(chrome: IChatWindowGridChrome, container: HTMLElement, private readonly _insets: () => IGridEdgeInsets) {
+	constructor(
+		chrome: IChatWindowGridChrome,
+		container: HTMLElement,
+		private readonly _insets: () => IGridEdgeInsets
+	) {
 		super(chrome, 'row');
 		const element = chrome.element;
 		if (element.parentElement !== container) {
@@ -429,10 +526,12 @@ class TitleRowView extends ChromeView {
 		element.style.position = 'absolute';
 		element.style.left = '0';
 		element.style.zIndex = '1';
-		this._visibility = autorun(reader => element.style.display = chrome.visible.read(reader) ? '' : 'none');
+		this._visibility = autorun(reader => (element.style.display = chrome.visible.read(reader) ? '' : 'none'));
 	}
 
-	override get element(): HTMLElement { return this._cell; }
+	override get element(): HTMLElement {
+		return this._cell;
+	}
 
 	override layout(width: number, height: number): void {
 		const insets = this._insets();
@@ -464,7 +563,6 @@ class TitleRowView extends ChromeView {
  * terminals give way first when an arrangement shows that they did not show in yet.
  */
 export class ChatWindowGrid extends Disposable {
-
 	private readonly _grid = this._register(new MutableDisposable<PartGrid>());
 	private readonly _gridListener = this._register(new MutableDisposable());
 	private readonly _userResize = this._register(new MutableDisposable());
@@ -542,7 +640,7 @@ export class ChatWindowGrid extends Disposable {
 		sizes: ChatWindowPartSizes | undefined,
 		terminalPosition: IObservable<ChatWindowTerminalPosition> | undefined,
 		partFactory: IPartGridPartFactory | undefined,
-		@IEditorGroupsService private readonly _editorGroupsService: IEditorGroupsService,
+		@IEditorGroupsService private readonly _editorGroupsService: IEditorGroupsService
 	) {
 		super();
 		this._sizes = { ...sizes };
@@ -554,78 +652,104 @@ export class ChatWindowGrid extends Disposable {
 				const created = partFactory.createPart();
 				this._created.set(created.id, created.part);
 				this._willChangeCreatedParts();
-				this._createdListeners.set(created.id, created.part.onWillClose(() => {
-					this._created.delete(created.id);
-					this._createdListeners.deleteAndDispose(created.id);
-					this._willChangeCreatedParts();
-				}));
+				this._createdListeners.set(
+					created.id,
+					created.part.onWillClose(() => {
+						this._created.delete(created.id);
+						this._createdListeners.deleteAndDispose(created.id);
+						this._willChangeCreatedParts();
+					})
+				);
 				return created;
 			}
 		};
 		this._titleRow = _cells.titleRow && this._register(new TitleRowView(_cells.titleRow, _container, () => this._outerInsets));
 		this._strip = _cells.strip && this._register(new ChromeView(_cells.strip, 'column'));
 
-		this._register(autorun(reader => {
-			this._layoutMode.read(reader);
-			_cells.splitLayout?.read(reader);
-			_cells.strip?.visible.read(reader);
-			_cells.titleRow?.visible.read(reader);
-			_cells.terminals?.read(reader);
-			this._terminalPosition.read(reader);
-			if (!this._closing) {
-				this._update();
-			}
-		}));
+		this._register(
+			autorun(reader => {
+				this._layoutMode.read(reader);
+				_cells.splitLayout?.read(reader);
+				_cells.strip?.visible.read(reader);
+				_cells.titleRow?.visible.read(reader);
+				_cells.terminals?.read(reader);
+				this._terminalPosition.read(reader);
+				if (!this._closing) {
+					this._update();
+				}
+			})
+		);
 		// Only the sizes the user gives the cells are remembered: those of a sash they drag or reset. The sizes the grid takes
 		// otherwise, such as by the least size of a part or as a mode shows, are not theirs.
 		// On the pointer, before the sash takes the press, for a mouse, a pen or touch alike
-		this._register(addDisposableListener(_container, EventType.POINTER_DOWN, e => {
-			const sash = this._sashOf(e);
-			if (!sash) {
-				return;
-			}
-			const before = this._cellSizes();
-			const window = getWindow(_container);
-			const end = () => {
-				up.dispose();
-				this._rememberUserSizes(before);
-				this._updateBeforeTerminalsShow();
-			};
-			// Replacing a resize that never ended, such as one whose release went elsewhere, ends that one first
-			const up = this._userResize.value = combinedDisposable(
-				addDisposableListener(window, EventType.POINTER_UP, end),
-				addDisposableListener(window, 'pointercancel', end),
-				toDisposable(() => {
-					if (!this._store.isDisposed) {
-						this._resizing.set(false, undefined);
+		this._register(
+			addDisposableListener(
+				_container,
+				EventType.POINTER_DOWN,
+				e => {
+					const sash = this._sashOf(e);
+					if (!sash) {
+						return;
 					}
-				}));
-			// What the resize allows, such as a chat that shows only its input growing to show its conversation, is what
-			// the sash drags within
-			this._resizing.set(true, undefined);
-		}, true));
+					const before = this._cellSizes();
+					const window = getWindow(_container);
+					const end = () => {
+						up.dispose();
+						this._rememberUserSizes(before);
+						this._updateBeforeTerminalsShow();
+					};
+					// Replacing a resize that never ended, such as one whose release went elsewhere, ends that one first
+					const up = (this._userResize.value = combinedDisposable(
+						addDisposableListener(window, EventType.POINTER_UP, end),
+						addDisposableListener(window, 'pointercancel', end),
+						toDisposable(() => {
+							if (!this._store.isDisposed) {
+								this._resizing.set(false, undefined);
+							}
+						})
+					));
+					// What the resize allows, such as a chat that shows only its input growing to show its conversation, is what
+					// the sash drags within
+					this._resizing.set(true, undefined);
+				},
+				true
+			)
+		);
 		// A sash reset, by a double click, is remembered as a drag is: the sizes before it are read as the sash takes it
 		let beforeReset: Map<string, IViewSize> | undefined;
-		this._register(addDisposableListener(_container, EventType.DBLCLICK, e => {
-			beforeReset = this._sashOf(e) ? this._cellSizes() : undefined;
-		}, true));
-		this._register(addDisposableListener(_container, EventType.DBLCLICK, e => {
-			if (this._sashOf(e) && beforeReset) {
-				this._rememberUserSizes(beforeReset);
-				this._updateBeforeTerminalsShow();
-			}
-			beforeReset = undefined;
-		}));
-		this._register(autorun(reader => {
-			_cells.chatInputOnly?.read(reader);
-			this._grid.value?.updateMovable();
-		}));
-		this._register(autorun(reader => {
-			// Read first: the grid is created later, and the gap must be followed from the start.
-			const gap = this._gap.read(reader);
-			this._grid.value?.setGap(gap);
-			this._layoutOnceStylesApply();
-		}));
+		this._register(
+			addDisposableListener(
+				_container,
+				EventType.DBLCLICK,
+				e => {
+					beforeReset = this._sashOf(e) ? this._cellSizes() : undefined;
+				},
+				true
+			)
+		);
+		this._register(
+			addDisposableListener(_container, EventType.DBLCLICK, e => {
+				if (this._sashOf(e) && beforeReset) {
+					this._rememberUserSizes(beforeReset);
+					this._updateBeforeTerminalsShow();
+				}
+				beforeReset = undefined;
+			})
+		);
+		this._register(
+			autorun(reader => {
+				_cells.chatInputOnly?.read(reader);
+				this._grid.value?.updateMovable();
+			})
+		);
+		this._register(
+			autorun(reader => {
+				// Read first: the grid is created later, and the gap must be followed from the start.
+				const gap = this._gap.read(reader);
+				this._grid.value?.setGap(gap);
+				this._layoutOnceStylesApply();
+			})
+		);
 	}
 
 	/** The part grid of the window, for what acts on its cells, such as moving a part. */
@@ -699,7 +823,12 @@ export class ChatWindowGrid extends Disposable {
 			const given = this._sizes[TERMINALS_SIZE_KEY]?.[ChatWindowGridCell.Terminals]?.height;
 			const preferred = given ?? this._lastTerminalsHeight;
 			if (grid && preferred !== undefined && !this._resizing.get()) {
-				if (height > previous.height && grid.isCellVisible(ChatWindowGridCell.Terminals) && grid.getCellSize(ChatWindowGridCell.Terminals).height < preferred && this._isInColumn(grid, ChatWindowGridCell.Terminals)) {
+				if (
+					height > previous.height &&
+					grid.isCellVisible(ChatWindowGridCell.Terminals) &&
+					grid.getCellSize(ChatWindowGridCell.Terminals).height < preferred &&
+					this._isInColumn(grid, ChatWindowGridCell.Terminals)
+				) {
 					this._recoverTerminalsHeight(grid, preferred);
 				}
 				// The height a hidden part restores them to was squeezed too, if the window had too little room when it hid
@@ -719,7 +848,10 @@ export class ChatWindowGrid extends Disposable {
 		if (!grid || !dimension || !grid.isCellVisible(ChatWindowGridCell.Terminals)) {
 			this._lastTerminalsHeight = undefined;
 		} else if (this._sizes[TERMINALS_SIZE_KEY]?.[ChatWindowGridCell.Terminals]?.height === undefined && !this._resizing.get()) {
-			this._lastTerminalsHeight = Math.max(this._lastTerminalsHeight ?? 0, Math.min(grid.getCellSize(ChatWindowGridCell.Terminals).height, this._defaultTerminalsHeight(dimension)));
+			this._lastTerminalsHeight = Math.max(
+				this._lastTerminalsHeight ?? 0,
+				Math.min(grid.getCellSize(ChatWindowGridCell.Terminals).height, this._defaultTerminalsHeight(dimension))
+			);
 		}
 	}
 
@@ -735,19 +867,18 @@ export class ChatWindowGrid extends Disposable {
 		const line = current && findLineOf(current.root, current.orientation, ChatWindowGridCell.Terminals);
 		// A row of parts beside them is one sibling, sized by any part it has: its height is the row's. Where a sibling
 		// has deeper rows or columns, no part tells its height, so the room is taken as the grid takes it
-		const visibleChildren = (line?.children ?? [])
-			.filter(child => child.visible !== false && !(child.type === 'leaf' && (child.data as { id: string }).id === ChatWindowGridCell.Terminals));
+		const visibleChildren = (line?.children ?? []).filter(
+			child => child.visible !== false && !(child.type === 'leaf' && (child.data as { id: string }).id === ChatWindowGridCell.Terminals)
+		);
 		const isFlat = (child: ISerializedNode) => child.type === 'leaf' || (child.data as readonly ISerializedNode[]).every(part => part.type === 'leaf');
-		const representatives = visibleChildren.map(child => isFlat(child) ? collectCellIds(child).find(id => grid.isCellVisible(id)) : undefined);
-		const siblings = representatives.every(id => id !== undefined)
-			? representatives.map(id => ({ id: id!, height: grid.getCellSize(id!).height }))
-			: [];
+		const representatives = visibleChildren.map(child => (isFlat(child) ? collectCellIds(child).find(id => grid.isCellVisible(id)) : undefined));
+		const siblings = representatives.every(id => id !== undefined) ? representatives.map(id => ({ id: id!, height: grid.getCellSize(id!).height })) : [];
 		const total = siblings.reduce((sum, sibling) => sum + sibling.height, 0);
 		const taken = height - grid.getCellSize(ChatWindowGridCell.Terminals).height;
 		this._resizeTerminals(grid, height);
 		if (total > taken) {
 			for (const sibling of siblings.slice(0, -1)) {
-				grid.resizeCell(sibling.id, { height: sibling.height - Math.round(taken * sibling.height / total) });
+				grid.resizeCell(sibling.id, { height: sibling.height - Math.round((taken * sibling.height) / total) });
 			}
 			// Shrinking a part hands its room to the next one, which may be the terminals.
 			this._resizeTerminals(grid, height);
@@ -794,22 +925,29 @@ export class ChatWindowGrid extends Disposable {
 		const persistent = (id: string) => this._isPersistentCell(id);
 		const partsOf = (node: ISerializedNode) => collectCellIds(node).filter(persistent);
 		// The terminals keep their height; a part that came or goes as the grid created it, such as for dropped editors, its size
-		const fixed = children.map((child, index) => partsOf(child).length && !isChrome(child) ? undefined
-			: child.type === 'leaf' && ids[index] === ChatWindowGridCell.Terminals && dimension === 'height' ? terminalsHeight ?? this._terminalsHeight()
-				: grid.getCellSize(ids[index]!)[dimension]);
+		const fixed = children.map((child, index) =>
+			partsOf(child).length && !isChrome(child)
+				? undefined
+				: child.type === 'leaf' && ids[index] === ChatWindowGridCell.Terminals && dimension === 'height'
+					? (terminalsHeight ?? this._terminalsHeight())
+					: grid.getCellSize(ids[index]!)[dimension]
+		);
 		// Alone beside the terminals, such as the main part with the terminals under it, the cell takes the rest. Else the
 		// cells share it as they did, also when the terminals joined or left the row or column meanwhile.
 		const sharesIn = (grid: ISerializedGrid | undefined) => {
 			const previousLine = grid && findLineOf(grid.root, grid.orientation, cell);
 			return children.map((child, index) => {
 				const parts = partsOf(child);
-				return fixed[index] !== undefined || previousLine?.orientation !== line.orientation ? undefined
+				return fixed[index] !== undefined || previousLine?.orientation !== line.orientation
+					? undefined
 					: previousLine.children.find(candidate => candidate.visible !== false && collectCellIds(candidate).some(id => parts.includes(id)))?.size;
 			});
 		};
 		const isComplete = (shares: (number | undefined)[]) => shares.every((size, index) => size !== undefined || fixed[index] !== undefined);
-		const previous = fixed.filter(size => size === undefined).length === 1 ? fixed.map(size => size === undefined ? 1 : undefined)
-			: [sharesIn(before), sharesIn(withCellsOf(before, persistent))].find(isComplete);
+		const previous =
+			fixed.filter(size => size === undefined).length === 1
+				? fixed.map(size => (size === undefined ? 1 : undefined))
+				: [sharesIn(before), sharesIn(withCellsOf(before, persistent))].find(isComplete);
 		if (!previous) {
 			return;
 		}
@@ -820,7 +958,7 @@ export class ChatWindowGrid extends Disposable {
 			return;
 		}
 		children.slice(0, -1).forEach((_child, index) => {
-			const size = fixed[index] ?? Math.round(previous[index]! * (room - fixedTotal) / total);
+			const size = fixed[index] ?? Math.round((previous[index]! * (room - fixedTotal)) / total);
 			grid.resizeCell(ids[index]!, dimension === 'height' ? { height: size } : { width: size });
 		});
 	}
@@ -877,7 +1015,9 @@ export class ChatWindowGrid extends Disposable {
 		if (shown === this._describeArrangement(splitLayout, current)) {
 			return;
 		}
-		const adopted = [ChatWindowTerminalPosition.FullWidth, ChatWindowTerminalPosition.UnderChat, ChatWindowTerminalPosition.UnderEditor].find(position => shown === this._describeArrangement(splitLayout, position));
+		const adopted = [ChatWindowTerminalPosition.FullWidth, ChatWindowTerminalPosition.UnderChat, ChatWindowTerminalPosition.UnderEditor].find(
+			position => shown === this._describeArrangement(splitLayout, position)
+		);
 		if (adopted === undefined) {
 			return;
 		}
@@ -897,7 +1037,7 @@ export class ChatWindowGrid extends Disposable {
 
 	/** How the chat and the main part show together in `mode`, or, in a mode that hides one, as they last did. */
 	private _splitLayoutOf(mode: ChatWindowLayoutMode): ChatWindowSplitLayout {
-		return this._cells.splitLayout?.get() ?? (isChatWindowSplitLayout(mode) ? mode : this._arrangedSplitLayout ?? ChatWindowLayoutMode.SideBySide);
+		return this._cells.splitLayout?.get() ?? (isChatWindowSplitLayout(mode) ? mode : (this._arrangedSplitLayout ?? ChatWindowLayoutMode.SideBySide));
 	}
 
 	private _update(): void {
@@ -923,7 +1063,9 @@ export class ChatWindowGrid extends Disposable {
 		const grid = this._grid.value!;
 		// The terminals keep the height they have, or move with, as cells show and hide: a hidden cell, such as the title
 		// row, would otherwise give them its room.
-		const terminalsHeight = this._pendingTerminalsHeight ?? (grid.isCellVisible(ChatWindowGridCell.Terminals) ? grid.getCellSize(ChatWindowGridCell.Terminals).height : undefined);
+		const terminalsHeight =
+			this._pendingTerminalsHeight ??
+			(grid.isCellVisible(ChatWindowGridCell.Terminals) ? grid.getCellSize(ChatWindowGridCell.Terminals).height : undefined);
 		const hidden = getHiddenCell(mode);
 		// The part that shows again, also as the other one hides instead, such as from Chat Only to Editor Only
 		const previousHidden = previousMode !== undefined ? getHiddenCell(previousMode) : undefined;
@@ -939,16 +1081,28 @@ export class ChatWindowGrid extends Disposable {
 		// Before the part hides, as both show: also in the grid arranged anew while it stays hidden, such as stacked. The
 		// terminals take their height first, which the chrome that showed or hid changed as it gave or took their room.
 		if (hidden && (!previousHidden || arranged === 'rebuilt')) {
-			if (terminalsHeight !== undefined && grid.isCellVisible(ChatWindowGridCell.Terminals) && grid.getCellSize(ChatWindowGridCell.Terminals).height !== terminalsHeight) {
+			if (
+				terminalsHeight !== undefined &&
+				grid.isCellVisible(ChatWindowGridCell.Terminals) &&
+				grid.getCellSize(ChatWindowGridCell.Terminals).height !== terminalsHeight
+			) {
 				this._resizeTerminals(grid, terminalsHeight);
 			}
 			const before = grid.serializeGrid();
-			this._beforeHide = { grid: before, created: new Set(this._created.keys()), terminalsHeight: grid.isCellVisible(ChatWindowGridCell.Terminals) ? grid.getCellSize(ChatWindowGridCell.Terminals).height : undefined };
+			this._beforeHide = {
+				grid: before,
+				created: new Set(this._created.keys()),
+				terminalsHeight: grid.isCellVisible(ChatWindowGridCell.Terminals) ? grid.getCellSize(ChatWindowGridCell.Terminals).height : undefined
+			};
 		}
 		grid.setCellVisible(ChatWindowGridCell.Chat, mode !== ChatWindowLayoutMode.EditorOnly);
 		grid.setCellVisible(ChatWindowGridCell.Main, mode !== ChatWindowLayoutMode.ChatOnly);
 		// Sized once the cells beside them show, which would otherwise take a share of their height.
-		if (terminalsHeight !== undefined && grid.isCellVisible(ChatWindowGridCell.Terminals) && grid.getCellSize(ChatWindowGridCell.Terminals).height !== terminalsHeight) {
+		if (
+			terminalsHeight !== undefined &&
+			grid.isCellVisible(ChatWindowGridCell.Terminals) &&
+			grid.getCellSize(ChatWindowGridCell.Terminals).height !== terminalsHeight
+		) {
 			this._resizeTerminals(grid, terminalsHeight);
 		}
 		// The part that shows again takes the room it had back from the cells beside it, unless the arrangement changed
@@ -1050,7 +1204,14 @@ export class ChatWindowGrid extends Disposable {
 			if (!shown || !beforeHide || !previousGrid || !this._showsPartsAsBeforeHide(shown)) {
 				return;
 			}
-			const asBothShow = withLineSharesOf(shown, hidden, previousGrid, id => this._isPersistentCell(id), beforeHide.terminalsHeight ?? this._terminalsHeight(), id => grid.getCellMinimumSize(id));
+			const asBothShow = withLineSharesOf(
+				shown,
+				hidden,
+				previousGrid,
+				id => this._isPersistentCell(id),
+				beforeHide.terminalsHeight ?? this._terminalsHeight(),
+				id => grid.getCellMinimumSize(id)
+			);
 			if (!asBothShow) {
 				return;
 			}
@@ -1066,16 +1227,19 @@ export class ChatWindowGrid extends Disposable {
 			// The dimension the user did not change stays as it was where the parts only take their sizes in it as they fit,
 			// such as the heights beside terminals taller than the window as a width changes. Else, as both show, the parts
 			// take the sizes they have now in it, such as the widths the window gives them as it is resized.
-			const touched = (dimension: 'width' | 'height') => Object.entries(changed).some(([cell, size]) => before.get(cell)?.[dimension] !== size[dimension]);
+			const touched = (dimension: 'width' | 'height') =>
+				Object.entries(changed).some(([cell, size]) => before.get(cell)?.[dimension] !== size[dimension]);
 			const [width, height] = [asBothShow.constrained !== 'width' || touched('width'), asBothShow.constrained !== 'height' || touched('height')];
 			const sizes = cellSizesOf(asBothShow.grid);
 			const previousSizes = cellSizesOf(previousGrid);
 			const remembered = this._sizes[this._sizesKey];
-			parts = Object.fromEntries([ChatWindowGridCell.Chat, ChatWindowGridCell.Main].flatMap(cell => {
-				const size = sizes.get(cell);
-				const kept = remembered?.[cell] ?? previousSizes.get(cell) ?? size;
-				return size && kept ? [[cell, { width: width ? size.width : kept.width, height: height ? size.height : kept.height }]] : [];
-			}));
+			parts = Object.fromEntries(
+				[ChatWindowGridCell.Chat, ChatWindowGridCell.Main].flatMap(cell => {
+					const size = sizes.get(cell);
+					const kept = remembered?.[cell] ?? previousSizes.get(cell) ?? size;
+					return size && kept ? [[cell, { width: width ? size.width : kept.width, height: height ? size.height : kept.height }]] : [];
+				})
+			);
 		}
 		if (!Object.keys(parts).length || grid.describe() !== this._arranged) {
 			return;
@@ -1111,7 +1275,7 @@ export class ChatWindowGrid extends Disposable {
 			root: arrangement.root as ISerializedNode,
 			orientation: arrangement.orientation === 1 ? Orientation.HORIZONTAL : Orientation.VERTICAL,
 			width: arrangement.width,
-			height: arrangement.height,
+			height: arrangement.height
 		};
 	}
 
@@ -1160,18 +1324,23 @@ export class ChatWindowGrid extends Disposable {
 		const state = { grid: serializedGrid, hidden: [], parts: {}, created: Array.from(this._created.keys()) };
 		// The parts move into the cells of the new grid, which takes the focus from what had it in them, such as the chat input
 		const focused = this._container.ownerDocument.activeElement;
-		const partGrid = this._grid.value = PartGrid.restore(this._container, state, id => this._contentOf(id), this._editorGroupsService);
+		const partGrid = (this._grid.value = PartGrid.restore(this._container, state, id => this._contentOf(id), this._editorGroupsService));
 		this._partFactoryRegistration.value = this._partFactory && partGrid.setPartFactory(this._partFactory);
 		// A part dropped on the chat goes beside it: its editors would join the chat's group, whose title is the chat's own.
 		// So does a part dropped on the terminals, whose groups stay locked to terminals.
 		partGrid.setMergeAllowed((_id, targetId) => targetId !== ChatWindowGridCell.Chat && targetId !== ChatWindowGridCell.Terminals);
 		// The chat showing only its input holds a part beside it in its row to the height of its input: a part dropped at its
 		// left or right goes to that edge of the window
-		partGrid.setSplitAllowed((targetId, direction) => targetId !== ChatWindowGridCell.Chat || !this._cells.chatInputOnly?.get() || direction === Direction.Up || direction === Direction.Down);
+		partGrid.setSplitAllowed(
+			(targetId, direction) =>
+				targetId !== ChatWindowGridCell.Chat || !this._cells.chatInputOnly?.get() || direction === Direction.Up || direction === Direction.Down
+		);
 		// Terminals do not lay out while cards make way: their processes would resize, also for a drag that is cancelled
 		// The chat showing only its input does not move: its edge is the sash's, which shows its conversation
 		this._movableRegistration.value = partGrid.setMovable(id => id !== ChatWindowGridCell.Chat || !this._cells.chatInputOnly?.get());
-		partGrid.setPreviewLayoutAllowed((id, part) => id !== ChatWindowGridCell.Terminals && !part.groups.some(group => group.activeEditor?.typeId === TERMINAL_EDITOR_TYPE_ID));
+		partGrid.setPreviewLayoutAllowed(
+			(id, part) => id !== ChatWindowGridCell.Terminals && !part.groups.some(group => group.activeEditor?.typeId === TERMINAL_EDITOR_TYPE_ID)
+		);
 		// The title row spans the top of the window, whatever moves, as the first row of the grid: the window's controls
 		// are in it, and no part's title is under them.
 		if (this._titleRow) {
@@ -1179,17 +1348,20 @@ export class ChatWindowGrid extends Disposable {
 		}
 		this._terminalsFirstShowHeight = undefined;
 		this._beforeTerminalsShow = undefined;
-		this._gridListener.value = combinedDisposable(partGrid.onDidChangeArrangement(() => this._updateFromGrid()), partGrid.onDidChangePartEmpty(e => {
-			if (e.id === ChatWindowGridCell.Terminals && !e.empty && partGrid.isCellVisible(ChatWindowGridCell.Terminals)) {
-				const height = this._terminalsFirstShowHeight;
-				if (height !== undefined) {
-					this._terminalsFirstShowHeight = undefined;
-					this._resizeTerminals(partGrid, height);
+		this._gridListener.value = combinedDisposable(
+			partGrid.onDidChangeArrangement(() => this._updateFromGrid()),
+			partGrid.onDidChangePartEmpty(e => {
+				if (e.id === ChatWindowGridCell.Terminals && !e.empty && partGrid.isCellVisible(ChatWindowGridCell.Terminals)) {
+					const height = this._terminalsFirstShowHeight;
+					if (height !== undefined) {
+						this._terminalsFirstShowHeight = undefined;
+						this._resizeTerminals(partGrid, height);
+					}
+					this._keepSharesBesideTerminals(partGrid);
 				}
-				this._keepSharesBesideTerminals(partGrid);
-			}
-			this._updateFromGrid();
-		}));
+				this._updateFromGrid();
+			})
+		);
 		partGrid.setGap(this._gap.get());
 		partGrid.setOuterInsets(insets);
 		partGrid.layout(dimension.width, dimension.height);
@@ -1228,18 +1400,32 @@ export class ChatWindowGrid extends Disposable {
 		this._beforeTerminalsShow = undefined;
 		const current = grid.serializeGrid();
 		const line = current && findLineOf(current.root, current.orientation, ChatWindowGridCell.Terminals);
-		const beside = line?.children.map(child => child.type === 'leaf' && child.visible !== false ? (child.data as { id: string }).id : undefined).find(id => id === ChatWindowGridCell.Chat || id === ChatWindowGridCell.Main);
+		const beside = line?.children
+			.map(child => (child.type === 'leaf' && child.visible !== false ? (child.data as { id: string }).id : undefined))
+			.find(id => id === ChatWindowGridCell.Chat || id === ChatWindowGridCell.Main);
 		if (beside) {
 			this._restoreLineSizes(grid, beside, before, undefined);
 		}
 	}
 
 	/** The grid of `topology` in `box`, its cells at the sizes the user gave them, else at their shares, with the parts the grid created. */
-	private _serializeArrangement(splitLayout: ChatWindowSplitLayout, topology: TopologyNode, sizesKey: string, baseKey: string, terminals: ChatWindowTerminalPosition | undefined, box: IViewSize): ISerializedGrid {
+	private _serializeArrangement(
+		splitLayout: ChatWindowSplitLayout,
+		topology: TopologyNode,
+		sizesKey: string,
+		baseKey: string,
+		terminals: ChatWindowTerminalPosition | undefined,
+		box: IViewSize
+	): ISerializedGrid {
 		// The sizes of the arrangement, else those of the chat and the main part as they showed without the terminals, else
 		// as they showed before the strip had a column of its own in every mode, which a version without it still reads.
 		const withoutStrip = { titleRow: !!this._titleRow, strip: false };
-		const legacyKeys = this._strip ? [describeTopology(getChatWindowTopology(splitLayout, withoutStrip)), describeTopology(getChatWindowTopology(splitLayout, { ...withoutStrip, terminals }))] : [];
+		const legacyKeys = this._strip
+			? [
+					describeTopology(getChatWindowTopology(splitLayout, withoutStrip)),
+					describeTopology(getChatWindowTopology(splitLayout, { ...withoutStrip, terminals }))
+				]
+			: [];
 		const remembered: ChatWindowPartSizes[string] = {};
 		for (const rememberedKey of [...legacyKeys, baseKey, sizesKey]) {
 			Object.assign(remembered, this._sizes[rememberedKey]);
@@ -1247,7 +1433,11 @@ export class ChatWindowGrid extends Disposable {
 		const orientation = isBranch(topology) ? topology.orientation : Orientation.HORIZONTAL;
 		const { width, height } = box;
 		const root = this._serialize(topology, orientation === Orientation.HORIZONTAL ? width : height, orientation, remembered, box);
-		const serializedRoot: ISerializedNode = { type: 'branch', data: this._withCreatedParts(root.type === 'branch' ? root.data : [root], orientation, width, height), size: orientation === Orientation.HORIZONTAL ? height : width };
+		const serializedRoot: ISerializedNode = {
+			type: 'branch',
+			data: this._withCreatedParts(root.type === 'branch' ? root.data : [root], orientation, width, height),
+			size: orientation === Orientation.HORIZONTAL ? height : width
+		};
 		return { root: serializedRoot, orientation, width, height };
 	}
 
@@ -1261,7 +1451,17 @@ export class ChatWindowGrid extends Disposable {
 		const hidden = this._arrangedMode !== undefined ? getHiddenCell(this._arrangedMode) : undefined;
 		const beforeHide = this._beforeHide;
 		const partGrid = this._grid.value;
-		const grid = (shown && partGrid && hidden && beforeHide?.grid && this._showsPartsAsBeforeHide(shown) ? withLineSharesOf(shown, hidden, beforeHide.grid, id => this._isPersistentCell(id), beforeHide.terminalsHeight ?? this._terminalsHeight(), id => partGrid.getCellMinimumSize(id))?.grid : undefined) ?? shown;
+		const grid =
+			(shown && partGrid && hidden && beforeHide?.grid && this._showsPartsAsBeforeHide(shown)
+				? withLineSharesOf(
+						shown,
+						hidden,
+						beforeHide.grid,
+						id => this._isPersistentCell(id),
+						beforeHide.terminalsHeight ?? this._terminalsHeight(),
+						id => partGrid.getCellMinimumSize(id)
+					)?.grid
+				: undefined) ?? shown;
 		const splitLayout = this._arrangedSplitLayout;
 		// While the window closes, its chat and main part leave the grid: what it showed before is what the user arranged
 		if (this._closing || !grid || splitLayout === undefined) {
@@ -1273,22 +1473,33 @@ export class ChatWindowGrid extends Disposable {
 		}
 		const windowTopology = getChatWindowTopology(splitLayout, { titleRow: !!this._titleRow, strip: !!this._strip });
 		const windowArrangement = serializeTopology(windowTopology);
-		if (describeSerialized(arrangement.root.data, arrangement.orientation) === describeSerialized(windowArrangement.type === 'branch' ? windowArrangement.data : [windowArrangement], isBranch(windowTopology) ? windowTopology.orientation : Orientation.HORIZONTAL)) {
-			return this._exportedArrangement = undefined;
+		if (
+			describeSerialized(arrangement.root.data, arrangement.orientation) ===
+			describeSerialized(
+				windowArrangement.type === 'branch' ? windowArrangement.data : [windowArrangement],
+				isBranch(windowTopology) ? windowTopology.orientation : Orientation.HORIZONTAL
+			)
+		) {
+			return (this._exportedArrangement = undefined);
 		}
-		return this._exportedArrangement = {
+		return (this._exportedArrangement = {
 			version: 1,
 			splitLayout,
 			orientation: arrangement.orientation === Orientation.HORIZONTAL ? 1 : 0,
 			width: arrangement.width,
 			height: arrangement.height,
-			root: arrangement.root as ChatWindowArrangementNode,
-		};
+			root: arrangement.root as ChatWindowArrangementNode
+		});
 	}
 
 	/** Whether `ids` are those of the cells an arrangement the user gave the parts is of: the chat, the main part and the window's chrome, each once. */
 	private _isOfWindowCells(ids: readonly string[]): boolean {
-		const expected = [ChatWindowGridCell.Chat, ChatWindowGridCell.Main, ...(this._titleRow ? [ChatWindowGridCell.TitleRow] : []), ...(this._strip ? [ChatWindowGridCell.Strip] : [])];
+		const expected = [
+			ChatWindowGridCell.Chat,
+			ChatWindowGridCell.Main,
+			...(this._titleRow ? [ChatWindowGridCell.TitleRow] : []),
+			...(this._strip ? [ChatWindowGridCell.Strip] : [])
+		];
 		return ids.length === expected.length && expected.every(id => ids.includes(id));
 	}
 
@@ -1317,14 +1528,15 @@ export class ChatWindowGrid extends Disposable {
 	}
 
 	private _addCreatedParts(cells: readonly ISerializedNode[], extent: number): ISerializedNode[] {
-		const contains = (node: ISerializedNode, id: string): boolean => node.type === 'leaf' ? (node.data as { id: string }).id === id : node.data.some(child => contains(child, id));
+		const contains = (node: ISerializedNode, id: string): boolean =>
+			node.type === 'leaf' ? (node.data as { id: string }).id === id : node.data.some(child => contains(child, id));
 		const sizeOf = (node: ISerializedNode) => node.size ?? 0;
 		const donor = [ChatWindowGridCell.Main, ChatWindowGridCell.Chat]
 			.map(id => cells.find(cell => contains(cell, id)))
 			.find(cell => cell && sizeOf(cell) > 0);
 		const share = Math.round((donor ? sizeOf(donor) : extent) / (this._created.size + (donor ? 1 : 2)));
 		const created: ISerializedNode[] = Array.from(this._created.keys(), id => ({ type: 'leaf', data: { id }, size: share }));
-		const rest = donor ? cells.map(cell => cell === donor ? { ...cell, size: sizeOf(cell) - share * created.length } : cell) : cells;
+		const rest = donor ? cells.map(cell => (cell === donor ? { ...cell, size: sizeOf(cell) - share * created.length } : cell)) : cells;
 		// Before the strip, which stays at the right edge of the window
 		const last = rest.at(-1);
 		const strip = last?.type === 'leaf' && (last.data as { id: string }).id === ChatWindowGridCell.Strip ? [last] : [];
@@ -1370,13 +1582,18 @@ export class ChatWindowGrid extends Disposable {
 		}
 		switch (id) {
 			// The main part shows as its mode says, also without editors, as it did: the terminals show only with terminals.
-			case ChatWindowGridCell.Main: return { part: this._cells.main, options: { showWhileEmpty: true } };
-			case ChatWindowGridCell.Chat: return { part: this._cells.chat };
+			case ChatWindowGridCell.Main:
+				return { part: this._cells.main, options: { showWhileEmpty: true } };
+			case ChatWindowGridCell.Chat:
+				return { part: this._cells.chat };
 			// Above the cards, as the title bar of a window is.
-			case ChatWindowGridCell.TitleRow: return { view: this._titleRow!, options: { keepsNoGap: true } };
-			case ChatWindowGridCell.Terminals: return { part: this._cells.terminals!.get()!, options: TERMINALS_OPTIONS };
+			case ChatWindowGridCell.TitleRow:
+				return { view: this._titleRow!, options: { keepsNoGap: true } };
+			case ChatWindowGridCell.Terminals:
+				return { part: this._cells.terminals!.get()!, options: TERMINALS_OPTIONS };
 			// Right beside the cards, without a gap of the grid's: as the main window's column, it keeps the gap to them itself.
-			default: return { view: this._strip!, options: { edgeChrome: Direction.Right, keepsNoGap: true } };
+			default:
+				return { view: this._strip!, options: { edgeChrome: Direction.Right, keepsNoGap: true } };
 		}
 	}
 
@@ -1388,22 +1605,31 @@ export class ChatWindowGrid extends Disposable {
 	private _minimumOf(node: TopologyNode, horizontal: boolean): number {
 		if (isBranch(node)) {
 			const minimums = node.children.map(child => this._minimumOf(child, horizontal));
-			return (node.orientation === Orientation.HORIZONTAL) === horizontal ? minimums.reduce((sum, minimum) => sum + minimum, 0) : Math.max(0, ...minimums);
+			return (node.orientation === Orientation.HORIZONTAL) === horizontal
+				? minimums.reduce((sum, minimum) => sum + minimum, 0)
+				: Math.max(0, ...minimums);
 		}
 		switch (node.cell) {
-			case ChatWindowGridCell.Main: return horizontal ? this._cells.main.minimumWidth : this._cells.main.minimumHeight;
-			case ChatWindowGridCell.Chat: return horizontal ? this._cells.chat.minimumWidth : this._cells.chat.minimumHeight;
+			case ChatWindowGridCell.Main:
+				return horizontal ? this._cells.main.minimumWidth : this._cells.main.minimumHeight;
+			case ChatWindowGridCell.Chat:
+				return horizontal ? this._cells.chat.minimumWidth : this._cells.chat.minimumHeight;
 			case ChatWindowGridCell.Terminals: {
 				const terminals = this._cells.terminals?.get();
 				return terminals ? (horizontal ? terminals.minimumWidth : terminals.minimumHeight) : 0;
 			}
-			case ChatWindowGridCell.TitleRow: return horizontal ? 0 : this._titleRow?.minimumHeight ?? 0;
-			default: return horizontal ? this._strip?.minimumWidth ?? 0 : 0;
+			case ChatWindowGridCell.TitleRow:
+				return horizontal ? 0 : (this._titleRow?.minimumHeight ?? 0);
+			default:
+				return horizontal ? (this._strip?.minimumWidth ?? 0) : 0;
 		}
 	}
 
 	/** The size the user gave the part `node` is, or holds. */
-	private _rememberedOf(node: TopologyNode, remembered: Record<string, { readonly width: number; readonly height: number }>): { readonly width: number; readonly height: number } | undefined {
+	private _rememberedOf(
+		node: TopologyNode,
+		remembered: Record<string, { readonly width: number; readonly height: number }>
+	): { readonly width: number; readonly height: number } | undefined {
 		if (!isBranch(node)) {
 			return remembered[node.cell];
 		}
@@ -1417,29 +1643,44 @@ export class ChatWindowGrid extends Disposable {
 	}
 
 	/** Serializes `node` as `size` along `orientation`, the orientation of its parent, with the room it has in `box`. */
-	private _serialize(node: TopologyNode, size: number, orientation: Orientation, remembered: Record<string, { readonly width: number; readonly height: number }>, box: IViewSize): ISerializedNode {
+	private _serialize(
+		node: TopologyNode,
+		size: number,
+		orientation: Orientation,
+		remembered: Record<string, { readonly width: number; readonly height: number }>,
+		box: IViewSize
+	): ISerializedNode {
 		if (!isBranch(node)) {
 			return { type: 'leaf', data: { id: node.cell }, size };
 		}
 		const horizontal = node.orientation === Orientation.HORIZONTAL;
 		const total = horizontal ? box.width : box.height;
-		const childBox = (childSize: number): IViewSize => horizontal ? { width: childSize, height: box.height } : { width: box.width, height: childSize };
+		const childBox = (childSize: number): IViewSize => (horizontal ? { width: childSize, height: box.height } : { width: box.width, height: childSize });
 		const sizes = this._divide(node.children, total, node.orientation, remembered);
-		return { type: 'branch', size, data: node.children.map((child, index) => this._serialize(child, sizes[index], node.orientation, remembered, childBox(sizes[index]))) };
+		return {
+			type: 'branch',
+			size,
+			data: node.children.map((child, index) => this._serialize(child, sizes[index], node.orientation, remembered, childBox(sizes[index])))
+		};
 	}
 
 	/** Divides `total` among `children` along `orientation`: chrome by its own size, cells as remembered, the rest by share. */
-	private _divide(children: readonly TopologyNode[], total: number, orientation: Orientation, remembered: Record<string, { readonly width: number; readonly height: number }>): number[] {
+	private _divide(
+		children: readonly TopologyNode[],
+		total: number,
+		orientation: Orientation,
+		remembered: Record<string, { readonly width: number; readonly height: number }>
+	): number[] {
 		const horizontal = orientation === Orientation.HORIZONTAL;
 		const fixed = children.map(child => {
 			if (isBranch(child)) {
 				return undefined;
 			}
 			if (child.cell === ChatWindowGridCell.TitleRow) {
-				return horizontal ? undefined : this._titleRow?.minimumHeight ?? 0;
+				return horizontal ? undefined : (this._titleRow?.minimumHeight ?? 0);
 			}
 			if (child.cell === ChatWindowGridCell.Strip) {
-				return horizontal ? this._strip?.minimumWidth ?? 0 : undefined;
+				return horizontal ? (this._strip?.minimumWidth ?? 0) : undefined;
 			}
 			if (child.cell === ChatWindowGridCell.Terminals) {
 				return horizontal ? undefined : Math.min(total, this._terminalsHeight());
@@ -1458,7 +1699,7 @@ export class ChatWindowGrid extends Disposable {
 			const rememberedSize = this._rememberedOf(child, remembered);
 			const size = rememberedSize && (horizontal ? rememberedSize.width : rememberedSize.height);
 			// A size that leaves the others less than they need, such as one taken while they were hidden, gives way to the shares.
-			const others = minimums.reduce((sum, minimum, other) => other === index ? sum : sum + minimum, 0);
+			const others = minimums.reduce((sum, minimum, other) => (other === index ? sum : sum + minimum), 0);
 			return size !== undefined && size + others <= total ? size : undefined;
 		});
 		const room = total - sizes.reduce<number>((sum, value) => sum + (value ?? 0), 0);

@@ -47,9 +47,12 @@ class ObservableSignal<TChange> extends BaseObservable<void, TChange> implements
 
 	public trigger(tx: ITransaction | undefined, change: TChange): void {
 		if (!tx) {
-			transaction(tx => {
-				this.trigger(tx, change);
-			}, () => `Trigger signal ${this.debugName}`);
+			transaction(
+				tx => {
+					this.trigger(tx, change);
+				},
+				() => `Trigger signal ${this.debugName}`
+			);
 			return;
 		}
 

@@ -20,7 +20,6 @@ import { isWeb } from '../../../../../base/common/platform.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
 
 suite('StoredFileWorkingCopyManager', () => {
-
 	const disposables = new DisposableStore();
 	let instantiationService: IInstantiationService;
 	let accessor: TestServiceAccessor;
@@ -31,15 +30,26 @@ suite('StoredFileWorkingCopyManager', () => {
 		instantiationService = workbenchInstantiationService(undefined, disposables);
 		accessor = instantiationService.createInstance(TestServiceAccessor);
 
-		manager = disposables.add(new StoredFileWorkingCopyManager<TestStoredFileWorkingCopyModel>(
-			'testStoredFileWorkingCopyType',
-			new TestStoredFileWorkingCopyModelFactory(),
-			accessor.fileService, accessor.lifecycleService, accessor.labelService, accessor.logService,
-			accessor.workingCopyFileService, accessor.workingCopyBackupService, accessor.uriIdentityService,
-			accessor.filesConfigurationService, accessor.workingCopyService, accessor.notificationService,
-			accessor.workingCopyEditorService, accessor.editorService, accessor.elevatedFileService,
-			accessor.progressService
-		));
+		manager = disposables.add(
+			new StoredFileWorkingCopyManager<TestStoredFileWorkingCopyModel>(
+				'testStoredFileWorkingCopyType',
+				new TestStoredFileWorkingCopyModelFactory(),
+				accessor.fileService,
+				accessor.lifecycleService,
+				accessor.labelService,
+				accessor.logService,
+				accessor.workingCopyFileService,
+				accessor.workingCopyBackupService,
+				accessor.uriIdentityService,
+				accessor.filesConfigurationService,
+				accessor.workingCopyService,
+				accessor.notificationService,
+				accessor.workingCopyEditorService,
+				accessor.editorService,
+				accessor.elevatedFileService,
+				accessor.progressService
+			)
+		);
 	});
 
 	teardown(() => {
@@ -100,12 +110,14 @@ suite('StoredFileWorkingCopyManager', () => {
 
 		let didResolve = false;
 		let onDidResolve = new Promise<void>(resolve => {
-			disposables.add(manager.onDidResolve(({ model }) => {
-				if (model?.resource.toString() === resource.toString()) {
-					didResolve = true;
-					resolve();
-				}
-			}));
+			disposables.add(
+				manager.onDidResolve(({ model }) => {
+					if (model?.resource.toString() === resource.toString()) {
+						didResolve = true;
+						resolve();
+					}
+				})
+			);
 		});
 
 		const resolve = manager.resolve(resource, { reload: { async: true } });
@@ -117,12 +129,14 @@ suite('StoredFileWorkingCopyManager', () => {
 		didResolve = false;
 
 		onDidResolve = new Promise<void>(resolve => {
-			disposables.add(manager.onDidResolve(({ model }) => {
-				if (model?.resource.toString() === resource.toString()) {
-					didResolve = true;
-					resolve();
-				}
-			}));
+			disposables.add(
+				manager.onDidResolve(({ model }) => {
+					if (model?.resource.toString() === resource.toString()) {
+						didResolve = true;
+						resolve();
+					}
+				})
+			);
 		});
 
 		manager.resolve(resource, { reload: { async: true, force: true } });
@@ -140,11 +154,13 @@ suite('StoredFileWorkingCopyManager', () => {
 		await manager.resolve(resource);
 
 		let didResolve = false;
-		disposables.add(manager.onDidResolve(({ model }) => {
-			if (model?.resource.toString() === resource.toString()) {
-				didResolve = true;
-			}
-		}));
+		disposables.add(
+			manager.onDidResolve(({ model }) => {
+				if (model?.resource.toString() === resource.toString()) {
+					didResolve = true;
+				}
+			})
+		);
 
 		disposables.add(await manager.resolve(resource, { reload: { async: false } }));
 		assert.strictEqual(didResolve, true);
@@ -280,51 +296,65 @@ suite('StoredFileWorkingCopyManager', () => {
 		let savedCounter = 0;
 		let saveErrorCounter = 0;
 
-		disposables.add(manager.onDidCreate(() => {
-			createdCounter++;
-		}));
+		disposables.add(
+			manager.onDidCreate(() => {
+				createdCounter++;
+			})
+		);
 
-		disposables.add(manager.onDidRemove(resource => {
-			if (resource.toString() === resource1.toString() || resource.toString() === resource2.toString()) {
-				removedCounter++;
-			}
-		}));
-
-		disposables.add(manager.onDidResolve(workingCopy => {
-			if (workingCopy.resource.toString() === resource1.toString()) {
-				resolvedCounter++;
-			}
-		}));
-
-		disposables.add(manager.onDidChangeDirty(workingCopy => {
-			if (workingCopy.resource.toString() === resource1.toString()) {
-				if (workingCopy.isDirty()) {
-					gotDirtyCounter++;
-				} else {
-					gotNonDirtyCounter++;
+		disposables.add(
+			manager.onDidRemove(resource => {
+				if (resource.toString() === resource1.toString() || resource.toString() === resource2.toString()) {
+					removedCounter++;
 				}
-			}
-		}));
+			})
+		);
 
-		disposables.add(manager.onDidRevert(workingCopy => {
-			if (workingCopy.resource.toString() === resource1.toString()) {
-				revertedCounter++;
-			}
-		}));
+		disposables.add(
+			manager.onDidResolve(workingCopy => {
+				if (workingCopy.resource.toString() === resource1.toString()) {
+					resolvedCounter++;
+				}
+			})
+		);
+
+		disposables.add(
+			manager.onDidChangeDirty(workingCopy => {
+				if (workingCopy.resource.toString() === resource1.toString()) {
+					if (workingCopy.isDirty()) {
+						gotDirtyCounter++;
+					} else {
+						gotNonDirtyCounter++;
+					}
+				}
+			})
+		);
+
+		disposables.add(
+			manager.onDidRevert(workingCopy => {
+				if (workingCopy.resource.toString() === resource1.toString()) {
+					revertedCounter++;
+				}
+			})
+		);
 
 		let lastSaveEvent: IStoredFileWorkingCopySaveEvent<TestStoredFileWorkingCopyModel> | undefined = undefined;
-		disposables.add(manager.onDidSave((e) => {
-			if (e.workingCopy.resource.toString() === resource1.toString()) {
-				lastSaveEvent = e;
-				savedCounter++;
-			}
-		}));
+		disposables.add(
+			manager.onDidSave(e => {
+				if (e.workingCopy.resource.toString() === resource1.toString()) {
+					lastSaveEvent = e;
+					savedCounter++;
+				}
+			})
+		);
 
-		disposables.add(manager.onDidSaveError(workingCopy => {
-			if (workingCopy.resource.toString() === resource1.toString()) {
-				saveErrorCounter++;
-			}
-		}));
+		disposables.add(
+			manager.onDidSaveError(workingCopy => {
+				if (workingCopy.resource.toString() === resource1.toString()) {
+					saveErrorCounter++;
+				}
+			})
+		);
 
 		const workingCopy1 = disposables.add(await manager.resolve(resource1));
 		assert.strictEqual(resolvedCounter, 1);
@@ -426,9 +456,11 @@ suite('StoredFileWorkingCopyManager', () => {
 		const workingCopy = await manager.resolve(resource);
 
 		let saved = false;
-		disposables.add(workingCopy.onDidSave(() => {
-			saved = true;
-		}));
+		disposables.add(
+			workingCopy.onDidSave(() => {
+				saved = true;
+			})
+		);
 
 		workingCopy.model?.updateContents('hello create');
 		assert.strictEqual(workingCopy.isDirty(), true);
@@ -451,9 +483,11 @@ suite('StoredFileWorkingCopyManager', () => {
 		workingCopy.model?.setThrowOnSnapshot();
 
 		let unexpectedSave = false;
-		disposables.add(workingCopy.onDidSave(() => {
-			unexpectedSave = true;
-		}));
+		disposables.add(
+			workingCopy.onDidSave(() => {
+				unexpectedSave = true;
+			})
+		);
 
 		workingCopy.model?.updateContents('hello create');
 		assert.strictEqual(workingCopy.isDirty(), true);
@@ -478,12 +512,14 @@ suite('StoredFileWorkingCopyManager', () => {
 
 		let didResolve = false;
 		const onDidResolve = new Promise<void>(resolve => {
-			disposables.add(manager.onDidResolve(({ model }) => {
-				if (model?.resource.toString() === resource.toString()) {
-					didResolve = true;
-					resolve();
-				}
-			}));
+			disposables.add(
+				manager.onDidResolve(({ model }) => {
+					if (model?.resource.toString() === resource.toString()) {
+						didResolve = true;
+						resolve();
+					}
+				})
+			);
 		});
 
 		accessor.fileService.fireFileChanges(new FileChangesEvent([{ resource, type: FileChangeType.UPDATED }], false));
@@ -501,15 +537,17 @@ suite('StoredFileWorkingCopyManager', () => {
 		let didResolve = false;
 		let resolvedCounter = 0;
 		const onDidResolve = new Promise<void>(resolve => {
-			disposables.add(manager.onDidResolve(({ model }) => {
-				if (model?.resource.toString() === resource.toString()) {
-					resolvedCounter++;
-					if (resolvedCounter === 2) {
-						didResolve = true;
-						resolve();
+			disposables.add(
+				manager.onDidResolve(({ model }) => {
+					if (model?.resource.toString() === resource.toString()) {
+						resolvedCounter++;
+						if (resolvedCounter === 2) {
+							didResolve = true;
+							resolve();
+						}
 					}
-				}
-			}));
+				})
+			);
 		});
 
 		accessor.fileService.fireFileChanges(new FileChangesEvent([{ resource, type: FileChangeType.UPDATED }], false));
@@ -526,15 +564,20 @@ suite('StoredFileWorkingCopyManager', () => {
 
 		let didResolve = false;
 		const onDidResolve = new Promise<void>(resolve => {
-			disposables.add(manager.onDidResolve(({ model }) => {
-				if (model?.resource.toString() === resource.toString()) {
-					didResolve = true;
-					resolve();
-				}
-			}));
+			disposables.add(
+				manager.onDidResolve(({ model }) => {
+					if (model?.resource.toString() === resource.toString()) {
+						didResolve = true;
+						resolve();
+					}
+				})
+			);
 		});
 
-		accessor.fileService.fireFileSystemProviderCapabilitiesChangeEvent({ provider: disposables.add(new InMemoryFileSystemProvider()), scheme: resource.scheme });
+		accessor.fileService.fireFileSystemProviderCapabilitiesChangeEvent({
+			provider: disposables.add(new InMemoryFileSystemProvider()),
+			scheme: resource.scheme
+		});
 
 		await onDidResolve;
 

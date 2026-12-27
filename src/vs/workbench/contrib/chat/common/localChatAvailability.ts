@@ -28,7 +28,6 @@ export interface ILocalChatAvailabilityService {
 }
 
 export class LocalChatAvailabilityService extends Disposable implements ILocalChatAvailabilityService {
-
 	declare readonly _serviceBrand: undefined;
 
 	private readonly hiders = observableValue(this, 0);

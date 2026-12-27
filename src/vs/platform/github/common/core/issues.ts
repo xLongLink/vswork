@@ -96,24 +96,26 @@ export type TimelineEvent = JsonObject & {
 };
 
 /** Repository issue-list filters; results can include PRs. */
-export type ListIssuesOptions = ApiPaginationOptions<PageOptions & {
-	/** Issue state filter. */
-	readonly state?: 'open' | 'closed' | 'all';
-	/** Assignee login, * for any assignee, or none for unassigned. */
-	readonly assignee?: string;
-	/** Creator login. */
-	readonly creator?: string;
-	/** Comma-separated label names. */
-	readonly labels?: string;
-	/** Milestone number, * for any milestone, or none for no milestone. */
-	readonly milestone?: number | '*' | 'none';
-	/** Ordering field. */
-	readonly sort?: 'created' | 'updated' | 'comments';
-	/** Ordering direction. */
-	readonly direction?: 'asc' | 'desc';
-	/** RFC 3339 lower bound on update time. */
-	readonly since?: string;
-}>;
+export type ListIssuesOptions = ApiPaginationOptions<
+	PageOptions & {
+		/** Issue state filter. */
+		readonly state?: 'open' | 'closed' | 'all';
+		/** Assignee login, * for any assignee, or none for unassigned. */
+		readonly assignee?: string;
+		/** Creator login. */
+		readonly creator?: string;
+		/** Comma-separated label names. */
+		readonly labels?: string;
+		/** Milestone number, * for any milestone, or none for no milestone. */
+		readonly milestone?: number | '*' | 'none';
+		/** Ordering field. */
+		readonly sort?: 'created' | 'updated' | 'comments';
+		/** Ordering direction. */
+		readonly direction?: 'asc' | 'desc';
+		/** RFC 3339 lower bound on update time. */
+		readonly since?: string;
+	}
+>;
 
 /** Payload for creating a repository issue. */
 export interface CreateIssueRequest {
@@ -170,35 +172,36 @@ export interface CreateMilestoneRequest {
 }
 
 /** Milestone listing options. */
-export type ListMilestonesOptions = ApiPaginationOptions<PageOptions & {
-	/** Milestone state filter. */
-	readonly state?: 'open' | 'closed' | 'all';
-}>;
+export type ListMilestonesOptions = ApiPaginationOptions<
+	PageOptions & {
+		/** Milestone state filter. */
+		readonly state?: 'open' | 'closed' | 'all';
+	}
+>;
 
 /** A reaction target, keeping issue numbers separate from database comment IDs. */
 export type ReactionTarget =
 	| {
-		/** Reaction on an issue or PR description. */
-		readonly kind: 'issue';
-		/** Repository-local issue or PR number. */
-		readonly number: number;
-	}
+			/** Reaction on an issue or PR description. */
+			readonly kind: 'issue';
+			/** Repository-local issue or PR number. */
+			readonly number: number;
+	  }
 	| {
-		/** Reaction on a top-level conversation comment. */
-		readonly kind: 'issueComment';
-		/** Numeric issue-comment ID. */
-		readonly commentId: number;
-	}
+			/** Reaction on a top-level conversation comment. */
+			readonly kind: 'issueComment';
+			/** Numeric issue-comment ID. */
+			readonly commentId: number;
+	  }
 	| {
-		/** Reaction on an inline review comment. */
-		readonly kind: 'reviewComment';
-		/** Numeric review-comment ID. */
-		readonly commentId: number;
-	};
+			/** Reaction on an inline review comment. */
+			readonly kind: 'reviewComment';
+			/** Numeric review-comment ID. */
+			readonly commentId: number;
+	  };
 
 /** Issues, PR conversation comments, labels, milestones, assignees, and reactions. */
 export interface IIssuesClient {
-
 	/** GET /repos/{owner}/{repo}/issues/{number}: read issue or PR conversation metadata. */
 	get(respository: RepositoryRef, issueNumber: number, cancellationToken: CancellationToken, options?: ApiRequestOptions): Promise<Issue>;
 
@@ -206,31 +209,64 @@ export interface IIssuesClient {
 	list(respository: RepositoryRef, cancellationToken: CancellationToken, options?: ListIssuesOptions): Promise<readonly Issue[]>;
 
 	/** GraphQL: count closing PRs, including closed PRs, in batches. Unavailable issues or references map to null; an unavailable repository returns null. */
-	getClosingPullRequestCounts(repository: RepositoryRef, issueNumbers: readonly number[], cancellationToken: CancellationToken, options?: ApiRequestOptions): Promise<Readonly<Record<number, number | null>> | null>;
+	getClosingPullRequestCounts(
+		repository: RepositoryRef,
+		issueNumbers: readonly number[],
+		cancellationToken: CancellationToken,
+		options?: ApiRequestOptions
+	): Promise<Readonly<Record<number, number | null>> | null>;
 
 	/** POST /repos/{owner}/{repo}/issues: create an issue. */
 	create(repository: RepositoryRef, request: CreateIssueRequest, cancellationToken: CancellationToken, options?: ApiRequestOptions): Promise<Issue>;
 
 	/** PATCH /repos/{owner}/{repo}/issues/{number}: update only supplied fields. */
-	update(repository: RepositoryRef, issueNumber: number, request: UpdateIssueRequest, cancellationToken: CancellationToken, options?: ApiRequestOptions): Promise<Issue>;
+	update(
+		repository: RepositoryRef,
+		issueNumber: number,
+		request: UpdateIssueRequest,
+		cancellationToken: CancellationToken,
+		options?: ApiRequestOptions
+	): Promise<Issue>;
 
 	/** GET /repos/{owner}/{repo}/issues/{number}/comments: list one page of top-level comments. */
-	listComments(repository: RepositoryRef, issueNumber: number, cancellationToken: CancellationToken, options?: ApiPaginationOptions<PageOptions>): Promise<readonly IssueComment[]>;
+	listComments(
+		repository: RepositoryRef,
+		issueNumber: number,
+		cancellationToken: CancellationToken,
+		options?: ApiPaginationOptions<PageOptions>
+	): Promise<readonly IssueComment[]>;
 
 	/** GET /repos/{owner}/{repo}/issues/comments/{id}: read one top-level comment. */
 	getComment(repository: RepositoryRef, commentId: number, cancellationToken: CancellationToken, options?: ApiRequestOptions): Promise<IssueComment>;
 
 	/** POST /repos/{owner}/{repo}/issues/{number}/comments: create a top-level comment. */
-	createComment(repository: RepositoryRef, issueNumber: number, body: string, cancellationToken: CancellationToken, options?: ApiRequestOptions): Promise<IssueComment>;
+	createComment(
+		repository: RepositoryRef,
+		issueNumber: number,
+		body: string,
+		cancellationToken: CancellationToken,
+		options?: ApiRequestOptions
+	): Promise<IssueComment>;
 
 	/** PATCH /repos/{owner}/{repo}/issues/comments/{id}: edit a top-level comment. */
-	updateComment(repository: RepositoryRef, commentId: number, body: string, cancellationToken: CancellationToken, options?: ApiRequestOptions): Promise<IssueComment>;
+	updateComment(
+		repository: RepositoryRef,
+		commentId: number,
+		body: string,
+		cancellationToken: CancellationToken,
+		options?: ApiRequestOptions
+	): Promise<IssueComment>;
 
 	/** DELETE /repos/{owner}/{repo}/issues/comments/{id}: delete a top-level comment. */
 	deleteComment(repository: RepositoryRef, commentId: number, cancellationToken: CancellationToken, options?: ApiRequestOptions): Promise<void>;
 
 	/** GET /repos/{owner}/{repo}/issues/{number}/timeline: list one page of timeline events. */
-	listTimeline(repository: RepositoryRef, issueNumber: number, cancellationToken: CancellationToken, options?: ApiPaginationOptions<PageOptions>): Promise<readonly TimelineEvent[]>;
+	listTimeline(
+		repository: RepositoryRef,
+		issueNumber: number,
+		cancellationToken: CancellationToken,
+		options?: ApiPaginationOptions<PageOptions>
+	): Promise<readonly TimelineEvent[]>;
 
 	/** GET /repos/{owner}/{repo}/labels: list one page of repository labels. */
 	listLabels(repository: RepositoryRef, cancellationToken: CancellationToken, options?: ApiPaginationOptions<PageOptions>): Promise<readonly Label[]>;
@@ -239,32 +275,78 @@ export interface IIssuesClient {
 	createLabel(repository: RepositoryRef, request: CreateLabelRequest, cancellationToken: CancellationToken, options?: ApiRequestOptions): Promise<Label>;
 
 	/** PUT /repos/{owner}/{repo}/issues/{number}/labels: replace all labels; an empty array clears them. */
-	setLabels(repository: RepositoryRef, issueNumber: number, labels: readonly string[], cancellationToken: CancellationToken, options?: ApiRequestOptions): Promise<readonly Label[]>;
+	setLabels(
+		repository: RepositoryRef,
+		issueNumber: number,
+		labels: readonly string[],
+		cancellationToken: CancellationToken,
+		options?: ApiRequestOptions
+	): Promise<readonly Label[]>;
 
 	/** DELETE /repos/{owner}/{repo}/issues/{number}/labels/{name}: remove one label. */
-	removeLabel(repository: RepositoryRef, issueNumber: number, name: string, cancellationToken: CancellationToken, options?: ApiRequestOptions): Promise<readonly Label[]>;
+	removeLabel(
+		repository: RepositoryRef,
+		issueNumber: number,
+		name: string,
+		cancellationToken: CancellationToken,
+		options?: ApiRequestOptions
+	): Promise<readonly Label[]>;
 
 	/** GET /repos/{owner}/{repo}/milestones: list one page of milestones. */
 	listMilestones(repository: RepositoryRef, cancellationToken: CancellationToken, options?: ListMilestonesOptions): Promise<readonly Milestone[]>;
 
 	/** POST /repos/{owner}/{repo}/milestones: create a milestone. */
-	createMilestone(repository: RepositoryRef, request: CreateMilestoneRequest, cancellationToken: CancellationToken, options?: ApiRequestOptions): Promise<Milestone>;
+	createMilestone(
+		repository: RepositoryRef,
+		request: CreateMilestoneRequest,
+		cancellationToken: CancellationToken,
+		options?: ApiRequestOptions
+	): Promise<Milestone>;
 
 	/** GET /repos/{owner}/{repo}/assignees: list one page of eligible assignees. */
 	listAssignees(repository: RepositoryRef, cancellationToken: CancellationToken, options?: ApiPaginationOptions<PageOptions>): Promise<readonly Account[]>;
 
 	/** POST /repos/{owner}/{repo}/issues/{number}/assignees: add assignees without replacing existing ones. */
-	addAssignees(repository: RepositoryRef, issueNumber: number, assignees: readonly string[], cancellationToken: CancellationToken, options?: ApiRequestOptions): Promise<Issue>;
+	addAssignees(
+		repository: RepositoryRef,
+		issueNumber: number,
+		assignees: readonly string[],
+		cancellationToken: CancellationToken,
+		options?: ApiRequestOptions
+	): Promise<Issue>;
 
 	/** DELETE /repos/{owner}/{repo}/issues/{number}/assignees: remove the specified assignees. */
-	removeAssignees(repository: RepositoryRef, issueNumber: number, assignees: readonly string[], cancellationToken: CancellationToken, options?: ApiRequestOptions): Promise<Issue>;
+	removeAssignees(
+		repository: RepositoryRef,
+		issueNumber: number,
+		assignees: readonly string[],
+		cancellationToken: CancellationToken,
+		options?: ApiRequestOptions
+	): Promise<Issue>;
 
 	/** GET the target's reactions collection: return one page. */
-	listReactions(repository: RepositoryRef, target: ReactionTarget, cancellationToken: CancellationToken, options?: ApiPaginationOptions<PageOptions>): Promise<readonly Reaction[]>;
+	listReactions(
+		repository: RepositoryRef,
+		target: ReactionTarget,
+		cancellationToken: CancellationToken,
+		options?: ApiPaginationOptions<PageOptions>
+	): Promise<readonly Reaction[]>;
 
 	/** POST the target's reactions collection: create a reaction or return the existing one. */
-	createReaction(repository: RepositoryRef, target: ReactionTarget, content: ReactionContent, cancellationToken: CancellationToken, options?: ApiRequestOptions): Promise<Reaction>;
+	createReaction(
+		repository: RepositoryRef,
+		target: ReactionTarget,
+		content: ReactionContent,
+		cancellationToken: CancellationToken,
+		options?: ApiRequestOptions
+	): Promise<Reaction>;
 
 	/** DELETE the target's reaction resource by its numeric ID. */
-	deleteReaction(repository: RepositoryRef, target: ReactionTarget, reactionId: number, cancellationToken: CancellationToken, options?: ApiRequestOptions): Promise<void>;
+	deleteReaction(
+		repository: RepositoryRef,
+		target: ReactionTarget,
+		reactionId: number,
+		cancellationToken: CancellationToken,
+		options?: ApiRequestOptions
+	): Promise<void>;
 }

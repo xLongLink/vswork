@@ -43,7 +43,6 @@ export enum SymbolTag {
 
 @es5ClassCompat
 export class SymbolInformation {
-
 	static validate(candidate: SymbolInformation): void {
 		if (!candidate.name) {
 			throw new Error('name must not be falsy');

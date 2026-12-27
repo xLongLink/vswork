@@ -36,7 +36,6 @@ export interface IChatEditingSessionProvider {
 }
 
 export interface IChatEditingService {
-
 	_serviceBrand: undefined;
 
 	startOrContinueGlobalEditingSession(chatModel: ChatModel): IChatEditingSession;
@@ -129,7 +128,11 @@ export interface IChatEditReviewSession extends IDisposable {
 }
 
 /** Finds the pending review for a file, without letting a settled entry in another session hide it. */
-export function findChatEditingSessionEntry(sessions: readonly IChatEditReviewSession[], uri: URI, reader?: IReader): { session: IChatEditReviewSession; entry: IModifiedFileEntry } | undefined {
+export function findChatEditingSessionEntry(
+	sessions: readonly IChatEditReviewSession[],
+	uri: URI,
+	reader?: IReader
+): { session: IChatEditReviewSession; entry: IModifiedFileEntry } | undefined {
 	for (const session of sessions) {
 		const entry = reader ? session.readEntry(uri, reader) : session.getEntry(uri);
 		if (entry?.state.read(reader) === ModifiedFileEntryState.Modified) {
@@ -158,7 +161,13 @@ export interface IChatEditingSession extends IChatEditReviewSession {
 	 * agents that make changes on-disk rather than streaming edits through the
 	 * chat session.
 	 */
-	startExternalEdits(responseModel: IChatResponseModel, operationId: number, resources: URI[], undoStopId: string, contentFor?: URI[]): Promise<IChatProgress[]>;
+	startExternalEdits(
+		responseModel: IChatResponseModel,
+		operationId: number,
+		resources: URI[],
+		undoStopId: string,
+		contentFor?: URI[]
+	): Promise<IChatProgress[]>;
 	stopExternalEdits(responseModel: IChatResponseModel, operationId: number, contentFor?: URI[]): Promise<IChatProgress[]>;
 
 	/**
@@ -310,14 +319,14 @@ export function emptySessionEntryDiff(originalURI: URI, modifiedURI: URI): IEdit
 		quitEarly: false,
 		identical: false,
 		isFinal: false,
-		isBusy: false,
+		isBusy: false
 	};
 }
 
 export const enum ModifiedFileEntryState {
 	Modified,
 	Accepted,
-	Rejected,
+	Rejected
 }
 
 /**
@@ -329,7 +338,6 @@ export interface IModifiedFileEntryChangeHunk {
 }
 
 export interface IModifiedFileEntryEditorIntegration extends IDisposable {
-
 	/**
 	 * The index of a change
 	 */
@@ -438,8 +446,16 @@ export const enum ChatEditingSessionState {
 
 export const CHAT_EDITING_MULTI_DIFF_SOURCE_RESOLVER_SCHEME = 'chat-editing-multi-diff-source';
 
-export const chatEditingWidgetFileStateContextKey = new RawContextKey<ModifiedFileEntryState>('chatEditingWidgetFileState', undefined, localize('chatEditingWidgetFileState', "The current state of the file in the chat editing widget"));
-export const chatEditingAgentSupportsReadonlyReferencesContextKey = new RawContextKey<boolean>('chatEditingAgentSupportsReadonlyReferences', undefined, localize('chatEditingAgentSupportsReadonlyReferences', "Whether the chat editing agent supports readonly references (temporary)"));
+export const chatEditingWidgetFileStateContextKey = new RawContextKey<ModifiedFileEntryState>(
+	'chatEditingWidgetFileState',
+	undefined,
+	localize('chatEditingWidgetFileState', 'The current state of the file in the chat editing widget')
+);
+export const chatEditingAgentSupportsReadonlyReferencesContextKey = new RawContextKey<boolean>(
+	'chatEditingAgentSupportsReadonlyReferences',
+	undefined,
+	localize('chatEditingAgentSupportsReadonlyReferences', 'Whether the chat editing agent supports readonly references (temporary)')
+);
 export const decidedChatEditingResourceContextKey = new RawContextKey<string[]>('decidedChatEditingResource', []);
 export const chatEditingResourceContextKey = new RawContextKey<string | undefined>('chatEditingResource', undefined);
 export const inChatEditingSessionContextKey = new RawContextKey<boolean | undefined>('inChatEditingSession', undefined);
@@ -450,7 +466,7 @@ export const applyingChatEditsFailedContextKey = new RawContextKey<boolean | und
 export const enum ChatEditKind {
 	Created,
 	Modified,
-	Deleted,
+	Deleted
 }
 
 export interface IChatEditingActionContext {
@@ -466,7 +482,7 @@ export function getMultiDiffSourceUri(session: IChatEditingSession, showPrevious
 	return URI.from({
 		scheme: CHAT_EDITING_MULTI_DIFF_SOURCE_RESOLVER_SCHEME,
 		authority: encodeHex(VSBuffer.fromString(session.chatSessionResource.toString())),
-		query: showPreviousChanges ? 'previous' : undefined,
+		query: showPreviousChanges ? 'previous' : undefined
 	});
 }
 

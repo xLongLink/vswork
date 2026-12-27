@@ -10,7 +10,6 @@ import { IUntypedEditorInput, EditorInputCapabilities } from '../../../../common
 import { EditorInput } from '../../../../common/editor/editorInput.js';
 
 export class SessionWorktreeCleanupEditorInput extends EditorInput {
-
 	static readonly ID = 'sessions.input.sessionWorktreeCleanup';
 
 	readonly resource = undefined;
@@ -28,7 +27,7 @@ export class SessionWorktreeCleanupEditorInput extends EditorInput {
 	}
 
 	override getName(): string {
-		return localize('sessionWorktreeCleanupEditor.name', "Worktree Cleanup");
+		return localize('sessionWorktreeCleanupEditor.name', 'Worktree Cleanup');
 	}
 
 	override getIcon(): ThemeIcon {

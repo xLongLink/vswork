@@ -10,7 +10,13 @@ import { upcastPartial } from '../../../../../base/test/common/mock.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
 import { TestStorageService } from '../../../../test/common/workbenchTestServices.js';
 import { IChat, ISession, ISessionChangeset, ISessionFileChange } from '../../common/session.js';
-import { ISessionChangesStats, MAX_CACHED_SESSION_CHANGES_STATS, readLoadedChatChangesStats, readSessionChangesStats, SessionChangesStatsCache } from '../../common/sessionChangesStatsCache.js';
+import {
+	ISessionChangesStats,
+	MAX_CACHED_SESSION_CHANGES_STATS,
+	readLoadedChatChangesStats,
+	readSessionChangesStats,
+	SessionChangesStatsCache
+} from '../../common/sessionChangesStatsCache.js';
 
 const stats = (files: number): ISessionChangesStats => ({ files, insertions: files * 10, deletions: files });
 
@@ -26,10 +32,13 @@ suite('SessionChangesStatsCache', () => {
 		cache.set('a', stats(2));
 		cache.set('a', stats(3));
 
-		assert.deepStrictEqual({ a: cache.get('a', undefined), b: cache.get('b', undefined) }, {
-			a: { files: 3, insertions: 30, deletions: 3 },
-			b: undefined,
-		});
+		assert.deepStrictEqual(
+			{ a: cache.get('a', undefined), b: cache.get('b', undefined) },
+			{
+				a: { files: 3, insertions: 30, deletions: 3 },
+				b: undefined
+			}
+		);
 	});
 
 	test('drops the entry of a session that no longer has changes', () => {
@@ -50,15 +59,18 @@ suite('SessionChangesStatsCache', () => {
 		cache.set('session-0', stats(2));
 		cache.set('overflow', stats(1));
 
-		assert.deepStrictEqual({
-			evicted: cache.get('session-1', undefined),
-			refreshed: cache.get('session-0', undefined),
-			added: cache.get('overflow', undefined),
-		}, {
-			evicted: undefined,
-			refreshed: { files: 2, insertions: 20, deletions: 2 },
-			added: { files: 1, insertions: 10, deletions: 1 },
-		});
+		assert.deepStrictEqual(
+			{
+				evicted: cache.get('session-1', undefined),
+				refreshed: cache.get('session-0', undefined),
+				added: cache.get('overflow', undefined)
+			},
+			{
+				evicted: undefined,
+				refreshed: { files: 2, insertions: 20, deletions: 2 },
+				added: { files: 1, insertions: 10, deletions: 1 }
+			}
+		);
 	});
 
 	test('restores the cache from global storage', () => {
@@ -72,14 +84,20 @@ suite('SessionChangesStatsCache', () => {
 suite('readSessionChangesStats', () => {
 	ensureNoDisposablesAreLeakedInTestSuite();
 
-	function stubSession(overrides: Partial<ISession>, chatChangesets?: readonly ISessionChangeset[], chatChanges: readonly ISessionFileChange[] = []): ISession {
+	function stubSession(
+		overrides: Partial<ISession>,
+		chatChangesets?: readonly ISessionChangeset[],
+		chatChanges: readonly ISessionFileChange[] = []
+	): ISession {
 		return upcastPartial<ISession>({
 			sessionId: 'a',
-			mainChat: constObservable(upcastPartial<IChat>({
-				changes: constObservable(chatChanges),
-				changesets: constObservable(chatChangesets),
-			})),
-			...overrides,
+			mainChat: constObservable(
+				upcastPartial<IChat>({
+					changes: constObservable(chatChanges),
+					changesets: constObservable(chatChangesets)
+				})
+			),
+			...overrides
 		});
 	}
 
@@ -91,17 +109,20 @@ suite('readSessionChangesStats', () => {
 		const summarized = stubSession({ changesSummary: constObservable({ files: 5, additions: 20, deletions: 7 }) });
 		const fromMainChatChanges = stubSession({}, undefined, [change]);
 
-		assert.deepStrictEqual({
-			notReported: readSessionChangesStats(notReported, undefined),
-			reportedNone: readSessionChangesStats(reportedNone, undefined),
-			summarized: readSessionChangesStats(summarized, undefined),
-			fromMainChatChanges: readSessionChangesStats(fromMainChatChanges, undefined),
-		}, {
-			notReported: undefined,
-			reportedNone: { files: 0, insertions: 0, deletions: 0 },
-			summarized: { files: 5, insertions: 20, deletions: 7 },
-			fromMainChatChanges: { files: 1, insertions: 3, deletions: 1 },
-		});
+		assert.deepStrictEqual(
+			{
+				notReported: readSessionChangesStats(notReported, undefined),
+				reportedNone: readSessionChangesStats(reportedNone, undefined),
+				summarized: readSessionChangesStats(summarized, undefined),
+				fromMainChatChanges: readSessionChangesStats(fromMainChatChanges, undefined)
+			},
+			{
+				notReported: undefined,
+				reportedNone: { files: 0, insertions: 0, deletions: 0 },
+				summarized: { files: 5, insertions: 20, deletions: 7 },
+				fromMainChatChanges: { files: 1, insertions: 3, deletions: 1 }
+			}
+		);
 	});
 });
 
@@ -115,28 +136,31 @@ suite('readLoadedChatChangesStats', () => {
 			id: 'branch',
 			isDefault: constObservable(true),
 			isLoadingChanges: constObservable(!!options.loading),
-			changes: constObservable(changes),
+			changes: constObservable(changes)
 		});
 		return upcastPartial<IChat>({
 			changes: constObservable(changes),
 			changesets: constObservable([changeset]),
-			changesSummary: options.summaryFiles === undefined ? undefined : constObservable({ files: options.summaryFiles, additions: 0, deletions: 0 }),
+			changesSummary: options.summaryFiles === undefined ? undefined : constObservable({ files: options.summaryFiles, additions: 0, deletions: 0 })
 		});
 	}
 
 	test('reports stats only once the chat file list is loaded', () => {
-		assert.deepStrictEqual({
-			loaded: readLoadedChatChangesStats(stubChat([change]), undefined),
-			noChanges: readLoadedChatChangesStats(stubChat([]), undefined),
-			noChangesConfirmedBySummary: readLoadedChatChangesStats(stubChat([], { summaryFiles: 0 }), undefined),
-			changesetLoading: readLoadedChatChangesStats(stubChat([], { loading: true }), undefined),
-			onlySummaryKnown: readLoadedChatChangesStats(stubChat([], { summaryFiles: 2 }), undefined),
-		}, {
-			loaded: { files: 1, insertions: 3, deletions: 1 },
-			noChanges: { files: 0, insertions: 0, deletions: 0 },
-			noChangesConfirmedBySummary: { files: 0, insertions: 0, deletions: 0 },
-			changesetLoading: undefined,
-			onlySummaryKnown: undefined,
-		});
+		assert.deepStrictEqual(
+			{
+				loaded: readLoadedChatChangesStats(stubChat([change]), undefined),
+				noChanges: readLoadedChatChangesStats(stubChat([]), undefined),
+				noChangesConfirmedBySummary: readLoadedChatChangesStats(stubChat([], { summaryFiles: 0 }), undefined),
+				changesetLoading: readLoadedChatChangesStats(stubChat([], { loading: true }), undefined),
+				onlySummaryKnown: readLoadedChatChangesStats(stubChat([], { summaryFiles: 2 }), undefined)
+			},
+			{
+				loaded: { files: 1, insertions: 3, deletions: 1 },
+				noChanges: { files: 0, insertions: 0, deletions: 0 },
+				noChangesConfirmedBySummary: { files: 0, insertions: 0, deletions: 0 },
+				changesetLoading: undefined,
+				onlySummaryKnown: undefined
+			}
+		);
 	});
 });

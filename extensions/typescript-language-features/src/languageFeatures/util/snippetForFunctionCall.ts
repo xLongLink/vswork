@@ -27,11 +27,7 @@ export function snippetForFunctionCall(
 	return { snippet, parameterCount: parameterListParts.parts.length + (parameterListParts.hasOptionalParameters ? 1 : 0) };
 }
 
-function appendJoinedPlaceholders(
-	snippet: vscode.SnippetString,
-	parts: ReadonlyArray<Proto.SymbolDisplayPart>,
-	joiner: string
-) {
+function appendJoinedPlaceholders(snippet: vscode.SnippetString, parts: ReadonlyArray<Proto.SymbolDisplayPart>, joiner: string) {
 	for (let i = 0; i < parts.length; ++i) {
 		const paramterPart = parts[i];
 		snippet.appendPlaceholder(paramterPart.text);
@@ -46,9 +42,7 @@ interface ParamterListParts {
 	readonly hasOptionalParameters: boolean;
 }
 
-function getParameterListParts(
-	displayParts: ReadonlyArray<Proto.SymbolDisplayPart>
-): ParamterListParts {
+function getParameterListParts(displayParts: ReadonlyArray<Proto.SymbolDisplayPart>): ParamterListParts {
 	const parts: Proto.SymbolDisplayPart[] = [];
 	let optionalParams: Proto.SymbolDisplayPart[] = [];
 	let isInMethod = false;

@@ -73,138 +73,161 @@ export class ChatCustomizationMigrationNotice extends Disposable {
 		@ICommandService commandService: ICommandService,
 		@IChatEntitlementService chatEntitlementService: IChatEntitlementService,
 		@ILogService private readonly logService: ILogService,
-		@IWorkbenchLayoutService layoutService: IWorkbenchLayoutService,
+		@IWorkbenchLayoutService layoutService: IWorkbenchLayoutService
 	) {
 		super();
-		this.element = dom.append(container, dom.$('.chat-customization-migration-notice', {
-			role: 'group',
-			'aria-label': localize('migrationNotice', "Customization migrations"),
-		}));
+		this.element = dom.append(
+			container,
+			dom.$('.chat-customization-migration-notice', {
+				role: 'group',
+				'aria-label': localize('migrationNotice', 'Customization migrations')
+			})
+		);
 		dom.setVisibility(false, this.element);
 		const content = dom.append(this.element, dom.$('.chat-customization-migration-notice-content'));
 		this.message = dom.append(content, dom.$('span'));
 		const getDismissalKey = (workspace: URI | undefined) =>
 			`${CUSTOMIZATION_MIGRATION_NOTICE_DISMISSED_STORAGE_KEY_PREFIX}${workspace ? uriIdentityService.extUri.getComparisonKey(workspace) : 'noWorkspace'}`;
-		this._register(instantiationService.createInstance(Link, content, {
-			label: localize('reviewMigrations', "Review Migrations"),
-			href: `command:${AICustomizationManagementCommands.OpenEditor}`,
-		}, {
-			opener: () => {
-				void commandService.executeCommand(AICustomizationManagementCommands.OpenEditor, {
-					migration: true,
-					sessionResource: this.currentContext?.sessionResource,
-					migrationHint: this.migrationHint.get(),
-				})
-					.catch(error => this.logService.error('Failed to open customization migrations', error));
-			},
-		}));
-		const actions = this._register(new ActionBar(this.element));
-		actions.push(this._register(new Action(
-			'chatCustomizationMigrationNotice.dismiss',
-			localize('dismissMigrationNotice', "Dismiss Migration Notice for This Workspace"),
-			ThemeIcon.asClassName(Codicon.close),
-			true,
-			() => {
-				if (this.currentContext) {
-					const hint = this.migrationHint.get();
-					if (hint) {
-						this.migrationTelemetryService.hintClicked(hint, 'dismiss');
+		this._register(
+			instantiationService.createInstance(
+				Link,
+				content,
+				{
+					label: localize('reviewMigrations', 'Review Migrations'),
+					href: `command:${AICustomizationManagementCommands.OpenEditor}`
+				},
+				{
+					opener: () => {
+						void commandService
+							.executeCommand(AICustomizationManagementCommands.OpenEditor, {
+								migration: true,
+								sessionResource: this.currentContext?.sessionResource,
+								migrationHint: this.migrationHint.get()
+							})
+							.catch(error => this.logService.error('Failed to open customization migrations', error));
 					}
-					this.focusInput();
-					this.storageService.store(
-						getDismissalKey(this.currentContext.workspace),
-						true,
-						StorageScope.PROFILE,
-						StorageTarget.MACHINE,
-					);
 				}
-			},
-		)), { icon: true, label: false });
+			)
+		);
+		const actions = this._register(new ActionBar(this.element));
+		actions.push(
+			this._register(
+				new Action(
+					'chatCustomizationMigrationNotice.dismiss',
+					localize('dismissMigrationNotice', 'Dismiss Migration Notice for This Workspace'),
+					ThemeIcon.asClassName(Codicon.close),
+					true,
+					() => {
+						if (this.currentContext) {
+							const hint = this.migrationHint.get();
+							if (hint) {
+								this.migrationTelemetryService.hintClicked(hint, 'dismiss');
+							}
+							this.focusInput();
+							this.storageService.store(getDismissalKey(this.currentContext.workspace), true, StorageScope.PROFILE, StorageTarget.MACHINE);
+						}
+					}
+				)
+			),
+			{ icon: true, label: false }
+		);
 
 		const categories = homepageMigrationCategories.map(getCustomizationMigrationCategory);
 		const phoneLayout = observableFromEvent(this, layoutService.onDidLayoutMainContainer, () => isPhoneLayout(layoutService));
-		const configurationChanged = observableSignalFromEvent(this, Event.filter(configurationService.onDidChangeConfiguration,
-			event => categories.some(category => event.affectsConfiguration(category.enablementSetting))));
+		const configurationChanged = observableSignalFromEvent(
+			this,
+			Event.filter(configurationService.onDidChangeConfiguration, event =>
+				categories.some(category => event.affectsConfiguration(category.enablementSetting))
+			)
+		);
 		const customizationsChanged = observableSignalFromEvent(this, migrationService.onDidChangeCustomizations);
-		const dismissalChanged = observableSignalFromEvent(this, Event.filter(
-			storageService.onDidChangeValue(StorageScope.PROFILE, undefined, this._store),
-			event => event.key.startsWith(CUSTOMIZATION_MIGRATION_NOTICE_DISMISSED_STORAGE_KEY_PREFIX),
-		));
-		const ignoredGroupsChanged = observableSignalFromEvent(this, Event.filter(
-			storageService.onDidChangeValue(StorageScope.PROFILE, undefined, this._store),
-			event => event.key === CUSTOMIZATION_MIGRATION_IGNORED_GROUPS_STORAGE_KEY,
-		));
-		this._register(autorun(reader => {
-			configurationChanged.read(reader);
-			customizationsChanged.read(reader);
-			ignoredGroupsChanged.read(reader);
-			const currentContext = context.read(reader);
-			this.currentContext = currentContext;
-			const nextContextKey = currentContext
-				? [
-					getChatSessionType(currentContext.sessionResource),
-					currentContext.workspace ? uriIdentityService.extUri.getComparisonKey(currentContext.workspace) : 'noWorkspace',
-					currentContext.projectRoot ? uriIdentityService.extUri.getComparisonKey(currentContext.projectRoot) : 'noProject',
-				].join('\n')
-				: undefined;
-			if (this.contextKey !== nextContextKey) {
-				this.contextKey = nextContextKey;
-				this.migrationHint.set(undefined, undefined);
-			}
-			if (phoneLayout.read(reader) || !currentContext || chatEntitlementService.sentimentObs.read(reader).hidden) {
-				this.migrationHint.set(undefined, undefined);
-				return;
-			}
-			if (options?.skipDiscoveryWhenDismissed) {
-				dismissalChanged.read(reader);
-				const dismissalKey = getDismissalKey(currentContext.workspace);
-				if (storageService.getBoolean(dismissalKey, StorageScope.PROFILE, false)) {
+		const dismissalChanged = observableSignalFromEvent(
+			this,
+			Event.filter(storageService.onDidChangeValue(StorageScope.PROFILE, undefined, this._store), event =>
+				event.key.startsWith(CUSTOMIZATION_MIGRATION_NOTICE_DISMISSED_STORAGE_KEY_PREFIX)
+			)
+		);
+		const ignoredGroupsChanged = observableSignalFromEvent(
+			this,
+			Event.filter(
+				storageService.onDidChangeValue(StorageScope.PROFILE, undefined, this._store),
+				event => event.key === CUSTOMIZATION_MIGRATION_IGNORED_GROUPS_STORAGE_KEY
+			)
+		);
+		this._register(
+			autorun(reader => {
+				configurationChanged.read(reader);
+				customizationsChanged.read(reader);
+				ignoredGroupsChanged.read(reader);
+				const currentContext = context.read(reader);
+				this.currentContext = currentContext;
+				const nextContextKey = currentContext
+					? [
+							getChatSessionType(currentContext.sessionResource),
+							currentContext.workspace ? uriIdentityService.extUri.getComparisonKey(currentContext.workspace) : 'noWorkspace',
+							currentContext.projectRoot ? uriIdentityService.extUri.getComparisonKey(currentContext.projectRoot) : 'noProject'
+						].join('\n')
+					: undefined;
+				if (this.contextKey !== nextContextKey) {
+					this.contextKey = nextContextKey;
+					this.migrationHint.set(undefined, undefined);
+				}
+				if (phoneLayout.read(reader) || !currentContext || chatEntitlementService.sentimentObs.read(reader).hidden) {
 					this.migrationHint.set(undefined, undefined);
 					return;
 				}
-			}
-			const enabledTypes = categories
-				.filter(category => configurationService.getValue<boolean>(category.enablementSetting) === true)
-				.map(category => category.migrationType);
-			if (enabledTypes.length === 0) {
-				this.migrationHint.set(undefined, undefined);
-				return;
-			}
-			if (options?.discoveryEnabled?.read(reader) === false) {
-				return;
-			}
-			const token = cancelOnDispose(reader.store);
-			reader.store.add(disposableTimeout(() => void this.refresh(currentContext, token), 0));
-		}));
-		this._register(autorun(reader => {
-			const hint = this.migrationHint.read(reader);
-			this.onDidChangeAvailability(!!hint);
-		}));
-		this._register(autorun(reader => {
-			dismissalChanged.read(reader);
-			const currentContext = context.read(reader);
-			const hint = this.migrationHint.read(reader);
-			const workspace = currentContext?.workspace;
-			const dismissalKey = getDismissalKey(workspace);
-			const show = showNotice.read(reader)
-				&& !!currentContext
-				&& !!hint
-				&& !chatEntitlementService.sentimentObs.read(reader).hidden
-				&& !storageService.getBoolean(dismissalKey, StorageScope.PROFILE, false);
-			if (show && hint) {
-				this.message.textContent = hint.message;
-			}
-			this.setVisible(show);
-		}));
+				if (options?.skipDiscoveryWhenDismissed) {
+					dismissalChanged.read(reader);
+					const dismissalKey = getDismissalKey(currentContext.workspace);
+					if (storageService.getBoolean(dismissalKey, StorageScope.PROFILE, false)) {
+						this.migrationHint.set(undefined, undefined);
+						return;
+					}
+				}
+				const enabledTypes = categories
+					.filter(category => configurationService.getValue<boolean>(category.enablementSetting) === true)
+					.map(category => category.migrationType);
+				if (enabledTypes.length === 0) {
+					this.migrationHint.set(undefined, undefined);
+					return;
+				}
+				if (options?.discoveryEnabled?.read(reader) === false) {
+					return;
+				}
+				const token = cancelOnDispose(reader.store);
+				reader.store.add(disposableTimeout(() => void this.refresh(currentContext, token), 0));
+			})
+		);
+		this._register(
+			autorun(reader => {
+				const hint = this.migrationHint.read(reader);
+				this.onDidChangeAvailability(!!hint);
+			})
+		);
+		this._register(
+			autorun(reader => {
+				dismissalChanged.read(reader);
+				const currentContext = context.read(reader);
+				const hint = this.migrationHint.read(reader);
+				const workspace = currentContext?.workspace;
+				const dismissalKey = getDismissalKey(workspace);
+				const show =
+					showNotice.read(reader) &&
+					!!currentContext &&
+					!!hint &&
+					!chatEntitlementService.sentimentObs.read(reader).hidden &&
+					!storageService.getBoolean(dismissalKey, StorageScope.PROFILE, false);
+				if (show && hint) {
+					this.message.textContent = hint.message;
+				}
+				this.setVisible(show);
+			})
+		);
 	}
 
 	private async refresh(context: IChatCustomizationMigrationNoticeContext, token: CancellationToken): Promise<void> {
 		try {
-			const ignoredGroups = getIgnoredCustomizationMigrationGroups(
-				this.storageService,
-				getChatSessionType(context.sessionResource),
-				context.projectRoot,
-			);
+			const ignoredGroups = getIgnoredCustomizationMigrationGroups(this.storageService, getChatSessionType(context.sessionResource), context.projectRoot);
 			const hint = await this.migrationService.computeMigrationHint(context.sessionResource, token, ignoredGroups);
 			if (token.isCancellationRequested) {
 				return;

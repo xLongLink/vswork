@@ -9,7 +9,15 @@ import { mainWindow } from '../../../../base/browser/window.js';
 import { disposableTimeout, SequencerByKey } from '../../../../base/common/async.js';
 import { CancellationError, onUnexpectedError } from '../../../../base/common/errors.js';
 import { Emitter, Event } from '../../../../base/common/event.js';
-import { combinedDisposable, Disposable, DisposableMap, DisposableStore, IDisposable, MutableDisposable, toDisposable } from '../../../../base/common/lifecycle.js';
+import {
+	combinedDisposable,
+	Disposable,
+	DisposableMap,
+	DisposableStore,
+	IDisposable,
+	MutableDisposable,
+	toDisposable
+} from '../../../../base/common/lifecycle.js';
 import { autorun, derived, derivedOpts, IObservable, ITransaction, observableValue, transaction } from '../../../../base/common/observable.js';
 import { arrayEqualsC } from '../../../../base/common/equals.js';
 import { isEqual } from '../../../../base/common/resources.js';
@@ -32,11 +40,34 @@ import { IHostService } from '../../../services/host/browser/host.js';
 import { ILifecycleService } from '../../../services/lifecycle/common/lifecycle.js';
 import { ChatWindowLayoutMode, ChatWindowSplitLayout, ChatWindowTerminalPosition } from '../common/chatWindowLayout.js';
 import { ChatWindowChatArrangements, ChatWindowChatLayouts, ChatWindowChatSizes, ChatWindowDefaults, ChatWindowState } from '../common/chatWindowState.js';
-import { CHAT_PART_OPTIONS, IChatWindow, IChatWindowChat, IChatWindowChatPart, IChatWindowContent, IChatWindowEditors, IChatWindowNewChatOptions, IChatWindowOpenOptions, IChatWindowProvider, IChatWindowService } from './chatWindow.js';
+import {
+	CHAT_PART_OPTIONS,
+	IChatWindow,
+	IChatWindowChat,
+	IChatWindowChatPart,
+	IChatWindowContent,
+	IChatWindowEditors,
+	IChatWindowNewChatOptions,
+	IChatWindowOpenOptions,
+	IChatWindowProvider,
+	IChatWindowService
+} from './chatWindow.js';
 import { bindWindowLayoutContext, bindWindowTerminalsContext } from './chatWindowContextKeys.js';
-import { captureChatPart, deserializeChatWindowEditors, getRestoredChatGroup, reopenChatWindow, serializeChatWindowEditorsBesideChat } from './chatWindowEditors.js';
+import {
+	captureChatPart,
+	deserializeChatWindowEditors,
+	getRestoredChatGroup,
+	reopenChatWindow,
+	serializeChatWindowEditorsBesideChat
+} from './chatWindowEditors.js';
 import { InFlightOperations, openCleaningUpOnFailure } from './chatWindowOpening.js';
-import { bindChatWindowPartsVisible, moveEditorsBackFromChatWindow, moveEditorsToChatWindow, showChatInsteadOfEmptyMainPart, trackMainPartEditors } from './chatWindowParts.js';
+import {
+	bindChatWindowPartsVisible,
+	moveEditorsBackFromChatWindow,
+	moveEditorsToChatWindow,
+	showChatInsteadOfEmptyMainPart,
+	trackMainPartEditors
+} from './chatWindowParts.js';
 import { ChatWindowGrid, TERMINAL_EDITOR_TYPE_ID } from './chatWindowGrid.js';
 import { ChatWindowPartFactory } from './chatWindowPartFactory.js';
 import { ChatWindowsRestoration } from './chatWindowsRestoration.js';
@@ -52,7 +83,7 @@ export function getTerminalsPartGroupViewOptions(mainPartGroupViewOptions: IEdit
 		hideLockActions: true,
 		menuIds: menuIds && { headerPrimary: menuIds.headerPrimary, headerSecondary: menuIds.headerSecondary, headerLayout: menuIds.headerLayout },
 		showHeader: mainPartGroupViewOptions?.showHeader,
-		showHeaderFor: editor => editor?.typeId !== TERMINAL_EDITOR_TYPE_ID,
+		showHeaderFor: editor => editor?.typeId !== TERMINAL_EDITOR_TYPE_ID
 	};
 }
 
@@ -61,7 +92,10 @@ export function getTerminalsPartGroupViewOptions(mainPartGroupViewOptions: IEdit
  * chat while the chat shows, as the chat shows its own; such as with another editor beside it, as a tab. Its tab bar
  * offers no Add Tab menu: what that menu adds opens in the main part.
  */
-export function getChatPartGroupViewOptions(mainPartGroupViewOptions: IEditorGroupViewOptions | undefined, isChat: (editor: EditorInput) => boolean): IEditorGroupViewOptions | undefined {
+export function getChatPartGroupViewOptions(
+	mainPartGroupViewOptions: IEditorGroupViewOptions | undefined,
+	isChat: (editor: EditorInput) => boolean
+): IEditorGroupViewOptions | undefined {
 	if (!mainPartGroupViewOptions) {
 		return undefined;
 	}
@@ -78,7 +112,7 @@ export function getChatPartGroupViewOptions(mainPartGroupViewOptions: IEditorGro
 export function enforceChatPartOptions(part: IContentPart, mainPartOptions: IObservable<DeepPartial<IEditorPartOptions>> | undefined): IDisposable {
 	const store = new DisposableStore();
 	const enforced = store.add(new MutableDisposable());
-	store.add(autorun(reader => enforced.value = part.enforcePartOptions({ ...mainPartOptions?.read(reader), ...CHAT_PART_OPTIONS })));
+	store.add(autorun(reader => (enforced.value = part.enforcePartOptions({ ...mainPartOptions?.read(reader), ...CHAT_PART_OPTIONS }))));
 	return store;
 }
 
@@ -151,7 +185,12 @@ function bindDraggingClass(element: HTMLElement, windows: readonly Window[]): ID
  * moves there; into another chat window, the chat shows there, beside that window's chats, and `source` closes, as one of
  * several chats moving out does; anywhere else, such as an editor window, it shows in a chat window of its own again.
  */
-export function getLastChatDestination<T extends { readonly windowId: number }>(group: { readonly windowId: number } | undefined, source: T, windows: readonly T[], mainWindowId: number): { readonly kind: 'mainWindow' } | { readonly kind: 'chatWindow'; readonly window: T } | { readonly kind: 'elsewhere' } {
+export function getLastChatDestination<T extends { readonly windowId: number }>(
+	group: { readonly windowId: number } | undefined,
+	source: T,
+	windows: readonly T[],
+	mainWindowId: number
+): { readonly kind: 'mainWindow' } | { readonly kind: 'chatWindow'; readonly window: T } | { readonly kind: 'elsewhere' } {
 	if (group?.windowId === mainWindowId) {
 		return { kind: 'mainWindow' };
 	}
@@ -178,7 +217,6 @@ export function findGroupShowing(groups: readonly IEditorGroup[], editor: Editor
  * - closing it closes its parts, which moves the editors that need confirmation to close to the main window.
  */
 export class ChatWindow extends Disposable implements IChatWindow {
-
 	private readonly _onWillClose = this._register(new Emitter<void>());
 	readonly onWillClose: Event<void> = this._onWillClose.event;
 	private readonly _onWillCloseParts = this._register(new Emitter<void>());
@@ -189,7 +227,6 @@ export class ChatWindow extends Disposable implements IChatWindow {
 
 	private readonly _terminalsPart = observableValue<IContentPart | undefined>(this, undefined);
 	readonly terminalsPart: IObservable<IContentPart | undefined> = this._terminalsPart;
-
 
 	private readonly _chats: ReturnType<typeof observableValue<readonly IChatWindowChat[]>>;
 	private readonly _activeChat: ReturnType<typeof observableValue<IChatWindowChat>>;
@@ -229,7 +266,8 @@ export class ChatWindow extends Disposable implements IChatWindow {
 			return group === -1 ? { group: Infinity, index: 0 } : { group, index: groups[group].getIndexOfEditor(input) };
 		};
 		// An editor that shows nowhere goes last
-		return this.chatInputs.map((input, order) => ({ input, order, at: position(input) }))
+		return this.chatInputs
+			.map((input, order) => ({ input, order, at: position(input) }))
 			.sort((a, b) => (a.at.group === b.at.group ? a.at.index - b.at.index : a.at.group < b.at.group ? -1 : 1) || a.order - b.order)
 			.map(({ input }) => input);
 	}
@@ -238,7 +276,10 @@ export class ChatWindow extends Disposable implements IChatWindow {
 	chatsInTabOrder(): readonly URI[] {
 		const released = this._released.get();
 		const adopting = this._adopting.get();
-		return this.chatInputsInOrder.map(input => this._chatOf(input)).filter((chat): chat is IChatWindowChat => !!chat && !released.has(chat) && !adopting.has(chat)).map(chat => chat.chat.get());
+		return this.chatInputsInOrder
+			.map(input => this._chatOf(input))
+			.filter((chat): chat is IChatWindowChat => !!chat && !released.has(chat) && !adopting.has(chat))
+			.map(chat => chat.chat.get());
 	}
 
 	/** Its chats as the provider resolved them, in their order. */
@@ -284,18 +325,21 @@ export class ChatWindow extends Disposable implements IChatWindow {
 
 	private _trackChat(chat: IChatWindowChat): void {
 		// A chat that ends leaves the window, which closes with its last chat
-		this._chatListeners.set(chat, chat.onDidEnd(() => {
-			if (this._chats.get().length === 1) {
-				this.close();
-			} else {
-				const group = this._windowGroups.groups.find(candidate => candidate.contains(chat.input));
-				if (group) {
-					void group.closeEditor(chat.input);
+		this._chatListeners.set(
+			chat,
+			chat.onDidEnd(() => {
+				if (this._chats.get().length === 1) {
+					this.close();
 				} else {
-					this._removeChat(chat);
+					const group = this._windowGroups.groups.find(candidate => candidate.contains(chat.input));
+					if (group) {
+						void group.closeEditor(chat.input);
+					} else {
+						this._removeChat(chat);
+					}
 				}
-			}
-		}));
+			})
+		);
 	}
 
 	/**
@@ -355,7 +399,7 @@ export class ChatWindow extends Disposable implements IChatWindow {
 		}
 		this._chatPartAsChatLeft = captureChatPart(this.chatPart, this.chatInputsInOrder);
 		this._capturingChatPart = true;
-		queueMicrotask(() => this._capturingChatPart = false);
+		queueMicrotask(() => (this._capturingChatPart = false));
 	}
 
 	private _willClose = false;
@@ -383,7 +427,7 @@ export class ChatWindow extends Disposable implements IChatWindow {
 		readonly state: ChatWindowState,
 		readonly mainPart: IContentPart,
 		readonly chatPart: IContentPart,
-		private readonly _host: IChatWindowHost,
+		private readonly _host: IChatWindowHost
 	) {
 		super();
 
@@ -392,13 +436,19 @@ export class ChatWindow extends Disposable implements IChatWindow {
 		this._activeChat = observableValue<IChatWindowChat>(this, firstChat);
 		this.chats = derived(this, reader => {
 			const released = this._released.read(reader);
-			return this._chats.read(reader).filter(chat => !released.has(chat)).map(chat => chat.chat.read(reader));
+			return this._chats
+				.read(reader)
+				.filter(chat => !released.has(chat))
+				.map(chat => chat.chat.read(reader));
 		});
 		// The same chats, also as one it takes is added or dropped before its editor opened, do not change it
 		this.openedChats = derivedOpts({ owner: this, equalsFn: arrayEqualsC() }, reader => {
 			const released = this._released.read(reader);
 			const adopting = this._adopting.read(reader);
-			return this._chats.read(reader).filter(chat => !released.has(chat) && !adopting.has(chat)).map(chat => chat.chat.read(reader));
+			return this._chats
+				.read(reader)
+				.filter(chat => !released.has(chat) && !adopting.has(chat))
+				.map(chat => chat.chat.read(reader));
 		});
 		this.chat = derived(this, reader => this._activeChat.read(reader).chat.read(reader));
 		this.title = derived(this, reader => this._activeChat.read(reader).title.read(reader));
@@ -406,29 +456,33 @@ export class ChatWindow extends Disposable implements IChatWindow {
 		this._register(toDisposable(() => this._chats.get().forEach(chat => chat.dispose())));
 
 		const isChatIn = (groups: readonly IEditorGroup[]) => groups.some(group => this.chatInputs.some(input => group.contains(input)));
-		this._register(trackMainPartEditors(mainPart, {
-			onDidOpenEditor: editor => {
-				if (!editor || editor !== this._restoringEditor) {
-					this._showMainPart();
-				}
-			},
-			// Only the chat part can show the chat: with the chat moved to another part, the window keeps its layout
-			onDidCloseLastEditor: () => {
-				if (isChatIn(this.chatPart.groups)) {
-					this.state.showChatOnly();
-				}
-			},
-			isClosing: () => this._closing || this._host.isUnloading(),
-		}));
+		this._register(
+			trackMainPartEditors(mainPart, {
+				onDidOpenEditor: editor => {
+					if (!editor || editor !== this._restoringEditor) {
+						this._showMainPart();
+					}
+				},
+				// Only the chat part can show the chat: with the chat moved to another part, the window keeps its layout
+				onDidCloseLastEditor: () => {
+					if (isChatIn(this.chatPart.groups)) {
+						this.state.showChatOnly();
+					}
+				},
+				isClosing: () => this._closing || this._host.isUnloading()
+			})
+		);
 
 		// The chat's editor is the chat window: closing it closes the window, and moving it out of the window takes the
 		// chat out of it. It may move between the groups of the parts of the window, such as when the chat part splits, or
 		// the chat part merges or the chat is dragged into another part.
-		const windowGroups: IChatWindowGroups = this._windowGroups = _host.windowGroups ?? {
-			get groups() { return [...chatPart.groups, ...mainPart.groups]; },
+		const windowGroups: IChatWindowGroups = (this._windowGroups = _host.windowGroups ?? {
+			get groups() {
+				return [...chatPart.groups, ...mainPart.groups];
+			},
 			onDidAddGroup: Event.any(chatPart.onDidAddGroup, mainPart.onDidAddGroup),
-			onDidRemoveGroup: Event.any(chatPart.onDidRemoveGroup, mainPart.onDidRemoveGroup),
-		};
+			onDidRemoveGroup: Event.any(chatPart.onDidRemoveGroup, mainPart.onDidRemoveGroup)
+		});
 		const chatGroupListeners = this._register(new DisposableMap<IEditorGroup>());
 		// The active chat: that of the active editor of the group of the window last activated or focused, in any of its
 		// parts, as that group shows another editor or another group becomes active. A group that is not the active one,
@@ -446,62 +500,79 @@ export class ChatWindow extends Disposable implements IChatWindow {
 		};
 		this._register(chatPart.onDidChangeActiveGroup(activateGroup));
 		// Any editor that opens or closes in a group of the window, beside the chat or not
-		const trackChatGroup = (group: IEditorGroup) => chatGroupListeners.set(group, combinedDisposable(group.onDidActiveEditorChange(() => {
-			if (group === activeGroup) {
-				activate(group.activeEditor);
-			}
-		}), group.onDidCloseEditor(e => {
-			const chat = this._chatOf(e.editor);
-			if (!chat || this._closing || this._host.isUnloading()) {
-				return;
-			}
-			const input = chat.input;
-			// Still open in a group, such as one of another window its group moved to, which closes the editor in the group it
-			// leaves rather than moving it: the chat moved, as it does for a move
-			const open = e.context === EditorCloseContext.MOVE || !!this._host.findGroup(input);
-			const last = this._chats.get().length === 1;
-			if (!open) {
-				if (last) {
-					// Once the editor closed: closing the window closes the part whose group still closes the editor. Meanwhile
-					// the window is going away: it does not show its chat anymore, which opens elsewhere if asked to.
-					this._closingForLastChat = true;
-					// A window that cannot close, such as for an editor that cannot move to the main window, stays without
-					// the chat: it releases it, so that it shows elsewhere when asked to
-					disposableTimeout(() => this.dropChat(chat), 0, this._store);
-				} else {
-					this._removeChat(chat);
-				}
-			} else if (!this._windowGroups.groups.some(candidate => candidate.contains(input))) {
-				if (!last) {
-					// One of several chats moved out: it leaves, the window keeps the others
-					const resource = chat.chat.get();
-					this._removeChat(chat);
-					this._host.didMoveOneChatOut?.(resource, input);
-					return;
-				}
-				const veto = this._editorsLeaveVeto();
-				if (veto === undefined) {
-					this._host.didMoveChatOut();
-				} else {
-					// The window cannot close, such as for an editor that cannot move to the main window: once the move is
-					// done, the chat goes back where it was, rather than out of a window that stays
-					this._host.showMoveVeto?.(veto);
-					disposableTimeout(() => this._host.findGroup(input)?.moveEditor(input, this.chatPart.groups.includes(group) ? group : this.chatPart.activeGroup), 0, this._store);
-				}
-			}
-		}), group.onWillMoveEditor(() => {
-			// Before an editor moves out of the group of the last chat, such as the chat, or the tabs beside it ahead of the
-			// chat as the group merges into another, one by one: the chat part as it is then is what the chat goes back to
-			if (this._chats.get().length === 1 && this.chatInputs.some(input => group.contains(input))) {
-				this._captureChatPartAsChatLeaves(group);
-			}
-		})));
+		const trackChatGroup = (group: IEditorGroup) =>
+			chatGroupListeners.set(
+				group,
+				combinedDisposable(
+					group.onDidActiveEditorChange(() => {
+						if (group === activeGroup) {
+							activate(group.activeEditor);
+						}
+					}),
+					group.onDidCloseEditor(e => {
+						const chat = this._chatOf(e.editor);
+						if (!chat || this._closing || this._host.isUnloading()) {
+							return;
+						}
+						const input = chat.input;
+						// Still open in a group, such as one of another window its group moved to, which closes the editor in the group it
+						// leaves rather than moving it: the chat moved, as it does for a move
+						const open = e.context === EditorCloseContext.MOVE || !!this._host.findGroup(input);
+						const last = this._chats.get().length === 1;
+						if (!open) {
+							if (last) {
+								// Once the editor closed: closing the window closes the part whose group still closes the editor. Meanwhile
+								// the window is going away: it does not show its chat anymore, which opens elsewhere if asked to.
+								this._closingForLastChat = true;
+								// A window that cannot close, such as for an editor that cannot move to the main window, stays without
+								// the chat: it releases it, so that it shows elsewhere when asked to
+								disposableTimeout(() => this.dropChat(chat), 0, this._store);
+							} else {
+								this._removeChat(chat);
+							}
+						} else if (!this._windowGroups.groups.some(candidate => candidate.contains(input))) {
+							if (!last) {
+								// One of several chats moved out: it leaves, the window keeps the others
+								const resource = chat.chat.get();
+								this._removeChat(chat);
+								this._host.didMoveOneChatOut?.(resource, input);
+								return;
+							}
+							const veto = this._editorsLeaveVeto();
+							if (veto === undefined) {
+								this._host.didMoveChatOut();
+							} else {
+								// The window cannot close, such as for an editor that cannot move to the main window: once the move is
+								// done, the chat goes back where it was, rather than out of a window that stays
+								this._host.showMoveVeto?.(veto);
+								disposableTimeout(
+									() =>
+										this._host
+											.findGroup(input)
+											?.moveEditor(input, this.chatPart.groups.includes(group) ? group : this.chatPart.activeGroup),
+									0,
+									this._store
+								);
+							}
+						}
+					}),
+					group.onWillMoveEditor(() => {
+						// Before an editor moves out of the group of the last chat, such as the chat, or the tabs beside it ahead of the
+						// chat as the group merges into another, one by one: the chat part as it is then is what the chat goes back to
+						if (this._chats.get().length === 1 && this.chatInputs.some(input => group.contains(input))) {
+							this._captureChatPartAsChatLeaves(group);
+						}
+					})
+				)
+			);
 		// The group of the last chat moving to another part, as a copy there, after which its editors close here: none moves
-		this._register(chatPart.onWillMoveGroupOut(group => {
-			if (this._chats.get().length === 1 && this.chatInputs.some(input => group.contains(input))) {
-				this._captureChatPartAsChatLeaves(group);
-			}
-		}));
+		this._register(
+			chatPart.onWillMoveGroupOut(group => {
+				if (this._chats.get().length === 1 && this.chatInputs.some(input => group.contains(input))) {
+					this._captureChatPartAsChatLeaves(group);
+				}
+			})
+		);
 		windowGroups.groups.forEach(trackChatGroup);
 		if (windowGroups.onDidActivateGroup) {
 			this._register(windowGroups.onDidActivateGroup(activateGroup));
@@ -512,13 +583,27 @@ export class ChatWindow extends Disposable implements IChatWindow {
 		this._trackChat(firstChat);
 	}
 
-	get chatEditor(): EditorInput { return this._activeChat.get().input; }
-	get layoutMode(): IObservable<ChatWindowLayoutMode> { return this.state.layoutMode; }
-	get splitLayout(): IObservable<ChatWindowSplitLayout> { return this.state.splitLayout; }
-	get inputOnly(): IObservable<boolean> { return this.state.inputOnly; }
-	get terminalPosition(): IObservable<ChatWindowTerminalPosition> { return this.state.terminalPosition; }
-	get terminalsVisible(): IObservable<boolean> { return this._host.terminalsVisible; }
-	get resizing(): IObservable<boolean> { return this._host.resizing; }
+	get chatEditor(): EditorInput {
+		return this._activeChat.get().input;
+	}
+	get layoutMode(): IObservable<ChatWindowLayoutMode> {
+		return this.state.layoutMode;
+	}
+	get splitLayout(): IObservable<ChatWindowSplitLayout> {
+		return this.state.splitLayout;
+	}
+	get inputOnly(): IObservable<boolean> {
+		return this.state.inputOnly;
+	}
+	get terminalPosition(): IObservable<ChatWindowTerminalPosition> {
+		return this.state.terminalPosition;
+	}
+	get terminalsVisible(): IObservable<boolean> {
+		return this._host.terminalsVisible;
+	}
+	get resizing(): IObservable<boolean> {
+		return this._host.resizing;
+	}
 
 	getOrCreateTerminalsPart(): IContentPart {
 		let part = this._terminalsPart.get();
@@ -751,7 +836,7 @@ export class ChatWindow extends Disposable implements IChatWindow {
 						group.moveEditor(editor, from, { preserveFocus: true, inactive: true });
 					}
 				}
-			},
+			}
 		};
 	}
 
@@ -791,7 +876,6 @@ export class ChatWindow extends Disposable implements IChatWindow {
 }
 
 export class ChatWindowService extends Disposable implements IChatWindowService {
-
 	declare readonly _serviceBrand: undefined;
 
 	private readonly _windows = observableValue<readonly ChatWindow[]>(this, []);
@@ -817,29 +901,49 @@ export class ChatWindowService extends Disposable implements IChatWindowService 
 		@IContextKeyService private readonly _contextKeyService: IContextKeyService,
 		@IHostService private readonly _hostService: IHostService,
 		@IDialogService private readonly _dialogService: IDialogService,
-		@ILifecycleService private readonly _lifecycleService: ILifecycleService,
+		@ILifecycleService private readonly _lifecycleService: ILifecycleService
 	) {
 		super();
 		this.hasProvider = this._provider.map(provider => !!provider);
 		this._chatLayouts = new ChatWindowChatLayouts(_storageService);
 		this._chatSizes = new ChatWindowChatSizes(_storageService);
 		this._chatArrangements = new ChatWindowChatArrangements(_storageService);
-		this._register(this._instantiationService.createInstance(ChatWindowsRestoration, {
-			provider: this._provider,
-			windows: this._windows,
-			open: (chat: URI, options: IChatWindowOpenOptions) => this.open(chat, options),
-			terminalsShown: window => window.terminalsVisible.get(),
-			chatsInOrder: window => this._windows.get().find(candidate => candidate === window)?.chatsInTabOrder(),
-			layoutChatOf: window => this._windows.get().find(candidate => candidate === window)?.anchor.chat.get(),
-			chatPart: window => this._windows.get().find(candidate => candidate === window)?.captureChatPart(),
-			createdParts: window => this._grids.get(window)?.createdParts ?? [],
-			activateChat: (window, chat) => this._windows.get().find(candidate => candidate === window)?.activateChat(chat),
-			windowState: window => {
-				const state = this._auxiliaryWindowService.getWindow(window.windowId)?.createState();
-				const { x, y, width, height } = state?.bounds ?? {};
-				return x !== undefined && y !== undefined && width !== undefined && height !== undefined ? { bounds: { x, y, width, height }, mode: state?.mode } : undefined;
-			},
-		}));
+		this._register(
+			this._instantiationService.createInstance(ChatWindowsRestoration, {
+				provider: this._provider,
+				windows: this._windows,
+				open: (chat: URI, options: IChatWindowOpenOptions) => this.open(chat, options),
+				terminalsShown: window => window.terminalsVisible.get(),
+				chatsInOrder: window =>
+					this._windows
+						.get()
+						.find(candidate => candidate === window)
+						?.chatsInTabOrder(),
+				layoutChatOf: window =>
+					this._windows
+						.get()
+						.find(candidate => candidate === window)
+						?.anchor.chat.get(),
+				chatPart: window =>
+					this._windows
+						.get()
+						.find(candidate => candidate === window)
+						?.captureChatPart(),
+				createdParts: window => this._grids.get(window)?.createdParts ?? [],
+				activateChat: (window, chat) =>
+					this._windows
+						.get()
+						.find(candidate => candidate === window)
+						?.activateChat(chat),
+				windowState: window => {
+					const state = this._auxiliaryWindowService.getWindow(window.windowId)?.createState();
+					const { x, y, width, height } = state?.bounds ?? {};
+					return x !== undefined && y !== undefined && width !== undefined && height !== undefined
+						? { bounds: { x, y, width, height }, mode: state?.mode }
+						: undefined;
+				}
+			})
+		);
 	}
 
 	registerProvider(provider: IChatWindowProvider): IDisposable {
@@ -861,7 +965,9 @@ export class ChatWindowService extends Disposable implements IChatWindowService 
 
 	open(chat: URI, options?: IChatWindowOpenOptions): Promise<IChatWindow | undefined> {
 		const requested = chat.toString();
-		return this._opening.run(`${options?.exactChat ? 'exact' : 'default'}:${requested}`, () => this._openByChat.queue(requested, () => this._openOrReveal(chat, options)));
+		return this._opening.run(`${options?.exactChat ? 'exact' : 'default'}:${requested}`, () =>
+			this._openByChat.queue(requested, () => this._openOrReveal(chat, options))
+		);
 	}
 
 	/** The window that shows `chat`: not one that is going away, nor `leaving`, such as the window the chat moves out of. */
@@ -890,7 +996,12 @@ export class ChatWindowService extends Disposable implements IChatWindowService 
 			// Unless the chat opens in the window: then they go back to where they came from
 			const moveBack = () => {
 				if (into && moved) {
-					moveEditorsBackFromChatWindow(moved, into, () => this._editorGroupsService.mainPart.activeGroup, group => this._editorGroupsService.groups.includes(group));
+					moveEditorsBackFromChatWindow(
+						moved,
+						into,
+						() => this._editorGroupsService.mainPart.activeGroup,
+						group => this._editorGroupsService.groups.includes(group)
+					);
 				}
 			};
 			let added: IChatWindow | undefined;
@@ -937,7 +1048,7 @@ export class ChatWindowService extends Disposable implements IChatWindowService 
 		}
 		return openCleaningUpOnFailure(async opening => {
 			opening.disposables.add(content);
-			return this._openWindow(provider, content, firstChat, options, opening.disposables, close => opening.close = close);
+			return this._openWindow(provider, content, firstChat, options, opening.disposables, close => (opening.close = close));
 		});
 	}
 
@@ -955,7 +1066,16 @@ export class ChatWindowService extends Disposable implements IChatWindowService 
 		for (const other of options.chats ?? []) {
 			try {
 				// Behind the last tab of the group, which is the one restored before it once that opened there
-				await this._addChat(window, other, { preserveFocus: true }, group, false, undefined, undefined, group?.getEditors(EditorsOrder.SEQUENTIAL).at(-1));
+				await this._addChat(
+					window,
+					other,
+					{ preserveFocus: true },
+					group,
+					false,
+					undefined,
+					undefined,
+					group?.getEditors(EditorsOrder.SEQUENTIAL).at(-1)
+				);
 			} catch (error) {
 				onUnexpectedError(error);
 			}
@@ -967,7 +1087,16 @@ export class ChatWindowService extends Disposable implements IChatWindowService 
 	 * Its editor there replaces `replacing`, the editor of `leaving` the chat moved into that group with, once nothing stops
 	 * it: the two are views of the same chat, so the group would otherwise keep that one rather than open the window's own.
 	 */
-	private async _addChat(window: ChatWindow, chat: URI, options: IChatWindowOpenOptions | undefined, group?: IEditorGroup, opening = false, leaving?: ChatWindow, replacing?: EditorInput, after?: EditorInput): Promise<IChatWindow | undefined> {
+	private async _addChat(
+		window: ChatWindow,
+		chat: URI,
+		options: IChatWindowOpenOptions | undefined,
+		group?: IEditorGroup,
+		opening = false,
+		leaving?: ChatWindow,
+		replacing?: EditorInput,
+		after?: EditorInput
+	): Promise<IChatWindow | undefined> {
 		const added = await window.content.resolveChat(chat, options?.exactChat);
 		if (!added) {
 			return undefined;
@@ -999,7 +1128,7 @@ export class ChatWindowService extends Disposable implements IChatWindowService 
 		if (replacing && group?.contains(replacing, { strictEquals: true })) {
 			index = group.getIndexOfEditor(replacing);
 			// Unless its close is vetoed, and while the window is still there to take the chat once it closed
-			if (!await group.closeEditor(replacing, { preserveFocus: true }) || (!opening && window.isGoingAway)) {
+			if (!(await group.closeEditor(replacing, { preserveFocus: true })) || (!opening && window.isGoingAway)) {
 				if (!owned) {
 					added.dispose();
 				}
@@ -1018,9 +1147,19 @@ export class ChatWindowService extends Disposable implements IChatWindowService 
 		};
 		// The group the replaced editor was in goes away with it if that was its only editor
 		const given = group && this._editorGroupsService.parts.some(part => part.groups.includes(group)) ? group : undefined;
-		const target = given ?? this._besideGroup(window, options?.beside) ?? this._groupOfChat(window, options?.tabOf) ?? window.chatPart.groups.find(candidate => candidate.contains(window.chatEditor)) ?? window.chatPart.activeGroup;
+		const target =
+			given ??
+			this._besideGroup(window, options?.beside) ??
+			this._groupOfChat(window, options?.tabOf) ??
+			window.chatPart.groups.find(candidate => candidate.contains(window.chatEditor)) ??
+			window.chatPart.activeGroup;
 		try {
-			await target.openEditor(added.input, { pinned: true, preserveFocus: options?.preserveFocus, inactive: options?.preserveFocus, index: target === group || (after && index !== undefined) ? index : undefined });
+			await target.openEditor(added.input, {
+				pinned: true,
+				preserveFocus: options?.preserveFocus,
+				inactive: options?.preserveFocus,
+				index: target === group || (after && index !== undefined) ? index : undefined
+			});
 		} catch (error) {
 			drop();
 			throw error;
@@ -1045,24 +1184,35 @@ export class ChatWindowService extends Disposable implements IChatWindowService 
 		return referenceGroup ? this._editorGroupsService.addGroup(referenceGroup, GroupDirection.RIGHT) : undefined;
 	}
 
-	private async _openWindow(provider: IChatWindowProvider, content: IChatWindowContent, firstChat: IChatWindowChat, options: IChatWindowOpenOptions | undefined, disposables: DisposableStore, setClose: (close: () => boolean) => void): Promise<ChatWindow> {
+	private async _openWindow(
+		provider: IChatWindowProvider,
+		content: IChatWindowContent,
+		firstChat: IChatWindowChat,
+		options: IChatWindowOpenOptions | undefined,
+		disposables: DisposableStore,
+		setClose: (close: () => boolean) => void
+	): Promise<ChatWindow> {
 		// What the window remembers, its layout and the sizes of its parts, is that of the chat it opens for.
 		const chat = options?.layoutChat ?? firstChat.chat.get();
 		const rememberedLayout = this._chatLayouts.get(chat);
 		const state = new ChatWindowState(new ChatWindowDefaults(this._storageService), {
 			initial: rememberedLayout,
 			// For the chat the window opened for when the user chooses, which a replaced chat changes.
-			set: layout => this._chatLayouts.set((window?.anchor ?? firstChat).chat.get(), layout),
+			set: layout => this._chatLayouts.set((window?.anchor ?? firstChat).chat.get(), layout)
 		});
 
 		// The window owns its chats once it exists; until then, the chat it opens for goes away with what failed to open.
 		let window: ChatWindow | undefined;
-		disposables.add(toDisposable(() => {
-			if (!window) {
-				firstChat.dispose();
-			}
-		}));
-		const auxiliaryWindow = disposables.add(await this._auxiliaryWindowService.open({ bounds: { ...CHAT_WINDOW_SIZE, ...options?.bounds }, mode: options?.mode }));
+		disposables.add(
+			toDisposable(() => {
+				if (!window) {
+					firstChat.dispose();
+				}
+			})
+		);
+		const auxiliaryWindow = disposables.add(
+			await this._auxiliaryWindowService.open({ bounds: { ...CHAT_WINDOW_SIZE, ...options?.bounds }, mode: options?.mode })
+		);
 		setClose(() => {
 			auxiliaryWindow.window.close();
 			return true;
@@ -1087,21 +1237,34 @@ export class ChatWindowService extends Disposable implements IChatWindowService 
 		const mainPartElement = append(host, $('.chat-window-main-part'));
 		const chatPartElement = append(host, $('.chat-window-chat-part'));
 		const look = provider.look;
-		const mainPart = this._editorGroupsService.createEditorPart({ container: mainPartElement, label: localize('chatWindow.mainPart', "Editor"), services, groupViewOptions: look.mainPartGroupViewOptions });
+		const mainPart = this._editorGroupsService.createEditorPart({
+			container: mainPartElement,
+			label: localize('chatWindow.mainPart', 'Editor'),
+			services,
+			groupViewOptions: look.mainPartGroupViewOptions
+		});
 		// The groups of the chat part look as those of the main part, such as an editor split beside the chat: the chat's own
 		// group shows no title area while it shows only the chat, whose view provides its title.
-		const chatPart = this._editorGroupsService.createEditorPart({ container: chatPartElement, label: localize('chatWindow.chatPart', "Chat"), services, state: options?.chatPart?.state, groupViewOptions: getChatPartGroupViewOptions(look.mainPartGroupViewOptions, editor => !!window?.isChatEditor(editor) || editor === firstChat.input) });
+		const chatPart = this._editorGroupsService.createEditorPart({
+			container: chatPartElement,
+			label: localize('chatWindow.chatPart', 'Chat'),
+			services,
+			state: options?.chatPart?.state,
+			groupViewOptions: getChatPartGroupViewOptions(look.mainPartGroupViewOptions, editor => !!window?.isChatEditor(editor) || editor === firstChat.input)
+		});
 		if (look.mainPartOptions) {
 			const mainPartOptions = look.mainPartOptions;
 			const enforced = disposables.add(new MutableDisposable());
-			disposables.add(autorun(reader => enforced.value = mainPart.enforcePartOptions(mainPartOptions.read(reader))));
+			disposables.add(autorun(reader => (enforced.value = mainPart.enforcePartOptions(mainPartOptions.read(reader)))));
 		}
 		disposables.add(enforceChatPartOptions(chatPart, look.mainPartOptions));
 		chatPartElement.setAttribute('role', 'main');
-		const mainPartContextKeyService = this._editorGroupsService.getScopedInstantiationService(mainPart).invokeFunction(accessor => accessor.get(IContextKeyService));
+		const mainPartContextKeyService = this._editorGroupsService
+			.getScopedInstantiationService(mainPart)
+			.invokeFunction(accessor => accessor.get(IContextKeyService));
 		disposables.add(bindChatWindowPartsVisible(windowContextKeyService, mainPartContextKeyService, state.layoutMode));
 		let unloading = false;
-		disposables.add(auxiliaryWindow.onUnload(() => unloading = true));
+		disposables.add(auxiliaryWindow.onUnload(() => (unloading = true)));
 		// What shows in its other parts, such as terminals, leaves the window as it unloads, before its parts close.
 		disposables.add(Event.once(auxiliaryWindow.onUnload)(() => window?.willUnload()));
 		// Its chats close with it rather than moving, in any of its parts, so that a chat that cannot leave the window, such
@@ -1114,63 +1277,79 @@ export class ChatWindowService extends Disposable implements IChatWindowService 
 		const editorGroupsService = this._editorGroupsService;
 		// A group of the window becoming active, in any of its parts, or getting focus, also the active group of its part
 		const groupActivation = disposables.add(new Emitter<IEditorGroup>());
-		disposables.add(Event.filter(this._editorGroupsService.onDidChangeActiveGroup, group => group.windowId === windowId)(group => groupActivation.fire(group)));
+		disposables.add(
+			Event.filter(this._editorGroupsService.onDidChangeActiveGroup, group => group.windowId === windowId)(group => groupActivation.fire(group))
+		);
 		const groupFocus = disposables.add(new DisposableMap<IEditorGroup>());
 		const trackGroupFocus = (group: IEditorGroup) => {
 			if (group.windowId === windowId) {
-				groupFocus.set(group, (group as IEditorGroupView).onDidFocus(() => groupActivation.fire(group)));
+				groupFocus.set(
+					group,
+					(group as IEditorGroupView).onDidFocus(() => groupActivation.fire(group))
+				);
 			}
 		};
 		this._editorGroupsService.groups.forEach(trackGroupFocus);
 		disposables.add(this._editorGroupsService.onDidAddGroup(trackGroupFocus));
 		disposables.add(this._editorGroupsService.onDidRemoveGroup(group => groupFocus.deleteAndDispose(group)));
-		const chatWindow: ChatWindow = window = disposables.add(new ChatWindow(windowId, content, firstChat, state, mainPart, chatPart, {
-			focusWindow: () => {
-				if (!auxiliaryWindow.window.document.hasFocus()) {
-					void this._hostService.focus(auxiliaryWindow.window);
-				}
-			},
-			closeWindow: () => {
-				partsBinding.dispose();
-				auxiliaryWindow.window.close();
-			},
-			isUnloading: () => unloading,
-			setClosing: closing => gridRef.get()?.setClosing(closing),
-			mainWindowGroup: () => this._editorGroupsService.mainPart.activeGroup.id,
-			didMoveChatOut: () => void this._didMoveChatOut(chatWindow).catch(onUnexpectedError),
-			didMoveOneChatOut: (movedChat, input) => void this._didMoveOneChatOut(movedChat, input),
-			findGroup: editor => this._findGroup(editor),
-			showMoveVeto: message => this._dialogService.error(message),
-			resetLayout: () => {
-				this._chatLayouts.delete(chatWindow.anchor.chat.get());
-				this._chatSizes.delete(chatWindow.anchor.chat.get());
-				this._chatArrangements.delete(chatWindow.anchor.chat.get());
-				gridRef.get()?.reset();
-			},
-			windowGroups: {
-				get groups() { return editorGroupsService.groups.filter(group => group.windowId === windowId); },
-				onDidAddGroup: Event.filter(this._editorGroupsService.onDidAddGroup, group => group.windowId === windowId),
-				onDidRemoveGroup: Event.filter(this._editorGroupsService.onDidRemoveGroup, group => group.windowId === windowId),
-				onDidActivateGroup: groupActivation.event,
-			},
-			createTerminalsPart: () => {
-				// Its groups stay locked to its terminals, as terminal groups lock, so that other editors open elsewhere: like the
-				// main window's panel, it offers no action to unlock them.
-				const part = this._editorGroupsService.createEditorPart({ container: append(host, $('.chat-window-terminals-part')), label: localize('chatWindow.terminalsPart', "Terminals"), services, groupViewOptions: getTerminalsPartGroupViewOptions(look.mainPartGroupViewOptions) });
-				const store = new DisposableStore();
-				disposables.add(store);
-				if (look.mainPartOptions) {
-					const partOptions = look.mainPartOptions;
-					const enforced = store.add(new MutableDisposable());
-					store.add(autorun(reader => enforced.value = part.enforcePartOptions(partOptions.read(reader))));
-				}
-				Event.once(part.onWillClose)(() => store.dispose());
-				return part;
-			},
-			terminalsVisible: derived(this, reader => gridRef.read(reader)?.terminalsVisible.read(reader) ?? false),
-			resizing: derived(this, reader => gridRef.read(reader)?.resizing.read(reader) ?? false),
-		}));
-		disposables.add(bindWindowTerminalsContext(windowContextKeyService, { terminalsVisible: chatWindow.terminalsVisible, terminalPosition: state.terminalPosition }));
+		const chatWindow: ChatWindow = (window = disposables.add(
+			new ChatWindow(windowId, content, firstChat, state, mainPart, chatPart, {
+				focusWindow: () => {
+					if (!auxiliaryWindow.window.document.hasFocus()) {
+						void this._hostService.focus(auxiliaryWindow.window);
+					}
+				},
+				closeWindow: () => {
+					partsBinding.dispose();
+					auxiliaryWindow.window.close();
+				},
+				isUnloading: () => unloading,
+				setClosing: closing => gridRef.get()?.setClosing(closing),
+				mainWindowGroup: () => this._editorGroupsService.mainPart.activeGroup.id,
+				didMoveChatOut: () => void this._didMoveChatOut(chatWindow).catch(onUnexpectedError),
+				didMoveOneChatOut: (movedChat, input) => void this._didMoveOneChatOut(movedChat, input),
+				findGroup: editor => this._findGroup(editor),
+				showMoveVeto: message => this._dialogService.error(message),
+				resetLayout: () => {
+					this._chatLayouts.delete(chatWindow.anchor.chat.get());
+					this._chatSizes.delete(chatWindow.anchor.chat.get());
+					this._chatArrangements.delete(chatWindow.anchor.chat.get());
+					gridRef.get()?.reset();
+				},
+				windowGroups: {
+					get groups() {
+						return editorGroupsService.groups.filter(group => group.windowId === windowId);
+					},
+					onDidAddGroup: Event.filter(this._editorGroupsService.onDidAddGroup, group => group.windowId === windowId),
+					onDidRemoveGroup: Event.filter(this._editorGroupsService.onDidRemoveGroup, group => group.windowId === windowId),
+					onDidActivateGroup: groupActivation.event
+				},
+				createTerminalsPart: () => {
+					// Its groups stay locked to its terminals, as terminal groups lock, so that other editors open elsewhere: like the
+					// main window's panel, it offers no action to unlock them.
+					const part = this._editorGroupsService.createEditorPart({
+						container: append(host, $('.chat-window-terminals-part')),
+						label: localize('chatWindow.terminalsPart', 'Terminals'),
+						services,
+						groupViewOptions: getTerminalsPartGroupViewOptions(look.mainPartGroupViewOptions)
+					});
+					const store = new DisposableStore();
+					disposables.add(store);
+					if (look.mainPartOptions) {
+						const partOptions = look.mainPartOptions;
+						const enforced = store.add(new MutableDisposable());
+						store.add(autorun(reader => (enforced.value = part.enforcePartOptions(partOptions.read(reader)))));
+					}
+					Event.once(part.onWillClose)(() => store.dispose());
+					return part;
+				},
+				terminalsVisible: derived(this, reader => gridRef.read(reader)?.terminalsVisible.read(reader) ?? false),
+				resizing: derived(this, reader => gridRef.read(reader)?.resizing.read(reader) ?? false)
+			})
+		));
+		disposables.add(
+			bindWindowTerminalsContext(windowContextKeyService, { terminalsVisible: chatWindow.terminalsVisible, terminalPosition: state.terminalPosition })
+		);
 
 		// The provider's chrome, with the window's services: its title row first in the window, its strip last.
 		const windowInstantiationService = disposables.add(this._instantiationService.createChild(services));
@@ -1184,7 +1363,10 @@ export class ChatWindowService extends Disposable implements IChatWindowService 
 		const stripElement = append(host, $('.chat-window-strip'));
 		const titleRow = provider.chrome?.createTitleRow?.(chatWindow, titleRowElement, windowInstantiationService);
 		const strip = provider.chrome?.createStrip?.(chatWindow, stripElement, windowInstantiationService);
-		for (const [chrome, element] of [[titleRow, titleRowElement], [strip, stripElement]] as const) {
+		for (const [chrome, element] of [
+			[titleRow, titleRowElement],
+			[strip, stripElement]
+		] as const) {
 			if (chrome) {
 				disposables.add(chrome);
 			} else {
@@ -1199,18 +1381,36 @@ export class ChatWindowService extends Disposable implements IChatWindowService 
 		// regions that move the window, such as the empty space of a tab row at its top, take the drop instead.
 		disposables.add(bindDraggingClass(host, [auxiliaryWindow.window, mainWindow]));
 		// Parts for editors dropped on an edge of the window, like its main part
-		const partFactory = disposables.add(this._instantiationService.createInstance(ChatWindowPartFactory, auxiliaryWindow, services, look, closesWithWindow));
-		const grid = disposables.add(this._instantiationService.createInstance(ChatWindowGrid, host, {
-			main: mainPart,
-			chat: chatPart,
-			titleRow: titleRow && { element: titleRowElement, visible: titleRow.visible, size: titleRow.size, layout: (width, height) => titleRow.layout(width, height) },
-			strip: strip && { element: stripElement, visible: strip.visible, size: strip.size, layout: (width, height) => strip.layout(width, height) },
-			terminals: chatWindow.terminalsPart,
-			chatInputOnly: derived(reader => state.layoutMode.read(reader) === ChatWindowLayoutMode.Stacked && state.inputOnly.read(reader)),
-			setTerminalPosition: position => state.setTerminalPosition(position),
-			splitLayout: state.splitLayout,
-			arrangement: this._chatArrangements.get(chat),
-		}, state.layoutMode, look.gap, this._chatSizes.get(chat), state.terminalPosition, partFactory));
+		const partFactory = disposables.add(
+			this._instantiationService.createInstance(ChatWindowPartFactory, auxiliaryWindow, services, look, closesWithWindow)
+		);
+		const grid = disposables.add(
+			this._instantiationService.createInstance(
+				ChatWindowGrid,
+				host,
+				{
+					main: mainPart,
+					chat: chatPart,
+					titleRow: titleRow && {
+						element: titleRowElement,
+						visible: titleRow.visible,
+						size: titleRow.size,
+						layout: (width, height) => titleRow.layout(width, height)
+					},
+					strip: strip && { element: stripElement, visible: strip.visible, size: strip.size, layout: (width, height) => strip.layout(width, height) },
+					terminals: chatWindow.terminalsPart,
+					chatInputOnly: derived(reader => state.layoutMode.read(reader) === ChatWindowLayoutMode.Stacked && state.inputOnly.read(reader)),
+					setTerminalPosition: position => state.setTerminalPosition(position),
+					splitLayout: state.splitLayout,
+					arrangement: this._chatArrangements.get(chat)
+				},
+				state.layoutMode,
+				look.gap,
+				this._chatSizes.get(chat),
+				state.terminalPosition,
+				partFactory
+			)
+		);
 		gridRef.set(grid, undefined);
 		// As the window goes away, after its chat part and main part closed and before the part that holds its terminals does
 		disposables.add(chatWindow.onWillClose(() => grid.willClose()));
@@ -1245,15 +1445,19 @@ export class ChatWindowService extends Disposable implements IChatWindowService 
 			}
 		});
 
-		disposables.add(autorun(reader => {
-			auxiliaryWindow.window.document.title = chatWindow.title.read(reader);
-		}));
+		disposables.add(
+			autorun(reader => {
+				auxiliaryWindow.window.document.title = chatWindow.title.read(reader);
+			})
+		);
 
 		// Before what the window waits for as it opens: it may go away meanwhile.
-		disposables.add(Event.once(auxiliaryWindow.onUnload)(() => {
-			chatWindow.didClose();
-			disposables.dispose();
-		}));
+		disposables.add(
+			Event.once(auxiliaryWindow.onUnload)(() => {
+				chatWindow.didClose();
+				disposables.dispose();
+			})
+		);
 
 		// With the groups of the chat part it showed before, the chat goes back into its own group among them
 		const chatGroup = getRestoredChatGroup(chatPart, options?.chatPart);
@@ -1264,7 +1468,16 @@ export class ChatWindowService extends Disposable implements IChatWindowService 
 		// each behind the one restored before it in its group, so that the tabs are in their stored order
 		let previous: EditorInput = firstChat.input;
 		for (const [index, other] of (options?.chats ?? []).entries()) {
-			await this._addChat(chatWindow, other, { preserveFocus: true }, getRestoredChatGroup(chatPart, options?.chatPart, index), true, undefined, undefined, previous);
+			await this._addChat(
+				chatWindow,
+				other,
+				{ preserveFocus: true },
+				getRestoredChatGroup(chatPart, options?.chatPart, index),
+				true,
+				undefined,
+				undefined,
+				previous
+			);
 			previous = chatWindow.chatInputs[chatWindow.chatInputs.length - 1] ?? previous;
 		}
 		// The remembered layout and sizes stay with the chat they were recorded for, wherever its tab is now
@@ -1302,7 +1515,12 @@ export class ChatWindowService extends Disposable implements IChatWindowService 
 	 * part at the edge of the window, where such parts go as the window's parts are arranged. Where the window creates no
 	 * parts, its editors stay in its main part.
 	 */
-	private async _openCreatedParts(createdParts: readonly IChatWindowEditors[] | undefined, mainPart: IContentPart, grid: ChatWindowGrid, chatWindow: ChatWindow): Promise<void> {
+	private async _openCreatedParts(
+		createdParts: readonly IChatWindowEditors[] | undefined,
+		mainPart: IContentPart,
+		grid: ChatWindowGrid,
+		chatWindow: ChatWindow
+	): Promise<void> {
 		for (const created of createdParts ?? []) {
 			await this._openEditors(created, mainPart, chatWindow);
 			const group = mainPart.activeGroup;
@@ -1318,7 +1536,9 @@ export class ChatWindowService extends Disposable implements IChatWindowService 
 		const active = editors?.activeEditor ?? inputs.at(-1);
 		const group = part.activeGroup;
 		for (const editor of inputs) {
-			await chatWindow.restoreMainPartEditor(editor, () => group.openEditor(editor, { pinned: true, preserveFocus: true, inactive: editor !== active, index: group.count }));
+			await chatWindow.restoreMainPartEditor(editor, () =>
+				group.openEditor(editor, { pinned: true, preserveFocus: true, inactive: editor !== active, index: group.count })
+			);
 		}
 		const shown = active && group.getEditors(EditorsOrder.SEQUENTIAL).find(editor => editor.matches(active));
 		if (shown && group.activeEditor !== shown) {
@@ -1327,13 +1547,19 @@ export class ChatWindowService extends Disposable implements IChatWindowService 
 	}
 
 	private _findGroup(editor: EditorInput): IEditorGroup | undefined {
-		return findGroupShowing(this._editorGroupsService.parts.flatMap(part => part.groups), editor);
+		return findGroupShowing(
+			this._editorGroupsService.parts.flatMap(part => part.groups),
+			editor
+		);
 	}
 
 	private _remove(window: ChatWindow): void {
 		const windows = this._windows.get();
 		if (windows.includes(window)) {
-			this._windows.set(windows.filter(candidate => candidate !== window), undefined);
+			this._windows.set(
+				windows.filter(candidate => candidate !== window),
+				undefined
+			);
 		}
 	}
 
@@ -1365,7 +1591,10 @@ export class ChatWindowService extends Disposable implements IChatWindowService 
 			} else if (group.contains(input, { strictEquals: true })) {
 				group.moveEditor(input, window.chatPart.activeGroup);
 			} else {
-				await reopenChatWindow(window, this._instantiationService, (chat, options) => this.open(chat, options), { chatPart: window.captureChatPart(), createdParts: this._grids.get(window)?.createdParts ?? [] });
+				await reopenChatWindow(window, this._instantiationService, (chat, options) => this.open(chat, options), {
+					chatPart: window.captureChatPart(),
+					createdParts: this._grids.get(window)?.createdParts ?? []
+				});
 			}
 			if (failure !== undefined) {
 				onUnexpectedError(failure);
@@ -1378,7 +1607,10 @@ export class ChatWindowService extends Disposable implements IChatWindowService 
 		if (destination.kind === 'mainWindow') {
 			await this.moveToMainWindow(window);
 		} else {
-			await reopenChatWindow(window, this._instantiationService, (chat, options) => this.open(chat, options), { chatPart: window.captureChatPart(), createdParts: this._grids.get(window)?.createdParts ?? [] });
+			await reopenChatWindow(window, this._instantiationService, (chat, options) => this.open(chat, options), {
+				chatPart: window.captureChatPart(),
+				createdParts: this._grids.get(window)?.createdParts ?? []
+			});
 		}
 	}
 
@@ -1431,4 +1663,3 @@ export class ChatWindowService extends Disposable implements IChatWindowService 
 		await provider.moveToMainWindow(chats, deserializeChatWindowEditors(this._instantiationService, serialized));
 	}
 }
-

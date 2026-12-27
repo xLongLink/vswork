@@ -31,20 +31,34 @@ import { SessionActiveChatResourceContext, SessionIdContext } from '../../../../
 import { ISessionHost, SessionHostKind } from '../../../../../workbench/services/sessions/browser/sessionHost.js';
 import { ISessionsPartService } from '../../../../../workbench/services/sessions/browser/sessionsPartService.js';
 import { ISessionsService } from '../../../../../workbench/contrib/sessions/browser/sessionsService.js';
-import { IChat, ISession, ISessionChangeset, ISessionChangesetOperation, ISessionFolder, ISessionGitRepository, ISessionWorkspace, SessionChangesetOperationScope, SessionChangesetOperationStatus, UNCOMMITTED_CHANGES_CHANGESET_ID } from '../../../../../workbench/services/sessions/common/session.js';
+import {
+	IChat,
+	ISession,
+	ISessionChangeset,
+	ISessionChangesetOperation,
+	ISessionFolder,
+	ISessionGitRepository,
+	ISessionWorkspace,
+	SessionChangesetOperationScope,
+	SessionChangesetOperationStatus,
+	UNCOMMITTED_CHANGES_CHANGESET_ID
+} from '../../../../../workbench/services/sessions/common/session.js';
 import { ISessionInputPickerVisibility, SessionInputPickerVisibility } from '../../../../../workbench/contrib/sessions/common/sessionPickerVisibility.js';
 import { IKeybindingService } from '../../../../../platform/keybinding/common/keybinding.js';
 import { SessionSyncChangesActionViewItem, SessionSyncChangesContribution } from '../../browser/sessionSyncChanges.js';
 import '../../../../../base/browser/ui/actionbar/actionbar.css';
 import '../../../../../workbench/browser/media/style.css';
 import '../../../../../workbench/contrib/sessions/browser/chat/media/chatWidget.css';
-import { ITestSessionWithChat, stubMissingSessionHostsFromSessionsService, testGridPanes } from '../../../../../workbench/contrib/sessions/test/browser/sessionHostTestUtils.js';
+import {
+	ITestSessionWithChat,
+	stubMissingSessionHostsFromSessionsService,
+	testGridPanes
+} from '../../../../../workbench/contrib/sessions/test/browser/sessionHostTestUtils.js';
 import { IChatWidget, IChatWidgetService } from '../../../../../workbench/contrib/chat/browser/chat.js';
 import { createSessionsPartTestHarness, createTestActiveSession } from '../../../../test/browser/sessionViewTestUtils.js';
 import { VisibleSessions } from '../../../../../workbench/services/sessions/browser/visibleSessions.js';
 import { IUriIdentityService } from '../../../../../platform/uriIdentity/common/uriIdentity.js';
 import { extUriBiasedIgnorePathCase } from '../../../../../base/common/resources.js';
-
 
 /** A host of `kind` that shows the active chat of `session`. */
 function hostOf(kind: SessionHostKind, session: IObservable<ITestSessionWithChat | undefined>, parent?: ISessionHost): ISessionHost {
@@ -53,18 +67,35 @@ function hostOf(kind: SessionHostKind, session: IObservable<ITestSessionWithChat
 
 /** The host of a pane that shows `session`: of the main window's grid, or a chat editor of a chat window. */
 function gridPaneHost(session: ITestSessionWithChat, chatWindow?: boolean): ISessionHost {
-	return hostOf(SessionHostKind.Pane, constObservable(session), hostOf(chatWindow ? SessionHostKind.ChatWindow : SessionHostKind.MainWindow, constObservable(session)));
+	return hostOf(
+		SessionHostKind.Pane,
+		constObservable(session),
+		hostOf(chatWindow ? SessionHostKind.ChatWindow : SessionHostKind.MainWindow, constObservable(session))
+	);
 }
 suite('Session Sync Changes', () => {
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 	const commandId = 'workbench.action.sessions.syncChanges';
 
-	function createWorkspace(incomingChanges?: number, outgoingChanges?: number, upstreamBranchName = 'origin/main', options?: { readonly workTreeUri?: URI; readonly isVirtualWorkspace?: boolean }): ISessionWorkspace {
+	function createWorkspace(
+		incomingChanges?: number,
+		outgoingChanges?: number,
+		upstreamBranchName = 'origin/main',
+		options?: { readonly workTreeUri?: URI; readonly isVirtualWorkspace?: boolean }
+	): ISessionWorkspace {
 		return upcastPartial<ISessionWorkspace>({
 			isVirtualWorkspace: options?.isVirtualWorkspace,
-			folders: [upcastPartial<ISessionFolder>({
-				gitRepository: upcastPartial<ISessionGitRepository>({ incomingChanges, outgoingChanges, upstreamBranchName, workTreeUri: options?.workTreeUri, gitHubInfo: constObservable(undefined) }),
-			})],
+			folders: [
+				upcastPartial<ISessionFolder>({
+					gitRepository: upcastPartial<ISessionGitRepository>({
+						incomingChanges,
+						outgoingChanges,
+						upstreamBranchName,
+						workTreeUri: options?.workTreeUri,
+						gitHubInfo: constObservable(undefined)
+					})
+				})
+			]
 		});
 	}
 
@@ -75,7 +106,7 @@ suite('Session Sync Changes', () => {
 			description: 'Synchronize the repository',
 			icon: Codicon.sync,
 			scopes: [SessionChangesetOperationScope.Changeset],
-			status: SessionChangesetOperationStatus.Idle,
+			status: SessionChangesetOperationStatus.Idle
 		};
 		const operations = observableValue<readonly ISessionChangesetOperation[]>('operations', [operation]);
 		const enabled = observableValue('enabled', true);
@@ -88,7 +119,7 @@ suite('Session Sync Changes', () => {
 			operations,
 			invokeOperation: async (...args) => {
 				invocations.push(args);
-			},
+			}
 		});
 		const changesets = observableValue<readonly ISessionChangeset[] | undefined>('changesets', [changeset]);
 		const workspace = observableValue<ISessionWorkspace | undefined>('workspace', createWorkspace(0, 2));
@@ -96,14 +127,14 @@ suite('Session Sync Changes', () => {
 		const activeChat = upcastPartial<IChat>({
 			resource: URI.parse(`test-chat:/${id}`),
 			changesets,
-			workspace,
+			workspace
 		});
 		const session = upcastPartial<ITestSessionWithChat>({
 			sessionId: id,
 			resource: URI.parse(`test-session:/${id}`),
 			workspace,
 			worktreePending,
-			activeChat: constObservable(activeChat),
+			activeChat: constObservable(activeChat)
 		});
 		return { session, operation, operations, enabled, changeset, changesets, invocations, workspace, worktreePending };
 	}
@@ -111,35 +142,42 @@ suite('Session Sync Changes', () => {
 	function setup(sessions: readonly ITestSessionWithChat[]) {
 		const visibleSessions = observableValue<readonly (ITestSessionWithChat | undefined)[]>('visibleSessions', sessions);
 		const activeSession = observableValue<ITestSessionWithChat | undefined>('activeSession', sessions[0]);
-		const sessionsService = new class extends mock<ISessionsService>() {
+		const sessionsService = new (class extends mock<ISessionsService>() {
 			readonly gridShown = visibleSessions;
 			override readonly slotPanes = testGridPanes(this.gridShown);
 			override readonly panes = testGridPanes(visibleSessions);
 			readonly activeSession = activeSession;
-		}();
+		})();
 		let factory: IActionViewItemFactory | undefined;
-		const actionViewItemService = new class extends NullActionViewItemService {
+		const actionViewItemService = new (class extends NullActionViewItemService {
 			override register(_menu: MenuId, _id: string | MenuId, provider: IActionViewItemFactory) {
 				factory = provider;
-				return toDisposable(() => { factory = undefined; });
+				return toDisposable(() => {
+					factory = undefined;
+				});
 			}
-		}();
+		})();
 		const contribution = store.add(new SessionSyncChangesContribution(sessionsService, actionViewItemService));
 		const instantiationService = store.add(new TestInstantiationService());
 		instantiationService.stub(ISessionsService, sessionsService);
 		stubMissingSessionHostsFromSessionsService(instantiationService);
 		const invoke = async (...args: unknown[]) => instantiationService.invokeFunction(CommandsRegistry.getCommand(commandId)!.handler, ...args);
 		return {
-			contribution, visibleSessions, activeSession, invoke,
+			contribution,
+			visibleSessions,
+			activeSession,
+			invoke,
 			getFactory: () => {
 				assert.ok(factory);
 				return factory;
-			},
+			}
 		};
 	}
 
 	function getEntries() {
-		return MenuRegistry.getMenuItems(Menus.NewSessionRepositoryConfig).filter(isIMenuItem).filter(item => item.command.id === commandId);
+		return MenuRegistry.getMenuItems(Menus.NewSessionRepositoryConfig)
+			.filter(isIMenuItem)
+			.filter(item => item.command.id === commandId);
 	}
 
 	function getVisibleEntries(session: ITestSessionWithChat, aiEnabled = true) {
@@ -157,15 +195,18 @@ suite('Session Sync Changes', () => {
 		second.operations.set([], undefined);
 		setup([first.session, second.session]);
 
-		assert.deepStrictEqual({
-			first: getVisibleEntries(first.session).map(item => ({ id: item.command.id, group: item.group, order: item.order })),
-			second: getVisibleEntries(second.session).length,
-			aiDisabled: getVisibleEntries(first.session, false).length,
-		}, {
-			first: [{ id: commandId, group: getNewSessionRepositoryConfigGroup(Number.MAX_SAFE_INTEGER, commandId), order: Number.MAX_SAFE_INTEGER }],
-			second: 0,
-			aiDisabled: 0,
-		});
+		assert.deepStrictEqual(
+			{
+				first: getVisibleEntries(first.session).map(item => ({ id: item.command.id, group: item.group, order: item.order })),
+				second: getVisibleEntries(second.session).length,
+				aiDisabled: getVisibleEntries(first.session, false).length
+			},
+			{
+				first: [{ id: commandId, group: getNewSessionRepositoryConfigGroup(Number.MAX_SAFE_INTEGER, commandId), order: Number.MAX_SAFE_INTEGER }],
+				second: 0,
+				aiDisabled: 0
+			}
+		);
 	});
 
 	test('requires counts before contributing a sync action', () => {
@@ -188,7 +229,10 @@ suite('Session Sync Changes', () => {
 		const first = createSession('first-child');
 		const second = createSession('second-child');
 		const childPane = (session: ITestSessionWithChat): ITestSessionWithChat => ({
-			...session, sessionId: parent.session.sessionId, resource: parent.session.resource, detachedChat: session.activeChat.get().resource,
+			...session,
+			sessionId: parent.session.sessionId,
+			resource: parent.session.resource,
+			detachedChat: session.activeChat.get().resource
 		});
 		const children = [childPane(first.session), childPane(second.session)];
 		second.operations.set([{ ...second.operation, status: SessionChangesetOperationStatus.Disabled }], undefined);
@@ -196,9 +240,13 @@ suite('Session Sync Changes', () => {
 		const snapshot = () => [parent.session, ...children].map(session => getVisibleEntries(session).map(entry => entry.command.precondition === undefined));
 		const before = snapshot();
 		visibleSessions.set(children, undefined);
-		assert.deepStrictEqual({ before, afterParentClose: snapshot() }, {
-			before: [[true], [true], [false]], afterParentClose: [[], [true], [false]],
-		});
+		assert.deepStrictEqual(
+			{ before, afterParentClose: snapshot() },
+			{
+				before: [[true], [true], [false]],
+				afterParentClose: [[], [true], [false]]
+			}
+		);
 	});
 
 	test('only contributes a sync action for folder sessions', () => {
@@ -223,19 +271,46 @@ suite('Session Sync Changes', () => {
 		const data = createSession('first');
 		const visibility = store.add(new SessionInputPickerVisibility());
 		let runs = 0;
-		const action = store.add(new Action(commandId, 'Sync Changes', undefined, true, async () => { runs++; }));
-		const item = store.add(new SessionSyncChangesActionViewItem(action, {}, gridPaneHost(data.session), new class extends mock<ISessionsPartService>() { }(), visibility, new MockKeybindingService(), upcastPartial<IChatWidgetService>({})));
+		const action = store.add(
+			new Action(commandId, 'Sync Changes', undefined, true, async () => {
+				runs++;
+			})
+		);
+		const item = store.add(
+			new SessionSyncChangesActionViewItem(
+				action,
+				{},
+				gridPaneHost(data.session),
+				new (class extends mock<ISessionsPartService>() {})(),
+				visibility,
+				new MockKeybindingService(),
+				upcastPartial<IChatWidgetService>({})
+			)
+		);
 		const container = append(document.body, $('.action-item'));
 		store.add(toDisposable(() => container.remove()));
 		item.render(container);
 		visibility.focusPicker('sync');
-		assert.deepStrictEqual({ focused: document.activeElement === container.querySelector('.action-label'), runs, visible: visibility.visibility.get().sync }, { focused: true, runs: 0, visible: true });
+		assert.deepStrictEqual(
+			{ focused: document.activeElement === container.querySelector('.action-label'), runs, visible: visibility.visibility.get().sync },
+			{ focused: true, runs: 0, visible: true }
+		);
 	});
 
 	test('disabled sync icon matches the count label color in every theme', () => {
 		const data = createSession('first');
 		const action = store.add(new Action(commandId, 'Sync Changes', undefined, false));
-		const item = store.add(new SessionSyncChangesActionViewItem(action, {}, gridPaneHost(data.session), new class extends mock<ISessionsPartService>() { }(), store.add(new SessionInputPickerVisibility()), new MockKeybindingService(), upcastPartial<IChatWidgetService>({})));
+		const item = store.add(
+			new SessionSyncChangesActionViewItem(
+				action,
+				{},
+				gridPaneHost(data.session),
+				new (class extends mock<ISessionsPartService>() {})(),
+				store.add(new SessionInputPickerVisibility()),
+				new MockKeybindingService(),
+				upcastPartial<IChatWidgetService>({})
+			)
+		);
 		const root = append(document.body, $('.monaco-workbench.agent-sessions-workbench'));
 		store.add(toDisposable(() => root.remove()));
 		root.style.setProperty('--vscode-disabledForeground', 'rgb(128, 128, 128)');
@@ -257,14 +332,20 @@ suite('Session Sync Changes', () => {
 				theme,
 				label: targetWindow.getComputedStyle(label).color,
 				icon: targetWindow.getComputedStyle(icon).color,
-				counts: targetWindow.getComputedStyle(counts).color,
+				counts: targetWindow.getComputedStyle(counts).color
 			});
 			root.classList.remove(theme);
 		}
 
-		assert.deepStrictEqual(colors, ['vs', 'vs-dark', 'hc-black', 'hc-light'].map(theme => ({
-			theme, label: 'rgb(128, 128, 128)', icon: 'rgb(128, 128, 128)', counts: 'rgb(128, 128, 128)',
-		})));
+		assert.deepStrictEqual(
+			colors,
+			['vs', 'vs-dark', 'hc-black', 'hc-light'].map(theme => ({
+				theme,
+				label: 'rgb(128, 128, 128)',
+				icon: 'rgb(128, 128, 128)',
+				counts: 'rgb(128, 128, 128)'
+			}))
+		);
 	});
 
 	test('leaves the presentation untouched until the menu removes the completed sync action', async () => {
@@ -276,16 +357,29 @@ suite('Session Sync Changes', () => {
 		SessionActiveChatResourceContext.bindTo(contextKeyService).set(data.session.activeChat.get().resource.toString());
 		IsSessionsWindowContext.bindTo(contextKeyService).set(true);
 		ChatContextKeys.enabled.bindTo(contextKeyService).set(true);
-		const menuService = store.add(new MenuService(new class extends mock<ICommandService>() { }(), new MockKeybindingService(), store.add(new TestStorageService())));
+		const menuService = store.add(
+			new MenuService(new (class extends mock<ICommandService>() {})(), new MockKeybindingService(), store.add(new TestStorageService()))
+		);
 		const menu = store.add(menuService.createMenu(Menus.NewSessionRepositoryConfig, contextKeyService, { eventDebounceDelay: 0 }));
 		const item = store.add(new MutableDisposable<SessionSyncChangesActionViewItem>());
 		const container = document.createElement('div');
 		const renderMenu = () => {
 			item.clear();
 			container.replaceChildren();
-			const action = menu.getActions().flatMap(([, actions]) => actions).find(action => action.id === commandId);
+			const action = menu
+				.getActions()
+				.flatMap(([, actions]) => actions)
+				.find(action => action.id === commandId);
 			if (action) {
-				item.value = new SessionSyncChangesActionViewItem(action, {}, gridPaneHost(data.session), new class extends mock<ISessionsPartService>() { }(), store.add(new SessionInputPickerVisibility()), new MockKeybindingService(), upcastPartial<IChatWidgetService>({}));
+				item.value = new SessionSyncChangesActionViewItem(
+					action,
+					{},
+					gridPaneHost(data.session),
+					new (class extends mock<ISessionsPartService>() {})(),
+					store.add(new SessionInputPickerVisibility()),
+					new MockKeybindingService(),
+					upcastPartial<IChatWidgetService>({})
+				);
 				item.value.render(container);
 			}
 		};
@@ -302,12 +396,15 @@ suite('Session Sync Changes', () => {
 		const presentationUnchanged = container.innerHTML === originalMarkup && container.querySelector('.codicon') === originalIcon;
 		await removed;
 
-		assert.deepStrictEqual({ beforeCompletion, beforeMenuRemoval, presentationUnchanged, afterRemoval: snapshot() }, {
-			beforeCompletion: { text: '2\u2191', hasIcon: true },
-			beforeMenuRemoval: { text: '2\u2191', hasIcon: true },
-			presentationUnchanged: true,
-			afterRemoval: { text: '', hasIcon: false },
-		});
+		assert.deepStrictEqual(
+			{ beforeCompletion, beforeMenuRemoval, presentationUnchanged, afterRemoval: snapshot() },
+			{
+				beforeCompletion: { text: '2\u2191', hasIcon: true },
+				beforeMenuRemoval: { text: '2\u2191', hasIcon: true },
+				presentationUnchanged: true,
+				afterRemoval: { text: '', hasIcon: false }
+			}
+		);
 	});
 
 	test('tracks changeset availability and enablement without rebuilding for label changes', () => {
@@ -339,19 +436,27 @@ suite('Session Sync Changes', () => {
 		contribution.dispose();
 		counts.push(getEntries().length);
 
-		assert.deepStrictEqual({ sameEntry, disabledWhileRunning, enabledAfterError, counts, commandRemoved: !CommandsRegistry.getCommand(commandId) }, {
-			sameEntry: true,
-			disabledWhileRunning: 'false',
-			enabledAfterError: true,
-			counts: [1, 0, 1, 0, 1, 0, 0, 1, 0],
-			commandRemoved: true,
-		});
+		assert.deepStrictEqual(
+			{ sameEntry, disabledWhileRunning, enabledAfterError, counts, commandRemoved: !CommandsRegistry.getCommand(commandId) },
+			{
+				sameEntry: true,
+				disabledWhileRunning: 'false',
+				enabledAfterError: true,
+				counts: [1, 0, 1, 0, 1, 0, 0, 1, 0],
+				commandRemoved: true
+			}
+		);
 	});
 
-	test('syncs the chat a composer\'s toolbar passes with its session, a provider session that carries no active chat', async () => {
+	test(`syncs the chat a composer's toolbar passes with its session, a provider session that carries no active chat`, async () => {
 		const data = createSession('composer');
 		const { invoke } = setup([]);
-		const session = upcastPartial<ISession>({ sessionId: data.session.sessionId, resource: data.session.resource, workspace: data.workspace, worktreePending: data.worktreePending });
+		const session = upcastPartial<ISession>({
+			sessionId: data.session.sessionId,
+			resource: data.session.resource,
+			workspace: data.workspace,
+			worktreePending: data.worktreePending
+		});
 
 		await invoke({ session, chat: data.session.activeChat.get() });
 
@@ -362,22 +467,33 @@ suite('Session Sync Changes', () => {
 		const first = createSession('first');
 		const second = createSession('second');
 		const otherInvocations: string[] = [];
-		second.changesets.set([upcastPartial<ISessionChangeset>({
-			id: 'session',
-			isEnabled: constObservable(true),
-			isDefault: constObservable(true),
-			operations: second.operations,
-			invokeOperation: async id => { otherInvocations.push(id); },
-		}), second.changeset], undefined);
+		second.changesets.set(
+			[
+				upcastPartial<ISessionChangeset>({
+					id: 'session',
+					isEnabled: constObservable(true),
+					isDefault: constObservable(true),
+					operations: second.operations,
+					invokeOperation: async id => {
+						otherInvocations.push(id);
+					}
+				}),
+				second.changeset
+			],
+			undefined
+		);
 		const { invoke, activeSession } = setup([first.session, second.session]);
 		activeSession.set(second.session, undefined);
 		await invoke();
 
-		assert.deepStrictEqual({ first: first.invocations, second: second.invocations, other: otherInvocations }, {
-			first: [],
-			second: [[AGENT_HOST_SYNC_CHANGESET_OPERATION_ID]],
-			other: [],
-		});
+		assert.deepStrictEqual(
+			{ first: first.invocations, second: second.invocations, other: otherInvocations },
+			{
+				first: [],
+				second: [[AGENT_HOST_SYNC_CHANGESET_OPERATION_ID]],
+				other: []
+			}
+		);
 	});
 
 	test('revalidates missing, disabled and running operations before invocation', async () => {
@@ -410,7 +526,17 @@ suite('Session Sync Changes', () => {
 		const data = createSession('first');
 		const failure = new Error('Sync failed');
 		data.operations.set([{ ...data.operation, status: SessionChangesetOperationStatus.Error }], undefined);
-		data.changesets.set([{ ...data.changeset, invokeOperation: async () => { throw failure; } }], undefined);
+		data.changesets.set(
+			[
+				{
+					...data.changeset,
+					invokeOperation: async () => {
+						throw failure;
+					}
+				}
+			],
+			undefined
+		);
 		const { invoke } = setup([data.session]);
 		await assert.rejects(invoke(), error => error === failure);
 	});
@@ -434,14 +560,14 @@ suite('Session Sync Changes', () => {
 		const session = observableValue<ITestSessionWithChat | undefined>('session', second.session);
 		const activation = new DeferredPromise<void>();
 		const commandArguments: unknown[][] = [];
-		const commandService = new class extends mock<ICommandService>() {
+		const commandService = new (class extends mock<ICommandService>() {
 			override async executeCommand<T>(_id: string, ...args: unknown[]): Promise<T | undefined> {
 				commandArguments.push(args);
 				await activation.p;
 				await invoke(...args);
 				return undefined;
 			}
-		}();
+		})();
 		const contextKeyService = store.add(new ContextKeyService(new TestConfigurationService()));
 		SessionIdContext.bindTo(contextKeyService).set(second.session.sessionId);
 		SessionActiveChatResourceContext.bindTo(contextKeyService).set(second.session.activeChat.get().resource.toString());
@@ -454,12 +580,19 @@ suite('Session Sync Changes', () => {
 		scopedInstantiationService.stub(ISessionInputPickerVisibility, store.add(new SessionInputPickerVisibility()));
 		scopedInstantiationService.stub(IKeybindingService, new MockKeybindingService());
 		scopedInstantiationService.stub(IChatWidgetService, upcastPartial<IChatWidgetService>({}));
-		scopedInstantiationService.stub(ISessionsPartService, new class extends mock<ISessionsPartService>() { }());
+		scopedInstantiationService.stub(ISessionsPartService, new (class extends mock<ISessionsPartService>() {})());
 		const container = document.createElement('div');
 		const item = store.add(new MutableDisposable<SessionSyncChangesActionViewItem>());
 		const actionRunner = store.add(new ActionRunner());
 		const renderMenu = () => {
-			const action = menu.getActions({ get arg() { return { session: session.get(), chat: session.get()?.activeChat.get() }; } }).flatMap(([, actions]) => actions).find(action => action.id === commandId)!;
+			const action = menu
+				.getActions({
+					get arg() {
+						return { session: session.get(), chat: session.get()?.activeChat.get() };
+					}
+				})
+				.flatMap(([, actions]) => actions)
+				.find(action => action.id === commandId)!;
 			assert.ok(action instanceof MenuItemAction);
 			const viewItem = getFactory()(action, {}, scopedInstantiationService, 0)!;
 			assert.ok(viewItem instanceof SessionSyncChangesActionViewItem);
@@ -480,7 +613,7 @@ suite('Session Sync Changes', () => {
 			disabled: label().getAttribute('aria-disabled'),
 			spinning: !!label().querySelector('.codicon-modifier-spin'),
 			icon: !!label().querySelector('.codicon-sync'),
-			ariaLabel: label().getAttribute('aria-label'),
+			ariaLabel: label().getAttribute('aria-label')
 		});
 		const idle = snapshot();
 		const runningMenuChanged = Event.toPromise(menu.onDidChange);
@@ -488,7 +621,10 @@ suite('Session Sync Changes', () => {
 		await runningMenuChanged;
 		const running = snapshot();
 		const retryMenuChanged = Event.toPromise(menu.onDidChange);
-		second.operations.set([{ ...second.operation, description: undefined, status: SessionChangesetOperationStatus.Error, label: 'Sync Changes 3' }], undefined);
+		second.operations.set(
+			[{ ...second.operation, description: undefined, status: SessionChangesetOperationStatus.Error, label: 'Sync Changes 3' }],
+			undefined
+		);
 		second.workspace.set(createWorkspace(0, 3), undefined);
 		await retryMenuChanged;
 		const retry = snapshot();
@@ -501,26 +637,62 @@ suite('Session Sync Changes', () => {
 		await completed;
 		await item.value!.action.run();
 
-		assert.deepStrictEqual({
-			idle, running, retry, first: first.invocations, second: second.invocations,
-			menuAction: { label: action.label, tooltip: action.tooltip, enabled: action.enabled },
-			commandArguments,
-		}, {
-			idle: { text: '2\u2191', enabled: true, busy: 'false', disabled: null, spinning: false, icon: true, ariaLabel: 'Push 2 commits to origin/main' },
-			running: { text: '2\u2191', enabled: false, busy: 'true', disabled: 'true', spinning: true, icon: true, ariaLabel: 'Synchronizing Changes...' },
-			retry: { text: '3\u2191', enabled: true, busy: 'false', disabled: null, spinning: false, icon: true, ariaLabel: 'Push 3 commits to origin/main' },
-			first: [[AGENT_HOST_SYNC_CHANGESET_OPERATION_ID]],
-			second: [[AGENT_HOST_SYNC_CHANGESET_OPERATION_ID]],
-			menuAction: { label: 'Sync Changes', tooltip: '', enabled: true },
-			commandArguments: [[{ session: second.session, chat: second.session.activeChat.get() }], [{ session: first.session, chat: first.session.activeChat.get() }]],
-		});
+		assert.deepStrictEqual(
+			{
+				idle,
+				running,
+				retry,
+				first: first.invocations,
+				second: second.invocations,
+				menuAction: { label: action.label, tooltip: action.tooltip, enabled: action.enabled },
+				commandArguments
+			},
+			{
+				idle: {
+					text: '2\u2191',
+					enabled: true,
+					busy: 'false',
+					disabled: null,
+					spinning: false,
+					icon: true,
+					ariaLabel: 'Push 2 commits to origin/main'
+				},
+				running: { text: '2\u2191', enabled: false, busy: 'true', disabled: 'true', spinning: true, icon: true, ariaLabel: 'Synchronizing Changes...' },
+				retry: {
+					text: '3\u2191',
+					enabled: true,
+					busy: 'false',
+					disabled: null,
+					spinning: false,
+					icon: true,
+					ariaLabel: 'Push 3 commits to origin/main'
+				},
+				first: [[AGENT_HOST_SYNC_CHANGESET_OPERATION_ID]],
+				second: [[AGENT_HOST_SYNC_CHANGESET_OPERATION_ID]],
+				menuAction: { label: 'Sync Changes', tooltip: '', enabled: true },
+				commandArguments: [
+					[{ session: second.session, chat: second.session.activeChat.get() }],
+					[{ session: first.session, chat: first.session.activeChat.get() }]
+				]
+			}
+		);
 	});
 
 	test('renders incoming and outgoing counts from repository state without parsing the operation label', () => {
 		const data = createSession('first');
 		data.operations.set([{ ...data.operation, description: undefined, label: 'Localized sync operation' }], undefined);
 		const action = store.add(new Action(commandId, 'Sync Changes'));
-		const item = store.add(new SessionSyncChangesActionViewItem(action, {}, gridPaneHost(data.session), new class extends mock<ISessionsPartService>() { }(), store.add(new SessionInputPickerVisibility()), new MockKeybindingService(), upcastPartial<IChatWidgetService>({})));
+		const item = store.add(
+			new SessionSyncChangesActionViewItem(
+				action,
+				{},
+				gridPaneHost(data.session),
+				new (class extends mock<ISessionsPartService>() {})(),
+				store.add(new SessionInputPickerVisibility()),
+				new MockKeybindingService(),
+				upcastPartial<IChatWidgetService>({})
+			)
+		);
 		const container = document.createElement('div');
 		item.render(container);
 		const labels = [];
@@ -529,16 +701,29 @@ suite('Session Sync Changes', () => {
 			labels.push(container.textContent);
 		}
 
-		assert.deepStrictEqual({ labels, ariaLabel: container.querySelector('.action-label')!.getAttribute('aria-label') }, {
-			labels: ['1\u2193', '2\u2191', '1\u2193 2\u2191', '1\u2193 2\u2191', '1\u2193 2\u2191', '1\u2193 2\u2191'],
-			ariaLabel: 'Pull 1 and push 2 commits between origin/main',
-		});
+		assert.deepStrictEqual(
+			{ labels, ariaLabel: container.querySelector('.action-label')!.getAttribute('aria-label') },
+			{
+				labels: ['1\u2193', '2\u2191', '1\u2193 2\u2191', '1\u2193 2\u2191', '1\u2193 2\u2191', '1\u2193 2\u2191'],
+				ariaLabel: 'Pull 1 and push 2 commits between origin/main'
+			}
+		);
 	});
 
 	test('matches the Git sync hover and accessible label as counts and upstream change', () => {
 		const data = createSession('first');
 		const action = store.add(new Action(commandId, 'Sync Changes'));
-		const item = store.add(new SessionSyncChangesActionViewItem(action, {}, gridPaneHost(data.session), new class extends mock<ISessionsPartService>() { }(), store.add(new SessionInputPickerVisibility()), new MockKeybindingService(), upcastPartial<IChatWidgetService>({})));
+		const item = store.add(
+			new SessionSyncChangesActionViewItem(
+				action,
+				{},
+				gridPaneHost(data.session),
+				new (class extends mock<ISessionsPartService>() {})(),
+				store.add(new SessionInputPickerVisibility()),
+				new MockKeybindingService(),
+				upcastPartial<IChatWidgetService>({})
+			)
+		);
 		const container = document.createElement('div');
 		item.render(container);
 		const label = container.querySelector<HTMLElement>('.action-label')!;
@@ -551,7 +736,7 @@ suite('Session Sync Changes', () => {
 			createWorkspace(2, 0, 'upstream/feature/test'),
 			createWorkspace(0, 0),
 			createWorkspace(1, 0, ''),
-			undefined,
+			undefined
 		]) {
 			data.workspace.set(workspace, undefined);
 			hovers.push(label.getAttribute('aria-label'));
@@ -565,12 +750,15 @@ suite('Session Sync Changes', () => {
 			'Pull 2 commits from upstream/feature/test',
 			'Pull 2 commits from upstream/feature/test',
 			'Synchronize Changes',
-			'Synchronize Changes',
+			'Synchronize Changes'
 		]);
 	});
 
 	/** Removes the focused action of a sync button in the host `hostOf` makes for a session, and reports where focus went. */
-	function focusAfterRemovingAction(hostOfSession: (session: ITestSessionWithChat) => ISessionHost, removeAction: (data: ReturnType<typeof createSession>) => void) {
+	function focusAfterRemovingAction(
+		hostOfSession: (session: ITestSessionWithChat) => ISessionHost,
+		removeAction: (data: ReturnType<typeof createSession>) => void
+	) {
 		const data = createSession('first');
 		const action = store.add(new Action(commandId, 'Sync Changes'));
 		const widget = document.createElement('div');
@@ -578,16 +766,32 @@ suite('Session Sync Changes', () => {
 		const input = document.createElement('textarea');
 		input.setAttribute('role', 'textbox');
 		const focused: string[] = [];
-		const sessionsPartService = new class extends mock<ISessionsPartService>() {
+		const sessionsPartService = new (class extends mock<ISessionsPartService>() {
 			override focusViewOfHost(host: ISessionHost) {
 				focused.push(`grid pane of ${host.session.get()?.sessionId}`);
 				input.focus();
 			}
-		}();
+		})();
 		const chatWidgetService = upcastPartial<IChatWidgetService>({
-			getWidgetBySessionResource: resource => upcastPartial<IChatWidget>({ focusInput: () => { focused.push(`input of ${resource.toString()}`); input.focus(); } }),
+			getWidgetBySessionResource: resource =>
+				upcastPartial<IChatWidget>({
+					focusInput: () => {
+						focused.push(`input of ${resource.toString()}`);
+						input.focus();
+					}
+				})
 		});
-		const item = store.add(new SessionSyncChangesActionViewItem(action, {}, hostOfSession(data.session), sessionsPartService, store.add(new SessionInputPickerVisibility()), new MockKeybindingService(), chatWidgetService));
+		const item = store.add(
+			new SessionSyncChangesActionViewItem(
+				action,
+				{},
+				hostOfSession(data.session),
+				sessionsPartService,
+				store.add(new SessionInputPickerVisibility()),
+				new MockKeybindingService(),
+				chatWidgetService
+			)
+		);
 		const container = document.createElement('div');
 		widget.append(input, container);
 		document.body.append(widget);
@@ -601,7 +805,7 @@ suite('Session Sync Changes', () => {
 
 	for (const [name, removeAction] of [
 		['is removed', (data: ReturnType<typeof createSession>) => data.operations.set([], undefined)],
-		['no longer applies', (data: ReturnType<typeof createSession>) => data.worktreePending.set(true, undefined)],
+		['no longer applies', (data: ReturnType<typeof createSession>) => data.worktreePending.set(true, undefined)]
 	] as const) {
 		test(`returns keyboard focus to its grid pane when the focused action ${name}`, () => {
 			const result = focusAfterRemovingAction(session => gridPaneHost(session), removeAction);
@@ -609,17 +813,31 @@ suite('Session Sync Changes', () => {
 		});
 	}
 
-	test('in a pane of a real grid, whose host shows the provider\'s session object, returns keyboard focus to that pane\'s view when the focused action is removed', () => {
+	test(`in a pane of a real grid, whose host shows the provider's session object, returns keyboard focus to that pane's view when the focused action is removed`, () => {
 		// Regressed in B8 (the host's session became the provider's object while the part found views by the grid's view of
 		// the session), fixed in D13a: the part focuses the view of the button's own host.
 		const { part, content } = createSessionsPartTestHarness(store);
 		const data = createSession('first');
 		const base = createTestActiveSession('first');
 		const chat: IChat = { ...base.mainChat.get(), changesets: data.changesets, workspace: data.workspace };
-		const session: ISession = { ...base, workspace: data.workspace, worktreePending: data.worktreePending, chats: constObservable([chat]), mainChat: constObservable(chat) };
-		const grid = store.add(new VisibleSessions(candidate => candidate.mainChat.get(), () => [], () => [], () => { }, new class extends mock<IUriIdentityService>() {
-			override readonly extUri = extUriBiasedIgnorePathCase;
-		}));
+		const session: ISession = {
+			...base,
+			workspace: data.workspace,
+			worktreePending: data.worktreePending,
+			chats: constObservable([chat]),
+			mainChat: constObservable(chat)
+		};
+		const grid = store.add(
+			new VisibleSessions(
+				candidate => candidate.mainChat.get(),
+				() => [],
+				() => [],
+				() => {},
+				new (class extends mock<IUriIdentityService>() {
+					override readonly extUri = extUriBiasedIgnorePathCase;
+				})()
+			)
+		);
 		grid.restoreGrid([{ session, sticky: false }], 0);
 		content.updatePanes(grid.panes.get(), grid.activePane.get(), grid.getRenderedGridSlots());
 		part.layout(800, 600, 0, 0);
@@ -627,7 +845,17 @@ suite('Session Sync Changes', () => {
 		const action = store.add(new Action(commandId, 'Sync Changes'));
 		const sessionsPartService = upcastPartial<ISessionsPartService>({ focusViewOfHost: host => content.focusViewOfHost(host) });
 		const chatWidgetService = upcastPartial<IChatWidgetService>({ getWidgetBySessionResource: () => undefined });
-		const item = store.add(new SessionSyncChangesActionViewItem(action, {}, view.host, sessionsPartService, store.add(new SessionInputPickerVisibility()), new MockKeybindingService(), chatWidgetService));
+		const item = store.add(
+			new SessionSyncChangesActionViewItem(
+				action,
+				{},
+				view.host,
+				sessionsPartService,
+				store.add(new SessionInputPickerVisibility()),
+				new MockKeybindingService(),
+				chatWidgetService
+			)
+		);
 		const container = document.createElement('div');
 		document.body.append(container);
 		store.add(toDisposable(() => container.remove()));
@@ -638,11 +866,17 @@ suite('Session Sync Changes', () => {
 		data.operations.set([], undefined);
 		item.dispose();
 
-		assert.deepStrictEqual({ shown, viewFocused: view.element.contains(document.activeElement) }, { shown: { hostSession: true, buttonFocused: true }, viewFocused: true });
+		assert.deepStrictEqual(
+			{ shown, viewFocused: view.element.contains(document.activeElement) },
+			{ shown: { hostSession: true, buttonFocused: true }, viewFocused: true }
+		);
 	});
 
-	test('in a chat editor whose session the main window\'s grid also shows, returns keyboard focus to the editor\'s chat input, not the grid', () => {
-		const result = focusAfterRemovingAction(session => gridPaneHost(session, true), data => data.operations.set([], undefined));
+	test(`in a chat editor whose session the main window's grid also shows, returns keyboard focus to the editor's chat input, not the grid`, () => {
+		const result = focusAfterRemovingAction(
+			session => gridPaneHost(session, true),
+			data => data.operations.set([], undefined)
+		);
 		assert.deepStrictEqual({ inputFocused: result.inputFocused, focused: result.focused }, { inputFocused: true, focused: [`input of ${result.chat}`] });
 	});
 });

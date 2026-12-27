@@ -18,10 +18,7 @@ export class SecretStorageCachePlugin implements ICachePlugin, Disposable {
 		private readonly _secretStorage: SecretStorage,
 		private readonly _key: string
 	) {
-		this._disposable = Disposable.from(
-			this._onDidChange,
-			this._registerChangeHandler()
-		);
+		this._disposable = Disposable.from(this._onDidChange, this._registerChangeHandler());
 	}
 
 	private _registerChangeHandler() {

@@ -61,7 +61,7 @@ CommandsRegistry.registerCommand({
 
 CommandsRegistry.registerCommand({
 	id: ADD_ROOT_FOLDER_COMMAND_ID,
-	handler: async (accessor) => {
+	handler: async accessor => {
 		const workspaceEditingService = accessor.get(IWorkspaceEditingService);
 
 		const folders = await selectWorkspaceFolders(accessor);
@@ -75,7 +75,7 @@ CommandsRegistry.registerCommand({
 
 CommandsRegistry.registerCommand({
 	id: SET_ROOT_FOLDER_COMMAND_ID,
-	handler: async (accessor) => {
+	handler: async accessor => {
 		const workspaceEditingService = accessor.get(IWorkspaceEditingService);
 		const contextService = accessor.get(IWorkspaceContextService);
 
@@ -84,7 +84,11 @@ CommandsRegistry.registerCommand({
 			return;
 		}
 
-		await workspaceEditingService.updateFolders(0, contextService.getWorkspace().folders.length, folders.map(folder => ({ uri: folder })));
+		await workspaceEditingService.updateFolders(
+			0,
+			contextService.getWorkspace().folders.length,
+			folders.map(folder => ({ uri: folder }))
+		);
 	}
 });
 
@@ -93,8 +97,8 @@ async function selectWorkspaceFolders(accessor: ServicesAccessor): Promise<URI[]
 	const pathService = accessor.get(IPathService);
 
 	const folders = await dialogsService.showOpenDialog({
-		openLabel: mnemonicButtonLabel(localize({ key: 'add', comment: ['&& denotes a mnemonic'] }, "&&Add")),
-		title: localize('addFolderToWorkspaceTitle', "Add Folder to Workspace"),
+		openLabel: mnemonicButtonLabel(localize({ key: 'add', comment: ['&& denotes a mnemonic'] }, '&&Add')),
+		title: localize('addFolderToWorkspaceTitle', 'Add Folder to Workspace'),
 		canSelectFolders: true,
 		canSelectMany: true,
 		defaultUri: await dialogsService.defaultFolderPath(),
@@ -135,7 +139,7 @@ CommandsRegistry.registerCommand(PICK_WORKSPACE_FOLDER_COMMAND_ID, async functio
 	}
 
 	if (!options.placeHolder) {
-		options.placeHolder = localize('workspaceFolderPickerPlaceholder', "Select workspace folder");
+		options.placeHolder = localize('workspaceFolderPickerPlaceholder', 'Select workspace folder');
 	}
 
 	if (typeof options.matchOnDescription !== 'boolean') {
@@ -195,26 +199,30 @@ CommandsRegistry.registerCommand({
 			noRecentEntry: arg?.noRecentEntry,
 			remoteAuthority: arg?.forceLocalWindow ? null : undefined,
 			forceProfile: arg?.forceProfile,
-			forceTempProfile: arg?.forceTempProfile,
+			forceTempProfile: arg?.forceTempProfile
 		};
 
-		const workspaceToOpen: IWorkspaceToOpen | IFolderToOpen = (hasWorkspaceFileExtension(uri) || uri.scheme === Schemas.untitled) ? { workspaceUri: uri } : { folderUri: uri };
+		const workspaceToOpen: IWorkspaceToOpen | IFolderToOpen =
+			hasWorkspaceFileExtension(uri) || uri.scheme === Schemas.untitled ? { workspaceUri: uri } : { folderUri: uri };
 		const filesToOpen: IFileToOpen[] = arg?.filesToOpen?.map(file => ({ fileUri: URI.from(file, true) })) ?? [];
 		return commandService.executeCommand('_files.windowOpen', [workspaceToOpen, ...filesToOpen], options);
 	},
 	metadata: {
-		description: 'Open a folder or workspace in the current window or new window depending on the newWindow argument. Note that opening in the same window will shutdown the current extension host process and start a new one on the given folder/workspace unless the newWindow parameter is set to true.',
+		description:
+			'Open a folder or workspace in the current window or new window depending on the newWindow argument. Note that opening in the same window will shutdown the current extension host process and start a new one on the given folder/workspace unless the newWindow parameter is set to true.',
 		args: [
 			{
-				name: 'uri', description: '(optional) Uri of the folder or workspace file to open. If not provided, a native dialog will ask the user for the folder',
+				name: 'uri',
+				description: '(optional) Uri of the folder or workspace file to open. If not provided, a native dialog will ask the user for the folder',
 				constraint: (value: unknown) => value === undefined || value === null || value instanceof URI
 			},
 			{
 				name: 'options',
-				description: '(optional) Options. Object with the following properties: ' +
+				description:
+					'(optional) Options. Object with the following properties: ' +
 					'`forceNewWindow`: Whether to open the folder/workspace in a new window or the same. Defaults to opening in the same window. ' +
 					'`forceReuseWindow`: Whether to force opening the folder/workspace in the same window.  Defaults to false. ' +
-					'`noRecentEntry`: Whether the opened URI will appear in the \'Open Recent\' list. Defaults to false. ' +
+					`\`noRecentEntry\`: Whether the opened URI will appear in the 'Open Recent' list. Defaults to false. ` +
 					'`forceLocalWindow`: Whether to force opening the folder/workspace in a local window. Defaults to false. ' +
 					'`forceProfile`: The profile to use when opening the folder/workspace. Defaults to the current profile. ' +
 					'`forceTempProfile`: Whether to use a temporary profile when opening the folder/workspace. Defaults to false. ' +
@@ -252,7 +260,8 @@ CommandsRegistry.registerCommand({
 		args: [
 			{
 				name: 'options',
-				description: '(optional) Options. Object with the following properties: ' +
+				description:
+					'(optional) Options. Object with the following properties: ' +
 					'`reuseWindow`: Whether to open a new window or the same. Defaults to opening in a new window. ',
 				constraint: (value: unknown) => value === undefined || typeof value === 'object'
 			}
@@ -283,7 +292,11 @@ CommandsRegistry.registerCommand({
 	metadata: {
 		description: 'Removes an entry with the given path from the recently opened list.',
 		args: [
-			{ name: 'path', description: 'URI or URI string to remove from recently opened.', constraint: (value: unknown) => typeof value === 'string' || value instanceof URI }
+			{
+				name: 'path',
+				description: 'URI or URI string to remove from recently opened.',
+				constraint: (value: unknown) => typeof value === 'string' || value instanceof URI
+			}
 		]
 	}
 });
